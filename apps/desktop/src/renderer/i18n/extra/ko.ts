@@ -949,23 +949,15 @@ export const koExtra: TextosParciales = {
       reglas: '규칙',
     },
     reglas: {
-      modoEditar: '파일 편집',
       editarAyuda:
         '여기서 파일의 나머지 부분을 바꿀 수 있습니다. WolfCore Dev 블록(표시 사이)은 편집할 수 없고 그대로 유지됩니다. 변경 사항을 보여 주고, 쓰기 전에 날짜가 붙은 사본을 저장합니다.',
-      abrirEditar: '편집하려고 열기',
       estadoExiste: (kb: string) => `있음 · ${kb}`,
       estadoNuevo: '없음: 저장할 때 만들어집니다',
-      estadoBloque: 'WolfCore Dev 블록 있음',
-      estadoRoto: 'WolfCore Dev 표시가 깨졌습니다. 직접 고치세요',
       guardarCambios: '변경 사항 저장',
       editorEtiqueta: '파일 내용',
       titulo: '프로젝트용 AI 규칙',
-      intro:
-        'WolfCore Dev 규칙을 AI 에이전트가 읽는 파일에 씁니다. WolfCore Dev 표식 사이의 블록만 변경되며, 사용자의 내용은 건드리지 않고 먼저 날짜가 붙은 사본을 저장합니다.',
       proyecto: '프로젝트',
       archivo: '파일',
-      modoPoner: '규칙 추가 또는 업데이트',
-      modoQuitar: '블록 제거',
       vistaPrevia: '미리 보기 표시',
       cambios: '변경 사항',
       acciones: {
@@ -1603,7 +1595,7 @@ export const koExtra: TextosParciales = {
     },
     textoAVoz: {
       ayuda:
-        '신경망 음성(sherpa-onnx가 실행하는 Piper 음성)으로 텍스트를 음성으로 바꿉니다. 모든 작업은 이 컴퓨터에서 이루어지며 텍스트는 밖으로 나가지 않습니다.',
+        '신경망 음성(sherpa-onnx가 실행하는 Kokoro와 Piper)으로 텍스트를 음성으로 바꿉니다. 모든 작업은 이 컴퓨터에서 이루어지며 텍스트는 밖으로 나가지 않습니다.',
       voz: '음성',
       sinVoz: '시작하려면 아래에서 음성을 설치하세요.',
       texto: '텍스트',
@@ -1620,7 +1612,7 @@ export const koExtra: TextosParciales = {
       motorTitulo: '음성 프로그램(sherpa-onnx)',
       vocesTitulo: '음성(선택)',
       vocesAyuda:
-        '중간·높은 품질의 음성이 더 자연스럽게 들리며 "매우 낮음"이 가장 가볍습니다. 각 음성은 요청할 때만 내려받습니다.',
+        'Kokoro가 더 자연스럽고, Piper 음성은 더 가볍습니다. 각 음성은 요청할 때만 다운로드됩니다.',
       calidad: '품질: {q}',
       probar: '음성 들어보기',
       primeroPrograma: '음성을 사용하려면 먼저 음성 프로그램(sherpa-onnx)을 설치하세요.',
@@ -5580,5 +5572,79 @@ export const koExtra: TextosParciales = {
     ultimo: (fecha: string) => `마지막: ${fecha}`,
     estado: { ok: '통과', fallo: '실패 있음', cancelada: '취소됨', error: '실행할 수 없음' },
     errorCargar: '테스트 상태를 읽을 수 없습니다',
+  },
+  insigniaCalidad: {
+    baja: '품질 낮음',
+    media: '품질 보통',
+    alta: '품질 높음',
+  },
+  vocesTts: {
+    kokoroTitulo: 'Kokoro 음성',
+    masNatural: '가장 자연스러움',
+    kokoroNombre: 'Kokoro 음성 팩',
+    kokoroDetalle: '음성 {n}개({idiomas}). 한 번 다운로드로 모두 사용할 수 있습니다.',
+    vocesIncluidas: '포함된 음성',
+    piperTitulo: 'Piper 음성',
+    piperAyuda:
+      '음성마다 따로 다운로드합니다. 색 라벨은 품질을 나타냅니다: 초록은 높음, 주황은 보통, 빨강은 낮음.',
+    filtroIdioma: '음성 언어',
+    todos: '모든 언어',
+  },
+  sugerenciasIa: {
+    titulo: '추천',
+    capacidades: '기능',
+    categorias: {
+      general: '대화용',
+      codigo: '프로그래밍용',
+      vision: '이미지 이해',
+      razonamiento: '단계별 추론',
+      embeddings: '임베딩: 검색과 RAG(대화 불가)',
+    },
+    datos: (tam: string, ram: string) => `다운로드 약 ${tam} · 권장 RAM 약 ${ram}`,
+    instalado: '설치됨',
+    descargando: '다운로드 중…',
+    elegir: '선택',
+    elegirDe: (n: string) => `${n} 선택해 다운로드`,
+    fueraDeLista: '이 모델은 추천 목록에 없습니다. 기능은 다운로드한 뒤에 알 수 있습니다.',
+  },
+  lmStudio: {
+    titulo: 'LM Studio',
+    encendido: '감지됨',
+    apagado: '감지되지 않음',
+    local: '이 컴퓨터',
+    comprobar: '다시 확인',
+    descripcionEncendido:
+      'LM Studio 로컬 서버가 127.0.0.1:1234에서 응답합니다. 모델은 이미 채팅과 Zen-Pas에서 사용할 수 있으며, 콤보에서 쓰려면 로컬 제공자로 추가하세요.',
+    descripcionApagado:
+      'LM Studio를 사용한다면 앱을 열고 로컬 서버를 시작한 뒤(Developer 탭, “Start Server”, 포트 1234) “다시 확인”을 누르세요.',
+    sinModelos:
+      'LM Studio에 사용할 수 있는 모델이 없습니다. LM Studio에서 다운로드하거나 로드하세요.',
+    modelos: (n: number) => `LM Studio 모델 ${n}개`,
+    embedding: '임베딩',
+    usarEnCombos: '콤보에서 사용',
+    anadido: 'LM Studio를 로컬 제공자로 추가했습니다. 이제 콤보에서 선택할 수 있습니다.',
+    yaEstaba: 'LM Studio는 이미 제공자 목록에 있습니다.',
+    irACombos: '콤보로 이동',
+    soloLectura:
+      'WolfCore Dev는 LM Studio 모델을 다운로드하거나 삭제하지 않습니다. LM Studio에서 관리합니다.',
+  },
+  reglasIa: {
+    explicacion:
+      'WolfCore는 Claude나 Cursor 같은 AI 도우미를 위한 지침 블록을 프로젝트에 추가합니다. 사용자의 텍스트는 건드리지 않습니다.',
+    estado: '상태',
+    estados: {
+      sin: '규칙 없음',
+      alDia: '규칙 최신',
+      nueva: '새 버전이 있습니다',
+      rotas: '표시가 손상됨',
+    },
+    anadir: 'WolfCore 규칙 추가',
+    actualizar: '규칙 업데이트',
+    quitar: 'WolfCore 규칙 제거',
+    abrirEditor: '편집기에서 파일 열기',
+    cerrarEditor: '편집기 닫기',
+    ayudaAlDia: '이 파일의 규칙은 이미 이 버전의 WolfCore Dev 규칙입니다.',
+    ayudaRotas:
+      'WolfCore Dev 블록의 표시가 불완전하거나 중복되었습니다. 규칙을 추가하거나 제거하기 전에 편집기에서 고치세요.',
   },
 };

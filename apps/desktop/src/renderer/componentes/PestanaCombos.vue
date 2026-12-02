@@ -213,10 +213,11 @@ function pedirPrueba(c: ComboIa): void {
 
 <style scoped>
 .combos {
+  width: 100%;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   gap: var(--wc-esp-3);
-  max-width: 960px;
 }
 .cabeza {
   display: flex;

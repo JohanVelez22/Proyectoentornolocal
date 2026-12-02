@@ -70,7 +70,8 @@ describe('ia.compatibilidad', () => {
 
   it('rechaza lo que no es una lista de nombres válidos', async () => {
     const t = preparar();
-    const largo = Array.from({ length: 17 }, () => 'llama3.2');
+    // Hasta 48 nombres: las sugerencias (unas 20) más los modelos instalados.
+    const largo = Array.from({ length: 49 }, () => 'llama3.2');
     for (const malo of [
       undefined,
       null,

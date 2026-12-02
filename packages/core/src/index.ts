@@ -146,6 +146,7 @@ export { HERRAMIENTAS_BD } from './herramientas/accesoBd';
 export * from './ftp/servidorFtp';
 export * from './ftp/sistemaArchivos';
 export * from './ia/ollama';
+export * from './ia/sugerenciasOllama';
 export * from './equipo/tipos';
 export * from './discos/tipos';
 export { UMBRALES_DISCO, evaluarDisco, limiteTemperatura } from './discos/veredicto';
@@ -291,6 +292,7 @@ export type {
   MotorLocal,
   PaqueteLocal,
   VozLocal,
+  PaqueteKokoroLocal,
 } from './herramientas/motoresLocales';
 export { LIMITES_OCR } from './herramientas/ocr';
 export type { EjecutorOcr, ResultadoOcr, RespuestaOcr, TrabajoOcr } from './herramientas/ocr';

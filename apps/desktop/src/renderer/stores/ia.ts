@@ -11,6 +11,7 @@ import type {
   SaludProveedorIa,
   TiemposDescargaIa,
 } from '../../shared/api';
+import type { SugerenciaModeloPublica } from '@pel/core';
 import { api } from '../api';
 import { mensajeDeError, traducirError } from '../utilidades/errores';
 
@@ -92,7 +93,9 @@ export const useIa = defineStore('ia', () => {
   const cargandoModelos = ref(false);
   const errorModelos = ref<string | null>(null);
   const espacio = ref<number | null>(null);
-  const sugeridos = ref<string[]>([]);
+  /** Modelos sugeridos con capacidades, tamaño aproximado y memoria recomendada. */
+  const sugerencias = ref<SugerenciaModeloPublica[]>([]);
+  const sugeridos = computed(() => sugerencias.value.map((s) => s.nombre));
   /** Descargas por nombre de modelo en minúsculas (las terminadas quedan hasta descartarlas). */
   const descargas = ref<Record<string, DescargaIa>>({});
   let baja: (() => void) | null = null;
@@ -211,11 +214,11 @@ export const useIa = defineStore('ia', () => {
   }
 
   async function cargarSugeridos(): Promise<void> {
-    if (sugeridos.value.length) return;
+    if (sugerencias.value.length) return;
     try {
-      sugeridos.value = await api().ia.sugeridos();
+      sugerencias.value = await api().ia.sugeridos();
     } catch {
-      sugeridos.value = [];
+      sugerencias.value = [];
     }
   }
 
@@ -492,6 +495,7 @@ export const useIa = defineStore('ia', () => {
     espacio,
     infoDescarga,
     sugeridos,
+    sugerencias,
     descargas,
     activas,
     enCurso,

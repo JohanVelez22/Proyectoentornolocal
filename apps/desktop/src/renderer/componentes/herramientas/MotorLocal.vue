@@ -78,7 +78,9 @@ const cancelar = (): void => void api().herramientas.motoresCancelarInstalacion(
   <div class="motor" :class="{ instalado }" data-testid="motor-local">
     <div class="motor-datos">
       <strong class="motor-nombre">{{ nombre }}</strong>
-      <span v-if="detalle" class="herr-tenue">{{ detalle }}</span>
+      <slot name="detalle">
+        <span v-if="detalle" class="herr-tenue">{{ detalle }}</span>
+      </slot>
       <span v-if="instalado" class="herr-ok">{{
         version ? rellenar(t.instaladoVersion, { version }) : t.instalado
       }}</span>
@@ -130,6 +132,7 @@ const cancelar = (): void => void api().herramientas.motoresCancelarInstalacion(
   display: flex;
   flex-direction: column;
   gap: 2px;
+  flex: 1 1 240px;
   min-width: 0;
   font-size: 13px;
 }

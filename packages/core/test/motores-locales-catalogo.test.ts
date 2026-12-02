@@ -19,9 +19,13 @@ import {
   SHA256_SHERPA_X64,
   urlVozSherpa,
   URL_SHERPA_X64,
+  PAQUETES_KOKORO,
   VERSION_SHERPA,
+  VOCES_DISPONIBLES,
+  VOCES_KOKORO,
   VOCES_SHERPA,
 } from '../src/catalogo/fuentes/sherpa';
+import { MUESTRAS_VOZ } from '../src/herramientas/vozSherpa';
 import {
   BYTES_WHISPER_X64,
   fuenteWhisperCpp,
@@ -126,6 +130,35 @@ describe('huellas fijadas = huellas oficiales (fixtures)', () => {
     }
   });
 
+  it('Kokoro: el digest que GitHub publica para el paquete y los hablantes de su tabla', () => {
+    const f = json<{
+      repo: string;
+      tag: string;
+      paquetes: { id: string; name: string; size: number; digest: string; url: string }[];
+      hablantes: Record<string, number>;
+    }>('sherpa-kokoro.json');
+    expect(f.repo).toBe('k2-fsa/sherpa-onnx');
+    expect(f.tag).toBe('tts-models');
+    expect(f.paquetes).toHaveLength(PAQUETES_KOKORO.length);
+    for (const p of PAQUETES_KOKORO) {
+      const o = f.paquetes.find((x) => x.id === p.id)!;
+      expect(o.name).toBe(`${p.id}.tar.bz2`);
+      expect(o.digest).toBe(`sha256:${p.sha256}`);
+      expect(o.size).toBe(p.bytes);
+      expect(o.url).toBe(urlVozSherpa(p));
+    }
+    const sids = Object.values(f.hablantes);
+    for (const v of VOCES_KOKORO) {
+      expect(sids, v.id).toContain(v.sid);
+      expect(PAQUETES_KOKORO.some((p) => p.id === v.paquete)).toBe(true);
+      // Solo idiomas que espeak-ng fonetiza y que tienen frase de muestra.
+      expect(['es', 'en-us', 'en-gb', 'fr', 'it', 'pt-br']).toContain(v.lang);
+    }
+    // Cada idioma de la lista de voces tiene su frase de muestra; los ids no se repiten.
+    for (const v of VOCES_DISPONIBLES) expect(MUESTRAS_VOZ[v.idioma], v.id).toBeTruthy();
+    expect(new Set(VOCES_DISPONIBLES.map((v) => v.id)).size).toBe(VOCES_DISPONIBLES.length);
+  });
+
   it('datos de idioma de Tesseract: el SHA-512 del dist.integrity del registro de npm', () => {
     const f = json<{
       paquetes: {
@@ -202,18 +235,29 @@ describe('entradas del catálogo', () => {
     }
   });
 
-  it('los ejecutables de cada servicio y las voces con cuatro calidades en es_ES, es_MX y en_US', () => {
+  it('los ejecutables de cada servicio y las voces de Piper en diez variantes de idioma y Kokoro por su voices.bin', () => {
     expect(ejecutableDe('whispercpp')).toBe('whisper-cli.exe');
     expect(ejecutableDe('sherpatts')).toBe('sherpa-onnx-offline-tts.exe');
     expect(ejecutableDe('vocessherpa', '1.0.0-es_ES-davefx-medium')).toBe(
       'es_ES-davefx-medium.onnx',
     );
     expect(ejecutableDe('piper')).toBeUndefined();
-    expect(new Set(VOCES_SHERPA.map((v) => v.idioma))).toEqual(
-      new Set(['es_ES', 'es_MX', 'en_US']),
-    );
+    expect(ejecutableDe('vocessherpa', '1.0.0-kokoro-multi-lang-v1_0')).toBe('voices.bin');
+    const idiomas = [
+      'es_ES',
+      'es_MX',
+      'es_AR',
+      'en_US',
+      'en_GB',
+      'pt_BR',
+      'pt_PT',
+      'fr_FR',
+      'de_DE',
+      'it_IT',
+    ];
+    expect(new Set(VOCES_SHERPA.map((v) => v.idioma))).toEqual(new Set(idiomas));
     // Al menos una voz de calidad media o alta por idioma.
-    for (const idioma of ['es_ES', 'es_MX', 'en_US']) {
+    for (const idioma of idiomas) {
       expect(
         VOCES_SHERPA.some((v) => v.idioma === idioma && ['medium', 'high'].includes(v.calidad)),
         idioma,

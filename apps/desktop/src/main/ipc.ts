@@ -1686,6 +1686,16 @@ const TABLA: Record<RutaIpc, Manejador> = {
   'ia.espacioUsado': (n) => n.espacioIa(),
   'ia.bloqueEnv': (n) => n.bloqueEnvIa(),
   'ia.sugeridos': (n) => n.modelosSugeridos(),
+  // LM Studio: solo lectura de su lista de modelos (127.0.0.1:1234) y alta como proveedor local.
+  'ia.lmStudioEstado': (n) => n.estadoLmStudio(),
+  'ia.lmStudioProveedor': async (n, s) => {
+    const r = await n.ia.proveedorLmStudio();
+    // Una clave que quedó de un borrado a medias nunca se reutiliza para el proveedor nuevo.
+    if (r.creado && s.secretos.hay(`ia:${r.proveedor.id}`)) {
+      await s.secretos.borrar(`ia:${r.proveedor.id}`);
+    }
+    return { id: r.proveedor.id, creado: r.creado };
+  },
   // Solo lectura: mira el npm global y el puerto 20128 del bucle local; nunca arranca nada.
   'ia.detectarOmniRoute': (n) => n.detectarOmniRoute(),
 

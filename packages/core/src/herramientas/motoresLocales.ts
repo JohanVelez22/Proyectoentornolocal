@@ -7,7 +7,14 @@ import {
   type VersionDisponible,
 } from '../catalogo/catalogo';
 import { IDIOMAS_OCR } from '../catalogo/fuentes/ocr';
-import { claveVozSherpa, VOCES_SHERPA, type VozSherpa } from '../catalogo/fuentes/sherpa';
+import {
+  claveVozSherpa,
+  esPaqueteKokoro,
+  PAQUETES_KOKORO,
+  PAQUETES_VOZ,
+  VOCES_DISPONIBLES,
+  type MotorVoz,
+} from '../catalogo/fuentes/sherpa';
 import { claveModeloWhisper, MODELOS_WHISPER } from '../catalogo/fuentes/whisper';
 import type { CatalogoVivo } from '../catalogo/vivo';
 import type { Instalador } from '../catalogo/instalador';
@@ -58,11 +65,24 @@ export interface EstadoOcr {
 export interface VozLocal extends PaqueteLocal {
   idioma: string;
   nombre: string;
+  /** `x_low`, `low`, `medium` o `high`. */
   calidad: string;
+  /** `kokoro` (más natural, varias voces en un paquete) o `piper` (una voz por paquete). */
+  tipo: MotorVoz;
+  /** Paquete del catálogo que la trae: instalar o quitar una voz de Kokoro es su paquete entero. */
+  paquete: string;
+}
+/** Paquete de Kokoro: un solo archivo con varias voces e idiomas. */
+export interface PaqueteKokoroLocal extends PaqueteLocal {
+  /** Idiomas de sus voces (`es_ES`, `en_US`…), sin repetir. */
+  idiomas: string[];
+  voces: number;
 }
 export interface EstadoVoz {
   motor: MotorLocal;
+  /** Todas las voces (Kokoro primero). `instalado` = su paquete está instalado. */
   voces: VozLocal[];
+  kokoro: PaqueteKokoroLocal[];
 }
 export interface EstadoTranscripcion {
   motor: MotorLocal;
@@ -92,6 +112,17 @@ type ServicioMotor = (typeof SERVICIOS)[number];
 const ID_PAQUETE = /^[A-Za-z0-9_-]{1,80}$/;
 /** El `id` de una clave `1.0.0-<id>`. */
 const idDeClave = (clave: string): string => clave.replace(/^\d+\.\d+\.\d+-/, '');
+
+/** Paquete del catálogo de una voz (Piper: ella misma; Kokoro: su paquete); null si no existe. */
+function paqueteDeVoz(id: string): string | null {
+  return VOCES_DISPONIBLES.find((v) => v.id === id)?.paquete ?? null;
+}
+/** Lo que pide el renderer (una voz o un paquete) → el paquete; lo desconocido sigue igual y se rechaza. */
+function paqueteDeVozPedido(id: unknown): unknown {
+  if (typeof id !== 'string') return id;
+  if (PAQUETES_VOZ.includes(id)) return id;
+  return paqueteDeVoz(id) ?? id;
+}
 
 export class MotoresLocales {
   private instalando: AbortController | null = null;
@@ -126,20 +157,30 @@ export class MotoresLocales {
       rutaSherpa: () => this.rutaMotor('sherpatts'),
       integridadSherpa: () => this.integridadMotor('sherpatts'),
       archivosVoz: async (id) => {
+        const paquete = paqueteDeVoz(id);
         const clave = (await d.instalador.instalados('vocessherpa')).find(
-          (c) => idDeClave(c) === id,
+          (c) => idDeClave(c) === paquete,
         );
-        if (!clave) return null;
+        if (!paquete || !clave) return null;
         const carpeta = d.rutas.bin('vocessherpa', clave);
+        if (esPaqueteKokoro(paquete)) {
+          return {
+            modelo: path.join(carpeta, 'model.onnx'),
+            voces: path.join(carpeta, 'voices.bin'),
+            tokens: path.join(carpeta, 'tokens.txt'),
+            datosEspeak: path.join(carpeta, 'espeak-ng-data'),
+          };
+        }
         return {
-          modelo: path.join(carpeta, `${id}.onnx`),
+          modelo: path.join(carpeta, `${paquete}.onnx`),
           tokens: path.join(carpeta, 'tokens.txt'),
           datosEspeak: path.join(carpeta, 'espeak-ng-data'),
         };
       },
       integridadVoz: async (id) => {
+        const paquete = paqueteDeVoz(id);
         const clave = (await d.instalador.instalados('vocessherpa')).find(
-          (c) => idDeClave(c) === id,
+          (c) => idDeClave(c) === paquete,
         );
         return clave ? d.instalador.integridadEjecutable('vocessherpa', clave) : 'ausente';
       },
@@ -322,18 +363,35 @@ export class MotoresLocales {
   // --- texto a voz ---
 
   async vozEstado(): Promise<EstadoVoz> {
-    const paquetes = await this.paquetes(
-      'vocessherpa',
-      VOCES_SHERPA.map((v) => v.id),
+    const paquetes = new Map(
+      (await this.paquetes('vocessherpa', PAQUETES_VOZ)).map((p) => [p.id, p]),
     );
     return {
       motor: await this.motor('sherpatts'),
-      voces: VOCES_SHERPA.map((v: VozSherpa, i) => ({
-        ...paquetes[i]!,
-        idioma: v.idioma,
-        nombre: v.nombre,
-        calidad: v.calidad,
-      })),
+      voces: VOCES_DISPONIBLES.map((v) => {
+        const p = paquetes.get(v.paquete);
+        return {
+          id: v.id,
+          instalado: p?.instalado ?? false,
+          bytes: p?.bytes ?? null,
+          idioma: v.idioma,
+          nombre: v.nombre,
+          calidad: v.calidad,
+          tipo: v.motor,
+          paquete: v.paquete,
+        };
+      }),
+      kokoro: PAQUETES_KOKORO.map((k) => {
+        const p = paquetes.get(k.id);
+        const suyas = VOCES_DISPONIBLES.filter((v) => v.paquete === k.id);
+        return {
+          id: k.id,
+          instalado: p?.instalado ?? false,
+          bytes: p?.bytes ?? null,
+          idiomas: [...new Set(suyas.map((v) => v.idioma))],
+          voces: suyas.length,
+        };
+      }),
     };
   }
 
@@ -345,17 +403,20 @@ export class MotoresLocales {
     return this.quitarMotor('sherpatts', confirmado);
   }
 
+  /**
+   * Instala una voz de Piper o un paquete de Kokoro (su id `kokoro-…`). El id de una voz de Kokoro
+   * también vale: se instala su paquete, que trae todas sus voces.
+   */
   async vozInstalarVoz(id: unknown, confirmado: unknown): Promise<void> {
-    const ids = VOCES_SHERPA.map((v) => v.id);
-    return this.instalar('vocessherpa', this.claveDe('vocessherpa', ids, id), confirmado);
+    return this.instalar(
+      'vocessherpa',
+      this.claveDe('vocessherpa', PAQUETES_VOZ, paqueteDeVozPedido(id)),
+      confirmado,
+    );
   }
 
   async vozQuitarVoz(id: unknown, confirmado: unknown): Promise<void> {
-    const clave = this.claveDe(
-      'vocessherpa',
-      VOCES_SHERPA.map((v) => v.id),
-      id,
-    );
+    const clave = this.claveDe('vocessherpa', PAQUETES_VOZ, paqueteDeVozPedido(id));
     await this.quitar('vocessherpa', clave, confirmado);
   }
 

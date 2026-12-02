@@ -1022,6 +1022,8 @@ describe('registrarIpc', () => {
         'ia.infoDescarga',
         'ia.bloqueEnv',
         'ia.sugeridos',
+        'ia.lmStudioEstado',
+        'ia.lmStudioProveedor',
         'ia.detectarOmniRoute',
         'ia.proveedores',
         'ia.guardarProveedor',

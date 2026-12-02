@@ -52,7 +52,8 @@ describe('capacidades de un modelo, de una tabla conocida (G2l)', () => {
     expect(capacidadesDe('qwen2.5-coder:7b')).toEqual(['herramientas', 'codigo', 'contextoLargo']);
     expect(capacidadesDe('llava:13b')).toEqual(['vision']);
     expect(capacidadesDe('nomic-embed-text:latest')).toEqual(['embeddings']);
-    expect(capacidadesDe('deepseek-r1:8b')).toEqual(['razonamiento']);
+    // La biblioteca de Ollama anuncia «tools» y «thinking» en deepseek-r1 (consultada el 2026-12-02).
+    expect(capacidadesDe('deepseek-r1:8b')).toEqual(['herramientas', 'razonamiento']);
     expect(capacidadesDe('gemma3:4b')).toEqual(['vision', 'contextoLargo']);
     expect(capacidadesDe('LLAMA3.2')).toEqual(['herramientas', 'contextoLargo']);
   });

@@ -1,7 +1,7 @@
 import { readdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { VOCES_SHERPA } from '../src/catalogo/fuentes/sherpa';
+import { VOCES_DISPONIBLES } from '../src/catalogo/fuentes/sherpa';
 import {
   carpetaTemporalVoz,
   LIMITES_VOZ,
@@ -15,7 +15,8 @@ import { carpetaTemporal } from './temporales';
 
 /** Texto a voz (G2d): sin sherpa-onnx real, sin voces reales y sin red. */
 
-const VOZ = VOCES_SHERPA[0]!;
+const VOZ = VOCES_DISPONIBLES.find((v) => v.motor === 'piper')!;
+const KOKORO = VOCES_DISPONIBLES.find((v) => v.id === 'kokoro-es-dora')!;
 
 /** WAV de 22,05 kHz, mono, 16 bits, de `segundos` segundos. */
 function wav(segundos: number): Buffer {
@@ -106,6 +107,50 @@ describe('TextoAVoz', () => {
     expect(path.relative(base, l.cwd).startsWith('..')).toBe(false);
     expect(l.cwd).not.toBe(path.resolve(base));
     expect(await readdir(base)).toEqual([]);
+  });
+
+  it('Kokoro: los argumentos de su paquete, el hablante (--sid) y el idioma de espeak-ng', async () => {
+    const { v, llamadas } = crear(sherpaOk(1), {
+      voces: [KOKORO],
+      archivosVoz: async () => ({
+        modelo: path.join(datos, 'model.onnx'),
+        voces: path.join(datos, 'voices.bin'),
+        tokens: path.join(datos, 'tokens.txt'),
+        datosEspeak: path.join(datos, 'espeak-ng-data'),
+      }),
+    });
+    await v.sintetizar({ texto: 'Buenos días', voz: KOKORO.id, velocidad: 0.8 });
+    expect(llamadas[0]!.args).toEqual([
+      `--kokoro-model=${path.join(datos, 'model.onnx')}`,
+      `--kokoro-voices=${path.join(datos, 'voices.bin')}`,
+      `--kokoro-tokens=${path.join(datos, 'tokens.txt')}`,
+      `--kokoro-data-dir=${path.join(datos, 'espeak-ng-data')}`,
+      '--kokoro-lang=es',
+      '--kokoro-length-scale=1.250',
+      '--sid=28',
+      '--num-threads=2',
+      '--output-filename=salida.wav',
+      'Buenos días',
+    ]);
+    // Sin voices.bin (o con un hablante o un idioma raros) no se lanza nada.
+    const sinVoces = crear(sherpaOk(), { voces: [KOKORO] });
+    await expect(
+      sinVoces.v.sintetizar({ texto: 'hola', voz: KOKORO.id, velocidad: 1 }),
+    ).rejects.toMatchObject({ codigo: 'herramientas.voz_fallo' });
+    const raro = crear(sherpaOk(), {
+      voces: [{ ...KOKORO, lang: 'es --x' }],
+      archivosVoz: async () => ({
+        modelo: path.join(datos, 'model.onnx'),
+        voces: path.join(datos, 'voices.bin'),
+        tokens: path.join(datos, 'tokens.txt'),
+        datosEspeak: path.join(datos, 'espeak-ng-data'),
+      }),
+    });
+    await expect(
+      raro.v.sintetizar({ texto: 'hola', voz: KOKORO.id, velocidad: 1 }),
+    ).rejects.toMatchObject({ codigo: 'herramientas.voz_fallo' });
+    expect(sinVoces.llamadas).toHaveLength(0);
+    expect(raro.llamadas).toHaveLength(0);
   });
 
   it('el texto no puede colarse como una opción ni llevar letras que la página ANSI pierde', async () => {

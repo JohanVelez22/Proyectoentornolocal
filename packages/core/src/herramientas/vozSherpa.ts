@@ -1,13 +1,13 @@
 import { mkdtemp, readFile, rm, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { ErrorWolf } from '../errores';
-import { VOCES_SHERPA, type VozSherpa } from '../catalogo/fuentes/sherpa';
+import { VOCES_DISPONIBLES, type VozDisponible } from '../catalogo/fuentes/sherpa';
 import { leerCabeceraWav } from './audioWav';
 import { ejecutarProcesoLocal, ProcesoTerminado, type LanzarProceso } from './procesoLocal';
 import { paginaAnsiDe, rutaRepresentableEnAnsi } from './rutaAnsi';
 
 /**
- * Texto a voz con sherpa-onnx y voces neuronales de Piper, todo LOCAL: nada sale del equipo. El
+ * Texto a voz con sherpa-onnx y voces neuronales de Piper o de Kokoro, todo LOCAL: nada sale del equipo. El
  * programa y cada voz son paquetes opcionales del catálogo con huella oficial (el `digest` de
  * GitHub, ver `catalogo/fuentes/sherpa.ts`).
  *
@@ -39,16 +39,30 @@ export const PLAZO_VOZ_MS = 3 * 60 * 1000;
 
 const ID_VOZ_VALIDO = /^[A-Za-z0-9_-]{1,80}$/;
 
-/** Frase de muestra de cada idioma de las voces. */
+/** Frase de muestra de cada idioma de las voces (solo letras que caben en la página ANSI 1252). */
 export const MUESTRAS_VOZ: Record<string, string> = {
   es_ES: 'Hola, soy una voz neuronal que funciona en su equipo, sin enviar nada a internet.',
   es_MX: 'Hola, soy una voz neuronal que funciona en su computadora, sin enviar nada a internet.',
+  es_AR: 'Hola, soy una voz neuronal que funciona en tu computadora, sin enviar nada a internet.',
   en_US: 'Hello, I am a neural voice running on your computer, without sending anything online.',
+  en_GB: 'Hello, I am a neural voice running on your computer, without sending anything online.',
+  pt_BR:
+    'Olá, eu sou uma voz neural que funciona no seu computador, sem enviar nada para a internet.',
+  pt_PT:
+    'Olá, eu sou uma voz neural que funciona no seu computador, sem enviar nada para a internet.',
+  fr_FR:
+    'Bonjour, je suis une voix neuronale qui fonctionne sur votre ordinateur, sans rien envoyer en ligne.',
+  de_DE:
+    'Hallo, ich bin eine neuronale Stimme, die auf Ihrem Computer läuft, ohne etwas ins Internet zu senden.',
+  it_IT:
+    'Ciao, sono una voce neurale che funziona sul tuo computer, senza inviare nulla su internet.',
 };
 
 export interface ArchivosVoz {
-  /** Ruta absoluta del `.onnx` del catálogo. */
+  /** Ruta absoluta del `.onnx` del catálogo (`model.onnx` en Kokoro). */
   modelo: string;
+  /** Solo Kokoro: ruta absoluta de `voices.bin` del mismo paquete. */
+  voces?: string;
   /** Ruta absoluta de `tokens.txt` de la misma voz. */
   tokens: string;
   /** Ruta absoluta de la carpeta `espeak-ng-data` de la misma voz. */
@@ -72,7 +86,7 @@ export interface DependenciasVoz {
   lanzar?: LanzarProceso | undefined;
   plazoMs?: number;
   /** Lista de voces (solo pruebas). */
-  voces?: readonly VozSherpa[];
+  voces?: readonly VozDisponible[];
 }
 
 export interface EntradaVoz {
@@ -123,8 +137,8 @@ export function prepararTextoVoz(texto: string, paginaAnsi = 1252): string {
 /** Voz del catálogo por su id. */
 export function vozDelCatalogo(
   id: string,
-  voces: readonly VozSherpa[] = VOCES_SHERPA,
-): VozSherpa | null {
+  voces: readonly VozDisponible[] = VOCES_DISPONIBLES,
+): VozDisponible | null {
   return voces.find((v) => v.id === id) ?? null;
 }
 
@@ -199,7 +213,23 @@ export class TextoAVoz {
     if (!archivos) {
       throw new ErrorWolf('herramientas.voz_no_instalada', 'Esa voz no está instalada.');
     }
-    const rutas = [archivos.modelo, archivos.tokens, archivos.datosEspeak];
+    const kokoro = voz.motor === 'kokoro';
+    if (
+      kokoro &&
+      (typeof archivos.voces !== 'string' ||
+        !Number.isInteger(voz.sid) ||
+        voz.sid! < 0 ||
+        voz.sid! > 1000 ||
+        !/^[a-z]{2}(?:-[a-z]{2})?$/.test(voz.lang ?? ''))
+    ) {
+      throw fallo();
+    }
+    const rutas = [
+      archivos.modelo,
+      archivos.tokens,
+      archivos.datosEspeak,
+      ...(kokoro ? [archivos.voces!] : []),
+    ];
     if (!rutas.every((r) => path.isAbsolute(r)) || (await this.d.integridadVoz(voz.id)) !== 'ok') {
       throw fallo();
     }
@@ -219,12 +249,25 @@ export class TextoAVoz {
     const hilos = Math.max(1, Math.min(8, Math.floor(this.d.hilos?.() ?? 2)));
     try {
       const salida = 'salida.wav';
+      // Mayor escala = más lento: la velocidad pedida es su inverso.
+      const escala = (1 / o.velocidad).toFixed(3);
       const args = [
-        `--vits-model=${archivos.modelo}`,
-        `--vits-tokens=${archivos.tokens}`,
-        `--vits-data-dir=${archivos.datosEspeak}`,
-        // Mayor escala = más lento: la velocidad pedida es su inverso.
-        `--vits-length-scale=${(1 / o.velocidad).toFixed(3)}`,
+        ...(kokoro
+          ? [
+              `--kokoro-model=${archivos.modelo}`,
+              `--kokoro-voices=${archivos.voces!}`,
+              `--kokoro-tokens=${archivos.tokens}`,
+              `--kokoro-data-dir=${archivos.datosEspeak}`,
+              `--kokoro-lang=${voz.lang!}`,
+              `--kokoro-length-scale=${escala}`,
+              `--sid=${voz.sid!}`,
+            ]
+          : [
+              `--vits-model=${archivos.modelo}`,
+              `--vits-tokens=${archivos.tokens}`,
+              `--vits-data-dir=${archivos.datosEspeak}`,
+              `--vits-length-scale=${escala}`,
+            ]),
         `--num-threads=${hilos}`,
         `--output-filename=${salida}`,
         texto,

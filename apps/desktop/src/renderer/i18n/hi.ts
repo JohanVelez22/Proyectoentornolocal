@@ -2678,12 +2678,6 @@ export const hi: TextosParciales = {
       campo: 'मॉडल का नाम',
       placeholder: 'llama3.2, qwen2.5-coder:7b…',
       ayuda: 'Ollama द्वारा उपयोग किया जाने वाला नाम (ollama.com/library) दर्ज करें या कोई सुझाव चुनें।',
-      sugerenciaAyuda: {
-        'llama3.2': 'सामान्य चैट, हल्का',
-        'qwen2.5-coder': 'प्रोग्रामिंग',
-        mistral: 'सामान्य चैट',
-        'nomic-embed-text': 'खोज के लिए एम्बेडिंग्स (बॉट्स)',
-      } as Record<string, string>,
       boton: 'डाउनलोड करें',
       invalido: 'अक्षरों, संख्याओं और . _ : / - का उपयोग करें (उदाहरण के लिए llama3.2)',
       yaInstalado: 'यह मॉडल पहले से इंस्टॉल है',

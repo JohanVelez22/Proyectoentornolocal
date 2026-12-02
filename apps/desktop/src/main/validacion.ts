@@ -516,7 +516,7 @@ export function nombreModelo(v: unknown): string {
 
 /** Hasta 16 nombres de modelo de Ollama (la comprobación de «qué cabe en su equipo»). */
 export function nombresModelo(v: unknown): string[] {
-  if (!Array.isArray(v) || v.length === 0 || v.length > 16) {
+  if (!Array.isArray(v) || v.length === 0 || v.length > 48) {
     throw new Error('Argumento no válido: modelos');
   }
   return v.map(nombreModelo);

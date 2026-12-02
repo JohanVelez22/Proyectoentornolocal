@@ -2736,12 +2736,6 @@ export const ko: TextosParciales = {
       campo: '모델 이름',
       placeholder: 'llama3.2, qwen2.5-coder:7b…',
       ayuda: 'Ollama에서 사용하는 이름(ollama.com/library)을 입력하거나 추천 항목을 선택하십시오.',
-      sugerenciaAyuda: {
-        'llama3.2': '일반 채팅, 경량',
-        'qwen2.5-coder': '프로그래밍',
-        mistral: '일반 채팅',
-        'nomic-embed-text': '검색용 임베딩 (봇)',
-      } as Record<string, string>,
       boton: '다운로드',
       invalido: '영문자, 숫자 및 . _ : / - 만 사용하십시오(예: llama3.2)',
       yaInstalado: '해당 모델은 이미 설치되어 있습니다',

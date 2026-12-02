@@ -2496,12 +2496,6 @@ export const zh: TextosParciales = {
       campo: '模型名称',
       placeholder: 'llama3.2, qwen2.5-coder:7b…',
       ayuda: '输入 Ollama 使用的名称 (ollama.com/library) 或从推荐中选择。',
-      sugerenciaAyuda: {
-        'llama3.2': '通用对话，轻量',
-        'qwen2.5-coder': '编程',
-        mistral: '通用对话',
-        'nomic-embed-text': '用于搜索的向量嵌入（机器人）',
-      } as Record<string, string>,
       boton: '下载',
       invalido: '请使用字母、数字以及 . _ : / -（例如 llama3.2）',
       yaInstalado: '该模型已安装',

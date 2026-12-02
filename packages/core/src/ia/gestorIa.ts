@@ -49,6 +49,7 @@ import {
   MAX_TOKENS_PRUEBA,
   probarConexion,
   URL_BASE_POR_DEFECTO,
+  URL_LMSTUDIO,
   validarModeloIa,
   type ComboIa,
   type ConfigProveedorIa,
@@ -244,6 +245,30 @@ export class GestorIa {
     const p = (await this.proveedores()).find((x) => x.id === id);
     if (!p) throw new ErrorWolf('ia.proveedor_no_existe', 'El proveedor de IA ya no existe.');
     return p;
+  }
+
+  /**
+   * LM Studio como proveedor (compatible con OpenAI en 127.0.0.1:1234/v1) para usarlo en los combos.
+   * Si ya hay uno con esa URL se devuelve ese; si no, se crea sin clave y sin modelo fijo. Es local:
+   * el uso cuenta como de este equipo (coste 0) y WolfCore Dev no gestiona sus modelos.
+   */
+  async proveedorLmStudio(): Promise<{ proveedor: ConfigProveedorIa; creado: boolean }> {
+    const lista = await this.proveedores();
+    const ya = lista.find(
+      (p) => p.tipo === 'compatible' && (p.urlBase ?? '').replace(/\/+$/, '') === URL_LMSTUDIO,
+    );
+    if (ya) return { proveedor: ya, creado: false };
+    let id = 'lmstudio';
+    for (let n = 2; lista.some((p) => p.id === id); n++) id = `lmstudio-${n}`;
+    const proveedor: ConfigProveedorIa = {
+      id,
+      tipo: 'compatible',
+      nombre: 'LM Studio',
+      urlBase: URL_LMSTUDIO,
+      modelo: null,
+    };
+    await this.guardarProveedor(proveedor, { tieneClave: false });
+    return { proveedor, creado: true };
   }
 
   /**

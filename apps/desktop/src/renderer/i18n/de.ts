@@ -2846,12 +2846,6 @@ export const de: TextosParciales = {
       placeholder: 'llama3.2, qwen2.5-coder:7b…',
       ayuda:
         'Geben Sie den von Ollama verwendeten Namen ein (ollama.com/library) oder wählen Sie einen Vorschlag.',
-      sugerenciaAyuda: {
-        'llama3.2': 'Allgemeiner Chat, leichtgewichtig',
-        'qwen2.5-coder': 'Programmierung',
-        mistral: 'Allgemeiner Chat',
-        'nomic-embed-text': 'Embeddings für die Suche (Bots)',
-      } as Record<string, string>,
       boton: 'Herunterladen',
       invalido: 'Verwenden Sie Buchstaben, Ziffern sowie . _ : / - (z. B. llama3.2)',
       yaInstalado: 'Dieses Modell ist bereits installiert',

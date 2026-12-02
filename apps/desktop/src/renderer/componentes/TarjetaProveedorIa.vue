@@ -40,6 +40,9 @@ const necesitaClave = computed(
   () => TIPOS_CON_CLAVE.has(props.proveedor.tipo) && !props.proveedor.clave.configurada,
 );
 const url = computed(() => urlEfectiva(props.proveedor));
+const esLocal = computed(() =>
+  /^http:\/\/(?:127\.0\.0\.1|\[::1\])(?::\d+)?(?:\/|$)/.test(url.value ?? ''),
+);
 
 const modelo = ref<string | null>(props.proveedor.modelo);
 const verSoloGratis = ref(false);
@@ -79,6 +82,10 @@ function pedirMensaje(): void {
         <strong>{{ proveedor.nombre }}</strong>
         <span class="tenue">{{ textos.ia.tipos[proveedor.tipo] ?? proveedor.tipo }}</span>
       </div>
+      <!-- Un proveedor en 127.0.0.1 (LM Studio, Ollama…) es local: no es nube ni cuesta nada. -->
+      <NTag v-if="esLocal" size="small" :bordered="false" type="info" data-local>
+        {{ textos.lmStudio.local }}
+      </NTag>
       <NTag v-if="clave" size="small" :bordered="false" type="success" class="mono">
         {{ clave }}
       </NTag>

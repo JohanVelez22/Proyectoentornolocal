@@ -161,7 +161,12 @@ import {
   type SugerenciaEquipo,
 } from './equipo/modelosIa';
 import type { InfoEquipo } from './equipo/tipos';
-import { ClienteOllama, SUGERIDOS, type InfoDescargaOllama, type ModeloOllama } from './ia/ollama';
+import { ClienteOllama, type InfoDescargaOllama, type ModeloOllama } from './ia/ollama';
+import {
+  sugerenciaDe,
+  sugerenciasPublicas,
+  type SugerenciaModeloPublica,
+} from './ia/sugerenciasOllama';
 import { bloqueEnvIa, limpiarRespaldosEnv } from './ia/envIa';
 import { GestorIa } from './ia/gestorIa';
 import { AlmacenUsoIa, type FiltroUsoIa, type ResumenUsoIa } from './ia/usoIa';
@@ -504,7 +509,7 @@ import {
   powershellSistema,
   type EstadoPolitica,
 } from './plataforma/ohMyPoshWin';
-import { detectarLocales } from './lobo/localesIa';
+import { detectarLmStudio, detectarLocales, type EstadoLmStudio } from './lobo/localesIa';
 import type { EdicionWindows } from './plataforma/edicionWin';
 import { carpetaVetada, generarWsb, type DisponibilidadSandbox } from './plataforma/sandboxWin';
 import {
@@ -3975,7 +3980,8 @@ export class Nucleo {
             {
               nombre,
               // Sin respuesta del registro, el peso conocido de los modelos que se sugieren.
-              tamanoBytes: info.tamanoBytes ?? tamanoConocido(nombre),
+              tamanoBytes:
+                info.tamanoBytes ?? tamanoConocido(nombre) ?? sugerenciaDe(nombre)?.bytes ?? null,
               libreDiscoBytes: info.libreBytes,
             },
             equipo,
@@ -4142,8 +4148,18 @@ export class Nucleo {
     return detectarOmniRoute({ carpetasNpmGlobal: () => this.plataforma.carpetasNpmGlobal() });
   }
 
-  modelosSugeridos(): string[] {
-    return [...SUGERIDOS];
+  /**
+   * LM Studio (G3c, ronda IA): ¿su servidor local responde en 127.0.0.1:1234? Solo lee la lista de
+   * modelos; nunca los descarga ni los borra. Sus modelos se usan en el Chat, en Zen-Pas y, con
+   * `ia.proveedorLmStudio`, en los combos.
+   */
+  estadoLmStudio(): Promise<EstadoLmStudio> {
+    return detectarLmStudio({ fetch: (u, i) => fetch(u, i) });
+  }
+
+  /** Modelos sugeridos con capacidades, tamaño aproximado y memoria recomendada (sin red). */
+  modelosSugeridos(): SugerenciaModeloPublica[] {
+    return sugerenciasPublicas();
   }
 
   // ---- Correo ----

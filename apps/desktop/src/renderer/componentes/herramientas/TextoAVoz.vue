@@ -1,23 +1,28 @@
 <script setup lang="ts">
-import type { EstadoVoz, ResultadoVoz, VozLocal } from '@pel/core';
+import type { EstadoVoz, PaqueteKokoroLocal, ResultadoVoz, VozLocal } from '@pel/core';
 import { NButton, NInput, NSlider, useMessage } from 'naive-ui';
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { api } from '../../api';
 import { useAccion } from '../../composables/useAccion';
 import { textos } from '../../i18n';
 import { reproducirWav, type Reproduccion } from '../../utilidades/audioVoz';
+import { nivelVoz } from '../../utilidades/calidad';
 import { rellenar } from '../../utilidades/equipo';
 import { nombreIdioma } from '../../utilidades/nombresIdioma';
 import Desplegable from '../Desplegable.vue';
+import InsigniaCalidad from '../InsigniaCalidad.vue';
 import MotorLocal from './MotorLocal.vue';
 
 /**
- * Texto a voz (G2d) con sherpa-onnx y voces neuronales de Piper, todo LOCAL. El programa y cada voz
- * son descargas opcionales con huella oficial (sin el programa no hay voz que probar). Al instalar
- * una voz se genera su muestra, que no trae una oficial: así «Probar voz» suena enseguida. El audio
- * se reproduce con Web Audio y se guarda como .wav nuevo.
+ * Texto a voz (G2d) con sherpa-onnx y voces neuronales, todo LOCAL: Kokoro (un paquete con varias
+ * voces, las más naturales) y Piper (una descarga por voz, filtradas por idioma). El programa y cada
+ * paquete son descargas opcionales con huella oficial (sin el programa no hay voz que probar). Cada
+ * voz de Piper lleva su calidad con color y texto (InsigniaCalidad). Al instalar una voz se genera
+ * su muestra, que no trae una oficial: así «Probar voz» suena enseguida. El audio se reproduce con
+ * Web Audio y se guarda como .wav nuevo.
  */
 const t = textos.herramientas.textoAVoz;
+const tv = textos.vocesTts;
 const tm = textos.herramientas.motoresLocales;
 const { ejecutar, ocupado } = useAccion();
 const message = useMessage();
@@ -37,7 +42,9 @@ const interfaz = computed(() => document.documentElement.lang || 'es');
 
 const calidad = (c: string): string => (t.calidades as Record<string, string>)[c] ?? c;
 const etiqueta = (v: VozLocal): string =>
-  `${nombreIdioma(v.idioma, interfaz.value)} · ${v.nombre} · ${calidad(v.calidad)}`;
+  v.tipo === 'kokoro'
+    ? `${nombreIdioma(v.idioma, interfaz.value)} · ${v.nombre} · Kokoro`
+    : `${nombreIdioma(v.idioma, interfaz.value)} · ${v.nombre} · ${calidad(v.calidad)}`;
 
 const motorListo = computed(() => estado.value?.motor.instalado === true);
 const instaladas = computed(() => estado.value?.voces.filter((v) => v.instalado) ?? []);
@@ -52,6 +59,40 @@ const puedeEscuchar = computed(
     texto.value.length <= MAX_TEXTO &&
     !ocupado('sintetizar'),
 );
+
+// ---- Kokoro: un paquete, varias voces ----
+const vocesKokoro = computed(() => estado.value?.voces.filter((v) => v.tipo === 'kokoro') ?? []);
+const idiomasDe = (p: PaqueteKokoroLocal): string =>
+  p.idiomas.map((i) => nombreIdioma(i, interfaz.value)).join(', ');
+const vocesDe = (p: PaqueteKokoroLocal): VozLocal[] =>
+  vocesKokoro.value.filter((v) => v.paquete === p.id);
+
+// ---- Piper: una descarga por voz, filtradas por idioma ----
+const TODOS = '*';
+const vocesPiper = computed(() => estado.value?.voces.filter((v) => v.tipo === 'piper') ?? []);
+const idiomasPiper = computed(() => [...new Set(vocesPiper.value.map((v) => v.idioma))]);
+/** Lo que eligió el usuario; sin elegir, las del idioma de la interfaz (si hay alguna) o todas. */
+const filtroIdioma = ref<string | null>(null);
+const filtroEfectivo = computed(() => {
+  if (filtroIdioma.value !== null) return filtroIdioma.value;
+  const base = interfaz.value.split('-')[0]!;
+  return idiomasPiper.value.some((i) => i.startsWith(`${base}_`)) ? base : TODOS;
+});
+const opcionesFiltro = computed(() => {
+  const bases = [...new Set(idiomasPiper.value.map((i) => i.split('_')[0]!))];
+  return [
+    { label: tv.todos, value: TODOS },
+    ...bases.map((b) => ({ label: nombreIdioma(b, interfaz.value), value: b })),
+  ];
+});
+const piperFiltradas = computed(() =>
+  filtroEfectivo.value === TODOS
+    ? vocesPiper.value
+    : vocesPiper.value.filter((v) => v.idioma.startsWith(`${filtroEfectivo.value}_`)),
+);
+function elegirFiltro(v: string | null): void {
+  filtroIdioma.value = v ?? TODOS;
+}
 
 async function cargar(): Promise<void> {
   const e = await ejecutar('estado', () => api().herramientas.vozEstado());
@@ -149,27 +190,39 @@ async function quitarMotor(): Promise<void> {
   await cargar();
 }
 
-async function instalarVoz(v: VozLocal): Promise<void> {
-  const ok = await ejecutar('inst-' + v.id, async () => {
-    await api().herramientas.vozInstalarVoz(v.id, true);
+/** Instala una voz de Piper o el paquete de Kokoro entero (`id` del paquete). */
+async function instalarPaquete(id: string, nombre: string, muestra: string | null): Promise<void> {
+  const ok = await ejecutar('inst-' + id, async () => {
+    await api().herramientas.vozInstalarVoz(id, true);
     return true;
   });
-  if (ok) message.success(rellenar(tm.listo, { nombre: v.nombre }));
+  if (ok) message.success(rellenar(tm.listo, { nombre }));
   await cargar();
-  if (ok) void prepararMuestra(v.id);
+  if (ok && muestra) void prepararMuestra(muestra);
 }
 
-async function quitarVoz(v: VozLocal): Promise<void> {
-  const ok = await ejecutar('inst-' + v.id, async () => {
-    await api().herramientas.vozQuitarVoz(v.id, true);
+async function quitarPaquete(id: string, nombre: string, voces: string[]): Promise<void> {
+  const ok = await ejecutar('inst-' + id, async () => {
+    await api().herramientas.vozQuitarVoz(id, true);
     return true;
   });
   if (ok) {
-    message.success(rellenar(tm.quitado, { nombre: v.nombre }));
-    muestras.delete(v.id);
+    message.success(rellenar(tm.quitado, { nombre }));
+    for (const v of voces) muestras.delete(v);
   }
   await cargar();
 }
+
+const instalarVoz = (v: VozLocal): Promise<void> => instalarPaquete(v.id, v.nombre, v.id);
+const quitarVoz = (v: VozLocal): Promise<void> => quitarPaquete(v.id, v.nombre, [v.id]);
+const instalarKokoro = (p: PaqueteKokoroLocal): Promise<void> =>
+  instalarPaquete(p.id, tv.kokoroNombre, vocesDe(p)[0]?.id ?? null);
+const quitarKokoro = (p: PaqueteKokoroLocal): Promise<void> =>
+  quitarPaquete(
+    p.id,
+    tv.kokoroNombre,
+    vocesDe(p).map((v) => v.id),
+  );
 
 onMounted(() => void cargar());
 onBeforeUnmount(() => {
@@ -251,30 +304,95 @@ onBeforeUnmount(() => {
     <p class="herr-tenue">{{ t.vocesAyuda }}</p>
     <!-- El motivo de los «Instalar» desactivados, antes de la lista y no al final (F37). -->
     <p v-if="estado && !motorListo" class="aviso-local">{{ t.primeroPrograma }}</p>
-    <div v-if="estado" class="lista-motores">
-      <div v-for="v in estado.voces" :key="v.id" class="voz">
-        <MotorLocal
-          servicio="vocessherpa"
-          :nombre="`${v.nombre} · ${nombreIdioma(v.idioma, interfaz)}`"
-          :detalle="rellenar(t.calidad, { q: calidad(v.calidad) })"
-          :bytes="v.bytes"
-          :instalado="v.instalado"
-          :deshabilitado="!motorListo"
-          :ocupado="ocupado('inst-' + v.id)"
-          @instalar="instalarVoz(v)"
-          @quitar="quitarVoz(v)"
-        />
-        <NButton
-          v-if="v.instalado && motorListo"
-          size="small"
-          secondary
-          :loading="ocupado('muestra-' + v.id)"
-          @click="probar(v.id)"
-        >
-          {{ t.probar }}
-        </NButton>
+
+    <template v-if="estado">
+      <!-- Kokoro: un solo paquete con varias voces, las más naturales. -->
+      <h4 class="subtitulo">
+        {{ tv.kokoroTitulo }}
+        <InsigniaCalidad nivel="alta" :texto="tv.masNatural" />
+      </h4>
+      <div class="lista-motores" data-testid="voz-kokoro">
+        <div v-for="p in estado.kokoro" :key="p.id" class="paquete">
+          <MotorLocal
+            servicio="vocessherpa"
+            :nombre="tv.kokoroNombre"
+            :bytes="p.bytes"
+            :instalado="p.instalado"
+            :deshabilitado="!motorListo"
+            :ocupado="ocupado('inst-' + p.id)"
+            @instalar="instalarKokoro(p)"
+            @quitar="quitarKokoro(p)"
+          >
+            <template #detalle>
+              <span class="herr-tenue">{{
+                rellenar(tv.kokoroDetalle, { n: p.voces, idiomas: idiomasDe(p) })
+              }}</span>
+            </template>
+          </MotorLocal>
+          <ul class="voces-kokoro" :aria-label="tv.vocesIncluidas">
+            <li v-for="v in vocesDe(p)" :key="v.id" class="voz-kokoro">
+              <span
+                >{{ v.nombre }}
+                <span class="herr-tenue">· {{ nombreIdioma(v.idioma, interfaz) }}</span></span
+              >
+              <NButton
+                v-if="v.instalado && motorListo"
+                size="tiny"
+                secondary
+                :loading="ocupado('muestra-' + v.id)"
+                @click="probar(v.id)"
+              >
+                {{ t.probar }}
+              </NButton>
+            </li>
+          </ul>
+        </div>
       </div>
-    </div>
+
+      <!-- Piper: una descarga por voz; por omisión, las del idioma de la interfaz. -->
+      <div class="cabeza-piper">
+        <h4 class="subtitulo">{{ tv.piperTitulo }}</h4>
+        <Desplegable
+          :value="filtroEfectivo"
+          :options="opcionesFiltro"
+          :aria-label="tv.filtroIdioma"
+          class="filtro-idioma"
+          data-testid="voz-filtro-idioma"
+          @update:value="elegirFiltro"
+        />
+      </div>
+      <p class="herr-tenue">{{ tv.piperAyuda }}</p>
+      <div class="lista-motores" data-testid="voz-piper">
+        <div v-for="v in piperFiltradas" :key="v.id" class="voz">
+          <MotorLocal
+            servicio="vocessherpa"
+            :nombre="`${v.nombre} · ${nombreIdioma(v.idioma, interfaz)}`"
+            :bytes="v.bytes"
+            :instalado="v.instalado"
+            :deshabilitado="!motorListo"
+            :ocupado="ocupado('inst-' + v.id)"
+            @instalar="instalarVoz(v)"
+            @quitar="quitarVoz(v)"
+          >
+            <template #detalle>
+              <InsigniaCalidad
+                :nivel="nivelVoz(v.calidad)"
+                :texto="rellenar(t.calidad, { q: calidad(v.calidad) })"
+              />
+            </template>
+          </MotorLocal>
+          <NButton
+            v-if="v.instalado && motorListo"
+            size="small"
+            secondary
+            :loading="ocupado('muestra-' + v.id)"
+            @click="probar(v.id)"
+          >
+            {{ t.probar }}
+          </NButton>
+        </div>
+      </div>
+    </template>
   </div>
 </template>
 
@@ -306,5 +424,49 @@ onBeforeUnmount(() => {
   margin: var(--wc-esp-6) 0 var(--wc-esp-1);
   font-size: var(--wc-texto-md);
   font-weight: 600;
+}
+.subtitulo {
+  display: flex;
+  align-items: center;
+  gap: var(--wc-esp-2);
+  margin: var(--wc-esp-4) 0 var(--wc-esp-1);
+  font-size: var(--wc-texto-sm);
+  font-weight: 600;
+}
+.paquete {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wc-esp-2);
+}
+.voces-kokoro {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--wc-esp-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.voz-kokoro {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--wc-esp-2);
+  min-height: 28px;
+  padding: 2px var(--wc-esp-2);
+  border: 1px solid var(--wc-borde-suave);
+  border-radius: var(--wc-radio-sm);
+  font-size: var(--wc-texto-xs);
+}
+.cabeza-piper {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--wc-esp-2) var(--wc-esp-3);
+}
+.cabeza-piper .subtitulo {
+  margin-bottom: 0;
+}
+.filtro-idioma {
+  width: 220px;
 }
 </style>

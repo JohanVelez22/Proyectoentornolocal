@@ -17,6 +17,10 @@ import {
  * su color y el resto en «Otros»), eje Y con marcas redondas, fechas espaciadas, leyenda con el
  * total de cada uno y un globo al pasar el ratón o enfocar un día con el teclado. Los días sin uso
  * quedan vacíos para que el eje no engañe. Se dibuja al ancho real (sin estirar la letra).
+ *
+ * Interacción viva (como las gráficas de Rendimiento): al mover el ratón, una línea vertical sigue
+ * al puntero y el globo del día que tiene debajo (tokens, solicitudes y coste, y el reparto por
+ * proveedor) se desliza con él con una transición suave; con `prefers-reduced-motion` no se anima.
  */
 const props = defineProps<{
   serie: PuntoUsoIa[];
@@ -28,6 +32,9 @@ const props = defineProps<{
   formato: (n: number) => string;
   /** Formato corto del eje Y. */
   formatoEje: (n: number) => string;
+  /** Formato de los tokens y del coste del globo (siempre se muestran los dos). */
+  formatoTokens: (n: number) => string;
+  formatoCoste: (n: number) => string;
 }>();
 
 const t = textos.graficoUso;
@@ -110,8 +117,35 @@ const rotulos = computed(() =>
 );
 const marcasY = computed(() => escala.value.marcas.map((v) => ({ v, y: yDe(v) })));
 
-// ---- Globo ----
+// ---- Puntero y globo ----
 const activo = ref<number | null>(null);
+/** x (px dentro de la figura) de la línea que sigue al puntero; null = centro de la columna. */
+const punteroX = ref<number | null>(null);
+const columnaDe = (x: number): number =>
+  Math.max(0, Math.min(props.serie.length - 1, Math.floor((x - M.izquierda) / hueco.value)));
+function alMover(e: PointerEvent): void {
+  const svg = e.currentTarget as SVGSVGElement;
+  const x = e.clientX - svg.getBoundingClientRect().left;
+  if (x < M.izquierda || x > ancho.value - M.derecha || !props.serie.length) {
+    salir();
+    return;
+  }
+  punteroX.value = x;
+  activo.value = columnaDe(x);
+}
+function salir(): void {
+  activo.value = null;
+  punteroX.value = null;
+}
+/** Con el teclado (o sin ratón) la línea va al centro del día enfocado. */
+function enfocar(i: number): void {
+  punteroX.value = null;
+  activo.value = i;
+}
+const cursorX = computed(() => {
+  if (activo.value === null) return null;
+  return punteroX.value ?? M.izquierda + (activo.value + 0.5) * hueco.value;
+});
 const globo = computed(() => {
   const i = activo.value;
   if (i === null) return null;
@@ -121,21 +155,22 @@ const globo = computed(() => {
     .map((s, k) => ({ nombre: nombreSerie(s), ranura: s.ranura, valor: valores.value[i]![k]! }))
     .filter((f) => f.valor > 0)
     .reverse();
-  const centro = M.izquierda + (i + 0.5) * hueco.value;
+  const x = cursorX.value ?? M.izquierda + (i + 0.5) * hueco.value;
   return {
     titulo: diaLargo(p.dia),
-    total: props.formato(totales.value[i]!),
+    tokens: props.formatoTokens(p.entrada + p.salida),
+    coste: props.formatoCoste(p.costeUsd),
     solicitudes: t.solicitudes(p.solicitudes),
     filas,
-    // El globo no se sale por los lados: se apoya a la derecha o a la izquierda de la barra.
-    izquierda: centro > ancho.value / 2,
-    x: centro,
+    // El globo no se sale por los lados: se apoya a la derecha o a la izquierda del puntero.
+    izquierda: x > ancho.value / 2,
+    x,
   };
 });
 </script>
 
 <template>
-  <figure ref="figura" class="grafica-uso" data-testid="grafica-uso" @mouseleave="activo = null">
+  <figure ref="figura" class="grafica-uso" data-testid="grafica-uso" @mouseleave="salir">
     <svg
       :viewBox="`0 0 ${ancho} ${ALTO}`"
       :width="ancho"
@@ -143,6 +178,8 @@ const globo = computed(() => {
       role="img"
       :aria-label="etiqueta"
       class="svg"
+      @pointermove="alMover"
+      @pointerleave="salir"
     >
       <g class="eje-y" aria-hidden="true">
         <template v-for="m in marcasY" :key="m.v">
@@ -193,10 +230,21 @@ const globo = computed(() => {
           tabindex="0"
           :aria-label="b.texto"
           @mouseenter="activo = b.i"
-          @focus="activo = b.i"
-          @blur="activo = null"
+          @focus="enfocar(b.i)"
+          @blur="salir"
         />
       </g>
+      <line
+        v-if="cursorX !== null"
+        class="cursor"
+        x1="0"
+        x2="0"
+        :y1="M.arriba"
+        :y2="base"
+        :style="{ transform: `translateX(${cursorX}px)` }"
+        aria-hidden="true"
+        data-testid="grafica-uso-cursor"
+      />
     </svg>
 
     <div
@@ -208,7 +256,17 @@ const globo = computed(() => {
       data-testid="grafica-uso-globo"
     >
       <strong class="globo-titulo">{{ globo.titulo }}</strong>
-      <span class="globo-total">{{ globo.total }} · {{ globo.solicitudes }}</span>
+      <dl class="globo-cifras">
+        <div>
+          <dt>{{ t.tokens }}</dt>
+          <dd data-cifra="tokens">{{ globo.tokens }}</dd>
+        </div>
+        <div>
+          <dt>{{ t.coste }}</dt>
+          <dd data-cifra="coste">{{ globo.coste }}</dd>
+        </div>
+      </dl>
+      <span class="globo-total" data-cifra="solicitudes">{{ globo.solicitudes }}</span>
       <ul v-if="globo.filas.length" class="globo-filas">
         <li v-for="f in globo.filas" :key="f.nombre">
           <i :class="`muestra serie-${f.ranura}`" />
@@ -299,7 +357,14 @@ const globo = computed(() => {
 }
 .zona {
   fill: transparent;
-  cursor: default;
+  cursor: crosshair;
+}
+.cursor {
+  stroke: var(--wc-texto-secundario);
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+  pointer-events: none;
+  transition: transform 90ms ease-out;
 }
 .zona:focus-visible {
   outline: none;
@@ -327,6 +392,33 @@ const globo = computed(() => {
 }
 .globo.izquierda {
   transform: translateX(calc(-100% - var(--wc-esp-3)));
+}
+.globo {
+  transition:
+    left 90ms ease-out,
+    transform 160ms ease-out;
+}
+.globo-cifras {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--wc-esp-2);
+  margin: 0;
+}
+.globo-cifras dt {
+  color: var(--wc-texto-secundario);
+}
+.globo-cifras dd {
+  margin: 0;
+  font-size: var(--wc-texto-sm);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+@media (prefers-reduced-motion: reduce) {
+  .cursor,
+  .globo,
+  .barra .serie {
+    transition: none;
+  }
 }
 .globo-titulo {
   font-size: var(--wc-texto-sm);

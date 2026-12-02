@@ -191,6 +191,40 @@ describe('MotoresLocales', () => {
     expect(quitadas).toEqual(['vocessherpa/1.0.0-es_ES-davefx-medium', 'sherpatts/1.13.8']);
   });
 
+  it('Kokoro: una voz instala su paquete entero y todas sus voces quedan listas', async () => {
+    const m = crear();
+    const e = await m.vozEstado();
+    expect(e.kokoro).toEqual([
+      expect.objectContaining({
+        id: 'kokoro-multi-lang-v1_0',
+        instalado: false,
+        bytes: 349_886_476,
+        voces: 14,
+      }),
+    ]);
+    expect(e.kokoro[0]!.idiomas).toEqual(expect.arrayContaining(['es_ES', 'en_US', 'pt_BR']));
+    // Kokoro va primero en la lista y cuenta como calidad alta.
+    expect(e.voces[0]).toMatchObject({
+      tipo: 'kokoro',
+      calidad: 'high',
+      paquete: 'kokoro-multi-lang-v1_0',
+    });
+    await m.vozInstalarVoz('kokoro-es-dora', true);
+    expect(llamadas.map((l) => `${l.servicio}/${l.clave}`)).toEqual([
+      'vocessherpa/1.0.0-kokoro-multi-lang-v1_0',
+    ]);
+    const despues = await m.vozEstado();
+    expect(despues.voces.filter((v) => v.tipo === 'kokoro').every((v) => v.instalado)).toBe(true);
+    expect(despues.voces.filter((v) => v.tipo === 'piper').some((v) => v.instalado)).toBe(false);
+    expect(despues.kokoro[0]!.instalado).toBe(true);
+    // Quitar cualquiera de sus voces (o el paquete) quita el paquete.
+    await m.vozQuitarVoz('kokoro-en-heart', true);
+    expect(quitadas).toEqual(['vocessherpa/1.0.0-kokoro-multi-lang-v1_0']);
+    await expect(m.vozInstalarVoz('kokoro-xx-nadie', true)).rejects.toMatchObject({
+      codigo: 'herramientas.motor_desconocido',
+    });
+  });
+
   it('una instalación a la vez y se puede cancelar', async () => {
     let senalVista!: AbortSignal;
     const lenta = crear({

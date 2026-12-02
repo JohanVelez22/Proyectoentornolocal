@@ -968,23 +968,15 @@ export const trExtra: TextosParciales = {
       reglas: 'Kurallar',
     },
     reglas: {
-      modoEditar: 'Dosyayı düzenle',
       editarAyuda:
         'Burada dosyanın geri kalanını değiştirebilirsiniz. WolfCore Dev bloğu (işaretleri arasındaki) düzenlenemez: olduğu gibi kalır. Değişiklikler gösterilir ve yazmadan önce tarihli bir kopya kaydedilir.',
-      abrirEditar: 'Düzenlemek için aç',
       estadoExiste: (kb: string) => `Var · ${kb}`,
       estadoNuevo: 'Yok: kaydedilirken oluşturulacak',
-      estadoBloque: 'WolfCore Dev bloğuyla',
-      estadoRoto: 'WolfCore Dev işaretleri bozuk: elle düzeltin',
       guardarCambios: 'Değişiklikleri kaydet',
       editorEtiqueta: 'Dosya içeriği',
       titulo: 'Bir proje için YZ kuralları',
-      intro:
-        'WolfCore Dev kurallarını YZ aracılarının okuduğu dosyaya yazar. Yalnızca WolfCore Dev işaretleri arasındaki blok değişir: kendi içeriğinize dokunulmaz ve önce tarihli bir kopya kaydedilir.',
       proyecto: 'Proje',
       archivo: 'Dosya',
-      modoPoner: 'Kuralları ekle veya güncelle',
-      modoQuitar: 'Bloğu kaldır',
       vistaPrevia: 'Önizlemeyi göster',
       cambios: 'Değişiklikler',
       acciones: {
@@ -1626,7 +1618,7 @@ export const trExtra: TextosParciales = {
     },
     textoAVoz: {
       ayuda:
-        "Metni sinirsel seslerle (sherpa-onnx'in çalıştırdığı Piper sesleri) sese dönüştürün. Her şey bu bilgisayarda olur: metin buradan çıkmaz.",
+        'Metni sinirsel seslerle (sherpa-onnx’in çalıştırdığı Kokoro ve Piper) sese dönüştürün. Her şey bu bilgisayarda olur: metin buradan çıkmaz.',
       voz: 'Ses',
       sinVoz: 'Başlamak için aşağıdan bir ses kurun.',
       texto: 'Metin',
@@ -1643,7 +1635,7 @@ export const trExtra: TextosParciales = {
       motorTitulo: 'Ses programı (sherpa-onnx)',
       vocesTitulo: 'Sesler (isteğe bağlı)',
       vocesAyuda:
-        'Orta ve yüksek kaliteli sesler daha doğal duyulur; “çok düşük” en hafif olanıdır. Her ses yalnızca siz isterseniz indirilir.',
+        'Kokoro daha doğal duyulur; Piper sesleri daha hafiftir. Her ses yalnızca siz isterseniz indirilir.',
       calidad: 'Kalite: {q}',
       probar: 'Sesi dene',
       primeroPrograma: 'Sesleri kullanmak için önce ses programını (sherpa-onnx) kurun.',
@@ -5657,5 +5649,79 @@ export const trExtra: TextosParciales = {
       error: 'Çalıştırılamadı',
     },
     errorCargar: 'Test durumu okunamadı',
+  },
+  insigniaCalidad: {
+    baja: 'Düşük kalite',
+    media: 'Orta kalite',
+    alta: 'Yüksek kalite',
+  },
+  vocesTts: {
+    kokoroTitulo: 'Kokoro sesleri',
+    masNatural: 'En doğal',
+    kokoroNombre: 'Kokoro ses paketi',
+    kokoroDetalle: '{idiomas} dillerinde {n} ses. Hepsi için tek indirme.',
+    vocesIncluidas: 'Dahil olan sesler',
+    piperTitulo: 'Piper sesleri',
+    piperAyuda:
+      'Her ses ayrı indirilir. Renkli etiket kaliteyi gösterir: yeşil yüksek, turuncu orta ve kırmızı düşük.',
+    filtroIdioma: 'Seslerin dili',
+    todos: 'Tüm diller',
+  },
+  sugerenciasIa: {
+    titulo: 'Öneriler',
+    capacidades: 'Yetenekler',
+    categorias: {
+      general: 'Sohbet için',
+      codigo: 'Programlama için',
+      vision: 'Görüntüleri anlar',
+      razonamiento: 'Adım adım akıl yürütür',
+      embeddings: 'Gömme: arama ve RAG (sohbet etmez)',
+    },
+    datos: (tam: string, ram: string) => `İndirme ≈ ${tam} · Önerilen RAM ≈ ${ram}`,
+    instalado: 'Yüklü',
+    descargando: 'İndiriliyor…',
+    elegir: 'Seç',
+    elegirDe: (n: string) => `İndirmek için ${n} seç`,
+    fueraDeLista: 'Bu model önerilerde yok: yetenekleri indirildikten sonra anlaşılacak.',
+  },
+  lmStudio: {
+    titulo: 'LM Studio',
+    encendido: 'Algılandı',
+    apagado: 'Algılanmadı',
+    local: 'Bu bilgisayarda',
+    comprobar: 'Yeniden denetle',
+    descripcionEncendido:
+      'LM Studio yerel sunucusu 127.0.0.1:1234 adresinde yanıt veriyor. Modelleri Sohbet ve Zen-Pas içinde zaten kullanılabilir; kombolarda kullanmak için yerel sağlayıcı olarak ekleyin.',
+    descripcionApagado:
+      'LM Studio kullanıyorsanız uygulamayı açıp yerel sunucusunu başlatın (Developer sekmesi, “Start Server”, bağlantı noktası 1234); ardından “Yeniden denetle”ye tıklayın.',
+    sinModelos:
+      'LM Studio’da kullanılabilir model yok: modelleri LM Studio’da indirin veya yükleyin.',
+    modelos: (n: number) => `${n} LM Studio modeli`,
+    embedding: 'Gömme',
+    usarEnCombos: 'Kombolarda kullan',
+    anadido: 'LM Studio yerel sağlayıcı olarak eklendi: artık Kombolar’da seçebilirsiniz.',
+    yaEstaba: 'LM Studio zaten sağlayıcılarınız arasında.',
+    irACombos: 'Kombolar’a git',
+    soloLectura:
+      'WolfCore Dev, LM Studio modellerini indirmez ve silmez: bunlar LM Studio’dan yönetilir.',
+  },
+  reglasIa: {
+    explicacion:
+      'WolfCore, projenize Claude veya Cursor gibi yapay zekâ asistanları için bir talimat bloğu ekler; kendi metniniz değişmez.',
+    estado: 'Durum',
+    estados: {
+      sin: 'Kural yok',
+      alDia: 'Kurallar güncel',
+      nueva: 'Yeni bir sürüm var',
+      rotas: 'İşaretler bozuk',
+    },
+    anadir: 'WolfCore kurallarını ekle',
+    actualizar: 'Kuralları güncelle',
+    quitar: 'WolfCore kurallarını kaldır',
+    abrirEditor: 'Dosyayı düzenleyicide aç',
+    cerrarEditor: 'Düzenleyiciyi kapat',
+    ayudaAlDia: 'Bu dosyadaki kurallar zaten WolfCore Dev’in bu sürümüne ait.',
+    ayudaRotas:
+      'WolfCore Dev bloğunun işaretleri eksik veya yinelenmiş: kural eklemeden ya da kaldırmadan önce düzenleyicide düzeltin.',
   },
 };

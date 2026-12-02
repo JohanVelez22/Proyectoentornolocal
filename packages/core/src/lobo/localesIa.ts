@@ -59,11 +59,48 @@ function nombres(
   return r;
 }
 
+/** LM Studio visto desde WolfCore Dev: solo lectura (sus modelos los gestiona LM Studio). */
+export interface EstadoLmStudio {
+  estado: 'encendido' | 'apagado';
+  puerto: number;
+  modelos: { modelo: string; embedding: boolean }[];
+}
+
+/**
+ * ¿Responde el servidor local de LM Studio (API compatible con OpenAI, `GET /v1/models`) en
+ * 127.0.0.1? Solo lee la lista: WolfCore Dev nunca descarga, carga ni borra modelos de LM Studio.
+ * `puerto` existe para las pruebas (servidor falso); la app usa siempre el 1234 de LM Studio.
+ */
+export async function detectarLmStudio(o: {
+  fetch: FetchIa;
+  puerto?: number;
+}): Promise<EstadoLmStudio> {
+  const puerto = o.puerto ?? PUERTO_LMSTUDIO;
+  if (!Number.isInteger(puerto) || puerto < 1 || puerto > 65_535) {
+    return { estado: 'apagado', puerto: PUERTO_LMSTUDIO, modelos: [] };
+  }
+  const lista = nombres(
+    await leerJson(o.fetch, `http://127.0.0.1:${puerto}/v1/models`),
+    'data',
+    'id',
+  );
+  if (lista === null) return { estado: 'apagado', puerto, modelos: [] };
+  // Sin repetidos y con un tope: la lista es de otro programa.
+  const unicos = [...new Set(lista)].slice(0, 200);
+  return {
+    estado: 'encendido',
+    puerto,
+    modelos: unicos.map((modelo) => ({ modelo, embedding: esEmbedding(modelo) })),
+  };
+}
+
 export async function detectarLocales(o: {
   fetch: FetchIa;
   puertoOllama: number;
   /** Reintentos si Ollama no responde (0 = ninguno). Por omisión 1, con una espera breve. */
   reintentos?: number;
+  /** Solo pruebas: puerto del LM Studio falso (la app usa el 1234). */
+  puertoLmStudio?: number;
   esperaMs?: number;
 }): Promise<EstadoLocales> {
   const puertos = [...new Set([o.puertoOllama, PUERTO_OLLAMA_ESTANDAR])];
@@ -86,22 +123,21 @@ export async function detectarLocales(o: {
       break;
     }
   }
-  const lm = nombres(
-    await leerJson(o.fetch, `http://127.0.0.1:${PUERTO_LMSTUDIO}/v1/models`),
-    'data',
-    'id',
-  );
-  for (const modelo of lm ?? []) {
+  const lm = await detectarLmStudio({
+    fetch: o.fetch,
+    puerto: o.puertoLmStudio ?? PUERTO_LMSTUDIO,
+  });
+  for (const m of lm.modelos) {
     locales.push({
       motor: 'lmstudio',
-      puerto: PUERTO_LMSTUDIO,
-      modelo,
-      embedding: esEmbedding(modelo),
+      puerto: lm.puerto,
+      modelo: m.modelo,
+      embedding: m.embedding,
     });
   }
   return {
     locales,
     ollama: ollama ? 'encendido' : 'apagado',
-    lmstudio: lm === null ? 'apagado' : 'encendido',
+    lmstudio: lm.estado,
   };
 }

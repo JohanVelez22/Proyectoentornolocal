@@ -3757,23 +3757,15 @@ export const en: Textos = {
       reglas: 'Rules',
     },
     reglas: {
-      modoEditar: 'Edit the file',
       editarAyuda:
         'Here you can change the rest of the file. The WolfCore Dev block (between its marks) cannot be edited: it stays as it is. The changes are shown and a dated copy is saved before writing.',
-      abrirEditar: 'Open to edit',
       estadoExiste: (kb: string) => `Exists · ${kb}`,
       estadoNuevo: 'Does not exist: it will be created when saving',
-      estadoBloque: 'With the WolfCore Dev block',
-      estadoRoto: 'WolfCore Dev marks are broken: fix them by hand',
       guardarCambios: 'Save changes',
       editorEtiqueta: 'File contents',
       titulo: 'AI rules for a project',
-      intro:
-        'Writes the WolfCore Dev rules to the file that AI agents read. Only the block between the WolfCore Dev markers changes: your own content is not touched and a dated copy is saved first.',
       proyecto: 'Project',
       archivo: 'File',
-      modoPoner: 'Add or update the rules',
-      modoQuitar: 'Remove the block',
       vistaPrevia: 'Show preview',
       cambios: 'Changes',
       acciones: {
@@ -3968,12 +3960,6 @@ export const en: Textos = {
       campo: 'Model name',
       placeholder: 'llama3.2, qwen2.5-coder:7b…',
       ayuda: 'Type the name Ollama uses (ollama.com/library) or choose a suggestion.',
-      sugerenciaAyuda: {
-        'llama3.2': 'General chat, lightweight',
-        'qwen2.5-coder': 'Coding',
-        mistral: 'General chat',
-        'nomic-embed-text': 'Embeddings for search (bots)',
-      } as Record<string, string>,
       boton: 'Download',
       invalido: 'Use letters, numbers and . _ : / - (for example llama3.2)',
       yaInstalado: 'That model is already installed',
@@ -4965,7 +4951,7 @@ export const en: Textos = {
     },
     textoAVoz: {
       ayuda:
-        'Turn text into speech with neural voices (Piper voices run by sherpa-onnx). Everything happens on this computer: the text never leaves it.',
+        'Turn text into speech with neural voices (Kokoro and Piper, run by sherpa-onnx). Everything happens on this computer: the text never leaves it.',
       voz: 'Voice',
       sinVoz: 'Install a voice, below, to get started.',
       texto: 'Text',
@@ -4982,7 +4968,7 @@ export const en: Textos = {
       motorTitulo: 'Voice program (sherpa-onnx)',
       vocesTitulo: 'Voices (optional)',
       vocesAyuda:
-        'Medium and high quality voices sound more natural; “very low” is the lightest. Each voice is downloaded only if you ask.',
+        'Kokoro sounds more natural; Piper voices are lighter. Each voice is downloaded only if you ask for it.',
       calidad: 'Quality: {q}',
       probar: 'Try voice',
       primeroPrograma: 'Install the voice program (sherpa-onnx) first to use the voices.',
@@ -10879,5 +10865,79 @@ export const en: Textos = {
     mostrar: 'Show old versions',
     aviso:
       'Unsupported versions are shown too: they no longer get security patches. Use them only to test or maintain a project that needs them, never on anything exposed.',
+  },
+  insigniaCalidad: {
+    baja: 'Low quality',
+    media: 'Medium quality',
+    alta: 'High quality',
+  },
+  vocesTts: {
+    kokoroTitulo: 'Kokoro voices',
+    masNatural: 'Most natural',
+    kokoroNombre: 'Kokoro voice pack',
+    kokoroDetalle: '{n} voices in {idiomas}. One download for all of them.',
+    vocesIncluidas: 'Included voices',
+    piperTitulo: 'Piper voices',
+    piperAyuda:
+      'One download per voice. The colored label shows the quality: green high, orange medium and red low.',
+    filtroIdioma: 'Voice language',
+    todos: 'All languages',
+  },
+  sugerenciasIa: {
+    titulo: 'Suggestions',
+    capacidades: 'Capabilities',
+    categorias: {
+      general: 'For chatting',
+      codigo: 'For coding',
+      vision: 'Understands images',
+      razonamiento: 'Reasons step by step',
+      embeddings: 'Embeddings: search and RAG (no chat)',
+    },
+    datos: (tam: string, ram: string) => `Download ≈ ${tam} · Recommended RAM ≈ ${ram}`,
+    instalado: 'Installed',
+    descargando: 'Downloading…',
+    elegir: 'Choose',
+    elegirDe: (n: string) => `Choose ${n} to download it`,
+    fueraDeLista:
+      'This model is not among the suggestions: its capabilities will be known once it is downloaded.',
+  },
+  lmStudio: {
+    titulo: 'LM Studio',
+    encendido: 'Detected',
+    apagado: 'Not detected',
+    local: 'On this computer',
+    comprobar: 'Check again',
+    descripcionEncendido:
+      'The LM Studio local server answers on 127.0.0.1:1234. Its models can already be used in Chat and in Zen-Pas; to use them in combos, add it as a local provider.',
+    descripcionApagado:
+      'If you use LM Studio, open the app and start its local server (Developer tab, “Start Server”, port 1234); then click “Check again”.',
+    sinModelos: 'LM Studio has no models available: download or load them in LM Studio.',
+    modelos: (n: number) => (n === 1 ? '1 LM Studio model' : `${n} LM Studio models`),
+    embedding: 'Embeddings',
+    usarEnCombos: 'Use in combos',
+    anadido: 'LM Studio was added as a local provider: you can now pick it in Combos.',
+    yaEstaba: 'LM Studio is already among your providers.',
+    irACombos: 'Go to Combos',
+    soloLectura:
+      'WolfCore Dev does not download or delete LM Studio models: they are managed in LM Studio.',
+  },
+  reglasIa: {
+    explicacion:
+      'WolfCore adds to your project a block of instructions for AI assistants such as Claude or Cursor; your own text is left untouched.',
+    estado: 'Status',
+    estados: {
+      sin: 'No rules',
+      alDia: 'Rules up to date',
+      nueva: 'A new version is available',
+      rotas: 'Broken markers',
+    },
+    anadir: 'Add WolfCore rules',
+    actualizar: 'Update rules',
+    quitar: 'Remove WolfCore rules',
+    abrirEditor: 'Open the file in the editor',
+    cerrarEditor: 'Close the editor',
+    ayudaAlDia: 'The rules in this file are already the ones of this WolfCore Dev version.',
+    ayudaRotas:
+      'The markers of the WolfCore Dev block are incomplete or repeated: fix them in the editor before adding or removing rules.',
   },
 };

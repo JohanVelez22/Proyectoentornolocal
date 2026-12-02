@@ -965,23 +965,15 @@ export const idExtra: TextosParciales = {
       reglas: 'Aturan',
     },
     reglas: {
-      modoEditar: 'Edit berkas',
       editarAyuda:
         'Di sini Anda dapat mengubah sisa berkas. Blok WolfCore Dev (di antara penandanya) tidak dapat diedit: tetap apa adanya. Perubahan ditampilkan dan salinan bertanggal disimpan sebelum menulis.',
-      abrirEditar: 'Buka untuk diedit',
       estadoExiste: (kb: string) => `Ada · ${kb}`,
       estadoNuevo: 'Tidak ada: akan dibuat saat menyimpan',
-      estadoBloque: 'Dengan blok WolfCore Dev',
-      estadoRoto: 'Penanda WolfCore Dev rusak: perbaiki secara manual',
       guardarCambios: 'Simpan perubahan',
       editorEtiqueta: 'Isi berkas',
       titulo: 'Aturan AI untuk proyek',
-      intro:
-        'Menulis aturan WolfCore Dev ke berkas yang dibaca agen AI. Hanya blok di antara penanda WolfCore Dev yang berubah: isi Anda sendiri tidak disentuh dan salinan bertanggal disimpan terlebih dahulu.',
       proyecto: 'Proyek',
       archivo: 'Berkas',
-      modoPoner: 'Tambahkan atau perbarui aturan',
-      modoQuitar: 'Hapus blok',
       vistaPrevia: 'Lihat pratinjau',
       cambios: 'Perubahan',
       acciones: {
@@ -1629,7 +1621,7 @@ export const idExtra: TextosParciales = {
     },
     textoAVoz: {
       ayuda:
-        'Ubah teks menjadi suara dengan suara saraf (suara Piper yang dijalankan sherpa-onnx). Semuanya terjadi di komputer ini: teks tidak keluar dari sini.',
+        'Ubah teks menjadi suara dengan suara neural (Kokoro dan Piper, dijalankan oleh sherpa-onnx). Semuanya terjadi di komputer ini: teks tidak keluar dari sini.',
       voz: 'Suara',
       sinVoz: 'Pasang satu suara di bawah untuk memulai.',
       texto: 'Teks',
@@ -1646,7 +1638,7 @@ export const idExtra: TextosParciales = {
       motorTitulo: 'Program suara (sherpa-onnx)',
       vocesTitulo: 'Suara (opsional)',
       vocesAyuda:
-        'Suara kualitas sedang dan tinggi terdengar lebih alami; “sangat rendah” yang paling ringan. Setiap suara hanya diunduh jika Anda memintanya.',
+        'Kokoro terdengar lebih alami; suara Piper lebih ringan. Setiap suara hanya diunduh jika Anda memintanya.',
       calidad: 'Kualitas: {q}',
       probar: 'Coba suara',
       primeroPrograma: 'Pasang dulu program suara (sherpa-onnx) agar suara dapat dipakai.',
@@ -5684,5 +5676,78 @@ export const idExtra: TextosParciales = {
       error: 'Tidak dapat dijalankan',
     },
     errorCargar: 'Tidak dapat membaca status pengujian',
+  },
+  insigniaCalidad: {
+    baja: 'Kualitas rendah',
+    media: 'Kualitas sedang',
+    alta: 'Kualitas tinggi',
+  },
+  vocesTts: {
+    kokoroTitulo: 'Suara Kokoro',
+    masNatural: 'Paling alami',
+    kokoroNombre: 'Paket suara Kokoro',
+    kokoroDetalle: '{n} suara dalam {idiomas}. Satu unduhan untuk semuanya.',
+    vocesIncluidas: 'Suara yang disertakan',
+    piperTitulo: 'Suara Piper',
+    piperAyuda:
+      'Satu unduhan per suara. Label berwarna menunjukkan kualitas: hijau tinggi, oranye sedang, dan merah rendah.',
+    filtroIdioma: 'Bahasa suara',
+    todos: 'Semua bahasa',
+  },
+  sugerenciasIa: {
+    titulo: 'Saran',
+    capacidades: 'Kemampuan',
+    categorias: {
+      general: 'Untuk mengobrol',
+      codigo: 'Untuk pemrograman',
+      vision: 'Memahami gambar',
+      razonamiento: 'Bernalar langkah demi langkah',
+      embeddings: 'Embedding: pencarian dan RAG (tidak mengobrol)',
+    },
+    datos: (tam: string, ram: string) => `Unduhan ≈ ${tam} · RAM yang disarankan ≈ ${ram}`,
+    instalado: 'Terpasang',
+    descargando: 'Mengunduh…',
+    elegir: 'Pilih',
+    elegirDe: (n: string) => `Pilih ${n} untuk mengunduhnya`,
+    fueraDeLista: 'Model ini tidak ada dalam saran: kemampuannya akan diketahui setelah diunduh.',
+  },
+  lmStudio: {
+    titulo: 'LM Studio',
+    encendido: 'Terdeteksi',
+    apagado: 'Tidak terdeteksi',
+    local: 'Di komputer ini',
+    comprobar: 'Periksa lagi',
+    descripcionEncendido:
+      'Server lokal LM Studio merespons di 127.0.0.1:1234. Modelnya sudah bisa dipakai di Chat dan Zen-Pas; untuk memakainya di kombo, tambahkan sebagai penyedia lokal.',
+    descripcionApagado:
+      'Jika Anda memakai LM Studio, buka aplikasinya dan nyalakan server lokalnya (tab Developer, “Start Server”, port 1234); lalu klik “Periksa lagi”.',
+    sinModelos: 'LM Studio tidak punya model yang tersedia: unduh atau muat model di LM Studio.',
+    modelos: (n: number) => `${n} model LM Studio`,
+    embedding: 'Embedding',
+    usarEnCombos: 'Pakai di kombo',
+    anadido: 'LM Studio ditambahkan sebagai penyedia lokal: sekarang bisa dipilih di Kombo.',
+    yaEstaba: 'LM Studio sudah ada di antara penyedia Anda.',
+    irACombos: 'Buka Kombo',
+    soloLectura:
+      'WolfCore Dev tidak mengunduh atau menghapus model LM Studio: model dikelola di LM Studio.',
+  },
+  reglasIa: {
+    explicacion:
+      'WolfCore menambahkan ke proyek Anda satu blok instruksi untuk asisten AI seperti Claude atau Cursor; teks Anda sendiri tidak diubah.',
+    estado: 'Status',
+    estados: {
+      sin: 'Tanpa aturan',
+      alDia: 'Aturan terbaru',
+      nueva: 'Ada versi baru',
+      rotas: 'Penanda rusak',
+    },
+    anadir: 'Tambahkan aturan WolfCore',
+    actualizar: 'Perbarui aturan',
+    quitar: 'Hapus aturan WolfCore',
+    abrirEditor: 'Buka file di editor',
+    cerrarEditor: 'Tutup editor',
+    ayudaAlDia: 'Aturan di file ini sudah merupakan aturan versi WolfCore Dev ini.',
+    ayudaRotas:
+      'Penanda blok WolfCore Dev tidak lengkap atau berulang: perbaiki di editor sebelum menambah atau menghapus aturan.',
   },
 };

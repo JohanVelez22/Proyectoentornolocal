@@ -2792,12 +2792,6 @@ export const it: TextosParciales = {
       campo: 'Nome del modello',
       placeholder: 'llama3.2, qwen2.5-coder:7b…',
       ayuda: 'Inserisca il nome usato da Ollama (ollama.com/library) o scelga un suggerimento.',
-      sugerenciaAyuda: {
-        'llama3.2': 'Chat generale, leggero',
-        'qwen2.5-coder': 'Programmazione',
-        mistral: 'Chat generale',
-        'nomic-embed-text': 'Embedding per ricerche (bot)',
-      } as Record<string, string>,
       boton: 'Scaricare',
       invalido: 'Usi lettere, numeri e . _ : / - (per esempio llama3.2)',
       yaInstalado: 'Quel modello è già installato',

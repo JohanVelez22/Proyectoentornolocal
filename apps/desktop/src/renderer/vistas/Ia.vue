@@ -55,6 +55,9 @@ import DialogoProveedorIa from '../componentes/DialogoProveedorIa.vue';
 import GuiaNube from '../componentes/GuiaNube.vue';
 import IlustracionVacia from '../componentes/IlustracionVacia.vue';
 import TarjetaProveedorIa from '../componentes/TarjetaProveedorIa.vue';
+import InsigniaCalidad from '../componentes/InsigniaCalidad.vue';
+import SeccionLmStudio from '../componentes/SeccionLmStudio.vue';
+import { nivelPesoModelo } from '../utilidades/calidad';
 import { formatearFecha, textos } from '../i18n';
 import { destinoIa, PESTANAS_IA, type PestanaIa } from '../rutas';
 import { porcentaje, useIa, veredictoEspacio, type DescargaIa } from '../stores/ia';
@@ -73,6 +76,15 @@ const tn = textos.ia;
 const td = t.descargar;
 const tc = t.compat;
 const tp = t.progreso;
+const ts = textos.sugerenciasIa;
+/** Icono de cada capacidad en las sugerencias (va con su nombre: el emoji nunca va solo). */
+const EMOJI_CAPACIDAD: Partial<Record<CapacidadModelo, string>> = {
+  vision: '👁',
+  herramientas: '🛠',
+  razonamiento: '🧠',
+  codigo: '💻',
+  embeddings: '📐',
+};
 const router = useRouter();
 const route = useRoute();
 
@@ -271,7 +283,7 @@ let pedidoCompat = 0;
 async function cargarCompat(): Promise<void> {
   const nombres = [...new Set([...ia.sugeridos, ...modelos.value.map((m) => m.nombre)])].slice(
     0,
-    16,
+    48,
   );
   if (!nombres.length) {
     compat.value = null;
@@ -299,6 +311,8 @@ watch(
 
 interface MarcaCompat {
   nivel: string;
+  /** Clave de la etiqueta (liviano, equilibrado, pesado…) para el color de la insignia. */
+  clave: string | null;
   etiqueta: string;
   explicacion: string;
   /** D2b: capacidades según Ollama (o estimadas por el nombre), su origen y la ficha corta. */
@@ -312,6 +326,7 @@ const marcas = computed<Record<string, MarcaCompat>>(() => {
   for (const m of compat.value?.modelos ?? []) {
     res[m.nombre] = {
       nivel: m.nivel,
+      clave: m.etiqueta,
       // G2l: Recomendado, Liviano, Equilibrado, Pesado o Difícil en este equipo (según RAM y VRAM).
       etiqueta: (m.etiqueta ? tc.etiquetas[m.etiqueta] : tc.niveles[m.nivel]) ?? '',
       explicacion: explicacionCompat(m, tc),
@@ -373,6 +388,15 @@ watch(nombreNuevo, (v) => {
   } else buscarModelos(v);
 });
 onBeforeUnmount(() => buscarModelos.cancelar());
+/** Un nombre fuera de la lista de sugerencias: sus capacidades se sabrán al descargarlo. */
+const fueraDeLista = computed(() => {
+  const n = sinEtiquetaLatest(nombreNuevo.value.trim());
+  return (
+    n !== '' &&
+    errorNombre.value === null &&
+    !ia.sugerencias.some((s) => sinEtiquetaLatest(s.nombre) === n)
+  );
+});
 const sinCoincidencias = computed(
   () =>
     nombreNuevo.value.trim() !== '' &&
@@ -773,7 +797,15 @@ const filasConexion = computed(() => [
             /></span>
             <NTooltip v-if="marcas[m.nombre]">
               <template #trigger>
+                <InsigniaCalidad
+                  v-if="nivelPesoModelo(marcas[m.nombre]!.clave)"
+                  :nivel="nivelPesoModelo(marcas[m.nombre]!.clave)!"
+                  :texto="marcas[m.nombre]!.etiqueta"
+                  tabindex="0"
+                  :data-testid="`ia-marca-${m.nombre}`"
+                />
                 <span
+                  v-else
                   class="marca"
                   :class="`marca-${marcas[m.nombre]!.nivel}`"
                   tabindex="0"
@@ -873,33 +905,60 @@ const filasConexion = computed(() => [
           <small v-else-if="sinCoincidencias" class="tenue" data-testid="ia-sin-coincidencias">
             {{ td.sinCoincidencias }}
           </small>
-          <div v-if="ia.sugeridos.length" class="sugerencias">
-            <NTooltip v-for="s in ia.sugeridos" :key="s">
-              <template #trigger>
-                <NButton
-                  size="small"
-                  secondary
-                  round
-                  class="mono"
-                  :disabled="instalado(s) || ia.enCurso(s)"
-                  @click="elegirSugerencia(s)"
-                >
-                  {{ s }}
-                  <span
-                    v-if="marcas[s]"
-                    class="marca marca-chip"
-                    :class="`marca-${marcas[s]!.nivel}`"
-                    :data-testid="`ia-marca-${s}`"
-                    >{{ marcas[s]!.etiqueta }}</span
+          <small v-if="fueraDeLista" class="tenue" data-testid="ia-fuera-de-lista">
+            {{ ts.fueraDeLista }}
+          </small>
+          <div v-if="ia.sugerencias.length" class="sugerencias" data-testid="ia-sugerencias">
+            <span class="campo-etiqueta">{{ ts.titulo }}</span>
+            <ul class="sugerencias-lista">
+              <li
+                v-for="s in ia.sugerencias"
+                :key="s.nombre"
+                class="sugerencia"
+                :class="{ instalada: instalado(s.nombre) }"
+                :data-testid="`ia-sugerencia-${s.nombre}`"
+              >
+                <div class="sug-cabeza">
+                  <strong class="mono sug-nombre" :title="s.nombre">{{ s.nombre }}</strong>
+                  <NTooltip v-if="marcas[s.nombre] && nivelPesoModelo(marcas[s.nombre]!.clave)">
+                    <template #trigger>
+                      <InsigniaCalidad
+                        :nivel="nivelPesoModelo(marcas[s.nombre]!.clave)!"
+                        :texto="marcas[s.nombre]!.etiqueta"
+                        tabindex="0"
+                        :data-testid="`ia-marca-${s.nombre}`"
+                      />
+                    </template>
+                    {{ marcas[s.nombre]!.explicacion }}
+                  </NTooltip>
+                </div>
+                <span class="sug-uso">{{ ts.categorias[s.categoria] }}</span>
+                <ul class="sug-capacidades" :aria-label="ts.capacidades">
+                  <li v-for="c in s.capacidades" :key="c" class="sug-cap">
+                    <span aria-hidden="true">{{ EMOJI_CAPACIDAD[c] }}</span>
+                    {{ textos.capacidadesModelo.nombres[c] }}
+                  </li>
+                </ul>
+                <span class="sug-datos">{{
+                  ts.datos(formatearTamano(s.bytes), formatearTamano(s.memoriaBytes))
+                }}</span>
+                <div class="sug-accion">
+                  <span v-if="instalado(s.nombre)" class="sug-instalado" data-instalado>
+                    ✓ {{ ts.instalado }}
+                  </span>
+                  <span v-else-if="ia.enCurso(s.nombre)" class="tenue">{{ ts.descargando }}</span>
+                  <NButton
+                    v-else
+                    size="tiny"
+                    secondary
+                    :aria-label="ts.elegirDe(s.nombre)"
+                    @click="elegirSugerencia(s.nombre)"
                   >
-                </NButton>
-              </template>
-              {{ td.sugerenciaAyuda[s] ?? s }}
-              <template v-if="marcas[s]">
-                <br />
-                {{ marcas[s]!.explicacion }}
-              </template>
-            </NTooltip>
+                    {{ ts.elegir }}
+                  </NButton>
+                </div>
+              </li>
+            </ul>
           </div>
         </form>
 
@@ -996,6 +1055,9 @@ const filasConexion = computed(() => [
           <pre v-else class="respuesta-texto">{{ respuesta }}</pre>
         </div>
       </section>
+
+      <!-- LM Studio: proveedor local de solo lectura (127.0.0.1:1234) -->
+      <SeccionLmStudio />
 
       <!-- Conexión -->
       <section v-if="!sinInstalar" class="bloque-ui">
@@ -1311,9 +1373,77 @@ const filasConexion = computed(() => [
 }
 .sugerencias {
   display: flex;
+  flex-direction: column;
+  gap: var(--wc-esp-2);
+  margin-top: var(--wc-esp-2);
+}
+/* Tarjetas de sugerencia: nombre y peso, para qué sirve, capacidades, tamaño y memoria. */
+.sugerencias-lista {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: var(--wc-esp-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sugerencia {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wc-esp-1);
+  padding: var(--wc-esp-2) var(--wc-esp-3);
+  border: 1px solid var(--wc-borde-suave);
+  border-radius: var(--wc-radio-md);
+  background: var(--wc-superficie-tarjeta);
+  font-size: var(--wc-texto-xs);
+}
+.sugerencia.instalada {
+  border-color: color-mix(in srgb, var(--texto-ok) 45%, transparent);
+}
+.sug-cabeza {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--wc-esp-2);
+  min-width: 0;
+}
+.sug-nombre {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--wc-texto-sm);
+}
+.sug-uso,
+.sug-datos {
+  color: var(--wc-texto-secundario);
+}
+.sug-datos {
+  font-variant-numeric: tabular-nums;
+}
+.sug-capacidades {
+  display: flex;
   flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 2px;
+  gap: var(--wc-esp-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sug-cap {
+  padding: 0 var(--wc-esp-2);
+  border-radius: var(--wc-radio-completo);
+  background: rgba(128, 128, 128, 0.12);
+  line-height: 18px;
+  white-space: nowrap;
+}
+.sug-accion {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  min-height: 24px;
+  margin-top: auto;
+}
+.sug-instalado {
+  color: var(--texto-ok);
+  font-weight: 600;
 }
 .descargas li {
   display: flex;

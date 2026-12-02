@@ -990,23 +990,15 @@ export const jaExtra: TextosParciales = {
       reglas: 'ルール',
     },
     reglas: {
-      modoEditar: 'ファイルを編集',
       editarAyuda:
         'ここではファイルのそれ以外の部分を変更できます。WolfCore Dev のブロック（マーカーの間）は編集できず、そのまま残ります。書き込む前に変更点を表示し、日付付きのコピーを保存します。',
-      abrirEditar: '編集用に開く',
       estadoExiste: (kb: string) => `あり · ${kb}`,
       estadoNuevo: '存在しません：保存時に作成されます',
-      estadoBloque: 'WolfCore Dev のブロックあり',
-      estadoRoto: 'WolfCore Dev のマーカーが壊れています。手動で直してください',
       guardarCambios: '変更を保存',
       editorEtiqueta: 'ファイルの内容',
       titulo: 'プロジェクト用の AI ルール',
-      intro:
-        'WolfCore Dev のルールを、AI エージェントが読むファイルに書き込みます。変更されるのは WolfCore Dev のマーカーの間のブロックだけで、お客様の内容には触れず、事前に日付付きのコピーを保存します。',
       proyecto: 'プロジェクト',
       archivo: 'ファイル',
-      modoPoner: 'ルールを追加または更新',
-      modoQuitar: 'ブロックを削除',
       vistaPrevia: 'プレビューを表示',
       cambios: '変更内容',
       acciones: {
@@ -1656,7 +1648,7 @@ export const jaExtra: TextosParciales = {
     },
     textoAVoz: {
       ayuda:
-        'ニューラル音声（sherpa-onnx が実行する Piper の音声）でテキストを音声に変換します。すべてこのパソコン内で行われ、テキストが外に出ることはありません。',
+        'ニューラル音声（sherpa-onnx で動く Kokoro と Piper）でテキストを音声にします。すべてこのコンピューター上で行われ、テキストは外部に送信されません。',
       voz: '音声',
       sinVoz: '始めるには、下で音声をインストールしてください。',
       texto: 'テキスト',
@@ -1673,7 +1665,7 @@ export const jaExtra: TextosParciales = {
       motorTitulo: '音声プログラム（sherpa-onnx）',
       vocesTitulo: '音声（任意）',
       vocesAyuda:
-        '中品質と高品質の音声はより自然に聞こえ、「非常に低い」が最も軽量です。各音声はご依頼のときだけダウンロードされます。',
+        'Kokoro はより自然に聞こえ、Piper の音声は軽量です。各音声は必要なときだけダウンロードされます。',
       calidad: '品質：{q}',
       probar: '音声を試す',
       primeroPrograma:
@@ -5720,5 +5712,79 @@ export const jaExtra: TextosParciales = {
       error: '実行できませんでした',
     },
     errorCargar: 'テストの状態を読み取れませんでした',
+  },
+  insigniaCalidad: {
+    baja: '品質: 低',
+    media: '品質: 中',
+    alta: '品質: 高',
+  },
+  vocesTts: {
+    kokoroTitulo: 'Kokoro の音声',
+    masNatural: '最も自然',
+    kokoroNombre: 'Kokoro 音声パック',
+    kokoroDetalle: '{n} 種類の音声（{idiomas}）。1 回のダウンロードですべて使えます。',
+    vocesIncluidas: '含まれる音声',
+    piperTitulo: 'Piper の音声',
+    piperAyuda:
+      '音声ごとにダウンロードします。色付きのラベルは品質を示します: 緑は高、オレンジは中、赤は低。',
+    filtroIdioma: '音声の言語',
+    todos: 'すべての言語',
+  },
+  sugerenciasIa: {
+    titulo: 'おすすめ',
+    capacidades: '機能',
+    categorias: {
+      general: '会話向け',
+      codigo: 'プログラミング向け',
+      vision: '画像を理解',
+      razonamiento: '段階的に推論',
+      embeddings: '埋め込み: 検索と RAG（会話不可）',
+    },
+    datos: (tam: string, ram: string) => `ダウンロード約 ${tam} · 推奨メモリ約 ${ram}`,
+    instalado: 'インストール済み',
+    descargando: 'ダウンロード中…',
+    elegir: '選択',
+    elegirDe: (n: string) => `${n} を選んでダウンロード`,
+    fueraDeLista: 'このモデルはおすすめにありません。機能はダウンロード後にわかります。',
+  },
+  lmStudio: {
+    titulo: 'LM Studio',
+    encendido: '検出済み',
+    apagado: '未検出',
+    local: 'このコンピューター',
+    comprobar: '再確認',
+    descripcionEncendido:
+      'LM Studio のローカルサーバーが 127.0.0.1:1234 で応答しています。そのモデルはチャットと Zen-Pas ですでに使えます。コンボで使うには、ローカルプロバイダーとして追加してください。',
+    descripcionApagado:
+      'LM Studio を使う場合は、アプリを開いてローカルサーバーを起動し（Developer タブ、「Start Server」、ポート 1234）、「再確認」を押してください。',
+    sinModelos:
+      'LM Studio に使えるモデルがありません。LM Studio でダウンロードまたは読み込んでください。',
+    modelos: (n: number) => `LM Studio のモデル ${n} 件`,
+    embedding: '埋め込み',
+    usarEnCombos: 'コンボで使う',
+    anadido: 'LM Studio をローカルプロバイダーとして追加しました。コンボで選択できます。',
+    yaEstaba: 'LM Studio はすでにプロバイダーに含まれています。',
+    irACombos: 'コンボへ',
+    soloLectura:
+      'WolfCore Dev は LM Studio のモデルをダウンロードも削除もしません。LM Studio で管理します。',
+  },
+  reglasIa: {
+    explicacion:
+      'WolfCore は、Claude や Cursor などの AI アシスタント向けの指示ブロックをプロジェクトに追加します。あなた自身のテキストは変更されません。',
+    estado: '状態',
+    estados: {
+      sin: 'ルールなし',
+      alDia: 'ルールは最新',
+      nueva: '新しいバージョンがあります',
+      rotas: 'マーカーが壊れています',
+    },
+    anadir: 'WolfCore のルールを追加',
+    actualizar: 'ルールを更新',
+    quitar: 'WolfCore のルールを削除',
+    abrirEditor: 'エディターでファイルを開く',
+    cerrarEditor: 'エディターを閉じる',
+    ayudaAlDia: 'このファイルのルールは、すでにこのバージョンの WolfCore Dev のものです。',
+    ayudaRotas:
+      'WolfCore Dev ブロックのマーカーが不完全か重複しています。ルールを追加・削除する前にエディターで修正してください。',
   },
 };

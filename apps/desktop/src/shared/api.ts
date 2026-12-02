@@ -1,4 +1,6 @@
 import type {
+  EstadoLmStudio,
+  SugerenciaModeloPublica,
   AccionCompose,
   AccionContenedor,
   AvisoCompose,
@@ -1660,7 +1662,12 @@ export interface ApiEntorno {
       modelos: CompatibilidadEtiquetada[];
     }>;
     bloqueEnv(): Promise<string>;
-    sugeridos(): Promise<string[]>;
+    /** Modelos sugeridos con capacidades, tamaño aproximado y memoria recomendada. */
+    sugeridos(): Promise<SugerenciaModeloPublica[]>;
+    /** LM Studio en 127.0.0.1:1234: encendido o no y sus modelos (solo lectura). */
+    lmStudioEstado(): Promise<EstadoLmStudio>;
+    /** Añade LM Studio como proveedor local (o devuelve el que ya hay) para usarlo en combos. */
+    lmStudioProveedor(): Promise<{ id: string; creado: boolean }>;
     /**
      * Solo lectura: si OmniRoute (pasarela local compatible con OpenAI) está en el npm global y si algo
      * escucha en 127.0.0.1:20128. Nunca lo arranca ni lo instala.
@@ -3354,6 +3361,8 @@ export const RUTAS_IPC = [
   'ia.compatibilidad',
   'ia.bloqueEnv',
   'ia.sugeridos',
+  'ia.lmStudioEstado',
+  'ia.lmStudioProveedor',
   'ia.detectarOmniRoute',
   'ia.proveedores',
   'ia.guardarProveedor',

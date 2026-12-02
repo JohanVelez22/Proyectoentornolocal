@@ -1,0 +1,30 @@
+{
+  "nota": "Consulta de solo lectura a la API de GitHub (releases/tags/tts-models, activos paginados) y al código de sherpa-onnx v1.13.8 (offline-tts-kokoro-model-config.cc registra --kokoro-model, --kokoro-voices, --kokoro-tokens, --kokoro-data-dir, --kokoro-lang y --kokoro-length-scale; con --kokoro-lang y sin --kokoro-lexicon fonetiza con espeak-ng). Ids de los hablantes de la tabla de k2-fsa.github.io/sherpa/onnx/tts/pretrained_models/kokoro.html (kokoro-multi-lang-v1_0).",
+  "repo": "k2-fsa/sherpa-onnx",
+  "tag": "tts-models",
+  "paquetes": [
+    {
+      "id": "kokoro-multi-lang-v1_0",
+      "name": "kokoro-multi-lang-v1_0.tar.bz2",
+      "size": 349886476,
+      "digest": "sha256:60703707bc05ccd48d60e1eb723f38b07d6e474795a0b6a588d7220400e0f7a4",
+      "url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/kokoro-multi-lang-v1_0.tar.bz2"
+    }
+  ],
+  "hablantes": {
+    "af_bella": 2,
+    "af_heart": 3,
+    "am_fenrir": 14,
+    "am_michael": 16,
+    "bf_emma": 21,
+    "bm_george": 26,
+    "ef_dora": 28,
+    "em_alex": 29,
+    "ff_siwis": 30,
+    "if_sara": 35,
+    "im_nicola": 36,
+    "pf_dora": 42,
+    "pm_alex": 43,
+    "em_santa": 53
+  }
+}

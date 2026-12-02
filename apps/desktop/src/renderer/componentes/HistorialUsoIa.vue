@@ -98,6 +98,7 @@ const textoDia = (
   });
 
 /** Valor de la métrica del gráfico: tokens con separador de miles o dólares. */
+const formatoTokens = (n: number): string => `${num(n)} ${tg.unidadTokens}`;
 const formatoMetrica = (n: number): string =>
   metrica.value === 'tokens' ? `${num(n)} ${tg.unidadTokens}` : usd(n);
 /** Eje Y en corto: «12 k» tokens o «US$ 0,05». */
@@ -295,6 +296,8 @@ function pedirBorrar(): void {
             :texto-dia="textoDia"
             :formato="formatoMetrica"
             :formato-eje="formatoEje"
+            :formato-tokens="formatoTokens"
+            :formato-coste="usd"
           />
         </section>
 

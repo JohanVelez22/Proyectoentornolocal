@@ -2767,12 +2767,6 @@ export const ru: TextosParciales = {
       placeholder: 'llama3.2, qwen2.5-coder:7b…',
       ayuda:
         'Введите название из каталога Ollama (ollama.com/library) или выберите вариант из подсказок.',
-      sugerenciaAyuda: {
-        'llama3.2': 'Общий чат, лёгкая модель',
-        'qwen2.5-coder': 'Программирование',
-        mistral: 'Общий чат',
-        'nomic-embed-text': 'Эмбеддинги для поиска (боты)',
-      } as Record<string, string>,
       boton: 'Скачать',
       invalido: 'Используйте буквы, цифры и символы . _ : / - (например, llama3.2)',
       yaInstalado: 'Эта модель уже установлена',

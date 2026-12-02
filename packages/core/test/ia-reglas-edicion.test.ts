@@ -53,6 +53,28 @@ describe('archivos de reglas reconocidos (G2k)', () => {
     expect(de('GEMINI.md')).toMatchObject({ existe: false, bloque: 'no', bytes: 0 });
     expect(de('CLAUDE.md').bytes).toBeGreaterThan(10);
   });
+
+  it('estadoReglas dice si el bloque está al día (y en qué idioma) o si hay una versión nueva', async () => {
+    const dir = await carpetaTemporal('pel-reglas-al-dia-');
+    writeFileSync(path.join(dir, 'CLAUDE.md'), `# Mis reglas\n\n${bloque}`);
+    writeFileSync(
+      path.join(dir, 'AGENTS.md'),
+      `Mío\r\n\r\n${bloqueReglas('en').replace(/\n/g, '\r\n')}`,
+    );
+    // Un bloque de una versión anterior: mismas marcas, otro texto.
+    writeFileSync(
+      path.join(dir, 'GEMINI.md'),
+      `${bloque.replace('127.0.0.1', '127.0.0.1 (antiguo)')}`,
+    );
+    writeFileSync(path.join(dir, '.cursorrules'), '# Sin bloque\n');
+    const e = await estadoReglas(dir);
+    const de = (a: string) => e.find((x) => x.archivo === a)!;
+    expect(de('CLAUDE.md')).toMatchObject({ bloque: 'si', alDia: 'es' });
+    expect(de('AGENTS.md')).toMatchObject({ bloque: 'si', alDia: 'en' });
+    expect(de('GEMINI.md')).toMatchObject({ bloque: 'si', alDia: null });
+    expect(de('.cursorrules')).toMatchObject({ bloque: 'no', alDia: null });
+    expect(de('.windsurfrules')).toMatchObject({ existe: false, alDia: null });
+  });
 });
 
 describe('editar el archivo dentro de la app (G2k)', () => {

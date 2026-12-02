@@ -2775,12 +2775,6 @@ export const ja: TextosParciales = {
       campo: 'モデル名',
       placeholder: 'llama3.2, qwen2.5-coder:7b…',
       ayuda: 'Ollama のモデル名 (ollama.com/library) を入力するか候補から選んでください。',
-      sugerenciaAyuda: {
-        'llama3.2': '汎用チャット・軽量',
-        'qwen2.5-coder': 'プログラミング向け',
-        mistral: '汎用チャット',
-        'nomic-embed-text': '検索用埋め込み（ボット向け）',
-      } as Record<string, string>,
       boton: 'ダウンロード',
       invalido: '英数字と . _ : / - のみ使用してください（例: llama3.2）',
       yaInstalado: 'そのモデルは既にインストールされています',

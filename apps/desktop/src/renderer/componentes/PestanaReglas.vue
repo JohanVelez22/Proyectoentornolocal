@@ -1,13 +1,5 @@
 <script setup lang="ts">
-import {
-  NAlert,
-  NButton,
-  NInput,
-  NRadioButton,
-  NRadioGroup,
-  useDialog,
-  useMessage,
-} from 'naive-ui';
+import { NAlert, NButton, NInput, NTag, useDialog, useMessage } from 'naive-ui';
 import { computed, ref, watch } from 'vue';
 import type {
   ArchivoReglas,
@@ -20,16 +12,21 @@ import { api } from '../api';
 import { useAccion } from '../composables/useAccion';
 import { idioma as idiomaUi, textos } from '../i18n';
 import { useSitios } from '../stores/sitios';
+import type { NivelCalidad } from '../utilidades/calidad';
 import Desplegable from './Desplegable.vue';
+import InsigniaCalidad from './InsigniaCalidad.vue';
 
 /**
  * Reglas de IA para un proyecto: AGENTS.md, CLAUDE.md, GEMINI.md, .cursorrules, .windsurfrules,
  * .github/copilot-instructions.md o `.cursor/rules/wolfcore.mdc`. Se reconocen los que ya existen.
- * Siempre con vista previa, confirmación y copia con fecha. Se puede poner o quitar el bloque de
- * WolfCore Dev o EDITAR el archivo dentro de la app (el bloque entre las marcas no se toca y no se
- * aceptan claves). Nunca maneja claves.
+ * Arriba se explica qué hace (un bloque de instrucciones de WolfCore Dev entre marcas; el texto del
+ * usuario no se toca) y el estado del archivo elegido: «Sin reglas», «Reglas al día» o «Hay una
+ * versión nueva». Las acciones dicen lo que hacen: añadir o actualizar las reglas, quitarlas o abrir
+ * el archivo en el editor de la app (el bloque entre las marcas no se edita y no se aceptan claves).
+ * Siempre con vista previa, confirmación y copia con fecha. Nunca maneja claves.
  */
 const t = textos.iaProyecto.reglas;
+const tr = textos.reglasIa;
 const ta = textos.asistentes;
 const dialog = useDialog();
 const message = useMessage();
@@ -49,10 +46,10 @@ const ARCHIVOS: ArchivoReglas[] = [
 const sitioId = ref<string | null>(sitios.lista[0]?.id ?? null);
 const archivo = ref<ArchivoReglas>('AGENTS.md');
 const idioma = ref<IdiomaReglas>(idiomaUi.value === 'es' ? 'es' : 'en');
-/** `editar` es de esta pantalla: escribe el texto entero (salvo el bloque de WolfCore Dev). */
-const modoUi = ref<'poner' | 'quitar' | 'editar'>('poner');
-const modo = computed<ModoReglas>(() => (modoUi.value === 'quitar' ? 'quitar' : 'poner'));
-const editando = computed(() => modoUi.value === 'editar');
+/** Lo que está abierto debajo de los botones: la vista previa de poner o quitar, o el editor. */
+const abierto = ref<'poner' | 'quitar' | 'editar' | null>(null);
+const modo = computed<ModoReglas>(() => (abierto.value === 'quitar' ? 'quitar' : 'poner'));
+const editando = computed(() => abierto.value === 'editar');
 const vista = ref<VistaPreviaReglas | null>(null);
 const estados = ref<EstadoArchivoReglas[]>([]);
 const textoEditor = ref('');
@@ -75,15 +72,27 @@ const opcionesArchivo = computed(() =>
   ARCHIVOS.map((a) => ({ value: a, label: estadoDe(a)?.existe ? `${a} ✓` : a })),
 );
 const kb = (bytes: number): string => `${(bytes / 1024).toFixed(1)} KB`;
-const textoEstado = computed(() => {
-  const e = estadoDe(archivo.value);
+const actual = computed(() => estadoDe(archivo.value));
+const tieneBloque = computed(() => actual.value?.bloque === 'si');
+const textoArchivo = computed(() => {
+  const e = actual.value;
   if (!e) return '';
-  if (!e.existe) return t.estadoNuevo;
-  const partes = [t.estadoExiste(kb(e.bytes))];
-  if (e.bloque === 'si') partes.push(t.estadoBloque);
-  if (e.bloque === 'roto') partes.push(t.estadoRoto);
-  return partes.join(' · ');
+  return e.existe ? t.estadoExiste(kb(e.bytes)) : t.estadoNuevo;
 });
+
+/** Estado de las reglas del archivo elegido, con su color (verde, naranja o rojo) y su texto. */
+const indicador = computed<{ nivel: NivelCalidad | null; texto: string; clave: string } | null>(
+  () => {
+    const e = actual.value;
+    if (!e) return null;
+    if (e.bloque === 'roto') return { nivel: 'baja', texto: tr.estados.rotas, clave: 'rotas' };
+    if (e.bloque !== 'si') return { nivel: null, texto: tr.estados.sin, clave: 'sin' };
+    if (e.alDia) return { nivel: 'alta', texto: tr.estados.alDia, clave: 'alDia' };
+    return { nivel: 'media', texto: tr.estados.nueva, clave: 'nueva' };
+  },
+);
+/** Añadir o actualizar no cambia nada si el bloque ya es el de esta versión y en este idioma. */
+const nadaQuePoner = computed(() => actual.value?.alDia === idioma.value);
 
 /** Reconoce qué archivos de reglas tiene el proyecto elegido (solo lee). */
 async function cargarEstados(): Promise<void> {
@@ -100,13 +109,16 @@ const opcionesIdioma = [
   { value: 'en', label: textos.preferencias.idiomas.en },
 ];
 
-// Cualquier cambio de la selección invalida la vista previa (la huella ya no corresponde).
-watch([sitioId, archivo, idioma, modoUi], () => {
+function cerrar(): void {
+  abierto.value = null;
   vista.value = null;
   vistaEdicion.value = null;
   baseHuella.value = null;
   textoEditor.value = '';
-});
+}
+
+// Cualquier cambio de la selección cierra lo abierto (la huella ya no corresponde).
+watch([sitioId, archivo, idioma], cerrar);
 watch(sitioId, () => void cargarEstados(), { immediate: true });
 watch(
   () => sitios.lista,
@@ -118,21 +130,27 @@ watch(
 const marca = (tipo: string): string => (tipo === 'mas' ? '+' : tipo === 'menos' ? '−' : ' ');
 const sitio = computed(() => sitios.lista.find((s) => s.id === sitioId.value) ?? null);
 
-async function verVistaPrevia(): Promise<void> {
+/** Muestra qué cambiaría al poner (añadir o actualizar) o al quitar las reglas. */
+async function verVistaPrevia(que: 'poner' | 'quitar'): Promise<void> {
   const id = sitioId.value;
   if (!id) return;
+  cerrar();
+  abierto.value = que;
   const v = await ejecutar('vista', () =>
     api().ia.reglasVistaPrevia(id, archivo.value, idioma.value, modo.value),
   );
   vista.value = v ?? null;
+  if (!v) abierto.value = null;
 }
 
-/** Abre el archivo elegido en el editor (texto con LF); aún no se escribe nada. */
+/** Abre el archivo elegido en el editor de la app (texto con LF); aún no se escribe nada. */
 async function abrirParaEditar(): Promise<void> {
   const id = sitioId.value;
   if (!id) return;
   const r = await ejecutar('leer', () => api().ia.reglasLeer(id, archivo.value));
   if (!r) return;
+  vista.value = null;
+  abierto.value = 'editar';
   textoEditor.value = r.texto;
   baseHuella.value = r.baseHuella;
   vistaEdicion.value = null;
@@ -186,7 +204,7 @@ function pedirEscritura(): void {
   dialog.warning({
     title: quitar ? t.confirmarQuitar(v.archivo) : t.confirmarEscribir(v.archivo),
     content: t.copia,
-    positiveText: quitar ? t.quitar : t.escribir,
+    positiveText: quitar ? tr.quitar : t.escribir,
     negativeText: textos.acciones.cancelar,
     autoFocus: false,
     onPositiveClick: async () => {
@@ -199,7 +217,8 @@ function pedirEscritura(): void {
       );
       if (r) {
         message.success(`${t.hecho(v.archivo)}${r.respaldo ? ` ${t.hechoCopia}` : ''}`);
-        await verVistaPrevia();
+        cerrar();
+        await cargarEstados();
       }
     },
   });
@@ -209,7 +228,7 @@ function pedirEscritura(): void {
 <template>
   <section class="reglas">
     <h2>{{ t.titulo }}</h2>
-    <p class="intro">{{ t.intro }}</p>
+    <p class="intro" data-explicacion>{{ tr.explicacion }}</p>
     <p v-if="!sitios.lista.length" class="tenue">{{ t.sinProyectos }}</p>
     <template v-else>
       <div class="campos">
@@ -226,91 +245,104 @@ function pedirEscritura(): void {
           <Desplegable v-model:value="idioma" :options="opcionesIdioma" />
         </label>
       </div>
-      <p v-if="textoEstado" class="tenue" data-estado-archivo>{{ textoEstado }}</p>
-      <NRadioGroup v-model:value="modoUi" size="small" class="modo" name="modo-reglas">
-        <NRadioButton value="poner">{{ t.modoPoner }}</NRadioButton>
-        <NRadioButton value="quitar">{{ t.modoQuitar }}</NRadioButton>
-        <NRadioButton value="editar" data-modo-editar>{{ t.modoEditar }}</NRadioButton>
-      </NRadioGroup>
 
-      <!-- Editar el archivo dentro de la app (G2k): vista previa, copia con fecha y bloque intacto. -->
-      <div v-if="editando" class="edicion">
-        <NAlert type="info" :show-icon="false">{{ t.editarAyuda }}</NAlert>
-        <div class="acciones">
-          <NButton
-            type="primary"
-            secondary
-            :disabled="!sitioId"
-            :loading="ocupado('leer')"
-            data-abrir-editar
-            @click="abrirParaEditar"
-          >
-            {{ t.abrirEditar }}
-          </NButton>
-        </div>
-        <template v-if="baseHuella !== null">
-          <label class="campo">
-            <span class="etiqueta">{{ t.editorEtiqueta }}</span>
-            <NInput
-              v-model:value="textoEditor"
-              type="textarea"
-              :rows="14"
-              :maxlength="1048576"
-              :input-props="{ spellcheck: false }"
-              class="editor"
-              data-editor
-            />
-          </label>
-          <div class="acciones">
-            <NButton
-              secondary
-              :loading="ocupado('vista')"
-              data-ver-cambios
-              @click="verCambiosEdicion"
-            >
-              {{ t.vistaPrevia }}
-            </NButton>
-          </div>
-          <div v-if="vistaEdicion" class="vista" aria-live="polite">
-            <p v-if="vistaEdicion.sinCambios" class="etiqueta">{{ t.acciones.sin_cambios }}</p>
-            <template v-else>
-              <p class="etiqueta">{{ t.cambios }}</p>
-              <div class="diff" tabindex="0">
-                <div v-for="(l, i) in vistaEdicion.lineas" :key="i" :class="['linea', l.tipo]">
-                  <span class="marca" aria-hidden="true">{{ marca(l.tipo) }}</span>{{
-                    l.tipo === 'omitido' ? ta.omitidas(l.omitidas ?? 0) : l.texto
-                  }}
-                </div>
-              </div>
-              <NAlert type="info" :show-icon="false" class="aviso">{{ t.copia }}</NAlert>
-              <div class="acciones">
-                <NButton
-                  type="success"
-                  :loading="ocupado('escribir')"
-                  :disabled="ocupado('escribir')"
-                  data-guardar-edicion
-                  @click="pedirGuardarEdicion"
-                >
-                  {{ t.guardarCambios }}
-                </NButton>
-              </div>
-            </template>
-          </div>
-        </template>
+      <div v-if="indicador" class="estado" data-estado-reglas :data-clave="indicador.clave">
+        <span class="etiqueta">{{ tr.estado }}</span>
+        <InsigniaCalidad v-if="indicador.nivel" :nivel="indicador.nivel" :texto="indicador.texto" />
+        <NTag v-else size="small" round :bordered="false">{{ indicador.texto }}</NTag>
+        <span class="tenue" data-estado-archivo>{{ textoArchivo }}</span>
       </div>
-      <div v-else class="acciones">
+      <p v-if="actual?.bloque === 'roto'" class="aviso-roto">{{ tr.ayudaRotas }}</p>
+
+      <div class="acciones">
         <NButton
           type="primary"
-          secondary
-          :disabled="!sitioId"
-          :loading="ocupado('vista')"
-          @click="verVistaPrevia"
+          :disabled="!sitioId || nadaQuePoner || actual?.bloque === 'roto'"
+          :loading="ocupado('vista') && abierto !== 'quitar'"
+          data-poner
+          @click="verVistaPrevia('poner')"
         >
-          {{ t.vistaPrevia }}
+          {{ tieneBloque ? tr.actualizar : tr.anadir }}
+        </NButton>
+        <NButton
+          v-if="tieneBloque"
+          secondary
+          :loading="ocupado('vista') && abierto === 'quitar'"
+          data-quitar
+          @click="verVistaPrevia('quitar')"
+        >
+          {{ tr.quitar }}
+        </NButton>
+        <NButton
+          v-if="!editando"
+          quaternary
+          :disabled="!sitioId"
+          :loading="ocupado('leer')"
+          data-abrir-editar
+          @click="abrirParaEditar"
+        >
+          {{ tr.abrirEditor }}
+        </NButton>
+        <NButton v-else quaternary data-cerrar-editor @click="cerrar">
+          {{ tr.cerrarEditor }}
         </NButton>
       </div>
+      <p v-if="nadaQuePoner" class="tenue">{{ tr.ayudaAlDia }}</p>
 
-      <div v-if="vista && !editando" class="vista" aria-live="polite">
+      <!-- Editar el archivo dentro de la app (G2k): vista previa, copia con fecha y bloque intacto. -->
+      <div v-if="editando && baseHuella !== null" class="edicion">
+        <NAlert type="info" :show-icon="false">{{ t.editarAyuda }}</NAlert>
+        <label class="campo">
+          <span class="etiqueta">{{ t.editorEtiqueta }}</span>
+          <NInput
+            v-model:value="textoEditor"
+            type="textarea"
+            :rows="14"
+            :maxlength="1048576"
+            :input-props="{ spellcheck: false }"
+            class="editor"
+            data-editor
+          />
+        </label>
+        <div class="acciones">
+          <NButton
+            secondary
+            :loading="ocupado('vista')"
+            data-ver-cambios
+            @click="verCambiosEdicion"
+          >
+            {{ t.vistaPrevia }}
+          </NButton>
+        </div>
+        <div v-if="vistaEdicion" class="vista" aria-live="polite">
+          <p v-if="vistaEdicion.sinCambios" class="etiqueta">{{ t.acciones.sin_cambios }}</p>
+          <template v-else>
+            <p class="etiqueta">{{ t.cambios }}</p>
+            <div class="diff" tabindex="0">
+              <div v-for="(l, i) in vistaEdicion.lineas" :key="i" :class="['linea', l.tipo]">
+                <span class="marca" aria-hidden="true">{{ marca(l.tipo) }}</span>{{
+                  l.tipo === 'omitido' ? ta.omitidas(l.omitidas ?? 0) : l.texto
+                }}
+              </div>
+            </div>
+            <NAlert type="info" :show-icon="false" class="aviso">{{ t.copia }}</NAlert>
+            <div class="acciones">
+              <NButton
+                type="success"
+                :loading="ocupado('escribir')"
+                :disabled="ocupado('escribir')"
+                data-guardar-edicion
+                @click="pedirGuardarEdicion"
+              >
+                {{ t.guardarCambios }}
+              </NButton>
+            </div>
+          </template>
+        </div>
+      </div>
+
+      <!-- Vista previa de añadir, actualizar o quitar las reglas. -->
+      <div v-if="vista && !editando" class="vista" aria-live="polite" data-vista-reglas>
         <p class="etiqueta">{{ t.acciones[vista.accion] }}</p>
         <template v-if="!vista.sinCambios">
           <p class="etiqueta">{{ t.cambios }}</p>
@@ -324,13 +356,15 @@ function pedirEscritura(): void {
           <NAlert type="info" :show-icon="false" class="aviso">{{ t.copia }}</NAlert>
           <div class="acciones">
             <NButton
-              type="primary"
+              :type="modo === 'quitar' ? 'warning' : 'primary'"
               :loading="ocupado('escribir')"
               :disabled="ocupado('escribir')"
+              data-confirmar
               @click="pedirEscritura"
             >
-              {{ modo === 'quitar' ? t.quitar : t.escribir }}
+              {{ modo === 'quitar' ? tr.quitar : t.escribir }}
             </NButton>
+            <NButton quaternary @click="cerrar">{{ textos.acciones.cancelar }}</NButton>
           </div>
         </template>
       </div>
@@ -343,14 +377,17 @@ function pedirEscritura(): void {
   display: flex;
   flex-direction: column;
   gap: var(--wc-esp-3);
-  max-width: 880px;
 }
 h2 {
   margin: 0;
   font-size: var(--wc-texto-lg);
   font-weight: 600;
 }
-.intro,
+.intro {
+  margin: 0;
+  max-width: 72ch;
+  font-size: var(--wc-texto-sm);
+}
 .tenue {
   margin: 0;
   font-size: var(--wc-texto-sm);
@@ -372,8 +409,20 @@ h2 {
   font-size: var(--wc-texto-xs);
   font-weight: 500;
 }
+.estado {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--wc-esp-2);
+}
+.aviso-roto {
+  margin: 0;
+  color: var(--texto-error);
+  font-size: var(--wc-texto-sm);
+}
 .acciones {
   display: flex;
+  flex-wrap: wrap;
   gap: var(--wc-esp-2);
 }
 .vista {

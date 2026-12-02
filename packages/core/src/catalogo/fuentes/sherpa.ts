@@ -23,6 +23,14 @@ import type { FuenteVersiones } from './tipos';
  * archivo, el `digest` cambia y la instalación falla cerrada con `catalogo.huella_no_coincide`
  * hasta que se actualice aquí.
  *
+ * KOKORO: `kokoro-multi-lang-v1_0.tar.bz2` de la misma release (Apache-2.0): UN paquete con el modelo,
+ * `voices.bin` (54 hablantes), `tokens.txt` y `espeak-ng-data/`. La v1.13.8 lo admite (registra
+ * `--kokoro-model`, `--kokoro-voices`, `--kokoro-tokens`, `--kokoro-data-dir`, `--kokoro-lang` y
+ * `--kokoro-length-scale`; con `--kokoro-lang` y sin léxico fonetiza con su espeak-ng), así que no
+ * hace falta subir de versión. Suena bastante más natural que Piper; cada voz de la lista es un
+ * hablante (`--sid`) del mismo paquete. Solo se ofrecen los idiomas que espeak-ng fonetiza Y cuyo
+ * texto cabe en la página ANSI (sin hindi, chino ni japonés). Fixture `sherpa-kokoro.json`.
+ *
  * NUNCA se calcula una huella descargando ni se pide `confirmarSinHuella`. Para subir de versión:
  * leer el `digest` nuevo con `gh api repos/k2-fsa/sherpa-onnx/releases/tags/<tag>`, actualizar las
  * constantes y los fixtures y correr `motores-locales-catalogo.test.ts`.
@@ -40,7 +48,7 @@ export const VERSION_VOCES_SHERPA = '1.0.0';
 export interface VozSherpa {
   /** `<idioma>-<nombre>-<calidad>`; también el nombre del `.onnx` dentro del archivo. */
   id: string;
-  /** `es_ES`, `es_MX` o `en_US`. */
+  /** `es_ES`, `en_GB`, `pt_BR`… (idioma_PAÍS, como el nombre de la voz). */
   idioma: string;
   nombre: string;
   /** `x_low`, `low`, `medium` o `high`. */
@@ -155,12 +163,253 @@ export const VOCES_SHERPA: readonly VozSherpa[] = [
     bytes: 67_259_230,
     sha256: 'c2206f572df2956c50b1ae3367eebce3853c663e890cba8048cd62b1e4dbe6c7',
   },
+  {
+    id: 'es_AR-daniela-high',
+    idioma: 'es_AR',
+    nombre: 'Daniela',
+    calidad: 'high',
+    bytes: 115_562_134,
+    sha256: '71cbf6b7f646ab74f3c51336151abef41e6c54467ac929ffdb19ed706a07dd7b',
+  },
+  {
+    id: 'en_GB-cori-high',
+    idioma: 'en_GB',
+    nombre: 'Cori',
+    calidad: 'high',
+    bytes: 115_574_061,
+    sha256: '42922f07738fcde2e49eed4e959635692f73b933de35a6b7c1010162ff566292',
+  },
+  {
+    id: 'en_GB-alan-medium',
+    idioma: 'en_GB',
+    nombre: 'Alan',
+    calidad: 'medium',
+    bytes: 67_220_121,
+    sha256: 'a48d4017da0f77668b27bed63fe6e04dd64c6397e1fadad4f460efb0ef7c9012',
+  },
+  {
+    id: 'en_GB-jenny_dioco-medium',
+    idioma: 'en_GB',
+    nombre: 'Jenny',
+    calidad: 'medium',
+    bytes: 67_225_842,
+    sha256: 'a0888024569bafbefc05a4b48ddf8419d8dbbf3205f4af37cf7c6f1a87cc20c5',
+  },
+  {
+    id: 'en_US-ljspeech-high',
+    idioma: 'en_US',
+    nombre: 'LJSpeech',
+    calidad: 'high',
+    bytes: 115_817_679,
+    sha256: '00c6408d2409050312193b0d40ae07fde28af7d3d45a56efcc55440db516b935',
+  },
+  {
+    id: 'pt_BR-faber-medium',
+    idioma: 'pt_BR',
+    nombre: 'Faber',
+    calidad: 'medium',
+    bytes: 67_183_065,
+    sha256: '7add3f923ad6bc25ca8a192805fd1a64d1b3893e4611c4a9719545a825039a83',
+  },
+  {
+    id: 'pt_BR-cadu-medium',
+    idioma: 'pt_BR',
+    nombre: 'Cadu',
+    calidad: 'medium',
+    bytes: 67_207_562,
+    sha256: 'aba78157d4b89acc17ddef15a70f4b2474f4c189d4de6035002ac7fec9d5d303',
+  },
+  {
+    id: 'pt_BR-miro-high',
+    idioma: 'pt_BR',
+    nombre: 'Miro',
+    calidad: 'high',
+    bytes: 67_207_707,
+    sha256: '7f30d1c3421362a60381807543aeafd7e1cd0acbcb92c349a29908526c6f4e6f',
+  },
+  {
+    id: 'pt_PT-tugao-medium',
+    idioma: 'pt_PT',
+    nombre: 'Tugão',
+    calidad: 'medium',
+    bytes: 67_195_014,
+    sha256: '6b4f0a7bfc957bef26d6ac0703a8fa1ba659c8ab2df8b294f20206551859070c',
+  },
+  {
+    id: 'fr_FR-siwis-medium',
+    idioma: 'fr_FR',
+    nombre: 'Siwis',
+    calidad: 'medium',
+    bytes: 67_207_459,
+    sha256: '375909aa30842b3a4efa10b1beb1d761af792960ae6873b4d53889f96c66195b',
+  },
+  {
+    id: 'fr_FR-tom-medium',
+    idioma: 'fr_FR',
+    nombre: 'Tom',
+    calidad: 'medium',
+    bytes: 67_202_955,
+    sha256: '3d8258ef8466b5d5f2cc46c06e1415d3d01c9cbaeed8b6d5b3d152073672472c',
+  },
+  {
+    id: 'fr_FR-miro-high',
+    idioma: 'fr_FR',
+    nombre: 'Miro',
+    calidad: 'high',
+    bytes: 67_162_880,
+    sha256: 'f65818287e55abd16d48b0a42ba9975ad8e0e3c02c40055fe65a75a46c183245',
+  },
+  {
+    id: 'de_DE-thorsten-high',
+    idioma: 'de_DE',
+    nombre: 'Thorsten',
+    calidad: 'high',
+    bytes: 115_591_546,
+    sha256: 'dd4ed1b0d42c30a1a4862fc2b243e8044d52b8889c9ff3d1e99e92028888bc4a',
+  },
+  {
+    id: 'de_DE-thorsten-medium',
+    idioma: 'de_DE',
+    nombre: 'Thorsten',
+    calidad: 'medium',
+    bytes: 67_214_254,
+    sha256: '50487d9c95fdf2191f31d2588569381063ba1591dcd4c7d4bdd30f12b2191714',
+  },
+  {
+    id: 'de_DE-miro-high',
+    idioma: 'de_DE',
+    nombre: 'Miro',
+    calidad: 'high',
+    bytes: 67_160_790,
+    sha256: '8226bb45d3684286981a55b3e0937e373f37673036a7eee27fc51def2d8c926d',
+  },
+  {
+    id: 'it_IT-paola-medium',
+    idioma: 'it_IT',
+    nombre: 'Paola',
+    calidad: 'medium',
+    bytes: 67_221_173,
+    sha256: '7541f75778afa164e44e34baaef63befad7698595df26a95ca944b63ef1a16b4',
+  },
+  {
+    id: 'it_IT-miro-high',
+    idioma: 'it_IT',
+    nombre: 'Miro',
+    calidad: 'high',
+    bytes: 67_162_890,
+    sha256: '4612a986f49680b571b8fe0b03f0b292b34c843178fd6e07826bf52de10157c4',
+  },
+];
+
+/** Paquete de Kokoro (varias voces en un solo archivo). */
+export interface PaqueteKokoro {
+  /** También el nombre de la carpeta del archivo. */
+  id: string;
+  bytes: number;
+  /** SHA-256 del `.tar.bz2` según el `digest` de GitHub. */
+  sha256: string;
+}
+
+export const PAQUETES_KOKORO: readonly PaqueteKokoro[] = [
+  {
+    id: 'kokoro-multi-lang-v1_0',
+    bytes: 349_886_476,
+    sha256: '60703707bc05ccd48d60e1eb723f38b07d6e474795a0b6a588d7220400e0f7a4',
+  },
+];
+
+/** Una voz de Kokoro: un hablante (`sid`) de un paquete, con el idioma con que fonetiza espeak-ng. */
+export interface VozKokoro {
+  /** `kokoro-<idioma>-<nombre>`. */
+  id: string;
+  paquete: string;
+  idioma: string;
+  nombre: string;
+  /** Número del hablante dentro de `voices.bin`. */
+  sid: number;
+  /** Valor de `--kokoro-lang` (voz de espeak-ng). */
+  lang: string;
+}
+
+const K = 'kokoro-multi-lang-v1_0';
+export const VOCES_KOKORO: readonly VozKokoro[] = [
+  { id: 'kokoro-es-dora', paquete: K, idioma: 'es_ES', nombre: 'Dora', sid: 28, lang: 'es' },
+  { id: 'kokoro-es-alex', paquete: K, idioma: 'es_ES', nombre: 'Alex', sid: 29, lang: 'es' },
+  { id: 'kokoro-es-santa', paquete: K, idioma: 'es_ES', nombre: 'Santa', sid: 53, lang: 'es' },
+  { id: 'kokoro-en-heart', paquete: K, idioma: 'en_US', nombre: 'Heart', sid: 3, lang: 'en-us' },
+  { id: 'kokoro-en-bella', paquete: K, idioma: 'en_US', nombre: 'Bella', sid: 2, lang: 'en-us' },
+  {
+    id: 'kokoro-en-michael',
+    paquete: K,
+    idioma: 'en_US',
+    nombre: 'Michael',
+    sid: 16,
+    lang: 'en-us',
+  },
+  { id: 'kokoro-en-fenrir', paquete: K, idioma: 'en_US', nombre: 'Fenrir', sid: 14, lang: 'en-us' },
+  { id: 'kokoro-gb-emma', paquete: K, idioma: 'en_GB', nombre: 'Emma', sid: 21, lang: 'en-gb' },
+  { id: 'kokoro-gb-george', paquete: K, idioma: 'en_GB', nombre: 'George', sid: 26, lang: 'en-gb' },
+  { id: 'kokoro-fr-siwis', paquete: K, idioma: 'fr_FR', nombre: 'Siwis', sid: 30, lang: 'fr' },
+  { id: 'kokoro-it-sara', paquete: K, idioma: 'it_IT', nombre: 'Sara', sid: 35, lang: 'it' },
+  { id: 'kokoro-it-nicola', paquete: K, idioma: 'it_IT', nombre: 'Nicola', sid: 36, lang: 'it' },
+  { id: 'kokoro-pt-dora', paquete: K, idioma: 'pt_BR', nombre: 'Dora', sid: 42, lang: 'pt-br' },
+  { id: 'kokoro-pt-alex', paquete: K, idioma: 'pt_BR', nombre: 'Alex', sid: 43, lang: 'pt-br' },
+];
+
+/** ¿Es un paquete de Kokoro (y no una voz de Piper)? */
+export const esPaqueteKokoro = (id: string): boolean => id.startsWith('kokoro-');
+
+/** Motor con que suena una voz. */
+export type MotorVoz = 'piper' | 'kokoro';
+
+/** Una voz que se puede elegir, sea de Piper o de Kokoro, con el paquete del catálogo que la trae. */
+export interface VozDisponible {
+  id: string;
+  idioma: string;
+  nombre: string;
+  /** `x_low`, `low`, `medium` o `high` (Kokoro cuenta como `high`). */
+  calidad: string;
+  motor: MotorVoz;
+  /** Id del paquete del catálogo (en Piper, el de la propia voz). */
+  paquete: string;
+  /** Solo Kokoro: hablante y `--kokoro-lang`. */
+  sid?: number;
+  lang?: string;
+}
+
+/** Todas las voces: primero las de Kokoro (más naturales), luego las de Piper. */
+export const VOCES_DISPONIBLES: readonly VozDisponible[] = [
+  ...VOCES_KOKORO.map((v): VozDisponible => ({
+    id: v.id,
+    idioma: v.idioma,
+    nombre: v.nombre,
+    calidad: 'high',
+    motor: 'kokoro',
+    paquete: v.paquete,
+    sid: v.sid,
+    lang: v.lang,
+  })),
+  ...VOCES_SHERPA.map((v): VozDisponible => ({
+    id: v.id,
+    idioma: v.idioma,
+    nombre: v.nombre,
+    calidad: v.calidad,
+    motor: 'piper',
+    paquete: v.id,
+  })),
+];
+
+/** Ids de los paquetes del catálogo de voces (cada voz de Piper y cada paquete de Kokoro). */
+export const PAQUETES_VOZ: readonly string[] = [
+  ...VOCES_SHERPA.map((v) => v.id),
+  ...PAQUETES_KOKORO.map((p) => p.id),
 ];
 
 export const claveVozSherpa = (id: string): string => `${VERSION_VOCES_SHERPA}-${id}`;
 
+/** URL de una voz de Piper o de un paquete de Kokoro (`kokoro-…`). */
 export const urlVozSherpa = (v: Pick<VozSherpa, 'id'>): string =>
-  `https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-${v.id}.tar.bz2`;
+  `https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/${esPaqueteKokoro(v.id) ? v.id : `vits-piper-${v.id}`}.tar.bz2`;
 
 export const fuenteSherpa: FuenteVersiones = {
   servicio: 'sherpatts',
@@ -191,7 +440,7 @@ export const fuenteVocesSherpa: FuenteVersiones = {
   hostsIndice: [],
   async listar(ctx) {
     if (ctx.idCatalogo !== 'win-x64') return [];
-    return VOCES_SHERPA.map((v): VersionDisponible => ({
+    const piper = VOCES_SHERPA.map((v): VersionDisponible => ({
       servicio: 'vocessherpa',
       version: claveVozSherpa(v.id),
       rama: '1.0',
@@ -206,5 +455,21 @@ export const fuenteVocesSherpa: FuenteVersiones = {
       origen: 'fija',
       bytes: v.bytes,
     }));
+    const kokoro = PAQUETES_KOKORO.map((p): VersionDisponible => ({
+      servicio: 'vocessherpa',
+      version: claveVozSherpa(p.id),
+      rama: '1.0',
+      url: urlVozSherpa(p),
+      sha256: p.sha256,
+      huella: { algoritmo: 'sha256', valor: p.sha256 },
+      formato: 'tbz2',
+      // La carpeta `kokoro-…/` se busca por `voices.bin` (solo lo traen los paquetes de Kokoro).
+      ejecutable: 'voices.bin',
+      soporte: 'actual',
+      finSoporte: null,
+      origen: 'fija',
+      bytes: p.bytes,
+    }));
+    return [...piper, ...kokoro];
   },
 };

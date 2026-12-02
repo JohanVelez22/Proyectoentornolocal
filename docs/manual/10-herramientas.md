@@ -99,6 +99,15 @@ Hay **26 tarjetas** repartidas en las 5 secciones (las tarjetas **Comparar**, **
 
 [CAPTURA: Panel lateral abierto con la herramienta Cliente HTTP probando un endpoint local en https://mi-tienda.test/api/demo]
 
+### Texto a voz (Archivos y medios)
+
+Convierte texto en voz con voces neuronales que funcionan en este equipo (el texto no sale de él). Primero se instala el programa de voz (sherpa-onnx) y luego las voces que quiera, cada una con su tamaño a la vista y su huella SHA-256 oficial:
+
+- **Voces Kokoro** (las más naturales): un solo paquete de unos 350 MB con 14 voces en español, inglés de EE. UU. y del Reino Unido, francés, italiano y portugués de Brasil. Al instalarlo, todas sus voces quedan listas y cada una tiene **Probar voz**.
+- **Voces Piper**: una descarga por voz (de 25 a 115 MB) en español de España, México y Argentina, inglés, portugués, francés, alemán e italiano. La lista se filtra por idioma (por omisión, el de la app) y cada voz lleva una insignia de calidad con color y texto: **verde** alta, **naranja** media y **rojo** baja.
+
+La misma insignia de color se usa en los modelos de IA (ligero, equilibrado, pesado) y en **Salud de discos** (buena, regular, mala).
+
 ### Prompt de terminal (Sistema)
 
 **Herramientas → Sistema → Prompt de terminal** es una guía con selector de sistema (**Windows**, **macOS** o **Linux**) para dejar el prompt de su terminal con colores, iconos y datos de Git:

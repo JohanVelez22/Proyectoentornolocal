@@ -2816,12 +2816,6 @@ export const nl: TextosParciales = {
       campo: 'Naam van het model',
       placeholder: 'llama3.2, qwen2.5-coder:7b…',
       ayuda: 'Voer de naam in die Ollama gebruikt (ollama.com/library) of kies een suggestie.',
-      sugerenciaAyuda: {
-        'llama3.2': 'Algemene chat, lichtgewicht',
-        'qwen2.5-coder': 'Programmeren',
-        mistral: 'Algemene chat',
-        'nomic-embed-text': 'Embeddings voor zoekopdrachten (bots)',
-      } as Record<string, string>,
       boton: 'Downloaden',
       invalido: 'Gebruik letters, cijfers en . _ : / - (bijvoorbeeld llama3.2)',
       yaInstalado: 'Dat model is al geïnstalleerd',

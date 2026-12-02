@@ -44,6 +44,9 @@ export const URL_BASE_POR_DEFECTO: Record<TipoProveedorIa, string | null> = {
   compatible: null,
 };
 
+/** URL de la API compatible con OpenAI del servidor local de LM Studio (su puerto por omisión). */
+export const URL_LMSTUDIO = 'http://127.0.0.1:1234/v1';
+
 /** Proveedor compatible con OpenAI que se ofrece ya relleno (la URL se puede cambiar). */
 export interface PresetCompatible {
   nombre: string;
@@ -96,7 +99,7 @@ export const PRESETS_COMPATIBLES: readonly PresetCompatible[] = [
   },
   {
     nombre: 'LM Studio',
-    urlBase: 'http://127.0.0.1:1234/v1',
+    urlBase: URL_LMSTUDIO,
     documentacion: 'https://lmstudio.ai/docs/app/api/endpoints/openai',
   },
   {

@@ -36,8 +36,10 @@ La pantalla **IA** reúne en pestañas (**Agentes**, **Chat**, **Nube**, **Model
 
 1. Instale **Ollama** desde **Servicios** y enciéndalo (corre solo en `127.0.0.1:11434`, con modelos en `data/ollama/actual/models`).
 2. En **IA**, abra la pestaña **Modelos locales** (su título es **IA local (Ollama)**).
-3. Elija una sugerencia (`llama3.2`, `qwen2.5-coder`, `mistral`, `nomic-embed-text`) o escriba el nombre del modelo y pulse **Descargar** (los modelos pueden ocupar de 1 a más de 40 GB).
+3. Elija una **sugerencia** o escriba el nombre del modelo y pulse **Descargar** (los modelos pueden ocupar de 1 a más de 40 GB). Cada sugerencia es una tarjeta con lo necesario para decidir: para qué sirve (conversar, programar, ver imágenes, razonar o embeddings), sus capacidades (👁 Visión, 🛠 Herramientas, 🧠 Razonamiento, 💻 Código, 📐 Embeddings), el **tamaño aproximado de la descarga**, la **RAM recomendada** (la misma cuenta que «¿Qué cabe en su equipo?») y una insignia de color con lo que pesa en su equipo: verde si es ligero o recomendado, naranja si es equilibrado y rojo si es pesado o difícil. Las que ya tiene dicen **✓ Instalado**. Los datos salen de ollama.com/library (incluye, entre otros, `gemma4`, `qwen3.5`, `qwen3`, `qwen3-vl`, `gpt-oss:20b`, `deepseek-r1:8b`, `devstral-small-2`, `qwen3-coder`, `embeddinggemma` y `qwen3-embedding:0.6b`). Si escribe un modelo que no está en la lista, se avisa de que sus capacidades se conocerán al descargarlo.
 4. Pruebe cualquier modelo instalado con un mensaje desde la sección de prueba o copie los datos de conexión (`http://127.0.0.1:11434` y el endpoint compatible con OpenAI `http://127.0.0.1:11434/v1`).
+
+**LM Studio.** Si usa LM Studio, encienda su servidor local (pestaña **Developer**, **Start Server**, puerto 1234). La sección **LM Studio** de **Modelos locales** lo detecta en `127.0.0.1:1234` (API compatible con OpenAI, `GET /v1/models`) y lista sus modelos; **Volver a comprobar** pregunta otra vez. Sus modelos se usan en el **Chat** y en **Zen-Pas** como modelos locales, y **Usar en combos** lo añade como proveedor (marcado **En este equipo**) para elegirlo en **Combos**. Cuenta como local: no es nube y su uso cuesta 0 en **IA → Uso**. WolfCore Dev solo lee la lista: nunca descarga, carga ni borra modelos de LM Studio (igual que con un Ollama instalado aparte).
 
 ### 5. Mensajes de commit sugeridos con IA
 
@@ -45,18 +47,19 @@ En el panel Git de cualquier tarjeta en **Proyectos**, puede pedir una sugerenci
 
 ### 6. Reglas de IA para un proyecto (`IA → Reglas`)
 
-Escribe las reglas de WolfCore Dev (servicios solo en `127.0.0.1`, uso de la CLI `wolf`, el `.env` no se sube, nada de claves en archivos) en el archivo que leen los agentes: `AGENTS.md`, `CLAUDE.md` o `.cursor/rules/wolfcore.mdc`.
+WolfCore añade a su proyecto un bloque de instrucciones para asistentes de IA como Claude o Cursor (servicios solo en `127.0.0.1`, uso de la CLI `wolf`, el `.env` no se sube, nada de claves en archivos); su propio texto no se toca. Archivos: `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `.cursorrules`, `.windsurfrules`, `.github/copilot-instructions.md` o `.cursor/rules/wolfcore.mdc`.
 
-1. Elija el proyecto, el archivo y el idioma del texto.
-2. Pulse **Ver vista previa**: se muestran las líneas que cambian. El texto de las reglas nunca incluye claves ni rutas de sus datos.
-3. Pulse **Escribir en el proyecto** y confirme. Solo cambia el bloque entre las marcas `WolfCore Dev reglas`; lo suyo no se toca. Antes se guarda una copia con fecha del archivo anterior (las 5 más nuevas por proyecto y archivo).
-4. Para deshacerlo, elija **Quitar el bloque**: tiene la misma vista previa, confirmación y copia.
+1. Elija el proyecto, el archivo y el idioma del texto. El **Estado** dice si el archivo está **Sin reglas**, con las **Reglas al día** (en verde) o si **Hay una versión nueva** (en naranja) porque el bloque es de una versión anterior de WolfCore Dev.
+2. Pulse **Añadir reglas de WolfCore** (o **Actualizar reglas** si ya las tiene): se muestran las líneas que cambian. El texto de las reglas nunca incluye claves ni rutas de sus datos.
+3. Pulse **Escribir en el proyecto** y confirme. Solo cambia el bloque entre las marcas `WolfCore Dev reglas`. Antes se guarda una copia con fecha del archivo anterior (las 5 más nuevas por proyecto y archivo).
+4. Para deshacerlo, pulse **Quitar reglas de WolfCore**: tiene la misma vista previa, confirmación y copia.
+5. **Abrir el archivo en el editor** permite cambiar el resto del archivo dentro de la app; el bloque de WolfCore Dev no se puede editar.
 
 Si el archivo cambió entre la vista previa y la escritura, no se escribe nada: vuelva a mirar la vista previa. Si las marcas están incompletas o repetidas, arréglelas a mano.
 
 ### 7. Combos de IA (`IA → Combos`)
 
-Un combo agrupa un proveedor (de **Nube**), un modelo y un agente, y hasta 3 proveedores de **respaldo** por si el principal falla.
+Un combo agrupa un proveedor (de **Nube**, o LM Studio añadido con **Usar en combos**), un modelo y un agente, y hasta 3 proveedores de **respaldo** por si el principal falla. Cada combo ocupa todo el ancho de la vista, también al ver el resultado de una prueba.
 
 - **Aplicar a un proyecto** escribe en su `.env` el bloque de IA (URL base, `AI_MODEL`, `AI_AGENT`) **sin ninguna clave**. Las claves siguen en el almacén cifrado; si su proyecto la necesita, use **Usar en un proyecto** en **Nube**, que pide su confirmación aparte. Hay vista previa y copia con fecha del `.env`.
 - **Probar la cadena** envía un mensaje fijo y muy corto (gasta tokens de su cuenta; nada de su proyecto) por la cadena: un intento por proveedor, hasta 20 s cada uno y 45 s en total. Pasa al siguiente si hay límite de cuota, falta de saldo, tiempo agotado o error del servidor o de la red, y avisa qué proveedor respondió y por qué falló cada uno.
@@ -99,6 +102,10 @@ Zen-Pas y el Chat tienen un botón de **micrófono** junto a la caja de texto, y
 - **Si no se puede dictar,** el micrófono no graba: explica qué falta (programa, modelo, proveedor, clave o aviso) y lleva a **IA → Voz**. La API de voz del navegador no se usa: en la app necesitaría una clave de Google y enviaría el audio fuera sin control.
 - **Leer en voz alta:** usa las voces de Windows, sin conexión. Se puede **pausar**, **seguir** y **parar**; los bloques de código no se leen (se dice «Bloque de código»). En **IA → Voz** puede activar **Leer las respuestas automáticamente** y elegir la voz entre las del idioma de la app (**Probar la voz**). Si Windows no tiene voces de ese idioma, se usa la predeterminada; se añaden en Configuración → Hora e idioma → Voz.
 - **Coste:** si el proveedor cobra la transcripción, cada dictado aparece en **IA → Uso** como «sin precio»: la tabla de la app no tiene precios por minuto de audio y no se inventan.
+
+### 11. Uso de la IA (`IA → Uso`)
+
+Historial local de las solicitudes a modelos (solo cifras: nunca el texto de las preguntas ni de las respuestas). La gráfica muestra tokens o coste estimado por día y proveedor. Al pasar el ratón, una línea vertical sigue al puntero y un globo dice, para ese día, los **tokens**, las **solicitudes** y el **coste estimado**, con el reparto por proveedor; con el teclado se recorre día a día. Si su sistema pide reducir el movimiento, la línea y el globo no se animan.
 
 ## Ejemplo
 

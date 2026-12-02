@@ -25,6 +25,8 @@ import {
   textoUnidades,
   textoVeredicto,
 } from '../../utilidades/saludDiscos';
+import { nivelSaludDisco } from '../../utilidades/calidad';
+import InsigniaCalidad from '../InsigniaCalidad.vue';
 
 /**
  * «Salud de los discos» (D57): solo lectura y sin instalar nada. La lectura con permisos de
@@ -182,9 +184,12 @@ onMounted(() => void cargar());
                 <strong data-testid="disco-salud-pct">{{
                   x.ficha.saludPct === null ? t.noDisponible : `${x.ficha.saludPct} %`
                 }}</strong>
-                <span class="nivel" :class="`nivel-${x.ficha.nivel}`">{{
-                  x.ficha.nivelTexto
-                }}</span>
+                <InsigniaCalidad
+                  v-if="nivelSaludDisco(x.ficha.nivel)"
+                  :nivel="nivelSaludDisco(x.ficha.nivel)!"
+                  :texto="x.ficha.nivelTexto"
+                />
+                <span v-else class="nivel">{{ x.ficha.nivelTexto }}</span>
                 <span class="herr-tenue" data-testid="disco-estimacion">{{
                   t.ficha.estimadoWolf
                 }}</span>
@@ -412,13 +417,13 @@ onMounted(() => void cargar());
 }
 .relleno.nivel-excelente,
 .relleno.nivel-buena {
-  background: var(--texto-ok);
+  background: var(--wc-calidad-alta);
 }
 .relleno.nivel-regular {
-  background: var(--texto-aviso);
+  background: var(--wc-calidad-media);
 }
 .relleno.nivel-mala {
-  background: var(--texto-error);
+  background: var(--wc-calidad-baja);
 }
 .nivel {
   font-weight: 600;

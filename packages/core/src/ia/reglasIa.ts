@@ -332,6 +332,11 @@ export interface EstadoArchivoReglas {
   bytes: number;
   /** `si`: trae el bloque de WolfCore Dev; `roto`: marcas incompletas o repetidas; `no`: sin bloque. */
   bloque: 'si' | 'no' | 'roto';
+  /**
+   * Con bloque: el idioma del bloque si es igual al de esta versión de WolfCore Dev (`es` o `en`),
+   * o null si es de una versión anterior (hay reglas nuevas que poner). Sin bloque, null.
+   */
+  alDia: IdiomaReglas | null;
 }
 
 /** Qué archivos de reglas hay en el proyecto (solo lectura; lo ilegible cuenta como inexistente). */
@@ -345,7 +350,7 @@ export async function estadoReglas(carpeta: string): Promise<EstadoArchivoReglas
       texto = null;
     }
     if (texto === null) {
-      res.push({ archivo, existe: false, bytes: 0, bloque: 'no' });
+      res.push({ archivo, existe: false, bytes: 0, bloque: 'no', alDia: null });
       continue;
     }
     let bloque: EstadoArchivoReglas['bloque'];
@@ -354,7 +359,14 @@ export async function estadoReglas(carpeta: string): Promise<EstadoArchivoReglas
     } catch {
       bloque = 'roto';
     }
-    res.push({ archivo, existe: true, bytes: Buffer.byteLength(texto, 'utf8'), bloque });
+    // Al día = poner el bloque de esta versión (en el idioma que tenga) no cambiaría nada.
+    const alDia =
+      bloque === 'si'
+        ? ((['es', 'en'] as const).find(
+            (i) => aplicarBloqueReglas(texto, bloqueReglas(i), archivo).accion === 'sin_cambios',
+          ) ?? null)
+        : null;
+    res.push({ archivo, existe: true, bytes: Buffer.byteLength(texto, 'utf8'), bloque, alDia });
   }
   return res;
 }

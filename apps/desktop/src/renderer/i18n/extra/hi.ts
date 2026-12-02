@@ -899,23 +899,15 @@ export const hiExtra: TextosParciales = {
       reglas: 'नियम',
     },
     reglas: {
-      modoEditar: 'फ़ाइल संपादित करें',
       editarAyuda:
         'यहाँ आप फ़ाइल का बाकी हिस्सा बदल सकते हैं। WolfCore Dev का ब्लॉक (उसके चिह्नों के बीच) संपादित नहीं हो सकता: वह जैसा है वैसा रहेगा। बदलाव दिखाए जाते हैं और लिखने से पहले तारीख वाली प्रति सहेजी जाती है।',
-      abrirEditar: 'संपादन के लिए खोलें',
       estadoExiste: (kb: string) => `मौजूद · ${kb}`,
       estadoNuevo: 'मौजूद नहीं: सहेजने पर बनाई जाएगी',
-      estadoBloque: 'WolfCore Dev ब्लॉक के साथ',
-      estadoRoto: 'WolfCore Dev के चिह्न टूटे हैं: उन्हें हाथ से ठीक करें',
       guardarCambios: 'बदलाव सहेजें',
       editorEtiqueta: 'फ़ाइल की सामग्री',
       titulo: 'प्रोजेक्ट के लिए AI नियम',
-      intro:
-        'WolfCore Dev के नियम उस फ़ाइल में लिखता है जिसे AI एजेंट पढ़ते हैं। केवल WolfCore Dev के चिह्नों के बीच का ब्लॉक बदलता है: आपकी अपनी सामग्री को छुआ नहीं जाता और पहले तारीख़ वाली प्रति सहेजी जाती है।',
       proyecto: 'प्रोजेक्ट',
       archivo: 'फ़ाइल',
-      modoPoner: 'नियम जोड़ें या अपडेट करें',
-      modoQuitar: 'ब्लॉक हटाएँ',
       vistaPrevia: 'पूर्वावलोकन देखें',
       cambios: 'बदलाव',
       acciones: {
@@ -1544,7 +1536,7 @@ export const hiExtra: TextosParciales = {
     },
     textoAVoz: {
       ayuda:
-        'न्यूरल आवाज़ों (sherpa-onnx द्वारा चलाई गई Piper आवाज़ें) से टेक्स्ट को आवाज़ में बदलें। सब कुछ इसी कंप्यूटर पर होता है: टेक्स्ट यहाँ से बाहर नहीं जाता।',
+        'न्यूरल आवाज़ों (Kokoro और Piper, जिन्हें sherpa-onnx चलाता है) से टेक्स्ट को आवाज़ में बदलें। सब कुछ इसी कंप्यूटर पर होता है: टेक्स्ट बाहर नहीं जाता।',
       voz: 'आवाज़',
       sinVoz: 'शुरू करने के लिए नीचे एक आवाज़ इंस्टॉल करें।',
       texto: 'पाठ',
@@ -1561,7 +1553,7 @@ export const hiExtra: TextosParciales = {
       motorTitulo: 'आवाज़ प्रोग्राम (sherpa-onnx)',
       vocesTitulo: 'आवाज़ें (वैकल्पिक)',
       vocesAyuda:
-        'मध्यम और उच्च गुणवत्ता की आवाज़ें अधिक प्राकृतिक लगती हैं; “बहुत कम” सबसे हल्की है। हर आवाज़ आपके कहने पर ही डाउनलोड होती है।',
+        'Kokoro ज़्यादा स्वाभाविक लगता है; Piper आवाज़ें हल्की हैं। हर आवाज़ तभी डाउनलोड होती है जब आप कहें।',
       calidad: 'गुणवत्ता: {q}',
       probar: 'आवाज़ आज़माएँ',
       primeroPrograma: 'आवाज़ें इस्तेमाल करने के लिए पहले आवाज़ प्रोग्राम (sherpa-onnx) इंस्टॉल करें।',
@@ -5454,5 +5446,77 @@ export const hiExtra: TextosParciales = {
     ultimo: (fecha: string) => `पिछला: ${fecha}`,
     estado: { ok: 'सफल', fallo: 'विफलताएँ', cancelada: 'रद्द किया गया', error: 'चलाया नहीं जा सका' },
     errorCargar: 'टेस्ट की स्थिति पढ़ी नहीं जा सकी',
+  },
+  insigniaCalidad: {
+    baja: 'कम गुणवत्ता',
+    media: 'मध्यम गुणवत्ता',
+    alta: 'उच्च गुणवत्ता',
+  },
+  vocesTts: {
+    kokoroTitulo: 'Kokoro आवाज़ें',
+    masNatural: 'सबसे स्वाभाविक',
+    kokoroNombre: 'Kokoro आवाज़ पैक',
+    kokoroDetalle: '{n} आवाज़ें, भाषाएँ: {idiomas}। सबके लिए एक ही डाउनलोड।',
+    vocesIncluidas: 'शामिल आवाज़ें',
+    piperTitulo: 'Piper आवाज़ें',
+    piperAyuda: 'हर आवाज़ का अलग डाउनलोड। रंगीन लेबल गुणवत्ता बताता है: हरा उच्च, नारंगी मध्यम और लाल कम।',
+    filtroIdioma: 'आवाज़ों की भाषा',
+    todos: 'सभी भाषाएँ',
+  },
+  sugerenciasIa: {
+    titulo: 'सुझाव',
+    capacidades: 'क्षमताएँ',
+    categorias: {
+      general: 'बातचीत के लिए',
+      codigo: 'प्रोग्रामिंग के लिए',
+      vision: 'छवियाँ समझता है',
+      razonamiento: 'चरण-दर-चरण तर्क करता है',
+      embeddings: 'एम्बेडिंग: खोज और RAG (बातचीत नहीं)',
+    },
+    datos: (tam: string, ram: string) => `डाउनलोड ≈ ${tam} · सुझाई गई RAM ≈ ${ram}`,
+    instalado: 'इंस्टॉल है',
+    descargando: 'डाउनलोड हो रहा है…',
+    elegir: 'चुनें',
+    elegirDe: (n: string) => `डाउनलोड के लिए ${n} चुनें`,
+    fueraDeLista: 'यह मॉडल सुझावों में नहीं है: इसकी क्षमताएँ डाउनलोड करने पर पता चलेंगी।',
+  },
+  lmStudio: {
+    titulo: 'LM Studio',
+    encendido: 'मिला',
+    apagado: 'नहीं मिला',
+    local: 'इस कंप्यूटर पर',
+    comprobar: 'फिर से जाँचें',
+    descripcionEncendido:
+      'LM Studio का लोकल सर्वर 127.0.0.1:1234 पर जवाब दे रहा है। इसके मॉडल चैट और Zen-Pas में पहले से इस्तेमाल हो सकते हैं; कॉम्बो में इस्तेमाल करने के लिए इसे लोकल प्रदाता के रूप में जोड़ें।',
+    descripcionApagado:
+      'अगर आप LM Studio इस्तेमाल करते हैं, तो ऐप खोलें और उसका लोकल सर्वर चालू करें (Developer टैब, “Start Server”, पोर्ट 1234); फिर “फिर से जाँचें” दबाएँ।',
+    sinModelos: 'LM Studio में कोई मॉडल उपलब्ध नहीं है: उन्हें LM Studio में डाउनलोड या लोड करें।',
+    modelos: (n: number) => `LM Studio के ${n} मॉडल`,
+    embedding: 'एम्बेडिंग',
+    usarEnCombos: 'कॉम्बो में इस्तेमाल करें',
+    anadido: 'LM Studio को लोकल प्रदाता के रूप में जोड़ दिया गया: अब इसे कॉम्बो में चुन सकते हैं।',
+    yaEstaba: 'LM Studio पहले से आपके प्रदाताओं में है।',
+    irACombos: 'कॉम्बो पर जाएँ',
+    soloLectura:
+      'WolfCore Dev, LM Studio के मॉडल न डाउनलोड करता है न हटाता है: उन्हें LM Studio में ही संभाला जाता है।',
+  },
+  reglasIa: {
+    explicacion:
+      'WolfCore आपके प्रोजेक्ट में Claude या Cursor जैसे AI सहायकों के लिए निर्देशों का एक ब्लॉक जोड़ता है; आपका अपना टेक्स्ट नहीं बदला जाता।',
+    estado: 'स्थिति',
+    estados: {
+      sin: 'कोई नियम नहीं',
+      alDia: 'नियम अद्यतन हैं',
+      nueva: 'नया संस्करण उपलब्ध है',
+      rotas: 'चिह्न टूटे हुए हैं',
+    },
+    anadir: 'WolfCore के नियम जोड़ें',
+    actualizar: 'नियम अपडेट करें',
+    quitar: 'WolfCore के नियम हटाएँ',
+    abrirEditor: 'फ़ाइल को एडिटर में खोलें',
+    cerrarEditor: 'एडिटर बंद करें',
+    ayudaAlDia: 'इस फ़ाइल के नियम पहले से WolfCore Dev के इसी संस्करण के हैं।',
+    ayudaRotas:
+      'WolfCore Dev ब्लॉक के चिह्न अधूरे या दोहराए गए हैं: नियम जोड़ने या हटाने से पहले उन्हें एडिटर में ठीक करें।',
   },
 };

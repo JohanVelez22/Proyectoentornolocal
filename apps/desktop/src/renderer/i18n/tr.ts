@@ -2730,12 +2730,6 @@ export const tr: TextosParciales = {
       campo: 'Model adı',
       placeholder: 'llama3.2, qwen2.5-coder:7b…',
       ayuda: 'Ollama’nın kullandığı adı (ollama.com/library) yazın veya bir öneri seçin.',
-      sugerenciaAyuda: {
-        'llama3.2': 'Genel sohbet, hafif',
-        'qwen2.5-coder': 'Kodlama',
-        mistral: 'Genel sohbet',
-        'nomic-embed-text': 'Aramalar için embedding (botlar)',
-      } as Record<string, string>,
       boton: 'İndir',
       invalido: 'Harf, rakam ve . _ : / - kullanın (ör. llama3.2)',
       yaInstalado: 'Bu model zaten yüklü',

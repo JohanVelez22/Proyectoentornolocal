@@ -2765,12 +2765,6 @@ export const id: TextosParciales = {
       campo: 'Nama model',
       placeholder: 'llama3.2, qwen2.5-coder:7b…',
       ayuda: 'Masukkan nama yang digunakan Ollama (ollama.com/library) atau pilih saran.',
-      sugerenciaAyuda: {
-        'llama3.2': 'Obrolan umum, ringan',
-        'qwen2.5-coder': 'Pemrograman',
-        mistral: 'Obrolan umum',
-        'nomic-embed-text': 'Embedding untuk pencarian (bot)',
-      } as Record<string, string>,
       boton: 'Unduh',
       invalido: 'Gunakan huruf, angka, dan . _ : / - (misalnya llama3.2)',
       yaInstalado: 'Model tersebut sudah terpasang',

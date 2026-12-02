@@ -2758,12 +2758,6 @@ export const uk: TextosParciales = {
       placeholder: 'llama3.2, qwen2.5-coder:7b…',
       ayuda:
         'Введіть назву, яку використовує Ollama (ollama.com/library), або оберіть одну з пропозицій.',
-      sugerenciaAyuda: {
-        'llama3.2': 'Загальний чат, легка',
-        'qwen2.5-coder': 'Програмування',
-        mistral: 'Загальний чат',
-        'nomic-embed-text': 'Ембединги для пошуку (боти)',
-      } as Record<string, string>,
       boton: 'Завантажити',
       invalido: 'Використовуйте літери, цифри та символи . _ : / - (наприклад, llama3.2)',
       yaInstalado: 'Цю модель уже встановлено',

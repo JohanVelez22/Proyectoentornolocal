@@ -71,6 +71,14 @@
   /* Sombras: tarjeta en reposo y superficie flotante. */
   --wc-sombra-1: 0 1px 2px rgba(20, 24, 40, 0.04), 0 1px 3px rgba(20, 24, 40, 0.05);
   --wc-sombra-2: 0 6px 24px rgba(20, 24, 40, 0.1);
+  /*
+   * Niveles de calidad (InsigniaCalidad): baja en rojo, media en naranja y alta en verde, siempre
+   * con texto (el color nunca va solo). Llegan a 4,5:1 sobre las superficies de su tema, también
+   * sobre el tinte suave de la insignia (prueba insignia-calidad).
+   */
+  --wc-calidad-baja: #b91c1c;
+  --wc-calidad-media: #b4440a;
+  --wc-calidad-alta: #166534;
 }
 :root[data-tema='oscuro'] {
   --wc-superficie-pagina: #14151a;
@@ -84,6 +92,9 @@
   --wc-texto-secundario: #a9aeb8;
   --wc-sombra-1: 0 1px 2px rgba(0, 0, 0, 0.25);
   --wc-sombra-2: 0 8px 28px rgba(0, 0, 0, 0.45);
+  --wc-calidad-baja: #f87171;
+  --wc-calidad-media: #fb923c;
+  --wc-calidad-alta: #4ade80;
 }
 :root:is(:lang(hi), :lang(th)) {
   --wc-interlineado: 1.7;

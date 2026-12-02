@@ -1,4 +1,6 @@
 // @vitest-environment happy-dom
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
 import { NDialogProvider, NMessageProvider, NNotificationProvider } from 'naive-ui';
 import { createApp, h, nextTick, type App } from 'vue';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -173,6 +175,51 @@ describe('IA › Uso: historial de uso', () => {
     expect(globo).toContain('4 solicitudes');
     expect(globo).toContain('OpenAI');
     expect(barras[0]!.classList.contains('apagada')).toBe(true);
+  });
+
+  it('ronda IA: la línea vertical sigue al puntero y el globo da tokens, solicitudes y coste', async () => {
+    const el = await montar();
+    const svg = el.querySelector('[data-testid="grafica-uso"] svg') as SVGSVGElement;
+    expect(q(el, 'grafica-uso-cursor')).toBeNull();
+    // happy-dom no mide: el SVG empieza en x = 0 y el área de dibujo, tras el eje (56 px).
+    svg.getBoundingClientRect = () => ({ left: 0, top: 0, width: 640, height: 220 }) as DOMRect;
+    const mover = (clientX: number): void => {
+      const e = new Event('pointermove', { bubbles: true }) as Event & { clientX: number };
+      Object.defineProperty(e, 'clientX', { value: clientX });
+      svg.dispatchEvent(e);
+    };
+    mover(630);
+    await nextTick();
+    const cursor = q(el, 'grafica-uso-cursor')!;
+    expect(cursor.getAttribute('style')).toContain('translateX(630px)');
+    const globo = q(el, 'grafica-uso-globo')!;
+    expect(globo.querySelector('[data-cifra="tokens"]')!.textContent).toMatch(/2\.?100/);
+    expect(globo.querySelector('[data-cifra="coste"]')!.textContent).toMatch(/0[.,]0123/);
+    expect(globo.querySelector('[data-cifra="solicitudes"]')!.textContent).toBe('4 solicitudes');
+    // El globo sigue al puntero (se apoya a la izquierda en la mitad derecha).
+    expect(globo.getAttribute('style')).toContain('left: 630px');
+    expect(globo.classList.contains('izquierda')).toBe(true);
+    // Otro día, otra cifra; al salir del gráfico, ni línea ni globo.
+    mover(70);
+    await nextTick();
+    expect(
+      q(el, 'grafica-uso-globo')!.querySelector('[data-cifra="solicitudes"]')!.textContent,
+    ).toBe('0 solicitudes');
+    svg.dispatchEvent(new Event('pointerleave'));
+    await nextTick();
+    expect(q(el, 'grafica-uso-cursor')).toBeNull();
+    expect(q(el, 'grafica-uso-globo')).toBeNull();
+  });
+
+  it('ronda IA: la línea y el globo se animan con suavidad salvo con «reducir movimiento»', () => {
+    const v = readFileSync(
+      path.join(__dirname, '..', 'src', 'renderer', 'componentes', 'GraficaUsoIa.vue'),
+      'utf8',
+    );
+    expect(v).toMatch(/\.cursor \{[\s\S]*?transition: transform/);
+    expect(v).toMatch(
+      /@media \(prefers-reduced-motion: reduce\) \{[\s\S]*?\.cursor,[\s\S]*?transition: none/,
+    );
   });
 
   it('D2b: cambiar a coste redibuja con el coste (solo los proveedores con coste)', async () => {

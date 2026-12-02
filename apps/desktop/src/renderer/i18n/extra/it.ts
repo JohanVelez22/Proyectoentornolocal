@@ -1012,23 +1012,15 @@ export const itExtra: TextosParciales = {
       reglas: 'Regole',
     },
     reglas: {
-      modoEditar: 'Modifica il file',
       editarAyuda:
         'Qui puoi cambiare il resto del file. Il blocco di WolfCore Dev (tra i suoi segnaposto) non si può modificare: resta com’è. Le modifiche vengono mostrate e prima di scrivere si salva una copia con data.',
-      abrirEditar: 'Apri per modificare',
       estadoExiste: (kb: string) => `Esiste · ${kb}`,
       estadoNuevo: 'Non esiste: verrà creato al salvataggio',
-      estadoBloque: 'Con il blocco di WolfCore Dev',
-      estadoRoto: 'Segnaposto di WolfCore Dev rotti: correggili a mano',
       guardarCambios: 'Salva modifiche',
       editorEtiqueta: 'Contenuto del file',
       titulo: 'Regole di IA per un progetto',
-      intro:
-        'Scrive le regole di WolfCore Dev nel file letto dagli agenti di IA. Cambia solo il blocco tra i segnali di WolfCore Dev: il suo contenuto non viene toccato e prima viene salvata una copia con data.',
       proyecto: 'Progetto',
       archivo: 'File',
-      modoPoner: 'Inserire o aggiornare le regole',
-      modoQuitar: 'Rimuovere il blocco',
       vistaPrevia: 'Mostra anteprima',
       cambios: 'Modifiche',
       acciones: {
@@ -1689,7 +1681,7 @@ export const itExtra: TextosParciales = {
     },
     textoAVoz: {
       ayuda:
-        'Trasforma il testo in voce con voci neurali (voci Piper eseguite da sherpa-onnx). Tutto avviene su questo computer: il testo non ne esce.',
+        'Converti il testo in voce con voci neurali (Kokoro e Piper, eseguite da sherpa-onnx). Tutto avviene su questo computer: il testo non esce da qui.',
       voz: 'Voce',
       sinVoz: 'Installi una voce, più sotto, per iniziare.',
       texto: 'Testo',
@@ -1706,7 +1698,7 @@ export const itExtra: TextosParciales = {
       motorTitulo: 'Programma vocale (sherpa-onnx)',
       vocesTitulo: 'Voci (facoltative)',
       vocesAyuda:
-        'Le voci di qualità media e alta suonano più naturali; «molto bassa» è la più leggera. Ogni voce si scarica solo se lo chiede.',
+        'Kokoro suona più naturale; le voci Piper sono più leggere. Ogni voce si scarica solo se lo chiedi.',
       calidad: 'Qualità {q}',
       probar: 'Prova la voce',
       primeroPrograma: 'Installa prima il programma vocale (sherpa-onnx) per poter usare le voci.',
@@ -5803,5 +5795,79 @@ export const itExtra: TextosParciales = {
       error: 'Impossibile eseguire',
     },
     errorCargar: 'Impossibile leggere lo stato dei test',
+  },
+  insigniaCalidad: {
+    baja: 'Qualità bassa',
+    media: 'Qualità media',
+    alta: 'Qualità alta',
+  },
+  vocesTts: {
+    kokoroTitulo: 'Voci Kokoro',
+    masNatural: 'Le più naturali',
+    kokoroNombre: 'Pacchetto di voci Kokoro',
+    kokoroDetalle: '{n} voci in {idiomas}. Un solo download per tutte.',
+    vocesIncluidas: 'Voci incluse',
+    piperTitulo: 'Voci Piper',
+    piperAyuda:
+      'Un download per voce. L’etichetta colorata indica la qualità: verde alta, arancione media e rosso bassa.',
+    filtroIdioma: 'Lingua delle voci',
+    todos: 'Tutte le lingue',
+  },
+  sugerenciasIa: {
+    titulo: 'Suggerimenti',
+    capacidades: 'Capacità',
+    categorias: {
+      general: 'Per conversare',
+      codigo: 'Per programmare',
+      vision: 'Capisce le immagini',
+      razonamiento: 'Ragiona passo dopo passo',
+      embeddings: 'Embeddings: ricerca e RAG (non conversa)',
+    },
+    datos: (tam: string, ram: string) => `Download ≈ ${tam} · RAM consigliata ≈ ${ram}`,
+    instalado: 'Installato',
+    descargando: 'Download in corso…',
+    elegir: 'Scegli',
+    elegirDe: (n: string) => `Scegli ${n} per scaricarlo`,
+    fueraDeLista:
+      'Questo modello non è tra i suggerimenti: le sue capacità si conosceranno dopo averlo scaricato.',
+  },
+  lmStudio: {
+    titulo: 'LM Studio',
+    encendido: 'Rilevato',
+    apagado: 'Non rilevato',
+    local: 'Su questo computer',
+    comprobar: 'Controlla di nuovo',
+    descripcionEncendido:
+      'Il server locale di LM Studio risponde su 127.0.0.1:1234. I suoi modelli si possono già usare nella Chat e in Zen-Pas; per usarli nelle combo, aggiungilo come fornitore locale.',
+    descripcionApagado:
+      'Se usi LM Studio, apri l’app e avvia il suo server locale (scheda Developer, «Start Server», porta 1234); poi fai clic su «Controlla di nuovo».',
+    sinModelos: 'LM Studio non ha modelli disponibili: scaricali o caricali da LM Studio.',
+    modelos: (n: number) => (n === 1 ? '1 modello di LM Studio' : `${n} modelli di LM Studio`),
+    embedding: 'Embeddings',
+    usarEnCombos: 'Usa nelle combo',
+    anadido: 'LM Studio è stato aggiunto come fornitore locale: ora puoi sceglierlo in Combo.',
+    yaEstaba: 'LM Studio è già tra i tuoi fornitori.',
+    irACombos: 'Vai a Combo',
+    soloLectura:
+      'WolfCore Dev non scarica né elimina i modelli di LM Studio: si gestiscono da LM Studio.',
+  },
+  reglasIa: {
+    explicacion:
+      'WolfCore aggiunge al tuo progetto un blocco di istruzioni per assistenti di IA come Claude o Cursor; il tuo testo non viene toccato.',
+    estado: 'Stato',
+    estados: {
+      sin: 'Nessuna regola',
+      alDia: 'Regole aggiornate',
+      nueva: 'C’è una nuova versione',
+      rotas: 'Marcatori rotti',
+    },
+    anadir: 'Aggiungi le regole di WolfCore',
+    actualizar: 'Aggiorna le regole',
+    quitar: 'Rimuovi le regole di WolfCore',
+    abrirEditor: 'Apri il file nell’editor',
+    cerrarEditor: 'Chiudi l’editor',
+    ayudaAlDia: 'Le regole di questo file sono già quelle di questa versione di WolfCore Dev.',
+    ayudaRotas:
+      'I marcatori del blocco di WolfCore Dev sono incompleti o ripetuti: correggili nell’editor prima di aggiungere o rimuovere regole.',
   },
 };

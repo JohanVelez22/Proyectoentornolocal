@@ -1024,23 +1024,15 @@ export const nlExtra: TextosParciales = {
       reglas: 'Regels',
     },
     reglas: {
-      modoEditar: 'Bestand bewerken',
       editarAyuda:
         'Hier kun je de rest van het bestand wijzigen. Het WolfCore Dev-blok (tussen zijn markeringen) kan niet worden bewerkt: het blijft zoals het is. De wijzigingen worden getoond en vóór het schrijven wordt een gedateerde kopie bewaard.',
-      abrirEditar: 'Openen om te bewerken',
       estadoExiste: (kb: string) => `Bestaat · ${kb}`,
       estadoNuevo: 'Bestaat niet: wordt aangemaakt bij het opslaan',
-      estadoBloque: 'Met het WolfCore Dev-blok',
-      estadoRoto: 'WolfCore Dev-markeringen zijn kapot: herstel ze handmatig',
       guardarCambios: 'Wijzigingen opslaan',
       editorEtiqueta: 'Bestandsinhoud',
       titulo: 'AI-regels voor een project',
-      intro:
-        'Schrijft de WolfCore Dev-regels naar het bestand dat AI-agents lezen. Alleen het blok tussen de WolfCore Dev-markeringen verandert: uw eigen inhoud blijft ongemoeid en eerst wordt een kopie met datum bewaard.',
       proyecto: 'Project',
       archivo: 'Bestand',
-      modoPoner: 'Regels plaatsen of bijwerken',
-      modoQuitar: 'Blok verwijderen',
       vistaPrevia: 'Voorbeeld tonen',
       cambios: 'Wijzigingen',
       acciones: {
@@ -1705,7 +1697,7 @@ export const nlExtra: TextosParciales = {
     },
     textoAVoz: {
       ayuda:
-        'Zet tekst om in spraak met neurale stemmen (Piper-stemmen die sherpa-onnx uitvoert). Alles gebeurt op deze computer: de tekst verlaat hem nooit.',
+        'Zet tekst om in spraak met neurale stemmen (Kokoro en Piper, uitgevoerd door sherpa-onnx). Alles gebeurt op deze computer: de tekst gaat nergens heen.',
       voz: 'Stem',
       sinVoz: 'Installeer hieronder een stem om te beginnen.',
       texto: 'Tekst',
@@ -1722,7 +1714,7 @@ export const nlExtra: TextosParciales = {
       motorTitulo: 'Stemprogramma (sherpa-onnx)',
       vocesTitulo: 'Stemmen (optioneel)',
       vocesAyuda:
-        'Stemmen van gemiddelde en hoge kwaliteit klinken natuurlijker; “zeer laag” is de lichtste. Elke stem wordt alleen op uw verzoek gedownload.',
+        'Kokoro klinkt natuurlijker; Piper-stemmen zijn lichter. Elke stem wordt alleen gedownload als u daarom vraagt.',
       calidad: 'Kwaliteit: {q}',
       probar: 'Stem proberen',
       primeroPrograma:
@@ -5841,5 +5833,79 @@ export const nlExtra: TextosParciales = {
       error: 'Kon niet worden uitgevoerd',
     },
     errorCargar: 'Kan de teststatus niet lezen',
+  },
+  insigniaCalidad: {
+    baja: 'Lage kwaliteit',
+    media: 'Gemiddelde kwaliteit',
+    alta: 'Hoge kwaliteit',
+  },
+  vocesTts: {
+    kokoroTitulo: 'Kokoro-stemmen',
+    masNatural: 'Het natuurlijkst',
+    kokoroNombre: 'Kokoro-stemmenpakket',
+    kokoroDetalle: '{n} stemmen in {idiomas}. Eén download voor allemaal.',
+    vocesIncluidas: 'Inbegrepen stemmen',
+    piperTitulo: 'Piper-stemmen',
+    piperAyuda:
+      'Eén download per stem. Het gekleurde label toont de kwaliteit: groen hoog, oranje gemiddeld en rood laag.',
+    filtroIdioma: 'Taal van de stemmen',
+    todos: 'Alle talen',
+  },
+  sugerenciasIa: {
+    titulo: 'Suggesties',
+    capacidades: 'Mogelijkheden',
+    categorias: {
+      general: 'Om te chatten',
+      codigo: 'Om te programmeren',
+      vision: 'Begrijpt afbeeldingen',
+      razonamiento: 'Redeneert stap voor stap',
+      embeddings: 'Embeddings: zoeken en RAG (geen chat)',
+    },
+    datos: (tam: string, ram: string) => `Download ≈ ${tam} · Aanbevolen RAM ≈ ${ram}`,
+    instalado: 'Geïnstalleerd',
+    descargando: 'Downloaden…',
+    elegir: 'Kiezen',
+    elegirDe: (n: string) => `${n} kiezen om te downloaden`,
+    fueraDeLista:
+      'Dit model staat niet tussen de suggesties: de mogelijkheden worden bekend na het downloaden.',
+  },
+  lmStudio: {
+    titulo: 'LM Studio',
+    encendido: 'Gevonden',
+    apagado: 'Niet gevonden',
+    local: 'Op deze computer',
+    comprobar: 'Opnieuw controleren',
+    descripcionEncendido:
+      'De lokale server van LM Studio antwoordt op 127.0.0.1:1234. De modellen zijn al te gebruiken in Chat en in Zen-Pas; voeg hem toe als lokale aanbieder om ze in combo’s te gebruiken.',
+    descripcionApagado:
+      'Gebruikt u LM Studio? Open de app en start de lokale server (tabblad Developer, “Start Server”, poort 1234); klik daarna op “Opnieuw controleren”.',
+    sinModelos: 'LM Studio heeft geen modellen beschikbaar: download of laad ze in LM Studio.',
+    modelos: (n: number) => (n === 1 ? '1 model van LM Studio' : `${n} modellen van LM Studio`),
+    embedding: 'Embeddings',
+    usarEnCombos: 'Gebruiken in combo’s',
+    anadido: 'LM Studio is toegevoegd als lokale aanbieder: u kunt hem nu kiezen in Combo’s.',
+    yaEstaba: 'LM Studio staat al tussen uw aanbieders.',
+    irACombos: 'Naar Combo’s',
+    soloLectura:
+      'WolfCore Dev downloadt of verwijdert geen modellen van LM Studio: die beheert u in LM Studio.',
+  },
+  reglasIa: {
+    explicacion:
+      'WolfCore voegt aan uw project een blok instructies toe voor AI-assistenten zoals Claude of Cursor; uw eigen tekst blijft ongewijzigd.',
+    estado: 'Status',
+    estados: {
+      sin: 'Geen regels',
+      alDia: 'Regels bijgewerkt',
+      nueva: 'Er is een nieuwe versie',
+      rotas: 'Markeringen beschadigd',
+    },
+    anadir: 'WolfCore-regels toevoegen',
+    actualizar: 'Regels bijwerken',
+    quitar: 'WolfCore-regels verwijderen',
+    abrirEditor: 'Bestand openen in de editor',
+    cerrarEditor: 'Editor sluiten',
+    ayudaAlDia: 'De regels in dit bestand zijn al die van deze versie van WolfCore Dev.',
+    ayudaRotas:
+      'De markeringen van het WolfCore Dev-blok zijn onvolledig of dubbel: herstel ze in de editor voordat u regels toevoegt of verwijdert.',
   },
 };

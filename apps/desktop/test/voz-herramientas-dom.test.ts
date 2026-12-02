@@ -146,9 +146,52 @@ const estadoVoz = (motor: Record<string, unknown>, instaladas: string[] = []) =>
     ...motor,
   },
   voces: [
-    { id: 'es_ES-davefx-medium', idioma: 'es_ES', nombre: 'Davefx', calidad: 'medium' },
-    { id: 'es_MX-claude-high', idioma: 'es_MX', nombre: 'Claude', calidad: 'high' },
-  ].map((v) => ({ ...v, instalado: instaladas.includes(v.id), bytes: 63_000_000 })),
+    {
+      id: 'kokoro-es-dora',
+      idioma: 'es_ES',
+      nombre: 'Dora',
+      calidad: 'high',
+      tipo: 'kokoro',
+      paquete: 'kokoro-multi-lang-v1_0',
+    },
+    {
+      id: 'es_ES-davefx-medium',
+      idioma: 'es_ES',
+      nombre: 'Davefx',
+      calidad: 'medium',
+      tipo: 'piper',
+      paquete: 'es_ES-davefx-medium',
+    },
+    {
+      id: 'es_MX-claude-high',
+      idioma: 'es_MX',
+      nombre: 'Claude',
+      calidad: 'high',
+      tipo: 'piper',
+      paquete: 'es_MX-claude-high',
+    },
+    {
+      id: 'en_US-amy-low',
+      idioma: 'en_US',
+      nombre: 'Amy',
+      calidad: 'low',
+      tipo: 'piper',
+      paquete: 'en_US-amy-low',
+    },
+  ].map((v) => ({
+    ...v,
+    instalado: instaladas.includes(v.paquete),
+    bytes: 63_000_000,
+  })),
+  kokoro: [
+    {
+      id: 'kokoro-multi-lang-v1_0',
+      instalado: instaladas.includes('kokoro-multi-lang-v1_0'),
+      bytes: 349_886_476,
+      idiomas: ['es_ES', 'en_US'],
+      voces: 1,
+    },
+  ],
 });
 
 describe('Texto a voz', () => {
@@ -168,7 +211,16 @@ describe('Texto a voz', () => {
     const botones = [
       ...el.querySelectorAll('[data-testid="motor-instalar"]'),
     ] as HTMLButtonElement[];
-    expect(botones.length).toBe(3);
+    // Programa, paquete de Kokoro y las dos voces de Piper en español (el filtro empieza en el
+    // idioma de la app; la inglesa no se ve hasta elegir «Todos los idiomas»).
+    expect(botones.length).toBe(4);
+    expect(el.querySelector('[data-testid="voz-kokoro"]')?.textContent).toContain('Dora');
+    const piper = el.querySelector('[data-testid="voz-piper"]')!;
+    expect(piper.textContent).not.toContain('Amy');
+    // La calidad va con color y texto: media en naranja, alta en verde.
+    const insignias = [...piper.querySelectorAll('[data-testid="insignia-calidad"]')];
+    expect(insignias.map((i) => i.getAttribute('data-nivel'))).toEqual(['media', 'alta']);
+    expect(insignias[0]!.textContent).toContain('media');
     // El programa se puede instalar; las voces, hasta que esté el programa, no.
     expect(botones[0]!.disabled).toBe(false);
     expect(botones.slice(1).every((b) => b.disabled)).toBe(true);
