@@ -516,6 +516,7 @@ describe('registrarIpc', () => {
       'busqueda:fin',
       'busqueda:resultado',
       'captura:imagen',
+      'captura:imagen-ocr',
       'chat:flujo',
       'compartir:acceso',
       'compartir:estado',
@@ -2509,7 +2510,22 @@ describe('IPC de la Etapa B', () => {
     // Imagen a texto: bytes con tope y de uno a tres idiomas de tres letras.
     const png = new Uint8Array([1, 2, 3]);
     expect((await llamar('herramientas.ocrReconocer', png, ['spa', 'eng'])).ok).toBe(true);
-    expect(f['ocrReconocer']).toHaveBeenCalledWith(png, ['spa', 'eng']);
+    expect(f['ocrReconocer']).toHaveBeenCalledWith(png, ['spa', 'eng'], {});
+    // Las opciones: solo claves conocidas y con su tipo (modo, patrón, lista blanca…).
+    expect(
+      (
+        await llamar('herramientas.ocrReconocer', png, ['eng'], {
+          modo: 'codigo',
+          listaBlanca: 'A-Z0-9-',
+          patron: 'digitos',
+          corregir: true,
+          procesada: png,
+        })
+      ).ok,
+    ).toBe(true);
+    for (const malas of [{ modo: 'x' }, { otra: 1 }, { procesada: 'no' }, 'texto']) {
+      expect((await llamar('herramientas.ocrReconocer', png, ['eng'], malas)).ok).toBe(false);
+    }
     for (const [bytes, idiomas] of [
       [new Uint8Array(0), ['spa']],
       [new Uint8Array(31 * 1024 * 1024), ['spa']],
@@ -2521,7 +2537,7 @@ describe('IPC de la Etapa B', () => {
     ] as const) {
       expect((await llamar('herramientas.ocrReconocer', bytes, idiomas)).ok).toBe(false);
     }
-    expect(f['ocrReconocer']).toHaveBeenCalledTimes(1);
+    expect(f['ocrReconocer']).toHaveBeenCalledTimes(2);
 
     // Texto a voz: el texto es libre pero acotado; la velocidad, un número entre 0,5 y 2.
     expect(

@@ -198,6 +198,7 @@ import {
   idTerminal,
   bytesAcotados,
   listaTextos,
+  opcionesOcr,
   MAX_BYTES_RECETA,
   MAX_PASOS_RECETA,
   pid,
@@ -225,6 +226,7 @@ import {
   nombresModelo,
   objetoPlano,
   modoCaptura,
+  destinoCaptura,
   origenGrabacion,
   puertoHttps,
   puertoUsuario,
@@ -670,10 +672,12 @@ export type CapturaIpc = Pick<
 /** Sin servicio de captura (pruebas): nada se captura y no hay atajo. */
 const CAPTURA_NO_DISPONIBLE: CapturaIpc = {
   estadoUi: async () => ({
-    config: { atajo: null, formato: 'png' },
+    config: { atajo: null, atajoTexto: null, formato: 'png' },
     sistema: { disponible: false, permiso: 'no_aplica' },
     atajoActivo: false,
     atajoOcupado: false,
+    atajoTextoActivo: false,
+    atajoTextoOcupado: false,
   }),
   registrarAtajo: () => ({ ok: true }),
   iniciar: async () => ({ ok: false, codigo: 'captura.no_disponible' }),
@@ -3115,10 +3119,11 @@ const TABLA: Record<RutaIpc, Manejador> = {
     n.ocrInstalarIdioma(textoAcotado(idioma, 3, 3, 'idioma'), confirmado(c)),
   'herramientas.ocrQuitarIdioma': (n, _s, idioma, c) =>
     n.ocrQuitarIdioma(textoAcotado(idioma, 3, 3, 'idioma'), confirmado(c)),
-  'herramientas.ocrReconocer': (n, _s, bytes, idiomas) =>
+  'herramientas.ocrReconocer': (n, _s, bytes, idiomas, opciones) =>
     n.ocrReconocer(
       bytesAcotados(bytes, LIMITES_OCR.bytesEntrada, 'imagen'),
       listaTextos(idiomas, LIMITES_OCR.idiomasMax, 3, 'idiomas'),
+      opcionesOcr(opciones),
     ),
   'herramientas.ocrCancelar': (n) => n.ocrCancelar(),
   'herramientas.vozEstado': (n) => n.vozEstado(),
@@ -3196,15 +3201,27 @@ const TABLA: Record<RutaIpc, Manejador> = {
       atajo = s.captura.registrarAtajo(c.atajo);
       if (!atajo.ok) return { config: previo, atajo };
     }
+    // «Capturar y leer» (imagen a texto): igual, y si falla se deja el otro como estaba.
+    if (c.atajoTexto !== undefined) {
+      atajo = s.captura.registrarAtajo(c.atajoTexto, false, 'texto');
+      if (!atajo.ok) {
+        if (c.atajo !== undefined) s.captura.registrarAtajo(previo.atajo);
+        return { config: previo, atajo };
+      }
+    }
     try {
       return { config: await n.guardarCapturaConfig(c), atajo };
     } catch (e) {
       if (c.atajo !== undefined) s.captura.registrarAtajo(previo.atajo);
+      if (c.atajoTexto !== undefined) {
+        s.captura.registrarAtajo(previo.atajoTexto, false, 'texto');
+      }
       throw e;
     }
   },
   'captura.iniciar': (_n, s, modo) => s.captura.iniciar(modoCaptura(modo)),
-  'captura.tomarPendiente': (_n, s) => s.captura.tomarPendiente(),
+  'captura.tomarPendiente': (_n, s, destino) =>
+    s.captura.tomarPendiente(destino === undefined ? 'conversor' : destinoCaptura(destino)),
   // ---- Grabación de pantalla (G2g) ----
   'grabacion.leer': (_n, s) => s.grabacion.estadoUi(),
   'grabacion.guardarConfig': (n, _s, cambios) =>

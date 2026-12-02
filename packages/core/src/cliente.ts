@@ -22,6 +22,7 @@ export {
 } from './tuneles/proveedor';
 export {
   ATAJO_CAPTURA_POR_DEFECTO,
+  ATAJO_TEXTO_POR_DEFECTO,
   BYTES_TEXTO_DIFF,
   CALIDADES_GRABACION,
   ESQUINAS_CAMARA,
@@ -89,3 +90,11 @@ export {
   quitarRastreo,
   taparClaveUrl,
 } from './herramientas/analisisUrl';
+export {
+  CONFIANZA_DUDOSA,
+  enlaceAbrible,
+  LISTA_BLANCA_MAX,
+  LISTA_BLANCA_OCR,
+  MODOS_OCR,
+  PATRONES_OCR,
+} from './herramientas/ocrTexto';

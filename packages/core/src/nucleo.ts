@@ -544,7 +544,7 @@ import {
 import { optimizarPdf, type ResultadoPdf } from './herramientas/pdf';
 import type { EjecutorTrabajo } from './conversor/protocolo';
 import { comprimirZip, type ResultadoZip } from './herramientas/zip';
-import type { EjecutorOcr, ResultadoOcr } from './herramientas/ocr';
+import type { EjecutorOcr, OpcionesLecturaOcr, ResultadoOcr } from './herramientas/ocr';
 import {
   MotoresLocales,
   type EstadoOcr,
@@ -3931,8 +3931,12 @@ export class Nucleo {
     return this.motoresLocales().ocrQuitarIdioma(idioma, confirmado);
   }
   /** Lee el texto de una imagen (en un proceso aparte, cancelable con `ocrCancelar`). */
-  ocrReconocer(bytes: Uint8Array, idiomas: string[]): Promise<ResultadoOcr> {
-    return this.motoresLocales().ocrReconocer(bytes, idiomas);
+  ocrReconocer(
+    bytes: Uint8Array,
+    idiomas: string[],
+    opciones: OpcionesLecturaOcr = {},
+  ): Promise<ResultadoOcr> {
+    return this.motoresLocales().ocrReconocer(bytes, idiomas, opciones);
   }
   ocrCancelar(): void {
     this.motoresLocalesServ?.ocrCancelar();
@@ -5482,7 +5486,11 @@ export class Nucleo {
 
   /** Guarda solo los campos dados (validados) y devuelve la configuración resultante. */
   async guardarCapturaConfig(cambios: CambiosCaptura): Promise<CapturaConfig> {
-    if (motivoAtajoCaptura((cambios as { atajo?: unknown }).atajo) === 'no_permitido') {
+    const pedidos = cambios as { atajo?: unknown; atajoTexto?: unknown };
+    if (
+      motivoAtajoCaptura(pedidos.atajo) === 'no_permitido' ||
+      motivoAtajoCaptura(pedidos.atajoTexto) === 'no_permitido'
+    ) {
       throw new ErrorWolf(
         'captura.atajo_no_permitido',
         'Ese atajo no se permite: use Ctrl o Super con otro modificador y evite los atajos comunes.',
@@ -5496,6 +5504,7 @@ export class Nucleo {
     await this.sitios.modificarConfig((c) => {
       const nueva: CapturaConfig = { ...c.captura };
       if (p.data.atajo !== undefined) nueva.atajo = p.data.atajo;
+      if (p.data.atajoTexto !== undefined) nueva.atajoTexto = p.data.atajoTexto;
       if (p.data.formato !== undefined) nueva.formato = p.data.formato;
       c.captura = nueva;
       res = nueva;

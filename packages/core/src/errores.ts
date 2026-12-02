@@ -213,6 +213,7 @@ export const PARAMETROS_ERROR = {
   'herramientas.ocr_idioma_no_instalado': ['idioma'],
   'herramientas.ocr_plazo': ['segundos'],
   'herramientas.ocr_cancelada': [],
+  'herramientas.ocr_opciones': [],
   'herramientas.voz_fallo': [],
   'herramientas.voz_ocupada': [],
   'herramientas.voz_sin_motor': [],

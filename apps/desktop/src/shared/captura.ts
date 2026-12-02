@@ -2,8 +2,16 @@ import type { CapturaConfig, EstadoCaptura, FormatoCaptura, IdiomaUi } from '@pe
 
 /** Cómo se elige lo que se captura (D35). */
 /** `area` solo elige un rectángulo para la grabación (G2g): no abre el editor ni guarda nada. */
-export const MODOS_CAPTURA = ['region', 'ventana', 'pantalla', 'area'] as const;
+/**
+ * `texto` elige una región con el mismo selector y la entrega en memoria a la imagen a texto
+ * (OCR, «capturar y leer»): tampoco abre el editor ni guarda nada.
+ */
+export const MODOS_CAPTURA = ['region', 'ventana', 'pantalla', 'area', 'texto'] as const;
 export type ModoCaptura = (typeof MODOS_CAPTURA)[number];
+
+/** A quién va una captura que espera en memoria: el conversor de imágenes o la imagen a texto. */
+export const DESTINOS_CAPTURA = ['conversor', 'ocr'] as const;
+export type DestinoCaptura = (typeof DESTINOS_CAPTURA)[number];
 
 /** Una imagen ya codificada (PNG) con su tamaño en píxeles reales. */
 export interface ImagenCaptura {
@@ -49,6 +57,9 @@ export interface EstadoCapturaUi {
   atajoActivo: boolean;
   /** Se pidió un atajo pero otro programa lo tenía: no se registró. */
   atajoOcupado: boolean;
+  /** Lo mismo para el atajo de «capturar y leer» (imagen a texto). */
+  atajoTextoActivo: boolean;
+  atajoTextoOcupado: boolean;
 }
 
 export interface ImagenPendiente {
@@ -68,6 +79,8 @@ export interface ApiVentanaCaptura {
   /** Abre "Guardar como"; null si se canceló. Nunca pisa un archivo existente. */
   guardar(bytes: Uint8Array, formato: FormatoCaptura): Promise<{ archivo: string } | null>;
   alConversor(bytes: Uint8Array): Promise<void>;
+  /** Modo `texto`: la región elegida (PNG) va a la imagen a texto; cierra la ventana. */
+  alOcr(bytes: Uint8Array): Promise<void>;
   /**
    * «Copiar texto de la captura» (G2d): lee el texto de la imagen con la imagen a texto local (los
    * idiomas ya instalados) y lo deja en el portapapeles. Nada sale del equipo.
@@ -89,6 +102,7 @@ export const CANALES_CAPTURA = {
   ventana: 'captura:ventana',
   guardar: 'captura:guardar',
   alConversor: 'captura:al-conversor',
+  alOcr: 'captura:al-ocr',
   copiarTexto: 'captura:copiar-texto',
   cerrar: 'captura:cerrar',
 } as const;

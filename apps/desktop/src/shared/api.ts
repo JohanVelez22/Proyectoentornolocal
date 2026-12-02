@@ -109,6 +109,7 @@ import type {
   EstadoTranscripcion,
   EstadoVoz,
   ResultadoOcr,
+  OpcionesLecturaOcr,
   ResultadoTranscripcion,
   ResultadoVoz,
   EstadoOhMyPosh,
@@ -458,6 +459,7 @@ export type {
 };
 import type {
   EstadoCapturaUi,
+  DestinoCaptura,
   ImagenPendiente,
   ModoCaptura,
   ResultadoAtajo,
@@ -2567,8 +2569,16 @@ export interface ApiEntorno {
     ocrEstado(): Promise<EstadoOcr>;
     ocrInstalarIdioma(idioma: string, confirmado: true): Promise<void>;
     ocrQuitarIdioma(idioma: string, confirmado: true): Promise<void>;
-    /** Lee el texto de una imagen PNG, JPEG, WebP o BMP; cancelable con `ocrCancelar`. */
-    ocrReconocer(bytes: Uint8Array, idiomas: string[]): Promise<ResultadoOcr>;
+    /**
+     * Lee el texto de una imagen PNG, JPEG, WebP o BMP; cancelable con `ocrCancelar`. `opciones`:
+     * modo (texto, código, tabla, una línea), la imagen preprocesada en la ventana, la lista blanca
+     * y la corrección de confundibles del modo código, y si se buscan códigos QR y de barras.
+     */
+    ocrReconocer(
+      bytes: Uint8Array,
+      idiomas: string[],
+      opciones?: OpcionesLecturaOcr,
+    ): Promise<ResultadoOcr>;
     ocrCancelar(): Promise<void>;
     /** Texto a voz (G2d): sherpa-onnx local con voces neuronales de Piper. */
     vozEstado(): Promise<EstadoVoz>;
@@ -3092,8 +3102,11 @@ export interface ApiEntorno {
     ): Promise<{ config: CapturaConfig; atajo: ResultadoAtajo }>;
     /** Abre la captura (región, ventana o pantalla completa); las ventanas de la app se ocultan. */
     iniciar(modo: ModoCaptura): Promise<ResultadoIniciarCaptura>;
-    /** La imagen que la captura dejó para el conversor de imágenes; se entrega una sola vez. */
-    tomarPendiente(): Promise<ImagenPendiente | null>;
+    /**
+     * La imagen que la captura dejó para el conversor de imágenes (o, con `'ocr'`, para la imagen
+     * a texto); se entrega una sola vez y solo a su destino.
+     */
+    tomarPendiente(destino?: DestinoCaptura): Promise<ImagenPendiente | null>;
   };
   /**
    * Grabación de pantalla (G2g), dentro de la herramienta de captura. Nada se graba sin el «sí» del
@@ -4053,6 +4066,7 @@ export type PedidoProyectoIpc = Omit<PedidoProyecto, 'carpeta'> & { carpetaPadre
 
 export type {
   EstadoCapturaUi,
+  DestinoCaptura,
   ImagenPendiente,
   ModoCaptura,
   ResultadoAtajo,
@@ -4118,6 +4132,7 @@ export const EVENTOS_IPC = [
   'inspector:estado',
   'inspector:peticion',
   'captura:imagen',
+  'captura:imagen-ocr',
   'grabacion:estado',
   'terminal:datos',
   'terminal:estado',

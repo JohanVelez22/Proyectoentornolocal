@@ -813,7 +813,8 @@ const api: ApiEntorno = {
     ocrEstado: () => invocar('herramientas.ocrEstado'),
     ocrInstalarIdioma: (idioma, c) => invocar('herramientas.ocrInstalarIdioma', idioma, c),
     ocrQuitarIdioma: (idioma, c) => invocar('herramientas.ocrQuitarIdioma', idioma, c),
-    ocrReconocer: (bytes, idiomas) => invocar('herramientas.ocrReconocer', bytes, idiomas),
+    ocrReconocer: (bytes, idiomas, opciones) =>
+      invocar('herramientas.ocrReconocer', bytes, idiomas, opciones),
     ocrCancelar: () => invocar('herramientas.ocrCancelar'),
     vozEstado: () => invocar('herramientas.vozEstado'),
     vozInstalarMotor: (c) => invocar('herramientas.vozInstalarMotor', c),
@@ -1010,7 +1011,7 @@ const api: ApiEntorno = {
     leer: () => invocar('captura.leer'),
     guardarConfig: (cambios) => invocar('captura.guardarConfig', cambios),
     iniciar: (modo) => invocar('captura.iniciar', modo),
-    tomarPendiente: () => invocar('captura.tomarPendiente'),
+    tomarPendiente: (destino) => invocar('captura.tomarPendiente', destino),
   },
   grabacion: {
     leer: () => invocar('grabacion.leer'),

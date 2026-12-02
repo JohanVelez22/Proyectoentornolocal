@@ -11,6 +11,7 @@ import {
 import {
   CANALES_CAPTURA,
   type DatosCaptura,
+  type DestinoCaptura,
   type MotivoSinTexto,
   type ResultadoCopiarTexto,
   type EstadoCapturaUi,
@@ -240,6 +241,8 @@ export interface DepsCaptura {
   alElegirArea?(area: AreaGrabacion): void;
   /** Avisa a la ventana principal que hay una captura para el conversor y la trae al frente. */
   alConversor(info: { ancho: number; alto: number }): void;
+  /** Lo mismo para la imagen a texto (modo `texto`, «capturar y leer»). */
+  alOcr?(info: { ancho: number; alto: number }): void;
   explicarPermiso(): Promise<void>;
   /** Aviso nativo de que el atajo pedido ya lo usa otro programa. */
   avisarAtajoOcupado(atajo: string): void;
@@ -304,13 +307,16 @@ export function esFormatoCaptura(v: unknown): v is FormatoCaptura {
   return v === 'png' || v === 'jpg';
 }
 
+/** Atajos globales que puede registrar la captura: el de capturar y el de «capturar y leer». */
+export type TipoAtajoCaptura = 'captura' | 'texto';
+
 export class ServicioCaptura {
-  private registrado: string | null = null;
-  private ocupado = false;
+  private registrados: Record<TipoAtajoCaptura, string | null> = { captura: null, texto: null };
+  private ocupados: Record<TipoAtajoCaptura, boolean> = { captura: false, texto: false };
   private iniciando = false;
   private ventana: VentanaCaptura | null = null;
   private datos: DatosCaptura | null = null;
-  private pendiente: ImagenPendiente | null = null;
+  private pendiente: (ImagenPendiente & { destino: DestinoCaptura }) | null = null;
   private caducaPendiente: ReturnType<typeof setTimeout> | null = null;
   private capturandoVentana = false;
 
@@ -320,13 +326,19 @@ export class ServicioCaptura {
    * Registra (o quita, con null) el atajo global. Si otro programa ya lo usa no se pisa: devuelve
    * `captura.atajo_ocupado` y deja lo que había. Solo lo llama quien tiene el permiso del usuario
    * (la configuración que él activó). `avisar` (al arrancar, sin nadie mirando Ajustes) muestra
-   * además un aviso nativo.
+   * además un aviso nativo. `tipo` `texto` es el atajo de «capturar y leer» (imagen a texto): abre
+   * el mismo selector de región y entrega lo elegido a esa herramienta.
    */
-  registrarAtajo(atajo: string | null, avisar = false): ResultadoAtajo {
+  registrarAtajo(
+    atajo: string | null,
+    avisar = false,
+    tipo: TipoAtajoCaptura = 'captura',
+  ): ResultadoAtajo {
+    const registrado = this.registrados[tipo];
     if (atajo === null) {
-      if (this.registrado) this.deps.atajos.unregister(this.registrado);
-      this.registrado = null;
-      this.ocupado = false;
+      if (registrado) this.deps.atajos.unregister(registrado);
+      this.registrados[tipo] = null;
+      this.ocupados[tipo] = false;
       return { ok: true };
     }
     const motivo = motivoAtajoCaptura(atajo);
@@ -339,13 +351,13 @@ export class ServicioCaptura {
     if (motivo !== null) {
       throw new ErrorWolf('captura.atajo_invalido', 'El atajo de captura no es válido.');
     }
-    if (atajo === this.registrado) return { ok: true };
+    if (atajo === registrado) return { ok: true };
     let ok = false;
     try {
       ok =
         !this.deps.atajos.isRegistered(atajo) &&
         this.deps.atajos.register(atajo, () => {
-          void this.iniciar('region')
+          void this.iniciar(tipo === 'texto' ? 'texto' : 'region')
             .then((r) => {
               if (!r.ok && r.codigo === 'captura.no_disponible') {
                 this.deps.registrarError?.(r.codigo);
@@ -358,13 +370,13 @@ export class ServicioCaptura {
     }
     if (!ok) {
       // Solo cuenta como "ocupado" si no quedó otro atajo funcionando.
-      this.ocupado = this.registrado === null;
+      this.ocupados[tipo] = registrado === null;
       if (avisar) this.deps.avisarAtajoOcupado(atajo);
       return { ok: false, codigo: 'captura.atajo_ocupado' };
     }
-    if (this.registrado) this.deps.atajos.unregister(this.registrado);
-    this.registrado = atajo;
-    this.ocupado = false;
+    if (registrado) this.deps.atajos.unregister(registrado);
+    this.registrados[tipo] = atajo;
+    this.ocupados[tipo] = false;
     return { ok: true };
   }
 
@@ -467,15 +479,31 @@ export class ServicioCaptura {
 
   /** La imagen espera en memoria (no en disco) a que el conversor la pida con `tomarPendiente`. */
   alConversor(bytes: unknown): void {
+    const d = this.dejarPendiente(bytes, 'conversor');
+    this.deps.alConversor(d);
+    this.cerrar();
+  }
+
+  /**
+   * Modo `texto` («capturar y leer»): la región elegida (PNG) espera en memoria a que la imagen a
+   * texto la pida con `tomarPendiente('ocr')`. Solo desde una captura abierta en ese modo.
+   */
+  alOcr(bytes: unknown): void {
+    if (!this.ventana || this.datos?.modo !== 'texto') throw invalida();
+    const d = this.dejarPendiente(validarImagenCaptura(bytes, 'png'), 'ocr');
+    this.deps.alOcr?.(d);
+    this.cerrar();
+  }
+
+  private dejarPendiente(bytes: unknown, destino: DestinoCaptura): { ancho: number; alto: number } {
     const datos = validarImagenCaptura(bytes);
     const d = dimensionesImagen(datos)!;
     this.soltarPendiente();
-    this.pendiente = { bytes: datos, ancho: d.ancho, alto: d.alto };
+    this.pendiente = { bytes: datos, ancho: d.ancho, alto: d.alto, destino };
     // Una captura que nadie recoge no se queda en memoria: caduca a los 2 minutos.
     this.caducaPendiente = setTimeout(() => this.soltarPendiente(), CADUCIDAD_PENDIENTE_MS);
     this.caducaPendiente.unref?.();
-    this.deps.alConversor({ ancho: d.ancho, alto: d.alto });
-    this.cerrar();
+    return { ancho: d.ancho, alto: d.alto };
   }
 
   /**
@@ -515,11 +543,12 @@ export class ServicioCaptura {
     this.cerrar();
   }
 
-  /** Entrega la imagen pendiente una sola vez. */
-  tomarPendiente(): ImagenPendiente | null {
+  /** Entrega la imagen pendiente una sola vez y solo a su destino (otro no se la lleva). */
+  tomarPendiente(destino: DestinoCaptura = 'conversor'): ImagenPendiente | null {
     const p = this.pendiente;
+    if (!p || p.destino !== destino) return null;
     this.soltarPendiente();
-    return p;
+    return { bytes: p.bytes, ancho: p.ancho, alto: p.alto };
   }
 
   private soltarPendiente(): void {
@@ -577,21 +606,25 @@ export class ServicioCaptura {
     return {
       config: await this.deps.config(),
       sistema: await this.deps.estado(),
-      atajoActivo: this.registrado !== null,
-      atajoOcupado: this.ocupado,
+      atajoActivo: this.registrados.captura !== null,
+      atajoOcupado: this.ocupados.captura,
+      atajoTextoActivo: this.registrados.texto !== null,
+      atajoTextoOcupado: this.ocupados.texto,
     };
   }
 
-  /** Al cerrar la app: libera el atajo, cierra la ventana y suelta la memoria. */
+  /** Al cerrar la app: libera los atajos, cierra la ventana y suelta la memoria. */
   liberar(): void {
-    if (this.registrado) {
+    for (const tipo of ['captura', 'texto'] as const) {
+      const r = this.registrados[tipo];
+      if (!r) continue;
       try {
-        this.deps.atajos.unregister(this.registrado);
+        this.deps.atajos.unregister(r);
       } catch (e) {
         this.deps.registrarError?.(e);
       }
+      this.registrados[tipo] = null;
     }
-    this.registrado = null;
     this.soltarPendiente();
     this.cerrar();
   }
@@ -648,6 +681,10 @@ export function registrarIpcCaptura(ipc: IpcCapturaLike, servicio: ServicioCaptu
   ipc.handle(
     CANALES_CAPTURA.alConversor,
     solo((bytes: unknown) => servicio.alConversor(bytes)),
+  );
+  ipc.handle(
+    CANALES_CAPTURA.alOcr,
+    solo((bytes: unknown) => servicio.alOcr(bytes)),
   );
   ipc.handle(
     CANALES_CAPTURA.cerrar,

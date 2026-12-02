@@ -2,6 +2,20 @@ import { copyFile, mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { ErrorWolf } from '../errores';
 import { dimensionesImagen, type TipoImagen } from './imagenes';
+import {
+  corregirConfundibles,
+  detectarEnlaces,
+  expandirListaBlanca,
+  LISTA_BLANCA_OCR,
+  MODOS_OCR,
+  PATRONES_OCR,
+  quitarControles,
+  type CodigoOcr,
+  type EnlaceOcr,
+  type ModoOcr,
+  type PalabraOcr,
+  type PatronOcr,
+} from './ocrTexto';
 
 /**
  * Imagen a texto (OCR) con Tesseract, todo LOCAL: nada sale del equipo. La lectura la hace
@@ -37,6 +51,10 @@ export const LIMITES_OCR = {
   idiomasMax: 3,
   /** Caracteres que se devuelven como máximo. */
   textoMax: 500_000,
+  /** Palabras con su confianza que se devuelven como máximo. */
+  palabrasMax: 20_000,
+  /** Caracteres de una palabra. */
+  palabraMax: 200,
 } as const;
 
 /** Tope de tiempo de una lectura. */
@@ -46,12 +64,29 @@ const IDIOMA_VALIDO = /^[a-z]{3}$/;
 /** Trabajo que recibe el proceso aparte: rutas dentro de su carpeta temporal. */
 export interface TrabajoOcr {
   archivoImagen: string;
+  /** La imagen preprocesada (binarizada) y su versión en gris, si la ventana las preparó. */
+  archivoProcesada?: string;
+  archivoGris?: string;
+  modo?: ModoOcr;
+  /** Solo en el modo código: caracteres admitidos. */
+  listaBlanca?: string;
+  /** Leer también códigos QR y de barras. */
+  codigos?: boolean;
   /** Carpeta con `<idioma>.traineddata.gz` de cada idioma pedido. */
   carpetaDatos: string;
   idiomas: string[];
 }
 export type RespuestaOcr =
-  { ok: true; texto: string; confianza: number } | { ok: false; error: string };
+  | {
+      ok: true;
+      texto: string;
+      confianza: number;
+      palabras?: PalabraOcr[];
+      codigos?: CodigoOcr[];
+      /** Qué pasada se eligió (`procesada PSM 3`, `votacion 7+7`…), para el informe. */
+      pasada?: string;
+    }
+  | { ok: false; error: string };
 /** Quien corre el trabajo en un proceso aparte (`utilityProcess`); la señal lo mata. */
 export type EjecutorOcr = (
   t: TrabajoOcr,
@@ -75,7 +110,21 @@ export interface DependenciasOcr {
   plazoMs?: number;
 }
 
-export interface EntradaOcr {
+export interface OpcionesLecturaOcr {
+  modo?: ModoOcr;
+  /** La imagen preprocesada en la ventana (PNG) y su versión sin binarizar (modo código). */
+  procesada?: Uint8Array;
+  gris?: Uint8Array;
+  /** Modo código: caracteres admitidos (admite rangos `A-Z`). */
+  listaBlanca?: string;
+  /** Modo código: corrige los confundibles según el patrón. */
+  patron?: PatronOcr;
+  corregir?: boolean;
+  /** Buscar también códigos QR y de barras (por omisión, sí). */
+  codigos?: boolean;
+}
+
+export interface EntradaOcr extends OpcionesLecturaOcr {
   bytes: Uint8Array;
   idiomas: string[];
   senal?: AbortSignal | undefined;
@@ -86,6 +135,16 @@ export interface ResultadoOcr {
   confianza: number;
   idiomas: string[];
   segundos: number;
+  modo: ModoOcr;
+  /** Cada palabra con su confianza (para marcar las dudosas). */
+  palabras: PalabraOcr[];
+  /** Códigos QR y de barras leídos. */
+  codigos: CodigoOcr[];
+  /** Enlaces, correos y teléfonos del texto y de los códigos. */
+  enlaces: EnlaceOcr[];
+  /** Se corrigieron confundibles (modo código). */
+  corregido: boolean;
+  pasada: string;
 }
 
 const fallo = (): ErrorWolf =>
@@ -140,28 +199,8 @@ export class Ocr {
   }
 
   private async ejecutar(o: EntradaOcr, senal: AbortSignal): Promise<ResultadoOcr> {
-    const dim = dimensionesImagen(o.bytes);
-    const ext = dim ? TIPOS_OCR[dim.tipo] : undefined;
-    if (!dim || !ext || o.bytes.byteLength > LIMITES_OCR.bytesEntrada) {
-      throw new ErrorWolf('herramientas.imagen_tipo', 'Ese archivo no es una imagen admitida.');
-    }
-    if (
-      dim.ancho < 1 ||
-      dim.alto < 1 ||
-      dim.ancho > LIMITES_OCR.ladoMax ||
-      dim.alto > LIMITES_OCR.ladoMax ||
-      dim.ancho * dim.alto > LIMITES_OCR.pixelesMax
-    ) {
-      throw new ErrorWolf(
-        'herramientas.ocr_imagen_grande',
-        'La imagen es demasiado grande para leerla.',
-        {
-          ancho: dim.ancho,
-          alto: dim.alto,
-          maximo: `${LIMITES_OCR.ladoMax} px / ${Math.round(LIMITES_OCR.pixelesMax / 1_000_000)} Mpx`,
-        },
-      );
-    }
+    const ext = validarImagenOcr(o.bytes);
+    const op = opcionesValidas(o);
     const idiomas = [...new Set(o.idiomas)];
     if (
       idiomas.length < 1 ||
@@ -207,14 +246,41 @@ export class Ocr {
       }
       const archivoImagen = path.join(raiz, `imagen${ext}`);
       await writeFile(archivoImagen, o.bytes, { flag: 'wx' });
-      const r = await this.d.ejecutor({ archivoImagen, carpetaDatos, idiomas }, { senal, plazoMs });
+      const trabajo: TrabajoOcr = {
+        archivoImagen,
+        carpetaDatos,
+        idiomas,
+        modo: op.modo,
+        codigos: op.codigos,
+      };
+      if (op.modo === 'codigo') trabajo.listaBlanca = op.listaBlanca;
+      if (op.procesada) {
+        trabajo.archivoProcesada = path.join(raiz, 'procesada.png');
+        await writeFile(trabajo.archivoProcesada, op.procesada, { flag: 'wx' });
+      }
+      if (op.gris && op.modo === 'codigo') {
+        trabajo.archivoGris = path.join(raiz, 'gris.png');
+        await writeFile(trabajo.archivoGris, op.gris, { flag: 'wx' });
+      }
+      const r = await this.d.ejecutor(trabajo, { senal, plazoMs });
       if (senal.aborted) throw cancelada();
       if (!r.ok) throw fallo();
+      let texto = limpiarTextoOcr(r.texto);
+      const corregido = op.modo === 'codigo' && op.corregir;
+      if (corregido) texto = corregirConfundibles(texto, op.patron);
+      const palabras = limpiarPalabras(r.palabras);
+      const codigos = limpiarCodigos(r.codigos);
       return {
-        texto: limpiarTextoOcr(r.texto),
+        texto,
         confianza: Number.isFinite(r.confianza) ? Math.max(0, Math.min(100, r.confianza)) : 0,
         idiomas,
         segundos: (Date.now() - inicio) / 1000,
+        modo: op.modo,
+        palabras,
+        codigos,
+        enlaces: enlacesDe(texto, codigos),
+        corregido,
+        pasada: typeof r.pasada === 'string' ? r.pasada.slice(0, 60) : '',
       };
     } catch (e) {
       if (e instanceof ErrorWolf) throw e;
@@ -231,6 +297,126 @@ export class Ocr {
       );
     }
   }
+}
+
+/** Valida una imagen de entrada (tipo por el contenido y tamaño) y devuelve su extensión. */
+function validarImagenOcr(bytes: unknown, soloPng = false): string {
+  const dim = bytes instanceof Uint8Array ? dimensionesImagen(bytes) : null;
+  const ext = dim ? TIPOS_OCR[dim.tipo] : undefined;
+  if (
+    !(bytes instanceof Uint8Array) ||
+    !dim ||
+    !ext ||
+    (soloPng && dim.tipo !== 'png') ||
+    bytes.byteLength > LIMITES_OCR.bytesEntrada
+  ) {
+    throw new ErrorWolf('herramientas.imagen_tipo', 'Ese archivo no es una imagen admitida.');
+  }
+  if (
+    dim.ancho < 1 ||
+    dim.alto < 1 ||
+    dim.ancho > LIMITES_OCR.ladoMax ||
+    dim.alto > LIMITES_OCR.ladoMax ||
+    dim.ancho * dim.alto > LIMITES_OCR.pixelesMax
+  ) {
+    throw new ErrorWolf(
+      'herramientas.ocr_imagen_grande',
+      'La imagen es demasiado grande para leerla.',
+      {
+        ancho: dim.ancho,
+        alto: dim.alto,
+        maximo: `${LIMITES_OCR.ladoMax} px / ${Math.round(LIMITES_OCR.pixelesMax / 1_000_000)} Mpx`,
+      },
+    );
+  }
+  return ext;
+}
+
+interface OpcionesValidas {
+  modo: ModoOcr;
+  procesada: Uint8Array | null;
+  gris: Uint8Array | null;
+  listaBlanca: string;
+  patron: PatronOcr;
+  corregir: boolean;
+  codigos: boolean;
+}
+
+const opcionInvalida = (): ErrorWolf =>
+  new ErrorWolf('herramientas.ocr_opciones', 'Las opciones de lectura no son válidas.');
+
+/** Opciones de la lectura: listas cerradas, imágenes PNG validadas y lista blanca acotada. */
+export function opcionesValidas(o: OpcionesLecturaOcr): OpcionesValidas {
+  const modo = o.modo ?? 'texto';
+  if (!(MODOS_OCR as readonly string[]).includes(modo)) throw opcionInvalida();
+  const patron = o.patron ?? 'alfanumerico';
+  if (!(PATRONES_OCR as readonly string[]).includes(patron)) throw opcionInvalida();
+  for (const b of [o.corregir, o.codigos]) {
+    if (b !== undefined && typeof b !== 'boolean') throw opcionInvalida();
+  }
+  if (o.listaBlanca !== undefined && typeof o.listaBlanca !== 'string') throw opcionInvalida();
+  const listaBlanca = expandirListaBlanca(o.listaBlanca ?? '') || LISTA_BLANCA_OCR;
+  const procesada = o.procesada ?? null;
+  const gris = o.gris ?? null;
+  if (procesada) validarImagenOcr(procesada, true);
+  if (gris) validarImagenOcr(gris, true);
+  return {
+    modo,
+    procesada,
+    gris,
+    listaBlanca,
+    patron,
+    corregir: o.corregir ?? true,
+    codigos: o.codigos ?? true,
+  };
+}
+
+/** Lo que contesta el proceso aparte no es de fiar: palabras acotadas y con forma válida. */
+function limpiarPalabras(v: unknown): PalabraOcr[] {
+  if (!Array.isArray(v)) return [];
+  const r: PalabraOcr[] = [];
+  for (const p of v.slice(0, LIMITES_OCR.palabrasMax)) {
+    if (typeof p !== 'object' || p === null) continue;
+    const { texto, confianza, linea } = p as Record<string, unknown>;
+    if (typeof texto !== 'string' || texto === '' || typeof confianza !== 'number') continue;
+    if (typeof linea !== 'number' || !Number.isInteger(linea) || linea < 0) continue;
+    r.push({
+      texto: limpiarTextoOcr(texto).slice(0, LIMITES_OCR.palabraMax),
+      confianza: Number.isFinite(confianza) ? Math.max(0, Math.min(100, Math.round(confianza))) : 0,
+      linea,
+    });
+  }
+  return r;
+}
+
+/**
+ * Enlaces del texto y de los códigos; de un código de barras solo URL y correos (un EAN de 13
+ * dígitos no es un teléfono). Sin repetir.
+ */
+function enlacesDe(texto: string, codigos: CodigoOcr[]): EnlaceOcr[] {
+  const r = detectarEnlaces(texto);
+  for (const e of detectarEnlaces(codigos.map((c) => c.texto).join('\n'))) {
+    if (e.tipo === 'telefono') continue;
+    if (!r.some((x) => x.tipo === e.tipo && x.valor.toLowerCase() === e.valor.toLowerCase())) {
+      r.push(e);
+    }
+  }
+  return r.slice(0, 20);
+}
+
+function limpiarCodigos(v: unknown): CodigoOcr[] {
+  if (!Array.isArray(v)) return [];
+  const r: CodigoOcr[] = [];
+  for (const c of v.slice(0, 10)) {
+    if (typeof c !== 'object' || c === null) continue;
+    const { formato, texto } = c as Record<string, unknown>;
+    if (typeof formato !== 'string' || typeof texto !== 'string') continue;
+    // Sin controles ni marcas de dirección: es texto de un código, no de fiar.
+    const limpio = quitarControles(texto.replace(/\r\n?/g, '\n')).slice(0, 4000);
+    if (limpio === '') continue;
+    r.push({ formato: formato.replace(/[^A-Za-z0-9-]/g, '').slice(0, 30), texto: limpio });
+  }
+  return r;
 }
 
 function cancelada(): ErrorWolf {

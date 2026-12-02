@@ -49,6 +49,8 @@ export interface OpcionesCapturaElectron {
   carpetaRenderer: string;
   /** Trae la ventana principal al frente y avisa de la captura (`captura:imagen`). */
   alConversor: (info: { ancho: number; alto: number }) => void;
+  /** Lo mismo para la imagen a texto (`captura:imagen-ocr`). */
+  alOcr: (info: { ancho: number; alto: number }) => void;
   registrarError: (e: unknown) => void;
 }
 
@@ -238,6 +240,7 @@ export function crearDepsElectron(o: OpcionesCapturaElectron): Omit<DepsCaptura,
     },
     guardarImagen: (destino, bytes) => o.nucleo().guardarImagen(destino, bytes),
     alConversor: o.alConversor,
+    alOcr: o.alOcr,
     async explicarPermiso() {
       const t = o.textos();
       const r = await dialog.showMessageBox({

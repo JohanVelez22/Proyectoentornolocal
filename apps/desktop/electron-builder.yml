@@ -214,6 +214,11 @@ asarUnpack:
   - node_modules/webidl-conversions/**
   - node_modules/whatwg-url/**
   - node_modules/zlibjs/**
+  # Imagen a texto: el lector de QR y códigos de barras (zxing-wasm) lee su .wasm de un archivo
+  # real en el proceso aparte; él y sus dependencias, fuera del .asar.
+  - node_modules/zxing-wasm/**
+  - node_modules/@types/emscripten/**
+  - node_modules/tagged-tag/**
 # El proceso principal va empaquetado por electron-vite y no usa módulos nativos. Sin esto,
 # electron-builder intenta compilar dtrace-provider (opcional de bunyan, vía ftp-srv) y exige
 # Visual Studio en el equipo que arma el instalador.

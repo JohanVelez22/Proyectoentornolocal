@@ -77,8 +77,8 @@ export const urlOcr = (idioma: string): string =>
 export const fuenteOcrDatos: FuenteVersiones = {
   servicio: 'ocrdatos',
   hostsIndice: [],
-  async listar(ctx) {
-    if (ctx.idCatalogo !== 'win-x64') return [];
+  // Los datos de idioma son los mismos en todos los sistemas (Tesseract.js es WASM).
+  async listar() {
     return IDIOMAS_OCR.map((i): VersionDisponible => ({
       servicio: 'ocrdatos',
       version: claveOcr(i.idioma),

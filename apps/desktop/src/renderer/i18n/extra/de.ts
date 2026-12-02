@@ -102,6 +102,7 @@ export const deExtra: TextosParciales = {
         'Die Sprache „{idioma}“ ist nicht installiert. Installieren Sie sie vor dem Lesen.',
       'herramientas.ocr_plazo': 'Das Lesen dauerte länger als {segundos} s und wurde abgebrochen.',
       'herramientas.ocr_cancelada': 'Lesen abgebrochen.',
+      'herramientas.ocr_opciones': 'Die Leseoptionen sind ungültig.',
       'herramientas.voz_fallo': 'Der Text konnte nicht in Sprache umgewandelt werden.',
       'herramientas.voz_ocupada':
         'Es läuft bereits eine Umwandlung. Warten Sie, bis sie fertig ist.',
@@ -1417,6 +1418,8 @@ export const deExtra: TextosParciales = {
       nueva: 'Neue Aufnahme',
     },
     guiaArea: 'Ziehen Sie, um den aufzunehmenden Bereich zu wählen. Esc bricht ab.',
+    guiaTexto:
+      'Ziehen Sie, um den Bereich zu wählen, dessen Text gelesen werden soll. Esc bricht ab.',
     errorArea: 'Dieser Bereich ist zu klein. Wählen Sie einen anderen.',
     realce: {
       titulo: 'Texthervorhebung',
@@ -1812,6 +1815,75 @@ export const deExtra: TextosParciales = {
       },
     },
     imagenATexto: {
+      capturar: 'Bildschirmbereich aufnehmen',
+      capturaPermiso: 'Die Berechtigung zur Bildschirmaufnahme fehlt.',
+      capturaOcupada: 'Es ist bereits eine Aufnahme geöffnet.',
+      capturaNoDisponible: 'Die Bildschirmaufnahme konnte nicht geöffnet werden.',
+      modo: 'Was ist im Bild',
+      modos: {
+        texto: 'Text',
+        codigo: 'Code oder Seriennummer',
+        tabla: 'Tabelle oder Spalten',
+        linea: 'Eine Zeile',
+      },
+      modosAyuda: {
+        texto: 'Absätze, Dokumente und Bildschirmfotos.',
+        codigo:
+          'Produktschlüssel, Seriennummern und Codes: ohne Wörterbuch und nur mit den erlaubten Zeichen.',
+        tabla: 'Hält die Spalten mit Leerzeichen ausgerichtet.',
+        linea: 'Eine einzelne Textzeile, etwa ein Titel oder ein Feld.',
+      },
+      listaBlanca: 'Erlaubte Zeichen',
+      listaBlancaAyuda:
+        'Bereiche wie A-Z oder 0-9 und einzelne Zeichen; ein Bindestrich am Ende ist ein Bindestrich.',
+      patron: 'Was erwartet wird',
+      patrones: {
+        alfanumerico: 'Buchstaben und Ziffern',
+        digitos: 'Nur Ziffern',
+        letras: 'Nur Buchstaben',
+      },
+      corregir: 'Typische Verwechslungen korrigieren (0/O, 1/I/l, 5/S, 8/B)',
+      corregido: 'typische Verwechslungen korrigiert',
+      preprocesar: 'Bild vor dem Lesen verbessern',
+      preprocesarAyuda:
+        'Vergrößert kleinen Text, richtet das Bild gerade aus, entfernt Rauschen und wandelt hellen Text auf dunklem Hintergrund um.',
+      verProcesada: 'Bearbeitetes Bild anzeigen',
+      ocultarProcesada: 'Bearbeitetes Bild ausblenden',
+      preparando: 'Bild wird vorbereitet…',
+      procesado: {
+        escala: 'vergrößert ×{n}',
+        sinEscala: 'Originalgröße',
+        invertida: 'Farben umgekehrt',
+        girada: 'um {grados}° gerade gerichtet',
+        sinRuido: 'ohne Rauschen',
+        noDisponible:
+          'Dieses Bild kann nicht verbessert werden (es ist zu groß): Es wird unverändert gelesen.',
+      },
+      codigos: 'Auch QR-Codes und Barcodes lesen',
+      copiarAuto: 'Text nach dem Lesen in die Zwischenablage kopieren',
+      copiadoAuto: 'Text gelesen und in die Zwischenablage kopiert.',
+      dudosas: 'Unsichere Wörter hervorheben ({n})',
+      resaltar: 'Text mit hervorgehobenen unsicheren Wörtern',
+      confianzaPalabra: 'Sicherheit: {confianza} %',
+      codigosTitulo: 'Gelesene Codes',
+      enlacesTitulo: 'Gefundene Links und Kontakte',
+      tipos: {
+        url: 'Link',
+        correo: 'E-Mail',
+        telefono: 'Telefon',
+      },
+      abrir: 'Öffnen',
+      historial: 'Letzte Lesevorgänge',
+      historialAyuda:
+        'Nur im Speicher dieser Sitzung: Nichts wird auf die Festplatte geschrieben, beim Schließen der App wird alles gelöscht.',
+      borrarHistorial: 'Verlauf löschen',
+      restaurar: 'Ansehen und kopieren',
+      atajo: 'Globales Tastenkürzel „Aufnehmen und lesen“',
+      atajoAyuda:
+        'Mit {atajo} wählen Sie aus jedem Programm einen Bildschirmbereich, dessen Text hier gelesen wird. Es wird nur registriert, wenn Sie es aktivieren.',
+      atajoOcupado: 'Ein anderes Programm verwendet bereits {atajo}: Es wurde nicht aktiviert.',
+      atajoActivado: 'Tastenkürzel aktiviert.',
+      atajoDesactivado: 'Tastenkürzel deaktiviert.',
       ayuda:
         'Lesen Sie den Text eines Bildes oder Screenshots mit Tesseract. Alles passiert auf diesem Rechner: Das Bild verlässt ihn nie.',
       zona: 'Bild ablegen, auswählen oder einfügen (Strg+V)',
