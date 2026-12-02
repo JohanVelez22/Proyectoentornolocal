@@ -715,7 +715,7 @@ const ELECCIONES: Eleccion[] = ['mia', 'otra', 'ambas'];
 .conflicto {
   border: 1px solid rgba(128, 128, 128, 0.25);
   border-radius: 10px;
-  padding: 14px 16px;
+  padding: 12px 16px;
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -738,7 +738,7 @@ const ELECCIONES: Eleccion[] = ['mia', 'otra', 'ambas'];
 }
 .puntos {
   display: flex;
-  gap: 6px;
+  gap: 8px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -770,8 +770,8 @@ const ELECCIONES: Eleccion[] = ['mia', 'otra', 'ambas'];
 .paso {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  padding: 12px 14px;
+  gap: 12px;
+  padding: 12px 16px;
   border-radius: 8px;
   background: rgba(128, 128, 128, 0.06);
 }
@@ -785,7 +785,7 @@ const ELECCIONES: Eleccion[] = ['mia', 'otra', 'ambas'];
   gap: 12px;
 }
 .explica p {
-  margin: 2px 0 0;
+  margin: 4px 0 0;
   font-size: 13px;
 }
 .ordenes-paso {
@@ -798,7 +798,7 @@ const ELECCIONES: Eleccion[] = ['mia', 'otra', 'ambas'];
 }
 .ordenes-paso code {
   font-family: var(--fuente-mono);
-  font-size: 12.5px;
+  font-size: 13px;
 }
 .resultado-paso {
   display: grid;

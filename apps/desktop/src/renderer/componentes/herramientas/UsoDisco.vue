@@ -506,21 +506,21 @@ function irAVersiones(): void {
 }
 .unidad {
   height: 40px;
-  padding: 0 14px;
+  padding: 0 16px;
 }
 .unidad-texto {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
   line-height: 1.2;
 }
 .unidad-letra {
   font-weight: 600;
 }
 .unidad-espacio {
-  padding-left: 10px;
+  padding-left: 12px;
   border-left: 1px solid rgba(128, 128, 128, 0.35);
-  font-size: 12.5px;
+  font-size: 13px;
   opacity: 0.85;
 }
 .progreso {

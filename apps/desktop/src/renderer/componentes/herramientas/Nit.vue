@@ -138,13 +138,13 @@ const error = computed(() => {
   gap: 2px;
 }
 .dv {
-  font-size: 32px;
+  font-size: 28px;
   line-height: 1.1;
   font-variant-numeric: tabular-nums;
 }
 .nit-completo {
   font-family: var(--fuente-mono);
-  font-size: 22px;
+  font-size: 20px;
   line-height: 1.3;
 }
 .calculo summary {

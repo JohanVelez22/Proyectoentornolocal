@@ -466,7 +466,7 @@ const hayAlgo = computed(() => bloques.value.length > 0);
   margin: 0;
   padding: 0;
   border: 1px solid rgba(128, 128, 128, 0.2);
-  border-radius: var(--wc-radio-md, 8px);
+  border-radius: var(--wc-radio-md);
   overflow: hidden;
 }
 .barra-fila {
@@ -482,14 +482,14 @@ const hayAlgo = computed(() => bloques.value.length > 0);
   display: grid;
   grid-template-columns: 10px minmax(0, 1.2fr) minmax(60px, 1fr) 56px 76px 16px;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
   min-height: 34px;
   padding: 4px 8px;
   border: 0;
   background: transparent;
   color: inherit;
   font: inherit;
-  font-size: 12.5px;
+  font-size: 13px;
   text-align: start;
   cursor: pointer;
 }
@@ -508,14 +508,14 @@ const hayAlgo = computed(() => bloques.value.length > 0);
 }
 .barra-pista {
   height: 10px;
-  border-radius: 5px;
+  border-radius: 6px;
   background: rgba(128, 128, 128, 0.18);
   overflow: hidden;
 }
 .barra-relleno {
   display: block;
   height: 100%;
-  border-radius: 5px;
+  border-radius: 6px;
 }
 .barra-num {
   text-align: right;
@@ -532,7 +532,7 @@ const hayAlgo = computed(() => bloques.value.length > 0);
   justify-self: center;
 }
 .barra-resto {
-  padding: 6px 12px;
+  padding: 8px 12px;
   font-size: 12px;
 }
 .seleccion {

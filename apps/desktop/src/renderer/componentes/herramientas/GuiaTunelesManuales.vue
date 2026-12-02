@@ -221,10 +221,10 @@ p {
   font-size: var(--wc-texto-sm);
 }
 .tecla kbd {
-  padding: 1px 6px;
+  padding: 0 4px;
   border: 1px solid rgba(128, 128, 128, 0.45);
   border-bottom-width: 2px;
-  border-radius: 4px;
+  border-radius: var(--wc-radio-sm);
   font-family: var(--fuente-mono);
   font-size: var(--wc-texto-xs);
 }
