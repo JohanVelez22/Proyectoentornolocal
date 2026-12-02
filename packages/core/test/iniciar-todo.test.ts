@@ -368,6 +368,18 @@ describe('usosDeEnv', () => {
     ]);
   });
 
+  it('G5c: Meilisearch local por MEILISEARCH_HOST; uno remoto o una URL rota no cuentan', () => {
+    expect(usosDe('MEILISEARCH_HOST=http://127.0.0.1:7701\nMEILISEARCH_KEY=x\n')).toEqual([
+      { servicio: 'meilisearch', puerto: 7701 },
+    ]);
+    expect(usosDe('MEILISEARCH_HOST=http://localhost\n')).toEqual([
+      { servicio: 'meilisearch', puerto: 7700 },
+    ]);
+    expect(usosDe('MEILISEARCH_HOST=https://busqueda.ejemplo.com:7700\n')).toEqual([]);
+    expect(usosDe('MEILISEARCH_HOST=no es una url\n')).toEqual([]);
+    expect(usosDe('MEILISEARCH_HOST=\n')).toEqual([]);
+  });
+
   it('puerto estándar si no se declara; una base remota no cuenta', () => {
     expect(usosDe('DB_CONNECTION=mysql\nDB_DATABASE=x\n')).toEqual([
       { servicio: 'mysql', puerto: 3306 },

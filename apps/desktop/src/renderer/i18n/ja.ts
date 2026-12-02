@@ -145,6 +145,8 @@ export const ja: TextosParciales = {
         '{nombre} のフォルダーにデータがありませんが、アップデート時に退避されたデータが存在するため空のフォルダーは作成しません。「サービス」→「バージョン」を確認してください。',
       'servicios.puerto_reservado':
         'ポート {puerto} はシステムによって予約されています（{desde}–{hasta}）。別のポートを選択してください。',
+      'servicios.clave_insuficiente':
+        '{nombre} のマスターキーが短すぎます。安全なキーがないと起動しません。',
       'servicios.borrado_con_bloqueo':
         '{nombre} にはアップデート後にロックされたインスタンスがあります。データを削除する前に解決してください。',
       'servicios.config_no_revertida':

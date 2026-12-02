@@ -143,6 +143,8 @@ export const it: TextosParciales = {
         '{nombre} non ha dati nella propria cartella, ma sono presenti dati messi da parte da un aggiornamento: non viene creata una cartella vuota. Controlli Servizi → Versioni.',
       'servicios.puerto_reservado':
         "La porta {puerto} è riservata dal sistema ({desde}–{hasta}): ne scelga un'altra.",
+      'servicios.clave_insuficiente':
+        'La chiave master di {nombre} è troppo corta: non si avvia senza una chiave sicura.',
       'servicios.borrado_con_bloqueo':
         "{nombre} ha un'istanza bloccata dopo un aggiornamento: la risolva prima di eliminare i suoi dati.",
       'servicios.config_no_revertida':

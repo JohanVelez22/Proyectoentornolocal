@@ -145,6 +145,8 @@ export const uk: TextosParciales = {
         '{nombre} не має даних у своїй папці, але є відкладені дані після оновлення: порожня папка не створюється. Перевірте «Служби → Версії».',
       'servicios.puerto_reservado':
         'Порт {puerto} зарезервований системою ({desde}–{hasta}): виберіть інший.',
+      'servicios.clave_insuficiente':
+        'Майстер-ключ {nombre} закороткий: без надійного ключа запуск не виконується.',
       'servicios.borrado_con_bloqueo':
         '{nombre} має заблокований екземпляр після оновлення: розблокуйте його перед видаленням даних.',
       'servicios.config_no_revertida':

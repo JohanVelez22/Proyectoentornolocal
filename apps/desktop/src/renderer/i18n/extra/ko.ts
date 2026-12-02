@@ -690,6 +690,7 @@ export const koExtra: TextosParciales = {
       },
     },
     datosConexion: '연결 정보',
+    abrirPanel: '웹 패널 열기',
     grupos: {
       complementos: '부가 기능',
     },

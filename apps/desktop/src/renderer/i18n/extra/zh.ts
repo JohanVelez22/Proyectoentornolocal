@@ -575,6 +575,7 @@ export const zhExtra: TextosParciales = {
       },
     },
     datosConexion: '连接信息',
+    abrirPanel: '打开 Web 面板',
     grupos: {
       complementos: '附加组件',
     },

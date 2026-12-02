@@ -144,6 +144,8 @@ export const nl: TextosParciales = {
         '{nombre} heeft geen gegevens in de map, maar er staan apart gezette gegevens van een update: er wordt geen lege map aangemaakt. Controleer Diensten → Versies.',
       'servicios.puerto_reservado':
         'Poort {puerto} is gereserveerd door het systeem ({desde}–{hasta}): kies een andere poort.',
+      'servicios.clave_insuficiente':
+        'De hoofdsleutel van {nombre} is te kort: zonder veilige sleutel wordt niet gestart.',
       'servicios.borrado_con_bloqueo':
         '{nombre} heeft een geblokkeerde instantie na een update: los dit eerst op voordat u de gegevens verwijdert.',
       'servicios.config_no_revertida':

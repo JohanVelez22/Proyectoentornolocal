@@ -141,6 +141,8 @@ export const id: TextosParciales = {
         '{nombre} tidak memiliki data di foldernya, tetapi ada data yang dipisahkan dari pembaruan: folder kosong tidak dibuat. Periksa Layanan → Versi.',
       'servicios.puerto_reservado':
         'Port {puerto} dicadangkan oleh sistem ({desde}–{hasta}): pilih port lain.',
+      'servicios.clave_insuficiente':
+        'Kunci master {nombre} terlalu pendek: layanan tidak dimulai tanpa kunci yang aman.',
       'servicios.borrado_con_bloqueo':
         '{nombre} memiliki instans yang diblokir setelah pembaruan: selesaikan sebelum menghapus datanya.',
       'servicios.config_no_revertida':

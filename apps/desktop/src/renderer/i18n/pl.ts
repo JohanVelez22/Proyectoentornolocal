@@ -150,6 +150,8 @@ export const pl: TextosParciales = {
         'Instancja {nombre} nie ma danych w swoim folderze, ale istnieją odłożone dane z aktualizacji: pusty folder nie zostanie utworzony. Należy sprawdzić sekcję Usługi → Wersje.',
       'servicios.puerto_reservado':
         'Port {puerto} jest zarezerwowany przez system ({desde}–{hasta}): należy wybrać inny.',
+      'servicios.clave_insuficiente':
+        'Klucz główny {nombre} jest za krótki: bez bezpiecznego klucza usługa nie zostanie uruchomiona.',
       'servicios.borrado_con_bloqueo':
         'Usługa {nombre} ma zablokowaną instancję po aktualizacji: przed usunięciem jej danych należy rozwiązać ten problem.',
       'servicios.config_no_revertida':

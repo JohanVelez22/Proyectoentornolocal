@@ -459,6 +459,8 @@ export const fr: Textos = {
         '{nombre} n’a pas de données dans son dossier, mais des données ont été mises de côté lors d’une mise à jour : aucun dossier vide n’est créé. Consultez Services → Versions.',
       'servicios.puerto_reservado':
         'Le port {puerto} est réservé par le système ({desde}–{hasta}) : choisissez-en un autre.',
+      'servicios.clave_insuficiente':
+        'La clé maîtresse de {nombre} est trop courte : le service ne démarre pas sans clé sûre.',
       'servicios.borrado_con_bloqueo':
         '{nombre} a une instance bloquée après une mise à jour : réglez-le avant de supprimer ses données.',
       'servicios.config_no_revertida':
@@ -2069,6 +2071,7 @@ export const fr: Textos = {
     pid: 'PID',
     sinVersion: 'sans version',
     datosConexion: 'Données de connexion',
+    abrirPanel: 'Ouvrir le panneau web',
     sinPuertos: '—',
     terminado: 'Terminé sans erreur',
     externo: 'Géré hors de WolfCore Dev',

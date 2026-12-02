@@ -163,6 +163,13 @@ export const USUARIO_POR_DEFECTO: Record<IdServicioDatos, string> = {
   meilisearch: 'meilisearch',
 };
 
+/**
+ * Largo de la clave generada cuando no es el de omisión (20). La master key de Meilisearch
+ * firma sus claves de API: 48 caracteres de [A-Za-z0-9] son unos 285 bits (más de 32 bytes
+ * aleatorios). Solo afecta a las claves nuevas; una ya guardada no se cambia (rompería el .env).
+ */
+export const LARGO_CLAVE: Partial<Record<IdServicioDatos, number>> = { meilisearch: 48 };
+
 /** Puertos de la aplicación (HTTPS, Adminer, FTP, PHP) que ningún servicio de datos puede tomar. */
 export function puertosFijos(cfg: Config): { desde: number; hasta: number; nombre: string }[] {
   const https = cfg.https?.puerto ?? 443;
@@ -618,7 +625,7 @@ export class ServiciosDatos {
   private credencialesDe(clave: ClaveCredencial, servicio: IdServicioDatos): Promise<Credenciales> {
     return this.d.credenciales.obtenerOCrear(clave, () => ({
       usuario: USUARIO_POR_DEFECTO[servicio],
-      clave: generarClave(),
+      clave: generarClave(LARGO_CLAVE[servicio] ?? 20),
     }));
   }
 

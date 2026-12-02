@@ -137,6 +137,7 @@ const NOMBRES_BD: Record<UsoBase['servicio'], string> = {
   postgresql: 'PostgreSQL',
   mongodb: 'MongoDB',
   redis: 'Redis',
+  meilisearch: 'Meilisearch',
 };
 
 const mensajeDe = (e: unknown): string => (e instanceof Error ? e.message : String(e));

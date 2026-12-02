@@ -692,6 +692,7 @@ export const trExtra: TextosParciales = {
       },
     },
     datosConexion: 'Bağlantı bilgileri',
+    abrirPanel: 'Web panelini aç',
     grupos: {
       complementos: 'Eklentiler',
     },

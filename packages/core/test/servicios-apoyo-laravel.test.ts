@@ -12,7 +12,7 @@ import { ArchivoCredencialesSchema, ConfigSchema } from '../src/tipos';
 import { entornoDelHijo } from '../src/procesos/entorno';
 import { Rutas } from '../src/rutas';
 import { DEFINICIONES } from '../src/servicios/datos';
-import type { CtxServicio } from '../src/servicios/definicion';
+import { generarClave, LARGO_CLAVE, type CtxServicio } from '../src/servicios/definicion';
 import { argsMeilisearch, defMeilisearch } from '../src/servicios/meilisearch';
 import { esIdInstancia } from '../src/servicios/instancias';
 import { fetchFalso, HOY, type Ruta } from './catalogo-falso';
@@ -113,11 +113,23 @@ describe('Meilisearch: arranque', () => {
     await def.inicializar(c);
     const p = await def.proceso(c);
     expect(p.args[p.args.indexOf('--http-addr') + 1]).toBe('127.0.0.1:7700');
-    expect(p.args[p.args.indexOf('--env') + 1]).toBe('production');
+    expect(p.args[p.args.indexOf('--env') + 1]).toBe('development');
     expect(p.envSecreto).toEqual({ MEILI_MASTER_KEY: CLAVE_FALSA });
     expect(JSON.stringify({ args: p.args, env: p.env })).not.toContain(CLAVE_FALSA);
     expect(argsMeilisearch(c.datos, 7701)).toContain('127.0.0.1:7701');
     expect(def.claveDatos!('1.58.0')).toBe('1.58');
+  });
+
+  it('G5c: en desarrollo nunca arranca sin una master key suficiente; las nuevas tienen 48', async () => {
+    const def = defMeilisearch();
+    const c = ctx('meilisearch', '1.58.0', 7700, (v) => def.claveDatos!(v));
+    for (const clave of ['', 'corta']) {
+      await expect(
+        def.proceso({ ...c, credenciales: { ...c.credenciales, clave } }),
+      ).rejects.toMatchObject({ codigo: 'servicios.clave_insuficiente' });
+    }
+    expect(LARGO_CLAVE.meilisearch).toBeGreaterThanOrEqual(44);
+    expect(generarClave(LARGO_CLAVE.meilisearch)).toMatch(/^[A-Za-z0-9]{48}$/);
   });
 
   it('I3: no hereda las variables MEILI_* de la sesión del usuario', async () => {

@@ -142,6 +142,8 @@ export const ko: TextosParciales = {
         '{nombre} 폴더에 데이터가 없지만 업데이트 과정에서 분리된 데이터가 있습니다. 빈 폴더를 생성하지 않았습니다. 서비스 → 버전을 확인하십시오.',
       'servicios.puerto_reservado':
         '포트 {puerto}은(는) 시스템에 예약되어 있습니다({desde}–{hasta}). 다른 포트를 선택하십시오.',
+      'servicios.clave_insuficiente':
+        '{nombre}의 마스터 키가 너무 짧습니다. 안전한 키 없이는 시작하지 않습니다.',
       'servicios.borrado_con_bloqueo':
         '{nombre}에 업데이트 후 잠긴 인스턴스가 있습니다. 데이터를 삭제하기 전에 먼저 해결하십시오.',
       'servicios.config_no_revertida':

@@ -6,7 +6,10 @@ import type { IdServicioDatos } from '../tipos';
 
 /** Servicio de datos que usa un proyecto según su `.env`: motor y puerto local. */
 export interface UsoBase {
-  servicio: Extract<IdServicioDatos, 'mysql' | 'mariadb' | 'postgresql' | 'mongodb' | 'redis'>;
+  servicio: Extract<
+    IdServicioDatos,
+    'mysql' | 'mariadb' | 'postgresql' | 'mongodb' | 'redis' | 'meilisearch'
+  >;
   puerto: number;
 }
 
@@ -22,6 +25,7 @@ const PUERTO_POR_DEFECTO: Record<UsoBase['servicio'], number> = {
   postgresql: 5432,
   mongodb: 27017,
   redis: 6379,
+  meilisearch: 7700,
 };
 
 /** Solo cuentan las conexiones a este equipo: una base remota no la enciende WolfCore Dev. */
@@ -56,7 +60,7 @@ function uso(
 
 /**
  * Bases de datos locales que pide un `.env`: el motor (Laravel `DB_*`, CodeIgniter 4
- * `database.default.*`, `DATABASE_URL`, `MONGODB_URI`) y Redis, con su puerto (el estándar si
+ * `database.default.*`, `DATABASE_URL`, `MONGODB_URI`), Redis y Meilisearch, con su puerto (el estándar si
  * no se declara). Nunca lee ni devuelve claves.
  */
 export function usosDeEnv(vars: Map<string, string>): UsoBase[] {
@@ -84,6 +88,13 @@ export function usosDeEnv(vars: Map<string, string>): UsoBase[] {
     const u = vars.has('REDIS_HOST')
       ? uso('redis', vars.get('REDIS_HOST'), puertoValido(vars.get('REDIS_PORT')))
       : uso('redis', url?.host, url?.puerto ?? null);
+    if (u) res.push(u);
+  }
+  // Meilisearch (G5c): `MEILISEARCH_HOST=http://127.0.0.1:7700` (Laravel Scout y el bloque .env).
+  const meili = vars.get('MEILISEARCH_HOST');
+  if (meili !== undefined && meili.trim() !== '') {
+    const url = desdeUrl(meili);
+    const u = url ? uso('meilisearch', url.host, url.puerto) : null;
     if (u) res.push(u);
   }
   return res;

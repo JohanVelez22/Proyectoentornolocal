@@ -147,6 +147,8 @@ export const ru: TextosParciales = {
         'У {nombre} нет данных в папке, но есть данные, отложенные при обновлении: пустая папка не создаётся. Проверьте Службы → Версии.',
       'servicios.puerto_reservado':
         'Порт {puerto} зарезервирован системой ({desde}–{hasta}): выберите другой.',
+      'servicios.clave_insuficiente':
+        'Мастер-ключ {nombre} слишком короткий: без надёжного ключа запуск не выполняется.',
       'servicios.borrado_con_bloqueo':
         'У {nombre} есть экземпляр, заблокированный после обновления: разблокируйте его перед удалением данных.',
       'servicios.config_no_revertida':

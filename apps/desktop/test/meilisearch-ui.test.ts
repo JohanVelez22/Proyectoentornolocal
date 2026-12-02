@@ -60,3 +60,15 @@ describe('M6: aviso al cambiar de rama menor de Meilisearch', () => {
     expect(origen).toContain('t.avisoMeilisearch');
   });
 });
+
+describe('G5c: panel web local de Meilisearch', () => {
+  it('la tarjeta abre solo http://127.0.0.1:<puerto>/ y solo con el servicio encendido', () => {
+    const origen = readFileSync(
+      path.resolve(__dirname, '../src/renderer/componentes/TarjetaServicio.vue'),
+      'utf8',
+    );
+    expect(origen).toContain('`http://127.0.0.1:${puerto}/`');
+    expect(origen).toContain('disabled: !encendido.value || urlPanel.value === null');
+    for (const x of [es, en, pt, fr]) expect(x.servicios.abrirPanel.length).toBeGreaterThan(3);
+  });
+});

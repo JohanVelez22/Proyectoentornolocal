@@ -2,6 +2,7 @@
 import {
   EllipsisHorizontal,
   KeyOutline,
+  OpenOutline,
   Power,
   SwapHorizontal,
   TrashOutline,
@@ -180,14 +181,28 @@ async function borrarDatos(): Promise<void> {
   if (ok) dialogoBorrar.value = false;
 }
 
-// ---- Datos de conexión (Meilisearch) ----
+// ---- Datos de conexión y panel web (Meilisearch) ----
 const dialogoConexion = ref(false);
+/** Panel web local de Meilisearch: siempre 127.0.0.1 y el puerto propio del servicio. */
+const urlPanel = computed(() => {
+  const puerto = props.servicio.puertos[0];
+  return puerto ? `http://127.0.0.1:${puerto}/` : null;
+});
 
 // ---- Menú ⋯ ----
 const iconoMenu = (c: Component) => () => h(NIcon, null, { default: () => h(c) });
 const opciones = computed<DropdownOption[]>(() => [
   ...(props.servicio.id === 'meilisearch'
-    ? [{ key: 'conexion', label: t.datosConexion, icon: iconoMenu(KeyOutline) }]
+    ? [
+        { key: 'conexion', label: t.datosConexion, icon: iconoMenu(KeyOutline) },
+        {
+          key: 'panel',
+          label: t.abrirPanel,
+          icon: iconoMenu(OpenOutline),
+          // El panel solo responde con el servicio encendido; pide la master key.
+          disabled: !encendido.value || urlPanel.value === null,
+        },
+      ]
     : []),
   {
     key: 'puerto',
@@ -215,6 +230,9 @@ const textoBorrar = computed(() =>
 function elegir(clave: string): void {
   if (tarjetaOcupada.value) return;
   if (clave === 'conexion') dialogoConexion.value = true;
+  if (clave === 'panel' && urlPanel.value) {
+    void ejecutar('panel', () => api().sistema.abrirUrl(urlPanel.value!));
+  }
   if (clave === 'puerto') abrirDialogoPuerto();
   if (clave === 'borrar') {
     confirmacion.value = '';

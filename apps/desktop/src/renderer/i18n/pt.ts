@@ -437,6 +437,8 @@ export const pt: Textos = {
         '{nombre} não tem dados na pasta, mas há dados separados de uma atualização: nenhuma pasta vazia será criada. Confira Serviços → Versões.',
       'servicios.puerto_reservado':
         'A porta {puerto} está reservada pelo sistema ({desde}–{hasta}): escolha outra.',
+      'servicios.clave_insuficiente':
+        'A chave mestra de {nombre} é curta demais: não inicia sem uma chave segura.',
       'servicios.borrado_con_bloqueo':
         '{nombre} tem uma instância bloqueada depois de uma atualização: resolva isso antes de apagar os dados.',
       'servicios.config_no_revertida':
@@ -1984,6 +1986,7 @@ export const pt: Textos = {
     pid: 'PID',
     sinVersion: 'sem versão',
     datosConexion: 'Dados de conexão',
+    abrirPanel: 'Abrir painel web',
     sinPuertos: '—',
     terminado: 'Terminou sem erros',
     externo: 'Administrado fora do WolfCore Dev',

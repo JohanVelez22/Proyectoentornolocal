@@ -140,6 +140,8 @@ export const hi: TextosParciales = {
         '{nombre} के फ़ोल्डर में डेटा नहीं है, लेकिन एक अपडेट से अलग रखा गया डेटा मौजूद है: खाली फ़ोल्डर नहीं बनाया गया। सेवाएँ → संस्करण जाँचें।',
       'servicios.puerto_reservado':
         'पोर्ट {puerto} सिस्टम द्वारा आरक्षित है ({desde}–{hasta}): कोई अन्य पोर्ट चुनें।',
+      'servicios.clave_insuficiente':
+        '{nombre} की मास्टर कुंजी बहुत छोटी है: सुरक्षित कुंजी के बिना यह शुरू नहीं होगा।',
       'servicios.borrado_con_bloqueo':
         'अपडेट के बाद {nombre} का एक इंस्टेंस अवरुद्ध है: उसका डेटा हटाने से पहले उसे हल करें।',
       'servicios.config_no_revertida':

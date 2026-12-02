@@ -641,6 +641,7 @@ export const hiExtra: TextosParciales = {
       },
     },
     datosConexion: 'कनेक्शन विवरण',
+    abrirPanel: 'वेब पैनल खोलें',
     grupos: {
       complementos: 'ऐड-ऑन',
     },

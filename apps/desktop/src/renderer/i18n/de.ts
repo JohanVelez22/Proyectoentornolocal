@@ -149,6 +149,8 @@ export const de: TextosParciales = {
         '{nombre} hat keine Daten im Ordner, aber es gibt ausgelagerte Daten einer Aktualisierung: Es wird kein leerer Ordner angelegt. Prüfen Sie Dienste → Versionen.',
       'servicios.puerto_reservado':
         'Port {puerto} ist vom System reserviert ({desde}–{hasta}): Wählen Sie einen anderen Port.',
+      'servicios.clave_insuficiente':
+        'Der Hauptschlüssel von {nombre} ist zu kurz: Ohne sicheren Schlüssel wird nicht gestartet.',
       'servicios.borrado_con_bloqueo':
         '{nombre} hat nach einer Aktualisierung eine gesperrte Instanz: Beheben Sie die Sperre, bevor Sie die Daten löschen.',
       'servicios.config_no_revertida':

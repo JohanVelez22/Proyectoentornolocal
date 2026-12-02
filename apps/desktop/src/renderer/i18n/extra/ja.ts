@@ -719,6 +719,7 @@ export const jaExtra: TextosParciales = {
       },
     },
     datosConexion: '接続情報',
+    abrirPanel: 'Web パネルを開く',
     grupos: {
       complementos: 'アドオン',
     },

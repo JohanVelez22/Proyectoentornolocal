@@ -735,6 +735,7 @@ export const itExtra: TextosParciales = {
       },
     },
     datosConexion: 'Dati di connessione',
+    abrirPanel: 'Apri pannello web',
     grupos: {
       complementos: 'Componenti aggiuntivi',
     },

@@ -41,6 +41,7 @@ export const PARAMETROS_ERROR = {
   'servicios.instancia_bloqueada': ['nombre', 'fallida', 'respaldo'],
   'servicios.datos_apartados': ['nombre'],
   'servicios.puerto_reservado': ['puerto', 'desde', 'hasta'],
+  'servicios.clave_insuficiente': ['nombre'],
   'servicios.borrado_con_bloqueo': ['nombre'],
   'servicios.config_no_revertida': ['nombre', 'version', 'anterior'],
   'servicios.puerto_revertido_apagada': ['nombre', 'anterior'],

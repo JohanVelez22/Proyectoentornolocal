@@ -744,6 +744,7 @@ export const nlExtra: TextosParciales = {
       },
     },
     datosConexion: 'Verbindingsgegevens',
+    abrirPanel: 'Webpaneel openen',
     grupos: {
       complementos: 'Extra’s',
     },

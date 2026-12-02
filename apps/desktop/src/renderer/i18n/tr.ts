@@ -143,6 +143,8 @@ export const tr: TextosParciales = {
         '{nombre} klasöründe veri yok ancak bir güncellemeden ayrılmış veriler var: boş klasör oluşturulmadı. Hizmetler → Sürümler bölümünü kontrol edin.',
       'servicios.puerto_reservado':
         '{puerto} bağlantı noktası sistem tarafından ayrılmış ({desde}–{hasta}): başka bir tane seçin.',
+      'servicios.clave_insuficiente':
+        '{nombre} ana anahtarı çok kısa: güvenli bir anahtar olmadan başlatılmaz.',
       'servicios.borrado_con_bloqueo':
         '{nombre} bir güncelleme sonrasında kilitli bir örneğe sahip: verilerini silmeden önce kilidi çözün.',
       'servicios.config_no_revertida':

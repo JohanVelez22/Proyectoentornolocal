@@ -433,6 +433,8 @@ export const en: Textos = {
         '{nombre} has no data in its folder, but there is data set aside by an update: an empty folder is not created. Check Services → Versions.',
       'servicios.puerto_reservado':
         'Port {puerto} is reserved by the system ({desde}–{hasta}): choose another one.',
+      'servicios.clave_insuficiente':
+        'The master key of {nombre} is too short: it will not start without a secure key.',
       'servicios.borrado_con_bloqueo':
         '{nombre} has an instance blocked after an update: resolve it before deleting its data.',
       'servicios.config_no_revertida':
@@ -1963,6 +1965,7 @@ export const en: Textos = {
     pid: 'PID',
     sinVersion: 'no version',
     datosConexion: 'Connection details',
+    abrirPanel: 'Open web panel',
     sinPuertos: '—',
     terminado: 'Finished without errors',
     externo: 'Managed outside WolfCore Dev',

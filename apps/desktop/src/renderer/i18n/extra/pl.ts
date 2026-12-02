@@ -748,6 +748,7 @@ export const plExtra: TextosParciales = {
       },
     },
     datosConexion: 'Dane połączenia',
+    abrirPanel: 'Otwórz panel WWW',
     grupos: {
       complementos: 'Dodatki',
     },

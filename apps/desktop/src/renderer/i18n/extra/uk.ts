@@ -726,6 +726,7 @@ export const ukExtra: TextosParciales = {
       },
     },
     datosConexion: 'Дані підключення',
+    abrirPanel: 'Відкрити веб-панель',
     grupos: {
       complementos: 'Додатки',
     },

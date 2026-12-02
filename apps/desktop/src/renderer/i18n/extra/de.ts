@@ -772,6 +772,7 @@ export const deExtra: TextosParciales = {
       },
     },
     datosConexion: 'Verbindungsdaten',
+    abrirPanel: 'Weboberfläche öffnen',
     grupos: {
       complementos: 'Zusatzprogramme',
     },

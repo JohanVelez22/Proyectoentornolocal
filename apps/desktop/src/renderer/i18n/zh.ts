@@ -135,6 +135,7 @@ export const zh: TextosParciales = {
         '{nombre} 的文件夹中没有数据，但存在更新时暂存的数据：不会创建空文件夹。请检查“服务 → 版本”。',
       'servicios.puerto_reservado':
         '端口 {puerto} 已被系统保留（{desde}–{hasta}）：请选择其他端口。',
+      'servicios.clave_insuficiente': '{nombre} 的主密钥太短：没有安全的密钥将不会启动。',
       'servicios.borrado_con_bloqueo': '{nombre} 存在更新后锁定的实例：删除数据前请先解除锁定。',
       'servicios.config_no_revertida':
         '{nombre} {version} 未能启动且无法在配置中回退到 {anterior}。请在“服务 → 版本”中重新选择 {anterior}。',

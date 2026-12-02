@@ -436,6 +436,8 @@ export const es = {
         '{nombre} no tiene datos en su carpeta, pero hay datos apartados de una actualización: no se crea una carpeta vacía. Revise Servicios → Versiones.',
       'servicios.puerto_reservado':
         'El puerto {puerto} está reservado por el sistema ({desde}–{hasta}): elija otro.',
+      'servicios.clave_insuficiente':
+        'La clave maestra de {nombre} es demasiado corta: no se arranca sin una clave segura.',
       'servicios.borrado_con_bloqueo':
         '{nombre} tiene una instancia bloqueada tras una actualización: resuélvala antes de borrar sus datos.',
       'servicios.config_no_revertida':
@@ -1983,6 +1985,7 @@ export const es = {
     pid: 'PID',
     sinVersion: 'sin versión',
     datosConexion: 'Datos de conexión',
+    abrirPanel: 'Abrir panel web',
     sinPuertos: '—',
     terminado: 'Terminó sin errores',
     externo: 'Administrado fuera de WolfCore Dev',

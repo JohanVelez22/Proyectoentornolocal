@@ -699,6 +699,7 @@ export const idExtra: TextosParciales = {
       },
     },
     datosConexion: 'Detail koneksi',
+    abrirPanel: 'Buka panel web',
     grupos: {
       complementos: 'Pelengkap',
     },

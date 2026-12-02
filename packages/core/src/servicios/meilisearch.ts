@@ -1,5 +1,6 @@
 import { mkdir } from 'node:fs/promises';
 import path from 'node:path';
+import { ErrorWolf } from '../errores';
 import { nombreEjecutable } from '../plataforma/sistema';
 import type { DefProceso } from '../procesos/supervisor';
 import { claveMayorMenor } from '../rutas';
@@ -9,18 +10,22 @@ import type { DefServicio } from './definicion';
 /** Solo bucle local, puesto de forma explícita: nunca depende del valor por defecto del binario. */
 export const DIRECCION_MEILISEARCH = '127.0.0.1';
 
+/** Largo mínimo de la master key con que se acepta arrancar (Meilisearch pide 16 bytes). */
+export const LARGO_MINIMO_CLAVE_MEILI = 16;
+
 /**
  * Argumentos de Meilisearch. La master key NO va aquí: se pasa por `MEILI_MASTER_KEY` en
  * `envSecreto` (la línea de órdenes es visible para otros procesos y `estado.json` guardaría
- * los args). `--env production` exige la clave (sin ella no arranca) y desactiva el panel sin
- * autenticar.
+ * los args). `--env development` (G5c) deja el panel web local (vista previa de búsqueda) en
+ * `http://127.0.0.1:<puerto>`; como siempre hay master key, toda petición, también la del
+ * panel, sigue exigiendo una clave. `proceso` no arranca nunca sin una clave suficiente.
  */
 export function argsMeilisearch(datos: string, puerto: number): string[] {
   return [
     '--http-addr',
     `${DIRECCION_MEILISEARCH}:${puerto}`,
     '--env',
-    'production',
+    'development',
     '--db-path',
     path.join(datos, 'data.ms'),
     '--dump-dir',
@@ -49,6 +54,14 @@ export function defMeilisearch(): DefServicio {
     },
 
     async proceso(c): Promise<DefProceso> {
+      // En desarrollo Meilisearch arrancaría SIN autenticación si la clave faltara o fuese vacía.
+      if (c.credenciales.clave.length < LARGO_MINIMO_CLAVE_MEILI) {
+        throw new ErrorWolf(
+          'servicios.clave_insuficiente',
+          'La master key de Meilisearch es demasiado corta; no se arranca sin autenticación.',
+          { nombre: 'Meilisearch' },
+        );
+      }
       return {
         id: 'meilisearch',
         comando: path.join(c.bin, nombreEjecutable('meilisearch')),

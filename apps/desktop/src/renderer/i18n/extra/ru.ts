@@ -730,6 +730,7 @@ export const ruExtra: TextosParciales = {
       },
     },
     datosConexion: 'Данные подключения',
+    abrirPanel: 'Открыть веб-панель',
     grupos: {
       complementos: 'Дополнения',
     },

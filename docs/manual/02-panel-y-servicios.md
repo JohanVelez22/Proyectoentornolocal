@@ -50,6 +50,17 @@ Los grupos de arranque le evitan encender 3 o 4 servicios uno por uno cada maña
 5. Si WolfCore Dev detecta motores que corren fuera de él (por ejemplo, un MySQL o un Nginx de otro programa), no los mezcla con los suyos: los muestra en su propia franja, **Detectados en su equipo**, con la nota *Los gestiona otro programa; WolfCore Dev solo los muestra*. Sus tarjetas llevan el estado **Externo** (*Administrado fuera de WolfCore Dev*) y no cuentan en **Servicios encendidos** ni los afecta **Iniciar todo**. Si todavía no instaló ni el servidor web ni PHP y solo hay motores externos, arriba aparece una franja con el aviso **Aún no instaló el servidor web ni PHP. Los motores externos se detectaron solos.** y el botón **Instalar Nginx y PHP**.
 6. Al final de la pantalla, la tarjeta de instalación rápida le permite instalar servicios web (`Nginx`, `PHP`), bases de datos (`MySQL`, `MariaDB`, `PostgreSQL`, `Redis`, `MongoDB`, `mongosh`) y otros (`Mailpit`, `smtp4dev`, `Inbucket`, `Papercut SMTP`, `Ollama`, `Meilisearch`, `cloudflared`).
 
+#### Meilisearch (búsqueda para Laravel Scout y similares)
+
+1. Instálelo desde la tarjeta de instalación rápida o desde **Versiones**: el binario oficial de GitHub (`meilisearch/meilisearch`) solo se instala si coincide con la huella SHA-256 que GitHub publica para ese archivo y que el catálogo de WolfCore Dev lleva fijada.
+2. Escucha solo en `127.0.0.1`, en su propio puerto (7700 o el siguiente libre), con los datos en la carpeta de datos de WolfCore Dev, sin estadísticas de uso (`--no-analytics`) y en modo de desarrollo.
+3. La **master key** se genera en su equipo la primera vez (48 caracteres aleatorios) y se guarda junto a las demás credenciales de los servicios, en un archivo que solo puede leer su usuario. Nunca va en `config.json`, en la línea de órdenes ni en los registros: el proceso la recibe por la variable `MEILI_MASTER_KEY`. Sin una clave suficiente, WolfCore Dev no lo arranca.
+4. En el menú **⋯** de la tarjeta:
+   - **Datos de conexión** muestra el host y el puerto; la clave aparece enmascarada y solo se ve al pulsar **Mostrar**. **Copiar** la pide en ese momento y la deja en el portapapeles sin mostrarla. **Copiar .env** copia `MEILISEARCH_HOST` y `MEILISEARCH_KEY`.
+   - **Abrir panel web** (con el servicio encendido) abre en su navegador el panel local `http://127.0.0.1:<puerto>/`. El panel le pide una clave: pegue la master key.
+5. Para escribir las variables en el `.env` de un proyecto, use **Agregar un bloque de variables → Meilisearch (con su clave)** en el editor de `.env` del proyecto (ver *Entorno .env*): verá la vista previa antes de guardar.
+6. **Iniciar todo** y **Detener todo** incluyen a Meilisearch si tiene activado el inicio automático.
+
 > Un servicio solo se marca como **Encendido** cuando su proceso está vivo **y** su puerto responde. Si un servicio se cae de forma inesperada, el supervisor lo reinicia con espera creciente y envía un aviso a la campana.
 
 [CAPTURA: Pantalla Servicios en la pestaña Servicios con botones Iniciar todo y Detener todo, tarjetas de Nginx, PHP y MySQL y sección de instalación]
