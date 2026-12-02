@@ -4618,6 +4618,102 @@ export const deExtra: TextosParciales = {
     protegidas:
       'Nie angetastet: Daten, Sicherungen, Projekte, Datenbanken oder .env-Dateien. Verknüpfungen werden nicht verfolgt, und nichts außerhalb der Pfade dieser Liste wird berührt.',
   },
+  temasUi: {
+    modo: 'Wie das Design gewählt wird',
+    modoFijo: 'Design wählen',
+    modoSistema: 'System folgen',
+    modoSistemaAyuda:
+      'Das Design wechselt mit dem hellen oder dunklen Modus Ihres Systems. Klicken Sie ein helles Design für den hellen Modus und ein dunkles für den dunklen Modus an.',
+    paraClaro: 'Heller Modus',
+    paraOscuro: 'Dunkler Modus',
+    buscar: 'Design suchen',
+    sinResultados: 'Kein Design passt zur Suche.',
+    grupos: { claro: 'Hell', oscuro: 'Dunkel', degradado: 'Mit Farbverlauf' },
+    grupoDegradadoAyuda:
+      'Ein sanfter Farbverlauf im Hintergrund und deckende Karten darüber, damit der Text scharf bleibt.',
+    nombres: {
+      claro: 'WolfCore Hell',
+      oscuro: 'WolfCore Dunkel',
+      aurora: 'Polarlicht',
+      atardecer: 'Sonnenuntergang',
+      oceano: 'Ozean',
+      bosque: 'Wald',
+      lavanda: 'Lavendel',
+      medianoche: 'Mitternacht',
+    },
+    elegir: (nombre: string) => `Design ${nombre} verwenden`,
+    activo: 'Aktiv',
+    origen: (nombre: string, licencia: string) => `Palette ${nombre} · ${licencia}`,
+    propio: 'WolfCore-Design',
+    acentoDelTema: 'Vom Design',
+    cristalSoloWolfcore: 'Nur in den Designs WolfCore Hell und Dunkel verfügbar.',
+    masTemas: 'Weitere Designs…',
+  },
+  grabacionExtra: {
+    resolucion: 'Ausgabeauflösung',
+    resoluciones: {
+      original: 'Original',
+      '2160': '4K (2160p)',
+      '1440': '1440p',
+      '1080': '1080p',
+      '720': '720p',
+      '480': '480p',
+    },
+    esquinas: {
+      'inf-der': 'Unten rechts',
+      'inf-izq': 'Unten links',
+      'sup-der': 'Oben rechts',
+      'sup-izq': 'Oben links',
+    },
+    tamanos: { pequena: 'Klein', mediana: 'Mittel', grande: 'Groß' },
+    agrandar: 'Vergrößern, wenn die Quelle kleiner ist',
+    agrandarAyuda:
+      'Ohne diese Option wird eine kleinere Quelle in ihrer eigenen Größe aufgenommen (Vergrößern fügt keine Details hinzu).',
+    estimacionSinOrigen:
+      'Wählen Sie aus, was aufgenommen wird, um die geschätzte Größe pro Minute zu sehen.',
+    formato: 'Format',
+    mp4NoDisponible: 'MP4 ist auf diesem Computer nicht verfügbar: Aufnahme in WebM.',
+    formatoAyuda:
+      'WebM (VP9 mit Opus) funktioniert immer. MP4 (H.264 mit AAC) kodiert die App selbst, ohne externe Programme, und es läuft in fast jedem Player.',
+    camara: 'Webcam einblenden',
+    camaraAyuda:
+      'Verwendet die Standardkamera; das System kann um Erlaubnis bitten. Sie ist nur während der Aufnahme an.',
+    camaraEsquina: 'Ecke der Kamera',
+    camaraTamano: 'Größe der Kamera',
+    soloWindows: 'Nur Windows',
+    windowsMac: 'Windows und macOS',
+    clicsNota:
+      'Klicks hervorheben und Tasten anzeigen ist nicht verfügbar: Außerhalb der App lässt das System sie ohne separates Programm nicht zuverlässig auslesen.',
+    formatoNota:
+      'Gespeichert als WebM oder, wenn Ihr Computer es unterstützt, als MP4. In der Vorschau können Sie Anfang und Ende kürzen und ein kurzes GIF exportieren. Alles geschieht auf diesem Computer: Nichts wird hochgeladen.',
+    alternativaNota: 'Wenn Sie möchten, hat Ihr System auch eine eigene Aufnahmefunktion:',
+    editar: 'Kürzen und exportieren',
+    inicio: 'Anfang (s)',
+    fin: 'Ende (s)',
+    marcarInicio: 'Anfang hier',
+    marcarFin: 'Ende hier',
+    rangoInvalido:
+      'Wählen Sie einen Anfang vor dem Ende, mit mindestens einer halben Sekunde Abstand.',
+    recortar: 'Kürzen',
+    recortarAyuda:
+      'Der gewählte Abschnitt wird neu aufgenommen (das dauert so lange wie er) und ersetzt die ungespeicherte Aufnahme.',
+    recortada: 'Fertig: Die Aufnahme wurde gekürzt.',
+    cancelar: 'Abbrechen',
+    gif: 'GIF',
+    gifFps: 'Bilder pro Sekunde',
+    gifAncho: 'Breite',
+    gifExportar: 'Als GIF exportieren…',
+    gifGuardado: 'GIF gespeichert unter',
+    errorEdicion: 'Konnte nicht abgeschlossen werden. Versuchen Sie einen kürzeren Abschnitt.',
+    vistaFormatoNota: 'WebM öffnet sich in Browsern und VLC, MP4 in fast jedem Player.',
+    estimacion: (ancho: number, alto: number, fps: number, tamano: string) =>
+      `Ausgabe: ${ancho}×${alto} bei ${fps} fps, etwa ${tamano} pro Minute.`,
+    recortando: (pct: number) => `Wird gekürzt… ${pct} %`,
+    gifAyuda: (max: number) => `Aus dem gewählten Abschnitt, höchstens ${max} s und ohne Ton.`,
+    gifProgreso: (n: number, total: number) => `Bild ${n} von ${total}…`,
+    gifRecortado: (max: number) =>
+      `Der Abschnitt ist länger als ${max} s: Das GIF nutzt nur die ersten ${max} s.`,
+  },
   preferencias: {
     efectoCristal: 'Glaseffekt',
     efectoCristalAyuda:

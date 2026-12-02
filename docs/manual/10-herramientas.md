@@ -95,7 +95,15 @@ Hay **39 tarjetas** repartidas en las 5 secciones (las tarjetas **Comparar**, **
   - **QR:** genera códigos QR descargables en PNG desde cualquier texto o enlace de túnel.
   - **Wi-Fi:** genera un QR para conectar dispositivos a su Wi-Fi (advierte que el QR contiene la clave; usted la escribe, WolfCore Dev nunca lee las contraseñas guardadas en el sistema).
 - **Captura de pantalla:** captura **Región**, **Ventana** o **Pantalla completa** con editor rápido (**Recuadro**, **Flecha**, **Línea**, **Resaltador**, **Texto**, **Pixelar** y **Ocultar** con relleno sólido; use **Ocultar** para datos sensibles, porque **Pixelar** no es seguro), copiar, **Guardar…** en PNG/JPG o **Enviar al conversor de imágenes**. El atajo global se configura en **Ajustes → Captura de pantalla**.
-- **Grabar pantalla:** WolfCore Dev no tiene grabadora propia: el botón **Abrir la grabadora** abre la que trae su sistema (en Windows, Recortes; la herramienta explica los atajos `Win + Shift + R` para Recortes y `Win + Alt + R` para la Xbox Game Bar). El video queda donde esa herramienta lo guarde.
+- **Grabar pantalla (pestaña Grabación de Captura de pantalla):** grabadora propia, que funciona igual en Windows, macOS y Linux. Elija **Pantalla completa**, **Una ventana** o **Un área**, y ajuste:
+  - **Resolución de salida:** **Original**, **4K (2160p)**, **1440p**, **1080p**, **720p** o **480p**. Se escala manteniendo la proporción y nunca por encima del origen, salvo que active **Agrandar si el origen es más pequeño**.
+  - **Cuadros por segundo** (15, 24, 30 o 60) y **Calidad**: la tasa de bits sale de la calidad y del tamaño de salida, y la pestaña muestra el **tamaño estimado por minuto** antes de empezar.
+  - **Formato:** **WebM** (VP9/Opus) siempre; **MP4** (H.264/AAC) cuando el motor de la aplicación lo codifica (en Windows sí, sin ffmpeg ni descargas). Si no está disponible, la opción aparece desactivada.
+  - **Audio del sistema** (*solo Windows*), **Micrófono** y **Cámara web superpuesta** (la cámara predeterminada, en la esquina y el tamaño que elija; el sistema puede pedir permiso y solo se enciende mientras graba).
+  - **Cuenta atrás**, **Ocultar WolfCore de la grabación** (*Windows y macOS*), atajo para detener y topes de duración y tamaño.
+  - Antes de empezar se pide **confirmación** con el resumen de lo que se graba. Mientras graba puede **Pausar**/**Reanudar** (el tiempo no cuenta las pausas) y **Detener**. Nada se sube a ningún servicio.
+  - Al terminar, la **vista previa** permite **Guardar como…**, y en **Recortar y exportar**: marcar **Inicio** y **Fin** con el reproductor y **Recortar** (el tramo se vuelve a grabar, tarda lo que dura y reemplaza la grabación sin guardar) o **Exportar GIF…** (5, 10 o 15 cuadros por segundo, 320 a 800 px de ancho, hasta 30 s, sin sonido; se codifica sin bloquear la ventana).
+  - Resaltar clics y mostrar teclas no está disponible: fuera de la aplicación el sistema no deja leerlos de forma fiable. Como nota al final, la pestaña recuerda la grabadora que trae su sistema (Recortes en Windows, `Cmd + Shift + 5` en macOS, la del escritorio en Linux).
 
 #### Sistema
 

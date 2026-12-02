@@ -37,10 +37,16 @@ export interface EntornoMotor {
   /** `getDisplayMedia` de la fuente autorizada por el proceso principal. */
   abrirOrigen(opciones: { fps: number; audio: boolean }): Promise<unknown>;
   abrirMicrofono(id: string | null): Promise<unknown>;
-  /** Recorta el área (si la hay), mezcla los audios y deja un solo flujo para grabar. */
+  /** La cámara web predeterminada (solo si la grabación la lleva superpuesta). */
+  abrirCamara?(): Promise<unknown>;
+  /**
+   * Recorta el área (si la hay), escala a la resolución de salida, superpone la cámara (si la hay),
+   * mezcla los audios y deja un solo flujo para grabar.
+   */
   componer(args: {
     origen: unknown;
     microfono: unknown | null;
+    camara?: unknown | null;
     prep: PreparacionGrabacion;
   }): Promise<FlujoComponido>;
   esperar(ms: number): Promise<void>;
@@ -92,7 +98,11 @@ export class MotorGrabacion {
   async iniciar(): Promise<void> {
     if (this.estado !== 'nuevo') return;
     this.estado = 'abriendo';
-    const mime = elegirMimeGrabacion((m) => this.entorno.soportaMime(m));
+    // Con MP4 pedido y sin códec, no se graba otra cosa con la extensión equivocada: error «codec».
+    const mime = elegirMimeGrabacion(
+      (m) => this.entorno.soportaMime(m),
+      this.prep.formato ?? 'webm',
+    );
     if (mime === null) {
       await this.fallar('codec');
       return;
@@ -118,10 +128,22 @@ export class MotorGrabacion {
         return;
       }
     }
+    let camara: unknown | null = null;
+    if (this.prep.camara) {
+      try {
+        if (!this.entorno.abrirCamara) throw new Error('sin camara');
+        camara = await this.entorno.abrirCamara();
+      } catch (e) {
+        // Se pidió la cámara: sin ella no se graba a escondidas sin avisar.
+        this.soltarFuente(origen, microfono);
+        await this.fallar(codigoDe(e) === 'otro' ? 'permiso' : codigoDe(e));
+        return;
+      }
+    }
     try {
-      this.flujo = await this.entorno.componer({ origen, microfono, prep: this.prep });
+      this.flujo = await this.entorno.componer({ origen, microfono, camara, prep: this.prep });
     } catch {
-      this.soltarFuente(origen, microfono);
+      this.soltarFuente(origen, microfono, camara);
       await this.fallar('otro');
       return;
     }
@@ -225,8 +247,8 @@ export class MotorGrabacion {
   }
 
   /** Libera los flujos abiertos cuando falló algo antes de componer. */
-  private soltarFuente(origen: unknown, microfono: unknown | null): void {
-    for (const f of [origen, microfono]) {
+  private soltarFuente(origen: unknown, microfono: unknown | null, camara: unknown = null): void {
+    for (const f of [origen, microfono, camara]) {
       const flujo = f as { getTracks?: () => { stop(): void }[] } | null;
       flujo?.getTracks?.().forEach((t) => t.stop());
     }

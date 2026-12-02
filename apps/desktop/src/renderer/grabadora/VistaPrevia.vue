@@ -1,7 +1,13 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import {
+  GIF_ANCHOS,
+  GIF_FPS,
+  GIF_MAX_SEGUNDOS,
+  formatoDeArchivo,
   formatearTiempo,
+  planGif,
+  rangoRecorte,
   tamanoLegibleGrabacion,
   type DatosVistaPrevia,
   type ResultadoGrabacion,
@@ -9,6 +15,8 @@ import {
 import { cambiarIdioma, textos } from '../i18n';
 import { traducirError } from '../utilidades/errores';
 import type { ResultadoIpc } from '../../shared/api';
+import { duracionDe, leerCuadros, recortar } from './edicion';
+import type { PedidoGif, RespuestaGif } from './gif';
 
 /**
  * Vista previa de la grabación (G2g): reproductor, datos, «Guardar como…», copiar la ruta, abrir
@@ -16,6 +24,7 @@ import type { ResultadoIpc } from '../../shared/api';
  * propio que solo sirve esa grabación; nada sale del equipo.
  */
 const t = textos.grabadora.vista;
+const te = textos.grabacionExtra;
 
 const datos = ref<DatosVistaPrevia | null>(null);
 const resultado = ref<ResultadoGrabacion | null>(null);
@@ -52,7 +61,156 @@ onMounted(async () => {
     if (e.resultado) resultado.value = e.resultado;
   });
 });
-onBeforeUnmount(() => baja?.());
+onBeforeUnmount(() => {
+  baja?.();
+  cancelar.value = true;
+  trabajador?.terminate();
+});
+
+// ---- Recortar y exportar GIF (ronda usuario) ----
+
+const duracion = ref(0);
+const inicio = ref(0);
+const fin = ref(0);
+const gifFps = ref<number>(10);
+const gifAncho = ref<number>(480);
+/** Lo que se está haciendo y cuánto lleva (0–1), o null. */
+const trabajo = ref<{ tipo: 'recorte' | 'gif'; avance: number; texto: string } | null>(null);
+const cancelar = ref(false);
+let trabajador: Worker | null = null;
+
+const formato = computed(() => (resultado.value ? formatoDeArchivo(resultado.value.id) : 'webm'));
+const rango = computed(() => rangoRecorte(inicio.value, fin.value, duracion.value));
+const recorteUtil = computed(
+  () =>
+    rango.value !== null && (rango.value.inicio > 0.05 || rango.value.fin < duracion.value - 0.05),
+);
+const gifLargo = computed(() =>
+  rango.value ? rango.value.fin - rango.value.inicio > GIF_MAX_SEGUNDOS : false,
+);
+
+const redondear = (s: number): number => Math.round(s * 10) / 10;
+
+async function prepararEdicion(): Promise<void> {
+  const v = video.value;
+  if (!v) return;
+  const d = await duracionDe(v);
+  duracion.value = redondear(d);
+  inicio.value = 0;
+  fin.value = redondear(d);
+}
+
+function marcar(cual: 'inicio' | 'fin'): void {
+  const ahora = redondear(video.value?.currentTime ?? 0);
+  if (cual === 'inicio') inicio.value = ahora;
+  else fin.value = ahora;
+}
+
+async function hacerRecorte(): Promise<void> {
+  const r = rango.value;
+  if (!r || !datos.value || trabajo.value) return;
+  cancelar.value = false;
+  error.value = null;
+  aviso.value = null;
+  trabajo.value = { tipo: 'recorte', avance: 0, texto: te.recortando(0) };
+  const abierto = await window.grabadora.recorteIniciar(formato.value);
+  if (!abierto.ok) {
+    trabajo.value = null;
+    error.value = traducirError(abierto.error) || te.errorEdicion;
+    return;
+  }
+  try {
+    const segundos = await recortar(
+      datos.value.url,
+      r.inicio,
+      r.fin,
+      formato.value,
+      async (bytes) => {
+        const x = await window.grabadora.recorteTrozo(bytes);
+        if (!x.ok) throw new Error('trozo');
+      },
+      (f) => {
+        if (trabajo.value) {
+          const pct = Math.round(f * 100);
+          trabajo.value = { tipo: 'recorte', avance: f, texto: te.recortando(pct) };
+        }
+      },
+      () => cancelar.value,
+    );
+    const cerrado = await window.grabadora.recorteFin(segundos);
+    if (!cerrado.ok) throw new Error('fin');
+    // El vídeo nuevo tiene otro nombre: se vuelve a pedir su URL.
+    const d = await window.grabadora.datos();
+    if (d) {
+      // Vídeo nuevo: la duración y el tramo se vuelven a leer de él.
+      duracion.value = 0;
+      datos.value = d;
+      resultado.value = d.resultado;
+    }
+    aviso.value = te.recortada;
+  } catch {
+    await window.grabadora.recorteCancelar();
+    if (!cancelar.value) error.value = te.errorEdicion;
+  } finally {
+    trabajo.value = null;
+  }
+}
+
+async function exportarGif(): Promise<void> {
+  const r = rango.value;
+  const v = video.value;
+  if (!r || !datos.value || !v || trabajo.value) return;
+  cancelar.value = false;
+  error.value = null;
+  aviso.value = null;
+  const plan = planGif(r.inicio, r.fin, gifFps.value, gifAncho.value, v.videoWidth, v.videoHeight);
+  const total = plan.tiempos.length;
+  trabajo.value = { tipo: 'gif', avance: 0, texto: te.gifProgreso(0, total) };
+  trabajador?.terminate();
+  // El GIF se codifica en un worker: la ventana sigue respondiendo mientras tanto.
+  const w = new Worker(new URL('./gif.worker.ts', import.meta.url), { type: 'module' });
+  trabajador = w;
+  const pedir = (p: PedidoGif, transferir: Transferable[] = []): void =>
+    w.postMessage(p, transferir);
+  const listo = new Promise<Uint8Array>((ok, mal) => {
+    w.onmessage = (e: MessageEvent<RespuestaGif>) => {
+      const m = e.data;
+      if (m.tipo === 'cuadro' && trabajo.value) {
+        trabajo.value = {
+          tipo: 'gif',
+          avance: m.total / total,
+          texto: te.gifProgreso(m.total, total),
+        };
+      } else if (m.tipo === 'listo') ok(m.bytes);
+      else if (m.tipo === 'error') mal(new Error('gif'));
+    };
+    w.onerror = () => mal(new Error('gif'));
+  });
+  try {
+    pedir({ tipo: 'inicio', ancho: plan.ancho, alto: plan.alto, retardoMs: plan.retardoMs });
+    await leerCuadros(
+      datos.value.url,
+      plan,
+      (rgba) => {
+        const copia = rgba.slice().buffer;
+        pedir({ tipo: 'cuadro', rgba: copia }, [copia]);
+      },
+      () => cancelar.value,
+    );
+    if (cancelar.value) throw new Error('cancelado');
+    pedir({ tipo: 'fin' });
+    const bytes = await listo;
+    const g = await window.grabadora.guardarGif(bytes);
+    if (!g.ok) error.value = traducirError(g.error) || te.errorEdicion;
+    else if (g.valor) aviso.value = `${te.gifGuardado} ${g.valor.archivo}`;
+  } catch {
+    if (!cancelar.value) error.value = te.errorEdicion;
+  } finally {
+    w.terminate();
+    if (trabajador === w) trabajador = null;
+    trabajo.value = null;
+  }
+}
 
 /**
  * El WebM de `MediaRecorder` no trae la duración: el reproductor dice «infinito» y no deja
@@ -67,6 +225,12 @@ function alCargarMetadatos(): void {
   };
   v.addEventListener('timeupdate', volver);
   v.currentTime = 1e101;
+}
+
+/** Con la duración ya conocida, se preparan los controles de recorte. */
+function alCambiarDuracion(): void {
+  const v = video.value;
+  if (v && Number.isFinite(v.duration) && duracion.value === 0) void prepararEdicion();
 }
 
 async function accion(
@@ -114,7 +278,9 @@ async function descartar(): Promise<void> {
         controls
         preload="metadata"
         :aria-label="t.reproductor"
+        crossorigin="anonymous"
         @loadedmetadata="alCargarMetadatos"
+        @durationchange="alCambiarDuracion"
       ></video>
       <p v-else-if="error" class="vacio" role="alert">{{ error }}</p>
     </div>
@@ -130,9 +296,90 @@ async function descartar(): Promise<void> {
       </div>
       <div>
         <dt>{{ t.formato }}</dt>
-        <dd>WebM</dd>
+        <dd>{{ formato === 'mp4' ? 'MP4' : 'WebM' }}</dd>
       </div>
     </dl>
+
+    <section v-if="datos && duracion > 0" class="edicion" :aria-label="te.editar" data-edicion>
+      <h2>{{ te.editar }}</h2>
+      <div class="fila">
+        <label>
+          <span>{{ te.inicio }}</span>
+          <input
+            v-model.number="inicio"
+            type="number"
+            min="0"
+            :max="duracion"
+            step="0.1"
+            :disabled="!!trabajo"
+            data-inicio
+          />
+        </label>
+        <button type="button" class="boton" :disabled="!!trabajo" @click="marcar('inicio')">
+          {{ te.marcarInicio }}
+        </button>
+        <label>
+          <span>{{ te.fin }}</span>
+          <input
+            v-model.number="fin"
+            type="number"
+            min="0"
+            :max="duracion"
+            step="0.1"
+            :disabled="!!trabajo"
+            data-fin
+          />
+        </label>
+        <button type="button" class="boton" :disabled="!!trabajo" @click="marcar('fin')">
+          {{ te.marcarFin }}
+        </button>
+        <span class="tenue">/ {{ formatearTiempo(duracion) }}</span>
+      </div>
+      <p v-if="!rango" class="error" role="alert" data-rango-invalido>{{ te.rangoInvalido }}</p>
+      <div class="fila">
+        <button
+          type="button"
+          class="boton"
+          :disabled="!!trabajo || !recorteUtil || !!resultado?.guardadoEn"
+          data-recortar
+          @click="hacerRecorte"
+        >
+          {{ te.recortar }}
+        </button>
+        <span class="tenue">{{ te.recortarAyuda }}</span>
+      </div>
+      <div class="fila">
+        <strong>{{ te.gif }}</strong>
+        <label>
+          <span>{{ te.gifFps }}</span>
+          <select v-model.number="gifFps" :disabled="!!trabajo" data-gif-fps>
+            <option v-for="f in GIF_FPS" :key="f" :value="f">{{ f }}</option>
+          </select>
+        </label>
+        <label>
+          <span>{{ te.gifAncho }}</span>
+          <select v-model.number="gifAncho" :disabled="!!trabajo" data-gif-ancho>
+            <option v-for="a in GIF_ANCHOS" :key="a" :value="a">{{ a }} px</option>
+          </select>
+        </label>
+        <button
+          type="button"
+          class="boton"
+          :disabled="!!trabajo || !rango"
+          data-exportar-gif
+          @click="exportarGif"
+        >
+          {{ te.gifExportar }}
+        </button>
+      </div>
+      <p class="tenue">{{ te.gifAyuda(GIF_MAX_SEGUNDOS) }}</p>
+      <p v-if="gifLargo" class="tenue" data-gif-largo>{{ te.gifRecortado(GIF_MAX_SEGUNDOS) }}</p>
+      <div v-if="trabajo" class="fila" role="status" aria-live="polite" data-trabajo>
+        <progress :value="trabajo.avance" max="1"></progress>
+        <span>{{ trabajo.texto }}</span>
+        <button type="button" class="boton" @click="cancelar = true">{{ te.cancelar }}</button>
+      </div>
+    </section>
 
     <p v-if="resultado?.guardadoEn" class="guardada" role="status">
       {{ t.guardadaEn }} <code>{{ resultado.guardadoEn }}</code>
@@ -189,7 +436,7 @@ async function descartar(): Promise<void> {
       </button>
     </div>
 
-    <p class="pie">{{ t.formatoNota }}</p>
+    <p class="pie">{{ te.vistaFormatoNota }}</p>
   </main>
 </template>
 
@@ -336,5 +583,51 @@ video {
 .pie {
   color: var(--tenue);
   font-size: 12px;
+}
+.edicion {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--borde);
+  border-radius: 10px;
+  background: var(--superficie);
+}
+.edicion h2 {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+}
+.edicion p {
+  margin: 0;
+}
+.fila {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.fila label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.fila input,
+.fila select {
+  padding: 4px 8px;
+  border: 1px solid var(--borde);
+  border-radius: 6px;
+  background: var(--fondo);
+  color: inherit;
+  font: inherit;
+}
+.fila input {
+  width: 80px;
+}
+.tenue {
+  color: var(--tenue);
+}
+progress {
+  width: 160px;
 }
 </style>

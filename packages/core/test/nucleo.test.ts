@@ -1500,6 +1500,8 @@ describe('Nucleo (Etapa B)', () => {
     const n = await crear();
     expect(await n.preferenciasUi()).toEqual({
       tema: 'sistema',
+      temaSistemaClaro: 'claro',
+      temaSistemaOscuro: 'oscuro',
       idioma: null,
       acento: null,
       asistenteVisto: false,
@@ -1560,6 +1562,12 @@ describe('Nucleo (Etapa B)', () => {
       maxMinutos: 60,
       maxMb: 2048,
       excluirWolf: true,
+      resolucion: 'original',
+      agrandar: false,
+      formato: 'webm',
+      camara: false,
+      camaraEsquina: 'inf-der',
+      camaraTamano: 'pequena',
     };
     expect(await n.grabacionConfig()).toEqual(defecto);
     expect(await n.guardarGrabacionConfig({ fps: 60, audioSistema: true })).toEqual({
@@ -1568,7 +1576,7 @@ describe('Nucleo (Etapa B)', () => {
       audioSistema: true,
     });
     expect((await n.guardarGrabacionConfig({ maxMinutos: 5 })).fps).toBe(60);
-    await expect(n.guardarGrabacionConfig({ fps: 24 } as never)).rejects.toMatchObject({
+    await expect(n.guardarGrabacionConfig({ fps: 25 } as never)).rejects.toMatchObject({
       codigo: 'grabacion.config_invalida',
     });
     await expect(n.guardarGrabacionConfig({ maxMb: 1 })).rejects.toMatchObject({

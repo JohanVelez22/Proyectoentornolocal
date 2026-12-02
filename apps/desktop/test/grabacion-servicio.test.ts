@@ -757,3 +757,114 @@ describe('grabación: protección de contenido de todas las ventanas de WolfCore
     excluir(false);
   });
 });
+
+describe('grabación: resolución, MP4, cámara, recorte y GIF (ronda usuario)', () => {
+  /** Graba y termina una grabación con `n` bytes. */
+  async function terminada(m: Montaje, n = 64): Promise<string> {
+    await empezar(m);
+    await m.s.trozo(emisor('g0'), bytes(n, 9));
+    await m.s.reportar(emisor('g0'), { tipo: 'terminada', segundos: 5 });
+    return (await m.s.estadoUi()).estado.resultado!.id;
+  }
+  const GIF = (): Uint8Array =>
+    new Uint8Array([...'GIF89a'].map((c) => c.charCodeAt(0)).concat(Array(10).fill(0), [0x3b]));
+
+  it('la preparación lleva resolución, formato y cámara, y la tasa de bits es la de la salida', async () => {
+    const m = montar({ resolucion: '720', camara: true, camaraEsquina: 'sup-izq' });
+    await m.s.iniciar({ tipo: 'pantalla', id: 'screen:1:0' }, true);
+    const p = m.s.preparacion(emisor('g0'))!;
+    expect(p.resolucion).toBe('720');
+    expect(p.formato).toBe('webm');
+    expect(p.camara).toEqual({ esquina: 'sup-izq', tamano: 'pequena' });
+    const original = montar({ resolucion: 'original' });
+    await original.s.iniciar({ tipo: 'pantalla', id: 'screen:1:0' }, true);
+    // 1280×720 pide menos bits que 1920×1080.
+    expect(p.bitsVideo).toBeLessThan(original.s.preparacion(emisor('g0'))!.bitsVideo);
+  });
+
+  it('con MP4 el temporal y el archivo guardado son .mp4', async () => {
+    const m = montar({ formato: 'mp4' });
+    const id = await terminada(m);
+    expect(id).toMatch(/\.mp4$/);
+    expect(esIdGrabacion(id)).toBe(true);
+    m.destino.valor = path.join(destinoDir, 'demo');
+    expect(await m.s.guardar()).toEqual({ archivo: path.join(destinoDir, 'demo.mp4') });
+  });
+
+  it('la cámara solo se permite con una grabación en marcha que la lleve', async () => {
+    const m = montar({ camara: true });
+    const permitir = crearManejadorPermisosGrabacion(() => m.s.estadoPermisos());
+    expect(permitir('media', { mediaTypes: ['video'] })).toBe(false);
+    await m.s.iniciar({ tipo: 'pantalla', id: 'screen:1:0' }, true);
+    expect(permitir('media', { mediaTypes: ['video'] })).toBe(true);
+    // El micrófono no se cuela con la cámara.
+    expect(permitir('media', { mediaTypes: ['audio', 'video'] })).toBe(false);
+    const sin = montar();
+    await sin.s.iniciar({ tipo: 'pantalla', id: 'screen:1:0' }, true);
+    const p2 = crearManejadorPermisosGrabacion(() => sin.s.estadoPermisos());
+    expect(p2('media', { mediaTypes: ['video'] })).toBe(false);
+  });
+
+  it('un recorte completo reemplaza la grabación sin guardar y borra la anterior', async () => {
+    const m = montar();
+    const viejo = await terminada(m);
+    await m.s.recorteIniciar('webm');
+    await m.s.recorteTrozo(bytes(10, 1));
+    await m.s.recorteTrozo(bytes(5, 2));
+    await m.s.recorteFin(3.4);
+    const r = (await m.s.estadoUi()).estado.resultado!;
+    expect(r.id).not.toBe(viejo);
+    expect(r).toMatchObject({ bytes: 15, segundos: 3, guardadoEn: null });
+    expect(readFileSync(path.join(carpeta, r.id))).toEqual(
+      Buffer.from([...Array<number>(10).fill(1), ...Array<number>(5).fill(2)]),
+    );
+    expect(existsSync(path.join(carpeta, viejo))).toBe(false);
+  });
+
+  it('un recorte cancelado o con datos raros no toca la grabación', async () => {
+    const m = montar();
+    const viejo = await terminada(m);
+    await m.s.recorteIniciar('webm');
+    await m.s.recorteTrozo(bytes(10));
+    await m.s.recorteCancelar();
+    expect((await m.s.estadoUi()).estado.resultado!.id).toBe(viejo);
+    expect(readdirSync(carpeta).filter((f) => f !== viejo && !f.endsWith('.json'))).toEqual([]);
+    await m.s.recorteIniciar('webm');
+    await expect(m.s.recorteTrozo('no' as never)).rejects.toMatchObject({
+      codigo: 'grabacion.trozo_invalido',
+    });
+    // El recorte se canceló: cerrarlo ya no vale.
+    await expect(m.s.recorteFin(1)).rejects.toBeTruthy();
+    await expect(m.s.recorteIniciar('avi')).rejects.toMatchObject({
+      codigo: 'grabacion.trozo_invalido',
+    });
+    expect((await m.s.estadoUi()).estado.resultado!.id).toBe(viejo);
+    expect(existsSync(path.join(carpeta, viejo))).toBe(true);
+  });
+
+  it('sin grabación no hay recorte ni GIF; con una, el GIF se guarda sin pisar nada', async () => {
+    const vacio = montar();
+    await expect(vacio.s.recorteIniciar('webm')).rejects.toBeTruthy();
+    await expect(vacio.s.guardarGif(GIF())).rejects.toBeTruthy();
+    const m = montar();
+    await terminada(m);
+    await expect(m.s.guardarGif(bytes(20))).rejects.toMatchObject({
+      codigo: 'grabacion.trozo_invalido',
+    });
+    m.destino.valor = null;
+    expect(await m.s.guardarGif(GIF())).toBeNull();
+    m.destino.valor = path.join(destinoDir, 'clip');
+    expect(await m.s.guardarGif(GIF())).toEqual({ archivo: path.join(destinoDir, 'clip.gif') });
+    expect(readFileSync(path.join(destinoDir, 'clip.gif')).subarray(0, 6).toString()).toBe(
+      'GIF89a',
+    );
+    await expect(m.s.guardarGif(GIF())).rejects.toMatchObject({
+      codigo: 'grabacion.destino_existe',
+    });
+    // Nunca dentro de la carpeta temporal de la app.
+    m.destino.valor = path.join(carpeta, 'x.gif');
+    await expect(m.s.guardarGif(GIF())).rejects.toMatchObject({
+      codigo: 'grabacion.destino_invalido',
+    });
+  });
+});
