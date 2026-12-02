@@ -7,6 +7,7 @@ import {
   validarOpcionesApariencia,
   type DepsAparienciaTerminal,
 } from '../src/herramientas/aparienciaTerminal';
+import { FuenteTerminales } from '../src/herramientas/fuenteTerminales';
 import { ponerValorJsonc } from '../src/herramientas/jsoncMinimo';
 import { carpetaTemporal } from './temporales';
 
@@ -139,6 +140,55 @@ describe('AparienciaTerminal', () => {
     await escribir('wtPreview', '{ "profiles": { "defaults": { "useAcrylic": "si" } } }');
     const e = await new AparienciaTerminal(deps).estado();
     expect(e.map((x) => x.estado)).toEqual(['no-editable', 'no-editable']);
+  });
+});
+
+describe('AparienciaTerminal: revisión de seguridad (M2, M3)', () => {
+  it('una opacidad fuera de 0–100 o no entera en el archivo se lee como sin dato', async () => {
+    await escribir('wt', '{ "profiles": { "defaults": { "opacity": 150 } } }');
+    await escribir('wtPreview', '{ "profiles": { "defaults": { "opacity": 50.5 } } }');
+    const e = await new AparienciaTerminal(deps).estado();
+    expect(e.map((x) => [x.estado, x.opacidad])).toEqual([
+      ['listo', null],
+      ['listo', null],
+    ]);
+  });
+
+  it('si la aplicación creó profiles.defaults, Deshacer no deja «defaults: {}»', async () => {
+    await escribir('wt', '{ "profiles": { "list": [] } }');
+    const a = new AparienciaTerminal(deps);
+    const v = await a.vista('wt', { acrilico: true, opacidad: 70 });
+    await a.aplicar('wt', { acrilico: true, opacidad: 70 }, v.huellaBase, v.huella, true);
+    const d = await a.deshacerVista('wt');
+    await a.deshacer('wt', d.huellaBase, d.huella, true);
+    expect(await leer('wt')).toEqual({ profiles: { list: [] } });
+  });
+
+  it('Deshacer de la apariencia funciona aunque después se haya cambiado la fuente', async () => {
+    await escribir('wt', WT);
+    const a = new AparienciaTerminal(deps);
+    const v = await a.vista('wt', { acrilico: true, opacidad: 60 });
+    await a.aplicar('wt', { acrilico: true, opacidad: 60 }, v.huellaBase, v.huella, true);
+    // La fuente deja su propia copia (con las claves de apariencia ya puestas), más reciente.
+    const fuente = new FuenteTerminales({ ...deps, ahora: () => new Date(2026, 11, 2, 10, 0, 0) });
+    const vf = await fuente.vista('wt', 'MesloLGM Nerd Font');
+    await fuente.aplicar('wt', 'MesloLGM Nerd Font', vf.huellaBase, vf.huella, true);
+    const d = await a.deshacerVista('wt');
+    expect(d.cambia).toBe(true);
+    await a.deshacer('wt', d.huellaBase, d.huella, true);
+    const defaults = ((await leer('wt')).profiles as Record<string, unknown>).defaults;
+    // Vuelve la apariencia anterior (sin las dos claves) y se conserva la fuente nueva.
+    expect(defaults).toEqual({ font: { face: 'MesloLGM Nerd Font' } });
+  });
+
+  it('sin una copia con otra apariencia, no hay nada que deshacer', async () => {
+    await escribir('wt', WT);
+    const fuente = new FuenteTerminales(deps);
+    const vf = await fuente.vista('wt', 'MesloLGM Nerd Font');
+    await fuente.aplicar('wt', 'MesloLGM Nerd Font', vf.huellaBase, vf.huella, true);
+    await expect(new AparienciaTerminal(deps).deshacerVista('wt')).rejects.toMatchObject({
+      codigo: 'herramientas.path_sin_respaldo',
+    });
   });
 });
 

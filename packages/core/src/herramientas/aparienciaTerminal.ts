@@ -5,7 +5,6 @@ import { listarCopiasConfig } from '../agentes/configArchivo';
 import { ErrorWolf } from '../errores';
 import {
   aplicarAjeno,
-  ultimaCopiaAjena,
   vistaAjena,
   type CalcularAjeno,
   type GanchosAjeno,
@@ -100,6 +99,17 @@ function valorEn(raiz: Record<string, unknown>, camino: readonly string[]): unkn
   return nodo;
 }
 
+/** Opacidad que se muestra: solo un entero de 0 a 100; otra cosa del archivo es «sin dato». */
+const opacidadValida = (v: unknown): v is number =>
+  typeof v === 'number' && Number.isInteger(v) && v >= 0 && v <= 100;
+
+/** Las dos claves de WolfCore en un texto, para comparar estados (undefined si no están). */
+const clavesDe = (texto: string): string | null => {
+  const raiz = leerJsonc(texto);
+  if (!raiz) return null;
+  return JSON.stringify([valorEn(raiz, CAMINO_ACRILICO), valorEn(raiz, CAMINO_OPACIDAD)]);
+};
+
 /** Opciones que manda la ventana: booleano y entero de 0 a 100; otra cosa no se acepta. */
 export function validarOpcionesApariencia(o: unknown): OpcionesApariencia {
   if (!objeto(o) || typeof o.acrilico !== 'boolean') throw argumentoInvalido('acrilico');
@@ -137,7 +147,10 @@ export class AparienciaTerminal {
     };
   }
 
-  /** «Deshacer»: las dos claves vuelven a como estaban en la copia (o se quitan si no existían). */
+  /**
+   * «Deshacer»: las dos claves vuelven a como estaban en la copia (o se quitan si no existían, y
+   * con ellas `profiles.defaults` y `profiles` si quedaron vacíos y la copia no los tenía).
+   */
   private calcularDeshacer(copia: string): CalcularAjeno {
     const raizCopia = leerJsonc(copia);
     if (!raizCopia) throw ilegible();
@@ -151,8 +164,37 @@ export class AparienciaTerminal {
           texto = ponerValorJsonc(texto, camino, previo, { archivo: ARCHIVO });
         } else throw ilegible();
       }
+      // Padres que la aplicación creó y quedaron vacíos: fuera (como en la fuente de las terminales).
+      for (const padre of [CAMINO_ACRILICO.slice(0, 2), CAMINO_ACRILICO.slice(0, 1)]) {
+        const ahora = leerJsonc(texto);
+        if (!ahora) throw ilegible();
+        const nodo = valorEn(ahora, padre);
+        if (valorEn(raizCopia, padre) !== undefined) break;
+        if (!objeto(nodo) || Object.keys(nodo).length > 0) break;
+        texto = quitarValorJsonc(texto, padre, { archivo: ARCHIVO });
+      }
       return texto;
     };
+  }
+
+  /**
+   * Copia a la que vuelve «Deshacer»: la más reciente cuyas dos claves son DISTINTAS de las de
+   * ahora. Así, si después se cambió la fuente (que también deja una copia, con estas claves igual),
+   * Deshacer sigue devolviendo la apariencia anterior. Sin ninguna, no hay nada que deshacer.
+   */
+  private async copiaAnterior(ruta: string): Promise<{ nombre: string; texto: string }> {
+    const actual = await leerPerfil(ruta, { raizSinEnlaces: this.d.inicio });
+    if (actual === null) throw ilegible();
+    const ahora = clavesDe(actual);
+    if (ahora === null) throw ilegible();
+    for (const c of await listarCopiasConfig(ruta)) {
+      const texto = await leerPerfil(c.ruta, { raizSinEnlaces: this.d.inicio }).catch(() => null);
+      if (texto === null) continue;
+      const antes = clavesDe(texto);
+      if (antes !== null && antes !== ahora) return { nombre: c.nombre, texto };
+    }
+    // Sin una copia distinta: el mismo error que si no hubiera copias.
+    throw new ErrorWolf('herramientas.path_sin_respaldo', 'No hay nada que deshacer.');
   }
 
   async estado(): Promise<EstadoDestinoApariencia[]> {
@@ -181,7 +223,7 @@ export class AparienciaTerminal {
             const a = valorEn(raiz, CAMINO_ACRILICO);
             const op = valorEn(raiz, CAMINO_OPACIDAD);
             acrilico = typeof a === 'boolean' ? a : null;
-            opacidad = typeof op === 'number' ? op : null;
+            opacidad = opacidadValida(op) ? op : null;
           } catch {
             estado = 'no-editable';
           }
@@ -232,7 +274,7 @@ export class AparienciaTerminal {
 
   async deshacerVista(id: unknown): Promise<VistaDeshacerApariencia> {
     const x = await this.destino(id);
-    const { nombre, texto } = await ultimaCopiaAjena(x.ruta, this.opciones());
+    const { nombre, texto } = await this.copiaAnterior(x.ruta);
     const v = await vistaAjena(x.ruta, this.calcularDeshacer(texto), this.opciones());
     return { ...v, id: x.id, copia: nombre };
   }
@@ -247,8 +289,7 @@ export class AparienciaTerminal {
     const x = await this.destino(id);
     return aplicarAjeno(
       x.ruta,
-      async (actual) =>
-        this.calcularDeshacer((await ultimaCopiaAjena(x.ruta, this.opciones())).texto)(actual),
+      async (actual) => this.calcularDeshacer((await this.copiaAnterior(x.ruta)).texto)(actual),
       { ...this.opciones(), huellaBase, huella },
       this.d.ganchos,
     );
