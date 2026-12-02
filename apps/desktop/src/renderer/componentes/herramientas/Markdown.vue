@@ -28,7 +28,7 @@ function alPulsar(e: MouseEvent): void {
   <div class="herr">
     <p class="herr-tenue">{{ t.seguro }}</p>
     <div class="herr-columnas">
-      <div>
+      <div class="columna">
         <div class="herr-etiqueta">{{ t.entrada }}</div>
         <NInput
           v-model:value="texto"
@@ -37,7 +37,7 @@ function alPulsar(e: MouseEvent): void {
           :autosize="{ minRows: 18, maxRows: 30 }"
         />
       </div>
-      <div>
+      <div class="columna">
         <div class="herr-etiqueta">{{ t.vista }}</div>
         <!-- eslint-disable-next-line vue/no-v-html -- salida de renderizarMarkdown (sanitizada) -->
         <article class="vista" @click="alPulsar" v-html="html"></article>
@@ -47,7 +47,15 @@ function alPulsar(e: MouseEvent): void {
 </template>
 
 <style scoped>
+/* Las dos columnas con el mismo alto: la vista previa llega hasta donde llega el texto. */
+.columna {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
 .vista {
+  flex: 1 1 auto;
+  box-sizing: border-box;
   padding: 4px 14px;
   border-radius: 8px;
   border: 1px solid rgba(128, 128, 128, 0.2);

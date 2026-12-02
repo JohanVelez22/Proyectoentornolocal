@@ -443,6 +443,14 @@ onBeforeUnmount(() => {
 .ancho-plazo {
   width: 110px;
 }
+/* Mismo alto que los desplegables pequeños de la fila (medía 32 px frente a 28). */
+.ancho-plazo :deep(.n-input) {
+  --n-height: 28px !important;
+  height: 28px;
+}
+.ancho-plazo :deep(.n-input-wrapper) {
+  align-items: center;
+}
 .ancho-ejemplo {
   width: 150px;
 }
