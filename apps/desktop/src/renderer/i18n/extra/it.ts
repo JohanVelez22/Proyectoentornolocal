@@ -219,6 +219,24 @@ export const itExtra: TextosParciales = {
       'voz.ocupado': 'È già in corso la trascrizione di una dettatura: attenda che finisca.',
       'telegram.archivo_grande': 'Il file di Telegram è troppo grande.',
       'chat.sin_confirmar': 'Confermi l’azione nella finestra prima di continuare.',
+      'chat.documento_tipo':
+        'Questo tipo di file non può essere allegato: usi PDF, DOCX, XLSX, testo o codice.',
+      'chat.documento_grande': 'Il documento è troppo grande (fino a {maximo}).',
+      'chat.documento_invalido': 'Il documento è danneggiato o non è del tipo indicato dal nome.',
+      'chat.documento_peligroso':
+        'Il documento sembra manomesso (una bomba ZIP o contenuto non consentito) e non è stato aperto.',
+      'chat.documento_cifrado':
+        'Il PDF è protetto da password: rimuova la protezione e lo alleghi di nuovo.',
+      'chat.documento_complejo':
+        'Il documento è troppo grande o complesso da leggere: provi con una parte.',
+      'chat.documento_vacio':
+        'Il documento non contiene testo leggibile. Se è una scansione, usi «Immagine in testo» in Strumenti.',
+      'chat.documento_ocupado':
+        'È in lettura un altro documento o è in corso una conversione: attenda un momento.',
+      'chat.documento_caducado': 'Il documento non è più pronto: lo rimuova e lo alleghi di nuovo.',
+      'chat.demasiados_documentos': 'Troppi documenti: fino a {maximo} per messaggio.',
+      'chat.documentos_sin_confirmar':
+        'Confermi prima che il contenuto dei documenti sarà inviato a {proveedores}.',
       'telegram.token_invalido':
         'Questo testo non sembra un token di Telegram. Deve essere simile a 123456789:AAH… (fornito da @BotFather).',
       'telegram.token_rechazado':
@@ -6949,5 +6967,28 @@ export const itExtra: TextosParciales = {
       vacio: 'Prima volta? Configuri il suo ambiente in pochi minuti.',
       vacioBoton: 'Configura il mio ambiente',
     },
+  },
+  adjuntos: {
+    adjuntar: 'Allega immagini o documenti',
+    adjuntarDocumentos: 'Allega documenti (questo modello non accetta immagini)',
+    leyendo: 'Lettura del documento…',
+    quitar: 'Rimuovi',
+    paginasUsadas: 'Sono state usate le prime {n} pagine su {total}',
+    caracteresUsados: 'Sono stati usati i primi {n} caratteri',
+    maximo: 'Può allegare fino a {n} documenti per messaggio.',
+    tipoNoAdmitido: '«{nombre}» non può essere allegato: usi PDF, DOCX, XLSX, testo o codice.',
+    grande: '«{nombre}» è troppo grande: fino a {tamano}.',
+    ayuda: 'Documenti: PDF, DOCX, XLSX, testo o codice (fino a {n}), letti su questo computer.',
+    soltar: 'Trascini qui le sue immagini o i suoi documenti',
+    enviados: 'Documenti allegati',
+    nubeTitulo: 'Inviare documenti al cloud',
+    nubeUno: 'Il contenuto di «{nombre}» sarà inviato a {proveedor}.',
+    nubeVarios: 'Il contenuto di questi documenti sarà inviato a {proveedor}:',
+    nubeNota:
+      'Il testo è stato estratto su questo computer. Il fornitore lo riceverà e lo tratterà secondo le proprie condizioni.',
+    recordar: 'Ricorda la mia scelta in questa conversazione',
+    enviar: 'Invia',
+    cancelar: 'Annulla',
+    preguntaDocumento: 'Riassuma questo documento.',
   },
 };

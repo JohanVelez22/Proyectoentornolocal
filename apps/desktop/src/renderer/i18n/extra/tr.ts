@@ -211,6 +211,22 @@ export const trExtra: TextosParciales = {
       'voz.ocupado': 'Bir dikte zaten yazıya dökülüyor: bitmesini bekleyin.',
       'telegram.archivo_grande': 'Telegram dosyası çok büyük.',
       'chat.sin_confirmar': 'Devam etmeden önce eylemi iletişim kutusunda onaylayın.',
+      'chat.documento_tipo': 'Bu dosya türü eklenemez: PDF, DOCX, XLSX, metin veya kod kullanın.',
+      'chat.documento_grande': 'Belge çok büyük (en fazla {maximo}).',
+      'chat.documento_invalido': 'Belge bozuk veya adının belirttiği türde değil.',
+      'chat.documento_peligroso':
+        'Belge kurcalanmış görünüyor (bir ZIP bombası veya izin verilmeyen içerik) ve açılmadı.',
+      'chat.documento_cifrado': 'PDF parola korumalı: korumayı kaldırıp yeniden ekleyin.',
+      'chat.documento_complejo':
+        'Belge okunamayacak kadar büyük veya karmaşık: bir bölümüyle deneyin.',
+      'chat.documento_vacio':
+        'Belgede okunabilir metin yok. Taranmış bir belgeyse Araçlar’daki «Görüntüden metne» özelliğini kullanın.',
+      'chat.documento_ocupado':
+        'Başka bir belge okunuyor veya bir dönüştürme sürüyor: lütfen biraz bekleyin.',
+      'chat.documento_caducado': 'Belge artık hazır değil: kaldırıp yeniden ekleyin.',
+      'chat.demasiados_documentos': 'Çok fazla belge var: ileti başına en fazla {maximo}.',
+      'chat.documentos_sin_confirmar':
+        'Önce belgelerin içeriğinin {proveedores} hizmetine gönderileceğini onaylayın.',
       'telegram.token_invalido':
         'Bu metin bir Telegram belirtecine benzemiyor. 123456789:AAH… gibi görünmelidir (@BotFather verir).',
       'telegram.token_rechazado':
@@ -6799,5 +6815,28 @@ export const trExtra: TextosParciales = {
       vacio: 'İlk kez mi? Ortamınızı birkaç dakikada kurun.',
       vacioBoton: 'Ortamımı kur',
     },
+  },
+  adjuntos: {
+    adjuntar: 'Görüntü veya belge ekle',
+    adjuntarDocumentos: 'Belge ekle (bu model görüntü kabul etmiyor)',
+    leyendo: 'Belge okunuyor…',
+    quitar: 'Kaldır',
+    paginasUsadas: '{total} sayfanın ilk {n} sayfası kullanıldı',
+    caracteresUsados: 'İlk {n} karakter kullanıldı',
+    maximo: 'İleti başına en fazla {n} belge ekleyebilirsiniz.',
+    tipoNoAdmitido: '«{nombre}» eklenemez: PDF, DOCX, XLSX, metin veya kod kullanın.',
+    grande: '«{nombre}» çok büyük: en fazla {tamano}.',
+    ayuda: 'Belgeler: PDF, DOCX, XLSX, metin veya kod (en fazla {n}), bu bilgisayarda okunur.',
+    soltar: 'Görüntülerinizi veya belgelerinizi buraya bırakın',
+    enviados: 'Ekli belgeler',
+    nubeTitulo: 'Belgeleri buluta gönder',
+    nubeUno: '«{nombre}» içeriği {proveedor} hizmetine gönderilecek.',
+    nubeVarios: 'Bu belgelerin içeriği {proveedor} hizmetine gönderilecek:',
+    nubeNota:
+      'Metin bu bilgisayarda çıkarıldı. Sağlayıcı onu alacak ve kendi koşullarına göre işleyecek.',
+    recordar: 'Bu konuşmada seçimimi hatırla',
+    enviar: 'Gönder',
+    cancelar: 'İptal',
+    preguntaDocumento: 'Bu belgeyi özetleyin.',
   },
 };

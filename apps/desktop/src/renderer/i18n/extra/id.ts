@@ -218,6 +218,24 @@ export const idExtra: TextosParciales = {
       'voz.ocupado': 'Sebuah dikte sedang ditranskripsikan: tunggu hingga selesai.',
       'telegram.archivo_grande': 'Berkas Telegram terlalu besar.',
       'chat.sin_confirmar': 'Konfirmasikan tindakan di dialog sebelum melanjutkan.',
+      'chat.documento_tipo':
+        'Jenis berkas itu tidak dapat dilampirkan: gunakan PDF, DOCX, XLSX, teks, atau kode.',
+      'chat.documento_grande': 'Dokumen terlalu besar (maksimal {maximo}).',
+      'chat.documento_invalido': 'Dokumen rusak atau bukan jenis yang disebutkan namanya.',
+      'chat.documento_peligroso':
+        'Dokumen tampak dimanipulasi (bom ZIP atau konten yang tidak diizinkan) dan tidak dibuka.',
+      'chat.documento_cifrado':
+        'PDF dilindungi kata sandi: hapus perlindungannya lalu lampirkan lagi.',
+      'chat.documento_complejo':
+        'Dokumen terlalu besar atau rumit untuk dibaca: coba dengan sebagian isinya.',
+      'chat.documento_vacio':
+        'Dokumen tidak berisi teks yang dapat dibaca. Jika berupa pindaian, gunakan «Gambar ke teks» di Alat.',
+      'chat.documento_ocupado':
+        'Dokumen lain sedang dibaca atau konversi sedang berjalan: harap tunggu sebentar.',
+      'chat.documento_caducado': 'Dokumen tidak lagi siap: hapus lalu lampirkan lagi.',
+      'chat.demasiados_documentos': 'Terlalu banyak dokumen: maksimal {maximo} per pesan.',
+      'chat.documentos_sin_confirmar':
+        'Konfirmasikan dahulu bahwa isi dokumen akan dikirim ke {proveedores}.',
       'telegram.token_invalido':
         'Teks itu tidak terlihat seperti token Telegram. Seharusnya berbentuk 123456789:AAH… (diberikan oleh @BotFather).',
       'telegram.token_rechazado':
@@ -6826,5 +6844,28 @@ export const idExtra: TextosParciales = {
       vacio: 'Pertama kali? Siapkan lingkungan Anda dalam beberapa menit.',
       vacioBoton: 'Siapkan lingkungan saya',
     },
+  },
+  adjuntos: {
+    adjuntar: 'Lampirkan gambar atau dokumen',
+    adjuntarDocumentos: 'Lampirkan dokumen (model ini tidak menerima gambar)',
+    leyendo: 'Membaca dokumen…',
+    quitar: 'Hapus',
+    paginasUsadas: '{n} dari {total} halaman pertama digunakan',
+    caracteresUsados: '{n} karakter pertama digunakan',
+    maximo: 'Anda dapat melampirkan hingga {n} dokumen per pesan.',
+    tipoNoAdmitido: '«{nombre}» tidak dapat dilampirkan: gunakan PDF, DOCX, XLSX, teks, atau kode.',
+    grande: '«{nombre}» terlalu besar: maksimal {tamano}.',
+    ayuda: 'Dokumen: PDF, DOCX, XLSX, teks, atau kode (hingga {n}), dibaca di komputer ini.',
+    soltar: 'Letakkan gambar atau dokumen Anda di sini',
+    enviados: 'Dokumen terlampir',
+    nubeTitulo: 'Kirim dokumen ke cloud',
+    nubeUno: 'Isi «{nombre}» akan dikirim ke {proveedor}.',
+    nubeVarios: 'Isi dokumen-dokumen ini akan dikirim ke {proveedor}:',
+    nubeNota:
+      'Teks diekstrak di komputer ini. Penyedia akan menerimanya dan memprosesnya sesuai ketentuannya sendiri.',
+    recordar: 'Ingat pilihan saya di percakapan ini',
+    enviar: 'Kirim',
+    cancelar: 'Batal',
+    preguntaDocumento: 'Ringkas dokumen ini.',
   },
 };

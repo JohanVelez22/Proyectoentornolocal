@@ -230,6 +230,26 @@ export const deExtra: TextosParciales = {
       'voz.ocupado': 'Es wird bereits ein Diktat transkribiert: Warten Sie, bis es fertig ist.',
       'telegram.archivo_grande': 'Die Telegram-Datei ist zu groß.',
       'chat.sin_confirmar': 'Bestätigen Sie die Aktion im Dialog, bevor Sie fortfahren.',
+      'chat.documento_tipo':
+        'Dieser Dateityp kann nicht angehängt werden: Verwenden Sie PDF, DOCX, XLSX, Text oder Code.',
+      'chat.documento_grande': 'Das Dokument ist zu groß (höchstens {maximo}).',
+      'chat.documento_invalido':
+        'Das Dokument ist beschädigt oder nicht vom Typ, den sein Name angibt.',
+      'chat.documento_peligroso':
+        'Das Dokument wirkt manipuliert (eine ZIP-Bombe oder unzulässiger Inhalt) und wurde nicht geöffnet.',
+      'chat.documento_cifrado':
+        'Das PDF ist kennwortgeschützt: Entfernen Sie den Schutz und hängen Sie es erneut an.',
+      'chat.documento_complejo':
+        'Das Dokument ist zu groß oder zu komplex zum Lesen: Versuchen Sie es mit einem Teil.',
+      'chat.documento_vacio':
+        'Das Dokument enthält keinen lesbaren Text. Ist es ein Scan, verwenden Sie „Bild zu Text“ unter Werkzeuge.',
+      'chat.documento_ocupado':
+        'Ein anderes Dokument wird gelesen oder eine Konvertierung läuft: Bitte warten Sie einen Moment.',
+      'chat.documento_caducado':
+        'Das Dokument ist nicht mehr bereit: Entfernen Sie es und hängen Sie es erneut an.',
+      'chat.demasiados_documentos': 'Zu viele Dokumente: höchstens {maximo} pro Nachricht.',
+      'chat.documentos_sin_confirmar':
+        'Bestätigen Sie zuerst, dass der Inhalt der Dokumente an {proveedores} gesendet wird.',
       'telegram.token_invalido':
         'Dieser Text sieht nicht wie ein Telegram-Token aus. Er muss so aussehen: 123456789:AAH… (von @BotFather).',
       'telegram.token_rechazado':
@@ -7080,5 +7100,29 @@ export const deExtra: TextosParciales = {
       vacio: 'Zum ersten Mal hier? Richten Sie Ihre Umgebung in wenigen Minuten ein.',
       vacioBoton: 'Meine Umgebung einrichten',
     },
+  },
+  adjuntos: {
+    adjuntar: 'Bilder oder Dokumente anhängen',
+    adjuntarDocumentos: 'Dokumente anhängen (dieses Modell akzeptiert keine Bilder)',
+    leyendo: 'Dokument wird gelesen…',
+    quitar: 'Entfernen',
+    paginasUsadas: 'Die ersten {n} von {total} Seiten wurden verwendet',
+    caracteresUsados: 'Die ersten {n} Zeichen wurden verwendet',
+    maximo: 'Sie können bis zu {n} Dokumente pro Nachricht anhängen.',
+    tipoNoAdmitido:
+      '„{nombre}“ kann nicht angehängt werden: Verwenden Sie PDF, DOCX, XLSX, Text oder Code.',
+    grande: '„{nombre}“ ist zu groß: höchstens {tamano}.',
+    ayuda: 'Dokumente: PDF, DOCX, XLSX, Text oder Code (bis zu {n}), auf diesem Computer gelesen.',
+    soltar: 'Legen Sie Ihre Bilder oder Dokumente hier ab',
+    enviados: 'Angehängte Dokumente',
+    nubeTitulo: 'Dokumente in die Cloud senden',
+    nubeUno: 'Der Inhalt von „{nombre}“ wird an {proveedor} gesendet.',
+    nubeVarios: 'Der Inhalt dieser Dokumente wird an {proveedor} gesendet:',
+    nubeNota:
+      'Der Text wurde auf diesem Computer extrahiert. Der Anbieter erhält ihn und verarbeitet ihn nach seinen eigenen Bedingungen.',
+    recordar: 'Meine Entscheidung in dieser Unterhaltung merken',
+    enviar: 'Senden',
+    cancelar: 'Abbrechen',
+    preguntaDocumento: 'Fassen Sie dieses Dokument zusammen.',
   },
 };

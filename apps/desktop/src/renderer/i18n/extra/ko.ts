@@ -210,6 +210,23 @@ export const koExtra: TextosParciales = {
       'voz.ocupado': '다른 받아쓰기를 변환하는 중입니다. 끝날 때까지 기다려 주십시오.',
       'telegram.archivo_grande': 'Telegram 파일이 너무 큽니다.',
       'chat.sin_confirmar': '계속하기 전에 대화 상자에서 작업을 확인해 주십시오.',
+      'chat.documento_tipo':
+        '이 형식의 파일은 첨부할 수 없습니다. PDF, DOCX, XLSX, 텍스트 또는 코드를 사용하세요.',
+      'chat.documento_grande': '문서가 너무 큽니다(최대 {maximo}).',
+      'chat.documento_invalido': '문서가 손상되었거나 이름에 표시된 형식이 아닙니다.',
+      'chat.documento_peligroso':
+        '문서가 변조된 것으로 보여(ZIP 폭탄 또는 허용되지 않는 내용) 열지 않았습니다.',
+      'chat.documento_cifrado': 'PDF가 암호로 보호되어 있습니다. 보호를 해제한 뒤 다시 첨부하세요.',
+      'chat.documento_complejo':
+        '문서가 너무 크거나 복잡해서 읽을 수 없습니다. 일부만으로 시도해 보세요.',
+      'chat.documento_vacio':
+        '문서에 읽을 수 있는 텍스트가 없습니다. 스캔본이라면 도구의 «이미지를 텍스트로»를 사용하세요.',
+      'chat.documento_ocupado': '다른 문서를 읽거나 변환하는 중입니다. 잠시 기다려 주세요.',
+      'chat.documento_caducado':
+        '문서가 더 이상 준비되어 있지 않습니다. 제거한 뒤 다시 첨부하세요.',
+      'chat.demasiados_documentos': '문서가 너무 많습니다. 메시지당 최대 {maximo}개입니다.',
+      'chat.documentos_sin_confirmar':
+        '문서 내용이 {proveedores}(으)로 전송된다는 것을 먼저 확인하세요.',
       'telegram.token_invalido':
         '이 텍스트는 Telegram 토큰처럼 보이지 않습니다. 123456789:AAH… 형태여야 합니다(@BotFather가 제공).',
       'telegram.token_rechazado':
@@ -6693,5 +6710,29 @@ export const koExtra: TextosParciales = {
       vacio: '처음이신가요? 몇 분이면 환경을 설정할 수 있습니다.',
       vacioBoton: '내 환경 설정',
     },
+  },
+  adjuntos: {
+    adjuntar: '이미지 또는 문서 첨부',
+    adjuntarDocumentos: '문서 첨부(이 모델은 이미지를 지원하지 않음)',
+    leyendo: '문서를 읽는 중…',
+    quitar: '제거',
+    paginasUsadas: '전체 {total}페이지 중 처음 {n}페이지를 사용했습니다',
+    caracteresUsados: '처음 {n}자를 사용했습니다',
+    maximo: '메시지당 최대 {n}개의 문서를 첨부할 수 있습니다.',
+    tipoNoAdmitido:
+      '«{nombre}»은(는) 첨부할 수 없습니다. PDF, DOCX, XLSX, 텍스트 또는 코드를 사용하세요.',
+    grande: '«{nombre}»이(가) 너무 큽니다(최대 {tamano}).',
+    ayuda: '문서: PDF, DOCX, XLSX, 텍스트 또는 코드(최대 {n}개), 이 컴퓨터에서 읽습니다.',
+    soltar: '이미지나 문서를 여기에 놓으세요',
+    enviados: '첨부된 문서',
+    nubeTitulo: '문서를 클라우드로 보내기',
+    nubeUno: '«{nombre}»의 내용이 {proveedor}(으)로 전송됩니다.',
+    nubeVarios: '다음 문서의 내용이 {proveedor}(으)로 전송됩니다:',
+    nubeNota:
+      '텍스트는 이 컴퓨터에서 추출되었습니다. 공급자는 이를 받아 자체 약관에 따라 처리합니다.',
+    recordar: '이 대화에서 내 선택 기억',
+    enviar: '보내기',
+    cancelar: '취소',
+    preguntaDocumento: '이 문서를 요약해 주세요.',
   },
 };

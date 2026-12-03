@@ -296,6 +296,26 @@ export const fr: Textos = {
       'voz.ocupado': 'Une dictée est déjà en cours de transcription : attendez qu’elle se termine.',
       'telegram.archivo_grande': 'Le fichier Telegram est trop volumineux.',
       'chat.sin_confirmar': 'Confirmez l’action dans la boîte de dialogue avant de continuer.',
+      'chat.documento_tipo':
+        'Ce type de fichier ne peut pas être joint : utilisez PDF, DOCX, XLSX, texte ou code.',
+      'chat.documento_grande': 'Le document est trop volumineux (jusqu’à {maximo}).',
+      'chat.documento_invalido':
+        'Le document est endommagé ou n’est pas du type indiqué par son nom.',
+      'chat.documento_peligroso':
+        'Le document semble falsifié (une bombe ZIP ou un contenu non autorisé) et n’a pas été ouvert.',
+      'chat.documento_cifrado':
+        'Le PDF est protégé par un mot de passe : retirez la protection et joignez-le de nouveau.',
+      'chat.documento_complejo':
+        'Le document est trop volumineux ou trop complexe pour être lu : essayez avec une partie.',
+      'chat.documento_vacio':
+        'Le document ne contient aucun texte lisible. S’il s’agit d’une numérisation, utilisez « Image en texte » dans Outils.',
+      'chat.documento_ocupado':
+        'Un autre document est en cours de lecture ou une conversion est en cours : patientez un instant.',
+      'chat.documento_caducado':
+        'Le document n’est plus prêt : retirez-le et joignez-le de nouveau.',
+      'chat.demasiados_documentos': 'Il y a trop de documents : jusqu’à {maximo} par message.',
+      'chat.documentos_sin_confirmar':
+        'Confirmez d’abord que le contenu des documents sera envoyé à {proveedores}.',
       'telegram.token_invalido':
         'Ce texte ne ressemble pas à un jeton Telegram. Il doit ressembler à 123456789:AAH… (fourni par @BotFather).',
       'telegram.token_rechazado':
@@ -12319,6 +12339,30 @@ export const fr: Textos = {
     ui: piezasTerminalFr.ui,
     piezas: piezasTerminalFr.piezas,
     integraciones: piezasTerminalFr.integraciones,
+  },
+  adjuntos: {
+    adjuntar: 'Joindre des images ou des documents',
+    adjuntarDocumentos: 'Joindre des documents (ce modèle n’accepte pas les images)',
+    leyendo: 'Lecture du document…',
+    quitar: 'Retirer',
+    paginasUsadas: 'Les {n} premières pages sur {total} ont été utilisées',
+    caracteresUsados: 'Les {n} premiers caractères ont été utilisés',
+    maximo: 'Vous pouvez joindre jusqu’à {n} documents par message.',
+    tipoNoAdmitido:
+      '« {nombre} » ne peut pas être joint : utilisez PDF, DOCX, XLSX, texte ou code.',
+    grande: '« {nombre} » est trop volumineux : jusqu’à {tamano}.',
+    ayuda: 'Documents : PDF, DOCX, XLSX, texte ou code (jusqu’à {n}), lus sur cet ordinateur.',
+    soltar: 'Déposez ici vos images ou documents',
+    enviados: 'Documents joints',
+    nubeTitulo: 'Envoyer des documents vers le cloud',
+    nubeUno: 'Le contenu de « {nombre} » sera envoyé à {proveedor}.',
+    nubeVarios: 'Le contenu de ces documents sera envoyé à {proveedor} :',
+    nubeNota:
+      'Le texte a été extrait sur cet ordinateur. Le fournisseur le recevra et le traitera selon ses propres conditions.',
+    recordar: 'Mémoriser mon choix dans cette conversation',
+    enviar: 'Envoyer',
+    cancelar: 'Annuler',
+    preguntaDocumento: 'Résumez ce document.',
   },
   topologia: topologiaFr,
 };
