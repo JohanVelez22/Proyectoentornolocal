@@ -560,6 +560,58 @@ Queda por hacer:
   - el acrílico en su Windows Terminal;
   - la instalación de WSL con UAC.
 
+### 4.2e Hecho en la ronda del usuario (2026-12-02 y 03, instalador c5aa4949)
+- **Logos de tecnologías** (`LogoTecnologia.vue`, simple-icons CC0):
+  - Su color se calcula contra el tema activo para llegar a 3:1 en los 31 temas.
+  - El de MySQL está recortado al delfín.
+- **Mi red › Su conexión:** muestra la IP local. La pública se consulta en api.ipify.org solo al pulsar.
+- **Imágenes › Convertir formato:** PNG, JPG, WebP, GIF (gifenc) y BMP.
+- **Terminal remota** (ssh2 + xterm):
+  - Huellas de servidor en `etc/ssh-huellas.json`.
+  - Grabación en asciicast v2.
+  - Subida a asciinema solo con confirmación.
+  - Telnet con aviso de que no cifra.
+- **Temas y grabador:**
+  - 31 temas (claros, oscuros y degradado) con galería.
+  - Grabador con resoluciones, MP4, cámara, recorte y GIF.
+- **OCR:** preprocesado, zxing-wasm para leer QR y atajo Ctrl+Alt+Shift+T.
+- **Asistente de primeros pasos:**
+  - `primerosPasos/`, con la preferencia `ui.asistenteConfigVisto`.
+  - Perfiles php, node, go y rust.
+- **Proyectos › Diagrama:** topología de servicios. Importadores de solo lectura para FlyEnv, WampServer, ServBay y EnvKit.
+- **Plantillas** (`proyectos/generadores/plantillas/{rust,go,express,next}`, `versiones.ts`):
+  - Versiones exactas y escucha solo en 127.0.0.1.
+  - «Conectar a Redis» (`env/redis.ts`) propone `REDIS_URL` a través del gestor de .env.
+- **OmniRoute** (`ia/omniroute.ts`, `GestorOmniRoute`):
+  - Se inicia y detiene con el Supervisor, ligado a 127.0.0.1 mediante `OMNIROUTE_SERVER_HOST`.
+  - Tarjeta con cuatro pasos y clave cifrada.
+- **Separación entre recuadros:** `separacion-recuadros.test.ts` detecta cajas pegadas.
+- **Doctor:**
+  - Muestra el detalle (qué se encontró, qué significa y cómo arreglarlo) y un «Ir a…» que lleva a la vista exacta.
+  - `BarraVolver.vue` y `composables/origenNavegacion` (`irDesde`, `volverARetorno`) devuelven al punto de partida.
+- **Popups con el tema:** `renderer/popups.ts` y las variables `--wc-popup-*`, con contraste AA en los 31 temas.
+- **Bundle de Python** (`https/confianza.ts`): `escribirAtomico` acepta `yaVigente` cuando Windows bloquea el `rename` por un lector abierto.
+- **Utilidades de terminal:**
+  - Ficheros: `herramientas/{piezasTerminal,terminalPiezas,bloqueMarcado,integracionesTerminal}.ts` y `plataforma/{piezasTerminalPlat,bloquesPwsh}.ts`.
+  - 27 piezas: PSReadLine, Terminal-Icons, Zsh y plugins, fzf, zoxide, bat, rg, fd, eza, delta, lazygit, tldr, fastfetch, btop, atuin y efectos.
+  - Se instalan solo con gestores que verifican: winget `--scope user`, PSGallery CurrentUser y brew. Lo que pide sudo se muestra para que lo ejecute el usuario.
+  - Bloques `# >>> WolfCore Dev: <pieza> >>>` que se pueden quitar.
+- **Instalador:** `C:\Proyectos\instaladores\WolfCore Dev Setup 0.1.0 (c5aa4949).exe`.
+  - SHA-256: `49ED031A226F40609AB712DD38D6FB046DC535BA2A29D172003FBB1C0F829E72`.
+  - Decisiones en `C:\Proyectos\instaladores\DECISIONES-ronda-2-dic.md`.
+
+Queda por hacer:
+- **Probar con el usuario:**
+  - el arranque real de OmniRoute (`netstat` debe mostrar 127.0.0.1:20128);
+  - Express 5 y Next 16 arrancados de verdad;
+  - los nombres de paquete de apt, dnf y pacman en varias distribuciones.
+- **Iconos:** poner un icono genérico en lugar de los logos de ngrok y .NET, que son palabras.
+- **Siguiente:**
+  - Zen-Pas F1 (`C:\Proyectos\instaladores\ZENPAS-DISENO.md`).
+  - Pruebas en una VM Linux y en macOS (CI o nube).
+  - SFTP y reenvío de puertos en SSH.
+  - Plantilla de serial en OCR.
+
 ### 4.3 Etapa E (multiplataforma, al final)
 
 Aplazada por decisión del usuario (2026-11-26). El desglose está en el plan de etapas:
