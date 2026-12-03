@@ -1309,7 +1309,7 @@ export const nlExtra: TextosParciales = {
         alta: 'Hoog',
       },
       ayuda:
-        'Neem het hele scherm, een venster of een gebied op in een WebM-video. Alles gebeurt op deze computer: er wordt niets naar een dienst geüpload. Er wordt nooit iets opgenomen zonder uw bevestiging.',
+        'Neem het hele scherm, een venster of een gebied op in een WebM- of MP4-video. Alles gebeurt op deze computer: er wordt niets naar een dienst geüpload. Er wordt nooit iets opgenomen zonder uw bevestiging.',
       noDisponible: 'Deze computer staat schermopname nu niet toe.',
       queGrabar: 'Wat opnemen',
       pantalla: 'Volledig scherm',
@@ -1856,7 +1856,7 @@ export const nlExtra: TextosParciales = {
       nombrePegada: 'Geplakte afbeelding',
       nombreCaptura: 'Schermafbeelding',
       idiomas: 'Talen van de tekst (maximaal drie)',
-      sinIdiomas: 'Installeer hieronder minstens één taal om te kunnen lezen.',
+      sinIdiomas: 'Installeer minstens één taal (hierboven bij „Taalgegevens“) om te kunnen lezen.',
       leer: 'Tekst lezen',
       leyendo: 'Lezen…',
       cancelar: 'Annuleren',
@@ -1869,7 +1869,7 @@ export const nlExtra: TextosParciales = {
       copiado: 'Tekst gekopieerd.',
       guardar: 'Opslaan als .txt…',
       guardado: 'Opgeslagen in {ruta}.',
-      datosTitulo: 'Taalgegevens (optioneel)',
+      datosTitulo: 'Taalgegevens (installeer er minstens één)',
       datosAyuda:
         'Elke taal is een kleine, optionele download, gecontroleerd met de controlesom die de officiële bron publiceert. Zonder uw verzoek wordt niets gedownload.',
     },

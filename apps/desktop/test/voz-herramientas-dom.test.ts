@@ -70,6 +70,10 @@ describe('Imagen a texto', () => {
     };
     const { el } = await montar(ImagenATexto, herramientas);
     expect(el.querySelector('[data-testid="ocr-sin-idiomas"]')).toBeTruthy();
+    // Sin idiomas, instalar uno es el primer paso: la sección va antes que el resto.
+    expect(
+      el.querySelector('[data-testid="ocr-datos-idioma"]')!.classList.contains('primero'),
+    ).toBe(true);
     const leer = [...el.querySelectorAll('button')].find((b) =>
       (b.textContent ?? '').includes('Leer texto'),
     ) as HTMLButtonElement;
@@ -132,6 +136,9 @@ describe('Imagen a texto', () => {
     };
     const { el } = await montar(ImagenATexto, herramientas);
     expect(el.querySelector('[data-testid="ocr-sin-idiomas"]')).toBeNull();
+    expect(
+      el.querySelector('[data-testid="ocr-datos-idioma"]')!.classList.contains('primero'),
+    ).toBe(false);
     expect(el.textContent).toContain('Español');
     expect(herramientas.ocrInstalarIdioma).not.toHaveBeenCalled();
   });

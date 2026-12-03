@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { CheckmarkCircleOutline } from '@vicons/ionicons5';
 import { NAlert, NButton, NCheckbox, NEmpty, NProgress, NTag } from 'naive-ui';
 import { computed, reactive, ref } from 'vue';
 import type {
@@ -10,6 +11,7 @@ import { api } from '../../api';
 import { useAccion } from '../../composables/useAccion';
 import { textos } from '../../i18n';
 import { formatoBytes } from '../../utilidades/metricas';
+import IlustracionVacia from '../IlustracionVacia.vue';
 
 /**
  * Limpieza de disco (D37). Siempre muestra primero el análisis (categoría, archivos y bytes, y el
@@ -145,7 +147,9 @@ const motivos = computed(() =>
       </div>
 
       <template v-if="resumen">
-        <NEmpty v-if="categorias.length === 0" :description="t.vacio" class="vacio" />
+        <NEmpty v-if="categorias.length === 0" :description="t.vacio" class="vacio">
+          <template #icon><IlustracionVacia :icono="CheckmarkCircleOutline" pequena /></template>
+        </NEmpty>
         <ul v-else class="lista">
           <li v-for="c in categorias" :key="c.categoria" class="categoria">
             <div class="fila">

@@ -4833,7 +4833,7 @@ export const fr: Textos = {
         alta: 'Haute',
       },
       ayuda:
-        'Enregistrez tout l’écran, une fenêtre ou une zone dans une vidéo WebM. Tout se passe sur cet ordinateur : rien n’est envoyé à un service. Rien n’est enregistré sans votre confirmation.',
+        'Enregistrez tout l’écran, une fenêtre ou une zone dans une vidéo WebM ou MP4. Tout se passe sur cet ordinateur : rien n’est envoyé à un service. Rien n’est enregistré sans votre confirmation.',
       noDisponible: 'Cet ordinateur ne permet pas d’enregistrer l’écran pour le moment.',
       queGrabar: 'Que enregistrer',
       pantalla: 'Écran entier',
@@ -5279,7 +5279,8 @@ export const fr: Textos = {
       nombrePegada: 'Image collée',
       nombreCaptura: 'Capture d’écran',
       idiomas: 'Langues du texte (jusqu’à trois)',
-      sinIdiomas: 'Installez au moins une langue, plus bas, pour pouvoir lire.',
+      sinIdiomas:
+        'Installez au moins une langue (plus haut, dans « Données de langue ») pour pouvoir lire.',
       leer: 'Lire le texte',
       leyendo: 'Lecture…',
       cancelar: 'Annuler',
@@ -5292,7 +5293,7 @@ export const fr: Textos = {
       copiado: 'Texte copié.',
       guardar: 'Enregistrer en .txt…',
       guardado: 'Enregistré dans {ruta}.',
-      datosTitulo: 'Données de langue (facultatives)',
+      datosTitulo: 'Données de langue (installez-en au moins une)',
       datosAyuda:
         'Chaque langue est un petit téléchargement facultatif, vérifié avec l’empreinte publiée par sa source officielle. Rien n’est téléchargé sans votre demande.',
     },

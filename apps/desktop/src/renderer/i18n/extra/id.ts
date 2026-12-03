@@ -1234,7 +1234,7 @@ export const idExtra: TextosParciales = {
         alta: 'Tinggi',
       },
       ayuda:
-        'Rekam layar penuh, satu jendela, atau satu area ke video WebM. Semuanya terjadi di komputer ini: tidak ada yang diunggah ke layanan mana pun. Tidak ada yang direkam tanpa konfirmasi Anda.',
+        'Rekam layar penuh, satu jendela, atau satu area ke video WebM atau MP4. Semuanya terjadi di komputer ini: tidak ada yang diunggah ke layanan mana pun. Tidak ada yang direkam tanpa konfirmasi Anda.',
       noDisponible: 'Komputer ini saat ini tidak mengizinkan perekaman layar.',
       queGrabar: 'Apa yang direkam',
       pantalla: 'Layar penuh',
@@ -1779,7 +1779,7 @@ export const idExtra: TextosParciales = {
       nombrePegada: 'Gambar yang ditempel',
       nombreCaptura: 'Tangkapan layar',
       idiomas: 'Bahasa teks (maksimal tiga)',
-      sinIdiomas: 'Pasang setidaknya satu bahasa di bawah untuk dapat membaca.',
+      sinIdiomas: 'Pasang setidaknya satu bahasa (di “Data bahasa”, di atas) untuk dapat membaca.',
       leer: 'Baca teks',
       leyendo: 'Membaca…',
       cancelar: 'Batal',
@@ -1792,7 +1792,7 @@ export const idExtra: TextosParciales = {
       copiado: 'Teks disalin.',
       guardar: 'Simpan sebagai .txt…',
       guardado: 'Disimpan di {ruta}.',
-      datosTitulo: 'Data bahasa (opsional)',
+      datosTitulo: 'Data bahasa (pasang minimal satu)',
       datosAyuda:
         'Setiap bahasa adalah unduhan kecil opsional yang diperiksa dengan checksum yang dipublikasikan sumber resminya. Tidak ada yang diunduh kecuali Anda memintanya.',
     },

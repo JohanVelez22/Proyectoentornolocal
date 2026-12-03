@@ -120,7 +120,7 @@ export const terminalRemotaUk: TextosTerminalRemota = {
       cerrado: 'Відключено',
     },
     grabar: 'Записати',
-    detener: 'Зупинити',
+    detener: 'Зупинити запис',
     grabando: 'Триває запис',
     buscar: 'Знайти',
     buscarPlaceholder: 'Пошук у терміналі',

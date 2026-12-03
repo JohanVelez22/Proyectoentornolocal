@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { ArchiveOutline } from '@vicons/ionicons5';
 import { NButton, NCard, NEmpty, NFormItem, NInput, NModal, useDialog, useMessage } from 'naive-ui';
 import { computed, reactive, ref, watch } from 'vue';
 import type { ClaveRapida, RespaldoIni } from '../../shared/api';
@@ -6,6 +7,7 @@ import { api } from '../api';
 import { useAccion } from '../composables/useAccion';
 import { textos } from '../i18n';
 import VistaDiff from './VistaDiff.vue';
+import IlustracionVacia from './IlustracionVacia.vue';
 
 /**
  * Editor del php.ini de una rama: valores rápidos (se aplican al borrador), texto completo, diff
@@ -166,7 +168,9 @@ const fecha = (iso: string): string => new Date(iso).toLocaleString();
     </NCard>
 
     <NCard size="small" :title="t.respaldosTitulo">
-      <NEmpty v-if="respaldos.length === 0" :description="t.sinRespaldos" size="small" />
+      <NEmpty v-if="respaldos.length === 0" :description="t.sinRespaldos" size="small">
+        <template #icon><IlustracionVacia :icono="ArchiveOutline" pequena /></template>
+      </NEmpty>
       <ul v-else class="respaldos">
         <li v-for="r in respaldos" :key="r.nombre">
           <span class="mono">{{ r.nombre }}</span>

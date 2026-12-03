@@ -25,7 +25,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import type { InfoPreprocesado } from '../../../shared/ocrPreprocesado';
 import { api } from '../../api';
 import { useAccion } from '../../composables/useAccion';
-import { textos } from '../../i18n';
+import { formatearDecimal, textos } from '../../i18n';
 import { rellenar } from '../../utilidades/equipo';
 import { abrirBitmapVerificado } from '../../utilidades/imagenCanvas';
 import { nombreIdioma } from '../../utilidades/nombresIdioma';
@@ -463,7 +463,7 @@ onBeforeUnmount(() => {
 
 <template>
   <div class="herr">
-    <p class="herr-tenue">{{ t.ayuda }}</p>
+    <p class="herr-tenue ayuda">{{ t.ayuda }}</p>
 
     <div
       class="zona"
@@ -541,7 +541,7 @@ onBeforeUnmount(() => {
         {{ nombreIdioma(i.id, interfaz) }}
       </NCheckbox>
     </div>
-    <p v-else class="aviso-local" data-testid="ocr-sin-idiomas">{{ t.sinIdiomas }}</p>
+    <p v-else-if="estado" class="aviso-local" data-testid="ocr-sin-idiomas">{{ t.sinIdiomas }}</p>
 
     <div class="opciones">
       <NCheckbox v-model:checked="prefs.preprocesar" data-testid="ocr-preprocesar">
@@ -618,7 +618,7 @@ onBeforeUnmount(() => {
         {{
           rellenar(t.info, {
             confianza: Math.round(resultado.confianza),
-            segundos: resultado.segundos.toFixed(1),
+            segundos: formatearDecimal(resultado.segundos, 1),
           })
         }}
         <template v-if="resultado.corregido"> · {{ t.corregido }}</template>
@@ -705,25 +705,43 @@ onBeforeUnmount(() => {
       />
     </div>
 
-    <h3 class="titulo">{{ t.datosTitulo }}</h3>
-    <p class="herr-tenue">{{ t.datosAyuda }}</p>
-    <div v-if="estado" class="lista-motores">
-      <MotorLocal
-        v-for="i in estado.idiomas"
-        :key="i.id"
-        servicio="ocrdatos"
-        :nombre="nombreIdioma(i.id, interfaz)"
-        :bytes="i.bytes"
-        :instalado="i.instalado"
-        :ocupado="ocupado('inst-' + i.id)"
-        @instalar="instalar(i.id)"
-        @quitar="quitar(i.id)"
-      />
-    </div>
+    <!-- Sin ningún idioma no se puede leer: este paso va primero (como en Voz a texto). -->
+    <section
+      class="datos-idioma"
+      :class="{ primero: estado && !instalados.length }"
+      data-testid="ocr-datos-idioma"
+    >
+      <h3 class="titulo">{{ t.datosTitulo }}</h3>
+      <p class="herr-tenue">{{ t.datosAyuda }}</p>
+      <div v-if="estado" class="lista-motores">
+        <MotorLocal
+          v-for="i in estado.idiomas"
+          :key="i.id"
+          servicio="ocrdatos"
+          :nombre="nombreIdioma(i.id, interfaz)"
+          :bytes="i.bytes"
+          :instalado="i.instalado"
+          :ocupado="ocupado('inst-' + i.id)"
+          @instalar="instalar(i.id)"
+          @quitar="quitar(i.id)"
+        />
+      </div>
+    </section>
   </div>
 </template>
 
 <style scoped>
+.ayuda {
+  order: -2;
+}
+.datos-idioma {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wc-esp-3);
+}
+.datos-idioma.primero {
+  order: -1;
+}
 .zona {
   display: flex;
   align-items: center;

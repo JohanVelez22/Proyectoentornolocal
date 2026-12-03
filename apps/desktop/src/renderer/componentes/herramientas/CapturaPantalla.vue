@@ -2,6 +2,7 @@
 import { Expand, Images, Scan } from '@vicons/ionicons5';
 import { NButton, NIcon, NTabPane, NTabs, useMessage } from 'naive-ui';
 import { defineAsyncComponent, onBeforeUnmount, onMounted, ref, type Component } from 'vue';
+import { useRouter } from 'vue-router';
 import type { EstadoCapturaUi, ModoCaptura } from '../../../shared/api';
 import { api } from '../../api';
 import { useAccion } from '../../composables/useAccion';
@@ -17,6 +18,11 @@ const PanelGrabacion = defineAsyncComponent(() => import('./PanelGrabacion.vue')
 const t = textos.captura.panel;
 const { ejecutar, ocupado } = useAccion();
 const message = useMessage();
+const router = useRouter();
+/** La tarjeta de Captura en Ajustes (donde se activa el atajo global). */
+const irAAjustes = (): void => {
+  void router.push({ name: 'ajustes', query: { foco: 'captura' } });
+};
 const estado = ref<EstadoCapturaUi | null>(null);
 const pestana = ref<'captura' | 'grabacion'>('captura');
 
@@ -125,12 +131,15 @@ async function capturar(modo: ModoCaptura): Promise<void> {
           }}</NButton>
         </div>
         <p v-if="estado && !estado.sistema.disponible" class="herr-tenue">{{ t.noDisponible }}</p>
-        <p v-else-if="estado" class="herr-tenue">
-          {{
-            estado.atajoActivo && estado.config.atajo
-              ? t.atajoActivo(estado.config.atajo)
-              : t.atajoInactivo
-          }}
+        <p v-else-if="estado && estado.atajoActivo && estado.config.atajo" class="herr-tenue">
+          {{ t.atajoActivo(estado.config.atajo) }}
+        </p>
+        <!-- «Se activa en Ajustes»: con un acceso que lleva a esa tarjeta exacta. -->
+        <p v-else-if="estado" class="herr-tenue atajo-inactivo">
+          {{ t.atajoInactivo }}
+          <NButton text type="primary" data-ir-ajustes-captura @click="irAAjustes">{{
+            textos.acciones.irA(textos.nav.ajustes)
+          }}</NButton>
         </p>
       </div>
     </NTabPane>

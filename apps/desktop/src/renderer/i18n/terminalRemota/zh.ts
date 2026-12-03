@@ -106,7 +106,7 @@ export const terminalRemotaZh: TextosTerminalRemota = {
       cerrado: '已断开',
     },
     grabar: '录制',
-    detener: '停止',
+    detener: '停止录制',
     grabando: '正在录制',
     buscar: '搜索',
     buscarPlaceholder: '在终端中搜索',

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { FolderOpen, Refresh } from '@vicons/ionicons5';
+import { DocumentTextOutline, FolderOpen, Refresh } from '@vicons/ionicons5';
 import { NButton, NEmpty, NIcon, NModal, NSpin, type SelectOption } from 'naive-ui';
 import Desplegable from './Desplegable.vue';
 import { computed, ref, watch } from 'vue';
@@ -8,6 +8,7 @@ import { api } from '../api';
 import { useAccion } from '../composables/useAccion';
 import { textos } from '../i18n';
 import PanelProgreso from './PanelProgreso.vue';
+import IlustracionVacia from './IlustracionVacia.vue';
 
 /**
  * Registros de un proyecto (Nginx del sitio, laravel.log, procesos y túnel), por id de fuente:
@@ -72,7 +73,9 @@ function abrirCarpeta(): void {
     @update:show="(v: boolean) => !v && emit('cerrar')"
   >
     <NSpin :show="cargando">
-      <NEmpty v-if="!cargando && !fuentes.length" :description="t.ninguna" class="vacio" />
+      <NEmpty v-if="!cargando && !fuentes.length" :description="t.ninguna" class="vacio">
+        <template #icon><IlustracionVacia :icono="DocumentTextOutline" pequena /></template>
+      </NEmpty>
       <div v-else class="visor">
         <div class="barra">
           <Desplegable

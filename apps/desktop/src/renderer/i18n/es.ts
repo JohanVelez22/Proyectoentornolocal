@@ -4706,7 +4706,7 @@ export const es = {
         alta: 'Alta',
       },
       ayuda:
-        'Grabe la pantalla completa, una ventana o un área en un vídeo WebM. Todo ocurre en este equipo: nada se sube a ningún servicio. Nunca se graba sin que usted lo confirme.',
+        'Grabe la pantalla completa, una ventana o un área en un vídeo WebM o MP4. Todo ocurre en este equipo: nada se sube a ningún servicio. Nunca se graba sin que usted lo confirme.',
       noDisponible: 'Este equipo no permite grabar la pantalla ahora mismo.',
       queGrabar: 'Qué grabar',
       pantalla: 'Pantalla completa',
@@ -5149,7 +5149,7 @@ export const es = {
       nombrePegada: 'Imagen pegada',
       nombreCaptura: 'Captura de pantalla',
       idiomas: 'Idiomas del texto (hasta tres)',
-      sinIdiomas: 'Instale al menos un idioma, más abajo, para poder leer.',
+      sinIdiomas: 'Instale al menos un idioma (en «Datos de idioma», arriba) para poder leer.',
       leer: 'Leer texto',
       leyendo: 'Leyendo…',
       cancelar: 'Cancelar',
@@ -5162,7 +5162,7 @@ export const es = {
       copiado: 'Texto copiado.',
       guardar: 'Guardar como .txt…',
       guardado: 'Guardado en {ruta}.',
-      datosTitulo: 'Datos de idioma (opcionales)',
+      datosTitulo: 'Datos de idioma (instale al menos uno)',
       datosAyuda:
         'Cada idioma es una descarga pequeña y opcional, comprobada con la huella que publica su fuente oficial. Nada se descarga si no lo pide.',
     },

@@ -44,7 +44,8 @@ interface Origen {
 const origen = ref<Origen | null>(null);
 /** Ruta del original en el disco (null si es una captura de pantalla). */
 const rutaOrigen = ref<string | null>(null);
-const accion = ref<Accion>('ico');
+/** Lo más habitual primero: convertir de formato (como en la descripción de la tarjeta). */
+const accion = ref<Accion>('convertir');
 const tamanos = ref<number[]>([16, 32, 48, 256]);
 const formato = ref<FormatoCompresion>('webp');
 const calidad = ref(80);
@@ -214,8 +215,32 @@ onBeforeUnmount(() => {
 <template>
   <div class="herr">
     <p class="herr-tenue">{{ t.ayuda }}</p>
+    <!-- Primero qué hacer y luego la imagen: así se ve todo lo que ofrece antes de elegir nada. -->
+    <div>
+      <div class="herr-etiqueta">{{ t.accion }}</div>
+      <!-- Dos grupos con el mismo valor: seis botones juntos no caben en el panel. -->
+      <div class="acciones">
+        <NRadioGroup v-model:value="accion" @update:value="limpiarResultado">
+          <NRadioButton value="convertir">{{ t.convertir.accion }}</NRadioButton>
+          <NRadioButton value="comprimir">{{ t.comprimir }}</NRadioButton>
+          <NRadioButton value="redimensionar">{{ t.accionRedimensionar }}</NRadioButton>
+        </NRadioGroup>
+        <NRadioGroup v-model:value="accion" @update:value="limpiarResultado">
+          <NRadioButton value="ico">{{ t.aIco }}</NRadioButton>
+          <NRadioButton value="vectorizar">{{ t.accionVectorizar }}</NRadioButton>
+          <NRadioButton value="mejorar">{{ t.accionMejorar }}</NRadioButton>
+        </NRadioGroup>
+      </div>
+    </div>
+
     <div class="herr-fila">
-      <NButton secondary :loading="ocupado('elegir')" @click="elegir">{{ t.elegir }}</NButton>
+      <NButton
+        :type="origen ? 'default' : 'primary'"
+        :secondary="!!origen"
+        :loading="ocupado('elegir')"
+        @click="elegir"
+        >{{ t.elegir }}</NButton
+      >
     </div>
 
     <template v-if="origen">
@@ -227,23 +252,6 @@ onBeforeUnmount(() => {
           <dt>{{ t.dimensiones(origen.ancho, origen.alto) }}</dt>
           <dd>{{ formatoBytes(origen.bytes.length) }}</dd>
         </dl>
-      </div>
-
-      <div>
-        <div class="herr-etiqueta">{{ t.accion }}</div>
-        <!-- Dos grupos con el mismo valor: seis botones juntos no caben en el panel. -->
-        <div class="acciones">
-          <NRadioGroup v-model:value="accion" @update:value="limpiarResultado">
-            <NRadioButton value="ico">{{ t.aIco }}</NRadioButton>
-            <NRadioButton value="convertir">{{ t.convertir.accion }}</NRadioButton>
-            <NRadioButton value="comprimir">{{ t.comprimir }}</NRadioButton>
-          </NRadioGroup>
-          <NRadioGroup v-model:value="accion" @update:value="limpiarResultado">
-            <NRadioButton value="redimensionar">{{ t.accionRedimensionar }}</NRadioButton>
-            <NRadioButton value="vectorizar">{{ t.accionVectorizar }}</NRadioButton>
-            <NRadioButton value="mejorar">{{ t.accionMejorar }}</NRadioButton>
-          </NRadioGroup>
-        </div>
       </div>
 
       <div v-if="accion === 'ico'">

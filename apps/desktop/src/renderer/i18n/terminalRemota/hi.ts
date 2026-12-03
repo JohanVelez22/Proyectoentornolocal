@@ -113,7 +113,7 @@ export const terminalRemotaHi: TextosTerminalRemota = {
       cerrado: 'डिस्कनेक्टेड',
     },
     grabar: 'रिकॉर्ड करें',
-    detener: 'रोकें',
+    detener: 'रिकॉर्डिंग रोकें',
     grabando: 'रिकॉर्ड हो रहा है',
     buscar: 'खोजें',
     buscarPlaceholder: 'टर्मिनल में खोजें',

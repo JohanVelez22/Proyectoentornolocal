@@ -114,7 +114,7 @@ export const terminalRemotaKo: TextosTerminalRemota = {
       cerrado: '연결 끊김',
     },
     grabar: '녹화',
-    detener: '중지',
+    detener: '녹화 중지',
     grabando: '녹화 중',
     buscar: '검색',
     buscarPlaceholder: '터미널에서 검색',

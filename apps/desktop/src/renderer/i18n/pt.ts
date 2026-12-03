@@ -4711,7 +4711,7 @@ export const pt: Textos = {
         alta: 'Alta',
       },
       ayuda:
-        'Grave a tela inteira, uma janela ou uma área em um vídeo WebM. Tudo acontece neste computador: nada é enviado a nenhum serviço. Nada é gravado sem a sua confirmação.',
+        'Grave a tela inteira, uma janela ou uma área em um vídeo WebM ou MP4. Tudo acontece neste computador: nada é enviado a nenhum serviço. Nada é gravado sem a sua confirmação.',
       noDisponible: 'Este computador não permite gravar a tela agora.',
       queGrabar: 'O que gravar',
       pantalla: 'Tela inteira',
@@ -5152,7 +5152,7 @@ export const pt: Textos = {
       nombrePegada: 'Imagem colada',
       nombreCaptura: 'Captura de tela',
       idiomas: 'Idiomas do texto (até três)',
-      sinIdiomas: 'Instale pelo menos um idioma, abaixo, para poder ler.',
+      sinIdiomas: 'Instale pelo menos um idioma (em «Dados de idioma», acima) para poder ler.',
       leer: 'Ler texto',
       leyendo: 'Lendo…',
       cancelar: 'Cancelar',
@@ -5165,7 +5165,7 @@ export const pt: Textos = {
       copiado: 'Texto copiado.',
       guardar: 'Salvar como .txt…',
       guardado: 'Salvo em {ruta}.',
-      datosTitulo: 'Dados de idioma (opcionais)',
+      datosTitulo: 'Dados de idioma (instale pelo menos um)',
       datosAyuda:
         'Cada idioma é um download pequeno e opcional, verificado com o hash publicado pela fonte oficial. Nada é baixado sem você pedir.',
     },

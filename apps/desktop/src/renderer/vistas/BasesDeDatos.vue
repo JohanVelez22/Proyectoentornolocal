@@ -628,7 +628,10 @@ const textoSinMotor = computed(() =>
       <!-- Lista de bases -->
       <section v-else class="tabla-bloque" :aria-busy="cargandoBases">
         <header class="tabla-cabeza">
-          <span class="total">{{ bases ? t.total(bases.length) : t.cargando }}</span>
+          <!-- Con error no se dice «Cargando…»: el aviso de abajo explica qué pasa. -->
+          <span class="total">{{
+            bases ? t.total(bases.length) : errorBases ? '' : t.cargando
+          }}</span>
           <NTooltip>
             <template #trigger>
               <NButton

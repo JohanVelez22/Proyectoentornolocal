@@ -117,7 +117,7 @@ export const terminalRemotaId: TextosTerminalRemota = {
       cerrado: 'Terputus',
     },
     grabar: 'Rekam',
-    detener: 'Hentikan',
+    detener: 'Hentikan rekaman',
     grabando: 'Merekam',
     buscar: 'Cari',
     buscarPlaceholder: 'Cari di terminal',

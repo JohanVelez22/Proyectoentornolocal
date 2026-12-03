@@ -4667,7 +4667,7 @@ export const en: Textos = {
         alta: 'High',
       },
       ayuda:
-        'Record the full screen, a window or an area into a WebM video. Everything happens on this computer: nothing is uploaded to any service. Nothing is ever recorded unless you confirm it.',
+        'Record the full screen, a window or an area into a WebM or MP4 video. Everything happens on this computer: nothing is uploaded to any service. Nothing is ever recorded unless you confirm it.',
       noDisponible: 'This computer does not allow recording the screen right now.',
       queGrabar: 'What to record',
       pantalla: 'Full screen',
@@ -5109,7 +5109,7 @@ export const en: Textos = {
       nombrePegada: 'Pasted image',
       nombreCaptura: 'Screenshot',
       idiomas: 'Languages of the text (up to three)',
-      sinIdiomas: 'Install at least one language, below, to be able to read.',
+      sinIdiomas: 'Install at least one language (in “Language data”, above) to be able to read.',
       leer: 'Read text',
       leyendo: 'Reading…',
       cancelar: 'Cancel',
@@ -5122,7 +5122,7 @@ export const en: Textos = {
       copiado: 'Text copied.',
       guardar: 'Save as .txt…',
       guardado: 'Saved to {ruta}.',
-      datosTitulo: 'Language data (optional)',
+      datosTitulo: 'Language data (install at least one)',
       datosAyuda:
         'Each language is a small, optional download, checked against the checksum its official source publishes. Nothing is downloaded unless you ask.',
     },

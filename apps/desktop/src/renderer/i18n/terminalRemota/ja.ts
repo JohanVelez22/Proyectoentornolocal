@@ -115,7 +115,7 @@ export const terminalRemotaJa: TextosTerminalRemota = {
       cerrado: '切断済み',
     },
     grabar: '録画',
-    detener: '停止',
+    detener: '録画を停止',
     grabando: '録画中',
     buscar: '検索',
     buscarPlaceholder: 'ターミナル内を検索',

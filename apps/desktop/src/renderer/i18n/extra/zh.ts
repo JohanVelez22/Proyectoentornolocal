@@ -1079,7 +1079,7 @@ export const zhExtra: TextosParciales = {
         alta: '高',
       },
       ayuda:
-        '将整个屏幕、某个窗口或某个区域录制为 WebM 视频。一切都在本机完成，不会上传到任何服务。未经您确认，绝不会开始录制。',
+        '将整个屏幕、某个窗口或某个区域录制为 WebM 或 MP4 视频。一切都在本机完成，不会上传到任何服务。未经您确认，绝不会开始录制。',
       noDisponible: '此电脑目前不允许录制屏幕。',
       queGrabar: '录制内容',
       pantalla: '整个屏幕',
@@ -1597,7 +1597,7 @@ export const zhExtra: TextosParciales = {
       nombrePegada: '已粘贴的图片',
       nombreCaptura: '屏幕截图',
       idiomas: '文字语言（最多三种）',
-      sinIdiomas: '请先在下方安装至少一种语言才能读取。',
+      sinIdiomas: '请先在上方“语言数据”中安装至少一种语言才能读取。',
       leer: '读取文字',
       leyendo: '正在读取…',
       cancelar: '取消',
@@ -1609,7 +1609,7 @@ export const zhExtra: TextosParciales = {
       copiado: '文字已复制。',
       guardar: '另存为 .txt…',
       guardado: '已保存到 {ruta}。',
-      datosTitulo: '语言数据（可选）',
+      datosTitulo: '语言数据（至少安装一种）',
       datosAyuda:
         '每种语言都是一个可选的小型下载，并用官方来源公布的校验值验证。您不主动要求就不会下载任何内容。',
     },

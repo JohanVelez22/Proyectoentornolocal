@@ -20,10 +20,12 @@ import {
   useDialog,
   useMessage,
 } from 'naive-ui';
+import { ServerOutline } from '@vicons/ionicons5';
 import { computed, onMounted, reactive, ref } from 'vue';
 import type { HostGuardado, MetodoAuthSsh, ProtocoloTerminal, SesionPutty } from '@pel/core';
 import { api } from '../../../api';
 import Desplegable from '../../Desplegable.vue';
+import IlustracionVacia from '../../IlustracionVacia.vue';
 import { textos } from '../../../i18n';
 import { mensajeDeError } from '../../../utilidades/errores';
 import { PUERTO_POR_DEFECTO } from '../../../utilidades/terminalRemota';
@@ -341,7 +343,9 @@ const opcionesAgente = computed(() => [
           {{ t.importarPutty }}
         </NButton>
       </div>
-      <NEmpty v-if="!hosts.length" :description="t.sinGuardados" size="small" />
+      <NEmpty v-if="!hosts.length" :description="t.sinGuardados" size="small">
+        <template #icon><IlustracionVacia :icono="ServerOutline" pequena /></template>
+      </NEmpty>
       <ul v-else class="lista">
         <li v-for="h in hosts" :key="h.id" class="fila" :class="{ elegido: form.id === h.id }">
           <button type="button" class="datos" @click="editar(h)">
@@ -400,6 +404,7 @@ const opcionesAgente = computed(() => [
             :min="1"
             :max="65535"
             :show-button="false"
+            class="herr-mono"
             data-testid="tr-puerto"
           />
         </label>
@@ -440,13 +445,16 @@ const opcionesAgente = computed(() => [
           <p v-else-if="hayGuardada" class="herr-tenue" data-testid="tr-guardada-no-aplica">
             {{ t.guardadaNoAplica(destinoOriginal) }}
           </p>
+          <!-- La condición va en texto legible, no en la etiqueta atenuada de una casilla deshabilitada. -->
           <NCheckbox
-            v-if="!guardadaAplica"
+            v-if="!guardadaAplica && form.id && mismoDestino"
             v-model:checked="form.recordar"
-            :disabled="!form.id || !mismoDestino"
           >
-            {{ form.id && mismoDestino ? t.recordar : t.recordarSoloGuardado }}
+            {{ t.recordar }}
           </NCheckbox>
+          <p v-else-if="!guardadaAplica" class="herr-tenue" data-testid="tr-recordar-solo-guardado">
+            {{ t.recordarSoloGuardado }}
+          </p>
         </template>
         <template v-else-if="form.auth === 'clave'">
           <div>

@@ -117,7 +117,7 @@ export const terminalRemotaTr: TextosTerminalRemota = {
       cerrado: 'Bağlantı kesildi',
     },
     grabar: 'Kayda al',
-    detener: 'Durdur',
+    detener: 'Kaydı durdur',
     grabando: 'Kayıt alınıyor',
     buscar: 'Ara',
     buscarPlaceholder: 'Terminalde ara',

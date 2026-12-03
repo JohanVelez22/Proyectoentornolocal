@@ -1284,7 +1284,7 @@ export const plExtra: TextosParciales = {
         alta: 'Wysoka',
       },
       ayuda:
-        'Nagrywaj cały ekran, okno lub obszar do wideo WebM. Wszystko dzieje się na tym komputerze: nic nie jest wysyłane do żadnej usługi. Nic nie jest nagrywane bez Twojego potwierdzenia.',
+        'Nagrywaj cały ekran, okno lub obszar do wideo WebM lub MP4. Wszystko dzieje się na tym komputerze: nic nie jest wysyłane do żadnej usługi. Nic nie jest nagrywane bez Twojego potwierdzenia.',
       noDisponible: 'Ten komputer obecnie nie pozwala na nagrywanie ekranu.',
       queGrabar: 'Co nagrać',
       pantalla: 'Cały ekran',
@@ -1831,7 +1831,8 @@ export const plExtra: TextosParciales = {
       nombrePegada: 'Wklejony obraz',
       nombreCaptura: 'Zrzut ekranu',
       idiomas: 'Języki tekstu (do trzech)',
-      sinIdiomas: 'Zainstaluj poniżej co najmniej jeden język, aby móc czytać.',
+      sinIdiomas:
+        'Zainstaluj co najmniej jeden język (powyżej, w „Dane językowe”), aby móc czytać.',
       leer: 'Odczytaj tekst',
       leyendo: 'Odczytywanie…',
       cancelar: 'Anuluj',
@@ -1844,7 +1845,7 @@ export const plExtra: TextosParciales = {
       copiado: 'Skopiowano tekst.',
       guardar: 'Zapisz jako .txt…',
       guardado: 'Zapisano w {ruta}.',
-      datosTitulo: 'Dane językowe (opcjonalne)',
+      datosTitulo: 'Dane językowe (zainstaluj co najmniej jeden)',
       datosAyuda:
         'Każdy język to małe, opcjonalne pobranie, sprawdzane sumą kontrolną publikowaną przez oficjalne źródło. Nic nie jest pobierane bez Twojej prośby.',
     },

@@ -1214,7 +1214,7 @@ export const koExtra: TextosParciales = {
         alta: '높음',
       },
       ayuda:
-        '전체 화면, 창 또는 영역을 WebM 동영상으로 녹화합니다. 모든 작업은 이 컴퓨터에서 이루어지며 어떤 서비스에도 업로드되지 않습니다. 사용자가 확인하지 않으면 절대 녹화되지 않습니다.',
+        '전체 화면, 창 또는 영역을 WebM 또는 MP4 동영상으로 녹화합니다. 모든 작업은 이 컴퓨터에서 이루어지며 어떤 서비스에도 업로드되지 않습니다. 사용자가 확인하지 않으면 절대 녹화되지 않습니다.',
       noDisponible: '이 컴퓨터에서는 지금 화면을 녹화할 수 없습니다.',
       queGrabar: '녹화 대상',
       pantalla: '전체 화면',
@@ -1750,7 +1750,7 @@ export const koExtra: TextosParciales = {
       nombrePegada: '붙여넣은 이미지',
       nombreCaptura: '스크린샷',
       idiomas: '텍스트 언어(최대 3개)',
-      sinIdiomas: '읽으려면 아래에서 언어를 하나 이상 설치하세요.',
+      sinIdiomas: '읽으려면 위의 “언어 데이터”에서 언어를 하나 이상 설치하세요.',
       leer: '텍스트 읽기',
       leyendo: '읽는 중…',
       cancelar: '취소',
@@ -1763,7 +1763,7 @@ export const koExtra: TextosParciales = {
       copiado: '텍스트를 복사했습니다.',
       guardar: '.txt로 저장…',
       guardado: '{ruta}에 저장했습니다.',
-      datosTitulo: '언어 데이터(선택)',
+      datosTitulo: '언어 데이터(하나 이상 설치)',
       datosAyuda:
         '각 언어는 작은 선택형 다운로드이며 공식 배포처가 공개한 해시로 확인합니다. 요청하지 않으면 아무것도 내려받지 않습니다.',
     },

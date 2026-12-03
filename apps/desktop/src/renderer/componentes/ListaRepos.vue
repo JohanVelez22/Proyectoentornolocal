@@ -1,11 +1,12 @@
 <script setup lang="ts">
-import { LockClosed, Search } from '@vicons/ionicons5';
+import { GitBranchOutline, LockClosed, Search } from '@vicons/ionicons5';
 import { NAlert, NButton, NEmpty, NIcon, NInput, NSpin, NTag, NTooltip } from 'naive-ui';
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { mensajeDeError } from '../composables/useAccion';
 import { formatearFecha, textos } from '../i18n';
 import { useProyectos } from '../stores/proyectos';
 import type { RepoConMarca } from '../utilidades/proyectos';
+import IlustracionVacia from './IlustracionVacia.vue';
 
 /** Repos de GitHub del usuario (propios, de colaborador y de organizaciones), con buscador. */
 defineProps<{ seleccionado: string | null }>();
@@ -94,7 +95,9 @@ const fecha = (iso: string): string => formatearFecha(iso, { dateStyle: 'medium'
         size="small"
         :description="t.sinRepos"
         class="vacio"
-      />
+      >
+        <template #icon><IlustracionVacia :icono="GitBranchOutline" pequena /></template>
+      </NEmpty>
     </NSpin>
     <NButton
       v-if="proyectos.hayMasRepos"

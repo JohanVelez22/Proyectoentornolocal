@@ -89,7 +89,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', alPulsar, true));
 </script>
 
 <template>
-  <section id="ajustes-captura" class="seccion-ajustes">
+  <section id="ajustes-captura" class="seccion-ajustes" data-foco="captura">
     <NCard size="small" class="tarjeta">
       <template #header><TituloSeccion :icono="CameraOutline" :texto="t.titulo" /></template>
       <p class="ayuda-tarjeta">{{ t.descripcion }}</p>

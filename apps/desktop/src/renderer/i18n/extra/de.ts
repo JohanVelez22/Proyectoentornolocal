@@ -1343,7 +1343,7 @@ export const deExtra: TextosParciales = {
         alta: 'Hoch',
       },
       ayuda:
-        'Nehmen Sie den ganzen Bildschirm, ein Fenster oder einen Bereich als WebM-Video auf. Alles geschieht auf diesem Computer: Nichts wird an einen Dienst gesendet. Ohne Ihre Bestätigung wird nie etwas aufgenommen.',
+        'Nehmen Sie den ganzen Bildschirm, ein Fenster oder einen Bereich als WebM- oder MP4-Video auf. Alles geschieht auf diesem Computer: Nichts wird an einen Dienst gesendet. Ohne Ihre Bestätigung wird nie etwas aufgenommen.',
       noDisponible: 'Dieser Computer erlaubt gerade keine Bildschirmaufnahme.',
       queGrabar: 'Was aufnehmen',
       pantalla: 'Ganzer Bildschirm',
@@ -1895,7 +1895,8 @@ export const deExtra: TextosParciales = {
       nombrePegada: 'Eingefügtes Bild',
       nombreCaptura: 'Screenshot',
       idiomas: 'Sprachen des Textes (bis zu drei)',
-      sinIdiomas: 'Installieren Sie unten mindestens eine Sprache, um lesen zu können.',
+      sinIdiomas:
+        'Installieren Sie mindestens eine Sprache (oben unter „Sprachdaten“), um lesen zu können.',
       leer: 'Text lesen',
       leyendo: 'Wird gelesen…',
       cancelar: 'Abbrechen',
@@ -1908,7 +1909,7 @@ export const deExtra: TextosParciales = {
       copiado: 'Text kopiert.',
       guardar: 'Als .txt speichern…',
       guardado: 'Gespeichert unter {ruta}.',
-      datosTitulo: 'Sprachdaten (optional)',
+      datosTitulo: 'Sprachdaten (mindestens eine installieren)',
       datosAyuda:
         'Jede Sprache ist ein kleiner, optionaler Download, der mit der von der offiziellen Quelle veröffentlichten Prüfsumme geprüft wird. Ohne Ihre Anforderung wird nichts geladen.',
     },

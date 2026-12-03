@@ -120,7 +120,7 @@ export const terminalRemotaDe: TextosTerminalRemota = {
       cerrado: 'Getrennt',
     },
     grabar: 'Aufzeichnen',
-    detener: 'Stoppen',
+    detener: 'Aufnahme stoppen',
     grabando: 'Aufzeichnung läuft',
     buscar: 'Suchen',
     buscarPlaceholder: 'Im Terminal suchen',

@@ -9,6 +9,7 @@ import { idioma, textos } from '../../i18n';
 import AvisoServidorEjemplo from './AvisoServidorEjemplo.vue';
 import { mensajeDeError } from '../../utilidades/errores';
 import { peticionDeCodigo, peticionDeMetodo, tienePrueba } from '../../utilidades/ejemplosHttp';
+import IlustracionVacia from '../IlustracionVacia.vue';
 import {
   contenidoHttp,
   FAMILIAS,
@@ -216,7 +217,9 @@ const total = computed(() =>
       </details>
     </template>
 
-    <NEmpty v-if="total === 0" :description="t.vacio" />
+    <NEmpty v-if="total === 0" :description="t.vacio">
+      <template #icon><IlustracionVacia :icono="Search" pequena /></template>
+    </NEmpty>
   </div>
 </template>
 

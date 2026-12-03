@@ -118,7 +118,7 @@ export const terminalRemotaIt: TextosTerminalRemota = {
       cerrado: 'Disconnesso',
     },
     grabar: 'Registra',
-    detener: 'Ferma',
+    detener: 'Ferma la registrazione',
     grabando: 'Registrazione in corso',
     buscar: 'Cerca',
     buscarPlaceholder: 'Cerca nel terminale',

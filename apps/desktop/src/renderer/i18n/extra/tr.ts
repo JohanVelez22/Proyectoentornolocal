@@ -1234,7 +1234,7 @@ export const trExtra: TextosParciales = {
         alta: 'Yüksek',
       },
       ayuda:
-        'Tam ekranı, bir pencereyi veya bir alanı WebM videosuna kaydedin. Her şey bu bilgisayarda olur: hiçbir hizmete bir şey yüklenmez. Siz onaylamadan hiçbir zaman kayıt yapılmaz.',
+        'Tam ekranı, bir pencereyi veya bir alanı WebM veya MP4 videosuna kaydedin. Her şey bu bilgisayarda olur: hiçbir hizmete bir şey yüklenmez. Siz onaylamadan hiçbir zaman kayıt yapılmaz.',
       noDisponible: 'Bu bilgisayar şu anda ekran kaydına izin vermiyor.',
       queGrabar: 'Ne kaydedilsin',
       pantalla: 'Tam ekran',
@@ -1775,7 +1775,7 @@ export const trExtra: TextosParciales = {
       nombrePegada: 'Yapıştırılan görüntü',
       nombreCaptura: 'Ekran görüntüsü',
       idiomas: 'Metnin dilleri (en fazla üç)',
-      sinIdiomas: 'Okumak için aşağıdan en az bir dil kurun.',
+      sinIdiomas: 'Okumak için yukarıdaki “Dil verileri” bölümünden en az bir dil kurun.',
       leer: 'Metni oku',
       leyendo: 'Okunuyor…',
       cancelar: 'İptal',
@@ -1788,7 +1788,7 @@ export const trExtra: TextosParciales = {
       copiado: 'Metin kopyalandı.',
       guardar: '.txt olarak kaydet…',
       guardado: '{ruta} konumuna kaydedildi.',
-      datosTitulo: 'Dil verileri (isteğe bağlı)',
+      datosTitulo: 'Dil verileri (en az birini yükleyin)',
       datosAyuda:
         'Her dil küçük, isteğe bağlı bir indirmedir ve resmî kaynağının yayımladığı sağlama toplamıyla doğrulanır. İstemezseniz hiçbir şey indirilmez.',
     },

@@ -1262,7 +1262,7 @@ export const jaExtra: TextosParciales = {
         alta: '高',
       },
       ayuda:
-        '画面全体、ウィンドウ、または領域を WebM 動画として録画します。すべてこのパソコン内で完結し、どのサービスにも送信されません。確認なしに録画が始まることはありません。',
+        '画面全体、ウィンドウ、または領域を WebM または MP4 動画として録画します。すべてこのパソコン内で完結し、どのサービスにも送信されません。確認なしに録画が始まることはありません。',
       noDisponible: 'このパソコンでは現在、画面を録画できません。',
       queGrabar: '録画する対象',
       pantalla: '画面全体',
@@ -1807,7 +1807,7 @@ export const jaExtra: TextosParciales = {
       nombrePegada: '貼り付けた画像',
       nombreCaptura: 'スクリーンショット',
       idiomas: 'テキストの言語（最大3つ）',
-      sinIdiomas: '読み取るには、下で言語を少なくとも1つインストールしてください。',
+      sinIdiomas: '読み取るには、上の「言語データ」で言語を少なくとも1つインストールしてください。',
       leer: 'テキストを読み取る',
       leyendo: '読み取り中…',
       cancelar: 'キャンセル',
@@ -1820,7 +1820,7 @@ export const jaExtra: TextosParciales = {
       copiado: 'テキストをコピーしました。',
       guardar: '.txt として保存…',
       guardado: '{ruta} に保存しました。',
-      datosTitulo: '言語データ（任意）',
+      datosTitulo: '言語データ（少なくとも 1 つインストール）',
       datosAyuda:
         '各言語は小さな任意のダウンロードで、公式配布元が公開するハッシュで検証されます。依頼しない限り何もダウンロードされません。',
     },

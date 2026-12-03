@@ -10,6 +10,8 @@ import PanelXdebugRama from '../componentes/PanelXdebugRama.vue';
 import { useAccion } from '../composables/useAccion';
 import { textos } from '../i18n';
 import EnlaceManual from '../componentes/EnlaceManual.vue';
+import IlustracionVacia from '../componentes/IlustracionVacia.vue';
+import { CodeSlashOutline } from '@vicons/ionicons5';
 
 /** PHP por versión instalada: php.ini (editor con diff y copias), extensiones y Xdebug. */
 const t = textos.php;
@@ -58,6 +60,7 @@ onMounted(() => {
     <p class="wc-descripcion-vista">{{ t.descripcion }} <EnlaceManual /></p>
     <NSkeleton v-if="ramas === null" height="120px" :sharp="false" />
     <NEmpty v-else-if="ramas.length === 0" :description="t.sinPhp">
+      <template #icon><IlustracionVacia :icono="CodeSlashOutline" pequena /></template>
       <template #extra>
         <NButton
           @click="router.push({ name: 'servicios.versiones', params: { servicio: 'php' } })"

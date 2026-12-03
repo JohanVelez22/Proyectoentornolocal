@@ -1,10 +1,12 @@
 <script setup lang="ts">
+import { Search } from '@vicons/ionicons5';
 import { NAlert, NButton, NEmpty, NInput, NSkeleton, NSwitch, NTag, useMessage } from 'naive-ui';
 import { computed, ref, watch } from 'vue';
 import type { ExtensionPhp } from '../../shared/api';
 import { api } from '../api';
 import { useAccion } from '../composables/useAccion';
 import { textos } from '../i18n';
+import IlustracionVacia from './IlustracionVacia.vue';
 
 /**
  * Extensiones de una rama de PHP: interruptor para las que trae su ext/ e "Instalar" para las de
@@ -68,7 +70,9 @@ function instalar(e: ExtensionPhp): void {
     <div v-if="lista === null" class="filas">
       <NSkeleton v-for="i in 6" :key="i" height="38px" :sharp="false" />
     </div>
-    <NEmpty v-else-if="visibles.length === 0" :description="t.vacio" size="small" />
+    <NEmpty v-else-if="visibles.length === 0" :description="t.vacio" size="small">
+      <template #icon><IlustracionVacia :icono="Search" pequena /></template>
+    </NEmpty>
     <ul v-else class="filas">
       <li v-for="e in visibles" :key="e.nombre" class="fila">
         <span class="nombre">{{ e.nombre }}</span>

@@ -12,7 +12,7 @@ import {
   type DatosVistaPrevia,
   type ResultadoGrabacion,
 } from '../../shared/grabacion';
-import { cambiarIdioma, textos } from '../i18n';
+import { cambiarIdioma, localeIntl, textos } from '../i18n';
 import { traducirError } from '../utilidades/errores';
 import type { ResultadoIpc } from '../../shared/api';
 import { duracionDe, leerCuadros, recortar } from './edicion';
@@ -292,7 +292,7 @@ async function descartar(): Promise<void> {
       </div>
       <div>
         <dt>{{ t.tamano }}</dt>
-        <dd>{{ tamanoLegibleGrabacion(resultado.bytes) }}</dd>
+        <dd>{{ tamanoLegibleGrabacion(resultado.bytes, localeIntl) }}</dd>
       </div>
       <div>
         <dt>{{ t.formato }}</dt>
@@ -554,8 +554,15 @@ video {
 .espacio {
   flex: 1;
 }
+/* Botones, campos y listas de una fila con la misma altura (antes 34 px y 28 px). */
+.boton,
+.fila input,
+.fila select {
+  box-sizing: border-box;
+  height: 32px;
+}
 .boton {
-  padding: 8px 12px;
+  padding: 0 12px;
   border: 1px solid var(--borde);
   border-radius: 6px;
   background: var(--superficie);
@@ -614,7 +621,7 @@ video {
 }
 .fila input,
 .fila select {
-  padding: 4px 8px;
+  padding: 0 8px;
   border: 1px solid var(--borde);
   border-radius: 6px;
   background: var(--fondo);

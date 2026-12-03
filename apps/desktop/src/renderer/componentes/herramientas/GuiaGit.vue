@@ -5,6 +5,7 @@ import { computed, defineAsyncComponent, toRef } from 'vue';
 import { estadoGuia } from '../../composables/estadoGuias';
 import { useCopiar } from '../../composables/useHerramienta';
 import { idioma, textos } from '../../i18n';
+import IlustracionVacia from '../IlustracionVacia.vue';
 import {
   contenidoGit,
   filtrarTemasGit,
@@ -144,7 +145,9 @@ const temas = computed(() =>
         </div>
       </details>
 
-      <NEmpty v-if="temas.length === 0" :description="t.vacio" />
+      <NEmpty v-if="temas.length === 0" :description="t.vacio">
+        <template #icon><IlustracionVacia :icono="Search" pequena /></template>
+      </NEmpty>
     </template>
   </div>
 </template>

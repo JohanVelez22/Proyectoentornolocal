@@ -170,7 +170,8 @@ const estiloTarjeta = computed(() => {
           <li v-for="(p, i) in PASOS_RECORRIDO" :key="p.id" :class="{ activo: i === actual }" />
         </ol>
         <div class="botones">
-          <NButton quaternary size="small" @click="cerrar">{{ t.saltar }}</NButton>
+          <!-- En el último paso «Saltar» sobra: «Empezar» ya cierra. -->
+          <NButton v-if="!esUltimo" quaternary size="small" @click="cerrar">{{ t.saltar }}</NButton>
           <span class="espacio" />
           <NButton v-if="destino && !esUltimo" size="small" secondary @click="ir">
             {{ t.ir(destino.nombre) }}
@@ -183,7 +184,8 @@ const estiloTarjeta = computed(() => {
             {{ t.terminar }}
           </NButton>
         </div>
-        <p class="pista">{{ t.reabrir }}</p>
+        <!-- El último paso ya dice cómo volver a verlo: no se repite. -->
+        <p v-if="!esUltimo" class="pista">{{ t.reabrir }}</p>
       </div>
     </div>
   </Teleport>

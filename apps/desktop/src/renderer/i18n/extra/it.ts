@@ -1296,7 +1296,7 @@ export const itExtra: TextosParciales = {
         alta: 'Alta',
       },
       ayuda:
-        'Registri l’intero schermo, una finestra o un’area in un video WebM. Tutto avviene su questo computer: nulla viene inviato a un servizio. Non si registra mai nulla senza la sua conferma.',
+        'Registri l’intero schermo, una finestra o un’area in un video WebM o MP4. Tutto avviene su questo computer: nulla viene inviato a un servizio. Non si registra mai nulla senza la sua conferma.',
       noDisponible: 'Questo computer al momento non consente di registrare lo schermo.',
       queGrabar: 'Cosa registrare',
       pantalla: 'Schermo intero',
@@ -1840,7 +1840,7 @@ export const itExtra: TextosParciales = {
       nombrePegada: 'Immagine incollata',
       nombreCaptura: 'Schermata',
       idiomas: 'Lingue del testo (fino a tre)',
-      sinIdiomas: 'Installi almeno una lingua, più sotto, per poter leggere.',
+      sinIdiomas: 'Installi almeno una lingua (in «Dati di lingua», più sopra) per poter leggere.',
       leer: 'Leggi testo',
       leyendo: 'Lettura…',
       cancelar: 'Annulla',
@@ -1853,7 +1853,7 @@ export const itExtra: TextosParciales = {
       copiado: 'Testo copiato.',
       guardar: 'Salva come .txt…',
       guardado: 'Salvato in {ruta}.',
-      datosTitulo: 'Dati di lingua (facoltativi)',
+      datosTitulo: 'Dati di lingua (installi almeno una lingua)',
       datosAyuda:
         'Ogni lingua è un piccolo download facoltativo, verificato con l’impronta pubblicata dalla fonte ufficiale. Non si scarica nulla se non lo chiede.',
     },

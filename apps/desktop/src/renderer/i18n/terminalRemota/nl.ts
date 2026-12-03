@@ -120,7 +120,7 @@ export const terminalRemotaNl: TextosTerminalRemota = {
       cerrado: 'Verbroken',
     },
     grabar: 'Opnemen',
-    detener: 'Stoppen',
+    detener: 'Opname stoppen',
     grabando: 'Bezig met opnemen',
     buscar: 'Zoeken',
     buscarPlaceholder: 'Zoeken in de terminal',

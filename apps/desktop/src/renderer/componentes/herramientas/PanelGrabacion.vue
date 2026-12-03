@@ -32,6 +32,7 @@ import {
 import {
   estimacionGrabacion,
   formatearTiempo,
+  formatoDeArchivo,
   soportaMp4,
   tamanoLegibleGrabacion,
   type EstadoGrabacionUi,
@@ -41,7 +42,7 @@ import {
 } from '../../../shared/grabacion';
 import { api } from '../../api';
 import { useAccion } from '../../composables/useAccion';
-import { textos } from '../../i18n';
+import { localeIntl, textos } from '../../i18n';
 import { atajoDePulsacion } from '../../utilidades/atajo';
 import { enCurso, fuenteVigente, pngADataUrl } from '../../utilidades/grabacionUi';
 import Desplegable from '../Desplegable.vue';
@@ -249,7 +250,7 @@ const calidadNombre = (c: CalidadGrabacion): string => t.calidades[c];
                 : t.preparando
         }}</strong>
         <span class="tiempo">{{ formatearTiempo(estado.segundos) }}</span>
-        <span class="herr-tenue">{{ tamanoLegibleGrabacion(estado.bytes) }}</span>
+        <span class="herr-tenue">{{ tamanoLegibleGrabacion(estado.bytes, localeIntl) }}</span>
       </div>
       <p class="herr-tenue">
         <span v-if="estado.origen">{{ estado.origen.nombre }}</span>
@@ -299,7 +300,8 @@ const calidadNombre = (c: CalidadGrabacion): string => t.calidades[c];
       <strong>{{ estado.resultado.recuperada ? t.recuperadaTitulo : t.terminadaTitulo }}</strong>
       <p class="herr-tenue">
         {{ formatearTiempo(estado.resultado.segundos) }} ·
-        {{ tamanoLegibleGrabacion(estado.resultado.bytes) }} · WebM
+        {{ tamanoLegibleGrabacion(estado.resultado.bytes, localeIntl) }} ·
+        {{ formatoDeArchivo(estado.resultado.id) === 'mp4' ? 'MP4' : 'WebM' }}
       </p>
       <p v-if="estado.resultado.guardadoEn" class="guardada">
         {{ t.guardadaEn }} <code>{{ estado.resultado.guardadoEn }}</code>
@@ -488,7 +490,7 @@ const calidadNombre = (c: CalidadGrabacion): string => t.calidades[c];
                   estimacion.ancho,
                   estimacion.alto,
                   config.fps,
-                  tamanoLegibleGrabacion(estimacion.bytesMinuto),
+                  tamanoLegibleGrabacion(estimacion.bytesMinuto, localeIntl),
                 )
               : te.estimacionSinOrigen
           }}
@@ -734,8 +736,11 @@ const calidadNombre = (c: CalidadGrabacion): string => t.calidades[c];
 .numero {
   width: 150px;
 }
+/* Ancho fijo: si crece, la etiqueta de su fila se parte en dos líneas y la columna se desalinea. */
 .selector-corto {
-  min-width: 180px;
+  flex: none;
+  width: 240px;
+  max-width: 100%;
 }
 .con-etiqueta {
   display: inline-flex;

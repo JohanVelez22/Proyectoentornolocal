@@ -3,6 +3,7 @@
  * Reproductor de grabaciones .cast (asciicast v1, v2 y v3) con xterm: reproducir y pausar,
  * velocidad de 0,5× a 4×, saltar silencios largos y barra de progreso para saltar a un punto.
  */
+import { PlayCircleOutline } from '@vicons/ionicons5';
 import { Terminal } from '@xterm/xterm';
 import { NButton, NEmpty, NSlider, NSwitch } from 'naive-ui';
 import {
@@ -18,6 +19,7 @@ import {
 import type { CastLeido } from '@pel/core';
 import { api } from '../../../api';
 import Desplegable from '../../Desplegable.vue';
+import IlustracionVacia from '../../IlustracionVacia.vue';
 import { textos } from '../../../i18n';
 import { mensajeDeError } from '../../../utilidades/errores';
 import { MotorReproduccion } from '../../../utilidades/reproductorCast';
@@ -174,7 +176,9 @@ onBeforeUnmount(() => {
       </template>
     </div>
     <p v-if="error" class="herr-error" role="alert">{{ error }}</p>
-    <NEmpty v-if="!cast" :description="t.reproductorVacio" />
+    <NEmpty v-if="!cast" :description="t.reproductorVacio">
+      <template #icon><IlustracionVacia :icono="PlayCircleOutline" pequena /></template>
+    </NEmpty>
     <div v-show="cast" ref="contenedor" class="pantalla" data-testid="tr-pantalla" />
     <div v-if="cast" class="controles">
       <NButton

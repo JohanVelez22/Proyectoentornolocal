@@ -122,7 +122,7 @@ export const terminalRemotaPl: TextosTerminalRemota = {
       cerrado: 'Rozłączono',
     },
     grabar: 'Nagrywaj',
-    detener: 'Zatrzymaj',
+    detener: 'Zatrzymaj nagrywanie',
     grabando: 'Nagrywanie',
     buscar: 'Szukaj',
     buscarPlaceholder: 'Szukaj w terminalu',

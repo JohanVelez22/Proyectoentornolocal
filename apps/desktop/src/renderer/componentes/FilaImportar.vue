@@ -3,6 +3,7 @@ import { NCheckbox, NTag } from 'naive-ui';
 import { computed } from 'vue';
 import type { FilaImportar } from '../../shared/api';
 import { textos } from '../i18n';
+import TextoLargo from './TextoLargo.vue';
 import { estadoFila } from '../utilidades/importar';
 
 /**
@@ -48,7 +49,8 @@ const avisos = computed(() =>
           t.sitios.dominioEnUso
         }}</NTag>
       </div>
-      <code class="carpeta" :title="fila.carpeta">{{ fila.carpeta }}</code>
+      <!-- Recortada por el principio: se ve el final de la ruta, que es lo que distingue cada sitio. -->
+      <TextoLargo class="carpeta" :texto="fila.carpeta" mono por-inicio :copiable="false" />
       <div class="datos">
         <span>{{ dominio }}</span>
         <span>{{ php }}</span>
@@ -98,12 +100,9 @@ const avisos = computed(() =>
   flex-wrap: wrap;
 }
 .carpeta {
-  font-family: var(--fuente-mono);
   font-size: 12px;
   opacity: 0.76;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  min-width: 0;
 }
 .datos {
   display: flex;

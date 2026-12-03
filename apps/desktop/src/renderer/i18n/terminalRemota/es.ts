@@ -120,7 +120,7 @@ export const terminalRemotaEs = {
       cerrado: 'Desconectado',
     },
     grabar: 'Grabar',
-    detener: 'Detener',
+    detener: 'Detener grabación',
     grabando: 'Grabando',
     buscar: 'Buscar',
     buscarPlaceholder: 'Buscar en la terminal',
