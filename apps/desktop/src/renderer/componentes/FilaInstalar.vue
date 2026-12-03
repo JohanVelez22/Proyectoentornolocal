@@ -13,7 +13,7 @@ import { textos as tx } from '../i18n';
 import { useServicios, type InstalableCatalogo } from '../stores/servicios';
 import { useRouter } from 'vue-router';
 import { esServicioConVersiones, origenCatalogo, useVersiones } from '../stores/versiones';
-import { destinoVersion } from '../utilidades/foco';
+import { destinoVersion, focoInstalar } from '../utilidades/foco';
 
 const props = defineProps<{ servicio: InstalableCatalogo }>();
 
@@ -125,7 +125,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="fila">
+  <div class="fila" :data-foco="focoInstalar(servicio)">
     <div class="info">
       <strong class="nombre"><LogoTecnologia :id="servicio" />{{ textos.nombre }}</strong>
       <span class="detalle">{{ textos.detalle }}</span>

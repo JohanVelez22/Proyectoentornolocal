@@ -59,6 +59,7 @@ import InsigniaCalidad from '../componentes/InsigniaCalidad.vue';
 import SeccionLmStudio from '../componentes/SeccionLmStudio.vue';
 import { nivelPesoModelo } from '../utilidades/calidad';
 import { formatearFecha, textos } from '../i18n';
+import { destinoInstalar, destinoServicio } from '../utilidades/foco';
 import { destinoIa, PESTANAS_IA, type PestanaIa } from '../rutas';
 import { porcentaje, useIa, veredictoEspacio, type DescargaIa } from '../stores/ia';
 import { useServicios } from '../stores/servicios';
@@ -258,8 +259,9 @@ function encender(): void {
   if (ocupado('encender')) return;
   void ejecutar('encender', () => api().servicios.iniciar('ollama'));
 }
+/** Sin instalar lleva a su fila de «Instalar»; ya instalado, a su tarjeta (los dos con el halo). */
 function irAServicios(): void {
-  void router.push({ name: 'servicios' });
+  void router.push(sinInstalar.value ? destinoInstalar('ollama') : destinoServicio('ollama'));
 }
 function copiar(texto: string): void {
   void ejecutar('copiar', () => api().sistema.copiar(texto), { exito: textos.acciones.copiado });

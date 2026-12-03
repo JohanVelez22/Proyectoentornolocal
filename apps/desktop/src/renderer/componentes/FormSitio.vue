@@ -31,6 +31,7 @@ import { mensajeDeError, useAccion } from '../composables/useAccion';
 import { textos } from '../i18n';
 import { useHttps } from '../stores/https';
 import { useServicios } from '../stores/servicios';
+import { destinoInstalar } from '../utilidades/foco';
 import { useSitios } from '../stores/sitios';
 import {
   SUFIJO,
@@ -242,7 +243,7 @@ watch(
 
 function irAInstalarPhp(): void {
   emit('cerrar');
-  void router.push({ name: 'servicios' });
+  void router.push(destinoInstalar('php'));
 }
 
 async function guardar(): Promise<void> {

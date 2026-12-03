@@ -23,6 +23,7 @@ import { useAccion } from '../composables/useAccion';
 import { useFoco } from '../composables/useFoco';
 import { textos } from '../i18n';
 import { useDoctor } from '../stores/doctor';
+import { rutaConFoco } from '../utilidades/foco';
 import { textoReparacion } from '../utilidades/doctor';
 import type { AccesoDoctor } from '../utilidades/accesosDoctor';
 import { irDesde, restaurarDesplazamiento, tomarRetorno } from '../composables/origenNavegacion';
@@ -131,6 +132,10 @@ function ir(h: Hallazgo, a: AccesoDoctor): void {
     return;
   }
   void irDesde(router, d.ruta, retorno);
+}
+/** «Ir a Ajustes» del aviso de la CA: lleva a la fila de la autoridad y la resalta; «Volver» la deja como estaba. */
+function irAAjustesCa(): void {
+  void irDesde(router, rutaConFoco('ajustes', 'https:ca'), { nombre: 'doctor', datos: {} });
 }
 function copiar(comando: string): void {
   void ejecutar('copiar', () => api().sistema.copiar(comando), { exito: t.copiado });
@@ -271,7 +276,7 @@ const firefoxActivos = computed(() => conf.value?.firefox.some((p) => p.activo) 
       <NAlert v-if="conf && !conf.caCreada" type="info" :show-icon="false">
         {{ tc.sinCa }}
         <div class="sin-ca-accion">
-          <NButton size="small" type="primary" @click="router.push({ name: 'ajustes' })">
+          <NButton size="small" type="primary" @click="irAAjustesCa">
             {{ textos.acciones.irA(textos.nav.ajustes) }}
           </NButton>
         </div>

@@ -127,6 +127,8 @@ export function aplicarFoco(doc: DocumentoFoco, id: string, o: OpcionesFoco): ()
 export const focoServicio = (id: string): string => `servicio:${id}`;
 /** Servicios › «Instalar» › grupo de bases de datos. */
 export const FOCO_INSTALAR_BD = 'instalar:bd';
+/** Servicios › «Instalar» › fila del servicio (instalado o no). */
+export const focoInstalar = (id: string): string => `instalar:${id}`;
 export const focoSitio = (id: string): string => `sitio:${id}`;
 export const focoVersion = (servicio: string, version: string): string =>
   `version:${servicio}:${version}`;
@@ -135,6 +137,11 @@ export const focoBase = (motor: string, nombre: string): string => `base:${motor
 /** Servicios → tarjeta del servicio. */
 export function destinoServicio(id: string): RouteLocationRaw {
   return rutaConFoco('servicios', focoServicio(id));
+}
+
+/** Servicios → fila «Instalar» del servicio (el que falta), resaltada. */
+export function destinoInstalar(id: string): RouteLocationRaw {
+  return rutaConFoco('servicios', focoInstalar(id));
 }
 
 /** Proyectos → tarjeta del proyecto. */

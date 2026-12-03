@@ -7,6 +7,7 @@ import type { EstadoServidorWebSitio, ResultadoAplicar, Sitio } from '../../shar
 import { api } from '../api';
 import { useAccion } from '../composables/useAccion';
 import { textos } from '../i18n';
+import { destinoInstalar } from '../utilidades/foco';
 
 /**
  * Servidor web del sitio (G5b): Nginx (por omisión) o Apache detrás de Nginx, para los proyectos
@@ -144,7 +145,12 @@ function aplicar(): void {
       <template v-if="elegido === 'apache' && estado">
         <small v-if="faltaApache" class="aviso" role="note" data-testid="servidor-web-falta">
           {{ t.noInstalado }}
-          <NButton text size="tiny" type="primary" @click="router.push({ name: 'servicios' })">
+          <NButton
+            text
+            size="tiny"
+            type="primary"
+            @click="router.push(destinoInstalar('apache'))"
+          >
             {{ t.irAServicios }}
           </NButton>
         </small>

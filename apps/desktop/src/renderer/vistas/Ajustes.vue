@@ -542,7 +542,7 @@ async function aplicarPath(activar: boolean): Promise<void> {
           /></template>
           <NForm label-placement="top" :show-feedback="false">
             <NFormItem :label="th.autoridad">
-              <div class="campo">
+              <div class="campo" data-foco="https:ca">
                 <div class="fila-estado">
                   <span v-if="errores.ca && !ca" class="ayuda error">{{ errores.ca }}</span>
                   <NSkeleton v-else-if="!ca" text :width="140" />

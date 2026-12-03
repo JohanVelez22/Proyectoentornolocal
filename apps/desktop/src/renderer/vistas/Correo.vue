@@ -12,6 +12,7 @@ import { useNoLeidos } from '../composables/useNoLeidos';
 import { textos } from '../i18n';
 import { CAPTADORES_CORREO, useServicios } from '../stores/servicios';
 import { bloqueEnvCorreo } from '../utilidades/correo';
+import { destinoInstalar } from '../utilidades/foco';
 import EnlaceManual from '../componentes/EnlaceManual.vue';
 
 const t = textos.correo;
@@ -67,7 +68,7 @@ function abrir(c: EstadoCaptador): void {
   void ejecutar('buzon', () => api().sistema.abrirUrl(c.urlWeb));
 }
 function instalar(id: IdCaptador): void {
-  void router.push({ name: 'servicios.versiones', params: { servicio: id } });
+  void router.push(destinoInstalar(id));
 }
 function copiar(texto: string): void {
   void ejecutar('copiar', () => api().sistema.copiar(texto), { exito: textos.acciones.copiado });
