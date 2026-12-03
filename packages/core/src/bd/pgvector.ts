@@ -10,6 +10,7 @@ import type { Ejecutor, Lanzador } from '../plataforma/tipos';
 import type { Rutas } from '../rutas';
 import type { ProgresoInstalacion } from '../tipos';
 import { rutaWinget } from '../plataforma/winget';
+import { ARGS_WINGET_BUILDTOOLS } from '../acuerdosWinget';
 import { interpreteComandos, rutaVcvars64, rutaVswhere } from '../plataforma/win';
 
 export interface DepsPgvector {
@@ -165,24 +166,11 @@ export class InstaladorPgvector {
     }
     let codigo: number;
     try {
-      ({ codigo } = await this.lanzar(
-        winget,
-        [
-          'install',
-          '--id',
-          'Microsoft.VisualStudio.2022.BuildTools',
-          '-e',
-          '--accept-package-agreements',
-          '--accept-source-agreements',
-          '--override',
-          '--quiet --wait --add Microsoft.VisualStudio.Workload.VCTools --includeRecommended',
-        ],
-        {
-          alLinea: (l) => {
-            if (util(l) && this.permitir()) ev('compilando', 0, l);
-          },
+      ({ codigo } = await this.lanzar(winget, [...ARGS_WINGET_BUILDTOOLS], {
+        alLinea: (l) => {
+          if (util(l) && this.permitir()) ev('compilando', 0, l);
         },
-      ));
+      }));
     } catch (e) {
       if ((e as { code?: unknown } | null)?.code === 'ENOENT') {
         ev('error', 0, 'winget no está disponible en este equipo.');

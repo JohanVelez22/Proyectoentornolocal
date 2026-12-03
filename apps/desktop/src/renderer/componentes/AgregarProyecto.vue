@@ -11,9 +11,11 @@ import {
   NProgress,
   NTabPane,
   NTabs,
+  useDialog,
   useMessage,
 } from 'naive-ui';
-import { computed, ref, watch } from 'vue';
+import { ACUERDOS_WINGET_GH } from '@pel/core';
+import { computed, h, ref, watch } from 'vue';
 import { api } from '../api';
 import { mensajeDeError, useAccion } from '../composables/useAccion';
 import { textos } from '../i18n';
@@ -29,6 +31,7 @@ import {
   urlParaClonar,
   type RepoConMarca,
 } from '../utilidades/proyectos';
+import AvisoAcuerdosWinget from './AvisoAcuerdosWinget.vue';
 import ListaRepos from './ListaRepos.vue';
 import PanelProgreso from './PanelProgreso.vue';
 
@@ -51,6 +54,7 @@ const tg = t.github;
 const proyectos = useProyectos();
 const sitios = useSitios();
 const message = useMessage();
+const dialog = useDialog();
 const { ejecutar, ocupado } = useAccion();
 
 type Pestana = 'github' | 'url' | 'carpeta';
@@ -96,6 +100,19 @@ const conectado = computed(() => proyectos.conexion !== 'ninguna');
  * «Sin conexión» es engañoso (G3). Entonces se dice «Comprobando…».
  */
 const comprobando = computed(() => conectando.value && proyectos.disponibilidad === null);
+
+/** Antes de instalar GitHub CLI: los acuerdos de licencia que acepta winget y el comando exacto. */
+function pedirInstalarGh(): void {
+  dialog.warning({
+    title: tg.instalarGh,
+    content: () => h(AvisoAcuerdosWinget, { acuerdos: ACUERDOS_WINGET_GH }),
+    positiveText: tg.instalarGh,
+    negativeText: textos.acciones.cancelar,
+    onPositiveClick: () => {
+      void instalarGh();
+    },
+  });
+}
 
 async function instalarGh(): Promise<void> {
   const ok = await ejecutar('instalarGh', async () => {
@@ -293,7 +310,8 @@ function alCambiarVisible(v: boolean): void {
                 size="small"
                 type="primary"
                 :loading="ocupado('instalarGh')"
-                @click="instalarGh"
+                data-testid="instalar-gh"
+                @click="pedirInstalarGh"
               >
                 {{ ocupado('instalarGh') ? tg.instalandoGh : tg.instalarGh }}
               </NButton>

@@ -966,13 +966,19 @@ export const koExtra: TextosParciales = {
         panel: 'OmniRoute 패널 열기',
         panelAyuda:
           '패널에서 “Endpoints”로 이동해 API 키를 만들고 복사하세요. 처음에는 접속 비밀번호를 만들라고 합니다.',
-        clave: 'OmniRoute API 키(선택)',
+        clave: 'OmniRoute API 키',
         claveAyuda:
-          '다른 키와 마찬가지로 이 컴퓨터에 암호화되어 저장되며 다시 표시되지 않습니다. OmniRoute에 키가 필요 없으면 비워 두세요.',
+          '필수: OmniRoute 패널에서 만든 키를 붙여 넣으세요. 다른 키와 마찬가지로 이 컴퓨터에 암호화되어 저장되며 다시 표시되지 않습니다.',
         anadirProbar: '추가하고 연결 테스트',
         guardarProbar: '키 저장 후 테스트',
         sigueSinResponder: '확인함: {host}:{puerto}에서 여전히 응답하지 않습니다.',
         responde: '확인함: {host}:{puerto}에서 무언가가 응답합니다.',
+        claveAuto:
+          '비워 두면 WolfCore Dev가 생성한 키를 사용합니다. 패널에서 만든 다른 키를 붙여 넣을 수도 있습니다. 암호화되어 저장되며 다시 표시되지 않습니다.',
+        claveWolf:
+          'WolfCore Dev가 키 필수로 시작했습니다. 전용 키를 생성해 이 컴퓨터에 암호화하여 저장하고 공급자에 자동으로 설정합니다. 패널에서 다른 키를 만들 필요가 없습니다.',
+        ajenoSinControl:
+          'WolfCore의 제어 밖에서 실행 중입니다. 키를 요구하지 않으면 이 컴퓨터의 어떤 프로그램이든 사용할 수 있습니다.',
       },
       documentacion: '문서',
     },

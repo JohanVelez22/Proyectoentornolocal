@@ -4356,6 +4356,16 @@ export class Nucleo {
   }
 
   private omniRouteServ?: GestorOmniRoute;
+  /** Clave que exige el OmniRoute gestionado: la da el proceso principal (cifrada allí). */
+  private proveedorClaveOmniRoute: (() => Promise<string>) | null = null;
+
+  /**
+   * Fija de dónde sale la clave de OmniRoute (la genera una vez y la guarda cifrada el proceso
+   * principal). El núcleo nunca la guarda, la registra ni la emite. Solo lo llama ese proceso.
+   */
+  fijarProveedorClaveOmniRoute(fn: () => Promise<string>): void {
+    this.proveedorClaveOmniRoute = fn;
+  }
 
   /**
    * OmniRoute (G1b): detección de solo lectura y, a pedido del usuario, arranque como proceso
@@ -4390,6 +4400,15 @@ export class Nucleo {
           env,
           terminal: (await this.config.leer()).herramientas.terminal,
         }),
+      clave: async () => {
+        if (!this.proveedorClaveOmniRoute) {
+          throw new ErrorWolf(
+            'secretos.sin_cifrado',
+            'No hay dónde guardar la clave de OmniRoute: no se arranca sin clave.',
+          );
+        }
+        return this.proveedorClaveOmniRoute();
+      },
     });
     return this.omniRouteServ;
   }

@@ -57,6 +57,9 @@ export const piezasTerminalDe: TextosPiezasTerminal = {
       'Erfordert Berechtigungen (sudo): Es öffnet sich ein Terminal mit diesem Befehl, den Sie dort ausführen.',
     comandoCopiar:
       'Kopieren Sie ihn und führen Sie ihn selbst in Ihrem Terminal aus (die App führt ihn nicht aus).',
+    acuerdosWinget: (nombre: string, id: string) =>
+      `Die Lizenzvereinbarungen von ${nombre} (${id}) und der winget-Quelle werden akzeptiert.`,
+    comandoExacto: 'Genauer Befehl, der ausgeführt wird:',
     instalarAhora: 'Installieren',
     instalando: 'Wird installiert…',
     abrirTerminal: 'Terminal mit dem Befehl öffnen',

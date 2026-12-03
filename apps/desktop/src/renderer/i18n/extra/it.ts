@@ -1027,13 +1027,19 @@ export const itExtra: TextosParciales = {
         panel: 'Apri il pannello di OmniRoute',
         panelAyuda:
           'Nel pannello vai su «Endpoints», crea una chiave API e copiala. La prima volta ti chiederà di creare una password di accesso.',
-        clave: 'Chiave API di OmniRoute (facoltativa)',
+        clave: 'Chiave API di OmniRoute',
         claveAyuda:
-          'Viene salvata cifrata su questo computer, come le altre chiavi, e non viene più mostrata. Lasciala vuota se il tuo OmniRoute non richiede una chiave.',
+          'Obbligatoria: incolli la chiave creata nel pannello di OmniRoute. Viene salvata cifrata su questo computer, come le altre chiavi, e non viene più mostrata.',
         anadirProbar: 'Aggiungi e prova la connessione',
         guardarProbar: 'Salva la chiave e prova',
         sigueSinResponder: 'Verificato: continua a non rispondere su {host}:{puerto}.',
         responde: 'Verificato: qualcosa risponde su {host}:{puerto}.',
+        claveAuto:
+          'La lasci vuota per usare la chiave generata da WolfCore Dev, oppure incolli un’altra creata nel pannello. Viene salvata cifrata e non viene più mostrata.',
+        claveWolf:
+          'WolfCore Dev lo ha avviato con chiave obbligatoria: ha generato una chiave propria, la salva cifrata su questo computer e la imposta da solo nel fornitore. Non serve crearne un’altra nel pannello.',
+        ajenoSinControl:
+          'È in esecuzione senza il controllo di WolfCore; se non richiede una chiave, qualsiasi programma del suo computer può usarlo.',
       },
       documentacion: 'Documentazione',
     },

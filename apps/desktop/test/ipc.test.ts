@@ -1035,6 +1035,7 @@ describe('registrarIpc', () => {
         'ia.iniciarOmniRoute',
         'ia.detenerOmniRoute',
         'ia.terminalOmniRoute',
+        'ia.usarClaveOmniRoute',
         'ia.proveedores',
         'ia.guardarProveedor',
         'ia.borrarProveedor',
@@ -3730,7 +3731,7 @@ describe('IPC de IA en la nube', () => {
         error?: { mensaje: string; codigo?: string; datos?: Record<string, unknown> };
       };
     const ia = (crudo as unknown as { ia: Record<string, Mock> }).ia;
-    return { llamar, ia, secretos };
+    return { llamar, ia, secretos, crudo: crudo as unknown as Record<string, unknown> };
   }
 
   const PROVEEDOR = { id: 'openai', tipo: 'openai', nombre: 'OpenAI', urlBase: null, modelo: null };
@@ -3840,6 +3841,41 @@ describe('IPC de IA en la nube', () => {
     salidas.push(await llamar('ia.borrarClave', 'openai', { limpiarRespaldos: true }));
     expect(JSON.stringify(salidas)).not.toContain(CLAVE);
     expect(JSON.stringify(salidas)).not.toContain('CENTINELA');
+  });
+
+  it('OmniRoute: la clave que generó WolfCore Dev pasa al proveedor sin salir del proceso', async () => {
+    const CLAVE_OMNI = 'sk-wolfcore-CENTINELAomni0123456789abcdefghijklmnop';
+    const secretos = secretosIa(null);
+    secretos.guardadas.set('omniroute', CLAVE_OMNI);
+    const { llamar, ia, crudo } = montarIa(secretos);
+    const OMNI = {
+      id: 'omniroute',
+      tipo: 'compatible',
+      nombre: 'OmniRoute',
+      urlBase: 'http://127.0.0.1:20128/v1',
+      modelo: null,
+    };
+    const detectar = vi.fn(async () => ({ claveWolfCore: true }));
+    crudo['detectarOmniRoute'] = detectar;
+    ia['proveedor']!.mockResolvedValue(OMNI);
+    const r = await llamar('ia.usarClaveOmniRoute', 'omniroute');
+    expect(r).toEqual({ ok: true, valor: { configurada: true, final: 'mnop' } });
+    expect(secretos.guardar).toHaveBeenCalledWith('ia:omniroute', CLAVE_OMNI);
+    expect(JSON.stringify(r)).not.toContain('CENTINELA');
+
+    // Otro proveedor (otra URL) nunca recibe esa clave.
+    secretos.guardar.mockClear();
+    ia['proveedor']!.mockResolvedValueOnce({ ...OMNI, urlBase: 'https://api.example.com/v1' });
+    const otro = await llamar('ia.usarClaveOmniRoute', 'omniroute');
+    expect(otro.error?.codigo).toBe('ia.argumento_invalido');
+    // Un OmniRoute que no arrancó WolfCore Dev no exige esa clave: no se copia.
+    detectar.mockResolvedValueOnce({ claveWolfCore: false });
+    const ajeno = await llamar('ia.usarClaveOmniRoute', 'omniroute');
+    expect(ajeno.error?.codigo).toBe('ia.omniroute_no_gestionado');
+    const malo = await llamar('ia.usarClaveOmniRoute', '../x');
+    expect(malo.error?.codigo).toBe('ia.argumento_invalido');
+    expect(secretos.guardar).not.toHaveBeenCalled();
+    expect(JSON.stringify([otro, ajeno, malo])).not.toContain('CENTINELA');
   });
 
   it('la clave va del IPC al almacén; el renderer solo ve {configurada, final}', async () => {

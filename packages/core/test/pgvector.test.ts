@@ -162,8 +162,8 @@ describe('InstaladorPgvector', () => {
       '--id',
       'Microsoft.VisualStudio.2022.BuildTools',
       '-e',
-      '--accept-package-agreements',
       '--accept-source-agreements',
+      '--accept-package-agreements',
       '--override',
       '--quiet --wait --add Microsoft.VisualStudio.Workload.VCTools --includeRecommended',
     ]);

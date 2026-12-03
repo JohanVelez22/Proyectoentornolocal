@@ -3663,13 +3663,19 @@ export const es = {
         panel: 'Abrir panel de OmniRoute',
         panelAyuda:
           'En el panel, entre en «Endpoints», cree una clave de API y cópiela. La primera vez le pedirá crear una contraseña de acceso.',
-        clave: 'Clave de API de OmniRoute (opcional)',
+        clave: 'Clave de API de OmniRoute',
         claveAyuda:
-          'Se guarda cifrada en este equipo, como las demás claves, y no vuelve a mostrarse. Déjela vacía si su OmniRoute no exige clave.',
+          'Obligatoria: pegue la clave que creó en el panel de OmniRoute. Se guarda cifrada en este equipo, como las demás claves, y no vuelve a mostrarse.',
         anadirProbar: 'Añadir y probar la conexión',
         guardarProbar: 'Guardar clave y probar',
         sigueSinResponder: 'Comprobado: sigue sin responder en {host}:{puerto}.',
         responde: 'Comprobado: hay algo respondiendo en {host}:{puerto}.',
+        claveAuto:
+          'Déjela vacía para usar la clave que generó WolfCore Dev, o pegue otra creada en el panel. Se guarda cifrada y no vuelve a mostrarse.',
+        claveWolf:
+          'WolfCore Dev lo arrancó con clave obligatoria: generó una clave propia, la guarda cifrada en este equipo y la pone sola en el proveedor. No necesita crear otra en el panel.',
+        ajenoSinControl:
+          'Está en marcha sin control de WolfCore; si no exige clave, cualquier programa de su equipo puede usarlo.',
       },
       documentacion: 'Documentación',
     },

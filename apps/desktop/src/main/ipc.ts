@@ -22,6 +22,7 @@ import {
   esClaveCorta,
   type OpcionesBusqueda,
   ErrorWolf,
+  URL_BASE_OMNIROUTE,
   IDS_REVISION,
   type IdRevision,
   TIPOS_AVISO,
@@ -1716,6 +1717,39 @@ const TABLA: Record<RutaIpc, Manejador> = {
     n.detenerOmniRoute({ confirmado: confirmado === true }),
   'ia.terminalOmniRoute': (n, _s, confirmado) =>
     n.abrirTerminalOmniRoute({ confirmado: confirmado === true }),
+  // Copia la clave que generó WolfCore Dev para su OmniRoute al proveedor OmniRoute (ia:<id>). Solo
+  // con el proceso gestionado (el que la exige) y solo a un proveedor con su URL local exacta.
+  'ia.usarClaveOmniRoute': async (n, s, id) => {
+    const p = idProveedorIa(id);
+    const prov = await n.ia.proveedor(p);
+    if (
+      prov.tipo !== 'compatible' ||
+      (prov.urlBase ?? '').replace(/\/+$/, '') !== URL_BASE_OMNIROUTE
+    ) {
+      throw new ErrorWolf('ia.argumento_invalido', 'Argumento no válido: id', { campo: 'id' });
+    }
+    if ((await n.detectarOmniRoute()).claveWolfCore !== true) {
+      throw new ErrorWolf(
+        'ia.omniroute_no_gestionado',
+        'Este OmniRoute no lo arrancó WolfCore Dev: use la clave que creó en su panel.',
+      );
+    }
+    let clave: string | null;
+    try {
+      clave = await s.secretos.leer('omniroute');
+    } catch {
+      clave = null;
+    }
+    if (!clave) {
+      throw new ErrorWolf(
+        'ia.omniroute_no_gestionado',
+        'Este OmniRoute no lo arrancó WolfCore Dev: use la clave que creó en su panel.',
+      );
+    }
+    const k = clave;
+    await sinClave(k, () => s.secretos.guardar(`ia:${p}`, k));
+    return s.secretos.estado(`ia:${p}`);
+  },
 
   // ---- IA en la nube: la clave entra por guardarClave y solo la lee este proceso ----
   'ia.proveedores': async (n, s) => proveedoresPublicos(n, s),

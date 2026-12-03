@@ -12,6 +12,7 @@ import {
   ID_PROCESO_OMNIROUTE,
   limpiarRegistro,
   PUERTO_OMNIROUTE,
+  sinClaveOmniRoute,
   sondearPuertoLocal,
   URL_BASE_OMNIROUTE,
   URL_CLAVES_OMNIROUTE,
@@ -117,6 +118,8 @@ describe('sondearPuertoLocal', () => {
 
 describe('GestorOmniRoute: arranque y parada del proceso propio', () => {
   const NODE = path.resolve('/opt/node/bin/node');
+  /** Clave centinela: no debe aparecer nunca en argumentos, mensajes ni registros. */
+  const CLAVE = 'sk-wolfcore-CENTINELA0123456789abcdefghijklmnopqrstuvw';
 
   async function prefijoInstalado(bin: unknown = { omniroute: 'bin/omniroute.mjs' }) {
     return prefijoCon({ name: 'omniroute', version: '3.8.54', bin });
@@ -149,7 +152,12 @@ describe('GestorOmniRoute: arranque y parada del proceso propio', () => {
   function gestor(
     prefijo: string,
     s: ReturnType<typeof supervisorFalso>,
-    o: { escuchando?: boolean; node?: string | null; cola?: string[] } = {},
+    o: {
+      escuchando?: boolean;
+      node?: string | null;
+      cola?: string[];
+      clave?: (() => Promise<string>) | null;
+    } = {},
   ) {
     return new GestorOmniRoute({
       carpetasNpmGlobal: () => [prefijo],
@@ -158,6 +166,7 @@ describe('GestorOmniRoute: arranque y parada del proceso propio', () => {
       node: async () => (o.node === undefined ? NODE : o.node),
       log: path.join(prefijo, 'omniroute.log'),
       cola: async () => o.cola ?? [],
+      ...(o.clave === null ? {} : { clave: o.clave ?? (async () => CLAVE) }),
     });
   }
 
@@ -192,14 +201,34 @@ describe('GestorOmniRoute: arranque y parada del proceso propio', () => {
     // Ningún argumento lleva varias palabras ni operadores de shell.
     for (const a of def.args.slice(1)) expect(a).not.toMatch(/[\s;&|<>`$]/);
     expect(def.cwd).toBe(dir);
-    expect(def.env).toEqual({ OMNIROUTE_SERVER_HOST: '127.0.0.1' });
-    expect(def.quitarEntorno).toContain('OMNIROUTE_SERVER_HOST');
+    // Clave obligatoria: REQUIRE_API_KEY=true y la clave SOLO por entorno.
+    expect(def.env).toEqual({
+      OMNIROUTE_SERVER_HOST: '127.0.0.1',
+      REQUIRE_API_KEY: 'true',
+      OMNIROUTE_API_KEY: CLAVE,
+    });
+    for (const v of [
+      'OMNIROUTE_SERVER_HOST',
+      'REQUIRE_API_KEY',
+      'OMNIROUTE_API_KEY',
+      'ROUTER_API_KEY',
+    ]) {
+      expect(def.quitarEntorno).toContain(v);
+    }
+    expect(JSON.stringify([def.comando, def.args, def.cwd, def.log])).not.toContain(CLAVE);
     expect(def.moriConApp).toBe(true);
     expect(def.reiniciar).toBe(false);
     expect(def.exigirInicio).toBe(true);
     expect(def.puerto).toBeUndefined();
     expect(def.puertoInformativo).toBe(PUERTO_OMNIROUTE);
-    expect(e).toMatchObject({ gestionado: true, proceso: 'encendido', host: '127.0.0.1' });
+    expect(e).toMatchObject({
+      gestionado: true,
+      proceso: 'encendido',
+      host: '127.0.0.1',
+      claveWolfCore: true,
+      ajeno: false,
+    });
+    expect(JSON.stringify(e)).not.toContain(CLAVE);
     expect(e.urlPanel).toBe(URL_PANEL_OMNIROUTE);
     expect(e.urlClaves).toBe(URL_CLAVES_OMNIROUTE);
     expect(e.comando).toBe(COMANDO_OMNIROUTE);
@@ -260,12 +289,60 @@ describe('GestorOmniRoute: arranque y parada del proceso propio', () => {
     const s = supervisorFalso();
     s.sup.iniciar.mockRejectedValueOnce(new Error('No se pudo iniciar omniroute: spawn EPERM'));
     const g = gestor(await prefijoInstalado(), s, {
-      cola: ['Error: Bearer abcdefghijklmnop12345 rechazado'],
+      cola: [`Error: Bearer abcdefghijklmnop12345 rechazado; env=${CLAVE.slice(3)} ${CLAVE}`],
     });
     const e = await g.iniciar({ confirmado: true }).catch((x: unknown) => x);
     expect(e).toMatchObject({ codigo: 'ia.omniroute_fallo' });
-    expect(String((e as Error).message)).not.toContain('abcdefghijklmnop12345');
-    expect(JSON.stringify((e as { datos?: unknown }).datos)).not.toContain('abcdefghijklmnop12345');
+    for (const secreto of ['abcdefghijklmnop12345', CLAVE, CLAVE.slice(3)]) {
+      expect(String((e as Error).message)).not.toContain(secreto);
+      expect(JSON.stringify((e as { datos?: unknown }).datos)).not.toContain(secreto);
+    }
+  });
+
+  it('sin clave del proceso principal (o una clave rara) no arranca OmniRoute sin clave', async () => {
+    const s = supervisorFalso();
+    const prefijo = await prefijoInstalado();
+    await expect(
+      gestor(prefijo, s, { clave: null }).iniciar({ confirmado: true }),
+    ).rejects.toMatchObject({ codigo: 'secretos.sin_cifrado' });
+    for (const rara of ['', 'corta', `${CLAVE} con espacio`]) {
+      await expect(
+        gestor(prefijo, s, { clave: async () => rara }).iniciar({ confirmado: true }),
+      ).rejects.toMatchObject({ codigo: 'secretos.sin_cifrado' });
+    }
+    await expect(
+      gestor(prefijo, s, {
+        clave: async () => {
+          throw new Error('safeStorage no disponible');
+        },
+      }).iniciar({ confirmado: true }),
+    ).rejects.toThrow();
+    expect(s.sup.iniciar).not.toHaveBeenCalled();
+  });
+
+  it('el registro del proceso nunca enseña la clave (centinela)', async () => {
+    const s = supervisorFalso();
+    await gestor(await prefijoInstalado(), s).iniciar({ confirmado: true });
+    const filtrar = s.llamadas.iniciar[0]!.filtrarLog!;
+    const vistas = filtrar([
+      `OMNIROUTE_API_KEY=${CLAVE}`,
+      `clave sin prefijo ${CLAVE.slice(12)}`,
+      `Authorization: Bearer ${CLAVE}`,
+      'listo en 127.0.0.1:20128',
+    ]);
+    expect(vistas.join('\n')).not.toContain(CLAVE);
+    expect(vistas.join('\n')).not.toContain(CLAVE.slice(12));
+    expect(vistas).toContain('listo en 127.0.0.1:20128');
+    expect(sinClaveOmniRoute(['a x a'], 'x')).toEqual(['a x a']);
+  });
+
+  it('algo que escucha y no arrancó WolfCore Dev se marca como ajeno (sin su clave)', async () => {
+    const s = supervisorFalso();
+    const e = await gestor(await prefijoInstalado(), s, { escuchando: true }).estado();
+    expect(e).toMatchObject({ escuchando: true, gestionado: false, ajeno: true });
+    expect(e.claveWolfCore).toBe(false);
+    const apagado = await gestor(await prefijoInstalado(), s).estado();
+    expect(apagado.ajeno).toBe(false);
   });
 
   it('abrir terminal pasa el mismo comando como arreglo y el entorno de 127.0.0.1', async () => {
@@ -279,6 +356,7 @@ describe('GestorOmniRoute: arranque y parada del proceso propio', () => {
       node: async () => NODE,
       log: path.join(prefijo, 'x.log'),
       abrirTerminal: abrir,
+      clave: async () => CLAVE,
     });
     await expect(g.abrirTerminal({})).rejects.toMatchObject({
       codigo: 'ia.omniroute_sin_confirmar',
@@ -290,8 +368,10 @@ describe('GestorOmniRoute: arranque y parada del proceso propio', () => {
         path.join(prefijo, 'node_modules', 'omniroute', 'bin', 'omniroute.mjs'),
         ...ARGUMENTOS_OMNIROUTE,
       ],
-      { OMNIROUTE_SERVER_HOST: '127.0.0.1' },
+      { OMNIROUTE_SERVER_HOST: '127.0.0.1', REQUIRE_API_KEY: 'true', OMNIROUTE_API_KEY: CLAVE },
     );
+    // La línea visible de la terminal nunca lleva la clave.
+    expect(JSON.stringify((abrir.mock.calls[0] as unknown[])[0])).not.toContain(CLAVE);
     expect(s.sup.iniciar).not.toHaveBeenCalled();
   });
 });

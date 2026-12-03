@@ -55,6 +55,9 @@ export const piezasTerminalJa: TextosPiezasTerminal = {
     comandoTerminal:
       '権限 (sudo) が必要です。このコマンドを入れたターミナルが開くので、そこで実行してください。',
     comandoCopiar: 'コピーして、ご自身のターミナルで実行してください (アプリは実行しません)。',
+    acuerdosWinget: (nombre: string, id: string) =>
+      `${nombre}（${id}）と winget ソースの使用許諾契約に同意します。`,
+    comandoExacto: '実行される正確なコマンド：',
     instalarAhora: 'インストール',
     instalando: 'インストールしています…',
     abrirTerminal: 'コマンドを入れたターミナルを開く',

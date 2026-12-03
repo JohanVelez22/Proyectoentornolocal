@@ -54,6 +54,9 @@ export const piezasTerminalUk: TextosPiezasTerminal = {
       'Потрібні права (sudo): відкриється термінал із цією командою, і ви виконаєте її там.',
     comandoCopiar:
       'Скопіюйте та виконайте її самостійно у своєму терміналі (застосунок її не запускає).',
+    acuerdosWinget: (nombre: string, id: string) =>
+      `Буде прийнято ліцензійні угоди ${nombre} (${id}) і джерела winget.`,
+    comandoExacto: 'Точна команда, яку буде виконано:',
     instalarAhora: 'Встановити',
     instalando: 'Встановлення…',
     abrirTerminal: 'Відкрити термінал із командою',

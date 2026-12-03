@@ -56,6 +56,9 @@ export const piezasTerminalPl: TextosPiezasTerminal = {
       'Wymaga uprawnień (sudo): otworzy się terminal z tym poleceniem, które należy tam uruchomić samodzielnie.',
     comandoCopiar:
       'Należy je skopiować i uruchomić samodzielnie w terminalu (aplikacja go nie uruchamia).',
+    acuerdosWinget: (nombre: string, id: string) =>
+      `Zostaną zaakceptowane umowy licencyjne ${nombre} (${id}) oraz źródła winget.`,
+    comandoExacto: 'Dokładne polecenie, które zostanie uruchomione:',
     instalarAhora: 'Zainstaluj',
     instalando: 'Instalowanie…',
     abrirTerminal: 'Otwórz terminal z poleceniem',

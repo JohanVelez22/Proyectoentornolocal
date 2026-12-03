@@ -1039,13 +1039,19 @@ export const nlExtra: TextosParciales = {
         panel: 'OmniRoute-dashboard openen',
         panelAyuda:
           'Ga in het dashboard naar ‘Endpoints’, maak een API-sleutel en kopieer die. De eerste keer wordt u gevraagd een toegangswachtwoord te maken.',
-        clave: 'OmniRoute-API-sleutel (optioneel)',
+        clave: 'OmniRoute-API-sleutel',
         claveAyuda:
-          'Wordt net als de andere sleutels versleuteld op deze computer opgeslagen en nooit meer getoond. Laat leeg als uw OmniRoute geen sleutel vereist.',
+          'Verplicht: plak de sleutel die u in het OmniRoute-dashboard hebt gemaakt. Hij wordt, net als de andere sleutels, versleuteld op deze computer bewaard en nooit meer getoond.',
         anadirProbar: 'Toevoegen en verbinding testen',
         guardarProbar: 'Sleutel opslaan en testen',
         sigueSinResponder: 'Gecontroleerd: reageert nog steeds niet op {host}:{puerto}.',
         responde: 'Gecontroleerd: er reageert iets op {host}:{puerto}.',
+        claveAuto:
+          'Laat leeg om de sleutel te gebruiken die WolfCore Dev heeft gemaakt, of plak een andere uit het dashboard. Hij wordt versleuteld bewaard en nooit meer getoond.',
+        claveWolf:
+          'WolfCore Dev heeft het met een verplichte sleutel gestart: het maakte een eigen sleutel, bewaart die versleuteld op deze computer en stelt die zelf in bij de provider. U hoeft in het dashboard geen andere te maken.',
+        ajenoSinControl:
+          'Het draait buiten de controle van WolfCore; als het geen sleutel vereist, kan elk programma op uw computer het gebruiken.',
       },
       documentacion: 'Documentatie',
     },

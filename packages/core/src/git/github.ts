@@ -7,6 +7,7 @@ import {
 import type { Ejecutor } from '../plataforma/tipos';
 import { ejecutorPorDefecto } from '../plataforma/win';
 import { rutaWinget } from '../plataforma/winget';
+import { ARGS_WINGET_GH } from '../acuerdosWinget';
 import { Git, MENSAJE_TOKEN_INVALIDO, sinSecretos, validarToken } from './git';
 
 export interface RepoGithub {
@@ -173,24 +174,12 @@ export class GitHub {
     const enoent = /ENOENT|no se reconoce|not recognized/i;
     const winget = rutaWinget(this.entorno, this.existe);
     if (!winget) throw new Error(MENSAJE_SIN_WINGET);
-    const r = await this.exec(
-      winget,
-      [
-        'install',
-        '--id',
-        'GitHub.cli',
-        '-e',
-        '--source',
-        'winget',
-        '--accept-source-agreements',
-        '--accept-package-agreements',
-        '--disable-interactivity',
-      ],
-      { timeoutMs: 15 * 60_000 },
-    ).catch((e: unknown) => {
-      if (enoent.test(String((e as Error)?.message ?? e))) throw new Error(MENSAJE_SIN_WINGET);
-      throw e;
-    });
+    const r = await this.exec(winget, [...ARGS_WINGET_GH], { timeoutMs: 15 * 60_000 }).catch(
+      (e: unknown) => {
+        if (enoent.test(String((e as Error)?.message ?? e))) throw new Error(MENSAJE_SIN_WINGET);
+        throw e;
+      },
+    );
     if (r.codigo !== 0 && enoent.test(r.stderr)) throw new Error(MENSAJE_SIN_WINGET);
     if (r.codigo !== 0) {
       const salida = sinSecretos(

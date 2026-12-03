@@ -476,6 +476,18 @@ describe('servicio TerminalPiezas (simulado)', () => {
     expect(ejecutados[0]!.args).toContain('junegunn.fzf');
   });
 
+  it('con winget, la confirmación dice qué acuerdos se aceptan y el comando es el que se ejecuta', async () => {
+    const s = new TerminalPiezas(deps());
+    const c = await s.comando('fzf', 'winget', 'local');
+    expect(c.acuerdos).toEqual({ nombre: 'fzf', id: 'junegunn.fzf', comando: c.texto });
+    expect(c.texto).toContain('--accept-source-agreements');
+    expect(c.texto).toContain('--accept-package-agreements');
+    await s.instalar('fzf', 'winget', 'local', true);
+    expect(c.texto).toBe(['winget', ...ejecutados[0]!.args].join(' '));
+    // Sin winget no hay acuerdos que avisar.
+    expect((await s.comando('psfzf', 'psgallery', 'local')).acuerdos).toBeUndefined();
+  });
+
   it('lo que pide sudo no se instala en segundo plano: abre una terminal visible', async () => {
     const s = new TerminalPiezas(deps());
     await expect(s.instalar('cmatrix', 'apt', 'wsl:Ubuntu', true)).rejects.toMatchObject({

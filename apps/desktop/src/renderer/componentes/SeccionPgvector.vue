@@ -1,12 +1,14 @@
 <script setup lang="ts">
 import { Build, Construct, Sparkles } from '@vicons/ionicons5';
 import { NButton, NIcon, NSkeleton, NSpin, NTag, useDialog, useNotification } from 'naive-ui';
-import { computed, onMounted, ref, watch } from 'vue';
+import { ACUERDOS_WINGET_BUILDTOOLS } from '@pel/core';
+import { computed, h, onMounted, ref, watch } from 'vue';
 import { api } from '../api';
 import { useAccion } from '../composables/useAccion';
 import { textos } from '../i18n';
 import { LIMITE_LINEAS, useBd } from '../stores/bd';
 import { claveMotivo } from '../utilidades/vectorBases';
+import AvisoAcuerdosWinget from './AvisoAcuerdosWinget.vue';
 import DialogoVectorBases from './DialogoVectorBases.vue';
 import PanelProgreso from './PanelProgreso.vue';
 
@@ -94,7 +96,12 @@ async function cambiarPlantilla(activar: boolean): Promise<void> {
 function pedirHerramientas(luego?: () => void): void {
   dialog.warning({
     title: t.dialogoHerramientasTitulo,
-    content: t.dialogoHerramientas,
+    // El aviso de los acuerdos de licencia que acepta winget y el comando exacto.
+    content: () =>
+      h('div', { class: 'dialogo-herramientas' }, [
+        h('p', t.dialogoHerramientas),
+        h(AvisoAcuerdosWinget, { acuerdos: ACUERDOS_WINGET_BUILDTOOLS }),
+      ]),
     positiveText: t.instalarHerramientas,
     negativeText: textos.acciones.cancelar,
     onPositiveClick: () => {

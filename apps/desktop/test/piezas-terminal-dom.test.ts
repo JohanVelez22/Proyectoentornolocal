@@ -71,8 +71,13 @@ async function montar(componente: object, props: object = {}) {
     terminalPiezasComando: vi.fn(async (p: string, g: string) => ({
       pieza: p,
       gestor: g,
-      texto: `winget install --id junegunn.fzf --exact --source winget --scope user`,
+      texto: `winget install --id junegunn.fzf --exact --source winget --scope user --accept-source-agreements --accept-package-agreements`,
       modo: 'app',
+      acuerdos: {
+        nombre: 'fzf',
+        id: 'junegunn.fzf',
+        comando: `winget install --id junegunn.fzf --exact --source winget --scope user --accept-source-agreements --accept-package-agreements`,
+      },
     })),
     terminalPiezasInstalar: vi.fn(async () => ({ salida: 'ok' })),
     terminalPiezasAbrirInstalacion: vi.fn(async () => undefined),
@@ -131,6 +136,11 @@ describe('Utilidades de terminal', () => {
     await esperar();
     expect(herramientas.terminalPiezasInstalar).not.toHaveBeenCalled();
     expect(porTestId(el, 'piezas-comando').textContent).toContain('--scope user');
+    // Antes de confirmar: qué acuerdos de licencia se aceptan, junto al comando exacto.
+    expect(porTestId(el, 'acuerdos-winget').textContent).toContain(
+      'Se aceptarán los acuerdos de licencia de fzf (junegunn.fzf) y del origen winget.',
+    );
+    expect(porTestId(el, 'piezas-comando').textContent).toContain('--accept-package-agreements');
     porTestId(el, 'piezas-confirmar').click();
     await esperar();
     expect(herramientas.terminalPiezasInstalar).toHaveBeenCalledWith(

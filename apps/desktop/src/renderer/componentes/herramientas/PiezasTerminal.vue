@@ -15,6 +15,7 @@ import { computed, onMounted, ref } from 'vue';
 import { api } from '../../api';
 import { useAccion } from '../../composables/useAccion';
 import { textos } from '../../i18n';
+import AvisoAcuerdosWinget from '../AvisoAcuerdosWinget.vue';
 import LogoTecnologia from '../LogoTecnologia.vue';
 import VistaDiff from './VistaDiff.vue';
 
@@ -255,6 +256,7 @@ async function aplicar(): Promise<void> {
         }}
       </p>
       <pre class="piezas-pre" tabindex="0"><code>{{ comando.texto }}</code></pre>
+      <AvisoAcuerdosWinget v-if="comando.acuerdos" :acuerdos="comando.acuerdos" sin-comando />
       <div class="herr-fila">
         <NButton
           v-if="comando.modo !== 'copiar'"

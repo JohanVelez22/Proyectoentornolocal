@@ -53,6 +53,9 @@ export const piezasTerminalTr: TextosPiezasTerminal = {
     comandoTerminal:
       'İzin gerektirir (sudo): bu komutla bir terminal açılacak ve komutu orada siz çalıştıracaksınız.',
     comandoCopiar: 'Kopyalayın ve terminalinizde kendiniz çalıştırın (uygulama bunu çalıştırmaz).',
+    acuerdosWinget: (nombre: string, id: string) =>
+      `${nombre} (${id}) ve winget kaynağının lisans sözleşmeleri kabul edilecek.`,
+    comandoExacto: 'Çalıştırılacak komutun tam hâli:',
     instalarAhora: 'Yükle',
     instalando: 'Yükleniyor…',
     abrirTerminal: 'Komutla terminal aç',

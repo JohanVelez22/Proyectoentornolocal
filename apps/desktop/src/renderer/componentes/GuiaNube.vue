@@ -19,10 +19,12 @@ import TextoLargo from './TextoLargo.vue';
  * Guía para quien empieza con la IA en la nube (G1b): qué es un proveedor y una API key, tres
  * caminos (OpenRouter, NVIDIA y OmniRoute) y cuándo conviene cada uno.
  *
- * OmniRoute va en cuatro pasos (instalar → iniciar → crear la clave en su panel → añadirlo como
- * proveedor) y solo se enseña lo que toca según su estado. «Iniciar» lo arranca WolfCore Dev como
- * proceso propio, solo en 127.0.0.1; «Detener» solo existe para ese proceso. La clave, si la hay,
- * entra por `guardarClave` (cifrada, como las demás) y nunca se guarda en este componente.
+ * OmniRoute va en cuatro pasos (instalar → iniciar → clave → añadirlo como proveedor) y solo se
+ * enseña lo que toca según su estado. «Iniciar» lo arranca WolfCore Dev como proceso propio, solo
+ * en 127.0.0.1 y SIEMPRE con clave obligatoria: la genera el proceso principal, la guarda cifrada y
+ * la pone él mismo en el proveedor (`usarClaveOmniRoute`); nunca pasa por este componente. Con un
+ * OmniRoute ajeno hay que pegar la clave de su panel (entra por `guardarClave`): sin clave no se
+ * añade. Si algo ajeno escucha en el puerto, se avisa de que puede no exigir clave.
  */
 const props = defineProps<{ proveedores: ProveedorIaPublico[] | null }>();
 const emit = defineEmits<{ plantilla: [nombre: string] }>();
@@ -154,11 +156,24 @@ const prueba = computed(() =>
 );
 
 /**
- * Paso 4: crea el proveedor si falta, guarda la clave (si se escribió) por el camino cifrado de
- * siempre y prueba la conexión listando modelos. La clave se borra del campo enseguida.
+ * La clave es obligatoria: la escrita, la que generó WolfCore Dev (si él lo arrancó) o una ya
+ * guardada en el proveedor.
+ */
+const hayClave = computed(
+  () =>
+    clave.value.trim() !== '' ||
+    estado.value?.claveWolfCore === true ||
+    proveedorOmni.value?.clave.configurada === true,
+);
+
+/**
+ * Paso 4: crea el proveedor si falta, guarda la clave (la escrita o la de WolfCore Dev) por el
+ * camino cifrado de siempre y prueba la conexión listando modelos. El campo se vacía enseguida.
  */
 async function anadirYProbar(): Promise<void> {
   const textoClave = clave.value.trim();
+  const deWolfCore = !textoClave && estado.value?.claveWolfCore === true;
+  if (!textoClave && !deWolfCore && proveedorOmni.value?.clave.configurada !== true) return;
   const id = await ejecutar('omniroute-anadir', async () => {
     let id = proveedorOmni.value?.id;
     if (!id) {
@@ -176,6 +191,7 @@ async function anadirYProbar(): Promise<void> {
       });
     }
     if (textoClave) await ia.guardarClave(id, textoClave);
+    else if (deWolfCore) await ia.usarClaveOmniRoute(id);
     return id;
   });
   clave.value = '';
@@ -248,6 +264,15 @@ async function anadirYProbar(): Promise<void> {
             <strong>{{ to.paso2 }}</strong>
             <p v-if="escuchando && gestionado" class="ok">{{ rellenar(to.gestionado, destino) }}</p>
             <p v-else-if="escuchando" class="ok">{{ rellenar(to.ajeno, destino) }}</p>
+            <NAlert
+              v-if="escuchando && !gestionado"
+              type="warning"
+              :bordered="false"
+              :show-icon="false"
+              role="alert"
+              data-testid="omniroute-ajeno-aviso"
+              >{{ to.ajenoSinControl }}</NAlert
+            >
             <p v-else-if="arrancando" class="herr-tenue" role="status">
               <NSpin :size="12" /> {{ to.arrancando }}
             </p>
@@ -308,7 +333,8 @@ async function anadirYProbar(): Promise<void> {
           <!-- 3. Crear la clave en su panel -->
           <li v-if="escuchando" class="paso" data-testid="omniroute-paso-3">
             <strong>{{ to.paso3 }}</strong>
-            <p>{{ to.panelAyuda }}</p>
+            <p v-if="gestionado" data-testid="omniroute-clave-wolfcore">{{ to.claveWolf }}</p>
+            <p v-else>{{ to.panelAyuda }}</p>
             <div class="acciones">
               <NButton size="small" secondary data-testid="omniroute-panel" @click="abrirPanel">{{
                 to.panel
@@ -334,13 +360,14 @@ async function anadirYProbar(): Promise<void> {
               :input-props="{ spellcheck: false, autocomplete: 'off', id: 'omniroute-clave' }"
               data-testid="omniroute-clave"
             />
-            <small class="herr-tenue">{{ to.claveAyuda }}</small>
+            <small class="herr-tenue">{{ gestionado ? to.claveAuto : to.claveAyuda }}</small>
             <div class="acciones">
               <NButton
                 size="small"
                 type="primary"
                 secondary
                 :loading="ocupado('omniroute-anadir') || prueba?.estado === 'probando'"
+                :disabled="!hayClave"
                 data-testid="omniroute-anadir"
                 @click="anadirYProbar"
                 >{{

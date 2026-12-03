@@ -62,6 +62,7 @@ async function montar(
       return lista;
     }),
     guardarClave: vi.fn(async () => ({ configurada: true, final: 'abcd' })),
+    usarClaveOmniRoute: vi.fn(async () => ({ configurada: true, final: 'wxyz' })),
     probarConexion: vi.fn(async () => ({ ok: true, latenciaMs: 12, modelos: [{ id: 'auto' }] })),
   };
   const sistema = { abrirUrl: vi.fn(async () => undefined) };
@@ -192,6 +193,56 @@ describe('GuiaNube: OmniRoute en pasos', () => {
     expect(texto()).toContain('no lo inició WolfCore Dev');
   });
 
+  it('algo ajeno escuchando: aviso visible de que puede no exigir clave', async () => {
+    await montar({ ...instalado, escuchando: true, ajeno: true });
+    const aviso = q('omniroute-ajeno-aviso');
+    expect(aviso).not.toBeNull();
+    expect(aviso!.textContent).toContain(
+      'Está en marcha sin control de WolfCore; si no exige clave, cualquier programa de su equipo puede usarlo.',
+    );
+    montados.splice(0).forEach(({ app, el }) => {
+      app.unmount();
+      el.remove();
+    });
+    // El que arrancó WolfCore Dev (con su clave) no lleva ese aviso.
+    await montar({
+      ...instalado,
+      escuchando: true,
+      gestionado: true,
+      claveWolfCore: true,
+      proceso: 'encendido',
+    });
+    expect(q('omniroute-ajeno-aviso')).toBeNull();
+    expect(q('omniroute-clave-wolfcore')!.textContent).toContain('clave obligatoria');
+  });
+
+  it('ajeno y sin clave: no se puede añadir (la clave es obligatoria)', async () => {
+    const { ia } = await montar({ ...instalado, escuchando: true, ajeno: true });
+    expect(q('omniroute-anadir')!.disabled).toBe(true);
+    q('omniroute-anadir')!.click();
+    await esperar(10);
+    expect(ia.guardarProveedor).not.toHaveBeenCalled();
+    expect(ia.probarConexion).not.toHaveBeenCalled();
+    expect(texto()).toContain('Obligatoria');
+  });
+
+  it('gestionado: añade el proveedor con la clave que generó WolfCore Dev y prueba', async () => {
+    const { ia } = await montar({
+      ...instalado,
+      escuchando: true,
+      gestionado: true,
+      claveWolfCore: true,
+      proceso: 'encendido',
+    });
+    expect(q('omniroute-anadir')!.disabled).toBe(false);
+    q('omniroute-anadir')!.click();
+    await esperar(10);
+    expect(ia.guardarProveedor).toHaveBeenCalledTimes(1);
+    expect(ia.usarClaveOmniRoute).toHaveBeenCalledWith('omniroute');
+    expect(ia.guardarClave).not.toHaveBeenCalled();
+    expect(ia.probarConexion).toHaveBeenCalledWith('omniroute');
+  });
+
   it('el panel se abre en la página de claves de 127.0.0.1', async () => {
     const { sistema } = await montar({ ...instalado, escuchando: true });
     q('omniroute-panel')!.click();
@@ -222,7 +273,12 @@ describe('GuiaNube: OmniRoute en pasos', () => {
 
   it('ya añadido y sin clave nueva: solo prueba la conexión, sin duplicar el proveedor', async () => {
     const { ia } = await montar({ ...instalado, escuchando: true }, [
-      { id: 'omniroute', tipo: 'compatible', urlBase: 'http://127.0.0.1:20128/v1' },
+      {
+        id: 'omniroute',
+        tipo: 'compatible',
+        urlBase: 'http://127.0.0.1:20128/v1',
+        clave: { configurada: true, final: 'abcd' },
+      },
     ]);
     expect(texto()).toContain('ya está en su lista');
     q('omniroute-anadir')!.click();
