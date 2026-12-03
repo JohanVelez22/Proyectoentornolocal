@@ -379,6 +379,7 @@ import {
   ConfigProyectoSchema,
   type ConfigProyecto,
   type PasoReceta,
+  type ServicioProyecto,
 } from './proyectos/config';
 import {
   detectarProyecto as detectarProyectoB,
@@ -386,6 +387,7 @@ import {
   type Deteccion,
 } from './proyectos/detectar';
 import { Importador } from './importar/importar';
+import { serviciosDeSitios } from './topologia/serviciosSitios';
 import type { OpcionesImportar, ResultadoImportar, VistaPreviaImportar } from './importar/importar';
 import {
   crearProyecto,
@@ -7243,7 +7245,7 @@ export class Nucleo {
 
   private importadorAjeno: Importador | undefined;
 
-  /** Importador de Laragon, XAMPP y Herd (uno por proceso: no admite dos importaciones a la vez). */
+  /** Importador de Laragon, XAMPP, Herd, FlyEnv, WampServer, ServBay y EnvKit (uno por proceso: no admite dos importaciones a la vez). */
   private importador(): Importador {
     this.importadorAjeno ??= new Importador({
       instalaciones: () => this.plataforma.instalacionesAjenas(),
@@ -7279,7 +7281,7 @@ export class Nucleo {
   }
 
   /**
-   * Lo que se puede importar de Laragon, XAMPP y Herd (sus rutas conocidas), con lo que pasaría
+   * Lo que se puede importar de Laragon, XAMPP, Herd, FlyEnv, WampServer, ServBay y EnvKit (sus rutas conocidas), con lo que pasaría
    * con cada sitio. Solo lee: no mueve, no escribe ni enciende nada del otro programa.
    */
   vistaPreviaImportar(instancia?: ObjetivoBd): Promise<VistaPreviaImportar> {
@@ -7292,6 +7294,14 @@ export class Nucleo {
    */
   importarDeOtros(seleccion: readonly string[], o: OpcionesImportar): Promise<ResultadoImportar> {
     return this.importador().importar(seleccion, o);
+  }
+
+  /**
+   * Servicios que usa cada proyecto (base de datos, Redis, correo) según su `.env`, para la vista
+   * «Diagrama» de Proyectos. Solo lectura: nunca escribe ni devuelve valores del `.env`.
+   */
+  async serviciosDeSitios(): Promise<Record<string, ServicioProyecto[]>> {
+    return serviciosDeSitios(await this.sitios.listar());
   }
 
   /** Cancela la importación en curso (mata solo su volcado, por PID); true si había una. */

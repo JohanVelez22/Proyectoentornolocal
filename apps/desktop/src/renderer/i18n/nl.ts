@@ -4847,13 +4847,21 @@ export const nl: TextosParciales = {
   },
   importar: {
     boton: 'Importeren uit Laragon, XAMPP…',
-    titulo: 'Importeren vanuit Laragon, XAMPP of Herd',
+    titulo: 'Importeren uit andere programma’s',
     intro:
       'De sites worden gekoppeld op hun huidige locatie: er wordt geen enkele map verplaatst, gekopieerd of gewijzigd. Indien gewenst worden ook hun databases gekopieerd. WolfCore Dev leest alleen de installaties van de andere programma’s.',
     buscando: 'Zoeken naar installaties…',
-    nada: 'Laragon, XAMPP en Herd zijn niet gevonden in de gebruikelijke mappen.',
+    nada: 'Laragon, XAMPP, Herd, FlyEnv, WampServer, ServBay en EnvKit zijn niet gevonden in de gebruikelijke mappen.',
     errorVista: 'Kon niet zoeken naar wat geïmporteerd kan worden',
-    programas: { laragon: 'Laragon', xampp: 'XAMPP', herd: 'Herd' },
+    programas: {
+      laragon: 'Laragon',
+      xampp: 'XAMPP',
+      herd: 'Herd',
+      flyenv: 'FlyEnv',
+      wampserver: 'WampServer',
+      servbay: 'ServBay',
+      envkit: 'EnvKit',
+    },
     sitios: {
       titulo: 'Sites',
       todos: 'Alles selecteren',

@@ -1,0 +1,224 @@
+import { describe, expect, it } from 'vitest';
+import type { EstadoServicio, Sitio } from '../src/shared/api';
+import {
+  derivarTopologia,
+  estadoArista,
+  fuenteRegistro,
+  guardarVista,
+  leerVista,
+  puertoFastCgi,
+  sitiosDeResaltado,
+  type ServicioTopologia,
+} from '../src/renderer/utilidades/topologia';
+
+/** Derivación del grafo de la vista «Diagrama» (pura: sin almacenes ni textos). */
+
+type SitioTopo = Parameters<typeof derivarTopologia>[0]['sitios'][number];
+function sitio(id: string, extra: Partial<Sitio> = {}): SitioTopo {
+  return {
+    id,
+    nombre: id,
+    dominio: `${id}.test`,
+    alias: [],
+    tipo: 'laravel',
+    php: '8.3',
+    https: false,
+    puertoProxy: null,
+    runtimes: {},
+    servidorWeb: undefined,
+    ...extra,
+  };
+}
+function servicio(
+  id: string,
+  estado: EstadoServicio['estado'],
+  puertos: number[],
+  version: string | null = null,
+): ServicioTopologia {
+  return { id, nombre: id === 'nginx' ? 'Nginx' : id, estado, puertos, version };
+}
+const base = {
+  nginx: servicio('nginx', 'encendido', [80], '1.27.3'),
+  'php-8.3': servicio('php-8.3', 'encendido', [9830], '8.3.14'),
+  'php-8.4': servicio('php-8.4', 'apagado', [9840], '8.4.2'),
+  mysql: servicio('mysql', 'encendido', [3306], '8.4.3'),
+  mariadb: servicio('mariadb', 'error', [3307], '11.4.4'),
+  redis: servicio('redis', 'apagado', [6379], '7.4'),
+};
+
+describe('derivarTopologia', () => {
+  it('sin proyectos: columnas vacías, sin aristas ni atención', () => {
+    const t = derivarTopologia({ sitios: [], servicios: base, usados: {} });
+    expect(t).toMatchObject({ grupos: [], web: [], runtimes: [], datos: [], aristas: [] });
+    expect(t.atencion).toEqual([]);
+    expect(t.puertoHttps).toBeNull();
+  });
+
+  it('un sitio Laravel con HTTPS: sitio → Nginx (80 y 443) → PHP 8.3 (:9830) → MySQL', () => {
+    const t = derivarTopologia({
+      sitios: [sitio('tienda', { https: true })],
+      servicios: base,
+      usados: { tienda: ['mysql'] },
+      puertoHttps: 443,
+    });
+    expect(t.grupos).toHaveLength(1);
+    expect(t.grupos[0]).toMatchObject({ tipo: 'laravel' });
+    expect(t.grupos[0]!.sitios[0]).toMatchObject({
+      nombre: 'tienda.test',
+      https: true,
+      estado: 'encendido',
+    });
+    expect(t.web[0]).toMatchObject({ id: 'web:nginx', puertos: [80, 443], estado: 'encendido' });
+    expect(t.runtimes[0]).toMatchObject({
+      id: 'php:8.3',
+      version: '8.3.14',
+      puertos: [9830],
+      servicioId: 'php-8.3',
+    });
+    expect(t.datos[0]).toMatchObject({ id: 'dato:mysql', puertos: [3306], estado: 'encendido' });
+    expect(t.cadenas.tienda).toEqual(['sitio:tienda', 'web:nginx', 'php:8.3', 'dato:mysql']);
+    expect(t.aristas.map((a) => [a.id, a.estado])).toEqual([
+      ['sitio:tienda>web:nginx', 'ok'],
+      ['web:nginx>php:8.3', 'ok'],
+      ['php:8.3>dato:mysql', 'ok'],
+    ]);
+  });
+
+  it('varios PHP: un nodo por rama, el más nuevo primero, cada sitio a su rama; los sitios se agrupan por tipo', () => {
+    const t = derivarTopologia({
+      sitios: [
+        sitio('a'),
+        sitio('b', { php: '8.4' }),
+        sitio('c', { tipo: 'wordpress' }),
+        sitio('d', { tipo: 'node', php: null, puertoProxy: 3000, runtimes: { node: '22' } }),
+        sitio('e', { tipo: 'estatico', php: null }),
+      ],
+      servicios: base,
+      usados: {},
+    });
+    expect(t.runtimes.map((n) => n.id)).toEqual(['php:8.4', 'php:8.3', 'rt:node:22']);
+    expect(t.runtimes.find((n) => n.id === 'php:8.3')!.sitios.sort()).toEqual(['a', 'c']);
+    expect(t.runtimes.find((n) => n.id === 'rt:node:22')).toMatchObject({
+      puertos: [3000],
+      estado: 'sinEstado',
+      runtime: 'node',
+    });
+    // El estático va de Nginx a ninguna parte; el PHP apagado pone en ámbar su conector.
+    expect(t.cadenas.e).toEqual(['sitio:e', 'web:nginx']);
+    expect(t.aristas.find((a) => a.id === 'web:nginx>php:8.4')!.estado).toBe('aviso');
+    expect(t.grupos.map((g) => [g.tipo, g.sitios.length])).toEqual([
+      ['laravel', 2],
+      ['estatico', 1],
+      ['node', 1],
+      ['wordpress', 1],
+    ]);
+  });
+
+  it('servicio con error: conector rojo y en «Requiere atención»; un conflicto de puerto da aviso', () => {
+    const t = derivarTopologia({
+      sitios: [sitio('a'), sitio('b')],
+      servicios: base,
+      usados: { a: ['mariadb'], b: ['mysql', 'redis'] },
+      problemas: [{ clave: 'conflicto-mysql-3306' }, { clave: 'puertos' }],
+    });
+    expect(t.aristas.find((a) => a.hasta === 'dato:mariadb')!.estado).toBe('error');
+    expect(t.aristas.find((a) => a.hasta === 'dato:redis')!.estado).toBe('aviso');
+    expect(t.atencion.map((n) => [n.id, n.atencion])).toEqual([
+      ['dato:mariadb', 'error'],
+      ['dato:mysql', 'aviso'],
+    ]);
+    expect(t.datos.map((n) => n.id)).toEqual(['dato:mysql', 'dato:mariadb', 'dato:redis']);
+  });
+
+  it('proyecto sin base: su camino termina en el runtime; un servicio sin instalar sale como tal', () => {
+    const t = derivarTopologia({
+      sitios: [sitio('a'), sitio('b')],
+      servicios: { nginx: base.nginx, 'php-8.3': base['php-8.3'] },
+      usados: { b: ['postgresql', 'mailpit'] },
+    });
+    expect(t.cadenas.a).toEqual(['sitio:a', 'web:nginx', 'php:8.3']);
+    expect(t.datos.map((n) => [n.id, n.estado, n.puertos])).toEqual([
+      ['dato:postgresql', 'noInstalado', [5432]],
+      ['dato:mailpit', 'noInstalado', [1025]],
+    ]);
+  });
+
+  it('soloSitio: solo la cadena de ese proyecto; Apache va detrás de Nginx', () => {
+    const t = derivarTopologia({
+      sitios: [sitio('a', { servidorWeb: 'apache' }), sitio('b')],
+      servicios: { ...base, apache: servicio('apache', 'encendido', [8081]) },
+      usados: { a: ['mysql'], b: ['mariadb'] },
+      soloSitio: 'a',
+    });
+    expect(t.cadenas).toEqual({
+      a: ['sitio:a', 'web:nginx', 'web:apache', 'php:8.3', 'dato:mysql'],
+    });
+    expect(t.atencion).toEqual([]);
+  });
+
+  it('Nginx con error y un dominio que falta en hosts', () => {
+    const t = derivarTopologia({
+      sitios: [sitio('a')],
+      servicios: { ...base, nginx: servicio('nginx', 'error', [80]) },
+      usados: {},
+    });
+    expect(t.grupos[0]!.sitios[0]!.estado).toBe('error');
+    expect(t.atencion.map((n) => n.id)).toEqual(['web:nginx']);
+    const h = derivarTopologia({
+      sitios: [sitio('a')],
+      servicios: base,
+      usados: {},
+      hostsPendientes: ['a.test'],
+    });
+    expect(h.grupos[0]!.sitios[0]!.estado).toBe('aviso');
+  });
+
+  it('resaltado: un sitio resalta solo su camino; un nodo, todos los sitios que pasan por él', () => {
+    const t = derivarTopologia({
+      sitios: [sitio('a'), sitio('b', { php: '8.4' })],
+      servicios: base,
+      usados: {},
+    });
+    expect([...sitiosDeResaltado(t, 'sitio:a')]).toEqual(['a']);
+    expect([...sitiosDeResaltado(t, 'web:nginx')].sort()).toEqual(['a', 'b']);
+    expect([...sitiosDeResaltado(t, null)]).toEqual([]);
+  });
+});
+
+describe('piezas de la topología', () => {
+  it('estadoArista, puertoFastCgi y fuenteRegistro', () => {
+    expect(estadoArista('error')).toBe('error');
+    expect(estadoArista('apagado')).toBe('aviso');
+    expect(estadoArista('noInstalado')).toBe('aviso');
+    expect(estadoArista('sinEstado')).toBe('ok');
+    expect(puertoFastCgi('8.3')).toBe(9830);
+    expect(puertoFastCgi('x')).toBeNull();
+    expect(fuenteRegistro('nginx')).toBe('nginx');
+    expect(fuenteRegistro('php-8.4')).toBe('php:8.4');
+    expect(fuenteRegistro('mysql')).toBe('servicio:mysql');
+  });
+
+  it('la vista recordada: solo «diagrama» o «tarjetas»; sin almacén o roto, tarjetas', () => {
+    const m = new Map<string, string>();
+    const almacen = {
+      getItem: (k: string) => m.get(k) ?? null,
+      setItem: (k: string, v: string) => void m.set(k, v),
+    };
+    expect(leerVista(almacen)).toBe('tarjetas');
+    guardarVista(almacen, 'diagrama');
+    expect(leerVista(almacen)).toBe('diagrama');
+    m.set('wolfcore.proyectos.vista', '<basura>');
+    expect(leerVista(almacen)).toBe('tarjetas');
+    expect(leerVista(undefined)).toBe('tarjetas');
+    const roto = {
+      getItem: () => {
+        throw new Error('x');
+      },
+      setItem: () => {
+        throw new Error('x');
+      },
+    };
+    expect(leerVista(roto)).toBe('tarjetas');
+    expect(() => guardarVista(roto, 'diagrama')).not.toThrow();
+  });
+});

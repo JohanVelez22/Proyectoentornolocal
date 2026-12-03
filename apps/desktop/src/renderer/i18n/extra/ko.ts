@@ -1,5 +1,6 @@
 import type { TextosParciales } from '../es';
 import { terminalRemotaKo } from '../terminalRemota/ko';
+import { topologiaKo } from '../topologia/ko';
 
 /**
  * Claves añadidas después de la traducción inicial (D47 en adelante), en este idioma. Se fusionan
@@ -6143,6 +6144,7 @@ export const koExtra: TextosParciales = {
       'WolfCore Dev 블록의 표시가 불완전하거나 중복되었습니다. 규칙을 추가하거나 제거하기 전에 편집기에서 고치세요.',
   },
   terminalRemota: terminalRemotaKo.ui,
+  topologia: topologiaKo,
   primerosPasos: {
     titulo: '시작 도우미',
     pasoDe: (n: number, total: number) => `${total}단계 중 ${n}단계`,
@@ -6184,9 +6186,10 @@ export const koExtra: TextosParciales = {
       ceroTexto: '선택한 것만 설치합니다.',
       importar: '내 프로젝트 가져오기',
       importarTexto:
-        'Laragon, XAMPP, Herd에서 가져옵니다. 가져오기 전에 목록을 확인할 수 있습니다.',
+        'Laragon, XAMPP, Herd, FlyEnv, WampServer, ServBay 또는 EnvKit에서. 가져오기 전에 목록을 확인합니다.',
       encontrado: (programa: string, n: number) => `발견됨: ${programa} · 프로젝트 ${n}개`,
-      ninguno: '이 컴퓨터에서 Laragon, XAMPP, Herd를 찾지 못했습니다.',
+      ninguno:
+        '이 컴퓨터에서 Laragon, XAMPP, Herd, FlyEnv, WampServer, ServBay 또는 EnvKit을 찾지 못했습니다.',
       abrirImportador: '가져오기 도구 열기',
       perfil: '프로필 복원',
       perfilTexto: '다른 컴퓨터에서 내보낸 .wolfperfil 파일입니다.',

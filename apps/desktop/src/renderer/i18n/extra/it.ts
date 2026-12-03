@@ -1,5 +1,6 @@
 import type { TextosParciales } from '../es';
 import { terminalRemotaIt } from '../terminalRemota/it';
+import { topologiaIt } from '../topologia/it';
 
 /**
  * Claves añadidas después de la traducción inicial (D47 en adelante), en este idioma. Se fusionan
@@ -6382,6 +6383,7 @@ export const itExtra: TextosParciales = {
       'I marcatori del blocco di WolfCore Dev sono incompleti o ripetuti: correggili nell’editor prima di aggiungere o rimuovere regole.',
   },
   terminalRemota: terminalRemotaIt.ui,
+  topologia: topologiaIt,
   primerosPasos: {
     titulo: 'Assistente per i primi passi',
     pasoDe: (n: number, total: number) => `Passo ${n} di ${total}`,
@@ -6423,10 +6425,12 @@ export const itExtra: TextosParciales = {
       cero: 'Partire da zero',
       ceroTexto: 'Installiamo solo ciò che sceglie.',
       importar: 'Porta i miei progetti',
-      importarTexto: 'Da Laragon, XAMPP o Herd. Vedrà l’elenco prima di importare.',
+      importarTexto:
+        'Da Laragon, XAMPP, Herd, FlyEnv, WampServer, ServBay o EnvKit. Vedrà l’elenco prima di importare.',
       encontrado: (programa: string, n: number) =>
         `Trovato: ${programa} · ${n} ${n === 1 ? 'progetto' : 'progetti'}`,
-      ninguno: 'Su questo computer non abbiamo trovato né Laragon, né XAMPP, né Herd.',
+      ninguno:
+        'Non abbiamo trovato Laragon, XAMPP, Herd, FlyEnv, WampServer, ServBay né EnvKit su questo computer.',
       abrirImportador: 'Apri l’importatore',
       perfil: 'Ripristina un profilo',
       perfilTexto: 'Un file .wolfperfil esportato da un altro computer.',

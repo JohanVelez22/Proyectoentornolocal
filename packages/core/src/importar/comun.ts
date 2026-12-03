@@ -8,15 +8,24 @@ import { DOMINIO_VALIDO } from '../hosts/bloque';
 import { detectarProyecto, leerVariablesEnv } from '../proyectos/detectar';
 
 /**
- * Lectura de lo que dejaron otros programas (Laragon, XAMPP, Herd). Todo es entrada no confiable:
+ * Lectura de lo que dejaron otros programas (Laragon, XAMPP, Herd, FlyEnv, WampServer, ServBay y
+ * EnvKit). Todo es entrada no confiable:
  * archivos de configuración rarísimos (UTF-16, binarios, enormes, enlaces que salen de la
  * instalación) y rutas que apuntan a cualquier lado. Aquí viven los límites; los lectores de cada
  * programa solo los usan. Nada se modifica y nada se cuelga: ante algo raro hay un error con
  * código, y el resto de la detección sigue.
  */
 
-export type ProgramaAjeno = 'laragon' | 'xampp' | 'herd';
-export const PROGRAMAS_AJENOS: readonly ProgramaAjeno[] = ['laragon', 'xampp', 'herd'];
+export const PROGRAMAS_AJENOS = [
+  'laragon',
+  'xampp',
+  'herd',
+  'flyenv',
+  'wampserver',
+  'servbay',
+  'envkit',
+] as const;
+export type ProgramaAjeno = (typeof PROGRAMAS_AJENOS)[number];
 
 /** Tope de cada archivo de configuración que se lee (se mira el tamaño antes de abrirlo). */
 export const MAX_BYTES_CONFIG = 1024 * 1024;

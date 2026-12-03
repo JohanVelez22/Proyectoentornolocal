@@ -1,5 +1,6 @@
 import type { TextosParciales } from '../es';
 import { terminalRemotaDe } from '../terminalRemota/de';
+import { topologiaDe } from '../topologia/de';
 
 /**
  * Claves añadidas después de la traducción inicial (D47 en adelante), en este idioma. Se fusionan
@@ -6507,6 +6508,7 @@ export const deExtra: TextosParciales = {
       'Die Markierungen des WolfCore-Dev-Blocks sind unvollständig oder doppelt: Korrigieren Sie sie im Editor, bevor Sie Regeln hinzufügen oder entfernen.',
   },
   terminalRemota: terminalRemotaDe.ui,
+  topologia: topologiaDe,
   primerosPasos: {
     titulo: 'Assistent für die ersten Schritte',
     pasoDe: (n: number, total: number) => `Schritt ${n} von ${total}`,
@@ -6548,10 +6550,12 @@ export const deExtra: TextosParciales = {
       cero: 'Ganz neu anfangen',
       ceroTexto: 'Wir installieren nur, was Sie auswählen.',
       importar: 'Meine Projekte übernehmen',
-      importarTexto: 'Aus Laragon, XAMPP oder Herd. Sie sehen die Liste vor dem Import.',
+      importarTexto:
+        'Aus Laragon, XAMPP, Herd, FlyEnv, WampServer, ServBay oder EnvKit. Sie sehen die Liste vor dem Import.',
       encontrado: (programa: string, n: number) =>
         `Gefunden: ${programa} · ${n} ${n === 1 ? 'Projekt' : 'Projekte'}`,
-      ninguno: 'Auf diesem Computer wurden weder Laragon noch XAMPP noch Herd gefunden.',
+      ninguno:
+        'Auf diesem Computer wurde weder Laragon, XAMPP, Herd, FlyEnv, WampServer, ServBay noch EnvKit gefunden.',
       abrirImportador: 'Importer öffnen',
       perfil: 'Profil wiederherstellen',
       perfilTexto: 'Eine .wolfperfil-Datei, die auf einem anderen Computer exportiert wurde.',

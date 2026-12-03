@@ -1,6 +1,7 @@
 /** English UI texts. Same keys and same function signatures as es.ts (a test checks it). */
 import type { Textos } from './es';
 import { terminalRemotaEn } from './terminalRemota/en';
+import { topologiaEn } from './topologia/en';
 
 const plural = (n: number, one: string, many: string): string => `${n} ${n === 1 ? one : many}`;
 
@@ -9512,13 +9513,21 @@ export const en: Textos = {
   },
   importar: {
     boton: 'Import from Laragon, XAMPP…',
-    titulo: 'Import from Laragon, XAMPP or Herd',
+    titulo: 'Import from other programs',
     intro:
       'Sites are linked where they are: no folder is moved, copied or modified. If you want, their databases are copied too. WolfCore Dev only reads the other programs’ installations.',
     buscando: 'Looking for installations…',
-    nada: 'Laragon, XAMPP and Herd were not found in the usual folders.',
+    nada: 'Laragon, XAMPP, Herd, FlyEnv, WampServer, ServBay and EnvKit were not found in the usual folders.',
     errorVista: 'Could not look for what can be imported',
-    programas: { laragon: 'Laragon', xampp: 'XAMPP', herd: 'Herd' },
+    programas: {
+      laragon: 'Laragon',
+      xampp: 'XAMPP',
+      herd: 'Herd',
+      flyenv: 'FlyEnv',
+      wampserver: 'WampServer',
+      servbay: 'ServBay',
+      envkit: 'EnvKit',
+    },
     sitios: {
       titulo: 'Sites',
       todos: 'Select all',
@@ -9935,10 +9944,12 @@ export const en: Textos = {
       cero: 'Start from scratch',
       ceroTexto: 'We install only what you choose.',
       importar: 'Bring my projects',
-      importarTexto: 'From Laragon, XAMPP or Herd. You will see the list before importing.',
+      importarTexto:
+        'From Laragon, XAMPP, Herd, FlyEnv, WampServer, ServBay or EnvKit. You will see the list before importing.',
       encontrado: (programa: string, n: number) =>
         `Found: ${programa} · ${n} ${n === 1 ? 'project' : 'projects'}`,
-      ninguno: 'We did not find Laragon, XAMPP or Herd on this computer.',
+      ninguno:
+        'We did not find Laragon, XAMPP, Herd, FlyEnv, WampServer, ServBay or EnvKit on this computer.',
       abrirImportador: 'Open the importer',
       perfil: 'Restore a profile',
       perfilTexto: 'A .wolfperfil file exported on another computer.',
@@ -11614,4 +11625,5 @@ export const en: Textos = {
       'The markers of the WolfCore Dev block are incomplete or repeated: fix them in the editor before adding or removing rules.',
   },
   terminalRemota: terminalRemotaEn.ui,
+  topologia: topologiaEn,
 };

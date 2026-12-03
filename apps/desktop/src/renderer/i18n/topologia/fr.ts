@@ -1,0 +1,48 @@
+import type { TextosTopologia } from './es';
+
+/** Vista «Diagrama» de Proyectos y sección «Topología» (fr). Misma forma que `es.ts`. */
+export const topologiaFr: TextosTopologia = {
+  vista: 'Affichage des projets',
+  tarjetas: 'Cartes',
+  diagrama: 'Diagramme',
+  titulo: 'Topologie des services',
+  columnas: {
+    sitios: 'Sites',
+    web: 'Serveur web',
+    runtimes: 'Runtimes',
+    datos: 'Bases de données et services',
+  },
+  totalSitios: (n: number) => `${n} ${n === 1 ? 'site' : 'sites'}`,
+  estados: {
+    encendido: 'En marche',
+    iniciando: 'Démarrage',
+    apagado: 'Arrêté',
+    error: 'Erreur',
+    externo: 'Externe',
+    noInstalado: 'Non installé',
+    aviso: 'Absent du fichier hosts',
+    sinEstado: 'Processus du projet',
+  },
+  atencion: 'Requiert votre attention :',
+  abrirRegistro: 'Ouvrir le journal',
+  abrirServicio: (nombre: string) => `Ouvrir ${nombre}`,
+  problemas: (n: number) =>
+    `${n} ${n === 1 ? 'problème détecté' : 'problèmes détectés'} sur l’ordinateur`,
+  verProblemas: 'Voir dans Accueil',
+  phpPorDefecto: 'PHP par défaut',
+  phpMasReciente: 'La plus récente',
+  predeterminado: 'par défaut',
+  phpGuardado: 'PHP par défaut enregistré',
+  sinServicios: 'Aucun projet ne déclare de base de données ni de service dans son .env.',
+  sinDatosSitio: 'Ce projet ne déclare aucune base de données ni aucun service dans son .env.',
+  cargando: 'Lecture des services des projets…',
+  listaLector: 'Chemin de chaque site, de son domaine à ses services',
+  camino: (dominio: string, pasos: string) => `${dominio} : ${pasos}`,
+  puerto: (p: number) => `port ${p}`,
+  abrirProyecto: (dominio: string) => `Ouvrir la carte de ${dominio}`,
+  abrirVersiones: (nombre: string) => `Voir les versions de ${nombre}`,
+  seccion: 'Topologie',
+  mostrar: 'Voir la topologie',
+  ocultar: 'Masquer',
+  seccionAyuda: 'Le chemin de ce projet : serveur web, runtime et services utilisés.',
+};

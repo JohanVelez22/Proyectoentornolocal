@@ -1,5 +1,6 @@
 import type { TextosParciales } from '../es';
 import { terminalRemotaNl } from '../terminalRemota/nl';
+import { topologiaNl } from '../topologia/nl';
 
 /**
  * Claves añadidas después de la traducción inicial (D47 en adelante), en este idioma. Se fusionan
@@ -6426,6 +6427,7 @@ export const nlExtra: TextosParciales = {
       'De markeringen van het WolfCore Dev-blok zijn onvolledig of dubbel: herstel ze in de editor voordat u regels toevoegt of verwijdert.',
   },
   terminalRemota: terminalRemotaNl.ui,
+  topologia: topologiaNl,
   primerosPasos: {
     titulo: 'Assistent eerste stappen',
     pasoDe: (n: number, total: number) => `Stap ${n} van ${total}`,
@@ -6467,10 +6469,12 @@ export const nlExtra: TextosParciales = {
       cero: 'Helemaal opnieuw',
       ceroTexto: 'We installeren alleen wat u kiest.',
       importar: 'Mijn projecten meenemen',
-      importarTexto: 'Uit Laragon, XAMPP of Herd. U ziet de lijst voordat u importeert.',
+      importarTexto:
+        'Uit Laragon, XAMPP, Herd, FlyEnv, WampServer, ServBay of EnvKit. U ziet de lijst vóór het importeren.',
       encontrado: (programa: string, n: number) =>
         `Gevonden: ${programa} · ${n} ${n === 1 ? 'project' : 'projecten'}`,
-      ninguno: 'We hebben Laragon, XAMPP of Herd niet gevonden op deze computer.',
+      ninguno:
+        'We hebben Laragon, XAMPP, Herd, FlyEnv, WampServer, ServBay en EnvKit niet gevonden op deze computer.',
       abrirImportador: 'Importeur openen',
       perfil: 'Een profiel herstellen',
       perfilTexto: 'Een .wolfperfil-bestand dat op een andere computer is geëxporteerd.',

@@ -300,6 +300,10 @@ const NOMBRE_PROGRAMA: Record<string, string> = {
   laragon: 'Laragon',
   xampp: 'XAMPP',
   herd: 'Herd',
+  flyenv: 'FlyEnv',
+  wampserver: 'WampServer',
+  servbay: 'ServBay',
+  envkit: 'EnvKit',
 };
 
 function cerrarSecundario(): void {

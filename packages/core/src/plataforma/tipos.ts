@@ -312,7 +312,7 @@ export interface CapacidadesPlataforma {
   duenoEsUsuario(ruta: string): Promise<boolean>;
   // Con `carpeta: true` el permiso se hereda a lo que se cree dentro (`(OI)(CI)` en Windows).
   /**
-   * Instalaciones de Laragon, XAMPP y Herd en sus rutas conocidas (solo comprueba que la carpeta
+   * Instalaciones de Laragon, XAMPP, Herd, FlyEnv, WampServer, ServBay y EnvKit en sus rutas conocidas (solo comprueba que la carpeta
    * exista: no lee ni ejecuta nada). Para importar sus sitios y bases.
    */
   instalacionesAjenas(): Promise<InstalacionAjena[]>;
@@ -685,7 +685,7 @@ export interface EstadoCaptura {
  */
 /** Un programa de desarrollo local ajeno y la carpeta donde está instalado o configurado. */
 export interface InstalacionAjena {
-  programa: 'laragon' | 'xampp' | 'herd';
+  programa: 'laragon' | 'xampp' | 'herd' | 'flyenv' | 'wampserver' | 'servbay' | 'envkit';
   raiz: string;
 }
 

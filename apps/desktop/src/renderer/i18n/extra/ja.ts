@@ -1,5 +1,6 @@
 import type { TextosParciales } from '../es';
 import { terminalRemotaJa } from '../terminalRemota/ja';
+import { topologiaJa } from '../topologia/ja';
 
 /**
  * Claves añadidas después de la traducción inicial (D47 en adelante), en este idioma. Se fusionan
@@ -6296,6 +6297,7 @@ export const jaExtra: TextosParciales = {
       'WolfCore Dev ブロックのマーカーが不完全か重複しています。ルールを追加・削除する前にエディターで修正してください。',
   },
   terminalRemota: terminalRemotaJa.ui,
+  topologia: topologiaJa,
   primerosPasos: {
     titulo: 'はじめてのセットアップ',
     pasoDe: (n: number, total: number) => `ステップ ${n} / ${total}`,
@@ -6336,10 +6338,12 @@ export const jaExtra: TextosParciales = {
       cero: '最初から始める',
       ceroTexto: '選んだものだけをインストールします。',
       importar: 'プロジェクトを取り込む',
-      importarTexto: 'Laragon、XAMPP、Herd から。取り込む前に一覧を確認できます。',
+      importarTexto:
+        'Laragon, XAMPP, Herd, FlyEnv, WampServer, ServBay、EnvKit から。インポート前に一覧を確認できます。',
       encontrado: (programa: string, n: number) =>
         `見つかりました：${programa} · ${n} 件のプロジェクト`,
-      ninguno: 'このパソコンでは Laragon、XAMPP、Herd が見つかりませんでした。',
+      ninguno:
+        'このコンピューターに Laragon, XAMPP, Herd, FlyEnv, WampServer, ServBay、EnvKit は見つかりませんでした。',
       abrirImportador: 'インポートを開く',
       perfil: 'プロファイルを復元',
       perfilTexto: '別のパソコンで書き出した .wolfperfil ファイルです。',

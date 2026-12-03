@@ -1,0 +1,48 @@
+import type { TextosTopologia } from './es';
+
+/** Vista «Diagrama» de Proyectos y sección «Topología» (uk). Misma forma que `es.ts`. */
+export const topologiaUk: TextosTopologia = {
+  vista: 'Вигляд проєктів',
+  tarjetas: 'Картки',
+  diagrama: 'Схема',
+  titulo: 'Топологія сервісів',
+  columnas: {
+    sitios: 'Сайти',
+    web: 'Вебсервер',
+    runtimes: 'Середовища виконання',
+    datos: 'Бази даних і сервіси',
+  },
+  totalSitios: (n: number) => `Сайтів: ${n}`,
+  estados: {
+    encendido: 'Працює',
+    iniciando: 'Запускається',
+    apagado: 'Зупинено',
+    error: 'Помилка',
+    externo: 'Зовнішній',
+    noInstalado: 'Не встановлено',
+    aviso: 'Немає в hosts',
+    sinEstado: 'Процес проєкту',
+  },
+  atencion: 'Потребує уваги:',
+  abrirRegistro: 'Відкрити журнал',
+  abrirServicio: (nombre: string) => `Відкрити ${nombre}`,
+  problemas: (n: number) => `Проблем на комп’ютері: ${n}`,
+  verProblemas: 'Відкрити на головній',
+  phpPorDefecto: 'PHP за замовчуванням',
+  phpMasReciente: 'Найновіша',
+  predeterminado: 'за замовчуванням',
+  phpGuardado: 'PHP за замовчуванням збережено',
+  sinServicios: 'Жоден проєкт не оголошує бази даних чи сервіси у своєму .env.',
+  sinDatosSitio: 'Цей проєкт не оголошує бази даних чи сервіси у своєму .env.',
+  cargando: 'Читання сервісів проєктів…',
+  listaLector: 'Шлях кожного сайту: від домену до його сервісів',
+  camino: (dominio: string, pasos: string) => `${dominio}: ${pasos}`,
+  puerto: (p: number) => `порт ${p}`,
+  abrirProyecto: (dominio: string) => `Відкрити картку ${dominio}`,
+  abrirVersiones: (nombre: string) => `Показати версії ${nombre}`,
+  seccion: 'Топологія',
+  mostrar: 'Показати топологію',
+  ocultar: 'Сховати',
+  seccionAyuda:
+    'Шлях цього проєкту: вебсервер, середовище виконання та сервіси, які він використовує.',
+};

@@ -597,6 +597,9 @@ const api: ApiEntorno = {
     ejecutar: (seleccion, opciones) => invocar('importar.ejecutar', seleccion, opciones),
     cancelar: () => invocar('importar.cancelar'),
   },
+  topologia: {
+    servicios: () => invocar('topologia.servicios'),
+  },
   agentes: {
     estado: () => invocar('agentes.estado'),
     version: (id) => invocar('agentes.version', id),

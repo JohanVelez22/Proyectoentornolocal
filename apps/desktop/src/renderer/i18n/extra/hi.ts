@@ -1,5 +1,6 @@
 import type { TextosParciales } from '../es';
 import { terminalRemotaHi } from '../terminalRemota/hi';
+import { topologiaHi } from '../topologia/hi';
 
 const plural = (n: number, ek: string, anek: string): string => `${n} ${n === 1 ? ek : anek}`;
 
@@ -6010,6 +6011,7 @@ export const hiExtra: TextosParciales = {
       'WolfCore Dev ब्लॉक के चिह्न अधूरे या दोहराए गए हैं: नियम जोड़ने या हटाने से पहले उन्हें एडिटर में ठीक करें।',
   },
   terminalRemota: terminalRemotaHi.ui,
+  topologia: topologiaHi,
   primerosPasos: {
     titulo: 'पहले कदम सहायक',
     pasoDe: (n: number, total: number) => `चरण ${n} / ${total}`,
@@ -6050,9 +6052,10 @@ export const hiExtra: TextosParciales = {
       cero: 'शुरुआत से शुरू करें',
       ceroTexto: 'हम केवल वही इंस्टॉल करते हैं जो आप चुनते हैं।',
       importar: 'मेरे प्रोजेक्ट लाएँ',
-      importarTexto: 'Laragon, XAMPP या Herd से। इंपोर्ट से पहले आपको सूची दिखेगी।',
+      importarTexto:
+        'Laragon, XAMPP, Herd, FlyEnv, WampServer, ServBay या EnvKit से। आयात से पहले आपको सूची दिखेगी।',
       encontrado: (programa: string, n: number) => `मिला: ${programa} · ${n} प्रोजेक्ट`,
-      ninguno: 'इस कंप्यूटर पर Laragon, XAMPP या Herd नहीं मिला।',
+      ninguno: 'इस कंप्यूटर पर Laragon, XAMPP, Herd, FlyEnv, WampServer, ServBay या EnvKit नहीं मिला।',
       abrirImportador: 'इंपोर्टर खोलें',
       perfil: 'प्रोफ़ाइल बहाल करें',
       perfilTexto: 'किसी दूसरे कंप्यूटर से एक्सपोर्ट की गई .wolfperfil फ़ाइल।',

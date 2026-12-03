@@ -1,5 +1,6 @@
 import type { TextosParciales } from '../es';
 import { terminalRemotaZh } from '../terminalRemota/zh';
+import { topologiaZh } from '../topologia/zh';
 
 /**
  * Claves añadidas después de la traducción inicial (D47 en adelante), en este idioma. Se fusionan
@@ -5752,6 +5753,7 @@ export const zhExtra: TextosParciales = {
     ayudaRotas: 'WolfCore Dev 块的标记不完整或重复：请先在编辑器中修复，再添加或移除规则。',
   },
   terminalRemota: terminalRemotaZh.ui,
+  topologia: topologiaZh,
   primerosPasos: {
     titulo: '新手引导',
     pasoDe: (n: number, total: number) => `第 ${n} 步，共 ${total} 步`,
@@ -5792,9 +5794,10 @@ export const zhExtra: TextosParciales = {
       cero: '从零开始',
       ceroTexto: '只安装您选择的内容。',
       importar: '导入我的项目',
-      importarTexto: '来自 Laragon、XAMPP 或 Herd。导入前会先显示列表。',
+      importarTexto:
+        '来自 Laragon, XAMPP, Herd, FlyEnv, WampServer, ServBay 或 EnvKit。导入前会先显示列表。',
       encontrado: (programa: string, n: number) => `已找到：${programa} · ${n} 个项目`,
-      ninguno: '在这台电脑上没有找到 Laragon、XAMPP 或 Herd。',
+      ninguno: '在此电脑上未找到 Laragon, XAMPP, Herd, FlyEnv, WampServer, ServBay 或 EnvKit。',
       abrirImportador: '打开导入工具',
       perfil: '恢复配置文件',
       perfilTexto: '在另一台电脑上导出的 .wolfperfil 文件。',

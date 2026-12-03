@@ -1,5 +1,6 @@
 import type { TextosParciales } from '../es';
 import { terminalRemotaUk } from '../terminalRemota/uk';
+import { topologiaUk } from '../topologia/uk';
 
 const pr = new Intl.PluralRules('uk');
 /** Plural con el número delante, según la regla del idioma (uno / pocos / muchos). */
@@ -6332,6 +6333,7 @@ export const ukExtra: TextosParciales = {
       'Позначки блоку WolfCore Dev неповні або повторюються: виправте їх у редакторі, перш ніж додавати чи вилучати правила.',
   },
   terminalRemota: terminalRemotaUk.ui,
+  topologia: topologiaUk,
   primerosPasos: {
     titulo: 'Майстер перших кроків',
     pasoDe: (n: number, total: number) => `Крок ${n} з ${total}`,
@@ -6372,10 +6374,12 @@ export const ukExtra: TextosParciales = {
       cero: 'З нуля',
       ceroTexto: 'Встановимо лише те, що ви оберете.',
       importar: 'Перенести мої проєкти',
-      importarTexto: 'З Laragon, XAMPP або Herd. Перед імпортом ви побачите список.',
+      importarTexto:
+        'З Laragon, XAMPP, Herd, FlyEnv, WampServer, ServBay або EnvKit. Перед імпортом ви побачите список.',
       encontrado: (programa: string, n: number) =>
         `Знайдено: ${programa} · ${n} ${n % 10 === 1 && n % 100 !== 11 ? 'проєкт' : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? 'проєкти' : 'проєктів'}`,
-      ninguno: 'Laragon, XAMPP і Herd на цьому комп’ютері не знайдено.',
+      ninguno:
+        'На цьому комп’ютері не знайдено Laragon, XAMPP, Herd, FlyEnv, WampServer, ServBay і EnvKit.',
       abrirImportador: 'Відкрити імпорт',
       perfil: 'Відновити профіль',
       perfilTexto: 'Файл .wolfperfil, експортований на іншому комп’ютері.',

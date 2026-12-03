@@ -1,5 +1,6 @@
 import type { TextosParciales } from '../es';
 import { terminalRemotaTr } from '../terminalRemota/tr';
+import { topologiaTr } from '../topologia/tr';
 
 const plural = (n: number, tekil: string, cogul: string): string =>
   `${n} ${n === 1 ? tekil : cogul}`;
@@ -6238,6 +6239,7 @@ export const trExtra: TextosParciales = {
       'WolfCore Dev bloğunun işaretleri eksik veya yinelenmiş: kural eklemeden ya da kaldırmadan önce düzenleyicide düzeltin.',
   },
   terminalRemota: terminalRemotaTr.ui,
+  topologia: topologiaTr,
   primerosPasos: {
     titulo: 'İlk adımlar sihirbazı',
     pasoDe: (n: number, total: number) => `Adım ${n} / ${total}`,
@@ -6279,9 +6281,11 @@ export const trExtra: TextosParciales = {
       cero: 'Sıfırdan başla',
       ceroTexto: 'Yalnızca seçtiklerinizi kurarız.',
       importar: 'Projelerimi getir',
-      importarTexto: 'Laragon, XAMPP veya Herd’den. İçe aktarmadan önce listeyi görürsünüz.',
+      importarTexto:
+        'Laragon, XAMPP, Herd, FlyEnv, WampServer, ServBay veya EnvKit içinden. Aktarmadan önce listeyi görürsünüz.',
       encontrado: (programa: string, n: number) => `Bulundu: ${programa} · ${n} proje`,
-      ninguno: 'Bu bilgisayarda Laragon, XAMPP veya Herd bulunamadı.',
+      ninguno:
+        'Bu bilgisayarda Laragon, XAMPP, Herd, FlyEnv, WampServer, ServBay veya EnvKit bulunamadı.',
       abrirImportador: 'İçe aktarıcıyı aç',
       perfil: 'Profili geri yükle',
       perfilTexto: 'Başka bir bilgisayarda dışa aktarılmış bir .wolfperfil dosyası.',

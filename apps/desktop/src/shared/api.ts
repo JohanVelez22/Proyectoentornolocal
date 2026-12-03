@@ -202,6 +202,7 @@ import type {
   ProblemaImportar,
   AvisoImportar,
   ProgramaAjeno,
+  ServicioProyecto,
   ResultadoCrearProyecto,
   TipoGenerador,
   ResultadoTraer,
@@ -646,6 +647,7 @@ export type {
   ProblemaImportar,
   AvisoImportar,
   ProgramaAjeno,
+  ServicioProyecto,
   ResultadoCrearProyecto,
   TipoGenerador,
   ResultadoTraer,
@@ -2130,6 +2132,11 @@ export interface ApiEntorno {
     ): Promise<ResultadoImportar>;
     /** Cancela la importación en curso (mata solo su volcado y deja cada base como estaba). */
     cancelar(): Promise<boolean>;
+  };
+  /** Vista «Diagrama» de Proyectos (solo lectura). */
+  topologia: {
+    /** Servicios que usa cada proyecto según su `.env` (id del sitio → servicios). */
+    servicios(): Promise<Record<string, ServicioProyecto[]>>;
   };
   git: {
     disponible(): Promise<DisponibilidadGit>;
@@ -3715,6 +3722,7 @@ export const RUTAS_IPC = [
   'importar.vistaPrevia',
   'importar.ejecutar',
   'importar.cancelar',
+  'topologia.servicios',
   'git.disponible',
   'git.clonar',
   'git.estado',

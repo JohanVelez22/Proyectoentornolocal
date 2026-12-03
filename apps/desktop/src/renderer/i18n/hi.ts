@@ -4643,13 +4643,21 @@ export const hi: TextosParciales = {
   },
   importar: {
     boton: 'Laragon, XAMPP… से आयात करें',
-    titulo: 'Laragon, XAMPP या Herd से आयात करें',
+    titulo: 'अन्य प्रोग्रामों से आयात करें',
     intro:
       'साइटें वहीं लिंक की जाती हैं जहां वे हैं: कोई भी फ़ोल्डर स्थानांतरित, कॉपी या संशोधित नहीं किया जाता। यदि आप चाहें, तो उनके डेटाबेस भी कॉपी किए जाते हैं। WolfCore Dev केवल अन्य प्रोग्राम की इंस्टॉलेशन को पढ़ता है।',
     buscando: 'इंस्टॉलेशन खोजे जा रहे हैं…',
-    nada: 'सामान्य फ़ोल्डरों में Laragon, XAMPP या Herd नहीं मिला।',
+    nada: 'सामान्य फ़ोल्डरों में Laragon, XAMPP, Herd, FlyEnv, WampServer, ServBay या EnvKit नहीं मिला।',
     errorVista: 'यह नहीं खोजा जा सका कि क्या आयात किया जा सकता है',
-    programas: { laragon: 'Laragon', xampp: 'XAMPP', herd: 'Herd' },
+    programas: {
+      laragon: 'Laragon',
+      xampp: 'XAMPP',
+      herd: 'Herd',
+      flyenv: 'FlyEnv',
+      wampserver: 'WampServer',
+      servbay: 'ServBay',
+      envkit: 'EnvKit',
+    },
     sitios: {
       titulo: 'साइटें',
       todos: 'सभी चुनें',

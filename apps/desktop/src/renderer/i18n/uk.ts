@@ -4769,13 +4769,21 @@ export const uk: TextosParciales = {
   },
   importar: {
     boton: 'Імпортувати з Laragon, XAMPP…',
-    titulo: 'Імпорт із Laragon, XAMPP або Herd',
+    titulo: 'Імпорт з інших програм',
     intro:
       'Сайти прив’язуються на своїх поточних місцях: жодна папка не переміщується, не копіюється і не змінюється. За бажанням також копіюються їхні бази даних. WolfCore Dev лише читає встановлення інших програм.',
     buscando: 'Пошук встановлень…',
-    nada: 'Laragon, XAMPP і Herd не знайдено у звичних папках.',
+    nada: 'Laragon, XAMPP, Herd, FlyEnv, WampServer, ServBay і EnvKit не знайдено у звичних папках.',
     errorVista: 'Не вдалося знайти дані для імпорту',
-    programas: { laragon: 'Laragon', xampp: 'XAMPP', herd: 'Herd' },
+    programas: {
+      laragon: 'Laragon',
+      xampp: 'XAMPP',
+      herd: 'Herd',
+      flyenv: 'FlyEnv',
+      wampserver: 'WampServer',
+      servbay: 'ServBay',
+      envkit: 'EnvKit',
+    },
     sitios: {
       titulo: 'Сайти',
       todos: 'Вибрати всі',

@@ -13,7 +13,8 @@ import { rutaBasePorDefecto } from './carpetas';
 import { detectarCarpetasNubeWin } from './carpetasNubeWin';
 import { leerSesionesPuttyWin } from './terminalRemota';
 import { crearDetectorSoloNubeWin } from './soloNubeWin';
-import { editoresPorRegistro } from './editoresRegistroWin';
+import { ajenasDeRegistro, candidatasAjenasWin } from './ajenasWin';
+import { bloquesDeRegistro, CLAVES_UNINSTALL, editoresPorRegistro } from './editoresRegistroWin';
 import { editoresWindows, NOMBRES_EDITOR } from './editoresWin';
 import {
   bloquesPem,
@@ -691,8 +692,10 @@ export class PlataformaWindows implements PlataformaCompleta {
   }
 
   /**
-   * `C:\laragon`, `C:\xampp` y las carpetas de Herd (`%USERPROFILE%\Herd` y su configuración
-   * `%USERPROFILE%\.config\herd`), las que existan. Solo mira; no abre ningún archivo.
+   * `C:\laragon`, `C:\xampp`, las carpetas de Herd (`%USERPROFILE%\Herd` y su configuración
+   * `%USERPROFILE%\.config\herd`) y las de FlyEnv, WampServer, ServBay y EnvKit
+   * (`candidatasAjenasWin`; con el entorno real, también las que dice el registro, solo lectura),
+   * las que existan. Solo mira si la carpeta existe; no abre ningún archivo.
    */
   async instalacionesAjenas(): Promise<InstalacionAjena[]> {
     const sd = this.entorno.SystemDrive ?? '';
@@ -703,9 +706,24 @@ export class PlataformaWindows implements PlataformaCompleta {
       { programa: 'xampp', raiz: path.win32.join(unidad, '\\', 'xampp') },
       { programa: 'herd', raiz: path.win32.join(inicio, 'Herd') },
       { programa: 'herd', raiz: path.win32.join(inicio, '.config', 'herd') },
+      ...candidatasAjenasWin(this.entorno, unidad, inicio),
     ];
+    // Como con Git: el registro solo se consulta con el entorno real (las pruebas no lo tocan).
+    if (this.gitRegistro) {
+      const reg = rutaSistema32(this.entorno, 'reg.exe');
+      for (const clave of CLAVES_UNINSTALL) {
+        const salida = await this.ejecutar(reg, ['query', clave, '/s'], { timeoutMs: 15_000 })
+          .then((r) => r.stdout)
+          .catch(() => '');
+        candidatas.push(...ajenasDeRegistro(bloquesDeRegistro(salida)));
+      }
+    }
     const hay: InstalacionAjena[] = [];
+    const vistas = new Set<string>();
     for (const c of candidatas) {
+      const clave = `${c.programa}|${c.raiz.toLowerCase()}`;
+      if (vistas.has(clave)) continue;
+      vistas.add(clave);
       try {
         if ((await stat(c.raiz)).isDirectory()) hay.push(c);
       } catch {

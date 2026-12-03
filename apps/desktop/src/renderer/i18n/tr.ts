@@ -4704,13 +4704,21 @@ export const tr: TextosParciales = {
   },
   importar: {
     boton: 'Laragon, XAMPP’tan içe aktar…',
-    titulo: 'Laragon, XAMPP veya Herd içinden aktar',
+    titulo: 'Diğer programlardan aktar',
     intro:
       'Siteler bulundukları yerde bağlanır: hiçbir klasör taşınmaz, kopyalanmaz veya değiştirilmez. İsterseniz veritabanları da kopyalanır. WolfCore Dev diğer programların kurulumlarını yalnızca okur.',
     buscando: 'Kurulumlar aranıyor…',
-    nada: 'Alışılmış klasörlerde Laragon, XAMPP veya Herd bulunamadı.',
+    nada: 'Alışılmış klasörlerde Laragon, XAMPP, Herd, FlyEnv, WampServer, ServBay veya EnvKit bulunamadı.',
     errorVista: 'İçe aktarılabilecek öğeler aranamadı',
-    programas: { laragon: 'Laragon', xampp: 'XAMPP', herd: 'Herd' },
+    programas: {
+      laragon: 'Laragon',
+      xampp: 'XAMPP',
+      herd: 'Herd',
+      flyenv: 'FlyEnv',
+      wampserver: 'WampServer',
+      servbay: 'ServBay',
+      envkit: 'EnvKit',
+    },
     sitios: {
       titulo: 'Siteler',
       todos: 'Tümünü seç',

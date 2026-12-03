@@ -82,6 +82,7 @@ import SeccionBajoDemandaSitio from './SeccionBajoDemandaSitio.vue';
 import SeccionServidorWebSitio from './SeccionServidorWebSitio.vue';
 import SeccionPruebasSitio from './SeccionPruebasSitio.vue';
 import SeccionSandboxSitio from './SeccionSandboxSitio.vue';
+import SeccionTopologiaSitio from './SeccionTopologiaSitio.vue';
 import { destinoIa } from '../rutas';
 import { abiertaActual, alternarTarjeta } from '../utilidades/proyectosPlegado';
 
@@ -822,6 +823,7 @@ function abrirCarpeta(): void {
       <SeccionPruebasSitio :sitio="sitio" />
       <SeccionPhpSitio :sitio="sitio" @aplicado="(r) => emit('aplicado', r)" />
       <SeccionServidorWebSitio :sitio="sitio" @aplicado="(r) => emit('aplicado', r)" />
+      <SeccionTopologiaSitio :sitio="sitio" />
       <EditorVhost :sitio="sitio" />
       <SeccionSubdominiosSitio :sitio="sitio" @aplicado="(r) => emit('aplicado', r)" />
       <SeccionBajoDemandaSitio :sitio="sitio" />

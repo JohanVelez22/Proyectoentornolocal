@@ -146,7 +146,7 @@ export class PlataformaFalsa implements PlataformaCompleta {
   soloLecturaQuitado = 0;
   /** Lo que devuelve `antivirus` (null: sin antivirus o ilegible). */
   antivirusEstado: EstadoAntivirus | null = null;
-  /** Instalaciones de Laragon, XAMPP y Herd que dice haber (`instalacionesAjenas`). */
+  /** Instalaciones de Laragon, XAMPP, Herd, FlyEnv, WampServer, ServBay y EnvKit que dice haber (`instalacionesAjenas`). */
   instalaciones: InstalacionAjena[] = [];
   /** Perfil de red por IP (`perfilRedDe`); sin entrada, null. */
   perfiles = new Map<string, PerfilRed>();

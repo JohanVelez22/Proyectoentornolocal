@@ -1,4 +1,5 @@
 import { terminalRemotaEs } from './terminalRemota/es';
+import { topologiaEs } from './topologia/es';
 /** Todos los textos visibles de la interfaz. Nada en español va escrito directo en los componentes. */
 
 const plural = (n: number, uno: string, varios: string): string => `${n} ${n === 1 ? uno : varios}`;
@@ -9564,13 +9565,21 @@ export const es = {
   },
   importar: {
     boton: 'Importar de Laragon, XAMPP…',
-    titulo: 'Importar desde Laragon, XAMPP o Herd',
+    titulo: 'Importar desde otros programas',
     intro:
       'Los sitios se vinculan donde están: no se mueve, copia ni modifica ninguna carpeta. Si quiere, también se copian sus bases de datos. WolfCore Dev solo lee las instalaciones de los otros programas.',
     buscando: 'Buscando instalaciones…',
-    nada: 'No se encontró Laragon, XAMPP ni Herd en las carpetas habituales.',
+    nada: 'No se encontró Laragon, XAMPP, Herd, FlyEnv, WampServer, ServBay ni EnvKit en las carpetas habituales.',
     errorVista: 'No se pudo buscar lo que se puede importar',
-    programas: { laragon: 'Laragon', xampp: 'XAMPP', herd: 'Herd' },
+    programas: {
+      laragon: 'Laragon',
+      xampp: 'XAMPP',
+      herd: 'Herd',
+      flyenv: 'FlyEnv',
+      wampserver: 'WampServer',
+      servbay: 'ServBay',
+      envkit: 'EnvKit',
+    },
     sitios: {
       titulo: 'Sitios',
       todos: 'Elegir todos',
@@ -9986,10 +9995,12 @@ export const es = {
       cero: 'Empezar desde cero',
       ceroTexto: 'Instalamos solo lo que elija.',
       importar: 'Traer mis proyectos',
-      importarTexto: 'De Laragon, XAMPP o Herd. Verá la lista antes de importar.',
+      importarTexto:
+        'De Laragon, XAMPP, Herd, FlyEnv, WampServer, ServBay o EnvKit. Verá la lista antes de importar.',
       encontrado: (programa: string, n: number) =>
         `Encontrado: ${programa} · ${n} ${n === 1 ? 'proyecto' : 'proyectos'}`,
-      ninguno: 'No encontramos Laragon, XAMPP ni Herd en este equipo.',
+      ninguno:
+        'No encontramos Laragon, XAMPP, Herd, FlyEnv, WampServer, ServBay ni EnvKit en este equipo.',
       abrirImportador: 'Abrir el importador',
       perfil: 'Restaurar un perfil',
       perfilTexto: 'Un archivo .wolfperfil exportado en otro equipo.',
@@ -11675,6 +11686,7 @@ export const es = {
       'Las marcas del bloque de WolfCore Dev están incompletas o repetidas: arréglelas en el editor antes de añadir o quitar reglas.',
   },
   terminalRemota: terminalRemotaEs.ui,
+  topologia: topologiaEs,
 };
 
 export type Textos = typeof es;

@@ -1,5 +1,6 @@
 import type { TextosParciales } from '../es';
 import { terminalRemotaPl } from '../terminalRemota/pl';
+import { topologiaPl } from '../topologia/pl';
 
 const pr = new Intl.PluralRules('pl');
 /** Plural con el número delante, según la regla del idioma (uno / pocos / muchos). */
@@ -6379,6 +6380,7 @@ export const plExtra: TextosParciales = {
       'Znaczniki bloku WolfCore Dev są niepełne lub powtórzone: popraw je w edytorze przed dodaniem lub usunięciem reguł.',
   },
   terminalRemota: terminalRemotaPl.ui,
+  topologia: topologiaPl,
   primerosPasos: {
     titulo: 'Kreator pierwszych kroków',
     pasoDe: (n: number, total: number) => `Krok ${n} z ${total}`,
@@ -6420,10 +6422,12 @@ export const plExtra: TextosParciales = {
       cero: 'Od zera',
       ceroTexto: 'Instalujemy tylko to, co wybierzesz.',
       importar: 'Przenieś moje projekty',
-      importarTexto: 'Z Laragon, XAMPP lub Herd. Przed importem zobaczysz listę.',
+      importarTexto:
+        'Z Laragon, XAMPP, Herd, FlyEnv, WampServer, ServBay lub EnvKit. Przed importem zobaczysz listę.',
       encontrado: (programa: string, n: number) =>
         `Znaleziono: ${programa} · ${n} ${n === 1 ? 'projekt' : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? 'projekty' : 'projektów'}`,
-      ninguno: 'Na tym komputerze nie znaleziono Laragon, XAMPP ani Herd.',
+      ninguno:
+        'Nie znaleźliśmy Laragon, XAMPP, Herd, FlyEnv, WampServer, ServBay ani EnvKit na tym komputerze.',
       abrirImportador: 'Otwórz import',
       perfil: 'Przywróć profil',
       perfilTexto: 'Plik .wolfperfil wyeksportowany na innym komputerze.',

@@ -1,5 +1,6 @@
 import type { TextosParciales } from '../es';
 import { terminalRemotaId } from '../terminalRemota/id';
+import { topologiaId } from '../topologia/id';
 
 const plural = (n: number, texto: string): string => `${n} ${texto}`;
 
@@ -6265,6 +6266,7 @@ export const idExtra: TextosParciales = {
       'Penanda blok WolfCore Dev tidak lengkap atau berulang: perbaiki di editor sebelum menambah atau menghapus aturan.',
   },
   terminalRemota: terminalRemotaId.ui,
+  topologia: topologiaId,
   primerosPasos: {
     titulo: 'Asisten langkah pertama',
     pasoDe: (n: number, total: number) => `Langkah ${n} dari ${total}`,
@@ -6306,9 +6308,10 @@ export const idExtra: TextosParciales = {
       ceroTexto: 'Kami hanya memasang yang Anda pilih.',
       importar: 'Bawa proyek saya',
       importarTexto:
-        'Dari Laragon, XAMPP, atau Herd. Anda akan melihat daftarnya sebelum mengimpor.',
+        'Dari Laragon, XAMPP, Herd, FlyEnv, WampServer, ServBay, atau EnvKit. Anda akan melihat daftarnya sebelum mengimpor.',
       encontrado: (programa: string, n: number) => `Ditemukan: ${programa} · ${n} proyek`,
-      ninguno: 'Laragon, XAMPP, atau Herd tidak ditemukan di komputer ini.',
+      ninguno:
+        'Kami tidak menemukan Laragon, XAMPP, Herd, FlyEnv, WampServer, ServBay, maupun EnvKit di komputer ini.',
       abrirImportador: 'Buka pengimpor',
       perfil: 'Pulihkan profil',
       perfilTexto: 'Berkas .wolfperfil yang diekspor dari komputer lain.',

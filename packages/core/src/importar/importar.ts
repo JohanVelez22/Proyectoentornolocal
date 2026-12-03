@@ -99,6 +99,10 @@ const NOMBRE_PROGRAMA: Record<ProgramaAjeno, string> = {
   laragon: 'Laragon',
   xampp: 'XAMPP',
   herd: 'Herd',
+  flyenv: 'FlyEnv',
+  wampserver: 'WampServer',
+  servbay: 'ServBay',
+  envkit: 'EnvKit',
 };
 
 const MAX_SELECCION = 200;
