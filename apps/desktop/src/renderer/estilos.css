@@ -27,6 +27,8 @@
    */
   /* Ancho máximo del contenido de cualquier vista (una sola fuente; Ajustes lo calcula con su índice). */
   --wc-ancho-vista: 1600px;
+  /* Ancho máximo de las tarjetas de Ajustes: antes 760 px y dejaban ~170 px vacíos a 1400 px. */
+  --wc-ancho-ajustes: 1100px;
   /* Hueco que se deja abajo para Lobo (56 px de alto más su margen): ningún botón queda debajo. */
   --wc-hueco-lobo: 56px;
   /* Alto de la tarjeta de proyecto plegada (F7); lo repite `ALTO_TARJETA_PLEGADA`. */
@@ -282,6 +284,14 @@ p.wc-descripcion-vista:not(.wc-cabecera-vista *) {
   justify-content: flex-end;
   gap: var(--wc-esp-2);
   min-width: 0;
+  max-width: 100%;
+}
+/*
+ * Los botones de la cabecera nunca se encogen: si no caben, la fila salta de línea. Antes
+ * «Importar de Laragon, XAMPP…» se cortaba con puntos suspensivos y no se leía qué hacía.
+ */
+.wc-acciones-vista > .n-button {
+  flex: 0 0 auto;
   max-width: 100%;
 }
 /* Texto de ayuda bajo un campo o una opción. */

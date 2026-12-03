@@ -2649,7 +2649,7 @@ export const nl: TextosParciales = {
   },
   ia: {
     descripcion:
-      'Cloud-AI-providers en lokale modellen met Ollama. De sleutels worden versleuteld op deze computer opgeslagen en worden nooit getoond.',
+      'Cloud-AI-providers. De sleutels worden versleuteld op deze computer opgeslagen en worden nooit getoond.',
     nube: {
       titulo: 'AI in de cloud',
       agregar: 'Provider toevoegen',

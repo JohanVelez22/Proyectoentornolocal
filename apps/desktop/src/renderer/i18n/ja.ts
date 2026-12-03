@@ -2612,7 +2612,7 @@ export const ja: TextosParciales = {
   },
   ia: {
     descripcion:
-      'クラウド AI プロバイダーと Ollama によるローカルモデルを管理します。キーはこのPCに暗号化保存され、表示されません。',
+      'クラウド AI プロバイダーを管理します。キーはこのPCに暗号化保存され、表示されません。',
     nube: {
       titulo: 'クラウド AI',
       agregar: 'プロバイダーを追加',

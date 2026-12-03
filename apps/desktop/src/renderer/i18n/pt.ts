@@ -3687,7 +3687,7 @@ export const pt: Textos = {
       documentacion: 'Documentação',
     },
     descripcion:
-      'Provedores de IA na nuvem e modelos locais com o Ollama. As chaves são guardadas criptografadas neste computador e nunca são exibidas.',
+      'Provedores de IA na nuvem. As chaves são guardadas criptografadas neste computador e nunca são exibidas.',
     nube: {
       titulo: 'IA na nuvem',
       agregar: 'Adicionar provedor',

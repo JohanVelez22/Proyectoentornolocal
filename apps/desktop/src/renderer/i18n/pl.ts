@@ -2659,7 +2659,7 @@ export const pl: TextosParciales = {
   },
   ia: {
     descripcion:
-      'Dostawcy AI w chmurze oraz lokalne modele z Ollama. Klucze są zapisywane w postaci zaszyfrowanej na tym komputerze i nigdy nie są wyświetlane.',
+      'Dostawcy AI w chmurze. Klucze są zapisywane w postaci zaszyfrowanej na tym komputerze i nigdy nie są wyświetlane.',
     nube: {
       titulo: 'AI w chmurze',
       agregar: 'Dodaj dostawcę',

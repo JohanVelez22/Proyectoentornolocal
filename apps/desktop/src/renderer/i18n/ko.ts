@@ -2574,7 +2574,7 @@ export const ko: TextosParciales = {
   },
   ia: {
     descripcion:
-      '클라우드 AI 공급자 및 Ollama를 통한 로컬 모델입니다. 키는 이 컴퓨터에 암호화되어 저장되며 절대 표시되지 않습니다.',
+      '클라우드 AI 공급자입니다. 키는 이 컴퓨터에 암호화되어 저장되며 절대 표시되지 않습니다.',
     nube: {
       titulo: '클라우드 AI',
       agregar: '공급자 추가',

@@ -3650,7 +3650,7 @@ export const en: Textos = {
       documentacion: 'Documentation',
     },
     descripcion:
-      'Cloud AI providers and local models with Ollama. Keys are stored encrypted on this computer and are never shown.',
+      'Cloud AI providers. Keys are stored encrypted on this computer and are never shown.',
     nube: {
       titulo: 'Cloud AI',
       agregar: 'Add provider',

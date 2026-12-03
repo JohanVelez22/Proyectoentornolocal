@@ -2599,7 +2599,7 @@ export const id: TextosParciales = {
   },
   ia: {
     descripcion:
-      'Penyedia AI cloud dan model lokal dengan Ollama. Kunci disimpan terenkripsi di perangkat ini dan tidak pernah ditampilkan.',
+      'Penyedia AI cloud. Kunci disimpan terenkripsi di perangkat ini dan tidak pernah ditampilkan.',
     nube: {
       titulo: 'AI cloud',
       agregar: 'Tambah penyedia',

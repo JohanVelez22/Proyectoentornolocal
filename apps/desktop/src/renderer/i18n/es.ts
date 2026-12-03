@@ -3685,7 +3685,7 @@ export const es = {
       documentacion: 'Documentación',
     },
     descripcion:
-      'Proveedores de IA en la nube y modelos locales con Ollama. Las claves se guardan cifradas en este equipo y nunca se muestran.',
+      'Proveedores de IA en la nube. Las claves se guardan cifradas en este equipo y nunca se muestran.',
     nube: {
       titulo: 'IA en la nube',
       agregar: 'Agregar proveedor',

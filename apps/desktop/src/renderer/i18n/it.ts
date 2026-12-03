@@ -2627,7 +2627,7 @@ export const it: TextosParciales = {
   },
   ia: {
     descripcion:
-      'Provider di IA nel cloud e modelli locali con Ollama. Le chiavi vengono salvate cifrate su questo computer e non vengono mai mostrate.',
+      'Provider di IA nel cloud. Le chiavi vengono salvate cifrate su questo computer e non vengono mai mostrate.',
     nube: {
       titulo: 'IA nel cloud',
       agregar: 'Aggiungere provider',

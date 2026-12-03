@@ -2566,7 +2566,7 @@ export const tr: TextosParciales = {
   },
   ia: {
     descripcion:
-      'Bulut yapay zekâ sağlayıcıları ve Ollama ile yerel modeller. Anahtarlar bu bilgisayarda şifreli saklanır ve asla gösterilmez.',
+      'Bulut yapay zekâ sağlayıcıları. Anahtarlar bu bilgisayarda şifreli saklanır ve asla gösterilmez.',
     nube: {
       titulo: 'Bulut yapay zekâ',
       agregar: 'Sağlayıcı ekle',

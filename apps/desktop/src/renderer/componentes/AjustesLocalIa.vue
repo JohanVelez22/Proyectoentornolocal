@@ -56,29 +56,33 @@ async function cambiarAuto(v: boolean): Promise<void> {
 
 <template>
   <div class="ajustes-local" :data-testid="`ajustes-${id}`">
-    <label class="campo">
-      <span>{{ t.puerto }}</span>
-      <NInputNumber
-        v-model:value="puerto"
-        size="small"
-        :min="1024"
-        :max="65535"
-        :show-button="false"
-        class="numero"
-        :data-testid="`ajustes-${id}-puerto`"
-      />
-      <NButton
-        size="small"
-        secondary
-        :disabled="puerto === null || puerto === guardado"
-        :loading="ocupado('puerto')"
-        :data-testid="`ajustes-${id}-guardar`"
-        @click="guardarPuerto"
-      >
-        {{ t.guardarPuerto }}
-      </NButton>
-    </label>
-    <label class="campo">
+    <!-- Dos filas con el mismo borde izquierdo: el campo del puerto (rótulo arriba) y el interruptor. -->
+    <div class="campo-puerto">
+      <label :for="`ajustes-${id}-puerto`" class="rotulo">{{ t.puerto }}</label>
+      <div class="fila">
+        <NInputNumber
+          :id="`ajustes-${id}-puerto`"
+          v-model:value="puerto"
+          size="small"
+          :min="1024"
+          :max="65535"
+          :show-button="false"
+          class="numero"
+          :data-testid="`ajustes-${id}-puerto`"
+        />
+        <NButton
+          size="small"
+          secondary
+          :disabled="puerto === null || puerto === guardado"
+          :loading="ocupado('puerto')"
+          :data-testid="`ajustes-${id}-guardar`"
+          @click="guardarPuerto"
+        >
+          {{ t.guardarPuerto }}
+        </NButton>
+      </div>
+    </div>
+    <label class="fila">
       <NSwitch
         :value="autoIniciar"
         size="small"
@@ -98,11 +102,21 @@ async function cambiarAuto(v: boolean): Promise<void> {
   flex-direction: column;
   gap: var(--wc-esp-2);
 }
-.campo {
+.campo-puerto {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wc-esp-1);
+}
+.rotulo {
+  font-size: var(--wc-texto-xs);
+  font-weight: 600;
+}
+.fila {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--wc-esp-2);
+  min-height: 32px;
 }
 .numero {
   width: 110px;

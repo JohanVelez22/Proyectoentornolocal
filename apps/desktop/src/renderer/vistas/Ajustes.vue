@@ -771,7 +771,7 @@ async function aplicarPath(activar: boolean): Promise<void> {
 
 <style scoped>
 /*
- * Con sitio (contenedor ≥ 900 px): índice de 180 px y tarjetas de hasta 760 px, pegados al borde
+ * Con sitio (contenedor ≥ 900 px): índice de 180 px y tarjetas de hasta 1100 px (`--wc-ancho-ajustes`), pegados al borde
  * izquierdo, el mismo que el del título de la pantalla. Sin sitio, una sola columna con pestañas.
  * La descripción va encima de las dos columnas, en el mismo borde que en las demás pantallas.
  */
@@ -781,7 +781,7 @@ async function aplicarPath(activar: boolean): Promise<void> {
 }
 .ajustes.modo-indice {
   display: grid;
-  grid-template-columns: 180px minmax(0, 760px);
+  grid-template-columns: 180px minmax(0, var(--wc-ancho-ajustes));
   column-gap: var(--wc-esp-6);
   justify-content: start;
   align-items: start;
@@ -797,7 +797,7 @@ async function aplicarPath(activar: boolean): Promise<void> {
 }
 .columna-tarjetas {
   min-width: 0;
-  max-width: 760px;
+  max-width: var(--wc-ancho-ajustes);
 }
 .barra-pestanas {
   position: sticky;
@@ -845,7 +845,7 @@ async function aplicarPath(activar: boolean): Promise<void> {
   gap: var(--wc-esp-6);
 }
 .ajustes .seccion-ajustes > .n-card {
-  max-width: 760px;
+  max-width: var(--wc-ancho-ajustes);
   margin: 0;
   border-radius: var(--wc-radio-lg);
   box-shadow: var(--wc-sombra-1);

@@ -114,8 +114,9 @@ const t = textos.ajustes;
   list-style: none;
   margin: 0;
   padding: 0;
-  display: flex;
-  flex-wrap: wrap;
+  /* Celdas iguales: las filas salen parejas en vez de tres líneas desiguales (revisión de diseño). */
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
   gap: 0 var(--wc-esp-1);
   border-bottom: 1px solid rgba(128, 128, 128, 0.25);
 }
@@ -127,7 +128,7 @@ const t = textos.ajustes;
   color: inherit;
   font: inherit;
   font-size: var(--wc-texto-sm);
-  text-align: left;
+  text-align: center;
   cursor: pointer;
   opacity: 0.8;
 }

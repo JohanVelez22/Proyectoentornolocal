@@ -75,7 +75,8 @@ describe('pestañas de Ajustes en varias filas (cierre)', () => {
     const vue = fuente('componentes', 'IndiceAjustes.vue');
     expect(vue).not.toContain('<NTabs');
     expect(vue).not.toContain("from 'naive-ui'");
-    expect(vue).toMatch(/\.pestanas ul\s*\{[^}]*flex-wrap:\s*wrap/);
+    // Celdas iguales que envuelven (revisión de diseño): filas parejas, nada cortado.
+    expect(vue).toMatch(/\.pestanas ul\s*\{[^}]*grid-template-columns:\s*repeat\(auto-fill/);
     expect(vue).not.toMatch(/\.pestana\s*\{[^}]*white-space:\s*nowrap/);
     expect(vue).toContain('class="pestana"');
     expect(vue).toContain(
@@ -325,7 +326,9 @@ describe('estructura de Ajustes', () => {
   });
 
   it('el diseño: índice a la izquierda con el título, sticky, y pestañas fijas bajo el ancho mínimo', () => {
-    expect(ajustes).toMatch(/grid-template-columns:\s*180px minmax\(0,\s*760px\)/);
+    expect(ajustes).toMatch(
+      /grid-template-columns:\s*180px minmax\(0,\s*var\(--wc-ancho-ajustes\)\)/,
+    );
     expect(ajustes).toContain('justify-content: start');
     expect(ajustes).toMatch(/\.columna-indice\s*\{[^}]*position:\s*sticky/);
     expect(ajustes).toMatch(/\.barra-pestanas\s*\{[^}]*position:\s*sticky/);

@@ -3789,7 +3789,7 @@ export const fr: Textos = {
       documentacion: 'Documentation',
     },
     descripcion:
-      'Fournisseurs d’IA dans le cloud et modèles locaux avec Ollama. Les clés sont enregistrées chiffrées sur cet ordinateur et ne sont jamais affichées.',
+      'Fournisseurs d’IA dans le cloud. Les clés sont enregistrées chiffrées sur cet ordinateur et ne sont jamais affichées.',
     nube: {
       titulo: 'IA dans le cloud',
       agregar: 'Ajouter un fournisseur',

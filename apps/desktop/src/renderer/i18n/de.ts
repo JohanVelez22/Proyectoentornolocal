@@ -2677,7 +2677,7 @@ export const de: TextosParciales = {
   },
   ia: {
     descripcion:
-      'Cloud-KI-Anbieter und lokale Modelle mit Ollama. Die Schlüssel werden verschlüsselt auf diesem Computer gespeichert und niemals angezeigt.',
+      'Cloud-KI-Anbieter. Die Schlüssel werden verschlüsselt auf diesem Computer gespeichert und niemals angezeigt.',
     nube: {
       titulo: 'Cloud-KI',
       agregar: 'Anbieter hinzufügen',

@@ -2340,7 +2340,7 @@ export const zh: TextosParciales = {
       'Web 邮箱仅响应 127.0.0.1，但在捕获器运行期间，恶意网页可能会尝试读取您的邮箱（DNS rebinding）。smtp4dev 和 Papercut 会拒绝外部 Host 请求头；Mailpit 通过本机专属的私密路径提供邮箱服务（WolfCore Dev 会为您打开该地址）；Inbucket 没有任何防护：不使用时请将其关闭。',
   },
   ia: {
-    descripcion: '云端 AI 服务商以及通过 Ollama 运行的本地模型。密钥会加密保存在本机，永不显示。',
+    descripcion: '云端 AI 服务商。密钥会加密保存在本机，永不显示。',
     nube: {
       titulo: '云端 AI',
       agregar: '添加服务商',
