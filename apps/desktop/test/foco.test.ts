@@ -3,6 +3,7 @@ import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   aplicarFoco,
+  fueraDeVista,
   candidatosFoco,
   CLASE_FOCO,
   CLASE_FOCO_ESTATICO,
@@ -165,5 +166,56 @@ describe('vistas con foco', () => {
     expect(css).toContain('.foco-estatico');
     expect(css).toMatch(/prefers-reduced-motion: reduce\)\s*\{[^}]*\.foco-halo/);
     expect(css).toContain('var(--acento-rgb)');
+  });
+});
+
+describe('aplicarFoco: el elemento acaba a la vista (revisión de diseño, Ajustes)', () => {
+  it('si tras el desplazamiento suave sigue fuera de la pantalla, se centra sin animación', () => {
+    const llamadas: unknown[] = [];
+    const tareas: (() => void)[] = [];
+    let top = 1419;
+    const el = {
+      scrollIntoView: (o: unknown) => {
+        llamadas.push(o);
+      },
+      classList: { add: () => undefined, remove: () => undefined },
+      getBoundingClientRect: () => ({ top, bottom: top + 40 }),
+    };
+    aplicarFoco({ buscar: () => el }, 'https:ca', {
+      reducido: false,
+      altoVista: () => 860,
+      programar: (f) => {
+        tareas.push(f);
+        return tareas.length;
+      },
+      cancelar: () => undefined,
+    });
+    expect(llamadas).toEqual([{ block: 'center', behavior: 'smooth' }]);
+    tareas[0]!(); // la comprobación tras el desplazamiento suave
+    expect(llamadas[1]).toEqual({ block: 'center', behavior: 'auto' });
+    // Si ya está a la vista, no se vuelve a desplazar.
+    top = 400;
+    llamadas.length = 0;
+    tareas.length = 0;
+    aplicarFoco({ buscar: () => el }, 'https:ca', {
+      reducido: false,
+      altoVista: () => 860,
+      programar: (f) => {
+        tareas.push(f);
+        return tareas.length;
+      },
+      cancelar: () => undefined,
+    });
+    tareas[0]!();
+    expect(llamadas).toHaveLength(1);
+  });
+
+  it('fueraDeVista: sin medidas se da por visible', () => {
+    expect(
+      fueraDeVista({
+        scrollIntoView: () => undefined,
+        classList: { add: () => undefined, remove: () => undefined },
+      }),
+    ).toBe(false);
   });
 });

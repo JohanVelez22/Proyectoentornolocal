@@ -65,6 +65,8 @@ export function abrirPlegados(el: ElementoEnPlegable): number {
 export interface ElementoFoco {
   scrollIntoView(opciones: { block: 'center'; behavior?: 'smooth' | 'auto' }): void;
   classList: { add(c: string): void; remove(c: string): void };
+  /** Para comprobar que quedó a la vista (los elementos falsos de las pruebas pueden no tenerlo). */
+  getBoundingClientRect?(): { top: number; bottom: number };
 }
 export interface DocumentoFoco {
   buscar(id: string): ElementoFoco | null;
@@ -72,9 +74,23 @@ export interface DocumentoFoco {
 
 export interface OpcionesFoco {
   reducido: boolean;
+  /** Alto de la vista; por omisión, el de la ventana. */
+  altoVista?: () => number;
   /** Para los avisos que llegan antes de que el elemento exista. */
   programar?: (f: () => void, ms: number) => unknown;
   cancelar?: (t: unknown) => void;
+}
+
+/** Tras el desplazamiento suave, cuándo se comprueba que el elemento quedó a la vista. */
+export const ESPERA_COMPROBAR_VISTA_MS = 700;
+
+/** El elemento no se ve (ni siquiera en parte) en la vista. Sin medidas, se da por visible. */
+export function fueraDeVista(el: ElementoFoco, altoVista?: () => number): boolean {
+  if (!el.getBoundingClientRect) return false;
+  const alto = altoVista?.() ?? (typeof window !== 'undefined' ? window.innerHeight : 0);
+  if (!alto) return false;
+  const r = el.getBoundingClientRect();
+  return r.bottom <= 0 || r.top >= alto;
 }
 
 /**
@@ -87,6 +103,7 @@ export function aplicarFoco(doc: DocumentoFoco, id: string, o: OpcionesFoco): ()
   const cancelar = o.cancelar ?? ((t) => clearTimeout(t as ReturnType<typeof setTimeout>));
   const { clase, duracionMs } = elegirClaseFoco(o.reducido);
   let timer: unknown = null;
+  let comprobar: unknown = null;
   let resaltado: ElementoFoco | null = null;
   let intentos = 0;
   const maximo = Math.ceil(ESPERA_ELEMENTO_MS / INTERVALO_BUSQUEDA_MS);
@@ -106,6 +123,12 @@ export function aplicarFoco(doc: DocumentoFoco, id: string, o: OpcionesFoco): ()
     el.scrollIntoView({ block: 'center', behavior: o.reducido ? 'auto' : 'smooth' });
     el.classList.add(clase);
     resaltado = el;
+    // En una página larga (Ajustes) el desplazamiento suave a veces se queda corto y el resaltado
+    // ocurre fuera de la pantalla: si al acabar no está a la vista, se centra sin animación.
+    comprobar = programar(() => {
+      comprobar = null;
+      if (fueraDeVista(el, o.altoVista)) el.scrollIntoView({ block: 'center', behavior: 'auto' });
+    }, ESPERA_COMPROBAR_VISTA_MS);
     timer = programar(() => {
       timer = null;
       el.classList.remove(clase);
@@ -115,6 +138,8 @@ export function aplicarFoco(doc: DocumentoFoco, id: string, o: OpcionesFoco): ()
   intentar();
 
   return () => {
+    if (comprobar !== null) cancelar(comprobar);
+    comprobar = null;
     if (timer !== null) cancelar(timer);
     timer = null;
     resaltado?.classList.remove(clase);
