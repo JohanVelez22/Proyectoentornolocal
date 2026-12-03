@@ -74,7 +74,7 @@ describe('Lista ↔ comas: lectura de la entrada', () => {
 describe('Lista ↔ comas: conversión', () => {
   it('lista → «a, b, c» por omisión, sin comillas', () => {
     const r = convertirListaComas('a\nb\nc');
-    expect(r.salida).toBe('a, b, c');
+    expect(r.salida).toBe('a,b,c');
     expect(r.comillas).toBe('ninguna');
   });
 
@@ -90,7 +90,7 @@ describe('Lista ↔ comas: conversión', () => {
 
   it("modo SQL: comillas simples y escape de la comilla interna (O'Brien → 'O''Brien')", () => {
     const r = convertirListaComas("Ana\r\nO'Brien\r\n", { envolverIn: true });
-    expect(r.salida).toBe("IN ('Ana', 'O''Brien')");
+    expect(r.salida).toBe("IN ('Ana','O''Brien')");
     expect(convertirListaComas("O'Brien", { comillas: 'simples', escapar: false }).salida).toBe(
       "'O'Brien'",
     );
@@ -100,9 +100,9 @@ describe('Lista ↔ comas: conversión', () => {
   it('modo SQL con todos números: sin comillas por omisión, con ellas si se piden', () => {
     const r = convertirListaComas('101\r\n102\r\n103\r\n', { envolverIn: true });
     expect(r.todosNumeros).toBe(true);
-    expect(r.salida).toBe('IN (101, 102, 103)');
+    expect(r.salida).toBe('IN (101,102,103)');
     expect(convertirListaComas('101\n102', { envolverIn: true, comillas: 'simples' }).salida).toBe(
-      "IN ('101', '102')",
+      "IN ('101','102')",
     );
   });
 
@@ -114,7 +114,7 @@ describe('Lista ↔ comas: conversión', () => {
     expect(esNumero('1e3')).toBe(true);
     expect(esNumero('1,5')).toBe(false);
     expect(esNumero('')).toBe(false);
-    expect(convertirListaComas('007\n008', { envolverIn: true }).salida).toBe("IN ('007', '008')");
+    expect(convertirListaComas('007\n008', { envolverIn: true }).salida).toBe("IN ('007','008')");
   });
 
   it('vacíos, espacios y duplicados (con su recuento)', () => {
@@ -128,8 +128,8 @@ describe('Lista ↔ comas: conversión', () => {
   });
 
   it('ordenar: números de menor a mayor y textos de forma natural', () => {
-    expect(convertirListaComas('10\n9\n100', { ordenar: true }).salida).toBe('9, 10, 100');
-    expect(convertirListaComas('b2\na10\na2', { ordenar: true }).salida).toBe('a2, a10, b2');
+    expect(convertirListaComas('10\n9\n100', { ordenar: true }).salida).toBe('9,10,100');
+    expect(convertirListaComas('b2\na10\na2', { ordenar: true }).salida).toBe('a2,a10,b2');
   });
 
   it('separado por comas → una por línea, sin comillas', () => {
@@ -141,7 +141,7 @@ describe('Lista ↔ comas: conversión', () => {
   it('forzar la dirección: una línea con comas se vuelve a unir con otro formato', () => {
     const r = convertirListaComas('a,b,c', { forzar: 'aComas', comillas: 'simples' });
     expect(r.detectada).toBe('aLista');
-    expect(r.salida).toBe("'a', 'b', 'c'");
+    expect(r.salida).toBe("'a','b','c'");
     // Forzar a lista un texto de varias líneas parte además cada línea por su separador.
     expect(convertirListaComas('a,b\nc', { forzar: 'aLista' }).salida).toBe('a\nb\nc');
   });
@@ -182,10 +182,10 @@ describe('ListaComas.vue en un DOM real', () => {
     const el = await montar();
     expect(el.querySelector('[data-testid="lista-ejemplo"]')).not.toBeNull();
     await escribir(el, '101\r\n102\r\n103\r\n');
-    expect(salida(el)).toBe('101, 102, 103');
+    expect(salida(el)).toBe('101,102,103');
     expect(el.querySelector('[data-testid="lista-contador"]')!.textContent).toContain('3');
     (el.querySelector('[data-testid="lista-copiar"]') as HTMLButtonElement).click();
-    expect(copiado.texto).toBe('101, 102, 103');
+    expect(copiado.texto).toBe('101,102,103');
   });
 
   it('modo SQL con números: sin comillas y con la línea que lo explica', async () => {
@@ -195,7 +195,7 @@ describe('ListaComas.vue en un DOM real', () => {
       el.querySelector('[data-testid="lista-in"] input, [data-testid="lista-in"]') as HTMLElement
     ).click();
     await nextTick();
-    expect(salida(el)).toBe('IN (1, 2)');
+    expect(salida(el)).toBe('IN (1,2)');
     expect(el.querySelector('[data-testid="lista-numeros"]')).not.toBeNull();
   });
 
@@ -205,7 +205,7 @@ describe('ListaComas.vue en un DOM real', () => {
     expect(salida(el)).toBe('a\nb');
     (el.querySelector('[data-testid="lista-invertir"]') as HTMLButtonElement).click();
     await nextTick();
-    expect(salida(el)).toBe('a, b');
+    expect(salida(el)).toBe('a,b');
     (el.querySelector('[data-testid="lista-automatica"]') as HTMLButtonElement).click();
     await nextTick();
     expect(salida(el)).toBe('a\nb');
@@ -215,13 +215,51 @@ describe('ListaComas.vue en un DOM real', () => {
       '[data-testid="lista-entrada"] textarea',
     )!;
     expect(entrada.value).toBe('a\nb');
-    expect(salida(el)).toBe('a, b');
+    expect(salida(el)).toBe('a,b');
   });
 
   it('el ejemplo rellena la entrada (con su apóstrofo y su celda vacía)', async () => {
     const el = await montar();
     (el.querySelector('[data-testid="lista-probar"]') as HTMLButtonElement).click();
     await nextTick();
-    expect(salida(el)).toBe("Ana Lopez, O'Brien, Luis Perez, Ana Lopez");
+    expect(salida(el)).toBe("Ana Lopez,O'Brien,Luis Perez,Ana Lopez");
+  });
+});
+
+describe('Lista ↔ comas: puntos y coma seguida (ronda usuario)', () => {
+  it('por omisión une seguido, sin espacio; «Coma y espacio» y «Punto» siguen disponibles', () => {
+    const t = '1\n2\n3';
+    expect(convertirListaComas(t).salida).toBe('1,2,3');
+    expect(convertirListaComas(t, { separador: 'comaEspacio' }).salida).toBe('1, 2, 3');
+    expect(convertirListaComas(t, { separador: 'punto' }).salida).toBe('1.2.3');
+  });
+
+  it('una línea separada por puntos se parte en lista', () => {
+    expect(leerEntrada('1.2.3.4.5.6')).toMatchObject({
+      elementos: ['1', '2', '3', '4', '5', '6'],
+      forma: 'punto',
+      detectada: 'aLista',
+    });
+    expect(convertirListaComas('rojo. verde. azul').elementos).toEqual(['rojo', 'verde', 'azul']);
+  });
+
+  it('el punto no se parte cuando es otra cosa: decimal, IP, correo, URL, ruta, hora o www', () => {
+    for (const t of [
+      '3.14',
+      'a.b',
+      '192.168.1.10',
+      'ana.lopez@correo.com',
+      'https://ejemplo.com/a.b',
+      'C:\datos\a.b.c',
+      '10:30.5.2',
+      'www.ejemplo.com',
+    ]) {
+      expect(leerEntrada(t).forma, t).toBe('uno');
+    }
+  });
+
+  it('comas y punto y coma ganan al punto (los decimales siguen enteros)', () => {
+    expect(leerEntrada('1.5,2.5,3.5').elementos).toEqual(['1.5', '2.5', '3.5']);
+    expect(leerEntrada('1.5;2.5').forma).toBe('puntoComa');
   });
 });

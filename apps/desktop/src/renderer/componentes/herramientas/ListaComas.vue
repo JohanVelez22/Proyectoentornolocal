@@ -50,6 +50,7 @@ const separadores: SeparadorSalida[] = [
   'coma',
   'comaEspacio',
   'puntoComa',
+  'punto',
   'tabulador',
   'saltoLinea',
 ];

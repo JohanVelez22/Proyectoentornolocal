@@ -14,11 +14,13 @@
  */
 
 export type Direccion = 'aComas' | 'aLista';
-export type SeparadorSalida = 'coma' | 'comaEspacio' | 'puntoComa' | 'tabulador' | 'saltoLinea';
+export type SeparadorSalida =
+  'coma' | 'comaEspacio' | 'puntoComa' | 'punto' | 'tabulador' | 'saltoLinea';
 /** `auto`: en modo SQL (`IN ( … )`) comillas simples salvo que todos sean números; si no, ninguna. */
 export type ComillasSalida = 'auto' | 'ninguna' | 'simples' | 'dobles';
 /** Cómo venía separada la entrada. */
-export type FormaEntrada = 'lineas' | 'tabulador' | 'puntoComa' | 'coma' | 'uno' | 'vacio';
+export type FormaEntrada =
+  'lineas' | 'tabulador' | 'puntoComa' | 'coma' | 'punto' | 'uno' | 'vacio';
 
 export interface OpcionesListaComas {
   /** `null`: la dirección se detecta sola. */
@@ -37,7 +39,8 @@ export interface OpcionesListaComas {
 
 export const OPCIONES_LISTA_COMAS: OpcionesListaComas = {
   forzar: null,
-  separador: 'comaEspacio',
+  // Seguido, sin espacio tras la coma (ronda usuario: «1,2,3,4»); «Coma y espacio» sigue a mano.
+  separador: 'coma',
   comillas: 'auto',
   escapar: true,
   quitarDuplicados: false,
@@ -67,6 +70,7 @@ const TEXTO_SEPARADOR: Record<SeparadorSalida, string> = {
   coma: ',',
   comaEspacio: ', ',
   puntoComa: ';',
+  punto: '.',
   tabulador: '\t',
   saltoLinea: '\n',
 };
@@ -142,13 +146,31 @@ function quitarComillas(v: string): string {
   return v;
 }
 
-/** Separador de una sola línea: tabulador, punto y coma o coma (fuera de comillas). */
+/**
+ * ¿Es una lista separada por puntos (`1.2.3.4.5`, `rojo. verde. azul`)? Solo si no hay otro
+ * separador y el punto no puede ser otra cosa (ronda usuario). Hacen falta al menos dos puntos y
+ * dos elementos con texto. No cuenta un decimal (`3.14`), una IP (`192.168.1.10`), un correo,
+ * una URL, una ruta o una hora (`@`, `:`, `/`, `\`), ni un dominio con `www.`. En la duda no se
+ * parte, y «Invertir dirección» sigue a mano.
+ */
+function esListaConPuntos(linea: string): boolean {
+  const t = linea.trim();
+  if (/[@:/\\]/.test(t) || /^www\./i.test(t)) return false;
+  if (/^\d{1,3}(\.\d{1,3}){3}$/.test(t)) return false;
+  const partes = t.split('.');
+  if (partes.length < 3) return false;
+  return partes.filter((x) => x.trim() !== '').length >= 2;
+}
+
+/** Separador de una sola línea: tabulador, punto y coma, coma o punto (fuera de comillas). */
 function separadorDeLinea(linea: string): { sep: string; forma: FormaEntrada } | null {
   if (linea.includes('\t')) return { sep: '\t', forma: 'tabulador' };
   const fuera = linea.replace(/'(?:[^']|'')*'|"(?:[^"]|"")*"/g, '');
   const comas = (fuera.match(/,/g) ?? []).length;
   const puntos = (fuera.match(/;/g) ?? []).length;
-  if (comas === 0 && puntos === 0) return null;
+  if (comas === 0 && puntos === 0) {
+    return esListaConPuntos(fuera) ? { sep: '.', forma: 'punto' } : null;
+  }
   // Con algún punto y coma gana él: en los idiomas con coma decimal (Excel en español) las
   // listas se separan con `;` y la coma va dentro de los números (`1,5;2,5`).
   return puntos > 0 ? { sep: ';', forma: 'puntoComa' } : { sep: ',', forma: 'coma' };
