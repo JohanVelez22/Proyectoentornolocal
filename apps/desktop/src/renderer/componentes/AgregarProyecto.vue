@@ -335,13 +335,14 @@ function alCambiarVisible(v: boolean): void {
             <NButton
               v-if="proyectos.conexion === 'token'"
               size="small"
-              quaternary
+              secondary
               :loading="ocupado('quitarToken')"
               @click="quitarToken"
             >
               {{ tg.quitarToken }}
             </NButton>
-            <NButton size="small" quaternary :loading="conectando" @click="cargarConexion">
+            <!-- Mismo estilo que los botones de al lado (ronda usuario: no tenía borde). -->
+            <NButton size="small" secondary :loading="conectando" @click="cargarConexion">
               {{ tg.comprobar }}
             </NButton>
           </div>
