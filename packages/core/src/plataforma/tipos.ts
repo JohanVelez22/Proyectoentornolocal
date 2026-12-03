@@ -221,6 +221,12 @@ export interface CapacidadesPlataforma {
    * que hay dentro. Solo consulta.
    */
   carpetasPerfil(): string[];
+  /**
+   * Primer puerto que un programa del usuario puede abrir sin permisos especiales: 1 en Windows;
+   * 1024 en Linux y macOS, donde los inferiores piden privilegios (WolfCore Dev nunca los pide y
+   * propone 8080 u 8443). Sin este método se asume 1.
+   */
+  puertoMinimoSinPrivilegios?(): number;
   idCatalogo(): IdCatalogo;
   /** Nombre del archivo ejecutable (`php` → `php.exe` en Windows). */
   nombreEjecutable(base: string): string;

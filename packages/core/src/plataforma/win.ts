@@ -2140,6 +2140,11 @@ export class PlataformaWindows implements PlataformaCompleta {
     }
   }
 
+  /** En Windows cualquier programa del usuario puede abrir cualquier puerto libre. */
+  puertoMinimoSinPrivilegios(): number {
+    return 1;
+  }
+
   async quienUsaPuerto(puerto: number): Promise<{ pid: number; nombre: string } | null> {
     const r = await this.ejecutar(
       rutaSistema32(this.entorno, 'netstat.exe'),

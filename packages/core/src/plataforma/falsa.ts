@@ -199,6 +199,12 @@ export class PlataformaFalsa implements PlataformaCompleta {
     return { ok: true };
   }
 
+  /** Primer puerto sin privilegios (1 como Windows; las pruebas lo suben a 1024 para Linux/macOS). */
+  minimoSinPrivilegios = 1;
+  puertoMinimoSinPrivilegios(): number {
+    return this.minimoSinPrivilegios;
+  }
+
   async quienUsaPuerto(puerto: number): Promise<{ pid: number; nombre: string } | null> {
     return this.puertos.get(puerto) ?? null;
   }

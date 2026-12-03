@@ -1149,7 +1149,7 @@ describe('Nucleo expone y cablea los módulos de la Etapa A', () => {
     await n.autoIniciarServicio('postgresql', false);
     expect((await n.config.leer()).servicios.datos.postgresql.autoIniciar).toBe(false);
     expect(iniciar).not.toHaveBeenCalled();
-    await expect(n.autoIniciarServicio('nginx' as never, true)).rejects.toThrow('arranque');
+    await expect(n.autoIniciarServicio('ftp', true)).rejects.toThrow('arranque');
   });
 
   it('cambiarPuertoServicio y borrarDatosServicio delegan en Servicios', async () => {
