@@ -540,6 +540,7 @@ export const hiExtra: TextosParciales = {
       'reverb.sin_confirmar': 'पुष्टि करें कि आप Reverb चालू करना चाहते हैं।',
       'reverb.sin_activar': 'पहले प्रोजेक्ट में Reverb चालू करें।',
       'env.meilisearch_no_disponible': 'Meilisearch इंस्टॉल नहीं है: उसे सेवाएँ में इंस्टॉल करें।',
+      'env.redis_no_disponible': 'Redis इंस्टॉल नहीं है: उसे सेवाएँ में इंस्टॉल करें।',
       'bd.lentas_confirmar':
         'धीमी क्वेरी लॉगिंग बदलने का असर पूरे सर्वर पर पड़ता है: इसकी पुष्टि करनी होगी। कुछ भी नहीं बदला गया।',
       'bd.lentas_umbral_invalido': 'समय 0.1 से 60 सेकंड के बीच होना चाहिए।',
@@ -1096,7 +1097,15 @@ export const hiExtra: TextosParciales = {
       comprobando: 'GitHub से कनेक्शन जाँचा जा रहा है…',
     },
     asistente: { ruby: 'Ruby', maven: 'Maven', gradle: 'Gradle' },
-    tarjeta: { verEnBases: 'डेटाबेस में देखें' },
+    tarjeta: {
+      verEnBases: 'डेटाबेस में देखें',
+      conectarRedis: 'Redis से जोड़ें',
+      redisYaConectado: (url: string) => `.env पहले से ${url} का उपयोग करता है।`,
+      redisDistintaTitulo: 'REDIS_URL का पहले से कोई दूसरा मान है',
+      redisDistintaTexto: (url: string) =>
+        `इसे उसी पंक्ति में ${url} से बदला जाएगा। पहले आप पूर्वावलोकन देखेंगे और .env की एक प्रति सहेजी जाएगी।`,
+      redisDistintaConfirmar: 'बदलाव देखें',
+    },
   },
   panel: {
     actividadDisco: {
@@ -5382,7 +5391,11 @@ export const hiExtra: TextosParciales = {
       },
       go: {
         nombre: 'Go',
-        descripcion: 'Go · go mod init',
+        descripcion: 'Go · net/http',
+      },
+      rust: {
+        nombre: 'Rust',
+        descripcion: 'Rust · Axum 0.8',
       },
       flask: {
         nombre: 'Flask',
@@ -5398,7 +5411,7 @@ export const hiExtra: TextosParciales = {
       },
       express: {
         nombre: 'Express',
-        descripcion: 'Node · express-generator',
+        descripcion: 'Node · Express 5',
       },
       nuxt: {
         nombre: 'Nuxt',
@@ -5406,7 +5419,7 @@ export const hiExtra: TextosParciales = {
       },
       next: {
         nombre: 'Next.js',
-        descripcion: 'Node · create-next-app',
+        descripcion: 'Node · Next.js 16',
       },
       astro: {
         nombre: 'Astro',
@@ -6086,6 +6099,8 @@ export const hiExtra: TextosParciales = {
         wordpress: 'WordPress',
         node: 'Node / JS',
         python: 'Python',
+        go: 'Go',
+        rust: 'Rust',
         personalizado: 'कस्टम',
       },
       lenguajes: 'भाषाएँ और टूल',
@@ -6096,6 +6111,8 @@ export const hiExtra: TextosParciales = {
         composer: 'PHP पैकेज',
         node: 'JavaScript और TypeScript',
         python: 'स्क्रिप्ट, Django और FastAPI',
+        go: 'Go में सर्वर और टूल',
+        rust: 'Rust में तेज़ और सुरक्षित सर्वर',
         mailpit: 'टेस्ट ईमेल',
         redis: 'कैश और कतारें',
       },

@@ -605,6 +605,7 @@ export const ruExtra: TextosParciales = {
       'reverb.sin_activar': 'Сначала включите Reverb в проекте.',
       'env.meilisearch_no_disponible':
         'Meilisearch не установлен: установите его в разделе «Службы».',
+      'env.redis_no_disponible': 'Redis не установлен: установите его в разделе «Службы».',
       'bd.lentas_confirmar':
         'Изменение журнала медленных запросов затрагивает весь сервер: требуется подтверждение. Ничего не изменено.',
       'bd.lentas_umbral_invalido': 'Время должно быть от 0,1 до 60 секунд.',
@@ -1195,6 +1196,12 @@ export const ruExtra: TextosParciales = {
     },
     tarjeta: {
       verEnBases: 'Показать в «Базах данных»',
+      conectarRedis: 'Подключить Redis',
+      redisYaConectado: (url: string) => `.env уже использует ${url}.`,
+      redisDistintaTitulo: 'У REDIS_URL уже другое значение',
+      redisDistintaTexto: (url: string) =>
+        `Оно будет заменено в той же строке на ${url}. Сначала вы увидите предпросмотр, и будет сохранена копия .env.`,
+      redisDistintaConfirmar: 'Посмотреть изменение',
     },
   },
   panel: {
@@ -5693,7 +5700,11 @@ export const ruExtra: TextosParciales = {
       },
       go: {
         nombre: 'Go',
-        descripcion: 'Go · go mod init',
+        descripcion: 'Go · net/http',
+      },
+      rust: {
+        nombre: 'Rust',
+        descripcion: 'Rust · Axum 0.8',
       },
       flask: {
         nombre: 'Flask',
@@ -5709,7 +5720,7 @@ export const ruExtra: TextosParciales = {
       },
       express: {
         nombre: 'Express',
-        descripcion: 'Node · express-generator',
+        descripcion: 'Node · Express 5',
       },
       nuxt: {
         nombre: 'Nuxt',
@@ -5717,7 +5728,7 @@ export const ruExtra: TextosParciales = {
       },
       next: {
         nombre: 'Next.js',
-        descripcion: 'Node · create-next-app',
+        descripcion: 'Node · Next.js 16',
       },
       astro: {
         nombre: 'Astro',
@@ -6413,6 +6424,8 @@ export const ruExtra: TextosParciales = {
         wordpress: 'WordPress',
         node: 'Node / JS',
         python: 'Python',
+        go: 'Go',
+        rust: 'Rust',
         personalizado: 'Свой',
       },
       lenguajes: 'Языки и инструменты',
@@ -6423,6 +6436,8 @@ export const ruExtra: TextosParciales = {
         composer: 'Пакеты PHP',
         node: 'JavaScript и TypeScript',
         python: 'Скрипты, Django и FastAPI',
+        go: 'Серверы и утилиты на Go',
+        rust: 'Быстрые и надёжные серверы на Rust',
         mailpit: 'Тестовая почта',
         redis: 'Кэш и очереди',
       },

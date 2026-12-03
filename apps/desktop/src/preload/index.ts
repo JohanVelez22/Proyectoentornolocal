@@ -588,6 +588,7 @@ const api: ApiEntorno = {
     vistaPrevia: (sitioId, pedido) => invocar('env.vistaPrevia', sitioId, pedido),
     guardar: (sitioId, pedido, opciones) => invocar('env.guardar', sitioId, pedido, opciones),
     copias: (sitioId) => invocar('env.copias', sitioId),
+    propuestaRedis: (sitioId) => invocar('env.propuestaRedis', sitioId),
     restaurarCopia: (sitioId, nombre, opciones) =>
       invocar('env.restaurarCopia', sitioId, nombre, opciones),
     usarUsuarioPropio: (sitioId, opciones) => invocar('env.usarUsuarioPropio', sitioId, opciones),

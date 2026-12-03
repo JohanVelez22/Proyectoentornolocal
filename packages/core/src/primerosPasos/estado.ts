@@ -107,7 +107,7 @@ export async function estadoPrimerosPasos(
     .filter((x) => x.sitios > 0);
   const servidorWeb: ServidorWeb | null =
     instalados.nginx.length > 0 ? 'nginx' : instalados.apache.length > 0 ? 'apache' : null;
-  const hayLenguaje = ['php', 'node', 'python'].some(
+  const hayLenguaje = ['php', 'node', 'python', 'go', 'rust'].some(
     (s) => instalados[s as ServicioPrimerosPasos].length > 0,
   );
   const enUso = sitios > 0 || Object.values(instalados).some((l) => l.length > 0);

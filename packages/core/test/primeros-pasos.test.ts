@@ -41,12 +41,38 @@ const v = (
 describe('primeros pasos: perfiles como datos', () => {
   it('cada perfil solo usa componentes y bases conocidos; la base por omisión es MySQL', () => {
     expect(BASE_POR_OMISION).toBe('mysql');
-    expect(PERFILES_STACK).toEqual(['php', 'wordpress', 'node', 'python', 'personalizado']);
+    expect(PERFILES_STACK).toEqual([
+      'php',
+      'wordpress',
+      'node',
+      'python',
+      'go',
+      'rust',
+      'personalizado',
+    ]);
     for (const p of PERFILES_STACK) {
       for (const c of PERFILES[p].componentes) expect(COMPONENTES_STACK).toContain(c);
     }
     expect(PERFILES.php).toEqual({ componentes: ['php', 'composer'], base: 'mysql' });
     expect(PERFILES.personalizado.componentes).toEqual([]);
+  });
+
+  it('los perfiles Go y Rust solo premarcan su runtime, sin base', () => {
+    expect(PERFILES.go).toEqual({ componentes: ['go'], base: 'ninguna' });
+    expect(PERFILES.rust).toEqual({ componentes: ['rust'], base: 'ninguna' });
+    expect(serviciosDeEleccion(['rust', 'go'], 'ninguna')).toEqual(['go', 'rust']);
+  });
+
+  it('Go y Rust se instalan solo desde el catálogo con huella oficial (Rust: la diferida de rustup)', () => {
+    expect(versionPrimerosPasos('go', [v('go', '1.25.1', { sha256: null, huella: null })])).toBe(
+      null,
+    );
+    expect(versionPrimerosPasos('go', [v('go', '1.25.1')])?.version).toBe('1.25.1');
+    const rust = v('rust', '1.90.0', { sha256: null, huella: null, huellaDiferida: true });
+    expect(versionPrimerosPasos('rust', [rust])?.version).toBe('1.90.0');
+    expect(
+      versionPrimerosPasos('rust', [v('rust', '1.90.0', { sha256: null, huella: null })]),
+    ).toBe(null);
   });
 
   it('serviciosDeEleccion respeta el orden (PHP antes que Composer) y añade la base', () => {

@@ -861,6 +861,7 @@ export const es = {
       'env.cambio_externo':
         'El .env cambió desde que se mostró la vista previa: revíselo de nuevo antes de guardar.',
       'env.meilisearch_no_disponible': 'Meilisearch no está instalado: instálelo en Servicios.',
+      'env.redis_no_disponible': 'Redis no está instalado: instálelo en Servicios.',
       'env.sin_confirmar': 'Confirme que quiere guardar los cambios del .env.',
       'env.versionado':
         'Git ya sigue el .env de este proyecto: el próximo commit subiría sus valores. Confirme aparte para continuar.',
@@ -4291,6 +4292,12 @@ export const es = {
       runtimes: 'Avisos de versiones',
       verRegistros: 'Ver registros',
       verEnBases: 'Ver en Bases de datos',
+      conectarRedis: 'Conectar a Redis',
+      redisYaConectado: (url: string) => `El .env ya usa ${url}.`,
+      redisDistintaTitulo: 'REDIS_URL ya tiene otro valor',
+      redisDistintaTexto: (url: string) =>
+        `Se cambiará en su misma línea por ${url}. Antes verá la vista previa y se guardará una copia del .env.`,
+      redisDistintaConfirmar: 'Ver el cambio',
       abrirAgente: 'Abrir un agente de IA',
       vscode: 'Editor',
       vscodeAyuda: 'Abrir la carpeta del proyecto en el editor predeterminado',
@@ -9394,7 +9401,11 @@ export const es = {
       },
       go: {
         nombre: 'Go',
-        descripcion: 'Go · go mod init',
+        descripcion: 'Go · net/http',
+      },
+      rust: {
+        nombre: 'Rust',
+        descripcion: 'Rust · Axum 0.8',
       },
       flask: {
         nombre: 'Flask',
@@ -9410,7 +9421,7 @@ export const es = {
       },
       express: {
         nombre: 'Express',
-        descripcion: 'Node · express-generator',
+        descripcion: 'Node · Express 5',
       },
       nuxt: {
         nombre: 'Nuxt',
@@ -9418,7 +9429,7 @@ export const es = {
       },
       next: {
         nombre: 'Next.js',
-        descripcion: 'Node · create-next-app',
+        descripcion: 'Node · Next.js 16',
       },
       astro: {
         nombre: 'Astro',
@@ -10031,6 +10042,8 @@ export const es = {
         wordpress: 'WordPress',
         node: 'Node / JS',
         python: 'Python',
+        go: 'Go',
+        rust: 'Rust',
         personalizado: 'Personalizado',
       },
       lenguajes: 'Lenguajes y herramientas',
@@ -10041,6 +10054,8 @@ export const es = {
         composer: 'Paquetes de PHP',
         node: 'JavaScript y TypeScript',
         python: 'Scripts, Django y FastAPI',
+        go: 'Servidores y herramientas con Go',
+        rust: 'Servidores rápidos y seguros con Rust',
         mailpit: 'Correo de prueba',
         redis: 'Caché y colas',
       },

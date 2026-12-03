@@ -184,6 +184,7 @@ import type {
   VistaPreviaPlantilla,
   VistaEnv,
   PedidoEnv,
+  PropuestaRedis,
   FilaImportar,
   VistaPreviaImportar,
   Instantanea,
@@ -640,6 +641,7 @@ export type {
   VistaPreviaPlantilla,
   VistaEnv,
   PedidoEnv,
+  PropuestaRedis,
   FilaImportar,
   VistaPreviaImportar,
   OpcionesImportar,
@@ -2104,6 +2106,11 @@ export interface ApiEntorno {
     ): Promise<{ copia: string | null; gitignoreAgregado: boolean }>;
     /** Copias de este .env (nombres, de la más nueva a la más vieja). */
     copias(sitioId: string): Promise<string[]>;
+    /**
+     * «Conectar a Redis»: `REDIS_URL` del Redis de WolfCore Dev y si falta, ya está o tiene otro
+     * valor (que no se devuelve). No escribe: se carga en el gestor, que enseña la vista previa.
+     */
+    propuestaRedis(sitioId: string): Promise<PropuestaRedis>;
     restaurarCopia(
       sitioId: string,
       nombre: string,
@@ -3717,6 +3724,7 @@ export const RUTAS_IPC = [
   'env.vistaPrevia',
   'env.guardar',
   'env.copias',
+  'env.propuestaRedis',
   'env.restaurarCopia',
   'env.usarUsuarioPropio',
   'importar.vistaPrevia',

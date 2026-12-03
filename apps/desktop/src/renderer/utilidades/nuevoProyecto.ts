@@ -31,7 +31,7 @@ export interface InfoTipo {
   /** Dónde se muestra en el primer paso: Frontend, Backend o Estático (G2e). */
   categoria: 'frontend' | 'backend' | 'estatico';
   /** Runtime del catálogo que ejecuta su comando oficial (solo las plantillas con comando). */
-  runtime?: 'node' | 'python' | 'go' | 'dotnet' | 'ruby';
+  runtime?: 'node' | 'python' | 'go' | 'rust' | 'dotnet' | 'ruby';
   /** Nombre del runtime para el aviso de «falta instalarlo». */
   nombreRuntime?: string;
 }
@@ -232,6 +232,17 @@ export const TIPOS_PROYECTO: readonly InfoTipo[] = [
     categoria: 'backend',
     runtime: 'go',
     nombreRuntime: 'Go',
+  },
+  {
+    id: 'rust',
+    usaPhp: false,
+    usaPython: false,
+    usaBase: false,
+    motor: null,
+    archivoEnv: null,
+    categoria: 'backend',
+    runtime: 'rust',
+    nombreRuntime: 'Rust',
   },
   {
     id: 'dotnet',

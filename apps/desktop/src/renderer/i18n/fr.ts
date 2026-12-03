@@ -901,6 +901,7 @@ export const fr: Textos = {
         'Le .env a changé depuis l’aperçu : vérifiez-le de nouveau avant d’enregistrer.',
       'env.meilisearch_no_disponible':
         'Meilisearch n’est pas installé : installez-le dans Services.',
+      'env.redis_no_disponible': 'Redis n’est pas installé : installez-le dans Services.',
       'env.sin_confirmar': 'Confirmez que vous voulez enregistrer les modifications du .env.',
       'env.versionado':
         'Git suit déjà le .env de ce projet : le prochain commit enverrait ses valeurs. Confirmez séparément pour continuer.',
@@ -4405,6 +4406,12 @@ export const fr: Textos = {
       runtimes: 'Avis de versions',
       verRegistros: 'Voir les journaux',
       verEnBases: 'Voir dans Bases de données',
+      conectarRedis: 'Connecter à Redis',
+      redisYaConectado: (url: string) => `Le .env utilise déjà ${url}.`,
+      redisDistintaTitulo: 'REDIS_URL a déjà une autre valeur',
+      redisDistintaTexto: (url: string) =>
+        `Elle sera remplacée sur sa propre ligne par ${url}. Vous verrez d’abord l’aperçu, et une copie du .env sera enregistrée.`,
+      redisDistintaConfirmar: 'Voir la modification',
       abrirAgente: 'Ouvrir un agent d’IA',
       vscode: 'Éditeur',
       vscodeAyuda: 'Ouvrir le dossier du projet dans l’éditeur par défaut',
@@ -9629,7 +9636,11 @@ export const fr: Textos = {
       },
       go: {
         nombre: 'Go',
-        descripcion: 'Go · go mod init',
+        descripcion: 'Go · net/http',
+      },
+      rust: {
+        nombre: 'Rust',
+        descripcion: 'Rust · Axum 0.8',
       },
       flask: {
         nombre: 'Flask',
@@ -9645,7 +9656,7 @@ export const fr: Textos = {
       },
       express: {
         nombre: 'Express',
-        descripcion: 'Node · express-generator',
+        descripcion: 'Node · Express 5',
       },
       nuxt: {
         nombre: 'Nuxt',
@@ -9653,7 +9664,7 @@ export const fr: Textos = {
       },
       next: {
         nombre: 'Next.js',
-        descripcion: 'Node · create-next-app',
+        descripcion: 'Node · Next.js 16',
       },
       astro: {
         nombre: 'Astro',
@@ -10283,6 +10294,8 @@ export const fr: Textos = {
         wordpress: 'WordPress',
         node: 'Node / JS',
         python: 'Python',
+        go: 'Go',
+        rust: 'Rust',
         personalizado: 'Personnalisé',
       },
       lenguajes: 'Langages et outils',
@@ -10293,6 +10306,8 @@ export const fr: Textos = {
         composer: 'Paquets PHP',
         node: 'JavaScript et TypeScript',
         python: 'Scripts, Django et FastAPI',
+        go: 'Serveurs et outils en Go',
+        rust: 'Serveurs rapides et sûrs en Rust',
         mailpit: 'E-mails de test',
         redis: 'Cache et files d’attente',
       },

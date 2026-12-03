@@ -2611,6 +2611,8 @@ const TABLA: Record<RutaIpc, Manejador> = {
       huella: huellaEnvPedida(opciones),
     }),
   'env.copias': (n, _s, sitioId) => n.env.copias(idCorto(sitioId, 'sitio')),
+  // «Conectar a Redis»: solo propone (estado y REDIS_URL); se escribe con vistaPrevia y guardar.
+  'env.propuestaRedis': (n, _s, sitioId) => n.env.propuestaRedis(idCorto(sitioId, 'sitio')),
   'env.restaurarCopia': (n, _s, sitioId, nombre, opciones) => {
     opcionesEnv(opciones, []);
     return n.env.restaurarCopia(idCorto(sitioId, 'sitio'), nombreCopiaEnv(nombre), true);

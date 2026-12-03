@@ -71,6 +71,8 @@ const NOMBRES: Record<string, string> = {
   composer: 'Composer',
   node: 'Node.js',
   python: 'Python',
+  go: 'Go',
+  rust: 'Rust',
   mailpit: 'Mailpit',
   redis: 'Redis',
   mysql: 'MySQL',

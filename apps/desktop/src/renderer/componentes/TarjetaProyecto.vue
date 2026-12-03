@@ -467,6 +467,9 @@ const opcionesBd = computed<DropdownOption[]>(() => [
   ...(motorBase.value && baseDetectada.value
     ? [{ key: 'verBases', label: tp.tarjeta.verEnBases }]
     : []),
+  { type: 'divider', key: 'd-redis' },
+  // REDIS_URL del Redis de WolfCore Dev en el .env (vista previa y copia antes de escribir).
+  { key: 'conectarRedis', label: tp.tarjeta.conectarRedis },
 ]);
 async function cambiarMenuBd(mostrar: boolean): Promise<void> {
   if (mostrar) {
@@ -478,6 +481,10 @@ async function cambiarMenuBd(mostrar: boolean): Promise<void> {
 }
 function elegirBd(k: string | number): void {
   menuBd.value = false;
+  if (k === 'conectarRedis') {
+    void conectarRedis();
+    return;
+  }
   if (k === 'verBases') {
     if (motorBase.value && baseDetectada.value) {
       void router.push(destinoBase(motorBase.value, baseDetectada.value));
@@ -485,6 +492,32 @@ function elegirBd(k: string | number): void {
     return;
   }
   void abrirBaseDatos(k as HerramientaBd);
+}
+/**
+ * «Conectar a Redis»: el núcleo dice si el .env ya tiene la REDIS_URL del Redis de WolfCore Dev.
+ * No escribe nada aquí: la variable se carga en el gestor de .env, que enseña la vista previa, hace
+ * la copia y escribe de forma atómica. Una REDIS_URL con otro valor solo se cambia (en su línea,
+ * sin duplicarla) si el usuario lo acepta antes.
+ */
+async function conectarRedis(): Promise<void> {
+  const p = await ejecutar('redis', () => api().env.propuestaRedis(props.sitio.id));
+  if (!p) return;
+  if (p.estado === 'igual') {
+    message.info(tp.tarjeta.redisYaConectado(p.url));
+    return;
+  }
+  if (p.estado === 'distinta') {
+    dialog.warning({
+      title: tp.tarjeta.redisDistintaTitulo,
+      content: tp.tarjeta.redisDistintaTexto(p.url),
+      positiveText: tp.tarjeta.redisDistintaConfirmar,
+      negativeText: textos.acciones.cancelar,
+      autoFocus: false,
+      onPositiveClick: () => emit('proponerEnv', props.sitio, p.variables),
+    });
+    return;
+  }
+  emit('proponerEnv', props.sitio, p.variables);
 }
 function abrirCarpeta(): void {
   void ejecutar('carpeta', () => api().sistema.abrirCarpeta(props.sitio.carpeta));

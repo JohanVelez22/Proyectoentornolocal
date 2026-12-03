@@ -267,8 +267,11 @@ const errorGeneral = computed(() =>
     : errorDatos.value,
 );
 
-/** Sin PHP o Python instalados: lleva a Servicios › Versiones para instalarlos (F46). */
-function irAVersiones(servicio: 'php' | 'python'): void {
+/**
+ * Sin PHP, Python o el runtime de la plantilla (Node, Go, Rust…): lleva a Servicios › Versiones de
+ * ese mismo servicio, donde se instala desde el catálogo con su huella oficial (F46).
+ */
+function irAVersiones(servicio: string): void {
   emit('cerrar');
   void router.push({ name: 'servicios.versiones', params: { servicio } });
 }
@@ -702,6 +705,16 @@ const titulosPaso = computed(() => [t.pasos.tipo, t.pasos.datos, t.pasos.resumen
 
         <p v-if="runtimeFalta" class="nota error" role="status" data-falta-runtime>
           {{ t.faltaRuntime(runtimeFalta) }}
+          <NButton
+            v-if="info.runtime"
+            text
+            type="primary"
+            size="tiny"
+            data-ir-versiones
+            @click="irAVersiones(info.runtime)"
+          >
+            {{ t.campos.irAVersiones }}
+          </NButton>
         </p>
         <p v-if="errorGeneral && form.nombre && !runtimeFalta" class="nota error" role="status">
           {{ errorGeneral }}

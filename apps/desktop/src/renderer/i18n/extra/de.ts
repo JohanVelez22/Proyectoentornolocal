@@ -644,6 +644,7 @@ export const deExtra: TextosParciales = {
       'reverb.sin_activar': 'Schalten Sie Reverb zuerst im Projekt ein.',
       'env.meilisearch_no_disponible':
         'Meilisearch ist nicht installiert: Installieren Sie es unter Dienste.',
+      'env.redis_no_disponible': 'Redis ist nicht installiert: Installieren Sie es unter Dienste.',
       'bd.lentas_confirmar':
         'Das Protokollieren langsamer Abfragen zu ändern betrifft den gesamten Server: Es muss bestätigt werden. Es wurde nichts geändert.',
       'bd.lentas_umbral_invalido': 'Die Zeit muss zwischen 0,1 und 60 Sekunden liegen.',
@@ -1271,6 +1272,12 @@ export const deExtra: TextosParciales = {
     },
     tarjeta: {
       verEnBases: 'In Datenbanken anzeigen',
+      conectarRedis: 'Mit Redis verbinden',
+      redisYaConectado: (url: string) => `Die .env verwendet bereits ${url}.`,
+      redisDistintaTitulo: 'REDIS_URL hat bereits einen anderen Wert',
+      redisDistintaTexto: (url: string) =>
+        `Sie wird in ihrer eigenen Zeile durch ${url} ersetzt. Vorher sehen Sie die Vorschau, und eine Kopie der .env wird gespeichert.`,
+      redisDistintaConfirmar: 'Änderung ansehen',
     },
   },
   panel: {
@@ -5850,7 +5857,11 @@ export const deExtra: TextosParciales = {
       },
       go: {
         nombre: 'Go',
-        descripcion: 'Go · go mod init',
+        descripcion: 'Go · net/http',
+      },
+      rust: {
+        nombre: 'Rust',
+        descripcion: 'Rust · Axum 0.8',
       },
       flask: {
         nombre: 'Flask',
@@ -5866,7 +5877,7 @@ export const deExtra: TextosParciales = {
       },
       express: {
         nombre: 'Express',
-        descripcion: 'Node · express-generator',
+        descripcion: 'Node · Express 5',
       },
       nuxt: {
         nombre: 'Nuxt',
@@ -5874,7 +5885,7 @@ export const deExtra: TextosParciales = {
       },
       next: {
         nombre: 'Next.js',
-        descripcion: 'Node · create-next-app',
+        descripcion: 'Node · Next.js 16',
       },
       astro: {
         nombre: 'Astro',
@@ -6588,6 +6599,8 @@ export const deExtra: TextosParciales = {
         wordpress: 'WordPress',
         node: 'Node / JS',
         python: 'Python',
+        go: 'Go',
+        rust: 'Rust',
         personalizado: 'Benutzerdefiniert',
       },
       lenguajes: 'Sprachen und Werkzeuge',
@@ -6598,6 +6611,8 @@ export const deExtra: TextosParciales = {
         composer: 'PHP-Pakete',
         node: 'JavaScript und TypeScript',
         python: 'Skripte, Django und FastAPI',
+        go: 'Server und Tools mit Go',
+        rust: 'Schnelle, sichere Server mit Rust',
         mailpit: 'Test-E-Mail',
         redis: 'Cache und Warteschlangen',
       },

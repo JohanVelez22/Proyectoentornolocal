@@ -581,6 +581,7 @@ export const trExtra: TextosParciales = {
       'reverb.sin_confirmar': "Reverb'i açmak istediğinizi onaylayın.",
       'reverb.sin_activar': "Önce projede Reverb'i açın.",
       'env.meilisearch_no_disponible': 'Meilisearch yüklü değil: Hizmetler bölümünden yükleyin.',
+      'env.redis_no_disponible': 'Redis yüklü değil: Hizmetler bölümünden yükleyin.',
       'bd.lentas_confirmar':
         'Yavaş sorgu günlüğünü değiştirmek tüm sunucuyu etkiler: onaylanması gerekir. Hiçbir şey değiştirilmedi.',
       'bd.lentas_umbral_invalido': 'Süre 0,1 ile 60 saniye arasında olmalıdır.',
@@ -1169,7 +1170,15 @@ export const trExtra: TextosParciales = {
       comprobando: 'GitHub bağlantısı denetleniyor…',
     },
     asistente: { ruby: 'Ruby', maven: 'Maven', gradle: 'Gradle' },
-    tarjeta: { verEnBases: 'Veritabanlarında görüntüle' },
+    tarjeta: {
+      verEnBases: 'Veritabanlarında görüntüle',
+      conectarRedis: 'Redis’e bağlan',
+      redisYaConectado: (url: string) => `.env zaten ${url} kullanıyor.`,
+      redisDistintaTitulo: 'REDIS_URL zaten başka bir değere sahip',
+      redisDistintaTexto: (url: string) =>
+        `Kendi satırında ${url} ile değiştirilecek. Önce önizlemeyi göreceksiniz ve .env dosyasının bir kopyası kaydedilecek.`,
+      redisDistintaConfirmar: 'Değişikliği gör',
+    },
   },
   panel: {
     actividadDisco: {
@@ -5594,7 +5603,11 @@ export const trExtra: TextosParciales = {
       },
       go: {
         nombre: 'Go',
-        descripcion: 'Go · go mod init',
+        descripcion: 'Go · net/http',
+      },
+      rust: {
+        nombre: 'Rust',
+        descripcion: 'Rust · Axum 0.8',
       },
       flask: {
         nombre: 'Flask',
@@ -5610,7 +5623,7 @@ export const trExtra: TextosParciales = {
       },
       express: {
         nombre: 'Express',
-        descripcion: 'Node · express-generator',
+        descripcion: 'Node · Express 5',
       },
       nuxt: {
         nombre: 'Nuxt',
@@ -5618,7 +5631,7 @@ export const trExtra: TextosParciales = {
       },
       next: {
         nombre: 'Next.js',
-        descripcion: 'Node · create-next-app',
+        descripcion: 'Node · Next.js 16',
       },
       astro: {
         nombre: 'Astro',
@@ -6316,6 +6329,8 @@ export const trExtra: TextosParciales = {
         wordpress: 'WordPress',
         node: 'Node / JS',
         python: 'Python',
+        go: 'Go',
+        rust: 'Rust',
         personalizado: 'Özel',
       },
       lenguajes: 'Diller ve araçlar',
@@ -6326,6 +6341,8 @@ export const trExtra: TextosParciales = {
         composer: 'PHP paketleri',
         node: 'JavaScript ve TypeScript',
         python: 'Betikler, Django ve FastAPI',
+        go: 'Go ile sunucular ve araçlar',
+        rust: 'Rust ile hızlı ve güvenli sunucular',
         mailpit: 'Test e-postası',
         redis: 'Önbellek ve kuyruklar',
       },

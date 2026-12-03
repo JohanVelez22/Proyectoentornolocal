@@ -482,6 +482,7 @@ export const zhExtra: TextosParciales = {
       'reverb.sin_confirmar': '请确认您要启用 Reverb。',
       'reverb.sin_activar': '请先在项目中启用 Reverb。',
       'env.meilisearch_no_disponible': '未安装 Meilisearch：请在“服务”中安装。',
+      'env.redis_no_disponible': '未安装 Redis：请在“服务”中安装。',
       'bd.lentas_confirmar': '更改慢查询日志会影响整个服务器：必须先确认。未做任何更改。',
       'bd.lentas_umbral_invalido': '时间必须在 0.1 到 60 秒之间。',
       'bd.lentas_motor_no_soportado':
@@ -1016,7 +1017,15 @@ export const zhExtra: TextosParciales = {
       comprobando: '正在检查与 GitHub 的连接…',
     },
     asistente: { ruby: 'Ruby', maven: 'Maven', gradle: 'Gradle' },
-    tarjeta: { verEnBases: '在数据库中查看' },
+    tarjeta: {
+      verEnBases: '在数据库中查看',
+      conectarRedis: '连接 Redis',
+      redisYaConectado: (url: string) => `.env 已在使用 ${url}。`,
+      redisDistintaTitulo: 'REDIS_URL 已有其他值',
+      redisDistintaTexto: (url: string) =>
+        `将在原行替换为 ${url}。写入前会先显示预览，并保存 .env 的副本。`,
+      redisDistintaConfirmar: '查看更改',
+    },
   },
   panel: {
     actividadDisco: {
@@ -5149,7 +5158,11 @@ export const zhExtra: TextosParciales = {
       },
       go: {
         nombre: 'Go',
-        descripcion: 'Go · go mod init',
+        descripcion: 'Go · net/http',
+      },
+      rust: {
+        nombre: 'Rust',
+        descripcion: 'Rust · Axum 0.8',
       },
       flask: {
         nombre: 'Flask',
@@ -5165,7 +5178,7 @@ export const zhExtra: TextosParciales = {
       },
       express: {
         nombre: 'Express',
-        descripcion: 'Node · express-generator',
+        descripcion: 'Node · Express 5',
       },
       nuxt: {
         nombre: 'Nuxt',
@@ -5173,7 +5186,7 @@ export const zhExtra: TextosParciales = {
       },
       next: {
         nombre: 'Next.js',
-        descripcion: 'Node · create-next-app',
+        descripcion: 'Node · Next.js 16',
       },
       astro: {
         nombre: 'Astro',
@@ -5828,6 +5841,8 @@ export const zhExtra: TextosParciales = {
         wordpress: 'WordPress',
         node: 'Node / JS',
         python: 'Python',
+        go: 'Go',
+        rust: 'Rust',
         personalizado: '自定义',
       },
       lenguajes: '语言和工具',
@@ -5838,6 +5853,8 @@ export const zhExtra: TextosParciales = {
         composer: 'PHP 软件包',
         node: 'JavaScript 和 TypeScript',
         python: '脚本、Django 和 FastAPI',
+        go: 'Go 服务器与工具',
+        rust: '用 Rust 构建快速、安全的服务器',
         mailpit: '测试邮件',
         redis: '缓存和队列',
       },

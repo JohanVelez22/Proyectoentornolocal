@@ -590,6 +590,7 @@ export const idExtra: TextosParciales = {
       'reverb.sin_confirmar': 'Konfirmasikan bahwa Anda ingin menyalakan Reverb.',
       'reverb.sin_activar': 'Nyalakan Reverb di proyek terlebih dahulu.',
       'env.meilisearch_no_disponible': 'Meilisearch belum terpasang: pasang di Layanan.',
+      'env.redis_no_disponible': 'Redis belum terpasang: pasang di Layanan.',
       'bd.lentas_confirmar':
         'Mengubah pencatatan kueri lambat memengaruhi seluruh server: harus dikonfirmasi. Tidak ada yang diubah.',
       'bd.lentas_umbral_invalido': 'Waktu harus antara 0,1 dan 60 detik.',
@@ -1168,7 +1169,15 @@ export const idExtra: TextosParciales = {
       comprobando: 'Memeriksa koneksi ke GitHub…',
     },
     asistente: { ruby: 'Ruby', maven: 'Maven', gradle: 'Gradle' },
-    tarjeta: { verEnBases: 'Lihat di Basis data' },
+    tarjeta: {
+      verEnBases: 'Lihat di Basis data',
+      conectarRedis: 'Hubungkan ke Redis',
+      redisYaConectado: (url: string) => `.env sudah memakai ${url}.`,
+      redisDistintaTitulo: 'REDIS_URL sudah punya nilai lain',
+      redisDistintaTexto: (url: string) =>
+        `Nilainya akan diganti di barisnya sendiri dengan ${url}. Anda akan melihat pratinjau lebih dulu, dan salinan .env akan disimpan.`,
+      redisDistintaConfirmar: 'Lihat perubahan',
+    },
   },
   panel: {
     actividadDisco: {
@@ -5623,7 +5632,11 @@ export const idExtra: TextosParciales = {
       },
       go: {
         nombre: 'Go',
-        descripcion: 'Go · go mod init',
+        descripcion: 'Go · net/http',
+      },
+      rust: {
+        nombre: 'Rust',
+        descripcion: 'Rust · Axum 0.8',
       },
       flask: {
         nombre: 'Flask',
@@ -5639,7 +5652,7 @@ export const idExtra: TextosParciales = {
       },
       express: {
         nombre: 'Express',
-        descripcion: 'Node · express-generator',
+        descripcion: 'Node · Express 5',
       },
       nuxt: {
         nombre: 'Nuxt',
@@ -5647,7 +5660,7 @@ export const idExtra: TextosParciales = {
       },
       next: {
         nombre: 'Next.js',
-        descripcion: 'Node · create-next-app',
+        descripcion: 'Node · Next.js 16',
       },
       astro: {
         nombre: 'Astro',
@@ -6342,6 +6355,8 @@ export const idExtra: TextosParciales = {
         wordpress: 'WordPress',
         node: 'Node / JS',
         python: 'Python',
+        go: 'Go',
+        rust: 'Rust',
         personalizado: 'Kustom',
       },
       lenguajes: 'Bahasa dan alat',
@@ -6352,6 +6367,8 @@ export const idExtra: TextosParciales = {
         composer: 'Paket PHP',
         node: 'JavaScript dan TypeScript',
         python: 'Skrip, Django, dan FastAPI',
+        go: 'Server dan alat dengan Go',
+        rust: 'Server cepat dan aman dengan Rust',
         mailpit: 'Email uji',
         redis: 'Cache dan antrean',
       },
