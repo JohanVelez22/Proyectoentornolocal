@@ -221,7 +221,7 @@ describe('IPC de Lobo: documentos adjuntos (P3b)', () => {
   const DOC = 'd-0123456789abcdef01234567';
   it('el texto sale del almacén en memoria del Chat, nunca de la ventana', async () => {
     const canales = new Map<string, (e: unknown, ...a: unknown[]) => unknown>();
-    const lobo = { estado: vi.fn(), preguntar: vi.fn(async () => ({ estado: 'ok' })) };
+    const lobo = { estado: vi.fn(), preguntar: vi.fn(async (_p: unknown) => ({ estado: 'ok' })) };
     const guardado = { id: DOC, nombre: 'a.md', texto: 'contenido' };
     const tomar = vi.fn(() => [guardado]);
     const nucleo = {

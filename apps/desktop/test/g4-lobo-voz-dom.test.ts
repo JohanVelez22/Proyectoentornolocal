@@ -79,7 +79,20 @@ async function montar(modelo: string) {
     guardar: vi.fn(),
     cancelar: vi.fn(),
   };
-  (window as unknown as { entorno: unknown }).entorno = { lobo, dictado };
+  const chat = {
+    extraerDocumento: vi.fn(async (nombre: string, datos: Uint8Array) => ({
+      id: 'd-000000000000000000000001',
+      nombre,
+      tipo: 'pdf',
+      bytes: datos.byteLength,
+      caracteres: 50_000,
+      finPaginas: [10_000, 20_000, 30_000, 40_000, 50_000],
+      totalPaginas: 5,
+      recortadoAlExtraer: false,
+    })),
+    olvidarDocumento: vi.fn(async () => undefined),
+  };
+  (window as unknown as { entorno: unknown }).entorno = { lobo, dictado, chat };
   const router = createRouter({
     history: createMemoryHistory(),
     routes: [
@@ -99,7 +112,7 @@ async function montar(modelo: string) {
   el.querySelector<HTMLButtonElement>('button.lobito')!.click();
   await vi.waitFor(() => expect(lobo.estado).toHaveBeenCalled());
   await nextTick();
-  return { el, lobo, dictado, router };
+  return { el, lobo, dictado, chat, router };
 }
 
 function pegar(el: HTMLElement): void {
@@ -113,15 +126,19 @@ function pegar(el: HTMLElement): void {
 }
 
 describe('G4 · Zen-Pas: imágenes y dictado', () => {
-  it('sin visión, adjuntar no abre nada y lo explica junto al botón', async () => {
+  it('sin visión, adjuntar sirve para documentos y una imagen pegada se explica sin adjuntarla', async () => {
     const { el } = await montar('llama3.2');
-    el.querySelector<HTMLButtonElement>('[data-testid="lobo-adjuntar"]')!.click();
-    await nextTick();
-    expect(el.querySelector('[data-testid="lobo-aviso-imagen"]')!.textContent).toContain(
-      es.multimedia.sinVision,
-    );
+    const b = el.querySelector<HTMLButtonElement>('[data-testid="lobo-adjuntar"]')!;
+    expect(b.getAttribute('aria-label')).toBe(es.adjuntos.adjuntarDocumentos);
+    expect(
+      el.querySelector<HTMLInputElement>('[data-testid="lobo-archivo"]')!.accept,
+    ).not.toContain('image/');
     pegar(el);
-    await nextTick();
+    await vi.waitFor(() =>
+      expect(el.querySelector('[data-testid="lobo-aviso-imagen"]')!.textContent).toContain(
+        es.multimedia.sinVision,
+      ),
+    );
     expect(el.querySelector('[data-testid="lobo-adjuntas"]')).toBeNull();
   });
 
@@ -170,5 +187,50 @@ describe('G4 · Zen-Pas: imágenes y dictado', () => {
     ];
     ir[0]!.click();
     await vi.waitFor(() => expect(router.currentRoute.value.params['pestana']).toBe('voz'));
+  });
+});
+
+describe('P3b · Zen-Pas: documentos', () => {
+  const soltar = (el: HTMLElement, f: File): void => {
+    const e = new Event('drop', { bubbles: true, cancelable: true }) as Event & {
+      dataTransfer: unknown;
+    };
+    e.dataTransfer = { files: [f] };
+    el.querySelector('[data-testid="lobo-envio"]')!.dispatchEvent(e);
+  };
+
+  it('un PDF soltado: ficha con el recorte y la pregunta por defecto lleva solo su id', async () => {
+    const { el, lobo, chat } = await montar('llama3.2');
+    soltar(el, new File(['%PDF-1.7'], 'manual.pdf', { type: 'application/pdf' }));
+    await vi.waitFor(() =>
+      expect(el.querySelector('[data-testid="lobo-documentos-ficha"]')?.textContent).toContain(
+        'manual.pdf',
+      ),
+    );
+    // Zen-Pas tiene un presupuesto corto: 12.000 caracteres = las primeras 1 de 5 páginas.
+    expect(el.querySelector('[data-testid="lobo-documentos-recorte"]')!.textContent).toMatch(
+      /1.*5/,
+    );
+    el.querySelector<HTMLButtonElement>('form.envio button[type="submit"]')!.click();
+    await vi.waitFor(() => expect(lobo.preguntar).toHaveBeenCalledTimes(1));
+    const p = lobo.preguntar.mock.calls[0]![0] as Record<string, unknown>;
+    expect(p['pregunta']).toBe(es.adjuntos.preguntaDocumento);
+    expect(p['documentos']).toEqual(['d-000000000000000000000001']);
+    expect(p['confirmadoDocumentos']).toBeUndefined();
+    await vi.waitFor(() =>
+      expect(el.querySelector('[data-testid="lobo-mensaje-documentos-ficha"]')).not.toBeNull(),
+    );
+    expect(chat.olvidarDocumento).toHaveBeenCalled();
+  });
+
+  it('un tipo no admitido se explica junto a los botones', async () => {
+    const { el, chat } = await montar('llama3.2');
+    soltar(el, new File(['MZ'], 'programa.exe', { type: 'application/x-msdownload' }));
+    await vi.waitFor(() =>
+      expect(el.querySelector('[data-testid="lobo-aviso-imagen"]')!.textContent).toContain(
+        'programa.exe',
+      ),
+    );
+    expect(chat.extraerDocumento).not.toHaveBeenCalled();
   });
 });
