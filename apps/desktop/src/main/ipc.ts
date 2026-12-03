@@ -3112,6 +3112,62 @@ const TABLA: Record<RutaIpc, Manejador> = {
       true,
     );
   },
+  // Personalizar terminal y Utilidades de terminal: el núcleo valida cada id contra su catálogo
+  // cerrado; instalar, abrir la instalación y escribir exigen confirmado === true exacto.
+  'herramientas.terminalPiezasEstado': (n, _s, destino) =>
+    n.terminalPiezasEstado(textoAcotado(destino, 1, 80, 'destino')),
+  'herramientas.terminalPiezasComando': (n, _s, pieza, gestor, destino) =>
+    n.terminalPiezasComando(
+      textoAcotado(pieza, 1, 40, 'pieza'),
+      textoAcotado(gestor, 1, 20, 'gestor'),
+      textoAcotado(destino, 1, 80, 'destino'),
+    ),
+  'herramientas.terminalPiezasInstalar': (n, _s, pieza, gestor, destino, confirmacion) =>
+    n.terminalPiezasInstalar(
+      textoAcotado(pieza, 1, 40, 'pieza'),
+      textoAcotado(gestor, 1, 20, 'gestor'),
+      textoAcotado(destino, 1, 80, 'destino'),
+      confirmado(confirmacion),
+    ),
+  'herramientas.terminalPiezasAbrirInstalacion': (n, _s, pieza, gestor, destino, confirmacion) =>
+    n.terminalPiezasAbrirInstalacion(
+      textoAcotado(pieza, 1, 40, 'pieza'),
+      textoAcotado(gestor, 1, 20, 'gestor'),
+      textoAcotado(destino, 1, 80, 'destino'),
+      confirmado(confirmacion),
+    ),
+  'herramientas.terminalPiezasProbar': (n, _s, pieza, destino) =>
+    n.terminalPiezasProbar(
+      textoAcotado(pieza, 1, 40, 'pieza'),
+      textoAcotado(destino, 1, 80, 'destino'),
+    ),
+  'herramientas.terminalPiezasVista': (n, _s, integracion, archivo, destino, accion) =>
+    n.terminalPiezasVista(
+      textoAcotado(integracion, 1, 40, 'integracion'),
+      textoAcotado(archivo, 1, 20, 'archivo'),
+      textoAcotado(destino, 1, 80, 'destino'),
+      unoDe(accion, ['poner', 'quitar'] as const, 'accion'),
+    ),
+  'herramientas.terminalPiezasAplicar': (
+    n,
+    _s,
+    integracion,
+    archivo,
+    destino,
+    accion,
+    huellaBase,
+    huella,
+    confirmacion,
+  ) =>
+    n.terminalPiezasAplicar(
+      textoAcotado(integracion, 1, 40, 'integracion'),
+      textoAcotado(archivo, 1, 20, 'archivo'),
+      textoAcotado(destino, 1, 80, 'destino'),
+      unoDe(accion, ['poner', 'quitar'] as const, 'accion'),
+      huellaDeTarea(huellaBase),
+      huellaDeTarea(huella),
+      confirmado(confirmacion),
+    ),
   // Nerd Fonts (G1d): el id sale de una lista cerrada en el núcleo; quitar exige confirmado === true.
   'herramientas.fuentesNerdEstado': (n) => n.fuentesNerdEstado(),
   'herramientas.fuentesNerdInstalar': (n, _s, id) =>

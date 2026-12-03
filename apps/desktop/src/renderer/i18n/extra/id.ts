@@ -1,5 +1,6 @@
 import type { TextosParciales } from '../es';
 import { terminalRemotaId } from '../terminalRemota/id';
+import { piezasTerminalId } from '../piezasTerminal/id';
 import { topologiaId } from '../topologia/id';
 
 const plural = (n: number, texto: string): string => `${n} ${texto}`;
@@ -52,6 +53,7 @@ export const idExtra: TextosParciales = {
       'Jika muncul jendela izin Windows, Anda dapat membatalkannya: jendela itu tidak lagi melakukan apa pun.',
     codigos: {
       ...terminalRemotaId.codigos,
+      ...piezasTerminalId.codigos,
       'contenedores.compose_proyecto_ajeno':
         'Sudah ada kontainer dengan nama proyek Compose ini yang dijalankan dari folder lain. Tidak ada yang diubah agar proyek tidak tercampur.',
       'contenedores.compose_proveedor':
@@ -2709,6 +2711,7 @@ export const idExtra: TextosParciales = {
     },
     lista: {
       terminalRemota: terminalRemotaId.lista,
+      utilidadesTerminal: piezasTerminalId.lista,
       saludDiscos: {
         nombre: 'Kesehatan disk',
         descripcion: 'Status setiap disk, peristiwanya, dan cara putusan ditentukan.',
@@ -6437,6 +6440,11 @@ export const idExtra: TextosParciales = {
       'Penanda blok WolfCore Dev tidak lengkap atau berulang: perbaiki di editor sebelum menambah atau menghapus aturan.',
   },
   terminalRemota: terminalRemotaId.ui,
+  piezasTerminal: {
+    ui: piezasTerminalId.ui,
+    piezas: piezasTerminalId.piezas,
+    integraciones: piezasTerminalId.integraciones,
+  },
   topologia: topologiaId,
   primerosPasos: {
     titulo: 'Asisten langkah pertama',

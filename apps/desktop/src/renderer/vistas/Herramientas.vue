@@ -108,6 +108,9 @@ const componentes: Record<Clave, Component> = {
   editor: defineAsyncComponent(() => import('../componentes/herramientas/EditorCodigo.vue')),
   diffCarpetas: defineAsyncComponent(() => import('../componentes/herramientas/DiffCarpetas.vue')),
   ohMyPosh: defineAsyncComponent(() => import('../componentes/herramientas/PromptTerminal.vue')),
+  utilidadesTerminal: defineAsyncComponent(
+    () => import('../componentes/herramientas/UtilidadesTerminal.vue'),
+  ),
   wsl: defineAsyncComponent(() => import('../componentes/herramientas/Wsl.vue')),
   edicionWindows: defineAsyncComponent(
     () => import('../componentes/herramientas/EdicionWindows.vue'),
@@ -124,6 +127,7 @@ const iconos: Record<string, Component> = {
   tiempo: Time,
   chmod: Terminal,
   ohMyPosh: Terminal,
+  utilidadesTerminal: Terminal,
   wsl: Terminal,
   edicionWindows: Desktop,
   puertos: SwapVertical,

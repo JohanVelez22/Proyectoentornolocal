@@ -1,5 +1,6 @@
 import type { TextosParciales } from '../es';
 import { terminalRemotaUk } from '../terminalRemota/uk';
+import { piezasTerminalUk } from '../piezasTerminal/uk';
 import { topologiaUk } from '../topologia/uk';
 
 const pr = new Intl.PluralRules('uk');
@@ -60,6 +61,7 @@ export const ukExtra: TextosParciales = {
       'Якщо з’явиться вікно дозволу Windows, ви можете його скасувати: воно вже нічого не робить.',
     codigos: {
       ...terminalRemotaUk.codigos,
+      ...piezasTerminalUk.codigos,
       'contenedores.compose_proyecto_ajeno':
         'Уже є контейнери з назвою цього проєкту Compose, запущені з іншої папки. Нічого не змінюється, щоб не змішувати проєкти.',
       'contenedores.compose_proveedor':
@@ -2735,6 +2737,7 @@ export const ukExtra: TextosParciales = {
     },
     lista: {
       terminalRemota: terminalRemotaUk.lista,
+      utilidadesTerminal: piezasTerminalUk.lista,
       saludDiscos: {
         nombre: 'Стан дисків',
         descripcion: 'Стан кожного диска, його події та як ухвалюється вердикт.',
@@ -6504,6 +6507,11 @@ export const ukExtra: TextosParciales = {
       'Позначки блоку WolfCore Dev неповні або повторюються: виправте їх у редакторі, перш ніж додавати чи вилучати правила.',
   },
   terminalRemota: terminalRemotaUk.ui,
+  piezasTerminal: {
+    ui: piezasTerminalUk.ui,
+    piezas: piezasTerminalUk.piezas,
+    integraciones: piezasTerminalUk.integraciones,
+  },
   topologia: topologiaUk,
   primerosPasos: {
     titulo: 'Майстер перших кроків',

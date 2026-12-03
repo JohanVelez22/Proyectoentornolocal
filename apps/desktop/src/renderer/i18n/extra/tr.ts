@@ -1,5 +1,6 @@
 import type { TextosParciales } from '../es';
 import { terminalRemotaTr } from '../terminalRemota/tr';
+import { piezasTerminalTr } from '../piezasTerminal/tr';
 import { topologiaTr } from '../topologia/tr';
 
 const plural = (n: number, tekil: string, cogul: string): string =>
@@ -53,6 +54,7 @@ export const trExtra: TextosParciales = {
       'Bir Windows izin penceresi görünürse iptal edebilirsiniz: artık hiçbir şey yapmaz.',
     codigos: {
       ...terminalRemotaTr.codigos,
+      ...piezasTerminalTr.codigos,
       'contenedores.compose_proyecto_ajeno':
         'Bu Compose projesinin adını taşıyan kapsayıcılar zaten başka bir klasörden başlatılmış. Projeler karışmasın diye hiçbir şeye dokunulmaz.',
       'contenedores.compose_proveedor':
@@ -2704,6 +2706,7 @@ export const trExtra: TextosParciales = {
     },
     lista: {
       terminalRemota: terminalRemotaTr.lista,
+      utilidadesTerminal: piezasTerminalTr.lista,
       saludDiscos: {
         nombre: 'Disk sağlığı',
         descripcion: 'Her diskin durumu, olayları ve kararın nasıl verildiği.',
@@ -6410,6 +6413,11 @@ export const trExtra: TextosParciales = {
       'WolfCore Dev bloğunun işaretleri eksik veya yinelenmiş: kural eklemeden ya da kaldırmadan önce düzenleyicide düzeltin.',
   },
   terminalRemota: terminalRemotaTr.ui,
+  piezasTerminal: {
+    ui: piezasTerminalTr.ui,
+    piezas: piezasTerminalTr.piezas,
+    integraciones: piezasTerminalTr.integraciones,
+  },
   topologia: topologiaTr,
   primerosPasos: {
     titulo: 'İlk adımlar sihirbazı',

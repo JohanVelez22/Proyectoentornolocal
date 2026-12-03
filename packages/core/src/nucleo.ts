@@ -518,6 +518,24 @@ import {
   powershellSistema,
   type EstadoPolitica,
 } from './plataforma/ohMyPoshWin';
+import {
+  TerminalPiezas,
+  type ComandoMostrado,
+  type EstadoPiezas,
+  type ResultadoIntegracion,
+  type VistaIntegracion,
+} from './herramientas/terminalPiezas';
+import {
+  buscarEjecutablePiezas,
+  carpetasModulosPs,
+  comandoInstalarModulo,
+  ejecutarCorto,
+  gestoresLocales,
+  rutaPerfilPs,
+  sistemaPiezas,
+  versionEjecutable,
+} from './plataforma/piezasTerminalPlat';
+import { argsModulo } from './herramientas/piezasTerminal';
 import { detectarLmStudio, detectarLocales, type EstadoLmStudio } from './lobo/localesIa';
 import type { EdicionWindows } from './plataforma/edicionWin';
 import { carpetaVetada, generarWsb, type DisponibilidadSandbox } from './plataforma/sandboxWin';
@@ -3362,6 +3380,105 @@ export class Nucleo {
       rutaTema: (id, sinCache) => this.temasOhMyPosh().ruta(id, sinCache === true),
     });
     return this.ohMyPoshServ;
+  }
+
+  private terminalPiezasServ?: TerminalPiezas;
+
+  /**
+   * Personalizar terminal y Utilidades de terminal: piezas del catálogo cerrado, gestores
+   * oficiales por ruta absoluta, terminal visible para lo que pide sudo y bloques marcados.
+   */
+  private terminalPiezas(): TerminalPiezas {
+    const sistema = sistemaPiezas();
+    this.terminalPiezasServ ??= new TerminalPiezas({
+      sistema,
+      inicio: this.plataforma.carpetaInicio(),
+      documentos: () => carpetaDocumentos(process.env),
+      rutaPerfilPs,
+      carpetasModulos: (docs) => carpetasModulosPs(docs, process.env),
+      gestores: () => gestoresLocales(sistema, process.env),
+      pwsh7: async () =>
+        (await this.plataforma.terminalesInstaladas()).find((x) => x.id === 'pwsh')?.ruta ?? null,
+      comandoModulo: (modulo, pwsh7) =>
+        comandoInstalarModulo(modulo, argsModulo(modulo), process.env, pwsh7),
+      buscar: (base) => buscarEjecutablePiezas(base, sistema, process.env),
+      version: (ruta) => versionEjecutable(ruta, sistema, process.env),
+      ejecutar: ejecutarCorto,
+      abrirTerminal: async (cwd, comando) =>
+        this.plataforma.abrirTerminal(cwd, {
+          comando,
+          terminal: (await this.config.leer()).herramientas.terminal,
+        }),
+      wsl: {
+        listar: () => this.plataforma.wslDistribuciones(),
+        raiz: raizDistroWsl,
+        ejecutar: ejecutarEnWslReal,
+      },
+    });
+    return this.terminalPiezasServ;
+  }
+
+  terminalPiezasEstado(destino: unknown): Promise<EstadoPiezas> {
+    return this.terminalPiezas().estado(destino);
+  }
+
+  terminalPiezasComando(
+    pieza: unknown,
+    gestor: unknown,
+    destino: unknown,
+  ): Promise<ComandoMostrado> {
+    return this.terminalPiezas().comando(pieza, gestor, destino);
+  }
+
+  terminalPiezasInstalar(
+    pieza: unknown,
+    gestor: unknown,
+    destino: unknown,
+    confirmado: unknown,
+  ): Promise<{ salida: string }> {
+    return this.terminalPiezas().instalar(pieza, gestor, destino, confirmado);
+  }
+
+  terminalPiezasAbrirInstalacion(
+    pieza: unknown,
+    gestor: unknown,
+    destino: unknown,
+    confirmado: unknown,
+  ): Promise<void> {
+    return this.terminalPiezas().abrirInstalacion(pieza, gestor, destino, confirmado);
+  }
+
+  terminalPiezasProbar(pieza: unknown, destino: unknown): Promise<void> {
+    return this.terminalPiezas().probar(pieza, destino);
+  }
+
+  terminalPiezasVista(
+    integracion: unknown,
+    archivo: unknown,
+    destino: unknown,
+    accion: unknown,
+  ): Promise<VistaIntegracion> {
+    return this.terminalPiezas().vista(integracion, archivo, destino, accion);
+  }
+
+  terminalPiezasAplicar(
+    integracion: unknown,
+    archivo: unknown,
+    destino: unknown,
+    accion: unknown,
+    huellaBase: unknown,
+    huella: unknown,
+    confirmado: unknown,
+  ): Promise<ResultadoIntegracion> {
+    return this.terminalPiezas().aplicar(
+      integracion,
+      archivo,
+      destino,
+      accion,
+      huellaBase,
+      huella,
+      confirmado,
+    );
   }
 
   private temasOhMyPoshServ?: TemasOhMyPosh;

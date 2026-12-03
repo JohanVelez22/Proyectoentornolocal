@@ -1,5 +1,6 @@
 import type { TextosParciales } from '../es';
 import { terminalRemotaDe } from '../terminalRemota/de';
+import { piezasTerminalDe } from '../piezasTerminal/de';
 import { topologiaDe } from '../topologia/de';
 
 /**
@@ -55,6 +56,7 @@ export const deExtra: TextosParciales = {
       'Falls ein Windows-Berechtigungsfenster erscheint, können Sie es abbrechen: Es bewirkt nichts mehr.',
     codigos: {
       ...terminalRemotaDe.codigos,
+      ...piezasTerminalDe.codigos,
       'contenedores.compose_proyecto_ajeno':
         'Es gibt bereits Container mit dem Namen dieses Compose-Projekts, die aus einem anderen Ordner gestartet wurden. Es wird nichts angefasst, um Projekte nicht zu vermischen.',
       'contenedores.compose_proveedor':
@@ -2852,6 +2854,7 @@ export const deExtra: TextosParciales = {
     },
     lista: {
       terminalRemota: terminalRemotaDe.lista,
+      utilidadesTerminal: piezasTerminalDe.lista,
       saludDiscos: {
         nombre: 'Laufwerkszustand',
         descripcion: 'Zustand jedes Laufwerks, seine Ereignisse und wie das Urteil zustande kommt.',
@@ -6682,6 +6685,11 @@ export const deExtra: TextosParciales = {
       'Die Markierungen des WolfCore-Dev-Blocks sind unvollständig oder doppelt: Korrigieren Sie sie im Editor, bevor Sie Regeln hinzufügen oder entfernen.',
   },
   terminalRemota: terminalRemotaDe.ui,
+  piezasTerminal: {
+    ui: piezasTerminalDe.ui,
+    piezas: piezasTerminalDe.piezas,
+    integraciones: piezasTerminalDe.integraciones,
+  },
   topologia: topologiaDe,
   primerosPasos: {
     titulo: 'Assistent für die ersten Schritte',

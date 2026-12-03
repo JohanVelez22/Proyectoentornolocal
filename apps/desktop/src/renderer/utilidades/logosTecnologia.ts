@@ -70,6 +70,9 @@ const LOGO_DE_ID: Record<string, ClaveLogo | ClaveGenerica> = {
   maven: 'maven',
   gradle: 'gradle',
   git: 'git',
+  // Shells (Personalizar terminal)
+  zsh: 'zsh',
+  bash: 'bash',
   docker: 'docker',
   podman: 'podman',
   // Tipos de proyecto

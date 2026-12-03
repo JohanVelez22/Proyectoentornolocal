@@ -1,5 +1,6 @@
 import type { TextosParciales } from '../es';
 import { terminalRemotaNl } from '../terminalRemota/nl';
+import { piezasTerminalNl } from '../piezasTerminal/nl';
 import { topologiaNl } from '../topologia/nl';
 
 /**
@@ -55,6 +56,7 @@ export const nlExtra: TextosParciales = {
       'Als er een Windows-toestemmingsvenster verschijnt, kunt u het annuleren: het doet niets meer.',
     codigos: {
       ...terminalRemotaNl.codigos,
+      ...piezasTerminalNl.codigos,
       'contenedores.compose_proyecto_ajeno':
         'Er zijn al containers met de naam van dit Compose-project die vanuit een andere map zijn gestart. Er wordt niets aangeraakt, om projecten niet te mengen.',
       'contenedores.compose_proveedor':
@@ -2800,6 +2802,7 @@ export const nlExtra: TextosParciales = {
     },
     lista: {
       terminalRemota: terminalRemotaNl.lista,
+      utilidadesTerminal: piezasTerminalNl.lista,
       saludDiscos: {
         nombre: 'Schijfgezondheid',
         descripcion: 'Status van elke schijf, de gebeurtenissen en hoe het oordeel wordt bepaald.',
@@ -6597,6 +6600,11 @@ export const nlExtra: TextosParciales = {
       'De markeringen van het WolfCore Dev-blok zijn onvolledig of dubbel: herstel ze in de editor voordat u regels toevoegt of verwijdert.',
   },
   terminalRemota: terminalRemotaNl.ui,
+  piezasTerminal: {
+    ui: piezasTerminalNl.ui,
+    piezas: piezasTerminalNl.piezas,
+    integraciones: piezasTerminalNl.integraciones,
+  },
   topologia: topologiaNl,
   primerosPasos: {
     titulo: 'Assistent eerste stappen',

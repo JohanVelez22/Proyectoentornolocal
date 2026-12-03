@@ -755,6 +755,36 @@ const api: ApiEntorno = {
     ohMyPoshInstalarFuente: (confirmado) =>
       invocar('herramientas.ohMyPoshInstalarFuente', confirmado),
     ohMyPoshAbrirTerminal: () => invocar('herramientas.ohMyPoshAbrirTerminal'),
+    terminalPiezasEstado: (destino) => invocar('herramientas.terminalPiezasEstado', destino),
+    terminalPiezasComando: (pieza, gestor, destino) =>
+      invocar('herramientas.terminalPiezasComando', pieza, gestor, destino),
+    terminalPiezasInstalar: (pieza, gestor, destino, confirmado) =>
+      invocar('herramientas.terminalPiezasInstalar', pieza, gestor, destino, confirmado),
+    terminalPiezasAbrirInstalacion: (pieza, gestor, destino, confirmado) =>
+      invocar('herramientas.terminalPiezasAbrirInstalacion', pieza, gestor, destino, confirmado),
+    terminalPiezasProbar: (pieza, destino) =>
+      invocar('herramientas.terminalPiezasProbar', pieza, destino),
+    terminalPiezasVista: (integracion, archivo, destino, accion) =>
+      invocar('herramientas.terminalPiezasVista', integracion, archivo, destino, accion),
+    terminalPiezasAplicar: (
+      integracion,
+      archivo,
+      destino,
+      accion,
+      huellaBase,
+      huella,
+      confirmado,
+    ) =>
+      invocar(
+        'herramientas.terminalPiezasAplicar',
+        integracion,
+        archivo,
+        destino,
+        accion,
+        huellaBase,
+        huella,
+        confirmado,
+      ),
     fuenteTerminalesEstado: () => invocar('herramientas.fuenteTerminalesEstado'),
     fuenteTerminalesVista: (id, familia) =>
       invocar('herramientas.fuenteTerminalesVista', id, familia),

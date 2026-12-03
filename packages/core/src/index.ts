@@ -288,6 +288,30 @@ export * from './herramientas/aparienciaTerminal';
 export * from './herramientas/promptWsl';
 export type { ProgramaShell } from './herramientas/bloqueShell';
 export type { LineaDiff, VistaAjena } from './herramientas/archivoAjeno';
+export type {
+  ComandoMostrado,
+  DisponibilidadPieza,
+  EstadoArchivoShell,
+  EstadoPieza,
+  EstadoPiezas,
+  ModoComando,
+  ResultadoIntegracion,
+  VistaIntegracion,
+} from './herramientas/terminalPiezas';
+export {
+  ARCHIVOS_SHELL,
+  IDS_INTEGRACION,
+  INTEGRACIONES,
+  type ArchivoShell,
+  type IdIntegracion,
+  type Integracion,
+} from './constantesUi';
+export type {
+  CategoriaPieza,
+  Gestor,
+  IdPieza,
+  SoporteWindows,
+} from './herramientas/piezasTerminal';
 export type { EstadoFuenteNerd, EstadoFuentesNerd } from './herramientas/fuentesNerd';
 export type {
   EstadoOcr,

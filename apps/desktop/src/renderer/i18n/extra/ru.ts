@@ -1,5 +1,6 @@
 import type { TextosParciales } from '../es';
 import { terminalRemotaRu } from '../terminalRemota/ru';
+import { piezasTerminalRu } from '../piezasTerminal/ru';
 import { topologiaRu } from '../topologia/ru';
 
 const pr = new Intl.PluralRules('ru');
@@ -60,6 +61,7 @@ export const ruExtra: TextosParciales = {
       'Если появится окно разрешения Windows, вы можете его отменить: оно больше ничего не делает.',
     codigos: {
       ...terminalRemotaRu.codigos,
+      ...piezasTerminalRu.codigos,
       'contenedores.compose_proyecto_ajeno':
         'Уже есть контейнеры с именем этого проекта Compose, запущенные из другой папки. Ничего не изменяется, чтобы не смешивать проекты.',
       'contenedores.compose_proveedor':
@@ -2737,6 +2739,7 @@ export const ruExtra: TextosParciales = {
     },
     lista: {
       terminalRemota: terminalRemotaRu.lista,
+      utilidadesTerminal: piezasTerminalRu.lista,
       saludDiscos: {
         nombre: 'Состояние дисков',
         descripcion: 'Состояние каждого диска, его события и как выносится вердикт.',
@@ -6505,6 +6508,11 @@ export const ruExtra: TextosParciales = {
       'Метки блока WolfCore Dev неполные или повторяются: исправьте их в редакторе, прежде чем добавлять или удалять правила.',
   },
   terminalRemota: terminalRemotaRu.ui,
+  piezasTerminal: {
+    ui: piezasTerminalRu.ui,
+    piezas: piezasTerminalRu.piezas,
+    integraciones: piezasTerminalRu.integraciones,
+  },
   topologia: topologiaRu,
   primerosPasos: {
     titulo: 'Мастер первых шагов',
