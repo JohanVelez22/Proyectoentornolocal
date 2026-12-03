@@ -2104,7 +2104,8 @@ export const nlExtra: TextosParciales = {
         'Een “prompt” is de regel waarin u uw opdrachten typt. Met Oh My Posh, Oh My Zsh of Oh My Bash verschijnt die met kleuren, pictogrammen en Git-gegevens. Kies uw systeem en volg de stappen: de opdrachten zijn de officiële en u plakt ze in uw eigen terminal. In Windows kunt u het ook vanuit WolfCore Dev doen, met voorbeeld en bevestiging.',
       sistema: 'Uw systeem',
       detectar: 'Mijn systeem detecteren',
-      detectarAyuda: 'Kiest automatisch het besturingssysteem van deze computer, dat u nu gebruikt.',
+      detectarAyuda:
+        'Kiest automatisch het besturingssysteem van deze computer, dat u nu gebruikt.',
       detectado: (n) => `Gedetecteerd systeem: ${n}`,
       esteEquipo: 'Deze computer',
       notaWsl:

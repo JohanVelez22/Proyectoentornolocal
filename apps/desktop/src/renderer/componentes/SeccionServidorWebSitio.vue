@@ -145,12 +145,7 @@ function aplicar(): void {
       <template v-if="elegido === 'apache' && estado">
         <small v-if="faltaApache" class="aviso" role="note" data-testid="servidor-web-falta">
           {{ t.noInstalado }}
-          <NButton
-            text
-            size="tiny"
-            type="primary"
-            @click="router.push(destinoInstalar('apache'))"
-          >
+          <NButton text size="tiny" type="primary" @click="router.push(destinoInstalar('apache'))">
             {{ t.irAServicios }}
           </NButton>
         </small>

@@ -2050,7 +2050,8 @@ export const jaExtra: TextosParciales = {
         '「プロンプト」はコマンドを入力する行です。Oh My Posh、Oh My Zsh、Oh My Bash を使うと、色やアイコン、Git の情報が表示されます。お使いのシステムを選んで手順に従ってください。コマンドは公式のもので、ご自身のターミナルに貼り付けます。Windows では WolfCore Dev からも、プレビューと確認つきで実行できます。',
       sistema: 'お使いのシステム',
       detectar: 'お使いのシステムを検出',
-      detectarAyuda: 'このコンピューターのオペレーティングシステム（現在お使いのもの）を自動で選びます。',
+      detectarAyuda:
+        'このコンピューターのオペレーティングシステム（現在お使いのもの）を自動で選びます。',
       detectado: (n) => `検出されたシステム：${n}`,
       esteEquipo: 'このコンピューター',
       notaWsl:

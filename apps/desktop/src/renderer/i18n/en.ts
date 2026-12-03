@@ -5364,7 +5364,8 @@ export const en: Textos = {
         'A “prompt” is the line where you type your commands. With Oh My Posh, Oh My Zsh or Oh My Bash it shows colors, icons and Git details. Pick your system and follow the steps: the commands are the official ones and you paste them into your terminal. On Windows you can also do it from WolfCore Dev, with a preview and confirmation.',
       sistema: 'Your system',
       detectar: 'Detect my system',
-      detectarAyuda: 'Automatically picks the operating system of this computer, the one you are using now.',
+      detectarAyuda:
+        'Automatically picks the operating system of this computer, the one you are using now.',
       detectado: (n: string) => `Detected system: ${n}`,
       esteEquipo: 'This computer',
       notaWsl:
