@@ -3,7 +3,7 @@ import { COLORES_PANEL_TEMA } from '../utilidades/coloresPanel';
 import { ImageOutline } from '@vicons/ionicons5';
 import { MAX_BYTES_ARCHIVO_IMAGEN, MAX_IMAGENES_CHAT, MAX_PIXELES_IMAGEN } from '@pel/core';
 import { NIcon } from 'naive-ui';
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch, watchEffect } from 'vue';
 import { useRouter } from 'vue-router';
 import type { RutaLobo } from '../../shared/api';
 import { idioma, textos } from '../i18n';
@@ -16,7 +16,10 @@ import { renderizarRespuestaLobo } from '../utilidades/loboMarkdown';
 import { pareceImagen, type MotivoImagen } from '../utilidades/imagenesAdjuntas';
 import {
   anguloReposo,
+  apartarLobo,
+  esContenido,
   fraccionAgarre,
+  huecoLobo,
   pasoPendulo,
   PENDULO,
   puntoDeMirada,
@@ -63,6 +66,15 @@ function colocar(d: number, a: number): void {
   derecha.value = limitar(d, ancho.value - TAMANO - MARGEN / 2);
   abajo.value = limitar(a, alto.value - TAMANO - MARGEN / 2);
 }
+// El final del contenido deja sitio a Lobo donde esté (también si se arrastró más arriba).
+watchEffect(() => {
+  document.documentElement.style.setProperty(
+    '--wc-hueco-lobo',
+    `${huecoLobo(abajo.value, alto.value, TAMANO)}px`,
+  );
+});
+onBeforeUnmount(() => document.documentElement.style.removeProperty('--wc-hueco-lobo'));
+
 const alRedimensionar = (): void => {
   ancho.value = window.innerWidth;
   alto.value = window.innerHeight;
@@ -125,23 +137,90 @@ function iniciarOjos(): void {
  */
 const raizLobo = ref<HTMLElement | null>(null);
 const tapa = ref(false);
+/**
+ * Desplazamiento hacia el borde derecho cuando tapa contenido (ronda usuario): Lobo se aparta y
+ * deja asomar un poco su cabeza en el relleno lateral; al pasar el ratón o enfocarlo, vuelve.
+ */
+const aparte = ref(0);
+/** El puntero o el foco están en Lobo: no se aparta mientras se usa. */
+const enUso = ref(false);
 function revisarSolape(): void {
   const r = raizLobo.value;
-  if (!r || lobo.abierto || arrastre) {
+  if (!r || lobo.abierto || arrastre || enUso.value) {
     tapa.value = false;
+    aparte.value = 0;
     return;
   }
-  const caja = r.getBoundingClientRect();
+  // Caja en su sitio (sin el desplazamiento): es donde estaría si volviera.
+  const izquierda = ancho.value - derecha.value - TAMANO;
+  const arriba = alto.value - abajo.value - TAMANO;
+  const caja = {
+    left: izquierda,
+    top: arriba,
+    right: izquierda + TAMANO,
+    bottom: arriba + TAMANO,
+    width: TAMANO,
+    height: TAMANO,
+  };
   const controles = [...document.querySelectorAll(SELECTOR_CONTROLES)]
     .filter((el) => !r.contains(el))
     .map((el) => el.getBoundingClientRect());
-  tapa.value = tapaAlgunControl(caja, controles);
+  const solapa = tapaAlgunControl(caja, controles) || tapaContenido(r, caja);
+  const desplazar = solapa ? apartarLobo(izquierda, TAMANO, ancho.value) : 0;
+  aparte.value = desplazar;
+  tapa.value = solapa && desplazar === 0;
 }
+/** ¿Queda contenido debajo de Lobo? Mira el centro y cerca de las cuatro esquinas. */
+function tapaContenido(
+  r: HTMLElement,
+  c: { left: number; top: number; right: number; bottom: number },
+): boolean {
+  const area = document.querySelector('.contenido-interno');
+  if (!area || typeof document.elementsFromPoint !== 'function') return false;
+  const m = 6;
+  const puntos: [number, number][] = [
+    [(c.left + c.right) / 2, (c.top + c.bottom) / 2],
+    [c.left + m, c.top + m],
+    [c.right - m, c.top + m],
+    [c.left + m, c.bottom - m],
+    [c.right - m, c.bottom - m],
+  ];
+  return puntos.some(([x, y]) => {
+    const debajo = document.elementsFromPoint(x, y).find((el) => !r.contains(el));
+    return !!debajo && area.contains(debajo) && esContenido(debajo, area);
+  });
+}
+const alEntrarUso = (): void => {
+  enUso.value = true;
+  aparte.value = 0;
+  tapa.value = false;
+};
+const alSalirUso = (e: FocusEvent | PointerEvent): void => {
+  const r = raizLobo.value;
+  if (
+    e instanceof FocusEvent &&
+    r &&
+    e.relatedTarget instanceof Node &&
+    r.contains(e.relatedTarget)
+  )
+    return;
+  if (
+    e instanceof PointerEvent &&
+    r &&
+    document.activeElement &&
+    r.contains(document.activeElement)
+  )
+    return;
+  enUso.value = false;
+  programarSolape();
+};
 watch(
   () => lobo.abierto,
   (a) => {
-    if (a) tapa.value = false;
-    else programarSolape();
+    if (a) {
+      tapa.value = false;
+      aparte.value = 0;
+    } else programarSolape();
   },
 );
 let relojSolape: ReturnType<typeof setInterval> | null = null;
@@ -525,9 +604,23 @@ const html = (s: string): string => renderizarRespuestaLobo(s);
   <div
     ref="raizLobo"
     class="lobo"
-    :class="{ 'panel-abajo': panelDebajo, 'panel-izquierda': panelAlaIzquierda, tapa }"
-    :style="{ right: `${derecha}px`, bottom: `${abajo}px`, ...colores }"
+    :class="{
+      'panel-abajo': panelDebajo,
+      'panel-izquierda': panelAlaIzquierda,
+      tapa,
+      apartado: aparte > 0,
+    }"
+    :style="{
+      right: `${derecha}px`,
+      bottom: `${abajo}px`,
+      transform: aparte ? `translateX(${aparte}px)` : undefined,
+      ...colores,
+    }"
     @keydown="alTeclaRaiz"
+    @pointerenter="alEntrarUso"
+    @pointerleave="alSalirUso"
+    @focusin="alEntrarUso"
+    @focusout="alSalirUso"
   >
     <section
       v-if="lobo.abierto"
@@ -750,6 +843,10 @@ const html = (s: string): string => renderizarRespuestaLobo(s);
   height: 56px;
 }
 /* Encima de un botón del contenido: casi transparente y el clic pasa al botón (I5). */
+/* Apartado al borde para no tapar contenido: se desliza (sin movimiento si se pide reducirlo). */
+.lobo {
+  transition: transform var(--transicion) ease;
+}
 .lobo.tapa {
   opacity: 0.25;
   pointer-events: none;
@@ -1073,6 +1170,7 @@ const html = (s: string): string => renderizarRespuestaLobo(s);
   white-space: nowrap;
 }
 @media (prefers-reduced-motion: reduce) {
+  .lobo,
   .lobito,
   .lobito.pensando {
     animation: none;

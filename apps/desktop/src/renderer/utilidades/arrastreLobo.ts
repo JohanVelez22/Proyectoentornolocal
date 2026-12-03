@@ -131,3 +131,51 @@ export function tapaAlgunControl(lobo: CajaPantalla, controles: Iterable<CajaPan
 /** Controles del contenido de la pantalla que Lobo no debe tapar. */
 export const SELECTOR_CONTROLES =
   '.contenido-interno :is(button, a[href], input, select, textarea, [role="button"], [role="switch"], [role="tab"])';
+
+/** Hueco mínimo bajo el contenido (`--wc-hueco-lobo` de estilos.css): Lobo en su sitio de siempre. */
+export const HUECO_LOBO_BASE = 56;
+
+/**
+ * Hueco que se deja al final del contenido para que, desplazado hasta abajo, nada quede debajo de
+ * Lobo (ronda usuario: tapaba la última tarjeta de Servicios). El relleno inferior del contenido es
+ * 32 px (`--wc-esp-8`) más este hueco; Lobo ocupa desde el borde hasta `abajo + 56` y se deja 16 px
+ * de aire: hueco = abajo + 56 + 16 − 32. Si Lobo está en la mitad de arriba de la ventana, no
+ * tapa el final del contenido y basta el hueco base.
+ */
+export function huecoLobo(abajo: number, altoVentana: number, tamano = 56): number {
+  if (abajo + tamano / 2 > altoVentana / 2) return HUECO_LOBO_BASE;
+  return Math.max(HUECO_LOBO_BASE, Math.round(abajo + tamano + 16 - 32));
+}
+
+/** Lo que asoma Lobo por el borde derecho cuando se aparta: cabe en el relleno lateral (24 px). */
+export const ASOMA_LOBO = 20;
+
+/**
+ * Cuánto se desplaza Lobo hacia el borde derecho para no tapar contenido (ronda usuario: tapaba el
+ * estado de la última tarjeta de Servicios). Solo si está en la mitad derecha de la ventana (si lo
+ * dejaron a la izquierda, se queda y solo se vuelve transparente). Devuelve 0 si no hace falta.
+ */
+export function apartarLobo(izquierda: number, tamano: number, anchoVentana: number): number {
+  if (izquierda + tamano / 2 < anchoVentana / 2) return 0;
+  return Math.max(0, Math.round(anchoVentana - ASOMA_LOBO - izquierda));
+}
+
+/**
+ * ¿Hay contenido (texto, una tarjeta, una imagen, un control) en este elemento, que es el que queda
+ * debajo de Lobo? Sube hasta el área de contenido: un hueco de la rejilla o el relleno de la página
+ * (sin fondo, borde ni texto propio) no cuenta.
+ */
+export function esContenido(el: Element | null, raiz: Element): boolean {
+  for (let e = el; e && e !== raiz; e = e.parentElement) {
+    if (/^(IMG|SVG|CANVAS|VIDEO|BUTTON|INPUT|SELECT|TEXTAREA|A|svg)$/.test(e.tagName)) return true;
+    if ([...e.childNodes].some((n) => n.nodeType === 3 && (n.textContent ?? '').trim() !== '')) {
+      return true;
+    }
+    const s = getComputedStyle(e);
+    const fondo = s.backgroundColor;
+    if (fondo && fondo !== 'transparent' && !/rgba\([^)]*,\s*0\)$/.test(fondo)) return true;
+    if (s.backgroundImage && s.backgroundImage !== 'none') return true;
+    if (parseFloat(s.borderTopWidth) > 0 || parseFloat(s.borderLeftWidth) > 0) return true;
+  }
+  return false;
+}
