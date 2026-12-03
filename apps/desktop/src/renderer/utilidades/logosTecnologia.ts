@@ -1,9 +1,9 @@
 import { CodeSlash, FolderOpen, Mail, SwapHorizontal } from '@vicons/ionicons5';
 import type { Component, InjectionKey, Ref } from 'vue';
 import { SUPERFICIES } from '../../shared/superficies';
-import { contraste, mezclar } from '../tema';
+import { contraste } from '../tema';
 import { fondosDeTexto, type TemaResuelto } from '../temas';
-import { contrasteMinimo as contrasteMinimoCon, fundir } from './colores';
+import { asegurar, contrasteMinimo as contrasteMinimoCon, fundir } from './colores';
 import { LOGOS, type ClaveLogo, type DatosLogo } from './logosDatos';
 
 /**
@@ -99,8 +99,11 @@ export function claveLogoDe(id: string): ClaveLogo | ClaveGenerica | null {
   return LOGO_DE_ID[sinRama] ?? LOGO_DE_ID[sinRama.toLowerCase()] ?? null;
 }
 
-/** Contraste mínimo de un logo (elemento gráfico, WCAG 1.4.11) con el fondo. */
-export const CONTRASTE_MINIMO_LOGO = 3;
+/**
+ * Contraste mínimo de un logo con el fondo. WCAG 1.4.11 pide 3:1 a un gráfico, pero un logo de
+ * 14-20 px con detalles finos se pierde justo en ese límite (P4): se exige el mismo 4.5:1 que al texto.
+ */
+export const CONTRASTE_MINIMO_LOGO = 4.5;
 
 /**
  * Fondos sobre los que puede ir un logo en cada tema: las superficies (página, barra lateral,
@@ -148,25 +151,18 @@ function acromatico(hex: string): boolean {
   return Math.max(...c) - Math.min(...c) < 24;
 }
 
-/** Paso y tope con que se oscurece (claro) o aclara (oscuro) un color de marca que no contrasta. */
-const PASO_AJUSTE = 0.05;
-const MAX_AJUSTE = 0.6;
-
 /**
- * Color del logo en un tema: el de la marca si llega a 3:1 con todos los fondos del tema; si no,
- * el mismo tono oscurecido (tema claro) o aclarado (tema oscuro) lo justo para llegar, para que el
- * logo se siga reconociendo (el verde de Node.js, el rojo de Redis). Un logo gris o negro (Rust,
- * Bun, Deno en oscuro) no tiene tono que conservar: null, y va en el color del texto, que sí cumple.
+ * Color del logo en un tema: el de la marca si llega al contraste mínimo con todos los fondos del
+ * tema; si no, el mismo tono y saturación con la luminosidad subida (tema oscuro) o bajada (claro)
+ * lo justo para llegar (`asegurar`), para que el logo se siga reconociendo (el verde de Node.js, el
+ * rojo de Redis) en vez de caer a un gris. Un logo gris o negro (Rust, Bun, Deno en oscuro) no tiene
+ * tono que conservar: null, y va en el color del texto, que sí cumple.
  */
 export function colorLogo(hex: string, tema: TemaLogo): string | null {
   if (contrasteMinimo(hex, tema) >= CONTRASTE_MINIMO_LOGO) return hex;
   if (acromatico(hex)) return null;
-  const signo = tema === 'claro' ? -1 : 1;
-  for (let k = PASO_AJUSTE; k <= MAX_AJUSTE + 1e-9; k += PASO_AJUSTE) {
-    const c = mezclar(hex, signo * k);
-    if (contrasteMinimo(c, tema) >= CONTRASTE_MINIMO_LOGO) return c;
-  }
-  return null;
+  const c = asegurar(hex, FONDOS_LOGO[tema], CONTRASTE_MINIMO_LOGO, tema === 'oscuro');
+  return contrasteMinimo(c, tema) >= CONTRASTE_MINIMO_LOGO ? c : null;
 }
 
 const CAJA_COMPLETA = '0 0 24 24';
@@ -240,13 +236,12 @@ const cacheTema = new Map<string, string>();
 
 function calcularEnTema(hex: string, r: TemaResuelto): string {
   const fondos = fondosLogoDe(r);
-  if (contrasteMinimoCon(hex, fondos) >= CONTRASTE_MINIMO_LOGO) return hex;
+  // Un tema con el texto algo apagado (Solarized) no permite más contraste que el suyo propio.
+  const objetivo = Math.min(CONTRASTE_MINIMO_LOGO, contrasteMinimoCon(r.texto, fondos));
+  if (contrasteMinimoCon(hex, fondos) >= objetivo) return hex;
   if (!acromatico(hex)) {
-    const signo = r.oscuro ? 1 : -1;
-    for (let k = PASO_AJUSTE; k <= MAX_AJUSTE + 1e-9; k += PASO_AJUSTE) {
-      const c = mezclar(hex, signo * k);
-      if (contrasteMinimoCon(c, fondos) >= CONTRASTE_MINIMO_LOGO) return c;
-    }
+    const c = asegurar(hex, fondos, objetivo, r.oscuro);
+    if (contrasteMinimoCon(c, fondos) >= objetivo) return c;
   }
   return r.texto;
 }
