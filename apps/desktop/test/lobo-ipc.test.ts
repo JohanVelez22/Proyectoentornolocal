@@ -216,3 +216,40 @@ describe('IPC de Lobo (F10)', () => {
     expect(senal!.aborted).toBe(true);
   });
 });
+
+describe('IPC de Lobo: documentos adjuntos (P3b)', () => {
+  const DOC = 'd-0123456789abcdef01234567';
+  it('el texto sale del almacén en memoria del Chat, nunca de la ventana', async () => {
+    const canales = new Map<string, (e: unknown, ...a: unknown[]) => unknown>();
+    const lobo = { estado: vi.fn(), preguntar: vi.fn(async () => ({ estado: 'ok' })) };
+    const guardado = { id: DOC, nombre: 'a.md', texto: 'contenido' };
+    const tomar = vi.fn(() => [guardado]);
+    const nucleo = {
+      crearLobo: () => lobo,
+      crearChat: () => ({ documentos: { tomar } }),
+      eventos: { on: () => () => undefined },
+    } as unknown as NucleoIpc;
+    registrarIpc(
+      nucleo,
+      { handle: (c, fn) => void canales.set(c, fn) },
+      { isDestroyed: () => false, webContents: { send: vi.fn() } },
+      {} as never,
+      undefined,
+      undefined,
+      { secretos: {} as never },
+    );
+    const llamar = (...a: unknown[]) =>
+      canales.get('entorno:lobo.preguntar')!({}, ...a) as Promise<Resultado>;
+    const r = await llamar({ ...PET, documentos: [DOC], confirmadoDocumentos: true });
+    expect(r.ok).toBe(true);
+    expect(tomar).toHaveBeenCalledWith([DOC]);
+    expect(lobo.preguntar.mock.calls[0]![0]).toMatchObject({
+      documentos: [guardado],
+      confirmadoDocumentos: true,
+    });
+    // Texto en lugar de ids, o ids raros: no pasa.
+    for (const documentos of [[{ texto: 'inyectado' }], ['d-1'], 'x']) {
+      expect((await llamar({ ...PET, id: crypto.randomUUID(), documentos })).ok).toBe(false);
+    }
+  });
+});

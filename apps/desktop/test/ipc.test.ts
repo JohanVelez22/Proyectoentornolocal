@@ -1085,6 +1085,8 @@ describe('registrarIpc', () => {
         'lobo.cancelar',
         'chat.estado',
         'chat.revisar',
+        'chat.extraerDocumento',
+        'chat.olvidarDocumento',
         'chat.conversaciones',
         'chat.obtener',
         'chat.renombrar',

@@ -472,6 +472,7 @@ import type {
   ResultadoChat,
   EtiquetasExportacion,
   EventoChat,
+  DocumentoChat,
   ResultadoLobo,
   FuenteLobo,
   RutaLobo,
@@ -490,6 +491,7 @@ export type {
   ResultadoChat,
   EtiquetasExportacion,
   EventoChat,
+  DocumentoChat,
 };
 import type {
   EstadoCapturaUi,
@@ -1658,6 +1660,10 @@ export interface ApiEntorno {
       modeloLocal?: { motor: 'ollama' | 'lmstudio'; modelo: string };
       /** G4: capturas o fotos (solo con un modelo con visión; nunca se guardan). */
       imagenes?: { tipo: 'image/png' | 'image/jpeg' | 'image/webp'; base64: string }[];
+      /** P3b: ids de documentos ya extraídos con `chat.extraerDocumento`. */
+      documentos?: string[];
+      /** Con un proveedor de la nube y documentos: la persona confirmó que su contenido sale. */
+      confirmadoDocumentos?: boolean;
     }): Promise<ResultadoLobo>;
     cancelar(id: string): Promise<void>;
   };
@@ -1669,8 +1675,15 @@ export interface ApiEntorno {
   chat: {
     /** Modelos locales, proveedores y combos disponibles, con su visión y su aviso de la nube. */
     estado(): Promise<EstadoChat>;
-    /** Lo que parece un secreto en el texto (nunca el secreto entero). */
-    revisar(texto: string): Promise<HallazgoSecreto[]>;
+    /** Lo que parece un secreto en el texto y en los documentos adjuntos (nunca el secreto entero). */
+    revisar(texto: string, documentos?: string[]): Promise<HallazgoSecreto[]>;
+    /**
+     * P3b: extrae el texto de un documento (PDF, DOCX, XLSX, texto o código) en un proceso aislado,
+     * con plazo y memoria vigilada. El texto se queda en el proceso principal; vuelve su id y su resumen.
+     */
+    extraerDocumento(nombre: string, datos: Uint8Array): Promise<DocumentoChat>;
+    /** Olvida un documento extraído que se quitó antes de enviarlo. */
+    olvidarDocumento(id: string): Promise<void>;
     conversaciones(): Promise<ResumenConversacion[]>;
     obtener(id: string): Promise<Conversacion>;
     renombrar(id: string, titulo: string): Promise<Conversacion>;
@@ -3743,6 +3756,8 @@ export const RUTAS_IPC = [
   'lobo.cancelar',
   'chat.estado',
   'chat.revisar',
+  'chat.extraerDocumento',
+  'chat.olvidarDocumento',
   'chat.conversaciones',
   'chat.obtener',
   'chat.renombrar',

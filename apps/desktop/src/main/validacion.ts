@@ -103,6 +103,8 @@ import {
   type ConfigCopias,
   EJECUTORES_PRUEBAS,
   type EjecutorPruebas,
+  MAX_BYTES_DOCUMENTO,
+  MAX_DOCUMENTOS_CHAT,
 } from '@pel/core';
 
 /** Terminal elegida: un id conocido; `undefined` o null = la predeterminada. */
@@ -2908,6 +2910,9 @@ export interface PeticionLoboIpc {
   modeloLocal?: { motor: 'ollama' | 'lmstudio'; modelo: string };
   /** G4: imágenes adjuntas (el núcleo comprueba firma, tamaño y visión del modelo). */
   imagenes?: { tipo: 'image/png' | 'image/jpeg' | 'image/webp'; base64: string }[];
+  /** P3b: ids de documentos ya extraídos (el texto lo pone el proceso principal). */
+  documentos?: string[];
+  confirmadoDocumentos?: boolean;
 }
 
 /** `{id, pregunta, proveedorId, confirmadoNube?, idioma}` de `lobo.preguntar`: claves cerradas. */
@@ -2926,6 +2931,8 @@ export function peticionLobo(v: unknown): PeticionLoboIpc {
     'idioma',
     'modeloLocal',
     'imagenes',
+    'documentos',
+    'confirmadoDocumentos',
   ];
   for (const k of Object.keys(o)) if (!permitidas.includes(k)) throw argumentoLobo('peticion');
   const id = idPeticionLobo(o['id']);
@@ -2967,6 +2974,11 @@ export function peticionLobo(v: unknown): PeticionLoboIpc {
   }
   const imagenes =
     o['imagenes'] === undefined ? [] : imagenesIpc(o['imagenes'], () => argumentoLobo('imagenes'));
+  const documentos = idsDocumentosIpc(o['documentos'], () => argumentoLobo('documentos'));
+  const confDocs = o['confirmadoDocumentos'];
+  if (confDocs !== undefined && typeof confDocs !== 'boolean') {
+    throw argumentoLobo('confirmadoDocumentos');
+  }
   return {
     id,
     pregunta,
@@ -2975,7 +2987,40 @@ export function peticionLobo(v: unknown): PeticionLoboIpc {
     idioma,
     ...(modeloLocal ? { modeloLocal } : {}),
     ...(imagenes.length > 0 ? { imagenes } : {}),
+    ...(documentos.length > 0 ? { documentos } : {}),
+    ...(confDocs === true ? { confirmadoDocumentos: true } : {}),
   };
+}
+
+/** P3b: ids de documentos ya extraídos (`d-` y 24 cifras hexadecimales), sin repetir y pocos. */
+export function idsDocumentosIpc(v: unknown, error: () => ErrorWolf): string[] {
+  if (v === undefined) return [];
+  if (!Array.isArray(v) || v.length > MAX_DOCUMENTOS_CHAT) throw error();
+  const vistos = new Set<string>();
+  for (const id of v) {
+    if (typeof id !== 'string' || !/^d-[0-9a-f]{24}$/.test(id) || vistos.has(id)) throw error();
+    vistos.add(id);
+  }
+  return [...vistos];
+}
+
+/** P3b: un documento elegido, pegado o arrastrado: nombre corto y bytes con tope ANTES de abrirlo. */
+export function documentoIpc(
+  nombre: unknown,
+  datos: unknown,
+): { nombre: string; datos: Uint8Array } {
+  if (
+    typeof nombre !== 'string' ||
+    nombre.length === 0 ||
+    nombre.length > 1000 ||
+    [...nombre].some((c) => c.charCodeAt(0) < 0x20)
+  ) {
+    throw argumentoChat('nombre');
+  }
+  if (!(datos instanceof Uint8Array) || datos.byteLength > MAX_BYTES_DOCUMENTO) {
+    throw argumentoChat('datos');
+  }
+  return { nombre, datos };
 }
 
 // ---- Dictado por voz (G4) ----
@@ -3039,6 +3084,11 @@ const ID_PETICION_CHAT = /^[0-9a-f-]{8,40}$/;
 const ID_CONVERSACION_CHAT = /^c-[0-9a-f]{16}$/;
 /** Un poco más que el máximo de una imagen en base64 (el núcleo vuelve a decodificar y medir). */
 const MAX_BASE64_IPC = Math.ceil((MAX_BYTES_IMAGEN * 4) / 3) + 16;
+
+/** P3b: ids de documentos de `chat.revisar`. */
+export function idsDocumentosChat(v: unknown): string[] {
+  return idsDocumentosIpc(v, () => argumentoChat('documentos'));
+}
 
 function argumentoChat(campo: string): ErrorWolf {
   return new ErrorWolf('chat.argumento_invalido', `Argumento no válido: ${campo}`, { campo });
@@ -3146,6 +3196,8 @@ export function peticionChat(v: unknown): PeticionChat {
     'idioma',
     'secretos',
     'regenerar',
+    'documentos',
+    'documentosNubeOk',
   ];
   for (const k of Object.keys(o)) if (!permitidas.includes(k)) throw argumentoChat('peticion');
   const id = idPeticionChat(o['id']);
@@ -3168,6 +3220,11 @@ export function peticionChat(v: unknown): PeticionChat {
   }
   const regenerar = o['regenerar'];
   if (regenerar !== undefined && typeof regenerar !== 'boolean') throw argumentoChat('regenerar');
+  const documentos = idsDocumentosIpc(o['documentos'], () => argumentoChat('documentos'));
+  const docsNube = o['documentosNubeOk'];
+  if (docsNube !== undefined && typeof docsNube !== 'boolean') {
+    throw argumentoChat('documentosNubeOk');
+  }
   return {
     id,
     conversacionId,
@@ -3177,6 +3234,8 @@ export function peticionChat(v: unknown): PeticionChat {
     idioma,
     ...(secretos ? { secretos } : {}),
     ...(regenerar === true ? { regenerar: true } : {}),
+    ...(documentos.length > 0 ? { documentos } : {}),
+    ...(docsNube === true ? { documentosNubeOk: true } : {}),
   };
 }
 
