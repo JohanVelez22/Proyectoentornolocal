@@ -4,6 +4,10 @@ export const instalacionesZh: TextosInstalaciones = {
   codigos: {
     'herramientas.instalacion_cancelada': '管理员权限已取消：未安装任何内容。',
     'ia.lmstudio_sin_cli': '找不到 LM Studio 的 lms 工具：请先打开一次 LM Studio，然后重试。',
+    'ia.catalogo_sin_red': '无法读取在线目录:继续使用应用已有的目录。',
+    'ia.catalogo_invalido': '在线目录的响应无效或过大:已丢弃,继续使用应用已有的目录。',
+    'ia.lmstudio_descarga_fallo': 'LM Studio 无法下载该模型(代码 {codigo})。',
+    'ia.explorador_nombre': '模型名称无效。',
     'ia.lmstudio_servidor_fallo': '无法启动 LM Studio 服务器（代码 {codigo}）。',
   },
   ui: {

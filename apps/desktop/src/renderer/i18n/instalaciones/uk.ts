@@ -5,6 +5,12 @@ export const instalacionesUk: TextosInstalaciones = {
     'herramientas.instalacion_cancelada': 'Дозвіл адміністратора скасовано: нічого не встановлено.',
     'ia.lmstudio_sin_cli':
       'Не знайдено інструмент lms з LM Studio: відкрийте LM Studio один раз і спробуйте знову.',
+    'ia.catalogo_sin_red':
+      'Не вдалося прочитати онлайн-каталог: і далі використовується каталог, який уже є в застосунку.',
+    'ia.catalogo_invalido':
+      'Відповідь онлайн-каталогу недійсна або завелика: її відкинуто, і далі використовується каталог, який уже є в застосунку.',
+    'ia.lmstudio_descarga_fallo': 'LM Studio не вдалося завантажити модель (код {codigo}).',
+    'ia.explorador_nombre': 'Недійсна назва моделі.',
     'ia.lmstudio_servidor_fallo': 'Не вдалося запустити сервер LM Studio (код {codigo}).',
   },
   ui: {

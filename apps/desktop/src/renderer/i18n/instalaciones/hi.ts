@@ -5,6 +5,11 @@ export const instalacionesHi: TextosInstalaciones = {
     'herramientas.instalacion_cancelada': 'व्यवस्थापक अनुमति रद्द कर दी गई: कुछ भी इंस्टॉल नहीं हुआ।',
     'ia.lmstudio_sin_cli':
       'LM Studio का lms टूल नहीं मिला: LM Studio को एक बार खोलें और फिर से कोशिश करें।',
+    'ia.catalogo_sin_red': 'ऑनलाइन कैटलॉग नहीं पढ़ा जा सका: ऐप में पहले से मौजूद कैटलॉग ही इस्तेमाल हो रहा है।',
+    'ia.catalogo_invalido':
+      'ऑनलाइन कैटलॉग का उत्तर मान्य नहीं है या बहुत बड़ा है: उसे हटा दिया गया और ऐप में पहले से मौजूद कैटलॉग ही इस्तेमाल हो रहा है।',
+    'ia.lmstudio_descarga_fallo': 'LM Studio मॉडल डाउनलोड नहीं कर सका (कोड {codigo})।',
+    'ia.explorador_nombre': 'मॉडल का नाम मान्य नहीं है।',
     'ia.lmstudio_servidor_fallo': 'LM Studio सर्वर शुरू नहीं हो सका (कोड {codigo})।',
   },
   ui: {

@@ -6594,6 +6594,105 @@ export const nlExtra: TextosParciales = {
     filtroIdioma: 'Taal van de stemmen',
     todos: 'Alle talen',
   },
+  exploradorIa: {
+    nube: {
+      gratis: 'Gratis',
+      creditos: 'Met tegoed',
+      urlBase: 'Adres',
+      modelo: 'Model',
+      crearClave: 'Sleutel aanmaken',
+      verificado: (fecha: string) =>
+        `Adres gecontroleerd in de officiële documentatie op ${fecha}.`,
+      limites: {
+        gemini:
+          'Gratis laag in AI Studio, zonder kaart, met limieten per minuut en per dag die per model verschillen.',
+        groq: 'Gratis abonnement, zonder kaart, met limieten per minuut en per dag voor elk model.',
+        openrouter:
+          'Modellen met “:free”: 20 verzoeken per minuut en 50 per dag (1000 per dag als u minstens 10 tegoed koopt).',
+        mistral: 'Gratis abonnement met lage gebruikslimieten; de actuele staan in uw console.',
+        cerebras:
+          'Gratis laag met limieten voor verzoeken en tokens; de actuele staan in uw dashboard.',
+        huggingface: 'Betalen naar gebruik; PRO- en teamaccounts bevatten maandelijks tegoed.',
+        cloudflare:
+          '10.000 gratis neurons per dag (reset om 00:00 UTC); sommige modellen vragen een betaalmethode.',
+        nvidia:
+          'Proeftegoed voor ontwikkelaars en een limiet aan verzoeken per minuut; de actuele staat op build.nvidia.com.',
+      },
+    },
+    explorador: {
+      equipo: 'Uw computer',
+      libre: 'Vrij voor modellen',
+      queSignifica: 'Wat elk label betekent',
+      significados: {
+        conversar:
+          'Modellen waarmee u kunt praten: vragen stellen, schrijven, samenvatten of vertalen.',
+        codigo: 'Getraind om te programmeren: ze schrijven, verklaren en herstellen code.',
+        vision:
+          'Naast tekst begrijpen ze afbeeldingen: foto’s, schermafbeeldingen of gescande documenten.',
+        herramientas:
+          'Ze kunnen functies of programma’s aanroepen (zoeken, bestanden lezen…); agents hebben dit nodig.',
+        razonamiento:
+          'Ze denken stap voor stap voordat ze antwoorden: trager, maar beter bij moeilijke problemen.',
+        embeddings:
+          'Ze voeren geen gesprek: ze zetten tekst om in getallen om op betekenis te zoeken (semantisch zoeken, RAG).',
+      },
+      recomendados: 'Aanbevolen voor uw computer',
+      recomendadosAyuda:
+        'Ze passen ruim in het geheugen van uw computer en lopen soepel. Eén van elk soort.',
+      campoOllama: 'Modelnaam',
+      placeholderOllama: 'Typ een naam, bijvoorbeeld llama3.2:3b',
+      campoLmStudio: 'Zoeken op Hugging Face',
+      placeholderLmStudio: 'Bijvoorbeeld qwen3 of gemma',
+      autores: 'Auteurs (gescheiden door komma’s)',
+      ordenar: 'Sorteren op',
+      orden: {
+        popularidad: 'Populariteit',
+        tamano: 'Grootte',
+      },
+      filtrar: 'Modellen filteren',
+      filtros: {
+        conversar: 'Om te praten',
+        codigo: 'Code',
+        vision: 'Beeld',
+        herramientas: 'Hulpmiddelen',
+        razonamiento: 'Redeneren',
+        embeddings: 'Embeddings',
+        cabe: 'Past op mijn computer',
+      },
+      veredicto: {
+        fluido: 'Loopt soepel',
+        lento: 'Werkt, maar traag',
+        no: 'Niet aanbevolen',
+        desconocido: 'Geen gegevens',
+      },
+      fuera: 'Buiten de catalogus',
+      fueraNota:
+        'Werkelijke grootte volgens het register. De mogelijkheden zijn pas na het downloaden bekend.',
+      consultando: 'Grootte opvragen in het register…',
+      sinTamano: 'Grootte onbekend',
+      aprox: '≈',
+      cuantizacion: 'Kwantisatie',
+      descargar: 'Downloaden',
+      confirmarGrande: (tam: string) => `Het is ${tam} groot: downloaden?`,
+      confirmarDisco: (tam: string, libre: string) =>
+        `Het is ${tam} groot en er blijft maar ${libre} vrij: downloaden?`,
+      mostrando: (n: number, total: number) => `${n} van ${total} getoond`,
+      sinResultados: 'Geen enkel model past bij de filters.',
+      mostrarMas: 'Meer tonen',
+      cargando: 'Catalogus voorbereiden…',
+      errorBusqueda:
+        'Zoeken op Hugging Face is mislukt. Controleer de verbinding en probeer het opnieuw.',
+      reintentar: 'Opnieuw proberen',
+      catalogoIncluido: (fecha: string, dias: number) =>
+        `Catalogus in de app, opgevraagd op ${fecha} (${dias} d geleden).`,
+      catalogoActualizado: (fecha: string, dias: number) =>
+        `Catalogus bijgewerkt op ${fecha} (${dias} d geleden).`,
+      actualizarCatalogo: 'Catalogus bijwerken',
+      catalogoListo: 'Catalogus bijgewerkt.',
+      catalogoFallo: 'De catalogus kon niet worden bijgewerkt.',
+      archivoDescartado: 'De opgeslagen catalogus was ongeldig en is genegeerd.',
+    },
+  },
   sugerenciasIa: {
     titulo: 'Suggesties',
     capacidades: 'Mogelijkheden',
@@ -6629,7 +6728,7 @@ export const nlExtra: TextosParciales = {
     yaEstaba: 'LM Studio staat al tussen uw aanbieders.',
     irACombos: 'Naar Combo’s',
     soloLectura:
-      'WolfCore Dev downloadt of verwijdert geen modellen van LM Studio: die beheert u in LM Studio.',
+      'Modellen worden hier gedownload met de LM Studio-CLI (lms); gebruik LM Studio om ze te laden of te verwijderen.',
   },
   reglasIa: {
     explicacion:

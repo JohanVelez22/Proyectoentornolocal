@@ -6,6 +6,12 @@ export const instalacionesPt: TextosInstalaciones = {
       'A permissão de administrador foi cancelada: nada foi instalado.',
     'ia.lmstudio_sin_cli':
       'A ferramenta lms do LM Studio não foi encontrada: abra o LM Studio uma vez e tente de novo.',
+    'ia.catalogo_sin_red':
+      'Não foi possível ler o catálogo online: continua em uso o que o aplicativo já tem.',
+    'ia.catalogo_invalido':
+      'A resposta do catálogo online não é válida ou é grande demais: foi descartada e continua em uso o que o aplicativo já tem.',
+    'ia.lmstudio_descarga_fallo': 'O LM Studio não conseguiu baixar o modelo (código {codigo}).',
+    'ia.explorador_nombre': 'O nome do modelo não é válido.',
     'ia.lmstudio_servidor_fallo':
       'Não foi possível iniciar o servidor do LM Studio (código {codigo}).',
   },

@@ -6310,6 +6310,94 @@ export const koExtra: TextosParciales = {
     filtroIdioma: '음성 언어',
     todos: '모든 언어',
   },
+  exploradorIa: {
+    nube: {
+      gratis: '무료',
+      creditos: '크레딧 포함',
+      urlBase: '주소',
+      modelo: '모델',
+      crearClave: '키 만들기',
+      verificado: (fecha: string) => `공식 문서에서 주소를 확인한 날짜: ${fecha}.`,
+      limites: {
+        gemini: 'AI Studio 무료 등급, 카드 불필요, 분당·일일 한도는 모델마다 다릅니다.',
+        groq: '무료 요금제, 카드 불필요, 모델마다 분당·일일 한도가 있습니다.',
+        openrouter: '“:free” 모델: 분당 20회, 하루 50회(크레딧 10 이상 구매 시 하루 1000회).',
+        mistral: '사용 한도가 낮은 무료 요금제이며, 현재 한도는 콘솔에서 확인하세요.',
+        cerebras: '요청·토큰 한도가 있는 무료 등급이며, 현재 한도는 대시보드에서 확인하세요.',
+        huggingface: '사용량 기반 결제이며, PRO 및 팀 계정에는 월별 크레딧이 포함됩니다.',
+        cloudflare:
+          '하루 10,000 뉴런 무료(00:00 UTC에 초기화), 일부 모델은 결제 수단이 필요합니다.',
+        nvidia:
+          '개발자용 체험 크레딧과 분당 요청 한도가 있으며, 현재 한도는 build.nvidia.com에서 확인하세요.',
+      },
+    },
+    explorador: {
+      equipo: '내 컴퓨터',
+      libre: '모델용 여유 공간',
+      queSignifica: '각 라벨의 의미',
+      significados: {
+        conversar: '대화할 수 있는 모델: 질문, 글쓰기, 요약, 번역.',
+        codigo: '프로그래밍용으로 훈련된 모델: 코드를 작성하고 설명하고 고칩니다.',
+        vision: '텍스트뿐 아니라 이미지(사진, 스크린샷, 스캔한 문서)도 이해합니다.',
+        herramientas:
+          '함수나 프로그램을 호출할 수 있습니다(검색, 파일 읽기 등). 에이전트에 필요합니다.',
+        razonamiento: '답하기 전에 단계별로 생각합니다. 느리지만 어려운 문제에서 더 정확합니다.',
+        embeddings: '대화하지 않습니다. 텍스트를 숫자로 바꿔 의미로 검색합니다(시맨틱 검색, RAG).',
+      },
+      recomendados: '내 컴퓨터에 추천',
+      recomendadosAyuda: '컴퓨터 메모리에 넉넉히 들어가 원활하게 실행됩니다. 종류별로 하나씩.',
+      campoOllama: '모델 이름',
+      placeholderOllama: '이름을 입력하세요(예: llama3.2:3b)',
+      campoLmStudio: 'Hugging Face 검색',
+      placeholderLmStudio: '예: qwen3 또는 gemma',
+      autores: '작성자(쉼표로 구분)',
+      ordenar: '정렬 기준',
+      orden: {
+        popularidad: '인기순',
+        tamano: '크기순',
+      },
+      filtrar: '모델 필터',
+      filtros: {
+        conversar: '대화용',
+        codigo: '코드',
+        vision: '비전',
+        herramientas: '도구',
+        razonamiento: '추론',
+        embeddings: '임베딩',
+        cabe: '내 컴퓨터에 맞음',
+      },
+      veredicto: {
+        fluido: '원활하게 실행',
+        lento: '실행되지만 느림',
+        no: '권장하지 않음',
+        desconocido: '데이터 없음',
+      },
+      fuera: '카탈로그에 없음',
+      fueraNota: '레지스트리 기준의 실제 크기입니다. 기능은 다운로드한 뒤에 알 수 있습니다.',
+      consultando: '레지스트리에서 크기를 확인하는 중…',
+      sinTamano: '크기를 알 수 없음',
+      aprox: '약',
+      cuantizacion: '양자화',
+      descargar: '다운로드',
+      confirmarGrande: (tam: string) => `크기가 ${tam}입니다. 다운로드할까요?`,
+      confirmarDisco: (tam: string, libre: string) =>
+        `크기가 ${tam}이며 여유 공간이 ${libre}만 남습니다. 다운로드할까요?`,
+      mostrando: (n: number, total: number) => `${total}개 중 ${n}개 표시`,
+      sinResultados: '필터에 맞는 모델이 없습니다.',
+      mostrarMas: '더 보기',
+      cargando: '카탈로그를 준비하는 중…',
+      errorBusqueda: 'Hugging Face를 검색하지 못했습니다. 연결을 확인하고 다시 시도하세요.',
+      reintentar: '다시 시도',
+      catalogoIncluido: (fecha: string, dias: number) =>
+        `앱에 포함된 카탈로그, ${fecha}에 조회(${dias}일 전).`,
+      catalogoActualizado: (fecha: string, dias: number) =>
+        `카탈로그를 ${fecha}에 업데이트(${dias}일 전).`,
+      actualizarCatalogo: '카탈로그 업데이트',
+      catalogoListo: '카탈로그를 업데이트했습니다.',
+      catalogoFallo: '카탈로그를 업데이트하지 못했습니다.',
+      archivoDescartado: '저장된 카탈로그가 올바르지 않아 폐기했습니다.',
+    },
+  },
   sugerenciasIa: {
     titulo: '추천',
     capacidades: '기능',
@@ -6345,7 +6433,7 @@ export const koExtra: TextosParciales = {
     yaEstaba: 'LM Studio는 이미 제공자 목록에 있습니다.',
     irACombos: '콤보로 이동',
     soloLectura:
-      'WolfCore Dev는 LM Studio 모델을 다운로드하거나 삭제하지 않습니다. LM Studio에서 관리합니다.',
+      '모델은 여기서 LM Studio CLI(lms)로 다운로드합니다. 불러오거나 삭제하려면 LM Studio를 사용하세요.',
   },
   reglasIa: {
     explicacion:

@@ -5,6 +5,12 @@ export const instalacionesTr: TextosInstalaciones = {
     'herramientas.instalacion_cancelada': 'Yönetici izni iptal edildi: hiçbir şey kurulmadı.',
     'ia.lmstudio_sin_cli':
       'LM Studio’nun lms aracı bulunamadı: LM Studio’yu bir kez açın ve yeniden deneyin.',
+    'ia.catalogo_sin_red':
+      'Çevrimiçi katalog okunamadı: uygulamada zaten bulunan katalog kullanılmaya devam ediyor.',
+    'ia.catalogo_invalido':
+      'Çevrimiçi katalog yanıtı geçersiz veya çok büyük: atıldı ve uygulamada zaten bulunan katalog kullanılmaya devam ediyor.',
+    'ia.lmstudio_descarga_fallo': 'LM Studio modeli indiremedi (kod {codigo}).',
+    'ia.explorador_nombre': 'Model adı geçerli değil.',
     'ia.lmstudio_servidor_fallo': 'LM Studio sunucusu başlatılamadı (kod {codigo}).',
   },
   ui: {

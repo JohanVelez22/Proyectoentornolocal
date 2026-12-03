@@ -6677,6 +6677,106 @@ export const deExtra: TextosParciales = {
     filtroIdioma: 'Sprache der Stimmen',
     todos: 'Alle Sprachen',
   },
+  exploradorIa: {
+    nube: {
+      gratis: 'Kostenlos',
+      creditos: 'Mit Guthaben',
+      urlBase: 'Adresse',
+      modelo: 'Modell',
+      crearClave: 'Schlüssel erstellen',
+      verificado: (fecha: string) =>
+        `Adresse am ${fecha} in der offiziellen Dokumentation geprüft.`,
+      limites: {
+        gemini:
+          'Kostenlose Stufe in AI Studio, ohne Karte, mit Limits pro Minute und Tag, je nach Modell.',
+        groq: 'Kostenloser Plan, ohne Karte, mit Limits pro Minute und Tag für jedes Modell.',
+        openrouter:
+          'Modelle mit „:free“: 20 Anfragen pro Minute und 50 pro Tag (1000 pro Tag, wenn Sie mindestens 10 Guthaben kaufen).',
+        mistral:
+          'Kostenloser Plan mit niedrigen Nutzungslimits; aktuelle Werte stehen in Ihrer Konsole.',
+        cerebras:
+          'Kostenlose Stufe mit Limits für Anfragen und Tokens; aktuelle Werte stehen in Ihrem Dashboard.',
+        huggingface:
+          'Nutzungsabhängige Bezahlung; PRO- und Team-Konten enthalten monatliches Guthaben.',
+        cloudflare:
+          '10.000 kostenlose Neurons pro Tag (Rücksetzung um 00:00 UTC); manche Modelle erfordern eine Zahlungsmethode.',
+        nvidia:
+          'Testguthaben für Entwickler und ein Anfragelimit pro Minute; das aktuelle steht auf build.nvidia.com.',
+      },
+    },
+    explorador: {
+      equipo: 'Ihr Computer',
+      libre: 'Frei für Modelle',
+      queSignifica: 'Was die Labels bedeuten',
+      significados: {
+        conversar:
+          'Modelle zum Unterhalten: Fragen stellen, formulieren, zusammenfassen oder übersetzen.',
+        codigo: 'Für das Programmieren trainiert: Sie schreiben, erklären und korrigieren Code.',
+        vision: 'Neben Text verstehen sie Bilder: Fotos, Screenshots oder gescannte Dokumente.',
+        herramientas:
+          'Sie können Funktionen oder Programme aufrufen (suchen, Dateien lesen …); Agenten brauchen das.',
+        razonamiento:
+          'Sie denken Schritt für Schritt, bevor sie antworten: langsamer, aber besser bei schwierigen Aufgaben.',
+        embeddings:
+          'Sie unterhalten sich nicht: Sie wandeln Text in Zahlen um, um nach Bedeutung zu suchen (semantische Suche, RAG).',
+      },
+      recomendados: 'Empfohlen für Ihren Computer',
+      recomendadosAyuda:
+        'Sie passen mit Reserve in den Speicher Ihres Computers und laufen flüssig. Je Art eines.',
+      campoOllama: 'Modellname',
+      placeholderOllama: 'Namen eingeben, zum Beispiel llama3.2:3b',
+      campoLmStudio: 'Auf Hugging Face suchen',
+      placeholderLmStudio: 'Zum Beispiel qwen3 oder gemma',
+      autores: 'Autoren (durch Kommas getrennt)',
+      ordenar: 'Sortieren nach',
+      orden: {
+        popularidad: 'Beliebtheit',
+        tamano: 'Größe',
+      },
+      filtrar: 'Modelle filtern',
+      filtros: {
+        conversar: 'Zum Unterhalten',
+        codigo: 'Code',
+        vision: 'Bilder',
+        herramientas: 'Werkzeuge',
+        razonamiento: 'Schlussfolgern',
+        embeddings: 'Embeddings',
+        cabe: 'Passt auf meinen Computer',
+      },
+      veredicto: {
+        fluido: 'Läuft flüssig',
+        lento: 'Läuft, aber langsam',
+        no: 'Nicht empfohlen',
+        desconocido: 'Keine Daten',
+      },
+      fuera: 'Nicht im Katalog',
+      fueraNota:
+        'Tatsächliche Größe laut Registry. Die Fähigkeiten sind erst nach dem Herunterladen bekannt.',
+      consultando: 'Größe wird in der Registry abgefragt …',
+      sinTamano: 'Größe unbekannt',
+      aprox: '≈',
+      cuantizacion: 'Quantisierung',
+      descargar: 'Herunterladen',
+      confirmarGrande: (tam: string) => `Es ist ${tam} groß: herunterladen?`,
+      confirmarDisco: (tam: string, libre: string) =>
+        `Es ist ${tam} groß und es blieben nur ${libre} frei: herunterladen?`,
+      mostrando: (n: number, total: number) => `${n} von ${total} angezeigt`,
+      sinResultados: 'Kein Modell passt zu den Filtern.',
+      mostrarMas: 'Mehr anzeigen',
+      cargando: 'Katalog wird vorbereitet …',
+      errorBusqueda:
+        'Die Suche auf Hugging Face ist fehlgeschlagen. Prüfen Sie die Verbindung und versuchen Sie es erneut.',
+      reintentar: 'Erneut versuchen',
+      catalogoIncluido: (fecha: string, dias: number) =>
+        `In der App enthaltener Katalog, abgerufen am ${fecha} (vor ${dias} T.).`,
+      catalogoActualizado: (fecha: string, dias: number) =>
+        `Katalog aktualisiert am ${fecha} (vor ${dias} T.).`,
+      actualizarCatalogo: 'Katalog aktualisieren',
+      catalogoListo: 'Katalog aktualisiert.',
+      catalogoFallo: 'Der Katalog konnte nicht aktualisiert werden.',
+      archivoDescartado: 'Der gespeicherte Katalog war ungültig und wurde verworfen.',
+    },
+  },
   sugerenciasIa: {
     titulo: 'Vorschläge',
     capacidades: 'Fähigkeiten',
@@ -6714,7 +6814,7 @@ export const deExtra: TextosParciales = {
     yaEstaba: 'LM Studio ist bereits unter Ihren Anbietern.',
     irACombos: 'Zu den Kombos',
     soloLectura:
-      'WolfCore Dev lädt keine LM-Studio-Modelle herunter und löscht keine: Sie werden in LM Studio verwaltet.',
+      'Modelle werden von hier mit der LM-Studio-CLI (lms) heruntergeladen; zum Laden oder Löschen verwenden Sie LM Studio.',
   },
   reglasIa: {
     explicacion:

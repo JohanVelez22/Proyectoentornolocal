@@ -5,6 +5,12 @@ export const instalacionesEn: TextosInstalaciones = {
     'herramientas.instalacion_cancelada':
       'The administrator permission was cancelled: nothing was installed.',
     'ia.lmstudio_sin_cli': "LM Studio's lms tool was not found: open LM Studio once and try again.",
+    'ia.catalogo_sin_red':
+      'The online catalog could not be read: the one the app already has is still in use.',
+    'ia.catalogo_invalido':
+      'The online catalog response is not valid or is too large: it was discarded and the one the app already has is still in use.',
+    'ia.lmstudio_descarga_fallo': 'LM Studio could not download the model (code {codigo}).',
+    'ia.explorador_nombre': 'The model name is not valid.',
     'ia.lmstudio_servidor_fallo': 'The LM Studio server could not be started (code {codigo}).',
   },
   ui: {

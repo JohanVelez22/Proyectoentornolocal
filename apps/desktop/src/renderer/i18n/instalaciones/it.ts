@@ -6,6 +6,13 @@ export const instalacionesIt: TextosInstalaciones = {
       'Il permesso di amministratore è stato annullato: non è stato installato nulla.',
     'ia.lmstudio_sin_cli':
       'Lo strumento lms di LM Studio non è stato trovato: apra LM Studio una volta e riprovi.',
+    'ia.catalogo_sin_red':
+      'Impossibile leggere il catalogo online: si continua a usare quello già presente nell’app.',
+    'ia.catalogo_invalido':
+      'La risposta del catalogo online non è valida o è troppo grande: è stata scartata e si continua a usare quello già presente nell’app.',
+    'ia.lmstudio_descarga_fallo':
+      'LM Studio non è riuscito a scaricare il modello (codice {codigo}).',
+    'ia.explorador_nombre': 'Il nome del modello non è valido.',
     'ia.lmstudio_servidor_fallo': 'Impossibile avviare il server di LM Studio (codice {codigo}).',
   },
   ui: {

@@ -6,6 +6,13 @@ export const instalacionesJa: TextosInstalaciones = {
       '管理者の許可がキャンセルされました。何もインストールされていません。',
     'ia.lmstudio_sin_cli':
       'LM Studio の lms ツールが見つかりません。LM Studio を一度開いてから、もう一度お試しください。',
+    'ia.catalogo_sin_red':
+      'オンラインのカタログを読み取れませんでした。アプリにあるカタログを引き続き使用します。',
+    'ia.catalogo_invalido':
+      'オンラインのカタログの応答が無効か大きすぎるため破棄しました。アプリにあるカタログを引き続き使用します。',
+    'ia.lmstudio_descarga_fallo':
+      'LM Studio がモデルをダウンロードできませんでした(コード {codigo})。',
+    'ia.explorador_nombre': 'モデル名が無効です。',
     'ia.lmstudio_servidor_fallo': 'LM Studio のサーバーを起動できませんでした（コード {codigo}）。',
   },
   ui: {

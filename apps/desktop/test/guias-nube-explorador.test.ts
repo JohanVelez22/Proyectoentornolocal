@@ -1,0 +1,205 @@
+// @vitest-environment happy-dom
+import { NDialogProvider, NMessageProvider, NNotificationProvider } from 'naive-ui';
+import { createApp, h, nextTick, type App } from 'vue';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { PRESETS_COMPATIBLES as PRESETS_NUCLEO } from '../../../packages/core/src/ia/proveedores';
+import GuiasNubeGratis from '../src/renderer/componentes/GuiasNubeGratis.vue';
+import { diccionarios } from '../src/renderer/i18n';
+import {
+  GUIAS_NUBE,
+  PRESETS_COMPATIBLES,
+  urlBaseDeGuia,
+  urlBaseValida,
+} from '../src/renderer/utilidades/ia';
+import {
+  cumpleFiltro,
+  enLista,
+  filtrarEntradas,
+  ordenarEntradas,
+  preguntaAntesDeDescargar,
+  type FiltroExplorador,
+} from '../src/renderer/utilidades/explorador';
+import type { EntradaExplorador } from '../src/shared/api';
+
+/** Guías rápidas de la nube (tarjetas iguales) y lógica pura del explorador de modelos. */
+const montados: { app: App; el: HTMLElement }[] = [];
+afterEach(() => {
+  for (const { app, el } of montados.splice(0)) {
+    app.unmount();
+    el.remove();
+  }
+  document.body.innerHTML = '';
+});
+
+describe('guías de la nube', () => {
+  it('cubren los ocho proveedores y cada una apunta a una plantilla real', () => {
+    expect(GUIAS_NUBE.map((g) => g.id)).toEqual([
+      'gemini',
+      'groq',
+      'openrouter',
+      'mistral',
+      'cerebras',
+      'huggingface',
+      'cloudflare',
+      'nvidia',
+    ]);
+    for (const g of GUIAS_NUBE) {
+      const p = PRESETS_COMPATIBLES.find((x) => x.nombre === g.preset);
+      expect(p, g.preset).toBeDefined();
+      expect(PRESETS_NUCLEO.find((x) => x.nombre === g.preset)?.urlBase).toBe(p!.urlBase);
+      expect(urlBaseDeGuia(g)).toBe(p!.urlBase);
+      expect(g.claveUrl).toMatch(/^https:\/\//);
+      expect(g.modelo.length).toBeGreaterThan(2);
+      expect(g.verificado).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    }
+  });
+
+  it('las direcciones verificadas son las oficiales (https y sin consulta, salvo el marcador de Cloudflare)', () => {
+    const url = (n: string): string => PRESETS_COMPATIBLES.find((p) => p.nombre === n)!.urlBase;
+    expect(url('Google Gemini')).toBe('https://generativelanguage.googleapis.com/v1beta/openai/');
+    expect(url('Groq')).toBe('https://api.groq.com/openai/v1');
+    expect(url('OpenRouter')).toBe('https://openrouter.ai/api/v1');
+    expect(url('Mistral')).toBe('https://api.mistral.ai/v1');
+    expect(url('Cerebras')).toBe('https://api.cerebras.ai/v1');
+    expect(url('Hugging Face')).toBe('https://router.huggingface.co/v1');
+    expect(url('Cloudflare Workers AI')).toBe(
+      'https://api.cloudflare.com/client/v4/accounts/ID_DE_CUENTA/ai/v1',
+    );
+    for (const g of GUIAS_NUBE) expect(urlBaseValida(urlBaseDeGuia(g)), g.preset).toBe(true);
+  });
+
+  it('GitHub Models no está: su API se retiró', () => {
+    expect(PRESETS_COMPATIBLES.some((p) => /github/i.test(p.nombre))).toBe(false);
+  });
+
+  it('cada guía tiene su línea de límites en los 16 idiomas', () => {
+    for (const [id, d] of Object.entries(diccionarios)) {
+      const nube = (d as unknown as { exploradorIa: { nube: { limites: Record<string, string> } } })
+        .exploradorIa.nube;
+      for (const g of GUIAS_NUBE) {
+        expect(nube.limites[g.id], `${id}.${g.id}`).toBeTruthy();
+      }
+    }
+  });
+
+  it('las tarjetas son idénticas, con enlace, dirección, modelo, fecha y el botón que rellena el formulario', async () => {
+    const abrirUrl = vi.fn(async () => undefined);
+    (window as unknown as { entorno: unknown }).entorno = { sistema: { abrirUrl } };
+    const el = document.createElement('div');
+    document.body.appendChild(el);
+    const elegidas: string[] = [];
+    const app = createApp({
+      render: () =>
+        h(NNotificationProvider, null, () =>
+          h(NMessageProvider, null, () =>
+            h(NDialogProvider, null, () =>
+              h(GuiasNubeGratis, { onPlantilla: (n: string) => elegidas.push(n) }),
+            ),
+          ),
+        ),
+    });
+    app.mount(el);
+    montados.push({ app, el });
+    await nextTick();
+    const tarjetas = el.querySelectorAll('.guia-tarjeta');
+    expect(tarjetas).toHaveLength(8);
+    for (const t of tarjetas) {
+      expect(t.classList.contains('wc-tarjeta-tema')).toBe(true);
+      expect(t.querySelector('h4')).not.toBeNull();
+      expect(t.querySelector('.limites')!.textContent!.length).toBeGreaterThan(10);
+      expect(t.querySelector('dl.datos')).not.toBeNull();
+      expect(t.querySelector('small.tenue')).not.toBeNull();
+      expect(t.querySelectorAll('.acciones > *')).toHaveLength(2);
+    }
+    const gemini = el.querySelector('[data-testid="guia-gemini"]')!;
+    expect(gemini.textContent).toContain(
+      'https://generativelanguage.googleapis.com/v1beta/openai/',
+    );
+    expect(gemini.textContent).toContain('gemini-flash-latest');
+    (el.querySelector('[data-testid="guia-groq-plantilla"]') as HTMLButtonElement).click();
+    expect(elegidas).toEqual(['Groq']);
+    (el.querySelector('[data-testid="guia-openrouter-clave"]') as HTMLAnchorElement).click();
+    expect(abrirUrl).toHaveBeenCalledWith('https://openrouter.ai/settings/keys');
+  });
+});
+
+const e = (
+  nombre: string,
+  extra: Partial<EntradaExplorador> = {},
+  nivel: EntradaExplorador['veredicto']['nivel'] = 'fluido',
+): EntradaExplorador => ({
+  nombre,
+  familia: nombre.split(':')[0]!,
+  descripcion: '',
+  categoria: 'general',
+  capacidades: [],
+  bytes: 1e9,
+  estimado: false,
+  memoriaBytes: 2e9,
+  popularidad: 0,
+  veredicto: { nivel, motivo: 'cabe-vram', memoria: 'vram', necesarioBytes: 1, disponibleBytes: 2 },
+  ...extra,
+});
+
+describe('lógica del explorador', () => {
+  const lista = [
+    e('a', { capacidades: ['vision'], bytes: 5e9, popularidad: 1 }),
+    e('b', { capacidades: ['embeddings'], bytes: 1e8, popularidad: 9 }),
+    e('c', {
+      categoria: 'codigo',
+      capacidades: ['herramientas'],
+      bytes: null as never,
+      popularidad: 5,
+    }),
+    e('d', { descripcion: 'Modelo para PROGRAMAR', bytes: 3e9, popularidad: 5 }, 'no'),
+  ];
+
+  it('cada filtro mira lo suyo y «conversar» deja fuera los embeddings', () => {
+    const f = (x: FiltroExplorador) => lista.filter((m) => cumpleFiltro(m, x)).map((m) => m.nombre);
+    expect(f('vision')).toEqual(['a']);
+    expect(f('embeddings')).toEqual(['b']);
+    expect(f('codigo')).toEqual(['c']);
+    expect(f('herramientas')).toEqual(['c']);
+    expect(f('conversar')).toEqual(['a', 'c', 'd']);
+    expect(f('cabe')).toEqual(['a', 'b', 'c']);
+  });
+
+  it('los filtros se combinan y el texto busca en nombre, familia y descripción', () => {
+    expect(
+      filtrarEntradas(lista, new Set<FiltroExplorador>(['conversar', 'cabe']), '').map(
+        (m) => m.nombre,
+      ),
+    ).toEqual(['a', 'c']);
+    expect(filtrarEntradas(lista, new Set(), 'programar').map((m) => m.nombre)).toEqual(['d']);
+    expect(filtrarEntradas(lista, new Set<FiltroExplorador>(['vision', 'embeddings']), '')).toEqual(
+      [],
+    );
+  });
+
+  it('ordena por tamaño (sin dato al final) o por popularidad', () => {
+    expect(ordenarEntradas(lista, 'tamano').map((m) => m.nombre)).toEqual(['b', 'd', 'a', 'c']);
+    expect(ordenarEntradas(lista, 'popularidad').map((m) => m.nombre)).toEqual([
+      'b',
+      'c',
+      'd',
+      'a',
+    ]);
+    // No cambia la lista original.
+    expect(lista.map((m) => m.nombre)).toEqual(['a', 'b', 'c', 'd']);
+  });
+
+  it('enLista trata «x» y «x:latest» como el mismo', () => {
+    expect(enLista([e('llama3.2')], 'llama3.2:latest')).toBe(true);
+    expect(enLista([e('llama3.2:3b')], 'llama3.2')).toBe(false);
+  });
+
+  it('solo pregunta por más de 4 GB o disco justo, y no deja descargar lo que no cabe', () => {
+    expect(preguntaAntesDeDescargar(2e9, 100e9)).toBe('ninguna');
+    expect(preguntaAntesDeDescargar(4e9, 100e9)).toBe('ninguna');
+    expect(preguntaAntesDeDescargar(4.1e9, 100e9)).toBe('grande');
+    expect(preguntaAntesDeDescargar(2e9, 6e9)).toBe('disco');
+    expect(preguntaAntesDeDescargar(2e9, 1e9)).toBe('sin-espacio');
+    expect(preguntaAntesDeDescargar(null, null)).toBe('ninguna');
+    expect(preguntaAntesDeDescargar(9e9, null)).toBe('grande');
+  });
+});

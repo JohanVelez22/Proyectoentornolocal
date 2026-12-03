@@ -78,11 +78,37 @@ export const PRESETS_COMPATIBLES: readonly PresetCompatible[] = [
     nombre: 'Groq',
     urlBase: 'https://api.groq.com/openai/v1',
     documentacion: 'https://console.groq.com/docs/openai',
+    gratis: true,
   },
   {
     nombre: 'Mistral',
     urlBase: 'https://api.mistral.ai/v1',
     documentacion: 'https://docs.mistral.ai/api/',
+    gratis: true,
+  },
+  {
+    nombre: 'Google Gemini',
+    urlBase: 'https://generativelanguage.googleapis.com/v1beta/openai/',
+    documentacion: 'https://ai.google.dev/gemini-api/docs/openai',
+    gratis: true,
+  },
+  {
+    nombre: 'Cerebras',
+    urlBase: 'https://api.cerebras.ai/v1',
+    documentacion: 'https://inference-docs.cerebras.ai/resources/openai',
+    gratis: true,
+  },
+  {
+    nombre: 'Hugging Face',
+    urlBase: 'https://router.huggingface.co/v1',
+    documentacion: 'https://huggingface.co/docs/inference-providers/index',
+  },
+  {
+    // La dirección lleva el identificador de la cuenta: hay que sustituir ID_DE_CUENTA.
+    nombre: 'Cloudflare Workers AI',
+    urlBase: 'https://api.cloudflare.com/client/v4/accounts/ID_DE_CUENTA/ai/v1',
+    documentacion: 'https://developers.cloudflare.com/workers-ai/configuration/open-ai-compatibility/',
+    gratis: true,
   },
   {
     nombre: 'DeepSeek',

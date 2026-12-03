@@ -6436,6 +6436,101 @@ export const idExtra: TextosParciales = {
     filtroIdioma: 'Bahasa suara',
     todos: 'Semua bahasa',
   },
+  exploradorIa: {
+    nube: {
+      gratis: 'Gratis',
+      creditos: 'Dengan kredit',
+      urlBase: 'Alamat',
+      modelo: 'Model',
+      crearClave: 'Buat kunci',
+      verificado: (fecha: string) => `Alamat diperiksa di dokumentasi resminya pada ${fecha}.`,
+      limites: {
+        gemini:
+          'Tingkat gratis di AI Studio, tanpa kartu, dengan batas per menit dan per hari yang berbeda tiap model.',
+        groq: 'Paket gratis, tanpa kartu, dengan batas per menit dan per hari untuk setiap model.',
+        openrouter:
+          'Model dengan “:free”: 20 permintaan per menit dan 50 per hari (1000 per hari jika membeli minimal 10 kredit).',
+        mistral: 'Paket gratis dengan batas penggunaan rendah; lihat batas terbaru di konsol Anda.',
+        cerebras:
+          'Tingkat gratis dengan batas permintaan dan token; lihat batas terbaru di dasbor Anda.',
+        huggingface: 'Bayar sesuai pemakaian; akun PRO dan tim menyertakan kredit bulanan.',
+        cloudflare:
+          '10.000 neuron gratis per hari (diatur ulang pukul 00:00 UTC); beberapa model memerlukan metode pembayaran.',
+        nvidia:
+          'Kredit percobaan untuk pengembang dan batas permintaan per menit; lihat batas terbaru di build.nvidia.com.',
+      },
+    },
+    explorador: {
+      equipo: 'Komputer Anda',
+      libre: 'Kosong untuk model',
+      queSignifica: 'Arti setiap label',
+      significados: {
+        conversar:
+          'Model yang bisa diajak bicara: bertanya, menulis, meringkas, atau menerjemahkan.',
+        codigo: 'Dilatih untuk memprogram: menulis, menjelaskan, dan memperbaiki kode.',
+        vision: 'Selain teks, memahami gambar: foto, tangkapan layar, atau dokumen hasil pindai.',
+        herramientas:
+          'Dapat memanggil fungsi atau program (mencari, membaca berkas…); agen membutuhkannya.',
+        razonamiento:
+          'Berpikir selangkah demi selangkah sebelum menjawab: lebih lambat, tetapi lebih tepat untuk masalah sulit.',
+        embeddings:
+          'Tidak mengobrol: mengubah teks menjadi angka untuk pencarian berdasarkan makna (pencarian semantik, RAG).',
+      },
+      recomendados: 'Disarankan untuk komputer Anda',
+      recomendadosAyuda:
+        'Muat dengan leluasa di memori komputer Anda, sehingga berjalan lancar. Satu dari tiap jenis.',
+      campoOllama: 'Nama model',
+      placeholderOllama: 'Ketik nama, misalnya llama3.2:3b',
+      campoLmStudio: 'Cari di Hugging Face',
+      placeholderLmStudio: 'Misalnya qwen3 atau gemma',
+      autores: 'Penulis (dipisahkan koma)',
+      ordenar: 'Urutkan menurut',
+      orden: {
+        popularidad: 'Popularitas',
+        tamano: 'Ukuran',
+      },
+      filtrar: 'Saring model',
+      filtros: {
+        conversar: 'Untuk mengobrol',
+        codigo: 'Kode',
+        vision: 'Penglihatan',
+        herramientas: 'Alat',
+        razonamiento: 'Penalaran',
+        embeddings: 'Embeddings',
+        cabe: 'Muat di komputer saya',
+      },
+      veredicto: {
+        fluido: 'Berjalan lancar',
+        lento: 'Berjalan, tetapi lambat',
+        no: 'Tidak disarankan',
+        desconocido: 'Tanpa data',
+      },
+      fuera: 'Di luar katalog',
+      fueraNota: 'Ukuran sebenarnya menurut registri. Kemampuannya baru diketahui setelah diunduh.',
+      consultando: 'Memeriksa ukuran di registri…',
+      sinTamano: 'Ukuran tidak diketahui',
+      aprox: '≈',
+      cuantizacion: 'Kuantisasi',
+      descargar: 'Unduh',
+      confirmarGrande: (tam: string) => `Ukurannya ${tam}: unduh?`,
+      confirmarDisco: (tam: string, libre: string) =>
+        `Ukurannya ${tam} dan hanya tersisa ${libre} kosong: unduh?`,
+      mostrando: (n: number, total: number) => `Menampilkan ${n} dari ${total}`,
+      sinResultados: 'Tidak ada model yang cocok dengan filter.',
+      mostrarMas: 'Tampilkan lebih banyak',
+      cargando: 'Menyiapkan katalog…',
+      errorBusqueda: 'Tidak dapat mencari di Hugging Face. Periksa koneksi lalu coba lagi.',
+      reintentar: 'Coba lagi',
+      catalogoIncluido: (fecha: string, dias: number) =>
+        `Katalog bawaan aplikasi, diambil pada ${fecha} (${dias} hari lalu).`,
+      catalogoActualizado: (fecha: string, dias: number) =>
+        `Katalog diperbarui pada ${fecha} (${dias} hari lalu).`,
+      actualizarCatalogo: 'Perbarui katalog',
+      catalogoListo: 'Katalog diperbarui.',
+      catalogoFallo: 'Katalog tidak dapat diperbarui.',
+      archivoDescartado: 'Katalog tersimpan tidak valid dan dibuang.',
+    },
+  },
   sugerenciasIa: {
     titulo: 'Saran',
     capacidades: 'Kemampuan',
@@ -6470,7 +6565,7 @@ export const idExtra: TextosParciales = {
     yaEstaba: 'LM Studio sudah ada di antara penyedia Anda.',
     irACombos: 'Buka Kombo',
     soloLectura:
-      'WolfCore Dev tidak mengunduh atau menghapus model LM Studio: model dikelola di LM Studio.',
+      'Model diunduh dari sini dengan CLI LM Studio (lms); untuk memuat atau menghapusnya, gunakan LM Studio.',
   },
   reglasIa: {
     explicacion:

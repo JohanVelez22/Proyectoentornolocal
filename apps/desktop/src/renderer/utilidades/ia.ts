@@ -50,11 +50,38 @@ export const PRESETS_COMPATIBLES: readonly PresetCompatible[] = [
     nombre: 'Groq',
     urlBase: 'https://api.groq.com/openai/v1',
     documentacion: 'https://console.groq.com/docs/openai',
+    gratis: true,
   },
   {
     nombre: 'Mistral',
     urlBase: 'https://api.mistral.ai/v1',
     documentacion: 'https://docs.mistral.ai/api/',
+    gratis: true,
+  },
+  {
+    nombre: 'Google Gemini',
+    urlBase: 'https://generativelanguage.googleapis.com/v1beta/openai/',
+    documentacion: 'https://ai.google.dev/gemini-api/docs/openai',
+    gratis: true,
+  },
+  {
+    nombre: 'Cerebras',
+    urlBase: 'https://api.cerebras.ai/v1',
+    documentacion: 'https://inference-docs.cerebras.ai/resources/openai',
+    gratis: true,
+  },
+  {
+    nombre: 'Hugging Face',
+    urlBase: 'https://router.huggingface.co/v1',
+    documentacion: 'https://huggingface.co/docs/inference-providers/index',
+  },
+  {
+    // La dirección lleva el identificador de la cuenta: hay que sustituir ID_DE_CUENTA.
+    nombre: 'Cloudflare Workers AI',
+    urlBase: 'https://api.cloudflare.com/client/v4/accounts/ID_DE_CUENTA/ai/v1',
+    documentacion:
+      'https://developers.cloudflare.com/workers-ai/configuration/open-ai-compatibility/',
+    gratis: true,
   },
   {
     nombre: 'DeepSeek',
@@ -101,6 +128,100 @@ export const PRESETS_COMPATIBLES: readonly PresetCompatible[] = [
 export const URL_BASE_OMNIROUTE = 'http://127.0.0.1:20128/v1';
 export const DOC_OMNIROUTE = 'https://github.com/cheaper-inference/OmniRoute';
 export const COMANDO_INSTALAR_OMNIROUTE = 'npm install -g omniroute';
+
+/**
+ * Guía rápida de un proveedor en la nube con capa gratuita o créditos: dónde se crea la clave, qué
+ * modelo probar primero y cuándo se comprobó su dirección en la documentación oficial. El nombre es
+ * el de su plantilla en `PRESETS_COMPATIBLES` (la dirección sale de allí, no se repite). Los límites
+ * cambian a menudo: su texto (en `textos.exploradorIa.nube.limites`) es una orientación y la
+ * documentación oficial manda.
+ */
+export interface GuiaNubeProveedor {
+  /** Clave del texto de límites y de `data-testid`. */
+  id: string;
+  /** Nombre de la plantilla (`PRESETS_COMPATIBLES`). */
+  preset: string;
+  /** Página oficial donde se crea la clave. */
+  claveUrl: string;
+  /** Modelo gratuito (o de prueba) recomendado para empezar. */
+  modelo: string;
+  /** Día (AAAA-MM-DD) en que se confirmó la dirección en la documentación oficial. */
+  verificado: string;
+  /** Sin pagar nada: «gratis»; con créditos o cuota limitada: «creditos». */
+  tipo: 'gratis' | 'creditos';
+}
+
+export const GUIAS_NUBE: readonly GuiaNubeProveedor[] = [
+  {
+    id: 'gemini',
+    preset: 'Google Gemini',
+    claveUrl: 'https://aistudio.google.com/apikey',
+    modelo: 'gemini-flash-latest',
+    verificado: '2026-12-03',
+    tipo: 'gratis',
+  },
+  {
+    id: 'groq',
+    preset: 'Groq',
+    claveUrl: 'https://console.groq.com/keys',
+    modelo: 'llama-3.3-70b-versatile',
+    verificado: '2026-12-03',
+    tipo: 'gratis',
+  },
+  {
+    id: 'openrouter',
+    preset: 'OpenRouter',
+    claveUrl: 'https://openrouter.ai/settings/keys',
+    modelo: 'meta-llama/llama-3.3-70b-instruct:free',
+    verificado: '2026-12-03',
+    tipo: 'gratis',
+  },
+  {
+    id: 'mistral',
+    preset: 'Mistral',
+    claveUrl: 'https://console.mistral.ai/api-keys',
+    modelo: 'mistral-small-latest',
+    verificado: '2026-12-03',
+    tipo: 'gratis',
+  },
+  {
+    id: 'cerebras',
+    preset: 'Cerebras',
+    claveUrl: 'https://cloud.cerebras.ai/',
+    modelo: 'gpt-oss-120b',
+    verificado: '2026-12-03',
+    tipo: 'gratis',
+  },
+  {
+    id: 'huggingface',
+    preset: 'Hugging Face',
+    claveUrl: 'https://huggingface.co/settings/tokens/new?tokenType=fineGrained',
+    modelo: 'deepseek-ai/DeepSeek-V4.1-Flash',
+    verificado: '2026-12-03',
+    tipo: 'creditos',
+  },
+  {
+    id: 'cloudflare',
+    preset: 'Cloudflare Workers AI',
+    claveUrl: 'https://dash.cloudflare.com/profile/api-tokens',
+    modelo: '@cf/meta/llama-3.3-70b-instruct-fp8-fast',
+    verificado: '2026-12-03',
+    tipo: 'gratis',
+  },
+  {
+    id: 'nvidia',
+    preset: 'NVIDIA',
+    claveUrl: 'https://build.nvidia.com/settings/api-keys',
+    modelo: 'meta/llama-3.3-70b-instruct',
+    verificado: '2026-12-03',
+    tipo: 'creditos',
+  },
+];
+
+/** Dirección base de una guía (la de su plantilla). */
+export function urlBaseDeGuia(g: GuiaNubeProveedor): string {
+  return PRESETS_COMPATIBLES.find((p) => p.nombre === g.preset)?.urlBase ?? '';
+}
 
 /** Enlace a la documentación oficial del preset elegido (null si no hay preset). */
 export function documentacionDePreset(nombre: string | null): string | null {

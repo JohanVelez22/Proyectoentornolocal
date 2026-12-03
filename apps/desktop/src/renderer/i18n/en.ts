@@ -11810,6 +11810,101 @@ export const en: Textos = {
     filtroIdioma: 'Voice language',
     todos: 'All languages',
   },
+  exploradorIa: {
+    nube: {
+      gratis: 'Free',
+      creditos: 'With credits',
+      urlBase: 'Address',
+      modelo: 'Model',
+      crearClave: 'Create the key',
+      verificado: (fecha: string) => `Address checked in its official documentation on ${fecha}.`,
+      limites: {
+        gemini:
+          'Free tier in AI Studio, no card needed, with per-minute and per-day limits that vary by model.',
+        groq: 'Free plan, no card needed, with per-minute and per-day limits for each model.',
+        openrouter:
+          'Models ending in “:free”: 20 requests per minute and 50 per day (1000 per day if you buy at least 10 credits).',
+        mistral: 'Free plan with low usage limits; check the current ones in your console.',
+        cerebras:
+          'Free tier with request and token limits; check the current ones in your dashboard.',
+        huggingface: 'Pay as you go; PRO and team accounts include monthly credits.',
+        cloudflare:
+          '10,000 free neurons per day (reset at 00:00 UTC); some models require a payment method.',
+        nvidia:
+          'Trial credits for developers and a per-minute request limit; check the current one at build.nvidia.com.',
+      },
+    },
+    explorador: {
+      equipo: 'Your computer',
+      libre: 'Free for models',
+      queSignifica: 'What each tag means',
+      significados: {
+        conversar: 'Models you can talk to: ask questions, write, summarize or translate.',
+        codigo: 'Trained for programming: they write, explain and fix code.',
+        vision: 'Besides text, they understand images: photos, screenshots or scanned documents.',
+        herramientas:
+          'They can call functions or programs (search, read files…); agents need this.',
+        razonamiento:
+          'They think step by step before answering: slower, but better on hard problems.',
+        embeddings:
+          'They do not chat: they turn text into numbers to search by meaning (semantic search, RAG).',
+      },
+      recomendados: 'Recommended for your computer',
+      recomendadosAyuda:
+        'They fit comfortably in your computer’s memory, so they will run smoothly. One of each kind.',
+      campoOllama: 'Model name',
+      placeholderOllama: 'Type a name, for example llama3.2:3b',
+      campoLmStudio: 'Search Hugging Face',
+      placeholderLmStudio: 'For example qwen3 or gemma',
+      autores: 'Authors (comma-separated)',
+      ordenar: 'Sort by',
+      orden: {
+        popularidad: 'Popularity',
+        tamano: 'Size',
+      },
+      filtrar: 'Filter models',
+      filtros: {
+        conversar: 'For chatting',
+        codigo: 'Code',
+        vision: 'Vision',
+        herramientas: 'Tools',
+        razonamiento: 'Reasoning',
+        embeddings: 'Embeddings',
+        cabe: 'Fits my computer',
+      },
+      veredicto: {
+        fluido: 'Runs smoothly',
+        lento: 'Runs, but slowly',
+        no: 'Not recommended',
+        desconocido: 'No data',
+      },
+      fuera: 'Not in the catalog',
+      fueraNota:
+        'Real size according to the registry. Its capabilities will be known after downloading it.',
+      consultando: 'Checking the size in the registry…',
+      sinTamano: 'Unknown size',
+      aprox: '≈',
+      cuantizacion: 'Quantization',
+      descargar: 'Download',
+      confirmarGrande: (tam: string) => `It weighs ${tam}: download it?`,
+      confirmarDisco: (tam: string, libre: string) =>
+        `It weighs ${tam} and only ${libre} would be left free: download it?`,
+      mostrando: (n: number, total: number) => `Showing ${n} of ${total}`,
+      sinResultados: 'No model matches the filters.',
+      mostrarMas: 'Show more',
+      cargando: 'Preparing the catalog…',
+      errorBusqueda: 'Could not search Hugging Face. Check your connection and try again.',
+      reintentar: 'Try again',
+      catalogoIncluido: (fecha: string, dias: number) =>
+        `Catalog bundled with the app, checked on ${fecha} (${dias} d ago).`,
+      catalogoActualizado: (fecha: string, dias: number) =>
+        `Catalog updated on ${fecha} (${dias} d ago).`,
+      actualizarCatalogo: 'Update catalog',
+      catalogoListo: 'Catalog updated.',
+      catalogoFallo: 'The catalog could not be updated.',
+      archivoDescartado: 'The saved catalog was not valid and was discarded.',
+    },
+  },
   sugerenciasIa: {
     titulo: 'Suggestions',
     capacidades: 'Capabilities',
@@ -11845,7 +11940,7 @@ export const en: Textos = {
     yaEstaba: 'LM Studio is already among your providers.',
     irACombos: 'Go to Combos',
     soloLectura:
-      'WolfCore Dev does not download or delete LM Studio models: they are managed in LM Studio.',
+      'Models are downloaded from here with the LM Studio CLI (lms); to load or delete them, use LM Studio.',
   },
   reglasIa: {
     explicacion:
