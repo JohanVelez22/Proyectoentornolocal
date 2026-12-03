@@ -250,7 +250,7 @@ describe('Lista ↔ comas: puntos y coma seguida (ronda usuario)', () => {
       '192.168.1.10',
       'ana.lopez@correo.com',
       'https://ejemplo.com/a.b',
-      'C:\datos\a.b.c',
+      String.raw`C:\datos\a.b.c`,
       '10:30.5.2',
       'www.ejemplo.com',
     ]) {
