@@ -33,7 +33,6 @@ import { api } from '../api';
 import { useAccion } from '../composables/useAccion';
 import { localeIntl, textos } from '../i18n';
 import { nombreServicio } from '../utilidades/nombreServicio';
-import { rellenar } from '../utilidades/equipo';
 import { esServicioDatos, puertoAlternativo, useServicios } from '../stores/servicios';
 import LogoTecnologia from './LogoTecnologia.vue';
 import EstadoPunto from './EstadoPunto.vue';
