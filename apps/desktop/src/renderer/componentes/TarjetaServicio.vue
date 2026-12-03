@@ -699,7 +699,9 @@ function cambiarRedLocal(valor: boolean): void {
   font-size: var(--wc-texto-sm);
 }
 .puerto {
-  gap: var(--wc-esp-2);
+  gap: 0 var(--wc-esp-2);
+  /* Nginx lleva HTTP y HTTPS: el enlace pasa a otra línea antes que salirse de la tarjeta. */
+  flex-wrap: wrap;
 }
 .enlace {
   font-family: var(--fuente);

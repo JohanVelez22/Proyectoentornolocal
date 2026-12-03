@@ -165,12 +165,14 @@ async function fijarEnBandeja(v: boolean): Promise<void> {
               :data-servicio="s.id"
               data-testid="arranque-servicio"
             >
-              <span class="nombre con-logo">
-                <LogoTecnologia :id="logoDe(s)" :tamano="18" />
-                <span>{{ s.nombre }}</span>
-                <small v-if="s.version && s.categoria !== 'php'" class="version">{{
-                  s.version
-                }}</small>
+              <span class="nombre">
+                <span class="con-logo">
+                  <LogoTecnologia :id="logoDe(s)" :tamano="18" />
+                  <span>{{ s.nombre }}</span>
+                  <small v-if="s.version && s.categoria !== 'php'" class="version">{{
+                    s.version
+                  }}</small>
+                </span>
               </span>
               <NSwitch
                 :value="s.autoIniciar"
@@ -284,7 +286,7 @@ async function fijarEnBandeja(v: boolean): Promise<void> {
   font-size: var(--wc-texto-xs);
 }
 .vacio {
-  margin: var(--wc-esp-2) 0;
+  margin: var(--wc-esp-2) 0 var(--wc-esp-3);
 }
 .selector-grupo {
   width: 220px;

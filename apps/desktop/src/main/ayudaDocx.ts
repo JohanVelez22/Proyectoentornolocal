@@ -420,10 +420,7 @@ export async function docxDelManual(o: OpcionesDocumento): Promise<Uint8Array> {
     ...o.capitulos.map(
       (c: Capitulo) =>
         new Paragraph({
-          children: [
-            new TextRun({ text: `${c.numero}. `, bold: true, color: '2563EB' }),
-            new TextRun(c.titulo),
-          ],
+          children: [new TextRun(c.titulo)],
           spacing: { after: 80 },
         }),
     ),

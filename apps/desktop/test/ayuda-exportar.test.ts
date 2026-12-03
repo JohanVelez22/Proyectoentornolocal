@@ -95,9 +95,8 @@ describe('PDF: HTML del manual', () => {
     expect(html).toContain('Manual de usuario');
     expect(html).toContain('Versión 1.2.3 · 3 de diciembre de 2026');
     expect(html).toContain('<h1>Contenido</h1>');
-    expect(html).toContain('<a href="#c05"><span class="n">5</span>Bases de datos</a>');
-    expect(html).toContain('<a href="#c15"><span class="n">15</span>Seguridad</a>');
-    expect(html).toContain('<a href="#c05-crear-una-base">Crear una base</a>');
+    expect(html).toContain('<li><a href="#c05">Bases de datos</a></li>');
+    expect(html).toContain('<li><a href="#c15">Seguridad</a></li>');
   });
 
   it('los capítulos empiezan en página nueva y los títulos llevan ancla', () => {
@@ -128,7 +127,7 @@ describe('PDF: HTML del manual', () => {
     const solo = htmlDelManual(opciones(false, '05-bases-de-datos'));
     expect(solo).toContain('Seguridad (ver capítulo 15)');
     expect(solo).not.toContain('href="#c15');
-    expect(solo).not.toContain('Contenido</h1><ol><li><a href="#c15"');
+    expect(solo).not.toContain('<h1>Contenido</h1>');
   });
 
   it('sin red ni scripts: política de contenido, imágenes solo incrustadas', () => {

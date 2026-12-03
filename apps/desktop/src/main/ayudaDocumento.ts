@@ -230,9 +230,7 @@ hr { border: 0; border-top: 0.5pt solid #c3cad8; margin: 14pt 0; }
 .indice h1 { font-size: 20pt; }
 .indice ol { list-style: none; padding: 0; margin: 0; }
 .indice li { padding: 3pt 0; border-bottom: 0.5pt solid #e1e5ee; font-size: 11.5pt; }
-.indice li.sec { padding-left: 24pt; font-size: 10pt; border: 0; color: #475569; }
 .indice a { color: inherit; }
-.indice .n { display: inline-block; width: 24pt; color: #2563eb; font-weight: 600; }
 .capitulo { break-before: page; }
 .capitulo:first-of-type { break-before: auto; }
 `;
@@ -249,20 +247,13 @@ export function htmlDelManual(o: OpcionesDocumento): string {
     '</section>',
   ].join('\n');
 
-  const entradas: string[] = [];
-  for (const c of o.capitulos) {
-    entradas.push(
-      `<li><a href="#${anclaDe(c.numero, '')}"><span class="n">${c.numero}</span>${escapar(c.titulo)}</a></li>`,
-    );
-    const fichas = fichasDe(c, o);
-    fichas.forEach((f, i) => {
-      if (f.type !== 'heading_open' || f.tag !== 'h2') return;
-      const id = f.attrGet('id');
-      const texto = sinComillas(fichas[i + 1]?.content ?? '');
-      if (id && texto) entradas.push(`<li class="sec"><a href="#${id}">${escapar(texto)}</a></li>`);
-    });
-  }
-  const indice = `<section class="indice"><h1>Contenido</h1><ol>${entradas.join('\n')}</ol></section>`;
+  // Índice de capítulos (el título ya lleva su número: «05 · Bases de datos»). Solo con el manual
+  // completo: un capítulo suelto no necesita índice.
+  const indice = o.completo
+    ? `<section class="indice"><h1>Contenido</h1><ol>${o.capitulos
+        .map((c) => `<li><a href="#${anclaDe(c.numero, '')}">${escapar(c.titulo)}</a></li>`)
+        .join('\n')}</ol></section>`
+    : '';
 
   const cuerpo = o.capitulos
     .map((c) => `<section class="capitulo">${htmlDeCapitulo(c, o)}</section>`)
