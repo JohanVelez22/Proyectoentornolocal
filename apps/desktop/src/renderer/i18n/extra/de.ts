@@ -1035,10 +1035,6 @@ export const deExtra: TextosParciales = {
       instaladoSinVersion: 'Installiert.',
       noInstalado:
         'Es wurde nicht installiert gefunden. Zum Installieren führen Sie dies in einem Terminal aus:',
-      enMarcha:
-        'Auf 127.0.0.1:20128 lauscht etwas. WolfCore Dev kann nicht sicher sagen, dass es OmniRoute ist: Falls ja, können Sie es als Anbieter hinzufügen.',
-      apagado:
-        'Es läuft nicht. WolfCore Dev startet es nicht: Starten Sie es selbst und klicken Sie auf „Erneut prüfen“.',
       comprobar: 'Erneut prüfen',
       anadir: 'OmniRoute als Anbieter hinzufügen',
       anadido: 'OmniRoute steht bereits in Ihrer Anbieterliste.',
@@ -1051,6 +1047,39 @@ export const deExtra: TextosParciales = {
         'Wenn Sie mehrere Anbieter oder Gratis-Kontingente nutzen und eine einzige Adresse wollen: OmniRoute.',
       cuando4:
         'Wenn nichts Ihren Computer verlassen soll: Nutzen Sie die lokalen Modelle im anderen Tab.',
+      omni: {
+        paso1: '1. Installieren',
+        paso2: '2. Starten',
+        paso3: '3. Schlüssel im Dashboard erstellen',
+        paso4: '4. Als Anbieter hinzufügen',
+        iniciar: 'OmniRoute starten',
+        iniciarAyuda:
+          'WolfCore Dev startet es im Hintergrund nur auf 127.0.0.1 (von anderen Computern nicht sichtbar) und beendet es, wenn die App geschlossen wird.',
+        arrancando:
+          'OmniRoute wird gestartet … Beim ersten Mal kann es bis zu einer Minute dauern.',
+        detener: 'Beenden',
+        gestionado: 'Läuft: von WolfCore Dev auf {host}:{puerto} gestartet.',
+        ajeno:
+          'Auf {host}:{puerto} antwortet etwas, das nicht von WolfCore Dev gestartet wurde (kann hier nicht beendet werden). Falls es Ihr OmniRoute ist, fahren Sie mit Schritt 3 fort.',
+        terminal: 'Terminal mit dem Befehl öffnen',
+        comandoAyuda:
+          'Oder starten Sie es selbst in einem Terminal (die Schaltfläche bindet es bereits an 127.0.0.1):',
+        errorProceso:
+          'OmniRoute hat sich beim Start beendet. Prüfen Sie die letzten Zeilen des Protokolls.',
+        registro: 'OmniRoute-Protokoll (letzte Zeilen)',
+        sinAtar:
+          'Es konnte nicht an das Schließen von WolfCore Dev gebunden werden: Beenden Sie es vor dem Verlassen.',
+        panel: 'OmniRoute-Dashboard öffnen',
+        panelAyuda:
+          'Öffnen Sie im Dashboard „Endpoints“, erstellen Sie einen API-Schlüssel und kopieren Sie ihn. Beim ersten Mal werden Sie gebeten, ein Zugangspasswort anzulegen.',
+        clave: 'OmniRoute-API-Schlüssel (optional)',
+        claveAyuda:
+          'Er wird wie die anderen Schlüssel verschlüsselt auf diesem Computer gespeichert und nie wieder angezeigt. Leer lassen, wenn Ihr OmniRoute keinen Schlüssel verlangt.',
+        anadirProbar: 'Hinzufügen und Verbindung testen',
+        guardarProbar: 'Schlüssel speichern und testen',
+        sigueSinResponder: 'Geprüft: antwortet weiterhin nicht auf {host}:{puerto}.',
+        responde: 'Geprüft: Auf {host}:{puerto} antwortet etwas.',
+      },
       documentacion: 'Dokumentation',
     },
     pestanas: {

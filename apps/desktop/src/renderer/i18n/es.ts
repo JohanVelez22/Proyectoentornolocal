@@ -1290,6 +1290,16 @@ export const es = {
       'ia.env_versionado_desconocido':
         'No se pudo comprobar si git ya sigue el .env de este proyecto: confirme aparte que quiere escribir la clave.',
       'ia.proveedor_no_existe': 'El proveedor de IA ya no existe.',
+      'ia.omniroute_sin_confirmar': 'Confirme la acción sobre OmniRoute antes de continuar.',
+      'ia.omniroute_no_instalado':
+        'OmniRoute no está instalado en el npm global. Instálelo con «npm install -g omniroute».',
+      'ia.omniroute_sin_node':
+        'No se encontró Node para ejecutar OmniRoute. Instale Node desde Servicios o en su sistema.',
+      'ia.omniroute_ya_escucha':
+        'Ya hay algo escuchando en 127.0.0.1:{puerto}: no se arranca otro OmniRoute. Si es el suyo, ya puede usarlo.',
+      'ia.omniroute_no_gestionado':
+        'Este OmniRoute no lo inició WolfCore Dev: deténgalo desde donde lo arrancó.',
+      'ia.omniroute_fallo': 'No se pudo iniciar OmniRoute: {detalle}',
       'ia.url_cambia_con_clave':
         'El proveedor tiene una clave guardada: confirme que quiere enviarla a la nueva URL.',
       'ia.mensaje_sin_confirmar':
@@ -3619,10 +3629,6 @@ export const es = {
       instalado: 'Instalado (versión {version}).',
       instaladoSinVersion: 'Instalado.',
       noInstalado: 'No se encontró instalado. Para instalarlo, ejecute esto en una terminal:',
-      enMarcha:
-        'Hay algo escuchando en 127.0.0.1:20128. WolfCore Dev no puede asegurar que sea OmniRoute: si lo es, ya puede añadirlo como proveedor.',
-      apagado:
-        'No está en marcha. WolfCore Dev no lo arranca: inícielo usted y pulse «Volver a comprobar».',
       comprobar: 'Volver a comprobar',
       anadir: 'Añadir OmniRoute como proveedor',
       anadido: 'OmniRoute ya está en su lista de proveedores.',
@@ -3634,6 +3640,35 @@ export const es = {
       cuando3: 'Usa varios proveedores o cuotas gratuitas y quiere una sola dirección: OmniRoute.',
       cuando4:
         'No quiere que nada salga de su equipo: use los modelos locales, en la otra pestaña.',
+      omni: {
+        paso1: '1. Instalar',
+        paso2: '2. Iniciar',
+        paso3: '3. Crear una clave en su panel',
+        paso4: '4. Añadirlo como proveedor',
+        iniciar: 'Iniciar OmniRoute',
+        iniciarAyuda:
+          'WolfCore Dev lo arranca en segundo plano solo en 127.0.0.1 (no se ve desde otros equipos) y lo detiene al cerrarse la app.',
+        arrancando: 'Arrancando OmniRoute… La primera vez puede tardar hasta un minuto.',
+        detener: 'Detener',
+        gestionado: 'En marcha: lo inició WolfCore Dev en {host}:{puerto}.',
+        ajeno:
+          'Algo responde en {host}:{puerto} y no lo inició WolfCore Dev (no se detiene desde aquí). Si es su OmniRoute, siga con el paso 3.',
+        terminal: 'Abrir terminal con el comando',
+        comandoAyuda: 'O arránquelo usted en una terminal (el botón ya lo liga a 127.0.0.1):',
+        errorProceso: 'OmniRoute se detuvo al arrancar. Revise las últimas líneas de su registro.',
+        registro: 'Registro de OmniRoute (últimas líneas)',
+        sinAtar: 'No se pudo ligar al cierre de WolfCore Dev: deténgalo antes de salir.',
+        panel: 'Abrir panel de OmniRoute',
+        panelAyuda:
+          'En el panel, entre en «Endpoints», cree una clave de API y cópiela. La primera vez le pedirá crear una contraseña de acceso.',
+        clave: 'Clave de API de OmniRoute (opcional)',
+        claveAyuda:
+          'Se guarda cifrada en este equipo, como las demás claves, y no vuelve a mostrarse. Déjela vacía si su OmniRoute no exige clave.',
+        anadirProbar: 'Añadir y probar la conexión',
+        guardarProbar: 'Guardar clave y probar',
+        sigueSinResponder: 'Comprobado: sigue sin responder en {host}:{puerto}.',
+        responde: 'Comprobado: hay algo respondiendo en {host}:{puerto}.',
+      },
       documentacion: 'Documentación',
     },
     descripcion:

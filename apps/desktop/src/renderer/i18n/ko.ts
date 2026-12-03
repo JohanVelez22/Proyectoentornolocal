@@ -669,6 +669,16 @@ export const ko: TextosParciales = {
       'ia.env_versionado_desconocido':
         'Git이 이 프로젝트의 .env를 이미 추적하고 있는지 확인하지 못했습니다. 키를 기록할지 별도로 확인하십시오.',
       'ia.proveedor_no_existe': 'AI 공급자가 더 이상 존재하지 않습니다.',
+      'ia.omniroute_sin_confirmar': '계속하기 전에 OmniRoute 작업을 확인하세요.',
+      'ia.omniroute_no_instalado':
+        '전역 npm에 OmniRoute가 설치되어 있지 않습니다. “npm install -g omniroute”로 설치하세요.',
+      'ia.omniroute_sin_node':
+        'OmniRoute를 실행할 Node를 찾지 못했습니다. 서비스 또는 시스템에 Node를 설치하세요.',
+      'ia.omniroute_ya_escucha':
+        '127.0.0.1:{puerto}에서 이미 무언가가 수신 대기 중입니다. 다른 OmniRoute는 시작하지 않습니다. 사용자의 것이라면 바로 사용할 수 있습니다.',
+      'ia.omniroute_no_gestionado':
+        '이 OmniRoute는 WolfCore Dev가 시작하지 않았습니다. 시작한 곳에서 중지하세요.',
+      'ia.omniroute_fallo': 'OmniRoute를 시작할 수 없습니다: {detalle}',
       'ia.url_cambia_con_clave':
         '공급자에 저장된 키가 있습니다. 새 URL로 이 키를 전송할지 확인하십시오.',
       'ia.mensaje_sin_confirmar': '테스트 메시지 전송을 확인하십시오(계정의 토큰이 소비됩니다).',

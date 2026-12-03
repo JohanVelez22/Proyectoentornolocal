@@ -674,6 +674,16 @@ export const id: TextosParciales = {
       'ia.env_versionado_desconocido':
         'Tidak dapat memeriksa apakah git sudah melacak .env proyek ini: konfirmasikan secara terpisah bahwa Anda ingin menulis kunci.',
       'ia.proveedor_no_existe': 'Penyedia AI sudah tidak ada.',
+      'ia.omniroute_sin_confirmar': 'Konfirmasi tindakan OmniRoute sebelum melanjutkan.',
+      'ia.omniroute_no_instalado':
+        'OmniRoute tidak terinstal di npm global. Instal dengan “npm install -g omniroute”.',
+      'ia.omniroute_sin_node':
+        'Tidak ditemukan Node untuk menjalankan OmniRoute. Instal Node dari Layanan atau di sistem Anda.',
+      'ia.omniroute_ya_escucha':
+        'Sudah ada yang mendengarkan di 127.0.0.1:{puerto}: OmniRoute lain tidak dimulai. Jika itu milik Anda, Anda sudah bisa memakainya.',
+      'ia.omniroute_no_gestionado':
+        'OmniRoute ini tidak dimulai oleh WolfCore Dev: hentikan dari tempat Anda memulainya.',
+      'ia.omniroute_fallo': 'OmniRoute tidak dapat dimulai: {detalle}',
       'ia.url_cambia_con_clave':
         'Penyedia memiliki kunci tersimpan: konfirmasikan bahwa Anda ingin mengirimkannya ke URL baru.',
       'ia.mensaje_sin_confirmar':

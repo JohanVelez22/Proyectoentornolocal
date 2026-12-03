@@ -933,10 +933,6 @@ export const koExtra: TextosParciales = {
       instalado: '설치됨(버전 {version}).',
       instaladoSinVersion: '설치됨.',
       noInstalado: '설치되어 있지 않습니다. 설치하려면 터미널에서 다음을 실행하세요:',
-      enMarcha:
-        '127.0.0.1:20128에서 무언가가 수신 대기 중입니다. WolfCore Dev는 그것이 OmniRoute인지 확신할 수 없습니다. 맞다면 제공자로 추가할 수 있습니다.',
-      apagado:
-        '실행 중이 아닙니다. WolfCore Dev는 이를 시작하지 않습니다. 직접 시작한 뒤 “다시 확인”을 누르세요.',
       comprobar: '다시 확인',
       anadir: 'OmniRoute를 제공업체로 추가',
       anadido: 'OmniRoute가 이미 제공업체 목록에 있습니다.',
@@ -947,6 +943,35 @@ export const koExtra: TextosParciales = {
       cuando2: '이미 NVIDIA 계정이 있거나 그 모델을 쓰고 싶다면: NVIDIA.',
       cuando3: '여러 제공업체나 무료 할당량을 쓰면서 주소 하나로 모으고 싶다면: OmniRoute.',
       cuando4: '아무것도 컴퓨터 밖으로 나가지 않게 하려면 다른 탭의 로컬 모델을 사용하세요.',
+      omni: {
+        paso1: '1. 설치',
+        paso2: '2. 시작',
+        paso3: '3. 패널에서 키 만들기',
+        paso4: '4. 공급자로 추가',
+        iniciar: 'OmniRoute 시작',
+        iniciarAyuda:
+          'WolfCore Dev가 백그라운드에서 127.0.0.1에서만 시작하며(다른 컴퓨터에서는 보이지 않음) 앱을 닫으면 중지합니다.',
+        arrancando: 'OmniRoute 시작 중… 처음에는 최대 1분 정도 걸릴 수 있습니다.',
+        detener: '중지',
+        gestionado: '실행 중: WolfCore Dev가 {host}:{puerto}에서 시작했습니다.',
+        ajeno:
+          '{host}:{puerto}에서 무언가가 응답하지만 WolfCore Dev가 시작한 것이 아닙니다(여기서 중지할 수 없음). 사용자의 OmniRoute라면 3단계로 진행하세요.',
+        terminal: '명령으로 터미널 열기',
+        comandoAyuda: '또는 터미널에서 직접 시작하세요(버튼은 이미 127.0.0.1에 바인딩합니다):',
+        errorProceso: 'OmniRoute가 시작 중에 중지되었습니다. 로그의 마지막 줄을 확인하세요.',
+        registro: 'OmniRoute 로그(마지막 줄)',
+        sinAtar: 'WolfCore Dev 종료와 연결하지 못했습니다. 나가기 전에 중지하세요.',
+        panel: 'OmniRoute 패널 열기',
+        panelAyuda:
+          '패널에서 “Endpoints”로 이동해 API 키를 만들고 복사하세요. 처음에는 접속 비밀번호를 만들라고 합니다.',
+        clave: 'OmniRoute API 키(선택)',
+        claveAyuda:
+          '다른 키와 마찬가지로 이 컴퓨터에 암호화되어 저장되며 다시 표시되지 않습니다. OmniRoute에 키가 필요 없으면 비워 두세요.',
+        anadirProbar: '추가하고 연결 테스트',
+        guardarProbar: '키 저장 후 테스트',
+        sigueSinResponder: '확인함: {host}:{puerto}에서 여전히 응답하지 않습니다.',
+        responde: '확인함: {host}:{puerto}에서 무언가가 응답합니다.',
+      },
       documentacion: '문서',
     },
     pestanas: { etiqueta: 'AI 섹션', agentes: '에이전트', nube: '클라우드', local: '로컬 모델' },

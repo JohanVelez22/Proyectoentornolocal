@@ -565,6 +565,15 @@ export const zh: TextosParciales = {
         'Git 已跟踪此项目的 .env：即使在 .gitignore 中，下次提交仍会上传密钥。请先运行 git rm --cached .env 将其移出暂存索引。',
       'ia.env_versionado_desconocido': '无法检查 Git 是否已跟踪此项目的 .env：请单独确认写入密钥。',
       'ia.proveedor_no_existe': '该 AI 提供商已不存在。',
+      'ia.omniroute_sin_confirmar': '请先确认对 OmniRoute 的操作再继续。',
+      'ia.omniroute_no_instalado':
+        '全局 npm 中未安装 OmniRoute。请使用“npm install -g omniroute”安装。',
+      'ia.omniroute_sin_node': '未找到可运行 OmniRoute 的 Node。请在“服务”中或在系统上安装 Node。',
+      'ia.omniroute_ya_escucha':
+        '127.0.0.1:{puerto} 上已有程序在监听：不会再启动另一个 OmniRoute。如果是您的，现在即可使用。',
+      'ia.omniroute_no_gestionado':
+        '此 OmniRoute 不是由 WolfCore Dev 启动的：请在启动它的地方停止它。',
+      'ia.omniroute_fallo': '无法启动 OmniRoute：{detalle}',
       'ia.url_cambia_con_clave': '此提供商已保存密钥：请确认是否要将其发送到新 URL。',
       'ia.mensaje_sin_confirmar': '请确认发送测试消息（会消耗您账户的令牌额度）。',
       'ia.clave_ilegible': '无法读取已保存的提供商密钥：请删除并重新保存。',

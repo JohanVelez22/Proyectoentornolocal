@@ -982,10 +982,6 @@ export const plExtra: TextosParciales = {
       instalado: 'Zainstalowano (wersja {version}).',
       instaladoSinVersion: 'Zainstalowano.',
       noInstalado: 'Nie znaleziono instalacji. Aby zainstalować, proszę uruchomić w terminalu:',
-      enMarcha:
-        'Na 127.0.0.1:20128 coś nasłuchuje. WolfCore Dev nie może zagwarantować, że to OmniRoute: jeśli tak, można go dodać jako dostawcę.',
-      apagado:
-        'Nie działa. WolfCore Dev go nie uruchamia: proszę uruchomić go samodzielnie i nacisnąć „Sprawdź ponownie”.',
       comprobar: 'Sprawdź ponownie',
       anadir: 'Dodaj OmniRoute jako dostawcę',
       anadido: 'OmniRoute jest już na Pana/Pani liście dostawców.',
@@ -998,6 +994,38 @@ export const plExtra: TextosParciales = {
         'Jeśli korzysta Pan/Pani z kilku dostawców lub darmowych limitów i chce jednego adresu: OmniRoute.',
       cuando4:
         'Jeśli nic nie ma opuszczać komputera: proszę użyć modeli lokalnych na drugiej karcie.',
+      omni: {
+        paso1: '1. Zainstaluj',
+        paso2: '2. Uruchom',
+        paso3: '3. Utwórz klucz w jego panelu',
+        paso4: '4. Dodaj jako dostawcę',
+        iniciar: 'Uruchom OmniRoute',
+        iniciarAyuda:
+          'WolfCore Dev uruchamia go w tle tylko na 127.0.0.1 (niewidoczny z innych komputerów) i zatrzymuje po zamknięciu aplikacji.',
+        arrancando: 'Uruchamianie OmniRoute… Za pierwszym razem może to potrwać do minuty.',
+        detener: 'Zatrzymaj',
+        gestionado: 'Działa: uruchomiony przez WolfCore Dev na {host}:{puerto}.',
+        ajeno:
+          'Coś odpowiada na {host}:{puerto} i nie uruchomił tego WolfCore Dev (nie można tego stąd zatrzymać). Jeśli to Twój OmniRoute, przejdź do kroku 3.',
+        terminal: 'Otwórz terminal z poleceniem',
+        comandoAyuda:
+          'Albo uruchom go samodzielnie w terminalu (przycisk już wiąże go z 127.0.0.1):',
+        errorProceso:
+          'OmniRoute zatrzymał się podczas uruchamiania. Sprawdź ostatnie wiersze jego dziennika.',
+        registro: 'Dziennik OmniRoute (ostatnie wiersze)',
+        sinAtar:
+          'Nie udało się powiązać go z zamknięciem WolfCore Dev: zatrzymaj go przed wyjściem.',
+        panel: 'Otwórz panel OmniRoute',
+        panelAyuda:
+          'W panelu przejdź do „Endpoints”, utwórz klucz API i skopiuj go. Za pierwszym razem poprosi o utworzenie hasła dostępu.',
+        clave: 'Klucz API OmniRoute (opcjonalny)',
+        claveAyuda:
+          'Jest przechowywany w postaci zaszyfrowanej na tym komputerze, jak inne klucze, i nigdy więcej nie jest pokazywany. Zostaw puste, jeśli Twój OmniRoute nie wymaga klucza.',
+        anadirProbar: 'Dodaj i przetestuj połączenie',
+        guardarProbar: 'Zapisz klucz i przetestuj',
+        sigueSinResponder: 'Sprawdzono: nadal brak odpowiedzi na {host}:{puerto}.',
+        responde: 'Sprawdzono: coś odpowiada na {host}:{puerto}.',
+      },
       documentacion: 'Dokumentacja',
     },
     pestanas: {

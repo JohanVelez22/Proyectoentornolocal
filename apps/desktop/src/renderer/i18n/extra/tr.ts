@@ -945,10 +945,6 @@ export const trExtra: TextosParciales = {
       instalado: 'Kurulu (sürüm {version}).',
       instaladoSinVersion: 'Kurulu.',
       noInstalado: 'Kurulu bulunamadı. Kurmak için bir terminalde şunu çalıştırın:',
-      enMarcha:
-        '127.0.0.1:20128 adresinde bir şey dinliyor. WolfCore Dev bunun OmniRoute olduğunu garanti edemez: öyleyse sağlayıcı olarak ekleyebilirsiniz.',
-      apagado:
-        'Çalışmıyor. WolfCore Dev onu başlatmaz: kendiniz başlatın ve “Yeniden denetle”ye basın.',
       comprobar: 'Yeniden denetle',
       anadir: 'OmniRoute’u sağlayıcı olarak ekle',
       anadido: 'OmniRoute zaten sağlayıcı listenizde.',
@@ -961,6 +957,36 @@ export const trExtra: TextosParciales = {
         'Birden çok sağlayıcı veya ücretsiz kota kullanıyor ve tek adres istiyorsanız: OmniRoute.',
       cuando4:
         'Hiçbir şeyin bilgisayarınızdan çıkmasını istemiyorsanız: diğer sekmedeki yerel modelleri kullanın.',
+      omni: {
+        paso1: '1. Yükleyin',
+        paso2: '2. Başlatın',
+        paso3: '3. Panelinde bir anahtar oluşturun',
+        paso4: '4. Sağlayıcı olarak ekleyin',
+        iniciar: 'OmniRoute’u başlat',
+        iniciarAyuda:
+          'WolfCore Dev onu arka planda yalnızca 127.0.0.1 üzerinde başlatır (diğer bilgisayarlardan görünmez) ve uygulama kapanınca durdurur.',
+        arrancando: 'OmniRoute başlatılıyor… İlk seferde bir dakikaya kadar sürebilir.',
+        detener: 'Durdur',
+        gestionado: 'Çalışıyor: WolfCore Dev tarafından {host}:{puerto} üzerinde başlatıldı.',
+        ajeno:
+          '{host}:{puerto} üzerinde bir şey yanıt veriyor ve onu WolfCore Dev başlatmadı (buradan durdurulamaz). Sizin OmniRoute’unuzsa 3. adıma geçin.',
+        terminal: 'Komutla bir terminal aç',
+        comandoAyuda:
+          'Ya da kendiniz bir terminalde başlatın (düğme onu zaten 127.0.0.1’e bağlar):',
+        errorProceso: 'OmniRoute başlarken durdu. Günlüğünün son satırlarına bakın.',
+        registro: 'OmniRoute günlüğü (son satırlar)',
+        sinAtar: 'WolfCore Dev’in kapanmasına bağlanamadı: çıkmadan önce durdurun.',
+        panel: 'OmniRoute panelini aç',
+        panelAyuda:
+          'Panelde “Endpoints” bölümüne gidin, bir API anahtarı oluşturup kopyalayın. İlk seferde bir erişim parolası oluşturmanızı ister.',
+        clave: 'OmniRoute API anahtarı (isteğe bağlı)',
+        claveAyuda:
+          'Diğer anahtarlar gibi bu bilgisayarda şifreli saklanır ve bir daha gösterilmez. OmniRoute’unuz anahtar istemiyorsa boş bırakın.',
+        anadirProbar: 'Ekle ve bağlantıyı test et',
+        guardarProbar: 'Anahtarı kaydet ve test et',
+        sigueSinResponder: 'Denetlendi: {host}:{puerto} üzerinde hâlâ yanıt yok.',
+        responde: 'Denetlendi: {host}:{puerto} üzerinde bir şey yanıt veriyor.',
+      },
       documentacion: 'Belgeler',
     },
     pestanas: {

@@ -700,6 +700,16 @@ export const nl: TextosParciales = {
       'ia.env_versionado_desconocido':
         'Kon niet controleren of git de .env van dit project al volgt: bevestig afzonderlijk dat u de sleutel wilt schrijven.',
       'ia.proveedor_no_existe': 'De AI-provider bestaat niet meer.',
+      'ia.omniroute_sin_confirmar': 'Bevestig de OmniRoute-actie voordat u verdergaat.',
+      'ia.omniroute_no_instalado':
+        'OmniRoute is niet geïnstalleerd in de globale npm. Installeer het met ‘npm install -g omniroute’.',
+      'ia.omniroute_sin_node':
+        'Er is geen Node gevonden om OmniRoute uit te voeren. Installeer Node via Services of op uw systeem.',
+      'ia.omniroute_ya_escucha':
+        'Er luistert al iets op 127.0.0.1:{puerto}: er wordt geen tweede OmniRoute gestart. Als het de uwe is, kunt u die al gebruiken.',
+      'ia.omniroute_no_gestionado':
+        'Deze OmniRoute is niet door WolfCore Dev gestart: stop hem waar u hem hebt gestart.',
+      'ia.omniroute_fallo': 'OmniRoute kon niet worden gestart: {detalle}',
       'ia.url_cambia_con_clave':
         'De provider heeft een opgeslagen sleutel: bevestig dat u deze naar de nieuwe URL wilt verzenden.',
       'ia.mensaje_sin_confirmar':

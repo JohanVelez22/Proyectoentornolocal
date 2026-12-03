@@ -669,6 +669,16 @@ export const tr: TextosParciales = {
       'ia.env_versionado_desconocido':
         'Git’in bu projenin .env dosyasını izleyip izlemediği kontrol edilemedi: anahtarı yazmak için ayrıca onaylayın.',
       'ia.proveedor_no_existe': 'Yapay zekâ sağlayıcısı artık mevcut değil.',
+      'ia.omniroute_sin_confirmar': 'Devam etmeden önce OmniRoute işlemini onaylayın.',
+      'ia.omniroute_no_instalado':
+        'OmniRoute genel npm’de yüklü değil. “npm install -g omniroute” ile yükleyin.',
+      'ia.omniroute_sin_node':
+        'OmniRoute’u çalıştıracak Node bulunamadı. Node’u Hizmetler’den veya sisteminize yükleyin.',
+      'ia.omniroute_ya_escucha':
+        '127.0.0.1:{puerto} üzerinde zaten bir şey dinliyor: başka bir OmniRoute başlatılmaz. Sizinkiyse hemen kullanabilirsiniz.',
+      'ia.omniroute_no_gestionado':
+        'Bu OmniRoute’u WolfCore Dev başlatmadı: başlattığınız yerden durdurun.',
+      'ia.omniroute_fallo': 'OmniRoute başlatılamadı: {detalle}',
       'ia.url_cambia_con_clave':
         'Sağlayıcının kayıtlı bir anahtarı var: yeni URL’ye göndermek istediğinizi onaylayın.',
       'ia.mensaje_sin_confirmar':

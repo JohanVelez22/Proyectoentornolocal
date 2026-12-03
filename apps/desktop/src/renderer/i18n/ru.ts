@@ -679,6 +679,16 @@ export const ru: TextosParciales = {
       'ia.env_versionado_desconocido':
         'Не удалось проверить, отслеживает ли git .env этого проекта: подтвердите отдельно запись ключа.',
       'ia.proveedor_no_existe': 'Провайдер ИИ больше не существует.',
+      'ia.omniroute_sin_confirmar': 'Подтвердите действие с OmniRoute, прежде чем продолжить.',
+      'ia.omniroute_no_instalado':
+        'OmniRoute не установлен в глобальном npm. Установите его командой «npm install -g omniroute».',
+      'ia.omniroute_sin_node':
+        'Не найден Node для запуска OmniRoute. Установите Node в разделе «Службы» или в системе.',
+      'ia.omniroute_ya_escucha':
+        'На 127.0.0.1:{puerto} уже что-то слушает: второй OmniRoute не запускается. Если это ваш, им уже можно пользоваться.',
+      'ia.omniroute_no_gestionado':
+        'Этот OmniRoute запущен не WolfCore Dev: остановите его там, где запускали.',
+      'ia.omniroute_fallo': 'Не удалось запустить OmniRoute: {detalle}',
       'ia.url_cambia_con_clave':
         'У провайдера есть сохранённый ключ: подтвердите его отправку на новый URL.',
       'ia.mensaje_sin_confirmar':

@@ -1003,10 +1003,6 @@ export const nlExtra: TextosParciales = {
       instaladoSinVersion: 'Geïnstalleerd.',
       noInstalado:
         'Niet geïnstalleerd gevonden. Voer dit uit in een terminal om het te installeren:',
-      enMarcha:
-        'Er luistert iets op 127.0.0.1:20128. WolfCore Dev kan niet garanderen dat het OmniRoute is: als dat zo is, kunt u het als provider toevoegen.',
-      apagado:
-        'Het draait niet. WolfCore Dev start het niet: start het zelf en kies „Opnieuw controleren”.',
       comprobar: 'Opnieuw controleren',
       anadir: 'OmniRoute als provider toevoegen',
       anadido: 'OmniRoute staat al in uw lijst met providers.',
@@ -1018,6 +1014,37 @@ export const nlExtra: TextosParciales = {
       cuando3: 'Als u meerdere providers of gratis tegoeden gebruikt en één adres wilt: OmniRoute.',
       cuando4:
         'Als er niets uw computer mag verlaten: gebruik de lokale modellen op het andere tabblad.',
+      omni: {
+        paso1: '1. Installeren',
+        paso2: '2. Starten',
+        paso3: '3. Een sleutel maken in het dashboard',
+        paso4: '4. Toevoegen als provider',
+        iniciar: 'OmniRoute starten',
+        iniciarAyuda:
+          'WolfCore Dev start het op de achtergrond alleen op 127.0.0.1 (niet zichtbaar vanaf andere computers) en stopt het wanneer de app sluit.',
+        arrancando: 'OmniRoute wordt gestart… De eerste keer kan dit tot een minuut duren.',
+        detener: 'Stoppen',
+        gestionado: 'Actief: gestart door WolfCore Dev op {host}:{puerto}.',
+        ajeno:
+          'Er reageert iets op {host}:{puerto} dat niet door WolfCore Dev is gestart (kan hier niet worden gestopt). Als het uw OmniRoute is, ga dan verder met stap 3.',
+        terminal: 'Terminal openen met de opdracht',
+        comandoAyuda: 'Of start het zelf in een terminal (de knop bindt het al aan 127.0.0.1):',
+        errorProceso:
+          'OmniRoute is tijdens het starten gestopt. Bekijk de laatste regels van het logboek.',
+        registro: 'OmniRoute-logboek (laatste regels)',
+        sinAtar:
+          'Het kon niet aan het sluiten van WolfCore Dev worden gekoppeld: stop het voordat u afsluit.',
+        panel: 'OmniRoute-dashboard openen',
+        panelAyuda:
+          'Ga in het dashboard naar ‘Endpoints’, maak een API-sleutel en kopieer die. De eerste keer wordt u gevraagd een toegangswachtwoord te maken.',
+        clave: 'OmniRoute-API-sleutel (optioneel)',
+        claveAyuda:
+          'Wordt net als de andere sleutels versleuteld op deze computer opgeslagen en nooit meer getoond. Laat leeg als uw OmniRoute geen sleutel vereist.',
+        anadirProbar: 'Toevoegen en verbinding testen',
+        guardarProbar: 'Sleutel opslaan en testen',
+        sigueSinResponder: 'Gecontroleerd: reageert nog steeds niet op {host}:{puerto}.',
+        responde: 'Gecontroleerd: er reageert iets op {host}:{puerto}.',
+      },
       documentacion: 'Documentatie',
     },
     pestanas: {
