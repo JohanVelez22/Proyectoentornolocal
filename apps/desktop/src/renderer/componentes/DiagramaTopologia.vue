@@ -7,7 +7,7 @@
  * los caminos que pasan por él. Clic: la tarjeta del proyecto, el servicio o sus versiones. Para
  * lectores de pantalla hay una lista equivalente con el camino de cada sitio.
  */
-import { LockClosed, Warning } from '@vicons/ionicons5';
+import { LockClosed, Star, Warning } from '@vicons/ionicons5';
 import { NButton, NIcon, useThemeVars, type SelectOption } from 'naive-ui';
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
@@ -84,7 +84,13 @@ const titulo = (n: NodoTopologia): string =>
   n.columna === 'sitios' ? n.nombre : `${n.nombre}${n.version ? ` ${n.version}` : ''}`;
 const puertos = (n: NodoTopologia): string => n.puertos.map((p) => `:${p}`).join(' ');
 function descripcion(n: NodoTopologia): string {
-  const partes = [titulo(n), etiquetaEstado(n), ...n.puertos.map((p) => t.puerto(p))];
+  const defecto = n.logo === 'php' && n.id === `php:${ramaEfectiva.value}`;
+  const partes = [
+    titulo(n),
+    ...(defecto ? [t.predeterminado] : []),
+    etiquetaEstado(n),
+    ...n.puertos.map((p) => t.puerto(p)),
+  ];
   return partes.filter((p) => p !== '').join(', ');
 }
 function ayuda(n: NodoTopologia): string {
@@ -372,17 +378,18 @@ const colores = computed(() => ({
             <span class="nodo-linea">
               <LogoTecnologia :id="n.logo" :tamano="16" />
               <span class="nodo-titulo">{{ titulo(n) }}</span>
-              <span
-                v-if="
-                  n.logo === 'php' && n.version && ramaEfectiva && n.id === `php:${ramaEfectiva}`
-                "
-                class="insignia"
-                >{{ t.predeterminado }}</span
-              >
+              <!-- La rama por defecto lleva la estrella, como en Versiones. -->
+              <NIcon
+                v-if="n.logo === 'php' && ramaEfectiva && n.id === `php:${ramaEfectiva}`"
+                class="estrella"
+                :title="t.predeterminado"
+                data-testid="php-por-defecto"
+                ><Star
+              /></NIcon>
             </span>
             <span class="nodo-linea secundaria">
               <span class="punto" aria-hidden="true" />
-              <span>{{ etiquetaEstado(n) }}</span>
+              <span class="estado-texto">{{ etiquetaEstado(n) }}</span>
               <span v-if="n.puertos.length" class="puertos">{{ puertos(n) }}</span>
             </span>
           </component>
@@ -437,6 +444,13 @@ const colores = computed(() => ({
   border: 1px solid var(--wc-borde);
   border-radius: var(--wc-radio-lg);
   background: var(--wc-superficie-tarjeta);
+}
+/* Con poco ancho (ventana de 1024 px con la barra lateral) los huecos entre columnas se estrechan. */
+@media (max-width: 1180px) {
+  .lienzo {
+    column-gap: var(--wc-esp-6);
+    padding: var(--wc-esp-3);
+  }
 }
 .compacta .lienzo {
   padding: var(--wc-esp-3);
@@ -570,8 +584,14 @@ button.nodo:focus-visible {
   min-width: 0;
 }
 .nodo-linea.secundaria {
+  flex-wrap: wrap;
+  column-gap: var(--wc-esp-2);
+  row-gap: 0;
   font-size: var(--wc-texto-xs);
   color: var(--wc-texto-secundario);
+}
+.estado-texto {
+  white-space: nowrap;
 }
 .nodo-titulo {
   flex: 1;
@@ -583,7 +603,12 @@ button.nodo:focus-visible {
 }
 .puertos {
   margin-left: auto;
+  white-space: nowrap;
   font-family: var(--fuente-mono);
+}
+.estrella {
+  flex: none;
+  color: var(--topo-aviso);
 }
 .candado {
   flex: none;

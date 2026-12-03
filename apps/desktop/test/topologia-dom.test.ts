@@ -130,9 +130,13 @@ describe('DiagramaTopologia', () => {
     ]);
     expect(el.querySelectorAll('path.conector')).toHaveLength(5);
     expect(nodo(el, 'php:8.3').textContent).toContain(':9830');
+    // La rama de PHP por defecto (la más reciente instalada) lleva la estrella, como en Versiones.
+    await vi.waitFor(() =>
+      expect(nodo(el, 'php:8.3').querySelector('[data-testid="php-por-defecto"]')).not.toBeNull(),
+    );
     const lista = el.querySelector('[data-testid="topologia-lista"]')!;
     expect(lista.textContent).toContain(
-      'a.test: Nginx 1, En marcha, puerto 80, puerto 443 → PHP 1, En marcha, puerto 9830 → mysql 1',
+      'a.test: Nginx 1, En marcha, puerto 80, puerto 443 → PHP 1, por defecto, En marcha, puerto 9830 → mysql 1',
     );
     // Todos los nodos con acción son botones con nombre accesible (alcanzables con Tab).
     for (const b of el.querySelectorAll<HTMLButtonElement>('button.nodo')) {
