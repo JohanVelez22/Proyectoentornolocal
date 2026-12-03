@@ -113,6 +113,12 @@ const MENSAJES: Partial<Record<CodigoError, string>> = {
     'Una plantilla tiene una dirección que no es http(s) segura o no es la oficial de su tipo: no se importó nada.',
   'ia.plantillas_nombre_repetido': 'Hay dos plantillas con el mismo nombre: no se importó nada.',
   'ia.plantillas_nombre_existe': 'Ya hay un proveedor con ese nombre: cámbielo antes de importar.',
+  'ia.catalogo_sin_red':
+    'No se pudo leer el catálogo en línea: se sigue usando el que ya tiene la aplicación.',
+  'ia.catalogo_invalido':
+    'La respuesta del catálogo en línea no es válida o es demasiado grande: se descartó y se sigue usando el que ya tiene la aplicación.',
+  'ia.lmstudio_descarga_fallo': 'LM Studio no pudo descargar el modelo.',
+  'ia.explorador_nombre': 'El nombre del modelo no es válido.',
 };
 
 /** ErrorWolf de IA con el mensaje en español de respaldo; `datos` nunca lleva la clave. */

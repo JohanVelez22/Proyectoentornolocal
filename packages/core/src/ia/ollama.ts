@@ -300,6 +300,11 @@ export class ClienteOllama {
     }
   }
 
+  /** Espacio libre de la unidad donde Ollama guarda los modelos (null si no se pudo medir). */
+  libreModelos(): Promise<number | null> {
+    return this.libre();
+  }
+
   private async libre(): Promise<number | null> {
     // La carpeta de modelos puede no existir aún: se mide la primera que exista hacia arriba.
     let dir = this.op.modelosDir();

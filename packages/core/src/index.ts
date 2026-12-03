@@ -147,6 +147,16 @@ export * from './ftp/servidorFtp';
 export * from './ftp/sistemaArchivos';
 export * from './ia/ollama';
 export * from './ia/sugerenciasOllama';
+export type {
+  CuantizacionModelo,
+  EntradaExplorador,
+  MotorExplorador,
+  NivelVeredicto,
+  ResumenEquipoExplorador,
+  VeredictoModelo,
+} from './ia/explorador';
+export type { ExploradorLmStudioDatos, ExploradorOllamaDatos } from './ia/exploradorModelos';
+export type { EstadoCatalogoOllama } from './ia/catalogoOllama';
 export * from './equipo/tipos';
 export * from './discos/tipos';
 export { UMBRALES_DISCO, evaluarDisco, limiteTemperatura } from './discos/veredicto';

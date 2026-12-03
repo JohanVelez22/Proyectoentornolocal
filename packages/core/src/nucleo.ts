@@ -559,6 +559,15 @@ import { arquitecturaWindows } from './plataforma/msiElevadoWin';
 import { rutasLmStudio } from './plataforma/lmStudioWin';
 import { rutaWinget } from './plataforma/winget';
 import { LmStudioLocal, type EstadoLmStudioLocal } from './ia/lmStudioLocal';
+import { CatalogoOllama } from './ia/catalogoOllama';
+import { claveDescargaLms, DescargaLmStudio, lanzarLms } from './ia/lmStudioDescarga';
+import type { EntradaExplorador } from './ia/explorador';
+import {
+  ExploradorModelos,
+  libreDeCarpeta,
+  type ExploradorLmStudioDatos,
+  type ExploradorOllamaDatos,
+} from './ia/exploradorModelos';
 import {
   arrancarLocalesIa,
   esIdLocalIa,
@@ -4662,6 +4671,85 @@ export class Nucleo {
   /** Modelos sugeridos con capacidades, tamaño aproximado y memoria recomendada (sin red). */
   modelosSugeridos(): SugerenciaModeloPublica[] {
     return sugerenciasPublicas();
+  }
+
+  // ---- Explorador de modelos (IA › Local: Ollama y LM Studio) ----
+
+  private exploradorServ?: ExploradorModelos;
+  private descargaLmServ?: DescargaLmStudio;
+
+  private explorador(): ExploradorModelos {
+    this.exploradorServ ??= new ExploradorModelos({
+      equipo: () => this.infoEquipo(),
+      libreOllama: () => this.ollama.libreModelos(),
+      libreLmStudio: () =>
+        libreDeCarpeta(path.join(this.plataforma.carpetaInicio(), '.lmstudio', 'models')),
+      catalogo: new CatalogoOllama({
+        fetch: (u, i) => fetch(u, i),
+        leerArchivo: () =>
+          readFile(path.join(this.rutas.base, 'ia', 'catalogo-ollama.json'), 'utf8').catch(
+            () => null,
+          ),
+        escribirArchivo: async (texto) => {
+          await mkdir(path.join(this.rutas.base, 'ia'), { recursive: true });
+          await writeFile(path.join(this.rutas.base, 'ia', 'catalogo-ollama.json'), texto, 'utf8');
+        },
+      }),
+      fetch: (u, i) => fetch(u, i),
+    });
+    return this.exploradorServ;
+  }
+
+  /** Catálogo completo de Ollama con el veredicto de cada modelo para este equipo. */
+  explorarOllama(): Promise<ExploradorOllamaDatos> {
+    return this.explorador().ollama();
+  }
+
+  /** Vuelve a leer ollama.com/library; si falla lanza y sigue el catálogo que había. */
+  actualizarCatalogoOllama(): Promise<ExploradorOllamaDatos> {
+    return this.explorador().actualizarOllama();
+  }
+
+  /** Tarjeta «Fuera del catálogo»: el tamaño real lo da el registro (`infoDescarga`). */
+  async tarjetaNombreLibre(nombre: string): Promise<EntradaExplorador> {
+    const info = await this.ollama
+      .infoDescarga(nombre)
+      .catch((): InfoDescargaOllama => ({ tamanoBytes: null, libreBytes: null }));
+    return this.explorador().nombreLibreOllama(nombre, info.tamanoBytes);
+  }
+
+  /** Busca modelos GGUF en Hugging Face (autores por omisión: `lmstudio-community`). */
+  explorarLmStudio(
+    consulta: string,
+    autores?: readonly string[],
+  ): Promise<ExploradorLmStudioDatos> {
+    return this.explorador().lmStudio(consulta, autores);
+  }
+
+  private descargaLmStudio(): DescargaLmStudio {
+    this.descargaLmServ ??= new DescargaLmStudio({
+      lms: async () => {
+        const r = rutasLmStudio(process.env, this.plataforma.carpetaInicio()).lms;
+        return r &&
+          (await stat(r)
+            .then((x) => x.isFile())
+            .catch(() => false))
+          ? r
+          : null;
+      },
+      lanzar: lanzarLms,
+      emitir: (p) => this.eventos.emit('ia:progreso', p),
+    });
+    return this.descargaLmServ;
+  }
+
+  /** Descarga un GGUF con `lms get` (sin shell); el avance llega por `ia:progreso`. */
+  descargarModeloLmStudio(repo: string, cuantizacion: string, bytes: number): Promise<void> {
+    return this.descargaLmStudio().descargar(repo, cuantizacion, bytes);
+  }
+
+  cancelarDescargaLmStudio(repo: string, cuantizacion: string): boolean {
+    return this.descargaLmStudio().cancelar(claveDescargaLms(repo, cuantizacion));
   }
 
   // ---- Correo ----
