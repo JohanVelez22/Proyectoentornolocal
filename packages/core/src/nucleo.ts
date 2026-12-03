@@ -170,7 +170,7 @@ import {
 import { bloqueEnvIa, limpiarRespaldosEnv } from './ia/envIa';
 import { GestorIa } from './ia/gestorIa';
 import { AlmacenUsoIa, type FiltroUsoIa, type ResumenUsoIa } from './ia/usoIa';
-import { detectarOmniRoute, type EstadoOmniRoute } from './ia/omniroute';
+import { GestorOmniRoute, type EstadoOmniRoute } from './ia/omniroute';
 import { AlmacenChat } from './chat/almacen';
 import { ServicioChat } from './chat/servicio';
 import { ServicioDictado } from './voz/servicio';
@@ -4238,9 +4238,63 @@ export class Nucleo {
     );
   }
 
-  /** Solo lectura: ¿está OmniRoute en el npm global y escucha en 127.0.0.1:20128? Nunca lo arranca. */
+  private omniRouteServ?: GestorOmniRoute;
+
+  /**
+   * OmniRoute (G1b): detección de solo lectura y, a pedido del usuario, arranque como proceso
+   * propio del supervisor (ligado a 127.0.0.1, muere con la app). Se ejecuta con el `node` del
+   * PATH (el que instaló el paquete y compiló sus módulos nativos) o, si no hay, con el propio.
+   */
+  private omniRoute(): GestorOmniRoute {
+    this.omniRouteServ ??= new GestorOmniRoute({
+      carpetasNpmGlobal: () => this.plataforma.carpetasNpmGlobal(),
+      supervisor: this.supervisor,
+      log: this.rutas.logs('omniroute.log'),
+      node: async () => {
+        const delPath = await this.plataforma.buscarEjecutable('node');
+        if (delPath) return delPath;
+        const v = (await this.runtimes.instalados('node'))[0];
+        if (!v) return null;
+        const dir = this.runtimes.rutaBin('node', v);
+        const nombre = this.plataforma.nombreEjecutable('node');
+        for (const r of [path.join(dir, nombre), path.join(dir, 'bin', nombre)]) {
+          if (
+            await stat(r)
+              .then((x) => x.isFile())
+              .catch(() => false)
+          )
+            return r;
+        }
+        return null;
+      },
+      abrirTerminal: async (comando, env) =>
+        this.plataforma.abrirTerminal(this.plataforma.carpetaInicio(), {
+          comando,
+          env,
+          terminal: (await this.config.leer()).herramientas.terminal,
+        }),
+    });
+    return this.omniRouteServ;
+  }
+
+  /** ¿Está OmniRoute instalado, escucha en 127.0.0.1:20128 y lo arrancó WolfCore Dev? */
   detectarOmniRoute(): Promise<EstadoOmniRoute> {
-    return detectarOmniRoute({ carpetasNpmGlobal: () => this.plataforma.carpetasNpmGlobal() });
+    return this.omniRoute().estado();
+  }
+
+  /** Arranca OmniRoute como proceso propio (exige `confirmado`). */
+  iniciarOmniRoute(o: { confirmado?: boolean }): Promise<EstadoOmniRoute> {
+    return this.omniRoute().iniciar(o);
+  }
+
+  /** Detiene solo el OmniRoute que arrancó WolfCore Dev (exige `confirmado`). */
+  detenerOmniRoute(o: { confirmado?: boolean }): Promise<EstadoOmniRoute> {
+    return this.omniRoute().detener(o);
+  }
+
+  /** Abre una terminal visible que ejecuta OmniRoute ligado a 127.0.0.1 (exige `confirmado`). */
+  abrirTerminalOmniRoute(o: { confirmado?: boolean }): Promise<void> {
+    return this.omniRoute().abrirTerminal(o);
   }
 
   /**

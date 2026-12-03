@@ -1276,6 +1276,16 @@ export const en: Textos = {
       'ia.env_versionado_desconocido':
         'Could not check whether git already tracks the .env of this project: confirm separately that you want to write the key.',
       'ia.proveedor_no_existe': 'The AI provider no longer exists.',
+      'ia.omniroute_sin_confirmar': 'Confirm the OmniRoute action before continuing.',
+      'ia.omniroute_no_instalado':
+        'OmniRoute is not installed in the global npm. Install it with “npm install -g omniroute”.',
+      'ia.omniroute_sin_node':
+        'No Node was found to run OmniRoute. Install Node from Services or on your system.',
+      'ia.omniroute_ya_escucha':
+        'Something is already listening on 127.0.0.1:{puerto}: another OmniRoute is not started. If it is yours, you can already use it.',
+      'ia.omniroute_no_gestionado':
+        'This OmniRoute was not started by WolfCore Dev: stop it where you started it.',
+      'ia.omniroute_fallo': 'OmniRoute could not be started: {detalle}',
       'ia.url_cambia_con_clave':
         'The provider has a saved key: confirm that you want to send it to the new URL.',
       'ia.mensaje_sin_confirmar':
@@ -3584,10 +3594,6 @@ export const en: Textos = {
       instalado: 'Installed (version {version}).',
       instaladoSinVersion: 'Installed.',
       noInstalado: 'It was not found installed. To install it, run this in a terminal:',
-      enMarcha:
-        'Something is listening on 127.0.0.1:20128. WolfCore Dev cannot be sure it is OmniRoute: if it is, you can add it as a provider.',
-      apagado:
-        'It is not running. WolfCore Dev does not start it: start it yourself and press “Check again”.',
       comprobar: 'Check again',
       anadir: 'Add OmniRoute as a provider',
       anadido: 'OmniRoute is already in your providers list.',
@@ -3599,6 +3605,36 @@ export const en: Textos = {
       cuando3: 'If you use several providers or free quotas and want a single address: OmniRoute.',
       cuando4:
         'If you do not want anything to leave your computer: use the local models, in the other tab.',
+      omni: {
+        paso1: '1. Install',
+        paso2: '2. Start',
+        paso3: '3. Create a key in its dashboard',
+        paso4: '4. Add it as a provider',
+        iniciar: 'Start OmniRoute',
+        iniciarAyuda:
+          'WolfCore Dev starts it in the background on 127.0.0.1 only (not visible from other computers) and stops it when the app closes.',
+        arrancando: 'Starting OmniRoute… The first time it can take up to a minute.',
+        detener: 'Stop',
+        gestionado: 'Running: started by WolfCore Dev on {host}:{puerto}.',
+        ajeno:
+          'Something responds on {host}:{puerto} and WolfCore Dev did not start it (it cannot be stopped from here). If it is your OmniRoute, continue with step 3.',
+        terminal: 'Open a terminal with the command',
+        comandoAyuda:
+          'Or start it yourself in a terminal (the button already binds it to 127.0.0.1):',
+        errorProceso: 'OmniRoute stopped while starting. Check the last lines of its log.',
+        registro: 'OmniRoute log (last lines)',
+        sinAtar: 'It could not be tied to WolfCore Dev closing: stop it before quitting.',
+        panel: 'Open the OmniRoute dashboard',
+        panelAyuda:
+          'In the dashboard, go to “Endpoints”, create an API key and copy it. The first time it will ask you to create an access password.',
+        clave: 'OmniRoute API key (optional)',
+        claveAyuda:
+          'It is stored encrypted on this computer, like the other keys, and never shown again. Leave it empty if your OmniRoute does not require a key.',
+        anadirProbar: 'Add and test the connection',
+        guardarProbar: 'Save key and test',
+        sigueSinResponder: 'Checked: still not responding on {host}:{puerto}.',
+        responde: 'Checked: something is responding on {host}:{puerto}.',
+      },
       documentacion: 'Documentation',
     },
     descripcion:

@@ -1707,8 +1707,15 @@ const TABLA: Record<RutaIpc, Manejador> = {
     }
     return { id: r.proveedor.id, creado: r.creado };
   },
-  // Solo lectura: mira el npm global y el puerto 20128 del bucle local; nunca arranca nada.
+  // Mira el npm global, el puerto 20128 del bucle local y el proceso que arrancó WolfCore Dev.
   'ia.detectarOmniRoute': (n) => n.detectarOmniRoute(),
+  // Arranque y parada solo del proceso propio; el núcleo exige `confirmado === true`.
+  'ia.iniciarOmniRoute': (n, _s, confirmado) =>
+    n.iniciarOmniRoute({ confirmado: confirmado === true }),
+  'ia.detenerOmniRoute': (n, _s, confirmado) =>
+    n.detenerOmniRoute({ confirmado: confirmado === true }),
+  'ia.terminalOmniRoute': (n, _s, confirmado) =>
+    n.abrirTerminalOmniRoute({ confirmado: confirmado === true }),
 
   // ---- IA en la nube: la clave entra por guardarClave y solo la lee este proceso ----
   'ia.proveedores': async (n, s) => proveedoresPublicos(n, s),

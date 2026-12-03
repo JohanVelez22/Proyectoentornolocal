@@ -30,11 +30,15 @@ describe('plantilla TCP de túneles', () => {
 });
 
 describe('OmniRoute: no se afirma que lo que escucha sea OmniRoute', () => {
-  it('ningún idioma dice «está en marcha» para el puerto 20128', () => {
+  it('lo que escucha sin haberlo arrancado WolfCore Dev se describe como «algo», no como OmniRoute', () => {
     for (const [id, d] of Object.entries(diccionarios)) {
-      const t = (d as { ia: { guia: { enMarcha: string } } }).ia.guia.enMarcha;
-      expect(t, id).toContain('20128');
-      expect(t.toLowerCase(), id).not.toMatch(/está en marcha|it is running|il est en marche/);
+      const o = (d as { ia: { guia: { omni: { ajeno: string; responde: string } } } }).ia.guia.omni;
+      for (const t of [o.ajeno, o.responde]) {
+        expect(t, id).toContain('{host}:{puerto}');
+        expect(t.toLowerCase(), id).not.toMatch(
+          /omniroute (responde|responds|répond|antwortet)|está en marcha|it is running|il est en marche/,
+        );
+      }
     }
   });
 });

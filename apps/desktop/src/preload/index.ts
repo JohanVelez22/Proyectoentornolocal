@@ -330,6 +330,9 @@ const api: ApiEntorno = {
     lmStudioEstado: () => invocar('ia.lmStudioEstado'),
     lmStudioProveedor: () => invocar('ia.lmStudioProveedor'),
     detectarOmniRoute: () => invocar('ia.detectarOmniRoute'),
+    iniciarOmniRoute: (confirmado) => invocar('ia.iniciarOmniRoute', confirmado),
+    detenerOmniRoute: (confirmado) => invocar('ia.detenerOmniRoute', confirmado),
+    terminalOmniRoute: (confirmado) => invocar('ia.terminalOmniRoute', confirmado),
     proveedores: () => invocar('ia.proveedores'),
     guardarProveedor: (proveedor, confirmarCambioUrl) =>
       invocar('ia.guardarProveedor', proveedor, confirmarCambioUrl),

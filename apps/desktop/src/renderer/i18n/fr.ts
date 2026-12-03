@@ -1359,6 +1359,16 @@ export const fr: Textos = {
       'ia.env_versionado_desconocido':
         'Impossible de vérifier si Git suit déjà le .env de ce projet : confirmez à part que vous voulez écrire la clé.',
       'ia.proveedor_no_existe': 'Le fournisseur d’IA n’existe plus.',
+      'ia.omniroute_sin_confirmar': 'Confirmez l’action sur OmniRoute avant de continuer.',
+      'ia.omniroute_no_instalado':
+        'OmniRoute n’est pas installé dans le npm global. Installez-le avec « npm install -g omniroute ».',
+      'ia.omniroute_sin_node':
+        'Aucun Node trouvé pour exécuter OmniRoute. Installez Node depuis Services ou sur votre système.',
+      'ia.omniroute_ya_escucha':
+        'Quelque chose écoute déjà sur 127.0.0.1:{puerto} : aucun autre OmniRoute n’est démarré. Si c’est le vôtre, vous pouvez déjà l’utiliser.',
+      'ia.omniroute_no_gestionado':
+        'Cet OmniRoute n’a pas été démarré par WolfCore Dev : arrêtez-le là où vous l’avez lancé.',
+      'ia.omniroute_fallo': 'Impossible de démarrer OmniRoute : {detalle}',
       'ia.url_cambia_con_clave':
         'Le fournisseur a une clé enregistrée : confirmez que vous voulez l’envoyer à la nouvelle URL.',
       'ia.mensaje_sin_confirmar':
@@ -3719,10 +3729,6 @@ export const fr: Textos = {
       instalado: 'Installé (version {version}).',
       instaladoSinVersion: 'Installé.',
       noInstalado: 'Il n’est pas installé. Pour l’installer, exécutez ceci dans un terminal :',
-      enMarcha:
-        "Quelque chose écoute sur 127.0.0.1:20128. WolfCore Dev ne peut pas garantir qu'il s'agit d'OmniRoute : si c'est le cas, vous pouvez l'ajouter comme fournisseur.",
-      apagado:
-        'Il n’est pas en marche. WolfCore Dev ne le démarre pas : lancez-le vous-même puis cliquez sur « Revérifier ».',
       comprobar: 'Revérifier',
       anadir: 'Ajouter OmniRoute comme fournisseur',
       anadido: 'OmniRoute figure déjà dans votre liste de fournisseurs.',
@@ -3735,6 +3741,39 @@ export const fr: Textos = {
         'Si vous utilisez plusieurs fournisseurs ou quotas gratuits et voulez une seule adresse : OmniRoute.',
       cuando4:
         'Si vous ne voulez rien envoyer hors de votre ordinateur : utilisez les modèles locaux, dans l’autre onglet.',
+      omni: {
+        paso1: '1. Installer',
+        paso2: '2. Démarrer',
+        paso3: '3. Créer une clé dans son tableau de bord',
+        paso4: '4. L’ajouter comme fournisseur',
+        iniciar: 'Démarrer OmniRoute',
+        iniciarAyuda:
+          'WolfCore Dev le démarre en arrière-plan uniquement sur 127.0.0.1 (invisible depuis les autres ordinateurs) et l’arrête à la fermeture de l’application.',
+        arrancando:
+          'Démarrage d’OmniRoute… La première fois, cela peut prendre jusqu’à une minute.',
+        detener: 'Arrêter',
+        gestionado: 'En cours : démarré par WolfCore Dev sur {host}:{puerto}.',
+        ajeno:
+          'Quelque chose répond sur {host}:{puerto} et WolfCore Dev ne l’a pas démarré (impossible de l’arrêter d’ici). Si c’est votre OmniRoute, passez à l’étape 3.',
+        terminal: 'Ouvrir un terminal avec la commande',
+        comandoAyuda:
+          'Ou démarrez-le vous-même dans un terminal (le bouton le lie déjà à 127.0.0.1) :',
+        errorProceso:
+          'OmniRoute s’est arrêté au démarrage. Consultez les dernières lignes de son journal.',
+        registro: 'Journal d’OmniRoute (dernières lignes)',
+        sinAtar:
+          'Impossible de le lier à la fermeture de WolfCore Dev : arrêtez-le avant de quitter.',
+        panel: 'Ouvrir le tableau de bord d’OmniRoute',
+        panelAyuda:
+          'Dans le tableau de bord, allez dans « Endpoints », créez une clé d’API et copiez-la. La première fois, il vous demandera de créer un mot de passe d’accès.',
+        clave: 'Clé d’API d’OmniRoute (facultative)',
+        claveAyuda:
+          'Elle est stockée chiffrée sur cet ordinateur, comme les autres clés, et n’est plus jamais affichée. Laissez vide si votre OmniRoute n’exige pas de clé.',
+        anadirProbar: 'Ajouter et tester la connexion',
+        guardarProbar: 'Enregistrer la clé et tester',
+        sigueSinResponder: 'Vérifié : ne répond toujours pas sur {host}:{puerto}.',
+        responde: 'Vérifié : quelque chose répond sur {host}:{puerto}.',
+      },
       documentacion: 'Documentation',
     },
     descripcion:

@@ -949,10 +949,6 @@ export const idExtra: TextosParciales = {
       instalado: 'Terpasang (versi {version}).',
       instaladoSinVersion: 'Terpasang.',
       noInstalado: 'Tidak ditemukan terpasang. Untuk memasangnya, jalankan ini di terminal:',
-      enMarcha:
-        'Ada sesuatu yang mendengarkan di 127.0.0.1:20128. WolfCore Dev tidak dapat memastikan itu OmniRoute: jika ya, Anda dapat menambahkannya sebagai penyedia.',
-      apagado:
-        'Tidak berjalan. WolfCore Dev tidak menjalankannya: jalankan sendiri lalu tekan “Periksa lagi”.',
       comprobar: 'Periksa lagi',
       anadir: 'Tambahkan OmniRoute sebagai penyedia',
       anadido: 'OmniRoute sudah ada di daftar penyedia Anda.',
@@ -964,6 +960,35 @@ export const idExtra: TextosParciales = {
       cuando3: 'Jika memakai beberapa penyedia atau kuota gratis dan ingin satu alamat: OmniRoute.',
       cuando4:
         'Jika tidak ingin apa pun keluar dari komputer Anda: gunakan model lokal di tab lainnya.',
+      omni: {
+        paso1: '1. Instal',
+        paso2: '2. Mulai',
+        paso3: '3. Buat kunci di panelnya',
+        paso4: '4. Tambahkan sebagai penyedia',
+        iniciar: 'Mulai OmniRoute',
+        iniciarAyuda:
+          'WolfCore Dev menjalankannya di latar belakang hanya di 127.0.0.1 (tidak terlihat dari komputer lain) dan menghentikannya saat aplikasi ditutup.',
+        arrancando: 'Memulai OmniRoute… Pertama kali bisa memakan waktu hingga satu menit.',
+        detener: 'Hentikan',
+        gestionado: 'Berjalan: dimulai oleh WolfCore Dev di {host}:{puerto}.',
+        ajeno:
+          'Ada sesuatu yang merespons di {host}:{puerto} dan tidak dimulai oleh WolfCore Dev (tidak bisa dihentikan dari sini). Jika itu OmniRoute Anda, lanjutkan ke langkah 3.',
+        terminal: 'Buka terminal dengan perintahnya',
+        comandoAyuda: 'Atau mulai sendiri di terminal (tombol ini sudah mengikatnya ke 127.0.0.1):',
+        errorProceso: 'OmniRoute berhenti saat dimulai. Periksa baris terakhir lognya.',
+        registro: 'Log OmniRoute (baris terakhir)',
+        sinAtar: 'Tidak bisa dikaitkan dengan penutupan WolfCore Dev: hentikan sebelum keluar.',
+        panel: 'Buka panel OmniRoute',
+        panelAyuda:
+          'Di panel, buka “Endpoints”, buat kunci API, lalu salin. Pertama kali Anda akan diminta membuat kata sandi akses.',
+        clave: 'Kunci API OmniRoute (opsional)',
+        claveAyuda:
+          'Disimpan terenkripsi di komputer ini seperti kunci lainnya dan tidak ditampilkan lagi. Biarkan kosong jika OmniRoute Anda tidak memerlukan kunci.',
+        anadirProbar: 'Tambahkan dan uji koneksi',
+        guardarProbar: 'Simpan kunci dan uji',
+        sigueSinResponder: 'Diperiksa: masih tidak merespons di {host}:{puerto}.',
+        responde: 'Diperiksa: ada sesuatu yang merespons di {host}:{puerto}.',
+      },
       documentacion: 'Dokumentasi',
     },
   },

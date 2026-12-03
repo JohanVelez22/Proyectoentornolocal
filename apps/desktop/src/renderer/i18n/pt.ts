@@ -1296,6 +1296,16 @@ export const pt: Textos = {
       'ia.env_versionado_desconocido':
         'Não foi possível verificar se o Git já acompanha o .env deste projeto: confirme à parte que quer gravar a chave.',
       'ia.proveedor_no_existe': 'O provedor de IA não existe mais.',
+      'ia.omniroute_sin_confirmar': 'Confirme a ação no OmniRoute antes de continuar.',
+      'ia.omniroute_no_instalado':
+        'O OmniRoute não está instalado no npm global. Instale-o com “npm install -g omniroute”.',
+      'ia.omniroute_sin_node':
+        'Não foi encontrado Node para executar o OmniRoute. Instale o Node em Serviços ou no seu sistema.',
+      'ia.omniroute_ya_escucha':
+        'Já há algo escutando em 127.0.0.1:{puerto}: outro OmniRoute não é iniciado. Se for o seu, você já pode usá-lo.',
+      'ia.omniroute_no_gestionado':
+        'Este OmniRoute não foi iniciado pelo WolfCore Dev: pare-o onde você o iniciou.',
+      'ia.omniroute_fallo': 'Não foi possível iniciar o OmniRoute: {detalle}',
       'ia.url_cambia_con_clave':
         'O provedor tem uma chave salva: confirme que quer enviá-la para a nova URL.',
       'ia.mensaje_sin_confirmar':
@@ -3622,10 +3632,6 @@ export const pt: Textos = {
       instalado: 'Instalado (versão {version}).',
       instaladoSinVersion: 'Instalado.',
       noInstalado: 'Não foi encontrado instalado. Para instalá-lo, execute isto em um terminal:',
-      enMarcha:
-        'Há algo a escutar em 127.0.0.1:20128. O WolfCore Dev não pode garantir que seja o OmniRoute: se for, já pode adicioná-lo como provedor.',
-      apagado:
-        'Não está em execução. O WolfCore Dev não o inicia: inicie-o você e clique em «Verificar de novo».',
       comprobar: 'Verificar de novo',
       anadir: 'Adicionar o OmniRoute como provedor',
       anadido: 'O OmniRoute já está na sua lista de provedores.',
@@ -3636,6 +3642,35 @@ export const pt: Textos = {
       cuando2: 'Se já tem conta na NVIDIA ou quer os modelos dela: NVIDIA.',
       cuando3: 'Se usa vários provedores ou cotas gratuitas e quer um só endereço: OmniRoute.',
       cuando4: 'Se não quer que nada saia do seu computador: use os modelos locais, na outra aba.',
+      omni: {
+        paso1: '1. Instalar',
+        paso2: '2. Iniciar',
+        paso3: '3. Criar uma chave no painel',
+        paso4: '4. Adicioná-lo como provedor',
+        iniciar: 'Iniciar OmniRoute',
+        iniciarAyuda:
+          'O WolfCore Dev o inicia em segundo plano apenas em 127.0.0.1 (não é visível de outros computadores) e o encerra ao fechar o app.',
+        arrancando: 'Iniciando o OmniRoute… Na primeira vez pode levar até um minuto.',
+        detener: 'Parar',
+        gestionado: 'Em execução: iniciado pelo WolfCore Dev em {host}:{puerto}.',
+        ajeno:
+          'Algo responde em {host}:{puerto} e não foi iniciado pelo WolfCore Dev (não pode ser parado daqui). Se for o seu OmniRoute, siga para o passo 3.',
+        terminal: 'Abrir terminal com o comando',
+        comandoAyuda: 'Ou inicie-o você mesmo em um terminal (o botão já o vincula a 127.0.0.1):',
+        errorProceso: 'O OmniRoute parou ao iniciar. Confira as últimas linhas do registro.',
+        registro: 'Registro do OmniRoute (últimas linhas)',
+        sinAtar: 'Não foi possível vinculá-lo ao fechamento do WolfCore Dev: pare-o antes de sair.',
+        panel: 'Abrir painel do OmniRoute',
+        panelAyuda:
+          'No painel, vá em “Endpoints”, crie uma chave de API e copie-a. Na primeira vez ele pedirá para criar uma senha de acesso.',
+        clave: 'Chave de API do OmniRoute (opcional)',
+        claveAyuda:
+          'É guardada criptografada neste computador, como as outras chaves, e não é exibida novamente. Deixe vazio se o seu OmniRoute não exigir chave.',
+        anadirProbar: 'Adicionar e testar a conexão',
+        guardarProbar: 'Salvar chave e testar',
+        sigueSinResponder: 'Verificado: continua sem responder em {host}:{puerto}.',
+        responde: 'Verificado: há algo respondendo em {host}:{puerto}.',
+      },
       documentacion: 'Documentação',
     },
     descripcion:

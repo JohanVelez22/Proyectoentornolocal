@@ -634,6 +634,16 @@ export const hi: TextosParciales = {
       'ia.env_versionado_desconocido':
         'यह जांच नहीं की जा सकी कि git पहले से इस प्रोजेक्ट की .env फ़ाइल को ट्रैक कर रहा है या नहीं: अलग से पुष्टि करें कि आप कुंजी लिखना चाहते हैं।',
       'ia.proveedor_no_existe': 'AI प्रदाता अब मौजूद नहीं है।',
+      'ia.omniroute_sin_confirmar': 'आगे बढ़ने से पहले OmniRoute की कार्रवाई की पुष्टि करें।',
+      'ia.omniroute_no_instalado':
+        'OmniRoute वैश्विक npm में इंस्टॉल नहीं है। इसे “npm install -g omniroute” से इंस्टॉल करें।',
+      'ia.omniroute_sin_node':
+        'OmniRoute चलाने के लिए Node नहीं मिला। सेवाओं से या अपने सिस्टम पर Node इंस्टॉल करें।',
+      'ia.omniroute_ya_escucha':
+        '127.0.0.1:{puerto} पर पहले से कुछ सुन रहा है: दूसरा OmniRoute शुरू नहीं किया जाता। यदि वह आपका है, तो आप उसे अभी उपयोग कर सकते हैं।',
+      'ia.omniroute_no_gestionado':
+        'यह OmniRoute WolfCore Dev ने शुरू नहीं किया: इसे वहीं से रोकें जहाँ से शुरू किया था।',
+      'ia.omniroute_fallo': 'OmniRoute शुरू नहीं हो सका: {detalle}',
       'ia.url_cambia_con_clave':
         'प्रदाता के पास एक सहेजी गई कुंजी है: पुष्टि करें कि आप इसे नए URL पर भेजना चाहते हैं।',
       'ia.mensaje_sin_confirmar': 'परीक्षण संदेश भेजने की पुष्टि करें (इससे आपके खाते के टोकन खर्च होते हैं)।',

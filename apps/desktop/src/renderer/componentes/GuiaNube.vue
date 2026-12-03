@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { NAlert, NButton, NSpin } from 'naive-ui';
-import { computed, onMounted, ref } from 'vue';
+import { NAlert, NButton, NInput, NSpin } from 'naive-ui';
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import type { EstadoOmniRoute, ProveedorIaPublico } from '../../shared/api';
 import { api } from '../api';
 import { useAccion } from '../composables/useAccion';
@@ -17,69 +17,169 @@ import TextoLargo from './TextoLargo.vue';
 
 /**
  * Guía para quien empieza con la IA en la nube (G1b): qué es un proveedor y una API key, tres
- * caminos (OpenRouter, NVIDIA y OmniRoute) y cuándo conviene cada uno. De OmniRoute solo se LEE si
- * está instalado y si escucha en 127.0.0.1:20128; nunca se arranca, instala ni configura desde
- * aquí. «Añadir OmniRoute» solo guarda un proveedor con esa URL local, sin clave.
+ * caminos (OpenRouter, NVIDIA y OmniRoute) y cuándo conviene cada uno.
+ *
+ * OmniRoute va en cuatro pasos (instalar → iniciar → crear la clave en su panel → añadirlo como
+ * proveedor) y solo se enseña lo que toca según su estado. «Iniciar» lo arranca WolfCore Dev como
+ * proceso propio, solo en 127.0.0.1; «Detener» solo existe para ese proceso. La clave, si la hay,
+ * entra por `guardarClave` (cifrada, como las demás) y nunca se guarda en este componente.
  */
 const props = defineProps<{ proveedores: ProveedorIaPublico[] | null }>();
-const emit = defineEmits<{
-  plantilla: [nombre: string];
-  anadido: [proveedor: ProveedorIaPublico];
-}>();
+const emit = defineEmits<{ plantilla: [nombre: string] }>();
 
 const t = textos.ia.guia;
+const to = textos.ia.guia.omni;
+const tt = textos.ia.tarjeta;
 const ia = useIa();
 const { ejecutar, ocupado } = useAccion();
 
 const estado = ref<EstadoOmniRoute | null>(null);
 const comprobando = ref(false);
 const fallo = ref(false);
+/** Resultado visible de «Volver a comprobar» (nunca parece que no hizo nada). */
+const resultado = ref<{ ok: boolean; texto: string } | null>(null);
+/** Re-sondeo breve tras «Iniciar»: hasta que responda, falle o pase el plazo. */
+const esperando = ref(false);
+const clave = ref('');
 
-async function comprobar(): Promise<void> {
-  comprobando.value = true;
-  fallo.value = false;
+const destino = computed(() => ({
+  host: estado.value?.host ?? '127.0.0.1',
+  puerto: estado.value?.puerto ?? 20128,
+}));
+
+async function leer(): Promise<EstadoOmniRoute | null> {
   try {
-    estado.value = await api().ia.detectarOmniRoute();
+    const e = await api().ia.detectarOmniRoute();
+    estado.value = e;
+    fallo.value = false;
+    return e;
   } catch {
-    estado.value = null;
     fallo.value = true;
+    return null;
+  }
+}
+
+async function comprobar(manual = false): Promise<void> {
+  comprobando.value = true;
+  if (manual) resultado.value = null;
+  try {
+    const e = await leer();
+    if (manual && e) {
+      resultado.value = {
+        ok: e.escuchando,
+        texto: rellenar(e.escuchando ? to.responde : to.sigueSinResponder, destino.value),
+      };
+    }
   } finally {
     comprobando.value = false;
   }
 }
 onMounted(() => void comprobar());
 
-const yaAnadido = computed(() =>
-  (props.proveedores ?? []).some(
-    (p) => p.tipo === 'compatible' && (p.urlBase ?? '').replace(/\/+$/, '') === URL_BASE_OMNIROUTE,
-  ),
-);
-/** Se ofrece añadirlo si se ve en el equipo (instalado o respondiendo) y aún no está en la lista. */
-const puedeAnadir = computed(
-  () => !!estado.value && (estado.value.instalado || estado.value.escuchando) && !yaAnadido.value,
-);
+let vivo = true;
+onBeforeUnmount(() => {
+  vivo = false;
+});
+const PAUSA_MS = 1500;
+const INTENTOS = 40;
+const pausa = (ms: number): Promise<void> => new Promise((r) => setTimeout(r, ms));
+
+/** Tras arrancarlo, vuelve a mirar cada 1,5 s (≈1 min como mucho) hasta que responda o falle. */
+async function esperarArranque(): Promise<void> {
+  esperando.value = true;
+  try {
+    for (let i = 0; i < INTENTOS && vivo; i++) {
+      await pausa(PAUSA_MS);
+      if (!vivo) return;
+      const e = await leer();
+      if (!e || e.escuchando || e.proceso === 'error' || e.proceso === 'apagado') break;
+    }
+  } finally {
+    esperando.value = false;
+  }
+  const e = estado.value;
+  if (e && vivo) {
+    resultado.value = {
+      ok: e.escuchando,
+      texto: rellenar(e.escuchando ? to.responde : to.sigueSinResponder, destino.value),
+    };
+  }
+}
+
+async function iniciar(): Promise<void> {
+  resultado.value = null;
+  const e = await ejecutar('omniroute-iniciar', () => api().ia.iniciarOmniRoute(true));
+  if (!e) return;
+  estado.value = e;
+  if (!e.escuchando) await esperarArranque();
+}
+
+async function detener(): Promise<void> {
+  resultado.value = null;
+  const e = await ejecutar('omniroute-detener', () => api().ia.detenerOmniRoute(true));
+  if (e) estado.value = e;
+}
+
+function abrirTerminal(): void {
+  void ejecutar('omniroute-terminal', () => api().ia.terminalOmniRoute(true));
+}
 
 /** Abre la documentación en el navegador externo (el mismo camino que otros enlaces). */
 function abrirDocumentacion(): void {
   void ejecutar('omniroute-doc', () => api().sistema.abrirUrl(DOC_OMNIROUTE));
 }
 
-async function anadir(): Promise<void> {
-  const existentes = (props.proveedores ?? []).map((p) => p.id);
-  const id = idDeNombre('OmniRoute', 'compatible', existentes);
-  const ok = await ejecutar('omniroute-anadir', async () => {
-    await ia.guardarProveedor({
-      id,
-      tipo: 'compatible',
-      nombre: 'OmniRoute',
-      urlBase: URL_BASE_OMNIROUTE,
-      modelo: null,
-    });
-    return true;
+function abrirPanel(): void {
+  const url = estado.value?.urlClaves ?? estado.value?.urlPanel;
+  if (url) void ejecutar('omniroute-panel', () => api().sistema.abrirUrl(url));
+}
+
+const instalado = computed(() => estado.value?.instalado === true);
+const escuchando = computed(() => estado.value?.escuchando === true);
+const gestionado = computed(() => estado.value?.gestionado === true);
+const errorProceso = computed(() => estado.value?.proceso === 'error');
+const registro = computed(() => estado.value?.registro ?? []);
+const arrancando = computed(
+  () => esperando.value || ocupado('omniroute-iniciar') || estado.value?.proceso === 'iniciando',
+);
+
+/** El proveedor OmniRoute ya guardado (misma URL local), si existe. */
+const proveedorOmni = computed(() =>
+  (props.proveedores ?? []).find(
+    (p) => p.tipo === 'compatible' && (p.urlBase ?? '').replace(/\/+$/, '') === URL_BASE_OMNIROUTE,
+  ),
+);
+const prueba = computed(() =>
+  proveedorOmni.value ? ia.pruebas[proveedorOmni.value.id] : undefined,
+);
+
+/**
+ * Paso 4: crea el proveedor si falta, guarda la clave (si se escribió) por el camino cifrado de
+ * siempre y prueba la conexión listando modelos. La clave se borra del campo enseguida.
+ */
+async function anadirYProbar(): Promise<void> {
+  const textoClave = clave.value.trim();
+  const id = await ejecutar('omniroute-anadir', async () => {
+    let id = proveedorOmni.value?.id;
+    if (!id) {
+      id = idDeNombre(
+        'OmniRoute',
+        'compatible',
+        (props.proveedores ?? []).map((p) => p.id),
+      );
+      await ia.guardarProveedor({
+        id,
+        tipo: 'compatible',
+        nombre: 'OmniRoute',
+        urlBase: URL_BASE_OMNIROUTE,
+        modelo: null,
+      });
+    }
+    if (textoClave) await ia.guardarClave(id, textoClave);
+    return id;
   });
-  if (!ok) return;
-  const creado = ia.proveedores?.find((p) => p.id === id);
-  if (creado) emit('anadido', creado);
+  clave.value = '';
+  if (id) await ia.probarConexion(id);
 }
 </script>
 
@@ -110,15 +210,22 @@ async function anadir(): Promise<void> {
         </div>
       </article>
 
-      <article class="opcion" data-testid="guia-omniroute">
+      <article class="opcion opcion-omni" data-testid="guia-omniroute">
         <h4>OmniRoute</h4>
         <p>{{ t.omniroute }}</p>
-        <div class="estado" role="status" aria-live="polite">
-          <span v-if="comprobando" class="herr-tenue"
-            ><NSpin :size="12" /> {{ t.comprobando }}</span
-          >
-          <template v-else-if="estado">
-            <p v-if="estado.instalado" class="ok">
+
+        <p v-if="comprobando && !estado" class="herr-tenue" role="status">
+          <NSpin :size="12" /> {{ t.comprobando }}
+        </p>
+        <NAlert v-else-if="fallo && !estado" type="warning" :bordered="false" :show-icon="false">{{
+          textos.ia.nube.errorLista
+        }}</NAlert>
+
+        <ol v-if="estado" class="pasos">
+          <!-- 1. Instalar -->
+          <li class="paso" :class="{ hecho: instalado }" data-testid="omniroute-paso-1">
+            <strong>{{ to.paso1 }}</strong>
+            <p v-if="instalado" class="ok">
               {{
                 estado.version
                   ? rellenar(t.instalado, { version: estado.version })
@@ -129,30 +236,153 @@ async function anadir(): Promise<void> {
               <p>{{ t.noInstalado }}</p>
               <TextoLargo :texto="COMANDO_INSTALAR_OMNIROUTE" mono />
             </template>
-            <p :class="estado.escuchando ? 'ok' : 'tenue'">
-              {{ estado.escuchando ? t.enMarcha : t.apagado }}
-            </p>
-          </template>
-          <NAlert v-else-if="fallo" type="warning" :bordered="false" :show-icon="false">{{
-            textos.ia.nube.errorLista
-          }}</NAlert>
-        </div>
-        <div class="acciones">
-          <NButton
-            v-if="puedeAnadir"
-            size="small"
-            type="primary"
-            secondary
-            :loading="ocupado('omniroute-anadir')"
-            data-testid="omniroute-anadir"
-            @click="anadir"
-            >{{ t.anadir }}</NButton
+          </li>
+
+          <!-- 2. Iniciar -->
+          <li
+            v-if="instalado || escuchando"
+            class="paso"
+            :class="{ hecho: escuchando }"
+            data-testid="omniroute-paso-2"
           >
-          <span v-else-if="yaAnadido" class="herr-tenue">{{ t.anadido }}</span>
+            <strong>{{ to.paso2 }}</strong>
+            <p v-if="escuchando && gestionado" class="ok">{{ rellenar(to.gestionado, destino) }}</p>
+            <p v-else-if="escuchando" class="ok">{{ rellenar(to.ajeno, destino) }}</p>
+            <p v-else-if="arrancando" class="herr-tenue" role="status">
+              <NSpin :size="12" /> {{ to.arrancando }}
+            </p>
+            <template v-else>
+              <p>{{ to.iniciarAyuda }}</p>
+            </template>
+            <NAlert
+              v-if="errorProceso && !escuchando"
+              type="error"
+              :bordered="false"
+              :show-icon="false"
+              data-testid="omniroute-error"
+              >{{ to.errorProceso }}</NAlert
+            >
+            <NAlert v-if="estado.sinAtar" type="warning" :bordered="false" :show-icon="false">{{
+              to.sinAtar
+            }}</NAlert>
+            <div class="acciones">
+              <NButton
+                v-if="instalado && !escuchando"
+                size="small"
+                type="primary"
+                :loading="arrancando"
+                :disabled="arrancando"
+                data-testid="omniroute-iniciar"
+                @click="iniciar"
+                >{{ to.iniciar }}</NButton
+              >
+              <NButton
+                v-if="gestionado"
+                size="small"
+                secondary
+                :loading="ocupado('omniroute-detener')"
+                data-testid="omniroute-detener"
+                @click="detener"
+                >{{ to.detener }}</NButton
+              >
+              <NButton
+                v-if="instalado && !escuchando && !gestionado"
+                size="small"
+                secondary
+                :loading="ocupado('omniroute-terminal')"
+                data-testid="omniroute-terminal"
+                @click="abrirTerminal"
+                >{{ to.terminal }}</NButton
+              >
+            </div>
+            <template v-if="instalado && !escuchando && !gestionado">
+              <small class="herr-tenue">{{ to.comandoAyuda }}</small>
+              <TextoLargo v-if="estado.comando" :texto="estado.comando" mono />
+            </template>
+            <details v-if="registro.length" class="registro" :open="errorProceso">
+              <summary>{{ to.registro }}</summary>
+              <pre data-testid="omniroute-registro">{{ registro.join('\n') }}</pre>
+            </details>
+          </li>
+
+          <!-- 3. Crear la clave en su panel -->
+          <li v-if="escuchando" class="paso" data-testid="omniroute-paso-3">
+            <strong>{{ to.paso3 }}</strong>
+            <p>{{ to.panelAyuda }}</p>
+            <div class="acciones">
+              <NButton size="small" secondary data-testid="omniroute-panel" @click="abrirPanel">{{
+                to.panel
+              }}</NButton>
+            </div>
+          </li>
+
+          <!-- 4. Añadir como proveedor -->
+          <li
+            v-if="escuchando || proveedorOmni"
+            class="paso"
+            :class="{ hecho: prueba?.estado === 'ok' }"
+            data-testid="omniroute-paso-4"
+          >
+            <strong>{{ to.paso4 }}</strong>
+            <p v-if="proveedorOmni" class="herr-tenue">{{ t.anadido }}</p>
+            <label class="campo" for="omniroute-clave">{{ to.clave }}</label>
+            <NInput
+              v-model:value="clave"
+              type="password"
+              size="small"
+              show-password-on="click"
+              :input-props="{ spellcheck: false, autocomplete: 'off', id: 'omniroute-clave' }"
+              data-testid="omniroute-clave"
+            />
+            <small class="herr-tenue">{{ to.claveAyuda }}</small>
+            <div class="acciones">
+              <NButton
+                size="small"
+                type="primary"
+                secondary
+                :loading="ocupado('omniroute-anadir') || prueba?.estado === 'probando'"
+                data-testid="omniroute-anadir"
+                @click="anadirYProbar"
+                >{{
+                  !proveedorOmni
+                    ? to.anadirProbar
+                    : clave.trim()
+                      ? to.guardarProbar
+                      : tt.probarConexion
+                }}</NButton
+              >
+            </div>
+            <div v-if="prueba" class="resultado" role="status" data-testid="omniroute-prueba">
+              <NSpin v-if="prueba.estado === 'probando'" :size="12" :description="tt.probando" />
+              <span v-else-if="prueba.estado === 'ok'" class="ok">{{
+                tt.conectado(prueba.latenciaMs, prueba.modelos.length)
+              }}</span>
+              <span v-else class="error">{{ prueba.error }}</span>
+            </div>
+          </li>
+        </ol>
+
+        <p
+          v-if="resultado"
+          :class="resultado.ok ? 'ok' : 'aviso'"
+          role="status"
+          aria-live="polite"
+          data-testid="omniroute-resultado"
+        >
+          {{ resultado.texto }}
+        </p>
+
+        <div class="acciones">
           <!-- Con fondo, como «Usar esta plantilla»: se ve que es un botón. -->
-          <NButton size="small" secondary :disabled="comprobando" @click="comprobar">{{
-            t.comprobar
-          }}</NButton>
+          <NButton
+            size="small"
+            secondary
+            :loading="comprobando"
+            :disabled="comprobando"
+            data-testid="omniroute-comprobar"
+            @click="comprobar(true)"
+            >{{ t.comprobar }}</NButton
+          >
           <a :href="DOC_OMNIROUTE" @click.prevent="abrirDocumentacion">{{ t.documentacion }}</a>
         </div>
       </article>
@@ -203,22 +433,67 @@ async function anadir(): Promise<void> {
   border: 1px solid rgba(128, 128, 128, 0.25);
   border-radius: var(--wc-radio-sm);
 }
-.estado {
+/* Los pasos de OmniRoute necesitan más ancho que las otras dos opciones. */
+.opcion-omni {
+  grid-column: 1 / -1;
+}
+.pasos {
   display: flex;
   flex-direction: column;
-  gap: var(--wc-esp-1);
+  gap: var(--wc-esp-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.paso {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wc-esp-2);
+  padding-inline-start: var(--wc-esp-3);
+  border-inline-start: 2px solid rgba(128, 128, 128, 0.3);
+}
+.paso.hecho {
+  border-inline-start-color: var(--texto-ok);
+}
+.campo {
+  font-weight: 600;
+}
+.registro summary {
+  cursor: pointer;
+}
+.registro pre {
+  max-height: 180px;
+  margin: var(--wc-esp-1) 0 0;
+  padding: var(--wc-esp-2);
+  overflow: auto;
+  border-radius: var(--wc-radio-sm);
+  background: rgba(128, 128, 128, 0.08);
+  font-family: var(--fuente-mono);
+  font-size: var(--wc-texto-xs);
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+.resultado {
+  display: flex;
+  align-items: center;
+  gap: var(--wc-esp-2);
 }
 .ok {
   color: var(--texto-ok);
 }
-.tenue {
-  opacity: 0.85;
+.error {
+  color: var(--texto-error);
+}
+.aviso {
+  color: var(--texto-aviso, inherit);
 }
 .acciones {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--wc-esp-2);
+}
+.opcion > .acciones:last-child {
   margin-top: auto;
 }
 .acciones a {

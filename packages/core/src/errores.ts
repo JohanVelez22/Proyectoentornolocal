@@ -856,6 +856,13 @@ export const PARAMETROS_ERROR = {
   'ia.env_versionado': [],
   'ia.env_versionado_desconocido': [],
   'ia.proveedor_no_existe': [],
+  // OmniRoute gestionado por WolfCore Dev (solo el proceso que arrancó la app)
+  'ia.omniroute_sin_confirmar': [],
+  'ia.omniroute_no_instalado': [],
+  'ia.omniroute_sin_node': [],
+  'ia.omniroute_ya_escucha': ['puerto'],
+  'ia.omniroute_no_gestionado': [],
+  'ia.omniroute_fallo': ['detalle'],
   'ia.url_cambia_con_clave': [],
   'ia.mensaje_sin_confirmar': [],
   'ia.clave_ilegible': [],

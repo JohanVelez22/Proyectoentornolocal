@@ -970,10 +970,6 @@ export const jaExtra: TextosParciales = {
       instaladoSinVersion: 'インストール済み。',
       noInstalado:
         'インストールが見つかりませんでした。インストールするには、ターミナルで次を実行してください:',
-      enMarcha:
-        '127.0.0.1:20128 で何かが待ち受けています。WolfCore Dev はそれが OmniRoute であると断定できません。OmniRoute であれば、プロバイダーとして追加できます。',
-      apagado:
-        '動作していません。WolfCore Dev は起動しません。ご自身で起動して「再確認」を押してください。',
       comprobar: '再確認',
       anadir: 'OmniRoute をプロバイダーとして追加',
       anadido: 'OmniRoute はすでにプロバイダー一覧にあります。',
@@ -985,6 +981,36 @@ export const jaExtra: TextosParciales = {
       cuando3:
         '複数のプロバイダーや無料枠を使っていて、1 つのアドレスにまとめたいなら: OmniRoute。',
       cuando4: '何も外に出したくない場合は、もう一方のタブにあるローカルモデルを使ってください。',
+      omni: {
+        paso1: '1. インストール',
+        paso2: '2. 起動',
+        paso3: '3. パネルでキーを作成',
+        paso4: '4. プロバイダーとして追加',
+        iniciar: 'OmniRoute を起動',
+        iniciarAyuda:
+          'WolfCore Dev がバックグラウンドで 127.0.0.1 のみに起動し（他のコンピューターからは見えません）、アプリを閉じると停止します。',
+        arrancando: 'OmniRoute を起動しています… 初回は最大 1 分ほどかかることがあります。',
+        detener: '停止',
+        gestionado: '実行中: WolfCore Dev が {host}:{puerto} で起動しました。',
+        ajeno:
+          '{host}:{puerto} で何かが応答していますが、WolfCore Dev が起動したものではありません（ここからは停止できません）。ご自身の OmniRoute であれば、手順 3 に進んでください。',
+        terminal: 'コマンド付きでターミナルを開く',
+        comandoAyuda:
+          'または、ご自身でターミナルから起動してください（ボタンはすでに 127.0.0.1 に限定します）:',
+        errorProceso: 'OmniRoute は起動中に停止しました。ログの最後の行を確認してください。',
+        registro: 'OmniRoute のログ（最後の行）',
+        sinAtar: 'WolfCore Dev の終了と連動できませんでした。終了する前に停止してください。',
+        panel: 'OmniRoute のパネルを開く',
+        panelAyuda:
+          'パネルで「Endpoints」を開き、API キーを作成してコピーしてください。初回はアクセス用パスワードの作成を求められます。',
+        clave: 'OmniRoute の API キー（任意）',
+        claveAyuda:
+          '他のキーと同じくこのコンピューターに暗号化して保存され、再表示されません。OmniRoute がキーを必要としない場合は空欄のままにしてください。',
+        anadirProbar: '追加して接続をテスト',
+        guardarProbar: 'キーを保存してテスト',
+        sigueSinResponder: '確認しました: {host}:{puerto} はまだ応答しません。',
+        responde: '確認しました: {host}:{puerto} で何かが応答しています。',
+      },
       documentacion: 'ドキュメント',
     },
     pestanas: {

@@ -696,6 +696,16 @@ export const it: TextosParciales = {
       'ia.env_versionado_desconocido':
         'Impossibile verificare se git traccia già il file .env di questo progetto: confermi separatamente di voler scrivere la chiave.',
       'ia.proveedor_no_existe': 'Il provider IA non esiste più.',
+      'ia.omniroute_sin_confirmar': 'Conferma l’azione su OmniRoute prima di continuare.',
+      'ia.omniroute_no_instalado':
+        'OmniRoute non è installato nell’npm globale. Installalo con «npm install -g omniroute».',
+      'ia.omniroute_sin_node':
+        'Nessun Node trovato per eseguire OmniRoute. Installa Node da Servizi o nel sistema.',
+      'ia.omniroute_ya_escucha':
+        'Qualcosa è già in ascolto su 127.0.0.1:{puerto}: non viene avviato un altro OmniRoute. Se è il tuo, puoi già usarlo.',
+      'ia.omniroute_no_gestionado':
+        'Questo OmniRoute non è stato avviato da WolfCore Dev: arrestalo da dove l’hai avviato.',
+      'ia.omniroute_fallo': 'Impossibile avviare OmniRoute: {detalle}',
       'ia.url_cambia_con_clave':
         'Il provider ha una chiave salvata: confermi di volerla inviare al nuovo URL.',
       'ia.mensaje_sin_confirmar':

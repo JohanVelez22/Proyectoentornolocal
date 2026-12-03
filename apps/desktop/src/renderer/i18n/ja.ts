@@ -699,6 +699,16 @@ export const ja: TextosParciales = {
       'ia.env_versionado_desconocido':
         'このプロジェクトの .env が Git で追跡されているか確認できませんでした。キーを書き込むことを別途確認してください。',
       'ia.proveedor_no_existe': 'この AI プロバイダーはすでに存在しません。',
+      'ia.omniroute_sin_confirmar': '続行する前に OmniRoute の操作を確認してください。',
+      'ia.omniroute_no_instalado':
+        'グローバル npm に OmniRoute がインストールされていません。「npm install -g omniroute」でインストールしてください。',
+      'ia.omniroute_sin_node':
+        'OmniRoute を実行する Node が見つかりません。サービスまたはシステムに Node をインストールしてください。',
+      'ia.omniroute_ya_escucha':
+        '127.0.0.1:{puerto} ですでに何かが待ち受けています。別の OmniRoute は起動しません。ご自身のものであれば、そのまま使えます。',
+      'ia.omniroute_no_gestionado':
+        'この OmniRoute は WolfCore Dev が起動したものではありません。起動した場所で停止してください。',
+      'ia.omniroute_fallo': 'OmniRoute を起動できませんでした: {detalle}',
       'ia.url_cambia_con_clave':
         'プロバイダーには保存済みのキーがあります。新しい URL へ送信してよいか確認してください。',
       'ia.mensaje_sin_confirmar':

@@ -269,6 +269,7 @@ const claseLinea = (tipo: 'igual' | 'mas' | 'menos' | 'omitido'): string =>
           v-if="pedido.vista.avisos.includes('comentarios_perdidos')"
           type="warning"
           :show-icon="false"
+          class="aviso-diff"
         >
           {{ t.comentarios }}
         </NAlert>
@@ -276,6 +277,7 @@ const claseLinea = (tipo: 'igual' | 'mas' | 'menos' | 'omitido'): string =>
           v-if="pedido.vista.avisos.includes('finales_mezclados')"
           type="warning"
           :show-icon="false"
+          class="aviso-diff"
         >
           {{ t.finalesMezclados }}
         </NAlert>
@@ -362,6 +364,9 @@ const claseLinea = (tipo: 'igual' | 'mas' | 'menos' | 'omitido'): string =>
   font-family: var(--fuente-mono);
   font-size: 12px;
   word-break: break-all;
+}
+.aviso-diff {
+  margin-top: var(--wc-esp-3);
 }
 .diff {
   padding: 8px 0;

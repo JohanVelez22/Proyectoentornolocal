@@ -1711,6 +1711,12 @@ export interface ApiEntorno {
      * escucha en 127.0.0.1:20128. Nunca lo arranca ni lo instala.
      */
     detectarOmniRoute(): Promise<EstadoOmniRoute>;
+    /** Arranca OmniRoute como proceso propio de WolfCore Dev (127.0.0.1). */
+    iniciarOmniRoute(confirmado: true): Promise<EstadoOmniRoute>;
+    /** Detiene solo el OmniRoute que arrancó WolfCore Dev. */
+    detenerOmniRoute(confirmado: true): Promise<EstadoOmniRoute>;
+    /** Abre una terminal visible con el comando de OmniRoute (ligado a 127.0.0.1). */
+    terminalOmniRoute(confirmado: true): Promise<void>;
     /* ── IA en la nube (la clave nunca vuelve a la interfaz) ── */
     proveedores(): Promise<ProveedorIaPublico[]>;
     /**
@@ -3563,6 +3569,9 @@ export const RUTAS_IPC = [
   'ia.lmStudioEstado',
   'ia.lmStudioProveedor',
   'ia.detectarOmniRoute',
+  'ia.iniciarOmniRoute',
+  'ia.detenerOmniRoute',
+  'ia.terminalOmniRoute',
   'ia.proveedores',
   'ia.guardarProveedor',
   'ia.borrarProveedor',

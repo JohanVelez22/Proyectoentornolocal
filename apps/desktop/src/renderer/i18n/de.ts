@@ -720,6 +720,16 @@ export const de: TextosParciales = {
       'ia.env_versionado_desconocido':
         'Es konnte nicht geprüft werden, ob Git die .env dieses Projekts verfolgt: Bestätigen Sie separat das Schreiben des Schlüssels.',
       'ia.proveedor_no_existe': 'Der KI-Anbieter existiert nicht mehr.',
+      'ia.omniroute_sin_confirmar': 'Bestätigen Sie die OmniRoute-Aktion, bevor Sie fortfahren.',
+      'ia.omniroute_no_instalado':
+        'OmniRoute ist im globalen npm nicht installiert. Installieren Sie es mit „npm install -g omniroute“.',
+      'ia.omniroute_sin_node':
+        'Es wurde kein Node gefunden, um OmniRoute auszuführen. Installieren Sie Node unter Dienste oder auf Ihrem System.',
+      'ia.omniroute_ya_escucha':
+        'Auf 127.0.0.1:{puerto} lauscht bereits etwas: Ein weiteres OmniRoute wird nicht gestartet. Falls es Ihres ist, können Sie es bereits nutzen.',
+      'ia.omniroute_no_gestionado':
+        'Dieses OmniRoute wurde nicht von WolfCore Dev gestartet: Beenden Sie es dort, wo Sie es gestartet haben.',
+      'ia.omniroute_fallo': 'OmniRoute konnte nicht gestartet werden: {detalle}',
       'ia.url_cambia_con_clave':
         'Der Anbieter hat einen gespeicherten Schlüssel: Bestätigen Sie, dass er an die neue URL gesendet werden darf.',
       'ia.mensaje_sin_confirmar':

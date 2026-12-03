@@ -565,11 +565,7 @@ const filasConexion = computed(() => [
     <!-- IA en la nube -->
     <template v-else-if="pestana === 'nube'">
       <p class="descripcion">{{ tn.descripcion }}</p>
-      <GuiaNube
-        :proveedores="ia.proveedores"
-        @plantilla="nuevoDesdePlantilla"
-        @anadido="editarProveedor"
-      />
+      <GuiaNube :proveedores="ia.proveedores" @plantilla="nuevoDesdePlantilla" />
       <section class="nube" :aria-busy="ia.proveedores === null">
         <header class="cabeza">
           <h2>{{ tn.nube.titulo }}</h2>
@@ -716,7 +712,13 @@ const filasConexion = computed(() => [
       </div>
 
       <!-- Qué cabe en su equipo -->
-      <NAlert v-if="compat" type="info" :show-icon="false" data-testid="ia-compat-sugerencia">
+      <NAlert
+        v-if="compat"
+        type="info"
+        :show-icon="false"
+        class="aviso-compat"
+        data-testid="ia-compat-sugerencia"
+      >
         <strong>{{ textoSugerencia(compat.sugerencia, tc) }}</strong>
         <br />
         <small>{{ tc.aviso }}</small>
@@ -1196,7 +1198,8 @@ const filasConexion = computed(() => [
   border: 1px dashed rgba(128, 128, 128, 0.35);
   margin-bottom: 16px;
 }
-.aviso-externo {
+.aviso-externo,
+.aviso-compat {
   margin-bottom: var(--wc-esp-4);
 }
 .apagado-icono {
