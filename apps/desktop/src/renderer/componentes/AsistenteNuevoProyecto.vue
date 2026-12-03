@@ -793,10 +793,20 @@ const titulosPaso = computed(() => [t.pasos.tipo, t.pasos.datos, t.pasos.resumen
             {{ t.acciones[errorCreacion.accion] }}
           </NButton>
         </NAlert>
-        <NAlert v-if="resultado?.sinUsuarioPropio" type="warning" :bordered="false">
+        <NAlert
+          v-if="resultado?.sinUsuarioPropio"
+          type="warning"
+          :bordered="false"
+          class="aviso-resultado"
+        >
           {{ t.progreso.sinUsuarioPropio }}
         </NAlert>
-        <NAlert v-if="resultado?.avisos.length" type="warning" :bordered="false">
+        <NAlert
+          v-if="resultado?.avisos.length"
+          type="warning"
+          :bordered="false"
+          class="aviso-resultado"
+        >
           <strong>{{ t.progreso.avisos }}</strong>
           <p v-for="(a, i) in resultado.avisos" :key="i">{{ a }}</p>
         </NAlert>
@@ -892,6 +902,9 @@ const titulosPaso = computed(() => [t.pasos.tipo, t.pasos.datos, t.pasos.resumen
   padding: 4px 8px;
   border-radius: 6px;
   background: rgba(128, 128, 128, 0.08);
+}
+.aviso-resultado {
+  margin-top: var(--wc-esp-3);
 }
 .error-creacion {
   margin-top: 12px;

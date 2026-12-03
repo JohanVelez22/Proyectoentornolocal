@@ -988,7 +988,7 @@ const claseMetodo = (m: string): string => `metodo-${m.toLowerCase()}`;
   min-width: 0;
 }
 .nota-aviso {
-  margin: 0;
+  margin: 0 0 var(--wc-esp-2);
   padding: var(--wc-esp-2) var(--wc-esp-3);
   border-radius: var(--wc-radio-sm);
   background: rgba(var(--acento-rgb), 0.08);

@@ -114,6 +114,9 @@ const lineas = computed(() =>
 code {
   font-family: var(--fuente-mono);
 }
+.huella + .huella {
+  margin-top: var(--wc-esp-3);
+}
 .huella p {
   margin: 6px 0;
   font-size: 12.5px;

@@ -990,6 +990,10 @@ const textoSinMotor = computed(() =>
   display: flex;
   gap: 6px;
 }
+/* Las instantáneas huérfanas van tras la tabla de bases o el aviso de motor apagado: nunca pegadas. */
+.huerfanas {
+  margin-top: var(--wc-esp-4);
+}
 .tabla-bloque {
   padding: 6px 16px 12px;
   border-radius: 12px;
