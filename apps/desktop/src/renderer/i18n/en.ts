@@ -1,6 +1,7 @@
 /** English UI texts. Same keys and same function signatures as es.ts (a test checks it). */
 import type { Textos } from './es';
 import { terminalRemotaEn } from './terminalRemota/en';
+import { piezasTerminalEn } from './piezasTerminal/en';
 import { topologiaEn } from './topologia/en';
 
 const plural = (n: number, one: string, many: string): string => `${n} ${n === 1 ? one : many}`;
@@ -106,6 +107,7 @@ export const en: Textos = {
     },
     codigos: {
       ...terminalRemotaEn.codigos,
+      ...piezasTerminalEn.codigos,
       'sitios.servidor_web_invalido': 'Choose Nginx or Apache.',
       'sitios.servidor_web_tipo':
         "This kind of project can't be served by Apache: only PHP and static sites.",
@@ -5660,6 +5662,7 @@ export const en: Textos = {
     },
     lista: {
       terminalRemota: terminalRemotaEn.lista,
+      utilidadesTerminal: piezasTerminalEn.lista,
       saludDiscos: {
         nombre: 'Disk health',
         descripcion: 'Status of each disk, its events and how the verdict is decided.',
@@ -11807,5 +11810,10 @@ export const en: Textos = {
       'The markers of the WolfCore Dev block are incomplete or repeated: fix them in the editor before adding or removing rules.',
   },
   terminalRemota: terminalRemotaEn.ui,
+  piezasTerminal: {
+    ui: piezasTerminalEn.ui,
+    piezas: piezasTerminalEn.piezas,
+    integraciones: piezasTerminalEn.integraciones,
+  },
   topologia: topologiaEn,
 };

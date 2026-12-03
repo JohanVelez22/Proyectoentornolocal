@@ -1,5 +1,6 @@
 import type { TextosParciales } from '../es';
 import { terminalRemotaIt } from '../terminalRemota/it';
+import { piezasTerminalIt } from '../piezasTerminal/it';
 import { topologiaIt } from '../topologia/it';
 
 /**
@@ -54,6 +55,7 @@ export const itExtra: TextosParciales = {
       'Se compare una finestra di autorizzazione di Windows, può annullarla: non fa più nulla.',
     codigos: {
       ...terminalRemotaIt.codigos,
+      ...piezasTerminalIt.codigos,
       'contenedores.compose_proyecto_ajeno':
         "Esistono già contenitori con il nome di questo progetto Compose avviati da un'altra cartella. Non viene toccato nulla, per non mescolare i progetti.",
       'contenedores.compose_proveedor':
@@ -2775,6 +2777,7 @@ export const itExtra: TextosParciales = {
     },
     lista: {
       terminalRemota: terminalRemotaIt.lista,
+      utilidadesTerminal: piezasTerminalIt.lista,
       saludDiscos: {
         nombre: 'Salute dei dischi',
         descripcion: 'Stato di ogni disco, i suoi eventi e come si decide il verdetto.',
@@ -6552,6 +6555,11 @@ export const itExtra: TextosParciales = {
       'I marcatori del blocco di WolfCore Dev sono incompleti o ripetuti: correggili nell’editor prima di aggiungere o rimuovere regole.',
   },
   terminalRemota: terminalRemotaIt.ui,
+  piezasTerminal: {
+    ui: piezasTerminalIt.ui,
+    piezas: piezasTerminalIt.piezas,
+    integraciones: piezasTerminalIt.integraciones,
+  },
   topologia: topologiaIt,
   primerosPasos: {
     titulo: 'Assistente per i primi passi',

@@ -62,6 +62,8 @@ export const LOGOS = {
   springboot: 'Springboot',
   wordpress: 'Wordpress',
   zig: 'Zig',
+  zsh: 'Zsh',
+  bash: 'Gnubash',
 };
 
 /** Carpeta de simple-icons vista desde la app: sube por los `node_modules`, como hace Node. */

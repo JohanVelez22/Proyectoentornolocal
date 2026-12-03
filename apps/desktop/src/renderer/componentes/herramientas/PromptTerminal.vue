@@ -26,6 +26,7 @@ import {
   type SistemaPrompt,
 } from '../../utilidades/guiaPrompts';
 import OhMyPosh from './OhMyPosh.vue';
+import PiezasTerminal from './PiezasTerminal.vue';
 import PromptWsl from './PromptWsl.vue';
 
 /**
@@ -210,6 +211,9 @@ function abrirSitio(url: string): void {
         </div>
       </component>
     </component>
+
+    <!-- Autocompletado, iconos e historial: sobre el equipo real (o una distribución de WSL). -->
+    <PiezasTerminal seccion="personalizar" />
 
     <section class="bloque-sel">
       <div class="herr-etiqueta">{{ t.oficial }}</div>

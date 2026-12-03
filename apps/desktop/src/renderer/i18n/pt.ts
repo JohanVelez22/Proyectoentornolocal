@@ -5,6 +5,7 @@
  */
 import type { Textos } from './es';
 import { terminalRemotaPt } from './terminalRemota/pt';
+import { piezasTerminalPt } from './piezasTerminal/pt';
 import { topologiaPt } from './topologia/pt';
 
 const plural = (n: number, uno: string, varios: string): string => `${n} ${n === 1 ? uno : varios}`;
@@ -110,6 +111,7 @@ export const pt: Textos = {
     },
     codigos: {
       ...terminalRemotaPt.codigos,
+      ...piezasTerminalPt.codigos,
       'sitios.servidor_web_invalido': 'Escolha Nginx ou Apache.',
       'sitios.servidor_web_tipo':
         'Este tipo de projeto não pode ser servido pelo Apache: só PHP e estáticos.',
@@ -5709,6 +5711,7 @@ export const pt: Textos = {
     },
     lista: {
       terminalRemota: terminalRemotaPt.lista,
+      utilidadesTerminal: piezasTerminalPt.lista,
       saludDiscos: {
         nombre: 'Saúde dos discos',
         descripcion: 'Estado de cada disco, seus eventos e como o veredito é decidido.',
@@ -11866,5 +11869,10 @@ export const pt: Textos = {
       'As marcas do bloco do WolfCore Dev estão incompletas ou repetidas: corrija-as no editor antes de adicionar ou remover regras.',
   },
   terminalRemota: terminalRemotaPt.ui,
+  piezasTerminal: {
+    ui: piezasTerminalPt.ui,
+    piezas: piezasTerminalPt.piezas,
+    integraciones: piezasTerminalPt.integraciones,
+  },
   topologia: topologiaPt,
 };

@@ -1,5 +1,6 @@
 import type { TextosParciales } from '../es';
 import { terminalRemotaJa } from '../terminalRemota/ja';
+import { piezasTerminalJa } from '../piezasTerminal/ja';
 import { topologiaJa } from '../topologia/ja';
 
 /**
@@ -50,6 +51,7 @@ export const jaExtra: TextosParciales = {
       'Windows の許可ウィンドウが表示された場合は、キャンセルしてください。もう何も実行されません。',
     codigos: {
       ...terminalRemotaJa.codigos,
+      ...piezasTerminalJa.codigos,
       'contenedores.compose_proyecto_ajeno':
         'このComposeプロジェクトと同じ名前のコンテナーが、別のフォルダーから起動されています。プロジェクトが混ざらないよう、何も変更しません。',
       'contenedores.compose_proveedor':
@@ -2741,6 +2743,7 @@ export const jaExtra: TextosParciales = {
     },
     lista: {
       terminalRemota: terminalRemotaJa.lista,
+      utilidadesTerminal: piezasTerminalJa.lista,
       saludDiscos: {
         nombre: 'ディスクの状態',
         descripcion: '各ディスクの状態、イベント、判定の仕組み。',
@@ -6467,6 +6470,11 @@ export const jaExtra: TextosParciales = {
       'WolfCore Dev ブロックのマーカーが不完全か重複しています。ルールを追加・削除する前にエディターで修正してください。',
   },
   terminalRemota: terminalRemotaJa.ui,
+  piezasTerminal: {
+    ui: piezasTerminalJa.ui,
+    piezas: piezasTerminalJa.piezas,
+    integraciones: piezasTerminalJa.integraciones,
+  },
   topologia: topologiaJa,
   primerosPasos: {
     titulo: 'はじめてのセットアップ',

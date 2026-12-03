@@ -1,5 +1,6 @@
 import type { TextosParciales } from '../es';
 import { terminalRemotaZh } from '../terminalRemota/zh';
+import { piezasTerminalZh } from '../piezasTerminal/zh';
 import { topologiaZh } from '../topologia/zh';
 
 /**
@@ -49,6 +50,7 @@ export const zhExtra: TextosParciales = {
     uacHuerfano: '如果出现 Windows 权限窗口，您可以将其取消：它已不会再执行任何操作。',
     codigos: {
       ...terminalRemotaZh.codigos,
+      ...piezasTerminalZh.codigos,
       'contenedores.compose_proyecto_ajeno':
         '已有同名的 Compose 项目容器是从另一个文件夹启动的。为避免混淆项目，不会做任何操作。',
       'contenedores.compose_proveedor':
@@ -2466,6 +2468,7 @@ export const zhExtra: TextosParciales = {
     },
     lista: {
       terminalRemota: terminalRemotaZh.lista,
+      utilidadesTerminal: piezasTerminalZh.lista,
       saludDiscos: { nombre: '磁盘健康', descripcion: '每个磁盘的状态、事件以及结论的判定方式。' },
       analizadorUrl: {
         nombre: 'URL 分析器',
@@ -5917,6 +5920,11 @@ export const zhExtra: TextosParciales = {
     ayudaRotas: 'WolfCore Dev 块的标记不完整或重复：请先在编辑器中修复，再添加或移除规则。',
   },
   terminalRemota: terminalRemotaZh.ui,
+  piezasTerminal: {
+    ui: piezasTerminalZh.ui,
+    piezas: piezasTerminalZh.piezas,
+    integraciones: piezasTerminalZh.integraciones,
+  },
   topologia: topologiaZh,
   primerosPasos: {
     titulo: '新手引导',

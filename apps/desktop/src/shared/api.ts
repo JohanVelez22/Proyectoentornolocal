@@ -113,6 +113,14 @@ import type {
   ResultadoTranscripcion,
   ResultadoVoz,
   EstadoOhMyPosh,
+  EstadoPiezas,
+  ComandoMostrado,
+  IdPieza,
+  Gestor,
+  IdIntegracion,
+  ArchivoShell,
+  VistaIntegracion,
+  ResultadoIntegracion,
   EstadoFuentesNerd,
   EstadoPolitica,
   EdicionWindows,
@@ -2489,6 +2497,47 @@ export interface ApiEntorno {
     ohMyPoshInstalarFuente(confirmado: true): Promise<void>;
     /** Abre una terminal normal en la carpeta de inicio. */
     ohMyPoshAbrirTerminal(): Promise<void>;
+    /** Piezas de terminal en un destino (`local` o `wsl:<distro>`): instaladas, gestores y archivos. */
+    terminalPiezasEstado(destino: string): Promise<EstadoPiezas>;
+    /** El comando exacto que se ejecutará (o se copiará) para instalar la pieza. No ejecuta nada. */
+    terminalPiezasComando(
+      pieza: IdPieza,
+      gestor: Gestor,
+      destino: string,
+    ): Promise<ComandoMostrado>;
+    /** Instala con winget, la Galería de PowerShell o Homebrew (sin permisos de administrador). */
+    terminalPiezasInstalar(
+      pieza: IdPieza,
+      gestor: Gestor,
+      destino: string,
+      confirmado: true,
+    ): Promise<{ salida: string }>;
+    /** Abre una terminal visible con el comando (lo que pide sudo y todo lo de WSL). */
+    terminalPiezasAbrirInstalacion(
+      pieza: IdPieza,
+      gestor: Gestor,
+      destino: string,
+      confirmado: true,
+    ): Promise<void>;
+    /** Abre el efecto o el monitor en una terminal externa. */
+    terminalPiezasProbar(pieza: IdPieza, destino: string): Promise<void>;
+    /** Vista previa (diff y huellas) de poner o quitar el bloque de una integración. */
+    terminalPiezasVista(
+      integracion: IdIntegracion,
+      archivo: ArchivoShell,
+      destino: string,
+      accion: 'poner' | 'quitar',
+    ): Promise<VistaIntegracion>;
+    /** Escribe lo de la vista previa con copia con fecha y escritura atómica. */
+    terminalPiezasAplicar(
+      integracion: IdIntegracion,
+      archivo: ArchivoShell,
+      destino: string,
+      accion: 'poner' | 'quitar',
+      huellaBase: string,
+      huella: string,
+      confirmado: true,
+    ): Promise<ResultadoIntegracion>;
     /** Fuente de las terminales: Windows Terminal (estable y Preview) y VS Code. Solo lee. */
     fuenteTerminalesEstado(): Promise<EstadoDestinoFuente[]>;
     /** Vista previa (diff, huella base y huella final) del cambio de fuente. No escribe nada. */
@@ -3811,6 +3860,13 @@ export const RUTAS_IPC = [
   'herramientas.ohMyPoshCorregirPolitica',
   'herramientas.ohMyPoshInstalarFuente',
   'herramientas.ohMyPoshAbrirTerminal',
+  'herramientas.terminalPiezasEstado',
+  'herramientas.terminalPiezasComando',
+  'herramientas.terminalPiezasInstalar',
+  'herramientas.terminalPiezasAbrirInstalacion',
+  'herramientas.terminalPiezasProbar',
+  'herramientas.terminalPiezasVista',
+  'herramientas.terminalPiezasAplicar',
   'herramientas.aparienciaTerminalEstado',
   'herramientas.aparienciaTerminalVista',
   'herramientas.aparienciaTerminalAplicar',

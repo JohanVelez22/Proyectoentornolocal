@@ -1,5 +1,6 @@
 import type { TextosParciales } from '../es';
 import { terminalRemotaKo } from '../terminalRemota/ko';
+import { piezasTerminalKo } from '../piezasTerminal/ko';
 import { topologiaKo } from '../topologia/ko';
 
 /**
@@ -49,6 +50,7 @@ export const koExtra: TextosParciales = {
     uacHuerfano: 'Windows 권한 창이 나타나면 취소하셔도 됩니다. 더 이상 아무 작업도 하지 않습니다.',
     codigos: {
       ...terminalRemotaKo.codigos,
+      ...piezasTerminalKo.codigos,
       'contenedores.compose_proyecto_ajeno':
         '이 Compose 프로젝트와 이름이 같은 컨테이너가 다른 폴더에서 시작되어 있습니다. 프로젝트가 섞이지 않도록 아무것도 변경하지 않습니다.',
       'contenedores.compose_proveedor':
@@ -2667,6 +2669,7 @@ export const koExtra: TextosParciales = {
     },
     lista: {
       terminalRemota: terminalRemotaKo.lista,
+      utilidadesTerminal: piezasTerminalKo.lista,
       saludDiscos: { nombre: '디스크 상태', descripcion: '각 디스크의 상태, 이벤트, 판정 기준.' },
       analizadorUrl: {
         nombre: 'URL 분석기',
@@ -6313,6 +6316,11 @@ export const koExtra: TextosParciales = {
       'WolfCore Dev 블록의 표시가 불완전하거나 중복되었습니다. 규칙을 추가하거나 제거하기 전에 편집기에서 고치세요.',
   },
   terminalRemota: terminalRemotaKo.ui,
+  piezasTerminal: {
+    ui: piezasTerminalKo.ui,
+    piezas: piezasTerminalKo.piezas,
+    integraciones: piezasTerminalKo.integraciones,
+  },
   topologia: topologiaKo,
   primerosPasos: {
     titulo: '시작 도우미',

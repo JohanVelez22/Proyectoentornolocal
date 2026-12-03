@@ -66,6 +66,7 @@ describe('Herramientas por secciones (D38a)', () => {
         'tiempo',
         'chmod',
         'ohMyPosh',
+        'utilidadesTerminal',
         'wsl',
         'edicionWindows',
       ],

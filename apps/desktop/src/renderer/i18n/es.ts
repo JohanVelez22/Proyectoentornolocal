@@ -1,4 +1,5 @@
 import { terminalRemotaEs } from './terminalRemota/es';
+import { piezasTerminalEs } from './piezasTerminal/es';
 import { topologiaEs } from './topologia/es';
 /** Todos los textos visibles de la interfaz. Nada en español va escrito directo en los componentes. */
 
@@ -104,6 +105,7 @@ export const es = {
     },
     codigos: {
       ...terminalRemotaEs.codigos,
+      ...piezasTerminalEs.codigos,
       'sitios.servidor_web_invalido': 'Elija Nginx o Apache.',
       'sitios.servidor_web_tipo':
         'Este tipo de proyecto no se puede servir con Apache: solo PHP y estáticos.',
@@ -5707,6 +5709,7 @@ export const es = {
     },
     lista: {
       terminalRemota: terminalRemotaEs.lista,
+      utilidadesTerminal: piezasTerminalEs.lista,
       saludDiscos: {
         nombre: 'Salud de discos',
         descripcion: 'Estado de cada disco, sus eventos y cómo se decide el veredicto.',
@@ -11868,6 +11871,11 @@ export const es = {
       'Las marcas del bloque de WolfCore Dev están incompletas o repetidas: arréglelas en el editor antes de añadir o quitar reglas.',
   },
   terminalRemota: terminalRemotaEs.ui,
+  piezasTerminal: {
+    ui: piezasTerminalEs.ui,
+    piezas: piezasTerminalEs.piezas,
+    integraciones: piezasTerminalEs.integraciones,
+  },
   topologia: topologiaEs,
 };
 

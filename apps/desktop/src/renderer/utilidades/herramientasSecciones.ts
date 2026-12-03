@@ -70,7 +70,16 @@ export const TARJETAS_POR_SECCION: Record<SeccionHerramientas, readonly string[]
     'qr',
     'captura',
   ],
-  sistema: ['limpiezaDisco', 'saludDiscos', 'tiempo', 'chmod', 'ohMyPosh', 'wsl', 'edicionWindows'],
+  sistema: [
+    'limpiezaDisco',
+    'saludDiscos',
+    'tiempo',
+    'chmod',
+    'ohMyPosh',
+    'utilidadesTerminal',
+    'wsl',
+    'edicionWindows',
+  ],
 };
 
 /** Todas las tarjetas en el orden en que se ven. */

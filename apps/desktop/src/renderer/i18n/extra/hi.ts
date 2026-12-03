@@ -1,5 +1,6 @@
 import type { TextosParciales } from '../es';
 import { terminalRemotaHi } from '../terminalRemota/hi';
+import { piezasTerminalHi } from '../piezasTerminal/hi';
 import { topologiaHi } from '../topologia/hi';
 
 const plural = (n: number, ek: string, anek: string): string => `${n} ${n === 1 ? ek : anek}`;
@@ -51,6 +52,7 @@ export const hiExtra: TextosParciales = {
     uacHuerfano: 'यदि Windows की अनुमति विंडो दिखे, तो आप उसे रद्द कर सकते हैं: अब वह कुछ नहीं करेगी।',
     codigos: {
       ...terminalRemotaHi.codigos,
+      ...piezasTerminalHi.codigos,
       'contenedores.compose_proyecto_ajeno':
         'इस Compose प्रोजेक्ट के नाम वाले कंटेनर पहले से किसी दूसरे फ़ोल्डर से शुरू किए गए हैं। प्रोजेक्ट मिल न जाएँ, इसलिए कुछ नहीं बदला जाएगा।',
       'contenedores.compose_proveedor':
@@ -2594,6 +2596,7 @@ export const hiExtra: TextosParciales = {
     },
     lista: {
       terminalRemota: terminalRemotaHi.lista,
+      utilidadesTerminal: piezasTerminalHi.lista,
       saludDiscos: {
         nombre: 'डिस्क की सेहत',
         descripcion: 'हर डिस्क की स्थिति, उसकी घटनाएँ और निर्णय कैसे तय होता है।',
@@ -6182,6 +6185,11 @@ export const hiExtra: TextosParciales = {
       'WolfCore Dev ब्लॉक के चिह्न अधूरे या दोहराए गए हैं: नियम जोड़ने या हटाने से पहले उन्हें एडिटर में ठीक करें।',
   },
   terminalRemota: terminalRemotaHi.ui,
+  piezasTerminal: {
+    ui: piezasTerminalHi.ui,
+    piezas: piezasTerminalHi.piezas,
+    integraciones: piezasTerminalHi.integraciones,
+  },
   topologia: topologiaHi,
   primerosPasos: {
     titulo: 'पहले कदम सहायक',
