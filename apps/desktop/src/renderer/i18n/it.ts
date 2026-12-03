@@ -698,7 +698,7 @@ export const it: TextosParciales = {
       'ia.proveedor_no_existe': 'Il provider IA non esiste più.',
       'ia.omniroute_sin_confirmar': 'Conferma l’azione su OmniRoute prima di continuare.',
       'ia.omniroute_no_instalado':
-        'OmniRoute non è installato nell’npm globale. Installalo con «npm install -g omniroute».',
+        'OmniRoute non è installato: lo installi con il pulsante «Installa OmniRoute».',
       'ia.omniroute_sin_node':
         'Nessun Node trovato per eseguire OmniRoute. Installa Node da Servizi o nel sistema.',
       'ia.omniroute_ya_escucha':
@@ -2912,7 +2912,8 @@ export const it: TextosParciales = {
       errorClonar: 'Impossibile clonare il repository',
       sinCancelar:
         'La clonazione non può essere interrotta da qui: attenda il completamento (può richiedere diversi minuti).',
-      sinGit: 'Git non è installato. Lo installi (git-scm.com) e riapra questa finestra.',
+      sinGit:
+        'Git non è installato. Lo installi con il pulsante (winget, solo per il suo utente): viene rilevato senza chiudere questa finestra.',
     },
     github: {
       estadoGh: (usuario?: string) =>

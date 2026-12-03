@@ -82,6 +82,9 @@ export const piezasTerminalJa: TextosPiezasTerminal = {
     terminalIcons:
       'PowerShell でフォルダーを一覧表示するとき、ファイルの種類ごとにアイコンと色を付けます。',
     psfzf: 'fzf と PowerShell を連携します。Ctrl+R で履歴、Ctrl+T でファイルを検索します。',
+    poshGit: 'プロンプトに Git の状態を表示し、git コマンドを Tab で補完します。',
+    completionPredictor:
+      'PowerShell 自身の補完からの予測を PSReadLine のリストに表示します（PowerShell 7.2 以降）。',
     zsh: '高度な補完機能を備えたモダンなシェルです。Oh My Zsh の土台です。',
     ohmyzsh: 'テーマとプラグインを備えた Zsh の設定フレームワークです。',
     zshAutosuggestions: '履歴をもとにコマンドを灰色で提案します。→ キーで確定します。',
@@ -112,6 +115,10 @@ export const piezasTerminalJa: TextosPiezasTerminal = {
       '入力中にリスト形式で予測を表示し、Tab メニューを使えるようにします (PSReadLine 2.2 以降)。',
     'ps-historial': '重複のない履歴をすぐに保存します。矢印キーで入力済みの文字から検索します。',
     'ps-iconos': 'PowerShell の起動時に Terminal-Icons を読み込みます。',
+    'ps-git':
+      'PowerShell の起動時に posh-git を読み込みます（Oh My Posh を使う場合はそのプロンプトが優先されます）。',
+    'ps-predictor':
+      'CompletionPredictor を読み込み、プラグインの予測を有効にします（PowerShell 7 のみ）。',
     autocompletado:
       'Zsh: 補完メニューと zsh-autosuggestions。Bash: bash-completion と大文字・小文字を区別しない Tab 補完。',
     resaltado: 'zsh-syntax-highlighting を読み込みます (ファイルの末尾に置きます)。',

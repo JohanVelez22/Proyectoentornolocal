@@ -1,5 +1,6 @@
 import { terminalRemotaEs } from './terminalRemota/es';
 import { piezasTerminalEs } from './piezasTerminal/es';
+import { instalacionesEs } from './instalaciones/es';
 import { topologiaEs } from './topologia/es';
 /** Todos los textos visibles de la interfaz. Nada en español va escrito directo en los componentes. */
 
@@ -106,6 +107,7 @@ export const es = {
     codigos: {
       ...terminalRemotaEs.codigos,
       ...piezasTerminalEs.codigos,
+      ...instalacionesEs.codigos,
       'sitios.servidor_web_invalido': 'Elija Nginx o Apache.',
       'sitios.servidor_web_tipo':
         'Este tipo de proyecto no se puede servir con Apache: solo PHP y estáticos.',
@@ -1294,7 +1296,7 @@ export const es = {
       'ia.proveedor_no_existe': 'El proveedor de IA ya no existe.',
       'ia.omniroute_sin_confirmar': 'Confirme la acción sobre OmniRoute antes de continuar.',
       'ia.omniroute_no_instalado':
-        'OmniRoute no está instalado en el npm global. Instálelo con «npm install -g omniroute».',
+        'OmniRoute no está instalado: instálelo con el botón «Instalar OmniRoute».',
       'ia.omniroute_sin_node':
         'No se encontró Node para ejecutar OmniRoute. Instale Node desde Servicios o en su sistema.',
       'ia.omniroute_ya_escucha':
@@ -3630,7 +3632,8 @@ export const es = {
       comprobando: 'Comprobando OmniRoute…',
       instalado: 'Instalado (versión {version}).',
       instaladoSinVersion: 'Instalado.',
-      noInstalado: 'No se encontró instalado. Para instalarlo, ejecute esto en una terminal:',
+      noInstalado:
+        'No se encontró instalado. WolfCore Dev puede instalarlo por usted con este comando:',
       comprobar: 'Volver a comprobar',
       anadir: 'Añadir OmniRoute como proveedor',
       anadido: 'OmniRoute ya está en su lista de proveedores.',
@@ -4176,7 +4179,8 @@ export const es = {
       errorClonar: 'No se pudo clonar el repositorio',
       sinCancelar:
         'El clon no se puede interrumpir desde aquí: espere a que termine (puede tardar varios minutos).',
-      sinGit: 'Git no está instalado. Instálelo (git-scm.com) y vuelva a abrir este diálogo.',
+      sinGit:
+        'Git no está instalado. Instálelo con el botón (winget, solo para su usuario): se detecta sin cerrar este diálogo.',
     },
     github: {
       comprobando: 'Comprobando la conexión con GitHub…',
@@ -9066,7 +9070,7 @@ export const es = {
         sinGit: {
           titulo: 'Git no está instalado',
           texto:
-            'El laboratorio usa el git de su sistema y no se puede abrir sin él. Instale Git y vuelva a abrir esta pestaña; WolfCore Dev no instala nada por usted.',
+            'El laboratorio usa el git de su sistema. Instálelo con el botón (winget, solo para su usuario) y se detectará sin reiniciar WolfCore Dev.',
         },
         cargando: 'Preparando el laboratorio…',
         reiniciar: 'Reiniciar laboratorio',
@@ -11890,8 +11894,7 @@ export const es = {
     comprobar: 'Volver a comprobar',
     descripcionEncendido:
       'El servidor local de LM Studio responde en 127.0.0.1:1234. Sus modelos ya se pueden usar en el Chat y en Zen-Pas; para usarlos en los combos, añádalo como proveedor local.',
-    descripcionApagado:
-      'Si usa LM Studio, abra la aplicación y encienda su servidor local (pestaña Developer, «Start Server», puerto 1234); después pulse «Volver a comprobar».',
+    descripcionApagado: 'El servidor local de LM Studio no responde en 127.0.0.1:1234.',
     sinModelos: 'LM Studio no tiene modelos disponibles: descárguelos o cárguelos desde LM Studio.',
     modelos: (n: number) => (n === 1 ? '1 modelo de LM Studio' : `${n} modelos de LM Studio`),
     embedding: 'Embeddings',
@@ -11922,6 +11925,7 @@ export const es = {
       'Las marcas del bloque de WolfCore Dev están incompletas o repetidas: arréglelas en el editor antes de añadir o quitar reglas.',
   },
   terminalRemota: terminalRemotaEs.ui,
+  instalaciones: instalacionesEs.ui,
   piezasTerminal: {
     ui: piezasTerminalEs.ui,
     piezas: piezasTerminalEs.piezas,

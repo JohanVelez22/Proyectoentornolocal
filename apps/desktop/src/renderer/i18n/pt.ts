@@ -6,6 +6,7 @@
 import type { Textos } from './es';
 import { terminalRemotaPt } from './terminalRemota/pt';
 import { piezasTerminalPt } from './piezasTerminal/pt';
+import { instalacionesPt } from './instalaciones/pt';
 import { topologiaPt } from './topologia/pt';
 
 const plural = (n: number, uno: string, varios: string): string => `${n} ${n === 1 ? uno : varios}`;
@@ -112,6 +113,7 @@ export const pt: Textos = {
     codigos: {
       ...terminalRemotaPt.codigos,
       ...piezasTerminalPt.codigos,
+      ...instalacionesPt.codigos,
       'sitios.servidor_web_invalido': 'Escolha Nginx ou Apache.',
       'sitios.servidor_web_tipo':
         'Este tipo de projeto não pode ser servido pelo Apache: só PHP e estáticos.',
@@ -1300,7 +1302,7 @@ export const pt: Textos = {
       'ia.proveedor_no_existe': 'O provedor de IA não existe mais.',
       'ia.omniroute_sin_confirmar': 'Confirme a ação no OmniRoute antes de continuar.',
       'ia.omniroute_no_instalado':
-        'O OmniRoute não está instalado no npm global. Instale-o com “npm install -g omniroute”.',
+        'O OmniRoute não está instalado: instale-o com o botão «Instalar o OmniRoute».',
       'ia.omniroute_sin_node':
         'Não foi encontrado Node para executar o OmniRoute. Instale o Node em Serviços ou no seu sistema.',
       'ia.omniroute_ya_escucha':
@@ -3633,7 +3635,8 @@ export const pt: Textos = {
       comprobando: 'Verificando o OmniRoute…',
       instalado: 'Instalado (versão {version}).',
       instaladoSinVersion: 'Instalado.',
-      noInstalado: 'Não foi encontrado instalado. Para instalá-lo, execute isto em um terminal:',
+      noInstalado:
+        'Não foi encontrado instalado. O WolfCore Dev pode instalá-lo por você com este comando:',
       comprobar: 'Verificar de novo',
       anadir: 'Adicionar o OmniRoute como provedor',
       anadido: 'O OmniRoute já está na sua lista de provedores.',
@@ -4179,7 +4182,8 @@ export const pt: Textos = {
       errorClonar: 'Não foi possível clonar o repositório',
       sinCancelar:
         'O clone não pode ser interrompido daqui: aguarde o fim (pode levar vários minutos).',
-      sinGit: 'O Git não está instalado. Instale-o (git-scm.com) e abra esta janela de novo.',
+      sinGit:
+        'O Git não está instalado. Instale-o com o botão (winget, só para o seu usuário): é detectado sem fechar esta janela.',
     },
     github: {
       comprobando: 'Verificando a conexão com o GitHub…',
@@ -9080,7 +9084,7 @@ export const pt: Textos = {
         sinGit: {
           titulo: 'O Git não está instalado',
           texto:
-            'O laboratório usa o git do seu sistema e não abre sem ele. Instale o Git e abra esta aba de novo; o WolfCore Dev não instala nada por você.',
+            'O laboratório usa o git do seu sistema. Instale-o com o botão (winget, só para o seu usuário) e ele será detectado sem reiniciar o WolfCore Dev.',
         },
         cargando: 'Preparando o laboratório…',
         reiniciar: 'Reiniciar laboratório',
@@ -11888,8 +11892,7 @@ export const pt: Textos = {
     comprobar: 'Verificar de novo',
     descripcionEncendido:
       'O servidor local do LM Studio responde em 127.0.0.1:1234. Os modelos dele já podem ser usados no Chat e no Zen-Pas; para usá-los nos combos, adicione-o como provedor local.',
-    descripcionApagado:
-      'Se você usa o LM Studio, abra o aplicativo e ligue o servidor local dele (aba Developer, “Start Server”, porta 1234); depois clique em “Verificar de novo”.',
+    descripcionApagado: 'O servidor local do LM Studio não responde em 127.0.0.1:1234.',
     sinModelos: 'O LM Studio não tem modelos disponíveis: baixe-os ou carregue-os no LM Studio.',
     modelos: (n: number) => (n === 1 ? '1 modelo do LM Studio' : `${n} modelos do LM Studio`),
     embedding: 'Embeddings',
@@ -11920,6 +11923,7 @@ export const pt: Textos = {
       'As marcas do bloco do WolfCore Dev estão incompletas ou repetidas: corrija-as no editor antes de adicionar ou remover regras.',
   },
   terminalRemota: terminalRemotaPt.ui,
+  instalaciones: instalacionesPt.ui,
   piezasTerminal: {
     ui: piezasTerminalPt.ui,
     piezas: piezasTerminalPt.piezas,

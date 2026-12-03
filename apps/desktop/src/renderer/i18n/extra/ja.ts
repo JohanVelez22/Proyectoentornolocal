@@ -1,6 +1,7 @@
 import type { TextosParciales } from '../es';
 import { terminalRemotaJa } from '../terminalRemota/ja';
 import { piezasTerminalJa } from '../piezasTerminal/ja';
+import { instalacionesJa } from '../instalaciones/ja';
 import { topologiaJa } from '../topologia/ja';
 
 /**
@@ -52,6 +53,7 @@ export const jaExtra: TextosParciales = {
     codigos: {
       ...terminalRemotaJa.codigos,
       ...piezasTerminalJa.codigos,
+      ...instalacionesJa.codigos,
       'contenedores.compose_proyecto_ajeno':
         'このComposeプロジェクトと同じ名前のコンテナーが、別のフォルダーから起動されています。プロジェクトが混ざらないよう、何も変更しません。',
       'contenedores.compose_proveedor':
@@ -971,7 +973,7 @@ export const jaExtra: TextosParciales = {
       instalado: 'インストール済み（バージョン {version}）。',
       instaladoSinVersion: 'インストール済み。',
       noInstalado:
-        'インストールが見つかりませんでした。インストールするには、ターミナルで次を実行してください:',
+        'インストールが見つかりません。WolfCore Dev がこのコマンドで代わりにインストールできます:',
       comprobar: '再確認',
       anadir: 'OmniRoute をプロバイダーとして追加',
       anadido: 'OmniRoute はすでにプロバイダー一覧にあります。',
@@ -4417,7 +4419,7 @@ export const jaExtra: TextosParciales = {
         sinGit: {
           titulo: 'Git がインストールされていません',
           texto:
-            'ラボはお使いのシステムの git を使用するため、git がないと開けません。Git をインストールしてから、このタブを開き直してください。WolfCore Dev が代わりにインストールすることはありません。',
+            'ラボはシステムの git を使います。ボタンでインストールすると（winget、あなたのユーザーのみ）、WolfCore Dev を再起動せずに検出されます。',
         },
         cargando: 'ラボを準備中…',
         reiniciar: 'ラボをリセット',
@@ -6485,8 +6487,7 @@ export const jaExtra: TextosParciales = {
     comprobar: '再確認',
     descripcionEncendido:
       'LM Studio のローカルサーバーが 127.0.0.1:1234 で応答しています。そのモデルはチャットと Zen-Pas ですでに使えます。コンボで使うには、ローカルプロバイダーとして追加してください。',
-    descripcionApagado:
-      'LM Studio を使う場合は、アプリを開いてローカルサーバーを起動し（Developer タブ、「Start Server」、ポート 1234）、「再確認」を押してください。',
+    descripcionApagado: 'LM Studio のローカルサーバーが 127.0.0.1:1234 で応答していません。',
     sinModelos:
       'LM Studio に使えるモデルがありません。LM Studio でダウンロードまたは読み込んでください。',
     modelos: (n: number) => `LM Studio のモデル ${n} 件`,
@@ -6518,6 +6519,7 @@ export const jaExtra: TextosParciales = {
       'WolfCore Dev ブロックのマーカーが不完全か重複しています。ルールを追加・削除する前にエディターで修正してください。',
   },
   terminalRemota: terminalRemotaJa.ui,
+  instalaciones: instalacionesJa.ui,
   piezasTerminal: {
     ui: piezasTerminalJa.ui,
     piezas: piezasTerminalJa.piezas,

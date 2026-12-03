@@ -1,6 +1,7 @@
 import type { TextosParciales } from '../es';
 import { terminalRemotaHi } from '../terminalRemota/hi';
 import { piezasTerminalHi } from '../piezasTerminal/hi';
+import { instalacionesHi } from '../instalaciones/hi';
 import { topologiaHi } from '../topologia/hi';
 
 const plural = (n: number, ek: string, anek: string): string => `${n} ${n === 1 ? ek : anek}`;
@@ -53,6 +54,7 @@ export const hiExtra: TextosParciales = {
     codigos: {
       ...terminalRemotaHi.codigos,
       ...piezasTerminalHi.codigos,
+      ...instalacionesHi.codigos,
       'contenedores.compose_proyecto_ajeno':
         'इस Compose प्रोजेक्ट के नाम वाले कंटेनर पहले से किसी दूसरे फ़ोल्डर से शुरू किए गए हैं। प्रोजेक्ट मिल न जाएँ, इसलिए कुछ नहीं बदला जाएगा।',
       'contenedores.compose_proveedor':
@@ -886,7 +888,7 @@ export const hiExtra: TextosParciales = {
       comprobando: 'OmniRoute की जाँच हो रही है…',
       instalado: 'इंस्टॉल है (संस्करण {version})।',
       instaladoSinVersion: 'इंस्टॉल है।',
-      noInstalado: 'यह इंस्टॉल नहीं मिला। इंस्टॉल करने के लिए टर्मिनल में यह चलाएँ:',
+      noInstalado: 'इंस्टॉल नहीं मिला। WolfCore Dev इस कमांड से आपके लिए इंस्टॉल कर सकता है:',
       comprobar: 'फिर से जाँचें',
       anadir: 'OmniRoute को प्रदाता के रूप में जोड़ें',
       anadido: 'OmniRoute पहले से आपकी प्रदाता सूची में है।',
@@ -4202,7 +4204,7 @@ export const hiExtra: TextosParciales = {
         sinGit: {
           titulo: 'Git इंस्टॉल नहीं है',
           texto:
-            'लैब आपके सिस्टम के git का उपयोग करती है और उसके बिना नहीं खुल सकती। Git इंस्टॉल करें और यह टैब फिर से खोलें; WolfCore Dev आपके लिए कुछ इंस्टॉल नहीं करता।',
+            'लैब आपके सिस्टम का git उपयोग करती है। इसे बटन से इंस्टॉल करें (winget, केवल आपके उपयोगकर्ता के लिए); WolfCore Dev को फिर से शुरू किए बिना पहचाना जाएगा।',
         },
         cargando: 'लैब तैयार हो रही है…',
         reiniciar: 'लैब रीसेट करें',
@@ -6200,8 +6202,7 @@ export const hiExtra: TextosParciales = {
     comprobar: 'फिर से जाँचें',
     descripcionEncendido:
       'LM Studio का लोकल सर्वर 127.0.0.1:1234 पर जवाब दे रहा है। इसके मॉडल चैट और Zen-Pas में पहले से इस्तेमाल हो सकते हैं; कॉम्बो में इस्तेमाल करने के लिए इसे लोकल प्रदाता के रूप में जोड़ें।',
-    descripcionApagado:
-      'अगर आप LM Studio इस्तेमाल करते हैं, तो ऐप खोलें और उसका लोकल सर्वर चालू करें (Developer टैब, “Start Server”, पोर्ट 1234); फिर “फिर से जाँचें” दबाएँ।',
+    descripcionApagado: 'LM Studio का लोकल सर्वर 127.0.0.1:1234 पर जवाब नहीं दे रहा।',
     sinModelos: 'LM Studio में कोई मॉडल उपलब्ध नहीं है: उन्हें LM Studio में डाउनलोड या लोड करें।',
     modelos: (n: number) => `LM Studio के ${n} मॉडल`,
     embedding: 'एम्बेडिंग',
@@ -6232,6 +6233,7 @@ export const hiExtra: TextosParciales = {
       'WolfCore Dev ब्लॉक के चिह्न अधूरे या दोहराए गए हैं: नियम जोड़ने या हटाने से पहले उन्हें एडिटर में ठीक करें।',
   },
   terminalRemota: terminalRemotaHi.ui,
+  instalaciones: instalacionesHi.ui,
   piezasTerminal: {
     ui: piezasTerminalHi.ui,
     piezas: piezasTerminalHi.piezas,

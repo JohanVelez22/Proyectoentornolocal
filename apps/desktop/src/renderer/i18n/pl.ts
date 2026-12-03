@@ -710,7 +710,7 @@ export const pl: TextosParciales = {
       'ia.proveedor_no_existe': 'Dostawca AI już nie istnieje.',
       'ia.omniroute_sin_confirmar': 'Potwierdź działanie OmniRoute, zanim przejdziesz dalej.',
       'ia.omniroute_no_instalado':
-        'OmniRoute nie jest zainstalowany w globalnym npm. Zainstaluj go poleceniem „npm install -g omniroute”.',
+        'OmniRoute nie jest zainstalowany: zainstaluj go przyciskiem „Zainstaluj OmniRoute”.',
       'ia.omniroute_sin_node':
         'Nie znaleziono Node do uruchomienia OmniRoute. Zainstaluj Node w Usługach lub w systemie.',
       'ia.omniroute_ya_escucha':
@@ -2947,7 +2947,7 @@ export const pl: TextosParciales = {
       sinCancelar:
         'Klonowania nie można przerwać z tego poziomu — należy poczekać na jego zakończenie (może to potrwać kilka minut).',
       sinGit:
-        'Git nie jest zainstalowany. Należy go zainstalować (git-scm.com) i ponownie otworzyć to okno.',
+        'Git nie jest zainstalowany. Zainstaluj go przyciskiem (winget, tylko dla Twojego użytkownika): zostanie wykryty bez zamykania tego okna.',
     },
     github: {
       estadoGh: (usuario?: string) =>

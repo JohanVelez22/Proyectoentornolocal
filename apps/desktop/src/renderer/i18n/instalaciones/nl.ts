@@ -1,0 +1,94 @@
+import type { TextosInstalaciones } from './es';
+
+export const instalacionesNl: TextosInstalaciones = {
+  codigos: {
+    'herramientas.instalacion_cancelada': 'De beheerdersmachtiging is geannuleerd: er is niets geïnstalleerd.',
+    'ia.lmstudio_sin_cli': 'Het lms-hulpprogramma van LM Studio is niet gevonden: open LM Studio één keer en probeer het opnieuw.',
+    'ia.lmstudio_servidor_fallo': 'De server van LM Studio kon niet worden gestart (code {codigo}).',
+  },
+  ui: {
+    winget: {
+      instalar: 'Installeren',
+      actualizar: 'Bijwerken',
+      seEjecutara: 'WolfCore Dev voert precies deze opdracht uit:',
+      confirmar: 'Ja, installeren',
+      ejecutando: (s: number) =>
+        `Bezig met installeren… (${s} s). Dit kan enkele minuten duren: sluit WolfCore Dev niet.`,
+      hecho: 'Installatie voltooid.',
+      yaEstaba: 'Was al geïnstalleerd en bijgewerkt.',
+      fallo: 'De installatie is niet goed afgerond: bekijk de melding met de details.',
+      verSalida: 'Uitvoer van het installatieprogramma tonen',
+      sinWinget: 'Deze computer heeft geen winget (App Installer): installeer het via de Microsoft Store.',
+      instalado: 'Geïnstalleerd',
+      noInstalado: 'Niet geïnstalleerd',
+      paginaOficial: 'Officiële pagina',
+    },
+    pwsh: {
+      titulo: 'PowerShell 7',
+      intro: 'De moderne versie van PowerShell. Windows bevat Windows PowerShell 5.1; meerdere onderdelen op deze pagina (zoals CompletionPredictor) hebben PowerShell 7 nodig.',
+      instalada: (v: string) =>
+        `Geïnstalleerd: ${v}`,
+      instaladaSinVersion: 'Geïnstalleerd',
+      noInstalada: 'Niet geïnstalleerd',
+      ultima: (v: string) =>
+        `Nieuwste versie: ${v}`,
+      sinUltima: 'Kon de nieuwste versie niet opvragen (offline).',
+      desactualizada: 'Er is een nieuwere versie',
+      alDia: 'Bijgewerkt',
+      instalar: 'PowerShell 7 installeren',
+      actualizar: 'PowerShell 7 bijwerken',
+      viaWinget: 'Wordt geïnstalleerd met winget, alleen voor uw gebruiker en zonder beheerdersrechten. Deze opdracht wordt uitgevoerd:',
+      viaMsi: 'Deze computer heeft geen winget: het officiële MSI-installatieprogramma van PowerShell wordt gebruikt. Dit zijn de stappen:',
+      pasoDescargar: 'Het officiële MSI downloaden uit de release van github.com/PowerShell/PowerShell.',
+      pasoHuella: 'De SHA-256 controleren met het bestand hashes.sha256 van dezelfde release. Zonder vingerafdruk wordt niets geïnstalleerd.',
+      pasoMsiexec: 'msiexec /package <MSI> /quiet /norestart uitvoeren met beheerdersrechten (Windows vraagt het één keer).',
+      hecho: 'Klaar. Open een nieuwe terminal om PowerShell 7 te gebruiken.',
+      hechoMsi: (v: string) =>
+        `PowerShell ${v} is geïnstalleerd. Open een nieuwe terminal om het te gebruiken.`,
+    },
+    pasos: {
+      titulo: 'Alles installeren wat ontbreekt',
+      ayuda: 'Controleer de opdrachten: na bevestiging voert WolfCore Dev ze na elkaar uit, zonder beheerdersrechten, en toont de voortgang van elke opdracht.',
+      boton: (n: number) =>
+        `Installeren wat ontbreekt (${n})`,
+      nada: 'Er ontbreekt niets dat hier kan worden geïnstalleerd.',
+      confirmar: 'Ja, opdrachten uitvoeren',
+      progreso: (i: number, n: number) =>
+        `Stap ${i} van ${n}`,
+      estado: {
+        pendiente: 'In afwachting',
+        enCurso: 'Bezig…',
+        ok: 'Klaar',
+        fallo: 'Mislukt',
+      },
+      terminado: (ok: number, n: number) =>
+        `Klaar: ${ok} van ${n} geïnstalleerd.`,
+    },
+    filtro: {
+      otroSistema: (sistema: string) =>
+        `Deze computer is geen ${sistema}: WolfCore Dev installeert alleen op het systeem waar het open is. Gebruik op uw ${sistema}-computer de opdrachten uit de handleiding hierboven.`,
+      linuxSinWsl: 'Om vanaf deze computer op Linux te installeren is een WSL-distributie nodig: maak die aan met het WSL-hulpmiddel.',
+    },
+    lmStudio: {
+      instalarAyuda: 'LM Studio is niet geïnstalleerd. Het wordt geïnstalleerd met winget (ElementLabs.LMStudio), alleen voor uw gebruiker:',
+      sinCli: 'LM Studio is geïnstalleerd, maar het hulpprogramma lms ontbreekt: open LM Studio één keer en klik op ‘Opnieuw controleren’.',
+      iniciar: 'Server starten',
+      iniciarAyuda: 'Start de server van LM Studio alleen op 127.0.0.1:1234 (niet zichtbaar vanaf andere computers). Uitgevoerd wordt:',
+      iniciando: (s: number) =>
+        `Server wordt gestart… (${s} s)`,
+      iniciado: 'Server van LM Studio gestart op 127.0.0.1:1234.',
+    },
+    agentes: {
+      grupoCli: 'Console (CLI)',
+      grupoCliAyuda: 'Worden in een terminal gebruikt. npm-pakketten worden geïnstalleerd met de Node van WolfCore Dev; Antigravity CLI met winget.',
+      grupoGui: 'Met interface (GUI)',
+      grupoGuiAyuda: 'Desktoptoepassingen. Ze worden met winget geïnstalleerd uit hun officiële pakket, waarvan de vingerafdruk wordt gecontroleerd.',
+      sinHermes: 'Hermes Agent heeft geen desktop-app in winget en het installatieprogramma is een script zonder gepubliceerde vingerafdruk: WolfCore Dev voert het niet uit. Volg de officiële handleiding.',
+    },
+    omni: {
+      instalar: 'OmniRoute installeren',
+      instalarAyuda: 'Wordt geïnstalleerd met de Node van WolfCore Dev in een eigen map (uw globale npm blijft ongemoeid). Daarna wordt het automatisch gecontroleerd.',
+      instalado: 'Gecontroleerd: OmniRoute is geïnstalleerd. U kunt het nu starten.',
+    },
+  },
+};

@@ -81,6 +81,9 @@ export const piezasTerminalUk: TextosPiezasTerminal = {
     psreadline: 'Підказки з історії під час введення, меню за Tab і пошук.',
     terminalIcons: 'Значки й кольори за типом файлу під час виведення папок у PowerShell.',
     psfzf: 'Поєднує fzf із PowerShell: Ctrl+R для історії та Ctrl+T для файлів.',
+    poshGit: 'Стан Git у запрошенні й доповнення команд git за Tab.',
+    completionPredictor:
+      'Підказки з власного автодоповнення PowerShell у списку PSReadLine (PowerShell 7.2 або новіший).',
     zsh: 'Сучасна оболонка з розширеним автодоповненням; основа для Oh My Zsh.',
     ohmyzsh: 'Фреймворк налаштування Zsh із темами та плагінами.',
     zshAutosuggestions: 'Підказує сірим команду з вашої історії; прийміть її стрілкою →.',
@@ -111,6 +114,10 @@ export const piezasTerminalUk: TextosPiezasTerminal = {
       'Підказки списком під час введення та меню за Tab (PSReadLine 2.2 або новіше).',
     'ps-historial': 'Історія без дублікатів, зберігається одразу; стрілки шукають за вже введеним.',
     'ps-iconos': 'Завантажує Terminal-Icons під час запуску PowerShell.',
+    'ps-git':
+      'Завантажує posh-git під час відкриття PowerShell (з Oh My Posh головним лишається його запрошення).',
+    'ps-predictor':
+      'Завантажує CompletionPredictor і вмикає підказки плагінів (лише PowerShell 7).',
     autocompletado:
       'Zsh: меню доповнення та zsh-autosuggestions. Bash: bash-completion і Tab без урахування регістру.',
     resaltado: 'Завантажує zsh-syntax-highlighting (додається в кінець файлу).',

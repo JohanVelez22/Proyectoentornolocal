@@ -84,6 +84,9 @@ export const piezasTerminalNl: TextosPiezasTerminal = {
     terminalIcons:
       'Pictogrammen en kleuren per bestandstype bij het weergeven van mappen in PowerShell.',
     psfzf: 'Koppelt fzf aan PowerShell: Ctrl+R voor de geschiedenis en Ctrl+T voor bestanden.',
+    poshGit: 'Git-status in de prompt en Tab-aanvulling voor git-opdrachten.',
+    completionPredictor:
+      'Voorspellingen uit de eigen aanvulling van PowerShell, in de lijst van PSReadLine (PowerShell 7.2 of later).',
     zsh: 'Moderne shell met geavanceerd aanvullen; de basis van Oh My Zsh.',
     ohmyzsh: 'Configuratieframework voor Zsh met thema’s en plug-ins.',
     zshAutosuggestions:
@@ -117,6 +120,10 @@ export const piezasTerminalNl: TextosPiezasTerminal = {
     'ps-historial':
       'Geschiedenis zonder duplicaten, direct opgeslagen; de pijltjes zoeken op wat u al hebt getypt.',
     'ps-iconos': 'Laadt Terminal-Icons bij het starten van PowerShell.',
+    'ps-git':
+      'Laadt posh-git bij het openen van PowerShell (met Oh My Posh blijft diens prompt leidend).',
+    'ps-predictor':
+      'Laadt CompletionPredictor en zet voorspellingen van plug-ins aan (alleen PowerShell 7).',
     autocompletado:
       'Zsh: aanvulmenu en zsh-autosuggestions. Bash: bash-completion en hoofdletterongevoelige Tab.',
     resaltado: 'Laadt zsh-syntax-highlighting (komt aan het einde van het bestand).',

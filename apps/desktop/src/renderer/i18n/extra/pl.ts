@@ -1,6 +1,7 @@
 import type { TextosParciales } from '../es';
 import { terminalRemotaPl } from '../terminalRemota/pl';
 import { piezasTerminalPl } from '../piezasTerminal/pl';
+import { instalacionesPl } from '../instalaciones/pl';
 import { topologiaPl } from '../topologia/pl';
 
 const pr = new Intl.PluralRules('pl');
@@ -62,6 +63,7 @@ export const plExtra: TextosParciales = {
     codigos: {
       ...terminalRemotaPl.codigos,
       ...piezasTerminalPl.codigos,
+      ...instalacionesPl.codigos,
       'contenedores.compose_proyecto_ajeno':
         'Istnieją już kontenery o nazwie tego projektu Compose uruchomione z innego folderu. Nic nie jest zmieniane, aby nie mieszać projektów.',
       'contenedores.compose_proveedor':
@@ -983,7 +985,8 @@ export const plExtra: TextosParciales = {
       comprobando: 'Sprawdzanie OmniRoute…',
       instalado: 'Zainstalowano (wersja {version}).',
       instaladoSinVersion: 'Zainstalowano.',
-      noInstalado: 'Nie znaleziono instalacji. Aby zainstalować, proszę uruchomić w terminalu:',
+      noInstalado:
+        'Nie znaleziono instalacji. WolfCore Dev może go zainstalować za Ciebie tym poleceniem:',
       comprobar: 'Sprawdź ponownie',
       anadir: 'Dodaj OmniRoute jako dostawcę',
       anadido: 'OmniRoute jest już na Pana/Pani liście dostawców.',
@@ -4479,7 +4482,7 @@ export const plExtra: TextosParciales = {
         sinGit: {
           titulo: 'Git nie jest zainstalowany',
           texto:
-            'Laboratorium używa git z systemu i bez niego się nie otworzy. Należy zainstalować Git i ponownie otworzyć tę kartę; WolfCore Dev niczego nie instaluje samodzielnie.',
+            'Laboratorium używa git z Twojego systemu. Zainstaluj go przyciskiem (winget, tylko dla Twojego użytkownika); zostanie wykryty bez ponownego uruchamiania WolfCore Dev.',
         },
         cargando: 'Przygotowywanie laboratorium…',
         reiniciar: 'Zresetuj laboratorium',
@@ -6572,8 +6575,7 @@ export const plExtra: TextosParciales = {
     comprobar: 'Sprawdź ponownie',
     descripcionEncendido:
       'Lokalny serwer LM Studio odpowiada pod 127.0.0.1:1234. Jego modeli można już używać w Czacie i w Zen-Pas; aby używać ich w kombinacjach, dodaj go jako dostawcę lokalnego.',
-    descripcionApagado:
-      'Jeśli używasz LM Studio, otwórz aplikację i uruchom jej lokalny serwer (karta Developer, „Start Server”, port 1234), a potem kliknij „Sprawdź ponownie”.',
+    descripcionApagado: 'Lokalny serwer LM Studio nie odpowiada na 127.0.0.1:1234.',
     sinModelos: 'LM Studio nie ma dostępnych modeli: pobierz je lub załaduj w LM Studio.',
     modelos: (n: number) => `Modele LM Studio: ${n}`,
     embedding: 'Embeddingi',
@@ -6604,6 +6606,7 @@ export const plExtra: TextosParciales = {
       'Znaczniki bloku WolfCore Dev są niepełne lub powtórzone: popraw je w edytorze przed dodaniem lub usunięciem reguł.',
   },
   terminalRemota: terminalRemotaPl.ui,
+  instalaciones: instalacionesPl.ui,
   piezasTerminal: {
     ui: piezasTerminalPl.ui,
     piezas: piezasTerminalPl.piezas,

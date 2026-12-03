@@ -77,6 +77,9 @@ export const piezasTerminalHi: TextosPiezasTerminal = {
     psreadline: 'टाइप करते समय इतिहास से सुझाव, Tab मेनू और खोज।',
     terminalIcons: 'PowerShell में फ़ोल्डर सूचीबद्ध करते समय फ़ाइल के प्रकार के अनुसार आइकन और रंग।',
     psfzf: 'fzf को PowerShell से जोड़ता है: इतिहास के लिए Ctrl+R और फ़ाइलों के लिए Ctrl+T।',
+    poshGit: 'प्रॉम्प्ट में Git की स्थिति और git कमांड के लिए Tab पूर्णता।',
+    completionPredictor:
+      'PowerShell की अपनी पूर्णता से सुझाव, PSReadLine सूची में (PowerShell 7.2 या बाद का)।',
     zsh: 'उन्नत ऑटो-कम्प्लीशन वाला आधुनिक shell; Oh My Zsh का आधार।',
     ohmyzsh: 'थीम और प्लगइन के साथ Zsh के लिए कॉन्फ़िगरेशन फ़्रेमवर्क।',
     zshAutosuggestions: 'आपके इतिहास के आधार पर कमांड धूसर रंग में सुझाता है; → से स्वीकार करें।',
@@ -107,6 +110,8 @@ export const piezasTerminalHi: TextosPiezasTerminal = {
     'ps-historial':
       'बिना दोहराव वाला इतिहास, जो तुरंत सहेजा जाता है; तीर कुंजियाँ पहले से टाइप किए गए हिस्से से खोजती हैं।',
     'ps-iconos': 'PowerShell खुलने पर Terminal-Icons लोड करता है।',
+    'ps-git': 'PowerShell खुलने पर posh-git लोड करता है (Oh My Posh हो तो उसका प्रॉम्प्ट ही चलता है)।',
+    'ps-predictor': 'CompletionPredictor लोड करता है और प्लगइन सुझाव चालू करता है (केवल PowerShell 7)।',
     autocompletado:
       'Zsh: कम्प्लीशन मेनू और zsh-autosuggestions। Bash: bash-completion और केस-असंवेदनशील Tab।',
     resaltado: 'zsh-syntax-highlighting लोड करता है (फ़ाइल के अंत में जाता है)।',

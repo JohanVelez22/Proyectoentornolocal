@@ -635,8 +635,7 @@ export const hi: TextosParciales = {
         'यह जांच नहीं की जा सकी कि git पहले से इस प्रोजेक्ट की .env फ़ाइल को ट्रैक कर रहा है या नहीं: अलग से पुष्टि करें कि आप कुंजी लिखना चाहते हैं।',
       'ia.proveedor_no_existe': 'AI प्रदाता अब मौजूद नहीं है।',
       'ia.omniroute_sin_confirmar': 'आगे बढ़ने से पहले OmniRoute की कार्रवाई की पुष्टि करें।',
-      'ia.omniroute_no_instalado':
-        'OmniRoute वैश्विक npm में इंस्टॉल नहीं है। इसे “npm install -g omniroute” से इंस्टॉल करें।',
+      'ia.omniroute_no_instalado': 'OmniRoute इंस्टॉल नहीं है: इसे «OmniRoute इंस्टॉल करें» बटन से इंस्टॉल करें।',
       'ia.omniroute_sin_node':
         'OmniRoute चलाने के लिए Node नहीं मिला। सेवाओं से या अपने सिस्टम पर Node इंस्टॉल करें।',
       'ia.omniroute_ya_escucha':
@@ -2797,7 +2796,8 @@ export const hi: TextosParciales = {
       errorClonar: 'रिपॉजिटरी क्लोन नहीं की जा सकी',
       sinCancelar:
         'क्लोन को यहाँ से रोका नहीं जा सकता: कृपया इसके पूरा होने की प्रतीक्षा करें (इसमें कई मिनट लग सकते हैं)।',
-      sinGit: 'Git इंस्टॉल नहीं है। इसे (git-scm.com) से इंस्टॉल करें और इस संवाद को फिर से खोलें।',
+      sinGit:
+        'Git इंस्टॉल नहीं है। इसे बटन से इंस्टॉल करें (winget, केवल आपके उपयोगकर्ता के लिए): यह डायलॉग बंद किए बिना पहचाना जाता है।',
     },
     github: {
       estadoGh: (usuario?: string) =>

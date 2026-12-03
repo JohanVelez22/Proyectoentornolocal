@@ -1,6 +1,7 @@
 import type { TextosParciales } from '../es';
 import { terminalRemotaId } from '../terminalRemota/id';
 import { piezasTerminalId } from '../piezasTerminal/id';
+import { instalacionesId } from '../instalaciones/id';
 import { topologiaId } from '../topologia/id';
 
 const plural = (n: number, texto: string): string => `${n} ${texto}`;
@@ -54,6 +55,7 @@ export const idExtra: TextosParciales = {
     codigos: {
       ...terminalRemotaId.codigos,
       ...piezasTerminalId.codigos,
+      ...instalacionesId.codigos,
       'contenedores.compose_proyecto_ajeno':
         'Sudah ada kontainer dengan nama proyek Compose ini yang dijalankan dari folder lain. Tidak ada yang diubah agar proyek tidak tercampur.',
       'contenedores.compose_proveedor':
@@ -950,7 +952,8 @@ export const idExtra: TextosParciales = {
       comprobando: 'Memeriksa OmniRoute…',
       instalado: 'Terpasang (versi {version}).',
       instaladoSinVersion: 'Terpasang.',
-      noInstalado: 'Tidak ditemukan terpasang. Untuk memasangnya, jalankan ini di terminal:',
+      noInstalado:
+        'Tidak ditemukan terpasang. WolfCore Dev dapat memasangnya untuk Anda dengan perintah ini:',
       comprobar: 'Periksa lagi',
       anadir: 'Tambahkan OmniRoute sebagai penyedia',
       anadido: 'OmniRoute sudah ada di daftar penyedia Anda.',
@@ -4394,7 +4397,7 @@ export const idExtra: TextosParciales = {
         sinGit: {
           titulo: 'Git belum terpasang',
           texto:
-            'Lab memakai git milik sistem Anda dan tidak dapat dibuka tanpanya. Pasang Git lalu buka kembali tab ini; WolfCore Dev tidak memasang apa pun untuk Anda.',
+            'Lab memakai git dari sistem Anda. Pasang dengan tombolnya (winget, hanya untuk pengguna Anda) dan akan terdeteksi tanpa memulai ulang WolfCore Dev.',
         },
         cargando: 'Menyiapkan lab…',
         reiniciar: 'Reset lab',
@@ -6456,8 +6459,7 @@ export const idExtra: TextosParciales = {
     comprobar: 'Periksa lagi',
     descripcionEncendido:
       'Server lokal LM Studio merespons di 127.0.0.1:1234. Modelnya sudah bisa dipakai di Chat dan Zen-Pas; untuk memakainya di kombo, tambahkan sebagai penyedia lokal.',
-    descripcionApagado:
-      'Jika Anda memakai LM Studio, buka aplikasinya dan nyalakan server lokalnya (tab Developer, “Start Server”, port 1234); lalu klik “Periksa lagi”.',
+    descripcionApagado: 'Server lokal LM Studio tidak merespons di 127.0.0.1:1234.',
     sinModelos: 'LM Studio tidak punya model yang tersedia: unduh atau muat model di LM Studio.',
     modelos: (n: number) => `${n} model LM Studio`,
     embedding: 'Embedding',
@@ -6488,6 +6490,7 @@ export const idExtra: TextosParciales = {
       'Penanda blok WolfCore Dev tidak lengkap atau berulang: perbaiki di editor sebelum menambah atau menghapus aturan.',
   },
   terminalRemota: terminalRemotaId.ui,
+  instalaciones: instalacionesId.ui,
   piezasTerminal: {
     ui: piezasTerminalId.ui,
     piezas: piezasTerminalId.piezas,

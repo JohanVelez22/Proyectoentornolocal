@@ -79,6 +79,9 @@ export const piezasTerminalKo: TextosPiezasTerminal = {
     psreadline: '입력하는 동안 기록 기반 예측, Tab 메뉴 및 검색을 제공합니다.',
     terminalIcons: 'PowerShell에서 폴더 목록을 표시할 때 파일 형식별 아이콘과 색상을 보여 줍니다.',
     psfzf: 'fzf를 PowerShell과 연결합니다. Ctrl+R로 기록을, Ctrl+T로 파일을 검색합니다.',
+    poshGit: '프롬프트에 Git 상태를 표시하고 git 명령을 Tab으로 완성합니다.',
+    completionPredictor:
+      'PowerShell 자체 자동 완성에서 나온 예측을 PSReadLine 목록에 표시합니다(PowerShell 7.2 이상).',
     zsh: '고급 자동 완성을 갖춘 최신 셸이며 Oh My Zsh의 기반입니다.',
     ohmyzsh: '테마와 플러그인을 제공하는 Zsh 구성 프레임워크입니다.',
     zshAutosuggestions: '기록을 바탕으로 명령을 회색으로 제안합니다. → 키로 수락합니다.',
@@ -110,6 +113,9 @@ export const piezasTerminalKo: TextosPiezasTerminal = {
     'ps-historial':
       '중복 없이 즉시 저장되는 기록입니다. 화살표 키로 이미 입력한 내용을 기준으로 검색합니다.',
     'ps-iconos': 'PowerShell을 시작할 때 Terminal-Icons를 불러옵니다.',
+    'ps-git':
+      'PowerShell을 열 때 posh-git을 불러옵니다(Oh My Posh를 쓰면 그 프롬프트가 우선입니다).',
+    'ps-predictor': 'CompletionPredictor를 불러오고 플러그인 예측을 켭니다(PowerShell 7 전용).',
     autocompletado:
       'Zsh: 완성 메뉴와 zsh-autosuggestions. Bash: bash-completion과 대소문자를 구분하지 않는 Tab.',
     resaltado: 'zsh-syntax-highlighting을 불러옵니다(파일 끝에 추가됨).',
