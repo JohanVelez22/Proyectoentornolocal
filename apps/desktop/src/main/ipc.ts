@@ -34,11 +34,13 @@ import {
   quitarClave,
   SNIPPETS_NGINX,
   validarUrlGit,
+  URL_DISPOSITIVO_GITHUB,
   type CambiosCaptura,
   type CambiosGrabacion,
   GrabacionConfigSchema,
   type CambiosPreferenciasUi,
   type Nucleo,
+  type Aviso,
   type OpcionesReceta,
   type PreferenciasUi,
   PRESETS_SMTP,
@@ -942,6 +944,49 @@ async function opcionesBusqueda(
 function rutaClave(destino: string): string {
   const sinExt = destino.replace(/\.(crt|pem|cer)$/i, '');
   return `${sinExt}.key`;
+}
+
+const ZONAS_CAMBIO = ['preparado', 'sinPreparar', 'sinSeguir', 'conflicto'] as const;
+
+/** Hash completo de un commit (SHA-1 o SHA-256). */
+function hashGit(v: unknown): string {
+  const t = textoAcotado(v, 40, 64, 'destino');
+  if (!/^[0-9a-f]{40}(?:[0-9a-f]{24})?$/.test(t)) throw new Error('Argumento no válido: destino');
+  return t;
+}
+
+/** Opciones de «Publicar en GitHub» validadas (el núcleo vuelve a comprobarlo todo). */
+function opcionesPublicar(v: unknown): {
+  nombre: string;
+  visibilidad: 'privado' | 'publico';
+  confirmarPublico: boolean;
+  archivos: string[];
+  gitignore: string | null;
+} {
+  const o = objetoPlano<Record<string, unknown>>(v, 'opciones');
+  const archivos = o['archivos'];
+  if (!Array.isArray(archivos) || archivos.length > 5000) {
+    throw new Error('Argumento no válido: archivos');
+  }
+  return {
+    nombre: textoAcotado(o['nombre'], 1, 100, 'nombre'),
+    visibilidad: unoDe(o['visibilidad'], ['privado', 'publico'] as const, 'visibilidad'),
+    confirmarPublico:
+      o['confirmarPublico'] === undefined ? false : booleano(o['confirmarPublico'], 'confirmar'),
+    archivos: archivos.map((x) => textoAcotado(x, 1, 4096, 'archivo')),
+    gitignore:
+      o['gitignore'] === undefined || o['gitignore'] === null
+        ? null
+        : textoLibre(o['gitignore'], 0, 64 * 1024, 'gitignore'),
+  };
+}
+
+/** Aviso de GitHub guardado en el centro de avisos (de él salen el enlace y el hilo). */
+function avisoGithub(n: Nucleo, avisoId: unknown): Aviso {
+  const id = idCorto(avisoId, 'aviso', 64);
+  const a = n.avisos.lista().find((x) => x.id === id);
+  if (!a || a.tipo !== 'github') throw new Error('Ese aviso de GitHub ya no existe.');
+  return a;
 }
 
 /** Ejecuta con el token guardado (o sin él); ningún error puede repetirlo. */
@@ -2834,10 +2879,26 @@ const TABLA: Record<RutaIpc, Manejador> = {
     return conToken(s, (token) => n.clonarRepo(u, d, token));
   },
   'git.estado': (n, _s, sitioId) => n.estadoGit(idCorto(sitioId, 'sitio')),
-  'git.traerCambios': (n, s, sitioId) => {
+  'git.traerCambios': (n, s, sitioId, destino) => {
     const id = idCorto(sitioId, 'sitio');
-    return conToken(s, (token) => n.traerCambios(id, token));
+    const d = destino === undefined || destino === null ? undefined : hashGit(destino);
+    return conToken(s, (token) =>
+      d === undefined ? n.traerCambios(id, token) : n.traerCambios(id, token, d),
+    );
   },
+  // ---- Repositorio de cada proyecto (P5): solo lectura ----
+  'git.previaTraer': (n, s, sitioId) => {
+    const id = idCorto(sitioId, 'sitio');
+    return conToken(s, (token) => n.previaTraer(id, token));
+  },
+  'git.grafo': (n, _s, sitioId) => n.grafoGit(idCorto(sitioId, 'sitio')),
+  'git.cambios': (n, _s, sitioId) => n.cambiosGit(idCorto(sitioId, 'sitio')),
+  'git.diff': (n, _s, sitioId, ruta, zona) =>
+    n.diffGit(
+      idCorto(sitioId, 'sitio'),
+      textoAcotado(ruta, 1, 4096, 'ruta'),
+      unoDe(zona, ZONAS_CAMBIO, 'zona'),
+    ),
   'github.repos': (n, s, opciones) => {
     const o =
       opciones === undefined ? {} : objetoPlano<Record<string, unknown>>(opciones, 'opciones');
@@ -2859,7 +2920,41 @@ const TABLA: Record<RutaIpc, Manejador> = {
   'github.borrarToken': (_n, s) => s.secretos.borrarTokenGithub(),
   'github.hayToken': (_n, s) => s.secretos.hayTokenGithub() === true,
   'github.instalarGh': (n) => n.instalarGh(),
-  'github.iniciarSesionGh': (n) => n.iniciarSesionGh(),
+  // ---- Sesión por dispositivo (P5): el renderer ve el código de un solo uso, nunca el token ----
+  'github.estadoSesion': (n) => n.estadoSesionGh(),
+  'github.iniciarSesion': (n) => n.iniciarSesionDispositivo(),
+  'github.cancelarSesion': (n) => n.cancelarSesionDispositivo(),
+  'github.cerrarSesion': (n) => n.cerrarSesionGh(),
+  // Dirección FIJA: nunca una tomada de la salida de gh ni de la ventana.
+  'github.abrirDispositivo': (_n, s) => s.abrirUrl(URL_DISPOSITIVO_GITHUB),
+  // ---- «Publicar en GitHub» (P5) ----
+  'github.analizarPublicacion': (n, _s, sitioId, gitignore) =>
+    n.analizarPublicacion(
+      idCorto(sitioId, 'sitio'),
+      gitignore === undefined || gitignore === null
+        ? null
+        : textoLibre(gitignore, 0, 64 * 1024, 'gitignore'),
+    ),
+  'github.publicar': async (n, s, sitioId, opciones) => {
+    const id = idCorto(sitioId, 'sitio');
+    const o = opcionesPublicar(opciones);
+    // Con sesión de gh no se usa el token guardado (GH_TOKEN taparía la sesión).
+    if ((await n.disponibilidadGit()).ghSesion) return n.publicarEnGithub(id, o);
+    return conToken(s, (token) => n.publicarEnGithub(id, { ...o, ...(token ? { token } : {}) }));
+  },
+  // ---- Avisos de GitHub (P5): apagados por omisión; el enlace y el hilo salen del aviso guardado ----
+  'github.estadoAvisos': (n) => n.estadoAvisosGithub(),
+  'github.configurarAvisos': (n, _s, activo) =>
+    n.configurarAvisosGithub(booleano(activo, 'activo')),
+  'github.abrirAviso': async (n, s, avisoId) => {
+    const a = avisoGithub(n, avisoId);
+    await s.abrirUrl(n.urlAvisoGithub(String(a.datos['url'] ?? '')));
+  },
+  'github.marcarAvisoLeido': async (n, _s, avisoId) => {
+    const a = avisoGithub(n, avisoId);
+    await n.marcarAvisoGithubLeido(String(a.datos['hilo'] ?? ''));
+    n.avisos.marcarLeidos([a.id]);
+  },
 
   // ---- Runtimes y procesos de proyecto ----
   'runtimes.instalados': (n, _s, tipo) => n.runtimesInstalados(tipoRuntime(tipo)),

@@ -12,6 +12,7 @@ import {
 } from '../src/main/ipc';
 import { ErrorWolf, PUERTO_ADMINER as PUERTO_ADMINER_NUCLEO } from '@pel/core';
 import { CANAL_EVENTO, PUERTO_ADMINER, RUTAS_IPC } from '../src/shared/api';
+import { urlGithubSegura } from '@pel/core';
 
 type Manejador = (evento: unknown, ...args: unknown[]) => unknown;
 
@@ -256,7 +257,20 @@ function nucleoFalso() {
         'traerCambios',
         'reposGithub',
         'instalarGh',
-        'iniciarSesionGh',
+        'previaTraer',
+        'grafoGit',
+        'cambiosGit',
+        'diffGit',
+        'estadoSesionGh',
+        'iniciarSesionDispositivo',
+        'cancelarSesionDispositivo',
+        'cerrarSesionGh',
+        'analizarPublicacion',
+        'publicarEnGithub',
+        'estadoAvisosGithub',
+        'configurarAvisosGithub',
+        'marcarAvisoGithubLeido',
+        'urlAvisoGithub',
         'runtimesInstalados',
         'runtimesProyecto',
         'iniciarProceso',
@@ -529,6 +543,9 @@ describe('registrarIpc', () => {
       'disco:progreso',
       'dump:nuevo',
       'git:progreso',
+      'github:avisos',
+      'github:publicar',
+      'github:sesion',
       'grabacion:estado',
       'hosts:estado',
       'ia:progreso',
@@ -1287,7 +1304,21 @@ describe('registrarIpc', () => {
         'github.borrarToken',
         'github.hayToken',
         'github.instalarGh',
-        'github.iniciarSesionGh',
+        'github.estadoSesion',
+        'github.iniciarSesion',
+        'github.cancelarSesion',
+        'github.cerrarSesion',
+        'github.abrirDispositivo',
+        'github.analizarPublicacion',
+        'github.publicar',
+        'github.estadoAvisos',
+        'github.configurarAvisos',
+        'github.abrirAviso',
+        'github.marcarAvisoLeido',
+        'git.previaTraer',
+        'git.grafo',
+        'git.cambios',
+        'git.diff',
         'runtimes.instalados',
         'runtimes.proyecto',
         'procesos.iniciar',
@@ -2265,6 +2296,65 @@ describe('IPC de la Etapa B', () => {
     } finally {
       rmSync(carpeta, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
     }
+  });
+
+  it('P5: repositorio y GitHub validan argumentos; la página de dispositivo y los avisos usan direcciones fijas o guardadas', async () => {
+    const { f, crudo, llamar, secretos } = montar();
+    const H = 'a'.repeat(40);
+    // Solo lectura: id, ruta y zona validados antes de llegar al núcleo.
+    expect((await llamar('git.diff', 's1', 'src/a.ts', 'sinPreparar')).ok).toBe(true);
+    expect(f['diffGit']).toHaveBeenCalledWith('s1', 'src/a.ts', 'sinPreparar');
+    for (const [ruta, args] of [
+      ['git.diff', ['s1', 'a', 'otra']],
+      ['git.diff', ['s1', '', 'preparado']],
+      ['git.diff', ['s1', 'a\u0000b', 'preparado']],
+      ['git.traerCambios', ['s1', 'no-es-hash']],
+      ['git.traerCambios', ['s1', 'A'.repeat(40)]],
+      ['github.publicar', ['s1', { nombre: 'x', visibilidad: 'secreto', archivos: [] }]],
+      ['github.publicar', ['s1', { nombre: 'x', visibilidad: 'privado', archivos: 'todo' }]],
+      ['github.configurarAvisos', ['si']],
+      ['github.abrirAviso', ['no-existe']],
+    ] as [string, unknown[]][]) {
+      expect((await llamar(ruta, ...args)).ok, `${ruta} ${JSON.stringify(args)}`).toBe(false);
+    }
+    expect((await llamar('git.traerCambios', 's1', H)).ok).toBe(true);
+    expect(f['traerCambios']).toHaveBeenLastCalledWith('s1', TOKEN, H);
+    // La página de dispositivo es fija: no acepta argumentos de la ventana.
+    sistema.abrirUrl.mockClear();
+    await llamar('github.abrirDispositivo', 'https://evil.example/');
+    expect(sistema.abrirUrl).toHaveBeenCalledWith('https://github.com/login/device');
+    // Publicar: con sesión de gh no se manda el token guardado.
+    f['disponibilidadGit']!.mockResolvedValueOnce({ git: 'g', gh: 'h', ghSesion: true });
+    const o = { nombre: 'web', visibilidad: 'privado', archivos: ['a'], gitignore: null };
+    await llamar('github.publicar', 's1', o);
+    expect(f['publicarEnGithub']).toHaveBeenLastCalledWith('s1', { ...o, confirmarPublico: false });
+    void secretos;
+    // Avisos de GitHub: el enlace y el hilo salen del aviso guardado, no de la ventana.
+    const aviso = {
+      id: 'av1',
+      tipo: 'github',
+      datos: { url: 'https://github.com/o/r/pull/1', hilo: '77' },
+    };
+    const falso = {
+      id: 'av2',
+      tipo: 'github',
+      datos: { url: 'https://evil.example/x', hilo: '1' },
+    };
+    const marcar = vi.fn();
+    (crudo as unknown as { avisos: unknown }).avisos = {
+      lista: () => [aviso, falso, { id: 'av3', tipo: 'doctor', datos: {} }],
+      marcarLeidos: marcar,
+    };
+    f['urlAvisoGithub']!.mockImplementation((u: string) => urlGithubSegura(u));
+    sistema.abrirUrl.mockClear();
+    expect((await llamar('github.abrirAviso', 'av1')).ok).toBe(true);
+    expect(sistema.abrirUrl).toHaveBeenCalledWith('https://github.com/o/r/pull/1');
+    expect((await llamar('github.abrirAviso', 'av2')).ok).toBe(false);
+    expect((await llamar('github.abrirAviso', 'av3')).ok).toBe(false);
+    expect(sistema.abrirUrl).toHaveBeenCalledTimes(1);
+    expect((await llamar('github.marcarAvisoLeido', 'av1')).ok).toBe(true);
+    expect(f['marcarAvisoGithubLeido']).toHaveBeenCalledWith('77');
+    expect(marcar).toHaveBeenCalledWith(['av1']);
   });
 
   it('el token de GitHub nunca aparece en un resultado ni en un error', async () => {

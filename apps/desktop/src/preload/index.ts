@@ -685,7 +685,14 @@ const api: ApiEntorno = {
     disponible: () => invocar('git.disponible'),
     clonar: (url, destino) => invocar('git.clonar', url, destino),
     estado: (sitioId) => invocar('git.estado', sitioId),
-    traerCambios: (sitioId) => invocar('git.traerCambios', sitioId),
+    traerCambios: (sitioId, destino) =>
+      destino === undefined
+        ? invocar('git.traerCambios', sitioId)
+        : invocar('git.traerCambios', sitioId, destino),
+    previaTraer: (sitioId) => invocar('git.previaTraer', sitioId),
+    grafo: (sitioId) => invocar('git.grafo', sitioId),
+    cambios: (sitioId) => invocar('git.cambios', sitioId),
+    diff: (sitioId, ruta, zona) => invocar('git.diff', sitioId, ruta, zona),
     sugerirCommit: (sitioId, proveedorId, modelo) =>
       invocar('git.sugerirCommit', sitioId, proveedorId, modelo),
     commitPreparado: (sitioId, mensaje) => invocar('git.commitPreparado', sitioId, mensaje),
@@ -696,7 +703,18 @@ const api: ApiEntorno = {
     borrarToken: () => invocar('github.borrarToken'),
     hayToken: () => invocar('github.hayToken'),
     instalarGh: () => invocar('github.instalarGh'),
-    iniciarSesionGh: () => invocar('github.iniciarSesionGh'),
+    estadoSesion: () => invocar('github.estadoSesion'),
+    iniciarSesion: () => invocar('github.iniciarSesion'),
+    cancelarSesion: () => invocar('github.cancelarSesion'),
+    cerrarSesion: () => invocar('github.cerrarSesion'),
+    abrirDispositivo: () => invocar('github.abrirDispositivo'),
+    analizarPublicacion: (sitioId, gitignore) =>
+      invocar('github.analizarPublicacion', sitioId, gitignore ?? null),
+    publicar: (sitioId, opciones) => invocar('github.publicar', sitioId, opciones),
+    estadoAvisos: () => invocar('github.estadoAvisos'),
+    configurarAvisos: (activo) => invocar('github.configurarAvisos', activo),
+    abrirAviso: (avisoId) => invocar('github.abrirAviso', avisoId),
+    marcarAvisoLeido: (avisoId) => invocar('github.marcarAvisoLeido', avisoId),
   },
   runtimes: {
     instalados: (tipo) => invocar('runtimes.instalados', tipo),
