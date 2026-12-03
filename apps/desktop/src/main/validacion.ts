@@ -496,6 +496,20 @@ export function puertoHttps(v: unknown): number {
   throw new Error('Argumento no válido: puerto (443 o entre 1024 y 65535)');
 }
 
+/** Alcance de la exportación de la Ayuda: el manual completo o un capítulo (`05-bases-de-datos`). */
+export function alcanceAyuda(v: unknown): { tipo: 'completo' } | { tipo: 'capitulo'; id: string } {
+  const o = objetoPlano<Record<string, unknown>>(v, 'alcance');
+  if (o['tipo'] === 'completo') return { tipo: 'completo' };
+  if (
+    o['tipo'] === 'capitulo' &&
+    typeof o['id'] === 'string' &&
+    /^[0-9]{2}-[a-z0-9-]{1,60}$/.test(o['id'])
+  ) {
+    return { tipo: 'capitulo', id: o['id'] };
+  }
+  throw new Error('Argumento no válido: alcance');
+}
+
 /** Puerto de un servidor web: 80, 443 o de usuario (el núcleo decide si de verdad se puede). */
 export function puertoWeb(v: unknown): number {
   if (

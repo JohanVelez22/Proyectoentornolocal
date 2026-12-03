@@ -1,9 +1,11 @@
 <script setup lang="ts">
-import { ArrowBack, Search } from '@vicons/ionicons5';
-import { NButton, NIcon, NInput } from 'naive-ui';
+import { ArrowBack, DocumentTextOutline, Search } from '@vicons/ionicons5';
+import { NButton, NIcon, NInput, useNotification, type DropdownOption } from 'naive-ui';
 import { computed, nextTick, onMounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { api } from '../api';
+import MenuDesplegable from '../componentes/MenuDesplegable.vue';
+import { useAccion } from '../composables/useAccion';
 import { origenNavegacion, volverAlOrigen } from '../composables/origenNavegacion';
 import { idioma, textos } from '../i18n';
 import { useLobo } from '../stores/lobo';
@@ -28,6 +30,9 @@ const route = useRoute();
 const router = useRouter();
 const lobo = useLobo();
 
+const notification = useNotification();
+const { ejecutar, ocupado } = useAccion();
+
 const consulta = ref('');
 const campo = ref<{ focus: () => void } | null>(null);
 const articulo = ref<HTMLElement | null>(null);
@@ -51,6 +56,33 @@ const volver = computed(() => {
   const s = origenNavegacion.seccion;
   return s && origenNavegacion.nombre !== 'ayuda' ? textos.barra.volverA(textos.nav[s]) : null;
 });
+
+/**
+ * Exportar a PDF o Word (P4): el capítulo que se lee o el manual completo. El índice no es de
+ * lectura, así que con él a la vista solo se ofrece el manual completo.
+ */
+const opcionesExportar = computed<DropdownOption[]>(() => {
+  const x = t.exportar;
+  const sinCapitulo = idCapitulo.value === ID_INDICE || !existe.value;
+  return [
+    { key: 'capitulo-pdf', label: x.capituloPdf, disabled: sinCapitulo },
+    { key: 'capitulo-docx', label: x.capituloWord, disabled: sinCapitulo },
+    { type: 'divider', key: 'separador' },
+    { key: 'completo-pdf', label: x.completoPdf },
+    { key: 'completo-docx', label: x.completoWord },
+  ];
+});
+
+async function exportar(clave: string): Promise<void> {
+  const [alcance, formato] = clave.split('-') as ['capitulo' | 'completo', 'pdf' | 'docx'];
+  const r = await ejecutar('exportar', () =>
+    api().ayuda.exportar(
+      alcance === 'completo' ? { tipo: 'completo' } : { tipo: 'capitulo', id: idCapitulo.value },
+      formato,
+    ),
+  );
+  if (r) notification.success({ title: t.exportar.hecho, content: r.ruta, duration: 8000 });
+}
 
 function abrirResultado(r: ResultadoManual): void {
   consulta.value = '';
@@ -119,12 +151,34 @@ onMounted(() => {
   <div class="ayuda">
     <div class="wc-cabecera-vista">
       <p class="wc-descripcion-vista">{{ t.descripcion }}</p>
-      <NButton v-if="volver" size="small" quaternary @click="volverAlOrigen(router)">
-        <template #icon
-          ><NIcon><ArrowBack /></NIcon
-        ></template>
-        {{ volver }}
-      </NButton>
+      <div class="acciones-cabecera">
+        <NButton v-if="volver" size="small" quaternary @click="volverAlOrigen(router)">
+          <template #icon
+            ><NIcon><ArrowBack /></NIcon
+          ></template>
+          {{ volver }}
+        </NButton>
+        <MenuDesplegable
+          trigger="click"
+          :options="opcionesExportar"
+          alinear-fin
+          :disabled="ocupado('exportar')"
+          @select="exportar"
+        >
+          <NButton
+            size="small"
+            secondary
+            :loading="ocupado('exportar')"
+            :title="ocupado('exportar') ? t.exportar.preparando : undefined"
+            data-testid="ayuda-exportar"
+          >
+            <template #icon
+              ><NIcon><DocumentTextOutline /></NIcon
+            ></template>
+            {{ t.exportar.boton }}
+          </NButton>
+        </MenuDesplegable>
+      </div>
     </div>
     <p v-if="avisarIdioma" class="aviso-idioma" role="note">{{ t.soloEspanol }}</p>
 
@@ -199,6 +253,12 @@ onMounted(() => {
 </template>
 
 <style scoped>
+.acciones-cabecera {
+  display: flex;
+  align-items: center;
+  gap: var(--wc-esp-2);
+  flex: none;
+}
 .aviso-idioma {
   margin: 0 0 var(--wc-esp-3);
   padding: var(--wc-esp-2) var(--wc-esp-3);

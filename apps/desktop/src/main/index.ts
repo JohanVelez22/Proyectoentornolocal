@@ -45,6 +45,8 @@ import {
 } from './bandeja';
 import { archivoIconoBandeja, resumirBandeja, type EstadoBandeja } from './bandejaEstado';
 import { abrirEnBandejaPorArgs, crearArranqueSistema } from './arranqueSistema';
+import { exportarAyuda } from './ayudaExportar';
+import { capitulosDelManual, imagenDelManual } from './manualExportable';
 import { crearConfirmarCli } from './confirmarCli';
 import { idiomaDeLocale, textosMain } from './textos';
 import { programarDoctorAlIniciar } from './doctorInicio';
@@ -75,7 +77,7 @@ import {
   abrirRecursoEnExplorador,
   abrirVariablesEntorno,
 } from './explorador';
-import { imprimirHtmlAPdf } from './conversorPdf';
+import { imprimirHtmlAPdf, imprimirHtmlAPdfConOpciones } from './conversorPdf';
 import { crearEjecutorUtilityProcess } from './conversorProceso';
 import { crearEjecutorOcrUtilityProcess } from './ocrProceso';
 import { instalarPermisosPrincipal } from './permisosPrincipal';
@@ -785,6 +787,19 @@ if (errorCarpetaDatos !== null) {
         versionApp: app.getVersion(),
         aplicarPreferencias,
         alCambiarWorkspaces: programarMenuBandeja,
+        // Exportar la Ayuda a PDF o Word (P4): sin red, con el Chromium aislado del conversor.
+        exportarAyuda: (p) =>
+          exportarAyuda(
+            {
+              capitulos: capitulosDelManual,
+              version: app.getVersion(),
+              ahora: () => new Date(),
+              resolverImagen: imagenDelManual,
+              imprimirPdf: (html, pie) => imprimirHtmlAPdfConOpciones(html, undefined, { pie }),
+              guardarArchivo: (nombre, ext) => sistema.guardarArchivo(nombre, ext),
+            },
+            p,
+          ),
         // Inicio con el equipo (P4): en la sesión del usuario; sin empaquetar, de memoria.
         arranqueSistema: crearArranqueSistema({
           plataforma: process.platform,

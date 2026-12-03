@@ -1256,6 +1256,18 @@ export interface ApiEntorno {
     iniciar(id: string): Promise<ResultadoWorkspace[]>;
     detener(id: string): Promise<ResultadoWorkspace[]>;
   };
+  /** Ayuda (P4): exportar el manual a PDF o Word. */
+  ayuda: {
+    /**
+     * Exporta el capítulo o el manual completo con «Guardar como» (null si se cancela). Todo se
+     * genera en el proceso principal, sin red: el PDF con el Chromium aislado del conversor y el
+     * Word con la biblioteca `docx`.
+     */
+    exportar(
+      alcance: { tipo: 'completo' } | { tipo: 'capitulo'; id: string },
+      formato: 'pdf' | 'docx',
+    ): Promise<{ ruta: string } | null>;
+  };
   /**
    * Arranque con el equipo (P4): qué se enciende al abrir la app, reunido en un solo lugar, y el
    * inicio con el sistema. Todo en la sesión del usuario: nada de servicios de Windows ni de UAC.
@@ -3643,6 +3655,7 @@ export const RUTAS_IPC = [
   'workspaces.borrar',
   'workspaces.iniciar',
   'workspaces.detener',
+  'ayuda.exportar',
   'arranque.resumen',
   'arranque.autoIniciarServicio',
   'arranque.autoIniciarProceso',

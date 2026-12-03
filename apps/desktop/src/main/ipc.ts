@@ -1,5 +1,6 @@
 import { existsSync } from 'node:fs';
 import type { ArranqueSistema } from './arranqueSistema';
+import type { PedidoExportarAyuda } from './ayudaExportar';
 import { mkdir, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import {
@@ -237,6 +238,7 @@ import {
   puertoUsuario,
   puertoWeb,
   idAutoIniciable,
+  alcanceAyuda,
   ramaPhp,
   RutasElegidas,
   servicioDelCatalogo,
@@ -786,6 +788,8 @@ export interface OpcionesIpc {
   versionApp?: string;
   /** Inicio con el equipo (P4); sin él, la opción figura como no soportada. */
   arranqueSistema?: ArranqueSistema;
+  /** Exportar la Ayuda a PDF o Word (P4); sin él, la exportación no está disponible. */
+  exportarAyuda?: (p: PedidoExportarAyuda) => Promise<{ ruta: string } | null>;
 }
 
 /** Lo que ve cada manejador además del núcleo: el sistema, las rutas elegidas y el emisor. */
@@ -814,6 +818,7 @@ type Contexto = ApiSistema & {
   aplicarPreferencias: (p: PreferenciasUi) => void;
   alCambiarWorkspaces: () => void;
   arranqueSistema: ArranqueSistema;
+  exportarAyuda: (p: PedidoExportarAyuda) => Promise<{ ruta: string } | null>;
   alCambiarEditorSinGuardar: (sinGuardar: boolean) => void;
   /** Lobo (F10): asistente de solo lectura; se crea la primera vez que se usa. */
   lobo: () => AsistenteLobo;
@@ -1426,6 +1431,11 @@ const TABLA: Record<RutaIpc, Manejador> = {
       ...(o['https'] === undefined ? {} : { https: puertoWeb(o['https']) }),
     });
   },
+  'ayuda.exportar': (_n, s, alcance, formato) =>
+    s.exportarAyuda({
+      alcance: alcanceAyuda(alcance),
+      formato: unoDe(formato, ['pdf', 'docx'] as const, 'formato'),
+    }),
   'arranque.resumen': (n) => n.arranque.resumen(),
   'arranque.autoIniciarServicio': (n, _s, id, valor) =>
     n.autoIniciarServicio(idAutoIniciable(id), booleano(valor, 'autoIniciar')),
@@ -4225,6 +4235,9 @@ export function registrarIpc(
     aplicarPreferencias: opciones.aplicarPreferencias ?? (() => undefined),
     alCambiarWorkspaces: opciones.alCambiarWorkspaces ?? (() => undefined),
     arranqueSistema: opciones.arranqueSistema ?? ARRANQUE_NO_SOPORTADO,
+    exportarAyuda:
+      opciones.exportarAyuda ??
+      (() => Promise.reject(new Error('La exportación de la Ayuda no está disponible.'))),
     alCambiarEditorSinGuardar: opciones.alCambiarEditorSinGuardar ?? (() => undefined),
     lobo: () => (lobo ??= nucleo.crearLobo(manualEmbebido(), opciones.versionApp ?? '')),
     peticionesLobo,

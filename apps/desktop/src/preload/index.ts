@@ -132,6 +132,9 @@ const api: ApiEntorno = {
     iniciar: (id) => invocar('workspaces.iniciar', id),
     detener: (id) => invocar('workspaces.detener', id),
   },
+  ayuda: {
+    exportar: (alcance, formato) => invocar('ayuda.exportar', alcance, formato),
+  },
   arranque: {
     resumen: () => invocar('arranque.resumen'),
     autoIniciarServicio: (id, valor) => invocar('arranque.autoIniciarServicio', id, valor),
