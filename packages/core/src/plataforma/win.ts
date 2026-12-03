@@ -1581,7 +1581,9 @@ export class PlataformaWindows implements PlataformaCompleta {
       const r = await this.ejecutar(
         rutaPowerShell(this.entorno),
         codificarPowerShell(SCRIPT_UNIDADES),
-        { timeoutMs: 20_000 },
+        // Con margen: en un equipo recién instalado o cargado (p. ej. con un análisis en marcha)
+        // PowerShell tarda en arrancar.
+        { timeoutMs: 40_000 },
       );
       return r.codigo === 0 ? interpretarUnidades(r.stdout) : [];
     } catch {

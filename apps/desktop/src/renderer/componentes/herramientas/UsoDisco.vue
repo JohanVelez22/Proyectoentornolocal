@@ -34,6 +34,8 @@ const { ejecutar } = useAccion();
 const router = useRouter();
 
 const unidades = ref<UnidadDisco[] | null>(null);
+/** Pausa antes del segundo intento de leer las unidades (ms). */
+const ESPERA_REINTENTO_UNIDADES_MS = 1500;
 const tf = textos.herramientas.entorno.discos.formato;
 /** Formato de cada unidad (NTFS, GPT…); vacío si no se pudo leer, y entonces no se muestra. */
 const formatos = ref<FormatoUnidad[]>([]);
@@ -63,10 +65,7 @@ onMounted(() => {
   baja = api().on('disco:progreso', (p) => {
     if (analizando.value) progreso.value = p;
   });
-  void api()
-    .discoUso.unidades()
-    .then((l) => (unidades.value = l))
-    .catch(() => (unidades.value = []));
+  void leerUnidades();
   void Promise.resolve()
     .then(() => api().herramientas.formatoUnidades())
     .then((l) => (formatos.value = l))
@@ -79,7 +78,33 @@ onMounted(() => {
   }
 });
 
+/**
+ * Lee las unidades. Si la lista llega vacía (p. ej. el equipo iba cargado porque al abrir la
+ * herramienta desde IA ya se estaba analizando una carpeta), lo intenta otra vez al momento; si
+ * sigue vacía, se ofrece «Reintentar» (ronda usuario: salía «No se pudo leer…» sin salida).
+ */
+const leyendoUnidades = ref(false);
+let desmontado = false;
+async function leerUnidades(): Promise<void> {
+  leyendoUnidades.value = true;
+  try {
+    for (let intento = 0; intento < 2 && !desmontado; intento++) {
+      const l = await api()
+        .discoUso.unidades()
+        .catch((): UnidadDisco[] => []);
+      if (l.length > 0 || intento === 1) {
+        unidades.value = l;
+        return;
+      }
+      await new Promise((r) => setTimeout(r, ESPERA_REINTENTO_UNIDADES_MS));
+    }
+  } finally {
+    leyendoUnidades.value = false;
+  }
+}
+
 onBeforeUnmount(() => {
+  desmontado = true;
   baja?.();
   if (analizando.value)
     void api()
@@ -233,8 +258,21 @@ function irAVersiones(): void {
         </span>
       </NButton>
     </div>
-    <p v-if="unidades !== null && unidades.length === 0" class="herr-tenue">
+    <p
+      v-if="unidades !== null && unidades.length === 0"
+      class="herr-tenue sin-unidades"
+      data-testid="disco-sin-unidades"
+    >
       {{ t.sinUnidades }}
+      <NButton
+        size="tiny"
+        secondary
+        :loading="leyendoUnidades"
+        data-testid="disco-reintentar-unidades"
+        @click="leerUnidades"
+      >
+        {{ textos.acciones.reintentar }}
+      </NButton>
     </p>
 
     <div v-if="analizando" class="herr-fila progreso" role="status" aria-live="polite">
@@ -537,6 +575,12 @@ function irAVersiones(): void {
 </template>
 
 <style scoped>
+.sin-unidades {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--wc-esp-2);
+}
 .unidades {
   display: flex;
   flex-wrap: wrap;
