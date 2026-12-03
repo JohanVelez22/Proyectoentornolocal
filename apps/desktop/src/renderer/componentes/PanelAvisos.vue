@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { Notifications, Warning } from '@vicons/ionicons5';
-import { NButton, NDrawer, NDrawerContent, NIcon, NTag, useDialog } from 'naive-ui';
+import { NButton, NDrawer, NDrawerContent, NIcon, NTag, useDialog, useMessage } from 'naive-ui';
+import { api } from '../api';
+import { mensajeDeError } from '../composables/useAccion';
 import EstadoVacio from './EstadoVacio.vue';
 import type { Aviso } from '../../shared/api';
 import { computed } from 'vue';
@@ -59,6 +61,28 @@ function pedirLimpiar(): void {
       avisos.limpiar().catch(() => undefined);
     },
   });
+}
+
+const tgh = textos.github.avisos;
+const mensaje = useMessage();
+
+/** Aviso de GitHub: abre su enlace (el proceso principal solo deja https://github.com). */
+function abrirGithub(a: Aviso): void {
+  void avisos.marcarLeidos([a.id]).catch(() => undefined);
+  api()
+    .github.abrirAviso(a.id)
+    .catch((e: unknown) => mensaje.error(mensajeDeError(e)));
+}
+
+/** «Marcar como leído en GitHub»: la única escritura en GitHub, solo al pulsarlo. */
+function marcarGithub(a: Aviso): void {
+  api()
+    .github.marcarAvisoLeido(a.id)
+    .then(() => {
+      mensaje.success(tgh.marcado);
+      return avisos.marcarLeidos([a.id]);
+    })
+    .catch((e: unknown) => mensaje.error(mensajeDeError(e)));
 }
 
 function ver(a: Aviso): void {
@@ -135,6 +159,20 @@ function ver(a: Aviso): void {
           >
             {{ textoBoton(f.aviso) }}
           </NButton>
+          <div v-if="f.aviso.tipo === 'github'" class="botones-github">
+            <NButton size="small" secondary type="primary" @click="abrirGithub(f.aviso)">
+              {{ tgh.abrir }}
+            </NButton>
+            <NButton
+              v-if="!f.aviso.leido"
+              size="small"
+              secondary
+              type="primary"
+              @click="marcarGithub(f.aviso)"
+            >
+              {{ tgh.marcarLeido }}
+            </NButton>
+          </div>
         </li>
       </ul>
     </NDrawerContent>
@@ -142,6 +180,11 @@ function ver(a: Aviso): void {
 </template>
 
 <style scoped>
+.botones-github {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
 .acciones {
   display: flex;
   flex-wrap: wrap;

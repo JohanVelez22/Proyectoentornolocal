@@ -1,0 +1,549 @@
+<script setup lang="ts">
+import { GitBranch, Refresh } from '@vicons/ionicons5';
+import { NAlert, NButton, NIcon, NModal, NSpin, NTabPane, NTabs, NTag } from 'naive-ui';
+import { computed, ref, watch } from 'vue';
+import type {
+  CambioArchivo,
+  CambiosRepositorio,
+  DiffArchivo,
+  GrafoRepositorio,
+  Sitio,
+  ZonaCambio,
+} from '../../shared/api';
+import { api } from '../api';
+import { mensajeDeError } from '../composables/useAccion';
+import { formatearFecha, textos } from '../i18n';
+import { disponerGrafo } from '../utilidades/grafoGit';
+import VistaDiff from './VistaDiff.vue';
+
+/**
+ * Repositorio de un proyecto (P5), solo lectura: diagrama de ramas (commits de todas las ramas,
+ * fusiones, HEAD y ramas remotas) y cambios del árbol de trabajo con su diff. No cambia nada.
+ */
+const props = defineProps<{ sitio: Sitio }>();
+const visible = defineModel<boolean>('show', { required: true });
+
+const t = textos.github.repositorio;
+const pestana = ref<'grafo' | 'cambios'>('grafo');
+const cargando = ref(false);
+const error = ref<string | null>(null);
+const grafo = ref<GrafoRepositorio | null>(null);
+const cambios = ref<CambiosRepositorio | null>(null);
+const elegido = ref<CambioArchivo | null>(null);
+const diff = ref<DiffArchivo | null>(null);
+const cargandoDiff = ref(false);
+
+async function cargar(): Promise<void> {
+  cargando.value = true;
+  error.value = null;
+  try {
+    const [g, c] = await Promise.all([
+      api().git.grafo(props.sitio.id),
+      api().git.cambios(props.sitio.id),
+    ]);
+    grafo.value = g;
+    cambios.value = c;
+    if (elegido.value && !c.cambios.some((x) => mismo(x, elegido.value!))) {
+      elegido.value = null;
+      diff.value = null;
+    }
+  } catch (e) {
+    error.value = mensajeDeError(e);
+  } finally {
+    cargando.value = false;
+  }
+}
+
+watch(visible, (v) => {
+  if (v) void cargar();
+});
+
+const nombre = computed(() => props.sitio.nombre || props.sitio.dominio);
+
+/* ───── Diagrama ───── */
+
+const ALTO = 30;
+const DX = 16;
+const MARGEN = 14;
+const disposicion = computed(() => disponerGrafo(grafo.value?.commits ?? []));
+const anchoSvg = computed(() => MARGEN * 2 + (disposicion.value.carriles - 1) * DX);
+const altoSvg = computed(() => Math.max(1, grafo.value?.commits.length ?? 0) * ALTO);
+const x = (carril: number): number => MARGEN + carril * DX;
+const y = (fila: number): number => fila * ALTO + ALTO / 2;
+
+/** Trazo SVG: recto en el mismo carril, curva suave al cambiar de carril. */
+function trazo(puntos: { fila: number; carril: number }[]): string {
+  let d = `M ${x(puntos[0]!.carril)} ${y(puntos[0]!.fila)}`;
+  for (let i = 1; i < puntos.length; i++) {
+    const a = puntos[i - 1]!;
+    const b = puntos[i]!;
+    if (a.carril === b.carril) {
+      d += ` L ${x(b.carril)} ${y(b.fila)}`;
+    } else {
+      const medio = (y(a.fila) + y(b.fila)) / 2;
+      d += ` C ${x(a.carril)} ${medio} ${x(b.carril)} ${medio} ${x(b.carril)} ${y(b.fila)}`;
+    }
+  }
+  return d;
+}
+
+const filas = computed(() => {
+  const g = grafo.value;
+  if (!g) return [];
+  const porId = new Map(disposicion.value.nodos.map((n) => [n.id, n]));
+  return g.commits.map((c) => ({
+    commit: c,
+    nodo: porId.get(c.id)!,
+    cabeza: c.id === g.cabeza,
+    fecha: formatearFecha(c.fecha, { dateStyle: 'short', timeStyle: 'short' }),
+  }));
+});
+
+/* ───── Cambios ───── */
+
+const ORDEN: ZonaCambio[] = ['conflicto', 'preparado', 'sinPreparar', 'sinSeguir'];
+const grupos = computed(() =>
+  ORDEN.map((zona) => ({
+    zona,
+    archivos: (cambios.value?.cambios ?? []).filter((c) => c.zona === zona),
+  })).filter((g) => g.archivos.length > 0),
+);
+const mismo = (a: CambioArchivo, b: CambioArchivo): boolean =>
+  a.ruta === b.ruta && a.zona === b.zona;
+
+async function verDiff(c: CambioArchivo): Promise<void> {
+  elegido.value = c;
+  diff.value = null;
+  cargandoDiff.value = true;
+  try {
+    diff.value = await api().git.diff(props.sitio.id, c.ruta, c.zona);
+  } catch (e) {
+    error.value = mensajeDeError(e);
+  } finally {
+    cargandoDiff.value = false;
+  }
+}
+</script>
+
+<template>
+  <NModal
+    v-model:show="visible"
+    preset="card"
+    :title="t.titulo(nombre)"
+    :style="{ width: '960px', maxWidth: 'calc(100vw - 32px)' }"
+    :auto-focus="false"
+    data-testid="repositorio-proyecto"
+  >
+    <div class="cabecera">
+      <p class="nota">{{ t.soloLectura }}</p>
+      <NButton size="small" secondary :loading="cargando" @click="cargar">
+        <template #icon
+          ><NIcon><Refresh /></NIcon
+        ></template>
+        {{ t.actualizar }}
+      </NButton>
+    </div>
+    <NAlert v-if="error" type="error" closable class="error" @close="error = null">{{
+      error
+    }}</NAlert>
+    <NTabs v-model:value="pestana" type="line" animated>
+      <NTabPane name="grafo" :tab="t.pestanaGrafo">
+        <div v-if="cargando && !grafo" class="vacio"><NSpin :size="18" /> {{ t.cargando }}</div>
+        <template v-else-if="grafo">
+          <ul v-if="grafo.ramas.length" class="ramas" :aria-label="t.ramasTitulo">
+            <li v-for="r in grafo.ramas" :key="r.nombre" class="rama">
+              <NTag size="small" :bordered="false" :type="r.actual ? 'success' : 'default'">
+                <template #icon
+                  ><NIcon><GitBranch /></NIcon
+                ></template>
+                {{ r.nombre }}
+              </NTag>
+              <span v-if="r.actual" class="tenue">{{ t.actual }}</span>
+              <span class="tenue">{{ r.upstream ? t.sigueA(r.upstream) : t.sinUpstream }}</span>
+              <span v-if="r.desaparecida" class="aviso">{{ t.desaparecida }}</span>
+              <span v-if="r.adelante" class="aviso">{{ t.porSubir(r.adelante) }}</span>
+              <span v-if="r.atras" class="aviso">{{ t.porTraer(r.atras) }}</span>
+            </li>
+          </ul>
+          <ul class="leyenda" aria-hidden="true">
+            <li><span class="punto cabeza" /> {{ t.leyenda.head }}</li>
+            <li><span class="ref local" /> {{ t.leyenda.local }}</li>
+            <li><span class="ref remota" /> {{ t.leyenda.remota }}</li>
+            <li><span class="ref etiqueta" /> {{ t.leyenda.etiqueta }}</li>
+            <li><span class="punto fusion" /> {{ t.leyenda.fusion }}</li>
+          </ul>
+          <p v-if="!grafo.commits.length" class="vacio">{{ t.sinCommits }}</p>
+          <div
+            v-else
+            class="lienzo"
+            role="region"
+            :aria-label="t.diagrama"
+            tabindex="0"
+            data-testid="grafo-repositorio"
+          >
+            <div class="grafo" :style="{ '--ancho-svg': `${anchoSvg}px` }">
+              <svg :width="anchoSvg" :height="altoSvg" class="svg" aria-hidden="true">
+                <path
+                  v-for="(tr, i) in disposicion.tramos"
+                  :key="i"
+                  :d="trazo(tr.puntos)"
+                  :class="['arista', `c${tr.color % 5}`]"
+                />
+                <circle
+                  v-for="f in filas"
+                  :key="f.commit.id"
+                  :cx="x(f.nodo.carril)"
+                  :cy="y(f.nodo.fila)"
+                  :r="f.cabeza ? 6 : 5"
+                  :class="[
+                    'nodo',
+                    `c${f.nodo.carril % 5}`,
+                    { fusion: f.nodo.fusion, cabeza: f.cabeza },
+                  ]"
+                />
+              </svg>
+              <ol class="filas">
+                <li v-for="f in filas" :key="f.commit.id" class="fila" :title="f.commit.id">
+                  <span
+                    v-for="r in f.commit.refs"
+                    :key="`${r.tipo}:${r.nombre}`"
+                    :class="['ref', r.tipo]"
+                    >{{ r.nombre }}</span
+                  >
+                  <span class="asunto">{{ f.commit.asunto }}</span>
+                  <span class="meta"
+                    >{{ f.commit.corto }} · {{ t.commitDe(f.commit.autor, f.fecha) }}</span
+                  >
+                </li>
+              </ol>
+            </div>
+          </div>
+          <p v-if="grafo.truncado" class="nota">{{ t.truncado(grafo.commits.length) }}</p>
+        </template>
+      </NTabPane>
+
+      <NTabPane name="cambios" :tab="t.pestanaCambios">
+        <div v-if="cargando && !cambios" class="vacio"><NSpin :size="18" /> {{ t.cargando }}</div>
+        <p v-else-if="cambios && !cambios.cambios.length" class="vacio">{{ t.sinCambios }}</p>
+        <div v-else-if="cambios" class="cambios">
+          <div class="lista" data-testid="cambios-repositorio">
+            <section v-for="g in grupos" :key="g.zona" class="grupo">
+              <h4 :class="g.zona">{{ t.zonas[g.zona] }} · {{ g.archivos.length }}</h4>
+              <ul>
+                <li v-for="c in g.archivos" :key="`${c.zona}:${c.ruta}`">
+                  <button
+                    type="button"
+                    class="archivo"
+                    :class="{ activo: elegido && mismo(c, elegido) }"
+                    :aria-pressed="!!elegido && mismo(c, elegido)"
+                    @click="verDiff(c)"
+                  >
+                    <span
+                      :class="['letra', `e${c.estado === '?' ? 'N' : c.estado}`]"
+                      :title="t.estados[c.estado]"
+                      >{{ c.estado === '?' ? 'N' : c.estado }}</span
+                    >
+                    <span class="ruta" :title="c.ruta">{{ c.ruta }}</span>
+                    <span v-if="c.origen" class="tenue">{{ t.renombradoDesde(c.origen) }}</span>
+                  </button>
+                </li>
+              </ul>
+            </section>
+            <p v-if="cambios.truncado" class="nota">
+              {{ t.cambiosTruncados(cambios.cambios.length) }}
+            </p>
+          </div>
+          <div class="diff">
+            <p v-if="!elegido" class="vacio">{{ t.elegirArchivo }}</p>
+            <div v-else-if="cargandoDiff" class="vacio"><NSpin :size="18" /></div>
+            <template v-else-if="diff">
+              <p class="ruta-diff">{{ diff.ruta }}</p>
+              <NAlert v-if="diff.sensible" type="warning" :show-icon="true">{{
+                t.sensible
+              }}</NAlert>
+              <p v-else-if="diff.binario" class="vacio">{{ t.binario }}</p>
+              <VistaDiff v-else :diff="diff.diff" />
+              <p v-if="diff.truncado" class="nota">{{ t.diffTruncado }}</p>
+            </template>
+          </div>
+        </div>
+      </NTabPane>
+    </NTabs>
+  </NModal>
+</template>
+
+<style scoped>
+.cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--wc-esp-2);
+  margin-bottom: var(--wc-esp-2);
+}
+.nota {
+  margin: var(--wc-esp-1) 0 0;
+  font-size: var(--wc-texto-sm);
+  opacity: 0.78;
+}
+.error {
+  margin-bottom: var(--wc-esp-2);
+}
+.vacio {
+  display: flex;
+  align-items: center;
+  gap: var(--wc-esp-2);
+  padding: var(--wc-esp-4) 0;
+  justify-content: center;
+  opacity: 0.8;
+  margin: 0;
+}
+.tenue {
+  opacity: 0.7;
+  font-size: var(--wc-texto-sm);
+}
+.aviso {
+  color: var(--texto-aviso);
+  font-size: var(--wc-texto-sm);
+}
+.ramas {
+  list-style: none;
+  margin: 0 0 var(--wc-esp-2);
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--wc-esp-1);
+}
+.rama {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--wc-esp-2);
+  font-family: var(--fuente-mono);
+}
+.leyenda {
+  list-style: none;
+  margin: 0 0 var(--wc-esp-2);
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--wc-esp-3);
+  font-size: var(--wc-texto-sm);
+  opacity: 0.85;
+}
+.leyenda li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.punto {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--acento);
+  display: inline-block;
+}
+.punto.cabeza {
+  box-shadow: 0 0 0 2px var(--texto-ok);
+}
+.punto.fusion {
+  background: var(--texto-aviso);
+}
+.lienzo {
+  max-height: 52vh;
+  overflow: auto;
+  border: 1px solid var(--wc-borde);
+  border-radius: var(--wc-radio-md);
+  background: var(--wc-superficie-hundida);
+  color: var(--wc-texto-principal);
+}
+.grafo {
+  position: relative;
+  min-width: max-content;
+}
+.svg {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+.filas {
+  list-style: none;
+  margin: 0;
+  padding: 0 var(--wc-esp-3) 0 calc(var(--ancho-svg) + 4px);
+}
+.fila {
+  height: 30px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  font-size: var(--wc-texto-sm);
+}
+.asunto {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 48ch;
+}
+.meta {
+  opacity: 0.65;
+  font-family: var(--fuente-mono);
+  font-size: 11.5px;
+}
+.ref {
+  display: inline-block;
+  padding: 0 6px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 18px;
+  border: 1px solid currentColor;
+}
+.leyenda .ref {
+  width: 14px;
+  height: 10px;
+  padding: 0;
+}
+.ref.head {
+  color: var(--texto-ok);
+}
+.ref.local {
+  color: var(--acento);
+}
+.ref.remota {
+  color: var(--texto-enlace);
+  border-style: dashed;
+}
+.ref.etiqueta {
+  color: var(--texto-aviso);
+}
+.arista {
+  fill: none;
+  stroke-width: 2;
+}
+.nodo {
+  stroke: var(--wc-superficie-hundida);
+  stroke-width: 2;
+}
+.nodo.fusion {
+  fill: var(--texto-aviso) !important;
+}
+.nodo.cabeza {
+  stroke: var(--texto-ok);
+  stroke-width: 3;
+}
+.c0 {
+  stroke: var(--acento);
+  fill: var(--acento);
+}
+.c1 {
+  stroke: var(--texto-enlace);
+  fill: var(--texto-enlace);
+}
+.c2 {
+  stroke: var(--texto-ok);
+  fill: var(--texto-ok);
+}
+.c3 {
+  stroke: var(--texto-aviso);
+  fill: var(--texto-aviso);
+}
+.c4 {
+  stroke: var(--texto-error);
+  fill: var(--texto-error);
+}
+.arista.c0,
+.arista.c1,
+.arista.c2,
+.arista.c3,
+.arista.c4 {
+  fill: none;
+}
+.nodo.cabeza.c0,
+.nodo.cabeza.c1,
+.nodo.cabeza.c2,
+.nodo.cabeza.c3,
+.nodo.cabeza.c4 {
+  stroke: var(--texto-ok);
+}
+.cambios {
+  display: grid;
+  grid-template-columns: minmax(220px, 1fr) 2fr;
+  gap: var(--wc-esp-3);
+  min-height: 300px;
+}
+@media (max-width: 760px) {
+  .cambios {
+    grid-template-columns: 1fr;
+  }
+}
+.lista {
+  max-height: 55vh;
+  overflow: auto;
+}
+.grupo h4 {
+  margin: var(--wc-esp-2) 0 var(--wc-esp-1);
+  font-size: var(--wc-texto-sm);
+  font-weight: 600;
+}
+.grupo h4.conflicto {
+  color: var(--texto-error);
+}
+.grupo ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.archivo {
+  all: unset;
+  box-sizing: border-box;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 8px;
+  border-radius: var(--wc-radio-sm, 6px);
+  cursor: pointer;
+  font-size: var(--wc-texto-sm);
+}
+.archivo:hover,
+.archivo.activo {
+  background: rgba(var(--acento-rgb), 0.14);
+}
+.archivo:focus-visible {
+  outline: 2px solid var(--acento);
+  outline-offset: 1px;
+}
+.archivo .ruta {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--fuente-mono);
+}
+.letra {
+  width: 18px;
+  text-align: center;
+  font-family: var(--fuente-mono);
+  font-weight: 700;
+}
+.eA,
+.eN {
+  color: var(--texto-ok);
+}
+.eM,
+.eR,
+.eC,
+.eT {
+  color: var(--texto-aviso);
+}
+.eD,
+.eU {
+  color: var(--texto-error);
+}
+.ruta-diff {
+  margin: 0 0 var(--wc-esp-1);
+  font-family: var(--fuente-mono);
+  font-size: var(--wc-texto-sm);
+  word-break: break-all;
+}
+</style>

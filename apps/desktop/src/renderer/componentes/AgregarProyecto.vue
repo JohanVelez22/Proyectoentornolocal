@@ -1,22 +1,19 @@
 <script setup lang="ts">
 import { conEj } from '../utilidades/ejemplo';
 import InstalarConWinget from './InstalarConWinget.vue';
-import { CheckmarkCircle, FolderOpen, Key, LogoGithub, Warning } from '@vicons/ionicons5';
+import { FolderOpen, Warning } from '@vicons/ionicons5';
 import {
   NAlert,
   NButton,
   NIcon,
   NInput,
-  NInputGroup,
   NModal,
   NProgress,
   NTabPane,
   NTabs,
-  useDialog,
   useMessage,
 } from 'naive-ui';
-import { ACUERDOS_WINGET_GH } from '@pel/core';
-import { computed, h, ref, watch } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { api } from '../api';
 import { mensajeDeError, useAccion } from '../composables/useAccion';
 import { textos } from '../i18n';
@@ -32,7 +29,7 @@ import {
   urlParaClonar,
   type RepoConMarca,
 } from '../utilidades/proyectos';
-import AvisoAcuerdosWinget from './AvisoAcuerdosWinget.vue';
+import ConexionGithub from './ConexionGithub.vue';
 import ListaRepos from './ListaRepos.vue';
 import PanelProgreso from './PanelProgreso.vue';
 
@@ -51,11 +48,9 @@ const emit = defineEmits<{
 
 const t = textos.proyectos;
 const ta = t.agregarDialogo;
-const tg = t.github;
 const proyectos = useProyectos();
 const sitios = useSitios();
 const message = useMessage();
-const dialog = useDialog();
 const { ejecutar, ocupado } = useAccion();
 
 type Pestana = 'github' | 'url' | 'carpeta';
@@ -64,10 +59,6 @@ const pestana = ref<Pestana>('github');
 /* ───── Conexión con GitHub ───── */
 
 const conectando = ref(false);
-const mostrarToken = ref(false);
-/** Solo vive en este campo hasta enviarlo: nunca va al store ni se vuelve a mostrar. */
-const token = ref('');
-const sesionAbierta = ref(false);
 
 async function cargarConexion(): Promise<void> {
   conectando.value = true;
@@ -81,11 +72,7 @@ async function cargarConexion(): Promise<void> {
 watch(
   () => props.show,
   (v) => {
-    if (!v) {
-      token.value = '';
-      mostrarToken.value = false;
-      return;
-    }
+    if (!v) return;
     errorClon.value = null;
     if (props.pestanaInicial) pestana.value = props.pestanaInicial;
     void cargarConexion();
@@ -96,66 +83,6 @@ watch(
 
 const sinGit = computed(() => proyectos.disponibilidad !== null && !proyectos.disponibilidad.git);
 const conectado = computed(() => proyectos.conexion !== 'ninguna');
-/**
- * La primera lectura (gh auth status) puede tardar: hasta que llega no se sabe nada y mostrar
- * «Sin conexión» es engañoso (G3). Entonces se dice «Comprobando…».
- */
-const comprobando = computed(() => conectando.value && proyectos.disponibilidad === null);
-
-/** Antes de instalar GitHub CLI: los acuerdos de licencia que acepta winget y el comando exacto. */
-function pedirInstalarGh(): void {
-  dialog.warning({
-    title: tg.instalarGh,
-    content: () => h(AvisoAcuerdosWinget, { acuerdos: ACUERDOS_WINGET_GH }),
-    positiveText: tg.instalarGh,
-    negativeText: textos.acciones.cancelar,
-    onPositiveClick: () => {
-      void instalarGh();
-    },
-  });
-}
-
-async function instalarGh(): Promise<void> {
-  const ok = await ejecutar('instalarGh', async () => {
-    await api().github.instalarGh();
-    return true;
-  });
-  if (ok) {
-    message.success(tg.ghInstalado);
-    await cargarConexion();
-  }
-}
-async function iniciarSesion(): Promise<void> {
-  const ok = await ejecutar('sesion', async () => {
-    await api().github.iniciarSesionGh();
-    return true;
-  });
-  if (ok) sesionAbierta.value = true;
-}
-async function guardarToken(): Promise<void> {
-  const valor = token.value.trim();
-  token.value = '';
-  if (!valor) return;
-  const ok = await ejecutar('token', async () => {
-    await api().github.guardarToken(valor);
-    return true;
-  });
-  if (ok) {
-    mostrarToken.value = false;
-    message.success(tg.tokenGuardado);
-    await cargarConexion();
-  }
-}
-async function quitarToken(): Promise<void> {
-  const ok = await ejecutar('quitarToken', async () => {
-    await api().github.borrarToken();
-    return true;
-  });
-  if (ok) {
-    message.success(tg.tokenQuitado);
-    await cargarConexion();
-  }
-}
 
 /* ───── Destino del clon ───── */
 
@@ -288,90 +215,8 @@ function alCambiarVisible(v: boolean): void {
     <NTabs v-model:value="pestana" type="line" animated>
       <!-- GitHub -->
       <NTabPane name="github" :tab="ta.pestanas.github" :disabled="clonando">
-        <div class="conexion" :class="proyectos.conexion">
-          <NIcon :size="20" aria-hidden="true">
-            <CheckmarkCircle v-if="conectado" />
-            <LogoGithub v-else />
-          </NIcon>
-          <div class="conexion-texto">
-            <strong v-if="comprobando">{{ tg.comprobando }}</strong>
-            <strong v-else-if="proyectos.conexion === 'gh'">
-              {{ tg.estadoGh(proyectos.disponibilidad?.usuario) }}
-            </strong>
-            <strong v-else-if="proyectos.conexion === 'token'">{{ tg.estadoToken }}</strong>
-            <template v-else>
-              <strong>{{ tg.estadoNinguna }}</strong>
-              <span>{{ tg.ayudaNinguna }}</span>
-            </template>
-          </div>
-          <div class="conexion-botones">
-            <template v-if="!conectado && !comprobando">
-              <NButton
-                v-if="proyectos.disponibilidad && !proyectos.disponibilidad.gh"
-                size="small"
-                type="primary"
-                :loading="ocupado('instalarGh')"
-                data-testid="instalar-gh"
-                @click="pedirInstalarGh"
-              >
-                {{ ocupado('instalarGh') ? tg.instalandoGh : tg.instalarGh }}
-              </NButton>
-              <NButton
-                v-else-if="proyectos.disponibilidad?.gh"
-                size="small"
-                type="primary"
-                :loading="ocupado('sesion')"
-                @click="iniciarSesion"
-              >
-                {{ tg.iniciarSesion }}
-              </NButton>
-              <NButton size="small" secondary @click="mostrarToken = !mostrarToken">
-                <template #icon
-                  ><NIcon><Key /></NIcon
-                ></template>
-                {{ tg.usarToken }}
-              </NButton>
-            </template>
-            <NButton
-              v-if="proyectos.conexion === 'token'"
-              size="small"
-              secondary
-              :loading="ocupado('quitarToken')"
-              @click="quitarToken"
-            >
-              {{ tg.quitarToken }}
-            </NButton>
-            <!-- Mismo estilo que los botones de al lado (ronda usuario: no tenía borde). -->
-            <NButton size="small" secondary :loading="conectando" @click="cargarConexion">
-              {{ tg.comprobar }}
-            </NButton>
-          </div>
-        </div>
-        <p v-if="sesionAbierta && !conectado" class="nota">{{ tg.sesionAbierta }}</p>
-        <form v-if="mostrarToken && !conectado" class="token" @submit.prevent="guardarToken">
-          <label class="campo">
-            <span>{{ tg.token }}</span>
-            <NInputGroup>
-              <NInput
-                v-model:value="token"
-                type="password"
-                size="small"
-                :placeholder="tg.tokenPlaceholder"
-                :input-props="{ autocomplete: 'off', spellcheck: false }"
-              />
-              <NButton
-                size="small"
-                type="success"
-                attr-type="submit"
-                :disabled="!token.trim()"
-                :loading="ocupado('token')"
-              >
-                {{ tg.guardarToken }}
-              </NButton>
-            </NInputGroup>
-          </label>
-          <p class="nota">{{ tg.tokenAyuda }}</p>
-        </form>
+        <!-- Sesión por dispositivo (sin terminal), cerrar sesión y token: componente propio (P5). -->
+        <ConexionGithub v-if="show" />
 
         <ListaRepos
           v-if="conectado && !sinGit"
@@ -530,41 +375,6 @@ function alCambiarVisible(v: boolean): void {
 .ruta {
   font-family: var(--fuente-mono);
 }
-.conexion {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 10px 12px;
-  border-radius: 10px;
-  border: 1px solid rgba(128, 128, 128, 0.2);
-  background: rgba(128, 128, 128, 0.045);
-}
-.conexion.gh,
-.conexion.token {
-  border-color: rgba(22, 163, 74, 0.4);
-}
-.conexion.gh .n-icon,
-.conexion.token .n-icon {
-  color: var(--texto-ok);
-}
-.conexion-texto {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  font-size: 13px;
-}
-.conexion-texto span {
-  font-size: 12px;
-  opacity: 0.75;
-}
-.conexion-botones {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: 6px;
-}
 .nota {
   margin: 6px 0 0;
   font-size: 12px;
@@ -573,9 +383,6 @@ function alCambiarVisible(v: boolean): void {
 .nota.error {
   color: var(--texto-error);
   opacity: 1;
-}
-.token {
-  margin-top: 10px;
 }
 .lista {
   margin-top: 12px;
