@@ -335,7 +335,7 @@ async function quitarToken(): Promise<void> {
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 10px 12px;
+  padding: var(--wc-esp-2) var(--wc-esp-3);
   border-radius: var(--wc-radio-md);
   border: 1px solid var(--wc-borde);
   background: rgba(128, 128, 128, 0.045);
@@ -353,7 +353,7 @@ async function quitarToken(): Promise<void> {
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: var(--wc-esp-1);
   font-size: 13px;
 }
 .conexion-texto span {
@@ -364,7 +364,7 @@ async function quitarToken(): Promise<void> {
   display: flex;
   flex-wrap: wrap;
   justify-content: flex-end;
-  gap: 6px;
+  gap: var(--wc-esp-2);
 }
 .dispositivo {
   display: flex;
@@ -382,10 +382,10 @@ async function quitarToken(): Promise<void> {
 }
 .codigo {
   font-family: var(--fuente-mono);
-  font-size: 32px;
+  font-size: var(--wc-texto-2xl);
   font-weight: 700;
   letter-spacing: 0.18em;
-  padding: 6px 18px;
+  padding: var(--wc-esp-1) var(--wc-esp-4);
   border-radius: var(--wc-radio-md);
   background: var(--wc-superficie-hundida);
   user-select: all;
@@ -406,7 +406,7 @@ async function quitarToken(): Promise<void> {
 .espera {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--wc-esp-2);
 }
 .campo {
   display: flex;

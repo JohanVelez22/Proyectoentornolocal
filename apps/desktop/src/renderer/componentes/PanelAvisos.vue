@@ -183,7 +183,7 @@ function ver(a: Aviso): void {
 .botones-github {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: var(--wc-esp-2);
 }
 .acciones {
   display: flex;
@@ -202,7 +202,7 @@ function ver(a: Aviso): void {
 .problemas h3 {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--wc-esp-2);
   margin: 0 0 4px;
   font-size: 13px;
   font-weight: 600;

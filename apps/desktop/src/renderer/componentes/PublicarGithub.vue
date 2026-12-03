@@ -466,7 +466,7 @@ p {
 }
 .cargando.grande {
   justify-content: center;
-  padding: var(--wc-esp-5, 32px) 0;
+  padding: var(--wc-esp-6) 0;
   font-size: var(--wc-texto-md);
 }
 .hallazgos {

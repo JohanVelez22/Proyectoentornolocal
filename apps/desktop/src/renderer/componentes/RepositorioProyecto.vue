@@ -333,7 +333,7 @@ async function verDiff(c: CambioArchivo): Promise<void> {
 .leyenda li {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--wc-esp-2);
 }
 .punto {
   width: 10px;
@@ -374,7 +374,7 @@ async function verDiff(c: CambioArchivo): Promise<void> {
   height: 30px;
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--wc-esp-2);
   white-space: nowrap;
   font-size: var(--wc-texto-sm);
 }
@@ -386,13 +386,13 @@ async function verDiff(c: CambioArchivo): Promise<void> {
 .meta {
   opacity: 0.65;
   font-family: var(--fuente-mono);
-  font-size: 11.5px;
+  font-size: var(--wc-texto-xs);
 }
 .ref {
   display: inline-block;
-  padding: 0 6px;
+  padding: 0 var(--wc-esp-1);
   border-radius: 999px;
-  font-size: 11.5px;
+  font-size: var(--wc-texto-xs);
   font-weight: 600;
   line-height: 18px;
   border: 1px solid currentColor;

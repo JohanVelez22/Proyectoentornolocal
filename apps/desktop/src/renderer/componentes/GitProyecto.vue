@@ -401,7 +401,7 @@ function abrirRemoto(): void {
   display: flex;
   flex-direction: column;
   gap: 4px;
-  font-size: 12.5px;
+  font-size: var(--wc-texto-xs);
 }
 .entrantes li {
   display: flex;

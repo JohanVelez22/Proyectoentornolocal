@@ -90,7 +90,7 @@ describe('aviso de acuerdos de winget', () => {
   it('las otras instalaciones con winget (GitHub CLI, Visual C++, Build Tools) lo muestran al confirmar', async () => {
     const src = (...p: string[]) =>
       readFile(path.join(__dirname, '..', 'src', 'renderer', ...p), 'utf8');
-    const gh = await src('componentes', 'AgregarProyecto.vue');
+    const gh = await src('componentes', 'ConexionGithub.vue');
     expect(gh).toContain('acuerdos: ACUERDOS_WINGET_GH');
     expect(gh).toContain('@click="pedirInstalarGh"');
     expect(await src('componentes', 'SeccionPgvector.vue')).toContain(
