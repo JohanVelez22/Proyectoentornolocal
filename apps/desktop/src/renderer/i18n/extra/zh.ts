@@ -2363,6 +2363,11 @@ export const zhExtra: TextosParciales = {
           bien: '良好：状态为 Healthy，且不存在上述任何情况。',
           noDisponible: '不可用：Windows 未提供该磁盘的足够数据。',
         },
+        sinAdmin: {
+          titulo: '部分数据只有管理员才能看到',
+          texto: 'Windows 只会把温度、通电时间和读取错误提供给具有管理员权限的程序。因此“性能”等数据显示为“不可用”。这不是磁盘故障。',
+          conocido: '没有这些权限时仍可得知：型号、类型、接口、容量、分区和健康状态（见上方）。',
+        },
         leidoAdmin: '数据已以管理员权限读取。',
         requiereAdminAviso:
           '部分数据需要管理员权限。您可以使用上方的按钮读取：届时 Windows 才会请求您的许可。',

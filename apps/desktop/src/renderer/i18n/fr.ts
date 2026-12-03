@@ -6595,6 +6595,11 @@ export const fr: Textos = {
           bien: 'Bon : état Healthy et rien de ce qui précède.',
           noDisponible: 'Indisponible : Windows n’a pas fourni assez de données sur ce disque.',
         },
+        sinAdmin: {
+          titulo: 'Certaines données ne sont visibles que par un administrateur',
+          texto: 'Windows ne fournit la température, les heures de fonctionnement et les erreurs de lecture qu’à un programme disposant des droits d’administrateur. C’est pourquoi « Performances » et d’autres données apparaissent comme « Non disponible ». Ce n’est pas une panne du disque.',
+          conocido: 'Sans ces droits, vous voyez tout de même : modèle, type, connexion, taille, partitions et état de santé (ci-dessus).',
+        },
         leidoAdmin: 'Données lues avec les droits d’administrateur.',
         requiereAdminAviso:
           'Certaines données nécessitent les droits d’administrateur. Vous pouvez les lire avec le bouton ci-dessus : Windows ne demandera votre autorisation qu’à ce moment-là.',

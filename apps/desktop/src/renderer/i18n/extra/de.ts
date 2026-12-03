@@ -2752,6 +2752,11 @@ export const deExtra: TextosParciales = {
           noDisponible:
             'Nicht verfügbar: Windows hat zu diesem Laufwerk nicht genügend Daten geliefert.',
         },
+        sinAdmin: {
+          titulo: 'Manche Daten sieht nur ein Administrator',
+          texto: 'Windows gibt Temperatur, Betriebsstunden und Lesefehler nur an ein Programm mit Administratorrechten weiter. Deshalb erscheinen „Leistung“ und andere Daten als „Nicht verfügbar“. Das ist kein Fehler der Festplatte.',
+          conocido: 'Auch ohne diese Rechte bekannt: Modell, Typ, Anschluss, Größe, Partitionen und Gesundheitszustand (oben).',
+        },
         leidoAdmin: 'Daten mit Administratorrechten gelesen.',
         requiereAdminAviso:
           'Einige Daten erfordern Administratorrechte. Sie können sie mit der Schaltfläche oben lesen: Windows fragt erst dann nach Ihrer Erlaubnis.',

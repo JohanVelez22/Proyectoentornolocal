@@ -6430,6 +6430,11 @@ export const pt: Textos = {
           bien: 'Bom: estado Healthy e nada do que foi dito acima.',
           noDisponible: 'Indisponível: o Windows não forneceu dados suficientes desse disco.',
         },
+        sinAdmin: {
+          titulo: 'Faltam dados que só um administrador vê',
+          texto: 'O Windows entrega a temperatura, as horas de uso e os erros de leitura apenas a um programa com permissões de administrador. Por isso «Desempenho» e outros dados aparecem como «Não disponível». Não é uma falha do disco.',
+          conocido: 'Sem essas permissões já se sabe: modelo, tipo, conexão, tamanho, partições e estado de saúde (acima).',
+        },
         leidoAdmin: 'Dados lidos com permissões de administrador.',
         requiereAdminAviso:
           'Alguns dados exigem permissões de administrador. Você pode lê-los com o botão acima: o Windows pedirá a sua permissão somente então.',

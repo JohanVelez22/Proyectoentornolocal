@@ -2567,6 +2567,11 @@ export const koExtra: TextosParciales = {
           bien: '양호: Healthy 상태이며 위 항목에 해당하지 않는 경우.',
           noDisponible: '사용 불가: Windows가 해당 디스크의 데이터를 충분히 제공하지 않은 경우.',
         },
+        sinAdmin: {
+          titulo: '관리자만 볼 수 있는 데이터가 있습니다',
+          texto: 'Windows는 온도, 사용 시간, 읽기 오류를 관리자 권한이 있는 프로그램에만 제공합니다. 그래서 「성능」 등이 「사용할 수 없음」으로 표시됩니다. 디스크 고장이 아닙니다.',
+          conocido: '권한이 없어도 알 수 있는 것: 모델, 종류, 연결 방식, 용량, 파티션, 상태(위).',
+        },
         leidoAdmin: '관리자 권한으로 데이터를 읽었습니다.',
         requiereAdminAviso:
           '일부 데이터는 관리자 권한이 필요합니다. 위 버튼으로 읽을 수 있으며, 그때에만 Windows가 허락을 요청합니다.',

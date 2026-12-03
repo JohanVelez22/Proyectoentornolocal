@@ -6376,6 +6376,11 @@ export const en: Textos = {
           bien: 'Good: Healthy state and none of the above.',
           noDisponible: 'Not available: Windows gave too little data about that disk.',
         },
+        sinAdmin: {
+          titulo: 'Some data is only visible to an administrator',
+          texto: 'Windows gives temperature, power-on hours and read errors only to a program with administrator permissions. That is why “Performance” and other data show as “Not available”. It is not a disk fault.',
+          conocido: 'Without those permissions you can still see: model, type, connection, size, partitions and health status (above).',
+        },
         leidoAdmin: 'Data read with administrator permissions.',
         requiereAdminAviso:
           'Some data requires administrator permissions. You can read it with the button above: Windows will ask for your permission only then.',

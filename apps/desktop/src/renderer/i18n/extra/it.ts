@@ -2675,6 +2675,11 @@ export const itExtra: TextosParciales = {
           bien: 'Buono: stato Healthy e nessuna delle condizioni precedenti.',
           noDisponible: 'Non disponibile: Windows non ha fornito dati sufficienti su quel disco.',
         },
+        sinAdmin: {
+          titulo: 'Alcuni dati li vede solo un amministratore',
+          texto: 'Windows fornisce temperatura, ore di utilizzo ed errori di lettura soltanto a un programma con permessi di amministratore. Per questo «Prestazioni» e altri dati risultano «Non disponibile». Non è un guasto del disco.',
+          conocido: 'Anche senza questi permessi si conoscono: modello, tipo, connessione, dimensione, partizioni e stato di salute (sopra).',
+        },
         leidoAdmin: 'Dati letti con permessi di amministratore.',
         requiereAdminAviso:
           'Alcuni dati richiedono permessi di amministratore. Può leggerli con il pulsante qui sopra: Windows chiederà il suo permesso solo allora.',

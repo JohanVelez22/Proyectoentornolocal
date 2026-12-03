@@ -2669,6 +2669,11 @@ export const plExtra: TextosParciales = {
           bien: 'Dobry: stan Healthy i żadna z powyższych sytuacji.',
           noDisponible: 'Niedostępne: system Windows nie podał wystarczających danych o tym dysku.',
         },
+        sinAdmin: {
+          titulo: 'Niektóre dane widzi tylko administrator',
+          texto: 'System Windows udostępnia temperaturę, czas pracy i błędy odczytu wyłącznie programowi z uprawnieniami administratora. Dlatego „Wydajność” i inne dane są pokazane jako „Niedostępne”. To nie jest usterka dysku.',
+          conocido: 'Bez tych uprawnień znane są: model, typ, połączenie, rozmiar, partycje i stan zdrowia (powyżej).',
+        },
         leidoAdmin: 'Dane odczytano z uprawnieniami administratora.',
         requiereAdminAviso:
           'Niektóre dane wymagają uprawnień administratora. Może Pan/Pani je odczytać przyciskiem powyżej: system Windows poprosi o zgodę dopiero wtedy.',
