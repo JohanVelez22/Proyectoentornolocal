@@ -239,6 +239,7 @@ export * from './proyectos/env/leer';
 export * from './proyectos/env/diff';
 export * from './proyectos/env/escribir';
 export * from './proyectos/env/plantillas';
+export * from './proyectos/env/redis';
 export * from './bd/usuarioProyecto';
 export * from './importar/detectar';
 export * from './importar/importar';
