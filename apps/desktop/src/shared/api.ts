@@ -34,7 +34,6 @@ import type {
   ElementoPlan,
   EstadoPrimerosPasos,
   ServicioPrimerosPasos,
-  EstadoLmStudio,
   SugerenciaModeloPublica,
   AccionCompose,
   AccionContenedor,

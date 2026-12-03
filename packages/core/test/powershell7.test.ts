@@ -3,7 +3,7 @@ import { existsSync, mkdtempSync, rmSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { AppsWinget, argsAppWinget } from '../src/herramientas/appsWinget';
+import { AppsWinget, argsAppWinget, type EjecutarWinget } from '../src/herramientas/appsWinget';
 import {
   PowerShell7,
   compararVersiones,
@@ -105,7 +105,7 @@ function crear(o: {
   msi?: ResultadoEscritura;
   ejecutarCodigo?: number;
 }) {
-  const ejecutar = vi.fn(async (_a: string, _b: string[], _c: number) => ({
+  const ejecutar = vi.fn<EjecutarWinget>(async () => ({
     codigo: o.ejecutarCodigo ?? 0,
     salida: 'ok',
   }));

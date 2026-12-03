@@ -11,6 +11,7 @@ import {
   comandoAppWinget,
   interpretarSalidaWinget,
   leerListaWinget,
+  type EjecutarWinget,
 } from '../src/herramientas/appsWinget';
 import { AGENTES } from '../src/agentes/agentes';
 import { ErrorWolf } from '../src/errores';
@@ -22,7 +23,7 @@ import { ErrorWolf } from '../src/errores';
 const WINGET = 'C:\\Users\\ana\\AppData\\Local\\Microsoft\\WindowsApps\\winget.exe';
 
 function crear(codigo = 0, salida = 'ok', winget: string | null = WINGET) {
-  const ejecutar = vi.fn(async (_a: string, _b: string[], _c: number) => ({ codigo, salida }));
+  const ejecutar = vi.fn<EjecutarWinget>(async () => ({ codigo, salida }));
   return { apps: new AppsWinget({ winget: () => winget, ejecutar }), ejecutar };
 }
 
