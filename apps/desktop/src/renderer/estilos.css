@@ -90,6 +90,8 @@
   --wc-etiqueta-error: #b0243f;
   --wc-seleccion: #d5d8f0;
   --wc-fondo-degradado: none;
+  /* Borde de los menús flotantes: valor de respaldo; App.vue pone el del tema activo en <html>. */
+  --wc-popup-borde: var(--wc-borde);
 }
 :root[data-tema='oscuro'] {
   --wc-superficie-pagina: #14151a;
@@ -458,4 +460,26 @@ p.wc-descripcion-vista:not(.wc-cabecera-vista *) {
 .n-button.n-button--disabled.n-button--success-type,
 .n-button.n-button--disabled.n-button--primary-type {
   filter: grayscale(0.9);
+}
+
+/*
+ * Menús y globos flotantes (NSelect, NDropdown, NPopselect, NAutoComplete, NDatePicker,
+ * NTimePicker, NCascader, NTreeSelect, NColorPicker, NPopover, NTooltip): el color, el texto, el
+ * hover y la selección salen del tema por `themeOverrides` (`popups.ts`); aquí solo el borde fino
+ * que comparten con las tarjetas. Sin `backdrop-filter` (misma razón de nitidez de arriba): con
+ * cristal el fondo es translúcido al 92 % y el texto sigue en AA sobre el peor caso.
+ */
+.n-popover-shared,
+.n-base-select-menu,
+.n-date-panel,
+.n-time-picker-panel,
+.n-cascader-menu,
+.n-tree-select-menu,
+.n-color-picker-panel {
+  border: 1px solid var(--wc-popup-borde);
+}
+/* El globo que envuelve a un menú (Popselect, Dropdown dentro de un Popover) no repite el borde. */
+.n-popover-shared .n-base-select-menu,
+.n-popover-shared .n-popover-shared {
+  border: 0;
 }

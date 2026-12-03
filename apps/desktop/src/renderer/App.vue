@@ -127,7 +127,7 @@ watchEffect(() => {
   const p = r.primario;
   const n = Number.parseInt(p.slice(1), 16);
   const raiz = document.documentElement.style;
-  for (const [k, v] of Object.entries(variablesDe(r))) raiz.setProperty(k, v);
+  for (const [k, v] of Object.entries(variablesDe(r, cristal.value))) raiz.setProperty(k, v);
   raiz.setProperty('--acento', p);
   raiz.setProperty('--acento-rgb', `${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}`);
   raiz.setProperty('--sobre-acento', r.sobrePrimario);
