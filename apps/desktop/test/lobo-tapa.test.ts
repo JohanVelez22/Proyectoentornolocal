@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import {
   apartarLobo,
   ASOMA_LOBO,
+  ESCALA_APARTADO,
   HUECO_LOBO_BASE,
   huecoLobo,
   SELECTOR_CONTROLES,
@@ -86,5 +87,19 @@ describe('Lobo se aparta al borde cuando tapa contenido', () => {
     expect(lobo).toContain('@pointerenter="alEntrarUso"');
     expect(lobo).toContain('@focusin="alEntrarUso"');
     expect(lobo).toMatch(/prefers-reduced-motion: reduce\) \{\s*\.lobo,/);
+  });
+});
+
+describe('Lobo apartado no se sale de la ventana (ronda usuario)', () => {
+  it('se encoge en su esquina en vez de deslizarse fuera del borde', () => {
+    const v = readFileSync(
+      path.join(__dirname, '..', 'src', 'renderer', 'componentes', 'Lobo.vue'),
+      'utf8',
+    );
+    expect(v).not.toContain('translateX(${aparte}px)');
+    expect(v).toContain('scale(${ESCALA_APARTADO})');
+    expect(v).toMatch(/\.lobo\s*\{[^}]*transform-origin: bottom right/s);
+    expect(ESCALA_APARTADO).toBeGreaterThan(0.4);
+    expect(ESCALA_APARTADO).toBeLessThan(1);
   });
 });

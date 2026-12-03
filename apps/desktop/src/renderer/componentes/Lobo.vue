@@ -17,6 +17,7 @@ import { pareceImagen, type MotivoImagen } from '../utilidades/imagenesAdjuntas'
 import {
   anguloReposo,
   apartarLobo,
+  ESCALA_APARTADO,
   esContenido,
   fraccionAgarre,
   huecoLobo,
@@ -613,7 +614,9 @@ const html = (s: string): string => renderizarRespuestaLobo(s);
     :style="{
       right: `${derecha}px`,
       bottom: `${abajo}px`,
-      transform: aparte ? `translateX(${aparte}px)` : undefined,
+      // Apartado: se encoge en su esquina, siempre entero dentro de la ventana (ronda usuario: al
+      // deslizarse fuera del borde parecía cortado al redimensionar).
+      transform: aparte ? `scale(${ESCALA_APARTADO})` : undefined,
       ...colores,
     }"
     @keydown="alTeclaRaiz"
@@ -843,9 +846,19 @@ const html = (s: string): string => renderizarRespuestaLobo(s);
   height: 56px;
 }
 /* Encima de un botón del contenido: casi transparente y el clic pasa al botón (I5). */
-/* Apartado al borde para no tapar contenido: se desliza (sin movimiento si se pide reducirlo). */
+/*
+ * Apartado para no tapar contenido: se encoge hacia la esquina inferior derecha y queda
+ * semitransparente, sin salirse nunca de la ventana; al pasar el ratón vuelve a su tamaño.
+ * Sin animación si se pide reducir el movimiento.
+ */
 .lobo {
-  transition: transform var(--transicion) ease;
+  transform-origin: bottom right;
+  transition:
+    transform var(--transicion) ease,
+    opacity var(--transicion) ease;
+}
+.lobo.apartado {
+  opacity: 0.6;
 }
 .lobo.tapa {
   opacity: 0.25;

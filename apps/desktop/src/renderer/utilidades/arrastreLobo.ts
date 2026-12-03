@@ -150,6 +150,9 @@ export function huecoLobo(abajo: number, altoVentana: number, tamano = 56): numb
 /** Lo que asoma Lobo por el borde derecho cuando se aparta: cabe en el relleno lateral (24 px). */
 export const ASOMA_LOBO = 20;
 
+/** Tamaño de Lobo apartado (encogido en su esquina, entero dentro de la ventana). */
+export const ESCALA_APARTADO = 0.55;
+
 /**
  * Cuánto se desplaza Lobo hacia el borde derecho para no tapar contenido (ronda usuario: tapaba el
  * estado de la última tarjeta de Servicios). Solo si está en la mitad derecha de la ventana (si lo
