@@ -149,7 +149,7 @@ function volver(): void {
           >{{ t.cerrar }}</NButton
         >
         <NButton size="small" secondary @click="volver">{{ t.volver }}</NButton>
-        <NButton size="small" quaternary :loading="ocupado('detener')" @click="detener">{{
+        <NButton size="small" secondary :loading="ocupado('detener')" @click="detener">{{
           t.detener
         }}</NButton>
       </div>

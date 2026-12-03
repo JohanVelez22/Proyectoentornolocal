@@ -104,7 +104,7 @@ function empezarCambio(): void {
         <NButton
           v-if="revelado === null"
           size="tiny"
-          quaternary
+          secondary
           :loading="cargandoRevelar"
           :aria-label="t.mostrarEtiqueta(fila.clave)"
           @click="emit('revelar')"
@@ -114,20 +114,20 @@ function empezarCambio(): void {
         <NButton
           v-else
           size="tiny"
-          quaternary
+          secondary
           :aria-label="t.ocultarEtiqueta(fila.clave)"
           @click="emit('ocultar')"
         >
           {{ t.ocultar }}
         </NButton>
-        <NButton v-if="!fila.soloLectura" size="tiny" quaternary @click="empezarCambio">
+        <NButton v-if="!fila.soloLectura" size="tiny" secondary @click="empezarCambio">
           {{ t.cambiar }}
         </NButton>
       </template>
       <NButton
         v-if="cambio !== undefined"
         size="tiny"
-        quaternary
+        secondary
         :aria-label="t.deshacerEtiqueta(fila.clave)"
         @click="emit('deshacer')"
       >
@@ -136,7 +136,7 @@ function empezarCambio(): void {
       <NButton
         v-else-if="!fila.soloLectura"
         size="tiny"
-        quaternary
+        secondary
         type="error"
         :aria-label="t.quitarEtiqueta(fila.clave)"
         @click="emit('quitar')"

@@ -555,7 +555,7 @@ const filasConexion = computed(() => [
             ></template>
             {{ t.encender }}
           </NButton>
-          <NButton size="small" quaternary @click="irAServicios">{{ t.verServicios }}</NButton>
+          <NButton size="small" secondary @click="irAServicios">{{ t.verServicios }}</NButton>
         </div>
       </div>
 

@@ -111,7 +111,7 @@ async function usar(): Promise<void> {
             t.activo
           }}</NTag>
         </NButton>
-        <NButton size="small" quaternary @click="nuevo">
+        <NButton size="small" secondary @click="nuevo">
           <template #icon
             ><NIcon><Add /></NIcon
           ></template>
@@ -162,7 +162,7 @@ async function usar(): Promise<void> {
           <NButton v-if="edicion.id && edicion.id !== activo" size="small" @click="usar">{{
             t.usar
           }}</NButton>
-          <NButton size="small" quaternary type="error" @click="borrar">{{ t.borrar }}</NButton>
+          <NButton size="small" secondary type="error" @click="borrar">{{ t.borrar }}</NButton>
         </div>
       </div>
     </template>

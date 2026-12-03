@@ -119,7 +119,7 @@ const resultado = computed(() => {
         </NButton>
         <NButton
           v-if="rep.comandoManual"
-          quaternary
+          secondary
           size="small"
           @click="emit('copiar', rep.comandoManual)"
         >

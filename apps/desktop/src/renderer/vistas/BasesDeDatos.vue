@@ -619,7 +619,7 @@ const textoSinMotor = computed(() =>
             ></template>
             {{ t.apagado.encender(nombre(activo)) }}
           </NButton>
-          <NButton size="small" quaternary @click="irAServicios">
+          <NButton size="small" secondary @click="irAServicios">
             {{ t.apagado.verServicios }}
           </NButton>
         </div>

@@ -203,13 +203,13 @@ function pedirMensaje(): void {
         {{ t.usar }}
       </NButton>
       <span class="separador" />
-      <NButton size="small" quaternary @click="emit('editar')">
+      <NButton size="small" secondary @click="emit('editar')">
         <template #icon
           ><NIcon><CreateOutline /></NIcon
         ></template>
         {{ t.editar }}
       </NButton>
-      <NButton size="small" quaternary type="error" @click="emit('borrar')">
+      <NButton size="small" secondary type="error" @click="emit('borrar')">
         <template #icon
           ><NIcon><TrashOutline /></NIcon
         ></template>

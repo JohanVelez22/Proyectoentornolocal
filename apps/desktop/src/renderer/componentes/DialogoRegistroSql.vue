@@ -239,7 +239,7 @@ const hora = (f: string | null): string => {
             }}</NButton>
             <NButton
               size="small"
-              quaternary
+              secondary
               type="error"
               :disabled="!estado.tamano"
               @click="confirmando = 'borrar'"
@@ -285,7 +285,7 @@ const hora = (f: string | null): string => {
               >
               <NButton
                 size="small"
-                quaternary
+                secondary
                 :disabled="ocupado('cambiar')"
                 @click="confirmando = null"
                 >{{ textos.acciones.cancelar }}</NButton
@@ -348,7 +348,7 @@ const hora = (f: string | null): string => {
             ></template>
             {{ pausado ? t.seguir : t.pausar }}
           </NButton>
-          <NButton size="small" quaternary @click="filas = []">{{ t.limpiarVista }}</NButton>
+          <NButton size="small" secondary @click="filas = []">{{ t.limpiarVista }}</NButton>
           <NTooltip>
             <template #trigger>
               <NButton

@@ -226,7 +226,7 @@ const MAX = 500;
             </NButton>
             <NButton
               size="small"
-              quaternary
+              secondary
               :disabled="ocupado('cambiar')"
               @click="confirmando = null"
             >
@@ -288,7 +288,7 @@ const MAX = 500;
                   <NButton
                     v-if="e.literalPermitido && literales[e.id] === undefined"
                     size="tiny"
-                    quaternary
+                    secondary
                     :loading="ocupado(`literal:${e.id}`)"
                     @click="verLiteral(e.id)"
                   >
@@ -300,7 +300,7 @@ const MAX = 500;
                   <NButton
                     v-else-if="literales[e.id] !== undefined"
                     size="tiny"
-                    quaternary
+                    secondary
                     @click="ocultarLiteral(e.id)"
                   >
                     <template #icon

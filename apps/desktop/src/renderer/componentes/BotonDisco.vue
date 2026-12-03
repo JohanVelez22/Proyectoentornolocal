@@ -263,7 +263,7 @@ const textoMotivo = (m: string): string =>
             >
               {{ tp.limpiarX(formatoBytes(totalMarcado)) }}
             </NButton>
-            <NButton size="small" quaternary @click="analizar">{{ t.analizar }}</NButton>
+            <NButton size="small" secondary @click="analizar">{{ t.analizar }}</NButton>
           </div>
           <div v-else class="confirmar" role="alertdialog" :aria-label="t.confirmarTitulo">
             <strong>{{ t.confirmarTitulo }}</strong>
@@ -334,12 +334,12 @@ const textoMotivo = (m: string): string =>
 
       <hr class="division" />
       <div class="enlaces">
-        <NButton size="small" quaternary class="enlace" @click="versiones = true">{{
+        <NButton size="small" secondary class="enlace" @click="versiones = true">{{
           td.versiones
         }}</NButton>
         <NButton
           size="small"
-          quaternary
+          secondary
           class="enlace"
           data-limpieza
           @click="abrirHerramienta('limpiezaDisco')"
@@ -347,7 +347,7 @@ const textoMotivo = (m: string): string =>
         >
         <NButton
           size="small"
-          quaternary
+          secondary
           class="enlace"
           data-uso
           @click="abrirHerramienta('usoDisco')"
@@ -355,7 +355,7 @@ const textoMotivo = (m: string): string =>
         >
         <NButton
           size="small"
-          quaternary
+          secondary
           class="enlace"
           data-salud
           @click="abrirHerramienta('saludDiscos')"

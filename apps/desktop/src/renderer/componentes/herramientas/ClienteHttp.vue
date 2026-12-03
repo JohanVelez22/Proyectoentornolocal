@@ -434,7 +434,7 @@ function etiquetaHistorial(e: EstadoClienteHttp['historial'][number]): string {
               <TextoLargo :texto="p.url" mono :copiable="false" />
               <span class="item-acciones">
                 <NButton size="small" secondary @click="abrir(p)">{{ t.coleccion.abrir }}</NButton>
-                <NButton size="small" quaternary type="error" @click="borrarPeticion(p.id)">{{
+                <NButton size="small" secondary type="error" @click="borrarPeticion(p.id)">{{
                   t.coleccion.borrar
                 }}</NButton>
               </span>

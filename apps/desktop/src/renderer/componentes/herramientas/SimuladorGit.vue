@@ -130,7 +130,7 @@ const recortar = (s: string, max = 16): string => (s.length > max ? `${s.slice(0
           <NButton size="tiny" secondary @click="mostrarPista = !mostrarPista">{{
             mostrarPista ? t.ocultarPista : t.verPista
           }}</NButton>
-          <NButton size="tiny" quaternary @click="saltar">{{ t.saltar }}</NButton>
+          <NButton size="tiny" secondary @click="saltar">{{ t.saltar }}</NButton>
         </div>
         <div v-if="mostrarPista" class="pista">
           <TextoLargo v-for="c in actual.pista" :key="c" :texto="c" mono />

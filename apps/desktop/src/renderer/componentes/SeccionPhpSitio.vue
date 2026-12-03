@@ -377,7 +377,7 @@ function copiarPhpStorm(): void {
             <NButton
               v-if="xdebugRama.activo"
               size="small"
-              quaternary
+              secondary
               :loading="ocupado('launchRama')"
               @click="copiarLaunchRama"
             >
@@ -401,7 +401,7 @@ function copiarPhpStorm(): void {
             <NButton
               v-if="estado.phpStorm"
               size="small"
-              quaternary
+              secondary
               :aria-label="t.copiarPhpStorm"
               @click="copiarPhpStorm"
             >

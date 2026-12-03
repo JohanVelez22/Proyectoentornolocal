@@ -569,9 +569,7 @@ async function aplicar(): Promise<void> {
             >
               {{ t.probar }}
             </NButton>
-            <NButton size="small" quaternary @click="abrirWeb(p.web)">{{
-              t.paginaOficial
-            }}</NButton>
+            <NButton size="small" secondary @click="abrirWeb(p.web)">{{ t.paginaOficial }}</NButton>
           </div>
           <ComandoPieza
             v-if="comando?.pieza === p.id"
@@ -730,7 +728,7 @@ async function aplicar(): Promise<void> {
             >
               {{ t.probar }}
             </NButton>
-            <NButton size="small" quaternary @click="abrirWeb(p.web)">
+            <NButton size="small" secondary @click="abrirWeb(p.web)">
               {{ t.paginaOficial }}
             </NButton>
           </div>

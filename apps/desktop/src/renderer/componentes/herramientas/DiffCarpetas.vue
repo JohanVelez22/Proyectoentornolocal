@@ -319,7 +319,7 @@ onBeforeUnmount(() => {
           <strong class="ruta-entrada">{{ entradaElegida?.ruta }}</strong>
           <NButton
             v-if="hayLadoA"
-            quaternary
+            secondary
             size="small"
             :loading="ocupado('abrir')"
             @click="abrirLado('a')"
@@ -327,7 +327,7 @@ onBeforeUnmount(() => {
           >
           <NButton
             v-if="hayLadoB"
-            quaternary
+            secondary
             size="small"
             :loading="ocupado('abrir')"
             @click="abrirLado('b')"

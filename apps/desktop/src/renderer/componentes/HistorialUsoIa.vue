@@ -197,7 +197,7 @@ function pedirBorrar(): void {
         <NButton
           size="small"
           type="error"
-          quaternary
+          secondary
           :loading="ocupado('borrar')"
           :disabled="!resumen || resumen.origenes.length === 0"
           data-testid="uso-borrar"

@@ -232,13 +232,13 @@ function cerrar(): void {
       >
         {{ t.detener }}
       </NButton>
-      <NButton size="small" quaternary @click="busqueda.visible = !busqueda.visible">
+      <NButton size="small" secondary @click="busqueda.visible = !busqueda.visible">
         {{ t.buscar }}
       </NButton>
-      <NButton size="small" quaternary @click="copiar">{{ t.copiar }}</NButton>
+      <NButton size="small" secondary @click="copiar">{{ t.copiar }}</NButton>
       <NButton
         size="small"
-        quaternary
+        secondary
         :disabled="sesion.fase !== 'conectado'"
         @click="pegarDesdePortapapeles(clave)"
       >
@@ -253,7 +253,7 @@ function cerrar(): void {
       >
         {{ t.reconectar }}
       </NButton>
-      <NButton size="small" quaternary data-testid="tr-cerrar" @click="cerrar">
+      <NButton size="small" secondary data-testid="tr-cerrar" @click="cerrar">
         {{ t.cerrarSesion }}
       </NButton>
     </div>

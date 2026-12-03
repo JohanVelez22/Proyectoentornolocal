@@ -246,7 +246,7 @@ const textoPregunta = computed(() => {
           <NButton size="tiny" type="primary" data-testid="confirmar-si" @click="confirmar">{{
             t.descargar
           }}</NButton>
-          <NButton size="tiny" quaternary @click="confirmando = false">{{
+          <NButton size="tiny" secondary @click="confirmando = false">{{
             textos.acciones.cancelar
           }}</NButton>
         </span>

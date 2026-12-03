@@ -171,7 +171,7 @@ const estiloTarjeta = computed(() => {
         </ol>
         <div class="botones">
           <!-- En el último paso «Saltar» sobra: «Empezar» ya cierra. -->
-          <NButton v-if="!esUltimo" quaternary size="small" @click="cerrar">{{ t.saltar }}</NButton>
+          <NButton v-if="!esUltimo" secondary size="small" @click="cerrar">{{ t.saltar }}</NButton>
           <span class="espacio" />
           <NButton v-if="destino && !esUltimo" size="small" secondary @click="ir">
             {{ t.ir(destino.nombre) }}

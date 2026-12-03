@@ -278,7 +278,7 @@ const hora = (iso: string): string =>
           >
             {{ t.guardarProbar }}
           </NButton>
-          <NButton v-if="cambiando" quaternary :disabled="ocupado" @click="cambiando = false">
+          <NButton v-if="cambiando" secondary :disabled="ocupado" @click="cambiando = false">
             {{ t.cancelar }}
           </NButton>
         </div>
@@ -300,7 +300,7 @@ const hora = (iso: string): string =>
               t.cambiar
             }}</NButton>
             <NButton size="small" :disabled="ocupado" @click="probar">{{ t.probar }}</NButton>
-            <NButton size="small" type="error" quaternary :disabled="ocupado" @click="quitarToken">
+            <NButton size="small" type="error" secondary :disabled="ocupado" @click="quitarToken">
               {{ t.quitar }}
             </NButton>
           </span>
@@ -348,7 +348,7 @@ const hora = (iso: string): string =>
                 <NButton size="small" type="primary" :disabled="ocupado" @click="aprobar(p)">
                   {{ t.aprobar }}
                 </NButton>
-                <NButton size="small" quaternary :disabled="ocupado" @click="descartar(p.id)">
+                <NButton size="small" secondary :disabled="ocupado" @click="descartar(p.id)">
                   {{ t.descartar }}
                 </NButton>
               </span>

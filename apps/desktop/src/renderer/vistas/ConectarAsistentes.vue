@@ -202,7 +202,7 @@ const claseLinea = (tipo: 'igual' | 'mas' | 'menos' | 'omitido'): string =>
           </NButton>
           <NButton
             size="small"
-            quaternary
+            secondary
             :disabled="!a.compatible || a.estado === 'no-instalado'"
             @click="copiar(a)"
           >
@@ -213,7 +213,7 @@ const claseLinea = (tipo: 'igual' | 'mas' | 'menos' | 'omitido'): string =>
           </NButton>
           <NButton
             size="small"
-            quaternary
+            secondary
             :disabled="a.estado === 'no-instalado'"
             @click="ejecutar(`carpeta:${a.id}`, () => asistentes.abrirCarpeta(a.id))"
           >

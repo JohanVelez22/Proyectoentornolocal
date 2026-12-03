@@ -275,7 +275,7 @@ function pedirEscritura(): void {
         </NButton>
         <NButton
           v-if="!editando"
-          quaternary
+          secondary
           :disabled="!sitioId"
           :loading="ocupado('leer')"
           data-abrir-editar
@@ -283,7 +283,7 @@ function pedirEscritura(): void {
         >
           {{ tr.abrirEditor }}
         </NButton>
-        <NButton v-else quaternary data-cerrar-editor @click="cerrar">
+        <NButton v-else secondary data-cerrar-editor @click="cerrar">
           {{ tr.cerrarEditor }}
         </NButton>
       </div>
@@ -364,7 +364,7 @@ function pedirEscritura(): void {
             >
               {{ modo === 'quitar' ? tr.quitar : t.escribir }}
             </NButton>
-            <NButton quaternary @click="cerrar">{{ textos.acciones.cancelar }}</NButton>
+            <NButton secondary @click="cerrar">{{ textos.acciones.cancelar }}</NButton>
           </div>
         </template>
       </div>

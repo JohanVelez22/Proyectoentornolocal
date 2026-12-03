@@ -33,7 +33,7 @@ const proyectos = useProyectos();
         >
           {{ t.montar }}
         </NButton>
-        <NButton size="tiny" quaternary @click="proyectos.descartar(s.carpeta)">{{
+        <NButton size="tiny" secondary @click="proyectos.descartar(s.carpeta)">{{
           t.ignorar
         }}</NButton>
       </li>

@@ -411,7 +411,7 @@ function alCambiarVisible(v: boolean): void {
             ></template>
             {{ t.carpeta.elegir }}
           </NButton>
-          <NButton quaternary size="small" @click="emit('manual')">{{ t.carpeta.manual }}</NButton>
+          <NButton secondary size="small" @click="emit('manual')">{{ t.carpeta.manual }}</NButton>
         </div>
         <section class="vigilada">
           <h4>{{ t.carpeta.vigilarTitulo }}</h4>
@@ -430,7 +430,7 @@ function alCambiarVisible(v: boolean): void {
             <NButton
               v-if="proyectos.carpetaProyectos"
               size="small"
-              quaternary
+              secondary
               :disabled="ocupado('vigilar')"
               @click="dejarDeVigilar"
             >
@@ -473,7 +473,7 @@ function alCambiarVisible(v: boolean): void {
             <NButton
               v-if="padreElegido"
               size="small"
-              quaternary
+              secondary
               :disabled="clonando"
               @click="padreElegido = null"
             >

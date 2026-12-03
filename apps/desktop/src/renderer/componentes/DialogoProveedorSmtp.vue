@@ -321,7 +321,7 @@ function abrirDocumentacion(): void {
       <div class="pie">
         <NButton
           v-if="proveedor?.clave.configurada"
-          quaternary
+          secondary
           type="error"
           size="small"
           @click="emit('borrarClave', proveedor)"

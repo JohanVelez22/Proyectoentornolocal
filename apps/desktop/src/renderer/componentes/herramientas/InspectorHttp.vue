@@ -428,7 +428,7 @@ const claseMetodo = (m: string): string => `metodo-${m.toLowerCase()}`;
         </MenuDesplegable>
         <NButton
           size="small"
-          quaternary
+          secondary
           :disabled="!lista.length"
           :loading="ocupado('limpiar')"
           @click="limpiar"
@@ -751,7 +751,7 @@ const claseMetodo = (m: string): string => `metodo-${m.toLowerCase()}`;
       </div>
       <template #footer>
         <div class="herr-fila fin">
-          <NButton quaternary @click="editando = false">{{ textos.acciones.cancelar }}</NButton>
+          <NButton secondary @click="editando = false">{{ textos.acciones.cancelar }}</NButton>
           <NButton
             type="primary"
             :disabled="codigo === null || cabecerasNoValidas.length > 0"

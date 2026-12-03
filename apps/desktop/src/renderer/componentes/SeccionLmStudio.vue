@@ -142,7 +142,7 @@ onMounted(() => void comprobar());
         <NButton
           v-if="enProveedores"
           size="small"
-          quaternary
+          secondary
           @click="router.push(destinoIa('combos'))"
         >
           {{ t.irACombos }}

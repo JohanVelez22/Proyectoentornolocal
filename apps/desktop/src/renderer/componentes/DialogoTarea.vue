@@ -368,7 +368,7 @@ async function aceptar(): Promise<void> {
       </NCheckbox>
 
       <div class="botones">
-        <NButton quaternary :disabled="ocupado('guardar')" @click="mostrar = false">
+        <NButton secondary :disabled="ocupado('guardar')" @click="mostrar = false">
           {{ textos.acciones.cancelar }}
         </NButton>
         <NButton

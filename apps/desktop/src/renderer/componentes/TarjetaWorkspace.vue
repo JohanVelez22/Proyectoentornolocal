@@ -138,13 +138,13 @@ function confirmarBorrar(): void {
       </NButton>
       <NButton
         size="small"
-        quaternary
+        secondary
         :disabled="ocupado(workspace.id)"
         @click="emit('editar', workspace)"
       >
         {{ t.acciones.editar }}
       </NButton>
-      <NButton size="small" quaternary :disabled="ocupado(workspace.id)" @click="confirmarBorrar">
+      <NButton size="small" secondary :disabled="ocupado(workspace.id)" @click="confirmarBorrar">
         {{ t.acciones.borrar }}
       </NButton>
     </footer>

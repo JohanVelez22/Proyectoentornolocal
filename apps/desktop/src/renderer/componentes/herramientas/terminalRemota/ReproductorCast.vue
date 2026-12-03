@@ -190,7 +190,7 @@ onBeforeUnmount(() => {
       >
         {{ estado.reproduciendo ? t.pausa : t.reproducirBoton }}
       </NButton>
-      <NButton size="small" quaternary @click="irA(0)">{{ t.desdeElPrincipio }}</NButton>
+      <NButton size="small" secondary @click="irA(0)">{{ t.desdeElPrincipio }}</NButton>
       <span class="tiempo herr-mono" data-testid="tr-tiempo">
         {{ formatoTiempo(estado.posicion) }} / {{ formatoTiempo(estado.duracion) }}
       </span>
