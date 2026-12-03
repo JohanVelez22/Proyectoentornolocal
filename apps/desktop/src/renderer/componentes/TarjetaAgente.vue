@@ -40,7 +40,7 @@ const versionDesconocida = computed(() => a.value.instalado && a.value.version =
 </script>
 
 <template>
-  <article class="tarjeta" :aria-label="a.nombre">
+  <article class="tarjeta wc-tarjeta-tema" :aria-label="a.nombre">
     <header class="cabeza">
       <span class="icono"
         ><NIcon :size="18"><Terminal /></NIcon
@@ -163,9 +163,6 @@ const versionDesconocida = computed(() => a.value.instalado && a.value.version =
   flex-direction: column;
   gap: var(--wc-esp-2);
   padding: var(--wc-esp-3) var(--wc-esp-4);
-  border-radius: var(--wc-radio-lg);
-  border: 1px solid rgba(128, 128, 128, 0.2);
-  background: rgba(128, 128, 128, 0.03);
   min-width: 0;
 }
 .cabeza {

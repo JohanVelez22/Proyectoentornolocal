@@ -229,7 +229,7 @@ async function anadirYProbar(): Promise<void> {
     <GuiasNubeGratis @plantilla="(n) => emit('plantilla', n)" />
 
     <div class="opciones">
-      <article class="opcion opcion-omni" data-testid="guia-omniroute">
+      <article class="opcion opcion-omni wc-tarjeta-tema" data-testid="guia-omniroute">
         <h4>OmniRoute</h4>
         <p>{{ t.omniroute }}</p>
 
@@ -489,8 +489,6 @@ async function anadirYProbar(): Promise<void> {
   flex-direction: column;
   gap: var(--wc-esp-2);
   padding: var(--wc-esp-3);
-  border: 1px solid rgba(128, 128, 128, 0.25);
-  border-radius: var(--wc-radio-sm);
 }
 /* Los pasos de OmniRoute necesitan más ancho que las otras dos opciones. */
 .opcion-omni {
