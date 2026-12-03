@@ -165,7 +165,8 @@ describe('arranque automático: el mismo camino seguro que los botones', () => {
       carpetasNpmGlobal: () => [prefijo],
       sondear: async () => false,
       supervisor: sup,
-      node: async () => 'C:\\node\\node.exe',
+      // Absoluta en cualquier sistema (la CI corre también en Linux y macOS).
+      node: async () => path.resolve('/node/node.exe'),
       log: path.join(prefijo, 'o.log'),
       cola: async () => [],
       puerto: async () => 21000,

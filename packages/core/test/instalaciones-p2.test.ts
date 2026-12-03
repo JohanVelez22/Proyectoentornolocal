@@ -171,7 +171,7 @@ describe('OmniRoute: instalar con un botón', () => {
       carpetasNpmGlobal: () => [lleno ?? prefijo],
       sondear: async () => false,
       supervisor: supervisor().sup,
-      node: async () => 'C:\\node\\node.exe',
+      node: async () => path.resolve('/node/node.exe'),
       log: path.join(prefijo, 'omni.log'),
       cola: async () => [],
       instalarNpm,
@@ -194,16 +194,17 @@ describe('OmniRoute: instalar con un botón', () => {
       carpetasNpmGlobal: () => [propio],
       sondear: async () => false,
       supervisor: s.sup,
-      node: async () => 'C:\\delPath\\node.exe',
+      // Absolutas en cualquier sistema (la CI corre también en Linux y macOS).
+      node: async () => path.resolve('/delPath/node.exe'),
       prefijoPropio: () => propio,
-      nodePropio: async () => 'C:\\propio\\node.exe',
+      nodePropio: async () => path.resolve('/propio/node.exe'),
       log: path.join(propio, 'omni.log'),
       cola: async () => [],
       clave: async () => 'sk-wolfcore-' + 'x'.repeat(40),
     });
     await g.iniciar({ confirmado: true });
     const def = s.iniciados[0]!;
-    expect(def.comando).toBe('C:\\propio\\node.exe');
+    expect(def.comando).toBe(path.resolve('/propio/node.exe'));
     expect(def.env).toMatchObject({ OMNIROUTE_SERVER_HOST: '127.0.0.1', REQUIRE_API_KEY: 'true' });
   });
 });
