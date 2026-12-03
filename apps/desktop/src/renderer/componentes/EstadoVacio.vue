@@ -23,7 +23,7 @@ withDefaults(
   <div class="estado-vacio" :class="{ pequena, marco }" role="status">
     <IlustracionVacia :icono="icono" :pequena="pequena" />
     <strong class="titulo">{{ titulo }}</strong>
-    <span class="texto">{{ texto }}</span>
+    <span v-if="texto" class="texto">{{ texto }}</span>
     <div v-if="$slots.default" class="accion"><slot /></div>
   </div>
 </template>
@@ -46,8 +46,10 @@ withDefaults(
   padding: var(--wc-esp-4) var(--wc-esp-3);
 }
 .estado-vacio.marco {
-  border: 1px dashed var(--wc-borde);
+  /* Borde discontinuo visible también en los temas claros (antes `--wc-borde`, casi invisible). */
+  border: 1px dashed color-mix(in srgb, var(--wc-borde-control) 70%, transparent);
   border-radius: var(--wc-radio-lg);
+  background: var(--wc-superficie-hundida);
 }
 .titulo {
   margin-top: var(--wc-esp-1);

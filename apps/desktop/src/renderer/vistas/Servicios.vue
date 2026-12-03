@@ -369,7 +369,7 @@ onMounted(() => {
 .vacio {
   margin-bottom: var(--wc-esp-3);
   padding: var(--wc-esp-8) 0 var(--wc-esp-6);
-  border: 1px dashed rgba(128, 128, 128, 0.3);
+  border: 1px dashed color-mix(in srgb, var(--wc-borde-control) 70%, transparent);
   border-radius: var(--wc-radio-lg);
 }
 .instalar {

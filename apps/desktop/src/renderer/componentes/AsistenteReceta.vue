@@ -830,7 +830,7 @@ function alCambiarVisible(v: boolean): void {
   text-decoration: line-through;
 }
 .n {
-  font-size: 11px;
+  font-size: var(--wc-texto-xs);
   opacity: 0.72;
   width: 14px;
   text-align: right;

@@ -418,7 +418,7 @@ const firefoxActivos = computed(() => conf.value?.firefox.some((p) => p.activo) 
 }
 .vacio {
   padding: 32px 0;
-  border: 1px dashed rgba(128, 128, 128, 0.3);
+  border: 1px dashed color-mix(in srgb, var(--wc-borde-control) 70%, transparent);
   border-radius: 12px;
 }
 .grupo {

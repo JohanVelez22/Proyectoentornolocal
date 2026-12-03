@@ -532,7 +532,7 @@ function copiarPhpStorm(): void {
   gap: 4px;
 }
 .campo-etiqueta {
-  font-size: 11px;
+  font-size: var(--wc-texto-xs);
   text-transform: uppercase;
   letter-spacing: 0.04em;
   opacity: 0.72;

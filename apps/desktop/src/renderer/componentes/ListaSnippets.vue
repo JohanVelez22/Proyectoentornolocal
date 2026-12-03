@@ -45,7 +45,7 @@ function titulo(s: SnippetNginx): string {
   gap: 6px;
 }
 .titulo {
-  font-size: 11px;
+  font-size: var(--wc-texto-xs);
   text-transform: uppercase;
   letter-spacing: 0.04em;
   opacity: 0.72;

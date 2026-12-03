@@ -105,7 +105,8 @@ async function elegir(i: Idioma): Promise<void> {
   align-items: flex-start;
   justify-content: center;
   gap: 0;
-  min-height: 40px;
+  /* Misma altura con o sin «Traducción parcial»: la cuadrícula no alterna tarjetas de dos alturas. */
+  min-height: 56px;
   padding: var(--wc-esp-1) var(--wc-esp-3);
   text-align: start;
   color: inherit;

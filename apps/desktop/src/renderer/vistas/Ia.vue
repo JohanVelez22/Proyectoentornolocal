@@ -869,7 +869,7 @@ const filasConexion = computed(() => [
 }
 .vacio {
   padding: 48px 0 40px;
-  border: 1px dashed rgba(128, 128, 128, 0.3);
+  border: 1px dashed color-mix(in srgb, var(--wc-borde-control) 70%, transparent);
   border-radius: 12px;
   margin-bottom: 16px;
 }
@@ -893,12 +893,16 @@ const filasConexion = computed(() => [
   gap: 14px;
   padding: 20px;
   border-radius: 12px;
-  border: 1px dashed rgba(128, 128, 128, 0.35);
+  border: 1px dashed color-mix(in srgb, var(--wc-borde-control) 70%, transparent);
   margin-bottom: 16px;
 }
 .aviso-externo,
 .aviso-compat {
   margin-bottom: var(--wc-esp-4);
+}
+/* «Es solo una orientación…» salía a ~11 px: nunca por debajo de la letra mínima de la escala. */
+.aviso-compat small {
+  font-size: var(--wc-texto-xs);
 }
 .apagado-icono {
   display: grid;
@@ -1012,7 +1016,7 @@ const filasConexion = computed(() => [
   padding: 0 8px;
   border: 1px solid currentColor;
   border-radius: 10px;
-  font-size: 11.5px;
+  font-size: var(--wc-texto-xs);
   line-height: 18px;
   white-space: nowrap;
 }
@@ -1101,7 +1105,7 @@ const filasConexion = computed(() => [
   margin: 0;
 }
 .dato dt {
-  font-size: 11px;
+  font-size: var(--wc-texto-xs);
   text-transform: uppercase;
   letter-spacing: 0.04em;
   opacity: 0.72;

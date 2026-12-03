@@ -486,7 +486,7 @@ const filas = computed(() => {
   margin: 0;
 }
 .dato dt {
-  font-size: 11px;
+  font-size: var(--wc-texto-xs);
   text-transform: uppercase;
   letter-spacing: 0.04em;
   opacity: 0.72;
@@ -513,7 +513,7 @@ const filas = computed(() => {
   gap: 4px 6px;
 }
 .url-etiqueta {
-  font-size: 11px;
+  font-size: var(--wc-texto-xs);
   text-transform: uppercase;
   letter-spacing: 0.04em;
   opacity: 0.72;

@@ -6492,7 +6492,7 @@ export const koExtra: TextosParciales = {
     bienvenida: {
       titulo: 'WolfCore Dev에 오신 것을 환영합니다',
       texto:
-        '몇 분이면 웹 서버, 사용할 언어, 원하시면 데이터베이스까지 갖추고 https://….test 에서 첫 사이트를 열 수 있습니다. 어느 단계든 건너뛸 수 있습니다.',
+        '몇 분이면 웹 서버, 사용할 언어, 원하시면 데이터베이스까지 갖추고 https://my-site.test 에서 첫 사이트를 열 수 있습니다. 어느 단계든 건너뛸 수 있습니다.',
       idioma: '언어',
       tema: '테마',
       nota: '각 단계의 버튼을 누르기 전에는 아무것도 설치하거나 변경하지 않습니다.',

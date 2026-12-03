@@ -362,7 +362,7 @@ const lista = (c: string[]): string => c.join(', ');
 .tabla th {
   padding: 5px 8px;
   text-align: left;
-  font-size: 11px;
+  font-size: var(--wc-texto-xs);
   text-transform: uppercase;
   letter-spacing: 0.04em;
   border-bottom: 1px solid rgba(128, 128, 128, 0.3);
@@ -386,7 +386,7 @@ const lista = (c: string[]): string => c.join(', ');
   margin: 0 4px;
   border: 1px solid rgba(128, 128, 128, 0.5);
   border-radius: 999px;
-  font-size: 11px;
+  font-size: var(--wc-texto-xs);
   font-weight: 600;
 }
 .simple {

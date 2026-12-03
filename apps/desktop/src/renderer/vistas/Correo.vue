@@ -90,9 +90,9 @@ function copiar(texto: string): void {
     />
 
     <!-- Solo Mailpit expone el conteo de correos sin leer -->
-    <section v-if="mostrarNoLeidos" class="panel">
+    <section v-if="mostrarNoLeidos" class="panel wc-tarjeta-tema wc-tarjeta-tema--fija">
       <div class="contador" :aria-busy="cargando">
-        <span class="contador-icono"
+        <span class="wc-icono-tarjeta"
           ><NIcon :size="22"><MailUnread /></NIcon
         ></span>
         <div class="contador-texto">
@@ -125,7 +125,7 @@ function copiar(texto: string): void {
     </section>
 
     <!-- Bloque .env del captador elegido: útil aunque esté apagado -->
-    <section v-if="elegido?.instalado" class="env">
+    <section v-if="elegido?.instalado" class="env wc-tarjeta-tema wc-tarjeta-tema--fija">
       <div class="env-cabeza">
         <span>{{ t.env }}</span>
         <NButton size="small" secondary @click="copiar(bloque)">
@@ -148,27 +148,13 @@ function copiar(texto: string): void {
   display: grid;
   grid-template-columns: minmax(260px, 1fr);
   align-items: center;
-  gap: 16px 24px;
-  padding: 18px 20px;
-  margin-bottom: 16px;
-  border-radius: 12px;
-  border: 1px solid rgba(128, 128, 128, 0.2);
-  background: rgba(128, 128, 128, 0.04);
+  gap: var(--wc-esp-4) var(--wc-esp-6);
+  margin-bottom: var(--wc-esp-4);
 }
 .contador {
   display: flex;
   align-items: flex-start;
-  gap: 14px;
-}
-.contador-icono {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  border-radius: 12px;
-  color: var(--texto-enlace);
-  background: rgba(var(--acento-rgb), 0.12);
-  flex: none;
+  gap: var(--wc-esp-3);
 }
 .contador-texto {
   display: flex;
@@ -193,10 +179,7 @@ function copiar(texto: string): void {
   font-size: 12.5px;
 }
 .env {
-  padding: 16px 18px;
-  margin-bottom: 20px;
-  border-radius: 12px;
-  border: 1px solid rgba(128, 128, 128, 0.2);
+  margin-bottom: var(--wc-esp-6);
 }
 .env-cabeza {
   display: flex;

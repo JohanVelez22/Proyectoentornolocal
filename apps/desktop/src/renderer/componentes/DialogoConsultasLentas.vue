@@ -410,7 +410,7 @@ const MAX = 500;
   z-index: 1;
   padding: 6px 8px;
   text-align: left;
-  font-size: 11px;
+  font-size: var(--wc-texto-xs);
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.04em;
@@ -453,7 +453,7 @@ const MAX = 500;
 .etiqueta-literal {
   display: block;
   margin-top: 4px;
-  font-size: 11px;
+  font-size: var(--wc-texto-xs);
   font-weight: 600;
 }
 .acc {

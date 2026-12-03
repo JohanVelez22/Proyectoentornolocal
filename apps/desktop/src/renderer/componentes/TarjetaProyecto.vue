@@ -525,7 +525,11 @@ function abrirCarpeta(): void {
 </script>
 
 <template>
-  <article class="fila" :class="{ reales: sitio.datosReales }" :data-foco="`sitio:${sitio.id}`">
+  <article
+    class="fila wc-tarjeta-tema wc-tarjeta-tema--fija"
+    :class="{ reales: sitio.datosReales }"
+    :data-foco="`sitio:${sitio.id}`"
+  >
     <div class="principal">
       <EstadoPunto :estado="estado.punto" :etiqueta="estado.etiqueta" solo-punto class="punto" />
       <div class="cuerpo" @click="clicCuerpo">
@@ -873,16 +877,11 @@ function abrirCarpeta(): void {
 
 <style scoped>
 .fila {
-  border-radius: var(--wc-radio-lg);
-  border: 1px solid rgba(128, 128, 128, 0.2);
-  background: rgba(128, 128, 128, 0.045);
-  transition: border-color 0.15s ease;
+  /* El relleno lo ponen sus filas internas (.principal y los paneles). */
+  padding: 0;
 }
 .fila.reales {
   box-shadow: inset 3px 0 0 rgba(220, 38, 38, 0.55);
-}
-.fila:hover {
-  border-color: rgba(128, 128, 128, 0.34);
 }
 .principal {
   display: flex;

@@ -10224,7 +10224,7 @@ export const es = {
     bienvenida: {
       titulo: 'Bienvenido a WolfCore Dev',
       texto:
-        'En unos minutos tendrá un servidor web, su lenguaje y, si quiere, una base de datos, con su primer sitio en https://….test. Puede saltarse cualquier paso.',
+        'En unos minutos tendrá un servidor web, su lenguaje y, si quiere, una base de datos, con su primer sitio en https://mi-sitio.test. Puede saltarse cualquier paso.',
       idioma: 'Idioma',
       tema: 'Tema',
       nota: 'Nada se instala ni cambia hasta que pulse el botón de cada paso.',

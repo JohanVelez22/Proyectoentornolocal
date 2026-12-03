@@ -626,7 +626,11 @@ const textoSinMotor = computed(() =>
       </div>
 
       <!-- Lista de bases -->
-      <section v-else class="tabla-bloque" :aria-busy="cargandoBases">
+      <section
+        v-else
+        class="tabla-bloque wc-tarjeta-tema wc-tarjeta-tema--fija"
+        :aria-busy="cargandoBases"
+      >
         <header class="tabla-cabeza">
           <!-- Con error no se dice «Cargando…»: el aviso de abajo explica qué pasa. -->
           <span class="total">{{
@@ -891,7 +895,7 @@ const textoSinMotor = computed(() =>
 <style scoped>
 .vacio {
   padding: 40px 0 32px;
-  border: 1px dashed rgba(128, 128, 128, 0.3);
+  border: 1px dashed color-mix(in srgb, var(--wc-borde-control) 70%, transparent);
   border-radius: 12px;
 }
 .esqueleto {
@@ -956,7 +960,7 @@ const textoSinMotor = computed(() =>
   gap: 14px;
   padding: 20px;
   border-radius: 12px;
-  border: 1px dashed rgba(128, 128, 128, 0.35);
+  border: 1px dashed color-mix(in srgb, var(--wc-borde-control) 70%, transparent);
 }
 .apagado-icono {
   display: grid;
@@ -995,10 +999,7 @@ const textoSinMotor = computed(() =>
   margin-top: var(--wc-esp-4);
 }
 .tabla-bloque {
-  padding: 6px 16px 12px;
-  border-radius: 12px;
-  border: 1px solid rgba(128, 128, 128, 0.2);
-  background: rgba(128, 128, 128, 0.03);
+  padding: var(--wc-esp-2) var(--wc-esp-4) var(--wc-esp-3);
 }
 .tabla-cabeza {
   display: flex;
@@ -1021,7 +1022,7 @@ const textoSinMotor = computed(() =>
 .tabla th {
   padding: 8px 6px;
   text-align: left;
-  font-size: 11px;
+  font-size: var(--wc-texto-xs);
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.05em;

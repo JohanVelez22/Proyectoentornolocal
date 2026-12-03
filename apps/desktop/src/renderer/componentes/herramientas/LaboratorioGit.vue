@@ -696,11 +696,11 @@ const ELECCIONES: Eleccion[] = ['mia', 'otra', 'ambas'];
 }
 .botones code {
   font-family: var(--fuente-mono);
-  font-size: 11.5px;
+  font-size: var(--wc-texto-xs);
 }
 .desc-orden {
   margin-left: 6px;
-  font-size: 11.5px;
+  font-size: var(--wc-texto-xs);
   opacity: 0.75;
 }
 .area {

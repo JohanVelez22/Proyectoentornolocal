@@ -81,7 +81,7 @@ const proyectos = useProyectos();
   flex: 1;
   min-width: 0;
   font-family: var(--fuente-mono);
-  font-size: 11.5px;
+  font-size: var(--wc-texto-xs);
   opacity: 0.72;
   overflow: hidden;
   text-overflow: ellipsis;

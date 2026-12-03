@@ -164,7 +164,7 @@ function empezarCambio(): void {
 .etiqueta {
   margin-left: 6px;
   font-family: inherit;
-  font-size: 10.5px;
+  font-size: var(--wc-texto-xs);
   text-transform: uppercase;
   letter-spacing: 0.04em;
   opacity: 0.72;

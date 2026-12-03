@@ -130,7 +130,7 @@ const fecha = (iso: string): string => iso.slice(0, 10);
   overflow-wrap: anywhere;
 }
 .opcion span {
-  font-size: 11.5px;
+  font-size: var(--wc-texto-xs);
   opacity: 0.76;
 }
 </style>

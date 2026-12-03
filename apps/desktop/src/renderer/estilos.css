@@ -628,12 +628,6 @@ html.cambiando-tema *::after {
   background: rgba(var(--acento-rgb), 0.1);
   color: var(--acento);
 }
-/* Estado vacío (BD, Proyectos, Registros…): borde y fondo visibles también en los temas claros. */
-.wc-estado-vacio {
-  border: 1px dashed var(--wc-borde-control);
-  border-radius: var(--wc-radio-lg);
-  background: var(--wc-superficie-hundida);
-}
 @media (prefers-reduced-motion: reduce) {
   .wc-tarjeta-tema {
     transition: none;
