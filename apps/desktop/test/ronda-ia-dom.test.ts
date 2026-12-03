@@ -191,14 +191,17 @@ describe('Combos y sugerencias', () => {
     expect(c).toMatch(/\.combos \{\s*width: 100%;/);
   });
 
-  it('las sugerencias muestran capacidades, tamaño, RAM y «Instalado» en vez de un botón apagado', () => {
+  it('las tarjetas de modelos muestran capacidades, tamaño, RAM y «Instalado» y reemplazan a las sugerencias', () => {
     const v = fuente('vistas', 'Ia.vue');
-    expect(v).toContain('ts.datos(formatearTamano(s.bytes), formatearTamano(s.memoriaBytes))');
-    expect(v).toContain('EMOJI_CAPACIDAD[c]');
-    expect(v).toMatch(/v-if="instalado\(s\.nombre\)"[\s\S]*?ts\.instalado/);
-    expect(v).not.toMatch(/:disabled="instalado\(s\) \|\| ia\.enCurso\(s\)"/);
-    expect(v).toContain('data-testid="ia-fuera-de-lista"');
+    const t = fuente('componentes', 'TarjetaModelo.vue');
+    expect(v).toContain('<ExploradorModelos');
+    expect(v).not.toContain('ia-sugerencias');
+    expect(v).not.toContain('ia-coincidencias');
     expect(v).toContain('<SeccionLmStudio />');
+    expect(t).toContain('ts.datos(');
+    expect(t).toContain('textos.capacidadesModelo.nombres[c]');
+    expect(t).toMatch(/v-else-if="instalado"[\s\S]*?ts\.instalado/);
+    expect(t).toContain('data-testid="fuera-de-catalogo"');
   });
 
   it('los textos nuevos existen en los 16 idiomas', () => {

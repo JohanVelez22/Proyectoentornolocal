@@ -272,6 +272,11 @@ import type {
   ReglasEditables,
   EtiquetaModelo,
   CapacidadModelo,
+  EntradaExplorador,
+  ExploradorLmStudioDatos,
+  ExploradorOllamaDatos,
+  EstadoCatalogoOllama,
+  ResumenEquipoExplorador,
   DetalleModelo,
   InfoDescargaOllama,
   InfoEquipo,
@@ -724,6 +729,11 @@ export type {
   ReglasEditables,
   EtiquetaModelo,
   CapacidadModelo,
+  EntradaExplorador,
+  ExploradorLmStudioDatos,
+  ExploradorOllamaDatos,
+  EstadoCatalogoOllama,
+  ResumenEquipoExplorador,
   DetalleModelo,
   InfoDescargaOllama,
   InfoEquipo,
@@ -1729,6 +1739,17 @@ export interface ApiEntorno {
     bloqueEnv(): Promise<string>;
     /** Modelos sugeridos con capacidades, tamaño aproximado y memoria recomendada. */
     sugeridos(): Promise<SugerenciaModeloPublica[]>;
+    /** Explorador de Ollama: catálogo completo con el veredicto de cada modelo para este equipo. */
+    explorarOllama(): Promise<ExploradorOllamaDatos>;
+    /** Vuelve a leer ollama.com/library; si falla lanza y sigue el catálogo anterior. */
+    actualizarCatalogo(): Promise<ExploradorOllamaDatos>;
+    /** Tarjeta de un nombre escrito a mano que no está en el catálogo (tamaño real del registro). */
+    tarjetaNombreLibre(nombre: string): Promise<EntradaExplorador>;
+    /** Explorador de LM Studio: GGUF de Hugging Face (autores por omisión: lmstudio-community). */
+    explorarLmStudio(consulta?: string, autores?: string[]): Promise<ExploradorLmStudioDatos>;
+    /** Descarga un GGUF con `lms get`; el avance llega por `ia:progreso` con `repo@CUANTIZACION`. */
+    lmStudioDescargar(repo: string, cuantizacion: string, bytes: number): Promise<void>;
+    lmStudioCancelar(repo: string, cuantizacion: string): Promise<boolean>;
     /** LM Studio: si está instalado (app y CLI `lms`), si su servidor responde y sus modelos. */
     lmStudioEstado(): Promise<EstadoLmStudioLocal>;
     /** Arranca el servidor de LM Studio SOLO en 127.0.0.1:1234 (`lms server start --bind`). */
@@ -3667,6 +3688,12 @@ export const RUTAS_IPC = [
   'ia.compatibilidad',
   'ia.bloqueEnv',
   'ia.sugeridos',
+  'ia.explorarOllama',
+  'ia.actualizarCatalogo',
+  'ia.tarjetaNombreLibre',
+  'ia.explorarLmStudio',
+  'ia.lmStudioDescargar',
+  'ia.lmStudioCancelar',
   'ia.lmStudioEstado',
   'ia.lmStudioProveedor',
   'ia.lmStudioIniciarServidor',

@@ -222,11 +222,23 @@ export const useIa = defineStore('ia', () => {
     }
   }
 
+  /** Cómo cancelar las descargas que no son de Ollama (LM Studio), por modelo. */
+  const motoresDescarga: Record<string, () => Promise<boolean>> = {};
+
   /**
-   * Descarga un modelo. Nunca lanza: el resultado queda en `descargas` (listo, cancelado o error).
+   * Descarga un modelo (por omisión con Ollama; con `motor`, con otro programa, p. ej. `lms get`
+   * de LM Studio, con la misma barra y la misma cancelación). Nunca lanza: el resultado queda en
+   * `descargas` (listo, cancelado o error).
    * Una segunda llamada con el mismo modelo en curso no hace nada.
    */
-  async function descargar(nombre: string): Promise<void> {
+  async function descargar(
+    nombre: string,
+    motor?: {
+      ejecutar: () => Promise<void>;
+      cancelar: () => Promise<boolean>;
+      alTerminar?: () => Promise<void>;
+    },
+  ): Promise<void> {
     const n = nombre.trim();
     if (!n || enCurso(n)) return;
     descargas.value = {
@@ -234,9 +246,15 @@ export const useIa = defineStore('ia', () => {
       [clave(n)]: { modelo: n, estado: 'descargando', fase: 'preparando', completado: 0, total: 0 },
     };
     try {
-      await api().ia.descargar(n);
+      if (motor) {
+        motoresDescarga[clave(n)] = motor.cancelar;
+        await motor.ejecutar();
+      } else {
+        await api().ia.descargar(n);
+      }
       poner(n, { estado: 'listo', fase: 'listo' });
-      await Promise.all([cargarModelos(), cargarEspacio()]);
+      if (motor) await motor.alTerminar?.();
+      else await Promise.all([cargarModelos(), cargarEspacio()]);
     } catch (e) {
       const cancelando = descargas.value[clave(n)]?.estado === 'cancelando';
       if (cancelando || esCancelacion(e)) {
@@ -262,7 +280,8 @@ export const useIa = defineStore('ia', () => {
     if (!d || d.estado !== 'descargando') return;
     poner(nombre, { estado: 'cancelando' });
     try {
-      const habia = await api().ia.cancelar(d.modelo);
+      const cancelarMotor = motoresDescarga[clave(nombre)];
+      const habia = cancelarMotor ? await cancelarMotor() : await api().ia.cancelar(d.modelo);
       // El núcleo ya no la tenía (terminó justo antes): se resuelve por su propia promesa.
       if (!habia && descargas.value[clave(nombre)]?.estado === 'cancelando') {
         poner(nombre, { estado: 'descargando' });
