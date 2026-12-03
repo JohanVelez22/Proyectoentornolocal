@@ -1331,6 +1331,30 @@ export const pl: TextosParciales = {
       `Usługa ${nombre} będzie uruchamiana przy starcie WolfCore Dev`,
     autoIniciarDesactivado: (nombre: string) =>
       `Usługa ${nombre} nie będzie już uruchamiana przy starcie WolfCore Dev`,
+    puertosWeb: {
+      http: 'Port HTTP',
+      https: 'Port HTTPS',
+      resumen: 'HTTP {http} · HTTPS {https}',
+      cambiar: 'Zmień porty',
+      titulo: 'Porty: {nombre}',
+      ayuda:
+        'Zawsze na 127.0.0.1: widzi je tylko ten komputer. Dozwolone są 80, 443 i od 1024 do 65535.',
+      ayudaCambio:
+        'Zapis aktualizuje witryny (adresy i HTTPS). Jeśli {nombre} jest włączony, zostanie uruchomiony ponownie.',
+      ocupado:
+        'Port {puerto} jest używany przez {proceso} (PID {pid}). WolfCore Dev go nie zamyka: wybierz inny.',
+      asignado: 'Port {puerto} jest już używany w WolfCore Dev przez {otro}.',
+      privilegios:
+        'Porty poniżej 1024 wymagają w tym systemie uprawnień administratora, a WolfCore Dev ich nie żąda.',
+      rango: 'Użyj 80, 443 lub liczby od 1024 do 65535.',
+      reservado: 'System zarezerwował port {puerto}.',
+      repetido: 'Port HTTP i port HTTPS nie mogą być takie same.',
+      usar: 'Użyj portu {puerto}',
+      guardar: 'Zapisz i zastosuj',
+      hechoNginx: 'Nginx używa teraz HTTP {http} i HTTPS {https}.',
+      hechoApache: 'Apache używa teraz portu {puerto}.',
+      direcciones: 'Witryny otwierają się teraz z portem, na przykład {ejemplo}.',
+    },
     dialogoPuerto: {
       titulo: (nombre: string) => `Port usługi ${nombre}`,
       etiqueta: 'Nowy port',
@@ -1997,6 +2021,34 @@ export const pl: TextosParciales = {
         : 'Ustawienia zapisane i zastosowane.',
     errorAplicar: 'Ustawienia zostały zapisane, ale nie udało się ich w pełni zastosować',
     errorSeccion: (detalle: string) => `Nie udało się odczytać tej wartości: ${detalle}`,
+    arranque: {
+      titulo: 'Uruchamianie',
+      descripcion:
+        'Wybierz, co się włącza po otwarciu WolfCore Dev lub włączeniu komputera. Wszystko działa w Twojej sesji: bez usług Windows i bez uprawnień administratora.',
+      alEncender: 'Uruchamiaj WolfCore Dev po włączeniu komputera',
+      alEncenderAyuda:
+        'Otwiera się po zalogowaniu i można to wyłączyć w dowolnej chwili. Nie instaluje żadnej usługi i nie wymaga uprawnień administratora.',
+      simulado: 'To wersja rozwojowa: zmiana nie jest zapisywana w systemie.',
+      enBandeja: 'Otwieraj zminimalizowany w zasobniku',
+      enBandejaAyuda:
+        'Przy otwarciu wraz z komputerem nie pokazuje okna: zostaje przy zegarze, dopóki go nie otworzysz.',
+      queSeEnciende: 'Co się włącza po otwarciu WolfCore Dev',
+      orden:
+        'Włącza się w tej kolejności: bazy danych, PHP, Apache, Nginx, procesy projektów i na końcu grupa startowa.',
+      datos: 'Bazy danych i usługi',
+      php: 'PHP',
+      web: 'Serwer WWW',
+      procesos: 'Procesy projektów',
+      procesosAyuda: 'Startują po usługach i tylko jeśli odpowiada używana baza danych.',
+      grupo: 'Grupa startowa',
+      grupoAyuda: 'Grupa z ekranu Start (na przykład „Praca PHP”), która włącza się na końcu.',
+      grupoNinguno: 'Brak',
+      sinServicios: 'Nie zainstalowano jeszcze usług. Zainstaluj je w Usługach.',
+      sinProcesos: 'Żaden projekt nie ma jeszcze procesów.',
+      sinGrupos: 'Nie ma jeszcze grup startowych. Utwórz jedną na ekranie Start.',
+      errorGuardar: 'Nie udało się zapisać zmiany',
+      procesoDe: '{proceso} · {proyecto}',
+    },
     acerca: 'O programie',
     avisos: {
       titulo: 'Powiadomienia',

@@ -2703,8 +2703,10 @@ export const nlExtra: TextosParciales = {
         },
         sinAdmin: {
           titulo: 'Sommige gegevens ziet alleen een beheerder',
-          texto: 'Windows geeft temperatuur, draaiuren en leesfouten alleen door aan een programma met beheerdersrechten. Daarom staan „Prestaties” en andere gegevens op „Niet beschikbaar”. Het is geen defect van de schijf.',
-          conocido: 'Ook zonder die rechten bekend: model, type, aansluiting, grootte, partities en gezondheidsstatus (hierboven).',
+          texto:
+            'Windows geeft temperatuur, draaiuren en leesfouten alleen door aan een programma met beheerdersrechten. Daarom staan „Prestaties” en andere gegevens op „Niet beschikbaar”. Het is geen defect van de schijf.',
+          conocido:
+            'Ook zonder die rechten bekend: model, type, aansluiting, grootte, partities en gezondheidsstatus (hierboven).',
         },
         leidoAdmin: 'Gegevens gelezen met beheerdersrechten.',
         requiereAdminAviso:

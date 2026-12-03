@@ -439,12 +439,12 @@ onMounted(() => void cargar());
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px 16px;
+  gap: var(--wc-esp-3) var(--wc-esp-4);
   flex-wrap: wrap;
-  padding: 10px 12px;
+  padding: var(--wc-esp-3) var(--wc-esp-4);
   border: 1px solid var(--wc-borde);
-  border-left: 3px solid var(--acento);
-  border-radius: 8px;
+  border-left: 4px solid var(--acento);
+  border-radius: var(--wc-radio-md);
   background: var(--wc-superficie-hundida);
 }
 .aviso-admin-texto {

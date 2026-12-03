@@ -2671,8 +2671,10 @@ export const plExtra: TextosParciales = {
         },
         sinAdmin: {
           titulo: 'Niektóre dane widzi tylko administrator',
-          texto: 'System Windows udostępnia temperaturę, czas pracy i błędy odczytu wyłącznie programowi z uprawnieniami administratora. Dlatego „Wydajność” i inne dane są pokazane jako „Niedostępne”. To nie jest usterka dysku.',
-          conocido: 'Bez tych uprawnień znane są: model, typ, połączenie, rozmiar, partycje i stan zdrowia (powyżej).',
+          texto:
+            'System Windows udostępnia temperaturę, czas pracy i błędy odczytu wyłącznie programowi z uprawnieniami administratora. Dlatego „Wydajność” i inne dane są pokazane jako „Niedostępne”. To nie jest usterka dysku.',
+          conocido:
+            'Bez tych uprawnień znane są: model, typ, połączenie, rozmiar, partycje i stan zdrowia (powyżej).',
         },
         leidoAdmin: 'Dane odczytano z uprawnieniami administratora.',
         requiereAdminAviso:

@@ -1956,6 +1956,30 @@ export const en: Textos = {
     autoIniciarActivado: (nombre: string) => `${nombre} will start when WolfCore Dev starts`,
     autoIniciarDesactivado: (nombre: string) =>
       `${nombre} will no longer start when WolfCore Dev starts`,
+    puertosWeb: {
+      http: 'HTTP port',
+      https: 'HTTPS port',
+      resumen: 'HTTP {http} · HTTPS {https}',
+      cambiar: 'Change ports',
+      titulo: 'Ports of {nombre}',
+      ayuda:
+        'Always on 127.0.0.1: only this computer can see them. 80, 443 and 1024 to 65535 are accepted.',
+      ayudaCambio:
+        'Saving updates the sites (addresses and HTTPS). If {nombre} is on, it restarts.',
+      ocupado:
+        'Port {puerto} is being used by {proceso} (PID {pid}). WolfCore Dev does not close it: choose another one.',
+      asignado: 'Port {puerto} is already used by {otro} in WolfCore Dev.',
+      privilegios:
+        'Ports below 1024 need administrator permissions on this system and WolfCore Dev does not ask for them.',
+      rango: 'Use 80, 443 or a number between 1024 and 65535.',
+      reservado: 'The system has reserved port {puerto}.',
+      repetido: 'The HTTP and HTTPS ports cannot be the same.',
+      usar: 'Use {puerto}',
+      guardar: 'Save and apply',
+      hechoNginx: 'Nginx now uses HTTP {http} and HTTPS {https}.',
+      hechoApache: 'Apache now uses port {puerto}.',
+      direcciones: 'Sites now open with the port, for example {ejemplo}.',
+    },
     dialogoPuerto: {
       titulo: (nombre: string) => `${nombre} port`,
       etiqueta: 'New port',
@@ -2828,6 +2852,34 @@ export const en: Textos = {
         : 'Settings saved and applied.',
     errorAplicar: 'Settings saved, but they could not be fully applied',
     errorSeccion: (detalle: string) => `Could not read this value: ${detalle}`,
+    arranque: {
+      titulo: 'Startup',
+      descripcion:
+        'Choose what starts when you open WolfCore Dev or turn on the computer. Everything runs in your session: no Windows services and no administrator permissions.',
+      alEncender: 'Start WolfCore Dev when the computer starts',
+      alEncenderAyuda:
+        'It opens when you sign in and you can remove it whenever you like. It installs no service and asks for no administrator permissions.',
+      simulado: 'This is a development build: the change is not saved in the system.',
+      enBandeja: 'Open minimized in the tray',
+      enBandejaAyuda:
+        'When it opens with the computer it does not show the window: it stays next to the clock until you open it.',
+      queSeEnciende: 'What starts when WolfCore Dev opens',
+      orden:
+        'It starts in this order: databases, PHP, Apache, Nginx, project processes and, last, the startup group.',
+      datos: 'Databases and services',
+      php: 'PHP',
+      web: 'Web server',
+      procesos: 'Project processes',
+      procesosAyuda: 'They start after the services and only if the database they use responds.',
+      grupo: 'Startup group',
+      grupoAyuda: 'A group from the Home screen (for example “PHP work”) that starts last.',
+      grupoNinguno: 'None',
+      sinServicios: 'No services installed yet. Install them from Services.',
+      sinProcesos: 'No project has processes yet.',
+      sinGrupos: 'There are no startup groups yet. Create one in Home.',
+      errorGuardar: 'The change could not be saved',
+      procesoDe: '{proceso} · {proyecto}',
+    },
     acerca: 'About',
     avisos: {
       titulo: 'Notices',

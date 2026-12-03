@@ -2677,8 +2677,10 @@ export const itExtra: TextosParciales = {
         },
         sinAdmin: {
           titulo: 'Alcuni dati li vede solo un amministratore',
-          texto: 'Windows fornisce temperatura, ore di utilizzo ed errori di lettura soltanto a un programma con permessi di amministratore. Per questo «Prestazioni» e altri dati risultano «Non disponibile». Non è un guasto del disco.',
-          conocido: 'Anche senza questi permessi si conoscono: modello, tipo, connessione, dimensione, partizioni e stato di salute (sopra).',
+          texto:
+            'Windows fornisce temperatura, ore di utilizzo ed errori di lettura soltanto a un programma con permessi di amministratore. Per questo «Prestazioni» e altri dati risultano «Non disponibile». Non è un guasto del disco.',
+          conocido:
+            'Anche senza questi permessi si conoscono: modello, tipo, connessione, dimensione, partizioni e stato di salute (sopra).',
         },
         leidoAdmin: 'Dati letti con permessi di amministratore.',
         requiereAdminAviso:

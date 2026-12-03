@@ -1979,6 +1979,30 @@ export const pt: Textos = {
     autoIniciarActivado: (nombre: string) => `${nombre} será ligado ao iniciar o WolfCore Dev`,
     autoIniciarDesactivado: (nombre: string) =>
       `${nombre} não será mais ligado ao iniciar o WolfCore Dev`,
+    puertosWeb: {
+      http: 'Porta HTTP',
+      https: 'Porta HTTPS',
+      resumen: 'HTTP {http} · HTTPS {https}',
+      cambiar: 'Alterar portas',
+      titulo: 'Portas do {nombre}',
+      ayuda:
+        'Sempre em 127.0.0.1: só este computador as vê. São aceitas a 80, a 443 e de 1024 a 65535.',
+      ayudaCambio:
+        'Ao salvar, os sites são atualizados (endereços e HTTPS). Se o {nombre} estiver ligado, ele reinicia.',
+      ocupado:
+        'A porta {puerto} está sendo usada por {proceso} (PID {pid}). O WolfCore Dev não a fecha: escolha outra.',
+      asignado: 'A porta {puerto} já é usada por {otro} no WolfCore Dev.',
+      privilegios:
+        'As portas abaixo de 1024 exigem permissões de administrador neste sistema e o WolfCore Dev não as pede.',
+      rango: 'Use 80, 443 ou um número entre 1024 e 65535.',
+      reservado: 'O sistema reservou a porta {puerto}.',
+      repetido: 'A porta HTTP e a HTTPS não podem ser a mesma.',
+      usar: 'Usar a {puerto}',
+      guardar: 'Salvar e aplicar',
+      hechoNginx: 'O Nginx agora usa HTTP {http} e HTTPS {https}.',
+      hechoApache: 'O Apache agora usa a porta {puerto}.',
+      direcciones: 'Os sites agora abrem com a porta, por exemplo {ejemplo}.',
+    },
     dialogoPuerto: {
       titulo: (nombre: string) => `Porta de ${nombre}`,
       etiqueta: 'Nova porta',
@@ -2855,6 +2879,34 @@ export const pt: Textos = {
         : 'Configurações salvas e aplicadas.',
     errorAplicar: 'Configurações salvas, mas não foi possível aplicá-las por completo',
     errorSeccion: (detalle: string) => `Não foi possível ler este dado: ${detalle}`,
+    arranque: {
+      titulo: 'Inicialização',
+      descripcion:
+        'Escolha o que é ligado quando você abre o WolfCore Dev ou liga o computador. Tudo roda na sua sessão: sem serviços do Windows e sem permissões de administrador.',
+      alEncender: 'Iniciar o WolfCore Dev ao ligar o computador',
+      alEncenderAyuda:
+        'Abre quando você entra na sua conta e pode ser removido quando quiser. Não instala nenhum serviço nem pede permissões de administrador.',
+      simulado: 'Esta é uma versão de desenvolvimento: a mudança não é salva no sistema.',
+      enBandeja: 'Abrir minimizado na bandeja',
+      enBandejaAyuda:
+        'Ao abrir com o computador, não mostra a janela: fica junto ao relógio até você abri-la.',
+      queSeEnciende: 'O que é ligado ao abrir o WolfCore Dev',
+      orden:
+        'É ligado nesta ordem: bancos de dados, PHP, Apache, Nginx, processos de projeto e, no fim, o grupo de inicialização.',
+      datos: 'Bancos de dados e serviços',
+      php: 'PHP',
+      web: 'Servidor web',
+      procesos: 'Processos de projeto',
+      procesosAyuda: 'Iniciam depois dos serviços e só se o banco de dados que usam responder.',
+      grupo: 'Grupo de inicialização',
+      grupoAyuda: 'Um grupo da tela Início (por exemplo «Trabalho PHP») que é ligado por último.',
+      grupoNinguno: 'Nenhum',
+      sinServicios: 'Ainda não há serviços instalados. Instale-os em Serviços.',
+      sinProcesos: 'Nenhum projeto tem processos ainda.',
+      sinGrupos: 'Ainda não há grupos de inicialização. Crie um em Início.',
+      errorGuardar: 'Não foi possível salvar a mudança',
+      procesoDe: '{proceso} · {proyecto}',
+    },
     acerca: 'Sobre',
     avisos: {
       titulo: 'Avisos',

@@ -2613,8 +2613,10 @@ export const idExtra: TextosParciales = {
         },
         sinAdmin: {
           titulo: 'Sebagian data hanya terlihat oleh administrator',
-          texto: 'Windows memberikan suhu, jam pemakaian, dan kesalahan baca hanya kepada program dengan izin administrator. Itulah sebabnya «Kinerja» dan data lain tampil sebagai «Tidak tersedia». Ini bukan kerusakan disk.',
-          conocido: 'Tanpa izin tersebut tetap diketahui: model, jenis, koneksi, ukuran, partisi, dan status kesehatan (di atas).',
+          texto:
+            'Windows memberikan suhu, jam pemakaian, dan kesalahan baca hanya kepada program dengan izin administrator. Itulah sebabnya «Kinerja» dan data lain tampil sebagai «Tidak tersedia». Ini bukan kerusakan disk.',
+          conocido:
+            'Tanpa izin tersebut tetap diketahui: model, jenis, koneksi, ukuran, partisi, dan status kesehatan (di atas).',
         },
         leidoAdmin: 'Data dibaca dengan izin administrator.',
         requiereAdminAviso:

@@ -2754,8 +2754,10 @@ export const deExtra: TextosParciales = {
         },
         sinAdmin: {
           titulo: 'Manche Daten sieht nur ein Administrator',
-          texto: 'Windows gibt Temperatur, Betriebsstunden und Lesefehler nur an ein Programm mit Administratorrechten weiter. Deshalb erscheinen „Leistung“ und andere Daten als „Nicht verfügbar“. Das ist kein Fehler der Festplatte.',
-          conocido: 'Auch ohne diese Rechte bekannt: Modell, Typ, Anschluss, Größe, Partitionen und Gesundheitszustand (oben).',
+          texto:
+            'Windows gibt Temperatur, Betriebsstunden und Lesefehler nur an ein Programm mit Administratorrechten weiter. Deshalb erscheinen „Leistung“ und andere Daten als „Nicht verfügbar“. Das ist kein Fehler der Festplatte.',
+          conocido:
+            'Auch ohne diese Rechte bekannt: Modell, Typ, Anschluss, Größe, Partitionen und Gesundheitszustand (oben).',
         },
         leidoAdmin: 'Daten mit Administratorrechten gelesen.',
         requiereAdminAviso:

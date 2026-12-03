@@ -1314,6 +1314,30 @@ export const ja: TextosParciales = {
     autoIniciarActivado: (nombre: string) => `${nombre} は WolfCore Dev 起動時に自動起動します`,
     autoIniciarDesactivado: (nombre: string) =>
       `${nombre} は WolfCore Dev 起動時に自動起動しません`,
+    puertosWeb: {
+      http: 'HTTP ポート',
+      https: 'HTTPS ポート',
+      resumen: 'HTTP {http} · HTTPS {https}',
+      cambiar: 'ポートを変更',
+      titulo: '{nombre} のポート',
+      ayuda:
+        '常に 127.0.0.1 です。見えるのはこのコンピューターだけです。80、443、1024～65535 が使えます。',
+      ayudaCambio:
+        '保存するとサイト（アドレスと HTTPS）が更新されます。{nombre} が起動中なら再起動します。',
+      ocupado:
+        'ポート {puerto} は {proceso}（PID {pid}）が使用中です。WolfCore Dev は終了させません。別のポートを選んでください。',
+      asignado: 'ポート {puerto} は WolfCore Dev 内ですでに {otro} が使用しています。',
+      privilegios:
+        'このシステムでは 1024 未満のポートに管理者権限が必要で、WolfCore Dev は権限を要求しません。',
+      rango: '80、443、または 1024～65535 の数値を使ってください。',
+      reservado: 'ポート {puerto} はシステムに予約されています。',
+      repetido: 'HTTP ポートと HTTPS ポートを同じにすることはできません。',
+      usar: '{puerto} を使う',
+      guardar: '保存して適用',
+      hechoNginx: 'Nginx は HTTP {http}・HTTPS {https} を使うようになりました。',
+      hechoApache: 'Apache はポート {puerto} を使うようになりました。',
+      direcciones: 'サイトはポート付きで開きます（例：{ejemplo}）。',
+    },
     dialogoPuerto: {
       titulo: (nombre: string) => `${nombre} のポート`,
       etiqueta: '新しいポート',
@@ -1965,6 +1989,35 @@ export const ja: TextosParciales = {
         : '設定を保存して適用しました。',
     errorAplicar: '設定は保存されましたが、一部を適用できませんでした',
     errorSeccion: (detalle: string) => `この項目を読み取れませんでした: ${detalle}`,
+    arranque: {
+      titulo: '起動',
+      descripcion:
+        'WolfCore Dev を開いたときやコンピューターを起動したときに何を起動するかを選びます。すべてユーザーのセッション内で動き、Windows サービスも管理者権限も使いません。',
+      alEncender: 'コンピューターの起動時に WolfCore Dev を開始する',
+      alEncenderAyuda:
+        'サインイン時に開き、いつでも解除できます。サービスのインストールも管理者権限の要求もありません。',
+      simulado: 'これは開発版です。変更はシステムには保存されません。',
+      enBandeja: 'トレイに最小化して開く',
+      enBandejaAyuda:
+        'コンピューターと一緒に開くときはウィンドウを表示せず、開くまで時計の近くに常駐します。',
+      queSeEnciende: 'WolfCore Dev を開いたときに起動するもの',
+      orden:
+        '次の順に起動します：データベース、PHP、Apache、Nginx、プロジェクトのプロセス、最後に起動グループ。',
+      datos: 'データベースとサービス',
+      php: 'PHP',
+      web: 'Web サーバー',
+      procesos: 'プロジェクトのプロセス',
+      procesosAyuda: 'サービスの後に、使用するデータベースが応答する場合のみ起動します。',
+      grupo: '起動グループ',
+      grupoAyuda: 'ホーム画面のグループ（例：「PHP 作業」）を最後に起動します。',
+      grupoNinguno: 'なし',
+      sinServicios:
+        'インストール済みのサービスはまだありません。「サービス」からインストールしてください。',
+      sinProcesos: 'プロセスを持つプロジェクトはまだありません。',
+      sinGrupos: '起動グループはまだありません。ホームで作成してください。',
+      errorGuardar: '変更を保存できませんでした',
+      procesoDe: '{proceso} · {proyecto}',
+    },
     acerca: 'バージョン情報',
     avisos: {
       titulo: '通知',

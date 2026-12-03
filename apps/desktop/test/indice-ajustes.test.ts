@@ -235,6 +235,7 @@ describe('estructura de Ajustes', () => {
       'SeccionAcercaDe',
       'SeccionActualizaciones',
       'SeccionApariencia',
+      'SeccionArranque',
       'SeccionAvisos',
       'SeccionTelegram',
       'SeccionCli',
@@ -272,6 +273,7 @@ describe('estructura de Ajustes', () => {
           avisos: { titulo: string };
           telegram: { titulo: string };
           general: string;
+          arranque: { titulo: string };
           servicios: string;
           https: { titulo: string };
           herramientas: { titulo: string };
@@ -290,6 +292,7 @@ describe('estructura de Ajustes', () => {
         x.ajustes.avisos.titulo,
         x.ajustes.telegram.titulo,
         x.ajustes.general,
+        x.ajustes.arranque.titulo,
         x.ajustes.servicios,
         x.ajustes.https.titulo,
         x.ajustes.herramientas.titulo,

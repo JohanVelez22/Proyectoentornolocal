@@ -2603,8 +2603,10 @@ export const trExtra: TextosParciales = {
         },
         sinAdmin: {
           titulo: 'Bazı verileri yalnızca yönetici görebilir',
-          texto: 'Windows; sıcaklığı, çalışma saatlerini ve okuma hatalarını yalnızca yönetici izinli bir programa verir. Bu yüzden “Performans” ve diğer veriler “Kullanılamıyor” görünür. Bu bir disk arızası değildir.',
-          conocido: 'Bu izinler olmadan da bilinenler: model, tür, bağlantı, boyut, bölümler ve sağlık durumu (yukarıda).',
+          texto:
+            'Windows; sıcaklığı, çalışma saatlerini ve okuma hatalarını yalnızca yönetici izinli bir programa verir. Bu yüzden “Performans” ve diğer veriler “Kullanılamıyor” görünür. Bu bir disk arızası değildir.',
+          conocido:
+            'Bu izinler olmadan da bilinenler: model, tür, bağlantı, boyut, bölümler ve sağlık durumu (yukarıda).',
         },
         leidoAdmin: 'Veriler yönetici izinleriyle okundu.',
         requiereAdminAviso:

@@ -1272,6 +1272,30 @@ export const ko: TextosParciales = {
       `WolfCore Dev 시작 시 ${nombre}이(가) 자동으로 켜집니다`,
     autoIniciarDesactivado: (nombre: string) =>
       `WolfCore Dev 시작 시 ${nombre}이(가) 더 이상 자동으로 켜지지 않습니다`,
+    puertosWeb: {
+      http: 'HTTP 포트',
+      https: 'HTTPS 포트',
+      resumen: 'HTTP {http} · HTTPS {https}',
+      cambiar: '포트 변경',
+      titulo: '{nombre} 포트',
+      ayuda:
+        '항상 127.0.0.1입니다. 이 컴퓨터에서만 보입니다. 80, 443, 1024~65535를 사용할 수 있습니다.',
+      ayudaCambio:
+        '저장하면 사이트(주소와 HTTPS)가 갱신됩니다. {nombre}이(가) 켜져 있으면 다시 시작됩니다.',
+      ocupado:
+        '포트 {puerto}은(는) {proceso}(PID {pid})이(가) 사용 중입니다. WolfCore Dev는 이를 종료하지 않습니다. 다른 포트를 선택하십시오.',
+      asignado: '포트 {puerto}은(는) WolfCore Dev에서 이미 {otro}이(가) 사용 중입니다.',
+      privilegios:
+        '이 시스템에서는 1024 미만 포트에 관리자 권한이 필요하며 WolfCore Dev는 이를 요청하지 않습니다.',
+      rango: '80, 443 또는 1024에서 65535 사이의 숫자를 사용하십시오.',
+      reservado: '시스템이 포트 {puerto}을(를) 예약해 두었습니다.',
+      repetido: 'HTTP 포트와 HTTPS 포트는 같을 수 없습니다.',
+      usar: '{puerto} 사용',
+      guardar: '저장 후 적용',
+      hechoNginx: 'Nginx가 이제 HTTP {http}, HTTPS {https}을(를) 사용합니다.',
+      hechoApache: 'Apache가 이제 포트 {puerto}을(를) 사용합니다.',
+      direcciones: '이제 사이트는 포트와 함께 열립니다(예: {ejemplo}).',
+    },
     dialogoPuerto: {
       titulo: (nombre: string) => `${nombre} 포트`,
       etiqueta: '새 포트',
@@ -1922,6 +1946,34 @@ export const ko: TextosParciales = {
         : '설정이 저장 및 적용되었습니다.',
     errorAplicar: '설정은 저장되었으나 일부를 적용하지 못했습니다',
     errorSeccion: (detalle: string) => `이 정보를 읽지 못했습니다: ${detalle}`,
+    arranque: {
+      titulo: '시작',
+      descripcion:
+        'WolfCore Dev를 열거나 컴퓨터를 켤 때 무엇을 시작할지 선택하십시오. 모든 것이 사용자 세션에서 실행되며 Windows 서비스와 관리자 권한이 필요 없습니다.',
+      alEncender: '컴퓨터를 켤 때 WolfCore Dev 시작',
+      alEncenderAyuda:
+        '로그인할 때 열리며 언제든 해제할 수 있습니다. 서비스를 설치하지 않고 관리자 권한도 요청하지 않습니다.',
+      simulado: '개발 버전입니다. 변경 사항은 시스템에 저장되지 않습니다.',
+      enBandeja: '트레이에 최소화하여 열기',
+      enBandejaAyuda:
+        '컴퓨터와 함께 열릴 때 창을 표시하지 않고, 직접 열 때까지 시계 옆에 머뭅니다.',
+      queSeEnciende: 'WolfCore Dev를 열 때 시작되는 것',
+      orden:
+        '다음 순서로 시작됩니다: 데이터베이스, PHP, Apache, Nginx, 프로젝트 프로세스, 마지막으로 시작 그룹.',
+      datos: '데이터베이스와 서비스',
+      php: 'PHP',
+      web: '웹 서버',
+      procesos: '프로젝트 프로세스',
+      procesosAyuda: '서비스 뒤에, 사용하는 데이터베이스가 응답할 때만 시작됩니다.',
+      grupo: '시작 그룹',
+      grupoAyuda: '홈 화면의 그룹(예: 「PHP 작업」)이 마지막에 시작됩니다.',
+      grupoNinguno: '없음',
+      sinServicios: '아직 설치된 서비스가 없습니다. 서비스에서 설치하십시오.',
+      sinProcesos: '아직 프로세스가 있는 프로젝트가 없습니다.',
+      sinGrupos: '아직 시작 그룹이 없습니다. 홈에서 만드십시오.',
+      errorGuardar: '변경 사항을 저장할 수 없습니다',
+      procesoDe: '{proceso} · {proyecto}',
+    },
     acerca: '정보',
     avisos: {
       titulo: '알림',
