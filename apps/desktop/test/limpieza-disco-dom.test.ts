@@ -31,6 +31,7 @@ const categoria = (bytes: number) => ({
 async function montar(analizar: () => Promise<unknown>) {
   (window as unknown as { entorno: unknown }).entorno = {
     limpiezaDisco: { analizar: vi.fn(analizar), limpiar: vi.fn(), cancelar: vi.fn() },
+    on: () => () => undefined,
   };
   const el = document.createElement('div');
   document.body.appendChild(el);

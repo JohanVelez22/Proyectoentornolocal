@@ -22,6 +22,8 @@ import { computed, onMounted, ref } from 'vue';
 import { api } from '../../api';
 import { textos } from '../../i18n';
 import {
+  claveDescripcion,
+  type ClaveDescripcionOrden,
   ejecutarPaso,
   PASOS_CONFLICTO,
   PASO_ELEGIR,
@@ -136,6 +138,8 @@ interface Boton {
   orden: () => OrdenLaboratorio;
   id: string;
 }
+/** Lo que hace la orden, en una frase corta y entre paréntesis (con un espacio delante, para que se copie bien). */
+const conParentesis = (c: ClaveDescripcionOrden): string => ` (${t.descripciones[c]})`;
 interface Grupo {
   id: 'basico' | 'ramas' | 'guardar' | 'remoto';
   botones: Boton[];
@@ -441,7 +445,10 @@ const ELECCIONES: Eleccion[] = ['mia', 'otra', 'ambas'];
           <span class="herr-etiqueta">{{ t.conflicto.ordenes }}</span>
           <ul class="ordenes-paso" data-testid="lab-ordenes-paso">
             <li v-for="(a, i) in accionesVistas" :key="i">
-              <code v-if="a.tipo === 'orden'">$ {{ a.texto }}</code>
+              <template v-if="a.tipo === 'orden'"
+                ><code>$ {{ a.texto }}</code>
+                <span class="herr-tenue desc-orden">{{ conParentesis(a.clave) }}</span></template
+              >
               <span v-else-if="a.tipo === 'escribir'" class="herr-tenue">{{
                 t.conflicto.escribe(a.archivo, enLinea(a.contenido))
               }}</span>
@@ -551,6 +558,9 @@ const ELECCIONES: Eleccion[] = ['mia', 'otra', 'ambas'];
                 @click="correr(b.orden())"
               >
                 <code>{{ b.etiqueta }}</code>
+                <span class="desc-orden" data-testid="lab-desc">{{
+                  conParentesis(claveDescripcion(b.orden()))
+                }}</span>
               </NButton>
             </div>
           </div>
@@ -674,6 +684,11 @@ const ELECCIONES: Eleccion[] = ['mia', 'otra', 'ambas'];
 .botones code {
   font-family: var(--fuente-mono);
   font-size: 11.5px;
+}
+.desc-orden {
+  margin-left: 6px;
+  font-size: 11.5px;
+  opacity: 0.75;
 }
 .area {
   width: 100%;

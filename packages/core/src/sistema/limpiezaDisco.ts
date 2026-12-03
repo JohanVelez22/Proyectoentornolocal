@@ -207,6 +207,22 @@ export interface RegistroLimpieza {
   cerrar(): Promise<void>;
 }
 
+/**
+ * Avance de la limpieza en curso (evento `limpieza:progreso`): lo ya procesado, acumulado. El
+ * total lo conoce quien pidió la limpieza (el análisis que acaba de ver), así que aquí solo se
+ * cuenta lo hecho: archivos borrados, saltados y bytes liberados.
+ */
+export interface ProgresoLimpiezaDisco {
+  /** Archivos ya borrados o enviados a la papelera. */
+  archivos: number;
+  /** Archivos que se miraron y se dejaron (en uso, protegidos, cambiados…). */
+  saltados: number;
+  /** Bytes liberados hasta ahora. */
+  bytes: number;
+  /** Categoría en la que se está trabajando. */
+  categoria: CategoriaLimpieza;
+}
+
 export interface DepsLimpiezaDisco {
   plataforma: Pick<
     PlataformaCompleta,
@@ -228,9 +244,14 @@ export interface DepsLimpiezaDisco {
   borrar?: (ruta: string) => Promise<void>;
   /** Cómo se abre el registro (por defecto, un archivo nuevo; las pruebas simulan fallos). */
   abrirRegistro?: (destino: string) => Promise<RegistroLimpieza>;
+  /** Avance de la limpieza (en la aplicación, el evento `limpieza:progreso`); no afecta a lo que se borra. */
+  progreso?: (p: ProgresoLimpiezaDisco) => void;
   /** Se llama justo antes de comprobar y borrar cada archivo (solo lo usan las pruebas). */
   antesDeBorrar?: (ruta: string) => Promise<void> | void;
 }
+
+/** Tiempo mínimo entre dos avisos de avance (el último de cada categoría siempre se manda). */
+export const INTERVALO_PROGRESO_LIMPIEZA_MS = 120;
 
 /** Siempre vetado, sin depender de quien configure el núcleo (y `Proyectos` en cualquier unidad). */
 const VETADAS_FIJAS = ['C:/Proyectos'];
@@ -783,6 +804,25 @@ export class LimpiezaDisco {
         return true;
       };
       const tope = this.d.topeArchivos ?? MAX_ARCHIVOS_LIMPIEZA;
+      // Avance hacia la interfaz: espaciado en el tiempo y a prueba de fallos (nunca frena ni
+      // altera la limpieza).
+      let ultimoAviso = 0;
+      const avisar = (categoria: CategoriaLimpieza, forzar: boolean): void => {
+        if (this.d.progreso === undefined) return;
+        const ahora = this.ahora();
+        if (!forzar && ahora - ultimoAviso < INTERVALO_PROGRESO_LIMPIEZA_MS) return;
+        ultimoAviso = ahora;
+        try {
+          this.d.progreso({
+            archivos: resultado.archivos,
+            saltados: resultado.saltados,
+            bytes: resultado.liberados,
+            categoria,
+          });
+        } catch {
+          // El avance es solo informativo.
+        }
+      };
       try {
         for (const { categoria, ruta, raices, rechazadas } of plan) {
           if (senal.aborted) {
@@ -858,6 +898,7 @@ export class LimpiezaDisco {
                           const r = await this.borrarUno(f.ruta, raiz, regla, vetos, referencia);
                           if (r.estado === 'saltado') {
                             saltar(r.motivo);
+                            avisar(categoria, false);
                             continue;
                           }
                           if (r.estado === 'ausente') continue;
@@ -866,6 +907,7 @@ export class LimpiezaDisco {
                           resultado.archivos++;
                           resultado.liberados += r.bytes;
                           if (r.estado === 'papelera') resultado.enPapelera += r.bytes;
+                          avisar(categoria, false);
                           if (regla.carpetasVacias) {
                             for (
                               let p = path.dirname(f.ruta);
@@ -907,6 +949,7 @@ export class LimpiezaDisco {
             }
           }
           await escribir([this.lineaCategoria(cat)]);
+          avisar(categoria, true);
           if (resultado.cancelado) break;
         }
       } finally {

@@ -540,6 +540,15 @@ const perfilTexto = (p: string | null): string =>
         </div>
       </div>
       <p class="herr-tenue">{{ t.velocidad.ayuda(PLAN_VELOCIDAD.totalMb) }}</p>
+      <NAlert
+        type="info"
+        :show-icon="false"
+        :bordered="false"
+        class="nota-velocidad"
+        data-testid="mi-red-nota-velocidad"
+      >
+        {{ t.velocidad.nota }}
+      </NAlert>
       <p v-if="midiendo && faseVelocidad" class="herr-tenue" role="status">
         {{ t.velocidad.fases[faseVelocidad] }}
       </p>

@@ -357,7 +357,7 @@ export async function revisarVencimientos(
       tipo: 'certificado-por-vencer',
       codigo,
       datos: { fuente: v.id, dias: v.dias },
-      accion: { ruta: 'ajustes' },
+      accion: { ruta: 'ajustes', foco: 'https' },
     });
   }
 }

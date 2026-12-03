@@ -14,6 +14,7 @@ import type { AccesoCompartido } from './compartir/servidor';
 import type { EstadoInspector } from './inspector/inspector';
 import type { ResumenPeticionInspector } from './inspector/captura';
 import type { ProgresoUsoDisco } from './herramientas/usoDisco';
+import type { ProgresoLimpiezaDisco } from './sistema/limpiezaDisco';
 import type { ProgresoDescompresion } from './herramientas/descomprimir';
 import type { ProgresoEscaneoRed, ProgresoVelocidad } from './miRed/servicio';
 import type { DatosTerminal, EstadoTerminal } from './terminalRemota/tipos';
@@ -148,6 +149,8 @@ export type EventosNucleo = {
   'busqueda:fin': FinBusqueda;
   /** Avance del análisis de «Uso del disco» en curso (archivos, carpetas y bytes vistos). */
   'disco:progreso': ProgresoUsoDisco;
+  /** Avance de la limpieza de disco en curso (archivos y bytes ya procesados). */
+  'limpieza:progreso': ProgresoLimpiezaDisco;
   /** Avance de la extracción de «Descomprimir» en curso (archivos y bytes hechos). */
   'descomprimir:progreso': ProgresoDescompresion;
   /** Avance (0 a 100) de la transcripción de voz a texto en curso (G2d). */
