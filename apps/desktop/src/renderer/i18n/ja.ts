@@ -3217,6 +3217,9 @@ export const ja: TextosParciales = {
     red: 'ネットワーク',
     deTotal: (usado: string, total: string) => `${usado} / ${total}`,
     libre: (libre: string) => `空き ${libre}`,
+    ipLocal: 'ローカル IP',
+    ipLocalAyuda: (nombre: string) =>
+      `「${nombre}」接続での、ローカルネットワーク上のこの PC のアドレスです。`,
     bajada: '受信',
     subida: '送信',
     noDisponible: '取得不可',

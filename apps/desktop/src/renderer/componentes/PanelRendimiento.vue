@@ -80,6 +80,11 @@ const filasRed = computed(() => [
     valor: m.value ? formatoBps(m.value.red.txBps) : '—',
     color: COLORES.subida,
   },
+  {
+    etiqueta: t.ipLocal,
+    valor: metricas.ipLocal ?? (metricas.ipLeida ? nd : '—'),
+    ...(metricas.nombreConexion ? { titulo: t.ipLocalAyuda(metricas.nombreConexion) } : {}),
+  },
 ]);
 
 const ramPct = computed(() =>

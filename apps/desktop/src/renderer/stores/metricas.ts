@@ -16,6 +16,12 @@ export const INTERVALO_PUERTOS_MS = 30_000;
 /** Las unidades se piden con una consulta al sistema: se conservan 5 minutos. */
 export const CADUCIDAD_UNIDADES_MS = 5 * 60_000;
 
+/** La IP local puede cambiar (otra red): se relee al minuto. */
+export const CADUCIDAD_IP_MS = 60_000;
+
+/** El tipo de unidad casi no cambia (un USB nuevo): se relee a los 30 minutos. */
+export const CADUCIDAD_TIPOS_MS = 30 * 60_000;
+
 const CLAVE_UNIDAD_DISCO = 'wc.rendimiento.unidadDisco';
 
 function leerUnidadGuardada(): string | null {
@@ -46,6 +52,63 @@ export const useMetricas = defineStore('metricas', () => {
   const unidadesLeidas = ref(false);
   let unidadesAl = 0;
   let unidadesEnCurso: Promise<void> | null = null;
+
+  /**
+   * Datos fijos para completar las tarjetas (ronda usuario): la IP local de la conexión en uso
+   * (la misma lectura que «Mi red › Su conexión») y el tipo de cada unidad (la de «Salud de
+   * discos», solo consulta y sin administrador). Cada uno por su lado: si uno falla, el otro vale.
+   */
+  const ipLocal = ref<string | null>(null);
+  const nombreConexion = ref<string | null>(null);
+  const ipLeida = ref(false);
+  let ipAl = 0;
+  let ipEnCurso: Promise<void> | null = null;
+  const tiposUnidad = shallowRef<Record<string, { medio: string | null; bus: string | null }>>({});
+  const tiposLeidos = ref(false);
+  let tiposAl = 0;
+  let tiposEnCurso: Promise<void> | null = null;
+
+  function cargarIp(): Promise<void> {
+    if (ipEnCurso) return ipEnCurso;
+    if (ipAl && Date.now() - ipAl < CADUCIDAD_IP_MS) return Promise.resolve();
+    ipEnCurso = (async () => {
+      try {
+        const c = await api().miRed.conexion();
+        const enUso = c.enUso;
+        ipLocal.value = enUso?.ipv4[0]?.ip ?? enUso?.ipv6[0]?.ip ?? null;
+        nombreConexion.value = enUso?.nombre ?? null;
+        ipAl = Date.now();
+      } catch {
+        ipAl = 0;
+      } finally {
+        ipLeida.value = true;
+        ipEnCurso = null;
+      }
+    })();
+    return ipEnCurso;
+  }
+
+  function cargarTiposUnidad(): Promise<void> {
+    if (tiposEnCurso) return tiposEnCurso;
+    if (tiposAl && Date.now() - tiposAl < CADUCIDAD_TIPOS_MS) return Promise.resolve();
+    tiposEnCurso = (async () => {
+      try {
+        const r = await api().herramientas.saludDiscos();
+        const mapa: Record<string, { medio: string | null; bus: string | null }> = {};
+        for (const d of r.discos) {
+          for (const u of d.unidades) mapa[u.toUpperCase()] = { medio: d.medio, bus: d.bus };
+        }
+        tiposUnidad.value = mapa;
+        tiposAl = Date.now();
+      } catch {
+        tiposAl = 0;
+      } finally {
+        tiposLeidos.value = true;
+        tiposEnCurso = null;
+      }
+    })();
+    return tiposEnCurso;
+  }
 
   /** Unidad elegida en la tarjeta «Disco» (D2b): una comodidad de este equipo, no un ajuste. */
   const unidadDisco = ref<string | null>(leerUnidadGuardada());
@@ -134,6 +197,8 @@ export const useMetricas = defineStore('metricas', () => {
     control.entrar();
     doc.addEventListener('visibilitychange', alVisibilidad);
     alVisibilidad();
+    void cargarIp();
+    void cargarTiposUnidad();
     void api()
       .metricas.ultimos(5)
       .then((ms) => {
@@ -173,6 +238,13 @@ export const useMetricas = defineStore('metricas', () => {
     cargarUnidades,
     unidadDisco,
     elegirUnidadDisco,
+    ipLocal,
+    nombreConexion,
+    ipLeida,
+    cargarIp,
+    tiposUnidad,
+    tiposLeidos,
+    cargarTiposUnidad,
     entrar,
     salir,
     cargarPuertos,

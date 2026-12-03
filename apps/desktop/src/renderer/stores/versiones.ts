@@ -12,6 +12,7 @@ import type {
   TablaVersiones,
 } from '../../shared/api';
 import { api } from '../api';
+import { useServicios } from './servicios';
 import { mensajeDeError } from '../utilidades/errores';
 import { textos } from '../i18n';
 import { versionDePhp } from '../utilidades/parchePhp';
@@ -305,6 +306,8 @@ export const useVersiones = defineStore('versiones', () => {
       await cargar();
       return;
     }
+    // Un error de un intento anterior no se queda en la barra: el nuevo empieza de cero.
+    useServicios().olvidarProgreso({ servicio: servicio.value, version });
     await api().instalador.instalar({
       servicio: servicio.value,
       version,

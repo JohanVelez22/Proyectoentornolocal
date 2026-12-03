@@ -1220,6 +1220,9 @@ export const idExtra: TextosParciales = {
       ayudaActivo: 'Waktu aktif: bagian waktu saat drive sedang membaca atau menulis.',
       lectura: 'Baca',
       escritura: 'Tulis',
+      tipo: 'Jenis',
+      tipoAyuda:
+        'Jenis drive dan cara terhubungnya. Windows tidak melaporkan bentuknya (M.2 atau 2,5"); SSD NVMe hampir selalu M.2.',
       noDisponible: 'Aktivitas disk tidak tersedia di sistem ini.',
       graficaActivo: (unidad: string, valor: string) =>
         `Grafik waktu aktif disk ${unidad} selama 5 menit terakhir; sekarang ${valor}`,

@@ -266,3 +266,30 @@ export function calcularAlertas(d: {
   }
   return alertas;
 }
+
+/** Siglas del bus de un disco tal como se escriben en cualquier idioma (sin traducir). */
+const SIGLAS_BUS: Record<string, string | null> = {
+  nvme: 'NVMe',
+  sata: 'SATA',
+  ata: 'ATA',
+  sas: 'SAS',
+  scsi: 'SCSI',
+  usb: 'USB',
+  raid: 'RAID',
+  otro: null,
+};
+
+/**
+ * Tipo de una unidad para la tarjeta «Disco»: «SSD NVMe», «SSD SATA», «HDD», «SSD USB»… Windows
+ * no dice la forma (M.2 o 2,5"), solo el medio y el bus. Un NVMe siempre es de estado sólido.
+ * `null` si no se sabe ni el medio ni el bus.
+ */
+export function textoTipoUnidad(
+  medio: string | null | undefined,
+  bus: string | null | undefined,
+): string | null {
+  const siglaBus = bus ? (SIGLAS_BUS[bus] ?? null) : null;
+  const m = medio === 'ssd' || bus === 'nvme' ? 'SSD' : medio === 'hdd' ? 'HDD' : null;
+  const partes = [m, siglaBus].filter((x): x is string => !!x);
+  return partes.length > 0 ? partes.join(' ') : null;
+}

@@ -7,6 +7,7 @@ import {
   formatoBps,
   formatoPorcentaje,
   serieDisco,
+  textoTipoUnidad,
   unidadDiscoElegida,
   unidadesConActividad,
 } from '../utilidades/metricas';
@@ -41,10 +42,20 @@ const opciones = computed(() => disponibles.value.map((u) => ({ label: u, value:
 const pct = computed(() => (actual.value ? formatoPorcentaje(actual.value.actividad) : '—'));
 const lectura = computed(() => (actual.value ? formatoBps(actual.value.lecturaBps) : '—'));
 const escritura = computed(() => (actual.value ? formatoBps(actual.value.escrituraBps) : '—'));
-/** El % activo ya está en la esquina: la leyenda solo lleva lectura y escritura (ronda usuario). */
+/** Tipo de la unidad elegida («SSD NVMe», «HDD»…), de la lectura de «Salud de discos». */
+const tipo = computed(() => {
+  const d = unidad.value ? metricas.tiposUnidad[unidad.value.toUpperCase()] : undefined;
+  const texto = d ? textoTipoUnidad(d.medio, d.bus) : null;
+  return texto ?? (metricas.tiposLeidos ? textos.panel.noDisponible : '—');
+});
+/**
+ * El % activo ya está en la esquina: la leyenda lleva lectura, escritura y el tipo de unidad,
+ * tres líneas como las demás tarjetas (ronda usuario).
+ */
 const filas = computed(() => [
   { etiqueta: t.lectura, valor: lectura.value, color: COLORES.lectura },
   { etiqueta: t.escritura, valor: escritura.value, color: COLORES.escritura },
+  { etiqueta: t.tipo, valor: tipo.value, titulo: t.tipoAyuda },
 ]);
 </script>
 

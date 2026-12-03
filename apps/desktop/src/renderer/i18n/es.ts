@@ -4508,6 +4508,9 @@ export const es = {
       ayudaActivo: 'Tiempo activo: parte del tiempo en que la unidad estuvo leyendo o escribiendo.',
       lectura: 'Lectura',
       escritura: 'Escritura',
+      tipo: 'Tipo',
+      tipoAyuda:
+        'Tipo de unidad y cómo se conecta. Windows no informa la forma (M.2 o 2,5"); un SSD NVMe casi siempre es M.2.',
       noDisponible: 'La actividad del disco no está disponible en este sistema.',
       graficaActivo: (unidad: string, valor: string) =>
         `Gráfica del tiempo activo del disco ${unidad} de los últimos 5 minutos; ahora ${valor}`,
@@ -4525,6 +4528,9 @@ export const es = {
     red: 'Red',
     deTotal: (usado: string, total: string) => `${usado} de ${total}`,
     libre: (libre: string) => `${libre} libres`,
+    ipLocal: 'IP local',
+    ipLocalAyuda: (nombre: string) =>
+      `Dirección de este equipo en su red local, por la conexión «${nombre}».`,
     bajada: 'Bajada',
     subida: 'Subida',
     noDisponible: 'no disponible',

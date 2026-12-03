@@ -7,10 +7,11 @@ import {
   StarOutline,
   Warning,
 } from '@vicons/ionicons5';
-import { NButton, NIcon, NInputNumber, NSwitch, NTooltip } from 'naive-ui';
+import { NButton, NIcon, NInputNumber, NProgress, NSwitch, NTooltip } from 'naive-ui';
 import { computed, ref, watch } from 'vue';
 import type { TablaVersiones } from '../../shared/api';
 import { textos } from '../i18n';
+import { useServicios } from '../stores/servicios';
 import type { FilaVersion } from '../stores/versiones';
 
 /**
@@ -57,6 +58,20 @@ watch(
 );
 const puertoCambiado = computed(
   () => puerto.value !== null && puerto.value !== props.fila.puerto && puerto.value >= 1024,
+);
+
+/**
+ * Avance de la instalación de esta versión (ronda usuario): la misma barra con porcentaje que en
+ * Servicios, con la fase (descargando, verificando, extrayendo…). Llega por `instalacion:progreso`
+ * al almacén de servicios; al terminar bien se oculta, y si falla queda el motivo.
+ */
+const servicios = useServicios();
+const avance = computed(() => {
+  const p = servicios.progreso[`${props.servicio}@${props.fila.version}`];
+  return p && p.fase !== 'listo' ? p : null;
+});
+const porcentaje = computed(() =>
+  Math.max(0, Math.min(100, Math.round(avance.value?.porcentaje ?? 0))),
 );
 
 const huellaTexto = computed(() =>
@@ -227,6 +242,24 @@ const huellaTexto = computed(() =>
         {{ t.instalar }}
       </NButton>
     </div>
+    <div v-if="avance" class="avance" data-testid="avance-instalacion">
+      <div class="avance-texto">
+        <span>{{ textos.instalar.fases[avance.fase] }}</span>
+        <span v-if="avance.fase !== 'error'" class="porcentaje">{{ porcentaje }}%</span>
+      </div>
+      <NProgress
+        type="line"
+        :percentage="porcentaje"
+        :status="avance.fase === 'error' ? 'error' : 'default'"
+        :show-indicator="false"
+        :height="6"
+        :processing="avance.fase !== 'error'"
+        :aria-label="`${t.instalar} ${f.version}`"
+      />
+      <p v-if="avance.fase === 'error' && avance.mensaje" class="error" role="alert">
+        {{ avance.mensaje }}
+      </p>
+    </div>
   </article>
 </template>
 
@@ -320,5 +353,20 @@ const huellaTexto = computed(() =>
 }
 .puerto {
   width: 70px;
+}
+.avance-texto {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: var(--wc-esp-1);
+  font-size: var(--wc-texto-xs);
+  opacity: 0.8;
+}
+.porcentaje {
+  font-variant-numeric: tabular-nums;
+}
+.error {
+  margin: var(--wc-esp-1) 0 0;
+  font-size: var(--wc-texto-xs);
+  color: var(--texto-error);
 }
 </style>

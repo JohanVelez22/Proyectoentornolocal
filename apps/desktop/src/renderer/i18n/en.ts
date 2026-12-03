@@ -4470,6 +4470,9 @@ export const en: Textos = {
       ayudaActivo: 'Active time: the share of time the drive was reading or writing.',
       lectura: 'Read',
       escritura: 'Write',
+      tipo: 'Type',
+      tipoAyuda:
+        'Drive type and how it connects. Windows does not report the form factor (M.2 or 2.5"); an NVMe SSD is almost always M.2.',
       noDisponible: 'Disk activity is not available on this system.',
       graficaActivo: (unidad: string, valor: string) =>
         `Active time chart for disk ${unidad} over the last 5 minutes; now ${valor}`,
@@ -4487,6 +4490,9 @@ export const en: Textos = {
     red: 'Network',
     deTotal: (usado: string, total: string) => `${usado} of ${total}`,
     libre: (libre: string) => `${libre} free`,
+    ipLocal: 'Local IP',
+    ipLocalAyuda: (nombre: string) =>
+      `This computer’s address on your local network, through the “${nombre}” connection.`,
     bajada: 'Download',
     subida: 'Upload',
     noDisponible: 'not available',

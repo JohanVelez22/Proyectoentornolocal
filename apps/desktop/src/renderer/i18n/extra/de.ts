@@ -1326,6 +1326,9 @@ export const deExtra: TextosParciales = {
         'Aktive Zeit: Anteil der Zeit, in der das Laufwerk gelesen oder geschrieben hat.',
       lectura: 'Lesen',
       escritura: 'Schreiben',
+      tipo: 'Typ',
+      tipoAyuda:
+        'Laufwerkstyp und Anschluss. Windows meldet den Formfaktor nicht (M.2 oder 2,5"); eine NVMe-SSD ist fast immer M.2.',
       noDisponible: 'Die Datenträgeraktivität ist auf diesem System nicht verfügbar.',
       graficaActivo: (unidad: string, valor: string) =>
         `Diagramm der aktiven Zeit von Laufwerk ${unidad} der letzten 5 Minuten; jetzt ${valor}`,

@@ -3171,6 +3171,9 @@ export const tr: TextosParciales = {
     red: 'Ağ',
     deTotal: (usado: string, total: string) => `${usado} / ${total}`,
     libre: (libre: string) => `${libre} boş`,
+    ipLocal: 'Yerel IP',
+    ipLocalAyuda: (nombre: string) =>
+      `Bu bilgisayarın yerel ağınızdaki adresi, “${nombre}” bağlantısı üzerinden.`,
     bajada: 'İndirme',
     subida: 'Yükleme',
     noDisponible: 'kullanılamıyor',

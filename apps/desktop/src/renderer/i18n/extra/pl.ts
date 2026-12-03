@@ -1268,6 +1268,9 @@ export const plExtra: TextosParciales = {
       ayudaActivo: 'Czas aktywności: część czasu, w której dysk odczytywał lub zapisywał dane.',
       lectura: 'Odczyt',
       escritura: 'Zapis',
+      tipo: 'Typ',
+      tipoAyuda:
+        'Typ dysku i sposób podłączenia. Windows nie podaje formatu (M.2 lub 2,5"); dysk SSD NVMe prawie zawsze ma format M.2.',
       noDisponible: 'Aktywność dysku nie jest dostępna w tym systemie.',
       graficaActivo: (unidad: string, valor: string) =>
         `Wykres czasu aktywności dysku ${unidad} z ostatnich 5 minut; teraz ${valor}`,

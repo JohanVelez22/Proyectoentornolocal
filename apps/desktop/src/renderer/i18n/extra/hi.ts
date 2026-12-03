@@ -1149,6 +1149,9 @@ export const hiExtra: TextosParciales = {
       ayudaActivo: 'सक्रिय समय: वह हिस्सा जब ड्राइव पढ़ या लिख रही थी।',
       lectura: 'पढ़ना',
       escritura: 'लिखना',
+      tipo: 'प्रकार',
+      tipoAyuda:
+        'ड्राइव का प्रकार और वह कैसे जुड़ी है। Windows फ़ॉर्म फ़ैक्टर (M.2 या 2.5") नहीं बताता; NVMe SSD लगभग हमेशा M.2 होती है।',
       noDisponible: 'इस सिस्टम पर डिस्क गतिविधि उपलब्ध नहीं है।',
       graficaActivo: (unidad: string, valor: string) =>
         `डिस्क ${unidad} के पिछले 5 मिनट के सक्रिय समय का ग्राफ़; अभी ${valor}`,

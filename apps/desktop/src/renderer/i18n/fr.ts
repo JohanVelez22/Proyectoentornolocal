@@ -4630,6 +4630,9 @@ export const fr: Textos = {
       ayudaActivo: 'Temps actif : part du temps pendant laquelle le lecteur lisait ou écrivait.',
       lectura: 'Lecture',
       escritura: 'Écriture',
+      tipo: 'Type',
+      tipoAyuda:
+        'Type de lecteur et mode de connexion. Windows n’indique pas le format (M.2 ou 2,5") ; un SSD NVMe est presque toujours au format M.2.',
       noDisponible: "L'activité du disque n'est pas disponible sur ce système.",
       graficaActivo: (unidad: string, valor: string) =>
         `Graphique du temps actif du disque ${unidad} sur les 5 dernières minutes ; actuellement ${valor}`,
@@ -4648,6 +4651,9 @@ export const fr: Textos = {
     red: 'Réseau',
     deTotal: (usado: string, total: string) => `${usado} sur ${total}`,
     libre: (libre: string) => `${libre} libres`,
+    ipLocal: 'IP locale',
+    ipLocalAyuda: (nombre: string) =>
+      `Adresse de cet ordinateur sur votre réseau local, via la connexion « ${nombre} ».`,
     bajada: 'Réception',
     subida: 'Envoi',
     noDisponible: 'non disponible',

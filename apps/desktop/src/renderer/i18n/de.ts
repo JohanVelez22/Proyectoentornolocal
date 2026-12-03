@@ -3299,6 +3299,9 @@ export const de: TextosParciales = {
     red: 'Netzwerk',
     deTotal: (usado: string, total: string) => `${usado} von ${total}`,
     libre: (libre: string) => `${libre} frei`,
+    ipLocal: 'Lokale IP',
+    ipLocalAyuda: (nombre: string) =>
+      `Adresse dieses Computers im lokalen Netzwerk, über die Verbindung „${nombre}“.`,
     bajada: 'Empfangen',
     subida: 'Gesendet',
     noDisponible: 'nicht verfügbar',

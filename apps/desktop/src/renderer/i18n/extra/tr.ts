@@ -1222,6 +1222,9 @@ export const trExtra: TextosParciales = {
       ayudaActivo: 'Etkin süre: sürücünün okuma veya yazma yaptığı zamanın oranı.',
       lectura: 'Okuma',
       escritura: 'Yazma',
+      tipo: 'Tür',
+      tipoAyuda:
+        'Sürücü türü ve bağlantı şekli. Windows form faktörünü (M.2 veya 2,5") bildirmez; NVMe SSD neredeyse her zaman M.2’dir.',
       noDisponible: 'Disk etkinliği bu sistemde kullanılamıyor.',
       graficaActivo: (unidad: string, valor: string) =>
         `${unidad} diskinin son 5 dakikalık etkin süre grafiği; şu an ${valor}`,

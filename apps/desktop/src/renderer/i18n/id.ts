@@ -3212,6 +3212,9 @@ export const id: TextosParciales = {
     red: 'Jaringan',
     deTotal: (usado: string, total: string) => `${usado} dari ${total}`,
     libre: (libre: string) => `${libre} tersedia`,
+    ipLocal: 'IP lokal',
+    ipLocalAyuda: (nombre: string) =>
+      `Alamat komputer ini di jaringan lokal Anda, melalui koneksi “${nombre}”.`,
     bajada: 'Unduh',
     subida: 'Unggah',
     noDisponible: 'tidak tersedia',

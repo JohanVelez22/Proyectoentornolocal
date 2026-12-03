@@ -1250,6 +1250,9 @@ export const jaExtra: TextosParciales = {
       ayudaActivo: 'アクティブな時間：ドライブが読み取りまたは書き込みをしていた時間の割合です。',
       lectura: '読み取り',
       escritura: '書き込み',
+      tipo: '種類',
+      tipoAyuda:
+        'ドライブの種類と接続方式です。Windows はフォームファクター（M.2 か 2.5 インチか）を報告しません。NVMe SSD はほぼ必ず M.2 です。',
       noDisponible: 'このシステムではディスクのアクティビティを表示できません。',
       graficaActivo: (unidad: string, valor: string) =>
         `ディスク ${unidad} の過去 5 分間のアクティブな時間のグラフ。現在 ${valor}`,

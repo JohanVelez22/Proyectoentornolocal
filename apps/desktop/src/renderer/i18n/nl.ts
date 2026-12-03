@@ -3270,6 +3270,9 @@ export const nl: TextosParciales = {
     red: 'Netwerk',
     deTotal: (usado: string, total: string) => `${usado} van ${total}`,
     libre: (libre: string) => `${libre} vrij`,
+    ipLocal: 'Lokaal IP',
+    ipLocalAyuda: (nombre: string) =>
+      `Adres van deze computer in uw lokale netwerk, via de verbinding ‘${nombre}’.`,
     bajada: 'Download',
     subida: 'Upload',
     noDisponible: 'niet beschikbaar',

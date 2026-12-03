@@ -3116,6 +3116,9 @@ export const hi: TextosParciales = {
     red: 'नेटवर्क',
     deTotal: (usado: string, total: string) => `${total} में से ${usado}`,
     libre: (libre: string) => `${libre} खाली`,
+    ipLocal: 'स्थानीय IP',
+    ipLocalAyuda: (nombre: string) =>
+      `“${nombre}” कनेक्शन के ज़रिए आपके स्थानीय नेटवर्क पर इस कंप्यूटर का पता।`,
     bajada: 'डाउनलोड',
     subida: 'अपलोड',
     noDisponible: 'उपलब्ध नहीं',

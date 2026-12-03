@@ -3180,6 +3180,9 @@ export const ko: TextosParciales = {
     red: '네트워크',
     deTotal: (usado: string, total: string) => `${total} 중 ${usado}`,
     libre: (libre: string) => `${libre} 사용 가능`,
+    ipLocal: '로컬 IP',
+    ipLocalAyuda: (nombre: string) =>
+      `“${nombre}” 연결을 통한 로컬 네트워크에서의 이 컴퓨터 주소입니다.`,
     bajada: '다운로드',
     subida: '업로드',
     noDisponible: '사용할 수 없음',

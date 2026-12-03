@@ -1069,6 +1069,9 @@ export const zhExtra: TextosParciales = {
       ayudaActivo: '活动时间：驱动器进行读取或写入的时间占比。',
       lectura: '读取',
       escritura: '写入',
+      tipo: '类型',
+      tipoAyuda:
+        '驱动器类型及连接方式。Windows 不报告外形规格（M.2 或 2.5 英寸）；NVMe SSD 几乎都是 M.2。',
       noDisponible: '此系统上无法获取磁盘活动。',
       graficaActivo: (unidad: string, valor: string) =>
         `磁盘 ${unidad} 最近 5 分钟的活动时间图表；当前 ${valor}`,

@@ -10,6 +10,7 @@ import PanelRendimiento from '../src/renderer/componentes/PanelRendimiento.vue';
 import TarjetaActividadDisco from '../src/renderer/componentes/TarjetaActividadDisco.vue';
 import { diccionarios } from '../src/renderer/i18n';
 import { useMetricas } from '../src/renderer/stores/metricas';
+import { textoTipoUnidad } from '../src/renderer/utilidades/metricas';
 
 /**
  * Ronda del usuario: las cuatro tarjetas de Rendimiento llevan la misma leyenda de líneas fijas
@@ -44,7 +45,20 @@ beforeEach(() => {
       pausar: vi.fn(async () => undefined),
       ultimos: vi.fn(async () => []),
     },
-    herramientas: { puertos: vi.fn(async () => []) },
+    herramientas: {
+      puertos: vi.fn(async () => []),
+      saludDiscos: vi.fn(async () => ({
+        discos: [{ medio: 'ssd', bus: 'nvme', unidades: ['C:'] }],
+        prediccion: 'ok',
+        conAdmin: false,
+      })),
+    },
+    miRed: {
+      conexion: vi.fn(async () => ({
+        enUso: { nombre: 'Wi-Fi', ipv4: [{ ip: '192.168.1.20', prefijo: 24 }], ipv6: [] },
+        otras: [],
+      })),
+    },
     on: vi.fn(() => () => undefined),
   } as unknown as ApiEntorno);
 });
@@ -66,6 +80,7 @@ describe('leyendas de las tarjetas de Rendimiento', () => {
     setActivePinia(pinia);
     const m = useMetricas();
     for (const s of serie) m.recibir(s);
+    await Promise.all([m.cargarIp(), m.cargarTiposUnidad()]);
     const el = document.createElement('div');
     document.body.appendChild(el);
     const app = createApp({
@@ -83,10 +98,12 @@ describe('leyendas de las tarjetas de Rendimiento', () => {
     return el;
   }
 
-  it('disco: «Lectura» y debajo «Escritura», sin «Activo» (el % ya está en la esquina)', async () => {
+  it('disco: «Lectura», «Escritura» y el tipo de unidad, sin «Activo» (el % ya está en la esquina)', async () => {
     const el = await montarCon(TarjetaActividadDisco, [muestra(1), muestra(2)]);
     const f = filas(el, 'leyenda-disco');
-    expect(f).toHaveLength(2);
+    expect(f).toHaveLength(3);
+    expect(f[2]).toContain(t.actividadDisco.tipo);
+    expect(f[2]).toContain('SSD NVMe');
     expect(f[0]).toContain(t.actividadDisco.lectura);
     expect(f[0]).toMatch(/3 MB\/s/);
     expect(f[1]).toContain(t.actividadDisco.escritura);
@@ -113,9 +130,11 @@ describe('leyendas de las tarjetas de Rendimiento', () => {
     expect(ram[1]).toMatch(/20 GB/);
     expect(ram[2]).toMatch(/32 GB/);
     const red = filas(el, 'leyenda-red');
-    expect(red).toHaveLength(2);
+    expect(red).toHaveLength(3);
     expect(red[0]).toContain(t.bajada);
     expect(red[1]).toContain(t.subida);
+    expect(red[2]).toContain(t.ipLocal);
+    expect(red[2]).toContain('192.168.1.20');
   });
 
   it('lo que el sistema no da se dice «no disponible»', async () => {
@@ -124,6 +143,15 @@ describe('leyendas de las tarjetas de Rendimiento', () => {
     ]);
     const cpu = filas(el, 'leyenda-cpu');
     for (const f of cpu) expect(f).toContain(t.noDisponible);
+  });
+
+  it('sin IP ni tipo de unidad legibles: «no disponible», sin romper las tarjetas', async () => {
+    const e = (globalThis as unknown as { entorno: ApiEntorno }).entorno;
+    vi.mocked(e.miRed.conexion).mockRejectedValue(new Error('x'));
+    vi.mocked(e.herramientas.saludDiscos).mockRejectedValue(new Error('x'));
+    const el = await montarCon(PanelRendimiento, [muestra(1)]);
+    expect(filas(el, 'leyenda-red')[2]).toContain(t.noDisponible);
+    expect(filas(el, 'leyenda-disco')[2]).toContain(t.noDisponible);
   });
 
   it('sin núcleos físicos se ven los hilos igual', async () => {
@@ -145,5 +173,18 @@ describe('leyendas de las tarjetas de Rendimiento', () => {
       const v = readFileSync(join(__dirname, '..', 'src', 'renderer', 'componentes', c), 'utf8');
       expect(v).not.toContain('flex-wrap: wrap;\n  gap: var(--wc-esp-1) var(--wc-esp-3)');
     }
+  });
+});
+
+describe('textoTipoUnidad', () => {
+  it('nombra medio y bus; NVMe siempre es SSD; sin datos, null', () => {
+    expect(textoTipoUnidad('ssd', 'nvme')).toBe('SSD NVMe');
+    expect(textoTipoUnidad(null, 'nvme')).toBe('SSD NVMe');
+    expect(textoTipoUnidad('ssd', 'sata')).toBe('SSD SATA');
+    expect(textoTipoUnidad('hdd', 'sata')).toBe('HDD SATA');
+    expect(textoTipoUnidad('hdd', 'usb')).toBe('HDD USB');
+    expect(textoTipoUnidad(null, 'usb')).toBe('USB');
+    expect(textoTipoUnidad('hdd', 'otro')).toBe('HDD');
+    expect(textoTipoUnidad(null, null)).toBeNull();
   });
 });

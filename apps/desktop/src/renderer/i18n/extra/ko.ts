@@ -1202,6 +1202,9 @@ export const koExtra: TextosParciales = {
       ayudaActivo: '활성 시간: 드라이브가 읽거나 쓰고 있던 시간의 비율입니다.',
       lectura: '읽기',
       escritura: '쓰기',
+      tipo: '유형',
+      tipoAyuda:
+        '드라이브 유형과 연결 방식입니다. Windows는 폼 팩터(M.2 또는 2.5인치)를 알려 주지 않으며, NVMe SSD는 거의 항상 M.2입니다.',
       noDisponible: '이 시스템에서는 디스크 활동을 사용할 수 없습니다.',
       graficaActivo: (unidad: string, valor: string) =>
         `디스크 ${unidad}의 최근 5분 활성 시간 그래프, 현재 ${valor}`,

@@ -1247,6 +1247,9 @@ export const ukExtra: TextosParciales = {
       ayudaActivo: 'Активний час: частка часу, коли диск читав або записував дані.',
       lectura: 'Читання',
       escritura: 'Запис',
+      tipo: 'Тип',
+      tipoAyuda:
+        'Тип накопичувача і спосіб підключення. Windows не повідомляє форм-фактор (M.2 або 2,5"); SSD NVMe майже завжди M.2.',
       noDisponible: 'Активність диска недоступна в цій системі.',
       graficaActivo: (unidad: string, valor: string) =>
         `Графік активного часу диска ${unidad} за останні 5 хвилин; зараз ${valor}`,

@@ -3208,6 +3208,9 @@ export const uk: TextosParciales = {
     red: 'Мережа',
     deTotal: (usado: string, total: string) => `${usado} із ${total}`,
     libre: (libre: string) => `${libre} вільно`,
+    ipLocal: 'Локальна IP',
+    ipLocalAyuda: (nombre: string) =>
+      `Адреса цього комп’ютера в локальній мережі через підключення «${nombre}».`,
     bajada: 'Завантаження',
     subida: 'Відвантаження',
     noDisponible: 'недоступно',

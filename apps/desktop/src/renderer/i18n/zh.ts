@@ -2917,6 +2917,8 @@ export const zh: TextosParciales = {
     red: '网络',
     deTotal: (usado: string, total: string) => `${usado} / ${total}`,
     libre: (libre: string) => `可用 ${libre}`,
+    ipLocal: '本地 IP',
+    ipLocalAyuda: (nombre: string) => `此电脑在本地网络中的地址，通过“${nombre}”连接。`,
     bajada: '下载',
     subida: '上传',
     noDisponible: '不可用',

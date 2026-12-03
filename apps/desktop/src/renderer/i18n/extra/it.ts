@@ -1277,6 +1277,9 @@ export const itExtra: TextosParciales = {
       ayudaActivo: "Tempo attivo: parte del tempo in cui l'unità stava leggendo o scrivendo.",
       lectura: 'Lettura',
       escritura: 'Scrittura',
+      tipo: 'Tipo',
+      tipoAyuda:
+        'Tipo di unità e come è collegata. Windows non indica il formato (M.2 o 2,5"); un SSD NVMe è quasi sempre M.2.',
       noDisponible: "L'attività del disco non è disponibile su questo sistema.",
       graficaActivo: (unidad: string, valor: string) =>
         `Grafico del tempo attivo del disco ${unidad} negli ultimi 5 minuti; ora ${valor}`,

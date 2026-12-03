@@ -3212,6 +3212,9 @@ export const ru: TextosParciales = {
     red: 'Сеть',
     deTotal: (usado: string, total: string) => `${usado} из ${total}`,
     libre: (libre: string) => `${libre} свободно`,
+    ipLocal: 'Локальный IP',
+    ipLocalAyuda: (nombre: string) =>
+      `Адрес этого компьютера в локальной сети через подключение «${nombre}».`,
     bajada: 'Приём',
     subida: 'Отдача',
     noDisponible: 'недоступно',

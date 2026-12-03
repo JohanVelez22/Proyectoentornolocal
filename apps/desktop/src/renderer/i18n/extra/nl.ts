@@ -1291,6 +1291,9 @@ export const nlExtra: TextosParciales = {
       ayudaActivo: 'Actieve tijd: het deel van de tijd dat het station las of schreef.',
       lectura: 'Lezen',
       escritura: 'Schrijven',
+      tipo: 'Type',
+      tipoAyuda:
+        'Type schijf en hoe deze is aangesloten. Windows meldt de vormfactor niet (M.2 of 2,5"); een NVMe-SSD is bijna altijd M.2.',
       noDisponible: 'Schijfactiviteit is niet beschikbaar op dit systeem.',
       graficaActivo: (unidad: string, valor: string) =>
         `Grafiek van de actieve tijd van schijf ${unidad} in de laatste 5 minuten; nu ${valor}`,
