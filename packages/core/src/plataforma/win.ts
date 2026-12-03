@@ -192,6 +192,7 @@ import {
 import { CLAVE_DESINSTALAR_RUSTUP, desinstalarEnCarpeta } from './rustupRegistro';
 import { nombreEjecutable, sistemaActual } from './sistema';
 import { crearJobDeLaApp, type JobDeLaApp } from './jobWin';
+import { ARGS_WINGET_VCREDIST } from '../acuerdosWinget';
 
 export { interpretarTasklist, interpretarTasklistTodos } from './netstat';
 import type {
@@ -1196,22 +1197,7 @@ export class PlataformaWindows implements PlataformaCompleta {
     }
     try {
       // El instalador de Microsoft pide su propio permiso de administrador.
-      const r = await this.ejecutar(
-        winget,
-        [
-          'install',
-          '--id',
-          'Microsoft.VCRedist.2015+.x64',
-          '--exact',
-          '--source',
-          'winget',
-          '--silent',
-          '--disable-interactivity',
-          '--accept-package-agreements',
-          '--accept-source-agreements',
-        ],
-        { timeoutMs: 15 * 60_000 },
-      );
+      const r = await this.ejecutar(winget, [...ARGS_WINGET_VCREDIST], { timeoutMs: 15 * 60_000 });
       if (r.codigo === 0 || (await this.vcRedistInstalado())) return { ok: true };
       return { ok: false, motivo: 'error', detalle: `winget terminó con el código ${r.codigo}` };
     } catch (e) {

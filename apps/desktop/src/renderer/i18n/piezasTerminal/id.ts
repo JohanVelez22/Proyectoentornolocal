@@ -53,6 +53,9 @@ export const piezasTerminalId: TextosPiezasTerminal = {
     comandoTerminal:
       'Ini memerlukan izin (sudo): terminal akan terbuka dengan perintah ini dan Anda menjalankannya di sana.',
     comandoCopiar: 'Salin dan jalankan sendiri di terminal Anda (aplikasi tidak menjalankannya).',
+    acuerdosWinget: (nombre: string, id: string) =>
+      `Perjanjian lisensi ${nombre} (${id}) dan sumber winget akan diterima.`,
+    comandoExacto: 'Perintah persis yang akan dijalankan:',
     instalarAhora: 'Instal',
     instalando: 'Menginstal…',
     abrirTerminal: 'Buka terminal dengan perintahnya',

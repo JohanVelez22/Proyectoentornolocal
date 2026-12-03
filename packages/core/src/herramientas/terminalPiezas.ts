@@ -1,6 +1,7 @@
 import { readdir, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { ErrorWolf } from '../errores';
+import type { AcuerdosWinget } from '../acuerdosWinget';
 import type { EjecutarEnWsl } from '../plataforma/promptWslWin';
 import { nombreDistroValido, type ResultadoWsl } from '../plataforma/wslWin';
 import { aplicarAjeno, vistaAjena, type GanchosAjeno, type VistaAjena } from './archivoAjeno';
@@ -135,6 +136,11 @@ export interface ComandoMostrado {
   /** Exactamente lo que se ejecutará (o lo que la persona copiará). */
   texto: string;
   modo: ModoComando;
+  /**
+   * Con winget: el paquete y su id, para avisar en la confirmación de que se aceptan sus acuerdos
+   * de licencia y los del origen winget (`--accept-*-agreements`).
+   */
+  acuerdos?: AcuerdosWinget;
 }
 
 export interface VistaIntegracion extends VistaAjena {
@@ -541,7 +547,16 @@ export class TerminalPiezas {
     if (this.d.sistema === 'windows' && gestor !== 'winget' && gestor !== 'psgallery') {
       throw new ErrorWolf('herramientas.pieza_no_disponible', 'Esa pieza no se ofrece aquí.');
     }
-    return { pieza: id, gestor, texto: c.texto, modo: 'app' };
+    const paquete = PIEZAS[id].paquetes.winget;
+    return {
+      pieza: id,
+      gestor,
+      texto: c.texto,
+      modo: 'app',
+      ...(gestor === 'winget' && paquete
+        ? { acuerdos: { nombre: PIEZAS[id].nombre, id: paquete, comando: c.texto } }
+        : {}),
+    };
   }
 
   private validar(

@@ -171,6 +171,7 @@ export * from './ia/plantillasProveedor';
 export * from './ia/fichaModelo';
 export * from './ia/saludIa';
 export * from './ia/omniroute';
+export * from './acuerdosWinget';
 export * from './ia/envIa';
 export * from './ia/gestorIa';
 export * from './ia/preciosIa';

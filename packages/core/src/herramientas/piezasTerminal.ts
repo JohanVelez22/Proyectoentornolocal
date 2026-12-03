@@ -1,4 +1,5 @@
 import { WEB_PSREADLINE } from '../plataforma/bloquesPwsh';
+import { BANDERAS_ACUERDOS_WINGET } from '../acuerdosWinget';
 
 /**
  * Catálogo CERRADO de piezas de terminal (Personalizar terminal y Utilidades de terminal): qué es
@@ -526,8 +527,7 @@ export const argsWinget = (id: string): string[] => [
   'winget',
   '--scope',
   'user',
-  '--accept-source-agreements',
-  '--accept-package-agreements',
+  ...BANDERAS_ACUERDOS_WINGET,
   '--disable-interactivity',
 ];
 

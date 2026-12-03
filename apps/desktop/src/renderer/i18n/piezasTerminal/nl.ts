@@ -55,6 +55,9 @@ export const piezasTerminalNl: TextosPiezasTerminal = {
     comandoTerminal:
       'Vereist rechten (sudo): er wordt een terminal geopend met deze opdracht en u voert hem daar uit.',
     comandoCopiar: 'Kopieer hem en voer hem zelf uit in uw terminal (de app voert hem niet uit).',
+    acuerdosWinget: (nombre: string, id: string) =>
+      `De licentieovereenkomsten van ${nombre} (${id}) en van de winget-bron worden geaccepteerd.`,
+    comandoExacto: 'Exacte opdracht die wordt uitgevoerd:',
     instalarAhora: 'Installeren',
     instalando: 'Bezig met installeren…',
     abrirTerminal: 'Terminal openen met de opdracht',

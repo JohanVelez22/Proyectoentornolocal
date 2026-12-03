@@ -53,6 +53,9 @@ export const piezasTerminalKo: TextosPiezasTerminal = {
     comandoTerminal:
       '권한(sudo)이 필요합니다. 이 명령이 입력된 터미널이 열리면 그곳에서 직접 실행하십시오.',
     comandoCopiar: '복사하여 터미널에서 직접 실행하십시오(앱은 실행하지 않습니다).',
+    acuerdosWinget: (nombre: string, id: string) =>
+      `${nombre}(${id}) 및 winget 원본의 사용권 계약에 동의하게 됩니다.`,
+    comandoExacto: '실행될 정확한 명령:',
     instalarAhora: '설치',
     instalando: '설치 중…',
     abrirTerminal: '명령이 입력된 터미널 열기',

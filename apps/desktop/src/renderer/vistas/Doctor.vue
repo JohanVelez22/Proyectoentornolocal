@@ -11,10 +11,12 @@ import {
   NTag,
   useMessage,
 } from 'naive-ui';
+import { ACUERDOS_WINGET_VCREDIST } from '@pel/core';
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import type { Hallazgo, Reparacion } from '../../shared/api';
 import { api } from '../api';
+import AvisoAcuerdosWinget from '../componentes/AvisoAcuerdosWinget.vue';
 import EstadoVacio from '../componentes/EstadoVacio.vue';
 import TarjetaHallazgo from '../componentes/TarjetaHallazgo.vue';
 import { useAccion } from '../composables/useAccion';
@@ -346,6 +348,10 @@ const firefoxActivos = computed(() => conf.value?.firefox.some((p) => p.activo) 
         </p>
         <p>{{ t.dialogo.queHara }}</p>
         <p class="que-hara">{{ textoReparacion(pedido.reparacion.codigo) }}</p>
+        <AvisoAcuerdosWinget
+          v-if="pedido.reparacion.id === 'instalar-vcredist'"
+          :acuerdos="ACUERDOS_WINGET_VCREDIST"
+        />
         <template v-if="conLista">
           <p>{{ t.dialogo.reglas }}</p>
           <ul class="lista-exacta">

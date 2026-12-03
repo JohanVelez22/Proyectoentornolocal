@@ -49,6 +49,9 @@ export const piezasTerminalZh: TextosPiezasTerminal = {
     comandoApp: '将完全按此命令执行，不使用管理员权限：',
     comandoTerminal: '需要权限（sudo）：将打开一个包含此命令的终端，由您在其中执行。',
     comandoCopiar: '请复制并在您的终端中自行执行（应用不会执行它）。',
+    acuerdosWinget: (nombre: string, id: string) =>
+      `将接受 ${nombre}（${id}）及 winget 源的许可协议。`,
+    comandoExacto: '将要执行的确切命令：',
     instalarAhora: '安装',
     instalando: '正在安装…',
     abrirTerminal: '打开包含该命令的终端',

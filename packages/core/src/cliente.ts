@@ -5,6 +5,12 @@
  */
 export { fuenteFirmaDe } from './catalogo/huellas';
 export {
+  ACUERDOS_WINGET_BUILDTOOLS,
+  ACUERDOS_WINGET_GH,
+  ACUERDOS_WINGET_VCREDIST,
+  type AcuerdosWinget,
+} from './acuerdosWinget';
+export {
   BASE_POR_OMISION,
   BASES_STACK,
   COMPONENTES_STACK,

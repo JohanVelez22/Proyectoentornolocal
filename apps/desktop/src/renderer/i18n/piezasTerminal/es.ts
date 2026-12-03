@@ -54,6 +54,9 @@ export const piezasTerminalEs = {
     comandoTerminal:
       'Pide permisos (sudo): se abrirá una terminal con este comando y usted lo ejecutará allí.',
     comandoCopiar: 'Cópielo y ejecútelo usted en su terminal (la aplicación no lo ejecuta).',
+    acuerdosWinget: (nombre: string, id: string) =>
+      `Se aceptarán los acuerdos de licencia de ${nombre} (${id}) y del origen winget.`,
+    comandoExacto: 'Comando exacto que se ejecutará:',
     instalarAhora: 'Instalar',
     instalando: 'Instalando…',
     abrirTerminal: 'Abrir terminal con el comando',

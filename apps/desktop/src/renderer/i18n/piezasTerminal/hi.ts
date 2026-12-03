@@ -51,6 +51,9 @@ export const piezasTerminalHi: TextosPiezasTerminal = {
     comandoApp: 'ठीक यही कमांड चलेगी, बिना व्यवस्थापक अनुमति के:',
     comandoTerminal: 'इसके लिए अनुमति (sudo) चाहिए: इस कमांड के साथ एक टर्मिनल खुलेगा और आप उसे वहीं चलाएँगे।',
     comandoCopiar: 'इसे कॉपी करें और अपने टर्मिनल में स्वयं चलाएँ (ऐप इसे नहीं चलाता)।',
+    acuerdosWinget: (nombre: string, id: string) =>
+      `${nombre} (${id}) और winget स्रोत के लाइसेंस अनुबंध स्वीकार किए जाएँगे।`,
+    comandoExacto: 'चलाया जाने वाला सटीक कमांड:',
     instalarAhora: 'इंस्टॉल करें',
     instalando: 'इंस्टॉल हो रहा है…',
     abrirTerminal: 'कमांड के साथ टर्मिनल खोलें',
