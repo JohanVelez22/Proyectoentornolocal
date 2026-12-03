@@ -6317,6 +6317,7 @@ export const koExtra: TextosParciales = {
       urlBase: '주소',
       modelo: '모델',
       crearClave: '키 만들기',
+      cuenta: '주소의 ID_DE_CUENTA를 본인의 Cloudflare 계정 ID로 바꾸세요.',
       verificado: (fecha: string) => `공식 문서에서 주소를 확인한 날짜: ${fecha}.`,
       limites: {
         gemini: 'AI Studio 무료 등급, 카드 불필요, 분당·일일 한도는 모델마다 다릅니다.',

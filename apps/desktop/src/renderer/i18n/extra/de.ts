@@ -6684,6 +6684,7 @@ export const deExtra: TextosParciales = {
       urlBase: 'Adresse',
       modelo: 'Modell',
       crearClave: 'Schlüssel erstellen',
+      cuenta: 'Ersetzen Sie ID_DE_CUENTA in der Adresse durch die ID Ihres Cloudflare-Kontos.',
       verificado: (fecha: string) =>
         `Adresse am ${fecha} in der offiziellen Dokumentation geprüft.`,
       limites: {

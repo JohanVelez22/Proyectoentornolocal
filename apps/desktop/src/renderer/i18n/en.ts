@@ -11817,6 +11817,7 @@ export const en: Textos = {
       urlBase: 'Address',
       modelo: 'Model',
       crearClave: 'Create the key',
+      cuenta: 'Replace ID_DE_CUENTA in the address with your Cloudflare account ID.',
       verificado: (fecha: string) => `Address checked in its official documentation on ${fecha}.`,
       limites: {
         gemini:

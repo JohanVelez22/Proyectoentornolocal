@@ -6471,6 +6471,8 @@ export const jaExtra: TextosParciales = {
       urlBase: 'アドレス',
       modelo: 'モデル',
       crearClave: 'キーを作成',
+      cuenta:
+        'アドレス内の ID_DE_CUENTA を、ご自身の Cloudflare アカウント ID に置き換えてください。',
       verificado: (fecha: string) => `公式ドキュメントでアドレスを確認した日: ${fecha}。`,
       limites: {
         gemini:

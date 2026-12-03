@@ -6559,6 +6559,7 @@ export const plExtra: TextosParciales = {
       urlBase: 'Adres',
       modelo: 'Model',
       crearClave: 'Utwórz klucz',
+      cuenta: 'Zastąp ID_DE_CUENTA w adresie identyfikatorem swojego konta Cloudflare.',
       verificado: (fecha: string) => `Adres sprawdzony w oficjalnej dokumentacji dnia ${fecha}.`,
       limites: {
         gemini:

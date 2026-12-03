@@ -12161,6 +12161,7 @@ export const fr: Textos = {
       urlBase: 'Adresse',
       modelo: 'Modèle',
       crearClave: 'Créer la clé',
+      cuenta: 'Remplacez ID_DE_CUENTA dans l’adresse par l’identifiant de votre compte Cloudflare.',
       verificado: (fecha: string) =>
         `Adresse vérifiée dans sa documentation officielle le ${fecha}.`,
       limites: {

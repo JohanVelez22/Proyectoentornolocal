@@ -6186,6 +6186,7 @@ export const hiExtra: TextosParciales = {
       urlBase: 'पता',
       modelo: 'मॉडल',
       crearClave: 'कुंजी बनाएं',
+      cuenta: 'पते में ID_DE_CUENTA की जगह अपने Cloudflare खाते की आईडी लिखें।',
       verificado: (fecha: string) => `पता उसके आधिकारिक दस्तावेज़ में ${fecha} को जाँचा गया।`,
       limites: {
         gemini:

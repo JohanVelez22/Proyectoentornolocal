@@ -6443,6 +6443,7 @@ export const idExtra: TextosParciales = {
       urlBase: 'Alamat',
       modelo: 'Model',
       crearClave: 'Buat kunci',
+      cuenta: 'Ganti ID_DE_CUENTA pada alamat dengan ID akun Cloudflare Anda.',
       verificado: (fecha: string) => `Alamat diperiksa di dokumentasi resminya pada ${fecha}.`,
       limites: {
         gemini:

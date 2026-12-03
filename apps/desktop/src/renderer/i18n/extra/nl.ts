@@ -6601,6 +6601,7 @@ export const nlExtra: TextosParciales = {
       urlBase: 'Adres',
       modelo: 'Model',
       crearClave: 'Sleutel aanmaken',
+      cuenta: 'Vervang ID_DE_CUENTA in het adres door het ID van uw Cloudflare-account.',
       verificado: (fecha: string) =>
         `Adres gecontroleerd in de officiële documentatie op ${fecha}.`,
       limites: {

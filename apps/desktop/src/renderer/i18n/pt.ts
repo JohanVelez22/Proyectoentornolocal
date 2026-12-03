@@ -11877,6 +11877,7 @@ export const pt: Textos = {
       urlBase: 'Endereço',
       modelo: 'Modelo',
       crearClave: 'Criar a chave',
+      cuenta: 'Substitua ID_DE_CUENTA no endereço pelo identificador da sua conta da Cloudflare.',
       verificado: (fecha: string) => `Endereço conferido na documentação oficial em ${fecha}.`,
       limites: {
         gemini:

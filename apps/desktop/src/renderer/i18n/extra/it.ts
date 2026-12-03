@@ -6557,6 +6557,8 @@ export const itExtra: TextosParciales = {
       urlBase: 'Indirizzo',
       modelo: 'Modello',
       crearClave: 'Crea la chiave',
+      cuenta:
+        'Sostituisca ID_DE_CUENTA nell’indirizzo con l’identificativo del suo account Cloudflare.',
       verificado: (fecha: string) =>
         `Indirizzo verificato nella documentazione ufficiale il ${fecha}.`,
       limites: {

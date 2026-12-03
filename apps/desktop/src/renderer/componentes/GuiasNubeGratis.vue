@@ -4,7 +4,6 @@ import { api } from '../api';
 import { useAccion } from '../composables/useAccion';
 import { formatearFecha, textos } from '../i18n';
 import { GUIAS_NUBE, urlBaseDeGuia, type GuiaNubeProveedor } from '../utilidades/ia';
-import TextoLargo from './TextoLargo.vue';
 
 /**
  * Guías rápidas de los proveedores en la nube con capa gratuita: una tarjeta idéntica por
@@ -23,50 +22,77 @@ const abrir = (g: GuiaNubeProveedor): void => {
 
 <template>
   <div class="guias-gratis" data-testid="guias-nube-gratis">
-    <article
-      v-for="g in GUIAS_NUBE"
-      :key="g.id"
-      class="guia-tarjeta wc-tarjeta-tema"
-      :data-testid="`guia-${g.id}`"
-    >
-      <header class="cab">
-        <h4>{{ g.preset }}</h4>
-        <NTag size="small" round :bordered="false" :type="g.tipo === 'gratis' ? 'success' : 'info'">
-          {{ g.tipo === 'gratis' ? t.gratis : t.creditos }}
-        </NTag>
-      </header>
-      <p class="limites">{{ t.limites[g.id as keyof typeof t.limites] }}</p>
-      <dl class="datos">
-        <dt>{{ t.urlBase }}</dt>
-        <dd><TextoLargo :texto="urlBaseDeGuia(g)" mono /></dd>
-        <dt>{{ t.modelo }}</dt>
-        <dd class="mono">{{ g.modelo }}</dd>
-      </dl>
-      <small class="tenue">{{
-        t.verificado(formatearFecha(g.verificado, { dateStyle: 'medium' }))
-      }}</small>
-      <div class="acciones">
-        <NButton
-          size="small"
-          secondary
-          :data-testid="`guia-${g.id}-plantilla`"
-          @click="emit('plantilla', g.preset)"
+    <div class="guias-rejilla">
+      <article
+        v-for="g in GUIAS_NUBE"
+        :key="g.id"
+        class="guia-tarjeta wc-tarjeta-tema"
+        :data-testid="`guia-${g.id}`"
+      >
+        <header class="cab">
+          <h4>{{ g.preset }}</h4>
+          <NTag
+            size="small"
+            round
+            :bordered="false"
+            :type="g.tipo === 'gratis' ? 'success' : 'info'"
+          >
+            {{ g.tipo === 'gratis' ? t.gratis : t.creditos }}
+          </NTag>
+        </header>
+        <p class="limites">{{ t.limites[g.id as keyof typeof t.limites] }}</p>
+        <dl class="datos">
+          <dt>{{ t.urlBase }}</dt>
+          <dd class="mono" data-testid="guia-url">{{ urlBaseDeGuia(g) }}</dd>
+          <dt>{{ t.modelo }}</dt>
+          <dd class="mono">{{ g.modelo }}</dd>
+        </dl>
+        <small
+          v-if="urlBaseDeGuia(g).includes('ID_DE_CUENTA')"
+          class="aviso"
+          data-testid="guia-cuenta"
+          >{{ t.cuenta }}</small
         >
-          {{ textos.ia.guia.plantilla }}
-        </NButton>
-        <a :href="g.claveUrl" :data-testid="`guia-${g.id}-clave`" @click.prevent="abrir(g)">{{
-          t.crearClave
-        }}</a>
-      </div>
-    </article>
+        <small class="tenue">{{
+          t.verificado(formatearFecha(`${g.verificado}T12:00:00`, { dateStyle: 'medium' }))
+        }}</small>
+        <div class="acciones">
+          <NButton
+            size="small"
+            secondary
+            :data-testid="`guia-${g.id}-plantilla`"
+            @click="emit('plantilla', g.preset)"
+          >
+            {{ textos.ia.guia.plantilla }}
+          </NButton>
+          <a :href="g.claveUrl" :data-testid="`guia-${g.id}-clave`" @click.prevent="abrir(g)">{{
+            t.crearClave
+          }}</a>
+        </div>
+      </article>
+    </div>
   </div>
 </template>
 
 <style scoped>
 .guias-gratis {
+  /* Contenedor: las columnas dependen del ancho REAL (con o sin barra lateral), no de la ventana. */
+  container-type: inline-size;
+}
+.guias-rejilla {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: var(--wc-esp-3);
+}
+@container (max-width: 1040px) {
+  .guias-rejilla {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@container (max-width: 560px) {
+  .guias-rejilla {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 .guia-tarjeta {
   display: flex;
@@ -92,9 +118,9 @@ const abrir = (g: GuiaNubeProveedor): void => {
   color: var(--wc-texto-secundario);
 }
 .datos {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  gap: var(--wc-esp-1) var(--wc-esp-3);
+  display: flex;
+  flex-direction: column;
+  gap: var(--wc-esp-1);
   margin: 0;
   font-size: var(--wc-texto-xs);
 }
@@ -103,7 +129,7 @@ const abrir = (g: GuiaNubeProveedor): void => {
 }
 .datos dd {
   min-width: 0;
-  margin: 0;
+  margin: 0 0 var(--wc-esp-1);
   overflow-wrap: anywhere;
 }
 .mono {
@@ -111,6 +137,9 @@ const abrir = (g: GuiaNubeProveedor): void => {
 }
 .tenue {
   color: var(--wc-texto-secundario);
+}
+.aviso {
+  color: var(--texto-aviso);
 }
 .acciones {
   display: flex;

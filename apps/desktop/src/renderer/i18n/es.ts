@@ -11879,6 +11879,8 @@ export const es = {
       urlBase: 'Dirección',
       modelo: 'Modelo',
       crearClave: 'Crear la clave',
+      cuenta:
+        'Sustituya ID_DE_CUENTA en la dirección por el identificador de su cuenta de Cloudflare.',
       verificado: (fecha: string) =>
         `Dirección comprobada en su documentación oficial el ${fecha}.`,
       limites: {

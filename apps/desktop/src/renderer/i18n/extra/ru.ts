@@ -6510,6 +6510,7 @@ export const ruExtra: TextosParciales = {
       urlBase: 'Адрес',
       modelo: 'Модель',
       crearClave: 'Создать ключ',
+      cuenta: 'Замените ID_DE_CUENTA в адресе на идентификатор вашего аккаунта Cloudflare.',
       verificado: (fecha: string) => `Адрес проверен по официальной документации ${fecha}.`,
       limites: {
         gemini:

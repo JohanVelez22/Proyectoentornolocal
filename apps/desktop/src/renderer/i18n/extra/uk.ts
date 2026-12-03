@@ -6509,6 +6509,8 @@ export const ukExtra: TextosParciales = {
       urlBase: 'Адреса',
       modelo: 'Модель',
       crearClave: 'Створити ключ',
+      cuenta:
+        'Замініть ID_DE_CUENTA в адресі на ідентифікатор вашого облікового запису Cloudflare.',
       verificado: (fecha: string) => `Адресу перевірено в офіційній документації ${fecha}.`,
       limites: {
         gemini:

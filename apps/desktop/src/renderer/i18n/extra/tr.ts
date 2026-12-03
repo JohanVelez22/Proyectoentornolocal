@@ -6414,6 +6414,7 @@ export const trExtra: TextosParciales = {
       urlBase: 'Adres',
       modelo: 'Model',
       crearClave: 'Anahtar oluştur',
+      cuenta: 'Adresteki ID_DE_CUENTA yerine Cloudflare hesabınızın kimliğini yazın.',
       verificado: (fecha: string) => `Adres, resmî belgelerinde ${fecha} tarihinde doğrulandı.`,
       limites: {
         gemini:

@@ -5923,6 +5923,7 @@ export const zhExtra: TextosParciales = {
       urlBase: '地址',
       modelo: '模型',
       crearClave: '创建密钥',
+      cuenta: '请把地址中的 ID_DE_CUENTA 替换为您的 Cloudflare 账户 ID。',
       verificado: (fecha: string) => `已于 ${fecha} 在其官方文档中核对该地址。`,
       limites: {
         gemini: 'AI Studio 免费层,无需银行卡,每分钟和每天的限额因模型而异。',

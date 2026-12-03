@@ -107,7 +107,8 @@ export const PRESETS_COMPATIBLES: readonly PresetCompatible[] = [
     // La dirección lleva el identificador de la cuenta: hay que sustituir ID_DE_CUENTA.
     nombre: 'Cloudflare Workers AI',
     urlBase: 'https://api.cloudflare.com/client/v4/accounts/ID_DE_CUENTA/ai/v1',
-    documentacion: 'https://developers.cloudflare.com/workers-ai/configuration/open-ai-compatibility/',
+    documentacion:
+      'https://developers.cloudflare.com/workers-ai/configuration/open-ai-compatibility/',
     gratis: true,
   },
   {
