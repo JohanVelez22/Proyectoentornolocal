@@ -678,7 +678,7 @@ export const id: TextosParciales = {
       'ia.proveedor_no_existe': 'Penyedia AI sudah tidak ada.',
       'ia.omniroute_sin_confirmar': 'Konfirmasi tindakan OmniRoute sebelum melanjutkan.',
       'ia.omniroute_no_instalado':
-        'OmniRoute tidak terinstal di npm global. Instal dengan “npm install -g omniroute”.',
+        'OmniRoute belum terpasang: pasang dengan tombol «Pasang OmniRoute».',
       'ia.omniroute_sin_node':
         'Tidak ditemukan Node untuk menjalankan OmniRoute. Instal Node dari Layanan atau di sistem Anda.',
       'ia.omniroute_ya_escucha':
@@ -2889,7 +2889,7 @@ export const id: TextosParciales = {
       sinCancelar:
         'Proses klon tidak dapat dihentikan dari sini: tunggu hingga selesai (mungkin memakan waktu beberapa menit).',
       sinGit:
-        'Git belum terpasang. Pasang terlebih dahulu (git-scm.com) lalu buka kembali dialog ini.',
+        'Git belum terpasang. Pasang dengan tombolnya (winget, hanya untuk pengguna Anda): akan terdeteksi tanpa menutup dialog ini.',
     },
     github: {
       estadoGh: (usuario?: string) =>

@@ -568,8 +568,7 @@ export const zh: TextosParciales = {
       'ia.env_versionado_desconocido': '无法检查 Git 是否已跟踪此项目的 .env：请单独确认写入密钥。',
       'ia.proveedor_no_existe': '该 AI 提供商已不存在。',
       'ia.omniroute_sin_confirmar': '请先确认对 OmniRoute 的操作再继续。',
-      'ia.omniroute_no_instalado':
-        '全局 npm 中未安装 OmniRoute。请使用“npm install -g omniroute”安装。',
+      'ia.omniroute_no_instalado': '未安装 OmniRoute：请用“安装 OmniRoute”按钮安装。',
       'ia.omniroute_sin_node': '未找到可运行 OmniRoute 的 Node。请在“服务”中或在系统上安装 Node。',
       'ia.omniroute_ya_escucha':
         '127.0.0.1:{puerto} 上已有程序在监听：不会再启动另一个 OmniRoute。如果是您的，现在即可使用。',
@@ -2612,7 +2611,7 @@ export const zh: TextosParciales = {
       clonado: '仓库已克隆',
       errorClonar: '无法克隆仓库',
       sinCancelar: '无法从此处中断克隆：请等待其完成（可能需要几分钟）。',
-      sinGit: '未安装 Git。请先安装 (git-scm.com) 后再重新打开此对话框。',
+      sinGit: '未安装 Git。请用按钮安装（winget，仅限当前用户）：无需关闭此对话框即可检测到。',
     },
     github: {
       estadoGh: (usuario?: string) =>

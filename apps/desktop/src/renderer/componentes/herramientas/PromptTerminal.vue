@@ -27,13 +27,15 @@ import {
 } from '../../utilidades/guiaPrompts';
 import OhMyPosh from './OhMyPosh.vue';
 import PiezasTerminal from './PiezasTerminal.vue';
+import PowerShell7 from './PowerShell7.vue';
 import PromptWsl from './PromptWsl.vue';
 
 /**
- * Prompt de terminal (G3s): guía con selector de sistema (Windows, macOS, Linux). Windows suma el
- * panel guiado de Oh My Posh (F6, que sí instala y escribe el perfil con sus comprobaciones, con
- * tema oficial y fuente de las terminales) y el de WSL (G2t: Oh My Zsh y Oh My Bash dentro de una
- * distribución, con confirmación). En macOS y Linux Oh My Zsh y Oh My Bash son solo comandos
+ * Prompt de terminal (G3s): guía con selector de sistema (Windows, macOS, Linux). El selector
+ * FILTRA: solo se ve lo de ese sistema. Windows suma PowerShell 7 (instalar o actualizar con un
+ * botón) y el panel guiado de Oh My Posh (F6, que sí instala y escribe el perfil con sus
+ * comprobaciones, con tema oficial y fuente de las terminales); Linux en un Windows suma el de WSL
+ * (G2t: Oh My Zsh y Oh My Bash dentro de una distribución, con confirmación). En macOS y Linux Oh My Zsh y Oh My Bash son solo comandos
  * oficiales para copiar y pegar: la aplicación todavía no corre ahí y esta guía no los ejecuta. Los comandos y las páginas oficiales salen de `utilidades/guiaPrompts.ts`.
  */
 const t = textos.herramientas.promptTerminal;
@@ -64,6 +66,8 @@ watch(sistema, (s) => {
 });
 
 const programas = computed(() => PROGRAMAS_POR_SISTEMA[sistema.value]);
+/** Hay panel guiado (Windows en Windows): la guía a mano va plegada debajo. */
+const conPanel = computed(() => sistema.value === 'windows' && detectado === 'windows');
 const guia = computed(() => guiaPrompt(sistema.value, programa.value)!);
 
 interface Paso {
@@ -162,20 +166,20 @@ function abrirSitio(url: string): void {
       {{ t.aviso }}
     </NAlert>
 
-    <template v-if="sistema === 'windows'">
+    <template v-if="sistema === 'windows' && detectado === 'windows'">
       <h3 class="titulo">{{ t.hacerloAqui }}</h3>
+      <PowerShell7 />
       <OhMyPosh />
+    </template>
+    <template v-else-if="sistema === 'linux' && detectado === 'windows'">
+      <h3 class="titulo">{{ t.hacerloAqui }}</h3>
       <PromptWsl />
     </template>
 
-    <component
-      :is="sistema === 'windows' ? NCollapse : 'div'"
-      class="pasos"
-      data-testid="prompt-pasos"
-    >
+    <component :is="conPanel ? NCollapse : 'div'" class="pasos" data-testid="prompt-pasos">
       <component
-        :is="sistema === 'windows' ? NCollapseItem : 'div'"
-        v-bind="sistema === 'windows' ? { title: t.hacerloMano, name: 'mano' } : {}"
+        :is="conPanel ? NCollapseItem : 'div'"
+        v-bind="conPanel ? { title: t.hacerloMano, name: 'mano' } : {}"
       >
         <div class="pasos-lista">
           <section
@@ -226,7 +230,7 @@ function abrirSitio(url: string): void {
     </component>
 
     <!-- Autocompletado, iconos e historial: sobre el equipo real (o una distribución de WSL). -->
-    <PiezasTerminal seccion="personalizar" />
+    <PiezasTerminal seccion="personalizar" :sistema="sistema" />
 
     <section class="bloque-sel">
       <div class="herr-etiqueta">{{ t.oficial }}</div>

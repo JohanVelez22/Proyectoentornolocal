@@ -11,6 +11,7 @@ import { NButton, NIcon, NTag, NTooltip } from 'naive-ui';
 import { computed } from 'vue';
 import type { EstadoAgente } from '../../shared/api';
 import { textos } from '../i18n';
+import InstalarConWinget from './InstalarConWinget.vue';
 import TextoLargo from './TextoLargo.vue';
 
 /**
@@ -29,6 +30,7 @@ const emit = defineEmits<{
   conectar: [];
   desconectar: [];
   abrir: [];
+  instalado: [];
 }>();
 
 const t = textos.agentes;
@@ -83,7 +85,7 @@ const versionDesconocida = computed(() => a.value.instalado && a.value.version =
           <dd class="tenue ruta"><TextoLargo :texto="a.ruta ?? ''" mono por-inicio /></dd>
         </div>
       </template>
-      <p v-else-if="!a.instalable" class="nota">{{ t.soloGuia }}</p>
+      <p v-else-if="!a.instalable && !a.winget" class="nota">{{ t.soloGuia }}</p>
       <p v-if="!a.mcpSoportado" class="nota">{{ t.mcpNoSoportado }}</p>
     </dl>
 
@@ -122,6 +124,8 @@ const versionDesconocida = computed(() => a.value.instalado && a.value.version =
         ></template>
         {{ instalando ? t.instalando : t.instalar }}
       </NButton>
+      <!-- Sin npm pero con paquete oficial de winget (Antigravity CLI): un botón, no una guía. -->
+      <InstalarConWinget v-else-if="a.winget" :app="a.winget" @instalado="emit('instalado')" />
       <NButton v-else size="small" secondary @click="emit('guia')">
         <template #icon
           ><NIcon><OpenOutline /></NIcon

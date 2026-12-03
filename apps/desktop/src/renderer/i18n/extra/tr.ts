@@ -1,6 +1,7 @@
 import type { TextosParciales } from '../es';
 import { terminalRemotaTr } from '../terminalRemota/tr';
 import { piezasTerminalTr } from '../piezasTerminal/tr';
+import { instalacionesTr } from '../instalaciones/tr';
 import { topologiaTr } from '../topologia/tr';
 
 const plural = (n: number, tekil: string, cogul: string): string =>
@@ -55,6 +56,7 @@ export const trExtra: TextosParciales = {
     codigos: {
       ...terminalRemotaTr.codigos,
       ...piezasTerminalTr.codigos,
+      ...instalacionesTr.codigos,
       'contenedores.compose_proyecto_ajeno':
         'Bu Compose projesinin adını taşıyan kapsayıcılar zaten başka bir klasörden başlatılmış. Projeler karışmasın diye hiçbir şeye dokunulmaz.',
       'contenedores.compose_proveedor':
@@ -946,7 +948,7 @@ export const trExtra: TextosParciales = {
       comprobando: 'OmniRoute denetleniyor…',
       instalado: 'Kurulu (sürüm {version}).',
       instaladoSinVersion: 'Kurulu.',
-      noInstalado: 'Kurulu bulunamadı. Kurmak için bir terminalde şunu çalıştırın:',
+      noInstalado: 'Kurulu bulunamadı. WolfCore Dev bu komutla sizin yerinize kurabilir:',
       comprobar: 'Yeniden denetle',
       anadir: 'OmniRoute’u sağlayıcı olarak ekle',
       anadido: 'OmniRoute zaten sağlayıcı listenizde.',
@@ -4378,7 +4380,7 @@ export const trExtra: TextosParciales = {
         sinGit: {
           titulo: 'Git yüklü değil',
           texto:
-            "Laboratuvar sisteminizdeki git'i kullanır ve onsuz açılamaz. Git'i yükleyin ve bu sekmeyi yeniden açın; WolfCore Dev sizin için hiçbir şey yüklemez.",
+            'Laboratuvar sisteminizin git’ini kullanır. Düğmeyle kurun (winget, yalnızca sizin kullanıcınız için); WolfCore Dev yeniden başlatılmadan algılanır.',
         },
         cargando: 'Laboratuvar hazırlanıyor…',
         reiniciar: 'Laboratuvarı sıfırla',
@@ -6430,8 +6432,7 @@ export const trExtra: TextosParciales = {
     comprobar: 'Yeniden denetle',
     descripcionEncendido:
       'LM Studio yerel sunucusu 127.0.0.1:1234 adresinde yanıt veriyor. Modelleri Sohbet ve Zen-Pas içinde zaten kullanılabilir; kombolarda kullanmak için yerel sağlayıcı olarak ekleyin.',
-    descripcionApagado:
-      'LM Studio kullanıyorsanız uygulamayı açıp yerel sunucusunu başlatın (Developer sekmesi, “Start Server”, bağlantı noktası 1234); ardından “Yeniden denetle”ye tıklayın.',
+    descripcionApagado: 'LM Studio yerel sunucusu 127.0.0.1:1234 üzerinde yanıt vermiyor.',
     sinModelos:
       'LM Studio’da kullanılabilir model yok: modelleri LM Studio’da indirin veya yükleyin.',
     modelos: (n: number) => `${n} LM Studio modeli`,
@@ -6463,6 +6464,7 @@ export const trExtra: TextosParciales = {
       'WolfCore Dev bloğunun işaretleri eksik veya yinelenmiş: kural eklemeden ya da kaldırmadan önce düzenleyicide düzeltin.',
   },
   terminalRemota: terminalRemotaTr.ui,
+  instalaciones: instalacionesTr.ui,
   piezasTerminal: {
     ui: piezasTerminalTr.ui,
     piezas: piezasTerminalTr.piezas,

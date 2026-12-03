@@ -329,6 +329,11 @@ const api: ApiEntorno = {
     sugeridos: () => invocar('ia.sugeridos'),
     lmStudioEstado: () => invocar('ia.lmStudioEstado'),
     lmStudioProveedor: () => invocar('ia.lmStudioProveedor'),
+    lmStudioIniciarServidor: (confirmado) => invocar('ia.lmStudioIniciarServidor', confirmado),
+    localesIa: () => invocar('ia.localesIa'),
+    cambiarPuertoLocalIa: (id, puerto) => invocar('ia.cambiarPuertoLocalIa', id, puerto),
+    autoIniciarLocalIa: (id, valor) => invocar('ia.autoIniciarLocalIa', id, valor),
+    instalarOmniRoute: (confirmado) => invocar('ia.instalarOmniRoute', confirmado),
     detectarOmniRoute: () => invocar('ia.detectarOmniRoute'),
     iniciarOmniRoute: (confirmado) => invocar('ia.iniciarOmniRoute', confirmado),
     detenerOmniRoute: (confirmado) => invocar('ia.detenerOmniRoute', confirmado),
@@ -609,6 +614,7 @@ const api: ApiEntorno = {
     estado: () => invocar('agentes.estado'),
     version: (id) => invocar('agentes.version', id),
     instalar: (id, confirmado) => invocar('agentes.instalar', id, confirmado),
+    appsGui: () => invocar('agentes.appsGui'),
     abrir: (id, sitioId, proveedorId) => invocar('agentes.abrir', id, sitioId, proveedorId),
   },
   asistentes: {
@@ -757,6 +763,12 @@ const api: ApiEntorno = {
       invocar('herramientas.ohMyPoshInstalarFuente', confirmado),
     ohMyPoshAbrirTerminal: () => invocar('herramientas.ohMyPoshAbrirTerminal'),
     terminalPiezasEstado: (destino) => invocar('herramientas.terminalPiezasEstado', destino),
+    appWingetComando: (app, accion) => invocar('herramientas.appWingetComando', app, accion),
+    appWingetEstado: (app) => invocar('herramientas.appWingetEstado', app),
+    appWingetInstalar: (app, confirmado, accion) =>
+      invocar('herramientas.appWingetInstalar', app, confirmado, accion),
+    pwsh7Estado: () => invocar('herramientas.pwsh7Estado'),
+    pwsh7Instalar: (confirmado) => invocar('herramientas.pwsh7Instalar', confirmado),
     terminalPiezasComando: (pieza, gestor, destino) =>
       invocar('herramientas.terminalPiezasComando', pieza, gestor, destino),
     terminalPiezasInstalar: (pieza, gestor, destino, confirmado) =>

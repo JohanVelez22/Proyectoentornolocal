@@ -7,6 +7,7 @@ import { existsSync } from 'node:fs';
 import { open, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import { arch, homedir, tmpdir, userInfo } from 'node:os';
 import path from 'node:path';
+import { scriptInstalarMsi, validarMsi } from './msiElevadoWin';
 import { literalPowerShell } from './literalPowerShell';
 import { detectarVirtualizacion, type EntornoVirtualizado } from './virtualizacionWin';
 import { rutaBasePorDefecto } from './carpetas';
@@ -1187,6 +1188,18 @@ export class PlataformaWindows implements PlataformaCompleta {
     } catch (e) {
       return { ok: false, motivo: 'error', detalle: e instanceof Error ? e.message : String(e) };
     }
+  }
+
+  /**
+   * Instala un MSI ya verificado con `msiexec` ELEVADO (un UAC). El script vuelve a comprobar la
+   * huella con el archivo bloqueado contra escritura (ver `msiElevadoWin.ts`). SOLO tras la
+   * confirmación de la persona.
+   */
+  async instalarMsiElevado(ruta: string, sha256: string): Promise<ResultadoEscritura> {
+    validarMsi(ruta, sha256);
+    return this.enCola(() =>
+      this.elevarAhora(scriptInstalarMsi(ruta, sha256, Date.now() + 120_000), 30 * 60_000),
+    );
   }
 
   async instalarVcRedist(): Promise<ResultadoEscritura> {

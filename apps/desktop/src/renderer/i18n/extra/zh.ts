@@ -1,6 +1,7 @@
 import type { TextosParciales } from '../es';
 import { terminalRemotaZh } from '../terminalRemota/zh';
 import { piezasTerminalZh } from '../piezasTerminal/zh';
+import { instalacionesZh } from '../instalaciones/zh';
 import { topologiaZh } from '../topologia/zh';
 
 /**
@@ -51,6 +52,7 @@ export const zhExtra: TextosParciales = {
     codigos: {
       ...terminalRemotaZh.codigos,
       ...piezasTerminalZh.codigos,
+      ...instalacionesZh.codigos,
       'contenedores.compose_proyecto_ajeno':
         '已有同名的 Compose 项目容器是从另一个文件夹启动的。为避免混淆项目，不会做任何操作。',
       'contenedores.compose_proveedor':
@@ -811,7 +813,7 @@ export const zhExtra: TextosParciales = {
       comprobando: '正在检测 OmniRoute…',
       instalado: '已安装（版本 {version}）。',
       instaladoSinVersion: '已安装。',
-      noInstalado: '未检测到已安装。要安装，请在终端中运行：',
+      noInstalado: '未找到安装。WolfCore Dev 可以用此命令替您安装：',
       comprobar: '重新检测',
       anadir: '将 OmniRoute 添加为服务商',
       anadido: 'OmniRoute 已在您的服务商列表中。',
@@ -4016,7 +4018,7 @@ export const zhExtra: TextosParciales = {
         sinGit: {
           titulo: '未安装 Git',
           texto:
-            '实验室使用您系统中的 git，没有它就无法打开。请安装 Git 后重新打开此选项卡；WolfCore Dev 不会替您安装任何内容。',
+            '实验室使用系统中的 git。用按钮安装（winget，仅限当前用户）后，无需重启 WolfCore Dev 即可检测到。',
         },
         cargando: '正在准备实验室…',
         reiniciar: '重置实验室',
@@ -5939,8 +5941,7 @@ export const zhExtra: TextosParciales = {
     comprobar: '重新检查',
     descripcionEncendido:
       'LM Studio 的本地服务器在 127.0.0.1:1234 上响应。它的模型已可在聊天和 Zen-Pas 中使用；如需在组合中使用，请将其添加为本地提供商。',
-    descripcionApagado:
-      '如果您使用 LM Studio，请打开该应用并启动其本地服务器（Developer 选项卡，“Start Server”，端口 1234），然后点击“重新检查”。',
+    descripcionApagado: 'LM Studio 本地服务器在 127.0.0.1:1234 上没有响应。',
     sinModelos: 'LM Studio 没有可用的模型：请在 LM Studio 中下载或加载模型。',
     modelos: (n: number) => `${n} 个 LM Studio 模型`,
     embedding: '嵌入',
@@ -5969,6 +5970,7 @@ export const zhExtra: TextosParciales = {
     ayudaRotas: 'WolfCore Dev 块的标记不完整或重复：请先在编辑器中修复，再添加或移除规则。',
   },
   terminalRemota: terminalRemotaZh.ui,
+  instalaciones: instalacionesZh.ui,
   piezasTerminal: {
     ui: piezasTerminalZh.ui,
     piezas: piezasTerminalZh.piezas,

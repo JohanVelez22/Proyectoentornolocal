@@ -252,10 +252,15 @@ export class GestorIa {
    * Si ya hay uno con esa URL se devuelve ese; si no, se crea sin clave y sin modelo fijo. Es local:
    * el uso cuenta como de este equipo (coste 0) y WolfCore Dev no gestiona sus modelos.
    */
-  async proveedorLmStudio(): Promise<{ proveedor: ConfigProveedorIa; creado: boolean }> {
+  async proveedorLmStudio(
+    urlBase: string = URL_LMSTUDIO,
+  ): Promise<{ proveedor: ConfigProveedorIa; creado: boolean }> {
+    // Solo una URL del bucle local (la del puerto configurado): nunca otro host.
+    if (!/^http:\/\/127\.0\.0\.1:\d{4,5}\/v1$/.test(urlBase))
+      throw errorIa('ia.proveedor_invalido');
     const lista = await this.proveedores();
     const ya = lista.find(
-      (p) => p.tipo === 'compatible' && (p.urlBase ?? '').replace(/\/+$/, '') === URL_LMSTUDIO,
+      (p) => p.tipo === 'compatible' && (p.urlBase ?? '').replace(/\/+$/, '') === urlBase,
     );
     if (ya) return { proveedor: ya, creado: false };
     let id = 'lmstudio';
@@ -264,7 +269,7 @@ export class GestorIa {
       id,
       tipo: 'compatible',
       nombre: 'LM Studio',
-      urlBase: URL_LMSTUDIO,
+      urlBase,
       modelo: null,
     };
     await this.guardarProveedor(proveedor, { tieneClave: false });

@@ -1,6 +1,7 @@
 import type { TextosParciales } from '../es';
 import { terminalRemotaUk } from '../terminalRemota/uk';
 import { piezasTerminalUk } from '../piezasTerminal/uk';
+import { instalacionesUk } from '../instalaciones/uk';
 import { topologiaUk } from '../topologia/uk';
 
 const pr = new Intl.PluralRules('uk');
@@ -62,6 +63,7 @@ export const ukExtra: TextosParciales = {
     codigos: {
       ...terminalRemotaUk.codigos,
       ...piezasTerminalUk.codigos,
+      ...instalacionesUk.codigos,
       'contenedores.compose_proyecto_ajeno':
         'Уже є контейнери з назвою цього проєкту Compose, запущені з іншої папки. Нічого не змінюється, щоб не змішувати проєкти.',
       'contenedores.compose_proveedor':
@@ -961,7 +963,8 @@ export const ukExtra: TextosParciales = {
       comprobando: 'Перевірка OmniRoute…',
       instalado: 'Встановлено (версія {version}).',
       instaladoSinVersion: 'Встановлено.',
-      noInstalado: 'Встановленим не знайдено. Щоб установити, виконайте в терміналі:',
+      noInstalado:
+        'Встановлення не знайдено. WolfCore Dev може встановити його замість вас цією командою:',
       comprobar: 'Перевірити знову',
       anadir: 'Додати OmniRoute як провайдера',
       anadido: 'OmniRoute уже є у вашому списку провайдерів.',
@@ -4439,7 +4442,7 @@ export const ukExtra: TextosParciales = {
         sinGit: {
           titulo: 'Git не встановлено',
           texto:
-            'Лабораторія використовує git вашої системи й без нього не відкриється. Встановіть Git і знову відкрийте цю вкладку; WolfCore Dev нічого не встановлює за вас.',
+            'Лабораторія використовує git вашої системи. Встановіть його кнопкою (winget, лише для вашого користувача), і його буде виявлено без перезапуску WolfCore Dev.',
         },
         cargando: 'Підготовка лабораторії…',
         reiniciar: 'Скинути лабораторію',
@@ -6525,8 +6528,7 @@ export const ukExtra: TextosParciales = {
     comprobar: 'Перевірити знову',
     descripcionEncendido:
       'Локальний сервер LM Studio відповідає на 127.0.0.1:1234. Його моделі вже можна використовувати в Чаті та Zen-Pas; щоб використовувати їх у комбо, додайте його як локального постачальника.',
-    descripcionApagado:
-      'Якщо ви користуєтеся LM Studio, відкрийте застосунок і запустіть його локальний сервер (вкладка Developer, «Start Server», порт 1234), потім натисніть «Перевірити знову».',
+    descripcionApagado: 'Локальний сервер LM Studio не відповідає на 127.0.0.1:1234.',
     sinModelos: 'У LM Studio немає доступних моделей: завантажте їх або підвантажте в LM Studio.',
     modelos: (n: number) => `Моделей LM Studio: ${n}`,
     embedding: 'Ембединги',
@@ -6557,6 +6559,7 @@ export const ukExtra: TextosParciales = {
       'Позначки блоку WolfCore Dev неповні або повторюються: виправте їх у редакторі, перш ніж додавати чи вилучати правила.',
   },
   terminalRemota: terminalRemotaUk.ui,
+  instalaciones: instalacionesUk.ui,
   piezasTerminal: {
     ui: piezasTerminalUk.ui,
     piezas: piezasTerminalUk.piezas,

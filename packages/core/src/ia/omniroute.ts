@@ -25,7 +25,10 @@ import type { DefProceso, EstadoProceso } from '../procesos/supervisor';
  * - Parada: solo el proceso que arrancó WolfCore Dev (el id del supervisor, que verifica PID y
  *   ejecutable antes de matar su árbol). Un OmniRoute que el usuario arrancó por su cuenta nunca
  *   se toca.
- * Nunca lo instala ni toca su configuración ni sus datos.
+ * - Instalación con UN botón (a pedido y con `confirmado`): `npm install -g omniroute` con el Node
+ *   propio, en el prefijo de WolfCore Dev y con la configuración de npm vacía (el mismo camino que
+ *   los agentes). Ese OmniRoute se arranca con el mismo Node que lo instaló (módulos nativos).
+ * Nunca toca su configuración ni sus datos.
  */
 
 export const PAQUETE_OMNIROUTE = 'omniroute';
@@ -62,6 +65,19 @@ export const ARGUMENTOS_OMNIROUTE: readonly string[] = [
 ];
 /** El mismo arranque escrito para copiarlo en una terminal (el binario de npm, en el PATH). */
 export const COMANDO_OMNIROUTE = `omniroute ${ARGUMENTOS_OMNIROUTE.join(' ')}`;
+
+/**
+ * Argumentos para el puerto configurado (20128 por defecto). El puerto es lo único que cambia: la
+ * interfaz (127.0.0.1) y la clave obligatoria van por entorno y no dependen de él.
+ */
+export function argumentosOmniRoute(puerto: number): string[] {
+  if (!Number.isInteger(puerto) || puerto < 1024 || puerto > 65535) {
+    throw new Error('Puerto de OmniRoute no válido');
+  }
+  return ['serve', '--port', String(puerto), '--no-open', '--no-tray'];
+}
+export const urlBaseOmniRoute = (puerto: number): string => `http://${HOST_OMNIROUTE}:${puerto}/v1`;
+const urlPanel = (puerto: number): string => `http://${HOST_OMNIROUTE}:${puerto}/dashboard`;
 /** Variables fijas: escucha solo en el bucle local y exige una clave en cada petición. */
 export const ENTORNO_OMNIROUTE: Readonly<Record<string, string>> = {
   OMNIROUTE_SERVER_HOST: HOST_OMNIROUTE,
@@ -122,6 +138,8 @@ export interface EstadoOmniRoute {
   host?: string;
   /** Comando para arrancarlo a mano. */
   comando?: string;
+  /** Lo que ejecuta «Instalar» (con el Node propio, en la carpeta de WolfCore Dev). */
+  comandoInstalar?: string;
   /** Se arrancó pero no se pudo atar al ciclo de vida de la app (seguiría vivo si la app se cae). */
   sinAtar?: boolean;
   /**
@@ -140,7 +158,12 @@ export interface DepsOmniRoute {
   leer?: (ruta: string) => Promise<string>;
   /** ¿Acepta conexiones el puerto del bucle local? (para pruebas). */
   sondear?: (puerto: number) => Promise<boolean>;
+  /** Puerto configurado (`Config.servicios.localesIa.omniroute.puerto`; 20128 por defecto). */
+  puerto?: () => Promise<number>;
 }
+
+const puertoDe = async (d: DepsOmniRoute): Promise<number> =>
+  d.puerto ? d.puerto() : PUERTO_OMNIROUTE;
 
 /** Conexión TCP a 127.0.0.1 que se abre y se cierra de inmediato; no envía ni lee nada. */
 export function sondearPuertoLocal(puerto: number, plazoMs = PLAZO_SONDEO_MS): Promise<boolean> {
@@ -215,9 +238,10 @@ export async function localizarOmniRoute(
 export async function detectarOmniRoute(d: DepsOmniRoute): Promise<EstadoOmniRoute> {
   const paquete = await localizarOmniRoute(d.carpetasNpmGlobal(), d.leer);
   const sondear = d.sondear ?? sondearPuertoLocal;
+  const puerto = await puertoDe(d);
   let escuchando = false;
   try {
-    escuchando = await sondear(PUERTO_OMNIROUTE);
+    escuchando = await sondear(puerto);
   } catch {
     escuchando = false;
   }
@@ -225,8 +249,8 @@ export async function detectarOmniRoute(d: DepsOmniRoute): Promise<EstadoOmniRou
     instalado: paquete !== null,
     version: paquete?.version ?? null,
     escuchando,
-    puerto: PUERTO_OMNIROUTE,
-    urlBase: URL_BASE_OMNIROUTE,
+    puerto,
+    urlBase: urlBaseOmniRoute(puerto),
   };
 }
 
@@ -237,18 +261,21 @@ export function defProcesoOmniRoute(o: {
   log: string;
   /** Clave que exigirá (solo por entorno). */
   clave: string;
+  /** Puerto configurado (20128 por defecto). */
+  puerto?: number;
 }): DefProceso {
+  const puerto = o.puerto ?? PUERTO_OMNIROUTE;
   return {
     id: ID_PROCESO_OMNIROUTE,
     nombre: 'OmniRoute',
     comando: o.node,
-    args: [o.paquete.script, ...ARGUMENTOS_OMNIROUTE],
+    args: [o.paquete.script, ...argumentosOmniRoute(puerto)],
     cwd: o.paquete.dir,
     env: entornoOmniRoute(o.clave),
     // Ni el puerto, ni la interfaz, ni la clave de la sesión del usuario se heredan.
     quitarEntorno: [...ENTORNO_QUITADO_OMNIROUTE],
     // Solo informativo: la sonda de salud del supervisor no lo mata si tarda en arrancar.
-    puertoInformativo: PUERTO_OMNIROUTE,
+    puertoInformativo: puerto,
     log: o.log,
     reiniciar: false,
     // node.exe es un ejecutable común: al readoptar se exige la misma hora de creación.
@@ -322,7 +349,16 @@ export interface DepsGestorOmniRoute extends DepsOmniRoute {
    * una vez y la guarda cifrada); el núcleo solo la usa en memoria. Sin ella no se arranca.
    */
   clave?: () => Promise<string>;
+  /** Prefijo de npm de WolfCore Dev (si el paquete está ahí, se ejecuta con `nodePropio`). */
+  prefijoPropio?: () => string;
+  /** Node propio con el que se instaló en `prefijoPropio`. */
+  nodePropio?: () => Promise<string | null>;
+  /** `npm install -g omniroute` en `prefijoPropio` (lo da el núcleo). */
+  instalarNpm?: () => Promise<void>;
 }
+
+/** Comando que se enseña antes de instalar (lo que hace `instalarNpm`). */
+export const COMANDO_INSTALAR_OMNIROUTE = `npm install --global ${PAQUETE_OMNIROUTE}`;
 
 /** Errores con código del catálogo; `detalle` nunca lleva secretos (sale del registro limpio). */
 function errorOmni(
@@ -359,13 +395,14 @@ export class GestorOmniRoute {
     const registro = await (this.d.cola ?? colaRegistro)(this.d.log);
     return {
       ...base,
-      urlPanel: URL_PANEL_OMNIROUTE,
-      urlClaves: URL_CLAVES_OMNIROUTE,
+      urlPanel: urlPanel(base.puerto),
+      urlClaves: `${urlPanel(base.puerto)}/endpoint`,
       gestionado,
       proceso,
       registro,
       host: HOST_OMNIROUTE,
-      comando: COMANDO_OMNIROUTE,
+      comando: `omniroute ${argumentosOmniRoute(base.puerto).join(' ')}`,
+      comandoInstalar: COMANDO_INSTALAR_OMNIROUTE,
       sinAtar: gestionado && this.d.supervisor.sinAtar(ID_PROCESO_OMNIROUTE),
       ajeno: base.escuchando && !gestionado,
       claveWolfCore: gestionado,
@@ -392,7 +429,10 @@ export class GestorOmniRoute {
         'OmniRoute no está instalado en el npm global (npm install -g omniroute).',
       );
     }
-    const node = await this.d.node();
+    const propio = this.d.prefijoPropio?.();
+    const rel = propio ? path.relative(propio, paquete.dir) : '..';
+    const enPropio = rel !== '' && !rel.startsWith('..') && !path.isAbsolute(rel);
+    const node = enPropio && this.d.nodePropio ? await this.d.nodePropio() : await this.d.node();
     if (!node || !path.isAbsolute(node)) {
       throw errorOmni('ia.omniroute_sin_node', 'No se encontró Node para ejecutar OmniRoute.');
     }
@@ -409,17 +449,20 @@ export class GestorOmniRoute {
     }
     if (this.gestionado()) return this.estado();
     const sondear = this.d.sondear ?? sondearPuertoLocal;
-    if (await sondear(PUERTO_OMNIROUTE).catch(() => false)) {
+    const puerto = await puertoDe(this.d);
+    if (await sondear(puerto).catch(() => false)) {
       throw new ErrorWolf(
         'ia.omniroute_ya_escucha',
-        `Ya hay algo escuchando en ${HOST_OMNIROUTE}:${PUERTO_OMNIROUTE}.`,
-        { puerto: PUERTO_OMNIROUTE },
+        `Ya hay algo escuchando en ${HOST_OMNIROUTE}:${puerto}.`,
+        { puerto },
       );
     }
     const p = await this.preparar();
     const clave = await this.clave();
     try {
-      await this.d.supervisor.iniciar(defProcesoOmniRoute({ ...p, log: this.d.log, clave }));
+      await this.d.supervisor.iniciar(
+        defProcesoOmniRoute({ ...p, log: this.d.log, clave, puerto }),
+      );
     } catch (e) {
       const cola = await (this.d.cola ?? colaRegistro)(this.d.log);
       const crudo = cola.slice(-3).join(' · ') || (e instanceof Error ? e.message : String(e));
@@ -432,6 +475,28 @@ export class GestorOmniRoute {
       });
     }
     return this.estado();
+  }
+
+  /**
+   * Instala OmniRoute con UN botón (`npm install -g omniroute` con el Node propio, en el prefijo
+   * de WolfCore Dev). Exige `confirmado === true`. Devuelve el estado para «Comprobar».
+   */
+  async instalar(o: { confirmado?: boolean }): Promise<EstadoOmniRoute> {
+    if (o.confirmado !== true) {
+      throw errorOmni('ia.omniroute_sin_confirmar', 'Confirme la instalación de OmniRoute.');
+    }
+    if (!this.d.instalarNpm) {
+      throw errorOmni('ia.omniroute_no_instalado', 'No se puede instalar OmniRoute desde aquí.');
+    }
+    await this.d.instalarNpm();
+    const e = await this.estado();
+    if (!e.instalado) {
+      throw errorOmni(
+        'ia.omniroute_no_instalado',
+        'OmniRoute no aparece instalado después de instalarlo.',
+      );
+    }
+    return e;
   }
 
   /** Detiene solo el OmniRoute que arrancó WolfCore Dev (nunca uno ajeno). */
@@ -465,7 +530,7 @@ export class GestorOmniRoute {
     const p = await this.preparar();
     // La misma clave obligatoria, también solo por entorno (la línea visible no la lleva).
     await this.d.abrirTerminal(
-      [p.node, p.paquete.script, ...ARGUMENTOS_OMNIROUTE],
+      [p.node, p.paquete.script, ...argumentosOmniRoute(await puertoDe(this.d))],
       entornoOmniRoute(await this.clave()),
     );
   }

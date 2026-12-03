@@ -3,6 +3,12 @@ import path from 'node:path';
 import { esRutaDeUnidad } from './raizSistema';
 import { existeEntrada } from './terminalWin';
 
+/** `%LOCALAPPDATA%\Programs\Git\cmd`: Git for Windows instalado solo para el usuario. */
+export function carpetaGitUsuario(entorno: NodeJS.ProcessEnv): string | null {
+  const local = entorno.LOCALAPPDATA;
+  return local && esRutaDeUnidad(local) ? path.win32.join(local, 'Programs', 'Git', 'cmd') : null;
+}
+
 /** Existe el archivo, o la entrada (el alias de la Tienda `winget.exe` da EACCES con `stat`). */
 export const existeConAlias = (ruta: string): boolean => existsSync(ruta) || existeEntrada(ruta);
 

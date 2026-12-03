@@ -79,6 +79,9 @@ export const piezasTerminalId: TextosPiezasTerminal = {
     psreadline: 'Prediksi dari riwayat saat Anda mengetik, menu Tab, dan pencarian.',
     terminalIcons: 'Ikon dan warna sesuai jenis file saat menampilkan folder di PowerShell.',
     psfzf: 'Menghubungkan fzf dengan PowerShell: Ctrl+R untuk riwayat dan Ctrl+T untuk file.',
+    poshGit: 'Status Git di prompt dan pelengkapan Tab untuk perintah git.',
+    completionPredictor:
+      'Prediksi dari pelengkapan bawaan PowerShell, di daftar PSReadLine (PowerShell 7.2 atau lebih baru).',
     zsh: 'Shell modern dengan pelengkapan otomatis canggih; dasar dari Oh My Zsh.',
     ohmyzsh: 'Kerangka konfigurasi untuk Zsh dengan tema dan plugin.',
     zshAutosuggestions: 'Menyarankan perintah berwarna abu-abu dari riwayat Anda; terima dengan →.',
@@ -111,6 +114,10 @@ export const piezasTerminalId: TextosPiezasTerminal = {
     'ps-historial':
       'Riwayat tanpa duplikat yang langsung disimpan; tombol panah mencari berdasarkan yang sudah diketik.',
     'ps-iconos': 'Memuat Terminal-Icons saat PowerShell dibuka.',
+    'ps-git':
+      'Memuat posh-git saat PowerShell dibuka (jika memakai Oh My Posh, prompt-nya tetap berlaku).',
+    'ps-predictor':
+      'Memuat CompletionPredictor dan menyalakan prediksi plugin (hanya PowerShell 7).',
     autocompletado:
       'Zsh: menu pelengkapan dan zsh-autosuggestions. Bash: bash-completion dan Tab yang tidak membedakan huruf besar-kecil.',
     resaltado: 'Memuat zsh-syntax-highlighting (ditempatkan di akhir file).',

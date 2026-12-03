@@ -295,6 +295,11 @@ export interface CapacidadesPlataforma {
   quitarSoloLecturaHosts(): Promise<ResultadoEscritura>;
   /** Instala el redistribuible de Visual C++ 2015+ x64 (el instalador pide su propio permiso). */
   instalarVcRedist(): Promise<ResultadoEscritura>;
+  /**
+   * Instala un MSI ya verificado con `msiexec` elevado (UN UAC); el script vuelve a comprobar su
+   * SHA-256 con el archivo bloqueado. SOLO tras la confirmación de la persona.
+   */
+  instalarMsiElevado(ruta: string, sha256: string): Promise<ResultadoEscritura>;
   /** Estado del antivirus para `carpeta`; null si no hay o no se pudo leer. */
   antivirus(carpeta: string): Promise<EstadoAntivirus | null>;
   /** Texto del comando para la consola de administrador (no se ejecuta). */

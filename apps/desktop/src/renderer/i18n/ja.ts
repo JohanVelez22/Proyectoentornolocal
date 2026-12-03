@@ -703,7 +703,7 @@ export const ja: TextosParciales = {
       'ia.proveedor_no_existe': 'この AI プロバイダーはすでに存在しません。',
       'ia.omniroute_sin_confirmar': '続行する前に OmniRoute の操作を確認してください。',
       'ia.omniroute_no_instalado':
-        'グローバル npm に OmniRoute がインストールされていません。「npm install -g omniroute」でインストールしてください。',
+        'OmniRoute はインストールされていません。「OmniRoute をインストール」ボタンでインストールしてください。',
       'ia.omniroute_sin_node':
         'OmniRoute を実行する Node が見つかりません。サービスまたはシステムに Node をインストールしてください。',
       'ia.omniroute_ya_escucha':
@@ -2898,7 +2898,7 @@ export const ja: TextosParciales = {
       sinCancelar:
         'クローンはここからは中断できません。完了までお待ちください（数分かかることがあります）。',
       sinGit:
-        'Git がインストールされていません。git-scm.com からインストールして再度開いてください。',
+        'Git がインストールされていません。ボタンでインストールしてください（winget、あなたのユーザーのみ）。このダイアログを閉じずに検出されます。',
     },
     github: {
       estadoGh: (usuario?: string) =>

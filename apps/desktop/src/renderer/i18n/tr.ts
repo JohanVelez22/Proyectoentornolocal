@@ -672,8 +672,7 @@ export const tr: TextosParciales = {
         'Git’in bu projenin .env dosyasını izleyip izlemediği kontrol edilemedi: anahtarı yazmak için ayrıca onaylayın.',
       'ia.proveedor_no_existe': 'Yapay zekâ sağlayıcısı artık mevcut değil.',
       'ia.omniroute_sin_confirmar': 'Devam etmeden önce OmniRoute işlemini onaylayın.',
-      'ia.omniroute_no_instalado':
-        'OmniRoute genel npm’de yüklü değil. “npm install -g omniroute” ile yükleyin.',
+      'ia.omniroute_no_instalado': 'OmniRoute kurulu değil: “OmniRoute’u kur” düğmesiyle kurun.',
       'ia.omniroute_sin_node':
         'OmniRoute’u çalıştıracak Node bulunamadı. Node’u Hizmetler’den veya sisteminize yükleyin.',
       'ia.omniroute_ya_escucha':
@@ -2849,7 +2848,8 @@ export const tr: TextosParciales = {
       clonado: 'Depo klonlandı',
       errorClonar: 'Depo klonlanamadı',
       sinCancelar: 'Klonlama buradan kesilemez: bitmesini bekleyin (birkaç dakika sürebilir).',
-      sinGit: 'Git yüklü değil. Yükleyin (git-scm.com) ve bu pencereyi yeniden açın.',
+      sinGit:
+        'Git kurulu değil. Düğmeyle kurun (winget, yalnızca sizin kullanıcınız için): bu pencere kapanmadan algılanır.',
     },
     github: {
       estadoGh: (usuario?: string) =>

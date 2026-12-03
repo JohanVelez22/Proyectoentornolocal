@@ -6,6 +6,7 @@
 import type { Textos } from './es';
 import { terminalRemotaFr } from './terminalRemota/fr';
 import { piezasTerminalFr } from './piezasTerminal/fr';
+import { instalacionesFr } from './instalaciones/fr';
 import { topologiaFr } from './topologia/fr';
 
 const plural = (n: number, uno: string, varios: string): string =>
@@ -115,6 +116,7 @@ export const fr: Textos = {
     codigos: {
       ...terminalRemotaFr.codigos,
       ...piezasTerminalFr.codigos,
+      ...instalacionesFr.codigos,
       'sitios.servidor_web_invalido': 'Choisissez Nginx ou Apache.',
       'sitios.servidor_web_tipo':
         'Ce type de projet ne peut pas être servi par Apache : seulement PHP et statique.',
@@ -1365,7 +1367,7 @@ export const fr: Textos = {
       'ia.proveedor_no_existe': 'Le fournisseur d’IA n’existe plus.',
       'ia.omniroute_sin_confirmar': 'Confirmez l’action sur OmniRoute avant de continuer.',
       'ia.omniroute_no_instalado':
-        'OmniRoute n’est pas installé dans le npm global. Installez-le avec « npm install -g omniroute ».',
+        'OmniRoute n’est pas installé : installez-le avec le bouton « Installer OmniRoute ».',
       'ia.omniroute_sin_node':
         'Aucun Node trouvé pour exécuter OmniRoute. Installez Node depuis Services ou sur votre système.',
       'ia.omniroute_ya_escucha':
@@ -3732,7 +3734,7 @@ export const fr: Textos = {
       comprobando: 'Vérification d’OmniRoute…',
       instalado: 'Installé (version {version}).',
       instaladoSinVersion: 'Installé.',
-      noInstalado: 'Il n’est pas installé. Pour l’installer, exécutez ceci dans un terminal :',
+      noInstalado: 'Introuvable. WolfCore Dev peut l’installer pour vous avec cette commande :',
       comprobar: 'Revérifier',
       anadir: 'Ajouter OmniRoute comme fournisseur',
       anadido: 'OmniRoute figure déjà dans votre liste de fournisseurs.',
@@ -4293,7 +4295,7 @@ export const fr: Textos = {
       sinCancelar:
         'Le clonage ne peut pas être interrompu d’ici : attendez qu’il se termine (cela peut prendre plusieurs minutes).',
       sinGit:
-        'Git n’est pas installé. Installez-le (git-scm.com) et rouvrez cette boîte de dialogue.',
+        'Git n’est pas installé. Installez-le avec le bouton (winget, pour votre utilisateur seulement) : il est détecté sans fermer cette boîte de dialogue.',
     },
     github: {
       comprobando: 'Vérification de la connexion à GitHub…',
@@ -9297,7 +9299,7 @@ export const fr: Textos = {
         sinGit: {
           titulo: 'Git n’est pas installé',
           texto:
-            'Le laboratoire utilise le git de votre système et ne peut pas s’ouvrir sans lui. Installez Git puis rouvrez cet onglet ; WolfCore Dev n’installe rien à votre place.',
+            'Le laboratoire utilise le git de votre système. Installez-le avec le bouton (winget, pour votre utilisateur seulement) : il sera détecté sans redémarrer WolfCore Dev.',
         },
         cargando: 'Préparation du laboratoire…',
         reiniciar: 'Réinitialiser le laboratoire',
@@ -12178,8 +12180,7 @@ export const fr: Textos = {
     comprobar: 'Vérifier à nouveau',
     descripcionEncendido:
       'Le serveur local de LM Studio répond sur 127.0.0.1:1234. Ses modèles sont déjà utilisables dans le Chat et dans Zen-Pas ; pour les utiliser dans les combos, ajoutez-le comme fournisseur local.',
-    descripcionApagado:
-      'Si vous utilisez LM Studio, ouvrez l’application et démarrez son serveur local (onglet Developer, « Start Server », port 1234) ; puis cliquez sur « Vérifier à nouveau ».',
+    descripcionApagado: 'Le serveur local de LM Studio ne répond pas sur 127.0.0.1:1234.',
     sinModelos:
       'LM Studio n’a aucun modèle disponible : téléchargez-les ou chargez-les dans LM Studio.',
     modelos: (n: number) => (n === 1 ? '1 modèle LM Studio' : `${n} modèles LM Studio`),
@@ -12212,6 +12213,7 @@ export const fr: Textos = {
       'Les marqueurs du bloc WolfCore Dev sont incomplets ou répétés : corrigez-les dans l’éditeur avant d’ajouter ou de retirer des règles.',
   },
   terminalRemota: terminalRemotaFr.ui,
+  instalaciones: instalacionesFr.ui,
   piezasTerminal: {
     ui: piezasTerminalFr.ui,
     piezas: piezasTerminalFr.piezas,

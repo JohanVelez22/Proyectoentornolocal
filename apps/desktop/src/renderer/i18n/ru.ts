@@ -683,7 +683,7 @@ export const ru: TextosParciales = {
       'ia.proveedor_no_existe': 'Провайдер ИИ больше не существует.',
       'ia.omniroute_sin_confirmar': 'Подтвердите действие с OmniRoute, прежде чем продолжить.',
       'ia.omniroute_no_instalado':
-        'OmniRoute не установлен в глобальном npm. Установите его командой «npm install -g omniroute».',
+        'OmniRoute не установлен: установите его кнопкой «Установить OmniRoute».',
       'ia.omniroute_sin_node':
         'Не найден Node для запуска OmniRoute. Установите Node в разделе «Службы» или в системе.',
       'ia.omniroute_ya_escucha':
@@ -2890,7 +2890,8 @@ export const ru: TextosParciales = {
       errorClonar: 'Не удалось клонировать репозиторий',
       sinCancelar:
         'Клонирование нельзя прервать отсюда: дождитесь его завершения (это может занять несколько минут).',
-      sinGit: 'Git не установлен. Установите его (git-scm.com) и снова откройте это окно.',
+      sinGit:
+        'Git не установлен. Установите его кнопкой (winget, только для вашего пользователя): он определится без закрытия этого окна.',
     },
     github: {
       estadoGh: (usuario?: string) =>

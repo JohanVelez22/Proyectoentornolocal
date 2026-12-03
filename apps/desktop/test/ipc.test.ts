@@ -1032,6 +1032,11 @@ describe('registrarIpc', () => {
         'ia.sugeridos',
         'ia.lmStudioEstado',
         'ia.lmStudioProveedor',
+        'ia.lmStudioIniciarServidor',
+        'ia.localesIa',
+        'ia.cambiarPuertoLocalIa',
+        'ia.autoIniciarLocalIa',
+        'ia.instalarOmniRoute',
         'ia.detectarOmniRoute',
         'ia.iniciarOmniRoute',
         'ia.detenerOmniRoute',
@@ -1429,6 +1434,11 @@ describe('registrarIpc', () => {
         'herramientas.terminalPiezasProbar',
         'herramientas.terminalPiezasVista',
         'herramientas.terminalPiezasAplicar',
+        'herramientas.appWingetComando',
+        'herramientas.appWingetEstado',
+        'herramientas.appWingetInstalar',
+        'herramientas.pwsh7Estado',
+        'herramientas.pwsh7Instalar',
         'herramientas.aparienciaTerminalEstado',
         'herramientas.aparienciaTerminalVista',
         'herramientas.aparienciaTerminalAplicar',
@@ -1505,6 +1515,7 @@ describe('registrarIpc', () => {
         'agentes.estado',
         'agentes.version',
         'agentes.instalar',
+        'agentes.appsGui',
         'agentes.abrir',
         'git.sugerirCommit',
         'git.commitPreparado',
@@ -3856,7 +3867,10 @@ describe('IPC de IA en la nube', () => {
       urlBase: 'http://127.0.0.1:20128/v1',
       modelo: null,
     };
-    const detectar = vi.fn(async () => ({ claveWolfCore: true }));
+    const detectar = vi.fn(async () => ({
+      claveWolfCore: true,
+      urlBase: 'http://127.0.0.1:20128/v1',
+    }));
     crudo['detectarOmniRoute'] = detectar;
     ia['proveedor']!.mockResolvedValue(OMNI);
     const r = await llamar('ia.usarClaveOmniRoute', 'omniroute');
@@ -3870,7 +3884,10 @@ describe('IPC de IA en la nube', () => {
     const otro = await llamar('ia.usarClaveOmniRoute', 'omniroute');
     expect(otro.error?.codigo).toBe('ia.argumento_invalido');
     // Un OmniRoute que no arrancó WolfCore Dev no exige esa clave: no se copia.
-    detectar.mockResolvedValueOnce({ claveWolfCore: false });
+    detectar.mockResolvedValueOnce({
+      claveWolfCore: false,
+      urlBase: 'http://127.0.0.1:20128/v1',
+    });
     const ajeno = await llamar('ia.usarClaveOmniRoute', 'omniroute');
     expect(ajeno.error?.codigo).toBe('ia.omniroute_no_gestionado');
     const malo = await llamar('ia.usarClaveOmniRoute', '../x');

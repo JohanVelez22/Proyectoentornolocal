@@ -15,6 +15,7 @@ import { FIRMAS, lineasPInvoke } from '../src/plataforma/pinvokeWin';
 import { scriptQuitarCarpeta } from '../src/plataforma/redWin';
 import { pasosHomeAPro, scriptPuntoRestauracion } from '../src/plataforma/edicionProWin';
 import { scriptPasos } from '../src/plataforma/pasosElevadosWin';
+import { scriptInstalarMsi } from '../src/plataforma/msiElevadoWin';
 import { pasosInstalarWsl, SCRIPT_REQUISITOS_WSL } from '../src/plataforma/wslGuiadoWin';
 import { cuerpoSaludDiscosAdmin } from '../src/plataforma/saludDiscosWin';
 import { scriptEscribirPathSistema } from '../src/plataforma/pathSistemaWin';
@@ -78,6 +79,11 @@ async function cuerposElevados(): Promise<Record<string, string>> {
       1_800_000_000_000,
     ),
     'requisitos de WSL (sin elevar)': SCRIPT_REQUISITOS_WSL,
+    'MSI de PowerShell 7': scriptInstalarMsi(
+      'C:\\Datos\\tmp\\powershell7\\PowerShell-7.6.10-win-x64.msi',
+      'a'.repeat(64),
+      1_800_000_000_000,
+    ),
   };
   // Los comandos elevados que viven dentro de `win.ts`: se capturan con un ejecutor falso.
   const capturados: string[] = [];
@@ -140,6 +146,7 @@ describe('I3: ningún script elevado compila ni carga código de disco', () => {
       ['escribirComoAdmin (copia de hosts)', 'copia de hosts (sistema)'],
       ['elevarPasos (WSL y Home a Pro)', 'Home a Pro'],
       ['crearPuntoRestauracion', 'punto de restauración'],
+      ['instalarMsiElevado (PowerShell 7 sin winget)', 'MSI de PowerShell 7'],
       ['pathSistema (escribir el PATH del sistema)', 'PATH del sistema'],
     ];
     expect(llamadas).toHaveLength(cubiertas.length);

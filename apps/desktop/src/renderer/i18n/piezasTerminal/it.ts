@@ -83,6 +83,9 @@ export const piezasTerminalIt: TextosPiezasTerminal = {
     psreadline: 'Previsioni dalla cronologia durante la digitazione, menu con Tab e ricerca.',
     terminalIcons: 'Icone e colori per tipo di file quando si elencano le cartelle in PowerShell.',
     psfzf: 'Collega fzf a PowerShell: Ctrl+R per la cronologia e Ctrl+T per i file.',
+    poshGit: 'Stato di Git nel prompt e completamento con Tab dei comandi git.',
+    completionPredictor:
+      'Previsioni dal completamento di PowerShell stesso, nell’elenco di PSReadLine (PowerShell 7.2 o successivo).',
     zsh: 'Shell moderna con completamento avanzato; la base di Oh My Zsh.',
     ohmyzsh: 'Framework di configurazione per Zsh con temi e plugin.',
     zshAutosuggestions:
@@ -115,6 +118,9 @@ export const piezasTerminalIt: TextosPiezasTerminal = {
     'ps-historial':
       'Cronologia senza duplicati, salvata subito; le frecce cercano in base a ciò che è già stato digitato.',
     'ps-iconos': 'Carica Terminal-Icons all’apertura di PowerShell.',
+    'ps-git': 'Carica posh-git all’apertura di PowerShell (con Oh My Posh comanda il suo prompt).',
+    'ps-predictor':
+      'Carica CompletionPredictor e attiva le previsioni dei plugin (solo PowerShell 7).',
     autocompletado:
       'Zsh: menu di completamento e zsh-autosuggestions. Bash: bash-completion e Tab senza distinzione tra maiuscole e minuscole.',
     resaltado: 'Carica zsh-syntax-highlighting (va alla fine del file).',

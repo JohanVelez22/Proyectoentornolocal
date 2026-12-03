@@ -2,6 +2,7 @@
 import type { Textos } from './es';
 import { terminalRemotaEn } from './terminalRemota/en';
 import { piezasTerminalEn } from './piezasTerminal/en';
+import { instalacionesEn } from './instalaciones/en';
 import { topologiaEn } from './topologia/en';
 
 const plural = (n: number, one: string, many: string): string => `${n} ${n === 1 ? one : many}`;
@@ -110,6 +111,7 @@ export const en: Textos = {
     codigos: {
       ...terminalRemotaEn.codigos,
       ...piezasTerminalEn.codigos,
+      ...instalacionesEn.codigos,
       'sitios.servidor_web_invalido': 'Choose Nginx or Apache.',
       'sitios.servidor_web_tipo':
         "This kind of project can't be served by Apache: only PHP and static sites.",
@@ -1282,7 +1284,7 @@ export const en: Textos = {
       'ia.proveedor_no_existe': 'The AI provider no longer exists.',
       'ia.omniroute_sin_confirmar': 'Confirm the OmniRoute action before continuing.',
       'ia.omniroute_no_instalado':
-        'OmniRoute is not installed in the global npm. Install it with “npm install -g omniroute”.',
+        'OmniRoute is not installed: install it with the “Install OmniRoute” button.',
       'ia.omniroute_sin_node':
         'No Node was found to run OmniRoute. Install Node from Services or on your system.',
       'ia.omniroute_ya_escucha':
@@ -3597,7 +3599,7 @@ export const en: Textos = {
       comprobando: 'Checking OmniRoute…',
       instalado: 'Installed (version {version}).',
       instaladoSinVersion: 'Installed.',
-      noInstalado: 'It was not found installed. To install it, run this in a terminal:',
+      noInstalado: 'Not found installed. WolfCore Dev can install it for you with this command:',
       comprobar: 'Check again',
       anadir: 'Add OmniRoute as a provider',
       anadido: 'OmniRoute is already in your providers list.',
@@ -4145,7 +4147,8 @@ export const en: Textos = {
       errorClonar: 'Could not clone the repository',
       sinCancelar:
         'The clone cannot be interrupted from here: wait for it to finish (it may take several minutes).',
-      sinGit: 'Git is not installed. Install it (git-scm.com) and reopen this dialog.',
+      sinGit:
+        'Git is not installed. Install it with the button (winget, only for your user): it is detected without closing this dialog.',
     },
     github: {
       comprobando: 'Checking the connection with GitHub…',
@@ -9019,7 +9022,7 @@ export const en: Textos = {
         sinGit: {
           titulo: 'Git is not installed',
           texto:
-            'The lab uses your system’s git and cannot open without it. Install Git and reopen this tab; WolfCore Dev does not install anything for you.',
+            'The lab uses your system’s git. Install it with the button (winget, only for your user) and it will be detected without restarting WolfCore Dev.',
         },
         cargando: 'Preparing the lab…',
         reiniciar: 'Reset lab',
@@ -11833,8 +11836,7 @@ export const en: Textos = {
     comprobar: 'Check again',
     descripcionEncendido:
       'The LM Studio local server answers on 127.0.0.1:1234. Its models can already be used in Chat and in Zen-Pas; to use them in combos, add it as a local provider.',
-    descripcionApagado:
-      'If you use LM Studio, open the app and start its local server (Developer tab, “Start Server”, port 1234); then click “Check again”.',
+    descripcionApagado: 'The LM Studio local server is not responding on 127.0.0.1:1234.',
     sinModelos: 'LM Studio has no models available: download or load them in LM Studio.',
     modelos: (n: number) => (n === 1 ? '1 LM Studio model' : `${n} LM Studio models`),
     embedding: 'Embeddings',
@@ -11865,6 +11867,7 @@ export const en: Textos = {
       'The markers of the WolfCore Dev block are incomplete or repeated: fix them in the editor before adding or removing rules.',
   },
   terminalRemota: terminalRemotaEn.ui,
+  instalaciones: instalacionesEn.ui,
   piezasTerminal: {
     ui: piezasTerminalEn.ui,
     piezas: piezasTerminalEn.piezas,

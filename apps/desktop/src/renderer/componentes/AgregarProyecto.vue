@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { conEj } from '../utilidades/ejemplo';
+import InstalarConWinget from './InstalarConWinget.vue';
 import { CheckmarkCircle, FolderOpen, Key, LogoGithub, Warning } from '@vicons/ionicons5';
 import {
   NAlert,
@@ -445,7 +446,9 @@ function alCambiarVisible(v: boolean): void {
         <template #icon
           ><NIcon><Warning /></NIcon
         ></template>
-        {{ ta.sinGit }}
+        <p class="sin-git">{{ ta.sinGit }}</p>
+        <!-- Git con un botón (winget); al terminar se vuelve a detectar sin cerrar el diálogo. -->
+        <InstalarConWinget app="git" primario @instalado="cargarConexion" />
       </NAlert>
       <div class="rejilla">
         <label class="campo">
@@ -658,5 +661,8 @@ function alCambiarVisible(v: boolean): void {
   display: flex;
   justify-content: flex-end;
   gap: 8px;
+}
+.sin-git {
+  margin: 0 0 var(--wc-esp-2);
 }
 </style>

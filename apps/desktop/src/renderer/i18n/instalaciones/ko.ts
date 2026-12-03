@@ -1,0 +1,110 @@
+import type { TextosInstalaciones } from './es';
+
+export const instalacionesKo: TextosInstalaciones = {
+  codigos: {
+    'herramientas.instalacion_cancelada':
+      '관리자 권한이 취소되었습니다. 아무것도 설치되지 않았습니다.',
+    'ia.lmstudio_sin_cli':
+      'LM Studio의 lms 도구를 찾을 수 없습니다. LM Studio를 한 번 연 뒤 다시 시도하세요.',
+    'ia.lmstudio_servidor_fallo': 'LM Studio 서버를 시작할 수 없습니다(코드 {codigo}).',
+  },
+  ui: {
+    winget: {
+      instalar: '설치',
+      actualizar: '업데이트',
+      seEjecutara: 'WolfCore Dev가 정확히 이 명령을 실행합니다:',
+      confirmar: '예, 설치합니다',
+      ejecutando: (s: number) =>
+        `설치 중… (${s}초). 몇 분 걸릴 수 있습니다. WolfCore Dev를 닫지 마세요.`,
+      hecho: '설치가 끝났습니다.',
+      yaEstaba: '이미 설치되어 있고 최신 상태입니다.',
+      fallo: '설치가 제대로 끝나지 않았습니다. 자세한 내용은 알림을 확인하세요.',
+      verSalida: '설치 프로그램 출력 보기',
+      sinWinget: '이 컴퓨터에는 winget(앱 설치 관리자)이 없습니다. Microsoft Store에서 설치하세요.',
+      instalado: '설치됨',
+      noInstalado: '설치 안 됨',
+      paginaOficial: '공식 페이지',
+    },
+    pwsh: {
+      titulo: 'PowerShell 7',
+      intro:
+        '최신 버전의 PowerShell입니다. Windows에는 Windows PowerShell 5.1이 들어 있으며, 이 페이지의 일부 요소(CompletionPredictor 등)는 PowerShell 7이 필요합니다.',
+      instalada: (v: string) => `설치됨: ${v}`,
+      instaladaSinVersion: '설치됨',
+      noInstalada: '설치 안 됨',
+      ultima: (v: string) => `최신 릴리스: ${v}`,
+      sinUltima: '최신 버전을 확인할 수 없습니다(오프라인).',
+      desactualizada: '더 새로운 버전이 있습니다',
+      alDia: '최신',
+      instalar: 'PowerShell 7 설치',
+      actualizar: 'PowerShell 7 업데이트',
+      viaWinget:
+        'winget으로 현재 사용자에게만, 관리자 권한 없이 설치합니다. 다음 명령이 실행됩니다:',
+      viaMsi:
+        '이 컴퓨터에는 winget이 없습니다. PowerShell 공식 MSI 설치 프로그램을 사용합니다. 단계는 다음과 같습니다:',
+      pasoDescargar: 'github.com/PowerShell/PowerShell 릴리스에서 공식 MSI를 내려받기.',
+      pasoHuella:
+        '같은 릴리스의 hashes.sha256 파일로 SHA-256을 확인하기. 해시가 없으면 설치하지 않습니다.',
+      pasoMsiexec:
+        '관리자 권한으로 msiexec /package <MSI> /quiet /norestart 실행하기(Windows가 한 번 묻습니다).',
+      hecho: '완료되었습니다. PowerShell 7을 쓰려면 새 터미널을 여세요.',
+      hechoMsi: (v: string) =>
+        `PowerShell ${v}이(가) 설치되었습니다. 사용하려면 새 터미널을 여세요.`,
+    },
+    pasos: {
+      titulo: '부족한 것 모두 설치',
+      ayuda:
+        '명령을 확인하세요. 확인하면 WolfCore Dev가 관리자 권한 없이 하나씩 실행하고 각각의 진행 상황을 보여 줍니다.',
+      boton: (n: number) => `부족한 것 설치(${n})`,
+      nada: '여기서 설치할 수 있는 부족한 항목이 없습니다.',
+      confirmar: '예, 명령을 실행합니다',
+      progreso: (i: number, n: number) => `${n}단계 중 ${i}단계`,
+      estado: {
+        pendiente: '대기 중',
+        enCurso: '진행 중…',
+        ok: '완료',
+        fallo: '실패',
+      },
+      terminado: (ok: number, n: number) => `완료: ${n}개 중 ${ok}개 설치됨.`,
+    },
+    filtro: {
+      otroSistema: (sistema: string) =>
+        `이 컴퓨터는 ${sistema}이(가) 아닙니다. WolfCore Dev는 열려 있는 시스템에만 설치합니다. ${sistema} 컴퓨터에서는 위 안내의 명령을 사용하세요.`,
+      linuxSinWsl: '이 컴퓨터에서 Linux에 설치하려면 WSL 배포판이 필요합니다. WSL 도구로 만드세요.',
+    },
+    lmStudio: {
+      instalarAyuda:
+        'LM Studio가 설치되어 있지 않습니다. winget(ElementLabs.LMStudio)으로 현재 사용자에게만 설치합니다:',
+      sinCli:
+        'LM Studio는 설치되어 있지만 lms 도구가 없습니다. LM Studio를 한 번 연 뒤 «다시 확인»을 누르세요.',
+      iniciar: '서버 시작',
+      iniciarAyuda:
+        'LM Studio 서버를 127.0.0.1:1234에서만 시작합니다(다른 컴퓨터에서는 보이지 않음). 실행할 명령:',
+      iniciando: (s: number) => `서버 시작 중… (${s}초)`,
+      iniciado: 'LM Studio 서버가 127.0.0.1:1234에서 시작되었습니다.',
+    },
+    agentes: {
+      grupoCli: '콘솔(CLI)',
+      grupoCliAyuda:
+        '터미널에서 사용합니다. npm 패키지는 WolfCore Dev의 Node로, Antigravity CLI는 winget으로 설치합니다.',
+      grupoGui: '인터페이스(GUI)',
+      grupoGuiAyuda: '데스크톱 앱입니다. 해시가 검증되는 공식 패키지에서 winget으로 설치합니다.',
+      sinHermes:
+        'Hermes Agent는 winget에 데스크톱 앱이 없고, 설치 프로그램은 해시가 공개되지 않은 스크립트입니다. WolfCore Dev는 이를 실행하지 않습니다. 공식 안내를 따르세요.',
+    },
+    locales: {
+      puerto: '포트',
+      guardarPuerto: '포트 저장',
+      puertoGuardado: (p: number) => `포트 ${p}을(를) 저장했습니다. 다음에 시작할 때 사용됩니다.`,
+      autoIniciar: 'WolfCore Dev 시작 시 켜기',
+      ayuda:
+        '항상 127.0.0.1에서만(다른 컴퓨터에서는 보이지 않음). 포트는 1024~65535이며 비어 있어야 합니다.',
+    },
+    omni: {
+      instalar: 'OmniRoute 설치',
+      instalarAyuda:
+        'WolfCore Dev의 Node로 전용 폴더에 설치합니다(전역 npm은 건드리지 않음). 그다음 자동으로 확인합니다.',
+      instalado: '확인됨: OmniRoute가 설치되어 있습니다. 이제 시작할 수 있습니다.',
+    },
+  },
+};

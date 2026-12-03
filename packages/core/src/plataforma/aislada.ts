@@ -15,6 +15,7 @@ export const BLOQUEOS_AISLADO = [
   'quitarReglasFirewall',
   'restaurarReglasFirewall',
   'instalarVcRedist',
+  'instalarMsiElevado',
   'instalarWsl',
   'abrirCaracteristicasWindows',
   'cambiarEdicionAPro',
@@ -59,6 +60,7 @@ export function aislarPlataforma<T extends object>(
     quitarReglasFirewall: negado('quitarReglasFirewall'),
     restaurarReglasFirewall: negado('restaurarReglasFirewall'),
     instalarVcRedist: negado('instalarVcRedist'),
+    instalarMsiElevado: negado('instalarMsiElevado'),
     // Elevarían un UAC real, cambiarían la edición o reiniciarían el equipo: con datos de prueba nunca.
     instalarWsl: negadoPasos('instalarWsl'),
     abrirCaracteristicasWindows: async (): Promise<boolean> => {

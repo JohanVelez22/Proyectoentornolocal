@@ -81,6 +81,9 @@ export const piezasTerminalPt: TextosPiezasTerminal = {
     psreadline: 'Previsões do histórico enquanto digita, menus com Tab e pesquisa.',
     terminalIcons: 'Ícones e cores por tipo de arquivo ao listar pastas no PowerShell.',
     psfzf: 'Integra o fzf ao PowerShell: Ctrl+R para o histórico e Ctrl+T para arquivos.',
+    poshGit: 'Estado do Git no prompt e autocompletar com Tab dos comandos do git.',
+    completionPredictor:
+      'Previsões a partir do autocompletar do próprio PowerShell, na lista do PSReadLine (PowerShell 7.2 ou posterior).',
     zsh: 'Shell moderno com preenchimento automático avançado; a base do Oh My Zsh.',
     ohmyzsh: 'Framework de configuração para Zsh com temas e plugins.',
     zshAutosuggestions: 'Sugere em cinza o comando com base no histórico; aceite-o com a seta →.',
@@ -112,6 +115,10 @@ export const piezasTerminalPt: TextosPiezasTerminal = {
     'ps-historial':
       'Histórico sem duplicados, salvo na hora; as setas pesquisam pelo que já foi digitado.',
     'ps-iconos': 'Carrega o Terminal-Icons ao abrir o PowerShell.',
+    'ps-git':
+      'Carrega o posh-git ao abrir o PowerShell (se usar o Oh My Posh, o prompt dele continua valendo).',
+    'ps-predictor':
+      'Carrega o CompletionPredictor e ativa as previsões de plugins (só no PowerShell 7).',
     autocompletado:
       'Zsh: menu de preenchimento e zsh-autosuggestions. Bash: bash-completion e Tab sem diferenciar maiúsculas.',
     resaltado: 'Carrega o zsh-syntax-highlighting (fica no final do arquivo).',

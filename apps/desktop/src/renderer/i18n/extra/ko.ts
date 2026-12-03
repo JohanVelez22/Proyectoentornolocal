@@ -1,6 +1,7 @@
 import type { TextosParciales } from '../es';
 import { terminalRemotaKo } from '../terminalRemota/ko';
 import { piezasTerminalKo } from '../piezasTerminal/ko';
+import { instalacionesKo } from '../instalaciones/ko';
 import { topologiaKo } from '../topologia/ko';
 
 /**
@@ -51,6 +52,7 @@ export const koExtra: TextosParciales = {
     codigos: {
       ...terminalRemotaKo.codigos,
       ...piezasTerminalKo.codigos,
+      ...instalacionesKo.codigos,
       'contenedores.compose_proyecto_ajeno':
         '이 Compose 프로젝트와 이름이 같은 컨테이너가 다른 폴더에서 시작되어 있습니다. 프로젝트가 섞이지 않도록 아무것도 변경하지 않습니다.',
       'contenedores.compose_proveedor':
@@ -934,7 +936,8 @@ export const koExtra: TextosParciales = {
       comprobando: 'OmniRoute 확인 중…',
       instalado: '설치됨(버전 {version}).',
       instaladoSinVersion: '설치됨.',
-      noInstalado: '설치되어 있지 않습니다. 설치하려면 터미널에서 다음을 실행하세요:',
+      noInstalado:
+        '설치된 것을 찾지 못했습니다. WolfCore Dev가 이 명령으로 대신 설치할 수 있습니다:',
       comprobar: '다시 확인',
       anadir: 'OmniRoute를 제공업체로 추가',
       anadido: 'OmniRoute가 이미 제공업체 목록에 있습니다.',
@@ -4306,7 +4309,7 @@ export const koExtra: TextosParciales = {
         sinGit: {
           titulo: 'Git이 설치되어 있지 않습니다',
           texto:
-            '실습은 시스템의 git을 사용하므로 git이 없으면 열 수 없습니다. Git을 설치한 후 이 탭을 다시 여십시오. WolfCore Dev가 대신 설치하지는 않습니다.',
+            '실습실은 시스템의 git을 사용합니다. 버튼으로 설치하면(winget, 현재 사용자만) WolfCore Dev를 다시 시작하지 않아도 감지됩니다.',
         },
         cargando: '실습을 준비하는 중…',
         reiniciar: '실습 초기화',
@@ -6332,8 +6335,7 @@ export const koExtra: TextosParciales = {
     comprobar: '다시 확인',
     descripcionEncendido:
       'LM Studio 로컬 서버가 127.0.0.1:1234에서 응답합니다. 모델은 이미 채팅과 Zen-Pas에서 사용할 수 있으며, 콤보에서 쓰려면 로컬 제공자로 추가하세요.',
-    descripcionApagado:
-      'LM Studio를 사용한다면 앱을 열고 로컬 서버를 시작한 뒤(Developer 탭, “Start Server”, 포트 1234) “다시 확인”을 누르세요.',
+    descripcionApagado: 'LM Studio 로컬 서버가 127.0.0.1:1234에서 응답하지 않습니다.',
     sinModelos:
       'LM Studio에 사용할 수 있는 모델이 없습니다. LM Studio에서 다운로드하거나 로드하세요.',
     modelos: (n: number) => `LM Studio 모델 ${n}개`,
@@ -6365,6 +6367,7 @@ export const koExtra: TextosParciales = {
       'WolfCore Dev 블록의 표시가 불완전하거나 중복되었습니다. 규칙을 추가하거나 제거하기 전에 편집기에서 고치세요.',
   },
   terminalRemota: terminalRemotaKo.ui,
+  instalaciones: instalacionesKo.ui,
   piezasTerminal: {
     ui: piezasTerminalKo.ui,
     piezas: piezasTerminalKo.piezas,

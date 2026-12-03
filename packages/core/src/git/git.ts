@@ -9,6 +9,7 @@ import { ejecutorPorDefecto } from '../plataforma/win';
 import { enmascararSecretos } from '../patronesSecretos';
 import { sanear } from '../proyectos/recetas';
 import { buscarEjecutableWindows } from '../plataforma/win';
+import { carpetaGitUsuario } from '../plataforma/winget';
 
 /** Lo preparado para el próximo commit, listo para describir con una IA. */
 export interface DiffPreparado {
@@ -89,6 +90,17 @@ export const RUTAS_CONOCIDAS = {
   git: ['C:\\Program Files\\Git\\cmd'],
   gh: ['C:\\Program Files\\GitHub CLI'],
 } as const;
+
+/**
+ * Rutas conocidas más la instalación de USUARIO de Git for Windows (la que hace WolfCore Dev con
+ * `winget --scope user`): `%LOCALAPPDATA%\Programs\Git\cmd`.
+ */
+export function rutasConocidas(nombre: 'git' | 'gh', entorno: NodeJS.ProcessEnv): string[] {
+  const extras: string[] = [...RUTAS_CONOCIDAS[nombre]];
+  const usuario = nombre === 'git' ? carpetaGitUsuario(entorno) : null;
+  if (usuario) extras.push(usuario);
+  return extras;
+}
 
 /** Clave de configuración por URL: la cabecera solo se aplica a https://github.com/… */
 const CLAVE_CABECERA = 'http.https://github.com/.extraHeader';
@@ -294,12 +306,16 @@ export class Git {
     this.existe = d.existe ?? existsSync;
   }
 
-  /** Ruta de git o gh: primero el PATH, luego las rutas conocidas; null si no está. */
+  /**
+   * Ruta de git o gh: primero el PATH, luego las rutas conocidas; null si no está. Se busca cada
+   * vez (sin caché): un Git recién instalado con winget aparece sin reiniciar la app, aunque el
+   * PATH de este proceso sea el de antes.
+   */
   buscar(nombre: 'git' | 'gh'): string | null {
     return buscarEjecutableWindows(nombre, {
       entorno: this.entorno,
       existe: this.existe,
-      extras: RUTAS_CONOCIDAS[nombre],
+      extras: rutasConocidas(nombre, this.entorno),
     });
   }
 

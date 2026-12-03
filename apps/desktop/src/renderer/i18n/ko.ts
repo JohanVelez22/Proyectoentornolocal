@@ -673,7 +673,7 @@ export const ko: TextosParciales = {
       'ia.proveedor_no_existe': 'AI 공급자가 더 이상 존재하지 않습니다.',
       'ia.omniroute_sin_confirmar': '계속하기 전에 OmniRoute 작업을 확인하세요.',
       'ia.omniroute_no_instalado':
-        '전역 npm에 OmniRoute가 설치되어 있지 않습니다. “npm install -g omniroute”로 설치하세요.',
+        'OmniRoute가 설치되어 있지 않습니다. «OmniRoute 설치» 버튼으로 설치하세요.',
       'ia.omniroute_sin_node':
         'OmniRoute를 실행할 Node를 찾지 못했습니다. 서비스 또는 시스템에 Node를 설치하세요.',
       'ia.omniroute_ya_escucha':
@@ -2857,7 +2857,7 @@ export const ko: TextosParciales = {
       sinCancelar:
         '복제는 여기에서 중단할 수 없습니다. 완료될 때까지 기다려 주십시오(몇 분 정도 걸릴 수 있습니다).',
       sinGit:
-        'Git이 설치되어 있지 않습니다. Git(git-scm.com)을 설치한 후 이 대화 상자를 다시 여십시오.',
+        'Git이 설치되어 있지 않습니다. 버튼으로 설치하세요(winget, 현재 사용자만). 이 대화 상자를 닫지 않아도 감지됩니다.',
     },
     github: {
       estadoGh: (usuario?: string) =>

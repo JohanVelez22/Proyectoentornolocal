@@ -170,7 +170,12 @@ import {
 import { bloqueEnvIa, limpiarRespaldosEnv } from './ia/envIa';
 import { GestorIa } from './ia/gestorIa';
 import { AlmacenUsoIa, type FiltroUsoIa, type ResumenUsoIa } from './ia/usoIa';
-import { GestorOmniRoute, type EstadoOmniRoute } from './ia/omniroute';
+import {
+  GestorOmniRoute,
+  ID_PROCESO_OMNIROUTE,
+  PAQUETE_OMNIROUTE,
+  type EstadoOmniRoute,
+} from './ia/omniroute';
 import { AlmacenChat } from './chat/almacen';
 import { ServicioChat } from './chat/servicio';
 import { ServicioDictado } from './voz/servicio';
@@ -529,6 +534,7 @@ import {
   buscarEjecutablePiezas,
   carpetasModulosPs,
   comandoInstalarModulo,
+  ejecutarConEntorno,
   ejecutarCorto,
   gestoresLocales,
   rutaPerfilPs,
@@ -536,7 +542,32 @@ import {
   versionEjecutable,
 } from './plataforma/piezasTerminalPlat';
 import { argsModulo } from './herramientas/piezasTerminal';
-import { detectarLmStudio, detectarLocales, type EstadoLmStudio } from './lobo/localesIa';
+import {
+  APPS_AGENTES_GUI,
+  AppsWinget,
+  type AccionWinget,
+  type ComandoAppWinget,
+  type EstadoAppWinget,
+  type ResultadoInstalacionApp,
+} from './plataforma/appsWingetWin';
+import {
+  PowerShell7,
+  type EstadoPowerShell7,
+  type ResultadoPowerShell7,
+} from './plataforma/powershell7Win';
+import { arquitecturaWindows } from './plataforma/msiElevadoWin';
+import { rutasLmStudio } from './plataforma/lmStudioWin';
+import { rutaWinget } from './plataforma/winget';
+import { LmStudioLocal, type EstadoLmStudioLocal } from './ia/lmStudioLocal';
+import {
+  arrancarLocalesIa,
+  esIdLocalIa,
+  puertoLocalIa,
+  urlBaseLocalIa,
+  validarPuertoLocalIa,
+} from './ia/puertosLocalesIa';
+import { IDS_LOCAL_IA, type IdLocalIa } from './tipos';
+import { detectarLocales } from './lobo/localesIa';
 import type { EdicionWindows } from './plataforma/edicionWin';
 import { carpetaVetada, generarWsb, type DisponibilidadSandbox } from './plataforma/sandboxWin';
 import {
@@ -2532,6 +2563,8 @@ export class Nucleo {
         errores.push(`${def.nombre}${varias ? ` ${inst.clave}` : ''}: ${mensajeDe(e)}`);
       }
     }
+    // LM Studio y OmniRoute con «Encender al iniciar» (los dos solo en 127.0.0.1).
+    if (!this.cerrado) errores.push(...(await this.iniciarLocalesIaAutomaticos()));
     // Después de los servicios (los procesos suelen usar la base de datos), y solo si su base
     // responde: sin ella se caerían al instante (y se relanzarían una y otra vez).
     if (!this.cerrado) {
@@ -3482,6 +3515,74 @@ export class Nucleo {
     );
   }
 
+  private appsWingetServ?: AppsWinget;
+
+  /** Programas del catálogo cerrado que se instalan con winget (un botón; ver `appsWinget.ts`). */
+  private appsWinget(): AppsWinget {
+    this.appsWingetServ ??= new AppsWinget({
+      winget: () => rutaWinget(process.env),
+      ejecutar: ejecutarCorto,
+    });
+    return this.appsWingetServ;
+  }
+
+  /** Comando exacto (y acuerdos) que se ejecutará para instalar una app del catálogo. */
+  appWingetComando(app: unknown, accion: AccionWinget = 'install'): ComandoAppWinget {
+    return this.appsWinget().comando(app, accion);
+  }
+
+  /** Estado de una app del catálogo según `winget list`. */
+  appWingetEstado(app: unknown): Promise<EstadoAppWinget> {
+    return this.appsWinget().estado(app);
+  }
+
+  /** Instala (o actualiza) una app del catálogo con winget. Exige `confirmado === true`. */
+  appWingetInstalar(
+    app: unknown,
+    confirmado: unknown,
+    accion: AccionWinget = 'install',
+  ): Promise<ResultadoInstalacionApp> {
+    return this.appsWinget().instalar(app, confirmado, accion);
+  }
+
+  /** Agentes con interfaz (OpenCode Desktop, Claude Desktop, Google Antigravity). */
+  agentesAppsGui(): Promise<EstadoAppWinget[]> {
+    return Promise.all(APPS_AGENTES_GUI.map((a) => this.appsWinget().estado(a)));
+  }
+
+  private powerShell7Serv?: PowerShell7;
+
+  private powerShell7(): PowerShell7 {
+    this.powerShell7Serv ??= new PowerShell7({
+      apps: this.appsWinget(),
+      winget: () => rutaWinget(process.env),
+      pwsh7: async () =>
+        (await this.plataforma.terminalesInstaladas()).find((x) => x.id === 'pwsh')?.ruta ?? null,
+      version: async (ruta) => {
+        const r = await ejecutarCorto(ruta, ['-NoProfile', '-NoLogo', '--version'], 10_000);
+        return r.codigo === 0 ? r.salida : null;
+      },
+      fetch: (u, i) => fetch(u, i),
+      arquitectura: arquitecturaWindows,
+      carpetaDescargas: async () => {
+        await mkdir(this.rutas.tmp(), { recursive: true });
+        return this.rutas.tmp();
+      },
+      instalarMsi: (ruta, sha256) => this.plataforma.instalarMsiElevado(ruta, sha256),
+    });
+    return this.powerShell7Serv;
+  }
+
+  /** PowerShell 7: versión instalada, la última publicada y cómo se instalaría. */
+  pwsh7Estado(): Promise<EstadoPowerShell7> {
+    return this.powerShell7().estado();
+  }
+
+  /** Instala o actualiza PowerShell 7 (winget; sin winget, el MSI oficial verificado). */
+  pwsh7Instalar(confirmado: unknown): Promise<ResultadoPowerShell7> {
+    return this.powerShell7().instalar(confirmado);
+  }
+
   private temasOhMyPoshServ?: TemasOhMyPosh;
 
   /** Temas oficiales de Oh My Posh (G2t): carpeta del catálogo, siempre con su manifiesto verificado. */
@@ -4375,7 +4476,11 @@ export class Nucleo {
    */
   private omniRoute(): GestorOmniRoute {
     this.omniRouteServ ??= new GestorOmniRoute({
-      carpetasNpmGlobal: () => this.plataforma.carpetasNpmGlobal(),
+      // Primero el que instaló WolfCore Dev; después el npm global del usuario.
+      carpetasNpmGlobal: () => [
+        this.rutas.herramientas('agentes'),
+        ...this.plataforma.carpetasNpmGlobal(),
+      ],
       supervisor: this.supervisor,
       log: this.rutas.logs('omniroute.log'),
       node: async () => {
@@ -4401,6 +4506,17 @@ export class Nucleo {
           env,
           terminal: (await this.config.leer()).herramientas.terminal,
         }),
+      puerto: async () => puertoLocalIa(await this.config.leer(), 'omniroute'),
+      prefijoPropio: () => this.rutas.herramientas('agentes'),
+      nodePropio: () => this.agentes.nodeInstalacion(),
+      instalarNpm: () =>
+        this.agentes.instalarPaquete({
+          nombre: 'OmniRoute',
+          paquete: PAQUETE_OMNIROUTE,
+          // Su postinstall prepara los módulos nativos; sin él no arranca.
+          scriptsInstalacion: true,
+          nodeMinimo: 22,
+        }),
       clave: async () => {
         if (!this.proveedorClaveOmniRoute) {
           throw new ErrorWolf(
@@ -4412,6 +4528,11 @@ export class Nucleo {
       },
     });
     return this.omniRouteServ;
+  }
+
+  /** Instala OmniRoute con un botón (npm global en la carpeta de WolfCore Dev; exige `confirmado`). */
+  instalarOmniRoute(o: { confirmado?: boolean }): Promise<EstadoOmniRoute> {
+    return this.omniRoute().instalar(o);
   }
 
   /** ¿Está OmniRoute instalado, escucha en 127.0.0.1:20128 y lo arrancó WolfCore Dev? */
@@ -4439,8 +4560,103 @@ export class Nucleo {
    * modelos; nunca los descarga ni los borra. Sus modelos se usan en el Chat, en Zen-Pas y, con
    * `ia.proveedorLmStudio`, en los combos.
    */
-  estadoLmStudio(): Promise<EstadoLmStudio> {
-    return detectarLmStudio({ fetch: (u, i) => fetch(u, i) });
+  estadoLmStudio(): Promise<EstadoLmStudioLocal> {
+    return this.lmStudioLocal().estado();
+  }
+
+  /** Puerto y «Encender al iniciar» de LM Studio y OmniRoute (siempre en 127.0.0.1). */
+  async localesIa(): Promise<Record<IdLocalIa, { puerto: number; autoIniciar: boolean }>> {
+    const c = await this.config.leer();
+    const r = {} as Record<IdLocalIa, { puerto: number; autoIniciar: boolean }>;
+    for (const id of IDS_LOCAL_IA) {
+      r[id] = {
+        puerto: puertoLocalIa(c, id),
+        autoIniciar: c.servicios.localesIa?.[id]?.autoIniciar === true,
+      };
+    }
+    return r;
+  }
+
+  /**
+   * Cambia el puerto de LM Studio u OmniRoute: 1024–65535, sin asignar a otro servicio de WolfCore
+   * Dev y libre (si no, dice qué proceso lo usa y propone otro). La interfaz sigue siendo
+   * 127.0.0.1. Los proveedores que apuntaban al puerto anterior en 127.0.0.1 pasan al nuevo. Se
+   * aplica al siguiente arranque del servidor.
+   */
+  async cambiarPuertoLocalIa(idBruto: unknown, puertoBruto: unknown): Promise<void> {
+    if (!esIdLocalIa(idBruto)) {
+      throw new ErrorWolf('ia.argumento_invalido', 'Argumento no válido: id', { campo: 'id' });
+    }
+    const id = idBruto;
+    const cfg = await this.config.leer();
+    const anterior = puertoLocalIa(cfg, id);
+    if (puertoBruto === anterior) return;
+    const puerto = await validarPuertoLocalIa(id, puertoBruto, cfg, {
+      quienUsaPuerto: (p) => this.plataforma.quienUsaPuerto(p),
+      pidPropio: () => (id === 'omniroute' ? this.supervisor.pid(ID_PROCESO_OMNIROUTE) : null),
+    });
+    const viejaUrl = urlBaseLocalIa(anterior);
+    await this.sitios.modificarConfig((c) => {
+      c.servicios.localesIa[id].puerto = puerto;
+      // El proveedor sigue al puerto: misma interfaz (127.0.0.1), solo cambia el número.
+      for (const p of c.ia.proveedores) {
+        if (p.tipo === 'compatible' && (p.urlBase ?? '').replace(/\/+$/, '') === viejaUrl) {
+          p.urlBase = urlBaseLocalIa(puerto);
+        }
+      }
+    });
+  }
+
+  /** «Encender al iniciar WolfCore Dev» de LM Studio u OmniRoute. */
+  async autoIniciarLocalIa(idBruto: unknown, valor: unknown): Promise<void> {
+    if (!esIdLocalIa(idBruto) || typeof valor !== 'boolean') {
+      throw new ErrorWolf('ia.argumento_invalido', 'Argumento no válido: id', { campo: 'id' });
+    }
+    const id = idBruto;
+    await this.sitios.modificarConfig((c) => {
+      c.servicios.localesIa[id].autoIniciar = valor;
+    });
+  }
+
+  /**
+   * Arranque automático de LM Studio y OmniRoute (si lo pidió la persona), con la MISMA
+   * configuración segura que el botón: 127.0.0.1 y, en OmniRoute, la clave obligatoria (si el
+   * proceso principal aún no dio la clave se espera un poco; sin clave no se arranca).
+   */
+  private async iniciarLocalesIaAutomaticos(): Promise<string[]> {
+    return arrancarLocalesIa(await this.config.leer(), {
+      lmStudio: this.lmStudioLocal(),
+      omniRoute: this.omniRoute(),
+      hayClaveOmniRoute: () => this.proveedorClaveOmniRoute !== null,
+      seguir: () => !this.cerrado,
+      mensajeDe,
+    });
+  }
+
+  /** Arranca el servidor de LM Studio SOLO en 127.0.0.1 (`lms`; exige `confirmado`). */
+  iniciarServidorLmStudio(confirmado: unknown): Promise<EstadoLmStudioLocal> {
+    return this.lmStudioLocal().iniciarServidor(confirmado);
+  }
+
+  private lmStudioServ?: LmStudioLocal;
+
+  private lmStudioLocal(): LmStudioLocal {
+    this.lmStudioServ ??= new LmStudioLocal({
+      rutas: () => rutasLmStudio(process.env, this.plataforma.carpetaInicio()),
+      existe: (r) =>
+        stat(r)
+          .then((x) => x.isFile())
+          .catch(() => false),
+      // Sin shell y sin LMS_SERVER_HOST de la sesión (la interfaz la fija `--bind`).
+      ejecutar: (archivo, args, plazoMs, quitar) => {
+        const env: NodeJS.ProcessEnv = { ...process.env };
+        for (const k of Object.keys(quitar)) delete env[k];
+        return ejecutarConEntorno(archivo, args, plazoMs, env);
+      },
+      fetch: (u, i) => fetch(u, i),
+      puerto: async () => puertoLocalIa(await this.config.leer(), 'lmstudio'),
+    });
+    return this.lmStudioServ;
   }
 
   /** Modelos sugeridos con capacidades, tamaño aproximado y memoria recomendada (sin red). */

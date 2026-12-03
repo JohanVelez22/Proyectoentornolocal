@@ -75,6 +75,9 @@ export const piezasTerminalZh: TextosPiezasTerminal = {
     psreadline: '输入时根据历史记录给出预测，提供 Tab 菜单和搜索。',
     terminalIcons: '在 PowerShell 中列出文件夹时按文件类型显示图标和颜色。',
     psfzf: '将 fzf 与 PowerShell 结合：Ctrl+R 搜索历史记录，Ctrl+T 搜索文件。',
+    poshGit: '在提示符中显示 Git 状态，并用 Tab 补全 git 命令。',
+    completionPredictor:
+      '在 PSReadLine 列表中显示来自 PowerShell 自身补全的预测（PowerShell 7.2 或更高版本）。',
     zsh: '具有高级自动补全的现代 shell；Oh My Zsh 的基础。',
     ohmyzsh: 'Zsh 的配置框架，提供主题和插件。',
     zshAutosuggestions: '根据您的历史记录以灰色提示命令；按 → 键接受。',
@@ -104,6 +107,8 @@ export const piezasTerminalZh: TextosPiezasTerminal = {
     'ps-autocompletado': '输入时以列表形式显示预测，并提供 Tab 菜单（PSReadLine 2.2 或更高版本）。',
     'ps-historial': '无重复项且即时保存的历史记录；方向键按已输入的内容搜索。',
     'ps-iconos': '启动 PowerShell 时加载 Terminal-Icons。',
+    'ps-git': '打开 PowerShell 时加载 posh-git（若使用 Oh My Posh，仍以其提示符为准）。',
+    'ps-predictor': '加载 CompletionPredictor 并启用插件预测（仅 PowerShell 7）。',
     autocompletado:
       'Zsh：补全菜单和 zsh-autosuggestions。Bash：bash-completion 以及不区分大小写的 Tab 补全。',
     resaltado: '加载 zsh-syntax-highlighting（放在文件末尾）。',

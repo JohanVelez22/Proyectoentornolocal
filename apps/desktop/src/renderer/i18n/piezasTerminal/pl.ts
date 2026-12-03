@@ -83,6 +83,9 @@ export const piezasTerminalPl: TextosPiezasTerminal = {
     psreadline: 'Podpowiedzi z historii podczas pisania, menu pod Tab i wyszukiwanie.',
     terminalIcons: 'Ikony i kolory według typu pliku przy listowaniu folderów w PowerShell.',
     psfzf: 'Łączy fzf z PowerShell: Ctrl+R dla historii i Ctrl+T dla plików.',
+    poshGit: 'Stan Git w wierszu poleceń i uzupełnianie Tab poleceń git.',
+    completionPredictor:
+      'Podpowiedzi z wbudowanego uzupełniania PowerShell, na liście PSReadLine (PowerShell 7.2 lub nowszy).',
     zsh: 'Nowoczesna powłoka z zaawansowanym autouzupełnianiem; podstawa Oh My Zsh.',
     ohmyzsh: 'Framework konfiguracyjny dla Zsh z motywami i wtyczkami.',
     zshAutosuggestions:
@@ -115,6 +118,10 @@ export const piezasTerminalPl: TextosPiezasTerminal = {
     'ps-historial':
       'Historia bez duplikatów, zapisywana od razu; strzałki wyszukują według już wpisanego tekstu.',
     'ps-iconos': 'Ładuje Terminal-Icons przy uruchamianiu PowerShell.',
+    'ps-git':
+      'Ładuje posh-git przy otwieraniu PowerShell (z Oh My Posh decyduje jego wiersz poleceń).',
+    'ps-predictor':
+      'Ładuje CompletionPredictor i włącza podpowiedzi z wtyczek (tylko PowerShell 7).',
     autocompletado:
       'Zsh: menu uzupełniania i zsh-autosuggestions. Bash: bash-completion i Tab bez rozróżniania wielkości liter.',
     resaltado: 'Ładuje zsh-syntax-highlighting (umieszczane na końcu pliku).',

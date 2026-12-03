@@ -81,6 +81,9 @@ export const piezasTerminalEn: TextosPiezasTerminal = {
     psreadline: 'History predictions while you type, Tab menus and search.',
     terminalIcons: 'Icons and colors by file type when listing folders in PowerShell.',
     psfzf: 'Connects fzf to PowerShell: Ctrl+R for history and Ctrl+T for files.',
+    poshGit: 'Git status in the prompt and Tab completion for git commands.',
+    completionPredictor:
+      'Predictions from PowerShell’s own completion, in the PSReadLine list (PowerShell 7.2 or later).',
     zsh: 'Modern shell with advanced completion; the base for Oh My Zsh.',
     ohmyzsh: 'Configuration framework for Zsh with themes and plugins.',
     zshAutosuggestions: 'Suggests the command in gray from your history; accept it with →.',
@@ -112,6 +115,10 @@ export const piezasTerminalEn: TextosPiezasTerminal = {
     'ps-historial':
       'History without duplicates, saved right away; the arrows search by what you already typed.',
     'ps-iconos': 'Loads Terminal-Icons when PowerShell starts.',
+    'ps-git':
+      'Loads posh-git when PowerShell opens (if you use Oh My Posh, its prompt still rules).',
+    'ps-predictor':
+      'Loads CompletionPredictor and turns on plugin predictions (PowerShell 7 only).',
     autocompletado:
       'Zsh: completion menu and zsh-autosuggestions. Bash: bash-completion and case-insensitive Tab.',
     resaltado: 'Loads zsh-syntax-highlighting (goes at the end of the file).',

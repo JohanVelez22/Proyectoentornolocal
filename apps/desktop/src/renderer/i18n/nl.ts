@@ -704,7 +704,7 @@ export const nl: TextosParciales = {
       'ia.proveedor_no_existe': 'De AI-provider bestaat niet meer.',
       'ia.omniroute_sin_confirmar': 'Bevestig de OmniRoute-actie voordat u verdergaat.',
       'ia.omniroute_no_instalado':
-        'OmniRoute is niet geïnstalleerd in de globale npm. Installeer het met ‘npm install -g omniroute’.',
+        'OmniRoute is niet geïnstalleerd: installeer het met de knop ‘OmniRoute installeren’.',
       'ia.omniroute_sin_node':
         'Er is geen Node gevonden om OmniRoute uit te voeren. Installeer Node via Services of op uw systeem.',
       'ia.omniroute_ya_escucha':
@@ -2940,7 +2940,7 @@ export const nl: TextosParciales = {
       sinCancelar:
         'Het klonen kan hiervandaan niet worden onderbroken: wacht tot het klaar is (dit kan enkele minuten duren).',
       sinGit:
-        'Git is niet geïnstalleerd. Installeer Git (git-scm.com) en open dit dialoogvenster opnieuw.',
+        'Git is niet geïnstalleerd. Installeer het met de knop (winget, alleen voor uw gebruiker): het wordt gevonden zonder dit venster te sluiten.',
     },
     github: {
       estadoGh: (usuario?: string) =>

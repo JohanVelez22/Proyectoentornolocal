@@ -22,7 +22,7 @@ import {
   esClaveCorta,
   type OpcionesBusqueda,
   ErrorWolf,
-  URL_BASE_OMNIROUTE,
+  urlBaseLocalIa,
   IDS_REVISION,
   type IdRevision,
   TIPOS_AVISO,
@@ -1700,8 +1700,20 @@ const TABLA: Record<RutaIpc, Manejador> = {
   'ia.sugeridos': (n) => n.modelosSugeridos(),
   // LM Studio: solo lectura de su lista de modelos (127.0.0.1:1234) y alta como proveedor local.
   'ia.lmStudioEstado': (n) => n.estadoLmStudio(),
+  // Servidor de LM Studio SOLO en 127.0.0.1 (`lms … --bind 127.0.0.1`); exige confirmado === true.
+  'ia.lmStudioIniciarServidor': (n, _s, confirmacion) =>
+    n.iniciarServidorLmStudio(confirmado(confirmacion)),
+  // Puerto y arranque automático de LM Studio y OmniRoute: el núcleo valida id, rango y uso.
+  'ia.localesIa': (n) => n.localesIa(),
+  'ia.cambiarPuertoLocalIa': (n, _s, id, puerto) =>
+    n.cambiarPuertoLocalIa(unoDe(id, ['lmstudio', 'omniroute'] as const, 'id'), puerto),
+  'ia.autoIniciarLocalIa': (n, _s, id, valor) => {
+    if (typeof valor !== 'boolean') throw new Error('Argumento no válido: valor');
+    return n.autoIniciarLocalIa(unoDe(id, ['lmstudio', 'omniroute'] as const, 'id'), valor);
+  },
   'ia.lmStudioProveedor': async (n, s) => {
-    const r = await n.ia.proveedorLmStudio();
+    // El proveedor apunta al puerto configurado de LM Studio (siempre 127.0.0.1).
+    const r = await n.ia.proveedorLmStudio(urlBaseLocalIa((await n.localesIa()).lmstudio.puerto));
     // Una clave que quedó de un borrado a medias nunca se reutiliza para el proveedor nuevo.
     if (r.creado && s.secretos.hay(`ia:${r.proveedor.id}`)) {
       await s.secretos.borrar(`ia:${r.proveedor.id}`);
@@ -1710,6 +1722,9 @@ const TABLA: Record<RutaIpc, Manejador> = {
   },
   // Mira el npm global, el puerto 20128 del bucle local y el proceso que arrancó WolfCore Dev.
   'ia.detectarOmniRoute': (n) => n.detectarOmniRoute(),
+  // Instalar (npm global con el Node propio): el núcleo exige `confirmado === true`.
+  'ia.instalarOmniRoute': (n, _s, confirmacion) =>
+    n.instalarOmniRoute({ confirmado: confirmacion === true }),
   // Arranque y parada solo del proceso propio; el núcleo exige `confirmado === true`.
   'ia.iniciarOmniRoute': (n, _s, confirmado) =>
     n.iniciarOmniRoute({ confirmado: confirmado === true }),
@@ -1722,13 +1737,12 @@ const TABLA: Record<RutaIpc, Manejador> = {
   'ia.usarClaveOmniRoute': async (n, s, id) => {
     const p = idProveedorIa(id);
     const prov = await n.ia.proveedor(p);
-    if (
-      prov.tipo !== 'compatible' ||
-      (prov.urlBase ?? '').replace(/\/+$/, '') !== URL_BASE_OMNIROUTE
-    ) {
+    // La URL local del puerto configurado (siempre 127.0.0.1).
+    const omni = await n.detectarOmniRoute();
+    if (prov.tipo !== 'compatible' || (prov.urlBase ?? '').replace(/\/+$/, '') !== omni.urlBase) {
       throw new ErrorWolf('ia.argumento_invalido', 'Argumento no válido: id', { campo: 'id' });
     }
-    if ((await n.detectarOmniRoute()).claveWolfCore !== true) {
+    if (omni.claveWolfCore !== true) {
       throw new ErrorWolf(
         'ia.omniroute_no_gestionado',
         'Este OmniRoute no lo arrancó WolfCore Dev: use la clave que creó en su panel.',
@@ -2116,6 +2130,8 @@ const TABLA: Record<RutaIpc, Manejador> = {
   'agentes.version': (n, _s, id) => n.agentes.version(idAgente(id)),
   'agentes.instalar': (n, _s, id, confirmado) =>
     n.agentes.instalar(idAgente(id), confirmadoAgente(confirmado)),
+  // Agentes con interfaz: solo lectura (`winget list` de ids del catálogo cerrado).
+  'agentes.appsGui': (n) => n.agentesAppsGui(),
   // La clave del proveedor la pone este proceso: viaja solo al entorno de la terminal.
   'agentes.abrir': (n, s, id, sitioId, proveedorId) => {
     const a = idAgente(id);
@@ -3202,6 +3218,23 @@ const TABLA: Record<RutaIpc, Manejador> = {
       huellaDeTarea(huella),
       confirmado(confirmacion),
     ),
+  // Apps del catálogo cerrado de winget (PowerShell 7, Git, LM Studio, agentes con interfaz): el
+  // núcleo valida el id; instalar exige confirmado === true exacto.
+  'herramientas.appWingetComando': (n, _s, app, accion) =>
+    n.appWingetComando(
+      textoAcotado(app, 1, 40, 'app'),
+      accion === undefined ? 'install' : unoDe(accion, ['install', 'upgrade'] as const, 'accion'),
+    ),
+  'herramientas.appWingetEstado': (n, _s, app) =>
+    n.appWingetEstado(textoAcotado(app, 1, 40, 'app')),
+  'herramientas.appWingetInstalar': (n, _s, app, confirmacion, accion) =>
+    n.appWingetInstalar(
+      textoAcotado(app, 1, 40, 'app'),
+      confirmado(confirmacion),
+      accion === undefined ? 'install' : unoDe(accion, ['install', 'upgrade'] as const, 'accion'),
+    ),
+  'herramientas.pwsh7Estado': (n) => n.pwsh7Estado(),
+  'herramientas.pwsh7Instalar': (n, _s, confirmacion) => n.pwsh7Instalar(confirmado(confirmacion)),
   // Nerd Fonts (G1d): el id sale de una lista cerrada en el núcleo; quitar exige confirmado === true.
   'herramientas.fuentesNerdEstado': (n) => n.fuentesNerdEstado(),
   'herramientas.fuentesNerdInstalar': (n, _s, id) =>

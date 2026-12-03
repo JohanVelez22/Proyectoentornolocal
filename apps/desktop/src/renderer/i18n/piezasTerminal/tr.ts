@@ -79,6 +79,9 @@ export const piezasTerminalTr: TextosPiezasTerminal = {
     psreadline: 'Yazarken geçmişten tahminler, Tab ile menüler ve arama.',
     terminalIcons: 'PowerShell’de klasörleri listelerken dosya türüne göre simgeler ve renkler.',
     psfzf: 'fzf’yi PowerShell’e bağlar: geçmiş için Ctrl+R, dosyalar için Ctrl+T.',
+    poshGit: 'İstemde Git durumu ve git komutları için Tab tamamlama.',
+    completionPredictor:
+      'PowerShell’in kendi tamamlamasından gelen öneriler, PSReadLine listesinde (PowerShell 7.2 veya üstü).',
     zsh: 'Gelişmiş otomatik tamamlamaya sahip modern kabuk; Oh My Zsh’ın temeli.',
     ohmyzsh: 'Temalar ve eklentilerle Zsh için yapılandırma çerçevesi.',
     zshAutosuggestions: 'Geçmişinize göre komutu gri renkte önerir; → okuyla kabul edin.',
@@ -109,6 +112,10 @@ export const piezasTerminalTr: TextosPiezasTerminal = {
       'Yazarken liste hâlinde tahminler ve Tab ile menü (PSReadLine 2.2 veya üstü).',
     'ps-historial': 'Yinelenmeyen, anında kaydedilen geçmiş; oklar önceden yazılana göre arar.',
     'ps-iconos': 'PowerShell açılırken Terminal-Icons’ı yükler.',
+    'ps-git':
+      'PowerShell açılırken posh-git’i yükler (Oh My Posh kullanıyorsanız onun istemi geçerli kalır).',
+    'ps-predictor':
+      'CompletionPredictor’ı yükler ve eklenti önerilerini açar (yalnızca PowerShell 7).',
     autocompletado:
       'Zsh: tamamlama menüsü ve zsh-autosuggestions. Bash: bash-completion ve büyük/küçük harf duyarsız Tab.',
     resaltado: 'zsh-syntax-highlighting’i yükler (dosyanın sonuna eklenir).',

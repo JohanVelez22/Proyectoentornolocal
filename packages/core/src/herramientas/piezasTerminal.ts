@@ -1,4 +1,4 @@
-import { WEB_PSREADLINE } from '../plataforma/bloquesPwsh';
+import { WEB_COMPLETION_PREDICTOR, WEB_PSREADLINE } from '../plataforma/bloquesPwsh';
 import { BANDERAS_ACUERDOS_WINGET } from '../acuerdosWinget';
 
 /**
@@ -34,6 +34,8 @@ export const IDS_PIEZA = [
   'psreadline',
   'terminalIcons',
   'psfzf',
+  'poshGit',
+  'completionPredictor',
   // Personalizar terminal: Zsh y Bash
   'zsh',
   'ohmyzsh',
@@ -155,6 +157,32 @@ export const PIEZAS: Record<IdPieza, PiezaTerminal> = {
     modulo: 'PSFzf',
     paquetes: { psgallery: 'PSFzf' },
     web: 'https://github.com/kelleyma49/PSFzf',
+  }),
+  // Estado de Git en el prompt y Tab para ramas, remotos y órdenes de git (dahlbyk/posh-git).
+  poshGit: p({
+    id: 'poshGit',
+    nombre: 'posh-git',
+    categoria: 'pwsh',
+    windows: 'nativo',
+    linux: true,
+    macos: true,
+    ejecutables: [],
+    modulo: 'posh-git',
+    paquetes: { psgallery: 'posh-git' },
+    web: 'https://github.com/dahlbyk/posh-git',
+  }),
+  // Predicciones a partir del autocompletado de PowerShell (equipo de PowerShell; pide 7.2+).
+  completionPredictor: p({
+    id: 'completionPredictor',
+    nombre: 'CompletionPredictor',
+    categoria: 'pwsh',
+    windows: 'nativo',
+    linux: true,
+    macos: true,
+    ejecutables: [],
+    modulo: 'CompletionPredictor',
+    paquetes: { psgallery: 'CompletionPredictor' },
+    web: WEB_COMPLETION_PREDICTOR,
   }),
   zsh: p({
     id: 'zsh',

@@ -4,6 +4,7 @@ import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import type { EstadoOmniRoute, ProveedorIaPublico } from '../../shared/api';
 import { api } from '../api';
 import { useAccion } from '../composables/useAccion';
+import { useCronometro } from '../composables/useCronometro';
 import { textos } from '../i18n';
 import { useIa } from '../stores/ia';
 import {
@@ -13,6 +14,7 @@ import {
   URL_BASE_OMNIROUTE,
 } from '../utilidades/ia';
 import { rellenar } from '../utilidades/equipo';
+import AjustesLocalIa from './AjustesLocalIa.vue';
 import TextoLargo from './TextoLargo.vue';
 
 /**
@@ -30,6 +32,8 @@ const props = defineProps<{ proveedores: ProveedorIaPublico[] | null }>();
 const emit = defineEmits<{ plantilla: [nombre: string] }>();
 
 const t = textos.ia.guia;
+const tio = textos.instalaciones.omni;
+const tw = textos.instalaciones.winget;
 const to = textos.ia.guia.omni;
 const tt = textos.ia.tarjeta;
 const ia = useIa();
@@ -116,6 +120,20 @@ async function iniciar(): Promise<void> {
   if (!e.escuchando) await esperarArranque();
 }
 
+/** Instalar OmniRoute: comando a la vista, confirmación, progreso y «Comprobar» al terminar. */
+const confirmandoInstalar = ref(false);
+const { segundos, empezar, parar } = useCronometro();
+async function instalarOmni(): Promise<void> {
+  resultado.value = null;
+  empezar();
+  const e = await ejecutar('omniroute-instalar', () => api().ia.instalarOmniRoute(true));
+  parar();
+  if (!e) return;
+  confirmandoInstalar.value = false;
+  estado.value = e;
+  resultado.value = { ok: true, texto: tio.instalado };
+}
+
 async function detener(): Promise<void> {
   resultado.value = null;
   const e = await ejecutar('omniroute-detener', () => api().ia.detenerOmniRoute(true));
@@ -145,10 +163,12 @@ const arrancando = computed(
   () => esperando.value || ocupado('omniroute-iniciar') || estado.value?.proceso === 'iniciando',
 );
 
+/** URL del OmniRoute con el puerto configurado (siempre 127.0.0.1). */
+const urlOmni = computed(() => estado.value?.urlBase ?? URL_BASE_OMNIROUTE);
 /** El proveedor OmniRoute ya guardado (misma URL local), si existe. */
 const proveedorOmni = computed(() =>
   (props.proveedores ?? []).find(
-    (p) => p.tipo === 'compatible' && (p.urlBase ?? '').replace(/\/+$/, '') === URL_BASE_OMNIROUTE,
+    (p) => p.tipo === 'compatible' && (p.urlBase ?? '').replace(/\/+$/, '') === urlOmni.value,
   ),
 );
 const prueba = computed(() =>
@@ -186,7 +206,7 @@ async function anadirYProbar(): Promise<void> {
         id,
         tipo: 'compatible',
         nombre: 'OmniRoute',
-        urlBase: URL_BASE_OMNIROUTE,
+        urlBase: urlOmni.value,
         modelo: null,
       });
     }
@@ -250,7 +270,33 @@ async function anadirYProbar(): Promise<void> {
             </p>
             <template v-else>
               <p>{{ t.noInstalado }}</p>
-              <TextoLargo :texto="COMANDO_INSTALAR_OMNIROUTE" mono />
+              <TextoLargo :texto="estado.comandoInstalar ?? COMANDO_INSTALAR_OMNIROUTE" mono />
+              <p class="herr-tenue">{{ tio.instalarAyuda }}</p>
+              <div v-if="ocupado('omniroute-instalar')" class="acciones" role="status">
+                <NSpin size="small" />
+                <span data-testid="omniroute-instalando">{{ tw.ejecutando(segundos) }}</span>
+              </div>
+              <div v-else-if="confirmandoInstalar" class="acciones">
+                <NButton
+                  size="small"
+                  type="primary"
+                  data-testid="omniroute-instalar-confirmar"
+                  @click="instalarOmni"
+                  >{{ tw.confirmar }}</NButton
+                >
+                <NButton size="small" @click="confirmandoInstalar = false">{{
+                  textos.acciones.cancelar
+                }}</NButton>
+              </div>
+              <div v-else class="acciones">
+                <NButton
+                  size="small"
+                  type="primary"
+                  data-testid="omniroute-instalar"
+                  @click="confirmandoInstalar = true"
+                  >{{ tio.instalar }}</NButton
+                >
+              </div>
             </template>
           </li>
 
@@ -398,6 +444,9 @@ async function anadirYProbar(): Promise<void> {
         >
           {{ resultado.texto }}
         </p>
+
+        <!-- Puerto (siempre 127.0.0.1, con su clave obligatoria) y «Encender al iniciar». -->
+        <AjustesLocalIa id="omniroute" @cambio="comprobar()" />
 
         <div class="acciones">
           <!-- Con fondo, como «Usar esta plantilla»: se ve que es un botón. -->
