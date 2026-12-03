@@ -1,4 +1,5 @@
 import type { TextosParciales } from '../es';
+import { githubPl } from '../github/pl';
 import { terminalRemotaPl } from '../terminalRemota/pl';
 import { piezasTerminalPl } from '../piezasTerminal/pl';
 import { instalacionesPl } from '../instalaciones/pl';
@@ -62,6 +63,7 @@ export const plExtra: TextosParciales = {
       'Jeśli pojawi się okno zgody systemu Windows, można je anulować: nic już nie robi.',
     codigos: {
       ...terminalRemotaPl.codigos,
+      ...githubPl.codigos,
       ...piezasTerminalPl.codigos,
       ...instalacionesPl.codigos,
       'contenedores.compose_proyecto_ajeno':
@@ -1609,6 +1611,7 @@ export const plExtra: TextosParciales = {
       tipos: {
         'salud-disco': 'Powiadomienia o kondycji dysku',
         'copia-seguridad': 'Powiadomienia o kopiach zapasowych',
+        github: githubPl.tipoAviso,
       },
     },
   },
@@ -6743,6 +6746,7 @@ export const plExtra: TextosParciales = {
     integraciones: piezasTerminalPl.integraciones,
   },
   topologia: topologiaPl,
+  github: githubPl.ui,
   primerosPasos: {
     titulo: 'Kreator pierwszych kroków',
     pasoDe: (n: number, total: number) => `Krok ${n} z ${total}`,

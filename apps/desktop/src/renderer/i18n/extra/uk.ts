@@ -1,4 +1,5 @@
 import type { TextosParciales } from '../es';
+import { githubUk } from '../github/uk';
 import { terminalRemotaUk } from '../terminalRemota/uk';
 import { piezasTerminalUk } from '../piezasTerminal/uk';
 import { instalacionesUk } from '../instalaciones/uk';
@@ -62,6 +63,7 @@ export const ukExtra: TextosParciales = {
       'Якщо з’явиться вікно дозволу Windows, ви можете його скасувати: воно вже нічого не робить.',
     codigos: {
       ...terminalRemotaUk.codigos,
+      ...githubUk.codigos,
       ...piezasTerminalUk.codigos,
       ...instalacionesUk.codigos,
       'contenedores.compose_proyecto_ajeno':
@@ -1586,6 +1588,7 @@ export const ukExtra: TextosParciales = {
       tipos: {
         'salud-disco': 'Сповіщення про стан диска',
         'copia-seguridad': 'Сповіщення про резервні копії',
+        github: githubUk.tipoAviso,
       },
     },
   },
@@ -6700,6 +6703,7 @@ export const ukExtra: TextosParciales = {
     integraciones: piezasTerminalUk.integraciones,
   },
   topologia: topologiaUk,
+  github: githubUk.ui,
   primerosPasos: {
     titulo: 'Майстер перших кроків',
     pasoDe: (n: number, total: number) => `Крок ${n} з ${total}`,

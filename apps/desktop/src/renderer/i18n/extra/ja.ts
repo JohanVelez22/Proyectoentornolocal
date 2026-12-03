@@ -1,4 +1,5 @@
 import type { TextosParciales } from '../es';
+import { githubJa } from '../github/ja';
 import { terminalRemotaJa } from '../terminalRemota/ja';
 import { piezasTerminalJa } from '../piezasTerminal/ja';
 import { instalacionesJa } from '../instalaciones/ja';
@@ -52,6 +53,7 @@ export const jaExtra: TextosParciales = {
       'Windows の許可ウィンドウが表示された場合は、キャンセルしてください。もう何も実行されません。',
     codigos: {
       ...terminalRemotaJa.codigos,
+      ...githubJa.codigos,
       ...piezasTerminalJa.codigos,
       ...instalacionesJa.codigos,
       'contenedores.compose_proyecto_ajeno':
@@ -1588,6 +1590,7 @@ export const jaExtra: TextosParciales = {
       tipos: {
         'salud-disco': 'ディスクの健全性の通知',
         'copia-seguridad': 'バックアップの通知',
+        github: githubJa.tipoAviso,
       },
     },
   },
@@ -6658,6 +6661,7 @@ export const jaExtra: TextosParciales = {
     integraciones: piezasTerminalJa.integraciones,
   },
   topologia: topologiaJa,
+  github: githubJa.ui,
   primerosPasos: {
     titulo: 'はじめてのセットアップ',
     pasoDe: (n: number, total: number) => `ステップ ${n} / ${total}`,

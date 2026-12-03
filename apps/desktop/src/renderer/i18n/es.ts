@@ -2,6 +2,7 @@ import { terminalRemotaEs } from './terminalRemota/es';
 import { piezasTerminalEs } from './piezasTerminal/es';
 import { instalacionesEs } from './instalaciones/es';
 import { topologiaEs } from './topologia/es';
+import { githubEs } from './github/es';
 /** Todos los textos visibles de la interfaz. Nada en español va escrito directo en los componentes. */
 
 const plural = (n: number, uno: string, varios: string): string => `${n} ${n === 1 ? uno : varios}`;
@@ -108,6 +109,7 @@ export const es = {
     },
     codigos: {
       ...terminalRemotaEs.codigos,
+      ...githubEs.codigos,
       ...piezasTerminalEs.codigos,
       ...instalacionesEs.codigos,
       'sitios.servidor_web_invalido': 'Elija Nginx o Apache.',
@@ -2935,6 +2937,7 @@ export const es = {
         'contenedor-detenido': 'Un contenedor se detuvo',
         'salud-disco': 'Avisos de salud del disco',
         'copia-seguridad': 'Avisos de copias de seguridad',
+        github: githubEs.tipoAviso,
         'version-nueva': 'Hay una versión nueva de un servicio instalado',
       } as Record<string, string>,
       errorGuardar: 'No se pudieron guardar los avisos',
@@ -12153,6 +12156,7 @@ export const es = {
     preguntaDocumento: 'Resume este documento.',
   },
   topologia: topologiaEs,
+  github: githubEs.ui,
 };
 
 export type Textos = typeof es;

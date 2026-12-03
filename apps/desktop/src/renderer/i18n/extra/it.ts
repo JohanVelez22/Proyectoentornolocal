@@ -1,4 +1,5 @@
 import type { TextosParciales } from '../es';
+import { githubIt } from '../github/it';
 import { terminalRemotaIt } from '../terminalRemota/it';
 import { piezasTerminalIt } from '../piezasTerminal/it';
 import { instalacionesIt } from '../instalaciones/it';
@@ -56,6 +57,7 @@ export const itExtra: TextosParciales = {
       'Se compare una finestra di autorizzazione di Windows, può annullarla: non fa più nulla.',
     codigos: {
       ...terminalRemotaIt.codigos,
+      ...githubIt.codigos,
       ...piezasTerminalIt.codigos,
       ...instalacionesIt.codigos,
       'contenedores.compose_proyecto_ajeno':
@@ -1619,6 +1621,7 @@ export const itExtra: TextosParciales = {
       tipos: {
         'salud-disco': 'Avvisi sulla salute del disco',
         'copia-seguridad': 'Avvisi dei backup',
+        github: githubIt.tipoAviso,
       },
     },
   },
@@ -6748,6 +6751,7 @@ export const itExtra: TextosParciales = {
     integraciones: piezasTerminalIt.integraciones,
   },
   topologia: topologiaIt,
+  github: githubIt.ui,
   primerosPasos: {
     titulo: 'Assistente per i primi passi',
     pasoDe: (n: number, total: number) => `Passo ${n} di ${total}`,

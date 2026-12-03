@@ -1,4 +1,5 @@
 import type { TextosParciales } from '../es';
+import { githubDe } from '../github/de';
 import { terminalRemotaDe } from '../terminalRemota/de';
 import { piezasTerminalDe } from '../piezasTerminal/de';
 import { instalacionesDe } from '../instalaciones/de';
@@ -57,6 +58,7 @@ export const deExtra: TextosParciales = {
       'Falls ein Windows-Berechtigungsfenster erscheint, können Sie es abbrechen: Es bewirkt nichts mehr.',
     codigos: {
       ...terminalRemotaDe.codigos,
+      ...githubDe.codigos,
       ...piezasTerminalDe.codigos,
       ...instalacionesDe.codigos,
       'contenedores.compose_proyecto_ajeno':
@@ -1674,6 +1676,7 @@ export const deExtra: TextosParciales = {
       tipos: {
         'salud-disco': 'Hinweise zum Laufwerkzustand',
         'copia-seguridad': 'Hinweise zu Datensicherungen',
+        github: githubDe.tipoAviso,
       },
     },
   },
@@ -6880,6 +6883,7 @@ export const deExtra: TextosParciales = {
     integraciones: piezasTerminalDe.integraciones,
   },
   topologia: topologiaDe,
+  github: githubDe.ui,
   primerosPasos: {
     titulo: 'Assistent für die ersten Schritte',
     pasoDe: (n: number, total: number) => `Schritt ${n} von ${total}`,

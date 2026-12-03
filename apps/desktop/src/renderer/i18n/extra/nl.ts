@@ -1,4 +1,5 @@
 import type { TextosParciales } from '../es';
+import { githubNl } from '../github/nl';
 import { terminalRemotaNl } from '../terminalRemota/nl';
 import { piezasTerminalNl } from '../piezasTerminal/nl';
 import { instalacionesNl } from '../instalaciones/nl';
@@ -57,6 +58,7 @@ export const nlExtra: TextosParciales = {
       'Als er een Windows-toestemmingsvenster verschijnt, kunt u het annuleren: het doet niets meer.',
     codigos: {
       ...terminalRemotaNl.codigos,
+      ...githubNl.codigos,
       ...piezasTerminalNl.codigos,
       ...instalacionesNl.codigos,
       'contenedores.compose_proyecto_ajeno':
@@ -1635,6 +1637,7 @@ export const nlExtra: TextosParciales = {
       tipos: {
         'salud-disco': 'Meldingen over de schijfgezondheid',
         'copia-seguridad': 'Meldingen over back-ups',
+        github: githubNl.tipoAviso,
       },
     },
   },
@@ -6794,6 +6797,7 @@ export const nlExtra: TextosParciales = {
     integraciones: piezasTerminalNl.integraciones,
   },
   topologia: topologiaNl,
+  github: githubNl.ui,
   primerosPasos: {
     titulo: 'Assistent eerste stappen',
     pasoDe: (n: number, total: number) => `Stap ${n} van ${total}`,
