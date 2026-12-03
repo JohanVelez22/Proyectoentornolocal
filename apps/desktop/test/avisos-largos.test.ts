@@ -31,6 +31,8 @@ const CONVERTIDOS: Record<string, [string, string][]> = {
 const SE_QUEDAN_A_LA_VISTA: Record<string, string> = {
   'componentes/herramientas/MiRed.vue|t.carpetas.confirmar.uac': 'confirmación (UAC)',
   'componentes/herramientas/MiRed.vue|t.equipos.confirmar.limites': 'confirmación',
+  'componentes/herramientas/MiRed.vue|t.velocidad.nota':
+    'honestidad: el resultado no es la velocidad contratada y se aclara antes de medir, para que no se malinterprete',
   'componentes/herramientas/Wsl.vue|t.dlgUac':
     'confirmación (UAC): qué programa se ejecuta con permisos de administrador',
   'componentes/herramientas/Wsl.vue|t.virtApagada':

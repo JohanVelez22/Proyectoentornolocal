@@ -79,7 +79,8 @@ describe('diseño y uso (G1a)', () => {
       'tx.acciones.irA(tx.versiones.pestana)',
     );
     expect(fuente('componentes', 'PestanaCombos.vue')).toContain("destinoIa('nube')");
-    expect(fuente('vistas', 'Doctor.vue')).toContain("router.push({ name: 'ajustes' })");
+    // El aviso de la CA ya no cae en lo alto de Ajustes: va a la fila de la autoridad (foco).
+    expect(fuente('vistas', 'Doctor.vue')).toContain("rutaConFoco('ajustes', 'https:ca')");
     expect(fuente('vistas', 'Depuracion.vue')).toContain(
       "rutaConFoco('proyectos', `sitio:${s.id}`)",
     );

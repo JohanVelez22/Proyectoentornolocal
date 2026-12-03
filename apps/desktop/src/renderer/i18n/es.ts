@@ -5404,7 +5404,7 @@ export const es = {
       sistema: 'Su sistema',
       detectar: 'Detectar mi sistema',
       detectarAyuda:
-        'Elige automáticamente el sistema operativo de este equipo, el que está usando ahora.',
+        'Detecta el sistema operativo de este equipo, el que está usando ahora, y lo elige por usted.',
       detectado: (n: string) => `Sistema detectado: ${n}`,
       esteEquipo: 'Este equipo',
       notaWsl:
