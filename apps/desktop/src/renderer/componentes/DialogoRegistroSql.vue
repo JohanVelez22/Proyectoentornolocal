@@ -11,7 +11,7 @@ import type {
 } from '../../shared/api';
 import { api } from '../api';
 import { useAccion } from '../composables/useAccion';
-import { formatearFecha, textos } from '../i18n';
+import { formatearDecimal, formatearFecha, textos } from '../i18n';
 import { tamanoLegible } from '../utilidades/herramientas';
 import Desplegable from './Desplegable.vue';
 import EstadoVacio from './EstadoVacio.vue';
@@ -168,7 +168,11 @@ const visibles = computed(() => {
 const lenta = (f: ConsultaRegistrada): boolean =>
   f.duracionMs !== null && umbralMs.value !== null && f.duracionMs >= umbralMs.value;
 const duracion = (ms: number | null): string =>
-  ms === null ? '—' : ms >= 1000 ? `${(ms / 1000).toFixed(2)} s` : `${ms.toFixed(1)} ms`;
+  ms === null
+    ? '—'
+    : ms >= 1000
+      ? `${formatearDecimal(ms / 1000, 2)} s`
+      : `${formatearDecimal(ms, 1)} ms`;
 const hora = (f: string | null): string => {
   if (!f) return '—';
   const d = new Date(f.replace(' ', 'T') + (/[zZ]|[+-]\d\d:?\d\d$/.test(f) ? '' : 'Z'));

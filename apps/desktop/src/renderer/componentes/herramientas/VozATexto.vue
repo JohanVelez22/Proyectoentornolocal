@@ -4,7 +4,7 @@ import { NAlert, NButton, NInput, NProgress, useMessage } from 'naive-ui';
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { api } from '../../api';
 import { useAccion } from '../../composables/useAccion';
-import { textos } from '../../i18n';
+import { formatearDecimal, textos } from '../../i18n';
 import { grabarMicrofono, type GrabacionMicrofono } from '../../utilidades/audioVoz';
 import { rellenar } from '../../utilidades/equipo';
 import { nombreIdioma } from '../../utilidades/nombresIdioma';
@@ -362,7 +362,7 @@ const mmss = (s: number): string =>
         data-testid="stt-texto"
       />
       <p class="herr-tenue">
-        {{ rellenar(t.info, { segundos: resultado.segundos.toFixed(1) }) }}
+        {{ rellenar(t.info, { segundos: formatearDecimal(resultado.segundos, 1) }) }}
         <template v-if="resultado.idiomaDetectado">
           ·
           {{

@@ -19,19 +19,23 @@ export function ipPrincipal(i: InterfazConexion): string | null {
   return i.ipv4[0]?.ip ?? i.ipv6[0]?.ip ?? null;
 }
 
-/** «866,7 Mbps», «1 Gbps» (sin decimales que sobren). */
-export function velocidadTexto(bps: number): string {
+/**
+ * «866,7 Mbps», «1 Gbps» (sin decimales que sobren), con el separador decimal del idioma de la
+ * interfaz (en español se veía «1.2 Gbps»).
+ */
+export function velocidadTexto(bps: number, locale?: string): string {
   const [valor, unidad] =
     bps >= 1e9 ? [bps / 1e9, 'Gbps'] : bps >= 1e6 ? [bps / 1e6, 'Mbps'] : [bps / 1e3, 'kbps'];
   const redondo = Math.round(valor * 10) / 10;
-  return `${Number.isInteger(redondo) ? redondo : redondo.toFixed(1)} ${unidad}`;
+  const numero = redondo.toLocaleString(locale, { maximumFractionDigits: 1 });
+  return `${numero} ${unidad}`;
 }
 
 /** Velocidad de enlace: una sola si recepción y envío coinciden; si no, «↓ x · ↑ y». */
-export function enlaceTexto(i: InterfazConexion): string | null {
+export function enlaceTexto(i: InterfazConexion, locale?: string): string | null {
   const rx = i.velocidadRecepcionBps;
   const tx = i.velocidadEnvioBps;
   if (rx === null && tx === null) return null;
-  if (rx === null || tx === null || rx === tx) return velocidadTexto((rx ?? tx)!);
-  return `↓ ${velocidadTexto(rx)} · ↑ ${velocidadTexto(tx)}`;
+  if (rx === null || tx === null || rx === tx) return velocidadTexto((rx ?? tx)!, locale);
+  return `↓ ${velocidadTexto(rx, locale)} · ↑ ${velocidadTexto(tx, locale)}`;
 }

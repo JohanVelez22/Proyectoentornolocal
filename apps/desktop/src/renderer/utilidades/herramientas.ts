@@ -6,7 +6,7 @@
 import { compare as compararBcrypt, hash as hashBcrypt, truncates } from 'bcryptjs';
 import { diffLines } from 'diff';
 import MarkdownIt, { type MarkdownIt as InstanciaMarkdown, type RendererRule } from 'markdown-it';
-import { textos } from '../i18n';
+import { formatearDecimal, textos } from '../i18n';
 import { aHex, md5, type Coincidencia, type ResultadoRegex } from './herramientasTrabajo';
 
 export { aHex, buscarCoincidencias, md5, textoErrorRegex } from './herramientasTrabajo';
@@ -729,5 +729,5 @@ export function tamanoLegible(bytes: number): string {
     v /= 1024;
     i++;
   }
-  return `${i === 0 ? v : v.toFixed(1)} ${u[i]}`;
+  return `${i === 0 ? v : formatearDecimal(v, 1)} ${u[i]}`;
 }

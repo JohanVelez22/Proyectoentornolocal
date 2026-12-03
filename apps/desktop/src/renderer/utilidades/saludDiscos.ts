@@ -22,7 +22,7 @@ import {
   type MotivoVeredicto,
   type Veredicto,
 } from '@pel/core';
-import type { Textos } from '../i18n';
+import { formatearNumero, type Textos } from '../i18n';
 import { formatearTamano } from './bd';
 import { rellenar } from './equipo';
 import { unidadesConFormato } from './formatoDisco';
@@ -406,8 +406,8 @@ export function fichaDeDisco(
         vida.tipo === 'agotada'
           ? f.vidaAgotada
           : vida.tipo === 'mas'
-            ? `> ${vida.anios}`
-            : String(vida.anios),
+            ? `> ${formatearNumero(vida.anios)}`
+            : formatearNumero(vida.anios),
       disponible: true,
     });
   }

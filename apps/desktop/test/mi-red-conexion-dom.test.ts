@@ -100,7 +100,8 @@ describe('Su conexión en un DOM real', () => {
     expect(texto).toContain('2001:db8:1::20/64');
     expect(texto).toContain('fe80::a6b1:c1ff:fe11:2233');
     expect(texto).toContain('1.1.1.1');
-    expect(texto).toContain('↓ 866,7 Mbps'.replace(',', '.'));
+    // Separador decimal del idioma de la interfaz (español: coma).
+    expect(texto).toContain('↓ 866,7 Mbps');
     expect(el.querySelector('[data-testid="mi-red-conexion-asignacion"]')!.textContent).toMatch(
       /DHCP/,
     );
@@ -178,10 +179,13 @@ describe('Su conexión: cálculos y reglas', () => {
     expect(mascaraDePrefijo(0)).toBe('0.0.0.0');
     expect(ipPrincipal(WIFI)).toBe('192.168.1.20');
     expect(ipPrincipal({ ...WIFI, ipv4: [] })).toBe('2001:db8:1::20');
-    expect(velocidadTexto(1_000_000_000)).toBe('1 Gbps');
-    expect(velocidadTexto(866_700_000)).toBe('866.7 Mbps');
-    expect(enlaceTexto({ ...WIFI, velocidadEnvioBps: 866_700_000 })).toBe('866.7 Mbps');
-    expect(enlaceTexto(WIFI)).toBe('↓ 866.7 Mbps · ↑ 433.3 Mbps');
+    expect(velocidadTexto(1_000_000_000, 'en-US')).toBe('1 Gbps');
+    expect(velocidadTexto(866_700_000, 'en-US')).toBe('866.7 Mbps');
+    expect(velocidadTexto(1_200_000_000, 'es-AR')).toBe('1,2 Gbps');
+    expect(velocidadTexto(866_700_000, 'de-DE')).toBe('866,7 Mbps');
+    expect(enlaceTexto({ ...WIFI, velocidadEnvioBps: 866_700_000 }, 'en-US')).toBe('866.7 Mbps');
+    expect(enlaceTexto(WIFI, 'en-US')).toBe('↓ 866.7 Mbps · ↑ 433.3 Mbps');
+    expect(enlaceTexto(WIFI, 'es-AR')).toBe('↓ 866,7 Mbps · ↑ 433,3 Mbps');
     expect(
       enlaceTexto({ ...WIFI, velocidadRecepcionBps: null, velocidadEnvioBps: null }),
     ).toBeNull();

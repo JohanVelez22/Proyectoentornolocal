@@ -212,3 +212,15 @@ export function formatearFecha(
 export function formatearNumero(n: number, opciones?: Intl.NumberFormatOptions): string {
   return n.toLocaleString(localeIntl.value, opciones);
 }
+
+/**
+ * Número con un número fijo de decimales y el separador del idioma activo («1,5» en español,
+ * «1.5» en inglés): sustituye a `toFixed`, que siempre pone punto.
+ */
+export function formatearDecimal(n: number, decimales: number): string {
+  return formatearNumero(n, {
+    minimumFractionDigits: decimales,
+    maximumFractionDigits: decimales,
+    useGrouping: false,
+  });
+}

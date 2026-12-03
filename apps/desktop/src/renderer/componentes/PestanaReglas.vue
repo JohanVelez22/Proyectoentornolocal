@@ -10,7 +10,7 @@ import type {
 } from '../../shared/api';
 import { api } from '../api';
 import { useAccion } from '../composables/useAccion';
-import { idioma as idiomaUi, textos } from '../i18n';
+import { formatearDecimal, idioma as idiomaUi, textos } from '../i18n';
 import { useSitios } from '../stores/sitios';
 import type { NivelCalidad } from '../utilidades/calidad';
 import Desplegable from './Desplegable.vue';
@@ -71,7 +71,7 @@ const estadoDe = (a: ArchivoReglas): EstadoArchivoReglas | undefined =>
 const opcionesArchivo = computed(() =>
   ARCHIVOS.map((a) => ({ value: a, label: estadoDe(a)?.existe ? `${a} ✓` : a })),
 );
-const kb = (bytes: number): string => `${(bytes / 1024).toFixed(1)} KB`;
+const kb = (bytes: number): string => `${formatearDecimal(bytes / 1024, 1)} KB`;
 const actual = computed(() => estadoDe(archivo.value));
 const tieneBloque = computed(() => actual.value?.bloque === 'si');
 const textoArchivo = computed(() => {

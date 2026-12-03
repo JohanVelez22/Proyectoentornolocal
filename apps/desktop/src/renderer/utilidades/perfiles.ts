@@ -4,6 +4,7 @@ import type {
   ResultadoImportarPerfil,
   VistaPreviaPerfil,
 } from '../../shared/api';
+import { formatearDecimal } from '../i18n';
 
 /** Largo mínimo de la frase que cifra las bases y la CA (el núcleo lo exige igual). */
 export const MIN_FRASE = 10;
@@ -240,8 +241,8 @@ export function estadoVersion(
 /** Tamaño en MB o GB (un decimal). */
 export function tamanoLegible(bytes: number): string {
   const mb = bytes / (1024 * 1024);
-  if (mb < 1024) return `${mb < 10 ? mb.toFixed(1) : Math.round(mb)} MB`;
-  return `${(mb / 1024).toFixed(1)} GB`;
+  if (mb < 1024) return `${mb < 10 ? formatearDecimal(mb, 1) : Math.round(mb)} MB`;
+  return `${formatearDecimal(mb / 1024, 1)} GB`;
 }
 
 /** Rellena los `{parámetros}` de un texto. */

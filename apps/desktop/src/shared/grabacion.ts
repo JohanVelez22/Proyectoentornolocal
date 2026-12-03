@@ -257,7 +257,8 @@ export function formatearTiempo(segundos: number): string {
 }
 
 /** `850 KB`, `12.4 MB`, `1.2 GB`: tamaño legible en unidades binarias. */
-export function tamanoLegibleGrabacion(bytes: number): string {
+/** `locale`: separador decimal del idioma de la interfaz (sin él, punto, como en los registros). */
+export function tamanoLegibleGrabacion(bytes: number, locale?: string): string {
   const u = ['B', 'KB', 'MB', 'GB', 'TB'];
   let v = Number.isFinite(bytes) && bytes > 0 ? bytes : 0;
   let i = 0;
@@ -265,7 +266,11 @@ export function tamanoLegibleGrabacion(bytes: number): string {
     v /= 1024;
     i++;
   }
-  return `${i === 0 ? Math.round(v) : v.toFixed(1)} ${u[i]}`;
+  const n =
+    locale === undefined
+      ? v.toFixed(1)
+      : v.toLocaleString(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  return `${i === 0 ? Math.round(v) : n} ${u[i]}`;
 }
 
 /** `grabacion-20261130-141500.webm` (o `.mp4`, `.gif`). */

@@ -6,7 +6,7 @@ import {
   type EstadoGrabacion,
   type PreparacionGrabacion,
 } from '../../shared/grabacion';
-import { cambiarIdioma, textos } from '../i18n';
+import { cambiarIdioma, localeIntl, textos } from '../i18n';
 import { crearEntornoReal } from './entorno';
 import { MotorGrabacion } from './motor';
 
@@ -118,7 +118,7 @@ onBeforeUnmount(() => {
         <span v-if="restante !== null && fase !== 'grabando'" class="cuenta">{{ restante }}</span>
         <span v-else class="tiempo">{{ formatearTiempo(tiempo) }}</span>
         <span v-if="estado && estado.bytes > 0" class="peso">{{
-          tamanoLegibleGrabacion(estado.bytes)
+          tamanoLegibleGrabacion(estado.bytes, localeIntl)
         }}</span>
       </div>
       <div class="detalle" :title="origenTexto">

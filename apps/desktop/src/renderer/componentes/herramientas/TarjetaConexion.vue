@@ -118,8 +118,8 @@ const asignacion = (i: InterfazConexion): string | null => {
           >{{ t.tipos[enUso.tipo] }}</NTag
         >
         <strong class="dato">{{ enUso.nombre }}</strong>
-        <span v-if="enlaceTexto(enUso)" class="herr-tenue">
-          {{ t.velocidad }}: <span class="mono">{{ enlaceTexto(enUso) }}</span>
+        <span v-if="enlaceTexto(enUso, localeIntl)" class="herr-tenue">
+          {{ t.velocidad }}: <span class="mono">{{ enlaceTexto(enUso, localeIntl) }}</span>
         </span>
       </div>
 

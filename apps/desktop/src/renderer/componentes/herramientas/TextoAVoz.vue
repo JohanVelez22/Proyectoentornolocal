@@ -4,7 +4,7 @@ import { NButton, NInput, NSlider, useMessage } from 'naive-ui';
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { api } from '../../api';
 import { useAccion } from '../../composables/useAccion';
-import { textos } from '../../i18n';
+import { formatearDecimal, textos } from '../../i18n';
 import { reproducirWav, type Reproduccion } from '../../utilidades/audioVoz';
 import { nivelVoz } from '../../utilidades/calidad';
 import { rellenar } from '../../utilidades/equipo';
@@ -259,7 +259,9 @@ onBeforeUnmount(() => {
       </p>
 
       <label class="velocidad">
-        <span class="herr-etiqueta">{{ rellenar(t.velocidad, { v: velocidad.toFixed(2) }) }}</span>
+        <span class="herr-etiqueta">{{
+          rellenar(t.velocidad, { v: formatearDecimal(velocidad, 2) })
+        }}</span>
         <NSlider v-model:value="velocidad" :min="0.5" :max="2" :step="0.05" :tooltip="false" />
       </label>
 
@@ -282,7 +284,7 @@ onBeforeUnmount(() => {
         }}</NButton>
       </div>
       <p v-if="ultimo" class="herr-tenue">
-        {{ rellenar(t.duracion, { segundos: ultimo.segundos.toFixed(1) }) }}
+        {{ rellenar(t.duracion, { segundos: formatearDecimal(ultimo.segundos, 1) }) }}
       </p>
     </template>
 

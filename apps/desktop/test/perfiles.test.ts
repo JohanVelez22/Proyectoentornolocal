@@ -326,10 +326,10 @@ describe('perfiles (D27): textos de la vista previa', () => {
     expect(v({ disponible: false })).toBe('pendienteFuera');
   });
 
-  it('tamaños y parámetros', () => {
-    expect(tamanoLegible(512 * 1024)).toBe('0.5 MB');
+  it('tamaños (con el separador decimal del idioma: coma en español) y parámetros', () => {
+    expect(tamanoLegible(512 * 1024)).toBe('0,5 MB');
     expect(tamanoLegible(40 * 1024 * 1024)).toBe('40 MB');
-    expect(tamanoLegible(3 * 1024 * 1024 * 1024)).toBe('3.0 GB');
+    expect(tamanoLegible(3 * 1024 * 1024 * 1024)).toBe('3,0 GB');
     expect(rellenar('base {base} ({instancia})', { base: 'a' })).toBe('base a ({instancia})');
   });
 });

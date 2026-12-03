@@ -17,7 +17,7 @@ import { api } from '../../api';
 import Desplegable from '../Desplegable.vue';
 import RetosCodigo from './RetosCodigo.vue';
 import { useAccion } from '../../composables/useAccion';
-import { textos } from '../../i18n';
+import { formatearDecimal, textos } from '../../i18n';
 import { router } from '../../router';
 import { extensionesBase, lenguajeDe, temaEditor } from '../../utilidades/editorCm';
 import {
@@ -237,7 +237,7 @@ const fin = computed(() => {
   if (r.codigo === null && r.senal) return rellenar(t.senal, { senal: r.senal });
   return null;
 });
-const segundos = (ms: number): string => `${(ms / 1000).toFixed(2)} s`;
+const segundos = (ms: number): string => `${formatearDecimal(ms / 1000, 2)} s`;
 
 watch(oscuro, (v) => {
   vista.value?.dispatch({ effects: compTema.reconfigure(temaEditor(v)) });

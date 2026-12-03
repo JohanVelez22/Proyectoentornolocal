@@ -1,4 +1,5 @@
 import { nombreDeRuta } from '@pel/core';
+import { localeIntl } from '../i18n';
 import type {
   EstadoServicio,
   FormatoRespaldo,
@@ -114,7 +115,11 @@ export function formatearTamano(bytes: number): string {
     v /= 1024;
     i++;
   }
-  const texto = i === 0 || v >= 100 ? String(Math.round(v)) : v.toFixed(1).replace('.', ',');
+  // Separador decimal del idioma de la interfaz (antes siempre coma, también en inglés).
+  const texto =
+    i === 0 || v >= 100
+      ? String(Math.round(v))
+      : v.toLocaleString(localeIntl.value, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
   return `${texto} ${unidades[i]}`;
 }
 
