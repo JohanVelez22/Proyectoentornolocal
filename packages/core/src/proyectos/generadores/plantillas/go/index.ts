@@ -43,7 +43,8 @@ export function archivosGo(o: { nombre: string }): Record<string, string> {
       '}',
       '',
     ].join('\n'),
-    '.gitignore': ['*.exe', '.env', ''].join('\n'),
+    // `go build -o bin/` deja ahí el ejecutable.
+    '.gitignore': ['/bin/', '.env', ''].join('\n'),
     'README.md': [
       `# ${titulo}`,
       '',
