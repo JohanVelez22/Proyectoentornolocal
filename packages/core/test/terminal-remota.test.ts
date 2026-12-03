@@ -135,19 +135,36 @@ interface ServidorSsh {
   cerrar(): Promise<void>;
 }
 
-const claveCliente = utils.generateKeyPairSync('ed25519', {
+/**
+ * `ssh2` (keygen.js) quita los ceros iniciales de la clave pública ed25519: si el par aleatorio
+ * empieza por 0x00 (1 de cada 256) la clave sale con 31 bytes y `parseKey` la rechaza
+ * («Malformed OpenSSH public key»). Se genera de nuevo hasta que la pública sea válida.
+ */
+function parEd25519(
+  opciones?: Parameters<typeof utils.generateKeyPairSync>[1],
+): ReturnType<typeof utils.generateKeyPairSync> {
+  for (let i = 0; i < 20; i++) {
+    const par = opciones
+      ? utils.generateKeyPairSync('ed25519', opciones as never)
+      : utils.generateKeyPairSync('ed25519');
+    if (!(utils.parseKey(par.public) instanceof Error)) return par;
+  }
+  throw new Error('No se pudo generar una clave ed25519 válida');
+}
+
+const claveCliente = parEd25519({
   passphrase: 'frase-correcta',
   cipher: 'aes256-cbc',
   rounds: 16,
 });
-const clienteSinFrase = utils.generateKeyPairSync('ed25519');
+const clienteSinFrase = parEd25519();
 
 function igual(a: Buffer, b: Buffer): boolean {
   return a.length === b.length && timingSafeEqual(a, b);
 }
 
 async function servidorSsh(): Promise<ServidorSsh> {
-  const host = utils.generateKeyPairSync('ed25519');
+  const host = parEd25519();
   const pubHost = utils.parseKey(host.public);
   if (pubHost instanceof Error) throw pubHost;
   const huella = huellaSha256((Array.isArray(pubHost) ? pubHost[0] : pubHost).getPublicSSH());
