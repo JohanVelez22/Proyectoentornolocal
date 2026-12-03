@@ -483,3 +483,14 @@ p.wc-descripcion-vista:not(.wc-cabecera-vista *) {
 .n-popover-shared .n-popover-shared {
   border: 0;
 }
+
+/*
+ * Cambio de tema (ronda usuario): mientras dura, ninguna transición. Así los componentes de Naive
+ * (que animan su color) y los estilos propios cambian en el mismo fotograma, sin letras que llegan
+ * tarde. App.vue pone y quita la clase.
+ */
+html.cambiando-tema *,
+html.cambiando-tema *::before,
+html.cambiando-tema *::after {
+  transition: none !important;
+}

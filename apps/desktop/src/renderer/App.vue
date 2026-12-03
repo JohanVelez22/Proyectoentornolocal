@@ -52,7 +52,7 @@ import {
   elGR,
   zhCN,
 } from 'naive-ui';
-import { computed, provide, ref, watchEffect } from 'vue';
+import { computed, provide, ref, watch, watchEffect } from 'vue';
 import Marco from './componentes/Marco.vue';
 import { idioma, textos } from './i18n';
 import { usePreferencias } from './stores/preferencias';
@@ -119,6 +119,26 @@ const locale = computed(() => {
   };
 });
 const dateLocale = computed(() => LOCALES_NAIVE[idioma.value][1]);
+
+/**
+ * Cambio de tema sin desfases (ronda usuario: «algunas letras se demoran en cambiar de color»):
+ * los componentes de Naive animan su color 0,3 s y los estilos propios cambian al instante, así que
+ * unas letras llegaban tarde. Mientras se aplica el tema, `html.cambiando-tema` apaga TODAS las
+ * transiciones y todo cambia en el mismo fotograma; dos fotogramas después vuelven.
+ */
+let finCambioTema = 0;
+watch(
+  [temaId, () => preferencias.acento, cristal],
+  () => {
+    const html = document.documentElement;
+    html.classList.add('cambiando-tema');
+    cancelAnimationFrame(finCambioTema);
+    finCambioTema = requestAnimationFrame(() => {
+      finCambioTema = requestAnimationFrame(() => html.classList.remove('cambiando-tema'));
+    });
+  },
+  { flush: 'pre' },
+);
 
 // El tema y el acento también llegan a los estilos propios (superficies, textos de estado, bordes,
 // el editor de código y el logo) por variables CSS en <html>: cambiar de tema no recarga nada.
