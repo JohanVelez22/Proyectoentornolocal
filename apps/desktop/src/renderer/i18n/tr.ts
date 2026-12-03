@@ -118,6 +118,16 @@ export const tr: TextosParciales = {
       'servicios.desconocido': 'Bilinmeyen hizmet: {id}.',
       'servicios.no_instalado': '{nombre} yüklü değil. Hizmetler bölümünden yükleyin.',
       'servicios.puerto_invalido': 'Bağlantı noktası 1024 ile 65535 arasında bir sayı olmalıdır.',
+      'servicios.puerto_web_rango':
+        'Bağlantı noktası 80, 443 veya 1024 ile 65535 arasında bir sayı olmalıdır.',
+      'servicios.puerto_privilegiado':
+        'Bu sistemde {puerto} numaralı bağlantı noktası yönetici izni gerektirir ve WolfCore Dev bunu istemez. {alternativo} noktasını kullanın.',
+      'servicios.puerto_web_repetido': 'HTTP ve HTTPS bağlantı noktaları aynı olamaz.',
+      'servicios.puerto_reservado_web':
+        '{puerto} numaralı bağlantı noktası sistem tarafından ayrılmış: başka birini seçin.',
+      'arranque.servicio_invalido': '“{id}” hizmeti otomatik başlatmayı desteklemiyor.',
+      'arranque.proceso_no_existe': '“{id}” işlemi artık yok.',
+      'arranque.grupo_no_existe': '“{id}” başlangıç grubu artık yok.',
       'servicios.puerto_asignado': '{puerto} bağlantı noktası zaten {otro} için ayrılmış.',
       'servicios.puerto_ocupado':
         '{puerto} bağlantı noktasını {nombre} (PID {pid}) kullanıyor. Kapatın veya başka bir bağlantı noktası seçin.',

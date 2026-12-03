@@ -119,6 +119,15 @@ export const ja: TextosParciales = {
       'servicios.no_instalado':
         '{nombre} はインストールされていません。「サービス」からインストールしてください。',
       'servicios.puerto_invalido': 'ポートは 1024 から 65535 の間の数値である必要があります。',
+      'servicios.puerto_web_rango': 'ポートは 80、443、または 1024～65535 の数値にしてください。',
+      'servicios.puerto_privilegiado':
+        'このシステムではポート {puerto} に管理者権限が必要ですが、WolfCore Dev は権限を要求しません。{alternativo} をお使いください。',
+      'servicios.puerto_web_repetido': 'HTTP と HTTPS のポートを同じにすることはできません。',
+      'servicios.puerto_reservado_web':
+        'ポート {puerto} はシステムに予約されています。別のポートを選んでください。',
+      'arranque.servicio_invalido': 'サービス「{id}」は自動起動に対応していません。',
+      'arranque.proceso_no_existe': 'プロセス「{id}」はもう存在しません。',
+      'arranque.grupo_no_existe': '起動グループ「{id}」はもう存在しません。',
       'servicios.puerto_asignado': 'ポート {puerto} はすでに {otro} に割り当てられています。',
       'servicios.puerto_ocupado':
         'ポート {puerto} は {nombre}（PID {pid}）が使用しています。プロセスを終了するか別のポートを選択してください。',

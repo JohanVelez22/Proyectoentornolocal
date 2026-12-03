@@ -124,6 +124,15 @@ export const pl: TextosParciales = {
       'servicios.no_instalado':
         'Usługa {nombre} nie jest zainstalowana. Należy ją zainstalować w sekcji Usługi.',
       'servicios.puerto_invalido': 'Port musi być liczbą z zakresu od 1024 do 65535.',
+      'servicios.puerto_web_rango': 'Port musi mieć wartość 80, 443 lub liczbę od 1024 do 65535.',
+      'servicios.puerto_privilegiado':
+        'Port {puerto} wymaga w tym systemie uprawnień administratora, a WolfCore Dev ich nie żąda. Użyj portu {alternativo}.',
+      'servicios.puerto_web_repetido': 'Port HTTP i port HTTPS nie mogą być takie same.',
+      'servicios.puerto_reservado_web':
+        'Port {puerto} jest zarezerwowany przez system: wybierz inny.',
+      'arranque.servicio_invalido': 'Usługa „{id}” nie obsługuje automatycznego uruchamiania.',
+      'arranque.proceso_no_existe': 'Proces „{id}” już nie istnieje.',
+      'arranque.grupo_no_existe': 'Grupa startowa „{id}” już nie istnieje.',
       'servicios.puerto_asignado': 'Port {puerto} jest już przypisany do {otro}.',
       'servicios.puerto_ocupado':
         'Port {puerto} jest używany przez {nombre} (PID {pid}). Należy zamknąć ten proces lub wybrać inny port.',

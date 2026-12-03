@@ -433,6 +433,15 @@ export const en: Textos = {
       'servicios.desconocido': 'Unknown service: {id}.',
       'servicios.no_instalado': '{nombre} is not installed. Install it from Services.',
       'servicios.puerto_invalido': 'The port must be a number between 1024 and 65535.',
+      'servicios.puerto_web_rango': 'The port must be 80, 443 or a number between 1024 and 65535.',
+      'servicios.puerto_privilegiado':
+        'Port {puerto} needs administrator permissions on this system and WolfCore Dev does not ask for them. Use {alternativo}.',
+      'servicios.puerto_web_repetido': 'The HTTP and HTTPS ports cannot be the same.',
+      'servicios.puerto_reservado_web':
+        'Port {puerto} is reserved by the system: choose another one.',
+      'arranque.servicio_invalido': 'The service “{id}” does not support starting automatically.',
+      'arranque.proceso_no_existe': 'The process “{id}” no longer exists.',
+      'arranque.grupo_no_existe': 'The startup group “{id}” no longer exists.',
       'servicios.puerto_asignado': 'Port {puerto} is already assigned to {otro}.',
       'servicios.puerto_ocupado':
         'Port {puerto} is used by {nombre} (PID {pid}). Close it or choose another port.',
@@ -6378,8 +6387,10 @@ export const en: Textos = {
         },
         sinAdmin: {
           titulo: 'Some data is only visible to an administrator',
-          texto: 'Windows gives temperature, power-on hours and read errors only to a program with administrator permissions. That is why “Performance” and other data show as “Not available”. It is not a disk fault.',
-          conocido: 'Without those permissions you can still see: model, type, connection, size, partitions and health status (above).',
+          texto:
+            'Windows gives temperature, power-on hours and read errors only to a program with administrator permissions. That is why “Performance” and other data show as “Not available”. It is not a disk fault.',
+          conocido:
+            'Without those permissions you can still see: model, type, connection, size, partitions and health status (above).',
         },
         leidoAdmin: 'Data read with administrator permissions.',
         requiereAdminAviso:

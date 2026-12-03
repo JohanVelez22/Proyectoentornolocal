@@ -116,6 +116,14 @@ export const hi: TextosParciales = {
       'servicios.desconocido': 'अज्ञात सेवा: {id}।',
       'servicios.no_instalado': '{nombre} इंस्टॉल नहीं है। इसे सेवाएँ से इंस्टॉल करें।',
       'servicios.puerto_invalido': 'पोर्ट 1024 और 65535 के बीच की एक संख्या होनी चाहिए।',
+      'servicios.puerto_web_rango': 'पोर्ट 80, 443 या 1024 से 65535 के बीच की संख्या होना चाहिए।',
+      'servicios.puerto_privilegiado':
+        'इस सिस्टम में पोर्ट {puerto} के लिए व्यवस्थापक अनुमति चाहिए और WolfCore Dev उसे नहीं माँगता। {alternativo} का उपयोग करें।',
+      'servicios.puerto_web_repetido': 'HTTP और HTTPS पोर्ट एक जैसे नहीं हो सकते।',
+      'servicios.puerto_reservado_web': 'पोर्ट {puerto} सिस्टम द्वारा आरक्षित है: कोई दूसरा चुनें।',
+      'arranque.servicio_invalido': 'सेवा «{id}» स्वचालित शुरुआत का समर्थन नहीं करती।',
+      'arranque.proceso_no_existe': 'प्रक्रिया «{id}» अब मौजूद नहीं है।',
+      'arranque.grupo_no_existe': 'स्टार्टअप समूह «{id}» अब मौजूद नहीं है।',
       'servicios.puerto_asignado': 'पोर्ट {puerto} पहले से {otro} को आवंटित है।',
       'servicios.puerto_ocupado':
         'पोर्ट {puerto} का उपयोग {nombre} (PID {pid}) द्वारा किया जा रहा है। इसे बंद करें या दूसरा पोर्ट चुनें।',

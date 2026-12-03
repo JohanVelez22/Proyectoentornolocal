@@ -118,6 +118,17 @@ export const it: TextosParciales = {
       'servicios.desconocido': 'Servizio sconosciuto: {id}.',
       'servicios.no_instalado': '{nombre} non è installato. Lo installi da Servizi.',
       'servicios.puerto_invalido': 'La porta deve essere un numero compreso tra 1024 e 65535.',
+      'servicios.puerto_web_rango':
+        'La porta deve essere 80, 443 o un numero compreso tra 1024 e 65535.',
+      'servicios.puerto_privilegiado':
+        'La porta {puerto} richiede permessi di amministratore su questo sistema e WolfCore Dev non li richiede. Usi la {alternativo}.',
+      'servicios.puerto_web_repetido':
+        'La porta HTTP e la porta HTTPS non possono essere la stessa.',
+      'servicios.puerto_reservado_web':
+        'La porta {puerto} è riservata dal sistema: ne scelga un’altra.',
+      'arranque.servicio_invalido': 'Il servizio «{id}» non supporta l’avvio automatico.',
+      'arranque.proceso_no_existe': 'Il processo «{id}» non esiste più.',
+      'arranque.grupo_no_existe': 'Il gruppo di avvio «{id}» non esiste più.',
       'servicios.puerto_asignado': 'La porta {puerto} è già assegnata a {otro}.',
       'servicios.puerto_ocupado':
         "La porta {puerto} è utilizzata da {nombre} (PID {pid}). Lo chiuda o scelga un'altra porta.",

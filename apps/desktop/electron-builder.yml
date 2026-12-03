@@ -235,6 +235,18 @@ extraResources:
     to: icono.ico
   - from: resources/icono-bandeja.png
     to: icono-bandeja.png
+  - from: resources/bandeja-apagado.ico
+    to: bandeja-apagado.ico
+  - from: resources/bandeja-apagado.png
+    to: bandeja-apagado.png
+  - from: resources/bandeja-encendido.ico
+    to: bandeja-encendido.ico
+  - from: resources/bandeja-encendido.png
+    to: bandeja-encendido.png
+  - from: resources/bandeja-error.ico
+    to: bandeja-error.ico
+  - from: resources/bandeja-error.png
+    to: bandeja-error.png
 # Actualizaciones (F3): releases de GitHub del repositorio PÚBLICO de instaladores (sin código; es la constante
 # `REPO_PUBLICO_RELEASES` de src/main/repoPublico.ts, una prueba vigila que coincidan). electron-builder genera
 # latest.yml (con el sha512 del instalador) y app-update.yml. `npm run dist` NO publica nada:

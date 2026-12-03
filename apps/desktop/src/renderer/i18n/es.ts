@@ -436,6 +436,15 @@ export const es = {
       'servicios.desconocido': 'Servicio desconocido: {id}.',
       'servicios.no_instalado': '{nombre} no está instalado. Instálelo desde Servicios.',
       'servicios.puerto_invalido': 'El puerto debe ser un número entre 1024 y 65535.',
+      'servicios.puerto_web_rango': 'El puerto debe ser 80, 443 o un número entre 1024 y 65535.',
+      'servicios.puerto_privilegiado':
+        'El puerto {puerto} necesita permisos de administrador en este sistema y WolfCore Dev no los pide. Use el {alternativo}.',
+      'servicios.puerto_web_repetido': 'El puerto HTTP y el HTTPS no pueden ser el mismo.',
+      'servicios.puerto_reservado_web':
+        'El puerto {puerto} está reservado por el sistema: elija otro.',
+      'arranque.servicio_invalido': 'El servicio «{id}» no admite el arranque automático.',
+      'arranque.proceso_no_existe': 'El proceso «{id}» ya no existe.',
+      'arranque.grupo_no_existe': 'El grupo de arranque «{id}» ya no existe.',
       'servicios.puerto_asignado': 'El puerto {puerto} ya está asignado a {otro}.',
       'servicios.puerto_ocupado':
         'El puerto {puerto} lo usa {nombre} (PID {pid}). Ciérrelo o elija otro puerto.',
@@ -6429,8 +6438,10 @@ export const es = {
         },
         sinAdmin: {
           titulo: 'Faltan datos que solo ve un administrador',
-          texto: 'Windows entrega la temperatura, las horas de uso y los errores de lectura únicamente a un programa con permisos de administrador. Por eso «Rendimiento» y otros datos aparecen como «No disponible». No es un fallo del disco.',
-          conocido: 'Sin esos permisos sí se conoce: modelo, tipo, conexión, tamaño, particiones y estado de salud (arriba).',
+          texto:
+            'Windows entrega la temperatura, las horas de uso y los errores de lectura únicamente a un programa con permisos de administrador. Por eso «Rendimiento» y otros datos aparecen como «No disponible». No es un fallo del disco.',
+          conocido:
+            'Sin esos permisos sí se conoce: modelo, tipo, conexión, tamaño, particiones y estado de salud (arriba).',
         },
         leidoAdmin: 'Datos leídos con permisos de administrador.',
         requiereAdminAviso:

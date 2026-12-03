@@ -120,6 +120,14 @@ export const uk: TextosParciales = {
       'servicios.desconocido': 'Невідома служба: {id}.',
       'servicios.no_instalado': '{nombre} не встановлено. Встановіть її в розділі «Служби».',
       'servicios.puerto_invalido': 'Порт має бути числом від 1024 до 65535.',
+      'servicios.puerto_web_rango': 'Порт має бути 80, 443 або числом від 1024 до 65535.',
+      'servicios.puerto_privilegiado':
+        'Порту {puerto} у цій системі потрібні права адміністратора, а WolfCore Dev їх не запитує. Використайте {alternativo}.',
+      'servicios.puerto_web_repetido': 'Порти HTTP і HTTPS не можуть збігатися.',
+      'servicios.puerto_reservado_web': 'Порт {puerto} зарезервовано системою: виберіть інший.',
+      'arranque.servicio_invalido': 'Служба «{id}» не підтримує автозапуск.',
+      'arranque.proceso_no_existe': 'Процесу «{id}» більше немає.',
+      'arranque.grupo_no_existe': 'Групи запуску «{id}» більше немає.',
       'servicios.puerto_asignado': 'Порт {puerto} уже призначено для {otro}.',
       'servicios.puerto_ocupado':
         'Порт {puerto} використовується процесом {nombre} (PID {pid}). Закрийте його або виберіть інший порт.',

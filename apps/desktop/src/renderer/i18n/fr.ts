@@ -461,6 +461,18 @@ export const fr: Textos = {
       'servicios.desconocido': 'Service inconnu : {id}.',
       'servicios.no_instalado': '{nombre} n’est pas installé. Installez-le depuis Services.',
       'servicios.puerto_invalido': 'Le port doit être un nombre entre 1024 et 65535.',
+      'servicios.puerto_web_rango':
+        'Le port doit être 80, 443 ou un nombre compris entre 1024 et 65535.',
+      'servicios.puerto_privilegiado':
+        'Le port {puerto} exige des droits d’administrateur sur ce système et WolfCore Dev ne les demande pas. Utilisez le {alternativo}.',
+      'servicios.puerto_web_repetido':
+        'Le port HTTP et le port HTTPS ne peuvent pas être identiques.',
+      'servicios.puerto_reservado_web':
+        'Le port {puerto} est réservé par le système : choisissez-en un autre.',
+      'arranque.servicio_invalido':
+        'Le service « {id} » ne prend pas en charge le démarrage automatique.',
+      'arranque.proceso_no_existe': 'Le processus « {id} » n’existe plus.',
+      'arranque.grupo_no_existe': 'Le groupe de démarrage « {id} » n’existe plus.',
       'servicios.puerto_asignado': 'Le port {puerto} est déjà attribué à {otro}.',
       'servicios.puerto_ocupado':
         'Le port {puerto} est utilisé par {nombre} (PID {pid}). Fermez-le ou choisissez un autre port.',
@@ -6597,8 +6609,10 @@ export const fr: Textos = {
         },
         sinAdmin: {
           titulo: 'Certaines données ne sont visibles que par un administrateur',
-          texto: 'Windows ne fournit la température, les heures de fonctionnement et les erreurs de lecture qu’à un programme disposant des droits d’administrateur. C’est pourquoi « Performances » et d’autres données apparaissent comme « Non disponible ». Ce n’est pas une panne du disque.',
-          conocido: 'Sans ces droits, vous voyez tout de même : modèle, type, connexion, taille, partitions et état de santé (ci-dessus).',
+          texto:
+            'Windows ne fournit la température, les heures de fonctionnement et les erreurs de lecture qu’à un programme disposant des droits d’administrateur. C’est pourquoi « Performances » et d’autres données apparaissent comme « Non disponible ». Ce n’est pas une panne du disque.',
+          conocido:
+            'Sans ces droits, vous voyez tout de même : modèle, type, connexion, taille, partitions et état de santé (ci-dessus).',
         },
         leidoAdmin: 'Données lues avec les droits d’administrateur.',
         requiereAdminAviso:

@@ -35,7 +35,16 @@ import {
 import type { ApiSistema } from '../shared/api';
 import { Notificador } from './notificaciones';
 import { textoAviso } from '../shared/textosAvisos';
-import { crearBandeja, menuBandeja, type AccionesBandeja, type WorkspaceBandeja } from './bandeja';
+import {
+  actualizarEstadoBandeja,
+  crearBandeja,
+  menuBandeja,
+  type AccionesBandeja,
+  type IconosBandeja,
+  type WorkspaceBandeja,
+} from './bandeja';
+import { archivoIconoBandeja, resumirBandeja, type EstadoBandeja } from './bandejaEstado';
+import { abrirEnBandejaPorArgs, crearArranqueSistema } from './arranqueSistema';
 import { crearConfirmarCli } from './confirmarCli';
 import { idiomaDeLocale, textosMain } from './textos';
 import { programarDoctorAlIniciar } from './doctorInicio';
@@ -114,10 +123,15 @@ let workspacesBandeja: WorkspaceBandeja[] = [];
 const carpetaRecursos = app.isPackaged ? process.resourcesPath : join(__dirname, '../../resources');
 // En Windows el .ico multitamaño da la ventana y la bandeja nítidas en cualquier escala.
 const rutaIcono = join(carpetaRecursos, process.platform === 'win32' ? 'icono.ico' : 'icono.png');
-const rutaIconoBandeja = join(
-  carpetaRecursos,
-  process.platform === 'win32' ? 'icono.ico' : 'icono-bandeja.png',
-);
+/** Iconos de la bandeja por estado: gris (todo detenido), marca con punto verde y rojo (error). */
+const iconosBandeja: IconosBandeja = {
+  apagado: join(carpetaRecursos, archivoIconoBandeja('apagado', process.platform)),
+  encendido: join(carpetaRecursos, archivoIconoBandeja('encendido', process.platform)),
+  error: join(carpetaRecursos, archivoIconoBandeja('error', process.platform)),
+};
+/** Estado de cada servicio (por id), para el icono y el texto de la bandeja. */
+const estadosServicioBandeja = new Map<string, string>();
+let estadoIconoBandeja: EstadoBandeja | null = null;
 
 const sistema: ApiSistema = {
   async elegirCarpeta() {
@@ -206,8 +220,11 @@ function aplicarPreferencias(p: PreferenciasUi): void {
   aplicarTema(p.tema);
   const cambio = p.idioma !== idioma;
   idioma = p.idioma;
-  if (cambio && bandeja && accionesBandeja)
+  if (cambio && bandeja && accionesBandeja) {
     menuBandeja(bandeja, accionesBandeja, textosMain(idioma), workspacesBandeja);
+    // El texto del icono también va en el idioma elegido.
+    programarMenuBandeja();
+  }
 }
 
 /** Ventana de presentación del arranque (null si no hay o ya terminó). */
@@ -239,6 +256,15 @@ async function refrescarMenuBandeja(): Promise<void> {
   }
   if (bandeja && !bandeja.isDestroyed() && accionesBandeja) {
     menuBandeja(bandeja, accionesBandeja, textosMain(idioma), workspacesBandeja);
+    const resumen = resumirBandeja(estadosServicioBandeja.values());
+    actualizarEstadoBandeja(
+      bandeja,
+      iconosBandeja,
+      resumen,
+      textosMain(idioma),
+      estadoIconoBandeja,
+    );
+    estadoIconoBandeja = resumen.estado;
   }
 }
 
@@ -469,7 +495,8 @@ if (errorCarpetaDatos !== null) {
   app.on('second-instance', (_e, argv) => {
     const orden = ordenDeArgs(argv);
     if (orden) void ordenes.ejecutar(orden);
-    else mostrarVentana();
+    // Un segundo inicio con el equipo (`--en-bandeja`) no saca la ventana de donde esté.
+    else if (!abrirEnBandejaPorArgs(argv)) mostrarVentana();
   });
   // Último recurso: pase lo que pase, el atajo global no queda registrado al salir.
   app.on('will-quit', () => {
@@ -542,6 +569,7 @@ if (errorCarpetaDatos !== null) {
     // Ventana de presentación (arranque «Trazo»): se crea ANTES que la principal, que sigue oculta
     // hasta que está lista y la animación terminó. Con el ajuste apagado o en la prueba de humo no
     // se crea ninguna ventana y la principal sale en cuanto está lista.
+    const enBandeja = abrirEnBandejaPorArgs(process.argv) && !esModoHumo(process.argv);
     let reducida = false;
     try {
       reducida = systemPreferences.getAnimationSettings().prefersReducedMotion;
@@ -549,13 +577,14 @@ if (errorCarpetaDatos !== null) {
       // sin ese dato: animación completa
     }
     const control = iniciarPresentacion({
-      activada: animacionInicio,
+      // Abierta con el equipo y minimizada en la bandeja: sin animación y sin mostrar la ventana.
+      activada: animacionInicio && !enBandeja,
       humo: esModoHumo(process.argv),
       reducida,
       crear: () =>
         crearVentanaPresentacion({ carpetaRenderer: join(__dirname, '../renderer'), reducida }),
       mostrarPrincipal: () => {
-        if (!v.isDestroyed()) v.show();
+        if (!enBandeja && !v.isDestroyed()) v.show();
       },
     });
     presentacion = control;
@@ -756,6 +785,13 @@ if (errorCarpetaDatos !== null) {
         versionApp: app.getVersion(),
         aplicarPreferencias,
         alCambiarWorkspaces: programarMenuBandeja,
+        // Inicio con el equipo (P4): en la sesión del usuario; sin empaquetar, de memoria.
+        arranqueSistema: crearArranqueSistema({
+          plataforma: process.platform,
+          empaquetada: app.isPackaged && !carpetaDatos,
+          app,
+          ejecutable: process.execPath,
+        }),
         alCambiarEditorSinGuardar: (hay) => {
           editorSinGuardar = hay;
         },
@@ -778,8 +814,21 @@ if (errorCarpetaDatos !== null) {
           .finally(programarMenuBandeja),
       salir: () => void salir(),
     };
-    bandeja = crearBandeja(rutaIconoBandeja, accionesBandeja, textosMain(idioma));
-    n.eventos.on('servicio:estado', programarMenuBandeja);
+    bandeja = crearBandeja(iconosBandeja, accionesBandeja, textosMain(idioma));
+    estadoIconoBandeja = 'apagado';
+    n.eventos.on('servicio:estado', (e) => {
+      estadosServicioBandeja.set(e.id, e.estado);
+      programarMenuBandeja();
+    });
+    // Estado inicial (los servicios ya encendidos al abrir): una sola lectura, sin bloquear.
+    void n.servicios
+      .estados()
+      .then((l) => {
+        for (const e of l)
+          if (!estadosServicioBandeja.has(e.id)) estadosServicioBandeja.set(e.id, e.estado);
+        programarMenuBandeja();
+      })
+      .catch(() => undefined);
     programarMenuBandeja();
     // Arrancada con una orden (o recibida mientras cargaba): se ejecuta ahora.
     const orden = ordenDeArgs(process.argv);

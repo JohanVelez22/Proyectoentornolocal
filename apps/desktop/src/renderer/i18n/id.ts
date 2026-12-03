@@ -116,6 +116,14 @@ export const id: TextosParciales = {
       'servicios.desconocido': 'Layanan tidak dikenal: {id}.',
       'servicios.no_instalado': '{nombre} belum terpasang. Pasang melalui Layanan.',
       'servicios.puerto_invalido': 'Port harus berupa angka antara 1024 dan 65535.',
+      'servicios.puerto_web_rango': 'Port harus 80, 443, atau angka antara 1024 dan 65535.',
+      'servicios.puerto_privilegiado':
+        'Port {puerto} memerlukan izin administrator di sistem ini dan WolfCore Dev tidak memintanya. Gunakan {alternativo}.',
+      'servicios.puerto_web_repetido': 'Port HTTP dan HTTPS tidak boleh sama.',
+      'servicios.puerto_reservado_web': 'Port {puerto} dicadangkan oleh sistem: pilih yang lain.',
+      'arranque.servicio_invalido': 'Layanan «{id}» tidak mendukung mulai otomatis.',
+      'arranque.proceso_no_existe': 'Proses «{id}» sudah tidak ada.',
+      'arranque.grupo_no_existe': 'Grup startup «{id}» sudah tidak ada.',
       'servicios.puerto_asignado': 'Port {puerto} sudah ditetapkan ke {otro}.',
       'servicios.puerto_ocupado':
         'Port {puerto} digunakan oleh {nombre} (PID {pid}). Tutup program tersebut atau pilih port lain.',

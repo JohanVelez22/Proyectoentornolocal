@@ -437,6 +437,15 @@ export const pt: Textos = {
       'servicios.desconocido': 'Serviço desconhecido: {id}.',
       'servicios.no_instalado': '{nombre} não está instalado. Instale-o em Serviços.',
       'servicios.puerto_invalido': 'A porta deve ser um número entre 1024 e 65535.',
+      'servicios.puerto_web_rango': 'A porta deve ser 80, 443 ou um número entre 1024 e 65535.',
+      'servicios.puerto_privilegiado':
+        'A porta {puerto} exige permissões de administrador neste sistema e o WolfCore Dev não as pede. Use a {alternativo}.',
+      'servicios.puerto_web_repetido': 'A porta HTTP e a HTTPS não podem ser a mesma.',
+      'servicios.puerto_reservado_web':
+        'A porta {puerto} está reservada pelo sistema: escolha outra.',
+      'arranque.servicio_invalido': 'O serviço «{id}» não admite a inicialização automática.',
+      'arranque.proceso_no_existe': 'O processo «{id}» não existe mais.',
+      'arranque.grupo_no_existe': 'O grupo de inicialização «{id}» não existe mais.',
       'servicios.puerto_asignado': 'A porta {puerto} já está atribuída a {otro}.',
       'servicios.puerto_ocupado':
         'A porta {puerto} está sendo usada por {nombre} (PID {pid}). Feche-o ou escolha outra porta.',
@@ -6432,8 +6441,10 @@ export const pt: Textos = {
         },
         sinAdmin: {
           titulo: 'Faltam dados que só um administrador vê',
-          texto: 'O Windows entrega a temperatura, as horas de uso e os erros de leitura apenas a um programa com permissões de administrador. Por isso «Desempenho» e outros dados aparecem como «Não disponível». Não é uma falha do disco.',
-          conocido: 'Sem essas permissões já se sabe: modelo, tipo, conexão, tamanho, partições e estado de saúde (acima).',
+          texto:
+            'O Windows entrega a temperatura, as horas de uso e os erros de leitura apenas a um programa com permissões de administrador. Por isso «Desempenho» e outros dados aparecem como «Não disponível». Não é uma falha do disco.',
+          conocido:
+            'Sem essas permissões já se sabe: modelo, tipo, conexão, tamanho, partições e estado de saúde (acima).',
         },
         leidoAdmin: 'Dados lidos com permissões de administrador.',
         requiereAdminAviso:

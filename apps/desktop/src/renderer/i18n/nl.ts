@@ -119,6 +119,15 @@ export const nl: TextosParciales = {
       'servicios.desconocido': 'Onbekende dienst: {id}.',
       'servicios.no_instalado': '{nombre} is niet geïnstalleerd. Installeer deze via Diensten.',
       'servicios.puerto_invalido': 'De poort moet een getal tussen 1024 en 65535 zijn.',
+      'servicios.puerto_web_rango': 'De poort moet 80, 443 of een getal tussen 1024 en 65535 zijn.',
+      'servicios.puerto_privilegiado':
+        'Poort {puerto} vraagt op dit systeem beheerdersrechten en WolfCore Dev vraagt die niet aan. Gebruik {alternativo}.',
+      'servicios.puerto_web_repetido': 'De HTTP- en de HTTPS-poort mogen niet gelijk zijn.',
+      'servicios.puerto_reservado_web':
+        'Poort {puerto} is gereserveerd door het systeem: kies een andere.',
+      'arranque.servicio_invalido': 'De service „{id}” ondersteunt automatisch starten niet.',
+      'arranque.proceso_no_existe': 'Het proces „{id}” bestaat niet meer.',
+      'arranque.grupo_no_existe': 'De startgroep „{id}” bestaat niet meer.',
       'servicios.puerto_asignado': 'Poort {puerto} is al toegewezen aan {otro}.',
       'servicios.puerto_ocupado':
         'Poort {puerto} wordt gebruikt door {nombre} (PID {pid}). Sluit dit proces af of kies een andere poort.',

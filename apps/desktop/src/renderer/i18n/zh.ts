@@ -113,6 +113,14 @@ export const zh: TextosParciales = {
       'servicios.desconocido': '未知服务：{id}。',
       'servicios.no_instalado': '{nombre} 尚未安装。请在“服务”中安装。',
       'servicios.puerto_invalido': '端口号必须为 1024 到 65535 之间的数字。',
+      'servicios.puerto_web_rango': '端口必须是 80、443，或 1024 到 65535 之间的数字。',
+      'servicios.puerto_privilegiado':
+        '在此系统上，端口 {puerto} 需要管理员权限，而 WolfCore Dev 不会请求。请改用 {alternativo}。',
+      'servicios.puerto_web_repetido': 'HTTP 端口和 HTTPS 端口不能相同。',
+      'servicios.puerto_reservado_web': '端口 {puerto} 已被系统保留：请选择其他端口。',
+      'arranque.servicio_invalido': '服务“{id}”不支持自动启动。',
+      'arranque.proceso_no_existe': '进程“{id}”已不存在。',
+      'arranque.grupo_no_existe': '启动组“{id}”已不存在。',
       'servicios.puerto_asignado': '端口 {puerto} 已分配给 {otro}。',
       'servicios.puerto_ocupado':
         '端口 {puerto} 正被 {nombre}（PID {pid}）占用。请关闭该程序或选择其他端口。',

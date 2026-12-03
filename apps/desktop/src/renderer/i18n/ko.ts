@@ -117,6 +117,15 @@ export const ko: TextosParciales = {
       'servicios.no_instalado':
         '{nombre} 서비스가 설치되어 있지 않습니다. 서비스 메뉴에서 설치하십시오.',
       'servicios.puerto_invalido': '포트는 1024에서 65535 사이의 숫자여야 합니다.',
+      'servicios.puerto_web_rango': '포트는 80, 443 또는 1024에서 65535 사이의 숫자여야 합니다.',
+      'servicios.puerto_privilegiado':
+        '이 시스템에서는 포트 {puerto}에 관리자 권한이 필요하며 WolfCore Dev는 이를 요청하지 않습니다. {alternativo}을(를) 사용하십시오.',
+      'servicios.puerto_web_repetido': 'HTTP 포트와 HTTPS 포트는 같을 수 없습니다.',
+      'servicios.puerto_reservado_web':
+        '포트 {puerto}은(는) 시스템에 예약되어 있습니다. 다른 포트를 선택하십시오.',
+      'arranque.servicio_invalido': '서비스 「{id}」은(는) 자동 시작을 지원하지 않습니다.',
+      'arranque.proceso_no_existe': '프로세스 「{id}」이(가) 더 이상 없습니다.',
+      'arranque.grupo_no_existe': '시작 그룹 「{id}」이(가) 더 이상 없습니다.',
       'servicios.puerto_asignado': '포트 {puerto}은(는) 이미 {otro}에 할당되어 있습니다.',
       'servicios.puerto_ocupado':
         '포트 {puerto}을(를) {nombre}(PID {pid})이(가) 사용 중입니다. 해당 프로세스를 종료하거나 다른 포트를 선택하십시오.',
