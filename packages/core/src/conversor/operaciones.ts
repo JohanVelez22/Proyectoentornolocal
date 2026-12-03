@@ -16,6 +16,7 @@ import {
 import { markdownAHtml, plantillaHtml, sanitizarHtml } from './markdown';
 import {
   respuestaDeError,
+  type InfoTextoDocumento,
   type EjecutorTrabajo,
   type LimitesTrabajo,
   type MensajeTrabajo,
@@ -561,6 +562,184 @@ async function pdfAImagenes(
   }
 }
 
+// ---------- texto de documentos para el Chat (P3b) ----------
+
+/**
+ * Texto apto para un modelo: saltos de línea normalizados, sin controles (salvo tabulador y salto)
+ * y sin más de dos líneas en blanco seguidas.
+ */
+export function limpiarTextoDocumento(t: string): string {
+  let r = '';
+  for (const ch of t.replace(/\r\n?/g, '\n')) {
+    const c = ch.charCodeAt(0);
+    if ((c < 0x20 && c !== 0x09 && c !== 0x0a) || c === 0x7f || (c >= 0x80 && c < 0xa0)) continue;
+    r += ch;
+  }
+  return r.replace(/[ \t]+\n/g, '\n').replace(/\n{4,}/g, '\n\n\n');
+}
+
+type MensajeTextoDocumento = Extract<MensajeTrabajo, { op: 'textoDocumento' }>;
+type ResultadoTextoDocumento = { texto: string; documento: InfoTextoDocumento };
+
+/** Opciones de pdf.js para un PDF no confiable: nada de JavaScript, eval, XFA ni fuentes del sistema. */
+export const OPCIONES_PDFJS_SEGURAS = {
+  isEvalSupported: false,
+  enableXfa: false,
+  useSystemFonts: false,
+  disableFontFace: true,
+  useWorkerFetch: false,
+  isOffscreenCanvasSupported: false,
+  verbosity: 0,
+} as const;
+
+async function textoDePdf(m: MensajeTextoDocumento): Promise<ResultadoTextoDocumento> {
+  if (Buffer.from(m.datos.subarray(0, 1024)).indexOf('%PDF-') < 0) throw invalido();
+  const pdfjs = (await import(m.rutas.pdfjs)) as typeof import('pdfjs-dist');
+  const tarea = pdfjs.getDocument({
+    data: new Uint8Array(m.datos),
+    ...OPCIONES_PDFJS_SEGURAS,
+  } as never);
+  try {
+    let doc;
+    try {
+      doc = await tarea.promise;
+    } catch (e) {
+      if ((e as { name?: string } | null)?.name === 'PasswordException') {
+        throw new ErrorWolf('conversor.pdf_cifrado', 'El PDF está cifrado.');
+      }
+      throw invalido();
+    }
+    const total = doc.numPages;
+    const leer = Math.min(total, m.maxPaginas);
+    let texto = '';
+    const finPaginas: number[] = [];
+    let recortado = leer < total;
+    for (let i = 1; i <= leer; i++) {
+      const pagina = await doc.getPage(i);
+      const contenido = await pagina.getTextContent();
+      let deLaPagina = '';
+      for (const it of contenido.items) {
+        if ('str' in it) deLaPagina += it.str + (it.hasEOL ? '\n' : '');
+        if (deLaPagina.length > m.maxCaracteres) break;
+      }
+      pagina.cleanup();
+      deLaPagina = `${limpiarTextoDocumento(deLaPagina).trim()}\n\n`;
+      if (texto.length + deLaPagina.length > m.maxCaracteres) {
+        // Solo páginas enteras; si ni la primera entra, su comienzo.
+        if (finPaginas.length === 0) texto = deLaPagina.slice(0, m.maxCaracteres);
+        recortado = true;
+        break;
+      }
+      texto += deLaPagina;
+      finPaginas.push(texto.length);
+    }
+    return { texto, documento: { finPaginas, totalPaginas: total, recortado } };
+  } finally {
+    await tarea.destroy().catch(() => undefined);
+  }
+}
+
+async function textoDeDocx(m: MensajeTextoDocumento): Promise<ResultadoTextoDocumento> {
+  await inspeccionarZip(m.datos, limitesZip(m.lim), m.partes);
+  const mammoth = req()(m.rutas.mammoth) as {
+    extractRawText(e: unknown): Promise<{ value: string }>;
+  };
+  // Solo el texto: sin imágenes, sin archivos enlazados fuera del documento y sin macros (mammoth
+  // no ejecuta nada; un .docm ni siquiera se admite por su extensión).
+  const r = await mammoth.extractRawText({
+    buffer: Buffer.from(m.datos.buffer, m.datos.byteOffset, m.datos.byteLength),
+  });
+  const limpio = limpiarTextoDocumento(r.value).trim();
+  const recortado = limpio.length > m.maxCaracteres;
+  return {
+    texto: recortado ? limpio.slice(0, m.maxCaracteres) : limpio,
+    documento: { finPaginas: null, totalPaginas: null, recortado },
+  };
+}
+
+/** Cuántas hojas de un libro se leen como mucho. */
+const MAX_HOJAS_DOCUMENTO = 50;
+
+async function textoDeXlsx(m: MensajeTextoDocumento): Promise<ResultadoTextoDocumento> {
+  await inspeccionarZip(m.datos, limitesZip(m.lim), m.partes);
+  const ExcelJS = req()(m.rutas.exceljs) as typeof import('exceljs');
+  const libro = new ExcelJS.Workbook();
+  // exceljs no evalúa fórmulas: de una celda con fórmula se usa su último valor guardado
+  // (`result`), nunca la fórmula. Las macros (vbaProject.bin) ni se leen.
+  await libro.xlsx.load(
+    Buffer.from(m.datos.buffer, m.datos.byteOffset, m.datos.byteLength) as never,
+  );
+  let texto = '';
+  let recortado = libro.worksheets.length > MAX_HOJAS_DOCUMENTO;
+  let celdas = 0;
+  fuera: for (const hoja of libro.worksheets.slice(0, MAX_HOJAS_DOCUMENTO)) {
+    if (hoja.rowCount > m.lim.filas) throw limiteFilas(m.lim.filas);
+    if (hoja.columnCount > m.lim.columnas) throw limiteColumnas(m.lim.columnas);
+    celdas += hoja.rowCount * hoja.columnCount;
+    if (celdas > m.lim.celdas) throw limiteCeldas(m.lim.celdas);
+    const filas: Celda[][] = [];
+    for (let r = 1; r <= hoja.rowCount; r++) {
+      const v = (hoja.getRow(r).values as unknown[] | undefined) ?? [];
+      const fila: Celda[] = [];
+      for (let i = 1; i <= hoja.columnCount; i++) fila.push(valorDeCelda(v[i]));
+      filas.push(fila);
+    }
+    const nombre = limpiarTextoDocumento(String(hoja.name)).replace(/\n/g, ' ').slice(0, 100);
+    const bloque = `# ${nombre}\n${escribirCsv(filas)}\n`;
+    if (texto.length + bloque.length > m.maxCaracteres) {
+      texto += bloque.slice(0, Math.max(0, m.maxCaracteres - texto.length));
+      recortado = true;
+      break fuera;
+    }
+    texto += bloque;
+  }
+  return {
+    texto: limpiarTextoDocumento(texto),
+    documento: { finPaginas: null, totalPaginas: null, recortado },
+  };
+}
+
+function textoPlano(m: MensajeTextoDocumento): ResultadoTextoDocumento {
+  const conBom =
+    m.datos.length >= 2 &&
+    ((m.datos[0] === 0xff && m.datos[1] === 0xfe) || (m.datos[0] === 0xfe && m.datos[1] === 0xff));
+  // Un NUL sin marca de UTF-16 es un binario (un .exe renombrado a .txt, por ejemplo).
+  if (!conBom && m.datos.includes(0)) throw invalido();
+  const t = decodificarTexto(m.datos);
+  let raros = 0;
+  for (const ch of t) if (ch === '�' || ch === '\u0000') raros++;
+  if (t.length > 0 && raros / t.length > 0.02) throw invalido();
+  const limpio = limpiarTextoDocumento(t);
+  const recortado = limpio.length > m.maxCaracteres;
+  return {
+    texto: recortado ? limpio.slice(0, m.maxCaracteres) : limpio,
+    documento: { finPaginas: null, totalPaginas: null, recortado },
+  };
+}
+
+async function textoDocumento(m: MensajeTextoDocumento): Promise<ResultadoTextoDocumento> {
+  if (
+    !Number.isInteger(m.maxCaracteres) ||
+    m.maxCaracteres < 1 ||
+    !Number.isInteger(m.maxPaginas) ||
+    m.maxPaginas < 1
+  ) {
+    throw invalido();
+  }
+  switch (m.tipo) {
+    case 'pdf':
+      return textoDePdf(m);
+    case 'docx':
+      return textoDeDocx(m);
+    case 'xlsx':
+      return textoDeXlsx(m);
+    case 'texto':
+      return textoPlano(m);
+    default:
+      throw invalido();
+  }
+}
+
 // ---------- despacho ----------
 
 const enc = (t: string): Uint8Array => new TextEncoder().encode(t);
@@ -597,6 +776,8 @@ export async function operar(m: MensajeTrabajo): Promise<RespuestaTrabajo> {
           ok: true,
           texto: documentoHtml(markdownAHtml(decodificarTexto(m.datos)), m.para),
         };
+      case 'textoDocumento':
+        return { ok: true, ...(await textoDocumento(m)) };
       case 'htmlSanear': {
         const t = decodificarTexto(m.datos);
         const cuerpo = sanitizarHtml(m.extraerCuerpo ? cuerpoDe(t) : t);

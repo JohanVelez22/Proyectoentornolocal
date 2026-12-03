@@ -89,6 +89,7 @@ export {
   type TipoImagenAdjuntar,
   type TipoImagenChat,
 } from './chat/limites';
+export * from './chat/limitesDocumentos';
 export { ancla as anclaManual, buscarSecciones, trocearManual } from './lobo/manual';
 export {
   analizarUrl,

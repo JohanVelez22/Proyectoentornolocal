@@ -571,7 +571,10 @@ export function clienteIaOllama(ctx: ContextoCliente): ClienteIa {
               { role: 'user', content: texto },
             ],
             stream: false,
-            options: { num_predict: ctx.maxTokens(o) },
+            options: {
+              num_predict: ctx.maxTokens(o),
+              ...(o?.contextoTokens ? { num_ctx: o.contextoTokens } : {}),
+            },
           },
           clave: k,
           ...(o?.senal ? { senal: o.senal } : {}),
@@ -612,7 +615,10 @@ export function clienteIaOllama(ctx: ContextoCliente): ClienteIa {
             })),
           ],
           stream: true,
-          options: { num_predict: ctx.maxTokens(o) },
+          options: {
+            num_predict: ctx.maxTokens(o),
+            ...(o?.contextoTokens ? { num_ctx: o.contextoTokens } : {}),
+          },
         },
         clave: k,
         ...(o?.senal ? { senal: o.senal } : {}),

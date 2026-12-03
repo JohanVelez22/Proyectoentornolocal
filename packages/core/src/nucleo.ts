@@ -178,6 +178,7 @@ import {
 } from './ia/omniroute';
 import { AlmacenChat } from './chat/almacen';
 import { ServicioChat } from './chat/servicio';
+import { DocumentosChat } from './chat/documentos';
 import { ServicioDictado } from './voz/servicio';
 import { AsistenteLobo } from './lobo/asistente';
 import type { SeccionManual } from './lobo/manual';
@@ -4426,6 +4427,10 @@ export class Nucleo {
   crearChat(): ServicioChat {
     return new ServicioChat({
       almacen: new AlmacenChat({ archivo: this.rutas.chat() }),
+      // P3b: el texto de los documentos adjuntos se extrae en el proceso de trabajo del conversor.
+      documentos: new DocumentosChat(
+        this.ejecutorConversor ? { ejecutor: this.ejecutorConversor } : {},
+      ),
       ia: this.ia,
       visionLocales: (nombres) => this.visionModelosOllama(nombres),
       detectarLocales: async () => {

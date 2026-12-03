@@ -3,6 +3,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach } from 'vitest';
 import { AlmacenChat } from '../src/chat/almacen';
+import type { DocumentosChat } from '../src/chat/documentos';
 import {
   ServicioChat,
   type EventoChat,
@@ -131,7 +132,12 @@ export const CLAVE_OPENAI = 'sk-proj-ClaveDeOpenAiParaLasPruebas1234567890';
 
 let contador = 0;
 export function montar(
-  o: { proveedores?: ConfigProveedorIa[]; combos?: ComboIa[]; intervaloFlujoMs?: number } = {},
+  o: {
+    proveedores?: ConfigProveedorIa[];
+    combos?: ComboIa[];
+    intervaloFlujoMs?: number;
+    documentos?: DocumentosChat;
+  } = {},
 ): Montaje {
   const archivo = path.join(carpeta, 'etc', 'chat.json');
   const almacen = new AlmacenChat({ archivo, ahora: () => 1_700_000_000_000 + ++contador });
@@ -201,6 +207,7 @@ export function montar(
       return m.responder(v);
     }) as never,
     intervaloFlujoMs: o.intervaloFlujoMs ?? 0,
+    ...(o.documentos ? { documentos: o.documentos } : {}),
     plazoLocalMs: 2000,
     plazoNubeMs: 2000,
   });
