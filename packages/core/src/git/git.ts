@@ -9,6 +9,7 @@ import { ejecutorPorDefecto } from '../plataforma/win';
 import { enmascararSecretos } from '../patronesSecretos';
 import { sanear } from '../proyectos/recetas';
 import { buscarEjecutableWindows } from '../plataforma/win';
+import { carpetaGitUsuario } from '../plataforma/winget';
 
 /** Lo preparado para el próximo commit, listo para describir con una IA. */
 export interface DiffPreparado {
@@ -96,10 +97,8 @@ export const RUTAS_CONOCIDAS = {
  */
 export function rutasConocidas(nombre: 'git' | 'gh', entorno: NodeJS.ProcessEnv): string[] {
   const extras: string[] = [...RUTAS_CONOCIDAS[nombre]];
-  const local = entorno.LOCALAPPDATA;
-  if (nombre === 'git' && local && /^[A-Za-z]:[\\/]/.test(local)) {
-    extras.push(path.win32.join(local, 'Programs', 'Git', 'cmd'));
-  }
+  const usuario = nombre === 'git' ? carpetaGitUsuario(entorno) : null;
+  if (usuario) extras.push(usuario);
   return extras;
 }
 

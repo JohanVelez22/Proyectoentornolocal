@@ -12,7 +12,7 @@ import {
   interpretarSalidaWinget,
   leerListaWinget,
   type EjecutarWinget,
-} from '../src/herramientas/appsWinget';
+} from '../src/plataforma/appsWingetWin';
 import { AGENTES } from '../src/agentes/agentes';
 import { ErrorWolf } from '../src/errores';
 

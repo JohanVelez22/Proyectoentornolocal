@@ -549,12 +549,12 @@ import {
   type ComandoAppWinget,
   type EstadoAppWinget,
   type ResultadoInstalacionApp,
-} from './herramientas/appsWinget';
+} from './plataforma/appsWingetWin';
 import {
   PowerShell7,
   type EstadoPowerShell7,
   type ResultadoPowerShell7,
-} from './herramientas/powershell7';
+} from './plataforma/powershell7Win';
 import { arquitecturaWindows } from './plataforma/msiElevadoWin';
 import { rutasLmStudio } from './plataforma/lmStudioWin';
 import { rutaWinget } from './plataforma/winget';

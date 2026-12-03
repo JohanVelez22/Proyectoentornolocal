@@ -4,7 +4,7 @@ import type { FetchIa } from './http';
 
 /**
  * LM Studio en IA › Local, igual que Ollama: se detecta (aplicación y su CLI `lms`), se instala con
- * winget (`ElementLabs.LMStudio`, ver `herramientas/appsWinget.ts`) y su servidor local se
+ * winget (`ElementLabs.LMStudio`, ver `plataforma/appsWingetWin.ts`) y su servidor local se
  * arranca con UN botón, ligado SOLO a 127.0.0.1:
  *
  *   lms server start --port <puerto> --bind 127.0.0.1

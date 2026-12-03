@@ -74,5 +74,8 @@ export const BLOQUES_PWSH: Record<IntegracionPwsh, readonly string[]> = {
 /** Página oficial de PSReadLine (del equipo de PowerShell). */
 export const WEB_PSREADLINE = 'https://github.com/PowerShell/PSReadLine';
 
+/** Página oficial de CompletionPredictor (del equipo de PowerShell). */
+export const WEB_COMPLETION_PREDICTOR = 'https://github.com/PowerShell/CompletionPredictor';
+
 export const esIntegracionPwsh = (x: string): x is IntegracionPwsh =>
   Object.hasOwn(BLOQUES_PWSH, x);

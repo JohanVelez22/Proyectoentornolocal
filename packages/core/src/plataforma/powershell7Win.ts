@@ -7,13 +7,13 @@ import { pipeline } from 'node:stream/promises';
 import type { ReadableStream as ReadableStreamWeb } from 'node:stream/web';
 import { leerAcotado, pedirConSaltos } from '../catalogo/red';
 import { ErrorWolf } from '../errores';
-import type { ResultadoEscritura } from '../plataforma/tipos';
+import type { ResultadoEscritura } from './tipos';
 import {
   AppsWinget,
   comandoAppWinget,
   type ComandoAppWinget,
   type ResultadoInstalacionApp,
-} from './appsWinget';
+} from './appsWingetWin';
 
 /**
  * PowerShell 7 en «Personalizar terminal»: versión instalada, la última publicada y si está

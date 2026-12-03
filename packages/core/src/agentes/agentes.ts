@@ -14,7 +14,7 @@ import {
 import { sanear } from '../proyectos/recetas';
 import type { Ejecutor, PlataformaCompleta } from '../plataforma/tipos';
 import type { DiffPreparado } from '../git/git';
-import type { IdAppWinget } from '../herramientas/appsWinget';
+import type { IdAppWinget } from '../plataforma/appsWingetWin';
 import { CLAUDE_CODE } from './claudeCode';
 import { ANTIGRAVITY } from './antigravity';
 import { CODEX } from './codex';

@@ -3,7 +3,7 @@ import { existsSync, mkdtempSync, rmSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { AppsWinget, argsAppWinget, type EjecutarWinget } from '../src/herramientas/appsWinget';
+import { AppsWinget, argsAppWinget, type EjecutarWinget } from '../src/plataforma/appsWingetWin';
 import {
   PowerShell7,
   compararVersiones,
@@ -12,7 +12,7 @@ import {
   permitidoPwsh,
   versionDeSalidaPwsh,
   type DepsPowerShell7,
-} from '../src/herramientas/powershell7';
+} from '../src/plataforma/powershell7Win';
 import { scriptInstalarMsi, validarMsi } from '../src/plataforma/msiElevadoWin';
 import type { ResultadoEscritura } from '../src/plataforma/tipos';
 

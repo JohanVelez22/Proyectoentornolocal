@@ -197,8 +197,8 @@ export type {
   EstadoAppWinget,
   IdAppWinget,
   ResultadoInstalacionApp,
-} from './herramientas/appsWinget';
-export type { EstadoPowerShell7, ResultadoPowerShell7 } from './herramientas/powershell7';
+} from './plataforma/appsWingetWin';
+export type { EstadoPowerShell7, ResultadoPowerShell7 } from './plataforma/powershell7Win';
 export { RUTAS_LOBO, type RutaLobo } from './lobo/seguridad';
 export {
   ancla as anclaManual,

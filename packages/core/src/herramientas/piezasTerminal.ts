@@ -1,4 +1,4 @@
-import { WEB_PSREADLINE } from '../plataforma/bloquesPwsh';
+import { WEB_COMPLETION_PREDICTOR, WEB_PSREADLINE } from '../plataforma/bloquesPwsh';
 import { BANDERAS_ACUERDOS_WINGET } from '../acuerdosWinget';
 
 /**
@@ -182,7 +182,7 @@ export const PIEZAS: Record<IdPieza, PiezaTerminal> = {
     ejecutables: [],
     modulo: 'CompletionPredictor',
     paquetes: { psgallery: 'CompletionPredictor' },
-    web: 'https://github.com/PowerShell/CompletionPredictor',
+    web: WEB_COMPLETION_PREDICTOR,
   }),
   zsh: p({
     id: 'zsh',
