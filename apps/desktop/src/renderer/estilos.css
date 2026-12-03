@@ -92,6 +92,18 @@
   --wc-fondo-degradado: none;
   /* Borde de los menús flotantes: valor de respaldo; App.vue pone el del tema activo en <html>. */
   --wc-popup-borde: var(--wc-borde);
+  /* Tarjeta con tema (`.wc-tarjeta-tema`, más abajo). */
+  /* Opacidades del acento en las tres paradas del degradado (reposo y hover). */
+  --wc-tarjeta-tinte-a: 0.05;
+  --wc-tarjeta-tinte-b: 0.01;
+  --wc-tarjeta-tinte-c: 0.03;
+  --wc-tarjeta-tinte-hover-a: 0.08;
+  --wc-tarjeta-tinte-hover-b: 0.02;
+  --wc-tarjeta-tinte-hover-c: 0.05;
+  /* Tope de todas las anteriores: la prueba comprueba el contraste con este valor. */
+  --wc-tarjeta-tinte-max: 0.08;
+  --wc-tarjeta-brillo: rgba(255, 255, 255, 0.75);
+  --wc-tarjeta-desenfoque: blur(14px) saturate(150%);
 }
 :root[data-tema='oscuro'] {
   --wc-superficie-pagina: #14151a;
@@ -493,4 +505,75 @@ html.cambiando-tema *,
 html.cambiando-tema *::before,
 html.cambiando-tema *::after {
   transition: none !important;
+}
+
+/*
+ * Tarjeta con tema (`.wc-tarjeta-tema`): superficie de acrílico mate para las rejillas de tarjetas
+ * (modelos, guías de la nube, servicios, herramientas, agentes). Inspirada en las tarjetas mate de
+ * otro proyecto del autor: un degradado suave de 135° con el acento del tema sobre la superficie
+ * de tarjeta, un brillo fino arriba por dentro, borde translúcido, sombra suave y, al pasar el
+ * ratón, un pequeño levantamiento con el borde iluminado.
+ *
+ * Contraste (prueba tarjeta-tema): el tinte nunca pasa de `--wc-tarjeta-tinte-max` de opacidad,
+ * así que el texto principal y el secundario conservan AA (4,5:1) sobre la tarjeta de los 31
+ * temas, también con el tinte al máximo (hover) y con el cristal encima del fondo.
+ * `backdrop-filter`: solo con el cristal activo (`data-cristal='si'`); el desenfoque es un solo
+ * valor (`--wc-tarjeta-desenfoque`) que se puede poner en `none` si el texto pierde nitidez.
+ */
+:root[data-tema='oscuro'] {
+  --wc-tarjeta-brillo: rgba(255, 255, 255, 0.08);
+}
+.wc-tarjeta-tema {
+  position: relative;
+  border: 1px solid rgba(var(--acento-rgb), 0.22);
+  border-radius: var(--wc-radio-lg);
+  background-color: var(--wc-superficie-tarjeta);
+  background-image: linear-gradient(
+    135deg,
+    rgba(var(--acento-rgb), var(--wc-tarjeta-tinte-a)) 0%,
+    rgba(var(--acento-rgb), var(--wc-tarjeta-tinte-b)) 55%,
+    rgba(var(--acento-rgb), var(--wc-tarjeta-tinte-c)) 100%
+  );
+  box-shadow:
+    inset 0 1px 0 var(--wc-tarjeta-brillo),
+    var(--wc-sombra-1);
+  transition:
+    transform var(--transicion) ease,
+    border-color var(--transicion) ease,
+    box-shadow var(--transicion) ease;
+}
+.wc-tarjeta-tema:hover,
+.wc-tarjeta-tema:focus-within {
+  border-color: rgba(var(--acento-rgb), 0.5);
+  background-image: linear-gradient(
+    135deg,
+    rgba(var(--acento-rgb), var(--wc-tarjeta-tinte-hover-a)) 0%,
+    rgba(var(--acento-rgb), var(--wc-tarjeta-tinte-hover-b)) 55%,
+    rgba(var(--acento-rgb), var(--wc-tarjeta-tinte-hover-c)) 100%
+  );
+  box-shadow:
+    inset 0 1px 0 var(--wc-tarjeta-brillo),
+    0 0 0 1px rgba(var(--acento-rgb), 0.18),
+    0 10px 24px -8px rgba(var(--acento-rgb), 0.32),
+    var(--wc-sombra-1);
+}
+.wc-tarjeta-tema:hover {
+  transform: translateY(-2px);
+}
+/* Rejillas con muchos controles (Servicios, Herramientas): el borde y la luz cambian, la tarjeta no se mueve (D54b). */
+.wc-tarjeta-tema.wc-tarjeta-tema--fija:hover {
+  transform: none;
+}
+:root[data-cristal='si'] .wc-tarjeta-tema {
+  background-color: color-mix(in srgb, var(--wc-superficie-tarjeta) 82%, transparent);
+  -webkit-backdrop-filter: var(--wc-tarjeta-desenfoque);
+  backdrop-filter: var(--wc-tarjeta-desenfoque);
+}
+@media (prefers-reduced-motion: reduce) {
+  .wc-tarjeta-tema {
+    transition: none;
+  }
+  .wc-tarjeta-tema:hover {
+    transform: none;
+  }
 }

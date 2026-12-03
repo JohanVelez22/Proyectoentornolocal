@@ -308,7 +308,7 @@ function cambiarRedLocal(valor: boolean): void {
 
 <template>
   <article
-    class="tarjeta"
+    class="tarjeta wc-tarjeta-tema wc-tarjeta-tema--fija"
     :class="`estado-${servicio.estado}`"
     :data-foco="`servicio:${servicio.id}`"
   >
@@ -589,10 +589,6 @@ function cambiarRedLocal(valor: boolean): void {
   min-width: 0;
   box-sizing: border-box;
   padding: var(--wc-esp-4);
-  border-radius: var(--wc-radio-lg);
-  border: 1px solid rgba(128, 128, 128, 0.2);
-  background: rgba(128, 128, 128, 0.045);
-  transition: border-color 0.2s ease;
 }
 .tarjeta.estado-encendido {
   border-color: rgba(22, 163, 74, 0.4);

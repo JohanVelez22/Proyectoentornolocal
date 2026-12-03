@@ -11,6 +11,7 @@ import { textos } from '../i18n';
 import { destinoIa } from '../rutas';
 import { useIa } from '../stores/ia';
 import AjustesLocalIa from './AjustesLocalIa.vue';
+import ExploradorModelos from './ExploradorModelos.vue';
 import InstalarConWinget from './InstalarConWinget.vue';
 
 /**
@@ -18,8 +19,9 @@ import InstalarConWinget from './InstalarConWinget.vue';
  * (winget, solo para el usuario); si está, su servidor se arranca con un botón SOLO en
  * 127.0.0.1:1234 (`lms server start --bind 127.0.0.1`, con el comando a la vista y confirmación).
  * Si responde se listan sus modelos, que ya se usan en el Chat y en Zen-Pas; con «Usar en combos»
- * se añade como proveedor local compatible con OpenAI. WolfCore Dev nunca descarga, carga ni
- * borra modelos de LM Studio (igual que con un Ollama ajeno).
+ * se añade como proveedor local compatible con OpenAI. Con la CLI `lms` hay un explorador de modelos
+ * GGUF de Hugging Face igual al de Ollama (tarjetas, filtros, veredicto y avance); la descarga la
+ * hace `lms get` sin shell. WolfCore Dev no carga ni borra modelos de LM Studio.
  */
 const t = textos.lmStudio;
 const tl = textos.instalaciones.lmStudio;
@@ -192,6 +194,17 @@ onMounted(() => void comprobar());
         </section>
       </template>
     </template>
+
+    <!-- Explorador de modelos (GGUF de Hugging Face, descarga con `lms get`): igual que el de Ollama. -->
+    <section v-if="estado?.cli" class="explorador-lm" data-testid="ia-lmstudio-explorador">
+      <h3>{{ textos.iaLocal.descargar.titulo }}</h3>
+      <ExploradorModelos
+        motor="lmstudio"
+        :puede-descargar="true"
+        :instalados="(estado?.modelos ?? []).map((m) => m.modelo)"
+        @terminado="comprobar"
+      />
+    </section>
   </section>
 </template>
 
@@ -205,6 +218,18 @@ onMounted(() => void comprobar());
   border-radius: var(--wc-radio-md);
   border: 1px solid rgba(128, 128, 128, 0.2);
   background: rgba(128, 128, 128, 0.03);
+}
+.explorador-lm {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wc-esp-3);
+  margin-top: var(--wc-esp-3);
+  padding-top: var(--wc-esp-3);
+  border-top: 1px solid var(--wc-borde-suave);
+}
+.explorador-lm h3 {
+  margin: 0;
+  font-size: var(--wc-texto-lg);
 }
 .cabeza {
   display: flex;

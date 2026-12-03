@@ -9,6 +9,12 @@ export const instalacionesEs = {
       'Se canceló el permiso de administrador: no se instaló nada.',
     'ia.lmstudio_sin_cli':
       'No se encontró la herramienta lms de LM Studio: abra LM Studio una vez y vuelva a intentarlo.',
+    'ia.catalogo_sin_red':
+      'No se pudo leer el catálogo en línea: se sigue usando el que ya tiene la aplicación.',
+    'ia.catalogo_invalido':
+      'La respuesta del catálogo en línea no es válida o es demasiado grande: se descartó y se sigue usando el que ya tiene la aplicación.',
+    'ia.lmstudio_descarga_fallo': 'LM Studio no pudo descargar el modelo (código {codigo}).',
+    'ia.explorador_nombre': 'El nombre del modelo no es válido.',
     'ia.lmstudio_servidor_fallo': 'No se pudo iniciar el servidor de LM Studio (código {codigo}).',
   },
   ui: {

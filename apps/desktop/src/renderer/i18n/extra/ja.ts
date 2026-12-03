@@ -6464,6 +6464,100 @@ export const jaExtra: TextosParciales = {
     filtroIdioma: '音声の言語',
     todos: 'すべての言語',
   },
+  exploradorIa: {
+    nube: {
+      gratis: '無料',
+      creditos: 'クレジット付き',
+      urlBase: 'アドレス',
+      modelo: 'モデル',
+      crearClave: 'キーを作成',
+      cuenta:
+        'アドレス内の ID_DE_CUENTA を、ご自身の Cloudflare アカウント ID に置き換えてください。',
+      verificado: (fecha: string) => `公式ドキュメントでアドレスを確認した日: ${fecha}。`,
+      limites: {
+        gemini:
+          'AI Studio の無料枠。カード不要で、1 分あたり・1 日あたりの上限はモデルにより異なります。',
+        groq: '無料プラン。カード不要で、モデルごとに 1 分あたり・1 日あたりの上限があります。',
+        openrouter:
+          '「:free」付きモデル: 1 分 20 回、1 日 50 回(10 クレジット以上を購入すると 1 日 1000 回)。',
+        mistral: '利用上限の低い無料プラン。最新の上限はコンソールでご確認ください。',
+        cerebras:
+          'リクエスト数とトークン数に上限のある無料枠。最新の上限はダッシュボードでご確認ください。',
+        huggingface: '従量課金。PRO とチームのアカウントには毎月のクレジットが含まれます。',
+        cloudflare:
+          '1 日 10,000 ニューロンまで無料(00:00 UTC にリセット)。一部のモデルは支払い方法が必要です。',
+        nvidia:
+          '開発者向けの試用クレジットと 1 分あたりのリクエスト上限。最新の上限は build.nvidia.com でご確認ください。',
+      },
+    },
+    explorador: {
+      equipo: 'お使いのコンピューター',
+      libre: 'モデル用の空き容量',
+      queSignifica: '各ラベルの意味',
+      significados: {
+        conversar: '会話できるモデル。質問、文章作成、要約、翻訳ができます。',
+        codigo: 'プログラミング向けに訓練されたモデル。コードを書き、説明し、修正します。',
+        vision: 'テキストに加えて画像(写真、スクリーンショット、スキャンした文書)を理解します。',
+        herramientas:
+          '関数やプログラムを呼び出せます(検索、ファイル読み取りなど)。エージェントに必要です。',
+        razonamiento: '回答の前に段階的に考えます。遅くなりますが、難しい問題では正確です。',
+        embeddings:
+          '会話はしません。文章を数値に変換して意味で検索します(セマンティック検索、RAG)。',
+      },
+      recomendados: 'お使いのコンピューターにおすすめ',
+      recomendadosAyuda: 'メモリに余裕で収まり、スムーズに動作します。種類ごとに 1 つずつ。',
+      campoOllama: 'モデル名',
+      placeholderOllama: '名前を入力(例: llama3.2:3b)',
+      campoLmStudio: 'Hugging Face を検索',
+      placeholderLmStudio: '例: qwen3 や gemma',
+      autores: '作者(カンマ区切り)',
+      ordenar: '並べ替え',
+      orden: {
+        popularidad: '人気',
+        tamano: 'サイズ',
+      },
+      filtrar: 'モデルを絞り込む',
+      filtros: {
+        conversar: '会話向け',
+        codigo: 'コード',
+        vision: '画像',
+        herramientas: 'ツール',
+        razonamiento: '推論',
+        embeddings: '埋め込み',
+        cabe: '自分のPCで動く',
+      },
+      veredicto: {
+        fluido: '快適に動作',
+        lento: '動くが遅い',
+        no: '非推奨',
+        desconocido: 'データなし',
+      },
+      fuera: 'カタログ外',
+      fueraNota: 'レジストリによる実際のサイズです。機能はダウンロード後にわかります。',
+      consultando: 'レジストリでサイズを確認中…',
+      sinTamano: 'サイズ不明',
+      aprox: '約',
+      cuantizacion: '量子化',
+      descargar: 'ダウンロード',
+      confirmarGrande: (tam: string) => `サイズは ${tam} です。ダウンロードしますか?`,
+      confirmarDisco: (tam: string, libre: string) =>
+        `サイズは ${tam} で、空きが ${libre} しか残りません。ダウンロードしますか?`,
+      mostrando: (n: number, total: number) => `${total} 件中 ${n} 件を表示`,
+      sinResultados: '条件に合うモデルがありません。',
+      mostrarMas: 'さらに表示',
+      cargando: 'カタログを準備中…',
+      errorBusqueda: 'Hugging Face を検索できませんでした。接続を確認してもう一度お試しください。',
+      reintentar: '再試行',
+      catalogoIncluido: (fecha: string, dias: number) =>
+        `アプリ同梱のカタログ(${fecha} 取得、${dias} 日前)。`,
+      catalogoActualizado: (fecha: string, dias: number) =>
+        `カタログを ${fecha} に更新(${dias} 日前)。`,
+      actualizarCatalogo: 'カタログを更新',
+      catalogoListo: 'カタログを更新しました。',
+      catalogoFallo: 'カタログを更新できませんでした。',
+      archivoDescartado: '保存されていたカタログが無効だったため破棄しました。',
+    },
+  },
   sugerenciasIa: {
     titulo: 'おすすめ',
     capacidades: '機能',
@@ -6499,7 +6593,7 @@ export const jaExtra: TextosParciales = {
     yaEstaba: 'LM Studio はすでにプロバイダーに含まれています。',
     irACombos: 'コンボへ',
     soloLectura:
-      'WolfCore Dev は LM Studio のモデルをダウンロードも削除もしません。LM Studio で管理します。',
+      'モデルはここから LM Studio の CLI(lms)でダウンロードします。読み込みや削除は LM Studio で行ってください。',
   },
   reglasIa: {
     explicacion:

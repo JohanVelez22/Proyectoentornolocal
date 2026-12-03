@@ -532,6 +532,33 @@ export function nombreModelo(v: unknown): string {
   return v;
 }
 
+/** Repositorio de Hugging Face (`autor/modelo`), solo con los caracteres que admite. */
+export function repoHuggingFace(v: unknown): string {
+  if (typeof v !== 'string' || v.length > 200 || !/^[A-Za-z0-9._-]+\/[A-Za-z0-9._-]+$/.test(v)) {
+    throw new Error('Argumento no válido: repositorio');
+  }
+  return v;
+}
+
+/** Hasta 4 autores de Hugging Face (el explorador de LM Studio). */
+export function listaAutores(v: unknown): string[] {
+  if (!Array.isArray(v) || v.length > 4) throw new Error('Argumento no válido: autores');
+  return v.map((a) => {
+    if (typeof a !== 'string' || !/^[A-Za-z0-9._-]{1,96}$/.test(a)) {
+      throw new Error('Argumento no válido: autores');
+    }
+    return a;
+  });
+}
+
+/** Cuantización de un GGUF (`Q4_K_M`, `F16`…). */
+export function cuantizacionGguf(v: unknown): string {
+  if (typeof v !== 'string' || !/^[A-Za-z0-9_]{2,16}$/.test(v)) {
+    throw new Error('Argumento no válido: cuantización');
+  }
+  return v;
+}
+
 /** Hasta 16 nombres de modelo de Ollama (la comprobación de «qué cabe en su equipo»). */
 export function nombresModelo(v: unknown): string[] {
   if (!Array.isArray(v) || v.length === 0 || v.length > 48) {

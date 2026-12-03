@@ -6,6 +6,12 @@ export const instalacionesNl: TextosInstalaciones = {
       'De beheerdersmachtiging is geannuleerd: er is niets geïnstalleerd.',
     'ia.lmstudio_sin_cli':
       'Het lms-hulpprogramma van LM Studio is niet gevonden: open LM Studio één keer en probeer het opnieuw.',
+    'ia.catalogo_sin_red':
+      'De online catalogus kon niet worden gelezen: de catalogus die de app al heeft blijft in gebruik.',
+    'ia.catalogo_invalido':
+      'Het antwoord van de online catalogus is ongeldig of te groot: het is genegeerd en de catalogus die de app al heeft blijft in gebruik.',
+    'ia.lmstudio_descarga_fallo': 'LM Studio kon het model niet downloaden (code {codigo}).',
+    'ia.explorador_nombre': 'De modelnaam is ongeldig.',
     'ia.lmstudio_servidor_fallo':
       'De server van LM Studio kon niet worden gestart (code {codigo}).',
   },

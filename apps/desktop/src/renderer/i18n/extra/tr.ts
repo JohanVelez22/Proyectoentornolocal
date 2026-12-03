@@ -6407,6 +6407,101 @@ export const trExtra: TextosParciales = {
     filtroIdioma: 'Seslerin dili',
     todos: 'Tüm diller',
   },
+  exploradorIa: {
+    nube: {
+      gratis: 'Ücretsiz',
+      creditos: 'Kredili',
+      urlBase: 'Adres',
+      modelo: 'Model',
+      crearClave: 'Anahtar oluştur',
+      cuenta: 'Adresteki ID_DE_CUENTA yerine Cloudflare hesabınızın kimliğini yazın.',
+      verificado: (fecha: string) => `Adres, resmî belgelerinde ${fecha} tarihinde doğrulandı.`,
+      limites: {
+        gemini:
+          'AI Studio’da kartsız ücretsiz katman; dakika ve gün sınırları modele göre değişir.',
+        groq: 'Kartsız ücretsiz plan; her model için dakika ve gün sınırları vardır.',
+        openrouter:
+          '“:free” modelleri: dakikada 20, günde 50 istek (en az 10 kredi alırsanız günde 1000).',
+        mistral: 'Düşük kullanım sınırlı ücretsiz plan; güncel sınırlar konsolunuzdadır.',
+        cerebras: 'İstek ve token sınırlı ücretsiz katman; güncel sınırlar panelinizdedir.',
+        huggingface: 'Kullandıkça öde; PRO ve ekip hesaplarında aylık kredi bulunur.',
+        cloudflare:
+          'Günde 10.000 ücretsiz nöron (00:00 UTC’de sıfırlanır); bazı modeller ödeme yöntemi ister.',
+        nvidia:
+          'Geliştiriciler için deneme kredisi ve dakikalık istek sınırı; güncel sınır build.nvidia.com’dadır.',
+      },
+    },
+    explorador: {
+      equipo: 'Bilgisayarınız',
+      libre: 'Modeller için boş',
+      queSignifica: 'Her etiket ne anlama gelir',
+      significados: {
+        conversar: 'Konuşabileceğiniz modeller: soru sorma, yazma, özetleme veya çeviri.',
+        codigo: 'Programlama için eğitilmiş: kod yazar, açıklar ve düzeltir.',
+        vision:
+          'Metnin yanı sıra görüntüleri de anlar: fotoğraflar, ekran görüntüleri veya taranmış belgeler.',
+        herramientas:
+          'İşlevleri veya programları çağırabilir (arama, dosya okuma…); ajanlar buna ihtiyaç duyar.',
+        razonamiento:
+          'Yanıtlamadan önce adım adım düşünür: daha yavaştır ama zor sorunlarda daha doğrudur.',
+        embeddings:
+          'Sohbet etmez: metni, anlama göre aramak için sayılara dönüştürür (anlamsal arama, RAG).',
+      },
+      recomendados: 'Bilgisayarınız için önerilen',
+      recomendadosAyuda:
+        'Bilgisayarınızın belleğine rahatça sığar ve akıcı çalışır. Her türden bir tane.',
+      campoOllama: 'Model adı',
+      placeholderOllama: 'Bir ad yazın, örneğin llama3.2:3b',
+      campoLmStudio: 'Hugging Face’te ara',
+      placeholderLmStudio: 'Örneğin qwen3 veya gemma',
+      autores: 'Yazarlar (virgülle ayrılmış)',
+      ordenar: 'Sırala',
+      orden: {
+        popularidad: 'Popülerlik',
+        tamano: 'Boyut',
+      },
+      filtrar: 'Modelleri süz',
+      filtros: {
+        conversar: 'Sohbet için',
+        codigo: 'Kod',
+        vision: 'Görüntü',
+        herramientas: 'Araçlar',
+        razonamiento: 'Akıl yürütme',
+        embeddings: 'Embeddings',
+        cabe: 'Bilgisayarıma sığar',
+      },
+      veredicto: {
+        fluido: 'Akıcı çalışır',
+        lento: 'Çalışır ama yavaş',
+        no: 'Önerilmez',
+        desconocido: 'Veri yok',
+      },
+      fuera: 'Katalog dışı',
+      fueraNota: 'Kayıt defterine göre gerçek boyut. Yetenekleri indirdikten sonra bilinecek.',
+      consultando: 'Boyut kayıt defterinden sorgulanıyor…',
+      sinTamano: 'Boyut bilinmiyor',
+      aprox: '≈',
+      cuantizacion: 'Nicemleme',
+      descargar: 'İndir',
+      confirmarGrande: (tam: string) => `Boyutu ${tam}: indirilsin mi?`,
+      confirmarDisco: (tam: string, libre: string) =>
+        `Boyutu ${tam} ve yalnızca ${libre} boş kalır: indirilsin mi?`,
+      mostrando: (n: number, total: number) => `${total} içinden ${n} gösteriliyor`,
+      sinResultados: 'Hiçbir model süzgeçlere uymuyor.',
+      mostrarMas: 'Daha fazla göster',
+      cargando: 'Katalog hazırlanıyor…',
+      errorBusqueda: 'Hugging Face’te arama yapılamadı. Bağlantıyı denetleyip yeniden deneyin.',
+      reintentar: 'Yeniden dene',
+      catalogoIncluido: (fecha: string, dias: number) =>
+        `Uygulamayla gelen katalog, ${fecha} tarihinde alındı (${dias} gün önce).`,
+      catalogoActualizado: (fecha: string, dias: number) =>
+        `Katalog ${fecha} tarihinde güncellendi (${dias} gün önce).`,
+      actualizarCatalogo: 'Kataloğu güncelle',
+      catalogoListo: 'Katalog güncellendi.',
+      catalogoFallo: 'Katalog güncellenemedi.',
+      archivoDescartado: 'Kayıtlı katalog geçerli değildi ve atıldı.',
+    },
+  },
   sugerenciasIa: {
     titulo: 'Öneriler',
     capacidades: 'Yetenekler',
@@ -6442,7 +6537,7 @@ export const trExtra: TextosParciales = {
     yaEstaba: 'LM Studio zaten sağlayıcılarınız arasında.',
     irACombos: 'Kombolar’a git',
     soloLectura:
-      'WolfCore Dev, LM Studio modellerini indirmez ve silmez: bunlar LM Studio’dan yönetilir.',
+      'Modeller buradan LM Studio CLI’si (lms) ile indirilir; yüklemek veya silmek için LM Studio’yu kullanın.',
   },
   reglasIa: {
     explicacion:

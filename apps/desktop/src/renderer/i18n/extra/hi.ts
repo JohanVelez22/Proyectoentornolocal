@@ -6179,6 +6179,96 @@ export const hiExtra: TextosParciales = {
     filtroIdioma: 'आवाज़ों की भाषा',
     todos: 'सभी भाषाएँ',
   },
+  exploradorIa: {
+    nube: {
+      gratis: 'निःशुल्क',
+      creditos: 'क्रेडिट के साथ',
+      urlBase: 'पता',
+      modelo: 'मॉडल',
+      crearClave: 'कुंजी बनाएं',
+      cuenta: 'पते में ID_DE_CUENTA की जगह अपने Cloudflare खाते की आईडी लिखें।',
+      verificado: (fecha: string) => `पता उसके आधिकारिक दस्तावेज़ में ${fecha} को जाँचा गया।`,
+      limites: {
+        gemini:
+          'AI Studio में निःशुल्क स्तर, कार्ड नहीं चाहिए; प्रति मिनट और प्रति दिन की सीमाएँ मॉडल के अनुसार बदलती हैं।',
+        groq: 'निःशुल्क योजना, कार्ड नहीं चाहिए; हर मॉडल के लिए प्रति मिनट और प्रति दिन की सीमाएँ हैं।',
+        openrouter:
+          '“:free” वाले मॉडल: प्रति मिनट 20 और प्रति दिन 50 अनुरोध (कम से कम 10 क्रेडिट खरीदने पर प्रति दिन 1000)।',
+        mistral: 'कम उपयोग-सीमा वाली निःशुल्क योजना; मौजूदा सीमाएँ अपने कंसोल में देखें।',
+        cerebras: 'अनुरोध और टोकन की सीमा वाला निःशुल्क स्तर; मौजूदा सीमाएँ अपने डैशबोर्ड में देखें।',
+        huggingface: 'उपयोग के अनुसार भुगतान; PRO और टीम खातों में मासिक क्रेडिट शामिल हैं।',
+        cloudflare:
+          'प्रति दिन 10,000 निःशुल्क न्यूरॉन (00:00 UTC पर रीसेट); कुछ मॉडलों के लिए भुगतान विधि चाहिए।',
+        nvidia:
+          'डेवलपर्स के लिए ट्रायल क्रेडिट और प्रति मिनट अनुरोध सीमा; मौजूदा सीमा build.nvidia.com पर देखें।',
+      },
+    },
+    explorador: {
+      equipo: 'आपका कंप्यूटर',
+      libre: 'मॉडलों के लिए खाली',
+      queSignifica: 'हर लेबल का क्या अर्थ है',
+      significados: {
+        conversar: 'ऐसे मॉडल जिनसे बात की जा सकती है: सवाल पूछना, लिखना, सारांश बनाना या अनुवाद करना।',
+        codigo: 'प्रोग्रामिंग के लिए प्रशिक्षित: कोड लिखते, समझाते और ठीक करते हैं।',
+        vision: 'टेक्स्ट के अलावा चित्र भी समझते हैं: फ़ोटो, स्क्रीनशॉट या स्कैन किए दस्तावेज़।',
+        herramientas: 'फ़ंक्शन या प्रोग्राम चला सकते हैं (खोजना, फ़ाइलें पढ़ना…); एजेंटों को इसकी ज़रूरत होती है।',
+        razonamiento: 'जवाब देने से पहले चरण-दर-चरण सोचते हैं: धीमे, पर कठिन समस्याओं में अधिक सटीक।',
+        embeddings: 'बातचीत नहीं करते: टेक्स्ट को संख्याओं में बदलकर अर्थ के आधार पर खोजते हैं (सिमैंटिक खोज, RAG)।',
+      },
+      recomendados: 'आपके कंप्यूटर के लिए अनुशंसित',
+      recomendadosAyuda: 'आपके कंप्यूटर की मेमोरी में आराम से आ जाते हैं, इसलिए सुचारु चलेंगे। हर प्रकार का एक।',
+      campoOllama: 'मॉडल का नाम',
+      placeholderOllama: 'नाम लिखें, जैसे llama3.2:3b',
+      campoLmStudio: 'Hugging Face पर खोजें',
+      placeholderLmStudio: 'जैसे qwen3 या gemma',
+      autores: 'लेखक (अल्पविराम से अलग)',
+      ordenar: 'क्रमबद्ध करें',
+      orden: {
+        popularidad: 'लोकप्रियता',
+        tamano: 'आकार',
+      },
+      filtrar: 'मॉडल छानें',
+      filtros: {
+        conversar: 'बातचीत के लिए',
+        codigo: 'कोड',
+        vision: 'दृष्टि',
+        herramientas: 'टूल',
+        razonamiento: 'तर्क',
+        embeddings: 'एम्बेडिंग',
+        cabe: 'मेरे कंप्यूटर में समाता है',
+      },
+      veredicto: {
+        fluido: 'सुचारु चलता है',
+        lento: 'चलता है, पर धीमा',
+        no: 'अनुशंसित नहीं',
+        desconocido: 'डेटा नहीं',
+      },
+      fuera: 'कैटलॉग से बाहर',
+      fueraNota: 'रजिस्ट्री के अनुसार वास्तविक आकार। इसकी क्षमताएँ डाउनलोड के बाद पता चलेंगी।',
+      consultando: 'रजिस्ट्री में आकार देखा जा रहा है…',
+      sinTamano: 'आकार अज्ञात',
+      aprox: '≈',
+      cuantizacion: 'क्वांटाइज़ेशन',
+      descargar: 'डाउनलोड करें',
+      confirmarGrande: (tam: string) => `इसका आकार ${tam} है: डाउनलोड करें?`,
+      confirmarDisco: (tam: string, libre: string) =>
+        `इसका आकार ${tam} है और केवल ${libre} खाली बचेगा: डाउनलोड करें?`,
+      mostrando: (n: number, total: number) => `${total} में से ${n} दिखाए जा रहे हैं`,
+      sinResultados: 'कोई मॉडल फ़िल्टर से मेल नहीं खाता।',
+      mostrarMas: 'और दिखाएँ',
+      cargando: 'कैटलॉग तैयार हो रहा है…',
+      errorBusqueda: 'Hugging Face पर खोज नहीं हो सकी। कनेक्शन जाँचें और फिर कोशिश करें।',
+      reintentar: 'फिर कोशिश करें',
+      catalogoIncluido: (fecha: string, dias: number) =>
+        `ऐप में शामिल कैटलॉग, ${fecha} को देखा गया (${dias} दिन पहले)।`,
+      catalogoActualizado: (fecha: string, dias: number) =>
+        `कैटलॉग ${fecha} को अपडेट हुआ (${dias} दिन पहले)।`,
+      actualizarCatalogo: 'कैटलॉग अपडेट करें',
+      catalogoListo: 'कैटलॉग अपडेट हो गया।',
+      catalogoFallo: 'कैटलॉग अपडेट नहीं हो सका।',
+      archivoDescartado: 'सहेजा हुआ कैटलॉग मान्य नहीं था और हटा दिया गया।',
+    },
+  },
   sugerenciasIa: {
     titulo: 'सुझाव',
     capacidades: 'क्षमताएँ',
@@ -6213,7 +6303,7 @@ export const hiExtra: TextosParciales = {
     yaEstaba: 'LM Studio पहले से आपके प्रदाताओं में है।',
     irACombos: 'कॉम्बो पर जाएँ',
     soloLectura:
-      'WolfCore Dev, LM Studio के मॉडल न डाउनलोड करता है न हटाता है: उन्हें LM Studio में ही संभाला जाता है।',
+      'मॉडल यहीं से LM Studio के CLI (lms) से डाउनलोड होते हैं; उन्हें लोड या हटाने के लिए LM Studio इस्तेमाल करें।',
   },
   reglasIa: {
     explicacion:

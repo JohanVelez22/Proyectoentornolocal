@@ -5,6 +5,12 @@ export const instalacionesId: TextosInstalaciones = {
     'herramientas.instalacion_cancelada': 'Izin administrator dibatalkan: tidak ada yang dipasang.',
     'ia.lmstudio_sin_cli':
       'Alat lms dari LM Studio tidak ditemukan: buka LM Studio sekali lalu coba lagi.',
+    'ia.catalogo_sin_red':
+      'Katalog daring tidak dapat dibaca: katalog yang sudah ada di aplikasi tetap digunakan.',
+    'ia.catalogo_invalido':
+      'Respons katalog daring tidak valid atau terlalu besar: dibuang dan katalog yang sudah ada di aplikasi tetap digunakan.',
+    'ia.lmstudio_descarga_fallo': 'LM Studio tidak dapat mengunduh model (kode {codigo}).',
+    'ia.explorador_nombre': 'Nama model tidak valid.',
     'ia.lmstudio_servidor_fallo': 'Server LM Studio tidak dapat dijalankan (kode {codigo}).',
   },
   ui: {

@@ -6,6 +6,12 @@ export const instalacionesPl: TextosInstalaciones = {
       'Uprawnienia administratora zostały anulowane: nic nie zainstalowano.',
     'ia.lmstudio_sin_cli':
       'Nie znaleziono narzędzia lms programu LM Studio: otwórz LM Studio raz i spróbuj ponownie.',
+    'ia.catalogo_sin_red':
+      'Nie udało się odczytać katalogu online: nadal używany jest katalog, który aplikacja już ma.',
+    'ia.catalogo_invalido':
+      'Odpowiedź katalogu online jest nieprawidłowa lub zbyt duża: została odrzucona i nadal używany jest katalog, który aplikacja już ma.',
+    'ia.lmstudio_descarga_fallo': 'LM Studio nie mogło pobrać modelu (kod {codigo}).',
+    'ia.explorador_nombre': 'Nazwa modelu jest nieprawidłowa.',
     'ia.lmstudio_servidor_fallo': 'Nie udało się uruchomić serwera LM Studio (kod {codigo}).',
   },
   ui: {

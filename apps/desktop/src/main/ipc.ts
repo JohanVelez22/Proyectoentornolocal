@@ -224,6 +224,9 @@ import {
   motorBd,
   nombreBase,
   nombreModelo,
+  listaAutores,
+  repoHuggingFace,
+  cuantizacionGguf,
   nombresModelo,
   objetoPlano,
   modoCaptura,
@@ -1698,6 +1701,25 @@ const TABLA: Record<RutaIpc, Manejador> = {
   'ia.espacioUsado': (n) => n.espacioIa(),
   'ia.bloqueEnv': (n) => n.bloqueEnvIa(),
   'ia.sugeridos': (n) => n.modelosSugeridos(),
+  // Explorador de modelos: catálogo de Ollama (incluido o actualizado desde ollama.com), búsqueda
+  // de GGUF en Hugging Face y descarga con `lms get` (sin shell). Los nombres se validan aquí y
+  // el núcleo vuelve a validarlos.
+  'ia.explorarOllama': (n) => n.explorarOllama(),
+  'ia.actualizarCatalogo': (n) => n.actualizarCatalogoOllama(),
+  'ia.tarjetaNombreLibre': (n, _s, nombre) => n.tarjetaNombreLibre(nombreModelo(nombre)),
+  'ia.explorarLmStudio': (n, _s, consulta, autores) =>
+    n.explorarLmStudio(
+      consulta === undefined ? '' : textoLibre(consulta, 0, 80, 'consulta'),
+      autores === undefined ? undefined : listaAutores(autores),
+    ),
+  'ia.lmStudioDescargar': (n, _s, repo, cuantizacion, bytes) =>
+    n.descargarModeloLmStudio(
+      repoHuggingFace(repo),
+      cuantizacionGguf(cuantizacion),
+      enteroEn(bytes, 0, 4e12, 'bytes'),
+    ),
+  'ia.lmStudioCancelar': (n, _s, repo, cuantizacion) =>
+    n.cancelarDescargaLmStudio(repoHuggingFace(repo), cuantizacionGguf(cuantizacion)),
   // LM Studio: solo lectura de su lista de modelos (127.0.0.1:1234) y alta como proveedor local.
   'ia.lmStudioEstado': (n) => n.estadoLmStudio(),
   // Servidor de LM Studio SOLO en 127.0.0.1 (`lms … --bind 127.0.0.1`); exige confirmado === true.

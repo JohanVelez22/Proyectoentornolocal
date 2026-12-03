@@ -873,6 +873,11 @@ export const PARAMETROS_ERROR = {
   'ia.omniroute_fallo': ['detalle'],
   'ia.lmstudio_sin_cli': [],
   'ia.lmstudio_servidor_fallo': ['codigo'],
+  // Explorador de modelos: catálogo en línea (Ollama, Hugging Face) y descarga con `lms get`
+  'ia.catalogo_sin_red': ['estado'],
+  'ia.catalogo_invalido': ['detalle'],
+  'ia.lmstudio_descarga_fallo': ['codigo'],
+  'ia.explorador_nombre': [],
   'ia.url_cambia_con_clave': [],
   'ia.mensaje_sin_confirmar': [],
   'ia.clave_ilegible': [],

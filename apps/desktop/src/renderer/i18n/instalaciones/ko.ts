@@ -6,6 +6,12 @@ export const instalacionesKo: TextosInstalaciones = {
       '관리자 권한이 취소되었습니다. 아무것도 설치되지 않았습니다.',
     'ia.lmstudio_sin_cli':
       'LM Studio의 lms 도구를 찾을 수 없습니다. LM Studio를 한 번 연 뒤 다시 시도하세요.',
+    'ia.catalogo_sin_red':
+      '온라인 카탈로그를 읽지 못했습니다. 앱에 이미 있는 카탈로그를 계속 사용합니다.',
+    'ia.catalogo_invalido':
+      '온라인 카탈로그의 응답이 올바르지 않거나 너무 커서 폐기했습니다. 앱에 이미 있는 카탈로그를 계속 사용합니다.',
+    'ia.lmstudio_descarga_fallo': 'LM Studio가 모델을 다운로드하지 못했습니다(코드 {codigo}).',
+    'ia.explorador_nombre': '모델 이름이 올바르지 않습니다.',
     'ia.lmstudio_servidor_fallo': 'LM Studio 서버를 시작할 수 없습니다(코드 {codigo}).',
   },
   ui: {

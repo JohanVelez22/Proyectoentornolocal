@@ -327,6 +327,13 @@ const api: ApiEntorno = {
     compatibilidad: (nombres) => invocar('ia.compatibilidad', nombres),
     bloqueEnv: () => invocar('ia.bloqueEnv'),
     sugeridos: () => invocar('ia.sugeridos'),
+    explorarOllama: () => invocar('ia.explorarOllama'),
+    actualizarCatalogo: () => invocar('ia.actualizarCatalogo'),
+    tarjetaNombreLibre: (nombre) => invocar('ia.tarjetaNombreLibre', nombre),
+    explorarLmStudio: (consulta, autores) => invocar('ia.explorarLmStudio', consulta, autores),
+    lmStudioDescargar: (repo, cuantizacion, bytes) =>
+      invocar('ia.lmStudioDescargar', repo, cuantizacion, bytes),
+    lmStudioCancelar: (repo, cuantizacion) => invocar('ia.lmStudioCancelar', repo, cuantizacion),
     lmStudioEstado: () => invocar('ia.lmStudioEstado'),
     lmStudioProveedor: () => invocar('ia.lmStudioProveedor'),
     lmStudioIniciarServidor: (confirmado) => invocar('ia.lmStudioIniciarServidor', confirmado),

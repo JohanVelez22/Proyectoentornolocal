@@ -2,7 +2,6 @@
 import {
   Add,
   ChatbubbleEllipses,
-  Close,
   CloudDownload,
   Copy,
   Power,
@@ -18,7 +17,6 @@ import {
   NEmpty,
   NIcon,
   NInput,
-  NProgress,
   NSkeleton,
   NSpin,
   NTab,
@@ -29,7 +27,7 @@ import {
   type SelectOption,
 } from 'naive-ui';
 import Desplegable from '../componentes/Desplegable.vue';
-import { computed, h, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { computed, h, onMounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import type {
   CapacidadModelo,
@@ -61,31 +59,17 @@ import { nivelPesoModelo } from '../utilidades/calidad';
 import { formatearFecha, textos } from '../i18n';
 import { destinoInstalar, destinoServicio } from '../utilidades/foco';
 import { destinoIa, PESTANAS_IA, type PestanaIa } from '../rutas';
-import { porcentaje, useIa, veredictoEspacio, type DescargaIa } from '../stores/ia';
+import { useIa } from '../stores/ia';
 import { useServicios } from '../stores/servicios';
 import { formatearTamano } from '../utilidades/bd';
 import { explicacionCompat, textoSugerencia } from '../utilidades/equipo';
-import { conRetardo, filtrarModelos } from '../utilidades/modelosOllama';
-import { formatearDuracion, formatearFaseMs } from '../utilidades/progresoIa';
 import EnlaceManual from '../componentes/EnlaceManual.vue';
-
-/** Igual que `NOMBRE_MODELO_OLLAMA` del núcleo (que vuelve a validar). */
-const NOMBRE_MODELO = /^[a-z0-9][a-z0-9._:/-]{0,127}$/i;
+import ExploradorModelos from '../componentes/ExploradorModelos.vue';
 
 const t = textos.iaLocal;
 const tn = textos.ia;
 const td = t.descargar;
 const tc = t.compat;
-const tp = t.progreso;
-const ts = textos.sugerenciasIa;
-/** Icono de cada capacidad en las sugerencias (va con su nombre: el emoji nunca va solo). */
-const EMOJI_CAPACIDAD: Partial<Record<CapacidadModelo, string>> = {
-  vision: '👁',
-  herramientas: '🛠',
-  razonamiento: '🧠',
-  codigo: '💻',
-  embeddings: '📐',
-};
 const router = useRouter();
 const route = useRoute();
 
@@ -270,10 +254,6 @@ function copiar(texto: string): void {
 // ---- Modelos ----
 const modelos = computed(() => ia.modelos ?? []);
 const fecha = (iso: string): string => formatearFecha(iso, { dateStyle: 'short' });
-/** "llama3.2" y "llama3.2:latest" son el mismo modelo. */
-const sinEtiquetaLatest = (n: string): string => n.toLowerCase().replace(/:latest$/, '');
-const instalado = (nombre: string): boolean =>
-  modelos.value.some((m) => sinEtiquetaLatest(m.nombre) === sinEtiquetaLatest(nombre));
 
 // ---- Qué cabe en su equipo (D55): solo informa, nunca bloquea una descarga ----
 const compat = ref<{ sugerencia: SugerenciaEquipo; modelos: CompatibilidadEtiquetada[] } | null>(
@@ -357,140 +337,6 @@ function confirmarBorrar(m: ModeloOllama): void {
       if (modeloPrueba.value === m.nombre) modeloPrueba.value = null;
     },
   });
-}
-
-// ---- Descargar ----
-const nombreNuevo = ref('');
-const intentado = ref(false);
-const errorNombre = computed(() => {
-  const n = nombreNuevo.value.trim();
-  if (!n) return null;
-  if (!NOMBRE_MODELO.test(n)) return td.invalido;
-  if (ia.enCurso(n)) return td.enCurso;
-  if (instalado(n)) return td.yaInstalado;
-  return null;
-});
-const puedeDescargar = computed(() => !!nombreNuevo.value.trim() && !errorNombre.value);
-const descargas = computed(() => Object.values(ia.descargas));
-
-function elegirSugerencia(n: string): void {
-  nombreNuevo.value = n;
-}
-
-// Búsqueda mientras se escribe: filtra la lista conocida en el equipo (sin pedir nada a la red en
-// cada tecla) y espera un instante tras la última para no recalcular con cada letra.
-const coincidencias = ref<string[]>([]);
-const buscarModelos = conRetardo((texto: string) => {
-  coincidencias.value = filtrarModelos(texto, { instalados: modelos.value.map((m) => m.nombre) });
-}, 120);
-watch(nombreNuevo, (v) => {
-  if (!v.trim()) {
-    buscarModelos.cancelar();
-    coincidencias.value = [];
-  } else buscarModelos(v);
-});
-onBeforeUnmount(() => buscarModelos.cancelar());
-/** Un nombre fuera de la lista de sugerencias: sus capacidades se sabrán al descargarlo. */
-const fueraDeLista = computed(() => {
-  const n = sinEtiquetaLatest(nombreNuevo.value.trim());
-  return (
-    n !== '' &&
-    errorNombre.value === null &&
-    !ia.sugerencias.some((s) => sinEtiquetaLatest(s.nombre) === n)
-  );
-});
-const sinCoincidencias = computed(
-  () =>
-    nombreNuevo.value.trim() !== '' &&
-    coincidencias.value.length === 0 &&
-    errorNombre.value === null,
-);
-
-const consultando = ref(false);
-
-/** Antes de descargar se consulta el tamaño del modelo y el espacio libre, y se avisa. */
-async function pedirDescarga(): Promise<void> {
-  if (externo.value) return;
-  intentado.value = true;
-  if (!puedeDescargar.value || consultando.value) return;
-  const n = nombreNuevo.value.trim();
-  consultando.value = true;
-  const info = await ia.infoDescarga(n).finally(() => {
-    consultando.value = false;
-  });
-  if (veredictoEspacio(info) === 'sin-espacio') {
-    dialog.warning({
-      title: td.confirmarTitulo(n),
-      content: td.sinEspacio(formatearTamano(info.tamanoBytes!), formatearTamano(info.libreBytes!)),
-      positiveText: textos.acciones.cerrar,
-      autoFocus: false,
-    });
-    return;
-  }
-  dialog.info({
-    title: td.confirmarTitulo(n),
-    content: () =>
-      h('div', { class: 'descargar-aviso', 'data-testid': 'ia-aviso-descarga' }, [
-        h(
-          'p',
-          info.tamanoBytes === null
-            ? td.tamanoDesconocido
-            : td.tamano(formatearTamano(info.tamanoBytes)),
-        ),
-        h(
-          'p',
-          info.libreBytes === null
-            ? td.libreDesconocido
-            : td.libre(formatearTamano(info.libreBytes)),
-        ),
-        h('small', td.confirmarTexto),
-      ]),
-    positiveText: td.confirmar,
-    negativeText: textos.acciones.cancelar,
-    autoFocus: false,
-    onPositiveClick: () => {
-      nombreNuevo.value = '';
-      intentado.value = false;
-      void ia.descargar(n).then(() => {
-        const d = ia.descargas[n.toLowerCase()];
-        if (d?.estado === 'listo') message.success(tp.listo(d.modelo));
-      });
-    },
-  });
-}
-
-function cancelar(d: DescargaIa): void {
-  void ejecutar(`cancelar-${d.modelo}`, () => ia.cancelar(d.modelo));
-}
-
-function textoProgreso(d: DescargaIa): string {
-  const fase = tp.fases[d.fase] ?? '';
-  if (d.estado === 'cancelando') return tp.cancelando;
-  if (d.fase === 'descargando') {
-    // Con el total de todas las capas: lo que pesa el modelo, no solo la capa que se baja ahora.
-    const g = d.general ?? (d.total > 0 ? { ...d, bytesPorSegundo: 0 } : null);
-    if (g && g.total > 0) {
-      const partes = [fase, tp.de(formatearTamano(g.completado), formatearTamano(g.total))];
-      if (g.bytesPorSegundo > 0) partes.push(`${formatearTamano(g.bytesPorSegundo)}/s`);
-      if (d.segundosRestantes != null)
-        partes.push(tp.quedan(formatearDuracion(d.segundosRestantes)));
-      return partes.join(' · ');
-    }
-  }
-  return fase;
-}
-
-/** Tras terminar: cuánto tardó cada fase (de dónde viene la espera). */
-function textoTiempos(d: DescargaIa): string {
-  const x = d.tiemposMs;
-  if (!x) return '';
-  return tp.resumenTiempos(
-    formatearDuracion(x.total / 1000),
-    formatearFaseMs(x.manifiesto),
-    formatearFaseMs(x.descarga),
-    formatearFaseMs(x.verificacion),
-    formatearFaseMs(x.escritura),
-  );
 }
 
 // ---- Probar ----
@@ -862,166 +708,17 @@ const filasConexion = computed(() => [
         </ul>
       </section>
 
-      <!-- Descargar -->
-      <!-- Descargar solo en el Ollama propio: el ajeno lo gestiona otro programa (F49, cierre). -->
-      <section v-if="servicioEncendido || descargas.length" class="bloque-ui">
+      <!-- Descargar: UN explorador de modelos (tarjetas iguales, filtros, veredicto y avance). -->
+      <!-- Solo en el Ollama propio: el ajeno lo gestiona otro programa (F49, cierre). -->
+      <section v-if="servicioEncendido" class="bloque-ui">
         <header class="cabeza">
           <h2>{{ td.titulo }}</h2>
         </header>
-        <form v-if="servicioEncendido" class="descargar" @submit.prevent="pedirDescarga">
-          <label class="campo-etiqueta" for="ia-modelo-nuevo">{{ td.campo }}</label>
-          <div class="fila-campo">
-            <NInput
-              v-model:value="nombreNuevo"
-              :input-props="{ id: 'ia-modelo-nuevo', spellcheck: false, autocomplete: 'off' }"
-              :placeholder="td.placeholder"
-              :status="intentado && errorNombre ? 'error' : undefined"
-              class="mono"
-              clearable
-            />
-            <NButton
-              type="primary"
-              attr-type="submit"
-              :disabled="!puedeDescargar"
-              :loading="consultando"
-            >
-              <template #icon
-                ><NIcon><CloudDownload /></NIcon
-              ></template>
-              {{ td.boton }}
-            </NButton>
-          </div>
-          <small v-if="errorNombre" class="error-campo">{{ errorNombre }}</small>
-          <small v-else class="tenue">{{ td.ayuda }}</small>
-          <ul
-            v-if="coincidencias.length"
-            class="coincidencias"
-            role="listbox"
-            :aria-label="td.coincidencias"
-            data-testid="ia-coincidencias"
-          >
-            <li v-for="m in coincidencias" :key="m" role="option">
-              <NButton size="small" secondary round class="mono" @click="elegirSugerencia(m)">
-                {{ m }}
-              </NButton>
-            </li>
-          </ul>
-          <small v-else-if="sinCoincidencias" class="tenue" data-testid="ia-sin-coincidencias">
-            {{ td.sinCoincidencias }}
-          </small>
-          <small v-if="fueraDeLista" class="tenue" data-testid="ia-fuera-de-lista">
-            {{ ts.fueraDeLista }}
-          </small>
-          <div v-if="ia.sugerencias.length" class="sugerencias" data-testid="ia-sugerencias">
-            <span class="campo-etiqueta">{{ ts.titulo }}</span>
-            <ul class="sugerencias-lista">
-              <li
-                v-for="s in ia.sugerencias"
-                :key="s.nombre"
-                class="sugerencia"
-                :class="{ instalada: instalado(s.nombre) }"
-                :data-testid="`ia-sugerencia-${s.nombre}`"
-              >
-                <div class="sug-cabeza">
-                  <strong class="mono sug-nombre" :title="s.nombre">{{ s.nombre }}</strong>
-                  <NTooltip v-if="marcas[s.nombre] && nivelPesoModelo(marcas[s.nombre]!.clave)">
-                    <template #trigger>
-                      <InsigniaCalidad
-                        :nivel="nivelPesoModelo(marcas[s.nombre]!.clave)!"
-                        :texto="marcas[s.nombre]!.etiqueta"
-                        tabindex="0"
-                        :data-testid="`ia-marca-${s.nombre}`"
-                      />
-                    </template>
-                    {{ marcas[s.nombre]!.explicacion }}
-                  </NTooltip>
-                </div>
-                <span class="sug-uso">{{ ts.categorias[s.categoria] }}</span>
-                <ul class="sug-capacidades" :aria-label="ts.capacidades">
-                  <li v-for="c in s.capacidades" :key="c" class="sug-cap">
-                    <span aria-hidden="true">{{ EMOJI_CAPACIDAD[c] }}</span>
-                    {{ textos.capacidadesModelo.nombres[c] }}
-                  </li>
-                </ul>
-                <span class="sug-datos">{{
-                  ts.datos(formatearTamano(s.bytes), formatearTamano(s.memoriaBytes))
-                }}</span>
-                <div class="sug-accion">
-                  <span v-if="instalado(s.nombre)" class="sug-instalado" data-instalado>
-                    ✓ {{ ts.instalado }}
-                  </span>
-                  <span v-else-if="ia.enCurso(s.nombre)" class="tenue">{{ ts.descargando }}</span>
-                  <NButton
-                    v-else
-                    size="tiny"
-                    secondary
-                    :aria-label="ts.elegirDe(s.nombre)"
-                    @click="elegirSugerencia(s.nombre)"
-                  >
-                    {{ ts.elegir }}
-                  </NButton>
-                </div>
-              </li>
-            </ul>
-          </div>
-        </form>
-
-        <ul v-if="descargas.length" class="descargas" aria-live="polite">
-          <li v-for="d in descargas" :key="d.modelo" :class="`estado-${d.estado}`">
-            <div class="descarga-cabeza">
-              <strong class="mono">{{ d.modelo }}</strong>
-              <span v-if="d.estado === 'descargando' || d.estado === 'cancelando'" class="tenue">
-                {{ textoProgreso(d) }}
-              </span>
-              <span v-else-if="d.estado === 'listo'" class="ok">{{ tp.listo(d.modelo) }}</span>
-              <small v-if="d.estado === 'listo' && d.tiemposMs" class="tenue tiempos">{{
-                textoTiempos(d)
-              }}</small>
-              <span v-else-if="d.estado === 'cancelado'" class="tenue">{{
-                tp.cancelado(d.modelo)
-              }}</span>
-              <span v-else class="error">{{ tp.error(d.modelo) }}: {{ d.error }}</span>
-              <NButton
-                v-if="d.estado === 'descargando' || d.estado === 'cancelando'"
-                size="tiny"
-                secondary
-                class="accion-descarga"
-                :aria-label="tp.cancelarDe(d.modelo)"
-                :loading="d.estado === 'cancelando'"
-                :disabled="d.estado === 'cancelando'"
-                @click="cancelar(d)"
-              >
-                {{ textos.acciones.cancelar }}
-              </NButton>
-              <NTooltip v-else>
-                <template #trigger>
-                  <NButton
-                    size="tiny"
-                    quaternary
-                    circle
-                    class="accion-descarga"
-                    :aria-label="tp.descartarDe(d.modelo)"
-                    @click="ia.descartar(d.modelo)"
-                  >
-                    <template #icon
-                      ><NIcon><Close /></NIcon
-                    ></template>
-                  </NButton>
-                </template>
-                {{ tp.descartar }}
-              </NTooltip>
-            </div>
-            <NProgress
-              v-if="d.estado === 'descargando' || d.estado === 'cancelando'"
-              type="line"
-              :percentage="porcentaje(d) ?? 0"
-              :processing="porcentaje(d) === null"
-              :show-indicator="porcentaje(d) !== null"
-              :height="8"
-              :aria-label="textoProgreso(d)"
-            />
-          </li>
-        </ul>
+        <ExploradorModelos
+          motor="ollama"
+          :puede-descargar="true"
+          :instalados="modelos.map((m) => m.nombre)"
+        />
       </section>
 
       <!-- Probar -->
@@ -1275,11 +972,6 @@ const filasConexion = computed(() => [
   opacity: 0.75;
 }
 .modelos,
-.descargas {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
 .modelos li {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto 90px 100px auto;
@@ -1316,25 +1008,9 @@ const filasConexion = computed(() => [
   display: inline-flex;
   gap: 2px;
 }
-.descargar {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
 .campo-etiqueta {
   font-size: 12.5px;
   font-weight: 500;
-}
-.fila-campo {
-  display: flex;
-  gap: 8px;
-}
-.fila-campo .n-input {
-  max-width: 420px;
-}
-.error-campo {
-  color: var(--texto-error);
-  font-size: 12px;
 }
 .marca {
   display: inline-block;
@@ -1368,29 +1044,7 @@ const filasConexion = computed(() => [
   padding: 0;
   list-style: none;
 }
-.coincidencias {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin: 4px 0 0;
-  padding: 0;
-  list-style: none;
-}
-.sugerencias {
-  display: flex;
-  flex-direction: column;
-  gap: var(--wc-esp-2);
-  margin-top: var(--wc-esp-2);
-}
 /* Tarjetas de sugerencia: nombre y peso, para qué sirve, capacidades, tamaño y memoria. */
-.sugerencias-lista {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
-  gap: var(--wc-esp-2);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
 .sugerencia {
   display: flex;
   flex-direction: column;
@@ -1404,69 +1058,7 @@ const filasConexion = computed(() => [
 .sugerencia.instalada {
   border-color: color-mix(in srgb, var(--texto-ok) 45%, transparent);
 }
-.sug-cabeza {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--wc-esp-2);
-  min-width: 0;
-}
-.sug-nombre {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: var(--wc-texto-sm);
-}
 .sug-uso,
-.sug-datos {
-  color: var(--wc-texto-secundario);
-}
-.sug-datos {
-  font-variant-numeric: tabular-nums;
-}
-.sug-capacidades {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--wc-esp-1);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.sug-cap {
-  padding: 0 var(--wc-esp-2);
-  border-radius: var(--wc-radio-completo);
-  background: rgba(128, 128, 128, 0.12);
-  line-height: 18px;
-  white-space: nowrap;
-}
-.sug-accion {
-  display: flex;
-  justify-content: flex-end;
-  align-items: center;
-  min-height: 24px;
-  margin-top: auto;
-}
-.sug-instalado {
-  color: var(--texto-ok);
-  font-weight: 600;
-}
-.descargas li {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  padding: 10px 0 4px;
-  border-top: 1px solid rgba(128, 128, 128, 0.14);
-}
-.descarga-cabeza {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 4px 10px;
-  font-size: 12.5px;
-}
-.accion-descarga {
-  margin-left: auto;
-}
 .ok {
   color: var(--texto-ok);
 }

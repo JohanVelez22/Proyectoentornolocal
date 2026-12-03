@@ -55,15 +55,11 @@ describe('Ollama externo en el store de IA', () => {
   it('con un Ollama ajeno la lista es de solo lectura: sin borrar ni descargar', () => {
     const vista = fuente('vistas', 'Ia.vue');
     expect(vista).toContain('<NTooltip v-if="!externo">');
-    expect(vista).toContain(
-      '<section v-if="servicioEncendido || descargas.length" class="bloque-ui">',
-    );
-    expect(vista).toContain('<form v-if="servicioEncendido" class="descargar"');
+    // El explorador de modelos (con su botón «Descargar») solo existe con el Ollama propio encendido.
+    expect(vista).toContain('<section v-if="servicioEncendido" class="bloque-ui">');
+    expect(vista).toContain('<ExploradorModelos');
     expect(vista).toMatch(
       /function confirmarBorrar\(m: ModeloOllama\): void \{\s*if \(externo\.value\) return;/,
-    );
-    expect(vista).toMatch(
-      /async function pedirDescarga\(\): Promise<void> \{\s*if \(externo\.value\) return;/,
     );
   });
 

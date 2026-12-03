@@ -15,11 +15,12 @@ import {
 } from '../utilidades/ia';
 import { rellenar } from '../utilidades/equipo';
 import AjustesLocalIa from './AjustesLocalIa.vue';
+import GuiasNubeGratis from './GuiasNubeGratis.vue';
 import TextoLargo from './TextoLargo.vue';
 
 /**
  * Guía para quien empieza con la IA en la nube (G1b): qué es un proveedor y una API key, tres
- * caminos (OpenRouter, NVIDIA y OmniRoute) y cuándo conviene cada uno.
+ * caminos (los proveedores con capa gratuita en tarjetas iguales y OmniRoute) y cuándo conviene cada uno.
  *
  * OmniRoute va en cuatro pasos (instalar → iniciar → clave → añadirlo como proveedor) y solo se
  * enseña lo que toca según su estado. «Iniciar» lo arranca WolfCore Dev como proceso propio, solo
@@ -225,28 +226,10 @@ async function anadirYProbar(): Promise<void> {
     <p>{{ t.queEs }}</p>
     <p>{{ t.apiKey }}</p>
 
+    <GuiasNubeGratis @plantilla="(n) => emit('plantilla', n)" />
+
     <div class="opciones">
-      <article class="opcion" data-testid="guia-openrouter">
-        <h4>OpenRouter</h4>
-        <p>{{ t.openrouter }}</p>
-        <div class="acciones">
-          <NButton size="small" secondary @click="emit('plantilla', 'OpenRouter')">{{
-            t.plantilla
-          }}</NButton>
-        </div>
-      </article>
-
-      <article class="opcion" data-testid="guia-nvidia">
-        <h4>NVIDIA</h4>
-        <p>{{ t.nvidia }}</p>
-        <div class="acciones">
-          <NButton size="small" secondary @click="emit('plantilla', 'NVIDIA')">{{
-            t.plantilla
-          }}</NButton>
-        </div>
-      </article>
-
-      <article class="opcion opcion-omni" data-testid="guia-omniroute">
+      <article class="opcion opcion-omni wc-tarjeta-tema" data-testid="guia-omniroute">
         <h4>OmniRoute</h4>
         <p>{{ t.omniroute }}</p>
 
@@ -506,8 +489,6 @@ async function anadirYProbar(): Promise<void> {
   flex-direction: column;
   gap: var(--wc-esp-2);
   padding: var(--wc-esp-3);
-  border: 1px solid rgba(128, 128, 128, 0.25);
-  border-radius: var(--wc-radio-sm);
 }
 /* Los pasos de OmniRoute necesitan más ancho que las otras dos opciones. */
 .opcion-omni {

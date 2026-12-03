@@ -6,6 +6,13 @@ export const instalacionesDe: TextosInstalaciones = {
       'Die Administratorberechtigung wurde abgebrochen: Es wurde nichts installiert.',
     'ia.lmstudio_sin_cli':
       'Das LM-Studio-Werkzeug lms wurde nicht gefunden: Öffnen Sie LM Studio einmal und versuchen Sie es erneut.',
+    'ia.catalogo_sin_red':
+      'Der Online-Katalog konnte nicht gelesen werden: Es wird weiter der Katalog der App verwendet.',
+    'ia.catalogo_invalido':
+      'Die Antwort des Online-Katalogs ist ungültig oder zu groß: Sie wurde verworfen und es wird weiter der Katalog der App verwendet.',
+    'ia.lmstudio_descarga_fallo':
+      'LM Studio konnte das Modell nicht herunterladen (Code {codigo}).',
+    'ia.explorador_nombre': 'Der Modellname ist ungültig.',
     'ia.lmstudio_servidor_fallo':
       'Der LM-Studio-Server konnte nicht gestartet werden (Code {codigo}).',
   },

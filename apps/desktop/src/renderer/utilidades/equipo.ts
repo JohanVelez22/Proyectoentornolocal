@@ -141,7 +141,10 @@ export function textoSugerencia(s: SugerenciaEquipo, c: TextosCompat): string {
 }
 
 /** Explicación corta de un veredicto, con las cifras de memoria. */
-export function explicacionCompat(m: CompatibilidadModelo, c: TextosCompat): string {
+export function explicacionCompat(
+  m: Pick<CompatibilidadModelo, 'motivo' | 'necesarioBytes' | 'disponibleBytes'>,
+  c: TextosCompat,
+): string {
   const plantilla = c.motivos[m.motivo] ?? '';
   return rellenar(plantilla, {
     necesario: m.necesarioBytes === null ? '—' : formatearTamano(m.necesarioBytes),

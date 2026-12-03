@@ -11870,6 +11870,105 @@ export const pt: Textos = {
     filtroIdioma: 'Idioma das vozes',
     todos: 'Todos os idiomas',
   },
+  exploradorIa: {
+    nube: {
+      gratis: 'Grátis',
+      creditos: 'Com créditos',
+      urlBase: 'Endereço',
+      modelo: 'Modelo',
+      crearClave: 'Criar a chave',
+      cuenta: 'Substitua ID_DE_CUENTA no endereço pelo identificador da sua conta da Cloudflare.',
+      verificado: (fecha: string) => `Endereço conferido na documentação oficial em ${fecha}.`,
+      limites: {
+        gemini:
+          'Camada gratuita no AI Studio, sem cartão, com limites por minuto e por dia que variam conforme o modelo.',
+        groq: 'Plano gratuito, sem cartão, com limites por minuto e por dia para cada modelo.',
+        openrouter:
+          'Modelos com «:free»: 20 requisições por minuto e 50 por dia (1000 por dia se comprar pelo menos 10 créditos).',
+        mistral: 'Plano gratuito com limites de uso baixos; consulte os atuais no seu console.',
+        cerebras:
+          'Camada gratuita com limites de requisições e de tokens; consulte os atuais no seu painel.',
+        huggingface: 'Pago por uso; as contas PRO e de equipe incluem créditos mensais.',
+        cloudflare:
+          '10 000 neurônios grátis por dia (reiniciam às 00:00 UTC); alguns modelos exigem uma forma de pagamento.',
+        nvidia:
+          'Créditos de teste para desenvolvedores e limite de requisições por minuto; consulte o atual em build.nvidia.com.',
+      },
+    },
+    explorador: {
+      equipo: 'Seu computador',
+      libre: 'Livre para modelos',
+      queSignifica: 'O que significa cada etiqueta',
+      significados: {
+        conversar:
+          'Modelos com os quais se pode conversar: perguntar, redigir, resumir ou traduzir.',
+        codigo: 'Treinados para programar: escrevem, explicam e corrigem código.',
+        vision:
+          'Além de texto, entendem imagens: fotos, capturas de tela ou documentos digitalizados.',
+        herramientas:
+          'Podem chamar funções ou programas (buscar, ler arquivos…); os agentes precisam disso.',
+        razonamiento:
+          'Pensam passo a passo antes de responder: demoram mais, mas acertam mais em problemas difíceis.',
+        embeddings:
+          'Não conversam: transformam texto em números para buscar por significado (busca semântica, RAG).',
+      },
+      recomendados: 'Recomendado para o seu computador',
+      recomendadosAyuda:
+        'Cabem com folga na memória do seu computador: vão rodar fluidos. Uma etiqueta de cada tipo.',
+      campoOllama: 'Nome do modelo',
+      placeholderOllama: 'Digite um nome, por exemplo llama3.2:3b',
+      campoLmStudio: 'Pesquisar no Hugging Face',
+      placeholderLmStudio: 'Por exemplo qwen3 ou gemma',
+      autores: 'Autores (separados por vírgulas)',
+      ordenar: 'Ordenar por',
+      orden: {
+        popularidad: 'Popularidade',
+        tamano: 'Tamanho',
+      },
+      filtrar: 'Filtrar modelos',
+      filtros: {
+        conversar: 'Para conversar',
+        codigo: 'Código',
+        vision: 'Visão',
+        herramientas: 'Ferramentas',
+        razonamiento: 'Raciocínio',
+        embeddings: 'Embeddings',
+        cabe: 'Cabe no meu computador',
+      },
+      veredicto: {
+        fluido: 'Roda fluido',
+        lento: 'Roda, mas lento',
+        no: 'Não recomendado',
+        desconocido: 'Sem dados',
+      },
+      fuera: 'Fora do catálogo',
+      fueraNota:
+        'Tamanho real segundo o registro. Suas capacidades serão conhecidas após baixá-lo.',
+      consultando: 'Consultando o tamanho no registro…',
+      sinTamano: 'Tamanho desconhecido',
+      aprox: '≈',
+      cuantizacion: 'Quantização',
+      descargar: 'Baixar',
+      confirmarGrande: (tam: string) => `Pesa ${tam}: baixar?`,
+      confirmarDisco: (tam: string, libre: string) =>
+        `Pesa ${tam} e sobrariam apenas ${libre} livres: baixar?`,
+      mostrando: (n: number, total: number) => `Mostrando ${n} de ${total}`,
+      sinResultados: 'Nenhum modelo corresponde aos filtros.',
+      mostrarMas: 'Mostrar mais',
+      cargando: 'Preparando o catálogo…',
+      errorBusqueda:
+        'Não foi possível pesquisar no Hugging Face. Verifique a conexão e tente de novo.',
+      reintentar: 'Tentar de novo',
+      catalogoIncluido: (fecha: string, dias: number) =>
+        `Catálogo incluído no aplicativo, consultado em ${fecha} (há ${dias} d).`,
+      catalogoActualizado: (fecha: string, dias: number) =>
+        `Catálogo atualizado em ${fecha} (há ${dias} d).`,
+      actualizarCatalogo: 'Atualizar catálogo',
+      catalogoListo: 'Catálogo atualizado.',
+      catalogoFallo: 'Não foi possível atualizar o catálogo.',
+      archivoDescartado: 'O catálogo salvo não era válido e foi descartado.',
+    },
+  },
   sugerenciasIa: {
     titulo: 'Sugestões',
     capacidades: 'Capacidades',
@@ -11905,7 +12004,7 @@ export const pt: Textos = {
     yaEstaba: 'O LM Studio já está entre os seus provedores.',
     irACombos: 'Ir para Combos',
     soloLectura:
-      'O WolfCore Dev não baixa nem apaga modelos do LM Studio: eles são gerenciados no LM Studio.',
+      'Os modelos são baixados daqui com a CLI do LM Studio (lms); para carregá-los ou apagá-los, use o LM Studio.',
   },
   reglasIa: {
     explicacion:
