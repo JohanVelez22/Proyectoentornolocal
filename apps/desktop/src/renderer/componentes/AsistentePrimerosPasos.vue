@@ -955,7 +955,7 @@ const tituloPaso = computed(() => {
             </div>
             <div class="campo">
               <span class="etiqueta-campo">{{ t.bienvenida.tema }}</span>
-              <SelectorTema />
+              <SelectorTema etiquetado />
             </div>
           </div>
           <p class="nota">{{ t.bienvenida.nota }}</p>
@@ -1516,7 +1516,8 @@ const tituloPaso = computed(() => {
 .activo .circulo {
   border-color: var(--acento);
   background: var(--acento);
-  color: #fff;
+  /* El texto sobre el acento de cada tema (blanco no contrasta con los acentos claros). */
+  color: var(--sobre-acento);
 }
 .hecho .circulo {
   border-color: var(--acento);
@@ -1744,7 +1745,7 @@ h2 {
 .chip[aria-checked='true'] {
   border-color: var(--acento);
   background: var(--acento);
-  color: #fff;
+  color: var(--sobre-acento);
 }
 .cargando-plan {
   display: flex;

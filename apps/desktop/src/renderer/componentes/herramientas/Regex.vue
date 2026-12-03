@@ -158,11 +158,23 @@ const segmentos = computed(() =>
   border-radius: 3px;
   color: inherit;
 }
+/*
+ * Tinte suave y subrayado sólido: el texto conserva 4.5:1 en los 31 temas (con 0.35 en Dracula
+ * quedaba en 3.5:1) y cada coincidencia se sigue distinguiendo por su raya.
+ */
 .resaltado mark.a {
-  background: rgba(234, 179, 8, 0.35);
+  background: rgba(234, 179, 8, 0.2);
+  box-shadow: inset 0 -2px 0 rgb(202, 138, 4);
 }
 .resaltado mark.b {
-  background: rgba(59, 130, 246, 0.3);
+  background: rgba(59, 130, 246, 0.14);
+  box-shadow: inset 0 -2px 0 rgb(59, 130, 246);
+}
+:global(:root[data-tema='oscuro'] .resaltado mark.a) {
+  background: rgba(234, 179, 8, 0.14);
+}
+:global(:root[data-tema='oscuro'] .resaltado mark.b) {
+  background: rgba(59, 130, 246, 0.16);
 }
 .lista {
   margin: 0;

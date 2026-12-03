@@ -2,7 +2,7 @@ import type { IdTema } from '@pel/core';
 import type { GlobalThemeOverrides } from 'naive-ui';
 import { SUPERFICIES } from '../shared/superficies';
 import { resolverTema, type TemaResuelto } from './temas';
-import { mezclar, textoSobre } from './utilidades/colores';
+import { contraste, fundir, mezclar, textoSobre } from './utilidades/colores';
 
 export { SUPERFICIES };
 export { contraste, mezclar, rgba, textoSobre } from './utilidades/colores';
@@ -216,11 +216,47 @@ export function temaDe(
     Dropdown: { color: r.flotante },
     InternalSelectMenu: { color: r.flotante },
     Steps: pasosLegibles(r.texto3),
+    // Temas con nombre: avisos con fondo sólido y texto que llega a 4.5:1 (con el tinte de Naive el
+    // texto de un aviso en Dracula quedaba en 3.9:1). WolfCore ya está calibrado.
+    ...(id === 'claro' || id === 'oscuro' ? {} : { Alert: avisosLegibles(r) }),
     ...bordesDeControl(r),
   };
   // La insignia de la campana: texto blanco sobre rojo (el rosa claro del error no da contraste).
   if (oscuro) res.Badge = { color: '#c42a43', textColor: '#ffffff' };
   return res;
+}
+
+/**
+ * Colores de los avisos (`NAlert`) de un tema con nombre: el fondo es el color del tipo fundido con la
+ * tarjeta, con el tinte justo para que el texto del tema llegue a 4.5:1 (QA final 2).
+ */
+export function avisosLegibles(r: TemaResuelto): Record<string, string> {
+  const tipos = {
+    Info: r.estado.info,
+    Success: r.estado.ok,
+    Warning: r.estado.aviso,
+    Error: r.estado.error,
+  };
+  const salida: Record<string, string> = {};
+  for (const [tipo, color] of Object.entries(tipos)) {
+    let alfa = r.oscuro ? 0.25 : 0.16;
+    let fondo = fundir(color, alfa, r.tarjeta);
+    // También el texto secundario (botones y textos dentro del aviso) llega a 4.5:1.
+    const minimo = (): number =>
+      Math.min(
+        contraste(r.texto, fondo),
+        r.texto2.startsWith('#') ? contraste(r.texto2, fondo) : Infinity,
+      );
+    while (minimo() < 4.6 && alfa > 0.04) {
+      alfa -= 0.02;
+      fondo = fundir(color, alfa, r.tarjeta);
+    }
+    salida['color' + tipo] = fondo;
+    salida['contentTextColor' + tipo] = r.texto;
+    salida['titleTextColor' + tipo] = r.texto;
+    salida['border' + tipo] = `1px solid ${fundir(color, Math.min(1, alfa + 0.2), r.tarjeta)}`;
+  }
+  return salida;
 }
 
 /** Degradado del fondo de la aplicación de un tema (o `none`). */

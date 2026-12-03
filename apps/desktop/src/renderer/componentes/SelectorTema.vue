@@ -1,5 +1,11 @@
 <script setup lang="ts">
-import { ColorPaletteOutline, ContrastOutline, MoonOutline, SunnyOutline } from '@vicons/ionicons5';
+import {
+  ChevronDownOutline,
+  ColorPaletteOutline,
+  ContrastOutline,
+  MoonOutline,
+  SunnyOutline,
+} from '@vicons/ionicons5';
 import { temaEsOscuro, type IdTema } from '@pel/core';
 import { NButton, NIcon, useNotification, useOsTheme } from 'naive-ui';
 import { computed, h, type Component } from 'vue';
@@ -14,8 +20,12 @@ import { nombreTema } from '../utilidades/nombreTema';
  * Cambio rápido de tema en la barra superior: seguir al sistema, el tema claro o el oscuro que el
  * usuario eligió para cada modo, y «Más temas…», que abre la galería de Ajustes › Apariencia.
  */
-/** `compacto` se conserva por compatibilidad con la barra superior (siempre es el botón). */
-defineProps<{ compacto?: boolean }>();
+/**
+ * `compacto` se conserva por compatibilidad con la barra superior (siempre es el botón).
+ * `etiquetado`: botón con el nombre del tema actual (el asistente de primeros pasos), sin «Más
+ * temas…», que llevaría a Ajustes por detrás del asistente.
+ */
+const props = defineProps<{ compacto?: boolean; etiquetado?: boolean }>();
 
 const t = textos.preferencias;
 const preferencias = usePreferencias();
@@ -40,6 +50,7 @@ const opciones = computed(() => {
   if (fijo !== 'sistema' && fijo !== claro && fijo !== oscuro) {
     lista.push({ key: fijo, label: nombreTema(fijo), icon: iconoDe(fijo) });
   }
+  if (props.etiquetado) return lista;
   return [
     ...lista,
     { type: 'divider', key: 'separador' },
@@ -53,6 +64,10 @@ const opciones = computed(() => {
 
 const actual = computed<TemaUi>(() =>
   preferencias.tema === 'sistema' ? 'sistema' : preferencias.temaActivo(osTheme.value === 'dark'),
+);
+
+const nombreActual = computed(() =>
+  actual.value === 'sistema' ? textos.temasUi.modoSistema : nombreTema(actual.value),
 );
 
 async function elegir(k: string): Promise<void> {
@@ -69,8 +84,23 @@ async function elegir(k: string): Promise<void> {
 </script>
 
 <template>
-  <MenuDesplegable trigger="click" :options="opciones" :value="actual" @select="elegir">
+  <!-- En el asistente (un diálogo) el menú va al body: dentro del diálogo quedaba recortado. -->
+  <MenuDesplegable
+    trigger="click"
+    :options="opciones"
+    :value="actual"
+    :to="etiquetado ? 'body' : undefined"
+    @select="elegir"
+  >
+    <NButton v-if="etiquetado" secondary class="etiquetado" data-selector-tema>
+      <template #icon>
+        <NIcon><component :is="icono(actual)" /></NIcon>
+      </template>
+      {{ nombreActual }}
+      <NIcon class="flecha" aria-hidden="true"><ChevronDownOutline /></NIcon>
+    </NButton>
     <NButton
+      v-else
       quaternary
       circle
       size="small"
@@ -84,3 +114,13 @@ async function elegir(k: string): Promise<void> {
     </NButton>
   </MenuDesplegable>
 </template>
+
+<style scoped>
+/* Ancho de su contenido, alineado a la izquierda como el resto de campos del asistente. */
+.etiquetado {
+  align-self: flex-start;
+}
+.flecha {
+  margin-left: var(--wc-esp-2);
+}
+</style>

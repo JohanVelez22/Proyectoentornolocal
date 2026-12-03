@@ -215,7 +215,7 @@ function probar(): void {
           data-testid="voz-falta-local"
         >
           <p class="alerta-texto">{{ !estado.local.motor ? t.faltaMotor : t.faltaModelo }}</p>
-          <NButton size="small" secondary @click="abrirVozATexto">{{ t.abrirVozATexto }}</NButton>
+          <NButton size="small" @click="abrirVozATexto">{{ t.abrirVozATexto }}</NButton>
         </NAlert>
         <label v-else class="campo">
           <span class="etiqueta">{{ t.modeloLocal }}</span>
