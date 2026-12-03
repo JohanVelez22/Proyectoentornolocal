@@ -379,15 +379,12 @@ function cambiarRedLocal(valor: boolean): void {
     <p v-if="resumenInstancias" class="instancias">{{ resumenInstancias }}</p>
     <dl v-if="!esPhp" class="datos">
       <div>
-        <dt>{{ servicio.puertos.length > 1 || esNginx ? t.puertos : t.puerto }}</dt>
+        <dt>
+          {{ esNginx ? t.puertosWeb.http : servicio.puertos.length > 1 ? t.puertos : t.puerto }}
+        </dt>
         <dd class="puerto">
           <span class="puertos-lista" data-testid="puertos-servicio">{{
-            esNginx
-              ? rellenar(t.puertosWeb.resumen, {
-                  http: puertoPrincipal ?? 80,
-                  https: puertoHttps,
-                })
-              : puertosTexto
+            esNginx ? (puertoPrincipal ?? 80) : puertosTexto
           }}</span>
           <NButton
             v-if="conPuerto"
@@ -406,6 +403,13 @@ function cambiarRedLocal(valor: boolean): void {
           >
             {{ esNginx ? t.puertosWeb.cambiar : t.cambiarPuerto }}
           </NButton>
+        </dd>
+      </div>
+      <!-- Nginx: el HTTPS en su propia fila, con el mismo alto y alineación que el HTTP. -->
+      <div v-if="esNginx">
+        <dt>{{ t.puertosWeb.https }}</dt>
+        <dd class="puerto">
+          <span class="puertos-lista" data-testid="puerto-https-servicio">{{ puertoHttps }}</span>
         </dd>
       </div>
     </dl>
@@ -699,9 +703,7 @@ function cambiarRedLocal(valor: boolean): void {
   font-size: var(--wc-texto-sm);
 }
 .puerto {
-  gap: 0 var(--wc-esp-2);
-  /* Nginx lleva HTTP y HTTPS: el enlace pasa a otra línea antes que salirse de la tarjeta. */
-  flex-wrap: wrap;
+  gap: var(--wc-esp-2);
 }
 .enlace {
   font-family: var(--fuente);

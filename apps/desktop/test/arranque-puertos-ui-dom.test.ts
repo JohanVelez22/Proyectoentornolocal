@@ -334,9 +334,10 @@ describe('Tarjetas de servicio: puertos y «Encender al iniciar»', () => {
 
   it('Nginx muestra HTTP y HTTPS con «Cambiar puertos» y el interruptor de arranque', async () => {
     const el = await tarjeta(servicio('nginx'));
-    expect(el.querySelector('[data-testid="puertos-servicio"]')?.textContent).toBe(
-      rellenar(tp.resumen, { http: 80, https: 443 }),
-    );
+    expect(el.querySelector('[data-testid="puertos-servicio"]')?.textContent).toBe('80');
+    expect(el.querySelector('[data-testid="puerto-https-servicio"]')?.textContent).toBe('443');
+    expect(el.textContent).toContain(tp.http);
+    expect(el.textContent).toContain(tp.https);
     expect(el.querySelector('[data-testid="cambiar-puerto"]')?.textContent).toContain(tp.cambiar);
     expect(el.querySelector('[data-testid="auto-iniciar-servicio"]')).not.toBeNull();
   });
