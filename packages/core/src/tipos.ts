@@ -1044,7 +1044,14 @@ export const ConfigSchema = z.object({
       apache: z
         .object({
           version: z.string().nullable().default(null),
-          puerto: z.number().int().min(1).max(65535).default(PUERTO_APACHE).catch(PUERTO_APACHE),
+          // 80 y 443 se admiten (P4); un valor suelto por debajo de 1024 vuelve al de por defecto.
+          puerto: z
+            .number()
+            .int()
+            .max(65535)
+            .refine((p) => p === 80 || p === 443 || p >= 1024)
+            .default(PUERTO_APACHE)
+            .catch(PUERTO_APACHE),
           /** Encender Apache al iniciar WolfCore Dev (P4). */
           autoIniciar: z.boolean().default(false).catch(false),
         })
