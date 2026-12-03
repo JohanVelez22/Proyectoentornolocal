@@ -469,6 +469,16 @@ export class PlataformaFalsa implements PlataformaCompleta {
     return { ok: true };
   }
 
+  /** MSI que se habrían instalado elevados (ruta y huella); nada se instala de verdad. */
+  readonly msiElevados: { ruta: string; sha256: string }[] = [];
+  /** Lo que devuelve `instalarMsiElevado` (pruebas). */
+  resultadoMsi: ResultadoEscritura = { ok: true };
+
+  async instalarMsiElevado(ruta: string, sha256: string): Promise<ResultadoEscritura> {
+    this.msiElevados.push({ ruta, sha256 });
+    return this.resultadoMsi;
+  }
+
   async instalarVcRedist(): Promise<ResultadoEscritura> {
     this.vcRedistInstalaciones++;
     this.vcRedist = true;

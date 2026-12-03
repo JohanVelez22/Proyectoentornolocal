@@ -119,6 +119,7 @@ const CAPACIDADES: readonly (keyof CapacidadesPlataforma)[] = [
   'detenerServicioSistema',
   'quitarSoloLecturaHosts',
   'instalarVcRedist',
+  'instalarMsiElevado',
   'antivirus',
   'comandoManual',
   'restringirAlUsuario',
