@@ -1,7 +1,26 @@
 import { existsSync } from 'node:fs';
 import { ErrorWolf } from '../errores';
-import { mkdir, readdir, rm, stat } from 'node:fs/promises';
+import { lstat, mkdir, open, readdir, rm, stat } from 'node:fs/promises';
 import path from 'node:path';
+import {
+  diffDeArchivoNuevo,
+  esHash,
+  FORMATO_LOG,
+  interpretarLog,
+  interpretarRamas,
+  interpretarStatusZ,
+  MAX_ARCHIVO_DIFF,
+  MAX_COMMITS_GRAFO,
+  MAX_DIFF,
+  MAX_ENTRANTES,
+  pareceBinario,
+  type CambiosRepositorio,
+  type CommitResumen,
+  type DiffArchivo,
+  type GrafoRepositorio,
+  type PreviaTraer,
+  type ZonaCambio,
+} from './lectura';
 import { nombreDeRuta } from '../rutas/nombreDeRuta';
 import { lanzadorPorDefecto, MENSAJE_CANCELADO } from '../plataforma/lanzar';
 import type { Ejecutor, Lanzador } from '../plataforma/tipos';
@@ -590,7 +609,13 @@ export class Git {
    * divergida, avisa sin tocar el árbol. Los archivos sin seguir no bloquean: si el avance los
    * pisara, git se niega sin cambiar nada.
    */
-  async traerCambios(carpeta: string, o: { token?: string } = {}): Promise<ResultadoTraer> {
+  async traerCambios(
+    carpeta: string,
+    o: { token?: string; destino?: string } = {},
+  ): Promise<ResultadoTraer> {
+    if (o.destino !== undefined && !esHash(o.destino)) {
+      throw new ErrorWolf('git.destino_invalido', 'El commit de destino no es válido.');
+    }
     const antes = await this.status(carpeta, false);
     if (antes.entradas > 0) throw new ErrorWolf('git.cambios_locales', MENSAJE_CAMBIOS_LOCALES);
     if (antes.rama === null) {
@@ -601,9 +626,16 @@ export class Git {
     }
     if (!antes.upstream) throw new ErrorWolf('git.sin_upstream', MENSAJE_SIN_UPSTREAM);
 
-    const f = await this.git(carpeta, ['fetch', '--prune'], { token: o.token, timeoutMs: 300_000 });
-    if (f.codigo !== 0) {
-      throw new Error(`No se pudieron traer los cambios: ${resumen(f.stderr, o.token)}`);
+    // Con un destino ya revisado (la vista previa hizo el fetch) no se vuelve a traer nada: se
+    // avanza exactamente hasta lo que el usuario vio.
+    if (o.destino === undefined) {
+      const f = await this.git(carpeta, ['fetch', '--prune'], {
+        token: o.token,
+        timeoutMs: 300_000,
+      });
+      if (f.codigo !== 0) {
+        throw new Error(`No se pudieron traer los cambios: ${resumen(f.stderr, o.token)}`);
+      }
     }
     const s = await this.status(carpeta, false);
     if (s.entradas > 0) throw new ErrorWolf('git.cambios_locales', MENSAJE_CAMBIOS_LOCALES);
@@ -615,11 +647,40 @@ export class Git {
     if (h.codigo !== 0 || !/^[0-9a-f]{4,64}$/i.test(previo)) {
       throw new Error(`No se pudo leer el commit actual: ${resumen(h.stderr)}`);
     }
-    const m = await this.git(carpeta, ['merge', '--ff-only', '@{upstream}'], {
+    let objetivo = '@{upstream}';
+    if (o.destino !== undefined) {
+      // El destino tiene que ser parte de la rama remota y estar por delante de HEAD.
+      const enRemoto = await this.git(carpeta, [
+        'merge-base',
+        '--is-ancestor',
+        o.destino,
+        '@{upstream}',
+      ]);
+      const delante = await this.git(carpeta, ['merge-base', '--is-ancestor', 'HEAD', o.destino]);
+      if (enRemoto.codigo !== 0 || delante.codigo !== 0) {
+        throw new ErrorWolf('git.destino_invalido', 'El commit de destino no es válido.');
+      }
+      if (o.destino === previo) return { actualizado: false, cambios: vacio() };
+      objetivo = o.destino;
+    }
+    const m = await this.git(carpeta, ['merge', '--ff-only', objetivo], {
       timeoutMs: 120_000,
     });
     if (m.codigo !== 0) {
-      throw new Error(`No se pudo avanzar la rama: ${resumen(`${m.stderr}\n${m.stdout}`)}`);
+      const salida = `${m.stderr}\n${m.stdout}`;
+      if (/untracked working tree files would be overwritten/i.test(salida)) {
+        throw new ErrorWolf(
+          'git.sin_seguir_pisados',
+          'Hay archivos sin seguir que el avance sobrescribiría: muévalos o bórrelos antes de traer cambios. No se tocó nada.',
+        );
+      }
+      if (/local changes .* would be overwritten/i.test(salida)) {
+        throw new ErrorWolf('git.cambios_locales', MENSAJE_CAMBIOS_LOCALES);
+      }
+      if (/not possible to fast-forward/i.test(salida)) {
+        throw new ErrorWolf('git.divergencia', MENSAJE_DIVERGENCIA);
+      }
+      throw new Error(`No se pudo avanzar la rama: ${resumen(salida)}`);
     }
     // Equivale a HEAD@{1}..HEAD, sin depender del reflog.
     const d = await this.git(
@@ -631,6 +692,237 @@ export class Git {
     );
     const archivos = d.codigo === 0 ? d.stdout.split(/\r?\n/).filter(Boolean) : [];
     return { actualizado: true, cambios: clasificarCambios(archivos) };
+  }
+
+  // ---- Lectura del repositorio (P5): nada de esto cambia el árbol, el índice ni las ramas ----
+
+  /** git de solo lectura: sin fsmonitor (no se ejecuta nada configurado) y rutas sin escapar. */
+  private lectura(
+    carpeta: string,
+    args: string[],
+    o: { timeoutMs?: number } = {},
+  ): Promise<{ codigo: number; stdout: string; stderr: string }> {
+    return this.exec(
+      this.rutaGit(),
+      ['-c', 'core.quotepath=false', '-c', 'core.fsmonitor=false', ...args],
+      { cwd: carpeta, timeoutMs: o.timeoutMs ?? 30_000, env: this.entornoGit() },
+    );
+  }
+
+  private noRepositorio(carpeta: string, stderr: string): Error {
+    if (/not a git repository/i.test(stderr)) {
+      return new ErrorWolf(
+        'git.no_repositorio',
+        `La carpeta no es un repositorio de git: ${carpeta}`,
+      );
+    }
+    return new Error(`No se pudo leer el repositorio: ${resumen(stderr)}`);
+  }
+
+  /** Remotos configurados (para clasificar las ramas remotas del diagrama). */
+  private async remotos(carpeta: string): Promise<string[]> {
+    const r = await this.lectura(carpeta, ['remote']);
+    if (r.codigo !== 0) return ['origin'];
+    const lista = r.stdout
+      .split(/\r?\n/)
+      .map((x) => x.trim())
+      .filter(Boolean);
+    return lista.length ? lista : ['origin'];
+  }
+
+  /**
+   * Diagrama de ramas: los últimos commits de todas las ramas (locales, remotas y etiquetas, sin
+   * el stash), HEAD y lo que sigue cada rama local.
+   */
+  async grafo(carpeta: string, max = MAX_COMMITS_GRAFO): Promise<GrafoRepositorio> {
+    const tope = Math.max(1, Math.min(max, MAX_COMMITS_GRAFO));
+    const h = await this.lectura(carpeta, ['rev-parse', '--verify', '--quiet', 'HEAD']);
+    if (h.codigo !== 0 && /not a git repository/i.test(h.stderr)) {
+      throw this.noRepositorio(carpeta, h.stderr);
+    }
+    const cabeza = h.codigo === 0 && esHash(h.stdout.trim()) ? h.stdout.trim() : null;
+    const ramasR = await this.lectura(carpeta, [
+      'for-each-ref',
+      '--format=%(refname:short)%1f%(HEAD)%1f%(upstream:short)%1f%(upstream:track,nobracket)',
+      'refs/heads',
+    ]);
+    const ramas = ramasR.codigo === 0 ? interpretarRamas(ramasR.stdout) : [];
+    const ramaActual = ramas.find((r) => r.actual)?.nombre ?? null;
+    if (cabeza === null && ramas.length === 0) {
+      return { commits: [], ramas, cabeza: null, ramaActual: null, truncado: false };
+    }
+    const remotos = await this.remotos(carpeta);
+    const l = await this.lectura(carpeta, [
+      'log',
+      '--exclude=refs/stash',
+      '--all',
+      '--topo-order',
+      '--no-color',
+      '--no-show-signature',
+      `--max-count=${tope + 1}`,
+      `--format=${FORMATO_LOG}`,
+    ]);
+    if (l.codigo !== 0) {
+      // Sin commits todavía: el diagrama queda vacío.
+      if (/does not have any commits|bad default revision|unknown revision/i.test(l.stderr)) {
+        return { commits: [], ramas, cabeza, ramaActual, truncado: false };
+      }
+      throw this.noRepositorio(carpeta, l.stderr);
+    }
+    const commits = interpretarLog(l.stdout, remotos);
+    const truncado = commits.length > tope;
+    return { commits: commits.slice(0, tope), ramas, cabeza, ramaActual, truncado };
+  }
+
+  /** Cambios del árbol de trabajo: preparados, sin preparar, sin seguir y en conflicto. */
+  async cambios(carpeta: string): Promise<CambiosRepositorio> {
+    const r = await this.lectura(carpeta, [
+      'status',
+      '--porcelain=v2',
+      '-z',
+      '--branch',
+      '--untracked-files=all',
+      '--no-renames',
+    ]);
+    if (r.codigo !== 0) throw this.noRepositorio(carpeta, r.stderr);
+    return interpretarStatusZ(r.stdout);
+  }
+
+  /**
+   * Diff de un archivo de la lista de cambios. La ruta tiene que estar en esa lista (no se lee
+   * nada fuera del repositorio); los archivos con credenciales no muestran su contenido y el
+   * resto sale con los secretos conocidos enmascarados.
+   */
+  async diffArchivo(carpeta: string, ruta: string, zona: ZonaCambio): Promise<DiffArchivo> {
+    const lista = await this.cambios(carpeta);
+    if (!lista.cambios.some((c) => c.ruta === ruta && c.zona === zona)) {
+      throw new ErrorWolf('git.ruta_sin_cambios', 'Ese archivo ya no tiene cambios.');
+    }
+    const base: DiffArchivo = {
+      ruta,
+      zona,
+      diff: '',
+      binario: false,
+      sensible: false,
+      truncado: false,
+    };
+    if (archivoSensible(ruta)) return { ...base, sensible: true };
+    let texto: string;
+    if (zona === 'sinSeguir') {
+      const raiz = path.resolve(carpeta);
+      const absoluta = path.resolve(raiz, ruta);
+      const rel = path.relative(raiz, absoluta);
+      if (!rel || rel.startsWith('..') || path.isAbsolute(rel)) {
+        throw new ErrorWolf('git.ruta_sin_cambios', 'Ese archivo ya no tiene cambios.');
+      }
+      const s = await lstat(absoluta).catch(() => null);
+      if (!s || !s.isFile()) return { ...base, binario: true };
+      const tam = Math.min(s.size, MAX_ARCHIVO_DIFF);
+      const fh = await open(absoluta, 'r');
+      let datos: Buffer;
+      try {
+        datos = Buffer.alloc(tam);
+        await fh.read(datos, 0, tam, 0);
+      } finally {
+        await fh.close();
+      }
+      if (pareceBinario(datos)) return { ...base, binario: true };
+      texto = diffDeArchivoNuevo(ruta, datos.toString('utf8'));
+      if (s.size > MAX_ARCHIVO_DIFF) base.truncado = true;
+    } else {
+      const r = await this.lectura(carpeta, [
+        'diff',
+        ...(zona === 'preparado' ? ['--cached'] : []),
+        '--no-color',
+        '--no-ext-diff',
+        '--no-textconv',
+        '--no-renames',
+        '--',
+        `:(literal)${ruta}`,
+      ]);
+      if (r.codigo !== 0) throw this.noRepositorio(carpeta, r.stderr);
+      texto = r.stdout;
+      if (/^Binary files .* differ$/m.test(texto) && !/^@@/m.test(texto)) {
+        return { ...base, binario: true };
+      }
+    }
+    texto = enmascararSecretos(texto);
+    if (texto.length > MAX_DIFF) {
+      texto = texto.slice(0, MAX_DIFF);
+      base.truncado = true;
+    }
+    return { ...base, diff: texto };
+  }
+
+  /**
+   * Lo que traería «Actualizar desde el repositorio»: hace `git fetch` (solo descarga, no cambia
+   * la rama ni los archivos) y lista los commits entrantes. Nunca avanza la rama.
+   */
+  async previaTraer(carpeta: string, o: { token?: string } = {}): Promise<PreviaTraer> {
+    const antes = await this.status(carpeta, false);
+    const vacia = (estado: PreviaTraer['estado']): PreviaTraer => ({
+      estado,
+      rama: antes.rama,
+      upstream: null,
+      entrantes: [],
+      atras: 0,
+      adelante: 0,
+      cambiosLocales: antes.entradas,
+      destino: null,
+    });
+    if (antes.rama === null) return vacia('sin_rama');
+    if (!antes.upstream) return vacia('sin_upstream');
+    const f = await this.git(carpeta, ['fetch', '--prune'], { token: o.token, timeoutMs: 300_000 });
+    if (f.codigo !== 0) {
+      throw new Error(`No se pudieron traer los cambios: ${resumen(f.stderr, o.token)}`);
+    }
+    const s = await this.status(carpeta, false);
+    const u = await this.lectura(carpeta, [
+      'rev-parse',
+      '--abbrev-ref',
+      '--symbolic-full-name',
+      '@{upstream}',
+    ]);
+    const d = await this.lectura(carpeta, ['rev-parse', '--verify', '--quiet', '@{upstream}']);
+    const destino = d.codigo === 0 && esHash(d.stdout.trim()) ? d.stdout.trim() : null;
+    let entrantes: CommitResumen[] = [];
+    if (s.atras > 0) {
+      const l = await this.lectura(carpeta, [
+        'log',
+        '--no-color',
+        '--no-show-signature',
+        `--max-count=${MAX_ENTRANTES}`,
+        `--format=${FORMATO_LOG}`,
+        'HEAD..@{upstream}',
+      ]);
+      if (l.codigo === 0) {
+        entrantes = interpretarLog(l.stdout).map((c) => ({
+          id: c.id,
+          corto: c.corto,
+          autor: c.autor,
+          fecha: c.fecha,
+          asunto: c.asunto,
+        }));
+      }
+    }
+    const estado: PreviaTraer['estado'] =
+      s.entradas > 0
+        ? 'cambios_locales'
+        : s.adelante > 0 && s.atras > 0
+          ? 'divergida'
+          : s.atras === 0
+            ? 'al_dia'
+            : 'avance';
+    return {
+      estado,
+      rama: s.rama,
+      upstream: u.codigo === 0 ? u.stdout.trim() || null : null,
+      entrantes,
+      atras: s.atras,
+      adelante: s.adelante,
+      cambiosLocales: s.entradas,
+      destino,
+    };
   }
   /**
    * Diff de lo preparado (`git diff --cached`) para describirlo: sin archivos sensibles
