@@ -165,7 +165,7 @@ async function confirmar(): Promise<void> {
   margin: 0;
 }
 .error {
-  color: var(--wc-error, #d03050);
+  color: var(--wc-etiqueta-error);
 }
 .fila {
   display: flex;

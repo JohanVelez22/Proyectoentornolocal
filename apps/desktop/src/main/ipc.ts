@@ -1737,13 +1737,12 @@ const TABLA: Record<RutaIpc, Manejador> = {
   'ia.usarClaveOmniRoute': async (n, s, id) => {
     const p = idProveedorIa(id);
     const prov = await n.ia.proveedor(p);
-    if (
-      prov.tipo !== 'compatible' ||
-      (prov.urlBase ?? '').replace(/\/+$/, '') !== (await n.detectarOmniRoute()).urlBase
-    ) {
+    // La URL local del puerto configurado (siempre 127.0.0.1).
+    const omni = await n.detectarOmniRoute();
+    if (prov.tipo !== 'compatible' || (prov.urlBase ?? '').replace(/\/+$/, '') !== omni.urlBase) {
       throw new ErrorWolf('ia.argumento_invalido', 'Argumento no válido: id', { campo: 'id' });
     }
-    if ((await n.detectarOmniRoute()).claveWolfCore !== true) {
+    if (omni.claveWolfCore !== true) {
       throw new ErrorWolf(
         'ia.omniroute_no_gestionado',
         'Este OmniRoute no lo arrancó WolfCore Dev: use la clave que creó en su panel.',

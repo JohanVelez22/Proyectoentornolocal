@@ -793,7 +793,7 @@ async function aplicar(): Promise<void> {
   margin: 0;
 }
 .piezas-error {
-  color: var(--wc-error, #d03050);
+  color: var(--wc-etiqueta-error);
 }
 .piezas-lista {
   display: flex;
@@ -808,7 +808,7 @@ async function aplicar(): Promise<void> {
   flex-direction: column;
   gap: var(--wc-esp-2);
   margin: 0;
-  padding-left: var(--wc-esp-5, 20px);
+  padding-left: var(--wc-esp-6);
 }
 .piezas-lista-pasos li {
   display: flex;

@@ -283,7 +283,7 @@ function abrir(): void {
   margin-top: 10px;
 }
 .grupo {
-  margin: 6px 0 0;
+  margin: var(--wc-esp-2) 0 0;
   font-size: var(--wc-texto-md);
 }
 .grupo-ayuda {

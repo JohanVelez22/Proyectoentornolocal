@@ -88,25 +88,25 @@ function abrir(url: string): void {
 .grupo-gui {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: var(--wc-esp-3);
 }
 .rejilla {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-  gap: 12px;
+  gap: var(--wc-esp-3);
 }
 .tarjeta {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding: 12px 14px;
+  gap: var(--wc-esp-2);
+  padding: var(--wc-esp-3) var(--wc-esp-4);
   border: 1px solid rgba(128, 128, 128, 0.22);
-  border-radius: 10px;
+  border-radius: var(--wc-radio-md);
 }
 .cabeza {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: var(--wc-esp-2);
 }
 .icono {
   display: inline-flex;
@@ -121,11 +121,11 @@ function abrir(url: string): void {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-start;
-  gap: 8px;
+  gap: var(--wc-esp-2);
 }
 .tenue {
   margin: 0;
-  font-size: 12.5px;
+  font-size: var(--wc-texto-xs);
   opacity: 0.76;
 }
 .mono {
