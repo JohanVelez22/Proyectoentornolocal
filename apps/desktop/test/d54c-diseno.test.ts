@@ -44,6 +44,19 @@ describe('Segunda pasada de diseño (D54c): estructura', () => {
     expect(c).toMatch(/\.botones\s*\{\s*margin-top: auto/);
   });
 
+  it('Correo: «Recibe el correo…» va encima de los botones, que siguen al pie como en las demás', () => {
+    const c = fuente('componentes', 'TarjetaCaptador.vue');
+    const plantilla = c.slice(c.indexOf('<template>'), c.indexOf('<style'));
+    const aviso = plantilla.indexOf('data-testid="captador-elegido"');
+    const pie = plantilla.indexOf('<footer class="botones">');
+    expect(aviso).toBeGreaterThan(-1);
+    expect(aviso).toBeLessThan(pie);
+    // Dentro del pie solo quedan los botones.
+    expect(plantilla.slice(pie)).not.toContain('t.captador.elegido');
+    expect(c).toMatch(/\.elegido\s*\{[^}]*margin: auto 0 0/s);
+    expect(c).toMatch(/\.elegido \+ \.botones\s*\{\s*margin-top: 0/);
+  });
+
   it('«Instalar» es secundario y con CloudDownloadOutline en las tarjetas', () => {
     for (const f of ['TarjetaCaptador.vue', 'TarjetaAgente.vue', 'FilaVersion.vue']) {
       const s = fuente('componentes', f);

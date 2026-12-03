@@ -66,6 +66,14 @@ const estado = computed(() => (props.captador.encendido ? 'encendido' : 'apagado
       </div>
     </dl>
 
+    <!--
+      «Recibe el correo…» entero y ENCIMA de los botones (ronda usuario): así «Instalar» queda al pie
+      y a la misma altura que en las demás tarjetas, sin que el aviso lo empuje (F03: sin cortar).
+    -->
+    <p v-if="captador.elegido" class="elegido" data-testid="captador-elegido">
+      <NIcon :size="14" aria-hidden="true"><CheckmarkCircle /></NIcon>
+      {{ t.captador.elegido }}
+    </p>
     <footer class="botones">
       <NButton v-if="!captador.instalado" size="small" secondary @click="emit('instalar')">
         <template #icon
@@ -98,11 +106,6 @@ const estado = computed(() => (props.captador.encendido ? 'encendido' : 'apagado
           </NButton>
         </template>
       </template>
-      <!-- «Recibe el correo…» entero, al pie y alineado a la derecha: sin cortar (F03). -->
-      <span v-if="captador.elegido" class="elegido">
-        <NIcon :size="14" aria-hidden="true"><CheckmarkCircle /></NIcon>
-        {{ t.captador.elegido }}
-      </span>
     </footer>
   </article>
 </template>
@@ -205,13 +208,17 @@ const estado = computed(() => (props.captador.encendido ? 'encendido' : 'apagado
   gap: var(--wc-esp-2);
   flex-wrap: wrap;
 }
+/* El aviso se pega a los botones: él toma el espacio libre y los botones siguen al pie. */
 .elegido {
-  display: inline-flex;
+  display: flex;
   align-items: center;
   gap: var(--wc-esp-1);
-  margin-inline-start: auto;
+  margin: auto 0 0;
   font-size: var(--wc-texto-xs);
   font-weight: 500;
   color: var(--texto-ok);
+}
+.elegido + .botones {
+  margin-top: 0;
 }
 </style>
