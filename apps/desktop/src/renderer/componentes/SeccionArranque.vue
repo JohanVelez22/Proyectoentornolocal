@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { PowerOutline } from '@vicons/ionicons5';
-import { NCard, NSelect, NSkeleton, NSwitch, useNotification } from 'naive-ui';
+import { NCard, NSkeleton, NSwitch, useNotification } from 'naive-ui';
 import { computed, onMounted, ref } from 'vue';
 import type {
   EstadoArranqueSistema,
@@ -13,6 +13,7 @@ import { mensajeDeError } from '../composables/useAccion';
 import { textos } from '../i18n';
 import { useServicios } from '../stores/servicios';
 import { rellenar } from '../utilidades/equipo';
+import Desplegable from './Desplegable.vue';
 import LogoTecnologia from './LogoTecnologia.vue';
 import TituloSeccion from './TituloSeccion.vue';
 
@@ -219,11 +220,12 @@ async function fijarEnBandeja(v: boolean): Promise<void> {
             <span class="nombre">{{ t.grupo }}</span>
             <small class="ayuda">{{ resumen.grupos.length ? t.grupoAyuda : t.sinGrupos }}</small>
           </span>
-          <NSelect
+          <Desplegable
             size="small"
             class="selector-grupo"
             :value="resumen.grupo ?? ''"
             :options="opcionesGrupo"
+            :filterable="false"
             :disabled="guardando || resumen.grupos.length === 0"
             :aria-label="t.grupo"
             @update:value="

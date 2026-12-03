@@ -71,7 +71,11 @@ function apiFalsa(general: Partial<EstadoGeneral> = {}) {
               'meilisearch',
             ].map((id) => [id, { version: null, puerto: 1, autoIniciar: id === 'mysql' }]),
           ),
+          nginx: { puerto: 80, autoIniciar: true },
+          apache: { puerto: 8581, autoIniciar: false },
+          php: { autoIniciar: ['8.4'] },
         },
+        https: { puerto: 443 },
       })),
     },
     ftp: { redLocal: vi.fn(async () => undefined) },
@@ -315,6 +319,11 @@ describe('stores de la interfaz', () => {
     await servicios.cargarPreferencias();
     expect(servicios.autoIniciar?.mysql).toBe(true);
     expect(servicios.autoIniciar?.postgresql).toBe(false);
+    // Nginx, Apache y cada rama de PHP también (P4).
+    expect(servicios.autoIniciar?.['nginx']).toBe(true);
+    expect(servicios.autoIniciar?.['apache']).toBe(false);
+    expect(servicios.autoIniciar?.['php-8.4']).toBe(true);
+    expect(servicios.puertoHttps).toBe(443);
     expect(servicios.redLocalFtp).toBe(false);
 
     await servicios.cambiarAutoIniciar('postgresql', true);
