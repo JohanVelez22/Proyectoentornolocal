@@ -4,7 +4,10 @@ import { createPinia } from 'pinia';
 import { createApp, h, nextTick, type App } from 'vue';
 import { createMemoryHistory, createRouter, RouterView } from 'vue-router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-// Monta Servicios entero y cambia de pestaña y de versión: suelta tarda ≈ 8 s y con la máquina// cargada (otras suites en paralelo) pasaba de 20 s. Margen propio para no fallar por carga.vi.setConfig({ testTimeout: 60_000 });
+
+// Monta Servicios entero y cambia de pestaña y de versión: suelta tarda ≈ 8 s y con la máquina
+// cargada (otras suites en paralelo) pasaba de 20 s. Margen propio para no fallar por carga.
+vi.setConfig({ testTimeout: 60_000 });
 
 // QA final (I6): estando ya en Servicios › PHP, ir a la misma ruta con ?pestana=xdebug no cambiaba
 // de pestaña (la vista no se vuelve a montar con otra consulta).
