@@ -11,7 +11,7 @@ import {
   NTag,
   useMessage,
 } from 'naive-ui';
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import type { Hallazgo, Reparacion } from '../../shared/api';
 import { api } from '../api';
@@ -21,7 +21,10 @@ import { useAccion } from '../composables/useAccion';
 import { useFoco } from '../composables/useFoco';
 import { textos } from '../i18n';
 import { useDoctor } from '../stores/doctor';
-import { destinoHallazgo, textoReparacion } from '../utilidades/doctor';
+import { textoReparacion } from '../utilidades/doctor';
+import type { AccesoDoctor } from '../utilidades/accesosDoctor';
+import { irDesde, restaurarDesplazamiento, tomarRetorno } from '../composables/origenNavegacion';
+import { solicitudes } from '../composables/solicitudes';
 import { traducirError } from '../utilidades/errores';
 import EnlaceManual from '../componentes/EnlaceManual.vue';
 
@@ -35,7 +38,20 @@ const { ejecutar, ocupado } = useAccion();
 useFoco();
 
 onMounted(() => {
-  void ejecutar('cargar', () => doctor.cargar());
+  // Al volver de un acceso («Volver a Doctor»): el mismo desplazamiento y el elemento desde el que
+  // se salió a la vista (su detalle sigue abierto: el estado vive en el store).
+  const retorno = tomarRetorno('doctor');
+  void ejecutar('cargar', () => doctor.cargar()).then(() => {
+    if (!retorno) return;
+    restaurarDesplazamiento(retorno.scroll);
+    if (retorno.scroll <= 0 && retorno.foco) {
+      void nextTick(() =>
+        document
+          .querySelector(`[data-foco="${retorno.foco}"]`)
+          ?.scrollIntoView({ block: 'center' }),
+      );
+    }
+  });
   void doctor.cargarConfianza().catch(() => undefined);
 });
 
@@ -96,10 +112,23 @@ function aplicar(): void {
   void doctor.reparar(p.hallazgo.id, true, alternativa);
 }
 
-/** Lleva a la tarjeta del servicio o del proyecto del hallazgo y la resalta (D41). */
-function verTarjeta(h: Hallazgo): void {
-  const destino = destinoHallazgo(h);
-  if (destino) void router.push(destino);
+/**
+ * Lleva a la herramienta, la tarjeta o el ajuste exactos de un hallazgo (D41) dejando el estado del
+ * Doctor para «Volver a Doctor»: el mismo hallazgo abierto y el mismo desplazamiento.
+ */
+function ir(h: Hallazgo, a: AccesoDoctor): void {
+  const d = a.destino;
+  if (d.tipo === 'ancla') {
+    document.querySelector('.confianza')?.scrollIntoView({ block: 'start' });
+    return;
+  }
+  const retorno = { nombre: 'doctor', datos: { hallazgo: h.id }, foco: `hallazgo:${h.id}` };
+  if (d.tipo === 'herramienta') {
+    solicitudes.herramienta = d.herramienta;
+    void irDesde(router, { name: 'herramientas' }, retorno);
+    return;
+  }
+  void irDesde(router, d.ruta, retorno);
 }
 function copiar(comando: string): void {
   void ejecutar('copiar', () => api().sistema.copiar(comando), { exito: t.copiado });
@@ -227,7 +256,7 @@ const firefoxActivos = computed(() => conf.value?.firefox.some((p) => p.activo) 
         :reparacion="doctor.reparaciones[h.id]"
         @pedir="(alt) => pedir(h, alt)"
         @copiar="copiar"
-        @ver="verTarjeta(h)"
+        @ir="(a) => ir(h, a)"
       />
     </section>
 

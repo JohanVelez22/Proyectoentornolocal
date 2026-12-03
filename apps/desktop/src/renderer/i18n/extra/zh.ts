@@ -3516,6 +3516,131 @@ export const zhExtra: TextosParciales = {
     },
     ver: '查看',
     verPuertos: '查看端口',
+    detalle: {
+      encontrado: '发现的情况',
+      significa: '这意味着什么',
+      arreglo: '如何修复',
+      sinDetalle: '诊断除上方提示外没有保存更多详细信息。',
+      accesos: '快捷入口',
+    },
+    guia: {
+      puertoOcupado: {
+        significa:
+          '已有其他程序正在监听此 WolfCore Dev 服务所使用的端口，因此该服务无法使用该端口。',
+        arreglo:
+          '如果不需要那个程序，请将其关闭；如果需要，请通过此提示中的修复功能，将 WolfCore Dev 的端口改为空闲端口（不会改动另一个程序）。',
+      },
+      puertoMismo: {
+        significa:
+          '该服务已在 WolfCore Dev 之外运行（由您或其他工具启动）：它可以正常工作，但 WolfCore Dev 不对其进行管理。这不是故障。',
+        arreglo: '您可以直接使用它，也可以将其关闭，改由 WolfCore Dev 管理。',
+      },
+      puertoReservado: {
+        significa:
+          'Windows 保留了一段端口范围（Hyper-V、WSL 或 Docker），而此服务的端口正好落在该范围内：在保留期间，任何程序都无法使用它。',
+        arreglo:
+          '请通过此提示中的修复功能，将 WolfCore Dev 的端口移到该范围之外；是否释放该范围由您使用所显示的命令自行决定。',
+      },
+      ca: {
+        significa:
+          'WolfCore Dev 的证书颁发机构为您本地站点的 HTTPS 证书签名：如果它过期，浏览器将不再信任这些证书。',
+        arreglo:
+          '请使用修复功能创建新的颁发机构，在 Windows 中信任它，并重新签发证书（操作前会先保存一份副本）。',
+      },
+      certificado: {
+        significa: '本地站点的 HTTPS 证书即将过期或已经过期：打开该站点时，浏览器会显示安全警告。',
+        arreglo: '请使用修复功能重新签发这些站点的证书，并重新加载 Nginx。',
+      },
+      hosts: {
+        significa:
+          'WolfCore Dev 会将您站点的域名登记在 Windows 的 hosts 文件中，以便浏览器能够找到它们：如果该代码块缺失、已损坏或无法写入，这些域名将无法打开。',
+        arreglo:
+          '如果出现修复功能，请使用它：它只会重写 WolfCore Dev 的代码块，并事先保存副本，不会改动其他行。',
+      },
+      firefox: {
+        significa:
+          'Firefox 使用自己的证书存储，不信任 WolfCore Dev 的颁发机构，因此在 HTTPS 站点上会显示警告。',
+        arreglo:
+          '请通过此提示中的修复功能，为 Firefox 配置文件启用信任；请先关闭 Firefox，因为已打开的配置文件会被跳过。',
+      },
+      pathDuplicados: {
+        significa: '用户的 PATH 中重复出现了 WolfCore Dev 的条目：不会造成任何故障，但会显得杂乱。',
+        arreglo:
+          '请使用修复功能：它只会删除重复的 WolfCore Dev 条目，并保存原值的副本；其他程序的条目不会被改动。',
+      },
+      pathAjeno: {
+        significa:
+          'PATH 中，另一个包含同名程序的文件夹排在 WolfCore Dev 的文件夹之前，因此终端使用的是那个版本，而不是 WolfCore Dev 的版本。',
+        arreglo:
+          'WolfCore Dev 不会自行更改此项：如果您更希望使用它自己的版本，请在 Windows 的环境变量中移动或删除该条目。',
+      },
+      disco: {
+        significa:
+          'Windows 或磁盘本身报告了故障或损耗迹象（状态、未纠正的错误、故障预测、损耗或温度）。WolfCore Dev 仅作提示：绝不会改动磁盘。',
+        arreglo:
+          '请尽快备份重要数据，尤其是在状态为严重时，并在磁盘健康工具中逐项查看各个信号。WolfCore Dev 不会修复磁盘。',
+      },
+      entornoVirtualizado: {
+        significa:
+          'WolfCore Dev 正在一个隔离的副本（MSIX 包）中运行，例如从其他应用的终端启动：其数据保存在该副本中，而不是真实文件夹中。',
+        arreglo: '请将其关闭，然后从 Windows 开始菜单重新打开。',
+      },
+      copiaAislada: {
+        significa:
+          '遗留了一份 WolfCore Dev 数据的隔离副本，来自某次在 MSIX 包中运行的情况：它不是真实文件夹，可能包含旧数据。',
+        arreglo: '请查看上方所示的文件夹，如果不需要，请手动删除；WolfCore Dev 不会自行删除它。',
+      },
+      vcredist: {
+        significa: '缺少 Microsoft Visual C++ 2015-2022 (x64)，PHP 和其他服务需要它才能启动。',
+        arreglo:
+          '请使用修复功能通过 winget 安装它（Microsoft 的安装程序会单独请求权限），或从 Microsoft 的页面手动安装。',
+      },
+      enlazador: {
+        significa:
+          '已安装 Rust，但缺少 Visual Studio Build Tools 中的 C++ 工具（MSVC 链接器）：cargo 将无法链接其编译出的程序。',
+        arreglo:
+          '请使用所显示的命令安装包含 C++ 工具的 Build Tools；它们体积达数 GB，并需要管理员权限，因此由您来决定。',
+      },
+      antivirus: {
+        significa:
+          '杀毒软件会扫描 PHP 和各项服务在 WolfCore Dev 数据文件夹中读取的每个文件，因此它们的启动可能会变慢。',
+        arreglo:
+          '请使用所显示的命令，将数据文件夹添加到杀毒软件的排除项中；WolfCore Dev 不会自行执行此操作。',
+      },
+      fwReglas: {
+        significa:
+          '在接受 Windows 防火墙提示时，Windows 创建了允许 WolfCore Dev 程序（nginx、PHP 或数据库）接收来自网络的连接的规则：这些程序对其他计算机处于开放状态。',
+        arreglo:
+          '请使用修复功能，逐条删除您所勾选的规则；系统会保存一份受保护的副本以便重新创建，并且绝不会改动其他程序的规则。此操作需要管理员权限。',
+      },
+      fwNoComprobado: {
+        significa: '无法读取 Windows 防火墙规则，因此无法确定是否有 WolfCore Dev 程序对网络开放。',
+        arreglo:
+          '请重新检查；如果仍然如此，可能需要管理员权限才能读取这些规则。在此期间，您可以在“高级安全 Windows Defender 防火墙”中查看它们。',
+      },
+      fwAjenas: {
+        significa:
+          '存在其他程序（FlyEnv、Laragon、XAMPP 或其他）针对 nginx、PHP 或数据库的入站规则：它们不属于 WolfCore Dev。',
+        arreglo:
+          '这些规则仅供显示：WolfCore Dev 绝不会删除它们。如果不需要，请您自行在“高级安全 Windows Defender 防火墙”中删除。',
+      },
+      fwAcotadas: {
+        significa:
+          '这些 WolfCore Dev 规则仅限于本地网络（专用配置文件、本地子网和特定端口），与应用在共享站点时所建议的规则相同。',
+        arreglo: '无需任何操作：这些规则仅供显示。若要停止共享，请使用共享工具。',
+      },
+      fwQuitadas: {
+        significa:
+          'WolfCore Dev 之前删除过防火墙规则，并保存了一份受保护的副本：如果某个程序不再接收来自网络的连接，可能就是这个原因。',
+        arreglo:
+          '请使用修复功能，仅按所显示的相同数据重新创建您所勾选的规则；如果一切正常，则无需任何操作。',
+      },
+      servicio: {
+        significa: '该服务因错误而停止，当前没有为您的项目提供服务。',
+        arreglo:
+          '请使用修复功能重新启动它；如果再次失败，其日志末尾（上方及日志界面）会说明原因，例如端口被占用。',
+      },
+    },
     dialogo: {
       reglas: '受影响的规则：取消勾选不想改动的规则。',
       sinSeleccion: '请至少勾选一条规则才能继续。',

@@ -7679,6 +7679,137 @@ export const en: Textos = {
     reparar: 'Fix',
     ver: 'View',
     verPuertos: 'View ports',
+    detalle: {
+      encontrado: 'What was found',
+      significa: 'What it means',
+      arreglo: 'How to fix it',
+      sinDetalle: 'The check kept no more detail than the notice above.',
+      accesos: 'Shortcuts',
+    },
+    guia: {
+      puertoOcupado: {
+        significa:
+          'Another program is already listening on the port this WolfCore Dev service uses, so the service cannot use that port.',
+        arreglo:
+          'Close that program if you do not need it or, if you do, move the WolfCore Dev port to a free one with this notice’s repair (the other program is not touched).',
+      },
+      puertoMismo: {
+        significa:
+          'The service is already running outside WolfCore Dev (you or another tool started it): it works, but WolfCore Dev does not manage it. This is not a fault.',
+        arreglo: 'You can use it as it is or close it so WolfCore Dev manages it.',
+      },
+      puertoReservado: {
+        significa:
+          'Windows reserved a range of ports (Hyper-V, WSL or Docker) and this service’s port falls inside it: no program can use it while the reservation lasts.',
+        arreglo:
+          'Move the WolfCore Dev port out of the range with this notice’s repair; freeing the range is your decision, using the command shown.',
+      },
+      ca: {
+        significa:
+          'The WolfCore Dev certificate authority signs the HTTPS certificates of your local sites: if it expires, browsers stop trusting them.',
+        arreglo:
+          'Use the repair to create a new authority, trust it in Windows and reissue the certificates (a copy is saved first).',
+      },
+      certificado: {
+        significa:
+          'A local site’s HTTPS certificate is about to expire or has expired: the browser will show a security warning when opening it.',
+        arreglo: 'Use the repair to reissue the sites’ certificates and reload Nginx.',
+      },
+      hosts: {
+        significa:
+          'WolfCore Dev registers your sites’ domains in the Windows hosts file so the browser can find them: if the block is missing, damaged or cannot be written, those domains stop opening.',
+        arreglo:
+          'Use the repair, if shown: it rewrites only the WolfCore Dev block, with a prior copy, and leaves other lines untouched.',
+      },
+      firefox: {
+        significa:
+          'Firefox uses its own certificate store and does not trust the WolfCore Dev authority, so it will show a warning on HTTPS sites.',
+        arreglo:
+          'Turn on trust in the Firefox profiles with this notice’s repair; close Firefox first, because open profiles are skipped.',
+      },
+      pathDuplicados: {
+        significa:
+          'The user PATH repeats WolfCore Dev entries: nothing breaks, but it gets cluttered.',
+        arreglo:
+          'Use the repair: it removes only the repeated WolfCore Dev entries, with a copy of the previous value; other programs’ entries are not touched.',
+      },
+      pathAjeno: {
+        significa:
+          'Another folder with the same program comes before WolfCore Dev’s in the PATH, so terminals use that version instead of WolfCore Dev’s.',
+        arreglo:
+          'WolfCore Dev does not change this by itself: if you prefer its version, move or remove that entry in the Windows environment variables.',
+      },
+      disco: {
+        significa:
+          'Windows or the disk itself report signs of failure or wear (status, uncorrected errors, failure prediction, wear or temperature). WolfCore Dev only reports: it never touches the disk.',
+        arreglo:
+          'Back up what matters as soon as possible, especially if the status is critical, and review each signal in the disk health tool. WolfCore Dev does not repair disks.',
+      },
+      entornoVirtualizado: {
+        significa:
+          'WolfCore Dev is running inside an isolated copy (MSIX package), for example launched from another app’s terminal: its data is saved in that copy, not in the real folder.',
+        arreglo: 'Close it and open it from the Windows Start menu.',
+      },
+      copiaAislada: {
+        significa:
+          'An isolated copy of WolfCore Dev data was left behind from a time it ran inside an MSIX package: it is not the real folder and may hold old data.',
+        arreglo:
+          'Review the folder shown above and delete it by hand if you do not need it; WolfCore Dev does not delete it on its own.',
+      },
+      vcredist: {
+        significa:
+          'Microsoft Visual C++ 2015-2022 (x64) is missing; PHP and other services need it to start.',
+        arreglo:
+          'Use the repair to install it with winget (Microsoft’s installer asks for its own permission) or install it by hand from Microsoft’s page.',
+      },
+      enlazador: {
+        significa:
+          'Rust is installed, but the C++ tools of Visual Studio Build Tools (MSVC linker) are missing: cargo will not be able to link the programs it builds.',
+        arreglo:
+          'Install the Build Tools with the C++ tools using the command shown; they weigh several GB and ask for administrator permission, so the decision is yours.',
+      },
+      antivirus: {
+        significa:
+          'The antivirus scans every file PHP and the services read in the WolfCore Dev data folder, so they may start slower.',
+        arreglo:
+          'Add the data folder to the antivirus exclusions with the command shown; WolfCore Dev does not do it on its own.',
+      },
+      fwReglas: {
+        significa:
+          'Windows created rules that let WolfCore Dev programs (nginx, PHP or databases) receive connections from the network when its firewall prompt was accepted: those programs are open to other computers.',
+        arreglo:
+          'Use the repair to remove the rules you tick, one by one; a protected copy is saved so they can be recreated, and other programs’ rules are never touched. It asks for administrator permission.',
+      },
+      fwNoComprobado: {
+        significa:
+          'The Windows firewall rules could not be read, so it is not known whether any WolfCore Dev program is open to the network.',
+        arreglo:
+          'Check again; if nothing changes, administrator permission may be needed to read them. Meanwhile, you can see them in Windows Firewall with Advanced Security.',
+      },
+      fwAjenas: {
+        significa:
+          'There are inbound rules from other programs (FlyEnv, Laragon, XAMPP or others) for nginx, PHP or databases: they do not belong to WolfCore Dev.',
+        arreglo:
+          'They are only shown: WolfCore Dev never removes them. If you do not need them, remove them yourself from Windows Firewall with Advanced Security.',
+      },
+      fwAcotadas: {
+        significa:
+          'These WolfCore Dev rules are limited to the local network (private profile, local subnet and specific ports), like the ones the app recommends for sharing a site.',
+        arreglo:
+          'Nothing needs to be done: they are only shown. To stop sharing, use the sharing tool.',
+      },
+      fwQuitadas: {
+        significa:
+          'WolfCore Dev removed firewall rules earlier and saved a protected copy: if a program stopped receiving connections from the network, that may be why.',
+        arreglo:
+          'Use the repair to recreate only the rules you tick, with the same data shown; if everything works, nothing needs to be done.',
+      },
+      servicio: {
+        significa: 'The service stopped with an error and is not serving your projects.',
+        arreglo:
+          'Use the repair to start it again; if it fails again, the end of its log (above and on the logs screen) says why, for example a busy port.',
+      },
+    },
     alternativa: 'Move the WolfCore Dev port',
     soloInforma: 'WolfCore Dev does not change this on its own: follow the instructions.',
     dialogo: {

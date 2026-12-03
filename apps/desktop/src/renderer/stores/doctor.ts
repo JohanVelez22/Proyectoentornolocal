@@ -34,6 +34,11 @@ export const useDoctor = defineStore('doctor', () => {
   const reparaciones = ref<Record<string, EstadoReparacion>>({});
   const confianza = ref<EstadoConfianza | null>(null);
   const enCurso = new Map<string, Promise<void>>();
+  /** Hallazgos con su detalle desplegado: sobrevive a salir de la pantalla y volver. */
+  const abiertos = ref<Record<string, boolean>>({});
+  function alternarAbierto(id: string): void {
+    abiertos.value = { ...abiertos.value, [id]: !abiertos.value[id] };
+  }
 
   const porGravedad = computed(() =>
     ORDEN.map((gravedad) => ({
@@ -137,5 +142,7 @@ export const useDoctor = defineStore('doctor', () => {
     cargarConfianza,
     cambiarNode,
     cambiarFirefox,
+    abiertos,
+    alternarAbierto,
   };
 });

@@ -1,6 +1,7 @@
 import type { IdTema } from '@pel/core';
 import type { GlobalThemeOverrides } from 'naive-ui';
 import { SUPERFICIES } from '../shared/superficies';
+import { popupDe, popupsNaive, variablesPopup } from './popups';
 import { resolverTema, type TemaResuelto } from './temas';
 import { contraste, fundir, mezclar, textoSobre } from './utilidades/colores';
 
@@ -141,6 +142,8 @@ export function temaDe(
   const oscuro = r.oscuro;
   const conCristal = admiteCristal(id) && cristal;
   const degradado = r.degradado !== null;
+  // Menús y globos flotantes: los colores del tema y el mismo cristal que las tarjetas.
+  const popup = popupDe(r, conCristal);
   // Disposición: con cristal (WolfCore) o degradado, el fondo de la aplicación se ve detrás.
   const layout = conCristal
     ? oscuro
@@ -188,7 +191,8 @@ export function temaDe(
       textColor3: r.texto3,
       cardColor: r.tarjeta,
       modalColor: r.elevada,
-      popoverColor: r.flotante,
+      popoverColor: popup.fondo,
+      boxShadow2: popup.sombra,
       tableColor: r.tarjeta,
       borderColor: r.borde,
       dividerColor: r.divisor,
@@ -212,9 +216,7 @@ export function temaDe(
       color: r.elevada,
       ...(oscuro ? { border: `1px solid ${r.borde}` } : {}),
     },
-    Popover: { color: r.flotante },
-    Dropdown: { color: r.flotante },
-    InternalSelectMenu: { color: r.flotante },
+    ...popupsNaive(popup, r),
     Steps: pasosLegibles(r.texto3),
     // Temas con nombre: avisos con fondo sólido y texto que llega a 4.5:1 (con el tinte de Naive el
     // texto de un aviso en Dracula quedaba en 3.9:1). WolfCore ya está calibrado.
@@ -267,7 +269,7 @@ export function degradadoCss(r: TemaResuelto): string {
 }
 
 /** Variables CSS del tema activo (las aplica App.vue en `<html>`), también las del editor. */
-export function variablesDe(r: TemaResuelto): Record<string, string> {
+export function variablesDe(r: TemaResuelto, cristal = false): Record<string, string> {
   const v: Record<string, string> = {
     '--wc-superficie-pagina': r.pagina,
     '--wc-superficie-lateral': r.lateral,
@@ -291,6 +293,7 @@ export function variablesDe(r: TemaResuelto): Record<string, string> {
     '--wc-calidad-alta': r.calidad.alta,
     '--wc-seleccion': r.seleccion,
     '--wc-fondo-degradado': degradadoCss(r),
+    ...variablesPopup(popupDe(r, cristal && admiteCristal(r.id))),
   };
   for (const [k, c] of Object.entries(r.editor)) v[`--wc-ed-${k}`] = c;
   return v;

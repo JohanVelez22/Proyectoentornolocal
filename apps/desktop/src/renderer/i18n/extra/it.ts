@@ -3941,6 +3941,137 @@ export const itExtra: TextosParciales = {
     },
     ver: 'Mostra',
     verPuertos: 'Mostra le porte',
+    detalle: {
+      encontrado: 'Cosa è stato rilevato',
+      significa: 'Cosa significa',
+      arreglo: 'Come correggerlo',
+      sinDetalle: 'La diagnosi non ha salvato altri dettagli oltre all’avviso qui sopra.',
+      accesos: 'Collegamenti rapidi',
+    },
+    guia: {
+      puertoOcupado: {
+        significa:
+          'Un altro programma è già in ascolto sulla porta utilizzata da questo servizio di WolfCore Dev, quindi il servizio non può usare quella porta.',
+        arreglo:
+          'Chiuda quel programma se non le serve oppure, se le serve, sposti la porta di WolfCore Dev su una libera con la correzione di questo avviso (l’altro programma non viene toccato).',
+      },
+      puertoMismo: {
+        significa:
+          'Il servizio è già in esecuzione al di fuori di WolfCore Dev (l’ha avviato Lei o un altro strumento): funziona, ma WolfCore Dev non lo gestisce. Non è un guasto.',
+        arreglo: 'Può usarlo così com’è oppure chiuderlo affinché lo gestisca WolfCore Dev.',
+      },
+      puertoReservado: {
+        significa:
+          'Windows ha riservato un intervallo di porte (Hyper-V, WSL o Docker) e la porta di questo servizio vi rientra: nessun programma può usarla finché dura la riserva.',
+        arreglo:
+          'Sposti la porta di WolfCore Dev fuori dall’intervallo con la correzione di questo avviso; liberare l’intervallo è una decisione Sua, con il comando mostrato.',
+      },
+      ca: {
+        significa:
+          'L’autorità di certificazione di WolfCore Dev firma i certificati HTTPS dei Suoi siti locali: se scade, i browser smettono di considerarli attendibili.',
+        arreglo:
+          'Usi la correzione per creare una nuova autorità, renderla attendibile in Windows e riemettere i certificati (prima viene salvata una copia).',
+      },
+      certificado: {
+        significa:
+          'Il certificato HTTPS di un sito locale sta per scadere o è già scaduto: il browser mostrerà un avviso di sicurezza all’apertura.',
+        arreglo: 'Usi la correzione per riemettere i certificati dei siti e ricaricare Nginx.',
+      },
+      hosts: {
+        significa:
+          'WolfCore Dev registra i domini dei Suoi siti nel file hosts di Windows affinché il browser li trovi: se il blocco manca, è danneggiato o non si può scrivere, quei domini non si aprono più.',
+        arreglo:
+          'Usi la correzione, se compare: riscrive soltanto il blocco di WolfCore Dev, con una copia preventiva, e non tocca le righe di terzi.',
+      },
+      firefox: {
+        significa:
+          'Firefox usa un proprio archivio di certificati e non considera attendibile l’autorità di WolfCore Dev, quindi mostrerà un avviso sui siti HTTPS.',
+        arreglo:
+          'Attivi l’attendibilità nei profili di Firefox con la correzione di questo avviso; chiuda prima Firefox, perché i profili aperti vengono saltati.',
+      },
+      pathDuplicados: {
+        significa:
+          'Il PATH dell’utente ripete voci di WolfCore Dev: non si rompe nulla, ma risulta disordinato.',
+        arreglo:
+          'Usi la correzione: rimuove soltanto le voci ripetute di WolfCore Dev, con una copia del valore precedente; quelle di altri programmi non vengono toccate.',
+      },
+      pathAjeno: {
+        significa:
+          'Un’altra cartella con lo stesso programma precede quella di WolfCore Dev nel PATH, quindi i terminali usano quella versione e non quella di WolfCore Dev.',
+        arreglo:
+          'WolfCore Dev non modifica questo aspetto automaticamente: se preferisce la propria versione, sposti o rimuova quella voce nelle variabili d’ambiente di Windows.',
+      },
+      disco: {
+        significa:
+          'Windows o il disco stesso segnalano indizi di guasto o di usura (stato, errori non corretti, previsione di guasto, usura o temperatura). WolfCore Dev si limita a informare: non tocca mai il disco.',
+        arreglo:
+          'Faccia al più presto un backup di ciò che è importante, soprattutto se lo stato è critico, e verifichi ogni segnale nello strumento di stato dei dischi. WolfCore Dev non ripara i dischi.',
+      },
+      entornoVirtualizado: {
+        significa:
+          'WolfCore Dev è in esecuzione all’interno di una copia isolata (pacchetto MSIX), per esempio avviato dal terminale di un’altra applicazione: i suoi dati vengono salvati in quella copia e non nella cartella reale.',
+        arreglo: 'Lo chiuda e lo apra dal menu Start di Windows.',
+      },
+      copiaAislada: {
+        significa:
+          'È rimasta una copia isolata dei dati di WolfCore Dev, risalente a un’esecuzione all’interno di un pacchetto MSIX: non è la cartella reale e può contenere dati vecchi.',
+        arreglo:
+          'Controlli la cartella indicata qui sopra e la elimini a mano se non le serve; WolfCore Dev non la elimina automaticamente.',
+      },
+      vcredist: {
+        significa:
+          'Manca Microsoft Visual C++ 2015-2022 (x64), di cui PHP e altri servizi hanno bisogno per avviarsi.',
+        arreglo:
+          'Usi la correzione per installarlo con winget (il programma di installazione di Microsoft chiede un proprio permesso) oppure lo installi a mano dalla pagina di Microsoft.',
+      },
+      enlazador: {
+        significa:
+          'Rust è installato, ma mancano gli strumenti C++ di Visual Studio Build Tools (linker MSVC): cargo non potrà collegare i programmi che compila.',
+        arreglo:
+          'Installi le Build Tools con gli strumenti C++ usando il comando mostrato; pesano diversi GB e richiedono i permessi di amministratore, quindi la decisione spetta a Lei.',
+      },
+      antivirus: {
+        significa:
+          'L’antivirus analizza ogni file che PHP e i servizi leggono nella cartella dei dati di WolfCore Dev, e per questo possono avviarsi più lentamente.',
+        arreglo:
+          'Aggiunga la cartella dei dati alle esclusioni dell’antivirus con il comando mostrato; WolfCore Dev non lo fa automaticamente.',
+      },
+      fwReglas: {
+        significa:
+          'Windows ha creato regole che consentono l’ingresso dalla rete a programmi di WolfCore Dev (nginx, PHP o database) quando ne è stato accettato l’avviso del firewall: quei programmi risultano aperti agli altri computer.',
+        arreglo:
+          'Usi la correzione per rimuovere le regole che seleziona, una per una; viene salvata una copia protetta per ricrearle e quelle di altri programmi non vengono mai toccate. Richiede i permessi di amministratore.',
+      },
+      fwNoComprobado: {
+        significa:
+          'Non è stato possibile leggere le regole del firewall di Windows, quindi non si sa se un programma di WolfCore Dev sia aperto alla rete.',
+        arreglo:
+          'Controlli di nuovo; se nulla cambia, potrebbero servire i permessi di amministratore per leggerle. Nel frattempo può vederle in Windows Firewall con sicurezza avanzata.',
+      },
+      fwAjenas: {
+        significa:
+          'Esistono regole in ingresso di altri programmi (FlyEnv, Laragon, XAMPP o altri) per nginx, PHP o database: non appartengono a WolfCore Dev.',
+        arreglo:
+          'Vengono solo mostrate: WolfCore Dev non le rimuove mai. Se non le servono, le rimuova Lei stesso da Windows Firewall con sicurezza avanzata.',
+      },
+      fwAcotadas: {
+        significa:
+          'Queste regole di WolfCore Dev sono limitate alla rete locale (profilo privato, sottorete locale e porte specifiche), come quelle che l’applicazione consiglia per condividere un sito.',
+        arreglo:
+          'Non occorre fare nulla: vengono solo mostrate. Per smettere di condividere, usi lo strumento di condivisione.',
+      },
+      fwQuitadas: {
+        significa:
+          'WolfCore Dev ha rimosso in precedenza regole del firewall e ha salvato una copia protetta: se un programma ha smesso di ricevere connessioni dalla rete, potrebbe essere questo il motivo.',
+        arreglo:
+          'Usi la correzione per ricreare solo le regole che seleziona, con gli stessi dati mostrati; se tutto funziona, non occorre fare nulla.',
+      },
+      servicio: {
+        significa: 'Il servizio si è fermato con un errore e non sta servendo i Suoi progetti.',
+        arreglo:
+          'Usi la correzione per riavviarlo; se fallisce di nuovo, la parte finale del suo registro (qui sopra e nella schermata dei registri) ne indica il motivo, per esempio una porta occupata.',
+      },
+    },
     dialogo: {
       reglas: 'Regole interessate: deselezioni quelle che non vuole toccare.',
       sinSeleccion: 'Selezioni almeno una regola per continuare.',

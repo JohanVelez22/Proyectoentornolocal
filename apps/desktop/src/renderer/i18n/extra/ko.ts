@@ -3781,6 +3781,137 @@ export const koExtra: TextosParciales = {
     },
     ver: '보기',
     verPuertos: '포트 보기',
+    detalle: {
+      encontrado: '발견된 내용',
+      significa: '의미',
+      arreglo: '해결 방법',
+      sinDetalle: '진단에는 위의 알림 외에 더 자세한 내용이 저장되지 않았습니다.',
+      accesos: '바로 가기',
+    },
+    guia: {
+      puertoOcupado: {
+        significa:
+          '이 WolfCore Dev 서비스가 사용하는 포트에서 이미 다른 프로그램이 수신 대기 중이므로, 서비스가 해당 포트를 사용할 수 없습니다.',
+        arreglo:
+          '그 프로그램이 필요하지 않다면 종료하십시오. 필요하다면 이 알림의 복구 기능으로 WolfCore Dev의 포트를 비어 있는 포트로 옮기십시오(다른 프로그램은 변경하지 않습니다).',
+      },
+      puertoMismo: {
+        significa:
+          '서비스가 이미 WolfCore Dev 밖에서 실행 중입니다(사용자 또는 다른 도구가 시작했습니다). 작동은 하지만 WolfCore Dev가 관리하지는 않습니다. 고장이 아닙니다.',
+        arreglo: '그대로 사용하셔도 되고, 종료하여 WolfCore Dev가 관리하게 하셔도 됩니다.',
+      },
+      puertoReservado: {
+        significa:
+          'Windows가 포트 범위(Hyper-V, WSL 또는 Docker)를 예약했는데 이 서비스의 포트가 그 범위에 포함됩니다. 예약이 유지되는 동안에는 어떤 프로그램도 해당 포트를 사용할 수 없습니다.',
+        arreglo:
+          '이 알림의 복구 기능으로 WolfCore Dev의 포트를 범위 밖으로 옮기십시오. 범위를 해제할지는 표시된 명령으로 사용자가 직접 결정합니다.',
+      },
+      ca: {
+        significa:
+          'WolfCore Dev 인증 기관은 로컬 사이트의 HTTPS 인증서에 서명합니다. 인증 기관이 만료되면 브라우저가 해당 인증서를 더 이상 신뢰하지 않습니다.',
+        arreglo:
+          '복구 기능으로 새 인증 기관을 만들고, Windows에서 신뢰하도록 설정한 뒤 인증서를 다시 발급하십시오(먼저 사본이 저장됩니다).',
+      },
+      certificado: {
+        significa:
+          '로컬 사이트의 HTTPS 인증서가 곧 만료되거나 이미 만료되었습니다. 사이트를 열면 브라우저에 보안 경고가 표시됩니다.',
+        arreglo: '복구 기능으로 사이트의 인증서를 다시 발급하고 Nginx를 다시 불러오십시오.',
+      },
+      hosts: {
+        significa:
+          'WolfCore Dev는 브라우저가 사이트를 찾을 수 있도록 사이트 도메인을 Windows의 hosts 파일에 등록합니다. 이 블록이 없거나 손상되었거나 쓸 수 없으면 해당 도메인이 열리지 않습니다.',
+        arreglo:
+          '복구 기능이 표시되면 사용하십시오. 사본을 먼저 저장한 뒤 WolfCore Dev 블록만 다시 쓰며, 다른 줄은 변경하지 않습니다.',
+      },
+      firefox: {
+        significa:
+          'Firefox는 자체 인증서 저장소를 사용하며 WolfCore Dev 인증 기관을 신뢰하지 않으므로, HTTPS 사이트에서 경고가 표시됩니다.',
+        arreglo:
+          '이 알림의 복구 기능으로 Firefox 프로필에서 신뢰를 켜십시오. 열려 있는 프로필은 건너뛰므로 먼저 Firefox를 닫으십시오.',
+      },
+      pathDuplicados: {
+        significa:
+          '사용자 PATH에 WolfCore Dev 항목이 중복되어 있습니다. 문제가 생기지는 않지만 정리되지 않은 상태입니다.',
+        arreglo:
+          '복구 기능을 사용하십시오. 중복된 WolfCore Dev 항목만 제거하고 이전 값의 사본을 저장하며, 다른 프로그램의 항목은 변경하지 않습니다.',
+      },
+      pathAjeno: {
+        significa:
+          '같은 프로그램이 들어 있는 다른 폴더가 PATH에서 WolfCore Dev의 폴더보다 앞에 있어, 터미널이 WolfCore Dev의 버전이 아닌 그 버전을 사용합니다.',
+        arreglo:
+          'WolfCore Dev는 이를 자동으로 변경하지 않습니다. WolfCore Dev의 버전을 사용하려면 Windows 환경 변수에서 해당 항목을 옮기거나 제거하십시오.',
+      },
+      disco: {
+        significa:
+          'Windows 또는 디스크 자체에서 고장이나 마모의 징후(상태, 수정되지 않은 오류, 고장 예측, 마모 또는 온도)를 보고하고 있습니다. WolfCore Dev는 알려 드릴 뿐이며 디스크를 절대 변경하지 않습니다.',
+        arreglo:
+          '특히 상태가 심각한 경우에는 중요한 자료를 가능한 한 빨리 백업하고, 디스크 상태 도구에서 각 항목을 확인하십시오. WolfCore Dev는 디스크를 복구하지 않습니다.',
+      },
+      entornoVirtualizado: {
+        significa:
+          'WolfCore Dev가 격리된 복사본(MSIX 패키지) 안에서 실행되고 있습니다(예: 다른 앱의 터미널에서 실행한 경우). 데이터가 실제 폴더가 아닌 그 복사본에 저장됩니다.',
+        arreglo: '종료한 뒤 Windows 시작 메뉴에서 다시 여십시오.',
+      },
+      copiaAislada: {
+        significa:
+          'MSIX 패키지 안에서 실행되었을 때 만들어진 WolfCore Dev 데이터의 격리된 복사본이 남아 있습니다. 실제 폴더가 아니며 오래된 데이터가 들어 있을 수 있습니다.',
+        arreglo:
+          '위에 표시된 폴더를 확인하고 필요하지 않다면 직접 삭제하십시오. WolfCore Dev는 이를 자동으로 삭제하지 않습니다.',
+      },
+      vcredist: {
+        significa:
+          'Microsoft Visual C++ 2015-2022 (x64)가 없습니다. PHP와 다른 서비스가 시작하려면 필요합니다.',
+        arreglo:
+          '복구 기능으로 winget을 사용해 설치하거나(Microsoft 설치 프로그램이 자체 권한을 요청합니다) Microsoft 페이지에서 직접 설치하십시오.',
+      },
+      enlazador: {
+        significa:
+          'Rust는 설치되어 있지만 Visual Studio Build Tools의 C++ 도구(MSVC 링커)가 없습니다. cargo가 빌드한 프로그램을 링크할 수 없습니다.',
+        arreglo:
+          '표시된 명령으로 C++ 도구가 포함된 Build Tools를 설치하십시오. 용량이 수 GB이고 관리자 권한을 요구하므로 설치 여부는 사용자가 결정합니다.',
+      },
+      antivirus: {
+        significa:
+          '백신이 PHP와 서비스가 WolfCore Dev 데이터 폴더에서 읽는 모든 파일을 검사하므로 시작이 느려질 수 있습니다.',
+        arreglo:
+          '표시된 명령으로 데이터 폴더를 백신의 예외 목록에 추가하십시오. WolfCore Dev는 이를 자동으로 수행하지 않습니다.',
+      },
+      fwReglas: {
+        significa:
+          'Windows 방화벽 알림을 수락했을 때, WolfCore Dev 프로그램(nginx, PHP 또는 데이터베이스)이 네트워크에서 연결을 받을 수 있게 하는 규칙이 만들어졌습니다. 이 프로그램들은 다른 컴퓨터에 열려 있습니다.',
+        arreglo:
+          '복구 기능으로 선택하신 규칙을 하나씩 제거하십시오. 규칙을 다시 만들 수 있도록 보호된 사본이 저장되며, 다른 프로그램의 규칙은 절대 변경하지 않습니다. 관리자 권한을 요구합니다.',
+      },
+      fwNoComprobado: {
+        significa:
+          'Windows 방화벽 규칙을 읽을 수 없어, WolfCore Dev 프로그램이 네트워크에 열려 있는지 알 수 없습니다.',
+        arreglo:
+          "다시 확인하십시오. 그래도 같다면 규칙을 읽는 데 관리자 권한이 필요할 수 있습니다. 그동안에는 '고급 보안이 포함된 Windows Defender 방화벽'에서 규칙을 확인하실 수 있습니다.",
+      },
+      fwAjenas: {
+        significa:
+          '다른 프로그램(FlyEnv, Laragon, XAMPP 등)이 nginx, PHP 또는 데이터베이스에 대해 만든 인바운드 규칙이 있습니다. WolfCore Dev의 규칙이 아닙니다.',
+        arreglo:
+          "표시만 합니다. WolfCore Dev는 이 규칙을 절대 제거하지 않습니다. 필요하지 않다면 '고급 보안이 포함된 Windows Defender 방화벽'에서 직접 제거하십시오.",
+      },
+      fwAcotadas: {
+        significa:
+          '이 WolfCore Dev 규칙은 로컬 네트워크(프라이빗 프로필, 로컬 서브넷, 특정 포트)로 제한되어 있으며, 앱이 사이트 공유용으로 권장하는 규칙과 같습니다.',
+        arreglo:
+          '아무것도 하지 않으셔도 됩니다. 표시만 합니다. 공유를 중단하려면 공유 도구를 사용하십시오.',
+      },
+      fwQuitadas: {
+        significa:
+          'WolfCore Dev가 이전에 방화벽 규칙을 제거하고 보호된 사본을 저장했습니다. 어떤 프로그램이 네트워크에서 연결을 받지 못하게 되었다면 그 때문일 수 있습니다.',
+        arreglo:
+          '복구 기능으로 선택하신 규칙만 표시된 것과 같은 내용으로 다시 만드십시오. 모두 정상적으로 작동한다면 아무것도 하지 않으셔도 됩니다.',
+      },
+      servicio: {
+        significa: '서비스가 오류로 중지되어 프로젝트를 처리하지 못하고 있습니다.',
+        arreglo:
+          '복구 기능으로 다시 시작하십시오. 다시 실패하면 로그의 끝부분(위쪽과 로그 화면)에 원인이 나와 있으며, 예를 들어 포트가 사용 중인 경우가 있습니다.',
+      },
+    },
     dialogo: {
       reglas: '영향받는 규칙: 건드리지 않으려는 규칙은 선택을 해제하십시오.',
       sinSeleccion: '계속하려면 규칙을 하나 이상 선택하십시오.',

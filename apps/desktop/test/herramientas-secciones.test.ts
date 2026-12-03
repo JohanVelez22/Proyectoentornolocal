@@ -235,13 +235,11 @@ describe('Grabar pantalla en Herramientas (D38a, G2g)', () => {
 });
 
 describe('Doctor: enlaza a Puertos en vez de repetir la tabla (D38a)', () => {
-  it('un hallazgo de puertos ofrece «Ver puertos» y abre la herramienta Puertos', () => {
-    const tarjeta = fuente('src', 'renderer', 'componentes', 'TarjetaHallazgo.vue');
-    expect(tarjeta).toContain("hallazgo.revision === 'puertos'");
-    expect(tarjeta).toContain("solicitudes.herramienta = 'puertos'");
-    expect(tarjeta).toContain("router.push({ name: 'herramientas' })");
-    for (const [id, d] of Object.entries(diccionarios)) {
-      expect(d.doctor.verPuertos, id).toBeTruthy();
-    }
+  it('un hallazgo de puertos ofrece el acceso a la herramienta Puertos y Doctor la abre', () => {
+    const accesos = fuente('src', 'renderer', 'utilidades', 'accesosDoctor.ts');
+    expect(accesos).toContain("herr('puertos')");
+    const doctor = fuente('src', 'renderer', 'vistas', 'Doctor.vue');
+    expect(doctor).toContain('solicitudes.herramienta = d.herramienta');
+    expect(doctor).toContain("irDesde(router, { name: 'herramientas' }, retorno)");
   });
 });

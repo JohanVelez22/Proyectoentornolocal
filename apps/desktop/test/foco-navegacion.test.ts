@@ -112,8 +112,8 @@ describe('una prueba por camino de navegación', () => {
     // Sin tarjeta propia (hosts, PATH, puertos…): no hay botón "Ver".
     expect(destinoHallazgo({ revision: 'hosts', id: 'hosts:duplicado' })).toBeNull();
     expect(destinoHallazgo({ revision: 'ca', id: 'ca:vencimiento' })).toBeNull();
-    expect(plano('vistas', 'Doctor.vue')).toContain('void router.push(destino)');
-    expect(plano('componentes', 'TarjetaHallazgo.vue')).toContain("emit('ver')");
+    expect(plano('vistas', 'Doctor.vue')).toContain('irDesde(router, d.ruta, retorno)');
+    expect(plano('componentes', 'TarjetaHallazgo.vue')).toContain("emit('ir', a)");
   });
 
   it('tarjeta del servicio → pestaña Versiones, sobre la versión que usa', () => {
