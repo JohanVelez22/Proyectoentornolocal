@@ -397,7 +397,7 @@ describe('IPC del Chat: documentos adjuntos (P3b)', () => {
       ['a.pdf', [1, 2, 3]],
       ['', new Uint8Array(1)],
       ['x'.repeat(1001), new Uint8Array(1)],
-      ['a .pdf', new Uint8Array(1)],
+      ['a\u0000.pdf', new Uint8Array(1)],
       ['enorme.pdf', new Uint8Array(20 * 1024 * 1024 + 1)],
     ] as const) {
       const r = await llamar('chat.extraerDocumento', nombre, datos);
