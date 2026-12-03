@@ -299,11 +299,13 @@ h3 {
   font-size: var(--wc-texto-sm);
 }
 .lienzo {
-  --sim-fondo: #fff;
+  /* Colores del tema activo (claro, oscuro o cualquiera de la galería): nunca un blanco fijo. */
+  --sim-fondo: var(--wc-superficie-hundida);
   overflow-x: auto;
   background: var(--sim-fondo);
+  color: var(--wc-texto-principal);
   padding: var(--wc-esp-2);
-  border: 1px solid rgba(128, 128, 128, 0.25);
+  border: 1px solid var(--wc-borde);
   border-radius: var(--wc-radio-md);
 }
 .arista {
@@ -356,8 +358,5 @@ h3 {
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
-}
-:global(:root[data-tema='oscuro']) .lienzo {
-  --sim-fondo: #1b1c22;
 }
 </style>
