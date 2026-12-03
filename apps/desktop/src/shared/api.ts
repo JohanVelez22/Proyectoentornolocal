@@ -10,6 +10,26 @@ import type {
   VisibilidadAsciinema,
 } from '@pel/core';
 import type {
+  AccionWinget,
+  ComandoAppWinget,
+  EstadoAppWinget,
+  EstadoLmStudioLocal,
+  EstadoPowerShell7,
+  IdAppWinget,
+  ResultadoInstalacionApp,
+  ResultadoPowerShell7,
+} from '@pel/core';
+export type {
+  AccionWinget,
+  ComandoAppWinget,
+  EstadoAppWinget,
+  EstadoLmStudioLocal,
+  EstadoPowerShell7,
+  IdAppWinget,
+  ResultadoInstalacionApp,
+  ResultadoPowerShell7,
+};
+import type {
   ComprobacionSitio,
   ElementoPlan,
   EstadoPrimerosPasos,
@@ -1710,8 +1730,10 @@ export interface ApiEntorno {
     bloqueEnv(): Promise<string>;
     /** Modelos sugeridos con capacidades, tamaño aproximado y memoria recomendada. */
     sugeridos(): Promise<SugerenciaModeloPublica[]>;
-    /** LM Studio en 127.0.0.1:1234: encendido o no y sus modelos (solo lectura). */
-    lmStudioEstado(): Promise<EstadoLmStudio>;
+    /** LM Studio: si está instalado (app y CLI `lms`), si su servidor responde y sus modelos. */
+    lmStudioEstado(): Promise<EstadoLmStudioLocal>;
+    /** Arranca el servidor de LM Studio SOLO en 127.0.0.1:1234 (`lms server start --bind`). */
+    lmStudioIniciarServidor(confirmado: true): Promise<EstadoLmStudioLocal>;
     /** Añade LM Studio como proveedor local (o devuelve el que ya hay) para usarlo en combos. */
     lmStudioProveedor(): Promise<{ id: string; creado: boolean }>;
     /**
@@ -1719,6 +1741,8 @@ export interface ApiEntorno {
      * escucha en 127.0.0.1:20128. Nunca lo arranca ni lo instala.
      */
     detectarOmniRoute(): Promise<EstadoOmniRoute>;
+    /** Instala OmniRoute (npm global con el Node propio, en la carpeta de WolfCore Dev). */
+    instalarOmniRoute(confirmado: true): Promise<EstadoOmniRoute>;
     /** Arranca OmniRoute como proceso propio de WolfCore Dev (127.0.0.1). */
     iniciarOmniRoute(confirmado: true): Promise<EstadoOmniRoute>;
     /** Detiene solo el OmniRoute que arrancó WolfCore Dev. */
@@ -2195,6 +2219,8 @@ export interface ApiEntorno {
     version(id: IdAgente): Promise<string | null>;
     /** Última versión del paquete oficial con el Node propio; `confirmado` sale del diálogo. */
     instalar(id: IdAgente, confirmado: true): Promise<void>;
+    /** Agentes con interfaz (OpenCode Desktop, Claude Desktop, Google Antigravity) según winget. */
+    appsGui(): Promise<EstadoAppWinget[]>;
     /**
      * Terminal visible en la carpeta del proyecto con el agente. Con `proveedorId`, el proceso
      * principal pone la clave en el entorno de esa terminal (nunca pasa por aquí).
@@ -2533,6 +2559,20 @@ export interface ApiEntorno {
       destino: string,
       accion: 'poner' | 'quitar',
     ): Promise<VistaIntegracion>;
+    /** Comando exacto (y acuerdos) para instalar una app del catálogo de winget. No ejecuta nada. */
+    appWingetComando(app: IdAppWinget, accion?: AccionWinget): Promise<ComandoAppWinget>;
+    /** Estado de una app del catálogo según `winget list`. */
+    appWingetEstado(app: IdAppWinget): Promise<EstadoAppWinget>;
+    /** Instala (o actualiza) una app del catálogo con winget. */
+    appWingetInstalar(
+      app: IdAppWinget,
+      confirmado: true,
+      accion?: AccionWinget,
+    ): Promise<ResultadoInstalacionApp>;
+    /** PowerShell 7: versión instalada, la última publicada y cómo se instalaría. */
+    pwsh7Estado(): Promise<EstadoPowerShell7>;
+    /** Instala o actualiza PowerShell 7 (winget; sin winget, el MSI oficial verificado). */
+    pwsh7Instalar(confirmado: true): Promise<ResultadoPowerShell7>;
     /** Escribe lo de la vista previa con copia con fecha y escritura atómica. */
     terminalPiezasAplicar(
       integracion: IdIntegracion,
@@ -3622,6 +3662,8 @@ export const RUTAS_IPC = [
   'ia.sugeridos',
   'ia.lmStudioEstado',
   'ia.lmStudioProveedor',
+  'ia.lmStudioIniciarServidor',
+  'ia.instalarOmniRoute',
   'ia.detectarOmniRoute',
   'ia.iniciarOmniRoute',
   'ia.detenerOmniRoute',
@@ -3681,6 +3723,7 @@ export const RUTAS_IPC = [
   'agentes.estado',
   'agentes.version',
   'agentes.instalar',
+  'agentes.appsGui',
   'agentes.abrir',
   'asistentes.estado',
   'asistentes.vistaPrevia',
@@ -3873,6 +3916,11 @@ export const RUTAS_IPC = [
   'herramientas.terminalPiezasProbar',
   'herramientas.terminalPiezasVista',
   'herramientas.terminalPiezasAplicar',
+  'herramientas.appWingetComando',
+  'herramientas.appWingetEstado',
+  'herramientas.appWingetInstalar',
+  'herramientas.pwsh7Estado',
+  'herramientas.pwsh7Instalar',
   'herramientas.aparienciaTerminalEstado',
   'herramientas.aparienciaTerminalVista',
   'herramientas.aparienciaTerminalAplicar',

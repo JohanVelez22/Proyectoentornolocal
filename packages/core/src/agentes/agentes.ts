@@ -117,7 +117,7 @@ export interface EstadoAgente {
   /** WolfCore Dev puede instalarlo (paquete oficial de npm con el Node propio). */
   instalable: boolean;
   /** Se instala con winget (catálogo cerrado de `appsWinget`); null si no. */
-  winget: IdAppWinget | null;
+  winget?: IdAppWinget | null;
   guia?: string;
 }
 

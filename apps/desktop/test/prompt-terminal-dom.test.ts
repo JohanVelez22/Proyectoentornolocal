@@ -109,7 +109,10 @@ describe('Prompt de terminal: guía por sistema (G3s)', () => {
     expect(el.querySelector('[data-testid="prompt-programa"]')).toBeNull();
     expect(el.textContent).toContain('brew install');
     await clic(el, 'Windows');
-    expect(el.querySelector('[data-testid="omp-instalar"]')).toBeTruthy();
+    // Solo lo de Windows: la guía de winget. Desde Linux no se ofrece instalar en Windows.
+    expect(el.textContent).toContain('winget install JanDeDobbeleer.OhMyPosh');
+    expect(el.querySelector('[data-testid="omp-instalar"]')).toBeNull();
+    expect(el.textContent).not.toContain('brew install');
   });
 
   it('copiar manda el comando al portapapeles y no ejecuta nada', async () => {

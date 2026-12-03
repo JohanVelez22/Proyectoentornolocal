@@ -4,6 +4,7 @@ import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import type { EstadoOmniRoute, ProveedorIaPublico } from '../../shared/api';
 import { api } from '../api';
 import { useAccion } from '../composables/useAccion';
+import { useCronometro } from '../composables/useCronometro';
 import { textos } from '../i18n';
 import { useIa } from '../stores/ia';
 import {
@@ -30,6 +31,8 @@ const props = defineProps<{ proveedores: ProveedorIaPublico[] | null }>();
 const emit = defineEmits<{ plantilla: [nombre: string] }>();
 
 const t = textos.ia.guia;
+const tio = textos.instalaciones.omni;
+const tw = textos.instalaciones.winget;
 const to = textos.ia.guia.omni;
 const tt = textos.ia.tarjeta;
 const ia = useIa();
@@ -114,6 +117,20 @@ async function iniciar(): Promise<void> {
   if (!e) return;
   estado.value = e;
   if (!e.escuchando) await esperarArranque();
+}
+
+/** Instalar OmniRoute: comando a la vista, confirmación, progreso y «Comprobar» al terminar. */
+const confirmandoInstalar = ref(false);
+const { segundos, empezar, parar } = useCronometro();
+async function instalarOmni(): Promise<void> {
+  resultado.value = null;
+  empezar();
+  const e = await ejecutar('omniroute-instalar', () => api().ia.instalarOmniRoute(true));
+  parar();
+  if (!e) return;
+  confirmandoInstalar.value = false;
+  estado.value = e;
+  resultado.value = { ok: true, texto: tio.instalado };
 }
 
 async function detener(): Promise<void> {
@@ -250,7 +267,33 @@ async function anadirYProbar(): Promise<void> {
             </p>
             <template v-else>
               <p>{{ t.noInstalado }}</p>
-              <TextoLargo :texto="COMANDO_INSTALAR_OMNIROUTE" mono />
+              <TextoLargo :texto="estado.comandoInstalar ?? COMANDO_INSTALAR_OMNIROUTE" mono />
+              <p class="herr-tenue">{{ tio.instalarAyuda }}</p>
+              <div v-if="ocupado('omniroute-instalar')" class="acciones" role="status">
+                <NSpin size="small" />
+                <span data-testid="omniroute-instalando">{{ tw.ejecutando(segundos) }}</span>
+              </div>
+              <div v-else-if="confirmandoInstalar" class="acciones">
+                <NButton
+                  size="small"
+                  type="primary"
+                  data-testid="omniroute-instalar-confirmar"
+                  @click="instalarOmni"
+                  >{{ tw.confirmar }}</NButton
+                >
+                <NButton size="small" @click="confirmandoInstalar = false">{{
+                  textos.acciones.cancelar
+                }}</NButton>
+              </div>
+              <div v-else class="acciones">
+                <NButton
+                  size="small"
+                  type="primary"
+                  data-testid="omniroute-instalar"
+                  @click="confirmandoInstalar = true"
+                  >{{ tio.instalar }}</NButton
+                >
+              </div>
             </template>
           </li>
 

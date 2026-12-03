@@ -335,9 +335,20 @@ describe('fuente de las terminales en el panel', () => {
   });
 });
 
+/** El filtro muestra solo lo del sistema elegido: WSL (Linux) se ve con «Linux» en un Windows. */
+async function montarLinux(extra: Parameters<typeof montar>[0] = {}) {
+  const r = await montar(extra);
+  const linux = [...r.el.querySelectorAll('[data-testid="prompt-sistema"] label')].find((n) =>
+    (n.textContent ?? '').includes('Linux'),
+  ) as HTMLElement;
+  linux.click();
+  await esperar();
+  return r;
+}
+
 describe('Oh My Zsh / Oh My Bash en WSL', () => {
   it('con WSL listo muestra el comando oficial exacto y NO ejecuta nada hasta confirmar', async () => {
-    const { el, herramientas } = await montar();
+    const { el, herramientas } = await montarLinux();
     const wsl = el.querySelector('[data-testid="prompt-wsl"]') as HTMLElement;
     expect(wsl.querySelector('[data-testid="wsl-comando"]')?.textContent).toContain(
       "wsl.exe -d Ubuntu -- bash -lc 'instalador ohmyzsh'",
@@ -353,7 +364,7 @@ describe('Oh My Zsh / Oh My Bash en WSL', () => {
   });
 
   it('cancelar el diálogo no instala nada', async () => {
-    const { el, herramientas } = await montar();
+    const { el, herramientas } = await montarLinux();
     await clic(el.querySelector('[data-testid="wsl-aplicar"]') as HTMLElement);
     const cancelar = [...document.body.querySelectorAll('.n-dialog button')].find((b) =>
       (b.textContent ?? '').includes('Cancelar'),
@@ -363,7 +374,7 @@ describe('Oh My Zsh / Oh My Bash en WSL', () => {
   });
 
   it('si falta zsh lo dice con los comandos y no ofrece instalar', async () => {
-    const { el } = await montar({ faltaZsh: true });
+    const { el } = await montarLinux({ faltaZsh: true });
     expect(el.querySelector('[data-testid="wsl-faltan"]')?.textContent).toContain('zsh');
     expect(el.querySelector('[data-testid="wsl-aplicar"]')).toBeNull();
     expect(el.querySelector('[data-testid="prompt-wsl"]')?.textContent).toContain(
@@ -372,13 +383,13 @@ describe('Oh My Zsh / Oh My Bash en WSL', () => {
   });
 
   it('sin WSL explica que hay que prepararlo y no pide detalles', async () => {
-    const { el, herramientas } = await montar({ wslListo: false });
+    const { el, herramientas } = await montarLinux({ wslListo: false });
     expect(el.querySelector('[data-testid="wsl-sin"]')).toBeTruthy();
     expect(herramientas.promptWslDetalle).not.toHaveBeenCalled();
   });
 
   it('abrir terminal nueva usa la distribución elegida', async () => {
-    const { el, herramientas } = await montar();
+    const { el, herramientas } = await montarLinux();
     await clic(el.querySelector('[data-testid="wsl-terminal"]') as HTMLElement);
     expect(herramientas.wslAbrir).toHaveBeenCalledWith('Ubuntu');
   });

@@ -8,6 +8,7 @@ import { useRoute, useRouter } from 'vue-router';
 import type { EstadoAgente, IdAgente } from '../../shared/api';
 import { api } from '../api';
 import TarjetaAgente from '../componentes/TarjetaAgente.vue';
+import AppsAgentesGui from '../componentes/AppsAgentesGui.vue';
 import { useAccion } from '../composables/useAccion';
 import { textos } from '../i18n';
 import { useAgentes } from '../stores/agentes';
@@ -22,6 +23,7 @@ import EnlaceManual from '../componentes/EnlaceManual.vue';
  * siempre un clic y la primera vez muestra el aviso de costo.
  */
 const t = textos.agentes;
+const tg = textos.instalaciones.agentes;
 const agentes = useAgentes();
 const ia = useIa();
 const sitios = useSitios();
@@ -157,6 +159,8 @@ function abrir(): void {
       {{ t.sitioElegido(sitioPedido.nombre || sitioPedido.dominio) }}
     </NAlert>
 
+    <h3 class="grupo" data-testid="agentes-grupo-cli">{{ tg.grupoCli }}</h3>
+    <p class="tenue grupo-ayuda">{{ tg.grupoCliAyuda }}</p>
     <div v-if="!agentes.cargado" class="rejilla">
       <NSkeleton v-for="i in 3" :key="i" height="180px" :sharp="false" />
     </div>
@@ -173,8 +177,13 @@ function abrir(): void {
         @conectar="irAConectar(a)"
         @desconectar="irADesconectar(a)"
         @abrir="pedirAbrir(a)"
+        @instalado="ejecutar('cargar', () => agentes.cargar())"
       />
     </div>
+
+    <h3 class="grupo" data-testid="agentes-grupo-gui">{{ tg.grupoGui }}</h3>
+    <p class="tenue grupo-ayuda">{{ tg.grupoGuiAyuda }}</p>
+    <AppsAgentesGui />
 
     <!-- Instalar: qué se instala y de dónde. -->
     <NModal
@@ -272,5 +281,12 @@ function abrir(): void {
 }
 .campo {
   margin-top: 10px;
+}
+.grupo {
+  margin: 6px 0 0;
+  font-size: var(--wc-texto-md);
+}
+.grupo-ayuda {
+  margin: 0;
 }
 </style>

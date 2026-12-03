@@ -1,33 +1,60 @@
 <script setup lang="ts">
 import { Refresh } from '@vicons/ionicons5';
-import { NButton, NIcon, NTag, NTooltip, useMessage } from 'naive-ui';
+import { NButton, NIcon, NSpin, NTag, NTooltip, useMessage } from 'naive-ui';
 import { onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
-import type { EstadoLmStudio } from '@pel/core';
+import type { EstadoLmStudioLocal } from '../../shared/api';
 import { api } from '../api';
 import { useAccion } from '../composables/useAccion';
+import { useCronometro } from '../composables/useCronometro';
 import { textos } from '../i18n';
 import { destinoIa } from '../rutas';
 import { useIa } from '../stores/ia';
+import InstalarConWinget from './InstalarConWinget.vue';
 
 /**
- * LM Studio como proveedor LOCAL (ronda IA): si su servidor responde en 127.0.0.1:1234 (API
- * compatible con OpenAI) se listan sus modelos, que ya se usan en el Chat y en Zen-Pas; con «Usar
- * en combos» se añade como proveedor local. Solo lectura: WolfCore Dev nunca descarga, carga ni
+ * LM Studio como proveedor LOCAL (ronda IA), igual que Ollama: si no está, se instala con un botón
+ * (winget, solo para el usuario); si está, su servidor se arranca con un botón SOLO en
+ * 127.0.0.1:1234 (`lms server start --bind 127.0.0.1`, con el comando a la vista y confirmación).
+ * Si responde se listan sus modelos, que ya se usan en el Chat y en Zen-Pas; con «Usar en combos»
+ * se añade como proveedor local compatible con OpenAI. WolfCore Dev nunca descarga, carga ni
  * borra modelos de LM Studio (igual que con un Ollama ajeno).
  */
 const t = textos.lmStudio;
+const tl = textos.instalaciones.lmStudio;
+const tw = textos.instalaciones.winget;
 const ia = useIa();
 const router = useRouter();
 const message = useMessage();
 const { ejecutar, ocupado } = useAccion();
 
-const estado = ref<EstadoLmStudio | null>(null);
+const { segundos, empezar, parar } = useCronometro();
+const estado = ref<EstadoLmStudioLocal | null>(null);
 const enProveedores = ref(false);
+const confirmandoServidor = ref(false);
 
 async function comprobar(): Promise<void> {
   const r = await ejecutar('comprobar', () => api().ia.lmStudioEstado());
-  estado.value = r ?? { estado: 'apagado', puerto: 1234, modelos: [] };
+  estado.value = r ?? {
+    estado: 'apagado',
+    puerto: 1234,
+    modelos: [],
+    instalado: false,
+    cli: false,
+    comando: '',
+  };
+}
+
+/** Arranca el servidor (solo 127.0.0.1) tras ver el comando y confirmarlo. */
+async function iniciarServidor(): Promise<void> {
+  empezar();
+  const r = await ejecutar('servidor', () => api().ia.lmStudioIniciarServidor(true), {
+    exito: tl.iniciado,
+  });
+  parar();
+  if (!r) return;
+  confirmandoServidor.value = false;
+  estado.value = r;
 }
 
 async function usarEnCombos(): Promise<void> {
@@ -54,6 +81,16 @@ onMounted(() => void comprobar());
         data-testid="ia-lmstudio-estado"
       >
         {{ estado.estado === 'encendido' ? t.encendido : t.apagado }}
+      </NTag>
+      <NTag
+        v-if="estado"
+        size="small"
+        round
+        :bordered="false"
+        :type="estado.instalado ? 'success' : 'default'"
+        data-testid="ia-lmstudio-instalado"
+      >
+        {{ estado.instalado ? tw.instalado : tw.noInstalado }}
       </NTag>
       <NTag size="small" round :bordered="false" type="info">{{ t.local }}</NTag>
       <NTooltip>
@@ -107,9 +144,50 @@ onMounted(() => void comprobar());
       </div>
       <small class="tenue">{{ t.soloLectura }}</small>
     </template>
-    <p v-else-if="estado" class="tenue" data-testid="ia-lmstudio-apagado">
-      {{ t.descripcionApagado }}
-    </p>
+    <template v-else-if="estado">
+      <p class="tenue" data-testid="ia-lmstudio-apagado">{{ t.descripcionApagado }}</p>
+      <!-- Sin instalar: con un botón, por winget (comando y acuerdos a la vista). -->
+      <template v-if="!estado.instalado">
+        <p class="texto">{{ tl.instalarAyuda }}</p>
+        <InstalarConWinget app="lmstudio" primario @instalado="comprobar" />
+      </template>
+      <p v-else-if="!estado.cli" class="texto" data-testid="ia-lmstudio-sin-cli">
+        {{ tl.sinCli }}
+      </p>
+      <template v-else>
+        <div v-if="!confirmandoServidor" class="acciones">
+          <NButton
+            size="small"
+            type="primary"
+            data-testid="ia-lmstudio-iniciar"
+            @click="confirmandoServidor = true"
+          >
+            {{ tl.iniciar }}
+          </NButton>
+        </div>
+        <section v-else class="confirmar" data-testid="ia-lmstudio-confirmar">
+          <p class="texto">{{ tl.iniciarAyuda }}</p>
+          <pre class="pre mono" tabindex="0"><code>{{ estado.comando }}</code></pre>
+          <div v-if="ocupado('servidor')" class="acciones" role="status" aria-live="polite">
+            <NSpin size="small" />
+            <span>{{ tl.iniciando(segundos) }}</span>
+          </div>
+          <div v-else class="acciones">
+            <NButton
+              size="small"
+              type="primary"
+              data-testid="ia-lmstudio-iniciar-confirmar"
+              @click="iniciarServidor"
+            >
+              {{ tl.iniciar }}
+            </NButton>
+            <NButton size="small" @click="confirmandoServidor = false">{{
+              textos.acciones.cancelar
+            }}</NButton>
+          </div>
+        </section>
+      </template>
+    </template>
   </section>
 </template>
 
@@ -176,6 +254,22 @@ onMounted(() => void comprobar());
 .acciones {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: var(--wc-esp-2);
+}
+.confirmar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wc-esp-2);
+}
+.pre {
+  margin: 0;
+  padding: var(--wc-esp-2) var(--wc-esp-3);
+  overflow: auto;
+  border-radius: var(--wc-radio-md);
+  background: rgba(128, 128, 128, 0.12);
+  font-size: var(--wc-texto-xs);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 </style>

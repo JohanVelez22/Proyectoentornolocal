@@ -10,27 +10,44 @@ import {
   type IdPieza,
   type VistaIntegracion,
 } from '@pel/core';
-import { NAlert, NButton, NRadioButton, NRadioGroup, NTag } from 'naive-ui';
-import { computed, onMounted, ref } from 'vue';
+import { NAlert, NButton, NRadioButton, NRadioGroup, NSpin, NTag } from 'naive-ui';
+import { computed, nextTick, onMounted, ref, watch } from 'vue';
 import { api } from '../../api';
-import { useAccion } from '../../composables/useAccion';
+import { mensajeDeError, useAccion } from '../../composables/useAccion';
+import { useCronometro } from '../../composables/useCronometro';
 import { textos } from '../../i18n';
 import AvisoAcuerdosWinget from '../AvisoAcuerdosWinget.vue';
 import LogoTecnologia from '../LogoTecnologia.vue';
+import ComandoPieza from './ComandoPieza.vue';
 import VistaDiff from './VistaDiff.vue';
 
 /**
  * Piezas de terminal (Personalizar terminal y Utilidades de terminal). Todo lo decide el núcleo:
- * aquí solo se muestra el estado, el comando EXACTO antes de instalar (con confirmación) y la
- * vista previa del bloque marcado antes de escribirlo. «Probar» abre una terminal externa.
+ * aquí solo se muestra el estado, el comando EXACTO antes de instalar (con confirmación, progreso
+ * y resultado) y la vista previa del bloque marcado antes de escribirlo. La confirmación y la vista
+ * previa salen JUSTO DEBAJO del botón que las pidió (antes iban al principio o al final de la
+ * lista, fuera de la vista: parecía que el botón no hacía nada). «Probar» abre una terminal externa.
+ *
+ * `sistema` (Personalizar terminal): el filtro de la guía. Solo se enseña lo de ese sistema: en
+ * Windows lo nativo de Windows; en Linux, las distribuciones de WSL; otro sistema no se puede
+ * instalar desde este equipo y solo se dice eso.
  */
-const props = defineProps<{ seccion: 'personalizar' | 'utilidades' }>();
+type Sistema = 'windows' | 'linux' | 'macos';
+const props = defineProps<{ seccion: 'personalizar' | 'utilidades'; sistema?: Sistema }>();
 
 const t = textos.piezasTerminal.ui;
 const tp = textos.piezasTerminal.piezas;
 const ti = textos.piezasTerminal.integraciones;
+const tpasos = textos.instalaciones.pasos;
+const tf = textos.instalaciones.filtro;
 const { ejecutar, ocupado } = useAccion();
+const { segundos, empezar, parar } = useCronometro();
 
+const NOMBRE_SISTEMA: Record<Sistema, string> = {
+  windows: 'Windows',
+  linux: 'Linux',
+  macos: 'macOS',
+};
 const NOMBRE_GESTOR: Record<Gestor, string> = {
   winget: 'winget',
   psgallery: 'PowerShell Gallery',
@@ -56,12 +73,14 @@ const LOGO: Partial<Record<IdPieza, string>> = {
   bashCompletion: 'bash',
   delta: 'git',
   lazygit: 'git',
+  poshGit: 'git',
 };
 
 const destino = ref('local');
 const estado = ref<EstadoPiezas | null>(null);
 const comando = ref<ComandoMostrado | null>(null);
-const aviso = ref<string | null>(null);
+/** Resultado de la última acción, junto al elemento que la pidió (pieza o integración). */
+const aviso = ref<{ en: string; texto: string; salida?: string } | null>(null);
 const vista = ref<VistaIntegracion | null>(null);
 const accionVista = ref<'poner' | 'quitar'>('poner');
 const archivoDe = ref<Partial<Record<IdIntegracion, ArchivoShell>>>({});
@@ -72,37 +91,86 @@ async function cargar(): Promise<void> {
 }
 onMounted(() => void cargar());
 
-function cambiarDestino(d: string): void {
-  destino.value = d;
+function limpiar(): void {
   comando.value = null;
   vista.value = null;
   aviso.value = null;
+  lote.value = null;
+}
+
+function cambiarDestino(d: string): void {
+  destino.value = d;
+  limpiar();
   estado.value = null;
   void cargar();
 }
+
+/* ───────────── Filtro por sistema ───────────── */
+
+/** Linux elegido en un Windows: se instala dentro de WSL (no en «Este equipo»). */
+const linuxEnWsl = computed(() => props.sistema === 'linux' && estado.value?.sistema === 'windows');
+/** Un sistema que no es el de este equipo ni se alcanza por WSL (macOS desde Windows, etc.). */
+const otroSistema = computed(
+  () =>
+    !!props.sistema &&
+    !!estado.value &&
+    props.sistema !== estado.value.sistema &&
+    !linuxEnWsl.value,
+);
+/** Destinos que se ofrecen: con el filtro de Windows, solo este equipo (WSL es Linux). */
+const verLocal = computed(() => !linuxEnWsl.value);
+const verWsl = computed(() => !props.sistema || linuxEnWsl.value);
+
+// Dos fuentes que se comparan por valor: recargar el estado no borra lo que se está mostrando.
+watch([() => props.sistema, () => estado.value?.distros.join('|')], () => {
+  if (!estado.value) return;
+  if (linuxEnWsl.value && destino.value === 'local' && estado.value.distros[0]) {
+    cambiarDestino(`wsl:${estado.value.distros[0]}`);
+  } else if (!verWsl.value && destino.value !== 'local') {
+    cambiarDestino('local');
+  } else {
+    limpiar();
+  }
+});
 
 const categorias = computed(() =>
   props.seccion === 'personalizar' ? (['pwsh', 'shell'] as const) : (['utilidad'] as const),
 );
 const piezasDe = (cats: readonly string[]): EstadoPieza[] =>
-  (estado.value?.piezas ?? []).filter((p) => cats.includes(p.categoria) && p.disponible !== 'no');
-const principales = computed(() => piezasDe(categorias.value));
-const efectos = computed(() => (props.seccion === 'utilidades' ? piezasDe(['efecto']) : []));
+  (estado.value?.piezas ?? []).filter(
+    (p) =>
+      cats.includes(p.categoria) &&
+      // Con filtro: solo lo que de verdad se usa en ese sistema (nada «solo en WSL» en Windows).
+      (props.sistema ? p.disponible === 'si' : p.disponible !== 'no'),
+  );
+const visibleTodo = computed(
+  () => !otroSistema.value && !(linuxEnWsl.value && destino.value === 'local'),
+);
+const principales = computed(() => (visibleTodo.value ? piezasDe(categorias.value) : []));
+const efectos = computed(() =>
+  props.seccion === 'utilidades' && visibleTodo.value ? piezasDe(['efecto']) : [],
+);
 
 /** Archivos del destino actual (los que el núcleo dio por existentes o creables). */
 const archivosDestino = computed(() => estado.value?.archivos ?? []);
 const integraciones = computed(() =>
-  (Object.values(INTEGRACIONES) as (typeof INTEGRACIONES)[IdIntegracion][])
-    .filter((i) => i.seccion === props.seccion)
-    .map((i) => ({
-      ...i,
-      opciones: archivosDestino.value.filter((a) => i.archivos.includes(a.id)),
-    }))
-    .filter((i) => i.opciones.length > 0),
+  !visibleTodo.value
+    ? []
+    : (Object.values(INTEGRACIONES) as (typeof INTEGRACIONES)[IdIntegracion][])
+        .filter((i) => i.seccion === props.seccion)
+        .map((i) => ({
+          ...i,
+          opciones: archivosDestino.value.filter((a) => i.archivos.includes(a.id)),
+        }))
+        .filter((i) => i.opciones.length > 0),
 );
 function archivoElegido(id: IdIntegracion, opciones: { id: ArchivoShell }[]): ArchivoShell {
   const a = archivoDe.value[id];
   return a && opciones.some((o) => o.id === a) ? a : opciones[0]!.id;
+}
+function elegirArchivo(id: IdIntegracion, a: ArchivoShell): void {
+  archivoDe.value[id] = a;
+  if (vista.value?.integracion === id) vista.value = null;
 }
 function activa(id: IdIntegracion, archivo: ArchivoShell): boolean {
   return archivosDestino.value.find((a) => a.id === archivo)?.bloques.includes(id) ?? false;
@@ -122,23 +190,39 @@ function nombresUsa(usa: readonly string[]): string {
   return usa.map((u) => piezas.find((p) => p.id === u)?.nombre ?? u).join(', ');
 }
 
+/** Lleva a la vista (y al foco) el panel que acaba de aparecer bajo el botón. */
+async function mostrar(selector: string): Promise<void> {
+  await nextTick();
+  const el = document.querySelector<HTMLElement>(selector);
+  el?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' });
+  el?.focus?.({ preventScroll: true });
+}
+
+/* ───────────── Instalar una pieza ───────────── */
+
 async function pedirComando(p: EstadoPieza, g: Gestor): Promise<void> {
   aviso.value = null;
+  vista.value = null;
+  lote.value = null;
   const c = await ejecutar(`cmd-${p.id}`, () =>
     api().herramientas.terminalPiezasComando(p.id, g, destino.value),
   );
-  if (c) comando.value = c;
+  if (!c) return;
+  comando.value = c;
+  await mostrar(`[data-pieza="${p.id}"] [data-testid="piezas-comando"]`);
 }
 
 async function confirmarComando(): Promise<void> {
   const c = comando.value;
   if (!c) return;
   if (c.modo === 'app') {
+    empezar();
     const r = await ejecutar('instalar', () =>
       api().herramientas.terminalPiezasInstalar(c.pieza, c.gestor, destino.value, true),
     );
+    parar();
     if (!r) return;
-    aviso.value = t.instaladoOk;
+    aviso.value = { en: c.pieza, texto: t.instaladoOk, salida: r.salida };
     comando.value = null;
     await cargar();
   } else if (c.modo === 'terminal') {
@@ -152,7 +236,7 @@ async function confirmarComando(): Promise<void> {
       return true;
     });
     if (!ok) return;
-    aviso.value = t.terminalAbierta;
+    aviso.value = { en: c.pieza, texto: t.terminalAbierta };
     comando.value = null;
   }
 }
@@ -174,18 +258,96 @@ async function probar(p: EstadoPieza): Promise<void> {
     await api().herramientas.terminalPiezasProbar(p.id, destino.value);
     return true;
   });
-  if (ok) aviso.value = t.probando;
+  if (ok) aviso.value = { en: p.id, texto: t.probando };
 }
+
+/* ───────────── Instalar todo lo que falta (en orden, con progreso) ───────────── */
+
+type EstadoPaso = 'pendiente' | 'enCurso' | 'ok' | 'fallo';
+interface PasoLote {
+  pieza: IdPieza;
+  nombre: string;
+  gestor: Gestor;
+  texto: string;
+  acuerdos?: ComandoMostrado['acuerdos'];
+  estado: EstadoPaso;
+  detalle?: string;
+}
+const lote = ref<{ pasos: PasoLote[]; corriendo: boolean; terminado: boolean } | null>(null);
+
+/** Lo que falta y se instala desde la app sin permisos (winget, Galería, Homebrew). */
+const faltan = computed(() =>
+  principales.value.filter((p) => p.disponible === 'si' && !p.instalado && p.gestores.length > 0),
+);
+
+async function prepararLote(): Promise<void> {
+  comando.value = null;
+  vista.value = null;
+  aviso.value = null;
+  const pasos: PasoLote[] = [];
+  const ok = await ejecutar('lote-preparar', async () => {
+    for (const p of faltan.value) {
+      const c = await api().herramientas.terminalPiezasComando(p.id, p.gestores[0]!, destino.value);
+      if (c.modo !== 'app') continue;
+      pasos.push({
+        pieza: p.id,
+        nombre: p.nombre,
+        gestor: c.gestor,
+        texto: c.texto,
+        ...(c.acuerdos ? { acuerdos: c.acuerdos } : {}),
+        estado: 'pendiente',
+      });
+    }
+    return true;
+  });
+  if (!ok) return;
+  lote.value = { pasos, corriendo: false, terminado: false };
+  await mostrar('[data-testid="piezas-lote"]');
+}
+
+const pasoActual = computed(() => {
+  const l = lote.value;
+  if (!l) return 0;
+  return l.pasos.filter((p) => p.estado === 'ok' || p.estado === 'fallo').length;
+});
+
+async function ejecutarLote(): Promise<void> {
+  const l = lote.value;
+  if (!l || l.corriendo) return;
+  l.corriendo = true;
+  empezar();
+  try {
+    for (const p of l.pasos) {
+      p.estado = 'enCurso';
+      try {
+        await api().herramientas.terminalPiezasInstalar(p.pieza, p.gestor, destino.value, true);
+        p.estado = 'ok';
+      } catch (e) {
+        p.estado = 'fallo';
+        p.detalle = mensajeDeError(e);
+      }
+    }
+  } finally {
+    parar();
+    l.corriendo = false;
+    l.terminado = true;
+  }
+  await cargar();
+}
+
+/* ───────────── Vista previa de una integración ───────────── */
 
 async function previsualizar(id: IdIntegracion, archivo: ArchivoShell, accion: 'poner' | 'quitar') {
   aviso.value = null;
+  comando.value = null;
+  lote.value = null;
   const v = await ejecutar(`vista-${id}`, () =>
     api().herramientas.terminalPiezasVista(id, archivo, destino.value, accion),
   );
-  if (v) {
-    vista.value = v;
-    accionVista.value = accion;
-  }
+  if (!v) return;
+  vista.value = v;
+  accionVista.value = accion;
+  await mostrar(`[data-integracion="${id}"] [data-testid="piezas-vista"]`);
 }
 
 async function aplicar(): Promise<void> {
@@ -206,7 +368,7 @@ async function aplicar(): Promise<void> {
   const partes = [t.aplicado];
   if (r.respaldo) partes.push(t.copia(r.respaldo));
   if (r.modo === 'no-restaurado') partes.push(t.modoNoRestaurado);
-  aviso.value = partes.join(' ');
+  aviso.value = { en: v.integracion, texto: partes.join(' ') };
   vista.value = null;
   await cargar();
 }
@@ -219,15 +381,33 @@ async function aplicar(): Promise<void> {
       {{ seccion === 'personalizar' ? t.introPersonalizar : t.introUtilidades }}
     </p>
 
-    <section class="piezas-bloque">
+    <NAlert
+      v-if="otroSistema && sistema"
+      type="info"
+      :show-icon="false"
+      :bordered="false"
+      data-testid="piezas-otro-sistema"
+    >
+      {{ tf.otroSistema(NOMBRE_SISTEMA[sistema]) }}
+    </NAlert>
+
+    <section v-else class="piezas-bloque">
       <div class="herr-etiqueta">{{ t.destino }}</div>
       <NRadioGroup :value="destino" data-testid="piezas-destino" @update:value="cambiarDestino">
-        <NRadioButton value="local">{{ t.esteEquipo }}</NRadioButton>
-        <NRadioButton v-for="d in estado?.distros ?? []" :key="d" :value="`wsl:${d}`">
-          {{ t.wslDe(d) }}
-        </NRadioButton>
+        <NRadioButton v-if="verLocal" value="local">{{ t.esteEquipo }}</NRadioButton>
+        <template v-if="verWsl">
+          <NRadioButton v-for="d in estado?.distros ?? []" :key="d" :value="`wsl:${d}`">
+            {{ t.wslDe(d) }}
+          </NRadioButton>
+        </template>
       </NRadioGroup>
-      <p v-if="estado?.sistema === 'windows' && estado.distros.length === 0" class="herr-tenue">
+      <p v-if="linuxEnWsl && estado?.distros.length === 0" class="herr-tenue">
+        {{ tf.linuxSinWsl }}
+      </p>
+      <p
+        v-else-if="!sistema && estado?.sistema === 'windows' && estado.distros.length === 0"
+        class="herr-tenue"
+      >
         {{ t.sinWsl }}
       </p>
       <p v-if="estado?.usuario" class="herr-tenue">{{ t.usuarioWsl(estado.usuario) }}</p>
@@ -235,100 +415,190 @@ async function aplicar(): Promise<void> {
     </section>
 
     <NAlert
-      v-if="aviso"
+      v-if="aviso?.en === 'estado'"
       type="success"
       :show-icon="false"
       :bordered="false"
       role="status"
       data-testid="piezas-aviso"
     >
-      {{ aviso }}
+      {{ aviso.texto }}
     </NAlert>
 
-    <section v-if="comando" class="piezas-bloque piezas-comando" data-testid="piezas-comando">
-      <p class="piezas-texto">
-        {{
-          comando.modo === 'app'
-            ? t.comandoApp
-            : comando.modo === 'terminal'
-              ? t.comandoTerminal
-              : t.comandoCopiar
-        }}
-      </p>
-      <pre class="piezas-pre" tabindex="0"><code>{{ comando.texto }}</code></pre>
-      <AvisoAcuerdosWinget v-if="comando.acuerdos" :acuerdos="comando.acuerdos" sin-comando />
-      <div class="herr-fila">
-        <NButton
-          v-if="comando.modo !== 'copiar'"
-          type="primary"
-          :loading="ocupado('instalar') || ocupado('terminal')"
-          data-testid="piezas-confirmar"
-          @click="confirmarComando"
-        >
-          {{
-            comando.modo === 'app'
-              ? ocupado('instalar')
-                ? t.instalando
-                : t.instalarAhora
-              : t.abrirTerminal
-          }}
-        </NButton>
-        <NButton secondary @click="copiarComando">{{ textos.acciones.copiar }}</NButton>
-        <NButton @click="comando = null">{{ textos.acciones.cancelar }}</NButton>
-      </div>
-    </section>
+    <template v-if="principales.length > 0">
+      <h4 class="piezas-paso">
+        {{ seccion === 'personalizar' ? t.seccionInstalar : t.seccionUtilidades }}
+      </h4>
 
-    <h4 class="piezas-paso">
-      {{ seccion === 'personalizar' ? t.seccionInstalar : t.seccionUtilidades }}
-    </h4>
-    <ul class="piezas-lista">
-      <li v-for="p in principales" :key="p.id" class="pieza" :data-pieza="p.id">
-        <div class="pieza-cabeza">
-          <LogoTecnologia :id="LOGO[p.id] ?? p.id" :tamano="20" />
-          <strong>{{ p.nombre }}</strong>
-          <NTag v-if="p.instalado" type="success" size="small">
-            {{ p.version ? t.instalado(p.version) : t.instaladoSinVersion }}
-          </NTag>
-          <NTag v-else-if="p.disponible === 'si'" size="small">{{ t.noInstalado }}</NTag>
-        </div>
-        <p class="piezas-texto">{{ tp[p.id] }}</p>
-        <p class="herr-tenue piezas-texto">{{ t.funcionaEn }} {{ sistemas(p).join(' · ') }}</p>
-        <NAlert
-          v-if="p.disponible === 'solo-wsl'"
-          type="warning"
-          :show-icon="false"
-          :bordered="false"
+      <!-- Todo lo que falta, en orden: comandos a la vista, una confirmación y el avance. -->
+      <div v-if="faltan.length > 0 && !lote" class="herr-fila">
+        <NButton
           size="small"
+          type="primary"
+          secondary
+          :loading="ocupado('lote-preparar')"
+          data-testid="piezas-lote-preparar"
+          @click="prepararLote"
         >
-          {{ t.avisoSoloWsl }}
-        </NAlert>
-        <div class="herr-fila">
-          <template v-if="p.disponible === 'si' && !p.instalado">
-            <NButton
-              v-for="g in p.gestores"
-              :key="g"
-              size="small"
-              secondary
-              :loading="ocupado(`cmd-${p.id}`)"
-              :data-testid="`piezas-instalar-${p.id}-${g}`"
-              @click="pedirComando(p, g)"
+          {{ tpasos.boton(faltan.length) }}
+        </NButton>
+      </div>
+      <section
+        v-if="lote"
+        class="piezas-bloque piezas-lote"
+        data-testid="piezas-lote"
+        tabindex="-1"
+        :aria-busy="lote.corriendo"
+      >
+        <div class="herr-etiqueta">{{ tpasos.titulo }}</div>
+        <p v-if="lote.pasos.length === 0" class="piezas-texto">{{ tpasos.nada }}</p>
+        <template v-else>
+          <p v-if="!lote.corriendo && !lote.terminado" class="piezas-texto">{{ tpasos.ayuda }}</p>
+          <ol class="piezas-lista-pasos">
+            <li
+              v-for="p in lote.pasos"
+              :key="p.pieza"
+              :data-paso-lote="p.pieza"
+              :data-estado="p.estado"
             >
-              {{ t.instalarCon(NOMBRE_GESTOR[g]) }}
-            </NButton>
-            <small v-if="p.gestores.length === 0" class="herr-tenue">{{ t.sinGestor }}</small>
-          </template>
-          <NButton
-            v-if="p.probar && p.instalado"
-            size="small"
-            :data-testid="`piezas-probar-${p.id}`"
-            @click="probar(p)"
+              <div class="pieza-cabeza">
+                <strong>{{ p.nombre }}</strong>
+                <NTag
+                  size="small"
+                  :bordered="false"
+                  :type="
+                    p.estado === 'ok'
+                      ? 'success'
+                      : p.estado === 'fallo'
+                        ? 'error'
+                        : p.estado === 'enCurso'
+                          ? 'info'
+                          : 'default'
+                  "
+                >
+                  {{ tpasos.estado[p.estado] }}
+                </NTag>
+              </div>
+              <pre class="piezas-pre" tabindex="0"><code>{{ p.texto }}</code></pre>
+              <AvisoAcuerdosWinget v-if="p.acuerdos" :acuerdos="p.acuerdos" sin-comando />
+              <small v-if="p.detalle" class="piezas-error" role="alert">{{ p.detalle }}</small>
+            </li>
+          </ol>
+          <div v-if="lote.corriendo" class="herr-fila" role="status" aria-live="polite">
+            <NSpin size="small" />
+            <span data-testid="piezas-lote-progreso"
+              >{{
+                tpasos.progreso(Math.min(pasoActual + 1, lote.pasos.length), lote.pasos.length)
+              }}
+              · {{ textos.instalaciones.winget.ejecutando(segundos) }}</span
+            >
+          </div>
+          <p
+            v-else-if="lote.terminado"
+            class="piezas-texto"
+            role="status"
+            data-testid="piezas-lote-fin"
           >
-            {{ t.probar }}
+            {{
+              tpasos.terminado(
+                lote.pasos.filter((p) => p.estado === 'ok').length,
+                lote.pasos.length,
+              )
+            }}
+          </p>
+        </template>
+        <div v-if="!lote.corriendo" class="herr-fila">
+          <NButton
+            v-if="!lote.terminado && lote.pasos.length > 0"
+            type="primary"
+            size="small"
+            data-testid="piezas-lote-confirmar"
+            @click="ejecutarLote"
+          >
+            {{ tpasos.confirmar }}
           </NButton>
-          <NButton size="small" quaternary @click="abrirWeb(p.web)">{{ t.paginaOficial }}</NButton>
+          <NButton size="small" @click="lote = null">{{
+            lote.terminado ? textos.acciones.cerrar : textos.acciones.cancelar
+          }}</NButton>
         </div>
-      </li>
-    </ul>
+      </section>
+
+      <ul class="piezas-lista">
+        <li v-for="p in principales" :key="p.id" class="pieza" :data-pieza="p.id">
+          <div class="pieza-cabeza">
+            <LogoTecnologia :id="LOGO[p.id] ?? p.id" :tamano="20" />
+            <strong>{{ p.nombre }}</strong>
+            <NTag v-if="p.instalado" type="success" size="small">
+              {{ p.version ? t.instalado(p.version) : t.instaladoSinVersion }}
+            </NTag>
+            <NTag v-else-if="p.disponible === 'si'" size="small">{{ t.noInstalado }}</NTag>
+          </div>
+          <p class="piezas-texto">{{ tp[p.id] }}</p>
+          <p v-if="!sistema" class="herr-tenue piezas-texto">
+            {{ t.funcionaEn }} {{ sistemas(p).join(' · ') }}
+          </p>
+          <NAlert
+            v-if="p.disponible === 'solo-wsl'"
+            type="warning"
+            :show-icon="false"
+            :bordered="false"
+            size="small"
+          >
+            {{ t.avisoSoloWsl }}
+          </NAlert>
+          <div class="herr-fila">
+            <template v-if="p.disponible === 'si' && !p.instalado">
+              <NButton
+                v-for="g in p.gestores"
+                :key="g"
+                size="small"
+                secondary
+                :loading="ocupado(`cmd-${p.id}`)"
+                :data-testid="`piezas-instalar-${p.id}-${g}`"
+                @click="pedirComando(p, g)"
+              >
+                {{ t.instalarCon(NOMBRE_GESTOR[g]) }}
+              </NButton>
+              <small v-if="p.gestores.length === 0" class="herr-tenue">{{ t.sinGestor }}</small>
+            </template>
+            <NButton
+              v-if="p.probar && p.instalado"
+              size="small"
+              :data-testid="`piezas-probar-${p.id}`"
+              @click="probar(p)"
+            >
+              {{ t.probar }}
+            </NButton>
+            <NButton size="small" quaternary @click="abrirWeb(p.web)">{{
+              t.paginaOficial
+            }}</NButton>
+          </div>
+          <ComandoPieza
+            v-if="comando?.pieza === p.id"
+            :comando="comando"
+            :corriendo="ocupado('instalar') || ocupado('terminal')"
+            :segundos="segundos"
+            @confirmar="confirmarComando"
+            @copiar="copiarComando"
+            @cancelar="comando = null"
+          />
+          <NAlert
+            v-if="aviso?.en === p.id"
+            type="success"
+            :show-icon="false"
+            :bordered="false"
+            role="status"
+            data-testid="piezas-aviso"
+          >
+            {{ aviso.texto }}
+            <details v-if="aviso.salida?.trim()" class="piezas-salida">
+              <summary>{{ textos.instalaciones.winget.verSalida }}</summary>
+              <pre class="piezas-pre" tabindex="0">{{ aviso.salida }}</pre>
+            </details>
+          </NAlert>
+        </li>
+      </ul>
+    </template>
 
     <template v-if="integraciones.length > 0">
       <h4 class="piezas-paso">
@@ -351,7 +621,7 @@ async function aplicar(): Promise<void> {
             size="small"
             :value="archivoElegido(i.id, i.opciones)"
             :aria-label="t.archivo"
-            @update:value="(a: ArchivoShell) => (archivoDe[i.id] = a)"
+            @update:value="(a: ArchivoShell) => elegirArchivo(i.id, a)"
           >
             <NRadioButton v-for="a in i.opciones" :key="a.id" :value="a.id">
               {{ NOMBRE_ARCHIVO[a.id] }}
@@ -376,27 +646,44 @@ async function aplicar(): Promise<void> {
               {{ t.quitar }}
             </NButton>
           </div>
+
+          <!-- La vista previa sale aquí mismo, bajo su botón. -->
+          <section
+            v-if="vista?.integracion === i.id"
+            class="piezas-bloque piezas-vista"
+            data-testid="piezas-vista"
+            tabindex="-1"
+          >
+            <div class="herr-etiqueta">{{ t.vistaPrevia }}</div>
+            <p v-if="!vista.cambia" class="herr-tenue piezas-texto">{{ t.sinCambios }}</p>
+            <VistaDiff v-else :lineas="vista.diff" :ruta="vista.ruta" />
+            <div class="herr-fila">
+              <NButton
+                type="primary"
+                size="small"
+                :disabled="!vista.cambia"
+                :loading="ocupado('aplicar')"
+                data-testid="piezas-aplicar"
+                @click="aplicar"
+              >
+                {{ accionVista === 'quitar' ? t.aplicarQuitar : t.aplicarPoner }}
+              </NButton>
+              <NButton size="small" @click="vista = null">{{ textos.acciones.cancelar }}</NButton>
+            </div>
+          </section>
+          <NAlert
+            v-if="aviso?.en === i.id"
+            type="success"
+            :show-icon="false"
+            :bordered="false"
+            role="status"
+            data-testid="piezas-aviso"
+          >
+            {{ aviso.texto }}
+          </NAlert>
         </li>
       </ul>
     </template>
-
-    <section v-if="vista" class="piezas-bloque" data-testid="piezas-vista">
-      <div class="herr-etiqueta">{{ t.vistaPrevia }}</div>
-      <p v-if="!vista.cambia" class="herr-tenue piezas-texto">{{ t.sinCambios }}</p>
-      <VistaDiff v-else :lineas="vista.diff" :ruta="vista.ruta" />
-      <div class="herr-fila">
-        <NButton
-          type="primary"
-          :disabled="!vista.cambia"
-          :loading="ocupado('aplicar')"
-          data-testid="piezas-aplicar"
-          @click="aplicar"
-        >
-          {{ accionVista === 'quitar' ? t.aplicarQuitar : t.aplicarPoner }}
-        </NButton>
-        <NButton @click="vista = null">{{ textos.acciones.cancelar }}</NButton>
-      </div>
-    </section>
 
     <template v-if="efectos.length > 0">
       <h4 class="piezas-paso">{{ t.seccionEfectos }}</h4>
@@ -447,14 +734,33 @@ async function aplicar(): Promise<void> {
               {{ t.paginaOficial }}
             </NButton>
           </div>
+          <ComandoPieza
+            v-if="comando?.pieza === p.id"
+            :comando="comando"
+            :corriendo="ocupado('instalar') || ocupado('terminal')"
+            :segundos="segundos"
+            @confirmar="confirmarComando"
+            @copiar="copiarComando"
+            @cancelar="comando = null"
+          />
+          <NAlert
+            v-if="aviso?.en === p.id"
+            type="success"
+            :show-icon="false"
+            :bordered="false"
+            role="status"
+            data-testid="piezas-aviso"
+          >
+            {{ aviso.texto }}
+          </NAlert>
         </li>
       </ul>
     </template>
 
-    <div class="herr-fila">
+    <div v-if="!otroSistema" class="herr-fila">
       <NButton size="small" :loading="ocupado('estado')" @click="cargar">{{ t.comprobar }}</NButton>
     </div>
-    <p class="herr-tenue piezas-texto">{{ t.nota }}</p>
+    <p v-if="!otroSistema" class="herr-tenue piezas-texto">{{ t.nota }}</p>
   </div>
 </template>
 
@@ -476,11 +782,18 @@ async function aplicar(): Promise<void> {
   align-items: flex-start;
   gap: var(--wc-esp-2);
 }
-.piezas-comando {
+.piezas-vista,
+.piezas-lote {
   align-items: stretch;
+  padding: var(--wc-esp-3);
+  border-radius: var(--wc-radio-md);
+  background: rgba(128, 128, 128, 0.06);
 }
 .piezas-texto {
   margin: 0;
+}
+.piezas-error {
+  color: var(--wc-error, #d03050);
 }
 .piezas-lista {
   display: flex;
@@ -489,6 +802,18 @@ async function aplicar(): Promise<void> {
   margin: 0;
   padding: 0;
   list-style: none;
+}
+.piezas-lista-pasos {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wc-esp-2);
+  margin: 0;
+  padding-left: var(--wc-esp-5, 20px);
+}
+.piezas-lista-pasos li {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wc-esp-1);
 }
 .pieza {
   display: flex;
@@ -506,7 +831,7 @@ async function aplicar(): Promise<void> {
 }
 .piezas-pre {
   margin: 0;
-  padding: var(--wc-esp-3);
+  padding: var(--wc-esp-2) var(--wc-esp-3);
   overflow: auto;
   border-radius: var(--wc-radio-md);
   background: rgba(128, 128, 128, 0.12);
@@ -514,5 +839,8 @@ async function aplicar(): Promise<void> {
   font-size: var(--wc-texto-xs);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
+}
+.piezas-salida {
+  margin-top: var(--wc-esp-2);
 }
 </style>

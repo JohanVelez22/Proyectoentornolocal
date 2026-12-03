@@ -33,6 +33,7 @@ import {
 } from '../../utilidades/conflictoGuiado';
 import { mensajeDeError } from '../../utilidades/errores';
 import EstadoVacio from '../EstadoVacio.vue';
+import InstalarConWinget from '../InstalarConWinget.vue';
 
 /**
  * Laboratorio de Git (D50): repositorio de práctica y remoto local en una carpeta propia de
@@ -68,6 +69,15 @@ function cargarTexto(): void {
 async function refrescar(): Promise<void> {
   estado.value = await api().laboratorioGit.estado();
   cargarTexto();
+}
+
+/** Tras instalar Git: el núcleo lo busca de nuevo (también en la carpeta de usuario). */
+async function volverADetectar(): Promise<void> {
+  try {
+    await refrescar();
+  } catch (e) {
+    message.error(mensajeDeError(e));
+  }
 }
 
 onMounted(async () => {
@@ -340,7 +350,10 @@ const ELECCIONES: Eleccion[] = ['mia', 'otra', 'ambas'];
       :titulo="t.sinGit.titulo"
       :texto="t.sinGit.texto"
       data-testid="lab-sin-git"
-    />
+    >
+      <!-- Git con un botón (winget, solo para el usuario); después se vuelve a detectar sin reiniciar. -->
+      <InstalarConWinget app="git" primario @instalado="volverADetectar" />
+    </EstadoVacio>
 
     <template v-else>
       <div class="herr-fila">
