@@ -74,6 +74,10 @@ vi.mock('../src/renderer/componentes/herramientas/Tiempo.vue', doble('Tiempo'));
 vi.mock('../src/renderer/componentes/herramientas/UsoDisco.vue', doble('UsoDisco'));
 vi.mock('../src/renderer/componentes/herramientas/VozATexto.vue', doble('VozATexto'));
 vi.mock('../src/renderer/componentes/herramientas/WebSocket.vue', doble('WebSocket'));
+vi.mock(
+  '../src/renderer/componentes/herramientas/UtilidadesTerminal.vue',
+  doble('UtilidadesTerminal'),
+);
 vi.mock('../src/renderer/componentes/herramientas/Wsl.vue', doble('Wsl'));
 
 const t = diccionarios.es.herramientas;
