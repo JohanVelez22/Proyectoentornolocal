@@ -92,6 +92,18 @@
   --wc-fondo-degradado: none;
   /* Borde de los menús flotantes: valor de respaldo; App.vue pone el del tema activo en <html>. */
   --wc-popup-borde: var(--wc-borde);
+  /* Tarjeta con tema (`.wc-tarjeta-tema`, más abajo). */
+  /* Opacidades del acento en las tres paradas del degradado (reposo y hover). */
+  --wc-tarjeta-tinte-a: 0.05;
+  --wc-tarjeta-tinte-b: 0.01;
+  --wc-tarjeta-tinte-c: 0.03;
+  --wc-tarjeta-tinte-hover-a: 0.08;
+  --wc-tarjeta-tinte-hover-b: 0.02;
+  --wc-tarjeta-tinte-hover-c: 0.05;
+  /* Tope de todas las anteriores: la prueba comprueba el contraste con este valor. */
+  --wc-tarjeta-tinte-max: 0.08;
+  --wc-tarjeta-brillo: rgba(255, 255, 255, 0.75);
+  --wc-tarjeta-desenfoque: blur(14px) saturate(150%);
 }
 :root[data-tema='oscuro'] {
   --wc-superficie-pagina: #14151a;
@@ -497,19 +509,6 @@ p.wc-descripcion-vista:not(.wc-cabecera-vista *) {
  * `backdrop-filter`: solo con el cristal activo (`data-cristal='si'`); el desenfoque es un solo
  * valor (`--wc-tarjeta-desenfoque`) que se puede poner en `none` si el texto pierde nitidez.
  */
-:root {
-  /* Opacidades del acento en las tres paradas del degradado (reposo y hover). */
-  --wc-tarjeta-tinte-a: 0.05;
-  --wc-tarjeta-tinte-b: 0.01;
-  --wc-tarjeta-tinte-c: 0.03;
-  --wc-tarjeta-tinte-hover-a: 0.08;
-  --wc-tarjeta-tinte-hover-b: 0.02;
-  --wc-tarjeta-tinte-hover-c: 0.05;
-  /* Tope de todas las anteriores: la prueba comprueba el contraste con este valor. */
-  --wc-tarjeta-tinte-max: 0.08;
-  --wc-tarjeta-brillo: rgba(255, 255, 255, 0.75);
-  --wc-tarjeta-desenfoque: blur(14px) saturate(150%);
-}
 :root[data-tema='oscuro'] {
   --wc-tarjeta-brillo: rgba(255, 255, 255, 0.08);
 }
@@ -549,6 +548,10 @@ p.wc-descripcion-vista:not(.wc-cabecera-vista *) {
 }
 .wc-tarjeta-tema:hover {
   transform: translateY(-2px);
+}
+/* Rejillas con muchos controles (Servicios, Herramientas): el borde y la luz cambian, la tarjeta no se mueve (D54b). */
+.wc-tarjeta-tema.wc-tarjeta-tema--fija:hover {
+  transform: none;
 }
 :root[data-cristal='si'] .wc-tarjeta-tema {
   background-color: color-mix(in srgb, var(--wc-superficie-tarjeta) 82%, transparent);

@@ -34,11 +34,14 @@ describe('rejilla de Servicios: tarjetas independientes y del mismo tamaño (D54
     expect(r).toContain('min-width: 0');
   });
 
-  it('la tarjeta no anima el tamaño ni la posición (solo el color del borde)', () => {
+  it('la tarjeta no anima el tamaño ni la posición: con .wc-tarjeta-tema solo cambian el borde y la luz', () => {
     const r = regla(tarjeta, '.tarjeta');
     expect(r).toContain('min-width: 0');
     expect(r).not.toMatch(/transform|position:\s*(absolute|sticky)|margin-top:\s*-/);
-    expect(r).toMatch(/transition:\s*border-color/);
+    expect(tarjeta).toContain('wc-tarjeta-tema wc-tarjeta-tema--fija');
+    expect(leer('estilos.css')).toMatch(
+      /\.wc-tarjeta-tema\.wc-tarjeta-tema--fija:hover \{\s*transform: none;/,
+    );
   });
 
   it('la cabecera no se pliega (nombre con elipsis) y los textos largos se parten en vez de empujar la tarjeta', () => {

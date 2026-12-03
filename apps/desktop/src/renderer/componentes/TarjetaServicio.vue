@@ -308,7 +308,7 @@ function cambiarRedLocal(valor: boolean): void {
 
 <template>
   <article
-    class="tarjeta wc-tarjeta-tema"
+    class="tarjeta wc-tarjeta-tema wc-tarjeta-tema--fija"
     :class="`estado-${servicio.estado}`"
     :data-foco="`servicio:${servicio.id}`"
   >

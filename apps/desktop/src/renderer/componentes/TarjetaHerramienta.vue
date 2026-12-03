@@ -146,7 +146,7 @@ watch(
 
 <template>
   <article
-    class="tarjeta wc-tarjeta-tema"
+    class="tarjeta wc-tarjeta-tema wc-tarjeta-tema--fija"
     :class="{ 'estado-encendido': estado.punto === 'encendido' }"
   >
     <header class="cabeza">
