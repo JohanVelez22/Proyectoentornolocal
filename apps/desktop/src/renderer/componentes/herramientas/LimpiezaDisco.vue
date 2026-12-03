@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { CheckmarkCircleOutline } from '@vicons/ionicons5';
 import { NAlert, NButton, NCheckbox, NEmpty, NProgress, NTag } from 'naive-ui';
-import { computed, reactive, ref } from 'vue';
+import { computed, onBeforeUnmount, onMounted, reactive, ref } from 'vue';
+import type { ProgresoLimpiezaDisco } from '@pel/core';
 import type {
   CategoriaLimpieza,
   ResultadoLimpiezaDisco,
@@ -11,6 +12,7 @@ import { api } from '../../api';
 import { useAccion } from '../../composables/useAccion';
 import { textos } from '../../i18n';
 import { formatoBytes } from '../../utilidades/metricas';
+import { porcentajeLimpieza, totalDeMarcadas } from '../../utilidades/progresoLimpieza';
 import IlustracionVacia from '../IlustracionVacia.vue';
 
 /**
@@ -35,6 +37,19 @@ const hayPapelera = computed(() => marcadas.value.some((c) => c.borrado === 'pap
 const hayPrefetch = computed(() => marcadas.value.some((c) => c.categoria === 'prefetch'));
 const truncado = computed(() => categorias.value.some((c) => c.truncado));
 
+/** Avance de la limpieza en curso (evento `limpieza:progreso`) y lo que se esperaba procesar. */
+const avance = ref<ProgresoLimpiezaDisco | null>(null);
+const esperado = ref({ archivos: 0, bytes: 0 });
+const limpiando = computed(() => ocupado('disco-limpiar'));
+const porcentaje = computed(() => porcentajeLimpieza(avance.value, esperado.value));
+let bajaAvance: (() => void) | null = null;
+onMounted(() => {
+  bajaAvance = api().on('limpieza:progreso', (p) => {
+    if (limpiando.value) avance.value = p;
+  });
+});
+onBeforeUnmount(() => bajaAvance?.());
+
 function reiniciar(): void {
   resumen.value = null;
   resultado.value = null;
@@ -55,7 +70,10 @@ async function limpiar(): Promise<void> {
   const ids: CategoriaLimpieza[] = marcadas.value.map((c) => c.categoria);
   confirmando.value = false;
   if (ids.length === 0) return;
+  esperado.value = totalDeMarcadas(marcadas.value);
+  avance.value = null;
   const r = await ejecutar('disco-limpiar', () => api().limpiezaDisco.limpiar(ids, true));
+  avance.value = null;
   if (r) {
     resultado.value = r;
     resumen.value = null;
@@ -196,7 +214,7 @@ const motivos = computed(() =>
             <NButton
               type="warning"
               size="small"
-              :disabled="marcadas.length === 0 || total === 0"
+              :disabled="marcadas.length === 0 || total === 0 || limpiando"
               @click="confirmando = true"
             >
               {{ t.limpiar }}
@@ -224,6 +242,32 @@ const motivos = computed(() =>
                 {{ t.cancelar }}
               </NButton>
             </div>
+          </div>
+          <!-- Avance real de la limpieza: archivos procesados sobre los del análisis. -->
+          <div
+            v-if="limpiando"
+            class="progreso"
+            role="status"
+            aria-live="polite"
+            data-testid="limpieza-progreso"
+          >
+            <NProgress
+              type="line"
+              :percentage="porcentaje"
+              :processing="avance === null"
+              :height="10"
+              :aria-label="t.limpiando"
+            />
+            <p class="herr-tenue">
+              {{ t.limpiando }}
+              <template v-if="avance !== null">
+                {{ t.progresoArchivos(avance.archivos + avance.saltados, esperado.archivos) }} ·
+                {{ t.progresoBytes(formatoBytes(avance.bytes), formatoBytes(esperado.bytes)) }}
+              </template>
+            </p>
+            <NButton size="small" secondary data-testid="limpieza-detener" @click="cancelar">
+              {{ t.detener }}
+            </NButton>
           </div>
         </template>
       </template>

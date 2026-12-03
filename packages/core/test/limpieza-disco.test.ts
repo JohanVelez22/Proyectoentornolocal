@@ -28,6 +28,7 @@ import {
   CATEGORIAS_LIMPIEZA,
   LimpiezaDisco,
   type DepsLimpiezaDisco,
+  type ProgresoLimpiezaDisco,
 } from '../src/sistema/limpiezaDisco';
 import { carpetaTemporal } from './temporales';
 
@@ -1207,5 +1208,66 @@ describe('limpieza de disco: anclas y papelera (re-revisión de D37)', () => {
     const r = await e.l.limpiar(['wolfcore-descargas'], true);
     expect(r.categorias[0]!.motivos['sin-papelera']).toBe(1);
     expect(existe(e.f.zip)).toBe(true);
+  });
+});
+
+describe('limpieza de disco: avance de la limpieza', () => {
+  it('avisa del avance acumulado y termina con el total de lo borrado', async () => {
+    const avisos: ProgresoLimpiezaDisco[] = [];
+    // `ahora` fijo: solo pasa el aviso forzado del final de cada categoría (sin espaciado).
+    const { l, f } = await escenario({ progreso: (p) => avisos.push({ ...p }) });
+    await l.analizar(['temp']);
+    const r = await l.limpiar(['temp'], true);
+    expect(avisos.length).toBeGreaterThan(0);
+    const ultimo = avisos.at(-1)!;
+    expect(ultimo).toEqual({
+      archivos: r.archivos,
+      saltados: r.saltados,
+      bytes: r.liberados,
+      categoria: 'temp',
+    });
+    expect(r.liberados).toBe(300);
+    expect(existe(f.tempViejo)).toBe(false);
+    for (let i = 1; i < avisos.length; i++) {
+      expect(avisos[i]!.archivos).toBeGreaterThanOrEqual(avisos[i - 1]!.archivos);
+      expect(avisos[i]!.bytes).toBeGreaterThanOrEqual(avisos[i - 1]!.bytes);
+    }
+  });
+
+  it('con tiempo avanzando manda un aviso por archivo, sin cambiar lo que se borra', async () => {
+    let t = T0;
+    const avisos: ProgresoLimpiezaDisco[] = [];
+    const { l, f } = await escenario({
+      // Cada lectura de la hora avanza más que el intervalo mínimo entre avisos.
+      ahora: () => (t += 500),
+      progreso: (p) => avisos.push({ ...p }),
+    });
+    await l.analizar(['temp']);
+    const r = await l.limpiar(['temp'], true);
+    expect(r.archivos).toBe(2);
+    expect(avisos.map((a) => a.archivos)).toContain(1);
+    expect(avisos.at(-1)!.archivos).toBe(2);
+    expect(existe(f.tempNuevo)).toBe(true);
+  });
+
+  it('un aviso que falla no frena ni altera la limpieza', async () => {
+    const { l, f } = await escenario({
+      progreso: () => {
+        throw new Error('la interfaz se cerró');
+      },
+    });
+    await l.analizar(['temp']);
+    const r = await l.limpiar(['temp'], true);
+    expect(r.archivos).toBe(2);
+    expect(existe(f.tempViejo)).toBe(false);
+  });
+
+  it('las comprobaciones de seguridad siguen igual: sin confirmar no hay avisos ni borrado', async () => {
+    const avisos: ProgresoLimpiezaDisco[] = [];
+    const { l, f } = await escenario({ progreso: (p) => avisos.push(p) });
+    await l.analizar(['temp']);
+    expect(await codigo(l.limpiar(['temp'], false as unknown as true))).toBe('disco.sin_confirmar');
+    expect(avisos).toHaveLength(0);
+    expect(existe(f.tempViejo)).toBe(true);
   });
 });

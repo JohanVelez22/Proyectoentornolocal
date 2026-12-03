@@ -535,6 +535,7 @@ describe('registrarIpc', () => {
       'inspector:estado',
       'inspector:peticion',
       'instalacion:progreso',
+      'limpieza:progreso',
       'mcp:confirmacion-cerrada',
       'mcp:confirmar',
       'metricas:muestra',

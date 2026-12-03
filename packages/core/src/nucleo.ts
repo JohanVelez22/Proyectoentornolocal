@@ -1247,6 +1247,7 @@ export class Nucleo {
       carpetaDatos: () => this.rutas.base,
       rutasVetadas: () => this.rutasVetadasLimpieza(),
       carpetaRegistro: () => this.rutas.logs('limpieza'),
+      progreso: (p) => this.eventos.emit('limpieza:progreso', p),
     });
     this.editorCodigo = new EditorCodigo({
       carpetaCopias: () => this.rutas.editorCopias(),
