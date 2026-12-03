@@ -7,6 +7,8 @@ import { textos } from '../../i18n';
 import { separarRazonamiento } from '../../utilidades/chatMarkdown';
 import MarkdownChat from './MarkdownChat';
 import BotonLeer from '../BotonLeer.vue';
+import ChipsDocumento from './ChipsDocumento.vue';
+import type { DocumentoMensaje } from '@pel/core';
 
 /**
  * Un mensaje del Chat: lo de la persona va como texto y lo del modelo como Markdown dibujado sin
@@ -20,6 +22,8 @@ const props = defineProps<{
   incompleta?: boolean | undefined;
   cortada?: boolean | undefined;
   imagenes?: number | undefined;
+  /** P3b: documentos que llevaba el mensaje (nombre, tipo, tamaño y cuánto se usó). */
+  documentos?: readonly DocumentoMensaje[] | undefined;
   /** Se está escribiendo ahora (flujo): sin acciones. */
   generando?: boolean | undefined;
   /** Es la última respuesta: se puede pedir otra. */
@@ -73,8 +77,15 @@ onBeforeUnmount(() => {
       <p>{{ partes.razonamiento }}</p>
     </details>
 
+    <ChipsDocumento
+      v-if="documentos?.length"
+      class="documentos-mensaje"
+      :documentos="documentos"
+      compacto
+      prefijo="mensaje-documentos"
+    />
     <MarkdownChat v-if="rol === 'asistente' && partes.respuesta" :texto="partes.respuesta" />
-    <p v-else-if="rol === 'usuario'" class="texto-usuario">{{ texto }}</p>
+    <p v-else-if="rol === 'usuario' && texto" class="texto-usuario">{{ texto }}</p>
     <p v-else-if="generando && !partes.razonamiento" class="pensando" role="status">
       {{ t.pensando }}
     </p>

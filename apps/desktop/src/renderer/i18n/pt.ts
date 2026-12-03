@@ -284,6 +284,24 @@ export const pt: Textos = {
       'voz.ocupado': 'Um ditado já está sendo transcrito: aguarde até terminar.',
       'telegram.archivo_grande': 'O arquivo do Telegram é grande demais.',
       'chat.sin_confirmar': 'Confirme a ação na janela antes de continuar.',
+      'chat.documento_tipo':
+        'Esse tipo de arquivo não pode ser anexado: use PDF, DOCX, XLSX, texto ou código.',
+      'chat.documento_grande': 'O documento é grande demais (até {maximo}).',
+      'chat.documento_invalido': 'O documento está danificado ou não é do tipo que o nome indica.',
+      'chat.documento_peligroso':
+        'O documento parece adulterado (uma bomba ZIP ou conteúdo não permitido) e não foi aberto.',
+      'chat.documento_cifrado':
+        'O PDF está protegido por senha: remova a proteção e anexe-o de novo.',
+      'chat.documento_complejo':
+        'O documento é grande ou complexo demais para ser lido: tente com uma parte.',
+      'chat.documento_vacio':
+        'O documento não tem texto legível. Se for uma digitalização, use «Imagem para texto» em Ferramentas.',
+      'chat.documento_ocupado':
+        'Outro documento está sendo lido ou há uma conversão em andamento: aguarde um momento.',
+      'chat.documento_caducado': 'O documento já não está preparado: remova-o e anexe-o outra vez.',
+      'chat.demasiados_documentos': 'Há documentos demais: até {maximo} por mensagem.',
+      'chat.documentos_sin_confirmar':
+        'Confirme antes que o conteúdo dos documentos será enviado para {proveedores}.',
       'telegram.token_invalido':
         'Esse texto não parece um token do Telegram. Deve ser algo como 123456789:AAH… (entregue pelo @BotFather).',
       'telegram.token_rechazado':
@@ -12031,6 +12049,29 @@ export const pt: Textos = {
     ui: piezasTerminalPt.ui,
     piezas: piezasTerminalPt.piezas,
     integraciones: piezasTerminalPt.integraciones,
+  },
+  adjuntos: {
+    adjuntar: 'Anexar imagens ou documentos',
+    adjuntarDocumentos: 'Anexar documentos (este modelo não aceita imagens)',
+    leyendo: 'Lendo o documento…',
+    quitar: 'Remover',
+    paginasUsadas: 'Foram usadas as primeiras {n} de {total} páginas',
+    caracteresUsados: 'Foram usados os primeiros {n} caracteres',
+    maximo: 'Você pode anexar até {n} documentos por mensagem.',
+    tipoNoAdmitido: '«{nombre}» não pode ser anexado: use PDF, DOCX, XLSX, texto ou código.',
+    grande: '«{nombre}» é grande demais: até {tamano}.',
+    ayuda: 'Documentos: PDF, DOCX, XLSX, texto ou código (até {n}), lidos neste computador.',
+    soltar: 'Solte aqui suas imagens ou documentos',
+    enviados: 'Documentos anexados',
+    nubeTitulo: 'Enviar documentos para a nuvem',
+    nubeUno: 'O conteúdo de «{nombre}» será enviado para {proveedor}.',
+    nubeVarios: 'O conteúdo destes documentos será enviado para {proveedor}:',
+    nubeNota:
+      'O texto foi extraído neste computador. O provedor o receberá e o tratará segundo as próprias condições.',
+    recordar: 'Lembrar minha decisão nesta conversa',
+    enviar: 'Enviar',
+    cancelar: 'Cancelar',
+    preguntaDocumento: 'Resuma este documento.',
   },
   topologia: topologiaPt,
 };

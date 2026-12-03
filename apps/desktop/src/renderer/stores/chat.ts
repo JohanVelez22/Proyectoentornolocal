@@ -1,5 +1,6 @@
 import { defineStore } from 'pinia';
 import { computed, ref, toRaw } from 'vue';
+import type { DocumentoMensaje } from '@pel/core';
 import type {
   Conversacion,
   EstadoChat,
@@ -25,8 +26,20 @@ import {
   type ImagenAdjunta,
   type MotivoImagen,
 } from '../utilidades/imagenesAdjuntas';
+import {
+  extraerDocumento,
+  MAX_DOCUMENTOS_CHAT,
+  nuevoAdjunto,
+  presupuestoDocumentos,
+  recortesDe,
+  revisarAntesDeLeer,
+  type DocumentoAdjunto,
+} from '../utilidades/documentosAdjuntos';
 
-export type { ImagenAdjunta };
+export type { ImagenAdjunta, DocumentoAdjunto };
+
+/** Clave de «recordar la confirmación» de una conversación que aún no tiene id. */
+const CONVERSACION_NUEVA = '__nueva';
 
 const almacenLocal = (): Storage | null => {
   try {
@@ -48,8 +61,12 @@ export interface RespuestaViva {
 interface EnvioPendiente {
   texto: string;
   imagenes: ImagenAdjunta[];
+  /** P3b: documentos ya leídos que lleva el mensaje. */
+  documentos: DocumentoAdjunto[];
   secretos?: 'quitar' | 'enviar';
   nubeOk: boolean;
+  /** P3b: la persona confirmó que el contenido de los documentos sale hacia la nube. */
+  docsNubeOk: boolean;
   regenerar: boolean;
 }
 
@@ -69,6 +86,15 @@ export const useChat = defineStore('chat', () => {
   /** Lo que la persona va escribiendo (también donde Zen-Pas deja una pregunta). */
   const borrador = ref('');
   const imagenes = ref<ImagenAdjunta[]>([]);
+  /** P3b: documentos adjuntos (leyéndose o ya leídos en el proceso aislado). */
+  const documentos = ref<DocumentoAdjunto[]>([]);
+  /** P3b: confirmación pendiente de los documentos hacia la nube. */
+  const documentosNube = ref<{ nombres: string[]; proveedor: string } | null>(null);
+  /** Conversaciones en que la persona pidió recordar esa confirmación (solo en memoria). */
+  const documentosNubeRecordados = new Set<string>();
+  /** Los documentos del mensaje que se está enviando (para verlos en su burbuja). */
+  const documentosEnVuelo = ref<DocumentoMensaje[]>([]);
+  let colaDocumentos: Promise<unknown> = Promise.resolve();
   const peticion = ref<string | null>(null);
   const viva = ref<RespuestaViva | null>(null);
   /** La pregunta que se acaba de mandar, hasta que el núcleo la confirme. */
@@ -90,28 +116,55 @@ export const useChat = defineStore('chat', () => {
   const enCurso = computed(() => peticion.value !== null);
 
   /** Lo elegido en el selector, tal como lo ve el estado del Chat (null si ya no existe). */
-  const elegido = computed<{ sale: boolean; vision: boolean; aceptado: boolean } | null>(() => {
+  const elegido = computed<{
+    sale: boolean;
+    vision: boolean;
+    aceptado: boolean;
+    /** Todos los que pueden responder están en la nube (los documentos tienen más sitio). */
+    soloNube: boolean;
+  } | null>(() => {
     const e = estado.value;
     const s = seleccion.value;
     if (!e) return null;
     if (s.tipo === 'proveedor') {
       const p = e.proveedores.find((x) => x.id === s.id);
-      return p ? { sale: p.sale, vision: p.vision, aceptado: p.nubeAceptada } : null;
+      return p
+        ? { sale: p.sale, vision: p.vision, aceptado: p.nubeAceptada, soloNube: p.sale }
+        : null;
     }
     if (s.tipo === 'combo') {
       const c = e.combos.find((x) => x.id === s.id);
-      return c ? { sale: c.sale, vision: c.vision, aceptado: c.nubeAceptada } : null;
+      return c
+        ? {
+            sale: c.sale,
+            vision: c.vision,
+            aceptado: c.nubeAceptada,
+            soloNube:
+              c.proveedorIds.length > 0 &&
+              c.proveedorIds.every((id) => e.proveedores.find((x) => x.id === id)?.sale === true),
+          }
+        : null;
     }
     if (s.tipo === 'local') {
       const l = e.locales.find((x) => x.motor === s.motor && x.modelo === s.modelo);
-      return l ? { sale: false, vision: l.vision, aceptado: false } : null;
+      return l ? { sale: false, vision: l.vision, aceptado: false, soloNube: false } : null;
     }
     const auto = e.locales.find((l) => l.modelo === e.local.modelo);
-    return { sale: false, vision: auto?.vision === true, aceptado: false };
+    return { sale: false, vision: auto?.vision === true, aceptado: false, soloNube: false };
   });
   const saleDelEquipo = computed(() => elegido.value?.sale === true);
   const nubeAceptada = computed(() => elegido.value?.aceptado === true);
   const admiteImagenes = computed(() => elegido.value?.vision === true);
+  /** P3b: cuánto se usará de cada documento con el modelo elegido (null = entero). */
+  const recortesDocumentos = computed(() =>
+    recortesDe(documentos.value, presupuestoDocumentos(elegido.value?.soloNube === true)),
+  );
+  /** Hay algún documento leyéndose: aún no se puede enviar. */
+  const leyendoDocumentos = computed(() => documentos.value.some((d) => d.doc === null));
+  /** La conversación abierta tiene mensajes con documentos (su contenido puede volver a enviarse). */
+  const conversacionConDocumentos = computed(
+    () => actual.value?.mensajes.some((m) => (m.documentos?.length ?? 0) > 0) === true,
+  );
 
   async function cargarEstado(): Promise<void> {
     try {
@@ -162,6 +215,7 @@ export const useChat = defineStore('chat', () => {
       // El núcleo ya tiene el mensaje: la caja de escribir queda libre.
       borrador.value = '';
       imagenes.value = [];
+      soltarDocumentos();
     } else if (e.tipo === 'via') {
       const v = viva.value ?? { conversacionId: null, texto: '', via: null, respaldo: false };
       viva.value = {
@@ -190,23 +244,37 @@ export const useChat = defineStore('chat', () => {
     actual.value = null;
     error.value = null;
     imagenes.value = [];
+    soltarDocumentos();
+    documentosNubeRecordados.delete(CONVERSACION_NUEVA);
   }
 
   // ---- Enviar ----
 
   /** Pasa por la guardia y por el aviso de la nube y, si todo está decidido, envía. */
   async function enviar(): Promise<void> {
-    if (enCurso.value || cargando.value) return;
+    if (enCurso.value || cargando.value || leyendoDocumentos.value) return;
     const texto = borrador.value;
-    if (texto.trim() === '' && imagenes.value.length === 0) return;
-    await seguir({ texto, imagenes: [...imagenes.value], nubeOk: false, regenerar: false });
+    const docs = documentos.value.filter((d) => d.doc !== null);
+    if (texto.trim() === '' && imagenes.value.length === 0 && docs.length === 0) return;
+    await seguir({
+      texto,
+      imagenes: [...imagenes.value],
+      documentos: docs,
+      nubeOk: false,
+      docsNubeOk: false,
+      regenerar: false,
+    });
   }
+
+  /** Clave de la conversación para recordar la confirmación de los documentos. */
+  const claveConversacion = (): string => actual.value?.id ?? CONVERSACION_NUEVA;
 
   async function seguir(p: EnvioPendiente): Promise<void> {
     error.value = null;
     if (!p.regenerar && p.secretos === undefined) {
+      const ids = p.documentos.map((d) => d.doc!.id);
       const hallazgos = await api()
-        .chat.revisar(p.texto)
+        .chat.revisar(p.texto, ids.length > 0 ? ids : undefined)
         .catch(() => [] as HallazgoSecreto[]);
       if (hallazgos.length > 0) {
         pendiente = p;
@@ -219,7 +287,46 @@ export const useChat = defineStore('chat', () => {
       avisoNube.value = proveedoresAAceptar();
       return;
     }
-    await ejecutar(p);
+    // P3b: el contenido de un documento hacia la nube pide su propia confirmación (o que se haya
+    // pedido recordarla en esta conversación). También al reenviar los de mensajes anteriores.
+    const nombres = nombresDocumentosAEnviar(p);
+    if (
+      saleDelEquipo.value &&
+      nombres.length > 0 &&
+      !p.docsNubeOk &&
+      !documentosNubeRecordados.has(claveConversacion())
+    ) {
+      pendiente = p;
+      documentosNube.value = {
+        nombres,
+        proveedor: proveedoresAAceptar()
+          .map((x) => x.nombre)
+          .join(', '),
+      };
+      return;
+    }
+    // Hasta aquí solo se llega con la confirmación (o recordada) si salen hacia la nube.
+    await ejecutar({ ...p, docsNubeOk: saleDelEquipo.value && nombres.length > 0 });
+  }
+
+  /** Los documentos cuyo contenido puede salir con este envío: los nuevos o los de la conversación. */
+  function nombresDocumentosAEnviar(p: EnvioPendiente): string[] {
+    if (p.documentos.length > 0) return p.documentos.map((d) => d.nombre);
+    if (!conversacionConDocumentos.value) return [];
+    const nombres = (actual.value?.mensajes ?? []).flatMap(
+      (m) => m.documentos?.map((d) => d.nombre) ?? [],
+    );
+    return [...new Set(nombres)];
+  }
+
+  /** La persona confirmó (o no) que el contenido de los documentos sale hacia la nube. */
+  async function resolverDocumentosNube(acepta: boolean, recordar: boolean): Promise<void> {
+    const p = pendiente;
+    documentosNube.value = null;
+    pendiente = null;
+    if (!p || !acepta) return;
+    if (recordar) documentosNubeRecordados.add(claveConversacion());
+    await seguir({ ...p, docsNubeOk: true });
   }
 
   /** Los proveedores de la nube de la elección actual, con su nombre para el aviso. */
@@ -300,12 +407,26 @@ export const useChat = defineStore('chat', () => {
       respaldo: false,
     };
     preguntaEnVuelo.value = p.regenerar ? null : p.texto;
+    const recortes = recortesDe(
+      p.documentos,
+      presupuestoDocumentos(elegido.value?.soloNube === true),
+    );
+    documentosEnVuelo.value = p.regenerar
+      ? []
+      : p.documentos.map((d, i) => ({
+          nombre: d.nombre,
+          tipo: d.tipo,
+          bytes: d.bytes,
+          ...(recortes[i] ? { recorte: recortes[i] } : {}),
+        }));
     regenerando.value = p.regenerar;
     const pet: PeticionChat = {
       id,
       conversacionId: actual.value?.id ?? null,
       texto: p.texto,
       imagenes: p.imagenes.map((i) => ({ tipo: i.tipo, base64: i.base64 })),
+      ...(p.documentos.length > 0 ? { documentos: p.documentos.map((d) => d.doc!.id) } : {}),
+      ...(p.docsNubeOk ? { documentosNubeOk: true as const } : {}),
       // Copia plana: `seleccion.value` es un Proxy reactivo de Vue y el puente hacia el proceso
       // principal no lo puede clonar («An object could not be cloned»): nada llegaba al núcleo.
       seleccion: { ...toRaw(seleccion.value) },
@@ -318,10 +439,20 @@ export const useChat = defineStore('chat', () => {
       const r = await api().chat.enviar(pet);
       convId = r.conversacion.id;
       actual.value = r.conversacion;
+      // Lo recordado para la conversación nueva pasa a la que se acaba de crear.
+      if (documentosNubeRecordados.delete(CONVERSACION_NUEVA)) documentosNubeRecordados.add(convId);
       recordarImagenes(convId, p);
       if (!p.regenerar) {
         borrador.value = '';
         imagenes.value = [];
+        // Los documentos enviados salen de la lista (el núcleo ya guardó su texto para la conversación).
+        const enviados = new Set(p.documentos.map((d) => d.clave));
+        documentos.value = documentos.value.filter((d) => !enviados.has(d.clave));
+        for (const d of p.documentos) {
+          void api()
+            .chat.olvidarDocumento(d.doc!.id)
+            .catch(() => undefined);
+        }
       }
     } catch (e) {
       const codigo = (e as { codigo?: string } | null)?.codigo;
@@ -339,6 +470,7 @@ export const useChat = defineStore('chat', () => {
       peticion.value = null;
       viva.value = null;
       preguntaEnVuelo.value = null;
+      documentosEnVuelo.value = [];
       regenerando.value = false;
       await cargarLista();
     }
@@ -362,7 +494,9 @@ export const useChat = defineStore('chat', () => {
     await seguir({
       texto: '',
       imagenes: imagenesPorConversacion.get(actual.value.id) ?? [],
+      documentos: [],
       nubeOk: false,
+      docsNubeOk: false,
       regenerar: true,
     });
   }
@@ -395,6 +529,65 @@ export const useChat = defineStore('chat', () => {
 
   function quitarImagen(i: number): void {
     imagenes.value = imagenes.value.filter((_, j) => j !== i);
+  }
+
+  // ---- Documentos (P3b) ----
+
+  /**
+   * Adjunta un documento elegido, pegado o arrastrado: tipo y tamaño se miran ANTES de leerlo y el
+   * texto lo extrae el proceso principal en un proceso aislado. Devuelve el aviso si no se pudo.
+   */
+  async function adjuntarDocumento(archivo: File): Promise<string | null> {
+    if (documentos.value.length >= MAX_DOCUMENTOS_CHAT) {
+      return textos.adjuntos.maximo.replace('{n}', String(MAX_DOCUMENTOS_CHAT));
+    }
+    const aviso = revisarAntesDeLeer(archivo);
+    if (aviso) return aviso;
+    const nuevo = nuevoAdjunto(archivo);
+    documentos.value = [...documentos.value, nuevo];
+    // De uno en uno: el proceso de trabajo atiende un documento (o una conversión) a la vez.
+    const turno = colaDocumentos.then(() => extraerDocumento(archivo));
+    colaDocumentos = turno.catch(() => undefined);
+    const r = await turno;
+    const sigue = documentos.value.some((d) => d.clave === nuevo.clave);
+    if (!r.ok) {
+      documentos.value = documentos.value.filter((d) => d.clave !== nuevo.clave);
+      return sigue ? r.motivo : null;
+    }
+    if (!sigue) {
+      // Se quitó mientras se leía: el núcleo lo olvida también.
+      void api()
+        .chat.olvidarDocumento(r.doc.id)
+        .catch(() => undefined);
+      return null;
+    }
+    documentos.value = documentos.value.map((d) =>
+      d.clave === nuevo.clave ? { ...d, doc: r.doc, nombre: r.doc.nombre } : d,
+    );
+    return null;
+  }
+
+  function quitarDocumento(i: number): void {
+    const d = documentos.value[i];
+    if (!d) return;
+    if (d.doc) {
+      void api()
+        .chat.olvidarDocumento(d.doc.id)
+        .catch(() => undefined);
+    }
+    documentos.value = documentos.value.filter((_, j) => j !== i);
+  }
+
+  /** Vacía la lista de adjuntos y pide al núcleo que olvide su texto (lo enviado ya lo guardó él). */
+  function soltarDocumentos(): void {
+    for (const d of documentos.value) {
+      if (d.doc) {
+        void api()
+          .chat.olvidarDocumento(d.doc.id)
+          .catch(() => undefined);
+      }
+    }
+    documentos.value = [];
   }
 
   // ---- Conversaciones ----
@@ -459,6 +652,12 @@ export const useChat = defineStore('chat', () => {
     actual,
     borrador,
     imagenes,
+    documentos,
+    documentosNube,
+    documentosEnVuelo,
+    recortesDocumentos,
+    leyendoDocumentos,
+    conversacionConDocumentos,
     peticion,
     viva,
     preguntaEnVuelo,
@@ -487,6 +686,9 @@ export const useChat = defineStore('chat', () => {
     detener,
     adjuntar,
     quitarImagen,
+    adjuntarDocumento,
+    quitarDocumento,
+    resolverDocumentosNube,
     renombrar,
     borrar,
     borrarTodo,

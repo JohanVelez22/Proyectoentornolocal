@@ -227,6 +227,23 @@ export const plExtra: TextosParciales = {
       'telegram.archivo_grande': 'Plik z Telegrama jest zbyt duży.',
       'chat.sin_confirmar':
         'Proszę potwierdzić akcję w oknie dialogowym, zanim przejdą Państwo dalej.',
+      'chat.documento_tipo':
+        'Tego typu pliku nie można dołączyć: użyj PDF, DOCX, XLSX, tekstu lub kodu.',
+      'chat.documento_grande': 'Dokument jest za duży (maksymalnie {maximo}).',
+      'chat.documento_invalido': 'Dokument jest uszkodzony lub nie jest typu wskazanego w nazwie.',
+      'chat.documento_peligroso':
+        'Dokument wygląda na zmanipulowany (bomba ZIP lub niedozwolona zawartość) i nie został otwarty.',
+      'chat.documento_cifrado':
+        'PDF jest chroniony hasłem: usuń zabezpieczenie i dołącz go ponownie.',
+      'chat.documento_complejo':
+        'Dokument jest zbyt duży lub złożony, aby go odczytać: spróbuj z jego częścią.',
+      'chat.documento_vacio':
+        'Dokument nie zawiera czytelnego tekstu. Jeśli to skan, użyj „Obraz na tekst” w Narzędziach.',
+      'chat.documento_ocupado': 'Trwa odczyt innego dokumentu lub konwersja: poczekaj chwilę.',
+      'chat.documento_caducado': 'Dokument nie jest już przygotowany: usuń go i dołącz ponownie.',
+      'chat.demasiados_documentos': 'Za dużo dokumentów: maksymalnie {maximo} na wiadomość.',
+      'chat.documentos_sin_confirmar':
+        'Najpierw potwierdź, że zawartość dokumentów zostanie wysłana do {proveedores}.',
       'telegram.token_invalido':
         'Ten tekst nie wygląda na token Telegrama. Powinien wyglądać tak: 123456789:AAH… (daje go @BotFather).',
       'telegram.token_rechazado':
@@ -6945,5 +6962,28 @@ export const plExtra: TextosParciales = {
       vacio: 'Pierwszy raz? Skonfiguruj środowisko w kilka minut.',
       vacioBoton: 'Skonfiguruj moje środowisko',
     },
+  },
+  adjuntos: {
+    adjuntar: 'Dołącz obrazy lub dokumenty',
+    adjuntarDocumentos: 'Dołącz dokumenty (ten model nie przyjmuje obrazów)',
+    leyendo: 'Odczytywanie dokumentu…',
+    quitar: 'Usuń',
+    paginasUsadas: 'Użyto pierwszych {n} z {total} stron',
+    caracteresUsados: 'Użyto pierwszych {n} znaków',
+    maximo: 'Możesz dołączyć do {n} dokumentów na wiadomość.',
+    tipoNoAdmitido: 'Nie można dołączyć „{nombre}”: użyj PDF, DOCX, XLSX, tekstu lub kodu.',
+    grande: '„{nombre}” jest za duży: maksymalnie {tamano}.',
+    ayuda: 'Dokumenty: PDF, DOCX, XLSX, tekst lub kod (do {n}), odczytywane na tym komputerze.',
+    soltar: 'Upuść tutaj obrazy lub dokumenty',
+    enviados: 'Dołączone dokumenty',
+    nubeTitulo: 'Wyślij dokumenty do chmury',
+    nubeUno: 'Zawartość „{nombre}” zostanie wysłana do {proveedor}.',
+    nubeVarios: 'Zawartość tych dokumentów zostanie wysłana do {proveedor}:',
+    nubeNota:
+      'Tekst został wyodrębniony na tym komputerze. Dostawca go otrzyma i przetworzy zgodnie z własnymi warunkami.',
+    recordar: 'Zapamiętaj moją decyzję w tej rozmowie',
+    enviar: 'Wyślij',
+    cancelar: 'Anuluj',
+    preguntaDocumento: 'Podsumuj ten dokument.',
   },
 };

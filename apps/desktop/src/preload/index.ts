@@ -298,7 +298,9 @@ const api: ApiEntorno = {
   },
   chat: {
     estado: () => invocar('chat.estado'),
-    revisar: (texto) => invocar('chat.revisar', texto),
+    revisar: (texto, documentos) => invocar('chat.revisar', texto, documentos),
+    extraerDocumento: (nombre, datos) => invocar('chat.extraerDocumento', nombre, datos),
+    olvidarDocumento: (id) => invocar('chat.olvidarDocumento', id),
     conversaciones: () => invocar('chat.conversaciones'),
     obtener: (id) => invocar('chat.obtener', id),
     renombrar: (id, titulo) => invocar('chat.renombrar', id, titulo),

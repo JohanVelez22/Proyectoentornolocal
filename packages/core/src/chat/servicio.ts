@@ -31,9 +31,19 @@ import {
 import { elegirModeloLocal, NOMBRES_IDIOMA_IA } from '../lobo/asistente';
 import type { EstadoLocales, LocalDetectado } from '../lobo/localesIa';
 import { MAX_BYTES_IMAGEN, MAX_IMAGENES_CHAT, MAX_TEXTO_CHAT } from './limites';
+import type { DocumentoChat } from './limitesDocumentos';
 import { validarImagenes } from './imagenes';
 import { AlmacenChat, type Conversacion, type ResumenConversacion } from './almacen';
 import { buscarSecretos, quitarSecretos, type HallazgoSecreto } from './guardia';
+import {
+  contextoParaDocumentos,
+  notaDocumentosAnteriores,
+  prepararDocumentos,
+  REGLA_DOCUMENTOS,
+  turnoConDocumentos,
+  type DocumentosChat,
+} from './documentos';
+import { PRESUPUESTO_DOCUMENTOS_LOCAL, PRESUPUESTO_DOCUMENTOS_NUBE } from './limitesDocumentos';
 
 /** Lo que se reenvía de la conversación anterior (caracteres): lo más viejo se descarta primero. */
 export const MAX_CONTEXTO_CHAT = 120_000;
@@ -65,6 +75,13 @@ export interface PeticionChat {
   secretos?: 'quitar' | 'enviar';
   /** Otra respuesta a la última pregunta (sin repetirla). */
   regenerar?: boolean;
+  /** P3b: ids de documentos ya extraídos (`extraerDocumento`) que lleva este mensaje. */
+  documentos?: string[];
+  /**
+   * P3b: la persona confirmó que el contenido de los documentos sale hacia el proveedor de la nube
+   * (además del aviso general de la nube). Sin esto, un envío con documentos a la nube se detiene.
+   */
+  documentosNubeOk?: boolean;
 }
 
 export interface ViaChat {
@@ -154,6 +171,8 @@ export interface DepsServicioChat {
   plazoNubeMs?: number;
   /** 0 entrega cada trozo en cuanto llega (pruebas). */
   intervaloFlujoMs?: number;
+  /** P3b: los documentos extraídos (en memoria). Sin él no se aceptan documentos. */
+  documentos?: DocumentosChat;
 }
 
 interface Intento {
@@ -169,12 +188,14 @@ const argumento = (campo: string): ErrorWolf =>
   new ErrorWolf('chat.argumento_invalido', `Argumento no válido: ${campo}`, { campo });
 
 /** Instrucción de sistema: neutra y corta, sin nada del programa. */
-function instruccion(idioma: string): string {
+function instruccion(idioma: string, conDocumentos = false): string {
   const lengua = NOMBRES_IDIOMA_IA[idioma] ?? 'English';
   return [
     'Eres un asistente de conversación general: contestas sobre cualquier tema con claridad, sin rodeos y con amabilidad.',
     'No tienes acceso al equipo de la persona, a sus archivos, a sus proyectos ni a ningún programa; no ejecutas código ni abres enlaces. Trabajas solo con lo que la persona escribe o adjunta en esta conversación; si algo exigiera ese acceso, dilo.',
     'Nunca pidas contraseñas, claves ni tokens.',
+    // P3b: la regla de los documentos solo cuando los hay (la instrucción sigue corta sin ellos).
+    ...(conDocumentos ? [REGLA_DOCUMENTOS] : []),
     `Responde en ${lengua} (salvo que la persona use otro idioma) y en Markdown simple, sin HTML.`,
   ].join('\n');
 }
@@ -219,11 +240,50 @@ function huellaDe(p: ConfigProveedorIa): string {
   }
 }
 
+/** Conversaciones cuyo texto de documentos se recuerda (en memoria) para las preguntas siguientes. */
+const MAX_CONVERSACIONES_CON_DOCUMENTOS = 10;
+
 export class ServicioChat {
   private readonly ocupadas = new Set<string>();
   private activas = 0;
+  /**
+   * P3b: el texto (ya recortado y delimitado) de los documentos de cada mensaje, por conversación.
+   * Solo en memoria: el historial en disco guarda el nombre y el tamaño, nunca el contenido. Así
+   * una pregunta siguiente (o «otra respuesta») sigue viendo el documento mientras la app esté abierta.
+   */
+  private readonly documentosPorConversacion = new Map<string, Map<string, string[]>>();
 
   constructor(private readonly d: DepsServicioChat) {}
+
+  /** Extrae el texto de un documento en el proceso aislado (P3b). */
+  extraerDocumento(nombre: unknown, datos: unknown, senal?: AbortSignal): Promise<DocumentoChat> {
+    if (!this.d.documentos) {
+      throw new ErrorWolf('chat.documento_tipo', 'Este Chat no admite documentos.');
+    }
+    return this.d.documentos.extraer(nombre, datos, senal);
+  }
+
+  /** Olvida un documento extraído que la persona quitó antes de enviarlo. */
+  olvidarDocumento(id: unknown): void {
+    this.d.documentos?.olvidar(id);
+  }
+
+  /** Los documentos ya extraídos (Zen-Pas usa el mismo almacén en memoria). */
+  get documentos(): DocumentosChat | undefined {
+    return this.d.documentos;
+  }
+
+  private recordarDocumentos(conversacion: string, mensaje: string, bloques: string[]): void {
+    const m = this.documentosPorConversacion.get(conversacion) ?? new Map<string, string[]>();
+    this.documentosPorConversacion.delete(conversacion);
+    m.set(mensaje, bloques);
+    this.documentosPorConversacion.set(conversacion, m);
+    while (this.documentosPorConversacion.size > MAX_CONVERSACIONES_CON_DOCUMENTOS) {
+      const viejo = this.documentosPorConversacion.keys().next().value;
+      if (viejo === undefined) break;
+      this.documentosPorConversacion.delete(viejo);
+    }
+  }
 
   private ahora(): number {
     return (this.d.ahora ?? (() => performance.now()))();
@@ -307,9 +367,16 @@ export class ServicioChat {
     };
   }
 
-  /** Lo que parece un secreto en un texto (la ventana lo consulta antes de enviar). */
-  revisar(texto: string): HallazgoSecreto[] {
-    return buscarSecretos(typeof texto === 'string' ? texto.slice(0, MAX_TEXTO_CHAT * 2) : '');
+  /**
+   * Lo que parece un secreto en un texto y en los documentos adjuntos (la ventana lo consulta antes
+   * de enviar). De un documento solo cuentan la vista y el tipo del hallazgo, no su posición.
+   */
+  revisar(texto: string, documentos?: unknown): HallazgoSecreto[] {
+    const propio = buscarSecretos(
+      typeof texto === 'string' ? texto.slice(0, MAX_TEXTO_CHAT * 2) : '',
+    );
+    const docs = documentos === undefined ? [] : (this.d.documentos?.tomar(documentos) ?? []);
+    return [...propio, ...docs.flatMap((d) => buscarSecretos(d.texto))];
   }
 
   conversaciones(): Promise<ResumenConversacion[]> {
@@ -321,11 +388,14 @@ export class ServicioChat {
   renombrar(id: string, titulo: string): Promise<Conversacion> {
     return this.d.almacen.renombrar(id, titulo);
   }
-  borrar(id: string): Promise<void> {
-    return this.d.almacen.borrar(id);
+  async borrar(id: string): Promise<void> {
+    await this.d.almacen.borrar(id);
+    // Lo recordado en memoria de sus documentos se va con ella (en disco nunca estuvo).
+    this.documentosPorConversacion.delete(id);
   }
-  borrarTodo(): Promise<void> {
-    return this.d.almacen.borrarTodo();
+  async borrarTodo(): Promise<void> {
+    await this.d.almacen.borrarTodo();
+    this.documentosPorConversacion.clear();
   }
 
   // ---- Aviso de la nube ----
@@ -518,13 +588,16 @@ export class ServicioChat {
       typeof pet.idioma === 'string' && /^[a-z]{2}$/.test(pet.idioma) ? pet.idioma : 'en';
     const texto = typeof pet.texto === 'string' ? pet.texto : '';
     const imagenes = validarImagenes(pet.imagenes);
+    if (pet.documentos !== undefined && !this.d.documentos) throw argumento('documentos');
+    const documentos = this.d.documentos?.tomar(pet.documentos) ?? [];
+    if (regenerar && documentos.length > 0) throw argumento('documentos');
     if (pet.conversacionId !== null && typeof pet.conversacionId !== 'string') {
       throw argumento('conversacionId');
     }
     if (regenerar) {
       if (pet.conversacionId === null) throw argumento('conversacionId');
     } else {
-      if (texto.trim() === '' && imagenes.length === 0) {
+      if (texto.trim() === '' && imagenes.length === 0 && documentos.length === 0) {
         throw new ErrorWolf('chat.mensaje_vacio', 'Escriba un mensaje o adjunte una imagen.');
       }
       if (texto.length > MAX_TEXTO_CHAT) {
@@ -545,11 +618,17 @@ export class ServicioChat {
 
     // La guardia de secretos: sin decisión de la persona, no sale ni se guarda nada.
     let aEnviar = texto;
+    let transformarDocs = (t: string): string => t;
     if (!regenerar) {
-      const hallazgos = buscarSecretos(texto);
+      const hallazgos = [
+        ...buscarSecretos(texto),
+        ...documentos.flatMap((d) => buscarSecretos(d.texto)),
+      ];
       if (hallazgos.length > 0) {
-        if (pet.secretos === 'quitar') aEnviar = quitarSecretos(texto);
-        else if (pet.secretos !== 'enviar') {
+        if (pet.secretos === 'quitar') {
+          aEnviar = quitarSecretos(texto);
+          transformarDocs = quitarSecretos;
+        } else if (pet.secretos !== 'enviar') {
           throw new ErrorWolf(
             'chat.datos_sensibles',
             'El mensaje parece contener una clave o un secreto: decida qué hacer antes de enviarlo.',
@@ -570,6 +649,31 @@ export class ServicioChat {
       await this.exigirNube(intentos);
       if (imagenes.length > 0 && !(await this.todosConVision(intentos))) {
         throw new ErrorWolf('chat.sin_vision', 'Este modelo no admite imágenes.');
+      }
+      // P3b: el presupuesto de documentos es el del más pequeño de la cadena (un local manda).
+      const presupuesto = intentos.some((i) => i.local)
+        ? PRESUPUESTO_DOCUMENTOS_LOCAL
+        : PRESUPUESTO_DOCUMENTOS_NUBE;
+      const preparados = prepararDocumentos(documentos, presupuesto, transformarDocs);
+      const nube = intentos.filter((i) => !i.local);
+      const conDocsPrevios =
+        convId !== null && (this.documentosPorConversacion.get(convId)?.size ?? 0) > 0;
+      // Además del aviso general de la nube, el contenido de un documento exige su confirmación.
+      if (
+        nube.length > 0 &&
+        (preparados.length > 0 || conDocsPrevios) &&
+        pet.documentosNubeOk !== true
+      ) {
+        throw new ErrorWolf(
+          'chat.documentos_sin_confirmar',
+          'Confirme antes que el contenido de los documentos se enviará a la nube.',
+          {
+            proveedores: nube
+              .map((i) => i.nombre)
+              .join(', ')
+              .slice(0, 190),
+          },
+        );
       }
 
       let conv: Conversacion;
@@ -597,7 +701,16 @@ export class ServicioChat {
           rol: 'usuario',
           texto,
           ...(imagenes.length > 0 ? { imagenes: imagenes.length } : {}),
+          ...(preparados.length > 0 ? { documentos: preparados.map((p) => p.meta) } : {}),
         });
+        const nuevo = conv.mensajes[conv.mensajes.length - 1];
+        if (nuevo && preparados.length > 0) {
+          this.recordarDocumentos(
+            conv.id,
+            nuevo.id,
+            preparados.map((p) => p.bloque),
+          );
+        }
       }
       convId = conv.id;
       this.ocupadas.add(conv.id);
@@ -605,7 +718,29 @@ export class ServicioChat {
 
       // El último turno es el que se acaba de escribir (con lo que la persona decidió enviar, que
       // puede traer un secreto que el historial no guarda) y las imágenes, que tampoco se guardan.
-      const previos: MensajeChatIa[] = conv.mensajes.map((m) => ({ rol: m.rol, texto: m.texto }));
+      // Los mensajes con documentos llevan su texto si se recuerda y cabe en el presupuesto (de los
+      // más recientes a los más viejos); si no, una nota con sus nombres.
+      const recordados = this.documentosPorConversacion.get(conv.id);
+      let restanteDocs = presupuesto;
+      let hayDocumentos = false;
+      const textos = new Map<string, string>();
+      for (const m of [...conv.mensajes].reverse()) {
+        if (m.rol !== 'usuario' || !m.documentos?.length) continue;
+        const bloques = recordados?.get(m.id);
+        // Cada bloque lleva además su cabecera y sus marcas (unos cientos de caracteres).
+        const largo = bloques?.reduce((s, b) => s + b.length, 0) ?? 0;
+        if (bloques && largo <= restanteDocs + 600 * bloques.length) {
+          restanteDocs -= largo;
+          hayDocumentos = true;
+          textos.set(m.id, turnoConDocumentos(m.texto, bloques));
+        } else {
+          textos.set(m.id, `${notaDocumentosAnteriores(m.documentos)}\n\n${m.texto}`.trim());
+        }
+      }
+      const previos: MensajeChatIa[] = conv.mensajes.map((m) => ({
+        rol: m.rol,
+        texto: textos.get(m.id) ?? m.texto,
+      }));
       if (!regenerar) previos.pop();
       const historial = prepararHistorial([
         ...previos,
@@ -614,7 +749,10 @@ export class ServicioChat {
           : [
               {
                 rol: 'usuario' as const,
-                texto: aEnviar,
+                texto: turnoConDocumentos(
+                  aEnviar,
+                  preparados.map((p) => p.bloque),
+                ),
                 ...(imagenes.length > 0 ? { imagenes } : {}),
               },
             ]),
@@ -626,6 +764,7 @@ export class ServicioChat {
       // Reintentar con imágenes: la ventana las conserva y las vuelve a mandar.
       if (regenerar && imagenes.length > 0) ultimo.imagenes = imagenes;
 
+      const conDocumentos = hayDocumentos || preparados.length > 0;
       return await this.responder({
         peticion,
         conv,
@@ -634,6 +773,14 @@ export class ServicioChat {
         combo,
         idioma,
         o,
+        ...(conDocumentos
+          ? {
+              contextoTokens: contextoParaDocumentos(
+                historial.reduce((s, m) => s + m.texto.length, 0) + 2000,
+                MAX_TOKENS_CHAT,
+              ),
+            }
+          : {}),
       });
     } finally {
       this.activas--;
@@ -650,6 +797,8 @@ export class ServicioChat {
     combo: ComboIa | null;
     idioma: string;
     o: OpcionesEnviarChat;
+    /** P3b: hay documentos; es también la ventana que se pide a un Ollama local. */
+    contextoTokens?: number;
   }): Promise<ResultadoChat> {
     const { peticion, conv, historial, intentos, combo, o } = a;
     const intervalo = this.d.intervaloFlujoMs ?? INTERVALO_FLUJO_MS;
@@ -709,11 +858,14 @@ export class ServicioChat {
             plazoMs: inactivo,
             ...(this.d.ia.opcionesUso?.('chat') ?? {}),
           }).chat(it.clave, it.modelo, historial, {
-            sistema: instruccion(a.idioma),
+            sistema: instruccion(a.idioma, a.contextoTokens !== undefined),
             maxTokens: MAX_TOKENS_CHAT,
             ...(o.senal ? { senal: o.senal } : {}),
             ...(combo
               ? { plazoInicialMs: Math.max(1000, Math.min(combo.plazoSeg * 1000, restante)) }
+              : {}),
+            ...(a.contextoTokens && it.local && it.proveedor.tipo === 'ollama'
+              ? { contextoTokens: a.contextoTokens }
               : {}),
             alTexto: (t) => {
               marca.primero ??= this.ahora();

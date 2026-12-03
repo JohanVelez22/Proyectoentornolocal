@@ -215,6 +215,26 @@ export const jaExtra: TextosParciales = {
       'voz.ocupado': '別の音声入力を文字起こし中です。終わるまでお待ちください。',
       'telegram.archivo_grande': 'Telegram のファイルが大きすぎます。',
       'chat.sin_confirmar': '続行する前に、ダイアログで操作を確認してください。',
+      'chat.documento_tipo':
+        'この種類のファイルは添付できません。PDF、DOCX、XLSX、テキスト、またはコードを使用してください。',
+      'chat.documento_grande': 'ドキュメントが大きすぎます（最大 {maximo}）。',
+      'chat.documento_invalido': 'ドキュメントが破損しているか、名前が示す種類ではありません。',
+      'chat.documento_peligroso':
+        'ドキュメントが改ざんされているようです（ZIP 爆弾または許可されていない内容）。開きませんでした。',
+      'chat.documento_cifrado':
+        'PDF はパスワードで保護されています。保護を解除してから、もう一度添付してください。',
+      'chat.documento_complejo':
+        'ドキュメントが大きすぎるか複雑すぎて読み取れません。一部だけでお試しください。',
+      'chat.documento_vacio':
+        'ドキュメントに読み取れるテキストがありません。スキャンの場合は、ツールの「画像からテキスト」をご利用ください。',
+      'chat.documento_ocupado':
+        '別のドキュメントの読み取りまたは変換が進行中です。しばらくお待ちください。',
+      'chat.documento_caducado':
+        'ドキュメントの準備が切れました。削除して、もう一度添付してください。',
+      'chat.demasiados_documentos':
+        'ドキュメントが多すぎます。1 件のメッセージにつき最大 {maximo} 件です。',
+      'chat.documentos_sin_confirmar':
+        'ドキュメントの内容が {proveedores} に送信されることを先に確認してください。',
       'telegram.token_invalido':
         'このテキストは Telegram のトークンに見えません。123456789:AAH… のような形式です（@BotFather が発行します）。',
       'telegram.token_rechazado':
@@ -6856,5 +6876,30 @@ export const jaExtra: TextosParciales = {
       vacio: 'はじめてですか？数分で環境を整えましょう。',
       vacioBoton: '環境を設定する',
     },
+  },
+  adjuntos: {
+    adjuntar: '画像またはドキュメントを添付',
+    adjuntarDocumentos: 'ドキュメントを添付（このモデルは画像に対応していません）',
+    leyendo: 'ドキュメントを読み取り中…',
+    quitar: '削除',
+    paginasUsadas: '全 {total} ページのうち最初の {n} ページを使用しました',
+    caracteresUsados: '最初の {n} 文字を使用しました',
+    maximo: '1 件のメッセージにつき最大 {n} 件のドキュメントを添付できます。',
+    tipoNoAdmitido:
+      '「{nombre}」は添付できません。PDF、DOCX、XLSX、テキスト、またはコードを使用してください。',
+    grande: '「{nombre}」は大きすぎます（最大 {tamano}）。',
+    ayuda:
+      'ドキュメント: PDF、DOCX、XLSX、テキスト、コード（最大 {n} 件）。このコンピューター上で読み取ります。',
+    soltar: '画像やドキュメントをここにドロップしてください',
+    enviados: '添付ドキュメント',
+    nubeTitulo: 'ドキュメントをクラウドに送信',
+    nubeUno: '「{nombre}」の内容が {proveedor} に送信されます。',
+    nubeVarios: '次のドキュメントの内容が {proveedor} に送信されます:',
+    nubeNota:
+      'テキストはこのコンピューター上で抽出されました。プロバイダーはそれを受け取り、独自の条件に従って処理します。',
+    recordar: 'この会話では選択を記憶する',
+    enviar: '送信',
+    cancelar: 'キャンセル',
+    preguntaDocumento: 'このドキュメントを要約してください。',
   },
 };

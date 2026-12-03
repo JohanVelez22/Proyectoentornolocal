@@ -222,6 +222,26 @@ export const nlExtra: TextosParciales = {
       'voz.ocupado': 'Er wordt al een dictaat uitgeschreven: wacht tot het klaar is.',
       'telegram.archivo_grande': 'Het Telegram-bestand is te groot.',
       'chat.sin_confirmar': 'Bevestig de actie in het dialoogvenster voordat u verdergaat.',
+      'chat.documento_tipo':
+        'Dit bestandstype kan niet worden bijgevoegd: gebruik PDF, DOCX, XLSX, tekst of code.',
+      'chat.documento_grande': 'Het document is te groot (maximaal {maximo}).',
+      'chat.documento_invalido':
+        'Het document is beschadigd of niet van het type dat de naam aangeeft.',
+      'chat.documento_peligroso':
+        'Het document lijkt gemanipuleerd (een ZIP-bom of niet-toegestane inhoud) en is niet geopend.',
+      'chat.documento_cifrado':
+        'De PDF is met een wachtwoord beveiligd: verwijder de beveiliging en voeg hem opnieuw bij.',
+      'chat.documento_complejo':
+        'Het document is te groot of te complex om te lezen: probeer het met een deel.',
+      'chat.documento_vacio':
+        'Het document bevat geen leesbare tekst. Is het een scan, gebruik dan „Afbeelding naar tekst” onder Hulpmiddelen.',
+      'chat.documento_ocupado':
+        'Er wordt een ander document gelezen of een conversie uitgevoerd: wacht u even.',
+      'chat.documento_caducado':
+        'Het document is niet meer gereed: verwijder het en voeg het opnieuw bij.',
+      'chat.demasiados_documentos': 'Te veel documenten: maximaal {maximo} per bericht.',
+      'chat.documentos_sin_confirmar':
+        'Bevestig eerst dat de inhoud van de documenten naar {proveedores} wordt verzonden.',
       'telegram.token_invalido':
         'Die tekst lijkt niet op een Telegram-token. Het moet er zo uitzien: 123456789:AAH… (van @BotFather).',
       'telegram.token_rechazado':
@@ -6994,5 +7014,29 @@ export const nlExtra: TextosParciales = {
       vacio: 'Eerste keer? Richt uw omgeving in een paar minuten in.',
       vacioBoton: 'Mijn omgeving inrichten',
     },
+  },
+  adjuntos: {
+    adjuntar: 'Afbeeldingen of documenten bijvoegen',
+    adjuntarDocumentos: 'Documenten bijvoegen (dit model accepteert geen afbeeldingen)',
+    leyendo: 'Document wordt gelezen…',
+    quitar: 'Verwijderen',
+    paginasUsadas: 'De eerste {n} van {total} pagina’s zijn gebruikt',
+    caracteresUsados: 'De eerste {n} tekens zijn gebruikt',
+    maximo: 'U kunt maximaal {n} documenten per bericht bijvoegen.',
+    tipoNoAdmitido:
+      '„{nombre}” kan niet worden bijgevoegd: gebruik PDF, DOCX, XLSX, tekst of code.',
+    grande: '„{nombre}” is te groot: maximaal {tamano}.',
+    ayuda: 'Documenten: PDF, DOCX, XLSX, tekst of code (maximaal {n}), gelezen op deze computer.',
+    soltar: 'Zet uw afbeeldingen of documenten hier neer',
+    enviados: 'Bijgevoegde documenten',
+    nubeTitulo: 'Documenten naar de cloud sturen',
+    nubeUno: 'De inhoud van „{nombre}” wordt naar {proveedor} verzonden.',
+    nubeVarios: 'De inhoud van deze documenten wordt naar {proveedor} verzonden:',
+    nubeNota:
+      'De tekst is op deze computer geëxtraheerd. De aanbieder ontvangt hem en verwerkt hem volgens zijn eigen voorwaarden.',
+    recordar: 'Mijn keuze in dit gesprek onthouden',
+    enviar: 'Verzenden',
+    cancelar: 'Annuleren',
+    preguntaDocumento: 'Vat dit document samen.',
   },
 };

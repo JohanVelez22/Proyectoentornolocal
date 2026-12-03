@@ -281,6 +281,24 @@ export const es = {
       'voz.ocupado': 'Ya se está transcribiendo un dictado: espere a que termine.',
       'telegram.archivo_grande': 'El archivo de Telegram es demasiado grande.',
       'chat.sin_confirmar': 'Confirme la acción en el diálogo antes de continuar.',
+      'chat.documento_tipo':
+        'Ese tipo de archivo no se puede adjuntar: use PDF, DOCX, XLSX, texto o código.',
+      'chat.documento_grande': 'El documento pesa demasiado (hasta {maximo}).',
+      'chat.documento_invalido': 'El documento está dañado o no es del tipo que indica su nombre.',
+      'chat.documento_peligroso':
+        'El documento parece manipulado (un ZIP bomba o contenido no permitido) y no se abrió.',
+      'chat.documento_cifrado':
+        'El PDF está protegido con contraseña: quite la protección y adjúntelo de nuevo.',
+      'chat.documento_complejo':
+        'El documento es demasiado grande o complejo para leerlo: pruebe con una parte.',
+      'chat.documento_vacio':
+        'El documento no tiene texto que se pueda leer. Si es un escaneo, use «Imagen a texto» en Herramientas.',
+      'chat.documento_ocupado':
+        'Se está leyendo otro documento o haciendo una conversión: espere un momento.',
+      'chat.documento_caducado': 'El documento ya no está preparado: quítelo y adjúntelo otra vez.',
+      'chat.demasiados_documentos': 'Hay demasiados documentos: hasta {maximo} por mensaje.',
+      'chat.documentos_sin_confirmar':
+        'Confirme antes que el contenido de los documentos se enviará a {proveedores}.',
       'telegram.token_invalido':
         'Ese texto no parece un token de Telegram. Debe verse así: 123456789:AAH… (lo entrega @BotFather).',
       'telegram.token_rechazado':
@@ -12031,6 +12049,29 @@ export const es = {
     ui: piezasTerminalEs.ui,
     piezas: piezasTerminalEs.piezas,
     integraciones: piezasTerminalEs.integraciones,
+  },
+  adjuntos: {
+    adjuntar: 'Adjuntar imágenes o documentos',
+    adjuntarDocumentos: 'Adjuntar documentos (este modelo no admite imágenes)',
+    leyendo: 'Leyendo el documento…',
+    quitar: 'Quitar',
+    paginasUsadas: 'Se usaron las primeras {n} de {total} páginas',
+    caracteresUsados: 'Se usaron los primeros {n} caracteres',
+    maximo: 'Puede adjuntar hasta {n} documentos por mensaje.',
+    tipoNoAdmitido: '«{nombre}» no se puede adjuntar: use PDF, DOCX, XLSX, texto o código.',
+    grande: '«{nombre}» pesa demasiado: hasta {tamano}.',
+    ayuda: 'Documentos: PDF, DOCX, XLSX, texto o código (hasta {n}), leídos en este equipo.',
+    soltar: 'Suelte aquí sus imágenes o documentos',
+    enviados: 'Documentos adjuntos',
+    nubeTitulo: 'Enviar documentos a la nube',
+    nubeUno: 'El contenido de «{nombre}» se enviará a {proveedor}.',
+    nubeVarios: 'El contenido de estos documentos se enviará a {proveedor}:',
+    nubeNota:
+      'El texto se extrajo en este equipo. El proveedor lo recibirá y lo tratará según sus propias condiciones.',
+    recordar: 'Recordar mi decisión en esta conversación',
+    enviar: 'Enviar',
+    cancelar: 'Cancelar',
+    preguntaDocumento: 'Resume este documento.',
   },
   topologia: topologiaEs,
 };

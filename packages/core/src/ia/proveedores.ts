@@ -349,6 +349,11 @@ export interface OpcionesChatIa {
   alTexto?: (trozo: string) => void;
   /** Espera hasta el primer dato; después manda el plazo del cliente (entre un trozo y el siguiente). */
   plazoInicialMs?: number;
+  /**
+   * P3b: ventana de contexto (tokens) que se pide a un Ollama cuando el mensaje lleva documentos
+   * (`num_ctx`); los demás proveedores la ignoran (su ventana la fija el servicio o el modelo).
+   */
+  contextoTokens?: number;
 }
 
 export interface ClienteIa {
@@ -362,7 +367,7 @@ export interface ClienteIa {
     clave: string | null,
     modelo: string,
     texto: string,
-    o?: { maxTokens?: number; senal?: AbortSignal; sistema?: string },
+    o?: { maxTokens?: number; senal?: AbortSignal; sistema?: string; contextoTokens?: number },
   ): Promise<RespuestaMensajeIa>;
   /**
    * Una conversación completa (G3c): los turnos anteriores, imágenes si el modelo las admite y la

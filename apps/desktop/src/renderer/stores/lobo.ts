@@ -1,7 +1,7 @@
 import { defineStore } from 'pinia';
 import { computed, ref } from 'vue';
 import type { EstadoLobo, FuenteLobo, RutaLobo } from '../../shared/api';
-import { MAX_IMAGENES_CHAT } from '@pel/core';
+import { MAX_IMAGENES_CHAT, PRESUPUESTO_DOCUMENTOS_LOBO, type DocumentoMensaje } from '@pel/core';
 import { api } from '../api';
 import { mensajeDeError } from '../utilidades/errores';
 import {
@@ -9,6 +9,15 @@ import {
   type ImagenAdjunta,
   type MotivoImagen,
 } from '../utilidades/imagenesAdjuntas';
+import {
+  extraerDocumento,
+  MAX_DOCUMENTOS_CHAT,
+  nuevoAdjunto,
+  recortesDe,
+  revisarAntesDeLeer,
+  type DocumentoAdjunto,
+} from '../utilidades/documentosAdjuntos';
+import { textos } from '../i18n';
 import {
   cargarSeleccion,
   guardarSeleccion,
@@ -41,6 +50,8 @@ export interface MensajeLobo {
   enmascarado?: boolean;
   /** G4: miniaturas de las imágenes que llevaba la pregunta (solo en memoria; nunca se guardan). */
   miniaturas?: string[];
+  /** P3b: documentos que llevaba la pregunta (nombre, tipo, tamaño y cuánto se usó). */
+  documentos?: DocumentoMensaje[];
 }
 
 /**
@@ -93,8 +104,26 @@ export const useLobo = defineStore('lobo', () => {
   const imagenes = ref<ImagenAdjunta[]>([]);
   /** Hay imágenes y el modelo elegido no las acepta: se avisa y no se envía. */
   const imagenesSinVision = computed(() => imagenes.value.length > 0 && !admiteImagenes.value);
+  /** P3b: documentos adjuntos (leyéndose o ya leídos en el proceso aislado). */
+  const documentos = ref<DocumentoAdjunto[]>([]);
+  const leyendoDocumentos = computed(() => documentos.value.some((d) => d.doc === null));
+  /** Cuánto se usará de cada documento (Zen-Pas tiene un presupuesto propio, más corto). */
+  const recortesDocumentos = computed(() =>
+    recortesDe(documentos.value, PRESUPUESTO_DOCUMENTOS_LOBO),
+  );
+  /** Confirmación pendiente de los documentos hacia la nube (con la pregunta que espera). */
+  const documentosNube = ref<{ nombres: string[]; proveedor: string } | null>(null);
+  /** La persona pidió recordar esa confirmación en esta conversación (hasta limpiarla). */
+  const documentosNubeRecordado = ref(false);
+  let preguntaPendiente: { texto: string; idioma: string; porDefecto: string } | null = null;
+  let colaDocumentos: Promise<unknown> = Promise.resolve();
+
   const puedeEnviar = computed(
-    () => !cargando.value && (!saleDelEquipo.value || aceptoNube.value) && !imagenesSinVision.value,
+    () =>
+      !cargando.value &&
+      (!saleDelEquipo.value || aceptoNube.value) &&
+      !imagenesSinVision.value &&
+      !leyendoDocumentos.value,
   );
 
   async function cargarEstado(): Promise<void> {
@@ -115,8 +144,11 @@ export const useLobo = defineStore('lobo', () => {
 
   function elegirSeleccion(s: SeleccionModeloIa): void {
     const cambia = JSON.stringify(s) !== JSON.stringify(seleccion.value);
-    // Cambiar de modelo o de proveedor pide aceptar otra vez el aviso de la nube.
-    if (cambia) aceptoNube.value = false;
+    // Cambiar de modelo o de proveedor pide aceptar otra vez el aviso de la nube (y el de los documentos).
+    if (cambia) {
+      aceptoNube.value = false;
+      documentosNubeRecordado.value = false;
+    }
     seleccion.value = s;
     guardarSeleccion(almacenLocal(), s);
   }
@@ -140,6 +172,56 @@ export const useLobo = defineStore('lobo', () => {
     imagenes.value = imagenes.value.filter((_, j) => j !== i);
   }
 
+  /** P3b: adjunta un documento (tipo y tamaño antes de leerlo; el texto, en el proceso aislado). */
+  async function adjuntarDocumento(archivo: File): Promise<string | null> {
+    if (documentos.value.length >= MAX_DOCUMENTOS_CHAT) {
+      return textos.adjuntos.maximo.replace('{n}', String(MAX_DOCUMENTOS_CHAT));
+    }
+    const aviso = revisarAntesDeLeer(archivo);
+    if (aviso) return aviso;
+    const nuevo = nuevoAdjunto(archivo);
+    documentos.value = [...documentos.value, nuevo];
+    const turno = colaDocumentos.then(() => extraerDocumento(archivo));
+    colaDocumentos = turno.catch(() => undefined);
+    const r = await turno;
+    const sigue = documentos.value.some((d) => d.clave === nuevo.clave);
+    if (!r.ok) {
+      documentos.value = documentos.value.filter((d) => d.clave !== nuevo.clave);
+      return sigue ? r.motivo : null;
+    }
+    if (!sigue) {
+      void api()
+        .chat.olvidarDocumento(r.doc.id)
+        .catch(() => undefined);
+      return null;
+    }
+    documentos.value = documentos.value.map((d) =>
+      d.clave === nuevo.clave ? { ...d, doc: r.doc, nombre: r.doc.nombre } : d,
+    );
+    return null;
+  }
+
+  function quitarDocumento(i: number): void {
+    const d = documentos.value[i];
+    if (!d) return;
+    if (d.doc) {
+      void api()
+        .chat.olvidarDocumento(d.doc.id)
+        .catch(() => undefined);
+    }
+    documentos.value = documentos.value.filter((_, j) => j !== i);
+  }
+
+  /** La persona confirmó (o no) que el contenido de los documentos sale hacia la nube. */
+  async function resolverDocumentosNube(acepta: boolean, recordar: boolean): Promise<void> {
+    const p = preguntaPendiente;
+    documentosNube.value = null;
+    preguntaPendiente = null;
+    if (!p || !acepta) return;
+    if (recordar) documentosNubeRecordado.value = true;
+    await preguntar(p.texto, p.idioma, p.porDefecto, true);
+  }
+
   function agregar(m: Omit<MensajeLobo, 'id'>): void {
     mensajes.value = [...mensajes.value, { ...m, id: siguiente++ }].slice(-MAX_MENSAJES_LOBO);
   }
@@ -148,18 +230,47 @@ export const useLobo = defineStore('lobo', () => {
    * Envía la pregunta con las imágenes adjuntas. Sin texto pero con imágenes se usa `porDefecto`
    * («¿Qué muestra esta imagen?» en el idioma de la interfaz).
    */
-  async function preguntar(texto: string, idioma: string, porDefecto = ''): Promise<void> {
+  async function preguntar(
+    texto: string,
+    idioma: string,
+    porDefecto = '',
+    documentosConfirmados = false,
+  ): Promise<boolean> {
     const adjuntas = imagenes.value;
-    const pregunta = texto.trim() || (adjuntas.length > 0 ? porDefecto.trim() : '');
-    if (!pregunta || !puedeEnviar.value) return;
+    const docs = documentos.value.filter((d) => d.doc !== null);
+    const pregunta =
+      texto.trim() || (adjuntas.length > 0 || docs.length > 0 ? porDefecto.trim() : '');
+    if (!pregunta || !puedeEnviar.value) return false;
+    // P3b: hacia la nube, el contenido de los documentos pide su propia confirmación.
+    const confirmar = saleDelEquipo.value && docs.length > 0;
+    if (confirmar && !documentosConfirmados && !documentosNubeRecordado.value) {
+      preguntaPendiente = { texto, idioma, porDefecto };
+      documentosNube.value = {
+        nombres: docs.map((d) => d.nombre),
+        proveedor: proveedorElegido.value?.nombre ?? '',
+      };
+      return false;
+    }
+    const recortes = recortesDe(docs, PRESUPUESTO_DOCUMENTOS_LOBO);
     const id = crypto.randomUUID();
     enCurso = id;
     cargando.value = true;
     imagenes.value = [];
+    documentos.value = [];
     agregar({
       rol: 'usuario',
       texto: pregunta,
       ...(adjuntas.length > 0 ? { miniaturas: adjuntas.map((i) => i.vista) } : {}),
+      ...(docs.length > 0
+        ? {
+            documentos: docs.map((d, i) => ({
+              nombre: d.nombre,
+              tipo: d.tipo,
+              bytes: d.bytes,
+              ...(recortes[i] ? { recorte: recortes[i] } : {}),
+            })),
+          }
+        : {}),
     });
     try {
       const r = await api().lobo.preguntar({
@@ -174,8 +285,10 @@ export const useLobo = defineStore('lobo', () => {
         ...(adjuntas.length > 0
           ? { imagenes: adjuntas.map((i) => ({ tipo: i.tipo, base64: i.base64 })) }
           : {}),
+        ...(docs.length > 0 ? { documentos: docs.map((d) => d.doc!.id) } : {}),
+        ...(confirmar ? { confirmadoDocumentos: true as const } : {}),
       });
-      if (canceladas.has(id)) return;
+      if (canceladas.has(id)) return true;
       if (r.estado === 'rechazada') {
         agregar({ rol: 'lobo', texto: '', rechazada: true });
       } else if (r.estado === 'fija' && r.fija) {
@@ -198,7 +311,14 @@ export const useLobo = defineStore('lobo', () => {
         enCurso = null;
         cargando.value = false;
       }
+      // El texto de los documentos ya se usó: el proceso principal lo olvida.
+      for (const d of docs) {
+        void api()
+          .chat.olvidarDocumento(d.doc!.id)
+          .catch(() => undefined);
+      }
     }
+    return true;
   }
 
   async function cancelar(): Promise<void> {
@@ -217,6 +337,15 @@ export const useLobo = defineStore('lobo', () => {
   function limpiar(): void {
     mensajes.value = [];
     imagenes.value = [];
+    for (const d of documentos.value) {
+      if (d.doc) {
+        void api()
+          .chat.olvidarDocumento(d.doc.id)
+          .catch(() => undefined);
+      }
+    }
+    documentos.value = [];
+    documentosNubeRecordado.value = false;
     canceladas = new Set();
   }
 
@@ -238,6 +367,13 @@ export const useLobo = defineStore('lobo', () => {
     imagenesSinVision,
     adjuntar,
     quitarImagen,
+    documentos,
+    leyendoDocumentos,
+    recortesDocumentos,
+    documentosNube,
+    adjuntarDocumento,
+    quitarDocumento,
+    resolverDocumentosNube,
     cargarEstado,
     elegirProveedor,
     elegirSeleccion,

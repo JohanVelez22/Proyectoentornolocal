@@ -18,10 +18,13 @@ const CANALES = [
   'chat.aceptarNube',
   'chat.revocarNube',
   'chat.exportar',
+  'chat.extraerDocumento',
+  'chat.olvidarDocumento',
 ];
 const CLAVE = 'sk-clave-de-la-nube-CENTINELA-0123456789';
 const ID = 'a1b2c3d4-e5f6-4789-8abc-0123456789ab';
 const CONV = 'c-0123456789abcdef';
+const DOC = 'd-0123456789abcdef01234567';
 
 interface Resultado {
   ok: boolean;
@@ -60,6 +63,8 @@ function montar(
     enviar: vi.fn(enviar),
     aceptarNube: vi.fn(async () => undefined),
     revocarNube: vi.fn(async () => undefined),
+    extraerDocumento: vi.fn(async (nombre: string) => ({ id: DOC, nombre })),
+    olvidarDocumento: vi.fn(),
     exportarMarkdown: vi.fn(async () => ({
       nombre: 'Mi-chat-2026-11-30.md',
       contenido: '# Mi chat\n',
@@ -378,5 +383,51 @@ describe('IPC del Chat (G3c)', () => {
     expect((await llamar('chat.exportar', CONV, { ...et, con: 'a\nb' })).ok).toBe(false);
     expect((await llamar('chat.exportar', '../x', et)).ok).toBe(false);
     expect(chat.exportarMarkdown).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('IPC del Chat: documentos adjuntos (P3b)', () => {
+  it('extraer: nombre y bytes validados ANTES de llegar al núcleo (tamaño incluido)', async () => {
+    const { chat, llamar } = montar();
+    const ok = await llamar('chat.extraerDocumento', 'informe.pdf', new Uint8Array([1, 2, 3]));
+    expect(ok.ok).toBe(true);
+    expect(chat.extraerDocumento).toHaveBeenCalledTimes(1);
+    for (const [nombre, datos] of [
+      ['a.pdf', 'no son bytes'],
+      ['a.pdf', [1, 2, 3]],
+      ['', new Uint8Array(1)],
+      ['x'.repeat(1001), new Uint8Array(1)],
+      ['a\u0000.pdf', new Uint8Array(1)],
+      ['enorme.pdf', new Uint8Array(20 * 1024 * 1024 + 1)],
+    ] as const) {
+      const r = await llamar('chat.extraerDocumento', nombre, datos);
+      expect(r.ok).toBe(false);
+      expect(r.error?.codigo).toBe('chat.argumento_invalido');
+    }
+    expect(chat.extraerDocumento).toHaveBeenCalledTimes(1);
+  });
+
+  it('enviar y revisar: solo ids de documento bien formados, sin repetir y pocos', async () => {
+    const { chat, llamar } = montar();
+    const r = await llamar('chat.enviar', { ...PET, documentos: [DOC], documentosNubeOk: true });
+    expect(r.ok).toBe(true);
+    expect(chat.enviar.mock.calls[0]![0]).toMatchObject({
+      documentos: [DOC],
+      documentosNubeOk: true,
+    });
+    for (const documentos of [
+      ['../../etc/passwd'],
+      [DOC, DOC],
+      Array.from({ length: 6 }, (_, i) => `d-${String(i).padStart(24, '0')}`),
+      'd-0123',
+    ]) {
+      expect(
+        (await llamar('chat.enviar', { ...PET, id: crypto.randomUUID(), documentos })).ok,
+      ).toBe(false);
+      expect((await llamar('chat.revisar', 'hola', documentos)).ok).toBe(false);
+    }
+    expect((await llamar('chat.enviar', { ...PET, documentosNubeOk: 'si' })).ok).toBe(false);
+    await llamar('chat.revisar', 'hola', [DOC]);
+    expect(chat.revisar).toHaveBeenLastCalledWith('hola', [DOC]);
   });
 });

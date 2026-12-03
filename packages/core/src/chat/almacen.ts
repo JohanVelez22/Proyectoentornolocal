@@ -15,6 +15,11 @@ import { z } from 'zod';
 import { ErrorWolf } from '../errores';
 import { escribirAtomico } from '../sitios/urlbase';
 import { quitarSecretos } from './guardia';
+import {
+  MAX_DOCUMENTOS_CHAT,
+  type RecorteDocumento,
+  type TipoDocumentoChat,
+} from './limitesDocumentos';
 
 export const MAX_CONVERSACIONES = 200;
 export const MAX_MENSAJES_CONVERSACION = 500;
@@ -22,6 +27,8 @@ export const MAX_TEXTO_MENSAJE = 100_000;
 export const MAX_TITULO = 80;
 export const MAX_BYTES_CHAT = 20 * 1024 * 1024;
 const MAX_TITULO_AUTO = 60;
+/** Nombre de un documento adjunto tal como se guarda. */
+export const MAX_NOMBRE_DOCUMENTO = 255;
 const MAX_NUBE = 100;
 
 const ID_CONVERSACION = /^c-[0-9a-f]{16}$/;
@@ -38,6 +45,31 @@ const MensajeSchema = z.object({
   incompleta: z.boolean().optional(),
   cortada: z.boolean().optional(),
   imagenes: z.number().int().min(0).max(16).optional(),
+  /** P3b: qué documentos llevaba (nombre, tipo, tamaño y cuánto se usó); nunca su texto. */
+  documentos: z
+    .array(
+      z.object({
+        nombre: z.string().max(MAX_NOMBRE_DOCUMENTO),
+        tipo: z.enum(['pdf', 'docx', 'xlsx', 'texto']),
+        bytes: z.number().int().nonnegative(),
+        recorte: z
+          .union([
+            z.object({
+              por: z.literal('paginas'),
+              usadas: z.number().int().nonnegative(),
+              total: z.number().int().nonnegative(),
+            }),
+            z.object({
+              por: z.literal('caracteres'),
+              usados: z.number().int().nonnegative(),
+              total: z.number().int().nonnegative(),
+            }),
+          ])
+          .optional(),
+      }),
+    )
+    .max(MAX_DOCUMENTOS_CHAT)
+    .optional(),
   tokens: z
     .object({
       entrada: z.number().finite().nonnegative(),
@@ -93,7 +125,34 @@ export interface NuevoMensaje {
   incompleta?: boolean;
   cortada?: boolean;
   imagenes?: number;
+  documentos?: DocumentoMensaje[];
   tokens?: { entrada: number; salida: number };
+}
+
+/** Un documento que llevaba un mensaje (P3b): lo que se ve en la conversación, sin su texto. */
+export interface DocumentoMensaje {
+  nombre: string;
+  tipo: TipoDocumentoChat;
+  bytes: number;
+  recorte?: RecorteDocumento;
+}
+
+/** Nombre de documento apto para guardar y mostrar: una línea, sin controles ni rutas, acotado. */
+export function nombreDocumentoSeguro(nombre: string): string {
+  const base =
+    String(nombre ?? '')
+      .split(/[\\/]/)
+      .pop() ?? '';
+  let r = '';
+  for (const ch of base) {
+    const c = ch.charCodeAt(0);
+    // Controles, y los que cambian el sentido del texto (un «exe.pdf» que se lee al revés).
+    const bidi = (c >= 0x202a && c <= 0x202e) || (c >= 0x2066 && c <= 0x2069) || c === 0x200f;
+    if (c < 0x20 || c === 0x7f || (c >= 0x80 && c < 0xa0) || bidi) continue;
+    r += ch;
+  }
+  r = r.replace(/\s+/g, ' ').trim();
+  return (r === '' ? 'documento' : r).slice(0, MAX_NOMBRE_DOCUMENTO);
 }
 
 export interface DepsAlmacenChat {
@@ -333,6 +392,19 @@ export class AlmacenChat {
         ...(m.incompleta ? { incompleta: true } : {}),
         ...(m.cortada ? { cortada: true } : {}),
         ...(m.imagenes ? { imagenes: Math.min(16, Math.max(0, Math.floor(m.imagenes))) } : {}),
+        ...(m.documentos?.length
+          ? {
+              documentos: m.documentos.slice(0, MAX_DOCUMENTOS_CHAT).map((x) => ({
+                nombre: quitarSecretos(nombreDocumentoSeguro(x.nombre)).slice(
+                  0,
+                  MAX_NOMBRE_DOCUMENTO,
+                ),
+                tipo: x.tipo,
+                bytes: Math.max(0, Math.floor(x.bytes)),
+                ...(x.recorte ? { recorte: { ...x.recorte } } : {}),
+              })),
+            }
+          : {}),
         ...(m.tokens ? { tokens: m.tokens } : {}),
       };
       c.mensajes.push(msg);

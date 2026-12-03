@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { COLORES_PANEL_TEMA } from '../utilidades/coloresPanel';
 import {
+  AttachOutline,
   ChatbubblesOutline,
   CloudOutline,
   DownloadOutline,
-  ImageOutline,
   ArrowUp,
   Stop,
   ShieldCheckmarkOutline,
@@ -13,7 +13,9 @@ import { NButton, NIcon, NTooltip, useDialog, useMessage } from 'naive-ui';
 import { computed, nextTick, onMounted, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import {
+  ACEPTA_DOCUMENTOS_CHAT,
   MAX_BYTES_ARCHIVO_IMAGEN,
+  MAX_DOCUMENTOS_CHAT,
   MAX_IMAGENES_CHAT,
   MAX_PIXELES_IMAGEN,
   MAX_TEXTO_CHAT,
@@ -26,7 +28,10 @@ import { useDictado } from '../stores/dictado';
 import { separarRazonamiento } from '../utilidades/chatMarkdown';
 import { formatearTamano } from '../utilidades/bd';
 import { pareceImagen } from '../utilidades/imagenesAdjuntas';
+import { esDocumento } from '../utilidades/documentosAdjuntos';
 import MiniaturasImagen from './MiniaturasImagen.vue';
+import ChipsDocumento from './chat/ChipsDocumento.vue';
+import DialogoDocumentosNube from './chat/DialogoDocumentosNube.vue';
 import BotonDictado from './BotonDictado.vue';
 import DialogoNubeChat from './chat/DialogoNubeChat.vue';
 import DialogoSecretosChat from './chat/DialogoSecretosChat.vue';
@@ -40,6 +45,7 @@ import SelectorModeloIa from './SelectorModeloIa.vue';
  * secretos, el aviso de la nube y la visión los exige el núcleo; esta pantalla pide las decisiones.
  */
 const t = textos.chat;
+const ta = textos.adjuntos;
 const chat = useChat();
 const router = useRouter();
 const message = useMessage();
@@ -139,7 +145,8 @@ watch(
 const puedeEnviar = computed(
   () =>
     !chat.enCurso &&
-    (chat.borrador.trim() !== '' || chat.imagenes.length > 0) &&
+    !chat.leyendoDocumentos &&
+    (chat.borrador.trim() !== '' || chat.imagenes.length > 0 || chat.documentos.length > 0) &&
     chat.borrador.length <= MAX_TEXTO_CHAT,
 );
 
@@ -160,18 +167,41 @@ function usarSugerencia(texto: string): void {
   enfocar();
 }
 
-// ---- Imágenes ----
+// ---- Imágenes y documentos (P3b) ----
 
 const selectorArchivo = ref<HTMLInputElement | null>(null);
-const textoSinVision = computed(() => t.sinVision);
+/** El mismo botón adjunta imágenes (si el modelo las admite) y documentos. */
+const textoAdjuntar = computed(() => (chat.admiteImagenes ? ta.adjuntar : ta.adjuntarDocumentos));
+const aceptaArchivos = computed(() =>
+  chat.admiteImagenes
+    ? `image/png,image/jpeg,image/webp,image/gif,${ACEPTA_DOCUMENTOS_CHAT}`
+    : ACEPTA_DOCUMENTOS_CHAT,
+);
+/** Un archivo que se puede intentar adjuntar: un documento por su nombre o una imagen. */
+const adjuntable = (f: File): boolean => esDocumento(f) || pareceImagen(f);
 async function adjuntarArchivos(lista: FileList | File[] | null | undefined): Promise<void> {
   if (!lista) return;
+  let avisoVision = false;
+  const documentos: Promise<void>[] = [];
   for (const f of Array.from(lista)) {
-    if (!pareceImagen(f)) continue;
+    if (esDocumento(f)) {
+      // Los documentos se leen de uno en uno en el proceso aislado; aquí no se espera a cada uno.
+      documentos.push(
+        chat.adjuntarDocumento(f).then((aviso) => {
+          if (aviso) message.warning(aviso);
+        }),
+      );
+      continue;
+    }
+    if (!pareceImagen(f)) {
+      message.warning(ta.tipoNoAdmitido.replace('{nombre}', f.name));
+      continue;
+    }
     const motivo = await chat.adjuntar(f);
     if (motivo === 'sinVision') {
-      message.warning(t.sinVision);
-      return;
+      if (!avisoVision) message.warning(t.sinVision);
+      avisoVision = true;
+      continue;
     }
     if (motivo) {
       message.warning(
@@ -186,9 +216,10 @@ async function adjuntarArchivos(lista: FileList | File[] | null | undefined): Pr
           ),
         }[motivo],
       );
-      if (motivo === 'maximo') return;
+      if (motivo === 'maximo') break;
     }
   }
+  await Promise.all(documentos);
 }
 function alElegirArchivo(e: Event): void {
   const el = e.target as HTMLInputElement;
@@ -196,7 +227,7 @@ function alElegirArchivo(e: Event): void {
   el.value = '';
 }
 function alPegar(e: ClipboardEvent): void {
-  const archivos = Array.from(e.clipboardData?.files ?? []).filter(pareceImagen);
+  const archivos = Array.from(e.clipboardData?.files ?? []).filter(adjuntable);
   if (archivos.length === 0) return;
   e.preventDefault();
   void adjuntarArchivos(archivos);
@@ -204,7 +235,7 @@ function alPegar(e: ClipboardEvent): void {
 const arrastrando = ref(false);
 function alSoltar(e: DragEvent): void {
   arrastrando.value = false;
-  const archivos = Array.from(e.dataTransfer?.files ?? []).filter(pareceImagen);
+  const archivos = Array.from(e.dataTransfer?.files ?? []);
   if (archivos.length === 0) return;
   e.preventDefault();
   void adjuntarArchivos(archivos);
@@ -350,6 +381,7 @@ const donde = computed(() => chat.uso.usando);
             :incompleta="m.incompleta"
             :cortada="m.cortada"
             :imagenes="m.imagenes"
+            :documentos="m.documentos"
             :reintentable="m.id === ultimoAsistente && !chat.enCurso"
             :id-lectura="`chat-${m.id}`"
             @reintentar="chat.reintentar()"
@@ -358,6 +390,7 @@ const donde = computed(() => chat.uso.usando);
             v-if="chat.preguntaEnVuelo !== null && vivaVisible"
             rol="usuario"
             :texto="chat.preguntaEnVuelo"
+            :documentos="chat.documentosEnVuelo"
           />
           <MensajeChat
             v-if="chat.enCurso && vivaVisible"
@@ -397,36 +430,56 @@ const donde = computed(() => chat.uso.usando);
         @dragleave="arrastrando = false"
         @drop="alSoltar"
       >
-        <MiniaturasImagen
-          :imagenes="chat.imagenes"
-          :etiqueta-quitar="t.quitarImagen"
-          prefijo="chat"
-          @quitar="chat.quitarImagen"
-        />
+        <p v-if="arrastrando" class="soltar" aria-hidden="true">{{ ta.soltar }}</p>
+        <div
+          v-if="chat.imagenes.length > 0 || chat.documentos.length > 0"
+          class="adjuntos"
+          data-testid="chat-adjuntos-lista"
+        >
+          <MiniaturasImagen
+            :imagenes="chat.imagenes"
+            :etiqueta-quitar="t.quitarImagen"
+            prefijo="chat"
+            @quitar="chat.quitarImagen"
+          />
+          <ChipsDocumento
+            :documentos="
+              chat.documentos.map((d, i) => ({
+                clave: d.clave,
+                nombre: d.nombre,
+                tipo: d.tipo,
+                bytes: d.bytes,
+                leyendo: d.doc === null,
+                recorte: chat.recortesDocumentos[i],
+              }))
+            "
+            quitable
+            prefijo="chat-documentos"
+            @quitar="chat.quitarDocumento"
+          />
+        </div>
 
         <div class="escribir">
-          <NTooltip :disabled="chat.admiteImagenes" placement="top-start">
+          <NTooltip placement="top-start">
             <template #trigger>
-              <span class="adjuntar" :title="chat.admiteImagenes ? t.adjuntar : textoSinVision">
-                <NButton
-                  quaternary
-                  circle
-                  :disabled="!chat.admiteImagenes || chat.enCurso"
-                  :aria-label="chat.admiteImagenes ? t.adjuntar : textoSinVision"
-                  data-testid="chat-adjuntar"
-                  @click="selectorArchivo?.click()"
-                >
-                  <template #icon><NIcon :component="ImageOutline" /></template>
-                </NButton>
-              </span>
+              <NButton
+                quaternary
+                circle
+                :disabled="chat.enCurso"
+                :aria-label="textoAdjuntar"
+                data-testid="chat-adjuntar"
+                @click="selectorArchivo?.click()"
+              >
+                <template #icon><NIcon :component="AttachOutline" /></template>
+              </NButton>
             </template>
-            {{ textoSinVision }}
+            {{ textoAdjuntar }}
           </NTooltip>
           <input
             ref="selectorArchivo"
             type="file"
             class="oculto"
-            accept="image/png,image/jpeg,image/webp,image/gif"
+            :accept="aceptaArchivos"
             multiple
             tabindex="-1"
             data-testid="chat-archivo"
@@ -476,6 +529,7 @@ const donde = computed(() => chat.uso.usando);
               .replace('{n}', String(MAX_IMAGENES_CHAT))
               .replace('{mb}', formatearTamano(MAX_BYTES_ARCHIVO_IMAGEN))
           }}</span>
+          <span>{{ ta.ayuda.replace('{n}', String(MAX_DOCUMENTOS_CHAT)) }}</span>
           <span v-if="chat.borrador.length > MAX_TEXTO_CHAT * 0.9" class="contador">
             {{ chat.borrador.length }} / {{ MAX_TEXTO_CHAT }}
           </span>
@@ -485,6 +539,10 @@ const donde = computed(() => chat.uso.usando);
 
     <DialogoSecretosChat :hallazgos="chat.secretos" @decidir="(d) => chat.resolverSecretos(d)" />
     <DialogoNubeChat :proveedores="chat.avisoNube" @decidir="(a) => chat.resolverNube(a)" />
+    <DialogoDocumentosNube
+      :pendiente="chat.documentosNube"
+      @decidir="(a, r) => chat.resolverDocumentosNube(a, r)"
+    />
   </div>
 </template>
 
@@ -649,9 +707,34 @@ const donde = computed(() => chat.uso.usando);
   border: 1px solid rgba(128, 128, 128, 0.4);
   background: rgba(128, 128, 128, 0.06);
 }
+.compositor {
+  position: relative;
+}
 .compositor:focus-within,
 .compositor.arrastrando {
   border-color: var(--acento);
+}
+.compositor.arrastrando {
+  background: rgba(var(--acento-rgb), 0.08);
+}
+/* Mientras se arrastra: un aviso claro de dónde soltar (no tapa lo escrito: va arriba). */
+.soltar {
+  margin: 0;
+  padding: var(--wc-esp-2) var(--wc-esp-3);
+  border: 1px dashed var(--acento);
+  border-radius: var(--wc-radio-md);
+  color: var(--acento);
+  font-size: var(--wc-texto-sm);
+  text-align: center;
+  pointer-events: none;
+}
+.adjuntos {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--wc-esp-2);
+  max-height: 160px;
+  overflow-y: auto;
 }
 .escribir {
   display: flex;
@@ -685,7 +768,8 @@ const donde = computed(() => chat.uso.usando);
 .ayuda-escribir {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--wc-esp-3);
+  /* Con la ayuda de los documentos ocupa dos líneas: juntas, sin un hueco grande en medio. */
+  gap: var(--wc-esp-1) var(--wc-esp-3);
   margin: 0;
   font-size: var(--wc-texto-xs);
   opacity: 0.75;

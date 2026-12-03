@@ -1,7 +1,12 @@
 <script setup lang="ts">
 import { COLORES_PANEL_TEMA } from '../utilidades/coloresPanel';
-import { ImageOutline } from '@vicons/ionicons5';
-import { MAX_BYTES_ARCHIVO_IMAGEN, MAX_IMAGENES_CHAT, MAX_PIXELES_IMAGEN } from '@pel/core';
+import { AttachOutline } from '@vicons/ionicons5';
+import {
+  ACEPTA_DOCUMENTOS_CHAT,
+  MAX_BYTES_ARCHIVO_IMAGEN,
+  MAX_IMAGENES_CHAT,
+  MAX_PIXELES_IMAGEN,
+} from '@pel/core';
 import { NIcon } from 'naive-ui';
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch, watchEffect } from 'vue';
 import { useRouter } from 'vue-router';
@@ -14,6 +19,7 @@ import { useDictado } from '../stores/dictado';
 import { useLobo, type MensajeLobo } from '../stores/lobo';
 import { renderizarRespuestaLobo } from '../utilidades/loboMarkdown';
 import { pareceImagen, type MotivoImagen } from '../utilidades/imagenesAdjuntas';
+import { esDocumento } from '../utilidades/documentosAdjuntos';
 import {
   anguloReposo,
   apartarLobo,
@@ -35,6 +41,8 @@ import LoboCabeza from './LoboCabeza.vue';
 import MiniaturasImagen from './MiniaturasImagen.vue';
 import BotonDictado from './BotonDictado.vue';
 import BotonLeer from './BotonLeer.vue';
+import ChipsDocumento from './chat/ChipsDocumento.vue';
+import DialogoDocumentosNube from './chat/DialogoDocumentosNube.vue';
 
 /**
  * Lobo (F10): asistente flotante de solo lectura sobre WolfCore Dev. Un botón con la cabeza del
@@ -47,6 +55,7 @@ import BotonLeer from './BotonLeer.vue';
  */
 const t = textos.lobo;
 const tm = textos.multimedia;
+const ta = textos.adjuntos;
 const lobo = useLobo();
 const chat = useChat();
 const router = useRouter();
@@ -500,8 +509,11 @@ function abrirEnChat(id: number): void {
 const selectorImagen = ref<HTMLInputElement | null>(null);
 /** Último aviso de una imagen que no se pudo adjuntar (se ve junto a los botones). */
 const motivoImagen = ref<MotivoImagen | null>(null);
+/** P3b: último aviso de un documento que no se pudo adjuntar. */
+const avisoDocumento = ref('');
 const avisoImagen = computed(() => {
   if (lobo.imagenesSinVision) return tm.imagenesSinVision;
+  if (avisoDocumento.value) return avisoDocumento.value;
   const m = motivoImagen.value;
   if (m === null) return '';
   return {
@@ -513,22 +525,41 @@ const avisoImagen = computed(() => {
     pixeles: tm.imagenPixeles.replace('{mp}', String(MAX_PIXELES_IMAGEN / 1_000_000)),
   }[m];
 });
+/** Un archivo que se puede intentar adjuntar: un documento por su nombre o una imagen. */
+const adjuntable = (f: File): boolean => esDocumento(f) || pareceImagen(f);
 async function adjuntarArchivos(lista: readonly File[]): Promise<void> {
   motivoImagen.value = null;
-  for (const f of lista.filter(pareceImagen)) {
+  avisoDocumento.value = '';
+  const docs: Promise<void>[] = [];
+  for (const f of lista) {
+    if (esDocumento(f)) {
+      docs.push(
+        lobo.adjuntarDocumento(f).then((aviso) => {
+          if (aviso) avisoDocumento.value = aviso;
+        }),
+      );
+      continue;
+    }
+    if (!pareceImagen(f)) {
+      avisoDocumento.value = ta.tipoNoAdmitido.replace('{nombre}', f.name);
+      continue;
+    }
     const motivo = await lobo.adjuntar(f);
     if (motivo) {
       motivoImagen.value = motivo;
-      if (motivo === 'sinVision' || motivo === 'maximo') return;
+      if (motivo === 'maximo') break;
     }
   }
+  await Promise.all(docs);
 }
+/** El mismo botón adjunta imágenes (si el modelo las admite) y documentos. */
+const textoAdjuntar = computed(() => (lobo.admiteImagenes ? ta.adjuntar : ta.adjuntarDocumentos));
+const aceptaArchivos = computed(() =>
+  lobo.admiteImagenes
+    ? `image/png,image/jpeg,image/webp,image/gif,${ACEPTA_DOCUMENTOS_CHAT}`
+    : ACEPTA_DOCUMENTOS_CHAT,
+);
 function pulsarAdjuntar(): void {
-  // Sin visión el botón no abre nada: explica por qué junto a él.
-  if (!lobo.admiteImagenes) {
-    motivoImagen.value = 'sinVision';
-    return;
-  }
   selectorImagen.value?.click();
 }
 function alElegirImagen(e: Event): void {
@@ -537,7 +568,7 @@ function alElegirImagen(e: Event): void {
   el.value = '';
 }
 function alPegar(e: ClipboardEvent): void {
-  const archivos = Array.from(e.clipboardData?.files ?? []).filter(pareceImagen);
+  const archivos = Array.from(e.clipboardData?.files ?? []).filter(adjuntable);
   if (archivos.length === 0) return;
   e.preventDefault();
   void adjuntarArchivos(archivos);
@@ -551,7 +582,7 @@ function alArrastrar(e: DragEvent): void {
 }
 function alSoltarArchivo(e: DragEvent): void {
   arrastrando.value = false;
-  const archivos = Array.from(e.dataTransfer?.files ?? []).filter(pareceImagen);
+  const archivos = Array.from(e.dataTransfer?.files ?? []);
   if (archivos.length === 0) return;
   e.preventDefault();
   void adjuntarArchivos(archivos);
@@ -562,17 +593,30 @@ watch(
   () => (motivoImagen.value = null),
 );
 const puedePreguntar = computed(
-  () => (texto.value.trim() !== '' || lobo.imagenes.length > 0) && lobo.puedeEnviar,
+  () =>
+    (texto.value.trim() !== '' || lobo.imagenes.length > 0 || lobo.documentos.length > 0) &&
+    lobo.puedeEnviar,
 );
 
+/** Sin texto: con documentos se pide un resumen; con imágenes, qué muestran. */
+const porDefecto = (): string =>
+  lobo.documentos.length > 0 ? ta.preguntaDocumento : tm.preguntaImagen;
 async function enviar(): Promise<void> {
   const q = texto.value;
   if (!puedePreguntar.value) return;
-  texto.value = '';
   motivoImagen.value = null;
-  await lobo.preguntar(q, idioma.value, tm.preguntaImagen);
+  avisoDocumento.value = '';
+  // Si espera la confirmación de los documentos, lo escrito se queda en la caja hasta decidir.
+  const enviada = lobo.preguntar(q, idioma.value, porDefecto());
+  if (lobo.documentosNube === null) texto.value = '';
+  await enviada;
   await nextTick();
   entrada.value?.focus();
+}
+async function decidirDocumentosNube(acepta: boolean, recordar: boolean): Promise<void> {
+  // Confirmado: la pregunta sale y la caja queda libre; cancelado: lo escrito sigue ahí.
+  if (acepta) texto.value = '';
+  await lobo.resolverDocumentosNube(acepta, recordar);
 }
 function alTeclaEntrada(e: KeyboardEvent): void {
   // Intro envía; Mayús+Intro hace un salto de línea.
@@ -665,6 +709,13 @@ const html = (s: string): string => renderizarRespuestaLobo(s);
               :alternativo="tm.imagenAdjunta"
               prefijo="lobo-mensaje"
             />
+            <ChipsDocumento
+              v-if="m.documentos?.length"
+              class="documentos-mensaje"
+              :documentos="m.documentos"
+              compacto
+              prefijo="lobo-mensaje-documentos"
+            />
             <p class="texto-usuario">{{ m.texto }}</p>
           </template>
           <p v-else-if="m.rol === 'error'" class="texto-error" role="alert">{{ m.texto }}</p>
@@ -745,12 +796,29 @@ const html = (s: string): string => renderizarRespuestaLobo(s);
         @dragleave="arrastrando = false"
         @drop="alSoltarArchivo"
       >
+        <p v-if="arrastrando" class="soltar" aria-hidden="true">{{ ta.soltar }}</p>
         <MiniaturasImagen
           :imagenes="lobo.imagenes"
           :etiqueta-quitar="tm.quitarImagen"
           :tamano="48"
           prefijo="lobo"
           @quitar="lobo.quitarImagen"
+        />
+        <ChipsDocumento
+          :documentos="
+            lobo.documentos.map((d, i) => ({
+              clave: d.clave,
+              nombre: d.nombre,
+              tipo: d.tipo,
+              bytes: d.bytes,
+              leyendo: d.doc === null,
+              recorte: lobo.recortesDocumentos[i],
+            }))
+          "
+          quitable
+          compacto
+          prefijo="lobo-documentos"
+          @quitar="lobo.quitarDocumento"
         />
         <label class="oculto-visual" for="lobo-pregunta">{{ t.pregunta }}</label>
         <textarea
@@ -771,14 +839,13 @@ const html = (s: string): string => renderizarRespuestaLobo(s);
             <button
               type="button"
               class="icono"
-              :class="{ apagado: !lobo.admiteImagenes }"
               :disabled="lobo.cargando"
-              :aria-label="lobo.admiteImagenes ? tm.adjuntar : tm.sinVision"
-              :title="lobo.admiteImagenes ? tm.adjuntar : tm.sinVision"
+              :aria-label="textoAdjuntar"
+              :title="textoAdjuntar"
               data-testid="lobo-adjuntar"
               @click="pulsarAdjuntar"
             >
-              <NIcon :component="ImageOutline" :size="18" />
+              <NIcon :component="AttachOutline" :size="18" />
             </button>
             <BotonDictado
               origen="zenpas"
@@ -790,7 +857,7 @@ const html = (s: string): string => renderizarRespuestaLobo(s);
               ref="selectorImagen"
               type="file"
               class="oculto-visual"
-              accept="image/png,image/jpeg,image/webp,image/gif"
+              :accept="aceptaArchivos"
               multiple
               tabindex="-1"
               aria-hidden="true"
@@ -834,6 +901,7 @@ const html = (s: string): string => renderizarRespuestaLobo(s);
       </span>
     </button>
     <span id="lobo-ayuda-mover" class="oculto-visual">{{ t.ayudaMover }}</span>
+    <DialogoDocumentosNube :pendiente="lobo.documentosNube" @decidir="decidirDocumentosNube" />
   </div>
 </template>
 
@@ -1132,6 +1200,21 @@ const html = (s: string): string => renderizarRespuestaLobo(s);
   margin: 0;
   font-size: var(--wc-texto-xs);
   color: var(--texto-aviso);
+}
+/* P3b: mientras se arrastra, un aviso claro de dónde soltar. */
+.soltar {
+  margin: 0;
+  padding: var(--wc-esp-1) var(--wc-esp-2);
+  border: 1px dashed var(--acento);
+  border-radius: var(--wc-radio-sm);
+  color: var(--acento);
+  font-size: var(--wc-texto-xs);
+  text-align: center;
+  pointer-events: none;
+}
+.documentos-mensaje {
+  justify-content: flex-end;
+  margin-bottom: var(--wc-esp-1);
 }
 .pie-mensaje {
   display: flex;

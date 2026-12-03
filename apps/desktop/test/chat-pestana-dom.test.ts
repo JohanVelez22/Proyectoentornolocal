@@ -9,6 +9,7 @@ import type {
   EstadoChat,
   EventoChat,
   HallazgoSecreto,
+  DocumentoChat,
   PeticionChat,
   ResultadoChat,
 } from '../src/shared/api';
@@ -79,7 +80,9 @@ interface Opciones {
   revisar?: HallazgoSecreto[];
   obtener?: (id: string) => Conversacion;
   enviar?: (p: PeticionChat) => Promise<ResultadoChat>;
+  extraerDocumento?: (nombre: string, datos: Uint8Array) => Promise<DocumentoChat>;
 }
+let documentosLeidos = 0;
 
 async function montar(o: Opciones = {}) {
   const manejadores: ((e: EventoChat) => void)[] = [];
@@ -118,6 +121,20 @@ async function montar(o: Opciones = {}) {
     }),
     revocarNube: vi.fn(async () => undefined),
     exportar: vi.fn(async () => ({ guardado: true })),
+    extraerDocumento: vi.fn(
+      o.extraerDocumento ??
+        (async (nombre: string, datos: Uint8Array) => ({
+          id: `d-${String(++documentosLeidos).padStart(24, '0')}`,
+          nombre,
+          tipo: nombre.endsWith('.pdf') ? ('pdf' as const) : ('texto' as const),
+          bytes: datos.byteLength,
+          caracteres: nombre.startsWith('largo') ? 500_000 : 100,
+          finPaginas: null,
+          totalPaginas: null,
+          recortadoAlExtraer: false,
+        })),
+    ),
+    olvidarDocumento: vi.fn(async () => undefined),
   };
   const sistema = { copiar: vi.fn(async () => undefined), abrirUrl: vi.fn(async () => undefined) };
   (window as unknown as { entorno: unknown }).entorno = {
@@ -367,13 +384,15 @@ describe('pestaña Chat: imágenes', () => {
     instalarLienzoFalso();
   });
 
-  it('con un modelo sin visión el botón de adjuntar está desactivado y lo explica', async () => {
+  it('con un modelo sin visión el botón sigue activo para documentos y lo explica', async () => {
     const m = await montar();
     const b = m.q<HTMLButtonElement>('[data-testid="chat-adjuntar"]')!;
-    expect(b.disabled).toBe(true);
-    const envoltorio = b.closest('.adjuntar') as HTMLElement;
-    expect(envoltorio.getAttribute('title')).toMatch(/imágenes|images/i);
-    expect(b.getAttribute('aria-label')).toMatch(/visión|vision/i);
+    expect(b.disabled).toBe(false);
+    expect(b.getAttribute('aria-label')).toMatch(/documentos/i);
+    expect(b.getAttribute('aria-label')).toMatch(/no admite imágenes/i);
+    const accept = m.q<HTMLInputElement>('[data-testid="chat-archivo"]')!.accept;
+    expect(accept).toContain('.pdf');
+    expect(accept).not.toContain('image/');
   });
 
   it('con un modelo con visión se puede adjuntar, ver la miniatura, quitarla y enviar', async () => {
@@ -382,9 +401,9 @@ describe('pestaña Chat: imágenes', () => {
     await m.hueco();
     const b = m.q<HTMLButtonElement>('[data-testid="chat-adjuntar"]')!;
     expect(b.disabled).toBe(false);
-    expect(m.q<HTMLInputElement>('[data-testid="chat-archivo"]')!.accept).toBe(
-      'image/png,image/jpeg,image/webp,image/gif',
-    );
+    const accept = m.q<HTMLInputElement>('[data-testid="chat-archivo"]')!.accept;
+    expect(accept.startsWith('image/png,image/jpeg,image/webp,image/gif,')).toBe(true);
+    expect(accept).toContain('.docx');
     expect(await m.chat.adjuntar(png())).toBeNull();
     expect(await m.chat.adjuntar(png())).toBeNull();
     await m.hueco();
@@ -520,5 +539,138 @@ describe('pestaña Chat: conversaciones', () => {
       CONV,
       expect.objectContaining({ usuario: expect.any(String) }),
     );
+  });
+});
+
+describe('pestaña Chat: documentos (P3b)', () => {
+  const archivo = (nombre: string, contenido = 'hola', tipo = 'text/plain'): File =>
+    new File([contenido], nombre, { type: tipo });
+
+  it('adjuntar: ficha con nombre y tamaño, «×» para quitarla (y el núcleo la olvida)', async () => {
+    const m = await montar();
+    expect(await m.chat.adjuntarDocumento(archivo('notas.md', '# hola'))).toBeNull();
+    await m.hueco();
+    const fichas = m.todos('[data-testid="chat-documentos-ficha"]');
+    expect(fichas).toHaveLength(1);
+    expect(fichas[0]!.textContent).toContain('notas.md');
+    expect(fichas[0]!.textContent).toMatch(/6\sB/);
+    m.q<HTMLButtonElement>('[data-testid="chat-documentos-quitar"]')!.click();
+    await m.hueco();
+    expect(m.todos('[data-testid="chat-documentos-ficha"]')).toHaveLength(0);
+    expect(m.chatApi.olvidarDocumento).toHaveBeenCalledTimes(1);
+  });
+
+  it('un tipo no admitido o un archivo enorme se rechaza sin leerlo', async () => {
+    const m = await montar();
+    expect(await m.chat.adjuntarDocumento(archivo('virus.exe', 'MZ'))).toMatch(/virus\.exe/);
+    const enorme = archivo('grande.txt');
+    Object.defineProperty(enorme, 'size', { value: 6 * 1024 * 1024 });
+    expect(await m.chat.adjuntarDocumento(enorme)).toMatch(/grande\.txt/);
+    expect(m.chatApi.extraerDocumento).not.toHaveBeenCalled();
+  });
+
+  it('se arrastra a la caja: los documentos se adjuntan aunque el modelo no tenga visión', async () => {
+    const m = await montar();
+    const e = new Event('drop', { bubbles: true, cancelable: true }) as Event & {
+      dataTransfer: unknown;
+    };
+    e.dataTransfer = { files: [archivo('a.ts', 'const a = 1;'), archivo('b.csv', 'x,y')] };
+    m.q('[data-testid="chat-compositor"]')!.dispatchEvent(e);
+    await vi.waitFor(() => expect(m.chat.documentos.filter((d) => d.doc)).toHaveLength(2));
+  });
+
+  it('enviar lleva los ids (nunca el texto) y el mensaje muestra qué documentos llevaba', async () => {
+    const m = await montar({
+      enviar: async (p) => ({
+        conversacion: {
+          ...conv(CONV, [
+            ['usuario', p.texto],
+            ['asistente', 'Visto'],
+          ]),
+          mensajes: [
+            {
+              id: 'm-0000000000000000',
+              rol: 'usuario',
+              texto: p.texto,
+              creado: 1,
+              documentos: [
+                {
+                  nombre: 'largo.txt',
+                  tipo: 'texto',
+                  bytes: 4,
+                  recorte: { por: 'caracteres', usados: 24000, total: 500000 },
+                },
+              ],
+            },
+            { id: 'm-0000000000000001', rol: 'asistente', texto: 'Visto', creado: 2 },
+          ],
+        },
+        cancelada: false,
+        proveedor: null,
+        modelo: null,
+        huboRespaldo: false,
+      }),
+    });
+    await m.chat.adjuntarDocumento(archivo('largo.txt'));
+    await m.hueco();
+    // Con un modelo local se avisa del recorte antes de enviar.
+    expect(m.q('[data-testid="chat-documentos-recorte"]')?.textContent).toMatch(/primeros/);
+    const t = await m.escribir('resume');
+    await m.intro(t);
+    await m.hueco();
+    const pet = m.chatApi.enviar.mock.calls[0]![0] as PeticionChat;
+    expect(pet.documentos).toEqual([expect.stringMatching(/^d-[0-9]{24}$/)]);
+    expect(pet.documentosNubeOk).toBeUndefined();
+    expect(JSON.stringify(pet)).not.toContain('hola');
+    expect(m.q('[data-testid="mensaje-documentos-ficha"]')?.textContent).toContain('largo.txt');
+    expect(m.q('[data-testid="mensaje-documentos-recorte"]')?.textContent).toMatch(/24/);
+    expect(m.chat.documentos).toHaveLength(0);
+  });
+
+  it('nube: pide confirmar «El contenido de x se enviará a…» y puede recordarlo en la conversación', async () => {
+    const m = await montar({
+      estado: {
+        ...ESTADO,
+        proveedores: ESTADO.proveedores.map((p) => ({ ...p, nubeAceptada: true })),
+      },
+    });
+    m.chat.elegirSeleccion({ tipo: 'proveedor', id: 'openai' });
+    await m.chat.adjuntarDocumento(archivo('informe.pdf', '%PDF-', 'application/pdf'));
+    await m.hueco();
+    const t = await m.escribir('resume');
+    await m.intro(t);
+    await m.hueco();
+    expect(m.chatApi.enviar).not.toHaveBeenCalled();
+    const d = modal('[data-testid="dialogo-documentos-nube"]')!;
+    expect(d.textContent).toContain('El contenido de «informe.pdf» se enviará a OpenAI.');
+    // Cancelar: no sale nada y el documento sigue adjunto.
+    document.body
+      .querySelector<HTMLButtonElement>('[data-testid="documentos-nube-cancelar"]')!
+      .click();
+    await m.hueco();
+    expect(m.chatApi.enviar).not.toHaveBeenCalled();
+    expect(m.chat.documentos).toHaveLength(1);
+    // Ahora sí, recordándolo.
+    await m.intro(t);
+    await m.hueco();
+    await m.chat.resolverDocumentosNube(true, true);
+    await m.hueco();
+    expect((m.chatApi.enviar.mock.calls[0]![0] as PeticionChat).documentosNubeOk).toBe(true);
+    // Otro documento en la misma conversación: ya no pregunta.
+    await m.chat.adjuntarDocumento(archivo('otro.pdf', '%PDF-', 'application/pdf'));
+    await m.hueco();
+    const t2 = await m.escribir('¿y este?');
+    await m.intro(t2);
+    await m.hueco();
+    expect(m.chatApi.enviar).toHaveBeenCalledTimes(2);
+    expect((m.chatApi.enviar.mock.calls[1]![0] as PeticionChat).documentosNubeOk).toBe(true);
+    // Una conversación nueva vuelve a preguntar.
+    m.chat.nueva();
+    await m.chat.adjuntarDocumento(archivo('tercero.pdf', '%PDF-', 'application/pdf'));
+    const t3 = await m.escribir('hola');
+    await m.intro(t3);
+    await m.hueco();
+    expect(m.chatApi.enviar).toHaveBeenCalledTimes(2);
+    expect(modal('[data-testid="dialogo-documentos-nube"]')).not.toBeNull();
   });
 });

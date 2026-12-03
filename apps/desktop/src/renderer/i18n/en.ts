@@ -279,6 +279,24 @@ export const en: Textos = {
       'voz.ocupado': 'A dictation is already being transcribed: wait for it to finish.',
       'telegram.archivo_grande': 'The Telegram file is too large.',
       'chat.sin_confirmar': 'Confirm the action in the dialog before continuing.',
+      'chat.documento_tipo':
+        'That file type cannot be attached: use PDF, DOCX, XLSX, text or code.',
+      'chat.documento_grande': 'The document is too large (up to {maximo}).',
+      'chat.documento_invalido': 'The document is damaged or is not the type its name says.',
+      'chat.documento_peligroso':
+        'The document looks tampered with (a ZIP bomb or disallowed content) and was not opened.',
+      'chat.documento_cifrado':
+        'The PDF is password-protected: remove the protection and attach it again.',
+      'chat.documento_complejo':
+        'The document is too large or complex to read: try with a part of it.',
+      'chat.documento_vacio':
+        'The document has no readable text. If it is a scan, use “Image to text” in Tools.',
+      'chat.documento_ocupado':
+        'Another document is being read or a conversion is running: please wait a moment.',
+      'chat.documento_caducado': 'The document is no longer ready: remove it and attach it again.',
+      'chat.demasiados_documentos': 'There are too many documents: up to {maximo} per message.',
+      'chat.documentos_sin_confirmar':
+        'First confirm that the content of the documents will be sent to {proveedores}.',
       'telegram.token_invalido':
         'That text does not look like a Telegram token. It should look like 123456789:AAH… (given by @BotFather).',
       'telegram.token_rechazado':
@@ -11968,6 +11986,29 @@ export const en: Textos = {
     ui: piezasTerminalEn.ui,
     piezas: piezasTerminalEn.piezas,
     integraciones: piezasTerminalEn.integraciones,
+  },
+  adjuntos: {
+    adjuntar: 'Attach images or documents',
+    adjuntarDocumentos: 'Attach documents (this model does not accept images)',
+    leyendo: 'Reading the document…',
+    quitar: 'Remove',
+    paginasUsadas: 'The first {n} of {total} pages were used',
+    caracteresUsados: 'The first {n} characters were used',
+    maximo: 'You can attach up to {n} documents per message.',
+    tipoNoAdmitido: '“{nombre}” cannot be attached: use PDF, DOCX, XLSX, text or code.',
+    grande: '“{nombre}” is too large: up to {tamano}.',
+    ayuda: 'Documents: PDF, DOCX, XLSX, text or code (up to {n}), read on this computer.',
+    soltar: 'Drop your images or documents here',
+    enviados: 'Attached documents',
+    nubeTitulo: 'Send documents to the cloud',
+    nubeUno: 'The content of “{nombre}” will be sent to {proveedor}.',
+    nubeVarios: 'The content of these documents will be sent to {proveedor}:',
+    nubeNota:
+      'The text was extracted on this computer. The provider will receive it and handle it under its own terms.',
+    recordar: 'Remember my choice in this conversation',
+    enviar: 'Send',
+    cancelar: 'Cancel',
+    preguntaDocumento: 'Summarize this document.',
   },
   topologia: topologiaEn,
 };

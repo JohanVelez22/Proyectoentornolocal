@@ -195,6 +195,8 @@ export * from './chat/guardia';
 export * from './chat/limites';
 export * from './chat/servicio';
 export * from './chat/imagenes';
+export * from './chat/limitesDocumentos';
+export * from './chat/documentos';
 export * from './voz/servicio';
 export * from './ia/transcripcionIa';
 export * from './lobo/asistente';

@@ -290,6 +290,8 @@ import {
   validarRestaurarCopia,
   accesoCompartir,
   recibirCompartir,
+  documentoIpc,
+  idsDocumentosChat,
 } from './validacion';
 
 type MotorBdIpc = ReturnType<typeof motorBd>;
@@ -2016,6 +2018,9 @@ const TABLA: Record<RutaIpc, Manejador> = {
         idioma: p.idioma,
         ...(p.modeloLocal ? { modeloLocal: p.modeloLocal } : {}),
         ...(p.imagenes ? { imagenes: p.imagenes } : {}),
+        // P3b: el texto de los documentos sale del almacén en memoria del Chat, nunca de la ventana.
+        ...(p.documentos ? { documentos: s.chat().documentos?.tomar(p.documentos) ?? [] } : {}),
+        ...(p.confirmadoDocumentos ? { confirmadoDocumentos: true } : {}),
       };
       if (p.proveedorId === null) return await s.lobo().preguntar(pet, null, ctl.signal);
       return await conClaveIa(s, p.proveedorId, (k) => s.lobo().preguntar(pet, k, ctl.signal));
@@ -2028,7 +2033,16 @@ const TABLA: Record<RutaIpc, Manejador> = {
   },
   // ---- Chat libre (G3c): sin contexto del programa; la clave sale del almacén, nunca de la ventana ----
   'chat.estado': (_n, s) => s.chat().estado(),
-  'chat.revisar': (_n, s, texto) => s.chat().revisar(textoChat(texto, MAX_TEXTO_CHAT * 2, 'texto')),
+  'chat.revisar': (_n, s, texto, documentos) =>
+    s.chat().revisar(textoChat(texto, MAX_TEXTO_CHAT * 2, 'texto'), idsDocumentosChat(documentos)),
+  // P3b: el texto se extrae en el proceso de trabajo aislado; a la ventana solo vuelve su id y su resumen.
+  'chat.extraerDocumento': (_n, s, nombre, datos) => {
+    const d = documentoIpc(nombre, datos);
+    return s.chat().extraerDocumento(d.nombre, d.datos);
+  },
+  'chat.olvidarDocumento': (_n, s, id) => {
+    s.chat().olvidarDocumento(id);
+  },
   'chat.conversaciones': (_n, s) => s.chat().conversaciones(),
   'chat.obtener': (_n, s, id) => s.chat().obtener(idConversacionChat(id)),
   'chat.renombrar': (_n, s, id, titulo) =>
