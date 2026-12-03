@@ -768,7 +768,8 @@ const donde = computed(() => chat.uso.usando);
 .ayuda-escribir {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--wc-esp-3);
+  /* Con la ayuda de los documentos ocupa dos líneas: juntas, sin un hueco grande en medio. */
+  gap: var(--wc-esp-1) var(--wc-esp-3);
   margin: 0;
   font-size: var(--wc-texto-xs);
   opacity: 0.75;
