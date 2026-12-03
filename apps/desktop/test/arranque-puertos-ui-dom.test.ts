@@ -247,7 +247,7 @@ describe('Puertos de Nginx y Apache', () => {
     http: number,
     https: number | null,
   ): Promise<HTMLElement> => {
-    const el = montar(DialogoPuertosWeb, {
+    montar(DialogoPuertosWeb, {
       show: true,
       servicio: id,
       nombre: id === 'nginx' ? 'Nginx' : 'Apache',

@@ -49,9 +49,9 @@ export async function escribirAtomico(ruta: string, datos: Uint8Array): Promise<
 }
 
 const sinCaracteresInvalidos = (t: string): string =>
-  // eslint-disable-next-line no-control-regex
-  t
-    .replace(/[<>:"/\\|?*\u0000-\u001f]/g, ' ')
+  [...t]
+    .map((c) => (c.charCodeAt(0) < 32 || '<>:"/\\|?*'.includes(c) ? ' ' : c))
+    .join('')
     .replace(/\s+/g, ' ')
     .trim()
     .slice(0, 80);
