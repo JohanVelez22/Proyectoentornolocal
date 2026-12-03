@@ -1647,12 +1647,9 @@ describe('Nucleo (Etapa B)', () => {
     expect(orden).toEqual(['vigilante', 'metricas', 'registros', 'mcp']);
   });
 
-  it('instalarGh e iniciarSesionGh no se lanzan dos veces a la vez', async () => {
+  it('instalarGh no se lanza dos veces a la vez', async () => {
     const n = await crear();
-    for (const [metodo, nucleoFn] of [
-      ['instalarGh', () => n.instalarGh()],
-      ['iniciarSesionGh', () => n.iniciarSesionGh()],
-    ] as const) {
+    for (const [metodo, nucleoFn] of [['instalarGh', () => n.instalarGh()]] as const) {
       let terminar!: () => void;
       const espia = vi
         .spyOn(n.github, metodo)

@@ -24,6 +24,9 @@ import type { MuestraSistema } from './monitor/metricas';
 import type { ProgresoPerfil } from './perfiles/tipos';
 import type { SugerenciaProyecto } from './proyectos/vigilar';
 import type { EventoPruebas } from './proyectos/pruebas';
+import type { EstadoDispositivo } from './git/sesionGithub';
+import type { EstadoSondeoGithub } from './git/avisosGithub';
+import type { PasoPublicar } from './git/publicarGithub';
 import type { EstadoHosts, EstadoServicio, EstadoTunel, ProgresoInstalacion, Sitio } from './tipos';
 
 export interface ProgresoBd {
@@ -113,6 +116,12 @@ export type EventosNucleo = {
   'pruebas:evento': EventoPruebas;
   /** Una línea de progreso (saneada, sin tokens) del clon de `destino`. */
   'git:progreso': { destino: string; linea: string };
+  /** Inicio de sesión de GitHub por dispositivo (P5): el código de un solo uso, nunca el token. */
+  'github:sesion': EstadoDispositivo;
+  /** Estado de la consulta de avisos de GitHub (P5). */
+  'github:avisos': EstadoSondeoGithub;
+  /** Paso en curso de «Publicar en GitHub» (P5). */
+  'github:publicar': { sitioId: string; paso: PasoPublicar };
   /** Cambió la lista de carpetas nuevas que parecen un proyecto (carpeta vigilada). */
   'proyectos:sugerencias': SugerenciaProyecto[];
   /** Hay un aviso de inicio nuevo (p. ej. servicios que no encendieron); se lee con tomarAvisoInicio. */
