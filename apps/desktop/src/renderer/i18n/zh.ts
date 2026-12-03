@@ -4392,7 +4392,7 @@ export const zh: TextosParciales = {
     },
   },
   importar: {
-    boton: '从 Laragon、XAMPP 等导入…',
+    boton: '从其他程序导入',
     titulo: '从其他程序导入',
     intro:
       '站点将就地关联：不会移动、复制或修改任何项目文件夹。如有需要也可复制数据库。WolfCore Dev 仅读取其他程序的安装信息。',

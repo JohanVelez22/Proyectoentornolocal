@@ -227,7 +227,7 @@ onMounted(() => {
     <!-- Mientras llega la primera foto se reserva el espacio de las tarjetas (sin saltos). -->
     <section v-if="!listo" class="grupo" aria-busy="true">
       <NSkeleton text :width="120" class="esqueleto-titulo" />
-      <div class="wc-rejilla-tarjetas">
+      <div class="wc-rejilla-tarjetas wc-rejilla-tarjetas--estrecha">
         <NSkeleton v-for="n in 3" :key="n" :height="168" :sharp="false" class="esqueleto" />
       </div>
     </section>
@@ -243,7 +243,7 @@ onMounted(() => {
           <h2 :id="`grupo-${g.categoria}`">{{ t.grupos[claveGrupo(g.categoria)] }}</h2>
           <small>{{ t.gruposAyuda[claveGrupo(g.categoria)] }}</small>
         </header>
-        <div class="wc-rejilla-tarjetas" aria-live="polite">
+        <div class="wc-rejilla-tarjetas wc-rejilla-tarjetas--estrecha" aria-live="polite">
           <TarjetaServicio v-for="s in g.servicios" :key="s.id" :servicio="s" />
           <template v-if="g.categoria === 'herramientas'">
             <TarjetaHerramienta herramienta="composer" />
@@ -262,7 +262,7 @@ onMounted(() => {
           <h2 id="grupo-externos">{{ t.externos.titulo }}</h2>
           <small>{{ t.externos.ayuda }}</small>
         </header>
-        <div class="wc-rejilla-tarjetas" aria-live="polite">
+        <div class="wc-rejilla-tarjetas wc-rejilla-tarjetas--estrecha" aria-live="polite">
           <TarjetaServicio v-for="s in servicios.externos" :key="s.id" :servicio="s" />
         </div>
       </section>

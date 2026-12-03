@@ -10044,7 +10044,7 @@ export const fr: Textos = {
     },
   },
   importar: {
-    boton: 'Importer depuis Laragon, XAMPP…',
+    boton: 'Importer depuis un autre outil',
     titulo: 'Importer depuis d’autres programmes',
     intro:
       "Les sites sont liés là où ils se trouvent : aucun dossier n'est déplacé, copié ni modifié. Si vous le souhaitez, leurs bases de données sont aussi copiées. WolfCore Dev se contente de lire les installations des autres programmes.",

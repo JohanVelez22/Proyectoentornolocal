@@ -4718,7 +4718,7 @@ export const tr: TextosParciales = {
     },
   },
   importar: {
-    boton: 'Laragon, XAMPP’tan içe aktar…',
+    boton: 'Başka programdan içe aktar',
     titulo: 'Diğer programlardan aktar',
     intro:
       'Siteler bulundukları yerde bağlanır: hiçbir klasör taşınmaz, kopyalanmaz veya değiştirilmez. İsterseniz veritabanları da kopyalanır. WolfCore Dev diğer programların kurulumlarını yalnızca okur.',

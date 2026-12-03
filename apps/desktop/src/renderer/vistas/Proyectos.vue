@@ -221,7 +221,7 @@ onMounted(() => {
           ></template>
           {{ textos.nuevoProyecto.boton }}
         </NButton>
-        <NButton size="small" secondary @click="importando = true">
+        <NButton size="small" secondary :title="textos.importar.titulo" @click="importando = true">
           <template #icon
             ><NIcon><DownloadOutline /></NIcon
           ></template>

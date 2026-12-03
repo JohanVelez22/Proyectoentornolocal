@@ -4784,7 +4784,7 @@ export const id: TextosParciales = {
     },
   },
   importar: {
-    boton: 'Impor dari Laragon, XAMPP…',
+    boton: 'Impor dari program lain',
     titulo: 'Impor dari program lain',
     intro:
       'Situs ditautkan di lokasinya saat ini: tidak ada folder yang dipindahkan, disalin, atau diubah. Jika mau, basis datanya juga dapat disalin. WolfCore Dev hanya membaca pemasangan program lain.',

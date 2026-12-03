@@ -9804,7 +9804,7 @@ export const es = {
     },
   },
   importar: {
-    boton: 'Importar de Laragon, XAMPP…',
+    boton: 'Importar de otro programa',
     titulo: 'Importar desde otros programas',
     intro:
       'Los sitios se vinculan donde están: no se mueve, copia ni modifica ninguna carpeta. Si quiere, también se copian sus bases de datos. WolfCore Dev solo lee las instalaciones de los otros programas.',

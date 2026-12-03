@@ -9810,7 +9810,7 @@ export const pt: Textos = {
     },
   },
   importar: {
-    boton: 'Importar do Laragon, XAMPP…',
+    boton: 'Importar de outro programa',
     titulo: 'Importar de outros programas',
     intro:
       'Os sites são vinculados onde estão: nenhuma pasta é movida, copiada ou modificada. Se quiser, seus bancos de dados também são copiados. O WolfCore Dev só lê as instalações dos outros programas.',

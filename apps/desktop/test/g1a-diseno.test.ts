@@ -158,13 +158,13 @@ describe('diseño y uso (G1a)', () => {
     expect(diccionarios.es.bd.acciones.restaurarAqui).toBe('Restaurar sobre esta base…');
   });
 
-  it('P1: «Crear proyecto nuevo», «Usar carpeta o repositorio existente» e «Importar de Laragon, XAMPP…» con su icono único', () => {
+  it('P1: «Crear proyecto nuevo», «Usar carpeta o repositorio existente» e «Importar de otro programa» con su icono único', () => {
     const v = fuente('vistas', 'Proyectos.vue');
     expect(v).not.toContain('<Sparkles');
     expect(v).toContain('<FolderOpen />');
     expect(diccionarios.es.nuevoProyecto.boton).toBe('Crear proyecto nuevo');
     expect(diccionarios.es.proyectos.agregar).toBe('Usar carpeta o repositorio existente');
-    expect(diccionarios.es.importar.boton).toBe('Importar de Laragon, XAMPP…');
+    expect(diccionarios.es.importar.boton).toBe('Importar de otro programa');
     expect(diccionarios.es.proyectos.vacio).toContain('Laravel, WordPress, sitio estático');
     expect(diccionarios.es.workspaces.titulo).toBe('Grupos de arranque');
     // La acción principal de Inicio va a la derecha de la descripción.

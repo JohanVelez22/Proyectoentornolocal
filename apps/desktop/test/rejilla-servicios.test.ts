@@ -26,7 +26,7 @@ const tarjeta = leer('componentes', 'TarjetaServicio.vue');
 describe('rejilla de Servicios: tarjetas independientes y del mismo tamaño (D54b)', () => {
   it('la rejilla reparte columnas iguales con un mínimo que nunca supera el contenedor y filas de igual altura', () => {
     // La rejilla es la clase global `.wc-rejilla-tarjetas` (estilos.css), la misma que Correo y Herramientas.
-    expect(vista).toContain('class="wc-rejilla-tarjetas"');
+    expect(vista).toContain('wc-rejilla-tarjetas');
     const r = reglaGlobal('.wc-rejilla-tarjetas');
     expect(r).toContain('display: grid');
     expect(r).toMatch(
