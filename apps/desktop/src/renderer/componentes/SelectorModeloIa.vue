@@ -184,6 +184,7 @@ defineExpose({ opciones, elegir: alElegir });
       :disabled="deshabilitado"
       :aria-label="t.etiqueta"
       :consistent-menu-width="false"
+      :filterable="false"
       :render-label="pintarOpcion"
       size="small"
       class="selector"

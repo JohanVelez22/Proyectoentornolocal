@@ -13,14 +13,22 @@
  * en lugar de dejarlo subir se acorta su altura al espacio que queda bajo el campo
  * (`height` del menú interno): como siempre cabe abajo, no hay volteo y el menú hace scroll.
  */
-import { NSelect, type SelectOption, type SelectProps } from 'naive-ui';
-import { computed, ref, useAttrs, useSlots } from 'vue';
+import { NSelect, type SelectGroupOption, type SelectOption, type SelectProps } from 'naive-ui';
+import { computed, ref, useSlots } from 'vue';
 import { textos } from '../i18n';
 import { coincideBusqueda, ordenarPorBusqueda } from '../utilidades/busquedaDesplegable';
 
 defineOptions({ inheritAttrs: false });
 
-const attrs = useAttrs();
+/**
+ * `options` y `filterable` son props (no `$attrs`): `$attrs` no es reactivo para un `computed`, y
+ * unas opciones que llegan después (los modelos del Lobo) se quedaban en la lista inicial.
+ * `filterable` sin pasar queda `undefined` (no `false`): así «buscar» es lo predeterminado.
+ */
+const props = withDefaults(
+  defineProps<{ options?: (SelectOption | SelectGroupOption)[]; filterable?: boolean }>(),
+  { options: undefined, filterable: undefined },
+);
 const slots = useSlots();
 
 /** Altura máxima habitual del menú de Naive (px). */
@@ -52,12 +60,12 @@ const sobreescrituras = computed<NonNullable<SelectProps['themeOverrides']>>(() 
 }));
 
 /** Con búsqueda salvo que se pida lo contrario (`:filterable="false"`). */
-const buscable = computed(() => attrs['filterable'] !== false);
+const buscable = computed(() => props.filterable !== false);
 
 /** Las opciones de quien lo usa, con las que empiezan por lo escrito delante. */
 const opciones = computed(() => {
-  const o = attrs['options'] as SelectOption[] | undefined;
-  return o && buscable.value ? ordenarPorBusqueda(o, patron.value) : o;
+  const o = props.options;
+  return o && buscable.value ? ordenarPorBusqueda(o as SelectOption[], patron.value) : o;
 });
 
 const filtrar = (p: string, o: SelectOption): boolean => coincideBusqueda(p, o);
