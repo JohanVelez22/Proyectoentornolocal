@@ -153,3 +153,138 @@ describe('Apache: plantillas (G5b)', () => {
     expect([22, 0, 1023, 70000, 'x'].map(puerto)).toEqual([8581, 8581, 8581, 8581, 8581]);
   });
 });
+
+describe('ServicioApache (G5b)', () => {
+  let base: string;
+  let rutas: Rutas;
+  let cfg: Config;
+  let sitios: Sitio[];
+  let iniciados: DefProceso[];
+  let detenidos: string[];
+  let estados: Map<string, EstadoProceso>;
+  let llamadas: { cmd: string; args: string[] }[];
+  let codigoExec: number;
+  let instaladas: string[];
+
+  const supervisor = () =>
+    ({
+      iniciar: async (d: DefProceso) => {
+        iniciados.push(d);
+        estados.set(d.id, 'encendido');
+      },
+      detener: async (id: string) => {
+        detenidos.push(id);
+        estados.delete(id);
+      },
+      estado: (id: string) => estados.get(id) ?? 'apagado',
+      pid: () => null,
+    }) as never;
+  const plataforma = {
+    quienUsaPuerto: async () => null,
+    ejecutable: (n: string) => `${n}.exe`,
+  } as unknown as Plataforma;
+  const exec: Ejecutor = async (cmd, args) => {
+    llamadas.push({ cmd, args });
+    return {
+      codigo: codigoExec,
+      stdout: '',
+      stderr: codigoExec ? 'AH00526: Syntax error' : 'Syntax OK',
+    };
+  };
+  const servicio = (): ServicioApache =>
+    new ServicioApache({
+      rutas,
+      plataforma,
+      supervisor: supervisor(),
+      instalador: {
+        instalados: async (s: string) => (s === 'apache' ? instaladas : []),
+        instalado: async () => true,
+      } as never,
+      leerConfig: async () => cfg,
+      leerSitios: async () => sitios,
+      upstreams: async () => [{ version: '8.4', puertos: [9840] }],
+      exec,
+    });
+
+  beforeEach(() => {
+    base = mkdtempSync(path.join(os.tmpdir(), 'wc-apache-'));
+    rutas = new Rutas(base);
+    cfg = ConfigSchema.parse({});
+    sitios = [sitio({ servidorWeb: 'apache' })];
+    iniciados = [];
+    detenidos = [];
+    estados = new Map();
+    llamadas = [];
+    codigoExec = 0;
+    instaladas = ['2.4.71'];
+  });
+  afterEach(async () => {
+    await rm(base, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
+  });
+
+  it('iniciar prueba con -t, escribe httpd.conf y lanza su propio proceso en el puerto interno', async () => {
+    await servicio().iniciar();
+    const bin = rutas.bin('apache', '2.4.71');
+    expect(llamadas[0]?.cmd).toBe(path.join(bin, 'bin', 'httpd.exe'));
+    expect(llamadas[0]?.args.slice(0, 2)).toEqual(['-t', '-f']);
+    expect(existsSync(rutas.apacheConf())).toBe(true);
+    expect(existsSync(`${rutas.apacheConf()}.nuevo`)).toBe(false);
+    expect(iniciados[0]).toMatchObject({
+      id: 'apache',
+      args: ['-f', rutas.apacheConf(), '-d', bin],
+      puerto: 8581,
+    });
+    expect(readFileSync(rutas.apacheConf(), 'utf8')).toContain('ServerName tienda.test');
+  });
+
+  it('si httpd -t falla conserva la configuración anterior y borra el candidato', async () => {
+    mkdirSync(path.dirname(rutas.apacheConf()), { recursive: true });
+    writeFileSync(rutas.apacheConf(), '# anterior\n');
+    codigoExec = 1;
+    await expect(servicio().iniciar()).rejects.toThrow(/Syntax error/);
+    expect(readFileSync(rutas.apacheConf(), 'utf8')).toBe('# anterior\n');
+    expect(existsSync(`${rutas.apacheConf()}.nuevo`)).toBe(false);
+    expect(iniciados).toHaveLength(0);
+  });
+
+  it('al reemplazar guarda una copia de la anterior', async () => {
+    mkdirSync(path.dirname(rutas.apacheConf()), { recursive: true });
+    writeFileSync(rutas.apacheConf(), '# anterior\n');
+    await servicio().escribir();
+    expect(readFileSync(`${rutas.apacheConf()}.anterior`, 'utf8')).toBe('# anterior\n');
+  });
+
+  it('aplicar: sin instalar avisa solo si algún sitio lo usa; encendido y sin sitios, se apaga', async () => {
+    instaladas = [];
+    expect((await servicio().aplicar()).ok).toBe(false);
+    sitios = [sitio()];
+    expect(await servicio().aplicar()).toEqual({ ok: true, salida: '' });
+    instaladas = ['2.4.71'];
+    estados.set('apache', 'encendido');
+    const r = await servicio().aplicar();
+    expect(r.ok).toBe(true);
+    expect(detenidos).toEqual(['apache']);
+    expect(llamadas).toHaveLength(0);
+  });
+
+  it('aplicar con Apache encendido y en uso lo reinicia con la configuración nueva', async () => {
+    estados.set('apache', 'encendido');
+    const r = await servicio().aplicar();
+    expect(r).toEqual({ ok: true, salida: 'Apache reiniciado.' });
+    expect(detenidos).toEqual(['apache']);
+    expect(iniciados).toHaveLength(1);
+  });
+
+  it('versionActiva falla con servicios.no_instalado sin Apache', async () => {
+    instaladas = [];
+    await expect(servicio().versionActiva()).rejects.toMatchObject({
+      codigo: 'servicios.no_instalado',
+    });
+  });
+
+  it('vistaSitio muestra el VirtualHost del sitio aunque aún use Nginx', async () => {
+    const v = await servicio().vistaSitio(sitio());
+    expect(v).toContain('<VirtualHost 127.0.0.1:8581>');
+    expect(v).toContain('AllowOverride AuthConfig FileInfo');
+  });
+});
