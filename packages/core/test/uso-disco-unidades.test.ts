@@ -84,3 +84,29 @@ describe('unidadesLocales', () => {
     expect(await f.unidadesLocales()).toHaveLength(1);
   });
 });
+
+describe('SCRIPT_UNIDADES es robusto (ronda usuario: «No se pudo leer la lista de unidades»)', () => {
+  it('lee con .NET unidad por unidad y solo cae a WMI si .NET no dio nada', () => {
+    expect(SCRIPT_UNIDADES).toContain('[System.IO.DriveInfo]::GetDrives()');
+    // Un error de una unidad ya no corta la lista entera.
+    expect(SCRIPT_UNIDADES).not.toContain("$ErrorActionPreference = 'Stop'");
+    expect(SCRIPT_UNIDADES).toMatch(/foreach \(\$u in \$todas\) \{\n {2}try \{/);
+    expect(SCRIPT_UNIDADES.indexOf('DriveInfo')).toBeLessThan(
+      SCRIPT_UNIDADES.indexOf('Win32_LogicalDisk'),
+    );
+    expect(SCRIPT_UNIDADES).toContain('if ($d.Count -eq 0)');
+    // Un extraíble sin medio (lector de tarjetas vacío) no se ofrece; un fijo sí, aunque no responda.
+    expect(SCRIPT_UNIDADES).toContain('if ($t -eq 3 -or $listo)');
+    // Siempre un array JSON, aunque haya una sola unidad.
+    expect(SCRIPT_UNIDADES).toContain('ConvertTo-Json -InputObject @($d.ToArray())');
+  });
+
+  it('interpreta la salida de .NET (un fijo sin etiqueta y un extraíble listo)', () => {
+    const r = interpretarUnidades(
+      '[{"id":"C:","tipo":3,"etiqueta":"","total":999,"libre":300},{"id":"E:","tipo":2,"etiqueta":"USB","total":64,"libre":10},{"id":"D:","tipo":3,"etiqueta":"Datos","total":null,"libre":null}]',
+    );
+    expect(r.map((u) => u.ruta)).toEqual(['C:', 'D:', 'E:'].map((l) => `${l}\\`));
+    expect(r[1]).toMatchObject({ tipo: 'fijo', total: null, libre: null, etiqueta: 'Datos' });
+    expect(r[2]).toMatchObject({ tipo: 'extraible', etiqueta: 'USB' });
+  });
+});
