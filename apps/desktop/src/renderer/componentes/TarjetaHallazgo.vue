@@ -1,13 +1,12 @@
 <script setup lang="ts">
 import { Copy, ShieldCheckmark } from '@vicons/ionicons5';
 import { NAlert, NButton, NIcon, NSpace, NTag } from 'naive-ui';
-import { computed, ref } from 'vue';
-import { useRouter } from 'vue-router';
-import { solicitudes } from '../composables/solicitudes';
+import { computed } from 'vue';
 import type { Hallazgo } from '../../shared/api';
 import { textos } from '../i18n';
-import type { EstadoReparacion } from '../stores/doctor';
-import { destinoHallazgo, textoEvidencia, textoReparacion } from '../utilidades/doctor';
+import { useDoctor, type EstadoReparacion } from '../stores/doctor';
+import { accesosDe, type AccesoDoctor } from '../utilidades/accesosDoctor';
+import { guiaDe, textoEvidencia, textoReparacion } from '../utilidades/doctor';
 import { traducirError } from '../utilidades/errores';
 import { textoPerfilesFirewall } from '../utilidades/perfilesFirewall';
 import { nombreVisibleDeId } from '../utilidades/nombreServicio';
@@ -20,14 +19,15 @@ const props = defineProps<{ hallazgo: Hallazgo; reparacion?: EstadoReparacion }>
 const emit = defineEmits<{
   pedir: [alternativa: boolean];
   copiar: [comando: string];
-  ver: [];
+  /** Un acceso a la pantalla, herramienta o ajuste exactos (la pantalla del Doctor navega y guarda el retorno). */
+  ir: [acceso: AccesoDoctor];
 }>();
 
 const t = textos.doctor;
 const tp = textos.avisoPlegable;
-/** La evidencia técnica va plegada: «Ver detalles» la muestra. */
-const detalles = ref(false);
-const router = useRouter();
+const doctor = useDoctor();
+/** El detalle va plegado: «Ver detalles» lo abre. Su estado vive en el store para sobrevivir a una salida y vuelta. */
+const detalles = computed(() => doctor.abiertos[props.hallazgo.id] === true);
 const TONO = { error: 'error', aviso: 'warning', info: 'info' } as const;
 
 /** El servicio se nombra como producto («Nginx», «MySQL»), no con su identificador. */
@@ -50,14 +50,10 @@ const evidencia = computed(() => textoEvidencia(props.hallazgo.evidencia));
 const rep = computed(() => props.hallazgo.reparacion);
 /** `doctor.reparaciones.<clave>` del núcleo → texto de lo que hará la reparación. */
 const queHara = computed(() => textoReparacion(rep.value?.codigo));
-/** Hallazgo de un servicio o de un proyecto: "Ver" lleva a su tarjeta. */
-const tieneTarjeta = computed(() => destinoHallazgo(props.hallazgo) !== null);
-/** Conflicto de puertos: la tabla de quién escucha en cada puerto es la herramienta Puertos. */
-const esDePuertos = computed(() => props.hallazgo.revision === 'puertos');
-function verPuertos(): void {
-  solicitudes.herramienta = 'puertos';
-  void router.push({ name: 'herramientas' });
-}
+/** Dónde se ve o se arregla en la aplicación (herramienta, servicio, ajuste…). */
+const accesos = computed(() => accesosDe(props.hallazgo));
+/** Qué significa y cómo arreglarlo (null si el código no tiene guía). */
+const guia = computed(() => guiaDe(props.hallazgo.codigo));
 const aplicando = computed(() => props.reparacion?.estado === 'aplicando');
 const resultado = computed(() => {
   const r = props.reparacion;
@@ -82,8 +78,17 @@ const resultado = computed(() => {
       </NTag>
       <strong>{{ titulo }}</strong>
     </header>
-    <div v-if="tieneTarjeta" class="ver">
-      <NButton quaternary size="small" @click="emit('ver')">{{ t.ver }}</NButton>
+    <div v-if="accesos.length" class="accesos" role="group" :aria-label="t.detalle.accesos">
+      <NButton
+        v-for="a in accesos"
+        :key="a.id"
+        size="small"
+        secondary
+        :data-acceso="a.id"
+        @click="emit('ir', a)"
+      >
+        {{ textos.acciones.irA(a.ruta) }}
+      </NButton>
     </div>
     <div v-if="rep" class="reparacion">
       <p>{{ queHara }}</p>
@@ -136,24 +141,24 @@ const resultado = computed(() => {
           type="primary"
           data-testid="ver-detalles"
           :aria-expanded="detalles"
-          @click="detalles = !detalles"
+          @click="doctor.alternarAbierto(hallazgo.id)"
         >
           {{ detalles ? tp.ocultarDetalles : tp.verDetalles }}
         </NButton>
-        <NButton
-          v-if="esDePuertos"
-          text
-          size="small"
-          type="primary"
-          data-testid="ver-puertos"
-          @click="verPuertos"
-        >
-          {{ t.verPuertos }}
-        </NButton>
       </div>
-      <p v-if="detalles" class="evidencia">
-        <span class="etiqueta">{{ t.evidencia }}:</span> <code>{{ evidencia }}</code>
-      </p>
+      <div v-if="detalles" class="guia" data-testid="detalle-hallazgo">
+        <h4>{{ t.detalle.encontrado }}</h4>
+        <p class="evidencia">
+          <code v-if="evidencia">{{ evidencia }}</code>
+          <span v-else>{{ t.detalle.sinDetalle }}</span>
+        </p>
+        <template v-if="guia">
+          <h4>{{ t.detalle.significa }}</h4>
+          <p>{{ guia.significa }}</p>
+          <h4>{{ t.detalle.arreglo }}</h4>
+          <p>{{ guia.arreglo }}</p>
+        </template>
+      </div>
     </div>
     <NAlert v-if="resultado" :type="resultado.tipo" :show-icon="false" class="resultado">
       {{ resultado.texto }}
@@ -183,8 +188,23 @@ const resultado = computed(() => {
   gap: var(--wc-esp-2);
   flex-wrap: wrap;
 }
-.ver {
+.accesos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--wc-esp-2);
   margin-top: var(--wc-esp-2);
+}
+.guia h4 {
+  margin: var(--wc-esp-3) 0 var(--wc-esp-1);
+  font-size: var(--wc-texto-sm);
+}
+.guia p {
+  margin: 0;
+  font-size: var(--wc-texto-sm);
+  line-height: 1.5;
+}
+.guia .evidencia {
+  font-size: var(--wc-texto-xs);
 }
 .detalles {
   margin-top: var(--wc-esp-2);

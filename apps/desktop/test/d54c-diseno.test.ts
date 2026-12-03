@@ -54,10 +54,9 @@ describe('Segunda pasada de diseño (D54c): estructura', () => {
     expect(servicio).not.toMatch(/:type="encendido \? 'default' : 'primary'"/);
   });
 
-  it('Doctor: «Ver puertos» es un enlace en la fila de «Ver detalles» y «Reparar» no es pequeño', () => {
+  it('Doctor: los accesos son botones aparte de «Ver detalles» y «Reparar» no es pequeño', () => {
     const h = fuente('componentes', 'TarjetaHallazgo.vue');
-    expect(h).toMatch(/data-testid="ver-puertos"/);
-    expect(h).toMatch(/<NButton\s+v-if="esDePuertos"\s+text\s+size="small"\s+type="primary"/);
+    expect(h).toMatch(/:data-acceso="a\.id"/);
     expect(h).toMatch(/v-if="!rep\.soloInforma"\s+type="primary"\s+:loading/);
   });
 

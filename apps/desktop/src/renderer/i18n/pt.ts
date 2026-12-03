@@ -7733,6 +7733,139 @@ export const pt: Textos = {
     reparar: 'Corrigir',
     ver: 'Ver',
     verPuertos: 'Ver portas',
+    detalle: {
+      encontrado: 'O que foi encontrado',
+      significa: 'O que isto significa',
+      arreglo: 'Como corrigir',
+      sinDetalle: 'O diagnóstico não guardou mais detalhes além do aviso acima.',
+      accesos: 'Atalhos',
+    },
+    guia: {
+      puertoOcupado: {
+        significa:
+          'Outro programa já está a escutar na porta que este serviço do WolfCore Dev utiliza, pelo que o serviço não pode usar essa porta.',
+        arreglo:
+          'Feche esse programa se não precisar dele ou, se precisar, mude a porta do WolfCore Dev para uma livre com a correção deste aviso (o outro programa não é alterado).',
+      },
+      puertoMismo: {
+        significa:
+          'O serviço já está em execução fora do WolfCore Dev (foi iniciado por si ou por outra ferramenta): funciona, mas o WolfCore Dev não o gere. Não é uma avaria.',
+        arreglo:
+          'Pode utilizá-lo tal como está ou fechá-lo para que o WolfCore Dev o passe a gerir.',
+      },
+      puertoReservado: {
+        significa:
+          'O Windows reservou um intervalo de portas (Hyper-V, WSL ou Docker) e a porta deste serviço está dentro dele: nenhum programa a pode usar enquanto a reserva durar.',
+        arreglo:
+          'Mude a porta do WolfCore Dev para fora do intervalo com a correção deste aviso; libertar o intervalo é uma decisão sua, com o comando apresentado.',
+      },
+      ca: {
+        significa:
+          'A autoridade de certificação do WolfCore Dev assina os certificados HTTPS dos seus sites locais: se expirar, os navegadores deixam de confiar neles.',
+        arreglo:
+          'Use a correção para criar uma nova autoridade, torná-la fidedigna no Windows e emitir novamente os certificados (antes é guardada uma cópia).',
+      },
+      certificado: {
+        significa:
+          'O certificado HTTPS de um site local expira em breve ou já expirou: o navegador mostrará um aviso de segurança ao abri-lo.',
+        arreglo:
+          'Use a correção para emitir novamente os certificados dos sites e recarregar o Nginx.',
+      },
+      hosts: {
+        significa:
+          'O WolfCore Dev regista os domínios dos seus sites no arquivo hosts do Windows para que o navegador os encontre: se o bloco estiver em falta, danificado ou não puder ser gravado, esses domínios deixam de abrir.',
+        arreglo:
+          'Use a correção, se for apresentada: reescreve apenas o bloco do WolfCore Dev, com uma cópia prévia, e não altera as linhas de terceiros.',
+      },
+      firefox: {
+        significa:
+          'O Firefox usa o seu próprio repositório de certificados e não confia na autoridade do WolfCore Dev, pelo que mostrará um aviso nos sites HTTPS.',
+        arreglo:
+          'Ative a confiança nos perfis do Firefox com a correção deste aviso; feche primeiro o Firefox, porque os perfis abertos são ignorados.',
+      },
+      pathDuplicados: {
+        significa:
+          'O PATH do utilizador repete entradas do WolfCore Dev: não estraga nada, mas fica desorganizado.',
+        arreglo:
+          'Use a correção: remove apenas as entradas repetidas do WolfCore Dev, com uma cópia do valor anterior; as de outros programas não são alteradas.',
+      },
+      pathAjeno: {
+        significa:
+          'Outra pasta com o mesmo programa está antes da do WolfCore Dev no PATH, pelo que os terminais usam essa versão e não a do WolfCore Dev.',
+        arreglo:
+          'O WolfCore Dev não altera isto por conta própria: se preferir a versão dele, mova ou remova essa entrada nas variáveis de ambiente do Windows.',
+      },
+      disco: {
+        significa:
+          'O Windows ou o próprio disco indicam sinais de falha ou de desgaste (estado, erros não corrigidos, previsão de falha, desgaste ou temperatura). O WolfCore Dev apenas informa: nunca toca no disco.',
+        arreglo:
+          'Faça uma cópia de segurança do que é importante o quanto antes, sobretudo se o estado for crítico, e analise cada sinal na ferramenta de estado dos discos. O WolfCore Dev não repara discos.',
+      },
+      entornoVirtualizado: {
+        significa:
+          'O WolfCore Dev está a ser executado dentro de uma cópia isolada (pacote MSIX), por exemplo iniciado a partir do terminal de outra aplicação: os seus dados são guardados nessa cópia e não na pasta real.',
+        arreglo: 'Feche-o e abra-o a partir do menu Iniciar do Windows.',
+      },
+      copiaAislada: {
+        significa:
+          'Ficou uma cópia isolada dos dados do WolfCore Dev, de uma vez em que foi executado dentro de um pacote MSIX: não é a pasta real e pode conter dados antigos.',
+        arreglo:
+          'Analise a pasta indicada acima e elimine-a manualmente se não precisar dela; o WolfCore Dev não a elimina por conta própria.',
+      },
+      vcredist: {
+        significa:
+          'Falta o Microsoft Visual C++ 2015-2022 (x64), de que o PHP e outros serviços precisam para arrancar.',
+        arreglo:
+          'Use a correção para o instalar com o winget (o instalador da Microsoft pede a sua própria permissão) ou instale-o manualmente a partir da página da Microsoft.',
+      },
+      enlazador: {
+        significa:
+          'O Rust está instalado, mas faltam as ferramentas de C++ do Visual Studio Build Tools (vinculador MSVC): o cargo não poderá vincular os programas que compilar.',
+        arreglo:
+          'Instale as Build Tools com as ferramentas de C++ através do comando apresentado; ocupam vários GB e pedem permissão de administrador, por isso a decisão é sua.',
+      },
+      antivirus: {
+        significa:
+          'O antivírus analisa cada arquivo que o PHP e os serviços leem na pasta de dados do WolfCore Dev, e por isso podem arrancar mais lentamente.',
+        arreglo:
+          'Adicione a pasta de dados às exclusões do antivírus com o comando apresentado; o WolfCore Dev não o faz por conta própria.',
+      },
+      fwReglas: {
+        significa:
+          'O Windows criou regras que permitem a entrada, a partir da rede, de programas do WolfCore Dev (nginx, PHP ou bases de dados) quando o respetivo aviso da firewall foi aceite: esses programas ficam abertos a outros computadores.',
+        arreglo:
+          'Use a correção para remover as regras que assinalar, uma a uma; é guardada uma cópia protegida para as recriar e as de outros programas nunca são alteradas. Pede permissão de administrador.',
+      },
+      fwNoComprobado: {
+        significa:
+          'Não foi possível ler as regras da firewall do Windows, pelo que não se sabe se algum programa do WolfCore Dev está aberto à rede.',
+        arreglo:
+          'Volte a verificar; se continuar igual, pode ser necessária permissão de administrador para as ler. Entretanto, pode vê-las na Firewall do Windows com Segurança Avançada.',
+      },
+      fwAjenas: {
+        significa:
+          'Existem regras de entrada de outros programas (FlyEnv, Laragon, XAMPP ou outros) para nginx, PHP ou bases de dados: não pertencem ao WolfCore Dev.',
+        arreglo:
+          'Apenas são apresentadas: o WolfCore Dev nunca as remove. Se não precisar delas, remova-as você mesmo na Firewall do Windows com Segurança Avançada.',
+      },
+      fwAcotadas: {
+        significa:
+          'Estas regras do WolfCore Dev estão limitadas à rede local (perfil privado, sub-rede local e portas específicas), como as que a aplicação recomenda para partilhar um site.',
+        arreglo:
+          'Não é preciso fazer nada: apenas são apresentadas. Para deixar de partilhar, use a ferramenta de partilha.',
+      },
+      fwQuitadas: {
+        significa:
+          'O WolfCore Dev removeu anteriormente regras da firewall e guardou uma cópia protegida: se um programa deixou de receber ligações da rede, pode ser por esse motivo.',
+        arreglo:
+          'Use a correção para recriar apenas as regras que assinalar, com os mesmos dados apresentados; se tudo funcionar, não é preciso fazer nada.',
+      },
+      servicio: {
+        significa: 'O serviço parou com um erro e não está a atender os seus projetos.',
+        arreglo:
+          'Use a correção para o iniciar novamente; se falhar outra vez, o final do respetivo registo (acima e no ecrã de registos) indica o motivo, por exemplo uma porta ocupada.',
+      },
+    },
     alternativa: 'Mover a porta do WolfCore Dev',
     soloInforma: 'O WolfCore Dev não muda isto por conta própria: siga as instruções.',
     dialogo: {

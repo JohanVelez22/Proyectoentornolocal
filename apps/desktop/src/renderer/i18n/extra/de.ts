@@ -4030,6 +4030,139 @@ export const deExtra: TextosParciales = {
     },
     ver: 'Anzeigen',
     verPuertos: 'Ports anzeigen',
+    detalle: {
+      encontrado: 'Was gefunden wurde',
+      significa: 'Was das bedeutet',
+      arreglo: 'So beheben Sie es',
+      sinDetalle: 'Die Diagnose hat über den Hinweis oben hinaus keine Details gespeichert.',
+      accesos: 'Direktzugriffe',
+    },
+    guia: {
+      puertoOcupado: {
+        significa:
+          'Ein anderes Programm lauscht bereits auf dem Port, den dieser WolfCore-Dev-Dienst verwendet, sodass der Dienst diesen Port nicht nutzen kann.',
+        arreglo:
+          'Schließen Sie dieses Programm, wenn Sie es nicht benötigen, oder verschieben Sie – falls Sie es benötigen – den Port von WolfCore Dev mit der Behebung dieses Hinweises auf einen freien Port (das andere Programm wird nicht verändert).',
+      },
+      puertoMismo: {
+        significa:
+          'Der Dienst läuft bereits außerhalb von WolfCore Dev (Sie oder ein anderes Werkzeug haben ihn gestartet): Er funktioniert, wird aber nicht von WolfCore Dev verwaltet. Das ist keine Störung.',
+        arreglo:
+          'Sie können ihn unverändert verwenden oder schließen, damit WolfCore Dev ihn verwaltet.',
+      },
+      puertoReservado: {
+        significa:
+          'Windows hat einen Portbereich reserviert (Hyper-V, WSL oder Docker), und der Port dieses Dienstes liegt darin: Kein Programm kann ihn nutzen, solange die Reservierung besteht.',
+        arreglo:
+          'Verschieben Sie den Port von WolfCore Dev mit der Behebung dieses Hinweises aus dem Bereich heraus; den Bereich freizugeben, entscheiden Sie selbst mit dem angezeigten Befehl.',
+      },
+      ca: {
+        significa:
+          'Die Zertifizierungsstelle von WolfCore Dev signiert die HTTPS-Zertifikate Ihrer lokalen Websites: Läuft sie ab, vertrauen Browser diesen Zertifikaten nicht mehr.',
+        arreglo:
+          'Verwenden Sie die Behebung, um eine neue Zertifizierungsstelle zu erstellen, ihr in Windows zu vertrauen und die Zertifikate erneut auszustellen (zuvor wird eine Kopie gespeichert).',
+      },
+      certificado: {
+        significa:
+          'Das HTTPS-Zertifikat einer lokalen Website läuft bald ab oder ist bereits abgelaufen: Der Browser zeigt beim Öffnen eine Sicherheitswarnung an.',
+        arreglo:
+          'Verwenden Sie die Behebung, um die Zertifikate der Websites erneut auszustellen und Nginx neu zu laden.',
+      },
+      hosts: {
+        significa:
+          'WolfCore Dev trägt die Domains Ihrer Websites in die hosts-Datei von Windows ein, damit der Browser sie findet: Fehlt der Block, ist er beschädigt oder lässt er sich nicht schreiben, lassen sich diese Domains nicht mehr öffnen.',
+        arreglo:
+          'Verwenden Sie die Behebung, sofern sie angezeigt wird: Sie schreibt nur den Block von WolfCore Dev neu, mit vorheriger Kopie, und lässt fremde Zeilen unangetastet.',
+      },
+      firefox: {
+        significa:
+          'Firefox verwendet einen eigenen Zertifikatspeicher und vertraut der Zertifizierungsstelle von WolfCore Dev nicht, sodass auf HTTPS-Websites eine Warnung erscheint.',
+        arreglo:
+          'Aktivieren Sie das Vertrauen in den Firefox-Profilen mit der Behebung dieses Hinweises; schließen Sie zuvor Firefox, da geöffnete Profile übersprungen werden.',
+      },
+      pathDuplicados: {
+        significa:
+          'Der PATH des Benutzers enthält Einträge von WolfCore Dev mehrfach: Es geht nichts kaputt, aber er wird unübersichtlich.',
+        arreglo:
+          'Verwenden Sie die Behebung: Sie entfernt nur die doppelten Einträge von WolfCore Dev, mit einer Kopie des vorherigen Werts; die Einträge anderer Programme werden nicht verändert.',
+      },
+      pathAjeno: {
+        significa:
+          'Ein anderer Ordner mit demselben Programm steht im PATH vor dem von WolfCore Dev, sodass Terminals diese Version statt der von WolfCore Dev verwenden.',
+        arreglo:
+          'WolfCore Dev ändert dies nicht selbstständig: Wenn Sie die eigene Version bevorzugen, verschieben oder entfernen Sie diesen Eintrag in den Umgebungsvariablen von Windows.',
+      },
+      disco: {
+        significa:
+          'Windows oder das Laufwerk selbst melden Anzeichen für Ausfall oder Verschleiß (Status, nicht korrigierte Fehler, Ausfallvorhersage, Verschleiß oder Temperatur). WolfCore Dev informiert nur: Es berührt das Laufwerk nie.',
+        arreglo:
+          'Sichern Sie das Wichtige so bald wie möglich, besonders bei kritischem Status, und prüfen Sie jedes Signal im Werkzeug für den Laufwerkszustand. WolfCore Dev repariert keine Laufwerke.',
+      },
+      entornoVirtualizado: {
+        significa:
+          'WolfCore Dev läuft innerhalb einer isolierten Kopie (MSIX-Paket), zum Beispiel gestartet aus dem Terminal einer anderen Anwendung: Seine Daten werden in dieser Kopie gespeichert und nicht im echten Ordner.',
+        arreglo: 'Schließen Sie es und öffnen Sie es über das Windows-Startmenü.',
+      },
+      copiaAislada: {
+        significa:
+          'Eine isolierte Kopie der Daten von WolfCore Dev ist zurückgeblieben, von einem früheren Lauf innerhalb eines MSIX-Pakets: Sie ist nicht der echte Ordner und kann veraltete Daten enthalten.',
+        arreglo:
+          'Prüfen Sie den oben angegebenen Ordner und löschen Sie ihn von Hand, wenn Sie ihn nicht benötigen; WolfCore Dev löscht ihn nicht selbstständig.',
+      },
+      vcredist: {
+        significa:
+          'Microsoft Visual C++ 2015-2022 (x64) fehlt; PHP und andere Dienste benötigen es zum Starten.',
+        arreglo:
+          'Verwenden Sie die Behebung, um es mit winget zu installieren (das Installationsprogramm von Microsoft fordert eine eigene Berechtigung an), oder installieren Sie es von Hand von der Seite von Microsoft.',
+      },
+      enlazador: {
+        significa:
+          'Rust ist installiert, aber die C++-Werkzeuge von Visual Studio Build Tools (MSVC-Linker) fehlen: cargo kann die kompilierten Programme nicht linken.',
+        arreglo:
+          'Installieren Sie die Build Tools mit den C++-Werkzeugen über den angezeigten Befehl; sie sind mehrere GB groß und erfordern Administratorrechte, daher entscheiden Sie selbst.',
+      },
+      antivirus: {
+        significa:
+          'Der Virenschutz prüft jede Datei, die PHP und die Dienste im Datenordner von WolfCore Dev lesen, weshalb sie langsamer starten können.',
+        arreglo:
+          'Fügen Sie den Datenordner mit dem angezeigten Befehl zu den Ausnahmen des Virenschutzes hinzu; WolfCore Dev tut dies nicht selbstständig.',
+      },
+      fwReglas: {
+        significa:
+          'Windows hat Regeln erstellt, die Programmen von WolfCore Dev (nginx, PHP oder Datenbanken) eingehende Verbindungen aus dem Netzwerk erlauben, als deren Firewall-Hinweis akzeptiert wurde: Diese Programme sind für andere Computer offen.',
+        arreglo:
+          'Verwenden Sie die Behebung, um die von Ihnen markierten Regeln einzeln zu entfernen; eine geschützte Kopie wird gespeichert, um sie neu zu erstellen, und die Regeln anderer Programme werden nie verändert. Sie erfordert Administratorrechte.',
+      },
+      fwNoComprobado: {
+        significa:
+          'Die Regeln der Windows-Firewall konnten nicht gelesen werden, sodass unbekannt ist, ob ein Programm von WolfCore Dev für das Netzwerk offen ist.',
+        arreglo:
+          'Prüfen Sie erneut; ändert sich nichts, sind zum Lesen eventuell Administratorrechte nötig. In der Zwischenzeit können Sie sie in der Windows-Firewall mit erweiterter Sicherheit einsehen.',
+      },
+      fwAjenas: {
+        significa:
+          'Es gibt Eingangsregeln anderer Programme (FlyEnv, Laragon, XAMPP oder andere) für nginx, PHP oder Datenbanken: Sie gehören nicht zu WolfCore Dev.',
+        arreglo:
+          'Sie werden nur angezeigt: WolfCore Dev entfernt sie nie. Wenn Sie sie nicht benötigen, entfernen Sie sie selbst in der Windows-Firewall mit erweiterter Sicherheit.',
+      },
+      fwAcotadas: {
+        significa:
+          'Diese Regeln von WolfCore Dev sind auf das lokale Netzwerk beschränkt (privates Profil, lokales Subnetz und bestimmte Ports), wie diejenigen, die die Anwendung zum Freigeben einer Website empfiehlt.',
+        arreglo:
+          'Es ist nichts zu tun: Sie werden nur angezeigt. Um die Freigabe zu beenden, verwenden Sie das Freigabewerkzeug.',
+      },
+      fwQuitadas: {
+        significa:
+          'WolfCore Dev hat früher Firewall-Regeln entfernt und eine geschützte Kopie gespeichert: Wenn ein Programm keine Verbindungen aus dem Netzwerk mehr erhält, kann das der Grund sein.',
+        arreglo:
+          'Verwenden Sie die Behebung, um nur die von Ihnen markierten Regeln mit denselben angezeigten Daten neu zu erstellen; wenn alles funktioniert, ist nichts zu tun.',
+      },
+      servicio: {
+        significa: 'Der Dienst wurde mit einem Fehler beendet und bedient Ihre Projekte nicht.',
+        arreglo:
+          'Verwenden Sie die Behebung, um ihn erneut zu starten; schlägt dies wieder fehl, nennt das Ende seines Protokolls (oben und auf dem Protokollbildschirm) den Grund, zum Beispiel einen belegten Port.',
+      },
+    },
     dialogo: {
       reglas: 'Betroffene Regeln: Deaktivieren Sie die, die Sie nicht anfassen möchten.',
       sinSeleccion: 'Aktivieren Sie mindestens eine Regel, um fortzufahren.',

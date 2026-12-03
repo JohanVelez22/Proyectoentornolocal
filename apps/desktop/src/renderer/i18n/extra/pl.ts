@@ -3936,6 +3936,139 @@ export const plExtra: TextosParciales = {
     },
     ver: 'Zobacz',
     verPuertos: 'Zobacz porty',
+    detalle: {
+      encontrado: 'Co wykryto',
+      significa: 'Co to oznacza',
+      arreglo: 'Jak to naprawić',
+      sinDetalle: 'Sprawdzenie nie zachowało szczegółów poza powyższym komunikatem.',
+      accesos: 'Skróty',
+    },
+    guia: {
+      puertoOcupado: {
+        significa:
+          'Inny program już nasłuchuje na porcie używanym przez tę usługę WolfCore Dev, więc usługa nie może z niego korzystać.',
+        arreglo:
+          'Należy zamknąć ten program, jeśli nie jest potrzebny, a jeśli jest — przenieść port WolfCore Dev na wolny za pomocą naprawy z tego komunikatu (drugi program nie jest zmieniany).',
+      },
+      puertoMismo: {
+        significa:
+          'Usługa jest już uruchomiona poza WolfCore Dev (uruchomił ją użytkownik lub inne narzędzie): działa, ale WolfCore Dev nią nie zarządza. To nie jest awaria.',
+        arreglo:
+          'Można z niej korzystać w obecnej postaci albo ją zamknąć, aby zarządzał nią WolfCore Dev.',
+      },
+      puertoReservado: {
+        significa:
+          'System Windows zarezerwował zakres portów (Hyper-V, WSL lub Docker), a port tej usługi mieści się w tym zakresie: żaden program nie może z niego korzystać, dopóki trwa rezerwacja.',
+        arreglo:
+          'Należy przenieść port WolfCore Dev poza ten zakres za pomocą naprawy z tego komunikatu; zwolnienie zakresu zależy od użytkownika i wymaga wykonania wyświetlonego polecenia.',
+      },
+      ca: {
+        significa:
+          'Urząd certyfikacji WolfCore Dev podpisuje certyfikaty HTTPS lokalnych stron: jeśli wygaśnie, przeglądarki przestaną im ufać.',
+        arreglo:
+          'Należy użyć naprawy, aby utworzyć nowy urząd certyfikacji, dodać go do zaufanych w systemie Windows i ponownie wystawić certyfikaty (wcześniej zapisywana jest kopia).',
+      },
+      certificado: {
+        significa:
+          'Certyfikat HTTPS lokalnej strony wkrótce wygaśnie lub już wygasł: przeglądarka wyświetli ostrzeżenie o zabezpieczeniach podczas jej otwierania.',
+        arreglo:
+          'Należy użyć naprawy, aby ponownie wystawić certyfikaty stron i przeładować Nginx.',
+      },
+      hosts: {
+        significa:
+          'WolfCore Dev rejestruje domeny stron w pliku hosts systemu Windows, aby przeglądarka mogła je znaleźć: jeśli blok jest nieobecny, uszkodzony lub nie można go zapisać, te domeny przestaną się otwierać.',
+        arreglo:
+          'Należy użyć naprawy, jeśli jest dostępna: przepisuje ona wyłącznie blok WolfCore Dev, wcześniej zapisując kopię, i nie zmienia cudzych wierszy.',
+      },
+      firefox: {
+        significa:
+          'Firefox korzysta z własnego magazynu certyfikatów i nie ufa urzędowi certyfikacji WolfCore Dev, więc na stronach HTTPS wyświetli ostrzeżenie.',
+        arreglo:
+          'Należy włączyć zaufanie w profilach Firefoksa za pomocą naprawy z tego komunikatu; najpierw trzeba zamknąć Firefoksa, ponieważ otwarte profile są pomijane.',
+      },
+      pathDuplicados: {
+        significa:
+          'Zmienna PATH użytkownika zawiera powtórzone wpisy WolfCore Dev: nic się nie psuje, ale robi się bałagan.',
+        arreglo:
+          'Należy użyć naprawy: usuwa ona tylko powtórzone wpisy WolfCore Dev, zapisując kopię poprzedniej wartości; wpisy innych programów nie są zmieniane.',
+      },
+      pathAjeno: {
+        significa:
+          'Inny folder z tym samym programem znajduje się w zmiennej PATH przed folderem WolfCore Dev, więc terminale używają tamtej wersji, a nie wersji WolfCore Dev.',
+        arreglo:
+          'WolfCore Dev nie zmienia tego samodzielnie: jeśli użytkownik woli wersję WolfCore Dev, powinien przenieść lub usunąć ten wpis w zmiennych środowiskowych systemu Windows.',
+      },
+      disco: {
+        significa:
+          'System Windows lub sam dysk zgłaszają oznaki awarii lub zużycia (stan, niepoprawione błędy, przewidywanie awarii, zużycie lub temperatura). WolfCore Dev tylko o tym informuje: nigdy nie zmienia dysku.',
+        arreglo:
+          'Należy jak najszybciej wykonać kopię zapasową ważnych danych, zwłaszcza gdy stan jest krytyczny, i sprawdzić każdy sygnał w narzędziu do kontroli kondycji dysków. WolfCore Dev nie naprawia dysków.',
+      },
+      entornoVirtualizado: {
+        significa:
+          'WolfCore Dev działa wewnątrz odizolowanej kopii (pakiet MSIX), na przykład uruchomiony z terminala innej aplikacji: jego dane są zapisywane w tej kopii, a nie w rzeczywistym folderze.',
+        arreglo: 'Należy go zamknąć i otworzyć z menu Start systemu Windows.',
+      },
+      copiaAislada: {
+        significa:
+          'Pozostała odizolowana kopia danych WolfCore Dev z czasu, gdy działał wewnątrz pakietu MSIX: to nie jest rzeczywisty folder i może zawierać stare dane.',
+        arreglo:
+          'Należy sprawdzić folder wskazany powyżej i usunąć go ręcznie, jeśli nie jest potrzebny; WolfCore Dev nie usuwa go samodzielnie.',
+      },
+      vcredist: {
+        significa:
+          'Brakuje pakietu Microsoft Visual C++ 2015-2022 (x64), którego PHP i inne usługi potrzebują do uruchomienia.',
+        arreglo:
+          'Należy użyć naprawy, aby zainstalować go za pomocą winget (instalator Microsoft prosi o własne uprawnienia), albo zainstalować go ręcznie ze strony Microsoft.',
+      },
+      enlazador: {
+        significa:
+          'Rust jest zainstalowany, ale brakuje narzędzi C++ z pakietu Visual Studio Build Tools (konsolidatora MSVC): cargo nie będzie mógł konsolidować budowanych programów.',
+        arreglo:
+          'Należy zainstalować Build Tools z narzędziami C++ za pomocą wyświetlonego polecenia; zajmują kilka GB i wymagają uprawnień administratora, dlatego decyzja należy do użytkownika.',
+      },
+      antivirus: {
+        significa:
+          'Program antywirusowy skanuje każdy plik, który PHP i usługi odczytują w folderze danych WolfCore Dev, więc mogą one uruchamiać się wolniej.',
+        arreglo:
+          'Należy dodać folder danych do wyjątków programu antywirusowego za pomocą wyświetlonego polecenia; WolfCore Dev nie robi tego samodzielnie.',
+      },
+      fwReglas: {
+        significa:
+          'System Windows utworzył reguły zezwalające programom WolfCore Dev (nginx, PHP lub bazom danych) na odbieranie połączeń z sieci, gdy zaakceptowano komunikat zapory: te programy są otwarte na inne komputery.',
+        arreglo:
+          'Należy użyć naprawy, aby usunąć zaznaczone reguły, jedna po drugiej; zapisywana jest chroniona kopia umożliwiająca ich ponowne utworzenie, a reguły innych programów nigdy nie są zmieniane. Wymaga uprawnień administratora.',
+      },
+      fwNoComprobado: {
+        significa:
+          'Nie udało się odczytać reguł Zapory systemu Windows, więc nie wiadomo, czy jakikolwiek program WolfCore Dev jest otwarty na sieć.',
+        arreglo:
+          'Należy sprawdzić ponownie; jeśli nic się nie zmieni, do ich odczytania mogą być potrzebne uprawnienia administratora. W międzyczasie można je zobaczyć w Zaporze Windows Defender z zabezpieczeniami zaawansowanymi.',
+      },
+      fwAjenas: {
+        significa:
+          'Istnieją reguły przychodzące innych programów (FlyEnv, Laragon, XAMPP lub innych) dla nginx, PHP lub baz danych: nie należą one do WolfCore Dev.',
+        arreglo:
+          'Są tylko wyświetlane: WolfCore Dev nigdy ich nie usuwa. Jeśli nie są potrzebne, należy je usunąć samodzielnie w Zaporze Windows Defender z zabezpieczeniami zaawansowanymi.',
+      },
+      fwAcotadas: {
+        significa:
+          'Te reguły WolfCore Dev są ograniczone do sieci lokalnej (profil prywatny, podsieć lokalna i określone porty), tak jak te, które aplikacja zaleca do udostępniania strony.',
+        arreglo:
+          'Nie trzeba nic robić: są tylko wyświetlane. Aby zakończyć udostępnianie, należy użyć narzędzia udostępniania.',
+      },
+      fwQuitadas: {
+        significa:
+          'WolfCore Dev usunął wcześniej reguły zapory i zapisał chronioną kopię: jeśli jakiś program przestał odbierać połączenia z sieci, może to być przyczyną.',
+        arreglo:
+          'Należy użyć naprawy, aby ponownie utworzyć tylko zaznaczone reguły, z tymi samymi danymi, które są wyświetlane; jeśli wszystko działa, nie trzeba nic robić.',
+      },
+      servicio: {
+        significa: 'Usługa zatrzymała się z błędem i nie obsługuje projektów.',
+        arreglo:
+          'Należy użyć naprawy, aby uruchomić ją ponownie; jeśli znów się nie uda, koniec jej dziennika (powyżej oraz na ekranie dzienników) wskaże przyczynę, na przykład zajęty port.',
+      },
+    },
     dialogo: {
       reglas: 'Dotknięte reguły: należy odznaczyć te, których nie należy ruszać.',
       sinSeleccion: 'Należy zaznaczyć co najmniej jedną regułę, aby kontynuować.',

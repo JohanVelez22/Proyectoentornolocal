@@ -3967,6 +3967,138 @@ export const nlExtra: TextosParciales = {
     },
     ver: 'Bekijken',
     verPuertos: 'Poorten bekijken',
+    detalle: {
+      encontrado: 'Wat is gevonden',
+      significa: 'Wat dit betekent',
+      arreglo: 'Hoe lost u het op',
+      sinDetalle: 'De controle heeft geen andere details bewaard dan de melding hierboven.',
+      accesos: 'Snelkoppelingen',
+    },
+    guia: {
+      puertoOcupado: {
+        significa:
+          'Een ander programma luistert al op de poort die deze dienst van WolfCore Dev gebruikt, waardoor de dienst die poort niet kan gebruiken.',
+        arreglo:
+          'Sluit dat programma als u het niet nodig hebt of verplaats, als u het wel nodig hebt, de poort van WolfCore Dev naar een vrije poort met de reparatie van deze melding (het andere programma wordt niet aangeraakt).',
+      },
+      puertoMismo: {
+        significa:
+          'De dienst draait al buiten WolfCore Dev (u of een ander hulpprogramma heeft hem gestart): hij werkt, maar WolfCore Dev beheert hem niet. Dit is geen storing.',
+        arreglo: 'U kunt hem gebruiken zoals hij is of sluiten zodat WolfCore Dev hem beheert.',
+      },
+      puertoReservado: {
+        significa:
+          'Windows heeft een reeks poorten gereserveerd (Hyper-V, WSL of Docker) en de poort van deze dienst valt daarbinnen: geen enkel programma kan hem gebruiken zolang de reservering duurt.',
+        arreglo:
+          'Verplaats de poort van WolfCore Dev buiten die reeks met de reparatie van deze melding; de reeks vrijgeven beslist u zelf met de getoonde opdracht.',
+      },
+      ca: {
+        significa:
+          'De certificeringsinstantie van WolfCore Dev ondertekent de HTTPS-certificaten van uw lokale sites: als deze verloopt, vertrouwen browsers ze niet meer.',
+        arreglo:
+          'Gebruik de reparatie om een nieuwe certificeringsinstantie aan te maken, deze in Windows te vertrouwen en de certificaten opnieuw uit te geven (eerst wordt een kopie bewaard).',
+      },
+      certificado: {
+        significa:
+          'Het HTTPS-certificaat van een lokale site verloopt binnenkort of is al verlopen: de browser toont een beveiligingswaarschuwing wanneer u de site opent.',
+        arreglo:
+          'Gebruik de reparatie om de certificaten van de sites opnieuw uit te geven en Nginx opnieuw te laden.',
+      },
+      hosts: {
+        significa:
+          'WolfCore Dev registreert de domeinen van uw sites in het hosts-bestand van Windows zodat de browser ze kan vinden: als het blok ontbreekt, beschadigd is of niet kan worden geschreven, worden die domeinen niet meer geopend.',
+        arreglo:
+          'Gebruik de reparatie, als die wordt getoond: deze herschrijft alleen het blok van WolfCore Dev, met een voorafgaande kopie, en raakt regels van anderen niet aan.',
+      },
+      firefox: {
+        significa:
+          'Firefox gebruikt een eigen certificaatarchief en vertrouwt de certificeringsinstantie van WolfCore Dev niet, dus toont een waarschuwing op HTTPS-sites.',
+        arreglo:
+          'Schakel het vertrouwen in de Firefox-profielen in met de reparatie van deze melding; sluit eerst Firefox, want geopende profielen worden overgeslagen.',
+      },
+      pathDuplicados: {
+        significa:
+          'De gebruikers-PATH bevat herhaalde vermeldingen van WolfCore Dev: er gaat niets kapot, maar het wordt onoverzichtelijk.',
+        arreglo:
+          "Gebruik de reparatie: deze verwijdert alleen de herhaalde vermeldingen van WolfCore Dev, met een kopie van de vorige waarde; vermeldingen van andere programma's worden niet aangeraakt.",
+      },
+      pathAjeno: {
+        significa:
+          'Een andere map met hetzelfde programma staat in de PATH vóór die van WolfCore Dev, dus terminals gebruiken die versie en niet die van WolfCore Dev.',
+        arreglo:
+          'WolfCore Dev wijzigt dit niet uit zichzelf: als u de versie van WolfCore Dev verkiest, verplaats of verwijder die vermelding dan in de omgevingsvariabelen van Windows.',
+      },
+      disco: {
+        significa:
+          'Windows of de schijf zelf meldt tekenen van defecten of slijtage (status, niet-gecorrigeerde fouten, storingsvoorspelling, slijtage of temperatuur). WolfCore Dev meldt dit alleen: het raakt de schijf nooit aan.',
+        arreglo:
+          'Maak zo snel mogelijk een back-up van wat belangrijk is, vooral als de status kritiek is, en controleer elk signaal in het hulpprogramma voor schijfstatus. WolfCore Dev repareert geen schijven.',
+      },
+      entornoVirtualizado: {
+        significa:
+          'WolfCore Dev draait in een geïsoleerde kopie (MSIX-pakket), bijvoorbeeld gestart vanuit de terminal van een andere app: de gegevens worden in die kopie opgeslagen en niet in de echte map.',
+        arreglo: 'Sluit het af en open het via het menu Start van Windows.',
+      },
+      copiaAislada: {
+        significa:
+          'Er is een geïsoleerde kopie van de gegevens van WolfCore Dev achtergebleven uit een eerdere keer dat het in een MSIX-pakket draaide: dit is niet de echte map en kan oude gegevens bevatten.',
+        arreglo:
+          'Bekijk de hierboven getoonde map en verwijder deze handmatig als u ze niet nodig hebt; WolfCore Dev verwijdert ze niet uit zichzelf.',
+      },
+      vcredist: {
+        significa:
+          'Microsoft Visual C++ 2015-2022 (x64) ontbreekt; PHP en andere diensten hebben dit nodig om te starten.',
+        arreglo:
+          'Gebruik de reparatie om het met winget te installeren (het installatieprogramma van Microsoft vraagt om eigen toestemming) of installeer het handmatig via de pagina van Microsoft.',
+      },
+      enlazador: {
+        significa:
+          "Rust is geïnstalleerd, maar de C++-hulpprogramma's van Visual Studio Build Tools (MSVC-linker) ontbreken: cargo kan de programma's die het bouwt niet linken.",
+        arreglo:
+          "Installeer de Build Tools met de C++-hulpprogramma's via de getoonde opdracht; ze nemen enkele GB in beslag en vragen om beheerdersrechten, daarom beslist u zelf.",
+      },
+      antivirus: {
+        significa:
+          'De antivirusscanner controleert elk bestand dat PHP en de diensten lezen in de gegevensmap van WolfCore Dev, waardoor ze trager kunnen starten.',
+        arreglo:
+          'Voeg de gegevensmap toe aan de uitzonderingen van de antivirusscanner met de getoonde opdracht; WolfCore Dev doet dit niet uit zichzelf.',
+      },
+      fwReglas: {
+        significa:
+          "Windows heeft regels aangemaakt waarmee programma's van WolfCore Dev (nginx, PHP of databases) verbindingen van het netwerk mogen ontvangen toen de melding van de firewall werd geaccepteerd: die programma's staan open voor andere computers.",
+        arreglo:
+          "Gebruik de reparatie om de regels die u aanvinkt een voor een te verwijderen; er wordt een beveiligde kopie bewaard om ze opnieuw aan te maken en regels van andere programma's worden nooit aangeraakt. Hiervoor zijn beheerdersrechten nodig.",
+      },
+      fwNoComprobado: {
+        significa:
+          'De regels van de Windows-firewall konden niet worden gelezen, dus het is niet bekend of een programma van WolfCore Dev openstaat voor het netwerk.',
+        arreglo:
+          'Controleer opnieuw; als er niets verandert, zijn mogelijk beheerdersrechten nodig om ze te lezen. Ondertussen kunt u ze bekijken in Windows Defender Firewall met geavanceerde beveiliging.',
+      },
+      fwAjenas: {
+        significa:
+          "Er zijn binnenkomende regels van andere programma's (FlyEnv, Laragon, XAMPP of andere) voor nginx, PHP of databases: ze zijn niet van WolfCore Dev.",
+        arreglo:
+          'Ze worden alleen getoond: WolfCore Dev verwijdert ze nooit. Als u ze niet nodig hebt, verwijder ze dan zelf via Windows Defender Firewall met geavanceerde beveiliging.',
+      },
+      fwAcotadas: {
+        significa:
+          'Deze regels van WolfCore Dev zijn beperkt tot het lokale netwerk (privéprofiel, lokaal subnet en specifieke poorten), zoals de regels die de app aanbeveelt om een site te delen.',
+        arreglo:
+          'U hoeft niets te doen: ze worden alleen getoond. Gebruik het deelhulpprogramma om te stoppen met delen.',
+      },
+      fwQuitadas: {
+        significa:
+          'WolfCore Dev heeft eerder firewallregels verwijderd en een beveiligde kopie bewaard: als een programma geen verbindingen van het netwerk meer ontvangt, kan dat de oorzaak zijn.',
+        arreglo:
+          'Gebruik de reparatie om alleen de regels die u aanvinkt opnieuw aan te maken, met dezelfde gegevens als getoond; als alles werkt, hoeft u niets te doen.',
+      },
+      servicio: {
+        significa: 'De dienst is met een fout gestopt en bedient uw projecten niet.',
+        arreglo:
+          'Gebruik de reparatie om hem opnieuw te starten; als het opnieuw mislukt, geeft het einde van het logboek (hierboven en op het logboekscherm) de reden, bijvoorbeeld een bezette poort.',
+      },
+    },
     dialogo: {
       reglas: 'Betrokken regels: vink de regels uit die u niet wilt aanraken.',
       sinSeleccion: 'Vink minstens één regel aan om door te gaan.',

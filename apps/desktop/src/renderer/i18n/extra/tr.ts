@@ -3839,6 +3839,138 @@ export const trExtra: TextosParciales = {
     },
     ver: 'Görüntüle',
     verPuertos: 'Bağlantı noktalarını görüntüle',
+    detalle: {
+      encontrado: 'Bulunan',
+      significa: 'Ne anlama geliyor',
+      arreglo: 'Nasıl düzeltilir',
+      sinDetalle: 'Denetim, yukarıdaki uyarıdan fazla ayrıntı kaydetmedi.',
+      accesos: 'Kısayollar',
+    },
+    guia: {
+      puertoOcupado: {
+        significa:
+          "Başka bir program, WolfCore Dev'in bu hizmetinin kullandığı bağlantı noktasını zaten dinliyor; bu nedenle hizmet o bağlantı noktasını kullanamıyor.",
+        arreglo:
+          'Gerekmiyorsa o programı kapatın; gerekiyorsa bu uyarının düzeltmesiyle WolfCore Dev bağlantı noktasını boş bir noktaya taşıyın (diğer programa dokunulmaz).',
+      },
+      puertoMismo: {
+        significa:
+          'Hizmet zaten WolfCore Dev dışında çalışıyor (siz veya başka bir araç başlattı): çalışıyor, ancak WolfCore Dev onu yönetmiyor. Bu bir arıza değildir.',
+        arreglo: 'Olduğu gibi kullanabilir ya da WolfCore Dev yönetsin diye kapatabilirsiniz.',
+      },
+      puertoReservado: {
+        significa:
+          'Windows bir bağlantı noktası aralığını ayırdı (Hyper-V, WSL veya Docker) ve bu hizmetin bağlantı noktası bu aralığın içinde kalıyor: ayırma sürdükçe hiçbir program onu kullanamaz.',
+        arreglo:
+          'Bu uyarının düzeltmesiyle WolfCore Dev bağlantı noktasını aralığın dışına taşıyın; aralığı serbest bırakmak, gösterilen komutla sizin kararınızdır.',
+      },
+      ca: {
+        significa:
+          'WolfCore Dev sertifika otoritesi, yerel sitelerinizin HTTPS sertifikalarını imzalar: süresi dolarsa tarayıcılar bunlara güvenmeyi bırakır.',
+        arreglo:
+          "Düzeltmeyi kullanarak yeni bir otorite oluşturun, Windows'ta ona güvenin ve sertifikaları yeniden düzenleyin (önce bir kopya kaydedilir).",
+      },
+      certificado: {
+        significa:
+          'Yerel bir sitenin HTTPS sertifikasının süresi dolmak üzere veya doldu: tarayıcı siteyi açarken bir güvenlik uyarısı gösterecektir.',
+        arreglo:
+          "Düzeltmeyi kullanarak sitelerin sertifikalarını yeniden düzenleyin ve Nginx'i yeniden yükleyin.",
+      },
+      hosts: {
+        significa:
+          'WolfCore Dev, tarayıcının bulabilmesi için sitelerinizin alan adlarını Windows hosts dosyasına kaydeder: blok eksikse, bozuksa veya yazılamıyorsa bu alan adları açılmaz.',
+        arreglo:
+          'Düzeltme görünüyorsa kullanın: yalnızca WolfCore Dev bloğunu, önceden bir kopya alarak yeniden yazar ve başkalarına ait satırlara dokunmaz.',
+      },
+      firefox: {
+        significa:
+          'Firefox kendi sertifika deposunu kullanır ve WolfCore Dev otoritesine güvenmez; bu nedenle HTTPS sitelerinde bir uyarı gösterecektir.',
+        arreglo:
+          "Bu uyarının düzeltmesiyle Firefox profillerinde güveni etkinleştirin; önce Firefox'u kapatın, çünkü açık profiller atlanır.",
+      },
+      pathDuplicados: {
+        significa:
+          "Kullanıcı PATH'i WolfCore Dev girdilerini yineliyor: hiçbir şeyi bozmaz, ancak dağınık hâle getirir.",
+        arreglo:
+          'Düzeltmeyi kullanın: yalnızca yinelenen WolfCore Dev girdilerini, önceki değerin bir kopyasını alarak kaldırır; diğer programlara ait girdilere dokunulmaz.',
+      },
+      pathAjeno: {
+        significa:
+          "Aynı programa ait başka bir klasör, PATH'te WolfCore Dev'inkinden önce geliyor; bu nedenle terminaller WolfCore Dev'in sürümü yerine o sürümü kullanıyor.",
+        arreglo:
+          'WolfCore Dev bunu kendiliğinden değiştirmez: kendi sürümünü tercih ediyorsanız, Windows ortam değişkenlerinde o girdiyi taşıyın veya kaldırın.',
+      },
+      disco: {
+        significa:
+          'Windows veya disk kendisi arıza ya da aşınma belirtileri bildiriyor (durum, düzeltilemeyen hatalar, arıza tahmini, aşınma veya sıcaklık). WolfCore Dev yalnızca bilgi verir: diske asla dokunmaz.',
+        arreglo:
+          'Özellikle durum kritikse, önemli verilerinizin yedeğini en kısa sürede alın ve her belirtiyi disk sağlığı aracında inceleyin. WolfCore Dev diskleri onarmaz.',
+      },
+      entornoVirtualizado: {
+        significa:
+          'WolfCore Dev yalıtılmış bir kopyanın (MSIX paketi) içinde çalışıyor; örneğin başka bir uygulamanın terminalinden başlatılmış: verileri gerçek klasöre değil, bu kopyaya kaydedilir.',
+        arreglo: 'Uygulamayı kapatın ve Windows Başlat menüsünden açın.',
+      },
+      copiaAislada: {
+        significa:
+          'WolfCore Dev verilerinin yalıtılmış bir kopyası kalmış; uygulamanın bir MSIX paketi içinde çalıştığı bir seferden kalma: gerçek klasör değildir ve eski veriler içerebilir.',
+        arreglo:
+          'Yukarıda belirtilen klasörü inceleyin ve gerekmiyorsa elle silin; WolfCore Dev onu kendiliğinden silmez.',
+      },
+      vcredist: {
+        significa:
+          'Microsoft Visual C++ 2015-2022 (x64) eksik; PHP ve diğer hizmetlerin başlayabilmesi için buna ihtiyaç vardır.',
+        arreglo:
+          'Düzeltmeyi kullanarak winget ile yükleyin (Microsoft yükleyicisi kendi iznini ister) veya Microsoft sayfasından elle yükleyin.',
+      },
+      enlazador: {
+        significa:
+          "Rust yüklü, ancak Visual Studio Build Tools'un C++ araçları (MSVC bağlayıcı) eksik: cargo, derlediği programları bağlayamayacaktır.",
+        arreglo:
+          "Build Tools'u C++ araçlarıyla birlikte gösterilen komutla yükleyin; birkaç GB yer kaplar ve yönetici izni ister, bu yüzden karar sizindir.",
+      },
+      antivirus: {
+        significa:
+          'Antivirüs, PHP ve hizmetlerin WolfCore Dev veri klasöründe okuduğu her dosyayı tarıyor; bu nedenle daha yavaş başlayabilirler.',
+        arreglo:
+          'Veri klasörünü gösterilen komutla antivirüs dışlamalarına ekleyin; WolfCore Dev bunu kendiliğinden yapmaz.',
+      },
+      fwReglas: {
+        significa:
+          'Windows, güvenlik duvarı uyarısı kabul edildiğinde WolfCore Dev programlarının (nginx, PHP veya veritabanları) ağdan bağlantı almasına izin veren kurallar oluşturdu: bu programlar diğer bilgisayarlara açıktır.',
+        arreglo:
+          'Düzeltmeyi kullanarak işaretlediğiniz kuralları tek tek kaldırın; yeniden oluşturabilmek için korumalı bir kopya kaydedilir ve diğer programlara ait kurallara asla dokunulmaz. Yönetici izni ister.',
+      },
+      fwNoComprobado: {
+        significa:
+          'Windows güvenlik duvarı kuralları okunamadı; bu nedenle herhangi bir WolfCore Dev programının ağa açık olup olmadığı bilinmiyor.',
+        arreglo:
+          "Yeniden denetleyin; değişmezse kuralları okumak için yönetici izni gerekebilir. Bu arada, kuralları Gelişmiş Güvenlik Özellikli Windows Defender Güvenlik Duvarı'nda görebilirsiniz.",
+      },
+      fwAjenas: {
+        significa:
+          "Başka programlara (FlyEnv, Laragon, XAMPP veya diğerleri) ait ve nginx, PHP veya veritabanları için tanımlı gelen kuralları var: bunlar WolfCore Dev'e ait değildir.",
+        arreglo:
+          "Yalnızca gösterilirler: WolfCore Dev bunları asla kaldırmaz. Gerekmiyorsa, Gelişmiş Güvenlik Özellikli Windows Defender Güvenlik Duvarı'ndan kendiniz kaldırın.",
+      },
+      fwAcotadas: {
+        significa:
+          'Bu WolfCore Dev kuralları yerel ağla sınırlıdır (özel profil, yerel alt ağ ve belirli bağlantı noktaları); uygulamanın bir siteyi paylaşmak için önerdiği kurallar gibidir.',
+        arreglo:
+          'Hiçbir şey yapmanız gerekmez: yalnızca gösterilirler. Paylaşımı durdurmak için paylaşım aracını kullanın.',
+      },
+      fwQuitadas: {
+        significa:
+          'WolfCore Dev daha önce güvenlik duvarı kurallarını kaldırdı ve korumalı bir kopya kaydetti: bir program ağdan bağlantı almayı bıraktıysa nedeni bu olabilir.',
+        arreglo:
+          'Düzeltmeyi kullanarak yalnızca işaretlediğiniz kuralları, gösterilen verilerle yeniden oluşturun; her şey çalışıyorsa hiçbir şey yapmanız gerekmez.',
+      },
+      servicio: {
+        significa: 'Hizmet bir hatayla durdu ve projelerinize hizmet vermiyor.',
+        arreglo:
+          'Düzeltmeyi kullanarak yeniden başlatın; yine başarısız olursa günlüğünün sonu (yukarıda ve günlükler ekranında) nedenini söyler, örneğin dolu bir bağlantı noktası.',
+      },
+    },
     dialogo: {
       reglas: 'Etkilenen kurallar: dokunmak istemediklerinizin işaretini kaldırın.',
       sinSeleccion: 'Devam etmek için en az bir kural işaretleyin.',

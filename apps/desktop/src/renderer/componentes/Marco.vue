@@ -49,6 +49,7 @@ import {
 } from '../utilidades/historial';
 import { destinoServicio, destinoVersion, rutaConFoco } from '../utilidades/foco';
 import { recordarOrigen } from '../composables/origenNavegacion';
+import BarraVolver from './BarraVolver.vue';
 import { solicitudes } from '../composables/solicitudes';
 import AsistenteInicio from './AsistenteInicio.vue';
 import AsistentePrimerosPasos from './AsistentePrimerosPasos.vue';
@@ -259,7 +260,7 @@ function abrirAyuda(): void {
 // tapando otra pantalla.
 const bajaRuta = router.afterEach((to, from) => {
   actualizarHistorial();
-  recordarOrigen(from);
+  recordarOrigen(from, to);
   if (to.path !== from.path) dialog.destroyAll();
 });
 
@@ -531,6 +532,7 @@ onBeforeUnmount(() => {
         </div>
       </NLayoutHeader>
       <NLayoutContent class="contenido" :native-scrollbar="false" content-class="contenido-interno">
+        <BarraVolver />
         <RouterView v-slot="{ Component: vista }">
           <Transition name="vista" mode="out-in">
             <!-- Al cambiar de idioma la vista se vuelve a montar: ningún texto queda copiado viejo. -->

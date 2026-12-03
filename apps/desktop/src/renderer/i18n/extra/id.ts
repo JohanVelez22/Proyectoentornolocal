@@ -3854,6 +3854,139 @@ export const idExtra: TextosParciales = {
     },
     ver: 'Lihat',
     verPuertos: 'Lihat port',
+    detalle: {
+      encontrado: 'Yang ditemukan',
+      significa: 'Artinya',
+      arreglo: 'Cara memperbaikinya',
+      sinDetalle: 'Pemeriksaan tidak menyimpan detail lain selain pemberitahuan di atas.',
+      accesos: 'Pintasan',
+    },
+    guia: {
+      puertoOcupado: {
+        significa:
+          'Program lain sudah mendengarkan pada port yang digunakan layanan WolfCore Dev ini, sehingga layanan tidak dapat memakai port tersebut.',
+        arreglo:
+          'Tutup program itu jika tidak diperlukan atau, jika diperlukan, pindahkan port WolfCore Dev ke port yang kosong dengan perbaikan pada pemberitahuan ini (program lain tidak disentuh).',
+      },
+      puertoMismo: {
+        significa:
+          'Layanan sudah berjalan di luar WolfCore Dev (Anda atau alat lain yang memulainya): layanan berfungsi, tetapi tidak dikelola oleh WolfCore Dev. Ini bukan kerusakan.',
+        arreglo:
+          'Anda dapat menggunakannya apa adanya atau menutupnya agar dikelola oleh WolfCore Dev.',
+      },
+      puertoReservado: {
+        significa:
+          'Windows mencadangkan satu rentang port (Hyper-V, WSL atau Docker) dan port layanan ini berada di dalamnya: tidak ada program yang dapat memakainya selama pencadangan berlaku.',
+        arreglo:
+          'Pindahkan port WolfCore Dev ke luar rentang dengan perbaikan pada pemberitahuan ini; membebaskan rentang itu adalah keputusan Anda, dengan perintah yang ditampilkan.',
+      },
+      ca: {
+        significa:
+          'Otoritas sertifikat WolfCore Dev menandatangani sertifikat HTTPS situs lokal Anda: jika kedaluwarsa, browser berhenti memercayainya.',
+        arreglo:
+          'Gunakan perbaikan untuk membuat otoritas baru, memercayainya di Windows, dan menerbitkan ulang sertifikat (salinan disimpan terlebih dahulu).',
+      },
+      certificado: {
+        significa:
+          'Sertifikat HTTPS sebuah situs lokal akan kedaluwarsa atau sudah kedaluwarsa: browser akan menampilkan peringatan keamanan saat membukanya.',
+        arreglo:
+          'Gunakan perbaikan untuk menerbitkan ulang sertifikat situs dan memuat ulang Nginx.',
+      },
+      hosts: {
+        significa:
+          'WolfCore Dev mendaftarkan domain situs Anda di file hosts Windows agar browser dapat menemukannya: jika bloknya hilang, rusak, atau tidak dapat ditulis, domain tersebut tidak dapat dibuka.',
+        arreglo:
+          'Gunakan perbaikan, jika tersedia: perbaikan hanya menulis ulang blok WolfCore Dev, dengan salinan sebelumnya, dan tidak menyentuh baris milik pihak lain.',
+      },
+      firefox: {
+        significa:
+          'Firefox memakai penyimpanan sertifikatnya sendiri dan tidak memercayai otoritas WolfCore Dev, sehingga akan menampilkan peringatan di situs HTTPS.',
+        arreglo:
+          'Aktifkan kepercayaan pada profil Firefox dengan perbaikan pada pemberitahuan ini; tutup Firefox terlebih dahulu, karena profil yang sedang terbuka dilewati.',
+      },
+      pathDuplicados: {
+        significa:
+          'PATH pengguna mengulang entri WolfCore Dev: tidak ada yang rusak, tetapi menjadi berantakan.',
+        arreglo:
+          'Gunakan perbaikan: hanya menghapus entri WolfCore Dev yang berulang, dengan salinan nilai sebelumnya; entri milik program lain tidak disentuh.',
+      },
+      pathAjeno: {
+        significa:
+          'Folder lain berisi program yang sama berada sebelum folder WolfCore Dev di PATH, sehingga terminal memakai versi itu dan bukan versi WolfCore Dev.',
+        arreglo:
+          'WolfCore Dev tidak mengubah ini sendiri: jika Anda lebih memilih versinya, pindahkan atau hapus entri itu di variabel lingkungan Windows.',
+      },
+      disco: {
+        significa:
+          'Windows atau disk itu sendiri melaporkan tanda-tanda kegagalan atau keausan (status, kesalahan yang tidak terkoreksi, prediksi kegagalan, keausan, atau suhu). WolfCore Dev hanya memberi informasi: tidak pernah menyentuh disk.',
+        arreglo:
+          'Cadangkan data penting sesegera mungkin, terutama jika statusnya kritis, dan periksa setiap tanda di alat kesehatan disk. WolfCore Dev tidak memperbaiki disk.',
+      },
+      entornoVirtualizado: {
+        significa:
+          'WolfCore Dev berjalan di dalam salinan terisolasi (paket MSIX), misalnya diluncurkan dari terminal aplikasi lain: datanya disimpan di salinan itu, bukan di folder yang sebenarnya.',
+        arreglo: 'Tutup aplikasi lalu buka dari menu Start Windows.',
+      },
+      copiaAislada: {
+        significa:
+          'Tersisa salinan terisolasi dari data WolfCore Dev, dari saat aplikasi berjalan di dalam paket MSIX: ini bukan folder yang sebenarnya dan mungkin berisi data lama.',
+        arreglo:
+          'Periksa folder yang ditunjukkan di atas dan hapus secara manual jika tidak diperlukan; WolfCore Dev tidak menghapusnya sendiri.',
+      },
+      vcredist: {
+        significa:
+          'Microsoft Visual C++ 2015-2022 (x64) tidak ada; PHP dan layanan lain memerlukannya untuk dapat dimulai.',
+        arreglo:
+          'Gunakan perbaikan untuk memasangnya dengan winget (penginstal Microsoft meminta izinnya sendiri) atau pasang secara manual dari halaman Microsoft.',
+      },
+      enlazador: {
+        significa:
+          'Rust sudah terpasang, tetapi alat C++ dari Visual Studio Build Tools (linker MSVC) tidak ada: cargo tidak akan dapat menautkan program yang dikompilasinya.',
+        arreglo:
+          'Pasang Build Tools beserta alat C++ dengan perintah yang ditampilkan; ukurannya beberapa GB dan memerlukan izin administrator, sehingga keputusan ada pada Anda.',
+      },
+      antivirus: {
+        significa:
+          'Antivirus memindai setiap file yang dibaca PHP dan layanan di folder data WolfCore Dev, sehingga layanan tersebut dapat dimulai lebih lambat.',
+        arreglo:
+          'Tambahkan folder data ke pengecualian antivirus dengan perintah yang ditampilkan; WolfCore Dev tidak melakukannya sendiri.',
+      },
+      fwReglas: {
+        significa:
+          'Windows membuat aturan yang mengizinkan program WolfCore Dev (nginx, PHP, atau database) menerima koneksi dari jaringan saat pemberitahuan firewall-nya diterima: program tersebut terbuka bagi komputer lain.',
+        arreglo:
+          'Gunakan perbaikan untuk menghapus aturan yang Anda tandai, satu per satu; salinan terlindungi disimpan agar aturan dapat dibuat ulang, dan aturan milik program lain tidak pernah disentuh. Memerlukan izin administrator.',
+      },
+      fwNoComprobado: {
+        significa:
+          'Aturan firewall Windows tidak dapat dibaca, sehingga tidak diketahui apakah ada program WolfCore Dev yang terbuka ke jaringan.',
+        arreglo:
+          'Periksa kembali; jika tetap sama, mungkin diperlukan izin administrator untuk membacanya. Sementara itu, Anda dapat melihatnya di Windows Defender Firewall dengan Keamanan Tingkat Lanjut.',
+      },
+      fwAjenas: {
+        significa:
+          'Ada aturan masuk dari program lain (FlyEnv, Laragon, XAMPP, atau lainnya) untuk nginx, PHP, atau database: aturan ini bukan milik WolfCore Dev.',
+        arreglo:
+          'Aturan hanya ditampilkan: WolfCore Dev tidak pernah menghapusnya. Jika tidak diperlukan, hapus sendiri dari Windows Defender Firewall dengan Keamanan Tingkat Lanjut.',
+      },
+      fwAcotadas: {
+        significa:
+          'Aturan WolfCore Dev ini dibatasi pada jaringan lokal (profil privat, subnet lokal, dan port tertentu), seperti yang direkomendasikan aplikasi untuk membagikan sebuah situs.',
+        arreglo:
+          'Tidak perlu melakukan apa pun: aturan hanya ditampilkan. Untuk berhenti berbagi, gunakan alat berbagi.',
+      },
+      fwQuitadas: {
+        significa:
+          'WolfCore Dev sebelumnya menghapus aturan firewall dan menyimpan salinan terlindungi: jika sebuah program berhenti menerima koneksi dari jaringan, itu mungkin penyebabnya.',
+        arreglo:
+          'Gunakan perbaikan untuk membuat ulang hanya aturan yang Anda tandai, dengan data yang sama seperti yang ditampilkan; jika semuanya berfungsi, tidak perlu melakukan apa pun.',
+      },
+      servicio: {
+        significa: 'Layanan berhenti karena kesalahan dan tidak melayani proyek Anda.',
+        arreglo:
+          'Gunakan perbaikan untuk memulainya kembali; jika gagal lagi, bagian akhir lognya (di atas dan di layar log) menjelaskan penyebabnya, misalnya port yang terpakai.',
+      },
+    },
     dialogo: {
       reglas: 'Aturan terdampak: hapus centang pada yang tidak ingin Anda sentuh.',
       sinSeleccion: 'Centang setidaknya satu aturan untuk melanjutkan.',
