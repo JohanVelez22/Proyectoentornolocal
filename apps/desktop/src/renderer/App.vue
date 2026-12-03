@@ -52,10 +52,11 @@ import {
   elGR,
   zhCN,
 } from 'naive-ui';
-import { computed, ref, watchEffect } from 'vue';
+import { computed, provide, ref, watchEffect } from 'vue';
 import Marco from './componentes/Marco.vue';
 import { idioma, textos } from './i18n';
 import { usePreferencias } from './stores/preferencias';
+import { TEMA_LOGO } from './utilidades/logosTecnologia';
 import { admiteCristal, cristalEfectivo, mezclar, resolverTema, temaDe, variablesDe } from './tema';
 
 const preferencias = usePreferencias();
@@ -64,6 +65,8 @@ const osTheme = useOsTheme();
 const temaId = computed(() => preferencias.temaActivo(osTheme.value === 'dark'));
 const resuelto = computed(() => resolverTema(temaId.value, preferencias.acento));
 const oscuro = computed(() => resuelto.value.oscuro);
+// Los logos de tecnologías calculan su color contra los fondos del tema activo.
+provide(TEMA_LOGO, resuelto);
 /** El equipo sabe difuminar el fondo y no pide menos transparencia (se vigila en vivo). */
 const soportaDifuminado =
   typeof CSS !== 'undefined' && CSS.supports('backdrop-filter', 'blur(1px)');

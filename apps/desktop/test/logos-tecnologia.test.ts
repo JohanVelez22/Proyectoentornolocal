@@ -12,6 +12,8 @@ import { LOGOS, VERSION_SIMPLE_ICONS, type ClaveLogo } from '../src/renderer/uti
 import {
   claveLogoDe,
   colorLogo,
+  colorLogoEnTema,
+  fondosLogoDe,
   CONTRASTE_MINIMO_LOGO,
   FONDOS_LOGO,
   GENERICOS,
@@ -19,6 +21,7 @@ import {
   logoDeClave,
 } from '../src/renderer/utilidades/logosTecnologia';
 import { SUPERFICIES } from '../src/shared/superficies';
+import { resolverTema, TODOS_LOS_TEMAS } from '../src/renderer/temas';
 
 const RAIZ = join(__dirname, '..', '..', '..');
 
@@ -173,5 +176,47 @@ describe('Logos de tecnologías: contraste en tema claro y oscuro', () => {
     // PostgreSQL conserva su color de marca exacto donde contrasta.
     expect(colorLogo('#4169e1', 'claro')).toBe('#4169e1');
     expect(colorLogo('#ffffff', 'claro')).toBeNull();
+  });
+});
+
+describe('Logos de tecnologías: contraste en los 31 temas', () => {
+  const temasConNombre = TODOS_LOS_TEMAS.filter((t) => t !== 'claro' && t !== 'oscuro');
+
+  it('recorre los 31 temas (29 con nombre más WolfCore claro y oscuro)', () => {
+    expect(TODOS_LOS_TEMAS).toHaveLength(31);
+    expect(temasConNombre).toHaveLength(29);
+  });
+
+  it.each(temasConNombre)('con «%s» cada logo llega a 3:1 con todos los fondos del tema', (id) => {
+    const r = resolverTema(id);
+    const fondos = fondosLogoDe(r);
+    // Las superficies, el degradado y los campos están entre los fondos.
+    for (const f of [
+      r.pagina,
+      r.lateral,
+      r.tarjeta,
+      r.elevada,
+      r.hundida,
+      ...(r.degradado ?? []),
+    ]) {
+      expect(fondos).toContain(f);
+    }
+    for (const [clave, l] of Object.entries(LOGOS)) {
+      const color = colorLogoEnTema(l.hex, r);
+      for (const f of fondos) {
+        expect(contraste(color, f), `${id} ${clave} ${color} sobre ${f}`).toBeGreaterThanOrEqual(
+          CONTRASTE_MINIMO_LOGO,
+        );
+      }
+    }
+  });
+
+  it('un color de marca que ya contrasta se conserva tal cual (PostgreSQL en Primer claro)', () => {
+    expect(colorLogoEnTema('#4169e1', resolverTema('primer-claro'))).toBe('#4169e1');
+  });
+
+  it('un logo negro en un tema oscuro con nombre va en el color del texto (Rust en Dracula)', () => {
+    const r = resolverTema('dracula');
+    expect(colorLogoEnTema(LOGOS.rust.hex, r)).toBe(r.texto);
   });
 });

@@ -1,7 +1,9 @@
 import { CodeSlash, FolderOpen, Mail, SwapHorizontal } from '@vicons/ionicons5';
-import type { Component } from 'vue';
+import type { Component, InjectionKey, Ref } from 'vue';
 import { SUPERFICIES } from '../../shared/superficies';
 import { contraste, mezclar } from '../tema';
+import { fondosDeTexto, type TemaResuelto } from '../temas';
+import { contrasteMinimo as contrasteMinimoCon, fundir } from './colores';
 import { LOGOS, type ClaveLogo, type DatosLogo } from './logosDatos';
 
 /**
@@ -164,6 +166,17 @@ export function colorLogo(hex: string, tema: TemaLogo): string | null {
   return null;
 }
 
+const CAJA_COMPLETA = '0 0 24 24';
+
+/**
+ * Recorte del viewBox de los logos que en Simple Icons llevan el nombre escrito: a 16 px el texto
+ * es ilegible y el símbolo queda diminuto. Se muestra solo el símbolo (el nombre ya va al lado).
+ * MySQL: el delfín ocupa la esquina superior derecha; la palabra «MySQL», la mitad inferior.
+ */
+export const CAJAS: Partial<Record<ClaveLogo, string>> = {
+  mysql: '13.3 2.6 10.7 10.2',
+};
+
 export type LogoResuelto =
   | {
       tipo: 'marca';
@@ -171,6 +184,8 @@ export type LogoResuelto =
       datos: DatosLogo;
       claro: string | null;
       oscuro: string | null;
+      /** viewBox del SVG (recorte para logos con texto, ver `CAJAS`). */
+      caja: string;
     }
   | { tipo: 'generico'; clave: ClaveGenerica; icono: Component };
 
@@ -193,5 +208,48 @@ export function logoDeClave(clave: ClaveLogo): LogoResuelto {
     datos,
     claro: colorLogo(datos.hex, 'claro'),
     oscuro: colorLogo(datos.hex, 'oscuro'),
+    caja: CAJAS[clave] ?? CAJA_COMPLETA,
   };
 }
+
+/**
+ * Fondos sobre los que puede ir un logo con un tema con nombre (Dracula, Nord, los degradados…):
+ * sus superficies, las paradas del degradado, el interior de los campos y la etiqueta teñida de
+ * Naive UI (un velo del texto sobre la tarjeta). Los WolfCore usan `FONDOS_LOGO`, que además
+ * recoge el efecto de cristal.
+ */
+export function fondosLogoDe(r: TemaResuelto): string[] {
+  return [...fondosDeTexto(r), fundir(r.texto, r.oscuro ? 0.2 : 0.07, r.tarjeta)];
+}
+
+/**
+ * Color de un logo de marca con un tema concreto: el de la marca si llega a 3:1 con todos sus
+ * fondos; si no, el mismo tono oscurecido o aclarado lo justo; y si ni así (o es gris), el color
+ * del texto del tema, que ya cumple 4.5:1.
+ */
+export function colorLogoEnTema(hex: string, r: TemaResuelto): string {
+  const clave = `${r.id}|${hex}`;
+  let c = cacheTema.get(clave);
+  if (c === undefined) cacheTema.set(clave, (c = calcularEnTema(hex, r)));
+  return c;
+}
+const cacheTema = new Map<string, string>();
+
+function calcularEnTema(hex: string, r: TemaResuelto): string {
+  const fondos = fondosLogoDe(r);
+  if (contrasteMinimoCon(hex, fondos) >= CONTRASTE_MINIMO_LOGO) return hex;
+  if (!acromatico(hex)) {
+    const signo = r.oscuro ? 1 : -1;
+    for (let k = PASO_AJUSTE; k <= MAX_AJUSTE + 1e-9; k += PASO_AJUSTE) {
+      const c = mezclar(hex, signo * k);
+      if (contrasteMinimoCon(c, fondos) >= CONTRASTE_MINIMO_LOGO) return c;
+    }
+  }
+  return r.texto;
+}
+
+/**
+ * Tema activo para los logos (lo da App.vue). Sin él (un componente suelto en una prueba) el logo
+ * usa los colores precalculados de WolfCore claro y oscuro.
+ */
+export const TEMA_LOGO: InjectionKey<Ref<TemaResuelto>> = Symbol('temaLogo');

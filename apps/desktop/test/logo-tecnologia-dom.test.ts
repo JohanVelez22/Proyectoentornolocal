@@ -1,9 +1,11 @@
 // @vitest-environment happy-dom
-import { createApp, h, type App } from 'vue';
+import { createApp, h, ref, type App } from 'vue';
 import { afterEach, describe, expect, it } from 'vitest';
 import LogoTecnologia from '../src/renderer/componentes/LogoTecnologia.vue';
 import { LOGOS } from '../src/renderer/utilidades/logosDatos';
 import { etiquetaConLogo } from '../src/renderer/utilidades/etiquetaLogo';
+import { TEMA_LOGO } from '../src/renderer/utilidades/logosTecnologia';
+import { resolverTema } from '../src/renderer/temas';
 
 const montados: { app: App; el: HTMLElement }[] = [];
 afterEach(() => {
@@ -80,5 +82,29 @@ describe('LogoTecnologia: estilo del tema oscuro', () => {
     const vue = readFileSync(`${__dirname}/../src/renderer/componentes/LogoTecnologia.vue`, 'utf8');
     expect(vue).toContain(":global(:root[data-tema='oscuro'] .logo-tecnologia)");
     expect(vue).not.toMatch(/:global\([^)]*\)\s+\.logo-tecnologia/);
+  });
+});
+
+describe('LogoTecnologia: recorte y tema activo', () => {
+  it('MySQL muestra solo el delfín (viewBox recortado); el resto, la caja completa', () => {
+    const el = montar(() =>
+      h('div', null, [h(LogoTecnologia, { id: 'mysql' }), h(LogoTecnologia, { id: 'php' })]),
+    );
+    const [mysql, php] = [...el.querySelectorAll('svg')];
+    expect(mysql!.getAttribute('viewBox')).toBe('13.3 2.6 10.7 10.2');
+    expect(php!.getAttribute('viewBox')).toBe('0 0 24 24');
+  });
+
+  it('con un tema con nombre (Dracula) el color sale de sus propios fondos', () => {
+    const r = resolverTema('dracula');
+    const el = document.createElement('div');
+    document.body.appendChild(el);
+    const app = createApp({ render: () => h(LogoTecnologia, { id: 'rust' }) });
+    app.provide(TEMA_LOGO, ref(r));
+    app.mount(el);
+    montados.push({ app, el });
+    const svg = el.querySelector<SVGElement>('svg')!;
+    expect(svg.style.getPropertyValue('--logo-claro')).toBe(r.texto);
+    expect(svg.style.getPropertyValue('--logo-oscuro')).toBe(r.texto);
   });
 });

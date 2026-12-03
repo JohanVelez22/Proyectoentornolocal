@@ -2,17 +2,19 @@
 /**
  * Logo de una tecnología (PHP, MySQL, Node.js…) a partir del id de la app. Es decorativo
  * (`aria-hidden`): el nombre siempre va en texto al lado. El trazo sale de datos constantes
- * (`logosDatos.ts`), nunca de HTML externo. Color de marca si llega a 3:1 con el fondo del tema;
- * si no, el del texto. Sin logo conocido se muestra el genérico de código, para no romper la
+ * (`logosDatos.ts`), nunca de HTML externo. Color de marca si llega a 3:1 con los fondos del tema
+ * activo (los 31); si no, el mismo tono ajustado o el del texto. Sin logo conocido se muestra el genérico de código, para no romper la
  * alineación de una lista.
  */
 import { NIcon } from 'naive-ui';
-import { computed } from 'vue';
-import { GENERICOS, logoDe } from '../utilidades/logosTecnologia';
+import { computed, inject } from 'vue';
+import { colorLogoEnTema, GENERICOS, logoDe, TEMA_LOGO } from '../utilidades/logosTecnologia';
 
 const props = withDefaults(defineProps<{ id: string; tamano?: number }>(), { tamano: 16 });
 
 const logo = computed(() => logoDe(props.id));
+/** Tema activo: con un tema con nombre el color se calcula contra sus propios fondos. */
+const tema = inject(TEMA_LOGO, null);
 const estilo = computed(() => {
   const l = logo.value;
   // Los genéricos van en el color del texto secundario, como los demás iconos de la app.
@@ -21,6 +23,11 @@ const estilo = computed(() => {
       '--logo-claro': 'var(--wc-texto-secundario)',
       '--logo-oscuro': 'var(--wc-texto-secundario)',
     };
+  }
+  const r = tema?.value;
+  if (r && r.id !== 'claro' && r.id !== 'oscuro') {
+    const c = colorLogoEnTema(l.datos.hex, r);
+    return { '--logo-claro': c, '--logo-oscuro': c };
   }
   return {
     ...(l.claro ? { '--logo-claro': l.claro } : {}),
@@ -36,7 +43,7 @@ const estilo = computed(() => {
     :data-logo="logo.clave"
     :width="tamano"
     :height="tamano"
-    viewBox="0 0 24 24"
+    :viewBox="logo.caja"
     aria-hidden="true"
     focusable="false"
     :style="estilo"
