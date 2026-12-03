@@ -1725,6 +1725,11 @@ export interface ApiEntorno {
     detenerOmniRoute(confirmado: true): Promise<EstadoOmniRoute>;
     /** Abre una terminal visible con el comando de OmniRoute (ligado a 127.0.0.1). */
     terminalOmniRoute(confirmado: true): Promise<void>;
+    /**
+     * Pone como clave del proveedor OmniRoute `id` la que WolfCore Dev generó para el OmniRoute que
+     * arrancó (cifrada; nunca pasa por la interfaz). Devuelve solo su estado.
+     */
+    usarClaveOmniRoute(id: string): Promise<EstadoClaveIa>;
     /* ── IA en la nube (la clave nunca vuelve a la interfaz) ── */
     proveedores(): Promise<ProveedorIaPublico[]>;
     /**
@@ -3621,6 +3626,7 @@ export const RUTAS_IPC = [
   'ia.iniciarOmniRoute',
   'ia.detenerOmniRoute',
   'ia.terminalOmniRoute',
+  'ia.usarClaveOmniRoute',
   'ia.proveedores',
   'ia.guardarProveedor',
   'ia.borrarProveedor',

@@ -16,6 +16,12 @@ import type { DefProceso, EstadoProceso } from '../procesos/supervisor';
  *   argumentos en un arreglo, a través del `Supervisor` (sin ventana, registro propio, Job de la
  *   app: muere con WolfCore Dev). Lo liga a 127.0.0.1 con `OMNIROUTE_SERVER_HOST`, la variable
  *   que su CLI documenta (`bin/cli/utils/serverHost.mjs`; por defecto escucha en 0.0.0.0).
+ * - Clave obligatoria: siempre con `REQUIRE_API_KEY=true` (sin ella, cualquier programa del equipo
+ *   o una web por DNS rebinding contra 127.0.0.1 gastaría las cuentas del usuario; OmniRoute no
+ *   valida la cabecera Host en `/v1`). La clave la genera y la guarda cifrada el proceso principal
+ *   (`claveOmniRoute`) y llega al proceso SOLO por entorno (`OMNIROUTE_API_KEY`, la clave de
+ *   despliegue que OmniRoute acepta en `src/lib/db/apiKeys.ts`): nunca en argumentos, config,
+ *   URLs ni registros.
  * - Parada: solo el proceso que arrancó WolfCore Dev (el id del supervisor, que verifica PID y
  *   ejecutable antes de matar su árbol). Un OmniRoute que el usuario arrancó por su cuenta nunca
  *   se toca.
@@ -56,10 +62,43 @@ export const ARGUMENTOS_OMNIROUTE: readonly string[] = [
 ];
 /** El mismo arranque escrito para copiarlo en una terminal (el binario de npm, en el PATH). */
 export const COMANDO_OMNIROUTE = `omniroute ${ARGUMENTOS_OMNIROUTE.join(' ')}`;
-/** Variables que fijan dónde escucha: siempre en el bucle local. */
+/** Variables fijas: escucha solo en el bucle local y exige una clave en cada petición. */
 export const ENTORNO_OMNIROUTE: Readonly<Record<string, string>> = {
   OMNIROUTE_SERVER_HOST: HOST_OMNIROUTE,
+  REQUIRE_API_KEY: 'true',
 };
+/** Variable por la que OmniRoute recibe la clave de despliegue (solo por entorno). */
+export const VARIABLE_CLAVE_OMNIROUTE = 'OMNIROUTE_API_KEY';
+/**
+ * Variables de la sesión del usuario que no se heredan: cambiarían dónde escucha o pondrían otra
+ * clave (`ROUTER_API_KEY` es su alias antiguo) o desactivarían la clave obligatoria.
+ */
+export const ENTORNO_QUITADO_OMNIROUTE: readonly string[] = [
+  'OMNIROUTE_SERVER_HOST',
+  'API_PORT',
+  'DASHBOARD_PORT',
+  'OMNIROUTE_PORT',
+  'REQUIRE_API_KEY',
+  VARIABLE_CLAVE_OMNIROUTE,
+  'ROUTER_API_KEY',
+];
+
+/** Entorno del proceso: el fijo más la clave (que nunca va en los argumentos). */
+export function entornoOmniRoute(clave: string): Record<string, string> {
+  return { ...ENTORNO_OMNIROUTE, [VARIABLE_CLAVE_OMNIROUTE]: clave };
+}
+
+/**
+ * Quita la clave de unas líneas: entera, sin su prefijo `sk-` y su parte aleatoria (lo que sigue a
+ * `sk-wolfcore-`), además de las formas que enmascara `limpiarRegistro`.
+ */
+export function sinClaveOmniRoute(lineas: string[], clave: string): string[] {
+  if (clave.length < 8) return lineas;
+  const partes = [clave, clave.replace(/^sk-/, ''), clave.replace(/^sk-wolfcore-/, '')]
+    .filter((p) => p.length >= 16)
+    .sort((a, b) => b.length - a.length);
+  return lineas.map((l) => partes.reduce((t, p) => t.split(p).join('***'), l));
+}
 
 export interface EstadoOmniRoute {
   /** El paquete `omniroute` está instalado de forma global en npm. */
@@ -85,6 +124,13 @@ export interface EstadoOmniRoute {
   comando?: string;
   /** Se arrancó pero no se pudo atar al ciclo de vida de la app (seguiría vivo si la app se cae). */
   sinAtar?: boolean;
+  /**
+   * Algo escucha en el puerto y no lo arrancó WolfCore Dev: no se sabe si exige clave (la interfaz
+   * avisa de que cualquier programa del equipo podría usarlo).
+   */
+  ajeno?: boolean;
+  /** El proceso gestionado exige la clave que generó WolfCore Dev (se configura sola). */
+  claveWolfCore?: boolean;
 }
 
 export interface DepsOmniRoute {
@@ -189,6 +235,8 @@ export function defProcesoOmniRoute(o: {
   node: string;
   paquete: { dir: string; script: string };
   log: string;
+  /** Clave que exigirá (solo por entorno). */
+  clave: string;
 }): DefProceso {
   return {
     id: ID_PROCESO_OMNIROUTE,
@@ -196,9 +244,9 @@ export function defProcesoOmniRoute(o: {
     comando: o.node,
     args: [o.paquete.script, ...ARGUMENTOS_OMNIROUTE],
     cwd: o.paquete.dir,
-    env: { ...ENTORNO_OMNIROUTE },
-    // Un puerto o interfaz de la sesión del usuario no debe cambiar dónde escucha.
-    quitarEntorno: ['OMNIROUTE_SERVER_HOST', 'API_PORT', 'DASHBOARD_PORT', 'OMNIROUTE_PORT'],
+    env: entornoOmniRoute(o.clave),
+    // Ni el puerto, ni la interfaz, ni la clave de la sesión del usuario se heredan.
+    quitarEntorno: [...ENTORNO_QUITADO_OMNIROUTE],
     // Solo informativo: la sonda de salud del supervisor no lo mata si tarda en arrancar.
     puertoInformativo: PUERTO_OMNIROUTE,
     log: o.log,
@@ -206,7 +254,7 @@ export function defProcesoOmniRoute(o: {
     // node.exe es un ejecutable común: al readoptar se exige la misma hora de creación.
     exigirInicio: true,
     moriConApp: true,
-    filtrarLog: limpiarRegistro,
+    filtrarLog: (lineas) => limpiarRegistro(sinClaveOmniRoute(lineas, o.clave)),
   };
 }
 
@@ -269,6 +317,11 @@ export interface DepsGestorOmniRoute extends DepsOmniRoute {
   cola?: (ruta: string) => Promise<string[]>;
   /** Abre una terminal visible con el comando (opcional: si falta, la interfaz ofrece copiarlo). */
   abrirTerminal?: (comando: string[], env: Record<string, string>) => Promise<void>;
+  /**
+   * Clave que exige el OmniRoute que arranca WolfCore Dev. La da el proceso principal (la genera
+   * una vez y la guarda cifrada); el núcleo solo la usa en memoria. Sin ella no se arranca.
+   */
+  clave?: () => Promise<string>;
 }
 
 /** Errores con código del catálogo; `detalle` nunca lleva secretos (sale del registro limpio). */
@@ -314,7 +367,21 @@ export class GestorOmniRoute {
       host: HOST_OMNIROUTE,
       comando: COMANDO_OMNIROUTE,
       sinAtar: gestionado && this.d.supervisor.sinAtar(ID_PROCESO_OMNIROUTE),
+      ajeno: base.escuchando && !gestionado,
+      claveWolfCore: gestionado,
     };
+  }
+
+  /** La clave del proceso principal; sin almacén cifrado no se arranca OmniRoute sin clave. */
+  private async clave(): Promise<string> {
+    const clave = this.d.clave ? await this.d.clave() : '';
+    if (typeof clave !== 'string' || clave.length < 32 || /[\s\0]/.test(clave)) {
+      throw new ErrorWolf(
+        'secretos.sin_cifrado',
+        'No hay dónde guardar la clave de OmniRoute: no se arranca sin clave.',
+      );
+    }
+    return clave;
   }
 
   private async preparar(): Promise<{ node: string; paquete: { dir: string; script: string } }> {
@@ -350,13 +417,16 @@ export class GestorOmniRoute {
       );
     }
     const p = await this.preparar();
+    const clave = await this.clave();
     try {
-      await this.d.supervisor.iniciar(defProcesoOmniRoute({ ...p, log: this.d.log }));
+      await this.d.supervisor.iniciar(defProcesoOmniRoute({ ...p, log: this.d.log, clave }));
     } catch (e) {
       const cola = await (this.d.cola ?? colaRegistro)(this.d.log);
       const crudo = cola.slice(-3).join(' · ') || (e instanceof Error ? e.message : String(e));
       // Nunca sube un secreto del registro, ni en el mensaje ni en los datos.
-      const detalle = limpiarRegistro([crudo]).join(' ').slice(0, 400);
+      const detalle = limpiarRegistro(sinClaveOmniRoute([crudo], clave))
+        .join(' ')
+        .slice(0, 400);
       throw new ErrorWolf('ia.omniroute_fallo', `No se pudo iniciar OmniRoute: ${detalle}`, {
         detalle,
       });
@@ -393,8 +463,10 @@ export class GestorOmniRoute {
       });
     }
     const p = await this.preparar();
-    await this.d.abrirTerminal([p.node, p.paquete.script, ...ARGUMENTOS_OMNIROUTE], {
-      ...ENTORNO_OMNIROUTE,
-    });
+    // La misma clave obligatoria, también solo por entorno (la línea visible no la lleva).
+    await this.d.abrirTerminal(
+      [p.node, p.paquete.script, ...ARGUMENTOS_OMNIROUTE],
+      entornoOmniRoute(await this.clave()),
+    );
   }
 }

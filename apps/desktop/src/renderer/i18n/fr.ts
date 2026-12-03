@@ -3768,13 +3768,19 @@ export const fr: Textos = {
         panel: 'Ouvrir le tableau de bord d’OmniRoute',
         panelAyuda:
           'Dans le tableau de bord, allez dans « Endpoints », créez une clé d’API et copiez-la. La première fois, il vous demandera de créer un mot de passe d’accès.',
-        clave: 'Clé d’API d’OmniRoute (facultative)',
+        clave: 'Clé d’API d’OmniRoute',
         claveAyuda:
-          'Elle est stockée chiffrée sur cet ordinateur, comme les autres clés, et n’est plus jamais affichée. Laissez vide si votre OmniRoute n’exige pas de clé.',
+          'Obligatoire : collez la clé créée dans le panneau d’OmniRoute. Elle est enregistrée chiffrée sur cet ordinateur, comme les autres clés, et n’est plus jamais affichée.',
         anadirProbar: 'Ajouter et tester la connexion',
         guardarProbar: 'Enregistrer la clé et tester',
         sigueSinResponder: 'Vérifié : ne répond toujours pas sur {host}:{puerto}.',
         responde: 'Vérifié : quelque chose répond sur {host}:{puerto}.',
+        claveAuto:
+          'Laissez-la vide pour utiliser la clé générée par WolfCore Dev, ou collez-en une autre créée dans le panneau. Elle est enregistrée chiffrée et n’est plus jamais affichée.',
+        claveWolf:
+          'WolfCore Dev l’a démarré avec une clé obligatoire : il a généré sa propre clé, l’enregistre chiffrée sur cet ordinateur et la configure seul dans le fournisseur. Inutile d’en créer une autre dans le panneau.',
+        ajenoSinControl:
+          'Il fonctionne hors du contrôle de WolfCore ; s’il n’exige pas de clé, n’importe quel programme de votre ordinateur peut l’utiliser.',
       },
       documentacion: 'Documentation',
     },

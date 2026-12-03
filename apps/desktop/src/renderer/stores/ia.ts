@@ -342,6 +342,14 @@ export const useIa = defineStore('ia', () => {
     return estado;
   }
 
+  /** Usa como clave del proveedor la que WolfCore Dev generó para su OmniRoute (no pasa por aquí). */
+  async function usarClaveOmniRoute(id: string): Promise<EstadoClaveIa> {
+    const estado = await api().ia.usarClaveOmniRoute(id);
+    ponerClave(id, estado);
+    olvidarResultados(id);
+    return estado;
+  }
+
   /** Devuelve cuántos sitios quedaron sin copias del .env con la clave. */
   async function borrarClave(id: string, limpiarRespaldos: boolean): Promise<number> {
     const r = await api().ia.borrarClave(
@@ -518,6 +526,7 @@ export const useIa = defineStore('ia', () => {
     guardarProveedor,
     borrarProveedor,
     guardarClave,
+    usarClaveOmniRoute,
     borrarClave,
     probarConexion,
     probarMensaje,

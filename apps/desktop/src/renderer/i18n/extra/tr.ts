@@ -981,13 +981,19 @@ export const trExtra: TextosParciales = {
         panel: 'OmniRoute panelini aç',
         panelAyuda:
           'Panelde “Endpoints” bölümüne gidin, bir API anahtarı oluşturup kopyalayın. İlk seferde bir erişim parolası oluşturmanızı ister.',
-        clave: 'OmniRoute API anahtarı (isteğe bağlı)',
+        clave: 'OmniRoute API anahtarı',
         claveAyuda:
-          'Diğer anahtarlar gibi bu bilgisayarda şifreli saklanır ve bir daha gösterilmez. OmniRoute’unuz anahtar istemiyorsa boş bırakın.',
+          'Zorunlu: OmniRoute panelinde oluşturduğunuz anahtarı yapıştırın. Diğer anahtarlar gibi bu bilgisayarda şifreli saklanır ve bir daha gösterilmez.',
         anadirProbar: 'Ekle ve bağlantıyı test et',
         guardarProbar: 'Anahtarı kaydet ve test et',
         sigueSinResponder: 'Denetlendi: {host}:{puerto} üzerinde hâlâ yanıt yok.',
         responde: 'Denetlendi: {host}:{puerto} üzerinde bir şey yanıt veriyor.',
+        claveAuto:
+          'WolfCore Dev’in oluşturduğu anahtarı kullanmak için boş bırakın ya da panelde oluşturduğunuz başka bir anahtarı yapıştırın. Şifreli saklanır ve bir daha gösterilmez.',
+        claveWolf:
+          'WolfCore Dev bunu zorunlu anahtarla başlattı: kendi anahtarını oluşturdu, bu bilgisayarda şifreli saklıyor ve sağlayıcıya kendisi ekliyor. Panelde başka bir anahtar oluşturmanız gerekmez.',
+        ajenoSinControl:
+          'WolfCore’un denetimi dışında çalışıyor; anahtar istemiyorsa bilgisayarınızdaki herhangi bir program onu kullanabilir.',
       },
       documentacion: 'Belgeler',
     },

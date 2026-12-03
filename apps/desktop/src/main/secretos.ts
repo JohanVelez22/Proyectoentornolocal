@@ -32,11 +32,13 @@ export interface CifradoSeguro {
  * `copias:<s3-clave|s3-secreta|contrasena>` (claves de S3 y contraseña recordada de las copias
  * de seguridad, G3d) o `ssh:<16 hex>` (contraseña de un host de la terminal remota, solo si la
  * persona pidió recordarla) o `asciinema:<16 hex>` (install-id con el que se sube a un servidor de
- * asciinema; uno por servidor, el hex sale del origen).
+ * asciinema; uno por servidor, el hex sale del origen) u `omniroute` (clave que WolfCore Dev genera
+ * para el OmniRoute que arranca: la exige con `REQUIRE_API_KEY=true`).
  */
 export type IdSecreto =
   | 'github'
   | 'telegram'
+  | 'omniroute'
   | `asciinema:${string}`
   | `ssh:${string}`
   | `ia:${string}`
@@ -97,6 +99,7 @@ const contrasenaValida = (v: string): boolean =>
 /** `github` → `github.bin`; `ia:openai` → `ia-openai.bin`. Lanza si el id no es válido. */
 function archivoDe(id: IdSecreto): string {
   if (id === 'github') return 'github.bin';
+  if (id === 'omniroute') return 'omniroute.bin';
   if (id === 'telegram') return 'telegram.bin';
   if (typeof id === 'string' && id.startsWith('asciinema:') && ID_HOST_SSH.test(id.slice(10))) {
     return `asciinema-${id.slice(10)}.bin`;

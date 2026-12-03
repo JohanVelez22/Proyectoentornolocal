@@ -1074,13 +1074,19 @@ export const deExtra: TextosParciales = {
         panel: 'OmniRoute-Dashboard öffnen',
         panelAyuda:
           'Öffnen Sie im Dashboard „Endpoints“, erstellen Sie einen API-Schlüssel und kopieren Sie ihn. Beim ersten Mal werden Sie gebeten, ein Zugangspasswort anzulegen.',
-        clave: 'OmniRoute-API-Schlüssel (optional)',
+        clave: 'OmniRoute-API-Schlüssel',
         claveAyuda:
-          'Er wird wie die anderen Schlüssel verschlüsselt auf diesem Computer gespeichert und nie wieder angezeigt. Leer lassen, wenn Ihr OmniRoute keinen Schlüssel verlangt.',
+          'Erforderlich: Fügen Sie den Schlüssel ein, den Sie im OmniRoute-Dashboard erstellt haben. Er wird wie die anderen Schlüssel verschlüsselt auf diesem Computer gespeichert und nie wieder angezeigt.',
         anadirProbar: 'Hinzufügen und Verbindung testen',
         guardarProbar: 'Schlüssel speichern und testen',
         sigueSinResponder: 'Geprüft: antwortet weiterhin nicht auf {host}:{puerto}.',
         responde: 'Geprüft: Auf {host}:{puerto} antwortet etwas.',
+        claveAuto:
+          'Leer lassen, um den von WolfCore Dev erzeugten Schlüssel zu verwenden, oder einen anderen aus dem Dashboard einfügen. Er wird verschlüsselt gespeichert und nie wieder angezeigt.',
+        claveWolf:
+          'WolfCore Dev hat es mit Pflichtschlüssel gestartet: Es hat einen eigenen Schlüssel erzeugt, speichert ihn verschlüsselt auf diesem Computer und trägt ihn selbst beim Anbieter ein. Sie müssen im Dashboard keinen weiteren erstellen.',
+        ajenoSinControl:
+          'Es läuft ohne Kontrolle durch WolfCore; wenn es keinen Schlüssel verlangt, kann jedes Programm auf Ihrem Computer es nutzen.',
       },
       documentacion: 'Dokumentation',
     },

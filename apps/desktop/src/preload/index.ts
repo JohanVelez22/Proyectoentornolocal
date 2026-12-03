@@ -333,6 +333,7 @@ const api: ApiEntorno = {
     iniciarOmniRoute: (confirmado) => invocar('ia.iniciarOmniRoute', confirmado),
     detenerOmniRoute: (confirmado) => invocar('ia.detenerOmniRoute', confirmado),
     terminalOmniRoute: (confirmado) => invocar('ia.terminalOmniRoute', confirmado),
+    usarClaveOmniRoute: (id) => invocar('ia.usarClaveOmniRoute', id),
     proveedores: () => invocar('ia.proveedores'),
     guardarProveedor: (proveedor, confirmarCambioUrl) =>
       invocar('ia.guardarProveedor', proveedor, confirmarCambioUrl),

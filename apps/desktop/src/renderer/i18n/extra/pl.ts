@@ -1020,13 +1020,19 @@ export const plExtra: TextosParciales = {
         panel: 'Otwórz panel OmniRoute',
         panelAyuda:
           'W panelu przejdź do „Endpoints”, utwórz klucz API i skopiuj go. Za pierwszym razem poprosi o utworzenie hasła dostępu.',
-        clave: 'Klucz API OmniRoute (opcjonalny)',
+        clave: 'Klucz API OmniRoute',
         claveAyuda:
-          'Jest przechowywany w postaci zaszyfrowanej na tym komputerze, jak inne klucze, i nigdy więcej nie jest pokazywany. Zostaw puste, jeśli Twój OmniRoute nie wymaga klucza.',
+          'Wymagany: wklej klucz utworzony w panelu OmniRoute. Jest zapisywany w postaci zaszyfrowanej na tym komputerze, jak inne klucze, i nie jest ponownie wyświetlany.',
         anadirProbar: 'Dodaj i przetestuj połączenie',
         guardarProbar: 'Zapisz klucz i przetestuj',
         sigueSinResponder: 'Sprawdzono: nadal brak odpowiedzi na {host}:{puerto}.',
         responde: 'Sprawdzono: coś odpowiada na {host}:{puerto}.',
+        claveAuto:
+          'Pozostaw puste, aby użyć klucza wygenerowanego przez WolfCore Dev, albo wklej inny utworzony w panelu. Jest zapisywany w postaci zaszyfrowanej i nie jest ponownie wyświetlany.',
+        claveWolf:
+          'WolfCore Dev uruchomił go z obowiązkowym kluczem: wygenerował własny klucz, przechowuje go zaszyfrowany na tym komputerze i sam ustawia go u dostawcy. Nie trzeba tworzyć innego w panelu.',
+        ajenoSinControl:
+          'Działa poza kontrolą WolfCore; jeśli nie wymaga klucza, może z niego korzystać każdy program na Twoim komputerze.',
       },
       documentacion: 'Dokumentacja',
     },

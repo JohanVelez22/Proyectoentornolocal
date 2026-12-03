@@ -843,13 +843,19 @@ export const zhExtra: TextosParciales = {
         panel: '打开 OmniRoute 面板',
         panelAyuda:
           '在面板中进入“Endpoints”，创建一个 API 密钥并复制。首次使用时会要求您创建访问密码。',
-        clave: 'OmniRoute 的 API 密钥（可选）',
+        clave: 'OmniRoute API 密钥',
         claveAyuda:
-          '它会像其他密钥一样加密保存在本机，且不会再次显示。如果您的 OmniRoute 不需要密钥，请留空。',
+          '必填：粘贴您在 OmniRoute 面板中创建的密钥。它与其他密钥一样加密保存在此计算机上，且不会再次显示。',
         anadirProbar: '添加并测试连接',
         guardarProbar: '保存密钥并测试',
         sigueSinResponder: '已检查：{host}:{puerto} 仍无响应。',
         responde: '已检查：{host}:{puerto} 上有程序在响应。',
+        claveAuto:
+          '留空即可使用 WolfCore Dev 生成的密钥，或粘贴在面板中创建的其他密钥。它会加密保存，且不会再次显示。',
+        claveWolf:
+          'WolfCore Dev 以必需密钥的方式启动了它：生成了专用密钥，加密保存在此计算机上，并自动填入提供商。无需在面板中另建密钥。',
+        ajenoSinControl:
+          '它正在 WolfCore 的控制之外运行；如果它不要求密钥，您计算机上的任何程序都可以使用它。',
       },
       documentacion: '文档',
     },

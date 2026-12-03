@@ -3629,13 +3629,19 @@ export const en: Textos = {
         panel: 'Open the OmniRoute dashboard',
         panelAyuda:
           'In the dashboard, go to “Endpoints”, create an API key and copy it. The first time it will ask you to create an access password.',
-        clave: 'OmniRoute API key (optional)',
+        clave: 'OmniRoute API key',
         claveAyuda:
-          'It is stored encrypted on this computer, like the other keys, and never shown again. Leave it empty if your OmniRoute does not require a key.',
+          'Required: paste the key you created in the OmniRoute dashboard. It is stored encrypted on this computer, like the other keys, and is never shown again.',
         anadirProbar: 'Add and test the connection',
         guardarProbar: 'Save key and test',
         sigueSinResponder: 'Checked: still not responding on {host}:{puerto}.',
         responde: 'Checked: something is responding on {host}:{puerto}.',
+        claveAuto:
+          'Leave it empty to use the key WolfCore Dev generated, or paste another one created in the dashboard. It is stored encrypted and never shown again.',
+        claveWolf:
+          'WolfCore Dev started it with a required key: it generated its own key, stores it encrypted on this computer and sets it on the provider by itself. You do not need to create another one in the dashboard.',
+        ajenoSinControl:
+          'It is running outside WolfCore’s control; if it does not require a key, any program on your computer can use it.',
       },
       documentacion: 'Documentation',
     },

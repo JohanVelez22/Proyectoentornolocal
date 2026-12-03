@@ -1005,13 +1005,19 @@ export const jaExtra: TextosParciales = {
         panel: 'OmniRoute のパネルを開く',
         panelAyuda:
           'パネルで「Endpoints」を開き、API キーを作成してコピーしてください。初回はアクセス用パスワードの作成を求められます。',
-        clave: 'OmniRoute の API キー（任意）',
+        clave: 'OmniRoute の API キー',
         claveAyuda:
-          '他のキーと同じくこのコンピューターに暗号化して保存され、再表示されません。OmniRoute がキーを必要としない場合は空欄のままにしてください。',
+          '必須：OmniRoute のパネルで作成したキーを貼り付けてください。ほかのキーと同様にこのコンピューターに暗号化して保存され、二度と表示されません。',
         anadirProbar: '追加して接続をテスト',
         guardarProbar: 'キーを保存してテスト',
         sigueSinResponder: '確認しました: {host}:{puerto} はまだ応答しません。',
         responde: '確認しました: {host}:{puerto} で何かが応答しています。',
+        claveAuto:
+          '空欄のままにすると WolfCore Dev が生成したキーを使います。パネルで作成した別のキーを貼り付けることもできます。暗号化して保存され、二度と表示されません。',
+        claveWolf:
+          'WolfCore Dev はキー必須で起動しました。専用のキーを生成し、このコンピューターに暗号化して保存し、プロバイダーに自動で設定します。パネルで別のキーを作成する必要はありません。',
+        ajenoSinControl:
+          'WolfCore の管理外で動作しています。キーを必須にしていない場合、このコンピューター上のどのプログラムでも使用できます。',
       },
       documentacion: 'ドキュメント',
     },

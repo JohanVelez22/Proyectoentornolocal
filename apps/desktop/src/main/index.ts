@@ -46,6 +46,7 @@ import { claveConfigurada } from './claveFirma';
 import { crearConfirmarActualizacion } from './confirmarActualizacion';
 import { ControlMetricas, registrarIpc } from './ipc';
 import { AlmacenSecretos } from './secretos';
+import { crearClaveOmniRoute } from './claveOmniRoute';
 import { crearTelegram } from './telegram';
 import { manualEmbebido } from './manualLobo';
 import { crearOrdenes, ordenDeArgs } from './ordenes';
@@ -570,6 +571,9 @@ if (errorCarpetaDatos !== null) {
     // token viejo de etc/github.token pasa solo al almacén nuevo la primera vez que se lee.
     const secretos = new AlmacenSecretos(n.rutas.secretos(), n.rutas.tokenGithub(), safeStorage);
     n.fijarProveedorTokenGithub(() => secretos.leerTokenGithub());
+    // Clave del OmniRoute que arranca WolfCore Dev: se genera una vez, se guarda cifrada y el núcleo
+    // la pasa solo por entorno al proceso.
+    n.fijarProveedorClaveOmniRoute(crearClaveOmniRoute(secretos));
     // Clave del usuario propio de la base de cada proyecto (bd:<sitio>): el núcleo la pide por llamada
     // (reintentos de receta, MCP) y solo la usa en memoria.
     n.fijarProveedorClaveBd(async (sitioId) => {

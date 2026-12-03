@@ -983,13 +983,19 @@ export const idExtra: TextosParciales = {
         panel: 'Buka panel OmniRoute',
         panelAyuda:
           'Di panel, buka “Endpoints”, buat kunci API, lalu salin. Pertama kali Anda akan diminta membuat kata sandi akses.',
-        clave: 'Kunci API OmniRoute (opsional)',
+        clave: 'Kunci API OmniRoute',
         claveAyuda:
-          'Disimpan terenkripsi di komputer ini seperti kunci lainnya dan tidak ditampilkan lagi. Biarkan kosong jika OmniRoute Anda tidak memerlukan kunci.',
+          'Wajib: tempel kunci yang Anda buat di panel OmniRoute. Kunci disimpan terenkripsi di komputer ini, seperti kunci lainnya, dan tidak ditampilkan lagi.',
         anadirProbar: 'Tambahkan dan uji koneksi',
         guardarProbar: 'Simpan kunci dan uji',
         sigueSinResponder: 'Diperiksa: masih tidak merespons di {host}:{puerto}.',
         responde: 'Diperiksa: ada sesuatu yang merespons di {host}:{puerto}.',
+        claveAuto:
+          'Biarkan kosong untuk memakai kunci yang dibuat WolfCore Dev, atau tempel kunci lain yang dibuat di panel. Kunci disimpan terenkripsi dan tidak ditampilkan lagi.',
+        claveWolf:
+          'WolfCore Dev menjalankannya dengan kunci wajib: membuat kunci sendiri, menyimpannya terenkripsi di komputer ini, dan memasangnya sendiri di penyedia. Anda tidak perlu membuat kunci lain di panel.',
+        ajenoSinControl:
+          'Berjalan di luar kendali WolfCore; jika tidak mewajibkan kunci, program apa pun di komputer Anda dapat memakainya.',
       },
       documentacion: 'Dokumentasi',
     },
