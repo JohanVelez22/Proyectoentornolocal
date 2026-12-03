@@ -193,6 +193,13 @@ export const PARAMETROS_ERROR = {
   'herramientas.wsl_faltan_requisitos': ['faltan'],
   'herramientas.wsl_instalacion_fallo': ['codigo'],
   'herramientas.politica_directiva': [],
+  // Personalizar terminal y Utilidades de terminal
+  'herramientas.pieza_no_disponible': [],
+  'herramientas.pieza_gestor_ausente': ['gestor'],
+  'herramientas.pieza_requiere_terminal': [],
+  'herramientas.pieza_instalacion_fallo': ['codigo'],
+  'herramientas.pieza_no_instalada': [],
+  'herramientas.pieza_ocupado': [],
   'herramientas.fuente_fallo': [],
   'herramientas.fuente_no_es_tuya': [],
   'herramientas.mejora_sin_gpu': [],

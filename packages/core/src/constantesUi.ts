@@ -145,3 +145,125 @@ export function temaEfectivo(
   if (p.tema !== 'sistema') return p.tema;
   return sistemaOscuro ? p.temaSistemaOscuro : p.temaSistemaClaro;
 }
+
+/**
+ * Integraciones de «Personalizar terminal» y «Utilidades de terminal»: cada una es un bloque
+ * marcado en uno de estos archivos (`herramientas/integracionesTerminal.ts` arma su texto).
+ */
+export const ARCHIVOS_SHELL = ['pwsh7', 'ps5', 'zshrc', 'bashrc', 'gitconfig'] as const;
+export type ArchivoShell = (typeof ARCHIVOS_SHELL)[number];
+
+export const IDS_INTEGRACION = [
+  'ps-autocompletado',
+  'ps-historial',
+  'ps-iconos',
+  'autocompletado',
+  'resaltado',
+  'historial',
+  'iconos-ls',
+  'fzf',
+  'zoxide',
+  'bat',
+  'delta',
+  'atuin',
+] as const;
+export type IdIntegracion = (typeof IDS_INTEGRACION)[number];
+export interface Integracion {
+  id: IdIntegracion;
+  /** Nombre de la pieza en las marcas (ASCII, estable: lo que se busca para quitarlo). */
+  marca: string;
+  archivos: readonly ArchivoShell[];
+  /** Piezas que el bloque usa (para avisar si faltan; el bloque no falla sin ellas). */
+  usa: readonly string[];
+  /** Sección: «Personalizar terminal» o «Utilidades de terminal». */
+  seccion: 'personalizar' | 'utilidades';
+}
+
+const PS_ARCHIVOS = ['pwsh7', 'ps5'] as const;
+
+export const INTEGRACIONES: Record<IdIntegracion, Integracion> = {
+  'ps-autocompletado': {
+    id: 'ps-autocompletado',
+    marca: 'PSReadLine predicciones',
+    archivos: PS_ARCHIVOS,
+    usa: ['psreadline'],
+    seccion: 'personalizar',
+  },
+  'ps-historial': {
+    id: 'ps-historial',
+    marca: 'PSReadLine historial',
+    archivos: PS_ARCHIVOS,
+    usa: ['psreadline'],
+    seccion: 'personalizar',
+  },
+  'ps-iconos': {
+    id: 'ps-iconos',
+    marca: 'Terminal-Icons',
+    archivos: PS_ARCHIVOS,
+    usa: ['terminalIcons'],
+    seccion: 'personalizar',
+  },
+  autocompletado: {
+    id: 'autocompletado',
+    marca: 'Autocompletado',
+    archivos: ['zshrc', 'bashrc'],
+    usa: ['zshAutosuggestions', 'bashCompletion'],
+    seccion: 'personalizar',
+  },
+  resaltado: {
+    id: 'resaltado',
+    marca: 'Resaltado de sintaxis',
+    archivos: ['zshrc'],
+    usa: ['zshSyntaxHighlighting'],
+    seccion: 'personalizar',
+  },
+  historial: {
+    id: 'historial',
+    marca: 'Historial',
+    archivos: ['zshrc', 'bashrc'],
+    usa: [],
+    seccion: 'personalizar',
+  },
+  'iconos-ls': {
+    id: 'iconos-ls',
+    marca: 'Iconos ls',
+    archivos: ['zshrc', 'bashrc', ...PS_ARCHIVOS],
+    usa: ['eza', 'lsd'],
+    seccion: 'personalizar',
+  },
+  fzf: {
+    id: 'fzf',
+    marca: 'fzf',
+    archivos: ['zshrc', 'bashrc', ...PS_ARCHIVOS],
+    usa: ['fzf', 'psfzf'],
+    seccion: 'utilidades',
+  },
+  zoxide: {
+    id: 'zoxide',
+    marca: 'zoxide',
+    archivos: ['zshrc', 'bashrc', ...PS_ARCHIVOS],
+    usa: ['zoxide'],
+    seccion: 'utilidades',
+  },
+  bat: {
+    id: 'bat',
+    marca: 'bat',
+    archivos: ['zshrc', 'bashrc'],
+    usa: ['bat'],
+    seccion: 'utilidades',
+  },
+  delta: {
+    id: 'delta',
+    marca: 'delta',
+    archivos: ['gitconfig'],
+    usa: ['delta'],
+    seccion: 'utilidades',
+  },
+  atuin: {
+    id: 'atuin',
+    marca: 'atuin',
+    archivos: ['zshrc', 'bashrc'],
+    usa: ['atuin'],
+    seccion: 'utilidades',
+  },
+};

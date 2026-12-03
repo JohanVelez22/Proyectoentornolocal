@@ -39,6 +39,9 @@ export {
   TEMAS_OSCUROS,
   temaEfectivo,
   temaEsOscuro,
+  ARCHIVOS_SHELL,
+  IDS_INTEGRACION,
+  INTEGRACIONES,
 } from './constantesUi';
 export {
   MAX_COLECCION_HTTP,
