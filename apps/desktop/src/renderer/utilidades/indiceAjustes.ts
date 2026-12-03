@@ -8,6 +8,7 @@
 export const SECCIONES_AJUSTES = [
   'apariencia',
   'avisos',
+  'telegram',
   'general',
   'servicios',
   'https',

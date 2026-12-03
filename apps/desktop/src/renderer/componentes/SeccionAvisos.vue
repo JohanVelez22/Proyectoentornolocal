@@ -113,7 +113,10 @@ async function guardar(cambios: Parameters<ReturnType<typeof api>['avisos']['con
         </div>
       </template>
     </NCard>
-    <SeccionTelegram id="ajustes-telegram" />
+  </section>
+  <!-- Telegram tiene su propia entrada en el índice de Ajustes (ronda usuario). -->
+  <section id="ajustes-telegram" class="seccion-ajustes">
+    <SeccionTelegram />
   </section>
 </template>
 

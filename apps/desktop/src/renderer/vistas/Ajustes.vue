@@ -61,6 +61,7 @@ import {
 } from '../utilidades/indiceAjustes';
 import EnlaceManual from '../componentes/EnlaceManual.vue';
 import { useFoco } from '../composables/useFoco';
+import { aplicarFoco } from '../utilidades/foco';
 
 const t = textos.ajustes;
 /** `?foco=telegram` (el indicador junto a la campana) lleva a su tarjeta. */
@@ -80,6 +81,7 @@ const activa = ref<SeccionAjustes | null>(null);
 const etiquetas = computed<Record<SeccionAjustes, string>>(() => ({
   apariencia: textos.preferencias.titulo,
   avisos: t.avisos.titulo,
+  telegram: t.telegram.titulo,
   general: t.general,
   servicios: t.servicios,
   https: th.titulo,
@@ -135,13 +137,37 @@ onBeforeUnmount(() => {
   medidorBarra?.disconnect();
   dejarDeObservar();
 });
+/**
+ * Pulsar una entrada del índice lleva a su tarjeta y la resalta un momento, como los «Ir a…»
+ * (ronda usuario): una tarjeta que cabe en la pantalla queda centrada; una más alta, arriba.
+ */
+let quitarResaltado: (() => void) | null = null;
 function irASeccion(id: SeccionAjustes): void {
   const reducido = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
-  document
-    .getElementById(idDeSeccion(id))
-    ?.scrollIntoView({ behavior: reducido ? 'auto' : 'smooth', block: 'start' });
+  const seccion = document.getElementById(idDeSeccion(id));
   activa.value = id;
+  if (!seccion) return;
+  const tarjeta = seccion.matches('.n-card')
+    ? seccion
+    : (seccion.querySelector<HTMLElement>('.n-card') ?? seccion);
+  const cabe = seccion.getBoundingClientRect().height < window.innerHeight * 0.7;
+  quitarResaltado?.();
+  quitarResaltado = aplicarFoco(
+    {
+      buscar: () => ({
+        scrollIntoView: () =>
+          seccion.scrollIntoView({
+            behavior: reducido ? 'auto' : 'smooth',
+            block: cabe ? 'center' : 'start',
+          }),
+        classList: tarjeta.classList,
+      }),
+    },
+    idDeSeccion(id),
+    { reducido },
+  );
 }
+onBeforeUnmount(() => quitarResaltado?.());
 const message = useMessage();
 const notification = useNotification();
 const dialog = useDialog();

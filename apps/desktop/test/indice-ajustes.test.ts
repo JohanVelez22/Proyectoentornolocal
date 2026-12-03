@@ -235,6 +235,7 @@ describe('estructura de Ajustes', () => {
       'SeccionActualizaciones',
       'SeccionApariencia',
       'SeccionAvisos',
+      'SeccionTelegram',
       'SeccionCli',
       'SeccionCaptura',
       'SeccionMcp',
@@ -268,6 +269,7 @@ describe('estructura de Ajustes', () => {
         preferencias: { titulo: string };
         ajustes: {
           avisos: { titulo: string };
+          telegram: { titulo: string };
           general: string;
           servicios: string;
           https: { titulo: string };
@@ -285,6 +287,7 @@ describe('estructura de Ajustes', () => {
       const etiquetas = [
         x.preferencias.titulo,
         x.ajustes.avisos.titulo,
+        x.ajustes.telegram.titulo,
         x.ajustes.general,
         x.ajustes.servicios,
         x.ajustes.https.titulo,
@@ -330,5 +333,19 @@ describe('estructura de Ajustes', () => {
     expect(ajustes).toContain('ResizeObserver');
     // La sección activa se resalta con el acento, no con verde.
     expect(fuente('componentes', 'IndiceAjustes.vue')).toContain('var(--acento)');
+  });
+});
+
+describe('índice de Ajustes: ir a una sección la resalta (ronda usuario)', () => {
+  it('Telegram tiene entrada propia y el clic resalta la tarjeta con aplicarFoco', () => {
+    expect(SECCIONES_AJUSTES).toContain('telegram');
+    expect(SECCIONES_AJUSTES.indexOf('telegram')).toBe(SECCIONES_AJUSTES.indexOf('avisos') + 1);
+    const v = fuente('vistas', 'Ajustes.vue');
+    const ir = v.slice(
+      v.indexOf('function irASeccion'),
+      v.indexOf('onBeforeUnmount(() => quitarResaltado'),
+    );
+    expect(ir).toContain('aplicarFoco(');
+    expect(ir).toContain("block: cabe ? 'center' : 'start'");
   });
 });
