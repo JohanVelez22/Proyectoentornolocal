@@ -42,7 +42,7 @@ const versionDesconocida = computed(() => a.value.instalado && a.value.version =
 <template>
   <article class="tarjeta wc-tarjeta-tema" :aria-label="a.nombre">
     <header class="cabeza">
-      <span class="icono"
+      <span class="wc-icono-tarjeta"
         ><NIcon :size="18"><Terminal /></NIcon
       ></span>
       <div class="titulo">
@@ -161,23 +161,12 @@ const versionDesconocida = computed(() => a.value.instalado && a.value.version =
 .tarjeta {
   display: flex;
   flex-direction: column;
-  gap: var(--wc-esp-2);
-  padding: var(--wc-esp-3) var(--wc-esp-4);
-  min-width: 0;
+  gap: var(--wc-esp-3);
 }
 .cabeza {
   display: flex;
   align-items: center;
-  gap: var(--wc-esp-2);
-}
-.icono {
-  display: grid;
-  place-items: center;
-  width: 32px;
-  height: 32px;
-  border-radius: var(--wc-radio-md);
-  background: rgba(128, 128, 128, 0.1);
-  flex: none;
+  gap: var(--wc-esp-3);
 }
 .titulo {
   display: flex;

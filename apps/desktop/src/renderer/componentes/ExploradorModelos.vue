@@ -329,7 +329,7 @@ async function actualizarCatalogo(): Promise<void> {
     >
       <h3>{{ t.recomendados }}</h3>
       <p class="tenue">{{ t.recomendadosAyuda }}</p>
-      <div class="rejilla">
+      <div class="wc-rejilla-tarjetas">
         <TarjetaModelo
           v-for="e in tarjetasRecomendadas"
           :key="`r-${e.nombre}`"
@@ -399,7 +399,7 @@ async function actualizarCatalogo(): Promise<void> {
     <p v-if="nombreLibre && consultandoLibre" class="tenue" role="status">
       <NSpin :size="12" /> {{ t.consultando }}
     </p>
-    <div v-if="libre && nombreLibre" class="rejilla" data-testid="explorador-libre">
+    <div v-if="libre && nombreLibre" class="wc-rejilla-tarjetas" data-testid="explorador-libre">
       <TarjetaModelo
         fuera
         :entrada="libre"
@@ -426,7 +426,7 @@ async function actualizarCatalogo(): Promise<void> {
         {{ t.mostrando(visibles.length, lista.length) }}
       </p>
       <p v-if="!lista.length" class="tenue" data-testid="explorador-vacio">{{ t.sinResultados }}</p>
-      <div v-else class="rejilla" data-testid="explorador-lista">
+      <div v-else class="wc-rejilla-tarjetas" data-testid="explorador-lista">
         <TarjetaModelo
           v-for="e in visibles"
           :key="e.nombre"
@@ -554,11 +554,6 @@ h3 {
 }
 .recomendados p {
   margin: 0;
-}
-.rejilla {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  gap: var(--wc-esp-3);
 }
 .barra {
   display: flex;

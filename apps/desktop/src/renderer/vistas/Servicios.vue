@@ -227,7 +227,7 @@ onMounted(() => {
     <!-- Mientras llega la primera foto se reserva el espacio de las tarjetas (sin saltos). -->
     <section v-if="!listo" class="grupo" aria-busy="true">
       <NSkeleton text :width="120" class="esqueleto-titulo" />
-      <div class="rejilla">
+      <div class="wc-rejilla-tarjetas">
         <NSkeleton v-for="n in 3" :key="n" :height="168" :sharp="false" class="esqueleto" />
       </div>
     </section>
@@ -243,7 +243,7 @@ onMounted(() => {
           <h2 :id="`grupo-${g.categoria}`">{{ t.grupos[claveGrupo(g.categoria)] }}</h2>
           <small>{{ t.gruposAyuda[claveGrupo(g.categoria)] }}</small>
         </header>
-        <div class="rejilla" aria-live="polite">
+        <div class="wc-rejilla-tarjetas" aria-live="polite">
           <TarjetaServicio v-for="s in g.servicios" :key="s.id" :servicio="s" />
           <template v-if="g.categoria === 'herramientas'">
             <TarjetaHerramienta herramienta="composer" />
@@ -262,7 +262,7 @@ onMounted(() => {
           <h2 id="grupo-externos">{{ t.externos.titulo }}</h2>
           <small>{{ t.externos.ayuda }}</small>
         </header>
-        <div class="rejilla" aria-live="polite">
+        <div class="wc-rejilla-tarjetas" aria-live="polite">
           <TarjetaServicio v-for="s in servicios.externos" :key="s.id" :servicio="s" />
         </div>
       </section>
@@ -311,6 +311,15 @@ onMounted(() => {
   opacity: 0.75;
   text-align: right;
 }
+/* Con poco ancho las acciones bajan bajo la descripción: todo a la izquierda, como el resto de la cabecera. */
+@media (max-width: 1100px) {
+  .acciones {
+    align-items: flex-start;
+  }
+  .aviso-nada {
+    text-align: left;
+  }
+}
 .grupo {
   margin-bottom: var(--wc-esp-6);
 }
@@ -333,18 +342,7 @@ onMounted(() => {
   font-size: var(--wc-texto-xs);
   opacity: 0.72;
 }
-/* Rejilla uniforme (D54b): columnas iguales, tarjetas de la misma altura dentro de cada fila, separación fija. El mínimo
-   nunca supera el contenedor y cada celda puede encogerse, así una tarjeta no se monta en otra. */
-.rejilla {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
-  grid-auto-rows: auto;
-  align-items: stretch;
-  gap: var(--wc-esp-4);
-}
-.rejilla > * {
-  min-width: 0;
-}
+/* Rejilla de tarjetas: `.wc-rejilla-tarjetas` (estilos.css), la misma que Correo, Herramientas y Agentes. */
 .esqueleto {
   border-radius: var(--wc-radio-lg);
 }

@@ -192,7 +192,7 @@ function probar(): void {
       <p class="intro">{{ t.intro }}</p>
     </header>
 
-    <article class="tarjeta" data-testid="voz-dictado">
+    <article class="tarjeta wc-tarjeta-tema wc-tarjeta-tema--fija" data-testid="voz-dictado">
       <h3><NIcon :component="MicOutline" /> {{ t.dictadoTitulo }}</h3>
       <p class="tenue">{{ t.dictadoIntro }}</p>
 
@@ -285,7 +285,7 @@ function probar(): void {
       </div>
     </article>
 
-    <article class="tarjeta" data-testid="voz-lectura">
+    <article class="tarjeta wc-tarjeta-tema wc-tarjeta-tema--fija" data-testid="voz-lectura">
       <h3><NIcon :component="VolumeHighOutline" /> {{ t.lecturaTitulo }}</h3>
       <p class="tenue">{{ t.lecturaIntro }}</p>
       <template v-if="lectura.disponible">
@@ -337,10 +337,6 @@ function probar(): void {
   display: flex;
   flex-direction: column;
   gap: var(--wc-esp-3);
-  padding: var(--wc-esp-4);
-  border-radius: var(--wc-radio-lg);
-  border: 1px solid var(--wc-borde);
-  background: var(--wc-superficie-tarjeta);
 }
 .tarjeta h3 {
   display: flex;

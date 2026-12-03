@@ -237,7 +237,11 @@ const calidadNombre = (c: CalidadGrabacion): string => t.calidades[c];
     <NAlert v-if="textoError" type="error" :show-icon="false" closable>{{ textoError }}</NAlert>
 
     <!-- Una grabación en marcha -->
-    <section v-if="estado && grabando" class="tarjeta en-curso" :aria-label="t.enCursoTitulo">
+    <section
+      v-if="estado && grabando"
+      class="tarjeta wc-tarjeta-tema wc-tarjeta-tema--fija en-curso"
+      :aria-label="t.enCursoTitulo"
+    >
       <div class="fila-estado" role="status" aria-live="polite">
         <span class="punto" :class="{ pausa: estado.fase === 'pausada' }" aria-hidden="true"></span>
         <strong>{{
@@ -294,7 +298,7 @@ const calidadNombre = (c: CalidadGrabacion): string => t.calidades[c];
     <!-- Una grabación terminada (o recuperada) esperando -->
     <section
       v-else-if="estado && terminada && estado.resultado"
-      class="tarjeta"
+      class="tarjeta wc-tarjeta-tema wc-tarjeta-tema--fija"
       :aria-label="t.terminadaTitulo"
     >
       <strong>{{ estado.resultado.recuperada ? t.recuperadaTitulo : t.terminadaTitulo }}</strong>
@@ -334,7 +338,7 @@ const calidadNombre = (c: CalidadGrabacion): string => t.calidades[c];
 
     <!-- Elegir qué grabar y las opciones -->
     <template v-else-if="ui && config">
-      <section class="tarjeta" :aria-label="t.queGrabar">
+      <section class="tarjeta wc-tarjeta-tema wc-tarjeta-tema--fija" :aria-label="t.queGrabar">
         <div class="cabecera">
           <strong>{{ t.queGrabar }}</strong>
           <NButton
@@ -385,7 +389,7 @@ const calidadNombre = (c: CalidadGrabacion): string => t.calidades[c];
         </div>
       </section>
 
-      <section class="tarjeta" :aria-label="t.opciones">
+      <section class="tarjeta wc-tarjeta-tema wc-tarjeta-tema--fija" :aria-label="t.opciones">
         <strong>{{ t.opciones }}</strong>
         <div class="opcion">
           <span class="con-etiqueta"
@@ -664,10 +668,6 @@ const calidadNombre = (c: CalidadGrabacion): string => t.calidades[c];
   display: flex;
   flex-direction: column;
   gap: 8px;
-  padding: 12px 16px;
-  border: 1px solid rgba(128, 128, 128, 0.2);
-  border-radius: 10px;
-  background: rgba(128, 128, 128, 0.045);
 }
 .tarjeta p {
   margin: 0;

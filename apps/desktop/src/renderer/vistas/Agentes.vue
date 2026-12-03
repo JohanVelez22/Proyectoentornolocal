@@ -161,10 +161,10 @@ function abrir(): void {
 
     <h3 class="grupo" data-testid="agentes-grupo-cli">{{ tg.grupoCli }}</h3>
     <p class="tenue grupo-ayuda">{{ tg.grupoCliAyuda }}</p>
-    <div v-if="!agentes.cargado" class="rejilla">
+    <div v-if="!agentes.cargado" class="wc-rejilla-tarjetas wc-rejilla-tarjetas--ancha">
       <NSkeleton v-for="i in 3" :key="i" height="180px" :sharp="false" />
     </div>
-    <div v-else class="rejilla">
+    <div v-else class="wc-rejilla-tarjetas wc-rejilla-tarjetas--ancha">
       <TarjetaAgente
         v-for="a in agentes.estados"
         :key="a.id"
@@ -259,11 +259,6 @@ function abrir(): void {
   display: flex;
   flex-direction: column;
   gap: 14px;
-}
-.rejilla {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-  gap: 12px;
 }
 .archivo {
   display: block;

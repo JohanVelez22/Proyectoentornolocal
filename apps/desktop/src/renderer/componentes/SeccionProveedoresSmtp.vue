@@ -206,8 +206,12 @@ const estadoClave = (p: ProveedorSmtpPublico): string =>
         {{ t.agregar }}
       </NButton>
     </EstadoVacio>
-    <div v-else class="lista">
-      <article v-for="p in proveedores" :key="p.id" class="tarjeta">
+    <div v-else class="wc-rejilla-tarjetas wc-rejilla-tarjetas--ancha">
+      <article
+        v-for="p in proveedores"
+        :key="p.id"
+        class="tarjeta wc-tarjeta-tema wc-tarjeta-tema--fija"
+      >
         <div class="tarjeta-cabeza">
           <strong>{{ p.nombre }}</strong>
           <span class="espacio" />
@@ -325,19 +329,10 @@ const estadoClave = (p: ProveedorSmtpPublico): string =>
 .esqueleto {
   border-radius: 12px;
 }
-.lista {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-  gap: 12px;
-}
 .tarjeta {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  padding: 14px;
-  border-radius: 10px;
-  border: 1px solid rgba(128, 128, 128, 0.22);
-  background: rgba(128, 128, 128, 0.04);
 }
 .tarjeta-cabeza {
   display: flex;

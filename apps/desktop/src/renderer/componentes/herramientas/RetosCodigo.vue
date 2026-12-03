@@ -147,7 +147,7 @@ const claseOpcion = (i: number): Record<string, boolean> => ({
       </div>
     </div>
 
-    <article v-if="reto" class="tarjeta" :data-reto="reto.id">
+    <article v-if="reto" class="tarjeta wc-tarjeta-tema wc-tarjeta-tema--fija" :data-reto="reto.id">
       <header class="cab">
         <strong>{{ t.tipos[reto.tipo] }}</strong>
         <NTag size="small" :bordered="false">{{ t.niveles[reto.nivel] }}</NTag>
@@ -219,7 +219,11 @@ const claseOpcion = (i: number): Record<string, boolean> => ({
       </div>
     </article>
 
-    <div v-else-if="terminado" class="tarjeta fin" data-testid="retos-fin">
+    <div
+      v-else-if="terminado"
+      class="tarjeta wc-tarjeta-tema wc-tarjeta-tema--fija fin"
+      data-testid="retos-fin"
+    >
       <strong>{{ t.terminado(aciertos, respondidas, puntos) }}</strong>
       <div class="herr-fila">
         <NButton type="primary" @click="reiniciar">
@@ -267,9 +271,6 @@ const claseOpcion = (i: number): Record<string, boolean> => ({
   display: flex;
   flex-direction: column;
   gap: var(--wc-esp-3);
-  padding: var(--wc-esp-3) var(--wc-esp-4);
-  border: 1px solid rgba(128, 128, 128, 0.25);
-  border-radius: var(--wc-radio-md);
 }
 .cab {
   display: flex;

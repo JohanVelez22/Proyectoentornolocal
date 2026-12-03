@@ -33,14 +33,14 @@ function abrir(url: string): void {
 
 <template>
   <section class="grupo-gui" data-testid="agentes-gui" :aria-busy="ocupado('apps')">
-    <div v-if="apps === null" class="rejilla">
+    <div v-if="apps === null" class="wc-rejilla-tarjetas wc-rejilla-tarjetas--ancha">
       <NSkeleton v-for="i in 3" :key="i" height="120px" :sharp="false" />
     </div>
-    <div v-else class="rejilla">
+    <div v-else class="wc-rejilla-tarjetas wc-rejilla-tarjetas--ancha">
       <article
         v-for="a in apps"
         :key="a.app"
-        class="tarjeta"
+        class="tarjeta wc-tarjeta-tema wc-tarjeta-tema--fija"
         :aria-label="a.nombre"
         :data-app-gui="a.app"
       >
@@ -90,18 +90,10 @@ function abrir(url: string): void {
   flex-direction: column;
   gap: var(--wc-esp-3);
 }
-.rejilla {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-  gap: var(--wc-esp-3);
-}
 .tarjeta {
   display: flex;
   flex-direction: column;
   gap: var(--wc-esp-2);
-  padding: var(--wc-esp-3) var(--wc-esp-4);
-  border: 1px solid rgba(128, 128, 128, 0.22);
-  border-radius: var(--wc-radio-md);
 }
 .cabeza {
   display: flex;

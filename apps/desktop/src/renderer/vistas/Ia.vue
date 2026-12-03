@@ -464,7 +464,7 @@ const filasConexion = computed(() => [
             {{ textos.estadosVacios.iaNube.accion }}
           </NButton>
         </EstadoVacio>
-        <div v-else class="tarjetas">
+        <div v-else class="wc-rejilla-tarjetas wc-rejilla-tarjetas--ancha">
           <TarjetaProveedorIa
             v-for="p in ia.proveedores"
             :key="p.id"
@@ -818,11 +818,6 @@ const filasConexion = computed(() => [
 }
 .empuja {
   margin-left: auto;
-}
-.tarjetas {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
-  gap: 14px;
 }
 .pestanas {
   margin-bottom: 14px;
