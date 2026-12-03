@@ -11499,7 +11499,7 @@ export const en: Textos = {
       'This chat cannot see your program, projects or files: only what you type, paste or attach here.',
     vacioTitulo: 'Talk about anything',
     vacioTexto:
-      'Choose a model above and write your message. You can paste text or, with a vision model, attach an image.',
+      'Choose a model above and write your message. You can paste text or attach a document (PDF, Word, Excel, text or code) and, with a vision model, an image.',
     sug1: 'Explain a concept with a simple example',
     sug2: 'Help me write a formal email',
     sug3: 'Review and improve this text:',

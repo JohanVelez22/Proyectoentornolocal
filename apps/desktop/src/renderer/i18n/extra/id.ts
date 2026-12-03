@@ -5943,7 +5943,7 @@ export const idExtra: TextosParciales = {
       'Chat ini tidak dapat melihat program, proyek, atau berkas Anda: hanya yang Anda ketik, tempel, atau lampirkan di sini.',
     vacioTitulo: 'Bicarakan apa saja',
     vacioTexto:
-      'Pilih model di atas dan tulis pesan Anda. Anda dapat menempel teks atau, dengan model visual, melampirkan gambar.',
+      'Pilih model di atas dan tulis pesan Anda. Anda dapat menempel teks atau melampirkan dokumen (PDF, Word, Excel, teks, atau kode) dan, dengan model visual, gambar.',
     sug1: 'Jelaskan sebuah konsep dengan contoh sederhana',
     sug2: 'Bantu saya menulis email formal',
     sug3: 'Tinjau dan perbaiki teks ini:',

@@ -11560,7 +11560,7 @@ export const pt: Textos = {
       'Este chat não vê seu programa, seus projetos nem seus arquivos: apenas o que você digitar, colar ou anexar aqui.',
     vacioTitulo: 'Converse sobre o que quiser',
     vacioTexto:
-      'Escolha um modelo acima e escreva sua mensagem. Você pode colar texto ou, com um modelo com visão, anexar uma imagem.',
+      'Escolha um modelo acima e escreva sua mensagem. Você pode colar texto ou anexar um documento (PDF, Word, Excel, texto ou código) e, com um modelo com visão, uma imagem.',
     sug1: 'Explique um conceito com um exemplo simples',
     sug2: 'Ajude-me a redigir um e-mail formal',
     sug3: 'Revise e melhore este texto:',

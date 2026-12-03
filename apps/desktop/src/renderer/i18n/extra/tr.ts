@@ -5910,7 +5910,7 @@ export const trExtra: TextosParciales = {
       'Bu sohbet programınızı, projelerinizi veya dosyalarınızı göremez: yalnızca burada yazdığınızı, yapıştırdığınızı veya eklediğinizi görür.',
     vacioTitulo: 'İstediğiniz konuda konuşun',
     vacioTexto:
-      'Yukarıdan bir model seçin ve iletinizi yazın. Metin yapıştırabilir veya görsel destekli bir modelle görsel ekleyebilirsiniz.',
+      'Yukarıdan bir model seçin ve iletinizi yazın. Metin yapıştırabilir veya bir belge (PDF, Word, Excel, metin ya da kod) ekleyebilirsiniz; görsel destekli bir modelle görsel de ekleyebilirsiniz.',
     sug1: 'Bir kavramı basit bir örnekle açıkla',
     sug2: 'Resmî bir e-posta yazmama yardım et',
     sug3: 'Bu metni gözden geçir ve geliştir:',

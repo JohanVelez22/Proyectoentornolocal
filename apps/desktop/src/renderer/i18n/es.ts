@@ -11561,7 +11561,7 @@ export const es = {
       'Este chat no ve su programa, sus proyectos ni sus archivos: solo lo que usted escriba, pegue o adjunte aquí.',
     vacioTitulo: 'Converse de lo que quiera',
     vacioTexto:
-      'Elija un modelo arriba y escriba su mensaje. Puede pegar texto o, con un modelo con visión, adjuntar una imagen.',
+      'Elija un modelo arriba y escriba su mensaje. Puede pegar texto o adjuntar un documento (PDF, Word, Excel, texto o código) y, con un modelo con visión, una imagen.',
     sug1: 'Explícame un concepto con un ejemplo sencillo',
     sug2: 'Ayúdame a redactar un correo formal',
     sug3: 'Revisa y mejora este texto:',

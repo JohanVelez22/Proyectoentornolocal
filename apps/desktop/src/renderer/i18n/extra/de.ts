@@ -6174,7 +6174,7 @@ export const deExtra: TextosParciales = {
       'Dieser Chat sieht weder Ihr Programm noch Ihre Projekte oder Dateien: nur das, was Sie hier eingeben, einfügen oder anhängen.',
     vacioTitulo: 'Sprechen Sie über alles, was Sie möchten',
     vacioTexto:
-      'Wählen Sie oben ein Modell und schreiben Sie Ihre Nachricht. Sie können Text einfügen oder mit einem Modell mit Bildverständnis ein Bild anhängen.',
+      'Wählen Sie oben ein Modell und schreiben Sie Ihre Nachricht. Sie können Text einfügen oder ein Dokument anhängen (PDF, Word, Excel, Text oder Code) und, mit einem Modell mit Bildverständnis, ein Bild.',
     sug1: 'Erkläre mir ein Konzept mit einem einfachen Beispiel',
     sug2: 'Hilf mir, eine formelle E-Mail zu schreiben',
     sug3: 'Prüfe und verbessere diesen Text:',

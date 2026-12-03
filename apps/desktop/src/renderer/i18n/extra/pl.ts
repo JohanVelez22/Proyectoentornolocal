@@ -6056,7 +6056,7 @@ export const plExtra: TextosParciales = {
       'Ten czat nie widzi programu, projektów ani plików: tylko to, co tutaj wpiszesz, wkleisz lub dołączysz.',
     vacioTitulo: 'Rozmawiaj o czym chcesz',
     vacioTexto:
-      'Wybierz model powyżej i napisz wiadomość. Możesz wkleić tekst lub, z modelem z widzeniem, dołączyć obraz.',
+      'Wybierz model powyżej i napisz wiadomość. Możesz wkleić tekst lub dołączyć dokument (PDF, Word, Excel, tekst lub kod) oraz, z modelem z widzeniem, obraz.',
     sug1: 'Wyjaśnij pojęcie na prostym przykładzie',
     sug2: 'Pomóż mi napisać formalny e-mail',
     sug3: 'Sprawdź i popraw ten tekst:',

@@ -11838,7 +11838,7 @@ export const fr: Textos = {
       'Ce chat ne voit ni votre programme, ni vos projets, ni vos fichiers : seulement ce que vous saisissez, collez ou joignez ici.',
     vacioTitulo: 'Parlez de ce que vous voulez',
     vacioTexto:
-      'Choisissez un modèle ci-dessus et écrivez votre message. Vous pouvez coller du texte ou, avec un modèle de vision, joindre une image.',
+      'Choisissez un modèle ci-dessus et écrivez votre message. Vous pouvez coller du texte ou joindre un document (PDF, Word, Excel, texte ou code) et, avec un modèle de vision, une image.',
     sug1: 'Explique-moi un concept avec un exemple simple',
     sug2: 'Aide-moi à rédiger un e-mail formel',
     sug3: 'Relis et améliore ce texte :',

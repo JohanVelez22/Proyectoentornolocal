@@ -6051,7 +6051,7 @@ export const itExtra: TextosParciales = {
       'Questa chat non vede il programma, i progetti né i file: solo ciò che scrive, incolla o allega qui.',
     vacioTitulo: 'Parli di ciò che vuole',
     vacioTexto:
-      'Scelga un modello qui sopra e scriva il suo messaggio. Può incollare testo o, con un modello con visione, allegare un’immagine.',
+      'Scelga un modello qui sopra e scriva il suo messaggio. Può incollare testo o allegare un documento (PDF, Word, Excel, testo o codice) e, con un modello con visione, un’immagine.',
     sug1: 'Mi spieghi un concetto con un esempio semplice',
     sug2: 'Mi aiuti a scrivere un’email formale',
     sug3: 'Rivedi e migliora questo testo:',
