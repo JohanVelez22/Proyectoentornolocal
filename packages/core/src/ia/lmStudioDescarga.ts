@@ -45,7 +45,7 @@ export interface DepsDescargaLms {
   ahora?: () => number;
 }
 
-const ANSI = /\u001b\[[0-9;?]*[A-Za-z]/g;
+const ANSI = new RegExp(`${String.fromCharCode(27)}\\[[0-9;?]*[A-Za-z]`, 'g');
 const PORCENTAJE = /(\d{1,3}(?:[.,]\d+)?)\s*%/g;
 
 /** Último porcentaje (0–100) de un trozo de salida de `lms`; null si no trae ninguno. */

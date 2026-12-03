@@ -84,7 +84,7 @@ ${li('ok-2', 'Con <a href="javascript:alert(3)">enlace</a> y\u0000control', [])}
     expect(r.map((f) => f.nombre)).toEqual(['ok-1', 'ok-2']);
     for (const f of r) {
       expect(f.descripcion).not.toMatch(/[<>]/);
-      expect(f.descripcion).not.toMatch(/\u0000/);
+      expect(f.descripcion.includes('\u0000')).toBe(false);
     }
     expect(r[0]!.descripcion).toBe('alert(1) Texto b bueno /b');
     expect(r[1]!.descripcion).toBe('Con enlace y control');

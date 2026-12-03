@@ -16,7 +16,7 @@
  * esquema (nombres, descripciones, tamaños) se descarta igual en los dos sitios. Después conviene
  * pasar `npx prettier --write` al archivo generado y ejecutar las pruebas del catálogo.
  */
-/* global process, console, fetch, setTimeout */
+/* global process, console, fetch, setTimeout, Buffer, URL, AbortSignal */
 import { build } from 'esbuild';
 import { writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
