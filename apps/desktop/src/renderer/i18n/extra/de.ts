@@ -2143,6 +2143,9 @@ export const deExtra: TextosParciales = {
       intro:
         'Ein „Prompt“ ist die Zeile, in die Sie Ihre Befehle eingeben. Mit Oh My Posh, Oh My Zsh oder Oh My Bash erscheint er mit Farben, Symbolen und Git-Angaben. Wählen Sie Ihr System und folgen Sie den Schritten: Die Befehle sind die offiziellen und Sie fügen sie in Ihr Terminal ein. Unter Windows geht es auch direkt in WolfCore Dev, mit Vorschau und Bestätigung.',
       sistema: 'Ihr System',
+      detectar: 'Mein System erkennen',
+      detectarAyuda: 'Wählt automatisch das Betriebssystem dieses Rechners, also das, das Sie gerade verwenden.',
+      detectado: (n) => `Erkanntes System: ${n}`,
       esteEquipo: 'Dieser Rechner',
       notaWsl:
         'Wenn Sie WSL verwenden, wählen Sie „Linux“ und folgen Sie den Schritten innerhalb Ihrer Distribution (zum Beispiel Ubuntu).',

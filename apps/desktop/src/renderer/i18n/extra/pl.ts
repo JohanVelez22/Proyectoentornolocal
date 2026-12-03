@@ -2075,6 +2075,9 @@ export const plExtra: TextosParciales = {
       intro:
         '„Prompt” to linia, w której wpisujesz polecenia. Z Oh My Posh, Oh My Zsh lub Oh My Bash wygląda ona z kolorami, ikonami i danymi z Gita. Wybierz swój system i postępuj zgodnie z krokami: polecenia są oficjalne, a Ty wklejasz je do swojego terminala. W Windows możesz to zrobić także w WolfCore Dev, z podglądem i potwierdzeniem.',
       sistema: 'Używany system',
+      detectar: 'Wykryj mój system',
+      detectarAyuda: 'Automatycznie wybiera system operacyjny tego komputera, czyli ten, z którego Państwo teraz korzystają.',
+      detectado: (n) => `Wykryty system: ${n}`,
       esteEquipo: 'Ten komputer',
       notaWsl:
         'Jeśli używa Pan/Pani WSL, proszę wybrać „Linux” i wykonać kroki wewnątrz swojej dystrybucji (na przykład Ubuntu).',

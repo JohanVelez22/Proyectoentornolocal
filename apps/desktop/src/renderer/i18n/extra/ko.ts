@@ -1986,6 +1986,9 @@ export const koExtra: TextosParciales = {
       intro:
         '"프롬프트"는 명령을 입력하는 줄입니다. Oh My Posh, Oh My Zsh, Oh My Bash를 쓰면 색, 아이콘, Git 정보와 함께 표시됩니다. 사용하는 시스템을 고르고 단계를 따르세요. 명령은 공식 명령이며 직접 터미널에 붙여 넣습니다. Windows에서는 WolfCore Dev에서도 미리보기와 확인을 거쳐 할 수 있습니다.',
       sistema: '사용 중인 시스템',
+      detectar: '내 시스템 감지',
+      detectarAyuda: '이 컴퓨터의 운영 체제, 즉 지금 사용 중인 시스템을 자동으로 선택합니다.',
+      detectado: (n) => `감지된 시스템: ${n}`,
       esteEquipo: '이 컴퓨터',
       notaWsl:
         'WSL을 사용한다면 “Linux”를 선택하고 사용 중인 배포판(예: Ubuntu) 안에서 단계를 따라 하세요.',

@@ -1825,6 +1825,9 @@ export const zhExtra: TextosParciales = {
       intro:
         '“提示符”（prompt）是您输入命令的那一行。使用 Oh My Posh、Oh My Zsh 或 Oh My Bash，它会显示颜色、图标和 Git 信息。请选择您的系统并按步骤操作：命令均为官方命令，由您粘贴到自己的终端中。在 Windows 上也可以直接在 WolfCore Dev 中完成，并有预览和确认。',
       sistema: '您的系统',
+      detectar: '检测我的系统',
+      detectarAyuda: '自动选择这台电脑的操作系统，即您当前正在使用的系统。',
+      detectado: (n) => `检测到的系统：${n}`,
       esteEquipo: '此电脑',
       notaWsl: '如果您使用 WSL，请选择“Linux”，并在您的发行版（例如 Ubuntu）中按步骤操作。',
       shell: '您的 Shell',

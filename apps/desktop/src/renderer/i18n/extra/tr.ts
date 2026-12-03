@@ -2015,6 +2015,9 @@ export const trExtra: TextosParciales = {
       intro:
         '“İstem” (prompt), komutlarınızı yazdığınız satırdır. Oh My Posh, Oh My Zsh veya Oh My Bash ile renkler, simgeler ve Git bilgileriyle görünür. Sisteminizi seçin ve adımları izleyin: komutlar resmî olanlardır ve kendi terminalinize yapıştırırsınız. Windows’ta bunu WolfCore Dev içinden de önizleme ve onayla yapabilirsiniz.',
       sistema: 'Sisteminiz',
+      detectar: 'Sistemimi algıla',
+      detectarAyuda: 'Bu bilgisayarın işletim sistemini, yani şu anda kullandığınız sistemi otomatik olarak seçer.',
+      detectado: (n) => `Algılanan sistem: ${n}`,
       esteEquipo: 'Bu bilgisayar',
       notaWsl:
         'WSL kullanıyorsanız «Linux»u seçin ve adımları dağıtımınızın (örneğin Ubuntu) içinde izleyin.',

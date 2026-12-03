@@ -2018,6 +2018,9 @@ export const idExtra: TextosParciales = {
       intro:
         '“Prompt” adalah baris tempat Anda mengetik perintah. Dengan Oh My Posh, Oh My Zsh, atau Oh My Bash, prompt tampil dengan warna, ikon, dan info Git. Pilih sistem Anda dan ikuti langkahnya: perintahnya resmi dan Anda menempelkannya di terminal sendiri. Di Windows, Anda juga bisa melakukannya dari WolfCore Dev, dengan pratinjau dan konfirmasi.',
       sistema: 'Sistem Anda',
+      detectar: 'Deteksi sistem saya',
+      detectarAyuda: 'Memilih otomatis sistem operasi komputer ini, yaitu yang sedang Anda gunakan sekarang.',
+      detectado: (n) => `Sistem terdeteksi: ${n}`,
       esteEquipo: 'Komputer ini',
       notaWsl:
         'Jika Anda memakai WSL, pilih “Linux” lalu ikuti langkahnya di dalam distribusi Anda (misalnya Ubuntu).',

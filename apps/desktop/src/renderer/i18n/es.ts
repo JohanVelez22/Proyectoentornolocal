@@ -5402,6 +5402,9 @@ export const es = {
       intro:
         'Un «prompt» es la línea donde escribe sus comandos. Con Oh My Posh, Oh My Zsh u Oh My Bash se ve con colores, iconos y datos de Git. Elija su sistema y siga los pasos: los comandos son los oficiales y usted los pega en su terminal. En Windows también puede hacerlo desde WolfCore Dev, con vista previa y confirmación.',
       sistema: 'Su sistema',
+      detectar: 'Detectar mi sistema',
+      detectarAyuda: 'Elige automáticamente el sistema operativo de este equipo, el que está usando ahora.',
+      detectado: (n: string) => `Sistema detectado: ${n}`,
       esteEquipo: 'Este equipo',
       notaWsl:
         'Si usa WSL, elija «Linux» y siga los pasos dentro de su distribución (por ejemplo, Ubuntu).',

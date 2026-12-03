@@ -8,7 +8,7 @@ import {
   NIcon,
   NRadioButton,
   NRadioGroup,
-  NTag,
+  NTooltip,
 } from 'naive-ui';
 import { computed, ref, watch } from 'vue';
 import { api } from '../../api';
@@ -128,9 +128,22 @@ function abrirSitio(url: string): void {
             {{ NOMBRES_SISTEMA[s] }}
           </NRadioButton>
         </NRadioGroup>
-        <NTag v-if="sistema === detectado" size="small" type="info" :bordered="false">
-          {{ t.esteEquipo }}
-        </NTag>
+        <NTooltip>
+          <template #trigger>
+            <NButton
+              size="small"
+              secondary
+              data-testid="prompt-detectar"
+              @click="sistema = detectado"
+            >
+              {{ t.detectar }}
+            </NButton>
+          </template>
+          {{ t.detectarAyuda }}
+        </NTooltip>
+        <span class="herr-tenue" data-testid="prompt-detectado">{{
+          t.detectado(NOMBRES_SISTEMA[detectado])
+        }}</span>
       </div>
       <p v-if="sistema === 'linux'" class="herr-tenue">{{ t.notaWsl }}</p>
     </section>

@@ -5543,6 +5543,9 @@ export const fr: Textos = {
       intro:
         'Un « prompt » est la ligne où vous saisissez vos commandes. Avec Oh My Posh, Oh My Zsh ou Oh My Bash, il s’affiche avec des couleurs, des icônes et des informations Git. Choisissez votre système et suivez les étapes : les commandes sont les commandes officielles et vous les collez dans votre terminal. Sous Windows, vous pouvez aussi le faire depuis WolfCore Dev, avec aperçu et confirmation.',
       sistema: 'Votre système',
+      detectar: 'Détecter mon système',
+      detectarAyuda: 'Choisit automatiquement le système d’exploitation de cet ordinateur, celui que vous utilisez en ce moment.',
+      detectado: (n: string) => `Système détecté: ${n}`,
       esteEquipo: 'Cet ordinateur',
       notaWsl:
         'Si vous utilisez WSL, choisissez « Linux » et suivez les étapes dans votre distribution (par exemple Ubuntu).',
