@@ -1052,13 +1052,14 @@ function acentoAA(
   fondos: readonly string[],
   oscuro: boolean,
   bajoTinte: readonly string[],
+  minimo = 4.5,
 ): string {
   let c = color;
   for (let i = 0; i < 12; i++) {
     const tintes = TINTES[oscuro ? 'oscuro' : 'claro'].flatMap((a) =>
       bajoTinte.map((f) => fundir(c, a, f)),
     );
-    const siguiente = asegurar(c, [...fondos, ...tintes], 4.5, oscuro);
+    const siguiente = asegurar(c, [...fondos, ...tintes], minimo, oscuro);
     // El texto encima del acento (botón primario) también debe llegar a 4.5:1.
     const p = primarios(siguiente);
     const sobreOk = [p.primario, p.primarioHover, p.primarioPulsado].every(
@@ -1076,13 +1077,14 @@ function estadoAA(
   fondos: readonly string[],
   oscuro: boolean,
   bajoTinte: readonly string[],
+  minimo = 4.5,
 ): string {
   let c = color;
   for (let i = 0; i < 12; i++) {
     const tintes = TINTES[oscuro ? 'oscuro' : 'claro'].flatMap((a) =>
       bajoTinte.map((f) => fundir(c, a, f)),
     );
-    const siguiente = asegurar(c, [...fondos, ...tintes], 4.5, oscuro);
+    const siguiente = asegurar(c, [...fondos, ...tintes], minimo, oscuro);
     if (siguiente === c) break;
     c = siguiente;
   }
@@ -1202,6 +1204,10 @@ function resolverSinCache(id: IdTema, acento: string | null): TemaResuelto {
     return a;
   };
   const superficies = [p.pagina, p.lateral, p.tarjeta, p.elevada, p.flotante, p.hundida];
+  // Revisión de diseño (3 dic): en los temas claros el texto tenue, el de estado y el acento se
+  // quedaban en 4,1–4,45:1 al pintarse sobre las tarjetas con tinte y las franjas teñidas. Se
+  // piden 5,4:1 sobre las superficies para que, con esos velos encima, sigan por encima de AA.
+  const objetivo = oscuro ? 4.5 : 5.4;
   // Los campos de texto: blancos en claro; en oscuro, un velo blanco del 10 % sobre la superficie.
   const campos = oscuro
     ? [p.tarjeta, p.elevada, p.flotante].map((f) => fundir('#ffffff', 0.1, f))
@@ -1210,12 +1216,12 @@ function resolverSinCache(id: IdTema, acento: string | null): TemaResuelto {
   const fondos = [...superficies, ...(p.degradado ?? []), ...campos];
   const fondosColor = [...superficies, ...(p.degradado ?? [])];
   const texto = (token: string, c: string): string =>
-    anotar(token, c, asegurar(c, fondos, 4.5, oscuro));
+    anotar(token, c, asegurar(c, fondos, objetivo, oscuro));
   const t1 = texto('texto', p.texto);
   const t2 = texto('texto2', p.texto2);
   const t3 = texto('texto3', p.texto3);
   const estado = (token: string, c: string): string =>
-    anotar(token, c, estadoAA(c, fondosColor, oscuro, fondosColor));
+    anotar(token, c, estadoAA(c, fondosColor, oscuro, fondosColor, objetivo));
   const ok = estado('ok', p.ok);
   const aviso = estado('aviso', p.aviso);
   const error = estado('error', p.error);
@@ -1224,7 +1230,7 @@ function resolverSinCache(id: IdTema, acento: string | null): TemaResuelto {
   const primario = anotar(
     'acento',
     base,
-    acentoAA(base, fondosColor, oscuro, [p.lateral, p.tarjeta, p.elevada]),
+    acentoAA(base, fondosColor, oscuro, [p.lateral, p.tarjeta, p.elevada], objetivo),
   );
   const prim = primarios(primario);
   // Borde de controles: el borde de la paleta acercado al color del texto hasta llegar a 3:1
