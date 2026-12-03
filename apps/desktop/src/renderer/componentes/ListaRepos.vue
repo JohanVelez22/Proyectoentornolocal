@@ -163,7 +163,7 @@ const fecha = (iso: string): string => formatearFecha(iso, { dateStyle: 'medium'
 }
 .fecha {
   margin-left: auto;
-  font-size: 11.5px;
+  font-size: var(--wc-texto-xs);
   opacity: 0.72;
 }
 .descripcion {

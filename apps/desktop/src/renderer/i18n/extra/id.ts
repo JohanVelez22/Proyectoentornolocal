@@ -6624,7 +6624,7 @@ export const idExtra: TextosParciales = {
     bienvenida: {
       titulo: 'Selamat datang di WolfCore Dev',
       texto:
-        'Dalam beberapa menit Anda akan punya server web, bahasa pemrograman Anda, dan jika mau, database, lengkap dengan situs pertama di https://….test. Anda boleh melewati langkah mana pun.',
+        'Dalam beberapa menit Anda akan punya server web, bahasa pemrograman Anda, dan jika mau, database, lengkap dengan situs pertama di https://my-site.test. Anda boleh melewati langkah mana pun.',
       idioma: 'Bahasa',
       tema: 'Tema',
       nota: 'Tidak ada yang dipasang atau diubah sampai Anda menekan tombol di setiap langkah.',

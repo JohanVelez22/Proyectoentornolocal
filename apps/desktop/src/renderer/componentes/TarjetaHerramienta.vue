@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import LogoTecnologia from './LogoTecnologia.vue';
 import { CloudDownloadOutline, Open, Refresh } from '@vicons/ionicons5';
-import { NButton, NIcon, NProgress, NSkeleton, NTooltip, useMessage } from 'naive-ui';
+import { NButton, NIcon, NProgress, NSkeleton, useMessage } from 'naive-ui';
 import { computed, onMounted, ref, watch } from 'vue';
 import {
   PUERTO_ADMINER,
@@ -150,7 +150,7 @@ watch(
     :class="{ 'estado-encendido': estado.punto === 'encendido' }"
   >
     <header class="cabeza">
-      <span class="icono"><LogoTecnologia :id="herramienta" :tamano="20" /></span>
+      <span class="wc-icono-tarjeta"><LogoTecnologia :id="herramienta" :tamano="20" /></span>
       <div class="titulo">
         <h3>{{ textos.nombre }}</h3>
         <span
@@ -199,26 +199,19 @@ watch(
         >
           {{ tx.acciones.irA(tx.versiones.pestana) }}
         </NButton>
-        <NTooltip v-if="!instalada" :disabled="!sinPhp">
-          <template #trigger>
-            <!-- El span recibe el puntero aunque el botón esté deshabilitado. -->
-            <span tabindex="-1">
-              <NButton
-                size="small"
-                secondary
-                :disabled="sinPhp"
-                :loading="ocupado('instalar')"
-                @click="instalar"
-              >
-                <template #icon
-                  ><NIcon><CloudDownloadOutline /></NIcon
-                ></template>
-                {{ tx.acciones.instalar }}
-              </NButton>
-            </span>
-          </template>
-          {{ t.composer.sinPhp }}
-        </NTooltip>
+        <!-- Con PHP, «Instalar»; sin PHP no hay segunda acción apagada: solo la que lleva a Versiones. -->
+        <NButton
+          v-else-if="!instalada"
+          size="small"
+          secondary
+          :loading="ocupado('instalar')"
+          @click="instalar"
+        >
+          <template #icon
+            ><NIcon><CloudDownloadOutline /></NIcon
+          ></template>
+          {{ tx.acciones.instalar }}
+        </NButton>
         <NButton
           v-else-if="esComposer"
           size="small"
@@ -256,9 +249,6 @@ watch(
   display: flex;
   flex-direction: column;
   gap: var(--wc-esp-3);
-  min-width: 0;
-  box-sizing: border-box;
-  padding: var(--wc-esp-4);
 }
 .tarjeta.estado-encendido {
   border-color: rgba(22, 163, 74, 0.4);
@@ -267,16 +257,6 @@ watch(
   display: flex;
   align-items: center;
   gap: var(--wc-esp-3);
-}
-.icono {
-  display: grid;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  border-radius: var(--wc-radio-md);
-  /* Fondo neutro, como en TarjetaServicio: el logo lleva el color de su marca. */
-  background: var(--wc-superficie-hundida);
-  flex: none;
 }
 .titulo {
   flex: 1;

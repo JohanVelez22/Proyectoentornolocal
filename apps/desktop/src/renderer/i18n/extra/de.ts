@@ -6874,7 +6874,7 @@ export const deExtra: TextosParciales = {
     bienvenida: {
       titulo: 'Willkommen bei WolfCore Dev',
       texto:
-        'In wenigen Minuten haben Sie einen Webserver, Ihre Sprache und auf Wunsch eine Datenbank, mit Ihrer ersten Website unter https://….test. Sie können jeden Schritt überspringen.',
+        'In wenigen Minuten haben Sie einen Webserver, Ihre Sprache und auf Wunsch eine Datenbank, mit Ihrer ersten Website unter https://my-site.test. Sie können jeden Schritt überspringen.',
       idioma: 'Sprache',
       tema: 'Design',
       nota: 'Es wird nichts installiert oder geändert, bis Sie die Schaltfläche des jeweiligen Schritts drücken.',

@@ -6788,7 +6788,7 @@ export const nlExtra: TextosParciales = {
     bienvenida: {
       titulo: 'Welkom bij WolfCore Dev',
       texto:
-        'Over een paar minuten hebt u een webserver, uw taal en, als u wilt, een database, met uw eerste site op https://….test. U kunt elke stap overslaan.',
+        'Over een paar minuten hebt u een webserver, uw taal en, als u wilt, een database, met uw eerste site op https://my-site.test. U kunt elke stap overslaan.',
       idioma: 'Taal',
       tema: 'Thema',
       nota: 'Er wordt niets geïnstalleerd of gewijzigd totdat u op de knop van een stap drukt.',

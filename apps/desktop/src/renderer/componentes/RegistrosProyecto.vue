@@ -85,13 +85,13 @@ function abrirCarpeta(): void {
             :aria-label="t.fuente"
             class="selector"
           />
-          <NButton size="small" quaternary :loading="ocupado('leer')" @click="leer">
+          <NButton size="small" secondary :loading="ocupado('leer')" @click="leer">
             <template #icon
               ><NIcon><Refresh /></NIcon
             ></template>
             {{ t.actualizar }}
           </NButton>
-          <NButton size="small" quaternary :disabled="!fuente" @click="abrirCarpeta">
+          <NButton size="small" secondary :disabled="!fuente" @click="abrirCarpeta">
             <template #icon
               ><NIcon><FolderOpen /></NIcon
             ></template>

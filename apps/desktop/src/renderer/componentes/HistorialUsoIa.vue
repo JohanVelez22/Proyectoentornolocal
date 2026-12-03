@@ -197,7 +197,7 @@ function pedirBorrar(): void {
         <NButton
           size="small"
           type="error"
-          quaternary
+          secondary
           :loading="ocupado('borrar')"
           :disabled="!resumen || resumen.origenes.length === 0"
           data-testid="uso-borrar"
@@ -228,14 +228,14 @@ function pedirBorrar(): void {
     </div>
     <template v-else-if="resumen">
       <div class="tarjetas" data-testid="uso-tarjetas">
-        <div class="tarjeta">
+        <div class="tarjeta wc-tarjeta-tema wc-tarjeta-tema--fija">
           <span class="rotulo">{{ t.solicitudes }}</span>
           <strong data-testid="uso-solicitudes">{{ num(resumen.totales.solicitudes) }}</strong>
           <small v-if="resumen.totales.errores">{{
             rellenar(t.conError, { n: num(resumen.totales.errores) })
           }}</small>
         </div>
-        <div class="tarjeta">
+        <div class="tarjeta wc-tarjeta-tema wc-tarjeta-tema--fija">
           <span class="rotulo">{{ t.tokens }}</span>
           <strong data-testid="uso-tokens">{{
             num(resumen.totales.entrada + resumen.totales.salida)
@@ -248,7 +248,7 @@ function pedirBorrar(): void {
             rellenar(t.tokensEstimados, { n: num(resumen.totales.estimadas) })
           }}</small>
         </div>
-        <div class="tarjeta">
+        <div class="tarjeta wc-tarjeta-tema wc-tarjeta-tema--fija">
           <span class="rotulo"
             >{{ t.coste }} <em class="marca">({{ t.costeEstimado }})</em></span
           >
@@ -257,7 +257,7 @@ function pedirBorrar(): void {
             rellenar(t.sinPrecioN, { n: num(resumen.totales.sinPrecio) })
           }}</small>
         </div>
-        <div class="tarjeta">
+        <div class="tarjeta wc-tarjeta-tema wc-tarjeta-tema--fija">
           <span class="rotulo">{{ t.duracion }}</span>
           <strong>{{ duracion }}</strong>
         </div>
@@ -443,10 +443,6 @@ h3 {
   display: flex;
   flex-direction: column;
   gap: var(--wc-esp-1);
-  padding: var(--wc-esp-3) var(--wc-esp-4);
-  border: 1px solid var(--wc-borde);
-  border-radius: var(--wc-radio-md);
-  background: var(--wc-superficie-tarjeta);
 }
 .tarjeta strong {
   font-size: var(--wc-texto-xl);

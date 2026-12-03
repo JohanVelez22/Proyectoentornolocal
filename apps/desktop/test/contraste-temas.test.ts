@@ -87,6 +87,30 @@ describe.each(temas)('tema %s: AA en todas las combinaciones', (id) => {
     }
   });
 
+  it('revisión de diseño: texto, estado y acento con los velos reales encima', () => {
+    // Velos que la interfaz pone sobre las superficies: el tinte máximo de `.wc-tarjeta-tema`, el
+    // gris translúcido de las tarjetas locales y las franjas teñidas de cada estado.
+    const base = [r.pagina, r.lateral, r.tarjeta, r.elevada];
+    const velos = base.flatMap((f) => [fundir(r.primario, 0.08, f), fundir('#808080', 0.06, f)]);
+    // Los claros llevan margen (4,6:1) porque es donde la revisión halló 4,1–4,45:1.
+    const minimo = r.oscuro ? AA : 4.6;
+    for (const [n, c] of Object.entries({ texto: r.texto, texto2: r.texto2, texto3: r.texto3 })) {
+      exigir(c, velos, minimo, `${n} sobre velos`);
+    }
+    for (const [n, c] of Object.entries({ ...r.textoEstado, primario: r.primario })) {
+      exigir(c, [...base, ...velos], minimo, `${n} sobre velos`);
+    }
+    // Y cada color de estado sobre su propia franja teñida (12 %) en cada superficie.
+    for (const [n, c] of Object.entries(r.estado)) {
+      exigir(
+        c,
+        base.map((f) => fundir(c, 0.12, f)),
+        minimo,
+        `estado.${n} sobre su franja`,
+      );
+    }
+  });
+
   it('selección y bordes de control', () => {
     expect(contraste(r.texto, r.seleccion), 'texto seleccionado').toBeGreaterThanOrEqual(AA);
     exigir(r.bordeControl, fondosColor, GRANDE, 'borde de control');

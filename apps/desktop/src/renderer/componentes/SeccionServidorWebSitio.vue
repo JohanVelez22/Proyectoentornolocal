@@ -166,7 +166,7 @@ function aplicar(): void {
         <div v-if="estado.vista" class="vista">
           <div class="vista-cabeza">
             <NButton
-              text
+              secondary
               size="tiny"
               type="primary"
               :aria-expanded="verVista"
@@ -177,7 +177,7 @@ function aplicar(): void {
             <NButton
               v-if="verVista"
               size="tiny"
-              quaternary
+              secondary
               :loading="ocupado('copiar')"
               @click="copiar"
             >

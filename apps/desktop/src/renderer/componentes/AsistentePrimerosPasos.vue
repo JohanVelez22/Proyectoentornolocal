@@ -1327,7 +1327,7 @@ const tituloPaso = computed(() => {
             <NButton size="small" secondary data-ver-recorrido @click="verRecorrido">{{
               t.final.verRecorrido
             }}</NButton>
-            <NButton size="small" quaternary @click="irAProyectos">{{
+            <NButton size="small" secondary @click="irAProyectos">{{
               t.final.irProyectos
             }}</NButton>
           </div>
@@ -1355,7 +1355,7 @@ const tituloPaso = computed(() => {
             <NButton
               v-if="enCurso(f) || f.fase === 'esperando'"
               size="tiny"
-              quaternary
+              secondary
               data-cancelar
               @click="cancelarFila(f)"
               >{{ t.progreso.cancelar }}</NButton
@@ -1389,7 +1389,7 @@ const tituloPaso = computed(() => {
       <footer class="pie">
         <NButton
           v-if="actual < FINAL"
-          quaternary
+          secondary
           size="medium"
           data-luego
           :disabled="ocupado"

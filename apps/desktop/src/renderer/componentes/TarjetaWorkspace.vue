@@ -84,7 +84,10 @@ function confirmarBorrar(): void {
 </script>
 
 <template>
-  <article class="workspace" :data-foco="`workspace:${workspace.id}`">
+  <article
+    class="workspace wc-tarjeta-tema wc-tarjeta-tema--fija"
+    :data-foco="`workspace:${workspace.id}`"
+  >
     <header class="cabecera">
       <div class="titulo">
         <strong class="nombre">{{ workspace.nombre }}</strong>
@@ -138,13 +141,13 @@ function confirmarBorrar(): void {
       </NButton>
       <NButton
         size="small"
-        quaternary
+        secondary
         :disabled="ocupado(workspace.id)"
         @click="emit('editar', workspace)"
       >
         {{ t.acciones.editar }}
       </NButton>
-      <NButton size="small" quaternary :disabled="ocupado(workspace.id)" @click="confirmarBorrar">
+      <NButton size="small" secondary :disabled="ocupado(workspace.id)" @click="confirmarBorrar">
         {{ t.acciones.borrar }}
       </NButton>
     </footer>
@@ -155,11 +158,7 @@ function confirmarBorrar(): void {
 .workspace {
   display: flex;
   flex-direction: column;
-  gap: var(--wc-esp-2);
-  padding: var(--wc-esp-3) var(--wc-esp-4);
-  border: 1px solid rgba(128, 128, 128, 0.2);
-  border-radius: var(--wc-radio-lg);
-  background: rgba(128, 128, 128, 0.04);
+  gap: var(--wc-esp-3);
 }
 .cabecera {
   display: flex;

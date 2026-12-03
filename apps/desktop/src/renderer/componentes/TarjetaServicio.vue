@@ -313,7 +313,7 @@ function cambiarRedLocal(valor: boolean): void {
     :data-foco="`servicio:${servicio.id}`"
   >
     <header class="cabeza">
-      <span class="icono"><LogoTecnologia :id="servicio.id" :tamano="20" /></span>
+      <span class="wc-icono-tarjeta"><LogoTecnologia :id="servicio.id" :tamano="20" /></span>
       <div class="titulo">
         <h3 :title="nombreServicio(servicio.nombre)">{{ nombreServicio(servicio.nombre) }}</h3>
         <span class="version" :class="{ numero: esNumeroVersion(servicio.version) }">{{
@@ -586,9 +586,6 @@ function cambiarRedLocal(valor: boolean): void {
   display: flex;
   flex-direction: column;
   gap: var(--wc-esp-3);
-  min-width: 0;
-  box-sizing: border-box;
-  padding: var(--wc-esp-4);
 }
 .tarjeta.estado-encendido {
   border-color: rgba(22, 163, 74, 0.4);
@@ -612,16 +609,6 @@ function cambiarRedLocal(valor: boolean): void {
   align-items: center;
   gap: var(--wc-esp-2);
   margin-top: calc(var(--wc-esp-2) * -1);
-}
-.icono {
-  display: grid;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  border-radius: var(--wc-radio-md);
-  /* Fondo neutro: el logo lleva el color de su marca (o el del texto si no contrasta). */
-  background: var(--wc-superficie-hundida);
-  flex: none;
 }
 .titulo {
   flex: 1 1 0;

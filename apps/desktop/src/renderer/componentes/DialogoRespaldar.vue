@@ -116,7 +116,7 @@ function cerrar(): void {
           <NButton size="small" :loading="ocupado('elegir')" @click="elegirCarpeta">
             {{ t.cambiar }}
           </NButton>
-          <NButton v-if="carpeta" size="small" quaternary @click="carpeta = null">
+          <NButton v-if="carpeta" size="small" secondary @click="carpeta = null">
             {{ t.porDefectoVolver }}
           </NButton>
         </div>

@@ -6092,7 +6092,7 @@ export const zhExtra: TextosParciales = {
     bienvenida: {
       titulo: '欢迎使用 WolfCore Dev',
       texto:
-        '几分钟内，您就会拥有一个网站服务器、您的编程语言，以及按需安装的数据库，并在 https://….test 上看到您的第一个站点。任何步骤都可以跳过。',
+        '几分钟内，您就会拥有一个网站服务器、您的编程语言，以及按需安装的数据库，并在 https://my-site.test 上看到您的第一个站点。任何步骤都可以跳过。',
       idioma: '语言',
       tema: '主题',
       nota: '在您点击每一步的按钮之前，不会安装或更改任何内容。',

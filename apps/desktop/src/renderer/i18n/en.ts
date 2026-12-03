@@ -3650,7 +3650,7 @@ export const en: Textos = {
       documentacion: 'Documentation',
     },
     descripcion:
-      'Cloud AI providers and local models with Ollama. Keys are stored encrypted on this computer and are never shown.',
+      'Cloud AI providers. Keys are stored encrypted on this computer and are never shown.',
     nube: {
       titulo: 'Cloud AI',
       agregar: 'Add provider',
@@ -9751,7 +9751,7 @@ export const en: Textos = {
     },
   },
   importar: {
-    boton: 'Import from Laragon, XAMPP…',
+    boton: 'Import from another tool',
     titulo: 'Import from other programs',
     intro:
       'Sites are linked where they are: no folder is moved, copied or modified. If you want, their databases are copied too. WolfCore Dev only reads the other programs’ installations.',
@@ -10172,7 +10172,7 @@ export const en: Textos = {
     bienvenida: {
       titulo: 'Welcome to WolfCore Dev',
       texto:
-        'In a few minutes you will have a web server, your language and, if you want, a database, with your first site at https://….test. You can skip any step.',
+        'In a few minutes you will have a web server, your language and, if you want, a database, with your first site at https://my-site.test. You can skip any step.',
       idioma: 'Language',
       tema: 'Theme',
       nota: 'Nothing is installed or changed until you press the button of each step.',

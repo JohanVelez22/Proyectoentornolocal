@@ -194,10 +194,10 @@ const textoCodigo = (codigo: string | undefined, datos?: Record<string, string |
         <div class="titulo-lista">
           <strong>{{ t.sitios.titulo }}</strong>
           <span class="acciones">
-            <NButton size="tiny" text @click="seleccion = idsImportables(filas)">{{
+            <NButton size="tiny" secondary @click="seleccion = idsImportables(filas)">{{
               t.sitios.todos
             }}</NButton>
-            <NButton size="tiny" text @click="seleccion = []">{{ t.sitios.ninguno }}</NButton>
+            <NButton size="tiny" secondary @click="seleccion = []">{{ t.sitios.ninguno }}</NButton>
           </span>
         </div>
         <ul class="lista">

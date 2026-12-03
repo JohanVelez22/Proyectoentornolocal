@@ -27,7 +27,7 @@ const t = textos.correo;
     <h3 class="titulo">{{ t.seccionCaptadores }}</h3>
     <p v-if="error" class="error" role="alert">{{ t.errorLista }}: {{ error }}</p>
     <NSkeleton v-else-if="captadores === null" height="120px" class="esqueleto" />
-    <div v-else class="rejilla">
+    <div v-else class="wc-rejilla-tarjetas wc-rejilla-tarjetas--estrecha">
       <TarjetaCaptador
         v-for="c in captadores"
         :key="c.id"
@@ -51,20 +51,15 @@ const t = textos.correo;
 .captadores {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  margin-bottom: 20px;
+  gap: var(--wc-esp-3);
+  margin-bottom: var(--wc-esp-6);
 }
 .titulo {
   margin: 0;
-  font-size: 15px;
+  font-size: var(--wc-texto-lg);
 }
 .esqueleto {
-  border-radius: 12px;
-}
-.rejilla {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  gap: 12px;
+  border-radius: var(--wc-radio-lg);
 }
 .error {
   margin: 0;

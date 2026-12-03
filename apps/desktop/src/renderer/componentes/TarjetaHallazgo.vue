@@ -71,7 +71,11 @@ const resultado = computed(() => {
 </script>
 
 <template>
-  <article class="hallazgo" :class="hallazgo.gravedad" :data-foco="`hallazgo:${hallazgo.id}`">
+  <article
+    class="hallazgo wc-tarjeta-tema wc-tarjeta-tema--fija"
+    :class="hallazgo.gravedad"
+    :data-foco="`hallazgo:${hallazgo.id}`"
+  >
     <header class="cabeza">
       <NTag size="small" :type="TONO[hallazgo.gravedad]" :bordered="false">
         {{ t.revisiones[hallazgo.revision] }}
@@ -119,7 +123,7 @@ const resultado = computed(() => {
         </NButton>
         <NButton
           v-if="rep.comandoManual"
-          quaternary
+          secondary
           size="small"
           @click="emit('copiar', rep.comandoManual)"
         >
@@ -168,9 +172,6 @@ const resultado = computed(() => {
 
 <style scoped>
 .hallazgo {
-  padding: var(--wc-esp-3) var(--wc-esp-4);
-  border-radius: var(--wc-radio-lg);
-  border: 1px solid rgba(128, 128, 128, 0.2);
   border-left-width: 4px;
 }
 .hallazgo.error {

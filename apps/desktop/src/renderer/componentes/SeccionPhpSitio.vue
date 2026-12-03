@@ -377,7 +377,7 @@ function copiarPhpStorm(): void {
             <NButton
               v-if="xdebugRama.activo"
               size="small"
-              quaternary
+              secondary
               :loading="ocupado('launchRama')"
               @click="copiarLaunchRama"
             >
@@ -401,7 +401,7 @@ function copiarPhpStorm(): void {
             <NButton
               v-if="estado.phpStorm"
               size="small"
-              quaternary
+              secondary
               :aria-label="t.copiarPhpStorm"
               @click="copiarPhpStorm"
             >
@@ -532,7 +532,7 @@ function copiarPhpStorm(): void {
   gap: 4px;
 }
 .campo-etiqueta {
-  font-size: 11px;
+  font-size: var(--wc-texto-xs);
   text-transform: uppercase;
   letter-spacing: 0.04em;
   opacity: 0.72;

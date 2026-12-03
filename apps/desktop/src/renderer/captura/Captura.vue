@@ -691,7 +691,7 @@ body,
   padding: 2px 8px;
   border-radius: 6px;
   background: rgba(24, 24, 27, 0.9);
-  font-size: 11px;
+  font-size: var(--wc-texto-xs);
   font-variant-numeric: tabular-nums;
 }
 .salir {

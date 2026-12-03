@@ -2659,7 +2659,7 @@ export const pl: TextosParciales = {
   },
   ia: {
     descripcion:
-      'Dostawcy AI w chmurze oraz lokalne modele z Ollama. Klucze są zapisywane w postaci zaszyfrowanej na tym komputerze i nigdy nie są wyświetlane.',
+      'Dostawcy AI w chmurze. Klucze są zapisywane w postaci zaszyfrowanej na tym komputerze i nigdy nie są wyświetlane.',
     nube: {
       titulo: 'AI w chmurze',
       agregar: 'Dodaj dostawcę',
@@ -4875,7 +4875,7 @@ export const pl: TextosParciales = {
     },
   },
   importar: {
-    boton: 'Importuj z Laragon, XAMPP…',
+    boton: 'Importuj z innego programu',
     titulo: 'Importuj z innych programów',
     intro:
       'Strony są powiązywane w ich obecnej lokalizacji: żaden folder nie jest przenoszony, kopiowany ani modyfikowany. Opcjonalnie można również skopiować bazy danych. WolfCore Dev wyłącznie odczytuje instalacje innych programów.',

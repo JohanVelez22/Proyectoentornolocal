@@ -3685,7 +3685,7 @@ export const es = {
       documentacion: 'Documentación',
     },
     descripcion:
-      'Proveedores de IA en la nube y modelos locales con Ollama. Las claves se guardan cifradas en este equipo y nunca se muestran.',
+      'Proveedores de IA en la nube. Las claves se guardan cifradas en este equipo y nunca se muestran.',
     nube: {
       titulo: 'IA en la nube',
       agregar: 'Agregar proveedor',
@@ -9804,7 +9804,7 @@ export const es = {
     },
   },
   importar: {
-    boton: 'Importar de Laragon, XAMPP…',
+    boton: 'Importar de otro programa',
     titulo: 'Importar desde otros programas',
     intro:
       'Los sitios se vinculan donde están: no se mueve, copia ni modifica ninguna carpeta. Si quiere, también se copian sus bases de datos. WolfCore Dev solo lee las instalaciones de los otros programas.',
@@ -10224,7 +10224,7 @@ export const es = {
     bienvenida: {
       titulo: 'Bienvenido a WolfCore Dev',
       texto:
-        'En unos minutos tendrá un servidor web, su lenguaje y, si quiere, una base de datos, con su primer sitio en https://….test. Puede saltarse cualquier paso.',
+        'En unos minutos tendrá un servidor web, su lenguaje y, si quiere, una base de datos, con su primer sitio en https://mi-sitio.test. Puede saltarse cualquier paso.',
       idioma: 'Idioma',
       tema: 'Tema',
       nota: 'Nada se instala ni cambia hasta que pulse el botón de cada paso.',

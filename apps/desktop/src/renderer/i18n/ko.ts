@@ -2574,7 +2574,7 @@ export const ko: TextosParciales = {
   },
   ia: {
     descripcion:
-      '클라우드 AI 공급자 및 Ollama를 통한 로컬 모델입니다. 키는 이 컴퓨터에 암호화되어 저장되며 절대 표시되지 않습니다.',
+      '클라우드 AI 공급자입니다. 키는 이 컴퓨터에 암호화되어 저장되며 절대 표시되지 않습니다.',
     nube: {
       titulo: '클라우드 AI',
       agregar: '공급자 추가',
@@ -4729,7 +4729,7 @@ export const ko: TextosParciales = {
     },
   },
   importar: {
-    boton: 'Laragon, XAMPP 등에서 가져오기…',
+    boton: '다른 프로그램에서 가져오기',
     titulo: '다른 프로그램에서 가져오기',
     intro:
       '사이트는 현재 위치 그대로 연결됩니다. 어떤 폴더도 이동, 복사 또는 수정하지 않습니다. 원하시면 데이터베이스도 함께 복사합니다. WolfCore Dev는 다른 프로그램의 설치 정보를 읽기만 합니다.',

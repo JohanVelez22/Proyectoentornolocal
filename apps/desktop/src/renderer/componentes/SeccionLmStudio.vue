@@ -11,6 +11,7 @@ import { textos } from '../i18n';
 import { destinoIa } from '../rutas';
 import { useIa } from '../stores/ia';
 import AjustesLocalIa from './AjustesLocalIa.vue';
+import EstadoPunto from './EstadoPunto.vue';
 import ExploradorModelos from './ExploradorModelos.vue';
 import InstalarConWinget from './InstalarConWinget.vue';
 
@@ -72,30 +73,10 @@ onMounted(() => void comprobar());
 </script>
 
 <template>
-  <section class="bloque-lm" data-testid="ia-lmstudio" :aria-busy="ocupado('comprobar')">
-    <header class="cabeza">
-      <h2>{{ t.titulo }}</h2>
-      <NTag
-        v-if="estado"
-        size="small"
-        round
-        :bordered="false"
-        :type="estado.estado === 'encendido' ? 'success' : 'default'"
-        data-testid="ia-lmstudio-estado"
-      >
-        {{ estado.estado === 'encendido' ? t.encendido : t.apagado }}
-      </NTag>
-      <NTag
-        v-if="estado"
-        size="small"
-        round
-        :bordered="false"
-        :type="estado.instalado ? 'success' : 'default'"
-        data-testid="ia-lmstudio-instalado"
-      >
-        {{ estado.instalado ? tw.instalado : tw.noInstalado }}
-      </NTag>
-      <NTag size="small" round :bordered="false" type="info">{{ t.local }}</NTag>
+  <section class="lm" data-testid="ia-lmstudio" :aria-busy="ocupado('comprobar')">
+    <!-- Misma jerarquía que Ollama: título propio, tarjeta de estado y tarjeta de ajustes. -->
+    <header class="cabeza-lm">
+      <h2 class="titulo-lm">{{ t.titulo }}</h2>
       <NTooltip>
         <template #trigger>
           <NButton
@@ -116,84 +97,101 @@ onMounted(() => void comprobar());
       </NTooltip>
     </header>
 
-    <!-- Puerto (siempre 127.0.0.1) y «Encender al iniciar», como los servicios de datos. -->
-    <AjustesLocalIa id="lmstudio" @cambio="comprobar" />
-
-    <template v-if="estado?.estado === 'encendido'">
-      <p class="texto">{{ t.descripcionEncendido }}</p>
-      <p v-if="!estado.modelos.length" class="tenue">{{ t.sinModelos }}</p>
-      <ul v-else class="modelos" :aria-label="t.modelos(estado.modelos.length)">
-        <li v-for="m in estado.modelos" :key="m.modelo" class="modelo">
-          <span class="mono nombre" :title="m.modelo">{{ m.modelo }}</span>
-          <NTag v-if="m.embedding" size="tiny" :bordered="false">{{ t.embedding }}</NTag>
-        </li>
-      </ul>
-      <div class="acciones">
-        <NButton
-          size="small"
-          type="primary"
-          secondary
-          :loading="ocupado('proveedor')"
-          data-testid="ia-lmstudio-combos"
-          @click="usarEnCombos"
-        >
-          {{ t.usarEnCombos }}
-        </NButton>
-        <NButton
-          v-if="enProveedores"
-          size="small"
-          quaternary
-          @click="router.push(destinoIa('combos'))"
-        >
-          {{ t.irACombos }}
-        </NButton>
+    <div class="bloque-lm wc-tarjeta-tema wc-tarjeta-tema--fija">
+      <!-- UNA sola insignia de estado (Sin instalar / Apagado / Encendido); «En este equipo» es ayuda. -->
+      <div class="estado-lm">
+        <EstadoPunto
+          v-if="estado"
+          :estado="estado.estado === 'encendido' ? 'encendido' : 'apagado'"
+          :etiqueta="
+            !estado.instalado && estado.estado !== 'encendido' ? tw.noInstalado : undefined
+          "
+          data-testid="ia-lmstudio-estado"
+        />
+        <small class="tenue">{{ t.local }}</small>
       </div>
-      <small class="tenue">{{ t.soloLectura }}</small>
-    </template>
-    <template v-else-if="estado">
-      <p class="tenue" data-testid="ia-lmstudio-apagado">{{ t.descripcionApagado }}</p>
-      <!-- Sin instalar: con un botón, por winget (comando y acuerdos a la vista). -->
-      <template v-if="!estado.instalado">
-        <p class="texto">{{ tl.instalarAyuda }}</p>
-        <InstalarConWinget app="lmstudio" primario @instalado="comprobar" />
-      </template>
-      <p v-else-if="!estado.cli" class="texto" data-testid="ia-lmstudio-sin-cli">
-        {{ tl.sinCli }}
-      </p>
-      <template v-else>
-        <div v-if="!confirmandoServidor" class="acciones">
+
+      <template v-if="estado?.estado === 'encendido'">
+        <p class="texto">{{ t.descripcionEncendido }}</p>
+        <p v-if="!estado.modelos.length" class="tenue">{{ t.sinModelos }}</p>
+        <ul v-else class="modelos" :aria-label="t.modelos(estado.modelos.length)">
+          <li v-for="m in estado.modelos" :key="m.modelo" class="modelo">
+            <span class="mono nombre" :title="m.modelo">{{ m.modelo }}</span>
+            <NTag v-if="m.embedding" size="tiny" :bordered="false">{{ t.embedding }}</NTag>
+          </li>
+        </ul>
+        <div class="acciones">
           <NButton
             size="small"
             type="primary"
-            data-testid="ia-lmstudio-iniciar"
-            @click="confirmandoServidor = true"
+            secondary
+            :loading="ocupado('proveedor')"
+            data-testid="ia-lmstudio-combos"
+            @click="usarEnCombos"
           >
-            {{ tl.iniciar }}
+            {{ t.usarEnCombos }}
+          </NButton>
+          <NButton
+            v-if="enProveedores"
+            size="small"
+            secondary
+            @click="router.push(destinoIa('combos'))"
+          >
+            {{ t.irACombos }}
           </NButton>
         </div>
-        <section v-else class="confirmar" data-testid="ia-lmstudio-confirmar">
-          <p class="texto">{{ tl.iniciarAyuda }}</p>
-          <pre class="pre mono" tabindex="0"><code>{{ estado.comando }}</code></pre>
-          <div v-if="ocupado('servidor')" class="acciones" role="status" aria-live="polite">
-            <NSpin size="small" />
-            <span>{{ tl.iniciando(segundos) }}</span>
-          </div>
-          <div v-else class="acciones">
+        <small class="tenue">{{ t.soloLectura }}</small>
+      </template>
+      <template v-else-if="estado">
+        <p class="tenue" data-testid="ia-lmstudio-apagado">{{ t.descripcionApagado }}</p>
+        <!-- Sin instalar: con un botón, por winget (comando y acuerdos a la vista). -->
+        <template v-if="!estado.instalado">
+          <p class="texto">{{ tl.instalarAyuda }}</p>
+          <InstalarConWinget app="lmstudio" primario @instalado="comprobar" />
+        </template>
+        <p v-else-if="!estado.cli" class="texto" data-testid="ia-lmstudio-sin-cli">
+          {{ tl.sinCli }}
+        </p>
+        <template v-else>
+          <div v-if="!confirmandoServidor" class="acciones">
             <NButton
               size="small"
               type="primary"
-              data-testid="ia-lmstudio-iniciar-confirmar"
-              @click="iniciarServidor"
+              data-testid="ia-lmstudio-iniciar"
+              @click="confirmandoServidor = true"
             >
               {{ tl.iniciar }}
             </NButton>
-            <NButton size="small" @click="confirmandoServidor = false">{{
-              textos.acciones.cancelar
-            }}</NButton>
           </div>
-        </section>
+          <section v-else class="confirmar" data-testid="ia-lmstudio-confirmar">
+            <p class="texto">{{ tl.iniciarAyuda }}</p>
+            <pre class="pre mono" tabindex="0"><code>{{ estado.comando }}</code></pre>
+            <div v-if="ocupado('servidor')" class="acciones" role="status" aria-live="polite">
+              <NSpin size="small" />
+              <span>{{ tl.iniciando(segundos) }}</span>
+            </div>
+            <div v-else class="acciones">
+              <NButton
+                size="small"
+                type="primary"
+                data-testid="ia-lmstudio-iniciar-confirmar"
+                @click="iniciarServidor"
+              >
+                {{ tl.iniciar }}
+              </NButton>
+              <NButton size="small" @click="confirmandoServidor = false">{{
+                textos.acciones.cancelar
+              }}</NButton>
+            </div>
+          </section>
+        </template>
       </template>
-    </template>
+    </div>
+
+    <!-- Puerto (siempre 127.0.0.1) y «Encender al iniciar», como los servicios de datos. -->
+    <div class="bloque-lm wc-tarjeta-tema wc-tarjeta-tema--fija">
+      <AjustesLocalIa id="lmstudio" @cambio="comprobar" />
+    </div>
 
     <!-- Explorador de modelos (GGUF de Hugging Face, descarga con `lms get`): igual que el de Ollama. -->
     <section v-if="estado?.cli" class="explorador-lm" data-testid="ia-lmstudio-explorador">
@@ -209,15 +207,33 @@ onMounted(() => void comprobar());
 </template>
 
 <style scoped>
+.lm {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wc-esp-3);
+  margin-bottom: var(--wc-esp-4);
+}
+.cabeza-lm {
+  display: flex;
+  align-items: center;
+  gap: var(--wc-esp-2);
+  min-height: 28px;
+}
+.titulo-lm {
+  margin: 0;
+  font-size: var(--wc-texto-lg);
+  font-weight: 600;
+}
+.estado-lm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--wc-esp-2) var(--wc-esp-3);
+}
 .bloque-lm {
   display: flex;
   flex-direction: column;
   gap: var(--wc-esp-2);
-  padding: var(--wc-esp-3) var(--wc-esp-4) var(--wc-esp-4);
-  margin-bottom: var(--wc-esp-4);
-  border-radius: var(--wc-radio-md);
-  border: 1px solid rgba(128, 128, 128, 0.2);
-  background: rgba(128, 128, 128, 0.03);
 }
 .explorador-lm {
   display: flex;
@@ -230,17 +246,6 @@ onMounted(() => void comprobar());
 .explorador-lm h3 {
   margin: 0;
   font-size: var(--wc-texto-lg);
-}
-.cabeza {
-  display: flex;
-  align-items: center;
-  gap: var(--wc-esp-2);
-  min-height: 28px;
-}
-.cabeza h2 {
-  margin: 0 var(--wc-esp-1) 0 0;
-  font-size: var(--wc-texto-md);
-  font-weight: 600;
 }
 .empuja {
   margin-left: auto;

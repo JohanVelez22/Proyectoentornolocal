@@ -73,7 +73,7 @@ function pedirMensaje(): void {
 </script>
 
 <template>
-  <article class="tarjeta" :aria-busy="probando || enviando">
+  <article class="tarjeta wc-tarjeta-tema wc-tarjeta-tema--fija" :aria-busy="probando || enviando">
     <header class="cabeza">
       <span class="icono"
         ><NIcon :size="18"><CloudDone /></NIcon
@@ -203,13 +203,13 @@ function pedirMensaje(): void {
         {{ t.usar }}
       </NButton>
       <span class="separador" />
-      <NButton size="small" quaternary @click="emit('editar')">
+      <NButton size="small" secondary @click="emit('editar')">
         <template #icon
           ><NIcon><CreateOutline /></NIcon
         ></template>
         {{ t.editar }}
       </NButton>
-      <NButton size="small" quaternary type="error" @click="emit('borrar')">
+      <NButton size="small" secondary type="error" @click="emit('borrar')">
         <template #icon
           ><NIcon><TrashOutline /></NIcon
         ></template>
@@ -224,10 +224,6 @@ function pedirMensaje(): void {
   display: flex;
   flex-direction: column;
   gap: var(--wc-esp-2);
-  padding: var(--wc-esp-3) var(--wc-esp-4);
-  border-radius: var(--wc-radio-lg);
-  border: 1px solid rgba(128, 128, 128, 0.2);
-  background: rgba(128, 128, 128, 0.03);
   min-width: 0;
 }
 .cabeza {

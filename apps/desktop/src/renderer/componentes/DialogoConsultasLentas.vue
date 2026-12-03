@@ -226,7 +226,7 @@ const MAX = 500;
             </NButton>
             <NButton
               size="small"
-              quaternary
+              secondary
               :disabled="ocupado('cambiar')"
               @click="confirmando = null"
             >
@@ -288,7 +288,7 @@ const MAX = 500;
                   <NButton
                     v-if="e.literalPermitido && literales[e.id] === undefined"
                     size="tiny"
-                    quaternary
+                    secondary
                     :loading="ocupado(`literal:${e.id}`)"
                     @click="verLiteral(e.id)"
                   >
@@ -300,7 +300,7 @@ const MAX = 500;
                   <NButton
                     v-else-if="literales[e.id] !== undefined"
                     size="tiny"
-                    quaternary
+                    secondary
                     @click="ocultarLiteral(e.id)"
                   >
                     <template #icon
@@ -410,7 +410,7 @@ const MAX = 500;
   z-index: 1;
   padding: 6px 8px;
   text-align: left;
-  font-size: 11px;
+  font-size: var(--wc-texto-xs);
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.04em;
@@ -453,7 +453,7 @@ const MAX = 500;
 .etiqueta-literal {
   display: block;
   margin-top: 4px;
-  font-size: 11px;
+  font-size: var(--wc-texto-xs);
   font-weight: 600;
 }
 .acc {

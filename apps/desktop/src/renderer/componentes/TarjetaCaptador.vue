@@ -26,10 +26,13 @@ const estado = computed(() => (props.captador.encendido ? 'encendido' : 'apagado
 </script>
 
 <template>
-  <article class="tarjeta" :class="{ elegida: captador.elegido }">
+  <article
+    class="tarjeta wc-tarjeta-tema wc-tarjeta-tema--fija"
+    :class="{ elegida: captador.elegido }"
+  >
     <!-- Misma cabecera que TarjetaServicio: icono, nombre con elipsis y estado a la derecha. -->
     <header class="cabeza">
-      <span class="icono"
+      <span class="wc-icono-tarjeta"
         ><NIcon :size="18"><component :is="IconoCorreo" /></NIcon
       ></span>
       <div class="titulo">
@@ -112,16 +115,10 @@ const estado = computed(() => (props.captador.encendido ? 'encendido' : 'apagado
 
 <style scoped>
 .tarjeta {
-  box-sizing: border-box;
   height: 100%;
-  min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: var(--wc-esp-2);
-  padding: var(--wc-esp-3) var(--wc-esp-4);
-  border-radius: var(--wc-radio-lg);
-  border: 1px solid rgba(128, 128, 128, 0.2);
-  background: rgba(128, 128, 128, 0.04);
+  gap: var(--wc-esp-3);
 }
 .tarjeta.elegida {
   border-color: rgba(var(--acento-rgb), 0.55);
@@ -131,16 +128,6 @@ const estado = computed(() => (props.captador.encendido ? 'encendido' : 'apagado
   flex-wrap: nowrap;
   align-items: center;
   gap: var(--wc-esp-3);
-}
-.icono {
-  display: grid;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  border-radius: var(--wc-radio-md);
-  background: rgba(var(--acento-rgb), 0.12);
-  color: var(--texto-enlace);
-  flex: none;
 }
 .titulo {
   flex: 1 1 0;

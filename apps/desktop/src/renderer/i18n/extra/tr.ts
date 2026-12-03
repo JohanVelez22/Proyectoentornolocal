@@ -6596,7 +6596,7 @@ export const trExtra: TextosParciales = {
     bienvenida: {
       titulo: 'WolfCore Dev’e hoş geldiniz',
       texto:
-        'Birkaç dakika içinde bir web sunucunuz, dilleriniz ve isterseniz bir veritabanınız olacak; ilk siteniz de https://….test adresinde açılacak. Herhangi bir adımı atlayabilirsiniz.',
+        'Birkaç dakika içinde bir web sunucunuz, dilleriniz ve isterseniz bir veritabanınız olacak; ilk siteniz de https://my-site.test adresinde açılacak. Herhangi bir adımı atlayabilirsiniz.',
       idioma: 'Dil',
       tema: 'Tema',
       nota: 'Her adımın düğmesine basmadan hiçbir şey kurulmaz veya değiştirilmez.',

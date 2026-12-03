@@ -6651,7 +6651,7 @@ export const jaExtra: TextosParciales = {
     bienvenida: {
       titulo: 'WolfCore Dev へようこそ',
       texto:
-        '数分で、Web サーバー、お使いの言語、必要ならデータベースがそろい、https://….test で最初のサイトが開けます。どの手順もスキップできます。',
+        '数分で、Web サーバー、お使いの言語、必要ならデータベースがそろい、https://my-site.test で最初のサイトが開けます。どの手順もスキップできます。',
       idioma: '言語',
       tema: 'テーマ',
       nota: '各手順のボタンを押すまで、インストールや変更は行いません。',

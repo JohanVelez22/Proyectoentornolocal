@@ -199,7 +199,7 @@ const MOTIVO: Record<string, string> = {
           destino ? destino : rellenar(t.destinoNueva, { nombre: nombreNueva })
         }}</strong>
         <NButton size="small" secondary @click="elegirCarpeta">{{ t.elegirCarpeta }}</NButton>
-        <NButton v-if="destino" size="small" quaternary @click="usarNueva">{{
+        <NButton v-if="destino" size="small" secondary @click="usarNueva">{{
           t.usarNueva
         }}</NButton>
       </div>

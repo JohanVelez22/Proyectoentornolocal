@@ -53,6 +53,14 @@ const idCuerpo = `aviso-plegable-${useId()}`;
 .aviso-plegable.tipo-info {
   --aviso-rgb: var(--acento-rgb);
 }
+/*
+ * Informativo en TODOS los temas (revisión de diseño): el azul fijo de Naive chocaba con los temas
+ * cálidos (lavanda sobre salmón en «atardecer»); el tinte sale del acento del tema.
+ */
+.aviso-plegable.tipo-info {
+  background: rgba(var(--aviso-rgb), 0.08);
+  border: 1px solid rgba(var(--aviso-rgb), 0.25);
+}
 .aviso-plegable.tipo-warning {
   --aviso-rgb: 217, 119, 6;
 }

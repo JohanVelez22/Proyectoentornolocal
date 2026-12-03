@@ -168,15 +168,15 @@ function pedirPrueba(c: ComboIa): void {
           >
           <NButton
             size="small"
-            quaternary
+            secondary
             :loading="ocupado(`medir-${c.id}`)"
             data-medir
             :title="t.salud.ayuda"
             @click="medirCadena(c)"
             >{{ t.salud.medir }}</NButton
           >
-          <NButton size="small" quaternary @click="editar(c)">{{ t.editar }}</NButton>
-          <NButton size="small" quaternary @click="pedirBorrado(c)">{{ t.borrar }}</NButton>
+          <NButton size="small" secondary @click="editar(c)">{{ t.editar }}</NButton>
+          <NButton size="small" secondary @click="pedirBorrado(c)">{{ t.borrar }}</NButton>
         </div>
         <div v-if="resultados[c.id]" class="resultado" aria-live="polite">
           <NAlert

@@ -118,7 +118,7 @@ function cambiarNiveles(v: (string | number)[]): void {
         class="selector"
         :value="registros.actual"
         :options="opciones"
-        :placeholder="registros.fuentes.length ? t.elegirFuente : t.sinFuentes"
+        :placeholder="t.elegirFuente"
         :loading="ocupado('fuentes')"
         :aria-label="t.fuente"
         filterable
@@ -150,7 +150,8 @@ function cambiarNiveles(v: (string | number)[]): void {
       </NCheckboxGroup>
     </div>
 
-    <div class="acciones">
+    <!-- Sin origen elegido no hay nada que pausar, copiar ni limpiar: la barra aparece con los datos. -->
+    <div v-if="registros.actual" class="acciones">
       <NSpace :size="8">
         <NButton size="small" :disabled="!registros.actual" @click="alternarPausa">
           <template #icon
@@ -338,7 +339,7 @@ function cambiarNiveles(v: (string | number)[]): void {
   height: calc(100vh - 290px);
   min-height: 260px;
   border-radius: 10px;
-  border: 1px dashed rgba(128, 128, 128, 0.3);
+  border: 1px dashed color-mix(in srgb, var(--wc-borde-control) 70%, transparent);
 }
 .al-final {
   position: absolute;

@@ -228,7 +228,7 @@ async function anadirYProbar(): Promise<void> {
 
     <GuiasNubeGratis @plantilla="(n) => emit('plantilla', n)" />
 
-    <div class="opciones">
+    <div class="wc-rejilla-tarjetas wc-rejilla-tarjetas--ancha">
       <article class="opcion opcion-omni wc-tarjeta-tema" data-testid="guia-omniroute">
         <h4>OmniRoute</h4>
         <p>{{ t.omniroute }}</p>
@@ -478,11 +478,6 @@ async function anadirYProbar(): Promise<void> {
 }
 .guia h4 {
   font-size: var(--wc-texto-md);
-}
-.opciones {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-  gap: var(--wc-esp-3);
 }
 .opcion {
   display: flex;

@@ -2612,7 +2612,7 @@ export const ja: TextosParciales = {
   },
   ia: {
     descripcion:
-      'クラウド AI プロバイダーと Ollama によるローカルモデルを管理します。キーはこのPCに暗号化保存され、表示されません。',
+      'クラウド AI プロバイダーを管理します。キーはこのPCに暗号化保存され、表示されません。',
     nube: {
       titulo: 'クラウド AI',
       agregar: 'プロバイダーを追加',
@@ -4756,7 +4756,7 @@ export const ja: TextosParciales = {
     },
   },
   importar: {
-    boton: 'Laragon、XAMPP などからインポート…',
+    boton: '他のプログラムからインポート',
     titulo: '他のプログラムからインポート',
     intro:
       'サイトは現在の場所のまま関連付けられます。フォルダの移動・コピー・変更は行いません。必要に応じてデータベースもコピーできます。他プログラムの環境は読み取りのみ行います。',

@@ -2599,7 +2599,7 @@ export const id: TextosParciales = {
   },
   ia: {
     descripcion:
-      'Penyedia AI cloud dan model lokal dengan Ollama. Kunci disimpan terenkripsi di perangkat ini dan tidak pernah ditampilkan.',
+      'Penyedia AI cloud. Kunci disimpan terenkripsi di perangkat ini dan tidak pernah ditampilkan.',
     nube: {
       titulo: 'AI cloud',
       agregar: 'Tambah penyedia',
@@ -4784,7 +4784,7 @@ export const id: TextosParciales = {
     },
   },
   importar: {
-    boton: 'Impor dari Laragon, XAMPP…',
+    boton: 'Impor dari program lain',
     titulo: 'Impor dari program lain',
     intro:
       'Situs ditautkan di lokasinya saat ini: tidak ada folder yang dipindahkan, disalin, atau diubah. Jika mau, basis datanya juga dapat disalin. WolfCore Dev hanya membaca pemasangan program lain.',

@@ -464,7 +464,7 @@ const filasConexion = computed(() => [
             {{ textos.estadosVacios.iaNube.accion }}
           </NButton>
         </EstadoVacio>
-        <div v-else class="tarjetas">
+        <div v-else class="wc-rejilla-tarjetas wc-rejilla-tarjetas--ancha">
           <TarjetaProveedorIa
             v-for="p in ia.proveedores"
             :key="p.id"
@@ -555,7 +555,7 @@ const filasConexion = computed(() => [
             ></template>
             {{ t.encender }}
           </NButton>
-          <NButton size="small" quaternary @click="irAServicios">{{ t.verServicios }}</NButton>
+          <NButton size="small" secondary @click="irAServicios">{{ t.verServicios }}</NButton>
         </div>
       </div>
 
@@ -589,7 +589,11 @@ const filasConexion = computed(() => [
       </p>
 
       <!-- Modelos instalados -->
-      <section v-if="encendido" class="bloque-ui" :aria-busy="ia.cargandoModelos">
+      <section
+        v-if="encendido"
+        class="bloque-ui wc-tarjeta-tema wc-tarjeta-tema--fija"
+        :aria-busy="ia.cargandoModelos"
+      >
         <header class="cabeza">
           <h2>{{ t.modelos }}</h2>
           <span class="tenue">{{ ia.modelos ? t.total(ia.modelos.length) : '' }}</span>
@@ -710,7 +714,7 @@ const filasConexion = computed(() => [
 
       <!-- Descargar: UN explorador de modelos (tarjetas iguales, filtros, veredicto y avance). -->
       <!-- Solo en el Ollama propio: el ajeno lo gestiona otro programa (F49, cierre). -->
-      <section v-if="servicioEncendido" class="bloque-ui">
+      <section v-if="servicioEncendido" class="bloque-ui wc-tarjeta-tema wc-tarjeta-tema--fija">
         <header class="cabeza">
           <h2>{{ td.titulo }}</h2>
         </header>
@@ -722,7 +726,7 @@ const filasConexion = computed(() => [
       </section>
 
       <!-- Probar -->
-      <section v-if="encendido" class="bloque-ui">
+      <section v-if="encendido" class="bloque-ui wc-tarjeta-tema wc-tarjeta-tema--fija">
         <header class="cabeza">
           <h2>{{ t.prueba.titulo }}</h2>
         </header>
@@ -761,7 +765,7 @@ const filasConexion = computed(() => [
       <SeccionLmStudio />
 
       <!-- Conexión -->
-      <section v-if="!sinInstalar" class="bloque-ui">
+      <section v-if="!sinInstalar" class="bloque-ui wc-tarjeta-tema wc-tarjeta-tema--fija">
         <header class="cabeza">
           <h2>{{ t.conexion.titulo }}</h2>
         </header>
@@ -819,11 +823,6 @@ const filasConexion = computed(() => [
 .empuja {
   margin-left: auto;
 }
-.tarjetas {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
-  gap: 14px;
-}
 .pestanas {
   margin-bottom: 14px;
 }
@@ -852,8 +851,8 @@ const filasConexion = computed(() => [
   box-shadow: inset 0 -2px 0 var(--acento);
 }
 .titulo-local {
-  margin: 0 0 4px;
-  font-size: 16px;
+  margin: 0 0 var(--wc-esp-1);
+  font-size: var(--wc-texto-lg);
   font-weight: 600;
 }
 :global(.borrar-ia p) {
@@ -870,7 +869,7 @@ const filasConexion = computed(() => [
 }
 .vacio {
   padding: 48px 0 40px;
-  border: 1px dashed rgba(128, 128, 128, 0.3);
+  border: 1px dashed color-mix(in srgb, var(--wc-borde-control) 70%, transparent);
   border-radius: 12px;
   margin-bottom: 16px;
 }
@@ -894,12 +893,16 @@ const filasConexion = computed(() => [
   gap: 14px;
   padding: 20px;
   border-radius: 12px;
-  border: 1px dashed rgba(128, 128, 128, 0.35);
+  border: 1px dashed color-mix(in srgb, var(--wc-borde-control) 70%, transparent);
   margin-bottom: 16px;
 }
 .aviso-externo,
 .aviso-compat {
   margin-bottom: var(--wc-esp-4);
+}
+/* «Es solo una orientación…» salía a ~11 px: nunca por debajo de la letra mínima de la escala. */
+.aviso-compat small {
+  font-size: var(--wc-texto-xs);
 }
 .apagado-icono {
   display: grid;
@@ -936,12 +939,8 @@ const filasConexion = computed(() => [
 .bloque-ui {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  padding: 14px 18px 16px;
-  margin-bottom: 16px;
-  border-radius: 12px;
-  border: 1px solid rgba(128, 128, 128, 0.2);
-  background: rgba(128, 128, 128, 0.03);
+  gap: var(--wc-esp-3);
+  margin-bottom: var(--wc-esp-4);
 }
 .cabeza {
   display: flex;
@@ -951,7 +950,7 @@ const filasConexion = computed(() => [
 }
 .cabeza h2 {
   margin: 0;
-  font-size: 14.5px;
+  font-size: var(--wc-texto-lg);
   font-weight: 600;
 }
 .espacio {
@@ -1017,7 +1016,7 @@ const filasConexion = computed(() => [
   padding: 0 8px;
   border: 1px solid currentColor;
   border-radius: 10px;
-  font-size: 11.5px;
+  font-size: var(--wc-texto-xs);
   line-height: 18px;
   white-space: nowrap;
 }
@@ -1106,7 +1105,7 @@ const filasConexion = computed(() => [
   margin: 0;
 }
 .dato dt {
-  font-size: 11px;
+  font-size: var(--wc-texto-xs);
   text-transform: uppercase;
   letter-spacing: 0.04em;
   opacity: 0.72;

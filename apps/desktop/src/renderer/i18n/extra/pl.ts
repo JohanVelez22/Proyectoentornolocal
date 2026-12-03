@@ -6740,7 +6740,7 @@ export const plExtra: TextosParciales = {
     bienvenida: {
       titulo: 'Witaj w WolfCore Dev',
       texto:
-        'Za kilka minut będziesz mieć serwer WWW, swój język i, jeśli chcesz, bazę danych, a także pierwszą stronę pod adresem https://….test. Każdy krok możesz pominąć.',
+        'Za kilka minut będziesz mieć serwer WWW, swój język i, jeśli chcesz, bazę danych, a także pierwszą stronę pod adresem https://my-site.test. Każdy krok możesz pominąć.',
       idioma: 'Język',
       tema: 'Motyw',
       nota: 'Nic nie zostanie zainstalowane ani zmienione, dopóki nie klikniesz przycisku danego kroku.',

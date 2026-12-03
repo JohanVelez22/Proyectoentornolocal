@@ -495,7 +495,7 @@ function quitar(p: ProcesoProyectoPublico): void {
   font-family: var(--fuente-mono);
 }
 .comando {
-  font-size: 11.5px;
+  font-size: var(--wc-texto-xs);
   opacity: 0.72;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -504,7 +504,7 @@ function quitar(p: ProcesoProyectoPublico): void {
   max-width: 260px;
 }
 .estado {
-  font-size: 11.5px;
+  font-size: var(--wc-texto-xs);
   opacity: 0.76;
 }
 .estado.e-encendido {

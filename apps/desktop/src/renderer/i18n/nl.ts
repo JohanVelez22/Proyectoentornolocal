@@ -2649,7 +2649,7 @@ export const nl: TextosParciales = {
   },
   ia: {
     descripcion:
-      'Cloud-AI-providers en lokale modellen met Ollama. De sleutels worden versleuteld op deze computer opgeslagen en worden nooit getoond.',
+      'Cloud-AI-providers. De sleutels worden versleuteld op deze computer opgeslagen en worden nooit getoond.',
     nube: {
       titulo: 'AI in de cloud',
       agregar: 'Provider toevoegen',
@@ -4861,7 +4861,7 @@ export const nl: TextosParciales = {
     },
   },
   importar: {
-    boton: 'Importeren uit Laragon, XAMPP…',
+    boton: 'Importeren uit ander programma',
     titulo: 'Importeren uit andere programma’s',
     intro:
       'De sites worden gekoppeld op hun huidige locatie: er wordt geen enkele map verplaatst, gekopieerd of gewijzigd. Indien gewenst worden ook hun databases gekopieerd. WolfCore Dev leest alleen de installaties van de andere programma’s.',

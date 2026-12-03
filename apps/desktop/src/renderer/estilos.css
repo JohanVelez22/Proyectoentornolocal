@@ -27,6 +27,8 @@
    */
   /* Ancho máximo del contenido de cualquier vista (una sola fuente; Ajustes lo calcula con su índice). */
   --wc-ancho-vista: 1600px;
+  /* Ancho máximo de las tarjetas de Ajustes: antes 760 px y dejaban ~170 px vacíos a 1400 px. */
+  --wc-ancho-ajustes: 1100px;
   /* Hueco que se deja abajo para Lobo (56 px de alto más su margen): ningún botón queda debajo. */
   --wc-hueco-lobo: 56px;
   /* Alto de la tarjeta de proyecto plegada (F7); lo repite `ALTO_TARJETA_PLEGADA`. */
@@ -104,6 +106,10 @@
   --wc-tarjeta-tinte-max: 0.08;
   --wc-tarjeta-brillo: rgba(255, 255, 255, 0.75);
   --wc-tarjeta-desenfoque: blur(14px) saturate(150%);
+  /* Relleno único de las tarjetas con tema y separación única de sus rejillas (revisión de diseño, 3 dic). */
+  --wc-tarjeta-pad: var(--wc-esp-4);
+  --wc-rejilla-hueco: var(--wc-esp-3);
+  --wc-rejilla-min: 280px;
 }
 :root[data-tema='oscuro'] {
   --wc-superficie-pagina: #14151a;
@@ -278,6 +284,14 @@ p.wc-descripcion-vista:not(.wc-cabecera-vista *) {
   justify-content: flex-end;
   gap: var(--wc-esp-2);
   min-width: 0;
+  max-width: 100%;
+}
+/*
+ * Los botones de la cabecera nunca se encogen: si no caben, la fila salta de línea. Antes
+ * «Importar de Laragon, XAMPP…» se cortaba con puntos suspensivos y no se leía qué hacía.
+ */
+.wc-acciones-vista > .n-button {
+  flex: 0 0 auto;
   max-width: 100%;
 }
 /* Texto de ayuda bajo un campo o una opción. */
@@ -525,6 +539,9 @@ html.cambiando-tema *::after {
 }
 .wc-tarjeta-tema {
   position: relative;
+  box-sizing: border-box;
+  min-width: 0;
+  padding: var(--wc-tarjeta-pad);
   border: 1px solid rgba(var(--acento-rgb), 0.22);
   border-radius: var(--wc-radio-lg);
   background-color: var(--wc-superficie-tarjeta);
@@ -568,6 +585,48 @@ html.cambiando-tema *::after {
   background-color: color-mix(in srgb, var(--wc-superficie-tarjeta) 82%, transparent);
   -webkit-backdrop-filter: var(--wc-tarjeta-desenfoque);
   backdrop-filter: var(--wc-tarjeta-desenfoque);
+}
+/*
+ * Rejilla de tarjetas (`.wc-rejilla-tarjetas`): UNA sola separación (`--wc-rejilla-hueco`, 12 px) y
+ * columnas iguales que se reparten el ancho; todas las tarjetas de una fila miden lo mismo de alto
+ * y ninguna se monta sobre otra (el mínimo nunca pasa del contenedor). `--wc-rejilla-min` ajusta el
+ * ancho mínimo de la columna: 280 px por defecto, 240 px en `--estrecha` (cuatro tarjetas caben en
+ * una fila de 1100 px en vez de dejar una huérfana) y 340 px en `--ancha`.
+ */
+.wc-rejilla-tarjetas {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--wc-rejilla-min)), 1fr));
+  grid-auto-rows: auto;
+  align-items: stretch;
+  gap: var(--wc-rejilla-hueco);
+}
+.wc-rejilla-tarjetas > * {
+  min-width: 0;
+}
+.wc-rejilla-tarjetas--estrecha {
+  --wc-rejilla-min: 240px;
+}
+.wc-rejilla-tarjetas--ancha {
+  --wc-rejilla-min: 340px;
+}
+/* Tarjeta dentro de otra tarjeta: un solo nivel de sombra y radio menor. */
+.wc-tarjeta-tema.wc-tarjeta--anidada {
+  border-radius: var(--wc-radio-md);
+  box-shadow: none;
+}
+/*
+ * Icono de cabecera de tarjeta (Servicios, Correo, Agentes, Proveedores…): mismo cuadro, mismo
+ * tinte del acento del tema y mismo color en todas, para que las pantallas gemelas se vean iguales.
+ */
+.wc-icono-tarjeta {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--wc-radio-md);
+  background: rgba(var(--acento-rgb), 0.1);
+  color: var(--acento);
 }
 @media (prefers-reduced-motion: reduce) {
   .wc-tarjeta-tema {

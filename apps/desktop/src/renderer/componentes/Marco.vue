@@ -635,6 +635,15 @@ onBeforeUnmount(() => {
   padding-top: var(--wc-esp-2);
   border-top: 1px solid rgba(128, 128, 128, 0.22);
 }
+/*
+ * Ventanas bajas (revisión de diseño, 800 px): las entradas pasan de 42 a 36 px de alto para que
+ * «Registros» no quede escondido tras el desplazamiento entre «Doctor» y «Ajustes».
+ */
+@media (max-height: 860px) {
+  :deep(.n-menu) {
+    --n-item-height: 36px !important;
+  }
+}
 /* El logotipo es oscuro: sobre el fondo del tema oscuro se aclara para que se distinga. */
 :global(:root[data-tema='oscuro'] .logo) {
   filter: brightness(1.7) saturate(1.15);
@@ -673,12 +682,12 @@ onBeforeUnmount(() => {
   display: grid;
   /*
    * Los controles de la derecha nunca se encogen (min-content): su ancho depende del idioma y de
-   * la pastilla de estado. El título (mínimo 110 px, luego puntos suspensivos) y el buscador
+   * la pastilla de estado. El título (mínimo 240 px con los botones de historial: «Herramientas» ya no se corta a ~1180 px; luego puntos suspensivos) y el buscador
    * (fracción de 2, topado a 520 px en su botón) se reparten el resto, así nada se solapa a ningún
    * ancho. Las tres columnas son fracciones: una columna con tope fijo (p. ej. 520 px) se llevaría
    * el sitio antes que el título.
    */
-  grid-template-columns: minmax(170px, 1fr) minmax(34px, 2fr) minmax(min-content, 1fr);
+  grid-template-columns: minmax(240px, 1fr) minmax(34px, 2fr) minmax(min-content, 1fr);
   align-items: center;
   column-gap: var(--wc-esp-4);
   height: 100%;

@@ -527,7 +527,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', atajo));
 }
 .ayuda {
   margin: 8px 4px 0;
-  font-size: 11.5px;
+  font-size: var(--wc-texto-xs);
   opacity: 0.72;
 }
 @media (prefers-reduced-motion: reduce) {

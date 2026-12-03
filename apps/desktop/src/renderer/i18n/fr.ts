@@ -3789,7 +3789,7 @@ export const fr: Textos = {
       documentacion: 'Documentation',
     },
     descripcion:
-      'Fournisseurs d’IA dans le cloud et modèles locaux avec Ollama. Les clés sont enregistrées chiffrées sur cet ordinateur et ne sont jamais affichées.',
+      'Fournisseurs d’IA dans le cloud. Les clés sont enregistrées chiffrées sur cet ordinateur et ne sont jamais affichées.',
     nube: {
       titulo: 'IA dans le cloud',
       agregar: 'Ajouter un fournisseur',
@@ -10044,7 +10044,7 @@ export const fr: Textos = {
     },
   },
   importar: {
-    boton: 'Importer depuis Laragon, XAMPP…',
+    boton: 'Importer depuis un autre outil',
     titulo: 'Importer depuis d’autres programmes',
     intro:
       "Les sites sont liés là où ils se trouvent : aucun dossier n'est déplacé, copié ni modifié. Si vous le souhaitez, leurs bases de données sont aussi copiées. WolfCore Dev se contente de lire les installations des autres programmes.",
@@ -10477,7 +10477,7 @@ export const fr: Textos = {
     bienvenida: {
       titulo: 'Bienvenue dans WolfCore Dev',
       texto:
-        'En quelques minutes, vous aurez un serveur web, votre langage et, si vous le souhaitez, une base de données, avec votre premier site sur https://….test. Vous pouvez passer n’importe quelle étape.',
+        'En quelques minutes, vous aurez un serveur web, votre langage et, si vous le souhaitez, une base de données, avec votre premier site sur https://my-site.test. Vous pouvez passer n’importe quelle étape.',
       idioma: 'Langue',
       tema: 'Thème',
       nota: 'Rien n’est installé ni modifié tant que vous n’appuyez pas sur le bouton de chaque étape.',

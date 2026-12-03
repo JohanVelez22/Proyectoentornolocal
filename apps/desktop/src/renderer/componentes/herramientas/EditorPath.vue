@@ -224,7 +224,7 @@ const razon = (r: string): string => (t.razones as Record<string, string>)[r] ??
         <NRadioButton value="sistema">{{ t.ambitoSistema }}</NRadioButton>
       </NRadioGroup>
       <NButton size="small" secondary @click="abrirVariables">{{ t.abrirVariables }}</NButton>
-      <NButton size="small" quaternary :loading="ocupado('cargar')" @click="cargar">{{
+      <NButton size="small" secondary :loading="ocupado('cargar')" @click="cargar">{{
         t.recargar
       }}</NButton>
     </div>
@@ -250,10 +250,10 @@ const razon = (r: string): string => (t.razones as Record<string, string>)[r] ??
       }}</NButton>
     </div>
     <div v-if="!soloLectura" class="herr-fila">
-      <NButton size="small" quaternary :disabled="!inexistentes" @click="quitarInexistentes">{{
+      <NButton size="small" secondary :disabled="!inexistentes" @click="quitarInexistentes">{{
         rellenar(t.quitarInexistentes, { n: inexistentes })
       }}</NButton>
-      <NButton size="small" quaternary :disabled="!repetidas" @click="quitarRepetidas">{{
+      <NButton size="small" secondary :disabled="!repetidas" @click="quitarRepetidas">{{
         rellenar(t.quitarRepetidas, { n: repetidas })
       }}</NButton>
     </div>

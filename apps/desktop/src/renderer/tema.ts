@@ -207,6 +207,13 @@ export function temaDe(
       colorOpacitySecondaryPressed: oscuro ? '0.15' : '0.13',
     },
     Empty: { textColor: r.textoVacio },
+    // Esqueletos de carga (revisión de diseño): la superficie hundida del tema y el radio de tarjeta,
+    // no un gris fijo con esquinas de 8 px.
+    Skeleton: {
+      color: r.hundida,
+      colorEnd: fundir(r.texto, oscuro ? 0.08 : 0.06, r.hundida),
+      borderRadius: '14px',
+    },
     Layout: layout,
     Card: { ...objetivosDeClic.Card, ...tarjeta },
     // Superficies elevadas (D54b C2): cajones, diálogos y menús flotantes con el fondo del tema.

@@ -2,6 +2,8 @@
 import { Compartment, EditorState, type Extension } from '@codemirror/state';
 import { EditorView } from '@codemirror/view';
 import { MAX_BYTES_EDITOR } from '@pel/core';
+import { DocumentTextOutline } from '@vicons/ionicons5';
+import EstadoVacio from '../EstadoVacio.vue';
 import { NAlert, NButton, NCheckbox, NInput, NTag, useDialog, useNotification } from 'naive-ui';
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue';
 import type { ArchivoEditor, RiesgoEditor } from '../../../shared/api';
@@ -501,7 +503,15 @@ onBeforeUnmount(() => {
     </section>
 
     <p v-if="aviso" class="herr-ok" role="status" aria-live="polite">{{ aviso.texto }}</p>
-    <p v-if="!archivo && !pendiente" class="herr-tenue vacio">{{ t.vacio }}</p>
+    <!-- Estado vacío ilustrado como el de las demás pantallas (el botón «Abrir archivo» ya está arriba). -->
+    <EstadoVacio
+      v-if="!archivo && !pendiente"
+      marco
+      class="vacio"
+      :icono="DocumentTextOutline"
+      :titulo="t.vacio"
+      texto=""
+    />
 
     <div v-show="archivo" ref="host" class="cm-host"></div>
     <p v-if="archivo" class="herr-tenue">{{ t.salirTeclado }}</p>
@@ -535,7 +545,8 @@ onBeforeUnmount(() => {
   font-size: 13px;
 }
 .vacio {
-  padding: 24px 0;
+  min-height: 200px;
+  justify-content: center;
 }
 .cm-host {
   height: min(62vh, 640px);

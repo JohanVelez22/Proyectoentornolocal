@@ -326,7 +326,7 @@ const hayAlgo = computed(() => bloques.value.length > 0);
       <NButton
         v-if="foco && foco.tipo !== 'otros'"
         size="tiny"
-        quaternary
+        secondary
         @click="emit('abrir', foco.id)"
         >{{ t.abrir }}</NButton
       >

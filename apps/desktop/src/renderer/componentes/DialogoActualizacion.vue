@@ -67,7 +67,7 @@ const ocupadoDescarga = computed(
       <div class="pie">
         <NButton
           v-if="e?.fase === 'disponible'"
-          quaternary
+          secondary
           :disabled="act.ocupado !== null"
           @click="act.omitir()"
           >{{ t.omitir }}</NButton

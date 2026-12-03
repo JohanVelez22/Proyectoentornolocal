@@ -15,7 +15,7 @@ const regla = (selector: string): string => {
 describe('Tarjeta de servicio: estructura fija (D54b C2)', () => {
   it('la cabecera lleva solo icono, nombre y estado; las acciones van en su propia fila', () => {
     const cabeza = /<header class="cabeza">([\s\S]*?)<\/header>/.exec(plantilla)?.[1] ?? '';
-    expect(cabeza).toContain('class="icono"');
+    expect(cabeza).toContain('class="wc-icono-tarjeta"');
     expect(cabeza).toContain('class="titulo"');
     expect(cabeza).toContain('<EstadoPunto');
     expect(cabeza).not.toContain('NButton');

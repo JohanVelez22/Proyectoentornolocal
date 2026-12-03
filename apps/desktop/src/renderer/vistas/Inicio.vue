@@ -267,7 +267,12 @@ function abrir(url: string): void {
         v-for="tile in tiles"
         :key="tile.clave"
         class="tile"
-        :class="[`tono-${tile.tono}`, { clicable: !!tile.destino }]"
+        :class="[
+          `tono-${tile.tono}`,
+          'wc-tarjeta-tema',
+          'wc-tarjeta-tema--fija',
+          { clicable: !!tile.destino },
+        ]"
         :type="tile.destino ? 'button' : undefined"
         @click="tile.destino && router.push(rutaDeTile(tile.destino))"
       >
@@ -320,7 +325,7 @@ function abrir(url: string): void {
         </NButton>
       </template>
       <p class="descripcion">{{ tw.descripcion }}</p>
-      <div v-if="workspaces.lista.length" class="rejilla-workspaces">
+      <div v-if="workspaces.lista.length" class="wc-rejilla-tarjetas">
         <TarjetaWorkspace
           v-for="w in workspaces.lista"
           :key="w.id"
@@ -429,38 +434,26 @@ function abrir(url: string): void {
   flex-direction: column;
   align-items: flex-start;
   gap: var(--wc-esp-2);
-  padding: var(--wc-esp-4) var(--wc-esp-4);
-  border-radius: var(--wc-radio-lg);
-  border: 1px solid rgba(128, 128, 128, 0.2);
-  background: rgba(128, 128, 128, 0.05);
   color: inherit;
   font: inherit;
   text-align: left;
-  transition:
-    border-color 0.15s ease,
-    transform 0.15s ease;
 }
 .tile.clicable {
   cursor: pointer;
 }
-.tile.clicable:hover {
-  border-color: rgba(var(--acento-rgb), 0.55);
-}
 .tile.clicable:focus-visible {
-  outline: 2px solid #6470e0;
+  outline: 2px solid var(--acento);
   outline-offset: 2px;
 }
+/* Todos los iconos con el tinte del acento (revisión de diseño): el verde y el ámbar son solo para un estado real. */
 .tile-icono {
   display: grid;
   place-items: center;
   width: 32px;
   height: 32px;
   border-radius: var(--wc-radio-md);
-  background: rgba(128, 128, 128, 0.12);
-}
-.tono-ok .tile-icono {
-  color: var(--texto-ok);
-  background: rgba(22, 163, 74, 0.12);
+  background: rgba(var(--acento-rgb), 0.1);
+  color: var(--acento);
 }
 .tono-aviso .tile-icono {
   color: var(--texto-aviso);
@@ -470,6 +463,10 @@ function abrir(url: string): void {
   border-color: rgba(217, 119, 6, 0.45);
 }
 .tile-valor {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  column-gap: var(--wc-esp-1);
   font-size: var(--wc-texto-2xl);
   font-weight: 650;
   line-height: 1.1;
@@ -481,7 +478,6 @@ function abrir(url: string): void {
   font-weight: 400;
   opacity: 0.72;
   letter-spacing: 0;
-  margin-left: var(--wc-esp-1);
 }
 .tile-etiqueta {
   font-size: var(--wc-texto-sm);
@@ -500,11 +496,6 @@ function abrir(url: string): void {
   margin: 0 0 var(--wc-esp-3);
   font-size: var(--wc-texto-sm);
   opacity: 0.76;
-}
-.rejilla-workspaces {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  gap: var(--wc-esp-3);
 }
 .columnas {
   display: grid;

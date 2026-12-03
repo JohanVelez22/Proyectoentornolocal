@@ -259,7 +259,7 @@ function confirmarRestaurar(v: VersionVhost): void {
               ></template>
               {{ t.aplicar }}
             </NButton>
-            <NButton size="small" quaternary :disabled="!reglasCambiadas" @click="descartar">
+            <NButton size="small" secondary :disabled="!reglasCambiadas" @click="descartar">
               {{ t.descartar }}
             </NButton>
           </div>
@@ -308,7 +308,7 @@ function confirmarRestaurar(v: VersionVhost): void {
                 ></template>
                 {{ t.aplicarManual }}
               </NButton>
-              <NButton size="small" quaternary :disabled="!manualCambiado" @click="descartar">
+              <NButton size="small" secondary :disabled="!manualCambiado" @click="descartar">
                 {{ t.descartar }}
               </NButton>
             </div>

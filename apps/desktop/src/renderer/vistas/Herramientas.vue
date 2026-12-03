@@ -361,17 +361,17 @@ onBeforeRouteLeave(() => confirmarSalida());
         :aria-labelledby="`herr-seccion-${s.id}`"
       >
         <h2 :id="`herr-seccion-${s.id}`">{{ t.secciones[s.id] }}</h2>
-        <div class="rejilla">
+        <div class="wc-rejilla-tarjetas wc-rejilla-tarjetas--estrecha">
           <button
             v-for="c in s.tarjetas"
             :key="c"
             type="button"
-            class="tarjeta"
+            class="tarjeta wc-tarjeta-tema wc-tarjeta-tema--fija"
             :data-herramienta="c"
             :aria-label="`${t.abrir}: ${textoDe(c).nombre}`"
             @click="abrirDesdeTarjeta(c)"
           >
-            <span class="icono"
+            <span class="wc-icono-tarjeta"
               ><NIcon :size="20"><component :is="iconos[c]" /></NIcon
             ></span>
             <span class="texto">
@@ -453,11 +453,6 @@ onBeforeRouteLeave(() => confirmarSalida());
   letter-spacing: 0.06em;
   opacity: 0.75;
 }
-.rejilla {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-  gap: 12px;
-}
 .pestanas {
   margin-bottom: 12px;
 }
@@ -493,37 +488,15 @@ onBeforeRouteLeave(() => confirmarSalida());
 .tarjeta {
   display: flex;
   align-items: flex-start;
-  gap: 12px;
-  padding: 14px;
-  border-radius: 12px;
-  border: 1px solid rgba(128, 128, 128, 0.2);
-  background: rgba(128, 128, 128, 0.045);
+  gap: var(--wc-esp-3);
   color: inherit;
   font: inherit;
   text-align: left;
   cursor: pointer;
-  transition:
-    border-color 0.15s ease,
-    background 0.15s ease;
-}
-.tarjeta:hover,
-.tarjeta:focus-visible {
-  border-color: rgba(var(--acento-rgb), 0.55);
-  background: rgba(var(--acento-rgb), 0.06);
 }
 .tarjeta:focus-visible {
   outline: 2px solid var(--acento);
   outline-offset: 2px;
-}
-.icono {
-  display: grid;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  border-radius: 9px;
-  background: rgba(var(--acento-rgb), 0.12);
-  color: var(--texto-enlace);
-  flex: none;
 }
 .texto {
   display: flex;

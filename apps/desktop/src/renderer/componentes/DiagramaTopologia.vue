@@ -266,7 +266,7 @@ const colores = computed(() => ({
       <NButton
         v-if="otrosProblemas && datos.atencion.length"
         size="tiny"
-        quaternary
+        secondary
         @click="router.push({ name: 'inicio' })"
       >
         {{ t.problemas(otrosProblemas) }} · {{ t.verProblemas }}

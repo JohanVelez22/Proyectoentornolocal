@@ -151,7 +151,7 @@ watch(
   text-decoration: line-through;
 }
 .estado {
-  font-size: 11.5px;
+  font-size: var(--wc-texto-xs);
   opacity: 0.72;
 }
 .botones {

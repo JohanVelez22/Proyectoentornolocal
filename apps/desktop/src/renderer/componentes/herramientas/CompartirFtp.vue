@@ -348,7 +348,7 @@ async function abrirRecibidos(): Promise<void> {
                 }}</code>
                 <NButton
                   size="small"
-                  quaternary
+                  secondary
                   data-testid="compartir-ftp-ver-clave"
                   @click="verClave = !verClave"
                 >
@@ -359,7 +359,7 @@ async function abrirRecibidos(): Promise<void> {
                 </NButton>
                 <NButton
                   size="small"
-                  quaternary
+                  secondary
                   data-testid="compartir-ftp-copiar-clave"
                   :aria-label="`${textos.acciones.copiar}: ${tf.clave}`"
                   @click="copiar(estado?.clave)"

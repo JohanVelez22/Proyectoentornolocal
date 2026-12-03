@@ -2677,7 +2677,7 @@ export const de: TextosParciales = {
   },
   ia: {
     descripcion:
-      'Cloud-KI-Anbieter und lokale Modelle mit Ollama. Die Schlüssel werden verschlüsselt auf diesem Computer gespeichert und niemals angezeigt.',
+      'Cloud-KI-Anbieter. Die Schlüssel werden verschlüsselt auf diesem Computer gespeichert und niemals angezeigt.',
     nube: {
       titulo: 'Cloud-KI',
       agregar: 'Anbieter hinzufügen',
@@ -4888,7 +4888,7 @@ export const de: TextosParciales = {
     },
   },
   importar: {
-    boton: 'Aus Laragon, XAMPP … importieren',
+    boton: 'Aus anderem Programm importieren',
     titulo: 'Aus anderen Programmen importieren',
     intro:
       'Die Websites werden an ihrem aktuellen Speicherort verknüpft: Kein Ordner wird verschoben, kopiert oder geändert. Auf Wunsch werden auch die Datenbanken kopiert. WolfCore Dev liest die Installationen der anderen Programme ausschließlich.',

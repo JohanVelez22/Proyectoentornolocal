@@ -79,7 +79,7 @@ describe('LM Studio en Modelos locales', () => {
     };
     const el = await montar(SeccionLmStudio, ia);
     const s = q(el, 'ia-lmstudio')!;
-    expect(q(el, 'ia-lmstudio-estado')!.textContent).toContain(tl.encendido);
+    expect(q(el, 'ia-lmstudio-estado')!.textContent).toContain(diccionarios.es.estado.encendido);
     expect(s.textContent).toContain('qwen2.5-7b-instruct');
     expect(s.textContent).toContain(tl.embedding);
     expect(s.textContent).toContain(tl.local);
@@ -94,11 +94,16 @@ describe('LM Studio en Modelos locales', () => {
 
   it('no detectado: explica cómo encender su servidor y no ofrece combos', async () => {
     const ia = {
-      lmStudioEstado: vi.fn(async () => ({ estado: 'apagado', puerto: 1234, modelos: [] })),
+      lmStudioEstado: vi.fn(async () => ({
+        estado: 'apagado',
+        puerto: 1234,
+        modelos: [],
+        instalado: true,
+      })),
       lmStudioProveedor: vi.fn(),
     };
     const el = await montar(SeccionLmStudio, ia);
-    expect(q(el, 'ia-lmstudio-estado')!.textContent).toContain(tl.apagado);
+    expect(q(el, 'ia-lmstudio-estado')!.textContent).toContain(diccionarios.es.estado.apagado);
     expect(q(el, 'ia-lmstudio-apagado')!.textContent).toContain('1234');
     expect(q(el, 'ia-lmstudio-combos')).toBeNull();
     expect(ia.lmStudioProveedor).not.toHaveBeenCalled();

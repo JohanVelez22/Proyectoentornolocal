@@ -171,7 +171,7 @@ const estiloTarjeta = computed(() => {
         </ol>
         <div class="botones">
           <!-- En el último paso «Saltar» sobra: «Empezar» ya cierra. -->
-          <NButton v-if="!esUltimo" quaternary size="small" @click="cerrar">{{ t.saltar }}</NButton>
+          <NButton v-if="!esUltimo" secondary size="small" @click="cerrar">{{ t.saltar }}</NButton>
           <span class="espacio" />
           <NButton v-if="destino && !esUltimo" size="small" secondary @click="ir">
             {{ t.ir(destino.nombre) }}
@@ -244,7 +244,7 @@ const estiloTarjeta = computed(() => {
   justify-content: space-between;
 }
 .numero {
-  font-size: 11.5px;
+  font-size: var(--wc-texto-xs);
   text-transform: uppercase;
   letter-spacing: 0.06em;
   color: var(--rec-suave);
@@ -312,7 +312,7 @@ h2 {
 }
 .pista {
   margin: 10px 0 0;
-  font-size: 11.5px;
+  font-size: var(--wc-texto-xs);
   color: var(--rec-suave);
 }
 @media (prefers-reduced-motion: reduce) {

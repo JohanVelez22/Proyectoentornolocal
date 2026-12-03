@@ -86,7 +86,7 @@ watch(
   opacity: 0.72;
 }
 .nota {
-  font-size: 11.5px;
+  font-size: var(--wc-texto-xs);
   opacity: 0.72;
 }
 </style>

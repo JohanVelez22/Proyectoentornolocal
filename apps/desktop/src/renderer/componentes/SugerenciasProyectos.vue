@@ -33,7 +33,7 @@ const proyectos = useProyectos();
         >
           {{ t.montar }}
         </NButton>
-        <NButton size="tiny" quaternary @click="proyectos.descartar(s.carpeta)">{{
+        <NButton size="tiny" secondary @click="proyectos.descartar(s.carpeta)">{{
           t.ignorar
         }}</NButton>
       </li>
@@ -81,7 +81,7 @@ const proyectos = useProyectos();
   flex: 1;
   min-width: 0;
   font-family: var(--fuente-mono);
-  font-size: 11.5px;
+  font-size: var(--wc-texto-xs);
   opacity: 0.72;
   overflow: hidden;
   text-overflow: ellipsis;

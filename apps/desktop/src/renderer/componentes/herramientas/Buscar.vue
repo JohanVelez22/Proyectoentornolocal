@@ -577,7 +577,7 @@ function partes(r: ResultadoBusqueda): { antes: string; mid: string; despues: st
 .etiqueta-carpeta {
   flex: none;
   font-family: inherit;
-  font-size: 11px;
+  font-size: var(--wc-texto-xs);
   opacity: 0.8;
   border: 1px solid rgba(128, 128, 128, 0.4);
   border-radius: 4px;

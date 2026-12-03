@@ -111,7 +111,7 @@ const cancelar = (): void => void api().herramientas.motoresCancelarInstalacion(
         >
           {{ t.instalar }}
         </NButton>
-        <NButton v-else size="small" quaternary @click="confirmarQuitar">{{ t.quitar }}</NButton>
+        <NButton v-else size="small" secondary @click="confirmarQuitar">{{ t.quitar }}</NButton>
       </template>
     </div>
   </div>
