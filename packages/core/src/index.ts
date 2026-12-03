@@ -189,6 +189,15 @@ export * from './voz/servicio';
 export * from './ia/transcripcionIa';
 export * from './lobo/asistente';
 export * from './lobo/localesIa';
+export type { EstadoLmStudioLocal } from './ia/lmStudioLocal';
+export type {
+  AccionWinget,
+  ComandoAppWinget,
+  EstadoAppWinget,
+  IdAppWinget,
+  ResultadoInstalacionApp,
+} from './herramientas/appsWinget';
+export type { EstadoPowerShell7, ResultadoPowerShell7 } from './herramientas/powershell7';
 export { RUTAS_LOBO, type RutaLobo } from './lobo/seguridad';
 export {
   ancla as anclaManual,

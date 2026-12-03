@@ -127,6 +127,28 @@ export const ejecutarCorto: EjecutarCorto = (archivo, args, plazoMs) =>
     );
   });
 
+/** Como `ejecutarCorto`, con el entorno COMPLETO del hijo dado (sin heredar el de la app). */
+export const ejecutarConEntorno = (
+  archivo: string,
+  args: string[],
+  plazoMs: number,
+  env: NodeJS.ProcessEnv,
+): Promise<{ codigo: number; salida: string }> =>
+  new Promise((resolver) => {
+    execFile(
+      archivo,
+      args,
+      { windowsHide: true, timeout: plazoMs, maxBuffer: 1024 * 1024, encoding: 'utf8', env },
+      (e, salida, errores) => {
+        const codigo = e ? (typeof e.code === 'number' ? e.code : 1) : 0;
+        resolver({
+          codigo,
+          salida: `${salida ?? ''}${errores ? `\n${errores}` : ''}`.slice(-8000),
+        });
+      },
+    );
+  });
+
 /** `x.y[.z]` de la salida de `--version`; null si no hay. */
 export function versionDeSalida(salida: string): string | null {
   const m = /(\d+\.\d+(?:\.\d+)?)/.exec(salida);

@@ -170,7 +170,7 @@ import {
 import { bloqueEnvIa, limpiarRespaldosEnv } from './ia/envIa';
 import { GestorIa } from './ia/gestorIa';
 import { AlmacenUsoIa, type FiltroUsoIa, type ResumenUsoIa } from './ia/usoIa';
-import { GestorOmniRoute, type EstadoOmniRoute } from './ia/omniroute';
+import { GestorOmniRoute, PAQUETE_OMNIROUTE, type EstadoOmniRoute } from './ia/omniroute';
 import { AlmacenChat } from './chat/almacen';
 import { ServicioChat } from './chat/servicio';
 import { ServicioDictado } from './voz/servicio';
@@ -529,6 +529,7 @@ import {
   buscarEjecutablePiezas,
   carpetasModulosPs,
   comandoInstalarModulo,
+  ejecutarConEntorno,
   ejecutarCorto,
   gestoresLocales,
   rutaPerfilPs,
@@ -536,7 +537,24 @@ import {
   versionEjecutable,
 } from './plataforma/piezasTerminalPlat';
 import { argsModulo } from './herramientas/piezasTerminal';
-import { detectarLmStudio, detectarLocales, type EstadoLmStudio } from './lobo/localesIa';
+import {
+  APPS_AGENTES_GUI,
+  AppsWinget,
+  type AccionWinget,
+  type ComandoAppWinget,
+  type EstadoAppWinget,
+  type ResultadoInstalacionApp,
+} from './herramientas/appsWinget';
+import {
+  PowerShell7,
+  type EstadoPowerShell7,
+  type ResultadoPowerShell7,
+} from './herramientas/powershell7';
+import { arquitecturaWindows } from './plataforma/msiElevadoWin';
+import { rutasLmStudio } from './plataforma/lmStudioWin';
+import { rutaWinget } from './plataforma/winget';
+import { LmStudioLocal, type EstadoLmStudioLocal } from './ia/lmStudioLocal';
+import { detectarLocales } from './lobo/localesIa';
 import type { EdicionWindows } from './plataforma/edicionWin';
 import { carpetaVetada, generarWsb, type DisponibilidadSandbox } from './plataforma/sandboxWin';
 import {
@@ -3482,6 +3500,74 @@ export class Nucleo {
     );
   }
 
+  private appsWingetServ?: AppsWinget;
+
+  /** Programas del catálogo cerrado que se instalan con winget (un botón; ver `appsWinget.ts`). */
+  private appsWinget(): AppsWinget {
+    this.appsWingetServ ??= new AppsWinget({
+      winget: () => rutaWinget(process.env),
+      ejecutar: ejecutarCorto,
+    });
+    return this.appsWingetServ;
+  }
+
+  /** Comando exacto (y acuerdos) que se ejecutará para instalar una app del catálogo. */
+  appWingetComando(app: unknown, accion: AccionWinget = 'install'): ComandoAppWinget {
+    return this.appsWinget().comando(app, accion);
+  }
+
+  /** Estado de una app del catálogo según `winget list`. */
+  appWingetEstado(app: unknown): Promise<EstadoAppWinget> {
+    return this.appsWinget().estado(app);
+  }
+
+  /** Instala (o actualiza) una app del catálogo con winget. Exige `confirmado === true`. */
+  appWingetInstalar(
+    app: unknown,
+    confirmado: unknown,
+    accion: AccionWinget = 'install',
+  ): Promise<ResultadoInstalacionApp> {
+    return this.appsWinget().instalar(app, confirmado, accion);
+  }
+
+  /** Agentes con interfaz (OpenCode Desktop, Claude Desktop, Google Antigravity). */
+  agentesAppsGui(): Promise<EstadoAppWinget[]> {
+    return Promise.all(APPS_AGENTES_GUI.map((a) => this.appsWinget().estado(a)));
+  }
+
+  private powerShell7Serv?: PowerShell7;
+
+  private powerShell7(): PowerShell7 {
+    this.powerShell7Serv ??= new PowerShell7({
+      apps: this.appsWinget(),
+      winget: () => rutaWinget(process.env),
+      pwsh7: async () =>
+        (await this.plataforma.terminalesInstaladas()).find((x) => x.id === 'pwsh')?.ruta ?? null,
+      version: async (ruta) => {
+        const r = await ejecutarCorto(ruta, ['-NoProfile', '-NoLogo', '--version'], 10_000);
+        return r.codigo === 0 ? r.salida : null;
+      },
+      fetch: (u, i) => fetch(u, i),
+      arquitectura: arquitecturaWindows,
+      carpetaDescargas: async () => {
+        await mkdir(this.rutas.tmp(), { recursive: true });
+        return this.rutas.tmp();
+      },
+      instalarMsi: (ruta, sha256) => this.plataforma.instalarMsiElevado(ruta, sha256),
+    });
+    return this.powerShell7Serv;
+  }
+
+  /** PowerShell 7: versión instalada, la última publicada y cómo se instalaría. */
+  pwsh7Estado(): Promise<EstadoPowerShell7> {
+    return this.powerShell7().estado();
+  }
+
+  /** Instala o actualiza PowerShell 7 (winget; sin winget, el MSI oficial verificado). */
+  pwsh7Instalar(confirmado: unknown): Promise<ResultadoPowerShell7> {
+    return this.powerShell7().instalar(confirmado);
+  }
+
   private temasOhMyPoshServ?: TemasOhMyPosh;
 
   /** Temas oficiales de Oh My Posh (G2t): carpeta del catálogo, siempre con su manifiesto verificado. */
@@ -4375,7 +4461,11 @@ export class Nucleo {
    */
   private omniRoute(): GestorOmniRoute {
     this.omniRouteServ ??= new GestorOmniRoute({
-      carpetasNpmGlobal: () => this.plataforma.carpetasNpmGlobal(),
+      // Primero el que instaló WolfCore Dev; después el npm global del usuario.
+      carpetasNpmGlobal: () => [
+        this.rutas.herramientas('agentes'),
+        ...this.plataforma.carpetasNpmGlobal(),
+      ],
       supervisor: this.supervisor,
       log: this.rutas.logs('omniroute.log'),
       node: async () => {
@@ -4401,6 +4491,16 @@ export class Nucleo {
           env,
           terminal: (await this.config.leer()).herramientas.terminal,
         }),
+      prefijoPropio: () => this.rutas.herramientas('agentes'),
+      nodePropio: () => this.agentes.nodeInstalacion(),
+      instalarNpm: () =>
+        this.agentes.instalarPaquete({
+          nombre: 'OmniRoute',
+          paquete: PAQUETE_OMNIROUTE,
+          // Su postinstall prepara los módulos nativos; sin él no arranca.
+          scriptsInstalacion: true,
+          nodeMinimo: 22,
+        }),
       clave: async () => {
         if (!this.proveedorClaveOmniRoute) {
           throw new ErrorWolf(
@@ -4412,6 +4512,11 @@ export class Nucleo {
       },
     });
     return this.omniRouteServ;
+  }
+
+  /** Instala OmniRoute con un botón (npm global en la carpeta de WolfCore Dev; exige `confirmado`). */
+  instalarOmniRoute(o: { confirmado?: boolean }): Promise<EstadoOmniRoute> {
+    return this.omniRoute().instalar(o);
   }
 
   /** ¿Está OmniRoute instalado, escucha en 127.0.0.1:20128 y lo arrancó WolfCore Dev? */
@@ -4439,8 +4544,33 @@ export class Nucleo {
    * modelos; nunca los descarga ni los borra. Sus modelos se usan en el Chat, en Zen-Pas y, con
    * `ia.proveedorLmStudio`, en los combos.
    */
-  estadoLmStudio(): Promise<EstadoLmStudio> {
-    return detectarLmStudio({ fetch: (u, i) => fetch(u, i) });
+  estadoLmStudio(): Promise<EstadoLmStudioLocal> {
+    return this.lmStudioLocal().estado();
+  }
+
+  /** Arranca el servidor de LM Studio SOLO en 127.0.0.1:1234 (`lms`; exige `confirmado`). */
+  iniciarServidorLmStudio(confirmado: unknown): Promise<EstadoLmStudioLocal> {
+    return this.lmStudioLocal().iniciarServidor(confirmado);
+  }
+
+  private lmStudioServ?: LmStudioLocal;
+
+  private lmStudioLocal(): LmStudioLocal {
+    this.lmStudioServ ??= new LmStudioLocal({
+      rutas: () => rutasLmStudio(process.env, this.plataforma.carpetaInicio()),
+      existe: (r) =>
+        stat(r)
+          .then((x) => x.isFile())
+          .catch(() => false),
+      // Sin shell y sin LMS_SERVER_HOST de la sesión (la interfaz la fija `--bind`).
+      ejecutar: (archivo, args, plazoMs, quitar) => {
+        const env: NodeJS.ProcessEnv = { ...process.env };
+        for (const k of Object.keys(quitar)) delete env[k];
+        return ejecutarConEntorno(archivo, args, plazoMs, env);
+      },
+      fetch: (u, i) => fetch(u, i),
+    });
+    return this.lmStudioServ;
   }
 
   /** Modelos sugeridos con capacidades, tamaño aproximado y memoria recomendada (sin red). */

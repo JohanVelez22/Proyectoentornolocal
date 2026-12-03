@@ -25,7 +25,10 @@ import type { DefProceso, EstadoProceso } from '../procesos/supervisor';
  * - Parada: solo el proceso que arrancó WolfCore Dev (el id del supervisor, que verifica PID y
  *   ejecutable antes de matar su árbol). Un OmniRoute que el usuario arrancó por su cuenta nunca
  *   se toca.
- * Nunca lo instala ni toca su configuración ni sus datos.
+ * - Instalación con UN botón (a pedido y con `confirmado`): `npm install -g omniroute` con el Node
+ *   propio, en el prefijo de WolfCore Dev y con la configuración de npm vacía (el mismo camino que
+ *   los agentes). Ese OmniRoute se arranca con el mismo Node que lo instaló (módulos nativos).
+ * Nunca toca su configuración ni sus datos.
  */
 
 export const PAQUETE_OMNIROUTE = 'omniroute';
@@ -122,6 +125,8 @@ export interface EstadoOmniRoute {
   host?: string;
   /** Comando para arrancarlo a mano. */
   comando?: string;
+  /** Lo que ejecuta «Instalar» (con el Node propio, en la carpeta de WolfCore Dev). */
+  comandoInstalar?: string;
   /** Se arrancó pero no se pudo atar al ciclo de vida de la app (seguiría vivo si la app se cae). */
   sinAtar?: boolean;
   /**
@@ -322,7 +327,16 @@ export interface DepsGestorOmniRoute extends DepsOmniRoute {
    * una vez y la guarda cifrada); el núcleo solo la usa en memoria. Sin ella no se arranca.
    */
   clave?: () => Promise<string>;
+  /** Prefijo de npm de WolfCore Dev (si el paquete está ahí, se ejecuta con `nodePropio`). */
+  prefijoPropio?: () => string;
+  /** Node propio con el que se instaló en `prefijoPropio`. */
+  nodePropio?: () => Promise<string | null>;
+  /** `npm install -g omniroute` en `prefijoPropio` (lo da el núcleo). */
+  instalarNpm?: () => Promise<void>;
 }
+
+/** Comando que se enseña antes de instalar (lo que hace `instalarNpm`). */
+export const COMANDO_INSTALAR_OMNIROUTE = `npm install --global ${PAQUETE_OMNIROUTE}`;
 
 /** Errores con código del catálogo; `detalle` nunca lleva secretos (sale del registro limpio). */
 function errorOmni(
@@ -366,6 +380,7 @@ export class GestorOmniRoute {
       registro,
       host: HOST_OMNIROUTE,
       comando: COMANDO_OMNIROUTE,
+      comandoInstalar: COMANDO_INSTALAR_OMNIROUTE,
       sinAtar: gestionado && this.d.supervisor.sinAtar(ID_PROCESO_OMNIROUTE),
       ajeno: base.escuchando && !gestionado,
       claveWolfCore: gestionado,
@@ -392,7 +407,10 @@ export class GestorOmniRoute {
         'OmniRoute no está instalado en el npm global (npm install -g omniroute).',
       );
     }
-    const node = await this.d.node();
+    const propio = this.d.prefijoPropio?.();
+    const rel = propio ? path.relative(propio, paquete.dir) : '..';
+    const enPropio = rel !== '' && !rel.startsWith('..') && !path.isAbsolute(rel);
+    const node = enPropio && this.d.nodePropio ? await this.d.nodePropio() : await this.d.node();
     if (!node || !path.isAbsolute(node)) {
       throw errorOmni('ia.omniroute_sin_node', 'No se encontró Node para ejecutar OmniRoute.');
     }
@@ -432,6 +450,28 @@ export class GestorOmniRoute {
       });
     }
     return this.estado();
+  }
+
+  /**
+   * Instala OmniRoute con UN botón (`npm install -g omniroute` con el Node propio, en el prefijo
+   * de WolfCore Dev). Exige `confirmado === true`. Devuelve el estado para «Comprobar».
+   */
+  async instalar(o: { confirmado?: boolean }): Promise<EstadoOmniRoute> {
+    if (o.confirmado !== true) {
+      throw errorOmni('ia.omniroute_sin_confirmar', 'Confirme la instalación de OmniRoute.');
+    }
+    if (!this.d.instalarNpm) {
+      throw errorOmni('ia.omniroute_no_instalado', 'No se puede instalar OmniRoute desde aquí.');
+    }
+    await this.d.instalarNpm();
+    const e = await this.estado();
+    if (!e.instalado) {
+      throw errorOmni(
+        'ia.omniroute_no_instalado',
+        'OmniRoute no aparece instalado después de instalarlo.',
+      );
+    }
+    return e;
   }
 
   /** Detiene solo el OmniRoute que arrancó WolfCore Dev (nunca uno ajeno). */

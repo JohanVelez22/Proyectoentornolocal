@@ -14,6 +14,7 @@ import {
 import { sanear } from '../proyectos/recetas';
 import type { Ejecutor, PlataformaCompleta } from '../plataforma/tipos';
 import type { DiffPreparado } from '../git/git';
+import type { IdAppWinget } from '../herramientas/appsWinget';
 import { CLAUDE_CODE } from './claudeCode';
 import { ANTIGRAVITY } from './antigravity';
 import { CODEX } from './codex';
@@ -41,8 +42,10 @@ export interface DefAgente {
   nombre: string;
   /** Nombre del ejecutable sin sufijo. */
   binario: string;
-  /** Paquete oficial de npm (null: WolfCore Dev no lo instala). */
+  /** Paquete oficial de npm (null: WolfCore Dev no lo instala con npm). */
   paquete: string | null;
+  /** Sin paquete de npm pero con paquete oficial de winget: se instala con él (un botón). */
+  winget?: IdAppWinget;
   /**
    * El paquete necesita sus scripts de instalación (`postinstall`). Si no, se instala con
    * `--ignore-scripts`: ningún paquete de la cadena ejecuta código al instalarse.
@@ -113,6 +116,8 @@ export interface EstadoAgente {
   mcpSoportado: boolean;
   /** WolfCore Dev puede instalarlo (paquete oficial de npm con el Node propio). */
   instalable: boolean;
+  /** Se instala con winget (catálogo cerrado de `appsWinget`); null si no. */
+  winget: IdAppWinget | null;
   guia?: string;
 }
 
@@ -279,7 +284,10 @@ export class Agentes {
    * Falla con `agentes.node_antiguo` si el Node `node` es de una versión mayor menor que la que
    * exige el agente. Si la versión no se puede leer no se bloquea (no se sabe).
    */
-  private async exigirNode(def: DefAgente, node: string): Promise<void> {
+  private async exigirNode(
+    def: { nombre: string; nodeMinimo?: number },
+    node: string,
+  ): Promise<void> {
     if (def.nodeMinimo === undefined) return;
     const v = await this.versionDe(node, []);
     const mayor = v === null ? null : Number(v.split('.')[0]);
@@ -377,6 +385,7 @@ export class Agentes {
           mcpRegistrado: await this.mcpRegistrado(def),
           mcpSoportado: def.soportaMcp,
           instalable: def.paquete !== null,
+          winget: def.winget ?? null,
           guia: def.guia,
         };
       }),
@@ -398,6 +407,25 @@ export class Agentes {
         'agentes.no_instalable',
         `${def.nombre} no se instala desde WolfCore Dev: siga la guía oficial.`,
         { guia: def.guia },
+      );
+    }
+    await this.instalarPaquete(def);
+  }
+
+  /**
+   * `npm install -g` de un paquete oficial con el Node propio, en el prefijo de WolfCore Dev, con
+   * la configuración de npm vacía y contra `registry.npmjs.org` (lo usan los agentes y OmniRoute).
+   */
+  async instalarPaquete(def: {
+    nombre: string;
+    paquete: string | null;
+    scriptsInstalacion: boolean;
+    nodeMinimo?: number;
+  }): Promise<void> {
+    if (!def.paquete) {
+      throw new ErrorWolf(
+        'agentes.no_instalable',
+        `${def.nombre} no se instala desde WolfCore Dev.`,
       );
     }
     const nn = await this.nodeYNpm();
@@ -442,6 +470,11 @@ export class Agentes {
         ),
       });
     }
+  }
+
+  /** Node propio (ruta absoluta) con el que se instalan los paquetes; null si no hay. */
+  async nodeInstalacion(): Promise<string | null> {
+    return (await this.nodeYNpm())?.node ?? null;
   }
 
   /**

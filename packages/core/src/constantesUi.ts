@@ -157,6 +157,8 @@ export const IDS_INTEGRACION = [
   'ps-autocompletado',
   'ps-historial',
   'ps-iconos',
+  'ps-git',
+  'ps-predictor',
   'autocompletado',
   'resaltado',
   'historial',
@@ -201,6 +203,21 @@ export const INTEGRACIONES: Record<IdIntegracion, Integracion> = {
     marca: 'Terminal-Icons',
     archivos: PS_ARCHIVOS,
     usa: ['terminalIcons'],
+    seccion: 'personalizar',
+  },
+  'ps-git': {
+    id: 'ps-git',
+    marca: 'posh-git',
+    archivos: PS_ARCHIVOS,
+    usa: ['poshGit'],
+    seccion: 'personalizar',
+  },
+  // CompletionPredictor solo funciona en PowerShell 7.2 o posterior.
+  'ps-predictor': {
+    id: 'ps-predictor',
+    marca: 'CompletionPredictor',
+    archivos: ['pwsh7'],
+    usa: ['completionPredictor', 'psreadline'],
     seccion: 'personalizar',
   },
   autocompletado: {

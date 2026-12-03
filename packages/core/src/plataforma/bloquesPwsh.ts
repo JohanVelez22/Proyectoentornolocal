@@ -6,7 +6,14 @@
  * está, el bloque no hace nada (una terminal nunca se llena de errores por una pieza que falta).
  */
 export type IntegracionPwsh =
-  'ps-autocompletado' | 'ps-historial' | 'ps-iconos' | 'iconos-ls' | 'fzf' | 'zoxide';
+  | 'ps-autocompletado'
+  | 'ps-historial'
+  | 'ps-iconos'
+  | 'ps-git'
+  | 'ps-predictor'
+  | 'iconos-ls'
+  | 'fzf'
+  | 'zoxide';
 
 export const BLOQUES_PWSH: Record<IntegracionPwsh, readonly string[]> = {
   // Predicciones en lista (PSReadLine 2.2+; el origen con plugins pide PowerShell 7.2+) y Tab con menú.
@@ -30,6 +37,17 @@ export const BLOQUES_PWSH: Record<IntegracionPwsh, readonly string[]> = {
   'ps-iconos': [
     'if (Get-Module -ListAvailable -Name Terminal-Icons) {',
     '  Import-Module Terminal-Icons',
+    '}',
+  ],
+  // Estado de Git y Tab de git (si hay Oh My Posh, su prompt sigue mandando).
+  'ps-git': ['if (Get-Module -ListAvailable -Name posh-git) {', '  Import-Module posh-git', '}'],
+  // Predicciones del autocompletado en la lista de PSReadLine (PowerShell 7.2 o posterior).
+  'ps-predictor': [
+    "if ($PSVersionTable.PSVersion -ge [version]'7.2' -and (Get-Module -ListAvailable -Name CompletionPredictor)) {",
+    '  Import-Module CompletionPredictor',
+    '  if (Get-Command Set-PSReadLineOption -ErrorAction SilentlyContinue) {',
+    '    Set-PSReadLineOption -PredictionSource HistoryAndPlugin',
+    '  }',
     '}',
   ],
   // eza con iconos en ll y lt (ls sigue siendo el de PowerShell: Terminal-Icons ya le pone iconos).
