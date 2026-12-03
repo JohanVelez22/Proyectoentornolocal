@@ -3225,6 +3225,7 @@ export const koExtra: TextosParciales = {
         titulo: '속도 테스트',
         ayuda: (mb: number) =>
           `인터넷 연결의 지연 시간, 다운로드 속도, 업로드 속도를 측정합니다. 약 ${mb}MB의 데이터를 사용합니다.`,
+        nota: '이 테스트는 지금 이 순간 연결의 실제 속도를 Cloudflare를 상대로 측정합니다. 통신사와 계약한 속도(50, 100, 200Mb 등)보다 낮을 수 있으며, Wi-Fi, 시간대, 연결된 다른 기기가 영향을 줍니다. 비교하려면 컴퓨터를 케이블로 연결하세요.',
         medir: '속도 측정',
         fases: {
           latencia: '지연 시간을 측정하는 중…',

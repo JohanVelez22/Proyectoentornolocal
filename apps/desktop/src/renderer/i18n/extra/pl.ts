@@ -3360,6 +3360,7 @@ export const plExtra: TextosParciales = {
         titulo: 'Test szybkości',
         ayuda: (mb: number) =>
           `Mierzy opóźnienie oraz szybkość pobierania i wysyłania Państwa połączenia z internetem. Zużywa około ${mb} MB danych.`,
+        nota: 'Ten test mierzy rzeczywistą prędkość połączenia w tej chwili, względem Cloudflare. Może być niższa niż prędkość z umowy z dostawcą (50, 100 lub 200 Mb): wpływają na nią Wi-Fi, pora dnia i inne podłączone urządzenia. Aby porównać, proszę podłączyć komputer kablem.',
         medir: 'Zmierz szybkość',
         fases: {
           latencia: 'Pomiar opóźnienia…',

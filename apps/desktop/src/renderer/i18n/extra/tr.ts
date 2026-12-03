@@ -3282,6 +3282,7 @@ export const trExtra: TextosParciales = {
         titulo: 'Hız testi',
         ayuda: (mb: number) =>
           `İnternet bağlantınızın gecikmesini, indirme ve yükleme hızını ölçer. Yaklaşık ${mb} MB veri kullanır.`,
+        nota: 'Bu test, bağlantınızın şu andaki gerçek hızını Cloudflare’e karşı ölçer. Sağlayıcınızla anlaştığınız hızdan (50, 100 veya 200 Mb) düşük olabilir: Wi-Fi, günün saati ve bağlı diğer cihazlar etkiler. Karşılaştırmak için bilgisayarı kabloyla bağlayın.',
         medir: 'Hızı ölç',
         fases: {
           latencia: 'Gecikme ölçülüyor…',

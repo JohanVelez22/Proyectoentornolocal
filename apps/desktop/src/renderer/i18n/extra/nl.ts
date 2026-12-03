@@ -3395,6 +3395,7 @@ export const nlExtra: TextosParciales = {
         titulo: 'Snelheidstest',
         ayuda: (mb: number) =>
           `Meet de latentie en de download- en uploadsnelheid van uw internetverbinding. Er worden ongeveer ${mb} MB aan gegevens gebruikt.`,
+        nota: 'Deze test meet de werkelijke snelheid van uw verbinding op dit moment, naar Cloudflare. Die kan lager zijn dan het abonnement bij uw provider (50, 100 of 200 Mb): wifi, het tijdstip van de dag en andere aangesloten apparaten spelen mee. Sluit de computer voor een vergelijking aan met een kabel.',
         medir: 'Snelheid meten',
         fases: {
           latencia: 'Latentie wordt gemeten…',

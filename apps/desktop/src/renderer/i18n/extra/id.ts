@@ -3291,6 +3291,7 @@ export const idExtra: TextosParciales = {
         titulo: 'Uji kecepatan',
         ayuda: (mb: number) =>
           `Mengukur latensi, kecepatan unduh, dan kecepatan unggah koneksi internet Anda. Menggunakan sekitar ${mb} MB data.`,
+        nota: 'Uji ini mengukur kecepatan koneksi Anda yang sebenarnya saat ini, terhadap Cloudflare. Hasilnya bisa lebih rendah daripada paket yang Anda beli dari penyedia (50, 100 atau 200 Mb): Wi-Fi, waktu dalam sehari, dan perangkat lain yang terhubung memengaruhinya. Sebagai pembanding, sambungkan komputer dengan kabel.',
         medir: 'Ukur kecepatan',
         fases: {
           latencia: 'Mengukur latensi…',

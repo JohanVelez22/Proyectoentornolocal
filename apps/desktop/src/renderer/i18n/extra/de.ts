@@ -3449,6 +3449,7 @@ export const deExtra: TextosParciales = {
         titulo: 'Geschwindigkeitstest',
         ayuda: (mb: number) =>
           `Misst Latenz sowie Download- und Upload-Geschwindigkeit Ihrer Internetverbindung. Es werden etwa ${mb} MB Daten verbraucht.`,
+        nota: 'Dieser Test misst die tatsächliche Geschwindigkeit Ihrer Verbindung in diesem Moment gegenüber Cloudflare. Sie kann niedriger sein als der bei Ihrem Anbieter gebuchte Tarif (50, 100 oder 200 Mb): WLAN, die Tageszeit und andere verbundene Geräte wirken sich aus. Zum Vergleich schließen Sie den Rechner per Kabel an.',
         medir: 'Geschwindigkeit messen',
         fases: {
           latencia: 'Latenz wird gemessen …',

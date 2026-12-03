@@ -6854,6 +6854,7 @@ export const es = {
         titulo: 'Prueba de velocidad',
         ayuda: (mb: number) =>
           `Mide la latencia, la bajada y la subida de su conexión a internet. Usa unos ${mb} MB de datos.`,
+        nota: 'Esta prueba mide la velocidad real de su conexión en este momento, contra Cloudflare. Puede ser menor que la que contrató con su proveedor (50, 100 o 200 Mb): influyen el Wi-Fi, la hora del día y otros dispositivos conectados. Para comparar, conecte el equipo por cable.',
         medir: 'Medir velocidad',
         fases: {
           latencia: 'Midiendo la latencia…',

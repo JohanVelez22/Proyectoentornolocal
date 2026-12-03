@@ -6809,6 +6809,7 @@ export const en: Textos = {
         titulo: 'Speed test',
         ayuda: (mb: number) =>
           `Measures the latency, download and upload speed of your internet connection. It uses about ${mb} MB of data.`,
+        nota: 'This test measures the real speed of your connection right now, against Cloudflare. It can be lower than the plan you pay your provider for (50, 100 or 200 Mb): Wi-Fi, the time of day and other connected devices all affect it. To compare, connect this computer with a cable.',
         medir: 'Measure speed',
         fases: {
           latencia: 'Measuring latency…',

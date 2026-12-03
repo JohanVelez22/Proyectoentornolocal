@@ -2987,6 +2987,7 @@ export const zhExtra: TextosParciales = {
         titulo: '网速测试',
         ayuda: (mb: number) =>
           `测量您的互联网连接的延迟、下载速度和上传速度。大约使用 ${mb} MB 流量。`,
+        nota: '此测试在当前时刻对 Cloudflare 测量您连接的实际速度，可能低于您向运营商订购的速度（50、100 或 200 Mb）：Wi-Fi、一天中的时段以及其他已连接的设备都会影响结果。如需对比，请用网线连接电脑。',
         medir: '测量速度',
         fases: {
           latencia: '正在测量延迟…',

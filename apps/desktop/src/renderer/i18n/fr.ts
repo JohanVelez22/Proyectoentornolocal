@@ -7042,6 +7042,7 @@ export const fr: Textos = {
         titulo: 'Test de débit',
         ayuda: (mb: number) =>
           `Mesure la latence, le débit descendant et le débit montant de votre connexion internet. Utilise environ ${mb} Mo de données.`,
+        nota: 'Ce test mesure la vitesse réelle de votre connexion à cet instant, face à Cloudflare. Elle peut être inférieure à celle de votre abonnement (50, 100 ou 200 Mb) : le Wi-Fi, l’heure de la journée et les autres appareils connectés influent. Pour comparer, branchez l’ordinateur par câble.',
         medir: 'Mesurer le débit',
         fases: {
           latencia: 'Mesure de la latence…',

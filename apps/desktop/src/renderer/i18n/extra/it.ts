@@ -3368,6 +3368,7 @@ export const itExtra: TextosParciales = {
         titulo: 'Test di velocità',
         ayuda: (mb: number) =>
           `Misura la latenza, il download e l’upload della sua connessione a internet. Usa circa ${mb} MB di dati.`,
+        nota: 'Questo test misura la velocità reale della sua connessione in questo momento, verso Cloudflare. Può essere inferiore a quella del suo abbonamento (50, 100 o 200 Mb): influiscono il Wi-Fi, l’ora del giorno e gli altri dispositivi collegati. Per un confronto, colleghi il computer con un cavo.',
         medir: 'Misura la velocità',
         fases: {
           latencia: 'Misurazione della latenza…',
