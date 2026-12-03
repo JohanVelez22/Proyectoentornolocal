@@ -1024,12 +1024,16 @@ export const ConfigSchema = z.object({
           version: z.string().nullable().default(null),
           // Un valor fuera de rango vuelve al de por defecto (nunca manda el config a corrupto).
           puerto: z.number().int().min(1).max(65535).default(80).catch(80),
+          /** Encender Nginx al iniciar WolfCore Dev (P4). */
+          autoIniciar: z.boolean().default(false).catch(false),
         })
         .prefault({}),
       php: z
         .object({
           versiones: z.array(z.string()).default([]),
           trabajadores: z.number().int().min(1).max(16).default(2).catch(2),
+          /** Ramas de PHP (`8.4`) que se encienden al iniciar WolfCore Dev (P4). */
+          autoIniciar: z.array(z.string().max(20)).max(50).default([]).catch([]),
         })
         .prefault({}),
       cloudflared: z.object({ version: z.string().nullable().default(null) }).prefault({}),
@@ -1040,7 +1044,16 @@ export const ConfigSchema = z.object({
       apache: z
         .object({
           version: z.string().nullable().default(null),
-          puerto: z.number().int().min(1024).max(65535).default(PUERTO_APACHE).catch(PUERTO_APACHE),
+          // 80 y 443 se admiten (P4); un valor suelto por debajo de 1024 vuelve al de por defecto.
+          puerto: z
+            .number()
+            .int()
+            .max(65535)
+            .refine((p) => p === 80 || p === 443 || p >= 1024)
+            .default(PUERTO_APACHE)
+            .catch(PUERTO_APACHE),
+          /** Encender Apache al iniciar WolfCore Dev (P4). */
+          autoIniciar: z.boolean().default(false).catch(false),
         })
         .prefault({}),
       datos: z
@@ -1069,6 +1082,17 @@ export const ConfigSchema = z.object({
           omniroute: servicioLocalIa(PUERTOS_LOCALES_IA.omniroute),
         })
         .prefault({}),
+    })
+    .prefault({}),
+  /**
+   * Arranque con el equipo (P4): «Abrir minimizada en la bandeja» y el grupo de arranque
+   * (workspace) que se enciende al abrir la app. El arranque con el sistema en sí lo guarda el
+   * propio sistema (elemento de inicio de la sesión del usuario), no este archivo.
+   */
+  arranque: z
+    .object({
+      abrirEnBandeja: z.boolean().default(false).catch(false),
+      grupo: z.string().regex(ID_WORKSPACE).nullable().default(null).catch(null),
     })
     .prefault({}),
   /**

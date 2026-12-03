@@ -2601,6 +2601,13 @@ export const trExtra: TextosParciales = {
           bien: 'İyi: Healthy durumu ve yukarıdakilerin hiçbiri yok.',
           noDisponible: 'Kullanılamıyor: Windows o disk için yeterli veri vermedi.',
         },
+        sinAdmin: {
+          titulo: 'Bazı verileri yalnızca yönetici görebilir',
+          texto:
+            'Windows; sıcaklığı, çalışma saatlerini ve okuma hatalarını yalnızca yönetici izinli bir programa verir. Bu yüzden “Performans” ve diğer veriler “Kullanılamıyor” görünür. Bu bir disk arızası değildir.',
+          conocido:
+            'Bu izinler olmadan da bilinenler: model, tür, bağlantı, boyut, bölümler ve sağlık durumu (yukarıda).',
+        },
         leidoAdmin: 'Veriler yönetici izinleriyle okundu.',
         requiereAdminAviso:
           'Bazı veriler yönetici izinleri gerektirir. Bunları yukarıdaki düğmeyle okuyabilirsiniz: Windows izninizi yalnızca o zaman ister.',
@@ -5688,6 +5695,15 @@ export const trExtra: TextosParciales = {
       `Kılavuzda “${q}” bulunamadı. Başka sözcükler deneyin ya da Zen-Pas’ya sorun.`,
     preguntarLobo: 'Zen-Pas’ya sor',
     soloEspanol: 'Kılavuz şimdilik yalnızca İspanyolca olarak sunuluyor.',
+    exportar: {
+      boton: 'Dışa aktar',
+      capituloPdf: 'Bu bölüm PDF olarak',
+      capituloWord: 'Bu bölüm Word (.docx) olarak',
+      completoPdf: 'Tüm kılavuz PDF olarak',
+      completoWord: 'Tüm kılavuz Word (.docx) olarak',
+      preparando: 'Belge hazırlanıyor…',
+      hecho: 'Belge kaydedildi',
+    },
     masEnManual: 'Kılavuzda daha fazlası →',
     capituloNoExiste: 'Bu bölüm yok. Listeden birini seçin.',
     grupoManual: 'Kılavuz',
@@ -5910,7 +5926,7 @@ export const trExtra: TextosParciales = {
       'Bu sohbet programınızı, projelerinizi veya dosyalarınızı göremez: yalnızca burada yazdığınızı, yapıştırdığınızı veya eklediğinizi görür.',
     vacioTitulo: 'İstediğiniz konuda konuşun',
     vacioTexto:
-      'Yukarıdan bir model seçin ve iletinizi yazın. Metin yapıştırabilir veya görsel destekli bir modelle görsel ekleyebilirsiniz.',
+      'Yukarıdan bir model seçin ve iletinizi yazın. Metin yapıştırabilir veya bir belge (PDF, Word, Excel, metin ya da kod) ekleyebilirsiniz; görsel destekli bir modelle görsel de ekleyebilirsiniz.',
     sug1: 'Bir kavramı basit bir örnekle açıkla',
     sug2: 'Resmî bir e-posta yazmama yardım et',
     sug3: 'Bu metni gözden geçir ve geliştir:',

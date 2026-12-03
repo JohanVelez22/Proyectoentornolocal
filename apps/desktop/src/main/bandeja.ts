@@ -1,5 +1,6 @@
 import { Menu, Tray, nativeImage } from 'electron';
 import { plantillaBandeja, type AccionesBandeja, type WorkspaceBandeja } from './bandejaPlantilla';
+import { tooltipBandeja, type EstadoBandeja, type ResumenBandeja } from './bandejaEstado';
 import type { TextosMain } from './textos';
 
 export type { AccionesBandeja, WorkspaceBandeja };
@@ -14,18 +15,37 @@ export function menuBandeja(
   tray.setContextMenu(Menu.buildFromTemplate(plantillaBandeja(a, t, workspaces)));
 }
 
+/** Imagen del icono: el `.ico` ya trae 16/24/32 px; un PNG grande se reduce. */
+function imagenBandeja(ruta: string): Electron.NativeImage {
+  const original = nativeImage.createFromPath(ruta);
+  return ruta.endsWith('.ico') ? original : original.resize({ width: 16, height: 16 });
+}
+
+/** Rutas de los iconos de cada estado (gris, marca con punto verde y rojo). */
+export type IconosBandeja = Record<EstadoBandeja, string>;
+
 export function crearBandeja(
-  rutaIcono: string,
+  iconos: IconosBandeja,
   a: AccionesBandeja,
   t: TextosMain,
   workspaces: readonly WorkspaceBandeja[] = [],
+  resumen: ResumenBandeja = { estado: 'apagado', encendidos: 0, errores: 0 },
 ): Tray {
-  const original = nativeImage.createFromPath(rutaIcono);
-  // El .ico ya trae 16/24/32 px y Windows elige según la escala; un PNG grande se reduce.
-  const icono = rutaIcono.endsWith('.ico') ? original : original.resize({ width: 16, height: 16 });
-  const tray = new Tray(icono);
-  tray.setToolTip('WolfCore Dev');
+  const tray = new Tray(imagenBandeja(iconos[resumen.estado]));
+  tray.setToolTip(tooltipBandeja(resumen, t));
   menuBandeja(tray, a, t, workspaces);
   tray.on('click', a.abrir);
   return tray;
+}
+
+/** Cambia el icono y el texto según el estado de los servicios (solo si cambió, para no parpadear). */
+export function actualizarEstadoBandeja(
+  tray: Tray,
+  iconos: IconosBandeja,
+  resumen: ResumenBandeja,
+  t: TextosMain,
+  anterior: EstadoBandeja | null,
+): void {
+  if (anterior !== resumen.estado) tray.setImage(imagenBandeja(iconos[resumen.estado]));
+  tray.setToolTip(tooltipBandeja(resumen, t));
 }

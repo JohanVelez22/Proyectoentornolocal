@@ -120,6 +120,14 @@ export const uk: TextosParciales = {
       'servicios.desconocido': 'Невідома служба: {id}.',
       'servicios.no_instalado': '{nombre} не встановлено. Встановіть її в розділі «Служби».',
       'servicios.puerto_invalido': 'Порт має бути числом від 1024 до 65535.',
+      'servicios.puerto_web_rango': 'Порт має бути 80, 443 або числом від 1024 до 65535.',
+      'servicios.puerto_privilegiado':
+        'Порту {puerto} у цій системі потрібні права адміністратора, а WolfCore Dev їх не запитує. Використайте {alternativo}.',
+      'servicios.puerto_web_repetido': 'Порти HTTP і HTTPS не можуть збігатися.',
+      'servicios.puerto_reservado_web': 'Порт {puerto} зарезервовано системою: виберіть інший.',
+      'arranque.servicio_invalido': 'Служба «{id}» не підтримує автозапуск.',
+      'arranque.proceso_no_existe': 'Процесу «{id}» більше немає.',
+      'arranque.grupo_no_existe': 'Групи запуску «{id}» більше немає.',
       'servicios.puerto_asignado': 'Порт {puerto} уже призначено для {otro}.',
       'servicios.puerto_ocupado':
         'Порт {puerto} використовується процесом {nombre} (PID {pid}). Закрийте його або виберіть інший порт.',
@@ -1267,6 +1275,30 @@ export const uk: TextosParciales = {
     autoIniciarActivado: (nombre: string) => `${nombre} вмикатиметься під час запуску WolfCore Dev`,
     autoIniciarDesactivado: (nombre: string) =>
       `${nombre} більше не вмикатиметься під час запуску WolfCore Dev`,
+    puertosWeb: {
+      http: 'Порт HTTP',
+      https: 'Порт HTTPS',
+      resumen: 'HTTP {http} · HTTPS {https}',
+      cambiar: 'Змінити порти',
+      titulo: 'Порти {nombre}',
+      ayuda:
+        'Завжди на 127.0.0.1: їх бачить лише цей комп’ютер. Допустимі 80, 443 і від 1024 до 65535.',
+      ayudaCambio:
+        'Під час збереження сайти оновлюються (адреси та HTTPS). Якщо {nombre} запущено, він перезапуститься.',
+      ocupado:
+        'Порт {puerto} зайнятий програмою {proceso} (PID {pid}). WolfCore Dev її не закриває: виберіть інший.',
+      asignado: 'Порт {puerto} уже використовується в WolfCore Dev: {otro}.',
+      privilegios:
+        'Порти нижче 1024 у цій системі потребують прав адміністратора, а WolfCore Dev їх не запитує.',
+      rango: 'Використайте 80, 443 або число від 1024 до 65535.',
+      reservado: 'Система зарезервувала порт {puerto}.',
+      repetido: 'Порти HTTP і HTTPS не можуть збігатися.',
+      usar: 'Використати {puerto}',
+      guardar: 'Зберегти й застосувати',
+      hechoNginx: 'Тепер Nginx використовує HTTP {http} і HTTPS {https}.',
+      hechoApache: 'Тепер Apache використовує порт {puerto}.',
+      direcciones: 'Тепер сайти відкриваються з портом, наприклад {ejemplo}.',
+    },
     dialogoPuerto: {
       titulo: (nombre: string) => `Порт ${nombre}`,
       etiqueta: 'Новий порт',
@@ -1927,6 +1959,36 @@ export const uk: TextosParciales = {
         : 'Налаштування збережено та застосовано.',
     errorAplicar: 'Налаштування збережено, але застосувати їх повністю не вдалося',
     errorSeccion: (detalle: string) => `Не вдалося прочитати ці дані: ${detalle}`,
+    arranque: {
+      titulo: 'Запуск',
+      descripcion:
+        'Виберіть, що запускається під час відкриття WolfCore Dev або вмикання комп’ютера. Усе працює у вашому сеансі: без служб Windows і без прав адміністратора.',
+      alEncender: 'Запускати WolfCore Dev під час вмикання комп’ютера',
+      alEncenderAyuda:
+        'Відкривається під час входу в систему, і це можна вимкнути будь-коли. Не встановлює служб і не просить прав адміністратора.',
+      simulado: 'Це версія для розробки: зміна не зберігається в системі.',
+      enBandeja: 'Відкривати згорнутим у трей',
+      enBandejaAyuda:
+        'Під час запуску разом із комп’ютером вікно не показується: програма лишається біля годинника, доки ви її не відкриєте.',
+      queSeEnciende: 'Що запускається під час відкриття WolfCore Dev',
+      orden:
+        'Запуск у такому порядку: бази даних, PHP, Apache, Nginx, процеси проєктів і наприкінці група запуску.',
+      datos: 'Бази даних і служби',
+      php: 'PHP',
+      web: 'Вебсервер',
+      procesos: 'Процеси проєктів',
+      procesosAyuda:
+        'Запускаються після служб і лише якщо відповідає база даних, яку вони використовують.',
+      grupo: 'Група запуску',
+      grupoAyuda:
+        'Група з екрана «Головна» (наприклад, «Робота з PHP»), що запускається останньою.',
+      grupoNinguno: 'Немає',
+      sinServicios: 'Служб ще не встановлено. Установіть їх у розділі «Служби».',
+      sinProcesos: 'Жоден проєкт ще не має процесів.',
+      sinGrupos: 'Груп запуску ще немає. Створіть її на екрані «Головна».',
+      errorGuardar: 'Не вдалося зберегти зміну',
+      procesoDe: '{proceso} · {proyecto}',
+    },
     acerca: 'Про програму',
     avisos: {
       titulo: 'Сповіщення',

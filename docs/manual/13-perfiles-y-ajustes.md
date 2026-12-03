@@ -38,6 +38,14 @@ En las tarjetas centrales de **Ajustes**:
 
 [CAPTURA: Pantalla Ajustes mostrando Apariencia e idioma, HTTPS, Terminal y herramientas y Respaldo y perfiles]
 
+### 2b. Arrancar con el equipo (Ajustes → Arranque)
+
+La tarjeta **Arranque** reúne en un solo lugar lo que se enciende al abrir WolfCore Dev:
+
+- **Iniciar WolfCore Dev al encender el equipo** (apagado por omisión): se abre cuando usted inicia sesión, sin servicios de Windows ni permisos de administrador, y se quita cuando quiera. En Linux esta opción no se muestra.
+- **Abrir minimizada en la bandeja:** al abrirse con el equipo no muestra la ventana y queda junto al reloj.
+- **Qué se enciende:** un interruptor por servicio (bases de datos, PHP por versión, Apache y Nginx) y por proceso de proyecto, que son los mismos de **Encender al iniciar** de cada tarjeta. El orden es siempre el mismo: bases de datos, PHP, Apache, Nginx, procesos de proyecto y, al final, el **grupo de arranque** que elija (uno de los de Inicio).
+
 ### 3. Exportar e importar un perfil (`.wolfperfil`)
 
 La tarjeta **Respaldo y perfiles** permite mover su entorno a otro equipo sin exponer secretos:

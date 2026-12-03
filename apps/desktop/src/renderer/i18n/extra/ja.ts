@@ -2643,6 +2643,13 @@ export const jaExtra: TextosParciales = {
           bien: '良好: 状態が Healthy で、上記のいずれにも当てはまらない。',
           noDisponible: '取得不可: Windows がそのディスクの十分なデータを提供しなかった。',
         },
+        sinAdmin: {
+          titulo: '管理者にしか見えないデータがあります',
+          texto:
+            'Windows は、温度・使用時間・読み取りエラーを管理者権限のあるプログラムにしか渡しません。そのため「パフォーマンス」などが「利用不可」と表示されます。ディスクの故障ではありません。',
+          conocido:
+            '権限がなくても分かること：モデル、種類、接続方式、容量、パーティション、健全性の状態（上）。',
+        },
         leidoAdmin: '管理者権限でデータを読み取りました。',
         requiereAdminAviso:
           '一部のデータには管理者権限が必要です。上のボタンで読み取れます。そのときにのみ Windows が許可を求めます。',
@@ -5744,6 +5751,15 @@ export const jaExtra: TextosParciales = {
       `マニュアルに「${q}」は見つかりませんでした。別の言葉をお試しいただくか、Zen-Pas にお尋ねください。`,
     preguntarLobo: 'Zen-Pas に聞く',
     soloEspanol: '現在、マニュアルはスペイン語のみです。',
+    exportar: {
+      boton: 'エクスポート',
+      capituloPdf: 'この章を PDF で',
+      capituloWord: 'この章を Word（.docx）で',
+      completoPdf: 'マニュアル全体を PDF で',
+      completoWord: 'マニュアル全体を Word（.docx）で',
+      preparando: 'ドキュメントを準備しています…',
+      hecho: 'ドキュメントを保存しました',
+    },
     masEnManual: 'マニュアルで詳しく見る →',
     capituloNoExiste: 'その章はありません。一覧から選んでください。',
     grupoManual: 'マニュアル',
@@ -5967,7 +5983,7 @@ export const jaExtra: TextosParciales = {
       'このチャットはプログラム、プロジェクト、ファイルを見ることができません。ここに入力、貼り付け、添付したものだけが対象です。',
     vacioTitulo: '何でも話しかけてください',
     vacioTexto:
-      '上でモデルを選んでメッセージを入力してください。テキストを貼り付けたり、画像対応モデルなら画像を添付したりできます。',
+      '上でモデルを選んでメッセージを入力してください。テキストの貼り付けや、文書（PDF、Word、Excel、テキスト、コード）の添付ができます。画像対応モデルなら画像も添付できます。',
     sug1: '簡単な例で概念を説明してください',
     sug2: 'フォーマルなメールの作成を手伝ってください',
     sug3: 'この文章を確認して改善してください：',

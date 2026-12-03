@@ -116,6 +116,14 @@ export const id: TextosParciales = {
       'servicios.desconocido': 'Layanan tidak dikenal: {id}.',
       'servicios.no_instalado': '{nombre} belum terpasang. Pasang melalui Layanan.',
       'servicios.puerto_invalido': 'Port harus berupa angka antara 1024 dan 65535.',
+      'servicios.puerto_web_rango': 'Port harus 80, 443, atau angka antara 1024 dan 65535.',
+      'servicios.puerto_privilegiado':
+        'Port {puerto} memerlukan izin administrator di sistem ini dan WolfCore Dev tidak memintanya. Gunakan {alternativo}.',
+      'servicios.puerto_web_repetido': 'Port HTTP dan HTTPS tidak boleh sama.',
+      'servicios.puerto_reservado_web': 'Port {puerto} dicadangkan oleh sistem: pilih yang lain.',
+      'arranque.servicio_invalido': 'Layanan «{id}» tidak mendukung mulai otomatis.',
+      'arranque.proceso_no_existe': 'Proses «{id}» sudah tidak ada.',
+      'arranque.grupo_no_existe': 'Grup startup «{id}» sudah tidak ada.',
       'servicios.puerto_asignado': 'Port {puerto} sudah ditetapkan ke {otro}.',
       'servicios.puerto_ocupado':
         'Port {puerto} digunakan oleh {nombre} (PID {pid}). Tutup program tersebut atau pilih port lain.',
@@ -1273,6 +1281,30 @@ export const id: TextosParciales = {
     autoIniciarActivado: (nombre: string) => `${nombre} akan menyala saat WolfCore Dev dimulai`,
     autoIniciarDesactivado: (nombre: string) =>
       `${nombre} tidak lagi menyala saat WolfCore Dev dimulai`,
+    puertosWeb: {
+      http: 'Port HTTP',
+      https: 'Port HTTPS',
+      resumen: 'HTTP {http} · HTTPS {https}',
+      cambiar: 'Ubah port',
+      titulo: 'Port {nombre}',
+      ayuda:
+        'Selalu di 127.0.0.1: hanya komputer ini yang melihatnya. Port 80, 443, dan 1024 hingga 65535 diterima.',
+      ayudaCambio:
+        'Saat disimpan, situs diperbarui (alamat dan HTTPS). Jika {nombre} menyala, layanan dimulai ulang.',
+      ocupado:
+        'Port {puerto} sedang dipakai oleh {proceso} (PID {pid}). WolfCore Dev tidak menutupnya: pilih yang lain.',
+      asignado: 'Port {puerto} sudah dipakai oleh {otro} di WolfCore Dev.',
+      privilegios:
+        'Port di bawah 1024 memerlukan izin administrator di sistem ini dan WolfCore Dev tidak memintanya.',
+      rango: 'Gunakan 80, 443, atau angka antara 1024 dan 65535.',
+      reservado: 'Sistem telah mencadangkan port {puerto}.',
+      repetido: 'Port HTTP dan HTTPS tidak boleh sama.',
+      usar: 'Gunakan {puerto}',
+      guardar: 'Simpan dan terapkan',
+      hechoNginx: 'Nginx sekarang memakai HTTP {http} dan HTTPS {https}.',
+      hechoApache: 'Apache sekarang memakai port {puerto}.',
+      direcciones: 'Situs sekarang dibuka dengan port, misalnya {ejemplo}.',
+    },
     dialogoPuerto: {
       titulo: (nombre: string) => `Port ${nombre}`,
       etiqueta: 'Port baru',
@@ -1934,6 +1966,35 @@ export const id: TextosParciales = {
         : 'Pengaturan disimpan dan diterapkan.',
     errorAplicar: 'Pengaturan tersimpan, tetapi tidak dapat diterapkan sepenuhnya',
     errorSeccion: (detalle: string) => `Tidak dapat membaca data ini: ${detalle}`,
+    arranque: {
+      titulo: 'Startup',
+      descripcion:
+        'Pilih apa yang menyala saat Anda membuka WolfCore Dev atau menyalakan komputer. Semuanya berjalan di sesi Anda: tanpa layanan Windows dan tanpa izin administrator.',
+      alEncender: 'Mulai WolfCore Dev saat komputer menyala',
+      alEncenderAyuda:
+        'Terbuka saat Anda masuk dan dapat dihapus kapan saja. Tidak memasang layanan dan tidak meminta izin administrator.',
+      simulado: 'Ini adalah versi pengembangan: perubahan tidak disimpan di sistem.',
+      enBandeja: 'Buka diminimalkan di baki',
+      enBandejaAyuda:
+        'Saat terbuka bersama komputer, jendela tidak ditampilkan: tetap di dekat jam sampai Anda membukanya.',
+      queSeEnciende: 'Apa yang menyala saat WolfCore Dev dibuka',
+      orden:
+        'Menyala dalam urutan ini: basis data, PHP, Apache, Nginx, proses proyek, dan terakhir grup startup.',
+      datos: 'Basis data dan layanan',
+      php: 'PHP',
+      web: 'Server web',
+      procesos: 'Proses proyek',
+      procesosAyuda:
+        'Dimulai setelah layanan dan hanya jika basis data yang mereka pakai merespons.',
+      grupo: 'Grup startup',
+      grupoAyuda: 'Grup dari layar Beranda (misalnya «Kerja PHP») yang menyala terakhir.',
+      grupoNinguno: 'Tidak ada',
+      sinServicios: 'Belum ada layanan terpasang. Pasang dari Layanan.',
+      sinProcesos: 'Belum ada proyek yang memiliki proses.',
+      sinGrupos: 'Belum ada grup startup. Buat satu di Beranda.',
+      errorGuardar: 'Perubahan tidak dapat disimpan',
+      procesoDe: '{proceso} · {proyecto}',
+    },
     acerca: 'Tentang',
     avisos: {
       titulo: 'Pemberitahuan',

@@ -132,6 +132,19 @@ const api: ApiEntorno = {
     iniciar: (id) => invocar('workspaces.iniciar', id),
     detener: (id) => invocar('workspaces.detener', id),
   },
+  ayuda: {
+    exportar: (alcance, formato) => invocar('ayuda.exportar', alcance, formato),
+  },
+  arranque: {
+    resumen: () => invocar('arranque.resumen'),
+    autoIniciarServicio: (id, valor) => invocar('arranque.autoIniciarServicio', id, valor),
+    autoIniciarProceso: (sitioId, procesoId, valor) =>
+      invocar('arranque.autoIniciarProceso', sitioId, procesoId, valor),
+    fijarGrupo: (id) => invocar('arranque.fijarGrupo', id),
+    sistema: () => invocar('arranque.sistema'),
+    fijarSistema: (activo) => invocar('arranque.fijarSistema', activo),
+    fijarAbrirEnBandeja: (valor) => invocar('arranque.fijarAbrirEnBandeja', valor),
+  },
   servicios: {
     estados: () => invocar('servicios.estados'),
     iniciar: (id) => invocar('servicios.iniciar', id),
@@ -144,6 +157,9 @@ const api: ApiEntorno = {
     cambiarPuerto: (id, puerto) => invocar('servicios.cambiarPuerto', id, puerto),
     borrarDatos: (id, confirmacion) => invocar('servicios.borrarDatos', id, confirmacion),
     autoIniciar: (id, valor) => invocar('servicios.autoIniciar', id, valor),
+    comprobarPuertoWeb: (campo, puerto) => invocar('servicios.comprobarPuertoWeb', campo, puerto),
+    cambiarPuertosWeb: (servicio, cambios) =>
+      invocar('servicios.cambiarPuertosWeb', servicio, cambios),
     planActualizar: (id) => invocar('servicios.planActualizar', id),
     actualizar: (id, v, o) => invocar('servicios.actualizar', id, v, o),
     nuevaRama: (s, v, o) => invocar('servicios.nuevaRama', s, v, o),

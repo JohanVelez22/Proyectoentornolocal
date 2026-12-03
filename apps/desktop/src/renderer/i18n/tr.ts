@@ -118,6 +118,16 @@ export const tr: TextosParciales = {
       'servicios.desconocido': 'Bilinmeyen hizmet: {id}.',
       'servicios.no_instalado': '{nombre} yüklü değil. Hizmetler bölümünden yükleyin.',
       'servicios.puerto_invalido': 'Bağlantı noktası 1024 ile 65535 arasında bir sayı olmalıdır.',
+      'servicios.puerto_web_rango':
+        'Bağlantı noktası 80, 443 veya 1024 ile 65535 arasında bir sayı olmalıdır.',
+      'servicios.puerto_privilegiado':
+        'Bu sistemde {puerto} numaralı bağlantı noktası yönetici izni gerektirir ve WolfCore Dev bunu istemez. {alternativo} noktasını kullanın.',
+      'servicios.puerto_web_repetido': 'HTTP ve HTTPS bağlantı noktaları aynı olamaz.',
+      'servicios.puerto_reservado_web':
+        '{puerto} numaralı bağlantı noktası sistem tarafından ayrılmış: başka birini seçin.',
+      'arranque.servicio_invalido': '“{id}” hizmeti otomatik başlatmayı desteklemiyor.',
+      'arranque.proceso_no_existe': '“{id}” işlemi artık yok.',
+      'arranque.grupo_no_existe': '“{id}” başlangıç grubu artık yok.',
       'servicios.puerto_asignado': '{puerto} bağlantı noktası zaten {otro} için ayrılmış.',
       'servicios.puerto_ocupado':
         '{puerto} bağlantı noktasını {nombre} (PID {pid}) kullanıyor. Kapatın veya başka bir bağlantı noktası seçin.',
@@ -1254,6 +1264,30 @@ export const tr: TextosParciales = {
     autoIniciarActivado: (nombre: string) => `${nombre}, WolfCore Dev açıldığında başlayacak`,
     autoIniciarDesactivado: (nombre: string) =>
       `${nombre} artık WolfCore Dev açıldığında başlamayacak`,
+    puertosWeb: {
+      http: 'HTTP bağlantı noktası',
+      https: 'HTTPS bağlantı noktası',
+      resumen: 'HTTP {http} · HTTPS {https}',
+      cambiar: 'Bağlantı noktalarını değiştir',
+      titulo: '{nombre} bağlantı noktaları',
+      ayuda:
+        'Her zaman 127.0.0.1 üzerinde: yalnızca bu bilgisayar görür. 80, 443 ve 1024 ile 65535 arası kabul edilir.',
+      ayudaCambio:
+        'Kaydedince siteler (adresler ve HTTPS) güncellenir. {nombre} açıksa yeniden başlar.',
+      ocupado:
+        '{puerto} numaralı bağlantı noktasını {proceso} (PID {pid}) kullanıyor. WolfCore Dev onu kapatmaz: başka bir tane seçin.',
+      asignado: '{puerto} numaralı bağlantı noktasını WolfCore Dev içinde zaten {otro} kullanıyor.',
+      privilegios:
+        'Bu sistemde 1024 altındaki bağlantı noktaları yönetici izni ister ve WolfCore Dev bunu istemez.',
+      rango: '80, 443 veya 1024 ile 65535 arasında bir sayı kullanın.',
+      reservado: 'Sistem {puerto} numaralı bağlantı noktasını ayırmış.',
+      repetido: 'HTTP ve HTTPS bağlantı noktaları aynı olamaz.',
+      usar: '{puerto} kullan',
+      guardar: 'Kaydet ve uygula',
+      hechoNginx: 'Nginx artık HTTP {http} ve HTTPS {https} kullanıyor.',
+      hechoApache: 'Apache artık {puerto} numaralı bağlantı noktasını kullanıyor.',
+      direcciones: 'Siteler artık bağlantı noktasıyla açılır, örneğin {ejemplo}.',
+    },
     dialogoPuerto: {
       titulo: (nombre: string) => `${nombre} bağlantı noktası`,
       etiqueta: 'Yeni bağlantı noktası',
@@ -1908,6 +1942,35 @@ export const tr: TextosParciales = {
         : 'Ayarlar kaydedildi ve uygulandı.',
     errorAplicar: 'Ayarlar kaydedildi ancak tümü uygulanamadı',
     errorSeccion: (detalle: string) => `Bu veri okunamadı: ${detalle}`,
+    arranque: {
+      titulo: 'Başlangıç',
+      descripcion:
+        'WolfCore Dev’i açtığınızda veya bilgisayarı açtığınızda neyin başlayacağını seçin. Her şey oturumunuzda çalışır: Windows hizmeti ve yönetici izni olmadan.',
+      alEncender: 'Bilgisayar açılırken WolfCore Dev’i başlat',
+      alEncenderAyuda:
+        'Oturum açtığınızda açılır ve istediğiniz zaman kaldırabilirsiniz. Hiçbir hizmet kurmaz, yönetici izni istemez.',
+      simulado: 'Bu bir geliştirme sürümüdür: değişiklik sisteme kaydedilmez.',
+      enBandeja: 'Tepside simge durumunda aç',
+      enBandejaAyuda:
+        'Bilgisayarla birlikte açıldığında pencereyi göstermez: siz açana kadar saatin yanında kalır.',
+      queSeEnciende: 'WolfCore Dev açıldığında neler başlar',
+      orden:
+        'Şu sırayla başlar: veritabanları, PHP, Apache, Nginx, proje işlemleri ve en sonda başlangıç grubu.',
+      datos: 'Veritabanları ve hizmetler',
+      php: 'PHP',
+      web: 'Web sunucusu',
+      procesos: 'Proje işlemleri',
+      procesosAyuda:
+        'Hizmetlerden sonra ve yalnızca kullandıkları veritabanı yanıt verirse başlar.',
+      grupo: 'Başlangıç grubu',
+      grupoAyuda: 'Ana Sayfa ekranından bir grup (örneğin “PHP işi”) en son başlar.',
+      grupoNinguno: 'Yok',
+      sinServicios: 'Henüz kurulu hizmet yok. Hizmetler bölümünden kurun.',
+      sinProcesos: 'Henüz işlemi olan bir proje yok.',
+      sinGrupos: 'Henüz başlangıç grubu yok. Ana Sayfa’da bir tane oluşturun.',
+      errorGuardar: 'Değişiklik kaydedilemedi',
+      procesoDe: '{proceso} · {proyecto}',
+    },
     acerca: 'Hakkında',
     avisos: {
       titulo: 'Bildirimler',

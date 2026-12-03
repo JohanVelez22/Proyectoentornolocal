@@ -496,6 +496,47 @@ export function puertoHttps(v: unknown): number {
   throw new Error('Argumento no válido: puerto (443 o entre 1024 y 65535)');
 }
 
+/** Alcance de la exportación de la Ayuda: el manual completo o un capítulo (`05-bases-de-datos`). */
+export function alcanceAyuda(v: unknown): { tipo: 'completo' } | { tipo: 'capitulo'; id: string } {
+  const o = objetoPlano<Record<string, unknown>>(v, 'alcance');
+  if (o['tipo'] === 'completo') return { tipo: 'completo' };
+  if (
+    o['tipo'] === 'capitulo' &&
+    typeof o['id'] === 'string' &&
+    /^[0-9]{2}-[a-z0-9-]{1,60}$/.test(o['id'])
+  ) {
+    return { tipo: 'capitulo', id: o['id'] };
+  }
+  throw new Error('Argumento no válido: alcance');
+}
+
+/** Puerto de un servidor web: 80, 443 o de usuario (el núcleo decide si de verdad se puede). */
+export function puertoWeb(v: unknown): number {
+  if (
+    typeof v === 'number' &&
+    Number.isInteger(v) &&
+    (v === 80 || v === 443 || (v >= 1024 && v <= 65535))
+  ) {
+    return v;
+  }
+  throw new Error('Argumento no válido: puerto (80, 443 o entre 1024 y 65535)');
+}
+
+/** Servicio con «Encender al iniciar»: de datos (o instancia), Nginx, Apache o una rama de PHP. */
+export function idAutoIniciable(v: unknown): string {
+  if (
+    typeof v === 'string' &&
+    (v === 'nginx' ||
+      v === 'apache' ||
+      /^php-[0-9][0-9A-Za-z.]{0,19}$/.test(v) ||
+      (IDS_SERVICIO_DATOS as readonly string[]).includes(v) ||
+      /^[a-z0-9]+@[0-9a-z][0-9a-z.]{0,15}$/.test(v))
+  ) {
+    return v;
+  }
+  throw new Error('Argumento no válido: servicio');
+}
+
 const MOTORES = ['mysql', 'mariadb', 'postgresql', 'mongodb'] as const;
 
 export function motorBd(v: unknown): MotorBd {

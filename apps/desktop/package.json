@@ -47,6 +47,7 @@
     "@zxcvbn-ts/language-common": "4.2.0",
     "bcryptjs": "3.0.3",
     "diff": "9.0.0",
+    "docx": "9.15.4",
     "electron-updater": "6.8.12",
     "exceljs": "4.4.0",
     "gifenc": "1.0.3",

@@ -2611,6 +2611,13 @@ export const idExtra: TextosParciales = {
           noDisponible:
             'Tidak tersedia: Windows tidak memberikan data yang cukup tentang disk tersebut.',
         },
+        sinAdmin: {
+          titulo: 'Sebagian data hanya terlihat oleh administrator',
+          texto:
+            'Windows memberikan suhu, jam pemakaian, dan kesalahan baca hanya kepada program dengan izin administrator. Itulah sebabnya «Kinerja» dan data lain tampil sebagai «Tidak tersedia». Ini bukan kerusakan disk.',
+          conocido:
+            'Tanpa izin tersebut tetap diketahui: model, jenis, koneksi, ukuran, partisi, dan status kesehatan (di atas).',
+        },
         leidoAdmin: 'Data dibaca dengan izin administrator.',
         requiereAdminAviso:
           'Sebagian data memerlukan izin administrator. Anda dapat membacanya dengan tombol di atas: Windows baru akan meminta izin Anda saat itu.',
@@ -5715,6 +5722,15 @@ export const idExtra: TextosParciales = {
       `“${q}” tidak ditemukan di manual. Coba kata lain atau tanyakan kepada Zen-Pas.`,
     preguntarLobo: 'Tanya Zen-Pas',
     soloEspanol: 'Untuk saat ini, manual hanya tersedia dalam bahasa Spanyol.',
+    exportar: {
+      boton: 'Ekspor',
+      capituloPdf: 'Bab ini sebagai PDF',
+      capituloWord: 'Bab ini sebagai Word (.docx)',
+      completoPdf: 'Manual lengkap sebagai PDF',
+      completoWord: 'Manual lengkap sebagai Word (.docx)',
+      preparando: 'Menyiapkan dokumen…',
+      hecho: 'Dokumen disimpan',
+    },
     masEnManual: 'Selengkapnya di manual →',
     capituloNoExiste: 'Bab itu tidak ada. Pilih salah satu dari daftar.',
     grupoManual: 'Manual',
@@ -5943,7 +5959,7 @@ export const idExtra: TextosParciales = {
       'Chat ini tidak dapat melihat program, proyek, atau berkas Anda: hanya yang Anda ketik, tempel, atau lampirkan di sini.',
     vacioTitulo: 'Bicarakan apa saja',
     vacioTexto:
-      'Pilih model di atas dan tulis pesan Anda. Anda dapat menempel teks atau, dengan model visual, melampirkan gambar.',
+      'Pilih model di atas dan tulis pesan Anda. Anda dapat menempel teks atau melampirkan dokumen (PDF, Word, Excel, teks, atau kode) dan, dengan model visual, gambar.',
     sug1: 'Jelaskan sebuah konsep dengan contoh sederhana',
     sug2: 'Bantu saya menulis email formal',
     sug3: 'Tinjau dan perbaiki teks ini:',

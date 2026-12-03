@@ -435,6 +435,14 @@ import {
 import { Doctor } from './doctor/doctor';
 import type { CodigoError } from './errores';
 import { esIdServicioDatos } from './servicios/definicion';
+import { NOMBRE_SERVICIO } from './servicios/definicion';
+import { Arranque } from './arranque/arranque';
+import {
+  comprobarPuertoWeb,
+  lanzarSiInvalido,
+  type CampoPuertoWeb,
+  type ComprobacionPuertoWeb,
+} from './servicios/puertosWeb';
 import { VigilanteProyectos, type SugerenciaProyecto } from './proyectos/vigilar';
 import { Git, type DisponibilidadGit, type EstadoGit, type ResultadoTraer } from './git/git';
 import { GitHub, type OpcionesRepos, type RepoGithub } from './git/github';
@@ -839,6 +847,15 @@ export interface ResultadoAjustes {
   reiniciados: string[];
   /** Fallos al reiniciar servicios (los ajustes quedan guardados igual). */
   errores: string[];
+}
+
+/** Resultado de cambiar los puertos de Nginx o de Apache (P4). */
+export interface ResultadoPuertosWeb {
+  /** Servicios reiniciados para tomar el puerto nuevo. */
+  reiniciados: string[];
+  errores: string[];
+  /** Lo que aplicó (vhosts, Nginx, hosts); null si no había nada que cambiar. */
+  aplicar: ResultadoAplicar | null;
 }
 
 interface ModulosNucleo {
@@ -2575,6 +2592,9 @@ export class Nucleo {
     }
     // LM Studio y OmniRoute con «Encender al iniciar» (los dos solo en 127.0.0.1).
     if (!this.cerrado) errores.push(...(await this.iniciarLocalesIaAutomaticos()));
+    // PHP, Apache y Nginx con «Encender al iniciar» (P4), en ese orden: Nginx es el último porque
+    // les pasa las peticiones. Un servicio que ya no está instalado se salta sin ruido.
+    if (!this.cerrado) errores.push(...(await this.iniciarWebAutomaticos()));
     // Después de los servicios (los procesos suelen usar la base de datos), y solo si su base
     // responde: sin ella se caerían al instante (y se relanzarían una y otra vez).
     if (!this.cerrado) {
@@ -2585,6 +2605,47 @@ export class Nucleo {
           (id) => this.servicios.baseSinResponder(usos, id),
         )),
       );
+    }
+    // Al final, el grupo de arranque elegido en Ajustes › Arranque (P4). Sus fallos ya los avisa el
+    // propio grupo; aquí solo se cuenta que no se pudo abrir.
+    if (!this.cerrado) {
+      const grupo = (await this.config.leer()).arranque.grupo;
+      if (grupo !== null) {
+        try {
+          await this.workspaces.iniciar(grupo);
+        } catch (e) {
+          errores.push(`Grupo de arranque: ${mensajeDe(e)}`);
+        }
+      }
+    }
+    return errores;
+  }
+
+  /** Enciende PHP (sus ramas), Apache y Nginx marcados con `autoIniciar`. */
+  private async iniciarWebAutomaticos(): Promise<string[]> {
+    const errores: string[] = [];
+    const cfg = await this.config.leer();
+    const intentar = async (nombre: string, id: string): Promise<void> => {
+      if (this.cerrado) return;
+      try {
+        await this.servicios.iniciar(id as Parameters<Nucleo['servicios']['iniciar']>[0]);
+      } catch (e) {
+        errores.push(`${nombre}: ${mensajeDe(e)}`);
+      }
+    };
+    const instaladas = await this.instalador.instalados('php');
+    for (const rama of cfg.servicios.php.autoIniciar) {
+      if (instaladas.includes(rama)) await intentar(`PHP ${rama}`, `php-${rama}`);
+    }
+    if (cfg.servicios.apache.autoIniciar && (await this.servicios.apache.instalado())) {
+      await intentar('Apache', 'apache');
+    }
+    if (cfg.servicios.nginx.autoIniciar) {
+      const instalado = await this.servicios.nginx.versionActiva().then(
+        () => true,
+        () => false,
+      );
+      if (instalado) await intentar('Nginx', 'nginx');
     }
     return errores;
   }
@@ -2718,12 +2779,172 @@ export class Nucleo {
     }
   }
 
-  /** Marca si el servicio se enciende al iniciar WolfCore Dev (no lo enciende ni lo apaga ahora). */
-  async autoIniciarServicio(id: IdServicioDatos, valor: boolean): Promise<void> {
-    if (!(IDS_SERVICIO_DATOS as readonly string[]).includes(id)) {
-      throw new Error('El servicio no admite el arranque automático.');
+  /**
+   * Marca si el servicio se enciende al iniciar WolfCore Dev (no lo enciende ni lo apaga ahora):
+   * un servicio de datos, Nginx, Apache o una rama de PHP (`php-8.4`).
+   */
+  async autoIniciarServicio(id: string, valor: boolean): Promise<void> {
+    await this.arranque.autoIniciarServicio(id, valor);
+  }
+
+  private arranqueServ?: Arranque;
+
+  /** Qué se enciende al abrir la app y los cambios de cada opción (P4). */
+  get arranque(): Arranque {
+    this.arranqueServ ??= new Arranque({
+      leerConfig: () => this.config.leer(),
+      modificarConfig: (fn) => this.sitios.modificarConfig(fn),
+      instanciasDatos: () => this.servicios.datos.listaInstancias(),
+      nombreDatos: (id) => NOMBRE_SERVICIO[id as IdServicioDatos] ?? id,
+      ramasPhp: () => this.instalador.instalados('php'),
+      nginxVersion: () => this.servicios.nginx.versionActiva().catch(() => null),
+      apacheVersion: () => this.servicios.apache.versionActiva().catch(() => null),
+      autoIniciarDatos: (id, valor) =>
+        this.servicios.datos.autoIniciar(id as IdServicioDatos | IdInstancia, valor),
+      sitios: () => this.sitios.listar(),
+      guardarProcesos: async (sitio, procesos) => {
+        const { id, ...resto } = sitio;
+        await this.guardarSitio({ ...resto, procesos }, id);
+      },
+      grupos: async () =>
+        (await this.workspaces.lista()).map((w) => ({ id: w.id, nombre: w.nombre })),
+    });
+    return this.arranqueServ;
+  }
+
+  /**
+   * Comprueba un puerto de Nginx (HTTP o HTTPS) o de Apache sin guardar nada: rango, permisos del
+   * sistema, otro servicio de WolfCore Dev y proceso real que lo use (con su PID y nombre).
+   */
+  async comprobarPuertoWeb(campo: CampoPuertoWeb, puerto: number): Promise<ComprobacionPuertoWeb> {
+    const cfg = await this.config.leer();
+    return comprobarPuertoWeb(
+      this.depsPuertosWeb(campo),
+      cfg,
+      campo,
+      puerto,
+      this.otroCampoWeb(cfg, campo),
+    );
+  }
+
+  private depsPuertosWeb(campo: CampoPuertoWeb): Parameters<typeof comprobarPuertoWeb>[0] {
+    const id = campo === 'apache' ? 'apache' : 'nginx';
+    return {
+      plataforma: this.plataforma,
+      pidsPropios: () => {
+        const pid = this.supervisor.pid(id);
+        return pid === null ? [] : [pid];
+      },
+    };
+  }
+
+  /** Puerto del otro campo de Nginx (HTTP↔HTTPS no pueden coincidir). */
+  private otroCampoWeb(cfg: Config, campo: CampoPuertoWeb): number | undefined {
+    if (campo === 'nginx-http') return cfg.https.puerto;
+    if (campo === 'nginx-https') return cfg.servicios.nginx.puerto;
+    return undefined;
+  }
+
+  /**
+   * Cambia los puertos de Nginx (HTTP y/o HTTPS) o el de Apache. Siempre ligados a 127.0.0.1.
+   * Se comprueba todo ANTES de tocar nada; después se reutiliza el flujo de siempre: los vhosts y
+   * las direcciones de los sitios se regeneran (`sitios.aplicar`), el servicio se reinicia si
+   * estaba encendido y, si no arranca en el puerto nuevo, vuelve al anterior. No se toca ningún
+   * otro programa: un puerto ocupado por un proceso ajeno se rechaza nombrando al proceso.
+   */
+  async cambiarPuertosWeb(
+    servicio: 'nginx' | 'apache',
+    cambios: { http?: number; https?: number },
+  ): Promise<ResultadoPuertosWeb> {
+    const previo = await this.config.leer();
+    if (servicio === 'apache') {
+      const puerto = cambios.http;
+      if (puerto === undefined || puerto === previo.servicios.apache.puerto) {
+        return { reiniciados: [], errores: [], aplicar: null };
+      }
+      lanzarSiInvalido(
+        await comprobarPuertoWeb(this.depsPuertosWeb('apache'), previo, 'apache', puerto),
+      );
+      return this.moverPuertoApache(previo.servicios.apache.puerto, puerto);
     }
-    await this.servicios.datos.autoIniciar(id, valor);
+    const http = cambios.http ?? previo.servicios.nginx.puerto;
+    const https = cambios.https ?? previo.https.puerto;
+    const cambiaHttp = http !== previo.servicios.nginx.puerto;
+    const cambiaHttps = https !== previo.https.puerto;
+    if (!cambiaHttp && !cambiaHttps) return { reiniciados: [], errores: [], aplicar: null };
+    if (cambiaHttp) {
+      lanzarSiInvalido(
+        await comprobarPuertoWeb(
+          this.depsPuertosWeb('nginx-http'),
+          previo,
+          'nginx-http',
+          http,
+          https,
+        ),
+      );
+    }
+    if (cambiaHttps) {
+      lanzarSiInvalido(
+        await comprobarPuertoWeb(
+          this.depsPuertosWeb('nginx-https'),
+          previo,
+          'nginx-https',
+          https,
+          http,
+        ),
+      );
+    }
+    if (cambiaHttp) {
+      // El HTTPS se guarda antes; `guardarAjustes` aplica los vhosts una sola vez con los dos.
+      if (cambiaHttps) {
+        await this.sitios.modificarConfig((c) => {
+          c.https.puerto = https;
+        });
+      }
+      const r = await this.guardarAjustes({
+        puerto: http,
+        trabajadores: previo.servicios.php.trabajadores,
+      });
+      return { reiniciados: r.reiniciados, errores: r.errores, aplicar: r.aplicar };
+    }
+    // Solo el HTTPS: se aplica y Nginx lo recarga (si estaba encendido).
+    await this.sitios.modificarConfig((c) => {
+      c.https.puerto = https;
+    });
+    const aplicar = await this.sitios.aplicar();
+    return { reiniciados: [], errores: [], aplicar };
+  }
+
+  /** Mueve Apache de puerto: lo apaga, aplica los vhosts (Nginx le pasa las peticiones) y lo vuelve a encender. */
+  private async moverPuertoApache(anterior: number, nuevo: number): Promise<ResultadoPuertosWeb> {
+    const vivo = (): boolean => {
+      const e = this.supervisor.estado('apache');
+      return e === 'encendido' || e === 'iniciando';
+    };
+    const estaba = vivo();
+    if (estaba) await this.servicios.detener('apache');
+    const fijar = (p: number): Promise<unknown> =>
+      this.sitios.modificarConfig((c) => {
+        c.servicios.apache.puerto = p;
+      });
+    await fijar(nuevo);
+    const aplicar = await this.sitios.aplicar();
+    const reiniciados: string[] = [];
+    const errores: string[] = [];
+    if (estaba) {
+      try {
+        await this.servicios.iniciar('apache');
+        reiniciados.push('Apache');
+      } catch (e) {
+        // No arrancó en el puerto nuevo: vuelve al anterior y se enciende como estaba.
+        errores.push(`Apache: ${mensajeDe(e)}`);
+        await fijar(anterior);
+        await this.sitios.aplicar().catch(() => undefined);
+        await this.servicios.iniciar('apache').catch(() => undefined);
+        throw e;
+      }
+    }
+    return { reiniciados, errores, aplicar };
   }
 
   /** Borra los datos de un servicio; `confirmacion` debe ser su id. */

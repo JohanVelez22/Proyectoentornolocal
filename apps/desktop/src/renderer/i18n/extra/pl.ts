@@ -2669,6 +2669,13 @@ export const plExtra: TextosParciales = {
           bien: 'Dobry: stan Healthy i żadna z powyższych sytuacji.',
           noDisponible: 'Niedostępne: system Windows nie podał wystarczających danych o tym dysku.',
         },
+        sinAdmin: {
+          titulo: 'Niektóre dane widzi tylko administrator',
+          texto:
+            'System Windows udostępnia temperaturę, czas pracy i błędy odczytu wyłącznie programowi z uprawnieniami administratora. Dlatego „Wydajność” i inne dane są pokazane jako „Niedostępne”. To nie jest usterka dysku.',
+          conocido:
+            'Bez tych uprawnień znane są: model, typ, połączenie, rozmiar, partycje i stan zdrowia (powyżej).',
+        },
         leidoAdmin: 'Dane odczytano z uprawnieniami administratora.',
         requiereAdminAviso:
           'Niektóre dane wymagają uprawnień administratora. Może Pan/Pani je odczytać przyciskiem powyżej: system Windows poprosi o zgodę dopiero wtedy.',
@@ -5832,6 +5839,15 @@ export const plExtra: TextosParciales = {
       `Nie znaleziono „${q}” w podręczniku. Proszę spróbować innych słów lub zapytać Zen-Pas.`,
     preguntarLobo: 'Zapytaj Zen-Pas',
     soloEspanol: 'Podręcznik jest na razie dostępny tylko po hiszpańsku.',
+    exportar: {
+      boton: 'Eksportuj',
+      capituloPdf: 'Ten rozdział jako PDF',
+      capituloWord: 'Ten rozdział jako Word (.docx)',
+      completoPdf: 'Cały podręcznik jako PDF',
+      completoWord: 'Cały podręcznik jako Word (.docx)',
+      preparando: 'Przygotowywanie dokumentu…',
+      hecho: 'Dokument zapisany',
+    },
     masEnManual: 'Więcej w podręczniku →',
     capituloNoExiste: 'Taki rozdział nie istnieje. Proszę wybrać jeden z listy.',
     grupoManual: 'Podręcznik',
@@ -6056,7 +6072,7 @@ export const plExtra: TextosParciales = {
       'Ten czat nie widzi programu, projektów ani plików: tylko to, co tutaj wpiszesz, wkleisz lub dołączysz.',
     vacioTitulo: 'Rozmawiaj o czym chcesz',
     vacioTexto:
-      'Wybierz model powyżej i napisz wiadomość. Możesz wkleić tekst lub, z modelem z widzeniem, dołączyć obraz.',
+      'Wybierz model powyżej i napisz wiadomość. Możesz wkleić tekst lub dołączyć dokument (PDF, Word, Excel, tekst lub kod) oraz, z modelem z widzeniem, obraz.',
     sug1: 'Wyjaśnij pojęcie na prostym przykładzie',
     sug2: 'Pomóż mi napisać formalny e-mail',
     sug3: 'Sprawdź i popraw ten tekst:',

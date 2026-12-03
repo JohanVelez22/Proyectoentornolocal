@@ -2701,6 +2701,13 @@ export const nlExtra: TextosParciales = {
           bien: 'Goed: status Healthy en niets van het bovenstaande.',
           noDisponible: 'Niet beschikbaar: Windows gaf onvoldoende gegevens over die schijf.',
         },
+        sinAdmin: {
+          titulo: 'Sommige gegevens ziet alleen een beheerder',
+          texto:
+            'Windows geeft temperatuur, draaiuren en leesfouten alleen door aan een programma met beheerdersrechten. Daarom staan „Prestaties” en andere gegevens op „Niet beschikbaar”. Het is geen defect van de schijf.',
+          conocido:
+            'Ook zonder die rechten bekend: model, type, aansluiting, grootte, partities en gezondheidsstatus (hierboven).',
+        },
         leidoAdmin: 'Gegevens gelezen met beheerdersrechten.',
         requiereAdminAviso:
           'Sommige gegevens vereisen beheerdersrechten. U kunt ze lezen met de knop hierboven: Windows vraagt pas dan om uw toestemming.',
@@ -5866,6 +5873,15 @@ export const nlExtra: TextosParciales = {
       `We vonden niets voor „${q}” in de handleiding. Probeer andere woorden of vraag het aan Zen-Pas.`,
     preguntarLobo: 'Vraag het aan Zen-Pas',
     soloEspanol: 'De handleiding is voorlopig alleen in het Spaans beschikbaar.',
+    exportar: {
+      boton: 'Exporteren',
+      capituloPdf: 'Dit hoofdstuk als PDF',
+      capituloWord: 'Dit hoofdstuk als Word (.docx)',
+      completoPdf: 'Volledige handleiding als PDF',
+      completoWord: 'Volledige handleiding als Word (.docx)',
+      preparando: 'Document voorbereiden…',
+      hecho: 'Document opgeslagen',
+    },
     masEnManual: 'Meer in de handleiding →',
     capituloNoExiste: 'Dat hoofdstuk bestaat niet. Kies er een uit de lijst.',
     grupoManual: 'Handleiding',
@@ -6096,7 +6112,7 @@ export const nlExtra: TextosParciales = {
       'Deze chat ziet je programma, projecten of bestanden niet: alleen wat je hier typt, plakt of bijvoegt.',
     vacioTitulo: 'Praat over alles wat je wilt',
     vacioTexto:
-      'Kies hierboven een model en schrijf je bericht. Je kunt tekst plakken of, met een model met beeldherkenning, een afbeelding bijvoegen.',
+      'Kies hierboven een model en schrijf je bericht. Je kunt tekst plakken of een document bijvoegen (PDF, Word, Excel, tekst of code) en, met een model met beeldherkenning, een afbeelding.',
     sug1: 'Leg een concept uit met een eenvoudig voorbeeld',
     sug2: 'Help me een formele e-mail te schrijven',
     sug3: 'Controleer en verbeter deze tekst:',

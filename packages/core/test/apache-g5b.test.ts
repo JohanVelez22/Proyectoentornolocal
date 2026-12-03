@@ -145,11 +145,12 @@ describe('Apache: plantillas (G5b)', () => {
     expect(HOSTS_PERMITIDOS).toContain('www.apachelounge.com');
   });
 
-  it('la configuración guarda el puerto interno y lo corrige si no es válido', () => {
+  it('la configuración guarda el puerto interno (80 y 443 también) y lo corrige si no es válido', () => {
+    const puerto = (p: unknown): number =>
+      ConfigSchema.parse({ servicios: { apache: { puerto: p } } }).servicios.apache.puerto;
     expect(ConfigSchema.parse({}).servicios.apache.puerto).toBe(8581);
-    expect(
-      ConfigSchema.parse({ servicios: { apache: { puerto: 80 } } }).servicios.apache.puerto,
-    ).toBe(8581);
+    expect([80, 443, 1024, 8600, 65535].map(puerto)).toEqual([80, 443, 1024, 8600, 65535]);
+    expect([22, 0, 1023, 70000, 'x'].map(puerto)).toEqual([8581, 8581, 8581, 8581, 8581]);
   });
 });
 

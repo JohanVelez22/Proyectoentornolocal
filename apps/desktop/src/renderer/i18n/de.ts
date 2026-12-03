@@ -123,6 +123,16 @@ export const de: TextosParciales = {
       'servicios.no_instalado':
         '{nombre} ist nicht installiert. Installieren Sie es unter Dienste.',
       'servicios.puerto_invalido': 'Der Port muss eine Zahl zwischen 1024 und 65535 sein.',
+      'servicios.puerto_web_rango':
+        'Der Port muss 80, 443 oder eine Zahl zwischen 1024 und 65535 sein.',
+      'servicios.puerto_privilegiado':
+        'Port {puerto} erfordert auf diesem System Administratorrechte, und WolfCore Dev fordert diese nicht an. Verwenden Sie {alternativo}.',
+      'servicios.puerto_web_repetido': 'Der HTTP- und der HTTPS-Port dürfen nicht identisch sein.',
+      'servicios.puerto_reservado_web':
+        'Port {puerto} ist vom System reserviert: Wählen Sie einen anderen.',
+      'arranque.servicio_invalido': 'Der Dienst „{id}“ unterstützt den automatischen Start nicht.',
+      'arranque.proceso_no_existe': 'Der Prozess „{id}“ existiert nicht mehr.',
+      'arranque.grupo_no_existe': 'Die Startgruppe „{id}“ existiert nicht mehr.',
       'servicios.puerto_asignado': 'Port {puerto} ist bereits {otro} zugewiesen.',
       'servicios.puerto_ocupado':
         'Port {puerto} wird von {nombre} (PID {pid}) verwendet. Beenden Sie den Prozess oder wählen Sie einen anderen Port.',
@@ -1337,6 +1347,30 @@ export const de: TextosParciales = {
     autoIniciarActivado: (nombre: string) => `${nombre} startet beim Öffnen von WolfCore Dev`,
     autoIniciarDesactivado: (nombre: string) =>
       `${nombre} startet nicht mehr automatisch mit WolfCore Dev`,
+    puertosWeb: {
+      http: 'HTTP-Port',
+      https: 'HTTPS-Port',
+      resumen: 'HTTP {http} · HTTPS {https}',
+      cambiar: 'Ports ändern',
+      titulo: 'Ports von {nombre}',
+      ayuda:
+        'Immer auf 127.0.0.1: Nur dieser Computer sieht sie. Zulässig sind 80, 443 und 1024 bis 65535.',
+      ayudaCambio:
+        'Beim Speichern werden die Sites aktualisiert (Adressen und HTTPS). Läuft {nombre}, wird es neu gestartet.',
+      ocupado:
+        'Port {puerto} wird von {proceso} (PID {pid}) verwendet. WolfCore Dev beendet es nicht: Wählen Sie einen anderen.',
+      asignado: 'Port {puerto} wird in WolfCore Dev bereits von {otro} verwendet.',
+      privilegios:
+        'Ports unter 1024 erfordern auf diesem System Administratorrechte, und WolfCore Dev fordert diese nicht an.',
+      rango: 'Verwenden Sie 80, 443 oder eine Zahl zwischen 1024 und 65535.',
+      reservado: 'Das System hat Port {puerto} reserviert.',
+      repetido: 'Der HTTP- und der HTTPS-Port dürfen nicht identisch sein.',
+      usar: '{puerto} verwenden',
+      guardar: 'Speichern und anwenden',
+      hechoNginx: 'Nginx verwendet jetzt HTTP {http} und HTTPS {https}.',
+      hechoApache: 'Apache verwendet jetzt Port {puerto}.',
+      direcciones: 'Sites öffnen sich jetzt mit dem Port, zum Beispiel {ejemplo}.',
+    },
     dialogoPuerto: {
       titulo: (nombre: string) => `Port von ${nombre}`,
       etiqueta: 'Neuer Port',
@@ -2006,6 +2040,36 @@ export const de: TextosParciales = {
         : 'Einstellungen gespeichert und angewendet.',
     errorAplicar: 'Einstellungen gespeichert, konnten aber nicht vollständig angewendet werden',
     errorSeccion: (detalle: string) => `Dieser Wert konnte nicht gelesen werden: ${detalle}`,
+    arranque: {
+      titulo: 'Start',
+      descripcion:
+        'Legen Sie fest, was startet, wenn Sie WolfCore Dev öffnen oder den Computer einschalten. Alles läuft in Ihrer Sitzung: ohne Windows-Dienste und ohne Administratorrechte.',
+      alEncender: 'WolfCore Dev beim Einschalten des Computers starten',
+      alEncenderAyuda:
+        'Es öffnet sich bei Ihrer Anmeldung und lässt sich jederzeit entfernen. Es installiert keinen Dienst und verlangt keine Administratorrechte.',
+      simulado: 'Dies ist eine Entwicklungsversion: Die Änderung wird nicht im System gespeichert.',
+      enBandeja: 'Minimiert im Infobereich öffnen',
+      enBandejaAyuda:
+        'Beim Öffnen mit dem Computer wird das Fenster nicht gezeigt: Es bleibt neben der Uhr, bis Sie es öffnen.',
+      queSeEnciende: 'Was beim Öffnen von WolfCore Dev startet',
+      orden:
+        'Es startet in dieser Reihenfolge: Datenbanken, PHP, Apache, Nginx, Projektprozesse und zuletzt die Startgruppe.',
+      datos: 'Datenbanken und Dienste',
+      php: 'PHP',
+      web: 'Webserver',
+      procesos: 'Projektprozesse',
+      procesosAyuda:
+        'Sie starten nach den Diensten und nur, wenn die verwendete Datenbank antwortet.',
+      grupo: 'Startgruppe',
+      grupoAyuda:
+        'Eine Gruppe aus der Startseite (zum Beispiel „PHP-Arbeit“), die zuletzt startet.',
+      grupoNinguno: 'Keine',
+      sinServicios: 'Noch keine Dienste installiert. Installieren Sie sie unter Dienste.',
+      sinProcesos: 'Noch kein Projekt hat Prozesse.',
+      sinGrupos: 'Noch keine Startgruppen. Erstellen Sie eine auf der Startseite.',
+      errorGuardar: 'Die Änderung konnte nicht gespeichert werden',
+      procesoDe: '{proceso} · {proyecto}',
+    },
     acerca: 'Über',
     avisos: {
       titulo: 'Hinweise',

@@ -436,6 +436,15 @@ export const es = {
       'servicios.desconocido': 'Servicio desconocido: {id}.',
       'servicios.no_instalado': '{nombre} no está instalado. Instálelo desde Servicios.',
       'servicios.puerto_invalido': 'El puerto debe ser un número entre 1024 y 65535.',
+      'servicios.puerto_web_rango': 'El puerto debe ser 80, 443 o un número entre 1024 y 65535.',
+      'servicios.puerto_privilegiado':
+        'El puerto {puerto} necesita permisos de administrador en este sistema y WolfCore Dev no los pide. Use el {alternativo}.',
+      'servicios.puerto_web_repetido': 'El puerto HTTP y el HTTPS no pueden ser el mismo.',
+      'servicios.puerto_reservado_web':
+        'El puerto {puerto} está reservado por el sistema: elija otro.',
+      'arranque.servicio_invalido': 'El servicio «{id}» no admite el arranque automático.',
+      'arranque.proceso_no_existe': 'El proceso «{id}» ya no existe.',
+      'arranque.grupo_no_existe': 'El grupo de arranque «{id}» ya no existe.',
       'servicios.puerto_asignado': 'El puerto {puerto} ya está asignado a {otro}.',
       'servicios.puerto_ocupado':
         'El puerto {puerto} lo usa {nombre} (PID {pid}). Ciérrelo o elija otro puerto.',
@@ -1968,6 +1977,30 @@ export const es = {
     autoIniciarActivado: (nombre: string) => `${nombre} se encenderá al iniciar WolfCore Dev`,
     autoIniciarDesactivado: (nombre: string) =>
       `${nombre} ya no se encenderá al iniciar WolfCore Dev`,
+    puertosWeb: {
+      http: 'Puerto HTTP',
+      https: 'Puerto HTTPS',
+      resumen: 'HTTP {http} · HTTPS {https}',
+      cambiar: 'Cambiar puertos',
+      titulo: 'Puertos de {nombre}',
+      ayuda:
+        'Siempre en 127.0.0.1: solo este equipo los ve. Se admiten el 80, el 443 y del 1024 al 65535.',
+      ayudaCambio:
+        'Al guardar se actualizan los sitios (direcciones y HTTPS). Si {nombre} está encendido, se reinicia.',
+      ocupado:
+        'El puerto {puerto} lo está usando {proceso} (PID {pid}). WolfCore Dev no lo cierra: elija otro.',
+      asignado: 'El puerto {puerto} ya lo usa {otro} en WolfCore Dev.',
+      privilegios:
+        'Los puertos por debajo de 1024 piden permisos de administrador en este sistema y WolfCore Dev no los pide.',
+      rango: 'Use 80, 443 o un número entre 1024 y 65535.',
+      reservado: 'El sistema tiene reservado el puerto {puerto}.',
+      repetido: 'El puerto HTTP y el HTTPS no pueden ser el mismo.',
+      usar: 'Usar el {puerto}',
+      guardar: 'Guardar y aplicar',
+      hechoNginx: 'Nginx ahora usa HTTP {http} y HTTPS {https}.',
+      hechoApache: 'Apache ahora usa el puerto {puerto}.',
+      direcciones: 'Los sitios ahora se abren con el puerto, por ejemplo {ejemplo}.',
+    },
     dialogoPuerto: {
       titulo: (nombre: string) => `Puerto de ${nombre}`,
       etiqueta: 'Puerto nuevo',
@@ -2847,6 +2880,36 @@ export const es = {
         : 'Ajustes guardados y aplicados.',
     errorAplicar: 'Ajustes guardados, pero no se pudieron aplicar del todo',
     errorSeccion: (detalle: string) => `No se pudo leer este dato: ${detalle}`,
+    arranque: {
+      titulo: 'Arranque',
+      descripcion:
+        'Elija qué se enciende cuando usted abre WolfCore Dev o enciende el equipo. Todo corre en su sesión: sin servicios de Windows y sin permisos de administrador.',
+      alEncender: 'Iniciar WolfCore Dev al encender el equipo',
+      alEncenderAyuda:
+        'Se abre cuando usted inicia sesión y puede quitarlo cuando quiera. No instala ningún servicio ni pide permisos de administrador.',
+      simulado: 'Esta es una versión de desarrollo: el cambio no se guarda en el sistema.',
+      enBandeja: 'Abrir minimizada en la bandeja',
+      enBandejaAyuda:
+        'Al abrirse con el equipo no muestra la ventana: queda junto al reloj hasta que usted la abra.',
+      queSeEnciende: 'Qué se enciende al abrir WolfCore Dev',
+      orden:
+        'Se enciende en este orden: bases de datos, PHP, Apache, Nginx, procesos de proyecto y, al final, el grupo de arranque.',
+      datos: 'Bases de datos y servicios',
+      php: 'PHP',
+      web: 'Servidor web',
+      procesos: 'Procesos de proyecto',
+      procesosAyuda:
+        'Arrancan después de los servicios y solo si responde la base de datos que usan.',
+      grupo: 'Grupo de arranque',
+      grupoAyuda:
+        'Un grupo de la pantalla Inicio (por ejemplo «Trabajo PHP») que se enciende al final.',
+      grupoNinguno: 'Ninguno',
+      sinServicios: 'Todavía no hay servicios instalados. Instálelos desde Servicios.',
+      sinProcesos: 'Ningún proyecto tiene procesos todavía.',
+      sinGrupos: 'Todavía no hay grupos de arranque. Cree uno en Inicio.',
+      errorGuardar: 'No se pudo guardar el cambio',
+      procesoDe: '{proceso} · {proyecto}',
+    },
     acerca: 'Acerca de',
     avisos: {
       titulo: 'Avisos',
@@ -6426,6 +6489,13 @@ export const es = {
             'Atención: desgaste de {desgaste} % o más, temperatura por encima del máximo del fabricante (sin él, {ssd} °C o más en SSD y NVMe, {hdd} °C o más en HDD) o errores de lectura corregidos que suben respecto de la lectura anterior.',
           bien: 'Bien: estado Healthy y nada de lo anterior.',
           noDisponible: 'No disponible: Windows no dio datos suficientes de ese disco.',
+        },
+        sinAdmin: {
+          titulo: 'Faltan datos que solo ve un administrador',
+          texto:
+            'Windows entrega la temperatura, las horas de uso y los errores de lectura únicamente a un programa con permisos de administrador. Por eso «Rendimiento» y otros datos aparecen como «No disponible». No es un fallo del disco.',
+          conocido:
+            'Sin esos permisos sí se conoce: modelo, tipo, conexión, tamaño, particiones y estado de salud (arriba).',
         },
         leidoAdmin: 'Datos leídos con permisos de administrador.',
         requiereAdminAviso:
@@ -11439,6 +11509,15 @@ export const es = {
       `No encontramos «${q}» en el manual. Pruebe con otras palabras o pregúntele a Zen-Pas.`,
     preguntarLobo: 'Preguntarle a Zen-Pas',
     soloEspanol: 'El manual solo está disponible en español por ahora.',
+    exportar: {
+      boton: 'Exportar',
+      capituloPdf: 'Este capítulo en PDF',
+      capituloWord: 'Este capítulo en Word (.docx)',
+      completoPdf: 'Manual completo en PDF',
+      completoWord: 'Manual completo en Word (.docx)',
+      preparando: 'Preparando el documento…',
+      hecho: 'Documento guardado',
+    },
     masEnManual: 'Más en el manual →',
     capituloNoExiste: 'Ese capítulo no existe. Elija uno de la lista.',
     grupoManual: 'Manual',
@@ -11561,7 +11640,7 @@ export const es = {
       'Este chat no ve su programa, sus proyectos ni sus archivos: solo lo que usted escriba, pegue o adjunte aquí.',
     vacioTitulo: 'Converse de lo que quiera',
     vacioTexto:
-      'Elija un modelo arriba y escriba su mensaje. Puede pegar texto o, con un modelo con visión, adjuntar una imagen.',
+      'Elija un modelo arriba y escriba su mensaje. Puede pegar texto o adjuntar un documento (PDF, Word, Excel, texto o código) y, con un modelo con visión, una imagen.',
     sug1: 'Explícame un concepto con un ejemplo sencillo',
     sug2: 'Ayúdame a redactar un correo formal',
     sug3: 'Revisa y mejora este texto:',

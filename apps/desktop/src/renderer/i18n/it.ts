@@ -118,6 +118,17 @@ export const it: TextosParciales = {
       'servicios.desconocido': 'Servizio sconosciuto: {id}.',
       'servicios.no_instalado': '{nombre} non è installato. Lo installi da Servizi.',
       'servicios.puerto_invalido': 'La porta deve essere un numero compreso tra 1024 e 65535.',
+      'servicios.puerto_web_rango':
+        'La porta deve essere 80, 443 o un numero compreso tra 1024 e 65535.',
+      'servicios.puerto_privilegiado':
+        'La porta {puerto} richiede permessi di amministratore su questo sistema e WolfCore Dev non li richiede. Usi la {alternativo}.',
+      'servicios.puerto_web_repetido':
+        'La porta HTTP e la porta HTTPS non possono essere la stessa.',
+      'servicios.puerto_reservado_web':
+        'La porta {puerto} è riservata dal sistema: ne scelga un’altra.',
+      'arranque.servicio_invalido': 'Il servizio «{id}» non supporta l’avvio automatico.',
+      'arranque.proceso_no_existe': 'Il processo «{id}» non esiste più.',
+      'arranque.grupo_no_existe': 'Il gruppo di avvio «{id}» non esiste più.',
       'servicios.puerto_asignado': 'La porta {puerto} è già assegnata a {otro}.',
       'servicios.puerto_ocupado':
         "La porta {puerto} è utilizzata da {nombre} (PID {pid}). Lo chiuda o scelga un'altra porta.",
@@ -1307,6 +1318,30 @@ export const it: TextosParciales = {
     autoIniciarActivado: (nombre: string) => `${nombre} si avvierà all'avvio di WolfCore Dev`,
     autoIniciarDesactivado: (nombre: string) =>
       `${nombre} non si avvierà più all'avvio di WolfCore Dev`,
+    puertosWeb: {
+      http: 'Porta HTTP',
+      https: 'Porta HTTPS',
+      resumen: 'HTTP {http} · HTTPS {https}',
+      cambiar: 'Cambia le porte',
+      titulo: 'Porte di {nombre}',
+      ayuda:
+        'Sempre su 127.0.0.1: solo questo computer le vede. Sono ammesse la 80, la 443 e da 1024 a 65535.',
+      ayudaCambio:
+        'Al salvataggio i siti vengono aggiornati (indirizzi e HTTPS). Se {nombre} è acceso, si riavvia.',
+      ocupado:
+        'La porta {puerto} è in uso da {proceso} (PID {pid}). WolfCore Dev non la chiude: ne scelga un’altra.',
+      asignado: 'La porta {puerto} è già usata da {otro} in WolfCore Dev.',
+      privilegios:
+        'Le porte inferiori a 1024 richiedono permessi di amministratore su questo sistema e WolfCore Dev non li richiede.',
+      rango: 'Usi 80, 443 o un numero compreso tra 1024 e 65535.',
+      reservado: 'Il sistema ha riservato la porta {puerto}.',
+      repetido: 'La porta HTTP e la porta HTTPS non possono essere la stessa.',
+      usar: 'Usa la {puerto}',
+      guardar: 'Salva e applica',
+      hechoNginx: 'Nginx ora usa HTTP {http} e HTTPS {https}.',
+      hechoApache: 'Apache ora usa la porta {puerto}.',
+      direcciones: 'I siti ora si aprono con la porta, ad esempio {ejemplo}.',
+    },
     dialogoPuerto: {
       titulo: (nombre: string) => `Porta di ${nombre}`,
       etiqueta: 'Nuova porta',
@@ -1963,6 +1998,35 @@ export const it: TextosParciales = {
         : 'Impostazioni salvate e applicate.',
     errorAplicar: 'Impostazioni salvate, ma non è stato possibile applicarle completamente',
     errorSeccion: (detalle: string) => `Impossibile leggere questo dato: ${detalle}`,
+    arranque: {
+      titulo: 'Avvio',
+      descripcion:
+        'Scelga cosa si accende quando apre WolfCore Dev o accende il computer. Tutto gira nella sua sessione: senza servizi di Windows e senza permessi di amministratore.',
+      alEncender: 'Avvia WolfCore Dev all’accensione del computer',
+      alEncenderAyuda:
+        'Si apre quando accede e può rimuoverlo quando vuole. Non installa alcun servizio e non chiede permessi di amministratore.',
+      simulado: 'Questa è una versione di sviluppo: la modifica non viene salvata nel sistema.',
+      enBandeja: 'Apri ridotta nell’area di notifica',
+      enBandejaAyuda:
+        'Quando si apre con il computer non mostra la finestra: resta accanto all’orologio finché non la apre.',
+      queSeEnciende: 'Cosa si accende all’apertura di WolfCore Dev',
+      orden:
+        'Si accende in quest’ordine: database, PHP, Apache, Nginx, processi di progetto e, alla fine, il gruppo di avvio.',
+      datos: 'Database e servizi',
+      php: 'PHP',
+      web: 'Server web',
+      procesos: 'Processi di progetto',
+      procesosAyuda: 'Partono dopo i servizi e solo se risponde il database che usano.',
+      grupo: 'Gruppo di avvio',
+      grupoAyuda:
+        'Un gruppo della schermata Home (ad esempio «Lavoro PHP») che si accende per ultimo.',
+      grupoNinguno: 'Nessuno',
+      sinServicios: 'Non ci sono ancora servizi installati. Li installi da Servizi.',
+      sinProcesos: 'Nessun progetto ha ancora processi.',
+      sinGrupos: 'Non ci sono ancora gruppi di avvio. Ne crei uno in Home.',
+      errorGuardar: 'Impossibile salvare la modifica',
+      procesoDe: '{proceso} · {proyecto}',
+    },
     acerca: 'Informazioni',
     avisos: {
       titulo: 'Avvisi',

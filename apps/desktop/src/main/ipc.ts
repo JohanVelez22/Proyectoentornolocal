@@ -1,4 +1,6 @@
 import { existsSync } from 'node:fs';
+import type { ArranqueSistema } from './arranqueSistema';
+import type { PedidoExportarAyuda } from './ayudaExportar';
 import { mkdir, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import {
@@ -234,6 +236,9 @@ import {
   origenGrabacion,
   puertoHttps,
   puertoUsuario,
+  puertoWeb,
+  idAutoIniciable,
+  alcanceAyuda,
   ramaPhp,
   RutasElegidas,
   servicioDelCatalogo,
@@ -675,6 +680,14 @@ export type CapturaIpc = Pick<
   'estadoUi' | 'registrarAtajo' | 'iniciar' | 'tomarPendiente'
 >;
 
+const CAMPOS_PUERTO_WEB = ['nginx-http', 'nginx-https', 'apache'] as const;
+
+/** Sin inicio con el equipo (pruebas): la opción figura como no soportada y no escribe nada. */
+const ARRANQUE_NO_SOPORTADO: ArranqueSistema = {
+  estado: () => ({ soportado: false, activo: false, simulado: false }),
+  fijar: () => ({ soportado: false, activo: false, simulado: false }),
+};
+
 /** Sin servicio de captura (pruebas): nada se captura y no hay atajo. */
 const CAPTURA_NO_DISPONIBLE: CapturaIpc = {
   estadoUi: async () => ({
@@ -773,6 +786,10 @@ export interface OpcionesIpc {
   alCambiarEditorSinGuardar?: (sinGuardar: boolean) => void;
   /** Versión de la app, para el resumen de estado de Lobo. */
   versionApp?: string;
+  /** Inicio con el equipo (P4); sin él, la opción figura como no soportada. */
+  arranqueSistema?: ArranqueSistema;
+  /** Exportar la Ayuda a PDF o Word (P4); sin él, la exportación no está disponible. */
+  exportarAyuda?: (p: PedidoExportarAyuda) => Promise<{ ruta: string } | null>;
 }
 
 /** Lo que ve cada manejador además del núcleo: el sistema, las rutas elegidas y el emisor. */
@@ -800,6 +817,8 @@ type Contexto = ApiSistema & {
   idiomaSistema: () => string;
   aplicarPreferencias: (p: PreferenciasUi) => void;
   alCambiarWorkspaces: () => void;
+  arranqueSistema: ArranqueSistema;
+  exportarAyuda: (p: PedidoExportarAyuda) => Promise<{ ruta: string } | null>;
   alCambiarEditorSinGuardar: (sinGuardar: boolean) => void;
   /** Lobo (F10): asistente de solo lectura; se crea la primera vez que se usa. */
   lobo: () => AsistenteLobo;
@@ -1402,7 +1421,44 @@ const TABLA: Record<RutaIpc, Manejador> = {
   'servicios.borrarDatos': (n, _s, id, confirmacion) =>
     n.borrarDatosServicio(idServicioDatos(id), textoAcotado(confirmacion, 0, 64, 'confirmación')),
   'servicios.autoIniciar': (n, _s, id, valor) =>
-    n.autoIniciarServicio(idServicioDatos(id), booleano(valor, 'autoIniciar')),
+    n.autoIniciarServicio(idAutoIniciable(id), booleano(valor, 'autoIniciar')),
+  'servicios.comprobarPuertoWeb': (n, _s, campo, puerto) =>
+    n.comprobarPuertoWeb(unoDe(campo, CAMPOS_PUERTO_WEB, 'campo'), puertoWeb(puerto)),
+  'servicios.cambiarPuertosWeb': (n, _s, servicio, cambios) => {
+    const o = objetoPlano<Record<string, unknown>>(cambios, 'cambios');
+    return n.cambiarPuertosWeb(unoDe(servicio, ['nginx', 'apache'] as const, 'servicio'), {
+      ...(o['http'] === undefined ? {} : { http: puertoWeb(o['http']) }),
+      ...(o['https'] === undefined ? {} : { https: puertoWeb(o['https']) }),
+    });
+  },
+  'ayuda.exportar': (_n, s, alcance, formato) =>
+    s.exportarAyuda({
+      alcance: alcanceAyuda(alcance),
+      formato: unoDe(formato, ['pdf', 'docx'] as const, 'formato'),
+    }),
+  'arranque.resumen': (n) => n.arranque.resumen(),
+  'arranque.autoIniciarServicio': (n, _s, id, valor) =>
+    n.autoIniciarServicio(idAutoIniciable(id), booleano(valor, 'autoIniciar')),
+  'arranque.autoIniciarProceso': (n, _s, sitioId, procesoId, valor) =>
+    n.arranque.autoIniciarProceso(
+      idCorto(sitioId, 'sitio'),
+      idCorto(procesoId, 'proceso'),
+      booleano(valor, 'autoIniciar'),
+    ),
+  'arranque.fijarGrupo': (n, _s, id) => n.arranque.fijarGrupo(id === null ? null : idWorkspace(id)),
+  'arranque.sistema': (_n, s) => s.arranqueSistema.estado(),
+  'arranque.fijarSistema': async (n, s, activo) =>
+    s.arranqueSistema.fijar(
+      booleano(activo, 'activo'),
+      (await n.config.leer()).arranque.abrirEnBandeja,
+    ),
+  'arranque.fijarAbrirEnBandeja': async (n, s, valor) => {
+    const v = booleano(valor, 'valor');
+    await n.arranque.fijarAbrirEnBandeja(v);
+    // Con el inicio con el equipo activo, el elemento de inicio se reescribe con la forma elegida.
+    const e = s.arranqueSistema.estado();
+    return e.activo ? s.arranqueSistema.fijar(true, v) : e;
+  },
   // Las rutas bd.* aceptan el motor (su instancia predeterminada) o una instancia (`mysql@8.0`).
   'bd.listar': (n, _s, motor) => n.listarBases(objetivoBd(motor).objetivo),
   'bd.crear': (n, _s, motor, nombre, opciones) => {
@@ -4178,6 +4234,10 @@ export function registrarIpc(
     idiomaSistema: opciones.idiomaSistema ?? (() => 'es'),
     aplicarPreferencias: opciones.aplicarPreferencias ?? (() => undefined),
     alCambiarWorkspaces: opciones.alCambiarWorkspaces ?? (() => undefined),
+    arranqueSistema: opciones.arranqueSistema ?? ARRANQUE_NO_SOPORTADO,
+    exportarAyuda:
+      opciones.exportarAyuda ??
+      (() => Promise.reject(new Error('La exportación de la Ayuda no está disponible.'))),
     alCambiarEditorSinGuardar: opciones.alCambiarEditorSinGuardar ?? (() => undefined),
     lobo: () => (lobo ??= nucleo.crearLobo(manualEmbebido(), opciones.versionApp ?? '')),
     peticionesLobo,

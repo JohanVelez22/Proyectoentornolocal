@@ -2752,6 +2752,13 @@ export const deExtra: TextosParciales = {
           noDisponible:
             'Nicht verfügbar: Windows hat zu diesem Laufwerk nicht genügend Daten geliefert.',
         },
+        sinAdmin: {
+          titulo: 'Manche Daten sieht nur ein Administrator',
+          texto:
+            'Windows gibt Temperatur, Betriebsstunden und Lesefehler nur an ein Programm mit Administratorrechten weiter. Deshalb erscheinen „Leistung“ und andere Daten als „Nicht verfügbar“. Das ist kein Fehler der Festplatte.',
+          conocido:
+            'Auch ohne diese Rechte bekannt: Modell, Typ, Anschluss, Größe, Partitionen und Gesundheitszustand (oben).',
+        },
         leidoAdmin: 'Daten mit Administratorrechten gelesen.',
         requiereAdminAviso:
           'Einige Daten erfordern Administratorrechte. Sie können sie mit der Schaltfläche oben lesen: Windows fragt erst dann nach Ihrer Erlaubnis.',
@@ -5945,6 +5952,15 @@ export const deExtra: TextosParciales = {
       `Zu „${q}“ gibt es im Handbuch keinen Treffer. Versuchen Sie andere Wörter oder fragen Sie Zen-Pas.`,
     preguntarLobo: 'Zen-Pas fragen',
     soloEspanol: 'Das Handbuch ist vorerst nur auf Spanisch verfügbar.',
+    exportar: {
+      boton: 'Exportieren',
+      capituloPdf: 'Dieses Kapitel als PDF',
+      capituloWord: 'Dieses Kapitel als Word (.docx)',
+      completoPdf: 'Gesamtes Handbuch als PDF',
+      completoWord: 'Gesamtes Handbuch als Word (.docx)',
+      preparando: 'Dokument wird vorbereitet…',
+      hecho: 'Dokument gespeichert',
+    },
     masEnManual: 'Mehr im Handbuch →',
     capituloNoExiste: 'Dieses Kapitel gibt es nicht. Wählen Sie eines aus der Liste.',
     grupoManual: 'Handbuch',
@@ -6174,7 +6190,7 @@ export const deExtra: TextosParciales = {
       'Dieser Chat sieht weder Ihr Programm noch Ihre Projekte oder Dateien: nur das, was Sie hier eingeben, einfügen oder anhängen.',
     vacioTitulo: 'Sprechen Sie über alles, was Sie möchten',
     vacioTexto:
-      'Wählen Sie oben ein Modell und schreiben Sie Ihre Nachricht. Sie können Text einfügen oder mit einem Modell mit Bildverständnis ein Bild anhängen.',
+      'Wählen Sie oben ein Modell und schreiben Sie Ihre Nachricht. Sie können Text einfügen oder ein Dokument anhängen (PDF, Word, Excel, Text oder Code) und, mit einem Modell mit Bildverständnis, ein Bild.',
     sug1: 'Erkläre mir ein Konzept mit einem einfachen Beispiel',
     sug2: 'Hilf mir, eine formelle E-Mail zu schreiben',
     sug3: 'Prüfe und verbessere diesen Text:',

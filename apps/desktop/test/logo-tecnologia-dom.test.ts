@@ -44,7 +44,7 @@ describe('LogoTecnologia en un DOM real', () => {
     const svg = el.querySelector<SVGElement>('svg')!;
     expect(svg.dataset['logo']).toBe('php');
     expect(svg.getAttribute('width')).toBe('16');
-    expect(svg.style.getPropertyValue('--logo-claro')).toBe('#777bb4');
+    expect(svg.style.getPropertyValue('--logo-claro')).toMatch(/^#[0-9a-f]{6}$/);
     expect(svg.style.getPropertyValue('--logo-oscuro')).toMatch(/^#[0-9a-f]{6}$/);
   });
 

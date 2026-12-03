@@ -122,7 +122,12 @@ export const useServicios = defineStore('servicios', () => {
   const instalados = ref<Record<string, string[]>>({});
   const cargado = ref(false);
   /** Preferencias leídas de la configuración (null hasta cargarlas). */
-  const autoIniciar = ref<Partial<Record<IdServicioDatos, boolean>> | null>(null);
+  /**
+   * «Encender al iniciar» por servicio: los de datos (`mysql`), Nginx, Apache y cada rama de PHP
+   * (`php-8.4`). Los puertos web de Nginx se leen aparte (el estado trae solo el HTTP).
+   */
+  const autoIniciar = ref<Record<string, boolean> | null>(null);
+  const puertoHttps = ref<number | null>(null);
   const redLocalFtp = ref<boolean | null>(null);
   let bajas: (() => void)[] = [];
 
@@ -228,6 +233,12 @@ export const useServicios = defineStore('servicios', () => {
     programarPendientes();
   }
 
+  /** Vuelve a pedir el estado de todos (tras cambiar un puerto, que no siempre emite evento). */
+  async function recargarEstados(): Promise<void> {
+    for (const e of await api().servicios.estados()) porId.value[e.id] = e;
+    await cargarPreferencias();
+  }
+
   /** Carga inicial: lo que ya llegó por evento es más nuevo y no se pisa. */
   function hidratar(estados: EstadoServicio[]): void {
     for (const s of estados) if (!porId.value[s.id]) porId.value[s.id] = s;
@@ -264,14 +275,18 @@ export const useServicios = defineStore('servicios', () => {
   /** Lee de la configuración el arranque automático de cada servicio y la red local del FTP. */
   async function cargarPreferencias(): Promise<void> {
     const c = await api().config.leer();
-    autoIniciar.value = Object.fromEntries(
-      IDS_DATOS.map((id) => [id, c.servicios.datos[id].autoIniciar]),
-    );
+    autoIniciar.value = {
+      ...Object.fromEntries(IDS_DATOS.map((id) => [id, c.servicios.datos[id].autoIniciar])),
+      nginx: c.servicios.nginx.autoIniciar,
+      apache: c.servicios.apache.autoIniciar,
+      ...Object.fromEntries(c.servicios.php.autoIniciar.map((r) => [`php-${r}`, true])),
+    };
+    puertoHttps.value = c.https.puerto;
     redLocalFtp.value = c.ftp.redLocal;
   }
 
   /** Cambio optimista: si el núcleo lo rechaza se vuelve al valor anterior y se relanza. */
-  async function cambiarAutoIniciar(id: IdServicioDatos, valor: boolean): Promise<void> {
+  async function cambiarAutoIniciar(id: string, valor: boolean): Promise<void> {
     const antes = autoIniciar.value?.[id] ?? false;
     autoIniciar.value = { ...autoIniciar.value, [id]: valor };
     try {
@@ -315,6 +330,7 @@ export const useServicios = defineStore('servicios', () => {
     instalados,
     cargado,
     autoIniciar,
+    puertoHttps,
     redLocalFtp,
     lista,
     visibles,
@@ -335,6 +351,7 @@ export const useServicios = defineStore('servicios', () => {
     olvidarProgreso,
     cargarInstalados,
     cargarPreferencias,
+    recargarEstados,
     cambiarAutoIniciar,
     cambiarRedLocal,
     iniciar,

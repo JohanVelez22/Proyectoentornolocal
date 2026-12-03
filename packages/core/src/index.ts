@@ -81,6 +81,13 @@ export * from './servicios/nginx';
 export * from './servicios/php';
 export * from './servicios/servicios';
 export * from './servicios/definicion';
+export * from './servicios/puertosWeb';
+export type {
+  CategoriaArranque,
+  ProcesoArranque,
+  ResumenArranque,
+  ServicioArranque,
+} from './arranque/arranque';
 export type { RespaldoDatos, TipoRespaldoDatos } from './servicios/actualizar';
 export { esIdInstancia, parsearInstancia, ID_INSTANCIA } from './servicios/instancias';
 export * from './servicios/datos';

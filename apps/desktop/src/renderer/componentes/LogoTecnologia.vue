@@ -2,8 +2,8 @@
 /**
  * Logo de una tecnología (PHP, MySQL, Node.js…) a partir del id de la app. Es decorativo
  * (`aria-hidden`): el nombre siempre va en texto al lado. El trazo sale de datos constantes
- * (`logosDatos.ts`), nunca de HTML externo. Color de marca si llega a 3:1 con los fondos del tema
- * activo (los 31); si no, el mismo tono ajustado o el del texto. Sin logo conocido se muestra el genérico de código, para no romper la
+ * (`logosDatos.ts`), nunca de HTML externo. Color de marca si llega a 4.5:1 con los fondos del tema
+ * activo (los 31); si no, el mismo tono con la luminosidad ajustada o el del texto. Sin logo conocido se muestra el genérico de código, para no romper la
  * alineación de una lista.
  */
 import { NIcon } from 'naive-ui';

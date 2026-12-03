@@ -116,6 +116,14 @@ export const hi: TextosParciales = {
       'servicios.desconocido': 'अज्ञात सेवा: {id}।',
       'servicios.no_instalado': '{nombre} इंस्टॉल नहीं है। इसे सेवाएँ से इंस्टॉल करें।',
       'servicios.puerto_invalido': 'पोर्ट 1024 और 65535 के बीच की एक संख्या होनी चाहिए।',
+      'servicios.puerto_web_rango': 'पोर्ट 80, 443 या 1024 से 65535 के बीच की संख्या होना चाहिए।',
+      'servicios.puerto_privilegiado':
+        'इस सिस्टम में पोर्ट {puerto} के लिए व्यवस्थापक अनुमति चाहिए और WolfCore Dev उसे नहीं माँगता। {alternativo} का उपयोग करें।',
+      'servicios.puerto_web_repetido': 'HTTP और HTTPS पोर्ट एक जैसे नहीं हो सकते।',
+      'servicios.puerto_reservado_web': 'पोर्ट {puerto} सिस्टम द्वारा आरक्षित है: कोई दूसरा चुनें।',
+      'arranque.servicio_invalido': 'सेवा «{id}» स्वचालित शुरुआत का समर्थन नहीं करती।',
+      'arranque.proceso_no_existe': 'प्रक्रिया «{id}» अब मौजूद नहीं है।',
+      'arranque.grupo_no_existe': 'स्टार्टअप समूह «{id}» अब मौजूद नहीं है।',
       'servicios.puerto_asignado': 'पोर्ट {puerto} पहले से {otro} को आवंटित है।',
       'servicios.puerto_ocupado':
         'पोर्ट {puerto} का उपयोग {nombre} (PID {pid}) द्वारा किया जा रहा है। इसे बंद करें या दूसरा पोर्ट चुनें।',
@@ -1210,6 +1218,29 @@ export const hi: TextosParciales = {
     autoIniciar: 'WolfCore Dev शुरू होने पर चालू करें',
     autoIniciarActivado: (nombre: string) => `WolfCore Dev शुरू होने पर ${nombre} चालू हो जाएगा`,
     autoIniciarDesactivado: (nombre: string) => `WolfCore Dev शुरू होने पर ${nombre} अब चालू नहीं होगा`,
+    puertosWeb: {
+      http: 'HTTP पोर्ट',
+      https: 'HTTPS पोर्ट',
+      resumen: 'HTTP {http} · HTTPS {https}',
+      cambiar: 'पोर्ट बदलें',
+      titulo: '{nombre} के पोर्ट',
+      ayuda: 'हमेशा 127.0.0.1 पर: उन्हें केवल यही कंप्यूटर देख सकता है। 80, 443 और 1024 से 65535 मान्य हैं।',
+      ayudaCambio:
+        'सहेजने पर साइटें (पते और HTTPS) अपडेट हो जाती हैं। यदि {nombre} चालू है, तो वह रीस्टार्ट होता है।',
+      ocupado:
+        'पोर्ट {puerto} का उपयोग {proceso} (PID {pid}) कर रहा है। WolfCore Dev उसे बंद नहीं करता: कोई दूसरा चुनें।',
+      asignado: 'पोर्ट {puerto} का उपयोग WolfCore Dev में पहले से {otro} कर रहा है।',
+      privilegios:
+        'इस सिस्टम में 1024 से नीचे के पोर्ट के लिए व्यवस्थापक अनुमति चाहिए और WolfCore Dev उसे नहीं माँगता।',
+      rango: '80, 443 या 1024 से 65535 के बीच की संख्या उपयोग करें।',
+      reservado: 'सिस्टम ने पोर्ट {puerto} आरक्षित कर रखा है।',
+      repetido: 'HTTP और HTTPS पोर्ट एक जैसे नहीं हो सकते।',
+      usar: '{puerto} का उपयोग करें',
+      guardar: 'सहेजें और लागू करें',
+      hechoNginx: 'Nginx अब HTTP {http} और HTTPS {https} का उपयोग करता है।',
+      hechoApache: 'Apache अब पोर्ट {puerto} का उपयोग करता है।',
+      direcciones: 'साइटें अब पोर्ट के साथ खुलती हैं, जैसे {ejemplo}।',
+    },
     dialogoPuerto: {
       titulo: (nombre: string) => `${nombre} का पोर्ट`,
       etiqueta: 'नया पोर्ट',
@@ -1858,6 +1889,33 @@ export const hi: TextosParciales = {
         : 'सेटिंग्स सहेजी और लागू की गईं।',
     errorAplicar: 'सेटिंग्स सहेजी गईं, लेकिन पूरी तरह लागू नहीं की जा सकीं',
     errorSeccion: (detalle: string) => `यह जानकारी पढ़ी नहीं जा सकी: ${detalle}`,
+    arranque: {
+      titulo: 'स्टार्टअप',
+      descripcion:
+        'चुनें कि WolfCore Dev खोलने या कंप्यूटर चालू करने पर क्या चालू हो। सब कुछ आपके सत्र में चलता है: Windows सेवाओं और व्यवस्थापक अनुमतियों के बिना।',
+      alEncender: 'कंप्यूटर चालू होने पर WolfCore Dev शुरू करें',
+      alEncenderAyuda:
+        'यह आपके साइन इन करने पर खुलता है और आप इसे जब चाहें हटा सकते हैं। यह कोई सेवा इंस्टॉल नहीं करता और व्यवस्थापक अनुमति नहीं माँगता।',
+      simulado: 'यह विकास संस्करण है: बदलाव सिस्टम में सहेजा नहीं जाता।',
+      enBandeja: 'ट्रे में छोटा करके खोलें',
+      enBandejaAyuda: 'कंप्यूटर के साथ खुलने पर यह विंडो नहीं दिखाता: आपके खोलने तक यह घड़ी के पास रहता है।',
+      queSeEnciende: 'WolfCore Dev खुलने पर क्या चालू होता है',
+      orden:
+        'यह इसी क्रम में चालू होता है: डेटाबेस, PHP, Apache, Nginx, प्रोजेक्ट प्रक्रियाएँ और अंत में स्टार्टअप समूह।',
+      datos: 'डेटाबेस और सेवाएँ',
+      php: 'PHP',
+      web: 'वेब सर्वर',
+      procesos: 'प्रोजेक्ट प्रक्रियाएँ',
+      procesosAyuda: 'ये सेवाओं के बाद शुरू होती हैं और केवल तब जब उनका डेटाबेस जवाब दे।',
+      grupo: 'स्टार्टअप समूह',
+      grupoAyuda: 'होम स्क्रीन का एक समूह (जैसे «PHP कार्य») जो सबसे अंत में चालू होता है।',
+      grupoNinguno: 'कोई नहीं',
+      sinServicios: 'अभी कोई सेवा इंस्टॉल नहीं है। उन्हें सेवाएँ से इंस्टॉल करें।',
+      sinProcesos: 'अभी किसी प्रोजेक्ट में प्रक्रियाएँ नहीं हैं।',
+      sinGrupos: 'अभी कोई स्टार्टअप समूह नहीं है। होम में एक बनाएँ।',
+      errorGuardar: 'बदलाव सहेजा नहीं जा सका',
+      procesoDe: '{proceso} · {proyecto}',
+    },
     acerca: 'परिचय',
     avisos: {
       titulo: 'सूचनाएँ',

@@ -2675,6 +2675,13 @@ export const itExtra: TextosParciales = {
           bien: 'Buono: stato Healthy e nessuna delle condizioni precedenti.',
           noDisponible: 'Non disponibile: Windows non ha fornito dati sufficienti su quel disco.',
         },
+        sinAdmin: {
+          titulo: 'Alcuni dati li vede solo un amministratore',
+          texto:
+            'Windows fornisce temperatura, ore di utilizzo ed errori di lettura soltanto a un programma con permessi di amministratore. Per questo «Prestazioni» e altri dati risultano «Non disponibile». Non è un guasto del disco.',
+          conocido:
+            'Anche senza questi permessi si conoscono: modello, tipo, connessione, dimensione, partizioni e stato di salute (sopra).',
+        },
         leidoAdmin: 'Dati letti con permessi di amministratore.',
         requiereAdminAviso:
           'Alcuni dati richiedono permessi di amministratore. Può leggerli con il pulsante qui sopra: Windows chiederà il suo permesso solo allora.',
@@ -5828,6 +5835,15 @@ export const itExtra: TextosParciales = {
       `Non abbiamo trovato «${q}» nel manuale. Provi con altre parole o chieda a Zen-Pas.`,
     preguntarLobo: 'Chiedi a Zen-Pas',
     soloEspanol: 'Per ora il manuale è disponibile solo in spagnolo.',
+    exportar: {
+      boton: 'Esporta',
+      capituloPdf: 'Questo capitolo in PDF',
+      capituloWord: 'Questo capitolo in Word (.docx)',
+      completoPdf: 'Manuale completo in PDF',
+      completoWord: 'Manuale completo in Word (.docx)',
+      preparando: 'Preparazione del documento…',
+      hecho: 'Documento salvato',
+    },
     masEnManual: 'Altro nel manuale →',
     capituloNoExiste: 'Quel capitolo non esiste. Ne scelga uno dall’elenco.',
     grupoManual: 'Manuale',
@@ -6051,7 +6067,7 @@ export const itExtra: TextosParciales = {
       'Questa chat non vede il programma, i progetti né i file: solo ciò che scrive, incolla o allega qui.',
     vacioTitulo: 'Parli di ciò che vuole',
     vacioTexto:
-      'Scelga un modello qui sopra e scriva il suo messaggio. Può incollare testo o, con un modello con visione, allegare un’immagine.',
+      'Scelga un modello qui sopra e scriva il suo messaggio. Può incollare testo o allegare un documento (PDF, Word, Excel, testo o codice) e, con un modello con visione, un’immagine.',
     sug1: 'Mi spieghi un concetto con un esempio semplice',
     sug2: 'Mi aiuti a scrivere un’email formale',
     sug3: 'Rivedi e migliora questo testo:',

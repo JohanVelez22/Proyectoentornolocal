@@ -69,6 +69,7 @@ const discos = computed(() =>
     motivos: d.motivos.map((m) => textoMotivo(d, m, t)),
     conservado: textoDatoConservado(d, t, fechaCorta),
     respaldo: pideRespaldo(d),
+    pideAdmin: !resultado.value?.conAdmin && d.motivoSinContadores === 'admin',
     ficha: fichaDeDisco(d, resultado.value?.prediccion ?? 'no_disponible', t),
     ...resumirFilas(d),
   })),
@@ -305,7 +306,31 @@ onMounted(() => void cargar());
           </NCollapse>
           <p class="herr-tenue">{{ t.ficha.estimacion }}</p>
         </div>
-        <p v-if="x.sinContadores" class="herr-tenue sin-contadores" data-testid="sin-contadores">
+        <div v-if="x.pideAdmin" class="aviso-admin" role="note" data-testid="disco-sin-admin">
+          <div class="aviso-admin-texto">
+            <strong>{{ t.sinAdmin.titulo }}</strong>
+            <p>{{ t.sinAdmin.texto }}</p>
+            <p class="herr-tenue">{{ t.sinAdmin.conocido }}</p>
+          </div>
+          <NButton
+            type="primary"
+            size="medium"
+            :loading="ocupado('discosAdmin')"
+            :disabled="ocupado('discos')"
+            data-testid="disco-leer-admin"
+            @click="leerAdmin"
+          >
+            <template #icon
+              ><NIcon><ShieldCheckmark /></NIcon
+            ></template>
+            {{ t.leerAdmin }}
+          </NButton>
+        </div>
+        <p
+          v-else-if="x.sinContadores"
+          class="herr-tenue sin-contadores"
+          data-testid="sin-contadores"
+        >
           {{ x.sinContadores }}
         </p>
       </li>
@@ -409,6 +434,29 @@ onMounted(() => void cargar());
 }
 .sin-contadores {
   font-style: italic;
+}
+.aviso-admin {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--wc-esp-3) var(--wc-esp-4);
+  flex-wrap: wrap;
+  padding: var(--wc-esp-3) var(--wc-esp-4);
+  border: 1px solid var(--wc-borde);
+  border-left: 4px solid var(--acento);
+  border-radius: var(--wc-radio-md);
+  background: var(--wc-superficie-hundida);
+}
+.aviso-admin-texto {
+  flex: 1 1 320px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 13px;
+}
+.aviso-admin-texto p {
+  margin: 0;
 }
 .criterios {
   margin-top: 4px;

@@ -6,6 +6,7 @@ import { describe, expect, it } from 'vitest';
 import { TIPOS_RUNTIME } from '../../../packages/core/src/runtimes/runtimes';
 import catalogo from '../../../packages/core/src/catalogo/catalogo.json';
 import { contraste } from '../src/renderer/tema';
+import { aHsl } from '../src/renderer/utilidades/colores';
 import { INSTALABLES_CATALOGO } from '../src/renderer/stores/servicios';
 import { SERVICIOS_CON_VERSIONES } from '../src/renderer/stores/versiones';
 import { LOGOS, VERSION_SIMPLE_ICONS, type ClaveLogo } from '../src/renderer/utilidades/logosDatos';
@@ -147,7 +148,7 @@ describe('Logos de tecnologías: contraste en tema claro y oscuro', () => {
   });
 
   it.each(Object.keys(LOGOS))(
-    '«%s» llega a 3:1 en los dos temas (marca o color del texto)',
+    '«%s» llega a 4.5:1 en los dos temas (marca o color del texto)',
     (clave) => {
       const l = logoDeClave(clave as ClaveLogo);
       expect(l?.tipo).toBe('marca');
@@ -173,8 +174,8 @@ describe('Logos de tecnologías: contraste en tema claro y oscuro', () => {
     const node = logoDe('node');
     expect(node?.tipo === 'marca' && node.claro).toMatch(/^#[0-9a-f]{6}$/);
     expect(node?.tipo === 'marca' && node.claro).not.toBe('#5fa04e');
-    // PostgreSQL conserva su color de marca exacto donde contrasta.
-    expect(colorLogo('#4169e1', 'claro')).toBe('#4169e1');
+    // Un color de marca que ya contrasta se conserva exacto.
+    expect(colorLogo('#1d4ed8', 'claro')).toBe('#1d4ed8');
     expect(colorLogo('#ffffff', 'claro')).toBeNull();
   });
 });
@@ -187,36 +188,78 @@ describe('Logos de tecnologías: contraste en los 31 temas', () => {
     expect(temasConNombre).toHaveLength(29);
   });
 
-  it.each(temasConNombre)('con «%s» cada logo llega a 3:1 con todos los fondos del tema', (id) => {
-    const r = resolverTema(id);
-    const fondos = fondosLogoDe(r);
-    // Las superficies, el degradado y los campos están entre los fondos.
-    for (const f of [
-      r.pagina,
-      r.lateral,
-      r.tarjeta,
-      r.elevada,
-      r.hundida,
-      ...(r.degradado ?? []),
-    ]) {
-      expect(fondos).toContain(f);
-    }
-    for (const [clave, l] of Object.entries(LOGOS)) {
-      const color = colorLogoEnTema(l.hex, r);
-      for (const f of fondos) {
-        expect(contraste(color, f), `${id} ${clave} ${color} sobre ${f}`).toBeGreaterThanOrEqual(
-          CONTRASTE_MINIMO_LOGO,
-        );
+  it.each(temasConNombre)(
+    'con «%s» cada logo llega a 4.5:1 (o al contraste del propio texto del tema) con todos los fondos',
+    (id) => {
+      const r = resolverTema(id);
+      const fondos = fondosLogoDe(r);
+      // Las superficies, el degradado y los campos están entre los fondos.
+      for (const f of [
+        r.pagina,
+        r.lateral,
+        r.tarjeta,
+        r.elevada,
+        r.hundida,
+        ...(r.degradado ?? []),
+      ]) {
+        expect(fondos).toContain(f);
       }
-    }
-  });
+      // Un tema con el texto apagado (Solarized, Everforest) no da más contraste que el suyo.
+      const objetivo = Math.min(
+        CONTRASTE_MINIMO_LOGO,
+        Math.min(...fondos.map((f) => contraste(r.texto, f))),
+      );
+      for (const [clave, l] of Object.entries(LOGOS)) {
+        const color = colorLogoEnTema(l.hex, r);
+        for (const f of fondos) {
+          expect(contraste(color, f), `${id} ${clave} ${color} sobre ${f}`).toBeGreaterThanOrEqual(
+            objetivo,
+          );
+        }
+      }
+    },
+  );
 
-  it('un color de marca que ya contrasta se conserva tal cual (PostgreSQL en Primer claro)', () => {
-    expect(colorLogoEnTema('#4169e1', resolverTema('primer-claro'))).toBe('#4169e1');
+  it('un color de marca que ya contrasta se conserva tal cual (un azul en Primer claro)', () => {
+    expect(colorLogoEnTema('#1d4ed8', resolverTema('primer-claro'))).toBe('#1d4ed8');
   });
 
   it('un logo negro en un tema oscuro con nombre va en el color del texto (Rust en Dracula)', () => {
     const r = resolverTema('dracula');
     expect(colorLogoEnTema(LOGOS.rust.hex, r)).toBe(r.texto);
+  });
+});
+
+describe('Logos de tecnologías: el ajuste conserva el tono de la marca (P4)', () => {
+  const tono = (hex: string): number => aHsl(hex)[0];
+  const diferencia = (a: number, b: number): number =>
+    Math.min(Math.abs(a - b), 360 - Math.abs(a - b));
+
+  it('en los temas oscuros los logos con color siguen siendo de su color, no grises', () => {
+    for (const id of TODOS_LOS_TEMAS.filter((t) => t !== 'claro' && t !== 'oscuro')) {
+      const r = resolverTema(id);
+      for (const clave of ['node', 'redis', 'mongodb', 'docker', 'laravel'] as const) {
+        const hex = LOGOS[clave].hex;
+        const c = colorLogoEnTema(hex, r);
+        expect(c, `${id} ${clave}`).not.toBe(r.texto);
+        expect(diferencia(tono(c), tono(hex)), `${id} ${clave} ${c}`).toBeLessThan(15);
+      }
+    }
+  });
+
+  it('solo los logos grises o negros caen al color del texto del tema', () => {
+    const gris = (hex: string): boolean => {
+      const n = Number.parseInt(hex.slice(1), 16);
+      const c = [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+      return Math.max(...c) - Math.min(...c) < 24;
+    };
+    for (const id of TODOS_LOS_TEMAS.filter((t) => t !== 'claro' && t !== 'oscuro')) {
+      const r = resolverTema(id);
+      for (const [clave, l] of Object.entries(LOGOS)) {
+        if (colorLogoEnTema(l.hex, r) === r.texto) {
+          expect(gris(l.hex), `${id} ${clave}`).toBe(true);
+        }
+      }
+    }
   });
 });

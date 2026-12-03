@@ -155,6 +155,59 @@ describe('Entorno del sistema sin la salud de los discos', () => {
     );
   });
 
+  it('sin permisos de administrador, cada disco explica por qué faltan datos y ofrece el botón allí mismo (P4)', async () => {
+    const disco = {
+      clave: 'd0',
+      numero: 0,
+      modelo: 'Disco de ejemplo',
+      medio: 'ssd',
+      bus: 'nvme',
+      tamanoBytes: 1_000_204_886_016,
+      salud: 'healthy',
+      operacional: ['OK'],
+      contadores: null,
+      motivoSinContadores: 'admin',
+      prediccionFallo: null,
+      unidades: ['C:'],
+      veredicto: 'bien',
+      motivos: [],
+      contieneDatos: false,
+      contieneProyectos: false,
+    };
+    const leido = {
+      discos: [{ ...disco, motivoSinContadores: null }],
+      prediccion: 'ok',
+      conAdmin: true,
+      leidoEn: '2026-11-30T12:00:00.000Z',
+    };
+    const api = {
+      herramientas: {
+        saludDiscos: vi.fn(async () => ({
+          discos: [disco],
+          prediccion: 'ok',
+          conAdmin: false,
+          leidoEn: '2026-11-30T12:00:00.000Z',
+        })),
+        saludDiscosAdmin: vi.fn(async () => leido),
+        eventosDisco: vi.fn(async () => []),
+        formatoUnidades: vi.fn(async () => []),
+      },
+    };
+    const el = montar(SaludDiscos, api);
+    await vi.waitFor(() =>
+      expect(el.querySelector('[data-testid="disco-sin-admin"]')).not.toBeNull(),
+    );
+    const t = diccionarios.es.herramientas.entorno.discos;
+    const aviso = el.querySelector('[data-testid="disco-sin-admin"]')!;
+    expect(aviso.textContent).toContain(t.sinAdmin.texto);
+    expect(aviso.textContent).toContain(t.sinAdmin.conocido);
+    // Lo que sí se sabe sin administrador sigue a la vista.
+    expect(el.querySelector('[data-testid="disco-unidades"]')).not.toBeNull();
+    (aviso.querySelector('[data-testid="disco-leer-admin"]') as HTMLElement).click();
+    await vi.waitFor(() => expect(api.herramientas.saludDiscosAdmin).toHaveBeenCalledTimes(1));
+    await vi.waitFor(() => expect(el.querySelector('[data-testid="disco-sin-admin"]')).toBeNull());
+  });
+
   it('si el formato no se puede leer, no se muestra (y la salud sale igual)', async () => {
     const api = {
       herramientas: {

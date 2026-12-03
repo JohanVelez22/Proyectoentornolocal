@@ -119,6 +119,15 @@ export const nl: TextosParciales = {
       'servicios.desconocido': 'Onbekende dienst: {id}.',
       'servicios.no_instalado': '{nombre} is niet geïnstalleerd. Installeer deze via Diensten.',
       'servicios.puerto_invalido': 'De poort moet een getal tussen 1024 en 65535 zijn.',
+      'servicios.puerto_web_rango': 'De poort moet 80, 443 of een getal tussen 1024 en 65535 zijn.',
+      'servicios.puerto_privilegiado':
+        'Poort {puerto} vraagt op dit systeem beheerdersrechten en WolfCore Dev vraagt die niet aan. Gebruik {alternativo}.',
+      'servicios.puerto_web_repetido': 'De HTTP- en de HTTPS-poort mogen niet gelijk zijn.',
+      'servicios.puerto_reservado_web':
+        'Poort {puerto} is gereserveerd door het systeem: kies een andere.',
+      'arranque.servicio_invalido': 'De service „{id}” ondersteunt automatisch starten niet.',
+      'arranque.proceso_no_existe': 'Het proces „{id}” bestaat niet meer.',
+      'arranque.grupo_no_existe': 'De startgroep „{id}” bestaat niet meer.',
       'servicios.puerto_asignado': 'Poort {puerto} is al toegewezen aan {otro}.',
       'servicios.puerto_ocupado':
         'Poort {puerto} wordt gebruikt door {nombre} (PID {pid}). Sluit dit proces af of kies een andere poort.',
@@ -1318,6 +1327,30 @@ export const nl: TextosParciales = {
       `${nombre} wordt gestart bij het opstarten van WolfCore Dev`,
     autoIniciarDesactivado: (nombre: string) =>
       `${nombre} wordt niet meer gestart bij het opstarten van WolfCore Dev`,
+    puertosWeb: {
+      http: 'HTTP-poort',
+      https: 'HTTPS-poort',
+      resumen: 'HTTP {http} · HTTPS {https}',
+      cambiar: 'Poorten wijzigen',
+      titulo: 'Poorten van {nombre}',
+      ayuda:
+        'Altijd op 127.0.0.1: alleen deze computer ziet ze. 80, 443 en 1024 tot 65535 zijn toegestaan.',
+      ayudaCambio:
+        'Bij het opslaan worden de sites bijgewerkt (adressen en HTTPS). Als {nombre} aan staat, herstart het.',
+      ocupado:
+        'Poort {puerto} wordt gebruikt door {proceso} (PID {pid}). WolfCore Dev sluit het niet af: kies een andere.',
+      asignado: 'Poort {puerto} wordt in WolfCore Dev al gebruikt door {otro}.',
+      privilegios:
+        'Poorten onder 1024 vragen op dit systeem beheerdersrechten en WolfCore Dev vraagt die niet aan.',
+      rango: 'Gebruik 80, 443 of een getal tussen 1024 en 65535.',
+      reservado: 'Het systeem heeft poort {puerto} gereserveerd.',
+      repetido: 'De HTTP- en de HTTPS-poort mogen niet gelijk zijn.',
+      usar: '{puerto} gebruiken',
+      guardar: 'Opslaan en toepassen',
+      hechoNginx: 'Nginx gebruikt nu HTTP {http} en HTTPS {https}.',
+      hechoApache: 'Apache gebruikt nu poort {puerto}.',
+      direcciones: 'Sites openen nu met de poort, bijvoorbeeld {ejemplo}.',
+    },
     dialogoPuerto: {
       titulo: (nombre: string) => `Poort van ${nombre}`,
       etiqueta: 'Nieuwe poort',
@@ -1980,6 +2013,35 @@ export const nl: TextosParciales = {
         : 'Instellingen opgeslagen en toegepast.',
     errorAplicar: 'Instellingen opgeslagen, maar konden niet volledig worden toegepast',
     errorSeccion: (detalle: string) => `Dit gegeven kon niet worden gelezen: ${detalle}`,
+    arranque: {
+      titulo: 'Opstarten',
+      descripcion:
+        'Kies wat start wanneer je WolfCore Dev opent of de computer aanzet. Alles draait in je sessie: zonder Windows-services en zonder beheerdersrechten.',
+      alEncender: 'WolfCore Dev starten bij het aanzetten van de computer',
+      alEncenderAyuda:
+        'Het opent wanneer je inlogt en je kunt het altijd verwijderen. Het installeert geen service en vraagt geen beheerdersrechten.',
+      simulado: 'Dit is een ontwikkelversie: de wijziging wordt niet in het systeem opgeslagen.',
+      enBandeja: 'Geminimaliseerd in het systeemvak openen',
+      enBandejaAyuda:
+        'Wanneer het met de computer opent, toont het het venster niet: het blijft bij de klok tot je het opent.',
+      queSeEnciende: 'Wat start bij het openen van WolfCore Dev',
+      orden:
+        'Het start in deze volgorde: databases, PHP, Apache, Nginx, projectprocessen en ten slotte de startgroep.',
+      datos: 'Databases en services',
+      php: 'PHP',
+      web: 'Webserver',
+      procesos: 'Projectprocessen',
+      procesosAyuda:
+        'Ze starten na de services en alleen als de database die ze gebruiken antwoordt.',
+      grupo: 'Startgroep',
+      grupoAyuda: 'Een groep uit het startscherm (bijvoorbeeld „PHP-werk”) die als laatste start.',
+      grupoNinguno: 'Geen',
+      sinServicios: 'Nog geen services geïnstalleerd. Installeer ze via Services.',
+      sinProcesos: 'Nog geen project heeft processen.',
+      sinGrupos: 'Er zijn nog geen startgroepen. Maak er een in Start.',
+      errorGuardar: 'De wijziging kon niet worden opgeslagen',
+      procesoDe: '{proceso} · {proyecto}',
+    },
     acerca: 'Over',
     avisos: {
       titulo: 'Meldingen',

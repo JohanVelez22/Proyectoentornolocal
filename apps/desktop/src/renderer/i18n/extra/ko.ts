@@ -2567,6 +2567,12 @@ export const koExtra: TextosParciales = {
           bien: '양호: Healthy 상태이며 위 항목에 해당하지 않는 경우.',
           noDisponible: '사용 불가: Windows가 해당 디스크의 데이터를 충분히 제공하지 않은 경우.',
         },
+        sinAdmin: {
+          titulo: '관리자만 볼 수 있는 데이터가 있습니다',
+          texto:
+            'Windows는 온도, 사용 시간, 읽기 오류를 관리자 권한이 있는 프로그램에만 제공합니다. 그래서 「성능」 등이 「사용할 수 없음」으로 표시됩니다. 디스크 고장이 아닙니다.',
+          conocido: '권한이 없어도 알 수 있는 것: 모델, 종류, 연결 방식, 용량, 파티션, 상태(위).',
+        },
         leidoAdmin: '관리자 권한으로 데이터를 읽었습니다.',
         requiereAdminAviso:
           '일부 데이터는 관리자 권한이 필요합니다. 위 버튼으로 읽을 수 있으며, 그때에만 Windows가 허락을 요청합니다.',
@@ -5601,6 +5607,15 @@ export const koExtra: TextosParciales = {
       `설명서에서 “${q}”을(를) 찾지 못했습니다. 다른 단어로 검색하시거나 Zen-Pas에게 물어보십시오.`,
     preguntarLobo: 'Zen-Pas에게 물어보기',
     soloEspanol: '설명서는 현재 스페인어로만 제공됩니다.',
+    exportar: {
+      boton: '내보내기',
+      capituloPdf: '이 장을 PDF로',
+      capituloWord: '이 장을 Word(.docx)로',
+      completoPdf: '전체 설명서를 PDF로',
+      completoWord: '전체 설명서를 Word(.docx)로',
+      preparando: '문서를 준비하는 중…',
+      hecho: '문서를 저장했습니다',
+    },
     masEnManual: '설명서에서 더 보기 →',
     capituloNoExiste: '해당 장이 없습니다. 목록에서 선택해 주세요.',
     grupoManual: '설명서',
@@ -5823,7 +5838,7 @@ export const koExtra: TextosParciales = {
       '이 채팅은 프로그램, 프로젝트, 파일을 볼 수 없습니다. 여기에 입력하거나 붙여 넣거나 첨부한 내용만 사용합니다.',
     vacioTitulo: '원하는 주제로 대화하세요',
     vacioTexto:
-      '위에서 모델을 선택하고 메시지를 입력하십시오. 텍스트를 붙여 넣거나, 비전 모델이라면 이미지를 첨부할 수 있습니다.',
+      '위에서 모델을 선택하고 메시지를 입력하십시오. 텍스트를 붙여 넣거나 문서(PDF, Word, Excel, 텍스트, 코드)를 첨부할 수 있으며, 비전 모델이라면 이미지도 첨부할 수 있습니다.',
     sug1: '간단한 예시로 개념을 설명해 주세요',
     sug2: '격식 있는 이메일 작성을 도와주세요',
     sug3: '이 글을 검토하고 개선해 주세요:',

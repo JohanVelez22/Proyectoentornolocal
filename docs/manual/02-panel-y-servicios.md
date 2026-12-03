@@ -110,6 +110,7 @@ Quiere subir archivos de hasta 64 MB en su proyecto PHP 8.4 y arrancar cada día
 
 ## Si algo falla
 
+- **Puertos de Nginx y Apache:** en su tarjeta, **Cambiar puertos** permite elegir el puerto HTTP y el HTTPS de Nginx (y el de Apache). Se admiten el 80, el 443 y del 1024 al 65535, siempre en `127.0.0.1`. Mientras escribe, WolfCore Dev comprueba el puerto en el sistema: si lo usa otro programa le dice cuál (nombre y PID) y no lo cierra; si está libre, no avisa de nada. En Linux y macOS los puertos por debajo de 1024 piden permisos de administrador y WolfCore Dev no los pide: propone el 8080 o el 8443. Al guardar se actualizan los sitios (direcciones y HTTPS) y el servicio se reinicia si estaba encendido. PHP no tiene puerto que elegir (el suyo es interno), pero sí **Encender al iniciar** por versión.
 - **Un servicio dice que el puerto está ocupado:** la tarjeta y el aviso muestran qué programa usa ese puerto y su PID (por ejemplo, FlyEnv o IIS). Cierre ese programa o pulse **Cambiar puerto** (o la sugerencia **Usar puerto 3308**, por ejemplo) para mover el servicio de WolfCore Dev.
 - **`php.ini` se rechaza al guardar:** significa que algún valor tiene sintaxis inválida (por ejemplo, `memory_limit = abc`) o una extensión no cargó en la prueba `php -v`. Corrija el valor señalado y vuelva a pulsar **Revisar y guardar**; el archivo anterior no se dañó.
 - **Quiere volver a un `php.ini` anterior:** en **Servicios → PHP**, baje hasta **Copias con fecha** y pulse **Restaurar** en la copia deseada.

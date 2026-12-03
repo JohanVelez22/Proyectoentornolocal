@@ -461,6 +461,18 @@ export const fr: Textos = {
       'servicios.desconocido': 'Service inconnu : {id}.',
       'servicios.no_instalado': '{nombre} n’est pas installé. Installez-le depuis Services.',
       'servicios.puerto_invalido': 'Le port doit être un nombre entre 1024 et 65535.',
+      'servicios.puerto_web_rango':
+        'Le port doit être 80, 443 ou un nombre compris entre 1024 et 65535.',
+      'servicios.puerto_privilegiado':
+        'Le port {puerto} exige des droits d’administrateur sur ce système et WolfCore Dev ne les demande pas. Utilisez le {alternativo}.',
+      'servicios.puerto_web_repetido':
+        'Le port HTTP et le port HTTPS ne peuvent pas être identiques.',
+      'servicios.puerto_reservado_web':
+        'Le port {puerto} est réservé par le système : choisissez-en un autre.',
+      'arranque.servicio_invalido':
+        'Le service « {id} » ne prend pas en charge le démarrage automatique.',
+      'arranque.proceso_no_existe': 'Le processus « {id} » n’existe plus.',
+      'arranque.grupo_no_existe': 'Le groupe de démarrage « {id} » n’existe plus.',
       'servicios.puerto_asignado': 'Le port {puerto} est déjà attribué à {otro}.',
       'servicios.puerto_ocupado':
         'Le port {puerto} est utilisé par {nombre} (PID {pid}). Fermez-le ou choisissez un autre port.',
@@ -2057,6 +2069,30 @@ export const fr: Textos = {
     autoIniciarActivado: (nombre: string) => `${nombre} s’allumera au démarrage de WolfCore Dev`,
     autoIniciarDesactivado: (nombre: string) =>
       `${nombre} ne s’allumera plus au démarrage de WolfCore Dev`,
+    puertosWeb: {
+      http: 'Port HTTP',
+      https: 'Port HTTPS',
+      resumen: 'HTTP {http} · HTTPS {https}',
+      cambiar: 'Changer les ports',
+      titulo: 'Ports de {nombre}',
+      ayuda:
+        'Toujours sur 127.0.0.1 : seul cet ordinateur les voit. Le 80, le 443 et de 1024 à 65535 sont acceptés.',
+      ayudaCambio:
+        'L’enregistrement met à jour les sites (adresses et HTTPS). Si {nombre} est démarré, il redémarre.',
+      ocupado:
+        'Le port {puerto} est utilisé par {proceso} (PID {pid}). WolfCore Dev ne le ferme pas : choisissez-en un autre.',
+      asignado: 'Le port {puerto} est déjà utilisé par {otro} dans WolfCore Dev.',
+      privilegios:
+        'Les ports inférieurs à 1024 exigent des droits d’administrateur sur ce système et WolfCore Dev ne les demande pas.',
+      rango: 'Utilisez 80, 443 ou un nombre entre 1024 et 65535.',
+      reservado: 'Le système a réservé le port {puerto}.',
+      repetido: 'Le port HTTP et le port HTTPS ne peuvent pas être identiques.',
+      usar: 'Utiliser le {puerto}',
+      guardar: 'Enregistrer et appliquer',
+      hechoNginx: 'Nginx utilise maintenant HTTP {http} et HTTPS {https}.',
+      hechoApache: 'Apache utilise maintenant le port {puerto}.',
+      direcciones: 'Les sites s’ouvrent désormais avec le port, par exemple {ejemplo}.',
+    },
     dialogoPuerto: {
       titulo: (nombre: string) => `Port de ${nombre}`,
       etiqueta: 'Nouveau port',
@@ -2945,6 +2981,37 @@ export const fr: Textos = {
         : 'Réglages enregistrés et appliqués.',
     errorAplicar: 'Réglages enregistrés, mais ils n’ont pas pu être entièrement appliqués',
     errorSeccion: (detalle: string) => `Impossible de lire cette donnée : ${detalle}`,
+    arranque: {
+      titulo: 'Démarrage',
+      descripcion:
+        'Choisissez ce qui démarre quand vous ouvrez WolfCore Dev ou allumez l’ordinateur. Tout s’exécute dans votre session : sans services Windows et sans droits d’administrateur.',
+      alEncender: 'Lancer WolfCore Dev au démarrage de l’ordinateur',
+      alEncenderAyuda:
+        'Il s’ouvre quand vous ouvrez votre session et vous pouvez le retirer quand vous voulez. Il n’installe aucun service et ne demande aucun droit d’administrateur.',
+      simulado:
+        'Ceci est une version de développement : le changement n’est pas enregistré dans le système.',
+      enBandeja: 'Ouvrir réduite dans la barre d’état',
+      enBandejaAyuda:
+        'À l’ouverture avec l’ordinateur, la fenêtre ne s’affiche pas : elle reste près de l’horloge jusqu’à ce que vous l’ouvriez.',
+      queSeEnciende: 'Ce qui démarre à l’ouverture de WolfCore Dev',
+      orden:
+        'Dans cet ordre : bases de données, PHP, Apache, Nginx, processus de projet et, à la fin, le groupe de démarrage.',
+      datos: 'Bases de données et services',
+      php: 'PHP',
+      web: 'Serveur web',
+      procesos: 'Processus de projet',
+      procesosAyuda:
+        'Ils démarrent après les services et seulement si la base de données utilisée répond.',
+      grupo: 'Groupe de démarrage',
+      grupoAyuda:
+        'Un groupe de l’écran Accueil (par exemple « Travail PHP ») qui démarre en dernier.',
+      grupoNinguno: 'Aucun',
+      sinServicios: 'Aucun service installé pour l’instant. Installez-les depuis Services.',
+      sinProcesos: 'Aucun projet n’a encore de processus.',
+      sinGrupos: 'Aucun groupe de démarrage pour l’instant. Créez-en un dans Accueil.',
+      errorGuardar: 'Impossible d’enregistrer le changement',
+      procesoDe: '{proceso} · {proyecto}',
+    },
     acerca: 'À propos',
     avisos: {
       titulo: 'Avis',
@@ -6594,6 +6661,13 @@ export const fr: Textos = {
             'Attention : usure de {desgaste} % ou plus, température supérieure au maximum du fabricant (à défaut, {ssd} °C ou plus sur SSD et NVMe, {hdd} °C ou plus sur disque dur) ou erreurs de lecture corrigées en hausse par rapport à la lecture précédente.',
           bien: 'Bon : état Healthy et rien de ce qui précède.',
           noDisponible: 'Indisponible : Windows n’a pas fourni assez de données sur ce disque.',
+        },
+        sinAdmin: {
+          titulo: 'Certaines données ne sont visibles que par un administrateur',
+          texto:
+            'Windows ne fournit la température, les heures de fonctionnement et les erreurs de lecture qu’à un programme disposant des droits d’administrateur. C’est pourquoi « Performances » et d’autres données apparaissent comme « Non disponible ». Ce n’est pas une panne du disque.',
+          conocido:
+            'Sans ces droits, vous voyez tout de même : modèle, type, connexion, taille, partitions et état de santé (ci-dessus).',
         },
         leidoAdmin: 'Données lues avec les droits d’administrateur.',
         requiereAdminAviso:
@@ -11716,6 +11790,15 @@ export const fr: Textos = {
       `Aucun résultat pour « ${q} » dans le manuel. Essayez d’autres mots ou demandez à Zen-Pas.`,
     preguntarLobo: 'Demander à Zen-Pas',
     soloEspanol: 'Pour l’instant, le manuel n’est disponible qu’en espagnol.',
+    exportar: {
+      boton: 'Exporter',
+      capituloPdf: 'Ce chapitre en PDF',
+      capituloWord: 'Ce chapitre en Word (.docx)',
+      completoPdf: 'Manuel complet en PDF',
+      completoWord: 'Manuel complet en Word (.docx)',
+      preparando: 'Préparation du document…',
+      hecho: 'Document enregistré',
+    },
     masEnManual: 'Plus dans le manuel →',
     capituloNoExiste: 'Ce chapitre n’existe pas. Choisissez-en un dans la liste.',
     grupoManual: 'Manuel',
@@ -11838,7 +11921,7 @@ export const fr: Textos = {
       'Ce chat ne voit ni votre programme, ni vos projets, ni vos fichiers : seulement ce que vous saisissez, collez ou joignez ici.',
     vacioTitulo: 'Parlez de ce que vous voulez',
     vacioTexto:
-      'Choisissez un modèle ci-dessus et écrivez votre message. Vous pouvez coller du texte ou, avec un modèle de vision, joindre une image.',
+      'Choisissez un modèle ci-dessus et écrivez votre message. Vous pouvez coller du texte ou joindre un document (PDF, Word, Excel, texte ou code) et, avec un modèle de vision, une image.',
     sug1: 'Explique-moi un concept avec un exemple simple',
     sug2: 'Aide-moi à rédiger un e-mail formel',
     sug3: 'Relis et améliore ce texte :',

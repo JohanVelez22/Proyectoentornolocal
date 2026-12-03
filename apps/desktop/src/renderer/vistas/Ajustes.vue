@@ -39,6 +39,7 @@ import EstadoPunto from '../componentes/EstadoPunto.vue';
 import IndiceAjustes from '../componentes/IndiceAjustes.vue';
 import TituloSeccion from '../componentes/TituloSeccion.vue';
 import SeccionApariencia from '../componentes/SeccionApariencia.vue';
+import SeccionArranque from '../componentes/SeccionArranque.vue';
 import SeccionAvisos from '../componentes/SeccionAvisos.vue';
 import SeccionCaptura from '../componentes/SeccionCaptura.vue';
 import SeccionActualizaciones from '../componentes/SeccionActualizaciones.vue';
@@ -83,6 +84,7 @@ const etiquetas = computed<Record<SeccionAjustes, string>>(() => ({
   avisos: t.avisos.titulo,
   telegram: t.telegram.titulo,
   general: t.general,
+  arranque: t.arranque.titulo,
   servicios: t.servicios,
   https: th.titulo,
   herramientas: tt.titulo,
@@ -520,6 +522,8 @@ async function aplicarPath(activar: boolean): Promise<void> {
           </NForm>
         </NCard>
       </section>
+
+      <SeccionArranque />
 
       <section id="ajustes-servicios" class="seccion-ajustes">
         <NCard size="small" class="tarjeta">

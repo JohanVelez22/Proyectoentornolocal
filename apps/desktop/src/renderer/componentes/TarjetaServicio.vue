@@ -24,6 +24,7 @@ import {
   type DropdownOption,
 } from 'naive-ui';
 import DialogoConexion from './DialogoConexion.vue';
+import DialogoPuertosWeb from './DialogoPuertosWeb.vue';
 import MenuDesplegable from './MenuDesplegable.vue';
 import { computed, h, ref, type Component } from 'vue';
 import { solicitudes } from '../composables/solicitudes';
@@ -87,6 +88,27 @@ const esFtp = computed(() => props.servicio.id === 'ftp');
 /** Servicio propio con puerto, datos y arranque automático (no los externos). */
 const deDatos = computed(() => esServicioDatos(props.servicio.id) && !externo.value);
 const puertoPrincipal = computed(() => props.servicio.puertos[0] ?? null);
+/**
+ * Nginx y Apache (P4): sus puertos HTTP y HTTPS se cambian desde la tarjeta, con comprobación del
+ * puerto real. PHP solo tiene «Encender al iniciar»: su puerto FastCGI es interno y no se muestra.
+ */
+const esNginx = computed(() => props.servicio.id === 'nginx');
+const esApache = computed(() => props.servicio.id === 'apache');
+const esPhp = computed(() => props.servicio.id.startsWith('php-'));
+const deWeb = computed(() => (esNginx.value || esApache.value) && !externo.value);
+/** Servicios con puerto propio editable en la tarjeta (datos, Nginx o Apache). */
+const conPuerto = computed(() => deDatos.value || deWeb.value);
+/** Servicios con «Encender al iniciar» (todos los propios, salvo el FTP integrado y los externos). */
+const conArranque = computed(() => (deDatos.value || deWeb.value || esPhp.value) && !externo.value);
+const dialogoPuertosWeb = ref(false);
+const puertoHttps = computed(() => servicios.puertoHttps ?? 443);
+function abrirPuertos(): void {
+  if (deWeb.value) dialogoPuertosWeb.value = true;
+  else abrirDialogoPuerto();
+}
+function alCambiarPuertosWeb(): void {
+  void servicios.recargarEstados().catch(() => undefined);
+}
 /** «8025 y 1025» (en el idioma activo), no «8025, 1025» partido en dos líneas. */
 const puertosTexto = computed(() => {
   const p = props.servicio.puertos.map(String);
@@ -262,15 +284,11 @@ function elegir(clave: string): void {
 const copiasABorrar = ref<{ n: number; bytes: number } | null>(null);
 
 // ---- Arranque automático ----
-const autoIniciar = computed(() =>
-  esServicioDatos(props.servicio.id)
-    ? (servicios.autoIniciar?.[props.servicio.id] ?? false)
-    : false,
-);
+const autoIniciar = computed(() => servicios.autoIniciar?.[props.servicio.id] ?? false);
 
 function cambiarAutoIniciar(valor: boolean): void {
   const id = props.servicio.id;
-  if (!esServicioDatos(id)) return;
+  if (!conArranque.value) return;
   void ejecutar('auto', () => servicios.cambiarAutoIniciar(id, valor), {
     exito: valor
       ? t.autoIniciarActivado(nombreServicio(props.servicio.nombre))
@@ -358,23 +376,39 @@ function cambiarRedLocal(valor: boolean): void {
     </div>
 
     <p v-if="resumenInstancias" class="instancias">{{ resumenInstancias }}</p>
-    <dl class="datos">
+    <dl v-if="!esPhp" class="datos">
       <div>
-        <dt>{{ servicio.puertos.length > 1 ? t.puertos : t.puerto }}</dt>
+        <dt>
+          {{ esNginx ? t.puertosWeb.http : servicio.puertos.length > 1 ? t.puertos : t.puerto }}
+        </dt>
         <dd class="puerto">
-          <span class="puertos-lista">{{ puertosTexto }}</span>
+          <span class="puertos-lista" data-testid="puertos-servicio">{{
+            esNginx ? (puertoPrincipal ?? 80) : puertosTexto
+          }}</span>
           <NButton
-            v-if="deDatos"
+            v-if="conPuerto"
             text
             size="tiny"
             type="primary"
             class="enlace"
-            :aria-label="t.cambiarPuertoDe(nombreServicio(servicio.nombre))"
+            :aria-label="
+              deWeb
+                ? `${t.puertosWeb.cambiar}: ${nombreServicio(servicio.nombre)}`
+                : t.cambiarPuertoDe(nombreServicio(servicio.nombre))
+            "
             :disabled="tarjetaOcupada"
-            @click="abrirDialogoPuerto"
+            data-testid="cambiar-puerto"
+            @click="abrirPuertos"
           >
-            {{ t.cambiarPuerto }}
+            {{ esNginx ? t.puertosWeb.cambiar : t.cambiarPuerto }}
           </NButton>
+        </dd>
+      </div>
+      <!-- Nginx: el HTTPS en su propia fila, con el mismo alto y alineación que el HTTP. -->
+      <div v-if="esNginx">
+        <dt>{{ t.puertosWeb.https }}</dt>
+        <dd class="puerto">
+          <span class="puertos-lista" data-testid="puerto-https-servicio">{{ puertoHttps }}</span>
         </dd>
       </div>
     </dl>
@@ -410,7 +444,7 @@ function cambiarRedLocal(valor: boolean): void {
       {{ servicio.mensaje === MENSAJE_TERMINADO ? t.terminado : servicio.mensaje }}
     </p>
 
-    <label v-if="deDatos" class="opcion">
+    <label v-if="conArranque" class="opcion" data-testid="auto-iniciar-servicio">
       <NSwitch
         size="small"
         :value="autoIniciar"
@@ -472,6 +506,16 @@ function cambiarRedLocal(valor: boolean): void {
         {{ encendido ? textos.acciones.apagar : textos.acciones.encender }}
       </NButton>
     </footer>
+
+    <DialogoPuertosWeb
+      v-if="deWeb"
+      v-model:show="dialogoPuertosWeb"
+      :servicio="esApache ? 'apache' : 'nginx'"
+      :nombre="nombreServicio(servicio.nombre)"
+      :http="puertoPrincipal ?? (esApache ? 8581 : 80)"
+      :https="esNginx ? puertoHttps : null"
+      @guardado="alCambiarPuertosWeb"
+    />
 
     <NModal
       v-model:show="dialogoPuerto"

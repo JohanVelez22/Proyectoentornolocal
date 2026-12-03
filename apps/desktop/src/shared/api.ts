@@ -297,6 +297,12 @@ import type {
   ProgresoInstalacion,
   ProyectoDetectado,
   ResultadoAjustes,
+  ResultadoPuertosWeb,
+  ResumenArranque,
+  ProcesoArranque,
+  ServicioArranque,
+  ComprobacionPuertoWeb,
+  CampoPuertoWeb,
   ResultadoAplicar,
   ResultadoBaseVector,
   EstadoVectorBases,
@@ -756,6 +762,12 @@ export type {
   ProgresoInstalacion,
   ProyectoDetectado,
   ResultadoAjustes,
+  ResultadoPuertosWeb,
+  ResumenArranque,
+  ProcesoArranque,
+  ServicioArranque,
+  ComprobacionPuertoWeb,
+  CampoPuertoWeb,
   ResultadoAplicar,
   ResultadoBaseVector,
   EstadoVectorBases,
@@ -1004,6 +1016,15 @@ export interface ResultadoGrabadora {
   abierta: boolean;
 }
 
+/** Inicio de WolfCore Dev con el equipo (elemento de inicio del usuario). */
+export interface EstadoArranqueSistema {
+  /** El sistema lo permite (Windows y macOS); en Linux la opción no se muestra. */
+  soportado: boolean;
+  activo: boolean;
+  /** Sin empaquetar (desarrollo): el cambio es de memoria y no escribe nada en el sistema. */
+  simulado: boolean;
+}
+
 export interface ApiSistema {
   /** Abre el selector de carpetas; devuelve null si se cancela. */
   elegirCarpeta(): Promise<string | null>;
@@ -1235,6 +1256,35 @@ export interface ApiEntorno {
     iniciar(id: string): Promise<ResultadoWorkspace[]>;
     detener(id: string): Promise<ResultadoWorkspace[]>;
   };
+  /** Ayuda (P4): exportar el manual a PDF o Word. */
+  ayuda: {
+    /**
+     * Exporta el capítulo o el manual completo con «Guardar como» (null si se cancela). Todo se
+     * genera en el proceso principal, sin red: el PDF con el Chromium aislado del conversor y el
+     * Word con la biblioteca `docx`.
+     */
+    exportar(
+      alcance: { tipo: 'completo' } | { tipo: 'capitulo'; id: string },
+      formato: 'pdf' | 'docx',
+    ): Promise<{ ruta: string } | null>;
+  };
+  /**
+   * Arranque con el equipo (P4): qué se enciende al abrir la app, reunido en un solo lugar, y el
+   * inicio con el sistema. Todo en la sesión del usuario: nada de servicios de Windows ni de UAC.
+   */
+  arranque: {
+    resumen(): Promise<ResumenArranque>;
+    /** Marca (o no) un servicio o una rama de PHP para encenderse al abrir; no lo enciende ahora. */
+    autoIniciarServicio(id: string, valor: boolean): Promise<void>;
+    autoIniciarProceso(sitioId: string, procesoId: string, valor: boolean): Promise<void>;
+    /** Grupo de arranque (workspace) que se enciende al abrir la app; null = ninguno. */
+    fijarGrupo(id: string | null): Promise<void>;
+    /** Estado del inicio con el equipo (lo guarda el sistema). */
+    sistema(): Promise<EstadoArranqueSistema>;
+    fijarSistema(activo: boolean): Promise<EstadoArranqueSistema>;
+    /** «Abrir minimizada en la bandeja»; si el inicio con el equipo está activo, lo reescribe. */
+    fijarAbrirEnBandeja(valor: boolean): Promise<EstadoArranqueSistema>;
+  };
   /**
    * Pruebas por sitio (G5b): el ejecutor se detecta (Pest, artisan test, PHPUnit, npm/pnpm/yarn
    * test, pytest) y nada corre sin `ejecutar` con el comando que se mostró y `confirmado`. Las
@@ -1315,7 +1365,17 @@ export interface ApiEntorno {
     /** `confirmacion` debe ser el id del servicio. */
     borrarDatos(id: IdServicioDatos, confirmacion: string): Promise<void>;
     /** Encender (o no) el servicio al iniciar WolfCore Dev; no lo enciende ahora. */
-    autoIniciar(id: IdServicioDatos, valor: boolean): Promise<void>;
+    autoIniciar(id: string, valor: boolean): Promise<void>;
+    /**
+     * Comprueba un puerto de Nginx (HTTP o HTTPS) o de Apache sin guardar nada: rango, permisos
+     * del sistema, otro servicio de WolfCore Dev y proceso real que lo ocupa (PID y nombre).
+     */
+    comprobarPuertoWeb(campo: CampoPuertoWeb, puerto: number): Promise<ComprobacionPuertoWeb>;
+    /** Cambia los puertos de Nginx (HTTP y/o HTTPS) o el de Apache (`http`); siempre en 127.0.0.1. */
+    cambiarPuertosWeb(
+      servicio: 'nginx' | 'apache',
+      cambios: { http?: number; https?: number },
+    ): Promise<ResultadoPuertosWeb>;
     /** Lo que hará la actualización (tamaño de los datos, espacio libre, volcados). */
     planActualizar(id: IdInstancia): Promise<PlanActualizar>;
     /** Parche de la misma rama con respaldo previo; solo desde `DialogoActualizar`. */
@@ -3595,6 +3655,16 @@ export const RUTAS_IPC = [
   'workspaces.borrar',
   'workspaces.iniciar',
   'workspaces.detener',
+  'ayuda.exportar',
+  'arranque.resumen',
+  'arranque.autoIniciarServicio',
+  'arranque.autoIniciarProceso',
+  'arranque.fijarGrupo',
+  'arranque.sistema',
+  'arranque.fijarSistema',
+  'arranque.fijarAbrirEnBandeja',
+  'servicios.comprobarPuertoWeb',
+  'servicios.cambiarPuertosWeb',
   'servicios.estados',
   'servicios.iniciar',
   'servicios.detener',

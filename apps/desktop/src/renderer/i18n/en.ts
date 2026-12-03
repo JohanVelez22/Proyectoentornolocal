@@ -433,6 +433,15 @@ export const en: Textos = {
       'servicios.desconocido': 'Unknown service: {id}.',
       'servicios.no_instalado': '{nombre} is not installed. Install it from Services.',
       'servicios.puerto_invalido': 'The port must be a number between 1024 and 65535.',
+      'servicios.puerto_web_rango': 'The port must be 80, 443 or a number between 1024 and 65535.',
+      'servicios.puerto_privilegiado':
+        'Port {puerto} needs administrator permissions on this system and WolfCore Dev does not ask for them. Use {alternativo}.',
+      'servicios.puerto_web_repetido': 'The HTTP and HTTPS ports cannot be the same.',
+      'servicios.puerto_reservado_web':
+        'Port {puerto} is reserved by the system: choose another one.',
+      'arranque.servicio_invalido': 'The service “{id}” does not support starting automatically.',
+      'arranque.proceso_no_existe': 'The process “{id}” no longer exists.',
+      'arranque.grupo_no_existe': 'The startup group “{id}” no longer exists.',
       'servicios.puerto_asignado': 'Port {puerto} is already assigned to {otro}.',
       'servicios.puerto_ocupado':
         'Port {puerto} is used by {nombre} (PID {pid}). Close it or choose another port.',
@@ -1947,6 +1956,30 @@ export const en: Textos = {
     autoIniciarActivado: (nombre: string) => `${nombre} will start when WolfCore Dev starts`,
     autoIniciarDesactivado: (nombre: string) =>
       `${nombre} will no longer start when WolfCore Dev starts`,
+    puertosWeb: {
+      http: 'HTTP port',
+      https: 'HTTPS port',
+      resumen: 'HTTP {http} · HTTPS {https}',
+      cambiar: 'Change ports',
+      titulo: 'Ports of {nombre}',
+      ayuda:
+        'Always on 127.0.0.1: only this computer can see them. 80, 443 and 1024 to 65535 are accepted.',
+      ayudaCambio:
+        'Saving updates the sites (addresses and HTTPS). If {nombre} is on, it restarts.',
+      ocupado:
+        'Port {puerto} is being used by {proceso} (PID {pid}). WolfCore Dev does not close it: choose another one.',
+      asignado: 'Port {puerto} is already used by {otro} in WolfCore Dev.',
+      privilegios:
+        'Ports below 1024 need administrator permissions on this system and WolfCore Dev does not ask for them.',
+      rango: 'Use 80, 443 or a number between 1024 and 65535.',
+      reservado: 'The system has reserved port {puerto}.',
+      repetido: 'The HTTP and HTTPS ports cannot be the same.',
+      usar: 'Use {puerto}',
+      guardar: 'Save and apply',
+      hechoNginx: 'Nginx now uses HTTP {http} and HTTPS {https}.',
+      hechoApache: 'Apache now uses port {puerto}.',
+      direcciones: 'Sites now open with the port, for example {ejemplo}.',
+    },
     dialogoPuerto: {
       titulo: (nombre: string) => `${nombre} port`,
       etiqueta: 'New port',
@@ -2819,6 +2852,34 @@ export const en: Textos = {
         : 'Settings saved and applied.',
     errorAplicar: 'Settings saved, but they could not be fully applied',
     errorSeccion: (detalle: string) => `Could not read this value: ${detalle}`,
+    arranque: {
+      titulo: 'Startup',
+      descripcion:
+        'Choose what starts when you open WolfCore Dev or turn on the computer. Everything runs in your session: no Windows services and no administrator permissions.',
+      alEncender: 'Start WolfCore Dev when the computer starts',
+      alEncenderAyuda:
+        'It opens when you sign in and you can remove it whenever you like. It installs no service and asks for no administrator permissions.',
+      simulado: 'This is a development build: the change is not saved in the system.',
+      enBandeja: 'Open minimized in the tray',
+      enBandejaAyuda:
+        'When it opens with the computer it does not show the window: it stays next to the clock until you open it.',
+      queSeEnciende: 'What starts when WolfCore Dev opens',
+      orden:
+        'It starts in this order: databases, PHP, Apache, Nginx, project processes and, last, the startup group.',
+      datos: 'Databases and services',
+      php: 'PHP',
+      web: 'Web server',
+      procesos: 'Project processes',
+      procesosAyuda: 'They start after the services and only if the database they use responds.',
+      grupo: 'Startup group',
+      grupoAyuda: 'A group from the Home screen (for example “PHP work”) that starts last.',
+      grupoNinguno: 'None',
+      sinServicios: 'No services installed yet. Install them from Services.',
+      sinProcesos: 'No project has processes yet.',
+      sinGrupos: 'There are no startup groups yet. Create one in Home.',
+      errorGuardar: 'The change could not be saved',
+      procesoDe: '{proceso} · {proyecto}',
+    },
     acerca: 'About',
     avisos: {
       titulo: 'Notices',
@@ -6375,6 +6436,13 @@ export const en: Textos = {
             'Attention: wear of {desgaste}% or more, a temperature above the manufacturer’s maximum (without it, {ssd} °C or more on SSD and NVMe, {hdd} °C or more on HDD), or corrected read errors that rise compared with the previous reading.',
           bien: 'Good: Healthy state and none of the above.',
           noDisponible: 'Not available: Windows gave too little data about that disk.',
+        },
+        sinAdmin: {
+          titulo: 'Some data is only visible to an administrator',
+          texto:
+            'Windows gives temperature, power-on hours and read errors only to a program with administrator permissions. That is why “Performance” and other data show as “Not available”. It is not a disk fault.',
+          conocido:
+            'Without those permissions you can still see: model, type, connection, size, partitions and health status (above).',
         },
         leidoAdmin: 'Data read with administrator permissions.',
         requiereAdminAviso:
@@ -11380,6 +11448,15 @@ export const en: Textos = {
       `We found nothing for “${q}” in the manual. Try other words or ask Zen-Pas.`,
     preguntarLobo: 'Ask Zen-Pas',
     soloEspanol: 'The manual is only available in Spanish for now.',
+    exportar: {
+      boton: 'Export',
+      capituloPdf: 'This chapter as PDF',
+      capituloWord: 'This chapter as Word (.docx)',
+      completoPdf: 'Full manual as PDF',
+      completoWord: 'Full manual as Word (.docx)',
+      preparando: 'Preparing the document…',
+      hecho: 'Document saved',
+    },
     masEnManual: 'More in the manual →',
     capituloNoExiste: 'That chapter does not exist. Choose one from the list.',
     grupoManual: 'Manual',
@@ -11499,7 +11576,7 @@ export const en: Textos = {
       'This chat cannot see your program, projects or files: only what you type, paste or attach here.',
     vacioTitulo: 'Talk about anything',
     vacioTexto:
-      'Choose a model above and write your message. You can paste text or, with a vision model, attach an image.',
+      'Choose a model above and write your message. You can paste text or attach a document (PDF, Word, Excel, text or code) and, with a vision model, an image.',
     sug1: 'Explain a concept with a simple example',
     sug2: 'Help me write a formal email',
     sug3: 'Review and improve this text:',
