@@ -1295,6 +1295,12 @@ export class Nucleo {
         const c = await this.servicios.datos.credenciales('meilisearch');
         return { puerto: m.puerto, clave: c.clave };
       },
+      // «Conectar a Redis»: solo el puerto (el Redis de WolfCore Dev no tiene clave).
+      redis: async () => {
+        const r = (await this.config.leer()).servicios.datos.redis;
+        if (r.version === null && !Object.keys(r.instancias ?? {}).length) return null;
+        return { puerto: r.puerto };
+      },
     });
     this.workspaces = new Workspaces({
       leerConfig: () => this.config.leer(),

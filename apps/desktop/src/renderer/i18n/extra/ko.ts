@@ -583,6 +583,7 @@ export const koExtra: TextosParciales = {
       'reverb.sin_activar': '먼저 프로젝트에서 Reverb를 켜십시오.',
       'env.meilisearch_no_disponible':
         'Meilisearch가 설치되어 있지 않습니다. 서비스에서 설치하십시오.',
+      'env.redis_no_disponible': 'Redis가 설치되어 있지 않습니다. 서비스에서 설치하십시오.',
       'bd.lentas_confirmar':
         '느린 쿼리 로그를 변경하면 서버 전체에 영향을 주므로 확인이 필요합니다. 아무것도 변경되지 않았습니다.',
       'bd.lentas_umbral_invalido': '시간은 0.1초에서 60초 사이여야 합니다.',
@@ -1150,7 +1151,15 @@ export const koExtra: TextosParciales = {
       comprobando: 'GitHub 연결을 확인하는 중…',
     },
     asistente: { ruby: 'Ruby', maven: 'Maven', gradle: 'Gradle' },
-    tarjeta: { verEnBases: '데이터베이스에서 보기' },
+    tarjeta: {
+      verEnBases: '데이터베이스에서 보기',
+      conectarRedis: 'Redis에 연결',
+      redisYaConectado: (url: string) => `.env가 이미 ${url}을(를) 사용합니다.`,
+      redisDistintaTitulo: 'REDIS_URL에 이미 다른 값이 있습니다',
+      redisDistintaTexto: (url: string) =>
+        `같은 줄에서 ${url}(으)로 바뀝니다. 먼저 미리 보기가 표시되고 .env 사본이 저장됩니다.`,
+      redisDistintaConfirmar: '변경 확인',
+    },
   },
   panel: {
     actividadDisco: {
@@ -5508,7 +5517,11 @@ export const koExtra: TextosParciales = {
       },
       go: {
         nombre: 'Go',
-        descripcion: 'Go · go mod init',
+        descripcion: 'Go · net/http',
+      },
+      rust: {
+        nombre: 'Rust',
+        descripcion: 'Rust · Axum 0.8',
       },
       flask: {
         nombre: 'Flask',
@@ -5524,7 +5537,7 @@ export const koExtra: TextosParciales = {
       },
       express: {
         nombre: 'Express',
-        descripcion: 'Node · express-generator',
+        descripcion: 'Node · Express 5',
       },
       nuxt: {
         nombre: 'Nuxt',
@@ -5532,7 +5545,7 @@ export const koExtra: TextosParciales = {
       },
       next: {
         nombre: 'Next.js',
-        descripcion: 'Node · create-next-app',
+        descripcion: 'Node · Next.js 16',
       },
       astro: {
         nombre: 'Astro',
@@ -6220,6 +6233,8 @@ export const koExtra: TextosParciales = {
         wordpress: 'WordPress',
         node: 'Node / JS',
         python: 'Python',
+        go: 'Go',
+        rust: 'Rust',
         personalizado: '사용자 지정',
       },
       lenguajes: '언어 및 도구',
@@ -6230,6 +6245,8 @@ export const koExtra: TextosParciales = {
         composer: 'PHP 패키지',
         node: 'JavaScript 및 TypeScript',
         python: '스크립트, Django, FastAPI',
+        go: 'Go 서버와 도구',
+        rust: 'Rust로 빠르고 안전한 서버',
         mailpit: '테스트용 이메일',
         redis: '캐시와 큐',
       },

@@ -618,6 +618,7 @@ export const nlExtra: TextosParciales = {
       'reverb.sin_activar': 'Schakel Reverb eerst in bij het project.',
       'env.meilisearch_no_disponible':
         'Meilisearch is niet geïnstalleerd: installeer het bij Diensten.',
+      'env.redis_no_disponible': 'Redis is niet geïnstalleerd: installeer het bij Diensten.',
       'bd.lentas_confirmar':
         'Het loggen van trage queries wijzigen heeft invloed op de hele server: het moet worden bevestigd. Er is niets gewijzigd.',
       'bd.lentas_umbral_invalido': 'De tijd moet tussen 0,1 en 60 seconden liggen.',
@@ -1239,6 +1240,12 @@ export const nlExtra: TextosParciales = {
     },
     tarjeta: {
       verEnBases: 'Bekijken in Databases',
+      conectarRedis: 'Verbinden met Redis',
+      redisYaConectado: (url: string) => `De .env gebruikt al ${url}.`,
+      redisDistintaTitulo: 'REDIS_URL heeft al een andere waarde',
+      redisDistintaTexto: (url: string) =>
+        `Deze wordt op dezelfde regel vervangen door ${url}. U ziet eerst het voorbeeld en er wordt een kopie van de .env bewaard.`,
+      redisDistintaConfirmar: 'Wijziging bekijken',
     },
   },
   panel: {
@@ -5775,7 +5782,11 @@ export const nlExtra: TextosParciales = {
       },
       go: {
         nombre: 'Go',
-        descripcion: 'Go · go mod init',
+        descripcion: 'Go · net/http',
+      },
+      rust: {
+        nombre: 'Rust',
+        descripcion: 'Rust · Axum 0.8',
       },
       flask: {
         nombre: 'Flask',
@@ -5791,7 +5802,7 @@ export const nlExtra: TextosParciales = {
       },
       express: {
         nombre: 'Express',
-        descripcion: 'Node · express-generator',
+        descripcion: 'Node · Express 5',
       },
       nuxt: {
         nombre: 'Nuxt',
@@ -5799,7 +5810,7 @@ export const nlExtra: TextosParciales = {
       },
       next: {
         nombre: 'Next.js',
-        descripcion: 'Node · create-next-app',
+        descripcion: 'Node · Next.js 16',
       },
       astro: {
         nombre: 'Astro',
@@ -6506,6 +6517,8 @@ export const nlExtra: TextosParciales = {
         wordpress: 'WordPress',
         node: 'Node / JS',
         python: 'Python',
+        go: 'Go',
+        rust: 'Rust',
         personalizado: 'Eigen keuze',
       },
       lenguajes: 'Talen en hulpmiddelen',
@@ -6516,6 +6529,8 @@ export const nlExtra: TextosParciales = {
         composer: 'PHP-pakketten',
         node: 'JavaScript en TypeScript',
         python: 'Scripts, Django en FastAPI',
+        go: 'Servers en tools in Go',
+        rust: 'Snelle, veilige servers in Rust',
         mailpit: 'Test-e-mail',
         redis: 'Cache en wachtrijen',
       },

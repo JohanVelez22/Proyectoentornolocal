@@ -1197,6 +1197,7 @@ describe('registrarIpc', () => {
         'env.vistaPrevia',
         'env.guardar',
         'env.copias',
+        'env.propuestaRedis',
         'env.restaurarCopia',
         'env.usarUsuarioPropio',
         'errores.lista',

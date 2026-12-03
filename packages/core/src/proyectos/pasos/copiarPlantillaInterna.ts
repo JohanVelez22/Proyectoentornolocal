@@ -1,11 +1,14 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { archivosEstatico } from '../generadores/plantillas/estatico';
+import { archivosExpress } from '../generadores/plantillas/express';
 import { archivosFastapi } from '../generadores/plantillas/fastapi';
 import { archivosFlask } from '../generadores/plantillas/flask';
 import { archivosGo } from '../generadores/plantillas/go';
+import { archivosNext } from '../generadores/plantillas/next';
 import { archivosNode } from '../generadores/plantillas/node';
 import { archivosPhp } from '../generadores/plantillas/php';
+import { archivosRust } from '../generadores/plantillas/rust';
 import type { ImplementacionPaso } from '../pasos';
 import { motorDe } from '../../bd/basesDeDatos';
 import { argsDe, comprobarSenal, objetivoDe, type DepsPasos } from './comun';
@@ -14,7 +17,8 @@ import { argsDe, comprobarSenal, objetivoDe, type DepsPasos } from './comun';
 const NOMBRE = /^[a-z0-9][a-z0-9-]{0,39}$/;
 
 /**
- * Copia los archivos de una plantilla interna (`fastapi`, `estatico`, `flask`, `go`, `php` o `node`) a la carpeta del proyecto.
+ * Copia los archivos de una plantilla interna (`fastapi`, `estatico`, `flask`, `go`,
+ * `rust`, `express`, `next`, `php` o `node`) a la carpeta del proyecto.
  * Nunca sobrescribe: un archivo que ya existe se deja como está y se avisa.
  */
 export function pasoCopiarPlantillaInterna(d: DepsPasos): ImplementacionPaso {
@@ -44,6 +48,15 @@ export function pasoCopiarPlantillaInterna(d: DepsPasos): ImplementacionPaso {
         break;
       case 'go':
         archivos = archivosGo({ nombre });
+        break;
+      case 'rust':
+        archivos = archivosRust({ nombre });
+        break;
+      case 'express':
+        archivos = archivosExpress({ nombre });
+        break;
+      case 'next':
+        archivos = archivosNext({ nombre });
         break;
       case 'php':
         archivos = archivosPhp({ nombre });

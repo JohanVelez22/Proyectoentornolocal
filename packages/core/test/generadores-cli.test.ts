@@ -11,8 +11,11 @@ import {
   esPlantillaCli,
   type DefPlantillaCli,
 } from '../src/proyectos/generadores/cli';
+import { archivosExpress } from '../src/proyectos/generadores/plantillas/express';
 import { archivosGo } from '../src/proyectos/generadores/plantillas/go';
+import { archivosNext } from '../src/proyectos/generadores/plantillas/next';
 import { archivosNode } from '../src/proyectos/generadores/plantillas/node';
+import { archivosRust } from '../src/proyectos/generadores/plantillas/rust';
 import { PASOS_SOLO_GENERADOR, TIPOS_PASO, type PasoReceta } from '../src/proyectos/config';
 import {
   pasoGenerarConComando,
@@ -34,12 +37,22 @@ const pedido = (tipo: string, nombre = 'mi-app') =>
   }) as never;
 
 describe('plantillas con el comando oficial (G2e)', () => {
-  it('están las 14 plantillas pedidas, repartidas en Frontend y Backend', () => {
+  it('están las plantillas pedidas, repartidas en Frontend y Backend', () => {
     const f = IDS_PLANTILLA_CLI.filter((i) => PLANTILLAS_CLI[i].categoria === 'frontend');
     const b = IDS_PLANTILLA_CLI.filter((i) => PLANTILLAS_CLI[i].categoria === 'backend');
     expect(f).toEqual(['react', 'vue', 'svelte', 'angular', 'astro', 'next', 'nuxt']);
     // `node` (asistente de primeros pasos) es un servidor mínimo propio, sin comandos.
-    expect(b).toEqual(['express', 'nest', 'django', 'flask', 'go', 'dotnet', 'rails', 'node']);
+    expect(b).toEqual([
+      'express',
+      'nest',
+      'django',
+      'flask',
+      'go',
+      'rust',
+      'dotnet',
+      'rails',
+      'node',
+    ]);
     for (const id of IDS_PLANTILLA_CLI) expect(TIPOS_GENERADOR).toContain(id);
   });
 
@@ -50,13 +63,15 @@ describe('plantillas con el comando oficial (G2e)', () => {
       svelte: 'sv@latest create',
       angular: '@angular/cli@latest new',
       astro: 'create astro@latest',
-      next: 'create-next-app@latest',
+      // Plantillas propias con versiones exactas: no ejecutan ningún comando al generar.
+      next: '',
       nuxt: 'nuxi@latest init',
-      express: 'express-generator',
+      express: '',
       nest: '@nestjs/cli@latest new',
       django: 'startproject',
       flask: 'pip install flask',
-      go: 'mod init',
+      go: '',
+      rust: '',
       dotnet: 'new web',
       rails: 'rails new',
       node: '',
@@ -212,13 +227,7 @@ describe('paso generar-con-comando (G2e)', () => {
     expect(a.marcas).toContain('generado');
   });
 
-  it('Go y .NET salen del catálogo aunque la carpeta no tenga ningún archivo que los pida', async () => {
-    const a = await armar();
-    await pasoGenerarConComando(a.deps)(a.contexto({ plantilla: 'go', indice: 0, nombre: 'api' }));
-    expect(a.llamadas[0]!.cmd).toBe(
-      path.join(a.rutas.bin('go', '1.23.0'), 'bin', nombreEjecutable('go')),
-    );
-    expect(a.llamadas[0]!.args).toEqual(['mod', 'init', 'api']);
+  it('.NET sale del catálogo aunque la carpeta no tenga ningún archivo que lo pida', async () => {
     const b = await armar();
     await pasoGenerarConComando(b.deps)(
       b.contexto({ plantilla: 'dotnet', indice: 0, nombre: 'api' }),
@@ -232,7 +241,7 @@ describe('paso generar-con-comando (G2e)', () => {
   it('sin el runtime instalado dice cuál instalar y no lanza nada', async () => {
     const a = await armar({ node: '22.1.0', python: '3.12.10' });
     await expect(
-      pasoGenerarConComando(a.deps)(a.contexto({ plantilla: 'go', indice: 0, nombre: 'api' })),
+      pasoGenerarConComando(a.deps)(a.contexto({ plantilla: 'dotnet', indice: 0, nombre: 'api' })),
     ).rejects.toMatchObject({ codigo: 'runtimes.falta_runtime' });
     expect(a.llamadas).toHaveLength(0);
   });
@@ -310,20 +319,13 @@ describe('paso generar-con-comando (G2e)', () => {
     }
     // Las demás plantillas no tocan las gemas.
     const b = await armar();
-    await pasoGenerarConComando(b.deps)(b.contexto({ plantilla: 'go', indice: 0, nombre: 'api' }));
+    await pasoGenerarConComando(b.deps)(
+      b.contexto({ plantilla: 'dotnet', indice: 0, nombre: 'api' }),
+    );
     expect(b.llamadas[0]!.opts.env?.['GEM_HOME']).toBeUndefined();
   });
 
-  it('Express y Nest quedan escuchando solo en 127.0.0.1 tras generar', async () => {
-    const a = await armar();
-    await mkdir(path.join(a.carpeta, 'bin'));
-    await writeFile(path.join(a.carpeta, 'bin', 'www'), 'var port = 3000;\nserver.listen(port);\n');
-    await pasoGenerarConComando(a.deps)(
-      a.contexto({ plantilla: 'express', indice: 0, nombre: 'mi-app' }, ['generado']),
-    );
-    expect(await readFile(path.join(a.carpeta, 'bin', 'www'), 'utf8')).toContain(
-      "server.listen(port, '127.0.0.1');",
-    );
+  it('Nest queda escuchando solo en 127.0.0.1 tras generar', async () => {
     const b = await armar();
     await mkdir(path.join(b.carpeta, 'src'));
     await writeFile(
@@ -339,13 +341,6 @@ describe('paso generar-con-comando (G2e)', () => {
   });
 
   it('si el texto a parchear no está, avisa en el log y no falla', async () => {
-    const a = await armar();
-    await mkdir(path.join(a.carpeta, 'bin'));
-    await writeFile(path.join(a.carpeta, 'bin', 'www'), 'otro\n');
-    await pasoGenerarConComando(a.deps)(
-      a.contexto({ plantilla: 'express', indice: 0, nombre: 'mi-app' }, ['generado']),
-    );
-    expect(a.lineas.some((l) => l.includes('bin/www') && l.startsWith('Aviso'))).toBe(true);
     const b = await armar();
     await pasoGenerarConComando(b.deps)(
       b.contexto({ plantilla: 'nest', indice: 0, nombre: 'mi-app' }, ['generado']),
@@ -356,16 +351,22 @@ describe('paso generar-con-comando (G2e)', () => {
 
 describe('ninguna plantilla escucha fuera del equipo (G2)', () => {
   it('cada plantilla fija 127.0.0.1: en el arranque, en un parche o en su archivo propio', async () => {
-    const parchesDeHost = ['django-hosts', 'express-host', 'nest-host'];
+    const parchesDeHost = ['django-hosts', 'nest-host'];
+    const propias: Record<string, Record<string, string>> = {
+      go: archivosGo({ nombre: 'x' }),
+      node: archivosNode({ nombre: 'x' }),
+      rust: archivosRust({ nombre: 'x' }),
+      express: archivosExpress({ nombre: 'x' }),
+      next: archivosNext({ nombre: 'x' }),
+    };
     for (const id of IDS_PLANTILLA_CLI) {
       const def: DefPlantillaCli = PLANTILLAS_CLI[id];
       const enArranque = def.arranque.some((a) => a.includes('127.0.0.1'));
       const enParche = def.parche !== undefined && parchesDeHost.includes(def.parche);
       const enPropio =
-        (def.interna === 'go' &&
-          Object.values(archivosGo({ nombre: 'x' })).some((c) => c.includes('127.0.0.1:'))) ||
-        (def.interna === 'node' &&
-          Object.values(archivosNode({ nombre: 'x' })).some((c) => c.includes("'127.0.0.1'")));
+        def.interna !== undefined &&
+        def.interna in propias &&
+        Object.values(propias[def.interna]!).some((c) => /127[.,] ?0[.,] ?0[.,] ?1/.test(c));
       // Django: el arranque ya lleva 127.0.0.1; su parche solo permite el dominio.
       expect(enArranque || enParche || enPropio, id).toBe(true);
       expect(def.arranque.join(' '), id).not.toContain('0.0.0.0');

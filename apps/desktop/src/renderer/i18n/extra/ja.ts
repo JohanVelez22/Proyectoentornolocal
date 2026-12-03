@@ -605,6 +605,8 @@ export const jaExtra: TextosParciales = {
       'reverb.sin_activar': '先にプロジェクトで Reverb を有効にしてください。',
       'env.meilisearch_no_disponible':
         'Meilisearch がインストールされていません。サービスからインストールしてください。',
+      'env.redis_no_disponible':
+        'Redis がインストールされていません。サービスからインストールしてください。',
       'bd.lentas_confirmar':
         'スロークエリログの変更はサーバー全体に影響するため、確認が必要です。何も変更していません。',
       'bd.lentas_umbral_invalido': '時間は 0.1 秒から 60 秒の間で指定してください。',
@@ -1196,7 +1198,15 @@ export const jaExtra: TextosParciales = {
       comprobando: 'GitHub への接続を確認しています…',
     },
     asistente: { ruby: 'Ruby', maven: 'Maven', gradle: 'Gradle' },
-    tarjeta: { verEnBases: 'データベースで表示' },
+    tarjeta: {
+      verEnBases: 'データベースで表示',
+      conectarRedis: 'Redis に接続',
+      redisYaConectado: (url: string) => `.env はすでに ${url} を使っています。`,
+      redisDistintaTitulo: 'REDIS_URL には別の値があります',
+      redisDistintaTexto: (url: string) =>
+        `同じ行で ${url} に置き換えます。先にプレビューを表示し、.env のコピーを保存します。`,
+      redisDistintaConfirmar: '変更を確認',
+    },
   },
   panel: {
     actividadDisco: {
@@ -5648,7 +5658,11 @@ export const jaExtra: TextosParciales = {
       },
       go: {
         nombre: 'Go',
-        descripcion: 'Go · go mod init',
+        descripcion: 'Go · net/http',
+      },
+      rust: {
+        nombre: 'Rust',
+        descripcion: 'Rust · Axum 0.8',
       },
       flask: {
         nombre: 'Flask',
@@ -5664,7 +5678,7 @@ export const jaExtra: TextosParciales = {
       },
       express: {
         nombre: 'Express',
-        descripcion: 'Node · express-generator',
+        descripcion: 'Node · Express 5',
       },
       nuxt: {
         nombre: 'Nuxt',
@@ -5672,7 +5686,7 @@ export const jaExtra: TextosParciales = {
       },
       next: {
         nombre: 'Next.js',
-        descripcion: 'Node · create-next-app',
+        descripcion: 'Node · Next.js 16',
       },
       astro: {
         nombre: 'Astro',
@@ -6375,6 +6389,8 @@ export const jaExtra: TextosParciales = {
         wordpress: 'WordPress',
         node: 'Node / JS',
         python: 'Python',
+        go: 'Go',
+        rust: 'Rust',
         personalizado: 'カスタム',
       },
       lenguajes: '言語とツール',
@@ -6385,6 +6401,8 @@ export const jaExtra: TextosParciales = {
         composer: 'PHP パッケージ',
         node: 'JavaScript と TypeScript',
         python: 'スクリプト、Django、FastAPI',
+        go: 'Go のサーバーとツール',
+        rust: 'Rust の高速で安全なサーバー',
         mailpit: 'テスト用メール',
         redis: 'キャッシュとキュー',
       },

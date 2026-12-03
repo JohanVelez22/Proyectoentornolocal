@@ -602,6 +602,7 @@ export const ukExtra: TextosParciales = {
       'reverb.sin_activar': 'Спочатку ввімкніть Reverb у проєкті.',
       'env.meilisearch_no_disponible':
         'Meilisearch не встановлено: встановіть його в розділі «Служби».',
+      'env.redis_no_disponible': 'Redis не встановлено: встановіть його в розділі «Служби».',
       'bd.lentas_confirmar':
         'Зміна журналу повільних запитів впливає на весь сервер: потрібне підтвердження. Нічого не змінено.',
       'bd.lentas_umbral_invalido': 'Час має бути від 0,1 до 60 секунд.',
@@ -1194,6 +1195,12 @@ export const ukExtra: TextosParciales = {
     },
     tarjeta: {
       verEnBases: 'Показати в «Базах даних»',
+      conectarRedis: 'Підключити Redis',
+      redisYaConectado: (url: string) => `.env уже використовує ${url}.`,
+      redisDistintaTitulo: 'REDIS_URL уже має інше значення',
+      redisDistintaTexto: (url: string) =>
+        `Його буде замінено в тому ж рядку на ${url}. Спершу ви побачите попередній перегляд, і буде збережено копію .env.`,
+      redisDistintaConfirmar: 'Переглянути зміну',
     },
   },
   panel: {
@@ -5690,7 +5697,11 @@ export const ukExtra: TextosParciales = {
       },
       go: {
         nombre: 'Go',
-        descripcion: 'Go · go mod init',
+        descripcion: 'Go · net/http',
+      },
+      rust: {
+        nombre: 'Rust',
+        descripcion: 'Rust · Axum 0.8',
       },
       flask: {
         nombre: 'Flask',
@@ -5706,7 +5717,7 @@ export const ukExtra: TextosParciales = {
       },
       express: {
         nombre: 'Express',
-        descripcion: 'Node · express-generator',
+        descripcion: 'Node · Express 5',
       },
       nuxt: {
         nombre: 'Nuxt',
@@ -5714,7 +5725,7 @@ export const ukExtra: TextosParciales = {
       },
       next: {
         nombre: 'Next.js',
-        descripcion: 'Node · create-next-app',
+        descripcion: 'Node · Next.js 16',
       },
       astro: {
         nombre: 'Astro',
@@ -6410,6 +6421,8 @@ export const ukExtra: TextosParciales = {
         wordpress: 'WordPress',
         node: 'Node / JS',
         python: 'Python',
+        go: 'Go',
+        rust: 'Rust',
         personalizado: 'Власний',
       },
       lenguajes: 'Мови та інструменти',
@@ -6420,6 +6433,8 @@ export const ukExtra: TextosParciales = {
         composer: 'Пакети PHP',
         node: 'JavaScript і TypeScript',
         python: 'Скрипти, Django і FastAPI',
+        go: 'Сервери й утиліти на Go',
+        rust: 'Швидкі й надійні сервери на Rust',
         mailpit: 'Тестова пошта',
         redis: 'Кеш і черги',
       },

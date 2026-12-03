@@ -21,7 +21,17 @@ export type BaseStack = (typeof BASES_STACK)[number];
 export const BASE_POR_OMISION: BaseStack = 'mysql';
 
 /** Lenguajes y herramientas que el paso 3 puede marcar (la base va aparte). */
-export const COMPONENTES_STACK = ['php', 'composer', 'node', 'python', 'mailpit', 'redis'] as const;
+/** Go y Rust vienen del catálogo con su SHA-256 oficial (Rust: la de `rustup-init`, que luego verifica cada componente). */
+export const COMPONENTES_STACK = [
+  'php',
+  'composer',
+  'node',
+  'python',
+  'go',
+  'rust',
+  'mailpit',
+  'redis',
+] as const;
 export type ComponenteStack = (typeof COMPONENTES_STACK)[number];
 
 /** Todo lo que el asistente puede instalar (y revisar si ya está). */
@@ -39,7 +49,15 @@ export const esServicioPrimerosPasos = (v: unknown): v is ServicioPrimerosPasos 
   typeof v === 'string' && (SERVICIOS_PRIMEROS_PASOS as readonly string[]).includes(v);
 
 /** Perfiles rápidos del paso 3, en el orden en que se muestran. */
-export const PERFILES_STACK = ['php', 'wordpress', 'node', 'python', 'personalizado'] as const;
+export const PERFILES_STACK = [
+  'php',
+  'wordpress',
+  'node',
+  'python',
+  'go',
+  'rust',
+  'personalizado',
+] as const;
 export type PerfilStack = (typeof PERFILES_STACK)[number];
 
 export interface DefPerfilStack {
@@ -54,6 +72,8 @@ export const PERFILES: Readonly<Record<PerfilStack, DefPerfilStack>> = {
   wordpress: { componentes: ['php'], base: BASE_POR_OMISION },
   node: { componentes: ['node'], base: 'ninguna' },
   python: { componentes: ['python'], base: 'ninguna' },
+  go: { componentes: ['go'], base: 'ninguna' },
+  rust: { componentes: ['rust'], base: 'ninguna' },
   personalizado: { componentes: [], base: 'ninguna' },
 };
 

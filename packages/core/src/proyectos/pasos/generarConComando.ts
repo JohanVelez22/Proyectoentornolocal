@@ -110,16 +110,6 @@ async function parchear(
       'utf8',
     );
     ctx.linea(`Se permitió ${nombre}.test en ALLOWED_HOSTS.`);
-  } else if (def.parche === 'express-host') {
-    // `bin/www` de express-generator escucha en todas las interfaces: solo el equipo.
-    await reemplazarFijo(
-      ctx,
-      ['bin', 'www'],
-      'server.listen(port);',
-      "server.listen(port, '127.0.0.1');",
-      'Aviso: no se encontró server.listen(port) en bin/www; el servidor podría escuchar en todas las interfaces: use 127.0.0.1 a mano.',
-      'El servidor de Express escucha solo en 127.0.0.1.',
-    );
   } else if (def.parche === 'nest-host') {
     await reemplazarFijo(
       ctx,

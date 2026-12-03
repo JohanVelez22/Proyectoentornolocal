@@ -25,6 +25,7 @@ export const TIPOS_GENERADOR = [
   'django',
   'flask',
   'go',
+  'rust',
   'dotnet',
   'rails',
   // Asistente de primeros pasos: sin descargas (página PHP y servidor Node mínimo).
