@@ -1,5 +1,5 @@
 import { aislarPlataforma } from '../src/plataforma/aislada';
-import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
+import { mkdir, open, readdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { generarCA } from '../src/https/ca';
@@ -195,6 +195,48 @@ describe('ConfianzaCa: bundle de Python', () => {
     expect(bloques(await readFile(destino, 'utf8'))).toHaveLength(2);
     // Plazo amplio: en Windows, con lectores a la vez, cada escritor puede esperar a que se libere.
   }, 60_000);
+
+  it('un lector con el bundle abierto bloquea el reemplazo todo el presupuesto de reintentos: se queda el bundle anterior (utilizable) en vez de fallar, sin temporales', async () => {
+    ca = await crearCa();
+    const destino = await confianza().bundlePython(null);
+    const antes = await readFile(destino, 'utf8');
+    // En Windows, mientras alguien tenga el destino abierto (Python leyéndolo), `rename` sobre él
+    // da EPERM, dure lo que dure la lectura. Con la fecha 8 días adelante el bundle está vencido
+    // y toca refrescarlo, pero sin esperas el presupuesto de reintentos se agota enseguida.
+    const lector = await open(destino, 'r');
+    try {
+      const refresco = new ConfianzaCa({
+        rutas,
+        plataforma: plat,
+        carpetaRespaldos: path.join(base, 'etc', 'respaldos'),
+        entorno: {},
+        ahora: () => new Date(Date.now() + 8 * 24 * 3600 * 1000),
+        esperar: async () => undefined,
+      });
+      await expect(refresco.bundlePython(null)).resolves.toBe(destino);
+    } finally {
+      await lector.close();
+    }
+    expect(bloques(await readFile(destino, 'utf8'))).toEqual(bloques(antes));
+    expect((await readdir(path.dirname(destino))).filter((x) => x.endsWith('.tmp'))).toEqual([]);
+  });
+
+  it('si el reemplazo sigue bloqueado y no hay bundle anterior utilizable, el error se lanza tal cual', async () => {
+    ca = await crearCa();
+    const r = new ConfianzaCa({
+      rutas,
+      plataforma: plat,
+      carpetaRespaldos: path.join(base, 'etc', 'respaldos'),
+      entorno: {},
+      esperar: async () => undefined,
+      renombrar: async () => {
+        throw Object.assign(new Error('EBUSY'), { code: 'EBUSY' });
+      },
+    });
+    await expect(r.bundlePython(null)).rejects.toMatchObject({ code: 'EBUSY' });
+    const dir = path.join(base, 'etc', 'ca');
+    expect((await readdir(dir)).filter((x) => x.endsWith('.tmp'))).toEqual([]);
+  });
 
   it('renombrarConReintentos: reintenta EPERM/EACCES/EBUSY; otro error o el último, tal cual', async () => {
     const err = (code: string): NodeJS.ErrnoException => Object.assign(new Error(code), { code });
