@@ -7,7 +7,8 @@ import { dominioDe, paso, pasoSitio, type Generador, type PedidoProyecto } from 
 
 /**
  * Plantillas de «Nuevo proyecto» que usan el comando oficial de cada framework (G2e): create-vite,
- * create-next-app, el CLI de Angular o de Nest, django-admin, dotnet new, rails new, go mod init…
+ * el CLI de Angular o de Nest, django-admin, dotnet new, rails new… Go, Rust (Axum), Express y
+ * Next.js no ejecutan nada al generar: escriben su plantilla propia con versiones exactas.
  *
  * Seguridad (revisión opus de la ejecución de generadores):
  * - Los comandos son CONSTANTES de este archivo. Ni la interfaz ni un `wolfcore.yml` pueden traer un
@@ -29,17 +30,20 @@ export interface DefPlantillaCli {
   /** Nombre de la marca (no se traduce). */
   nombre: string;
   /** Runtime del catálogo que ejecuta los comandos. */
-  runtime: Extract<TipoRuntime, 'node' | 'python' | 'go' | 'dotnet' | 'ruby'>;
+  runtime: Extract<TipoRuntime, 'node' | 'python' | 'go' | 'rust' | 'dotnet' | 'ruby'>;
   /** Comandos de generación, en orden (`{nombre}` se sustituye). El primero necesita la carpeta vacía. */
   comandos: readonly (readonly string[])[];
   /** Textos de los pasos de la receta (uno por comando). */
   titulos: readonly string[];
   /** Instalar las dependencias de Node al final (las herramientas se invocan con «sin instalar»). */
   npmInstall: boolean;
-  /** Archivos propios que se añaden tras los comandos. */
-  interna?: 'flask' | 'go' | 'node';
+  /**
+   * Archivos propios que se añaden tras los comandos. Go, Rust, Express y Next.js son solo esto
+   * (sin comandos): sus plantillas escriben los archivos con las dependencias en versión exacta.
+   */
+  interna?: 'flask' | 'go' | 'rust' | 'express' | 'next' | 'node';
   /** Parche fijo para que el servidor de desarrollo acepte el dominio `.test`. */
-  parche?: 'django-hosts' | 'rails-hosts' | 'express-host' | 'nest-host';
+  parche?: 'django-hosts' | 'rails-hosts' | 'nest-host';
   tipoSitio: TipoSitio;
   /** Comando del servidor (con `{puerto}`, solo en 127.0.0.1) que Nginx usa como destino. */
   arranque: readonly string[];
@@ -144,26 +148,15 @@ export const PLANTILLAS_CLI = {
     tipoSitio: 'node',
     arranque: VITE_DEV,
   },
+  // Plantilla propia (sin create-next-app): Next, React y React DOM en versión exacta.
   next: {
     categoria: 'frontend',
     nombre: 'Next.js',
     runtime: 'node',
-    comandos: [
-      [
-        'npx',
-        '--yes',
-        'create-next-app@latest',
-        '.',
-        '--ts',
-        '--eslint',
-        '--app',
-        '--use-npm',
-        '--skip-install',
-        '--yes',
-      ],
-    ],
-    titulos: ['Crear el proyecto Next.js (create-next-app)'],
+    comandos: [],
+    titulos: [],
     npmInstall: true,
+    interna: 'next',
     tipoSitio: 'node',
     arranque: ['npm', 'run', 'dev', '--', '-p', '{puerto}', '-H', '127.0.0.1'],
   },
@@ -191,17 +184,17 @@ export const PLANTILLAS_CLI = {
     tipoSitio: 'node',
     arranque: ['npm', 'run', 'dev', '--', '--port', '{puerto}', '--host', '127.0.0.1'],
   },
+  // Plantilla propia (sin express-generator): Express en versión exacta, solo en 127.0.0.1.
   express: {
     categoria: 'backend',
     nombre: 'Express',
     runtime: 'node',
-    comandos: [['npx', '--yes', 'express-generator@4', '--no-view', '--git', '.']],
-    titulos: ['Crear el proyecto Express (express-generator)'],
+    comandos: [],
+    titulos: [],
     npmInstall: true,
-    // `bin/www` escucha en todas las interfaces: el parche lo deja solo en 127.0.0.1.
-    parche: 'express-host',
+    interna: 'express',
     tipoSitio: 'node',
-    // Lee el puerto de `PORT` (bin/www) y escucha en 127.0.0.1 gracias al parche.
+    // `app.js` lee el puerto de `PORT` y escucha en 127.0.0.1.
     arranque: ['npm', 'start'],
   },
   nest: {
@@ -267,18 +260,33 @@ export const PLANTILLAS_CLI = {
       '{puerto}',
     ],
   },
+  // Plantilla propia (sin `go mod init`): go.mod y main.go con la biblioteca estándar.
   go: {
     categoria: 'backend',
     nombre: 'Go',
     runtime: 'go',
-    comandos: [['go', 'mod', 'init', '{nombre}']],
-    titulos: ['Iniciar el módulo (go mod init)'],
+    comandos: [],
+    titulos: [],
     npmInstall: false,
     interna: 'go',
     tipoSitio: 'go',
     // El servidor lee el puerto de `PORT`.
     arranque: ['go', 'run', '.'],
     runtimes: { go: 'latest' },
+  },
+  // Plantilla propia: Axum y Tokio en versión exacta (`=x.y.z`); `cargo run` los descarga al arrancar.
+  rust: {
+    categoria: 'backend',
+    nombre: 'Rust',
+    runtime: 'rust',
+    comandos: [],
+    titulos: [],
+    npmInstall: false,
+    interna: 'rust',
+    tipoSitio: 'rust',
+    // El servidor lee el puerto de `PORT`.
+    arranque: ['cargo', 'run'],
+    runtimes: { rust: 'latest' },
   },
   dotnet: {
     categoria: 'backend',
