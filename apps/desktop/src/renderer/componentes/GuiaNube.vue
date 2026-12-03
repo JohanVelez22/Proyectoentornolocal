@@ -14,6 +14,7 @@ import {
   URL_BASE_OMNIROUTE,
 } from '../utilidades/ia';
 import { rellenar } from '../utilidades/equipo';
+import AjustesLocalIa from './AjustesLocalIa.vue';
 import TextoLargo from './TextoLargo.vue';
 
 /**
@@ -162,10 +163,12 @@ const arrancando = computed(
   () => esperando.value || ocupado('omniroute-iniciar') || estado.value?.proceso === 'iniciando',
 );
 
+/** URL del OmniRoute con el puerto configurado (siempre 127.0.0.1). */
+const urlOmni = computed(() => estado.value?.urlBase ?? URL_BASE_OMNIROUTE);
 /** El proveedor OmniRoute ya guardado (misma URL local), si existe. */
 const proveedorOmni = computed(() =>
   (props.proveedores ?? []).find(
-    (p) => p.tipo === 'compatible' && (p.urlBase ?? '').replace(/\/+$/, '') === URL_BASE_OMNIROUTE,
+    (p) => p.tipo === 'compatible' && (p.urlBase ?? '').replace(/\/+$/, '') === urlOmni.value,
   ),
 );
 const prueba = computed(() =>
@@ -203,7 +206,7 @@ async function anadirYProbar(): Promise<void> {
         id,
         tipo: 'compatible',
         nombre: 'OmniRoute',
-        urlBase: URL_BASE_OMNIROUTE,
+        urlBase: urlOmni.value,
         modelo: null,
       });
     }
@@ -441,6 +444,9 @@ async function anadirYProbar(): Promise<void> {
         >
           {{ resultado.texto }}
         </p>
+
+        <!-- Puerto (siempre 127.0.0.1, con su clave obligatoria) y «Encender al iniciar». -->
+        <AjustesLocalIa id="omniroute" @cambio="comprobar()" />
 
         <div class="acciones">
           <!-- Con fondo, como «Usar esta plantilla»: se ve que es un botón. -->

@@ -190,6 +190,7 @@ export * from './ia/transcripcionIa';
 export * from './lobo/asistente';
 export * from './lobo/localesIa';
 export type { EstadoLmStudioLocal } from './ia/lmStudioLocal';
+export * from './ia/puertosLocalesIa';
 export type {
   AccionWinget,
   ComandoAppWinget,

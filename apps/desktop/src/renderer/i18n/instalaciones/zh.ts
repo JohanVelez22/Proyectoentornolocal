@@ -12,8 +12,7 @@ export const instalacionesZh: TextosInstalaciones = {
       actualizar: '更新',
       seEjecutara: 'WolfCore Dev 将原样执行此命令：',
       confirmar: '是，安装',
-      ejecutando: (s: number) =>
-        `正在安装…（${s} 秒）。可能需要几分钟：请不要关闭 WolfCore Dev。`,
+      ejecutando: (s: number) => `正在安装…（${s} 秒）。可能需要几分钟：请不要关闭 WolfCore Dev。`,
       hecho: '安装完成。',
       yaEstaba: '已经安装且是最新版本。',
       fallo: '安装没有顺利完成：请查看包含详情的通知。',
@@ -25,13 +24,12 @@ export const instalacionesZh: TextosInstalaciones = {
     },
     pwsh: {
       titulo: 'PowerShell 7',
-      intro: '新版 PowerShell。Windows 自带 Windows PowerShell 5.1；本页的部分组件（如 CompletionPredictor）需要 PowerShell 7。',
-      instalada: (v: string) =>
-        `已安装：${v}`,
+      intro:
+        '新版 PowerShell。Windows 自带 Windows PowerShell 5.1；本页的部分组件（如 CompletionPredictor）需要 PowerShell 7。',
+      instalada: (v: string) => `已安装：${v}`,
       instaladaSinVersion: '已安装',
       noInstalada: '未安装',
-      ultima: (v: string) =>
-        `最新发布：${v}`,
+      ultima: (v: string) => `最新发布：${v}`,
       sinUltima: '无法查询最新版本（离线）。',
       desactualizada: '有更新的版本',
       alDia: '已是最新',
@@ -41,28 +39,26 @@ export const instalacionesZh: TextosInstalaciones = {
       viaMsi: '此电脑没有 winget：将使用 PowerShell 官方 MSI 安装程序。步骤如下：',
       pasoDescargar: '从 github.com/PowerShell/PowerShell 的发布页下载官方 MSI。',
       pasoHuella: '用同一发布的 hashes.sha256 文件核对其 SHA-256。没有校验值就不安装。',
-      pasoMsiexec: '以管理员权限运行 msiexec /package <MSI> /quiet /norestart（Windows 会询问一次）。',
+      pasoMsiexec:
+        '以管理员权限运行 msiexec /package <MSI> /quiet /norestart（Windows 会询问一次）。',
       hecho: '完成。请打开新的终端来使用 PowerShell 7。',
-      hechoMsi: (v: string) =>
-        `PowerShell ${v} 已安装。请打开新的终端来使用。`,
+      hechoMsi: (v: string) => `PowerShell ${v} 已安装。请打开新的终端来使用。`,
     },
     pasos: {
       titulo: '安装所有缺少的内容',
-      ayuda: '请检查这些命令：确认后，WolfCore Dev 会在无需管理员权限的情况下依次执行，并显示每一项的进度。',
-      boton: (n: number) =>
-        `安装缺少的内容（${n}）`,
+      ayuda:
+        '请检查这些命令：确认后，WolfCore Dev 会在无需管理员权限的情况下依次执行，并显示每一项的进度。',
+      boton: (n: number) => `安装缺少的内容（${n}）`,
       nada: '没有可从这里安装的缺少项。',
       confirmar: '是，执行这些命令',
-      progreso: (i: number, n: number) =>
-        `第 ${i} 步，共 ${n} 步`,
+      progreso: (i: number, n: number) => `第 ${i} 步，共 ${n} 步`,
       estado: {
         pendiente: '等待中',
         enCurso: '进行中…',
         ok: '完成',
         fallo: '失败',
       },
-      terminado: (ok: number, n: number) =>
-        `已完成：${n} 项中安装了 ${ok} 项。`,
+      terminado: (ok: number, n: number) => `已完成：${n} 项中安装了 ${ok} 项。`,
     },
     filtro: {
       otroSistema: (sistema: string) =>
@@ -74,20 +70,29 @@ export const instalacionesZh: TextosInstalaciones = {
       sinCli: 'LM Studio 已安装，但缺少 lms 工具：请先打开一次 LM Studio，然后点击“重新检查”。',
       iniciar: '启动服务器',
       iniciarAyuda: '仅在 127.0.0.1:1234 上启动 LM Studio 服务器（其他电脑看不到）。将执行：',
-      iniciando: (s: number) =>
-        `正在启动服务器…（${s} 秒）`,
+      iniciando: (s: number) => `正在启动服务器…（${s} 秒）`,
       iniciado: 'LM Studio 服务器已在 127.0.0.1:1234 上启动。',
     },
     agentes: {
       grupoCli: '命令行（CLI）',
-      grupoCliAyuda: '在终端中使用。npm 包用 WolfCore Dev 的 Node 安装；Antigravity CLI 用 winget 安装。',
+      grupoCliAyuda:
+        '在终端中使用。npm 包用 WolfCore Dev 的 Node 安装；Antigravity CLI 用 winget 安装。',
       grupoGui: '带界面（GUI）',
       grupoGuiAyuda: '桌面应用。通过 winget 从其官方包安装，校验值会被验证。',
-      sinHermes: 'Hermes Agent 在 winget 中没有桌面应用，其安装程序是未公布校验值的脚本：WolfCore Dev 不会运行它。请按照其官方指南操作。',
+      sinHermes:
+        'Hermes Agent 在 winget 中没有桌面应用，其安装程序是未公布校验值的脚本：WolfCore Dev 不会运行它。请按照其官方指南操作。',
+    },
+    locales: {
+      puerto: '端口',
+      guardarPuerto: '保存端口',
+      puertoGuardado: (p: number) => `已保存端口 ${p}：下次启动时使用。`,
+      autoIniciar: 'WolfCore Dev 启动时开启',
+      ayuda: '始终只在 127.0.0.1 上（其他电脑看不到）。端口范围为 1024 到 65535，且必须空闲。',
     },
     omni: {
       instalar: '安装 OmniRoute',
-      instalarAyuda: '使用 WolfCore Dev 的 Node 安装到其专属文件夹（不改动您的全局 npm）。之后会自动检查。',
+      instalarAyuda:
+        '使用 WolfCore Dev 的 Node 安装到其专属文件夹（不改动您的全局 npm）。之后会自动检查。',
       instalado: '已检查：OmniRoute 已安装。现在可以启动它。',
     },
   },

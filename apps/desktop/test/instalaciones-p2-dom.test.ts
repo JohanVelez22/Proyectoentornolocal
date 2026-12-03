@@ -6,6 +6,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import InstalarConWinget from '../src/renderer/componentes/InstalarConWinget.vue';
 import PiezasTerminal from '../src/renderer/componentes/herramientas/PiezasTerminal.vue';
 import PowerShell7 from '../src/renderer/componentes/herramientas/PowerShell7.vue';
+import AjustesLocalIa from '../src/renderer/componentes/AjustesLocalIa.vue';
 
 /**
  * P2 en la ventana, con la API simulada (nada se instala de verdad): la vista previa sale bajo su
@@ -245,5 +246,39 @@ describe('PowerShell 7', () => {
     await esperar();
     expect(herramientas.pwsh7Instalar).toHaveBeenCalledWith(true);
     expect(porId('pwsh7-resultado')?.textContent).toContain('7.6.10');
+  });
+});
+
+describe('puerto y arranque automático de LM Studio y OmniRoute', () => {
+  it('muestra el puerto guardado, lo cambia y activa «Encender al iniciar»', async () => {
+    const ia = {
+      localesIa: vi.fn(async () => ({
+        lmstudio: { puerto: 1234, autoIniciar: false },
+        omniroute: { puerto: 20128, autoIniciar: false },
+      })),
+      cambiarPuertoLocalIa: vi.fn(async () => undefined),
+      autoIniciarLocalIa: vi.fn(async () => undefined),
+    };
+    (window as unknown as { entorno: unknown }).entorno = { ia, on: () => () => undefined };
+    const el = document.createElement('div');
+    document.body.appendChild(el);
+    const app = createApp({
+      render: () =>
+        h(NNotificationProvider, null, () =>
+          h(NMessageProvider, null, () => h(AjustesLocalIa, { id: 'omniroute' })),
+        ),
+    });
+    app.mount(el);
+    montados.push(app);
+    await esperar();
+    const entrada = el.querySelector(
+      '[data-testid="ajustes-omniroute-puerto"] input',
+    ) as HTMLInputElement;
+    expect(entrada.value).toBe('20128');
+    // Sin cambios, no hay nada que guardar.
+    expect((porId('ajustes-omniroute-guardar') as HTMLButtonElement).disabled).toBe(true);
+    (el.querySelector('[data-testid="ajustes-omniroute-auto"]') as HTMLElement).click();
+    await esperar();
+    expect(ia.autoIniciarLocalIa).toHaveBeenCalledWith('omniroute', true);
   });
 });

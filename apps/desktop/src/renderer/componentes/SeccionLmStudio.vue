@@ -10,6 +10,7 @@ import { useCronometro } from '../composables/useCronometro';
 import { textos } from '../i18n';
 import { destinoIa } from '../rutas';
 import { useIa } from '../stores/ia';
+import AjustesLocalIa from './AjustesLocalIa.vue';
 import InstalarConWinget from './InstalarConWinget.vue';
 
 /**
@@ -112,6 +113,9 @@ onMounted(() => void comprobar());
         {{ t.comprobar }}
       </NTooltip>
     </header>
+
+    <!-- Puerto (siempre 127.0.0.1) y «Encender al iniciar», como los servicios de datos. -->
+    <AjustesLocalIa id="lmstudio" @cambio="comprobar" />
 
     <template v-if="estado?.estado === 'encendido'">
       <p class="texto">{{ t.descripcionEncendido }}</p>

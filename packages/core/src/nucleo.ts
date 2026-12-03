@@ -170,7 +170,12 @@ import {
 import { bloqueEnvIa, limpiarRespaldosEnv } from './ia/envIa';
 import { GestorIa } from './ia/gestorIa';
 import { AlmacenUsoIa, type FiltroUsoIa, type ResumenUsoIa } from './ia/usoIa';
-import { GestorOmniRoute, PAQUETE_OMNIROUTE, type EstadoOmniRoute } from './ia/omniroute';
+import {
+  GestorOmniRoute,
+  ID_PROCESO_OMNIROUTE,
+  PAQUETE_OMNIROUTE,
+  type EstadoOmniRoute,
+} from './ia/omniroute';
 import { AlmacenChat } from './chat/almacen';
 import { ServicioChat } from './chat/servicio';
 import { ServicioDictado } from './voz/servicio';
@@ -554,6 +559,14 @@ import { arquitecturaWindows } from './plataforma/msiElevadoWin';
 import { rutasLmStudio } from './plataforma/lmStudioWin';
 import { rutaWinget } from './plataforma/winget';
 import { LmStudioLocal, type EstadoLmStudioLocal } from './ia/lmStudioLocal';
+import {
+  arrancarLocalesIa,
+  esIdLocalIa,
+  puertoLocalIa,
+  urlBaseLocalIa,
+  validarPuertoLocalIa,
+} from './ia/puertosLocalesIa';
+import { IDS_LOCAL_IA, type IdLocalIa } from './tipos';
 import { detectarLocales } from './lobo/localesIa';
 import type { EdicionWindows } from './plataforma/edicionWin';
 import { carpetaVetada, generarWsb, type DisponibilidadSandbox } from './plataforma/sandboxWin';
@@ -2550,6 +2563,8 @@ export class Nucleo {
         errores.push(`${def.nombre}${varias ? ` ${inst.clave}` : ''}: ${mensajeDe(e)}`);
       }
     }
+    // LM Studio y OmniRoute con «Encender al iniciar» (los dos solo en 127.0.0.1).
+    if (!this.cerrado) errores.push(...(await this.iniciarLocalesIaAutomaticos()));
     // Después de los servicios (los procesos suelen usar la base de datos), y solo si su base
     // responde: sin ella se caerían al instante (y se relanzarían una y otra vez).
     if (!this.cerrado) {
@@ -4491,6 +4506,7 @@ export class Nucleo {
           env,
           terminal: (await this.config.leer()).herramientas.terminal,
         }),
+      puerto: async () => puertoLocalIa(await this.config.leer(), 'omniroute'),
       prefijoPropio: () => this.rutas.herramientas('agentes'),
       nodePropio: () => this.agentes.nodeInstalacion(),
       instalarNpm: () =>
@@ -4548,7 +4564,76 @@ export class Nucleo {
     return this.lmStudioLocal().estado();
   }
 
-  /** Arranca el servidor de LM Studio SOLO en 127.0.0.1:1234 (`lms`; exige `confirmado`). */
+  /** Puerto y «Encender al iniciar» de LM Studio y OmniRoute (siempre en 127.0.0.1). */
+  async localesIa(): Promise<Record<IdLocalIa, { puerto: number; autoIniciar: boolean }>> {
+    const c = await this.config.leer();
+    const r = {} as Record<IdLocalIa, { puerto: number; autoIniciar: boolean }>;
+    for (const id of IDS_LOCAL_IA) {
+      r[id] = {
+        puerto: puertoLocalIa(c, id),
+        autoIniciar: c.servicios.localesIa?.[id]?.autoIniciar === true,
+      };
+    }
+    return r;
+  }
+
+  /**
+   * Cambia el puerto de LM Studio u OmniRoute: 1024–65535, sin asignar a otro servicio de WolfCore
+   * Dev y libre (si no, dice qué proceso lo usa y propone otro). La interfaz sigue siendo
+   * 127.0.0.1. Los proveedores que apuntaban al puerto anterior en 127.0.0.1 pasan al nuevo. Se
+   * aplica al siguiente arranque del servidor.
+   */
+  async cambiarPuertoLocalIa(idBruto: unknown, puertoBruto: unknown): Promise<void> {
+    if (!esIdLocalIa(idBruto)) {
+      throw new ErrorWolf('ia.argumento_invalido', 'Argumento no válido: id', { campo: 'id' });
+    }
+    const id = idBruto;
+    const cfg = await this.config.leer();
+    const anterior = puertoLocalIa(cfg, id);
+    if (puertoBruto === anterior) return;
+    const puerto = await validarPuertoLocalIa(id, puertoBruto, cfg, {
+      quienUsaPuerto: (p) => this.plataforma.quienUsaPuerto(p),
+      pidPropio: () => (id === 'omniroute' ? this.supervisor.pid(ID_PROCESO_OMNIROUTE) : null),
+    });
+    const viejaUrl = urlBaseLocalIa(anterior);
+    await this.sitios.modificarConfig((c) => {
+      c.servicios.localesIa[id].puerto = puerto;
+      // El proveedor sigue al puerto: misma interfaz (127.0.0.1), solo cambia el número.
+      for (const p of c.ia.proveedores) {
+        if (p.tipo === 'compatible' && (p.urlBase ?? '').replace(/\/+$/, '') === viejaUrl) {
+          p.urlBase = urlBaseLocalIa(puerto);
+        }
+      }
+    });
+  }
+
+  /** «Encender al iniciar WolfCore Dev» de LM Studio u OmniRoute. */
+  async autoIniciarLocalIa(idBruto: unknown, valor: unknown): Promise<void> {
+    if (!esIdLocalIa(idBruto) || typeof valor !== 'boolean') {
+      throw new ErrorWolf('ia.argumento_invalido', 'Argumento no válido: id', { campo: 'id' });
+    }
+    const id = idBruto;
+    await this.sitios.modificarConfig((c) => {
+      c.servicios.localesIa[id].autoIniciar = valor;
+    });
+  }
+
+  /**
+   * Arranque automático de LM Studio y OmniRoute (si lo pidió la persona), con la MISMA
+   * configuración segura que el botón: 127.0.0.1 y, en OmniRoute, la clave obligatoria (si el
+   * proceso principal aún no dio la clave se espera un poco; sin clave no se arranca).
+   */
+  private async iniciarLocalesIaAutomaticos(): Promise<string[]> {
+    return arrancarLocalesIa(await this.config.leer(), {
+      lmStudio: this.lmStudioLocal(),
+      omniRoute: this.omniRoute(),
+      hayClaveOmniRoute: () => this.proveedorClaveOmniRoute !== null,
+      seguir: () => !this.cerrado,
+      mensajeDe,
+    });
+  }
+
+  /** Arranca el servidor de LM Studio SOLO en 127.0.0.1 (`lms`; exige `confirmado`). */
   iniciarServidorLmStudio(confirmado: unknown): Promise<EstadoLmStudioLocal> {
     return this.lmStudioLocal().iniciarServidor(confirmado);
   }
@@ -4569,6 +4654,7 @@ export class Nucleo {
         return ejecutarConEntorno(archivo, args, plazoMs, env);
       },
       fetch: (u, i) => fetch(u, i),
+      puerto: async () => puertoLocalIa(await this.config.leer(), 'lmstudio'),
     });
     return this.lmStudioServ;
   }

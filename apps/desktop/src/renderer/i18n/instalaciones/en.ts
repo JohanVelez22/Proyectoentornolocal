@@ -2,8 +2,9 @@ import type { TextosInstalaciones } from './es';
 
 export const instalacionesEn: TextosInstalaciones = {
   codigos: {
-    'herramientas.instalacion_cancelada': 'The administrator permission was cancelled: nothing was installed.',
-    'ia.lmstudio_sin_cli': 'LM Studio\'s lms tool was not found: open LM Studio once and try again.',
+    'herramientas.instalacion_cancelada':
+      'The administrator permission was cancelled: nothing was installed.',
+    'ia.lmstudio_sin_cli': "LM Studio's lms tool was not found: open LM Studio once and try again.",
     'ia.lmstudio_servidor_fallo': 'The LM Studio server could not be started (code {codigo}).',
   },
   ui: {
@@ -17,77 +18,93 @@ export const instalacionesEn: TextosInstalaciones = {
       hecho: 'Installation finished.',
       yaEstaba: 'It was already installed and up to date.',
       fallo: 'The installation did not finish well: check the notice with the details.',
-      verSalida: 'Show the installer\'s output',
-      sinWinget: 'This computer does not have winget (App Installer): install it from Microsoft Store.',
+      verSalida: "Show the installer's output",
+      sinWinget:
+        'This computer does not have winget (App Installer): install it from Microsoft Store.',
       instalado: 'Installed',
       noInstalado: 'Not installed',
       paginaOficial: 'Official page',
     },
     pwsh: {
       titulo: 'PowerShell 7',
-      intro: 'The modern version of PowerShell. Windows ships Windows PowerShell 5.1; several pieces on this page (such as CompletionPredictor) need PowerShell 7.',
-      instalada: (v: string) =>
-        `Installed: ${v}`,
+      intro:
+        'The modern version of PowerShell. Windows ships Windows PowerShell 5.1; several pieces on this page (such as CompletionPredictor) need PowerShell 7.',
+      instalada: (v: string) => `Installed: ${v}`,
       instaladaSinVersion: 'Installed',
       noInstalada: 'Not installed',
-      ultima: (v: string) =>
-        `Latest release: ${v}`,
+      ultima: (v: string) => `Latest release: ${v}`,
       sinUltima: 'Could not check the latest version (offline).',
       desactualizada: 'A newer version is available',
       alDia: 'Up to date',
       instalar: 'Install PowerShell 7',
       actualizar: 'Update PowerShell 7',
-      viaWinget: 'It is installed with winget, only for your user and without administrator permission. This command will run:',
-      viaMsi: 'This computer does not have winget: the official PowerShell MSI installer will be used. These are the steps:',
+      viaWinget:
+        'It is installed with winget, only for your user and without administrator permission. This command will run:',
+      viaMsi:
+        'This computer does not have winget: the official PowerShell MSI installer will be used. These are the steps:',
       pasoDescargar: 'Download the official MSI from the github.com/PowerShell/PowerShell release.',
-      pasoHuella: 'Check its SHA-256 against the hashes.sha256 file of the same release. Without a fingerprint nothing is installed.',
-      pasoMsiexec: 'Run msiexec /package <MSI> /quiet /norestart with administrator permission (Windows will ask once).',
+      pasoHuella:
+        'Check its SHA-256 against the hashes.sha256 file of the same release. Without a fingerprint nothing is installed.',
+      pasoMsiexec:
+        'Run msiexec /package <MSI> /quiet /norestart with administrator permission (Windows will ask once).',
       hecho: 'Done. Open a new terminal to use PowerShell 7.',
-      hechoMsi: (v: string) =>
-        `PowerShell ${v} is installed. Open a new terminal to use it.`,
+      hechoMsi: (v: string) => `PowerShell ${v} is installed. Open a new terminal to use it.`,
     },
     pasos: {
       titulo: 'Install everything missing',
-      ayuda: 'Review the commands: when you confirm, WolfCore Dev runs them one after another, without administrator permission, and shows how each one goes.',
-      boton: (n: number) =>
-        `Install what is missing (${n})`,
+      ayuda:
+        'Review the commands: when you confirm, WolfCore Dev runs them one after another, without administrator permission, and shows how each one goes.',
+      boton: (n: number) => `Install what is missing (${n})`,
       nada: 'Nothing missing can be installed from here.',
       confirmar: 'Yes, run the commands',
-      progreso: (i: number, n: number) =>
-        `Step ${i} of ${n}`,
+      progreso: (i: number, n: number) => `Step ${i} of ${n}`,
       estado: {
         pendiente: 'Pending',
         enCurso: 'Running…',
         ok: 'Done',
         fallo: 'Failed',
       },
-      terminado: (ok: number, n: number) =>
-        `Finished: ${ok} of ${n} installed.`,
+      terminado: (ok: number, n: number) => `Finished: ${ok} of ${n} installed.`,
     },
     filtro: {
       otroSistema: (sistema: string) =>
         `This computer is not ${sistema}: WolfCore Dev only installs on the system where it is open. On your ${sistema} computer, use the commands of the guide above.`,
-      linuxSinWsl: 'To install on Linux from this computer you need a WSL distribution: create one with the WSL tool.',
+      linuxSinWsl:
+        'To install on Linux from this computer you need a WSL distribution: create one with the WSL tool.',
     },
     lmStudio: {
-      instalarAyuda: 'LM Studio is not installed. It is installed with winget (ElementLabs.LMStudio), only for your user:',
-      sinCli: 'LM Studio is installed, but its lms tool is missing: open LM Studio once and press “Check again”.',
+      instalarAyuda:
+        'LM Studio is not installed. It is installed with winget (ElementLabs.LMStudio), only for your user:',
+      sinCli:
+        'LM Studio is installed, but its lms tool is missing: open LM Studio once and press “Check again”.',
       iniciar: 'Start server',
-      iniciarAyuda: 'Starts the LM Studio server only on 127.0.0.1:1234 (not visible from other computers). It will run:',
-      iniciando: (s: number) =>
-        `Starting the server… (${s} s)`,
+      iniciarAyuda:
+        'Starts the LM Studio server only on 127.0.0.1:1234 (not visible from other computers). It will run:',
+      iniciando: (s: number) => `Starting the server… (${s} s)`,
       iniciado: 'LM Studio server started on 127.0.0.1:1234.',
     },
     agentes: {
       grupoCli: 'Command line (CLI)',
-      grupoCliAyuda: 'Used from a terminal. npm packages are installed with WolfCore Dev’s Node; Antigravity CLI, with winget.',
+      grupoCliAyuda:
+        'Used from a terminal. npm packages are installed with WolfCore Dev’s Node; Antigravity CLI, with winget.',
       grupoGui: 'With interface (GUI)',
-      grupoGuiAyuda: 'Desktop applications. They are installed with winget from their official package, whose fingerprint is verified.',
-      sinHermes: 'Hermes Agent has no desktop app in winget and its installer is a script without a published fingerprint: WolfCore Dev does not run it. Follow its official guide.',
+      grupoGuiAyuda:
+        'Desktop applications. They are installed with winget from their official package, whose fingerprint is verified.',
+      sinHermes:
+        'Hermes Agent has no desktop app in winget and its installer is a script without a published fingerprint: WolfCore Dev does not run it. Follow its official guide.',
+    },
+    locales: {
+      puerto: 'Port',
+      guardarPuerto: 'Save port',
+      puertoGuardado: (p: number) => `Port ${p} saved: it is used the next time it starts.`,
+      autoIniciar: 'Start when WolfCore Dev starts',
+      ayuda:
+        'Always only on 127.0.0.1 (not visible from other computers). The port goes from 1024 to 65535 and must be free.',
     },
     omni: {
       instalar: 'Install OmniRoute',
-      instalarAyuda: 'It is installed with WolfCore Dev’s Node in its own folder (your global npm is not touched). Then it is checked automatically.',
+      instalarAyuda:
+        'It is installed with WolfCore Dev’s Node in its own folder (your global npm is not touched). Then it is checked automatically.',
       instalado: 'Checked: OmniRoute is installed. You can start it now.',
     },
   },

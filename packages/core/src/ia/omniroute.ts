@@ -65,6 +65,19 @@ export const ARGUMENTOS_OMNIROUTE: readonly string[] = [
 ];
 /** El mismo arranque escrito para copiarlo en una terminal (el binario de npm, en el PATH). */
 export const COMANDO_OMNIROUTE = `omniroute ${ARGUMENTOS_OMNIROUTE.join(' ')}`;
+
+/**
+ * Argumentos para el puerto configurado (20128 por defecto). El puerto es lo único que cambia: la
+ * interfaz (127.0.0.1) y la clave obligatoria van por entorno y no dependen de él.
+ */
+export function argumentosOmniRoute(puerto: number): string[] {
+  if (!Number.isInteger(puerto) || puerto < 1024 || puerto > 65535) {
+    throw new Error('Puerto de OmniRoute no válido');
+  }
+  return ['serve', '--port', String(puerto), '--no-open', '--no-tray'];
+}
+export const urlBaseOmniRoute = (puerto: number): string => `http://${HOST_OMNIROUTE}:${puerto}/v1`;
+const urlPanel = (puerto: number): string => `http://${HOST_OMNIROUTE}:${puerto}/dashboard`;
 /** Variables fijas: escucha solo en el bucle local y exige una clave en cada petición. */
 export const ENTORNO_OMNIROUTE: Readonly<Record<string, string>> = {
   OMNIROUTE_SERVER_HOST: HOST_OMNIROUTE,
@@ -145,7 +158,12 @@ export interface DepsOmniRoute {
   leer?: (ruta: string) => Promise<string>;
   /** ¿Acepta conexiones el puerto del bucle local? (para pruebas). */
   sondear?: (puerto: number) => Promise<boolean>;
+  /** Puerto configurado (`Config.servicios.localesIa.omniroute.puerto`; 20128 por defecto). */
+  puerto?: () => Promise<number>;
 }
+
+const puertoDe = async (d: DepsOmniRoute): Promise<number> =>
+  d.puerto ? d.puerto() : PUERTO_OMNIROUTE;
 
 /** Conexión TCP a 127.0.0.1 que se abre y se cierra de inmediato; no envía ni lee nada. */
 export function sondearPuertoLocal(puerto: number, plazoMs = PLAZO_SONDEO_MS): Promise<boolean> {
@@ -220,9 +238,10 @@ export async function localizarOmniRoute(
 export async function detectarOmniRoute(d: DepsOmniRoute): Promise<EstadoOmniRoute> {
   const paquete = await localizarOmniRoute(d.carpetasNpmGlobal(), d.leer);
   const sondear = d.sondear ?? sondearPuertoLocal;
+  const puerto = await puertoDe(d);
   let escuchando = false;
   try {
-    escuchando = await sondear(PUERTO_OMNIROUTE);
+    escuchando = await sondear(puerto);
   } catch {
     escuchando = false;
   }
@@ -230,8 +249,8 @@ export async function detectarOmniRoute(d: DepsOmniRoute): Promise<EstadoOmniRou
     instalado: paquete !== null,
     version: paquete?.version ?? null,
     escuchando,
-    puerto: PUERTO_OMNIROUTE,
-    urlBase: URL_BASE_OMNIROUTE,
+    puerto,
+    urlBase: urlBaseOmniRoute(puerto),
   };
 }
 
@@ -242,18 +261,21 @@ export function defProcesoOmniRoute(o: {
   log: string;
   /** Clave que exigirá (solo por entorno). */
   clave: string;
+  /** Puerto configurado (20128 por defecto). */
+  puerto?: number;
 }): DefProceso {
+  const puerto = o.puerto ?? PUERTO_OMNIROUTE;
   return {
     id: ID_PROCESO_OMNIROUTE,
     nombre: 'OmniRoute',
     comando: o.node,
-    args: [o.paquete.script, ...ARGUMENTOS_OMNIROUTE],
+    args: [o.paquete.script, ...argumentosOmniRoute(puerto)],
     cwd: o.paquete.dir,
     env: entornoOmniRoute(o.clave),
     // Ni el puerto, ni la interfaz, ni la clave de la sesión del usuario se heredan.
     quitarEntorno: [...ENTORNO_QUITADO_OMNIROUTE],
     // Solo informativo: la sonda de salud del supervisor no lo mata si tarda en arrancar.
-    puertoInformativo: PUERTO_OMNIROUTE,
+    puertoInformativo: puerto,
     log: o.log,
     reiniciar: false,
     // node.exe es un ejecutable común: al readoptar se exige la misma hora de creación.
@@ -373,13 +395,13 @@ export class GestorOmniRoute {
     const registro = await (this.d.cola ?? colaRegistro)(this.d.log);
     return {
       ...base,
-      urlPanel: URL_PANEL_OMNIROUTE,
-      urlClaves: URL_CLAVES_OMNIROUTE,
+      urlPanel: urlPanel(base.puerto),
+      urlClaves: `${urlPanel(base.puerto)}/endpoint`,
       gestionado,
       proceso,
       registro,
       host: HOST_OMNIROUTE,
-      comando: COMANDO_OMNIROUTE,
+      comando: `omniroute ${argumentosOmniRoute(base.puerto).join(' ')}`,
       comandoInstalar: COMANDO_INSTALAR_OMNIROUTE,
       sinAtar: gestionado && this.d.supervisor.sinAtar(ID_PROCESO_OMNIROUTE),
       ajeno: base.escuchando && !gestionado,
@@ -427,17 +449,20 @@ export class GestorOmniRoute {
     }
     if (this.gestionado()) return this.estado();
     const sondear = this.d.sondear ?? sondearPuertoLocal;
-    if (await sondear(PUERTO_OMNIROUTE).catch(() => false)) {
+    const puerto = await puertoDe(this.d);
+    if (await sondear(puerto).catch(() => false)) {
       throw new ErrorWolf(
         'ia.omniroute_ya_escucha',
-        `Ya hay algo escuchando en ${HOST_OMNIROUTE}:${PUERTO_OMNIROUTE}.`,
-        { puerto: PUERTO_OMNIROUTE },
+        `Ya hay algo escuchando en ${HOST_OMNIROUTE}:${puerto}.`,
+        { puerto },
       );
     }
     const p = await this.preparar();
     const clave = await this.clave();
     try {
-      await this.d.supervisor.iniciar(defProcesoOmniRoute({ ...p, log: this.d.log, clave }));
+      await this.d.supervisor.iniciar(
+        defProcesoOmniRoute({ ...p, log: this.d.log, clave, puerto }),
+      );
     } catch (e) {
       const cola = await (this.d.cola ?? colaRegistro)(this.d.log);
       const crudo = cola.slice(-3).join(' · ') || (e instanceof Error ? e.message : String(e));
@@ -505,7 +530,7 @@ export class GestorOmniRoute {
     const p = await this.preparar();
     // La misma clave obligatoria, también solo por entorno (la línea visible no la lleva).
     await this.d.abrirTerminal(
-      [p.node, p.paquete.script, ...ARGUMENTOS_OMNIROUTE],
+      [p.node, p.paquete.script, ...argumentosOmniRoute(await puertoDe(this.d))],
       entornoOmniRoute(await this.clave()),
     );
   }

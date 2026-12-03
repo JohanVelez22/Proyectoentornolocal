@@ -456,6 +456,19 @@ const servicioDatos = (puerto: number) =>
     })
     .prefault({});
 
+/** Servidores de IA locales con puerto propio (LM Studio y OmniRoute) y sus puertos por defecto. */
+export const IDS_LOCAL_IA = ['lmstudio', 'omniroute'] as const;
+export type IdLocalIa = (typeof IDS_LOCAL_IA)[number];
+export const PUERTOS_LOCALES_IA: Record<IdLocalIa, number> = { lmstudio: 1234, omniroute: 20128 };
+
+const servicioLocalIa = (puerto: number) =>
+  z
+    .object({
+      puerto: z.number().int().min(1024).max(65535).default(puerto).catch(puerto),
+      autoIniciar: z.boolean().default(false).catch(false),
+    })
+    .prefault({});
+
 export const CredencialesSchema = z.object({
   usuario: z.string().min(1),
   clave: z.string().min(1),
@@ -1043,6 +1056,17 @@ export const ConfigSchema = z.object({
           papercut: servicioDatos(PUERTOS_POR_DEFECTO.papercut),
           ollama: servicioDatos(PUERTOS_POR_DEFECTO.ollama),
           meilisearch: servicioDatos(PUERTOS_POR_DEFECTO.meilisearch),
+        })
+        .prefault({}),
+      /**
+       * Servidores de IA locales que no instala el catálogo (LM Studio y OmniRoute): la misma forma
+       * que un servicio de datos (`puerto` y `autoIniciar`), siempre ligados a 127.0.0.1. Un valor
+       * fuera de 1024–65535 vuelve al de por defecto (nunca manda el config a corrupto).
+       */
+      localesIa: z
+        .object({
+          lmstudio: servicioLocalIa(PUERTOS_LOCALES_IA.lmstudio),
+          omniroute: servicioLocalIa(PUERTOS_LOCALES_IA.omniroute),
         })
         .prefault({}),
     })

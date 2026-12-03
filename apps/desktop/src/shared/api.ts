@@ -1734,6 +1734,14 @@ export interface ApiEntorno {
     lmStudioEstado(): Promise<EstadoLmStudioLocal>;
     /** Arranca el servidor de LM Studio SOLO en 127.0.0.1:1234 (`lms server start --bind`). */
     lmStudioIniciarServidor(confirmado: true): Promise<EstadoLmStudioLocal>;
+    /** Puerto y «Encender al iniciar» de LM Studio y OmniRoute (siempre en 127.0.0.1). */
+    localesIa(): Promise<
+      Record<'lmstudio' | 'omniroute', { puerto: number; autoIniciar: boolean }>
+    >;
+    /** Cambia el puerto (1024–65535, libre y sin asignar); el proveedor sigue al puerto. */
+    cambiarPuertoLocalIa(id: 'lmstudio' | 'omniroute', puerto: number): Promise<void>;
+    /** «Encender al iniciar WolfCore Dev». */
+    autoIniciarLocalIa(id: 'lmstudio' | 'omniroute', valor: boolean): Promise<void>;
     /** Añade LM Studio como proveedor local (o devuelve el que ya hay) para usarlo en combos. */
     lmStudioProveedor(): Promise<{ id: string; creado: boolean }>;
     /**
@@ -3663,6 +3671,9 @@ export const RUTAS_IPC = [
   'ia.lmStudioEstado',
   'ia.lmStudioProveedor',
   'ia.lmStudioIniciarServidor',
+  'ia.localesIa',
+  'ia.cambiarPuertoLocalIa',
+  'ia.autoIniciarLocalIa',
   'ia.instalarOmniRoute',
   'ia.detectarOmniRoute',
   'ia.iniciarOmniRoute',

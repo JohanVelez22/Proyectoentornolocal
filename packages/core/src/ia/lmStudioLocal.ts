@@ -7,7 +7,7 @@ import type { FetchIa } from './http';
  * winget (`ElementLabs.LMStudio`, ver `herramientas/appsWinget.ts`) y su servidor local se
  * arranca con UN botón, ligado SOLO a 127.0.0.1:
  *
- *   lms server start --port 1234 --bind 127.0.0.1
+ *   lms server start --port <puerto> --bind 127.0.0.1
  *
  * (`--bind` es la bandera documentada en lmstudio.ai/docs/cli/server-start; su valor por omisión
  * ya es 127.0.0.1, pero se pasa explícito para no heredar `LMS_SERVER_HOST` ni un ajuste de «red
@@ -15,15 +15,19 @@ import type { FetchIa } from './http';
  * la variable `LMS_SERVER_HOST` de la sesión. WolfCore Dev nunca descarga, carga ni borra modelos.
  */
 export const HOST_LMSTUDIO = '127.0.0.1';
-export const ARGS_SERVIDOR_LMSTUDIO: readonly string[] = [
-  'server',
-  'start',
-  '--port',
-  String(PUERTO_LMSTUDIO),
-  '--bind',
-  HOST_LMSTUDIO,
-];
-export const COMANDO_SERVIDOR_LMSTUDIO = `lms ${ARGS_SERVIDOR_LMSTUDIO.join(' ')}`;
+/**
+ * Argumentos de `lms` para un puerto (el que se configure, 1234 por defecto). La interfaz es fija:
+ * cambiar el puerto nunca cambia `--bind 127.0.0.1`.
+ */
+export function argsServidorLmStudio(puerto: number): string[] {
+  if (!Number.isInteger(puerto) || puerto < 1024 || puerto > 65535) {
+    throw new Error('Puerto de LM Studio no válido');
+  }
+  return ['server', 'start', '--port', String(puerto), '--bind', HOST_LMSTUDIO];
+}
+export const ARGS_SERVIDOR_LMSTUDIO: readonly string[] = argsServidorLmStudio(PUERTO_LMSTUDIO);
+export const comandoServidorLmStudio = (puerto: number): string =>
+  `lms ${argsServidorLmStudio(puerto).join(' ')}`;
 const PLAZO_SERVIDOR_MS = 90_000;
 
 export interface EstadoLmStudioLocal extends EstadoLmStudio {
@@ -47,8 +51,8 @@ export interface DepsLmStudioLocal {
   existe: (ruta: string) => Promise<boolean>;
   ejecutar: EjecutarLms;
   fetch: FetchIa;
-  /** Puerto del servidor (pruebas); la app usa siempre el 1234. */
-  puerto?: number;
+  /** Puerto configurado (`Config.servicios.localesIa.lmstudio.puerto`; 1234 por defecto). */
+  puerto?: () => Promise<number>;
 }
 
 export class LmStudioLocal {
@@ -61,11 +65,13 @@ export class LmStudioLocal {
     return r && (await this.d.existe(r)) ? r : null;
   }
 
+  private async puerto(): Promise<number> {
+    return this.d.puerto ? this.d.puerto() : PUERTO_LMSTUDIO;
+  }
+
   async estado(): Promise<EstadoLmStudioLocal> {
-    const servidor = await detectarLmStudio({
-      fetch: this.d.fetch,
-      ...(this.d.puerto ? { puerto: this.d.puerto } : {}),
-    });
+    const puerto = await this.puerto();
+    const servidor = await detectarLmStudio({ fetch: this.d.fetch, puerto });
     const lms = await this.lms();
     let app = false;
     for (const a of this.d.rutas().apps) if (!app && (await this.d.existe(a))) app = true;
@@ -73,11 +79,11 @@ export class LmStudioLocal {
       ...servidor,
       instalado: app || lms !== null || servidor.estado === 'encendido',
       cli: lms !== null,
-      comando: COMANDO_SERVIDOR_LMSTUDIO,
+      comando: comandoServidorLmStudio(puerto),
     };
   }
 
-  /** Arranca el servidor de LM Studio en 127.0.0.1:1234. Exige `confirmado === true`. */
+  /** Arranca el servidor de LM Studio en 127.0.0.1:<puerto>. Exige `confirmado === true`. */
   async iniciarServidor(confirmado: unknown): Promise<EstadoLmStudioLocal> {
     if (confirmado !== true) {
       throw new ErrorWolf(
@@ -100,7 +106,8 @@ export class LmStudioLocal {
     this.iniciando = true;
     try {
       // Sin LMS_SERVER_HOST de la sesión: la interfaz la fija `--bind`, nada más.
-      const r = await this.d.ejecutar(lms, [...ARGS_SERVIDOR_LMSTUDIO], PLAZO_SERVIDOR_MS, {
+      const args = argsServidorLmStudio(await this.puerto());
+      const r = await this.d.ejecutar(lms, args, PLAZO_SERVIDOR_MS, {
         LMS_SERVER_HOST: undefined,
       });
       if (r.codigo !== 0) {

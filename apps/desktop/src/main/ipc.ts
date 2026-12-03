@@ -22,7 +22,7 @@ import {
   esClaveCorta,
   type OpcionesBusqueda,
   ErrorWolf,
-  URL_BASE_OMNIROUTE,
+  urlBaseLocalIa,
   IDS_REVISION,
   type IdRevision,
   TIPOS_AVISO,
@@ -1703,8 +1703,17 @@ const TABLA: Record<RutaIpc, Manejador> = {
   // Servidor de LM Studio SOLO en 127.0.0.1 (`lms … --bind 127.0.0.1`); exige confirmado === true.
   'ia.lmStudioIniciarServidor': (n, _s, confirmacion) =>
     n.iniciarServidorLmStudio(confirmado(confirmacion)),
+  // Puerto y arranque automático de LM Studio y OmniRoute: el núcleo valida id, rango y uso.
+  'ia.localesIa': (n) => n.localesIa(),
+  'ia.cambiarPuertoLocalIa': (n, _s, id, puerto) =>
+    n.cambiarPuertoLocalIa(unoDe(id, ['lmstudio', 'omniroute'] as const, 'id'), puerto),
+  'ia.autoIniciarLocalIa': (n, _s, id, valor) => {
+    if (typeof valor !== 'boolean') throw new Error('Argumento no válido: valor');
+    return n.autoIniciarLocalIa(unoDe(id, ['lmstudio', 'omniroute'] as const, 'id'), valor);
+  },
   'ia.lmStudioProveedor': async (n, s) => {
-    const r = await n.ia.proveedorLmStudio();
+    // El proveedor apunta al puerto configurado de LM Studio (siempre 127.0.0.1).
+    const r = await n.ia.proveedorLmStudio(urlBaseLocalIa((await n.localesIa()).lmstudio.puerto));
     // Una clave que quedó de un borrado a medias nunca se reutiliza para el proveedor nuevo.
     if (r.creado && s.secretos.hay(`ia:${r.proveedor.id}`)) {
       await s.secretos.borrar(`ia:${r.proveedor.id}`);
@@ -1730,7 +1739,7 @@ const TABLA: Record<RutaIpc, Manejador> = {
     const prov = await n.ia.proveedor(p);
     if (
       prov.tipo !== 'compatible' ||
-      (prov.urlBase ?? '').replace(/\/+$/, '') !== URL_BASE_OMNIROUTE
+      (prov.urlBase ?? '').replace(/\/+$/, '') !== (await n.detectarOmniRoute()).urlBase
     ) {
       throw new ErrorWolf('ia.argumento_invalido', 'Argumento no válido: id', { campo: 'id' });
     }

@@ -52,7 +52,8 @@ export const instalacionesEs = {
       pasoMsiexec:
         'Ejecutar msiexec /package <MSI> /quiet /norestart con permiso de administrador (Windows lo pedirá una vez).',
       hecho: 'Listo. Abra una terminal nueva para usar PowerShell 7.',
-      hechoMsi: (v: string) => `PowerShell ${v} quedó instalado. Abra una terminal nueva para usarlo.`,
+      hechoMsi: (v: string) =>
+        `PowerShell ${v} quedó instalado. Abra una terminal nueva para usarlo.`,
     },
     pasos: {
       titulo: 'Instalar todo lo que falta',
@@ -96,6 +97,14 @@ export const instalacionesEs = {
         'Aplicaciones de escritorio. Se instalan con winget desde su paquete oficial, que trae su huella verificada.',
       sinHermes:
         'Hermes Agent no tiene una aplicación de escritorio en winget y su instalador es un script sin huella publicada: WolfCore Dev no lo ejecuta. Siga su guía oficial.',
+    },
+    locales: {
+      puerto: 'Puerto',
+      guardarPuerto: 'Guardar puerto',
+      puertoGuardado: (p: number) => `Puerto ${p} guardado: se usa la próxima vez que se inicie.`,
+      autoIniciar: 'Encender al iniciar WolfCore Dev',
+      ayuda:
+        'Siempre solo en 127.0.0.1 (no se ve desde otros equipos). El puerto va de 1024 a 65535 y debe estar libre.',
     },
     omni: {
       instalar: 'Instalar OmniRoute',
