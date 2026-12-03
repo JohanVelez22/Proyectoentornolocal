@@ -14,6 +14,8 @@ const plural = (n: number, uno: string, varios: string): string =>
 export const fr: Textos = {
   app: {
     nombre: 'WolfCore Dev',
+    /** Desplegable con búsqueda: nada coincide con lo escrito. */
+    desplegableSinResultados: (q: string) => `Aucun résultat pour « ${q} ».`,
     lema: 'Votre environnement local, prêt à travailler',
     version: 'Version',
   },

@@ -14,6 +14,8 @@ const plural = (n: number, one: string, few: string, many: string): string => {
 export const pl: TextosParciales = {
   app: {
     nombre: 'WolfCore Dev',
+    /** Desplegable con búsqueda: nada coincide con lo escrito. */
+    desplegableSinResultados: (q: string) => `Brak wyników dla „${q}”.`,
     version: 'Wersja',
   },
   nav: {

@@ -8,6 +8,8 @@ const plural = (n: number, uno: string, varios: string): string => `${n} ${n ===
 export const es = {
   app: {
     nombre: 'WolfCore Dev',
+    /** Desplegable con búsqueda: nada coincide con lo escrito. */
+    desplegableSinResultados: (q: string) => `No se encontraron resultados para «${q}».`,
     lema: 'Su entorno local, listo para trabajar',
     version: 'Versión',
   },

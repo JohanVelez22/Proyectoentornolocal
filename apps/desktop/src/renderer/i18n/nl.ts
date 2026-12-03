@@ -11,6 +11,8 @@ const plural = (n: number, een: string, meerdere: string): string =>
 export const nl: TextosParciales = {
   app: {
     nombre: 'WolfCore Dev',
+    /** Desplegable con búsqueda: nada coincide con lo escrito. */
+    desplegableSinResultados: (q: string) => `Geen resultaten voor ‘${q}’.`,
     version: 'Versie',
   },
   nav: {

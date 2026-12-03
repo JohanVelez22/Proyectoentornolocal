@@ -13,6 +13,8 @@ const plural = (n: number, uno: string, varios: string): string => `${n} ${n ===
 export const pt: Textos = {
   app: {
     nombre: 'WolfCore Dev',
+    /** Desplegable con búsqueda: nada coincide con lo escrito. */
+    desplegableSinResultados: (q: string) => `Nenhum resultado para “${q}”.`,
     lema: 'Seu ambiente local, pronto para trabalhar',
     version: 'Versão',
   },

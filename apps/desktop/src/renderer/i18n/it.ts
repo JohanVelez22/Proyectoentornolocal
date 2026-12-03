@@ -10,6 +10,8 @@ const plural = (n: number, uno: string, molti: string): string => `${n} ${n === 
 export const it: TextosParciales = {
   app: {
     nombre: 'WolfCore Dev',
+    /** Desplegable con búsqueda: nada coincide con lo escrito. */
+    desplegableSinResultados: (q: string) => `Nessun risultato per «${q}».`,
     version: 'Versione',
   },
   nav: {

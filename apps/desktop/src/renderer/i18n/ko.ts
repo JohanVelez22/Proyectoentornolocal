@@ -10,6 +10,8 @@ const plural = (n: number, texto: string): string => `${n}${texto}`;
 export const ko: TextosParciales = {
   app: {
     nombre: 'WolfCore Dev',
+    /** Desplegable con búsqueda: nada coincide con lo escrito. */
+    desplegableSinResultados: (q: string) => `“${q}”에 대한 결과가 없습니다.`,
     version: '버전',
   },
   nav: {
