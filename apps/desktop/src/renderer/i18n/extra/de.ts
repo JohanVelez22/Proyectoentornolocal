@@ -175,9 +175,11 @@ export const deExtra: TextosParciales = {
       'herramientas.path_cancelado':
         'Die Administratorberechtigung wurde abgebrochen: Der System-PATH wurde nicht geändert.',
       'herramientas.path_no_guardado': 'Der PATH konnte nicht gespeichert werden ({motivo}).',
-      'herramientas.descomprimir_invalido': 'Die Datei ist beschädigt oder kein gültiges ZIP.',
+      'herramientas.descomprimir_invalido': 'Die Datei ist beschädigt oder kein gültiges Archiv.',
       'herramientas.descomprimir_necesita_7zip':
-        'Dieses Format (7z, RAR, tar.gz …) benötigt 7-Zip, das diese Version noch nicht nutzt. Derzeit lassen sich nur ZIP-Dateien öffnen.',
+        'Dieses Format (einzelne .gz-, .bz2- oder .xz-Dateien, .cab, .iso …) lässt sich hier nicht öffnen. ZIP, 7z, RAR, tar.gz, tar.bz2 und tar.xz schon.',
+      'herramientas.descomprimir_formato':
+        'Dieses Windows kann {formato}-Dateien nicht sicher öffnen: Sein Programm „tar“ unterstützt sie nicht oder ihr Inhalt war nicht lesbar. Versuchen Sie ein anderes Format oder aktualisieren Sie Windows.',
       'herramientas.descomprimir_sin_confirmar': 'Die Bestätigung zum Entpacken fehlt.',
       'herramientas.descomprimir_peligroso':
         'Das Archiv enthält gefährliche Pfade oder ist manipuliert: Es wurde nichts entpackt ({nombre}).',
@@ -2122,8 +2124,8 @@ export const deExtra: TextosParciales = {
           'Das Verhältnis entpackt/komprimiert ist verdächtig: Es sieht nach einer Kompressionsbombe aus.',
       },
       ayuda:
-        'Wählen Sie ein ZIP oder legen Sie es hier ab. Vor dem Entpacken sehen Sie den gesamten Inhalt mit Größen. Außerhalb des Zielordners wird nichts geschrieben und ohne Ihre Bestätigung nichts überschrieben.',
-      zona: 'ZIP-Datei hier ablegen',
+        'Wählen Sie ein Archiv (ZIP, 7z, RAR, tar.gz, tar.bz2 oder tar.xz) oder legen Sie es hier ab. Vor dem Entpacken sehen Sie den gesamten Inhalt mit Größen. Außerhalb des Zielordners wird nichts geschrieben und ohne Ihre Bestätigung nichts überschrieben.',
+      zona: 'Archiv hier ablegen',
       elegir: 'Datei wählen…',
       cambiar: 'Ändern…',
       destino: 'Ziel',
@@ -2138,7 +2140,7 @@ export const deExtra: TextosParciales = {
       mas: 'Und {n} weitere nicht angezeigt.',
       pisaTitulo: '{n} Dateien würden überschrieben',
       pisaTexto:
-        'Diese Dateien existieren im Zielordner bereits und das ZIP enthält andere mit demselben Namen.',
+        'Diese Dateien existieren im Zielordner bereits und das Archiv enthält andere mit demselben Namen.',
       pisaConfirmar: 'Ja, diese {n} Dateien überschreiben',
       avanzado: 'Erweitert: Sicherheitsgrenzen',
       limitesAyuda:
@@ -2153,9 +2155,9 @@ export const deExtra: TextosParciales = {
       listo: 'Entpackt nach {ruta}: {archivos} Dateien ({bytes}).',
       cancelado: 'Abgebrochen. Bereits Entpacktes liegt in {ruta} ({archivos} Dateien, {bytes}).',
       formatos:
-        'Derzeit lassen sich nur ZIP-Dateien öffnen. Für 7z, RAR und tar.gz wird 7-Zip nötig sein, das diese Version noch nicht nutzt.',
+        'ZIP, 7z, RAR, tar.gz (tgz), tar.bz2 und tar.xz lassen sich öffnen. ZIP liest die App selbst; die übrigen liest das mit Windows gelieferte Programm „tar“ (ältere Windows-10-Versionen lesen 7z oder RAR eventuell nicht: In dem Fall werden Sie benachrichtigt).',
       contrasena:
-        'Passwortgeschützte ZIPs lassen sich hier nicht öffnen: Die verwendete Bibliothek entschlüsselt nicht. Entfernen Sie das Passwort mit dem Programm, das es erstellt hat.',
+        'Passwortgeschützte Dateien lassen sich hier nicht öffnen. Entfernen Sie das Passwort mit dem Programm, das sie erstellt hat.',
     },
     registroPasos: {
       titulo: 'Was ausgeführt wurde',
@@ -2359,7 +2361,7 @@ export const deExtra: TextosParciales = {
       instalarPs: 'WSL mit PowerShell installieren (Administrator)…',
       comandoPs: 'Gleichwertiger Befehl zum selbst Ausführen in PowerShell als Administrator:',
       caracteristicasNo:
-        'Windows-Features ließen sich nicht öffnen (optionalfeatures.exe fehlt in System32 oder Windows hat es nicht erlaubt).',
+        'Windows-Features ließen sich nicht öffnen. Öffnen Sie sie selbst: Klicken Sie auf Start, geben Sie „Windows-Features“ ein und wählen Sie „Windows-Features aktivieren oder deaktivieren“.',
     },
     edicionWindows: {
       puntoDlgTitulo: 'Wiederherstellungspunkt erstellen',
@@ -2932,7 +2934,7 @@ export const deExtra: TextosParciales = {
       descomprimir: {
         nombre: 'Entpacken',
         descripcion:
-          'Ein ZIP öffnen, den Inhalt ansehen und mit Schutz vor bösartigen Archiven entpacken.',
+          'Ein Archiv (ZIP, 7z, RAR, tar.gz …) öffnen, den Inhalt ansehen und mit Schutz vor bösartigen Archiven entpacken.',
       },
       wsl: {
         nombre: 'WSL',
@@ -6881,6 +6883,47 @@ export const deExtra: TextosParciales = {
     ui: piezasTerminalDe.ui,
     piezas: piezasTerminalDe.piezas,
     integraciones: piezasTerminalDe.integraciones,
+  },
+  p6: {
+    grabacion: {
+      nombrePantalla: (nombre: string, ancho: number, alto: number, principal: boolean) =>
+        `${nombre} · ${ancho}×${alto}${principal ? ' · Hauptbildschirm' : ''}`,
+      pantallaAyuda:
+        'Der ganze Monitor wird mit allem aufgenommen, was darauf zu sehen ist. Bei mehreren Monitoren wählen Sie den gewünschten anhand seiner Vorschau.',
+      ventanaAyuda:
+        'Es wird nur das gewählte Fenster aufgenommen, ohne den Rest des Desktops. Um einen ganzen Monitor aufzunehmen, wählen Sie die Vollbild-Option.',
+      sinMiniatura: 'Keine Vorschau',
+    },
+    captura: {
+      seleccionar: 'Auswählen',
+      seleccionarAyuda:
+        'Auswählen: Wählen Sie eine Anmerkung, um sie zu verschieben, in der Größe zu ändern oder zu löschen',
+      pincel: 'Pinsel',
+      pincelAyuda: 'Pinsel: freihändig zeichnen',
+      resaltarZona: 'Bereich hervorheben',
+      eliminar: 'Gewählte Anmerkung löschen (Entf)',
+      ayudaSeleccion: 'Ziehen zum Verschieben · Griffe zum Ändern der Größe · Entf zum Löschen',
+    },
+    wsl: {
+      reqHyperV: 'Hyper-V (für WSL 2 nicht nötig)',
+      reqHipervisor: 'Windows-Hypervisorplattform (für WSL 2 nicht nötig)',
+      guiaTitulo: 'Erste WSL-Installation, Schritt für Schritt',
+      guiaPaso1:
+        'Aktivieren Sie „Windows-Subsystem für Linux“ und „Plattform für virtuelle Computer“: WSL 2 braucht beide.',
+      guiaPaso2:
+        'Hyper-V und „Windows-Hypervisorplattform“ sind für WSL 2 nicht nötig: Sie werden nur für Docker mit Hyper-V oder für virtuelle Maschinen gebraucht, und Windows Home enthält kein Hyper-V.',
+      guiaPaso3:
+        'Klicken Sie auf OK und starten Sie den Computer neu, wenn Windows Sie dazu auffordert.',
+      guiaUac:
+        'Beim Öffnen dieses Fensters fragt Windows nach Administratorrechten: Das ist normal und wird von Windows verwaltet, nicht von WolfCore Dev.',
+      guiaAlternativa:
+        'Alternative in einem Schritt, in PowerShell als Administrator (Windows fragt nach der Berechtigung):',
+    },
+    apariencia: {
+      forzarTitulo: 'Animationen auch anzeigen, wenn Windows sie ausgeschaltet hat',
+      forzarAyuda:
+        'Standardmäßig wird Windows respektiert: Bei ausgeschalteten „Animationseffekten“ (Barrierefreiheit › Visuelle Effekte) ist die Startanimation nur eine kurze Einblendung. Das ist auf neuen Computern und über Remotedesktop oder AnyDesk üblich. Aktivieren Sie dies, um die vollständige Startanimation zu sehen.',
+    },
   },
   topologia: topologiaDe,
   github: githubDe.ui,

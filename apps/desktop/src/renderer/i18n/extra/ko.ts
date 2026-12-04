@@ -156,9 +156,11 @@ export const koExtra: TextosParciales = {
       'herramientas.path_cancelado':
         '관리자 권한 요청이 취소되었습니다. 시스템 PATH는 바뀌지 않았습니다.',
       'herramientas.path_no_guardado': 'PATH를 저장하지 못했습니다({motivo}).',
-      'herramientas.descomprimir_invalido': '파일이 손상되었거나 올바른 ZIP이 아닙니다.',
+      'herramientas.descomprimir_invalido': '파일이 손상되었거나 올바른 압축 파일이 아닙니다.',
       'herramientas.descomprimir_necesita_7zip':
-        '이 형식(7z, RAR, tar.gz 등)은 7-Zip이 필요하지만 이 버전은 아직 사용하지 않습니다. 현재는 ZIP만 열 수 있습니다.',
+        '이 형식(단독 .gz, .bz2, .xz, .cab, .iso 등)은 여기서 열 수 없습니다. ZIP, 7z, RAR, tar.gz, tar.bz2, tar.xz는 열 수 있습니다.',
+      'herramientas.descomprimir_formato':
+        '이 Windows는 {formato} 파일을 안전하게 열 수 없습니다. “tar” 프로그램이 지원하지 않거나 내용을 읽을 수 없었습니다. 다른 형식을 시도하거나 Windows를 업데이트하세요.',
       'herramientas.descomprimir_sin_confirmar': '압축을 풀기 위한 확인이 없습니다.',
       'herramientas.descomprimir_peligroso':
         '압축 파일에 위험한 경로가 있거나 변조되었습니다. 아무것도 풀지 않았습니다({nombre}).',
@@ -1964,8 +1966,8 @@ export const koExtra: TextosParciales = {
         proporcion: '풀린 크기/압축 크기 비율이 의심스럽습니다. 압축 폭탄으로 보입니다.',
       },
       ayuda:
-        'ZIP을 선택하거나 여기에 끌어다 놓으세요. 풀기 전에 크기와 함께 모든 내용을 볼 수 있습니다. 대상 폴더 밖에는 아무것도 쓰지 않으며 확인 없이 덮어쓰지 않습니다.',
-      zona: 'ZIP 파일을 여기에 놓으세요',
+        '압축 파일(ZIP, 7z, RAR, tar.gz, tar.bz2 또는 tar.xz)을 선택하거나 여기에 놓으세요. 압축을 풀기 전에 모든 내용을 크기와 함께 볼 수 있습니다. 대상 폴더 밖에는 아무것도 쓰지 않으며, 확인 없이는 아무것도 덮어쓰지 않습니다.',
+      zona: '압축 파일을 여기에 놓으세요',
       elegir: '파일 선택…',
       cambiar: '변경…',
       destino: '대상',
@@ -1979,7 +1981,7 @@ export const koExtra: TextosParciales = {
       colTam: '크기',
       mas: '그 밖에 {n}개는 표시되지 않습니다.',
       pisaTitulo: '{n}개 파일을 덮어쓰게 됩니다',
-      pisaTexto: '이 파일들은 대상 폴더에 이미 있으며 ZIP에 같은 이름의 다른 파일이 있습니다.',
+      pisaTexto: '이 파일들은 대상 폴더에 이미 있으며 압축 파일에도 같은 이름의 파일이 있습니다.',
       pisaConfirmar: '예, 이 {n}개 파일을 덮어쓰기',
       avanzado: '고급: 안전 한도',
       limitesAyuda:
@@ -1994,9 +1996,9 @@ export const koExtra: TextosParciales = {
       listo: '{ruta}에 풀었습니다: 파일 {archivos}개({bytes}).',
       cancelado: '취소했습니다. 이미 푼 내용은 {ruta}에 남아 있습니다(파일 {archivos}개, {bytes}).',
       formatos:
-        '현재는 ZIP 파일만 열 수 있습니다. 7z, RAR, tar.gz 형식은 7-Zip이 필요하지만 이 버전은 아직 사용하지 않습니다.',
+        'ZIP, 7z, RAR, tar.gz(tgz), tar.bz2, tar.xz를 열 수 있습니다. ZIP은 앱이 직접 읽고, 나머지는 Windows에 포함된 “tar” 프로그램이 읽습니다(오래된 Windows 10에서는 7z나 RAR을 읽지 못할 수 있으며, 그럴 경우 알려 드립니다).',
       contrasena:
-        '암호가 있는 ZIP은 여기서 열 수 없습니다. 사용 중인 라이브러리가 복호화를 지원하지 않습니다. 만든 프로그램에서 암호를 제거하세요.',
+        '암호로 보호된 파일은 여기서 열 수 없습니다. 만든 프로그램에서 암호를 제거하세요.',
     },
     registroPasos: {
       titulo: '실행된 내용',
@@ -2189,7 +2191,7 @@ export const koExtra: TextosParciales = {
       instalarPs: 'PowerShell로 WSL 설치(관리자)…',
       comandoPs: '관리자 PowerShell에서 직접 실행할 수 있는 같은 명령:',
       caracteristicasNo:
-        '«Windows 기능»을 열 수 없습니다(System32에 optionalfeatures.exe가 없거나 Windows가 허용하지 않았습니다).',
+        '“Windows 기능”을 열 수 없습니다. 직접 여세요. 시작을 누르고 “Windows 기능”을 입력한 다음 “Windows 기능 켜기/끄기”를 선택하세요.',
     },
     edicionWindows: {
       puntoDlgTitulo: '복원 지점 만들기',
@@ -2739,7 +2741,8 @@ export const koExtra: TextosParciales = {
       },
       descomprimir: {
         nombre: '압축 풀기',
-        descripcion: 'ZIP을 열어 내용을 확인하고 악성 압축 파일 방어 기능과 함께 압축을 풉니다.',
+        descripcion:
+          '압축 파일(ZIP, 7z, RAR, tar.gz…)을 열어 내용을 보고, 악성 압축 파일을 막는 보호 기능과 함께 풉니다.',
       },
       wsl: {
         nombre: 'WSL',
@@ -6496,6 +6499,45 @@ export const koExtra: TextosParciales = {
     ui: piezasTerminalKo.ui,
     piezas: piezasTerminalKo.piezas,
     integraciones: piezasTerminalKo.integraciones,
+  },
+  p6: {
+    grabacion: {
+      nombrePantalla: (nombre: string, ancho: number, alto: number, principal: boolean) =>
+        `${nombre} · ${ancho}×${alto}${principal ? ' · 주' : ''}`,
+      pantallaAyuda:
+        '모니터 전체를 그 위에 보이는 모든 것과 함께 녹화합니다. 모니터가 여러 대이면 미리보기 그림으로 원하는 것을 고르세요.',
+      ventanaAyuda:
+        '선택한 창만 녹화하며 나머지 바탕 화면은 포함하지 않습니다. 모니터 전체를 녹화하려면 전체 화면 옵션을 고르세요.',
+      sinMiniatura: '미리보기 없음',
+    },
+    captura: {
+      seleccionar: '선택',
+      seleccionarAyuda: '선택: 주석을 골라 이동하거나 크기를 바꾸거나 삭제합니다',
+      pincel: '브러시',
+      pincelAyuda: '브러시: 손으로 자유롭게 그립니다',
+      resaltarZona: '영역 강조',
+      eliminar: '선택한 주석 삭제(Del)',
+      ayudaSeleccion: '끌어서 이동 · 핸들로 크기 변경 · Del로 삭제',
+    },
+    wsl: {
+      reqHyperV: 'Hyper-V(WSL 2에는 필요 없음)',
+      reqHipervisor: 'Windows 하이퍼바이저 플랫폼(WSL 2에는 필요 없음)',
+      guiaTitulo: 'WSL 첫 설치, 단계별 안내',
+      guiaPaso1:
+        '“Linux용 Windows 하위 시스템”과 “가상 머신 플랫폼”을 선택하세요. WSL 2에는 두 가지가 모두 필요합니다.',
+      guiaPaso2:
+        'Hyper-V와 “Windows 하이퍼바이저 플랫폼”은 WSL 2에 필요하지 않습니다. Hyper-V를 쓰는 Docker나 가상 머신에만 쓰이며, Windows Home에는 Hyper-V가 없습니다.',
+      guiaPaso3: '확인을 누르고 Windows가 요청하면 컴퓨터를 다시 시작하세요.',
+      guiaUac:
+        '이 창을 열면 Windows가 관리자 권한을 요청합니다. 정상이며 WolfCore Dev가 아니라 Windows가 처리합니다.',
+      guiaAlternativa:
+        '한 번에 끝내는 방법: 관리자 권한 PowerShell에서 실행합니다(Windows가 권한을 요청합니다):',
+    },
+    apariencia: {
+      forzarTitulo: 'Windows에서 애니메이션을 꺼 두어도 애니메이션 표시',
+      forzarAyuda:
+        '기본적으로 Windows 설정을 따릅니다. “애니메이션 효과”가 꺼져 있으면(접근성 › 시각 효과) 시작 애니메이션은 짧은 페이드만 나옵니다. 새 컴퓨터나 원격 데스크톱·AnyDesk 사용 시 흔합니다. 켜면 시작 애니메이션 전체를 볼 수 있습니다.',
+    },
   },
   topologia: topologiaKo,
   github: githubKo.ui,

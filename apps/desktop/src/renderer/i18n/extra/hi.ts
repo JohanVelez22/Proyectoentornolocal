@@ -151,9 +151,11 @@ export const hiExtra: TextosParciales = {
         'पुनर्स्थापित करने के लिए कोई बैकअप नहीं है, या पूर्व बैकअप सहेजा नहीं जा सका। कुछ नहीं बदला गया।',
       'herramientas.path_cancelado': 'व्यवस्थापक अनुमति रद्द की गई: सिस्टम PATH नहीं बदला।',
       'herramientas.path_no_guardado': 'PATH सहेजा नहीं जा सका ({motivo})।',
-      'herramientas.descomprimir_invalido': 'फ़ाइल क्षतिग्रस्त है या मान्य ZIP नहीं है।',
+      'herramientas.descomprimir_invalido': 'फ़ाइल क्षतिग्रस्त है या मान्य संपीड़ित फ़ाइल नहीं है।',
       'herramientas.descomprimir_necesita_7zip':
-        'इस प्रारूप (7z, RAR, tar.gz…) के लिए 7-Zip चाहिए, जिसे यह संस्करण अभी उपयोग नहीं करता। अभी केवल ZIP खुलते हैं।',
+        'यह फ़ॉर्मैट (अकेले .gz, .bz2 या .xz, .cab, .iso…) यहाँ नहीं खुल सकता। ZIP, 7z, RAR, tar.gz, tar.bz2 और tar.xz खुल सकते हैं।',
+      'herramientas.descomprimir_formato':
+        'यह Windows {formato} फ़ाइलें सुरक्षित रूप से नहीं खोल सकता: इसका «tar» प्रोग्राम उन्हें समर्थन नहीं देता या उनकी सामग्री पढ़ी नहीं जा सकी। दूसरा फ़ॉर्मैट आज़माएँ या Windows अपडेट करें।',
       'herramientas.descomprimir_sin_confirmar': 'निकालने की पुष्टि नहीं मिली।',
       'herramientas.descomprimir_peligroso':
         'आर्काइव में खतरनाक पथ हैं या छेड़छाड़ हुई है: कुछ नहीं निकाला गया ({nombre})।',
@@ -1903,8 +1905,8 @@ export const hiExtra: TextosParciales = {
         proporcion: 'निकाले हुए/संपीड़ित का अनुपात संदिग्ध है: यह संपीड़न बम जैसा लगता है।',
       },
       ayuda:
-        'कोई ZIP चुनें या यहाँ छोड़ें। निकालने से पहले आकार के साथ पूरी सामग्री दिखती है। गंतव्य फ़ोल्डर के बाहर कुछ नहीं लिखा जाता और आपकी पुष्टि के बिना कुछ भी अधिलेखित नहीं होता।',
-      zona: 'ZIP फ़ाइल यहाँ छोड़ें',
+        'कोई संपीड़ित फ़ाइल (ZIP, 7z, RAR, tar.gz, tar.bz2 या tar.xz) चुनें या यहाँ छोड़ें। निकालने से पहले उसकी पूरी सामग्री आकार के साथ दिखती है। गंतव्य फ़ोल्डर के बाहर कुछ नहीं लिखा जाता और आपकी पुष्टि के बिना कुछ ओवरराइट नहीं होता।',
+      zona: 'संपीड़ित फ़ाइल यहाँ छोड़ें',
       elegir: 'फ़ाइल चुनें…',
       cambiar: 'बदलें…',
       destino: 'गंतव्य',
@@ -1918,7 +1920,7 @@ export const hiExtra: TextosParciales = {
       colTam: 'आकार',
       mas: 'और {n} नहीं दिखाए गए।',
       pisaTitulo: '{n} फ़ाइलें अधिलेखित होंगी',
-      pisaTexto: 'ये फ़ाइलें गंतव्य फ़ोल्डर में पहले से हैं और ZIP में उसी नाम की अन्य फ़ाइलें हैं।',
+      pisaTexto: 'ये फ़ाइलें गंतव्य फ़ोल्डर में पहले से हैं और संपीड़ित फ़ाइल में इसी नाम की अन्य फ़ाइलें हैं।',
       pisaConfirmar: 'हाँ, उन {n} फ़ाइलों को अधिलेखित करें',
       avanzado: 'उन्नत: सुरक्षा सीमाएँ',
       limitesAyuda:
@@ -1933,9 +1935,8 @@ export const hiExtra: TextosParciales = {
       listo: '{ruta} में निकाला गया: {archivos} फ़ाइलें ({bytes})।',
       cancelado: 'रद्द किया गया। जो निकल चुका था वह {ruta} में है ({archivos} फ़ाइलें, {bytes})।',
       formatos:
-        'अभी केवल ZIP फ़ाइलें खुलती हैं। 7z, RAR और tar.gz के लिए 7-Zip चाहिए होगा, जिसे यह संस्करण अभी उपयोग नहीं करता।',
-      contrasena:
-        'पासवर्ड वाले ZIP यहाँ नहीं खुलते: हमारी लाइब्रेरी डिक्रिप्ट नहीं करती। जिस प्रोग्राम ने बनाया उसी से पासवर्ड हटाएँ।',
+        'ZIP, 7z, RAR, tar.gz (tgz), tar.bz2 और tar.xz खोले जा सकते हैं। ZIP को ऐप स्वयं पढ़ता है; बाकी को Windows के साथ आने वाला «tar» प्रोग्राम पढ़ता है (पुराने Windows 10 में 7z या RAR न पढ़े जा सकें तो आपको बताया जाता है)।',
+      contrasena: 'पासवर्ड वाली फ़ाइलें यहाँ नहीं खुल सकतीं। जिस प्रोग्राम ने उन्हें बनाया, उसी से पासवर्ड हटाएँ।',
     },
     registroPasos: {
       titulo: 'क्या चलाया गया',
@@ -2124,7 +2125,7 @@ export const hiExtra: TextosParciales = {
       instalarPs: 'PowerShell से WSL इंस्टॉल करें (व्यवस्थापक)…',
       comandoPs: 'समान कमांड, व्यवस्थापक PowerShell में खुद चलाने के लिए:',
       caracteristicasNo:
-        '«Windows सुविधाएँ» नहीं खुल सकीं (System32 में optionalfeatures.exe नहीं है या Windows ने अनुमति नहीं दी)।',
+        '«Windows सुविधाएँ» नहीं खुल सकीं। इन्हें स्वयं खोलें: Start दबाएँ, «Windows features» लिखें और «Turn Windows features on or off» चुनें।',
     },
     edicionWindows: {
       puntoDlgTitulo: 'पुनर्स्थापना बिंदु बनाएँ',
@@ -2666,7 +2667,8 @@ export const hiExtra: TextosParciales = {
       },
       descomprimir: {
         nombre: 'अनज़िप करें',
-        descripcion: 'ZIP खोलें, उसकी सामग्री देखें और दुर्भावनापूर्ण आर्काइव से सुरक्षा के साथ निकालें।',
+        descripcion:
+          'संपीड़ित फ़ाइल (ZIP, 7z, RAR, tar.gz…) खोलें, उसकी सामग्री देखें और दुर्भावनापूर्ण आर्काइव से सुरक्षा के साथ निकालें।',
       },
       wsl: {
         nombre: 'WSL',
@@ -6366,6 +6368,44 @@ export const hiExtra: TextosParciales = {
     ui: piezasTerminalHi.ui,
     piezas: piezasTerminalHi.piezas,
     integraciones: piezasTerminalHi.integraciones,
+  },
+  p6: {
+    grabacion: {
+      nombrePantalla: (nombre: string, ancho: number, alto: number, principal: boolean) =>
+        `${nombre} · ${ancho}×${alto}${principal ? ' · मुख्य' : ''}`,
+      pantallaAyuda:
+        'पूरा मॉनिटर और उस पर दिखने वाली हर चीज़ रिकॉर्ड होती है। कई मॉनिटर हों तो थंबनेल देखकर मनचाहा चुनें।',
+      ventanaAyuda:
+        'केवल चुनी हुई विंडो रिकॉर्ड होती है, डेस्कटॉप का बाकी हिस्सा नहीं। पूरा मॉनिटर रिकॉर्ड करने के लिए पूर्ण स्क्रीन वाला विकल्प चुनें।',
+      sinMiniatura: 'कोई पूर्वावलोकन नहीं',
+    },
+    captura: {
+      seleccionar: 'चुनें',
+      seleccionarAyuda: 'चुनें: किसी टिप्पणी को चुनकर उसे हिलाएँ, उसका आकार बदलें या हटाएँ',
+      pincel: 'ब्रश',
+      pincelAyuda: 'ब्रश: हाथ से मुक्त रूप में बनाएँ',
+      resaltarZona: 'क्षेत्र हाइलाइट करें',
+      eliminar: 'चुनी हुई टिप्पणी हटाएँ (Del)',
+      ayudaSeleccion: 'हिलाने के लिए खींचें · आकार बदलने के लिए हैंडल · हटाने के लिए Del',
+    },
+    wsl: {
+      reqHyperV: 'Hyper-V (WSL 2 के लिए ज़रूरी नहीं)',
+      reqHipervisor: 'Windows हाइपरवाइज़र प्लेटफ़ॉर्म (WSL 2 के लिए ज़रूरी नहीं)',
+      guiaTitulo: 'WSL की पहली स्थापना, चरण दर चरण',
+      guiaPaso1:
+        '«Windows Subsystem for Linux» और «Virtual Machine Platform» पर निशान लगाएँ: WSL 2 को दोनों चाहिए।',
+      guiaPaso2:
+        'WSL 2 के लिए Hyper-V और «Windows हाइपरवाइज़र प्लेटफ़ॉर्म» ज़रूरी नहीं हैं: ये केवल Hyper-V वाले Docker या वर्चुअल मशीनों के काम आते हैं, और Windows Home में Hyper-V नहीं होता।',
+      guiaPaso3: 'ठीक है पर क्लिक करें और Windows कहे तो कंप्यूटर रीस्टार्ट करें।',
+      guiaUac:
+        'वह विंडो खुलने पर Windows व्यवस्थापक की अनुमति माँगेगा: यह सामान्य है और इसे Windows संभालता है, WolfCore Dev नहीं।',
+      guiaAlternativa: 'एक ही चरण का विकल्प, व्यवस्थापक के रूप में PowerShell में (Windows अनुमति माँगेगा):',
+    },
+    apariencia: {
+      forzarTitulo: 'Windows में बंद होने पर भी एनिमेशन दिखाएँ',
+      forzarAyuda:
+        'डिफ़ॉल्ट रूप से Windows की सेटिंग मानी जाती है: «एनिमेशन प्रभाव» बंद हों (एक्सेसिबिलिटी › विज़ुअल इफ़ेक्ट्स) तो शुरुआती एनिमेशन बस एक छोटा फ़ेड होता है। नए कंप्यूटरों पर और रिमोट डेस्कटॉप या AnyDesk से यह आम है। पूरा शुरुआती एनिमेशन देखने के लिए इसे चालू करें।',
+    },
   },
   topologia: topologiaHi,
   github: githubHi.ui,

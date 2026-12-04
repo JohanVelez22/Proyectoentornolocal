@@ -17,6 +17,7 @@ import { comandoInstalarWsl } from '../../utilidades/comandosEdicion';
  * (`true`) y una distribución de la lista cerrada que da el núcleo.
  */
 const t = textos.herramientas.wsl;
+const tw = textos.p6.wsl;
 const { ejecutar, ocupado } = useAccion();
 const copiar = useCopiar();
 
@@ -140,6 +141,27 @@ const filas = computed(() => {
       valor: tri(e.reinicioPendiente, t.valSi, t.valNo),
       bien: e.reinicioPendiente === 'no',
     },
+    // Solo informativas: WSL 2 no las necesita (ver la guía de más abajo).
+    ...(e.hyperV !== undefined
+      ? [
+          {
+            id: 'hyperv',
+            etiqueta: tw.reqHyperV,
+            valor: tri(e.hyperV, t.valActivada, t.valDesactivada),
+            bien: e.hyperV === 'si',
+          },
+        ]
+      : []),
+    ...(e.plataformaHipervisor !== undefined
+      ? [
+          {
+            id: 'hipervisor',
+            etiqueta: tw.reqHipervisor,
+            valor: tri(e.plataformaHipervisor, t.valActivada, t.valDesactivada),
+            bien: e.plataformaHipervisor === 'si',
+          },
+        ]
+      : []),
     {
       id: 'motor',
       etiqueta: t.reqMotor,
@@ -427,6 +449,16 @@ async function abrir(nombre: string): Promise<void> {
         </NButton>
       </div>
       <p class="herr-tenue">{{ t.caracteristicasAyuda }}</p>
+      <div class="wsl-primera wc-tarjeta-tema wc-tarjeta-tema--fija" data-testid="wsl-primera">
+        <strong>{{ tw.guiaTitulo }}</strong>
+        <ol>
+          <li>{{ tw.guiaPaso1 }}</li>
+          <li>{{ tw.guiaPaso2 }}</li>
+          <li>{{ tw.guiaPaso3 }}</li>
+        </ol>
+        <p class="herr-tenue">{{ tw.guiaUac }}</p>
+        <p class="herr-tenue">{{ tw.guiaAlternativa }} <code>wsl --install</code></p>
+      </div>
       <p
         v-if="caracteristicasNo"
         class="herr-error"
@@ -564,6 +596,21 @@ async function abrir(nombre: string): Promise<void> {
 }
 .wsl-accion {
   text-align: right;
+}
+.wsl-primera {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wc-esp-2);
+}
+.wsl-primera ol {
+  margin: 0;
+  padding-inline-start: 1.4em;
+  display: flex;
+  flex-direction: column;
+  gap: var(--wc-esp-1);
+}
+.wsl-primera p {
+  margin: 0;
 }
 .wsl-oculto {
   position: absolute;

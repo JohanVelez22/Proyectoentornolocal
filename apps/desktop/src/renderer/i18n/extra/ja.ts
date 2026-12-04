@@ -160,9 +160,12 @@ export const jaExtra: TextosParciales = {
       'herramientas.path_cancelado':
         '管理者権限の確認がキャンセルされました。システムの PATH は変更されていません。',
       'herramientas.path_no_guardado': 'PATH を保存できませんでした（{motivo}）。',
-      'herramientas.descomprimir_invalido': 'ファイルが壊れているか、有効な ZIP ではありません。',
+      'herramientas.descomprimir_invalido':
+        'ファイルが破損しているか、有効な圧縮ファイルではありません。',
       'herramientas.descomprimir_necesita_7zip':
-        'この形式（7z、RAR、tar.gz など）には 7-Zip が必要ですが、このバージョンではまだ使っていません。今は ZIP のみ開けます。',
+        'この形式（単体の .gz、.bz2、.xz、.cab、.iso など）はここでは開けません。ZIP、7z、RAR、tar.gz、tar.bz2、tar.xz は開けます。',
+      'herramientas.descomprimir_formato':
+        'この Windows では {formato} ファイルを安全に開けません。「tar」プログラムが対応していないか、内容を読み取れませんでした。別の形式を試すか、Windows を更新してください。',
       'herramientas.descomprimir_sin_confirmar': '展開の確認がありません。',
       'herramientas.descomprimir_peligroso':
         'アーカイブに危険なパスが含まれるか改ざんされています。何も展開していません（{nombre}）。',
@@ -2028,8 +2031,8 @@ export const jaExtra: TextosParciales = {
         proporcion: '展開後/圧縮後の比率が不審です。圧縮爆弾の疑いがあります。',
       },
       ayuda:
-        'ZIP を選ぶか、ここにドロップしてください。展開前にサイズ付きで中身をすべて確認できます。保存先フォルダの外には何も書き込まれず、確認なしに上書きもされません。',
-      zona: 'ZIP ファイルをここにドロップ',
+        '圧縮ファイル（ZIP、7z、RAR、tar.gz、tar.bz2、tar.xz）を選ぶか、ここにドロップしてください。展開前に、すべての内容がサイズ付きで表示されます。保存先フォルダー以外には何も書き込まれず、確認なしに上書きされることもありません。',
+      zona: '圧縮ファイルをここにドロップ',
       elegir: 'ファイルを選択…',
       cambiar: '変更…',
       destino: '保存先',
@@ -2043,7 +2046,8 @@ export const jaExtra: TextosParciales = {
       colTam: 'サイズ',
       mas: 'ほか {n} 件は表示されません。',
       pisaTitulo: '{n} 個のファイルが上書きされます',
-      pisaTexto: 'これらのファイルは保存先に既にあり、ZIP にも同名の別ファイルがあります。',
+      pisaTexto:
+        'これらのファイルは保存先フォルダーに既にあり、圧縮ファイルにも同じ名前のファイルがあります。',
       pisaConfirmar: 'はい、これら {n} 個のファイルを上書きする',
       avanzado: '詳細: 安全のための上限',
       limitesAyuda:
@@ -2059,9 +2063,9 @@ export const jaExtra: TextosParciales = {
       cancelado:
         'キャンセルしました。展開済みの分は {ruta} に残っています（{archivos} ファイル、{bytes}）。',
       formatos:
-        '現在は ZIP ファイルのみ開けます。7z、RAR、tar.gz には 7-Zip が必要ですが、このバージョンではまだ使っていません。',
+        'ZIP、7z、RAR、tar.gz（tgz）、tar.bz2、tar.xz を開けます。ZIP はアプリ自身が読み込み、それ以外は Windows に付属の「tar」プログラムが読み込みます（古い Windows 10 では 7z や RAR を読めない場合があり、その際はお知らせします）。',
       contrasena:
-        'パスワード付き ZIP はここでは開けません。使用しているライブラリは復号に対応していません。作成したプログラムでパスワードを外してください。',
+        'パスワード付きのファイルはここでは開けません。作成したプログラムでパスワードを外してください。',
     },
     registroPasos: {
       titulo: '実行した内容',
@@ -2259,7 +2263,7 @@ export const jaExtra: TextosParciales = {
       instalarPs: 'PowerShell で WSL をインストール（管理者）…',
       comandoPs: '同じ処理のコマンド（管理者の PowerShell で自分で実行する場合）:',
       caracteristicasNo:
-        '「Windows の機能」を開けませんでした（System32 に optionalfeatures.exe がないか、Windows が許可しませんでした）。',
+        '「Windows の機能」を開けませんでした。ご自身で開いてください。［スタート］をクリックし、「Windows の機能」と入力して「Windows の機能の有効化または無効化」を選びます。',
     },
     edicionWindows: {
       puntoDlgTitulo: '復元ポイントの作成',
@@ -2820,7 +2824,8 @@ export const jaExtra: TextosParciales = {
       },
       descomprimir: {
         nombre: '解凍',
-        descripcion: 'ZIP を開き、内容を確認し、悪意あるアーカイブへの対策付きで展開します。',
+        descripcion:
+          '圧縮ファイル（ZIP、7z、RAR、tar.gz…）を開いて内容を確認し、悪意のあるアーカイブへの保護のもとで展開します。',
       },
       wsl: {
         nombre: 'WSL',
@@ -6659,6 +6664,45 @@ export const jaExtra: TextosParciales = {
     ui: piezasTerminalJa.ui,
     piezas: piezasTerminalJa.piezas,
     integraciones: piezasTerminalJa.integraciones,
+  },
+  p6: {
+    grabacion: {
+      nombrePantalla: (nombre: string, ancho: number, alto: number, principal: boolean) =>
+        `${nombre} · ${ancho}×${alto}${principal ? ' · メイン' : ''}`,
+      pantallaAyuda:
+        'モニター全体を、表示されているすべての内容とともに録画します。モニターが複数ある場合は、サムネイルで目的のものを選んでください。',
+      ventanaAyuda:
+        '選んだウィンドウだけを録画し、デスクトップのほかの部分は含みません。モニター全体を録画するには、全画面のオプションを選んでください。',
+      sinMiniatura: 'プレビューなし',
+    },
+    captura: {
+      seleccionar: '選択',
+      seleccionarAyuda: '選択：注釈を選んで移動、サイズ変更、削除ができます',
+      pincel: 'ブラシ',
+      pincelAyuda: 'ブラシ：手描きで描画します',
+      resaltarZona: '範囲を強調',
+      eliminar: '選んだ注釈を削除（Del）',
+      ayudaSeleccion: 'ドラッグで移動 · ハンドルでサイズ変更 · Del で削除',
+    },
+    wsl: {
+      reqHyperV: 'Hyper-V（WSL 2 には不要）',
+      reqHipervisor: 'Windows ハイパーバイザー プラットフォーム（WSL 2 には不要）',
+      guiaTitulo: 'WSL の初回インストール手順',
+      guiaPaso1:
+        '「Linux 用 Windows サブシステム」と「仮想マシン プラットフォーム」にチェックを入れます。WSL 2 には両方が必要です。',
+      guiaPaso2:
+        'Hyper-V と「Windows ハイパーバイザー プラットフォーム」は WSL 2 には不要です。Hyper-V を使う Docker や仮想マシンでのみ使われ、Windows Home には Hyper-V がありません。',
+      guiaPaso3: '［OK］をクリックし、Windows から求められたらコンピューターを再起動します。',
+      guiaUac:
+        'このウィンドウを開くと、Windows が管理者の許可を求めます。これは通常の動作で、WolfCore Dev ではなく Windows が処理します。',
+      guiaAlternativa:
+        '1 ステップで済む方法：管理者として開いた PowerShell で実行します（Windows が許可を求めます）：',
+    },
+    apariencia: {
+      forzarTitulo: 'Windows でアニメーションがオフでも表示する',
+      forzarAyuda:
+        '既定では Windows の設定に従います。「アニメーション効果」がオフ（アクセシビリティ › 視覚効果）の場合、起動アニメーションは短いフェードのみです。新しい PC や、リモート デスクトップ・AnyDesk 経由ではよくあります。オンにすると起動アニメーションをすべて表示します。',
+    },
   },
   topologia: topologiaJa,
   github: githubJa.ui,

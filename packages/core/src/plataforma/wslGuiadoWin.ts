@@ -26,6 +26,10 @@ export interface RequisitosWsl {
   /** Virtualización activada en el firmware (o ya en uso por el hipervisor de Windows). */
   virtualizacion: TriEstado;
   reinicioPendiente: TriEstado;
+  /** Característica «Hyper-V» (no existe en Windows Home): solo informativa, WSL 2 no la necesita. */
+  hyperV?: TriEstado;
+  /** Característica «Plataforma del hipervisor de Windows»: solo informativa. */
+  plataformaHipervisor?: TriEstado;
 }
 
 export interface DiagnosticoWsl extends RequisitosWsl {
@@ -62,6 +66,8 @@ export const SCRIPT_REQUISITOS_WSL = [
   "$rb = if ($a -eq 'si' -or $b -eq 'si') { 'si' } elseif ($a -eq 'no' -and $b -eq 'no') { 'no' } else { 'desconocido' }",
   "[Console]::Out.WriteLine('vmp=' + (Get-CaractWolf 'VirtualMachinePlatform'))",
   "[Console]::Out.WriteLine('wsl=' + (Get-CaractWolf 'Microsoft-Windows-Subsystem-Linux'))",
+  "[Console]::Out.WriteLine('hv=' + (Get-CaractWolf 'Microsoft-Hyper-V-All'))",
+  "[Console]::Out.WriteLine('hvp=' + (Get-CaractWolf 'HypervisorPlatform'))",
   "[Console]::Out.WriteLine('virt=' + (Get-VirtWolf))",
   "[Console]::Out.WriteLine('reinicio=' + $rb)",
 ].join('\n');
@@ -79,6 +85,9 @@ export function interpretarRequisitos(salida: string): RequisitosWsl {
     subsistema: tri(m.get('wsl')),
     virtualizacion: tri(m.get('virt')),
     reinicioPendiente: tri(m.get('reinicio')),
+    // Solo si la consulta los trajo (una salida cortada no los inventa).
+    ...(m.has('hv') ? { hyperV: tri(m.get('hv')) } : {}),
+    ...(m.has('hvp') ? { plataformaHipervisor: tri(m.get('hvp')) } : {}),
   };
 }
 

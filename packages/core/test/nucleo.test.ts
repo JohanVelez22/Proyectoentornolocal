@@ -1539,6 +1539,7 @@ describe('Nucleo (Etapa B)', () => {
       avisoCostoAgentes: false,
       seccionesAvanzadas: false,
       animacionInicio: true,
+      animacionesForzadas: false,
       efectoCristal: true,
       versionesAntiguas: false,
     });

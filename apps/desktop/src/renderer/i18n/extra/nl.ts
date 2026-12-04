@@ -168,9 +168,12 @@ export const nlExtra: TextosParciales = {
       'herramientas.path_cancelado':
         'De beheerdersmachtiging is geannuleerd: de systeem-PATH is niet gewijzigd.',
       'herramientas.path_no_guardado': 'De PATH kon niet worden opgeslagen ({motivo}).',
-      'herramientas.descomprimir_invalido': 'Het bestand is beschadigd of geen geldige ZIP.',
+      'herramientas.descomprimir_invalido':
+        'Het bestand is beschadigd of is geen geldig gecomprimeerd bestand.',
       'herramientas.descomprimir_necesita_7zip':
-        'Dit formaat (7z, RAR, tar.gz…) vereist 7-Zip, dat deze versie nog niet gebruikt. Voorlopig worden alleen ZIP’s geopend.',
+        'Deze indeling (losse .gz, .bz2 of .xz, .cab, .iso…) kan hier niet worden geopend. ZIP, 7z, RAR, tar.gz, tar.bz2 en tar.xz wel.',
+      'herramientas.descomprimir_formato':
+        'Deze Windows kan {formato}-bestanden niet veilig openen: het programma “tar” ondersteunt ze niet of de inhoud kon niet worden gelezen. Probeer een andere indeling of werk Windows bij.',
       'herramientas.descomprimir_sin_confirmar': 'De bevestiging om uit te pakken ontbreekt.',
       'herramientas.descomprimir_peligroso':
         'Het archief bevat gevaarlijke paden of is gemanipuleerd: er is niets uitgepakt ({nombre}).',
@@ -2082,8 +2085,8 @@ export const nlExtra: TextosParciales = {
           'De verhouding uitgepakt/gecomprimeerd is verdacht: het lijkt een compressiebom.',
       },
       ayuda:
-        'Kies een ZIP of sleep hem hierheen. Vóór het uitpakken ziet u alle inhoud met groottes. Er wordt niets buiten de doelmap geschreven en niets overschreven zonder uw bevestiging.',
-      zona: 'Sleep het ZIP-bestand hierheen',
+        'Kies een gecomprimeerd bestand (ZIP, 7z, RAR, tar.gz, tar.bz2 of tar.xz) of sleep het hierheen. Vóór het uitpakken ziet u alle inhoud met groottes. Er wordt niets buiten de doelmap geschreven en niets overschreven zonder uw bevestiging.',
+      zona: 'Sleep het gecomprimeerde bestand hierheen',
       elegir: 'Bestand kiezen…',
       cambiar: 'Wijzigen…',
       destino: 'Doel',
@@ -2097,7 +2100,8 @@ export const nlExtra: TextosParciales = {
       colTam: 'Grootte',
       mas: 'En nog {n} die niet worden getoond.',
       pisaTitulo: '{n} bestanden zouden worden overschreven',
-      pisaTexto: 'Deze bestanden staan al in de doelmap en de ZIP bevat andere met dezelfde naam.',
+      pisaTexto:
+        'Deze bestanden bestaan al in de doelmap en het gecomprimeerde bestand bevat andere met dezelfde naam.',
       pisaConfirmar: 'Ja, die {n} bestanden overschrijven',
       avanzado: 'Geavanceerd: veiligheidslimieten',
       limitesAyuda:
@@ -2113,9 +2117,9 @@ export const nlExtra: TextosParciales = {
       cancelado:
         'Geannuleerd. Wat al was uitgepakt staat in {ruta} ({archivos} bestanden, {bytes}).',
       formatos:
-        'Voorlopig kunnen alleen ZIP-bestanden worden geopend. Voor 7z, RAR en tar.gz is 7-Zip nodig, dat deze versie nog niet gebruikt.',
+        'ZIP, 7z, RAR, tar.gz (tgz), tar.bz2 en tar.xz kunnen worden geopend. ZIP leest de app zelf; de rest wordt gelezen door het programma “tar” dat bij Windows zit (oudere Windows 10-versies lezen 7z of RAR mogelijk niet: dan wordt u gewaarschuwd).',
       contrasena:
-        'ZIP’s met wachtwoord kunnen hier niet worden geopend: de gebruikte bibliotheek ontsleutelt niet. Verwijder het wachtwoord met het programma dat het maakte.',
+        'Bestanden met een wachtwoord kunnen hier niet worden geopend. Verwijder het wachtwoord met het programma dat ze heeft gemaakt.',
     },
     registroPasos: {
       titulo: 'Wat is uitgevoerd',
@@ -2315,7 +2319,7 @@ export const nlExtra: TextosParciales = {
       instalarPs: 'WSL installeren met PowerShell (beheerder)…',
       comandoPs: 'Gelijkwaardige opdracht om zelf uit te voeren in PowerShell als beheerder:',
       caracteristicasNo:
-        'Windows-onderdelen kon niet worden geopend (optionalfeatures.exe staat niet in System32 of Windows stond het niet toe).',
+        'Windows-onderdelen kon niet worden geopend. Open het zelf: klik op Start, typ “Windows-onderdelen” en kies “Windows-onderdelen in- of uitschakelen”.',
     },
     edicionWindows: {
       puntoDlgTitulo: 'Een herstelpunt maken',
@@ -2880,7 +2884,7 @@ export const nlExtra: TextosParciales = {
       descomprimir: {
         nombre: 'Uitpakken',
         descripcion:
-          'Open een ZIP, bekijk de inhoud en pak hem uit met bescherming tegen kwaadaardige archieven.',
+          'Een gecomprimeerd bestand (ZIP, 7z, RAR, tar.gz…) openen, de inhoud bekijken en uitpakken met bescherming tegen kwaadaardige archieven.',
       },
       wsl: {
         nombre: 'WSL',
@@ -6795,6 +6799,47 @@ export const nlExtra: TextosParciales = {
     ui: piezasTerminalNl.ui,
     piezas: piezasTerminalNl.piezas,
     integraciones: piezasTerminalNl.integraciones,
+  },
+  p6: {
+    grabacion: {
+      nombrePantalla: (nombre: string, ancho: number, alto: number, principal: boolean) =>
+        `${nombre} · ${ancho}×${alto}${principal ? ' · hoofd' : ''}`,
+      pantallaAyuda:
+        'De hele monitor wordt opgenomen, met alles wat erop te zien is. Kies bij meerdere monitoren de gewenste op basis van de miniatuur.',
+      ventanaAyuda:
+        'Alleen het gekozen venster wordt opgenomen, zonder de rest van het bureaublad. Kies voor een hele monitor de optie volledig scherm.',
+      sinMiniatura: 'Geen voorbeeld',
+    },
+    captura: {
+      seleccionar: 'Selecteren',
+      seleccionarAyuda:
+        'Selecteren: kies een annotatie om die te verplaatsen, te vergroten of te verwijderen',
+      pincel: 'Penseel',
+      pincelAyuda: 'Penseel: teken uit de losse hand',
+      resaltarZona: 'Gebied markeren',
+      eliminar: 'Gekozen annotatie verwijderen (Del)',
+      ayudaSeleccion:
+        'Sleep om te verplaatsen · grepen om het formaat te wijzigen · Del om te verwijderen',
+    },
+    wsl: {
+      reqHyperV: 'Hyper-V (niet nodig voor WSL 2)',
+      reqHipervisor: 'Windows-hypervisorplatform (niet nodig voor WSL 2)',
+      guiaTitulo: 'Eerste WSL-installatie, stap voor stap',
+      guiaPaso1:
+        'Vink “Windows-subsysteem voor Linux” en “Platform voor virtuele machines” aan: WSL 2 heeft beide nodig.',
+      guiaPaso2:
+        'Hyper-V en “Windows-hypervisorplatform” zijn niet nodig voor WSL 2: ze dienen alleen voor Docker met Hyper-V of voor virtuele machines, en Windows Home heeft geen Hyper-V.',
+      guiaPaso3: 'Klik op OK en start de computer opnieuw op wanneer Windows daarom vraagt.',
+      guiaUac:
+        'Bij het openen van dat venster vraagt Windows om beheerdersrechten: dat is normaal en wordt door Windows afgehandeld, niet door WolfCore Dev.',
+      guiaAlternativa:
+        'Alternatief in één stap, in PowerShell als beheerder (Windows vraagt om toestemming):',
+    },
+    apariencia: {
+      forzarTitulo: 'Animaties tonen, ook als Windows ze heeft uitgezet',
+      forzarAyuda:
+        'Standaard wordt Windows gevolgd: met “Animatie-effecten” uitgeschakeld (Toegankelijkheid › Visuele effecten) is de openingsanimatie slechts een korte overgang. Dat komt vaak voor op nieuwe computers en via extern bureaublad of AnyDesk. Schakel dit in om de volledige openingsanimatie te zien.',
+    },
   },
   topologia: topologiaNl,
   github: githubNl.ui,

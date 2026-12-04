@@ -142,7 +142,7 @@ const NECESITAN_7ZIP = /\.(7z|rar|tar|tgz|gz|bz2|xz|tbz2|txz|lzma|cab|iso)$/i;
 /** ¿Hace falta 7-Zip para este archivo? (por la extensión; no se abre nada). */
 export const necesita7zip = (archivo: string): boolean => NECESITAN_7ZIP.test(archivo);
 
-const invalido = (e?: unknown): ErrorWolf =>
+export const invalido = (e?: unknown): ErrorWolf =>
   new ErrorWolf(
     'herramientas.descomprimir_invalido',
     'El archivo está dañado o no es un ZIP válido.',
@@ -151,6 +151,9 @@ const invalido = (e?: unknown): ErrorWolf =>
   );
 
 // ---- Análisis ----
+
+/** Formatos que sabe abrir la herramienta: ZIP por dentro y el resto con el tar de Windows. */
+export type FormatoArchivo = 'zip' | '7z' | 'rar' | 'tar' | 'tgz' | 'tbz2' | 'txz';
 
 export type EstadoEntrada =
   'ok' | 'enlace' | 'especial' | 'cifrada' | 'metodo' | 'ruta' | 'duplicada';
@@ -169,7 +172,7 @@ export interface EntradaArchivo {
 }
 
 export interface ListaArchivo {
-  formato: 'zip';
+  formato: FormatoArchivo;
   archivo: string;
   tamArchivo: number;
   /** Las primeras entradas (hasta `maxLista`); `entradasTotal` es el número real revisado. */
@@ -201,7 +204,7 @@ export interface OpcionesLista {
   maxLista?: number;
 }
 
-interface Escaneo {
+export interface Escaneo {
   tamArchivo: number;
   entradas: EntradaArchivo[];
   archivos: number;
@@ -446,9 +449,9 @@ async function escanear(origen: OrigenZip, lim: LimitesDescomprimir): Promise<Es
   return r;
 }
 
-const rutaEn = (raiz: string, rel: string): string => path.join(raiz, ...rel.split('/'));
+export const rutaEn = (raiz: string, rel: string): string => path.join(raiz, ...rel.split('/'));
 
-const existe = async (ruta: string): Promise<'nada' | 'archivo' | 'carpeta'> => {
+export const existe = async (ruta: string): Promise<'nada' | 'archivo' | 'carpeta'> => {
   try {
     const st = await lstat(ruta);
     return st.isDirectory() ? 'carpeta' : 'archivo';
@@ -461,7 +464,7 @@ const existe = async (ruta: string): Promise<'nada' | 'archivo' | 'carpeta'> => 
 };
 
 /** Qué archivos de `esc` ya existen bajo `raiz`; falla si alguno choca con una carpeta (o al revés). */
-async function conflictosEn(raiz: string, esc: Escaneo): Promise<string[]> {
+export async function conflictosEn(raiz: string, esc: Escaneo): Promise<string[]> {
   const pisados: string[] = [];
   for (const x of esc.entradas) {
     if (x.estado !== 'ok') continue;
@@ -576,7 +579,7 @@ export interface ResultadoDescompresion {
   cancelado: boolean;
 }
 
-const peligroso = (nombre: string): ErrorWolf =>
+export const peligroso = (nombre: string): ErrorWolf =>
   new ErrorWolf(
     'herramientas.descomprimir_peligroso',
     'El archivo trae rutas peligrosas o está manipulado: no se extrajo nada.',
@@ -598,7 +601,7 @@ function errorDeContenido(e: unknown): ErrorWolf | null {
   return null;
 }
 
-function errorDeBloqueos(esc: Escaneo, lim: LimitesDescomprimir): ErrorWolf | null {
+export function errorDeBloqueos(esc: Escaneo, lim: LimitesDescomprimir): ErrorWolf | null {
   const b = esc.bloqueos;
   if (b.has('ruta') || b.has('duplicada')) return peligroso(esc.primerProblema ?? '');
   if (b.has('cifrada')) {
@@ -619,7 +622,7 @@ function errorDeBloqueos(esc: Escaneo, lim: LimitesDescomprimir): ErrorWolf | nu
   return null;
 }
 
-const errorDemasiado = (
+export const errorDemasiado = (
   l: 'entradas' | 'bytes' | 'proporcion',
   lim: LimitesDescomprimir,
 ): ErrorWolf =>

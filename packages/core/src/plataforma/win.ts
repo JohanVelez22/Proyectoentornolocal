@@ -1,3 +1,4 @@
+import { ordenesCaracteristicas } from './caracteristicasWin';
 import { raizSistema } from './raizSistema';
 import { rutaWinget } from './winget';
 import { execFile } from 'node:child_process';
@@ -1544,16 +1545,21 @@ export class PlataformaWindows implements PlataformaCompleta {
     });
   }
 
-  /** «Características de Windows»: `optionalfeatures.exe` de System32, ventana propia, sin elevar. */
+  /**
+   * «Características de Windows»: OptionalFeatures.exe pide administrador en su manifiesto, así
+   * que no se lanza directo (EACCES) sino con el Explorador, que deja a Windows pedir el permiso.
+   * Si no se puede, Configuración › Características opcionales y, al final, el Panel de control.
+   */
   async abrirCaracteristicasWindows(): Promise<boolean> {
-    const ruta = rutaSistema32(this.entorno, 'optionalfeatures.exe');
-    if (!this.existeRuta(ruta)) return false;
-    try {
-      await this.lanzarGui(ruta, [], { cwd: raizSistema(this.entorno), env: this.entorno });
-      return true;
-    } catch {
-      return false;
+    for (const o of ordenesCaracteristicas(this.entorno, this.arquitectura, this.existeRuta)) {
+      try {
+        await this.lanzarGui(o.cmd, o.args, { cwd: raizSistema(this.entorno), env: this.entorno });
+        return true;
+      } catch {
+        // Se prueba la siguiente vía.
+      }
     }
+    return false;
   }
 
   wslDistribucionesEnLinea(): Promise<DistroWslInstalable[]> {

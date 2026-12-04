@@ -163,11 +163,11 @@ body {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .logo-anim,
-  .logo-anim * {
+  html:not(.forzada) .logo-anim,
+  html:not(.forzada) .logo-anim * {
     animation: none !important;
   }
-  .logo-anim {
+  html:not(.forzada) .logo-anim {
     animation: rm-aparecer 0.3s ease both !important;
   }
 }

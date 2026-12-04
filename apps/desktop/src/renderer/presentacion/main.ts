@@ -27,9 +27,10 @@ if (raiz && revisarSvg(svg).ok) {
   raiz.appendChild(nodo);
 }
 
-if (new URLSearchParams(window.location.search).has('reducida')) {
-  document.documentElement.classList.add('reducida');
-}
+const consulta = new URLSearchParams(window.location.search);
+if (consulta.has('reducida')) document.documentElement.classList.add('reducida');
+// Pedido en Ajustes: animar completa aunque Windows tenga apagados los efectos de animación.
+if (consulta.has('forzada')) document.documentElement.classList.add('forzada');
 
 const saltar = (): void => {
   document.documentElement.classList.add('saltada');

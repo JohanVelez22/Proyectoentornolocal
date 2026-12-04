@@ -227,9 +227,12 @@ export const es = {
       'herramientas.path_cancelado':
         'Se canceló el permiso de administrador: el PATH del sistema no cambió.',
       'herramientas.path_no_guardado': 'No se pudo guardar el PATH ({motivo}).',
-      'herramientas.descomprimir_invalido': 'El archivo está dañado o no es un ZIP válido.',
+      'herramientas.descomprimir_invalido':
+        'El archivo está dañado o no es un archivo comprimido válido.',
       'herramientas.descomprimir_necesita_7zip':
-        'Este formato (7z, RAR, tar.gz…) necesita 7-Zip, que esta versión todavía no usa. Por ahora solo se abren ZIP.',
+        'Este formato (.gz, .bz2 o .xz sueltos, .cab, .iso…) no se puede abrir aquí. Sí se abren ZIP, 7z, RAR, tar.gz, tar.bz2 y tar.xz.',
+      'herramientas.descomprimir_formato':
+        'Este Windows no puede abrir de forma segura archivos {formato}: su programa «tar» no los admite o no se pudo leer su contenido. Pruebe con otro formato o actualice Windows.',
       'herramientas.descomprimir_sin_confirmar': 'Falta la confirmación para extraer.',
       'herramientas.descomprimir_peligroso':
         'El archivo trae rutas peligrosas o está manipulado: no se extrajo nada ({nombre}).',
@@ -5446,8 +5449,8 @@ export const es = {
           'La proporción descomprimido/comprimido es sospechosa: parece una bomba de compresión.',
       },
       ayuda:
-        'Elija un ZIP o suéltelo aquí. Antes de extraer se ve todo su contenido con tamaños. Nada se escribe fuera de la carpeta de destino y nada se pisa sin su confirmación.',
-      zona: 'Suelte aquí el archivo ZIP',
+        'Elija un archivo comprimido (ZIP, 7z, RAR, tar.gz, tar.bz2 o tar.xz) o suéltelo aquí. Antes de extraer se ve todo su contenido con tamaños. Nada se escribe fuera de la carpeta de destino y nada se pisa sin su confirmación.',
+      zona: 'Suelte aquí el archivo comprimido',
       elegir: 'Elegir archivo…',
       cambiar: 'Cambiar…',
       destino: 'Destino',
@@ -5462,7 +5465,7 @@ export const es = {
       mas: 'Y {n} más que no se muestran.',
       pisaTitulo: 'Se sobrescribirían {n} archivos',
       pisaTexto:
-        'Estos archivos ya existen en la carpeta de destino y el ZIP trae otros con el mismo nombre.',
+        'Estos archivos ya existen en la carpeta de destino y el archivo comprimido trae otros con el mismo nombre.',
       pisaConfirmar: 'Sí, sobrescribir esos {n} archivos',
       avanzado: 'Avanzado: topes de seguridad',
       limitesAyuda:
@@ -5477,9 +5480,9 @@ export const es = {
       listo: 'Extraído en {ruta}: {archivos} archivos ({bytes}).',
       cancelado: 'Cancelado. Lo ya extraído quedó en {ruta} ({archivos} archivos, {bytes}).',
       formatos:
-        'Por ahora solo se abren archivos ZIP. Los formatos 7z, RAR y tar.gz necesitarán 7-Zip, que esta versión todavía no usa.',
+        'Se abren ZIP, 7z, RAR, tar.gz (tgz), tar.bz2 y tar.xz. Los ZIP los lee la propia aplicación; los demás, el programa «tar» que trae Windows (en versiones antiguas de Windows 10 puede no leer 7z ni RAR: si es su caso, se le avisa).',
       contrasena:
-        'Los ZIP con contraseña no se pueden abrir aquí: la biblioteca que usamos no descifra. Quite la contraseña con el programa que lo creó.',
+        'Los archivos con contraseña no se pueden abrir aquí. Quite la contraseña con el programa que los creó.',
     },
     registroPasos: {
       titulo: 'Qué se ejecutó',
@@ -5708,7 +5711,7 @@ export const es = {
       instalarPs: 'Instalar WSL con PowerShell (administrador)…',
       comandoPs: 'Orden equivalente, para ejecutarla usted en PowerShell como administrador:',
       caracteristicasNo:
-        'No se pudo abrir Características de Windows (optionalfeatures.exe no está en System32 o Windows no lo permitió).',
+        'No se pudo abrir Características de Windows. Ábralas usted: pulse Inicio, escriba «características de Windows» y elija «Activar o desactivar las características de Windows».',
     },
     edicionWindows: {
       puntoDlgTitulo: 'Crear un punto de restauración',
@@ -5848,7 +5851,7 @@ export const es = {
       descomprimir: {
         nombre: 'Descomprimir',
         descripcion:
-          'Abrir un ZIP, ver su contenido y extraerlo con protecciones contra archivos maliciosos.',
+          'Abrir un archivo comprimido (ZIP, 7z, RAR, tar.gz…), ver su contenido y extraerlo con protecciones contra archivos maliciosos.',
       },
       wsl: {
         nombre: 'WSL',
@@ -12154,6 +12157,46 @@ export const es = {
     enviar: 'Enviar',
     cancelar: 'Cancelar',
     preguntaDocumento: 'Resume este documento.',
+  },
+  p6: {
+    grabacion: {
+      nombrePantalla: (nombre: string, ancho: number, alto: number, principal: boolean) =>
+        `${nombre} · ${ancho}×${alto}${principal ? ' · principal' : ''}`,
+      pantallaAyuda:
+        'Se graba el monitor completo, con todo lo que se vea en él. Con varios monitores, elija el que quiera por su miniatura.',
+      ventanaAyuda:
+        'Se graba solo la ventana elegida, sin el resto del escritorio. Para grabar un monitor entero, elija la opción de pantalla completa.',
+      sinMiniatura: 'Sin vista previa',
+    },
+    captura: {
+      seleccionar: 'Seleccionar',
+      seleccionarAyuda:
+        'Seleccionar: elija una anotación para moverla, cambiar su tamaño o borrarla',
+      pincel: 'Pincel',
+      pincelAyuda: 'Pincel: dibuje a mano alzada',
+      resaltarZona: 'Resaltar zona',
+      eliminar: 'Borrar la anotación elegida (Supr)',
+      ayudaSeleccion: 'Arrastre para mover · asas para cambiar el tamaño · Supr para borrar',
+    },
+    wsl: {
+      reqHyperV: 'Hyper-V (no hace falta para WSL 2)',
+      reqHipervisor: 'Plataforma del hipervisor de Windows (no hace falta para WSL 2)',
+      guiaTitulo: 'Primera instalación de WSL, paso a paso',
+      guiaPaso1:
+        'Marque «Subsistema de Windows para Linux» y «Plataforma de máquina virtual»: WSL 2 necesita las dos.',
+      guiaPaso2:
+        'Hyper-V y «Plataforma del hipervisor de Windows» no hacen falta para WSL 2: solo sirven para Docker con Hyper-V o para máquinas virtuales, y Windows Home no trae Hyper-V.',
+      guiaPaso3: 'Pulse Aceptar y reinicie el equipo cuando Windows se lo pida.',
+      guiaUac:
+        'Al abrir esa ventana, Windows le pedirá permiso de administrador: es normal y lo gestiona Windows, no WolfCore Dev.',
+      guiaAlternativa:
+        'Alternativa de un solo paso, en PowerShell como administrador (Windows pedirá permiso):',
+    },
+    apariencia: {
+      forzarTitulo: 'Mostrar animaciones aunque Windows las tenga apagadas',
+      forzarAyuda:
+        'Por omisión se respeta a Windows: con los «Efectos de animación» desactivados (Accesibilidad › Efectos visuales), la animación de inicio es solo un fundido breve. Es habitual en equipos nuevos y por escritorio remoto o AnyDesk. Actívelo para ver la animación de inicio completa.',
+    },
   },
   topologia: topologiaEs,
   github: githubEs.ui,

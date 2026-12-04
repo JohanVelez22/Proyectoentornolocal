@@ -14,7 +14,10 @@ export const ALTO_PRESENTACION = 360;
 /** La animación «Trazo» dura 2,5 s; con movimiento reducido, solo un fundido corto. */
 export const DURACION_PRESENTACION_MS = 2500;
 export const DURACION_REDUCIDA_MS = 300;
-/** Tope absoluto desde que se crea la ventana: pase lo que pase, a los 4 s se cierra. */
+/**
+ * Tope absoluto: pase lo que pase, a los 4 s se cierra. Cuenta desde que se crea la ventana y, si
+ * la página llega a estar lista, desde que se muestra (la animación nunca se corta por una carga lenta).
+ */
 export const TOPE_PRESENTACION_MS = 4000;
 
 /**
@@ -88,7 +91,7 @@ export interface OpcionesPresentacion {
   activada: boolean;
   /** Prueba de humo: nunca se anima. */
   humo: boolean;
-  /** El sistema pide menos movimiento. */
+  /** El sistema pide menos movimiento (y la persona no pidió animar igualmente). */
   reducida: boolean;
   /** Crea la ventana (puede devolver null si no hay transparencia). */
   crear(): VentanaPresentacion | null;
@@ -133,6 +136,8 @@ export function iniciarPresentacion(o: OpcionesPresentacion): ControlPresentacio
   let principalMostrada = false;
   let presentacionCerrada = ventana === null;
   const cancelables: (() => void)[] = [];
+  /** El tope armado al crear la ventana: se vuelve a armar cuando la ventana por fin se muestra. */
+  let cancelarTope: (() => void) | null = null;
 
   const cerrarPresentacion = (): void => {
     if (presentacionCerrada) return;
@@ -155,11 +160,23 @@ export function iniciarPresentacion(o: OpcionesPresentacion): ControlPresentacio
     // Si la principal aún no está lista, la presentación se queda con el logo ya dibujado.
   };
 
+  const finDeTope = (): void => {
+    animacionTerminada = true;
+    cerrarPresentacion();
+    evaluar();
+  };
+
   if (ventana) {
     const v = ventana;
     v.alLista(() => {
       if (presentacionCerrada) return;
       v.mostrarSinFoco();
+      // En un equipo lento (primer arranque, antivirus, GPU sin calentar) la página puede tardar en
+      // estar lista: el tope cuenta desde que la animación SE VE, así que siempre se muestra
+      // entera. Si la página nunca llega a estar lista, sigue valiendo el tope de la creación.
+      cancelarTope?.();
+      cancelarTope = programar(finDeTope, TOPE_PRESENTACION_MS);
+      cancelables.push(() => cancelarTope?.());
       cancelables.push(
         programar(terminarAnimacion, o.reducida ? DURACION_REDUCIDA_MS : DURACION_PRESENTACION_MS),
       );
@@ -170,13 +187,8 @@ export function iniciarPresentacion(o: OpcionesPresentacion): ControlPresentacio
       cerrarPresentacion();
       evaluar();
     });
-    cancelables.push(
-      programar(() => {
-        animacionTerminada = true;
-        cerrarPresentacion();
-        evaluar();
-      }, TOPE_PRESENTACION_MS),
-    );
+    cancelarTope = programar(finDeTope, TOPE_PRESENTACION_MS);
+    cancelables.push(() => cancelarTope?.());
   }
 
   return {
