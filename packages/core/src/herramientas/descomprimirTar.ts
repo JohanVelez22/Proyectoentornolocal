@@ -526,7 +526,18 @@ export async function extraerTar(
       const carpeta = await asegurarCarpeta(partes.join('/'));
       const final = path.join(carpeta, nombreArchivo);
       // Defensa final: la ruta RESUELTA debe quedar dentro del destino (no basta con el nombre).
-      if (!path.resolve(final).startsWith(raizReal + path.sep)) throw peligroso(e.rel);
+      // Se compara en la misma forma en que se construyó (`raiz`, no `raizReal`): con un atajo en
+      // el camino (macOS: /var → /private/var; Windows: nombres cortos 8.3 como RUNNER~1) mezclar
+      // las dos formas bloqueaba archivos legítimos. La carpeta ya se comprobó con su ruta real.
+      const dentro = path.relative(raiz, path.resolve(final));
+      if (
+        dentro === '' ||
+        dentro === '..' ||
+        dentro.startsWith(`..${path.sep}`) ||
+        path.isAbsolute(dentro)
+      ) {
+        throw peligroso(e.rel);
+      }
       const previo = await existe(final);
       if (previo === 'carpeta') {
         throw new ErrorWolf(

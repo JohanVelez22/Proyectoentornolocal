@@ -5,6 +5,7 @@ import {
   readFileSync,
   readdirSync,
   rmSync,
+  symlinkSync,
   writeFileSync,
 } from 'node:fs';
 import os from 'node:os';
@@ -325,6 +326,23 @@ describe('extraerArchivoComprimido con tar', () => {
     const x = llamadas.find((c) => c[1] === '-xf')!;
     expect(x[0]).toBe(rutaTar);
     expect(x[2]).toBe(f);
+  });
+
+  it('extrae bien aunque el destino tenga dos nombres (atajo o unión en el camino)', async () => {
+    // En la CI fallaba: macOS tiene /var → /private/var y Windows nombres cortos (RUNNER~1). La
+    // comprobación final mezclaba la ruta escrita con la real y bloqueaba un archivo legítimo.
+    const real = path.join(dir, 'real');
+    mkdirSync(real);
+    const alias = path.join(dir, 'alias');
+    symlinkSync(real, alias, 'junction');
+    const f = archivoFalso('p.tar.gz');
+    const { exec } = tarFalso([{ nombre: 'a.txt', datos: 'hola' }]);
+    const r = await extraerArchivoComprimido(
+      { archivo: f, destino: path.join(alias, 'salida'), confirmado: true },
+      { exec, rutaTar },
+    );
+    expect(r.archivos).toBe(1);
+    expect(readFileSync(path.join(real, 'salida', 'a.txt'), 'utf8')).toBe('hola');
   });
 
   it('no extrae NADA si una ruta es peligrosa', async () => {
