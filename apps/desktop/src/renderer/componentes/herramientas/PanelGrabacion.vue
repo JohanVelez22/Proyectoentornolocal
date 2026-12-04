@@ -56,6 +56,7 @@ import GrabarPantalla from './GrabarPantalla.vue';
  */
 const t = textos.captura.grabacion;
 const te = textos.grabacionExtra;
+const tp = textos.p6.grabacion;
 const { ejecutar, ocupado } = useAccion();
 
 type TipoOrigen = 'pantalla' | 'ventana' | 'area';
@@ -147,7 +148,7 @@ async function actualizarFuentes(): Promise<void> {
   if (!lista) return;
   fuentes.value = lista;
   const nuevas: Record<string, string> = {};
-  for (const f of lista) nuevas[f.id] = pngADataUrl(f.miniatura);
+  for (const f of lista) nuevas[f.id] = f.miniatura.length > 0 ? pngADataUrl(f.miniatura) : '';
   miniaturas.value = nuevas;
   if (tipo.value !== 'area') idElegido.value = fuenteVigente(lista, tipo.value, idElegido.value);
 }
@@ -371,13 +372,21 @@ const calidadNombre = (c: CalidadGrabacion): string => t.calidades[c];
             :aria-checked="f.id === idElegido"
             @click="idElegido = f.id"
           >
-            <img :src="miniaturas[f.id]" alt="" class="miniatura" />
-            <span class="nombre">{{ f.nombre }}</span>
+            <img v-if="miniaturas[f.id]" :src="miniaturas[f.id]" alt="" class="miniatura" />
+            <span v-else class="miniatura hueco" aria-hidden="true">{{ tp.sinMiniatura }}</span>
+            <span class="nombre">{{
+              f.tipo === 'pantalla'
+                ? tp.nombrePantalla(f.nombre, f.ancho, f.alto, f.principal === true)
+                : f.nombre
+            }}</span>
           </button>
           <p v-if="delTipo.length === 0" class="herr-tenue">
             {{ tipo === 'ventana' ? t.sinVentanas : t.sinPantallas }}
           </p>
         </div>
+        <p v-if="tipo !== 'area'" class="herr-tenue" data-tipo-ayuda>
+          {{ tipo === 'pantalla' ? tp.pantallaAyuda : tp.ventanaAyuda }}
+        </p>
         <div v-else class="herr-fila">
           <NButton secondary :loading="ocupado('grab-area')" @click="elegirArea">
             {{ areaElegida ? t.otraArea : t.elegirArea }}
@@ -712,6 +721,13 @@ const calidadNombre = (c: CalidadGrabacion): string => t.calidades[c];
   object-fit: contain;
   border-radius: 6px;
   background: rgba(0, 0, 0, 0.35);
+}
+.hueco {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 12px;
 }
 .nombre {
   overflow: hidden;

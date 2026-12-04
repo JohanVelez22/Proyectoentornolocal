@@ -227,9 +227,12 @@ export const en: Textos = {
       'herramientas.path_cancelado':
         'The administrator permission was cancelled: the system PATH did not change.',
       'herramientas.path_no_guardado': 'The PATH could not be saved ({motivo}).',
-      'herramientas.descomprimir_invalido': 'The file is damaged or is not a valid ZIP.',
+      'herramientas.descomprimir_invalido':
+        'The file is damaged or is not a valid compressed file.',
       'herramientas.descomprimir_necesita_7zip':
-        'This format (7z, RAR, tar.gz…) needs 7-Zip, which this version does not use yet. For now only ZIP files open.',
+        'This format (loose .gz, .bz2 or .xz, .cab, .iso…) cannot be opened here. ZIP, 7z, RAR, tar.gz, tar.bz2 and tar.xz can.',
+      'herramientas.descomprimir_formato':
+        'This Windows cannot safely open {formato} files: its “tar” program does not support them or their contents could not be read. Try another format or update Windows.',
       'herramientas.descomprimir_sin_confirmar': 'The confirmation to extract is missing.',
       'herramientas.descomprimir_peligroso':
         'The archive has dangerous paths or has been tampered with: nothing was extracted ({nombre}).',
@@ -5403,8 +5406,8 @@ export const en: Textos = {
           'The extracted/compressed ratio is suspicious: it looks like a compression bomb.',
       },
       ayuda:
-        'Choose a ZIP or drop it here. Before extracting you see everything inside with sizes. Nothing is written outside the destination folder and nothing is overwritten without your confirmation.',
-      zona: 'Drop the ZIP file here',
+        'Choose a compressed file (ZIP, 7z, RAR, tar.gz, tar.bz2 or tar.xz) or drop it here. Before extracting you see everything inside with sizes. Nothing is written outside the destination folder and nothing is overwritten without your confirmation.',
+      zona: 'Drop the compressed file here',
       elegir: 'Choose file…',
       cambiar: 'Change…',
       destino: 'Destination',
@@ -5419,7 +5422,7 @@ export const en: Textos = {
       mas: 'And {n} more not shown.',
       pisaTitulo: '{n} files would be overwritten',
       pisaTexto:
-        'These files already exist in the destination folder and the ZIP contains others with the same name.',
+        'These files already exist in the destination folder and the compressed file contains others with the same name.',
       pisaConfirmar: 'Yes, overwrite those {n} files',
       avanzado: 'Advanced: safety limits',
       limitesAyuda:
@@ -5435,9 +5438,9 @@ export const en: Textos = {
       cancelado:
         'Cancelled. What was already extracted stays in {ruta} ({archivos} files, {bytes}).',
       formatos:
-        'For now only ZIP files can be opened. The 7z, RAR and tar.gz formats will need 7-Zip, which this version does not use yet.',
+        'ZIP, 7z, RAR, tar.gz (tgz), tar.bz2 and tar.xz can be opened. The app reads ZIP itself; the others are read by the “tar” program that comes with Windows (older Windows 10 versions may not read 7z or RAR: if so, you are told).',
       contrasena:
-        'Password-protected ZIPs cannot be opened here: the library we use cannot decrypt. Remove the password with the program that created it.',
+        'Password-protected files cannot be opened here. Remove the password with the program that created them.',
     },
     registroPasos: {
       titulo: 'What was run',
@@ -5661,7 +5664,7 @@ export const en: Textos = {
       instalarPs: 'Install WSL with PowerShell (administrator)…',
       comandoPs: 'Equivalent command, to run yourself in PowerShell as administrator:',
       caracteristicasNo:
-        'Windows Features could not be opened (optionalfeatures.exe is not in System32 or Windows did not allow it).',
+        'Windows Features could not be opened. Open them yourself: press Start, type “Windows features” and choose “Turn Windows features on or off”.',
     },
     edicionWindows: {
       puntoDlgTitulo: 'Create a restore point',
@@ -5798,7 +5801,7 @@ export const en: Textos = {
       descomprimir: {
         nombre: 'Extract archives',
         descripcion:
-          'Open a ZIP, see what is inside and extract it with protection against malicious archives.',
+          'Open a compressed file (ZIP, 7z, RAR, tar.gz…), see what is inside and extract it with protection against malicious archives.',
       },
       wsl: {
         nombre: 'WSL',
@@ -12089,6 +12092,45 @@ export const en: Textos = {
     enviar: 'Send',
     cancelar: 'Cancel',
     preguntaDocumento: 'Summarize this document.',
+  },
+  p6: {
+    grabacion: {
+      nombrePantalla: (nombre: string, ancho: number, alto: number, principal: boolean) =>
+        `${nombre} · ${ancho}×${alto}${principal ? ' · main' : ''}`,
+      pantallaAyuda:
+        'The whole monitor is recorded, with everything shown on it. With several monitors, pick the one you want by its thumbnail.',
+      ventanaAyuda:
+        'Only the chosen window is recorded, without the rest of the desktop. To record a whole monitor, choose the full screen option.',
+      sinMiniatura: 'No preview',
+    },
+    captura: {
+      seleccionar: 'Select',
+      seleccionarAyuda: 'Select: pick an annotation to move it, resize it or delete it',
+      pincel: 'Brush',
+      pincelAyuda: 'Brush: draw freehand',
+      resaltarZona: 'Highlight area',
+      eliminar: 'Delete the selected annotation (Del)',
+      ayudaSeleccion: 'Drag to move · handles to resize · Del to delete',
+    },
+    wsl: {
+      reqHyperV: 'Hyper-V (not needed for WSL 2)',
+      reqHipervisor: 'Windows Hypervisor Platform (not needed for WSL 2)',
+      guiaTitulo: 'First WSL install, step by step',
+      guiaPaso1:
+        'Tick “Windows Subsystem for Linux” and “Virtual Machine Platform”: WSL 2 needs both.',
+      guiaPaso2:
+        'Hyper-V and “Windows Hypervisor Platform” are not needed for WSL 2: they are only for Docker with Hyper-V or for virtual machines, and Windows Home has no Hyper-V.',
+      guiaPaso3: 'Click OK and restart the computer when Windows asks you to.',
+      guiaUac:
+        'When that window opens, Windows will ask for administrator permission: this is normal and handled by Windows, not by WolfCore Dev.',
+      guiaAlternativa:
+        'One-step alternative, in PowerShell as administrator (Windows will ask for permission):',
+    },
+    apariencia: {
+      forzarTitulo: 'Show animations even if Windows has them turned off',
+      forzarAyuda:
+        'By default Windows is respected: with “Animation effects” turned off (Accessibility › Visual effects), the opening animation is only a brief fade. This is common on new computers and over remote desktop or AnyDesk. Turn this on to see the full opening animation.',
+    },
   },
   topologia: topologiaEn,
   github: githubEn.ui,

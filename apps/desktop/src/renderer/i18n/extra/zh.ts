@@ -141,9 +141,11 @@ export const zhExtra: TextosParciales = {
       'herramientas.path_sin_respaldo': '没有可恢复的备份，或无法保存事先的备份。未更改任何内容。',
       'herramientas.path_cancelado': '已取消管理员权限：系统 PATH 未更改。',
       'herramientas.path_no_guardado': '无法保存 PATH（{motivo}）。',
-      'herramientas.descomprimir_invalido': '文件已损坏或不是有效的 ZIP。',
+      'herramientas.descomprimir_invalido': '文件已损坏，或不是有效的压缩文件。',
       'herramientas.descomprimir_necesita_7zip':
-        '此格式（7z、RAR、tar.gz…）需要 7-Zip，此版本暂未使用。目前只能打开 ZIP。',
+        '此处无法打开这种格式（单独的 .gz、.bz2 或 .xz、.cab、.iso…）。可以打开 ZIP、7z、RAR、tar.gz、tar.bz2 和 tar.xz。',
+      'herramientas.descomprimir_formato':
+        '此 Windows 无法安全地打开 {formato} 文件：其“tar”程序不支持，或无法读取其内容。请尝试其他格式或更新 Windows。',
       'herramientas.descomprimir_sin_confirmar': '缺少解压确认。',
       'herramientas.descomprimir_peligroso':
         '压缩包含有危险路径或已被篡改：未解压任何内容（{nombre}）。',
@@ -1799,8 +1801,8 @@ export const zhExtra: TextosParciales = {
         proporcion: '解压后与压缩后的比例可疑：像是压缩炸弹。',
       },
       ayuda:
-        '选择一个 ZIP 或将其拖到此处。解压前可以看到全部内容及大小。不会在目标文件夹之外写入任何内容，未经您确认也不会覆盖任何文件。',
-      zona: '将 ZIP 文件拖到此处',
+        '选择压缩文件（ZIP、7z、RAR、tar.gz、tar.bz2 或 tar.xz），或将其拖放到此处。解压前可看到全部内容及大小。不会向目标文件夹之外写入任何内容，未经您确认也不会覆盖任何文件。',
+      zona: '将压缩文件拖放到此处',
       elegir: '选择文件…',
       cambiar: '更改…',
       destino: '目标',
@@ -1814,7 +1816,7 @@ export const zhExtra: TextosParciales = {
       colTam: '大小',
       mas: '另有 {n} 项未显示。',
       pisaTitulo: '将覆盖 {n} 个文件',
-      pisaTexto: '这些文件已存在于目标文件夹中，而 ZIP 中有同名的其他文件。',
+      pisaTexto: '这些文件已存在于目标文件夹中，而压缩文件里有同名的其他文件。',
       pisaConfirmar: '是，覆盖这 {n} 个文件',
       avanzado: '高级：安全上限',
       limitesAyuda:
@@ -1828,8 +1830,9 @@ export const zhExtra: TextosParciales = {
       progreso: '{hechos} / {total} 个文件 · {bytes}',
       listo: '已解压到 {ruta}：{archivos} 个文件（{bytes}）。',
       cancelado: '已取消。已解压的内容保留在 {ruta}（{archivos} 个文件，{bytes}）。',
-      formatos: '目前只能打开 ZIP 文件。7z、RAR 和 tar.gz 格式需要 7-Zip，此版本暂未使用。',
-      contrasena: '无法在此打开带密码的 ZIP：我们使用的库不支持解密。请用创建它的程序去掉密码。',
+      formatos:
+        '可打开 ZIP、7z、RAR、tar.gz (tgz)、tar.bz2 和 tar.xz。ZIP 由应用自身读取；其余格式由 Windows 自带的“tar”程序读取（较旧的 Windows 10 版本可能无法读取 7z 或 RAR：若如此，会提示您）。',
+      contrasena: '此处无法打开受密码保护的文件。请用创建它们的程序去掉密码。',
     },
     registroPasos: {
       titulo: '执行了什么',
@@ -2009,7 +2012,7 @@ export const zhExtra: TextosParciales = {
       instalarPs: '用 PowerShell 安装 WSL（管理员）…',
       comandoPs: '等效命令，可在以管理员身份运行的 PowerShell 中自行执行：',
       caracteristicasNo:
-        '无法打开“Windows 功能”（System32 中没有 optionalfeatures.exe，或 Windows 未允许）。',
+        '无法打开“Windows 功能”。请自行打开：点击“开始”，输入“Windows 功能”，选择“启用或关闭 Windows 功能”。',
     },
     edicionWindows: {
       puntoDlgTitulo: '创建还原点',
@@ -2527,7 +2530,8 @@ export const zhExtra: TextosParciales = {
       },
       descomprimir: {
         nombre: '解压缩',
-        descripcion: '打开 ZIP，查看其内容，并在防范恶意压缩包的保护下解压。',
+        descripcion:
+          '打开压缩文件（ZIP、7z、RAR、tar.gz…），查看其内容，并在防范恶意压缩包的保护下解压。',
       },
       wsl: {
         nombre: 'WSL',
@@ -6091,6 +6095,43 @@ export const zhExtra: TextosParciales = {
     ui: piezasTerminalZh.ui,
     piezas: piezasTerminalZh.piezas,
     integraciones: piezasTerminalZh.integraciones,
+  },
+  p6: {
+    grabacion: {
+      nombrePantalla: (nombre: string, ancho: number, alto: number, principal: boolean) =>
+        `${nombre} · ${ancho}×${alto}${principal ? ' · 主显示器' : ''}`,
+      pantallaAyuda:
+        '将录制整个显示器及其上显示的全部内容。如有多个显示器，请通过缩略图选择所需的一个。',
+      ventanaAyuda: '只录制所选窗口，不含桌面的其余部分。若要录制整个显示器，请选择全屏选项。',
+      sinMiniatura: '无预览',
+    },
+    captura: {
+      seleccionar: '选择',
+      seleccionarAyuda: '选择：选中一个标注后可移动、调整大小或删除',
+      pincel: '画笔',
+      pincelAyuda: '画笔：自由手绘',
+      resaltarZona: '高亮区域',
+      eliminar: '删除所选标注（Del）',
+      ayudaSeleccion: '拖动移动 · 拖动手柄调整大小 · 按 Del 删除',
+    },
+    wsl: {
+      reqHyperV: 'Hyper-V（WSL 2 不需要）',
+      reqHipervisor: 'Windows 虚拟机监控程序平台（WSL 2 不需要）',
+      guiaTitulo: '首次安装 WSL，分步说明',
+      guiaPaso1: '勾选“适用于 Linux 的 Windows 子系统”和“虚拟机平台”：WSL 2 需要这两项。',
+      guiaPaso2:
+        'WSL 2 不需要 Hyper-V 和“Windows 虚拟机监控程序平台”：它们只用于使用 Hyper-V 的 Docker 或虚拟机，而 Windows 家庭版没有 Hyper-V。',
+      guiaPaso3: '点击“确定”，并在 Windows 提示时重新启动电脑。',
+      guiaUac:
+        '打开该窗口时，Windows 会请求管理员权限：这是正常的，由 Windows 处理，而不是 WolfCore Dev。',
+      guiaAlternativa:
+        '一步完成的替代方法，在以管理员身份运行的 PowerShell 中（Windows 会请求权限）：',
+    },
+    apariencia: {
+      forzarTitulo: '即使 Windows 已关闭动画也显示动画',
+      forzarAyuda:
+        '默认遵循 Windows 的设置：若关闭了“动画效果”（辅助功能 › 视觉效果），启动动画只是短暂的淡入。这在新电脑以及通过远程桌面或 AnyDesk 使用时很常见。开启后可看到完整的启动动画。',
+    },
   },
   topologia: topologiaZh,
   github: githubZh.ui,

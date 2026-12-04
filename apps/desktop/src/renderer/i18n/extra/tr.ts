@@ -158,9 +158,12 @@ export const trExtra: TextosParciales = {
         'Geri yüklenecek yedek yok veya önceki yedek kaydedilemedi. Hiçbir şey değiştirilmedi.',
       'herramientas.path_cancelado': 'Yönetici izni iptal edildi: sistem PATH’i değişmedi.',
       'herramientas.path_no_guardado': 'PATH kaydedilemedi ({motivo}).',
-      'herramientas.descomprimir_invalido': 'Dosya bozuk veya geçerli bir ZIP değil.',
+      'herramientas.descomprimir_invalido':
+        'Dosya hasarlı veya geçerli bir sıkıştırılmış dosya değil.',
       'herramientas.descomprimir_necesita_7zip':
-        'Bu biçim (7z, RAR, tar.gz…) için bu sürümün henüz kullanmadığı 7-Zip gerekir. Şimdilik yalnızca ZIP açılır.',
+        'Bu biçim (tek başına .gz, .bz2 veya .xz, .cab, .iso…) burada açılamaz. ZIP, 7z, RAR, tar.gz, tar.bz2 ve tar.xz açılabilir.',
+      'herramientas.descomprimir_formato':
+        'Bu Windows {formato} dosyalarını güvenle açamıyor: «tar» programı bunları desteklemiyor veya içerikleri okunamadı. Başka bir biçim deneyin veya Windows’u güncelleyin.',
       'herramientas.descomprimir_sin_confirmar': 'Çıkarma onayı eksik.',
       'herramientas.descomprimir_peligroso':
         'Arşivde tehlikeli yollar var ya da üzerinde oynanmış: hiçbir şey çıkarılmadı ({nombre}).',
@@ -1990,8 +1993,8 @@ export const trExtra: TextosParciales = {
         proporcion: 'Açılmış/sıkıştırılmış oranı şüpheli: bir sıkıştırma bombasına benziyor.',
       },
       ayuda:
-        'Bir ZIP seçin veya buraya bırakın. Çıkarmadan önce tüm içeriği boyutlarıyla görürsünüz. Hedef klasörün dışına hiçbir şey yazılmaz ve onayınız olmadan hiçbir şey ezilmez.',
-      zona: 'ZIP dosyasını buraya bırakın',
+        'Bir sıkıştırılmış dosya seçin (ZIP, 7z, RAR, tar.gz, tar.bz2 veya tar.xz) ya da buraya bırakın. Çıkarmadan önce tüm içeriği boyutlarıyla görürsünüz. Hedef klasörün dışına hiçbir şey yazılmaz ve onayınız olmadan hiçbir şeyin üzerine yazılmaz.',
+      zona: 'Sıkıştırılmış dosyayı buraya bırakın',
       elegir: 'Dosya seç…',
       cambiar: 'Değiştir…',
       destino: 'Hedef',
@@ -2006,7 +2009,7 @@ export const trExtra: TextosParciales = {
       mas: 'Ve {n} tane daha gösterilmiyor.',
       pisaTitulo: '{n} dosya ezilecek',
       pisaTexto:
-        'Bu dosyalar hedef klasörde zaten var ve ZIP içinde aynı adlı başkaları bulunuyor.',
+        'Bu dosyalar hedef klasörde zaten var ve sıkıştırılmış dosyada aynı adlı başkaları bulunuyor.',
       pisaConfirmar: 'Evet, bu {n} dosyanın üzerine yaz',
       avanzado: 'Gelişmiş: güvenlik sınırları',
       limitesAyuda:
@@ -2021,9 +2024,9 @@ export const trExtra: TextosParciales = {
       listo: '{ruta} konumuna çıkarıldı: {archivos} dosya ({bytes}).',
       cancelado: 'İptal edildi. Çıkarılanlar {ruta} içinde kaldı ({archivos} dosya, {bytes}).',
       formatos:
-        'Şimdilik yalnızca ZIP dosyaları açılır. 7z, RAR ve tar.gz biçimleri için bu sürümün henüz kullanmadığı 7-Zip gerekecek.',
+        'ZIP, 7z, RAR, tar.gz (tgz), tar.bz2 ve tar.xz açılabilir. ZIP’i uygulamanın kendisi okur; diğerlerini Windows ile gelen «tar» programı okur (eski Windows 10 sürümleri 7z veya RAR okumayabilir: öyleyse bilgilendirilirsiniz).',
       contrasena:
-        'Parolalı ZIP’ler burada açılamaz: kullandığımız kitaplık şifre çözmez. Parolayı arşivi oluşturan programla kaldırın.',
+        'Parola korumalı dosyalar burada açılamaz. Parolayı, dosyaları oluşturan programla kaldırın.',
     },
     registroPasos: {
       titulo: 'Neler çalıştırıldı',
@@ -2220,7 +2223,7 @@ export const trExtra: TextosParciales = {
       instalarPs: 'WSL’yi PowerShell ile kur (yönetici)…',
       comandoPs: 'Yönetici PowerShell’de kendiniz çalıştırmak için eşdeğer komut:',
       caracteristicasNo:
-        'Windows Özellikleri açılamadı (optionalfeatures.exe System32’de yok ya da Windows izin vermedi).',
+        'Windows Özellikleri açılamadı. Kendiniz açın: Başlat’a tıklayın, «Windows özellikleri» yazın ve «Windows özelliklerini aç veya kapat» seçeneğini seçin.',
     },
     edicionWindows: {
       puntoDlgTitulo: 'Geri yükleme noktası oluştur',
@@ -2779,7 +2782,8 @@ export const trExtra: TextosParciales = {
       },
       descomprimir: {
         nombre: 'Arşivden çıkar',
-        descripcion: 'Bir ZIP açın, içeriğini görün ve zararlı arşivlere karşı korumayla çıkarın.',
+        descripcion:
+          'Bir sıkıştırılmış dosyayı (ZIP, 7z, RAR, tar.gz…) açın, içeriğini görün ve kötü amaçlı arşivlere karşı korumayla çıkarın.',
       },
       wsl: {
         nombre: 'WSL',
@@ -6599,6 +6603,45 @@ export const trExtra: TextosParciales = {
     ui: piezasTerminalTr.ui,
     piezas: piezasTerminalTr.piezas,
     integraciones: piezasTerminalTr.integraciones,
+  },
+  p6: {
+    grabacion: {
+      nombrePantalla: (nombre: string, ancho: number, alto: number, principal: boolean) =>
+        `${nombre} · ${ancho}×${alto}${principal ? ' · ana' : ''}`,
+      pantallaAyuda:
+        'Monitörün tamamı, üzerinde görünen her şeyle birlikte kaydedilir. Birden çok monitör varsa istediğinizi küçük resmine bakarak seçin.',
+      ventanaAyuda:
+        'Yalnızca seçilen pencere kaydedilir, masaüstünün geri kalanı dahil edilmez. Bir monitörün tamamını kaydetmek için tam ekran seçeneğini seçin.',
+      sinMiniatura: 'Önizleme yok',
+    },
+    captura: {
+      seleccionar: 'Seç',
+      seleccionarAyuda: 'Seç: bir notu seçip taşıyın, boyutunu değiştirin veya silin',
+      pincel: 'Fırça',
+      pincelAyuda: 'Fırça: serbest elle çizin',
+      resaltarZona: 'Alanı vurgula',
+      eliminar: 'Seçili notu sil (Del)',
+      ayudaSeleccion: 'Taşımak için sürükleyin · boyut için tutamaçlar · silmek için Del',
+    },
+    wsl: {
+      reqHyperV: 'Hyper-V (WSL 2 için gerekmez)',
+      reqHipervisor: 'Windows Hipervizör Platformu (WSL 2 için gerekmez)',
+      guiaTitulo: 'İlk WSL kurulumu, adım adım',
+      guiaPaso1:
+        '«Linux için Windows Alt Sistemi» ve «Sanal Makine Platformu» kutularını işaretleyin: WSL 2 ikisine de ihtiyaç duyar.',
+      guiaPaso2:
+        'Hyper-V ve «Windows Hipervizör Platformu» WSL 2 için gerekmez: yalnızca Hyper-V’li Docker veya sanal makineler için kullanılır ve Windows Home’da Hyper-V yoktur.',
+      guiaPaso3: 'Tamam’a tıklayın ve Windows isteyince bilgisayarı yeniden başlatın.',
+      guiaUac:
+        'Bu pencere açılırken Windows yönetici izni isteyecektir: bu normaldir ve WolfCore Dev değil Windows tarafından yönetilir.',
+      guiaAlternativa:
+        'Tek adımlık alternatif, yönetici olarak PowerShell’de (Windows izin isteyecektir):',
+    },
+    apariencia: {
+      forzarTitulo: 'Windows’ta kapalı olsa bile animasyonları göster',
+      forzarAyuda:
+        'Varsayılan olarak Windows’un ayarına uyulur: «Animasyon efektleri» kapalıysa (Erişilebilirlik › Görsel efektler) açılış animasyonu yalnızca kısa bir geçiş olur. Yeni bilgisayarlarda ve uzak masaüstü ya da AnyDesk üzerinden bu sık görülür. Açılış animasyonunun tamamını görmek için etkinleştirin.',
+    },
   },
   topologia: topologiaTr,
   github: githubTr.ui,

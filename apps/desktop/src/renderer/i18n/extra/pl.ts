@@ -170,9 +170,12 @@ export const plExtra: TextosParciales = {
       'herramientas.path_cancelado':
         'Anulowano zgodę administratora: systemowy PATH się nie zmienił.',
       'herramientas.path_no_guardado': 'Nie udało się zapisać PATH ({motivo}).',
-      'herramientas.descomprimir_invalido': 'Plik jest uszkodzony lub nie jest prawidłowym ZIP-em.',
+      'herramientas.descomprimir_invalido':
+        'Plik jest uszkodzony lub nie jest prawidłowym plikiem skompresowanym.',
       'herramientas.descomprimir_necesita_7zip':
-        'Ten format (7z, RAR, tar.gz…) wymaga 7-Zip, którego ta wersja jeszcze nie używa. Na razie otwierane są tylko ZIP-y.',
+        'Tego formatu (pojedyncze .gz, .bz2 lub .xz, .cab, .iso…) nie można tu otworzyć. ZIP, 7z, RAR, tar.gz, tar.bz2 i tar.xz można.',
+      'herramientas.descomprimir_formato':
+        'Ten Windows nie potrafi bezpiecznie otwierać plików {formato}: jego program „tar” ich nie obsługuje lub nie udało się odczytać ich zawartości. Spróbuj innego formatu lub zaktualizuj Windows.',
       'herramientas.descomprimir_sin_confirmar': 'Brak potwierdzenia rozpakowania.',
       'herramientas.descomprimir_peligroso':
         'Archiwum ma niebezpieczne ścieżki lub zostało zmanipulowane: nic nie rozpakowano ({nombre}).',
@@ -2051,8 +2054,8 @@ export const plExtra: TextosParciales = {
           'Stosunek rozpakowany/skompresowany jest podejrzany: wygląda na bombę kompresji.',
       },
       ayuda:
-        'Wybierz ZIP lub upuść go tutaj. Przed rozpakowaniem zobaczysz całą zawartość z rozmiarami. Nic nie jest zapisywane poza folderem docelowym i nic nie jest nadpisywane bez Twojego potwierdzenia.',
-      zona: 'Upuść tutaj plik ZIP',
+        'Wybierz skompresowany plik (ZIP, 7z, RAR, tar.gz, tar.bz2 lub tar.xz) albo upuść go tutaj. Przed wypakowaniem widzisz całą zawartość wraz z rozmiarami. Nic nie jest zapisywane poza folderem docelowym i nic nie jest nadpisywane bez Twojego potwierdzenia.',
+      zona: 'Upuść tutaj skompresowany plik',
       elegir: 'Wybierz plik…',
       cambiar: 'Zmień…',
       destino: 'Cel',
@@ -2067,7 +2070,7 @@ export const plExtra: TextosParciales = {
       mas: 'I {n} kolejnych nie pokazano.',
       pisaTitulo: 'Zostanie nadpisanych plików: {n}',
       pisaTexto:
-        'Te pliki już istnieją w folderze docelowym, a ZIP zawiera inne o tych samych nazwach.',
+        'Te pliki już istnieją w folderze docelowym, a skompresowany plik zawiera inne o tych samych nazwach.',
       pisaConfirmar: 'Tak, nadpisz te pliki ({n})',
       avanzado: 'Zaawansowane: limity bezpieczeństwa',
       limitesAyuda:
@@ -2083,9 +2086,9 @@ export const plExtra: TextosParciales = {
       cancelado:
         'Anulowano. To, co już rozpakowano, zostało w {ruta} (plików {archivos}, {bytes}).',
       formatos:
-        'Na razie otwierane są tylko pliki ZIP. Formaty 7z, RAR i tar.gz będą wymagać 7-Zip, którego ta wersja jeszcze nie używa.',
+        'Można otwierać ZIP, 7z, RAR, tar.gz (tgz), tar.bz2 i tar.xz. ZIP odczytuje sama aplikacja; pozostałe — program „tar” dołączony do Windows (starsze wersje Windows 10 mogą nie odczytywać 7z ani RAR: wtedy zostaniesz o tym poinformowany).',
       contrasena:
-        'ZIP-ów z hasłem nie można tu otworzyć: używana biblioteka nie odszyfrowuje. Usuń hasło programem, który go utworzył.',
+        'Plików chronionych hasłem nie można tu otworzyć. Usuń hasło w programie, który je utworzył.',
     },
     registroPasos: {
       titulo: 'Co uruchomiono',
@@ -2285,7 +2288,7 @@ export const plExtra: TextosParciales = {
       comandoPs:
         'Równoważne polecenie do samodzielnego uruchomienia w PowerShell jako administrator:',
       caracteristicasNo:
-        'Nie udało się otworzyć Funkcji systemu Windows (brak optionalfeatures.exe w System32 lub Windows nie zezwolił).',
+        'Nie udało się otworzyć Funkcji systemu Windows. Otwórz je samodzielnie: kliknij Start, wpisz „funkcje systemu Windows” i wybierz „Włącz lub wyłącz funkcje systemu Windows”.',
     },
     edicionWindows: {
       puntoDlgTitulo: 'Utwórz punkt przywracania',
@@ -2849,7 +2852,7 @@ export const plExtra: TextosParciales = {
       descomprimir: {
         nombre: 'Rozpakuj archiwa',
         descripcion:
-          'Otwórz ZIP, zobacz jego zawartość i rozpakuj go z ochroną przed złośliwymi archiwami.',
+          'Otwórz skompresowany plik (ZIP, 7z, RAR, tar.gz…), zobacz jego zawartość i wypakuj go z ochroną przed złośliwymi archiwami.',
       },
       wsl: {
         nombre: 'WSL',
@@ -6744,6 +6747,46 @@ export const plExtra: TextosParciales = {
     ui: piezasTerminalPl.ui,
     piezas: piezasTerminalPl.piezas,
     integraciones: piezasTerminalPl.integraciones,
+  },
+  p6: {
+    grabacion: {
+      nombrePantalla: (nombre: string, ancho: number, alto: number, principal: boolean) =>
+        `${nombre} · ${ancho}×${alto}${principal ? ' · główny' : ''}`,
+      pantallaAyuda:
+        'Nagrywany jest cały monitor wraz ze wszystkim, co na nim widać. Przy kilku monitorach wybierz właściwy po miniaturze.',
+      ventanaAyuda:
+        'Nagrywane jest tylko wybrane okno, bez reszty pulpitu. Aby nagrać cały monitor, wybierz opcję pełnego ekranu.',
+      sinMiniatura: 'Brak podglądu',
+    },
+    captura: {
+      seleccionar: 'Zaznacz',
+      seleccionarAyuda:
+        'Zaznacz: wybierz adnotację, aby ją przesunąć, zmienić jej rozmiar lub usunąć',
+      pincel: 'Pędzel',
+      pincelAyuda: 'Pędzel: rysuj odręcznie',
+      resaltarZona: 'Podświetl obszar',
+      eliminar: 'Usuń zaznaczoną adnotację (Del)',
+      ayudaSeleccion: 'Przeciągnij, aby przesunąć · uchwyty zmieniają rozmiar · Del usuwa',
+    },
+    wsl: {
+      reqHyperV: 'Hyper-V (niepotrzebny dla WSL 2)',
+      reqHipervisor: 'Platforma hiperwizora Windows (niepotrzebna dla WSL 2)',
+      guiaTitulo: 'Pierwsza instalacja WSL krok po kroku',
+      guiaPaso1:
+        'Zaznacz „Podsystem Windows dla systemu Linux” i „Platforma maszyny wirtualnej”: WSL 2 potrzebuje obu.',
+      guiaPaso2:
+        'Hyper-V i „Platforma hiperwizora Windows” nie są potrzebne dla WSL 2: służą tylko do Dockera z Hyper-V lub do maszyn wirtualnych, a Windows Home nie ma Hyper-V.',
+      guiaPaso3: 'Kliknij OK i uruchom ponownie komputer, gdy Windows o to poprosi.',
+      guiaUac:
+        'Po otwarciu tego okna Windows poprosi o uprawnienia administratora: to normalne i obsługuje to Windows, a nie WolfCore Dev.',
+      guiaAlternativa:
+        'Alternatywa w jednym kroku, w PowerShell jako administrator (Windows poprosi o zgodę):',
+    },
+    apariencia: {
+      forzarTitulo: 'Pokazuj animacje, nawet gdy Windows ma je wyłączone',
+      forzarAyuda:
+        'Domyślnie szanowane są ustawienia Windows: gdy „Efekty animacji” są wyłączone (Ułatwienia dostępu › Efekty wizualne), animacja startowa to tylko krótkie przejście. To częste na nowych komputerach oraz przez pulpit zdalny lub AnyDesk. Włącz, aby zobaczyć pełną animację startową.',
+    },
   },
   topologia: topologiaPl,
   github: githubPl.ui,

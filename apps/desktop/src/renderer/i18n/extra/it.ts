@@ -166,9 +166,12 @@ export const itExtra: TextosParciales = {
       'herramientas.path_cancelado':
         'Il permesso di amministratore è stato annullato: il PATH di sistema non è cambiato.',
       'herramientas.path_no_guardado': 'Non è stato possibile salvare il PATH ({motivo}).',
-      'herramientas.descomprimir_invalido': 'Il file è danneggiato o non è uno ZIP valido.',
+      'herramientas.descomprimir_invalido':
+        'Il file è danneggiato o non è un archivio compresso valido.',
       'herramientas.descomprimir_necesita_7zip':
-        'Questo formato (7z, RAR, tar.gz…) richiede 7-Zip, che questa versione non usa ancora. Per ora si aprono solo ZIP.',
+        'Questo formato (.gz, .bz2 o .xz singoli, .cab, .iso…) non può essere aperto qui. ZIP, 7z, RAR, tar.gz, tar.bz2 e tar.xz sì.',
+      'herramientas.descomprimir_formato':
+        'Questo Windows non può aprire in sicurezza i file {formato}: il suo programma «tar» non li supporta o non è stato possibile leggerne il contenuto. Provi con un altro formato o aggiorni Windows.',
       'herramientas.descomprimir_sin_confirmar': 'Manca la conferma per estrarre.',
       'herramientas.descomprimir_peligroso':
         'L’archivio contiene percorsi pericolosi o è manomesso: non è stato estratto nulla ({nombre}).',
@@ -2061,8 +2064,8 @@ export const itExtra: TextosParciales = {
         proporcion: 'Il rapporto estratto/compresso è sospetto: sembra una bomba di compressione.',
       },
       ayuda:
-        'Scelga uno ZIP o lo trascini qui. Prima di estrarre vede tutto il contenuto con le dimensioni. Non si scrive nulla fuori dalla cartella di destinazione e nulla viene sovrascritto senza la sua conferma.',
-      zona: 'Trascini qui il file ZIP',
+        'Scelga un archivio compresso (ZIP, 7z, RAR, tar.gz, tar.bz2 o tar.xz) o lo trascini qui. Prima di estrarre vede tutto il contenuto con le dimensioni. Nulla viene scritto fuori dalla cartella di destinazione e nulla viene sovrascritto senza la sua conferma.',
+      zona: 'Trascini qui l’archivio compresso',
       elegir: 'Scegli file…',
       cambiar: 'Cambia…',
       destino: 'Destinazione',
@@ -2077,7 +2080,7 @@ export const itExtra: TextosParciales = {
       mas: 'E altri {n} non mostrati.',
       pisaTitulo: 'Verrebbero sovrascritti {n} file',
       pisaTexto:
-        'Questi file esistono già nella cartella di destinazione e lo ZIP ne contiene altri con lo stesso nome.',
+        'Questi file esistono già nella cartella di destinazione e l’archivio ne contiene altri con lo stesso nome.',
       pisaConfirmar: 'Sì, sovrascrivi questi {n} file',
       avanzado: 'Avanzate: limiti di sicurezza',
       limitesAyuda:
@@ -2092,9 +2095,9 @@ export const itExtra: TextosParciales = {
       listo: 'Estratto in {ruta}: {archivos} file ({bytes}).',
       cancelado: 'Annullato. Quanto già estratto resta in {ruta} ({archivos} file, {bytes}).',
       formatos:
-        'Per ora si aprono solo file ZIP. I formati 7z, RAR e tar.gz richiederanno 7-Zip, che questa versione non usa ancora.',
+        'Si aprono ZIP, 7z, RAR, tar.gz (tgz), tar.bz2 e tar.xz. Gli ZIP li legge l’applicazione stessa; gli altri il programma «tar» incluso in Windows (le versioni più vecchie di Windows 10 potrebbero non leggere 7z né RAR: in tal caso viene avvisato).',
       contrasena:
-        'Gli ZIP con password non si possono aprire qui: la libreria usata non decifra. Rimuova la password con il programma che l’ha creato.',
+        'I file protetti da password non possono essere aperti qui. Rimuova la password con il programma che li ha creati.',
     },
     registroPasos: {
       titulo: 'Cosa è stato eseguito',
@@ -2292,7 +2295,7 @@ export const itExtra: TextosParciales = {
       instalarPs: 'Installa WSL con PowerShell (amministratore)…',
       comandoPs: 'Comando equivalente, da eseguire tu in PowerShell come amministratore:',
       caracteristicasNo:
-        'Impossibile aprire Funzionalità di Windows (optionalfeatures.exe non è in System32 o Windows non l’ha consentito).',
+        'Impossibile aprire Funzionalità di Windows. La apra lei: faccia clic su Start, digiti «funzionalità di Windows» e scelga «Attiva o disattiva funzionalità di Windows».',
     },
     edicionWindows: {
       puntoDlgTitulo: 'Creare un punto di ripristino',
@@ -2854,7 +2857,7 @@ export const itExtra: TextosParciales = {
       descomprimir: {
         nombre: 'Estrai archivi',
         descripcion:
-          'Aprire uno ZIP, vederne il contenuto ed estrarlo con protezioni contro gli archivi dannosi.',
+          'Aprire un archivio compresso (ZIP, 7z, RAR, tar.gz…), vederne il contenuto ed estrarlo con protezioni contro gli archivi dannosi.',
       },
       wsl: {
         nombre: 'WSL',
@@ -6749,6 +6752,46 @@ export const itExtra: TextosParciales = {
     ui: piezasTerminalIt.ui,
     piezas: piezasTerminalIt.piezas,
     integraciones: piezasTerminalIt.integraciones,
+  },
+  p6: {
+    grabacion: {
+      nombrePantalla: (nombre: string, ancho: number, alto: number, principal: boolean) =>
+        `${nombre} · ${ancho}×${alto}${principal ? ' · principale' : ''}`,
+      pantallaAyuda:
+        'Viene registrato l’intero monitor, con tutto ciò che vi appare. Con più monitor, scelga quello desiderato dalla miniatura.',
+      ventanaAyuda:
+        'Viene registrata solo la finestra scelta, senza il resto del desktop. Per registrare un intero monitor, scelga l’opzione a schermo intero.',
+      sinMiniatura: 'Nessuna anteprima',
+    },
+    captura: {
+      seleccionar: 'Seleziona',
+      seleccionarAyuda:
+        'Seleziona: scelga un’annotazione per spostarla, ridimensionarla o eliminarla',
+      pincel: 'Pennello',
+      pincelAyuda: 'Pennello: disegni a mano libera',
+      resaltarZona: 'Evidenzia area',
+      eliminar: 'Elimina l’annotazione scelta (Canc)',
+      ayudaSeleccion: 'Trascini per spostare · maniglie per ridimensionare · Canc per eliminare',
+    },
+    wsl: {
+      reqHyperV: 'Hyper-V (non necessario per WSL 2)',
+      reqHipervisor: 'Piattaforma hypervisor Windows (non necessaria per WSL 2)',
+      guiaTitulo: 'Prima installazione di WSL, passo dopo passo',
+      guiaPaso1:
+        'Selezioni «Sottosistema Windows per Linux» e «Piattaforma macchina virtuale»: WSL 2 le richiede entrambe.',
+      guiaPaso2:
+        'Hyper-V e «Piattaforma hypervisor Windows» non servono per WSL 2: servono solo per Docker con Hyper-V o per le macchine virtuali, e Windows Home non include Hyper-V.',
+      guiaPaso3: 'Faccia clic su OK e riavvii il computer quando Windows lo richiede.',
+      guiaUac:
+        'All’apertura di quella finestra Windows chiederà il permesso di amministratore: è normale e lo gestisce Windows, non WolfCore Dev.',
+      guiaAlternativa:
+        'Alternativa in un solo passaggio, in PowerShell come amministratore (Windows chiederà il permesso):',
+    },
+    apariencia: {
+      forzarTitulo: 'Mostra le animazioni anche se Windows le ha disattivate',
+      forzarAyuda:
+        'Per impostazione predefinita si rispetta Windows: con gli «Effetti di animazione» disattivati (Accessibilità › Effetti visivi), l’animazione iniziale è solo una breve dissolvenza. È frequente sui computer nuovi e tramite desktop remoto o AnyDesk. Attivi l’opzione per vedere l’animazione iniziale completa.',
+    },
   },
   topologia: topologiaIt,
   github: githubIt.ui,

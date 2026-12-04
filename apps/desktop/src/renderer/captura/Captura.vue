@@ -1,12 +1,27 @@
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef } from 'vue';
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue';
 import type { FormatoCaptura } from '@pel/core';
 import type { DatosCaptura, VentanaCapturable } from '../../shared/captura';
 import { cambiarIdioma, textos } from '../i18n';
 import EditorCaptura from './EditorCaptura.vue';
 import {
+  acierta,
+  anotacionEn,
+  asaEn,
+  asasDe,
+  cajaVisible,
+  conEstilo,
+  mover,
+  posicionAsaMover,
+  redimensionar,
+  type Asa,
+} from './edicionAnotaciones';
+import {
   COLORES_DIBUJO,
+  COLOR_RESALTADOR,
+  FACTOR_MARCADOR,
   GROSORES_DIBUJO,
+  MAX_TEXTO,
   PilaDeshacer,
   flecha,
   linea,
@@ -16,6 +31,7 @@ import {
   renderizar,
   resaltar,
   texto,
+  trazoLibre,
   type Anotacion,
   type HerramientaCaptura,
   type Punto,
@@ -24,6 +40,7 @@ import {
 } from './herramientasDibujo';
 
 const t = textos.captura;
+const tp = textos.p6.captura;
 
 type Fase = 'cargando' | 'ventanas' | 'seleccion' | 'edicion' | 'error';
 
@@ -48,11 +65,42 @@ const realce = ref<RealceTexto>('ninguno');
 const formato = ref<FormatoCaptura>('png');
 const vistas = ref<{ ventana: VentanaCapturable; bitmap: ImageBitmap }[]>([]);
 const miniaturas = ref<HTMLCanvasElement[]>([]);
-/** Campo de texto flotante: posición en la pantalla (px CSS) y en la imagen. */
-const entrada = ref<{ css: Punto; imagen: Punto; valor: string } | null>(null);
+/**
+ * Campo de texto flotante: posición en la pantalla (px CSS) y en la imagen. Con `indice` se está
+ * corrigiendo un texto que ya existía (que mientras tanto no se dibuja en el lienzo).
+ */
+const entrada = ref<{
+  css: Punto;
+  imagen: Punto;
+  valor: string;
+  indice: number | null;
+  color: string;
+  tamCss: number;
+} | null>(null);
 const campo = ref<HTMLInputElement | null>(null);
 const tam = ref({ ancho: 0, alto: 0 });
 const tickResize = ref(0);
+
+/** Índice de la anotación elegida (la que tiene asas y se puede mover, corregir o borrar). */
+const seleccionada = ref<number | null>(null);
+/** La lista con la anotación que se está moviendo o redimensionando, mientras dura el arrastre. */
+const vivas = ref<readonly Anotacion[] | null>(null);
+/** Lo que hay bajo el puntero sin arrastrar: decide el cursor. */
+const bajoPuntero = ref<'nada' | 'agarre' | 'cuerpo' | 'texto' | Asa>('nada');
+const arrastrando = ref(false);
+
+interface Arrastre {
+  modo: 'mover' | 'asa';
+  indice: number;
+  asa?: Asa;
+  origen: Punto;
+  original: Anotacion;
+  movido: boolean;
+  /** Un clic sin mover sobre un texto (con la herramienta Texto) lo abre para corregirlo. */
+  editarAlSoltar: boolean;
+}
+let arrastre: Arrastre | null = null;
+let puntosTrazo: Punto[] = [];
 
 let inicio: Punto | null = null;
 let temporizadorCierre: ReturnType<typeof setTimeout> | null = null;
@@ -64,6 +112,11 @@ const aBitmap = (png: Uint8Array): Promise<ImageBitmap> =>
 const esArea = computed(() => datos.value?.modo === 'area');
 /** `texto` («capturar y leer»): la región elegida va directa a la imagen a texto, sin editor. */
 const esTexto = computed(() => datos.value?.modo === 'texto');
+/** La anotación elegida es un texto (la barra ofrece entonces su realce). */
+const textoElegido = computed(() => {
+  const i = seleccionada.value;
+  return i !== null && anotaciones.value[i]?.tipo === 'texto';
+});
 const esRegion = computed(() => datos.value?.modo === 'region' || esArea.value || esTexto.value);
 const hayImagen = computed(() => base.value !== null);
 
@@ -105,8 +158,49 @@ const estiloBarra = computed(() => {
 });
 
 const estiloCampo = computed(() => {
-  const c = entrada.value?.css;
-  return c ? { left: `${c.x}px`, top: `${c.y}px` } : {};
+  const e = entrada.value;
+  if (!e) return {};
+  // Un texto que se corrige se abre justo encima del que había (borde y relleno del campo incluidos).
+  const corrige = e.indice !== null;
+  return {
+    left: `${e.css.x - (corrige ? 7 : 0)}px`,
+    top: `${e.css.y - (corrige ? 4 : 0)}px`,
+    color: e.color,
+    fontSize: `${e.tamCss}px`,
+  };
+});
+
+/** Ancho de un texto en el lienzo, con la misma fuente con la que se dibuja. */
+let lienzoMedida: CanvasRenderingContext2D | null = null;
+function medirTexto(texto: string, tam: number): number {
+  lienzoMedida ??= document.createElement('canvas').getContext('2d');
+  if (!lienzoMedida) return texto.length * tam * 0.6;
+  lienzoMedida.font = `600 ${tam}px sans-serif`;
+  return lienzoMedida.measureText(texto).width;
+}
+
+/** Cursor según lo que hay bajo el puntero: asas de redimensionar, agarre, cuerpo o dibujo. */
+const CURSORES_ASA: Record<Asa, string> = {
+  nw: 'nwse-resize',
+  se: 'nwse-resize',
+  ne: 'nesw-resize',
+  sw: 'nesw-resize',
+  n: 'ns-resize',
+  s: 'ns-resize',
+  e: 'ew-resize',
+  w: 'ew-resize',
+  inicio: 'crosshair',
+  fin: 'crosshair',
+};
+const cursorLienzo = computed(() => {
+  if (fase.value !== 'edicion') return 'crosshair';
+  const b = bajoPuntero.value;
+  if (arrastrando.value && arrastre) return arrastre.modo === 'mover' ? 'grabbing' : 'crosshair';
+  if (b === 'agarre') return 'grab';
+  if (b === 'cuerpo') return 'move';
+  if (b === 'texto') return 'text';
+  if (b !== 'nada') return CURSORES_ASA[b];
+  return herramienta.value === 'seleccionar' ? 'default' : 'crosshair';
 });
 
 /** Del puntero a píxeles de la imagen. */
@@ -127,6 +221,64 @@ const acotar = (p: Punto, r: Rect): Punto => ({
 /** Píxeles de la imagen por píxel CSS: grosores y texto se ven igual en cualquier pantalla. */
 const factor = computed(() => 1 / (vista.value.escala || 1));
 
+const COLOR_ASA = '#4f46e5';
+
+/**
+ * La anotación elegida se marca con un recuadro de puntos, sus asas (cuadros blancos) y un agarre
+ * redondo con flechas en cruz para moverla con cualquier herramienta. Nada de esto sale en la
+ * imagen: `codificar` solo dibuja las anotaciones.
+ */
+function dibujarSeleccion(ctx: CanvasRenderingContext2D, lista: readonly Anotacion[]): void {
+  const i = seleccionada.value;
+  const a = i === null ? undefined : lista[i];
+  if (!a || entrada.value?.indice === i) return;
+  const f = factor.value;
+  const caja = cajaVisible(a, medirTexto);
+  ctx.save();
+  ctx.lineWidth = Math.max(1, 1.5 * f);
+  ctx.strokeStyle = '#818cf8';
+  ctx.setLineDash([5 * f, 3 * f]);
+  ctx.strokeRect(caja.x, caja.y, caja.ancho, caja.alto);
+  ctx.setLineDash([]);
+  const lado = 9 * f;
+  ctx.strokeStyle = COLOR_ASA;
+  ctx.fillStyle = '#ffffff';
+  for (const h of asasDe(a, medirTexto)) {
+    ctx.fillRect(h.punto.x - lado / 2, h.punto.y - lado / 2, lado, lado);
+    ctx.strokeRect(h.punto.x - lado / 2, h.punto.y - lado / 2, lado, lado);
+  }
+  // Agarre de mover: círculo con cuatro flechitas.
+  const g = posicionAsaMover(caja, f);
+  const r = 10 * f;
+  ctx.beginPath();
+  ctx.arc(g.x, g.y, r, 0, Math.PI * 2);
+  ctx.fillStyle = COLOR_ASA;
+  ctx.fill();
+  ctx.strokeStyle = '#ffffff';
+  ctx.lineWidth = Math.max(1, 1.5 * f);
+  ctx.stroke();
+  ctx.beginPath();
+  const k = 5.5 * f;
+  const p = 2 * f;
+  for (const [dx, dy] of [
+    [1, 0],
+    [-1, 0],
+    [0, 1],
+    [0, -1],
+  ] as const) {
+    const px = g.x + dx * k;
+    const py = g.y + dy * k;
+    ctx.moveTo(g.x, g.y);
+    ctx.lineTo(px, py);
+    // Punta: dos trazos cortos hacia atrás, a ambos lados del eje (perpendicular = (-dy, dx)).
+    ctx.moveTo(px - dx * p - dy * p, py - dy * p + dx * p);
+    ctx.lineTo(px, py);
+    ctx.lineTo(px - dx * p + dy * p, py - dy * p - dx * p);
+  }
+  ctx.stroke();
+  ctx.restore();
+}
+
 function pintar(): void {
   const c = lienzo.value;
   const b = base.value;
@@ -135,8 +287,17 @@ function pintar(): void {
   if (!ctx) return;
   ctx.clearRect(0, 0, c.width, c.height);
   ctx.drawImage(b, 0, 0);
-  renderizar(ctx, c.width, c.height, anotaciones.value);
+  // El texto que se está corrigiendo no se dibuja: lo cubre el campo de escritura.
+  const lista = vivas.value ?? anotaciones.value;
+  const corrigiendo = entrada.value?.indice ?? null;
+  renderizar(
+    ctx,
+    c.width,
+    c.height,
+    corrigiendo === null ? lista : lista.filter((_, i) => i !== corrigiendo),
+  );
   if (trazo.value) renderizar(ctx, c.width, c.height, [trazo.value]);
+  if (fase.value === 'edicion') dibujarSeleccion(ctx, lista);
   const s = seleccion.value;
   // Lo que queda fuera de la selección se oscurece; en `pantalla` y `ventana` no hay nada fuera.
   const oscuro = fase.value === 'seleccion' || (esRegion.value && s !== null);
@@ -164,6 +325,8 @@ async function usarImagen(bitmap: ImageBitmap, region: boolean): Promise<void> {
   base.value = bitmap;
   tam.value = { ancho: bitmap.width, alto: bitmap.height };
   trazo.value = null;
+  vivas.value = null;
+  seleccionada.value = null;
   anotaciones.value = pila.reiniciar([]);
   sincronizarPila();
   seleccion.value = region ? null : { x: 0, y: 0, ancho: bitmap.width, alto: bitmap.height };
@@ -235,7 +398,28 @@ async function elegirVentana(i: number): Promise<void> {
   }
 }
 
-// ---- Ratón ----
+/// ---- Ratón ----
+
+/** Radio (en píxeles de imagen) con el que se acierta un asa o una anotación con el puntero. */
+const radioAsa = (): number => 8 * factor.value;
+const tolerancia = (): number => 5 * factor.value;
+
+const esAnotTexto = (a: Anotacion | undefined): boolean => a?.tipo === 'texto';
+
+/** ¿Hay un asa, el agarre o el cuerpo de la anotación elegida bajo el puntero? */
+function objetivoSeleccion(
+  p: Punto,
+): { tipo: 'agarre' } | { tipo: 'asa'; asa: Asa } | { tipo: 'cuerpo' } | null {
+  const i = seleccionada.value;
+  const a = i === null ? undefined : anotaciones.value[i];
+  if (!a) return null;
+  const g = posicionAsaMover(cajaVisible(a, medirTexto), factor.value);
+  if (Math.hypot(p.x - g.x, p.y - g.y) <= 11 * factor.value) return { tipo: 'agarre' };
+  const asa = asaEn(a, p, radioAsa(), medirTexto);
+  if (asa) return { tipo: 'asa', asa };
+  if (acierta(a, p, tolerancia(), medirTexto)) return { tipo: 'cuerpo' };
+  return null;
+}
 
 function alPulsar(e: PointerEvent): void {
   if (!hayImagen.value || e.button !== 0 || entrada.value) return;
@@ -250,19 +434,115 @@ function alPulsar(e: PointerEvent): void {
   const s = seleccion.value;
   if (fase.value !== 'edicion' || !s) return;
   const q = acotar(p, s);
+
+  // 1. Con una anotación elegida, su agarre y sus asas mandan con cualquier herramienta.
+  const objetivo = objetivoSeleccion(p);
+  const i = seleccionada.value;
+  const elegida = i === null ? undefined : anotaciones.value[i];
+  if (i !== null && elegida && objetivo) {
+    if (objetivo.tipo === 'asa') {
+      arrastre = {
+        modo: 'asa',
+        indice: i,
+        asa: objetivo.asa,
+        origen: p,
+        original: elegida,
+        movido: false,
+        editarAlSoltar: false,
+      };
+      arrastrando.value = true;
+      return;
+    }
+    // El cuerpo solo se arrastra con la herramienta Seleccionar (con las demás se dibuja encima).
+    if (objetivo.tipo === 'agarre' || herramienta.value === 'seleccionar') {
+      arrastre = {
+        modo: 'mover',
+        indice: i,
+        origen: p,
+        original: elegida,
+        movido: false,
+        editarAlSoltar: false,
+      };
+      arrastrando.value = true;
+      return;
+    }
+  }
+
+  // 2. Seleccionar: elige lo que haya bajo el puntero (o nada) y lo arrastra.
+  if (herramienta.value === 'seleccionar') {
+    const k = anotacionEn(anotaciones.value, p, tolerancia(), medirTexto);
+    seleccionada.value = k >= 0 ? k : null;
+    if (k >= 0) {
+      arrastre = {
+        modo: 'mover',
+        indice: k,
+        origen: p,
+        original: anotaciones.value[k]!,
+        movido: false,
+        editarAlSoltar: false,
+      };
+      arrastrando.value = true;
+    }
+    pintar();
+    return;
+  }
+
+  // 3. Con la herramienta Texto, un clic sobre un texto que ya existe lo elige: un clic lo corrige
+  //    y arrastrarlo lo mueve.
   if (herramienta.value === 'texto') {
+    const k = anotacionEn(anotaciones.value, p, tolerancia(), medirTexto);
+    if (k >= 0 && esAnotTexto(anotaciones.value[k])) {
+      seleccionada.value = k;
+      arrastre = {
+        modo: 'mover',
+        indice: k,
+        origen: p,
+        original: anotaciones.value[k]!,
+        movido: false,
+        editarAlSoltar: true,
+      };
+      arrastrando.value = true;
+      pintar();
+      return;
+    }
+    seleccionada.value = null;
     const o = origenCss.value;
     entrada.value = {
       css: { x: o.x + q.x * vista.value.escala, y: o.y + q.y * vista.value.escala },
       imagen: q,
       valor: '',
+      indice: null,
+      color: color.value,
+      tamCss: 18,
     };
     // El campo se enfoca tras el clic: el `mousedown.prevent` del lienzo evita que el navegador
     // devuelva el foco al cuerpo y dispare el `blur`, que descartaba el campo vacío al instante.
     void nextTick(() => campo.value?.focus());
     return;
   }
+
+  // 4. Cualquier otra herramienta dibuja: lo que estuviera elegido deja de estarlo.
+  seleccionada.value = null;
+  if (herramienta.value === 'pincel' || herramienta.value === 'marcador') {
+    puntosTrazo = [q];
+    trazo.value = libre();
+    inicio = q;
+    pintar();
+    return;
+  }
   inicio = q;
+}
+
+/** El trazo a mano alzada en curso (comparte la lista de puntos: no se copia a cada movimiento). */
+function libre(): Anotacion {
+  const marcador = herramienta.value === 'marcador';
+  const g = grosor.value * factor.value * (marcador ? FACTOR_MARCADOR : 1);
+  return {
+    tipo: marcador ? 'marcador' : 'pincel',
+    puntos: puntosTrazo,
+    color: color.value,
+    grosor: g,
+  };
 }
 
 function construir(a: Punto, b: Punto): Anotacion {
@@ -283,9 +563,42 @@ function construir(a: Punto, b: Punto): Anotacion {
   }
 }
 
+/** La anotación del arrastre en curso, con el desplazamiento o el asa aplicados al puntero `p`. */
+function arrastrada(p: Punto): Anotacion {
+  const d = arrastre!;
+  if (d.modo === 'mover') return mover(d.original, p.x - d.origen.x, p.y - d.origen.y);
+  return redimensionar(d.original, d.asa!, p, medirTexto);
+}
+
+/** Qué hay bajo el puntero cuando no se arrastra (solo para el cursor). */
+function mirar(p: Punto): void {
+  if (fase.value !== 'edicion') return;
+  const o = objetivoSeleccion(p);
+  if (o?.tipo === 'agarre') bajoPuntero.value = 'agarre';
+  else if (o?.tipo === 'asa') bajoPuntero.value = o.asa;
+  else if (herramienta.value === 'seleccionar' || herramienta.value === 'texto') {
+    const k = anotacionEn(anotaciones.value, p, tolerancia(), medirTexto);
+    const a = k >= 0 ? anotaciones.value[k] : undefined;
+    if (herramienta.value === 'texto') bajoPuntero.value = esAnotTexto(a) ? 'texto' : 'nada';
+    else bajoPuntero.value = a ? 'cuerpo' : 'nada';
+  } else bajoPuntero.value = 'nada';
+}
+
 function alMover(e: PointerEvent): void {
-  if (!inicio) return;
   const p = puntoDe(e);
+  if (arrastre) {
+    const d = arrastre;
+    if (!d.movido && Math.hypot(p.x - d.origen.x, p.y - d.origen.y) < 3 * factor.value) return;
+    d.movido = true;
+    const nueva = arrastrada(p);
+    vivas.value = anotaciones.value.map((x, i) => (i === d.indice ? nueva : x));
+    pintar();
+    return;
+  }
+  if (!inicio) {
+    mirar(p);
+    return;
+  }
   if (fase.value === 'seleccion') {
     const q = acotar(p, { x: 0, y: 0, ancho: tam.value.ancho, alto: tam.value.alto });
     seleccion.value = {
@@ -295,12 +608,34 @@ function alMover(e: PointerEvent): void {
       alto: Math.abs(inicio.y - q.y),
     };
   } else if (seleccion.value) {
-    trazo.value = construir(inicio, acotar(p, seleccion.value));
+    const s = seleccion.value;
+    if (herramienta.value === 'pincel' || herramienta.value === 'marcador') {
+      // Todos los puntos que el sistema agrupó entre dos eventos: así el trazo sigue la mano.
+      const todos = e.getCoalescedEvents?.() ?? [];
+      for (const ev of todos.length > 0 ? todos : [e]) puntosTrazo.push(acotar(puntoDe(ev), s));
+      trazo.value = libre();
+    } else {
+      trazo.value = construir(inicio, acotar(p, s));
+    }
   }
   pintar();
 }
 
 function alSoltar(e: PointerEvent): void {
+  if (arrastre) {
+    const d = arrastre;
+    arrastre = null;
+    arrastrando.value = false;
+    const nueva = vivas.value?.[d.indice];
+    vivas.value = null;
+    if (d.movido && nueva) {
+      hacer(anotaciones.value.map((x, i) => (i === d.indice ? nueva : x)));
+    } else if (d.editarAlSoltar) {
+      iniciarEdicion(d.indice);
+    }
+    pintar();
+    return;
+  }
   if (!inicio) return;
   const a = inicio;
   inicio = null;
@@ -318,10 +653,33 @@ function alSoltar(e: PointerEvent): void {
   const s = seleccion.value;
   const nuevo = trazo.value;
   trazo.value = null;
-  if (s && nuevo && Math.hypot(p.x - a.x, p.y - a.y) >= 3 * factor.value) {
+  if (s && nuevo && (nuevo.tipo === 'pincel' || nuevo.tipo === 'marcador')) {
+    // Un toque sin arrastrar deja un punto; el trazo se simplifica al guardarlo.
+    hacer([
+      ...anotaciones.value,
+      trazoLibre(nuevo.tipo, puntosTrazo, nuevo.color, nuevo.grosor, 0.6 * factor.value),
+    ]);
+    puntosTrazo = [];
+  } else if (s && nuevo && Math.hypot(p.x - a.x, p.y - a.y) >= 3 * factor.value) {
     hacer([...anotaciones.value, nuevo]);
+    // La figura recién dibujada queda elegida: se ve su marco y se puede ajustar al momento.
+    seleccionada.value = anotaciones.value.length - 1;
   }
   pintar();
+}
+
+/** Doble clic sobre un texto (con cualquier herramienta): se abre para corregirlo. */
+function alDobleClic(e: MouseEvent): void {
+  if (fase.value !== 'edicion' || entrada.value) return;
+  const c = lienzo.value;
+  if (!c) return;
+  const r = c.getBoundingClientRect();
+  const p = {
+    x: ((e.clientX - r.left) * c.width) / r.width,
+    y: ((e.clientY - r.top) * c.height) / r.height,
+  };
+  const k = anotacionEn(anotaciones.value, p, tolerancia(), medirTexto);
+  if (k >= 0 && esAnotTexto(anotaciones.value[k])) iniciarEdicion(k);
 }
 
 /** Modo `area`: el rectángulo elegido va a la grabación y esta ventana se cierra. */
@@ -360,14 +718,60 @@ function hacer(nuevas: readonly Anotacion[]): void {
   sincronizarPila();
 }
 
-// ---- Texto ----
+/// ---- Texto ----
+
+/** Abre un texto que ya existe para corregirlo: queda elegido y el campo se pone justo encima. */
+function iniciarEdicion(indice: number): void {
+  const a = anotaciones.value[indice];
+  if (!a || a.tipo !== 'texto') return;
+  const o = origenCss.value;
+  const e = vista.value.escala;
+  seleccionada.value = indice;
+  entrada.value = {
+    css: { x: o.x + a.pos.x * e, y: o.y + a.pos.y * e },
+    imagen: a.pos,
+    valor: a.texto,
+    indice,
+    color: a.color,
+    tamCss: a.tam * e,
+  };
+  pintar();
+  void nextTick(() => {
+    campo.value?.focus();
+    campo.value?.select();
+  });
+}
 
 function confirmarTexto(): void {
   const e = entrada.value;
   entrada.value = null;
-  if (!e || e.valor.trim() === '') return;
+  if (!e) return;
+  if (e.indice !== null) {
+    const a = anotaciones.value[e.indice];
+    if (a?.tipo === 'texto') {
+      const valor = e.valor.slice(0, MAX_TEXTO);
+      if (valor.trim() === '') {
+        // Vaciar un texto que se corrige lo borra (se puede deshacer).
+        hacer(anotaciones.value.filter((_, i) => i !== e.indice));
+        seleccionada.value = null;
+      } else if (valor !== a.texto) {
+        hacer(anotaciones.value.map((x, i) => (i === e.indice ? { ...a, texto: valor } : x)));
+      }
+    }
+    pintar();
+    return;
+  }
+  if (e.valor.trim() === '') return;
   const a = texto(e.imagen, e.valor, color.value, Math.round(18 * factor.value), realce.value);
   hacer([...anotaciones.value, a]);
+  // Un texto nuevo queda elegido: se ve cómo agarrarlo y moverlo.
+  seleccionada.value = anotaciones.value.length - 1;
+  pintar();
+}
+
+/** Esc sobre el campo: no se guarda lo escrito y el texto que había vuelve a verse. */
+function cancelarTexto(): void {
+  entrada.value = null;
   pintar();
 }
 
@@ -375,13 +779,34 @@ function confirmarTexto(): void {
 
 function deshacer(): void {
   anotaciones.value = pila.deshacer();
+  seleccionada.value = null;
   sincronizarPila();
   pintar();
 }
 
 function rehacer(): void {
   anotaciones.value = pila.rehacer();
+  seleccionada.value = null;
   sincronizarPila();
+  pintar();
+}
+
+/** Quita la anotación elegida (con Supr o con el botón de la barra). */
+function eliminarSeleccionada(): void {
+  const i = seleccionada.value;
+  if (i === null || !anotaciones.value[i]) return;
+  seleccionada.value = null;
+  hacer(anotaciones.value.filter((_, k) => k !== i));
+  pintar();
+}
+
+/** Desplaza la elegida con las flechas del teclado (1 píxel de pantalla; con Mayús, 10). */
+function empujarSeleccionada(dx: number, dy: number): void {
+  const i = seleccionada.value;
+  const a = i === null ? undefined : anotaciones.value[i];
+  if (i === null || !a) return;
+  const f = factor.value;
+  hacer(anotaciones.value.map((x, k) => (k === i ? mover(a, dx * f, dy * f) : x)));
   pintar();
 }
 
@@ -389,6 +814,7 @@ function reseleccionar(): void {
   seleccion.value = null;
   // Las anotaciones de la selección anterior no pueden volver con "Deshacer": se vacía el historial.
   anotaciones.value = pila.reiniciar([]);
+  seleccionada.value = null;
   sincronizarPila();
   trazo.value = null;
   fase.value = 'seleccion';
@@ -492,9 +918,33 @@ function cerrar(): void {
 function alTeclear(e: KeyboardEvent): void {
   if (entrada.value) return;
   const ctrl = e.ctrlKey || e.metaKey;
+  const edicion = fase.value === 'edicion';
   if (e.key === 'Escape') {
     e.preventDefault();
-    cerrar();
+    // Con algo elegido, Esc primero lo suelta (cerrar el editor perdería lo dibujado).
+    if (edicion && seleccionada.value !== null) {
+      seleccionada.value = null;
+      pintar();
+    } else cerrar();
+  } else if (
+    edicion &&
+    seleccionada.value !== null &&
+    (e.key === 'Delete' || e.key === 'Backspace')
+  ) {
+    e.preventDefault();
+    eliminarSeleccionada();
+  } else if (
+    edicion &&
+    seleccionada.value !== null &&
+    !ctrl &&
+    ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)
+  ) {
+    e.preventDefault();
+    const paso = e.shiftKey ? 10 : 1;
+    empujarSeleccionada(
+      e.key === 'ArrowLeft' ? -paso : e.key === 'ArrowRight' ? paso : 0,
+      e.key === 'ArrowUp' ? -paso : e.key === 'ArrowDown' ? paso : 0,
+    );
   } else if (ctrl && e.key.toLowerCase() === 'z' && !e.shiftKey) {
     e.preventDefault();
     deshacer();
@@ -509,6 +959,42 @@ function alTeclear(e: KeyboardEvent): void {
     void guardar();
   }
 }
+
+// Cambiar de herramienta suelta lo elegido (salvo al pasar a Seleccionar, que sigue con ello). Al
+// coger el marcador por primera vez con el rojo de siempre, se ofrece el amarillo de un fluorescente.
+watch(herramienta, (nueva) => {
+  if (nueva !== 'seleccionar') seleccionada.value = null;
+  if (nueva === 'marcador' && color.value === COLORES_DIBUJO[0]) color.value = COLOR_RESALTADOR;
+  bajoPuntero.value = 'nada';
+  pintar();
+});
+
+/** Color, grosor y realce de la barra se aplican también a la anotación elegida. */
+watch([color, grosor], ([c, g], [cAntes, gAntes]) => {
+  const i = seleccionada.value;
+  const a = i === null ? undefined : anotaciones.value[i];
+  if (i === null || !a) return;
+  const nueva = conEstilo(a, {
+    ...(c !== cAntes ? { color: c } : {}),
+    ...(g !== gAntes ? { grosor: g * factor.value } : {}),
+  });
+  if (nueva !== a) {
+    hacer(anotaciones.value.map((x, k) => (k === i ? nueva : x)));
+    pintar();
+  }
+});
+watch(realce, (r) => {
+  const i = seleccionada.value;
+  const a = i === null ? undefined : anotaciones.value[i];
+  if (i === null || a?.tipo !== 'texto') return;
+  const { realce: _previo, ...resto } = a;
+  hacer(
+    anotaciones.value.map((x, k) =>
+      k === i ? ({ ...resto, ...(r !== 'ninguno' ? { realce: r } : {}) } as Anotacion) : x,
+    ),
+  );
+  pintar();
+});
 
 const alAjustar = (): void => {
   tickResize.value++;
@@ -561,8 +1047,10 @@ onBeforeUnmount(() => {
         ref="lienzo"
         class="lienzo"
         :class="{ dibujando: fase === 'edicion' }"
-        :style="{ width: `${vista.ancho}px`, height: `${vista.alto}px` }"
+        :style="{ width: `${vista.ancho}px`, height: `${vista.alto}px`, cursor: cursorLienzo }"
+        data-testid="captura-lienzo"
         @pointerdown="alPulsar"
+        @dblclick="alDobleClic"
         @mousedown.prevent
         @pointermove="alMover"
         @pointerup="alSoltar"
@@ -580,9 +1068,9 @@ onBeforeUnmount(() => {
         maxlength="200"
         :placeholder="t.textoPlaceholder"
         :aria-label="t.herramientas.texto"
-        :style="{ ...estiloCampo, color }"
+        :style="estiloCampo"
         @keydown.enter.prevent="confirmarTexto"
-        @keydown.esc.stop.prevent="entrada = null"
+        @keydown.esc.stop.prevent="cancelarTexto"
         @blur="confirmarTexto"
       />
       <div v-if="fase === 'edicion'" class="barra-flotante" :style="estiloBarra">
@@ -595,6 +1083,8 @@ onBeforeUnmount(() => {
           :puede-deshacer="puedeDeshacer"
           :puede-rehacer="puedeRehacer"
           :puede-reseleccionar="esRegion"
+          :puede-eliminar="seleccionada !== null"
+          :texto-elegido="textoElegido"
           :ocupado="ocupado"
           @deshacer="deshacer"
           @rehacer="rehacer"
@@ -603,8 +1093,17 @@ onBeforeUnmount(() => {
           @al-conversor="alConversor"
           @copiar-texto="copiarTexto"
           @reseleccionar="reseleccionar"
+          @eliminar="eliminarSeleccionada"
           @cerrar="cerrar"
         />
+        <p
+          v-if="seleccionada !== null"
+          class="medida-sel"
+          role="status"
+          data-testid="captura-ayuda-seleccion"
+        >
+          {{ tp.ayudaSeleccion }}
+        </p>
         <p v-if="seleccion" class="medida-sel">
           {{ t.dimensiones(Math.round(seleccion.ancho), Math.round(seleccion.alto)) }}
         </p>

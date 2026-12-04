@@ -163,9 +163,12 @@ export const idExtra: TextosParciales = {
         'Tidak ada cadangan untuk dipulihkan, atau cadangan sebelumnya tidak dapat disimpan. Tidak ada yang diubah.',
       'herramientas.path_cancelado': 'Izin administrator dibatalkan: PATH sistem tidak berubah.',
       'herramientas.path_no_guardado': 'PATH tidak dapat disimpan ({motivo}).',
-      'herramientas.descomprimir_invalido': 'File rusak atau bukan ZIP yang valid.',
+      'herramientas.descomprimir_invalido':
+        'Berkas rusak atau bukan berkas terkompresi yang valid.',
       'herramientas.descomprimir_necesita_7zip':
-        'Format ini (7z, RAR, tar.gz…) memerlukan 7-Zip, yang belum dipakai versi ini. Saat ini hanya ZIP yang bisa dibuka.',
+        'Format ini (.gz, .bz2, atau .xz tunggal, .cab, .iso…) tidak dapat dibuka di sini. ZIP, 7z, RAR, tar.gz, tar.bz2, dan tar.xz bisa.',
+      'herramientas.descomprimir_formato':
+        'Windows ini tidak dapat membuka berkas {formato} dengan aman: program «tar»-nya tidak mendukungnya atau isinya tidak dapat dibaca. Coba format lain atau perbarui Windows.',
       'herramientas.descomprimir_sin_confirmar': 'Konfirmasi untuk mengekstrak tidak ada.',
       'herramientas.descomprimir_peligroso':
         'Arsip berisi jalur berbahaya atau telah dimanipulasi: tidak ada yang diekstrak ({nombre}).',
@@ -1996,8 +1999,8 @@ export const idExtra: TextosParciales = {
         proporcion: 'Rasio hasil ekstrak/terkompresi mencurigakan: tampak seperti bom kompresi.',
       },
       ayuda:
-        'Pilih ZIP atau jatuhkan di sini. Sebelum diekstrak, Anda melihat seluruh isinya beserta ukurannya. Tidak ada yang ditulis di luar folder tujuan dan tidak ada yang ditimpa tanpa konfirmasi Anda.',
-      zona: 'Jatuhkan file ZIP di sini',
+        'Pilih berkas terkompresi (ZIP, 7z, RAR, tar.gz, tar.bz2, atau tar.xz) atau letakkan di sini. Sebelum mengekstrak, Anda melihat seluruh isinya beserta ukurannya. Tidak ada yang ditulis di luar folder tujuan dan tidak ada yang ditimpa tanpa konfirmasi Anda.',
+      zona: 'Letakkan berkas terkompresi di sini',
       elegir: 'Pilih file…',
       cambiar: 'Ubah…',
       destino: 'Tujuan',
@@ -2012,7 +2015,7 @@ export const idExtra: TextosParciales = {
       mas: 'Dan {n} lainnya tidak ditampilkan.',
       pisaTitulo: '{n} file akan ditimpa',
       pisaTexto:
-        'File ini sudah ada di folder tujuan dan ZIP berisi file lain dengan nama yang sama.',
+        'Berkas ini sudah ada di folder tujuan dan berkas terkompresi memuat berkas lain dengan nama yang sama.',
       pisaConfirmar: 'Ya, timpa {n} file tersebut',
       avanzado: 'Lanjutan: batas keamanan',
       limitesAyuda:
@@ -2027,9 +2030,9 @@ export const idExtra: TextosParciales = {
       listo: 'Diekstrak ke {ruta}: {archivos} file ({bytes}).',
       cancelado: 'Dibatalkan. Yang sudah diekstrak tetap di {ruta} ({archivos} file, {bytes}).',
       formatos:
-        'Saat ini hanya file ZIP yang bisa dibuka. Format 7z, RAR, dan tar.gz akan memerlukan 7-Zip, yang belum dipakai versi ini.',
+        'ZIP, 7z, RAR, tar.gz (tgz), tar.bz2, dan tar.xz dapat dibuka. ZIP dibaca oleh aplikasi sendiri; sisanya dibaca program «tar» bawaan Windows (Windows 10 versi lama mungkin tidak bisa membaca 7z atau RAR: jika begitu, Anda diberi tahu).',
       contrasena:
-        'ZIP berkata sandi tidak dapat dibuka di sini: pustaka yang kami pakai tidak mendekripsi. Hapus sandi dengan program yang membuatnya.',
+        'Berkas yang dilindungi sandi tidak dapat dibuka di sini. Hapus sandinya dengan program yang membuatnya.',
     },
     registroPasos: {
       titulo: 'Yang dijalankan',
@@ -2227,7 +2230,7 @@ export const idExtra: TextosParciales = {
       comandoPs:
         'Perintah setara, untuk Anda jalankan sendiri di PowerShell sebagai administrator:',
       caracteristicasNo:
-        'Fitur Windows tidak bisa dibuka (optionalfeatures.exe tidak ada di System32 atau Windows tidak mengizinkannya).',
+        'Fitur Windows tidak bisa dibuka. Buka sendiri: klik Start, ketik «fitur Windows», lalu pilih «Aktifkan atau nonaktifkan fitur Windows».',
     },
     edicionWindows: {
       puntoDlgTitulo: 'Buat titik pemulihan',
@@ -2788,7 +2791,7 @@ export const idExtra: TextosParciales = {
       descomprimir: {
         nombre: 'Ekstrak arsip',
         descripcion:
-          'Buka ZIP, lihat isinya, lalu ekstrak dengan perlindungan terhadap arsip berbahaya.',
+          'Buka berkas terkompresi (ZIP, 7z, RAR, tar.gz…), lihat isinya, dan ekstrak dengan perlindungan terhadap arsip berbahaya.',
       },
       wsl: {
         nombre: 'WSL',
@@ -6630,6 +6633,47 @@ export const idExtra: TextosParciales = {
     ui: piezasTerminalId.ui,
     piezas: piezasTerminalId.piezas,
     integraciones: piezasTerminalId.integraciones,
+  },
+  p6: {
+    grabacion: {
+      nombrePantalla: (nombre: string, ancho: number, alto: number, principal: boolean) =>
+        `${nombre} · ${ancho}×${alto}${principal ? ' · utama' : ''}`,
+      pantallaAyuda:
+        'Seluruh monitor direkam, beserta semua yang tampil di dalamnya. Jika ada beberapa monitor, pilih yang Anda inginkan lewat gambar mininya.',
+      ventanaAyuda:
+        'Hanya jendela yang dipilih yang direkam, tanpa bagian desktop lainnya. Untuk merekam seluruh monitor, pilih opsi layar penuh.',
+      sinMiniatura: 'Tanpa pratinjau',
+    },
+    captura: {
+      seleccionar: 'Pilih',
+      seleccionarAyuda:
+        'Pilih: pilih sebuah anotasi untuk memindahkan, mengubah ukuran, atau menghapusnya',
+      pincel: 'Kuas',
+      pincelAyuda: 'Kuas: gambar bebas dengan tangan',
+      resaltarZona: 'Sorot area',
+      eliminar: 'Hapus anotasi yang dipilih (Del)',
+      ayudaSeleccion:
+        'Seret untuk memindahkan · gagang untuk mengubah ukuran · Del untuk menghapus',
+    },
+    wsl: {
+      reqHyperV: 'Hyper-V (tidak diperlukan untuk WSL 2)',
+      reqHipervisor: 'Platform Hypervisor Windows (tidak diperlukan untuk WSL 2)',
+      guiaTitulo: 'Instalasi WSL pertama, langkah demi langkah',
+      guiaPaso1:
+        'Centang «Subsistem Windows untuk Linux» dan «Platform Mesin Virtual»: WSL 2 membutuhkan keduanya.',
+      guiaPaso2:
+        'Hyper-V dan «Platform Hypervisor Windows» tidak diperlukan untuk WSL 2: keduanya hanya untuk Docker dengan Hyper-V atau mesin virtual, dan Windows Home tidak memiliki Hyper-V.',
+      guiaPaso3: 'Klik OK dan mulai ulang komputer saat Windows memintanya.',
+      guiaUac:
+        'Saat jendela itu terbuka, Windows akan meminta izin administrator: ini normal dan ditangani Windows, bukan WolfCore Dev.',
+      guiaAlternativa:
+        'Alternatif satu langkah, di PowerShell sebagai administrator (Windows akan meminta izin):',
+    },
+    apariencia: {
+      forzarTitulo: 'Tampilkan animasi meskipun Windows menonaktifkannya',
+      forzarAyuda:
+        'Secara bawaan pengaturan Windows dihormati: jika «Efek animasi» dimatikan (Aksesibilitas › Efek visual), animasi pembuka hanya berupa pudar singkat. Ini umum di komputer baru dan lewat desktop jarak jauh atau AnyDesk. Aktifkan untuk melihat animasi pembuka penuh.',
+    },
   },
   topologia: topologiaId,
   github: githubId.ui,

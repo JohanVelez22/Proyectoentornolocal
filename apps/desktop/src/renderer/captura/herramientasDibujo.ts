@@ -26,6 +26,7 @@ export interface ImagenRgba {
 export const COLORES_DIBUJO = [
   '#ef4444',
   '#f59e0b',
+  '#facc15',
   '#22c55e',
   '#3b82f6',
   '#a855f7',
@@ -66,11 +67,33 @@ export function colorContraste(color: string): '#000000' | '#ffffff' {
   return luz > 140 ? '#000000' : '#ffffff';
 }
 
-/** Herramientas del editor rápido. */
+/**
+ * Herramientas del editor rápido. `seleccionar` no dibuja: elige, mueve y cambia de tamaño lo ya
+ * dibujado. `pincel` es el trazo a mano alzada; `marcador`, el mismo trazo translúcido y ancho (un
+ * rotulador fluorescente); `resaltar` rellena un rectángulo translúcido.
+ */
 export type HerramientaCaptura =
-  'recuadro' | 'flecha' | 'linea' | 'resaltar' | 'texto' | 'pixelar' | 'ocultar';
+  | 'seleccionar'
+  | 'pincel'
+  | 'marcador'
+  | 'recuadro'
+  | 'flecha'
+  | 'linea'
+  | 'resaltar'
+  | 'texto'
+  | 'pixelar'
+  | 'ocultar';
+
+/** Cuánto más ancho que el pincel es el trazo del marcador. */
+export const FACTOR_MARCADOR = 4;
+/** Opacidad del marcador y del rectángulo resaltado. */
+export const OPACIDAD_RESALTADO = 0.4;
+/** Tope de puntos de un trazo a mano alzada (un pulso muy largo no crece sin límite). */
+export const MAX_PUNTOS_TRAZO = 4000;
 
 export type Anotacion =
+  | { tipo: 'pincel'; puntos: Punto[]; color: string; grosor: number }
+  | { tipo: 'marcador'; puntos: Punto[]; color: string; grosor: number }
   | { tipo: 'recuadro'; rect: Rect; color: string; grosor: number }
   | { tipo: 'linea'; desde: Punto; hasta: Punto; color: string; grosor: number }
   | {
@@ -103,6 +126,67 @@ export function normalizarRect(a: Punto, b: Punto): Rect {
     ancho: Math.abs(a.x - b.x),
     alto: Math.abs(a.y - b.y),
   };
+}
+
+/** Distancia de `p` al segmento `a`–`b`. */
+export function distanciaASegmento(p: Punto, a: Punto, b: Punto): number {
+  const dx = b.x - a.x;
+  const dy = b.y - a.y;
+  const l2 = dx * dx + dy * dy;
+  if (l2 === 0) return Math.hypot(p.x - a.x, p.y - a.y);
+  const t = Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / l2));
+  return Math.hypot(p.x - (a.x + t * dx), p.y - (a.y + t * dy));
+}
+
+/**
+ * Quita los puntos que sobran de un trazo a mano alzada (Ramer–Douglas–Peucker, sin recursión):
+ * los que quedan a menos de `tolerancia` de la recta entre sus vecinos no aportan nada a la vista.
+ * Conserva siempre el primero y el último.
+ */
+export function simplificar(puntos: readonly Punto[], tolerancia: number): Punto[] {
+  const n = puntos.length;
+  if (n <= 2 || !(tolerancia > 0)) return puntos.map((p) => ({ ...p }));
+  const mantener = new Uint8Array(n);
+  mantener[0] = mantener[n - 1] = 1;
+  const pila: [number, number][] = [[0, n - 1]];
+  while (pila.length > 0) {
+    const [i, j] = pila.pop()!;
+    let mayor = 0;
+    let en = -1;
+    for (let k = i + 1; k < j; k++) {
+      const d = distanciaASegmento(puntos[k]!, puntos[i]!, puntos[j]!);
+      if (d > mayor) {
+        mayor = d;
+        en = k;
+      }
+    }
+    if (en !== -1 && mayor > tolerancia) {
+      mantener[en] = 1;
+      pila.push([i, en], [en, j]);
+    }
+  }
+  return puntos.filter((_, k) => mantener[k] === 1).map((p) => ({ ...p }));
+}
+
+/**
+ * Trazo a mano alzada (`pincel`) o de marcador. Los puntos se simplifican con `tolerancia` (en
+ * píxeles de la imagen) y se acotan a `MAX_PUNTOS_TRAZO`; un solo punto es un toque (un punto).
+ */
+export function trazoLibre(
+  tipo: 'pincel' | 'marcador',
+  puntos: readonly Punto[],
+  color: string,
+  grosor: number,
+  tolerancia: number = 0,
+): Anotacion {
+  let p = simplificar(puntos, tolerancia);
+  if (p.length > MAX_PUNTOS_TRAZO) {
+    const paso = p.length / MAX_PUNTOS_TRAZO;
+    const ultimo = p[p.length - 1]!;
+    p = Array.from({ length: MAX_PUNTOS_TRAZO }, (_, i) => p[Math.floor(i * paso)]!);
+    p[p.length - 1] = ultimo;
+  }
+  return { tipo, puntos: p, color, grosor };
 }
 
 export function recuadro(a: Punto, b: Punto, color: string, grosor: number): Anotacion {
@@ -250,6 +334,7 @@ export interface Contexto2D {
   beginPath(): void;
   moveTo(x: number, y: number): void;
   lineTo(x: number, y: number): void;
+  quadraticCurveTo(cx: number, cy: number, x: number, y: number): void;
   stroke(): void;
   fillRect(x: number, y: number, w: number, h: number): void;
   strokeRect(x: number, y: number, w: number, h: number): void;
@@ -259,19 +344,54 @@ export interface Contexto2D {
   putImageData(d: ImageData, x: number, y: number): void;
 }
 
+/**
+ * Traza una curva suave por los puntos de un trazo a mano alzada: cada punto es el control de una
+ * curva cuadrática que termina en el medio con el siguiente, así el trazo sigue al puntero sin
+ * dientes de sierra. Un solo punto (un toque) se dibuja como un punto redondo.
+ */
+export function trazarSuave(ctx: Contexto2D, puntos: readonly Punto[]): void {
+  const n = puntos.length;
+  if (n === 0) return;
+  const p0 = puntos[0]!;
+  ctx.beginPath();
+  ctx.moveTo(p0.x, p0.y);
+  if (n === 1) {
+    ctx.lineTo(p0.x + 0.01, p0.y);
+  } else if (n === 2) {
+    ctx.lineTo(puntos[1]!.x, puntos[1]!.y);
+  } else {
+    for (let i = 1; i < n - 1; i++) {
+      const c = puntos[i]!;
+      const s = puntos[i + 1]!;
+      ctx.quadraticCurveTo(c.x, c.y, (c.x + s.x) / 2, (c.y + s.y) / 2);
+    }
+    const u = puntos[n - 1]!;
+    ctx.lineTo(u.x, u.y);
+  }
+  ctx.stroke();
+}
+
 /** Dibuja una anotación vectorial (el pixelado va aparte: toca píxeles, no trazos). */
 export function dibujarAnotacion(ctx: Contexto2D, a: Anotacion): void {
   ctx.save();
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
   switch (a.tipo) {
+    case 'pincel':
+    case 'marcador':
+      ctx.strokeStyle = a.color;
+      ctx.lineWidth = a.grosor;
+      // El trazo entero es UN camino: translúcido no se oscurece donde se cruza consigo mismo.
+      if (a.tipo === 'marcador') ctx.globalAlpha = OPACIDAD_RESALTADO;
+      trazarSuave(ctx, a.puntos);
+      break;
     case 'recuadro':
       ctx.strokeStyle = a.color;
       ctx.lineWidth = a.grosor;
       ctx.strokeRect(a.rect.x, a.rect.y, a.rect.ancho, a.rect.alto);
       break;
     case 'resaltar':
-      ctx.globalAlpha = 0.4;
+      ctx.globalAlpha = OPACIDAD_RESALTADO;
       ctx.fillStyle = a.color;
       ctx.fillRect(a.rect.x, a.rect.y, a.rect.ancho, a.rect.alto);
       break;

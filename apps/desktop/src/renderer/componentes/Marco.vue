@@ -30,6 +30,7 @@ import {
   NMenu,
   NTooltip,
   useDialog,
+  useMessage,
   useNotification,
   type MenuOption,
 } from 'naive-ui';
@@ -80,6 +81,7 @@ import { useMetricas, INTERVALO_PUERTOS_MS } from '../stores/metricas';
 import { useProblemas } from '../stores/problemas';
 import { useServicios } from '../stores/servicios';
 import { useTuneles } from '../stores/tuneles';
+import { sinAvisosRepetidos } from '../utilidades/notificacionesUnicas';
 
 const route = useRoute();
 const router = useRouter();
@@ -88,6 +90,9 @@ const servicios = useServicios();
 const tuneles = useTuneles();
 const { ejecutar } = useAccion();
 const notification = useNotification();
+// El mismo error que llega por dos caminos casi a la vez se muestra una sola vez.
+sinAvisosRepetidos(notification);
+sinAvisosRepetidos(useMessage());
 const dialog = useDialog();
 
 const avisos = useAvisos();

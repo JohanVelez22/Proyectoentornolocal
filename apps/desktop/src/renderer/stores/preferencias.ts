@@ -38,6 +38,8 @@ export const usePreferencias = defineStore('preferencias', () => {
   const seccionesAvanzadas = ref(false);
   /** Animación del logo al abrir la aplicación (D56). */
   const animacionInicio = ref(true);
+  /** Animación de inicio completa aunque Windows tenga apagados los efectos de animación. */
+  const animacionesForzadas = ref(false);
   /** Efecto de cristal: degradado de fondo y superficies translúcidas (G1b). */
   const efectoCristal = ref(true);
   /** Listas de versiones: mostrar también las que ya no tienen soporte (G5a). */
@@ -54,6 +56,7 @@ export const usePreferencias = defineStore('preferencias', () => {
     avisoCostoAgentes.value = p.avisoCostoAgentes;
     seccionesAvanzadas.value = p.seccionesAvanzadas === true;
     animacionInicio.value = p.animacionInicio !== false;
+    animacionesForzadas.value = p.animacionesForzadas === true;
     efectoCristal.value = p.efectoCristal !== false;
     versionesAntiguas.value = p.versionesAntiguas === true;
     if (p.idioma) cambiarIdioma(p.idioma);
@@ -79,6 +82,7 @@ export const usePreferencias = defineStore('preferencias', () => {
       avisoCostoAgentes: avisoCostoAgentes.value,
       seccionesAvanzadas: seccionesAvanzadas.value,
       animacionInicio: animacionInicio.value,
+      animacionesForzadas: animacionesForzadas.value,
       efectoCristal: efectoCristal.value,
       versionesAntiguas: versionesAntiguas.value,
     };
@@ -115,6 +119,7 @@ export const usePreferencias = defineStore('preferencias', () => {
     avisoCostoAgentes,
     seccionesAvanzadas,
     animacionInicio,
+    animacionesForzadas,
     efectoCristal,
     versionesAntiguas,
     cargado,
@@ -133,6 +138,7 @@ export const usePreferencias = defineStore('preferencias', () => {
     marcarAsistenteConfigVisto: () => guardar({ asistenteConfigVisto: true }),
     cambiarSeccionesAvanzadas: (v: boolean) => guardar({ seccionesAvanzadas: v }),
     cambiarAnimacionInicio: (v: boolean) => guardar({ animacionInicio: v }),
+    cambiarAnimacionesForzadas: (v: boolean) => guardar({ animacionesForzadas: v }),
     cambiarEfectoCristal: (v: boolean) => guardar({ efectoCristal: v }),
     cambiarVersionesAntiguas: (v: boolean) => guardar({ versionesAntiguas: v }),
     marcarAvisoCostoAgentes: () => guardar({ avisoCostoAgentes: true }),

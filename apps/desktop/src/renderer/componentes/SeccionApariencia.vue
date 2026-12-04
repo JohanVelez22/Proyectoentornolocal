@@ -23,12 +23,21 @@ import SelectorIdioma from './SelectorIdioma.vue';
 
 /** Ajustes → Apariencia e idioma: tema, idioma, acento y el asistente de primer uso. */
 const t = textos.preferencias;
+const tp = textos.p6.apariencia;
 const preferencias = usePreferencias();
 const notification = useNotification();
 
 async function cambiarAvanzadas(v: boolean): Promise<void> {
   try {
     await preferencias.cambiarSeccionesAvanzadas(v);
+  } catch (e) {
+    notification.error({ title: t.errorGuardar, content: mensajeDeError(e), duration: 6000 });
+  }
+}
+
+async function cambiarForzadas(v: boolean): Promise<void> {
+  try {
+    await preferencias.cambiarAnimacionesForzadas(v);
   } catch (e) {
     notification.error({ title: t.errorGuardar, content: mensajeDeError(e), duration: 6000 });
   }
@@ -162,6 +171,18 @@ async function elegirAcento(color: string | null): Promise<void> {
             aria-labelledby="etiqueta-animacion"
             data-animacion-inicio-interruptor
             @update:value="cambiarAnimacion"
+          />
+        </div>
+        <div class="fila-opcion">
+          <div>
+            <span id="etiqueta-animaciones-forzadas" class="nombre">{{ tp.forzarTitulo }}</span>
+            <small class="ayuda">{{ tp.forzarAyuda }}</small>
+          </div>
+          <NSwitch
+            :value="preferencias.animacionesForzadas"
+            aria-labelledby="etiqueta-animaciones-forzadas"
+            data-animaciones-forzadas-interruptor
+            @update:value="cambiarForzadas"
           />
         </div>
         <div class="fila-opcion">
