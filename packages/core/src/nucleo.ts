@@ -446,6 +446,21 @@ import {
 import { VigilanteProyectos, type SugerenciaProyecto } from './proyectos/vigilar';
 import { Git, type DisponibilidadGit, type EstadoGit, type ResultadoTraer } from './git/git';
 import { GitHub, type OpcionesRepos, type RepoGithub } from './git/github';
+import type {
+  CambiosRepositorio,
+  DiffArchivo,
+  GrafoRepositorio,
+  PreviaTraer,
+  ZonaCambio,
+} from './git/lectura';
+import {
+  PublicadorGithub,
+  type AnalisisPublicacion,
+  type OpcionesPublicar,
+  type ResultadoPublicar,
+} from './git/publicarGithub';
+import { SesionDispositivoGh, type EstadoDispositivo } from './git/sesionGithub';
+import { SondeoAvisosGithub, urlGithubSegura, type EstadoSondeoGithub } from './git/avisosGithub';
 import { Metricas, type MuestraSistema } from './monitor/metricas';
 import { Registros, type FuenteRegistro } from './monitor/registros';
 import {
@@ -926,6 +941,9 @@ interface ModulosNucleo {
   recetas: EjecutorRecetas;
   git: Git;
   github: GitHub;
+  publicadorGithub: PublicadorGithub;
+  sesionGh: SesionDispositivoGh;
+  avisosGithub: SondeoAvisosGithub;
   vigilante: VigilanteProyectos;
   metricas: Metricas;
   registros: Registros;
@@ -1173,6 +1191,12 @@ export class Nucleo {
   readonly recetas: EjecutorRecetas;
   readonly git: Git;
   readonly github: GitHub;
+  /** «Publicar en GitHub» (P5). */
+  readonly publicadorGithub: PublicadorGithub;
+  /** Inicio de sesión en GitHub por dispositivo, sin terminal (P5). */
+  readonly sesionGh: SesionDispositivoGh;
+  /** Avisos de actividad de GitHub (P5): apagados por omisión. */
+  readonly avisosGithub: SondeoAvisosGithub;
   readonly vigilante: VigilanteProyectos;
   readonly metricas: Metricas;
   readonly registros: Registros;
@@ -1292,6 +1316,9 @@ export class Nucleo {
     this.recetas = m.recetas;
     this.git = m.git;
     this.github = m.github;
+    this.publicadorGithub = m.publicadorGithub;
+    this.sesionGh = m.sesionGh;
+    this.avisosGithub = m.avisosGithub;
     this.vigilante = m.vigilante;
     this.metricas = m.metricas;
     this.liberadorMemoria = new LiberadorMemoria({
@@ -2052,6 +2079,7 @@ export class Nucleo {
       aplicar: () => sitios.aplicar(),
     });
     const git = o.git ?? new Git({ exec, lanzar });
+    const github = o.github ?? new GitHub({ exec });
     const usoIa = new AlmacenUsoIa({ archivo: rutas.usoIa() });
     const gestorIa = new GestorIa({
       uso: usoIa,
@@ -2291,7 +2319,43 @@ export class Nucleo {
       // Se crea abajo: necesita los pasos reales, que usan módulos de esta misma lista.
       recetas: null as unknown as EjecutorRecetas,
       git,
-      github: o.github ?? new GitHub({ exec }),
+      github,
+      publicadorGithub: new PublicadorGithub({ exec, git }),
+      sesionGh: new SesionDispositivoGh({
+        lanzar,
+        rutaGh: () => git.buscar('gh'),
+        estadoSesion: () => github.estadoSesion(),
+        alCambiar: (e) => eventos.emit('github:sesion', e),
+      }),
+      avisosGithub: new SondeoAvisosGithub({
+        exec,
+        rutaGh: () => git.buscar('gh'),
+        yaPublicado: (hilo, actualizado) =>
+          avisos
+            .lista()
+            .some(
+              (a) =>
+                a.tipo === 'github' &&
+                a.datos['hilo'] === hilo &&
+                a.datos['actualizado'] === actualizado,
+            ),
+        publicar: (n) =>
+          avisos.publicar({
+            nivel: 'info',
+            tipo: 'github',
+            codigo: `avisos.github_${n.tipo}`,
+            datos: {
+              fuente: `gh:${n.hilo}:${n.actualizado}`,
+              hilo: n.hilo,
+              actualizado: n.actualizado,
+              repo: n.repo,
+              titulo: n.titulo,
+              url: n.url,
+              motivo: n.motivo,
+            },
+          }),
+        alEstado: (e) => eventos.emit('github:avisos', e),
+      }),
       vigilante: new VigilanteProyectos({ leerConfig, eventos }),
       metricas: new Metricas({
         eventos,
@@ -2519,6 +2583,8 @@ export class Nucleo {
     void nucleo.limpiezaVersiones.purgarPapelera().catch(() => 0);
     void nucleo.limpiezaVersiones.limpiarResiduos().catch(() => 0);
     nucleo.iniciarRevisionVencimientos();
+    // Avisos de GitHub (P5): solo si el usuario los encendió.
+    if ((await leerConfig()).github.avisos) nucleo.avisosGithub.iniciar();
     nucleo.iniciarRevisionNovedades(o.retrasoNovedadesMs ?? RETRASO_NOVEDADES_MS);
     // Salud de los discos (D57): primera revisión diferida y cada 30 minutos, sin UAC.
     nucleo.saludDiscos.iniciar();
@@ -5922,10 +5988,119 @@ export class Nucleo {
     return this.git.estado((await this.sitioPorId(sitioId)).carpeta);
   }
 
-  /** git fetch + avance rápido; con cambios locales o divergencia no toca nada. */
-  async traerCambios(sitioId: string, token?: string | null): Promise<ResultadoTraer> {
+  /**
+   * git fetch + avance rápido; con cambios locales o divergencia no toca nada. Con `destino` (el
+   * hash que mostró la vista previa) avanza exactamente hasta él, sin volver a traer.
+   */
+  async traerCambios(
+    sitioId: string,
+    token?: string | null,
+    destino?: string,
+  ): Promise<ResultadoTraer> {
     const carpeta = (await this.sitioPorId(sitioId)).carpeta;
-    return this.git.traerCambios(carpeta, token ? { token } : {});
+    return this.git.traerCambios(carpeta, {
+      ...(token ? { token } : {}),
+      ...(destino ? { destino } : {}),
+    });
+  }
+
+  /** Vista previa de «Actualizar desde el repositorio»: fetch y commits entrantes (sin avanzar). */
+  async previaTraer(sitioId: string, token?: string | null): Promise<PreviaTraer> {
+    const carpeta = (await this.sitioPorId(sitioId)).carpeta;
+    return this.git.previaTraer(carpeta, token ? { token } : {});
+  }
+
+  /** Diagrama de ramas del proyecto (solo lectura). */
+  async grafoGit(sitioId: string): Promise<GrafoRepositorio> {
+    return this.git.grafo((await this.sitioPorId(sitioId)).carpeta);
+  }
+
+  /** Cambios del árbol de trabajo del proyecto (solo lectura). */
+  async cambiosGit(sitioId: string): Promise<CambiosRepositorio> {
+    return this.git.cambios((await this.sitioPorId(sitioId)).carpeta);
+  }
+
+  /** Diff de un archivo con cambios (solo lectura; sin el contenido de archivos sensibles). */
+  async diffGit(sitioId: string, ruta: string, zona: ZonaCambio): Promise<DiffArchivo> {
+    return this.git.diffArchivo((await this.sitioPorId(sitioId)).carpeta, ruta, zona);
+  }
+
+  // ---- GitHub: sesión por dispositivo, publicar y avisos (P5) ----
+
+  /** Estado del inicio de sesión por dispositivo (el código de un solo uso, nunca el token). */
+  estadoSesionGh(): EstadoDispositivo {
+    return this.sesionGh.estado();
+  }
+
+  /** Lanza `gh auth login --web` sin consola; el código llega por `github:sesion`. */
+  iniciarSesionDispositivo(): Promise<void> {
+    return this.sesionGh.iniciar();
+  }
+
+  cancelarSesionDispositivo(): void {
+    this.sesionGh.cancelar();
+  }
+
+  /** `gh auth logout`: también apaga la consulta de avisos (ya no habría sesión). */
+  async cerrarSesionGh(): Promise<void> {
+    this.sesionGh.cancelar();
+    await this.github.cerrarSesion();
+  }
+
+  /** Lo que se subiría al publicar el proyecto en GitHub y qué lo impide (no cambia nada). */
+  async analizarPublicacion(
+    sitioId: string,
+    gitignore?: string | null,
+  ): Promise<AnalisisPublicacion> {
+    const carpeta = (await this.sitioPorId(sitioId)).carpeta;
+    return this.publicadorGithub.analizar(carpeta, gitignore ? { gitignore } : {});
+  }
+
+  private publicando = false;
+
+  /** Publica el proyecto en un repositorio nuevo de GitHub (una publicación a la vez). */
+  async publicarEnGithub(
+    sitioId: string,
+    o: Omit<OpcionesPublicar, 'alPaso'>,
+  ): Promise<ResultadoPublicar> {
+    if (this.publicando) {
+      throw new ErrorWolf('github.publicar_en_curso', 'Ya hay una publicación en curso.');
+    }
+    this.publicando = true;
+    try {
+      const carpeta = (await this.sitioPorId(sitioId)).carpeta;
+      return await this.publicadorGithub.publicar(carpeta, {
+        ...o,
+        alPaso: (paso) => this.eventos.emit('github:publicar', { sitioId, paso }),
+      });
+    } finally {
+      this.publicando = false;
+    }
+  }
+
+  /** Estado de la consulta de avisos de GitHub. */
+  estadoAvisosGithub(): EstadoSondeoGithub {
+    return this.avisosGithub.estado();
+  }
+
+  /** Enciende o apaga los avisos de GitHub (apagados por omisión) y lo guarda. */
+  async configurarAvisosGithub(activo: boolean): Promise<EstadoSondeoGithub> {
+    await this.sitios.modificarConfig((c) => {
+      c.github.avisos = activo;
+    });
+    if (activo) this.avisosGithub.iniciar();
+    else this.avisosGithub.detener();
+    return this.avisosGithub.estado();
+  }
+
+  /** Marca un aviso de GitHub como leído en GitHub (solo cuando el usuario lo pide). */
+  async marcarAvisoGithubLeido(hilo: string): Promise<void> {
+    await this.avisosGithub.marcarLeido(hilo);
+  }
+
+  /** Valida un enlace de un aviso de GitHub: solo `https://github.com/...`. */
+  urlAvisoGithub(url: string): string {
+    return urlGithubSegura(url);
   }
 
   reposGithub(o: OpcionesRepos = {}): Promise<RepoGithub[]> {
@@ -5953,10 +6128,6 @@ export class Nucleo {
 
   instalarGh(): Promise<void> {
     return this.unaVezGh('instalar', () => this.github.instalarGh());
-  }
-
-  iniciarSesionGh(): Promise<void> {
-    return this.unaVezGh('sesion', () => this.github.iniciarSesionGh());
   }
 
   // ---- Runtimes y procesos de proyecto ----
@@ -8607,6 +8778,9 @@ export class Nucleo {
     this.miRedServ?.cancelarTodo();
     // Las sesiones SSH y Telnet no sobreviven a la app.
     this.terminalRemotaServ?.cerrarTodo();
+    // Ni un inicio de sesión de GitHub a medias ni la consulta de avisos de GitHub (P5).
+    this.sesionGh.cancelar();
+    this.avisosGithub.detener();
     // Un respaldo de la nube descifrado a medio restaurar no se queda en el disco.
     await this.descartarRestauracionesNube().catch(() => undefined);
     // El programador de copias se para y una copia descifrada a medio restaurar se borra (G3d).

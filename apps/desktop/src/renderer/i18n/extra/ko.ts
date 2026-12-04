@@ -1,4 +1,5 @@
 import type { TextosParciales } from '../es';
+import { githubKo } from '../github/ko';
 import { terminalRemotaKo } from '../terminalRemota/ko';
 import { piezasTerminalKo } from '../piezasTerminal/ko';
 import { instalacionesKo } from '../instalaciones/ko';
@@ -51,6 +52,7 @@ export const koExtra: TextosParciales = {
     uacHuerfano: 'Windows 권한 창이 나타나면 취소하셔도 됩니다. 더 이상 아무 작업도 하지 않습니다.',
     codigos: {
       ...terminalRemotaKo.codigos,
+      ...githubKo.codigos,
       ...piezasTerminalKo.codigos,
       ...instalacionesKo.codigos,
       'contenedores.compose_proyecto_ajeno':
@@ -1533,6 +1535,7 @@ export const koExtra: TextosParciales = {
       tipos: {
         'salud-disco': '디스크 상태 알림',
         'copia-seguridad': '백업 알림',
+        github: githubKo.tipoAviso,
       },
     },
   },
@@ -6495,6 +6498,7 @@ export const koExtra: TextosParciales = {
     integraciones: piezasTerminalKo.integraciones,
   },
   topologia: topologiaKo,
+  github: githubKo.ui,
   primerosPasos: {
     titulo: '시작 도우미',
     pasoDe: (n: number, total: number) => `${total}단계 중 ${n}단계`,

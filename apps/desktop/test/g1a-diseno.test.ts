@@ -114,7 +114,8 @@ describe('diseño y uso (G1a)', () => {
 
   it('QA G6/G3/G8: Esc cierra también el editor de código, GitHub dice «Comprobando…» y el Doctor cuenta los segundos', () => {
     expect(fuente('vistas', 'Herramientas.vue')).toContain(':close-on-esc="true"');
-    const agregar = fuente('componentes', 'AgregarProyecto.vue');
+    // La conexión con GitHub vive en su propio componente desde P5.
+    const agregar = fuente('componentes', 'ConexionGithub.vue');
     expect(agregar).toContain('const comprobando = computed(');
     expect(agregar).toContain('tg.comprobando');
     const doctor = fuente('vistas', 'Doctor.vue');

@@ -1135,6 +1135,12 @@ export const ConfigSchema = z.object({
         .prefault({}),
     })
     .prefault({}),
+  /** GitHub (P5): avisos de actividad (PR, comentarios, issues, revisiones); apagados por omisión. */
+  github: z
+    .object({
+      avisos: z.boolean().default(false).catch(false),
+    })
+    .prefault({}),
   /** Catálogo en vivo: servicios de los que no se avisa de versiones nuevas. */
   catalogo: z
     .object({

@@ -1,8 +1,31 @@
 <script setup lang="ts">
-import { CloudDownload, GitBranch, LogoGithub, Sparkles } from '@vicons/ionicons5';
-import { NButton, NCheckbox, NIcon, NModal, NTag, NTooltip, useMessage } from 'naive-ui';
+import {
+  CloudDownload,
+  CloudUpload,
+  GitBranch,
+  GitNetwork,
+  LogoGithub,
+  Sparkles,
+} from '@vicons/ionicons5';
+import {
+  NAlert,
+  NButton,
+  NCheckbox,
+  NIcon,
+  NModal,
+  NSpin,
+  NTag,
+  NTooltip,
+  useMessage,
+} from 'naive-ui';
 import { computed, onMounted, ref, watch } from 'vue';
-import type { EstadoGit, PasoReceta as DefPaso, ResultadoTraer, Sitio } from '../../shared/api';
+import type {
+  EstadoGit,
+  PasoReceta as DefPaso,
+  PreviaTraer,
+  ResultadoTraer,
+  Sitio,
+} from '../../shared/api';
 import { api } from '../api';
 import { mensajeDeError, useAccion } from '../composables/useAccion';
 import { solicitudes } from '../composables/solicitudes';
@@ -10,18 +33,30 @@ import { textos } from '../i18n';
 import { useProyectos } from '../stores/proyectos';
 import { etiquetaPaso, pasosSugeridos, urlWebRemoto } from '../utilidades/proyectos';
 import DialogoCommitIa from './DialogoCommitIa.vue';
+import PublicarGithub from './PublicarGithub.vue';
+import RepositorioProyecto from './RepositorioProyecto.vue';
 import PasoReceta from './PasoReceta.vue';
 
 /** Rama, cambios locales, "Traer cambios" (con los pasos sugeridos) y el enlace al remoto. */
 const props = defineProps<{ sitio: Sitio }>();
 
 const t = textos.proyectos.git;
+const ta = textos.github.actualizar;
+const tr = textos.github.repositorio;
+const tp = textos.github.publicar;
 const tt = textos.proyectos.tarjeta;
 const proyectos = useProyectos();
 const message = useMessage();
 const { ejecutar, ocupado } = useAccion();
 
 const estado = ref<EstadoGit | null>(null);
+/** La carpeta no es un repositorio: se sugiere publicarla en GitHub. */
+const sinRepositorio = ref(false);
+const verRepositorio = ref(false);
+const publicar = ref(false);
+/** Vista previa de «Traer cambios» (null mientras se consulta el remoto). */
+const previa = ref<PreviaTraer | null>(null);
+const verPrevia = ref(false);
 const sugeridos = ref<{ paso: DefPaso; activo: boolean }[] | null>(null);
 /** Muestra el avance de la corrida suelta de los pasos sugeridos. */
 const verCorrida = ref(false);
@@ -33,9 +68,11 @@ const commitIa = ref(false);
 async function cargar(): Promise<void> {
   try {
     estado.value = await api().git.estado(props.sitio.id);
-  } catch {
-    // La carpeta no es un repositorio de Git (o git no está): no se muestra nada.
+    sinRepositorio.value = false;
+  } catch (e) {
+    // La carpeta no es un repositorio de Git (o git no está): solo se sugiere publicarla.
     estado.value = null;
+    sinRepositorio.value = (e as { codigo?: unknown } | null)?.codigo === 'git.no_repositorio';
   }
 }
 onMounted(() => void cargar());
@@ -46,8 +83,23 @@ watch(
 
 const remotoWeb = computed(() => urlWebRemoto(estado.value?.remoto ?? props.sitio.git?.remoto));
 
+/** «Traer cambios»: primero la vista previa (fetch y commits entrantes, sin avanzar nada). */
 async function traer(): Promise<void> {
-  const r = await ejecutar('traer', () => api().git.traerCambios(props.sitio.id));
+  previa.value = null;
+  verPrevia.value = true;
+  const p = await ejecutar('previa', () => api().git.previaTraer(props.sitio.id));
+  if (!p) {
+    verPrevia.value = false;
+    return;
+  }
+  previa.value = p;
+}
+
+/** Avanza exactamente hasta lo revisado (avance rápido; nunca fuerza nada). */
+async function confirmarTraer(): Promise<void> {
+  const destino = previa.value?.destino ?? undefined;
+  const r = await ejecutar('traer', () => api().git.traerCambios(props.sitio.id, destino));
+  verPrevia.value = false;
   await cargar();
   if (!r) return;
   if (!r.actualizado) {
@@ -138,7 +190,99 @@ function abrirRemoto(): void {
       {{ remotoWeb }}
     </NTooltip>
 
+    <NTooltip>
+      <template #trigger>
+        <NButton size="tiny" secondary data-testid="ver-repositorio" @click="verRepositorio = true">
+          <template #icon
+            ><NIcon><GitNetwork /></NIcon
+          ></template>
+          {{ tr.boton }}
+        </NButton>
+      </template>
+      {{ tr.botonAyuda }}
+    </NTooltip>
+    <NButton
+      v-if="!estado.remoto"
+      size="tiny"
+      secondary
+      data-testid="publicar-github"
+      @click="publicar = true"
+    >
+      <template #icon
+        ><NIcon><CloudUpload /></NIcon
+      ></template>
+      {{ tp.boton }}
+    </NButton>
+
     <DialogoCommitIa v-model:show="commitIa" :sitio="sitio" @hecho="cargar" />
+    <RepositorioProyecto v-model:show="verRepositorio" :sitio="sitio" />
+
+    <NModal
+      v-model:show="verPrevia"
+      preset="card"
+      :title="ta.titulo"
+      :style="{ width: '600px', maxWidth: 'calc(100vw - 32px)' }"
+      :auto-focus="false"
+      data-testid="previa-traer"
+    >
+      <div v-if="!previa" class="cargando"><NSpin :size="16" /> {{ ta.comprobando }}</div>
+      <template v-else>
+        <NAlert
+          v-if="previa.estado === 'al_dia'"
+          type="success"
+          :show-icon="true"
+          :bordered="false"
+        >
+          {{ ta.alDia(previa.upstream ?? 'origin') }}
+        </NAlert>
+        <template v-else-if="previa.estado === 'avance'">
+          <p class="nota">{{ ta.avance(previa.atras, previa.upstream ?? 'origin') }}</p>
+          <ol class="entrantes">
+            <li v-for="c in previa.entrantes" :key="c.id">
+              <code>{{ c.corto }}</code>
+              <span class="asunto">{{ c.asunto }}</span>
+              <span class="dato">{{ c.autor }}</span>
+            </li>
+          </ol>
+          <p v-if="previa.atras > previa.entrantes.length" class="nota">
+            {{ ta.yMas(previa.atras - previa.entrantes.length) }}
+          </p>
+        </template>
+        <NAlert v-else type="warning" :show-icon="true" :bordered="false">
+          {{
+            previa.estado === 'divergida'
+              ? ta.divergida(previa.adelante, previa.atras)
+              : previa.estado === 'cambios_locales'
+                ? ta.cambiosLocales(previa.cambiosLocales)
+                : previa.estado === 'sin_upstream'
+                  ? ta.sinUpstream
+                  : ta.sinRama
+          }}
+        </NAlert>
+        <ol v-if="previa.estado !== 'avance' && previa.entrantes.length" class="entrantes">
+          <li v-for="c in previa.entrantes" :key="c.id">
+            <code>{{ c.corto }}</code>
+            <span class="asunto">{{ c.asunto }}</span>
+            <span class="dato">{{ c.autor }}</span>
+          </li>
+        </ol>
+        <p class="nota">{{ ta.nota }}</p>
+      </template>
+      <template #footer>
+        <div class="pie">
+          <NButton secondary @click="verPrevia = false">{{ textos.acciones.cerrar }}</NButton>
+          <NButton
+            v-if="previa?.estado === 'avance'"
+            type="primary"
+            :loading="ocupado('traer')"
+            data-testid="confirmar-traer"
+            @click="confirmarTraer"
+          >
+            {{ ta.traer(previa.atras) }}
+          </NButton>
+        </div>
+      </template>
+    </NModal>
 
     <NModal
       :show="sugeridos !== null"
@@ -188,10 +332,23 @@ function abrirRemoto(): void {
       </ol>
       <template #footer>
         <div class="pie">
-          <NButton @click="verCorrida = false">{{ textos.acciones.cerrar }}</NButton>
+          <NButton secondary @click="verCorrida = false">{{ textos.acciones.cerrar }}</NButton>
         </div>
       </template>
     </NModal>
+    <PublicarGithub v-model:show="publicar" :sitio="sitio" @publicado="cargar" />
+  </div>
+  <div v-else-if="sinRepositorio" class="git sugerencia" data-testid="sugerir-publicar">
+    <NIcon :size="16" aria-hidden="true"><LogoGithub /></NIcon>
+    <span class="dato">{{ tp.sugerencia }}</span>
+    <span class="espacio" />
+    <NButton size="tiny" secondary @click="publicar = true">
+      <template #icon
+        ><NIcon><CloudUpload /></NIcon
+      ></template>
+      {{ tp.boton }}
+    </NButton>
+    <PublicarGithub v-model:show="publicar" :sitio="sitio" @publicado="cargar" />
   </div>
 </template>
 
@@ -234,6 +391,36 @@ function abrirRemoto(): void {
 .pie {
   display: flex;
   justify-content: flex-end;
+  gap: 8px;
+}
+.cargando {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 0;
+}
+.entrantes {
+  margin: var(--wc-esp-2) 0;
+  padding: 0;
+  list-style: none;
+  max-height: 40vh;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: var(--wc-texto-xs);
+}
+.entrantes li {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+}
+.entrantes .asunto {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .sugeridos {
   display: flex;

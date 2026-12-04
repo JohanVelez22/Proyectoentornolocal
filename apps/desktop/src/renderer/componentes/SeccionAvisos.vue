@@ -3,11 +3,11 @@ import { NotificationsOutline } from '@vicons/ionicons5';
 import SeccionTelegram from './SeccionTelegram.vue';
 import TituloSeccion from './TituloSeccion.vue';
 import { NCard, NSkeleton, NSwitch, useNotification } from 'naive-ui';
-import { onMounted, ref } from 'vue';
-import type { Config, ServicioVersiones } from '../../shared/api';
+import { onBeforeUnmount, onMounted, ref } from 'vue';
+import type { Config, EstadoSondeoGithub, ServicioVersiones } from '../../shared/api';
 import { api } from '../api';
 import { mensajeDeError } from '../composables/useAccion';
-import { textos } from '../i18n';
+import { formatearFecha, textos } from '../i18n';
 import { SERVICIOS_CON_VERSIONES } from '../stores/versiones';
 
 /** Ajustes → Avisos: notificaciones nativas de Windows y qué tipos de aviso se publican. */
@@ -20,12 +20,35 @@ const avisos = ref<ConfigAvisos | null>(null);
 const guardando = ref(false);
 /** Servicios cuyos avisos de versiones nuevas están silenciados. */
 const silenciados = ref<string[]>([]);
+/** Avisos de GitHub (P5): apagados por omisión; solo leen. */
+const tg = textos.github.avisos;
+const githubActivo = ref(false);
+const estadoGithub = ref<EstadoSondeoGithub | null>(null);
+let bajaGithub: (() => void) | null = null;
+onBeforeUnmount(() => bajaGithub?.());
+
+async function cambiarGithub(v: boolean): Promise<void> {
+  const previo = githubActivo.value;
+  githubActivo.value = v;
+  guardando.value = true;
+  try {
+    estadoGithub.value = await api().github.configurarAvisos(v);
+  } catch (e) {
+    githubActivo.value = previo;
+    notification.error({ title: t.errorGuardar, content: mensajeDeError(e), duration: 6000 });
+  } finally {
+    guardando.value = false;
+  }
+}
 
 onMounted(async () => {
+  bajaGithub = api().on('github:avisos', (e) => (estadoGithub.value = e));
   try {
     const cfg = await api().config.leer();
     avisos.value = cfg.avisos;
     silenciados.value = cfg.catalogo?.silenciados ?? [];
+    githubActivo.value = cfg.github?.avisos === true;
+    estadoGithub.value = await api().github.estadoAvisos();
   } catch (e) {
     notification.error({ title: t.errorGuardar, content: mensajeDeError(e), duration: 6000 });
   }
@@ -111,6 +134,35 @@ async function guardar(cambios: Parameters<ReturnType<typeof api>['avisos']['con
             />
           </label>
         </div>
+        <p class="subtitulo">{{ tg.titulo }}</p>
+        <small class="ayuda ayuda-grupo">{{ tg.texto }}</small>
+        <label class="fila-opcion" data-testid="avisos-github">
+          <span>
+            <span class="nombre">{{ tg.activar }}</span>
+            <small
+              v-if="githubActivo && estadoGithub?.error === 'sin_sesion'"
+              class="ayuda aviso"
+              >{{ tg.sinSesion }}</small
+            >
+            <small
+              v-else-if="githubActivo && estadoGithub?.error === 'fallo'"
+              class="ayuda aviso"
+              >{{ tg.fallo }}</small
+            >
+            <small v-else-if="githubActivo && estadoGithub" class="ayuda">
+              {{ tg.cada(Math.round(estadoGithub.intervaloMs / 60_000)) }}
+              <template v-if="estadoGithub.ultima">{{
+                tg.ultima(formatearFecha(estadoGithub.ultima, { timeStyle: 'short' }))
+              }}</template>
+            </small>
+          </span>
+          <NSwitch
+            :value="githubActivo"
+            :disabled="guardando"
+            :aria-label="tg.activar"
+            @update:value="cambiarGithub"
+          />
+        </label>
       </template>
     </NCard>
   </section>
@@ -140,5 +192,9 @@ async function guardar(cambios: Parameters<ReturnType<typeof api>['avisos']['con
 }
 .fila-opcion {
   cursor: pointer;
+}
+.aviso {
+  color: var(--texto-aviso);
+  opacity: 1;
 }
 </style>

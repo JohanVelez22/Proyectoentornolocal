@@ -9,8 +9,9 @@ interface Texto {
   cuerpo: string;
 }
 type PorTipo = Record<Aviso['tipo'], Texto>;
-/** Títulos en este orden: servicio, puerto, certificado, túnel, proceso con error, proceso, receta, Doctor, contenedor, disco, versión, copia de seguridad. */
+/** Títulos en este orden: servicio, puerto, certificado, túnel, proceso con error, proceso, receta, Doctor, contenedor, disco, versión, copia de seguridad, GitHub. */
 type Titulos = [
+  string,
   string,
   string,
   string,
@@ -38,6 +39,7 @@ const mk = (ver: string, revisar: string, actualizar: string, t: Titulos): PorTi
   'salud-disco': { titulo: t[9], cuerpo: revisar },
   'version-nueva': { titulo: t[10], cuerpo: actualizar },
   'copia-seguridad': { titulo: t[11], cuerpo: revisar },
+  github: { titulo: t[12], cuerpo: ver },
 });
 
 export const AVISOS_POR_TIPO_NUEVOS: Record<'vi' | 'th' | 'sv' | 'cs' | 'ro' | 'el', PorTipo> = {
@@ -58,6 +60,7 @@ export const AVISOS_POR_TIPO_NUEVOS: Record<'vi' | 'th' | 'sv' | 'cs' | 'ro' | '
       'Sức khỏe của một ổ đĩa đã xấu đi',
       'Có phiên bản mới',
       'Một bản sao lưu đã thất bại',
+      'Có tin mới trên GitHub',
     ],
   ),
   th: mk('ดูรายละเอียดได้ในส่วนที่เกี่ยวข้อง', 'ตรวจสอบได้ในส่วนที่เกี่ยวข้อง', 'อัปเดตได้จากส่วนที่เกี่ยวข้อง', [
@@ -73,6 +76,7 @@ export const AVISOS_POR_TIPO_NUEVOS: Record<'vi' | 'th' | 'sv' | 'cs' | 'ro' | '
     'สุขภาพของดิสก์แย่ลง',
     'มีเวอร์ชันใหม่',
     'การสำรองข้อมูลล้มเหลว',
+    'มีข่าวใหม่บน GitHub',
   ]),
   sv: mk(
     'Detaljerna finns i motsvarande avsnitt.',
@@ -91,6 +95,7 @@ export const AVISOS_POR_TIPO_NUEVOS: Record<'vi' | 'th' | 'sv' | 'cs' | 'ro' | '
       'En disks hälsa har försämrats',
       'En ny version finns',
       'En säkerhetskopiering misslyckades',
+      'Nyheter på GitHub',
     ],
   ),
   cs: mk(
@@ -110,6 +115,7 @@ export const AVISOS_POR_TIPO_NUEVOS: Record<'vi' | 'th' | 'sv' | 'cs' | 'ro' | '
       'Stav disku se zhoršil',
       'Je dostupná nová verze',
       'Záloha se nezdařila',
+      'Novinky na GitHubu',
     ],
   ),
   ro: mk(
@@ -129,6 +135,7 @@ export const AVISOS_POR_TIPO_NUEVOS: Record<'vi' | 'th' | 'sv' | 'cs' | 'ro' | '
       'Starea unui disc s-a înrăutățit',
       'Este disponibilă o versiune nouă',
       'O copie de rezervă a eșuat',
+      'Noutăți pe GitHub',
     ],
   ),
   el: mk(
@@ -148,6 +155,7 @@ export const AVISOS_POR_TIPO_NUEVOS: Record<'vi' | 'th' | 'sv' | 'cs' | 'ro' | '
       'Η υγεία ενός δίσκου επιδεινώθηκε',
       'Υπάρχει νέα έκδοση',
       'Ένα αντίγραφο ασφαλείας απέτυχε',
+      'Νέα στο GitHub',
     ],
   ),
 };

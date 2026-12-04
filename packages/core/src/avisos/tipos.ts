@@ -14,5 +14,6 @@ export const TIPOS_AVISO = [
   'version-nueva',
   'salud-disco',
   'copia-seguridad',
+  'github',
 ] as const;
 export type TipoAviso = (typeof TIPOS_AVISO)[number];

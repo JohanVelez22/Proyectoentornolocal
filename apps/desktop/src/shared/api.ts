@@ -106,6 +106,18 @@ import type {
   Deteccion,
   DisponibilidadGit,
   EstadoGit,
+  GrafoRepositorio,
+  CambiosRepositorio,
+  CambioArchivo,
+  CommitResumen,
+  HallazgoPublicar,
+  DiffArchivo,
+  ZonaCambio,
+  PreviaTraer,
+  EstadoDispositivo,
+  AnalisisPublicacion,
+  ResultadoPublicar,
+  EstadoSondeoGithub,
   EntornoSistema,
   EstadoMcp,
   EstadoProcesoPublico,
@@ -628,6 +640,18 @@ export type {
   Deteccion,
   DisponibilidadGit,
   EstadoGit,
+  GrafoRepositorio,
+  CambiosRepositorio,
+  CambioArchivo,
+  CommitResumen,
+  HallazgoPublicar,
+  DiffArchivo,
+  ZonaCambio,
+  PreviaTraer,
+  EstadoDispositivo,
+  AnalisisPublicacion,
+  ResultadoPublicar,
+  EstadoSondeoGithub,
   EntornoSistema,
   EstadoMcp,
   EstadoProcesoPublico,
@@ -2302,8 +2326,19 @@ export interface ApiEntorno {
      */
     clonar(url: string, destino: string): Promise<void>;
     estado(sitioId: string): Promise<EstadoGit>;
-    /** Con cambios locales o ramas divergidas no toca nada y lo dice. */
-    traerCambios(sitioId: string): Promise<ResultadoTraer>;
+    /**
+     * Con cambios locales o ramas divergidas no toca nada y lo dice. Con `destino` (el hash de la
+     * vista previa) avanza exactamente hasta él, sin volver a traer. Nunca fuerza nada.
+     */
+    traerCambios(sitioId: string, destino?: string): Promise<ResultadoTraer>;
+    /** `git fetch` y commits entrantes, sin avanzar la rama (P5). */
+    previaTraer(sitioId: string): Promise<PreviaTraer>;
+    /** Diagrama de ramas: commits de todas las ramas, HEAD y upstream (solo lectura, P5). */
+    grafo(sitioId: string): Promise<GrafoRepositorio>;
+    /** Cambios preparados, sin preparar, sin seguir y en conflicto (solo lectura, P5). */
+    cambios(sitioId: string): Promise<CambiosRepositorio>;
+    /** Diff de un archivo de `cambios` (sin el contenido de archivos sensibles, P5). */
+    diff(sitioId: string, ruta: string, zona: ZonaCambio): Promise<DiffArchivo>;
     /**
      * Mensaje de commit propuesto por el proveedor a partir de lo preparado (`git diff
      * --cached` sin `.env*`, claves ni binarios). La clave la pone el proceso principal.
@@ -2432,7 +2467,35 @@ export interface ApiEntorno {
     /** Solo si hay un token guardado. */
     hayToken(): Promise<boolean>;
     instalarGh(): Promise<void>;
-    iniciarSesionGh(): Promise<void>;
+    /** Estado del inicio de sesión por dispositivo (código de un solo uso; nunca el token). */
+    estadoSesion(): Promise<EstadoDispositivo>;
+    /** `gh auth login --web` en segundo plano y sin consola; el código llega por `github:sesion`. */
+    iniciarSesion(): Promise<void>;
+    cancelarSesion(): Promise<void>;
+    /** `gh auth logout` de github.com. */
+    cerrarSesion(): Promise<void>;
+    /** Abre https://github.com/login/device (dirección fija) en el navegador. */
+    abrirDispositivo(): Promise<void>;
+    /** Qué se subiría y qué lo impide (no cambia nada). `gitignore`: el propuesto ya editado. */
+    analizarPublicacion(sitioId: string, gitignore?: string | null): Promise<AnalisisPublicacion>;
+    /** Crea el repositorio (privado por omisión) y hace un push normal; progreso: `github:publicar`. */
+    publicar(
+      sitioId: string,
+      opciones: {
+        nombre: string;
+        visibilidad: 'privado' | 'publico';
+        confirmarPublico?: boolean;
+        archivos: string[];
+        gitignore: string | null;
+      },
+    ): Promise<ResultadoPublicar>;
+    /** Avisos de actividad de GitHub (apagados por omisión). */
+    estadoAvisos(): Promise<EstadoSondeoGithub>;
+    configurarAvisos(activo: boolean): Promise<EstadoSondeoGithub>;
+    /** Abre en el navegador el enlace (validado: solo https://github.com) de un aviso de GitHub. */
+    abrirAviso(avisoId: string): Promise<void>;
+    /** «Marcar como leído» en GitHub (la única escritura) y en el centro de avisos. */
+    marcarAvisoLeido(avisoId: string): Promise<void>;
   };
   runtimes: {
     instalados(tipo: TipoRuntime): Promise<string[]>;
@@ -3971,7 +4034,21 @@ export const RUTAS_IPC = [
   'github.borrarToken',
   'github.hayToken',
   'github.instalarGh',
-  'github.iniciarSesionGh',
+  'github.estadoSesion',
+  'github.iniciarSesion',
+  'github.cancelarSesion',
+  'github.cerrarSesion',
+  'github.abrirDispositivo',
+  'github.analizarPublicacion',
+  'github.publicar',
+  'github.estadoAvisos',
+  'github.configurarAvisos',
+  'github.abrirAviso',
+  'github.marcarAvisoLeido',
+  'git.previaTraer',
+  'git.grafo',
+  'git.cambios',
+  'git.diff',
   'runtimes.instalados',
   'runtimes.proyecto',
   'procesos.iniciar',
@@ -4367,6 +4444,9 @@ export const EVENTOS_IPC = [
   'tarea:terminada',
   'pruebas:evento',
   'git:progreso',
+  'github:sesion',
+  'github:avisos',
+  'github:publicar',
   'proyectos:sugerencias',
   'metricas:muestra',
   'registro:lineas',

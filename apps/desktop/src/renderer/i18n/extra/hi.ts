@@ -1,4 +1,5 @@
 import type { TextosParciales } from '../es';
+import { githubHi } from '../github/hi';
 import { terminalRemotaHi } from '../terminalRemota/hi';
 import { piezasTerminalHi } from '../piezasTerminal/hi';
 import { instalacionesHi } from '../instalaciones/hi';
@@ -53,6 +54,7 @@ export const hiExtra: TextosParciales = {
     uacHuerfano: 'यदि Windows की अनुमति विंडो दिखे, तो आप उसे रद्द कर सकते हैं: अब वह कुछ नहीं करेगी।',
     codigos: {
       ...terminalRemotaHi.codigos,
+      ...githubHi.codigos,
       ...piezasTerminalHi.codigos,
       ...instalacionesHi.codigos,
       'contenedores.compose_proyecto_ajeno':
@@ -1474,6 +1476,7 @@ export const hiExtra: TextosParciales = {
       tipos: {
         'salud-disco': 'डिस्क की सेहत की सूचनाएँ',
         'copia-seguridad': 'बैकअप की सूचनाएँ',
+        github: githubHi.tipoAviso,
       },
     },
   },
@@ -6365,6 +6368,7 @@ export const hiExtra: TextosParciales = {
     integraciones: piezasTerminalHi.integraciones,
   },
   topologia: topologiaHi,
+  github: githubHi.ui,
   primerosPasos: {
     titulo: 'पहले कदम सहायक',
     pasoDe: (n: number, total: number) => `चरण ${n} / ${total}`,

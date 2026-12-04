@@ -1,4 +1,5 @@
 import type { TextosParciales } from '../es';
+import { githubId } from '../github/id';
 import { terminalRemotaId } from '../terminalRemota/id';
 import { piezasTerminalId } from '../piezasTerminal/id';
 import { instalacionesId } from '../instalaciones/id';
@@ -54,6 +55,7 @@ export const idExtra: TextosParciales = {
       'Jika muncul jendela izin Windows, Anda dapat membatalkannya: jendela itu tidak lagi melakukan apa pun.',
     codigos: {
       ...terminalRemotaId.codigos,
+      ...githubId.codigos,
       ...piezasTerminalId.codigos,
       ...instalacionesId.codigos,
       'contenedores.compose_proyecto_ajeno':
@@ -1558,6 +1560,7 @@ export const idExtra: TextosParciales = {
       tipos: {
         'salud-disco': 'Peringatan kesehatan disk',
         'copia-seguridad': 'Peringatan cadangan',
+        github: githubId.tipoAviso,
       },
     },
   },
@@ -6629,6 +6632,7 @@ export const idExtra: TextosParciales = {
     integraciones: piezasTerminalId.integraciones,
   },
   topologia: topologiaId,
+  github: githubId.ui,
   primerosPasos: {
     titulo: 'Asisten langkah pertama',
     pasoDe: (n: number, total: number) => `Langkah ${n} dari ${total}`,

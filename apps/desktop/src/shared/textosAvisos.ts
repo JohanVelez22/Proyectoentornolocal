@@ -28,6 +28,45 @@ function esUno(v: string | number | undefined): boolean {
   return String(v ?? '').trim() === '1';
 }
 
+/** `owner/name` de un aviso de GitHub; cualquier otra cosa se cambia por «GitHub». */
+function repoGh(v: string | number | undefined): string {
+  const t = String(v ?? '');
+  return /^[A-Za-z0-9._-]{1,100}\/[A-Za-z0-9._-]{1,100}$/.test(t) ? t : 'GitHub';
+}
+
+/** Título del PR o issue (de GitHub): una línea y como mucho 120 caracteres. */
+function tituloGh(v: string | number | undefined): string {
+  const t = String(v ?? '')
+    .replace(/[\r\n\t]+/g, ' ')
+    .trim();
+  return t.length > 120 ? `${t.slice(0, 119)}…` : t;
+}
+
+const cuerpoGh = (d: Datos): string => {
+  const t = tituloGh(d['titulo']);
+  return t ? `${repoGh(d['repo'])}: ${t}` : repoGh(d['repo']);
+};
+
+/**
+ * Avisos de GitHub (P5) por tipo de notificación: PR, issue, comentario o mención, revisión
+ * pedida, discusión y commit. El cuerpo es el repositorio y el título, iguales en todo idioma.
+ */
+function avisosGithub(
+  t: [string, string, string, string, string, string],
+): Record<string, Plantilla> {
+  const p =
+    (titulo: string): Plantilla =>
+    (d) => ({ titulo, cuerpo: cuerpoGh(d) });
+  return {
+    'avisos.github_pr': p(t[0]),
+    'avisos.github_issue': p(t[1]),
+    'avisos.github_comentario': p(t[2]),
+    'avisos.github_revision': p(t[3]),
+    'avisos.github_discusion': p(t[4]),
+    'avisos.github_commit': p(t[5]),
+  };
+}
+
 interface Diccionario {
   porCodigo: Record<string, Plantilla>;
   porTipo: Record<Aviso['tipo'], TextoAviso>;
@@ -35,6 +74,14 @@ interface Diccionario {
 
 const ES: Diccionario = {
   porCodigo: {
+    ...avisosGithub([
+      'Novedades en un pull request',
+      'Novedades en un issue',
+      'Nuevo comentario o mención',
+      'Le piden revisar un pull request',
+      'Novedades en una discusión',
+      'Novedades en un commit',
+    ]),
     'avisos.copia_fallida': (d) => ({
       titulo:
         d['origen'] === 'programada'
@@ -261,11 +308,23 @@ const ES: Diccionario = {
       titulo: 'Hay una versión nueva',
       cuerpo: 'Puede actualizar desde la sección correspondiente.',
     },
+    github: {
+      titulo: 'Novedades en GitHub',
+      cuerpo: 'Abra el aviso para verlo en GitHub.',
+    },
   },
 };
 
 const EN: Diccionario = {
   porCodigo: {
+    ...avisosGithub([
+      'News on a pull request',
+      'News on an issue',
+      'New comment or mention',
+      'Your review is requested on a pull request',
+      'News on a discussion',
+      'News on a commit',
+    ]),
     'avisos.copia_fallida': (d) => ({
       titulo: d['origen'] === 'programada' ? 'The scheduled backup failed' : 'The backup failed',
       cuerpo: 'Open Settings › Backups to see why and try again.',
@@ -479,11 +538,23 @@ const EN: Diccionario = {
       titulo: 'A new version is available',
       cuerpo: 'You can update from the matching section.',
     },
+    github: {
+      titulo: 'News on GitHub',
+      cuerpo: 'Open the alert to see it on GitHub.',
+    },
   },
 };
 
 const PT: Diccionario = {
   porCodigo: {
+    ...avisosGithub([
+      'Novidades em um pull request',
+      'Novidades em um issue',
+      'Novo comentário ou menção',
+      'Pediram a sua revisão de um pull request',
+      'Novidades em uma discussão',
+      'Novidades em um commit',
+    ]),
     'avisos.copia_fallida': (d) => ({
       titulo:
         d['origen'] === 'programada'
@@ -710,11 +781,23 @@ const PT: Diccionario = {
       titulo: 'Há uma nova versão',
       cuerpo: 'Pode atualizar na seção correspondente.',
     },
+    github: {
+      titulo: 'Novidades no GitHub',
+      cuerpo: 'Abra o aviso para vê-lo no GitHub.',
+    },
   },
 };
 
 const FR: Diccionario = {
   porCodigo: {
+    ...avisosGithub([
+      'Nouveautés sur une pull request',
+      'Nouveautés sur une issue',
+      'Nouveau commentaire ou mention',
+      'On vous demande de relire une pull request',
+      'Nouveautés sur une discussion',
+      'Nouveautés sur un commit',
+    ]),
     'avisos.copia_fallida': (d) => ({
       titulo:
         d['origen'] === 'programada'
@@ -942,11 +1025,23 @@ const FR: Diccionario = {
       titulo: 'Une nouvelle version est disponible',
       cuerpo: 'Vous pouvez mettre à jour depuis la section correspondante.',
     },
+    github: {
+      titulo: 'Nouveautés sur GitHub',
+      cuerpo: 'Ouvrez l’alerte pour la voir sur GitHub.',
+    },
   },
 };
 
 const DE: Diccionario = {
   porCodigo: {
+    ...avisosGithub([
+      'Neuigkeiten zu einem Pull Request',
+      'Neuigkeiten zu einem Issue',
+      'Neuer Kommentar oder neue Erwähnung',
+      'Ihr Review für einen Pull Request wird angefragt',
+      'Neuigkeiten zu einer Diskussion',
+      'Neuigkeiten zu einem Commit',
+    ]),
     'avisos.copia_fallida': (d) => ({
       titulo:
         d['origen'] === 'programada'
@@ -1175,11 +1270,23 @@ const DE: Diccionario = {
       titulo: 'Eine neue Version ist verfügbar',
       cuerpo: 'Sie können im entsprechenden Bereich aktualisieren.',
     },
+    github: {
+      titulo: 'Neuigkeiten auf GitHub',
+      cuerpo: 'Öffnen Sie den Hinweis, um ihn auf GitHub zu sehen.',
+    },
   },
 };
 
 const IT: Diccionario = {
   porCodigo: {
+    ...avisosGithub([
+      'Novità su una pull request',
+      'Novità su una issue',
+      'Nuovo commento o menzione',
+      'Le chiedono di rivedere una pull request',
+      'Novità su una discussione',
+      'Novità su un commit',
+    ]),
     'avisos.copia_fallida': (d) => ({
       titulo:
         d['origen'] === 'programada'
@@ -1404,11 +1511,23 @@ const IT: Diccionario = {
       titulo: 'Nuova versione disponibile',
       cuerpo: 'Può aggiornare dalla sezione corrispondente.',
     },
+    github: {
+      titulo: 'Novità su GitHub',
+      cuerpo: 'Apra l’avviso per vederlo su GitHub.',
+    },
   },
 };
 
 const RU: Diccionario = {
   porCodigo: {
+    ...avisosGithub([
+      'Новости по pull request',
+      'Новости по issue',
+      'Новый комментарий или упоминание',
+      'Вас просят проверить pull request',
+      'Новости по обсуждению',
+      'Новости по коммиту',
+    ]),
     'avisos.copia_fallida': (d) => ({
       titulo:
         d['origen'] === 'programada'
@@ -1630,11 +1749,23 @@ const RU: Diccionario = {
       titulo: 'Доступна новая версия',
       cuerpo: 'Обновить можно в соответствующем разделе.',
     },
+    github: {
+      titulo: 'Новости на GitHub',
+      cuerpo: 'Откройте уведомление, чтобы увидеть его на GitHub.',
+    },
   },
 };
 
 const ZH: Diccionario = {
   porCodigo: {
+    ...avisosGithub([
+      'Pull request 有新动态',
+      'Issue 有新动态',
+      '新评论或提及',
+      '有人请您审查 pull request',
+      '讨论有新动态',
+      'Commit 有新动态',
+    ]),
     'avisos.copia_fallida': (d) => ({
       titulo: d['origen'] === 'programada' ? '计划备份失败' : '备份失败',
       cuerpo: '请打开“设置 › 备份”查看原因并重试。',
@@ -1850,11 +1981,23 @@ const ZH: Diccionario = {
       titulo: '有新版本可用',
       cuerpo: '可在对应的部分进行更新。',
     },
+    github: {
+      titulo: 'GitHub 上有新动态',
+      cuerpo: '打开此提醒即可在 GitHub 上查看。',
+    },
   },
 };
 
 const JA: Diccionario = {
   porCodigo: {
+    ...avisosGithub([
+      'pull request の新着情報',
+      'issue の新着情報',
+      '新しいコメントまたはメンション',
+      'pull request のレビューが依頼されています',
+      'ディスカッションの新着情報',
+      'コミットの新着情報',
+    ]),
     'avisos.copia_fallida': (d) => ({
       titulo:
         d['origen'] === 'programada'
@@ -2076,11 +2219,23 @@ const JA: Diccionario = {
       titulo: '新しいバージョンがあります',
       cuerpo: '該当するセクションから更新できます。',
     },
+    github: {
+      titulo: 'GitHub の新着情報',
+      cuerpo: '通知を開くと GitHub で確認できます。',
+    },
   },
 };
 
 const KO: Diccionario = {
   porCodigo: {
+    ...avisosGithub([
+      'pull request 새 소식',
+      'issue 새 소식',
+      '새 댓글 또는 멘션',
+      'pull request 리뷰 요청이 있습니다',
+      '토론 새 소식',
+      '커밋 새 소식',
+    ]),
     'avisos.copia_fallida': (d) => ({
       titulo: d['origen'] === 'programada' ? '예약된 백업에 실패했습니다' : '백업에 실패했습니다',
       cuerpo: '설정 › 백업을 열어 원인을 확인하고 다시 시도하세요.',
@@ -2300,11 +2455,23 @@ const KO: Diccionario = {
       titulo: '새 버전이 있습니다',
       cuerpo: '해당 섹션에서 업데이트할 수 있습니다.',
     },
+    github: {
+      titulo: 'GitHub 새 소식',
+      cuerpo: '알림을 열면 GitHub에서 확인할 수 있습니다.',
+    },
   },
 };
 
 const HI: Diccionario = {
   porCodigo: {
+    ...avisosGithub([
+      'pull request पर नई जानकारी',
+      'issue पर नई जानकारी',
+      'नई टिप्पणी या उल्लेख',
+      'आपसे pull request की समीक्षा माँगी गई है',
+      'चर्चा पर नई जानकारी',
+      'कमिट पर नई जानकारी',
+    ]),
     'avisos.copia_fallida': (d) => ({
       titulo: d['origen'] === 'programada' ? 'निर्धारित बैकअप विफल रहा' : 'बैकअप विफल रहा',
       cuerpo: 'कारण देखने और फिर से कोशिश करने के लिए सेटिंग्स › बैकअप खोलें।',
@@ -2523,11 +2690,23 @@ const HI: Diccionario = {
       titulo: 'एक नया संस्करण उपलब्ध है',
       cuerpo: 'आप संबंधित अनुभाग से अपडेट कर सकते हैं।',
     },
+    github: {
+      titulo: 'GitHub पर नई जानकारी',
+      cuerpo: 'GitHub पर देखने के लिए सूचना खोलें।',
+    },
   },
 };
 
 const TR: Diccionario = {
   porCodigo: {
+    ...avisosGithub([
+      'Bir pull request’te gelişme var',
+      'Bir issue’da gelişme var',
+      'Yeni yorum veya bahsetme',
+      'Bir pull request için incelemeniz isteniyor',
+      'Bir tartışmada gelişme var',
+      'Bir commit’te gelişme var',
+    ]),
     'avisos.copia_fallida': (d) => ({
       titulo:
         d['origen'] === 'programada'
@@ -2750,11 +2929,23 @@ const TR: Diccionario = {
       titulo: 'Yeni bir sürüm mevcut',
       cuerpo: 'İlgili bölümden güncelleyebilirsiniz.',
     },
+    github: {
+      titulo: 'GitHub’da gelişmeler var',
+      cuerpo: 'GitHub’da görmek için bildirimi açın.',
+    },
   },
 };
 
 const ID: Diccionario = {
   porCodigo: {
+    ...avisosGithub([
+      'Kabar terbaru pada pull request',
+      'Kabar terbaru pada issue',
+      'Komentar atau sebutan baru',
+      'Tinjauan Anda diminta pada sebuah pull request',
+      'Kabar terbaru pada diskusi',
+      'Kabar terbaru pada commit',
+    ]),
     'avisos.copia_fallida': (d) => ({
       titulo: d['origen'] === 'programada' ? 'Pencadangan terjadwal gagal' : 'Pencadangan gagal',
       cuerpo: 'Buka Pengaturan › Cadangan untuk melihat penyebabnya dan coba lagi.',
@@ -2976,11 +3167,23 @@ const ID: Diccionario = {
       titulo: 'Tersedia versi baru',
       cuerpo: 'Anda dapat memperbarui dari bagian terkait.',
     },
+    github: {
+      titulo: 'Kabar terbaru di GitHub',
+      cuerpo: 'Buka pemberitahuan untuk melihatnya di GitHub.',
+    },
   },
 };
 
 const PL: Diccionario = {
   porCodigo: {
+    ...avisosGithub([
+      'Nowości w pull requeście',
+      'Nowości w issue',
+      'Nowy komentarz lub wzmianka',
+      'Poproszono o Twoją recenzję pull requestu',
+      'Nowości w dyskusji',
+      'Nowości w commicie',
+    ]),
     'avisos.copia_fallida': (d) => ({
       titulo:
         d['origen'] === 'programada'
@@ -3202,11 +3405,23 @@ const PL: Diccionario = {
       titulo: 'Dostępna jest nowa wersja',
       cuerpo: 'Aktualizację można wykonać w odpowiedniej sekcji.',
     },
+    github: {
+      titulo: 'Nowości w GitHub',
+      cuerpo: 'Otwórz powiadomienie, aby zobaczyć je w GitHub.',
+    },
   },
 };
 
 const NL: Diccionario = {
   porCodigo: {
+    ...avisosGithub([
+      'Nieuws over een pull request',
+      'Nieuws over een issue',
+      'Nieuwe opmerking of vermelding',
+      'Uw review wordt gevraagd voor een pull request',
+      'Nieuws over een discussie',
+      'Nieuws over een commit',
+    ]),
     'avisos.copia_fallida': (d) => ({
       titulo:
         d['origen'] === 'programada' ? 'De geplande back-up is mislukt' : 'De back-up is mislukt',
@@ -3431,11 +3646,23 @@ const NL: Diccionario = {
       titulo: 'Er is een nieuwe versie',
       cuerpo: 'U kunt bijwerken via het bijbehorende onderdeel.',
     },
+    github: {
+      titulo: 'Nieuws op GitHub',
+      cuerpo: 'Open de melding om deze op GitHub te zien.',
+    },
   },
 };
 
 const UK: Diccionario = {
   porCodigo: {
+    ...avisosGithub([
+      'Новини щодо pull request',
+      'Новини щодо issue',
+      'Новий коментар або згадка',
+      'Вас просять переглянути pull request',
+      'Новини щодо обговорення',
+      'Новини щодо коміту',
+    ]),
     'avisos.copia_fallida': (d) => ({
       titulo:
         d['origen'] === 'programada'
@@ -3656,6 +3883,10 @@ const UK: Diccionario = {
     'version-nueva': {
       titulo: 'Доступна нова версія',
       cuerpo: 'Оновити можна у відповідному розділі.',
+    },
+    github: {
+      titulo: 'Новини на GitHub',
+      cuerpo: 'Відкрийте сповіщення, щоб побачити його на GitHub.',
     },
   },
 };

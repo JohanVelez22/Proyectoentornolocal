@@ -4,6 +4,7 @@
  * Doctor et WolfCore Dev ne se traduisent pas. Vouvoiement à l’impératif, jamais de « tu ».
  */
 import type { Textos } from './es';
+import { githubFr } from './github/fr';
 import { terminalRemotaFr } from './terminalRemota/fr';
 import { piezasTerminalFr } from './piezasTerminal/fr';
 import { instalacionesFr } from './instalaciones/fr';
@@ -115,6 +116,7 @@ export const fr: Textos = {
     },
     codigos: {
       ...terminalRemotaFr.codigos,
+      ...githubFr.codigos,
       ...piezasTerminalFr.codigos,
       ...instalacionesFr.codigos,
       'sitios.servidor_web_invalido': 'Choisissez Nginx ou Apache.',
@@ -3037,6 +3039,7 @@ export const fr: Textos = {
         'contenedor-detenido': 'Un conteneur s’est arrêté',
         'salud-disco': 'Alertes de santé du disque',
         'copia-seguridad': 'Alertes de sauvegarde',
+        github: githubFr.tipoAviso,
         'version-nueva': 'Une nouvelle version d’un service installé est disponible',
       } as Record<string, string>,
       errorGuardar: 'Impossible d’enregistrer les avis',
@@ -12448,4 +12451,5 @@ export const fr: Textos = {
     preguntaDocumento: 'Résumez ce document.',
   },
   topologia: topologiaFr,
+  github: githubFr.ui,
 };

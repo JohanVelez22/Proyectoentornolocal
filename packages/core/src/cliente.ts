@@ -4,6 +4,7 @@
  * existen en una página, y la dejaba en blanco. Solo funciones y constantes puras.
  */
 export { fuenteFirmaDe } from './catalogo/huellas';
+export { PERMISOS_GH, URL_DISPOSITIVO_GITHUB } from './git/sesionGithub';
 export {
   ACUERDOS_WINGET_BUILDTOOLS,
   ACUERDOS_WINGET_GH,

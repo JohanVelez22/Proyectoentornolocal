@@ -501,6 +501,8 @@ describe('i18n', () => {
         'git/tipos.ts',
         // Laboratorio de práctica de Git (D50): sus ramas son las de git, no la palabra «rama» de la app.
         'git/laboratorio.ts',
+        // Lectura del repositorio del proyecto (P5): interpreta la salida de git (`# branch.head`).
+        'git/lectura.ts',
         'renderer/utilidades/conflictoGuiado.ts',
         'renderer/componentes/herramientas/LaboratorioGit.vue',
         // Simulador de Git (G1b): imprime los mensajes de git, que dicen «branch»; no es la palabra «rama» de la app.

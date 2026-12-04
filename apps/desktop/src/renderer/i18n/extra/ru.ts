@@ -1,4 +1,5 @@
 import type { TextosParciales } from '../es';
+import { githubRu } from '../github/ru';
 import { terminalRemotaRu } from '../terminalRemota/ru';
 import { piezasTerminalRu } from '../piezasTerminal/ru';
 import { instalacionesRu } from '../instalaciones/ru';
@@ -62,6 +63,7 @@ export const ruExtra: TextosParciales = {
       'Если появится окно разрешения Windows, вы можете его отменить: оно больше ничего не делает.',
     codigos: {
       ...terminalRemotaRu.codigos,
+      ...githubRu.codigos,
       ...piezasTerminalRu.codigos,
       ...instalacionesRu.codigos,
       'contenedores.compose_proyecto_ajeno':
@@ -1586,6 +1588,7 @@ export const ruExtra: TextosParciales = {
       tipos: {
         'salud-disco': 'Уведомления о состоянии диска',
         'copia-seguridad': 'Уведомления о резервных копиях',
+        github: githubRu.tipoAviso,
       },
     },
   },
@@ -6698,6 +6701,7 @@ export const ruExtra: TextosParciales = {
     integraciones: piezasTerminalRu.integraciones,
   },
   topologia: topologiaRu,
+  github: githubRu.ui,
   primerosPasos: {
     titulo: 'Мастер первых шагов',
     pasoDe: (n: number, total: number) => `Шаг ${n} из ${total}`,

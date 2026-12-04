@@ -1,4 +1,5 @@
 import type { TextosParciales } from '../es';
+import { githubTr } from '../github/tr';
 import { terminalRemotaTr } from '../terminalRemota/tr';
 import { piezasTerminalTr } from '../piezasTerminal/tr';
 import { instalacionesTr } from '../instalaciones/tr';
@@ -55,6 +56,7 @@ export const trExtra: TextosParciales = {
       'Bir Windows izin penceresi görünürse iptal edebilirsiniz: artık hiçbir şey yapmaz.',
     codigos: {
       ...terminalRemotaTr.codigos,
+      ...githubTr.codigos,
       ...piezasTerminalTr.codigos,
       ...instalacionesTr.codigos,
       'contenedores.compose_proyecto_ajeno':
@@ -1553,6 +1555,7 @@ export const trExtra: TextosParciales = {
       tipos: {
         'salud-disco': 'Disk sağlığı uyarıları',
         'copia-seguridad': 'Yedekleme uyarıları',
+        github: githubTr.tipoAviso,
       },
     },
   },
@@ -6598,6 +6601,7 @@ export const trExtra: TextosParciales = {
     integraciones: piezasTerminalTr.integraciones,
   },
   topologia: topologiaTr,
+  github: githubTr.ui,
   primerosPasos: {
     titulo: 'İlk adımlar sihirbazı',
     pasoDe: (n: number, total: number) => `Adım ${n} / ${total}`,

@@ -4,6 +4,7 @@ import { terminalRemotaEn } from './terminalRemota/en';
 import { piezasTerminalEn } from './piezasTerminal/en';
 import { instalacionesEn } from './instalaciones/en';
 import { topologiaEn } from './topologia/en';
+import { githubEn } from './github/en';
 
 const plural = (n: number, one: string, many: string): string => `${n} ${n === 1 ? one : many}`;
 
@@ -110,6 +111,7 @@ export const en: Textos = {
     },
     codigos: {
       ...terminalRemotaEn.codigos,
+      ...githubEn.codigos,
       ...piezasTerminalEn.codigos,
       ...instalacionesEn.codigos,
       'sitios.servidor_web_invalido': 'Choose Nginx or Apache.',
@@ -2905,6 +2907,7 @@ export const en: Textos = {
         'contenedor-detenido': 'A container stopped',
         'salud-disco': 'Disk health alerts',
         'copia-seguridad': 'Backup alerts',
+        github: githubEn.tipoAviso,
         'version-nueva': 'A new version of an installed service',
       } as Record<string, string>,
       errorGuardar: 'The notice settings could not be saved',
@@ -12088,4 +12091,5 @@ export const en: Textos = {
     preguntaDocumento: 'Summarize this document.',
   },
   topologia: topologiaEn,
+  github: githubEn.ui,
 };

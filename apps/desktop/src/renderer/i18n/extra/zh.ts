@@ -1,4 +1,5 @@
 import type { TextosParciales } from '../es';
+import { githubZh } from '../github/zh';
 import { terminalRemotaZh } from '../terminalRemota/zh';
 import { piezasTerminalZh } from '../piezasTerminal/zh';
 import { instalacionesZh } from '../instalaciones/zh';
@@ -51,6 +52,7 @@ export const zhExtra: TextosParciales = {
     uacHuerfano: '如果出现 Windows 权限窗口，您可以将其取消：它已不会再执行任何操作。',
     codigos: {
       ...terminalRemotaZh.codigos,
+      ...githubZh.codigos,
       ...piezasTerminalZh.codigos,
       ...instalacionesZh.codigos,
       'contenedores.compose_proyecto_ajeno':
@@ -1383,6 +1385,7 @@ export const zhExtra: TextosParciales = {
       tipos: {
         'salud-disco': '磁盘健康状况提醒',
         'copia-seguridad': '备份提醒',
+        github: githubZh.tipoAviso,
       },
     },
   },
@@ -6090,6 +6093,7 @@ export const zhExtra: TextosParciales = {
     integraciones: piezasTerminalZh.integraciones,
   },
   topologia: topologiaZh,
+  github: githubZh.ui,
   primerosPasos: {
     titulo: '新手引导',
     pasoDe: (n: number, total: number) => `第 ${n} 步，共 ${total} 步`,

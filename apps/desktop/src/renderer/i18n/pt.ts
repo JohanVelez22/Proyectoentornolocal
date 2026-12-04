@@ -4,6 +4,7 @@
  * Doctor e WolfCore Dev não se traduzem. Tratamento por "você" (imperativo), sem "tu".
  */
 import type { Textos } from './es';
+import { githubPt } from './github/pt';
 import { terminalRemotaPt } from './terminalRemota/pt';
 import { piezasTerminalPt } from './piezasTerminal/pt';
 import { instalacionesPt } from './instalaciones/pt';
@@ -114,6 +115,7 @@ export const pt: Textos = {
     },
     codigos: {
       ...terminalRemotaPt.codigos,
+      ...githubPt.codigos,
       ...piezasTerminalPt.codigos,
       ...instalacionesPt.codigos,
       'sitios.servidor_web_invalido': 'Escolha Nginx ou Apache.',
@@ -2932,6 +2934,7 @@ export const pt: Textos = {
         'contenedor-detenido': 'Um contêiner parou',
         'salud-disco': 'Avisos de saúde do disco',
         'copia-seguridad': 'Avisos de cópias de segurança',
+        github: githubPt.tipoAviso,
         'version-nueva': 'Há uma nova versão de um serviço instalado',
       } as Record<string, string>,
       errorGuardar: 'Não foi possível salvar os avisos',
@@ -12151,4 +12154,5 @@ export const pt: Textos = {
     preguntaDocumento: 'Resuma este documento.',
   },
   topologia: topologiaPt,
+  github: githubPt.ui,
 };
