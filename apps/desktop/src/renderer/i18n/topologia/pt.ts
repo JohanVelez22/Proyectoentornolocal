@@ -45,4 +45,15 @@ export const topologiaPt: TextosTopologia = {
   mostrar: 'Ver topologia',
   ocultar: 'Ocultar',
   seccionAyuda: 'O caminho deste projeto: servidor web, runtime e os serviços que usa.',
+  resumen: {
+    todos: 'Todos os serviços ligados',
+    algunos: (n: number, m: number) => `${n} de ${m} ligados`,
+    ninguno: 'Tudo desligado',
+  },
+  servicios: 'Serviços',
+  servidorActivo: 'Servidor web dos sites',
+  cambiarEnServicios: 'Alterar em Serviços',
+  proxyInverso: 'Proxy reverso',
+  verSitiosDe: (x: string) => `Ver os sites de ${x}`,
+  tambien: 'Também neste computador',
 };

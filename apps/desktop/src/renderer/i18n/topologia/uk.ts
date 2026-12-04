@@ -45,4 +45,15 @@ export const topologiaUk: TextosTopologia = {
   ocultar: 'Сховати',
   seccionAyuda:
     'Шлях цього проєкту: вебсервер, середовище виконання та сервіси, які він використовує.',
+  resumen: {
+    todos: 'Усі служби запущені',
+    algunos: (n: number, m: number) => `Запущено ${n} із ${m}`,
+    ninguno: 'Усе зупинено',
+  },
+  servicios: 'Служби',
+  servidorActivo: 'Вебсервер сайтів',
+  cambiarEnServicios: 'Змінити в «Службах»',
+  proxyInverso: 'Зворотний проксі',
+  verSitiosDe: (x: string) => `Показати сайти: ${x}`,
+  tambien: 'Також на цьому комп’ютері',
 };

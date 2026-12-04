@@ -44,4 +44,15 @@ export const topologiaJa: TextosTopologia = {
   mostrar: 'トポロジーを表示',
   ocultar: '非表示',
   seccionAyuda: 'このプロジェクトの経路：Web サーバー、ランタイム、使用するサービス。',
+  resumen: {
+    todos: 'すべてのサービスが稼働中',
+    algunos: (n: number, m: number) => `${m} 件中 ${n} 件が稼働中`,
+    ninguno: 'すべて停止中',
+  },
+  servicios: 'サービス',
+  servidorActivo: 'サイトのWebサーバー',
+  cambiarEnServicios: 'サービスで変更',
+  proxyInverso: 'リバースプロキシ',
+  verSitiosDe: (x: string) => `${x} のサイトを表示`,
+  tambien: 'このパソコンにあるその他のツール',
 };

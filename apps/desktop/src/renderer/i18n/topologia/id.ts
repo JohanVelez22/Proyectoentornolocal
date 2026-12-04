@@ -44,4 +44,15 @@ export const topologiaId: TextosTopologia = {
   mostrar: 'Lihat topologi',
   ocultar: 'Sembunyikan',
   seccionAyuda: 'Jalur proyek ini: server web, runtime, dan layanan yang dipakai.',
+  resumen: {
+    todos: 'Semua layanan berjalan',
+    algunos: (n: number, m: number) => `${n} dari ${m} berjalan`,
+    ninguno: 'Semuanya berhenti',
+  },
+  servicios: 'Layanan',
+  servidorActivo: 'Server web untuk situs',
+  cambiarEnServicios: 'Ubah di Layanan',
+  proxyInverso: 'Proksi balik',
+  verSitiosDe: (x: string) => `Tampilkan situs ${x}`,
+  tambien: 'Juga ada di komputer ini',
 };

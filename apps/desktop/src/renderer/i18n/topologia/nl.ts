@@ -44,4 +44,15 @@ export const topologiaNl: TextosTopologia = {
   mostrar: 'Topologie bekijken',
   ocultar: 'Verbergen',
   seccionAyuda: 'Het pad van dit project: webserver, runtime en de gebruikte services.',
+  resumen: {
+    todos: 'Alle services draaien',
+    algunos: (n: number, m: number) => `${n} van ${m} draaien`,
+    ninguno: 'Alles gestopt',
+  },
+  servicios: 'Services',
+  servidorActivo: 'Webserver van de sites',
+  cambiarEnServicios: 'Wijzigen in Services',
+  proxyInverso: 'Reverse proxy',
+  verSitiosDe: (x: string) => `Sites van ${x} tonen`,
+  tambien: 'Ook op deze computer',
 };

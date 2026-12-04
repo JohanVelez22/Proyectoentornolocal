@@ -44,4 +44,15 @@ export const topologiaHi: TextosTopologia = {
   mostrar: 'टोपोलॉजी देखें',
   ocultar: 'छिपाएँ',
   seccionAyuda: 'इस प्रोजेक्ट का रास्ता: वेब सर्वर, रनटाइम और इसकी सेवाएँ।',
+  resumen: {
+    todos: 'सभी सेवाएँ चालू हैं',
+    algunos: (n: number, m: number) => `${m} में से ${n} चालू हैं`,
+    ninguno: 'सब कुछ बंद है',
+  },
+  servicios: 'सेवाएँ',
+  servidorActivo: 'साइटों का वेब सर्वर',
+  cambiarEnServicios: 'सेवाओं में बदलें',
+  proxyInverso: 'रिवर्स प्रॉक्सी',
+  verSitiosDe: (x: string) => `${x} की साइटें दिखाएँ`,
+  tambien: 'इस कंप्यूटर पर भी',
 };

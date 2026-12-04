@@ -44,4 +44,15 @@ export const topologiaTr: TextosTopologia = {
   mostrar: 'Topolojiyi gör',
   ocultar: 'Gizle',
   seccionAyuda: 'Bu projenin yolu: web sunucusu, çalışma ortamı ve kullandığı hizmetler.',
+  resumen: {
+    todos: 'Tüm hizmetler çalışıyor',
+    algunos: (n: number, m: number) => `${m} hizmetten ${n} tanesi çalışıyor`,
+    ninguno: 'Her şey durdu',
+  },
+  servicios: 'Hizmetler',
+  servidorActivo: 'Sitelerin web sunucusu',
+  cambiarEnServicios: 'Hizmetler bölümünden değiştir',
+  proxyInverso: 'Ters proxy',
+  verSitiosDe: (x: string) => `${x} sitelerini göster`,
+  tambien: 'Bu bilgisayarda ayrıca',
 };
