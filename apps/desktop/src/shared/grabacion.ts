@@ -34,6 +34,8 @@ export interface FuenteGrabable {
   miniatura: Uint8Array;
   /** Solo en pantallas: el id de la pantalla (el mismo que usa el selector de área). */
   displayId?: string;
+  /** Solo en pantallas: es la principal de Windows. */
+  principal?: boolean;
 }
 
 /**

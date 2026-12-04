@@ -161,6 +161,19 @@ describe('iniciarPresentacion: orden de cierre y de mostrar la principal', () =>
     expect(m.eventos).toEqual(['cerrar-presentacion', 'mostrar-principal']);
   });
 
+  it('una carga lenta no corta la animación: al mostrarse la ventana el tope se arma de nuevo', () => {
+    const m = montar();
+    const topes = (): { activo: boolean }[] =>
+      m.pendientes.filter((t) => t.ms === TOPE_PRESENTACION_MS);
+    expect(topes().filter((t) => t.activo)).toHaveLength(1);
+    // La página tarda: llega «lista» mucho después de crearse. El tope de la creación se retira y
+    // empieza otro de 4 s desde ese momento.
+    m.lista();
+    expect(topes()).toHaveLength(2);
+    expect(topes()[0]!.activo).toBe(false);
+    expect(topes()[1]!.activo).toBe(true);
+  });
+
   it('un clic (saltar) termina la animación en el acto', () => {
     const m = montar();
     m.lista();
@@ -243,6 +256,9 @@ describe('ajuste «Animación de inicio» y prueba de humo', () => {
     expect(idx).toMatch(/iniciarPresentacion\(/);
     expect(idx).toMatch(/activada:\s*animacionInicio/);
     expect(idx).toMatch(/humo:\s*esModoHumo\(process\.argv\)/);
+    // «Efectos de animación» apagados en Windows: se respeta salvo que Ajustes pida animar igualmente.
+    expect(idx).toMatch(/!animacionesForzadas\s*&&\s*systemPreferences\.getAnimationSettings\(\)/);
+    expect(idx).toMatch(/forzada:\s*animacionesForzadas/);
     expect(idx).toMatch(/principalLista\(\)/);
     // La principal ya no se muestra sola: lo decide la presentación.
     const crear = idx.slice(

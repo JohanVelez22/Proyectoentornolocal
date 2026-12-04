@@ -85,6 +85,13 @@ function miniatura(src: DesktopCapturerSource): Uint8Array | null {
   return new Uint8Array(m.toPNG());
 }
 
+/**
+ * Una pantalla se ofrece SIEMPRE, aunque el sistema no dé su miniatura (escritorio remoto,
+ * AnyDesk, controladores raros): si se descartara, quien graba «la pantalla» se quedaría solo con
+ * la lista de ventanas y acabaría grabando una ventana. Sin miniatura, la lista muestra un hueco.
+ */
+const SIN_MINIATURA = new Uint8Array();
+
 export function crearDepsGrabacionElectron(o: OpcionesGrabacionElectron): DepsGrabacion & {
   /** Instala permisos, esquema y autorización en la sesión de las ventanas de la grabadora. */
   instalarSesion(): void;
@@ -221,9 +228,10 @@ export function crearDepsGrabacionElectron(o: OpcionesGrabacionElectron): DepsGr
       });
       const displays = screen.getAllDisplays();
       const lista: FuenteGrabable[] = [];
+      const idPrincipal = String(screen.getPrimaryDisplay().id);
       for (const s of pantallas) {
-        const png = miniatura(s);
-        if (!png || !s.id.startsWith('screen:')) continue;
+        if (!s.id.startsWith('screen:')) continue;
+        const png = miniatura(s) ?? SIN_MINIATURA;
         const d = displays.find((x) => String(x.id) === s.display_id);
         lista.push({
           id: s.id,
@@ -233,8 +241,11 @@ export function crearDepsGrabacionElectron(o: OpcionesGrabacionElectron): DepsGr
           alto: d ? Math.round(d.size.height * d.scaleFactor) : 1080,
           miniatura: png,
           ...(s.display_id ? { displayId: s.display_id } : {}),
+          ...(s.display_id === idPrincipal ? { principal: true } : {}),
         });
       }
+      // La principal primero: es la que se espera al pulsar «Grabar pantalla».
+      lista.sort((a, b) => Number(b.principal === true) - Number(a.principal === true));
       const principal = screen.getPrimaryDisplay();
       let n = 0;
       for (const s of ventanasSrc) {

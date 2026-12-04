@@ -560,11 +560,13 @@ if (errorCarpetaDatos !== null) {
     const n = nucleo;
     // El tema guardado se aplica antes de crear la ventana (sin destello del tema contrario).
     let animacionInicio = true;
+    let animacionesForzadas = false;
     try {
       const p = await n.preferenciasUi();
       aplicarTema(p.tema);
       idioma = p.idioma;
       animacionInicio = p.animacionInicio;
+      animacionesForzadas = p.animacionesForzadas;
     } catch {
       // sin preferencias legibles: tema del sistema y animación activada
     }
@@ -574,7 +576,10 @@ if (errorCarpetaDatos !== null) {
     const enBandeja = abrirEnBandejaPorArgs(process.argv) && !esModoHumo(process.argv);
     let reducida = false;
     try {
-      reducida = systemPreferences.getAnimationSettings().prefersReducedMotion;
+      // Windows con los «Efectos de animación» apagados (habitual en equipos nuevos y por escritorio
+      // remoto): se respeta, salvo que la persona haya pedido animar igualmente en Ajustes.
+      reducida =
+        !animacionesForzadas && systemPreferences.getAnimationSettings().prefersReducedMotion;
     } catch {
       // sin ese dato: animación completa
     }
@@ -584,7 +589,11 @@ if (errorCarpetaDatos !== null) {
       humo: esModoHumo(process.argv),
       reducida,
       crear: () =>
-        crearVentanaPresentacion({ carpetaRenderer: join(__dirname, '../renderer'), reducida }),
+        crearVentanaPresentacion({
+          carpetaRenderer: join(__dirname, '../renderer'),
+          reducida,
+          forzada: animacionesForzadas,
+        }),
       mostrarPrincipal: () => {
         if (!enBandeja && !v.isDestroyed()) v.show();
       },

@@ -15,6 +15,8 @@ import {
 export function crearVentanaPresentacion(o: {
   carpetaRenderer: string;
   reducida: boolean;
+  /** Animar completa aunque el sistema pida menos movimiento. */
+  forzada?: boolean;
 }): VentanaPresentacion {
   const v = new BrowserWindow(opcionesVentanaPresentacion());
   v.setMenuBarVisibility(false);
@@ -24,13 +26,17 @@ export function crearVentanaPresentacion(o: {
   // Sin ningún permiso en su sesión (solo de memoria).
   denegarPermisos(v.webContents.session);
 
-  const consulta = o.reducida ? { reducida: '1' } : undefined;
+  const consulta: Record<string, string> = {};
+  if (o.reducida) consulta['reducida'] = '1';
+  if (o.forzada) consulta['forzada'] = '1';
   const dev = process.env['ELECTRON_RENDERER_URL'];
-  if (dev) void v.loadURL(`${dev}/presentacion/index.html${o.reducida ? '?reducida=1' : ''}`);
-  else
+  if (dev) {
+    const q = new URLSearchParams(consulta).toString();
+    void v.loadURL(`${dev}/presentacion/index.html${q ? `?${q}` : ''}`);
+  } else
     void v.loadFile(
       join(o.carpetaRenderer, 'presentacion', 'index.html'),
-      consulta && { query: consulta },
+      Object.keys(consulta).length > 0 ? { query: consulta } : undefined,
     );
 
   return {
