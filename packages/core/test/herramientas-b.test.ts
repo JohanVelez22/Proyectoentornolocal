@@ -346,8 +346,21 @@ describe('HerramientasPuertos.finalizarProceso', () => {
       nombres: { 3100: ['node.exe'] },
       taskkill: { codigo: 1, stderr: 'ERROR: Acceso denegado.' },
     });
-    await expect(h.finalizarProceso(3100, 'node')).rejects.toThrow(
-      /No se pudo finalizar.*Acceso denegado/,
+    // P6b: el acceso denegado sale como error del catálogo; node no es un servidor de WolfCore Dev,
+    // así que no se ofrece elevar.
+    await expect(h.finalizarProceso(3100, 'node')).rejects.toMatchObject({
+      codigo: 'procesos.acceso_denegado',
+      message: expect.stringMatching(
+        /No se pudo finalizar node\.exe \(PID 3100\): acceso denegado/,
+      ),
+      datos: { pid: 3100, nombre: 'node.exe', elevable: 0 },
+    });
+    const otro = crear({
+      nombres: { 3100: ['node.exe'] },
+      taskkill: { codigo: 128, stderr: 'ERROR: no se encontró el proceso.' },
+    });
+    await expect(otro.h.finalizarProceso(3100, 'node')).rejects.toThrow(
+      /No se pudo finalizar.*no se encontró/,
     );
   });
 
