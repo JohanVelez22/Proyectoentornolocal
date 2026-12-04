@@ -44,4 +44,15 @@ export const topologiaPl: TextosTopologia = {
   mostrar: 'Pokaż topologię',
   ocultar: 'Ukryj',
   seccionAyuda: 'Ścieżka tego projektu: serwer WWW, środowisko uruchomieniowe i używane usługi.',
+  resumen: {
+    todos: 'Wszystkie usługi działają',
+    algunos: (n: number, m: number) => `Działa ${n} z ${m}`,
+    ninguno: 'Wszystko zatrzymane',
+  },
+  servicios: 'Usługi',
+  servidorActivo: 'Serwer WWW witryn',
+  cambiarEnServicios: 'Zmień w Usługach',
+  proxyInverso: 'Odwrotne proxy',
+  verSitiosDe: (x: string) => `Pokaż witryny: ${x}`,
+  tambien: 'Także na tym komputerze',
 };

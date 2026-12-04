@@ -47,6 +47,17 @@ export const topologiaEs = {
   mostrar: 'Ver topología',
   ocultar: 'Ocultar',
   seccionAyuda: 'El camino de este proyecto: servidor web, runtime y servicios que usa.',
+  resumen: {
+    todos: 'Todos los servicios encendidos',
+    algunos: (n: number, m: number) => `${n} de ${m} encendidos`,
+    ninguno: 'Todo apagado',
+  },
+  servicios: 'Servicios',
+  servidorActivo: 'Servidor web de los sitios',
+  cambiarEnServicios: 'Cambiar en Servicios',
+  proxyInverso: 'Proxy inverso',
+  verSitiosDe: (x: string) => `Ver los sitios de ${x}`,
+  tambien: 'También en este equipo',
 };
 
 export type TextosTopologia = typeof topologiaEs;

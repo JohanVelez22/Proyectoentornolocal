@@ -44,4 +44,15 @@ export const topologiaDe: TextosTopologia = {
   mostrar: 'Topologie anzeigen',
   ocultar: 'Ausblenden',
   seccionAyuda: 'Der Pfad dieses Projekts: Webserver, Laufzeit und die genutzten Dienste.',
+  resumen: {
+    todos: 'Alle Dienste laufen',
+    algunos: (n: number, m: number) => `${n} von ${m} laufen`,
+    ninguno: 'Alles gestoppt',
+  },
+  servicios: 'Dienste',
+  servidorActivo: 'Webserver der Websites',
+  cambiarEnServicios: 'In Dienste ändern',
+  proxyInverso: 'Reverse-Proxy',
+  verSitiosDe: (x: string) => `Websites von ${x} anzeigen`,
+  tambien: 'Auch auf diesem Computer',
 };

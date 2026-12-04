@@ -44,4 +44,15 @@ export const topologiaRu: TextosTopologia = {
   mostrar: 'Показать топологию',
   ocultar: 'Скрыть',
   seccionAyuda: 'Путь этого проекта: веб-сервер, среда выполнения и используемые сервисы.',
+  resumen: {
+    todos: 'Все службы запущены',
+    algunos: (n: number, m: number) => `Запущено ${n} из ${m}`,
+    ninguno: 'Всё остановлено',
+  },
+  servicios: 'Службы',
+  servidorActivo: 'Веб-сервер сайтов',
+  cambiarEnServicios: 'Изменить в «Службах»',
+  proxyInverso: 'Обратный прокси',
+  verSitiosDe: (x: string) => `Показать сайты: ${x}`,
+  tambien: 'Также на этом компьютере',
 };

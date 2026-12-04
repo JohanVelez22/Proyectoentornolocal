@@ -44,4 +44,15 @@ export const topologiaKo: TextosTopologia = {
   mostrar: '토폴로지 보기',
   ocultar: '숨기기',
   seccionAyuda: '이 프로젝트의 경로: 웹 서버, 런타임, 사용하는 서비스.',
+  resumen: {
+    todos: '모든 서비스 실행 중',
+    algunos: (n: number, m: number) => `${m}개 중 ${n}개 실행 중`,
+    ninguno: '모두 중지됨',
+  },
+  servicios: '서비스',
+  servidorActivo: '사이트의 웹 서버',
+  cambiarEnServicios: '서비스에서 변경',
+  proxyInverso: '리버스 프록시',
+  verSitiosDe: (x: string) => `${x}의 사이트 보기`,
+  tambien: '이 컴퓨터에 있는 다른 도구',
 };

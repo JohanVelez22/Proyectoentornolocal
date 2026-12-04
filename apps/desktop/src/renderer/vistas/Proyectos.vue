@@ -16,7 +16,7 @@ import AsistenteImportar from '../componentes/AsistenteImportar.vue';
 import AsistenteNuevoProyecto from '../componentes/AsistenteNuevoProyecto.vue';
 import AsistenteReceta from '../componentes/AsistenteReceta.vue';
 import AvisoHosts from '../componentes/AvisoHosts.vue';
-import DiagramaTopologia from '../componentes/DiagramaTopologia.vue';
+import DiagramaServicios from '../componentes/DiagramaServicios.vue';
 import FormSitio from '../componentes/FormSitio.vue';
 import RegistrosProyecto from '../componentes/RegistrosProyecto.vue';
 import SugerenciasProyectos from '../componentes/SugerenciasProyectos.vue';
@@ -284,7 +284,7 @@ onMounted(() => {
         </NRadioGroup>
       </div>
 
-      <DiagramaTopologia v-if="vista === 'diagrama'" @abrir-sitio="abrirDesdeDiagrama" />
+      <DiagramaServicios v-if="vista === 'diagrama'" @abrir-sitio="abrirDesdeDiagrama" />
     </template>
 
     <template v-if="sitios.lista.length && vista === 'tarjetas'">

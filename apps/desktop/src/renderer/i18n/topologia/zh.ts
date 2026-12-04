@@ -44,4 +44,15 @@ export const topologiaZh: TextosTopologia = {
   mostrar: '查看拓扑',
   ocultar: '隐藏',
   seccionAyuda: '此项目的路径：Web 服务器、运行时及其使用的服务。',
+  resumen: {
+    todos: '所有服务均已运行',
+    algunos: (n: number, m: number) => `${m} 个中有 ${n} 个已运行`,
+    ninguno: '全部已停止',
+  },
+  servicios: '服务',
+  servidorActivo: '站点的 Web 服务器',
+  cambiarEnServicios: '在“服务”中更改',
+  proxyInverso: '反向代理',
+  verSitiosDe: (x: string) => `显示 ${x} 的站点`,
+  tambien: '此电脑上的其他工具',
 };

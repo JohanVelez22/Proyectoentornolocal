@@ -23,6 +23,7 @@ type Tipo = keyof typeof ESCALA;
 const MIGRADOS: string[] = [
   // Vista «Diagrama» de Proyectos (ronda usuario): nace con los tokens.
   'componentes/DiagramaTopologia.vue',
+  'componentes/DiagramaServicios.vue',
   'componentes/SeccionTopologiaSitio.vue',
   // Terminal remota (SSH y Telnet, ronda usuario): nace con los tokens.
   'componentes/herramientas/TerminalRemota.vue',
