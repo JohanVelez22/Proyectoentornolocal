@@ -2271,7 +2271,7 @@ describe('IPC de la Etapa B', () => {
       await llamar('herramientas.finalizarProcesoElevado', 8276, 'php-cgi.exe', {
         creado: '134403994551408920',
         confirmado: 'true',
-        ruta: 'C:\otro\php-cgi.exe',
+        ruta: 'C:\\otro\\php-cgi.exe',
       });
       expect(f['finalizarProcesoElevado']).toHaveBeenLastCalledWith(8276, 'php-cgi.exe', {
         creado: '134403994551408920',

@@ -25,7 +25,6 @@ import { Eventos, type EventosNucleo } from '../src/eventos';
 
 const BIN = 'C:\\Datos\\WolfCore\\bin';
 const PHP = `${BIN}\\php\\8.4\\php-cgi.exe`;
-const NGINX = `${BIN}\\nginx\\1.27\\nginx.exe`;
 const AJENO = 'C:\\laragon\\bin\\php\\php-8.3\\php-cgi.exe';
 
 const info = (
