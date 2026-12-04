@@ -241,7 +241,7 @@ function medir(): void {
         `${(x2 - dx).toFixed(1)} ${y2.toFixed(1)}, ${x2.toFixed(1)} ${y2.toFixed(1)}`;
     } else {
       // Apilado: baja en vertical por la izquierda y entra de lado en cada fila.
-      const x1 = hub.left - base.left + 24;
+      const x1 = hub.left - base.left + 12;
       const y1 = hub.bottom - base.top;
       d =
         `M ${x1.toFixed(1)} ${y1.toFixed(1)} C ${x1.toFixed(1)} ${y2.toFixed(1)}, ` +
@@ -613,7 +613,7 @@ const colores = computed(() => ({
   position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
-  column-gap: var(--wc-esp-8);
+  column-gap: calc(var(--wc-esp-8) * 2);
   row-gap: var(--wc-esp-6);
   align-items: center;
   padding: var(--wc-esp-6);
