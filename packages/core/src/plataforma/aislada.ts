@@ -25,6 +25,7 @@ export const BLOQUEOS_AISLADO = [
   'saludDiscosAdmin',
   'limpiarEntradaRustup',
   'firefoxActivar',
+  'finalizarProcesoElevado',
 ] as const;
 
 /**
@@ -85,6 +86,11 @@ export function aislarPlataforma<T extends object>(
     perfilesFirefox: async (): Promise<[]> => {
       avisar('firefoxActivar');
       return [];
+    },
+    // Pediría un UAC real para finalizar un proceso: con datos de prueba nunca (P6b).
+    finalizarProcesoElevado: async (): Promise<'denegado'> => {
+      avisar('finalizarProcesoElevado');
+      return 'denegado';
     },
     limpiarEntradaRustup: async (): Promise<'ausente'> => {
       avisar('limpiarEntradaRustup');
