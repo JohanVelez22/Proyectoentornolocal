@@ -169,6 +169,9 @@ export const githubDe = {
         'Entfernen Sie die Markierung dieser Dateien (oder löschen Sie sie aus dem Projekt) und prüfen Sie erneut:',
       hallazgosHistorial:
         'Diese Dateien waren im Git-Verlauf: Auch wenn sie nicht mehr vorhanden sind, würden sie hochgeladen. Bereinigen Sie den Verlauf vor dem Veröffentlichen.',
+      omitidosTitulo: 'Aus Sicherheitsgründen nicht ausgewählt',
+      omitidosTexto:
+        'Diese Dateien scheinen sensible Daten zu enthalten und werden nicht hochgeladen. Prüfen Sie ihren Inhalt, bevor Sie sie auswählen.',
       motivos: {
         archivo_sensible: 'Datei mit Zugangsdaten oder Schlüsseln',
         clave_privada: 'privater Schlüssel',

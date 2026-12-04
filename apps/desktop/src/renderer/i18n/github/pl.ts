@@ -170,6 +170,9 @@ export const githubPl = {
       hallazgosTexto: 'Odznacz te pliki (lub usuń je z projektu) i sprawdź ponownie:',
       hallazgosHistorial:
         'Te pliki były w historii git: nawet jeśli już ich nie ma, zostałyby wysłane. Wyczyść historię przed publikacją.',
+      omitidosTitulo: 'Pozostawione niezaznaczone ze względów bezpieczeństwa',
+      omitidosTexto:
+        'Te pliki wyglądają na zawierające poufne dane i nie zostaną wysłane. Przed zaznaczeniem sprawdź ich zawartość.',
       motivos: {
         archivo_sensible: 'plik z poświadczeniami lub kluczami',
         clave_privada: 'klucz prywatny',

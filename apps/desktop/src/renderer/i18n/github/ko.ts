@@ -160,6 +160,9 @@ export const githubKo = {
       hallazgosTexto: '이 파일들의 선택을 해제하거나 프로젝트에서 삭제한 후 다시 확인해 주세요:',
       hallazgosHistorial:
         '이 파일들은 git 기록에 있었습니다. 지금은 없더라도 업로드됩니다. 게시하기 전에 기록에서 정리해 주세요.',
+      omitidosTitulo: '안전을 위해 선택하지 않았습니다',
+      omitidosTexto:
+        '이 파일들에는 민감한 데이터가 있는 것으로 보여 업로드되지 않습니다. 선택하기 전에 내용을 확인하세요.',
       motivos: {
         archivo_sensible: '자격 증명 또는 키가 포함된 파일',
         clave_privada: '개인 키',

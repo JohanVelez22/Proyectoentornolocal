@@ -163,6 +163,9 @@ export const githubPt = {
       hallazgosTexto: 'Desmarque estes arquivos (ou apague-os do projeto) e verifique novamente:',
       hallazgosHistorial:
         'Estes arquivos estiveram no histórico do git: mesmo que já não existam, seriam enviados. Limpe-os do histórico antes de publicar.',
+      omitidosTitulo: 'Deixados desmarcados por segurança',
+      omitidosTexto:
+        'Estes arquivos parecem conter dados sensíveis e não serão enviados. Revise o conteúdo antes de marcá-los.',
       motivos: {
         archivo_sensible: 'arquivo com credenciais ou chaves',
         clave_privada: 'chave privada',

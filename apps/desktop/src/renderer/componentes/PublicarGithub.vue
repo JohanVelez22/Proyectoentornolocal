@@ -110,6 +110,26 @@ const bloqueos = computed<HallazgoPublicar[]>(() =>
       h.motivo === 'historial' || !analisis.value?.seleccionable || seleccion.value.has(h.ruta),
   ),
 );
+/** Archivos sospechosos que quedaron sin marcar: no bloquean, pero se dice por qué. */
+const omitidos = computed<HallazgoPublicar[]>(() =>
+  analisis.value?.seleccionable
+    ? analisis.value.hallazgos.filter(
+        (h) => h.motivo !== 'historial' && !seleccion.value.has(h.ruta),
+      )
+    : [],
+);
+/** Alto del árbol: el de sus filas, con tope (con muchas filas, desplazamiento virtual). */
+const altoArbol = computed(() => {
+  let n = 0;
+  const contar = (l: TreeOption[]): void => {
+    for (const x of l) {
+      n++;
+      if (x.children) contar(x.children);
+    }
+  };
+  contar(arbol.value);
+  return `${Math.min(260, Math.max(1, n) * 30 + 12)}px`;
+});
 const bloqueoEstado = computed(() => {
   const a = analisis.value;
   if (!a || a.estado === 'listo') return null;
@@ -289,6 +309,21 @@ function abrir(): void {
             </ul>
           </NAlert>
 
+          <NAlert
+            v-if="omitidos.length"
+            type="warning"
+            :title="t.omitidosTitulo"
+            data-testid="omitidos"
+          >
+            <p class="nota">{{ t.omitidosTexto }}</p>
+            <ul class="hallazgos">
+              <li v-for="h in omitidos" :key="`${h.ruta}:${h.linea ?? 0}:${h.motivo}`">
+                <code>{{ h.ruta }}</code>
+                <span>{{ textoHallazgo(h) }}</span>
+              </li>
+            </ul>
+          </NAlert>
+
           <section
             v-if="analisis.gitignore.propuesto !== null && analisis.seleccionable"
             class="bloque-ignore"
@@ -339,7 +374,7 @@ function abrir(): void {
               :checked-keys="elegidos"
               :default-expand-all="analisis.archivos.length <= 200"
               virtual-scroll
-              :style="{ height: '260px' }"
+              :style="{ height: altoArbol }"
               data-testid="arbol-archivos"
               @update:checked-keys="
                 (k: Array<string | number>) =>

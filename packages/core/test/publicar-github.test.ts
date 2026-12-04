@@ -77,6 +77,8 @@ describe('reglas de «Publicar en GitHub» (P5)', () => {
     expect(lineas.lastIndexOf('.env')).toBeGreaterThan(lineas.indexOf('!.env'));
     expect(lineas.lastIndexOf('*.key')).toBeGreaterThan(lineas.indexOf('!*.key'));
     expect(asegurarGitignore(gitignorePropuesto()).split('.env\n').length).toBe(2);
+    // Sin líneas vacías al principio (el bloque obligatorio va al final).
+    expect(asegurarGitignore(gitignorePropuesto()).startsWith('#')).toBe(true);
     for (const l of ['node_modules/', 'vendor/', '*.bak'])
       expect(gitignorePropuesto()).toContain(l);
   });

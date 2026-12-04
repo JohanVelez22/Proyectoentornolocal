@@ -172,6 +172,9 @@ export const githubEs = {
         'Quite la marca de estos archivos (o bórrelos del proyecto) y vuelva a revisar:',
       hallazgosHistorial:
         'Estos archivos estuvieron en el historial de git: aunque ya no estén, se subirían. Límpielos del historial antes de publicar.',
+      omitidosTitulo: 'Se dejaron sin marcar por seguridad',
+      omitidosTexto:
+        'Estos archivos parecen tener datos sensibles y no se subirán. Revise su contenido antes de marcarlos.',
       motivos: {
         archivo_sensible: 'archivo con credenciales o claves',
         clave_privada: 'clave privada',

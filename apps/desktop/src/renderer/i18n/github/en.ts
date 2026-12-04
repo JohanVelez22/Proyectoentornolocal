@@ -163,6 +163,9 @@ export const githubEn = {
       hallazgosTexto: 'Uncheck these files (or delete them from the project) and check again:',
       hallazgosHistorial:
         'These files were in the git history: even if they are gone, they would be uploaded. Clean them from the history before publishing.',
+      omitidosTitulo: 'Left unchecked for safety',
+      omitidosTexto:
+        'These files seem to contain sensitive data and will not be uploaded. Review their content before checking them.',
       motivos: {
         archivo_sensible: 'file with credentials or keys',
         clave_privada: 'private key',

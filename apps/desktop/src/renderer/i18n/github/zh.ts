@@ -150,6 +150,8 @@ export const githubZh = {
       hallazgosTexto: '请取消勾选这些文件（或从项目中删除它们），然后重新检查：',
       hallazgosHistorial:
         '这些文件曾出现在 git 历史中：即使现在已不存在，也会被上传。请在发布前清理历史。',
+      omitidosTitulo: '出于安全考虑未勾选',
+      omitidosTexto: '这些文件似乎包含敏感数据，不会被上传。勾选前请检查其内容。',
       motivos: {
         archivo_sensible: '包含凭据或密钥的文件',
         clave_privada: '私钥',

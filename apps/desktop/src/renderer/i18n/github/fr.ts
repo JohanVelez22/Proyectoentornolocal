@@ -163,6 +163,9 @@ export const githubFr = {
       hallazgosTexto: 'Décochez ces fichiers (ou supprimez-les du projet) et vérifiez à nouveau :',
       hallazgosHistorial:
         'Ces fichiers ont figuré dans l’historique git : même s’ils n’existent plus, ils seraient envoyés. Nettoyez l’historique avant de publier.',
+      omitidosTitulo: 'Laissés décochés par sécurité',
+      omitidosTexto:
+        'Ces fichiers semblent contenir des données sensibles et ne seront pas envoyés. Vérifiez leur contenu avant de les cocher.',
       motivos: {
         archivo_sensible: 'fichier contenant des identifiants ou des clés',
         clave_privada: 'clé privée',

@@ -161,6 +161,9 @@ export const githubId = {
       hallazgosTexto: 'Hapus centang berkas ini (atau hapus dari proyek) lalu periksa lagi:',
       hallazgosHistorial:
         'Berkas ini pernah ada di riwayat git: meskipun sudah tidak ada, berkas tersebut tetap akan diunggah. Bersihkan riwayat sebelum mempublikasikan.',
+      omitidosTitulo: 'Dibiarkan tidak dicentang demi keamanan',
+      omitidosTexto:
+        'File ini tampaknya berisi data sensitif dan tidak akan diunggah. Periksa isinya sebelum mencentangnya.',
       motivos: {
         archivo_sensible: 'berkas berisi kredensial atau kunci',
         clave_privada: 'kunci privat',

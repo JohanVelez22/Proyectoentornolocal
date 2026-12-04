@@ -164,6 +164,9 @@ export const githubIt = {
       hallazgosTexto: 'Deselezioni questi file (o li elimini dal progetto) e verifichi di nuovo:',
       hallazgosHistorial:
         'Questi file erano nella cronologia di git: anche se non ci sono più, verrebbero caricati. Li rimuova dalla cronologia prima di pubblicare.',
+      omitidosTitulo: 'Lasciati deselezionati per sicurezza',
+      omitidosTexto:
+        'Questi file sembrano contenere dati sensibili e non verranno caricati. Ne controlli il contenuto prima di selezionarli.',
       motivos: {
         archivo_sensible: 'file con credenziali o chiavi',
         clave_privada: 'chiave privata',

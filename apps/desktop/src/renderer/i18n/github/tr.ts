@@ -160,6 +160,9 @@ export const githubTr = {
         'Bu dosyaların işaretini kaldırın (veya projeden silin) ve yeniden kontrol edin:',
       hallazgosHistorial:
         'Bu dosyalar git geçmişinde vardı: artık olmasalar bile yüklenirdi. Yayımlamadan önce geçmişi temizleyin.',
+      omitidosTitulo: 'Güvenlik için işaretlenmeden bırakıldı',
+      omitidosTexto:
+        'Bu dosyalar hassas veri içeriyor gibi görünüyor ve yüklenmeyecek. İşaretlemeden önce içeriklerini kontrol edin.',
       motivos: {
         archivo_sensible: 'kimlik bilgisi veya anahtar içeren dosya',
         clave_privada: 'özel anahtar',

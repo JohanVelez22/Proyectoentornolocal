@@ -111,6 +111,12 @@ const grupos = computed(() =>
 const mismo = (a: CambioArchivo, b: CambioArchivo): boolean =>
   a.ruta === b.ruta && a.zona === b.zona;
 
+/** Sin las líneas de cabecera de git (`diff --git`, `index`, `---`, `+++`): solo los tramos. */
+function sinCabecera(d: string): string {
+  const i = d.search(/^@@/m);
+  return i > 0 ? d.slice(i) : d;
+}
+
 async function verDiff(c: CambioArchivo): Promise<void> {
   elegido.value = c;
   diff.value = null;
@@ -262,7 +268,7 @@ async function verDiff(c: CambioArchivo): Promise<void> {
                 t.sensible
               }}</NAlert>
               <p v-else-if="diff.binario" class="vacio">{{ t.binario }}</p>
-              <VistaDiff v-else :diff="diff.diff" />
+              <VistaDiff v-else :diff="sinCabecera(diff.diff)" />
               <p v-if="diff.truncado" class="nota">{{ t.diffTruncado }}</p>
             </template>
           </div>
@@ -435,12 +441,12 @@ async function verDiff(c: CambioArchivo): Promise<void> {
   fill: var(--acento);
 }
 .c1 {
-  stroke: var(--texto-enlace);
-  fill: var(--texto-enlace);
-}
-.c2 {
   stroke: var(--texto-ok);
   fill: var(--texto-ok);
+}
+.c2 {
+  stroke: var(--texto-enlace);
+  fill: var(--texto-enlace);
 }
 .c3 {
   stroke: var(--texto-aviso);

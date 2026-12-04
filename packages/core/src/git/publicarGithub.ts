@@ -145,6 +145,7 @@ export function asegurarGitignore(texto: string): string {
     .split('\n')
     .filter((l) => !obligatorias.has(l.trim()));
   while (propias.length && propias[propias.length - 1]!.trim() === '') propias.pop();
+  while (propias.length && propias[0]!.trim() === '') propias.shift();
   return [
     ...propias,
     ...(propias.length ? [''] : []),

@@ -167,6 +167,9 @@ export const githubNl = {
         'Haal het vinkje bij deze bestanden weg (of verwijder ze uit het project) en controleer opnieuw:',
       hallazgosHistorial:
         'Deze bestanden stonden in de git-geschiedenis: ook al bestaan ze niet meer, ze zouden worden geüpload. Maak de geschiedenis schoon voordat u publiceert.',
+      omitidosTitulo: 'Om veiligheidsredenen niet aangevinkt',
+      omitidosTexto:
+        'Deze bestanden lijken gevoelige gegevens te bevatten en worden niet geüpload. Controleer de inhoud voordat u ze aanvinkt.',
       motivos: {
         archivo_sensible: 'bestand met inloggegevens of sleutels',
         clave_privada: 'privésleutel',

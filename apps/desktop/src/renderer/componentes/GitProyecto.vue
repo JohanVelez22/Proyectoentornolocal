@@ -259,6 +259,13 @@ function abrirRemoto(): void {
                   : ta.sinRama
           }}
         </NAlert>
+        <ol v-if="previa.estado !== 'avance' && previa.entrantes.length" class="entrantes">
+          <li v-for="c in previa.entrantes" :key="c.id">
+            <code>{{ c.corto }}</code>
+            <span class="asunto">{{ c.asunto }}</span>
+            <span class="dato">{{ c.autor }}</span>
+          </li>
+        </ol>
         <p class="nota">{{ ta.nota }}</p>
       </template>
       <template #footer>
@@ -393,7 +400,7 @@ function abrirRemoto(): void {
   padding: 12px 0;
 }
 .entrantes {
-  margin: 0 0 8px;
+  margin: var(--wc-esp-2) 0;
   padding: 0;
   list-style: none;
   max-height: 40vh;
