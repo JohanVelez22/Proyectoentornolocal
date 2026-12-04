@@ -612,6 +612,48 @@ Queda por hacer:
   - SFTP y reenvío de puertos en SSH.
   - Plantilla de serial en OCR.
 
+### 4.2f Ronda del usuario del 3 de diciembre (tras el instalador 97594153)
+
+La lista completa de pedidos y requisitos de QA está en `C:\Proyectos\instaladores\PLAN-ronda-3-dic.md`.
+
+**Hecho y fusionado** (CI en verde en los 6 trabajos tras cada fusión):
+
+| Fusión | Paquete |
+|---|---|
+| `47b3eb64` | P1: los «Ir a…» caen en el elemento exacto y lo resaltan (`utilidades/foco.ts`; se vuelve a centrar si el desplazamiento se queda corto). |
+| `6480be16` | P2: instalaciones con un botón (PowerShell 7 con MSI verificado, Git, LM Studio, agentes CLI y GUI, OmniRoute); puerto y arranque de LM Studio y OmniRoute (`Config.servicios.localesIa`). |
+| `dbf9b8db` | P3a: explorador de modelos de Ollama (catálogo incluido de 232 familias, `scripts/actualizar-catalogo-ollama.mjs`) y de LM Studio (Hugging Face), guías de IA en la nube y `.wc-tarjeta-tema`. |
+| `4e1c2763` | Revisión de diseño: 96 botones igualados (`botones-misma-fila.test.ts`), `.wc-rejilla-tarjetas`, contraste de los temas claros. |
+| `625e207e` | P3b: documentos en el Chat y en Zen-Pas (conversor aislado, límites zip/XXE, confirmación antes de la nube). |
+| `7d285198` | P4: sección Arranque (login item, `--en-bandeja`), puertos de Nginx y Apache, PHP con autoIniciar, exportar la Ayuda a PDF y a Word (`docx` 9.15.4), icono de la bandeja por estado, logos con 4,5:1. |
+| `2b7a0dde` | P5: Git y GitHub (diagrama y diff, «Traer cambios» solo con avance rápido, sesión por código sin terminal, «Publicar en GitHub» con escaneo de secretos, avisos de GitHub). |
+| `ff0cb9f5` | P6a: grabador (pantallas sin miniatura), editor de capturas (selección, mover, pincel libre), descomprimir 7z/RAR/tar con el tar.exe de Windows, Características de Windows por explorer.exe, animaciones forzables, avisos sin repetir. |
+| `60fa25b6` | P6b: procesos de una sesión anterior (inspección por QueryFullProcessImageNameW, «Finalizar con permisos de administrador» comprobando ruta y hora, readopción segura, `runAfterFinish` sin elevar comprobado). |
+
+**Sueltos:** el Lobo se encoge en vez de salirse, Telegram en el índice de Ajustes con resaltado, desplegables con búsqueda, `unidadesWin.ts` con .NET (aprobado por el usuario), Lista ↔ comas (coma seguida y puntos), cambio de tema sin desfase.
+
+**Pendiente, en este orden** (detalle y requisitos de QA en el PLAN):
+1. P7: editor de PDF (anotar, firma visual, páginas) y editor de código a lo Notepad++ («Guardar como» con extensión).
+2. P8: diagrama de Proyectos animado.
+3. P9: Telegram con pantalla propia, eventos con id, PIN (scrypt) y recuperación por correo.
+4. P10: Agenda (calendario, recordatorios, notas, .ics) y Reloj (cronómetro, temporizador, alarmas).
+5. QA general, incluida la revisión visual pendiente de P3b, P4 y P5.
+6. Instalador.
+7. Etapa 8: el USUARIO instala y luego Claude prueba la app como usuario final.
+
+**Por verificar con el usuario:**
+- la bandeja real;
+- el .docx en Word;
+- el arranque con el equipo instalado;
+- el inicio de sesión real con GitHub y publicar;
+- grabar la pantalla real;
+- un RAR real;
+- el botón de Características de Windows;
+- el UAC de finalizar un proceso elevado;
+- `lms get` con LM Studio real.
+
+**Pruebas que fallan a veces por carga:** `php-pestana-consulta-dom` (con margen de 60 s) y `compartir.test.ts`. Pasan al repetirlas solas.
+
 ### 4.3 Etapa E (multiplataforma, al final)
 
 Aplazada por decisión del usuario (2026-11-26). El desglose está en el plan de etapas:
