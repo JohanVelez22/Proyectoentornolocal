@@ -289,6 +289,7 @@ export const PARAMETROS_ERROR = {
   // descomprimir (G2h)
   'herramientas.descomprimir_invalido': [],
   'herramientas.descomprimir_necesita_7zip': [],
+  'herramientas.descomprimir_formato': ['formato'],
   'herramientas.descomprimir_sin_confirmar': [],
   'herramientas.descomprimir_peligroso': ['nombre'],
   'herramientas.descomprimir_cifrado': [],

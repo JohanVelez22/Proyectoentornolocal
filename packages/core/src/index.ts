@@ -414,6 +414,8 @@ export * from './herramientas/infoArchivo';
 export * from './herramientas/pdf';
 export * from './herramientas/zip';
 export * from './herramientas/descomprimir';
+export * from './herramientas/descomprimirTar';
+export * from './herramientas/descomprimirArchivos';
 export * from './herramientas/analisisUrl';
 export * from './herramientas/areaJuego';
 export * from './herramientas/fragmentoJuego';

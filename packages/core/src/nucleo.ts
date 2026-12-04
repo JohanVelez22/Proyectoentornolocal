@@ -639,12 +639,14 @@ import type { ResultadoTranscripcion } from './herramientas/transcripcion';
 import type { ResultadoVoz } from './herramientas/vozSherpa';
 import { guardarSalidaLocal } from './herramientas/guardarSalidaLocal';
 import {
-  extraerArchivo,
-  listarArchivo,
   type LimitesDescomprimir,
   type ListaArchivo,
   type ResultadoDescompresion,
 } from './herramientas/descomprimir';
+import {
+  extraerArchivoComprimido,
+  listarArchivoComprimido,
+} from './herramientas/descomprimirArchivos';
 import {
   CONVERSIONES,
   conversionesDisponibles,
@@ -6676,7 +6678,7 @@ export class Nucleo {
     destino: string | null,
     limites?: Partial<LimitesDescomprimir>,
   ): Promise<ListaArchivo> {
-    return listarArchivo(archivo, { destino, ...(limites ? { limites } : {}) });
+    return listarArchivoComprimido(archivo, { destino, ...(limites ? { limites } : {}) });
   }
 
   private descompresionEnCurso: AbortController | null = null;
@@ -6701,7 +6703,7 @@ export class Nucleo {
     // primero y el último (`actual` vacío) siempre salen.
     let ultimoAviso = 0;
     try {
-      return await extraerArchivo({
+      return await extraerArchivoComprimido({
         ...o,
         senal: ctl.signal,
         alProgreso: (p) => {
