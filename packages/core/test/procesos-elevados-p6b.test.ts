@@ -191,87 +191,98 @@ function crear(o: {
   return { h, llamadas, inspecciones, elevados, infos, mato };
 }
 
-describe('HerramientasPuertos: de quién es un servidor que ocupa un puerto (P6b)', () => {
-  it('marca el origen: elevado de WolfCore, de esta cuenta, de otro programa y sin ruta', async () => {
-    const { h, inspecciones } = crear({
-      infos: [
-        info(8276, PHP, 'elevado'),
-        info(8300, PHP, 'usuario'),
-        info(8400, AJENO, 'usuario'),
-        info(8500, null, 'desconocido'),
-      ],
-      anteriores: [{ pid: 8276, ruta: PHP.toUpperCase(), creado: '1382760' }],
-    });
-    const lista = await h.puertosEnUso();
-    const de = (pid: number) => lista.find((p) => p.pid === pid);
-    expect(de(8276)?.origen).toEqual({
-      deWolfcore: true,
-      privilegio: 'elevado',
-      deSesionAnterior: true,
-    });
-    expect(de(8300)?.origen).toEqual({
-      deWolfcore: true,
-      privilegio: 'usuario',
-      deSesionAnterior: false,
-    });
-    expect(de(8400)?.origen).toMatchObject({ deWolfcore: false });
-    expect(de(8500)?.origen).toMatchObject({ deWolfcore: null, privilegio: 'desconocido' });
-    // node no es un servidor de WolfCore Dev: ni se inspecciona.
-    expect(de(8600)?.origen).toBeUndefined();
-    expect(inspecciones.flat()).not.toContain(8600);
-    // Ninguna ruta sale hacia la interfaz.
-    expect(JSON.stringify(lista)).not.toContain('php-cgi.exe\\');
-    expect(JSON.stringify(lista)).not.toContain(BIN.replace(/\\/g, '\\\\'));
-  });
+/**
+ * Rutas de Windows (`C:\…`): la inspección de procesos y el cierre elevado solo existen en Windows,
+ * y en Linux y macOS el módulo `path` no entiende esas rutas. Estos grupos corren solo en Windows.
+ */
+const enWindows = process.platform === 'win32';
 
-  it('reutiliza la inspección mientras la hora de creación no cambie', async () => {
-    const { h, inspecciones } = crear({ infos: [info(8276, PHP, 'elevado')] });
-    await h.puertosEnUso();
-    await h.puertosEnUso();
-    expect(inspecciones.filter((l) => l.includes(8276))).toHaveLength(1);
-  });
+describe.runIf(enWindows)(
+  'HerramientasPuertos: de quién es un servidor que ocupa un puerto (P6b)',
+  () => {
+    it('marca el origen: elevado de WolfCore, de esta cuenta, de otro programa y sin ruta', async () => {
+      const { h, inspecciones } = crear({
+        infos: [
+          info(8276, PHP, 'elevado'),
+          info(8300, PHP, 'usuario'),
+          info(8400, AJENO, 'usuario'),
+          info(8500, null, 'desconocido'),
+        ],
+        anteriores: [{ pid: 8276, ruta: PHP.toUpperCase(), creado: '1382760' }],
+      });
+      const lista = await h.puertosEnUso();
+      const de = (pid: number) => lista.find((p) => p.pid === pid);
+      expect(de(8276)?.origen).toEqual({
+        deWolfcore: true,
+        privilegio: 'elevado',
+        deSesionAnterior: true,
+      });
+      expect(de(8300)?.origen).toEqual({
+        deWolfcore: true,
+        privilegio: 'usuario',
+        deSesionAnterior: false,
+      });
+      expect(de(8400)?.origen).toMatchObject({ deWolfcore: false });
+      expect(de(8500)?.origen).toMatchObject({ deWolfcore: null, privilegio: 'desconocido' });
+      // node no es un servidor de WolfCore Dev: ni se inspecciona.
+      expect(de(8600)?.origen).toBeUndefined();
+      expect(inspecciones.flat()).not.toContain(8600);
+      // Ninguna ruta sale hacia la interfaz.
+      expect(JSON.stringify(lista)).not.toContain('php-cgi.exe\\');
+      expect(JSON.stringify(lista)).not.toContain(BIN.replace(/\\/g, '\\\\'));
+    });
 
-  it('acceso denegado de un php-cgi de WolfCore elevado: error claro y elevable', async () => {
-    const { h } = crear({ infos: [info(8276, PHP, 'elevado')] });
-    await expect(h.finalizarProceso(8276, 'php-cgi', { creado: '1382760' })).rejects.toMatchObject({
-      codigo: 'procesos.acceso_denegado',
-      datos: { pid: 8276, nombre: 'php-cgi.exe', elevable: 1 },
+    it('reutiliza la inspección mientras la hora de creación no cambie', async () => {
+      const { h, inspecciones } = crear({ infos: [info(8276, PHP, 'elevado')] });
+      await h.puertosEnUso();
+      await h.puertosEnUso();
+      expect(inspecciones.filter((l) => l.includes(8276))).toHaveLength(1);
     });
-  });
 
-  it('acceso denegado sin ofrecer elevar: de otro programa, sin ruta o sin la acción', async () => {
-    const ajeno = crear({ infos: [info(8400, AJENO, 'elevado')] });
-    await expect(ajeno.h.finalizarProceso(8400, 'php-cgi')).rejects.toMatchObject({
-      datos: { elevable: 0 },
+    it('acceso denegado de un php-cgi de WolfCore elevado: error claro y elevable', async () => {
+      const { h } = crear({ infos: [info(8276, PHP, 'elevado')] });
+      await expect(
+        h.finalizarProceso(8276, 'php-cgi', { creado: '1382760' }),
+      ).rejects.toMatchObject({
+        codigo: 'procesos.acceso_denegado',
+        datos: { pid: 8276, nombre: 'php-cgi.exe', elevable: 1 },
+      });
     });
-    const sinRuta = crear({ infos: [info(8500, null, 'desconocido')] });
-    await expect(sinRuta.h.finalizarProceso(8500, 'nginx')).rejects.toMatchObject({
-      codigo: 'procesos.acceso_denegado',
-      datos: { elevable: 0 },
-    });
-    const sinAccion = crear({ infos: [info(8276, PHP, 'elevado')], sinElevar: true });
-    await expect(sinAccion.h.finalizarProceso(8276, 'php-cgi')).rejects.toMatchObject({
-      datos: { elevable: 0 },
-    });
-    // Un ejecutable con otro nombre dentro de bin/ no vale por ser «de WolfCore».
-    const disfrazado = crear({ infos: [info(8276, `${BIN}\\nginx\\nginx.exe`, 'elevado')] });
-    await expect(disfrazado.h.finalizarProceso(8276, 'php-cgi')).rejects.toMatchObject({
-      datos: { elevable: 0 },
-    });
-  });
 
-  it('el acceso denegado lo dice la inspección aunque taskkill hable otro idioma', async () => {
-    const { h } = crear({
-      infos: [info(8276, PHP, 'elevado')],
-      taskkill: { codigo: 1, stderr: 'FEHLER: Der Vorgang ist nicht zulässig.' },
+    it('acceso denegado sin ofrecer elevar: de otro programa, sin ruta o sin la acción', async () => {
+      const ajeno = crear({ infos: [info(8400, AJENO, 'elevado')] });
+      await expect(ajeno.h.finalizarProceso(8400, 'php-cgi')).rejects.toMatchObject({
+        datos: { elevable: 0 },
+      });
+      const sinRuta = crear({ infos: [info(8500, null, 'desconocido')] });
+      await expect(sinRuta.h.finalizarProceso(8500, 'nginx')).rejects.toMatchObject({
+        codigo: 'procesos.acceso_denegado',
+        datos: { elevable: 0 },
+      });
+      const sinAccion = crear({ infos: [info(8276, PHP, 'elevado')], sinElevar: true });
+      await expect(sinAccion.h.finalizarProceso(8276, 'php-cgi')).rejects.toMatchObject({
+        datos: { elevable: 0 },
+      });
+      // Un ejecutable con otro nombre dentro de bin/ no vale por ser «de WolfCore».
+      const disfrazado = crear({ infos: [info(8276, `${BIN}\\nginx\\nginx.exe`, 'elevado')] });
+      await expect(disfrazado.h.finalizarProceso(8276, 'php-cgi')).rejects.toMatchObject({
+        datos: { elevable: 0 },
+      });
     });
-    await expect(h.finalizarProceso(8276, 'php-cgi')).rejects.toMatchObject({
-      codigo: 'procesos.acceso_denegado',
-    });
-  });
-});
 
-describe('HerramientasPuertos.finalizarProcesoElevado (P6b)', () => {
+    it('el acceso denegado lo dice la inspección aunque taskkill hable otro idioma', async () => {
+      const { h } = crear({
+        infos: [info(8276, PHP, 'elevado')],
+        taskkill: { codigo: 1, stderr: 'FEHLER: Der Vorgang ist nicht zulässig.' },
+      });
+      await expect(h.finalizarProceso(8276, 'php-cgi')).rejects.toMatchObject({
+        codigo: 'procesos.acceso_denegado',
+      });
+    });
+  },
+);
+
+describe.runIf(enWindows)('HerramientasPuertos.finalizarProcesoElevado (P6b)', () => {
   const ok = { creado: '1382760', confirmado: true };
 
   it('identifica por PID, ruta y hora antes del UAC y solo le pasa esos tres datos', async () => {
