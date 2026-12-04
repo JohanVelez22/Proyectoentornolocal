@@ -183,7 +183,19 @@ describe('punto de restauración y reinicio en Windows', () => {
 });
 
 describe('Características de Windows', () => {
-  it('abre optionalfeatures.exe de System32 por ruta absoluta, sin argumentos y sin elevar', async () => {
+  const crearPlataforma = (
+    existe: (r: string) => boolean,
+    lanzar: (cmd: string, args: string[]) => Promise<void>,
+    extra: { arquitectura?: string; entorno?: NodeJS.ProcessEnv } = {},
+  ): PlataformaWindows =>
+    new PlataformaWindows(undefined, undefined, {
+      entorno: extra.entorno ?? ENTORNO,
+      existeRuta: existe,
+      lanzarGui: lanzar,
+      ...(extra.arquitectura ? { arquitectura: extra.arquitectura } : {}),
+    });
+
+  it('abre OptionalFeatures.exe con el Explorador (no directo: pide administrador) y sin elevar', async () => {
     const lanzados: { cmd: string; args: string[] }[] = [];
     const llamadas: unknown[] = [];
     const p = new PlataformaWindows(
@@ -200,27 +212,55 @@ describe('Características de Windows', () => {
     );
     expect(await p.abrirCaracteristicasWindows()).toBe(true);
     expect(lanzados).toEqual([
-      { cmd: String.raw`C:\Windows\System32\optionalfeatures.exe`, args: [] },
+      {
+        cmd: String.raw`C:\Windows\explorer.exe`,
+        args: [String.raw`C:\Windows\System32\OptionalFeatures.exe`],
+      },
     ]);
     expect(llamadas).toEqual([]);
   });
 
-  it('si no existe o no se puede lanzar, false y sin lanzar nada', async () => {
+  it('si el programa clásico no está, abre Configuración › Características opcionales', async () => {
+    const lanzados: { cmd: string; args: string[] }[] = [];
+    const p = crearPlataforma(
+      () => false,
+      async (cmd, args) => void lanzados.push({ cmd, args }),
+    );
+    expect(await p.abrirCaracteristicasWindows()).toBe(true);
+    expect(lanzados).toEqual([
+      { cmd: String.raw`C:\Windows\explorer.exe`, args: ['ms-settings:optionalfeatures'] },
+    ]);
+  });
+
+  it('si una vía falla prueba la siguiente hasta el Panel de control, y false si ninguna sirve', async () => {
     const lanzados: string[] = [];
-    const sin = new PlataformaWindows(undefined, undefined, {
-      entorno: ENTORNO,
-      existeRuta: () => false,
-      lanzarGui: async (cmd) => void lanzados.push(cmd),
-    });
-    expect(await sin.abrirCaracteristicasWindows()).toBe(false);
-    expect(lanzados).toEqual([]);
-    const falla = new PlataformaWindows(undefined, undefined, {
-      entorno: ENTORNO,
-      existeRuta: () => true,
-      lanzarGui: async () => {
+    const p = crearPlataforma(
+      () => true,
+      async (cmd, args) => {
+        lanzados.push([cmd, ...args].join(' '));
+        if (cmd.toLowerCase().endsWith('explorer.exe')) throw new Error('no');
+      },
+    );
+    expect(await p.abrirCaracteristicasWindows()).toBe(true);
+    expect(lanzados.at(-1)).toBe(String.raw`C:\Windows\System32\control.exe appwiz.cpl`);
+    expect(lanzados).toHaveLength(3);
+    const ninguna = crearPlataforma(
+      () => true,
+      async () => {
         throw new Error('no');
       },
-    });
-    expect(await falla.abrirCaracteristicasWindows()).toBe(false);
+    );
+    expect(await ninguna.abrirCaracteristicasWindows()).toBe(false);
+  });
+
+  it('desde un proceso de 32 bits en Windows de 64 usa Sysnative', async () => {
+    const lanzados: string[][] = [];
+    const p = crearPlataforma(
+      () => true,
+      async (cmd, args) => void lanzados.push([cmd, ...args]),
+      { arquitectura: 'ia32', entorno: { ...ENTORNO, PROCESSOR_ARCHITEW6432: 'AMD64' } },
+    );
+    expect(await p.abrirCaracteristicasWindows()).toBe(true);
+    expect(lanzados[0]![1]).toBe(String.raw`C:\Windows\Sysnative\OptionalFeatures.exe`);
   });
 });

@@ -590,6 +590,11 @@ export const PreferenciasUiSchema = z
      */
     animacionInicio: z.boolean().default(true).catch(true),
     /**
+     * Mostrar la animación de inicio completa aunque Windows tenga apagados los «Efectos de
+     * animación» (Accesibilidad). Apagado por omisión: se respeta lo que pide el sistema.
+     */
+    animacionesForzadas: z.boolean().default(false).catch(false),
+    /**
      * Efecto de cristal (G1b): fondo con degradado suave y superficies translúcidas. Activado por
      * defecto; la interfaz lo desactiva sola si el equipo pide menos transparencia.
      */
@@ -615,6 +620,7 @@ export const CambiosPreferenciasUiSchema = z.strictObject({
   avisoCostoAgentes: z.boolean().optional(),
   seccionesAvanzadas: z.boolean().optional(),
   animacionInicio: z.boolean().optional(),
+  animacionesForzadas: z.boolean().optional(),
   efectoCristal: z.boolean().optional(),
   versionesAntiguas: z.boolean().optional(),
 });

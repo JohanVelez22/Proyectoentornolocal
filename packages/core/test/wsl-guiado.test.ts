@@ -35,6 +35,13 @@ describe('requisitos de WSL', () => {
       virtualizacion: 'si',
       reinicioPendiente: 'no',
     });
+    // Hyper-V y la plataforma del hipervisor solo salen si la consulta los trajo (en Home no existe Hyper-V).
+    expect(interpretarRequisitos('vmp=si\nhv=desconocido\nhvp=no\n')).toMatchObject({
+      maquinaVirtual: 'si',
+      hyperV: 'desconocido',
+      plataformaHipervisor: 'no',
+    });
+    expect(interpretarRequisitos('vmp=si\n')).not.toHaveProperty('hyperV');
     expect(interpretarRequisitos('vmp=quizas\nzzz=si\n')).toEqual({
       maquinaVirtual: 'desconocido',
       subsistema: 'desconocido',

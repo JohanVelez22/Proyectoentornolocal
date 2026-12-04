@@ -93,6 +93,7 @@ describe('Almacen', () => {
       avisoCostoAgentes: false,
       seccionesAvanzadas: false,
       animacionInicio: true,
+      animacionesForzadas: false,
       efectoCristal: true,
       versionesAntiguas: false,
     });
