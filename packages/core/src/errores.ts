@@ -207,6 +207,16 @@ export const PARAMETROS_ERROR = {
   'herramientas.dominio_invalido': [],
   'herramientas.fuera_de_la_ca': ['dominio'],
   'herramientas.demasiados_dominios': ['maximo'],
+  // Procesos que la app no puede finalizar (P6b): elevados, de otra cuenta o protegidos
+  /** `elevable` es 1 si se puede ofrecer «Finalizar con permisos de administrador», 0 si no. */
+  'procesos.acceso_denegado': ['pid', 'nombre', 'elevable'],
+  'procesos.no_elevable': ['pid', 'nombre'],
+  'procesos.sin_confirmar': [],
+  'procesos.elevado_cancelado': [],
+  'procesos.elevado_tiempo': [],
+  'procesos.elevado_cambio': ['pid'],
+  'procesos.elevado_fallo': ['pid', 'nombre'],
+  'procesos.elevado_no_disponible': [],
   // imágenes, ZIP y PDF (D33)
   'herramientas.imagen_tipo': [],
   'herramientas.imagen_grande': ['maximo'],

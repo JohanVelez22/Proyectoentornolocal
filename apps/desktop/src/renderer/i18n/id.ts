@@ -277,6 +277,20 @@ export const id: TextosParciales = {
       'herramientas.proceso_propio':
         'WolfCore Dev maupun proses yang memulainya tidak dapat dihentikan.',
       'herramientas.proceso_inexistente': 'Proses {pid} sudah tidak ada.',
+      'procesos.acceso_denegado':
+        'Tidak dapat mengakhiri {nombre} (PID {pid}): akses ditolak. Proses ini dibuka dengan izin administrator atau dengan akun lain.',
+      'procesos.no_elevable':
+        '{nombre} (PID {pid}) bukan server WolfCore Dev: opsi mengakhirinya dengan izin administrator tidak ditawarkan.',
+      'procesos.sin_confirmar': 'Konfirmasi untuk mengakhiri proses belum ada.',
+      'procesos.elevado_cancelado': 'Izin administrator dibatalkan; tidak ada yang diakhiri.',
+      'procesos.elevado_tiempo':
+        'Tidak ada yang menerima izin administrator tepat waktu; tidak ada yang diakhiri.',
+      'procesos.elevado_cambio':
+        'Proses {pid} berubah sejak ditampilkan; tidak ada yang diakhiri. Muat ulang daftarnya.',
+      'procesos.elevado_fallo':
+        'Tidak dapat mengakhiri {nombre} (PID {pid}) bahkan dengan izin administrator. Mulai ulang komputer untuk membebaskannya.',
+      'procesos.elevado_no_disponible':
+        'Mengakhiri dengan izin administrator tidak tersedia di sini.',
       'herramientas.sin_editor':
         'Tidak ditemukan editor kode. Pasang satu (VS Code, Cursor, PhpStorm, Sublime Text…).',
       'herramientas.editor_no_instalado':
@@ -3300,8 +3314,27 @@ export const id: TextosParciales = {
         `Port ${puerto} milik ${servicio} digunakan oleh program lain: ${programa} (PID ${pid}).`,
       ramAlta: (porcentaje: number) =>
         `Memori perangkat mencapai ${porcentaje}%. Matikan yang tidak digunakan agar semuanya lebih responsif.`,
-      huerfano: (pid: number, puertos: number[]) =>
-        `Ada php-cgi yang bukan milik WolfCore Dev (PID ${pid}) yang mendengarkan di ${puertos.join(', ')}: tersisa dari sesi sebelumnya.`,
+      huerfanoSinOrigen: (pid: number, puertos: number[]) =>
+        `Ada php-cgi (PID ${pid}) yang bukan dari sesi ini sedang mendengarkan di ${puertos.join(', ')}; tidak dapat diketahui program mana pemiliknya.`,
+      huerfanoAnterior: (nombre: string, pid: number, puertos: number[]) =>
+        `${nombre} (PID ${pid}) berasal dari sesi WolfCore Dev sebelumnya dan masih mendengarkan di ${puertos.join(', ')}.`,
+      huerfanoAdmin: (nombre: string, pid: number, puertos: number[]) =>
+        `Proses dari sesi WolfCore Dev sebelumnya, dibuka dengan izin administrator: ${nombre} (PID ${pid}) mendengarkan di ${puertos.join(', ')}.`,
+      huerfanoOtraCuenta: (nombre: string, pid: number, puertos: number[]) =>
+        `Proses dari sesi WolfCore Dev sebelumnya, dibuka dengan akun Windows lain: ${nombre} (PID ${pid}) mendengarkan di ${puertos.join(', ')}.`,
+      huerfanoAjeno: (nombre: string, pid: number, puertos: number[]) =>
+        `${nombre} (PID ${pid}) milik program lain dan mendengarkan di ${puertos.join(', ')}.`,
+      ocupado: (servicio: string, puerto: number) =>
+        `Port ${puerto} untuk ${servicio} sedang digunakan.`,
+      denegadoTitulo: 'Akses ditolak',
+      denegadoTexto: (nombre: string, pid: number) =>
+        `WolfCore Dev tidak dapat mengakhiri ${nombre} (PID ${pid}) dengan izin normalnya: proses ini dibuka dengan izin administrator atau dengan akun Windows lain.`,
+      denegadoAdmin:
+        'Ini adalah server WolfCore Dev, jadi Anda dapat mengakhirinya dengan izin administrator: Windows akan meminta konfirmasi Anda, dan hanya proses itu yang ditutup setelah diperiksa ulang bahwa prosesnya sama.',
+      denegadoAlternativas:
+        'Anda juga dapat memulai ulang komputer, atau membuka Task Manager sebagai administrator, masuk ke Detail, lalu mengakhiri PID tersebut.',
+      finalizarAdmin: 'Akhiri dengan izin administrator',
+      finalizadoAdmin: (nombre: string) => `${nombre} diakhiri dengan izin administrator`,
       finalizar: 'Akhiri proses',
       finalizarTitulo: 'Akhiri proses ini?',
       finalizarTexto: (nombre: string, pid: number) =>

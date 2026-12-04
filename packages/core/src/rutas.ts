@@ -345,6 +345,13 @@ export class Rutas {
   estado(): string {
     return path.join(this.base, 'run', 'estado.json');
   }
+  /**
+   * Procesos de una sesión anterior que no se readoptaron por correr elevados o con otra cuenta
+   * (P6b): run/procesos-anteriores.json, con el mismo formato que estado.json.
+   */
+  procesosAnteriores(): string {
+    return path.join(this.base, 'run', 'procesos-anteriores.json');
+  }
   /** Índice ya interpretado del catálogo en vivo de un servicio: run/catalogo/<servicio>.json. */
   cacheCatalogo(servicio: string): string {
     if (!/^[a-z][a-z0-9-]{0,39}$/.test(servicio)) {

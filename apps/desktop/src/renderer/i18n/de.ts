@@ -295,6 +295,21 @@ export const de: TextosParciales = {
       'herramientas.proceso_propio':
         'WolfCore Dev und der Prozess, der es gestartet hat, können nicht beendet werden.',
       'herramientas.proceso_inexistente': 'Der Prozess {pid} existiert nicht mehr.',
+      'procesos.acceso_denegado':
+        '{nombre} (PID {pid}) konnte nicht beendet werden: Zugriff verweigert. Der Prozess wurde mit Administratorrechten oder mit einem anderen Konto geöffnet.',
+      'procesos.no_elevable':
+        '{nombre} (PID {pid}) ist kein Server von WolfCore Dev: Das Beenden mit Administratorrechten wird nicht angeboten.',
+      'procesos.sin_confirmar': 'Die Bestätigung zum Beenden des Prozesses fehlt.',
+      'procesos.elevado_cancelado':
+        'Die Administratorberechtigung wurde abgebrochen; nichts wurde beendet.',
+      'procesos.elevado_tiempo':
+        'Niemand hat die Administratorberechtigung rechtzeitig bestätigt; nichts wurde beendet.',
+      'procesos.elevado_cambio':
+        'Der Prozess {pid} hat sich seit dem Auflisten geändert; nichts wurde beendet. Aktualisieren Sie die Liste.',
+      'procesos.elevado_fallo':
+        '{nombre} (PID {pid}) konnte auch mit Administratorrechten nicht beendet werden. Starten Sie den Computer neu, um ihn freizugeben.',
+      'procesos.elevado_no_disponible':
+        'Beenden mit Administratorrechten ist hier nicht verfügbar.',
       'herramientas.sin_editor':
         'Es wurde kein Code-Editor gefunden. Installieren Sie einen (VS Code, Cursor, PhpStorm, Sublime Text…).',
       'herramientas.editor_no_instalado':
@@ -3390,8 +3405,26 @@ export const de: TextosParciales = {
         `Port ${puerto} von ${servicio} wird von einem anderen Programm genutzt: ${programa} (PID ${pid}).`,
       ramAlta: (porcentaje: number) =>
         `Der Arbeitsspeicher ist zu ${porcentaje} % ausgelastet. Stoppen Sie Ungenutztes für bessere Leistung.`,
-      huerfano: (pid: number, puertos: number[]) =>
-        `Ein fremder php-cgi-Prozess (PID ${pid}) lauscht auf ${puertos.join(', ')}: Überbleibsel einer früheren Sitzung.`,
+      huerfanoSinOrigen: (pid: number, puertos: number[]) =>
+        `Ein php-cgi (PID ${pid}), der nicht aus dieser Sitzung stammt, lauscht auf ${puertos.join(', ')}; zu welchem Programm er gehört, ließ sich nicht feststellen.`,
+      huerfanoAnterior: (nombre: string, pid: number, puertos: number[]) =>
+        `${nombre} (PID ${pid}) stammt aus einer früheren Sitzung von WolfCore Dev und lauscht weiterhin auf ${puertos.join(', ')}.`,
+      huerfanoAdmin: (nombre: string, pid: number, puertos: number[]) =>
+        `Prozess aus einer früheren Sitzung von WolfCore Dev, mit Administratorrechten geöffnet: ${nombre} (PID ${pid}) lauscht auf ${puertos.join(', ')}.`,
+      huerfanoOtraCuenta: (nombre: string, pid: number, puertos: number[]) =>
+        `Prozess aus einer früheren Sitzung von WolfCore Dev, mit einem anderen Windows-Konto geöffnet: ${nombre} (PID ${pid}) lauscht auf ${puertos.join(', ')}.`,
+      huerfanoAjeno: (nombre: string, pid: number, puertos: number[]) =>
+        `${nombre} (PID ${pid}) gehört zu einem anderen Programm und lauscht auf ${puertos.join(', ')}.`,
+      ocupado: (servicio: string, puerto: number) => `Port ${puerto} von ${servicio} ist belegt.`,
+      denegadoTitulo: 'Zugriff verweigert',
+      denegadoTexto: (nombre: string, pid: number) =>
+        `WolfCore Dev kann ${nombre} (PID ${pid}) mit seinen normalen Rechten nicht beenden: Der Prozess wurde mit Administratorrechten oder mit einem anderen Windows-Konto geöffnet.`,
+      denegadoAdmin:
+        'Es ist ein Server von WolfCore Dev, daher können Sie ihn mit Administratorrechten beenden: Windows bittet Sie um Bestätigung, und nur dieser Prozess wird geschlossen, nachdem erneut geprüft wurde, dass es derselbe ist.',
+      denegadoAlternativas:
+        'Sie können auch den Computer neu starten oder den Task-Manager als Administrator öffnen, zu „Details“ wechseln und diese PID beenden.',
+      finalizarAdmin: 'Mit Administratorrechten beenden',
+      finalizadoAdmin: (nombre: string) => `${nombre} mit Administratorrechten beendet`,
       finalizar: 'Prozess beenden',
       finalizarTitulo: 'Diesen Prozess beenden?',
       finalizarTexto: (nombre: string, pid: number) =>

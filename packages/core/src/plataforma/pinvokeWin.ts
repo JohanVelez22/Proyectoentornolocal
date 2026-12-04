@@ -66,6 +66,31 @@ export const FIRMAS = {
     },
     { nombre: 'EmptyWorkingSet', dll: 'psapi.dll', retorno: 'bool', parametros: ['ptr'] },
   ],
+  /**
+   * Ruta y hora de creación de un proceso por su handle limitado (P6b): sin elevar para saber si
+   * es de WolfCore Dev, y elevado para volver a comprobarlo justo antes de finalizarlo.
+   */
+  inspeccion: [
+    {
+      nombre: 'OpenProcess',
+      dll: 'kernel32.dll',
+      retorno: 'ptr',
+      parametros: ['u32', 'bool', 'i32'],
+    },
+    { nombre: 'CloseHandle', dll: 'kernel32.dll', retorno: 'bool', parametros: ['ptr'] },
+    {
+      nombre: 'QueryFullProcessImageNameW',
+      dll: 'kernel32.dll',
+      retorno: 'bool',
+      parametros: ['ptr', 'u32', 'sb', 'ref-i32'],
+    },
+    {
+      nombre: 'GetProcessTimes',
+      dll: 'kernel32.dll',
+      retorno: 'bool',
+      parametros: ['ptr', 'ref-i64', 'ref-i64', 'ref-i64', 'ref-i64'],
+    },
+  ],
   /** Purga ELEVADA de la lista de espera y de la caché de archivos. */
   purga: [
     {

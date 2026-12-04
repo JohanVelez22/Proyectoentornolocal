@@ -466,8 +466,10 @@ import { Registros, type FuenteRegistro } from './monitor/registros';
 import {
   HerramientasPuertos,
   type OpcionesFinalizar,
+  type OpcionesFinalizarElevado,
   type PuertoEnUso,
 } from './herramientas/puertos';
+import type { ObjetivoFinalizarElevado } from './plataforma/inspeccionProcesosWin';
 import { limpiarBom, type ResultadoBom } from './herramientas/bom';
 import { guardarImagen, leerImagen, type ImagenLeida } from './herramientas/imagenes';
 import {
@@ -1853,6 +1855,18 @@ export class Nucleo {
           .filter((p): p is number => p !== null),
       ...(o.pidApp !== undefined ? { pidApp: o.pidApp } : {}),
       ...(o.pidPadre !== undefined ? { pidPadre: o.pidPadre } : {}),
+      // P6b: de dónde es un servidor que ocupa un puerto (ruta en `bin/`, permisos, sesión
+      // anterior) y «Finalizar con permisos de administrador» tras un acceso denegado.
+      ...(plat.inspeccionarProcesos
+        ? { inspeccionar: (pids: number[]) => plat.inspeccionarProcesos!(pids) }
+        : {}),
+      ...(plat.finalizarProcesoElevado
+        ? {
+            finalizarElevado: (x: ObjetivoFinalizarElevado) => plat.finalizarProcesoElevado!(x),
+          }
+        : {}),
+      carpetaBin: path.join(rutas.base, 'bin'),
+      anteriores: () => supervisor.procesosAnteriores(),
     });
     procesos = new ProcesosProyecto({
       guardiaPhp,
@@ -6605,6 +6619,18 @@ export class Nucleo {
     o: OpcionesFinalizar = {},
   ): Promise<{ pid: number; nombre: string }> {
     return this.puertos.finalizarProceso(pid, confirmacion, o);
+  }
+
+  /**
+   * Finaliza con permiso de administrador (UAC) un servidor de WolfCore Dev que la app no puede
+   * cerrar (acceso denegado). Exige `confirmado === true`; ver `HerramientasPuertos`.
+   */
+  finalizarProcesoElevado(
+    pid: number,
+    confirmacion: string,
+    o: OpcionesFinalizarElevado,
+  ): Promise<{ pid: number; nombre: string }> {
+    return this.puertos.finalizarProcesoElevado(pid, confirmacion, o);
   }
 
   /** Quita el BOM de UTF-8 (con copia .bak-bom); `rutas` vienen de un diálogo. */

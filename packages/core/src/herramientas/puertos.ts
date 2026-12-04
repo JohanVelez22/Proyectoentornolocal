@@ -8,6 +8,57 @@ export { interpretarTablaProcesos, type ProcesoTabla } from '../plataforma/proce
 import { hijosPorPadre, ProcesosWindows, type ProcesoTabla } from '../plataforma/procesosWin';
 import type { Ejecutor } from '../plataforma/tipos';
 import { ejecutorPorDefecto, PlataformaWindows } from '../plataforma/win';
+import { nombreArchivoDeRuta, rutaDentroDe } from '../plataforma/sistema';
+import type {
+  InfoProceso,
+  ObjetivoFinalizarElevado,
+  PrivilegioProceso,
+  ResultadoFinalizarElevado,
+} from '../plataforma/inspeccionProcesosWin';
+
+export type { PrivilegioProceso } from '../plataforma/inspeccionProcesosWin';
+
+/**
+ * Servidores que WolfCore Dev instala en su `bin/` y que pueden quedar abiertos de una sesión
+ * anterior. Solo de estos se averigua el origen y solo estos se pueden finalizar elevados. Sin
+ * `.exe` y en minúsculas. Nunca runtimes genéricos (node, python, java): su nombre no dice nada.
+ */
+export const SERVIDORES_WOLFCORE: ReadonlySet<string> = new Set([
+  'php-cgi',
+  'nginx',
+  'httpd',
+  'mysqld',
+  'mariadbd',
+  'postgres',
+  'redis-server',
+  'memcached',
+  'mongod',
+  'meilisearch',
+  'mailpit',
+  'inbucket',
+  'ollama',
+  'cloudflared',
+]);
+
+/**
+ * De dónde es un proceso no propio que ocupa un puerto (solo para `SERVIDORES_WOLFCORE`).
+ * Ninguna ruta sale de aquí hacia la interfaz: solo conclusiones.
+ */
+export interface OrigenProceso {
+  /** La ruta completa de su ejecutable está dentro de `bin/` de WolfCore Dev; null si no se pudo leer. */
+  deWolfcore: boolean | null;
+  /** Con qué permisos corre respecto del usuario de la app. */
+  privilegio: PrivilegioProceso;
+  /** Su PID, ruta y hora de creación coinciden con lo que registró una sesión anterior. */
+  deSesionAnterior: boolean;
+}
+
+/** Lo que el supervisor recuerda de la sesión anterior (ver `Supervisor.procesosAnteriores`). */
+export interface RegistroProcesoAnterior {
+  pid: number;
+  ruta: string;
+  creado: string;
+}
 
 export {
   interpretarNetstatTodos,
@@ -29,6 +80,8 @@ export interface PuertoEnUso {
    * pudo leer. Se devuelve a `finalizarProceso` para no matar un PID reutilizado.
    */
   creado: string | null;
+  /** Solo en los no propios con nombre de un servidor de WolfCore Dev: de dónde es (P6b). */
+  origen?: OrigenProceso;
 }
 
 /** Una escucha TCP de un árbol de procesos, con el nombre de quien la tiene (null si no se sabe). */
@@ -60,6 +113,21 @@ export interface DepsPuertos {
   env?: NodeJS.ProcessEnv;
   /** Hora de creación actual de un PID; por defecto la consulta de `PlataformaWindows`. */
   inicioProceso?: (pid: number) => Promise<string | null>;
+  /** Ruta, hora y permisos de los PIDs (`Plataforma.inspeccionarProcesos`); sin ella no hay `origen`. */
+  inspeccionar?: (pids: number[]) => Promise<Map<number, InfoProceso>>;
+  /** Carpeta `bin/` de WolfCore Dev: un ejecutable dentro de ella es de la app. */
+  carpetaBin?: string;
+  /** Procesos que registró la sesión anterior y no se readoptaron (elevados o de otra cuenta). */
+  anteriores?: () => readonly RegistroProcesoAnterior[];
+  /** Finalizar con permiso de administrador (`Plataforma.finalizarProcesoElevado`). */
+  finalizarElevado?: (o: ObjetivoFinalizarElevado) => Promise<ResultadoFinalizarElevado>;
+}
+
+export interface OpcionesFinalizarElevado {
+  /** Hora de creación que vio la lista (`PuertoEnUso.creado`): obligatoria. */
+  creado: string | null;
+  /** Tiene que ser exactamente `true`: el usuario confirmó en un diálogo. */
+  confirmado: boolean;
 }
 
 /** Procesos del sistema que nunca se finalizan, ni con `forzar`. Comparación sin `.exe` y en minúsculas. */
@@ -201,8 +269,103 @@ export class HerramientasPuertos {
         creado: tabla?.get(f.pid)?.creado ?? null,
       });
     }
-    return [...agrupado.values()].sort(
+    const lista = [...agrupado.values()].sort(
       (a, b) => a.puerto - b.puerto || a.protocolo.localeCompare(b.protocolo) || a.pid - b.pid,
+    );
+    await this.anotarOrigen(lista);
+    return lista;
+  }
+
+  /** Última inspección de cada PID (se reutiliza mientras su hora de creación sea la misma). */
+  private readonly inspecciones = new Map<number, InfoProceso>();
+
+  /**
+   * Inspecciona los PIDs (con caché por PID y hora de creación de la tabla). Un fallo deja el
+   * PID sin datos: nunca se inventa un origen.
+   */
+  private async inspeccionarPids(
+    pids: number[],
+    creados: ReadonlyMap<number, string | null> = new Map(),
+  ): Promise<Map<number, InfoProceso>> {
+    const res = new Map<number, InfoProceso>();
+    if (!this.d.inspeccionar || pids.length === 0) return res;
+    const faltan: number[] = [];
+    for (const pid of pids) {
+      const previa = this.inspecciones.get(pid);
+      const creado = creados.get(pid);
+      if (previa && previa.creado !== null && creado != null && previa.creado === creado) {
+        res.set(pid, previa);
+      } else {
+        faltan.push(pid);
+      }
+    }
+    if (faltan.length > 0) {
+      try {
+        const nuevas = await this.d.inspeccionar(faltan);
+        for (const [pid, i] of nuevas) {
+          if (!faltan.includes(pid)) continue;
+          res.set(pid, i);
+          this.inspecciones.set(pid, i);
+        }
+      } catch {
+        // Sin inspección no hay origen; la alerta lo dice de forma neutra.
+      }
+    }
+    // La caché no crece sin límite: solo quedan los PIDs que se acaban de mirar.
+    for (const pid of [...this.inspecciones.keys()])
+      if (!pids.includes(pid)) this.inspecciones.delete(pid);
+    return res;
+  }
+
+  /** Origen (de WolfCore Dev o no, permisos, sesión anterior) a partir de una inspección. */
+  private origenDe(i: InfoProceso): OrigenProceso {
+    const bin = this.d.carpetaBin;
+    const ruta = i.ruta;
+    const deWolfcore = ruta === null || !bin ? null : rutaDentroDe(bin, ruta);
+    const deSesionAnterior =
+      ruta !== null &&
+      i.creado !== null &&
+      (this.d.anteriores?.() ?? []).some(
+        (a) =>
+          a.pid === i.pid && a.creado === i.creado && a.ruta.toLowerCase() === ruta.toLowerCase(),
+      );
+    return { deWolfcore, privilegio: i.privilegio, deSesionAnterior };
+  }
+
+  /** Añade `origen` a los procesos no propios con nombre de un servidor de WolfCore Dev. */
+  private async anotarOrigen(lista: PuertoEnUso[]): Promise<void> {
+    const candidatos = lista.filter(
+      (p) => !p.propio && SERVIDORES_WOLFCORE.has(normalizar(p.nombre)),
+    );
+    if (candidatos.length === 0 || !this.d.inspeccionar) return;
+    const pids = [...new Set(candidatos.map((p) => p.pid))];
+    const infos = await this.inspeccionarPids(
+      pids,
+      new Map(candidatos.map((p) => [p.pid, p.creado])),
+    );
+    for (const p of candidatos) {
+      const i = infos.get(p.pid);
+      // Si la hora de la inspección no es la de la tabla, el PID cambió entre las dos lecturas.
+      if (i && (p.creado === null || i.creado === p.creado)) p.origen = this.origenDe(i);
+    }
+  }
+
+  /**
+   * ¿Se puede ofrecer finalizarlo con permiso de administrador? Solo un servidor de WolfCore Dev
+   * cuyo ejecutable (por ruta completa, con el mismo nombre) está dentro de `bin/`, que la app no
+   * puede finalizar (elevado, de otra cuenta o sin token legible) y del que se sabe la hora exacta.
+   */
+  private esElevable(nombre: string, i: InfoProceso): boolean {
+    const bin = this.d.carpetaBin;
+    return (
+      this.d.finalizarElevado !== undefined &&
+      !!bin &&
+      i.privilegio !== 'usuario' &&
+      i.ruta !== null &&
+      i.creadoExacto !== null &&
+      SERVIDORES_WOLFCORE.has(normalizar(nombre)) &&
+      normalizar(nombreArchivoDeRuta(i.ruta)) === normalizar(nombre) &&
+      rutaDentroDe(bin, i.ruta)
     );
   }
 
@@ -281,10 +444,137 @@ export class HerramientasPuertos {
     const r = await this.sistema.finalizar(pid);
     if (r.codigo !== 0) {
       const detalle = `${r.stderr}${r.stdout}`.trim();
+      // ¿Acceso denegado? Lo dice la inspección (elevado, otra cuenta o sin token legible), no el
+      // texto de taskkill, que cambia con el idioma de Windows (el texto queda solo de respaldo).
+      const info = (await this.inspeccionarPids([pid])).get(pid);
+      const denegado =
+        (info !== undefined && info.privilegio !== 'usuario') ||
+        /denegado|denied|refus|verweigert|negato/i.test(detalle);
+      if (denegado) {
+        const elevable = info !== undefined && this.esElevable(nombre, info);
+        throw new ErrorWolf(
+          'procesos.acceso_denegado',
+          `No se pudo finalizar ${nombre} (PID ${pid}): acceso denegado. Corre con permisos de administrador o de otra cuenta.`,
+          { pid, nombre, elevable: elevable ? 1 : 0 },
+        );
+      }
       throw new Error(
         `No se pudo finalizar ${nombre} (PID ${pid})${detalle ? `: ${detalle}` : '.'}`,
       );
     }
     return { pid, nombre };
+  }
+
+  /**
+   * «Finalizar con permisos de administrador» (P6b), tras un acceso denegado. Solo para un
+   * servidor de WolfCore Dev cuyo ejecutable está dentro de `bin/` (ver `esElevable`), con el
+   * nombre escrito como confirmación, la hora de creación de la lista y `confirmado === true`.
+   *
+   * Antes de pedir el UAC se identifica el proceso por PID, ruta completa y hora de creación; al
+   * proceso elevado solo le llegan esos tres datos, que vuelve a comprobar (ver
+   * `scriptFinalizarElevado`). Si algo cambió, no se toca nada.
+   */
+  async finalizarProcesoElevado(
+    pid: number,
+    confirmacion: string,
+    o: OpcionesFinalizarElevado,
+  ): Promise<{ pid: number; nombre: string }> {
+    if (o?.confirmado !== true) {
+      throw new ErrorWolf(
+        'procesos.sin_confirmar',
+        'Falta la confirmación para finalizar el proceso con permisos de administrador.',
+      );
+    }
+    if (!Number.isSafeInteger(pid) || pid < 0)
+      throw new ErrorWolf('herramientas.pid_invalido', 'El PID no es válido.');
+    if (pid < PID_MINIMO)
+      throw new ErrorWolf(
+        'herramientas.pid_sistema',
+        `El PID ${pid} es del sistema y no se puede finalizar.`,
+        { pid },
+      );
+    if (pid === this.pidApp || pid === this.pidPadre) {
+      throw new ErrorWolf(
+        'herramientas.proceso_propio',
+        'No se puede finalizar WolfCore Dev ni el proceso que lo inició.',
+      );
+    }
+    if (!this.d.finalizarElevado || !this.d.inspeccionar || !this.d.carpetaBin) {
+      throw new ErrorWolf(
+        'procesos.elevado_no_disponible',
+        'Finalizar con permisos de administrador no está disponible aquí.',
+      );
+    }
+    const nombre = await this.nombreDe(pid);
+    if (nombre === null) {
+      throw new ErrorWolf('herramientas.proceso_inexistente', `El proceso ${pid} ya no existe.`, {
+        pid,
+      });
+    }
+    if (typeof confirmacion !== 'string' || normalizar(confirmacion) !== normalizar(nombre)) {
+      throw new Error(
+        `La confirmación no coincide: escriba el nombre del proceso (${nombre}) para finalizarlo.`,
+      );
+    }
+    const cambio = (): ErrorWolf =>
+      new ErrorWolf(
+        'procesos.elevado_cambio',
+        `El proceso ${pid} cambió desde que se listó; no se finalizó nada. Actualice la lista.`,
+        { pid },
+      );
+    if (typeof o.creado !== 'string' || o.creado === '') throw cambio();
+    // Inspección fresca (sin caché): ruta completa, hora de creación y permisos de AHORA.
+    this.inspecciones.delete(pid);
+    const info = (await this.inspeccionarPids([pid])).get(pid);
+    if (!info) {
+      throw new ErrorWolf('herramientas.proceso_inexistente', `El proceso ${pid} ya no existe.`, {
+        pid,
+      });
+    }
+    if (info.creado !== o.creado) throw cambio();
+    if (!this.esElevable(nombre, info)) {
+      throw new ErrorWolf(
+        'procesos.no_elevable',
+        `${nombre} (PID ${pid}) no es un servidor de WolfCore Dev que haga falta finalizar con permisos de administrador.`,
+        { pid, nombre },
+      );
+    }
+    const res = await this.d.finalizarElevado({
+      pid,
+      ruta: info.ruta!,
+      creadoExacto: info.creadoExacto!,
+    });
+    this.inspecciones.delete(pid);
+    switch (res) {
+      case 'finalizado':
+        return { pid, nombre };
+      case 'cancelado':
+        throw new ErrorWolf(
+          'procesos.elevado_cancelado',
+          'Se canceló el permiso de administrador; no se finalizó nada.',
+        );
+      case 'tiempo':
+        throw new ErrorWolf(
+          'procesos.elevado_tiempo',
+          'Nadie aceptó el permiso de administrador a tiempo; no se finalizó nada.',
+        );
+      case 'cambio':
+        throw cambio();
+      case 'inexistente':
+        throw new ErrorWolf('herramientas.proceso_inexistente', `El proceso ${pid} ya no existe.`, {
+          pid,
+        });
+      case 'denegado':
+        throw new ErrorWolf(
+          'procesos.elevado_no_disponible',
+          'Finalizar con permisos de administrador no está disponible aquí.',
+        );
+      default:
+        throw new ErrorWolf(
+          'procesos.elevado_fallo',
+          `No se pudo finalizar ${nombre} (PID ${pid}) ni con permisos de administrador.`,
+          { pid, nombre },
+        );
+    }
   }
 }

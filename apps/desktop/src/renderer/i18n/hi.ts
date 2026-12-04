@@ -270,6 +270,19 @@ export const hi: TextosParciales = {
       'herramientas.proceso_propio':
         'WolfCore Dev या इसे प्रारंभ करने वाली प्रक्रिया को समाप्त नहीं किया जा सकता।',
       'herramientas.proceso_inexistente': 'प्रक्रिया {pid} अब मौजूद नहीं है।',
+      'procesos.acceso_denegado':
+        '{nombre} (PID {pid}) को समाप्त नहीं किया जा सका: पहुँच अस्वीकृत। इसे व्यवस्थापक अनुमतियों के साथ या किसी अन्य खाते से खोला गया था।',
+      'procesos.no_elevable':
+        '{nombre} (PID {pid}) WolfCore Dev का सर्वर नहीं है: इसे व्यवस्थापक अनुमतियों के साथ समाप्त करने का विकल्प नहीं दिया जाता।',
+      'procesos.sin_confirmar': 'प्रक्रिया को समाप्त करने की पुष्टि नहीं मिली।',
+      'procesos.elevado_cancelado': 'व्यवस्थापक अनुमति रद्द कर दी गई; कुछ भी समाप्त नहीं किया गया।',
+      'procesos.elevado_tiempo':
+        'किसी ने समय पर व्यवस्थापक अनुमति स्वीकार नहीं की; कुछ भी समाप्त नहीं किया गया।',
+      'procesos.elevado_cambio':
+        'प्रक्रिया {pid} सूची में दिखने के बाद बदल गई; कुछ भी समाप्त नहीं किया गया। सूची को ताज़ा करें।',
+      'procesos.elevado_fallo':
+        '{nombre} (PID {pid}) को व्यवस्थापक अनुमतियों के साथ भी समाप्त नहीं किया जा सका। इसे मुक्त करने के लिए कंप्यूटर को पुनः आरंभ करें।',
+      'procesos.elevado_no_disponible': 'व्यवस्थापक अनुमतियों के साथ समाप्त करना यहाँ उपलब्ध नहीं है।',
       'herramientas.sin_editor':
         'कोई कोड संपादक नहीं मिला। एक इंस्टॉल करें (VS Code, Cursor, PhpStorm, Sublime Text…)।',
       'herramientas.editor_no_instalado': '{nombre} इंस्टॉल नहीं है। सेटिंग्स में कोई अन्य संपादक चुनें।',
@@ -3201,8 +3214,26 @@ export const hi: TextosParciales = {
         `${servicio} का पोर्ट ${puerto} किसी अन्य प्रोग्राम द्वारा उपयोग किया जा रहा है: ${programa} (PID ${pid})।`,
       ramAlta: (porcentaje: number) =>
         `कंप्यूटर की मेमोरी ${porcentaje}% पर है। बेहतर प्रदर्शन के लिए जो उपयोग में नहीं है उसे बंद करें।`,
-      huerfano: (pid: number, puertos: number[]) =>
-        `एक php-cgi (PID ${pid}) जो WolfCore Dev का नहीं है, ${puertos.join(', ')} पर सुन रहा है: यह पिछले सत्र से बचा हुआ है।`,
+      huerfanoSinOrigen: (pid: number, puertos: number[]) =>
+        `एक php-cgi (PID ${pid}) जो इस सत्र का नहीं है, ${puertos.join(', ')} पर सुन रहा है; यह पता नहीं चल सका कि वह किस प्रोग्राम का है।`,
+      huerfanoAnterior: (nombre: string, pid: number, puertos: number[]) =>
+        `${nombre} (PID ${pid}) WolfCore Dev के पिछले सत्र का है और अब भी ${puertos.join(', ')} पर सुन रहा है।`,
+      huerfanoAdmin: (nombre: string, pid: number, puertos: number[]) =>
+        `WolfCore Dev के पिछले सत्र की प्रक्रिया, जो व्यवस्थापक अनुमतियों के साथ खोली गई थी: ${nombre} (PID ${pid}) ${puertos.join(', ')} पर सुन रही है।`,
+      huerfanoOtraCuenta: (nombre: string, pid: number, puertos: number[]) =>
+        `WolfCore Dev के पिछले सत्र की प्रक्रिया, जो किसी अन्य Windows खाते से खोली गई थी: ${nombre} (PID ${pid}) ${puertos.join(', ')} पर सुन रही है।`,
+      huerfanoAjeno: (nombre: string, pid: number, puertos: number[]) =>
+        `${nombre} (PID ${pid}) किसी अन्य प्रोग्राम का है और ${puertos.join(', ')} पर सुन रहा है।`,
+      ocupado: (servicio: string, puerto: number) => `${servicio} का पोर्ट ${puerto} उपयोग में है।`,
+      denegadoTitulo: 'पहुँच अस्वीकृत',
+      denegadoTexto: (nombre: string, pid: number) =>
+        `WolfCore Dev अपनी सामान्य अनुमतियों से ${nombre} (PID ${pid}) को समाप्त नहीं कर सकता: इसे व्यवस्थापक अनुमतियों के साथ या किसी अन्य Windows खाते से खोला गया था।`,
+      denegadoAdmin:
+        'यह WolfCore Dev का सर्वर है, इसलिए आप इसे व्यवस्थापक अनुमतियों के साथ समाप्त कर सकते हैं: Windows आपसे पुष्टि माँगेगा और फिर से जाँचने के बाद कि यह वही प्रक्रिया है, केवल वही प्रक्रिया बंद की जाएगी।',
+      denegadoAlternativas:
+        'आप कंप्यूटर को पुनः आरंभ भी कर सकते हैं, या कार्य प्रबंधक को व्यवस्थापक के रूप में खोलकर विवरण में जाकर उस PID को समाप्त कर सकते हैं।',
+      finalizarAdmin: 'व्यवस्थापक अनुमतियों के साथ समाप्त करें',
+      finalizadoAdmin: (nombre: string) => `${nombre} को व्यवस्थापक अनुमतियों के साथ समाप्त किया गया`,
       finalizar: 'प्रक्रिया समाप्त करें',
       finalizarTitulo: 'क्या इस प्रक्रिया को समाप्त करें?',
       finalizarTexto: (nombre: string, pid: number) =>

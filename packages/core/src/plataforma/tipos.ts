@@ -9,6 +9,11 @@ import type { Readable } from 'node:stream';
 import type { EdicionWindows } from './edicionWin';
 import type { CarpetasVetadasSandbox, DisponibilidadSandbox } from './sandboxWin';
 import type { ResultadoWsl } from './wslWin';
+import type {
+  InfoProceso,
+  ObjetivoFinalizarElevado,
+  ResultadoFinalizarElevado,
+} from './inspeccionProcesosWin';
 import type { DiagnosticoWsl, DistroWslInstalable } from './wslGuiadoWin';
 import type { ResultadoPasosElevados } from './pasosElevadosWin';
 import type { EntornoVirtualizado } from './virtualizacionWin';
@@ -739,6 +744,18 @@ export interface Plataforma extends Partial<CapacidadesPlataforma> {
    * reconocer un proceso propio (dentro de la carpeta de datos) sin fiarse solo del nombre.
    */
   rutaProceso?(pid: number): Promise<string | null>;
+  /**
+   * Ruta, hora de creación y permisos (mismo usuario, elevado, otra cuenta) de los PIDs pedidos.
+   * Solo consulta y sin administrador; los que no existen no salen. Lee la ruta también de un
+   * proceso elevado del mismo usuario, que `rutaProceso` no ve (P6b).
+   */
+  inspeccionarProcesos?(pids: number[]): Promise<Map<number, InfoProceso>>;
+  /**
+   * Finaliza UN proceso con permiso de administrador (UAC que acepta el usuario). El proceso
+   * elevado recibe solo el PID, la ruta y la hora de creación exacta, las vuelve a comprobar y no
+   * hace nada si alguna no cuadra. Nunca por nombre de imagen ni con su árbol.
+   */
+  finalizarProcesoElevado?(o: ObjetivoFinalizarElevado): Promise<ResultadoFinalizarElevado>;
   matarArbol(pid: number): Promise<void>;
   /**
    * Hace que el proceso (y lo que lance después) muera con WolfCore Dev, también si la app se cae

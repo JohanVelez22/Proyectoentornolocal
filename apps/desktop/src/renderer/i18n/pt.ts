@@ -651,6 +651,21 @@ export const pt: Textos = {
       'herramientas.proceso_propio':
         'Não é possível encerrar o WolfCore Dev nem o processo que o iniciou.',
       'herramientas.proceso_inexistente': 'O processo {pid} não existe mais.',
+      'procesos.acceso_denegado':
+        'Não foi possível encerrar {nombre} (PID {pid}): acesso negado. Ele foi aberto com permissões de administrador ou com outra conta.',
+      'procesos.no_elevable':
+        '{nombre} (PID {pid}) não é um servidor do WolfCore Dev: não se oferece encerrá-lo com permissões de administrador.',
+      'procesos.sin_confirmar': 'Falta a confirmação para encerrar o processo.',
+      'procesos.elevado_cancelado':
+        'A permissão de administrador foi cancelada; nada foi encerrado.',
+      'procesos.elevado_tiempo':
+        'Ninguém aceitou a permissão de administrador a tempo; nada foi encerrado.',
+      'procesos.elevado_cambio':
+        'O processo {pid} mudou desde que foi listado; nada foi encerrado. Atualize a lista.',
+      'procesos.elevado_fallo':
+        'Não foi possível encerrar {nombre} (PID {pid}) nem com permissões de administrador. Reinicie o computador para liberá-lo.',
+      'procesos.elevado_no_disponible':
+        'Encerrar com permissões de administrador não está disponível aqui.',
       'herramientas.sin_editor':
         'Nenhum editor de código foi encontrado. Instale um (VS Code, Cursor, PhpStorm, Sublime Text…).',
       'herramientas.editor_no_instalado':
@@ -4666,8 +4681,27 @@ export const pt: Textos = {
         `A porta ${puerto} de ${servicio} está sendo usada por outro programa: ${programa} (PID ${pid}).`,
       ramAlta: (porcentaje: number) =>
         `A memória do computador está em ${porcentaje} %. Desligue o que não estiver usando para que tudo responda melhor.`,
-      huerfano: (pid: number, puertos: number[]) =>
-        `Há um php-cgi que não é do WolfCore Dev (PID ${pid}) escutando em ${puertos.join(', ')}: ele sobrou de uma sessão anterior.`,
+      huerfanoSinOrigen: (pid: number, puertos: number[]) =>
+        `Há um php-cgi (PID ${pid}) escutando em ${puertos.join(', ')} que não é desta sessão; não foi possível saber de qual programa ele é.`,
+      huerfanoAnterior: (nombre: string, pid: number, puertos: number[]) =>
+        `${nombre} (PID ${pid}) é de uma sessão anterior do WolfCore Dev e continua escutando em ${puertos.join(', ')}.`,
+      huerfanoAdmin: (nombre: string, pid: number, puertos: number[]) =>
+        `Processo de uma sessão anterior do WolfCore Dev, aberto com permissões de administrador: ${nombre} (PID ${pid}) escuta em ${puertos.join(', ')}.`,
+      huerfanoOtraCuenta: (nombre: string, pid: number, puertos: number[]) =>
+        `Processo de uma sessão anterior do WolfCore Dev, aberto com outra conta do Windows: ${nombre} (PID ${pid}) escuta em ${puertos.join(', ')}.`,
+      huerfanoAjeno: (nombre: string, pid: number, puertos: number[]) =>
+        `${nombre} (PID ${pid}) é de outro programa e escuta em ${puertos.join(', ')}.`,
+      ocupado: (servicio: string, puerto: number) =>
+        `A porta ${puerto} de ${servicio} está ocupada.`,
+      denegadoTitulo: 'Acesso negado',
+      denegadoTexto: (nombre: string, pid: number) =>
+        `O WolfCore Dev não consegue encerrar ${nombre} (PID ${pid}) com as permissões normais: ele foi aberto com permissões de administrador ou com outra conta do Windows.`,
+      denegadoAdmin:
+        'É um servidor do WolfCore Dev, então você pode encerrá-lo com permissões de administrador: o Windows pedirá confirmação e só esse processo será fechado, depois de verificar novamente que é o mesmo.',
+      denegadoAlternativas:
+        'Você também pode reiniciar o computador, ou abrir o Gerenciador de Tarefas como administrador, ir em Detalhes e encerrar esse PID.',
+      finalizarAdmin: 'Encerrar com permissões de administrador',
+      finalizadoAdmin: (nombre: string) => `${nombre} encerrado com permissões de administrador`,
       grupo: (n: number) => `Problemas detectados (${n})`,
       verTodos: (n: number) => `Ver todos os ${n}`,
       verMenos: 'Ver menos',

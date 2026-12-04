@@ -270,5 +270,18 @@ nsis:
   oneClick: false
   perMachine: false
   allowToChangeInstallationDirectory: true
+  # «Ejecutar WolfCore Dev» al terminar (P6b): la app que se abre NO hereda permisos de
+  # administrador. Comprobado en las plantillas de app-builder-lib 26.18.0:
+  # - con `perMachine: false`, `installer.nsi` declara `RequestExecutionLevel user` (manifiesto
+  #   asInvoker): el instalador corre sin elevar y Windows no lo eleva por llamarse «Setup»;
+  # - la casilla del final llama a `StartApp` (`assistedInstaller.nsh`) y la reapertura tras una
+  #   actualización a la macro `StartApp` (`common.nsh`); las dos usan
+  #   `StdUtils::ExecShellAsUser`, que lanza la app a través del Explorador del usuario, SIN
+  #   elevar, aunque alguien haya abierto el instalador con «Ejecutar como administrador». Si el
+  #   instalador no está elevado, es un ShellExecute normal (sin elevar).
+  # Excepción conocida: con el UAC desactivado todo el escritorio corre elevado; ahí la app también
+  # puede finalizar sus procesos sin pedir nada. Si una versión futura de electron-builder dejara
+  # de usar ExecShellAsUser, ponga `runAfterFinish: false`.
+  runAfterFinish: true
   # Instalador nítido con escala alta: declara reconocimiento de DPI en su manifiesto (ver el .nsh).
   include: resources/installer.nsh

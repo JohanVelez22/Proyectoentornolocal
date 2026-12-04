@@ -755,6 +755,8 @@ const api: ApiEntorno = {
     puertos: () => invocar('herramientas.puertos'),
     finalizarProceso: (pid, confirmacion, opciones) =>
       invocar('herramientas.finalizarProceso', pid, confirmacion, opciones),
+    finalizarProcesoElevado: (pid, confirmacion, opciones) =>
+      invocar('herramientas.finalizarProcesoElevado', pid, confirmacion, opciones),
     limpiarBom: (rutas, simular) => invocar('herramientas.limpiarBom', rutas, simular),
     emitirCertificado: (dominios, destino) =>
       invocar('herramientas.emitirCertificado', dominios, destino),

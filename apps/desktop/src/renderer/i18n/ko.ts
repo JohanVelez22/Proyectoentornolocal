@@ -279,6 +279,20 @@ export const ko: TextosParciales = {
       'herramientas.pid_sistema': 'PID {pid}은(는) 시스템 프로세스이므로 종료할 수 없습니다.',
       'herramientas.proceso_propio': 'WolfCore Dev 또는 이를 시작한 프로세스는 종료할 수 없습니다.',
       'herramientas.proceso_inexistente': '프로세스 {pid}이(가) 더 이상 존재하지 않습니다.',
+      'procesos.acceso_denegado':
+        '{nombre}(PID {pid})을(를) 종료할 수 없습니다: 액세스가 거부되었습니다. 관리자 권한 또는 다른 계정으로 열렸습니다.',
+      'procesos.no_elevable':
+        '{nombre}(PID {pid})은(는) WolfCore Dev 서버가 아니므로 관리자 권한으로 종료하는 옵션을 제공하지 않습니다.',
+      'procesos.sin_confirmar': '프로세스를 종료하기 위한 확인이 없습니다.',
+      'procesos.elevado_cancelado':
+        '관리자 권한 요청이 취소되었습니다. 아무것도 종료하지 않았습니다.',
+      'procesos.elevado_tiempo':
+        '관리자 권한 요청이 제때 승인되지 않았습니다. 아무것도 종료하지 않았습니다.',
+      'procesos.elevado_cambio':
+        '프로세스 {pid}이(가) 목록에 표시된 후 바뀌었습니다. 아무것도 종료하지 않았습니다. 목록을 새로 고치십시오.',
+      'procesos.elevado_fallo':
+        '관리자 권한으로도 {nombre}(PID {pid})을(를) 종료할 수 없습니다. 해제하려면 컴퓨터를 다시 시작하십시오.',
+      'procesos.elevado_no_disponible': '여기에서는 관리자 권한으로 종료할 수 없습니다.',
       'herramientas.sin_editor':
         '코드 편집기를 찾을 수 없습니다. 편집기(VS Code, Cursor, PhpStorm, Sublime Text 등)를 설치하십시오.',
       'herramientas.editor_no_instalado':
@@ -3268,8 +3282,27 @@ export const ko: TextosParciales = {
         `${servicio}의 포트 ${puerto}을(를) 다른 프로그램(${programa}, PID ${pid})이 사용 중입니다.`,
       ramAlta: (porcentaje: number) =>
         `컴퓨터 메모리 사용량이 ${porcentaje}%입니다. 원활한 응답을 위해 사용하지 않는 항목을 종료하십시오.`,
-      huerfano: (pid: number, puertos: number[]) =>
-        `WolfCore Dev 소속이 아닌 php-cgi 프로세스(PID ${pid})가 ${puertos.join(', ')} 포트에서 수신 대기 중입니다. 이전 세션에서 남아 있던 프로세스입니다.`,
+      huerfanoSinOrigen: (pid: number, puertos: number[]) =>
+        `이 세션의 것이 아닌 php-cgi(PID ${pid})가 ${puertos.join(', ')}에서 수신 대기 중입니다. 어떤 프로그램의 것인지 확인할 수 없었습니다.`,
+      huerfanoAnterior: (nombre: string, pid: number, puertos: number[]) =>
+        `${nombre}(PID ${pid})은(는) 이전 WolfCore Dev 세션의 프로세스이며 아직 ${puertos.join(', ')}에서 수신 대기 중입니다.`,
+      huerfanoAdmin: (nombre: string, pid: number, puertos: number[]) =>
+        `관리자 권한으로 열린 이전 WolfCore Dev 세션의 프로세스: ${nombre}(PID ${pid})이(가) ${puertos.join(', ')}에서 수신 대기 중입니다.`,
+      huerfanoOtraCuenta: (nombre: string, pid: number, puertos: number[]) =>
+        `다른 Windows 계정으로 열린 이전 WolfCore Dev 세션의 프로세스: ${nombre}(PID ${pid})이(가) ${puertos.join(', ')}에서 수신 대기 중입니다.`,
+      huerfanoAjeno: (nombre: string, pid: number, puertos: number[]) =>
+        `${nombre}(PID ${pid})은(는) 다른 프로그램의 프로세스이며 ${puertos.join(', ')}에서 수신 대기 중입니다.`,
+      ocupado: (servicio: string, puerto: number) =>
+        `${servicio}의 포트 ${puerto}이(가) 사용 중입니다.`,
+      denegadoTitulo: '액세스가 거부됨',
+      denegadoTexto: (nombre: string, pid: number) =>
+        `WolfCore Dev는 일반 권한으로 ${nombre}(PID ${pid})을(를) 종료할 수 없습니다. 관리자 권한 또는 다른 Windows 계정으로 열렸습니다.`,
+      denegadoAdmin:
+        'WolfCore Dev 서버이므로 관리자 권한으로 종료할 수 있습니다. Windows에서 확인을 요청하며, 같은 프로세스인지 다시 확인한 뒤 해당 프로세스만 닫습니다.',
+      denegadoAlternativas:
+        '컴퓨터를 다시 시작하거나, 작업 관리자를 관리자 권한으로 열고 [세부 정보]에서 해당 PID를 종료할 수도 있습니다.',
+      finalizarAdmin: '관리자 권한으로 종료',
+      finalizadoAdmin: (nombre: string) => `${nombre}을(를) 관리자 권한으로 종료했습니다`,
       finalizar: '프로세스 종료',
       finalizarTitulo: '이 프로세스를 종료하시겠습니까?',
       finalizarTexto: (nombre: string, pid: number) =>

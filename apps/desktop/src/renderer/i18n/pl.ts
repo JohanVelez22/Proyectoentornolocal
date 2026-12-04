@@ -293,6 +293,20 @@ export const pl: TextosParciales = {
       'herramientas.proceso_propio':
         'Nie można zakończyć WolfCore Dev ani procesu, który go uruchomił.',
       'herramientas.proceso_inexistente': 'Proces {pid} już nie istnieje.',
+      'procesos.acceso_denegado':
+        'Nie udało się zakończyć {nombre} (PID {pid}): odmowa dostępu. Proces otwarto z uprawnieniami administratora lub z innego konta.',
+      'procesos.no_elevable':
+        '{nombre} (PID {pid}) nie jest serwerem WolfCore Dev: zakończenie z uprawnieniami administratora nie jest oferowane.',
+      'procesos.sin_confirmar': 'Brak potwierdzenia zakończenia procesu.',
+      'procesos.elevado_cancelado': 'Anulowano uprawnienia administratora; niczego nie zakończono.',
+      'procesos.elevado_tiempo':
+        'Nikt nie zaakceptował uprawnień administratora na czas; niczego nie zakończono.',
+      'procesos.elevado_cambio':
+        'Proces {pid} zmienił się od czasu wyświetlenia listy; niczego nie zakończono. Należy odświeżyć listę.',
+      'procesos.elevado_fallo':
+        'Nie udało się zakończyć {nombre} (PID {pid}) nawet z uprawnieniami administratora. Należy uruchomić ponownie komputer, aby go zwolnić.',
+      'procesos.elevado_no_disponible':
+        'Kończenie z uprawnieniami administratora nie jest tu dostępne.',
       'herramientas.sin_editor':
         'Nie znaleziono żadnego edytora kodu. Należy go zainstalować (VS Code, Cursor, PhpStorm, Sublime Text…).',
       'herramientas.editor_no_instalado':
@@ -3367,8 +3381,27 @@ export const pl: TextosParciales = {
         `Port ${puerto} usługi ${servicio} jest używany przez inny program: ${programa} (PID ${pid}).`,
       ramAlta: (porcentaje: number) =>
         `Zużycie pamięci komputera wynosi ${porcentaje}%. Warto wyłączyć nieużywane elementy, aby poprawić płynność działania.`,
-      huerfano: (pid: number, puertos: number[]) =>
-        `Proces php-cgi spoza WolfCore Dev (PID ${pid}) nasłuchuje na portach ${puertos.join(', ')}: pozostał po poprzedniej sesji.`,
+      huerfanoSinOrigen: (pid: number, puertos: number[]) =>
+        `Na ${puertos.join(', ')} nasłuchuje php-cgi (PID ${pid}), który nie pochodzi z tej sesji; nie udało się ustalić, do jakiego programu należy.`,
+      huerfanoAnterior: (nombre: string, pid: number, puertos: number[]) =>
+        `${nombre} (PID ${pid}) pochodzi z poprzedniej sesji WolfCore Dev i nadal nasłuchuje na ${puertos.join(', ')}.`,
+      huerfanoAdmin: (nombre: string, pid: number, puertos: number[]) =>
+        `Proces z poprzedniej sesji WolfCore Dev, otwarty z uprawnieniami administratora: ${nombre} (PID ${pid}) nasłuchuje na ${puertos.join(', ')}.`,
+      huerfanoOtraCuenta: (nombre: string, pid: number, puertos: number[]) =>
+        `Proces z poprzedniej sesji WolfCore Dev, otwarty z innego konta Windows: ${nombre} (PID ${pid}) nasłuchuje na ${puertos.join(', ')}.`,
+      huerfanoAjeno: (nombre: string, pid: number, puertos: number[]) =>
+        `${nombre} (PID ${pid}) należy do innego programu i nasłuchuje na ${puertos.join(', ')}.`,
+      ocupado: (servicio: string, puerto: number) =>
+        `Port ${puerto} usługi ${servicio} jest zajęty.`,
+      denegadoTitulo: 'Odmowa dostępu',
+      denegadoTexto: (nombre: string, pid: number) =>
+        `WolfCore Dev nie może zakończyć ${nombre} (PID ${pid}) przy zwykłych uprawnieniach: proces otwarto z uprawnieniami administratora lub z innego konta Windows.`,
+      denegadoAdmin:
+        'To serwer WolfCore Dev, więc można go zakończyć z uprawnieniami administratora: Windows poprosi o potwierdzenie i zostanie zamknięty tylko ten proces, po ponownym sprawdzeniu, że to ten sam.',
+      denegadoAlternativas:
+        'Można też uruchomić ponownie komputer albo otworzyć Menedżera zadań jako administrator, przejść do karty Szczegóły i zakończyć ten PID.',
+      finalizarAdmin: 'Zakończ z uprawnieniami administratora',
+      finalizadoAdmin: (nombre: string) => `Zakończono z uprawnieniami administratora: ${nombre}`,
       finalizar: 'Zakończ proces',
       finalizarTitulo: 'Zakończyć ten proces?',
       finalizarTexto: (nombre: string, pid: number) =>

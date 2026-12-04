@@ -16,6 +16,7 @@ import { scriptQuitarCarpeta } from '../src/plataforma/redWin';
 import { pasosHomeAPro, scriptPuntoRestauracion } from '../src/plataforma/edicionProWin';
 import { scriptPasos } from '../src/plataforma/pasosElevadosWin';
 import { scriptInstalarMsi } from '../src/plataforma/msiElevadoWin';
+import { scriptFinalizarElevado } from '../src/plataforma/inspeccionProcesosWin';
 import { pasosInstalarWsl, SCRIPT_REQUISITOS_WSL } from '../src/plataforma/wslGuiadoWin';
 import { cuerpoSaludDiscosAdmin } from '../src/plataforma/saludDiscosWin';
 import { scriptEscribirPathSistema } from '../src/plataforma/pathSistemaWin';
@@ -84,6 +85,11 @@ async function cuerposElevados(): Promise<Record<string, string>> {
       'a'.repeat(64),
       1_800_000_000_000,
     ),
+    'finalizar un proceso de WolfCore Dev (P6b)': scriptFinalizarElevado({
+      pid: 8276,
+      ruta: 'C:\\Datos\\bin\\php\\8.4\\php-cgi.exe',
+      creadoExacto: '134403994551408927',
+    }),
   };
   // Los comandos elevados que viven dentro de `win.ts`: se capturan con un ejecutor falso.
   const capturados: string[] = [];
@@ -100,6 +106,11 @@ async function cuerposElevados(): Promise<Record<string, string>> {
   await p.detenerServicioSistema('Spooler');
   await p.quitarSoloLecturaHosts();
   await p.purgarListaEspera();
+  await p.finalizarProcesoElevado({
+    pid: 8276,
+    ruta: 'C:\\Datos\\bin\\php\\8.4\\php-cgi.exe',
+    creadoExacto: '134403994551408927',
+  });
   capturados.forEach((c, i) => {
     cuerpos[`comando elevado de win.ts #${i + 1}`] = c;
   });
@@ -148,6 +159,7 @@ describe('I3: ningún script elevado compila ni carga código de disco', () => {
       ['crearPuntoRestauracion', 'punto de restauración'],
       ['instalarMsiElevado (PowerShell 7 sin winget)', 'MSI de PowerShell 7'],
       ['pathSistema (escribir el PATH del sistema)', 'PATH del sistema'],
+      ['finalizarProcesoElevado (P6b)', 'finalizar un proceso de WolfCore Dev (P6b)'],
     ];
     expect(llamadas).toHaveLength(cubiertas.length);
     const cuerpos = await cuerposElevados();

@@ -10,6 +10,15 @@ import { arch, homedir, tmpdir, userInfo } from 'node:os';
 import path from 'node:path';
 import { scriptInstalarMsi, validarMsi } from './msiElevadoWin';
 import { literalPowerShell } from './literalPowerShell';
+import {
+  DETALLE_SALIDA_FINALIZAR,
+  interpretarInspeccion,
+  scriptFinalizarElevado,
+  scriptInspeccionProcesos,
+  type InfoProceso,
+  type ObjetivoFinalizarElevado,
+  type ResultadoFinalizarElevado,
+} from './inspeccionProcesosWin';
 import { detectarVirtualizacion, type EntornoVirtualizado } from './virtualizacionWin';
 import { rutaBasePorDefecto } from './carpetas';
 import { detectarCarpetasNubeWin } from './carpetasNubeWin';
@@ -1073,6 +1082,8 @@ export class PlataformaWindows implements PlataformaCompleta {
       if (ctl.signal.aborted) return { ok: false, motivo: 'tiempo' };
       const propio = MOTIVO_SALIDA_SERVICIO[r.codigo];
       if (propio) return propio;
+      const fin = DETALLE_SALIDA_FINALIZAR[r.codigo];
+      if (fin) return { ok: false, motivo: 'error', detalle: fin };
       return { ok: false, motivo: 'error', detalle: `código ${r.codigo}` };
     } catch (e) {
       return { ok: false, motivo: 'error', detalle: e instanceof Error ? e.message : String(e) };
@@ -2293,6 +2304,34 @@ export class PlataformaWindows implements PlataformaCompleta {
     } catch {
       return null;
     }
+  }
+
+  async inspeccionarProcesos(pids: number[]): Promise<Map<number, InfoProceso>> {
+    const validos = [...new Set(pids)]
+      .filter((p) => Number.isSafeInteger(p) && p >= 5)
+      .slice(0, 64);
+    if (validos.length === 0) return new Map();
+    try {
+      const r = await this.ejecutar(
+        rutaPowerShell(this.entorno),
+        codificarPowerShell(scriptInspeccionProcesos(validos)),
+        { timeoutMs: 30_000 },
+      );
+      return r.codigo === 0 ? interpretarInspeccion(r.stdout, validos) : new Map();
+    } catch {
+      return new Map();
+    }
+  }
+
+  async finalizarProcesoElevado(o: ObjetivoFinalizarElevado): Promise<ResultadoFinalizarElevado> {
+    // Valida antes de pedir nada: un PID, una ruta o una hora raros no llegan a abrir el UAC.
+    const interno = scriptFinalizarElevado(o);
+    const r = await this.elevar(interno);
+    if (r.ok) return 'finalizado';
+    if (r.motivo === 'cancelado' || r.motivo === 'tiempo' || r.motivo === 'denegado')
+      return r.motivo;
+    const propio = Object.values(DETALLE_SALIDA_FINALIZAR).find((d) => d === r.detalle);
+    return propio ?? 'error';
   }
 
   async matarArbol(pid: number): Promise<void> {

@@ -66,6 +66,11 @@ import type {
   UnidadDisco,
 } from './tipos';
 import type { EdicionWindows } from './edicionWin';
+import type {
+  InfoProceso,
+  ObjetivoFinalizarElevado,
+  ResultadoFinalizarElevado,
+} from './inspeccionProcesosWin';
 import type { CarpetasVetadasSandbox, DisponibilidadSandbox } from './sandboxWin';
 import type { ResultadoWsl } from './wslWin';
 import { CATALOGO_DISTROS_WSL, pasosInstalarWsl } from './wslGuiadoWin';
@@ -238,6 +243,41 @@ export class PlataformaFalsa implements PlataformaCompleta {
 
   async rutaProceso(pid: number): Promise<string | null> {
     return this.procesos.has(pid) ? (this.rutasProceso.get(pid) ?? null) : null;
+  }
+
+  /**
+   * Ruta, hora y permisos de cada PID (`inspeccionarProcesos`). Solo salen los que siguen en
+   * `procesos`, como en Windows. Simula procesos: nunca mira los reales del equipo.
+   */
+  readonly infoProcesos = new Map<number, InfoProceso>();
+  /** Lo que se pidió finalizar con permiso de administrador (nunca se eleva nada de verdad). */
+  readonly finalizadosElevados: ObjetivoFinalizarElevado[] = [];
+  /**
+   * Respuesta simulada del UAC. Con 'finalizado' se comprueba, como el script elevado, que la ruta
+   * y la hora exacta sigan siendo las del proceso; si no, devuelve 'cambio' sin tocar nada.
+   */
+  respuestaElevada: ResultadoFinalizarElevado = 'finalizado';
+
+  async inspeccionarProcesos(pids: number[]): Promise<Map<number, InfoProceso>> {
+    const res = new Map<number, InfoProceso>();
+    for (const pid of pids) {
+      const i = this.infoProcesos.get(pid);
+      if (i && this.procesos.has(pid)) res.set(pid, { ...i });
+    }
+    return res;
+  }
+
+  async finalizarProcesoElevado(o: ObjetivoFinalizarElevado): Promise<ResultadoFinalizarElevado> {
+    this.finalizadosElevados.push({ ...o });
+    if (this.respuestaElevada !== 'finalizado') return this.respuestaElevada;
+    const i = this.infoProcesos.get(o.pid);
+    if (!i || !this.procesos.has(o.pid)) return 'inexistente';
+    if (i.ruta?.toLowerCase() !== o.ruta.toLowerCase() || i.creadoExacto !== o.creadoExacto) {
+      return 'cambio';
+    }
+    this.procesos.delete(o.pid);
+    this.infoProcesos.delete(o.pid);
+    return 'finalizado';
   }
 
   /** Si es true, `matarArbol` falla la prueba: liberar memoria nunca debe matar. */

@@ -22,6 +22,7 @@ const CODIGOS_UAC_VENCIDO = new Set([
   'hosts.tiempo_agotado',
   'discos.admin_tiempo',
   'doctor.reparacion_tiempo',
+  'procesos.elevado_tiempo',
 ]);
 
 export function traducirError(e: ErrorIpc, t: Textos = textos): string {

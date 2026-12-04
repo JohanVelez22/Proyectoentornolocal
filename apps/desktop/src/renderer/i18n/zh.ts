@@ -252,6 +252,17 @@ export const zh: TextosParciales = {
       'herramientas.pid_sistema': 'PID {pid} 属于系统进程，无法结束。',
       'herramientas.proceso_propio': '无法结束 WolfCore Dev 或启动它的进程。',
       'herramientas.proceso_inexistente': '进程 {pid} 已不存在。',
+      'procesos.acceso_denegado':
+        '无法结束 {nombre}（PID {pid}）：拒绝访问。它是以管理员权限或由另一个帐户打开的。',
+      'procesos.no_elevable':
+        '{nombre}（PID {pid}）不是 WolfCore Dev 的服务器：不提供使用管理员权限结束它的选项。',
+      'procesos.sin_confirmar': '缺少结束该进程的确认。',
+      'procesos.elevado_cancelado': '已取消管理员权限请求；没有结束任何进程。',
+      'procesos.elevado_tiempo': '没有人及时接受管理员权限请求；没有结束任何进程。',
+      'procesos.elevado_cambio': '进程 {pid} 在列出后已发生变化；没有结束任何进程。请刷新列表。',
+      'procesos.elevado_fallo':
+        '即使使用管理员权限也无法结束 {nombre}（PID {pid}）。请重启电脑以释放它。',
+      'procesos.elevado_no_disponible': '此处无法使用管理员权限结束进程。',
       'herramientas.sin_editor':
         '未检测到代码编辑器。请安装一个编辑器（VS Code、Cursor、PhpStorm、Sublime Text…）。',
       'herramientas.editor_no_instalado': '{nombre} 未安装。请在“设置”中选择其他编辑器。',
@@ -2996,8 +3007,26 @@ export const zh: TextosParciales = {
         `${servicio} 的端口 ${puerto} 正被其他程序占用：${programa}（PID ${pid}）。`,
       ramAlta: (porcentaje: number) =>
         `本机内存使用率已达 ${porcentaje} %。请关闭不用的服务以提升响应速度。`,
-      huerfano: (pid: number, puertos: number[]) =>
-        `检测到非 WolfCore Dev 管理的 php-cgi（PID ${pid}）正在监听 ${puertos.join('、')}：可能是上次会话残留。`,
+      huerfanoSinOrigen: (pid: number, puertos: number[]) =>
+        `有一个不属于本次会话的 php-cgi（PID ${pid}）正在 ${puertos.join(', ')} 上监听，无法确定它属于哪个程序。`,
+      huerfanoAnterior: (nombre: string, pid: number, puertos: number[]) =>
+        `${nombre}（PID ${pid}）来自之前的 WolfCore Dev 会话，仍在 ${puertos.join(', ')} 上监听。`,
+      huerfanoAdmin: (nombre: string, pid: number, puertos: number[]) =>
+        `之前 WolfCore Dev 会话的进程，以管理员权限打开：${nombre}（PID ${pid}）正在 ${puertos.join(', ')} 上监听。`,
+      huerfanoOtraCuenta: (nombre: string, pid: number, puertos: number[]) =>
+        `之前 WolfCore Dev 会话的进程，由另一个 Windows 帐户打开：${nombre}（PID ${pid}）正在 ${puertos.join(', ')} 上监听。`,
+      huerfanoAjeno: (nombre: string, pid: number, puertos: number[]) =>
+        `${nombre}（PID ${pid}）属于其他程序，正在 ${puertos.join(', ')} 上监听。`,
+      ocupado: (servicio: string, puerto: number) => `${servicio} 的端口 ${puerto} 已被占用。`,
+      denegadoTitulo: '拒绝访问',
+      denegadoTexto: (nombre: string, pid: number) =>
+        `WolfCore Dev 无法以普通权限结束 ${nombre}（PID ${pid}）：它是以管理员权限或由另一个 Windows 帐户打开的。`,
+      denegadoAdmin:
+        '这是 WolfCore Dev 的服务器，因此您可以使用管理员权限结束它：Windows 会请您确认，并在再次核实是同一进程后，只关闭该进程。',
+      denegadoAlternativas:
+        '您也可以重启电脑，或以管理员身份打开任务管理器，在“详细信息”中结束该 PID。',
+      finalizarAdmin: '使用管理员权限结束',
+      finalizadoAdmin: (nombre: string) => `已使用管理员权限结束 ${nombre}`,
       finalizar: '结束进程',
       finalizarTitulo: '结束此进程？',
       finalizarTexto: (nombre: string, pid: number) =>

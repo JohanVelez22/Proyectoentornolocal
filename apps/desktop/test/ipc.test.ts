@@ -289,6 +289,7 @@ function nucleoFalso() {
         'carpetaRegistro',
         'puertosEnUso',
         'finalizarProceso',
+        'finalizarProcesoElevado',
         'limpiarBom',
         'leerImagen',
         'guardarImagen',
@@ -1344,6 +1345,7 @@ describe('registrarIpc', () => {
         'herramientas.saludDiscos',
         'herramientas.saludDiscosAdmin',
         'herramientas.finalizarProceso',
+        'herramientas.finalizarProcesoElevado',
         'herramientas.limpiarBom',
         'buscar.iniciar',
         'buscar.cancelar',
@@ -2177,6 +2179,10 @@ describe('IPC de la Etapa B', () => {
         ['herramientas.finalizarProceso', [1.5, 'x']],
         ['herramientas.finalizarProceso', [1234, '']],
         ['herramientas.finalizarProceso', [1234, 'node.exe', { forzar: 'si' }]],
+        ['herramientas.finalizarProcesoElevado', [8276.5, 'php-cgi', { confirmado: true }]],
+        ['herramientas.finalizarProcesoElevado', [8276, 'php-cgi']],
+        ['herramientas.finalizarProcesoElevado', [8276, '', { confirmado: true }]],
+        ['herramientas.finalizarProcesoElevado', [8276, 'php-cgi', { creado: 'x'.repeat(41) }]],
         ['herramientas.limpiarBom', [[path.join(carpeta, 'a.php')], true]],
         ['herramientas.limpiarBom', [[], true]],
         ['herramientas.limpiarBom', [['x'], 'true']],
@@ -2219,6 +2225,7 @@ describe('IPC de la Etapa B', () => {
         'leerRegistro',
         'carpetaRegistro',
         'finalizarProceso',
+        'finalizarProcesoElevado',
         'limpiarBom',
         'emitirCertificadoLibre',
         'cambiarPuertoMcp',
@@ -2259,6 +2266,24 @@ describe('IPC de la Etapa B', () => {
       expect(f['finalizarProceso']).toHaveBeenCalledWith(4321, 'node.exe', {
         forzar: true,
         creado: '133000000000000000',
+      });
+      // P6b: solo PID, nombre, hora y confirmado === true exacto; nada de rutas desde la interfaz.
+      await llamar('herramientas.finalizarProcesoElevado', 8276, 'php-cgi.exe', {
+        creado: '134403994551408920',
+        confirmado: 'true',
+        ruta: 'C:\\otro\\php-cgi.exe',
+      });
+      expect(f['finalizarProcesoElevado']).toHaveBeenLastCalledWith(8276, 'php-cgi.exe', {
+        creado: '134403994551408920',
+        confirmado: false,
+      });
+      await llamar('herramientas.finalizarProcesoElevado', 8276, 'php-cgi.exe', {
+        creado: null,
+        confirmado: true,
+      });
+      expect(f['finalizarProcesoElevado']).toHaveBeenLastCalledWith(8276, 'php-cgi.exe', {
+        creado: null,
+        confirmado: true,
       });
       await llamar('mcp.responderConfirmacion', 'c1', false);
       expect(f['responderConfirmacionMcp']).toHaveBeenCalledWith('c1', false);

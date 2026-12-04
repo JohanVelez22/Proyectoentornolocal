@@ -650,6 +650,20 @@ export const es = {
       'herramientas.proceso_propio':
         'No se puede finalizar WolfCore Dev ni el proceso que lo inició.',
       'herramientas.proceso_inexistente': 'El proceso {pid} ya no existe.',
+      'procesos.acceso_denegado':
+        'No se pudo finalizar {nombre} (PID {pid}): acceso denegado. Se abrió con permisos de administrador o con otra cuenta.',
+      'procesos.no_elevable':
+        '{nombre} (PID {pid}) no es un servidor de WolfCore Dev: no se ofrece finalizarlo con permisos de administrador.',
+      'procesos.sin_confirmar': 'Falta la confirmación para finalizar el proceso.',
+      'procesos.elevado_cancelado': 'Se canceló el permiso de administrador; no se finalizó nada.',
+      'procesos.elevado_tiempo':
+        'Nadie aceptó el permiso de administrador a tiempo; no se finalizó nada.',
+      'procesos.elevado_cambio':
+        'El proceso {pid} cambió desde que se listó; no se finalizó nada. Actualice la lista.',
+      'procesos.elevado_fallo':
+        'No se pudo finalizar {nombre} (PID {pid}) ni con permisos de administrador. Reinicie el equipo para liberarlo.',
+      'procesos.elevado_no_disponible':
+        'Finalizar con permisos de administrador no está disponible aquí.',
       'herramientas.sin_editor':
         'No se encontró ningún editor de código. Instale uno (VS Code, Cursor, PhpStorm, Sublime Text…).',
       'herramientas.editor_no_instalado':
@@ -4664,8 +4678,27 @@ export const es = {
         `El puerto ${puerto} de ${servicio} lo usa otro programa: ${programa} (PID ${pid}).`,
       ramAlta: (porcentaje: number) =>
         `La memoria del equipo está al ${porcentaje} %. Apague lo que no use para que todo responda mejor.`,
-      huerfano: (pid: number, puertos: number[]) =>
-        `Hay un php-cgi que no es de WolfCore Dev (PID ${pid}) escuchando en ${puertos.join(', ')}: quedó de una sesión anterior.`,
+      huerfanoSinOrigen: (pid: number, puertos: number[]) =>
+        `Hay un php-cgi (PID ${pid}) escuchando en ${puertos.join(', ')} que no es de esta sesión; no se pudo saber de qué programa es.`,
+      huerfanoAnterior: (nombre: string, pid: number, puertos: number[]) =>
+        `${nombre} (PID ${pid}) es de una sesión anterior de WolfCore Dev y sigue escuchando en ${puertos.join(', ')}.`,
+      huerfanoAdmin: (nombre: string, pid: number, puertos: number[]) =>
+        `Proceso de una sesión anterior de WolfCore Dev, abierto con permisos de administrador: ${nombre} (PID ${pid}) escucha en ${puertos.join(', ')}.`,
+      huerfanoOtraCuenta: (nombre: string, pid: number, puertos: number[]) =>
+        `Proceso de una sesión anterior de WolfCore Dev, abierto con otra cuenta de Windows: ${nombre} (PID ${pid}) escucha en ${puertos.join(', ')}.`,
+      huerfanoAjeno: (nombre: string, pid: number, puertos: number[]) =>
+        `${nombre} (PID ${pid}) es de otro programa y escucha en ${puertos.join(', ')}.`,
+      ocupado: (servicio: string, puerto: number) =>
+        `El puerto ${puerto} de ${servicio} está ocupado.`,
+      denegadoTitulo: 'Acceso denegado',
+      denegadoTexto: (nombre: string, pid: number) =>
+        `WolfCore Dev no puede finalizar ${nombre} (PID ${pid}) con sus permisos normales: se abrió con permisos de administrador o con otra cuenta de Windows.`,
+      denegadoAdmin:
+        'Es un servidor de WolfCore Dev, así que puede finalizarlo con permisos de administrador: Windows le pedirá confirmación y solo se cerrará ese proceso, tras comprobar de nuevo que es el mismo.',
+      denegadoAlternativas:
+        'También puede reiniciar el equipo, o abrir el Administrador de tareas como administrador, ir a Detalles y finalizar ese PID.',
+      finalizarAdmin: 'Finalizar con permisos de administrador',
+      finalizadoAdmin: (nombre: string) => `${nombre} finalizado con permisos de administrador`,
       grupo: (n: number) => `Problemas detectados (${n})`,
       verTodos: (n: number) => `Ver los ${n}`,
       verMenos: 'Ver menos',
