@@ -3,8 +3,7 @@ import { EllipsisHorizontal, Warning } from '@vicons/ionicons5';
 import { NButton, NIcon, useDialog } from 'naive-ui';
 import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
-import { api } from '../api';
-import { useAccion } from '../composables/useAccion';
+import { useFinalizarProceso } from '../composables/useFinalizarProceso';
 import { solicitudes } from '../composables/solicitudes';
 import { textos } from '../i18n';
 import { useMetricas } from '../stores/metricas';
@@ -22,7 +21,7 @@ const t = textos.panel;
 const metricas = useMetricas();
 const problemas = useProblemas();
 const dialog = useDialog();
-const { ejecutar } = useAccion();
+const { finalizarProceso } = useFinalizarProceso();
 const router = useRouter();
 
 /** Abre Herramientas → Puertos en uso (para ver quién ocupa un puerto). */
@@ -44,13 +43,12 @@ function finalizar(a: AlertaPanel): void {
     content: t.alertas.finalizarTexto(p.nombre, p.pid),
     positiveText: t.alertas.finalizar,
     negativeText: textos.acciones.cancelar,
-    onPositiveClick: async () => {
-      const r = await ejecutar(
-        `finalizar-${p.pid}`,
-        () => api().herramientas.finalizarProceso(p.pid, p.nombre, { creado: p.creado }),
-        { exito: t.alertas.finalizado(p.nombre) },
-      );
-      if (r) await metricas.cargarPuertos();
+    // Este diálogo se cierra ya: si Windows niega el acceso, se abre otro con la explicación.
+    onPositiveClick: () => {
+      void (async () => {
+        const ok = await finalizarProceso(p, { exito: t.alertas.finalizado });
+        if (ok) await metricas.cargarPuertos();
+      })();
     },
   });
 }

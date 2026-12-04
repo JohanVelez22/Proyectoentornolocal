@@ -685,6 +685,21 @@ export const fr: Textos = {
       'herramientas.proceso_propio':
         'Impossible de terminer WolfCore Dev ni le processus qui l’a lancé.',
       'herramientas.proceso_inexistente': 'Le processus {pid} n’existe plus.',
+      'procesos.acceso_denegado':
+        'Impossible de terminer {nombre} (PID {pid}) : accès refusé. Il a été ouvert avec des droits d’administrateur ou avec un autre compte.',
+      'procesos.no_elevable':
+        '{nombre} (PID {pid}) n’est pas un serveur de WolfCore Dev : il n’est pas proposé de le terminer avec des droits d’administrateur.',
+      'procesos.sin_confirmar': 'La confirmation pour terminer le processus manque.',
+      'procesos.elevado_cancelado':
+        'L’autorisation d’administrateur a été annulée ; rien n’a été terminé.',
+      'procesos.elevado_tiempo':
+        'Personne n’a accepté l’autorisation d’administrateur à temps ; rien n’a été terminé.',
+      'procesos.elevado_cambio':
+        'Le processus {pid} a changé depuis l’affichage de la liste ; rien n’a été terminé. Actualisez la liste.',
+      'procesos.elevado_fallo':
+        'Impossible de terminer {nombre} (PID {pid}), même avec des droits d’administrateur. Redémarrez l’ordinateur pour le libérer.',
+      'procesos.elevado_no_disponible':
+        'Terminer avec des droits d’administrateur n’est pas disponible ici.',
       'herramientas.sin_editor':
         'Aucun éditeur de code n’a été trouvé. Installez-en un (VS Code, Cursor, PhpStorm, Sublime Text…).',
       'herramientas.editor_no_instalado':
@@ -4793,8 +4808,26 @@ export const fr: Textos = {
         `Le port ${puerto} de ${servicio} est utilisé par un autre programme : ${programa} (PID ${pid}).`,
       ramAlta: (porcentaje: number) =>
         `La mémoire de l’ordinateur est à ${porcentaje} %. Éteignez ce que vous n’utilisez pas pour que tout réponde mieux.`,
-      huerfano: (pid: number, puertos: number[]) =>
-        `Un php-cgi qui n’appartient pas à WolfCore Dev (PID ${pid}) écoute sur ${puertos.join(', ')} : il date d’une session précédente.`,
+      huerfanoSinOrigen: (pid: number, puertos: number[]) =>
+        `Un php-cgi (PID ${pid}) qui n’est pas de cette session écoute sur ${puertos.join(', ')} ; impossible de savoir à quel programme il appartient.`,
+      huerfanoAnterior: (nombre: string, pid: number, puertos: number[]) =>
+        `${nombre} (PID ${pid}) provient d’une session précédente de WolfCore Dev et écoute toujours sur ${puertos.join(', ')}.`,
+      huerfanoAdmin: (nombre: string, pid: number, puertos: number[]) =>
+        `Processus d’une session précédente de WolfCore Dev, ouvert avec des droits d’administrateur : ${nombre} (PID ${pid}) écoute sur ${puertos.join(', ')}.`,
+      huerfanoOtraCuenta: (nombre: string, pid: number, puertos: number[]) =>
+        `Processus d’une session précédente de WolfCore Dev, ouvert avec un autre compte Windows : ${nombre} (PID ${pid}) écoute sur ${puertos.join(', ')}.`,
+      huerfanoAjeno: (nombre: string, pid: number, puertos: number[]) =>
+        `${nombre} (PID ${pid}) appartient à un autre programme et écoute sur ${puertos.join(', ')}.`,
+      ocupado: (servicio: string, puerto: number) => `Le port ${puerto} de ${servicio} est occupé.`,
+      denegadoTitulo: 'Accès refusé',
+      denegadoTexto: (nombre: string, pid: number) =>
+        `WolfCore Dev ne peut pas terminer ${nombre} (PID ${pid}) avec ses droits habituels : il a été ouvert avec des droits d’administrateur ou avec un autre compte Windows.`,
+      denegadoAdmin:
+        'C’est un serveur de WolfCore Dev : vous pouvez donc le terminer avec des droits d’administrateur. Windows vous demandera de confirmer et seul ce processus sera fermé, après avoir vérifié à nouveau qu’il s’agit bien du même.',
+      denegadoAlternativas:
+        'Vous pouvez aussi redémarrer l’ordinateur, ou ouvrir le Gestionnaire des tâches en tant qu’administrateur, aller dans Détails et terminer ce PID.',
+      finalizarAdmin: 'Terminer avec des droits d’administrateur',
+      finalizadoAdmin: (nombre: string) => `${nombre} terminé avec des droits d’administrateur`,
       grupo: (n: number) => `Problèmes détectés (${n})`,
       verTodos: (n: number) => `Voir les ${n}`,
       verMenos: 'Voir moins',

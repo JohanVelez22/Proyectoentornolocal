@@ -3024,6 +3024,19 @@ const TABLA: Record<RutaIpc, Manejador> = {
         : { creado: textoAcotado(o['creado'], 1, 40, 'creado') }),
     });
   },
+  // P6b: tras un acceso denegado. Solo el PID (entero), el nombre como confirmación, la hora de
+  // creación de la lista y `confirmado === true`; la ruta la vuelve a leer el núcleo, nunca llega
+  // de la interfaz.
+  'herramientas.finalizarProcesoElevado': (n, _s, p, confirmacion, opciones) => {
+    const o = objetoPlano<Record<string, unknown>>(opciones, 'opciones');
+    return n.finalizarProcesoElevado(pid(p), textoAcotado(confirmacion, 1, 260, 'confirmación'), {
+      creado:
+        o['creado'] === undefined || o['creado'] === null
+          ? null
+          : textoAcotado(o['creado'], 1, 40, 'creado'),
+      confirmado: confirmadoExacto(o['confirmado']),
+    });
+  },
   'herramientas.limpiarBom': async (n, s, rutas, simular) => {
     const lista = listaTextos(rutas, 1000, 260, 'rutas').map((r) =>
       s.elegidas.exigir(r, 'archivo'),

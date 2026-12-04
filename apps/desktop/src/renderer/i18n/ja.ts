@@ -287,6 +287,19 @@ export const ja: TextosParciales = {
       'herramientas.pid_sistema': 'PID {pid} はシステムプロセスのため終了できません。',
       'herramientas.proceso_propio': 'WolfCore Dev やそれを起動したプロセスは終了できません。',
       'herramientas.proceso_inexistente': 'プロセス {pid} はすでに存在しません。',
+      'procesos.acceso_denegado':
+        '{nombre} (PID {pid}) を終了できませんでした: アクセスが拒否されました。管理者権限または別のアカウントで開かれています。',
+      'procesos.no_elevable':
+        '{nombre} (PID {pid}) は WolfCore Dev のサーバーではないため、管理者権限での終了は提供されません。',
+      'procesos.sin_confirmar': 'プロセスを終了するための確認がありません。',
+      'procesos.elevado_cancelado': '管理者権限の要求が取り消されました。何も終了していません。',
+      'procesos.elevado_tiempo':
+        '管理者権限の要求が時間内に承認されませんでした。何も終了していません。',
+      'procesos.elevado_cambio':
+        'プロセス {pid} は一覧表示の後に変わりました。何も終了していません。一覧を更新してください。',
+      'procesos.elevado_fallo':
+        '管理者権限でも {nombre} (PID {pid}) を終了できませんでした。解放するにはコンピューターを再起動してください。',
+      'procesos.elevado_no_disponible': 'ここでは管理者権限での終了は利用できません。',
       'herramientas.sin_editor':
         'コードエディターが見つかりません。VS Code、Cursor、PhpStorm、Sublime Text などをインストールしてください。',
       'herramientas.editor_no_instalado':
@@ -3306,8 +3319,27 @@ export const ja: TextosParciales = {
         `${servicio} のポート ${puerto} は別プログラム ${programa} (PID ${pid}) が使用中です。`,
       ramAlta: (porcentaje: number) =>
         `PCのメモリ使用率が ${porcentaje}% です。不要なサービスを停止すると応答が改善します。`,
-      huerfano: (pid: number, puertos: number[]) =>
-        `WolfCore Dev 管理外の php-cgi (PID ${pid}) が ${puertos.join(', ')} で待ち受けています（前回セッションの残り）。`,
+      huerfanoSinOrigen: (pid: number, puertos: number[]) =>
+        `このセッションのものではない php-cgi (PID ${pid}) が ${puertos.join(', ')} で待ち受けています。どのプログラムのものかは判別できませんでした。`,
+      huerfanoAnterior: (nombre: string, pid: number, puertos: number[]) =>
+        `${nombre} (PID ${pid}) は以前の WolfCore Dev セッションのもので、まだ ${puertos.join(', ')} で待ち受けています。`,
+      huerfanoAdmin: (nombre: string, pid: number, puertos: number[]) =>
+        `以前の WolfCore Dev セッションのプロセスで、管理者権限で開かれています: ${nombre} (PID ${pid}) が ${puertos.join(', ')} で待ち受けています。`,
+      huerfanoOtraCuenta: (nombre: string, pid: number, puertos: number[]) =>
+        `以前の WolfCore Dev セッションのプロセスで、別の Windows アカウントで開かれています: ${nombre} (PID ${pid}) が ${puertos.join(', ')} で待ち受けています。`,
+      huerfanoAjeno: (nombre: string, pid: number, puertos: number[]) =>
+        `${nombre} (PID ${pid}) は別のプログラムのもので、${puertos.join(', ')} で待ち受けています。`,
+      ocupado: (servicio: string, puerto: number) =>
+        `${servicio} のポート ${puerto} は使用中です。`,
+      denegadoTitulo: 'アクセスが拒否されました',
+      denegadoTexto: (nombre: string, pid: number) =>
+        `WolfCore Dev は通常の権限では ${nombre} (PID ${pid}) を終了できません。管理者権限または別の Windows アカウントで開かれています。`,
+      denegadoAdmin:
+        'WolfCore Dev のサーバーなので、管理者権限で終了できます。Windows が確認を求め、同じプロセスであることを再確認したうえで、そのプロセスだけを終了します。',
+      denegadoAlternativas:
+        'コンピューターを再起動するか、タスク マネージャーを管理者として開き、[詳細] でその PID を終了することもできます。',
+      finalizarAdmin: '管理者権限で終了',
+      finalizadoAdmin: (nombre: string) => `${nombre} を管理者権限で終了しました`,
       finalizar: 'プロセスを終了',
       finalizarTitulo: 'このプロセスを終了しますか？',
       finalizarTexto: (nombre: string, pid: number) =>

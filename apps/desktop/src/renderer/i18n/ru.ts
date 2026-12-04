@@ -287,6 +287,19 @@ export const ru: TextosParciales = {
       'herramientas.proceso_propio':
         'Нельзя завершить WolfCore Dev или процесс, который его запустил.',
       'herramientas.proceso_inexistente': 'Процесс {pid} больше не существует.',
+      'procesos.acceso_denegado':
+        'Не удалось завершить {nombre} (PID {pid}): доступ запрещён. Процесс открыт с правами администратора или под другой учётной записью.',
+      'procesos.no_elevable':
+        '{nombre} (PID {pid}) не является сервером WolfCore Dev: завершение с правами администратора не предлагается.',
+      'procesos.sin_confirmar': 'Нет подтверждения для завершения процесса.',
+      'procesos.elevado_cancelado': 'Запрос прав администратора отменён; ничего не завершено.',
+      'procesos.elevado_tiempo':
+        'Никто вовремя не подтвердил права администратора; ничего не завершено.',
+      'procesos.elevado_cambio':
+        'Процесс {pid} изменился с момента вывода списка; ничего не завершено. Обновите список.',
+      'procesos.elevado_fallo':
+        'Не удалось завершить {nombre} (PID {pid}) даже с правами администратора. Перезагрузите компьютер, чтобы освободить его.',
+      'procesos.elevado_no_disponible': 'Завершение с правами администратора здесь недоступно.',
       'herramientas.sin_editor':
         'Редактор кода не найден. Установите один из них (VS Code, Cursor, PhpStorm, Sublime Text…).',
       'herramientas.editor_no_instalado':
@@ -3301,8 +3314,26 @@ export const ru: TextosParciales = {
         `Порт ${puerto} службы ${servicio} занят другой программой: ${programa} (PID ${pid}).`,
       ramAlta: (porcentaje: number) =>
         `Память компьютера занята на ${porcentaje} %. Остановите неиспользуемое для лучшей отзывчивости.`,
-      huerfano: (pid: number, puertos: number[]) =>
-        `Обнаружен сторонний php-cgi (PID ${pid}), слушающий ${puertos.join(', ')}: остался от предыдущего сеанса.`,
+      huerfanoSinOrigen: (pid: number, puertos: number[]) =>
+        `php-cgi (PID ${pid}), не относящийся к этому сеансу, прослушивает ${puertos.join(', ')}; определить, какой программе он принадлежит, не удалось.`,
+      huerfanoAnterior: (nombre: string, pid: number, puertos: number[]) =>
+        `${nombre} (PID ${pid}) остался от предыдущего сеанса WolfCore Dev и всё ещё прослушивает ${puertos.join(', ')}.`,
+      huerfanoAdmin: (nombre: string, pid: number, puertos: number[]) =>
+        `Процесс предыдущего сеанса WolfCore Dev, открытый с правами администратора: ${nombre} (PID ${pid}) прослушивает ${puertos.join(', ')}.`,
+      huerfanoOtraCuenta: (nombre: string, pid: number, puertos: number[]) =>
+        `Процесс предыдущего сеанса WolfCore Dev, открытый под другой учётной записью Windows: ${nombre} (PID ${pid}) прослушивает ${puertos.join(', ')}.`,
+      huerfanoAjeno: (nombre: string, pid: number, puertos: number[]) =>
+        `${nombre} (PID ${pid}) принадлежит другой программе и прослушивает ${puertos.join(', ')}.`,
+      ocupado: (servicio: string, puerto: number) => `Порт ${puerto} службы ${servicio} занят.`,
+      denegadoTitulo: 'Доступ запрещён',
+      denegadoTexto: (nombre: string, pid: number) =>
+        `WolfCore Dev не может завершить ${nombre} (PID ${pid}) с обычными правами: процесс открыт с правами администратора или под другой учётной записью Windows.`,
+      denegadoAdmin:
+        'Это сервер WolfCore Dev, поэтому вы можете завершить его с правами администратора: Windows попросит подтверждение, и будет закрыт только этот процесс после повторной проверки, что это тот же самый.',
+      denegadoAlternativas:
+        'Также можно перезагрузить компьютер или открыть Диспетчер задач от имени администратора, перейти на вкладку «Подробности» и завершить этот PID.',
+      finalizarAdmin: 'Завершить с правами администратора',
+      finalizadoAdmin: (nombre: string) => `${nombre} завершён с правами администратора`,
       finalizar: 'Завершить процесс',
       finalizarTitulo: 'Завершить этот процесс?',
       finalizarTexto: (nombre: string, pid: number) =>

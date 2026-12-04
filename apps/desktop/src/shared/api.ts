@@ -2560,6 +2560,16 @@ export interface ApiEntorno {
       confirmacion: string,
       opciones?: { forzar?: boolean; creado?: string | null },
     ): Promise<{ pid: number; nombre: string }>;
+    /**
+     * «Finalizar con permisos de administrador» (UAC) tras `procesos.acceso_denegado` con
+     * `elevable: 1`: solo servidores de WolfCore Dev dentro de su `bin/`. `confirmado` debe ser
+     * exactamente `true`; el núcleo vuelve a identificar el proceso por PID, ruta y hora.
+     */
+    finalizarProcesoElevado(
+      pid: number,
+      confirmacion: string,
+      opciones: { creado: string | null; confirmado: boolean },
+    ): Promise<{ pid: number; nombre: string }>;
     /** Rutas elegidas con `sistema.elegirArchivos` o `sistema.elegirCarpeta`. */
     limpiarBom(rutas: string[], simular: boolean): Promise<ResultadoBom[]>;
     /**
@@ -4072,6 +4082,7 @@ export const RUTAS_IPC = [
   'registros.abrirCarpeta',
   'herramientas.puertos',
   'herramientas.finalizarProceso',
+  'herramientas.finalizarProcesoElevado',
   'herramientas.limpiarBom',
   'herramientas.emitirCertificado',
   'herramientas.entorno',

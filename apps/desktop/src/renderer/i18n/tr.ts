@@ -277,6 +277,19 @@ export const tr: TextosParciales = {
       'herramientas.pid_sistema': 'PID {pid} sisteme aittir ve sonlandırılamaz.',
       'herramientas.proceso_propio': 'WolfCore Dev veya onu başlatan işlem sonlandırılamaz.',
       'herramientas.proceso_inexistente': '{pid} işlemi artık mevcut değil.',
+      'procesos.acceso_denegado':
+        '{nombre} (PID {pid}) sonlandırılamadı: erişim reddedildi. Süreç yönetici izinleriyle veya başka bir hesapla açılmış.',
+      'procesos.no_elevable':
+        '{nombre} (PID {pid}) bir WolfCore Dev sunucusu değil: yönetici izinleriyle sonlandırma önerilmez.',
+      'procesos.sin_confirmar': 'Süreci sonlandırmak için onay eksik.',
+      'procesos.elevado_cancelado': 'Yönetici izni iptal edildi; hiçbir şey sonlandırılmadı.',
+      'procesos.elevado_tiempo':
+        'Yönetici izni zamanında kabul edilmedi; hiçbir şey sonlandırılmadı.',
+      'procesos.elevado_cambio':
+        '{pid} numaralı süreç listelendiğinden beri değişti; hiçbir şey sonlandırılmadı. Listeyi yenileyin.',
+      'procesos.elevado_fallo':
+        '{nombre} (PID {pid}) yönetici izinleriyle bile sonlandırılamadı. Serbest bırakmak için bilgisayarı yeniden başlatın.',
+      'procesos.elevado_no_disponible': 'Yönetici izinleriyle sonlandırma burada kullanılamıyor.',
       'herramientas.sin_editor':
         'Kod düzenleyici bulunamadı. Bir tane yükleyin (VS Code, Cursor, PhpStorm, Sublime Text…).',
       'herramientas.editor_no_instalado':
@@ -3261,8 +3274,27 @@ export const tr: TextosParciales = {
         `${servicio} için ${puerto} bağlantı noktasını başka bir program kullanıyor: ${programa} (PID ${pid}).`,
       ramAlta: (porcentaje: number) =>
         `Bilgisayar belleği %${porcentaje} dolu. Daha iyi yanıt için kullanmadıklarınızı kapatın.`,
-      huerfano: (pid: number, puertos: number[]) =>
-        `WolfCore Dev’e ait olmayan bir php-cgi (PID ${pid}) ${puertos.join(', ')} üzerinde dinliyor: önceki oturumdan kalmış.`,
+      huerfanoSinOrigen: (pid: number, puertos: number[]) =>
+        `Bu oturuma ait olmayan bir php-cgi (PID ${pid}) ${puertos.join(', ')} üzerinde dinliyor; hangi programa ait olduğu belirlenemedi.`,
+      huerfanoAnterior: (nombre: string, pid: number, puertos: number[]) =>
+        `${nombre} (PID ${pid}) önceki bir WolfCore Dev oturumundan kaldı ve hâlâ ${puertos.join(', ')} üzerinde dinliyor.`,
+      huerfanoAdmin: (nombre: string, pid: number, puertos: number[]) =>
+        `Önceki bir WolfCore Dev oturumundan, yönetici izinleriyle açılmış süreç: ${nombre} (PID ${pid}) ${puertos.join(', ')} üzerinde dinliyor.`,
+      huerfanoOtraCuenta: (nombre: string, pid: number, puertos: number[]) =>
+        `Önceki bir WolfCore Dev oturumundan, başka bir Windows hesabıyla açılmış süreç: ${nombre} (PID ${pid}) ${puertos.join(', ')} üzerinde dinliyor.`,
+      huerfanoAjeno: (nombre: string, pid: number, puertos: number[]) =>
+        `${nombre} (PID ${pid}) başka bir programa ait ve ${puertos.join(', ')} üzerinde dinliyor.`,
+      ocupado: (servicio: string, puerto: number) =>
+        `${servicio} için ${puerto} numaralı bağlantı noktası dolu.`,
+      denegadoTitulo: 'Erişim reddedildi',
+      denegadoTexto: (nombre: string, pid: number) =>
+        `WolfCore Dev, ${nombre} (PID ${pid}) sürecini normal izinleriyle sonlandıramıyor: süreç yönetici izinleriyle veya başka bir Windows hesabıyla açılmış.`,
+      denegadoAdmin:
+        'Bu bir WolfCore Dev sunucusu; bu nedenle yönetici izinleriyle sonlandırabilirsiniz: Windows onay isteyecek ve aynı süreç olduğu yeniden doğrulandıktan sonra yalnızca o süreç kapatılacak.',
+      denegadoAlternativas:
+        'Ayrıca bilgisayarı yeniden başlatabilir veya Görev Yöneticisi’ni yönetici olarak açıp Ayrıntılar sekmesinde o PID’yi sonlandırabilirsiniz.',
+      finalizarAdmin: 'Yönetici izinleriyle sonlandır',
+      finalizadoAdmin: (nombre: string) => `${nombre} yönetici izinleriyle sonlandırıldı`,
       finalizar: 'İşlemi sonlandır',
       finalizarTitulo: 'Bu işlem sonlandırılsın mı?',
       finalizarTexto: (nombre: string, pid: number) =>

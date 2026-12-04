@@ -205,10 +205,25 @@ const esElMismoPrograma = (proceso: string, servicio: string): boolean =>
   PROGRAMAS_SUELTOS.includes(servicio) && proceso.replace(/\.exe$/i, '').toLowerCase() === servicio;
 
 /**
+ * De quién es un proceso que escucha en `puertos`, según el `origen` que da el núcleo (P6b): de
+ * una sesión anterior de WolfCore Dev (y si quedó abierto con permisos de administrador o desde
+ * otra cuenta), de otro programa o, si no se pudo saber, sin afirmar nada.
+ */
+export function textoOrigen(p: PuertoEnUso, puertos: number[]): string {
+  const o = p.origen;
+  if (!o || o.deWolfcore === null) return ta.huerfanoSinOrigen(p.pid, puertos);
+  if (!o.deWolfcore) return ta.huerfanoAjeno(p.nombre, p.pid, puertos);
+  if (o.privilegio === 'elevado') return ta.huerfanoAdmin(p.nombre, p.pid, puertos);
+  if (o.privilegio !== 'usuario') return ta.huerfanoOtraCuenta(p.nombre, p.pid, puertos);
+  return ta.huerfanoAnterior(p.nombre, p.pid, puertos);
+}
+
+/**
  * Alertas del panel:
- * - un puerto de un servicio que no está encendido lo usa un programa ajeno;
+ * - un puerto de un servicio que no está encendido lo usa un programa ajeno (o un servidor que
+ *   dejó una sesión anterior de WolfCore Dev, y entonces se dice así);
  * - la RAM del equipo pasa del umbral;
- * - php-cgi que no es de WolfCore Dev escucha en un puerto (huérfano de una sesión anterior).
+ * - un php-cgi que no es de esta sesión escucha en un puerto (`textoOrigen` dice de quién es).
  */
 export function calcularAlertas(d: {
   muestra: MuestraSistema | null;
@@ -232,7 +247,9 @@ export function calcularAlertas(d: {
         tipo: mismo ? 'externo' : 'conflicto',
         texto: mismo
           ? ta.externo(s.nombre, ajeno.nombre)
-          : ta.conflicto(s.nombre, puerto, ajeno.nombre, ajeno.pid),
+          : ajeno.origen?.deWolfcore
+            ? `${ta.ocupado(s.nombre, puerto)} ${textoOrigen(ajeno, [puerto])}`
+            : ta.conflicto(s.nombre, puerto, ajeno.nombre, ajeno.pid),
         proceso: { pid: ajeno.pid, nombre: ajeno.nombre, creado: ajeno.creado },
       });
     }
@@ -257,8 +274,8 @@ export function calcularAlertas(d: {
     alertas.push({
       clave: `huerfano-${pid}`,
       tipo: 'huerfano',
-      texto: ta.huerfano(
-        pid,
+      texto: textoOrigen(
+        p,
         ps.map((x) => x.puerto),
       ),
       proceso: { pid, nombre: p.nombre, creado: p.creado },

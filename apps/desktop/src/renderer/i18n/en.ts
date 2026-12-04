@@ -643,6 +643,20 @@ export const en: Textos = {
       'herramientas.pid_sistema': 'PID {pid} belongs to the system and cannot be ended.',
       'herramientas.proceso_propio': 'You cannot end WolfCore Dev or the process that started it.',
       'herramientas.proceso_inexistente': 'Process {pid} no longer exists.',
+      'procesos.acceso_denegado':
+        'Could not end {nombre} (PID {pid}): access denied. It was opened with administrator permissions or with another account.',
+      'procesos.no_elevable':
+        '{nombre} (PID {pid}) is not a WolfCore Dev server: ending it with administrator permissions is not offered.',
+      'procesos.sin_confirmar': 'The confirmation to end the process is missing.',
+      'procesos.elevado_cancelado': 'The administrator permission was canceled; nothing was ended.',
+      'procesos.elevado_tiempo':
+        'Nobody accepted the administrator permission in time; nothing was ended.',
+      'procesos.elevado_cambio':
+        'Process {pid} changed since it was listed; nothing was ended. Refresh the list.',
+      'procesos.elevado_fallo':
+        'Could not end {nombre} (PID {pid}) even with administrator permissions. Restart the computer to free it.',
+      'procesos.elevado_no_disponible':
+        'Ending with administrator permissions is not available here.',
       'herramientas.sin_editor':
         'No code editor was found. Install one (VS Code, Cursor, PhpStorm, Sublime Text…).',
       'herramientas.editor_no_instalado':
@@ -4624,8 +4638,26 @@ export const en: Textos = {
         `${servicio} port ${puerto} is used by another program: ${programa} (PID ${pid}).`,
       ramAlta: (porcentaje: number) =>
         `System memory is at ${porcentaje} %. Stop what you are not using so everything responds better.`,
-      huerfano: (pid: number, puertos: number[]) =>
-        `A php-cgi that does not belong to WolfCore Dev (PID ${pid}) is listening on ${puertos.join(', ')}: it is left over from a previous session.`,
+      huerfanoSinOrigen: (pid: number, puertos: number[]) =>
+        `A php-cgi (PID ${pid}) that is not from this session is listening on ${puertos.join(', ')}; its program could not be determined.`,
+      huerfanoAnterior: (nombre: string, pid: number, puertos: number[]) =>
+        `${nombre} (PID ${pid}) is from a previous WolfCore Dev session and is still listening on ${puertos.join(', ')}.`,
+      huerfanoAdmin: (nombre: string, pid: number, puertos: number[]) =>
+        `Process from a previous WolfCore Dev session, opened with administrator permissions: ${nombre} (PID ${pid}) is listening on ${puertos.join(', ')}.`,
+      huerfanoOtraCuenta: (nombre: string, pid: number, puertos: number[]) =>
+        `Process from a previous WolfCore Dev session, opened with another Windows account: ${nombre} (PID ${pid}) is listening on ${puertos.join(', ')}.`,
+      huerfanoAjeno: (nombre: string, pid: number, puertos: number[]) =>
+        `${nombre} (PID ${pid}) belongs to another program and is listening on ${puertos.join(', ')}.`,
+      ocupado: (servicio: string, puerto: number) => `Port ${puerto} of ${servicio} is in use.`,
+      denegadoTitulo: 'Access denied',
+      denegadoTexto: (nombre: string, pid: number) =>
+        `WolfCore Dev cannot end ${nombre} (PID ${pid}) with its normal permissions: it was opened with administrator permissions or with another Windows account.`,
+      denegadoAdmin:
+        'It is a WolfCore Dev server, so you can end it with administrator permissions: Windows will ask you to confirm, and only that process will be closed after checking again that it is the same one.',
+      denegadoAlternativas:
+        'You can also restart the computer, or open Task Manager as administrator, go to Details and end that PID.',
+      finalizarAdmin: 'End with administrator permissions',
+      finalizadoAdmin: (nombre: string) => `${nombre} ended with administrator permissions`,
       grupo: (n: number) => `Problems found (${n})`,
       verTodos: (n: number) => `Show all ${n}`,
       verMenos: 'Show less',

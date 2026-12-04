@@ -283,6 +283,21 @@ export const nl: TextosParciales = {
       'herramientas.proceso_propio':
         'WolfCore Dev en het proces dat het heeft gestart kunnen niet worden beëindigd.',
       'herramientas.proceso_inexistente': 'Proces {pid} bestaat niet meer.',
+      'procesos.acceso_denegado':
+        '{nombre} (PID {pid}) kon niet worden beëindigd: toegang geweigerd. Het is geopend met beheerdersrechten of met een ander account.',
+      'procesos.no_elevable':
+        '{nombre} (PID {pid}) is geen server van WolfCore Dev: beëindigen met beheerdersrechten wordt niet aangeboden.',
+      'procesos.sin_confirmar': 'De bevestiging om het proces te beëindigen ontbreekt.',
+      'procesos.elevado_cancelado':
+        'De beheerderstoestemming is geannuleerd; er is niets beëindigd.',
+      'procesos.elevado_tiempo':
+        'Niemand heeft de beheerderstoestemming op tijd geaccepteerd; er is niets beëindigd.',
+      'procesos.elevado_cambio':
+        'Proces {pid} is veranderd sinds het werd weergegeven; er is niets beëindigd. Vernieuw de lijst.',
+      'procesos.elevado_fallo':
+        '{nombre} (PID {pid}) kon zelfs met beheerdersrechten niet worden beëindigd. Start de computer opnieuw op om het vrij te geven.',
+      'procesos.elevado_no_disponible':
+        'Beëindigen met beheerdersrechten is hier niet beschikbaar.',
       'herramientas.sin_editor':
         'Er is geen code-editor gevonden. Installeer er een (VS Code, Cursor, PhpStorm, Sublime Text…).',
       'herramientas.editor_no_instalado':
@@ -3359,8 +3374,26 @@ export const nl: TextosParciales = {
         `Poort ${puerto} van ${servicio} wordt gebruikt door een ander programma: ${programa} (PID ${pid}).`,
       ramAlta: (porcentaje: number) =>
         `Het geheugen van het apparaat staat op ${porcentaje}%. Sluit af wat u niet gebruikt zodat alles beter reageert.`,
-      huerfano: (pid: number, puertos: number[]) =>
-        `Er is een php-cgi die niet van WolfCore Dev is (PID ${pid}) en luistert op ${puertos.join(', ')}: overgebleven uit een vorige sessie.`,
+      huerfanoSinOrigen: (pid: number, puertos: number[]) =>
+        `Er luistert een php-cgi (PID ${pid}) op ${puertos.join(', ')} die niet uit deze sessie komt; van welk programma hij is, kon niet worden vastgesteld.`,
+      huerfanoAnterior: (nombre: string, pid: number, puertos: number[]) =>
+        `${nombre} (PID ${pid}) komt uit een eerdere sessie van WolfCore Dev en luistert nog steeds op ${puertos.join(', ')}.`,
+      huerfanoAdmin: (nombre: string, pid: number, puertos: number[]) =>
+        `Proces uit een eerdere sessie van WolfCore Dev, geopend met beheerdersrechten: ${nombre} (PID ${pid}) luistert op ${puertos.join(', ')}.`,
+      huerfanoOtraCuenta: (nombre: string, pid: number, puertos: number[]) =>
+        `Proces uit een eerdere sessie van WolfCore Dev, geopend met een ander Windows-account: ${nombre} (PID ${pid}) luistert op ${puertos.join(', ')}.`,
+      huerfanoAjeno: (nombre: string, pid: number, puertos: number[]) =>
+        `${nombre} (PID ${pid}) is van een ander programma en luistert op ${puertos.join(', ')}.`,
+      ocupado: (servicio: string, puerto: number) => `Poort ${puerto} van ${servicio} is bezet.`,
+      denegadoTitulo: 'Toegang geweigerd',
+      denegadoTexto: (nombre: string, pid: number) =>
+        `WolfCore Dev kan ${nombre} (PID ${pid}) niet beëindigen met zijn normale rechten: het is geopend met beheerdersrechten of met een ander Windows-account.`,
+      denegadoAdmin:
+        'Het is een server van WolfCore Dev, dus u kunt het beëindigen met beheerdersrechten: Windows vraagt u om bevestiging en alleen dat proces wordt gesloten, nadat opnieuw is gecontroleerd dat het hetzelfde is.',
+      denegadoAlternativas:
+        'U kunt ook de computer opnieuw opstarten, of Taakbeheer als beheerder openen, naar Details gaan en die PID beëindigen.',
+      finalizarAdmin: 'Beëindigen met beheerdersrechten',
+      finalizadoAdmin: (nombre: string) => `${nombre} beëindigd met beheerdersrechten`,
       finalizar: 'Proces beëindigen',
       finalizarTitulo: 'Dit proces beëindigen?',
       finalizarTexto: (nombre: string, pid: number) =>

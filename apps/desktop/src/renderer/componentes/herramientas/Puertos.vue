@@ -8,18 +8,18 @@ import {
   NModal,
   NTag,
   NTooltip,
-  useMessage,
   type DataTableColumns,
 } from 'naive-ui';
 import { computed, h, onMounted, ref } from 'vue';
 import type { PuertoEnUso } from '../../../shared/api';
 import { api } from '../../api';
 import { useAccion } from '../../composables/useAccion';
+import { useFinalizarProceso } from '../../composables/useFinalizarProceso';
 import { textos } from '../../i18n';
 
 const t = textos.herramientas.puertos;
 const { ejecutar, ocupado } = useAccion();
-const message = useMessage();
+const { finalizarProceso } = useFinalizarProceso();
 
 /**
  * Pista para la interfaz: el núcleo tiene la lista negra definitiva y la aplica siempre. Aquí
@@ -80,18 +80,27 @@ const confirmado = computed(
     !!elegido.value && nombreBase(confirmacion.value.trim()) === nombreBase(elegido.value.nombre),
 );
 
+const finalizando = ref(false);
+
 async function finalizar(): Promise<boolean> {
   const f = elegido.value;
   // Enter doble o clic repetido: una sola petición.
-  if (!f || !confirmado.value || ocupado('finalizar')) return false;
-  const r = await ejecutar('finalizar', () =>
-    api().herramientas.finalizarProceso(f.pid, confirmacion.value.trim(), { creado: f.creado }),
-  );
-  if (!r) return false;
-  message.success(t.finalizado(r.nombre));
-  elegido.value = null;
-  await cargar();
-  return true;
+  if (!f || !confirmado.value || finalizando.value) return false;
+  finalizando.value = true;
+  try {
+    // Acceso denegado (elevado o de otra cuenta): se cierra el modal y se explica con alternativas.
+    const ok = await finalizarProceso(f, {
+      confirmacion: confirmacion.value.trim(),
+      exito: t.finalizado,
+      alDenegar: () => (elegido.value = null),
+    });
+    if (!ok) return false;
+    elegido.value = null;
+    await cargar();
+    return true;
+  } finally {
+    finalizando.value = false;
+  }
 }
 
 const columnas: DataTableColumns<PuertoEnUso> = [
@@ -182,7 +191,7 @@ const ALTO_TABLA = 'calc(100vh - 160px)';
       :positive-button-props="{
         type: 'error',
         disabled: !confirmado,
-        loading: ocupado('finalizar'),
+        loading: finalizando,
       }"
       @positive-click="finalizar"
       @negative-click="elegido = null"
