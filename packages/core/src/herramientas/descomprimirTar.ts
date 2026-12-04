@@ -525,6 +525,8 @@ export async function extraerTar(
       const nombreArchivo = partes.pop()!;
       const carpeta = await asegurarCarpeta(partes.join('/'));
       const final = path.join(carpeta, nombreArchivo);
+      // Defensa final: la ruta RESUELTA debe quedar dentro del destino (no basta con el nombre).
+      if (!path.resolve(final).startsWith(raizReal + path.sep)) throw peligroso(e.rel);
       const previo = await existe(final);
       if (previo === 'carpeta') {
         throw new ErrorWolf(

@@ -384,6 +384,37 @@ describe('extraerArchivoComprimido con tar', () => {
     expect(existsSync(destino)).toBe(false);
   });
 
+  it('un enlace que apunta fuera nunca se crea en el destino y una bomba de proporción se rechaza', async () => {
+    const f = archivoFalso('a.tar');
+    const destino = path.join(dir, 'salida');
+    const { exec } = tarFalso([
+      { nombre: 'ok.txt', datos: 'x' },
+      { nombre: 'fuera', tipo: 'l' },
+      { nombre: 'duro', tipo: 'h' },
+    ]);
+    const r = await extraerArchivoComprimido(
+      { archivo: f, destino, confirmado: true },
+      { exec, rutaTar },
+    );
+    expect(arbol(destino)).toEqual(['ok.txt']);
+    expect(r.omitidos).toBe(2);
+    const bomba = tarFalso([{ nombre: 'b.bin', datos: 'x'.repeat(5000) }]);
+    expect(
+      await codigoDe(
+        extraerArchivoComprimido(
+          {
+            archivo: f,
+            destino: path.join(dir, 'b'),
+            confirmado: true,
+            limites: { proporcion: 2, umbralProporcion: 100 },
+          },
+          { exec: bomba.exec, rutaTar },
+        ),
+      ),
+    ).toBe('herramientas.descomprimir_demasiado');
+    expect(existsSync(path.join(dir, 'b'))).toBe(false);
+  });
+
   it('un fallo de tar al extraer limpia todo y traduce el motivo', async () => {
     const f = archivoFalso('a.rar');
     const destino = path.join(dir, 'salida');

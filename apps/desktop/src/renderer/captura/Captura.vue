@@ -149,7 +149,7 @@ const estiloBarra = computed(() => {
   const derecha = o.x + (s.x + s.ancho) * e;
   const abajo = o.y + (s.y + s.alto) * e;
   const arriba = o.y + s.y * e;
-  const ancho = Math.min(640, window.innerWidth - 16);
+  const ancho = Math.min(900, window.innerWidth - 16);
   const left = Math.max(8, Math.min(derecha - ancho, window.innerWidth - ancho - 8));
   let top = abajo + 8;
   if (top + 96 > window.innerHeight) top = arriba - 8 - 96;
@@ -987,7 +987,8 @@ watch(realce, (r) => {
   const i = seleccionada.value;
   const a = i === null ? undefined : anotaciones.value[i];
   if (i === null || a?.tipo !== 'texto') return;
-  const { realce: _previo, ...resto } = a;
+  const resto = { ...a } as Partial<typeof a>;
+  delete resto.realce;
   hacer(
     anotaciones.value.map((x, k) =>
       k === i ? ({ ...resto, ...(r !== 'ninguno' ? { realce: r } : {}) } as Anotacion) : x,
