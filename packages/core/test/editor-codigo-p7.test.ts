@@ -184,7 +184,9 @@ describe('Editor de código: guardar como', () => {
         'editor.ruta_invalida',
       );
     } else {
-      expect(await codigo(editor.guardarComo('\\\\srv\\r\\a.txt', base('x')))).not.toBe('sin-error');
+      expect(await codigo(editor.guardarComo('\\\\srv\\r\\a.txt', base('x')))).not.toBe(
+        'sin-error',
+      );
     }
     expect(await codigo(editor.guardarComo(path.join(proyecto, 'a?.txt'), base('x')))).toBe(
       'editor.extension_invalida',
