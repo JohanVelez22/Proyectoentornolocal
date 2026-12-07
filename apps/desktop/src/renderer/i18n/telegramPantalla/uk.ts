@@ -179,6 +179,10 @@ export const telegramPantallaUk: TextosTelegramPantalla = {
     quitarCorreoTitulo: 'Видалити резервну пошту?',
     quitarCorreoTexto: 'Якщо ви забудете PIN, його можна буде скинути тут без коду.',
     restantes: 'Цієї години можна запросити ще кодів: {n}.',
+    autorizarAyuda:
+      'Щоб змінити або видалити пошту, введіть поточний PIN або код, що надійде на {correo}.',
+    enviarCodigoActual: 'Надіслати код на мою поточну пошту',
+    codigoActual: 'Код із поточної пошти',
     cancelar: 'Скасувати',
   },
 };

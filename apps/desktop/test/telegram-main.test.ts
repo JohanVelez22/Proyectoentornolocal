@@ -247,13 +247,21 @@ describe('Telegram en el proceso principal: órdenes y asistente', () => {
     await m.svc.detener();
     // Un envío fallido no filtra la clave ni el texto del servidor.
     const m2 = montar([], async () => ({ ok: false, codigo: 'correo.auth' }));
-    const e = (await m2.svc
+    // M1: con el correo ya vinculado, cambiarlo exige autorización; sin ella no se envía nada.
+    const sinAut = (await m2.svc
       .solicitarVinculoCorreo({
         direccion: 'otro@ejemplo.com',
         proveedor: 'brevo',
         confirmado: true,
       })
-      .catch((x: unknown) => x)) as { codigo: string; datos: unknown; message: string };
+      .catch((x: unknown) => x)) as { codigo: string };
+    expect(sinAut.codigo).toBe('telegram.autorizacion_requerida');
+    // El código de autorización va al correo ACTUAL por el mismo SMTP, que aquí falla.
+    const e = (await m2.svc.solicitarCodigoCorreoActual().catch((x: unknown) => x)) as {
+      codigo: string;
+      datos: unknown;
+      message: string;
+    };
     expect(e.codigo).toBe('telegram.correo_envio');
     expect(e.datos).toEqual({ motivo: 'correo.auth' });
     expect(e.message).not.toContain('CENTINELA');

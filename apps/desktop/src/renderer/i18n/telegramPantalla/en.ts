@@ -181,6 +181,10 @@ export const telegramPantallaEn: TextosTelegramPantalla = {
     quitarCorreoTitulo: 'Remove the recovery email?',
     quitarCorreoTexto: 'If you forget the PIN, you can reset it here without a code.',
     restantes: 'You can request {n} more codes this hour.',
+    autorizarAyuda:
+      'To change or remove the email, enter your current PIN or the code that will be sent to {correo}.',
+    enviarCodigoActual: 'Send a code to my current email',
+    codigoActual: 'Code from the current email',
     cancelar: 'Cancel',
   },
 };

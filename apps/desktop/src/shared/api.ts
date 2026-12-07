@@ -983,6 +983,12 @@ export interface ProveedorIaPublico extends ConfigProveedorIa {
   clave: EstadoClaveIa;
 }
 
+/** M1: lo que autoriza cambiar o quitar el correo de recuperación de Telegram. */
+export interface AutorizacionCorreoUi {
+  pin?: string;
+  codigo?: string;
+}
+
 /** Proveedor SMTP remoto tal como lo ve la interfaz (sin la clave). */
 export interface ProveedorSmtpPublico extends ProveedorSmtp {
   clave: EstadoClaveIa;
@@ -3615,9 +3621,17 @@ export interface ApiEntorno {
     /** Activa o apaga acciones remotas (vienen apagadas; activar exige PIN). */
     configurarAcciones(cambios: Partial<Record<AccionRemota, boolean>>): Promise<void>;
     /** Envía un código a la dirección nueva por el proveedor SMTP elegido (de Correo). */
-    solicitarVinculoCorreo(direccion: string, proveedor: string, confirmado: true): Promise<void>;
+    /** Con un correo ya vinculado, `autorizacion` (PIN actual o código a ese correo) es obligatoria. */
+    solicitarVinculoCorreo(
+      direccion: string,
+      proveedor: string,
+      autorizacion: AutorizacionCorreoUi | null,
+      confirmado: true,
+    ): Promise<void>;
     confirmarVinculoCorreo(codigo: string): Promise<void>;
-    quitarCorreo(confirmado: true): Promise<void>;
+    quitarCorreo(autorizacion: AutorizacionCorreoUi | null, confirmado: true): Promise<void>;
+    /** M1: código al correo ACTUAL que autoriza cambiarlo o quitarlo. */
+    solicitarCodigoCorreoActual(): Promise<void>;
     /** PIN olvidado: envía un código al correo de recuperación (y lo avisa en Telegram). */
     solicitarRestablecer(): Promise<void>;
   };
@@ -4409,6 +4423,7 @@ export const RUTAS_IPC = [
   'telegram.solicitarVinculoCorreo',
   'telegram.confirmarVinculoCorreo',
   'telegram.quitarCorreo',
+  'telegram.solicitarCodigoCorreoActual',
   'telegram.solicitarRestablecer',
   'doctor.revisar',
   'doctor.reparar',

@@ -182,6 +182,10 @@ export const telegramPantallaPl: TextosTelegramPantalla = {
     quitarCorreoTitulo: 'Usunąć e-mail odzyskiwania?',
     quitarCorreoTexto: 'Jeśli zapomnisz PIN, zresetujesz go tutaj bez kodu.',
     restantes: 'W tej godzinie możesz poprosić jeszcze o {n} kody.',
+    autorizarAyuda:
+      'Aby zmienić lub usunąć e-mail, wpisz obecny PIN albo kod, który zostanie wysłany na {correo}.',
+    enviarCodigoActual: 'Wyślij kod na mój obecny e-mail',
+    codigoActual: 'Kod z obecnego e-maila',
     cancelar: 'Anuluj',
   },
 };

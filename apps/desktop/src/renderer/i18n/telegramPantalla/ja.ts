@@ -179,6 +179,10 @@ export const telegramPantallaJa: TextosTelegramPantalla = {
     quitarCorreoTitulo: '復旧用メールを削除しますか？',
     quitarCorreoTexto: 'PIN を忘れても、ここでコードなしでリセットできます。',
     restantes: 'この 1 時間にあと {n} 件のコードを要求できます。',
+    autorizarAyuda:
+      'メールを変更または削除するには、現在の PIN か、{correo} に送られるコードを入力してください。',
+    enviarCodigoActual: '現在のメールにコードを送信',
+    codigoActual: '現在のメールのコード',
     cancelar: 'キャンセル',
   },
 };

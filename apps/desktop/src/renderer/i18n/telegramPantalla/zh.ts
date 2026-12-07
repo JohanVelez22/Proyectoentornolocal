@@ -166,6 +166,9 @@ export const telegramPantallaZh: TextosTelegramPantalla = {
     quitarCorreoTitulo: '删除恢复邮箱？',
     quitarCorreoTexto: '如果忘记 PIN，可以在这里无需验证码重置。',
     restantes: '本小时还可以请求 {n} 个验证码。',
+    autorizarAyuda: '要更换或删除邮箱，请输入当前 PIN，或输入将发送到 {correo} 的验证码。',
+    enviarCodigoActual: '向我当前的邮箱发送验证码',
+    codigoActual: '当前邮箱中的验证码',
     cancelar: '取消',
   },
 };

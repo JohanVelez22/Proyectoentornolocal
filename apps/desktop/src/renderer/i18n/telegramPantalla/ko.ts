@@ -170,6 +170,10 @@ export const telegramPantallaKo: TextosTelegramPantalla = {
     quitarCorreoTitulo: '복구 이메일을 제거할까요?',
     quitarCorreoTexto: 'PIN을 잊으면 여기서 코드 없이 재설정할 수 있습니다.',
     restantes: '이번 시간에 코드를 {n}개 더 요청할 수 있습니다.',
+    autorizarAyuda:
+      '이메일을 바꾸거나 제거하려면 현재 PIN이나 {correo}(으)로 보낼 코드를 입력하세요.',
+    enviarCodigoActual: '현재 이메일로 코드 보내기',
+    codigoActual: '현재 이메일의 코드',
     cancelar: '취소',
   },
 };

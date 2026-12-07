@@ -185,6 +185,10 @@ export const telegramPantallaEs = {
     quitarCorreoTitulo: '¿Quitar el correo de recuperación?',
     quitarCorreoTexto: 'Si olvida el PIN, podrá restablecerlo aquí sin código.',
     restantes: 'Puede pedir {n} códigos más en esta hora.',
+    autorizarAyuda:
+      'Para cambiar o quitar el correo, escriba su PIN actual o el código que se enviará a {correo}.',
+    enviarCodigoActual: 'Enviar código a mi correo actual',
+    codigoActual: 'Código del correo actual',
     cancelar: 'Cancelar',
   },
 };

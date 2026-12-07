@@ -187,6 +187,10 @@ export const telegramPantallaDe: TextosTelegramPantalla = {
     quitarCorreoTitulo: 'Wiederherstellungs-E-Mail entfernen?',
     quitarCorreoTexto: 'Wenn Sie die PIN vergessen, können Sie sie hier ohne Code zurücksetzen.',
     restantes: 'Sie können in dieser Stunde noch {n} Codes anfordern.',
+    autorizarAyuda:
+      'Um die E-Mail zu ändern oder zu entfernen, geben Sie Ihre aktuelle PIN oder den Code ein, der an {correo} gesendet wird.',
+    enviarCodigoActual: 'Code an meine aktuelle E-Mail senden',
+    codigoActual: 'Code aus der aktuellen E-Mail',
     cancelar: 'Abbrechen',
   },
 };

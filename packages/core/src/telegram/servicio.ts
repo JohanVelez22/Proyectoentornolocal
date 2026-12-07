@@ -41,6 +41,7 @@ import { Ordenes, pareceUnPin, type ServiciosTelegram, type TextosOrdenes } from
 import {
   SeguridadTelegram,
   type DepsSeguridadTelegram,
+  type AutorizacionCorreo,
   type EstadoSeguridadTelegram,
   type ParametrosScrypt,
 } from './seguridad';
@@ -1521,9 +1522,33 @@ export class ServicioTelegram {
     direccion: unknown;
     proveedor: unknown;
     confirmado: unknown;
+    autorizacion?: AutorizacionCorreo;
   }): Promise<void> {
-    await this.seguridad.solicitarVinculoCorreo(o);
+    try {
+      await this.seguridad.solicitarVinculoCorreo(o);
+    } catch (e) {
+      this.eventoRechazoCorreo(e);
+      throw e;
+    }
     this.eventoSeguridad('código para vincular el correo de recuperación enviado');
+  }
+
+  /** M1: un intento rechazado de cambiar o quitar el correo queda como evento de seguridad. */
+  private eventoRechazoCorreo(e: unknown): void {
+    const c = esErrorWolf(e) ? e.codigo : '';
+    if (
+      c === 'telegram.autorizacion_requerida' ||
+      c === 'telegram.codigo_incorrecto' ||
+      c === 'telegram.pin_incorrecto'
+    ) {
+      this.eventoSeguridad('cambio del correo de recuperación rechazado', 'error');
+    }
+  }
+
+  /** M1: código al correo ACTUAL que autoriza cambiarlo o quitarlo. */
+  async solicitarCodigoCorreoActual(): Promise<void> {
+    await this.seguridad.solicitarCodigoCorreoActual();
+    this.eventoSeguridad('código para autorizar el cambio del correo enviado al correo actual');
   }
 
   async confirmarVinculoCorreo(codigo: unknown): Promise<void> {
@@ -1535,12 +1560,19 @@ export class ServicioTelegram {
       }
       throw e;
     }
-    this.eventoSeguridad('correo de recuperación vinculado');
+    this.eventoSeguridad('correo de recuperación vinculado o cambiado');
+    await this.avisarAlChat(this.d.textos().avisoCorreoCambiado);
   }
 
-  async quitarCorreo(confirmado: unknown): Promise<void> {
-    await this.seguridad.quitarCorreo(confirmado);
+  async quitarCorreo(o: { confirmado: unknown; autorizacion?: AutorizacionCorreo }): Promise<void> {
+    try {
+      await this.seguridad.quitarCorreo(o);
+    } catch (e) {
+      this.eventoRechazoCorreo(e);
+      throw e;
+    }
     this.eventoSeguridad('correo de recuperación quitado');
+    await this.avisarAlChat(this.d.textos().avisoCorreoQuitado);
   }
 
   /** PIN olvidado, desde la app: el código va al correo vinculado y se avisa en Telegram. */

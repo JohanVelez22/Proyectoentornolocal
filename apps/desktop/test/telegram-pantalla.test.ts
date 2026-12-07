@@ -93,7 +93,8 @@ describe('pantalla Telegram: ruta y navegación', () => {
   it('Seguridad: el PIN va en campos de contraseña de solo dígitos y nunca se guarda en la ventana', () => {
     const s = PESTANAS[5]!;
     expect(
-      (s.match(/v-model:value="(?:nuevo|repetir|actual|olvNuevo|olvRepetir)"/g) ?? []).length,
+      (s.match(/v-model:value="(?:nuevo|repetir|actual|olvNuevo|olvRepetir|autPin)"/g) ?? [])
+        .length,
     ).toBe((s.match(/type="password"/g) ?? []).length);
     expect(s).toContain(':allow-input="SOLO_DIGITOS"');
     expect(s).not.toMatch(/localStorage|sessionStorage/);
@@ -101,8 +102,8 @@ describe('pantalla Telegram: ruta y navegación', () => {
     expect(s).toMatch(/finally \{[\s\S]*?limpiarPin\(\)/);
     // Restablecer, quitar el correo y vincular uno nuevo pasan por un diálogo con `true`.
     expect(s).toMatch(/restablecerPin\(datos, true\)/);
-    expect(s).toMatch(/quitarCorreo\(true\)/);
-    expect(s).toMatch(/solicitarVinculoCorreo\(dir, prov, true\)/);
+    expect(s).toMatch(/quitarCorreo\(aut, true\)/);
+    expect(s).toMatch(/solicitarVinculoCorreo\(dir, prov, aut, true\)/);
   });
 });
 
@@ -175,7 +176,7 @@ describe('textos de la pantalla Telegram en los 16 idiomas', () => {
   const base = hojas(diccionarios['es'].telegramPantalla as unknown as Hoja);
 
   it('todos tienen las mismas claves y marcadores que el español, sin vacíos', () => {
-    expect(Object.keys(base).length).toBe(134);
+    expect(Object.keys(base).length).toBe(137);
     for (const id of IDIOMAS) {
       const t = hojas(
         (diccionarios as unknown as Record<string, { telegramPantalla: Hoja }>)[id]!

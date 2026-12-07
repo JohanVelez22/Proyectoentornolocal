@@ -185,6 +185,10 @@ export const telegramPantallaNl: TextosTelegramPantalla = {
     quitarCorreoTitulo: 'Herstel-e-mail verwijderen?',
     quitarCorreoTexto: 'Als u de pincode vergeet, kunt u hem hier zonder code herstellen.',
     restantes: 'U kunt dit uur nog {n} codes aanvragen.',
+    autorizarAyuda:
+      'Typ uw huidige pincode of de code die naar {correo} wordt gestuurd om de e-mail te wijzigen of te verwijderen.',
+    enviarCodigoActual: 'Code naar mijn huidige e-mail sturen',
+    codigoActual: 'Code uit de huidige e-mail',
     cancelar: 'Annuleren',
   },
 };

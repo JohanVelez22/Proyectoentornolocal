@@ -181,6 +181,10 @@ export const telegramPantallaId: TextosTelegramPantalla = {
     quitarCorreoTitulo: 'Hapus email pemulihan?',
     quitarCorreoTexto: 'Jika lupa PIN, Anda bisa meresetnya di sini tanpa kode.',
     restantes: 'Anda masih bisa meminta {n} kode lagi dalam jam ini.',
+    autorizarAyuda:
+      'Untuk mengubah atau menghapus email, ketik PIN saat ini atau kode yang akan dikirim ke {correo}.',
+    enviarCodigoActual: 'Kirim kode ke email saya saat ini',
+    codigoActual: 'Kode dari email saat ini',
     cancelar: 'Batal',
   },
 };

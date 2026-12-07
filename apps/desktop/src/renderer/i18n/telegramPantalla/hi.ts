@@ -170,6 +170,9 @@ export const telegramPantallaHi: TextosTelegramPantalla = {
     quitarCorreoTitulo: 'रिकवरी ईमेल हटाएँ?',
     quitarCorreoTexto: 'PIN भूलने पर आप उसे यहाँ बिना कोड के रीसेट कर सकेंगे।',
     restantes: 'इस घंटे आप {n} और कोड माँग सकते हैं।',
+    autorizarAyuda: 'ईमेल बदलने या हटाने के लिए अपना मौजूदा PIN या {correo} पर भेजा जाने वाला कोड लिखें।',
+    enviarCodigoActual: 'मेरे मौजूदा ईमेल पर कोड भेजें',
+    codigoActual: 'मौजूदा ईमेल का कोड',
     cancelar: 'रद्द करें',
   },
 };

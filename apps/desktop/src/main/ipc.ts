@@ -1067,6 +1067,25 @@ function argTelegram(v: unknown, min: number, max: number, campo: string): strin
   }
 }
 
+/** M1: `null` o `{ pin?, codigo? }` acotados (el PIN no vuelve en ningún error). */
+function autorizacionCorreo(v: unknown): { pin?: string; codigo?: string } {
+  if (v === null || v === undefined) return {};
+  const o = objetoPlano<Record<string, unknown>>(v, 'autorizacion');
+  if (Object.keys(o).some((k) => k !== 'pin' && k !== 'codigo')) {
+    throw new ErrorWolf('telegram.argumento_invalido', 'Argumento no válido: autorizacion', {
+      campo: 'autorizacion',
+    });
+  }
+  return {
+    ...(o['pin'] === undefined || o['pin'] === ''
+      ? {}
+      : { pin: argTelegram(o['pin'], 1, 32, 'pin') }),
+    ...(o['codigo'] === undefined || o['codigo'] === ''
+      ? {}
+      : { codigo: argTelegram(o['codigo'], 1, 16, 'codigo') }),
+  };
+}
+
 /** Proveedores con lo único que el renderer ve de su clave: `{configurada, final}`. */
 async function proveedoresPublicos(n: NucleoIpc, s: Contexto): Promise<ProveedorIaPublico[]> {
   const lista = await n.ia.proveedores();
@@ -4168,7 +4187,14 @@ const TABLA: Record<RutaIpc, Manejador> = {
   },
   'telegram.configurarAcciones': (_n, s, cambios) =>
     s.telegram().configurarAcciones(objetoPlano<Record<string, unknown>>(cambios, 'acciones')),
-  'telegram.solicitarVinculoCorreo': async (n, s, direccion, proveedor, confirmado) => {
+  'telegram.solicitarVinculoCorreo': async (
+    n,
+    s,
+    direccion,
+    proveedor,
+    autorizacion,
+    confirmado,
+  ) => {
     const dir = argTelegram(direccion, 3, 254, 'correo');
     const prov = argTelegram(proveedor, 1, 40, 'proveedor');
     // El proveedor debe existir en Correo y tener su clave (cifrada) guardada.
@@ -4176,11 +4202,29 @@ const TABLA: Record<RutaIpc, Manejador> = {
     if (!s.secretos.hay(`smtp:${prov}`)) {
       throw new ErrorWolf('correo.sin_clave', 'El proveedor no tiene una clave guardada.');
     }
-    await s.telegram().solicitarVinculoCorreo({ direccion: dir, proveedor: prov, confirmado });
+    const aut = autorizacionCorreo(autorizacion);
+    await sinClave(aut.pin ?? '', () =>
+      s.telegram().solicitarVinculoCorreo({
+        direccion: dir,
+        proveedor: prov,
+        confirmado,
+        ...(aut.pin || aut.codigo ? { autorizacion: aut } : {}),
+      }),
+    );
   },
   'telegram.confirmarVinculoCorreo': (_n, s, codigo) =>
     s.telegram().confirmarVinculoCorreo(argTelegram(codigo, 1, 16, 'codigo')),
-  'telegram.quitarCorreo': (_n, s, confirmado) => s.telegram().quitarCorreo(confirmado),
+  // M1: quitar o cambiar un correo ya vinculado exige el PIN actual o un código a ese correo.
+  'telegram.quitarCorreo': (_n, s, autorizacion, confirmado) => {
+    const aut = autorizacionCorreo(autorizacion);
+    return sinClave(aut.pin ?? '', () =>
+      s.telegram().quitarCorreo({
+        confirmado,
+        ...(aut.pin || aut.codigo ? { autorizacion: aut } : {}),
+      }),
+    );
+  },
+  'telegram.solicitarCodigoCorreoActual': (_n, s) => s.telegram().solicitarCodigoCorreoActual(),
   'telegram.solicitarRestablecer': (_n, s) => s.telegram().solicitarRestablecer(),
 
   // ---- Doctor y confianza de la CA ----

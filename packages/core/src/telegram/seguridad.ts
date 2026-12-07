@@ -85,7 +85,14 @@ interface DatosSeguridad {
   solicitudes: number[];
 }
 
-export type PropositoCodigo = 'vincular' | 'restablecer';
+/** `autorizar`: código al correo ACTUAL que permite cambiarlo o quitarlo (M1). */
+export type PropositoCodigo = 'vincular' | 'restablecer' | 'autorizar';
+
+/** M1: lo que autoriza cambiar o quitar un correo ya vinculado: el PIN actual o un código. */
+export interface AutorizacionCorreo {
+  pin?: unknown;
+  codigo?: unknown;
+}
 
 interface CodigoPendiente {
   proposito: PropositoCodigo;
@@ -610,11 +617,43 @@ export class SeguridadTelegram {
     });
   }
 
-  /** Pide un código para vincular (o cambiar) el correo: va a la dirección NUEVA. Solo la app. */
+  /**
+   * M1: con un correo ya vinculado, cambiarlo o quitarlo exige el PIN actual o un código enviado a
+   * ESE correo (no basta el diálogo: un renderer comprometido o alguien en el equipo podría quitar
+   * el correo y después restablecer el PIN sin código). Sin correo vinculado no hace falta nada.
+   */
+  private async autorizarCambioCorreo(a: AutorizacionCorreo | undefined): Promise<void> {
+    if (this.datos.correo === null) return;
+    const vacio = (v: unknown): boolean => v === undefined || v === null || v === '';
+    if (a && !vacio(a.pin)) return this.exigirPin(a.pin);
+    if (a && !vacio(a.codigo)) {
+      this.comprobarCodigo(a.codigo, 'autorizar');
+      return;
+    }
+    throw new ErrorWolf(
+      'telegram.autorizacion_requerida',
+      'Escriba el PIN actual o el código enviado al correo vinculado.',
+    );
+  }
+
+  /** M1: envía al correo vinculado un código que autoriza cambiarlo o quitarlo. */
+  async solicitarCodigoCorreoActual(): Promise<void> {
+    const c = this.datos.correo;
+    if (!c) {
+      throw new ErrorWolf('telegram.sin_correo', 'No hay un correo de recuperación vinculado.');
+    }
+    await this.nuevoCodigo('autorizar', c);
+  }
+
+  /**
+   * Pide un código para vincular (o cambiar) el correo: va a la dirección NUEVA. Solo la app y, si
+   * ya había uno, con la autorización de `autorizarCambioCorreo`.
+   */
   async solicitarVinculoCorreo(o: {
     direccion: unknown;
     proveedor: unknown;
     confirmado: unknown;
+    autorizacion?: AutorizacionCorreo;
   }): Promise<void> {
     if (o.confirmado !== true) {
       throw new ErrorWolf('telegram.sin_confirmar', 'Confirme la acción en el diálogo.');
@@ -627,7 +666,9 @@ export class SeguridadTelegram {
         campo: 'proveedor',
       });
     }
-    await this.nuevoCodigo('vincular', { direccion: o.direccion, proveedor: o.proveedor });
+    const destino = { direccion: o.direccion, proveedor: o.proveedor };
+    await this.autorizarCambioCorreo(o.autorizacion);
+    await this.nuevoCodigo('vincular', destino);
   }
 
   /** Confirma el correo con el código recibido: desde ahora es el de recuperación. */
@@ -637,11 +678,12 @@ export class SeguridadTelegram {
     await this.cambio();
   }
 
-  /** Quita el correo de recuperación (solo la app, con confirmación). */
-  async quitarCorreo(confirmado: unknown): Promise<void> {
-    if (confirmado !== true) {
+  /** Quita el correo de recuperación (solo la app, con confirmación y el PIN o un código, M1). */
+  async quitarCorreo(o: { confirmado: unknown; autorizacion?: AutorizacionCorreo }): Promise<void> {
+    if (o.confirmado !== true) {
       throw new ErrorWolf('telegram.sin_confirmar', 'Confirme la acción en el diálogo.');
     }
+    await this.autorizarCambioCorreo(o.autorizacion);
     this.datos.correo = null;
     if (this.codigo?.proposito === 'restablecer') this.codigo = null;
     await this.cambio();

@@ -41,7 +41,11 @@ const olvRepetir = ref('');
 const olvCodigo = ref('');
 /** Correo de recuperación. */
 const proveedores = ref<ProveedorSmtpPublico[] | null>(null);
-const cambiandoCorreo = ref(false);
+/** M1: qué se hace con el correo ya vinculado (pide el PIN actual o un código a ese correo). */
+const modoCorreo = ref<'ninguno' | 'cambiar' | 'quitar'>('ninguno');
+const cambiandoCorreo = computed(() => modoCorreo.value === 'cambiar');
+const autPin = ref('');
+const autCodigo = ref('');
 const direccion = ref('');
 const proveedor = ref<string | null>(null);
 const codigoCorreo = ref('');
@@ -89,6 +93,7 @@ onMounted(async () => {
 });
 
 function limpiarPin(): void {
+  autPin.value = '';
   actual.value = '';
   nuevo.value = '';
   repetir.value = '';
@@ -159,9 +164,30 @@ function restablecer(): void {
   });
 }
 
+/** M1: la autorización escrita (el PIN actual o el código del correo actual), si la hay. */
+function autorizacion(): { pin: string } | { codigo: string } | null {
+  if (!seg.value?.correo) return null;
+  if (autPin.value !== '') return { pin: autPin.value };
+  const c = autCodigo.value.trim();
+  return c === '' ? null : { codigo: c };
+}
+const autorizado = computed(
+  () => formatoBien(autPin.value) || /^\d{8}$/.test(autCodigo.value.trim()),
+);
+
+function abrirCorreo(m: 'cambiar' | 'quitar'): void {
+  autPin.value = '';
+  autCodigo.value = '';
+  modoCorreo.value = modoCorreo.value === m ? 'ninguno' : m;
+}
+
+const enviarCodigoActual = () =>
+  envolver(() => api().telegram.solicitarCodigoCorreoActual(), t.codigoEnviado);
+
 function pedirVerificacion(): void {
   const dir = direccion.value.trim();
   const prov = proveedor.value;
+  const aut = autorizacion();
   if (!prov || !correoValido.value) return;
   dialog.info({
     title: t.vincularTitulo.replace('{correo}', dir),
@@ -171,7 +197,7 @@ function pedirVerificacion(): void {
     onPositiveClick: async () => {
       if (
         await envolver(
-          () => api().telegram.solicitarVinculoCorreo(dir, prov, true),
+          () => api().telegram.solicitarVinculoCorreo(dir, prov, aut, true),
           t.codigoEnviado,
         )
       ) {
@@ -187,18 +213,25 @@ async function verificar(): Promise<void> {
   codigoCorreo.value = '';
   if (ok) {
     esperandoCodigo.value = false;
-    cambiandoCorreo.value = false;
+    modoCorreo.value = 'ninguno';
+    autCodigo.value = '';
     direccion.value = '';
   }
 }
 
 function quitarCorreo(): void {
+  const aut = autorizacion();
   dialog.warning({
     title: t.quitarCorreoTitulo,
     content: t.quitarCorreoTexto,
     positiveText: t.quitarCorreo,
     negativeText: t.cancelar,
-    onPositiveClick: () => envolver(() => api().telegram.quitarCorreo(true)),
+    onPositiveClick: async () => {
+      if (await envolver(() => api().telegram.quitarCorreo(aut, true))) {
+        modoCorreo.value = 'ninguno';
+        autCodigo.value = '';
+      }
+    },
   });
 }
 </script>
@@ -436,7 +469,7 @@ function quitarCorreo(): void {
       <p class="ayuda">{{ t.correoAyuda }}</p>
       <NSkeleton v-if="!seg || proveedores === null" text :repeat="3" />
       <template v-else>
-        <template v-if="seg.correo && !cambiandoCorreo">
+        <template v-if="seg.correo">
           <p class="estado">
             {{
               t.correoVinculado
@@ -445,15 +478,63 @@ function quitarCorreo(): void {
             }}
           </p>
           <div class="acciones">
-            <NButton size="small" secondary :disabled="ocupado" @click="cambiandoCorreo = true">
+            <NButton size="small" secondary :disabled="ocupado" @click="abrirCorreo('cambiar')">
               {{ t.cambiarCorreo }}
             </NButton>
-            <NButton size="small" secondary :disabled="ocupado" @click="quitarCorreo">
+            <NButton size="small" secondary :disabled="ocupado" @click="abrirCorreo('quitar')">
               {{ t.quitarCorreo }}
             </NButton>
           </div>
         </template>
-        <template v-else-if="conClave.length === 0">
+        <!-- M1: cambiar o quitar un correo vinculado exige el PIN actual o un código a ese correo. -->
+        <div
+          v-if="seg.correo && modoCorreo !== 'ninguno'"
+          class="formulario"
+          data-testid="telegram-correo-autorizar"
+        >
+          <p class="ayuda">{{ t.autorizarAyuda.replace('{correo}', seg.correo.direccion) }}</p>
+          <label v-if="seg.pin" class="campo">
+            <span class="nombre">{{ t.pinActual }}</span>
+            <NInput
+              v-model:value="autPin"
+              type="password"
+              show-password-on="click"
+              :maxlength="PIN_MAX"
+              :allow-input="SOLO_DIGITOS"
+              :input-props="{ inputmode: 'numeric', autocomplete: 'current-password' }"
+              :aria-label="t.pinActual"
+            />
+          </label>
+          <div class="acciones">
+            <NButton
+              size="small"
+              secondary
+              :disabled="ocupado || seg.solicitudesRestantes === 0"
+              @click="enviarCodigoActual"
+            >
+              {{ t.enviarCodigoActual }}
+            </NButton>
+          </div>
+          <label class="campo">
+            <span class="nombre">{{ t.codigoActual }}</span>
+            <NInput
+              v-model:value="autCodigo"
+              :maxlength="8"
+              :allow-input="SOLO_DIGITOS"
+              :input-props="{ inputmode: 'numeric', autocomplete: 'one-time-code' }"
+              :aria-label="t.codigoActual"
+            />
+          </label>
+          <div v-if="modoCorreo === 'quitar'" class="acciones">
+            <NButton type="error" :disabled="ocupado || !autorizado" @click="quitarCorreo">
+              {{ t.quitarCorreo }}
+            </NButton>
+            <NButton secondary :disabled="ocupado" @click="abrirCorreo('quitar')">
+              {{ t.cancelar }}
+            </NButton>
+          </div>
+        </div>
+        <template v-if="(!seg.correo || cambiandoCorreo) && conClave.length === 0">
           <div class="nota" role="note">
             <span>{{ t.sinProveedores }}</span>
             <NButton size="small" secondary @click="router.push({ name: 'correo' })">
@@ -461,7 +542,7 @@ function quitarCorreo(): void {
             </NButton>
           </div>
         </template>
-        <template v-else>
+        <template v-else-if="!seg.correo || cambiandoCorreo">
           <form class="formulario" @submit.prevent="pedirVerificacion">
             <label class="campo">
               <span class="nombre">{{ t.direccion }}</span>
@@ -484,7 +565,13 @@ function quitarCorreo(): void {
               <NButton
                 type="primary"
                 attr-type="submit"
-                :disabled="ocupado || !correoValido || !proveedor || seg.solicitudesRestantes === 0"
+                :disabled="
+                  ocupado ||
+                  !correoValido ||
+                  !proveedor ||
+                  seg.solicitudesRestantes === 0 ||
+                  (!!seg.correo && !autorizado)
+                "
               >
                 {{ t.enviarVerificacion }}
               </NButton>
@@ -492,7 +579,7 @@ function quitarCorreo(): void {
                 v-if="cambiandoCorreo"
                 secondary
                 :disabled="ocupado"
-                @click="cambiandoCorreo = false"
+                @click="abrirCorreo('cambiar')"
               >
                 {{ t.cancelar }}
               </NButton>

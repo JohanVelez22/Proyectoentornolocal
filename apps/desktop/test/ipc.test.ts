@@ -1236,6 +1236,7 @@ describe('registrarIpc', () => {
         'telegram.solicitarVinculoCorreo',
         'telegram.confirmarVinculoCorreo',
         'telegram.quitarCorreo',
+        'telegram.solicitarCodigoCorreoActual',
         'telegram.solicitarRestablecer',
         'doctor.revisar',
         'doctor.reparar',

@@ -498,9 +498,93 @@ describe('correo de recuperación', () => {
     await m.svc.solicitarRestablecer();
     await hasta(() => ultimo(m).texto === 'AVISO_RESTABLECIMIENTO_PEDIDO');
     expect(m.correo.enviados[1]).toMatchObject({ para: DIR, proposito: 'restablecer' });
-    await m.svc.quitarCorreo(true);
-    expect((await m.svc.estado()).seguridad.correo).toBeNull();
     await m.svc.detener();
+  });
+});
+
+describe('M1: cambiar o quitar el correo vinculado exige el PIN actual o un código a ESE correo', () => {
+  const DIR = 'yo@ejemplo.com';
+  const OTRA = 'atacante@ejemplo.com';
+
+  async function conCorreo(m: Montaje): Promise<void> {
+    await m.svc.solicitarVinculoCorreo({ direccion: DIR, proveedor: 'brevo', confirmado: true });
+    await m.svc.confirmarVinculoCorreo(m.correo.enviados.at(-1)!.codigo);
+  }
+
+  it('sin autorización no se quita ni se cambia, y el PIN sigue sin poder restablecerse sin código', async () => {
+    const m = montar();
+    await conPin(m);
+    await conCorreo(m);
+    expect((await fallo(m.svc.quitarCorreo({ confirmado: true }))).codigo).toBe(
+      'telegram.autorizacion_requerida',
+    );
+    expect(
+      (
+        await fallo(
+          m.svc.solicitarVinculoCorreo({ direccion: OTRA, proveedor: 'brevo', confirmado: true }),
+        )
+      ).codigo,
+    ).toBe('telegram.autorizacion_requerida');
+    // Un PIN equivocado tampoco autoriza (y cuenta como intento).
+    expect(
+      (await fallo(m.svc.quitarCorreo({ confirmado: true, autorizacion: { pin: MALO } }))).codigo,
+    ).toBe('telegram.pin_incorrecto');
+    // Un código de otro propósito (el de restablecer) no autoriza.
+    await m.svc.solicitarRestablecer();
+    const deRestablecer = m.correo.enviados.at(-1)!.codigo;
+    expect(
+      (
+        await fallo(
+          m.svc.quitarCorreo({ confirmado: true, autorizacion: { codigo: deRestablecer } }),
+        )
+      ).codigo,
+    ).toBe('telegram.codigo_caducado');
+    // El correo sigue: restablecer sin código es imposible.
+    expect((await m.svc.estado()).seguridad.correo?.direccion).toBe(DIR);
+    expect(m.correo.enviados.every((c) => c.para === DIR)).toBe(true);
+    expect(
+      (await fallo(m.svc.restablecerPin({ nuevo: '24682468', confirmado: true }))).codigo,
+    ).toBe('telegram.codigo_requerido');
+    expect(m.svc.eventos().some((e) => e.resumen.includes('rechazado'))).toBe(true);
+  });
+
+  it('con el PIN actual se cambia (código a la dirección nueva) y se avisa en el chat', async () => {
+    const m = montar();
+    await conPin(m);
+    await conCorreo(m);
+    await vinculado(m);
+    await m.svc.solicitarVinculoCorreo({
+      direccion: OTRA,
+      proveedor: 'brevo',
+      confirmado: true,
+      autorizacion: { pin: PIN },
+    });
+    expect(m.correo.enviados.at(-1)).toMatchObject({ para: OTRA, proposito: 'vincular' });
+    await m.svc.confirmarVinculoCorreo(m.correo.enviados.at(-1)!.codigo);
+    expect((await m.svc.estado()).seguridad.correo?.direccion).toBe(OTRA);
+    await hasta(() => ultimo(m).texto === 'AVISO_CORREO_CAMBIADO');
+    expect(m.svc.eventos().some((e) => e.resumen.includes('vinculado o cambiado'))).toBe(true);
+    await m.svc.detener();
+  });
+
+  it('con un código enviado al correo ACTUAL se quita (un solo uso) y se avisa en el chat', async () => {
+    const m = montar();
+    await conCorreo(m);
+    await vinculado(m);
+    await m.svc.solicitarCodigoCorreoActual();
+    const c = m.correo.enviados.at(-1)!;
+    expect(c).toMatchObject({ para: DIR, proposito: 'autorizar' });
+    expect(JSON.stringify(m.tg.llamadas)).not.toContain(c.codigo);
+    await m.svc.quitarCorreo({ confirmado: true, autorizacion: { codigo: c.codigo } });
+    expect((await m.svc.estado()).seguridad.correo).toBeNull();
+    await hasta(() => ultimo(m).texto === 'AVISO_CORREO_QUITADO');
+    await m.svc.detener();
+  });
+
+  it('el primer vínculo (sin correo previo) no necesita autorización', async () => {
+    const m = montar();
+    await conCorreo(m);
+    expect((await m.svc.estado()).seguridad.correo?.direccion).toBe(DIR);
   });
 });
 

@@ -178,6 +178,10 @@ export const telegramPantallaTr: TextosTelegramPantalla = {
     quitarCorreoTitulo: 'Kurtarma e-postası kaldırılsın mı?',
     quitarCorreoTexto: 'PIN’i unutursanız burada kodsuz sıfırlayabilirsiniz.',
     restantes: 'Bu saat içinde {n} kod daha isteyebilirsiniz.',
+    autorizarAyuda:
+      'E-postayı değiştirmek veya kaldırmak için mevcut PIN’inizi ya da {correo} adresine gönderilecek kodu yazın.',
+    enviarCodigoActual: 'Mevcut e-postama kod gönder',
+    codigoActual: 'Mevcut e-postadaki kod',
     cancelar: 'İptal',
   },
 };

@@ -181,6 +181,10 @@ export const telegramPantallaRu: TextosTelegramPantalla = {
     quitarCorreoTitulo: 'Удалить резервную почту?',
     quitarCorreoTexto: 'Если вы забудете PIN, его можно будет сбросить здесь без кода.',
     restantes: 'В этот час можно запросить ещё кодов: {n}.',
+    autorizarAyuda:
+      'Чтобы изменить или удалить почту, введите текущий PIN или код, который будет отправлен на {correo}.',
+    enviarCodigoActual: 'Отправить код на текущую почту',
+    codigoActual: 'Код из текущей почты',
     cancelar: 'Отмена',
   },
 };
