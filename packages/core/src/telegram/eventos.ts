@@ -296,5 +296,5 @@ export function eventosACsv(eventos: readonly EventoTelegram[]): string {
       .map((c) => (c === null ? '' : celdaCsv(c)))
       .join(','),
   );
-  return `﻿${[COLUMNAS_CSV_EVENTOS.join(','), ...filas].join('\r\n')}\r\n`;
+  return `\uFEFF${[COLUMNAS_CSV_EVENTOS.join(','), ...filas].join('\r\n')}\r\n`;
 }
