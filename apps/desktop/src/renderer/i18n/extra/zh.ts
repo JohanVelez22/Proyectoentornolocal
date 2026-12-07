@@ -1,6 +1,7 @@
 import type { TextosParciales } from '../es';
 import { githubZh } from '../github/zh';
 import { terminalRemotaZh } from '../terminalRemota/zh';
+import { agendaZh } from '../agenda/zh';
 import { piezasTerminalZh } from '../piezasTerminal/zh';
 import { instalacionesZh } from '../instalaciones/zh';
 import { topologiaZh } from '../topologia/zh';
@@ -53,6 +54,7 @@ export const zhExtra: TextosParciales = {
     uacHuerfano: '如果出现 Windows 权限窗口，您可以将其取消：它已不会再执行任何操作。',
     codigos: {
       ...terminalRemotaZh.codigos,
+      ...agendaZh.codigos,
       ...githubZh.codigos,
       ...piezasTerminalZh.codigos,
       ...instalacionesZh.codigos,
@@ -2520,6 +2522,8 @@ export const zhExtra: TextosParciales = {
     },
     lista: {
       terminalRemota: terminalRemotaZh.lista,
+      agenda: agendaZh.lista.agenda,
+      reloj: agendaZh.lista.reloj,
       utilidadesTerminal: piezasTerminalZh.lista,
       saludDiscos: { nombre: '磁盘健康', descripcion: '每个磁盘的状态、事件以及结论的判定方式。' },
       analizadorUrl: {
@@ -6104,6 +6108,8 @@ export const zhExtra: TextosParciales = {
     ayudaRotas: 'WolfCore Dev 块的标记不完整或重复：请先在编辑器中修复，再添加或移除规则。',
   },
   terminalRemota: terminalRemotaZh.ui,
+  agenda: agendaZh.ui.agenda,
+  reloj: agendaZh.ui.reloj,
   instalaciones: instalacionesZh.ui,
   piezasTerminal: {
     ui: piezasTerminalZh.ui,

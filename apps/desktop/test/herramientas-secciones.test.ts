@@ -64,6 +64,8 @@ describe('Herramientas por secciones (D38a)', () => {
         'limpiezaDisco',
         'saludDiscos',
         'tiempo',
+        'reloj',
+        'agenda',
         'chmod',
         'ohMyPosh',
         'utilidadesTerminal',

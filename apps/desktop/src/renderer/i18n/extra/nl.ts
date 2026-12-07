@@ -1,6 +1,7 @@
 import type { TextosParciales } from '../es';
 import { githubNl } from '../github/nl';
 import { terminalRemotaNl } from '../terminalRemota/nl';
+import { agendaNl } from '../agenda/nl';
 import { piezasTerminalNl } from '../piezasTerminal/nl';
 import { instalacionesNl } from '../instalaciones/nl';
 import { topologiaNl } from '../topologia/nl';
@@ -59,6 +60,7 @@ export const nlExtra: TextosParciales = {
       'Als er een Windows-toestemmingsvenster verschijnt, kunt u het annuleren: het doet niets meer.',
     codigos: {
       ...terminalRemotaNl.codigos,
+      ...agendaNl.codigos,
       ...githubNl.codigos,
       ...piezasTerminalNl.codigos,
       ...instalacionesNl.codigos,
@@ -2870,6 +2872,8 @@ export const nlExtra: TextosParciales = {
     },
     lista: {
       terminalRemota: terminalRemotaNl.lista,
+      agenda: agendaNl.lista.agenda,
+      reloj: agendaNl.lista.reloj,
       utilidadesTerminal: piezasTerminalNl.lista,
       saludDiscos: {
         nombre: 'Schijfgezondheid',
@@ -6813,6 +6817,8 @@ export const nlExtra: TextosParciales = {
       'De markeringen van het WolfCore Dev-blok zijn onvolledig of dubbel: herstel ze in de editor voordat u regels toevoegt of verwijdert.',
   },
   terminalRemota: terminalRemotaNl.ui,
+  agenda: agendaNl.ui.agenda,
+  reloj: agendaNl.ui.reloj,
   instalaciones: instalacionesNl.ui,
   piezasTerminal: {
     ui: piezasTerminalNl.ui,

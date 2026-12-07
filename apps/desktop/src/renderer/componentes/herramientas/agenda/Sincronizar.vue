@@ -1,0 +1,173 @@
+<script setup lang="ts">
+import { NAlert, NButton, NInput } from 'naive-ui';
+import { computed, ref } from 'vue';
+import type { ResultadoImportacion } from '../../../../shared/api';
+import { api } from '../../../api';
+import { useAccion } from '../../../composables/useAccion';
+import { localeIntl, textos } from '../../../i18n';
+import { rellenar } from '../../../utilidades/equipo';
+import { useAgenda } from '../../../stores/agenda';
+
+const t = textos.agenda.sincronizar;
+const agenda = useAgenda();
+const { ejecutar, ocupado } = useAccion();
+
+const google = computed(() => agenda.estado?.google ?? null);
+const direccion = ref('');
+const resumen = ref<string | null>(null);
+const confirmandoQuitar = ref(false);
+
+const fecha = (ms: number): string =>
+  new Intl.DateTimeFormat(localeIntl.value, { dateStyle: 'medium', timeStyle: 'short' }).format(ms);
+
+async function exportar(): Promise<void> {
+  resumen.value = null;
+  const r = await ejecutar('ics-exportar', () => api().agenda.exportarIcs());
+  if (r?.guardado) resumen.value = t.exportado;
+}
+
+async function importar(): Promise<void> {
+  resumen.value = null;
+  const r: ResultadoImportacion | null | undefined = await ejecutar('ics-importar', () =>
+    api().agenda.importarIcs(),
+  );
+  if (!r) return;
+  resumen.value =
+    rellenar(t.importadoResumen, {
+      importados: r.importados,
+      duplicados: r.duplicados,
+      omitidos: r.omitidos,
+    }) + (r.truncado ? ` ${t.importadoCortado}` : '');
+}
+
+async function conectar(): Promise<void> {
+  const texto = direccion.value.trim();
+  if (!texto) return;
+  const r = await ejecutar('google-conectar', () => api().agenda.googleConfigurar(texto));
+  // La dirección sale del campo apenas se envía: no queda en la pantalla.
+  if (r) direccion.value = '';
+}
+
+const actualizar = (): Promise<unknown> =>
+  ejecutar('google-actualizar', () => api().agenda.googleRefrescar());
+
+async function quitar(): Promise<void> {
+  await ejecutar('google-quitar', () => api().agenda.googleQuitar());
+  confirmandoQuitar.value = false;
+}
+
+const mensajeError = computed(() => {
+  const e = google.value?.error;
+  if (!e) return null;
+  return (textos.errores.codigos as Record<string, string>)[e] ?? textos.errores.desconocido;
+});
+</script>
+
+<template>
+  <div class="herr">
+    <div class="wc-rejilla-tarjetas wc-rejilla-tarjetas--ancha">
+      <section class="wc-tarjeta-tema wc-tarjeta-tema--fija tarjeta">
+        <strong class="nombre">{{ t.icsTitulo }}</strong>
+        <p class="herr-tenue">{{ t.icsTexto }}</p>
+        <div class="herr-fila acciones">
+          <NButton secondary :loading="ocupado('ics-exportar')" @click="exportar">{{
+            t.exportar
+          }}</NButton>
+          <NButton secondary :loading="ocupado('ics-importar')" @click="importar">{{
+            t.importar
+          }}</NButton>
+        </div>
+        <p v-if="resumen" class="herr-ok" role="status">{{ resumen }}</p>
+      </section>
+
+      <section class="wc-tarjeta-tema wc-tarjeta-tema--fija tarjeta">
+        <strong class="nombre">{{ t.googleTitulo }}</strong>
+        <p class="herr-tenue">{{ t.googleTexto }}</p>
+        <template v-if="google && !google.configurado">
+          <p class="herr-tenue">{{ t.googleSecreto }}</p>
+          <p v-if="!google.cifradoDisponible" class="herr-error">{{ t.sinCifrado }}</p>
+          <div>
+            <div class="herr-etiqueta">{{ t.googleCampo }}</div>
+            <NInput
+              v-model:value="direccion"
+              type="password"
+              show-password-on="click"
+              :placeholder="t.googleMarcador"
+              autocomplete="off"
+              maxlength="2048"
+              @keydown.enter="conectar"
+            />
+          </div>
+          <div class="herr-fila acciones">
+            <NButton
+              type="primary"
+              :disabled="!direccion.trim() || !google.cifradoDisponible"
+              :loading="ocupado('google-conectar')"
+              @click="conectar"
+              >{{ t.conectar }}</NButton
+            >
+          </div>
+        </template>
+        <template v-else-if="google">
+          <p class="herr-ok">{{ t.conectado }}</p>
+          <p class="herr-tenue mono">
+            {{
+              google.final
+                ? rellenar(t.direccionOculta, { final: google.final })
+                : t.direccionOcultaSinFinal
+            }}
+          </p>
+          <p class="herr-tenue">{{ rellenar(t.eventosCargados, { n: google.cantidad }) }}</p>
+          <p class="herr-tenue">
+            {{
+              google.ultimaActualizacion
+                ? rellenar(t.ultima, { fecha: fecha(google.ultimaActualizacion) })
+                : t.nunca
+            }}
+            {{ t.cadaMinutos }}
+          </p>
+          <p v-if="mensajeError" class="herr-error" role="alert">{{ mensajeError }}</p>
+          <div class="herr-fila acciones">
+            <template v-if="!confirmandoQuitar">
+              <NButton secondary :loading="ocupado('google-actualizar')" @click="actualizar">{{
+                t.actualizar
+              }}</NButton>
+              <NButton secondary type="error" @click="confirmandoQuitar = true">{{
+                t.quitar
+              }}</NButton>
+            </template>
+            <template v-else>
+              <span class="herr-tenue">{{ t.confirmarQuitar }}</span>
+              <NButton secondary type="error" :loading="ocupado('google-quitar')" @click="quitar">{{
+                t.quitarSi
+              }}</NButton>
+              <NButton secondary @click="confirmandoQuitar = false">{{ t.quitarNo }}</NButton>
+            </template>
+          </div>
+        </template>
+      </section>
+    </div>
+    <NAlert type="info" :title="t.oauthTitulo" :bordered="false">{{ t.oauthTexto }}</NAlert>
+  </div>
+</template>
+
+<style scoped>
+.tarjeta {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wc-esp-3);
+  height: 100%;
+}
+.tarjeta p {
+  margin: 0;
+}
+.nombre {
+  font-size: var(--wc-texto-md);
+}
+.acciones {
+  margin-top: auto;
+}
+.mono {
+  font-family: var(--fuente-mono);
+}
+</style>

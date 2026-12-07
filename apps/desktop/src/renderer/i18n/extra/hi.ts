@@ -1,6 +1,7 @@
 import type { TextosParciales } from '../es';
 import { githubHi } from '../github/hi';
 import { terminalRemotaHi } from '../terminalRemota/hi';
+import { agendaHi } from '../agenda/hi';
 import { piezasTerminalHi } from '../piezasTerminal/hi';
 import { instalacionesHi } from '../instalaciones/hi';
 import { topologiaHi } from '../topologia/hi';
@@ -55,6 +56,7 @@ export const hiExtra: TextosParciales = {
     uacHuerfano: 'यदि Windows की अनुमति विंडो दिखे, तो आप उसे रद्द कर सकते हैं: अब वह कुछ नहीं करेगी।',
     codigos: {
       ...terminalRemotaHi.codigos,
+      ...agendaHi.codigos,
       ...githubHi.codigos,
       ...piezasTerminalHi.codigos,
       ...instalacionesHi.codigos,
@@ -2653,6 +2655,8 @@ export const hiExtra: TextosParciales = {
     },
     lista: {
       terminalRemota: terminalRemotaHi.lista,
+      agenda: agendaHi.lista.agenda,
+      reloj: agendaHi.lista.reloj,
       utilidadesTerminal: piezasTerminalHi.lista,
       saludDiscos: {
         nombre: 'डिस्क की सेहत',
@@ -6378,6 +6382,8 @@ export const hiExtra: TextosParciales = {
       'WolfCore Dev ब्लॉक के चिह्न अधूरे या दोहराए गए हैं: नियम जोड़ने या हटाने से पहले उन्हें एडिटर में ठीक करें।',
   },
   terminalRemota: terminalRemotaHi.ui,
+  agenda: agendaHi.ui.agenda,
+  reloj: agendaHi.ui.reloj,
   instalaciones: instalacionesHi.ui,
   piezasTerminal: {
     ui: piezasTerminalHi.ui,

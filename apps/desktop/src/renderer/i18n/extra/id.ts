@@ -1,6 +1,7 @@
 import type { TextosParciales } from '../es';
 import { githubId } from '../github/id';
 import { terminalRemotaId } from '../terminalRemota/id';
+import { agendaId } from '../agenda/id';
 import { piezasTerminalId } from '../piezasTerminal/id';
 import { instalacionesId } from '../instalaciones/id';
 import { topologiaId } from '../topologia/id';
@@ -56,6 +57,7 @@ export const idExtra: TextosParciales = {
       'Jika muncul jendela izin Windows, Anda dapat membatalkannya: jendela itu tidak lagi melakukan apa pun.',
     codigos: {
       ...terminalRemotaId.codigos,
+      ...agendaId.codigos,
       ...githubId.codigos,
       ...piezasTerminalId.codigos,
       ...instalacionesId.codigos,
@@ -2775,6 +2777,8 @@ export const idExtra: TextosParciales = {
     },
     lista: {
       terminalRemota: terminalRemotaId.lista,
+      agenda: agendaId.lista.agenda,
+      reloj: agendaId.lista.reloj,
       utilidadesTerminal: piezasTerminalId.lista,
       saludDiscos: {
         nombre: 'Kesehatan disk',
@@ -6645,6 +6649,8 @@ export const idExtra: TextosParciales = {
       'Penanda blok WolfCore Dev tidak lengkap atau berulang: perbaiki di editor sebelum menambah atau menghapus aturan.',
   },
   terminalRemota: terminalRemotaId.ui,
+  agenda: agendaId.ui.agenda,
+  reloj: agendaId.ui.reloj,
   instalaciones: instalacionesId.ui,
   piezasTerminal: {
     ui: piezasTerminalId.ui,

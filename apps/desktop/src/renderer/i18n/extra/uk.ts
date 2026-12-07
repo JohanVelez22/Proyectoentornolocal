@@ -1,6 +1,7 @@
 import type { TextosParciales } from '../es';
 import { githubUk } from '../github/uk';
 import { terminalRemotaUk } from '../terminalRemota/uk';
+import { agendaUk } from '../agenda/uk';
 import { piezasTerminalUk } from '../piezasTerminal/uk';
 import { instalacionesUk } from '../instalaciones/uk';
 import { topologiaUk } from '../topologia/uk';
@@ -64,6 +65,7 @@ export const ukExtra: TextosParciales = {
       'Якщо з’явиться вікно дозволу Windows, ви можете його скасувати: воно вже нічого не робить.',
     codigos: {
       ...terminalRemotaUk.codigos,
+      ...agendaUk.codigos,
       ...githubUk.codigos,
       ...piezasTerminalUk.codigos,
       ...instalacionesUk.codigos,
@@ -2799,6 +2801,8 @@ export const ukExtra: TextosParciales = {
     },
     lista: {
       terminalRemota: terminalRemotaUk.lista,
+      agenda: agendaUk.lista.agenda,
+      reloj: agendaUk.lista.reloj,
       utilidadesTerminal: piezasTerminalUk.lista,
       saludDiscos: {
         nombre: 'Стан дисків',
@@ -6714,6 +6718,8 @@ export const ukExtra: TextosParciales = {
       'Позначки блоку WolfCore Dev неповні або повторюються: виправте їх у редакторі, перш ніж додавати чи вилучати правила.',
   },
   terminalRemota: terminalRemotaUk.ui,
+  agenda: agendaUk.ui.agenda,
+  reloj: agendaUk.ui.reloj,
   instalaciones: instalacionesUk.ui,
   piezasTerminal: {
     ui: piezasTerminalUk.ui,

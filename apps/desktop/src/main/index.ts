@@ -34,6 +34,7 @@ import {
 } from '@pel/core';
 import type { ApiSistema } from '../shared/api';
 import { Notificador } from './notificaciones';
+import { AvisosAgenda } from './avisosAgenda';
 import { textoAviso } from '../shared/textosAvisos';
 import {
   actualizarEstadoBandeja,
@@ -677,6 +678,28 @@ if (errorCarpetaDatos !== null) {
       hay: (id) => secretos.hay(`copias:${id}`),
     }));
     n.iniciarCopias(app.getVersion());
+    // Agenda y Reloj (P10): la dirección secreta de Google Calendar va cifrada en el almacén de
+    // secretos (agenda:google); el núcleo la lee solo para bajar el calendario y nunca la expone.
+    n.fijarSecretoGoogleAgenda(() => ({
+      disponible: () => secretos.disponible(),
+      leer: () => secretos.leer('agenda:google'),
+      guardar: (v) => secretos.guardar('agenda:google', v),
+      borrar: () => secretos.borrar('agenda:google'),
+    }));
+    // Recordatorios, alarmas y temporizadores suenan desde este proceso (también con la ventana
+    // oculta en la bandeja): notificación del sistema; la ventana, si está abierta, muestra además
+    // su propio aviso al recibir los mismos eventos.
+    const avisosAgenda = new AvisosAgenda({
+      soportada: () => Notification.isSupported(),
+      crear: (o) => new Notification(o),
+      textos: () => textosMain(idioma),
+      alClic: mostrarVentana,
+    });
+    n.eventos.on('agenda:aviso', (a) => void avisosAgenda.recordatorio(a));
+    n.eventos.on('reloj:aviso', (a) => void avisosAgenda.reloj(a));
+    void n
+      .iniciarAgenda()
+      .catch((e: unknown) => console.error('Agenda:', e instanceof Error ? e.name : e));
     void tg
       .iniciar()
       .catch((e: unknown) => console.error('Telegram:', e instanceof Error ? e.name : e));

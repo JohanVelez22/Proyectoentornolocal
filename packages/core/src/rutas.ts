@@ -217,6 +217,16 @@ export class Rutas {
     return path.join(this.base, 'etc', 'chat.json');
   }
 
+  /** Agenda (P10): eventos, recordatorios y notas, sin secretos: etc/agenda.json. */
+  agenda(): string {
+    return path.join(this.base, 'etc', 'agenda.json');
+  }
+
+  /** Reloj (P10): alarmas y zonas horarias elegidas: etc/reloj.json. */
+  reloj(): string {
+    return path.join(this.base, 'etc', 'reloj.json');
+  }
+
   /** Historial de uso de IA (G2i): solo cifras, sin textos ni claves: etc/uso-ia.json. */
   usoIa(): string {
     return path.join(this.base, 'etc', 'uso-ia.json');

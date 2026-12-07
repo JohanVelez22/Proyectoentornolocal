@@ -109,3 +109,6 @@ export {
   MODOS_OCR,
   PATRONES_OCR,
 } from './herramientas/ocrTexto';
+export { AVISOS_POSPONER_MIN, GOOGLE_REFRESCO_MS, LIMITES_AGENDA } from './agenda/constantes';
+export { REPETICIONES, type Repeticion } from './agenda/fechas';
+export { LIMITES_RELOJ, SONIDOS_RELOJ, type SonidoReloj } from './reloj/constantes';

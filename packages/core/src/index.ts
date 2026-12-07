@@ -508,6 +508,46 @@ export {
 } from './inspector/captura';
 export { TerminalRemota, type DepsTerminalRemota } from './terminalRemota/servicio';
 export {
+  Agenda,
+  finalDeDireccion,
+  type DepsAgenda,
+  type EntradaEvento,
+  type EntradaNota,
+  type EntradaRecordatorio,
+  type ResultadoImportacion,
+  type SecretoGoogle,
+} from './agenda/servicio';
+export {
+  AGENDA_VACIA,
+  AVISOS_POSPONER_MIN,
+  GOOGLE_REFRESCO_MS,
+  LIMITES_AGENDA,
+  type AvisoAgenda,
+  type EstadoAgenda,
+  type EstadoGoogle,
+  type Evento,
+  type EventoExterno,
+  type Nota,
+  type Pendiente,
+  type ProximoAgenda,
+  type Recordatorio,
+} from './agenda/tipos';
+export { validarUrlGoogleIcal } from './agenda/google';
+export { analizarIcs, generarIcs } from './agenda/ics';
+export { REPETICIONES, type Repeticion } from './agenda/fechas';
+export {
+  LIMITES_RELOJ,
+  Reloj,
+  SONIDOS_RELOJ,
+  type Alarma,
+  type AvisoReloj,
+  type EntradaAlarma,
+  type EntradaTemporizador,
+  type EstadoReloj,
+  type SonidoReloj,
+  type Temporizador,
+} from './reloj/servicio';
+export {
   AGENTES_SSH,
   ConfigTerminalRemotaSchema,
   HostGuardadoSchema,

@@ -1,4 +1,19 @@
 import type {
+  Alarma,
+  EntradaAlarma,
+  EntradaTemporizador,
+  EstadoAgenda,
+  EstadoGoogle,
+  EstadoReloj,
+  Evento,
+  EventoExterno,
+  Nota,
+  Recordatorio,
+  ResultadoImportacion,
+  Temporizador,
+  EntradaEvento as EntradaAgendaEvento,
+  EntradaNota as EntradaAgendaNota,
+  EntradaRecordatorio as EntradaAgendaRecordatorio,
   CastLeido,
   HostGuardado,
   HuellaConocida,
@@ -20,6 +35,16 @@ import type {
   ResultadoPowerShell7,
 } from '@pel/core';
 export type {
+  Alarma,
+  EstadoAgenda,
+  EstadoGoogle,
+  EstadoReloj,
+  Evento,
+  EventoExterno,
+  Nota,
+  Recordatorio,
+  ResultadoImportacion,
+  Temporizador,
   AccionWinget,
   ComandoAppWinget,
   EstadoAppWinget,
@@ -3238,6 +3263,50 @@ export interface ApiEntorno {
     /** Abre en el navegador del sistema la página para vincular este equipo a su cuenta. */
     vincularAsciinema(servidor: string | null, confirmado: true): Promise<void>;
   };
+  /**
+   * Agenda (P10): calendario, recordatorios y notas locales, `.ics` y la vista de solo lectura de
+   * Google Calendar. Los recordatorios suenan desde el proceso principal (`agenda:aviso`); la
+   * dirección secreta de Google nunca vuelve a la ventana: solo sus últimos 4 caracteres.
+   */
+  agenda: {
+    estado(): Promise<EstadoAgenda>;
+    crearEvento(e: EntradaAgendaEvento): Promise<Evento>;
+    editarEvento(id: string, e: EntradaAgendaEvento): Promise<Evento>;
+    borrarEvento(id: string): Promise<void>;
+    crearRecordatorio(r: EntradaAgendaRecordatorio): Promise<Recordatorio>;
+    editarRecordatorio(id: string, r: EntradaAgendaRecordatorio): Promise<Recordatorio>;
+    borrarRecordatorio(id: string): Promise<void>;
+    /** Pospone un aviso 5, 10 o 60 minutos. */
+    posponer(pendienteId: string, minutos: number): Promise<void>;
+    /** Cierra un aviso (o todos, sin id) sin posponerlo. */
+    descartar(pendienteId?: string): Promise<void>;
+    crearNota(n: EntradaAgendaNota): Promise<Nota>;
+    editarNota(id: string, n: EntradaAgendaNota): Promise<Nota>;
+    borrarNota(id: string): Promise<void>;
+    /** «Guardar como» y escritura del `.ics`; `guardado: false` si se cancela. */
+    exportarIcs(): Promise<{ guardado: boolean }>;
+    /** Diálogo para abrir un `.ics` e importarlo; null si se cancela. */
+    importarIcs(): Promise<ResultadoImportacion | null>;
+    /** Guarda (cifrada) la dirección secreta de Google Calendar y baja el calendario. */
+    googleConfigurar(direccion: string): Promise<EstadoGoogle>;
+    googleQuitar(): Promise<void>;
+    googleRefrescar(): Promise<EstadoGoogle>;
+    googleEventos(): Promise<EventoExterno[]>;
+  };
+  /** Reloj (P10): alarmas persistentes, temporizadores y zonas; suenan desde el proceso principal. */
+  reloj: {
+    estado(): Promise<EstadoReloj>;
+    crearAlarma(a: EntradaAlarma): Promise<Alarma>;
+    editarAlarma(id: string, a: EntradaAlarma): Promise<Alarma>;
+    borrarAlarma(id: string): Promise<void>;
+    posponerAlarma(id: string): Promise<void>;
+    guardarZonas(zonas: string[]): Promise<string[]>;
+    crearTemporizador(t: EntradaTemporizador): Promise<Temporizador>;
+    pausarTemporizador(id: string): Promise<void>;
+    reanudarTemporizador(id: string): Promise<void>;
+    reiniciarTemporizador(id: string): Promise<void>;
+    borrarTemporizador(id: string): Promise<void>;
+  };
   miRed: {
     /** Carpetas que este equipo comparte, con las administrativas marcadas. */
     carpetas(): Promise<CarpetaCompartida[]>;
@@ -4301,6 +4370,35 @@ export const RUTAS_IPC = [
   'terminalRemota.guardarServidorAsciinema',
   'terminalRemota.subirAsciinema',
   'terminalRemota.vincularAsciinema',
+  'agenda.estado',
+  'agenda.crearEvento',
+  'agenda.editarEvento',
+  'agenda.borrarEvento',
+  'agenda.crearRecordatorio',
+  'agenda.editarRecordatorio',
+  'agenda.borrarRecordatorio',
+  'agenda.posponer',
+  'agenda.descartar',
+  'agenda.crearNota',
+  'agenda.editarNota',
+  'agenda.borrarNota',
+  'agenda.exportarIcs',
+  'agenda.importarIcs',
+  'agenda.googleConfigurar',
+  'agenda.googleQuitar',
+  'agenda.googleRefrescar',
+  'agenda.googleEventos',
+  'reloj.estado',
+  'reloj.crearAlarma',
+  'reloj.editarAlarma',
+  'reloj.borrarAlarma',
+  'reloj.posponerAlarma',
+  'reloj.guardarZonas',
+  'reloj.crearTemporizador',
+  'reloj.pausarTemporizador',
+  'reloj.reanudarTemporizador',
+  'reloj.reiniciarTemporizador',
+  'reloj.borrarTemporizador',
   'miRed.lectura',
   'miRed.conexion',
   'miRed.ipPublica',
@@ -4537,5 +4635,9 @@ export const EVENTOS_IPC = [
   'grabacion:estado',
   'terminal:datos',
   'terminal:estado',
+  'agenda:aviso',
+  'agenda:cambio',
+  'reloj:aviso',
+  'reloj:cambio',
   'actualizador:estado',
 ] as const satisfies readonly (keyof EventosNucleo)[];
