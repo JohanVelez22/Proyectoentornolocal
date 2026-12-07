@@ -4,7 +4,6 @@ import { describe, expect, it } from 'vitest';
 import {
   apartarLobo,
   ASOMA_LOBO,
-  ESCALA_APARTADO,
   HUECO_LOBO_BASE,
   huecoLobo,
   SELECTOR_CONTROLES,
@@ -90,16 +89,16 @@ describe('Lobo se aparta al borde cuando tapa contenido', () => {
   });
 });
 
-describe('Lobo apartado no se sale de la ventana (ronda usuario)', () => {
-  it('se encoge en su esquina en vez de deslizarse fuera del borde', () => {
+describe('Lobo sobre contenido: mismo tamaño y sitio, solo translúcido (ronda usuario)', () => {
+  it('no se encoge ni se desliza; se vuelve translúcido y el clic pasa solo sobre controles', () => {
     const v = readFileSync(
       path.join(__dirname, '..', 'src', 'renderer', 'componentes', 'Lobo.vue'),
       'utf8',
     );
     expect(v).not.toContain('translateX(${aparte}px)');
-    expect(v).toContain('scale(${ESCALA_APARTADO})');
-    expect(v).toMatch(/\.lobo\s*\{[^}]*transform-origin: bottom right/s);
-    expect(ESCALA_APARTADO).toBeGreaterThan(0.4);
-    expect(ESCALA_APARTADO).toBeLessThan(1);
+    expect(v).not.toContain('ESCALA_APARTADO');
+    expect(v).toMatch(/\.lobo\.apartado\s*\{\s*opacity: 0\.4;/);
+    expect(v).toMatch(/\.lobo\.tapa\s*\{[^}]*pointer-events: none/s);
+    expect(v).toContain('aparte.value = solapa && !sobreControl ? 1 : 0;');
   });
 });

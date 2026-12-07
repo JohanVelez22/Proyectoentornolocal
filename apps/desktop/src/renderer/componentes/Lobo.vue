@@ -22,8 +22,6 @@ import { pareceImagen, type MotivoImagen } from '../utilidades/imagenesAdjuntas'
 import { esDocumento } from '../utilidades/documentosAdjuntos';
 import {
   anguloReposo,
-  apartarLobo,
-  ESCALA_APARTADO,
   esContenido,
   fraccionAgarre,
   huecoLobo,
@@ -176,9 +174,11 @@ function revisarSolape(): void {
     .filter((el) => !r.contains(el))
     .map((el) => el.getBoundingClientRect());
   const solapa = tapaAlgunControl(caja, controles) || tapaContenido(r, caja);
-  const desplazar = solapa ? apartarLobo(izquierda, TAMANO, ancho.value) : 0;
-  aparte.value = desplazar;
-  tapa.value = solapa && desplazar === 0;
+  // Ronda usuario: no se encoge ni se mueve. Sobre un control, casi transparente y el clic pasa al
+  // control (I5); sobre otro contenido, translúcido y vuelve a su color al pasar el ratón.
+  const sobreControl = tapaAlgunControl(caja, controles);
+  aparte.value = solapa && !sobreControl ? 1 : 0;
+  tapa.value = sobreControl;
 }
 /** ¿Queda contenido debajo de Lobo? Mira el centro y cerca de las cuatro esquinas. */
 function tapaContenido(
@@ -658,9 +658,6 @@ const html = (s: string): string => renderizarRespuestaLobo(s);
     :style="{
       right: `${derecha}px`,
       bottom: `${abajo}px`,
-      // Apartado: se encoge en su esquina, siempre entero dentro de la ventana (ronda usuario: al
-      // deslizarse fuera del borde parecía cortado al redimensionar).
-      transform: aparte ? `scale(${ESCALA_APARTADO})` : undefined,
       ...colores,
     }"
     @keydown="alTeclaRaiz"
@@ -915,18 +912,14 @@ const html = (s: string): string => renderizarRespuestaLobo(s);
 }
 /* Encima de un botón del contenido: casi transparente y el clic pasa al botón (I5). */
 /*
- * Apartado para no tapar contenido: se encoge hacia la esquina inferior derecha y queda
- * semitransparente, sin salirse nunca de la ventana; al pasar el ratón vuelve a su tamaño.
- * Sin animación si se pide reducir el movimiento.
+ * Sobre contenido (ronda usuario): mismo tamaño y mismo sitio, pero translúcido; al pasar el
+ * ratón o enfocarlo recupera su color. Sin animación si se pide reducir el movimiento.
  */
 .lobo {
-  transform-origin: bottom right;
-  transition:
-    transform var(--transicion) ease,
-    opacity var(--transicion) ease;
+  transition: opacity var(--transicion) ease;
 }
 .lobo.apartado {
-  opacity: 0.6;
+  opacity: 0.4;
 }
 .lobo.tapa {
   opacity: 0.25;
