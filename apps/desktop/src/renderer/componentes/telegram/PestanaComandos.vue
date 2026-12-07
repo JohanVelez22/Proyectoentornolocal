@@ -164,7 +164,7 @@ async function cambiar(a: AccionRemota, v: boolean): Promise<void> {
   border-top: none;
 }
 .orden {
-  font-family: var(--wc-fuente-mono, ui-monospace, monospace);
+  font-family: var(--fuente-mono);
   font-size: var(--wc-texto-sm);
   overflow-wrap: anywhere;
 }

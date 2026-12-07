@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { HelpCircleOutline, KeyOutline, MailOutline } from '@vicons/ionicons5';
-import { NButton, NInput, NSelect, NSkeleton, useDialog, useNotification } from 'naive-ui';
+import { NButton, NInput, NSkeleton, useDialog, useNotification } from 'naive-ui';
 import { computed, onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import type { ProveedorSmtpPublico } from '../../../shared/api';
@@ -8,6 +8,7 @@ import { api } from '../../api';
 import { mensajeDeError } from '../../composables/useAccion';
 import { textos } from '../../i18n';
 import { useTelegram } from '../../stores/telegram';
+import Desplegable from '../Desplegable.vue';
 import TituloSeccion from '../TituloSeccion.vue';
 
 /**
@@ -473,7 +474,7 @@ function quitarCorreo(): void {
             </label>
             <label class="campo">
               <span class="nombre">{{ t.proveedor }}</span>
-              <NSelect
+              <Desplegable
                 v-model:value="proveedor"
                 :options="opcionesProveedor"
                 :aria-label="t.proveedor"
