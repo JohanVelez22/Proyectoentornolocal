@@ -7,7 +7,7 @@ import { useTelegram } from '../stores/telegram';
 
 /**
  * Indicador de Telegram junto a la campana: un avión de papel con un punto de color (conectado,
- * desconectado o error). Un clic abre la tarjeta de Telegram en Ajustes.
+ * desconectado o error). Un clic abre la pantalla Telegram (Conexión) y resalta su tarjeta.
  */
 const emit = defineEmits<{ abrir: [] }>();
 const telegram = useTelegram();

@@ -4,7 +4,7 @@ import { NDialogProvider, NNotificationProvider } from 'naive-ui';
 import { createApp, h, nextTick, type App } from 'vue';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { EstadoTelegram } from '@pel/core';
-import SeccionTelegram from '../src/renderer/componentes/SeccionTelegram.vue';
+import SeccionTelegram from '../src/renderer/componentes/telegram/PestanaConexion.vue';
 import { diccionarios } from '../src/renderer/i18n';
 
 // G2i: el texto de debajo de «Telegram activado» sigue al interruptor real y a la conexión del
@@ -21,6 +21,9 @@ function estado(extra: Partial<EstadoTelegram> = {}): EstadoTelegram {
     pendientes: [],
     avisos: {} as EstadoTelegram['avisos'],
     proveedorIa: null,
+    modeloLocal: null,
+    ultimaRespuesta: null,
+    limiteMinuto: 30,
     nubeAceptada: false,
     ignorados: 0,
     ...extra,
