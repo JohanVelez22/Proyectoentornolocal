@@ -60,6 +60,7 @@ import BotonMemoria from './BotonMemoria.vue';
 import CampanaAvisos from './CampanaAvisos.vue';
 import IndicadorTelegram from './IndicadorTelegram.vue';
 import ConfirmacionMcp from './ConfirmacionMcp.vue';
+import AvisosAgenda from './AvisosAgenda.vue';
 import DialogoActualizacion from './DialogoActualizacion.vue';
 import PanelAvisos from './PanelAvisos.vue';
 import Lobo from './Lobo.vue';
@@ -549,6 +550,7 @@ onBeforeUnmount(() => {
     <!-- Confirmaciones del servidor MCP: una sola instancia para toda la ventana. -->
     <PanelAvisos v-model:visible="panelAvisos" @abrir="abrirAviso" />
     <ConfirmacionMcp />
+    <AvisosAgenda />
     <DialogoActualizacion />
     <PaletaComandos />
     <AsistenteInicio />

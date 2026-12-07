@@ -1,6 +1,7 @@
 /** English UI texts. Same keys and same function signatures as es.ts (a test checks it). */
 import type { Textos } from './es';
 import { terminalRemotaEn } from './terminalRemota/en';
+import { agendaEn } from './agenda/en';
 import { piezasTerminalEn } from './piezasTerminal/en';
 import { instalacionesEn } from './instalaciones/en';
 import { topologiaEn } from './topologia/en';
@@ -111,6 +112,7 @@ export const en: Textos = {
     },
     codigos: {
       ...terminalRemotaEn.codigos,
+      ...agendaEn.codigos,
       ...githubEn.codigos,
       ...piezasTerminalEn.codigos,
       ...instalacionesEn.codigos,
@@ -5800,6 +5802,8 @@ export const en: Textos = {
     },
     lista: {
       terminalRemota: terminalRemotaEn.lista,
+      agenda: agendaEn.lista.agenda,
+      reloj: agendaEn.lista.reloj,
       utilidadesTerminal: piezasTerminalEn.lista,
       saludDiscos: {
         nombre: 'Disk health',
@@ -12096,6 +12100,8 @@ export const en: Textos = {
       'The markers of the WolfCore Dev block are incomplete or repeated: fix them in the editor before adding or removing rules.',
   },
   terminalRemota: terminalRemotaEn.ui,
+  agenda: agendaEn.ui.agenda,
+  reloj: agendaEn.ui.reloj,
   instalaciones: instalacionesEn.ui,
   piezasTerminal: {
     ui: piezasTerminalEn.ui,

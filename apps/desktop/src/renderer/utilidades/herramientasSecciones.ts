@@ -74,6 +74,8 @@ export const TARJETAS_POR_SECCION: Record<SeccionHerramientas, readonly string[]
     'limpiezaDisco',
     'saludDiscos',
     'tiempo',
+    'reloj',
+    'agenda',
     'chmod',
     'ohMyPosh',
     'utilidadesTerminal',
@@ -139,4 +141,5 @@ export const HERRAMIENTAS_ANCHAS: readonly string[] = [
   'areaJuego',
   'analizadorUrl',
   'entorno',
+  'agenda',
 ];

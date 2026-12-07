@@ -1,6 +1,7 @@
 import type { TextosParciales } from '../es';
 import { githubPl } from '../github/pl';
 import { terminalRemotaPl } from '../terminalRemota/pl';
+import { agendaPl } from '../agenda/pl';
 import { piezasTerminalPl } from '../piezasTerminal/pl';
 import { instalacionesPl } from '../instalaciones/pl';
 import { topologiaPl } from '../topologia/pl';
@@ -63,6 +64,7 @@ export const plExtra: TextosParciales = {
       'Jeśli pojawi się okno zgody systemu Windows, można je anulować: nic już nie robi.',
     codigos: {
       ...terminalRemotaPl.codigos,
+      ...agendaPl.codigos,
       ...githubPl.codigos,
       ...piezasTerminalPl.codigos,
       ...instalacionesPl.codigos,
@@ -2819,6 +2821,8 @@ export const plExtra: TextosParciales = {
     },
     lista: {
       terminalRemota: terminalRemotaPl.lista,
+      agenda: agendaPl.lista.agenda,
+      reloj: agendaPl.lista.reloj,
       utilidadesTerminal: piezasTerminalPl.lista,
       saludDiscos: {
         nombre: 'Kondycja dysków',
@@ -6742,6 +6746,8 @@ export const plExtra: TextosParciales = {
       'Znaczniki bloku WolfCore Dev są niepełne lub powtórzone: popraw je w edytorze przed dodaniem lub usunięciem reguł.',
   },
   terminalRemota: terminalRemotaPl.ui,
+  agenda: agendaPl.ui.agenda,
+  reloj: agendaPl.ui.reloj,
   instalaciones: instalacionesPl.ui,
   piezasTerminal: {
     ui: piezasTerminalPl.ui,

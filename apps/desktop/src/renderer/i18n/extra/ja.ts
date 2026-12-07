@@ -1,6 +1,7 @@
 import type { TextosParciales } from '../es';
 import { githubJa } from '../github/ja';
 import { terminalRemotaJa } from '../terminalRemota/ja';
+import { agendaJa } from '../agenda/ja';
 import { piezasTerminalJa } from '../piezasTerminal/ja';
 import { instalacionesJa } from '../instalaciones/ja';
 import { topologiaJa } from '../topologia/ja';
@@ -53,6 +54,7 @@ export const jaExtra: TextosParciales = {
       'Windows の許可ウィンドウが表示された場合は、キャンセルしてください。もう何も実行されません。',
     codigos: {
       ...terminalRemotaJa.codigos,
+      ...agendaJa.codigos,
       ...githubJa.codigos,
       ...piezasTerminalJa.codigos,
       ...instalacionesJa.codigos,
@@ -2792,6 +2794,8 @@ export const jaExtra: TextosParciales = {
     },
     lista: {
       terminalRemota: terminalRemotaJa.lista,
+      agenda: agendaJa.lista.agenda,
+      reloj: agendaJa.lista.reloj,
       utilidadesTerminal: piezasTerminalJa.lista,
       saludDiscos: {
         nombre: 'ディスクの状態',
@@ -6659,6 +6663,8 @@ export const jaExtra: TextosParciales = {
       'WolfCore Dev ブロックのマーカーが不完全か重複しています。ルールを追加・削除する前にエディターで修正してください。',
   },
   terminalRemota: terminalRemotaJa.ui,
+  agenda: agendaJa.ui.agenda,
+  reloj: agendaJa.ui.reloj,
   instalaciones: instalacionesJa.ui,
   piezasTerminal: {
     ui: piezasTerminalJa.ui,

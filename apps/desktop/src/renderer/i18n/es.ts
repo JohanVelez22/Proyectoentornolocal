@@ -1,4 +1,5 @@
 import { terminalRemotaEs } from './terminalRemota/es';
+import { agendaEs } from './agenda/es';
 import { piezasTerminalEs } from './piezasTerminal/es';
 import { instalacionesEs } from './instalaciones/es';
 import { topologiaEs } from './topologia/es';
@@ -109,6 +110,7 @@ export const es = {
     },
     codigos: {
       ...terminalRemotaEs.codigos,
+      ...agendaEs.codigos,
       ...githubEs.codigos,
       ...piezasTerminalEs.codigos,
       ...instalacionesEs.codigos,
@@ -5851,6 +5853,8 @@ export const es = {
     },
     lista: {
       terminalRemota: terminalRemotaEs.lista,
+      agenda: agendaEs.lista.agenda,
+      reloj: agendaEs.lista.reloj,
       utilidadesTerminal: piezasTerminalEs.lista,
       saludDiscos: {
         nombre: 'Salud de discos',
@@ -12162,6 +12166,8 @@ export const es = {
       'Las marcas del bloque de WolfCore Dev están incompletas o repetidas: arréglelas en el editor antes de añadir o quitar reglas.',
   },
   terminalRemota: terminalRemotaEs.ui,
+  agenda: agendaEs.ui.agenda,
+  reloj: agendaEs.ui.reloj,
   instalaciones: instalacionesEs.ui,
   piezasTerminal: {
     ui: piezasTerminalEs.ui,
