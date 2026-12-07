@@ -228,6 +228,10 @@ export const koExtra: TextosParciales = {
       'telegram.codigo_requerido': '복구 이메일로 보낸 코드를 입력하세요.',
       'telegram.sin_correo': '연결된 복구 이메일이 없습니다.',
       'telegram.correo_envio': '이메일을 보내지 못했습니다. 메일에서 제공자를 확인하세요.',
+      'telegram.seguridad_no_guardada':
+        '시도를 디스크에 저장하지 못했습니다: 안전을 위해 PIN을 확인하지 않았습니다. 데이터 폴더의 공간과 권한을 확인하세요.',
+      'telegram.autorizacion_requerida':
+        '복구 이메일을 바꾸거나 제거하려면 현재 PIN이나 그 이메일로 보낸 코드를 입력하세요.',
       'chat.sin_confirmar': '계속하기 전에 대화 상자에서 작업을 확인해 주십시오.',
       'chat.documento_tipo':
         '이 형식의 파일은 첨부할 수 없습니다. PDF, DOCX, XLSX, 텍스트 또는 코드를 사용하세요.',

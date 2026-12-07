@@ -305,6 +305,10 @@ export const pt: Textos = {
       'telegram.codigo_requerido': 'Digite o código enviado ao seu e-mail de recuperação.',
       'telegram.sin_correo': 'Não há um e-mail de recuperação vinculado.',
       'telegram.correo_envio': 'Não foi possível enviar o e-mail. Revise o provedor em Correio.',
+      'telegram.seguridad_no_guardada':
+        'Não foi possível salvar a tentativa no disco: por segurança, o PIN não foi verificado. Revise o espaço e as permissões da pasta de dados.',
+      'telegram.autorizacion_requerida':
+        'Para alterar ou remover o e-mail de recuperação, digite o seu PIN atual ou o código enviado a esse e-mail.',
       'chat.sin_confirmar': 'Confirme a ação na janela antes de continuar.',
       'chat.documento_tipo':
         'Esse tipo de arquivo não pode ser anexado: use PDF, DOCX, XLSX, texto ou código.',

@@ -301,6 +301,10 @@ export const en: Textos = {
       'telegram.codigo_requerido': 'Enter the code that was sent to your recovery email.',
       'telegram.sin_correo': 'No recovery email is linked.',
       'telegram.correo_envio': 'The email could not be sent. Check the provider in Email.',
+      'telegram.seguridad_no_guardada':
+        'The attempt could not be saved to disk: for safety, the PIN was not checked. Check the space and permissions of the data folder.',
+      'telegram.autorizacion_requerida':
+        'To change or remove the recovery email, enter your current PIN or the code sent to that email.',
       'chat.sin_confirmar': 'Confirm the action in the dialog before continuing.',
       'chat.documento_tipo':
         'That file type cannot be attached: use PDF, DOCX, XLSX, text or code.',

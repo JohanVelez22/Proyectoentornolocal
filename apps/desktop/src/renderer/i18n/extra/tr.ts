@@ -231,6 +231,10 @@ export const trExtra: TextosParciales = {
       'telegram.codigo_requerido': 'Kurtarma e-postanıza gönderilen kodu yazın.',
       'telegram.sin_correo': 'Bağlı bir kurtarma e-postası yok.',
       'telegram.correo_envio': 'E-posta gönderilemedi. E-posta bölümünde sağlayıcıyı kontrol edin.',
+      'telegram.seguridad_no_guardada':
+        'Deneme diske kaydedilemedi: güvenlik için PIN denetlenmedi. Veri klasörünün alanını ve izinlerini kontrol edin.',
+      'telegram.autorizacion_requerida':
+        'Kurtarma e-postasını değiştirmek veya kaldırmak için mevcut PIN’inizi ya da o e-postaya gönderilen kodu yazın.',
       'chat.sin_confirmar': 'Devam etmeden önce eylemi iletişim kutusunda onaylayın.',
       'chat.documento_tipo': 'Bu dosya türü eklenemez: PDF, DOCX, XLSX, metin veya kod kullanın.',
       'chat.documento_grande': 'Belge çok büyük (en fazla {maximo}).',

@@ -222,6 +222,48 @@ describe('PIN incorrecto y bloqueo', () => {
   });
 });
 
+describe('B3: el intento se guarda antes de comprobar (falla cerrado)', () => {
+  it('si no se puede escribir el fallo, se rechaza el intento (ni el PIN correcto vale)', async () => {
+    const disco = { fallar: false, escrituras: 0 };
+    const s = new SeguridadTelegram({
+      archivo: path.join(carpeta, 'etc', 'telegram-seguridad.json'),
+      ahora: () => 1_000_000,
+      monotono: () => 1,
+      scrypt: SCRYPT_PRUEBA,
+      escribirArchivo: () => {
+        disco.escrituras += 1;
+        return disco.fallar ? Promise.reject(new Error('EIO')) : Promise.resolve();
+      },
+    });
+    await s.crearPin(PIN);
+    disco.fallar = true;
+    const e = await fallo(s.verificarPin(PIN));
+    expect(e.codigo).toBe('telegram.seguridad_no_guardada');
+    // El intento cuenta igual en memoria: 5 seguidos sin disco también bloquean.
+    for (let i = 0; i < 4; i++) await fallo(s.verificarPin(MALO));
+    expect(s.estado().bloqueadoHasta).not.toBeNull();
+    disco.fallar = false;
+    expect((await s.verificarPin(PIN)).resultado).toBe('bloqueado');
+  });
+
+  it('desde Telegram, sin poder guardar el intento no se ejecuta la acción', async () => {
+    const disco = { fallar: false };
+    const m = montar({
+      escribirArchivoSeguridad: () =>
+        disco.fallar ? Promise.reject(new Error('EIO')) : Promise.resolve(),
+    });
+    await conPin(m);
+    await vinculado(m);
+    disco.fallar = true;
+    m.tg.escribir(55, '/apagar nginx');
+    await hasta(() => ultimo(m).texto.startsWith('PEDIR_PIN'));
+    m.tg.escribir(55, PIN);
+    await hasta(() => ultimo(m).texto.startsWith('FALLO'));
+    expect(m.servicios.detenidos).toEqual([]);
+    await m.svc.detener();
+  });
+});
+
 describe('solo el chat vinculado y texto libre', () => {
   it('un chat no vinculado no puede pedir acciones ni gastar intentos; su PIN no se guarda', async () => {
     const m = montarEnDisco();

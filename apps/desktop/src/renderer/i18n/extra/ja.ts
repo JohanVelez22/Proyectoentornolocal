@@ -236,6 +236,10 @@ export const jaExtra: TextosParciales = {
       'telegram.sin_correo': '復旧用メールが登録されていません。',
       'telegram.correo_envio':
         'メールを送信できませんでした。「メール」でプロバイダーを確認してください。',
+      'telegram.seguridad_no_guardada':
+        '試行をディスクに保存できませんでした。安全のため PIN は確認していません。データフォルダーの空き容量と権限を確認してください。',
+      'telegram.autorizacion_requerida':
+        '復旧用メールを変更または削除するには、現在の PIN か、そのメールに送られたコードを入力してください。',
       'chat.sin_confirmar': '続行する前に、ダイアログで操作を確認してください。',
       'chat.documento_tipo':
         'この種類のファイルは添付できません。PDF、DOCX、XLSX、テキスト、またはコードを使用してください。',

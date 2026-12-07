@@ -245,6 +245,10 @@ export const plExtra: TextosParciales = {
       'telegram.codigo_requerido': 'Wpisz kod wysłany na Twój e-mail odzyskiwania.',
       'telegram.sin_correo': 'Nie powiązano e-maila odzyskiwania.',
       'telegram.correo_envio': 'Nie udało się wysłać e-maila. Sprawdź dostawcę w sekcji Poczta.',
+      'telegram.seguridad_no_guardada':
+        'Nie udało się zapisać próby na dysku: dla bezpieczeństwa PIN nie został sprawdzony. Sprawdź miejsce i uprawnienia folderu danych.',
+      'telegram.autorizacion_requerida':
+        'Aby zmienić lub usunąć e-mail odzyskiwania, wpisz obecny PIN albo kod wysłany na ten e-mail.',
       'chat.sin_confirmar':
         'Proszę potwierdzić akcję w oknie dialogowym, zanim przejdą Państwo dalej.',
       'chat.documento_tipo':

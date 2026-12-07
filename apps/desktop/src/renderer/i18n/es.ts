@@ -302,6 +302,10 @@ export const es = {
       'telegram.codigo_requerido': 'Escriba el código que se envió a su correo de recuperación.',
       'telegram.sin_correo': 'No hay un correo de recuperación vinculado.',
       'telegram.correo_envio': 'No se pudo enviar el correo. Revise el proveedor en Correo.',
+      'telegram.seguridad_no_guardada':
+        'No se pudo guardar el intento en el disco: por seguridad no se comprobó el PIN. Revise el espacio y los permisos de la carpeta de datos.',
+      'telegram.autorizacion_requerida':
+        'Para cambiar o quitar el correo de recuperación, escriba su PIN actual o el código enviado a ese correo.',
       'chat.sin_confirmar': 'Confirme la acción en el diálogo antes de continuar.',
       'chat.documento_tipo':
         'Ese tipo de archivo no se puede adjuntar: use PDF, DOCX, XLSX, texto o código.',

@@ -252,6 +252,10 @@ export const deExtra: TextosParciales = {
       'telegram.sin_correo': 'Es ist keine Wiederherstellungs-E-Mail verknüpft.',
       'telegram.correo_envio':
         'Die E-Mail konnte nicht gesendet werden. Prüfen Sie den Anbieter unter E-Mail.',
+      'telegram.seguridad_no_guardada':
+        'Der Versuch konnte nicht auf dem Datenträger gespeichert werden: Aus Sicherheitsgründen wurde die PIN nicht geprüft. Prüfen Sie Speicherplatz und Rechte des Datenordners.',
+      'telegram.autorizacion_requerida':
+        'Um die Wiederherstellungs-E-Mail zu ändern oder zu entfernen, geben Sie Ihre aktuelle PIN oder den an diese E-Mail gesendeten Code ein.',
       'chat.sin_confirmar': 'Bestätigen Sie die Aktion im Dialog, bevor Sie fortfahren.',
       'chat.documento_tipo':
         'Dieser Dateityp kann nicht angehängt werden: Verwenden Sie PDF, DOCX, XLSX, Text oder Code.',

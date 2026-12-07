@@ -240,6 +240,10 @@ export const itExtra: TextosParciales = {
       'telegram.codigo_requerido': 'Scriva il codice inviato alla sua e-mail di recupero.',
       'telegram.sin_correo': 'Non c’è un’e-mail di recupero collegata.',
       'telegram.correo_envio': 'Impossibile inviare l’e-mail. Controlli il provider in Posta.',
+      'telegram.seguridad_no_guardada':
+        'Impossibile salvare il tentativo su disco: per sicurezza il PIN non è stato verificato. Controlli lo spazio e i permessi della cartella dei dati.',
+      'telegram.autorizacion_requerida':
+        'Per cambiare o rimuovere l’e-mail di recupero, scriva il PIN attuale o il codice inviato a quell’e-mail.',
       'chat.sin_confirmar': 'Confermi l’azione nella finestra prima di continuare.',
       'chat.documento_tipo':
         'Questo tipo di file non può essere allegato: usi PDF, DOCX, XLSX, testo o codice.',

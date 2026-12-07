@@ -199,6 +199,10 @@ export const zhExtra: TextosParciales = {
       'telegram.codigo_requerido': '请输入发送到您恢复邮箱的验证码。',
       'telegram.sin_correo': '没有绑定恢复邮箱。',
       'telegram.correo_envio': '无法发送邮件。请在“邮件”中检查服务商。',
+      'telegram.seguridad_no_guardada':
+        '无法将本次尝试保存到磁盘：为安全起见未校验 PIN。请检查数据文件夹的空间和权限。',
+      'telegram.autorizacion_requerida':
+        '要更换或删除恢复邮箱，请输入当前 PIN 或发送到该邮箱的验证码。',
       'chat.sin_confirmar': '请先在对话框中确认该操作，然后再继续。',
       'chat.documento_tipo': '无法附加此类文件：请使用 PDF、DOCX、XLSX、文本或代码。',
       'chat.documento_grande': '文档太大（最大 {maximo}）。',

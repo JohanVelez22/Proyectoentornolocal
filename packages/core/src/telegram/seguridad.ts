@@ -137,6 +137,8 @@ export interface DepsSeguridadTelegram {
     codigo: string;
     proposito: PropositoCodigo;
   }) => Promise<void>;
+  /** Solo las pruebas: escritura del archivo (para simular un disco que falla). */
+  escribirArchivo?: (archivo: string, texto: string) => Promise<void>;
   /** Cambió algo que la interfaz muestra. */
   alCambiar?: () => void;
   /** Se acaba de bloquear (desde Telegram o desde la app): hay que avisar en los dos sitios. */
@@ -332,24 +334,30 @@ export class SeguridadTelegram {
 
   // ---------- persistencia ----------
 
-  private guardar(): Promise<void> {
+  /** Escribe en disco (en cola) y RECHAZA si no se pudo; la cola sigue viva para las siguientes. */
+  private escribir(): Promise<void> {
     const archivo = this.d.archivo;
     if (!archivo) return Promise.resolve();
     const texto = JSON.stringify(this.datos, null, 2);
-    this.cola = this.cola
-      .then(async () => {
-        await mkdir(path.dirname(archivo), { recursive: true });
-        const tmp = `${archivo}.tmp`;
-        await writeFile(tmp, texto, { encoding: 'utf8', mode: 0o600 });
-        await rename(tmp, archivo);
-      })
-      .catch((e: unknown) => {
-        console.error(
-          'Telegram: no se pudo guardar la seguridad:',
-          e instanceof Error ? e.name : 'error',
-        );
-      });
-    return this.cola;
+    const escrito = this.cola.then(async () => {
+      if (this.d.escribirArchivo) return this.d.escribirArchivo(archivo, texto);
+      await mkdir(path.dirname(archivo), { recursive: true });
+      const tmp = `${archivo}.tmp`;
+      await writeFile(tmp, texto, { encoding: 'utf8', mode: 0o600 });
+      await rename(tmp, archivo);
+    });
+    this.cola = escrito.catch((e: unknown) => {
+      console.error(
+        'Telegram: no se pudo guardar la seguridad:',
+        e instanceof Error ? e.name : 'error',
+      );
+    });
+    return escrito;
+  }
+
+  /** Guardado de mejor esfuerzo (un fallo se anota y no rompe la operación). */
+  private guardar(): Promise<void> {
+    return this.escribir().catch(() => undefined);
   }
 
   async guardado(): Promise<void> {
@@ -385,7 +393,17 @@ export class SeguridadTelegram {
       const h = this.datos.pin;
       if (h === null) throw new ErrorWolf('telegram.sin_pin', 'Primero cree un PIN en la app.');
       this.datos.fallos += 1;
-      await this.guardar();
+      // B3: sin el fallo en disco no se comprueba nada (cerrar la app regalaría el intento). El
+      // intento cuenta en memoria y, si era el 5.º, el bloqueo también.
+      try {
+        await this.escribir();
+      } catch {
+        if (this.datos.fallos >= MAX_FALLOS_PIN) this.bloquear();
+        throw new ErrorWolf(
+          'telegram.seguridad_no_guardada',
+          'No se pudo guardar el intento: por seguridad no se comprobó el PIN.',
+        );
+      }
       const ok = esFormatoPin(valor) ? await pinCoincide(valor, h) : false;
       if (ok) {
         this.datos.fallos = 0;
@@ -393,14 +411,7 @@ export class SeguridadTelegram {
         await this.cambio();
         return { resultado: 'correcto' };
       }
-      let bloqueadoHasta: number | null = null;
-      if (this.datos.fallos >= MAX_FALLOS_PIN) {
-        const t = this.d.ahora();
-        bloqueadoHasta = t + this.plazoBloqueo(this.datos.nivel);
-        this.datos.bloqueoDesde = t;
-        this.datos.bloqueoHasta = bloqueadoHasta;
-        this.datos.nivel += 1;
-      }
+      const bloqueadoHasta = this.datos.fallos >= MAX_FALLOS_PIN ? this.bloquear() : null;
       await this.cambio();
       if (bloqueadoHasta !== null) {
         try {
@@ -415,6 +426,16 @@ export class SeguridadTelegram {
         bloqueadoHasta,
       };
     });
+  }
+
+  /** Pone el bloqueo (y sube el nivel del siguiente). Devuelve hasta cuándo. */
+  private bloquear(): number {
+    const t = this.d.ahora();
+    const hasta = t + this.plazoBloqueo(this.datos.nivel);
+    this.datos.bloqueoDesde = t;
+    this.datos.bloqueoHasta = hasta;
+    this.datos.nivel += 1;
+    return hasta;
   }
 
   /** Lanza el error que corresponde si el PIN de la app no es el actual. */

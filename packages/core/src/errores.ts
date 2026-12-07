@@ -985,6 +985,8 @@ export const PARAMETROS_ERROR = {
   'telegram.codigo_requerido': [],
   'telegram.sin_correo': [],
   'telegram.correo_envio': ['motivo'],
+  'telegram.seguridad_no_guardada': [],
+  'telegram.autorizacion_requerida': [],
   // G3c: Chat libre (sin acceso al programa ni a los proyectos)
   'chat.argumento_invalido': ['campo'],
   'chat.no_existe': [],

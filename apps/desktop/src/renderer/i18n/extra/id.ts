@@ -238,6 +238,10 @@ export const idExtra: TextosParciales = {
       'telegram.codigo_requerido': 'Ketik kode yang dikirim ke email pemulihan Anda.',
       'telegram.sin_correo': 'Belum ada email pemulihan yang ditautkan.',
       'telegram.correo_envio': 'Email tidak bisa dikirim. Periksa penyedia di Email.',
+      'telegram.seguridad_no_guardada':
+        'Percobaan tidak bisa disimpan ke disk: demi keamanan, PIN tidak diperiksa. Periksa ruang dan izin folder data.',
+      'telegram.autorizacion_requerida':
+        'Untuk mengubah atau menghapus email pemulihan, ketik PIN saat ini atau kode yang dikirim ke email itu.',
       'chat.sin_confirmar': 'Konfirmasikan tindakan di dialog sebelum melanjutkan.',
       'chat.documento_tipo':
         'Jenis berkas itu tidak dapat dilampirkan: gunakan PDF, DOCX, XLSX, teks, atau kode.',

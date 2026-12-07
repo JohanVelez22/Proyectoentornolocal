@@ -244,6 +244,10 @@ export const nlExtra: TextosParciales = {
       'telegram.sin_correo': 'Er is geen herstel-e-mail gekoppeld.',
       'telegram.correo_envio':
         'De e-mail kon niet worden verstuurd. Controleer de provider in E-mail.',
+      'telegram.seguridad_no_guardada':
+        'De poging kon niet op schijf worden opgeslagen: voor de veiligheid is de pincode niet gecontroleerd. Controleer de ruimte en rechten van de gegevensmap.',
+      'telegram.autorizacion_requerida':
+        'Typ uw huidige pincode of de code die naar dat e-mailadres is gestuurd om de herstel-e-mail te wijzigen of te verwijderen.',
       'chat.sin_confirmar': 'Bevestig de actie in het dialoogvenster voordat u verdergaat.',
       'chat.documento_tipo':
         'Dit bestandstype kan niet worden bijgevoegd: gebruik PDF, DOCX, XLSX, tekst of code.',

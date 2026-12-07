@@ -214,6 +214,10 @@ export const hiExtra: TextosParciales = {
       'telegram.codigo_requerido': 'अपने रिकवरी ईमेल पर भेजा गया कोड लिखें।',
       'telegram.sin_correo': 'कोई रिकवरी ईमेल जुड़ा नहीं है।',
       'telegram.correo_envio': 'ईमेल नहीं भेजा जा सका। ईमेल अनुभाग में प्रदाता जाँचें।',
+      'telegram.seguridad_no_guardada':
+        'प्रयास डिस्क पर सहेजा नहीं जा सका: सुरक्षा के लिए PIN की जाँच नहीं की गई। डेटा फ़ोल्डर की जगह और अनुमतियाँ जाँचें।',
+      'telegram.autorizacion_requerida':
+        'रिकवरी ईमेल बदलने या हटाने के लिए अपना मौजूदा PIN या उस ईमेल पर भेजा गया कोड लिखें।',
       'chat.sin_confirmar': 'आगे बढ़ने से पहले संवाद में कार्रवाई की पुष्टि करें।',
       'chat.documento_tipo':
         'इस प्रकार की फ़ाइल संलग्न नहीं की जा सकती: PDF, DOCX, XLSX, टेक्स्ट या कोड का उपयोग करें।',

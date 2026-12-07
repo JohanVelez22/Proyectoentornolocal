@@ -190,6 +190,8 @@ export interface DepsServicioTelegram {
   enviarCodigo?: DepsSeguridadTelegram['enviarCodigo'];
   /** P9b: solo las pruebas bajan el coste de scrypt. */
   scrypt?: ParametrosScrypt;
+  /** P9b: solo las pruebas simulan un disco que falla al guardar la seguridad. */
+  escribirArchivoSeguridad?: DepsSeguridadTelegram['escribirArchivo'];
   leerToken(): Promise<string | null>;
   guardarToken(token: string): Promise<void>;
   borrarToken(): Promise<void>;
@@ -397,6 +399,7 @@ export class ServicioTelegram {
       ...(d.archivoSeguridad ? { archivo: d.archivoSeguridad } : {}),
       ...(d.enviarCodigo ? { enviarCodigo: d.enviarCodigo } : {}),
       ...(d.scrypt ? { scrypt: d.scrypt } : {}),
+      ...(d.escribirArchivoSeguridad ? { escribirArchivo: d.escribirArchivoSeguridad } : {}),
       ahora: () => this.ahora(),
       monotono: () => this.monotono(),
       alCambiar: () => void this.notificar(),

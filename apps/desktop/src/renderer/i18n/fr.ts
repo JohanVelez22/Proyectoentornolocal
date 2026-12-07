@@ -319,6 +319,10 @@ export const fr: Textos = {
       'telegram.sin_correo': 'Aucun e-mail de récupération n’est associé.',
       'telegram.correo_envio':
         'Impossible d’envoyer l’e-mail. Vérifiez le fournisseur dans Courrier.',
+      'telegram.seguridad_no_guardada':
+        'La tentative n’a pas pu être enregistrée sur le disque : par sécurité, le PIN n’a pas été vérifié. Vérifiez l’espace et les autorisations du dossier de données.',
+      'telegram.autorizacion_requerida':
+        'Pour changer ou supprimer l’e-mail de récupération, saisissez votre PIN actuel ou le code envoyé à cet e-mail.',
       'chat.sin_confirmar': 'Confirmez l’action dans la boîte de dialogue avant de continuer.',
       'chat.documento_tipo':
         'Ce type de fichier ne peut pas être joint : utilisez PDF, DOCX, XLSX, texte ou code.',
