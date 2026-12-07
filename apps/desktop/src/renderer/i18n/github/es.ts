@@ -60,7 +60,8 @@ export const githubEs = {
       codigoCopiado: 'Código copiado. Péguelo en la página de GitHub.',
       codigoAyuda:
         'Se abrirá github.com/login/device. Entre como prefiera (contraseña, Google, llave de acceso o verificación en dos pasos) y pegue el código. Esta ventana se actualizará sola.',
-      vence: (hora: string) => `El código vence a las ${hora}.`,
+      // La hora en español termina en «p. m.»: sin esto la frase acababa en «m..».
+      vence: (hora: string) => `El código vence a las ${hora.replace(/\.$/, '')}.`,
       esperando: 'Esperando a que autorice en GitHub…',
       permisos: (lista: string) =>
         `Permisos que pide GitHub CLI: ${lista}. El token queda en el almacén de credenciales del sistema; WolfCore Dev nunca lo ve.`,
