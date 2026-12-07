@@ -2,25 +2,18 @@ import type { TextosTelegramPantalla } from './es';
 
 /** Pantalla Telegram (P9a) en zh. Misma forma que `es.ts`. */
 export const telegramPantallaZh: TextosTelegramPantalla = {
-  descripcion:
-    '您的 Telegram 机器人：连接、对话、回答所用的模型和事件。这一部分只回答问题，不会从聊天中执行任何操作。',
+  descripcion: '您的 Telegram 机器人：连接、对话、回答所用的模型、事件、允许的命令和安全 PIN。',
   etiquetaPestanas: 'Telegram 分区',
   pestanas: {
     conexion: '连接',
     conversacion: '对话',
     modelo: '模型',
     eventos: '事件',
-  },
-  proximamente: '即将推出',
-  proximos: {
     comandos: '命令和权限',
-    comandosAyuda: '选择机器人接受哪些命令以及谁可以使用。',
     seguridad: '安全（PIN）',
-    seguridadAyuda: '在聊天中执行任何操作之前要求输入 PIN。',
   },
   tarjetaAjustes: {
-    texto:
-      'Telegram 有自己的页面：连接、对话、回答所用的模型和事件。',
+    texto: 'Telegram 有自己的页面：连接、对话、回答所用的模型和事件。',
     abrir: '打开 Telegram',
   },
   modelo: {
@@ -28,8 +21,7 @@ export const telegramPantallaZh: TextosTelegramPantalla = {
     ayuda:
       '聊天中的自由文本由 Zen-Pas 使用您在此选择的模型回答：可以是本机的模型，也可以是在 AI 中配置的任何提供商。',
     responde: '使用：{modelo}',
-    sinModelo:
-      '目前没有可用的模型：机器人会在聊天中说明无法回答。',
+    sinModelo: '目前没有可用的模型：机器人会在聊天中说明无法回答。',
     nube: 'Telegram 聊天消息将发送给 {proveedor}。',
     nubeAyuda:
       '机器人第一次会在聊天中提醒您，并等待您回复“是”。密钥防护保持开启：包含密钥的消息不会发出。',
@@ -42,8 +34,7 @@ export const telegramPantallaZh: TextosTelegramPantalla = {
   },
   conversacion: {
     titulo: '对话',
-    ayuda:
-      '已关联聊天收到和发送的内容，不含令牌和密钥。仅保存在本机。',
+    ayuda: '已关联聊天收到和发送的内容，不含令牌和密钥。仅保存在本机。',
     verComoChat: '以聊天形式查看',
     mensajeRecibido: '收到消息的时间 {hora}',
     mensajeEnviado: '发送消息的时间 {hora}',
@@ -51,8 +42,7 @@ export const telegramPantallaZh: TextosTelegramPantalla = {
   },
   eventos: {
     titulo: '事件',
-    ayuda:
-      '机器人的每条消息、命令和回复，含 id、聊天、结果和耗时。绝不包含令牌或密钥。',
+    ayuda: '机器人的每条消息、命令和回复，含 id、聊天、结果和耗时。绝不包含令牌或密钥。',
     tope: '保留最近 {n} 条事件。',
     vacio: '还没有事件。',
     columnas: {
@@ -65,13 +55,17 @@ export const telegramPantallaZh: TextosTelegramPantalla = {
       resultado: '结果',
       duracion: '耗时',
     },
-    tipos: { mensaje: '消息', comando: '命令', respuesta: '回复' },
+    tipos: { mensaje: '消息', comando: '命令', respuesta: '回复', pin: 'PIN', seguridad: '安全' },
     resultados: {
       ok: '成功',
       error: '错误',
       ignorado: '已忽略',
       limitado: '限流',
       pendiente: '进行中',
+    },
+    pin: {
+      correcto: 'PIN 正确',
+      incorrecto: 'PIN 错误',
     },
     exportar: '导出 CSV',
     exportado: 'CSV 已保存。',
@@ -81,5 +75,97 @@ export const telegramPantallaZh: TextosTelegramPantalla = {
     borrarTexto: '将清除本机上的事件列表，Telegram 中不会有任何变化。',
     errorExportar: '无法导出 CSV',
   },
+  conexionPin: {
+    texto: '来自聊天的操作（开启、关闭、重启或停止）默认关闭，并且始终需要在此应用中创建的 PIN。',
+    comandos: '命令和权限',
+    seguridad: '安全（PIN）',
+  },
+  indicador: {
+    bloqueado: 'Telegram：远程操作已锁定',
+    notificacionTitulo: 'Telegram 远程操作已锁定',
+    notificacion: 'PIN 已连续错误 5 次。来自聊天的操作锁定至 {hora}。Telegram 中也已提醒。',
+  },
+  comandos: {
+    titulo: '命令和权限',
+    ayuda:
+      '机器人只接受这份封闭的命令列表，从不执行任意命令：自由文本由 Zen-Pas 回答，它无法更改任何内容。',
+    consultasTitulo: '查询（无需 PIN）',
+    accionesTitulo: '操作（需要 PIN）',
+    accionesAyuda:
+      '它们会更改这台电脑上的内容。默认关闭：只开启您需要的。每项都需要您的 PIN，并且只接受实际存在的服务或进程。',
+    sinPin: '要开启操作，请先创建 PIN。',
+    irSeguridad: '前往 安全（PIN）',
+    limite: '每分钟最多 {n} 次操作。每条命令及其 PIN 结果都会记录在“事件”中。',
+    errorGuardar: '无法保存权限',
+    consultas: {
+      estado: '服务状态',
+      servicios: '服务和进程及其 id',
+      disco: '磁盘可用空间',
+      eventos: '机器人最近的事件',
+      ayuda: '命令列表',
+      recuperar_pin: '向您的恢复邮箱发送验证码（绝不发到聊天）',
+    },
+    acciones: {
+      encender: '开启服务',
+      apagar: '关闭服务',
+      reiniciar: '重启服务',
+      detener_proceso: '停止项目进程',
+    },
+  },
+  seguridad: {
+    pinTitulo: '远程操作 PIN',
+    pinAyuda:
+      '来自 Telegram 的操作需要此 PIN。它只能在这里创建和更改，绝不能通过聊天。只保存加密指纹（scrypt）：任何人都无法读取。',
+    sinPin: '尚未设置 PIN：无法使用远程操作。',
+    conPin: 'PIN 已创建。锁定前还剩 {n} 次尝试。',
+    pinNuevo: '新 PIN',
+    pinRepetir: '再次输入 PIN',
+    pinActual: '当前 PIN',
+    pinFormato: '6 到 12 位数字。',
+    pinCorto: '建议使用 8 位或以上：短 PIN 更容易被猜到。',
+    noCoinciden: '两次输入的 PIN 不一致。',
+    crear: '创建 PIN',
+    cambiar: '更改 PIN',
+    quitar: '删除 PIN',
+    quitarTitulo: '删除 PIN？',
+    quitarTexto: '远程操作将被关闭。请输入当前 PIN 以确认。',
+    creado: 'PIN 已创建。',
+    cambiado: 'PIN 已更改。',
+    quitado: 'PIN 已删除。远程操作已关闭。',
+    error: '无法完成 PIN 操作',
+    bloqueoTitulo: '远程操作已锁定',
+    bloqueo: 'PIN 已连续错误 5 次。来自聊天的操作锁定至 {hora}。下次锁定时间会更长。',
+    comoFunciona:
+      'PIN 错误 5 次后，操作将锁定 {minutos} 分钟（每次加倍）。包含 PIN 的消息一到就会从聊天中删除。',
+    olvidoTitulo: '忘记 PIN？',
+    olvidoAyuda: '只能在这里、这台电脑上重置。Telegram 中会收到提醒。',
+    olvidoConCorreo: '验证码将发送到 {correo}。请在此处与新 PIN 一起输入。',
+    olvidoSinCorreo: '没有恢复邮箱：确认后，新 PIN 将替换旧 PIN。',
+    enviarCodigo: '发送验证码',
+    codigo: '邮件中的验证码',
+    restablecer: '重置 PIN',
+    restablecerTitulo: '重置 PIN？',
+    restablecerTexto: '旧 PIN 将失效，锁定会解除，并在 Telegram 中提醒。',
+    restablecido: 'PIN 已重置。',
+    codigoEnviado: '验证码已发送。请查看邮箱：10 分钟内有效。',
+    correoTitulo: '恢复邮箱（可选）',
+    correoAyuda:
+      '如果忘记 PIN，重置用的验证码会发到这里。它通过“邮件”中的 SMTP 服务商经加密连接（TLS）发送；其密码仍加密保存在这台电脑上。',
+    correoVinculado: '已绑定：{correo}（通过 {proveedor}）。',
+    sinProveedores: '请先在“邮件”中配置带密码的邮件服务商。',
+    irCorreo: '打开“邮件”',
+    direccion: '邮箱地址',
+    proveedor: 'SMTP 服务商',
+    enviarVerificacion: '发送验证码',
+    verificar: '验证',
+    vincularTitulo: '向 {correo} 发送验证码？',
+    vincularTexto: '将通过 {proveedor} 发送一封真实邮件。每小时最多 3 个验证码。',
+    vinculado: '恢复邮箱已绑定。',
+    cambiarCorreo: '更换邮箱',
+    quitarCorreo: '删除邮箱',
+    quitarCorreoTitulo: '删除恢复邮箱？',
+    quitarCorreoTexto: '如果忘记 PIN，可以在这里无需验证码重置。',
+    restantes: '本小时还可以请求 {n} 个验证码。',
+    cancelar: '取消',
+  },
 };
-

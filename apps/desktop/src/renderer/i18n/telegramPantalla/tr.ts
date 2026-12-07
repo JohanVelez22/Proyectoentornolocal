@@ -3,33 +3,26 @@ import type { TextosTelegramPantalla } from './es';
 /** Pantalla Telegram (P9a) en tr. Misma forma que `es.ts`. */
 export const telegramPantallaTr: TextosTelegramPantalla = {
   descripcion:
-    'Telegram botunuz: bağlantı, sohbet, yanıt veren model ve olaylar. Bu bölüm yalnızca soruları yanıtlar: sohbetten hiçbir eylem çalıştırmaz.',
+    'Telegram botunuz: bağlantı, konuşma, yanıtlayan model, olaylar, izin verilen komutlar ve güvenlik PIN’i.',
   etiquetaPestanas: 'Telegram bölümleri',
   pestanas: {
     conexion: 'Bağlantı',
     conversacion: 'Sohbet',
     modelo: 'Model',
     eventos: 'Olaylar',
-  },
-  proximamente: 'Yakında',
-  proximos: {
     comandos: 'Komutlar ve izinler',
-    comandosAyuda: 'Botun hangi komutları kabul edeceğini ve kimlerin kullanabileceğini seçin.',
     seguridad: 'Güvenlik (PIN)',
-    seguridadAyuda: 'Sohbetten yapılacak her eylemden önce PIN iste.',
   },
   tarjetaAjustes: {
-    texto:
-      'Telegram\'ın kendi ekranı var: bağlantı, sohbet, yanıt veren model ve olaylar.',
-    abrir: 'Telegram\'ı aç',
+    texto: "Telegram'ın kendi ekranı var: bağlantı, sohbet, yanıt veren model ve olaylar.",
+    abrir: "Telegram'ı aç",
   },
   modelo: {
     titulo: 'Yanıt veren model',
     ayuda:
       'Sohbetteki serbest metni Zen-Pas burada seçtiğiniz modelle yanıtlar: bu bilgisayardaki bir model ya da YZ bölümünde ayarlı herhangi bir sağlayıcı.',
     responde: 'Yanıtlayan: {modelo}',
-    sinModelo:
-      'Şu anda kullanılabilir model yok: bot sohbette yanıt veremediğini bildirecek.',
+    sinModelo: 'Şu anda kullanılabilir model yok: bot sohbette yanıt veremediğini bildirecek.',
     nube: 'Telegram sohbet mesajları {proveedor} sağlayıcısına gönderilecek.',
     nubeAyuda:
       'Bot ilk seferde sizi sohbette uyaracak ve «Evet» yanıtınızı bekleyecek. Gizli bilgi koruması açık kalır: anahtar içeren mesaj gönderilmez.',
@@ -37,7 +30,7 @@ export const telegramPantallaTr: TextosTelegramPantalla = {
     lentaTitulo: 'Yerel model geç yanıt veriyor',
     lenta:
       'Son yanıt {segundos} sn sürdü. Daha hafif bir yerel model ya da bulut modeli deneyin (bu durumda sohbet metni bilgisayarınızdan çıkar).',
-    irIa: 'YZ\'de modelleri gör',
+    irIa: "YZ'de modelleri gör",
     escribiendo: 'Model düşünürken sohbette «yazıyor…» görünür.',
   },
   conversacion: {
@@ -65,7 +58,13 @@ export const telegramPantallaTr: TextosTelegramPantalla = {
       resultado: 'Sonuç',
       duracion: 'Süre',
     },
-    tipos: { mensaje: 'Mesaj', comando: 'Komut', respuesta: 'Yanıt' },
+    tipos: {
+      mensaje: 'Mesaj',
+      comando: 'Komut',
+      respuesta: 'Yanıt',
+      pin: 'PIN',
+      seguridad: 'Güvenlik',
+    },
     resultados: {
       ok: 'Başarılı',
       error: 'Hata',
@@ -73,13 +72,112 @@ export const telegramPantallaTr: TextosTelegramPantalla = {
       limitado: 'Sınır',
       pendiente: 'Sürüyor',
     },
+    pin: {
+      correcto: 'PIN doğru',
+      incorrecto: 'PIN yanlış',
+    },
     exportar: 'CSV olarak dışa aktar',
     exportado: 'CSV kaydedildi.',
     verEnRegistros: 'Günlüklerde gör',
     borrar: 'Olayları sil',
     borrarTitulo: 'Telegram olayları silinsin mi?',
-    borrarTexto: 'Bu bilgisayardaki olay listesini siler. Telegram\'da hiçbir şey değişmez.',
+    borrarTexto: "Bu bilgisayardaki olay listesini siler. Telegram'da hiçbir şey değişmez.",
     errorExportar: 'CSV dışa aktarılamadı',
   },
+  conexionPin: {
+    texto:
+      'Sohbetten yapılan işlemler (açma, kapatma, yeniden başlatma veya durdurma) başlangıçta kapalıdır ve her zaman burada, uygulamada oluşturulan bir PIN ister.',
+    comandos: 'Komutlar ve izinler',
+    seguridad: 'Güvenlik (PIN)',
+  },
+  indicador: {
+    bloqueado: 'Telegram: uzaktan işlemler kilitli',
+    notificacionTitulo: 'Telegram uzaktan işlemleri kilitlendi',
+    notificacion:
+      '5 kez yanlış PIN girildi. Sohbetten işlemler {hora} saatine kadar kilitli. Telegram’a da bildirildi.',
+  },
+  comandos: {
+    titulo: 'Komutlar ve izinler',
+    ayuda:
+      'Bot yalnızca bu kapalı komut listesini kabul eder. Asla serbest komut çalıştırmaz: serbest metni hiçbir şeyi değiştiremeyen Zen-Pas yanıtlar.',
+    consultasTitulo: 'Sorgular (PIN’siz)',
+    accionesTitulo: 'İşlemler (PIN ister)',
+    accionesAyuda:
+      'Bu bilgisayarda bir şeyi değiştirirler. Başlangıçta kapalıdırlar: yalnızca ihtiyacınız olanları açın. Her biri PIN’inizi ister ve yalnızca var olan hizmet veya işlemleri kabul eder.',
+    sinPin: 'İşlemleri açmak için önce bir PIN oluşturun.',
+    irSeguridad: 'Güvenlik (PIN) bölümüne git',
+    limite: 'Dakikada en fazla {n} işlem. Her komut ve PIN sonucu Olaylar’da kalır.',
+    errorGuardar: 'İzinler kaydedilemedi',
+    consultas: {
+      estado: 'Hizmetlerin durumu',
+      servicios: 'id’leriyle hizmetler ve işlemler',
+      disco: 'Boş disk alanı',
+      eventos: 'Botun son olayları',
+      ayuda: 'Komut listesi',
+      recuperar_pin: 'Kurtarma e-postanıza bir kod gönderir (asla sohbete değil)',
+    },
+    acciones: {
+      encender: 'Bir hizmeti aç',
+      apagar: 'Bir hizmeti kapat',
+      reiniciar: 'Bir hizmeti yeniden başlat',
+      detener_proceso: 'Bir proje işlemini durdur',
+    },
+  },
+  seguridad: {
+    pinTitulo: 'Uzaktan işlemlerin PIN’i',
+    pinAyuda:
+      'Telegram’dan yapılan işlemler bu PIN’i ister. Yalnızca burada oluşturulur ve değiştirilir, asla sohbetten değil. Yalnızca şifreli bir parmak izi (scrypt) saklanır: kimse okuyamaz.',
+    sinPin: 'Henüz PIN yok: uzaktan işlemler kullanılamaz.',
+    conPin: 'PIN oluşturuldu. Kilitlenmeden önce {n} deneme hakkınız var.',
+    pinNuevo: 'Yeni PIN',
+    pinRepetir: 'PIN’i tekrar girin',
+    pinActual: 'Mevcut PIN',
+    pinFormato: '6 ile 12 rakam.',
+    pinCorto: '8 veya daha fazla rakam önerilir: kısa bir PIN daha kolay tahmin edilir.',
+    noCoinciden: 'PIN’ler eşleşmiyor.',
+    crear: 'PIN oluştur',
+    cambiar: 'PIN’i değiştir',
+    quitar: 'PIN’i kaldır',
+    quitarTitulo: 'PIN kaldırılsın mı?',
+    quitarTexto: 'Uzaktan işlemler kapatılacak. Onaylamak için mevcut PIN’i girin.',
+    creado: 'PIN oluşturuldu.',
+    cambiado: 'PIN değiştirildi.',
+    quitado: 'PIN kaldırıldı. Uzaktan işlemler kapatıldı.',
+    error: 'PIN işlemi tamamlanamadı',
+    bloqueoTitulo: 'Uzaktan işlemler kilitli',
+    bloqueo:
+      '5 kez yanlış PIN girildi. Sohbetten işlemler {hora} saatine kadar kilitli. Bir sonraki kilit daha uzun sürecek.',
+    comoFunciona:
+      '5 yanlış PIN’den sonra işlemler {minutos} dk kilitlenir (her seferinde iki katı). PIN içeren mesaj gelir gelmez sohbetten silinir.',
+    olvidoTitulo: 'PIN’i mi unuttunuz?',
+    olvidoAyuda: 'Yalnızca burada, bu bilgisayarda sıfırlanabilir. Telegram’a bildirilir.',
+    olvidoConCorreo: '{correo} adresine bir kod gönderilecek. Yeni PIN ile birlikte buraya yazın.',
+    olvidoSinCorreo: 'Kurtarma e-postası yok: onayladığınızda yeni PIN eskisinin yerini alır.',
+    enviarCodigo: 'Kodu gönder',
+    codigo: 'E-postadaki kod',
+    restablecer: 'PIN’i sıfırla',
+    restablecerTitulo: 'PIN sıfırlansın mı?',
+    restablecerTexto: 'Eski PIN geçersiz olacak, kilit kaldırılacak ve Telegram’a bildirilecek.',
+    restablecido: 'PIN sıfırlandı.',
+    codigoEnviado: 'Kod gönderildi. E-postanızı kontrol edin: 10 dakika geçerlidir.',
+    correoTitulo: 'Kurtarma e-postası (isteğe bağlı)',
+    correoAyuda:
+      'PIN’i unutursanız sıfırlama kodu buraya gelir. E-posta bölümündeki bir SMTP sağlayıcısıyla şifreli bağlantı (TLS) üzerinden gönderilir; parolası bu bilgisayarda şifreli kalır.',
+    correoVinculado: 'Bağlı: {correo} ({proveedor} ile).',
+    sinProveedores: 'Önce E-posta bölümünde parolasıyla bir e-posta sağlayıcısı ayarlayın.',
+    irCorreo: 'E-postayı aç',
+    direccion: 'E-posta adresi',
+    proveedor: 'SMTP sağlayıcısı',
+    enviarVerificacion: 'Doğrulama kodu gönder',
+    verificar: 'Doğrula',
+    vincularTitulo: '{correo} adresine kod gönderilsin mi?',
+    vincularTexto: '{proveedor} ile gerçek bir e-posta gönderilecek. Saatte en fazla 3 kod.',
+    vinculado: 'Kurtarma e-postası bağlandı.',
+    cambiarCorreo: 'E-postayı değiştir',
+    quitarCorreo: 'E-postayı kaldır',
+    quitarCorreoTitulo: 'Kurtarma e-postası kaldırılsın mı?',
+    quitarCorreoTexto: 'PIN’i unutursanız burada kodsuz sıfırlayabilirsiniz.',
+    restantes: 'Bu saat içinde {n} kod daha isteyebilirsiniz.',
+    cancelar: 'İptal',
+  },
 };
-

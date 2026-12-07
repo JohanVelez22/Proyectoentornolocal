@@ -285,6 +285,22 @@ export const en: Textos = {
       'voz.argumento_invalido': 'Invalid value in the voice settings: {campo}.',
       'voz.ocupado': 'A dictation is already being transcribed: wait for it to finish.',
       'telegram.archivo_grande': 'The Telegram file is too large.',
+      'telegram.pin_formato': 'The PIN must have 6 to 12 digits.',
+      'telegram.pin_incorrecto':
+        'The PIN is not correct. You have {restantes} attempts left before the lock.',
+      'telegram.pin_bloqueado':
+        'Remote actions are locked because of wrong PINs. Try again in {minutos} minutes or reset the PIN.',
+      'telegram.pin_existe':
+        'There is already a PIN. To change it, use “Change PIN” with the current one.',
+      'telegram.sin_pin': 'First create a PIN in Security (PIN).',
+      'telegram.codigo_incorrecto': 'The code is not correct. You have {restantes} attempts left.',
+      'telegram.codigo_caducado':
+        'The code expired, was already used or ran out of attempts. Request a new one.',
+      'telegram.codigo_limite':
+        '3 codes were already requested in the last hour. Wait {minutos} minutes.',
+      'telegram.codigo_requerido': 'Enter the code that was sent to your recovery email.',
+      'telegram.sin_correo': 'No recovery email is linked.',
+      'telegram.correo_envio': 'The email could not be sent. Check the provider in Email.',
       'chat.sin_confirmar': 'Confirm the action in the dialog before continuing.',
       'chat.documento_tipo':
         'That file type cannot be attached: use PDF, DOCX, XLSX, text or code.',
@@ -2792,9 +2808,6 @@ export const en: Textos = {
       avisosTitulo: 'Notifications sent to Telegram',
       avisosAyuda:
         'The same ones as the bell, only the ones you tick. At most one per minute of the same type and 20 per hour; the text never includes paths or keys.',
-      ordenesTitulo: 'Chat commands',
-      ordenesTexto:
-        '/estado shows the services. /encender <service> and /apagar <service> ask for confirmation with Yes/No buttons (it expires after 60 s and works only once). /ayuda lists the commands. There is nothing for administrator, deleting, installing, public tunnels or free-form commands.',
       iaTitulo: 'Questions to Zen-Pas',
       iaAyuda:
         'Free text you write in the chat is answered by Zen-Pas, with the same rules and secret guard.',

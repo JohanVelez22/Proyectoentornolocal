@@ -214,6 +214,20 @@ export const koExtra: TextosParciales = {
       'voz.argumento_invalido': '음성 설정 값이 올바르지 않습니다: {campo}.',
       'voz.ocupado': '다른 받아쓰기를 변환하는 중입니다. 끝날 때까지 기다려 주십시오.',
       'telegram.archivo_grande': 'Telegram 파일이 너무 큽니다.',
+      'telegram.pin_formato': 'PIN은 6~12자리 숫자여야 합니다.',
+      'telegram.pin_incorrecto': 'PIN이 맞지 않습니다. 잠금까지 {restantes}번 남았습니다.',
+      'telegram.pin_bloqueado':
+        'PIN 오류로 원격 작업이 잠겼습니다. {minutos}분 후 다시 시도하거나 PIN을 재설정하세요.',
+      'telegram.pin_existe': '이미 PIN이 있습니다. 바꾸려면 현재 PIN으로 “PIN 변경”을 사용하세요.',
+      'telegram.sin_pin': '먼저 보안(PIN)에서 PIN을 만드세요.',
+      'telegram.codigo_incorrecto': '코드가 맞지 않습니다. {restantes}번 남았습니다.',
+      'telegram.codigo_caducado':
+        '코드가 만료되었거나 이미 사용되었거나 시도 횟수를 다 썼습니다. 새 코드를 요청하세요.',
+      'telegram.codigo_limite':
+        '지난 1시간 동안 이미 코드를 3개 요청했습니다. {minutos}분 기다리세요.',
+      'telegram.codigo_requerido': '복구 이메일로 보낸 코드를 입력하세요.',
+      'telegram.sin_correo': '연결된 복구 이메일이 없습니다.',
+      'telegram.correo_envio': '이메일을 보내지 못했습니다. 메일에서 제공자를 확인하세요.',
       'chat.sin_confirmar': '계속하기 전에 대화 상자에서 작업을 확인해 주십시오.',
       'chat.documento_tipo':
         '이 형식의 파일은 첨부할 수 없습니다. PDF, DOCX, XLSX, 텍스트 또는 코드를 사용하세요.',
@@ -1471,9 +1485,6 @@ export const koExtra: TextosParciales = {
       avisosTitulo: 'Telegram으로 보내는 알림',
       avisosAyuda:
         '종과 같은 알림 중 선택한 것만 보냅니다. 같은 종류는 분당 최대 1건, 시간당 20건까지이며 경로나 키는 포함되지 않습니다.',
-      ordenesTitulo: '채팅 명령',
-      ordenesTexto:
-        '/estado 는 서비스를 보여 줍니다. /encender <서비스> 와 /apagar <서비스> 는 예/아니요 버튼으로 확인을 요청합니다(60초 후 만료되며 한 번만 유효). /ayuda 는 명령 목록입니다. 관리자 권한, 삭제, 설치, 공개 터널, 자유 명령은 없습니다.',
       iaTitulo: 'Zen-Pas에게 질문',
       iaAyuda: '채팅에 입력한 자유 텍스트는 Zen-Pas가 같은 규칙과 비밀 보호 장치로 답합니다.',
       iaModelo: '답변에 사용할 모델',

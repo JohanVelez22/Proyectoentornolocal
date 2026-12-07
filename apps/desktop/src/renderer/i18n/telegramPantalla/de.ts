@@ -3,20 +3,15 @@ import type { TextosTelegramPantalla } from './es';
 /** Pantalla Telegram (P9a) en de. Misma forma que `es.ts`. */
 export const telegramPantallaDe: TextosTelegramPantalla = {
   descripcion:
-    'Ihr Telegram-Bot: Verbindung, Unterhaltung, antwortendes Modell und Ereignisse. Dieser Teil beantwortet nur Fragen: Er führt keine Aktionen aus dem Chat aus.',
+    'Ihr Telegram-Bot: Verbindung, Unterhaltung, antwortendes Modell, Ereignisse, erlaubte Befehle und Sicherheits-PIN.',
   etiquetaPestanas: 'Telegram-Bereiche',
   pestanas: {
     conexion: 'Verbindung',
     conversacion: 'Unterhaltung',
     modelo: 'Modell',
     eventos: 'Ereignisse',
-  },
-  proximamente: 'Demnächst',
-  proximos: {
     comandos: 'Befehle und Berechtigungen',
-    comandosAyuda: 'Festlegen, welche Befehle der Bot annimmt und wer sie nutzen darf.',
     seguridad: 'Sicherheit (PIN)',
-    seguridadAyuda: 'Vor jeder Aktion aus dem Chat eine PIN verlangen.',
   },
   tarjetaAjustes: {
     texto:
@@ -65,13 +60,23 @@ export const telegramPantallaDe: TextosTelegramPantalla = {
       resultado: 'Ergebnis',
       duracion: 'Dauer',
     },
-    tipos: { mensaje: 'Nachricht', comando: 'Befehl', respuesta: 'Antwort' },
+    tipos: {
+      mensaje: 'Nachricht',
+      comando: 'Befehl',
+      respuesta: 'Antwort',
+      pin: 'PIN',
+      seguridad: 'Sicherheit',
+    },
     resultados: {
       ok: 'Erfolgreich',
       error: 'Fehler',
       ignorado: 'Ignoriert',
       limitado: 'Limit',
       pendiente: 'Läuft',
+    },
+    pin: {
+      correcto: 'PIN richtig',
+      incorrecto: 'PIN falsch',
     },
     exportar: 'CSV exportieren',
     exportado: 'CSV gespeichert.',
@@ -81,5 +86,107 @@ export const telegramPantallaDe: TextosTelegramPantalla = {
     borrarTexto: 'Löscht die Ereignisliste auf diesem Computer. In Telegram ändert sich nichts.',
     errorExportar: 'Das CSV konnte nicht exportiert werden',
   },
+  conexionPin: {
+    texto:
+      'Aktionen aus dem Chat (einschalten, ausschalten, neu starten oder beenden) sind anfangs ausgeschaltet und verlangen immer eine PIN, die hier in der App angelegt wird.',
+    comandos: 'Befehle und Berechtigungen',
+    seguridad: 'Sicherheit (PIN)',
+  },
+  indicador: {
+    bloqueado: 'Telegram: Fernaktionen gesperrt',
+    notificacionTitulo: 'Telegram-Fernaktionen gesperrt',
+    notificacion:
+      'Es gab 5 falsche PINs. Aktionen aus dem Chat sind bis {hora} gesperrt. Telegram wurde ebenfalls benachrichtigt.',
+  },
+  comandos: {
+    titulo: 'Befehle und Berechtigungen',
+    ayuda:
+      'Der Bot nimmt nur diese geschlossene Liste von Befehlen an. Er führt nie freie Befehle aus: Auf freien Text antwortet Zen-Pas, der nichts ändern kann.',
+    consultasTitulo: 'Abfragen (ohne PIN)',
+    accionesTitulo: 'Aktionen (verlangen die PIN)',
+    accionesAyuda:
+      'Sie ändern etwas auf diesem Computer. Sie sind anfangs ausgeschaltet: Schalten Sie nur die nötigen ein. Jede verlangt Ihre PIN und akzeptiert nur vorhandene Dienste oder Prozesse.',
+    sinPin: 'Um Aktionen einzuschalten, legen Sie zuerst eine PIN an.',
+    irSeguridad: 'Zu Sicherheit (PIN)',
+    limite:
+      'Höchstens {n} Aktionen pro Minute. Jeder Befehl und das PIN-Ergebnis stehen in Ereignisse.',
+    errorGuardar: 'Die Berechtigungen konnten nicht gespeichert werden',
+    consultas: {
+      estado: 'Status der Dienste',
+      servicios: 'Dienste und Prozesse mit ihrer ID',
+      disco: 'Freier Speicherplatz',
+      eventos: 'Letzte Ereignisse des Bots',
+      ayuda: 'Liste der Befehle',
+      recuperar_pin: 'Sendet einen Code an Ihre Wiederherstellungs-E-Mail (nie in den Chat)',
+    },
+    acciones: {
+      encender: 'Einen Dienst einschalten',
+      apagar: 'Einen Dienst ausschalten',
+      reiniciar: 'Einen Dienst neu starten',
+      detener_proceso: 'Einen Projektprozess beenden',
+    },
+  },
+  seguridad: {
+    pinTitulo: 'PIN für Fernaktionen',
+    pinAyuda:
+      'Aktionen aus Telegram verlangen diese PIN. Sie wird nur hier angelegt und geändert, nie aus dem Chat. Gespeichert wird nur ein verschlüsselter Fingerabdruck (scrypt): Niemand kann sie lesen.',
+    sinPin: 'Noch keine PIN: Fernaktionen können nicht genutzt werden.',
+    conPin: 'PIN angelegt. Noch {n} Versuche bis zur Sperre.',
+    pinNuevo: 'Neue PIN',
+    pinRepetir: 'PIN wiederholen',
+    pinActual: 'Aktuelle PIN',
+    pinFormato: '6 bis 12 Ziffern.',
+    pinCorto: 'Empfohlen sind 8 Ziffern oder mehr: Eine kurze PIN ist leichter zu erraten.',
+    noCoinciden: 'Die PINs stimmen nicht überein.',
+    crear: 'PIN anlegen',
+    cambiar: 'PIN ändern',
+    quitar: 'PIN entfernen',
+    quitarTitulo: 'PIN entfernen?',
+    quitarTexto:
+      'Fernaktionen werden ausgeschaltet. Geben Sie zur Bestätigung die aktuelle PIN ein.',
+    creado: 'PIN angelegt.',
+    cambiado: 'PIN geändert.',
+    quitado: 'PIN entfernt. Fernaktionen wurden ausgeschaltet.',
+    error: 'Die PIN-Aktion konnte nicht abgeschlossen werden',
+    bloqueoTitulo: 'Fernaktionen gesperrt',
+    bloqueo:
+      'Es gab 5 falsche PINs. Aktionen aus dem Chat sind bis {hora} gesperrt. Die nächste Sperre dauert länger.',
+    comoFunciona:
+      'Nach 5 falschen PINs werden Aktionen {minutos} Min. gesperrt (jedes Mal doppelt so lange). Die Nachricht mit der PIN wird gelöscht, sobald sie ankommt.',
+    olvidoTitulo: 'PIN vergessen?',
+    olvidoAyuda:
+      'Sie lässt sich nur hier auf diesem Computer zurücksetzen. Telegram wird benachrichtigt.',
+    olvidoConCorreo:
+      'Ein Code wird an {correo} gesendet. Geben Sie ihn hier zusammen mit der neuen PIN ein.',
+    olvidoSinCorreo:
+      'Es gibt keine Wiederherstellungs-E-Mail: Beim Bestätigen ersetzt die neue PIN die alte.',
+    enviarCodigo: 'Code senden',
+    codigo: 'Code aus der E-Mail',
+    restablecer: 'PIN zurücksetzen',
+    restablecerTitulo: 'PIN zurücksetzen?',
+    restablecerTexto:
+      'Die alte PIN gilt nicht mehr, die Sperre wird aufgehoben und Telegram benachrichtigt.',
+    restablecido: 'PIN zurückgesetzt.',
+    codigoEnviado: 'Code gesendet. Prüfen Sie Ihre E-Mail: Er gilt 10 Minuten.',
+    correoTitulo: 'Wiederherstellungs-E-Mail (optional)',
+    correoAyuda:
+      'Wenn Sie die PIN vergessen, kommt hier der Code zum Zurücksetzen an. Er wird mit einem SMTP-Anbieter aus E-Mail über eine verschlüsselte Verbindung (TLS) gesendet; sein Passwort bleibt auf diesem Computer verschlüsselt.',
+    correoVinculado: 'Verknüpft: {correo} (über {proveedor}).',
+    sinProveedores: 'Richten Sie zuerst unter E-Mail einen Anbieter mit Passwort ein.',
+    irCorreo: 'E-Mail öffnen',
+    direccion: 'E-Mail-Adresse',
+    proveedor: 'SMTP-Anbieter',
+    enviarVerificacion: 'Bestätigungscode senden',
+    verificar: 'Bestätigen',
+    vincularTitulo: 'Einen Code an {correo} senden?',
+    vincularTexto:
+      'Es wird eine echte E-Mail über {proveedor} gesendet. Höchstens 3 Codes pro Stunde.',
+    vinculado: 'Wiederherstellungs-E-Mail verknüpft.',
+    cambiarCorreo: 'E-Mail ändern',
+    quitarCorreo: 'E-Mail entfernen',
+    quitarCorreoTitulo: 'Wiederherstellungs-E-Mail entfernen?',
+    quitarCorreoTexto: 'Wenn Sie die PIN vergessen, können Sie sie hier ohne Code zurücksetzen.',
+    restantes: 'Sie können in dieser Stunde noch {n} Codes anfordern.',
+    cancelar: 'Abbrechen',
+  },
 };
-

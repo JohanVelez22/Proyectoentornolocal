@@ -5,20 +5,15 @@
  */
 export const telegramPantallaEs = {
   descripcion:
-    'Su bot de Telegram: conexión, conversación, modelo que responde y eventos. Esta parte solo contesta preguntas: no ejecuta acciones desde el chat.',
+    'Su bot de Telegram: conexión, conversación, modelo que responde, eventos, órdenes permitidas y PIN de seguridad.',
   etiquetaPestanas: 'Secciones de Telegram',
   pestanas: {
     conexion: 'Conexión',
     conversacion: 'Conversación',
     modelo: 'Modelo',
     eventos: 'Eventos',
-  },
-  proximamente: 'Próximamente',
-  proximos: {
     comandos: 'Comandos y permisos',
-    comandosAyuda: 'Elegir qué órdenes acepta el bot y quién puede usarlas.',
     seguridad: 'Seguridad (PIN)',
-    seguridadAyuda: 'Pedir un PIN antes de cualquier acción desde el chat.',
   },
   tarjetaAjustes: {
     texto:
@@ -67,13 +62,23 @@ export const telegramPantallaEs = {
       resultado: 'Resultado',
       duracion: 'Duración',
     },
-    tipos: { mensaje: 'Mensaje', comando: 'Comando', respuesta: 'Respuesta' },
+    tipos: {
+      mensaje: 'Mensaje',
+      comando: 'Comando',
+      respuesta: 'Respuesta',
+      pin: 'PIN',
+      seguridad: 'Seguridad',
+    },
     resultados: {
       ok: 'Correcto',
       error: 'Error',
       ignorado: 'Ignorado',
       limitado: 'Límite',
       pendiente: 'En curso',
+    },
+    pin: {
+      correcto: 'PIN correcto',
+      incorrecto: 'PIN incorrecto',
     },
     exportar: 'Exportar CSV',
     exportado: 'CSV guardado.',
@@ -82,6 +87,105 @@ export const telegramPantallaEs = {
     borrarTitulo: '¿Borrar los eventos de Telegram?',
     borrarTexto: 'Se borra la lista de eventos de este equipo. No cambia nada en Telegram.',
     errorExportar: 'No se pudo exportar el CSV',
+  },
+  conexionPin: {
+    texto:
+      'Las acciones desde el chat (encender, apagar, reiniciar o detener) vienen apagadas y siempre piden un PIN que se crea aquí, en la app.',
+    comandos: 'Comandos y permisos',
+    seguridad: 'Seguridad (PIN)',
+  },
+  indicador: {
+    bloqueado: 'Telegram: acciones remotas bloqueadas',
+    notificacionTitulo: 'Acciones remotas de Telegram bloqueadas',
+    notificacion:
+      'Hubo 5 PIN incorrectos. Las acciones desde el chat quedan bloqueadas hasta las {hora}. Se avisó también en Telegram.',
+  },
+  comandos: {
+    titulo: 'Comandos y permisos',
+    ayuda:
+      'El bot solo acepta esta lista cerrada de órdenes. Nunca ejecuta comandos libres: el texto libre lo responde Zen-Pas, que no puede cambiar nada.',
+    consultasTitulo: 'Consultas (sin PIN)',
+    accionesTitulo: 'Acciones (piden el PIN)',
+    accionesAyuda:
+      'Cambian algo en este equipo. Vienen apagadas: active solo las que necesite. Cada una pide su PIN y solo acepta servicios o procesos que existen.',
+    sinPin: 'Para activar acciones, primero cree un PIN.',
+    irSeguridad: 'Ir a Seguridad (PIN)',
+    limite:
+      'Como mucho {n} acciones por minuto. Cada orden y su resultado del PIN quedan en Eventos.',
+    errorGuardar: 'No se pudieron guardar los permisos',
+    consultas: {
+      estado: 'Estado de los servicios',
+      servicios: 'Servicios y procesos con su id',
+      disco: 'Espacio libre del disco',
+      eventos: 'Últimos eventos del bot',
+      ayuda: 'Lista de órdenes',
+      recuperar_pin: 'Envía un código a su correo de recuperación (nunca al chat)',
+    },
+    acciones: {
+      encender: 'Encender un servicio',
+      apagar: 'Apagar un servicio',
+      reiniciar: 'Reiniciar un servicio',
+      detener_proceso: 'Detener un proceso de proyecto',
+    },
+  },
+  seguridad: {
+    pinTitulo: 'PIN de las acciones remotas',
+    pinAyuda:
+      'Las acciones desde Telegram piden este PIN. Se crea y se cambia solo aquí, nunca desde el chat. Se guarda solo una huella cifrada (scrypt): nadie puede leerlo.',
+    sinPin: 'Todavía no hay PIN: las acciones remotas no se pueden usar.',
+    conPin: 'PIN creado. Le quedan {n} intentos antes del bloqueo.',
+    pinNuevo: 'PIN nuevo',
+    pinRepetir: 'Repita el PIN',
+    pinActual: 'PIN actual',
+    pinFormato: 'De 6 a 12 dígitos.',
+    pinCorto: 'Se recomiendan 8 dígitos o más: un PIN corto es más fácil de adivinar.',
+    noCoinciden: 'Los PIN no coinciden.',
+    crear: 'Crear PIN',
+    cambiar: 'Cambiar PIN',
+    quitar: 'Quitar PIN',
+    quitarTitulo: '¿Quitar el PIN?',
+    quitarTexto: 'Las acciones remotas se apagarán. Escriba el PIN actual para confirmar.',
+    creado: 'PIN creado.',
+    cambiado: 'PIN cambiado.',
+    quitado: 'PIN quitado. Las acciones remotas quedaron apagadas.',
+    error: 'No se pudo completar la acción con el PIN',
+    bloqueoTitulo: 'Acciones remotas bloqueadas',
+    bloqueo:
+      'Hubo 5 PIN incorrectos. Las acciones desde el chat quedan bloqueadas hasta las {hora}. El próximo bloqueo durará más.',
+    comoFunciona:
+      'Tras 5 PIN incorrectos las acciones se bloquean {minutos} min (y el doble cada vez). El mensaje con el PIN se borra del chat en cuanto llega.',
+    olvidoTitulo: '¿Olvidó el PIN?',
+    olvidoAyuda: 'Solo se puede restablecer aquí, en este equipo. Se avisará en Telegram.',
+    olvidoConCorreo: 'Se enviará un código a {correo}. Escríbalo aquí junto al PIN nuevo.',
+    olvidoSinCorreo:
+      'No hay correo de recuperación: al confirmar, el PIN nuevo reemplaza al anterior.',
+    enviarCodigo: 'Enviar código',
+    codigo: 'Código del correo',
+    restablecer: 'Restablecer PIN',
+    restablecerTitulo: '¿Restablecer el PIN?',
+    restablecerTexto:
+      'El PIN anterior dejará de valer, se quitará el bloqueo y se avisará en Telegram.',
+    restablecido: 'PIN restablecido.',
+    codigoEnviado: 'Código enviado. Revise su correo: vale 10 minutos.',
+    correoTitulo: 'Correo de recuperación (opcional)',
+    correoAyuda:
+      'Si olvida el PIN, aquí llega el código para restablecerlo. Se envía con un proveedor SMTP de Correo, por una conexión cifrada (TLS); su clave sigue cifrada en este equipo.',
+    correoVinculado: 'Vinculado: {correo} (con {proveedor}).',
+    sinProveedores: 'Primero configure un proveedor de correo con su clave en Correo.',
+    irCorreo: 'Abrir Correo',
+    direccion: 'Dirección de correo',
+    proveedor: 'Proveedor SMTP',
+    enviarVerificacion: 'Enviar código de verificación',
+    verificar: 'Verificar',
+    vincularTitulo: '¿Enviar un código a {correo}?',
+    vincularTexto: 'Se enviará un correo real con {proveedor}. Como mucho 3 códigos por hora.',
+    vinculado: 'Correo de recuperación vinculado.',
+    cambiarCorreo: 'Cambiar correo',
+    quitarCorreo: 'Quitar correo',
+    quitarCorreoTitulo: '¿Quitar el correo de recuperación?',
+    quitarCorreoTexto: 'Si olvida el PIN, podrá restablecerlo aquí sin código.',
+    restantes: 'Puede pedir {n} códigos más en esta hora.',
+    cancelar: 'Cancelar',
   },
 };
 

@@ -287,6 +287,21 @@ export const es = {
       'voz.argumento_invalido': 'Dato no válido en los ajustes de voz: {campo}.',
       'voz.ocupado': 'Ya se está transcribiendo un dictado: espere a que termine.',
       'telegram.archivo_grande': 'El archivo de Telegram es demasiado grande.',
+      'telegram.pin_formato': 'El PIN debe tener entre 6 y 12 dígitos.',
+      'telegram.pin_incorrecto':
+        'El PIN no es correcto. Le quedan {restantes} intentos antes del bloqueo.',
+      'telegram.pin_bloqueado':
+        'Las acciones remotas están bloqueadas por PIN incorrectos. Inténtelo de nuevo en {minutos} minutos o restablezca el PIN.',
+      'telegram.pin_existe': 'Ya hay un PIN. Para cambiarlo, use «Cambiar PIN» con el actual.',
+      'telegram.sin_pin': 'Primero cree un PIN en Seguridad (PIN).',
+      'telegram.codigo_incorrecto': 'El código no es correcto. Le quedan {restantes} intentos.',
+      'telegram.codigo_caducado':
+        'El código caducó, ya se usó o se agotaron sus intentos. Pida uno nuevo.',
+      'telegram.codigo_limite':
+        'Ya se pidieron 3 códigos en la última hora. Espere {minutos} minutos.',
+      'telegram.codigo_requerido': 'Escriba el código que se envió a su correo de recuperación.',
+      'telegram.sin_correo': 'No hay un correo de recuperación vinculado.',
+      'telegram.correo_envio': 'No se pudo enviar el correo. Revise el proveedor en Correo.',
       'chat.sin_confirmar': 'Confirme la acción en el diálogo antes de continuar.',
       'chat.documento_tipo':
         'Ese tipo de archivo no se puede adjuntar: use PDF, DOCX, XLSX, texto o código.',
@@ -2821,9 +2836,6 @@ export const es = {
       avisosTitulo: 'Avisos que se envían a Telegram',
       avisosAyuda:
         'Los mismos de la campana, solo los que marque. Como mucho uno por minuto del mismo tipo y 20 por hora; el texto nunca lleva rutas ni claves.',
-      ordenesTitulo: 'Órdenes del chat',
-      ordenesTexto:
-        '/estado muestra los servicios. /encender <servicio> y /apagar <servicio> piden confirmación con botones Sí/No (caduca a los 60 s y vale una sola vez). /ayuda lista las órdenes. No hay nada de administrador, borrar, instalar, túneles públicos ni comandos libres.',
       iaTitulo: 'Preguntas a Zen-Pas',
       iaAyuda:
         'El texto libre que escriba en el chat lo responde Zen-Pas, con sus mismas reglas y su guardia de secretos.',

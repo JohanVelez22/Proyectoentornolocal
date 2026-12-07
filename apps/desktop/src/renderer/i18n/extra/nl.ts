@@ -227,6 +227,23 @@ export const nlExtra: TextosParciales = {
       'voz.argumento_invalido': 'Ongeldige waarde in de spraakinstellingen: {campo}.',
       'voz.ocupado': 'Er wordt al een dictaat uitgeschreven: wacht tot het klaar is.',
       'telegram.archivo_grande': 'Het Telegram-bestand is te groot.',
+      'telegram.pin_formato': 'De pincode moet 6 tot 12 cijfers hebben.',
+      'telegram.pin_incorrecto':
+        'De pincode is onjuist. Nog {restantes} pogingen tot de blokkering.',
+      'telegram.pin_bloqueado':
+        'Acties op afstand zijn geblokkeerd door onjuiste pincodes. Probeer het over {minutos} minuten opnieuw of herstel de pincode.',
+      'telegram.pin_existe':
+        'Er is al een pincode. Wijzig hem met ‘Pincode wijzigen’ en de huidige pincode.',
+      'telegram.sin_pin': 'Maak eerst een pincode in Beveiliging (pincode).',
+      'telegram.codigo_incorrecto': 'De code is onjuist. Nog {restantes} pogingen.',
+      'telegram.codigo_caducado':
+        'De code is verlopen, al gebruikt of heeft geen pogingen meer. Vraag een nieuwe aan.',
+      'telegram.codigo_limite':
+        'Er zijn het afgelopen uur al 3 codes aangevraagd. Wacht {minutos} minuten.',
+      'telegram.codigo_requerido': 'Typ de code die naar uw herstel-e-mail is gestuurd.',
+      'telegram.sin_correo': 'Er is geen herstel-e-mail gekoppeld.',
+      'telegram.correo_envio':
+        'De e-mail kon niet worden verstuurd. Controleer de provider in E-mail.',
       'chat.sin_confirmar': 'Bevestig de actie in het dialoogvenster voordat u verdergaat.',
       'chat.documento_tipo':
         'Dit bestandstype kan niet worden bijgevoegd: gebruik PDF, DOCX, XLSX, tekst of code.',
@@ -1573,9 +1590,6 @@ export const nlExtra: TextosParciales = {
       avisosTitulo: 'Naar Telegram verstuurde meldingen',
       avisosAyuda:
         'Dezelfde als bij de bel, alleen de aangevinkte. Hooguit één per minuut van hetzelfde type en 20 per uur; de tekst bevat nooit paden of sleutels.',
-      ordenesTitulo: 'Chatopdrachten',
-      ordenesTexto:
-        '/estado toont de services. /encender <service> en /apagar <service> vragen bevestiging met Ja/Nee-knoppen (verloopt na 60 s en geldt maar één keer). /ayuda toont de opdrachten. Er is niets met beheerder, verwijderen, installeren, openbare tunnels of vrije opdrachten.',
       iaTitulo: 'Vragen aan Zen-Pas',
       iaAyuda:
         'Vrije tekst in de chat wordt beantwoord door Zen-Pas, met dezelfde regels en dezelfde bescherming van geheimen.',

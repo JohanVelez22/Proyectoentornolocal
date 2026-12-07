@@ -187,6 +187,18 @@ export const zhExtra: TextosParciales = {
       'voz.argumento_invalido': '语音设置中的值无效：{campo}。',
       'voz.ocupado': '已有听写正在转写：请等待其完成。',
       'telegram.archivo_grande': 'Telegram 文件太大。',
+      'telegram.pin_formato': 'PIN 必须为 6 到 12 位数字。',
+      'telegram.pin_incorrecto': 'PIN 不正确。锁定前还剩 {restantes} 次尝试。',
+      'telegram.pin_bloqueado':
+        '因 PIN 错误，远程操作已锁定。请在 {minutos} 分钟后重试或重置 PIN。',
+      'telegram.pin_existe': '已经有 PIN。要更改，请用当前 PIN 使用“更改 PIN”。',
+      'telegram.sin_pin': '请先在 安全（PIN）中创建 PIN。',
+      'telegram.codigo_incorrecto': '验证码不正确。还剩 {restantes} 次尝试。',
+      'telegram.codigo_caducado': '验证码已过期、已使用或尝试次数已用完。请重新请求。',
+      'telegram.codigo_limite': '过去一小时已请求 3 个验证码。请等待 {minutos} 分钟。',
+      'telegram.codigo_requerido': '请输入发送到您恢复邮箱的验证码。',
+      'telegram.sin_correo': '没有绑定恢复邮箱。',
+      'telegram.correo_envio': '无法发送邮件。请在“邮件”中检查服务商。',
       'chat.sin_confirmar': '请先在对话框中确认该操作，然后再继续。',
       'chat.documento_tipo': '无法附加此类文件：请使用 PDF、DOCX、XLSX、文本或代码。',
       'chat.documento_grande': '文档太大（最大 {maximo}）。',
@@ -1325,9 +1337,6 @@ export const zhExtra: TextosParciales = {
       avisosTitulo: '发送到 Telegram 的通知',
       avisosAyuda:
         '与铃铛中的相同，仅发送您勾选的类型。同类通知每分钟最多一条，每小时最多 20 条；内容绝不包含路径或密钥。',
-      ordenesTitulo: '聊天命令',
-      ordenesTexto:
-        '/estado 显示服务。/encender <服务> 和 /apagar <服务> 会用“是/否”按钮请求确认（60 秒后失效，仅可使用一次）。/ayuda 列出命令。不涉及管理员权限、删除、安装、公开隧道或任意命令。',
       iaTitulo: '向 Zen-Pas 提问',
       iaAyuda: '您在聊天中输入的自由文本由 Zen-Pas 回答，遵循相同的规则和机密保护。',
       iaModelo: '用于回答的模型',

@@ -224,6 +224,22 @@ export const itExtra: TextosParciales = {
       'voz.argumento_invalido': 'Valore non valido nelle impostazioni voce: {campo}.',
       'voz.ocupado': 'È già in corso la trascrizione di una dettatura: attenda che finisca.',
       'telegram.archivo_grande': 'Il file di Telegram è troppo grande.',
+      'telegram.pin_formato': 'Il PIN deve avere da 6 a 12 cifre.',
+      'telegram.pin_incorrecto':
+        'Il PIN non è corretto. Le restano {restantes} tentativi prima del blocco.',
+      'telegram.pin_bloqueado':
+        'Le azioni remote sono bloccate per PIN errati. Riprovi tra {minutos} minuti o reimposti il PIN.',
+      'telegram.pin_existe':
+        'Esiste già un PIN. Per cambiarlo usi «Cambia PIN» con quello attuale.',
+      'telegram.sin_pin': 'Crei prima un PIN in Sicurezza (PIN).',
+      'telegram.codigo_incorrecto': 'Il codice non è corretto. Le restano {restantes} tentativi.',
+      'telegram.codigo_caducado':
+        'Il codice è scaduto, è già stato usato o ha esaurito i tentativi. Ne chieda uno nuovo.',
+      'telegram.codigo_limite':
+        'Nell’ultima ora sono già stati chiesti 3 codici. Attenda {minutos} minuti.',
+      'telegram.codigo_requerido': 'Scriva il codice inviato alla sua e-mail di recupero.',
+      'telegram.sin_correo': 'Non c’è un’e-mail di recupero collegata.',
+      'telegram.correo_envio': 'Impossibile inviare l’e-mail. Controlli il provider in Posta.',
       'chat.sin_confirmar': 'Confermi l’azione nella finestra prima di continuare.',
       'chat.documento_tipo':
         'Questo tipo di file non può essere allegato: usi PDF, DOCX, XLSX, testo o codice.',
@@ -1558,9 +1574,6 @@ export const itExtra: TextosParciales = {
       avisosTitulo: 'Avvisi inviati a Telegram',
       avisosAyuda:
         'Gli stessi della campanella, solo quelli che seleziona. Al massimo uno al minuto dello stesso tipo e 20 all’ora; il testo non contiene mai percorsi né chiavi.',
-      ordenesTitulo: 'Comandi della chat',
-      ordenesTexto:
-        '/estado mostra i servizi. /encender <servizio> e /apagar <servizio> chiedono conferma con i pulsanti Sì/No (scade dopo 60 s e vale una sola volta). /ayuda elenca i comandi. Niente amministratore, eliminazioni, installazioni, tunnel pubblici né comandi liberi.',
       iaTitulo: 'Domande a Zen-Pas',
       iaAyuda:
         'Il testo libero scritto nella chat riceve risposta da Zen-Pas, con le stesse regole e la stessa protezione dei segreti.',

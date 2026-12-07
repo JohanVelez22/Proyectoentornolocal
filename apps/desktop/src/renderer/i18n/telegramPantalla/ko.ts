@@ -2,25 +2,18 @@ import type { TextosTelegramPantalla } from './es';
 
 /** Pantalla Telegram (P9a) en ko. Misma forma que `es.ts`. */
 export const telegramPantallaKo: TextosTelegramPantalla = {
-  descripcion:
-    'Telegram 봇: 연결, 대화, 응답에 쓰는 모델, 이벤트. 이 부분은 질문에 답하기만 하며 채팅에서 어떤 작업도 실행하지 않습니다.',
+  descripcion: 'Telegram 봇: 연결, 대화, 답하는 모델, 이벤트, 허용된 명령, 보안 PIN.',
   etiquetaPestanas: 'Telegram 섹션',
   pestanas: {
     conexion: '연결',
     conversacion: '대화',
     modelo: '모델',
     eventos: '이벤트',
-  },
-  proximamente: '곧 제공',
-  proximos: {
     comandos: '명령 및 권한',
-    comandosAyuda: '봇이 받아들이는 명령과 사용할 수 있는 사람을 선택합니다.',
     seguridad: '보안(PIN)',
-    seguridadAyuda: '채팅에서 어떤 작업이든 하기 전에 PIN을 요구합니다.',
   },
   tarjetaAjustes: {
-    texto:
-      'Telegram에는 전용 화면이 있습니다: 연결, 대화, 응답에 쓰는 모델, 이벤트.',
+    texto: 'Telegram에는 전용 화면이 있습니다: 연결, 대화, 응답에 쓰는 모델, 이벤트.',
     abrir: 'Telegram 열기',
   },
   modelo: {
@@ -28,8 +21,7 @@ export const telegramPantallaKo: TextosTelegramPantalla = {
     ayuda:
       '채팅의 자유 텍스트에는 여기서 고른 모델로 Zen-Pas가 답합니다. 이 컴퓨터의 모델이나 AI에서 설정한 모든 공급자를 쓸 수 있습니다.',
     responde: '응답 모델: {modelo}',
-    sinModelo:
-      '지금은 사용할 수 있는 모델이 없습니다. 봇이 채팅에서 답할 수 없다고 알려 줍니다.',
+    sinModelo: '지금은 사용할 수 있는 모델이 없습니다. 봇이 채팅에서 답할 수 없다고 알려 줍니다.',
     nube: 'Telegram 채팅 메시지가 {proveedor}(으)로 전송됩니다.',
     nubeAyuda:
       '처음에는 봇이 채팅에서 알려 주고 “예”라는 답을 기다립니다. 비밀 보호는 계속 켜져 있어 키가 든 메시지는 전송되지 않습니다.',
@@ -42,8 +34,7 @@ export const telegramPantallaKo: TextosTelegramPantalla = {
   },
   conversacion: {
     titulo: '대화',
-    ayuda:
-      '연결된 채팅이 받고 보낸 내용입니다(토큰과 키 제외). 이 컴퓨터에만 저장됩니다.',
+    ayuda: '연결된 채팅이 받고 보낸 내용입니다(토큰과 키 제외). 이 컴퓨터에만 저장됩니다.',
     verComoChat: '채팅으로 보기',
     mensajeRecibido: '{hora}에 받은 메시지',
     mensajeEnviado: '{hora}에 보낸 메시지',
@@ -65,13 +56,17 @@ export const telegramPantallaKo: TextosTelegramPantalla = {
       resultado: '결과',
       duracion: '소요 시간',
     },
-    tipos: { mensaje: '메시지', comando: '명령', respuesta: '답장' },
+    tipos: { mensaje: '메시지', comando: '명령', respuesta: '답장', pin: 'PIN', seguridad: '보안' },
     resultados: {
       ok: '성공',
       error: '오류',
       ignorado: '무시됨',
       limitado: '제한',
       pendiente: '진행 중',
+    },
+    pin: {
+      correcto: 'PIN 맞음',
+      incorrecto: 'PIN 틀림',
     },
     exportar: 'CSV 내보내기',
     exportado: 'CSV를 저장했습니다.',
@@ -81,5 +76,100 @@ export const telegramPantallaKo: TextosTelegramPantalla = {
     borrarTexto: '이 컴퓨터의 이벤트 목록을 지웁니다. Telegram에서는 아무것도 바뀌지 않습니다.',
     errorExportar: 'CSV를 내보내지 못했습니다',
   },
+  conexionPin: {
+    texto:
+      '채팅에서의 작업(켜기, 끄기, 다시 시작, 중지)은 처음에 꺼져 있으며 항상 이 앱에서 만든 PIN을 요구합니다.',
+    comandos: '명령 및 권한',
+    seguridad: '보안(PIN)',
+  },
+  indicador: {
+    bloqueado: 'Telegram: 원격 작업 잠김',
+    notificacionTitulo: 'Telegram 원격 작업이 잠겼습니다',
+    notificacion:
+      'PIN이 5번 틀렸습니다. 채팅에서의 작업이 {hora}까지 잠깁니다. Telegram에도 알렸습니다.',
+  },
+  comandos: {
+    titulo: '명령 및 권한',
+    ayuda:
+      '봇은 이 닫힌 명령 목록만 받습니다. 자유 명령은 절대 실행하지 않습니다. 자유 텍스트에는 Zen-Pas가 답하며, Zen-Pas는 아무것도 바꿀 수 없습니다.',
+    consultasTitulo: '조회(PIN 없음)',
+    accionesTitulo: '작업(PIN 필요)',
+    accionesAyuda:
+      '이 컴퓨터에서 무언가를 바꿉니다. 처음에는 꺼져 있습니다. 필요한 것만 켜세요. 각 작업은 PIN을 요구하며 실제로 있는 서비스나 프로세스만 받습니다.',
+    sinPin: '작업을 켜려면 먼저 PIN을 만드세요.',
+    irSeguridad: '보안(PIN)으로 이동',
+    limite: '분당 최대 {n}개 작업. 각 명령과 PIN 결과는 이벤트에 남습니다.',
+    errorGuardar: '권한을 저장하지 못했습니다',
+    consultas: {
+      estado: '서비스 상태',
+      servicios: '서비스와 프로세스 및 id',
+      disco: '디스크 여유 공간',
+      eventos: '봇의 최근 이벤트',
+      ayuda: '명령 목록',
+      recuperar_pin: '복구 이메일로 코드 보내기(채팅으로는 절대 보내지 않음)',
+    },
+    acciones: {
+      encender: '서비스 켜기',
+      apagar: '서비스 끄기',
+      reiniciar: '서비스 다시 시작',
+      detener_proceso: '프로젝트 프로세스 중지',
+    },
+  },
+  seguridad: {
+    pinTitulo: '원격 작업 PIN',
+    pinAyuda:
+      'Telegram에서의 작업은 이 PIN을 요구합니다. 여기서만 만들고 바꿀 수 있으며 채팅에서는 안 됩니다. 암호화된 지문(scrypt)만 저장되어 아무도 읽을 수 없습니다.',
+    sinPin: '아직 PIN이 없습니다: 원격 작업을 사용할 수 없습니다.',
+    conPin: 'PIN을 만들었습니다. 잠금까지 {n}번 남았습니다.',
+    pinNuevo: '새 PIN',
+    pinRepetir: 'PIN 다시 입력',
+    pinActual: '현재 PIN',
+    pinFormato: '6~12자리 숫자.',
+    pinCorto: '8자리 이상을 권장합니다: 짧은 PIN은 추측하기 쉽습니다.',
+    noCoinciden: 'PIN이 일치하지 않습니다.',
+    crear: 'PIN 만들기',
+    cambiar: 'PIN 변경',
+    quitar: 'PIN 제거',
+    quitarTitulo: 'PIN을 제거할까요?',
+    quitarTexto: '원격 작업이 꺼집니다. 확인하려면 현재 PIN을 입력하세요.',
+    creado: 'PIN을 만들었습니다.',
+    cambiado: 'PIN을 변경했습니다.',
+    quitado: 'PIN을 제거했습니다. 원격 작업이 꺼졌습니다.',
+    error: 'PIN 작업을 완료하지 못했습니다',
+    bloqueoTitulo: '원격 작업 잠김',
+    bloqueo:
+      'PIN이 5번 틀렸습니다. 채팅에서의 작업이 {hora}까지 잠깁니다. 다음 잠금은 더 오래 갑니다.',
+    comoFunciona:
+      'PIN이 5번 틀리면 작업이 {minutos}분 동안 잠깁니다(매번 두 배). PIN이 담긴 메시지는 도착하는 즉시 채팅에서 삭제됩니다.',
+    olvidoTitulo: 'PIN을 잊으셨나요?',
+    olvidoAyuda: '여기, 이 컴퓨터에서만 재설정할 수 있습니다. Telegram에 알립니다.',
+    olvidoConCorreo: '{correo}(으)로 코드를 보냅니다. 새 PIN과 함께 여기에 입력하세요.',
+    olvidoSinCorreo: '복구 이메일이 없습니다: 확인하면 새 PIN이 이전 PIN을 대신합니다.',
+    enviarCodigo: '코드 보내기',
+    codigo: '이메일의 코드',
+    restablecer: 'PIN 재설정',
+    restablecerTitulo: 'PIN을 재설정할까요?',
+    restablecerTexto: '이전 PIN은 더 이상 쓸 수 없고, 잠금이 풀리며, Telegram에 알립니다.',
+    restablecido: 'PIN을 재설정했습니다.',
+    codigoEnviado: '코드를 보냈습니다. 이메일을 확인하세요(10분 동안 유효).',
+    correoTitulo: '복구 이메일(선택)',
+    correoAyuda:
+      'PIN을 잊으면 재설정 코드가 여기로 옵니다. 메일의 SMTP 제공자를 통해 암호화된 연결(TLS)로 보내며, 그 비밀번호는 이 컴퓨터에 암호화된 채로 남습니다.',
+    correoVinculado: '연결됨: {correo} ({proveedor} 사용).',
+    sinProveedores: '먼저 메일에서 비밀번호가 있는 이메일 제공자를 설정하세요.',
+    irCorreo: '메일 열기',
+    direccion: '이메일 주소',
+    proveedor: 'SMTP 제공자',
+    enviarVerificacion: '인증 코드 보내기',
+    verificar: '확인',
+    vincularTitulo: '{correo}(으)로 코드를 보낼까요?',
+    vincularTexto: '{proveedor}(으)로 실제 이메일을 보냅니다. 시간당 최대 3개.',
+    vinculado: '복구 이메일을 연결했습니다.',
+    cambiarCorreo: '이메일 변경',
+    quitarCorreo: '이메일 제거',
+    quitarCorreoTitulo: '복구 이메일을 제거할까요?',
+    quitarCorreoTexto: 'PIN을 잊으면 여기서 코드 없이 재설정할 수 있습니다.',
+    restantes: '이번 시간에 코드를 {n}개 더 요청할 수 있습니다.',
+    cancelar: '취소',
+  },
 };
-

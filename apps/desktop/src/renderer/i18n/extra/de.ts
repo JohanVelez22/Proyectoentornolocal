@@ -234,6 +234,24 @@ export const deExtra: TextosParciales = {
       'voz.argumento_invalido': 'Ungültiger Wert in den Spracheinstellungen: {campo}.',
       'voz.ocupado': 'Es wird bereits ein Diktat transkribiert: Warten Sie, bis es fertig ist.',
       'telegram.archivo_grande': 'Die Telegram-Datei ist zu groß.',
+      'telegram.pin_formato': 'Die PIN muss 6 bis 12 Ziffern haben.',
+      'telegram.pin_incorrecto':
+        'Die PIN ist nicht richtig. Noch {restantes} Versuche bis zur Sperre.',
+      'telegram.pin_bloqueado':
+        'Fernaktionen sind wegen falscher PINs gesperrt. Versuchen Sie es in {minutos} Minuten erneut oder setzen Sie die PIN zurück.',
+      'telegram.pin_existe':
+        'Es gibt bereits eine PIN. Ändern Sie sie mit „PIN ändern“ und der aktuellen PIN.',
+      'telegram.sin_pin': 'Legen Sie zuerst unter Sicherheit (PIN) eine PIN an.',
+      'telegram.codigo_incorrecto': 'Der Code ist nicht richtig. Noch {restantes} Versuche.',
+      'telegram.codigo_caducado':
+        'Der Code ist abgelaufen, wurde schon benutzt oder hat keine Versuche mehr. Fordern Sie einen neuen an.',
+      'telegram.codigo_limite':
+        'In der letzten Stunde wurden schon 3 Codes angefordert. Warten Sie {minutos} Minuten.',
+      'telegram.codigo_requerido':
+        'Geben Sie den Code ein, der an Ihre Wiederherstellungs-E-Mail gesendet wurde.',
+      'telegram.sin_correo': 'Es ist keine Wiederherstellungs-E-Mail verknüpft.',
+      'telegram.correo_envio':
+        'Die E-Mail konnte nicht gesendet werden. Prüfen Sie den Anbieter unter E-Mail.',
       'chat.sin_confirmar': 'Bestätigen Sie die Aktion im Dialog, bevor Sie fortfahren.',
       'chat.documento_tipo':
         'Dieser Dateityp kann nicht angehängt werden: Verwenden Sie PDF, DOCX, XLSX, Text oder Code.',
@@ -1610,9 +1628,6 @@ export const deExtra: TextosParciales = {
       avisosTitulo: 'An Telegram gesendete Hinweise',
       avisosAyuda:
         'Dieselben wie an der Glocke, nur die angekreuzten. Höchstens einer pro Minute je Typ und 20 pro Stunde; der Text enthält nie Pfade oder Schlüssel.',
-      ordenesTitulo: 'Chat-Befehle',
-      ordenesTexto:
-        '/estado zeigt die Dienste. /encender <Dienst> und /apagar <Dienst> fragen mit Ja/Nein-Schaltflächen nach (läuft nach 60 s ab und gilt nur einmal). /ayuda listet die Befehle. Nichts mit Administrator, Löschen, Installieren, öffentlichen Tunneln oder freien Befehlen.',
       iaTitulo: 'Fragen an Zen-Pas',
       iaAyuda:
         'Freien Text im Chat beantwortet Zen-Pas mit denselben Regeln und demselben Schutz vor Geheimnissen.',
