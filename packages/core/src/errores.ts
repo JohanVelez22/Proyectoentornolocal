@@ -1179,6 +1179,27 @@ export const PARAMETROS_ERROR = {
   'catalogo.clave_desconocida': ['servicio', 'version'],
   'catalogo.firma_vencida': ['servicio', 'version'],
   'catalogo.reloj_atrasado': ['servicio', 'version'],
+  // Agenda y Reloj (P10)
+  'agenda.evento_invalido': [],
+  'agenda.recordatorio_invalido': [],
+  'agenda.nota_invalida': [],
+  'agenda.no_existe': [],
+  'agenda.limite': ['maximo'],
+  'agenda.ics_grande': ['maximo'],
+  'agenda.ics_invalido': [],
+  'agenda.ics_vacio': [],
+  'agenda.google_url_invalida': [],
+  'agenda.google_sin_cifrado': [],
+  'agenda.google_sin_url': [],
+  'agenda.google_fallo': [],
+  'agenda.google_plazo': [],
+  'agenda.google_grande': ['maximo'],
+  'agenda.zona_invalida': [],
+  'reloj.alarma_invalida': [],
+  'reloj.temporizador_invalido': [],
+  'reloj.no_existe': [],
+  'reloj.limite': ['maximo'],
+  'reloj.zona_invalida': [],
 } as const satisfies Record<string, readonly string[]>;
 
 export type CodigoError = keyof typeof PARAMETROS_ERROR;

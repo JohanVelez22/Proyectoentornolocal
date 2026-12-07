@@ -670,6 +670,8 @@ import { ejecutarUsoDiscoEnProceso, type EjecutorUsoDisco } from './herramientas
 import { UsoDisco } from './herramientas/usoDiscoServicio';
 import { MiRed, type DepsMiRed } from './miRed/servicio';
 import { TerminalRemota } from './terminalRemota/servicio';
+import { Agenda, type SecretoGoogle } from './agenda/servicio';
+import { Reloj } from './reloj/servicio';
 import { rutaAgenteSsh } from './plataforma/terminalRemota';
 import { Compartir } from './compartir/compartir';
 import { CompartirFtp } from './compartir/ftpLocal';
@@ -6996,6 +6998,44 @@ export class Nucleo {
     }));
   }
 
+  private agendaServ?: Agenda;
+  private relojServ?: Reloj;
+  private secretoGoogleAgenda: (() => SecretoGoogle | null) | null = null;
+
+  /** La app da acceso al almacén cifrado para la dirección secreta de Google Calendar (P10). */
+  fijarSecretoGoogleAgenda(fn: () => SecretoGoogle | null): void {
+    this.secretoGoogleAgenda = fn;
+  }
+
+  /**
+   * Agenda (P10): calendario, recordatorios y notas locales, `.ics` y la vista de solo lectura de
+   * Google Calendar. Sus recordatorios suenan desde aquí (proceso principal), con la ventana
+   * oculta o cerrada a la bandeja. `agenda.proximos()` y el evento `agenda:aviso` son la puerta
+   * para otros canales (Telegram).
+   */
+  get agenda(): Agenda {
+    return (this.agendaServ ??= new Agenda({
+      ruta: this.rutas.agenda(),
+      alAviso: (a) => this.eventos.emit('agenda:aviso', a),
+      alCambio: () => this.eventos.emit('agenda:cambio', { en: Date.now() }),
+      secreto: () => this.secretoGoogleAgenda?.() ?? null,
+    }));
+  }
+
+  /** Reloj (P10): alarmas persistentes, temporizadores y zonas horarias; suenan desde aquí. */
+  get reloj(): Reloj {
+    return (this.relojServ ??= new Reloj({
+      ruta: this.rutas.reloj(),
+      alAviso: (a) => this.eventos.emit('reloj:aviso', a),
+      alCambio: () => this.eventos.emit('reloj:cambio', { en: Date.now() }),
+    }));
+  }
+
+  /** Arranca los programadores de la Agenda y del Reloj (una vez, al abrir la app). */
+  async iniciarAgenda(): Promise<void> {
+    await Promise.all([this.agenda.iniciar(), this.reloj.iniciar()]);
+  }
+
   private terminalRemotaServ?: TerminalRemota;
 
   /**
@@ -8806,6 +8846,9 @@ export class Nucleo {
     this.miRedServ?.cancelarTodo();
     // Las sesiones SSH y Telnet no sobreviven a la app.
     this.terminalRemotaServ?.cerrarTodo();
+    // Los programadores de la Agenda y del Reloj se paran (lo pendiente sigue en disco).
+    this.agendaServ?.detener();
+    this.relojServ?.detener();
     // Ni un inicio de sesión de GitHub a medias ni la consulta de avisos de GitHub (P5).
     this.sesionGh.cancelar();
     this.avisosGithub.detener();

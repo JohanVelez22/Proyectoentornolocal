@@ -3,6 +3,8 @@ import type { EstadoGrabacion } from './grabacion/tipos';
 import type { Aviso } from './avisos/avisos';
 import type { EventoChat } from './chat/servicio';
 import type { EstadoTelegram } from './telegram/servicio';
+import type { AvisoAgenda } from './agenda/tipos';
+import type { AvisoReloj } from './reloj/servicio';
 import type { EstadoCopias } from './copias/tipos';
 import type { LineasContenedor } from './contenedores/contenedores';
 import type { ProgresoMaquinaPodman } from './contenedores/maquinaPodman';
@@ -190,6 +192,14 @@ export type EventosNucleo = {
   'terminal:datos': DatosTerminal;
   /** Cambió la fase de una sesión de la terminal remota (huella, conectada, cerrada, error). */
   'terminal:estado': EstadoTerminal;
+  /** Sonó (o se perdió con la app cerrada) un recordatorio de la Agenda (P10). */
+  'agenda:aviso': AvisoAgenda;
+  /** Cambió la agenda (eventos, recordatorios, notas o la vista de Google): la ventana recarga. */
+  'agenda:cambio': { en: number };
+  /** Sonó una alarma o terminó un temporizador del Reloj (P10). */
+  'reloj:aviso': AvisoReloj;
+  /** Cambiaron las alarmas, las zonas o los temporizadores del Reloj. */
+  'reloj:cambio': { en: number };
 };
 
 export class Eventos<M extends Record<string, unknown>> {
