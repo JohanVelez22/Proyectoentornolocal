@@ -1,6 +1,16 @@
 import { createHash, randomBytes } from 'node:crypto';
 import type { FileHandle } from 'node:fs/promises';
-import { lstat, mkdir, open, readdir, realpath, rm, stat, writeFile } from 'node:fs/promises';
+import {
+  lstat,
+  mkdir,
+  open,
+  readdir,
+  readFile,
+  realpath,
+  rm,
+  stat,
+  writeFile,
+} from 'node:fs/promises';
 import path from 'node:path';
 import { nombreDeRuta } from '../rutas/nombreDeRuta';
 import { MAX_BYTES_EDITOR } from '../constantesUi';
@@ -159,7 +169,12 @@ export interface DepsEditorCodigo {
   ahora?: () => number;
   /** Inyectable para pruebas. */
   renombrar?: OpcionesEscritura['renombrar'];
+  /** Archivo JSON de la lista de recientes (`Rutas.editorRecientes()`); sin él no se recuerdan. */
+  archivoRecientes?: () => string;
 }
+
+/** Archivos recientes que se recuerdan. */
+export const MAX_RECIENTES_EDITOR = 15;
 
 /** Nombres de archivo que casi siempre guardan un secreto. */
 export const NOMBRE_SECRETO =
@@ -254,6 +269,67 @@ export class EditorCodigo {
     return this.entregadas.get(this.claveRuta(real))?.includes(claveHuella(h)) === true;
   }
 
+  /** Rutas reales de los últimos archivos abiertos o guardados (los que ya no existen se descartan). */
+  async recientes(): Promise<string[]> {
+    const f = this.deps.archivoRecientes?.();
+    if (!f) return [];
+    let lista: string[];
+    try {
+      const x = JSON.parse(await readFile(f, 'utf8')) as { recientes?: unknown };
+      lista = Array.isArray(x.recientes)
+        ? x.recientes.filter((r): r is string => typeof r === 'string')
+        : [];
+    } catch {
+      return [];
+    }
+    const vivos: string[] = [];
+    for (const r of lista.slice(0, MAX_RECIENTES_EDITOR)) {
+      if (
+        await stat(r).then(
+          (i) => i.isFile(),
+          () => false,
+        )
+      )
+        vivos.push(r);
+    }
+    return vivos;
+  }
+
+  /** ¿Es esta ruta una de la lista de recientes? Solo esas se pueden reabrir sin diálogo. */
+  async esReciente(ruta: string): Promise<boolean> {
+    return (await this.recientes()).includes(ruta);
+  }
+
+  private async recordar(real: string): Promise<void> {
+    const f = this.deps.archivoRecientes?.();
+    if (!f) return;
+    try {
+      const previos = await this.recientes();
+      const lista = [real, ...previos.filter((r) => r.toLowerCase() !== real.toLowerCase())];
+      await mkdir(path.dirname(f), { recursive: true });
+      await escribirAtomico(
+        f,
+        Buffer.from(
+          JSON.stringify({ version: 1, recientes: lista.slice(0, MAX_RECIENTES_EDITOR) }),
+          'utf8',
+        ),
+      );
+    } catch {
+      // Recordar es una comodidad: nunca debe impedir abrir o guardar.
+    }
+  }
+
+  /** Olvida un archivo de la lista de recientes (o toda la lista con `null`). */
+  async olvidarReciente(ruta: string | null): Promise<void> {
+    const f = this.deps.archivoRecientes?.();
+    if (!f) return;
+    const previos = ruta === null ? [] : (await this.recientes()).filter((r) => r !== ruta);
+    await escribirAtomico(
+      f,
+      Buffer.from(JSON.stringify({ version: 1, recientes: previos }), 'utf8'),
+    );
+  }
+
   /** Abre el archivo. Con riesgos sin confirmar devuelve `confirmar` y NO el contenido. */
   async abrir(ruta: string, o: OpcionesAbrirArchivo = {}): Promise<ResultadoAbrirArchivo> {
     const { real, sitio, enlaces } = await this.resolver(ruta);
@@ -281,6 +357,7 @@ export class EditorCodigo {
     const bom = codificacion === 'utf8' && texto.startsWith('﻿');
     if (bom) texto = texto.slice(1);
     this.entregar(real, huella);
+    await this.recordar(real);
     return {
       estado: 'abierto',
       archivo: {
@@ -483,6 +560,7 @@ export class EditorCodigo {
     }
     const huella = await this.huellaNueva(real, datos);
     if (huella) this.entregar(real, huella);
+    await this.recordar(real);
     return { ruta: real, nombre: path.basename(real), huella, copia };
   }
 

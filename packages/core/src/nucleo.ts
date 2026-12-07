@@ -1352,6 +1352,7 @@ export class Nucleo {
       carpetaCopias: () => this.rutas.editorCopias(),
       carpetasPropias: () => this.carpetasPropias(),
       sitios: () => this.sitios.listar(),
+      archivoRecientes: () => this.rutas.editorRecientes(),
     });
     this.editorPdf = new EditorPdf({
       carpetaCopias: () => this.rutas.pdfCopias(),
@@ -6558,6 +6559,20 @@ export class Nucleo {
     opciones: OpcionesGuardarComo,
   ): Promise<ResultadoGuardarComo> {
     return this.editorCodigo.guardarComo(destino, opciones);
+  }
+
+  /** Archivos recientes del editor de código. */
+  recientesEditor(): Promise<string[]> {
+    return this.editorCodigo.recientes();
+  }
+
+  /** ¿Es una ruta de la lista de recientes? (solo esas se reabren sin diálogo) */
+  esRecienteEditor(ruta: string): Promise<boolean> {
+    return this.editorCodigo.esReciente(ruta);
+  }
+
+  olvidarRecienteEditor(ruta: string | null): Promise<void> {
+    return this.editorCodigo.olvidarReciente(ruta);
   }
 
   // ---- Editor de PDF (P7): solo entrada y salida de bytes; el PDF se edita en la ventana ----
