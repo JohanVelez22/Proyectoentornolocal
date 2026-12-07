@@ -196,6 +196,14 @@ export class Rutas {
     return path.join(this.base, 'run', 'telegram-eventos.json');
   }
 
+  /**
+   * P9b: seguridad de Telegram (hash del PIN con su sal, bloqueo, acciones permitidas y correo de
+   * recuperación): etc/telegram-seguridad.json. Nunca el PIN en claro ni las credenciales SMTP.
+   */
+  telegramSeguridad(): string {
+    return path.join(this.base, 'etc', 'telegram-seguridad.json');
+  }
+
   /** P9a: registro de texto de los eventos de Telegram, para el visor de Registros: logs/telegram.log. */
   telegramLog(): string {
     return this.logs('telegram.log');

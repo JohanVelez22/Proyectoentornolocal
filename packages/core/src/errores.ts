@@ -973,6 +973,18 @@ export const PARAMETROS_ERROR = {
   'telegram.ya_vinculado': [],
   'telegram.argumento_invalido': ['campo'],
   'telegram.archivo_grande': [],
+  // P9b: PIN de las acciones remotas y correo de recuperación
+  'telegram.pin_formato': [],
+  'telegram.pin_incorrecto': ['restantes'],
+  'telegram.pin_bloqueado': ['minutos'],
+  'telegram.pin_existe': [],
+  'telegram.sin_pin': [],
+  'telegram.codigo_incorrecto': ['restantes'],
+  'telegram.codigo_caducado': [],
+  'telegram.codigo_limite': ['minutos'],
+  'telegram.codigo_requerido': [],
+  'telegram.sin_correo': [],
+  'telegram.correo_envio': ['motivo'],
   // G3c: Chat libre (sin acceso al programa ni a los proyectos)
   'chat.argumento_invalido': ['campo'],
   'chat.no_existe': [],

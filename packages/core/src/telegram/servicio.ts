@@ -37,7 +37,13 @@ import {
   type ResultadoEventoTelegram,
   type TipoEventoTelegram,
 } from './eventos';
-import { Ordenes, type ServiciosTelegram, type TextosOrdenes } from './ordenes';
+import { Ordenes, pareceUnPin, type ServiciosTelegram, type TextosOrdenes } from './ordenes';
+import {
+  SeguridadTelegram,
+  type DepsSeguridadTelegram,
+  type EstadoSeguridadTelegram,
+  type ParametrosScrypt,
+} from './seguridad';
 
 /** Modelo local elegido para las preguntas libres (el mismo valor que el selector de IA). */
 export interface ModeloLocalTelegram {
@@ -103,6 +109,8 @@ export interface EstadoTelegram {
   } | null;
   /** Mensajes por minuto que se atienden del chat aprobado. */
   limiteMinuto: number;
+  /** P9b: PIN (si existe, nunca su valor), bloqueo, acciones activadas y correo de recuperación. */
+  seguridad: EstadoSeguridadTelegram;
 }
 
 export interface EntradaRegistroTelegram {
@@ -176,6 +184,12 @@ export interface DepsServicioTelegram {
   archivoEventos?: string;
   /** P9a: registro de texto para el visor de Registros (`logs/telegram.log`). */
   archivoLogEventos?: string;
+  /** P9b: hash del PIN, bloqueo, acciones y correo (`etc/telegram-seguridad.json`). */
+  archivoSeguridad?: string;
+  /** P9b: envía el código de recuperación por el SMTP configurado (nunca a Telegram). */
+  enviarCodigo?: DepsSeguridadTelegram['enviarCodigo'];
+  /** P9b: solo las pruebas bajan el coste de scrypt. */
+  scrypt?: ParametrosScrypt;
   leerToken(): Promise<string | null>;
   guardarToken(token: string): Promise<void>;
   borrarToken(): Promise<void>;
@@ -361,6 +375,8 @@ export class ServicioTelegram {
   private avisosOmitidos = 0;
   protected readonly tareas = new Set<Promise<unknown>>();
   private readonly almacenEventos: AlmacenEventosTelegram;
+  /** P9b: PIN, bloqueo, acciones permitidas y correo de recuperación. */
+  readonly seguridad: SeguridadTelegram;
   /** El evento del mensaje que se está atendiendo: lo toma quien lance trabajo en segundo plano. */
   private entrante: { id: string; inicio: number } | null = null;
 
@@ -370,11 +386,22 @@ export class ServicioTelegram {
       ...(d.archivoLogEventos ? { archivoLog: d.archivoLogEventos } : {}),
       ahora: () => this.ahora(),
     });
+    this.seguridad = new SeguridadTelegram({
+      ...(d.archivoSeguridad ? { archivo: d.archivoSeguridad } : {}),
+      ...(d.enviarCodigo ? { enviarCodigo: d.enviarCodigo } : {}),
+      ...(d.scrypt ? { scrypt: d.scrypt } : {}),
+      ahora: () => this.ahora(),
+      monotono: () => this.monotono(),
+      alCambiar: () => void this.notificar(),
+      alBloquear: (hasta) => this.alBloquearse(hasta),
+    });
     this.ordenes = new Ordenes({
       servicios: d.servicios,
       textos: () => d.textos(),
       ahora: () => this.monotono(),
+      ahoraPared: () => this.ahora(),
       idAleatorio: () => this.idAleatorio(),
+      seguridad: this.seguridad,
       puente: {
         enviar: (t, b) => this.enviarAlChat(t, 'respuesta', b),
         quitarBotones: async (id) => {
@@ -386,6 +413,17 @@ export class ServicioTelegram {
         },
         registrar: (tipo, texto) =>
           this.registrar('recibido', tipo, this.config.chat?.id ?? null, texto),
+        borrarMensaje: async (id) => {
+          const c = this.config.chat;
+          if (!c || !this.cliente) throw new ErrorWolf('telegram.sin_red', 'Sin conexión.');
+          await this.cliente.borrarMensaje(c.id, id);
+        },
+        marcarPin: (id, r) => {
+          this.almacenEventos.cerrar(id, { pin: r });
+          void this.notificar();
+        },
+        eventos: () => this.almacenEventos.lista(),
+        recuperarPin: () => this.recuperarPinDesdeTelegram(),
       },
     });
     try {
@@ -448,6 +486,7 @@ export class ServicioTelegram {
       ignorados: this.ignorados,
       ultimaRespuesta: this.ultimaRespuesta(),
       limiteMinuto: MAX_MENSAJES_MINUTO,
+      seguridad: this.seguridad.estado(),
     };
   }
 
@@ -513,6 +552,7 @@ export class ServicioTelegram {
     await this.cola;
     await this.colaRegistro;
     await this.almacenEventos.guardado();
+    await this.seguridad.guardado();
   }
 
   // ---------- eventos con id (P9a) ----------
@@ -689,7 +729,7 @@ export class ServicioTelegram {
 
   /** Gancho de las etapas siguientes: lo pendiente del chat deja de valer. */
   protected alDesvincular(): void {
-    this.ordenes.confirmaciones.anular();
+    this.ordenes.anular();
     this.preguntaEnCurso?.abort();
   }
 
@@ -818,7 +858,7 @@ export class ServicioTelegram {
 
   /** Gancho de las etapas siguientes: cancelar preguntas en curso. */
   protected alDetenerBucle(): void {
-    this.ordenes.confirmaciones.anular();
+    this.ordenes.anular();
     this.preguntaEnCurso?.abort();
   }
 
@@ -907,6 +947,14 @@ export class ServicioTelegram {
   private async alMensaje(m: MensajeTelegram): Promise<void> {
     if (m.chatTipo !== 'private') return this.ignorar(m.chatId, m.usuario, 'ignorado');
     if (this.esDelChatAprobado(m.chatId, m.deId)) {
+      // P9b: la respuesta con el PIN (o algo que lo parece) nunca se anota ni va al modelo.
+      if (
+        m.texto !== null &&
+        !esOrden(m.texto) &&
+        (this.ordenes.esperaPin(m.chatId) || pareceUnPin(m.texto))
+      ) {
+        return this.alPin(m, m.texto);
+      }
       const tipo = esOrden(m.texto) ? 'comando' : 'mensaje';
       // De una nota de voz o una foto solo se anota qué era: nunca su contenido.
       const resumen =
@@ -940,6 +988,30 @@ export class ServicioTelegram {
       return;
     }
     this.ignorar(m.chatId, m.usuario, 'ignorado');
+  }
+
+  /**
+   * P9b: un mensaje con el PIN. El evento y el registro no llevan NADA de su texto (ni su largo):
+   * solo, después, si fue correcto o no. Con el límite de mensajes superado se borra igual, sin
+   * gastar un intento.
+   */
+  private async alPin(m: MensajeTelegram, texto: string): Promise<void> {
+    if (!this.cabeMensaje()) {
+      await this.cliente?.borrarMensaje(m.chatId, m.mensajeId).catch(() => undefined);
+      return this.ignorar(m.chatId, m.usuario, 'limitado', 'pin');
+    }
+    this.registrar('recibido', 'confirmacion', m.chatId, '');
+    const ev = {
+      id: this.nuevoEvento('pin', m.chatId, m.usuario, '', 'pendiente').id,
+      inicio: this.monotono(),
+    };
+    try {
+      await this.ordenes.recibirPin(m.chatId, m.mensajeId, texto, ev.id);
+      this.cerrarEvento(ev, { resultado: 'ok' });
+    } catch (e) {
+      this.cerrarEvento(ev, { resultado: 'error' });
+      throw e;
+    }
   }
 
   /** Un mensaje que no se atiende: se cuenta y queda como evento (sin su texto si es de un chat no aprobado). */
@@ -1044,7 +1116,7 @@ export class ServicioTelegram {
       if (dest && yo && dest[1]!.toLowerCase() !== yo.toLowerCase()) return;
       const orden = ordenDe(t) ?? '';
       const argumento = t.replace(/^\S+\s*/, '');
-      await this.ordenes.orden(orden, argumento, m.chatId);
+      await this.ordenes.orden(orden, argumento, m.chatId, this.entrante?.id ?? null);
       return;
     }
     await this.alTextoLibre(m, t);
@@ -1343,6 +1415,141 @@ export class ServicioTelegram {
     if (!this.esDelChatAprobado(p.chatId, p.deId)) return this.ignorar(p.chatId, null, 'ignorado');
     if (!this.cabeMensaje()) return this.ignorar(p.chatId, null, 'limitado');
     await this.manejarPulsacion(p);
+  }
+
+  // ---------- seguridad: PIN, acciones y correo de recuperación (P9b) ----------
+
+  /** Un evento de seguridad (resumen fijo: nunca el PIN, el código ni credenciales). */
+  private eventoSeguridad(resumen: string, resultado: ResultadoEventoTelegram = 'ok'): void {
+    this.nuevoEvento('seguridad', this.config.chat?.id ?? null, null, resumen, resultado);
+    void this.notificar();
+  }
+
+  /** Se acaban de bloquear las acciones remotas: se anota y se avisa en Telegram y en la app. */
+  private alBloquearse(hasta: number): void {
+    const minutos = Math.max(1, Math.round((hasta - this.ahora()) / 60_000));
+    this.eventoSeguridad(`acciones remotas bloqueadas ${minutos} min`, 'error');
+    const t = this.d.textos();
+    const tarea: Promise<unknown> = this.enviarAlChat(
+      t.bloqueadoAhora.split('{minutos}').join(String(minutos)),
+      'respuesta',
+    ).finally(() => this.tareas.delete(tarea));
+    this.tareas.add(tarea);
+  }
+
+  /** Mensaje al chat vinculado sobre algo que se hizo desde la app (si hay chat y conexión). */
+  private async avisarAlChat(texto: string): Promise<void> {
+    if (this.config.chat && this.cliente) await this.enviarAlChat(texto, 'respuesta');
+  }
+
+  /** Crea el PIN desde la app (6 a 12 dígitos). */
+  async crearPin(pin: unknown): Promise<void> {
+    await this.seguridad.crearPin(pin);
+    this.eventoSeguridad('PIN creado en la app');
+    await this.avisarAlChat(this.d.textos().avisoPinCambiado);
+  }
+
+  /** Cambia el PIN desde la app: exige el actual. */
+  async cambiarPin(actual: unknown, nuevo: unknown): Promise<void> {
+    await this.seguridad.cambiarPin(actual, nuevo);
+    this.eventoSeguridad('PIN cambiado en la app');
+    await this.avisarAlChat(this.d.textos().avisoPinCambiado);
+  }
+
+  /** Quita el PIN desde la app: exige el actual y apaga las acciones remotas. */
+  async quitarPin(actual: unknown): Promise<void> {
+    await this.seguridad.quitarPin(actual);
+    this.ordenes.anular();
+    this.eventoSeguridad('PIN quitado en la app');
+    await this.avisarAlChat(this.d.textos().avisoPinCambiado);
+  }
+
+  /** PIN olvidado: SOLO desde la app; con correo vinculado exige el código. Se avisa en Telegram. */
+  async restablecerPin(o: {
+    nuevo: unknown;
+    codigo?: unknown;
+    confirmado: unknown;
+  }): Promise<void> {
+    try {
+      await this.seguridad.restablecerPin(o);
+    } catch (e) {
+      if (esErrorWolf(e) && e.codigo === 'telegram.codigo_incorrecto') {
+        this.eventoSeguridad('código de recuperación incorrecto', 'error');
+      }
+      throw e;
+    }
+    this.ordenes.anular();
+    this.eventoSeguridad('PIN restablecido en la app');
+    await this.avisarAlChat(this.d.textos().avisoPinRestablecido);
+  }
+
+  /** Activa o apaga acciones remotas (vienen apagadas; activarlas exige PIN). */
+  async configurarAcciones(cambios: unknown): Promise<void> {
+    await this.seguridad.configurarAcciones(cambios);
+    const a = this.seguridad.estado().acciones;
+    this.eventoSeguridad(
+      `acciones remotas: ${Object.entries(a)
+        .map(([k, v]) => `${k}=${v ? 'sí' : 'no'}`)
+        .join(' ')}`,
+    );
+  }
+
+  /** Pide el código para vincular (o cambiar) el correo de recuperación: va a la dirección nueva. */
+  async solicitarVinculoCorreo(o: {
+    direccion: unknown;
+    proveedor: unknown;
+    confirmado: unknown;
+  }): Promise<void> {
+    await this.seguridad.solicitarVinculoCorreo(o);
+    this.eventoSeguridad('código para vincular el correo de recuperación enviado');
+  }
+
+  async confirmarVinculoCorreo(codigo: unknown): Promise<void> {
+    try {
+      await this.seguridad.confirmarVinculoCorreo(codigo);
+    } catch (e) {
+      if (esErrorWolf(e) && e.codigo === 'telegram.codigo_incorrecto') {
+        this.eventoSeguridad('código de verificación del correo incorrecto', 'error');
+      }
+      throw e;
+    }
+    this.eventoSeguridad('correo de recuperación vinculado');
+  }
+
+  async quitarCorreo(confirmado: unknown): Promise<void> {
+    await this.seguridad.quitarCorreo(confirmado);
+    this.eventoSeguridad('correo de recuperación quitado');
+  }
+
+  /** PIN olvidado, desde la app: el código va al correo vinculado y se avisa en Telegram. */
+  async solicitarRestablecer(): Promise<void> {
+    await this.seguridad.solicitarRestablecer();
+    this.eventoSeguridad('restablecimiento del PIN pedido desde la app');
+    await this.avisarAlChat(this.d.textos().avisoRestablecimientoPedido);
+  }
+
+  /** `/recuperar_pin` desde el chat principal: el código va SIEMPRE al correo, nunca aquí. */
+  private async recuperarPinDesdeTelegram(): Promise<void> {
+    const t = this.d.textos();
+    try {
+      await this.seguridad.solicitarRestablecer();
+      this.eventoSeguridad('restablecimiento del PIN pedido desde Telegram');
+      await this.enviarAlChat(t.recuperacionEnviada, 'respuesta');
+    } catch (e) {
+      const codigo = esErrorWolf(e) ? e.codigo : '';
+      this.eventoSeguridad('restablecimiento del PIN pedido desde Telegram', 'error');
+      if (codigo === 'telegram.sin_correo') {
+        await this.enviarAlChat(t.recuperacionSinCorreo, 'respuesta');
+      } else if (codigo === 'telegram.codigo_limite') {
+        const min = esErrorWolf(e) ? e.datos?.['minutos'] : undefined;
+        await this.enviarAlChat(
+          t.recuperacionLimite.split('{minutos}').join(String(typeof min === 'number' ? min : 60)),
+          'respuesta',
+        );
+      } else {
+        await this.enviarAlChat(t.recuperacionFallo, 'respuesta');
+      }
+    }
   }
 
   /** Id aleatorio de un solo uso (16 hexadecimales). */

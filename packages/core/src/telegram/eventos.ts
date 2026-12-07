@@ -16,7 +16,13 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { celdaCsv } from '../ia/usoIa';
 
-export type TipoEventoTelegram = 'mensaje' | 'comando' | 'respuesta';
+/**
+ * P9b: `pin` es la respuesta con el PIN (su texto NUNCA se guarda: el resumen va vacío) y
+ * `seguridad` lo que pasa con el PIN, el bloqueo y el correo de recuperación.
+ */
+export type TipoEventoTelegram = 'mensaje' | 'comando' | 'respuesta' | 'pin' | 'seguridad';
+/** P9b: lo ÚNICO que se anota de un PIN: si fue correcto o no (ni el PIN ni su largo). */
+export type ResultadoPinTelegram = 'correcto' | 'incorrecto';
 export type ResultadoEventoTelegram = 'ok' | 'error' | 'ignorado' | 'limitado' | 'pendiente';
 
 export interface EventoTelegram {
@@ -39,13 +45,15 @@ export interface EventoTelegram {
   local: boolean | null;
   /** Mensajes iguales y seguidos de un chat ignorado que se contaron en este mismo evento. */
   repeticiones: number;
+  /** P9b: resultado del PIN de una acción remota (null si la orden no lo pedía o no llegó). */
+  pin: ResultadoPinTelegram | null;
 }
 
 export type NuevoEventoTelegram = Omit<
   EventoTelegram,
-  'id' | 'fecha' | 'duracionMs' | 'modelo' | 'local' | 'repeticiones'
+  'id' | 'fecha' | 'duracionMs' | 'modelo' | 'local' | 'repeticiones' | 'pin'
 > &
-  Partial<Pick<EventoTelegram, 'duracionMs' | 'modelo' | 'local'>>;
+  Partial<Pick<EventoTelegram, 'duracionMs' | 'modelo' | 'local' | 'pin'>>;
 
 export const MAX_EVENTOS_TELEGRAM = 5000;
 /** Tamaño del registro de texto a partir del cual rota. */
@@ -53,7 +61,13 @@ export const MAX_BYTES_LOG_TELEGRAM = 1024 * 1024;
 /** Un chat ignorado que vuelve a escribir dentro de este plazo suma al mismo evento. */
 export const PLAZO_REPETICION_MS = 60_000;
 
-const TIPOS: readonly TipoEventoTelegram[] = ['mensaje', 'comando', 'respuesta'];
+const TIPOS: readonly TipoEventoTelegram[] = [
+  'mensaje',
+  'comando',
+  'respuesta',
+  'pin',
+  'seguridad',
+];
 const RESULTADOS: readonly ResultadoEventoTelegram[] = [
   'ok',
   'error',
@@ -109,6 +123,7 @@ function leerEvento(x: unknown): EventoTelegram | null {
       typeof o['repeticiones'] === 'number' && o['repeticiones'] >= 1
         ? Math.min(Math.floor(o['repeticiones']), 1_000_000)
         : 1,
+    pin: o['pin'] === 'correcto' || o['pin'] === 'incorrecto' ? o['pin'] : null,
   };
 }
 
@@ -182,6 +197,7 @@ export class AlmacenEventosTelegram {
       modelo: n.modelo ?? null,
       local: n.local ?? null,
       repeticiones: 1,
+      pin: n.pin ?? null,
     };
     this.eventos.unshift(e);
     if (this.eventos.length > this.max) this.eventos.length = this.max;
@@ -193,7 +209,7 @@ export class AlmacenEventosTelegram {
   /** Cierra un evento pendiente (o corrige uno) con su resultado y su duración. */
   cerrar(
     id: string,
-    c: Partial<Pick<EventoTelegram, 'resultado' | 'duracionMs' | 'modelo' | 'local'>>,
+    c: Partial<Pick<EventoTelegram, 'resultado' | 'duracionMs' | 'modelo' | 'local' | 'pin'>>,
   ): void {
     const e = this.eventos.find((x) => x.id === id);
     if (!e) return;
@@ -203,6 +219,7 @@ export class AlmacenEventosTelegram {
       e.duracionMs = c.duracionMs === null ? null : Math.round(c.duracionMs);
     if (c.modelo !== undefined) e.modelo = c.modelo;
     if (c.local !== undefined) e.local = c.local;
+    if (c.pin !== undefined) e.pin = c.pin;
     this.guardar();
     if (eraPendiente && e.resultado !== 'pendiente') this.anotarLinea(e);
   }
@@ -262,7 +279,8 @@ export function lineaDeEvento(e: EventoTelegram): string {
   const dur = e.duracionMs === null ? '' : ` ${e.duracionMs} ms`;
   const rep = e.repeticiones > 1 ? ` x${e.repeticiones}` : '';
   const modelo = e.modelo ? ` [${e.modelo}]` : '';
-  return `${e.fecha} ${nivel} ${e.tipo} ${e.id} chat=${e.chat ?? '-'} ${quien} ${e.resultado}${dur}${rep}${modelo} ${e.resumen}`.trimEnd();
+  const pin = e.pin === null ? '' : ` pin=${e.pin}`;
+  return `${e.fecha} ${nivel} ${e.tipo} ${e.id} chat=${e.chat ?? '-'} ${quien} ${e.resultado}${dur}${rep}${modelo}${pin} ${e.resumen}`.trimEnd();
 }
 
 export const COLUMNAS_CSV_EVENTOS = [
@@ -276,6 +294,7 @@ export const COLUMNAS_CSV_EVENTOS = [
   'duracion_ms',
   'modelo',
   'repeticiones',
+  'pin',
 ] as const;
 
 /** CSV de los eventos (con encabezado y BOM para que Excel respete las tildes). */
@@ -292,6 +311,7 @@ export function eventosACsv(eventos: readonly EventoTelegram[]): string {
       e.duracionMs,
       e.modelo,
       e.repeticiones,
+      e.pin,
     ]
       .map((c) => (c === null ? '' : celdaCsv(c)))
       .join(','),

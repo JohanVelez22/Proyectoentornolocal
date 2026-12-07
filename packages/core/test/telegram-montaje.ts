@@ -10,7 +10,7 @@ import {
   type RespuestaAsistenteTelegram,
   type TextosTelegram,
 } from '../src/telegram/servicio';
-import type { ServicioResumen } from '../src/telegram/ordenes';
+import type { ProcesoResumen, ServicioResumen } from '../src/telegram/ordenes';
 import type { Aviso } from '../src/avisos/avisos';
 import { hasta, TelegramFalso, TOKEN_PRUEBA } from './telegram-falso';
 
@@ -40,6 +40,34 @@ export const TEXTOS: TextosTelegram = {
   apagadoOk: 'APAGADO {nombre}',
   accionFallo: 'FALLO {nombre}',
   comandoDesconocido: 'COMANDO_DESCONOCIDO',
+  confirmarReiniciar: 'REINICIAR {nombre}?',
+  confirmarDetenerProceso: 'DETENER_PROCESO {nombre}?',
+  reiniciadoOk: 'REINICIADO {nombre}',
+  procesoDetenidoOk: 'PROCESO_DETENIDO {nombre}',
+  serviciosTitulo: 'SERVICIOS:',
+  procesosTitulo: 'PROCESOS:',
+  faltaProceso: 'FALTA_PROCESO',
+  procesoDesconocido: 'PROCESO_DESCONOCIDO {nombre}',
+  disco: 'DISCO {libre} DE {total} ({porcentaje} %)',
+  discoNoDisponible: 'DISCO_NO_DISPONIBLE',
+  eventosTitulo: 'EVENTOS:',
+  eventosVacio: 'SIN_EVENTOS',
+  accionDesactivada: 'DESACTIVADA {orden}',
+  sinPin: 'SIN_PIN',
+  pedirPin: 'PEDIR_PIN {pregunta}',
+  pinIncorrecto: 'PIN_INCORRECTO {n}',
+  bloqueado: 'BLOQUEADO {minutos}',
+  bloqueadoAhora: 'BLOQUEADO_AHORA {minutos}',
+  pinNoBorrado: 'PIN_NO_BORRADO',
+  sinAccionPendiente: 'SIN_ACCION_PENDIENTE',
+  demasiadasAcciones: 'DEMASIADAS_ACCIONES',
+  recuperacionEnviada: 'RECUPERACION_ENVIADA',
+  recuperacionSinCorreo: 'RECUPERACION_SIN_CORREO',
+  recuperacionLimite: 'RECUPERACION_LIMITE {minutos}',
+  recuperacionFallo: 'RECUPERACION_FALLO',
+  avisoPinCambiado: 'AVISO_PIN_CAMBIADO',
+  avisoPinRestablecido: 'AVISO_PIN_RESTABLECIDO',
+  avisoRestablecimientoPedido: 'AVISO_RESTABLECIMIENTO_PEDIDO',
   avisoNube: 'AVISO_NUBE',
   preguntaRechazada: 'RECHAZADA',
   datosSensibles: 'DATOS_SENSIBLES',
@@ -82,6 +110,16 @@ export interface ServiciosFalsos {
   iniciados: string[];
   detenidos: string[];
   fallar: boolean;
+  /** P9b: procesos de proyecto y los que se detuvieron. */
+  procesos: ProcesoResumen[];
+  procesosDetenidos: string[];
+  reiniciados: string[];
+}
+
+/** P9b: correo de mentira (como Mailpit): guarda lo que se «envió»; nunca toca un SMTP real. */
+export interface CorreoFalso {
+  enviados: { para: string; proveedor: string; codigo: string; proposito: string }[];
+  fallar: boolean;
 }
 
 export const LISTA_SERVICIOS: ServicioResumen[] = [
@@ -118,7 +156,16 @@ export interface Montaje {
   servicios: ServiciosFalsos;
   reloj: { t: number };
   asistente: AsistenteFalso;
+  correo: CorreoFalso;
 }
+
+/** P9b: scrypt barato SOLO en las pruebas (el real usa N = 2^17). */
+export const SCRYPT_PRUEBA = { N: 1024, r: 8, p: 1 };
+
+export const LISTA_PROCESOS: ProcesoResumen[] = [
+  { id: 'proy-mi-sitio-web', nombre: 'web (mi-sitio.test)', estado: 'encendido' },
+  { id: 'proy-mi-sitio-cola', nombre: 'cola (mi-sitio.test)', estado: 'encendido' },
+];
 
 export function montar(
   extra: Partial<DepsServicioTelegram> = {},
@@ -143,7 +190,11 @@ export function montar(
     iniciados: [],
     detenidos: [],
     fallar: false,
+    procesos: LISTA_PROCESOS.map((x) => ({ ...x })),
+    procesosDetenidos: [],
+    reiniciados: [],
   };
+  const correo: CorreoFalso = { enviados: [], fallar: false };
   const svc = new ServicioTelegram({
     archivoConfig: path.join(carpeta, 'etc', 'telegram.json'),
     archivoRegistro: path.join(carpeta, 'run', 'telegram-registro.json'),
@@ -174,6 +225,27 @@ export function montar(
         servicios.detenidos.push(id);
         return Promise.resolve();
       },
+      reiniciar: (id) => {
+        if (servicios.fallar) return Promise.reject(new Error('C:/secreto/ruta falló'));
+        servicios.reiniciados.push(id);
+        return Promise.resolve();
+      },
+      procesos: () => Promise.resolve(servicios.procesos.map((x) => ({ ...x }))),
+      detenerProceso: (id) => {
+        servicios.procesosDetenidos.push(id);
+        return Promise.resolve();
+      },
+      disco: () => Promise.resolve({ libre: 50 * 1024 ** 3, total: 200 * 1024 ** 3 }),
+    },
+    archivoSeguridad: path.join(carpeta, 'etc', 'telegram-seguridad.json'),
+    scrypt: SCRYPT_PRUEBA,
+    enviarCodigo: (o) => {
+      if (correo.fallar)
+        return Promise.reject(
+          new ErrorWolf('telegram.correo_envio', '', { motivo: 'correo.conexion' }),
+        );
+      correo.enviados.push({ ...o });
+      return Promise.resolve();
     },
     ahora: () => reloj.t,
     monotono: () => reloj.t,
@@ -211,6 +283,7 @@ export function montar(
     servicios,
     reloj,
     asistente,
+    correo,
     get cambios() {
       return m.cambios;
     },

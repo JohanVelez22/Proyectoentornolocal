@@ -52,7 +52,8 @@ export type MetodoTelegram =
   | 'answerCallbackQuery'
   | 'editMessageReplyMarkup'
   | 'sendChatAction'
-  | 'getFile';
+  | 'getFile'
+  | 'deleteMessage';
 
 const METODOS: readonly MetodoTelegram[] = [
   'getMe',
@@ -62,6 +63,7 @@ const METODOS: readonly MetodoTelegram[] = [
   'editMessageReplyMarkup',
   'sendChatAction',
   'getFile',
+  'deleteMessage',
 ];
 
 /** Lo que se anota de una descarga de archivo (nunca su ruta: va junto al token en la URL). */
@@ -549,6 +551,19 @@ export class ClienteTelegram {
   /** «Escribiendo…» en el chat (dura unos 5 s en Telegram: quien genera una respuesta larga lo repite). */
   async escribiendo(chatId: number): Promise<void> {
     await this.llamar('sendChatAction', { chat_id: chatId, action: 'typing' });
+  }
+
+  /**
+   * P9b: borra un mensaje del chat (el que trae el PIN). Telegram solo deja borrar los mensajes de
+   * las últimas 48 h; quien llama avisa a la persona si falla.
+   */
+  async borrarMensaje(chatId: number, mensajeId: number): Promise<void> {
+    const r = await this.llamar('deleteMessage', { chat_id: chatId, message_id: mensajeId });
+    if (r !== true) {
+      throw new ErrorWolf('telegram.respuesta_rara', 'Telegram no borró el mensaje.', {
+        estado: 200,
+      });
+    }
   }
 
   /** Quita los botones de un mensaje (ya se usaron). */

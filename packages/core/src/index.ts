@@ -197,6 +197,7 @@ export * from './grabacion/tipos';
 export * from './telegram/cliente';
 export * from './telegram/eventos';
 export * from './telegram/ordenes';
+export * from './telegram/seguridad';
 export * from './telegram/servicio';
 export * from './chat/almacen';
 export * from './chat/guardia';

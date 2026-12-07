@@ -31,6 +31,8 @@ export class TelegramFalso {
   fallos: (Response | Error)[] = [];
   /** Si es true, `sendMessage` falla como una caída de red. */
   fallarEnvios = false;
+  /** P9b: si es true, `deleteMessage` responde que no se pudo borrar. */
+  fallarBorrado = false;
   /** G4: archivos que sirven `getFile` y la descarga (id → ruta y bytes). */
   readonly archivos = new Map<string, { ruta: string; bytes: Uint8Array; tamano?: number }>();
   /** Respuesta de `getMe`. */
@@ -66,6 +68,12 @@ export class TelegramFalso {
     }
     if (metodo === 'getMe') return Promise.resolve(this.getMe.clone());
     if (metodo === 'getUpdates') return this.sondeo(cuerpo, init.signal ?? null);
+    if (metodo === 'deleteMessage') {
+      if (this.fallarBorrado) {
+        return Promise.resolve(json({ ok: false, description: "message can't be deleted" }, 400));
+      }
+      return Promise.resolve(json({ ok: true, result: true }));
+    }
     if (metodo === 'sendMessage') {
       if (this.fallarEnvios) return Promise.reject(new Error('sin red'));
       return Promise.resolve(json({ ok: true, result: { message_id: this.mensajeId++ } }));
@@ -199,6 +207,21 @@ export class TelegramFalso {
           })),
         };
       });
+  }
+
+  /** P9b: los mensajes que el bot pidió borrar (chat e id). */
+  borrados(): { chat: number; mensaje: number }[] {
+    return this.llamadas
+      .filter((l) => l.metodo === 'deleteMessage')
+      .map((l) => ({
+        chat: l.cuerpo['chat_id'] as number,
+        mensaje: l.cuerpo['message_id'] as number,
+      }));
+  }
+
+  /** Id del último mensaje creado (el de `escribir`, por ejemplo). */
+  get ultimoMensaje(): number {
+    return this.mensajeId - 1;
   }
 
   /** Los `offset` pedidos por `getUpdates`. */
