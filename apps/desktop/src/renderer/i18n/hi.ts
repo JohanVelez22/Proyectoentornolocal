@@ -30,6 +30,7 @@ export const hi: TextosParciales = {
     depuracion: 'डिबगिंग',
     registros: 'लॉग',
     ajustes: 'सेटिंग्स',
+    telegram: 'Telegram',
     contraer: 'मेनू समेटें',
     expandir: 'मेनू फैलाएँ',
   },

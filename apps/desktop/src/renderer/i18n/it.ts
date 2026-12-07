@@ -30,6 +30,7 @@ export const it: TextosParciales = {
     depuracion: 'Debug',
     registros: 'Log',
     ajustes: 'Impostazioni',
+    telegram: 'Telegram',
     contraer: 'Comprimere menu',
     expandir: 'Espandere menu',
   },

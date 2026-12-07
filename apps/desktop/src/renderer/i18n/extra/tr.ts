@@ -4,6 +4,7 @@ import { terminalRemotaTr } from '../terminalRemota/tr';
 import { piezasTerminalTr } from '../piezasTerminal/tr';
 import { instalacionesTr } from '../instalaciones/tr';
 import { topologiaTr } from '../topologia/tr';
+import { telegramPantallaTr } from '../telegramPantalla/tr';
 
 const plural = (n: number, tekil: string, cogul: string): string =>
   `${n} ${n === 1 ? tekil : cogul}`;
@@ -215,6 +216,25 @@ export const trExtra: TextosParciales = {
       'voz.argumento_invalido': 'Ses ayarlarında geçersiz değer: {campo}.',
       'voz.ocupado': 'Bir dikte zaten yazıya dökülüyor: bitmesini bekleyin.',
       'telegram.archivo_grande': 'Telegram dosyası çok büyük.',
+      'telegram.pin_formato': 'PIN 6 ile 12 rakam arasında olmalıdır.',
+      'telegram.pin_incorrecto':
+        'PIN doğru değil. Kilitlenmeden önce {restantes} deneme hakkınız kaldı.',
+      'telegram.pin_bloqueado':
+        'Yanlış PIN’ler nedeniyle uzaktan işlemler kilitli. {minutos} dakika sonra yeniden deneyin veya PIN’i sıfırlayın.',
+      'telegram.pin_existe':
+        'Zaten bir PIN var. Değiştirmek için mevcut PIN ile “PIN’i değiştir”i kullanın.',
+      'telegram.sin_pin': 'Önce Güvenlik (PIN) bölümünde bir PIN oluşturun.',
+      'telegram.codigo_incorrecto': 'Kod doğru değil. {restantes} deneme hakkınız kaldı.',
+      'telegram.codigo_caducado':
+        'Kodun süresi doldu, kullanıldı veya deneme hakkı bitti. Yeni bir kod isteyin.',
+      'telegram.codigo_limite': 'Son bir saatte zaten 3 kod istendi. {minutos} dakika bekleyin.',
+      'telegram.codigo_requerido': 'Kurtarma e-postanıza gönderilen kodu yazın.',
+      'telegram.sin_correo': 'Bağlı bir kurtarma e-postası yok.',
+      'telegram.correo_envio': 'E-posta gönderilemedi. E-posta bölümünde sağlayıcıyı kontrol edin.',
+      'telegram.seguridad_no_guardada':
+        'Deneme diske kaydedilemedi: güvenlik için PIN denetlenmedi. Veri klasörünün alanını ve izinlerini kontrol edin.',
+      'telegram.autorizacion_requerida':
+        'Kurtarma e-postasını değiştirmek veya kaldırmak için mevcut PIN’inizi ya da o e-postaya gönderilen kodu yazın.',
       'chat.sin_confirmar': 'Devam etmeden önce eylemi iletişim kutusunda onaylayın.',
       'chat.documento_tipo': 'Bu dosya türü eklenemez: PDF, DOCX, XLSX, metin veya kod kullanın.',
       'chat.documento_grande': 'Belge çok büyük (en fazla {maximo}).',
@@ -1491,9 +1511,6 @@ export const trExtra: TextosParciales = {
       avisosTitulo: 'Telegram’a gönderilen bildirimler',
       avisosAyuda:
         'Çandakilerle aynı, yalnızca işaretlediklerinizi. Aynı türden dakikada en fazla bir, saatte 20; metinde asla yol veya anahtar olmaz.',
-      ordenesTitulo: 'Sohbet komutları',
-      ordenesTexto:
-        '/estado hizmetleri gösterir. /encender <hizmet> ve /apagar <hizmet> Evet/Hayır düğmeleriyle onay ister (60 sn sonra geçersiz olur ve yalnızca bir kez geçerlidir). /ayuda komutları listeler. Yönetici, silme, kurma, herkese açık tüneller veya serbest komut yoktur.',
       iaTitulo: 'Zen-Pas’a sorular',
       iaAyuda:
         'Sohbete yazdığınız serbest metne Zen-Pas aynı kurallar ve gizli bilgi korumasıyla yanıt verir.',
@@ -6644,6 +6661,7 @@ export const trExtra: TextosParciales = {
     },
   },
   topologia: topologiaTr,
+  telegramPantalla: telegramPantallaTr,
   github: githubTr.ui,
   primerosPasos: {
     titulo: 'İlk adımlar sihirbazı',

@@ -4,6 +4,7 @@ import { terminalRemotaPl } from '../terminalRemota/pl';
 import { piezasTerminalPl } from '../piezasTerminal/pl';
 import { instalacionesPl } from '../instalaciones/pl';
 import { topologiaPl } from '../topologia/pl';
+import { telegramPantallaPl } from '../telegramPantalla/pl';
 
 const pr = new Intl.PluralRules('pl');
 /** Plural con el número delante, según la regla del idioma (uno / pocos / muchos). */
@@ -230,6 +231,24 @@ export const plExtra: TextosParciales = {
       'voz.argumento_invalido': 'Nieprawidłowa wartość w ustawieniach głosu: {campo}.',
       'voz.ocupado': 'Trwa już przepisywanie dyktowania: poczekaj, aż się skończy.',
       'telegram.archivo_grande': 'Plik z Telegrama jest zbyt duży.',
+      'telegram.pin_formato': 'PIN musi mieć od 6 do 12 cyfr.',
+      'telegram.pin_incorrecto': 'PIN jest błędny. Do blokady zostało prób: {restantes}.',
+      'telegram.pin_bloqueado':
+        'Akcje zdalne są zablokowane z powodu błędnych PIN-ów. Spróbuj ponownie za {minutos} min lub zresetuj PIN.',
+      'telegram.pin_existe': 'PIN już istnieje. Aby go zmienić, użyj „Zmień PIN” z obecnym PIN-em.',
+      'telegram.sin_pin': 'Najpierw utwórz PIN w sekcji Bezpieczeństwo (PIN).',
+      'telegram.codigo_incorrecto': 'Kod jest błędny. Zostało prób: {restantes}.',
+      'telegram.codigo_caducado':
+        'Kod wygasł, został już użyty lub skończyły się próby. Poproś o nowy.',
+      'telegram.codigo_limite':
+        'W ostatniej godzinie poproszono już o 3 kody. Poczekaj {minutos} min.',
+      'telegram.codigo_requerido': 'Wpisz kod wysłany na Twój e-mail odzyskiwania.',
+      'telegram.sin_correo': 'Nie powiązano e-maila odzyskiwania.',
+      'telegram.correo_envio': 'Nie udało się wysłać e-maila. Sprawdź dostawcę w sekcji Poczta.',
+      'telegram.seguridad_no_guardada':
+        'Nie udało się zapisać próby na dysku: dla bezpieczeństwa PIN nie został sprawdzony. Sprawdź miejsce i uprawnienia folderu danych.',
+      'telegram.autorizacion_requerida':
+        'Aby zmienić lub usunąć e-mail odzyskiwania, wpisz obecny PIN albo kod wysłany na ten e-mail.',
       'chat.sin_confirmar':
         'Proszę potwierdzić akcję w oknie dialogowym, zanim przejdą Państwo dalej.',
       'chat.documento_tipo':
@@ -1546,9 +1565,6 @@ export const plExtra: TextosParciales = {
       avisosTitulo: 'Powiadomienia wysyłane do Telegrama',
       avisosAyuda:
         'Te same co przy dzwonku, tylko zaznaczone. Co najwyżej jedno na minutę tego samego typu i 20 na godzinę; tekst nigdy nie zawiera ścieżek ani kluczy.',
-      ordenesTitulo: 'Polecenia czatu',
-      ordenesTexto:
-        '/estado pokazuje usługi. /encender <usługa> i /apagar <usługa> proszą o potwierdzenie przyciskami Tak/Nie (wygasa po 60 s i działa tylko raz). /ayuda wypisuje polecenia. Nie ma administratora, usuwania, instalowania, publicznych tuneli ani dowolnych poleceń.',
       iaTitulo: 'Pytania do Zen-Pas',
       iaAyuda:
         'Na dowolny tekst w czacie odpowiada Zen-Pas, z tymi samymi regułami i ochroną sekretów.',
@@ -6789,6 +6805,7 @@ export const plExtra: TextosParciales = {
     },
   },
   topologia: topologiaPl,
+  telegramPantalla: telegramPantallaPl,
   github: githubPl.ui,
   primerosPasos: {
     titulo: 'Kreator pierwszych kroków',

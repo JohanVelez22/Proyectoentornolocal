@@ -14,6 +14,7 @@ import {
   Home as IconoInicio,
   Mail as IconoCorreo,
   Medkit as IconoDoctor,
+  PaperPlaneOutline as IconoTelegram,
   Server as IconoBases,
   Settings as IconoAjustes,
   Sparkles as IconoIa,
@@ -154,6 +155,7 @@ const ICONOS: Record<SeccionNav, Component> = {
   correo: IconoCorreo,
   ia: IconoIa,
   tuneles: IconoTuneles,
+  telegram: IconoTelegram,
   contenedores: IconoContenedores,
   herramientas: IconoHerramientas,
   depuracion: IconoDepuracion,
@@ -514,7 +516,15 @@ onBeforeUnmount(() => {
             <BotonMemoria />
             <BotonDisco />
             <CampanaAvisos @abrir="panelAvisos = true" />
-            <IndicadorTelegram @abrir="router.push(rutaConFoco('ajustes', 'telegram'))" />
+            <IndicadorTelegram
+              @abrir="
+                router.push({
+                  name: 'telegram',
+                  params: { pestana: 'conexion' },
+                  query: { foco: 'telegram' },
+                })
+              "
+            />
             <!-- Tema Sistema / Claro / Oscuro (G2b). La Ayuda vive en el pie de la barra lateral (con
                  texto) y en F1: la cabecera ya no repite su icono. -->
             <SelectorTema compacto />

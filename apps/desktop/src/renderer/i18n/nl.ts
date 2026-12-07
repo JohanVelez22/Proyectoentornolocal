@@ -31,6 +31,7 @@ export const nl: TextosParciales = {
     depuracion: 'Foutopsporing',
     registros: 'Logboeken',
     ajustes: 'Instellingen',
+    telegram: 'Telegram',
     contraer: 'Menu inklappen',
     expandir: 'Menu uitklappen',
   },

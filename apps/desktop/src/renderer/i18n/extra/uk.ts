@@ -4,6 +4,7 @@ import { terminalRemotaUk } from '../terminalRemota/uk';
 import { piezasTerminalUk } from '../piezasTerminal/uk';
 import { instalacionesUk } from '../instalaciones/uk';
 import { topologiaUk } from '../topologia/uk';
+import { telegramPantallaUk } from '../telegramPantalla/uk';
 
 const pr = new Intl.PluralRules('uk');
 /** Plural con el número delante, según la regla del idioma (uno / pocos / muchos). */
@@ -225,6 +226,24 @@ export const ukExtra: TextosParciales = {
       'voz.argumento_invalido': 'Неприпустиме значення в налаштуваннях голосу: {campo}.',
       'voz.ocupado': 'Диктування вже розпізнається: дочекайтеся завершення.',
       'telegram.archivo_grande': 'Файл із Telegram завеликий.',
+      'telegram.pin_formato': 'PIN має містити від 6 до 12 цифр.',
+      'telegram.pin_incorrecto': 'Неправильний PIN. До блокування залишилося спроб: {restantes}.',
+      'telegram.pin_bloqueado':
+        'Віддалені дії заблоковано через неправильні PIN. Спробуйте за {minutos} хв або скиньте PIN.',
+      'telegram.pin_existe':
+        'PIN уже є. Щоб змінити його, скористайтеся «Змінити PIN» із поточним.',
+      'telegram.sin_pin': 'Спершу створіть PIN у розділі «Безпека (PIN)».',
+      'telegram.codigo_incorrecto': 'Неправильний код. Залишилося спроб: {restantes}.',
+      'telegram.codigo_caducado':
+        'Строк дії коду минув, його вже використано або спроби вичерпано. Запросіть новий.',
+      'telegram.codigo_limite': 'За останню годину вже запитано 3 коди. Зачекайте {minutos} хв.',
+      'telegram.codigo_requerido': 'Введіть код, надісланий на резервну пошту.',
+      'telegram.sin_correo': 'Резервну пошту не прив’язано.',
+      'telegram.correo_envio': 'Не вдалося надіслати лист. Перевірте провайдера в розділі «Пошта».',
+      'telegram.seguridad_no_guardada':
+        'Не вдалося зберегти спробу на диск: з міркувань безпеки PIN не перевірявся. Перевірте місце й дозволи теки даних.',
+      'telegram.autorizacion_requerida':
+        'Щоб змінити або видалити резервну пошту, введіть поточний PIN або код, надісланий на цю пошту.',
       'chat.sin_confirmar': 'Підтвердьте дію у діалозі, перш ніж продовжити.',
       'chat.documento_tipo':
         'Такий тип файлу не можна додати: використовуйте PDF, DOCX, XLSX, текст або код.',
@@ -1523,9 +1542,6 @@ export const ukExtra: TextosParciales = {
       avisosTitulo: 'Сповіщення, що надсилаються в Telegram',
       avisosAyuda:
         'Ті самі, що й у дзвіночку, лише позначені. Не частіше одного на хвилину одного типу й 20 на годину; у тексті ніколи немає шляхів чи ключів.',
-      ordenesTitulo: 'Команди чату',
-      ordenesTexto:
-        '/estado показує служби. /encender <служба> і /apagar <служба> запитують підтвердження кнопками Так/Ні (діє 60 с і лише один раз). /ayuda перелічує команди. Жодних прав адміністратора, видалення, встановлення, публічних тунелів чи довільних команд.',
       iaTitulo: 'Запитання до Zen-Pas',
       iaAyuda:
         'На довільний текст у чаті відповідає Zen-Pas — з тими самими правилами й захистом секретів.',
@@ -6745,6 +6761,7 @@ export const ukExtra: TextosParciales = {
     },
   },
   topologia: topologiaUk,
+  telegramPantalla: telegramPantallaUk,
   github: githubUk.ui,
   primerosPasos: {
     titulo: 'Майстер перших кроків',

@@ -1058,6 +1058,34 @@ async function limpiarRespaldosIa(n: NucleoIpc, s: Contexto, id: string): Promis
   return conClaveIa(s, id, async (k) => (await n.ia.limpiarRespaldosDeClave(k)).sitios);
 }
 
+/** P9b: texto acotado de un argumento de Telegram (sin su valor en el error: puede ser un PIN). */
+function argTelegram(v: unknown, min: number, max: number, campo: string): string {
+  try {
+    return textoAcotado(v, min, max, campo);
+  } catch {
+    throw new ErrorWolf('telegram.argumento_invalido', `Argumento no válido: ${campo}`, { campo });
+  }
+}
+
+/** M1: `null` o `{ pin?, codigo? }` acotados (el PIN no vuelve en ningún error). */
+function autorizacionCorreo(v: unknown): { pin?: string; codigo?: string } {
+  if (v === null || v === undefined) return {};
+  const o = objetoPlano<Record<string, unknown>>(v, 'autorizacion');
+  if (Object.keys(o).some((k) => k !== 'pin' && k !== 'codigo')) {
+    throw new ErrorWolf('telegram.argumento_invalido', 'Argumento no válido: autorizacion', {
+      campo: 'autorizacion',
+    });
+  }
+  return {
+    ...(o['pin'] === undefined || o['pin'] === ''
+      ? {}
+      : { pin: argTelegram(o['pin'], 1, 32, 'pin') }),
+    ...(o['codigo'] === undefined || o['codigo'] === ''
+      ? {}
+      : { codigo: argTelegram(o['codigo'], 1, 16, 'codigo') }),
+  };
+}
+
 /** Proveedores con lo único que el renderer ve de su clave: `{configurada, final}`. */
 async function proveedoresPublicos(n: NucleoIpc, s: Contexto): Promise<ProveedorIaPublico[]> {
   const lista = await n.ia.proveedores();
@@ -4075,7 +4103,7 @@ const TABLA: Record<RutaIpc, Manejador> = {
   'telegram.configurar': async (n, s, cambios) => {
     const o = objetoPlano<Record<string, unknown>>(cambios, 'telegram');
     for (const k of Object.keys(o)) {
-      if (k !== 'avisos' && k !== 'proveedorIa' && k !== 'nubeAceptada') {
+      if (k !== 'avisos' && k !== 'proveedorIa' && k !== 'modeloLocal' && k !== 'nubeAceptada') {
         throw new Error('Argumento no válido: telegram');
       }
     }
@@ -4089,6 +4117,19 @@ const TABLA: Record<RutaIpc, Manejador> = {
         c.proveedorIa = id;
       }
     }
+    if (o['modeloLocal'] !== undefined) {
+      if (o['modeloLocal'] === null) c.modeloLocal = null;
+      else {
+        const m = objetoPlano<Record<string, unknown>>(o['modeloLocal'], 'modelo');
+        if (Object.keys(m).some((k) => k !== 'motor' && k !== 'modelo')) {
+          throw new Error('Argumento no válido: modelo');
+        }
+        if (m['motor'] !== 'ollama' && m['motor'] !== 'lmstudio') {
+          throw new Error('Argumento no válido: modelo');
+        }
+        c.modeloLocal = { motor: m['motor'], modelo: textoAcotado(m['modelo'], 1, 128, 'modelo') };
+      }
+    }
     if (o['nubeAceptada'] !== undefined) c.nubeAceptada = booleano(o['nubeAceptada'], 'nube');
     await s.telegram().configurar(c);
   },
@@ -4096,6 +4137,95 @@ const TABLA: Record<RutaIpc, Manejador> = {
   'telegram.borrarRegistro': (_n, s) => {
     s.telegram().borrarRegistro();
   },
+  // P9a: eventos con id (sin tokens ni secretos); el CSV neutraliza las fórmulas en el núcleo.
+  'telegram.eventos': (_n, s) => s.telegram().eventos(),
+  'telegram.borrarEventos': (_n, s) => {
+    s.telegram().borrarEventos();
+  },
+  'telegram.exportarEventos': async (_n, s) => {
+    const csv = s.telegram().eventosCsv();
+    const ruta = await s.guardarArchivo('telegram-eventos.csv', ['csv']);
+    if (!ruta) return { guardado: false };
+    const anadida = !ruta.toLowerCase().endsWith('.csv');
+    const destino = anadida ? `${ruta}.csv` : ruta;
+    // El diálogo ya preguntó por pisar `ruta`; si se le añadió la extensión, nadie confirmó el otro.
+    if (anadida && existsSync(destino)) {
+      throw new ErrorWolf('ia.uso_destino_existe', 'Ya existe un archivo con ese nombre.');
+    }
+    await escribirDiagrama(destino, Buffer.from(csv, 'utf8'));
+    return { guardado: true };
+  },
+  // P9b: PIN, acciones remotas y correo de recuperación. Todo SOLO desde la app: Telegram nunca
+  // crea, cambia ni restablece el PIN. El núcleo valida el formato, el PIN actual, los códigos y
+  // `confirmado === true`; aquí se acotan los argumentos y el PIN no vuelve en ningún error.
+  'telegram.crearPin': (_n, s, pin) => {
+    const p = argTelegram(pin, 1, 32, 'pin');
+    return sinClave(p, () => s.telegram().crearPin(p));
+  },
+  'telegram.cambiarPin': (_n, s, actual, nuevo) => {
+    const a = argTelegram(actual, 1, 32, 'pin');
+    const b = argTelegram(nuevo, 1, 32, 'pin');
+    return sinClave(a, () => sinClave(b, () => s.telegram().cambiarPin(a, b)));
+  },
+  'telegram.quitarPin': (_n, s, actual) => {
+    const a = argTelegram(actual, 1, 32, 'pin');
+    return sinClave(a, () => s.telegram().quitarPin(a));
+  },
+  'telegram.restablecerPin': (_n, s, datos, confirmado) => {
+    const o = objetoPlano<Record<string, unknown>>(datos, 'pin');
+    if (Object.keys(o).some((k) => k !== 'nuevo' && k !== 'codigo')) {
+      throw new ErrorWolf('telegram.argumento_invalido', 'Argumento no válido: pin', {
+        campo: 'pin',
+      });
+    }
+    const nuevo = argTelegram(o['nuevo'], 1, 32, 'pin');
+    const codigo =
+      o['codigo'] === undefined ? undefined : argTelegram(o['codigo'], 1, 16, 'codigo');
+    return sinClave(nuevo, () =>
+      s.telegram().restablecerPin({ nuevo, ...(codigo ? { codigo } : {}), confirmado }),
+    );
+  },
+  'telegram.configurarAcciones': (_n, s, cambios) =>
+    s.telegram().configurarAcciones(objetoPlano<Record<string, unknown>>(cambios, 'acciones')),
+  'telegram.solicitarVinculoCorreo': async (
+    n,
+    s,
+    direccion,
+    proveedor,
+    autorizacion,
+    confirmado,
+  ) => {
+    const dir = argTelegram(direccion, 3, 254, 'correo');
+    const prov = argTelegram(proveedor, 1, 40, 'proveedor');
+    // El proveedor debe existir en Correo y tener su clave (cifrada) guardada.
+    await n.smtp.proveedor(prov);
+    if (!s.secretos.hay(`smtp:${prov}`)) {
+      throw new ErrorWolf('correo.sin_clave', 'El proveedor no tiene una clave guardada.');
+    }
+    const aut = autorizacionCorreo(autorizacion);
+    await sinClave(aut.pin ?? '', () =>
+      s.telegram().solicitarVinculoCorreo({
+        direccion: dir,
+        proveedor: prov,
+        confirmado,
+        ...(aut.pin || aut.codigo ? { autorizacion: aut } : {}),
+      }),
+    );
+  },
+  'telegram.confirmarVinculoCorreo': (_n, s, codigo) =>
+    s.telegram().confirmarVinculoCorreo(argTelegram(codigo, 1, 16, 'codigo')),
+  // M1: quitar o cambiar un correo ya vinculado exige el PIN actual o un código a ese correo.
+  'telegram.quitarCorreo': (_n, s, autorizacion, confirmado) => {
+    const aut = autorizacionCorreo(autorizacion);
+    return sinClave(aut.pin ?? '', () =>
+      s.telegram().quitarCorreo({
+        confirmado,
+        ...(aut.pin || aut.codigo ? { autorizacion: aut } : {}),
+      }),
+    );
+  },
+  'telegram.solicitarCodigoCorreoActual': (_n, s) => s.telegram().solicitarCodigoCorreoActual(),
+  'telegram.solicitarRestablecer': (_n, s) => s.telegram().solicitarRestablecer(),
 
   // ---- Doctor y confianza de la CA ----
   'doctor.revisar': (n, _s, ids) => n.doctor.revisar(idsRevision(ids)),

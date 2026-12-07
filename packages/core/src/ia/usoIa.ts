@@ -595,7 +595,8 @@ export function resumirUso(
  */
 export function celdaCsv(v: string | number | boolean): string {
   if (typeof v !== 'string') return String(v);
-  const s = /^[=+\-@\t\r]/.test(v) ? `'${v}` : v;
+  // También con espacios delante, un salto de línea o las variantes de ancho completo (＝＋－＠).
+  const s = /^\s*[=+\-@＝＋－＠]|^[\t\r\n]/.test(v) ? `'${v}` : v;
   return `"${s.replace(/"/g, '""')}"`;
 }
 

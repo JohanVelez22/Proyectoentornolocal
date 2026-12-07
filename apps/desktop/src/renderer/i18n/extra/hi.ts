@@ -4,6 +4,7 @@ import { terminalRemotaHi } from '../terminalRemota/hi';
 import { piezasTerminalHi } from '../piezasTerminal/hi';
 import { instalacionesHi } from '../instalaciones/hi';
 import { topologiaHi } from '../topologia/hi';
+import { telegramPantallaHi } from '../telegramPantalla/hi';
 
 const plural = (n: number, ek: string, anek: string): string => `${n} ${n === 1 ? ek : anek}`;
 
@@ -200,6 +201,23 @@ export const hiExtra: TextosParciales = {
       'voz.argumento_invalido': 'आवाज़ सेटिंग में अमान्य मान: {campo}।',
       'voz.ocupado': 'एक बोला गया अंश पहले से लिखित रूप में बदला जा रहा है: उसके पूरा होने तक प्रतीक्षा करें।',
       'telegram.archivo_grande': 'Telegram की फ़ाइल बहुत बड़ी है।',
+      'telegram.pin_formato': 'PIN में 6 से 12 अंक होने चाहिए।',
+      'telegram.pin_incorrecto': 'PIN सही नहीं है। लॉक से पहले {restantes} प्रयास बचे हैं।',
+      'telegram.pin_bloqueado':
+        'गलत PIN के कारण रिमोट कार्रवाइयाँ लॉक हैं। {minutos} मिनट बाद फिर कोशिश करें या PIN रीसेट करें।',
+      'telegram.pin_existe': 'PIN पहले से है। उसे बदलने के लिए मौजूदा PIN के साथ “PIN बदलें” इस्तेमाल करें।',
+      'telegram.sin_pin': 'पहले सुरक्षा (PIN) में PIN बनाएँ।',
+      'telegram.codigo_incorrecto': 'कोड सही नहीं है। {restantes} प्रयास बचे हैं।',
+      'telegram.codigo_caducado':
+        'कोड की समय-सीमा खत्म हो गई, वह इस्तेमाल हो चुका या प्रयास खत्म हो गए। नया कोड माँगें।',
+      'telegram.codigo_limite': 'पिछले घंटे में 3 कोड पहले ही माँगे जा चुके हैं। {minutos} मिनट रुकें।',
+      'telegram.codigo_requerido': 'अपने रिकवरी ईमेल पर भेजा गया कोड लिखें।',
+      'telegram.sin_correo': 'कोई रिकवरी ईमेल जुड़ा नहीं है।',
+      'telegram.correo_envio': 'ईमेल नहीं भेजा जा सका। ईमेल अनुभाग में प्रदाता जाँचें।',
+      'telegram.seguridad_no_guardada':
+        'प्रयास डिस्क पर सहेजा नहीं जा सका: सुरक्षा के लिए PIN की जाँच नहीं की गई। डेटा फ़ोल्डर की जगह और अनुमतियाँ जाँचें।',
+      'telegram.autorizacion_requerida':
+        'रिकवरी ईमेल बदलने या हटाने के लिए अपना मौजूदा PIN या उस ईमेल पर भेजा गया कोड लिखें।',
       'chat.sin_confirmar': 'आगे बढ़ने से पहले संवाद में कार्रवाई की पुष्टि करें।',
       'chat.documento_tipo':
         'इस प्रकार की फ़ाइल संलग्न नहीं की जा सकती: PDF, DOCX, XLSX, टेक्स्ट या कोड का उपयोग करें।',
@@ -1413,9 +1431,6 @@ export const hiExtra: TextosParciales = {
       avisosTitulo: 'Telegram को भेजी जाने वाली सूचनाएँ',
       avisosAyuda:
         'घंटी जैसी ही सूचनाएँ, केवल जिन्हें आप चुनें। एक ही प्रकार की प्रति मिनट अधिकतम एक और प्रति घंटे 20; पाठ में कभी पथ या कुंजियाँ नहीं होतीं।',
-      ordenesTitulo: 'चैट कमांड',
-      ordenesTexto:
-        '/estado सेवाएँ दिखाता है। /encender <सेवा> और /apagar <सेवा> हाँ/नहीं बटनों से पुष्टि माँगते हैं (60 सेकंड में समाप्त और केवल एक बार मान्य)। /ayuda कमांड सूचीबद्ध करता है। व्यवस्थापक, मिटाना, इंस्टॉल, सार्वजनिक टनल या मनमाने कमांड कुछ नहीं हैं।',
       iaTitulo: 'Zen-Pas से प्रश्न',
       iaAyuda: 'चैट में लिखे गए सामान्य पाठ का उत्तर Zen-Pas देता है, उन्हीं नियमों और गोपनीयता सुरक्षा के साथ।',
       iaModelo: 'उत्तर देने का मॉडल',
@@ -6408,6 +6423,7 @@ export const hiExtra: TextosParciales = {
     },
   },
   topologia: topologiaHi,
+  telegramPantalla: telegramPantallaHi,
   github: githubHi.ui,
   primerosPasos: {
     titulo: 'पहले कदम सहायक',

@@ -30,6 +30,7 @@ export const zh: TextosParciales = {
     depuracion: '调试',
     registros: '日志',
     ajustes: '设置',
+    telegram: 'Telegram',
     contraer: '收起菜单',
     expandir: '展开菜单',
   },

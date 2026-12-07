@@ -30,6 +30,7 @@ export const id: TextosParciales = {
     depuracion: 'Debugging',
     registros: 'Log',
     ajustes: 'Pengaturan',
+    telegram: 'Telegram',
     contraer: 'Ciutkan menu',
     expandir: 'Luaskan menu',
   },

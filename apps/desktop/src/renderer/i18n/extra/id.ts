@@ -4,6 +4,7 @@ import { terminalRemotaId } from '../terminalRemota/id';
 import { piezasTerminalId } from '../piezasTerminal/id';
 import { instalacionesId } from '../instalaciones/id';
 import { topologiaId } from '../topologia/id';
+import { telegramPantallaId } from '../telegramPantalla/id';
 
 const plural = (n: number, texto: string): string => `${n} ${texto}`;
 
@@ -222,6 +223,25 @@ export const idExtra: TextosParciales = {
       'voz.argumento_invalido': 'Nilai tidak valid di pengaturan suara: {campo}.',
       'voz.ocupado': 'Sebuah dikte sedang ditranskripsikan: tunggu hingga selesai.',
       'telegram.archivo_grande': 'Berkas Telegram terlalu besar.',
+      'telegram.pin_formato': 'PIN harus terdiri dari 6 sampai 12 digit.',
+      'telegram.pin_incorrecto': 'PIN tidak benar. Tersisa {restantes} percobaan sebelum dikunci.',
+      'telegram.pin_bloqueado':
+        'Tindakan jarak jauh dikunci karena PIN salah. Coba lagi dalam {minutos} menit atau reset PIN.',
+      'telegram.pin_existe':
+        'Sudah ada PIN. Untuk mengubahnya, gunakan “Ubah PIN” dengan PIN saat ini.',
+      'telegram.sin_pin': 'Buat dulu PIN di Keamanan (PIN).',
+      'telegram.codigo_incorrecto': 'Kode tidak benar. Tersisa {restantes} percobaan.',
+      'telegram.codigo_caducado':
+        'Kode kedaluwarsa, sudah dipakai, atau kehabisan percobaan. Minta kode baru.',
+      'telegram.codigo_limite':
+        'Sudah ada 3 kode diminta dalam satu jam terakhir. Tunggu {minutos} menit.',
+      'telegram.codigo_requerido': 'Ketik kode yang dikirim ke email pemulihan Anda.',
+      'telegram.sin_correo': 'Belum ada email pemulihan yang ditautkan.',
+      'telegram.correo_envio': 'Email tidak bisa dikirim. Periksa penyedia di Email.',
+      'telegram.seguridad_no_guardada':
+        'Percobaan tidak bisa disimpan ke disk: demi keamanan, PIN tidak diperiksa. Periksa ruang dan izin folder data.',
+      'telegram.autorizacion_requerida':
+        'Untuk mengubah atau menghapus email pemulihan, ketik PIN saat ini atau kode yang dikirim ke email itu.',
       'chat.sin_confirmar': 'Konfirmasikan tindakan di dialog sebelum melanjutkan.',
       'chat.documento_tipo':
         'Jenis berkas itu tidak dapat dilampirkan: gunakan PDF, DOCX, XLSX, teks, atau kode.',
@@ -1495,9 +1515,6 @@ export const idExtra: TextosParciales = {
       avisosTitulo: 'Pemberitahuan yang dikirim ke Telegram',
       avisosAyuda:
         'Sama seperti lonceng, hanya yang Anda centang. Maksimal satu per menit untuk jenis yang sama dan 20 per jam; teks tidak pernah memuat jalur atau kunci.',
-      ordenesTitulo: 'Perintah obrolan',
-      ordenesTexto:
-        '/estado menampilkan layanan. /encender <layanan> dan /apagar <layanan> meminta konfirmasi dengan tombol Ya/Tidak (kedaluwarsa dalam 60 dtk dan hanya berlaku sekali). /ayuda mencantumkan perintah. Tidak ada administrator, hapus, instal, terowongan publik, atau perintah bebas.',
       iaTitulo: 'Pertanyaan ke Zen-Pas',
       iaAyuda:
         'Teks bebas yang Anda tulis di obrolan dijawab Zen-Pas, dengan aturan dan penjaga rahasia yang sama.',
@@ -6676,6 +6693,7 @@ export const idExtra: TextosParciales = {
     },
   },
   topologia: topologiaId,
+  telegramPantalla: telegramPantallaId,
   github: githubId.ui,
   primerosPasos: {
     titulo: 'Asisten langkah pertama',

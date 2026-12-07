@@ -139,6 +139,9 @@ export function etiquetaFuente(
       return tr.fuentes.laravel(nombreSitio);
     case 'ci3':
       return tr.fuentes.ci3(nombreSitio);
+    case 'telegram':
+      // Nombre propio: no se traduce.
+      return 'Telegram';
     case 'proyecto': {
       // id del supervisor: proy-<sitio>-<proceso>.
       const procesoId = f.sitioId ? f.id.slice(`proy-${f.sitioId}-`.length) : f.id;
@@ -166,6 +169,7 @@ const ORDEN_GRUPOS = [
   'ci3',
   'proyecto',
   'tunel',
+  'telegram',
 ] as const;
 
 /** Opciones agrupadas para el selector de fuentes (grupos vacíos fuera). */
@@ -176,7 +180,7 @@ export function agruparFuentes(
   return ORDEN_GRUPOS.map((g) => ({
     type: 'group' as const,
     key: g,
-    label: tr.grupos[g],
+    label: g === 'telegram' ? 'Telegram' : tr.grupos[g],
     children: fuentes
       .filter((f) => f.grupo === g)
       .map((f) => ({ value: f.id, label: etiquetaFuente(f, sitioPorId) }))

@@ -4,6 +4,7 @@ import { terminalRemotaJa } from '../terminalRemota/ja';
 import { piezasTerminalJa } from '../piezasTerminal/ja';
 import { instalacionesJa } from '../instalaciones/ja';
 import { topologiaJa } from '../topologia/ja';
+import { telegramPantallaJa } from '../telegramPantalla/ja';
 
 /**
  * Claves añadidas después de la traducción inicial (D47 en adelante), en este idioma. Se fusionan
@@ -219,6 +220,26 @@ export const jaExtra: TextosParciales = {
       'voz.argumento_invalido': '音声の設定に無効な値があります: {campo}。',
       'voz.ocupado': '別の音声入力を文字起こし中です。終わるまでお待ちください。',
       'telegram.archivo_grande': 'Telegram のファイルが大きすぎます。',
+      'telegram.pin_formato': 'PIN は 6〜12 桁の数字にしてください。',
+      'telegram.pin_incorrecto': 'PIN が正しくありません。ロックまであと {restantes} 回です。',
+      'telegram.pin_bloqueado':
+        'PIN の誤りによりリモート操作がロックされています。{minutos} 分後に再試行するか、PIN をリセットしてください。',
+      'telegram.pin_existe':
+        'PIN はすでにあります。変更するには現在の PIN で「PIN を変更」を使ってください。',
+      'telegram.sin_pin': 'まずセキュリティ（PIN）で PIN を作成してください。',
+      'telegram.codigo_incorrecto': 'コードが正しくありません。あと {restantes} 回です。',
+      'telegram.codigo_caducado':
+        'コードの期限切れ、使用済み、または試行回数の上限です。新しいコードを要求してください。',
+      'telegram.codigo_limite':
+        '直近 1 時間にすでに 3 件のコードを要求しました。{minutos} 分お待ちください。',
+      'telegram.codigo_requerido': '復旧用メールに送られたコードを入力してください。',
+      'telegram.sin_correo': '復旧用メールが登録されていません。',
+      'telegram.correo_envio':
+        'メールを送信できませんでした。「メール」でプロバイダーを確認してください。',
+      'telegram.seguridad_no_guardada':
+        '試行をディスクに保存できませんでした。安全のため PIN は確認していません。データフォルダーの空き容量と権限を確認してください。',
+      'telegram.autorizacion_requerida':
+        '復旧用メールを変更または削除するには、現在の PIN か、そのメールに送られたコードを入力してください。',
       'chat.sin_confirmar': '続行する前に、ダイアログで操作を確認してください。',
       'chat.documento_tipo':
         'この種類のファイルは添付できません。PDF、DOCX、XLSX、テキスト、またはコードを使用してください。',
@@ -1526,9 +1547,6 @@ export const jaExtra: TextosParciales = {
       avisosTitulo: 'Telegram に送る通知',
       avisosAyuda:
         'ベルと同じ通知のうち、チェックしたものだけです。同じ種類は1分に1件、全体で1時間に20件まで。本文にパスやキーは含まれません。',
-      ordenesTitulo: 'チャットのコマンド',
-      ordenesTexto:
-        '/estado はサービスを表示します。/encender <サービス> と /apagar <サービス> は「はい/いいえ」ボタンで確認します（60秒で失効し、1回のみ有効）。/ayuda はコマンド一覧です。管理者権限、削除、インストール、公開トンネル、自由なコマンドはありません。',
       iaTitulo: 'Zen-Pas への質問',
       iaAyuda:
         'チャットに書いた自由な文章には Zen-Pas が答えます。ルールとシークレット保護は同じです。',
@@ -6705,6 +6723,7 @@ export const jaExtra: TextosParciales = {
     },
   },
   topologia: topologiaJa,
+  telegramPantalla: telegramPantallaJa,
   github: githubJa.ui,
   primerosPasos: {
     titulo: 'はじめてのセットアップ',

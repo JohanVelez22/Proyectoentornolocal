@@ -4,6 +4,7 @@ import { terminalRemotaRu } from '../terminalRemota/ru';
 import { piezasTerminalRu } from '../piezasTerminal/ru';
 import { instalacionesRu } from '../instalaciones/ru';
 import { topologiaRu } from '../topologia/ru';
+import { telegramPantallaRu } from '../telegramPantalla/ru';
 
 const pr = new Intl.PluralRules('ru');
 /** Plural con el número delante, según la regla del idioma (uno / pocos / muchos). */
@@ -226,6 +227,25 @@ export const ruExtra: TextosParciales = {
       'voz.argumento_invalido': 'Недопустимое значение в настройках голоса: {campo}.',
       'voz.ocupado': 'Диктовка уже распознаётся: дождитесь окончания.',
       'telegram.archivo_grande': 'Файл из Telegram слишком большой.',
+      'telegram.pin_formato': 'PIN должен содержать от 6 до 12 цифр.',
+      'telegram.pin_incorrecto': 'Неверный PIN. До блокировки осталось попыток: {restantes}.',
+      'telegram.pin_bloqueado':
+        'Удалённые действия заблокированы из-за неверных PIN. Повторите через {minutos} мин или сбросьте PIN.',
+      'telegram.pin_existe':
+        'PIN уже есть. Чтобы изменить его, используйте «Изменить PIN» с текущим.',
+      'telegram.sin_pin': 'Сначала создайте PIN в разделе «Безопасность (PIN)».',
+      'telegram.codigo_incorrecto': 'Неверный код. Осталось попыток: {restantes}.',
+      'telegram.codigo_caducado':
+        'Срок кода истёк, он уже использован или попытки закончились. Запросите новый.',
+      'telegram.codigo_limite': 'За последний час уже запрошено 3 кода. Подождите {minutos} мин.',
+      'telegram.codigo_requerido': 'Введите код, отправленный на резервную почту.',
+      'telegram.sin_correo': 'Резервная почта не привязана.',
+      'telegram.correo_envio':
+        'Не удалось отправить письмо. Проверьте провайдера в разделе «Почта».',
+      'telegram.seguridad_no_guardada':
+        'Не удалось сохранить попытку на диск: в целях безопасности PIN не проверялся. Проверьте место и права папки данных.',
+      'telegram.autorizacion_requerida':
+        'Чтобы изменить или удалить резервную почту, введите текущий PIN или код, отправленный на эту почту.',
       'chat.sin_confirmar': 'Подтвердите действие в диалоговом окне, прежде чем продолжить.',
       'chat.documento_tipo':
         'Такой тип файла нельзя прикрепить: используйте PDF, DOCX, XLSX, текст или код.',
@@ -1523,9 +1543,6 @@ export const ruExtra: TextosParciales = {
       avisosTitulo: 'Уведомления, отправляемые в Telegram',
       avisosAyuda:
         'Те же, что и в колокольчике, только отмеченные. Не чаще одного в минуту одного типа и 20 в час; в тексте никогда нет путей и ключей.',
-      ordenesTitulo: 'Команды чата',
-      ordenesTexto:
-        '/estado показывает службы. /encender <служба> и /apagar <служба> запрашивают подтверждение кнопками Да/Нет (действует 60 с и только один раз). /ayuda перечисляет команды. Никаких прав администратора, удаления, установки, публичных туннелей и произвольных команд.',
       iaTitulo: 'Вопросы Zen-Pas',
       iaAyuda:
         'На свободный текст в чате отвечает Zen-Pas — с теми же правилами и той же защитой секретов.',
@@ -6743,6 +6760,7 @@ export const ruExtra: TextosParciales = {
     },
   },
   topologia: topologiaRu,
+  telegramPantalla: telegramPantallaRu,
   github: githubRu.ui,
   primerosPasos: {
     titulo: 'Мастер первых шагов',

@@ -20,6 +20,8 @@ export const useTelegram = defineStore('telegram', () => {
     if (!e || !e.token.configurada) return 'sin_configurar';
     return e.conexion;
   });
+  /** P9b: hasta cuándo están bloqueadas las acciones remotas (ISO), o null. */
+  const bloqueadoHasta = computed(() => estado.value?.seguridad?.bloqueadoHasta ?? null);
 
   async function cargar(): Promise<void> {
     estado.value = await api().telegram.estado();
@@ -39,5 +41,5 @@ export const useTelegram = defineStore('telegram', () => {
     baja = null;
   }
 
-  return { estado, indicador, cargar, iniciar, detener };
+  return { estado, indicador, bloqueadoHasta, cargar, iniciar, detener };
 });

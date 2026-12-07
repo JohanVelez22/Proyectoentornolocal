@@ -18,6 +18,17 @@ export const PESTANAS_IA = [
 ] as const;
 export type PestanaIa = (typeof PESTANAS_IA)[number];
 
+/** Pestañas de la pantalla Telegram (la ruta `/telegram/:pestana?`). */
+export const PESTANAS_TELEGRAM = [
+  'conexion',
+  'conversacion',
+  'modelo',
+  'eventos',
+  'comandos',
+  'seguridad',
+] as const;
+export type PestanaTelegram = (typeof PESTANAS_TELEGRAM)[number];
+
 export interface PantallaRuta {
   path: string;
   name: string;
@@ -41,6 +52,12 @@ export const PANTALLAS: readonly PantallaRuta[] = [
   // IA con cuatro pestañas: Agentes, Conectar asistentes, Nube y Modelos locales (sin pestaña, la primera).
   { path: `/ia/:pestana(${PESTANAS_IA.join('|')})?`, name: 'ia', seccion: 'ia' },
   { path: '/tuneles', name: 'tuneles', seccion: 'tuneles' },
+  // Telegram (P9a): conexión, conversación, modelo y eventos del bot; sin pestaña, la primera.
+  {
+    path: `/telegram/:pestana(${PESTANAS_TELEGRAM.join('|')})?`,
+    name: 'telegram',
+    seccion: 'telegram',
+  },
   // Oculta en la barra lateral salvo con «Mostrar secciones avanzadas»; la ruta y la paleta siguen.
   { path: '/contenedores', name: 'contenedores', seccion: 'contenedores' },
   { path: '/herramientas', name: 'herramientas', seccion: 'herramientas' },

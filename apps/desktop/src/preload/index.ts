@@ -562,6 +562,21 @@ const api: ApiEntorno = {
     configurar: (cambios) => invocar('telegram.configurar', cambios),
     registro: () => invocar('telegram.registro'),
     borrarRegistro: () => invocar('telegram.borrarRegistro'),
+    eventos: () => invocar('telegram.eventos'),
+    borrarEventos: () => invocar('telegram.borrarEventos'),
+    exportarEventos: () => invocar('telegram.exportarEventos'),
+    crearPin: (pin) => invocar('telegram.crearPin', pin),
+    cambiarPin: (actual, nuevo) => invocar('telegram.cambiarPin', actual, nuevo),
+    quitarPin: (actual) => invocar('telegram.quitarPin', actual),
+    restablecerPin: (datos, confirmado) => invocar('telegram.restablecerPin', datos, confirmado),
+    configurarAcciones: (cambios) => invocar('telegram.configurarAcciones', cambios),
+    solicitarVinculoCorreo: (direccion, proveedor, autorizacion, confirmado) =>
+      invocar('telegram.solicitarVinculoCorreo', direccion, proveedor, autorizacion, confirmado),
+    confirmarVinculoCorreo: (codigo) => invocar('telegram.confirmarVinculoCorreo', codigo),
+    quitarCorreo: (autorizacion, confirmado) =>
+      invocar('telegram.quitarCorreo', autorizacion, confirmado),
+    solicitarCodigoCorreoActual: () => invocar('telegram.solicitarCodigoCorreoActual'),
+    solicitarRestablecer: () => invocar('telegram.solicitarRestablecer'),
   },
   doctor: {
     revisar: (ids) => invocar('doctor.revisar', ids),

@@ -9,7 +9,8 @@ import { useTelegram } from '../src/renderer/stores/telegram';
 
 const RENDERER = join(__dirname, '..', 'src', 'renderer');
 const leer = (...r: string[]): string => readFileSync(join(RENDERER, ...r), 'utf8');
-const TARJETA = leer('componentes', 'SeccionTelegram.vue');
+const TARJETA = leer('componentes', 'telegram', 'PestanaConexion.vue');
+const MODELO = leer('componentes', 'telegram', 'PestanaModelo.vue');
 const INDICADOR = leer('componentes', 'IndicadorTelegram.vue');
 const MARCO = leer('componentes', 'Marco.vue');
 
@@ -24,8 +25,21 @@ function estado(extra: Partial<EstadoTelegram> = {}): EstadoTelegram {
     pendientes: [],
     avisos: {} as EstadoTelegram['avisos'],
     proveedorIa: null,
+    modeloLocal: null,
+    ultimaRespuesta: null,
+    limiteMinuto: 30,
     nubeAceptada: false,
     ignorados: 0,
+    seguridad: {
+      pin: false,
+      acciones: { encender: false, apagar: false, reiniciar: false, detener_proceso: false },
+      restantes: 5,
+      bloqueadoHasta: null,
+      proximoBloqueoMin: 15,
+      correo: null,
+      codigoPendiente: null,
+      solicitudesRestantes: 3,
+    },
     ...extra,
   };
 }
@@ -78,11 +92,13 @@ describe('store de Telegram: el indicador junto a la campana', () => {
 });
 
 describe('tarjeta e indicador de Telegram (código)', () => {
-  it('el indicador va junto a la campana y abre la tarjeta de Telegram en Ajustes', () => {
+  it('el indicador va junto a la campana y abre la pantalla Telegram con foco, en un solo clic', () => {
     expect(MARCO).toMatch(/<CampanaAvisos[^>]*\/>\s*<IndicadorTelegram/);
-    expect(MARCO).toMatch(/rutaConFoco\('ajustes', 'telegram'\)/);
+    expect(MARCO).toMatch(
+      /name: 'telegram',\s*params: \{ pestana: 'conexion' \},\s*query: \{ foco: 'telegram' \}/,
+    );
     expect(TARJETA).toMatch(/data-foco="telegram"/);
-    expect(leer('vistas', 'Ajustes.vue')).toMatch(/useFoco\(\)/);
+    expect(leer('vistas', 'Telegram.vue')).toMatch(/useFoco\(\)/);
   });
 
   it('el indicador distingue sus cuatro estados con etiqueta propia, sin depender del color', () => {
@@ -142,7 +158,8 @@ describe('tarjeta e indicador de Telegram (código)', () => {
   });
 
   it('el aviso de nube se muestra al elegir un modelo que sale del equipo', () => {
-    expect(TARJETA).toMatch(/v-if="proveedorSale"[^>]*>\{\{ t\.iaNube \}\}/);
+    expect(MODELO).toMatch(/v-if="saleDelEquipo"/);
+    expect(MODELO).toMatch(/t\.nube\.replace\('\{proveedor\}'/);
   });
 
   it('ni la tarjeta ni el indicador usan Node ni el token', () => {

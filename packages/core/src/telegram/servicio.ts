@@ -30,9 +30,36 @@ import {
   type MensajeTelegram,
   type PulsacionTelegram,
 } from './cliente';
-import { Ordenes, type ServiciosTelegram, type TextosOrdenes } from './ordenes';
+import {
+  AlmacenEventosTelegram,
+  eventosACsv,
+  type EventoTelegram,
+  type ResultadoEventoTelegram,
+  type TipoEventoTelegram,
+} from './eventos';
+import { Ordenes, pareceUnPin, type ServiciosTelegram, type TextosOrdenes } from './ordenes';
+import {
+  SeguridadTelegram,
+  type DepsSeguridadTelegram,
+  type AutorizacionCorreo,
+  type EstadoSeguridadTelegram,
+  type ParametrosScrypt,
+} from './seguridad';
+
+/** Modelo local elegido para las preguntas libres (el mismo valor que el selector de IA). */
+export interface ModeloLocalTelegram {
+  motor: 'ollama' | 'lmstudio';
+  modelo: string;
+}
 
 export type ConexionTelegram = 'conectado' | 'desconectado' | 'error';
+
+/** Cómo terminó una pregunta libre (cierra el evento del mensaje). */
+interface CierrePregunta {
+  resultado: ResultadoEventoTelegram;
+  modelo?: string | null;
+  local?: boolean | null;
+}
 
 export interface ChatTelegram {
   id: number;
@@ -51,6 +78,8 @@ export interface ConfigTelegram {
   avisos: Record<TipoAviso, boolean>;
   /** Proveedor de IA para las preguntas libres; null = el modelo local. */
   proveedorIa: string | null;
+  /** Con `proveedorIa: null`: el modelo local elegido; null = «Automático» (el primero disponible). */
+  modeloLocal: ModeloLocalTelegram | null;
   /** La persona ya aceptó que, con un modelo en la nube, el texto sale del equipo. */
   nubeAceptada: boolean;
   /** Siguiente `update_id` por leer (se guarda ANTES de procesar: nada se reprocesa). */
@@ -68,9 +97,21 @@ export interface EstadoTelegram {
   pendientes: PendienteTelegram[];
   avisos: Record<TipoAviso, boolean>;
   proveedorIa: string | null;
+  modeloLocal: ModeloLocalTelegram | null;
   nubeAceptada: boolean;
   /** Mensajes de chats no aprobados que se ignoraron (solo el contador). */
   ignorados: number;
+  /** La última pregunta contestada con un modelo: cuál fue y cuánto tardó (null si aún no hubo). */
+  ultimaRespuesta: {
+    modelo: string;
+    local: boolean;
+    duracionMs: number;
+    fecha: string;
+  } | null;
+  /** Mensajes por minuto que se atienden del chat aprobado. */
+  limiteMinuto: number;
+  /** P9b: PIN (si existe, nunca su valor), bloqueo, acciones activadas y correo de recuperación. */
+  seguridad: EstadoSeguridadTelegram;
 }
 
 export interface EntradaRegistroTelegram {
@@ -123,6 +164,10 @@ export interface RespuestaAsistenteTelegram {
   estado: 'ok' | 'rechazada' | 'fija';
   fija?: 'saludo' | 'gracias' | 'despedida' | 'ayuda' | 'sinModelo';
   texto: string;
+  /** Quién respondió: «Ollama», «LM Studio» o el nombre del proveedor, y si es de este equipo. */
+  proveedor?: { nombre: string; local: boolean };
+  /** El modelo exacto que respondió (null si fue una respuesta fija, sin modelo). */
+  modelo?: string | null;
 }
 
 /** Texto de un aviso ya traducido y sin rutas (el de la campana y las notificaciones). */
@@ -136,6 +181,18 @@ export interface DepsServicioTelegram {
   archivoConfig: string;
   /** Archivo del registro local de lo recibido y enviado (sin el token). */
   archivoRegistro: string;
+  /** P9a: archivo de los eventos con id (`run/telegram-eventos.json`); sin él, solo en memoria. */
+  archivoEventos?: string;
+  /** P9a: registro de texto para el visor de Registros (`logs/telegram.log`). */
+  archivoLogEventos?: string;
+  /** P9b: hash del PIN, bloqueo, acciones y correo (`etc/telegram-seguridad.json`). */
+  archivoSeguridad?: string;
+  /** P9b: envía el código de recuperación por el SMTP configurado (nunca a Telegram). */
+  enviarCodigo?: DepsSeguridadTelegram['enviarCodigo'];
+  /** P9b: solo las pruebas bajan el coste de scrypt. */
+  scrypt?: ParametrosScrypt;
+  /** P9b: solo las pruebas simulan un disco que falla al guardar la seguridad. */
+  escribirArchivoSeguridad?: DepsSeguridadTelegram['escribirArchivo'];
   leerToken(): Promise<string | null>;
   guardarToken(token: string): Promise<void>;
   borrarToken(): Promise<void>;
@@ -152,6 +209,8 @@ export interface DepsServicioTelegram {
     pregunta: string,
     o: {
       proveedorId: string | null;
+      /** Con `proveedorId: null`: el modelo local elegido (null = el primero disponible). */
+      modeloLocal: ModeloLocalTelegram | null;
       confirmadoNube: boolean;
       senal: AbortSignal;
       /** G4: la foto del mensaje (solo con un modelo con visión). */
@@ -190,7 +249,9 @@ export const ESPERA_MIN_MS = 1000;
 export const ESPERA_MAX_MS = 60_000;
 const MAX_TEXTO_REGISTRO = 200;
 /** Mensajes por minuto que se atienden del chat aprobado; el resto se ignora. */
-const MAX_MENSAJES_MINUTO = 30;
+export const MAX_MENSAJES_MINUTO = 30;
+/** Cada cuánto se repite «escribiendo…» mientras el modelo piensa (Telegram lo apaga a los ~5 s). */
+export const INTERVALO_ESCRIBIENDO_MS = 4000;
 
 const ID_PROVEEDOR = /^[a-z0-9][a-z0-9-]{0,62}$/;
 
@@ -210,6 +271,7 @@ const configPorOmision = (): ConfigTelegram => ({
     ]),
   ) as Record<TipoAviso, boolean>,
   proveedorIa: null,
+  modeloLocal: null,
   nubeAceptada: false,
   offset: 0,
 });
@@ -246,6 +308,17 @@ function leerConfig(crudo: unknown): ConfigTelegram {
   if (typeof o['proveedorIa'] === 'string' && ID_PROVEEDOR.test(o['proveedorIa'])) {
     c.proveedorIa = o['proveedorIa'];
   }
+  const ml = objeto(o['modeloLocal']);
+  if (
+    c.proveedorIa === null &&
+    ml &&
+    (ml['motor'] === 'ollama' || ml['motor'] === 'lmstudio') &&
+    typeof ml['modelo'] === 'string' &&
+    ml['modelo'] !== '' &&
+    ml['modelo'].length <= 128
+  ) {
+    c.modeloLocal = { motor: ml['motor'], modelo: ml['modelo'] };
+  }
   c.nubeAceptada = o['nubeAceptada'] === true;
   if (typeof o['offset'] === 'number' && Number.isSafeInteger(o['offset']) && o['offset'] >= 0) {
     c.offset = o['offset'];
@@ -255,12 +328,19 @@ function leerConfig(crudo: unknown): ConfigTelegram {
 
 const esControl = (c: number): boolean => (c < 0x20 && c !== 0x0a) || c === 0x7f;
 
-/** Texto corto y sin secretos para el registro. */
+/**
+ * B5: series de 6 a 12 dígitos (también con espacios sueltos entre ellos) que podrían ser un PIN
+ * escrito dentro de una frase. Se cambian por una marca de largo FIJO: ni el PIN ni su largo.
+ */
+const POSIBLE_PIN = /(?<!\d)\d(?: ?\d){5,11}(?!\d)/g;
+export const MARCA_NUMERO = '[***]';
+
+/** Texto corto y sin secretos para el registro (y sin series de dígitos que parezcan un PIN). */
 export function textoParaRegistro(t: string): string {
   const limpio = Array.from(enmascararSecretos(t), (ch) =>
     esControl(ch.charCodeAt(0)) ? ' ' : ch,
   ).join('');
-  const una = limpio.replace(/\s+/g, ' ').trim();
+  const una = limpio.replace(/\s+/g, ' ').trim().replace(POSIBLE_PIN, MARCA_NUMERO);
   return una.length > MAX_TEXTO_REGISTRO ? `${una.slice(0, MAX_TEXTO_REGISTRO - 1)}…` : una;
 }
 
@@ -304,13 +384,35 @@ export class ServicioTelegram {
   private acuses: number[] = [];
   private avisosOmitidos = 0;
   protected readonly tareas = new Set<Promise<unknown>>();
+  private readonly almacenEventos: AlmacenEventosTelegram;
+  /** P9b: PIN, bloqueo, acciones permitidas y correo de recuperación. */
+  readonly seguridad: SeguridadTelegram;
+  /** El evento del mensaje que se está atendiendo: lo toma quien lance trabajo en segundo plano. */
+  private entrante: { id: string; inicio: number } | null = null;
 
   constructor(protected readonly d: DepsServicioTelegram) {
+    this.almacenEventos = new AlmacenEventosTelegram({
+      ...(d.archivoEventos ? { archivo: d.archivoEventos } : {}),
+      ...(d.archivoLogEventos ? { archivoLog: d.archivoLogEventos } : {}),
+      ahora: () => this.ahora(),
+    });
+    this.seguridad = new SeguridadTelegram({
+      ...(d.archivoSeguridad ? { archivo: d.archivoSeguridad } : {}),
+      ...(d.enviarCodigo ? { enviarCodigo: d.enviarCodigo } : {}),
+      ...(d.scrypt ? { scrypt: d.scrypt } : {}),
+      ...(d.escribirArchivoSeguridad ? { escribirArchivo: d.escribirArchivoSeguridad } : {}),
+      ahora: () => this.ahora(),
+      monotono: () => this.monotono(),
+      alCambiar: () => void this.notificar(),
+      alBloquear: (hasta) => this.alBloquearse(hasta),
+    });
     this.ordenes = new Ordenes({
       servicios: d.servicios,
       textos: () => d.textos(),
       ahora: () => this.monotono(),
+      ahoraPared: () => this.ahora(),
       idAleatorio: () => this.idAleatorio(),
+      seguridad: this.seguridad,
       puente: {
         enviar: (t, b) => this.enviarAlChat(t, 'respuesta', b),
         quitarBotones: async (id) => {
@@ -322,6 +424,17 @@ export class ServicioTelegram {
         },
         registrar: (tipo, texto) =>
           this.registrar('recibido', tipo, this.config.chat?.id ?? null, texto),
+        borrarMensaje: async (id) => {
+          const c = this.config.chat;
+          if (!c || !this.cliente) throw new ErrorWolf('telegram.sin_red', 'Sin conexión.');
+          await this.cliente.borrarMensaje(c.id, id);
+        },
+        marcarPin: (id, r) => {
+          this.almacenEventos.cerrar(id, { pin: r });
+          void this.notificar();
+        },
+        eventos: () => this.almacenEventos.lista(),
+        recuperarPin: () => this.recuperarPinDesdeTelegram(),
       },
     });
     try {
@@ -379,9 +492,19 @@ export class ServicioTelegram {
       pendientes: this.pendientes.map((p) => ({ ...p })),
       avisos: { ...this.config.avisos },
       proveedorIa: this.config.proveedorIa,
+      modeloLocal: this.config.modeloLocal ? { ...this.config.modeloLocal } : null,
       nubeAceptada: this.config.nubeAceptada,
       ignorados: this.ignorados,
+      ultimaRespuesta: this.ultimaRespuesta(),
+      limiteMinuto: MAX_MENSAJES_MINUTO,
+      seguridad: this.seguridad.estado(),
     };
+  }
+
+  private ultimaRespuesta(): EstadoTelegram['ultimaRespuesta'] {
+    const e = this.almacenEventos.ultimaRespuestaConModelo();
+    if (!e || e.modelo === null || e.duracionMs === null) return null;
+    return { modelo: e.modelo, local: e.local === true, duracionMs: e.duracionMs, fecha: e.fecha };
   }
 
   protected async notificar(): Promise<void> {
@@ -439,6 +562,53 @@ export class ServicioTelegram {
   async guardado(): Promise<void> {
     await this.cola;
     await this.colaRegistro;
+    await this.almacenEventos.guardado();
+    await this.seguridad.guardado();
+  }
+
+  // ---------- eventos con id (P9a) ----------
+
+  /** Los eventos (más nuevos primero): sin tokens ni secretos, con id, chat, usuario y duración. */
+  eventos(): EventoTelegram[] {
+    return this.almacenEventos.lista();
+  }
+
+  borrarEventos(): void {
+    this.almacenEventos.borrar();
+  }
+
+  /** Los eventos como CSV, con las fórmulas neutralizadas (el texto viene de Telegram). */
+  eventosCsv(): string {
+    return eventosACsv(this.almacenEventos.lista());
+  }
+
+  private nuevoEvento(
+    tipo: TipoEventoTelegram,
+    chat: number | null,
+    usuario: string | null,
+    resumen: string,
+    resultado: ResultadoEventoTelegram,
+    extra: { duracionMs?: number; modelo?: string | null; local?: boolean | null } = {},
+  ): EventoTelegram {
+    return this.almacenEventos.agregar({
+      tipo,
+      chat,
+      usuario,
+      resumen: textoParaRegistro(resumen),
+      resultado,
+      ...extra,
+    });
+  }
+
+  private cerrarEvento(
+    ev: { id: string; inicio: number },
+    c: { resultado: ResultadoEventoTelegram; modelo?: string | null; local?: boolean | null },
+  ): void {
+    this.almacenEventos.cerrar(ev.id, {
+      ...c,
+      duracionMs: Math.max(0, this.monotono() - ev.inicio),
+    });
+    void this.notificar();
   }
 
   // ---------- registro local ----------
@@ -570,7 +740,7 @@ export class ServicioTelegram {
 
   /** Gancho de las etapas siguientes: lo pendiente del chat deja de valer. */
   protected alDesvincular(): void {
-    this.ordenes.confirmaciones.anular();
+    this.ordenes.anular();
     this.preguntaEnCurso?.abort();
   }
 
@@ -586,6 +756,7 @@ export class ServicioTelegram {
   async configurar(c: {
     avisos?: Partial<Record<TipoAviso, boolean>>;
     proveedorIa?: string | null;
+    modeloLocal?: ModeloLocalTelegram | null;
     nubeAceptada?: boolean;
   }): Promise<void> {
     if (c.avisos !== undefined) {
@@ -616,6 +787,24 @@ export class ServicioTelegram {
       // Otro proveedor es otro aviso de «sale del equipo»: no se hereda la aceptación.
       if (c.proveedorIa !== this.config.proveedorIa) this.config.nubeAceptada = false;
       this.config.proveedorIa = c.proveedorIa;
+      // Con un proveedor (nube o propio) no hay modelo local que recordar.
+      if (c.proveedorIa !== null) this.config.modeloLocal = null;
+    }
+    if (c.modeloLocal !== undefined) {
+      const m = c.modeloLocal;
+      if (
+        m !== null &&
+        (this.config.proveedorIa !== null ||
+          (m.motor !== 'ollama' && m.motor !== 'lmstudio') ||
+          typeof m.modelo !== 'string' ||
+          m.modelo === '' ||
+          m.modelo.length > 128)
+      ) {
+        throw new ErrorWolf('telegram.argumento_invalido', 'Argumento no válido: modelo', {
+          campo: 'modelo',
+        });
+      }
+      this.config.modeloLocal = m === null ? null : { motor: m.motor, modelo: m.modelo };
     }
     if (c.nubeAceptada !== undefined) {
       if (typeof c.nubeAceptada !== 'boolean') {
@@ -680,7 +869,7 @@ export class ServicioTelegram {
 
   /** Gancho de las etapas siguientes: cancelar preguntas en curso. */
   protected alDetenerBucle(): void {
-    this.ordenes.confirmaciones.anular();
+    this.ordenes.anular();
     this.preguntaEnCurso?.abort();
   }
 
@@ -767,17 +956,39 @@ export class ServicioTelegram {
   }
 
   private async alMensaje(m: MensajeTelegram): Promise<void> {
-    if (m.chatTipo !== 'private') return this.ignorar();
+    if (m.chatTipo !== 'private') return this.ignorar(m.chatId, m.usuario, 'ignorado');
     if (this.esDelChatAprobado(m.chatId, m.deId)) {
-      if (!this.cabeMensaje()) return this.ignorar();
+      // P9b: la respuesta con el PIN (o algo que lo parece) nunca se anota ni va al modelo.
+      if (m.texto !== null && !esOrden(m.texto)) {
+        if (pareceUnPin(m.texto)) return this.alPin(m, m.texto);
+        // B1: con un PIN pendiente, otro texto NO gasta un intento: cancela la acción.
+        if (this.ordenes.esperaPin(m.chatId)) return this.alTextoConPinPendiente(m);
+      }
+      const tipo = esOrden(m.texto) ? 'comando' : 'mensaje';
       // De una nota de voz o una foto solo se anota qué era: nunca su contenido.
-      this.registrar(
-        'recibido',
-        esOrden(m.texto) ? 'comando' : 'pregunta',
-        m.chatId,
-        m.texto ?? (m.voz ? '(voz)' : m.foto ? `(foto) ${m.leyenda ?? ''}`.trim() : ''),
-      );
-      await this.manejarMensaje(m);
+      const resumen =
+        m.texto ?? (m.voz ? '(voz)' : m.foto ? `(foto) ${m.leyenda ?? ''}`.trim() : '');
+      if (!this.cabeMensaje()) {
+        return this.ignorar(m.chatId, m.usuario, 'limitado', tipo, resumen);
+      }
+      this.registrar('recibido', tipo === 'comando' ? 'comando' : 'pregunta', m.chatId, resumen);
+      const ev = {
+        id: this.nuevoEvento(tipo, m.chatId, m.usuario, resumen, 'pendiente').id,
+        inicio: this.monotono(),
+      };
+      this.entrante = ev;
+      try {
+        await this.manejarMensaje(m);
+      } catch (e) {
+        this.entrante = null;
+        this.cerrarEvento(ev, { resultado: 'error' });
+        throw e;
+      }
+      // Si nadie lo tomó para un trabajo en segundo plano, ya está atendido.
+      if (this.entrante === ev) {
+        this.entrante = null;
+        this.cerrarEvento(ev, { resultado: 'ok' });
+      }
       return;
     }
     // Sin chat aprobado solo se reconoce `/start`: queda pendiente hasta que la persona lo apruebe.
@@ -785,11 +996,58 @@ export class ServicioTelegram {
       await this.agregarPendiente(m);
       return;
     }
-    this.ignorar();
+    this.ignorar(m.chatId, m.usuario, 'ignorado');
   }
 
-  private ignorar(): void {
+  /**
+   * P9b: un mensaje con el PIN. El evento y el registro no llevan NADA de su texto (ni su largo):
+   * solo, después, si fue correcto o no. Con el límite de mensajes superado se borra igual, sin
+   * gastar un intento.
+   */
+  private async alPin(m: MensajeTelegram, texto: string): Promise<void> {
+    if (!this.cabeMensaje()) {
+      await this.cliente?.borrarMensaje(m.chatId, m.mensajeId).catch(() => undefined);
+      return this.ignorar(m.chatId, m.usuario, 'limitado', 'pin');
+    }
+    this.registrar('recibido', 'confirmacion', m.chatId, '');
+    const ev = {
+      id: this.nuevoEvento('pin', m.chatId, m.usuario, '', 'pendiente').id,
+      inicio: this.monotono(),
+    };
+    try {
+      await this.ordenes.recibirPin(m.chatId, m.mensajeId, texto, ev.id);
+      this.cerrarEvento(ev, { resultado: 'ok' });
+    } catch (e) {
+      this.cerrarEvento(ev, { resultado: 'error' });
+      throw e;
+    }
+  }
+
+  /**
+   * B1: texto que no tiene forma de PIN mientras una acción lo esperaba. Puede ser un PIN mal
+   * escrito, así que tampoco se anota, se intenta borrar y no va al modelo; la acción se cancela y
+   * se pide enviar solo el PIN.
+   */
+  private async alTextoConPinPendiente(m: MensajeTelegram): Promise<void> {
+    this.ordenes.cancelarPin(m.chatId);
+    await this.cliente?.borrarMensaje(m.chatId, m.mensajeId).catch(() => undefined);
+    if (!this.cabeMensaje()) return this.ignorar(m.chatId, m.usuario, 'limitado', 'pin');
+    this.registrar('recibido', 'confirmacion', m.chatId, '');
+    this.nuevoEvento('pin', m.chatId, m.usuario, '', 'ignorado');
+    await this.enviarAlChat(this.d.textos().soloPin, 'respuesta');
+  }
+
+  /** Un mensaje que no se atiende: se cuenta y queda como evento (sin su texto si es de un chat no aprobado). */
+  private ignorar(
+    chat: number | null,
+    usuario: string | null,
+    resultado: 'ignorado' | 'limitado',
+    tipo: TipoEventoTelegram = 'mensaje',
+    resumen = '',
+  ): void {
     this.ignorados += 1;
+    this.nuevoEvento(tipo, chat, usuario, resumen, resultado);
+    void this.notificar();
   }
 
   private async agregarPendiente(m: MensajeTelegram): Promise<void> {
@@ -803,6 +1061,7 @@ export class ServicioTelegram {
     });
     if (this.pendientes.length > MAX_PENDIENTES) this.pendientes.length = MAX_PENDIENTES;
     this.registrar('recibido', 'vinculacion', m.chatId, '/start');
+    this.nuevoEvento('comando', m.chatId, m.usuario, '/start', 'ok');
     await this.notificar();
     // Un solo acuse, y solo a quien escribió `/start`: dice qué falta, sin ofrecer nada más. Con
     // límite: alguien que cambie de cuenta sin parar no hace que el bot le responda sin fin.
@@ -816,13 +1075,24 @@ export class ServicioTelegram {
   /** Respuesta a un chat concreto (pendiente o aprobado); un fallo se anota, no se propaga. */
   private async responder(chatId: number, texto: string): Promise<number | null> {
     if (!this.cliente) return null;
+    const inicio = this.monotono();
+    const usuario = this.esDelChatAprobado(chatId, chatId)
+      ? (this.config.chat?.usuario ?? null)
+      : null;
     try {
       const id = await this.cliente.enviar(chatId, texto);
-      if (this.esDelChatAprobado(chatId, chatId))
+      if (this.esDelChatAprobado(chatId, chatId)) {
         this.registrar('enviado', 'respuesta', chatId, texto);
+        this.nuevoEvento('respuesta', chatId, usuario, texto, 'ok', {
+          duracionMs: this.monotono() - inicio,
+        });
+      }
       return id;
     } catch (e) {
       this.registrar('sistema', 'error', chatId, esErrorWolf(e) ? e.codigo : 'error');
+      this.nuevoEvento('respuesta', chatId, usuario, '', 'error', {
+        duracionMs: this.monotono() - inicio,
+      });
       return null;
     }
   }
@@ -835,12 +1105,19 @@ export class ServicioTelegram {
   ): Promise<number | null> {
     const chat = this.config.chat;
     if (!chat || !this.cliente) return null;
+    const inicio = this.monotono();
     try {
       const id = await this.cliente.enviar(chat.id, texto, botones);
       this.registrar('enviado', tipo, chat.id, texto);
+      this.nuevoEvento('respuesta', chat.id, chat.usuario, texto, 'ok', {
+        duracionMs: this.monotono() - inicio,
+      });
       return id;
     } catch (e) {
       this.registrar('sistema', 'error', chat.id, esErrorWolf(e) ? e.codigo : 'error');
+      this.nuevoEvento('respuesta', chat.id, chat.usuario, '', 'error', {
+        duracionMs: this.monotono() - inicio,
+      });
       return null;
     }
   }
@@ -862,7 +1139,7 @@ export class ServicioTelegram {
       if (dest && yo && dest[1]!.toLowerCase() !== yo.toLowerCase()) return;
       const orden = ordenDe(t) ?? '';
       const argumento = t.replace(/^\S+\s*/, '');
-      await this.ordenes.orden(orden, argumento, m.chatId);
+      await this.ordenes.orden(orden, argumento, m.chatId, this.entrante?.id ?? null);
       return;
     }
     await this.alTextoLibre(m, t);
@@ -878,13 +1155,21 @@ export class ServicioTelegram {
   }
 
   /** Lanza un trabajo en segundo plano: el sondeo sigue y puede recibir un «Sí» o un «No». */
-  private enSegundoPlano(f: (senal: AbortSignal) => Promise<void>): void {
+  private enSegundoPlano(f: (senal: AbortSignal) => Promise<CierrePregunta | void>): void {
     const ctl = new AbortController();
     this.preguntaEnCurso = ctl;
-    const tarea = f(ctl.signal).finally(() => {
-      if (this.preguntaEnCurso === ctl) this.preguntaEnCurso = null;
-      this.tareas.delete(tarea);
-    });
+    // El evento del mensaje se cierra al terminar: su duración es lo que tardó en contestar.
+    const ev = this.entrante;
+    this.entrante = null;
+    const tarea = f(ctl.signal)
+      .then(
+        (c) => (ev ? this.cerrarEvento(ev, c ?? { resultado: 'ok' }) : undefined),
+        () => (ev ? this.cerrarEvento(ev, { resultado: 'error' }) : undefined),
+      )
+      .finally(() => {
+        if (this.preguntaEnCurso === ctl) this.preguntaEnCurso = null;
+        this.tareas.delete(tarea);
+      });
     this.tareas.add(tarea);
   }
 
@@ -939,7 +1224,7 @@ export class ServicioTelegram {
         const audio = await cliente.descargar(archivo.ruta, MAX_BYTES_AUDIO, senal);
         texto = (await transcribir(audio, senal)).trim();
       } catch (e) {
-        if (senal.aborted || this.config.chat?.id !== chatId) return;
+        if (senal.aborted || this.config.chat?.id !== chatId) return { resultado: 'error' };
         const codigo = esErrorWolf(e) ? e.codigo : '';
         const salida =
           codigo === 'voz.formato_local'
@@ -952,18 +1237,18 @@ export class ServicioTelegram {
                   ? t.errorPregunta
                   : t.sinDictado;
         await this.enviarAlChat(salida, 'respuesta');
-        return;
+        return { resultado: 'error' };
       }
-      if (senal.aborted || this.config.chat?.id !== chatId) return;
+      if (senal.aborted || this.config.chat?.id !== chatId) return { resultado: 'error' };
       if (texto === '') {
         await this.enviarAlChat(t.audioVacio, 'respuesta');
-        return;
+        return { resultado: 'error' };
       }
       await this.enviarAlChat(
         textoParaMensaje(t.escuchado.split('{texto}').join(texto.slice(0, 1000))),
         'respuesta',
       );
-      await this.responderPregunta(chatId, texto, nube, senal);
+      return this.responderPregunta(chatId, texto, nube, senal);
     });
   }
 
@@ -1001,7 +1286,7 @@ export class ServicioTelegram {
           await cliente.descargar(archivo.ruta, MAX_BYTES_FOTO_TELEGRAM, senal),
         );
       } catch (e) {
-        if (senal.aborted || this.config.chat?.id !== chatId) return;
+        if (senal.aborted || this.config.chat?.id !== chatId) return { resultado: 'error' };
         const codigo = esErrorWolf(e) ? e.codigo : '';
         await this.enviarAlChat(
           codigo === 'telegram.archivo_grande' || codigo === 'chat.imagen_invalida'
@@ -1009,11 +1294,25 @@ export class ServicioTelegram {
             : t.errorPregunta,
           'respuesta',
         );
-        return;
+        return { resultado: 'error' };
       }
-      if (senal.aborted || this.config.chat?.id !== chatId) return;
-      await this.responderPregunta(chatId, pregunta, nube, senal, [imagen]);
+      if (senal.aborted || this.config.chat?.id !== chatId) return { resultado: 'error' };
+      return this.responderPregunta(chatId, pregunta, nube, senal, [imagen]);
     });
+  }
+
+  /** «Escribiendo…» mientras el modelo piensa; devuelve la función que lo apaga. */
+  private iniciarEscribiendo(chatId: number): () => void {
+    const cliente = this.cliente;
+    if (!cliente) return () => undefined;
+    const enviar = (): void => {
+      // Un fallo de este aviso no importa: la respuesta sale igual.
+      void cliente.escribiendo(chatId).catch(() => undefined);
+    };
+    enviar();
+    const t = setInterval(enviar, INTERVALO_ESCRIBIENDO_MS);
+    t.unref?.();
+    return () => clearInterval(t);
   }
 
   private async responderPregunta(
@@ -1022,16 +1321,19 @@ export class ServicioTelegram {
     nubeAceptada: boolean,
     senal: AbortSignal,
     imagenes?: ImagenChatIa[],
-  ): Promise<void> {
+  ): Promise<CierrePregunta> {
     const t = this.d.textos();
+    const apagarEscribiendo = this.iniciarEscribiendo(chatId);
     try {
       const r = await this.d.preguntar(texto, {
         proveedorId: this.config.proveedorIa,
+        modeloLocal: this.config.proveedorIa === null ? this.config.modeloLocal : null,
         confirmadoNube: nubeAceptada,
         senal,
         ...(imagenes?.length ? { imagenes } : {}),
       });
-      if (senal.aborted || this.config.chat?.id !== chatId) return;
+      apagarEscribiendo();
+      if (senal.aborted || this.config.chat?.id !== chatId) return { resultado: 'error' };
       let salida: string;
       if (r.estado === 'ok') salida = textoParaMensaje(r.texto);
       else if (r.estado === 'rechazada') salida = t.preguntaRechazada;
@@ -1041,8 +1343,18 @@ export class ServicioTelegram {
       else if (r.fija === 'despedida') salida = t.despedida;
       else salida = t.ayuda;
       await this.enviarAlChat(salida === '' ? t.errorPregunta : salida, 'respuesta');
+      // El modelo exacto que contestó («Ollama · qwen2.5-coder:7b»), solo si lo hubo.
+      if (r.estado === 'ok' && r.proveedor && r.modelo) {
+        return {
+          resultado: 'ok',
+          modelo: `${r.proveedor.nombre} · ${r.modelo}`,
+          local: r.proveedor.local,
+        };
+      }
+      return { resultado: 'ok' };
     } catch (e) {
-      if (senal.aborted || this.config.chat?.id !== chatId) return;
+      apagarEscribiendo();
+      if (senal.aborted || this.config.chat?.id !== chatId) return { resultado: 'error' };
       const codigo = esErrorWolf(e) ? e.codigo : '';
       if (codigo === 'lobo.nube_sin_confirmar') {
         // Primer uso con un modelo en la nube: se avisa de que el texto sale del equipo y solo
@@ -1059,7 +1371,7 @@ export class ServicioTelegram {
           await this.notificar();
           this.preguntarAlAsistente(chatId, texto, true, imagenes);
         });
-        return;
+        return { resultado: 'ok' };
       }
       // Sin el mensaje del error: puede traer rutas, direcciones o restos de la respuesta.
       await this.enviarAlChat(
@@ -1072,6 +1384,7 @@ export class ServicioTelegram {
               : t.errorPregunta,
         'respuesta',
       );
+      return { resultado: 'error' };
     }
   }
 
@@ -1122,9 +1435,175 @@ export class ServicioTelegram {
   }
 
   private async alPulsar(p: PulsacionTelegram): Promise<void> {
-    if (!this.esDelChatAprobado(p.chatId, p.deId)) return this.ignorar();
-    if (!this.cabeMensaje()) return this.ignorar();
+    if (!this.esDelChatAprobado(p.chatId, p.deId)) return this.ignorar(p.chatId, null, 'ignorado');
+    if (!this.cabeMensaje()) return this.ignorar(p.chatId, null, 'limitado');
     await this.manejarPulsacion(p);
+  }
+
+  // ---------- seguridad: PIN, acciones y correo de recuperación (P9b) ----------
+
+  /** Un evento de seguridad (resumen fijo: nunca el PIN, el código ni credenciales). */
+  private eventoSeguridad(resumen: string, resultado: ResultadoEventoTelegram = 'ok'): void {
+    this.nuevoEvento('seguridad', this.config.chat?.id ?? null, null, resumen, resultado);
+    void this.notificar();
+  }
+
+  /** Se acaban de bloquear las acciones remotas: se anota y se avisa en Telegram y en la app. */
+  private alBloquearse(hasta: number): void {
+    const minutos = Math.max(1, Math.round((hasta - this.ahora()) / 60_000));
+    this.eventoSeguridad(`acciones remotas bloqueadas ${minutos} min`, 'error');
+    const t = this.d.textos();
+    const tarea: Promise<unknown> = this.enviarAlChat(
+      t.bloqueadoAhora.split('{minutos}').join(String(minutos)),
+      'respuesta',
+    ).finally(() => this.tareas.delete(tarea));
+    this.tareas.add(tarea);
+  }
+
+  /** Mensaje al chat vinculado sobre algo que se hizo desde la app (si hay chat y conexión). */
+  private async avisarAlChat(texto: string): Promise<void> {
+    if (this.config.chat && this.cliente) await this.enviarAlChat(texto, 'respuesta');
+  }
+
+  /** Crea el PIN desde la app (6 a 12 dígitos). */
+  async crearPin(pin: unknown): Promise<void> {
+    await this.seguridad.crearPin(pin);
+    this.eventoSeguridad('PIN creado en la app');
+    await this.avisarAlChat(this.d.textos().avisoPinCambiado);
+  }
+
+  /** Cambia el PIN desde la app: exige el actual. */
+  async cambiarPin(actual: unknown, nuevo: unknown): Promise<void> {
+    await this.seguridad.cambiarPin(actual, nuevo);
+    this.eventoSeguridad('PIN cambiado en la app');
+    await this.avisarAlChat(this.d.textos().avisoPinCambiado);
+  }
+
+  /** Quita el PIN desde la app: exige el actual y apaga las acciones remotas. */
+  async quitarPin(actual: unknown): Promise<void> {
+    await this.seguridad.quitarPin(actual);
+    this.ordenes.anular();
+    this.eventoSeguridad('PIN quitado en la app');
+    await this.avisarAlChat(this.d.textos().avisoPinCambiado);
+  }
+
+  /** PIN olvidado: SOLO desde la app; con correo vinculado exige el código. Se avisa en Telegram. */
+  async restablecerPin(o: {
+    nuevo: unknown;
+    codigo?: unknown;
+    confirmado: unknown;
+  }): Promise<void> {
+    try {
+      await this.seguridad.restablecerPin(o);
+    } catch (e) {
+      if (esErrorWolf(e) && e.codigo === 'telegram.codigo_incorrecto') {
+        this.eventoSeguridad('código de recuperación incorrecto', 'error');
+      }
+      throw e;
+    }
+    this.ordenes.anular();
+    this.eventoSeguridad('PIN restablecido en la app');
+    await this.avisarAlChat(this.d.textos().avisoPinRestablecido);
+  }
+
+  /** Activa o apaga acciones remotas (vienen apagadas; activarlas exige PIN). */
+  async configurarAcciones(cambios: unknown): Promise<void> {
+    await this.seguridad.configurarAcciones(cambios);
+    const a = this.seguridad.estado().acciones;
+    this.eventoSeguridad(
+      `acciones remotas: ${Object.entries(a)
+        .map(([k, v]) => `${k}=${v ? 'sí' : 'no'}`)
+        .join(' ')}`,
+    );
+  }
+
+  /** Pide el código para vincular (o cambiar) el correo de recuperación: va a la dirección nueva. */
+  async solicitarVinculoCorreo(o: {
+    direccion: unknown;
+    proveedor: unknown;
+    confirmado: unknown;
+    autorizacion?: AutorizacionCorreo;
+  }): Promise<void> {
+    try {
+      await this.seguridad.solicitarVinculoCorreo(o);
+    } catch (e) {
+      this.eventoRechazoCorreo(e);
+      throw e;
+    }
+    this.eventoSeguridad('código para vincular el correo de recuperación enviado');
+  }
+
+  /** M1: un intento rechazado de cambiar o quitar el correo queda como evento de seguridad. */
+  private eventoRechazoCorreo(e: unknown): void {
+    const c = esErrorWolf(e) ? e.codigo : '';
+    if (
+      c === 'telegram.autorizacion_requerida' ||
+      c === 'telegram.codigo_incorrecto' ||
+      c === 'telegram.pin_incorrecto'
+    ) {
+      this.eventoSeguridad('cambio del correo de recuperación rechazado', 'error');
+    }
+  }
+
+  /** M1: código al correo ACTUAL que autoriza cambiarlo o quitarlo. */
+  async solicitarCodigoCorreoActual(): Promise<void> {
+    await this.seguridad.solicitarCodigoCorreoActual();
+    this.eventoSeguridad('código para autorizar el cambio del correo enviado al correo actual');
+  }
+
+  async confirmarVinculoCorreo(codigo: unknown): Promise<void> {
+    try {
+      await this.seguridad.confirmarVinculoCorreo(codigo);
+    } catch (e) {
+      if (esErrorWolf(e) && e.codigo === 'telegram.codigo_incorrecto') {
+        this.eventoSeguridad('código de verificación del correo incorrecto', 'error');
+      }
+      throw e;
+    }
+    this.eventoSeguridad('correo de recuperación vinculado o cambiado');
+    await this.avisarAlChat(this.d.textos().avisoCorreoCambiado);
+  }
+
+  async quitarCorreo(o: { confirmado: unknown; autorizacion?: AutorizacionCorreo }): Promise<void> {
+    try {
+      await this.seguridad.quitarCorreo(o);
+    } catch (e) {
+      this.eventoRechazoCorreo(e);
+      throw e;
+    }
+    this.eventoSeguridad('correo de recuperación quitado');
+    await this.avisarAlChat(this.d.textos().avisoCorreoQuitado);
+  }
+
+  /** PIN olvidado, desde la app: el código va al correo vinculado y se avisa en Telegram. */
+  async solicitarRestablecer(): Promise<void> {
+    await this.seguridad.solicitarRestablecer();
+    this.eventoSeguridad('restablecimiento del PIN pedido desde la app');
+    await this.avisarAlChat(this.d.textos().avisoRestablecimientoPedido);
+  }
+
+  /** `/recuperar_pin` desde el chat principal: el código va SIEMPRE al correo, nunca aquí. */
+  private async recuperarPinDesdeTelegram(): Promise<void> {
+    const t = this.d.textos();
+    try {
+      await this.seguridad.solicitarRestablecer();
+      this.eventoSeguridad('restablecimiento del PIN pedido desde Telegram');
+      await this.enviarAlChat(t.recuperacionEnviada, 'respuesta');
+    } catch (e) {
+      const codigo = esErrorWolf(e) ? e.codigo : '';
+      this.eventoSeguridad('restablecimiento del PIN pedido desde Telegram', 'error');
+      if (codigo === 'telegram.sin_correo') {
+        await this.enviarAlChat(t.recuperacionSinCorreo, 'respuesta');
+      } else if (codigo === 'telegram.codigo_limite') {
+        const min = esErrorWolf(e) ? e.datos?.['minutos'] : undefined;
+        await this.enviarAlChat(
+          t.recuperacionLimite.split('{minutos}').join(String(typeof min === 'number' ? min : 60)),
+          'respuesta',
+        );
+      } else {
+        await this.enviarAlChat(t.recuperacionFallo, 'respuesta');
+      }
+    }
   }
 
   /** Id aleatorio de un solo uso (16 hexadecimales). */

@@ -6,6 +6,7 @@ import {
   AlmacenUsoIa,
   AsistenteLobo,
   ConfigSchema,
+  enviarCorreo as enviarCorreoReal,
   Rutas,
   trocearManual,
   type DepsLobo,
@@ -49,7 +50,7 @@ interface Montaje {
   uso: AlmacenUsoIa;
 }
 
-function montar(proveedores: unknown[] = []): Montaje {
+function montar(proveedores: unknown[] = [], enviarCorreo?: typeof enviarCorreoReal): Montaje {
   const rutas = new Rutas(path.join(dir, 'datos'));
   mkdirSync(rutas.secretos(), { recursive: true });
   const secretos = new AlmacenSecretos(rutas.secretos(), null, cifrado);
@@ -113,7 +114,19 @@ function montar(proveedores: unknown[] = []): Montaje {
         detener: async (id: string) => void servicios.detenidos.push(id),
       },
       eventos: { emit: (_n: string, e: unknown) => void eventos.push(e) },
+      procesos: { estadosServicio: async () => [], detener: async () => undefined },
+      smtp: {
+        proveedor: async (id: string) => ({
+          id,
+          nombre: 'Brevo',
+          host: 'smtp-relay.brevo.com',
+          puerto: 587,
+          seguridad: 'starttls',
+          usuario: 'yo',
+        }),
+      },
     } as never,
+    ...(enviarCorreo ? { enviarCorreo } : {}),
     secretos,
     lobo: () => new AsistenteLobo(depsLobo),
     idioma: () => idioma.v,
@@ -184,8 +197,11 @@ describe('Telegram en el proceso principal: token cifrado', () => {
 });
 
 describe('Telegram en el proceso principal: órdenes y asistente', () => {
-  it('/estado habla con los servicios reales del núcleo y /apagar pide confirmación', async () => {
+  it('/estado habla con los servicios reales del núcleo y /apagar pide el PIN, que se borra', async () => {
     const m = montar();
+    // PIN con el scrypt real (N = 2^17) y la acción activada desde la app.
+    await m.svc.crearPin('48151623');
+    await m.svc.configurarAcciones({ apagar: true });
     await vincular(m);
     m.tg.escribir(55, '/estado');
     await hasta(() => m.tg.enviados().length === 3);
@@ -194,11 +210,62 @@ describe('Telegram en el proceso principal: órdenes y asistente', () => {
     );
     m.tg.escribir(55, '/apagar nginx');
     await hasta(() => m.tg.enviados().length === 4);
+    expect(m.tg.enviados()[3]!.texto).toContain('¿Apagar Nginx?');
+    expect(m.tg.enviados()[3]!.botones).toEqual([]);
     expect(m.servicios.detenidos).toEqual([]);
-    m.tg.pulsar(55, m.tg.enviados()[3]!.botones[0]!.datos);
-    await hasta(() => m.servicios.detenidos.length === 1);
+    m.tg.escribir(55, '48151623');
+    await hasta(() => m.servicios.detenidos.length === 1, 10_000);
     expect(m.servicios.detenidos).toEqual(['nginx']);
+    expect(m.tg.borrados()).toHaveLength(1);
     await m.svc.detener();
+    const seg = readFileSync(new Rutas(path.join(dir, 'datos')).telegramSeguridad(), 'utf8');
+    expect(seg).not.toContain('48151623');
+  }, 20_000);
+
+  it('el código de recuperación sale por el SMTP de Correo con la clave del almacén, nunca por Telegram', async () => {
+    const enviados: { para: string; asunto: string; texto: string; clave: string }[] = [];
+    const m = montar([], async (p, clave, para, msg) => {
+      enviados.push({ para, asunto: msg.asunto, texto: msg.texto, clave });
+      expect(p.id).toBe('brevo');
+      return { ok: true, idMensaje: '1' };
+    });
+    await m.secretos.guardar('smtp:brevo', 'clave-smtp-CENTINELA');
+    await vincular(m);
+    await m.svc.solicitarVinculoCorreo({
+      direccion: 'yo@ejemplo.com',
+      proveedor: 'brevo',
+      confirmado: true,
+    });
+    expect(enviados).toHaveLength(1);
+    expect(enviados[0]!.clave).toBe('clave-smtp-CENTINELA');
+    expect(enviados[0]!.asunto).toBe('Código de seguridad de WolfCore Dev');
+    const codigo = /(\d{8})/.exec(enviados[0]!.texto)![1]!;
+    expect(JSON.stringify(m.tg.llamadas)).not.toContain(codigo);
+    expect(JSON.stringify(m.eventos)).not.toContain(codigo);
+    await m.svc.confirmarVinculoCorreo(codigo);
+    expect((await m.svc.estado()).seguridad.correo?.direccion).toBe('yo@ejemplo.com');
+    await m.svc.detener();
+    // Un envío fallido no filtra la clave ni el texto del servidor.
+    const m2 = montar([], async () => ({ ok: false, codigo: 'correo.auth' }));
+    // M1: con el correo ya vinculado, cambiarlo exige autorización; sin ella no se envía nada.
+    const sinAut = (await m2.svc
+      .solicitarVinculoCorreo({
+        direccion: 'otro@ejemplo.com',
+        proveedor: 'brevo',
+        confirmado: true,
+      })
+      .catch((x: unknown) => x)) as { codigo: string };
+    expect(sinAut.codigo).toBe('telegram.autorizacion_requerida');
+    // El código de autorización va al correo ACTUAL por el mismo SMTP, que aquí falla.
+    const e = (await m2.svc.solicitarCodigoCorreoActual().catch((x: unknown) => x)) as {
+      codigo: string;
+      datos: unknown;
+      message: string;
+    };
+    expect(e.codigo).toBe('telegram.correo_envio');
+    expect(e.datos).toEqual({ motivo: 'correo.auth' });
+    expect(e.message).not.toContain('CENTINELA');
+    await m2.svc.detener();
   });
 
   it('el texto se contesta en el idioma de la interfaz', async () => {

@@ -744,6 +744,11 @@ describe('exportar a CSV', () => {
     // Las celdas de texto van SIEMPRE entre comillas; el apóstrofo ante =,+,-,@,tab,CR se mantiene.
     for (const c of ['=', '+', '-', '@', '\t', '\r']) expect(celdaCsv(`${c}1`)).toBe(`"'${c}1"`);
     expect(celdaCsv('x;=1+1')).toBe('"x;=1+1"');
+    // P9b (B4): también con espacios o tabulador delante, salto de línea y ancho completo.
+    for (const c of [' =1', '\t =1', '\n=1', '  @x', '＝1', ' ＋1', '－1', '＠x', '\nabc']) {
+      expect(celdaCsv(c)).toBe(`"'${c}"`);
+    }
+    expect(celdaCsv('a =1')).toBe('"a =1"');
     expect(celdaCsv('=1+1')).toBe(`"'=1+1"`);
     expect(celdaCsv('abc')).toBe('"abc"');
     expect(celdaCsv(12)).toBe('12');

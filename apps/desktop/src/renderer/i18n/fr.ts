@@ -9,6 +9,7 @@ import { terminalRemotaFr } from './terminalRemota/fr';
 import { piezasTerminalFr } from './piezasTerminal/fr';
 import { instalacionesFr } from './instalaciones/fr';
 import { topologiaFr } from './topologia/fr';
+import { telegramPantallaFr } from './telegramPantalla/fr';
 
 const plural = (n: number, uno: string, varios: string): string =>
   `${n} ${Math.abs(n) < 2 ? uno : varios}`;
@@ -38,6 +39,7 @@ export const fr: Textos = {
     depuracion: 'Débogage',
     registros: 'Journaux',
     ajustes: 'Réglages',
+    telegram: 'Telegram',
     contraer: 'Réduire le menu',
     expandir: 'Développer le menu',
   },
@@ -300,6 +302,27 @@ export const fr: Textos = {
       'voz.argumento_invalido': 'Valeur non valide dans les réglages de voix : {campo}.',
       'voz.ocupado': 'Une dictée est déjà en cours de transcription : attendez qu’elle se termine.',
       'telegram.archivo_grande': 'Le fichier Telegram est trop volumineux.',
+      'telegram.pin_formato': 'Le PIN doit comporter de 6 à 12 chiffres.',
+      'telegram.pin_incorrecto':
+        'Le PIN n’est pas correct. Il vous reste {restantes} essais avant le blocage.',
+      'telegram.pin_bloqueado':
+        'Les actions à distance sont bloquées à cause de PIN incorrects. Réessayez dans {minutos} minutes ou réinitialisez le PIN.',
+      'telegram.pin_existe':
+        'Un PIN existe déjà. Pour le changer, utilisez « Changer le PIN » avec l’actuel.',
+      'telegram.sin_pin': 'Créez d’abord un PIN dans Sécurité (PIN).',
+      'telegram.codigo_incorrecto': 'Le code n’est pas correct. Il vous reste {restantes} essais.',
+      'telegram.codigo_caducado':
+        'Le code a expiré, a déjà servi ou n’a plus d’essais. Demandez-en un nouveau.',
+      'telegram.codigo_limite':
+        '3 codes ont déjà été demandés dans la dernière heure. Attendez {minutos} minutes.',
+      'telegram.codigo_requerido': 'Saisissez le code envoyé à votre e-mail de récupération.',
+      'telegram.sin_correo': 'Aucun e-mail de récupération n’est associé.',
+      'telegram.correo_envio':
+        'Impossible d’envoyer l’e-mail. Vérifiez le fournisseur dans Courrier.',
+      'telegram.seguridad_no_guardada':
+        'La tentative n’a pas pu être enregistrée sur le disque : par sécurité, le PIN n’a pas été vérifié. Vérifiez l’espace et les autorisations du dossier de données.',
+      'telegram.autorizacion_requerida':
+        'Pour changer ou supprimer l’e-mail de récupération, saisissez votre PIN actuel ou le code envoyé à cet e-mail.',
       'chat.sin_confirmar': 'Confirmez l’action dans la boîte de dialogue avant de continuer.',
       'chat.documento_tipo':
         'Ce type de fichier ne peut pas être joint : utilisez PDF, DOCX, XLSX, texte ou code.',
@@ -2920,9 +2943,6 @@ export const fr: Textos = {
       avisosTitulo: 'Alertes envoyées à Telegram',
       avisosAyuda:
         'Les mêmes que la cloche, seulement ceux que vous cochez. Au plus un par minute du même type et 20 par heure ; le texte ne contient jamais de chemins ni de clés.',
-      ordenesTitulo: 'Commandes du chat',
-      ordenesTexto:
-        '/estado affiche les services. /encender <service> et /apagar <service> demandent une confirmation par boutons Oui/Non (elle expire après 60 s et ne vaut qu’une fois). /ayuda liste les commandes. Rien d’administrateur, de suppression, d’installation, de tunnels publics ni de commandes libres.',
       iaTitulo: 'Questions à Zen-Pas',
       iaAyuda:
         'Le texte libre écrit dans le chat est traité par Zen-Pas, avec les mêmes règles et la même protection des secrets.',
@@ -12528,5 +12548,6 @@ export const fr: Textos = {
     },
   },
   topologia: topologiaFr,
+  telegramPantalla: telegramPantallaFr,
   github: githubFr.ui,
 };
