@@ -61,7 +61,7 @@ describe('hallazgos de QA cerrados en D2', () => {
   });
 
   it('F50: el token de Telegram se puede mostrar', () => {
-    expect(fuente('componentes', 'SeccionTelegram.vue')).toMatch(
+    expect(fuente('componentes', 'telegram', 'PestanaConexion.vue')).toMatch(
       /v-model:value="token"\s+type="password"\s+show-password-on="click"/,
     );
   });
