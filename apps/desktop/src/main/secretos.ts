@@ -8,6 +8,7 @@ import {
   ID_PROVEEDOR_IA,
   ID_PROVEEDOR_SMTP,
   validarToken,
+  validarUrlGoogleIcal,
 } from '@pel/core';
 
 /** Lo que se usa de `safeStorage` de Electron (en las pruebas, uno falso). */
@@ -33,12 +34,14 @@ export interface CifradoSeguro {
  * de seguridad, G3d) o `ssh:<16 hex>` (contraseña de un host de la terminal remota, solo si la
  * persona pidió recordarla) o `asciinema:<16 hex>` (install-id con el que se sube a un servidor de
  * asciinema; uno por servidor, el hex sale del origen) u `omniroute` (clave que WolfCore Dev genera
- * para el OmniRoute que arranca: la exige con `REQUIRE_API_KEY=true`).
+ * para el OmniRoute que arranca: la exige con `REQUIRE_API_KEY=true`) o `agenda:google` (dirección
+ * secreta en formato iCal de Google Calendar, P10: quien la tiene lee el calendario).
  */
 export type IdSecreto =
   | 'github'
   | 'telegram'
   | 'omniroute'
+  | 'agenda:google'
   | `asciinema:${string}`
   | `ssh:${string}`
   | `ia:${string}`
@@ -101,6 +104,7 @@ function archivoDe(id: IdSecreto): string {
   if (id === 'github') return 'github.bin';
   if (id === 'omniroute') return 'omniroute.bin';
   if (id === 'telegram') return 'telegram.bin';
+  if (id === 'agenda:google') return 'agenda-google.bin';
   if (typeof id === 'string' && id.startsWith('asciinema:') && ID_HOST_SSH.test(id.slice(10))) {
     return `asciinema-${id.slice(10)}.bin`;
   }
@@ -226,6 +230,9 @@ export class AlmacenSecretos {
       if (!VALOR_ASCIINEMA.test(v)) throw new Error(MENSAJE_VALOR);
     } else if (id === 'telegram') {
       if (!esTokenTelegram(v)) throw new Error(MENSAJE_VALOR);
+    } else if (id === 'agenda:google') {
+      // Solo una dirección iCal de Google Calendar (https, sin credenciales ni parámetros).
+      if (validarUrlGoogleIcal(v) !== v) throw new Error(MENSAJE_VALOR);
     } else if (esHttp) {
       if (!valorHttpValido(v)) throw new Error(MENSAJE_VALOR);
     } else if (esContrasena) {

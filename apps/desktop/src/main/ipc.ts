@@ -89,6 +89,7 @@ import type { ServicioGrabacion } from './grabacion';
 import { manualEmbebido } from './manualLobo';
 import { SECRETOS_NO_DISPONIBLES, type AlmacenSecretos } from './secretos';
 import { MANEJADORES_TERMINAL_REMOTA } from './terminalRemotaIpc';
+import { MANEJADORES_AGENDA } from './agendaIpc';
 import {
   CANAL_EVENTO,
   EVENTOS_IPC,
@@ -3806,6 +3807,7 @@ const TABLA: Record<RutaIpc, Manejador> = {
       confirmado(confirmacion),
     ),
   ...MANEJADORES_TERMINAL_REMOTA,
+  ...MANEJADORES_AGENDA,
   'miRed.lectura': (n) => n.miRed.lectura(),
   'miRed.conexion': (n) => n.miRed.conexion(),
   'miRed.ipPublica': (n, _s, confirmacion) => n.miRed.ipPublica(confirmado(confirmacion)),
