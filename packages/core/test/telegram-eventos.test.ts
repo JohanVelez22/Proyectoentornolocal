@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { AlmacenEventosTelegram, eventosACsv } from '../src/telegram/eventos';
+import { AlmacenEventosTelegram, eventosACsv, MAX_IGNORADOS_MINUTO } from '../src/telegram/eventos';
 import { hasta, TOKEN_PRUEBA } from './telegram-falso';
 import { carpeta, montar, procesado, usarCarpetaTemporal, vinculado } from './telegram-montaje';
 
@@ -172,5 +172,52 @@ describe('almacén de eventos', () => {
     await a.guardado();
     expect(await readFile(`${archivoLog}.1`, 'utf8')).toContain('mensaje');
     expect((await readFile(archivoLog, 'utf8')).length).toBeLessThan(400);
+  });
+});
+
+describe('B2: chats desconocidos que se turnan', () => {
+  it('pasado el tope por minuto, todo suma a UN evento contador sin chat ni texto', () => {
+    const reloj = { t: 1_000_000 };
+    const a = new AlmacenEventosTelegram({ ahora: () => reloj.t });
+    for (let i = 0; i < 100; i++) {
+      // Chats distintos y alternos: la repetición por chat no los agrupa.
+      a.agregar({
+        tipo: 'mensaje',
+        chat: 1000 + i,
+        usuario: 'x',
+        resumen: '',
+        resultado: 'ignorado',
+      });
+    }
+    const lista = a.lista();
+    expect(lista).toHaveLength(MAX_IGNORADOS_MINUTO + 1);
+    const contador = lista[0]!;
+    expect(contador).toMatchObject({
+      chat: null,
+      usuario: null,
+      resumen: '',
+      resultado: 'ignorado',
+    });
+    expect(contador.repeticiones).toBe(100 - MAX_IGNORADOS_MINUTO);
+    // Pasado el minuto vuelven los eventos normales.
+    reloj.t += 60_000;
+    a.agregar({ tipo: 'mensaje', chat: 7, usuario: null, resumen: '', resultado: 'ignorado' });
+    expect(a.lista()[0]!.chat).toBe(7);
+    // Los eventos de verdad no se ven afectados por el tope.
+    a.agregar({ tipo: 'mensaje', chat: 55, usuario: 'ana', resumen: 'hola', resultado: 'ok' });
+    expect(a.lista()[0]!.resumen).toBe('hola');
+  });
+
+  it('el JSON se reescribe una vez por tanda (guardado() fuerza la escritura pendiente)', async () => {
+    const archivo = path.join(carpeta, 'run', 'telegram-eventos.json');
+    const a = new AlmacenEventosTelegram({ archivo, ahora: () => 1, retardoGuardadoMs: 60_000 });
+    for (let i = 0; i < 50; i++) {
+      a.agregar({ tipo: 'mensaje', chat: i, usuario: null, resumen: '', resultado: 'ignorado' });
+    }
+    expect(a.escrituras).toBe(0);
+    await a.guardado();
+    expect(a.escrituras).toBe(1);
+    const guardados = JSON.parse(await readFile(archivo, 'utf8')) as unknown[];
+    expect(guardados).toHaveLength(MAX_IGNORADOS_MINUTO + 1);
   });
 });

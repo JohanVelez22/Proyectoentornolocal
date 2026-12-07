@@ -9,6 +9,8 @@
  * - Cada evento cerrado se anota también como una línea en `logs/telegram.log`, que el visor de
  *   Registros ya sabe seguir (rota a `.1` al pasar de 1 MB).
  * - La exportación a CSV neutraliza las fórmulas: el texto viene de Telegram, o sea, de fuera.
+ * - B2: muchos chats desconocidos que se turnan no inundan la lista: pasado un tope por minuto
+ *   suman a un único evento contador, y el JSON se reescribe agrupado (no en cada mensaje).
  */
 import { randomBytes } from 'node:crypto';
 import { appendFile, mkdir, rename, stat, writeFile } from 'node:fs/promises';
@@ -60,6 +62,13 @@ export const MAX_EVENTOS_TELEGRAM = 5000;
 export const MAX_BYTES_LOG_TELEGRAM = 1024 * 1024;
 /** Un chat ignorado que vuelve a escribir dentro de este plazo suma al mismo evento. */
 export const PLAZO_REPETICION_MS = 60_000;
+/**
+ * B2: eventos «ignorado» nuevos por minuto, sumando TODOS los chats. Pasado el tope (p. ej. muchos
+ * chats desconocidos que se turnan) el resto suma a un solo evento contador (sin chat ni texto).
+ */
+export const MAX_IGNORADOS_MINUTO = 20;
+/** B2: el JSON se reescribe como mucho una vez por este plazo (`guardado()` lo fuerza). */
+export const RETARDO_GUARDADO_MS = 500;
 
 const TIPOS: readonly TipoEventoTelegram[] = [
   'mensaje',
@@ -84,6 +93,8 @@ export interface DepsAlmacenEventos {
   archivoLog?: string;
   max?: number;
   maxBytesLog?: number;
+  /** B2: retardo del guardado agrupado (pruebas). */
+  retardoGuardadoMs?: number;
   ahora: () => number;
 }
 
@@ -133,6 +144,12 @@ export class AlmacenEventosTelegram {
   private bytesLog: number | null = null;
   private readonly max: number;
   private readonly maxBytesLog: number;
+  /** B2: horas de los últimos eventos «ignorado» nuevos y el evento contador vigente. */
+  private ignoradosVentana: number[] = [];
+  private contador: EventoTelegram | null = null;
+  private temporizador: ReturnType<typeof setTimeout> | null = null;
+  /** Cuántas veces se escribió el JSON (pruebas del guardado agrupado). */
+  escrituras = 0;
 
   constructor(private readonly d: DepsAlmacenEventos) {
     this.max = d.max ?? MAX_EVENTOS_TELEGRAM;
@@ -169,8 +186,28 @@ export class AlmacenEventosTelegram {
   /** Anota un evento nuevo y lo devuelve (con su id). */
   agregar(n: NuevoEventoTelegram): EventoTelegram {
     const ahora = this.d.ahora();
-    const usuario = n.usuario !== null && USUARIO.test(n.usuario) ? n.usuario : null;
     // Un desconocido que insiste no debe llenar el tope y echar los eventos de verdad.
+    if (n.resultado === 'ignorado') {
+      this.ignoradosVentana = this.ignoradosVentana.filter((x) => ahora - x < 60_000);
+      const c = this.contador;
+      if (this.ignoradosVentana.length >= MAX_IGNORADOS_MINUTO) {
+        if (c && this.eventos.includes(c) && ahora - Date.parse(c.fecha) < 60_000) {
+          c.repeticiones += 1;
+          this.guardar();
+          return { ...c };
+        }
+        // Un evento contador nuevo: ni chat, ni usuario, ni texto de quien insiste.
+        const e = this.nuevo(ahora, {
+          tipo: 'mensaje',
+          chat: null,
+          usuario: null,
+          resumen: '',
+          resultado: 'ignorado',
+        });
+        this.contador = e;
+        return { ...e };
+      }
+    }
     if (n.resultado === 'ignorado' || n.resultado === 'limitado') {
       const previo = this.eventos[0];
       if (
@@ -185,6 +222,13 @@ export class AlmacenEventosTelegram {
         return { ...previo };
       }
     }
+    if (n.resultado === 'ignorado') this.ignoradosVentana.push(ahora);
+    return { ...this.nuevo(ahora, n) };
+  }
+
+  /** Crea, anota y devuelve (por referencia) un evento nuevo. */
+  private nuevo(ahora: number, n: NuevoEventoTelegram): EventoTelegram {
+    const usuario = n.usuario !== null && USUARIO.test(n.usuario) ? n.usuario : null;
     const e: EventoTelegram = {
       id: `tg-${randomBytes(6).toString('hex')}`,
       fecha: new Date(ahora).toISOString(),
@@ -203,7 +247,7 @@ export class AlmacenEventosTelegram {
     if (this.eventos.length > this.max) this.eventos.length = this.max;
     this.guardar();
     if (e.resultado !== 'pendiente') this.anotarLinea(e);
-    return { ...e };
+    return e;
   }
 
   /** Cierra un evento pendiente (o corrige uno) con su resultado y su duración. */
@@ -226,18 +270,36 @@ export class AlmacenEventosTelegram {
 
   borrar(): void {
     this.eventos = [];
+    this.contador = null;
+    this.ignoradosVentana = [];
     this.guardar();
   }
 
-  /** Resuelve cuando lo pendiente ya está en disco. */
+  /** Resuelve cuando lo pendiente ya está en disco (escribe ya lo que esperaba el agrupado). */
   async guardado(): Promise<void> {
+    if (this.temporizador) {
+      clearTimeout(this.temporizador);
+      this.temporizador = null;
+      this.escribir();
+    }
     await this.cola;
   }
 
+  /** B2: agrupa las escrituras: muchos eventos seguidos reescriben el JSON una sola vez. */
   private guardar(): void {
+    if (!this.d.archivo || this.temporizador) return;
+    this.temporizador = setTimeout(() => {
+      this.temporizador = null;
+      this.escribir();
+    }, this.d.retardoGuardadoMs ?? RETARDO_GUARDADO_MS);
+    this.temporizador.unref?.();
+  }
+
+  private escribir(): void {
     const archivo = this.d.archivo;
     if (!archivo) return;
     const texto = JSON.stringify(this.eventos);
+    this.escrituras += 1;
     this.cola = this.cola
       .then(async () => {
         await mkdir(path.dirname(archivo), { recursive: true });
