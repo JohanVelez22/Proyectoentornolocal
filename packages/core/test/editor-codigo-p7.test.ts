@@ -177,9 +177,15 @@ describe('Editor de código: guardar como', () => {
     expect(await codigo(editor.guardarComo(path.join(proyecto, 'no', 'a.txt'), base('x')))).toBe(
       'editor.no_existe',
     );
-    expect(await codigo(editor.guardarComo('\\\\srv\\r\\a.txt', base('x')))).toBe(
-      'editor.ruta_invalida',
-    );
+    // Las rutas UNC (`\\servidor\recurso`) solo existen en Windows: en Linux y macOS es un nombre
+    // raro sin carpeta y se rechaza por otro motivo.
+    if (process.platform === 'win32') {
+      expect(await codigo(editor.guardarComo('\\\\srv\\r\\a.txt', base('x')))).toBe(
+        'editor.ruta_invalida',
+      );
+    } else {
+      expect(await codigo(editor.guardarComo('\\\\srv\\r\\a.txt', base('x')))).not.toBe('sin-error');
+    }
     expect(await codigo(editor.guardarComo(path.join(proyecto, 'a?.txt'), base('x')))).toBe(
       'editor.extension_invalida',
     );
