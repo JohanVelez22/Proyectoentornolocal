@@ -3194,6 +3194,11 @@ export interface ApiEntorno {
       datos: Uint8Array,
       opciones?: { confirmadoSobrescribir?: boolean },
     ): Promise<ResultadoGuardarPdf>;
+    /**
+     * Reemplaza el PDF que se abrió (la ruta de `abrir`): exige `confirmado === true`, deja antes
+     * una copia del original en la carpeta de datos y escribe de forma atómica.
+     */
+    reemplazar(ruta: string, datos: Uint8Array, confirmado: true): Promise<ResultadoGuardarPdf>;
     /** Firmas guardadas para reutilizar (imágenes PNG, solo en este equipo). */
     firmas(): Promise<FirmaGuardada[]>;
     guardarFirma(nombre: string, pngBase64: string): Promise<FirmaGuardada>;
@@ -4349,6 +4354,7 @@ export const RUTAS_IPC = [
   'editorPdf.leerParaInsertar',
   'editorPdf.elegirGuardar',
   'editorPdf.guardar',
+  'editorPdf.reemplazar',
   'editorPdf.firmas',
   'editorPdf.guardarFirma',
   'editorPdf.borrarFirma',

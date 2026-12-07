@@ -1,6 +1,7 @@
 import type { TextosParciales } from '../es';
 import { githubRu } from '../github/ru';
 import { terminalRemotaRu } from '../terminalRemota/ru';
+import { editoresRu } from '../editores/ru';
 import { piezasTerminalRu } from '../piezasTerminal/ru';
 import { instalacionesRu } from '../instalaciones/ru';
 import { topologiaRu } from '../topologia/ru';
@@ -64,6 +65,7 @@ export const ruExtra: TextosParciales = {
       'Если появится окно разрешения Windows, вы можете его отменить: оно больше ничего не делает.',
     codigos: {
       ...terminalRemotaRu.codigos,
+      ...editoresRu.codigos,
       ...githubRu.codigos,
       ...piezasTerminalRu.codigos,
       ...instalacionesRu.codigos,
@@ -2801,6 +2803,7 @@ export const ruExtra: TextosParciales = {
     },
     lista: {
       terminalRemota: terminalRemotaRu.lista,
+      editorPdf: editoresRu.lista,
       utilidadesTerminal: piezasTerminalRu.lista,
       saludDiscos: {
         nombre: 'Состояние дисков',
@@ -6713,6 +6716,8 @@ export const ruExtra: TextosParciales = {
       'Метки блока WolfCore Dev неполные или повторяются: исправьте их в редакторе, прежде чем добавлять или удалять правила.',
   },
   terminalRemota: terminalRemotaRu.ui,
+  editorPdf: editoresRu.pdf,
+  editorCodigoExt: editoresRu.codigo,
   instalaciones: instalacionesRu.ui,
   piezasTerminal: {
     ui: piezasTerminalRu.ui,

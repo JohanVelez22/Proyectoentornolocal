@@ -1,6 +1,7 @@
 import type { TextosParciales } from '../es';
 import { githubDe } from '../github/de';
 import { terminalRemotaDe } from '../terminalRemota/de';
+import { editoresDe } from '../editores/de';
 import { piezasTerminalDe } from '../piezasTerminal/de';
 import { instalacionesDe } from '../instalaciones/de';
 import { topologiaDe } from '../topologia/de';
@@ -59,6 +60,7 @@ export const deExtra: TextosParciales = {
       'Falls ein Windows-Berechtigungsfenster erscheint, können Sie es abbrechen: Es bewirkt nichts mehr.',
     codigos: {
       ...terminalRemotaDe.codigos,
+      ...editoresDe.codigos,
       ...githubDe.codigos,
       ...piezasTerminalDe.codigos,
       ...instalacionesDe.codigos,
@@ -2921,6 +2923,7 @@ export const deExtra: TextosParciales = {
     },
     lista: {
       terminalRemota: terminalRemotaDe.lista,
+      editorPdf: editoresDe.lista,
       utilidadesTerminal: piezasTerminalDe.lista,
       saludDiscos: {
         nombre: 'Laufwerkszustand',
@@ -6898,6 +6901,8 @@ export const deExtra: TextosParciales = {
       'Die Markierungen des WolfCore-Dev-Blocks sind unvollständig oder doppelt: Korrigieren Sie sie im Editor, bevor Sie Regeln hinzufügen oder entfernen.',
   },
   terminalRemota: terminalRemotaDe.ui,
+  editorPdf: editoresDe.pdf,
+  editorCodigoExt: editoresDe.codigo,
   instalaciones: instalacionesDe.ui,
   piezasTerminal: {
     ui: piezasTerminalDe.ui,

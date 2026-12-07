@@ -1,6 +1,7 @@
 import type { TextosParciales } from '../es';
 import { githubTr } from '../github/tr';
 import { terminalRemotaTr } from '../terminalRemota/tr';
+import { editoresTr } from '../editores/tr';
 import { piezasTerminalTr } from '../piezasTerminal/tr';
 import { instalacionesTr } from '../instalaciones/tr';
 import { topologiaTr } from '../topologia/tr';
@@ -57,6 +58,7 @@ export const trExtra: TextosParciales = {
       'Bir Windows izin penceresi görünürse iptal edebilirsiniz: artık hiçbir şey yapmaz.',
     codigos: {
       ...terminalRemotaTr.codigos,
+      ...editoresTr.codigos,
       ...githubTr.codigos,
       ...piezasTerminalTr.codigos,
       ...instalacionesTr.codigos,
@@ -2767,6 +2769,7 @@ export const trExtra: TextosParciales = {
     },
     lista: {
       terminalRemota: terminalRemotaTr.lista,
+      editorPdf: editoresTr.lista,
       utilidadesTerminal: piezasTerminalTr.lista,
       saludDiscos: {
         nombre: 'Disk sağlığı',
@@ -6615,6 +6618,8 @@ export const trExtra: TextosParciales = {
       'WolfCore Dev bloğunun işaretleri eksik veya yinelenmiş: kural eklemeden ya da kaldırmadan önce düzenleyicide düzeltin.',
   },
   terminalRemota: terminalRemotaTr.ui,
+  editorPdf: editoresTr.pdf,
+  editorCodigoExt: editoresTr.codigo,
   instalaciones: instalacionesTr.ui,
   piezasTerminal: {
     ui: piezasTerminalTr.ui,

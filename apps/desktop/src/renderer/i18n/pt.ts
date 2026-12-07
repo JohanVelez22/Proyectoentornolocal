@@ -6,6 +6,7 @@
 import type { Textos } from './es';
 import { githubPt } from './github/pt';
 import { terminalRemotaPt } from './terminalRemota/pt';
+import { editoresPt } from './editores/pt';
 import { piezasTerminalPt } from './piezasTerminal/pt';
 import { instalacionesPt } from './instalaciones/pt';
 import { topologiaPt } from './topologia/pt';
@@ -117,6 +118,7 @@ export const pt: Textos = {
     },
     codigos: {
       ...terminalRemotaPt.codigos,
+      ...editoresPt.codigos,
       ...githubPt.codigos,
       ...piezasTerminalPt.codigos,
       ...instalacionesPt.codigos,
@@ -5870,6 +5872,7 @@ export const pt: Textos = {
     },
     lista: {
       terminalRemota: terminalRemotaPt.lista,
+      editorPdf: editoresPt.lista,
       utilidadesTerminal: piezasTerminalPt.lista,
       saludDiscos: {
         nombre: 'Saúde dos discos',
@@ -12179,6 +12182,8 @@ export const pt: Textos = {
       'As marcas do bloco do WolfCore Dev estão incompletas ou repetidas: corrija-as no editor antes de adicionar ou remover regras.',
   },
   terminalRemota: terminalRemotaPt.ui,
+  editorPdf: editoresPt.pdf,
+  editorCodigoExt: editoresPt.codigo,
   instalaciones: instalacionesPt.ui,
   piezasTerminal: {
     ui: piezasTerminalPt.ui,

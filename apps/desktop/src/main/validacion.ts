@@ -2811,6 +2811,23 @@ export function validarGuardarPdf(
   };
 }
 
+/**
+ * Reemplazar el PDF original (P7): la ruta es la del PDF que se abrió (propósito `pdf`, nunca una
+ * inventada por la ventana) y la confirmación debe ser exactamente `true`.
+ */
+export function validarReemplazarPdf(
+  ruta: unknown,
+  datos: unknown,
+  confirmado: unknown,
+  elegidas: RutasElegidas,
+): { ruta: string; datos: Uint8Array; opciones: OpcionesGuardarPdf } {
+  return {
+    ruta: elegidas.exigir(ruta, 'archivo', 'pdf'),
+    datos: bytesPdf(datos),
+    opciones: { confirmadoSobrescribir: confirmado === true },
+  };
+}
+
 /** Una firma para guardar: nombre corto y PNG en base64 (el núcleo vuelve a comprobar el PNG). */
 export function validarFirmaPdf(nombre: unknown, png: unknown): { nombre: string; png: string } {
   return {

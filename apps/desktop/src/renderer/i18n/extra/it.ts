@@ -1,6 +1,7 @@
 import type { TextosParciales } from '../es';
 import { githubIt } from '../github/it';
 import { terminalRemotaIt } from '../terminalRemota/it';
+import { editoresIt } from '../editores/it';
 import { piezasTerminalIt } from '../piezasTerminal/it';
 import { instalacionesIt } from '../instalaciones/it';
 import { topologiaIt } from '../topologia/it';
@@ -58,6 +59,7 @@ export const itExtra: TextosParciales = {
       'Se compare una finestra di autorizzazione di Windows, può annullarla: non fa più nulla.',
     codigos: {
       ...terminalRemotaIt.codigos,
+      ...editoresIt.codigos,
       ...githubIt.codigos,
       ...piezasTerminalIt.codigos,
       ...instalacionesIt.codigos,
@@ -2842,6 +2844,7 @@ export const itExtra: TextosParciales = {
     },
     lista: {
       terminalRemota: terminalRemotaIt.lista,
+      editorPdf: editoresIt.lista,
       utilidadesTerminal: piezasTerminalIt.lista,
       saludDiscos: {
         nombre: 'Salute dei dischi',
@@ -6765,6 +6768,8 @@ export const itExtra: TextosParciales = {
       'I marcatori del blocco di WolfCore Dev sono incompleti o ripetuti: correggili nell’editor prima di aggiungere o rimuovere regole.',
   },
   terminalRemota: terminalRemotaIt.ui,
+  editorPdf: editoresIt.pdf,
+  editorCodigoExt: editoresIt.codigo,
   instalaciones: instalacionesIt.ui,
   piezasTerminal: {
     ui: piezasTerminalIt.ui,

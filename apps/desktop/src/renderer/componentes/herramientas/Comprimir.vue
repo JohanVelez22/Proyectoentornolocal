@@ -77,7 +77,7 @@ async function optimizar(): Promise<void> {
 
 <template>
   <div class="herr">
-    <h3 class="titulo">{{ t.zip }}</h3>
+    <h3 class="titulo" data-foco="comprimir-zip">{{ t.zip }}</h3>
     <p class="herr-tenue">{{ t.zipAyuda }}</p>
     <div class="herr-fila">
       <NButton secondary :loading="ocupado('elegir')" @click="agregarArchivos">{{
@@ -117,7 +117,7 @@ async function optimizar(): Promise<void> {
       <p v-if="zip.omitidos" class="herr-tenue">{{ t.omitidos(zip.omitidos) }}</p>
     </template>
 
-    <h3 class="titulo">{{ t.pdf }}</h3>
+    <h3 class="titulo" data-foco="comprimir-pdf">{{ t.pdf }}</h3>
     <p class="herr-tenue">{{ t.pdfAyuda }}</p>
     <div class="herr-fila">
       <NButton secondary :loading="ocupado('elegirPdf')" @click="elegirPdf">{{

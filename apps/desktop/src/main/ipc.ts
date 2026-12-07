@@ -217,6 +217,7 @@ import {
   validarGuardarComoEditor,
   validarGuardarPdf,
   validarFirmaPdf,
+  validarReemplazarPdf,
   validarImportarPerfil,
   opcionesPlantilla,
   idPlantilla,
@@ -3797,7 +3798,10 @@ const TABLA: Record<RutaIpc, Manejador> = {
   'editorCodigo.guardarComo': async (n, s, ruta, opciones) => {
     const v = validarGuardarComoEditor(ruta, opciones, s.elegidas);
     try {
-      return { estado: 'guardado', ...(await n.guardarArchivoComoEditor(v.ruta, v.opciones)) };
+      const r = await n.guardarArchivoComoEditor(v.ruta, v.opciones);
+      // Ya es un archivo del editor: se puede guardar encima con `guardar` (propósito 'editor').
+      s.elegidas.registrar(v.ruta, 'editor');
+      return { estado: 'guardado', ...r };
     } catch (e) {
       if (e instanceof ErrorWolf && e.codigo === 'editor.destino_existe')
         return { estado: 'existe' };
@@ -3839,6 +3843,11 @@ const TABLA: Record<RutaIpc, Manejador> = {
   'editorPdf.guardar': (n, s, destino, datos, opciones) => {
     const v = validarGuardarPdf(destino, datos, opciones, s.elegidas);
     return n.guardarPdfEditor(v.destino, v.datos, v.opciones);
+  },
+  // Reemplazar el original: sin diálogo, sobre la ruta que se abrió, con confirmación exacta y copia previa.
+  'editorPdf.reemplazar': (n, s, ruta, datos, confirmado) => {
+    const v = validarReemplazarPdf(ruta, datos, confirmado, s.elegidas);
+    return n.guardarPdfEditor(v.ruta, v.datos, v.opciones);
   },
   'editorPdf.firmas': (n) => n.listarFirmasPdf(),
   'editorPdf.guardarFirma': (n, _s, nombre, png) => {

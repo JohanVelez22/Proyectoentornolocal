@@ -462,7 +462,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div class="herr">
+  <div class="herr" data-foco="imagen-a-texto">
     <p class="herr-tenue ayuda">{{ t.ayuda }}</p>
 
     <div

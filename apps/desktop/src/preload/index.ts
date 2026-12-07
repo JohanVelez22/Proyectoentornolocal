@@ -1037,6 +1037,8 @@ const api: ApiEntorno = {
     leerParaInsertar: (ruta) => invocar('editorPdf.leerParaInsertar', ruta),
     elegirGuardar: (nombre) => invocar('editorPdf.elegirGuardar', nombre),
     guardar: (destino, datos, opciones) => invocar('editorPdf.guardar', destino, datos, opciones),
+    reemplazar: (ruta, datos, confirmado) =>
+      invocar('editorPdf.reemplazar', ruta, datos, confirmado),
     firmas: () => invocar('editorPdf.firmas'),
     guardarFirma: (nombre, png) => invocar('editorPdf.guardarFirma', nombre, png),
     borrarFirma: (id) => invocar('editorPdf.borrarFirma', id),

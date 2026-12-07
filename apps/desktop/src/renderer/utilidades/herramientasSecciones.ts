@@ -57,6 +57,7 @@ export const TARJETAS_POR_SECCION: Record<SeccionHerramientas, readonly string[]
   ],
   seguridad: ['contrasenas', 'cripto', 'entorno'],
   archivos: [
+    'editorPdf',
     'imagenes',
     'comprimir',
     'descomprimir',
@@ -114,8 +115,12 @@ export function resolverHerramienta(id: string): DestinoHerramienta | null {
   return TARJETAS.includes(id) ? { tarjeta: id, herramienta: id } : null;
 }
 
+/** Herramientas que piden el panel más ancho posible (visores y editores). */
+export const HERRAMIENTAS_MUY_ANCHAS: readonly string[] = ['editorPdf', 'editor'];
+
 /** Herramientas que necesitan el panel ancho (dos columnas o tablas). */
 export const HERRAMIENTAS_ANCHAS: readonly string[] = [
+  'editorPdf',
   'diff',
   'diffCarpetas',
   'puertos',

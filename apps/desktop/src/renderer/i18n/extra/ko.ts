@@ -1,6 +1,7 @@
 import type { TextosParciales } from '../es';
 import { githubKo } from '../github/ko';
 import { terminalRemotaKo } from '../terminalRemota/ko';
+import { editoresKo } from '../editores/ko';
 import { piezasTerminalKo } from '../piezasTerminal/ko';
 import { instalacionesKo } from '../instalaciones/ko';
 import { topologiaKo } from '../topologia/ko';
@@ -53,6 +54,7 @@ export const koExtra: TextosParciales = {
     uacHuerfano: 'Windows 권한 창이 나타나면 취소하셔도 됩니다. 더 이상 아무 작업도 하지 않습니다.',
     codigos: {
       ...terminalRemotaKo.codigos,
+      ...editoresKo.codigos,
       ...githubKo.codigos,
       ...piezasTerminalKo.codigos,
       ...instalacionesKo.codigos,
@@ -2728,6 +2730,7 @@ export const koExtra: TextosParciales = {
     },
     lista: {
       terminalRemota: terminalRemotaKo.lista,
+      editorPdf: editoresKo.lista,
       utilidadesTerminal: piezasTerminalKo.lista,
       saludDiscos: { nombre: '디스크 상태', descripcion: '각 디스크의 상태, 이벤트, 판정 기준.' },
       analizadorUrl: {
@@ -6510,6 +6513,8 @@ export const koExtra: TextosParciales = {
       'WolfCore Dev 블록의 표시가 불완전하거나 중복되었습니다. 규칙을 추가하거나 제거하기 전에 편집기에서 고치세요.',
   },
   terminalRemota: terminalRemotaKo.ui,
+  editorPdf: editoresKo.pdf,
+  editorCodigoExt: editoresKo.codigo,
   instalaciones: instalacionesKo.ui,
   piezasTerminal: {
     ui: piezasTerminalKo.ui,

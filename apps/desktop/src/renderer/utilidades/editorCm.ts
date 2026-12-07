@@ -8,7 +8,12 @@ import {
   syntaxHighlighting,
   type LanguageSupport,
 } from '@codemirror/language';
-import { highlightSelectionMatches, searchKeymap } from '@codemirror/search';
+import {
+  gotoLine,
+  highlightSelectionMatches,
+  openSearchPanel,
+  searchKeymap,
+} from '@codemirror/search';
 import { EditorState, type Extension } from '@codemirror/state';
 import {
   drawSelection,
@@ -20,6 +25,7 @@ import {
 } from '@codemirror/view';
 import { tags as t } from '@lezer/highlight';
 import { COLORES_EDITOR, variableEditor } from './coloresEditor';
+import { lenguajeIni, lenguajeLote, lenguajePowerShell, lenguajeShell } from './lenguajesSimples';
 
 /**
  * Editor de código (D43): CodeMirror 6, empaquetado (sin CDN) y con los lenguajes en trozos aparte
@@ -39,7 +45,11 @@ export function temaEditor(oscuro: boolean): Extension {
   const vista = EditorView.theme(
     {
       '&': { color: c.texto, backgroundColor: c.fondo, height: '100%' },
-      '.cm-scroller': { fontFamily: 'var(--fuente-mono)', fontSize: '13px', lineHeight: '1.55' },
+      '.cm-scroller': {
+        fontFamily: 'var(--fuente-mono)',
+        fontSize: 'var(--tamano-editor, 13px)',
+        lineHeight: '1.55',
+      },
       '.cm-content': { caretColor: c.texto },
       '.cm-cursor, .cm-dropCursor': { borderLeftColor: c.texto },
       '&.cm-focused': { outline: '2px solid var(--acento)', outlineOffset: '-2px' },
@@ -119,41 +129,120 @@ export function temaEditor(oscuro: boolean): Extension {
   return [vista, syntaxHighlighting(sintaxis)];
 }
 
-/** Lenguaje por extensión; los paquetes se cargan al pedirlos (un trozo aparte por lenguaje). */
-const LENGUAJES: Record<string, () => Promise<LanguageSupport>> = {
-  js: () => import('@codemirror/lang-javascript').then((m) => m.javascript()),
-  mjs: () => import('@codemirror/lang-javascript').then((m) => m.javascript()),
-  cjs: () => import('@codemirror/lang-javascript').then((m) => m.javascript()),
-  jsx: () => import('@codemirror/lang-javascript').then((m) => m.javascript({ jsx: true })),
-  ts: () => import('@codemirror/lang-javascript').then((m) => m.javascript({ typescript: true })),
-  mts: () => import('@codemirror/lang-javascript').then((m) => m.javascript({ typescript: true })),
-  tsx: () =>
+/**
+ * Lenguajes que ofrece el selector de la barra de estado (P7). Cada uno se carga al pedirlo (un
+ * trozo aparte por paquete); `texto` es texto plano.
+ */
+export const IDS_LENGUAJE = [
+  'texto',
+  'javascript',
+  'typescript',
+  'json',
+  'html',
+  'css',
+  'php',
+  'python',
+  'markdown',
+  'sql',
+  'yaml',
+  'xml',
+  'shell',
+  'batch',
+  'powershell',
+  'ini',
+] as const;
+export type IdLenguaje = (typeof IDS_LENGUAJE)[number];
+
+const CARGAS: Record<IdLenguaje, (() => Promise<LanguageSupport | Extension>) | null> = {
+  texto: null,
+  javascript: () => import('@codemirror/lang-javascript').then((m) => m.javascript({ jsx: true })),
+  typescript: () =>
     import('@codemirror/lang-javascript').then((m) =>
       m.javascript({ typescript: true, jsx: true }),
     ),
   json: () => import('@codemirror/lang-json').then((m) => m.json()),
   html: () => import('@codemirror/lang-html').then((m) => m.html()),
-  htm: () => import('@codemirror/lang-html').then((m) => m.html()),
-  vue: () => import('@codemirror/lang-html').then((m) => m.html()),
   css: () => import('@codemirror/lang-css').then((m) => m.css()),
   php: () => import('@codemirror/lang-php').then((m) => m.php()),
-  py: () => import('@codemirror/lang-python').then((m) => m.python()),
-  md: () => import('@codemirror/lang-markdown').then((m) => m.markdown()),
+  python: () => import('@codemirror/lang-python').then((m) => m.python()),
   markdown: () => import('@codemirror/lang-markdown').then((m) => m.markdown()),
   sql: () => import('@codemirror/lang-sql').then((m) => m.sql()),
-  yml: () => import('@codemirror/lang-yaml').then((m) => m.yaml()),
   yaml: () => import('@codemirror/lang-yaml').then((m) => m.yaml()),
+  // XML se colorea con el analizador de HTML (etiquetas, atributos, comentarios).
+  xml: () => import('@codemirror/lang-html').then((m) => m.html({ autoCloseTags: false })),
+  shell: () => Promise.resolve(lenguajeShell()),
+  batch: () => Promise.resolve(lenguajeLote()),
+  powershell: () => Promise.resolve(lenguajePowerShell()),
+  ini: () => Promise.resolve(lenguajeIni()),
 };
 
-/** Extensión del archivo, sin punto y en minúsculas ('' si no tiene). */
-export function extensionDe(nombre: string): string {
-  const i = nombre.lastIndexOf('.');
-  return i > 0 ? nombre.slice(i + 1).toLowerCase() : '';
+/** Lenguaje por extensión (o por nombre completo, como `Dockerfile` o `.bashrc`). */
+const POR_EXTENSION: Record<string, IdLenguaje> = {
+  js: 'javascript',
+  mjs: 'javascript',
+  cjs: 'javascript',
+  jsx: 'javascript',
+  ts: 'typescript',
+  mts: 'typescript',
+  cts: 'typescript',
+  tsx: 'typescript',
+  json: 'json',
+  jsonc: 'json',
+  html: 'html',
+  htm: 'html',
+  vue: 'html',
+  css: 'css',
+  php: 'php',
+  py: 'python',
+  md: 'markdown',
+  markdown: 'markdown',
+  sql: 'sql',
+  yml: 'yaml',
+  yaml: 'yaml',
+  xml: 'xml',
+  svg: 'xml',
+  xsd: 'xml',
+  xaml: 'xml',
+  sh: 'shell',
+  bash: 'shell',
+  zsh: 'shell',
+  bat: 'batch',
+  cmd: 'batch',
+  ps1: 'powershell',
+  psm1: 'powershell',
+  psd1: 'powershell',
+  ini: 'ini',
+  conf: 'ini',
+  cfg: 'ini',
+  toml: 'ini',
+  properties: 'ini',
+  env: 'ini',
+  example: 'ini',
+};
+
+const POR_NOMBRE: Record<string, IdLenguaje> = {
+  '.bashrc': 'shell',
+  '.zshrc': 'shell',
+  '.profile': 'shell',
+  dockerfile: 'shell',
+  '.gitignore': 'texto',
+  '.editorconfig': 'ini',
+  '.env.example': 'ini',
+};
+
+/** Id de lenguaje que corresponde al nombre de un archivo (`texto` si no se reconoce). */
+export function idLenguajeDe(nombre: string): IdLenguaje {
+  const n = nombre.toLowerCase();
+  const exacto = POR_NOMBRE[n];
+  if (exacto) return exacto;
+  const i = n.lastIndexOf('.');
+  const ext = i >= 0 ? n.slice(i + 1) : '';
+  return POR_EXTENSION[ext] ?? 'texto';
 }
 
-/** Soporte del lenguaje del archivo, o null si no hay (se edita como texto plano). */
-export async function lenguajeDe(nombre: string): Promise<LanguageSupport | null> {
-  const carga = LENGUAJES[extensionDe(nombre)];
+/** Soporte del lenguaje elegido (nada si es texto plano o no se pudo cargar). */
+export async function cargarLenguaje(id: IdLenguaje): Promise<Extension | null> {
+  const carga = CARGAS[id];
   if (!carga) return null;
   try {
     return await carga();
@@ -162,14 +251,28 @@ export async function lenguajeDe(nombre: string): Promise<LanguageSupport | null
   }
 }
 
+/** Extensión del archivo, sin punto y en minúsculas ('' si no tiene). */
+export function extensionDe(nombre: string): string {
+  const i = nombre.lastIndexOf('.');
+  return i > 0 ? nombre.slice(i + 1).toLowerCase() : '';
+}
+
+/** Soporte del lenguaje del archivo, o null si no hay (se edita como texto plano). */
+export async function lenguajeDe(nombre: string): Promise<Extension | null> {
+  return cargarLenguaje(idLenguajeDe(nombre));
+}
+
 export interface OpcionesBase {
   /** Etiqueta accesible del área de texto. */
   etiqueta: string;
   /** Frases de la interfaz de CodeMirror (búsqueda, plegado…) en el idioma activo. */
   frases: Record<string, string>;
   alCambiar: () => void;
-  alMoverCursor: (linea: number, columna: number) => void;
+  /** Línea, columna y cuántos caracteres hay seleccionados (0 sin selección). */
+  alMoverCursor: (linea: number, columna: number, seleccionados: number) => void;
   alGuardar: () => void;
+  /** Ctrl+rueda o Ctrl+± / Ctrl+0: `1`/`-1` cambian el tamaño y `0` lo restablece. */
+  alZoom?: (paso: -1 | 0 | 1) => void;
 }
 
 /** Extensiones comunes del editor: números de línea, historial, búsqueda, plegado y atajos. */
@@ -195,6 +298,44 @@ export function extensionesBase(o: OpcionesBase): Extension[] {
           return true;
         },
       },
+      { key: 'Mod-h', preventDefault: true, run: openSearchPanel },
+      { key: 'Mod-g', preventDefault: true, run: gotoLine },
+      ...(o.alZoom
+        ? [
+            {
+              key: 'Mod-=',
+              preventDefault: true,
+              run: () => {
+                o.alZoom?.(1);
+                return true;
+              },
+            },
+            {
+              key: 'Mod-+',
+              preventDefault: true,
+              run: () => {
+                o.alZoom?.(1);
+                return true;
+              },
+            },
+            {
+              key: 'Mod--',
+              preventDefault: true,
+              run: () => {
+                o.alZoom?.(-1);
+                return true;
+              },
+            },
+            {
+              key: 'Mod-0',
+              preventDefault: true,
+              run: () => {
+                o.alZoom?.(0);
+                return true;
+              },
+            },
+          ]
+        : []),
       ...defaultKeymap,
       ...historyKeymap,
       ...searchKeymap,
@@ -204,9 +345,9 @@ export function extensionesBase(o: OpcionesBase): Extension[] {
     EditorView.updateListener.of((u) => {
       if (u.docChanged) o.alCambiar();
       if (u.selectionSet || u.docChanged) {
-        const pos = u.state.selection.main.head;
-        const linea = u.state.doc.lineAt(pos);
-        o.alMoverCursor(linea.number, pos - linea.from + 1);
+        const sel = u.state.selection.main;
+        const linea = u.state.doc.lineAt(sel.head);
+        o.alMoverCursor(linea.number, sel.head - linea.from + 1, Math.abs(sel.to - sel.from));
       }
     }),
   ];

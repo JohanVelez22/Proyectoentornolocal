@@ -16,6 +16,7 @@ import { computed, onMounted, ref, type Component } from 'vue';
 import type { ConversionOfrecida, EstadoConversor, Formato } from '../../../shared/api';
 import { api } from '../../api';
 import { useAccion } from '../../composables/useAccion';
+import { solicitudes } from '../../composables/solicitudes';
 import { textos } from '../../i18n';
 import {
   destinosDe,
@@ -71,7 +72,15 @@ async function cargar(): Promise<void> {
   const r = await ejecutar('listar', () => api().herramientas.conversionesDocumento());
   if (r) estado.value = r;
 }
-onMounted(cargar);
+onMounted(() => {
+  void cargar();
+  // El Editor de PDF (P7) pide abrir de una vez «Unir» o «Dividir».
+  const pedida = solicitudes.pdfOperacion;
+  if (pedida) {
+    solicitudes.pdfOperacion = null;
+    abrirOp(pedida);
+  }
+});
 
 async function elegir(): Promise<void> {
   const ruta = await ejecutar('elegir', () => api().sistema.elegirArchivo());
@@ -253,7 +262,7 @@ function quitarMotor(): void {
     <p v-if="tipoNoSoportado" class="herr-aviso" role="alert">{{ t.tipoNoSoportado }}</p>
 
     <template v-if="de && destinos.length">
-      <div class="herr-etiqueta">{{ t.convertirA }}</div>
+      <div class="herr-etiqueta" data-foco="conversor-formato">{{ t.convertirA }}</div>
       <div class="destinos" role="radiogroup" :aria-label="t.convertirA">
         <button
           v-for="c in destinos"
@@ -303,7 +312,7 @@ function quitarMotor(): void {
 
     <h3 class="titulo">{{ t.pdfTitulo }}</h3>
     <p class="herr-tenue">{{ t.pdfAyuda }}</p>
-    <div class="cuadricula" role="group" :aria-label="t.pdfTitulo">
+    <div class="cuadricula" role="group" :aria-label="t.pdfTitulo" data-foco="conversor-pdf-unir">
       <button
         v-for="o in OPERACIONES"
         :key="o"

@@ -6,6 +6,7 @@
 import type { Textos } from './es';
 import { githubFr } from './github/fr';
 import { terminalRemotaFr } from './terminalRemota/fr';
+import { editoresFr } from './editores/fr';
 import { piezasTerminalFr } from './piezasTerminal/fr';
 import { instalacionesFr } from './instalaciones/fr';
 import { topologiaFr } from './topologia/fr';
@@ -118,6 +119,7 @@ export const fr: Textos = {
     },
     codigos: {
       ...terminalRemotaFr.codigos,
+      ...editoresFr.codigos,
       ...githubFr.codigos,
       ...piezasTerminalFr.codigos,
       ...instalacionesFr.codigos,
@@ -6021,6 +6023,7 @@ export const fr: Textos = {
     },
     lista: {
       terminalRemota: terminalRemotaFr.lista,
+      editorPdf: editoresFr.lista,
       utilidadesTerminal: piezasTerminalFr.lista,
       saludDiscos: {
         nombre: 'Santé des disques',
@@ -12476,6 +12479,8 @@ export const fr: Textos = {
       'Les marqueurs du bloc WolfCore Dev sont incomplets ou répétés : corrigez-les dans l’éditeur avant d’ajouter ou de retirer des règles.',
   },
   terminalRemota: terminalRemotaFr.ui,
+  editorPdf: editoresFr.pdf,
+  editorCodigoExt: editoresFr.codigo,
   instalaciones: instalacionesFr.ui,
   piezasTerminal: {
     ui: piezasTerminalFr.ui,
