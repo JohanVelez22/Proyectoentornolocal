@@ -222,7 +222,7 @@ const descartar = (id?: string): Promise<unknown> =>
       <template #footer>
         <div class="herr-fila pie">
           <NButton secondary @click="abierto = false">{{ c.cancelar }}</NButton>
-          <NButton type="primary" :loading="ocupado('rec-guardar')" @click="guardar">{{
+          <NButton type="success" :loading="ocupado('rec-guardar')" @click="guardar">{{
             c.guardar
           }}</NButton>
         </div>

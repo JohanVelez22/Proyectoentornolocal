@@ -178,7 +178,7 @@ async function eliminar(): Promise<void> {
         </div>
         <div class="herr-fila">
           <NButton secondary @click="cerrar">{{ c.cancelar }}</NButton>
-          <NButton type="primary" :loading="ocupado('evento-guardar')" @click="guardar">{{
+          <NButton type="success" :loading="ocupado('evento-guardar')" @click="guardar">{{
             c.guardar
           }}</NButton>
         </div>

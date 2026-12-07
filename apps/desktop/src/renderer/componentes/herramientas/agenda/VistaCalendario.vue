@@ -213,7 +213,9 @@ const VISTAS: Vista[] = ['mes', 'semana', 'dia'];
 }
 .titulo {
   font-size: var(--wc-texto-lg);
-  text-transform: capitalize;
+}
+.titulo::first-letter {
+  text-transform: uppercase;
 }
 .mes {
   display: grid;
