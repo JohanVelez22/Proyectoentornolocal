@@ -329,7 +329,7 @@ function confirmarRestaurar(v: VersionVhost): void {
     <NModal
       v-model:show="verHistorial"
       preset="card"
-      class="modal-historial"
+      :style="{ width: 'min(560px, 92vw)' }"
       :title="t.historialTitulo"
       :bordered="false"
     >
@@ -456,9 +456,6 @@ function confirmarRestaurar(v: VersionVhost): void {
   grid-template-columns: minmax(0, 1fr) auto auto;
   align-items: center;
   gap: 12px;
-}
-.modal-historial {
-  width: min(560px, 92vw);
 }
 @media (prefers-reduced-motion: reduce) {
   .chevron {

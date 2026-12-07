@@ -119,7 +119,7 @@ async function eliminar(): Promise<void> {
     :show="show"
     preset="card"
     :title="evento ? t.tituloEditar : t.tituloNuevo"
-    class="dialogo"
+    :style="{ width: 'min(520px, calc(100vw - 32px))' }"
     :bordered="false"
     @update:show="(v: boolean) => emit('update:show', v)"
   >
@@ -188,9 +188,6 @@ async function eliminar(): Promise<void> {
 </template>
 
 <style scoped>
-.dialogo {
-  width: min(520px, calc(100vw - var(--wc-esp-8)));
-}
 .form {
   display: flex;
   flex-direction: column;

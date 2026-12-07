@@ -970,19 +970,22 @@ watch(host, (h) => {
       >
         {{ x.minimapa }}
       </NButton>
-      <NButton size="small" secondary :aria-label="x.zoomMenos" @click="cambiarZoom(-1)"
-        >A−</NButton
-      >
-      <NButton
-        size="small"
-        secondary
-        :aria-label="x.zoomRestablecer"
-        :title="x.zoomRestablecer"
-        @click="cambiarZoom(0)"
-      >
-        {{ tamanoFuente }} px
-      </NButton>
-      <NButton size="small" secondary :aria-label="x.zoomMas" @click="cambiarZoom(1)">A+</NButton>
+      <!-- Los tres de la letra van juntos: al estrecharse la ventana no se parten en dos filas. -->
+      <div class="grupo-zoom">
+        <NButton size="small" secondary :aria-label="x.zoomMenos" @click="cambiarZoom(-1)"
+          >A−</NButton
+        >
+        <NButton
+          size="small"
+          secondary
+          :aria-label="x.zoomRestablecer"
+          :title="x.zoomRestablecer"
+          @click="cambiarZoom(0)"
+        >
+          {{ tamanoFuente }} px
+        </NButton>
+        <NButton size="small" secondary :aria-label="x.zoomMas" @click="cambiarZoom(1)">A+</NButton>
+      </div>
     </div>
 
     <p v-if="activa && activa.eol === 'mixto'" class="herr-tenue">{{ t.saltosMixtos.aviso }}</p>
@@ -1338,6 +1341,12 @@ watch(host, (h) => {
 </template>
 
 <style scoped>
+.grupo-zoom {
+  display: inline-flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 8px;
+}
 .recientes {
   width: 150px;
 }

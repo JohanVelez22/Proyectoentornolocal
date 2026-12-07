@@ -75,7 +75,8 @@ const codigo = computed(() =>
 );
 const vence = computed(() =>
   dispositivo.value.estado === 'esperando'
-    ? formatearFecha(dispositivo.value.vence, { timeStyle: 'short' })
+    ? // «2:56 p. m.» no se parte en dos líneas.
+      formatearFecha(dispositivo.value.vence, { timeStyle: 'short' }).replace(/\s/g, '\u00a0')
     : '',
 );
 const permisos = PERMISOS_GH.join(', ');
@@ -333,6 +334,7 @@ async function quitarToken(): Promise<void> {
 }
 .conexion {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 12px;
   padding: var(--wc-esp-2) var(--wc-esp-3);
@@ -349,7 +351,8 @@ async function quitarToken(): Promise<void> {
   color: var(--texto-ok);
 }
 .conexion-texto {
-  flex: 1;
+  /* Con los tres botones al lado el texto quedaba en una columna de 130 px: pasan debajo. */
+  flex: 1 1 260px;
   min-width: 0;
   display: flex;
   flex-direction: column;
@@ -363,6 +366,8 @@ async function quitarToken(): Promise<void> {
 .conexion-botones {
   display: flex;
   flex-wrap: wrap;
+  flex: 0 1 auto;
+  margin-inline-start: auto;
   justify-content: flex-end;
   gap: var(--wc-esp-2);
 }

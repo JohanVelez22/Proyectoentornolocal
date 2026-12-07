@@ -130,7 +130,7 @@ const etiquetaBurbuja = (r: EntradaRegistroTelegram): string =>
           {{ r.texto || t.sistema }}
         </span>
         <template v-else>
-          <span class="cuerpo">{{ r.texto }}</span>
+          <span class="cuerpo" dir="auto">{{ r.texto }}</span>
           <time class="hora" :datetime="r.fecha">{{ hora(r.fecha) }}</time>
         </template>
       </li>

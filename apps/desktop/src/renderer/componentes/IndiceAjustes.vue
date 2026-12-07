@@ -121,6 +121,8 @@ const t = textos.ajustes;
   border-bottom: 1px solid rgba(128, 128, 128, 0.25);
 }
 .pestana {
+  /* Ocupa su celda: sin esto las de una línea quedaban a la izquierda y las de dos centradas. */
+  width: 100%;
   padding: var(--wc-esp-2) var(--wc-esp-2);
   border: 0;
   border-bottom: 2px solid transparent;
