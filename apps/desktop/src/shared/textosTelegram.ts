@@ -100,6 +100,9 @@ const TEXTOS: Partial<Record<IdiomaUi, TextosTelegram>> & { en: TextosTelegram }
       'El PIN de las acciones remotas se restableció desde WolfCore Dev, en su equipo.',
     avisoRestablecimientoPedido:
       'Se pidió un código para restablecer el PIN desde WolfCore Dev. Se envió a su correo de recuperación.',
+    soloPin: 'Envíe solo el PIN, con dígitos. Por seguridad cancelé la acción: vuelva a pedirla.',
+    avisoCorreoCambiado: 'El correo de recuperación del PIN se cambió desde WolfCore Dev.',
+    avisoCorreoQuitado: 'El correo de recuperación del PIN se quitó desde WolfCore Dev.',
   },
   en: {
     solicitudRecibida:
@@ -191,6 +194,10 @@ const TEXTOS: Partial<Record<IdiomaUi, TextosTelegram>> & { en: TextosTelegram }
       'The PIN for remote actions was reset from WolfCore Dev, on your computer.',
     avisoRestablecimientoPedido:
       'A code to reset the PIN was requested from WolfCore Dev. It was sent to your recovery email.',
+    soloPin:
+      'Send only the PIN, in digits. For safety I cancelled the action: send the command again.',
+    avisoCorreoCambiado: 'The PIN recovery email was changed from WolfCore Dev.',
+    avisoCorreoQuitado: 'The PIN recovery email was removed from WolfCore Dev.',
   },
   pt: {
     solicitudRecibida:
@@ -285,6 +292,10 @@ const TEXTOS: Partial<Record<IdiomaUi, TextosTelegram>> & { en: TextosTelegram }
       'O PIN das ações remotas foi redefinido no WolfCore Dev, no seu computador.',
     avisoRestablecimientoPedido:
       'Foi pedido um código para redefinir o PIN no WolfCore Dev. Ele foi enviado ao seu e-mail de recuperação.',
+    soloPin:
+      'Envie só o PIN, com dígitos. Por segurança cancelei a ação: envie o comando novamente.',
+    avisoCorreoCambiado: 'O e-mail de recuperação do PIN foi alterado no WolfCore Dev.',
+    avisoCorreoQuitado: 'O e-mail de recuperação do PIN foi removido no WolfCore Dev.',
   },
   fr: {
     solicitudRecibida:
@@ -386,6 +397,10 @@ const TEXTOS: Partial<Record<IdiomaUi, TextosTelegram>> & { en: TextosTelegram }
       'Le PIN des actions à distance a été réinitialisé depuis WolfCore Dev, sur votre ordinateur.',
     avisoRestablecimientoPedido:
       'Un code pour réinitialiser le PIN a été demandé depuis WolfCore Dev. Il a été envoyé à votre e-mail de récupération.',
+    soloPin:
+      'Envoyez seulement le PIN, en chiffres. Par sécurité, j’ai annulé l’action : renvoyez la commande.',
+    avisoCorreoCambiado: 'L’e-mail de récupération du PIN a été modifié depuis WolfCore Dev.',
+    avisoCorreoQuitado: 'L’e-mail de récupération du PIN a été supprimé depuis WolfCore Dev.',
   },
   de: {
     solicitudRecibida:
@@ -485,6 +500,10 @@ const TEXTOS: Partial<Record<IdiomaUi, TextosTelegram>> & { en: TextosTelegram }
       'Die PIN für Fernaktionen wurde in WolfCore Dev auf Ihrem Computer zurückgesetzt.',
     avisoRestablecimientoPedido:
       'In WolfCore Dev wurde ein Code zum Zurücksetzen der PIN angefordert. Er wurde an Ihre Wiederherstellungs-E-Mail gesendet.',
+    soloPin:
+      'Senden Sie nur die PIN als Ziffern. Zur Sicherheit habe ich die Aktion abgebrochen: Senden Sie den Befehl erneut.',
+    avisoCorreoCambiado: 'Die Wiederherstellungs-E-Mail der PIN wurde in WolfCore Dev geändert.',
+    avisoCorreoQuitado: 'Die Wiederherstellungs-E-Mail der PIN wurde in WolfCore Dev entfernt.',
   },
   it: {
     solicitudRecibida:
@@ -581,6 +600,10 @@ const TEXTOS: Partial<Record<IdiomaUi, TextosTelegram>> & { en: TextosTelegram }
       'Il PIN delle azioni remote è stato reimpostato da WolfCore Dev, sul suo computer.',
     avisoRestablecimientoPedido:
       'Da WolfCore Dev è stato chiesto un codice per reimpostare il PIN. È stato inviato alla sua e-mail di recupero.',
+    soloPin:
+      'Invii solo il PIN, in cifre. Per sicurezza ho annullato l’azione: invii di nuovo il comando.',
+    avisoCorreoCambiado: 'L’e-mail di recupero del PIN è stata cambiata da WolfCore Dev.',
+    avisoCorreoQuitado: 'L’e-mail di recupero del PIN è stata rimossa da WolfCore Dev.',
   },
   ru: {
     solicitudRecibida:
@@ -673,6 +696,10 @@ const TEXTOS: Partial<Record<IdiomaUi, TextosTelegram>> & { en: TextosTelegram }
     avisoPinRestablecido: 'PIN удалённых действий сброшен в WolfCore Dev на вашем компьютере.',
     avisoRestablecimientoPedido:
       'В WolfCore Dev запрошен код для сброса PIN. Он отправлен на вашу резервную почту.',
+    soloPin:
+      'Отправьте только PIN цифрами. В целях безопасности я отменил действие: отправьте команду снова.',
+    avisoCorreoCambiado: 'Резервная почта для PIN изменена в WolfCore Dev.',
+    avisoCorreoQuitado: 'Резервная почта для PIN удалена в WolfCore Dev.',
   },
   zh: {
     solicitudRecibida:
@@ -753,6 +780,9 @@ const TEXTOS: Partial<Record<IdiomaUi, TextosTelegram>> & { en: TextosTelegram }
     avisoPinRestablecido: '远程操作的 PIN 已在您电脑上的 WolfCore Dev 中重置。',
     avisoRestablecimientoPedido:
       '已在 WolfCore Dev 中请求重置 PIN 的验证码，已发送到您的恢复邮箱。',
+    soloPin: '请只发送数字 PIN。为安全起见，我已取消该操作：请重新发送命令。',
+    avisoCorreoCambiado: 'PIN 的恢复邮箱已在 WolfCore Dev 中更换。',
+    avisoCorreoQuitado: 'PIN 的恢复邮箱已在 WolfCore Dev 中删除。',
   },
   ja: {
     solicitudRecibida:
@@ -846,6 +876,10 @@ const TEXTOS: Partial<Record<IdiomaUi, TextosTelegram>> & { en: TextosTelegram }
       'リモート操作の PIN がお使いのパソコンの WolfCore Dev でリセットされました。',
     avisoRestablecimientoPedido:
       'WolfCore Dev で PIN リセット用のコードが要求され、復旧用メールに送信されました。',
+    soloPin:
+      'PIN を数字だけで送ってください。安全のため操作を取り消しました。コマンドをもう一度送ってください。',
+    avisoCorreoCambiado: 'PIN の復旧用メールが WolfCore Dev で変更されました。',
+    avisoCorreoQuitado: 'PIN の復旧用メールが WolfCore Dev で削除されました。',
   },
   ko: {
     solicitudRecibida:
@@ -937,6 +971,9 @@ const TEXTOS: Partial<Record<IdiomaUi, TextosTelegram>> & { en: TextosTelegram }
     avisoPinRestablecido: '원격 작업 PIN이 컴퓨터의 WolfCore Dev에서 재설정되었습니다.',
     avisoRestablecimientoPedido:
       'WolfCore Dev에서 PIN 재설정 코드가 요청되어 복구 이메일로 보냈습니다.',
+    soloPin: 'PIN만 숫자로 보내세요. 안전을 위해 작업을 취소했습니다: 명령을 다시 보내세요.',
+    avisoCorreoCambiado: 'PIN 복구 이메일이 WolfCore Dev에서 변경되었습니다.',
+    avisoCorreoQuitado: 'PIN 복구 이메일이 WolfCore Dev에서 제거되었습니다.',
   },
   hi: {
     solicitudRecibida:
@@ -1021,6 +1058,9 @@ const TEXTOS: Partial<Record<IdiomaUi, TextosTelegram>> & { en: TextosTelegram }
     avisoPinRestablecido: 'रिमोट कार्रवाइयों का PIN आपके कंप्यूटर पर WolfCore Dev से रीसेट किया गया।',
     avisoRestablecimientoPedido:
       'WolfCore Dev से PIN रीसेट का कोड माँगा गया। वह आपके रिकवरी ईमेल पर भेजा गया।',
+    soloPin: 'केवल PIN अंकों में भेजें। सुरक्षा के लिए मैंने कार्रवाई रद्द कर दी: कमांड फिर से भेजें।',
+    avisoCorreoCambiado: 'PIN का रिकवरी ईमेल WolfCore Dev से बदला गया।',
+    avisoCorreoQuitado: 'PIN का रिकवरी ईमेल WolfCore Dev से हटाया गया।',
   },
   tr: {
     solicitudRecibida:
@@ -1116,6 +1156,10 @@ const TEXTOS: Partial<Record<IdiomaUi, TextosTelegram>> & { en: TextosTelegram }
       'Uzaktan işlemlerin PIN’i bilgisayarınızdaki WolfCore Dev’den sıfırlandı.',
     avisoRestablecimientoPedido:
       'WolfCore Dev’den PIN sıfırlama kodu istendi. Kurtarma e-postanıza gönderildi.',
+    soloPin:
+      'Yalnızca PIN’i rakamlarla gönderin. Güvenlik için işlemi iptal ettim: komutu yeniden gönderin.',
+    avisoCorreoCambiado: 'PIN kurtarma e-postası WolfCore Dev’den değiştirildi.',
+    avisoCorreoQuitado: 'PIN kurtarma e-postası WolfCore Dev’den kaldırıldı.',
   },
   id: {
     solicitudRecibida:
@@ -1211,6 +1255,10 @@ const TEXTOS: Partial<Record<IdiomaUi, TextosTelegram>> & { en: TextosTelegram }
     avisoPinRestablecido: 'PIN tindakan jarak jauh direset dari WolfCore Dev, di komputer Anda.',
     avisoRestablecimientoPedido:
       'Kode untuk mereset PIN diminta dari WolfCore Dev. Kode itu dikirim ke email pemulihan Anda.',
+    soloPin:
+      'Kirim PIN saja, dalam angka. Demi keamanan, tindakan saya batalkan: kirim perintahnya lagi.',
+    avisoCorreoCambiado: 'Email pemulihan PIN diubah dari WolfCore Dev.',
+    avisoCorreoQuitado: 'Email pemulihan PIN dihapus dari WolfCore Dev.',
   },
   pl: {
     solicitudRecibida:
@@ -1306,6 +1354,10 @@ const TEXTOS: Partial<Record<IdiomaUi, TextosTelegram>> & { en: TextosTelegram }
       'PIN akcji zdalnych został zresetowany w WolfCore Dev na Twoim komputerze.',
     avisoRestablecimientoPedido:
       'W WolfCore Dev poproszono o kod do zresetowania PIN-u. Wysłano go na Twój e-mail odzyskiwania.',
+    soloPin:
+      'Wyślij sam PIN, cyframi. Dla bezpieczeństwa anulowałem akcję: wyślij polecenie ponownie.',
+    avisoCorreoCambiado: 'E-mail odzyskiwania PIN-u został zmieniony w WolfCore Dev.',
+    avisoCorreoQuitado: 'E-mail odzyskiwania PIN-u został usunięty w WolfCore Dev.',
   },
   nl: {
     solicitudRecibida:
@@ -1402,6 +1454,10 @@ const TEXTOS: Partial<Record<IdiomaUi, TextosTelegram>> & { en: TextosTelegram }
       'De pincode voor acties op afstand is hersteld in WolfCore Dev op uw computer.',
     avisoRestablecimientoPedido:
       'In WolfCore Dev is een code aangevraagd om de pincode te herstellen. Hij is naar uw herstel-e-mail gestuurd.',
+    soloPin:
+      'Stuur alleen de pincode, in cijfers. Voor de veiligheid heb ik de actie geannuleerd: stuur de opdracht opnieuw.',
+    avisoCorreoCambiado: 'De herstel-e-mail van de pincode is gewijzigd in WolfCore Dev.',
+    avisoCorreoQuitado: 'De herstel-e-mail van de pincode is verwijderd in WolfCore Dev.',
   },
   uk: {
     solicitudRecibida:
@@ -1493,6 +1549,10 @@ const TEXTOS: Partial<Record<IdiomaUi, TextosTelegram>> & { en: TextosTelegram }
     avisoPinRestablecido: 'PIN віддалених дій скинуто у WolfCore Dev на вашому комп’ютері.',
     avisoRestablecimientoPedido:
       'У WolfCore Dev запитано код для скидання PIN. Його надіслано на вашу резервну пошту.',
+    soloPin:
+      'Надішліть лише PIN цифрами. З міркувань безпеки я скасував дію: надішліть команду ще раз.',
+    avisoCorreoCambiado: 'Резервну пошту для PIN змінено у WolfCore Dev.',
+    avisoCorreoQuitado: 'Резервну пошту для PIN видалено у WolfCore Dev.',
   },
 };
 

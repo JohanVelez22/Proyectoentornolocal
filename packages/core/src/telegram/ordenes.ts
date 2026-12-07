@@ -33,8 +33,11 @@ const MAX_CONFIRMACIONES = 10;
 const FORMATO_BOTON = /^(ok|no):([a-f0-9]{16})$/;
 const MAX_LINEAS_ESTADO = 40;
 const MAX_EVENTOS_CHAT = 10;
-/** Un mensaje de solo dígitos (con espacios) se trata como un PIN aunque no se haya pedido. */
-const PARECE_PIN = /^\s*\d[\d\s]{3,23}\s*$/;
+/**
+ * Un mensaje de 6 a 12 dígitos (con espacios sueltos entre ellos) se trata como un PIN, se haya
+ * pedido o no. Solo eso: otro texto nunca gasta un intento (B1).
+ */
+const PARECE_PIN = /^\s*\d(?: ?\d){5,11}\s*$/;
 
 export interface ServicioResumen {
   id: string;
@@ -121,6 +124,11 @@ export interface TextosOrdenes {
   avisoPinCambiado: string;
   avisoPinRestablecido: string;
   avisoRestablecimientoPedido: string;
+  /** B1: con un PIN pendiente llegó otro texto: se cancela la acción. */
+  soloPin: string;
+  /** M1: el correo de recuperación se cambió o se quitó desde la app. */
+  avisoCorreoCambiado: string;
+  avisoCorreoQuitado: string;
 }
 
 /** Lo que las órdenes necesitan del chat aprobado (lo pone el servicio). */
@@ -339,6 +347,13 @@ export class Ordenes {
   anular(): void {
     this.confirmaciones.anular();
     this.peticion = null;
+  }
+
+  /** B1: anula la acción que esperaba el PIN de este chat. Devuelve si había una. */
+  cancelarPin(chatId: number): boolean {
+    const habia = this.esperaPin(chatId);
+    if (this.peticion?.chatId === chatId) this.peticion = null;
+    return habia;
   }
 
   /** ¿Hay una acción de este chat esperando el PIN (y no caducó)? */

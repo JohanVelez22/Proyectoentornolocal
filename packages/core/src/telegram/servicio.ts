@@ -958,12 +958,10 @@ export class ServicioTelegram {
     if (m.chatTipo !== 'private') return this.ignorar(m.chatId, m.usuario, 'ignorado');
     if (this.esDelChatAprobado(m.chatId, m.deId)) {
       // P9b: la respuesta con el PIN (o algo que lo parece) nunca se anota ni va al modelo.
-      if (
-        m.texto !== null &&
-        !esOrden(m.texto) &&
-        (this.ordenes.esperaPin(m.chatId) || pareceUnPin(m.texto))
-      ) {
-        return this.alPin(m, m.texto);
+      if (m.texto !== null && !esOrden(m.texto)) {
+        if (pareceUnPin(m.texto)) return this.alPin(m, m.texto);
+        // B1: con un PIN pendiente, otro texto NO gasta un intento: cancela la acción.
+        if (this.ordenes.esperaPin(m.chatId)) return this.alTextoConPinPendiente(m);
       }
       const tipo = esOrden(m.texto) ? 'comando' : 'mensaje';
       // De una nota de voz o una foto solo se anota qué era: nunca su contenido.
@@ -1022,6 +1020,20 @@ export class ServicioTelegram {
       this.cerrarEvento(ev, { resultado: 'error' });
       throw e;
     }
+  }
+
+  /**
+   * B1: texto que no tiene forma de PIN mientras una acción lo esperaba. Puede ser un PIN mal
+   * escrito, así que tampoco se anota, se intenta borrar y no va al modelo; la acción se cancela y
+   * se pide enviar solo el PIN.
+   */
+  private async alTextoConPinPendiente(m: MensajeTelegram): Promise<void> {
+    this.ordenes.cancelarPin(m.chatId);
+    await this.cliente?.borrarMensaje(m.chatId, m.mensajeId).catch(() => undefined);
+    if (!this.cabeMensaje()) return this.ignorar(m.chatId, m.usuario, 'limitado', 'pin');
+    this.registrar('recibido', 'confirmacion', m.chatId, '');
+    this.nuevoEvento('pin', m.chatId, m.usuario, '', 'ignorado');
+    await this.enviarAlChat(this.d.textos().soloPin, 'respuesta');
   }
 
   /** Un mensaje que no se atiende: se cuenta y queda como evento (sin su texto si es de un chat no aprobado). */

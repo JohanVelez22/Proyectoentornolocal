@@ -314,16 +314,28 @@ describe('solo el chat vinculado y texto libre', () => {
     await m.svc.detener();
   });
 
-  it('con una acción esperando PIN, el siguiente texto se trata como PIN: se borra y no va al modelo', async () => {
+  it('B1: con una acción esperando PIN, otro texto no gasta un intento: cancela y pide solo el PIN', async () => {
     const m = montar();
     await conPin(m);
     await vinculado(m);
     m.tg.escribir(55, '/apagar nginx');
     await hasta(() => ultimo(m).texto.startsWith('PEDIR_PIN'));
     m.tg.escribir(55, 'mi pin es secreto');
-    await hasta(() => ultimo(m).texto === 'PIN_INCORRECTO 4');
+    await hasta(() => ultimo(m).texto === 'SOLO_PIN');
+    expect((await m.svc.estado()).seguridad.restantes).toBe(5);
+    expect(m.svc['ordenes'].esperaPin(55)).toBe(false);
     expect(m.asistente.preguntas).toEqual([]);
     expect(m.tg.borrados()).toHaveLength(1);
+    // La acción ya no espera: el PIN correcto después no ejecuta nada.
+    m.tg.escribir(55, PIN);
+    await hasta(() => ultimo(m).texto === 'SIN_ACCION_PENDIENTE');
+    expect(m.servicios.detenidos).toEqual([]);
+    // Un texto corto de dígitos (no es un PIN) tampoco cuenta como intento.
+    m.tg.escribir(55, '/apagar nginx');
+    await hasta(() => ultimo(m).texto.startsWith('PEDIR_PIN'));
+    m.tg.escribir(55, '1234');
+    await hasta(() => ultimo(m).texto === 'SOLO_PIN');
+    expect((await m.svc.estado()).seguridad.restantes).toBe(5);
     expect(m.svc.registro().some((r) => r.texto.includes('secreto'))).toBe(false);
     expect(m.svc.eventos().some((x) => x.resumen.includes('secreto'))).toBe(false);
     await m.svc.detener();
