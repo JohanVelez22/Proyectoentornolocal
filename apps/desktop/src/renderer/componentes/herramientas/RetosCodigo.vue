@@ -10,10 +10,10 @@ import {
   LENGUAJES_RETO,
   PUNTOS_NIVEL,
   retosDe,
+  textoReto,
   type LenguajeReto,
   type NivelReto,
   type Reto,
-  type TextoBilingue,
 } from '../../i18n/retos';
 
 /**
@@ -62,8 +62,9 @@ const respondida = computed(() => elegida.value !== null);
 const acerto = computed(() => reto.value !== null && elegida.value === reto.value.correcta);
 const terminado = computed(() => cola.value.length > 0 && indice.value >= cola.value.length);
 
-/** Explicación y pregunta: en español o en inglés (los demás idiomas, en inglés). */
-const enIdioma = (x: TextoBilingue): string => (idioma.value === 'es' ? x.es : x.en);
+/** Explicación y pregunta en el idioma activo (en inglés si ese idioma no las trae). */
+const enIdioma = (campo: 'explicacion' | 'pregunta'): string =>
+  reto.value ? textoReto(reto.value, campo, idioma.value) : '';
 
 const lineas = computed(() => (reto.value?.codigo ?? '').split('\n'));
 
@@ -153,7 +154,7 @@ const claseOpcion = (i: number): Record<string, boolean> => ({
         <NTag size="small" :bordered="false">{{ t.niveles[reto.nivel] }}</NTag>
         <span class="herr-tenue progreso">{{ t.progreso(indice + 1, cola.length) }}</span>
       </header>
-      <p v-if="reto.pregunta" class="pregunta">{{ enIdioma(reto.pregunta) }}</p>
+      <p v-if="reto.pregunta" class="pregunta">{{ enIdioma('pregunta') }}</p>
 
       <div v-for="tb in reto.tablas ?? []" :key="tb.nombre" class="tabla-reto">
         <span class="herr-etiqueta">{{ t.tabla(tb.nombre) }}</span>
@@ -207,7 +208,7 @@ const claseOpcion = (i: number): Record<string, boolean> => ({
             ? t.correcto(PUNTOS_NIVEL[reto.nivel])
             : t.incorrecto(textoOpcion(reto, reto.opciones[reto.correcta]!))
         }}</strong>
-        <p>{{ enIdioma(reto.explicacion) }}</p>
+        <p>{{ enIdioma('explicacion') }}</p>
         <div class="herr-fila">
           <NButton type="primary" data-testid="retos-siguiente" @click="siguiente">
             <template #icon

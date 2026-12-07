@@ -5,8 +5,12 @@
  * documentación oficial y anotadas en su explicación).
  *
  * El código y las opciones no se traducen (son código). La pregunta (en las de Git) y la explicación
- * van en español y en inglés; los demás idiomas muestran la inglesa.
+ * van en español y en inglés aquí, y en los otros 14 idiomas en `retosTextos/` (por id de reto); si
+ * a un idioma le falta un texto, se muestra el inglés.
  */
+import type { IdiomaUi } from '@pel/core';
+import { TEXTOS_RETOS } from './retosTextos';
+
 export const LENGUAJES_RETO = ['php', 'javascript', 'python', 'sql', 'git'] as const;
 export type LenguajeReto = (typeof LENGUAJES_RETO)[number];
 export const NIVELES_RETO = ['facil', 'medio', 'dificil'] as const;
@@ -1248,6 +1252,19 @@ export const RETOS: readonly Reto[] = [
 ];
 
 /** Retos de un lenguaje y, si se pide, de un nivel. */
+/** Explicación o pregunta de un reto en el idioma pedido; si ese idioma no la trae, en inglés. */
+export function textoReto(
+  reto: Pick<Reto, 'id' | 'explicacion' | 'pregunta'>,
+  campo: 'explicacion' | 'pregunta',
+  idioma: IdiomaUi,
+): string {
+  const base = reto[campo];
+  if (!base) return '';
+  if (idioma === 'es') return base.es;
+  if (idioma === 'en') return base.en;
+  return TEXTOS_RETOS[idioma]?.[reto.id]?.[campo] ?? base.en;
+}
+
 export function retosDe(lenguaje: LenguajeReto, nivel: NivelReto | 'todos'): Reto[] {
   return RETOS.filter((r) => r.lenguaje === lenguaje && (nivel === 'todos' || r.nivel === nivel));
 }
