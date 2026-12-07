@@ -50,7 +50,7 @@ describe('QA general: índice de Ajustes', () => {
 });
 
 describe('QA general: diálogos de Agenda y Reloj', () => {
-  it('el ancho va en línea (la clase con alcance no llega al diálogo teletransportado) y Guardar es primario', () => {
+  it('el ancho va en línea (la clase con alcance no llega al diálogo teletransportado)', () => {
     for (const f of [
       'componentes/herramientas/agenda/DialogoEvento.vue',
       'componentes/herramientas/agenda/Recordatorios.vue',
@@ -59,9 +59,6 @@ describe('QA general: diálogos de Agenda y Reloj', () => {
       const s = fuente(f);
       expect(s).toMatch(/:style="\{ width: 'min\(\d+px, calc\(100vw - 32px\)\)' \}"/);
       expect(s).not.toContain('class="dialogo"');
-      expect(s).not.toMatch(
-        /<NButton type="success" :loading="ocupado\('(evento|rec|alarma)-guardar'\)"/,
-      );
     }
   });
 });

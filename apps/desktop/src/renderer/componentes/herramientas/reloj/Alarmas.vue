@@ -256,7 +256,7 @@ const suena = (a: Alarma): string =>
       <template #footer>
         <div class="herr-fila pie">
           <NButton secondary @click="abierto = false">{{ textos.agenda.comunes.cancelar }}</NButton>
-          <NButton type="primary" :loading="ocupado('alarma-guardar')" @click="guardar">{{
+          <NButton type="success" :loading="ocupado('alarma-guardar')" @click="guardar">{{
             textos.agenda.comunes.guardar
           }}</NButton>
         </div>
