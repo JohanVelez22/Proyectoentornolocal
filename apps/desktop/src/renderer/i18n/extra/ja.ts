@@ -2,6 +2,7 @@ import type { TextosParciales } from '../es';
 import { githubJa } from '../github/ja';
 import { terminalRemotaJa } from '../terminalRemota/ja';
 import { agendaJa } from '../agenda/ja';
+import { editoresJa } from '../editores/ja';
 import { piezasTerminalJa } from '../piezasTerminal/ja';
 import { instalacionesJa } from '../instalaciones/ja';
 import { topologiaJa } from '../topologia/ja';
@@ -56,6 +57,7 @@ export const jaExtra: TextosParciales = {
     codigos: {
       ...terminalRemotaJa.codigos,
       ...agendaJa.codigos,
+      ...editoresJa.codigos,
       ...githubJa.codigos,
       ...piezasTerminalJa.codigos,
       ...instalacionesJa.codigos,
@@ -2814,6 +2816,7 @@ export const jaExtra: TextosParciales = {
       terminalRemota: terminalRemotaJa.lista,
       agenda: agendaJa.lista.agenda,
       reloj: agendaJa.lista.reloj,
+      editorPdf: editoresJa.lista,
       utilidadesTerminal: piezasTerminalJa.lista,
       saludDiscos: {
         nombre: 'ディスクの状態',
@@ -6683,6 +6686,8 @@ export const jaExtra: TextosParciales = {
   terminalRemota: terminalRemotaJa.ui,
   agenda: agendaJa.ui.agenda,
   reloj: agendaJa.ui.reloj,
+  editorPdf: editoresJa.pdf,
+  editorCodigoExt: editoresJa.codigo,
   instalaciones: instalacionesJa.ui,
   piezasTerminal: {
     ui: piezasTerminalJa.ui,

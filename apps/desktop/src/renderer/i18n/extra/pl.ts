@@ -2,6 +2,7 @@ import type { TextosParciales } from '../es';
 import { githubPl } from '../github/pl';
 import { terminalRemotaPl } from '../terminalRemota/pl';
 import { agendaPl } from '../agenda/pl';
+import { editoresPl } from '../editores/pl';
 import { piezasTerminalPl } from '../piezasTerminal/pl';
 import { instalacionesPl } from '../instalaciones/pl';
 import { topologiaPl } from '../topologia/pl';
@@ -66,6 +67,7 @@ export const plExtra: TextosParciales = {
     codigos: {
       ...terminalRemotaPl.codigos,
       ...agendaPl.codigos,
+      ...editoresPl.codigos,
       ...githubPl.codigos,
       ...piezasTerminalPl.codigos,
       ...instalacionesPl.codigos,
@@ -2839,6 +2841,7 @@ export const plExtra: TextosParciales = {
       terminalRemota: terminalRemotaPl.lista,
       agenda: agendaPl.lista.agenda,
       reloj: agendaPl.lista.reloj,
+      editorPdf: editoresPl.lista,
       utilidadesTerminal: piezasTerminalPl.lista,
       saludDiscos: {
         nombre: 'Kondycja dysków',
@@ -6764,6 +6767,8 @@ export const plExtra: TextosParciales = {
   terminalRemota: terminalRemotaPl.ui,
   agenda: agendaPl.ui.agenda,
   reloj: agendaPl.ui.reloj,
+  editorPdf: editoresPl.pdf,
+  editorCodigoExt: editoresPl.codigo,
   instalaciones: instalacionesPl.ui,
   piezasTerminal: {
     ui: piezasTerminalPl.ui,

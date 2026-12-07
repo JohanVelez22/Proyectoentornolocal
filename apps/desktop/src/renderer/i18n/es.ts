@@ -1,5 +1,6 @@
 import { terminalRemotaEs } from './terminalRemota/es';
 import { agendaEs } from './agenda/es';
+import { editoresEs } from './editores/es';
 import { piezasTerminalEs } from './piezasTerminal/es';
 import { instalacionesEs } from './instalaciones/es';
 import { topologiaEs } from './topologia/es';
@@ -113,6 +114,7 @@ export const es = {
     codigos: {
       ...terminalRemotaEs.codigos,
       ...agendaEs.codigos,
+      ...editoresEs.codigos,
       ...githubEs.codigos,
       ...piezasTerminalEs.codigos,
       ...instalacionesEs.codigos,
@@ -5873,6 +5875,7 @@ export const es = {
       terminalRemota: terminalRemotaEs.lista,
       agenda: agendaEs.lista.agenda,
       reloj: agendaEs.lista.reloj,
+      editorPdf: editoresEs.lista,
       utilidadesTerminal: piezasTerminalEs.lista,
       saludDiscos: {
         nombre: 'Salud de discos',
@@ -12186,6 +12189,8 @@ export const es = {
   terminalRemota: terminalRemotaEs.ui,
   agenda: agendaEs.ui.agenda,
   reloj: agendaEs.ui.reloj,
+  editorPdf: editoresEs.pdf,
+  editorCodigoExt: editoresEs.codigo,
   instalaciones: instalacionesEs.ui,
   piezasTerminal: {
     ui: piezasTerminalEs.ui,

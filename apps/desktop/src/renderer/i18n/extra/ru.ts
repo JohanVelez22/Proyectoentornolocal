@@ -2,6 +2,7 @@ import type { TextosParciales } from '../es';
 import { githubRu } from '../github/ru';
 import { terminalRemotaRu } from '../terminalRemota/ru';
 import { agendaRu } from '../agenda/ru';
+import { editoresRu } from '../editores/ru';
 import { piezasTerminalRu } from '../piezasTerminal/ru';
 import { instalacionesRu } from '../instalaciones/ru';
 import { topologiaRu } from '../topologia/ru';
@@ -66,6 +67,7 @@ export const ruExtra: TextosParciales = {
     codigos: {
       ...terminalRemotaRu.codigos,
       ...agendaRu.codigos,
+      ...editoresRu.codigos,
       ...githubRu.codigos,
       ...piezasTerminalRu.codigos,
       ...instalacionesRu.codigos,
@@ -2805,6 +2807,7 @@ export const ruExtra: TextosParciales = {
       terminalRemota: terminalRemotaRu.lista,
       agenda: agendaRu.lista.agenda,
       reloj: agendaRu.lista.reloj,
+      editorPdf: editoresRu.lista,
       utilidadesTerminal: piezasTerminalRu.lista,
       saludDiscos: {
         nombre: 'Состояние дисков',
@@ -6719,6 +6722,8 @@ export const ruExtra: TextosParciales = {
   terminalRemota: terminalRemotaRu.ui,
   agenda: agendaRu.ui.agenda,
   reloj: agendaRu.ui.reloj,
+  editorPdf: editoresRu.pdf,
+  editorCodigoExt: editoresRu.codigo,
   instalaciones: instalacionesRu.ui,
   piezasTerminal: {
     ui: piezasTerminalRu.ui,

@@ -2,6 +2,7 @@ import type { TextosParciales } from '../es';
 import { githubKo } from '../github/ko';
 import { terminalRemotaKo } from '../terminalRemota/ko';
 import { agendaKo } from '../agenda/ko';
+import { editoresKo } from '../editores/ko';
 import { piezasTerminalKo } from '../piezasTerminal/ko';
 import { instalacionesKo } from '../instalaciones/ko';
 import { topologiaKo } from '../topologia/ko';
@@ -55,6 +56,7 @@ export const koExtra: TextosParciales = {
     codigos: {
       ...terminalRemotaKo.codigos,
       ...agendaKo.codigos,
+      ...editoresKo.codigos,
       ...githubKo.codigos,
       ...piezasTerminalKo.codigos,
       ...instalacionesKo.codigos,
@@ -2732,6 +2734,7 @@ export const koExtra: TextosParciales = {
       terminalRemota: terminalRemotaKo.lista,
       agenda: agendaKo.lista.agenda,
       reloj: agendaKo.lista.reloj,
+      editorPdf: editoresKo.lista,
       utilidadesTerminal: piezasTerminalKo.lista,
       saludDiscos: { nombre: '디스크 상태', descripcion: '각 디스크의 상태, 이벤트, 판정 기준.' },
       analizadorUrl: {
@@ -6516,6 +6519,8 @@ export const koExtra: TextosParciales = {
   terminalRemota: terminalRemotaKo.ui,
   agenda: agendaKo.ui.agenda,
   reloj: agendaKo.ui.reloj,
+  editorPdf: editoresKo.pdf,
+  editorCodigoExt: editoresKo.codigo,
   instalaciones: instalacionesKo.ui,
   piezasTerminal: {
     ui: piezasTerminalKo.ui,

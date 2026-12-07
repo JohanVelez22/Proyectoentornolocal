@@ -2,6 +2,7 @@ import type { TextosParciales } from '../es';
 import { githubZh } from '../github/zh';
 import { terminalRemotaZh } from '../terminalRemota/zh';
 import { agendaZh } from '../agenda/zh';
+import { editoresZh } from '../editores/zh';
 import { piezasTerminalZh } from '../piezasTerminal/zh';
 import { instalacionesZh } from '../instalaciones/zh';
 import { topologiaZh } from '../topologia/zh';
@@ -55,6 +56,7 @@ export const zhExtra: TextosParciales = {
     codigos: {
       ...terminalRemotaZh.codigos,
       ...agendaZh.codigos,
+      ...editoresZh.codigos,
       ...githubZh.codigos,
       ...piezasTerminalZh.codigos,
       ...instalacionesZh.codigos,
@@ -2524,6 +2526,7 @@ export const zhExtra: TextosParciales = {
       terminalRemota: terminalRemotaZh.lista,
       agenda: agendaZh.lista.agenda,
       reloj: agendaZh.lista.reloj,
+      editorPdf: editoresZh.lista,
       utilidadesTerminal: piezasTerminalZh.lista,
       saludDiscos: { nombre: '磁盘健康', descripcion: '每个磁盘的状态、事件以及结论的判定方式。' },
       analizadorUrl: {
@@ -6110,6 +6113,8 @@ export const zhExtra: TextosParciales = {
   terminalRemota: terminalRemotaZh.ui,
   agenda: agendaZh.ui.agenda,
   reloj: agendaZh.ui.reloj,
+  editorPdf: editoresZh.pdf,
+  editorCodigoExt: editoresZh.codigo,
   instalaciones: instalacionesZh.ui,
   piezasTerminal: {
     ui: piezasTerminalZh.ui,

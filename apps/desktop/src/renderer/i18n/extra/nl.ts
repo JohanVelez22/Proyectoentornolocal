@@ -2,6 +2,7 @@ import type { TextosParciales } from '../es';
 import { githubNl } from '../github/nl';
 import { terminalRemotaNl } from '../terminalRemota/nl';
 import { agendaNl } from '../agenda/nl';
+import { editoresNl } from '../editores/nl';
 import { piezasTerminalNl } from '../piezasTerminal/nl';
 import { instalacionesNl } from '../instalaciones/nl';
 import { topologiaNl } from '../topologia/nl';
@@ -61,6 +62,7 @@ export const nlExtra: TextosParciales = {
     codigos: {
       ...terminalRemotaNl.codigos,
       ...agendaNl.codigos,
+      ...editoresNl.codigos,
       ...githubNl.codigos,
       ...piezasTerminalNl.codigos,
       ...instalacionesNl.codigos,
@@ -2874,6 +2876,7 @@ export const nlExtra: TextosParciales = {
       terminalRemota: terminalRemotaNl.lista,
       agenda: agendaNl.lista.agenda,
       reloj: agendaNl.lista.reloj,
+      editorPdf: editoresNl.lista,
       utilidadesTerminal: piezasTerminalNl.lista,
       saludDiscos: {
         nombre: 'Schijfgezondheid',
@@ -6819,6 +6822,8 @@ export const nlExtra: TextosParciales = {
   terminalRemota: terminalRemotaNl.ui,
   agenda: agendaNl.ui.agenda,
   reloj: agendaNl.ui.reloj,
+  editorPdf: editoresNl.pdf,
+  editorCodigoExt: editoresNl.codigo,
   instalaciones: instalacionesNl.ui,
   piezasTerminal: {
     ui: piezasTerminalNl.ui,

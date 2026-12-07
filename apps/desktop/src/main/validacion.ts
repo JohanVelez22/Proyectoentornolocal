@@ -28,6 +28,9 @@ import {
   MAX_PLANTILLAS,
   type FiltroUsoIa,
   MAX_BYTES_EDITOR,
+  LIMITES_EDITOR_PDF,
+  type OpcionesGuardarComo,
+  type OpcionesGuardarPdf,
   type OpcionesAbrirArchivo,
   type OpcionesGuardarArchivo,
   tokenTunelValido,
@@ -651,7 +654,8 @@ export type PropositoRuta =
   | 'info'
   | 'respaldoNube'
   | 'copias'
-  | 'restaurarCopia';
+  | 'restaurarCopia'
+  | 'pdf';
 
 /**
  * Rutas que el usuario eligió en los diálogos de esta sesión. Las rutas que leen o escriben
@@ -2636,14 +2640,24 @@ export function validarAbrirEditor(
 ): { ruta: string; opciones: OpcionesAbrirArchivo } {
   const r = elegidas.exigir(ruta, 'archivo', 'editor');
   const o = objetoPlano<Record<string, unknown>>(opciones ?? {}, 'editor');
-  soloClaves(o, ['confirmadoRiesgo'], 'editor');
+  soloClaves(o, ['confirmadoRiesgo', 'codificacion'], 'editor');
   return {
     ruta: r,
-    opciones:
-      o['confirmadoRiesgo'] === undefined
+    opciones: {
+      ...(o['confirmadoRiesgo'] === undefined
         ? {}
-        : { confirmadoRiesgo: booleano(o['confirmadoRiesgo'], 'confirmadoRiesgo') },
+        : { confirmadoRiesgo: booleano(o['confirmadoRiesgo'], 'confirmadoRiesgo') }),
+      ...(o['codificacion'] === undefined
+        ? {}
+        : { codificacion: codificacionEditor(o['codificacion']) }),
+    },
   };
+}
+
+/** Codificación de un archivo del editor: solo UTF-8 o ANSI (Windows-1252). */
+function codificacionEditor(v: unknown): 'utf8' | 'windows-1252' {
+  if (v !== 'utf8' && v !== 'windows-1252') throw new Error('Argumento no válido: codificación');
+  return v;
 }
 
 /**
@@ -2668,6 +2682,7 @@ export function validarGuardarEditor(
       'confirmadoRiesgo',
       'sobrescribir',
       'aceptarNormalizar',
+      'codificacion',
     ],
     'editor',
   );
@@ -2703,7 +2718,121 @@ export function validarGuardarEditor(
       ...(o['aceptarNormalizar'] === undefined
         ? {}
         : { aceptarNormalizar: booleano(o['aceptarNormalizar'], 'aceptarNormalizar') }),
+      ...(o['codificacion'] === undefined
+        ? {}
+        : { codificacion: codificacionEditor(o['codificacion']) }),
     },
+  };
+}
+
+/**
+ * «Guardar como…» del editor de código (P7): el destino sale del diálogo de guardar (propósito
+ * `guardar`) y el texto, los saltos y las banderas se acotan aquí. `confirmado` pasa tal cual: el
+ * núcleo exige `true` exacto.
+ */
+export function validarGuardarComoEditor(
+  ruta: unknown,
+  opciones: unknown,
+  elegidas: RutasElegidas,
+): { ruta: string; opciones: OpcionesGuardarComo } {
+  const r = elegidas.exigir(ruta, 'archivo', 'guardar');
+  const o = objetoPlano<Record<string, unknown>>(opciones, 'editor');
+  soloClaves(
+    o,
+    [
+      'contenido',
+      'eol',
+      'bom',
+      'codificacion',
+      'confirmado',
+      'confirmadoRiesgo',
+      'sobrescribirExistente',
+    ],
+    'editor',
+  );
+  const contenido = o['contenido'];
+  if (typeof contenido !== 'string' || contenido.length > MAX_BYTES_EDITOR) {
+    throw new Error('Argumento no válido: contenido');
+  }
+  const eol = o['eol'];
+  if (eol !== 'lf' && eol !== 'crlf') throw new Error('Argumento no válido: eol');
+  return {
+    ruta: r,
+    opciones: {
+      contenido,
+      eol,
+      bom: booleano(o['bom'], 'bom'),
+      confirmado: o['confirmado'] as true,
+      ...(o['codificacion'] === undefined
+        ? {}
+        : { codificacion: codificacionEditor(o['codificacion']) }),
+      ...(o['confirmadoRiesgo'] === undefined
+        ? {}
+        : { confirmadoRiesgo: booleano(o['confirmadoRiesgo'], 'confirmadoRiesgo') }),
+      ...(o['sobrescribirExistente'] === undefined
+        ? {}
+        : { sobrescribirExistente: booleano(o['sobrescribirExistente'], 'sobrescribirExistente') }),
+    },
+  };
+}
+
+/* ───────────── Editor de PDF (P7) ───────────── */
+
+/** Bytes de un PDF que llegan de la ventana: un `Uint8Array` con el tope de tamaño del editor. */
+export function bytesPdf(v: unknown, nombre = 'datos'): Uint8Array {
+  if (!(v instanceof Uint8Array) || v.length === 0 || v.length > LIMITES_EDITOR_PDF.bytes) {
+    throw new Error(`Argumento no válido: ${nombre}`);
+  }
+  return v;
+}
+
+/**
+ * Guardar el PDF del editor: el destino sale del diálogo de guardar; reemplazar el original lo
+ * decide el núcleo con `confirmadoSobrescribir`, que aquí solo se comprueba que sea booleano.
+ */
+export function validarGuardarPdf(
+  destino: unknown,
+  datos: unknown,
+  opciones: unknown,
+  elegidas: RutasElegidas,
+): { destino: string; datos: Uint8Array; opciones: OpcionesGuardarPdf } {
+  const d = elegidas.exigir(destino, 'archivo', 'guardar');
+  const o = objetoPlano<Record<string, unknown>>(opciones ?? {}, 'pdf');
+  soloClaves(o, ['confirmadoSobrescribir'], 'pdf');
+  return {
+    destino: d,
+    datos: bytesPdf(datos),
+    opciones:
+      o['confirmadoSobrescribir'] === undefined
+        ? {}
+        : {
+            confirmadoSobrescribir: booleano(o['confirmadoSobrescribir'], 'confirmadoSobrescribir'),
+          },
+  };
+}
+
+/**
+ * Reemplazar el PDF original (P7): la ruta es la del PDF que se abrió (propósito `pdf`, nunca una
+ * inventada por la ventana) y la confirmación debe ser exactamente `true`.
+ */
+export function validarReemplazarPdf(
+  ruta: unknown,
+  datos: unknown,
+  confirmado: unknown,
+  elegidas: RutasElegidas,
+): { ruta: string; datos: Uint8Array; opciones: OpcionesGuardarPdf } {
+  return {
+    ruta: elegidas.exigir(ruta, 'archivo', 'pdf'),
+    datos: bytesPdf(datos),
+    opciones: { confirmadoSobrescribir: confirmado === true },
+  };
+}
+
+/** Una firma para guardar: nombre corto y PNG en base64 (el núcleo vuelve a comprobar el PNG). */
+export function validarFirmaPdf(nombre: unknown, png: unknown): { nombre: string; png: string } {
+  return {
+    nombre: textoAcotado(nombre, 1, 60, 'nombre'),
+    png: textoAcotado(png, 16, Math.ceil(LIMITES_EDITOR_PDF.bytesFirma * 1.4) + 8, 'firma'),
   };
 }
 

@@ -8,6 +8,7 @@ import {
   Calendar,
   Brush,
   Create,
+  Pencil,
   Camera,
   DocumentAttach,
   CodeSlash,
@@ -44,9 +45,11 @@ import { onBeforeRouteLeave, useRouter } from 'vue-router';
 import { origenNavegacion, volverAlOrigen } from '../composables/origenNavegacion';
 import IlustracionVacia from '../componentes/IlustracionVacia.vue';
 import { solicitudes } from '../composables/solicitudes';
+import { useFoco } from '../composables/useFoco';
 import { textos } from '../i18n';
 import {
   HERRAMIENTAS_ANCHAS,
+  HERRAMIENTAS_MUY_ANCHAS,
   SECCIONES_HERRAMIENTAS,
   TARJETAS_POR_SECCION,
   pestanasDe,
@@ -110,6 +113,7 @@ const componentes: Record<Clave, Component> = {
   guiaHttp: defineAsyncComponent(() => import('../componentes/herramientas/GuiaHttp.vue')),
   guiaGit: defineAsyncComponent(() => import('../componentes/herramientas/GuiaGit.vue')),
   editor: defineAsyncComponent(() => import('../componentes/herramientas/EditorCodigo.vue')),
+  editorPdf: defineAsyncComponent(() => import('../componentes/herramientas/EditorPdf.vue')),
   diffCarpetas: defineAsyncComponent(() => import('../componentes/herramientas/DiffCarpetas.vue')),
   ohMyPosh: defineAsyncComponent(() => import('../componentes/herramientas/PromptTerminal.vue')),
   utilidadesTerminal: defineAsyncComponent(
@@ -166,6 +170,7 @@ const iconos: Record<string, Component> = {
   saludDiscos: ShieldCheckmark,
   guias: Book,
   editor: Create,
+  editorPdf: Pencil,
 };
 
 /** Nombre y descripción de una tarjeta: las unificadas tienen los suyos; el resto, los de su herramienta. */
@@ -268,7 +273,10 @@ watch(
     // El punto exacto de la guía (su estado ya sobrevive en `estadoGuias`): se recupera al volver.
     desplazamientoVolver = volverPestana.value ? (cuerpoDelCajon()?.scrollTop ?? 0) : 0;
     // Cambiar de herramienta desde Ctrl+K con cambios sin guardar en el editor: se pregunta antes.
-    if (herramienta.value === 'editor' && destino.herramienta !== 'editor') {
+    if (
+      (herramienta.value === 'editor' || herramienta.value === 'editorPdf') &&
+      destino.herramienta !== herramienta.value
+    ) {
       void confirmarSalida().then((ok) => {
         if (ok) abrir(destino.tarjeta, destino.herramienta);
       });
@@ -281,6 +289,8 @@ watch(
 alMontar = false;
 
 const dialogo = useDialog();
+// Los accesos con `?foco=` (el Editor de PDF a Unir, Optimizar…) resaltan el punto exacto.
+useFoco();
 
 /** Con cambios sin guardar en el editor, cerrar o salir pide confirmación. */
 function confirmarSalida(): Promise<boolean> {
@@ -314,7 +324,12 @@ const pestanas = computed(() => (abierta.value ? pestanasDe(abierta.value) : [])
 const ancha = computed(
   () => !!herramienta.value && HERRAMIENTAS_ANCHAS.includes(herramienta.value),
 );
-const esEditor = computed(() => herramienta.value === 'editor');
+const esEditor = computed(
+  () => herramienta.value === 'editor' || herramienta.value === 'editorPdf',
+);
+const muyAncha = computed(
+  () => !!herramienta.value && HERRAMIENTAS_MUY_ANCHAS.includes(herramienta.value),
+);
 
 /** Cierra el cajón (pidiendo confirmar si el editor tiene cambios) y vuelve a donde se estaba. */
 /** Vuelve a la pestaña de la que se vino (la guía, por ejemplo). */
@@ -394,7 +409,7 @@ onBeforeRouteLeave(() => confirmarSalida());
 
     <NDrawer
       v-model:show="visible"
-      :width="ancha ? 'min(1000px, 92vw)' : 'min(620px, 92vw)'"
+      :width="muyAncha ? 'min(1360px, 96vw)' : ancha ? 'min(1000px, 92vw)' : 'min(620px, 92vw)'"
       placement="right"
       :close-on-esc="true"
       :mask-closable="!esEditor"

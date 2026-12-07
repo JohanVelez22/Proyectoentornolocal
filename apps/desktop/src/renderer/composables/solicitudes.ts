@@ -24,7 +24,9 @@ export const solicitudes = reactive({
   archivoFile: null as object | null,
   /** Carpeta que Uso del disco debe analizar al abrirse (la pide Info de archivo, D55). */
   carpetaDisco: null as string | null,
-  /** El editor de código tiene cambios sin guardar (para avisar al cerrar o salir). */
+  /** Operación de PDF que el conversor debe abrir al llegar (la pide el Editor de PDF, P7). */
+  pdfOperacion: null as 'unir' | 'dividir' | null,
+  /** El editor de código (o el de PDF) tiene cambios sin guardar (para avisar al cerrar o salir). */
   editorSinGuardar: false,
   /** Proyecto (id) cuyo gestor de variables .env debe abrir Proyectos (lo pide el editor de código). */
   verEnv: null as string | null,

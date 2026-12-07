@@ -2,6 +2,7 @@
 import type { Textos } from './es';
 import { terminalRemotaEn } from './terminalRemota/en';
 import { agendaEn } from './agenda/en';
+import { editoresEn } from './editores/en';
 import { piezasTerminalEn } from './piezasTerminal/en';
 import { instalacionesEn } from './instalaciones/en';
 import { topologiaEn } from './topologia/en';
@@ -115,6 +116,7 @@ export const en: Textos = {
     codigos: {
       ...terminalRemotaEn.codigos,
       ...agendaEn.codigos,
+      ...editoresEn.codigos,
       ...githubEn.codigos,
       ...piezasTerminalEn.codigos,
       ...instalacionesEn.codigos,
@@ -5823,6 +5825,7 @@ export const en: Textos = {
       terminalRemota: terminalRemotaEn.lista,
       agenda: agendaEn.lista.agenda,
       reloj: agendaEn.lista.reloj,
+      editorPdf: editoresEn.lista,
       utilidadesTerminal: piezasTerminalEn.lista,
       saludDiscos: {
         nombre: 'Disk health',
@@ -12121,6 +12124,8 @@ export const en: Textos = {
   terminalRemota: terminalRemotaEn.ui,
   agenda: agendaEn.ui.agenda,
   reloj: agendaEn.ui.reloj,
+  editorPdf: editoresEn.pdf,
+  editorCodigoExt: editoresEn.codigo,
   instalaciones: instalacionesEn.ui,
   piezasTerminal: {
     ui: piezasTerminalEn.ui,

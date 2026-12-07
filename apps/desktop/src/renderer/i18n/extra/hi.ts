@@ -2,6 +2,7 @@ import type { TextosParciales } from '../es';
 import { githubHi } from '../github/hi';
 import { terminalRemotaHi } from '../terminalRemota/hi';
 import { agendaHi } from '../agenda/hi';
+import { editoresHi } from '../editores/hi';
 import { piezasTerminalHi } from '../piezasTerminal/hi';
 import { instalacionesHi } from '../instalaciones/hi';
 import { topologiaHi } from '../topologia/hi';
@@ -57,6 +58,7 @@ export const hiExtra: TextosParciales = {
     codigos: {
       ...terminalRemotaHi.codigos,
       ...agendaHi.codigos,
+      ...editoresHi.codigos,
       ...githubHi.codigos,
       ...piezasTerminalHi.codigos,
       ...instalacionesHi.codigos,
@@ -2657,6 +2659,7 @@ export const hiExtra: TextosParciales = {
       terminalRemota: terminalRemotaHi.lista,
       agenda: agendaHi.lista.agenda,
       reloj: agendaHi.lista.reloj,
+      editorPdf: editoresHi.lista,
       utilidadesTerminal: piezasTerminalHi.lista,
       saludDiscos: {
         nombre: 'डिस्क की सेहत',
@@ -6384,6 +6387,8 @@ export const hiExtra: TextosParciales = {
   terminalRemota: terminalRemotaHi.ui,
   agenda: agendaHi.ui.agenda,
   reloj: agendaHi.ui.reloj,
+  editorPdf: editoresHi.pdf,
+  editorCodigoExt: editoresHi.codigo,
   instalaciones: instalacionesHi.ui,
   piezasTerminal: {
     ui: piezasTerminalHi.ui,

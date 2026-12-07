@@ -2,6 +2,7 @@ import type { TextosParciales } from '../es';
 import { githubIt } from '../github/it';
 import { terminalRemotaIt } from '../terminalRemota/it';
 import { agendaIt } from '../agenda/it';
+import { editoresIt } from '../editores/it';
 import { piezasTerminalIt } from '../piezasTerminal/it';
 import { instalacionesIt } from '../instalaciones/it';
 import { topologiaIt } from '../topologia/it';
@@ -60,6 +61,7 @@ export const itExtra: TextosParciales = {
     codigos: {
       ...terminalRemotaIt.codigos,
       ...agendaIt.codigos,
+      ...editoresIt.codigos,
       ...githubIt.codigos,
       ...piezasTerminalIt.codigos,
       ...instalacionesIt.codigos,
@@ -2846,6 +2848,7 @@ export const itExtra: TextosParciales = {
       terminalRemota: terminalRemotaIt.lista,
       agenda: agendaIt.lista.agenda,
       reloj: agendaIt.lista.reloj,
+      editorPdf: editoresIt.lista,
       utilidadesTerminal: piezasTerminalIt.lista,
       saludDiscos: {
         nombre: 'Salute dei dischi',
@@ -6771,6 +6774,8 @@ export const itExtra: TextosParciales = {
   terminalRemota: terminalRemotaIt.ui,
   agenda: agendaIt.ui.agenda,
   reloj: agendaIt.ui.reloj,
+  editorPdf: editoresIt.pdf,
+  editorCodigoExt: editoresIt.codigo,
   instalaciones: instalacionesIt.ui,
   piezasTerminal: {
     ui: piezasTerminalIt.ui,

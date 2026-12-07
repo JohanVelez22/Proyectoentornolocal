@@ -2,6 +2,7 @@ import type { TextosParciales } from '../es';
 import { githubTr } from '../github/tr';
 import { terminalRemotaTr } from '../terminalRemota/tr';
 import { agendaTr } from '../agenda/tr';
+import { editoresTr } from '../editores/tr';
 import { piezasTerminalTr } from '../piezasTerminal/tr';
 import { instalacionesTr } from '../instalaciones/tr';
 import { topologiaTr } from '../topologia/tr';
@@ -59,6 +60,7 @@ export const trExtra: TextosParciales = {
     codigos: {
       ...terminalRemotaTr.codigos,
       ...agendaTr.codigos,
+      ...editoresTr.codigos,
       ...githubTr.codigos,
       ...piezasTerminalTr.codigos,
       ...instalacionesTr.codigos,
@@ -2771,6 +2773,7 @@ export const trExtra: TextosParciales = {
       terminalRemota: terminalRemotaTr.lista,
       agenda: agendaTr.lista.agenda,
       reloj: agendaTr.lista.reloj,
+      editorPdf: editoresTr.lista,
       utilidadesTerminal: piezasTerminalTr.lista,
       saludDiscos: {
         nombre: 'Disk sağlığı',
@@ -6621,6 +6624,8 @@ export const trExtra: TextosParciales = {
   terminalRemota: terminalRemotaTr.ui,
   agenda: agendaTr.ui.agenda,
   reloj: agendaTr.ui.reloj,
+  editorPdf: editoresTr.pdf,
+  editorCodigoExt: editoresTr.codigo,
   instalaciones: instalacionesTr.ui,
   piezasTerminal: {
     ui: piezasTerminalTr.ui,

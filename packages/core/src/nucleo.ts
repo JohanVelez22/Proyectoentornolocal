@@ -376,9 +376,18 @@ import {
   EditorCodigo,
   type OpcionesAbrirArchivo,
   type OpcionesGuardarArchivo,
+  type OpcionesGuardarComo,
   type ResultadoAbrirArchivo,
   type ResultadoGuardarArchivo,
+  type ResultadoGuardarComo,
 } from './herramientas/editorCodigo';
+import {
+  EditorPdf,
+  type FirmaGuardada,
+  type OpcionesGuardarPdf,
+  type PdfAbierto,
+  type ResultadoGuardarPdf,
+} from './herramientas/editorPdf';
 import {
   escribirConfigProyecto,
   leerConfigProyecto,
@@ -1271,6 +1280,7 @@ export class Nucleo {
   private readonly liberadorMemoria: LiberadorMemoria;
   private readonly limpiezaDisco: LimpiezaDisco;
   private readonly editorCodigo: EditorCodigo;
+  private readonly editorPdf: EditorPdf;
 
   private constructor(
     readonly rutas: Rutas,
@@ -1344,6 +1354,12 @@ export class Nucleo {
       carpetaCopias: () => this.rutas.editorCopias(),
       carpetasPropias: () => this.carpetasPropias(),
       sitios: () => this.sitios.listar(),
+      archivoRecientes: () => this.rutas.editorRecientes(),
+    });
+    this.editorPdf = new EditorPdf({
+      carpetaCopias: () => this.rutas.pdfCopias(),
+      archivoFirmas: () => this.rutas.firmasPdf(),
+      carpetasPropias: () => this.carpetasPropias(),
     });
     this.registros = m.registros;
     this.errores = new VisorErrores({
@@ -6537,6 +6553,61 @@ export class Nucleo {
     opciones: OpcionesGuardarArchivo,
   ): Promise<ResultadoGuardarArchivo> {
     return this.editorCodigo.guardar(ruta, opciones);
+  }
+
+  /** «Guardar como…» del editor de código: archivo nuevo (o reemplazo confirmado) con copia previa. */
+  guardarArchivoComoEditor(
+    destino: string,
+    opciones: OpcionesGuardarComo,
+  ): Promise<ResultadoGuardarComo> {
+    return this.editorCodigo.guardarComo(destino, opciones);
+  }
+
+  /** Archivos recientes del editor de código. */
+  recientesEditor(): Promise<string[]> {
+    return this.editorCodigo.recientes();
+  }
+
+  /** ¿Es una ruta de la lista de recientes? (solo esas se reabren sin diálogo) */
+  esRecienteEditor(ruta: string): Promise<boolean> {
+    return this.editorCodigo.esReciente(ruta);
+  }
+
+  olvidarRecienteEditor(ruta: string | null): Promise<void> {
+    return this.editorCodigo.olvidarReciente(ruta);
+  }
+
+  // ---- Editor de PDF (P7): solo entrada y salida de bytes; el PDF se edita en la ventana ----
+
+  /** Lee un PDF elegido en un diálogo (tope de tamaño, cabecera `%PDF-`, avisos de riesgo). */
+  abrirPdfEditor(ruta: string): Promise<PdfAbierto> {
+    return this.editorPdf.abrir(ruta);
+  }
+
+  /** Lee otro PDF para insertar sus páginas en el abierto. */
+  leerPdfParaInsertar(ruta: string): Promise<PdfAbierto> {
+    return this.editorPdf.leerParaInsertar(ruta);
+  }
+
+  /** Guarda el PDF resultante: archivo nuevo por omisión; reemplazar el original exige confirmación. */
+  guardarPdfEditor(
+    destino: string,
+    datos: Uint8Array,
+    opciones: OpcionesGuardarPdf = {},
+  ): Promise<ResultadoGuardarPdf> {
+    return this.editorPdf.guardar(destino, datos, opciones);
+  }
+
+  listarFirmasPdf(): Promise<FirmaGuardada[]> {
+    return this.editorPdf.listarFirmas();
+  }
+
+  guardarFirmaPdf(nombre: string, pngBase64: string): Promise<FirmaGuardada> {
+    return this.editorPdf.guardarFirma(nombre, pngBase64);
+  }
+
+  borrarFirmaPdf(id: string): Promise<void> {
+    return this.editorPdf.borrarFirma(id);
   }
 
   /** Lo que la limpieza nunca toca: datos, respaldos, proyectos y el resto de lo propio. */

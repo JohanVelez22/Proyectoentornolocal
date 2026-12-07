@@ -215,6 +215,10 @@ import {
   validarVistaPreviaPerfil,
   validarAbrirEditor,
   validarGuardarEditor,
+  validarGuardarComoEditor,
+  validarGuardarPdf,
+  validarFirmaPdf,
+  validarReemplazarPdf,
   validarImportarPerfil,
   opcionesPlantilla,
   idPlantilla,
@@ -3782,6 +3786,76 @@ const TABLA: Record<RutaIpc, Manejador> = {
   // La ventana avisa de los cambios sin guardar para que «Salir» de la bandeja pregunte.
   'editorCodigo.avisarCambios': (_n, s, sinGuardar) =>
     s.alCambiarEditorSinGuardar(booleano(sinGuardar, 'sinGuardar')),
+  // P7: «Guardar como…». El destino sale de su propio diálogo (propósito 'guardar'), con el nombre y
+  // la extensión que sugiere la ventana; el núcleo vuelve a validar la ruta, el nombre y el contenido.
+  'editorCodigo.elegirGuardar': async (_n, s, nombre, extension) =>
+    s.elegidas.registrar(
+      await s.guardarArchivo(
+        nombre === undefined ? undefined : textoAcotado(nombre, 1, 120, 'nombre'),
+        extension === undefined ? undefined : [textoAcotado(extension, 1, 20, 'extensión')],
+      ),
+      'guardar',
+    ),
+  'editorCodigo.guardarComo': async (n, s, ruta, opciones) => {
+    const v = validarGuardarComoEditor(ruta, opciones, s.elegidas);
+    try {
+      const r = await n.guardarArchivoComoEditor(v.ruta, v.opciones);
+      // Ya es un archivo del editor: se puede guardar encima con `guardar` (propósito 'editor').
+      s.elegidas.registrar(v.ruta, 'editor');
+      return { estado: 'guardado', ...r };
+    } catch (e) {
+      if (e instanceof ErrorWolf && e.codigo === 'editor.destino_existe')
+        return { estado: 'existe' };
+      if (e instanceof ErrorWolf && e.codigo === 'editor.confirmacion_reforzada') {
+        const riesgos = String(e.datos?.['riesgos'] ?? '')
+          .split(',')
+          .filter((r) => r === 'secreto' || r === 'datos-reales' || r === 'enlace-duro');
+        return { estado: 'reforzar', riesgos };
+      }
+      throw e;
+    }
+  },
+  // Soltar un archivo en el editor es una elección explícita: el preload saca la ruta del `File`.
+  'editorCodigo.soltado': (_n, s, ruta) => s.elegidas.registrar(validarRutaInfo(ruta), 'editor'),
+  'editorCodigo.recientes': (n) => n.recientesEditor(),
+  // Solo se reabre sin diálogo lo que está en la lista de recientes del propio núcleo.
+  'editorCodigo.abrirReciente': async (n, s, ruta) => {
+    const r = textoAcotado(ruta, 1, 1024, 'ruta');
+    return (await n.esRecienteEditor(r)) ? s.elegidas.registrar(r, 'editor') : null;
+  },
+  'editorCodigo.olvidarReciente': (n, _s, ruta) =>
+    n.olvidarRecienteEditor(ruta === null ? null : textoAcotado(ruta, 1, 1024, 'ruta')),
+  // ---- Editor de PDF (P7): solo bytes de entrada y de salida; el PDF se pinta y se edita en la
+  // ventana (pdf.js y pdf-lib, sin Node). Toda ruta sale de un diálogo o de un archivo soltado. ----
+  'editorPdf.elegir': async (_n, s) => s.elegidas.registrar(await s.elegirArchivo(['pdf']), 'pdf'),
+  'editorPdf.soltado': (_n, s, ruta) => {
+    const r = validarRutaInfo(ruta);
+    if (!/\.pdf$/i.test(r)) throw new Error('Argumento no válido: ruta');
+    return s.elegidas.registrar(r, 'pdf');
+  },
+  'editorPdf.abrir': (n, s, ruta) => n.abrirPdfEditor(s.elegidas.exigir(ruta, 'archivo', 'pdf')),
+  'editorPdf.leerParaInsertar': (n, s, ruta) =>
+    n.leerPdfParaInsertar(s.elegidas.exigir(ruta, 'archivo', 'pdf')),
+  'editorPdf.elegirGuardar': async (_n, s, nombre) =>
+    s.elegidas.registrar(
+      await s.guardarArchivo(textoAcotado(nombre, 1, 200, 'nombre'), ['pdf']),
+      'guardar',
+    ),
+  'editorPdf.guardar': (n, s, destino, datos, opciones) => {
+    const v = validarGuardarPdf(destino, datos, opciones, s.elegidas);
+    return n.guardarPdfEditor(v.destino, v.datos, v.opciones);
+  },
+  // Reemplazar el original: sin diálogo, sobre la ruta que se abrió, con confirmación exacta y copia previa.
+  'editorPdf.reemplazar': (n, s, ruta, datos, confirmado) => {
+    const v = validarReemplazarPdf(ruta, datos, confirmado, s.elegidas);
+    return n.guardarPdfEditor(v.ruta, v.datos, v.opciones);
+  },
+  'editorPdf.firmas': (n) => n.listarFirmasPdf(),
+  'editorPdf.guardarFirma': (n, _s, nombre, png) => {
+    const v = validarFirmaPdf(nombre, png);
+    return n.guardarFirmaPdf(v.nombre, v.png);
+  },
+  'editorPdf.borrarFirma': (n, _s, id) => n.borrarFirmaPdf(idCorto(id, 'firma', 64)),
   // ---- Diff de carpetas (D44): carpetas de un diálogo, resultados por número, solo lectura ----
   'diffCarpetas.comparar': (n, s, a, b) =>
     n.diffCarpetas.comparar(s.elegidas.exigir(a, 'carpeta'), s.elegidas.exigir(b, 'carpeta')),

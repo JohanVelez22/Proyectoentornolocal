@@ -56,6 +56,8 @@
   "componentes/herramientas/clientehttp/EditorPares.vue": 3,
   "componentes/herramientas/clientehttp/PanelEntornos.vue": 2,
   "componentes/herramientas/clientehttp/PanelRespuesta.vue": 5,
+  "componentes/herramientas/pdf/DialogoFirma.vue": 1,
+  "componentes/herramientas/pdf/PaginaPdf.vue": 3,
   "componentes/herramientas/Compartir.vue": 4,
   "componentes/herramientas/Comprimir.vue": 1,
   "componentes/herramientas/Contrasenas.vue": 6,

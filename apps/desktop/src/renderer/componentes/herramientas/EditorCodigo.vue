@@ -1,42 +1,107 @@
 <script setup lang="ts">
+import { foldAll, unfoldAll } from '@codemirror/language';
+import { gotoLine, openSearchPanel } from '@codemirror/search';
 import { Compartment, EditorState, type Extension } from '@codemirror/state';
 import { EditorView } from '@codemirror/view';
-import { MAX_BYTES_EDITOR } from '@pel/core';
+import { MAX_BYTES_EDITOR, nombreDeRuta } from '@pel/core';
 import { DocumentTextOutline } from '@vicons/ionicons5';
 import EstadoVacio from '../EstadoVacio.vue';
-import { NAlert, NButton, NCheckbox, NInput, NTag, useDialog, useNotification } from 'naive-ui';
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue';
+import Desplegable from '../Desplegable.vue';
+import MinimapaCodigo from './MinimapaCodigo.vue';
+import {
+  NAlert,
+  NButton,
+  NCheckbox,
+  NInput,
+  useDialog,
+  useMessage,
+  useNotification,
+} from 'naive-ui';
+import {
+  computed,
+  markRaw,
+  nextTick,
+  onBeforeUnmount,
+  onMounted,
+  ref,
+  shallowRef,
+  watch,
+} from 'vue';
 import type { ArchivoEditor, RiesgoEditor } from '../../../shared/api';
 import { api } from '../../api';
 import { router } from '../../router';
 import { solicitudes } from '../../composables/solicitudes';
 import { textos } from '../../i18n';
-import { extensionesBase, lenguajeDe, temaEditor } from '../../utilidades/editorCm';
+import {
+  cargarLenguaje,
+  extensionesBase,
+  idLenguajeDe,
+  IDS_LENGUAJE,
+  temaEditor,
+  type IdLenguaje,
+} from '../../utilidades/editorCm';
 import { mensajeDeError } from '../../utilidades/errores';
 
 /**
- * Editor de código (D43). El archivo siempre se elige en el diálogo nativo (o llega de Buscar por
- * `abrirEnEditor`). Guardar pide confirmación, deja una copia previa y avisa si el archivo cambió
- * fuera del editor; los archivos con forma de secreto o de un sitio con datos reales piden además
- * escribir su nombre. Los `.env` nunca se abren aquí: el núcleo los rechaza.
+ * Editor de código (D43, P7): varias pestañas, «Nuevo archivo», «Guardar como…», barra de estado
+ * (lenguaje, codificación, saltos de línea, posición, selección), buscar y reemplazar, ir a línea,
+ * minimapa, plegado, ajuste de línea, zoom, recientes y soltar archivos.
+ *
+ * Las protecciones de siempre siguen: el archivo siempre se elige en el diálogo nativo (o llega de
+ * Buscar por `abrirEnEditor`, o se suelta en la ventana); guardar pide confirmación, deja una copia
+ * previa y avisa si el archivo cambió fuera del editor; los archivos con forma de secreto o de un
+ * sitio con datos reales piden además escribir su nombre; los `.env` nunca se abren ni se guardan
+ * aquí (el núcleo los rechaza); hay un tope de tamaño.
  */
 const t = textos.editorCodigo;
+const x = textos.editorCodigoExt;
 const notificacion = useNotification();
 const dialogo = useDialog();
+const mensaje = useMessage();
 
 const MAX_MB = MAX_BYTES_EDITOR / (1024 * 1024);
+
+type Codificacion = 'utf8' | 'windows-1252';
+type Saltos = 'lf' | 'crlf' | 'mixto';
+
+interface Pestana {
+  id: string;
+  nombre: string;
+  /** Ruta con la que se guarda (la real tras abrir o guardar como); `null` si no tiene título. */
+  ruta: string | null;
+  archivo: ArchivoEditor | null;
+  modificado: boolean;
+  lenguaje: IdLenguaje;
+  codificacion: Codificacion;
+  bom: boolean;
+  eol: Saltos;
+}
 
 const host = ref<HTMLElement | null>(null);
 const vista = shallowRef<EditorView | null>(null);
 const compTema = new Compartment();
+const compLenguaje = new Compartment();
+const compAjuste = new Compartment();
+/** Estados de CodeMirror de cada pestaña (fuera de la reactividad: no se pueden envolver). */
+const estados = new Map<string, EditorState>();
 
-const archivo = ref<ArchivoEditor | null>(null);
-/** La ruta tal como salió del diálogo: con esa se abre y se guarda (nunca la ruta real). */
-const rutaElegida = ref('');
-const modificado = ref(false);
+const pestanas = ref<Pestana[]>([]);
+const activaId = ref<string | null>(null);
+const activa = computed(() => pestanas.value.find((p) => p.id === activaId.value) ?? null);
+let contadorSinTitulo = 0;
+let contadorId = 0;
+
 const ocupado = ref<'abrir' | 'guardar' | null>(null);
-const posicion = ref({ linea: 1, columna: 1 });
+const posicion = ref({ linea: 1, columna: 1, seleccion: 0 });
 const aviso = ref<{ tipo: 'ok'; texto: string } | null>(null);
+const version = ref(0);
+
+const ajusteLinea = ref(false);
+const verMinimapa = ref(true);
+const tamanoFuente = ref(13);
+const TAMANOS_FUENTE = [9, 10, 11, 12, 13, 14, 16, 18, 20, 24, 28, 32] as const;
+const arrastrando = ref(false);
+const recientes = ref<string[]>([]);
 
 /** Riesgos de un archivo que aún no se abrió: se pide escribir su nombre. */
 const pendiente = ref<{ ruta: string; nombre: string; riesgos: RiesgoEditor[] } | null>(null);
@@ -45,14 +110,44 @@ const escrito = ref('');
 const aceptaNormalizar = ref(false);
 /** Se rechazó un .env: si es de un proyecto, se ofrece su gestor de variables. */
 const errorEnv = ref<{ sitio: string; texto: string } | null>(null);
-type PanelGuardar = 'normal' | 'refuerzo' | 'cambio-externo' | 'sobrescribir' | null;
+/** El archivo no es UTF-8: se ofrece abrirlo como ANSI (Windows-1252). */
+const ofertaAnsi = ref<{ ruta: string } | null>(null);
+type PanelGuardar =
+  'normal' | 'refuerzo' | 'cambio-externo' | 'sobrescribir' | 'como' | 'como-refuerzo' | null;
 const panel = ref<PanelGuardar>(null);
+
+/** «Guardar como…»: nombre y extensión que se eligen antes del diálogo nativo. */
+const EXTENSIONES = [
+  'txt',
+  'md',
+  'json',
+  'js',
+  'ts',
+  'py',
+  'php',
+  'sql',
+  'html',
+  'css',
+  'yml',
+  'xml',
+  'ini',
+  'sh',
+  'bat',
+  'cmd',
+  'ps1',
+  'env.example',
+] as const;
+const comoNombre = ref('');
+const comoExtension = ref<string>('txt');
+const nombreRefuerzo = ref('');
+const destinoPendiente = ref<string | null>(null);
 
 const oscuro = ref(false);
 let observador: MutationObserver | null = null;
 const leerTema = (): boolean => document.documentElement.dataset['tema'] === 'oscuro';
 
-const sensible = computed(() => (archivo.value?.riesgos.length ?? 0) > 0);
+const sensible = computed(() => (activa.value?.archivo?.riesgos.length ?? 0) > 0);
+const algunoModificado = computed(() => pestanas.value.some((p) => p.modificado));
 
 function textoRiesgos(riesgos: RiesgoEditor[]): string[] {
   const textos: Record<RiesgoEditor, string> = {
@@ -72,94 +167,253 @@ function notificarError(e: unknown): void {
   });
 }
 
+/* ───── Vista de CodeMirror ───── */
 function crearVista(): void {
   if (!host.value || vista.value) return;
-  vista.value = new EditorView({ parent: host.value, state: estadoVacio() });
+  vista.value = markRaw(new EditorView({ parent: host.value, state: crearEstado('') }));
+  aplicarFuente();
 }
 
-function estadoVacio(doc = '', lenguaje: Extension[] = []): EditorState {
+function crearEstado(doc: string, lenguaje: Extension | null = null, nombre = ''): EditorState {
   return EditorState.create({
     doc,
     extensions: [
       compTema.of(temaEditor(oscuro.value)),
+      compLenguaje.of(lenguaje ?? []),
+      compAjuste.of(ajusteLinea.value ? EditorView.lineWrapping : []),
       extensionesBase({
-        etiqueta: t.areaTexto(archivo.value?.nombre ?? ''),
+        etiqueta: t.areaTexto(nombre),
         frases: t.cm,
         alCambiar: () => {
-          modificado.value = true;
+          const p = activa.value;
+          if (p) p.modificado = true;
           aviso.value = null;
+          version.value += 1;
         },
-        alMoverCursor: (linea, columna) => {
-          posicion.value = { linea, columna };
+        alMoverCursor: (linea, columna, seleccion) => {
+          posicion.value = { linea, columna, seleccion };
         },
         alGuardar: pedirGuardar,
+        alZoom: cambiarZoom,
       }),
-      ...lenguaje,
+      EditorView.updateListener.of((u) => {
+        if (u.docChanged || u.viewportChanged) version.value += 1;
+      }),
     ],
   });
 }
 
-/** Pone el archivo en el editor (con su lenguaje) y deja el historial limpio. */
-async function mostrar(a: ArchivoEditor): Promise<void> {
-  const lenguaje = await lenguajeDe(a.nombre);
-  archivo.value = a;
-  modificado.value = false;
-  panel.value = null;
-  pendiente.value = null;
-  escrito.value = '';
-  await nextTick();
-  crearVista();
-  vista.value?.setState(estadoVacio(a.contenido, lenguaje ? [lenguaje] : []));
-  posicion.value = { linea: 1, columna: 1 };
+function aplicarFuente(): void {
+  host.value?.style.setProperty('--tamano-editor', `${tamanoFuente.value}px`);
+  vista.value?.requestMeasure();
+  version.value += 1;
 }
 
-async function confirmarDescartar(): Promise<boolean> {
-  if (!modificado.value) return true;
-  return new Promise((resolver) => {
-    dialogo.warning({
-      title: t.descartar.titulo,
-      content: t.descartar.texto,
-      positiveText: t.descartar.confirmar,
-      negativeText: t.descartar.seguir,
-      onPositiveClick: () => resolver(true),
-      onNegativeClick: () => resolver(false),
-      onClose: () => resolver(false),
-      onMaskClick: () => resolver(false),
-    });
+function cambiarZoom(paso: -1 | 0 | 1): void {
+  if (paso === 0) {
+    tamanoFuente.value = 13;
+  } else {
+    const i = TAMANOS_FUENTE.findIndex((n) => n >= tamanoFuente.value);
+    const actual = i < 0 ? TAMANOS_FUENTE.length - 1 : i;
+    const nuevo = Math.max(0, Math.min(TAMANOS_FUENTE.length - 1, actual + paso));
+    tamanoFuente.value = TAMANOS_FUENTE[nuevo] as number;
+  }
+  aplicarFuente();
+}
+
+function alRueda(ev: WheelEvent): void {
+  if (!ev.ctrlKey) return;
+  ev.preventDefault();
+  cambiarZoom(ev.deltaY < 0 ? 1 : -1);
+}
+
+function reaplicarAjustes(): void {
+  const v = vista.value;
+  if (!v) return;
+  v.dispatch({
+    effects: [
+      compTema.reconfigure(temaEditor(oscuro.value)),
+      compAjuste.reconfigure(ajusteLinea.value ? EditorView.lineWrapping : []),
+    ],
   });
 }
 
+function guardarEstadoActual(): void {
+  const v = vista.value;
+  if (v && activaId.value) estados.set(activaId.value, v.state);
+}
+
+/** Muestra una pestaña en el editor (guardando antes el estado de la que estaba). */
+async function activar(id: string): Promise<void> {
+  if (id === activaId.value) {
+    vista.value?.focus();
+    return;
+  }
+  guardarEstadoActual();
+  activaId.value = id;
+  panel.value = null;
+  aviso.value = null;
+  await nextTick();
+  crearVista();
+  const e = estados.get(id);
+  if (e && vista.value) {
+    vista.value.setState(e);
+    reaplicarAjustes();
+    const sel = e.selection.main;
+    const l = e.doc.lineAt(sel.head);
+    posicion.value = {
+      linea: l.number,
+      columna: sel.head - l.from + 1,
+      seleccion: Math.abs(sel.to - sel.from),
+    };
+    version.value += 1;
+    vista.value.focus();
+  }
+}
+
+/** Agrega una pestaña con su contenido y la activa. */
+async function agregar(p: Omit<Pestana, 'id'>, contenido: string): Promise<void> {
+  guardarEstadoActual();
+  const id = `pestana-${(contadorId += 1)}`;
+  const lenguaje = await cargarLenguaje(p.lenguaje);
+  const fila: Pestana = { id, ...p };
+  pestanas.value = [...pestanas.value, fila];
+  estados.set(id, crearEstado(contenido, lenguaje, p.nombre));
+  activaId.value = null;
+  await activar(id);
+}
+
+function nuevoArchivo(): void {
+  contadorSinTitulo += 1;
+  void agregar(
+    {
+      nombre: x.sinTitulo(contadorSinTitulo),
+      ruta: null,
+      archivo: null,
+      modificado: false,
+      lenguaje: 'texto',
+      codificacion: 'utf8',
+      bom: false,
+      eol: 'lf',
+    },
+    '',
+  );
+}
+
+function descartarEstado(id: string): void {
+  estados.delete(id);
+}
+
+async function cerrarPestana(id: string, forzar = false): Promise<void> {
+  const p = pestanas.value.find((q) => q.id === id);
+  if (!p) return;
+  if (p.modificado && !forzar) {
+    const ok = await new Promise<boolean>((resolver) => {
+      dialogo.warning({
+        title: x.descartarArchivo.titulo,
+        content: x.descartarArchivo.texto(p.nombre),
+        positiveText: x.descartarArchivo.confirmar,
+        negativeText: x.descartarArchivo.seguir,
+        onPositiveClick: () => resolver(true),
+        onNegativeClick: () => resolver(false),
+        onClose: () => resolver(false),
+        onMaskClick: () => resolver(false),
+      });
+    });
+    if (!ok) return;
+  }
+  const i = pestanas.value.findIndex((q) => q.id === id);
+  const eraActiva = id === activaId.value;
+  pestanas.value = pestanas.value.filter((q) => q.id !== id);
+  descartarEstado(id);
+  if (eraActiva) {
+    activaId.value = null;
+    const vecina = pestanas.value[Math.min(i, pestanas.value.length - 1)];
+    panel.value = null;
+    if (vecina) await activar(vecina.id);
+  }
+}
+
+/** Pone el archivo abierto en una pestaña nueva (o en la que ya lo tenía, al recargar). */
+async function mostrar(a: ArchivoEditor, ruta: string, reemplazaId: string | null): Promise<void> {
+  // La ruta que se guarda es la que salió del diálogo (nunca la real): con esa la registró el proceso principal.
+  const datos = {
+    nombre: a.nombre,
+    ruta,
+    archivo: a,
+    modificado: false,
+    lenguaje: idLenguajeDe(a.nombre),
+    codificacion: a.codificacion,
+    bom: a.bom,
+    eol: a.eol,
+  };
+  aceptaNormalizar.value = false;
+  pendiente.value = null;
+  escrito.value = '';
+  if (reemplazaId) {
+    const p = pestanas.value.find((q) => q.id === reemplazaId);
+    if (!p) return;
+    Object.assign(p, datos);
+    const lenguaje = await cargarLenguaje(p.lenguaje);
+    const e = crearEstado(a.contenido, lenguaje, a.nombre);
+    estados.set(p.id, e);
+    activaId.value = null;
+    await activar(p.id);
+    return;
+  }
+  await agregar(datos, a.contenido);
+}
+
 const mismosRiesgos = (a: RiesgoEditor[], b: RiesgoEditor[]): boolean =>
-  a.length === b.length && a.every((x) => b.includes(x));
+  a.length === b.length && a.every((r) => b.includes(r));
+
+const mismaRuta = (a: string, b: string): boolean => a.toLowerCase() === b.toLowerCase();
 
 /**
  * `previos`: los riesgos ya confirmados de este archivo (al recargar). Si siguen siendo los mismos
  * no se vuelve a pedir; si cambiaron (p. ej. ahora es un enlace duro o trae un secreto), sí.
+ * `reemplazaId`: la pestaña que se recarga en su sitio.
  */
 async function abrirRuta(
   ruta: string,
   confirmadoRiesgo = false,
   previos?: RiesgoEditor[],
+  reemplazaId: string | null = null,
+  codificacion?: Codificacion,
 ): Promise<void> {
+  // Un archivo que ya está abierto no se duplica: se va a su pestaña.
+  if (!reemplazaId) {
+    const ya = pestanas.value.find((p) => p.ruta !== null && mismaRuta(p.ruta, ruta));
+    if (ya) {
+      await activar(ya.id);
+      return;
+    }
+  }
   ocupado.value = 'abrir';
   errorEnv.value = null;
+  ofertaAnsi.value = null;
   try {
-    const r = await api().editorCodigo.abrir(ruta, confirmadoRiesgo ? { confirmadoRiesgo } : {});
+    const r = await api().editorCodigo.abrir(ruta, {
+      ...(confirmadoRiesgo ? { confirmadoRiesgo } : {}),
+      ...(codificacion ? { codificacion } : {}),
+    });
     if (r.estado === 'confirmar' && previos && mismosRiesgos(previos, r.riesgos)) {
       ocupado.value = null;
-      return await abrirRuta(ruta, true);
+      return await abrirRuta(ruta, true, undefined, reemplazaId, codificacion);
     }
     if (r.estado === 'confirmar') {
       pendiente.value = { ruta, nombre: r.nombre, riesgos: r.riesgos };
       escrito.value = '';
       return;
     }
-    rutaElegida.value = ruta;
-    await mostrar(r.archivo);
+    await mostrar(r.archivo, ruta, reemplazaId);
+    void cargarRecientes();
   } catch (e) {
-    const x = e as { codigo?: string; datos?: { sitio?: string } } | null;
-    if (x?.codigo === 'editor.archivo_env') {
-      errorEnv.value = { sitio: String(x.datos?.sitio ?? ''), texto: mensajeDeError(e) };
+    const err = e as { codigo?: string; datos?: { sitio?: string } } | null;
+    if (err?.codigo === 'editor.archivo_env') {
+      errorEnv.value = { sitio: String(err.datos?.sitio ?? ''), texto: mensajeDeError(e) };
+    } else if (err?.codigo === 'editor.codificacion') {
+      ofertaAnsi.value = { ruta };
     } else {
       notificarError(e);
     }
@@ -176,7 +430,6 @@ function abrirGestorEnv(): void {
 }
 
 async function elegir(): Promise<void> {
-  if (!(await confirmarDescartar())) return;
   ocupado.value = 'abrir';
   let ruta: string | null = null;
   try {
@@ -189,47 +442,86 @@ async function elegir(): Promise<void> {
   if (ruta) await abrirRuta(ruta);
 }
 
-async function recargar(): Promise<void> {
-  if (!rutaElegida.value || !(await confirmarDescartar())) return;
-  await abrirRuta(rutaElegida.value, false, archivo.value?.riesgos);
+async function confirmarDescartarActiva(): Promise<boolean> {
+  const p = activa.value;
+  if (!p?.modificado) return true;
+  return new Promise((resolver) => {
+    dialogo.warning({
+      title: t.descartar.titulo,
+      content: t.descartar.texto,
+      positiveText: t.descartar.confirmar,
+      negativeText: t.descartar.seguir,
+      onPositiveClick: () => resolver(true),
+      onNegativeClick: () => resolver(false),
+      onClose: () => resolver(false),
+      onMaskClick: () => resolver(false),
+    });
+  });
 }
 
+async function recargar(): Promise<void> {
+  const p = activa.value;
+  if (!p?.ruta || !(await confirmarDescartarActiva())) return;
+  await abrirRuta(p.ruta, false, p.archivo?.riesgos, p.id);
+}
+
+async function recargarDescartando(): Promise<void> {
+  const p = activa.value;
+  if (!p?.ruta) return;
+  panel.value = null;
+  await abrirRuta(p.ruta, false, p.archivo?.riesgos, p.id);
+}
+
+/* ───── Guardar ───── */
 function pedirGuardar(): void {
-  if (!archivo.value || ocupado.value) return;
+  const p = activa.value;
+  if (!p || ocupado.value) return;
   escrito.value = '';
   aceptaNormalizar.value = false;
+  if (p.archivo === null || p.ruta === null) {
+    abrirPanelComo();
+    return;
+  }
   panel.value = sensible.value ? 'refuerzo' : 'normal';
 }
 
-const mixto = computed(() => archivo.value?.eol === 'mixto');
+const mixto = computed(
+  () => activa.value?.archivo?.eol === 'mixto' && activa.value.eol === 'mixto',
+);
 const faltaNormalizar = computed(() => mixto.value && !aceptaNormalizar.value);
 
 const nombreCoincide = computed(
-  () => escrito.value.trim() === (pendiente.value?.nombre ?? archivo.value?.nombre ?? '\0'),
+  () => escrito.value.trim() === (pendiente.value?.nombre ?? activa.value?.archivo?.nombre ?? '\0'),
 );
 
 async function guardar(sobrescribir = false): Promise<void> {
-  const a = archivo.value;
+  const p = activa.value;
+  const a = p?.archivo;
   const v = vista.value;
-  if (!a || !v) return;
+  if (!p || !a || !p.ruta || !v) return;
   ocupado.value = 'guardar';
+  // Cambiar los saltos de línea desde la barra de estado ES la aceptación de cambiarlos.
+  const cambioSaltos = p.eol !== a.eol && p.eol !== 'mixto';
   try {
-    const r = await api().editorCodigo.guardar(rutaElegida.value, {
+    const r = await api().editorCodigo.guardar(p.ruta, {
       contenido: v.state.doc.toString(),
       // Copia plana: un proxy reactivo de Vue no se puede clonar por el IPC.
       huella: { tamano: a.huella.tamano, mtimeMs: a.huella.mtimeMs, hash: a.huella.hash },
-      eol: a.eol,
-      bom: a.bom,
+      eol: p.eol,
+      bom: p.codificacion === 'utf8' && p.bom,
+      codificacion: p.codificacion,
       confirmado: true,
       ...(sensible.value ? { confirmadoRiesgo: true } : {}),
       ...(sobrescribir ? { sobrescribir: true } : {}),
-      ...(a.eol === 'mixto' && aceptaNormalizar.value ? { aceptarNormalizar: true } : {}),
+      ...(cambioSaltos || (p.eol === 'mixto' && aceptaNormalizar.value)
+        ? { aceptarNormalizar: true }
+        : {}),
     });
     if (r.estado === 'cambiado') {
       panel.value = 'cambio-externo';
     } else if (r.estado === 'reforzar') {
       // El texto nuevo trae un secreto que el archivo no tenía: se pide el refuerzo.
-      archivo.value = { ...a, riesgos: r.riesgos };
+      p.archivo = { ...a, riesgos: r.riesgos };
       escrito.value = '';
       panel.value = 'refuerzo';
     } else if (r.estado === 'normalizar') {
@@ -237,14 +529,16 @@ async function guardar(sobrescribir = false): Promise<void> {
       panel.value = sensible.value ? 'refuerzo' : 'normal';
     } else if (r.huella === null) {
       // Se guardó, pero no se pudo leer la huella nueva: se vuelve a abrir para tener una.
-      modificado.value = false;
+      p.modificado = false;
       panel.value = null;
-      await abrirRuta(rutaElegida.value, false, a.riesgos);
+      await abrirRuta(p.ruta, false, a.riesgos, p.id);
       aviso.value = { tipo: 'ok', texto: `${t.huellaPerdida} ${t.copiaPrevia(r.copia)}` };
     } else {
-      // Tras guardar, los saltos ya son uniformes (LF) y la huella nueva vale para el siguiente.
-      archivo.value = { ...a, huella: r.huella, eol: a.eol === 'mixto' ? 'lf' : a.eol };
-      modificado.value = false;
+      // Tras guardar, la huella nueva vale para el siguiente y los saltos quedan uniformes.
+      const eol: Saltos = p.eol === 'mixto' ? 'lf' : p.eol;
+      p.archivo = { ...a, huella: r.huella, eol, codificacion: p.codificacion, bom: p.bom };
+      p.eol = eol;
+      p.modificado = false;
       panel.value = null;
       aviso.value = { tipo: 'ok', texto: `${t.guardado} ${t.copiaPrevia(r.copia)}` };
     }
@@ -256,10 +550,254 @@ async function guardar(sobrescribir = false): Promise<void> {
   }
 }
 
-async function recargarDescartando(): Promise<void> {
-  modificado.value = false;
+/* ───── Guardar como… ───── */
+function abrirPanelComo(): void {
+  const p = activa.value;
+  if (!p) return;
+  const punto = p.nombre.lastIndexOf('.');
+  const base = punto > 0 ? p.nombre.slice(0, punto) : p.nombre;
+  const ext = punto > 0 ? p.nombre.slice(punto + 1) : '';
+  comoNombre.value = /^(Sin título|Untitled)/i.test(base) ? '' : base;
+  comoExtension.value = (EXTENSIONES as readonly string[]).includes(ext) ? ext : 'txt';
+  nombreRefuerzo.value = '';
+  destinoPendiente.value = null;
+  panel.value = 'como';
+}
+
+const opcionesExtension = EXTENSIONES.map((e) => ({ label: `.${e}`, value: e }));
+const nombreArchivoComo = computed(() => {
+  const base = comoNombre.value.trim() || x.comoNombreSugerido;
+  return `${base}.${comoExtension.value}`;
+});
+
+/** Los lotes y scripts de Windows se guardan con CRLF por omisión. */
+const EXTENSIONES_CRLF = new Set(['bat', 'cmd', 'ps1']);
+
+async function elegirDestinoComo(): Promise<void> {
+  const p = activa.value;
+  if (!p) return;
+  ocupado.value = 'guardar';
+  try {
+    const destino = await api().editorCodigo.elegirGuardar(
+      nombreArchivoComo.value,
+      comoExtension.value.split('.').pop() ?? comoExtension.value,
+    );
+    if (!destino) return;
+    destinoPendiente.value = destino;
+    await guardarComoDestino(destino, false);
+  } catch (e) {
+    notificarError(e);
+  } finally {
+    ocupado.value = null;
+  }
+}
+
+async function guardarComoDestino(destino: string, refuerzo: boolean): Promise<void> {
+  const p = activa.value;
+  const v = vista.value;
+  if (!p || !v) return;
+  const ext = destino.slice(destino.lastIndexOf('.') + 1).toLowerCase();
+  // Un archivo sin saltos propios (sin título) toma los de su tipo; si ya los tenía, se respetan.
+  const eol: 'lf' | 'crlf' =
+    p.archivo === null && EXTENSIONES_CRLF.has(ext) ? 'crlf' : p.eol === 'mixto' ? 'lf' : p.eol;
+  const r = await api().editorCodigo.guardarComo(destino, {
+    contenido: v.state.doc.toString(),
+    eol,
+    bom: p.codificacion === 'utf8' && p.bom,
+    codificacion: p.codificacion,
+    confirmado: true,
+    // El diálogo nativo ya preguntó si se reemplaza un archivo existente.
+    sobrescribirExistente: true,
+    ...(refuerzo ? { confirmadoRiesgo: true } : {}),
+  });
+  if (r.estado === 'reforzar') {
+    nombreRefuerzo.value = '';
+    panel.value = 'como-refuerzo';
+    return;
+  }
+  if (r.estado === 'existe') {
+    notificarError({ codigo: 'editor.destino_existe' });
+    return;
+  }
+  // Ya guardado: la pestaña pasa a ser ese archivo, con el lenguaje de su nueva extensión.
+  const nombre = r.nombre;
+  p.nombre = nombre;
+  p.ruta = destino;
+  p.eol = eol;
+  p.modificado = false;
+  p.lenguaje = idLenguajeDe(nombre);
+  p.archivo = {
+    ruta: r.ruta,
+    nombre,
+    contenido: '',
+    huella: r.huella ?? { tamano: 0, mtimeMs: 0, hash: '0'.repeat(64) },
+    eol,
+    bom: p.bom,
+    codificacion: p.codificacion,
+    riesgos: refuerzo ? ['secreto'] : [],
+  };
   panel.value = null;
-  await abrirRuta(rutaElegida.value, false, archivo.value?.riesgos);
+  aviso.value = { tipo: 'ok', texto: t.guardado };
+  await aplicarLenguaje(p.lenguaje);
+  if (r.huella === null) await abrirRuta(destino, refuerzo, undefined, p.id, p.codificacion);
+  void cargarRecientes();
+}
+
+async function confirmarComoRefuerzo(): Promise<void> {
+  const destino = destinoPendiente.value;
+  if (!destino) return;
+  ocupado.value = 'guardar';
+  try {
+    await guardarComoDestino(destino, true);
+  } catch (e) {
+    panel.value = null;
+    notificarError(e);
+  } finally {
+    ocupado.value = null;
+  }
+}
+
+const nombreDestinoPendiente = computed(() => nombreDeRuta(destinoPendiente.value ?? '') || '');
+const comoRefuerzoCoincide = computed(
+  () =>
+    nombreRefuerzo.value.trim() === nombreDestinoPendiente.value &&
+    nombreDestinoPendiente.value !== '',
+);
+
+/* ───── Lenguaje, codificación y saltos de línea (barra de estado) ───── */
+async function aplicarLenguaje(id: IdLenguaje): Promise<void> {
+  const p = activa.value;
+  const v = vista.value;
+  if (!p || !v) return;
+  p.lenguaje = id;
+  const ext = await cargarLenguaje(id);
+  v.dispatch({ effects: compLenguaje.reconfigure(ext ?? []) });
+}
+
+const opcionesLenguaje = computed(() =>
+  IDS_LENGUAJE.map((id) => ({ label: x.lenguajes[id], value: id })),
+);
+
+const codificacionElegida = computed<'utf8' | 'utf8bom' | 'ansi'>({
+  get: () => {
+    const p = activa.value;
+    if (!p) return 'utf8';
+    return p.codificacion === 'windows-1252' ? 'ansi' : p.bom ? 'utf8bom' : 'utf8';
+  },
+  set: (v) => {
+    const p = activa.value;
+    if (!p) return;
+    const antes = codificacionElegida.value;
+    if (v === antes) return;
+    p.codificacion = v === 'ansi' ? 'windows-1252' : 'utf8';
+    p.bom = v === 'utf8bom';
+    p.modificado = true;
+  },
+});
+const opcionesCodificacion = computed(() => [
+  { label: x.codificaciones.utf8, value: 'utf8' },
+  { label: x.codificaciones.utf8bom, value: 'utf8bom' },
+  { label: x.codificaciones.ansi, value: 'ansi' },
+]);
+
+const saltosElegidos = computed<Saltos>({
+  get: () => activa.value?.eol ?? 'lf',
+  set: (v) => {
+    const p = activa.value;
+    if (!p || v === p.eol) return;
+    p.eol = v;
+    p.modificado = true;
+  },
+});
+const opcionesSaltos = computed(() => [
+  { label: x.saltos.crlf, value: 'crlf' },
+  { label: x.saltos.lf, value: 'lf' },
+  ...(activa.value?.eol === 'mixto'
+    ? [{ label: x.saltos.mixto, value: 'mixto', disabled: true }]
+    : []),
+]);
+
+/* ───── Herramientas del editor ───── */
+function buscar(): void {
+  if (vista.value) {
+    openSearchPanel(vista.value);
+    vista.value.focus();
+  }
+}
+function irALinea(): void {
+  if (vista.value) {
+    gotoLine(vista.value);
+    vista.value.focus();
+  }
+}
+function plegarTodo(): void {
+  if (vista.value) foldAll(vista.value);
+}
+function desplegarTodo(): void {
+  if (vista.value) unfoldAll(vista.value);
+}
+function alternarAjuste(): void {
+  ajusteLinea.value = !ajusteLinea.value;
+  reaplicarAjustes();
+}
+
+/* ───── Recientes ───── */
+async function cargarRecientes(): Promise<void> {
+  try {
+    recientes.value = await api().editorCodigo.recientes();
+  } catch {
+    recientes.value = [];
+  }
+}
+const BORRAR_RECIENTES = '__borrar__';
+const opcionesRecientes = computed(() => [
+  ...recientes.value.map((r) => ({ label: etiquetaReciente(r), value: r })),
+  ...(recientes.value.length ? [{ label: x.borrarRecientes, value: BORRAR_RECIENTES }] : []),
+]);
+function etiquetaReciente(ruta: string): string {
+  const nombre = nombreDeRuta(ruta) || ruta;
+  const resto = ruta.slice(0, Math.max(0, ruta.length - nombre.length - 1));
+  const carpeta = nombreDeRuta(resto);
+  return carpeta ? `${nombre}  ·  ${carpeta}` : nombre;
+}
+async function alElegirReciente(ruta: string | null): Promise<void> {
+  if (!ruta) return;
+  if (ruta === BORRAR_RECIENTES) {
+    await api().editorCodigo.olvidarReciente(null);
+    recientes.value = [];
+    return;
+  }
+  const r = await api().editorCodigo.abrirReciente(ruta);
+  if (r === null) {
+    mensaje.warning(x.recienteNoDisponible);
+    await cargarRecientes();
+    return;
+  }
+  await abrirRuta(r);
+}
+
+/* ───── Soltar archivos ───── */
+function alArrastrarSobre(ev: DragEvent): void {
+  if (!ev.dataTransfer?.types.includes('Files')) return;
+  ev.preventDefault();
+  ev.stopPropagation();
+  arrastrando.value = true;
+}
+async function alSoltar(ev: DragEvent): Promise<void> {
+  arrastrando.value = false;
+  const archivos = [...(ev.dataTransfer?.files ?? [])];
+  if (archivos.length === 0) return;
+  // CodeMirror también lee archivos de texto soltados: aquí se abren como pestañas, no se pegan.
+  ev.preventDefault();
+  ev.stopPropagation();
+  for (const f of archivos.slice(0, 12)) {
+    try {
+      const ruta = await api().editorCodigo.soltado(f);
+      if (ruta) await abrirRuta(ruta);
+    } catch (e) {
+      notificarError(e);
+    }
+  }
 }
 
 // Pedido de Buscar (D44) u otra pantalla: `abrirEnEditor(ruta)`.
@@ -268,12 +806,12 @@ watch(
   async (ruta) => {
     if (!ruta) return;
     solicitudes.archivoEditor = null;
-    if (await confirmarDescartar()) await abrirRuta(ruta);
+    await abrirRuta(ruta);
   },
   { immediate: true },
 );
 
-watch(modificado, (v) => {
+watch(algunoModificado, (v) => {
   solicitudes.editorSinGuardar = v;
   // El proceso principal lo necesita para preguntar al salir desde la bandeja (D44, M-A).
   void api()
@@ -281,15 +819,36 @@ watch(modificado, (v) => {
     .catch(() => undefined);
 });
 
-watch(oscuro, (v) => {
-  vista.value?.dispatch({ effects: compTema.reconfigure(temaEditor(v)) });
-});
+watch(oscuro, reaplicarAjustes);
 
 /** Cerrar o recargar la ventana con cambios sin guardar: el sistema pide confirmar. */
 function antesDeCerrar(e: BeforeUnloadEvent): void {
-  if (!modificado.value) return;
+  if (!algunoModificado.value) return;
   e.preventDefault();
   e.returnValue = '';
+}
+
+function alTecladoPestanas(ev: KeyboardEvent, id: string): void {
+  if (ev.key === 'Enter' || ev.key === ' ') {
+    ev.preventDefault();
+    void activar(id);
+  } else if (ev.key === 'ArrowRight' || ev.key === 'ArrowLeft') {
+    ev.preventDefault();
+    const i = pestanas.value.findIndex((p) => p.id === id);
+    const j = Math.max(
+      0,
+      Math.min(pestanas.value.length - 1, i + (ev.key === 'ArrowRight' ? 1 : -1)),
+    );
+    const siguiente = pestanas.value[j];
+    if (siguiente) {
+      void activar(siguiente.id);
+      void nextTick().then(() =>
+        document.querySelector<HTMLElement>(`[data-pestana="${siguiente.id}"]`)?.focus(),
+      );
+    }
+  } else if (ev.key === 'Delete') {
+    void cerrarPestana(id);
+  }
 }
 
 onMounted(() => {
@@ -302,7 +861,7 @@ onMounted(() => {
     attributes: true,
     attributeFilter: ['data-tema'],
   });
-  crearVista();
+  void cargarRecientes();
 });
 
 onBeforeUnmount(() => {
@@ -310,15 +869,21 @@ onBeforeUnmount(() => {
   observador?.disconnect();
   vista.value?.destroy();
   vista.value = null;
+  estados.clear();
   solicitudes.editorSinGuardar = false;
   void api()
     .editorCodigo.avisarCambios(false)
     .catch(() => undefined);
 });
+
+// El contenedor del editor existe solo con pestañas: la vista se crea cuando aparece.
+watch(host, (h) => {
+  if (h) crearVista();
+});
 </script>
 
 <template>
-  <!-- Zona de arrastre propia: CodeMirror lee los archivos de texto que se sueltan en el editor. -->
+  <!-- Zona de arrastre propia: los archivos que se sueltan se abren como pestañas. -->
   <div class="herr editor" data-zona-arrastre>
     <p class="herr-tenue">{{ t.intro(MAX_MB) }}</p>
 
@@ -332,29 +897,95 @@ onBeforeUnmount(() => {
       >
         {{ ocupado === 'abrir' ? t.abriendo : t.abrir }}
       </NButton>
+      <NButton size="small" secondary :disabled="ocupado !== null" @click="nuevoArchivo">
+        {{ x.nuevo }}
+      </NButton>
       <NButton
-        v-if="archivo"
+        v-if="activa"
         size="small"
+        secondary
         :loading="ocupado === 'guardar'"
-        :disabled="!modificado || ocupado !== null"
+        :disabled="!activa.modificado || ocupado !== null"
         @click="pedirGuardar"
       >
         {{ ocupado === 'guardar' ? t.guardando : t.guardar }}
       </NButton>
-      <NButton v-if="archivo" size="small" secondary :disabled="ocupado !== null" @click="recargar">
+      <NButton
+        v-if="activa"
+        size="small"
+        secondary
+        :disabled="ocupado !== null"
+        @click="abrirPanelComo"
+      >
+        {{ x.guardarComo }}
+      </NButton>
+      <NButton
+        v-if="activa?.ruta"
+        size="small"
+        secondary
+        :disabled="ocupado !== null"
+        @click="recargar"
+      >
         {{ t.recargar }}
       </NButton>
+      <Desplegable
+        :value="null"
+        size="small"
+        class="recientes"
+        :options="opcionesRecientes"
+        :placeholder="x.recientes"
+        :filterable="false"
+        :consistent-menu-width="false"
+        :disabled="recientes.length === 0"
+        :aria-label="x.recientes"
+        @update:value="alElegirReciente"
+      />
     </div>
 
-    <p v-if="archivo" class="info">
-      <strong class="nombre" :title="archivo.ruta">{{ archivo.nombre }}</strong>
-      <NTag size="small" :bordered="false" :type="modificado ? 'warning' : 'default'">
-        {{ modificado ? t.conCambios : t.sinCambios }}
-      </NTag>
-      <span class="herr-tenue">{{ t.posicion(posicion.linea, posicion.columna) }}</span>
-    </p>
+    <div
+      v-if="activa"
+      class="herr-fila herramientas-editor"
+      role="toolbar"
+      :aria-label="x.herramientas"
+    >
+      <NButton size="small" secondary @click="buscar">{{ x.buscar }}</NButton>
+      <NButton size="small" secondary @click="irALinea">{{ x.irALinea }}</NButton>
+      <NButton size="small" secondary @click="plegarTodo">{{ x.plegarTodo }}</NButton>
+      <NButton size="small" secondary @click="desplegarTodo">{{ x.desplegarTodo }}</NButton>
+      <NButton
+        size="small"
+        secondary
+        :type="ajusteLinea ? 'primary' : 'default'"
+        :aria-pressed="ajusteLinea"
+        @click="alternarAjuste"
+      >
+        {{ x.ajuste }}
+      </NButton>
+      <NButton
+        size="small"
+        secondary
+        :type="verMinimapa ? 'primary' : 'default'"
+        :aria-pressed="verMinimapa"
+        @click="verMinimapa = !verMinimapa"
+      >
+        {{ x.minimapa }}
+      </NButton>
+      <NButton size="small" secondary :aria-label="x.zoomMenos" @click="cambiarZoom(-1)"
+        >A−</NButton
+      >
+      <NButton
+        size="small"
+        secondary
+        :aria-label="x.zoomRestablecer"
+        :title="x.zoomRestablecer"
+        @click="cambiarZoom(0)"
+      >
+        {{ tamanoFuente }} px
+      </NButton>
+      <NButton size="small" secondary :aria-label="x.zoomMas" @click="cambiarZoom(1)">A+</NButton>
+    </div>
 
-    <p v-if="archivo && mixto" class="herr-tenue">{{ t.saltosMixtos.aviso }}</p>
+    <p v-if="activa && activa.eol === 'mixto'" class="herr-tenue">{{ t.saltosMixtos.aviso }}</p>
 
     <section v-if="errorEnv" class="panel" role="alert">
       <p>{{ errorEnv.texto }}</p>
@@ -366,6 +997,23 @@ onBeforeUnmount(() => {
           }}</NButton>
         </div>
       </template>
+    </section>
+
+    <!-- El archivo no es UTF-8: se puede abrir como ANSI (Windows-1252). -->
+    <section v-if="ofertaAnsi" class="panel" role="alertdialog" :aria-label="x.ansi.titulo">
+      <strong>{{ x.ansi.titulo }}</strong>
+      <p>{{ x.ansi.texto }}</p>
+      <div class="herr-fila">
+        <NButton
+          size="small"
+          type="primary"
+          :loading="ocupado === 'abrir'"
+          @click="abrirRuta(ofertaAnsi.ruta, false, undefined, null, 'windows-1252')"
+        >
+          {{ x.ansi.boton }}
+        </NButton>
+        <NButton size="small" secondary @click="ofertaAnsi = null">{{ t.cancelar }}</NButton>
+      </div>
     </section>
 
     <!-- Archivo delicado: se pide escribir su nombre antes de abrirlo. -->
@@ -394,15 +1042,91 @@ onBeforeUnmount(() => {
       </div>
     </section>
 
+    <!-- Guardar como…: nombre y extensión; después, el diálogo nativo. -->
+    <section
+      v-if="panel === 'como' && activa"
+      class="panel"
+      role="dialog"
+      :aria-label="x.como.titulo"
+    >
+      <strong>{{ x.como.titulo }}</strong>
+      <p>{{ x.como.texto }}</p>
+      <div class="como-campos">
+        <label class="como-campo">
+          <span class="herr-etiqueta">{{ x.como.nombre }}</span>
+          <NInput
+            v-model:value="comoNombre"
+            size="small"
+            :placeholder="x.comoNombreSugerido"
+            :input-props="{ 'aria-label': x.como.nombre, spellcheck: false, autocomplete: 'off' }"
+            @keydown.enter.prevent="elegirDestinoComo"
+          />
+        </label>
+        <label class="como-campo como-extension">
+          <span class="herr-etiqueta">{{ x.como.extension }}</span>
+          <Desplegable
+            v-model:value="comoExtension"
+            size="small"
+            :options="opcionesExtension"
+            :consistent-menu-width="false"
+            :aria-label="x.como.extension"
+          />
+        </label>
+      </div>
+      <p class="herr-tenue">{{ x.como.resultado(nombreArchivoComo) }}</p>
+      <div class="herr-fila">
+        <NButton
+          type="success"
+          size="small"
+          :loading="ocupado === 'guardar'"
+          @click="elegirDestinoComo"
+        >
+          {{ x.como.boton }}
+        </NButton>
+        <NButton size="small" secondary @click="panel = null">{{ t.cancelar }}</NButton>
+      </div>
+    </section>
+
+    <!-- Guardar como un archivo con forma de secreto: confirmación reforzada. -->
+    <section
+      v-if="panel === 'como-refuerzo'"
+      class="panel"
+      role="alertdialog"
+      :aria-label="t.refuerzo.guardarTitulo"
+    >
+      <strong>{{ t.refuerzo.guardarTitulo }}</strong>
+      <p>{{ t.refuerzo.secreto }}</p>
+      <p>{{ t.refuerzo.instruccion(nombreDestinoPendiente) }}</p>
+      <NInput
+        v-model:value="nombreRefuerzo"
+        size="small"
+        :placeholder="t.refuerzo.etiqueta"
+        :input-props="{ 'aria-label': t.refuerzo.etiqueta, spellcheck: false, autocomplete: 'off' }"
+        @keydown.enter.prevent="comoRefuerzoCoincide && confirmarComoRefuerzo()"
+      />
+      <div class="herr-fila">
+        <NButton
+          type="warning"
+          size="small"
+          :disabled="!comoRefuerzoCoincide"
+          :loading="ocupado === 'guardar'"
+          @click="confirmarComoRefuerzo"
+        >
+          {{ t.refuerzo.guardarBoton }}
+        </NButton>
+        <NButton size="small" secondary @click="panel = null">{{ t.cancelar }}</NButton>
+      </div>
+    </section>
+
     <!-- Guardar: confirmación normal. -->
     <section
-      v-if="panel === 'normal' && archivo"
+      v-if="panel === 'normal' && activa?.archivo"
       class="panel"
       role="alertdialog"
       :aria-label="t.confirmarGuardar.titulo"
     >
       <strong>{{ t.confirmarGuardar.titulo }}</strong>
-      <p>{{ t.confirmarGuardar.texto(archivo.nombre) }}</p>
+      <p>{{ t.confirmarGuardar.texto(activa.archivo.nombre) }}</p>
       <template v-if="mixto">
         <p class="herr-tenue">{{ t.saltosMixtos.aviso }}</p>
         <NCheckbox v-model:checked="aceptaNormalizar">{{ t.saltosMixtos.aceptar }}</NCheckbox>
@@ -423,19 +1147,19 @@ onBeforeUnmount(() => {
 
     <!-- Guardar un archivo delicado: confirmación reforzada. -->
     <section
-      v-if="panel === 'refuerzo' && archivo"
+      v-if="panel === 'refuerzo' && activa?.archivo"
       class="panel"
       role="alertdialog"
       :aria-label="t.refuerzo.guardarTitulo"
     >
       <strong>{{ t.refuerzo.guardarTitulo }}</strong>
-      <p v-for="r in textoRiesgos(archivo.riesgos)" :key="r">{{ r }}</p>
-      <p>{{ t.confirmarGuardar.texto(archivo.nombre) }}</p>
+      <p v-for="r in textoRiesgos(activa.archivo.riesgos)" :key="r">{{ r }}</p>
+      <p>{{ t.confirmarGuardar.texto(activa.archivo.nombre) }}</p>
       <template v-if="mixto">
         <p class="herr-tenue">{{ t.saltosMixtos.aviso }}</p>
         <NCheckbox v-model:checked="aceptaNormalizar">{{ t.saltosMixtos.aceptar }}</NCheckbox>
       </template>
-      <p>{{ t.refuerzo.instruccion(archivo.nombre) }}</p>
+      <p>{{ t.refuerzo.instruccion(activa.archivo.nombre) }}</p>
       <NInput
         v-model:value="escrito"
         size="small"
@@ -503,59 +1227,261 @@ onBeforeUnmount(() => {
     </section>
 
     <p v-if="aviso" class="herr-ok" role="status" aria-live="polite">{{ aviso.texto }}</p>
-    <!-- Estado vacío ilustrado como el de las demás pantallas (el botón «Abrir archivo» ya está arriba). -->
+
+    <!-- Pestañas de los archivos abiertos -->
+    <div v-if="pestanas.length" class="pestanas" role="tablist" :aria-label="x.pestanas">
+      <div
+        v-for="p in pestanas"
+        :key="p.id"
+        class="pestana"
+        :class="{ activa: p.id === activaId }"
+        role="tab"
+        tabindex="0"
+        :aria-selected="p.id === activaId"
+        :data-pestana="p.id"
+        :title="p.ruta ?? p.nombre"
+        @click="activar(p.id)"
+        @auxclick.middle.prevent="cerrarPestana(p.id)"
+        @keydown="alTecladoPestanas($event, p.id)"
+      >
+        <span
+          v-if="p.modificado"
+          class="punto"
+          role="img"
+          :aria-label="x.sinGuardar"
+          :title="x.sinGuardar"
+        ></span>
+        <span class="nombre-pestana">{{ p.nombre }}</span>
+        <button
+          type="button"
+          class="cerrar"
+          tabindex="-1"
+          :aria-label="x.cerrar(p.nombre)"
+          :title="x.cerrar(p.nombre)"
+          @click.stop="cerrarPestana(p.id)"
+        >
+          ×
+        </button>
+      </div>
+      <button
+        type="button"
+        class="pestana-nueva"
+        :aria-label="x.nuevo"
+        :title="x.nuevo"
+        @click="nuevoArchivo"
+      >
+        +
+      </button>
+    </div>
+
+    <!-- Estado vacío ilustrado como el de las demás pantallas. -->
     <EstadoVacio
-      v-if="!archivo && !pendiente"
+      v-if="!pestanas.length && !pendiente"
       marco
       class="vacio"
       :icono="DocumentTextOutline"
       :titulo="t.vacio"
-      texto=""
+      :texto="x.vacioAyuda"
     />
 
-    <div v-show="archivo" ref="host" class="cm-host"></div>
-    <p v-if="archivo" class="herr-tenue">{{ t.salirTeclado }}</p>
+    <div
+      v-show="pestanas.length"
+      class="area"
+      :class="{ soltando: arrastrando }"
+      @dragover.capture="alArrastrarSobre"
+      @dragleave.self="arrastrando = false"
+      @drop.capture="alSoltar"
+      @wheel="alRueda"
+    >
+      <div ref="host" class="cm-host"></div>
+      <MinimapaCodigo v-if="verMinimapa && activa" :vista="vista" :version="version" />
+    </div>
+
+    <!-- Barra de estado -->
+    <div v-if="activa" class="estado" role="status">
+      <Desplegable
+        :value="activa.lenguaje"
+        size="tiny"
+        class="sel-estado"
+        :options="opcionesLenguaje"
+        :consistent-menu-width="false"
+        :aria-label="x.barra.lenguaje"
+        @update:value="(v: IdLenguaje) => aplicarLenguaje(v)"
+      />
+      <Desplegable
+        v-model:value="codificacionElegida"
+        size="tiny"
+        class="sel-estado"
+        :options="opcionesCodificacion"
+        :filterable="false"
+        :consistent-menu-width="false"
+        :aria-label="x.barra.codificacion"
+      />
+      <Desplegable
+        v-model:value="saltosElegidos"
+        size="tiny"
+        class="sel-estado sel-saltos"
+        :options="opcionesSaltos"
+        :filterable="false"
+        :consistent-menu-width="false"
+        :aria-label="x.barra.saltos"
+      />
+      <span class="dato">{{ t.posicion(posicion.linea, posicion.columna) }}</span>
+      <span v-if="posicion.seleccion > 0" class="dato">{{
+        x.barra.seleccion(posicion.seleccion)
+      }}</span>
+      <span class="dato">{{ x.barra.lineas(vista?.state.doc.lines ?? 1) }}</span>
+    </div>
+    <p v-if="arrastrando" class="herr-tenue">{{ x.soltar }}</p>
+    <p v-if="activa" class="herr-tenue">{{ t.salirTeclado }}</p>
   </div>
 </template>
 
 <style scoped>
-.info {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  margin: 0;
+.recientes {
+  width: 150px;
 }
-.nombre {
-  max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+.como-campos {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 160px;
+  gap: var(--wc-esp-3);
+}
+.como-campo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wc-esp-1);
 }
 .panel {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding: 12px 14px;
+  gap: var(--wc-esp-2);
+  padding: var(--wc-esp-3) var(--wc-esp-4);
   border: 1px solid rgba(128, 128, 128, 0.3);
-  border-radius: 8px;
+  border-radius: var(--wc-radio-md);
 }
 .panel p {
   margin: 0;
-  font-size: 13px;
+  font-size: var(--wc-texto-sm);
 }
 .vacio {
   min-height: 200px;
   justify-content: center;
 }
-.cm-host {
-  height: min(62vh, 640px);
-  min-height: 260px;
+.pestanas {
+  display: flex;
+  align-items: stretch;
+  gap: 2px;
+  overflow-x: auto;
+  border-bottom: 1px solid var(--wc-borde-suave);
+}
+.pestana {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--wc-esp-2);
+  max-width: 220px;
+  padding: var(--wc-esp-1) var(--wc-esp-2) var(--wc-esp-1) var(--wc-esp-3);
+  border: 1px solid transparent;
+  border-bottom: none;
+  border-radius: var(--wc-radio-sm) var(--wc-radio-sm) 0 0;
+  font-size: var(--wc-texto-sm);
+  cursor: pointer;
+}
+.pestana:hover {
+  background: rgba(var(--acento-rgb), 0.07);
+}
+.pestana.activa {
+  border-color: var(--wc-borde-suave);
+  background: var(--wc-superficie-tarjeta);
+  box-shadow:
+    0 2px 0 var(--wc-superficie-tarjeta),
+    inset 0 2px 0 var(--acento);
+}
+.pestana:focus-visible {
+  outline: 2px solid var(--acento);
+  outline-offset: -2px;
+}
+.nombre-pestana {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.punto {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--wc-etiqueta-aviso);
+}
+.cerrar,
+.pestana-nueva {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 15px;
+  line-height: 1;
+  cursor: pointer;
+}
+.pestana-nueva {
+  align-self: center;
+  margin-left: var(--wc-esp-1);
+}
+.cerrar:hover,
+.pestana-nueva:hover {
+  background: rgba(128, 128, 128, 0.22);
+}
+.cerrar:focus-visible,
+.pestana-nueva:focus-visible {
+  outline: 2px solid var(--acento);
+}
+.area {
+  display: flex;
+  min-height: 0;
   border: 1px solid rgba(128, 128, 128, 0.3);
-  border-radius: 8px;
+  border-radius: var(--wc-radio-md);
+  overflow: hidden;
+}
+.area.soltando {
+  outline: 2px dashed var(--acento);
+  outline-offset: -4px;
+}
+.cm-host {
+  flex: 1;
+  min-width: 0;
+  height: min(58vh, 620px);
+  min-height: 260px;
+  font-size: var(--tamano-editor, 13px);
   overflow: hidden;
 }
 .cm-host :deep(.cm-editor) {
   height: 100%;
+}
+.estado {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--wc-esp-3);
+  padding: var(--wc-esp-1) var(--wc-esp-3);
+  border: 1px solid var(--wc-borde-suave);
+  border-radius: var(--wc-radio-sm);
+  background: var(--wc-superficie-lateral);
+  font-size: var(--wc-texto-xs);
+}
+.sel-estado {
+  width: 150px;
+}
+.sel-saltos {
+  width: 130px;
+}
+.dato {
+  color: var(--wc-texto-secundario);
+  font-variant-numeric: tabular-nums;
 }
 </style>

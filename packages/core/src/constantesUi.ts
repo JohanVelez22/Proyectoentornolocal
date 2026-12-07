@@ -42,6 +42,23 @@ export const ATAJO_TEXTO_POR_DEFECTO = 'Ctrl+Alt+Shift+T';
 /** Tope de tamaño de un archivo que abre o guarda el editor de código (D43). */
 export const MAX_BYTES_EDITOR = 2 * 1024 * 1024;
 
+/**
+ * Topes del Editor de PDF (P7). El PDF es una entrada no confiable: se lee entero en memoria de la
+ * ventana (que lo pinta con pdf.js, sin Node), así que hay tope de tamaño y de páginas.
+ */
+export const LIMITES_EDITOR_PDF = {
+  /** Tamaño máximo de un PDF que se abre, se inserta o se guarda. */
+  bytes: 200 * 1024 * 1024,
+  /** Páginas máximas de un documento abierto o del resultado. */
+  paginas: 2000,
+  /** Firmas guardadas para reutilizar. */
+  firmas: 20,
+  /** Tamaño máximo (PNG) de cada firma guardada. */
+  bytesFirma: 400_000,
+  /** Plazo para armar el PDF en el hilo de la ventana. */
+  plazoExportarMs: 120_000,
+} as const;
+
 /** Tope de cada archivo para el diff de texto del Diff de carpetas (D44). */
 export const BYTES_TEXTO_DIFF = 2 * 1024 * 1024;
 

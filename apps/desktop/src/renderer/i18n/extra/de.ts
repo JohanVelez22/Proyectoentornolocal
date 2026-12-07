@@ -2,6 +2,7 @@ import type { TextosParciales } from '../es';
 import { githubDe } from '../github/de';
 import { terminalRemotaDe } from '../terminalRemota/de';
 import { agendaDe } from '../agenda/de';
+import { editoresDe } from '../editores/de';
 import { piezasTerminalDe } from '../piezasTerminal/de';
 import { instalacionesDe } from '../instalaciones/de';
 import { topologiaDe } from '../topologia/de';
@@ -61,6 +62,7 @@ export const deExtra: TextosParciales = {
     codigos: {
       ...terminalRemotaDe.codigos,
       ...agendaDe.codigos,
+      ...editoresDe.codigos,
       ...githubDe.codigos,
       ...piezasTerminalDe.codigos,
       ...instalacionesDe.codigos,
@@ -2925,6 +2927,7 @@ export const deExtra: TextosParciales = {
       terminalRemota: terminalRemotaDe.lista,
       agenda: agendaDe.lista.agenda,
       reloj: agendaDe.lista.reloj,
+      editorPdf: editoresDe.lista,
       utilidadesTerminal: piezasTerminalDe.lista,
       saludDiscos: {
         nombre: 'Laufwerkszustand',
@@ -6904,6 +6907,8 @@ export const deExtra: TextosParciales = {
   terminalRemota: terminalRemotaDe.ui,
   agenda: agendaDe.ui.agenda,
   reloj: agendaDe.ui.reloj,
+  editorPdf: editoresDe.pdf,
+  editorCodigoExt: editoresDe.codigo,
   instalaciones: instalacionesDe.ui,
   piezasTerminal: {
     ui: piezasTerminalDe.ui,

@@ -2,6 +2,7 @@ import type { TextosParciales } from '../es';
 import { githubUk } from '../github/uk';
 import { terminalRemotaUk } from '../terminalRemota/uk';
 import { agendaUk } from '../agenda/uk';
+import { editoresUk } from '../editores/uk';
 import { piezasTerminalUk } from '../piezasTerminal/uk';
 import { instalacionesUk } from '../instalaciones/uk';
 import { topologiaUk } from '../topologia/uk';
@@ -66,6 +67,7 @@ export const ukExtra: TextosParciales = {
     codigos: {
       ...terminalRemotaUk.codigos,
       ...agendaUk.codigos,
+      ...editoresUk.codigos,
       ...githubUk.codigos,
       ...piezasTerminalUk.codigos,
       ...instalacionesUk.codigos,
@@ -2803,6 +2805,7 @@ export const ukExtra: TextosParciales = {
       terminalRemota: terminalRemotaUk.lista,
       agenda: agendaUk.lista.agenda,
       reloj: agendaUk.lista.reloj,
+      editorPdf: editoresUk.lista,
       utilidadesTerminal: piezasTerminalUk.lista,
       saludDiscos: {
         nombre: 'Стан дисків',
@@ -6720,6 +6723,8 @@ export const ukExtra: TextosParciales = {
   terminalRemota: terminalRemotaUk.ui,
   agenda: agendaUk.ui.agenda,
   reloj: agendaUk.ui.reloj,
+  editorPdf: editoresUk.pdf,
+  editorCodigoExt: editoresUk.codigo,
   instalaciones: instalacionesUk.ui,
   piezasTerminal: {
     ui: piezasTerminalUk.ui,

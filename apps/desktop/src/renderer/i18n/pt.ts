@@ -7,6 +7,7 @@ import type { Textos } from './es';
 import { githubPt } from './github/pt';
 import { terminalRemotaPt } from './terminalRemota/pt';
 import { agendaPt } from './agenda/pt';
+import { editoresPt } from './editores/pt';
 import { piezasTerminalPt } from './piezasTerminal/pt';
 import { instalacionesPt } from './instalaciones/pt';
 import { topologiaPt } from './topologia/pt';
@@ -119,6 +120,7 @@ export const pt: Textos = {
     codigos: {
       ...terminalRemotaPt.codigos,
       ...agendaPt.codigos,
+      ...editoresPt.codigos,
       ...githubPt.codigos,
       ...piezasTerminalPt.codigos,
       ...instalacionesPt.codigos,
@@ -5874,6 +5876,7 @@ export const pt: Textos = {
       terminalRemota: terminalRemotaPt.lista,
       agenda: agendaPt.lista.agenda,
       reloj: agendaPt.lista.reloj,
+      editorPdf: editoresPt.lista,
       utilidadesTerminal: piezasTerminalPt.lista,
       saludDiscos: {
         nombre: 'Saúde dos discos',
@@ -12185,6 +12188,8 @@ export const pt: Textos = {
   terminalRemota: terminalRemotaPt.ui,
   agenda: agendaPt.ui.agenda,
   reloj: agendaPt.ui.reloj,
+  editorPdf: editoresPt.pdf,
+  editorCodigoExt: editoresPt.codigo,
   instalaciones: instalacionesPt.ui,
   piezasTerminal: {
     ui: piezasTerminalPt.ui,

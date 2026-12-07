@@ -2,6 +2,7 @@ import type { TextosParciales } from '../es';
 import { githubId } from '../github/id';
 import { terminalRemotaId } from '../terminalRemota/id';
 import { agendaId } from '../agenda/id';
+import { editoresId } from '../editores/id';
 import { piezasTerminalId } from '../piezasTerminal/id';
 import { instalacionesId } from '../instalaciones/id';
 import { topologiaId } from '../topologia/id';
@@ -58,6 +59,7 @@ export const idExtra: TextosParciales = {
     codigos: {
       ...terminalRemotaId.codigos,
       ...agendaId.codigos,
+      ...editoresId.codigos,
       ...githubId.codigos,
       ...piezasTerminalId.codigos,
       ...instalacionesId.codigos,
@@ -2779,6 +2781,7 @@ export const idExtra: TextosParciales = {
       terminalRemota: terminalRemotaId.lista,
       agenda: agendaId.lista.agenda,
       reloj: agendaId.lista.reloj,
+      editorPdf: editoresId.lista,
       utilidadesTerminal: piezasTerminalId.lista,
       saludDiscos: {
         nombre: 'Kesehatan disk',
@@ -6651,6 +6654,8 @@ export const idExtra: TextosParciales = {
   terminalRemota: terminalRemotaId.ui,
   agenda: agendaId.ui.agenda,
   reloj: agendaId.ui.reloj,
+  editorPdf: editoresId.pdf,
+  editorCodigoExt: editoresId.codigo,
   instalaciones: instalacionesId.ui,
   piezasTerminal: {
     ui: piezasTerminalId.ui,
