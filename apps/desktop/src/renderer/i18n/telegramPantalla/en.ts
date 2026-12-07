@@ -31,13 +31,13 @@ export const telegramPantallaEn: TextosTelegramPantalla = {
       'No model is available right now: the bot will say in the chat that it cannot answer.',
     nube: 'Telegram chat messages will be sent to {proveedor}.',
     nubeAyuda:
-      'The bot will tell you in the chat the first time and wait for your «Yes». The secrets guard stays on: a message with keys is not sent.',
+      'The bot will tell you in the chat the first time and wait for your “Yes”. The secrets guard stays on: a message with keys is not sent.',
     ultima: 'Last answer: {modelo}, {segundos} s.',
     lentaTitulo: 'The local model is slow to answer',
     lenta:
       'The last answer took {segundos} s. Try a lighter local model or a cloud one (then the chat text will leave your computer).',
     irIa: 'See models in AI',
-    escribiendo: 'While the model thinks, the chat shows «typing…».',
+    escribiendo: 'While the model thinks, the chat shows “typing…”.',
   },
   conversacion: {
     titulo: 'Conversation',
