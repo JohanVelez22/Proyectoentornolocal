@@ -128,6 +128,10 @@ describe('pantalla Telegram: seguridad de la interfaz', () => {
     expect(c).toMatch(/class="hora"/);
   });
 
+  it('el texto de una burbuja toma su dirección del propio texto (árabe, hebreo)', () => {
+    expect(PESTANAS[1]!).toMatch(/<span class="cuerpo" dir="auto">/);
+  });
+
   it('el modelo exacto, la nota de la nube y la sugerencia por lentitud están en la pestaña Modelo', () => {
     const m = PESTANAS[2]!;
     expect(m).toContain('SelectorModeloIa');
