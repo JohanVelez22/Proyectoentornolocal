@@ -39,6 +39,7 @@ import type {
   AccionContenedor,
   AvisoCompose,
   EntradaRegistroTelegram,
+  AccionRemota,
   EventoTelegram,
   EstadoTelegram,
   TipoAviso,
@@ -3603,6 +3604,22 @@ export interface ApiEntorno {
     borrarEventos(): Promise<void>;
     /** Elige dónde guardar y escribe el CSV (fórmulas neutralizadas). */
     exportarEventos(): Promise<{ guardado: boolean }>;
+    /** P9b: crea el PIN de las acciones remotas (6 a 12 dígitos; solo desde la app). */
+    crearPin(pin: string): Promise<void>;
+    /** Cambia el PIN: exige el actual. */
+    cambiarPin(actual: string, nuevo: string): Promise<void>;
+    /** Quita el PIN (exige el actual): las acciones remotas quedan apagadas. */
+    quitarPin(actual: string): Promise<void>;
+    /** PIN olvidado: con correo vinculado exige el código; `confirmado` sale SOLO del diálogo. */
+    restablecerPin(datos: { nuevo: string; codigo?: string }, confirmado: true): Promise<void>;
+    /** Activa o apaga acciones remotas (vienen apagadas; activar exige PIN). */
+    configurarAcciones(cambios: Partial<Record<AccionRemota, boolean>>): Promise<void>;
+    /** Envía un código a la dirección nueva por el proveedor SMTP elegido (de Correo). */
+    solicitarVinculoCorreo(direccion: string, proveedor: string, confirmado: true): Promise<void>;
+    confirmarVinculoCorreo(codigo: string): Promise<void>;
+    quitarCorreo(confirmado: true): Promise<void>;
+    /** PIN olvidado: envía un código al correo de recuperación (y lo avisa en Telegram). */
+    solicitarRestablecer(): Promise<void>;
   };
   doctor: {
     /** Corre las revisiones pedidas (todas por defecto). */
@@ -4384,6 +4401,15 @@ export const RUTAS_IPC = [
   'telegram.eventos',
   'telegram.borrarEventos',
   'telegram.exportarEventos',
+  'telegram.crearPin',
+  'telegram.cambiarPin',
+  'telegram.quitarPin',
+  'telegram.restablecerPin',
+  'telegram.configurarAcciones',
+  'telegram.solicitarVinculoCorreo',
+  'telegram.confirmarVinculoCorreo',
+  'telegram.quitarCorreo',
+  'telegram.solicitarRestablecer',
   'doctor.revisar',
   'doctor.reparar',
   'doctor.ultimo',

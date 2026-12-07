@@ -1058,6 +1058,15 @@ async function limpiarRespaldosIa(n: NucleoIpc, s: Contexto, id: string): Promis
   return conClaveIa(s, id, async (k) => (await n.ia.limpiarRespaldosDeClave(k)).sitios);
 }
 
+/** P9b: texto acotado de un argumento de Telegram (sin su valor en el error: puede ser un PIN). */
+function argTelegram(v: unknown, min: number, max: number, campo: string): string {
+  try {
+    return textoAcotado(v, min, max, campo);
+  } catch {
+    throw new ErrorWolf('telegram.argumento_invalido', `Argumento no válido: ${campo}`, { campo });
+  }
+}
+
 /** Proveedores con lo único que el renderer ve de su clave: `{configurada, final}`. */
 async function proveedoresPublicos(n: NucleoIpc, s: Contexto): Promise<ProveedorIaPublico[]> {
   const lista = await n.ia.proveedores();
@@ -4127,6 +4136,52 @@ const TABLA: Record<RutaIpc, Manejador> = {
     await escribirDiagrama(destino, Buffer.from(csv, 'utf8'));
     return { guardado: true };
   },
+  // P9b: PIN, acciones remotas y correo de recuperación. Todo SOLO desde la app: Telegram nunca
+  // crea, cambia ni restablece el PIN. El núcleo valida el formato, el PIN actual, los códigos y
+  // `confirmado === true`; aquí se acotan los argumentos y el PIN no vuelve en ningún error.
+  'telegram.crearPin': (_n, s, pin) => {
+    const p = argTelegram(pin, 1, 32, 'pin');
+    return sinClave(p, () => s.telegram().crearPin(p));
+  },
+  'telegram.cambiarPin': (_n, s, actual, nuevo) => {
+    const a = argTelegram(actual, 1, 32, 'pin');
+    const b = argTelegram(nuevo, 1, 32, 'pin');
+    return sinClave(a, () => sinClave(b, () => s.telegram().cambiarPin(a, b)));
+  },
+  'telegram.quitarPin': (_n, s, actual) => {
+    const a = argTelegram(actual, 1, 32, 'pin');
+    return sinClave(a, () => s.telegram().quitarPin(a));
+  },
+  'telegram.restablecerPin': (_n, s, datos, confirmado) => {
+    const o = objetoPlano<Record<string, unknown>>(datos, 'pin');
+    if (Object.keys(o).some((k) => k !== 'nuevo' && k !== 'codigo')) {
+      throw new ErrorWolf('telegram.argumento_invalido', 'Argumento no válido: pin', {
+        campo: 'pin',
+      });
+    }
+    const nuevo = argTelegram(o['nuevo'], 1, 32, 'pin');
+    const codigo =
+      o['codigo'] === undefined ? undefined : argTelegram(o['codigo'], 1, 16, 'codigo');
+    return sinClave(nuevo, () =>
+      s.telegram().restablecerPin({ nuevo, ...(codigo ? { codigo } : {}), confirmado }),
+    );
+  },
+  'telegram.configurarAcciones': (_n, s, cambios) =>
+    s.telegram().configurarAcciones(objetoPlano<Record<string, unknown>>(cambios, 'acciones')),
+  'telegram.solicitarVinculoCorreo': async (n, s, direccion, proveedor, confirmado) => {
+    const dir = argTelegram(direccion, 3, 254, 'correo');
+    const prov = argTelegram(proveedor, 1, 40, 'proveedor');
+    // El proveedor debe existir en Correo y tener su clave (cifrada) guardada.
+    await n.smtp.proveedor(prov);
+    if (!s.secretos.hay(`smtp:${prov}`)) {
+      throw new ErrorWolf('correo.sin_clave', 'El proveedor no tiene una clave guardada.');
+    }
+    await s.telegram().solicitarVinculoCorreo({ direccion: dir, proveedor: prov, confirmado });
+  },
+  'telegram.confirmarVinculoCorreo': (_n, s, codigo) =>
+    s.telegram().confirmarVinculoCorreo(argTelegram(codigo, 1, 16, 'codigo')),
+  'telegram.quitarCorreo': (_n, s, confirmado) => s.telegram().quitarCorreo(confirmado),
+  'telegram.solicitarRestablecer': (_n, s) => s.telegram().solicitarRestablecer(),
 
   // ---- Doctor y confianza de la CA ----
   'doctor.revisar': (n, _s, ids) => n.doctor.revisar(idsRevision(ids)),

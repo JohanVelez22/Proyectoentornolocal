@@ -1,6 +1,9 @@
+import { statfs } from 'node:fs/promises';
 import {
+  enviarCorreo,
   ErrorWolf,
   MAX_SEGUNDOS_NOTA_VOZ,
+  separarIdSupervisor,
   esClaveCorta,
   esErrorWolf,
   quitarClave,
@@ -13,11 +16,11 @@ import {
   type ServicioDictado,
 } from '@pel/core';
 import { textoAviso } from '../shared/textosAvisos';
-import { textosTelegram } from '../shared/textosTelegram';
+import { textosCorreoTelegram, textosTelegram } from '../shared/textosTelegram';
 import type { AlmacenSecretos } from './secretos';
 
 export interface DepsTelegramMain {
-  nucleo: Pick<Nucleo, 'rutas' | 'servicios' | 'eventos'>;
+  nucleo: Pick<Nucleo, 'rutas' | 'servicios' | 'eventos' | 'procesos' | 'smtp'>;
   secretos: Pick<AlmacenSecretos, 'leer' | 'guardar' | 'borrar' | 'estado'>;
   /** El asistente (Zen-Pas): sus reglas, su guardia de secretos y su aviso de nube. */
   lobo: () => AsistenteLobo;
@@ -26,11 +29,16 @@ export interface DepsTelegramMain {
   dictado?: () => ServicioDictado;
   /** Solo las pruebas lo sustituyen. */
   fetch?: FetchTelegram;
+  /** P9b: envío del correo (pruebas: uno falso; nunca un SMTP real). */
+  enviarCorreo?: typeof enviarCorreo;
   ahora?: () => number;
   esperar?: (ms: number, senal: AbortSignal) => Promise<void>;
 }
 
-/** Lo que Telegram puede pedirle a los servicios: listar, encender y apagar. */
+/**
+ * Lo que Telegram puede pedirle al equipo: listar, encender, apagar y reiniciar servicios, ver y
+ * detener procesos de proyecto y el espacio del disco de los datos. Nada más.
+ */
 function serviciosParaTelegram(n: DepsTelegramMain['nucleo']): ServiciosTelegram {
   return {
     listar: async () =>
@@ -43,6 +51,26 @@ function serviciosParaTelegram(n: DepsTelegramMain['nucleo']): ServiciosTelegram
       })),
     iniciar: (id) => n.servicios.iniciar(id as Parameters<typeof n.servicios.iniciar>[0]),
     detener: (id) => n.servicios.detener(id as Parameters<typeof n.servicios.detener>[0]),
+    procesos: async () =>
+      (await n.procesos.estadosServicio()).map((p) => ({
+        id: p.id,
+        nombre: p.nombre,
+        estado: p.estado,
+      })),
+    // El id ya se comparó con la lista real; aquí solo se separa en proyecto y proceso.
+    detenerProceso: async (id) => {
+      const partes = separarIdSupervisor(id);
+      if (!partes) {
+        throw new ErrorWolf('telegram.argumento_invalido', 'Argumento no válido: proceso', {
+          campo: 'proceso',
+        });
+      }
+      await n.procesos.detener(partes.sitioId, partes.procesoId);
+    },
+    disco: async () => {
+      const s = await statfs(n.rutas.base);
+      return { libre: s.bavail * s.bsize, total: s.blocks * s.bsize };
+    },
   };
 }
 
@@ -58,6 +86,35 @@ export function crearTelegram(d: DepsTelegramMain): ServicioTelegram {
     archivoRegistro: n.rutas.telegramRegistro(),
     archivoEventos: n.rutas.telegramEventos(),
     archivoLogEventos: n.rutas.telegramLog(),
+    archivoSeguridad: n.rutas.telegramSeguridad(),
+    // El código de recuperación sale por el SMTP de Correo (clave cifrada en el almacén, TLS
+    // obligatorio). Ni el código ni la clave se escriben en ningún registro ni error.
+    enviarCodigo: async ({ para, proveedor, codigo, proposito }) => {
+      const p = await n.smtp.proveedor(proveedor);
+      let clave: string | null;
+      try {
+        clave = await secretos.leer(`smtp:${proveedor}`);
+      } catch {
+        clave = null;
+      }
+      if (!clave) {
+        throw new ErrorWolf('telegram.correo_envio', 'El proveedor de correo no tiene clave.', {
+          motivo: 'correo.sin_clave',
+        });
+      }
+      const t = textosCorreoTelegram(d.idioma());
+      const r = await (d.enviarCorreo ?? enviarCorreo)(p, clave, para, {
+        asunto: t.asunto,
+        texto: (proposito === 'vincular' ? t.vincular : t.restablecer)
+          .split('{codigo}')
+          .join(codigo),
+      });
+      if (!r.ok) {
+        throw new ErrorWolf('telegram.correo_envio', 'No se pudo enviar el correo.', {
+          motivo: r.codigo,
+        });
+      }
+    },
     leerToken: () => secretos.leer('telegram'),
     guardarToken: (t) => secretos.guardar('telegram', t),
     borrarToken: () => secretos.borrar('telegram'),
