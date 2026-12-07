@@ -137,7 +137,9 @@ export class Reloj {
     try {
       texto = await readFile(this.d.ruta, 'utf8');
     } catch (e) {
-      if ((e as NodeJS.ErrnoException).code !== 'ENOENT') throw e;
+      // Windows da ENOENT; Linux/macOS, ENOTDIR si una parte del camino es un archivo.
+      const codigo = (e as NodeJS.ErrnoException).code;
+      if (codigo !== 'ENOENT' && codigo !== 'ENOTDIR') throw e;
     }
     const vacio = (): ArchivoReloj => ({ version: 1, alarmas: [], zonas: [] });
     if (texto === null) return (this.datos = vacio());

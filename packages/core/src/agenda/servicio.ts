@@ -154,7 +154,10 @@ export class Agenda {
     try {
       texto = await readFile(this.d.ruta, 'utf8');
     } catch (e) {
-      if ((e as NodeJS.ErrnoException).code !== 'ENOENT') throw e;
+      // «No existe» en cualquier sistema: Windows da ENOENT y Linux/macOS dan ENOTDIR si una parte
+      // del camino es un archivo (fallaba en la CI de Linux y macOS).
+      const codigo = (e as NodeJS.ErrnoException).code;
+      if (codigo !== 'ENOENT' && codigo !== 'ENOTDIR') throw e;
     }
     if (texto === null) return (this.datos = AGENDA_VACIA());
     let crudo: unknown = null;
