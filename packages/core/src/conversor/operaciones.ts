@@ -214,7 +214,7 @@ export async function aplicarQuotePrefix(xlsx: Uint8Array): Promise<Uint8Array> 
 // ---------- pdf ----------
 
 async function pdfATexto(m: Extract<MensajeTrabajo, { op: 'pdfATexto' }>): Promise<string> {
-  const pdfjs = (await import(m.rutas.pdfjs)) as typeof import('pdfjs-dist');
+  const pdfjs = await cargarPdfjs(m.rutas.pdfjs);
   const tarea = pdfjs.getDocument({
     data: new Uint8Array(m.datos),
     // Nada de JavaScript del PDF: ni eval de fuentes, ni XFA, ni fuentes del sistema.
@@ -497,7 +497,7 @@ async function pdfAImagenes(
   m: Extract<MensajeTrabajo, { op: 'pdfAImagenes' }>,
 ): Promise<{ datos: Uint8Array; formato?: 'zip' }> {
   const MAX_PAGINAS_IMAGEN = 100;
-  const pdfjs = (await import(m.rutas.pdfjs)) as typeof import('pdfjs-dist');
+  const pdfjs = await cargarPdfjs(m.rutas.pdfjs);
   const { createCanvas } = req()(m.rutas.canvas) as ModuloCanvas;
   const tarea = pdfjs.getDocument({
     data: new Uint8Array(m.datos),
@@ -581,6 +581,20 @@ export function limpiarTextoDocumento(t: string): string {
 type MensajeTextoDocumento = Extract<MensajeTrabajo, { op: 'textoDocumento' }>;
 type ResultadoTextoDocumento = { texto: string; documento: InfoTextoDocumento };
 
+/**
+ * Carga pdf.js y le dice dónde está su «worker». pdf.js solo se reconoce como Node (y se pone solo
+ * `./pdf.worker.mjs`) fuera de Electron; dentro del `utilityProcess` del proceso de trabajo cree
+ * estar en un navegador y fallaba con «No "GlobalWorkerOptions.workerSrc" specified»: ningún PDF
+ * se leía en la aplicación (el Chat decía «dañado»). El worker está junto a `pdf.mjs`.
+ */
+export async function cargarPdfjs(ruta: string): Promise<typeof import('pdfjs-dist')> {
+  const pdfjs = (await import(ruta)) as typeof import('pdfjs-dist');
+  if (!pdfjs.GlobalWorkerOptions.workerSrc) {
+    pdfjs.GlobalWorkerOptions.workerSrc = ruta.replace(/pdf\.mjs$/, 'pdf.worker.mjs');
+  }
+  return pdfjs;
+}
+
 /** Opciones de pdf.js para un PDF no confiable: nada de JavaScript, eval, XFA ni fuentes del sistema. */
 export const OPCIONES_PDFJS_SEGURAS = {
   isEvalSupported: false,
@@ -594,7 +608,7 @@ export const OPCIONES_PDFJS_SEGURAS = {
 
 async function textoDePdf(m: MensajeTextoDocumento): Promise<ResultadoTextoDocumento> {
   if (Buffer.from(m.datos.subarray(0, 1024)).indexOf('%PDF-') < 0) throw invalido();
-  const pdfjs = (await import(m.rutas.pdfjs)) as typeof import('pdfjs-dist');
+  const pdfjs = await cargarPdfjs(m.rutas.pdfjs);
   const tarea = pdfjs.getDocument({
     data: new Uint8Array(m.datos),
     ...OPCIONES_PDFJS_SEGURAS,
