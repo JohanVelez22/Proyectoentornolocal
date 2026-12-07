@@ -19,7 +19,14 @@ export const PESTANAS_IA = [
 export type PestanaIa = (typeof PESTANAS_IA)[number];
 
 /** Pestañas de la pantalla Telegram (la ruta `/telegram/:pestana?`). */
-export const PESTANAS_TELEGRAM = ['conexion', 'conversacion', 'modelo', 'eventos'] as const;
+export const PESTANAS_TELEGRAM = [
+  'conexion',
+  'conversacion',
+  'modelo',
+  'eventos',
+  'comandos',
+  'seguridad',
+] as const;
 export type PestanaTelegram = (typeof PESTANAS_TELEGRAM)[number];
 
 export interface PantallaRuta {

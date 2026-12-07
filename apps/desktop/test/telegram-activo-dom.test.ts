@@ -26,6 +26,16 @@ function estado(extra: Partial<EstadoTelegram> = {}): EstadoTelegram {
     limiteMinuto: 30,
     nubeAceptada: false,
     ignorados: 0,
+    seguridad: {
+      pin: false,
+      acciones: { encender: false, apagar: false, reiniciar: false, detener_proceso: false },
+      restantes: 5,
+      bloqueadoHasta: null,
+      proximoBloqueoMin: 15,
+      correo: null,
+      codigoPendiente: null,
+      solicitudesRestantes: 3,
+    },
     ...extra,
   };
 }

@@ -10,6 +10,7 @@ import {
   useNotification,
 } from 'naive-ui';
 import { computed, h, onMounted, ref } from 'vue';
+import { useRouter } from 'vue-router';
 import type { TipoAviso } from '@pel/core';
 import { api } from '../../api';
 import { mensajeDeError } from '../../composables/useAccion';
@@ -26,6 +27,10 @@ import TituloSeccion from '../TituloSeccion.vue';
  */
 const t = textos.ajustes.telegram;
 const ta = textos.ajustes.avisos;
+const tc = textos.telegramPantalla.conexionPin;
+const router = useRouter();
+const irA = (pestana: 'comandos' | 'seguridad') =>
+  void router.push({ name: 'telegram', params: { pestana } });
 const notification = useNotification();
 const dialog = useDialog();
 const telegram = useTelegram();
@@ -185,7 +190,6 @@ const quien = (c: { nombre: string; usuario: string | null; id: number }): strin
     usuario: c.usuario ? `@${c.usuario}` : t.sinUsuario,
     id: String(c.id),
   });
-
 </script>
 
 <template>
@@ -324,9 +328,16 @@ const quien = (c: { nombre: string; usuario: string | null; id: number }): strin
           </NCheckbox>
         </div>
 
-        <p class="subtitulo">{{ t.ordenesTitulo }}</p>
-        <small class="ayuda">{{ t.ordenesTexto }}</small>
-
+        <!-- P9b: las órdenes y el PIN tienen su pestaña; aquí, el aviso y el atajo. -->
+        <p class="subtitulo">{{ tc.comandos }}</p>
+        <small class="ayuda" data-testid="telegram-conexion-pin">{{ tc.texto }}</small>
+        <small v-if="!e.seguridad.pin" class="ayuda aviso">{{
+          textos.telegramPantalla.comandos.sinPin
+        }}</small>
+        <div class="acciones">
+          <NButton size="small" secondary @click="irA('comandos')">{{ tc.comandos }}</NButton>
+          <NButton size="small" secondary @click="irA('seguridad')">{{ tc.seguridad }}</NButton>
+        </div>
       </template>
     </template>
   </section>

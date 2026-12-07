@@ -4,17 +4,19 @@ import { computed, onMounted } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import EnlaceManual from '../componentes/EnlaceManual.vue';
 import PestanaConexion from '../componentes/telegram/PestanaConexion.vue';
+import PestanaComandos from '../componentes/telegram/PestanaComandos.vue';
 import PestanaConversacion from '../componentes/telegram/PestanaConversacion.vue';
 import PestanaEventos from '../componentes/telegram/PestanaEventos.vue';
 import PestanaModelo from '../componentes/telegram/PestanaModelo.vue';
+import PestanaSeguridad from '../componentes/telegram/PestanaSeguridad.vue';
 import { useFoco } from '../composables/useFoco';
 import { textos } from '../i18n';
 import { PESTANAS_TELEGRAM, type PestanaTelegram } from '../rutas';
 import { useTelegram } from '../stores/telegram';
 
 /**
- * Pantalla Telegram (P9a): Conexión, Conversación, Modelo y Eventos, con «Comandos y permisos» y
- * «Seguridad (PIN)» ya visibles pero desactivadas («Próximamente»). La pestaña vive en la ruta
+ * Pantalla Telegram (P9a, P9b): Conexión, Conversación, Modelo, Eventos, «Comandos y permisos»
+ * (lista cerrada de órdenes y qué acciones se permiten) y «Seguridad (PIN)». La pestaña vive en la ruta
  * (`/telegram/:pestana?`); el indicador junto a la campana llega aquí con `?foco=telegram` y
  * `useFoco` resalta la tarjeta de conexión.
  */
@@ -50,20 +52,14 @@ onMounted(() => {
       @update:value="cambiarPestana"
     >
       <NTab v-for="p in PESTANAS_TELEGRAM" :key="p" :name="p">{{ tp.pestanas[p] }}</NTab>
-      <NTab name="comandos" disabled data-testid="telegram-proximo-comandos">
-        {{ tp.proximos.comandos }}
-        <span class="proximamente">{{ tp.proximamente }}</span>
-      </NTab>
-      <NTab name="seguridad" disabled data-testid="telegram-proximo-seguridad">
-        {{ tp.proximos.seguridad }}
-        <span class="proximamente">{{ tp.proximamente }}</span>
-      </NTab>
     </NTabs>
 
     <PestanaConexion v-if="pestana === 'conexion'" />
     <PestanaConversacion v-else-if="pestana === 'conversacion'" />
     <PestanaModelo v-else-if="pestana === 'modelo'" />
-    <PestanaEventos v-else />
+    <PestanaEventos v-else-if="pestana === 'eventos'" />
+    <PestanaComandos v-else-if="pestana === 'comandos'" />
+    <PestanaSeguridad v-else />
   </div>
 </template>
 
@@ -94,12 +90,5 @@ onMounted(() => {
 }
 .pestanas :deep(.n-tabs-tab--active) {
   box-shadow: inset 0 -2px 0 var(--acento);
-}
-.proximamente {
-  margin-inline-start: var(--wc-esp-2);
-  padding: 1px var(--wc-esp-2);
-  border-radius: var(--wc-radio-completo);
-  border: 1px solid color-mix(in srgb, currentColor 35%, transparent);
-  font-size: var(--wc-texto-xs);
 }
 </style>

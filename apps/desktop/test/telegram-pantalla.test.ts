@@ -8,8 +8,8 @@ import { usoDelModelo } from '../src/renderer/utilidades/selectorModelo';
 
 const RENDERER = join(__dirname, '..', 'src', 'renderer');
 const leer = (...r: string[]): string => readFileSync(join(RENDERER, ...r), 'utf8');
-const PESTANAS = ['Conexion', 'Conversacion', 'Modelo', 'Eventos'].map((n) =>
-  leer('componentes', 'telegram', `Pestana${n}.vue`),
+const PESTANAS = ['Conexion', 'Conversacion', 'Modelo', 'Eventos', 'Comandos', 'Seguridad'].map(
+  (n) => leer('componentes', 'telegram', `Pestana${n}.vue`),
 );
 const VISTA = leer('vistas', 'Telegram.vue');
 const MARCO = leer('componentes', 'Marco.vue');
@@ -45,7 +45,14 @@ describe('pantalla Telegram: ruta y navegación', () => {
   it('tiene ruta con pestañas, entrada en la barra lateral y título', () => {
     const p = PANTALLAS.find((x) => x.name === 'telegram')!;
     expect(p.path).toContain('/telegram/:pestana(');
-    expect(PESTANAS_TELEGRAM).toEqual(['conexion', 'conversacion', 'modelo', 'eventos']);
+    expect(PESTANAS_TELEGRAM).toEqual([
+      'conexion',
+      'conversacion',
+      'modelo',
+      'eventos',
+      'comandos',
+      'seguridad',
+    ]);
     expect(GRUPOS_NAV.flatMap((g) => g.secciones)).toContain('telegram');
     expect(diccionarios['es'].nav.telegram).toBe('Telegram');
   });
@@ -65,10 +72,37 @@ describe('pantalla Telegram: ruta y navegación', () => {
     expect(leer('componentes', 'SeccionAvisos.vue')).toMatch(/id="ajustes-telegram"/);
   });
 
-  it('«Comandos y permisos» y «Seguridad (PIN)» están visibles, desactivadas y «Próximamente»', () => {
-    expect(VISTA).toMatch(/name="comandos" disabled/);
-    expect(VISTA).toMatch(/name="seguridad" disabled/);
-    expect(VISTA).toContain('tp.proximamente');
+  it('«Comandos y permisos» y «Seguridad (PIN)» ya son pestañas de verdad (P9b)', () => {
+    expect(VISTA).not.toMatch(/disabled/);
+    expect(VISTA).not.toContain('proximamente');
+    expect(VISTA).toContain('<PestanaComandos');
+    expect(VISTA).toContain('<PestanaSeguridad');
+  });
+
+  it('Comandos: lista cerrada; las acciones solo se activan con PIN y vía configurarAcciones', () => {
+    const c = PESTANAS[4]!;
+    for (const o of ['/estado', '/servicios', '/disco', '/eventos', '/ayuda', '/recuperar_pin']) {
+      expect(c).toContain(`'${o}'`);
+    }
+    for (const o of ['/encender', '/apagar', '/reiniciar', '/detener_proceso'])
+      expect(c).toContain(o);
+    expect(c).toMatch(/:disabled="ocupado \|\| !seg\.pin"/);
+    expect(c).toContain('api().telegram.configurarAcciones');
+  });
+
+  it('Seguridad: el PIN va en campos de contraseña de solo dígitos y nunca se guarda en la ventana', () => {
+    const s = PESTANAS[5]!;
+    expect(
+      (s.match(/v-model:value="(?:nuevo|repetir|actual|olvNuevo|olvRepetir)"/g) ?? []).length,
+    ).toBe((s.match(/type="password"/g) ?? []).length);
+    expect(s).toContain(':allow-input="SOLO_DIGITOS"');
+    expect(s).not.toMatch(/localStorage|sessionStorage/);
+    // Los campos se vacían siempre al terminar, salga bien o mal.
+    expect(s).toMatch(/finally \{[\s\S]*?limpiarPin\(\)/);
+    // Restablecer, quitar el correo y vincular uno nuevo pasan por un diálogo con `true`.
+    expect(s).toMatch(/restablecerPin\(datos, true\)/);
+    expect(s).toMatch(/quitarCorreo\(true\)/);
+    expect(s).toMatch(/solicitarVinculoCorreo\(dir, prov, true\)/);
   });
 });
 
@@ -141,7 +175,7 @@ describe('textos de la pantalla Telegram en los 16 idiomas', () => {
   const base = hojas(diccionarios['es'].telegramPantalla as unknown as Hoja);
 
   it('todos tienen las mismas claves y marcadores que el español, sin vacíos', () => {
-    expect(Object.keys(base).length).toBe(57);
+    expect(Object.keys(base).length).toBe(134);
     for (const id of IDIOMAS) {
       const t = hojas(
         (diccionarios as unknown as Record<string, { telegramPantalla: Hoja }>)[id]!

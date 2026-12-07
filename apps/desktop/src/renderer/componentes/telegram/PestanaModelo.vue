@@ -136,7 +136,11 @@ async function elegir(s: SeleccionModeloIa): Promise<void> {
       <p class="exacto">
         <NIcon :size="16" aria-hidden="true"><SpeedometerOutline /></NIcon>
         <span>
-          {{ t.ultima.replace('{modelo}', ultima.modelo).replace('{segundos}', segundos(ultima.duracionMs)) }}
+          {{
+            t.ultima
+              .replace('{modelo}', ultima.modelo)
+              .replace('{segundos}', segundos(ultima.duracionMs))
+          }}
         </span>
       </p>
       <div v-if="lenta" class="nota lenta" role="note" data-testid="telegram-lenta">

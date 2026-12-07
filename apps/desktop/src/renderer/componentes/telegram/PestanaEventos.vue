@@ -144,6 +144,13 @@ const duracion = (ms: number | null): string =>
             </td>
             <td>
               <span class="resultado">{{ t.resultados[e.resultado] }}</span>
+              <small
+                v-if="e.pin"
+                class="pin"
+                :data-pin="e.pin"
+                :data-testid="`telegram-evento-pin-${e.pin}`"
+                >{{ t.pin[e.pin] }}</small
+              >
             </td>
             <td class="num">{{ duracion(e.duracionMs) }}</td>
             <td class="num id">{{ e.id }}</td>
@@ -244,5 +251,17 @@ const duracion = (ms: number | null): string =>
 [data-resultado='ignorado'] .resultado,
 [data-resultado='limitado'] .resultado {
   color: var(--texto-aviso);
+}
+/* P9b: el resultado del PIN, debajo del resultado de la orden. */
+.pin {
+  display: block;
+  font-size: var(--wc-texto-xs);
+  font-weight: 600;
+}
+.pin[data-pin='correcto'] {
+  color: var(--texto-ok);
+}
+.pin[data-pin='incorrecto'] {
+  color: var(--texto-error);
 }
 </style>
