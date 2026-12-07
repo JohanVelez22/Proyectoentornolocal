@@ -9,7 +9,7 @@ export const GRUPOS_NAV = [
   { grupo: 'trabajo', secciones: ['inicio', 'proyectos'] },
   {
     grupo: 'entorno',
-    secciones: ['servicios', 'basesDeDatos', 'correo', 'ia', 'tuneles', 'contenedores'],
+    secciones: ['servicios', 'basesDeDatos', 'correo', 'ia', 'tuneles', 'telegram', 'contenedores'],
   },
   { grupo: 'utilidades', secciones: ['herramientas', 'depuracion', 'doctor', 'registros'] },
 ] as const satisfies readonly { grupo: string; secciones: readonly SeccionNav[] }[];

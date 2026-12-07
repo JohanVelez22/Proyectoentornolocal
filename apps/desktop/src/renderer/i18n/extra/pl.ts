@@ -4,6 +4,7 @@ import { terminalRemotaPl } from '../terminalRemota/pl';
 import { piezasTerminalPl } from '../piezasTerminal/pl';
 import { instalacionesPl } from '../instalaciones/pl';
 import { topologiaPl } from '../topologia/pl';
+import { telegramPantallaPl } from '../telegramPantalla/pl';
 
 const pr = new Intl.PluralRules('pl');
 /** Plural con el número delante, según la regla del idioma (uno / pocos / muchos). */
@@ -6789,6 +6790,7 @@ export const plExtra: TextosParciales = {
     },
   },
   topologia: topologiaPl,
+  telegramPantalla: telegramPantallaPl,
   github: githubPl.ui,
   primerosPasos: {
     titulo: 'Kreator pierwszych kroków',

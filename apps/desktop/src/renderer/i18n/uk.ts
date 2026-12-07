@@ -34,6 +34,7 @@ export const uk: TextosParciales = {
     depuracion: 'Налагодження',
     registros: 'Журнали',
     ajustes: 'Налаштування',
+    telegram: 'Telegram',
     contraer: 'Згорнути меню',
     expandir: 'Розгорнути меню',
   },

@@ -2,6 +2,7 @@ import { terminalRemotaEs } from './terminalRemota/es';
 import { piezasTerminalEs } from './piezasTerminal/es';
 import { instalacionesEs } from './instalaciones/es';
 import { topologiaEs } from './topologia/es';
+import { telegramPantallaEs } from './telegramPantalla/es';
 import { githubEs } from './github/es';
 /** Todos los textos visibles de la interfaz. Nada en español va escrito directo en los componentes. */
 
@@ -32,6 +33,7 @@ export const es = {
     depuracion: 'Depuración',
     registros: 'Registros',
     ajustes: 'Ajustes',
+    telegram: 'Telegram',
     contraer: 'Contraer menú',
     expandir: 'Expandir menú',
   },
@@ -12232,6 +12234,7 @@ export const es = {
     },
   },
   topologia: topologiaEs,
+  telegramPantalla: telegramPantallaEs,
   github: githubEs.ui,
 };
 

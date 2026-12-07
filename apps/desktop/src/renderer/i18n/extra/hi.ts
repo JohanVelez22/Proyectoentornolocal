@@ -4,6 +4,7 @@ import { terminalRemotaHi } from '../terminalRemota/hi';
 import { piezasTerminalHi } from '../piezasTerminal/hi';
 import { instalacionesHi } from '../instalaciones/hi';
 import { topologiaHi } from '../topologia/hi';
+import { telegramPantallaHi } from '../telegramPantalla/hi';
 
 const plural = (n: number, ek: string, anek: string): string => `${n} ${n === 1 ? ek : anek}`;
 
@@ -6408,6 +6409,7 @@ export const hiExtra: TextosParciales = {
     },
   },
   topologia: topologiaHi,
+  telegramPantalla: telegramPantallaHi,
   github: githubHi.ui,
   primerosPasos: {
     titulo: 'पहले कदम सहायक',

@@ -4,6 +4,7 @@ import { terminalRemotaTr } from '../terminalRemota/tr';
 import { piezasTerminalTr } from '../piezasTerminal/tr';
 import { instalacionesTr } from '../instalaciones/tr';
 import { topologiaTr } from '../topologia/tr';
+import { telegramPantallaTr } from '../telegramPantalla/tr';
 
 const plural = (n: number, tekil: string, cogul: string): string =>
   `${n} ${n === 1 ? tekil : cogul}`;
@@ -6644,6 +6645,7 @@ export const trExtra: TextosParciales = {
     },
   },
   topologia: topologiaTr,
+  telegramPantalla: telegramPantallaTr,
   github: githubTr.ui,
   primerosPasos: {
     titulo: 'İlk adımlar sihirbazı',

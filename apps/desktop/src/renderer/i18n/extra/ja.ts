@@ -4,6 +4,7 @@ import { terminalRemotaJa } from '../terminalRemota/ja';
 import { piezasTerminalJa } from '../piezasTerminal/ja';
 import { instalacionesJa } from '../instalaciones/ja';
 import { topologiaJa } from '../topologia/ja';
+import { telegramPantallaJa } from '../telegramPantalla/ja';
 
 /**
  * Claves añadidas después de la traducción inicial (D47 en adelante), en este idioma. Se fusionan
@@ -6705,6 +6706,7 @@ export const jaExtra: TextosParciales = {
     },
   },
   topologia: topologiaJa,
+  telegramPantalla: telegramPantallaJa,
   github: githubJa.ui,
   primerosPasos: {
     titulo: 'はじめてのセットアップ',

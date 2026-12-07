@@ -31,6 +31,7 @@ export const tr: TextosParciales = {
     depuracion: 'Hata Ayıklama',
     registros: 'Kayıtlar',
     ajustes: 'Ayarlar',
+    telegram: 'Telegram',
     contraer: 'Menüyü daralt',
     expandir: 'Menüyü genişlet',
   },

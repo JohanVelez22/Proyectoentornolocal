@@ -4,6 +4,7 @@ import { terminalRemotaId } from '../terminalRemota/id';
 import { piezasTerminalId } from '../piezasTerminal/id';
 import { instalacionesId } from '../instalaciones/id';
 import { topologiaId } from '../topologia/id';
+import { telegramPantallaId } from '../telegramPantalla/id';
 
 const plural = (n: number, texto: string): string => `${n} ${texto}`;
 
@@ -6676,6 +6677,7 @@ export const idExtra: TextosParciales = {
     },
   },
   topologia: topologiaId,
+  telegramPantalla: telegramPantallaId,
   github: githubId.ui,
   primerosPasos: {
     titulo: 'Asisten langkah pertama',

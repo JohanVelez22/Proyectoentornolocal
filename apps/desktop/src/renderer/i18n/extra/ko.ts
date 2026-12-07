@@ -4,6 +4,7 @@ import { terminalRemotaKo } from '../terminalRemota/ko';
 import { piezasTerminalKo } from '../piezasTerminal/ko';
 import { instalacionesKo } from '../instalaciones/ko';
 import { topologiaKo } from '../topologia/ko';
+import { telegramPantallaKo } from '../telegramPantalla/ko';
 
 /**
  * Claves añadidas después de la traducción inicial (D47 en adelante), en este idioma. Se fusionan
@@ -6540,6 +6541,7 @@ export const koExtra: TextosParciales = {
     },
   },
   topologia: topologiaKo,
+  telegramPantalla: telegramPantallaKo,
   github: githubKo.ui,
   primerosPasos: {
     titulo: '시작 도우미',

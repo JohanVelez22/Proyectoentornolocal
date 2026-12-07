@@ -4,6 +4,7 @@ import { terminalRemotaZh } from '../terminalRemota/zh';
 import { piezasTerminalZh } from '../piezasTerminal/zh';
 import { instalacionesZh } from '../instalaciones/zh';
 import { topologiaZh } from '../topologia/zh';
+import { telegramPantallaZh } from '../telegramPantalla/zh';
 
 /**
  * Claves añadidas después de la traducción inicial (D47 en adelante), en este idioma. Se fusionan
@@ -6134,6 +6135,7 @@ export const zhExtra: TextosParciales = {
     },
   },
   topologia: topologiaZh,
+  telegramPantalla: telegramPantallaZh,
   github: githubZh.ui,
   primerosPasos: {
     titulo: '新手引导',

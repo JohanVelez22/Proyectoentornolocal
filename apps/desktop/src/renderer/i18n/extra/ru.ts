@@ -4,6 +4,7 @@ import { terminalRemotaRu } from '../terminalRemota/ru';
 import { piezasTerminalRu } from '../piezasTerminal/ru';
 import { instalacionesRu } from '../instalaciones/ru';
 import { topologiaRu } from '../topologia/ru';
+import { telegramPantallaRu } from '../telegramPantalla/ru';
 
 const pr = new Intl.PluralRules('ru');
 /** Plural con el número delante, según la regla del idioma (uno / pocos / muchos). */
@@ -6743,6 +6744,7 @@ export const ruExtra: TextosParciales = {
     },
   },
   topologia: topologiaRu,
+  telegramPantalla: telegramPantallaRu,
   github: githubRu.ui,
   primerosPasos: {
     titulo: 'Мастер первых шагов',

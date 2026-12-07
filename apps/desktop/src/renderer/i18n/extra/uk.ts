@@ -4,6 +4,7 @@ import { terminalRemotaUk } from '../terminalRemota/uk';
 import { piezasTerminalUk } from '../piezasTerminal/uk';
 import { instalacionesUk } from '../instalaciones/uk';
 import { topologiaUk } from '../topologia/uk';
+import { telegramPantallaUk } from '../telegramPantalla/uk';
 
 const pr = new Intl.PluralRules('uk');
 /** Plural con el número delante, según la regla del idioma (uno / pocos / muchos). */
@@ -6745,6 +6746,7 @@ export const ukExtra: TextosParciales = {
     },
   },
   topologia: topologiaUk,
+  telegramPantalla: telegramPantallaUk,
   github: githubUk.ui,
   primerosPasos: {
     titulo: 'Майстер перших кроків',

@@ -4,6 +4,7 @@ import { terminalRemotaEn } from './terminalRemota/en';
 import { piezasTerminalEn } from './piezasTerminal/en';
 import { instalacionesEn } from './instalaciones/en';
 import { topologiaEn } from './topologia/en';
+import { telegramPantallaEn } from './telegramPantalla/en';
 import { githubEn } from './github/en';
 
 const plural = (n: number, one: string, many: string): string => `${n} ${n === 1 ? one : many}`;
@@ -33,6 +34,7 @@ export const en: Textos = {
     depuracion: 'Debugging',
     registros: 'Logs',
     ajustes: 'Settings',
+    telegram: 'Telegram',
     contraer: 'Collapse menu',
     expandir: 'Expand menu',
   },
@@ -12165,5 +12167,6 @@ export const en: Textos = {
     },
   },
   topologia: topologiaEn,
+  telegramPantalla: telegramPantallaEn,
   github: githubEn.ui,
 };

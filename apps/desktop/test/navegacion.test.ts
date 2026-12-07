@@ -107,7 +107,7 @@ describe('pantallas que siguen siendo rutas', () => {
 });
 
 describe('barra lateral (D38a)', () => {
-  it('por defecto tiene 11 entradas: Contenedores, PHP y Agentes no están', () => {
+  it('por defecto tiene 12 entradas (con Telegram): Contenedores, PHP y Agentes no están', () => {
     const visibles = gruposVisibles(false).flatMap((g) => g.secciones);
     expect(visibles).toEqual([
       'inicio',
@@ -117,18 +117,19 @@ describe('barra lateral (D38a)', () => {
       'correo',
       'ia',
       'tuneles',
+      'telegram',
       'herramientas',
       'depuracion',
       'doctor',
       'registros',
     ]);
-    expect(visibles).toHaveLength(11);
+    expect(visibles).toHaveLength(12);
   });
 
   it('con «Mostrar secciones avanzadas» aparece Contenedores', () => {
     const visibles = gruposVisibles(true).flatMap((g) => g.secciones);
     expect(visibles).toContain('contenedores');
-    expect(visibles).toHaveLength(12);
+    expect(visibles).toHaveLength(13);
     expect(SECCIONES_AVANZADAS).toEqual(['contenedores']);
   });
 

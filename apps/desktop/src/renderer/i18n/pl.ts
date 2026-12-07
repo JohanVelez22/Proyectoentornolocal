@@ -34,6 +34,7 @@ export const pl: TextosParciales = {
     depuracion: 'Debugowanie',
     registros: 'Logi',
     ajustes: 'Ustawienia',
+    telegram: 'Telegram',
     contraer: 'Zwiń menu',
     expandir: 'Rozwiń menu',
   },

@@ -4,6 +4,7 @@ import { terminalRemotaDe } from '../terminalRemota/de';
 import { piezasTerminalDe } from '../piezasTerminal/de';
 import { instalacionesDe } from '../instalaciones/de';
 import { topologiaDe } from '../topologia/de';
+import { telegramPantallaDe } from '../telegramPantalla/de';
 
 /**
  * Claves añadidas después de la traducción inicial (D47 en adelante), en este idioma. Se fusionan
@@ -6926,6 +6927,7 @@ export const deExtra: TextosParciales = {
     },
   },
   topologia: topologiaDe,
+  telegramPantalla: telegramPantallaDe,
   github: githubDe.ui,
   primerosPasos: {
     titulo: 'Assistent für die ersten Schritte',

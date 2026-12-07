@@ -9,6 +9,7 @@ import { terminalRemotaPt } from './terminalRemota/pt';
 import { piezasTerminalPt } from './piezasTerminal/pt';
 import { instalacionesPt } from './instalaciones/pt';
 import { topologiaPt } from './topologia/pt';
+import { telegramPantallaPt } from './telegramPantalla/pt';
 
 const plural = (n: number, uno: string, varios: string): string => `${n} ${n === 1 ? uno : varios}`;
 
@@ -37,6 +38,7 @@ export const pt: Textos = {
     depuracion: 'Depuração',
     registros: 'Registros',
     ajustes: 'Configurações',
+    telegram: 'Telegram',
     contraer: 'Recolher menu',
     expandir: 'Expandir menu',
   },
@@ -12231,5 +12233,6 @@ export const pt: Textos = {
     },
   },
   topologia: topologiaPt,
+  telegramPantalla: telegramPantallaPt,
   github: githubPt.ui,
 };
