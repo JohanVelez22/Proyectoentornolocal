@@ -434,6 +434,14 @@ import type {
   OpcionesGuardarArchivo,
   ResultadoAbrirArchivo,
   ResultadoGuardarArchivo,
+  PdfAbierto,
+  FirmaGuardada,
+  AvisoPdf,
+  ResultadoGuardarPdf,
+  OpcionesGuardarPdf,
+  OpcionesGuardarComo,
+  ResultadoGuardarComo,
+  CodificacionArchivo,
   ComparacionCarpetas,
   EntradaDiffUi,
   ResultadoArchivoDiff,
@@ -875,6 +883,14 @@ export type {
   OpcionesGuardarArchivo,
   ResultadoAbrirArchivo,
   ResultadoGuardarArchivo,
+  PdfAbierto,
+  FirmaGuardada,
+  AvisoPdf,
+  ResultadoGuardarPdf,
+  OpcionesGuardarPdf,
+  OpcionesGuardarComo,
+  ResultadoGuardarComo,
+  CodificacionArchivo,
   ComparacionCarpetas,
   EntradaDiffUi,
   ResultadoArchivoDiff,
@@ -917,6 +933,13 @@ export type ResultadoGuardarEditor =
   | { estado: 'cambiado' }
   | { estado: 'reforzar'; riesgos: RiesgoEditor[] }
   | { estado: 'normalizar' };
+/** Resultado de «Guardar como…» en el editor de código (P7). */
+export type ResultadoGuardarComoEditor =
+  | ({ estado: 'guardado' } & ResultadoGuardarComo)
+  /** Falta la confirmación reforzada de un nombre o contenido con forma de secreto. */
+  | { estado: 'reforzar'; riesgos: RiesgoEditor[] }
+  /** El destino ya existe y no se pidió reemplazarlo. */
+  | { estado: 'existe' };
 /** Una copia de `data/<servicio>/` por sus ids (nunca por su ruta). */
 export interface RefRespaldoDatos {
   servicio: IdServicioDatos;
@@ -3123,6 +3146,58 @@ export interface ApiEntorno {
      * antes de perderlos (el cierre de sesión del sistema nunca se bloquea).
      */
     avisarCambios(sinGuardar: boolean): Promise<void>;
+    /**
+     * Diálogo nativo «Guardar como…» (P7): devuelve el destino, que queda registrado solo para
+     * `guardarComo`. `extension` (sin punto) es la que elige el usuario en el editor.
+     */
+    elegirGuardar(nombreSugerido?: string, extension?: string): Promise<string | null>;
+    /**
+     * Guarda un archivo nuevo en el destino de `elegirGuardar` (con saltos y codificación a
+     * elección). Un destino que existe se reemplaza solo con `sobrescribirExistente`, con copia
+     * previa. Nunca un `.env`, ni la carpeta de datos; nombre o contenido con forma de secreto
+     * devuelven `reforzar` hasta que llegue `confirmadoRiesgo: true`.
+     */
+    guardarComo(ruta: string, opciones: OpcionesGuardarComo): Promise<ResultadoGuardarComoEditor>;
+    /**
+     * Registra un archivo soltado en la ventana (el preload saca la ruta del `File`; el renderer
+     * no la escribe). Devuelve la ruta para `abrir`, o `null` si no se pudo sacar.
+     */
+    soltado(archivo: unknown): Promise<string | null>;
+    /** Últimos archivos abiertos o guardados (los que ya no existen no salen). */
+    recientes(): Promise<string[]>;
+    /** Registra un reciente para abrirlo sin diálogo; `null` si ya no está en la lista. */
+    abrirReciente(ruta: string): Promise<string | null>;
+    /** Quita un archivo de los recientes, o toda la lista con `null`. */
+    olvidarReciente(ruta: string | null): Promise<void>;
+  };
+  editorPdf: {
+    /** Diálogo nativo para elegir un PDF: solo esa ruta se puede abrir. */
+    elegir(): Promise<string | null>;
+    /** Registra un PDF soltado en la ventana (la ruta la saca el preload del `File`). */
+    soltado(archivo: unknown): Promise<string | null>;
+    /**
+     * Lee el PDF elegido: devuelve sus bytes y los avisos de riesgo (scripts, acciones
+     * automáticas, adjuntos). Tope de 200 MB y cabecera `%PDF-`; este proceso no lo interpreta:
+     * la ventana lo pinta con pdf.js (sin Node, sin scripts).
+     */
+    abrir(ruta: string): Promise<PdfAbierto>;
+    /** Lee otro PDF elegido para insertar sus páginas en el abierto. */
+    leerParaInsertar(ruta: string): Promise<PdfAbierto>;
+    /** Diálogo nativo «Guardar como…» de un PDF (destino registrado solo para `guardar`). */
+    elegirGuardar(nombreSugerido: string): Promise<string | null>;
+    /**
+     * Guarda el PDF armado por la ventana: escritura atómica, con copia previa si el destino ya
+     * existía. Reemplazar el original exige `confirmadoSobrescribir: true`.
+     */
+    guardar(
+      destino: string,
+      datos: Uint8Array,
+      opciones?: { confirmadoSobrescribir?: boolean },
+    ): Promise<ResultadoGuardarPdf>;
+    /** Firmas guardadas para reutilizar (imágenes PNG, solo en este equipo). */
+    firmas(): Promise<FirmaGuardada[]>;
+    guardarFirma(nombre: string, pngBase64: string): Promise<FirmaGuardada>;
+    borrarFirma(id: string): Promise<void>;
   };
   diffCarpetas: {
     /**
@@ -4262,6 +4337,21 @@ export const RUTAS_IPC = [
   'editorCodigo.abrir',
   'editorCodigo.guardar',
   'editorCodigo.avisarCambios',
+  'editorCodigo.elegirGuardar',
+  'editorCodigo.guardarComo',
+  'editorCodigo.soltado',
+  'editorCodigo.recientes',
+  'editorCodigo.abrirReciente',
+  'editorCodigo.olvidarReciente',
+  'editorPdf.elegir',
+  'editorPdf.soltado',
+  'editorPdf.abrir',
+  'editorPdf.leerParaInsertar',
+  'editorPdf.elegirGuardar',
+  'editorPdf.guardar',
+  'editorPdf.firmas',
+  'editorPdf.guardarFirma',
+  'editorPdf.borrarFirma',
   'diffCarpetas.comparar',
   'diffCarpetas.cancelar',
   'diffCarpetas.archivo',

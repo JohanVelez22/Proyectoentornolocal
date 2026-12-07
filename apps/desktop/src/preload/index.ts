@@ -1014,6 +1014,32 @@ const api: ApiEntorno = {
     abrir: (ruta, opciones) => invocar('editorCodigo.abrir', ruta, opciones),
     guardar: (ruta, opciones) => invocar('editorCodigo.guardar', ruta, opciones),
     avisarCambios: (sinGuardar) => invocar('editorCodigo.avisarCambios', sinGuardar),
+    elegirGuardar: (nombre, extension) => invocar('editorCodigo.elegirGuardar', nombre, extension),
+    guardarComo: (ruta, opciones) => invocar('editorCodigo.guardarComo', ruta, opciones),
+    // La ruta sale del propio `File` (solo el preload puede pedirla); el renderer no la escribe.
+    soltado: (archivo) =>
+      invocar(
+        'editorCodigo.soltado',
+        webUtils.getPathForFile(archivo as Parameters<typeof webUtils.getPathForFile>[0]),
+      ),
+    recientes: () => invocar('editorCodigo.recientes'),
+    abrirReciente: (ruta) => invocar('editorCodigo.abrirReciente', ruta),
+    olvidarReciente: (ruta) => invocar('editorCodigo.olvidarReciente', ruta),
+  },
+  editorPdf: {
+    elegir: () => invocar('editorPdf.elegir'),
+    soltado: (archivo) =>
+      invocar(
+        'editorPdf.soltado',
+        webUtils.getPathForFile(archivo as Parameters<typeof webUtils.getPathForFile>[0]),
+      ),
+    abrir: (ruta) => invocar('editorPdf.abrir', ruta),
+    leerParaInsertar: (ruta) => invocar('editorPdf.leerParaInsertar', ruta),
+    elegirGuardar: (nombre) => invocar('editorPdf.elegirGuardar', nombre),
+    guardar: (destino, datos, opciones) => invocar('editorPdf.guardar', destino, datos, opciones),
+    firmas: () => invocar('editorPdf.firmas'),
+    guardarFirma: (nombre, png) => invocar('editorPdf.guardarFirma', nombre, png),
+    borrarFirma: (id) => invocar('editorPdf.borrarFirma', id),
   },
   diffCarpetas: {
     comparar: (a, b) => invocar('diffCarpetas.comparar', a, b),
