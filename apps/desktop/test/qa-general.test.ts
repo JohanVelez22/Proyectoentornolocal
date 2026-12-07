@@ -36,3 +36,11 @@ describe('QA general: editor de código', () => {
     expect(e).toMatch(/\.grupo-zoom \{[^}]*flex-wrap: nowrap/);
   });
 });
+
+describe('QA general: índice de Ajustes', () => {
+  it('la entrada pulsada manda un momento sobre el observador (las últimas tarjetas no llegan arriba)', () => {
+    const a = fuente('vistas/Ajustes.vue');
+    expect(a).toContain('fijadaHasta = Date.now() + 1800');
+    expect(a).toContain('if (Date.now() < fijadaHasta) return;');
+  });
+});

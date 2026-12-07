@@ -105,6 +105,8 @@ const altoPestanas = ref(38);
 let medidor: ResizeObserver | null = null;
 let medidorBarra: ResizeObserver | null = null;
 let dejarDeObservar: () => void = () => undefined;
+/** Hasta cuándo manda la entrada que se pulsó sobre la que dice el observador. */
+let fijadaHasta = 0;
 watch(barra, (el) => {
   medidorBarra?.disconnect();
   medidorBarra = null;
@@ -127,6 +129,9 @@ onMounted(() => {
   dejarDeObservar = observarSecciones(
     SECCIONES_AJUSTES,
     (id) => {
+      // Tras pulsar una entrada, el desplazamiento suave pasa por otras tarjetas y las últimas
+      // no llegan arriba: se respeta la elegida durante ese tiempo.
+      if (Date.now() < fijadaHasta) return;
       activa.value = id;
     },
     undefined,
@@ -145,6 +150,7 @@ onBeforeUnmount(() => {
  */
 let quitarResaltado: (() => void) | null = null;
 function irASeccion(id: SeccionAjustes): void {
+  fijadaHasta = Date.now() + 1800;
   const reducido = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
   const seccion = document.getElementById(idDeSeccion(id));
   activa.value = id;
