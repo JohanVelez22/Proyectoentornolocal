@@ -196,7 +196,7 @@ const descartar = (id?: string): Promise<unknown> =>
       v-model:show="abierto"
       preset="card"
       :title="editando ? t.tituloEditar : t.tituloNuevo"
-      class="dialogo"
+      :style="{ width: 'min(480px, calc(100vw - 32px))' }"
       :bordered="false"
     >
       <div class="form">
@@ -222,7 +222,7 @@ const descartar = (id?: string): Promise<unknown> =>
       <template #footer>
         <div class="herr-fila pie">
           <NButton secondary @click="abierto = false">{{ c.cancelar }}</NButton>
-          <NButton type="success" :loading="ocupado('rec-guardar')" @click="guardar">{{
+          <NButton type="primary" :loading="ocupado('rec-guardar')" @click="guardar">{{
             c.guardar
           }}</NButton>
         </div>
@@ -255,9 +255,6 @@ const descartar = (id?: string): Promise<unknown> =>
 }
 .acciones {
   margin-top: auto;
-}
-.dialogo {
-  width: min(480px, calc(100vw - var(--wc-esp-8)));
 }
 .form {
   display: flex;

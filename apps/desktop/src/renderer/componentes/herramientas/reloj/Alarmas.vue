@@ -184,7 +184,7 @@ const suena = (a: Alarma): string =>
       v-model:show="abierto"
       preset="card"
       :title="editando ? t.tituloEditar : t.tituloNueva"
-      class="dialogo"
+      :style="{ width: 'min(480px, calc(100vw - 32px))' }"
       :bordered="false"
     >
       <div class="form">
@@ -256,7 +256,7 @@ const suena = (a: Alarma): string =>
       <template #footer>
         <div class="herr-fila pie">
           <NButton secondary @click="abierto = false">{{ textos.agenda.comunes.cancelar }}</NButton>
-          <NButton type="success" :loading="ocupado('alarma-guardar')" @click="guardar">{{
+          <NButton type="primary" :loading="ocupado('alarma-guardar')" @click="guardar">{{
             textos.agenda.comunes.guardar
           }}</NButton>
         </div>
@@ -292,9 +292,6 @@ const suena = (a: Alarma): string =>
 .acciones {
   margin-top: auto;
   padding-top: var(--wc-esp-2);
-}
-.dialogo {
-  width: min(480px, calc(100vw - var(--wc-esp-8)));
 }
 .form {
   display: flex;
