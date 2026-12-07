@@ -325,12 +325,19 @@ function leerConfig(crudo: unknown): ConfigTelegram {
 
 const esControl = (c: number): boolean => (c < 0x20 && c !== 0x0a) || c === 0x7f;
 
-/** Texto corto y sin secretos para el registro. */
+/**
+ * B5: series de 6 a 12 dígitos (también con espacios sueltos entre ellos) que podrían ser un PIN
+ * escrito dentro de una frase. Se cambian por una marca de largo FIJO: ni el PIN ni su largo.
+ */
+const POSIBLE_PIN = /(?<!\d)\d(?: ?\d){5,11}(?!\d)/g;
+export const MARCA_NUMERO = '[***]';
+
+/** Texto corto y sin secretos para el registro (y sin series de dígitos que parezcan un PIN). */
 export function textoParaRegistro(t: string): string {
   const limpio = Array.from(enmascararSecretos(t), (ch) =>
     esControl(ch.charCodeAt(0)) ? ' ' : ch,
   ).join('');
-  const una = limpio.replace(/\s+/g, ' ').trim();
+  const una = limpio.replace(/\s+/g, ' ').trim().replace(POSIBLE_PIN, MARCA_NUMERO);
   return una.length > MAX_TEXTO_REGISTRO ? `${una.slice(0, MAX_TEXTO_REGISTRO - 1)}…` : una;
 }
 

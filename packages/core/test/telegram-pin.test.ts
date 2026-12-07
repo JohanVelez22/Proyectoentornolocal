@@ -8,6 +8,7 @@ import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { enviarCorreo } from '../src/correo/probarEnvio';
 import { emitirCertificado, generarCA, type ParCertificado } from '../src/https/ca';
 import { eventosACsv } from '../src/telegram/eventos';
+import { MARCA_NUMERO, textoParaRegistro } from '../src/telegram/servicio';
 import {
   BLOQUEO_BASE_MS,
   CADUCIDAD_CODIGO_MS,
@@ -503,6 +504,29 @@ describe('envío del código por un SMTP falso (como Mailpit) con TLS', () => {
     expect(codigo).toMatch(/^\d{8}$/);
     await seg.confirmarVinculoCorreo(codigo);
     expect(seg.correo()).toEqual({ direccion: 'yo@ejemplo.com', proveedor: 'prueba' });
+  });
+});
+
+describe('B5: series de dígitos en el registro', () => {
+  it('se enmascaran con una marca de largo fijo (ni el PIN ni su largo)', () => {
+    expect(textoParaRegistro('mi pin es 48151623 ok')).toBe(`mi pin es ${MARCA_NUMERO} ok`);
+    expect(textoParaRegistro('pin 4815 1623')).toBe(`pin ${MARCA_NUMERO}`);
+    expect(textoParaRegistro('123456')).toBe(MARCA_NUMERO);
+    expect(textoParaRegistro('123456789012')).toBe(MARCA_NUMERO);
+    // Menos de 6 o más de 12 dígitos seguidos no tienen forma de PIN.
+    expect(textoParaRegistro('PHP 8.3 en el puerto 8080')).toBe('PHP 8.3 en el puerto 8080');
+    expect(textoParaRegistro('1234567890123')).toBe('1234567890123');
+  });
+
+  it('un PIN dentro de una pregunta no queda en el evento ni en el registro', async () => {
+    const m = montar();
+    await vinculado(m);
+    m.tg.escribir(55, 'mi pin es 48151623, ¿lo guardas?');
+    await hasta(() => m.asistente.preguntas.length === 1);
+    await m.svc.reposo();
+    expect(JSON.stringify(m.svc.eventos())).not.toContain('48151623');
+    expect(JSON.stringify(m.svc.registro())).not.toContain('48151623');
+    await m.svc.detener();
   });
 });
 
