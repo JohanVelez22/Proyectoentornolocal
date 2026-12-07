@@ -16,7 +16,7 @@ export const editoresEn: TextosEditores = {
     'pdfeditor.no_es_pdf': 'The file is not a PDF.',
     'pdfeditor.salida_invalida': 'The result is not a valid PDF: nothing was saved.',
     'pdfeditor.sin_confirmar':
-      'Replacing the original PDF requires confirmation: choose «Save as» for a new file.',
+      'Replacing the original PDF requires confirmation: choose “Save as” for a new file.',
     'pdfeditor.lectura_fallo': 'The PDF could not be read ({codigo}).',
     'pdfeditor.copia_fallo': 'The backup copy could not be made ({codigo}); nothing was saved.',
     'pdfeditor.escritura_fallo':
@@ -44,7 +44,7 @@ export const editoresEn: TextosEditores = {
     reemplazar: 'Replace the original…',
     reemplazarTitulo: 'Replace the original PDF',
     reemplazarTexto: (nombre: string) =>
-      `${nombre} is about to be replaced. A copy of the original is saved first in WolfCore Dev's data folder. The usual choice is «Save as…», which creates a new file.`,
+      `${nombre} is about to be replaced. A copy of the original is saved first in WolfCore Dev's data folder. The usual choice is “Save as…”, which creates a new file.`,
     reemplazarBoton: 'Replace with a backup copy',
     cancelar: 'Cancel',
     sinCambios: 'No changes',
@@ -57,7 +57,7 @@ export const editoresEn: TextosEditores = {
     sufijoEditado: '-edited',
     sufijoExtraido: '-pages',
     avisoCaracteres:
-      "Some characters cannot be written with the PDF's standard font and were replaced with «?».",
+      "Some characters cannot be written with the PDF's standard font and were replaced with “?”.",
     miniaturas: 'Pages',
     visor: 'Document view',
     paginaN: (n: number) => `Page ${n}`,
@@ -137,7 +137,7 @@ export const editoresEn: TextosEditores = {
       insertar: 'Insert pages from another PDF…',
       extraer: 'Extract the chosen pages to a new PDF…',
       noTodas: 'You cannot delete all the pages.',
-      rangoInvalido: 'The range is not valid. Type for example «1-3, 5».',
+      rangoInvalido: 'The range is not valid. Type for example “1-3, 5”.',
       rangoPlaceholder: 'Pages to insert, e.g. 1-3, 5 (empty = all)',
       insertarDe: (nombre: string, total: number) => `Insert from ${nombre} (${total} pages)`,
       insertarBoton: 'Insert after the chosen page',
@@ -204,7 +204,7 @@ export const editoresEn: TextosEditores = {
     soltar: 'Drop the files to open them in tabs.',
     descartarArchivo: {
       titulo: 'Unsaved changes',
-      texto: (nombre: string) => `«${nombre}» has unsaved changes. If you close it, they are lost.`,
+      texto: (nombre: string) => `“${nombre}” has unsaved changes. If you close it, they are lost.`,
       confirmar: 'Close without saving',
       seguir: 'Keep editing',
     },

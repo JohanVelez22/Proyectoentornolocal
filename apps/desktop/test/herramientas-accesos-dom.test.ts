@@ -79,6 +79,7 @@ vi.mock(
   doble('UtilidadesTerminal'),
 );
 vi.mock('../src/renderer/componentes/herramientas/Wsl.vue', doble('Wsl'));
+vi.mock('../src/renderer/componentes/herramientas/EditorPdf.vue', doble('EditorPdf'));
 
 const t = diccionarios.es.herramientas;
 const montados: { app: App; el: HTMLElement }[] = [];

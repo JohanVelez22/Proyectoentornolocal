@@ -52,9 +52,9 @@ export interface PdfCargado {
 function mapearError(e: unknown): ErrorEditorPdf {
   const nombre = (e as { name?: string } | null)?.name;
   if (nombre === 'PasswordException') {
-    return new ErrorEditorPdf('pdfeditor.cifrado', 'El PDF está protegido con contraseña.');
+    return new ErrorEditorPdf('pdfeditor.cifrado', 'The PDF is password protected.');
   }
-  return new ErrorEditorPdf('pdfeditor.corrupto', 'El PDF está dañado o no se puede leer.');
+  return new ErrorEditorPdf('pdfeditor.corrupto', 'The PDF is damaged or cannot be read.');
 }
 
 /** Abre el PDF; lanza `ErrorEditorPdf` (cifrado, dañado, demasiadas páginas). */
@@ -73,12 +73,12 @@ export async function cargarPdf(
   }
   if (doc.numPages < 1) {
     await tarea.destroy().catch(() => undefined);
-    throw new ErrorEditorPdf('pdfeditor.corrupto', 'El PDF no tiene páginas.');
+    throw new ErrorEditorPdf('pdfeditor.corrupto', 'The PDF has no pages.');
   }
   if (doc.numPages > o.maxPaginas) {
     const n = doc.numPages;
     await tarea.destroy().catch(() => undefined);
-    throw new ErrorEditorPdf('pdfeditor.demasiadas_paginas', `El PDF tiene ${n} páginas.`, {
+    throw new ErrorEditorPdf('pdfeditor.demasiadas_paginas', `The PDF has ${n} pages.`, {
       maximo: o.maxPaginas,
     });
   }

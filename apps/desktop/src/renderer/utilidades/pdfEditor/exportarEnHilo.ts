@@ -19,7 +19,7 @@ export function exportarEnHilo(
     };
     const reloj = setTimeout(() => {
       fin();
-      rechazar(new ErrorEditorPdf('pdfeditor.plazo', 'Armar el PDF tardó demasiado.'));
+      rechazar(new ErrorEditorPdf('pdfeditor.plazo', 'Building the PDF took too long.'));
     }, plazoMs);
     w.onmessage = (ev: MessageEvent<RespuestaExportar>) => {
       fin();
@@ -36,7 +36,7 @@ export function exportarEnHilo(
     };
     w.onerror = () => {
       fin();
-      rechazar(new ErrorEditorPdf('pdfeditor.corrupto', 'No se pudo armar el PDF.'));
+      rechazar(new ErrorEditorPdf('pdfeditor.corrupto', 'The PDF could not be built.'));
     };
     // Los bytes se COPIAN (no se transfieren): la ventana conserva los suyos para pdf.js.
     w.postMessage(entrada);

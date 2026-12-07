@@ -23,7 +23,7 @@ hilo.onmessage = (ev) => {
       hilo.postMessage({
         ok: false,
         codigo: err?.codigo ?? 'pdfeditor.corrupto',
-        mensaje: err?.message ?? 'No se pudo armar el PDF.',
+        mensaje: err?.message ?? 'The PDF could not be built.',
         ...(err?.datos ? { datos: err.datos } : {}),
       });
     },

@@ -150,6 +150,7 @@ function alTerminar(): void {
 <template>
   <div
     class="miniaturas"
+    data-zona-arrastre
     role="listbox"
     :aria-label="t.miniaturas"
     aria-multiselectable="true"

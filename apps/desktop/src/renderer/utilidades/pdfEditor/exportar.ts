@@ -376,9 +376,9 @@ async function cargar(lib: PdfLib, bytes: Uint8Array): Promise<PdfLibTipos.PDFDo
     });
   } catch (e) {
     if (esCifrado(e)) {
-      throw new ErrorEditorPdf('pdfeditor.cifrado', 'El PDF está protegido con contraseña.');
+      throw new ErrorEditorPdf('pdfeditor.cifrado', 'The PDF is password protected.');
     }
-    throw new ErrorEditorPdf('pdfeditor.corrupto', 'El PDF está dañado o no se puede leer.');
+    throw new ErrorEditorPdf('pdfeditor.corrupto', 'The PDF is damaged or cannot be read.');
   }
 }
 
@@ -389,9 +389,9 @@ export async function construirPdf(lib: PdfLib, entrada: EntradaExportar): Promi
   } catch (e) {
     if (e instanceof ErrorEditorPdf) throw e;
     if (esCifrado(e)) {
-      throw new ErrorEditorPdf('pdfeditor.cifrado', 'El PDF está protegido con contraseña.');
+      throw new ErrorEditorPdf('pdfeditor.cifrado', 'The PDF is password protected.');
     }
-    throw new ErrorEditorPdf('pdfeditor.corrupto', 'El PDF está dañado o no se puede leer.');
+    throw new ErrorEditorPdf('pdfeditor.corrupto', 'The PDF is damaged or cannot be read.');
   }
 }
 
@@ -402,15 +402,15 @@ async function armar(lib: PdfLib, entrada: EntradaExportar): Promise<SalidaExpor
       ? estado.paginas
       : estado.paginas.filter((p) => (entrada.incluir as readonly string[]).includes(p.id));
   if (lista.length === 0) {
-    throw new ErrorEditorPdf('pdfeditor.salida_invalida', 'No hay páginas que guardar.');
+    throw new ErrorEditorPdf('pdfeditor.salida_invalida', 'There are no pages to save.');
   }
   if (lista.length > entrada.maxPaginas) {
-    throw new ErrorEditorPdf('pdfeditor.demasiadas_paginas', 'Demasiadas páginas.', {
+    throw new ErrorEditorPdf('pdfeditor.demasiadas_paginas', 'Too many pages.', {
       maximo: entrada.maxPaginas,
     });
   }
   const primaria = entrada.fuentes[0];
-  if (!primaria) throw new ErrorEditorPdf('pdfeditor.corrupto', 'Falta el PDF de origen.');
+  if (!primaria) throw new ErrorEditorPdf('pdfeditor.corrupto', 'The source PDF is missing.');
   const doc = await cargar(lib, primaria);
   const avisos = new Set<AvisoExportar>();
   if (rellenarFormulario(lib, doc, estado.campos) > 0) avisos.add('campos');
@@ -439,7 +439,7 @@ async function armar(lib: PdfLib, entrada: EntradaExportar): Promise<SalidaExpor
       let otro = otras.get(p.fuente);
       if (!otro) {
         const bytes = entrada.fuentes[p.fuente];
-        if (!bytes) throw new ErrorEditorPdf('pdfeditor.corrupto', 'Falta un PDF de origen.');
+        if (!bytes) throw new ErrorEditorPdf('pdfeditor.corrupto', 'A source PDF is missing.');
         otro = await cargar(lib, bytes);
         otras.set(p.fuente, otro);
       }
@@ -447,7 +447,7 @@ async function armar(lib: PdfLib, entrada: EntradaExportar): Promise<SalidaExpor
       if (origen) [page] = await doc.copyPages(otro, [p.indice]);
     }
     if (!page)
-      throw new ErrorEditorPdf('pdfeditor.corrupto', 'Falta una página del PDF de origen.');
+      throw new ErrorEditorPdf('pdfeditor.corrupto', 'A page of the source PDF is missing.');
     const anots = porAnotacion.get(p.id) ?? [];
     if (anots.length > 0) {
       const caja = page.getCropBox();
@@ -482,7 +482,7 @@ async function armar(lib: PdfLib, entrada: EntradaExportar): Promise<SalidaExpor
 
   const bytes = await final.save({ useObjectStreams: true, addDefaultPage: false });
   if (bytes.length > entrada.maxBytes) {
-    throw new ErrorEditorPdf('pdfeditor.demasiado_grande', 'El resultado es demasiado grande.', {
+    throw new ErrorEditorPdf('pdfeditor.demasiado_grande', 'The result is too large.', {
       maximo: `${Math.round(entrada.maxBytes / (1024 * 1024))} MB`,
     });
   }

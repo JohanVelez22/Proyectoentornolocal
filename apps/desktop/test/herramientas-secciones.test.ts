@@ -47,6 +47,7 @@ describe('Herramientas por secciones (D38a)', () => {
       ],
       seguridad: ['contrasenas', 'cripto', 'entorno'],
       archivos: [
+        'editorPdf',
         'imagenes',
         'comprimir',
         'descomprimir',

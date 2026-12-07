@@ -153,6 +153,7 @@ const NO_APILADOS = new Set([
   'componentes/Lobo.vue',
   'componentes/MiniaturasImagen.vue',
   'componentes/herramientas/EditorCodigo.vue',
+  'componentes/herramientas/EditorPdf.vue',
   'componentes/herramientas/TerminalRemota.vue',
 ]);
 
