@@ -519,7 +519,8 @@ export class EditorCodigo {
       throw new ErrorWolf('editor.contenido_invalido', 'El contenido no es texto válido.');
     }
     if (o.contenido.includes('\0')) throw this.binario();
-    if (!/^[^\\/:*?"<>|\0-\x1f]{1,120}$/.test(path.basename(String(destino)))) {
+    const nombreDestino = path.basename(String(destino));
+    if (!/^[^\\/:*?"<>|]{1,120}$/.test(nombreDestino) || tieneControles(nombreDestino)) {
       throw new ErrorWolf('editor.extension_invalida', 'El nombre del archivo no es válido.');
     }
     const datos = this.codificar(o.contenido, o.eol, o.bom, o.codificacion);
