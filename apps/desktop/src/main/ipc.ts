@@ -4075,7 +4075,7 @@ const TABLA: Record<RutaIpc, Manejador> = {
   'telegram.configurar': async (n, s, cambios) => {
     const o = objetoPlano<Record<string, unknown>>(cambios, 'telegram');
     for (const k of Object.keys(o)) {
-      if (k !== 'avisos' && k !== 'proveedorIa' && k !== 'nubeAceptada') {
+      if (k !== 'avisos' && k !== 'proveedorIa' && k !== 'modeloLocal' && k !== 'nubeAceptada') {
         throw new Error('Argumento no válido: telegram');
       }
     }
@@ -4089,12 +4089,43 @@ const TABLA: Record<RutaIpc, Manejador> = {
         c.proveedorIa = id;
       }
     }
+    if (o['modeloLocal'] !== undefined) {
+      if (o['modeloLocal'] === null) c.modeloLocal = null;
+      else {
+        const m = objetoPlano<Record<string, unknown>>(o['modeloLocal'], 'modelo');
+        if (Object.keys(m).some((k) => k !== 'motor' && k !== 'modelo')) {
+          throw new Error('Argumento no válido: modelo');
+        }
+        if (m['motor'] !== 'ollama' && m['motor'] !== 'lmstudio') {
+          throw new Error('Argumento no válido: modelo');
+        }
+        c.modeloLocal = { motor: m['motor'], modelo: textoAcotado(m['modelo'], 1, 128, 'modelo') };
+      }
+    }
     if (o['nubeAceptada'] !== undefined) c.nubeAceptada = booleano(o['nubeAceptada'], 'nube');
     await s.telegram().configurar(c);
   },
   'telegram.registro': (_n, s) => s.telegram().registro(),
   'telegram.borrarRegistro': (_n, s) => {
     s.telegram().borrarRegistro();
+  },
+  // P9a: eventos con id (sin tokens ni secretos); el CSV neutraliza las fórmulas en el núcleo.
+  'telegram.eventos': (_n, s) => s.telegram().eventos(),
+  'telegram.borrarEventos': (_n, s) => {
+    s.telegram().borrarEventos();
+  },
+  'telegram.exportarEventos': async (_n, s) => {
+    const csv = s.telegram().eventosCsv();
+    const ruta = await s.guardarArchivo('telegram-eventos.csv', ['csv']);
+    if (!ruta) return { guardado: false };
+    const anadida = !ruta.toLowerCase().endsWith('.csv');
+    const destino = anadida ? `${ruta}.csv` : ruta;
+    // El diálogo ya preguntó por pisar `ruta`; si se le añadió la extensión, nadie confirmó el otro.
+    if (anadida && existsSync(destino)) {
+      throw new ErrorWolf('ia.uso_destino_existe', 'Ya existe un archivo con ese nombre.');
+    }
+    await escribirDiagrama(destino, Buffer.from(csv, 'utf8'));
+    return { guardado: true };
   },
 
   // ---- Doctor y confianza de la CA ----

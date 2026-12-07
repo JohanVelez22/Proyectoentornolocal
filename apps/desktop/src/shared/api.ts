@@ -39,6 +39,7 @@ import type {
   AccionContenedor,
   AvisoCompose,
   EntradaRegistroTelegram,
+  EventoTelegram,
   EstadoTelegram,
   TipoAviso,
   AvisoCurl,
@@ -3591,10 +3592,17 @@ export interface ApiEntorno {
       avisos?: Partial<Record<TipoAviso, boolean>>;
       /** `null` = el modelo local. */
       proveedorIa?: string | null;
+      /** Con `proveedorIa: null`: el modelo local elegido (`null` = Automático). */
+      modeloLocal?: { motor: 'ollama' | 'lmstudio'; modelo: string } | null;
       nubeAceptada?: boolean;
     }): Promise<void>;
     registro(): Promise<EntradaRegistroTelegram[]>;
     borrarRegistro(): Promise<void>;
+    /** P9a: eventos con id (más nuevos primero), sin tokens ni secretos. */
+    eventos(): Promise<EventoTelegram[]>;
+    borrarEventos(): Promise<void>;
+    /** Elige dónde guardar y escribe el CSV (fórmulas neutralizadas). */
+    exportarEventos(): Promise<{ guardado: boolean }>;
   };
   doctor: {
     /** Corre las revisiones pedidas (todas por defecto). */
@@ -4373,6 +4381,9 @@ export const RUTAS_IPC = [
   'telegram.configurar',
   'telegram.registro',
   'telegram.borrarRegistro',
+  'telegram.eventos',
+  'telegram.borrarEventos',
+  'telegram.exportarEventos',
   'doctor.revisar',
   'doctor.reparar',
   'doctor.ultimo',

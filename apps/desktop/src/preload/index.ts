@@ -562,6 +562,9 @@ const api: ApiEntorno = {
     configurar: (cambios) => invocar('telegram.configurar', cambios),
     registro: () => invocar('telegram.registro'),
     borrarRegistro: () => invocar('telegram.borrarRegistro'),
+    eventos: () => invocar('telegram.eventos'),
+    borrarEventos: () => invocar('telegram.borrarEventos'),
+    exportarEventos: () => invocar('telegram.exportarEventos'),
   },
   doctor: {
     revisar: (ids) => invocar('doctor.revisar', ids),

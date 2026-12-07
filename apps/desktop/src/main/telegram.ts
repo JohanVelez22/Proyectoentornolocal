@@ -56,6 +56,8 @@ export function crearTelegram(d: DepsTelegramMain): ServicioTelegram {
   return new ServicioTelegram({
     archivoConfig: n.rutas.telegram(),
     archivoRegistro: n.rutas.telegramRegistro(),
+    archivoEventos: n.rutas.telegramEventos(),
+    archivoLogEventos: n.rutas.telegramLog(),
     leerToken: () => secretos.leer('telegram'),
     guardarToken: (t) => secretos.guardar('telegram', t),
     borrarToken: () => secretos.borrar('telegram'),
@@ -76,6 +78,7 @@ export function crearTelegram(d: DepsTelegramMain): ServicioTelegram {
         {
           pregunta,
           proveedorId: o.proveedorId,
+          ...(o.modeloLocal ? { modeloLocal: o.modeloLocal } : {}),
           confirmadoNube: o.confirmadoNube,
           idioma: d.idioma() ?? 'es',
           origen: 'telegram',
@@ -94,6 +97,9 @@ export function crearTelegram(d: DepsTelegramMain): ServicioTelegram {
         estado: r.estado,
         ...(r.fija ? { fija: r.fija } : {}),
         texto: clave ? quitarClave(r.texto, clave) : r.texto,
+        // Quién respondió y con qué modelo exacto (nombres, nunca claves ni texto del proveedor).
+        proveedor: { nombre: r.proveedor.nombre, local: r.proveedor.local },
+        modelo: r.modelo,
       };
     },
     ...(d.dictado
