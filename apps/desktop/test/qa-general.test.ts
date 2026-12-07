@@ -43,4 +43,8 @@ describe('QA general: índice de Ajustes', () => {
     expect(a).toContain('fijadaHasta = Date.now() + 1800');
     expect(a).toContain('if (Date.now() < fijadaHasta) return;');
   });
+
+  it('las pestañas del modo estrecho ocupan toda su celda (alineación pareja)', () => {
+    expect(fuente('componentes/IndiceAjustes.vue')).toMatch(/\.pestana \{[^}]*width: 100%/);
+  });
 });
