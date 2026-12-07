@@ -51,6 +51,7 @@ export type MetodoTelegram =
   | 'sendMessage'
   | 'answerCallbackQuery'
   | 'editMessageReplyMarkup'
+  | 'sendChatAction'
   | 'getFile';
 
 const METODOS: readonly MetodoTelegram[] = [
@@ -59,6 +60,7 @@ const METODOS: readonly MetodoTelegram[] = [
   'sendMessage',
   'answerCallbackQuery',
   'editMessageReplyMarkup',
+  'sendChatAction',
   'getFile',
 ];
 
@@ -542,6 +544,11 @@ export class ClienteTelegram {
 
   async responderPulsacion(id: string): Promise<void> {
     await this.llamar('answerCallbackQuery', { callback_query_id: id });
+  }
+
+  /** «Escribiendo…» en el chat (dura unos 5 s en Telegram: quien genera una respuesta larga lo repite). */
+  async escribiendo(chatId: number): Promise<void> {
+    await this.llamar('sendChatAction', { chat_id: chatId, action: 'typing' });
   }
 
   /** Quita los botones de un mensaje (ya se usaron). */

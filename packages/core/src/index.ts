@@ -195,6 +195,7 @@ export * from './ia/preciosIa';
 export * from './ia/usoIa';
 export * from './grabacion/tipos';
 export * from './telegram/cliente';
+export * from './telegram/eventos';
 export * from './telegram/ordenes';
 export * from './telegram/servicio';
 export * from './chat/almacen';
