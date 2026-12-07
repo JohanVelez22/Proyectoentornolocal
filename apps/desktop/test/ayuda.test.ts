@@ -23,10 +23,10 @@ const fuente = (...r: string[]): string =>
   readFileSync(join(__dirname, '..', 'src', 'renderer', ...r), 'utf8');
 
 describe('Ayuda: el manual dentro de la app (G1)', () => {
-  it('trae los 16 capítulos numerados más el índice, en orden, con su título', () => {
+  it('trae los 17 capítulos numerados más el índice, en orden, con su título', () => {
     const c = capitulosManual();
     expect(c[0]?.id).toBe(ID_INDICE);
-    expect(c.filter((x) => x.id !== ID_INDICE)).toHaveLength(16);
+    expect(c.filter((x) => x.id !== ID_INDICE)).toHaveLength(17);
     expect(c.map((x) => x.id)).toEqual([...c.map((x) => x.id)].sort());
     for (const x of c) expect(x.titulo.length, x.id).toBeGreaterThan(2);
     expect(c.find((x) => x.id === '05-bases-de-datos')?.titulo).toContain('Bases de datos');

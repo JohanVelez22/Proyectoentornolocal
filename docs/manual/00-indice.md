@@ -24,9 +24,12 @@ Este manual explica cómo instalar, configurar y usar **WolfCore Dev**, el entor
 | [14 · Doctor, Depuración y problemas](14-doctor-y-problemas.md) | Diagnóstico automático con Doctor, reparaciones guiadas, revisión del cortafuegos y eliminación de reglas peligrosas, confianza de la CA en Node/Python/Firefox, Depuración (`dump()`/`dd()`/errores) y Registros en vivo. |
 | [15 · Seguridad](15-seguridad.md) | Modelo de seguridad local, almacenamiento cifrado de secretos, confianza en repositorios, sitios con datos reales, verificación de descargas y reglas de red. |
 | [16 · Glosario](16-glosario.md) | Definiciones breves y claras de los términos que aparecen en WolfCore Dev. |
+| [17 · Guía para principiantes](17-guia-para-principiantes.md) | Qué es WolfCore Dev, crear el primer proyecto (Laravel, WordPress o PHP sencillo), abrir su sitio `.test`, encender y apagar servicios y dónde ver los errores (Registros y Doctor). |
 | [Notas de la versión de la Etapa D](notas-version-etapa-d.md) | Qué hay de nuevo, mejoras de seguridad y correcciones, escrito para usuarios. |
 
 ## Paso a paso para empezar hoy
+
+Si es su primera vez, la forma más corta es [17 · Guía para principiantes](17-guia-para-principiantes.md). El recorrido completo es este:
 
 1. Lea [01 · Primeros pasos](01-primeros-pasos.md) para abrir la aplicación y entender la barra lateral.
 2. En [02 · Panel e Inicio y Servicios](02-panel-y-servicios.md) y [03 · Versiones e instancias](03-versiones.md), instale y encienda **Nginx**, **PHP** y el motor de base de datos que necesite.

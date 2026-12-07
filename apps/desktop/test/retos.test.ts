@@ -11,6 +11,7 @@ import {
   NIVELES_RETO,
   RETOS,
   retosDe,
+  textoReto,
   type Reto,
 } from '../src/renderer/i18n/retos';
 
@@ -74,6 +75,54 @@ function sqlite(r: Reto, consulta: string) {
     env: { ...process.env, PYTHONIOENCODING: 'utf-8' },
   });
 }
+
+describe('retos: textos en los 16 idiomas', () => {
+  const otros = [
+    'pt',
+    'fr',
+    'de',
+    'it',
+    'ru',
+    'zh',
+    'ja',
+    'ko',
+    'hi',
+    'tr',
+    'id',
+    'pl',
+    'nl',
+    'uk',
+  ] as const;
+
+  it('todos los idiomas traen la explicación (y la pregunta en los de Git) de cada reto', () => {
+    for (const l of otros) {
+      for (const r of RETOS) {
+        const ex = textoReto(r, 'explicacion', l);
+        expect(ex, `${l} ${r.id}`).not.toBe(r.explicacion.en);
+        if (r.pregunta)
+          expect(textoReto(r, 'pregunta', l), `${l} ${r.id} pregunta`).not.toBe(r.pregunta.en);
+      }
+    }
+  });
+
+  it('lo que va entre comillas invertidas no se traduce', () => {
+    const marcas = (s: string): string => (s.match(/`[^`]*`/g) ?? []).join('|');
+    for (const l of otros)
+      for (const r of RETOS)
+        expect(marcas(textoReto(r, 'explicacion', l)), `${l} ${r.id}`).toBe(
+          marcas(r.explicacion.en),
+        );
+  });
+
+  it('es y en leen sus textos propios, y un reto sin traducción cae al inglés', () => {
+    const r = RETOS[0]!;
+    expect(textoReto(r, 'explicacion', 'es')).toBe(r.explicacion.es);
+    expect(textoReto(r, 'explicacion', 'en')).toBe(r.explicacion.en);
+    const sinTraducir = { ...r, id: 'no-existe' };
+    expect(textoReto(sinTraducir, 'explicacion', 'de')).toBe(r.explicacion.en);
+    expect(textoReto(r, 'pregunta', 'de')).toBe('');
+  });
+});
 
 describe('retos: forma de los datos', () => {
   it('al menos 15 por lenguaje, con los tres niveles y ids únicos', () => {

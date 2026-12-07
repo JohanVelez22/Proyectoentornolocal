@@ -3,7 +3,10 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 const RAIZ = join(__dirname, '../../../docs/contenido');
-const IDIOMAS = ['es', 'en', 'pt', 'fr'] as const;
+const BASE = ['es', 'en', 'pt', 'fr'] as const;
+/** Los otros 12 idiomas de la interfaz: la guía HTTP también viene traducida a todos. */
+const EXTRA = ['de', 'it', 'ru', 'zh', 'ja', 'ko', 'hi', 'tr', 'id', 'pl', 'nl', 'uk'] as const;
+const IDIOMAS = [...BASE, ...EXTRA] as const;
 type Json = Record<string, unknown>;
 const http = JSON.parse(readFileSync(join(RAIZ, 'http.json'), 'utf8')) as {
   metodos: Json[];
@@ -20,10 +23,10 @@ describe('esquema de docs/contenido/http.json', () => {
     expect(claves(http as unknown as Json)).toEqual(['codigos', 'metodos']);
   });
 
-  it('cada método lleva nombre, seguro, idempotente y los 4 idiomas completos', () => {
+  it('cada método lleva nombre, seguro, idempotente y los 16 idiomas completos', () => {
     for (const m of http.metodos) {
       expect(claves(m), String(m.nombre)).toEqual(
-        ['en', 'es', 'fr', 'idempotente', 'nombre', 'pt', 'seguro'].sort(),
+        ['idempotente', 'nombre', 'seguro', ...IDIOMAS].sort(),
       );
       expect(textoNoVacio(m.nombre), 'nombre').toBe(true);
       expect(typeof m.seguro, `${m.nombre} seguro`).toBe('boolean');
@@ -37,14 +40,14 @@ describe('esquema de docs/contenido/http.json', () => {
     }
   });
 
-  it('cada código lleva codigo, nombre, familia, estandar explícito y los 4 idiomas completos', () => {
+  it('cada código lleva codigo, nombre, familia, estandar explícito y los 16 idiomas completos', () => {
     for (const c of http.codigos) {
       const id = String(c.codigo);
       // `broma` es opcional (solo el 418); lo demás es obligatorio y no hay claves sueltas.
       const { broma, ...resto } = c;
       expect(broma === undefined || broma === true, `${id} broma`).toBe(true);
       expect(claves(resto), id).toEqual(
-        ['codigo', 'en', 'es', 'estandar', 'familia', 'fr', 'nombre', 'pt'].sort(),
+        ['codigo', 'estandar', 'familia', 'nombre', ...IDIOMAS].sort(),
       );
       expect(
         Number.isInteger(c.codigo) && (c.codigo as number) >= 100 && (c.codigo as number) < 600,
@@ -128,7 +131,7 @@ describe('esquema de docs/contenido/git.json (D50)', () => {
   const git = JSON.parse(readFileSync(join(RAIZ, 'git.json'), 'utf8')) as { temas: Json[] };
   const GRUPOS = ['basico', 'ramas', 'deshacer', 'remotos', 'github'];
 
-  it('solo trae temas, con id único, grupo válido y los 4 idiomas completos', () => {
+  it('solo trae temas, con id único, grupo válido y los 16 idiomas completos', () => {
     expect(claves(git as unknown as Json)).toEqual(['temas']);
     const ids = new Set<string>();
     for (const t of git.temas) {
@@ -140,7 +143,7 @@ describe('esquema de docs/contenido/git.json (D50)', () => {
       expect(GRUPOS).toContain(t.grupo);
       expect(textoNoVacio(t.nombre), `${id} nombre`).toBe(true);
       expect(typeof t.peligroso, `${id} peligroso`).toBe('boolean');
-      for (const l of IDIOMAS) {
+      for (const l of BASE) {
         const x = t[l] as Json;
         expect(claves(x), `${id} ${l}`).toEqual([
           'ejemplo',
@@ -195,7 +198,7 @@ describe('esquema de docs/contenido/git.json (D50)', () => {
     expect(todo).not.toMatch(/https?:\/\/[^\s"/@]+:[^\s"/@]*@/);
     // El token solo aparece como marcador, y el consejo de la URL es una prohibición.
     for (const t of git.temas) {
-      for (const l of IDIOMAS) {
+      for (const l of BASE) {
         const ej = String((t[l] as Json).ejemplo);
         expect(ej, `${String(t.id)} ${l}`).not.toMatch(
           /https:\/\/<?[A-Za-z_]*(?:TOKEN|JETON)[A-Za-z_]*>?@/,

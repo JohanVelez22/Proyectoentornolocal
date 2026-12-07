@@ -240,7 +240,7 @@ describe('El manual real', () => {
       fecha: FECHA,
       resolverImagen: imagenDelManual,
     };
-    expect(o.capitulos).toHaveLength(16);
+    expect(o.capitulos).toHaveLength(17);
     const html = htmlDelManual(o);
     expect(html).not.toContain('CAPTURA');
     expect(html).toContain('<h1 id="c16">');
