@@ -43,6 +43,33 @@ export type RiesgoEditor = 'secreto' | 'datos-reales' | 'enlace-duro';
 /** Saltos de línea del archivo: `mixto` si mezcla CRLF y LF o trae `\r` sueltos. */
 export type SaltosLinea = 'lf' | 'crlf' | 'mixto';
 
+/** Codificación del archivo: UTF-8 (con o sin BOM) o ANSI (Windows-1252). */
+export type CodificacionArchivo = 'utf8' | 'windows-1252';
+
+/** Puntos de código de Windows-1252 en 0x80–0x9F (el resto coincide con Latin-1). */
+const CP1252_ALTO = [
+  0x20ac, 0x81, 0x201a, 0x192, 0x201e, 0x2026, 0x2020, 0x2021, 0x2c6, 0x2030, 0x160, 0x2039, 0x152,
+  0x8d, 0x17d, 0x8f, 0x90, 0x2018, 0x2019, 0x201c, 0x201d, 0x2022, 0x2013, 0x2014, 0x2dc, 0x2122,
+  0x161, 0x203a, 0x153, 0x9d, 0x17e, 0x178,
+] as const;
+const CP1252_INVERSO = new Map<number, number>(CP1252_ALTO.map((c, i) => [c, 0x80 + i]));
+
+/** Codifica a Windows-1252; `null` si algún carácter no existe en esa tabla (no se pierde nada en silencio). */
+export function codificarWindows1252(texto: string): Buffer | null {
+  const sal = Buffer.alloc([...texto].length);
+  let i = 0;
+  for (const c of texto) {
+    const cp = c.codePointAt(0) as number;
+    if (cp < 0x80 || (cp >= 0xa0 && cp <= 0xff)) sal[i++] = cp;
+    else {
+      const b = CP1252_INVERSO.get(cp);
+      if (b === undefined) return null;
+      sal[i++] = b;
+    }
+  }
+  return sal;
+}
+
 /** Lo que tenía el archivo al leerlo: si algo de esto cambia, alguien lo tocó por fuera. */
 export interface HuellaArchivo {
   tamano: number;
@@ -60,6 +87,8 @@ export interface ArchivoEditor {
   huella: HuellaArchivo;
   eol: SaltosLinea;
   bom: boolean;
+  /** Cómo estaba codificado el archivo al abrirlo; se guarda igual salvo que se cambie. */
+  codificacion: CodificacionArchivo;
   /** Lo que se confirmó con refuerzo al abrir (vacío si nada). */
   riesgos: RiesgoEditor[];
 }
@@ -72,6 +101,8 @@ export type ResultadoAbrirArchivo =
 export interface OpcionesAbrirArchivo {
   /** Confirmación reforzada de abrir un archivo con forma de secreto, de datos reales o con enlaces duros. */
   confirmadoRiesgo?: boolean;
+  /** Fuerza la codificación (p. ej. ANSI para un archivo que no es UTF-8); por omisión, UTF-8 estricto. */
+  codificacion?: CodificacionArchivo;
 }
 
 export interface OpcionesGuardarArchivo extends OpcionesAbrirArchivo {
@@ -93,6 +124,29 @@ export interface ResultadoGuardarArchivo {
   huella: HuellaArchivo | null;
   /** Ruta de la copia previa (en la carpeta de datos de WolfCore). */
   copia: string;
+}
+
+/** «Guardar como…»: un archivo nuevo (o uno existente que el usuario eligió reemplazar). */
+export interface OpcionesGuardarComo {
+  contenido: string;
+  /** Solo `lf` o `crlf`: un archivo nuevo no puede tener saltos mezclados. */
+  eol: 'lf' | 'crlf';
+  bom: boolean;
+  codificacion?: CodificacionArchivo;
+  confirmado: true;
+  /** Confirmación reforzada si el nombre o el contenido parecen guardar secretos. */
+  confirmadoRiesgo?: boolean;
+  /** Reemplazar un archivo que ya existe (se hace una copia previa); si no, `editor.destino_existe`. */
+  sobrescribirExistente?: boolean;
+}
+
+export interface ResultadoGuardarComo {
+  ruta: string;
+  nombre: string;
+  /** `null` si no se pudo leer la huella nueva: hay que volver a abrir el archivo. */
+  huella: HuellaArchivo | null;
+  /** Copia previa del archivo reemplazado (null si el destino era nuevo). */
+  copia: string | null;
 }
 
 export interface DepsEditorCodigo {
@@ -209,16 +263,22 @@ export class EditorCodigo {
       return { estado: 'confirmar', nombre: path.basename(real), riesgos };
     }
     if (datos.includes(0)) throw this.binario();
+    const codificacion: CodificacionArchivo =
+      o.codificacion === 'windows-1252' ? 'windows-1252' : 'utf8';
     let texto: string;
-    try {
-      texto = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(datos);
-    } catch {
-      throw new ErrorWolf(
-        'editor.codificacion',
-        'El archivo no está en UTF-8: el editor no lo abre para no dañarlo.',
-      );
+    if (codificacion === 'windows-1252') {
+      texto = new TextDecoder('windows-1252').decode(datos);
+    } else {
+      try {
+        texto = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(datos);
+      } catch {
+        throw new ErrorWolf(
+          'editor.codificacion',
+          'El archivo no está en UTF-8: el editor no lo abre para no dañarlo.',
+        );
+      }
     }
-    const bom = texto.startsWith('﻿');
+    const bom = codificacion === 'utf8' && texto.startsWith('﻿');
     if (bom) texto = texto.slice(1);
     this.entregar(real, huella);
     return {
@@ -230,6 +290,7 @@ export class EditorCodigo {
         huella,
         eol: saltosDe(texto),
         bom,
+        codificacion,
         riesgos,
       },
     };
@@ -260,10 +321,7 @@ export class EditorCodigo {
       throw new ErrorWolf('editor.contenido_invalido', 'El contenido no es texto válido.');
     }
     if (o.contenido.includes('\0')) throw this.binario();
-    const normal = o.contenido.replace(/\r\n?/g, '\n');
-    const texto = (o.bom ? '﻿' : '') + (o.eol === 'crlf' ? normal.replace(/\n/g, '\r\n') : normal);
-    const datos = Buffer.from(texto, 'utf8');
-    if (datos.length > MAX_BYTES_EDITOR) throw demasiadoGrande();
+    const datos = this.codificar(o.contenido, o.eol, o.bom, o.codificacion);
 
     const { real, sitio, enlaces } = await this.resolver(ruta);
     // Solo se guarda sobre lo que `abrir` entregó, también al sobrescribir.
@@ -336,6 +394,98 @@ export class EditorCodigo {
     return { huella, copia };
   }
 
+  /** Texto → bytes con saltos, BOM y codificación; sin pérdidas en silencio y con el tope del editor. */
+  private codificar(
+    contenido: string,
+    eol: SaltosLinea,
+    bom: boolean,
+    codificacion: CodificacionArchivo | undefined,
+  ): Buffer {
+    if (codificacion !== undefined && codificacion !== 'utf8' && codificacion !== 'windows-1252') {
+      throw new ErrorWolf('editor.contenido_invalido', 'El contenido no es texto válido.');
+    }
+    const normal = contenido.replace(/\r\n?/g, '\n');
+    const cuerpo = eol === 'crlf' ? normal.replace(/\n/g, '\r\n') : normal;
+    let datos: Buffer;
+    if (codificacion === 'windows-1252') {
+      const ansi = codificarWindows1252(cuerpo);
+      if (ansi === null) {
+        throw new ErrorWolf(
+          'editor.codificacion_no_representable',
+          'El texto tiene caracteres que ANSI (Windows-1252) no puede guardar: use UTF-8.',
+        );
+      }
+      datos = ansi;
+    } else {
+      datos = Buffer.from((bom ? '﻿' : '') + cuerpo, 'utf8');
+    }
+    if (datos.length > MAX_BYTES_EDITOR) throw demasiadoGrande();
+    return datos;
+  }
+
+  /**
+   * «Guardar como…»: escribe un archivo nuevo elegido en el diálogo de guardar. Mismas reglas de
+   * ruta que `abrir` (nada de `.env`, de la carpeta de datos ni de UNC). Un destino que ya existe
+   * solo se reemplaza con `sobrescribirExistente` y deja una copia previa; un nombre o contenido
+   * con forma de secreto exige la confirmación reforzada. Escribe con temporal más `rename`.
+   */
+  async guardarComo(destino: string, o: OpcionesGuardarComo): Promise<ResultadoGuardarComo> {
+    if (o.confirmado !== true) {
+      throw new ErrorWolf('editor.sin_confirmar', 'Confirme el guardado antes de continuar.');
+    }
+    if (
+      typeof o.contenido !== 'string' ||
+      Buffer.from(o.contenido, 'utf8').toString('utf8') !== o.contenido ||
+      (o.eol !== 'lf' && o.eol !== 'crlf') ||
+      typeof o.bom !== 'boolean'
+    ) {
+      throw new ErrorWolf('editor.contenido_invalido', 'El contenido no es texto válido.');
+    }
+    if (o.contenido.includes('\0')) throw this.binario();
+    if (!/^[^\\/:*?"<>|\0-\x1f]{1,120}$/.test(path.basename(String(destino)))) {
+      throw new ErrorWolf('editor.extension_invalida', 'El nombre del archivo no es válido.');
+    }
+    const datos = this.codificar(o.contenido, o.eol, o.bom, o.codificacion);
+    const { real, sitio, enlaces, existia } = await this.resolverDestino(destino);
+    const riesgos = this.riesgos(real, sitio, [datos], enlaces);
+    if (riesgos.length > 0 && o.confirmadoRiesgo !== true) {
+      throw new ErrorWolf(
+        'editor.confirmacion_reforzada',
+        'Este archivo parece guardar secretos, es de un sitio con datos reales o tiene enlaces duros: confirme con refuerzo para guardarlo.',
+        { riesgos: riesgos.join(',') },
+      );
+    }
+    let copia: string | null = null;
+    if (existia) {
+      if (o.sobrescribirExistente !== true) {
+        throw new ErrorWolf(
+          'editor.destino_existe',
+          'Ese archivo ya existe: confirme reemplazarlo (se hará una copia previa).',
+        );
+      }
+      const actual = await this.leer(real);
+      copia = await this.copiar(real, actual.datos).catch((e: unknown) => {
+        throw errorFs('editor.copia_fallo', e);
+      });
+    }
+    try {
+      try {
+        await escribirAtomico(
+          real,
+          datos,
+          this.deps.renombrar ? { renombrar: this.deps.renombrar } : {},
+        );
+      } catch (e) {
+        throw errorFs('editor.escritura_fallo', e);
+      }
+    } finally {
+      if (copia !== null) await this.rotar(path.dirname(copia)).catch(() => undefined);
+    }
+    const huella = await this.huellaNueva(real, datos);
+    if (huella) this.entregar(real, huella);
+    return { ruta: real, nombre: path.basename(real), huella, copia };
+  }
+
   /** Huella del archivo recién escrito; `null` si no se puede leer (la ventana lo vuelve a abrir). */
   private async huellaNueva(real: string, datos: Buffer): Promise<HuellaArchivo | null> {
     try {
@@ -365,9 +515,22 @@ export class EditorCodigo {
   }
 
   /** Ruta real validada, el sitio al que pertenece (si alguno) y cuántos enlaces duros tiene. */
+  private async resolverDestino(
+    ruta: string,
+  ): Promise<{ real: string; sitio: SitioEncontrado | null; enlaces: number; existia: boolean }> {
+    const r = await this.resolver(ruta, true);
+    return { ...r, existia: r.existia === true };
+  }
+
   private async resolver(
     ruta: string,
-  ): Promise<{ real: string; sitio: SitioEncontrado | null; enlaces: number }> {
+    nuevo = false,
+  ): Promise<{
+    real: string;
+    sitio: SitioEncontrado | null;
+    enlaces: number;
+    existia?: boolean;
+  }> {
     const invalida = (): ErrorWolf =>
       new ErrorWolf('editor.ruta_invalida', 'La ruta del archivo no es válida.');
     if (
@@ -384,14 +547,24 @@ export class EditorCodigo {
       throw invalida();
     }
     let real: string;
+    let existia = true;
     try {
       real = await realpath(ruta);
     } catch (e) {
       const c = (e as NodeJS.ErrnoException).code;
-      if (c === 'ENOENT' || c === 'ENOTDIR') {
+      if (nuevo && c === 'ENOENT') {
+        // Archivo nuevo: se resuelve su carpeta (que sí debe existir) y se le pega el nombre.
+        existia = false;
+        try {
+          real = path.join(await realpath(path.dirname(ruta)), path.basename(ruta));
+        } catch {
+          throw new ErrorWolf('editor.no_existe', 'La carpeta de destino no existe.');
+        }
+      } else if (c === 'ENOENT' || c === 'ENOTDIR') {
         throw new ErrorWolf('editor.no_existe', 'El archivo no existe.');
+      } else {
+        throw errorFs('editor.lectura_fallo', e);
       }
-      throw errorFs('editor.lectura_fallo', e);
     }
     // Una unidad mapeada o un enlace pueden terminar en un recurso de red.
     if (esUnc(real)) throw invalida();
@@ -437,13 +610,14 @@ export class EditorCodigo {
         );
       }
     }
+    if (!existia) return { real, sitio, enlaces: 0, existia: false };
     const info = await lstat(real).catch((e: unknown) => {
       throw errorFs('editor.lectura_fallo', e);
     });
     if (!info.isFile()) {
       throw new ErrorWolf('editor.no_regular', 'Solo se editan archivos normales.');
     }
-    return { real, sitio, enlaces: info.nlink };
+    return { real, sitio, enlaces: info.nlink, existia: true };
   }
 
   private async leer(real: string): Promise<{ datos: Buffer; huella: HuellaArchivo }> {

@@ -357,6 +357,14 @@ export class Rutas {
   editorCopias(): string {
     return path.join(this.base, 'editor-copias');
   }
+  /** Copias previas del Editor de PDF (P7) al sobrescribir un archivo: `pdf-copias/<huella>/<marca>-<nombre>`. */
+  pdfCopias(): string {
+    return path.join(this.base, 'pdf-copias');
+  }
+  /** Firmas guardadas del Editor de PDF (P7): una imagen PNG por firma, guardada solo en este equipo. */
+  firmasPdf(): string {
+    return path.join(this.base, 'firmas-pdf.json');
+  }
   logs(...p: string[]): string {
     return path.join(this.base, 'logs', ...p);
   }
