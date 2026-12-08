@@ -5611,7 +5611,7 @@ export const itExtra: TextosParciales = {
       gracias: 'Con piacere! Se ha bisogno di altro su WolfCore Dev, sono qui.',
       despedida: "A presto! Quando ha bisogno di me, mi apra dall'icona del lupo.",
       ayuda:
-        "Sono Zen-Pas e lavoro solo in lettura: consulto il manuale e lo stato dell'app per spiegarle come fare qualcosa, cosa significa un errore o un avviso e quale miglioramento le conviene. Non modifico nulla da solo e non posso parlare di altri argomenti.",
+        "Sono Zen-Pas, l'assistente di WolfCore Dev. Puoi parlarmi di tutto: l'app, la programmazione o qualsiasi domanda. Non ho strumenti: non modifico né eseguo nulla da solo, ti spiego solo come farlo.",
       sinModelo:
         "Per rispondere mi serve un modello di IA e al momento non ce n'è nessuno. Opzione 1 (locale e privata): avvii Ollama in Servizi e installi un modello in IA › Modelli locali (ad esempio llama3.2). Opzione 2: scelga un provider cloud nel selettore qui sotto.",
     },
@@ -5623,13 +5623,14 @@ export const itExtra: TextosParciales = {
       'Sola lettura: Zen-Pas consulta il manuale e lo stato dell’app, ma non modifica né esegue nulla.',
     conversacion: 'Conversazione con Zen-Pas',
     vacio:
-      'Mi chieda di WolfCore Dev: servizi, progetti, database, tunnel, IA… Se non riguarda l’app, non risponderò.',
+      'Chiedimi quello che vuoi: come usare WolfCore Dev, cosa significa un errore, un dubbio di programmazione o qualsiasi altra cosa.',
     rechazo: 'Posso aiutarla solo con WolfCore Dev. Provi con una domanda sull’app.',
     irA: (pantalla: string) => `Vai a ${pantalla}`,
     fuentes: 'Fonti del manuale',
     viaLocal: (modelo: string) => `${modelo} ha risposto su questo computer`,
     viaNube: (nombre: string) => `${nombre} ha risposto (la domanda ha lasciato il computer)`,
-    pensando: 'Zen-Pas sta cercando nel manuale…',
+    nuevaConversacion: 'Nuova conversazione',
+    pensando: 'Sto pensando…',
     dondeSeProcesa: 'Dove viene elaborata',
     local: 'Su questo computer (Ollama)',
     saleDelEquipo: 'esce dal computer',

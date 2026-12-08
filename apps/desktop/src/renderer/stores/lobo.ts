@@ -35,6 +35,9 @@ const almacenLocal = (): Storage | null => {
 };
 
 export const MAX_MENSAJES_LOBO = 30;
+/** Historial que acompaña a cada pregunta (≈6 turnos); el núcleo lo vuelve a acotar. */
+export const MAX_TURNOS_HISTORIAL_LOBO = 12;
+export const MAX_CARACTERES_HISTORIAL_LOBO = 4000;
 
 export interface MensajeLobo {
   id: number;
@@ -43,8 +46,10 @@ export interface MensajeLobo {
   rutas?: RutaLobo[];
   fuentes?: FuenteLobo[];
   via?: { nombre: string; local: boolean; modelo: string | null };
-  /** La pregunta no era de WolfCore Dev: el texto lo pone la interfaz, no el modelo. */
+  /** La pregunta no era de WolfCore Dev (ya no se produce; se conserva por compatibilidad). */
   rechazada?: boolean;
+  /** La respuesta aún está llegando (el texto crece con cada trozo del flujo). */
+  enCurso?: boolean;
   /** Respuesta sin modelo (saludo, gracias, ayuda, «no hay modelo»): el texto lo pone la interfaz. */
   fija?: 'saludo' | 'gracias' | 'despedida' | 'ayuda' | 'sinModelo';
   enmascarado?: boolean;
@@ -55,8 +60,32 @@ export interface MensajeLobo {
 }
 
 /**
- * Lobo (F10): estado de la conversación. Cada pregunta va sola al núcleo (sin historial); aquí solo
- * se muestra lo ocurrido. La clave del proveedor nunca pasa por la ventana.
+ * Los turnos anteriores que acompañan a una pregunta: preguntas y respuestas del modelo (sin las
+ * fijas de la interfaz, los errores ni las respuestas a medias), lo más reciente que quepa.
+ */
+export function historialDe(
+  mensajes: readonly MensajeLobo[],
+): { rol: 'usuario' | 'asistente'; texto: string }[] {
+  const turnos: { rol: 'usuario' | 'asistente'; texto: string }[] = [];
+  let usados = 0;
+  for (let i = mensajes.length - 1; i >= 0; i--) {
+    const m = mensajes[i]!;
+    const valido =
+      m.texto.trim() !== '' &&
+      (m.rol === 'usuario' || (m.rol === 'lobo' && !m.fija && !m.rechazada && !m.enCurso));
+    if (!valido) continue;
+    if (turnos.length >= MAX_TURNOS_HISTORIAL_LOBO) break;
+    if (usados + m.texto.length > MAX_CARACTERES_HISTORIAL_LOBO) break;
+    turnos.unshift({ rol: m.rol === 'usuario' ? 'usuario' : 'asistente', texto: m.texto });
+    usados += m.texto.length;
+  }
+  return turnos;
+}
+
+/**
+ * Lobo (F10, Zen-Pas): estado de la conversación. Solo vive en memoria (nunca se guarda): cada
+ * pregunta lleva los últimos turnos (`historialDe`) y la respuesta llega en flujo por
+ * `lobo:flujo`. La clave del proveedor nunca pasa por la ventana.
  */
 export const useLobo = defineStore('lobo', () => {
   const abierto = ref(false);
@@ -77,7 +106,22 @@ export const useLobo = defineStore('lobo', () => {
 
   let siguiente = 1;
   let enCurso: string | null = null;
+  /** Mensaje de Zen-Pas que va creciendo con el flujo de la pregunta en curso. */
+  let idVivo: number | null = null;
   let canceladas = new Set<string>();
+  let bajaFlujo: (() => void) | null = null;
+
+  /** Se suscribe una vez a los trozos de las respuestas (lo recibido hasta ahora, ya filtrado). */
+  function escucharFlujo(): void {
+    if (bajaFlujo) return;
+    const a = api();
+    if (typeof a.on !== 'function') return;
+    bajaFlujo = a.on('lobo:flujo', (e) => {
+      if (e.peticion !== enCurso || idVivo === null) return;
+      const id = idVivo;
+      mensajes.value = mensajes.value.map((m) => (m.id === id ? { ...m, texto: e.texto } : m));
+    });
+  }
 
   const proveedorElegido = computed(
     () => estado.value?.proveedores.find((p) => p.id === proveedorId.value) ?? null,
@@ -140,6 +184,22 @@ export const useLobo = defineStore('lobo', () => {
     }
     // Lo recordado que ya no existe (un modelo borrado, un proveedor quitado) vuelve a «Automático».
     seleccion.value = seleccionVigente(seleccion.value, estado.value);
+  }
+
+  /**
+   * Con un modelo local de Ollama elegido (o el automático), lo carga en memoria al abrir el panel:
+   * la primera respuesta no espera a la carga. Sin texto; si falla, la pregunta lo cargará igual.
+   */
+  function calentar(): void {
+    const s = seleccion.value;
+    if (s.tipo === 'proveedor') return;
+    if (s.tipo === 'local' && s.motor !== 'ollama') return;
+    if (s.tipo === 'auto' && !estado.value?.local.disponible) return;
+    const lobo = api().lobo;
+    if (typeof lobo.calentar !== 'function') return;
+    void lobo
+      .calentar(s.tipo === 'local' ? { motor: s.motor, modelo: s.modelo } : undefined)
+      .catch(() => undefined);
   }
 
   function elegirSeleccion(s: SeleccionModeloIa): void {
@@ -252,7 +312,9 @@ export const useLobo = defineStore('lobo', () => {
       return false;
     }
     const recortes = recortesDe(docs, PRESUPUESTO_DOCUMENTOS_LOBO);
+    const historial = historialDe(mensajes.value);
     const id = crypto.randomUUID();
+    escucharFlujo();
     enCurso = id;
     cargando.value = true;
     imagenes.value = [];
@@ -272,10 +334,22 @@ export const useLobo = defineStore('lobo', () => {
           }
         : {}),
     });
+    // La respuesta aparece aquí y va creciendo con el flujo («Pensando…» mientras está vacía).
+    agregar({ rol: 'lobo', texto: '', enCurso: true });
+    const vivo = siguiente - 1;
+    idVivo = vivo;
+    /** Cambia el mensaje en curso por el definitivo (o lo quita), en el mismo sitio. */
+    const cerrarVivo = (final: Omit<MensajeLobo, 'id'> | null): void => {
+      if (idVivo === vivo) idVivo = null;
+      mensajes.value = final
+        ? mensajes.value.map((m) => (m.id === vivo ? { ...final, id: vivo } : m))
+        : mensajes.value.filter((m) => m.id !== vivo);
+    };
     try {
       const r = await api().lobo.preguntar({
         id,
         pregunta,
+        ...(historial.length > 0 ? { historial } : {}),
         proveedorId: proveedorId.value,
         ...(seleccion.value.tipo === 'local'
           ? { modeloLocal: { motor: seleccion.value.motor, modelo: seleccion.value.modelo } }
@@ -290,11 +364,11 @@ export const useLobo = defineStore('lobo', () => {
       });
       if (canceladas.has(id)) return true;
       if (r.estado === 'rechazada') {
-        agregar({ rol: 'lobo', texto: '', rechazada: true });
+        cerrarVivo({ rol: 'lobo', texto: '', rechazada: true });
       } else if (r.estado === 'fija' && r.fija) {
-        agregar({ rol: 'lobo', texto: '', fija: r.fija });
+        cerrarVivo({ rol: 'lobo', texto: '', fija: r.fija });
       } else {
-        agregar({
+        cerrarVivo({
           rol: 'lobo',
           texto: r.texto,
           rutas: r.rutas,
@@ -304,7 +378,7 @@ export const useLobo = defineStore('lobo', () => {
         });
       }
     } catch (e) {
-      if (!canceladas.has(id)) agregar({ rol: 'error', texto: mensajeDeError(e) });
+      if (!canceladas.has(id)) cerrarVivo({ rol: 'error', texto: mensajeDeError(e) });
     } finally {
       canceladas.delete(id);
       if (enCurso === id) {
@@ -327,6 +401,14 @@ export const useLobo = defineStore('lobo', () => {
     canceladas.add(id);
     enCurso = null;
     cargando.value = false;
+    // Lo que ya había llegado se queda (sin cursor); si no llegó nada, el mensaje vacío se quita.
+    const vivo = idVivo;
+    idVivo = null;
+    if (vivo !== null) {
+      mensajes.value = mensajes.value
+        .map((m) => (m.id === vivo ? { ...m, enCurso: false } : m))
+        .filter((m) => m.id !== vivo || m.texto.trim() !== '');
+    }
     try {
       await api().lobo.cancelar(id);
     } catch {
@@ -334,7 +416,10 @@ export const useLobo = defineStore('lobo', () => {
     }
   }
 
+  /** «Nueva conversación»: corta lo que esté en curso y olvida el historial (solo vivía en memoria). */
   function limpiar(): void {
+    if (enCurso !== null) void cancelar();
+    idVivo = null;
     mensajes.value = [];
     imagenes.value = [];
     for (const d of documentos.value) {
@@ -375,6 +460,7 @@ export const useLobo = defineStore('lobo', () => {
     quitarDocumento,
     resolverDocumentosNube,
     cargarEstado,
+    calentar,
     elegirProveedor,
     elegirSeleccion,
     preguntar,

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { COLORES_PANEL_TEMA } from '../utilidades/coloresPanel';
-import { AttachOutline } from '@vicons/ionicons5';
+import { AttachOutline, CreateOutline } from '@vicons/ionicons5';
 import {
   ACEPTA_DOCUMENTOS_CHAT,
   MAX_BYTES_ARCHIVO_IMAGEN,
@@ -445,8 +445,9 @@ watch(
   () => lobo.abierto,
   async (abierto) => {
     if (!abierto) return;
-    // Ollama pudo arrancar (o un modelo instalarse) desde la última vez: se vuelve a mirar.
-    void lobo.cargarEstado();
+    // Ollama pudo arrancar (o un modelo instalarse) desde la última vez: se vuelve a mirar. Con
+    // un modelo local de Ollama, además se carga en memoria para que la primera respuesta no espere.
+    void lobo.cargarEstado().then(() => lobo.calentar());
     await nextTick();
     entrada.value?.focus();
   },
@@ -467,22 +468,40 @@ function alDictar(dicho: string): void {
   void nextTick(() => entrada.value?.focus());
 }
 
-// Lo nuevo queda a la vista (y, si se pidió, se lee en voz alta).
+// Lo nuevo queda a la vista, también mientras la respuesta crece con el flujo.
 watch(
-  () => lobo.mensajes.length,
-  async (n, antes) => {
+  () => {
+    const u = lobo.mensajes[lobo.mensajes.length - 1];
+    return u ? `${lobo.mensajes.length}:${u.id}:${u.texto.length}:${u.enCurso === true}` : '';
+  },
+  async () => {
     await nextTick();
     if (lista.value) lista.value.scrollTop = lista.value.scrollHeight;
-    const ultimo = lobo.mensajes[lobo.mensajes.length - 1];
-    if (n > (antes ?? 0) && ultimo && dictado.lecturaAuto && textoLeer(ultimo)) {
-      lectura.leer(`lobo-${ultimo.id}`, textoLeer(ultimo), {
-        idioma: idioma.value,
-        voz: dictado.vozLectura,
-        etiquetaCodigo: tm.bloqueCodigo,
-      });
-    }
   },
 );
+// Una respuesta terminada (no a medias) se lee en voz alta si se pidió.
+watch(
+  () => {
+    const u = lobo.mensajes[lobo.mensajes.length - 1];
+    return u && u.rol === 'lobo' && !u.enCurso ? u.id : null;
+  },
+  (id, antes) => {
+    const ultimo = lobo.mensajes[lobo.mensajes.length - 1];
+    if (id === null || id === antes || !ultimo || !dictado.lecturaAuto) return;
+    if (!textoLeer(ultimo)) return;
+    lectura.leer(`lobo-${ultimo.id}`, textoLeer(ultimo), {
+      idioma: idioma.value,
+      voz: dictado.vozLectura,
+      etiquetaCodigo: tm.bloqueCodigo,
+    });
+  },
+);
+/** «Nueva conversación»: corta la respuesta en curso, olvida el historial y deja la caja lista. */
+function nuevaConversacion(): void {
+  if (lectura.estado.leyendo?.startsWith('lobo-')) lectura.parar();
+  lobo.limpiar();
+  void nextTick(() => entrada.value?.focus());
+}
 
 /**
  * Una pregunta que no es del programa: se ofrece llevarla al Chat, que no ve el programa ni sus
@@ -679,6 +698,17 @@ const html = (s: string): string => renderizarRespuestaLobo(s);
         <h2>{{ t.titulo }}</h2>
         <button
           type="button"
+          class="nueva"
+          data-testid="lobo-nueva"
+          :disabled="lobo.mensajes.length === 0"
+          :aria-label="t.nuevaConversacion"
+          :title="t.nuevaConversacion"
+          @click="nuevaConversacion"
+        >
+          <NIcon :component="CreateOutline" :size="18" />
+        </button>
+        <button
+          type="button"
           class="cerrar"
           :aria-label="t.cerrar"
           :title="t.cerrar"
@@ -736,9 +766,12 @@ const html = (s: string): string => renderizarRespuestaLobo(s);
               <BotonLeer :id="`lobo-${m.id}`" :texto="textoLeer(m)" />
             </div>
           </template>
+          <p v-else-if="m.enCurso && m.texto === ''" class="pensando" role="status">
+            {{ t.pensando }}
+          </p>
           <template v-else>
             <!-- eslint-disable-next-line vue/no-v-html -- salida de renderizarRespuestaLobo: sin HTML, sin enlaces ni imágenes -->
-            <div class="respuesta" v-html="html(m.texto)"></div>
+            <div class="respuesta" :class="{ escribiendo: m.enCurso }" v-html="html(m.texto)"></div>
             <p v-if="m.enmascarado" class="meta">{{ t.enmascarado }}</p>
             <div v-if="m.rutas?.length" class="acciones">
               <button v-for="r in m.rutas" :key="r" type="button" class="ir" @click="irA(r)">
@@ -751,7 +784,7 @@ const html = (s: string): string => renderizarRespuestaLobo(s);
                 <li v-for="f in m.fuentes" :key="f.id">{{ f.capitulo }} › {{ f.titulo }}</li>
               </ul>
             </details>
-            <div class="pie-mensaje">
+            <div v-if="!m.enCurso" class="pie-mensaje">
               <p v-if="m.via" class="meta">
                 {{
                   m.via.local ? t.viaLocal(m.via.modelo ?? m.via.nombre) : t.viaNube(m.via.nombre)
@@ -761,7 +794,6 @@ const html = (s: string): string => renderizarRespuestaLobo(s);
             </div>
           </template>
         </article>
-        <p v-if="lobo.cargando" class="pensando" role="status">{{ t.pensando }}</p>
       </div>
 
       <div class="donde">
@@ -1030,6 +1062,26 @@ const html = (s: string): string => renderizarRespuestaLobo(s);
   margin: 0;
   font-size: var(--wc-texto-md);
 }
+.nueva {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--wc-radio-sm);
+  cursor: pointer;
+}
+.nueva:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.nueva:not(:disabled):hover,
+.cerrar:hover {
+  background: rgba(128, 128, 128, 0.16);
+}
 .cerrar {
   border: 0;
   background: transparent;
@@ -1097,6 +1149,23 @@ const html = (s: string): string => renderizarRespuestaLobo(s);
 .pensando {
   margin: 0;
   font-size: var(--wc-texto-xs);
+  opacity: 0.8;
+}
+/* Mientras llega la respuesta: un cursor fino y suave al final del último párrafo. */
+.respuesta.escribiendo > :deep(:last-child)::after {
+  content: '';
+  display: inline-block;
+  width: 2px;
+  height: 1em;
+  margin-left: var(--wc-esp-1);
+  vertical-align: text-bottom;
+  background: var(--acento);
+  animation: lobo-cursor 1s steps(2, start) infinite;
+}
+@keyframes lobo-cursor {
+  to {
+    visibility: hidden;
+  }
 }
 .donde {
   display: flex;
@@ -1264,6 +1333,9 @@ const html = (s: string): string => renderizarRespuestaLobo(s);
   .lobito.pensando {
     animation: none;
     transition: none;
+  }
+  .respuesta.escribiendo > :deep(:last-child)::after {
+    animation: none;
   }
   .lobito:hover {
     transform: none;

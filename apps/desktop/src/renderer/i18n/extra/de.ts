@@ -5729,7 +5729,7 @@ export const deExtra: TextosParciales = {
       gracias: 'Gern geschehen! Wenn Sie noch etwas zu WolfCore Dev brauchen, bin ich da.',
       despedida: 'Bis bald! Wenn Sie mich brauchen, öffnen Sie mich über das Wolfssymbol.',
       ayuda:
-        'Ich bin Zen-Pas und arbeite nur lesend: Ich sehe in das Handbuch und den Status der App, um Ihnen zu erklären, wie etwas geht, was ein Fehler oder eine Warnung bedeutet und welche Verbesserung sinnvoll ist. Ich ändere nichts von selbst und kann über andere Themen nicht sprechen.',
+        'Ich bin Zen-Pas, der Assistent von WolfCore Dev. Sie können mit mir über alles sprechen: die App, Programmierung oder jede andere Frage. Ich habe keine Werkzeuge: Ich ändere oder starte nichts selbst, ich erkläre nur, wie es geht.',
       sinModelo:
         'Zum Antworten brauche ich ein KI-Modell, und derzeit ist keines verfügbar. Option 1 (lokal und privat): Starten Sie Ollama unter Dienste und installieren Sie ein Modell unter KI › Lokale Modelle (zum Beispiel llama3.2). Option 2: Wählen Sie unten in der Auswahl einen Cloud-Anbieter.',
     },
@@ -5742,13 +5742,14 @@ export const deExtra: TextosParciales = {
       'Nur Lesen: Zen-Pas sieht das Handbuch und den Status der App an, ändert oder startet aber nichts.',
     conversacion: 'Unterhaltung mit Zen-Pas',
     vacio:
-      'Fragen Sie mich zu WolfCore Dev: Dienste, Projekte, Datenbanken, Tunnel, KI … Hat es nichts mit der App zu tun, antworte ich nicht.',
+      'Fragen Sie mich, was Sie möchten: wie WolfCore Dev funktioniert, was ein Fehler bedeutet, eine Programmierfrage oder etwas ganz anderes.',
     rechazo: 'Ich kann nur bei WolfCore Dev helfen. Stellen Sie eine Frage zur App.',
     irA: (pantalla: string) => `Zu ${pantalla}`,
     fuentes: 'Quellen im Handbuch',
     viaLocal: (modelo: string) => `${modelo} hat auf diesem Computer geantwortet`,
     viaNube: (nombre: string) => `${nombre} hat geantwortet (die Frage hat den Computer verlassen)`,
-    pensando: 'Zen-Pas sucht im Handbuch …',
+    nuevaConversacion: 'Neue Unterhaltung',
+    pensando: 'Denke nach…',
     dondeSeProcesa: 'Wo es verarbeitet wird',
     local: 'Auf diesem Computer (Ollama)',
     saleDelEquipo: 'verlässt den Computer',

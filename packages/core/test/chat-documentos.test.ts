@@ -498,6 +498,7 @@ describe('Zen-Pas con documentos (P3b)', () => {
               ? { message: { content: responder } }
               : { choices: [{ message: { content: responder } }] },
           ),
+          { headers: { 'content-type': 'application/json' } },
         );
       },
     });

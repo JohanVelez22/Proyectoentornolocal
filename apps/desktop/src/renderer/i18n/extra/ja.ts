@@ -5538,7 +5538,7 @@ export const jaExtra: TextosParciales = {
       gracias: 'どういたしまして。WolfCore Dev について他にもご不明な点があれば、いつでもどうぞ。',
       despedida: 'またお会いしましょう。必要なときは、オオカミのアイコンから呼び出してください。',
       ayuda:
-        '私は Zen-Pas です。読み取り専用で動作し、マニュアルとアプリの状態を参照して、操作方法、エラーや警告の意味、適した改善案をご説明します。自分から何かを変更することはなく、他の話題にはお答えできません。',
+        'Zen-Pas です。WolfCore Dev のアシスタントです。アプリのこと、プログラミング、そのほかの疑問など、何でも話しかけてください。ツールは持っていないので、自分で何かを変更したり実行したりはせず、やり方を説明するだけです。',
       sinModelo:
         'ご回答するには AI モデルが必要ですが、現在利用できるものがありません。方法 1（ローカル・非公開）：「サービス」で Ollama を起動し、「AI › ローカルモデル」でモデル（例：llama3.2）をインストールしてください。方法 2：下の選択欄でクラウドのプロバイダーを選んでください。',
     },
@@ -5549,8 +5549,7 @@ export const jaExtra: TextosParciales = {
     soloLectura:
       '読み取り専用：Zen-Pas はマニュアルとアプリの状態を参照しますが、何も変更・実行しません。',
     conversacion: 'Zen-Pas との会話',
-    vacio:
-      'WolfCore Dev についてご質問ください（サービス、プロジェクト、データベース、トンネル、AI など）。アプリと関係のない質問にはお答えしません。',
+    vacio: 'WolfCore Dev の使い方、エラーの意味、プログラミングの質問など、何でも聞いてください。',
     rechazo:
       'お答えできるのは WolfCore Dev に関することだけです。アプリについて質問してみてください。',
     irA: (pantalla: string) => `${pantalla} へ移動`,
@@ -5558,7 +5557,8 @@ export const jaExtra: TextosParciales = {
     viaLocal: (modelo: string) => `${modelo} がこのコンピューターで回答しました`,
     viaNube: (nombre: string) =>
       `${nombre} が回答しました（質問はコンピューターの外に送信されました）`,
-    pensando: 'Zen-Pas がマニュアルを検索しています…',
+    nuevaConversacion: '新しい会話',
+    pensando: '考え中…',
     dondeSeProcesa: '処理される場所',
     local: 'このコンピューター（Ollama）',
     saleDelEquipo: 'コンピューターの外に送信',

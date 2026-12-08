@@ -5509,7 +5509,7 @@ export const idExtra: TextosParciales = {
       gracias: 'Sama-sama! Jika Anda butuh hal lain tentang WolfCore Dev, saya siap membantu.',
       despedida: 'Sampai jumpa! Saat Anda membutuhkan saya, buka saya lewat ikon serigala.',
       ayuda:
-        'Saya Zen-Pas dan hanya bekerja dalam mode baca: saya melihat manual dan status aplikasi untuk menjelaskan cara melakukan sesuatu, arti sebuah galat atau peringatan, dan perbaikan yang cocok untuk Anda. Saya tidak mengubah apa pun sendiri dan tidak dapat membahas topik lain.',
+        'Saya Zen-Pas, asisten WolfCore Dev. Anda bisa mengobrol dengan saya tentang apa saja: aplikasi, pemrograman, atau pertanyaan apa pun. Saya tidak punya alat: saya tidak mengubah atau menjalankan apa pun sendiri, hanya menjelaskan caranya.',
       sinModelo:
         'Untuk menjawab, saya memerlukan model AI dan saat ini belum ada yang tersedia. Opsi 1 (lokal dan privat): aktifkan Ollama di Layanan lalu pasang model di AI › Model lokal (misalnya llama3.2). Opsi 2: pilih penyedia cloud pada pemilih di bawah.',
     },
@@ -5521,14 +5521,15 @@ export const idExtra: TextosParciales = {
       'Hanya-baca: Zen-Pas melihat manual dan status aplikasi, tetapi tidak mengubah atau menjalankan apa pun.',
     conversacion: 'Percakapan dengan Zen-Pas',
     vacio:
-      'Tanyakan tentang WolfCore Dev: layanan, proyek, basis data, terowongan, AI… Jika tidak berkaitan dengan aplikasi, saya tidak akan menjawab.',
+      'Tanyakan apa saja: cara memakai WolfCore Dev, arti sebuah galat, pertanyaan pemrograman, atau hal lain.',
     rechazo:
       'Saya hanya dapat membantu soal WolfCore Dev. Coba ajukan pertanyaan tentang aplikasi.',
     irA: (pantalla: string) => `Buka ${pantalla}`,
     fuentes: 'Sumber dari manual',
     viaLocal: (modelo: string) => `${modelo} menjawab di komputer ini`,
     viaNube: (nombre: string) => `${nombre} menjawab (pertanyaan keluar dari komputer)`,
-    pensando: 'Zen-Pas sedang mencari di manual…',
+    nuevaConversacion: 'Percakapan baru',
+    pensando: 'Sedang berpikir…',
     dondeSeProcesa: 'Tempat pemrosesan',
     local: 'Di komputer ini (Ollama)',
     saleDelEquipo: 'keluar dari komputer',

@@ -10607,7 +10607,7 @@ export const en: Textos = {
       gracias: "My pleasure! If you need anything else about WolfCore Dev, I'm here.",
       despedida: 'See you soon! When you need me, open me from the wolf icon.',
       ayuda:
-        "I'm Zen-Pas and I work in read-only mode: I look at the manual and the app's status to explain how to do something, what an error or warning means and which improvement suits you. I never change anything on my own, and I can't talk about other topics.",
+        "I'm Zen-Pas, the WolfCore Dev assistant. You can talk to me about anything: the app, programming or any question you have. I have no tools: I don't change or run anything on my own, I just explain how to do it.",
       sinModelo:
         'To answer I need an AI model, and none is available right now. Option 1 (local and private): turn on Ollama in Services and install a model in AI › Local models (for example, llama3.2). Option 2: choose a cloud provider in the selector below.',
     },
@@ -10619,13 +10619,14 @@ export const en: Textos = {
       'Read-only: Zen-Pas looks at the manual and the app status, but never changes or runs anything.',
     conversacion: 'Conversation with Zen-Pas',
     vacio:
-      'Ask me about WolfCore Dev: services, projects, databases, tunnels, AI… If it has nothing to do with the app, I will not answer.',
+      'Ask me anything: how to use WolfCore Dev, what an error means, a programming question or anything else.',
     rechazo: 'I can only help with WolfCore Dev. Try a question about the app.',
     irA: (pantalla: string) => `Go to ${pantalla}`,
     fuentes: 'Manual sources',
     viaLocal: (modelo: string) => `${modelo} answered on this computer`,
     viaNube: (nombre: string) => `${nombre} answered (your question left this computer)`,
-    pensando: 'Zen-Pas is searching the manual…',
+    nuevaConversacion: 'New conversation',
+    pensando: 'Thinking…',
     dondeSeProcesa: 'Where it is processed',
     local: 'On this computer (Ollama)',
     saleDelEquipo: 'leaves this computer',

@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { comprobarPregunta, delimitar, filtrarRespuesta, RUTAS_LOBO } from '../src/lobo/seguridad';
+import {
+  comprobarPregunta,
+  delimitar,
+  filtrarRespuesta,
+  MAX_RESPUESTA,
+  RUTAS_LOBO,
+} from '../src/lobo/seguridad';
 
 const codigo = (f: () => unknown): string | undefined => {
   try {
@@ -104,7 +110,7 @@ describe('filtro de la respuesta (F10)', () => {
 
   it('acota el largo y quita controles', () => {
     const r = filtrarRespuesta(`a\u0000b${'x '.repeat(5000)}`, {});
-    expect(r.texto.length).toBeLessThanOrEqual(4000);
+    expect(r.texto.length).toBeLessThanOrEqual(MAX_RESPUESTA);
     expect(r.texto).not.toContain('\u0000');
   });
 

@@ -3083,6 +3083,62 @@ export interface PeticionLoboIpc {
   /** P3b: ids de documentos ya extraídos (el texto lo pone el proceso principal). */
   documentos?: string[];
   confirmadoDocumentos?: boolean;
+  /** Turnos anteriores de la conversación (el núcleo los vuelve a acotar y limpiar). */
+  historial?: { rol: 'usuario' | 'asistente'; texto: string }[];
+}
+
+/** Historial de Zen-Pas: pocos turnos, cortos (el núcleo los acota otra vez a ≈4.000 caracteres). */
+const MAX_TURNOS_LOBO_IPC = 24;
+const MAX_TURNO_LOBO_IPC = 8000;
+
+function historialLoboIpc(v: unknown): NonNullable<PeticionLoboIpc['historial']> {
+  if (v === undefined) return [];
+  if (!Array.isArray(v) || v.length > MAX_TURNOS_LOBO_IPC) throw argumentoLobo('historial');
+  return v.map((x: unknown) => {
+    let t: Record<string, unknown>;
+    try {
+      t = objetoPlano<Record<string, unknown>>(x, 'historial');
+    } catch {
+      throw argumentoLobo('historial');
+    }
+    for (const k of Object.keys(t))
+      if (k !== 'rol' && k !== 'texto') throw argumentoLobo('historial');
+    const rol = t['rol'];
+    const texto = t['texto'];
+    if (
+      (rol !== 'usuario' && rol !== 'asistente') ||
+      typeof texto !== 'string' ||
+      texto.length > MAX_TURNO_LOBO_IPC
+    ) {
+      throw argumentoLobo('historial');
+    }
+    return { rol, texto };
+  });
+}
+
+/** `{modeloLocal?}` de `lobo.calentar`: solo un motor y un nombre con forma de modelo. */
+export function calentarLobo(
+  v: unknown,
+): { motor: 'ollama' | 'lmstudio'; modelo: string } | undefined {
+  if (v === undefined || v === null) return undefined;
+  let m: Record<string, unknown>;
+  try {
+    m = objetoPlano<Record<string, unknown>>(v, 'modeloLocal');
+  } catch {
+    throw argumentoLobo('modeloLocal');
+  }
+  for (const k of Object.keys(m))
+    if (k !== 'motor' && k !== 'modelo') throw argumentoLobo('modeloLocal');
+  const motor = m['motor'];
+  const modelo = m['modelo'];
+  if (
+    (motor !== 'ollama' && motor !== 'lmstudio') ||
+    typeof modelo !== 'string' ||
+    !/^[A-Za-z0-9][A-Za-z0-9._:/-]{0,127}$/.test(modelo)
+  ) {
+    throw argumentoLobo('modeloLocal');
+  }
+  return { motor, modelo };
 }
 
 /** `{id, pregunta, proveedorId, confirmadoNube?, idioma}` de `lobo.preguntar`: claves cerradas. */
@@ -3103,6 +3159,7 @@ export function peticionLobo(v: unknown): PeticionLoboIpc {
     'imagenes',
     'documentos',
     'confirmadoDocumentos',
+    'historial',
   ];
   for (const k of Object.keys(o)) if (!permitidas.includes(k)) throw argumentoLobo('peticion');
   const id = idPeticionLobo(o['id']);
@@ -3149,12 +3206,14 @@ export function peticionLobo(v: unknown): PeticionLoboIpc {
   if (confDocs !== undefined && typeof confDocs !== 'boolean') {
     throw argumentoLobo('confirmadoDocumentos');
   }
+  const historial = historialLoboIpc(o['historial']);
   return {
     id,
     pregunta,
     proveedorId: prov,
     confirmadoNube: nube === true,
     idioma,
+    ...(historial.length > 0 ? { historial } : {}),
     ...(modeloLocal ? { modeloLocal } : {}),
     ...(imagenes.length > 0 ? { imagenes } : {}),
     ...(documentos.length > 0 ? { documentos } : {}),

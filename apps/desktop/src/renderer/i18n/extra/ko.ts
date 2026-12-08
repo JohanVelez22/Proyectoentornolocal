@@ -5395,7 +5395,7 @@ export const koExtra: TextosParciales = {
       gracias: '별말씀을요! WolfCore Dev에 대해 더 필요하신 것이 있으면 언제든지 말씀해 주십시오.',
       despedida: '또 뵙겠습니다! 필요하실 때 늑대 아이콘으로 불러 주십시오.',
       ayuda:
-        '저는 Zen-Pas이며 읽기 전용으로만 작동합니다. 설명서와 앱 상태를 살펴 사용 방법, 오류나 경고의 의미, 알맞은 개선 사항을 알려 드립니다. 스스로 아무것도 변경하지 않으며 다른 주제는 답할 수 없습니다.',
+        '저는 WolfCore Dev의 도우미 Zen-Pas입니다. 앱, 프로그래밍, 그 밖의 어떤 질문이든 편하게 이야기해 주세요. 저는 도구가 없어서 직접 무언가를 바꾸거나 실행하지 않고, 방법만 설명해 드립니다.',
       sinModelo:
         '답변하려면 AI 모델이 필요한데 지금은 사용할 수 있는 모델이 없습니다. 방법 1(로컬, 비공개): 서비스에서 Ollama를 켜고 AI › 로컬 모델에서 모델(예: llama3.2)을 설치하십시오. 방법 2: 아래 선택 상자에서 클라우드 공급자를 선택하십시오.',
     },
@@ -5406,14 +5406,14 @@ export const koExtra: TextosParciales = {
     soloLectura:
       '읽기 전용: Zen-Pas는 설명서와 앱 상태를 참고할 뿐 아무것도 변경하거나 실행하지 않습니다.',
     conversacion: 'Zen-Pas와의 대화',
-    vacio:
-      'WolfCore Dev에 대해 물어보세요: 서비스, 프로젝트, 데이터베이스, 터널, AI… 앱과 관련 없는 질문에는 답하지 않습니다.',
+    vacio: 'WolfCore Dev 사용법, 오류의 의미, 프로그래밍 질문 등 무엇이든 물어보세요.',
     rechazo: 'WolfCore Dev에 관한 것만 도와드릴 수 있습니다. 앱에 관해 질문해 보세요.',
     irA: (pantalla: string) => `${pantalla}(으)로 이동`,
     fuentes: '설명서 출처',
     viaLocal: (modelo: string) => `${modelo}이(가) 이 컴퓨터에서 답했습니다`,
     viaNube: (nombre: string) => `${nombre}이(가) 답했습니다(질문이 컴퓨터 밖으로 전송되었습니다)`,
-    pensando: 'Zen-Pas가 설명서를 찾는 중…',
+    nuevaConversacion: '새 대화',
+    pensando: '생각 중…',
     dondeSeProcesa: '처리되는 위치',
     local: '이 컴퓨터(Ollama)',
     saleDelEquipo: '컴퓨터 밖으로 전송됨',

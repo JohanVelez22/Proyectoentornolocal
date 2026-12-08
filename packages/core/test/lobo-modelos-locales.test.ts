@@ -47,6 +47,7 @@ function doble(): Doble {
       if (u.pathname === '/v1/chat/completions') {
         return new Response(
           JSON.stringify({ choices: [{ message: { content: 'Pulse Nueva base.' } }] }),
+          { headers: { 'content-type': 'application/json' } },
         );
       }
       throw new Error(`ECONNREFUSED ${url}`);

@@ -134,6 +134,7 @@ import {
   idSitioIa,
   archivoReglasIa,
   confirmacionComboProbarIa,
+  calentarLobo,
   idPeticionLobo,
   confirmadoChat,
   confirmadoUsoIa,
@@ -2133,7 +2134,7 @@ const TABLA: Record<RutaIpc, Manejador> = {
   },
   // ---- Lobo (F10): solo lectura. La clave del proveedor sale del almacén, nunca de la ventana ----
   'lobo.estado': (_n, s) => s.lobo().estado(),
-  'lobo.preguntar': async (_n, s, peticion) => {
+  'lobo.preguntar': async (n, s, peticion) => {
     const p = peticionLobo(peticion);
     if (s.peticionesLobo.has(p.id)) {
       throw new ErrorWolf('lobo.argumento_invalido', 'Argumento no válido: id', { campo: 'id' });
@@ -2157,12 +2158,32 @@ const TABLA: Record<RutaIpc, Manejador> = {
         // P3b: el texto de los documentos sale del almacén en memoria del Chat, nunca de la ventana.
         ...(p.documentos ? { documentos: s.chat().documentos?.tomar(p.documentos) ?? [] } : {}),
         ...(p.confirmadoDocumentos ? { confirmadoDocumentos: true } : {}),
+        ...(p.historial ? { historial: p.historial } : {}),
       };
-      if (p.proveedorId === null) return await s.lobo().preguntar(pet, null, ctl.signal);
-      return await conClaveIa(s, p.proveedorId, (k) => s.lobo().preguntar(pet, k, ctl.signal));
+      // La respuesta llega por trozos (ya filtrados en el núcleo) en `lobo:flujo`, con el id de la
+      // pregunta; la clave se vuelve a quitar aquí por si acaso, como en el Chat.
+      const flujo = (k: string | null) => ({
+        alTexto: (texto: string) => {
+          if (ctl.signal.aborted) return;
+          n.eventos.emit('lobo:flujo', {
+            peticion: p.id,
+            texto: k && !esClaveCorta(k) ? quitarClave(texto, k) : texto,
+          });
+        },
+      });
+      if (p.proveedorId === null) {
+        return await s.lobo().preguntar(pet, null, ctl.signal, flujo(null));
+      }
+      return await conClaveIa(s, p.proveedorId, (k) =>
+        s.lobo().preguntar(pet, k, ctl.signal, flujo(k)),
+      );
     } finally {
       s.peticionesLobo.delete(p.id);
     }
+  },
+  // Al abrir el panel con un modelo local de Ollama: se carga en memoria (sin texto, a 127.0.0.1).
+  'lobo.calentar': async (_n, s, modeloLocal) => {
+    await s.lobo().calentar(calentarLobo(modeloLocal));
   },
   'lobo.cancelar': (_n, s, id) => {
     s.peticionesLobo.get(idPeticionLobo(id))?.abort();

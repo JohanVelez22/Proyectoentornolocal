@@ -624,6 +624,9 @@ export function clienteIaOllama(ctx: ContextoCliente): ClienteIa {
             num_predict: ctx.maxTokens(o),
             ...(o?.contextoTokens ? { num_ctx: o.contextoTokens } : {}),
           },
+          ...(o?.keepAlive && /^\d{1,4}[smh]$/.test(o.keepAlive)
+            ? { keep_alive: o.keepAlive }
+            : {}),
         },
         clave: k,
         ...(o?.senal ? { senal: o.senal } : {}),

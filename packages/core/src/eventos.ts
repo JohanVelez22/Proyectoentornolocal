@@ -141,6 +141,8 @@ export type EventosNucleo = {
   'aviso:nuevo': Aviso;
   /** Chat libre (G3c): el comienzo, el modelo que responde y cada trozo de texto de una respuesta. */
   'chat:flujo': EventoChat;
+  /** Zen-Pas: lo recibido hasta ahora de una respuesta (ya filtrado), con el id de su pregunta. */
+  'lobo:flujo': { peticion: string; texto: string };
   /** Telegram (G3t): cambió la conexión, el chat, los pendientes o las preferencias (sin el token). */
   'telegram:estado': EstadoTelegram;
   /** Copias de seguridad (G3d): estado sin secretos (última, próxima, en curso). */

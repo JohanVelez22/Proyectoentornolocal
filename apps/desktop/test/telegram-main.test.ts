@@ -80,7 +80,10 @@ function montar(proveedores: unknown[] = [], enviarCorreo?: typeof enviarCorreoR
       const cuerpo = url.includes('11434')
         ? { message: { content: proveedor.texto } }
         : { choices: [{ message: { content: proveedor.texto } }] };
-      return new Response(JSON.stringify(cuerpo), { status: 200 });
+      return new Response(JSON.stringify(cuerpo), {
+        status: 200,
+        headers: { 'content-type': 'application/json' },
+      });
     },
   };
   const servicios = { iniciados: [] as string[], detenidos: [] as string[] };
