@@ -210,7 +210,7 @@ async function quitarToken(): Promise<void> {
           <NButton
             v-if="sinGh"
             size="small"
-            type="primary"
+            type="success"
             :loading="ocupado('instalarGh')"
             data-testid="instalar-gh"
             @click="pedirInstalarGh"

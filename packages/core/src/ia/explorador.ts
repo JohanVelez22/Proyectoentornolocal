@@ -1,6 +1,6 @@
 import type { CapacidadModelo } from '../equipo/etiquetasModelo';
 import { clasificarModelo, type MotivoCompat } from '../equipo/modelosIa';
-import type { InfoEquipo } from '../equipo/tipos';
+import type { InfoEquipo, TipoDisco } from '../equipo/tipos';
 import type { EntradaCatalogo } from './catalogoOllama';
 import { memoriaRecomendadaBytes, type CategoriaSugerencia } from './sugerenciasOllama';
 
@@ -59,12 +59,17 @@ export interface ResumenEquipoExplorador {
   gpu: { nombre: string; vramBytes: number | null; integrada: boolean } | null;
   /** Espacio libre de la unidad donde se guardan los modelos. */
   libreBytes: number | null;
+  /** Procesador: modelo y núcleos/hilos (null = no se pudo leer). */
+  cpu: { modelo: string | null; nucleos: number | null; hilos: number | null };
+  /** Unidad de la carpeta de modelos y su tipo (`nvme`, `ssd`, `hdd`; null = no se sabe). */
+  disco: { unidad: string; tipo: TipoDisco | null } | null;
 }
 
 /** La GPU que más pesa para los modelos: la dedicada con más VRAM; si no, la primera. */
 export function resumenEquipo(
   equipo: InfoEquipo,
   libreBytes: number | null,
+  carpetaModelos: string | null = null,
 ): ResumenEquipoExplorador {
   const dedicadas = equipo.gpus
     .filter((g) => g.integrada !== true)
@@ -74,7 +79,20 @@ export function resumenEquipo(
     ramBytes: equipo.ram.totalBytes,
     gpu: g ? { nombre: g.nombre, vramBytes: g.vramBytes, integrada: g.integrada === true } : null,
     libreBytes,
+    cpu: { ...equipo.cpu },
+    disco: discoDeCarpeta(equipo, carpetaModelos),
   };
+}
+
+/** La unidad (`C:`) de una ruta de Windows y su tipo según el equipo; null si no se puede decir. */
+function discoDeCarpeta(
+  equipo: InfoEquipo,
+  carpeta: string | null,
+): ResumenEquipoExplorador['disco'] {
+  const m = carpeta ? /^([A-Za-z]):/.exec(carpeta) : null;
+  if (!m) return null;
+  const unidad = `${m[1]!.toUpperCase()}:`;
+  return { unidad, tipo: equipo.discos.find((d) => d.unidad === unidad)?.tipo ?? null };
 }
 
 /** Veredicto de un peso de descarga en este equipo (con el disco libre, si se sabe). */

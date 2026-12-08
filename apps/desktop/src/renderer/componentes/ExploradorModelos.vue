@@ -1,5 +1,11 @@
 <script setup lang="ts">
-import { Refresh } from '@vicons/ionicons5';
+import {
+  AlbumsOutline,
+  HardwareChipOutline,
+  Refresh,
+  ServerOutline,
+  TvOutline,
+} from '@vicons/ionicons5';
 import { NAlert, NButton, NIcon, NInput, NSpin, useMessage } from 'naive-ui';
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import type {
@@ -21,7 +27,7 @@ import {
   type FiltroExplorador,
   type OrdenExplorador,
 } from '../utilidades/explorador';
-import { rellenar } from '../utilidades/equipo';
+import { etiquetaTipoDisco, rellenar } from '../utilidades/equipo';
 import { conRetardo } from '../utilidades/modelosOllama';
 import Desplegable from './Desplegable.vue';
 import TarjetaModelo from './TarjetaModelo.vue';
@@ -233,13 +239,33 @@ const tarjetasRecomendadas = computed(() =>
 );
 
 // ---- Franja del equipo ----
-const valorGpu = computed(() => {
+/** Nombre de la GPU; la VRAM (o «integrada») va en la línea de abajo. */
+const valorGpu = computed(() => equipo.value?.gpu?.nombre ?? te.sinGpu);
+const detalleGpu = computed(() => {
   const g = equipo.value?.gpu;
-  if (!g) return te.sinGpu;
-  return g.vramBytes
-    ? `${g.nombre} · ${rellenar(te.vram, { v: formatearTamano(g.vramBytes) })}`
-    : g.nombre;
+  if (!g) return '';
+  return g.vramBytes ? rellenar(te.vram, { v: formatearTamano(g.vramBytes) }) : '';
 });
+const valorCpu = computed(() => equipo.value?.cpu?.modelo ?? sinDatoCpu);
+const detalleCpu = computed(() => {
+  const c = equipo.value?.cpu;
+  if (!c?.nucleos || !c.hilos) return '';
+  return rellenar(te.nucleosHilos, { n: String(c.nucleos), h: String(c.hilos) });
+});
+const valorDisco = computed(() => {
+  const d = equipo.value?.disco;
+  const tipo = d ? etiquetaTipoDisco(d.tipo, te) : null;
+  return (
+    [d?.unidad, tipo].filter((x): x is string => !!x).join(' · ') || textos.inicioExtra.sinDato
+  );
+});
+const detalleDisco = computed(() => {
+  const l = equipo.value?.libreBytes;
+  return l === null || l === undefined
+    ? textos.inicioExtra.sinDato
+    : rellenar(t.discoLibre, { libre: formatearTamano(l) });
+});
+const sinDatoCpu = textos.inicioExtra.sinDato;
 const sinDato = textos.inicioExtra.sinDato;
 
 // ---- Catálogo (Ollama) ----
@@ -279,25 +305,44 @@ async function actualizarCatalogo(): Promise<void> {
   <div class="explorador" data-testid="explorador" :aria-busy="cargando">
     <!-- Su equipo -->
     <section v-if="equipo" class="equipo" data-testid="explorador-equipo" :aria-label="t.equipo">
-      <strong class="equipo-titulo">{{ t.equipo }}</strong>
-      <dl class="equipo-datos">
-        <div>
-          <dt>{{ te.ram }}</dt>
-          <dd data-testid="equipo-ram">
-            {{ equipo.ramBytes ? formatearTamano(equipo.ramBytes) : sinDato }}
-          </dd>
-        </div>
-        <div>
-          <dt>{{ te.gpu }}</dt>
-          <dd data-testid="equipo-gpu">{{ valorGpu }}</dd>
-        </div>
-        <div>
-          <dt>{{ t.libre }}</dt>
-          <dd data-testid="equipo-libre">
-            {{ equipo.libreBytes === null ? sinDato : formatearTamano(equipo.libreBytes) }}
-          </dd>
-        </div>
-      </dl>
+      <h3 class="equipo-titulo">{{ t.equipo }}</h3>
+      <ul class="equipo-fichas">
+        <li class="ficha wc-tarjeta-tema wc-tarjeta-tema--fija">
+          <span class="ficha-icono" aria-hidden="true"
+            ><NIcon :component="HardwareChipOutline"
+          /></span>
+          <div class="ficha-texto">
+            <span class="ficha-etiqueta">{{ te.cpu }}</span>
+            <strong class="ficha-valor" data-testid="equipo-cpu">{{ valorCpu }}</strong>
+            <span v-if="detalleCpu" class="ficha-detalle">{{ detalleCpu }}</span>
+          </div>
+        </li>
+        <li class="ficha wc-tarjeta-tema wc-tarjeta-tema--fija">
+          <span class="ficha-icono" aria-hidden="true"><NIcon :component="AlbumsOutline" /></span>
+          <div class="ficha-texto">
+            <span class="ficha-etiqueta">{{ te.ram }}</span>
+            <strong class="ficha-valor" data-testid="equipo-ram">
+              {{ equipo.ramBytes ? formatearTamano(equipo.ramBytes) : sinDato }}
+            </strong>
+          </div>
+        </li>
+        <li class="ficha wc-tarjeta-tema wc-tarjeta-tema--fija">
+          <span class="ficha-icono" aria-hidden="true"><NIcon :component="TvOutline" /></span>
+          <div class="ficha-texto">
+            <span class="ficha-etiqueta">{{ te.gpu }}</span>
+            <strong class="ficha-valor" data-testid="equipo-gpu">{{ valorGpu }}</strong>
+            <span v-if="detalleGpu" class="ficha-detalle">{{ detalleGpu }}</span>
+          </div>
+        </li>
+        <li class="ficha wc-tarjeta-tema wc-tarjeta-tema--fija">
+          <span class="ficha-icono" aria-hidden="true"><NIcon :component="ServerOutline" /></span>
+          <div class="ficha-texto">
+            <span class="ficha-etiqueta">{{ t.discoModelos }}</span>
+            <strong class="ficha-valor" data-testid="equipo-disco">{{ valorDisco }}</strong>
+            <span class="ficha-detalle" data-testid="equipo-libre">{{ detalleDisco }}</span>
+          </div>
+        </li>
+      </ul>
     </section>
 
     <!-- Qué significa cada etiqueta -->
@@ -495,37 +540,60 @@ h3 {
 }
 .equipo {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--wc-esp-2) var(--wc-esp-6);
-  padding: var(--wc-esp-3) var(--wc-esp-4);
-  border: 1px solid var(--wc-borde-suave);
-  border-radius: var(--wc-radio-md);
-  background: var(--wc-superficie-hundida);
+  flex-direction: column;
+  gap: var(--wc-esp-2);
 }
 .equipo-titulo {
+  margin: 0;
   font-size: var(--wc-texto-md);
 }
-.equipo-datos {
+/* Fichas del equipo: mismas tarjetas con tema que Rendimiento y Servicios, en una fila que se
+   reparte y baja de línea sin cortar el texto. */
+.equipo-fichas {
   display: grid;
-  flex: 1;
-  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-  gap: var(--wc-esp-2) var(--wc-esp-6);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+  gap: var(--wc-esp-3);
   margin: 0;
+  padding: 0;
+  list-style: none;
 }
-.equipo-datos div {
+.ficha {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--wc-esp-3);
+  padding: var(--wc-esp-3) var(--wc-esp-4);
+}
+.ficha-icono {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--wc-radio-md);
+  background: rgba(var(--acento-rgb), 0.14);
+  color: var(--texto-enlace);
+  font-size: 20px;
+}
+.ficha-texto {
   display: flex;
   flex-direction: column;
   min-width: 0;
+  gap: 2px;
 }
-.equipo-datos dt {
+.ficha-etiqueta {
   color: var(--wc-texto-secundario);
   font-size: var(--wc-texto-xs);
 }
-.equipo-datos dd {
-  margin: 0;
-  font-weight: 600;
+.ficha-valor {
+  font-size: var(--wc-texto-md);
+  font-weight: 650;
+  line-height: var(--wc-interlineado-compacto);
   overflow-wrap: anywhere;
+}
+.ficha-detalle {
+  color: var(--wc-texto-secundario);
+  font-size: var(--wc-texto-xs);
 }
 .ayuda-etiquetas {
   font-size: var(--wc-texto-sm);

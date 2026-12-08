@@ -296,7 +296,9 @@ function cerrar(): void {
 
     <div v-if="sesion.grabacionPendiente && !resultado.visible" class="herr-fila pendiente">
       <span>{{ sesion.grabacionLlena ? t.grabacionLlena : t.grabacionPendiente }}</span>
-      <NButton size="small" secondary @click="detenerGrabacion">{{ t.guardarCast }}</NButton>
+      <NButton type="success" size="small" secondary @click="detenerGrabacion">{{
+        t.guardarCast
+      }}</NButton>
     </div>
 
     <div v-if="busqueda.visible" class="herr-fila">

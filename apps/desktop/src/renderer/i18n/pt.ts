@@ -2092,6 +2092,8 @@ export const pt: Textos = {
       avisoTexto:
         'O FTP envia usuários, senhas e arquivos sem criptografia. Qualquer computador da sua rede poderá tentar se conectar. Use-o somente em uma rede de confiança.',
       avisoConfirmar: 'Permitir',
+      mostrarMas: 'Mostrar mais',
+      mostrarMenos: 'Mostrar menos',
       redLocalActivada: 'O FTP aceita conexões da rede local',
       redLocalDesactivada: 'O FTP só aceita conexões deste computador',
       compartir: {
@@ -6621,6 +6623,7 @@ export const pt: Textos = {
         vram: '{v} de VRAM',
         discoDetalle: '{libre} livres de {total}',
         ssd: 'SSD',
+        nvme: 'SSD NVMe',
         hdd: 'HDD',
         resumenTitulo: 'Resumo do computador · WolfCore Dev {v}',
         resumenTituloSinVersion: 'Resumo do computador · WolfCore Dev',
@@ -12058,6 +12061,8 @@ export const pt: Textos = {
     explorador: {
       equipo: 'Seu computador',
       libre: 'Livre para modelos',
+      discoModelos: 'Disco dos modelos',
+      discoLibre: '{libre} livres',
       queSignifica: 'O que significa cada etiqueta',
       significados: {
         conversar:

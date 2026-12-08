@@ -1408,6 +1408,8 @@ export const nl: TextosParciales = {
       avisoTexto:
         'FTP verzendt gebruikersnamen, wachtwoorden en bestanden onversleuteld. Elke computer in uw netwerk kan proberen verbinding te maken. Gebruik dit alleen in een vertrouwd netwerk.',
       avisoConfirmar: 'Toestaan',
+      mostrarMas: 'Meer tonen',
+      mostrarMenos: 'Minder tonen',
       redLocalActivada: 'FTP accepteert verbindingen vanuit het lokale netwerk',
       redLocalDesactivada: 'FTP accepteert alleen verbindingen vanaf deze computer',
     },

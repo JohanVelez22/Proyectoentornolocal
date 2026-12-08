@@ -100,6 +100,7 @@ const duracion = (ms: number | null): string =>
           {{ t.verEnRegistros }}
         </NButton>
         <NButton
+          type="success"
           size="small"
           secondary
           :disabled="ocupado || eventos.length === 0"

@@ -426,6 +426,7 @@ function quitarMotor(): void {
     <div class="herr-fila">
       <NButton
         v-if="motor && motor.instalado === null"
+        type="success"
         secondary
         :disabled="!motor.instalable"
         :loading="ocupado('motor')"

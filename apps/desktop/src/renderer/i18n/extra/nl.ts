@@ -2795,6 +2795,7 @@ export const nlExtra: TextosParciales = {
         vram: '{v} VRAM',
         discoDetalle: '{libre} vrij van {total}',
         ssd: 'SSD',
+        nvme: 'SSD NVMe',
         hdd: 'HDD',
         resumenTitulo: 'Computeroverzicht · WolfCore Dev {v}',
         resumenTituloSinVersion: 'Computeroverzicht · WolfCore Dev',
@@ -6692,6 +6693,8 @@ export const nlExtra: TextosParciales = {
     explorador: {
       equipo: 'Uw computer',
       libre: 'Vrij voor modellen',
+      discoModelos: 'Modellenschijf',
+      discoLibre: '{libre} vrij',
       queSignifica: 'Wat elk label betekent',
       significados: {
         conversar:

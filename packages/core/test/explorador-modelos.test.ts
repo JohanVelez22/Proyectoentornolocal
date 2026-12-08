@@ -67,8 +67,25 @@ describe('resumenEquipo', () => {
       ramBytes: 16 * GIB,
       gpu: { nombre: 'NVIDIA', vramBytes: 8 * GIB, integrada: false },
       libreBytes: 123,
+      cpu: { modelo: null, nucleos: null, hilos: null },
+      disco: null,
     });
     expect(resumenEquipo(equipoDesconocido(), null).gpu).toBeNull();
+  });
+  it('incluye el procesador y el tipo del disco de la carpeta de modelos', () => {
+    const e: InfoEquipo = {
+      ...equipo(16, 4),
+      cpu: { modelo: 'Ryzen 7', nucleos: 8, hilos: 16 },
+      discos: [
+        { unidad: 'C:', totalBytes: 1, libreBytes: 1, tipo: 'nvme' },
+        { unidad: 'D:', totalBytes: 1, libreBytes: 1, tipo: null },
+      ],
+    };
+    const r = resumenEquipo(e, 5, 'c:/Users/x/.ollama/models');
+    expect(r.cpu).toEqual({ modelo: 'Ryzen 7', nucleos: 8, hilos: 16 });
+    expect(r.disco).toEqual({ unidad: 'C:', tipo: 'nvme' });
+    expect(resumenEquipo(e, 5, 'D:/m').disco).toEqual({ unidad: 'D:', tipo: null });
+    expect(resumenEquipo(e, 5, '/home/x/models').disco).toBeNull();
   });
 });
 

@@ -407,7 +407,7 @@ function alCambiarVisible(v: boolean): void {
                 />
                 <small v-if="phpInstalados && !phpInstalados.length" class="ayuda">
                   {{ t.phpNinguno }}
-                  <NButton text type="primary" size="tiny" @click="irAInstalarPhp">
+                  <NButton text type="success" size="tiny" @click="irAInstalarPhp">
                     {{ t.phpInstalar }}
                   </NButton>
                 </small>
@@ -499,7 +499,7 @@ function alCambiarVisible(v: boolean): void {
               class="https-alerta"
             >
               <p class="https-alerta-texto">{{ th.sinAutoridadTexto }}</p>
-              <NButton size="small" type="primary" :loading="ocupado('ca')" @click="instalarCA">
+              <NButton size="small" type="success" :loading="ocupado('ca')" @click="instalarCA">
                 {{ th.instalar }}
               </NButton>
             </NAlert>

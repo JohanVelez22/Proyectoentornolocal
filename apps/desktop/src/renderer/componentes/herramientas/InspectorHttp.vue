@@ -419,7 +419,13 @@ const claseMetodo = (m: string): string => `metodo-${m.toLowerCase()}`;
           :disabled="!lista.length"
           @select="exportar"
         >
-          <NButton size="small" secondary :disabled="!lista.length" :loading="ocupado('exportar')">
+          <NButton
+            type="success"
+            size="small"
+            secondary
+            :disabled="!lista.length"
+            :loading="ocupado('exportar')"
+          >
             <template #icon
               ><NIcon><Download /></NIcon
             ></template>

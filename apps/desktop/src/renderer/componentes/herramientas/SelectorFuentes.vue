@@ -171,6 +171,7 @@ function pedirQuitar(id: string, nombre: string, verificada = true): void {
           </NButton>
           <NButton
             v-else-if="f.instalada === 'no'"
+            type="success"
             size="small"
             secondary
             :loading="ocupado('instalar')"

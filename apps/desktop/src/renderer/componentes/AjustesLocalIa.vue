@@ -71,6 +71,7 @@ async function cambiarAuto(v: boolean): Promise<void> {
           :data-testid="`ajustes-${id}-puerto`"
         />
         <NButton
+          type="success"
           size="small"
           secondary
           :disabled="puerto === null || puerto === guardado"

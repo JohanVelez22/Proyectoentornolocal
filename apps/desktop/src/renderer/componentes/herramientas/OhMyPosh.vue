@@ -156,6 +156,7 @@ function copiarComando(): void {
       <p class="herr-tenue">{{ t.fuenteGuia }}</p>
       <div class="herr-fila">
         <NButton
+          type="success"
           secondary
           :disabled="!listo || estado?.fuenteNerd === 'detectada'"
           :loading="ocupado('fuente')"
@@ -194,7 +195,7 @@ function copiarComando(): void {
         <NTag v-else size="small">{{ t.noInstalado }}</NTag>
         <NButton
           v-if="estado && !listo"
-          type="primary"
+          type="success"
           :loading="ocupado('instalar')"
           data-testid="omp-instalar"
           @click="instalar"

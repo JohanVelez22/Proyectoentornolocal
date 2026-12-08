@@ -551,6 +551,7 @@ async function aplicar(): Promise<void> {
               <NButton
                 v-for="g in p.gestores"
                 :key="g"
+                type="success"
                 size="small"
                 secondary
                 :loading="ocupado(`cmd-${p.id}`)"
@@ -710,6 +711,7 @@ async function aplicar(): Promise<void> {
               <NButton
                 v-for="g in p.gestores"
                 :key="g"
+                type="success"
                 size="small"
                 secondary
                 :data-testid="`piezas-instalar-${p.id}-${g}`"

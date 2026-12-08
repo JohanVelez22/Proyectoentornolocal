@@ -64,7 +64,7 @@ async function instalar(version: string, sinHuella: boolean): Promise<void> {
         <NButton
           v-if="alternativa"
           size="small"
-          type="primary"
+          type="success"
           :loading="ocupado('instalar')"
           @click="instalar(alternativa, false)"
         >

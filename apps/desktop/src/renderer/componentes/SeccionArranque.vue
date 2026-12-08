@@ -262,13 +262,17 @@ async function fijarEnBandeja(v: boolean): Promise<void> {
   text-transform: uppercase;
   color: var(--wc-texto-secundario);
 }
-/* Listas de interruptores en dos columnas; con poco sitio, una. */
+/* Listas de interruptores en columnas de ancho acotado (240–320 px) pegadas a la izquierda; con
+   poco sitio, una. El interruptor queda junto a su nombre aunque la ventana sea muy ancha. */
 .rejilla-opciones {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 320px));
+  justify-content: start;
   column-gap: var(--wc-esp-8);
 }
 .rejilla-opciones .fila-opcion {
+  grid-template-columns: minmax(0, 1fr) auto;
+  justify-content: stretch;
   padding: var(--wc-esp-2) 0;
   border-top: 0;
 }

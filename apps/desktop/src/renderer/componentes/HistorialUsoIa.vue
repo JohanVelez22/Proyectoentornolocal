@@ -183,6 +183,7 @@ function pedirBorrar(): void {
           {{ t.actualizar }}
         </NButton>
         <NButton
+          type="success"
           size="small"
           :loading="ocupado('exportar')"
           :disabled="!hayDatos && origen === 'todos'"

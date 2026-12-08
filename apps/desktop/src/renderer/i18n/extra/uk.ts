@@ -2724,6 +2724,7 @@ export const ukExtra: TextosParciales = {
         vram: '{v} відеопам’яті',
         discoDetalle: 'вільно {libre} із {total}',
         ssd: 'SSD',
+        nvme: 'SSD NVMe',
         hdd: 'HDD',
         resumenTitulo: 'Зведення про комп’ютер · WolfCore Dev {v}',
         resumenTituloSinVersion: 'Зведення про комп’ютер · WolfCore Dev',
@@ -6595,6 +6596,8 @@ export const ukExtra: TextosParciales = {
     explorador: {
       equipo: 'Ваш комп’ютер',
       libre: 'Вільно для моделей',
+      discoModelos: 'Диск моделей',
+      discoLibre: 'вільно {libre}',
       queSignifica: 'Що означає кожна мітка',
       significados: {
         conversar:

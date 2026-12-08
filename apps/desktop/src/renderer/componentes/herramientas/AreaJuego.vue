@@ -336,7 +336,7 @@ onBeforeUnmount(() => {
           <NButton size="small" secondary :disabled="ejecutando" @click="abrir">{{
             t.abrirArchivo
           }}</NButton>
-          <NButton size="small" secondary :disabled="ejecutando" @click="guardar">{{
+          <NButton type="success" size="small" secondary :disabled="ejecutando" @click="guardar">{{
             t.guardarArchivo
           }}</NButton>
         </div>

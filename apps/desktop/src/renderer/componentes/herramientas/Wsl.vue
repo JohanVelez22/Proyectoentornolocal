@@ -291,7 +291,7 @@ async function abrir(nombre: string): Promise<void> {
       </div>
       <div class="herr-fila">
         <NButton
-          type="primary"
+          type="success"
           :disabled="etapa === 'virtualizacion-apagada'"
           :loading="ocupado('instalar')"
           data-testid="wsl-instalar"
@@ -439,6 +439,7 @@ async function abrir(nombre: string): Promise<void> {
           {{ t.abrirCaracteristicas }}
         </NButton>
         <NButton
+          type="success"
           secondary
           :disabled="etapa === 'virtualizacion-apagada'"
           :loading="ocupado('instalar')"

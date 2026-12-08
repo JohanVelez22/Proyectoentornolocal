@@ -135,7 +135,7 @@ onBeforeUnmount(() => {
       <!-- El texto alternativo no repite la red ni la contraseña. -->
       <img :src="imagen" :alt="t.alt" width="240" height="240" />
       <p class="herr-tenue">{{ t.avisoPng }}</p>
-      <NButton type="primary" @click="descargar">
+      <NButton type="success" @click="descargar">
         <template #icon
           ><NIcon><Download /></NIcon
         ></template>

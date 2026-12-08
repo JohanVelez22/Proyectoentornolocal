@@ -418,6 +418,7 @@ const filasConexion = computed(() => [
         <header class="cabeza">
           <h2>{{ tn.nube.titulo }}</h2>
           <NButton
+            type="success"
             size="small"
             secondary
             class="empuja"
@@ -970,13 +971,19 @@ const filasConexion = computed(() => [
   margin: 4px 0;
   opacity: 0.75;
 }
-.modelos,
+/* La lista no es la rejilla: lo es cada fila. Columnas de ancho fijo para que nombre, veredicto,
+   tamaño, fecha y acciones queden alineados de una fila a la siguiente. */
+.modelos {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
 .modelos li {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto 90px 100px auto;
+  grid-template-columns: minmax(0, 1fr) 140px 84px 104px 56px;
   align-items: center;
   gap: 12px;
-  padding: 8px 0;
+  padding: 10px 0;
   border-top: 1px solid rgba(128, 128, 128, 0.14);
 }
 .modelos li:first-child {
@@ -1005,7 +1012,12 @@ const filasConexion = computed(() => [
 }
 .modelo-acciones {
   display: inline-flex;
+  justify-content: flex-end;
   gap: 2px;
+}
+.modelos li > :nth-child(2) {
+  align-self: center;
+  justify-self: start;
 }
 .campo-etiqueta {
   font-size: 12.5px;
@@ -1145,7 +1157,7 @@ const filasConexion = computed(() => [
 }
 @media (max-width: 900px) {
   .modelos li {
-    grid-template-columns: minmax(0, 1fr) auto 80px auto;
+    grid-template-columns: minmax(0, 1fr) 130px 76px 56px;
   }
   .modelo-fecha {
     display: none;

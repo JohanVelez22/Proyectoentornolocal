@@ -326,6 +326,7 @@ const calidadNombre = (c: CalidadGrabacion): string => t.calidades[c];
         </NButton>
         <NButton
           v-if="!estado.resultado.guardadoEn"
+          type="success"
           :loading="ocupado('grab-guardar')"
           @click="guardar"
         >

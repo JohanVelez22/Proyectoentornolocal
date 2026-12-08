@@ -78,7 +78,13 @@ const estado = computed(() => (props.captador.encendido ? 'encendido' : 'apagado
       {{ t.captador.elegido }}
     </p>
     <footer class="botones">
-      <NButton v-if="!captador.instalado" size="small" secondary @click="emit('instalar')">
+      <NButton
+        v-if="!captador.instalado"
+        type="success"
+        size="small"
+        secondary
+        @click="emit('instalar')"
+      >
         <template #icon
           ><NIcon><CloudDownloadOutline /></NIcon
         ></template>

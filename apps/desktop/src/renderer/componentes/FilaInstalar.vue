@@ -168,7 +168,14 @@ onMounted(() => {
           {{ ocupado('versiones') ? t.buscando : t.sinVersiones }}
         </template>
       </Desplegable>
-      <NButton size="small" secondary :disabled="!elegida" :loading="instalando" @click="instalar">
+      <NButton
+        type="success"
+        size="small"
+        secondary
+        :disabled="!elegida"
+        :loading="instalando"
+        @click="instalar"
+      >
         <template #icon
           ><NIcon><CloudDownloadOutline /></NIcon
         ></template>

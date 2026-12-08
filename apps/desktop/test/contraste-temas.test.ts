@@ -1,6 +1,6 @@
 import { IDS_TEMAS, TEMAS_DEGRADADO, temaEsOscuro, type IdTema } from '@pel/core';
 import { describe, expect, it } from 'vitest';
-import { ACENTOS, resolverTema, temaDe, variablesDe } from '../src/renderer/tema';
+import { ACENTOS, bordeDeCampo, resolverTema, temaDe, variablesDe } from '../src/renderer/tema';
 import { fondosDeColor, fondosDeTexto, TINTES, type TemaResuelto } from '../src/renderer/temas';
 import { contraste, fundir, textoSobre } from '../src/renderer/utilidades/colores';
 
@@ -132,7 +132,7 @@ describe.each(temas)('tema %s: AA en todas las combinaciones', (id) => {
     expect(t.common?.textColor2).toBe(r.texto2);
     expect(t.common?.primaryColor).toBe(r.primario);
     expect(t.Button?.textColorPrimary).toBe(r.sobrePrimario);
-    expect(t.Input?.border).toBe(`1px solid ${r.bordeControl}`);
+    expect(t.Input?.border).toBe(`1px solid ${bordeDeCampo(r)}`);
     const v = variablesDe(r);
     expect(v['--texto-enlace']).toBe(r.textoEstado.enlace);
     expect(v['--wc-ed-fondo']).toBe(r.editor.fondo);

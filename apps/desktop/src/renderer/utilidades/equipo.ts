@@ -28,6 +28,8 @@ export interface TextosEquipo {
   /** `{libre} libres de {total}` */
   discoDetalle: string;
   ssd: string;
+  /** `SSD NVMe` */
+  nvme: string;
   hdd: string;
   /** `Resumen del equipo · WolfCore Dev {v}` */
   resumenTitulo: string;
@@ -106,7 +108,7 @@ export function lineasEquipo(e: InfoEquipo, t: TextosEquipo): LineaEquipo[] {
   if (e.discos.length === 0)
     l.push({ etiqueta: rellenar(t.disco, { u: '' }).trim(), valor: t.desconocido });
   for (const d of e.discos) {
-    const tipo = d.tipo === 'ssd' ? t.ssd : d.tipo === 'hdd' ? t.hdd : null;
+    const tipo = etiquetaTipoDisco(d.tipo, t);
     const detalle =
       d.totalBytes === null || d.libreBytes === null
         ? t.desconocido
@@ -123,6 +125,14 @@ export function lineasEquipo(e: InfoEquipo, t: TextosEquipo): LineaEquipo[] {
   const placa = [e.placa.fabricante, e.placa.modelo].filter((x): x is string => !!x).join(' ');
   l.push({ etiqueta: t.placa, valor: placa || t.desconocido });
   return l;
+}
+
+/** «SSD NVMe», «SSD» o «HDD» según el tipo de disco del equipo; null si no se sabe. */
+export function etiquetaTipoDisco(
+  tipo: 'ssd' | 'hdd' | 'nvme' | null,
+  t: Pick<TextosEquipo, 'ssd' | 'hdd' | 'nvme'>,
+): string | null {
+  return tipo === 'nvme' ? t.nvme : tipo === 'ssd' ? t.ssd : tipo === 'hdd' ? t.hdd : null;
 }
 
 /** Texto plano para pegar en un ticket de soporte (sin identificadores únicos). */

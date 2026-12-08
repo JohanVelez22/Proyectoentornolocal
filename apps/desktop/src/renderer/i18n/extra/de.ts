@@ -2846,6 +2846,7 @@ export const deExtra: TextosParciales = {
         vram: '{v} VRAM',
         discoDetalle: '{libre} frei von {total}',
         ssd: 'SSD',
+        nvme: 'SSD NVMe',
         hdd: 'HDD',
         resumenTitulo: 'Computerübersicht · WolfCore Dev {v}',
         resumenTituloSinVersion: 'Computerübersicht · WolfCore Dev',
@@ -6776,6 +6777,8 @@ export const deExtra: TextosParciales = {
     explorador: {
       equipo: 'Ihr Computer',
       libre: 'Frei für Modelle',
+      discoModelos: 'Modell-Laufwerk',
+      discoLibre: '{libre} frei',
       queSignifica: 'Was die Labels bedeuten',
       significados: {
         conversar:

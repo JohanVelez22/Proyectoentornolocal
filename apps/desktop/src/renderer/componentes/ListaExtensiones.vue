@@ -86,7 +86,7 @@ function instalar(e: ExtensionPhp): void {
         <NButton
           v-if="!e.archivo && e.origen === 'catalogo'"
           size="small"
-          type="primary"
+          type="success"
           secondary
           :loading="ocupado(`ext:${e.nombre}`)"
           :disabled="ocupadoAlguno && !ocupado(`ext:${e.nombre}`)"
