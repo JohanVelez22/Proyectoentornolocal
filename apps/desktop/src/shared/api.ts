@@ -1806,8 +1806,12 @@ export interface ApiEntorno {
       documentos?: string[];
       /** Con un proveedor de la nube y documentos: la persona confirmó que su contenido sale. */
       confirmadoDocumentos?: boolean;
+      /** Turnos anteriores de esta conversación (solo en memoria; el núcleo los acota). */
+      historial?: { rol: 'usuario' | 'asistente'; texto: string }[];
     }): Promise<ResultadoLobo>;
     cancelar(id: string): Promise<void>;
+    /** Carga en memoria el modelo local de Ollama (sin texto) para que la primera respuesta no espere. */
+    calentar(modeloLocal?: { motor: 'ollama' | 'lmstudio'; modelo: string }): Promise<void>;
   };
   /**
    * Chat libre (G3c): conversar de cualquier tema con un modelo configurado, SIN acceso al programa ni a
@@ -4090,6 +4094,7 @@ export const RUTAS_IPC = [
   'lobo.estado',
   'lobo.preguntar',
   'lobo.cancelar',
+  'lobo.calentar',
   'chat.estado',
   'chat.revisar',
   'chat.extraerDocumento',
@@ -4703,6 +4708,7 @@ export const EVENTOS_IPC = [
   'telegram:estado',
   'copias:estado',
   'chat:flujo',
+  'lobo:flujo',
   'receta:progreso',
   'tarea:terminada',
   'pruebas:evento',

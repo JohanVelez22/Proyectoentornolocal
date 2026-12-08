@@ -10662,7 +10662,7 @@ export const es = {
       gracias: '¡Con gusto! Si necesita algo más sobre WolfCore Dev, aquí estoy.',
       despedida: '¡Hasta pronto! Cuando me necesite, ábrame desde el icono del lobo.',
       ayuda:
-        'Soy Zen-Pas y trabajo solo en modo lectura: consulto el manual y el estado de la app para explicarle cómo hacer algo, qué significa un error o un aviso y qué mejora le conviene. No cambio nada por mi cuenta y de otros temas no puedo hablar.',
+        'Soy Zen-Pas, el asistente de WolfCore Dev. Puede conversar conmigo de lo que quiera: la app, programación o cualquier duda. No tengo herramientas: no cambio ni ejecuto nada por mi cuenta, solo le explico cómo hacerlo.',
       sinModelo:
         'Para responder necesito un modelo de IA y ahora no hay ninguno disponible. Opción 1 (local y privada): encienda Ollama en Servicios e instale un modelo en IA › Modelos locales (por ejemplo, llama3.2). Opción 2: elija un proveedor de la nube en el selector de abajo.',
     },
@@ -10674,13 +10674,14 @@ export const es = {
       'Solo lectura: Zen-Pas consulta el manual y el estado de la app, pero no cambia ni ejecuta nada.',
     conversacion: 'Conversación con Zen-Pas',
     vacio:
-      'Pregúnteme sobre WolfCore Dev: servicios, proyectos, bases de datos, túneles, IA… Si no tiene que ver con la app, no responderé.',
+      'Pregúnteme lo que quiera: cómo usar WolfCore Dev, qué significa un error, una duda de programación o cualquier otra cosa.',
     rechazo: 'Solo puedo ayudarle con WolfCore Dev. Pruebe con una pregunta sobre la app.',
     irA: (pantalla: string) => `Ir a ${pantalla}`,
     fuentes: 'Fuentes del manual',
     viaLocal: (modelo: string) => `Respondió ${modelo} en este equipo`,
     viaNube: (nombre: string) => `Respondió ${nombre} (la pregunta salió del equipo)`,
-    pensando: 'Zen-Pas está buscando en el manual…',
+    nuevaConversacion: 'Nueva conversación',
+    pensando: 'Pensando…',
     dondeSeProcesa: 'Dónde se procesa',
     local: 'En este equipo (Ollama)',
     saleDelEquipo: 'sale del equipo',

@@ -10927,7 +10927,7 @@ export const fr: Textos = {
       gracias: "Avec plaisir ! Si vous avez besoin d'autre chose sur WolfCore Dev, je suis là.",
       despedida: "À bientôt ! Quand vous aurez besoin de moi, ouvrez-moi avec l'icône du loup.",
       ayuda:
-        "Je suis Zen-Pas et je travaille en lecture seule : je consulte le manuel et l'état de l'application pour vous expliquer comment faire quelque chose, ce que signifie une erreur ou un avertissement et quelle amélioration vous convient. Je ne modifie rien de moi-même et je ne peux pas parler d'autres sujets.",
+        "Je suis Zen-Pas, l'assistant de WolfCore Dev. Vous pouvez me parler de tout : l'application, la programmation ou n'importe quelle question. Je n'ai pas d'outils : je ne modifie ni n'exécute rien moi-même, je vous explique seulement comment faire.",
       sinModelo:
         "Pour répondre, j'ai besoin d'un modèle d'IA et aucun n'est disponible pour le moment. Option 1 (locale et privée) : démarrez Ollama dans Services et installez un modèle dans IA › Modèles locaux (par exemple llama3.2). Option 2 : choisissez un fournisseur cloud dans le sélecteur ci-dessous.",
     },
@@ -10940,13 +10940,14 @@ export const fr: Textos = {
       'Lecture seule : Zen-Pas consulte le manuel et l’état de l’application, mais ne modifie ni n’exécute rien.',
     conversacion: 'Conversation avec Zen-Pas',
     vacio:
-      'Posez-moi vos questions sur WolfCore Dev : services, projets, bases de données, tunnels, IA… Si cela n’a rien à voir avec l’application, je ne répondrai pas.',
+      'Demandez-moi ce que vous voulez : comment utiliser WolfCore Dev, ce que signifie une erreur, une question de programmation ou autre chose.',
     rechazo: 'Je ne peux vous aider que pour WolfCore Dev. Essayez une question sur l’application.',
     irA: (pantalla: string) => `Aller à ${pantalla}`,
     fuentes: 'Sources du manuel',
     viaLocal: (modelo: string) => `${modelo} a répondu sur cet ordinateur`,
     viaNube: (nombre: string) => `${nombre} a répondu (la question a quitté l’ordinateur)`,
-    pensando: 'Zen-Pas cherche dans le manuel…',
+    nuevaConversacion: 'Nouvelle conversation',
+    pensando: 'Réflexion…',
     dondeSeProcesa: 'Où le traitement a lieu',
     local: 'Sur cet ordinateur (Ollama)',
     saleDelEquipo: 'quitte l’ordinateur',

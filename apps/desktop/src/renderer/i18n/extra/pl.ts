@@ -5623,7 +5623,7 @@ export const plExtra: TextosParciales = {
         'Cała przyjemność po mojej stronie! Jeśli potrzeba czegoś jeszcze w sprawie WolfCore Dev, jestem tutaj.',
       despedida: 'Do zobaczenia! Gdy będę potrzebny, proszę otworzyć mnie ikoną wilka.',
       ayuda:
-        'Jestem Zen-Pas i działam tylko w trybie odczytu: korzystam z podręcznika i stanu aplikacji, aby wyjaśnić, jak coś zrobić, co oznacza błąd lub ostrzeżenie i jakie usprawnienie się przyda. Niczego nie zmieniam sam i nie mogę rozmawiać o innych tematach.',
+        'Jestem Zen-Pas, asystent WolfCore Dev. Możesz rozmawiać ze mną o wszystkim: o aplikacji, programowaniu czy dowolnym pytaniu. Nie mam narzędzi: niczego sam nie zmieniam ani nie uruchamiam, tylko wyjaśniam, jak to zrobić.',
       sinModelo:
         'Aby odpowiedzieć, potrzebuję modelu AI, a teraz żaden nie jest dostępny. Opcja 1 (lokalna i prywatna): proszę włączyć Ollamę w Usługach i zainstalować model w AI › Modele lokalne (na przykład llama3.2). Opcja 2: proszę wybrać dostawcę chmurowego w selektorze poniżej.',
     },
@@ -5635,14 +5635,15 @@ export const plExtra: TextosParciales = {
       'Tylko odczyt: Zen-Pas korzysta z podręcznika i stanu aplikacji, ale niczego nie zmienia ani nie uruchamia.',
     conversacion: 'Rozmowa z Zen-Pas',
     vacio:
-      'Proszę zapytać mnie o WolfCore Dev: usługi, projekty, bazy danych, tunele, AI… Jeśli pytanie nie dotyczy aplikacji, nie odpowiem.',
+      'Zapytaj, o co chcesz: jak korzystać z WolfCore Dev, co oznacza błąd, pytanie o programowanie lub cokolwiek innego.',
     rechazo:
       'Mogę pomóc tylko w sprawach WolfCore Dev. Proszę spróbować zadać pytanie o aplikację.',
     irA: (pantalla: string) => `Przejdź do: ${pantalla}`,
     fuentes: 'Źródła z podręcznika',
     viaLocal: (modelo: string) => `${modelo} odpowiedział na tym komputerze`,
     viaNube: (nombre: string) => `${nombre} odpowiedział (pytanie opuściło komputer)`,
-    pensando: 'Zen-Pas szuka w podręczniku…',
+    nuevaConversacion: 'Nowa rozmowa',
+    pensando: 'Myślę…',
     dondeSeProcesa: 'Gdzie jest przetwarzane',
     local: 'Na tym komputerze (Ollama)',
     saleDelEquipo: 'opuszcza komputer',

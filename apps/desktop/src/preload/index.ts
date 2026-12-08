@@ -311,6 +311,7 @@ const api: ApiEntorno = {
     estado: () => invocar('lobo.estado'),
     preguntar: (peticion) => invocar('lobo.preguntar', peticion),
     cancelar: (id) => invocar('lobo.cancelar', id),
+    calentar: (modeloLocal) => invocar('lobo.calentar', modeloLocal),
   },
   chat: {
     estado: () => invocar('chat.estado'),

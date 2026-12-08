@@ -5483,7 +5483,7 @@ export const trExtra: TextosParciales = {
       gracias: 'Rica ederim! WolfCore Dev ile ilgili başka bir şeye ihtiyacınız olursa buradayım.',
       despedida: 'Görüşmek üzere! Bana ihtiyacınız olduğunda kurt simgesinden açabilirsiniz.',
       ayuda:
-        "Ben Zen-Pas'yum ve yalnızca okuma modunda çalışırım: bir şeyin nasıl yapılacağını, bir hata veya uyarının ne anlama geldiğini ve hangi iyileştirmenin size uygun olduğunu açıklamak için kılavuza ve uygulamanın durumuna bakarım. Kendiliğimden hiçbir şeyi değiştirmem ve başka konularda konuşamam.",
+        "Ben Zen-Pas, WolfCore Dev'in asistanıyım. Benimle her şey hakkında konuşabilirsiniz: uygulama, programlama ya da aklınızdaki herhangi bir soru. Araçlarım yok: kendi başıma hiçbir şeyi değiştirmem veya çalıştırmam, yalnızca nasıl yapılacağını açıklarım.",
       sinModelo:
         "Yanıt verebilmem için bir yapay zekâ modeline ihtiyacım var ve şu an hiçbiri yok. Seçenek 1 (yerel ve özel): Hizmetler bölümünde Ollama'yı açın ve YZ › Yerel modeller bölümünden bir model kurun (örneğin llama3.2). Seçenek 2: Aşağıdaki seçiciden bir bulut sağlayıcısı seçin.",
     },
@@ -5495,14 +5495,15 @@ export const trExtra: TextosParciales = {
       'Salt okunur: Zen-Pas kılavuza ve uygulamanın durumuna bakar, ancak hiçbir şeyi değiştirmez veya çalıştırmaz.',
     conversacion: 'Zen-Pas ile sohbet',
     vacio:
-      'Bana WolfCore Dev hakkında sorun: hizmetler, projeler, veritabanları, tüneller, yapay zekâ… Uygulamayla ilgisi yoksa yanıtlamam.',
+      'Bana istediğinizi sorun: WolfCore Dev nasıl kullanılır, bir hata ne anlama gelir, bir programlama sorusu ya da başka herhangi bir şey.',
     rechazo:
       'Yalnızca WolfCore Dev konusunda yardımcı olabilirim. Uygulamayla ilgili bir soru deneyin.',
     irA: (pantalla: string) => `${pantalla} sayfasına git`,
     fuentes: 'Kılavuz kaynakları',
     viaLocal: (modelo: string) => `${modelo} bu bilgisayarda yanıtladı`,
     viaNube: (nombre: string) => `${nombre} yanıtladı (soru bilgisayardan çıktı)`,
-    pensando: 'Zen-Pas kılavuzda arıyor…',
+    nuevaConversacion: 'Yeni sohbet',
+    pensando: 'Düşünüyor…',
     dondeSeProcesa: 'Nerede işlenir',
     local: 'Bu bilgisayarda (Ollama)',
     saleDelEquipo: 'bilgisayardan çıkar',

@@ -5651,7 +5651,7 @@ export const nlExtra: TextosParciales = {
       gracias: 'Graag gedaan! Als u nog iets over WolfCore Dev nodig hebt, ben ik er.',
       despedida: 'Tot ziens! Als u me nodig hebt, opent u me via het wolfpictogram.',
       ayuda:
-        'Ik ben Zen-Pas en werk alleen-lezen: ik raadpleeg de handleiding en de status van de app om uit te leggen hoe iets werkt, wat een fout of waarschuwing betekent en welke verbetering past. Ik wijzig zelf niets en kan niet over andere onderwerpen praten.',
+        'Ik ben Zen-Pas, de assistent van WolfCore Dev. Je kunt met me praten over alles: de app, programmeren of elke andere vraag. Ik heb geen hulpmiddelen: ik wijzig of start zelf niets, ik leg alleen uit hoe het moet.',
       sinModelo:
         'Om te antwoorden heb ik een AI-model nodig en er is er nu geen beschikbaar. Optie 1 (lokaal en privé): schakel Ollama in bij Services en installeer een model bij AI › Lokale modellen (bijvoorbeeld llama3.2). Optie 2: kies hieronder een cloudprovider.',
     },
@@ -5664,13 +5664,14 @@ export const nlExtra: TextosParciales = {
       'Alleen lezen: Zen-Pas raadpleegt de handleiding en de status van de app, maar wijzigt of start niets.',
     conversacion: 'Gesprek met Zen-Pas',
     vacio:
-      'Stel me een vraag over WolfCore Dev: services, projecten, databases, tunnels, AI… Heeft het niets met de app te maken, dan antwoord ik niet.',
+      'Vraag me wat je wilt: hoe je WolfCore Dev gebruikt, wat een fout betekent, een programmeervraag of iets heel anders.',
     rechazo: 'Ik kan alleen helpen met WolfCore Dev. Probeer een vraag over de app.',
     irA: (pantalla: string) => `Naar ${pantalla}`,
     fuentes: 'Bronnen uit de handleiding',
     viaLocal: (modelo: string) => `${modelo} antwoordde op deze computer`,
     viaNube: (nombre: string) => `${nombre} antwoordde (de vraag verliet de computer)`,
-    pensando: 'Zen-Pas zoekt in de handleiding…',
+    nuevaConversacion: 'Nieuw gesprek',
+    pensando: 'Aan het nadenken…',
     dondeSeProcesa: 'Waar het wordt verwerkt',
     local: 'Op deze computer (Ollama)',
     saleDelEquipo: 'verlaat de computer',

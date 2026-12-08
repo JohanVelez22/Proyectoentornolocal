@@ -25,7 +25,7 @@ export const RUTAS_LOBO = [
 export type RutaLobo = (typeof RUTAS_LOBO)[number];
 
 export const MAX_PREGUNTA = 800;
-export const MAX_RESPUESTA = 4000;
+export const MAX_RESPUESTA = 6000;
 /** Marca con la que se pide al modelo que rechace lo que no es de la app. */
 export const MARCA_AJENO = '[[AJENO]]';
 
@@ -131,4 +131,15 @@ export function filtrarRespuesta(
     .trim();
   if (t.length > MAX_RESPUESTA) t = `${t.slice(0, MAX_RESPUESTA - 1).trimEnd()}…`;
   return { texto: ajena ? '' : t, rutas: ajena ? [] : rutas.slice(0, 1), ajena, enmascarado };
+}
+
+/**
+ * Lo que se enseña de una respuesta que aún llega (el flujo): el texto hasta el último espacio,
+ * para que una palabra a medias —el principio de una clave, de un enlace o de un `[[ir:…]]`— no
+ * se vea antes de que el filtro pueda reconocerla entera, y después el mismo `filtrarRespuesta`.
+ */
+export function vistaParcial(bruto: string, o: { claves?: readonly string[] }): string {
+  const completo = /\s$/.test(bruto) ? bruto : bruto.slice(0, Math.max(0, bruto.search(/\S*$/)));
+  const f = filtrarRespuesta(completo.replace(/\[\[[^\]]*$/, ''), o);
+  return f.ajena ? '' : f.texto;
 }

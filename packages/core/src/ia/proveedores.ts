@@ -354,6 +354,11 @@ export interface OpcionesChatIa {
    * (`num_ctx`); los demás proveedores la ignoran (su ventana la fija el servicio o el modelo).
    */
   contextoTokens?: number;
+  /**
+   * Cuánto mantiene un Ollama el modelo cargado tras responder (`keep_alive`, p. ej. «15m»); los
+   * demás proveedores lo ignoran.
+   */
+  keepAlive?: string;
 }
 
 export interface ClienteIa {

@@ -10673,7 +10673,7 @@ export const pt: Textos = {
         'Com todo o gosto! Se precisar de mais alguma coisa sobre o WolfCore Dev, estou aqui.',
       despedida: 'Até breve! Quando precisar de mim, abra-me pelo ícone do lobo.',
       ayuda:
-        'Sou o Zen-Pas e trabalho apenas em modo de leitura: consulto o manual e o estado da aplicação para explicar como fazer algo, o que significa um erro ou aviso e que melhoria lhe convém. Não altero nada por conta própria e não posso falar de outros assuntos.',
+        'Sou o Zen-Pas, o assistente do WolfCore Dev. Você pode conversar comigo sobre o que quiser: o app, programação ou qualquer dúvida. Não tenho ferramentas: não altero nem executo nada por conta própria, apenas explico como fazer.',
       sinModelo:
         'Para responder preciso de um modelo de IA e agora não há nenhum disponível. Opção 1 (local e privada): ligue o Ollama em Serviços e instale um modelo em IA › Modelos locais (por exemplo, llama3.2). Opção 2: escolha um fornecedor na nuvem no seletor abaixo.',
     },
@@ -10685,13 +10685,14 @@ export const pt: Textos = {
       'Somente leitura: o Zen-Pas consulta o manual e o estado do app, mas não altera nem executa nada.',
     conversacion: 'Conversa com o Zen-Pas',
     vacio:
-      'Pergunte-me sobre o WolfCore Dev: serviços, projetos, bancos de dados, túneis, IA… Se não tiver relação com o app, não responderei.',
+      'Pergunte o que quiser: como usar o WolfCore Dev, o que significa um erro, uma dúvida de programação ou qualquer outra coisa.',
     rechazo: 'Só posso ajudar com o WolfCore Dev. Tente uma pergunta sobre o app.',
     irA: (pantalla: string) => `Ir para ${pantalla}`,
     fuentes: 'Fontes do manual',
     viaLocal: (modelo: string) => `${modelo} respondeu neste computador`,
     viaNube: (nombre: string) => `${nombre} respondeu (a pergunta saiu do computador)`,
-    pensando: 'O Zen-Pas está procurando no manual…',
+    nuevaConversacion: 'Nova conversa',
+    pensando: 'Pensando…',
     dondeSeProcesa: 'Onde é processado',
     local: 'Neste computador (Ollama)',
     saleDelEquipo: 'sai do computador',
