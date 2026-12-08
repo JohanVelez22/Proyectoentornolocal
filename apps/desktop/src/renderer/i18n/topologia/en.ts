@@ -55,4 +55,13 @@ export const topologiaEn: TextosTopologia = {
   proxyInverso: 'Reverse proxy',
   verSitiosDe: (x: string) => `Show the sites of ${x}`,
   tambien: 'Also on this computer',
+  compartido: 'Shared',
+  compartidoAyuda: 'Used by several sites',
+  leyenda: {
+    titulo: 'How to read the diagram',
+    enMarcha: 'Line with a moving dash: the target is running',
+    apagado: 'Still, faint line: the target is stopped or not installed',
+    error: 'Red line: the target has an error',
+    env: 'The links to databases and services come from what each project’s .env declares (names only, never values). If a link is missing or extra, fix the project’s .env.',
+  },
 };

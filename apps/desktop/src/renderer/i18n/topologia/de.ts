@@ -55,4 +55,13 @@ export const topologiaDe: TextosTopologia = {
   proxyInverso: 'Reverse-Proxy',
   verSitiosDe: (x: string) => `Websites von ${x} anzeigen`,
   tambien: 'Auch auf diesem Computer',
+  compartido: 'Geteilt',
+  compartidoAyuda: 'Wird von mehreren Websites genutzt',
+  leyenda: {
+    titulo: 'So liest man das Diagramm',
+    enMarcha: 'Linie mit bewegtem Strich: Das Ziel läuft',
+    apagado: 'Ruhige, blasse Linie: Das Ziel ist gestoppt oder nicht installiert',
+    error: 'Rote Linie: Das Ziel hat einen Fehler',
+    env: 'Die Verbindungen zu Datenbanken und Diensten stammen aus den Angaben in der .env jedes Projekts (nur die Namen, nie die Werte). Fehlt eine Verbindung oder ist eine zu viel, korrigieren Sie die .env des Projekts.',
+  },
 };

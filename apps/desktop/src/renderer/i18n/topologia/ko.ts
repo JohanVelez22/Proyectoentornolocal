@@ -55,4 +55,13 @@ export const topologiaKo: TextosTopologia = {
   proxyInverso: '리버스 프록시',
   verSitiosDe: (x: string) => `${x}의 사이트 보기`,
   tambien: '이 컴퓨터에 있는 다른 도구',
+  compartido: '공유',
+  compartidoAyuda: '여러 사이트가 사용 중',
+  leyenda: {
+    titulo: '다이어그램 보는 법',
+    enMarcha: '점선이 움직이는 선: 대상이 실행 중',
+    apagado: '멈춘 흐린 선: 대상이 꺼져 있거나 설치되지 않음',
+    error: '빨간 선: 대상에 오류 있음',
+    env: '데이터베이스와 서비스로의 연결은 각 프로젝트의 .env에 선언된 내용에서 가져옵니다(이름만, 값은 절대 읽지 않음). 연결이 빠졌거나 불필요하면 프로젝트의 .env를 수정하세요.',
+  },
 };

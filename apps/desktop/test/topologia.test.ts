@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { EstadoServicio, Sitio } from '../src/shared/api';
 import {
+  derivarBloques,
   derivarTopologia,
   estadoArista,
   fuenteRegistro,
@@ -220,5 +221,91 @@ describe('piezas de la topología', () => {
     };
     expect(leerVista(roto)).toBe('tarjetas');
     expect(() => guardarVista(roto, 'diagrama')).not.toThrow();
+  });
+});
+
+describe('derivarBloques (un bloque por sitio)', () => {
+  const entrada = (extra: Partial<Parameters<typeof derivarBloques>[0]> = {}) => ({
+    sitios: [
+      sitio('tienda', { https: true }),
+      sitio('blog', { tipo: 'wordpress' }),
+      sitio('api', { tipo: 'node', php: null, runtimes: { node: '22' }, puertoProxy: 3000 }),
+    ],
+    servicios: base,
+    usados: { tienda: ['mysql', 'redis'], blog: ['mysql'] } as Record<
+      string,
+      ('mysql' | 'redis')[]
+    >,
+    ...extra,
+  });
+
+  it('un bloque por sitio, en orden alfabético, cada uno con su propio camino', () => {
+    const bloques = derivarBloques(entrada());
+    expect(bloques.map((b) => b.id)).toEqual(['api', 'blog', 'tienda']);
+    const tienda = bloques.find((b) => b.id === 'tienda')!;
+    expect(tienda.sitio.nombre).toBe('tienda.test');
+    expect(tienda.web.map((n) => n.id)).toEqual(['web:nginx']);
+    expect(tienda.runtime?.id).toBe('php:8.3');
+    // Solo los servicios que declara su .env, ni uno más.
+    expect(tienda.datos.map((n) => n.servicioId)).toEqual(['mysql', 'redis']);
+    expect(tienda.aristas.map((a) => a.id)).toEqual([
+      'web:nginx>php:8.3',
+      'php:8.3>dato:mysql',
+      'php:8.3>dato:redis',
+    ]);
+    // El puerto HTTPS es solo de los sitios que lo usan.
+    expect(tienda.puertoHttps).toBe(443);
+    expect(tienda.web[0]!.puertos).toEqual([80, 443]);
+    expect(bloques.find((b) => b.id === 'blog')!.web[0]!.puertos).toEqual([80]);
+  });
+
+  it('un sitio con MySQL y Redis tiene exactamente esos nodos; uno sin .env, ninguno de datos', () => {
+    const bloques = derivarBloques(entrada());
+    const api = bloques.find((b) => b.id === 'api')!;
+    expect(api.datos).toEqual([]);
+    expect(api.runtime).toMatchObject({ logo: 'node', version: '22' });
+    expect(api.aristas.map((a) => a.hasta)).toEqual([api.runtime!.id]);
+  });
+
+  it('dos sitios que comparten MySQL lo muestran cada uno, marcado como compartido', () => {
+    const bloques = derivarBloques(entrada());
+    const tienda = bloques.find((b) => b.id === 'tienda')!;
+    const blog = bloques.find((b) => b.id === 'blog')!;
+    expect(tienda.datos.some((n) => n.id === 'dato:mysql')).toBe(true);
+    expect(blog.datos.map((n) => n.id)).toEqual(['dato:mysql']);
+    expect(tienda.compartidos).toEqual(['dato:mysql']);
+    expect(blog.compartidos).toEqual(['dato:mysql']);
+    // Redis es solo de la tienda.
+    expect(tienda.compartidos).not.toContain('dato:redis');
+  });
+
+  it('el estado de cada conector sale del destino (en marcha, apagado, error)', () => {
+    const [tienda] = derivarBloques(
+      entrada({ sitios: [sitio('tienda')], usados: { tienda: ['mysql', 'redis', 'mariadb'] } }),
+    );
+    const estado = (hasta: string) => tienda!.aristas.find((a) => a.hasta === hasta)!.estado;
+    expect(estado('dato:mysql')).toBe('ok');
+    expect(estado('dato:redis')).toBe('aviso');
+    expect(estado('dato:mariadb')).toBe('error');
+  });
+
+  it('con soloSitio devuelve solo ese bloque, y lo compartido se cuenta con todos los sitios', () => {
+    const bloques = derivarBloques(entrada({ soloSitio: 'blog' }));
+    expect(bloques.map((b) => b.id)).toEqual(['blog']);
+    expect(bloques[0]!.compartidos).toEqual(['dato:mysql']);
+  });
+
+  it('con Apache el camino lleva los dos servidores web', () => {
+    const [b] = derivarBloques({
+      sitios: [sitio('viejo', { servidorWeb: 'apache' })],
+      servicios: { ...base, apache: servicio('apache', 'encendido', [8080], '2.4') },
+      usados: {},
+    });
+    expect(b!.web.map((n) => n.id)).toEqual(['web:nginx', 'web:apache']);
+    expect(b!.aristas.map((a) => a.id)).toEqual(['web:nginx>web:apache', 'web:apache>php:8.3']);
+  });
+
+  it('sin sitios, sin bloques', () => {
+    expect(derivarBloques({ sitios: [], servicios: base, usados: {} })).toEqual([]);
   });
 });

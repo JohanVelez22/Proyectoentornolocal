@@ -55,4 +55,13 @@ export const topologiaZh: TextosTopologia = {
   proxyInverso: '反向代理',
   verSitiosDe: (x: string) => `显示 ${x} 的站点`,
   tambien: '此电脑上的其他工具',
+  compartido: '共享',
+  compartidoAyuda: '多个站点使用',
+  leyenda: {
+    titulo: '如何阅读此图',
+    enMarcha: '带流动虚线的线条：目标正在运行',
+    apagado: '静止的淡色线条：目标已停止或未安装',
+    error: '红色线条：目标出错',
+    env: '指向数据库和服务的连线来自每个项目 .env 中的声明（仅名称，绝不读取值）。如果缺少连线或多出连线，请修正该项目的 .env。',
+  },
 };

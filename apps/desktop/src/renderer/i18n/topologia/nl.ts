@@ -55,4 +55,13 @@ export const topologiaNl: TextosTopologia = {
   proxyInverso: 'Reverse proxy',
   verSitiosDe: (x: string) => `Sites van ${x} tonen`,
   tambien: 'Ook op deze computer',
+  compartido: 'Gedeeld',
+  compartidoAyuda: 'Wordt door meerdere sites gebruikt',
+  leyenda: {
+    titulo: 'Zo lees je het diagram',
+    enMarcha: 'Lijn met bewegend streepje: het doel draait',
+    apagado: 'Stilstaande, vage lijn: het doel is gestopt of niet geïnstalleerd',
+    error: 'Rode lijn: het doel heeft een fout',
+    env: 'De koppelingen naar databases en services komen uit wat de .env van elk project declareert (alleen de namen, nooit de waarden). Ontbreekt er een koppeling of is er een te veel, pas dan de .env van het project aan.',
+  },
 };

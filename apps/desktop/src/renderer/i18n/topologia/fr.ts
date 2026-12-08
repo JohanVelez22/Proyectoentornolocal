@@ -56,4 +56,13 @@ export const topologiaFr: TextosTopologia = {
   proxyInverso: 'Proxy inverse',
   verSitiosDe: (x: string) => `Afficher les sites de ${x}`,
   tambien: 'Aussi sur cet ordinateur',
+  compartido: 'Partagé',
+  compartidoAyuda: 'Utilisé par plusieurs sites',
+  leyenda: {
+    titulo: 'Comment lire le diagramme',
+    enMarcha: 'Ligne avec un trait en mouvement : la cible est en marche',
+    apagado: 'Ligne fixe et pâle : la cible est arrêtée ou non installée',
+    error: 'Ligne rouge : la cible a une erreur',
+    env: 'Les liens vers les bases de données et les services viennent de ce que déclare le .env de chaque projet (uniquement les noms, jamais les valeurs). S’il manque un lien ou s’il y en a un en trop, corrigez le .env du projet.',
+  },
 };
