@@ -5,9 +5,11 @@ import Desplegable from '../Desplegable.vue';
 import { computed, onMounted, ref } from 'vue';
 import { api } from '../../api';
 import { useAccion } from '../../composables/useAccion';
+import { useCronometroSegun } from '../../composables/useCronometro';
 import { useCopiar } from '../../composables/useHerramienta';
 import { textos } from '../../i18n';
 import RegistroPasos from './RegistroPasos.vue';
+import ProgresoInstalacion from '../ProgresoInstalacion.vue';
 import { comandoInstalarWsl } from '../../utilidades/comandosEdicion';
 
 /**
@@ -19,6 +21,7 @@ import { comandoInstalarWsl } from '../../utilidades/comandosEdicion';
 const t = textos.herramientas.wsl;
 const tw = textos.p6.wsl;
 const { ejecutar, ocupado } = useAccion();
+const segundosInstalar = useCronometroSegun(() => ocupado('instalar'));
 const copiar = useCopiar();
 
 const SOLO_MOTOR = '__motor__';
@@ -300,6 +303,13 @@ async function abrir(nombre: string): Promise<void> {
           {{ t.instalar }}
         </NButton>
       </div>
+      <!-- `wsl --install` no informa de su avance: barra indeterminada con la fase y los segundos. -->
+      <ProgresoInstalacion
+        v-if="ocupado('instalar')"
+        fase="instalando"
+        :segundos="segundosInstalar"
+        data-testid="wsl-progreso"
+      />
       <NAlert
         v-if="resultado === 'instalado'"
         type="success"
@@ -449,6 +459,12 @@ async function abrir(nombre: string): Promise<void> {
           {{ t.instalarPs }}
         </NButton>
       </div>
+      <ProgresoInstalacion
+        v-if="ocupado('instalar') && !mostrarInstalar"
+        fase="instalando"
+        :segundos="segundosInstalar"
+        data-testid="wsl-progreso-ps"
+      />
       <p class="herr-tenue">{{ t.caracteristicasAyuda }}</p>
       <div class="wsl-primera wc-tarjeta-tema wc-tarjeta-tema--fija" data-testid="wsl-primera">
         <strong>{{ tw.guiaTitulo }}</strong>

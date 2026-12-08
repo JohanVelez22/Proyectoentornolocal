@@ -334,6 +334,7 @@ import type {
   ProgresoIa,
   TiemposDescargaIa,
   ProgresoInstalacion,
+  ProgresoHerramienta,
   ProyectoDetectado,
   ResultadoAjustes,
   ResultadoPuertosWeb,
@@ -819,6 +820,7 @@ export type {
   ProgresoIa,
   TiemposDescargaIa,
   ProgresoInstalacion,
+  ProgresoHerramienta,
   ProyectoDetectado,
   ResultadoAjustes,
   ResultadoPuertosWeb,
@@ -1907,6 +1909,8 @@ export interface ApiEntorno {
     lmStudioEstado(): Promise<EstadoLmStudioLocal>;
     /** Arranca el servidor de LM Studio SOLO en 127.0.0.1:1234 (`lms server start --bind`). */
     lmStudioIniciarServidor(confirmado: true): Promise<EstadoLmStudioLocal>;
+    /** Abre la aplicación de LM Studio (para que cree `lms` la primera vez). */
+    lmStudioAbrir(): Promise<void>;
     /** Puerto y «Encender al iniciar» de LM Studio y OmniRoute (siempre en 127.0.0.1). */
     localesIa(): Promise<
       Record<'lmstudio' | 'omniroute', { puerto: number; autoIniciar: boolean }>
@@ -4041,6 +4045,7 @@ export const RUTAS_IPC = [
   'ia.lmStudioEstado',
   'ia.lmStudioProveedor',
   'ia.lmStudioIniciarServidor',
+  'ia.lmStudioAbrir',
   'ia.localesIa',
   'ia.cambiarPuertoLocalIa',
   'ia.autoIniciarLocalIa',
@@ -4687,6 +4692,7 @@ export const EVENTOS_IPC = [
   'tunel:estado',
   'tunel:autorizacion',
   'instalacion:progreso',
+  'herramienta:progreso',
   'perfil:progreso',
   'hosts:estado',
   'bd:progreso',

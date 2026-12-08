@@ -87,6 +87,18 @@ const LOGO_DE_ID: Record<string, ClaveLogo | ClaveGenerica> = {
   rails: 'rails',
   springboot: 'springboot',
   aspnet: 'dotnet',
+  // Agentes de IA (ids de `IdAgente`) y programas con interfaz (ids de `IdAppWinget`). Codex y Hermes
+  // Agent no están en Simple Icons: sin logo, la tarjeta usa su icono genérico.
+  'claude-code': 'claudecode',
+  claudeDesktop: 'claude',
+  opencode: 'opencode',
+  opencodeDesktop: 'opencode',
+  'gemini-cli': 'googlegemini',
+  'qwen-code': 'qwen',
+  'copilot-cli': 'githubcopilot',
+  antigravity: 'google',
+  antigravityCli: 'google',
+  lmstudio: 'lmstudio',
 };
 
 /**

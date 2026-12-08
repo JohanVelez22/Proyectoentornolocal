@@ -1,4 +1,4 @@
-import { onBeforeUnmount, ref } from 'vue';
+import { onBeforeUnmount, ref, watch } from 'vue';
 
 /**
  * Segundos que lleva una instalación en curso: el progreso visible de los botones que instalan
@@ -23,4 +23,11 @@ export function useCronometro() {
 
   onBeforeUnmount(parar);
   return { segundos, empezar, parar };
+}
+
+/** Los segundos que lleva activo algo que ya se sabe (un `ocupado(...)`, un `instalando`): arranca y para solo. */
+export function useCronometroSegun(activo: () => boolean) {
+  const { segundos, empezar, parar } = useCronometro();
+  watch(activo, (a) => (a ? empezar() : parar()), { immediate: true });
+  return segundos;
 }

@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import type { ComandoMostrado } from '@pel/core';
-import { NButton, NSpin } from 'naive-ui';
+import { NButton } from 'naive-ui';
 import { textos } from '../../i18n';
 import AvisoAcuerdosWinget from '../AvisoAcuerdosWinget.vue';
+import ProgresoInstalacion from '../ProgresoInstalacion.vue';
 
 /**
  * Confirmación de UNA pieza, justo debajo de su tarjeta: el comando exacto, los acuerdos de winget
@@ -12,7 +13,6 @@ import AvisoAcuerdosWinget from '../AvisoAcuerdosWinget.vue';
 defineProps<{ comando: ComandoMostrado; corriendo: boolean; segundos: number }>();
 const emit = defineEmits<{ confirmar: []; copiar: []; cancelar: [] }>();
 const t = textos.piezasTerminal.ui;
-const tw = textos.instalaciones.winget;
 </script>
 
 <template>
@@ -28,14 +28,16 @@ const tw = textos.instalaciones.winget;
     </p>
     <pre class="pre" tabindex="0"><code>{{ comando.texto }}</code></pre>
     <AvisoAcuerdosWinget v-if="comando.acuerdos" :acuerdos="comando.acuerdos" sin-comando />
-    <div v-if="corriendo" class="fila" role="status" aria-live="polite">
-      <NSpin size="small" />
-      <span data-testid="piezas-progreso">{{ tw.ejecutando(segundos) }}</span>
-    </div>
+    <ProgresoInstalacion
+      v-if="corriendo"
+      clave="piezas"
+      :segundos="segundos"
+      testid="piezas-progreso"
+    />
     <div v-else class="fila">
       <NButton
         v-if="comando.modo !== 'copiar'"
-        type="primary"
+        :type="comando.modo === 'app' ? 'success' : 'primary'"
         size="small"
         data-testid="piezas-confirmar"
         @click="emit('confirmar')"

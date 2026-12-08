@@ -64,6 +64,15 @@ export const LOGOS = {
   zig: 'Zig',
   zsh: 'Zsh',
   bash: 'Gnubash',
+  // Agentes de IA y programas con interfaz (IA › Agentes). OpenAI y Hermes Agent no tienen logo propio.
+  claude: 'Claude',
+  claudecode: 'Claudecode',
+  googlegemini: 'Googlegemini',
+  githubcopilot: 'Githubcopilot',
+  opencode: 'Opencode',
+  qwen: 'Qwen',
+  google: 'Google',
+  lmstudio: 'Lmstudio',
 };
 
 /** Carpeta de simple-icons vista desde la app: sube por los `node_modules`, como hace Node. */

@@ -12,6 +12,7 @@ export const instalacionesId: TextosInstalaciones = {
     'ia.lmstudio_descarga_fallo': 'LM Studio tidak dapat mengunduh model (kode {codigo}).',
     'ia.explorador_nombre': 'Nama model tidak valid.',
     'ia.lmstudio_servidor_fallo': 'Server LM Studio tidak dapat dijalankan (kode {codigo}).',
+    'ia.lmstudio_sin_app': 'LM Studio tidak ditemukan di komputer ini.',
   },
   ui: {
     winget: {
@@ -30,6 +31,19 @@ export const instalacionesId: TextosInstalaciones = {
       instalado: 'Terpasang',
       noInstalado: 'Belum terpasang',
       paginaOficial: 'Halaman resmi',
+    },
+    progreso: {
+      fases: {
+        preparando: 'Menyiapkan…',
+        descargando: 'Mengunduh…',
+        verificando: 'Memverifikasi unduhan…',
+        instalando: 'Memasang…',
+      },
+      bytes: (hecho: string, total: string) => `${hecho} / ${total}`,
+      porcentaje: (n: number) => `${n} %`,
+      segundos: (s: number) => `${s} s`,
+      etiqueta: 'Kemajuan pemasangan',
+      aviso: 'Bisa memakan waktu beberapa menit: jangan tutup WolfCore Dev.',
     },
     pwsh: {
       titulo: 'PowerShell 7',
@@ -83,12 +97,19 @@ export const instalacionesId: TextosInstalaciones = {
       instalarAyuda:
         'LM Studio belum terpasang. Dipasang dengan winget (ElementLabs.LMStudio), hanya untuk pengguna Anda:',
       sinCli:
-        'LM Studio sudah terpasang, tetapi alat lms-nya belum ada: buka LM Studio sekali lalu tekan «Periksa lagi».',
+        'LM Studio sudah terpasang, tetapi belum membuat alat lms-nya. Buka dari sini dan WolfCore Dev akan memeriksanya sendiri.',
       iniciar: 'Jalankan server',
       iniciarAyuda:
         'Menjalankan server LM Studio hanya di 127.0.0.1:1234 (tidak terlihat dari komputer lain). Yang dijalankan:',
       iniciando: (s: number) => `Menjalankan server… (${s} dtk)`,
       iniciado: 'Server LM Studio berjalan di 127.0.0.1:1234.',
+      abrir: 'Buka LM Studio',
+      abriendo: 'Membuka LM Studio…',
+      esperandoCli: (s: number) => `Menunggu LM Studio selesai bersiap… (${s} dtk)`,
+      noAparecio:
+        'LM Studio belum membuat alat lms-nya. Biarkan selesai dimuat lalu tekan «Periksa lagi».',
+      abrirFallo: 'LM Studio tidak dapat dibuka.',
+      listo: 'Selesai: alat lms kini tersedia.',
     },
     agentes: {
       grupoCli: 'Konsol (CLI)',

@@ -13,6 +13,7 @@ export const instalacionesRu: TextosInstalaciones = {
     'ia.lmstudio_descarga_fallo': 'LM Studio не удалось скачать модель (код {codigo}).',
     'ia.explorador_nombre': 'Недопустимое название модели.',
     'ia.lmstudio_servidor_fallo': 'Не удалось запустить сервер LM Studio (код {codigo}).',
+    'ia.lmstudio_sin_app': 'LM Studio не найдена на этом компьютере.',
   },
   ui: {
     winget: {
@@ -31,6 +32,19 @@ export const instalacionesRu: TextosInstalaciones = {
       instalado: 'Установлено',
       noInstalado: 'Не установлено',
       paginaOficial: 'Официальная страница',
+    },
+    progreso: {
+      fases: {
+        preparando: 'Подготовка…',
+        descargando: 'Загрузка…',
+        verificando: 'Проверка загрузки…',
+        instalando: 'Установка…',
+      },
+      bytes: (hecho: string, total: string) => `${hecho} / ${total}`,
+      porcentaje: (n: number) => `${n} %`,
+      segundos: (s: number) => `${s} s`,
+      etiqueta: 'Ход установки',
+      aviso: 'Это может занять несколько минут: не закрывайте WolfCore Dev.',
     },
     pwsh: {
       titulo: 'PowerShell 7',
@@ -84,12 +98,19 @@ export const instalacionesRu: TextosInstalaciones = {
       instalarAyuda:
         'LM Studio не установлен. Он устанавливается через winget (ElementLabs.LMStudio), только для вашего пользователя:',
       sinCli:
-        'LM Studio установлен, но нет его инструмента lms: откройте LM Studio один раз и нажмите «Проверить снова».',
+        'LM Studio установлена, но ещё не создала свой инструмент lms. Откройте её отсюда, и WolfCore Dev проверит всё сам.',
       iniciar: 'Запустить сервер',
       iniciarAyuda:
         'Запускает сервер LM Studio только на 127.0.0.1:1234 (не виден с других компьютеров). Будет выполнено:',
       iniciando: (s: number) => `Запуск сервера… (${s} с)`,
       iniciado: 'Сервер LM Studio запущен на 127.0.0.1:1234.',
+      abrir: 'Открыть LM Studio',
+      abriendo: 'Открываю LM Studio…',
+      esperandoCli: (s: number) => `Ждём, пока LM Studio завершит подготовку… (${s} с)`,
+      noAparecio:
+        'LM Studio ещё не создала инструмент lms. Дайте ей полностью загрузиться и нажмите «Проверить снова».',
+      abrirFallo: 'Не удалось открыть LM Studio.',
+      listo: 'Готово: инструмент lms теперь доступен.',
     },
     agentes: {
       grupoCli: 'Консольные (CLI)',

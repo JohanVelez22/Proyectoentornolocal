@@ -19,15 +19,16 @@ import { useIa, type DescargaIa } from '../stores/ia';
 import { formatearTamano } from '../utilidades/bd';
 import { mensajeDeError } from '../utilidades/errores';
 import {
-  enLista,
   FILTROS_EXPLORADOR,
   filtrarEntradas,
+  nombreLibreOfrecido,
   ordenarEntradas,
   POR_PAGINA,
   type FiltroExplorador,
   type OrdenExplorador,
 } from '../utilidades/explorador';
 import { etiquetaTipoDisco, rellenar } from '../utilidades/equipo';
+import { contarTamanos } from '../utilidades/descripcionModelo';
 import { conRetardo } from '../utilidades/modelosOllama';
 import Desplegable from './Desplegable.vue';
 import TarjetaModelo from './TarjetaModelo.vue';
@@ -181,16 +182,12 @@ function cancelar(d: DescargaIa): void {
 }
 
 // ---- Nombre escrito a mano que no está en el catálogo (Ollama) ----
-/** Igual que `NOMBRE_MODELO_OLLAMA` del proceso principal (que vuelve a validar). */
-const NOMBRE_MODELO = /^[a-z0-9][a-z0-9._:/-]{0,127}$/i;
 const libre = ref<EntradaExplorador | null>(null);
 const consultandoLibre = ref(false);
-const nombreLibre = computed(() => {
-  const n = texto.value.trim();
-  return esOllama.value && n !== '' && NOMBRE_MODELO.test(n) && !enLista(entradas.value, n)
-    ? n
-    : null;
-});
+// Solo se ofrece sin resultados parecidos o con un `familia:etiqueta` completo (ver `nombreLibreOfrecido`).
+const nombreLibre = computed(() =>
+  esOllama.value ? nombreLibreOfrecido(entradas.value, texto.value) : null,
+);
 let pedidoLibre = 0;
 const pedirLibre = conRetardo((n: string) => {
   const mio = ++pedidoLibre;
@@ -216,6 +213,9 @@ watch(nombreLibre, (n) => {
     consultandoLibre.value = false;
   }
 });
+
+/** Cuántos tamaños tiene cada familia (para el resumen de los idiomas sin texto propio). */
+const tamanos = computed(() => contarTamanos(entradas.value));
 
 // ---- Lo que se ve ----
 const filtradas = computed(() =>
@@ -379,6 +379,7 @@ async function actualizarCatalogo(): Promise<void> {
           v-for="e in tarjetasRecomendadas"
           :key="`r-${e.nombre}`"
           :entrada="e"
+          :tamanos-familia="tamanos.get(e.familia.toLowerCase())"
           :instalado="instalado(e)"
           :descarga="descargaDe(e)"
           :libre-bytes="equipo?.libreBytes ?? null"
@@ -441,23 +442,6 @@ async function actualizarCatalogo(): Promise<void> {
       </button>
     </div>
 
-    <p v-if="nombreLibre && consultandoLibre" class="tenue" role="status">
-      <NSpin :size="12" /> {{ t.consultando }}
-    </p>
-    <div v-if="libre && nombreLibre" class="wc-rejilla-tarjetas" data-testid="explorador-libre">
-      <TarjetaModelo
-        fuera
-        :entrada="libre"
-        :instalado="instalado(libre)"
-        :descarga="descargaDe(libre)"
-        :libre-bytes="equipo?.libreBytes ?? null"
-        :puede-descargar="puedeDescargar"
-        @descargar="(n, q) => descargar(libre!, q)"
-        @cancelar="cancelar"
-        @descartar="ia.descartar"
-      />
-    </div>
-
     <!-- Lista -->
     <NAlert v-if="errorCarga" type="error" :show-icon="false" data-testid="explorador-error">
       <p class="error-texto">{{ esOllama ? errorCarga : t.errorBusqueda }}</p>
@@ -476,6 +460,7 @@ async function actualizarCatalogo(): Promise<void> {
           v-for="e in visibles"
           :key="e.nombre"
           :entrada="e"
+          :tamanos-familia="tamanos.get(e.familia.toLowerCase())"
           :instalado="instalado(e)"
           :descarga="descargaDe(e)"
           :libre-bytes="equipo?.libreBytes ?? null"
@@ -491,6 +476,27 @@ async function actualizarCatalogo(): Promise<void> {
         }}</NButton>
       </div>
     </template>
+
+    <!-- Un nombre exacto que el catálogo no tiene: después de los resultados, nunca encima. -->
+    <section v-if="nombreLibre" class="libre" data-testid="explorador-libre-bloque">
+      <h3 class="libre-titulo">{{ t.fueraTitulo }}</h3>
+      <p v-if="consultandoLibre" class="tenue" role="status">
+        <NSpin :size="12" /> {{ t.consultando }}
+      </p>
+      <div v-if="libre" class="wc-rejilla-tarjetas" data-testid="explorador-libre">
+        <TarjetaModelo
+          fuera
+          :entrada="libre"
+          :instalado="instalado(libre)"
+          :descarga="descargaDe(libre)"
+          :libre-bytes="equipo?.libreBytes ?? null"
+          :puede-descargar="puedeDescargar"
+          @descargar="(n, q) => descargar(libre!, q)"
+          @cancelar="cancelar"
+          @descartar="ia.descartar"
+        />
+      </div>
+    </section>
 
     <!-- Catálogo de Ollama: de cuándo es y botón para actualizarlo -->
     <footer v-if="esOllama && catalogo" class="catalogo" data-testid="explorador-catalogo">
@@ -530,6 +536,14 @@ async function actualizarCatalogo(): Promise<void> {
 }
 .tenue {
   color: var(--wc-texto-secundario);
+}
+.libre {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wc-esp-2);
+}
+.libre-titulo {
+  font-size: var(--wc-texto-md);
 }
 .mono {
   font-family: var(--fuente-mono);

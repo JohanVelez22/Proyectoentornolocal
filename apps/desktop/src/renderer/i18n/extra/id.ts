@@ -1007,11 +1007,27 @@ export const idExtra: TextosParciales = {
       anadidoOk:
         'OmniRoute ditambahkan. Kunci aksesnya belum ada: buat di dasbor OmniRoute dan tempel saat mengedit penyedia.',
       cuandoTitulo: 'Mana yang cocok untuk saya?',
-      cuando1: 'Jika hanya ingin mencoba beberapa model: OpenRouter.',
-      cuando2: 'Jika sudah punya akun NVIDIA atau menginginkan modelnya: NVIDIA.',
-      cuando3: 'Jika memakai beberapa penyedia atau kuota gratis dan ingin satu alamat: OmniRoute.',
-      cuando4:
-        'Jika tidak ingin apa pun keluar dari komputer Anda: gunakan model lokal di tab lainnya.',
+      cuandoOpcion: 'Opsi',
+      cuandoSi: 'Cocok untuk Anda jika…',
+      cuandoLocalNombre: 'Model lokal',
+      cuandoFilas: {
+        gemini: 'Anda ingin mulai gratis, tanpa kartu, dengan model Google (AI Studio).',
+        groq: 'Anda ingin paket gratis tanpa kartu untuk model terbuka seperti Llama 3.3 70B.',
+        openrouter:
+          'Anda ingin mencoba banyak model dari berbagai perusahaan dengan satu akun dan satu kunci; yang bertanda «:free» tidak berbayar.',
+        mistral:
+          'Anda ingin model Mistral dan pemakaian ringan sudah cukup (paket gratis berbatas rendah).',
+        cerebras: 'Anda ingin tingkat gratis untuk model terbuka besar seperti gpt-oss-120b.',
+        huggingface:
+          'Anda sudah memakai Hugging Face dan ingin modelnya, dengan bayar per pemakaian atau kredit bulanan akun PRO.',
+        cloudflare: 'Anda ingin kuota harian gratis (10.000 neuron per hari) tanpa bayar di awal.',
+        nvidia:
+          'Anda sudah punya akun NVIDIA atau ingin modelnya; Anda mulai dengan kredit uji coba.',
+        omniroute:
+          'Anda memakai beberapa penyedia atau kuota gratis dan ingin satu alamat lokal untuk semuanya.',
+        local:
+          'Anda tidak ingin apa pun keluar dari komputer atau memilih tidak bergantung pada internet dan kuota: gunakan Ollama atau LM Studio, di tab lain.',
+      },
       omni: {
         paso1: '1. Instal',
         paso2: '2. Mulai',
@@ -1048,6 +1064,10 @@ export const idExtra: TextosParciales = {
           'Berjalan di luar kendali WolfCore; jika tidak mewajibkan kunci, program apa pun di komputer Anda dapat memakainya.',
       },
       documentacion: 'Dokumentasi',
+    },
+    nube: {
+      agregarAyuda:
+        'Mendaftarkan layanan AI cloud dengan kunci Anda sendiri. Panduan di atas membuka formulir yang sama dengan isian awal; gunakan tombol ini untuk layanan yang tidak ada di sana.',
     },
   },
   iaProyecto: {
@@ -4996,7 +5016,7 @@ export const idExtra: TextosParciales = {
       titulo: 'Belum ada penyedia AI',
       texto:
         'Penyedia (OpenAI, Anthropic, OpenRouter, dan lainnya) memungkinkan agen Anda memakai model cloud. Kunci disimpan terenkripsi di komputer ini.',
-      accion: 'Tambah penyedia',
+      accion: 'Tambahkan penyedia sendiri',
     },
     iaSinModelos: {
       titulo: 'Belum ada model lokal',
@@ -6574,6 +6594,9 @@ export const idExtra: TextosParciales = {
         desconocido: 'Tanpa data',
       },
       fuera: 'Di luar katalog',
+      fueraTitulo: 'Tidak ada di daftar? Unduh dengan nama persis',
+      descripcionOriginal: 'Deskripsi asli (Inggris)',
+      tamanos: (n: number) => `${n} ukuran`,
       fueraNota: 'Ukuran sebenarnya menurut registri. Kemampuannya baru diketahui setelah diunduh.',
       consultando: 'Memeriksa ukuran di registri…',
       sinTamano: 'Ukuran tidak diketahui',

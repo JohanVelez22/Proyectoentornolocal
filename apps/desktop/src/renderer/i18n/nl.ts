@@ -2732,7 +2732,7 @@ export const nl: TextosParciales = {
       'Cloud-AI-providers. De sleutels worden versleuteld op deze computer opgeslagen en worden nooit getoond.',
     nube: {
       titulo: 'AI in de cloud',
-      agregar: 'Provider toevoegen',
+      agregar: 'Eigen provider toevoegen',
       vacio:
         'U hebt nog geen provider toegevoegd. Voeg OpenAI, Anthropic, Gemini, Hermes (Nous) of een OpenAI-compatibele provider toe.',
       errorLista: 'Kan de lijst met providers niet lezen',

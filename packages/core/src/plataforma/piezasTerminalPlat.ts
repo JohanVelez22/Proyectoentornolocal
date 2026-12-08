@@ -1,6 +1,7 @@
-import { execFile } from 'node:child_process';
+import { execFile, spawn } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import path from 'node:path';
+import { crearLectorProgreso, type AvanceHerramienta } from '../herramientas/lectorProgreso';
 import { powershellSistema, rutaPerfilPowerShell } from './ohMyPoshWin';
 import { esRutaDeUnidad } from './raizSistema';
 import { sistemaActual } from './sistema';
@@ -125,6 +126,50 @@ export const ejecutarCorto: EjecutarCorto = (archivo, args, plazoMs) =>
         });
       },
     );
+  });
+
+/**
+ * Como `ejecutarCorto` (mismo contrato: nunca rechaza), pero sin esperar al final para enterarse
+ * de nada: lee la salida a medida que llega y avisa del avance (fase, porcentaje y bytes) con
+ * `alAvance`. Sin shell; si pasa el plazo, se corta el proceso.
+ */
+export const ejecutarConProgreso = (
+  archivo: string,
+  args: string[],
+  plazoMs: number,
+  alAvance: (a: AvanceHerramienta) => void,
+): Promise<{ codigo: number; salida: string }> =>
+  new Promise((resolver) => {
+    const lector = crearLectorProgreso();
+    let salida = '';
+    let terminado = false;
+    const fin = (codigo: number): void => {
+      if (terminado) return;
+      terminado = true;
+      clearTimeout(reloj);
+      resolver({ codigo, salida: salida.slice(-8000) });
+    };
+    let hijo: ReturnType<typeof spawn>;
+    try {
+      hijo = spawn(archivo, args, { windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'] });
+    } catch {
+      resolver({ codigo: 1, salida: '' });
+      return;
+    }
+    const reloj = setTimeout(() => {
+      hijo.kill();
+      fin(1);
+    }, plazoMs);
+    const trozo = (b: Buffer): void => {
+      const t = b.toString('utf8');
+      salida = (salida + t).slice(-16_000);
+      const a = lector.alimentar(t);
+      if (a) alAvance(a);
+    };
+    hijo.stdout?.on('data', trozo);
+    hijo.stderr?.on('data', trozo);
+    hijo.once('error', () => fin(1));
+    hijo.once('close', (codigo) => fin(codigo ?? 1));
   });
 
 /** Como `ejecutarCorto`, con el entorno COMPLETO del hijo dado (sin heredar el de la app). */

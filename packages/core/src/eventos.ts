@@ -29,7 +29,14 @@ import type { EventoPruebas } from './proyectos/pruebas';
 import type { EstadoDispositivo } from './git/sesionGithub';
 import type { EstadoSondeoGithub } from './git/avisosGithub';
 import type { PasoPublicar } from './git/publicarGithub';
-import type { EstadoHosts, EstadoServicio, EstadoTunel, ProgresoInstalacion, Sitio } from './tipos';
+import type {
+  EstadoHosts,
+  EstadoServicio,
+  EstadoTunel,
+  ProgresoHerramienta,
+  ProgresoInstalacion,
+  Sitio,
+} from './tipos';
 
 export interface ProgresoBd {
   operacion: 'restaurar' | 'respaldar' | 'importar';
@@ -95,6 +102,8 @@ export type EventosNucleo = {
   /** URL de autorización de `cloudflared tunnel login` mientras espera (null al terminar). */
   'tunel:autorizacion': { url: string | null };
   'instalacion:progreso': ProgresoInstalacion;
+  /** Avance de una instalación con winget u otro gestor (fase, porcentaje si lo hay y bytes). */
+  'herramienta:progreso': ProgresoHerramienta;
   'hosts:estado': EstadoHosts;
   'bd:progreso': ProgresoBd;
   /** La importación de un perfil pasó a otra fase. */

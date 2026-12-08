@@ -447,6 +447,7 @@ const filasConexion = computed(() => [
             {{ tn.nube.agregar }}
           </NButton>
         </header>
+        <p class="ayuda-agregar" data-testid="nube-agregar-ayuda">{{ tn.nube.agregarAyuda }}</p>
         <NAlert v-if="ia.errorProveedores" type="error" :title="tn.nube.errorLista">
           {{ ia.errorProveedores }}
         </NAlert>
@@ -823,6 +824,11 @@ const filasConexion = computed(() => [
 }
 .empuja {
   margin-left: auto;
+}
+.ayuda-agregar {
+  margin: calc(var(--wc-esp-1) * -1) 0 0;
+  font-size: var(--wc-texto-xs);
+  opacity: 0.75;
 }
 .pestanas {
   margin-bottom: 14px;

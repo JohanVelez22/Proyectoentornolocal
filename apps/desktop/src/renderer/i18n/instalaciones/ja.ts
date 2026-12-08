@@ -14,6 +14,7 @@ export const instalacionesJa: TextosInstalaciones = {
       'LM Studio がモデルをダウンロードできませんでした(コード {codigo})。',
     'ia.explorador_nombre': 'モデル名が無効です。',
     'ia.lmstudio_servidor_fallo': 'LM Studio のサーバーを起動できませんでした（コード {codigo}）。',
+    'ia.lmstudio_sin_app': 'このパソコンで LM Studio が見つかりませんでした。',
   },
   ui: {
     winget: {
@@ -32,6 +33,19 @@ export const instalacionesJa: TextosInstalaciones = {
       instalado: 'インストール済み',
       noInstalado: '未インストール',
       paginaOficial: '公式ページ',
+    },
+    progreso: {
+      fases: {
+        preparando: '準備中…',
+        descargando: 'ダウンロード中…',
+        verificando: 'ダウンロードを検証中…',
+        instalando: 'インストール中…',
+      },
+      bytes: (hecho: string, total: string) => `${hecho} / ${total}`,
+      porcentaje: (n: number) => `${n} %`,
+      segundos: (s: number) => `${s} s`,
+      etiqueta: 'インストールの進行状況',
+      aviso: '数分かかることがあります。WolfCore Dev を閉じないでください。',
     },
     pwsh: {
       titulo: 'PowerShell 7',
@@ -85,12 +99,19 @@ export const instalacionesJa: TextosInstalaciones = {
       instalarAyuda:
         'LM Studio はインストールされていません。winget（ElementLabs.LMStudio）で、あなたのユーザーだけにインストールします:',
       sinCli:
-        'LM Studio はインストールされていますが、lms ツールがありません。LM Studio を一度開いてから「再確認」を押してください。',
+        'LM Studio はインストール済みですが、lms ツールがまだ作成されていません。ここから開くと、WolfCore Dev が自動で確認します。',
       iniciar: 'サーバーを起動',
       iniciarAyuda:
         'LM Studio のサーバーを 127.0.0.1:1234 でのみ起動します（他のコンピューターからは見えません）。実行されるのは:',
       iniciando: (s: number) => `サーバーを起動中…（${s} 秒）`,
       iniciado: 'LM Studio のサーバーを 127.0.0.1:1234 で起動しました。',
+      abrir: 'LM Studio を開く',
+      abriendo: 'LM Studio を開いています…',
+      esperandoCli: (s: number) => `LM Studio の準備が終わるのを待っています…（${s} 秒）`,
+      noAparecio:
+        'LM Studio はまだ lms ツールを作成していません。読み込みが終わるまで待って、「再確認」を押してください。',
+      abrirFallo: 'LM Studio を開けませんでした。',
+      listo: '完了：lms ツールが使えるようになりました。',
     },
     agentes: {
       grupoCli: 'コンソール（CLI）',

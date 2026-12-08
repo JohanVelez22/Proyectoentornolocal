@@ -4,7 +4,9 @@ import { NAlert, NButton, NRadioButton, NRadioGroup, NTag } from 'naive-ui';
 import { computed, onMounted, ref } from 'vue';
 import { api } from '../../api';
 import { useAccion } from '../../composables/useAccion';
+import { useCronometroSegun } from '../../composables/useCronometro';
 import { textos } from '../../i18n';
+import ProgresoInstalacion from '../ProgresoInstalacion.vue';
 import AparienciaTerminal from './AparienciaTerminal.vue';
 import FuenteTerminales from './FuenteTerminales.vue';
 import SelectorFuentes from './SelectorFuentes.vue';
@@ -21,6 +23,7 @@ const tp = textos.herramientas.promptTerminal;
 const faltaPrograma = textos.errores.codigos['herramientas.ohmyposh_no_instalado'];
 const ta = textos.herramientas.archivoAjeno;
 const { ejecutar, ocupado } = useAccion();
+const segundosInstalar = useCronometroSegun(() => ocupado('instalar'));
 
 /** Comando que la persona ejecuta si prefiere que el propio programa descargue la fuente. */
 const COMANDO_FUENTE = 'oh-my-posh font install meslo';
@@ -203,6 +206,13 @@ function copiarComando(): void {
           {{ ocupado('instalar') ? t.instalando : t.instalar }}
         </NButton>
       </div>
+      <ProgresoInstalacion
+        v-if="ocupado('instalar')"
+        servicio="ohmyposh"
+        fase="descargando"
+        :segundos="segundosInstalar"
+        data-testid="omp-progreso"
+      />
     </section>
 
     <NAlert

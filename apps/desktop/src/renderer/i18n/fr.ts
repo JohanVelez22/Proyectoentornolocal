@@ -3875,12 +3875,29 @@ export const fr: Textos = {
       anadidoOk:
         'OmniRoute ajouté. Il manque sa clé d’accès : créez-la dans le tableau de bord d’OmniRoute et collez-la en modifiant le fournisseur.',
       cuandoTitulo: 'Lequel me convient ?',
-      cuando1: 'Si vous voulez juste essayer plusieurs modèles : OpenRouter.',
-      cuando2: 'Si vous avez déjà un compte NVIDIA ou voulez ses modèles : NVIDIA.',
-      cuando3:
-        'Si vous utilisez plusieurs fournisseurs ou quotas gratuits et voulez une seule adresse : OmniRoute.',
-      cuando4:
-        'Si vous ne voulez rien envoyer hors de votre ordinateur : utilisez les modèles locaux, dans l’autre onglet.',
+      cuandoOpcion: 'Option',
+      cuandoSi: 'Il vous convient si…',
+      cuandoLocalNombre: 'Modèles locaux',
+      cuandoFilas: {
+        gemini:
+          'vous voulez commencer gratuitement, sans carte, avec les modèles de Google (AI Studio).',
+        groq: 'vous voulez une offre gratuite sans carte pour des modèles ouverts comme Llama 3.3 70B.',
+        openrouter:
+          "vous voulez essayer de nombreux modèles d'entreprises différentes avec un seul compte et une seule clé ; ceux marqués «:free» ne coûtent rien.",
+        mistral:
+          "vous voulez les modèles de Mistral et un usage léger vous suffit (l'offre gratuite a des limites basses).",
+        cerebras: 'vous voulez un niveau gratuit pour un grand modèle ouvert comme gpt-oss-120b.',
+        huggingface:
+          "vous utilisez déjà Hugging Face et voulez ses modèles, en payant à l'usage ou avec les crédits mensuels d'un compte PRO.",
+        cloudflare:
+          'vous voulez un quota quotidien gratuit (10 000 neurones par jour) sans payer au départ.',
+        nvidia:
+          'vous avez déjà un compte NVIDIA ou voulez ses modèles ; vous commencez avec des crédits d’essai.',
+        omniroute:
+          'vous utilisez plusieurs fournisseurs ou quotas gratuits et voulez une seule adresse locale pour tous.',
+        local:
+          "vous ne voulez rien envoyer hors de votre ordinateur ou préférez ne pas dépendre d'internet ni de quotas : utilisez Ollama ou LM Studio, dans l'autre onglet.",
+      },
       omni: {
         paso1: '1. Installer',
         paso2: '2. Démarrer',
@@ -3926,7 +3943,9 @@ export const fr: Textos = {
       'Fournisseurs d’IA dans le cloud. Les clés sont enregistrées chiffrées sur cet ordinateur et ne sont jamais affichées.',
     nube: {
       titulo: 'IA dans le cloud',
-      agregar: 'Ajouter un fournisseur',
+      agregar: 'Ajouter un fournisseur personnel',
+      agregarAyuda:
+        "Enregistre un service d'IA dans le cloud avec votre propre clé. Les guides ci-dessus ouvrent ce même formulaire déjà rempli ; utilisez ce bouton pour un service qui n'y figure pas.",
       vacio:
         'Vous n’avez encore ajouté aucun fournisseur. Ajoutez OpenAI, Anthropic, Gemini, Hermes (Nous) ou un fournisseur compatible OpenAI.',
       errorLista: 'Impossible de lire la liste des fournisseurs',
@@ -10590,7 +10609,7 @@ export const fr: Textos = {
       titulo: 'Aucun fournisseur d’IA pour le moment',
       texto:
         'Un fournisseur (OpenAI, Anthropic, OpenRouter et d’autres) permet d’utiliser des modèles dans le cloud depuis vos agents. La clé est chiffrée sur cet ordinateur.',
-      accion: 'Ajouter un fournisseur',
+      accion: 'Ajouter un fournisseur personnel',
     },
     iaSinModelos: {
       titulo: 'Aucun modèle local pour le moment',
@@ -12403,6 +12422,9 @@ export const fr: Textos = {
         desconocido: 'Sans données',
       },
       fuera: 'Hors catalogue',
+      fueraTitulo: 'Pas dans la liste ? Télécharger par nom exact',
+      descripcionOriginal: "Description d'origine (anglais)",
+      tamanos: (n: number) => (n === 1 ? '1 taille' : `${n} tailles`),
       fueraNota:
         'Taille réelle selon le registre. Ses capacités seront connues après le téléchargement.',
       consultando: 'Consultation de la taille dans le registre…',

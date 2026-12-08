@@ -1050,11 +1050,26 @@ export const itExtra: TextosParciales = {
       anadidoOk:
         'OmniRoute aggiunto. Manca la chiave di accesso: la crei nel pannello di OmniRoute e la incolli modificando il provider.',
       cuandoTitulo: 'Quale mi conviene?',
-      cuando1: 'Se vuole solo provare vari modelli: OpenRouter.',
-      cuando2: 'Se ha già un account NVIDIA o vuole i suoi modelli: NVIDIA.',
-      cuando3: 'Se usa più provider o quote gratuite e vuole un solo indirizzo: OmniRoute.',
-      cuando4:
-        'Se non vuole che nulla esca dal suo computer: usi i modelli locali, nell’altra scheda.',
+      cuandoOpcion: 'Opzione',
+      cuandoSi: 'Ti conviene se…',
+      cuandoLocalNombre: 'Modelli locali',
+      cuandoFilas: {
+        gemini: 'vuoi iniziare gratis, senza carta, con i modelli di Google (AI Studio).',
+        groq: 'vuoi un piano gratuito senza carta per modelli aperti come Llama 3.3 70B.',
+        openrouter:
+          'vuoi provare molti modelli di aziende diverse con un solo account e una sola chiave; quelli con «:free» non costano nulla.',
+        mistral:
+          'vuoi i modelli di Mistral e ti basta un uso leggero (il piano gratuito ha limiti bassi).',
+        cerebras: 'vuoi un livello gratuito per un grande modello aperto come gpt-oss-120b.',
+        huggingface:
+          'usi già Hugging Face e vuoi i suoi modelli, pagando a consumo o con i crediti mensili di un account PRO.',
+        cloudflare:
+          'vuoi una quota giornaliera gratuita (10 000 neuroni al giorno) senza pagare all’inizio.',
+        nvidia: 'hai già un account NVIDIA o vuoi i suoi modelli; inizi con crediti di prova.',
+        omniroute: 'usi più provider o quote gratuite e vuoi un solo indirizzo locale per tutti.',
+        local:
+          'non vuoi che nulla esca dal tuo computer o preferisci non dipendere da internet né da quote: usa Ollama o LM Studio, nell’altra scheda.',
+      },
       omni: {
         paso1: '1. Installare',
         paso2: '2. Avviare',
@@ -1099,6 +1114,10 @@ export const itExtra: TextosParciales = {
       agentes: 'Agenti',
       nube: 'Cloud',
       local: 'Modelli locali',
+    },
+    nube: {
+      agregarAyuda:
+        'Registra un servizio di IA nel cloud con la tua chiave. Le guide qui sopra aprono questo stesso modulo già compilato; usa questo pulsante per un servizio che non è presente.',
     },
   },
   iaProyecto: {
@@ -5097,7 +5116,7 @@ export const itExtra: TextosParciales = {
       titulo: 'Ancora nessun provider IA',
       texto:
         'Un provider (OpenAI, Anthropic, OpenRouter e altri) permette ai suoi agenti di usare modelli nel cloud. La chiave viene memorizzata cifrata su questo computer.',
-      accion: 'Aggiungi provider',
+      accion: 'Aggiungi un provider personale',
     },
     iaSinModelos: {
       titulo: 'Ancora nessun modello locale',
@@ -6692,6 +6711,9 @@ export const itExtra: TextosParciales = {
         desconocido: 'Senza dati',
       },
       fuera: 'Fuori catalogo',
+      fueraTitulo: 'Non è nell’elenco? Scarica per nome esatto',
+      descripcionOriginal: 'Descrizione originale (inglese)',
+      tamanos: (n: number) => (n === 1 ? '1 dimensione' : `${n} dimensioni`),
       fueraNota:
         'Dimensione reale secondo il registro. Le sue capacità si conosceranno dopo averlo scaricato.',
       consultando: 'Controllo della dimensione nel registro…',

@@ -1298,6 +1298,20 @@ export interface ProgresoInstalacion {
   mensaje?: string;
 }
 
+/**
+ * Avance de una instalación con un programa externo (winget, gestores de piezas…): fase, porcentaje
+ * (null si el programa no lo informa) y bytes. `clave` dice de qué instalación es (`winget:git`,
+ * `piezas`); la ventana solo pinta las suyas.
+ */
+export interface ProgresoHerramienta {
+  clave: string;
+  fase: 'preparando' | 'descargando' | 'verificando' | 'instalando';
+  porcentaje: number | null;
+  /** Bytes bajados y totales cuando el programa los informa («12.3 MB / 120 MB»). */
+  hecho: number | null;
+  total: number | null;
+}
+
 export interface EstadoHosts {
   pendientes: string[];
   duplicadosFuera: string[];

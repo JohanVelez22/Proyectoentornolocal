@@ -2740,7 +2740,7 @@ export const pl: TextosParciales = {
       'Dostawcy AI w chmurze. Klucze są zapisywane w postaci zaszyfrowanej na tym komputerze i nigdy nie są wyświetlane.',
     nube: {
       titulo: 'AI w chmurze',
-      agregar: 'Dodaj dostawcę',
+      agregar: 'Dodaj własnego dostawcę',
       vacio:
         'Nie dodano jeszcze żadnego dostawcy. Proszę dodać OpenAI, Anthropic, Gemini, Hermes (Nous) lub dostawcę zgodnego z OpenAI.',
       errorLista: 'Nie udało się odczytać listy dostawców',

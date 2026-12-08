@@ -10,12 +10,14 @@ import { useIa } from '../stores/ia';
 import {
   COMANDO_INSTALAR_OMNIROUTE,
   DOC_OMNIROUTE,
+  GUIAS_NUBE,
   idDeNombre,
   URL_BASE_OMNIROUTE,
 } from '../utilidades/ia';
 import { rellenar } from '../utilidades/equipo';
 import AjustesLocalIa from './AjustesLocalIa.vue';
 import GuiasNubeGratis from './GuiasNubeGratis.vue';
+import ProgresoInstalacion from './ProgresoInstalacion.vue';
 import TextoLargo from './TextoLargo.vue';
 
 /**
@@ -33,6 +35,12 @@ const props = defineProps<{ proveedores: ProveedorIaPublico[] | null }>();
 const emit = defineEmits<{ plantilla: [nombre: string] }>();
 
 const t = textos.ia.guia;
+/** Una fila por cada guía de proveedor, OmniRoute y los modelos locales (sin nombre propio: se traduce). */
+const FILAS_CUANDO: readonly { id: keyof typeof t.cuandoFilas; nombre?: string }[] = [
+  ...GUIAS_NUBE.map((g) => ({ id: g.id as keyof typeof t.cuandoFilas, nombre: g.preset })),
+  { id: 'omniroute', nombre: 'OmniRoute' },
+  { id: 'local' },
+];
 const tio = textos.instalaciones.omni;
 const tw = textos.instalaciones.winget;
 const to = textos.ia.guia.omni;
@@ -255,14 +263,16 @@ async function anadirYProbar(): Promise<void> {
               <p>{{ t.noInstalado }}</p>
               <TextoLargo :texto="estado.comandoInstalar ?? COMANDO_INSTALAR_OMNIROUTE" mono />
               <p class="herr-tenue">{{ tio.instalarAyuda }}</p>
-              <div v-if="ocupado('omniroute-instalar')" class="acciones" role="status">
-                <NSpin size="small" />
-                <span data-testid="omniroute-instalando">{{ tw.ejecutando(segundos) }}</span>
-              </div>
+              <ProgresoInstalacion
+                v-if="ocupado('omniroute-instalar')"
+                fase="descargando"
+                :segundos="segundos"
+                testid="omniroute-instalando"
+              />
               <div v-else-if="confirmandoInstalar" class="acciones">
                 <NButton
                   size="small"
-                  type="primary"
+                  type="success"
                   data-testid="omniroute-instalar-confirmar"
                   @click="instalarOmni"
                   >{{ tw.confirmar }}</NButton
@@ -448,12 +458,20 @@ async function anadirYProbar(): Promise<void> {
     </div>
 
     <h4>{{ t.cuandoTitulo }}</h4>
-    <ul class="cuando">
-      <li>{{ t.cuando1 }}</li>
-      <li>{{ t.cuando2 }}</li>
-      <li>{{ t.cuando3 }}</li>
-      <li>{{ t.cuando4 }}</li>
-    </ul>
+    <table class="cuando" data-testid="guia-cuando">
+      <thead>
+        <tr>
+          <th scope="col">{{ t.cuandoOpcion }}</th>
+          <th scope="col">{{ t.cuandoSi }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr v-for="f in FILAS_CUANDO" :key="f.id" :data-testid="`cuando-${f.id}`">
+          <th scope="row">{{ f.nombre ?? t.cuandoLocalNombre }}</th>
+          <td>{{ t.cuandoFilas[f.id] }}</td>
+        </tr>
+      </tbody>
+    </table>
   </section>
 </template>
 
@@ -551,8 +569,37 @@ async function anadirYProbar(): Promise<void> {
 .acciones a {
   color: var(--texto-enlace);
 }
+/* «¿Cuál me conviene?»: una fila por opción, el nombre fijo a la izquierda y el motivo a la derecha. */
 .cuando {
-  margin: 0;
-  padding-inline-start: var(--wc-esp-6);
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--wc-texto-sm);
+}
+.cuando th,
+.cuando td {
+  padding: var(--wc-esp-2) var(--wc-esp-3);
+  border-bottom: 1px solid var(--wc-borde-suave);
+  text-align: start;
+  vertical-align: top;
+}
+.cuando thead th {
+  color: var(--wc-texto-secundario);
+  font-size: var(--wc-texto-xs);
+  font-weight: 600;
+}
+.cuando tbody th {
+  width: 12rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.cuando tbody tr:last-child th,
+.cuando tbody tr:last-child td {
+  border-bottom: 0;
+}
+@media (max-width: 720px) {
+  .cuando tbody th {
+    width: auto;
+    white-space: normal;
+  }
 }
 </style>

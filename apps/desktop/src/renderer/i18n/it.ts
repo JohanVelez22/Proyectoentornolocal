@@ -2712,7 +2712,7 @@ export const it: TextosParciales = {
       'Provider di IA nel cloud. Le chiavi vengono salvate cifrate su questo computer e non vengono mai mostrate.',
     nube: {
       titulo: 'IA nel cloud',
-      agregar: 'Aggiungere provider',
+      agregar: 'Aggiungi un provider personale',
       vacio:
         'Non ha ancora aggiunto alcun provider. Aggiunga OpenAI, Anthropic, Gemini, Hermes (Nous) o un provider compatibile con OpenAI.',
       errorLista: "Impossibile leggere l'elenco dei provider",

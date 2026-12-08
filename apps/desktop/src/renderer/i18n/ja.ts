@@ -2693,7 +2693,7 @@ export const ja: TextosParciales = {
       'クラウド AI プロバイダーを管理します。キーはこのPCに暗号化保存され、表示されません。',
     nube: {
       titulo: 'クラウド AI',
-      agregar: 'プロバイダーを追加',
+      agregar: '独自のプロバイダーを追加',
       vacio:
         'プロバイダーはまだ追加されていません。OpenAI、Anthropic、Gemini、Hermes (Nous) または OpenAI 互換プロバイダーを追加してください。',
       errorLista: 'プロバイダー一覧を読み取れませんでした',

@@ -10,7 +10,7 @@ import {
   type IdPieza,
   type VistaIntegracion,
 } from '@pel/core';
-import { NAlert, NButton, NRadioButton, NRadioGroup, NSpin, NTag } from 'naive-ui';
+import { NAlert, NButton, NRadioButton, NRadioGroup, NTag } from 'naive-ui';
 import { computed, nextTick, onMounted, ref, watch } from 'vue';
 import { api } from '../../api';
 import { mensajeDeError, useAccion } from '../../composables/useAccion';
@@ -18,6 +18,7 @@ import { useCronometro } from '../../composables/useCronometro';
 import { textos } from '../../i18n';
 import AvisoAcuerdosWinget from '../AvisoAcuerdosWinget.vue';
 import LogoTecnologia from '../LogoTecnologia.vue';
+import ProgresoInstalacion from '../ProgresoInstalacion.vue';
 import ComandoPieza from './ComandoPieza.vue';
 import VistaDiff from './VistaDiff.vue';
 
@@ -484,14 +485,11 @@ async function aplicar(): Promise<void> {
               <small v-if="p.detalle" class="piezas-error" role="alert">{{ p.detalle }}</small>
             </li>
           </ol>
-          <div v-if="lote.corriendo" class="herr-fila" role="status" aria-live="polite">
-            <NSpin size="small" />
-            <span data-testid="piezas-lote-progreso"
-              >{{
-                tpasos.progreso(Math.min(pasoActual + 1, lote.pasos.length), lote.pasos.length)
-              }}
-              · {{ textos.instalaciones.winget.ejecutando(segundos) }}</span
-            >
+          <div v-if="lote.corriendo">
+            <p class="piezas-texto" data-testid="piezas-lote-progreso">
+              {{ tpasos.progreso(Math.min(pasoActual + 1, lote.pasos.length), lote.pasos.length) }}
+            </p>
+            <ProgresoInstalacion clave="piezas" :segundos="segundos" />
           </div>
           <p
             v-else-if="lote.terminado"

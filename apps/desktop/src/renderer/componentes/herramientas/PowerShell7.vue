@@ -7,6 +7,7 @@ import { useAccion } from '../../composables/useAccion';
 import { useCronometro } from '../../composables/useCronometro';
 import { textos } from '../../i18n';
 import AvisoAcuerdosWinget from '../AvisoAcuerdosWinget.vue';
+import ProgresoInstalacion from '../ProgresoInstalacion.vue';
 
 /**
  * PowerShell 7 (Personalizar terminal): versión instalada, la última publicada y si está
@@ -92,7 +93,7 @@ async function confirmar(): Promise<void> {
     </div>
 
     <div v-if="estado && accion && !confirmando" class="fila">
-      <NButton type="primary" size="small" data-testid="pwsh7-pedir" @click="pedir">
+      <NButton type="success" size="small" data-testid="pwsh7-pedir" @click="pedir">
         {{ accion }}
       </NButton>
     </div>
@@ -111,12 +112,14 @@ async function confirmar(): Promise<void> {
           <li>{{ t.pasoMsiexec }}</li>
         </ol>
       </template>
-      <div v-if="ocupado('instalar')" class="fila" role="status" aria-live="polite">
-        <NSpin size="small" />
-        <span data-testid="pwsh7-progreso">{{ tw.ejecutando(segundos) }}</span>
-      </div>
+      <ProgresoInstalacion
+        v-if="ocupado('instalar')"
+        clave="winget:pwsh"
+        :segundos="segundos"
+        testid="pwsh7-progreso"
+      />
       <div v-else class="fila">
-        <NButton type="primary" size="small" data-testid="pwsh7-confirmar" @click="confirmar">
+        <NButton type="success" size="small" data-testid="pwsh7-confirmar" @click="confirmar">
           {{ tw.confirmar }}
         </NButton>
         <NButton size="small" @click="confirmando = false">{{ textos.acciones.cancelar }}</NButton>

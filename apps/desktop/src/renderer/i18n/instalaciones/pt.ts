@@ -14,6 +14,7 @@ export const instalacionesPt: TextosInstalaciones = {
     'ia.explorador_nombre': 'O nome do modelo não é válido.',
     'ia.lmstudio_servidor_fallo':
       'Não foi possível iniciar o servidor do LM Studio (código {codigo}).',
+    'ia.lmstudio_sin_app': 'O LM Studio não foi encontrado neste computador.',
   },
   ui: {
     winget: {
@@ -32,6 +33,19 @@ export const instalacionesPt: TextosInstalaciones = {
       instalado: 'Instalado',
       noInstalado: 'Não instalado',
       paginaOficial: 'Página oficial',
+    },
+    progreso: {
+      fases: {
+        preparando: 'Preparando…',
+        descargando: 'Baixando…',
+        verificando: 'Verificando o download…',
+        instalando: 'Instalando…',
+      },
+      bytes: (hecho: string, total: string) => `${hecho} / ${total}`,
+      porcentaje: (n: number) => `${n} %`,
+      segundos: (s: number) => `${s} s`,
+      etiqueta: 'Progresso da instalação',
+      aviso: 'Pode levar alguns minutos: não feche o WolfCore Dev.',
     },
     pwsh: {
       titulo: 'PowerShell 7',
@@ -85,12 +99,19 @@ export const instalacionesPt: TextosInstalaciones = {
       instalarAyuda:
         'O LM Studio não está instalado. É instalado com o winget (ElementLabs.LMStudio), só para o seu usuário:',
       sinCli:
-        'O LM Studio está instalado, mas falta a ferramenta lms: abra o LM Studio uma vez e clique em «Verificar de novo».',
+        'O LM Studio está instalado, mas ainda não criou a sua ferramenta lms. Abra-o daqui e o WolfCore Dev verificará sozinho.',
       iniciar: 'Iniciar servidor',
       iniciarAyuda:
         'Inicia o servidor do LM Studio só em 127.0.0.1:1234 (não fica visível de outros computadores). Será executado:',
       iniciando: (s: number) => `Iniciando o servidor… (${s} s)`,
       iniciado: 'Servidor do LM Studio iniciado em 127.0.0.1:1234.',
+      abrir: 'Abrir o LM Studio',
+      abriendo: 'Abrindo o LM Studio…',
+      esperandoCli: (s: number) => `Aguardando o LM Studio terminar de se preparar… (${s} s)`,
+      noAparecio:
+        'O LM Studio ainda não criou a sua ferramenta lms. Deixe-o terminar de carregar e toque em «Verificar de novo».',
+      abrirFallo: 'Não foi possível abrir o LM Studio.',
+      listo: 'Pronto: a ferramenta lms já está disponível.',
     },
     agentes: {
       grupoCli: 'De console (CLI)',

@@ -3730,11 +3730,26 @@ export const en: Textos = {
       anadidoOk:
         'OmniRoute added. Its access key is still missing: create it in the OmniRoute dashboard and paste it when editing the provider.',
       cuandoTitulo: 'Which one suits me?',
-      cuando1: 'If you just want to try several models: OpenRouter.',
-      cuando2: 'If you already have an NVIDIA account or want its models: NVIDIA.',
-      cuando3: 'If you use several providers or free quotas and want a single address: OmniRoute.',
-      cuando4:
-        'If you do not want anything to leave your computer: use the local models, in the other tab.',
+      cuandoOpcion: 'Option',
+      cuandoSi: 'It suits you if…',
+      cuandoLocalNombre: 'Local models',
+      cuandoFilas: {
+        gemini: 'you want to start free, with no card, using Google models (AI Studio).',
+        groq: 'you want a free, no-card plan for open models such as Llama 3.3 70B.',
+        openrouter:
+          'you want to try many models from different companies with one account and one key; the ones marked “:free” cost nothing.',
+        mistral: 'you want Mistral models and light use is enough (the free plan has low limits).',
+        cerebras: 'you want a free tier for a large open model such as gpt-oss-120b.',
+        huggingface:
+          'you already use Hugging Face and want its models, paying per use or with the monthly credits of a PRO account.',
+        cloudflare: 'you want a free daily quota (10,000 neurons a day) with no upfront payment.',
+        nvidia:
+          'you already have an NVIDIA account or want its models; you start with trial credits.',
+        omniroute:
+          'you use several providers or free quotas and want a single local address for all.',
+        local:
+          'you do not want anything to leave your computer, or prefer not to depend on the internet or quotas: use Ollama or LM Studio, in the other tab.',
+      },
       omni: {
         paso1: '1. Install',
         paso2: '2. Start',
@@ -3777,7 +3792,9 @@ export const en: Textos = {
       'Cloud AI providers. Keys are stored encrypted on this computer and are never shown.',
     nube: {
       titulo: 'Cloud AI',
-      agregar: 'Add provider',
+      agregar: 'Add your own provider',
+      agregarAyuda:
+        'Registers a cloud AI service with your own key. The guides above open this same form prefilled; use this button for a service that is not in them.',
       vacio:
         'You have not added any provider yet. Add OpenAI, Anthropic, Gemini, Hermes (Nous) or an OpenAI-compatible one.',
       errorLista: 'Could not read the provider list',
@@ -10276,7 +10293,7 @@ export const en: Textos = {
       titulo: 'No AI providers yet',
       texto:
         'A provider (OpenAI, Anthropic, OpenRouter and others) lets your agents use cloud models. The key is stored encrypted on this computer.',
-      accion: 'Add provider',
+      accion: 'Add your own provider',
     },
     iaSinModelos: {
       titulo: 'No local models yet',
@@ -12044,6 +12061,9 @@ export const en: Textos = {
         desconocido: 'No data',
       },
       fuera: 'Not in the catalog',
+      fueraTitulo: 'Not in the list? Download by exact name',
+      descripcionOriginal: 'Original description (English)',
+      tamanos: (n: number) => (n === 1 ? '1 size' : `${n} sizes`),
       fueraNota:
         'Real size according to the registry. Its capabilities will be known after downloading it.',
       consultando: 'Checking the size in the registry…',
