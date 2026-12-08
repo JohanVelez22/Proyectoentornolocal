@@ -433,8 +433,10 @@ const colores = computed(() => ({
   align-items: center;
   column-gap: var(--wc-esp-6);
   padding: var(--wc-esp-3) var(--wc-esp-3) var(--wc-esp-3) var(--wc-esp-6);
+  border: 1px solid rgba(var(--acento-rgb), 0.16);
   border-radius: var(--wc-radio-md);
-  background: var(--wc-superficie-hundida);
+  /* Superficie suave del tema (un toque del acento), no una caja negra. */
+  background: rgba(var(--acento-rgb), 0.05);
 }
 .columna {
   position: relative;
