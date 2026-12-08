@@ -1802,7 +1802,26 @@ export const jaExtra: TextosParciales = {
       modelosAyuda:
         '最小モデルは最も速い反面、誤りが最も多くなります。small モデルはより正確ですが、サイズが大きく遅くなります。各モデルはご依頼のときだけダウンロードされます。',
       primeroPrograma: 'モデルを使うには、先に whisper.cpp プログラムをインストールしてください。',
+      descripciones: {
+        tiny: '最小：最速。短いメモや低スペックのパソコン向け。',
+        base: 'ベース：日常使いに向く、速度と精度のバランス。',
+        small: 'スモール：より高精度。長い口述や複数言語向け。',
+        'medium-q5_0': 'ミディアム：少ないメモリで高精度（圧縮版）。',
+        'large-v3-turbo-q5_0': 'ターボ圧縮版：大型モデルに近い精度。RAM 16 GB 以上のパソコン向け。',
+        'large-v3-turbo': 'ターボ完全版：最高精度。重く、より多くのメモリが必要。',
+      },
+      niveles: {
+        rapido: '高速',
+        equilibrado: 'バランス',
+        preciso: '高精度',
+        muyPreciso: '超高精度',
+      },
+      recomendado: 'このパソコンにおすすめ',
+      ram: 'RAM ≈ {ram}',
       modelos: {
+        'medium-q5_0': 'Medium (q5_0)',
+        'large-v3-turbo-q5_0': 'Large-v3 Turbo (q5_0)',
+        'large-v3-turbo': 'Large-v3 Turbo',
         tiny: '最小（tiny）',
         base: '標準（base）',
         small: '小（small）',
@@ -6376,6 +6395,11 @@ export const jaExtra: TextosParciales = {
         '回答は Windows の音声でオフラインのまま読み上げます。コードブロックは読み上げません。',
       lecturaAuto: '回答を自動で読み上げる（Zen-Pas とチャット）',
       voz: '声',
+      vocesNaturales: '自然な音声',
+      vocesSistema: 'システムの音声',
+      descargarNaturales: '自然な音声をダウンロード',
+      naturalesAyuda:
+        '自然な音声はこのパソコン上で生成され、システムの音声よりずっと自然に聞こえます。何も入っていない場合はシステムの音声を使います。',
       vozAutomatica: '自動（アプリの言語の声）',
       probar: '声を試す',
       muestra: 'こんにちは、Zen-Pas です。回答はこのように読み上げられます。',
@@ -6542,6 +6566,24 @@ export const jaExtra: TextosParciales = {
     alta: '品質: 高',
   },
   vocesTts: {
+    licencias: {
+      'public-domain': 'パブリックドメイン',
+      'no-card': '説明カード未公開',
+      'see-card': '音声の説明カードを参照',
+      'all-rights-reserved': 'すべての権利を留保',
+    },
+    noComercial: '非商用利用のみ',
+    niveles: {
+      natural: '自然',
+      alta: '高',
+      media: '中',
+      basica: '基本',
+    },
+    generos: {
+      f: '女性の声',
+      m: '男性の声',
+    },
+    licencia: 'ライセンス：{licencia}',
     kokoroTitulo: 'Kokoro の音声',
     masNatural: '最も自然',
     kokoroNombre: 'Kokoro 音声パック',

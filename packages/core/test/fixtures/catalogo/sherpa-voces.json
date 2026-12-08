@@ -212,6 +212,20 @@
       "size": 67162890,
       "digest": "sha256:4612a986f49680b571b8fe0b03f0b292b34c843178fd6e07826bf52de10157c4",
       "url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-it_IT-miro-high.tar.bz2"
+    },
+    {
+      "id": "nl_NL-alex-medium",
+      "name": "vits-piper-nl_NL-alex-medium.tar.bz2",
+      "size": 67172584,
+      "digest": "sha256:52be645a8617eda0e592c604eb67f419fcb09376310c3ec7fc781beeb8e84bb6",
+      "url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-nl_NL-alex-medium.tar.bz2"
+    },
+    {
+      "id": "nl_NL-pim-medium",
+      "name": "vits-piper-nl_NL-pim-medium.tar.bz2",
+      "size": 67240538,
+      "digest": "sha256:e78ed301bf6fc66561a04c110754cd6928d772630a3b80b09a83f89410130171",
+      "url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-nl_NL-pim-medium.tar.bz2"
     }
   ]
 }

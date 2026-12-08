@@ -1767,7 +1767,27 @@ export const trExtra: TextosParciales = {
       modelosAyuda:
         'En küçük model en hızlısıdır ve en çok hata yapar; small daha doğrudur ama daha büyük ve yavaştır. Her model yalnızca siz isterseniz indirilir.',
       primeroPrograma: 'Modelleri kullanmak için önce whisper.cpp programını kurun.',
+      descripciones: {
+        tiny: 'Minimum: en hızlı, kısa notlar ve mütevazı bilgisayarlar için.',
+        base: 'Temel: günlük kullanım için hız ve doğruluk dengesi.',
+        small: 'Küçük: daha doğru, uzun dikteler ve birden çok dil için.',
+        'medium-q5_0': 'Orta: daha az bellekle çok doğru (sıkıştırılmış).',
+        'large-v3-turbo-q5_0':
+          'Sıkıştırılmış turbo: büyük bir modelin neredeyse doğruluğu; 16 GB RAM veya daha fazlası olan bilgisayarlar için.',
+        'large-v3-turbo': 'Tam turbo: en yüksek doğruluk; ağır ve daha fazla bellek ister.',
+      },
+      niveles: {
+        rapido: 'Hızlı',
+        equilibrado: 'Dengeli',
+        preciso: 'Doğru',
+        muyPreciso: 'Çok doğru',
+      },
+      recomendado: 'Bu bilgisayar için önerilir',
+      ram: 'RAM ≈ {ram}',
       modelos: {
+        'medium-q5_0': 'Medium (q5_0)',
+        'large-v3-turbo-q5_0': 'Large-v3 Turbo (q5_0)',
+        'large-v3-turbo': 'Large-v3 Turbo',
         tiny: 'En küçük (tiny)',
         base: 'Temel (base)',
         small: 'Küçük (small)',
@@ -6316,6 +6336,11 @@ export const trExtra: TextosParciales = {
       lecturaIntro: 'Yanıtlar Windows sesleriyle, çevrimdışı okunur. Kod blokları okunmaz.',
       lecturaAuto: 'Yanıtları otomatik oku (Zen-Pas ve Sohbet)',
       voz: 'Ses',
+      vocesNaturales: 'Doğal sesler',
+      vocesSistema: 'Sistem sesleri',
+      descargarNaturales: 'Doğal sesleri indir',
+      naturalesAyuda:
+        'Doğal sesler bu bilgisayarda üretilir ve sistem seslerinden çok daha iyi duyulur. Hiçbiri kurulu değilse sistem sesi kullanılır.',
       vozAutomatica: 'Otomatik (uygulama dilininki)',
       probar: 'Sesi dene',
       muestra: 'Merhaba, ben Zen-Pas. Yanıtlar böyle duyulacak.',
@@ -6481,6 +6506,24 @@ export const trExtra: TextosParciales = {
     alta: 'Yüksek kalite',
   },
   vocesTts: {
+    licencias: {
+      'public-domain': 'Kamu malı',
+      'no-card': 'yayımlanmış kart yok',
+      'see-card': 'sesin kartına bakın',
+      'all-rights-reserved': 'Tüm hakları saklıdır',
+    },
+    noComercial: 'yalnızca ticari olmayan kullanım',
+    niveles: {
+      natural: 'Doğal',
+      alta: 'Yüksek',
+      media: 'Orta',
+      basica: 'Temel',
+    },
+    generos: {
+      f: 'Kadın sesi',
+      m: 'Erkek sesi',
+    },
+    licencia: 'Lisans: {licencia}',
     kokoroTitulo: 'Kokoro sesleri',
     masNatural: 'En doğal',
     kokoroNombre: 'Kokoro ses paketi',

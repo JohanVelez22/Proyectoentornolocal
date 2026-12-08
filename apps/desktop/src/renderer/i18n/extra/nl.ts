@@ -1850,7 +1850,28 @@ export const nlExtra: TextosParciales = {
       modelosAyuda:
         'Het minimale model is het snelst en maakt de meeste fouten; het kleine is nauwkeuriger, maar groter en langzamer. Elk model wordt alleen op uw verzoek gedownload.',
       primeroPrograma: 'Installeer eerst het programma whisper.cpp om de modellen te gebruiken.',
+      descripciones: {
+        tiny: 'Minimaal: de snelste, voor korte notities en bescheiden computers.',
+        base: 'Basis: balans tussen snelheid en nauwkeurigheid voor dagelijks gebruik.',
+        small: 'Klein: nauwkeuriger, voor lange dictaten en meerdere talen.',
+        'medium-q5_0': 'Gemiddeld: zeer nauwkeurig met minder geheugen (gecomprimeerd).',
+        'large-v3-turbo-q5_0':
+          'Turbo gecomprimeerd: bijna de nauwkeurigheid van een groot model; voor computers met 16 GB RAM of meer.',
+        'large-v3-turbo':
+          'Turbo volledig: de hoogste nauwkeurigheid; zwaar en vraagt meer geheugen.',
+      },
+      niveles: {
+        rapido: 'Snel',
+        equilibrado: 'Evenwichtig',
+        preciso: 'Nauwkeurig',
+        muyPreciso: 'Zeer nauwkeurig',
+      },
+      recomendado: 'Aanbevolen voor deze computer',
+      ram: 'RAM ≈ {ram}',
       modelos: {
+        'medium-q5_0': 'Medium (q5_0)',
+        'large-v3-turbo-q5_0': 'Large-v3 Turbo (q5_0)',
+        'large-v3-turbo': 'Large-v3 Turbo',
         tiny: 'Minimaal (tiny)',
         base: 'Basis (base)',
         small: 'Klein (small)',
@@ -6509,6 +6530,11 @@ export const nlExtra: TextosParciales = {
         'Antwoorden worden offline voorgelezen met de stemmen van Windows. Codeblokken worden niet voorgelezen.',
       lecturaAuto: 'Antwoorden automatisch voorlezen (Zen-Pas en Chat)',
       voz: 'Stem',
+      vocesNaturales: 'Natuurlijke stemmen',
+      vocesSistema: 'Systeemstemmen',
+      descargarNaturales: 'Natuurlijke stemmen downloaden',
+      naturalesAyuda:
+        'Natuurlijke stemmen worden op deze computer gegenereerd en klinken veel beter dan systeemstemmen. Is er geen geïnstalleerd, dan wordt de systeemstem gebruikt.',
       vozAutomatica: 'Automatisch (die van de taal van de app)',
       probar: 'Stem testen',
       muestra: 'Hallo, ik ben Zen-Pas. Zo klinken de antwoorden.',
@@ -6674,6 +6700,24 @@ export const nlExtra: TextosParciales = {
     alta: 'Hoge kwaliteit',
   },
   vocesTts: {
+    licencias: {
+      'public-domain': 'Publiek domein',
+      'no-card': 'geen kaart gepubliceerd',
+      'see-card': 'zie de kaart van de stem',
+      'all-rights-reserved': 'Alle rechten voorbehouden',
+    },
+    noComercial: 'alleen niet-commercieel gebruik',
+    niveles: {
+      natural: 'Natuurlijk',
+      alta: 'Hoog',
+      media: 'Gemiddeld',
+      basica: 'Basis',
+    },
+    generos: {
+      f: 'Vrouwenstem',
+      m: 'Mannenstem',
+    },
+    licencia: 'Licentie: {licencia}',
     kokoroTitulo: 'Kokoro-stemmen',
     masNatural: 'Het natuurlijkst',
     kokoroNombre: 'Kokoro-stemmenpakket',

@@ -1893,7 +1893,27 @@ export const deExtra: TextosParciales = {
         'Das Minimalmodell ist am schnellsten und macht die meisten Fehler; das kleine ist genauer, aber größer und langsamer. Jedes Modell wird nur auf Ihre Anforderung geladen.',
       primeroPrograma:
         'Installieren Sie zuerst das Programm whisper.cpp, um die Modelle zu nutzen.',
+      descripciones: {
+        tiny: 'Minimal: am schnellsten, für kurze Notizen und schwächere Rechner.',
+        base: 'Basis: Gleichgewicht aus Tempo und Genauigkeit für den Alltag.',
+        small: 'Klein: genauer, für lange Diktate und mehrere Sprachen.',
+        'medium-q5_0': 'Mittel: sehr genau bei weniger Speicherbedarf (komprimiert).',
+        'large-v3-turbo-q5_0':
+          'Turbo komprimiert: fast die Genauigkeit eines großen Modells; für Rechner mit 16 GB RAM oder mehr.',
+        'large-v3-turbo': 'Turbo vollständig: höchste Genauigkeit; groß und speicherhungrig.',
+      },
+      niveles: {
+        rapido: 'Schnell',
+        equilibrado: 'Ausgewogen',
+        preciso: 'Genau',
+        muyPreciso: 'Sehr genau',
+      },
+      recomendado: 'Empfohlen für diesen Rechner',
+      ram: 'RAM ≈ {ram}',
       modelos: {
+        'medium-q5_0': 'Medium (q5_0)',
+        'large-v3-turbo-q5_0': 'Large-v3 Turbo (q5_0)',
+        'large-v3-turbo': 'Large-v3 Turbo',
         tiny: 'Minimal (tiny)',
         base: 'Basis (base)',
         small: 'Klein (small)',
@@ -6592,6 +6612,11 @@ export const deExtra: TextosParciales = {
         'Antworten werden offline mit den Windows-Stimmen vorgelesen. Codeblöcke werden nicht vorgelesen.',
       lecturaAuto: 'Antworten automatisch vorlesen (Zen-Pas und Chat)',
       voz: 'Stimme',
+      vocesNaturales: 'Natürliche Stimmen',
+      vocesSistema: 'Systemstimmen',
+      descargarNaturales: 'Natürliche Stimmen herunterladen',
+      naturalesAyuda:
+        'Natürliche Stimmen werden auf diesem Rechner erzeugt und klingen viel besser als Systemstimmen. Ist keine installiert, wird die Systemstimme genutzt.',
       vozAutomatica: 'Automatisch (die der App-Sprache)',
       probar: 'Stimme testen',
       muestra: 'Hallo, ich bin Zen-Pas. So klingen die Antworten.',
@@ -6758,6 +6783,24 @@ export const deExtra: TextosParciales = {
     alta: 'Hohe Qualität',
   },
   vocesTts: {
+    licencias: {
+      'public-domain': 'Gemeinfrei',
+      'no-card': 'keine Beschreibung veröffentlicht',
+      'see-card': 'siehe Beschreibung der Stimme',
+      'all-rights-reserved': 'Alle Rechte vorbehalten',
+    },
+    noComercial: 'nur nicht kommerzielle Nutzung',
+    niveles: {
+      natural: 'Natürlich',
+      alta: 'Hoch',
+      media: 'Mittel',
+      basica: 'Einfach',
+    },
+    generos: {
+      f: 'Weibliche Stimme',
+      m: 'Männliche Stimme',
+    },
+    licencia: 'Lizenz: {licencia}',
     kokoroTitulo: 'Kokoro-Stimmen',
     masNatural: 'Am natürlichsten',
     kokoroNombre: 'Kokoro-Stimmenpaket',

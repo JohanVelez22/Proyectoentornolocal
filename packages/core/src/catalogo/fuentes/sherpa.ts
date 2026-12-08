@@ -31,6 +31,14 @@ import type { FuenteVersiones } from './tipos';
  * hablante (`--sid`) del mismo paquete. Solo se ofrecen los idiomas que espeak-ng fonetiza Y cuyo
  * texto cabe en la página ANSI (sin hindi, chino ni japonés). Fixture `sherpa-kokoro.json`.
  *
+ * LICENCIAS: cada voz de Piper lleva la de su ficha (`MODEL_CARD` de `rhasspy/piper-voices`); Kokoro-82M es
+ * Apache-2.0. Los `espeak-ng-data` que trae cada paquete son archivos de datos de espeak-ng (GPL-3.0) que el
+ * programa de sherpa-onnx (Apache-2.0) lee de otro proceso: no se enlaza código GPL ni se reparte aparte; se
+ * descargan tal cual del release oficial. Las voces con licencia de uso no comercial se marcan con `noComercial`.
+ * Solo se ofrecen voces cuyo texto cabe en la página ANSI (ver arriba): ruso, ucraniano, polaco, turco,
+ * hindi, chino, japonés y coreano quedan fuera hasta que el programa lea el texto en UTF-8; además, de
+ * ellas, ninguna voz de turco, hindi, indonesio ni chino tiene una licencia que permita redistribuirla.
+ *
  * NUNCA se calcula una huella descargando ni se pide `confirmarSinHuella`. Para subir de versión:
  * leer el `digest` nuevo con `gh api repos/k2-fsa/sherpa-onnx/releases/tags/<tag>`, actualizar las
  * constantes y los fixtures y correr `motores-locales-catalogo.test.ts`.
@@ -56,7 +64,19 @@ export interface VozSherpa {
   bytes: number;
   /** SHA-256 del `.tar.bz2` según el `digest` de GitHub. */
   sha256: string;
+  /**
+   * Licencia del conjunto de datos de la voz, según su ficha (MODEL_CARD) en `rhasspy/piper-voices`:
+   * un identificador SPDX o uno de `public-domain`, `no-card` (sin ficha), `see-card` (la ficha solo
+   * remite a una URL), `all-rights-reserved` o `Blizzard-2013`; la ventana los traduce.
+   */
+  licencia: string;
+  /** La licencia limita la voz a uso no comercial. */
+  noComercial?: boolean;
+  /** Solo cuando la ficha o el nombre de la voz lo dejan claro. */
+  genero?: GeneroVoz;
 }
+
+export type GeneroVoz = 'f' | 'm';
 
 export const VOCES_SHERPA: readonly VozSherpa[] = [
   {
@@ -66,6 +86,8 @@ export const VOCES_SHERPA: readonly VozSherpa[] = [
     calidad: 'medium',
     bytes: 67_184_952,
     sha256: 'a3f6beb54a9cb893279f72978a22f807a4d9fc9c7848157b524d5cc7b7f58b22',
+    licencia: 'CC0',
+    genero: 'm',
   },
   {
     id: 'es_ES-sharvard-medium',
@@ -74,6 +96,7 @@ export const VOCES_SHERPA: readonly VozSherpa[] = [
     calidad: 'medium',
     bytes: 80_318_184,
     sha256: 'b30a7a83df0518f0ee1c7039506648cade99f1f9b498fc49ed2ced2e2536bb5a',
+    licencia: 'CC-BY-3.0',
   },
   {
     id: 'es_ES-miro-high',
@@ -82,6 +105,7 @@ export const VOCES_SHERPA: readonly VozSherpa[] = [
     calidad: 'high',
     bytes: 67_162_898,
     sha256: '15c7593c9e6eed29b48df983708672091c6ce3556485f351c2eb917cf3e5c2db',
+    licencia: 'no-card',
   },
   {
     id: 'es_ES-carlfm-x_low',
@@ -90,6 +114,8 @@ export const VOCES_SHERPA: readonly VozSherpa[] = [
     calidad: 'x_low',
     bytes: 26_520_563,
     sha256: '15585c5add2ab1915ce69e8c966c7c9fb0b6afb21f9b92f18110fda5a4787f99',
+    licencia: 'public-domain',
+    genero: 'm',
   },
   {
     id: 'es_MX-ald-medium',
@@ -98,6 +124,7 @@ export const VOCES_SHERPA: readonly VozSherpa[] = [
     calidad: 'medium',
     bytes: 67_196_497,
     sha256: 'c60cf7bc853eb01a875fba0756523fecf9d9f46c763b19785d223fc981fb4fb6',
+    licencia: 'Unlicense',
   },
   {
     id: 'es_MX-claude-high',
@@ -106,6 +133,7 @@ export const VOCES_SHERPA: readonly VozSherpa[] = [
     calidad: 'high',
     bytes: 67_207_890,
     sha256: 'ec33fb689c248fe64810aab564cba97babf0f506672cfd404928d46e751a4721',
+    licencia: 'Apache-2.0',
   },
   {
     id: 'en_US-amy-medium',
@@ -114,6 +142,8 @@ export const VOCES_SHERPA: readonly VozSherpa[] = [
     calidad: 'medium',
     bytes: 67_223_746,
     sha256: '9a5d1fc497f85e8022b785bff5f8105203b1e33099ee6265203efc70b0cb0264',
+    licencia: 'see-card',
+    genero: 'f',
   },
   {
     id: 'en_US-lessac-medium',
@@ -122,6 +152,8 @@ export const VOCES_SHERPA: readonly VozSherpa[] = [
     calidad: 'medium',
     bytes: 67_230_653,
     sha256: '9e3febfacf0abf4270172d2958bcec246032b7e88efc2720840cc80c93de334e',
+    licencia: 'Blizzard-2013',
+    genero: 'f',
   },
   {
     id: 'en_US-lessac-high',
@@ -130,6 +162,8 @@ export const VOCES_SHERPA: readonly VozSherpa[] = [
     calidad: 'high',
     bytes: 115_545_841,
     sha256: '8619d204c7005866fe4f420181dfa79622af6a6222389f0b0818d2af31e0db0e',
+    licencia: 'Blizzard-2013',
+    genero: 'f',
   },
   {
     id: 'en_US-ryan-high',
@@ -138,6 +172,9 @@ export const VOCES_SHERPA: readonly VozSherpa[] = [
     calidad: 'high',
     bytes: 115_630_708,
     sha256: '6a71edf4d308b9cb2eaeadc8d1f3c6bf96120ecb7fe52c29a2b6e139c59760ed',
+    licencia: 'CC-BY-NC-SA-4.0',
+    noComercial: true,
+    genero: 'm',
   },
   {
     id: 'en_US-hfc_female-medium',
@@ -146,6 +183,9 @@ export const VOCES_SHERPA: readonly VozSherpa[] = [
     calidad: 'medium',
     bytes: 67_228_166,
     sha256: '3fffdceb0c65bd9415a085d09c3cb88cc82f9d74a6ca453f8ce7fc5eaee81ff8',
+    licencia: 'CC-BY-NC-SA-4.0',
+    noComercial: true,
+    genero: 'f',
   },
   {
     id: 'en_US-joe-medium',
@@ -154,6 +194,8 @@ export const VOCES_SHERPA: readonly VozSherpa[] = [
     calidad: 'medium',
     bytes: 67_169_394,
     sha256: '261b903a1fb2ce621e2b5b14233cd41223c3b9f9590f896c11daee4df22d9bd3',
+    licencia: 'CC0',
+    genero: 'm',
   },
   {
     id: 'en_US-kristin-medium',
@@ -162,6 +204,8 @@ export const VOCES_SHERPA: readonly VozSherpa[] = [
     calidad: 'medium',
     bytes: 67_259_230,
     sha256: 'c2206f572df2956c50b1ae3367eebce3853c663e890cba8048cd62b1e4dbe6c7',
+    licencia: 'public-domain',
+    genero: 'f',
   },
   {
     id: 'es_AR-daniela-high',
@@ -170,6 +214,8 @@ export const VOCES_SHERPA: readonly VozSherpa[] = [
     calidad: 'high',
     bytes: 115_562_134,
     sha256: '71cbf6b7f646ab74f3c51336151abef41e6c54467ac929ffdb19ed706a07dd7b',
+    licencia: 'CC-BY-SA-4.0',
+    genero: 'f',
   },
   {
     id: 'en_GB-cori-high',
@@ -178,6 +224,8 @@ export const VOCES_SHERPA: readonly VozSherpa[] = [
     calidad: 'high',
     bytes: 115_574_061,
     sha256: '42922f07738fcde2e49eed4e959635692f73b933de35a6b7c1010162ff566292',
+    licencia: 'public-domain',
+    genero: 'f',
   },
   {
     id: 'en_GB-alan-medium',
@@ -186,6 +234,9 @@ export const VOCES_SHERPA: readonly VozSherpa[] = [
     calidad: 'medium',
     bytes: 67_220_121,
     sha256: 'a48d4017da0f77668b27bed63fe6e04dd64c6397e1fadad4f460efb0ef7c9012',
+    licencia: 'all-rights-reserved',
+    noComercial: true,
+    genero: 'm',
   },
   {
     id: 'en_GB-jenny_dioco-medium',
@@ -194,6 +245,8 @@ export const VOCES_SHERPA: readonly VozSherpa[] = [
     calidad: 'medium',
     bytes: 67_225_842,
     sha256: 'a0888024569bafbefc05a4b48ddf8419d8dbbf3205f4af37cf7c6f1a87cc20c5',
+    licencia: 'see-card',
+    genero: 'f',
   },
   {
     id: 'en_US-ljspeech-high',
@@ -202,6 +255,8 @@ export const VOCES_SHERPA: readonly VozSherpa[] = [
     calidad: 'high',
     bytes: 115_817_679,
     sha256: '00c6408d2409050312193b0d40ae07fde28af7d3d45a56efcc55440db516b935',
+    licencia: 'public-domain',
+    genero: 'f',
   },
   {
     id: 'pt_BR-faber-medium',
@@ -210,6 +265,8 @@ export const VOCES_SHERPA: readonly VozSherpa[] = [
     calidad: 'medium',
     bytes: 67_183_065,
     sha256: '7add3f923ad6bc25ca8a192805fd1a64d1b3893e4611c4a9719545a825039a83',
+    licencia: 'CC0',
+    genero: 'm',
   },
   {
     id: 'pt_BR-cadu-medium',
@@ -218,6 +275,8 @@ export const VOCES_SHERPA: readonly VozSherpa[] = [
     calidad: 'medium',
     bytes: 67_207_562,
     sha256: 'aba78157d4b89acc17ddef15a70f4b2474f4c189d4de6035002ac7fec9d5d303',
+    licencia: 'CC0',
+    genero: 'm',
   },
   {
     id: 'pt_BR-miro-high',
@@ -226,6 +285,7 @@ export const VOCES_SHERPA: readonly VozSherpa[] = [
     calidad: 'high',
     bytes: 67_207_707,
     sha256: '7f30d1c3421362a60381807543aeafd7e1cd0acbcb92c349a29908526c6f4e6f',
+    licencia: 'no-card',
   },
   {
     id: 'pt_PT-tugao-medium',
@@ -234,6 +294,8 @@ export const VOCES_SHERPA: readonly VozSherpa[] = [
     calidad: 'medium',
     bytes: 67_195_014,
     sha256: '6b4f0a7bfc957bef26d6ac0703a8fa1ba659c8ab2df8b294f20206551859070c',
+    licencia: 'no-card',
+    genero: 'm',
   },
   {
     id: 'fr_FR-siwis-medium',
@@ -242,6 +304,8 @@ export const VOCES_SHERPA: readonly VozSherpa[] = [
     calidad: 'medium',
     bytes: 67_207_459,
     sha256: '375909aa30842b3a4efa10b1beb1d761af792960ae6873b4d53889f96c66195b',
+    licencia: 'CC-BY-4.0',
+    genero: 'f',
   },
   {
     id: 'fr_FR-tom-medium',
@@ -250,6 +314,8 @@ export const VOCES_SHERPA: readonly VozSherpa[] = [
     calidad: 'medium',
     bytes: 67_202_955,
     sha256: '3d8258ef8466b5d5f2cc46c06e1415d3d01c9cbaeed8b6d5b3d152073672472c',
+    licencia: 'AGPL-3.0',
+    genero: 'm',
   },
   {
     id: 'fr_FR-miro-high',
@@ -258,6 +324,7 @@ export const VOCES_SHERPA: readonly VozSherpa[] = [
     calidad: 'high',
     bytes: 67_162_880,
     sha256: 'f65818287e55abd16d48b0a42ba9975ad8e0e3c02c40055fe65a75a46c183245',
+    licencia: 'no-card',
   },
   {
     id: 'de_DE-thorsten-high',
@@ -266,6 +333,8 @@ export const VOCES_SHERPA: readonly VozSherpa[] = [
     calidad: 'high',
     bytes: 115_591_546,
     sha256: 'dd4ed1b0d42c30a1a4862fc2b243e8044d52b8889c9ff3d1e99e92028888bc4a',
+    licencia: 'CC0',
+    genero: 'm',
   },
   {
     id: 'de_DE-thorsten-medium',
@@ -274,6 +343,8 @@ export const VOCES_SHERPA: readonly VozSherpa[] = [
     calidad: 'medium',
     bytes: 67_214_254,
     sha256: '50487d9c95fdf2191f31d2588569381063ba1591dcd4c7d4bdd30f12b2191714',
+    licencia: 'CC0',
+    genero: 'm',
   },
   {
     id: 'de_DE-miro-high',
@@ -282,6 +353,7 @@ export const VOCES_SHERPA: readonly VozSherpa[] = [
     calidad: 'high',
     bytes: 67_160_790,
     sha256: '8226bb45d3684286981a55b3e0937e373f37673036a7eee27fc51def2d8c926d',
+    licencia: 'no-card',
   },
   {
     id: 'it_IT-paola-medium',
@@ -290,6 +362,8 @@ export const VOCES_SHERPA: readonly VozSherpa[] = [
     calidad: 'medium',
     bytes: 67_221_173,
     sha256: '7541f75778afa164e44e34baaef63befad7698595df26a95ca944b63ef1a16b4',
+    licencia: 'CC0',
+    genero: 'f',
   },
   {
     id: 'it_IT-miro-high',
@@ -298,6 +372,25 @@ export const VOCES_SHERPA: readonly VozSherpa[] = [
     calidad: 'high',
     bytes: 67_162_890,
     sha256: '4612a986f49680b571b8fe0b03f0b292b34c843178fd6e07826bf52de10157c4',
+    licencia: 'no-card',
+  },
+  {
+    id: 'nl_NL-alex-medium',
+    idioma: 'nl_NL',
+    nombre: 'Alex',
+    calidad: 'medium',
+    bytes: 67_172_584,
+    sha256: '52be645a8617eda0e592c604eb67f419fcb09376310c3ec7fc781beeb8e84bb6',
+    licencia: 'CC0',
+  },
+  {
+    id: 'nl_NL-pim-medium',
+    idioma: 'nl_NL',
+    nombre: 'Pim',
+    calidad: 'medium',
+    bytes: 67_240_538,
+    sha256: 'e78ed301bf6fc66561a04c110754cd6928d772630a3b80b09a83f89410130171',
+    licencia: 'CC0',
   },
 ];
 
@@ -329,15 +422,58 @@ export interface VozKokoro {
   sid: number;
   /** Valor de `--kokoro-lang` (voz de espeak-ng). */
   lang: string;
+  genero: GeneroVoz;
 }
 
 const K = 'kokoro-multi-lang-v1_0';
+/** Licencia del modelo Kokoro-82M (los datos de `espeak-ng` que trae son GPL-3.0, ver arriba). */
+export const LICENCIA_KOKORO = 'Apache-2.0';
 export const VOCES_KOKORO: readonly VozKokoro[] = [
-  { id: 'kokoro-es-dora', paquete: K, idioma: 'es_ES', nombre: 'Dora', sid: 28, lang: 'es' },
-  { id: 'kokoro-es-alex', paquete: K, idioma: 'es_ES', nombre: 'Alex', sid: 29, lang: 'es' },
-  { id: 'kokoro-es-santa', paquete: K, idioma: 'es_ES', nombre: 'Santa', sid: 53, lang: 'es' },
-  { id: 'kokoro-en-heart', paquete: K, idioma: 'en_US', nombre: 'Heart', sid: 3, lang: 'en-us' },
-  { id: 'kokoro-en-bella', paquete: K, idioma: 'en_US', nombre: 'Bella', sid: 2, lang: 'en-us' },
+  {
+    id: 'kokoro-es-dora',
+    paquete: K,
+    idioma: 'es_ES',
+    nombre: 'Dora',
+    sid: 28,
+    lang: 'es',
+    genero: 'f',
+  },
+  {
+    id: 'kokoro-es-alex',
+    paquete: K,
+    idioma: 'es_ES',
+    nombre: 'Alex',
+    sid: 29,
+    lang: 'es',
+    genero: 'm',
+  },
+  {
+    id: 'kokoro-es-santa',
+    paquete: K,
+    idioma: 'es_ES',
+    nombre: 'Santa',
+    sid: 53,
+    lang: 'es',
+    genero: 'm',
+  },
+  {
+    id: 'kokoro-en-heart',
+    paquete: K,
+    idioma: 'en_US',
+    nombre: 'Heart',
+    sid: 3,
+    lang: 'en-us',
+    genero: 'f',
+  },
+  {
+    id: 'kokoro-en-bella',
+    paquete: K,
+    idioma: 'en_US',
+    nombre: 'Bella',
+    sid: 2,
+    lang: 'en-us',
+    genero: 'f',
+  },
   {
     id: 'kokoro-en-michael',
     paquete: K,
@@ -345,15 +481,80 @@ export const VOCES_KOKORO: readonly VozKokoro[] = [
     nombre: 'Michael',
     sid: 16,
     lang: 'en-us',
+    genero: 'm',
   },
-  { id: 'kokoro-en-fenrir', paquete: K, idioma: 'en_US', nombre: 'Fenrir', sid: 14, lang: 'en-us' },
-  { id: 'kokoro-gb-emma', paquete: K, idioma: 'en_GB', nombre: 'Emma', sid: 21, lang: 'en-gb' },
-  { id: 'kokoro-gb-george', paquete: K, idioma: 'en_GB', nombre: 'George', sid: 26, lang: 'en-gb' },
-  { id: 'kokoro-fr-siwis', paquete: K, idioma: 'fr_FR', nombre: 'Siwis', sid: 30, lang: 'fr' },
-  { id: 'kokoro-it-sara', paquete: K, idioma: 'it_IT', nombre: 'Sara', sid: 35, lang: 'it' },
-  { id: 'kokoro-it-nicola', paquete: K, idioma: 'it_IT', nombre: 'Nicola', sid: 36, lang: 'it' },
-  { id: 'kokoro-pt-dora', paquete: K, idioma: 'pt_BR', nombre: 'Dora', sid: 42, lang: 'pt-br' },
-  { id: 'kokoro-pt-alex', paquete: K, idioma: 'pt_BR', nombre: 'Alex', sid: 43, lang: 'pt-br' },
+  {
+    id: 'kokoro-en-fenrir',
+    paquete: K,
+    idioma: 'en_US',
+    nombre: 'Fenrir',
+    sid: 14,
+    lang: 'en-us',
+    genero: 'm',
+  },
+  {
+    id: 'kokoro-gb-emma',
+    paquete: K,
+    idioma: 'en_GB',
+    nombre: 'Emma',
+    sid: 21,
+    lang: 'en-gb',
+    genero: 'f',
+  },
+  {
+    id: 'kokoro-gb-george',
+    paquete: K,
+    idioma: 'en_GB',
+    nombre: 'George',
+    sid: 26,
+    lang: 'en-gb',
+    genero: 'm',
+  },
+  {
+    id: 'kokoro-fr-siwis',
+    paquete: K,
+    idioma: 'fr_FR',
+    nombre: 'Siwis',
+    sid: 30,
+    lang: 'fr',
+    genero: 'f',
+  },
+  {
+    id: 'kokoro-it-sara',
+    paquete: K,
+    idioma: 'it_IT',
+    nombre: 'Sara',
+    sid: 35,
+    lang: 'it',
+    genero: 'f',
+  },
+  {
+    id: 'kokoro-it-nicola',
+    paquete: K,
+    idioma: 'it_IT',
+    nombre: 'Nicola',
+    sid: 36,
+    lang: 'it',
+    genero: 'm',
+  },
+  {
+    id: 'kokoro-pt-dora',
+    paquete: K,
+    idioma: 'pt_BR',
+    nombre: 'Dora',
+    sid: 42,
+    lang: 'pt-br',
+    genero: 'f',
+  },
+  {
+    id: 'kokoro-pt-alex',
+    paquete: K,
+    idioma: 'pt_BR',
+    nombre: 'Alex',
+    sid: 43,
+    lang: 'pt-br',
+    genero: 'm',
+  },
 ];
 
 /** ¿Es un paquete de Kokoro (y no una voz de Piper)? */
@@ -375,7 +576,24 @@ export interface VozDisponible {
   /** Solo Kokoro: hablante y `--kokoro-lang`. */
   sid?: number;
   lang?: string;
+  /** Nivel con que se muestra: «Natural» (Kokoro), «Alta», «Media» o «Básica». */
+  nivel: NivelVoz;
+  licencia: string;
+  noComercial: boolean;
+  genero?: GeneroVoz;
 }
+
+export type NivelVoz = 'natural' | 'alta' | 'media' | 'basica';
+
+/** Nivel de una voz: Kokoro es «natural»; en Piper, según su calidad (`high`, `medium`, `low`, `x_low`). */
+export const nivelDeVoz = (motor: MotorVoz, calidad: string): NivelVoz =>
+  motor === 'kokoro'
+    ? 'natural'
+    : calidad === 'high'
+      ? 'alta'
+      : calidad === 'medium'
+        ? 'media'
+        : 'basica';
 
 /** Todas las voces: primero las de Kokoro (más naturales), luego las de Piper. */
 export const VOCES_DISPONIBLES: readonly VozDisponible[] = [
@@ -388,6 +606,10 @@ export const VOCES_DISPONIBLES: readonly VozDisponible[] = [
     paquete: v.paquete,
     sid: v.sid,
     lang: v.lang,
+    nivel: 'natural',
+    licencia: LICENCIA_KOKORO,
+    noComercial: false,
+    genero: v.genero,
   })),
   ...VOCES_SHERPA.map((v): VozDisponible => ({
     id: v.id,
@@ -396,6 +618,10 @@ export const VOCES_DISPONIBLES: readonly VozDisponible[] = [
     calidad: v.calidad,
     motor: 'piper',
     paquete: v.id,
+    nivel: nivelDeVoz('piper', v.calidad),
+    licencia: v.licencia,
+    noComercial: v.noComercial === true,
+    ...(v.genero ? { genero: v.genero } : {}),
   })),
 ];
 

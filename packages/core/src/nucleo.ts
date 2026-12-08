@@ -4484,6 +4484,7 @@ export class Nucleo {
       ejecutorOcr: this.ejecutorOcr,
       hilos: () => Math.max(1, cpus().length - 1),
       paginaAnsi: () => paginaAnsiDelSistema(ejecutorPorDefecto),
+      ramTotalBytes: async () => (await this.infoEquipo()).ram.totalBytes,
     });
     return this.motoresLocalesServ;
   }
@@ -4533,6 +4534,10 @@ export class Nucleo {
     muestra?: boolean;
   }): Promise<ResultadoVoz> {
     return this.motoresLocales().vozSintetizar(o);
+  }
+  /** Texto a WAV con una voz instalada (para Telegram y otros que necesiten el audio, no la ventana). */
+  vozSintetizarWav(texto: string, voz: string, velocidad = 1): Promise<Buffer> {
+    return this.motoresLocales().vozSintetizarWav(texto, voz, velocidad);
   }
   vozCancelar(): void {
     this.motoresLocalesServ?.vozCancelar();

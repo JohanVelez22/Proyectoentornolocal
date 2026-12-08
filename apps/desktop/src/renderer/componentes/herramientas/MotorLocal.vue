@@ -101,6 +101,8 @@ const cancelar = (): void => void api().herramientas.motoresCancelarInstalacion(
         <NButton size="small" secondary @click="cancelar">{{ t.cancelar }}</NButton>
       </template>
       <template v-else>
+        <!-- Otras acciones de la fila (p. ej. «Probar voz»): dentro de la tarjeta, junto a los botones. -->
+        <slot name="acciones" />
         <NButton
           v-if="!instalado"
           type="success"
@@ -112,7 +114,9 @@ const cancelar = (): void => void api().herramientas.motoresCancelarInstalacion(
         >
           {{ t.instalar }}
         </NButton>
-        <NButton v-else size="small" secondary @click="confirmarQuitar">{{ t.quitar }}</NButton>
+        <NButton v-else size="small" secondary type="error" @click="confirmarQuitar">{{
+          t.quitar
+        }}</NButton>
       </template>
     </div>
   </div>
@@ -132,7 +136,7 @@ const cancelar = (): void => void api().herramientas.motoresCancelarInstalacion(
 .motor-datos {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: var(--wc-esp-2);
   flex: 1 1 240px;
   min-width: 0;
   font-size: 13px;

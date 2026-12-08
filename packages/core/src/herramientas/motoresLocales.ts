@@ -14,8 +14,16 @@ import {
   PAQUETES_VOZ,
   VOCES_DISPONIBLES,
   type MotorVoz,
+  type GeneroVoz,
+  type NivelVoz,
 } from '../catalogo/fuentes/sherpa';
-import { claveModeloWhisper, MODELOS_WHISPER } from '../catalogo/fuentes/whisper';
+import {
+  claveModeloWhisper,
+  MODELOS_WHISPER,
+  modeloWhisperRecomendado,
+  type IdModeloWhisper,
+  type NivelModeloWhisper,
+} from '../catalogo/fuentes/whisper';
 import type { CatalogoVivo } from '../catalogo/vivo';
 import type { Instalador } from '../catalogo/instalador';
 import type { Rutas } from '../rutas';
@@ -77,6 +85,13 @@ export interface VozLocal extends PaqueteLocal {
   tipo: MotorVoz;
   /** Paquete del catálogo que la trae: instalar o quitar una voz de Kokoro es su paquete entero. */
   paquete: string;
+  /** «Natural» (Kokoro), «Alta», «Media» o «Básica» (Piper, según su calidad). */
+  nivel: NivelVoz;
+  /** Licencia de la voz según su ficha. */
+  licencia: string;
+  /** La licencia limita la voz a uso no comercial. */
+  noComercial: boolean;
+  genero: GeneroVoz | null;
 }
 /** Paquete de Kokoro: un solo archivo con varias voces e idiomas. */
 export interface PaqueteKokoroLocal extends PaqueteLocal {
@@ -90,9 +105,17 @@ export interface EstadoVoz {
   voces: VozLocal[];
   kokoro: PaqueteKokoroLocal[];
 }
+/** Un modelo de whisper.cpp, con para qué sirve y lo que cuesta. */
+export interface ModeloTranscripcionLocal extends PaqueteLocal {
+  nivel: NivelModeloWhisper;
+  /** RAM aproximada al transcribir, en MB. */
+  ramMb: number;
+}
 export interface EstadoTranscripcion {
   motor: MotorLocal;
-  modelos: PaqueteLocal[];
+  modelos: ModeloTranscripcionLocal[];
+  /** El que conviene a la RAM de este equipo (el menos pesado si no se sabe). */
+  recomendado: IdModeloWhisper;
   formatos: string[];
   idiomas: string[];
 }
@@ -108,6 +131,8 @@ export interface DependenciasMotores {
   hilos?: () => number;
   /** Página de códigos ANSI del sistema (por omisión, 1252). */
   paginaAnsi?: () => Promise<number>;
+  /** RAM total del equipo en bytes (null si no se sabe), para recomendar un modelo de voz a texto. */
+  ramTotalBytes?: () => Promise<number | null>;
   /** Plazos de las pruebas. */
   plazoMs?: { ocr?: number; voz?: number; transcripcion?: number };
 }
@@ -389,6 +414,10 @@ export class MotoresLocales {
           calidad: v.calidad,
           tipo: v.motor,
           paquete: v.paquete,
+          nivel: v.nivel,
+          licencia: v.licencia,
+          noComercial: v.noComercial,
+          genero: v.genero ?? null,
         };
       }),
       kokoro: PAQUETES_KOKORO.map((k) => {
@@ -439,6 +468,16 @@ export class MotoresLocales {
     return this.voz.sintetizar(o);
   }
 
+  /**
+   * Convierte el texto en un WAV (Buffer) con una voz instalada: pensado para quien necesite el audio
+   * sin pasar por la ventana (p. ej. las notas de voz de Telegram, que otro paquete codifica a OGG/Opus:
+   * no hay un codificador Opus en las dependencias, así que aquí solo se entrega WAV).
+   */
+  async vozSintetizarWav(texto: string, voz: string, velocidad = 1): Promise<Buffer> {
+    const r = await this.voz.sintetizar({ texto, voz, velocidad });
+    return Buffer.from(r.wav);
+  }
+
   vozCancelar(): void {
     this.voz.cancelar();
   }
@@ -448,9 +487,17 @@ export class MotoresLocales {
   async transcripcionEstado(): Promise<EstadoTranscripcion> {
     return {
       motor: await this.motor('whispercpp'),
-      modelos: await this.paquetes(
-        'whispermodelos',
-        MODELOS_WHISPER.map((m) => m.id),
+      modelos: (
+        await this.paquetes(
+          'whispermodelos',
+          MODELOS_WHISPER.map((m) => m.id),
+        )
+      ).map((p) => {
+        const m = MODELOS_WHISPER.find((x) => x.id === p.id)!;
+        return { ...p, nivel: m.nivel, ramMb: m.ramMb };
+      }),
+      recomendado: modeloWhisperRecomendado(
+        (await this.d.ramTotalBytes?.().catch(() => null)) ?? null,
       ),
       formatos: [...FORMATOS_AUDIO],
       idiomas: [...IDIOMAS_TRANSCRIPCION],

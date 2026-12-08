@@ -358,7 +358,11 @@ export type {
   PaqueteLocal,
   VozLocal,
   PaqueteKokoroLocal,
+  ModeloTranscripcionLocal,
 } from './herramientas/motoresLocales';
+export { modeloWhisperRecomendado, MODELOS_WHISPER } from './catalogo/fuentes/whisper';
+export type { IdModeloWhisper, NivelModeloWhisper } from './catalogo/fuentes/whisper';
+export type { NivelVoz, GeneroVoz } from './catalogo/fuentes/sherpa';
 export { LIMITES_OCR } from './herramientas/ocr';
 export type {
   EjecutorOcr,

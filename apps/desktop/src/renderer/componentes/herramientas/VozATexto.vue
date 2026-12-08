@@ -1,5 +1,10 @@
 <script setup lang="ts">
-import { nombreDeRuta, type EstadoTranscripcion, type ResultadoTranscripcion } from '@pel/core';
+import {
+  nombreDeRuta,
+  type EstadoTranscripcion,
+  type NivelModeloWhisper,
+  type ResultadoTranscripcion,
+} from '@pel/core';
 import { NAlert, NButton, NInput, NProgress, useMessage } from 'naive-ui';
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { api } from '../../api';
@@ -7,9 +12,11 @@ import { useAccion } from '../../composables/useAccion';
 import { formatearDecimal, textos } from '../../i18n';
 import { grabarMicrofono, type GrabacionMicrofono } from '../../utilidades/audioVoz';
 import { rellenar } from '../../utilidades/equipo';
+import type { NivelCalidad } from '../../utilidades/calidad';
 import { nombreIdioma } from '../../utilidades/nombresIdioma';
 import { ATRIBUTO_ZONA } from '../../utilidades/soltarGlobal';
 import Desplegable from '../Desplegable.vue';
+import InsigniaCalidad from '../InsigniaCalidad.vue';
 import MotorLocal from './MotorLocal.vue';
 
 /**
@@ -55,9 +62,16 @@ const puedeTranscribir = computed(
 );
 
 const nombreModelo = (id: string): string => (t.modelos as Record<string, string>)[id] ?? id;
+const descripcionModelo = (id: string): string =>
+  (t.descripciones as Record<string, string>)[id] ?? '';
+/** Color de la etiqueta de uso (Rápido…Muy preciso): naranja el más rápido (el que más se equivoca), verde el resto; el texto siempre va. */
+const nivelInsignia = (n: NivelModeloWhisper): NivelCalidad => (n === 'rapido' ? 'media' : 'alta');
 const opcionesModelo = computed(() =>
   modelosInstalados.value.map((m) => ({ label: nombreModelo(m.id), value: m.id })),
 );
+/** RAM aproximada de un modelo (1 GB = 1024 MB). */
+const textoRam = (mb: number): string =>
+  rellenar(t.ram, { ram: mb >= 1024 ? `${formatearDecimal(mb / 1024, 1)} GB` : `${mb} MB` });
 const opcionesIdioma = computed(() =>
   (estado.value?.idiomas ?? ['auto']).map((i) => ({
     label: i === 'auto' ? t.automatico : nombreIdioma(i, interfaz.value),
@@ -441,7 +455,23 @@ const mmss = (s: number): string =>
               nombreModelo(m.id),
             )
           "
-        />
+        >
+          <template #detalle>
+            <span class="etiquetas-modelo">
+              <InsigniaCalidad :nivel="nivelInsignia(m.nivel)" :texto="t.niveles[m.nivel]" />
+              <InsigniaCalidad
+                v-if="m.id === estado.recomendado"
+                nivel="alta"
+                :texto="t.recomendado"
+                data-testid="modelo-recomendado"
+              />
+              <span class="herr-tenue">{{ textoRam(m.ramMb) }}</span>
+            </span>
+            <span class="herr-tenue" data-testid="modelo-descripcion">{{
+              descripcionModelo(m.id)
+            }}</span>
+          </template>
+        </MotorLocal>
       </div>
     </section>
   </div>
@@ -455,6 +485,12 @@ const mmss = (s: number): string =>
   display: flex;
   flex-direction: column;
   gap: var(--wc-esp-3);
+}
+.etiquetas-modelo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--wc-esp-2);
 }
 .preparar.primero {
   order: -1;

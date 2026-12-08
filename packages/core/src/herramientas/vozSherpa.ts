@@ -56,6 +56,8 @@ export const MUESTRAS_VOZ: Record<string, string> = {
     'Hallo, ich bin eine neuronale Stimme, die auf Ihrem Computer läuft, ohne etwas ins Internet zu senden.',
   it_IT:
     'Ciao, sono una voce neurale che funziona sul tuo computer, senza inviare nulla su internet.',
+  nl_NL:
+    'Hallo, ik ben een neurale stem die op uw computer draait, zonder iets naar internet te sturen.',
 };
 
 export interface ArchivosVoz {

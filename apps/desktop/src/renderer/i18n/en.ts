@@ -5210,7 +5210,27 @@ export const en: Textos = {
       modelosAyuda:
         'The tiny model is the fastest and makes the most mistakes; the small one is more accurate but larger and slower. Each model is downloaded only if you ask.',
       primeroPrograma: 'Install the whisper.cpp program first to use the models.',
+      descripciones: {
+        tiny: 'Minimum: the fastest, for short notes and modest computers.',
+        base: 'Base: a balance of speed and accuracy for everyday use.',
+        small: 'Small: more accurate, for long dictations and several languages.',
+        'medium-q5_0': 'Medium: very accurate with less memory (compressed).',
+        'large-v3-turbo-q5_0':
+          'Compressed turbo: almost large-model accuracy; for computers with 16 GB of RAM or more.',
+        'large-v3-turbo': 'Full turbo: the highest accuracy; heavy and needs more memory.',
+      },
+      niveles: {
+        rapido: 'Fast',
+        equilibrado: 'Balanced',
+        preciso: 'Accurate',
+        muyPreciso: 'Very accurate',
+      },
+      recomendado: 'Recommended for this computer',
+      ram: 'RAM ≈ {ram}',
       modelos: {
+        'medium-q5_0': 'Medium (q5_0)',
+        'large-v3-turbo-q5_0': 'Large-v3 Turbo (q5_0)',
+        'large-v3-turbo': 'Large-v3 Turbo',
         tiny: 'Tiny',
         base: 'Base',
         small: 'Small',
@@ -11894,6 +11914,11 @@ export const en: Textos = {
       lecturaIntro: 'Answers are read with Windows voices, offline. Code blocks are not read.',
       lecturaAuto: 'Read answers automatically (Zen-Pas and Chat)',
       voz: 'Voice',
+      vocesNaturales: 'Natural voices',
+      vocesSistema: 'System voices',
+      descargarNaturales: 'Download natural voices',
+      naturalesAyuda:
+        'Natural voices are generated on this computer and sound much better than system voices. If none is installed, the system voice is used.',
       vozAutomatica: 'Automatic (the app language’s)',
       probar: 'Try the voice',
       muestra: 'Hello, I am Zen-Pas. This is how answers will sound.',
@@ -11979,6 +12004,24 @@ export const en: Textos = {
     alta: 'High quality',
   },
   vocesTts: {
+    licencias: {
+      'public-domain': 'Public domain',
+      'no-card': 'no card published',
+      'see-card': 'see the voice card',
+      'all-rights-reserved': 'All rights reserved',
+    },
+    noComercial: 'non-commercial use only',
+    niveles: {
+      natural: 'Natural',
+      alta: 'High',
+      media: 'Medium',
+      basica: 'Basic',
+    },
+    generos: {
+      f: 'Female voice',
+      m: 'Male voice',
+    },
+    licencia: 'Licence: {licencia}',
     kokoroTitulo: 'Kokoro voices',
     masNatural: 'Most natural',
     kokoroNombre: 'Kokoro voice pack',

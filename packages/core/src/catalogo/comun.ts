@@ -118,7 +118,7 @@ export const NOMBRES_ACOTADOS: Readonly<Record<string, RegExp>> = {
   // Datos de idioma de Tesseract: `<idioma>-<versión>.tgz`.
   'registry.npmjs.org': /^[a-z]{3}-\d{1,3}\.\d{1,3}\.\d{1,3}\.tgz$/,
   // Modelos ggml de whisper.cpp.
-  'huggingface.co': /^ggml-(?:tiny|base|small)\.bin$/,
+  'huggingface.co': /^ggml-(?:tiny|base|small|medium-q5_0|large-v3-turbo(?:-q5_0)?)\.bin$/,
 };
 
 /** Con `/` final, prefijo; sin él, la ruta exacta o una subruta (`/o` y `/o/…`, nunca `/otro`). */
