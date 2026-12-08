@@ -2655,7 +2655,7 @@ export const ko: TextosParciales = {
       '클라우드 AI 공급자입니다. 키는 이 컴퓨터에 암호화되어 저장되며 절대 표시되지 않습니다.',
     nube: {
       titulo: '클라우드 AI',
-      agregar: '공급자 추가',
+      agregar: '직접 공급자 추가',
       vacio:
         '아직 추가한 공급자가 없습니다. OpenAI, Anthropic, Gemini, Hermes (Nous) 또는 OpenAI 호환 공급자를 추가하십시오.',
       errorLista: '공급자 목록을 불러올 수 없습니다',

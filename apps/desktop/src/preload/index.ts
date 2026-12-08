@@ -355,6 +355,7 @@ const api: ApiEntorno = {
     lmStudioEstado: () => invocar('ia.lmStudioEstado'),
     lmStudioProveedor: () => invocar('ia.lmStudioProveedor'),
     lmStudioIniciarServidor: (confirmado) => invocar('ia.lmStudioIniciarServidor', confirmado),
+    lmStudioAbrir: () => invocar('ia.lmStudioAbrir'),
     localesIa: () => invocar('ia.localesIa'),
     cambiarPuertoLocalIa: (id, puerto) => invocar('ia.cambiarPuertoLocalIa', id, puerto),
     autoIniciarLocalIa: (id, valor) => invocar('ia.autoIniciarLocalIa', id, valor),

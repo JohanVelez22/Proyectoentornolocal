@@ -2648,7 +2648,7 @@ export const tr: TextosParciales = {
       'Bulut yapay zekâ sağlayıcıları. Anahtarlar bu bilgisayarda şifreli saklanır ve asla gösterilmez.',
     nube: {
       titulo: 'Bulut yapay zekâ',
-      agregar: 'Sağlayıcı ekle',
+      agregar: 'Kendi sağlayıcınızı ekleyin',
       vacio:
         'Henüz sağlayıcı eklemediniz. OpenAI, Anthropic, Gemini, Hermes (Nous) veya OpenAI uyumlu bir sağlayıcı ekleyin.',
       errorLista: 'Sağlayıcı listesi okunamadı',

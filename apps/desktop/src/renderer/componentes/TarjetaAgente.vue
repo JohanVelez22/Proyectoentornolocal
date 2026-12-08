@@ -10,8 +10,12 @@ import {
 import { NButton, NIcon, NTag, NTooltip } from 'naive-ui';
 import { computed } from 'vue';
 import type { EstadoAgente } from '../../shared/api';
+import { useCronometroSegun } from '../composables/useCronometro';
 import { textos } from '../i18n';
+import { claveLogoDe } from '../utilidades/logosTecnologia';
 import InstalarConWinget from './InstalarConWinget.vue';
+import LogoTecnologia from './LogoTecnologia.vue';
+import ProgresoInstalacion from './ProgresoInstalacion.vue';
 import TextoLargo from './TextoLargo.vue';
 
 /**
@@ -34,6 +38,7 @@ const emit = defineEmits<{
 }>();
 
 const t = textos.agentes;
+const segundos = useCronometroSegun(() => props.instalando);
 const a = computed(() => props.agente);
 /** Un ejecutable suelto no se ejecuta solo para saber su versión. */
 const versionDesconocida = computed(() => a.value.instalado && a.value.version === null);
@@ -42,9 +47,10 @@ const versionDesconocida = computed(() => a.value.instalado && a.value.version =
 <template>
   <article class="tarjeta wc-tarjeta-tema" :aria-label="a.nombre">
     <header class="cabeza">
-      <span class="wc-icono-tarjeta"
-        ><NIcon :size="18"><Terminal /></NIcon
-      ></span>
+      <span class="wc-icono-tarjeta" :data-agente-logo="a.id">
+        <LogoTecnologia v-if="claveLogoDe(a.id)" :id="a.id" :tamano="20" />
+        <NIcon v-else :size="18"><Terminal /></NIcon>
+      </span>
       <div class="titulo">
         <strong>{{ a.nombre }}</strong>
         <span v-if="a.paquete" class="tenue mono" :title="a.paquete">{{ a.paquete }}</span>
@@ -104,6 +110,14 @@ const versionDesconocida = computed(() => a.value.instalado && a.value.version =
       </NTag>
       <span class="tenue ruta"><TextoLargo :texto="a.archivoConfig" mono por-inicio /></span>
     </div>
+
+    <!-- npm no da porcentaje: barra indeterminada con la fase y los segundos. -->
+    <ProgresoInstalacion
+      v-if="instalando"
+      fase="descargando"
+      :segundos="segundos"
+      data-testid="agente-progreso"
+    />
 
     <footer class="acciones" role="group" :aria-label="a.nombre">
       <NButton v-if="a.instalado" size="small" type="primary" secondary @click="emit('abrir')">

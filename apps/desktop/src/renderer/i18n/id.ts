@@ -2680,7 +2680,7 @@ export const id: TextosParciales = {
       'Penyedia AI cloud. Kunci disimpan terenkripsi di perangkat ini dan tidak pernah ditampilkan.',
     nube: {
       titulo: 'AI cloud',
-      agregar: 'Tambah penyedia',
+      agregar: 'Tambahkan penyedia sendiri',
       vacio:
         'Anda belum menambahkan penyedia. Tambahkan OpenAI, Anthropic, Gemini, Hermes (Nous), atau penyedia yang kompatibel dengan OpenAI.',
       errorLista: 'Gagal membaca daftar penyedia',

@@ -13,6 +13,7 @@ export const instalacionesPl: TextosInstalaciones = {
     'ia.lmstudio_descarga_fallo': 'LM Studio nie mogło pobrać modelu (kod {codigo}).',
     'ia.explorador_nombre': 'Nazwa modelu jest nieprawidłowa.',
     'ia.lmstudio_servidor_fallo': 'Nie udało się uruchomić serwera LM Studio (kod {codigo}).',
+    'ia.lmstudio_sin_app': 'Nie znaleziono LM Studio na tym komputerze.',
   },
   ui: {
     winget: {
@@ -31,6 +32,19 @@ export const instalacionesPl: TextosInstalaciones = {
       instalado: 'Zainstalowane',
       noInstalado: 'Niezainstalowane',
       paginaOficial: 'Strona oficjalna',
+    },
+    progreso: {
+      fases: {
+        preparando: 'Przygotowywanie…',
+        descargando: 'Pobieranie…',
+        verificando: 'Sprawdzanie pobranego pliku…',
+        instalando: 'Instalowanie…',
+      },
+      bytes: (hecho: string, total: string) => `${hecho} / ${total}`,
+      porcentaje: (n: number) => `${n} %`,
+      segundos: (s: number) => `${s} s`,
+      etiqueta: 'Postęp instalacji',
+      aviso: 'To może potrwać kilka minut: nie zamykaj WolfCore Dev.',
     },
     pwsh: {
       titulo: 'PowerShell 7',
@@ -84,12 +98,19 @@ export const instalacionesPl: TextosInstalaciones = {
       instalarAyuda:
         'LM Studio nie jest zainstalowany. Instaluje się go przez winget (ElementLabs.LMStudio), tylko dla Twojego użytkownika:',
       sinCli:
-        'LM Studio jest zainstalowany, ale brakuje narzędzia lms: otwórz LM Studio raz i kliknij „Sprawdź ponownie”.',
+        'LM Studio jest zainstalowane, ale nie utworzyło jeszcze narzędzia lms. Otwórz je stąd, a WolfCore Dev sprawdzi to samodzielnie.',
       iniciar: 'Uruchom serwer',
       iniciarAyuda:
         'Uruchamia serwer LM Studio tylko na 127.0.0.1:1234 (niewidoczny z innych komputerów). Zostanie wykonane:',
       iniciando: (s: number) => `Uruchamianie serwera… (${s} s)`,
       iniciado: 'Serwer LM Studio uruchomiony na 127.0.0.1:1234.',
+      abrir: 'Otwórz LM Studio',
+      abriendo: 'Otwieranie LM Studio…',
+      esperandoCli: (s: number) => `Czekanie, aż LM Studio skończy się przygotowywać… (${s} s)`,
+      noAparecio:
+        'LM Studio nie utworzyło jeszcze narzędzia lms. Poczekaj, aż się w pełni wczyta, i naciśnij «Sprawdź ponownie».',
+      abrirFallo: 'Nie udało się otworzyć LM Studio.',
+      listo: 'Gotowe: narzędzie lms jest już dostępne.',
     },
     agentes: {
       grupoCli: 'Konsolowe (CLI)',

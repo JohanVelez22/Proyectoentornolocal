@@ -6,7 +6,9 @@ import type { EstadoAppWinget } from '../../shared/api';
 import { api } from '../api';
 import { useAccion } from '../composables/useAccion';
 import { textos } from '../i18n';
+import { claveLogoDe } from '../utilidades/logosTecnologia';
 import InstalarConWinget from './InstalarConWinget.vue';
+import LogoTecnologia from './LogoTecnologia.vue';
 
 /**
  * IA › Agentes, grupo «Con interfaz (GUI)»: aplicaciones de escritorio de agentes con paquete
@@ -45,9 +47,10 @@ function abrir(url: string): void {
         :data-app-gui="a.app"
       >
         <header class="cabeza">
-          <span class="icono"
-            ><NIcon :size="18"><Desktop /></NIcon
-          ></span>
+          <span class="wc-icono-tarjeta" :data-agente-logo="a.app">
+            <LogoTecnologia v-if="claveLogoDe(a.app)" :id="a.app" :tamano="20" />
+            <NIcon v-else :size="18"><Desktop /></NIcon>
+          </span>
           <div class="titulo">
             <strong>{{ a.nombre }}</strong>
             <span class="tenue mono">{{ a.idWinget }}</span>
@@ -99,9 +102,6 @@ function abrir(url: string): void {
   display: flex;
   align-items: center;
   gap: var(--wc-esp-2);
-}
-.icono {
-  display: inline-flex;
 }
 .titulo {
   display: flex;

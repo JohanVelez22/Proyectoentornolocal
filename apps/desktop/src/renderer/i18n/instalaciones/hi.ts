@@ -11,6 +11,7 @@ export const instalacionesHi: TextosInstalaciones = {
     'ia.lmstudio_descarga_fallo': 'LM Studio मॉडल डाउनलोड नहीं कर सका (कोड {codigo})।',
     'ia.explorador_nombre': 'मॉडल का नाम मान्य नहीं है।',
     'ia.lmstudio_servidor_fallo': 'LM Studio सर्वर शुरू नहीं हो सका (कोड {codigo})।',
+    'ia.lmstudio_sin_app': 'इस कंप्यूटर पर LM Studio नहीं मिला।',
   },
   ui: {
     winget: {
@@ -28,6 +29,19 @@ export const instalacionesHi: TextosInstalaciones = {
       instalado: 'इंस्टॉल है',
       noInstalado: 'इंस्टॉल नहीं है',
       paginaOficial: 'आधिकारिक पेज',
+    },
+    progreso: {
+      fases: {
+        preparando: 'तैयार किया जा रहा है…',
+        descargando: 'डाउनलोड हो रहा है…',
+        verificando: 'डाउनलोड की जाँच हो रही है…',
+        instalando: 'इंस्टॉल हो रहा है…',
+      },
+      bytes: (hecho: string, total: string) => `${hecho} / ${total}`,
+      porcentaje: (n: number) => `${n} %`,
+      segundos: (s: number) => `${s} s`,
+      etiqueta: 'इंस्टॉलेशन की प्रगति',
+      aviso: 'इसमें कुछ मिनट लग सकते हैं: WolfCore Dev को बंद न करें।',
     },
     pwsh: {
       titulo: 'PowerShell 7',
@@ -78,12 +92,18 @@ export const instalacionesHi: TextosInstalaciones = {
       instalarAyuda:
         'LM Studio इंस्टॉल नहीं है। यह winget (ElementLabs.LMStudio) से, केवल आपके उपयोगकर्ता के लिए इंस्टॉल होता है:',
       sinCli:
-        'LM Studio इंस्टॉल है, पर उसका lms टूल नहीं है: LM Studio को एक बार खोलें और «फिर से जाँचें» दबाएँ।',
+        'LM Studio इंस्टॉल है, पर उसने अभी अपना lms टूल नहीं बनाया है। इसे यहाँ से खोलें और WolfCore Dev अपने आप जाँच लेगा।',
       iniciar: 'सर्वर शुरू करें',
       iniciarAyuda:
         'LM Studio सर्वर केवल 127.0.0.1:1234 पर शुरू करता है (दूसरे कंप्यूटरों से नहीं दिखता)। यह चलेगा:',
       iniciando: (s: number) => `सर्वर शुरू हो रहा है… (${s} से.)`,
       iniciado: 'LM Studio सर्वर 127.0.0.1:1234 पर शुरू हुआ।',
+      abrir: 'LM Studio खोलें',
+      abriendo: 'LM Studio खुल रहा है…',
+      esperandoCli: (s: number) => `LM Studio के तैयार होने की प्रतीक्षा… (${s} से)`,
+      noAparecio: 'LM Studio ने अभी lms टूल नहीं बनाया है। उसे पूरी तरह लोड होने दें और «फिर से जाँचें» दबाएँ।',
+      abrirFallo: 'LM Studio नहीं खुल सका।',
+      listo: 'हो गया: lms टूल अब उपलब्ध है।',
     },
     agentes: {
       grupoCli: 'कंसोल (CLI)',

@@ -1,4 +1,5 @@
 import { ErrorWolf } from '../errores';
+import type { AvanceHerramienta } from '../herramientas/lectorProgreso';
 import {
   BANDERAS_ACUERDOS_WINGET,
   textoComandoWinget,
@@ -200,12 +201,16 @@ export type EjecutarWinget = (
   archivo: string,
   args: string[],
   plazoMs: number,
+  /** Si se da, el ejecutor avisa del avance (fase, porcentaje, bytes) mientras corre. */
+  alAvance?: (a: AvanceHerramienta) => void,
 ) => Promise<{ codigo: number; salida: string }>;
 
 export interface DepsAppsWinget {
   /** winget por ruta absoluta, o null si no está. */
   winget: () => string | null;
   ejecutar: EjecutarWinget;
+  /** Avance de una instalación en curso (`clave` = `winget:<app>`); la ventana lo pinta. */
+  alAvance?: (clave: string, a: AvanceHerramienta) => void;
 }
 
 export interface EstadoAppWinget {
@@ -319,7 +324,13 @@ export class AppsWinget {
     }
     this.ocupado = true;
     try {
-      const r = await this.d.ejecutar(winget, argsAppWinget(id, accion), PLAZO_INSTALAR_MS);
+      const clave = `winget:${id}`;
+      const avisar = this.d.alAvance;
+      avisar?.(clave, { fase: 'preparando', porcentaje: null, hecho: null, total: null });
+      const args = argsAppWinget(id, accion);
+      const r = avisar
+        ? await this.d.ejecutar(winget, args, PLAZO_INSTALAR_MS, (a) => avisar(clave, a))
+        : await this.d.ejecutar(winget, args, PLAZO_INSTALAR_MS);
       const resultado = interpretarSalidaWinget(r.codigo);
       if (!resultado) {
         throw new ErrorWolf(

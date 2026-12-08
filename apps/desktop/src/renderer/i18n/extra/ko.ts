@@ -988,10 +988,24 @@ export const koExtra: TextosParciales = {
       anadidoOk:
         'OmniRoute를 추가했습니다. 액세스 키가 아직 없습니다. OmniRoute 대시보드에서 만들고 제공업체를 편집할 때 붙여넣으세요.',
       cuandoTitulo: '어떤 것이 맞을까요?',
-      cuando1: '여러 모델을 시험해 보고 싶다면: OpenRouter.',
-      cuando2: '이미 NVIDIA 계정이 있거나 그 모델을 쓰고 싶다면: NVIDIA.',
-      cuando3: '여러 제공업체나 무료 할당량을 쓰면서 주소 하나로 모으고 싶다면: OmniRoute.',
-      cuando4: '아무것도 컴퓨터 밖으로 나가지 않게 하려면 다른 탭의 로컬 모델을 사용하세요.',
+      cuandoOpcion: '선택지',
+      cuandoSi: '이런 경우에 적합합니다',
+      cuandoLocalNombre: '로컬 모델',
+      cuandoFilas: {
+        gemini: '카드 없이 무료로 Google 모델(AI Studio)로 시작하고 싶을 때.',
+        groq: 'Llama 3.3 70B 같은 오픈 모델을 카드 없이 무료 요금제로 쓰고 싶을 때.',
+        openrouter:
+          '계정 하나와 키 하나로 여러 회사의 많은 모델을 써 보고 싶을 때(«:free»가 붙은 모델은 무료입니다).',
+        mistral: 'Mistral 모델을 가볍게 쓰는 것으로 충분할 때(무료 요금제는 한도가 낮습니다).',
+        cerebras: 'gpt-oss-120b 같은 큰 오픈 모델을 무료 구간에서 쓰고 싶을 때.',
+        huggingface:
+          '이미 Hugging Face를 쓰고 있고, 사용한 만큼 결제하거나 PRO 계정의 월 크레딧으로 모델을 쓰고 싶을 때.',
+        cloudflare: '선결제 없이 하루 무료 할당량(하루 뉴런 10,000개)을 쓰고 싶을 때.',
+        nvidia: '이미 NVIDIA 계정이 있거나 그 모델을 쓰고 싶을 때(체험 크레딧으로 시작합니다).',
+        omniroute: '여러 공급자나 무료 할당량을 쓰면서 모두를 하나의 로컬 주소로 묶고 싶을 때.',
+        local:
+          '아무것도 컴퓨터 밖으로 나가지 않기를 원하거나 인터넷과 할당량에 의존하고 싶지 않을 때: 다른 탭에서 Ollama나 LM Studio를 사용하세요.',
+      },
       omni: {
         paso1: '1. 설치',
         paso2: '2. 시작',
@@ -1030,6 +1044,10 @@ export const koExtra: TextosParciales = {
       documentacion: '문서',
     },
     pestanas: { etiqueta: 'AI 섹션', agentes: '에이전트', nube: '클라우드', local: '로컬 모델' },
+    nube: {
+      agregarAyuda:
+        '자신의 키로 클라우드 AI 서비스를 등록합니다. 위의 안내는 같은 양식을 미리 채워서 엽니다. 안내에 없는 서비스에는 이 버튼을 사용하세요.',
+    },
   },
   iaProyecto: {
     hostPrivado:
@@ -4897,7 +4915,7 @@ export const koExtra: TextosParciales = {
       titulo: '아직 AI 공급자가 없습니다',
       texto:
         '공급자(OpenAI, Anthropic, OpenRouter 등)를 추가하면 에이전트가 클라우드 모델을 사용할 수 있습니다. 키는 이 컴퓨터에 암호화되어 저장됩니다.',
-      accion: '공급자 추가',
+      accion: '직접 공급자 추가',
     },
     iaSinModelos: {
       titulo: '아직 로컬 모델이 없습니다',
@@ -6438,6 +6456,9 @@ export const koExtra: TextosParciales = {
         desconocido: '데이터 없음',
       },
       fuera: '카탈로그에 없음',
+      fueraTitulo: '목록에 없나요? 정확한 이름으로 다운로드',
+      descripcionOriginal: '원문 설명(영어)',
+      tamanos: (n: number) => `${n}가지 크기`,
       fueraNota: '레지스트리 기준의 실제 크기입니다. 기능은 다운로드한 뒤에 알 수 있습니다.',
       consultando: '레지스트리에서 크기를 확인하는 중…',
       sinTamano: '크기를 알 수 없음',

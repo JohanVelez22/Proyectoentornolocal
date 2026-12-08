@@ -1030,11 +1030,26 @@ export const jaExtra: TextosParciales = {
       anadidoOk:
         'OmniRoute を追加しました。アクセスキーがまだありません。OmniRoute のダッシュボードで作成し、プロバイダーの編集時に貼り付けてください。',
       cuandoTitulo: 'どれが向いている？',
-      cuando1: 'いろいろなモデルを試したいだけなら: OpenRouter。',
-      cuando2: 'すでに NVIDIA アカウントがある、またはそのモデルを使いたいなら: NVIDIA。',
-      cuando3:
-        '複数のプロバイダーや無料枠を使っていて、1 つのアドレスにまとめたいなら: OmniRoute。',
-      cuando4: '何も外に出したくない場合は、もう一方のタブにあるローカルモデルを使ってください。',
+      cuandoOpcion: '選択肢',
+      cuandoSi: 'こんな方に向いています',
+      cuandoLocalNombre: 'ローカルモデル',
+      cuandoFilas: {
+        gemini: 'カード不要で無料から、Google のモデル（AI Studio）を使い始めたい方。',
+        groq: 'Llama 3.3 70B などのオープンモデルを、カード不要の無料プランで使いたい方。',
+        openrouter:
+          '1つのアカウントとキーで、さまざまな会社の多くのモデルを試したい方（「:free」付きは無料です）。',
+        mistral: 'Mistral のモデルを軽く使えれば十分な方（無料プランは上限が低めです）。',
+        cerebras: 'gpt-oss-120b のような大きなオープンモデルを無料枠で使いたい方。',
+        huggingface:
+          'すでに Hugging Face を使っていて、従量課金または PRO アカウントの月次クレジットでモデルを使いたい方。',
+        cloudflare: '先払いなしで、1日あたりの無料枠（1日 10,000 ニューロン）を使いたい方。',
+        nvidia:
+          'すでに NVIDIA のアカウントがある、またはそのモデルを使いたい方（試用クレジットから始まります）。',
+        omniroute:
+          '複数のプロバイダーや無料枠を使っていて、すべてを1つのローカルアドレスにまとめたい方。',
+        local:
+          '何もパソコンの外に出したくない、またはインターネットや利用枠に頼りたくない方：もう一方のタブで Ollama か LM Studio を使ってください。',
+      },
       omni: {
         paso1: '1. インストール',
         paso2: '2. 起動',
@@ -1078,6 +1093,10 @@ export const jaExtra: TextosParciales = {
       agentes: 'エージェント',
       nube: 'クラウド',
       local: 'ローカルモデル',
+    },
+    nube: {
+      agregarAyuda:
+        'ご自身のキーでクラウドAIサービスを登録します。上のガイドは同じフォームを入力済みで開きます。ガイドにないサービスにはこのボタンを使ってください。',
     },
   },
   iaProyecto: {
@@ -5025,7 +5044,7 @@ export const jaExtra: TextosParciales = {
       titulo: 'AI プロバイダーがまだありません',
       texto:
         'プロバイダー（OpenAI、Anthropic、OpenRouter など）を追加すると、エージェントがクラウドのモデルを使えます。キーはこのコンピューターに暗号化して保存されます。',
-      accion: 'プロバイダーを追加',
+      accion: '独自のプロバイダーを追加',
     },
     iaSinModelos: {
       titulo: 'ローカルモデルがまだありません',
@@ -6605,6 +6624,9 @@ export const jaExtra: TextosParciales = {
         desconocido: 'データなし',
       },
       fuera: 'カタログ外',
+      fueraTitulo: '一覧にない場合は、正確な名前でダウンロード',
+      descripcionOriginal: '元の説明（英語）',
+      tamanos: (n: number) => `${n} サイズ`,
       fueraNota: 'レジストリによる実際のサイズです。機能はダウンロード後にわかります。',
       consultando: 'レジストリでサイズを確認中…',
       sinTamano: 'サイズ不明',

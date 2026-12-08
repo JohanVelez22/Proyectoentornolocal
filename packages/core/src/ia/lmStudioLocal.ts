@@ -51,6 +51,8 @@ export interface DepsLmStudioLocal {
   existe: (ruta: string) => Promise<boolean>;
   ejecutar: EjecutarLms;
   fetch: FetchIa;
+  /** Abre LM Studio (el programa, separado de la app) por su ruta absoluta; solo si hace falta. */
+  abrirPrograma?: (ruta: string) => Promise<void>;
   /** Puerto configurado (`Config.servicios.localesIa.lmstudio.puerto`; 1234 por defecto). */
   puerto?: () => Promise<number>;
 }
@@ -81,6 +83,24 @@ export class LmStudioLocal {
       cli: lms !== null,
       comando: comandoServidorLmStudio(puerto),
     };
+  }
+
+  /**
+   * Abre la aplicación de LM Studio (a petición de la persona) para que cree su herramienta `lms`
+   * la primera vez. Va por la ruta absoluta de su instalación (carpeta Programs de LOCALAPPDATA o
+   * ProgramFiles), sin shell. Con LM Studio ya abierto no hace nada raro: Windows lo reutiliza.
+   */
+  async abrir(): Promise<void> {
+    let exe: string | null = null;
+    for (const a of this.d.rutas().apps) if (!exe && (await this.d.existe(a))) exe = a;
+    if (!exe || !this.d.abrirPrograma) {
+      throw new ErrorWolf('ia.lmstudio_sin_app', 'No se encontró LM Studio en este equipo.');
+    }
+    try {
+      await this.d.abrirPrograma(exe);
+    } catch {
+      throw new ErrorWolf('ia.lmstudio_sin_app', 'No se pudo abrir LM Studio.');
+    }
   }
 
   /** Arranca el servidor de LM Studio en 127.0.0.1:<puerto>. Exige `confirmado === true`. */

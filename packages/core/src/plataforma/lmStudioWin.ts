@@ -1,3 +1,4 @@
+import { spawn } from 'node:child_process';
 import path from 'node:path';
 import { esRutaDeUnidad } from './raizSistema';
 
@@ -22,4 +23,20 @@ export function rutasLmStudio(
     ? path.win32.join(inicio, '.lmstudio', 'bin', 'lms.exe')
     : null;
   return { apps, lms };
+}
+
+/**
+ * Abre un programa por su ruta absoluta, separado de WolfCore Dev (sigue abierto si se cierra la
+ * app), sin shell, sin argumentos y sin esperar a que termine. Resuelve cuando el sistema lo
+ * lanzó; rechaza si no pudo lanzarse. Solo se llama con una ruta que salió de `rutasLmStudio`.
+ */
+export function abrirPrograma(ruta: string): Promise<void> {
+  return new Promise((resolver, rechazar) => {
+    const hijo = spawn(ruta, [], { detached: true, stdio: 'ignore', windowsHide: false });
+    hijo.once('error', rechazar);
+    hijo.once('spawn', () => {
+      hijo.unref();
+      resolver();
+    });
+  });
 }

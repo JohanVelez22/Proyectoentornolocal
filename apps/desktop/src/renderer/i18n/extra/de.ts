@@ -1096,12 +1096,30 @@ export const deExtra: TextosParciales = {
       anadidoOk:
         'OmniRoute hinzugefügt. Der Zugriffsschlüssel fehlt noch: Erstellen Sie ihn im OmniRoute-Dashboard und fügen Sie ihn beim Bearbeiten des Anbieters ein.',
       cuandoTitulo: 'Was passt zu mir?',
-      cuando1: 'Wenn Sie nur mehrere Modelle ausprobieren möchten: OpenRouter.',
-      cuando2: 'Wenn Sie schon ein NVIDIA-Konto haben oder deren Modelle möchten: NVIDIA.',
-      cuando3:
-        'Wenn Sie mehrere Anbieter oder Gratis-Kontingente nutzen und eine einzige Adresse wollen: OmniRoute.',
-      cuando4:
-        'Wenn nichts Ihren Computer verlassen soll: Nutzen Sie die lokalen Modelle im anderen Tab.',
+      cuandoOpcion: 'Option',
+      cuandoSi: 'Passt zu Ihnen, wenn…',
+      cuandoLocalNombre: 'Lokale Modelle',
+      cuandoFilas: {
+        gemini:
+          'Sie kostenlos und ohne Karte mit den Modellen von Google (AI Studio) starten möchten.',
+        groq: 'Sie einen kostenlosen Tarif ohne Karte für offene Modelle wie Llama 3.3 70B möchten.',
+        openrouter:
+          'Sie viele Modelle verschiedener Firmen mit einem Konto und einem Schlüssel ausprobieren möchten; die mit «:free» kosten nichts.',
+        mistral:
+          'Sie die Modelle von Mistral möchten und eine leichte Nutzung genügt (der kostenlose Tarif hat niedrige Limits).',
+        cerebras:
+          'Sie eine kostenlose Stufe für ein großes offenes Modell wie gpt-oss-120b möchten.',
+        huggingface:
+          'Sie Hugging Face schon nutzen und dessen Modelle gegen Nutzungsgebühr oder mit den Monatsguthaben eines PRO-Kontos möchten.',
+        cloudflare:
+          'Sie ein kostenloses Tageskontingent (10.000 Neuronen pro Tag) ohne Vorauszahlung möchten.',
+        nvidia:
+          'Sie schon ein NVIDIA-Konto haben oder dessen Modelle möchten; Sie starten mit Testguthaben.',
+        omniroute:
+          'Sie mehrere Anbieter oder Gratis-Kontingente nutzen und eine einzige lokale Adresse für alle möchten.',
+        local:
+          'nichts Ihren Computer verlassen soll oder Sie nicht vom Internet und von Kontingenten abhängen möchten: Nutzen Sie Ollama oder LM Studio im anderen Tab.',
+      },
       omni: {
         paso1: '1. Installieren',
         paso2: '2. Starten',
@@ -1148,6 +1166,10 @@ export const deExtra: TextosParciales = {
       agentes: 'Agenten',
       nube: 'Cloud',
       local: 'Lokale Modelle',
+    },
+    nube: {
+      agregarAyuda:
+        'Registriert einen Cloud-KI-Dienst mit Ihrem eigenen Schlüssel. Die Anleitungen oben öffnen dasselbe Formular bereits ausgefüllt; nutzen Sie diese Schaltfläche für einen Dienst, der dort fehlt.',
     },
   },
   iaProyecto: {
@@ -5201,7 +5223,7 @@ export const deExtra: TextosParciales = {
       titulo: 'Noch keine KI-Anbieter',
       texto:
         'Ein Anbieter (OpenAI, Anthropic, OpenRouter und andere) lässt Ihre Agenten Cloud-Modelle nutzen. Der Schlüssel wird verschlüsselt auf diesem Computer gespeichert.',
-      accion: 'Anbieter hinzufügen',
+      accion: 'Eigenen Anbieter hinzufügen',
     },
     iaSinModelos: {
       titulo: 'Noch keine lokalen Modelle',
@@ -6822,6 +6844,9 @@ export const deExtra: TextosParciales = {
         desconocido: 'Keine Daten',
       },
       fuera: 'Nicht im Katalog',
+      fueraTitulo: 'Nicht in der Liste? Per genauem Namen herunterladen',
+      descripcionOriginal: 'Originalbeschreibung (Englisch)',
+      tamanos: (n: number) => (n === 1 ? '1 Größe' : `${n} Größen`),
       fueraNota:
         'Tatsächliche Größe laut Registry. Die Fähigkeiten sind erst nach dem Herunterladen bekannt.',
       consultando: 'Größe wird in der Registry abgefragt …',

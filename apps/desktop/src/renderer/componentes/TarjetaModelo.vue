@@ -3,9 +3,10 @@ import { CloudDownload, Close } from '@vicons/ionicons5';
 import { NButton, NIcon, NProgress, NTooltip } from 'naive-ui';
 import { computed, ref, watch } from 'vue';
 import type { EntradaExplorador } from '../../shared/api';
-import { textos } from '../i18n';
+import { idioma, textos } from '../i18n';
 import { porcentaje, type DescargaIa } from '../stores/ia';
 import { formatearTamano } from '../utilidades/bd';
+import { descripcionLocalizada } from '../utilidades/descripcionModelo';
 import { nivelDeVeredicto, preguntaAntesDeDescargar } from '../utilidades/explorador';
 import { explicacionCompat } from '../utilidades/equipo';
 import { formatearDuracion } from '../utilidades/progresoIa';
@@ -30,6 +31,8 @@ const props = defineProps<{
   puedeDescargar: boolean;
   /** Tarjeta de un nombre escrito a mano que no está en el catálogo. */
   fuera?: boolean;
+  /** Cuántos tamaños de esta familia hay en la lista (para el resumen de los idiomas sin texto propio). */
+  tamanosFamilia?: number;
 }>();
 const emit = defineEmits<{
   descargar: [nombre: string, cuantizacion: string | null];
@@ -53,6 +56,17 @@ const EMOJI: Record<string, string> = {
 /** En LM Studio todos los repos empiezan por el autor: se muestra el nombre del modelo y el repo va en el globo. */
 const titulo = computed(() =>
   props.entrada.cuantizaciones ? props.entrada.familia : props.entrada.nombre,
+);
+
+/**
+ * Descripción en el idioma de la interfaz: la escrita a mano de la familia (español e inglés) o,
+ * en los demás idiomas, un resumen con lo ya traducido. La original en inglés queda en un desplegable.
+ */
+const descripcion = computed(() =>
+  descripcionLocalizada(props.entrada, idioma.value, props.tamanosFamilia ?? 0, {
+    uso: ts.categorias[props.entrada.categoria],
+    tamanos: t.tamanos,
+  }),
 );
 
 // ---- Cuantización (solo LM Studio) ----
@@ -166,7 +180,18 @@ const textoPregunta = computed(() => {
 
     <span v-if="fuera" class="fuera-aviso" data-testid="fuera-de-catalogo">{{ t.fuera }}</span>
     <span v-else class="uso">{{ ts.categorias[entrada.categoria] }}</span>
-    <p v-if="entrada.descripcion" class="desc">{{ entrada.descripcion }}</p>
+    <p
+      v-if="descripcion.texto && descripcion.texto !== ts.categorias[entrada.categoria]"
+      class="desc"
+      data-testid="descripcion"
+      :lang="idioma"
+    >
+      {{ descripcion.texto }}
+    </p>
+    <details v-if="descripcion.original" class="original" data-testid="descripcion-original">
+      <summary>{{ t.descripcionOriginal }}</summary>
+      <p lang="en">{{ descripcion.original }}</p>
+    </details>
     <p v-if="fuera" class="tenue nota">{{ t.fueraNota }}</p>
 
     <ul v-if="entrada.capacidades.length" class="caps" :aria-label="ts.capacidades">
@@ -328,6 +353,16 @@ const textoPregunta = computed(() => {
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
   line-clamp: 2;
+}
+.original {
+  color: var(--wc-texto-secundario);
+  font-size: var(--wc-texto-xs);
+}
+.original summary {
+  cursor: pointer;
+}
+.original p {
+  margin: var(--wc-esp-1) 0 0;
 }
 .nota {
   -webkit-line-clamp: 3;

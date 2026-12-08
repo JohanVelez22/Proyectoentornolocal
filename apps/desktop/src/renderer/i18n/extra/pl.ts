@@ -1038,12 +1038,27 @@ export const plExtra: TextosParciales = {
       anadidoOk:
         'Dodano OmniRoute. Brakuje klucza dostępu: proszę utworzyć go w panelu OmniRoute i wkleić podczas edycji dostawcy.',
       cuandoTitulo: 'Co mi odpowiada?',
-      cuando1: 'Jeśli chce Pan/Pani tylko wypróbować kilka modeli: OpenRouter.',
-      cuando2: 'Jeśli ma Pan/Pani już konto NVIDIA lub chce jego modeli: NVIDIA.',
-      cuando3:
-        'Jeśli korzysta Pan/Pani z kilku dostawców lub darmowych limitów i chce jednego adresu: OmniRoute.',
-      cuando4:
-        'Jeśli nic nie ma opuszczać komputera: proszę użyć modeli lokalnych na drugiej karcie.',
+      cuandoOpcion: 'Opcja',
+      cuandoSi: 'Pasuje, jeśli…',
+      cuandoLocalNombre: 'Modele lokalne',
+      cuandoFilas: {
+        gemini: 'chcesz zacząć za darmo, bez karty, z modelami Google (AI Studio).',
+        groq: 'chcesz darmowy plan bez karty dla otwartych modeli, takich jak Llama 3.3 70B.',
+        openrouter:
+          'chcesz wypróbować wiele modeli różnych firm z jednym kontem i jednym kluczem; te oznaczone «:free» nic nie kosztują.',
+        mistral:
+          'chcesz modele Mistral i wystarczy Ci lekkie użycie (darmowy plan ma niskie limity).',
+        cerebras: 'chcesz darmowy poziom dla dużego otwartego modelu, takiego jak gpt-oss-120b.',
+        huggingface:
+          'już korzystasz z Hugging Face i chcesz jego modele, płacąc za użycie lub z miesięcznymi środkami konta PRO.',
+        cloudflare:
+          'chcesz darmowy dzienny limit (10 000 neuronów dziennie) bez płacenia na starcie.',
+        nvidia: 'masz już konto NVIDIA lub chcesz jej modele; zaczynasz od środków próbnych.',
+        omniroute:
+          'używasz kilku dostawców lub darmowych limitów i chcesz jeden lokalny adres dla wszystkich.',
+        local:
+          'nie chcesz, by cokolwiek opuszczało Twój komputer, lub wolisz nie zależeć od internetu ani limitów: użyj Ollama lub LM Studio, na drugiej karcie.',
+      },
       omni: {
         paso1: '1. Zainstaluj',
         paso2: '2. Uruchom',
@@ -1089,6 +1104,10 @@ export const plExtra: TextosParciales = {
       agentes: 'Agenci',
       nube: 'Chmura',
       local: 'Modele lokalne',
+    },
+    nube: {
+      agregarAyuda:
+        'Rejestruje usługę AI w chmurze z Twoim własnym kluczem. Przewodniki powyżej otwierają ten sam formularz już wypełniony; użyj tego przycisku dla usługi, której w nich nie ma.',
     },
   },
   iaProyecto: {
@@ -5088,7 +5107,7 @@ export const plExtra: TextosParciales = {
       titulo: 'Brak dostawców AI',
       texto:
         'Dostawca (OpenAI, Anthropic, OpenRouter i inni) pozwala agentom korzystać z modeli w chmurze. Klucz jest przechowywany zaszyfrowany na tym komputerze.',
-      accion: 'Dodaj dostawcę',
+      accion: 'Dodaj własnego dostawcę',
     },
     iaSinModelos: {
       titulo: 'Brak modeli lokalnych',
@@ -6686,6 +6705,14 @@ export const plExtra: TextosParciales = {
         desconocido: 'Brak danych',
       },
       fuera: 'Poza katalogiem',
+      fueraTitulo: 'Nie ma go na liście? Pobierz według dokładnej nazwy',
+      descripcionOriginal: 'Opis oryginalny (angielski)',
+      tamanos: (n: number) =>
+        n === 1
+          ? '1 rozmiar'
+          : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20)
+            ? `${n} rozmiary`
+            : `${n} rozmiarów`,
       fueraNota: 'Rzeczywisty rozmiar według rejestru. Możliwości modelu poznasz po pobraniu.',
       consultando: 'Sprawdzanie rozmiaru w rejestrze…',
       sinTamano: 'Rozmiar nieznany',

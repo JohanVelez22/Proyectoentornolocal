@@ -1861,6 +1861,8 @@ const TABLA: Record<RutaIpc, Manejador> = {
   // Servidor de LM Studio SOLO en 127.0.0.1 (`lms … --bind 127.0.0.1`); exige confirmado === true.
   'ia.lmStudioIniciarServidor': (n, _s, confirmacion) =>
     n.iniciarServidorLmStudio(confirmado(confirmacion)),
+  // Abre la aplicación de LM Studio (a petición): la ruta sale del núcleo, nada llega de la ventana.
+  'ia.lmStudioAbrir': (n) => n.abrirLmStudio(),
   // Puerto y arranque automático de LM Studio y OmniRoute: el núcleo valida id, rango y uso.
   'ia.localesIa': (n) => n.localesIa(),
   'ia.cambiarPuertoLocalIa': (n, _s, id, puerto) =>

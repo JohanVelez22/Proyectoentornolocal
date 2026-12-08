@@ -1064,11 +1064,27 @@ export const nlExtra: TextosParciales = {
       anadidoOk:
         'OmniRoute is toegevoegd. De toegangssleutel ontbreekt nog: maak hem aan in het OmniRoute-dashboard en plak hem bij het bewerken van de provider.',
       cuandoTitulo: 'Welke past bij mij?',
-      cuando1: 'Als u alleen verschillende modellen wilt proberen: OpenRouter.',
-      cuando2: 'Als u al een NVIDIA-account hebt of hun modellen wilt: NVIDIA.',
-      cuando3: 'Als u meerdere providers of gratis tegoeden gebruikt en één adres wilt: OmniRoute.',
-      cuando4:
-        'Als er niets uw computer mag verlaten: gebruik de lokale modellen op het andere tabblad.',
+      cuandoOpcion: 'Optie',
+      cuandoSi: 'Past bij je als…',
+      cuandoLocalNombre: 'Lokale modellen',
+      cuandoFilas: {
+        gemini: 'je gratis wilt beginnen, zonder kaart, met de modellen van Google (AI Studio).',
+        groq: 'je een gratis abonnement zonder kaart wilt voor open modellen zoals Llama 3.3 70B.',
+        openrouter:
+          'je veel modellen van verschillende bedrijven wilt proberen met één account en één sleutel; die met «:free» kosten niets.',
+        mistral:
+          'je de modellen van Mistral wilt en licht gebruik genoeg is (het gratis abonnement heeft lage limieten).',
+        cerebras: 'je een gratis laag wilt voor een groot open model zoals gpt-oss-120b.',
+        huggingface:
+          'je Hugging Face al gebruikt en de modellen wilt, betalend per gebruik of met de maandelijkse tegoeden van een PRO-account.',
+        cloudflare:
+          'je een gratis dagquotum wilt (10.000 neuronen per dag) zonder vooraf te betalen.',
+        nvidia: 'je al een NVIDIA-account hebt of de modellen wilt; je begint met proeftegoed.',
+        omniroute:
+          'je meerdere providers of gratis quota gebruikt en één lokaal adres voor allemaal wilt.',
+        local:
+          'je niets je computer wilt laten verlaten of liever niet afhankelijk bent van internet of quota: gebruik Ollama of LM Studio, op het andere tabblad.',
+      },
       omni: {
         paso1: '1. Installeren',
         paso2: '2. Starten',
@@ -1113,6 +1129,10 @@ export const nlExtra: TextosParciales = {
       agentes: 'Agents',
       nube: 'Cloud',
       local: 'Lokale modellen',
+    },
+    nube: {
+      agregarAyuda:
+        'Registreert een cloud-AI-dienst met je eigen sleutel. De gidsen hierboven openen ditzelfde formulier al ingevuld; gebruik deze knop voor een dienst die er niet bij staat.',
     },
   },
   iaProyecto: {
@@ -5134,7 +5154,7 @@ export const nlExtra: TextosParciales = {
       titulo: 'Nog geen AI-providers',
       texto:
         'Met een provider (OpenAI, Anthropic, OpenRouter en andere) kunnen uw agents cloudmodellen gebruiken. De sleutel wordt versleuteld opgeslagen op deze computer.',
-      accion: 'Provider toevoegen',
+      accion: 'Eigen provider toevoegen',
     },
     iaSinModelos: {
       titulo: 'Nog geen lokale modellen',
@@ -6739,6 +6759,9 @@ export const nlExtra: TextosParciales = {
         desconocido: 'Geen gegevens',
       },
       fuera: 'Buiten de catalogus',
+      fueraTitulo: 'Niet in de lijst? Downloaden op exacte naam',
+      descripcionOriginal: 'Originele beschrijving (Engels)',
+      tamanos: (n: number) => (n === 1 ? '1 formaat' : `${n} formaten`),
       fueraNota:
         'Werkelijke grootte volgens het register. De mogelijkheden zijn pas na het downloaden bekend.',
       consultando: 'Grootte opvragen in het register…',

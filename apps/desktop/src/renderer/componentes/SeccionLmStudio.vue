@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { Refresh } from '@vicons/ionicons5';
 import { NButton, NIcon, NSpin, NTag, NTooltip, useMessage } from 'naive-ui';
-import { onMounted, ref } from 'vue';
+import { onBeforeUnmount, onMounted, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import type { EstadoLmStudioLocal } from '../../shared/api';
 import { api } from '../api';
@@ -36,6 +36,65 @@ const { segundos, empezar, parar } = useCronometro();
 const estado = ref<EstadoLmStudioLocal | null>(null);
 const enProveedores = ref(false);
 const confirmandoServidor = ref(false);
+
+/**
+ * Tras «Abrir LM Studio»: LM Studio crea su herramienta `lms` la primera vez que arranca. WolfCore
+ * Dev lo comprueba solo cada pocos segundos (hasta ~1 minuto) y, al verla, sigue con «Iniciar
+ * servidor». Se detiene al encontrarla, al pasar el plazo o al salir de la pantalla.
+ */
+const INTERVALO_ESPERA_MS = 3000;
+const INTENTOS_ESPERA = 20;
+const esperandoCli = ref(false);
+const noAparecio = ref(false);
+let reloj: ReturnType<typeof setInterval> | null = null;
+function detenerEspera(): void {
+  if (reloj !== null) clearInterval(reloj);
+  reloj = null;
+  esperandoCli.value = false;
+  parar();
+}
+function esperarCli(): void {
+  detenerEspera();
+  noAparecio.value = false;
+  esperandoCli.value = true;
+  empezar();
+  let intentos = 0;
+  let consultando = false;
+  reloj = setInterval(() => {
+    if (consultando) return;
+    consultando = true;
+    intentos++;
+    api()
+      .ia.lmStudioEstado()
+      .then((r) => {
+        estado.value = r;
+        if (r.cli || r.estado === 'encendido') {
+          detenerEspera();
+          message.success(tl.listo);
+        } else if (intentos >= INTENTOS_ESPERA) {
+          detenerEspera();
+          noAparecio.value = true;
+        }
+      })
+      .catch(() => {
+        if (intentos >= INTENTOS_ESPERA) {
+          detenerEspera();
+          noAparecio.value = true;
+        }
+      })
+      .finally(() => {
+        consultando = false;
+      });
+  }, INTERVALO_ESPERA_MS);
+}
+async function abrirLmStudio(): Promise<void> {
+  const ok = await ejecutar('abrir', async () => {
+    await api().ia.lmStudioAbrir();
+    return true;
+  });
+  if (ok) esperarCli();
+}
+onBeforeUnmount(detenerEspera);
 
 async function comprobar(): Promise<void> {
   const r = await ejecutar('comprobar', () => api().ia.lmStudioEstado());
@@ -149,9 +208,27 @@ onMounted(() => void comprobar());
           <p class="texto">{{ tl.instalarAyuda }}</p>
           <InstalarConWinget app="lmstudio" primario @instalado="comprobar" />
         </template>
-        <p v-else-if="!estado.cli" class="texto" data-testid="ia-lmstudio-sin-cli">
-          {{ tl.sinCli }}
-        </p>
+        <template v-else-if="!estado.cli">
+          <p class="texto" data-testid="ia-lmstudio-sin-cli">{{ tl.sinCli }}</p>
+          <div v-if="esperandoCli" class="acciones" role="status" aria-live="polite">
+            <NSpin size="small" />
+            <span data-testid="ia-lmstudio-esperando">{{ tl.esperandoCli(segundos) }}</span>
+          </div>
+          <div v-else class="acciones">
+            <NButton
+              size="small"
+              type="primary"
+              :loading="ocupado('abrir')"
+              data-testid="ia-lmstudio-abrir"
+              @click="abrirLmStudio"
+            >
+              {{ ocupado('abrir') ? tl.abriendo : tl.abrir }}
+            </NButton>
+          </div>
+          <p v-if="noAparecio" class="tenue" role="status" data-testid="ia-lmstudio-no-aparecio">
+            {{ tl.noAparecio }}
+          </p>
+        </template>
         <template v-else>
           <div v-if="!confirmandoServidor" class="acciones">
             <NButton

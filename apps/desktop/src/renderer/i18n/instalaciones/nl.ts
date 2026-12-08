@@ -14,6 +14,7 @@ export const instalacionesNl: TextosInstalaciones = {
     'ia.explorador_nombre': 'De modelnaam is ongeldig.',
     'ia.lmstudio_servidor_fallo':
       'De server van LM Studio kon niet worden gestart (code {codigo}).',
+    'ia.lmstudio_sin_app': 'LM Studio is niet gevonden op deze computer.',
   },
   ui: {
     winget: {
@@ -32,6 +33,19 @@ export const instalacionesNl: TextosInstalaciones = {
       instalado: 'Geïnstalleerd',
       noInstalado: 'Niet geïnstalleerd',
       paginaOficial: 'Officiële pagina',
+    },
+    progreso: {
+      fases: {
+        preparando: 'Voorbereiden…',
+        descargando: 'Downloaden…',
+        verificando: 'Download controleren…',
+        instalando: 'Installeren…',
+      },
+      bytes: (hecho: string, total: string) => `${hecho} / ${total}`,
+      porcentaje: (n: number) => `${n} %`,
+      segundos: (s: number) => `${s} s`,
+      etiqueta: 'Voortgang van de installatie',
+      aviso: 'Dit kan enkele minuten duren: sluit WolfCore Dev niet af.',
     },
     pwsh: {
       titulo: 'PowerShell 7',
@@ -86,12 +100,19 @@ export const instalacionesNl: TextosInstalaciones = {
       instalarAyuda:
         'LM Studio is niet geïnstalleerd. Het wordt geïnstalleerd met winget (ElementLabs.LMStudio), alleen voor uw gebruiker:',
       sinCli:
-        'LM Studio is geïnstalleerd, maar het hulpprogramma lms ontbreekt: open LM Studio één keer en klik op ‘Opnieuw controleren’.',
+        'LM Studio is geïnstalleerd, maar heeft zijn lms-hulpprogramma nog niet aangemaakt. Open het van hieruit en WolfCore Dev controleert het zelf.',
       iniciar: 'Server starten',
       iniciarAyuda:
         'Start de server van LM Studio alleen op 127.0.0.1:1234 (niet zichtbaar vanaf andere computers). Uitgevoerd wordt:',
       iniciando: (s: number) => `Server wordt gestart… (${s} s)`,
       iniciado: 'Server van LM Studio gestart op 127.0.0.1:1234.',
+      abrir: 'LM Studio openen',
+      abriendo: 'LM Studio wordt geopend…',
+      esperandoCli: (s: number) => `Wachten tot LM Studio klaar is met voorbereiden… (${s} s)`,
+      noAparecio:
+        'LM Studio heeft zijn lms-hulpprogramma nog niet aangemaakt. Laat het volledig laden en druk op «Opnieuw controleren».',
+      abrirFallo: 'LM Studio kon niet worden geopend.',
+      listo: 'Klaar: het lms-hulpprogramma is nu beschikbaar.',
     },
     agentes: {
       grupoCli: 'Console (CLI)',

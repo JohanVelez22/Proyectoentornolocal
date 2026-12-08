@@ -3767,11 +3767,27 @@ export const es = {
       anadidoOk:
         'OmniRoute añadido. Falta su clave de acceso: créela en el panel de OmniRoute y péguela al editar el proveedor.',
       cuandoTitulo: '¿Cuál me conviene?',
-      cuando1: 'Solo quiere probar varios modelos: OpenRouter.',
-      cuando2: 'Ya tiene cuenta en NVIDIA o quiere sus modelos: NVIDIA.',
-      cuando3: 'Usa varios proveedores o cuotas gratuitas y quiere una sola dirección: OmniRoute.',
-      cuando4:
-        'No quiere que nada salga de su equipo: use los modelos locales, en la otra pestaña.',
+      cuandoOpcion: 'Opción',
+      cuandoSi: 'Le conviene si…',
+      cuandoLocalNombre: 'Modelos locales',
+      cuandoFilas: {
+        gemini: 'quiere empezar gratis, sin tarjeta, con los modelos de Google (AI Studio).',
+        groq: 'quiere un plan gratuito sin tarjeta para modelos abiertos como Llama 3.3 70B.',
+        openrouter:
+          'quiere probar muchos modelos de distintas empresas con una sola cuenta y una sola clave; los marcados «:free» no cuestan.',
+        mistral:
+          'quiere los modelos de Mistral y le basta un uso ligero (el plan gratuito tiene límites bajos).',
+        cerebras: 'quiere una capa gratuita para un modelo abierto grande como gpt-oss-120b.',
+        huggingface:
+          'ya usa Hugging Face y quiere sus modelos pagando por uso o con los créditos mensuales de una cuenta PRO.',
+        cloudflare:
+          'quiere una cuota diaria gratuita (10 000 neuronas al día) sin pagar de entrada.',
+        nvidia: 'ya tiene cuenta en NVIDIA o quiere sus modelos; empieza con créditos de prueba.',
+        omniroute:
+          'usa varios proveedores o cuotas gratuitas y quiere una sola dirección local para todos.',
+        local:
+          'no quiere que nada salga de su equipo o prefiere no depender de internet ni de cuotas: use Ollama o LM Studio, en la otra pestaña.',
+      },
       omni: {
         paso1: '1. Instalar',
         paso2: '2. Iniciar',
@@ -3813,7 +3829,9 @@ export const es = {
       'Proveedores de IA en la nube. Las claves se guardan cifradas en este equipo y nunca se muestran.',
     nube: {
       titulo: 'IA en la nube',
-      agregar: 'Agregar proveedor',
+      agregar: 'Agregar proveedor propio',
+      agregarAyuda:
+        'Registra un servicio de IA en la nube con su propia clave. Las guías de arriba abren este mismo formulario ya rellenado; use este botón para un servicio que no esté en ellas.',
       vacio:
         'Todavía no agregó ningún proveedor. Agregue OpenAI, Anthropic, Gemini, Hermes (Nous) o un compatible con OpenAI.',
       errorLista: 'No se pudo leer la lista de proveedores',
@@ -10331,7 +10349,7 @@ export const es = {
       titulo: 'Aún no hay proveedores de IA',
       texto:
         'Un proveedor (OpenAI, Anthropic, OpenRouter y otros) permite usar modelos en la nube desde sus agentes. La clave se guarda cifrada en este equipo.',
-      accion: 'Agregar proveedor',
+      accion: 'Agregar proveedor propio',
     },
     iaSinModelos: {
       titulo: 'Todavía no hay modelos locales',
@@ -12110,6 +12128,9 @@ export const es = {
         desconocido: 'Sin datos',
       },
       fuera: 'Fuera del catálogo',
+      fueraTitulo: '¿No está en la lista? Descargar por nombre exacto',
+      descripcionOriginal: 'Descripción original (inglés)',
+      tamanos: (n: number) => (n === 1 ? '1 tamaño' : `${n} tamaños`),
       fueraNota: 'Tamaño real según el registro. Sus capacidades se conocerán tras descargarlo.',
       consultando: 'Consultando el tamaño en el registro…',
       sinTamano: 'Tamaño desconocido',

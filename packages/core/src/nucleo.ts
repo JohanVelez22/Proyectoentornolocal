@@ -571,6 +571,7 @@ import {
   comandoInstalarModulo,
   ejecutarConEntorno,
   ejecutarCorto,
+  ejecutarConProgreso,
   gestoresLocales,
   rutaPerfilPs,
   sistemaPiezas,
@@ -591,7 +592,7 @@ import {
   type ResultadoPowerShell7,
 } from './plataforma/powershell7Win';
 import { arquitecturaWindows } from './plataforma/msiElevadoWin';
-import { rutasLmStudio } from './plataforma/lmStudioWin';
+import { abrirPrograma, rutasLmStudio } from './plataforma/lmStudioWin';
 import { rutaWinget } from './plataforma/winget';
 import { LmStudioLocal, type EstadoLmStudioLocal } from './ia/lmStudioLocal';
 import { CatalogoOllama } from './ia/catalogoOllama';
@@ -3768,7 +3769,11 @@ export class Nucleo {
         comandoInstalarModulo(modulo, argsModulo(modulo), process.env, pwsh7),
       buscar: (base) => buscarEjecutablePiezas(base, sistema, process.env),
       version: (ruta) => versionEjecutable(ruta, sistema, process.env),
-      ejecutar: ejecutarCorto,
+      // Gestores de piezas (winget, scoop…): el avance de la instalación llega a la ventana.
+      ejecutar: (archivo, args, plazoMs) =>
+        ejecutarConProgreso(archivo, args, plazoMs, (a) =>
+          this.eventos.emit('herramienta:progreso', { clave: 'piezas', ...a }),
+        ),
       abrirTerminal: async (cwd, comando) =>
         this.plataforma.abrirTerminal(cwd, {
           comando,
@@ -3852,7 +3857,12 @@ export class Nucleo {
   private appsWinget(): AppsWinget {
     this.appsWingetServ ??= new AppsWinget({
       winget: () => rutaWinget(process.env),
-      ejecutar: ejecutarCorto,
+      // Con avance (`alAvance`), winget se lee mientras corre; las consultas siguen siendo cortas.
+      ejecutar: (archivo, args, plazoMs, alAvance) =>
+        alAvance
+          ? ejecutarConProgreso(archivo, args, plazoMs, alAvance)
+          : ejecutarCorto(archivo, args, plazoMs),
+      alAvance: (clave, a) => this.eventos.emit('herramienta:progreso', { clave, ...a }),
     });
     return this.appsWingetServ;
   }
@@ -4969,6 +4979,11 @@ export class Nucleo {
   }
 
   /** Arranca el servidor de LM Studio SOLO en 127.0.0.1 (`lms`; exige `confirmado`). */
+  /** Abre la aplicación de LM Studio (botón «Abrir LM Studio»). */
+  abrirLmStudio(): Promise<void> {
+    return this.lmStudioLocal().abrir();
+  }
+
   iniciarServidorLmStudio(confirmado: unknown): Promise<EstadoLmStudioLocal> {
     return this.lmStudioLocal().iniciarServidor(confirmado);
   }
@@ -4989,6 +5004,7 @@ export class Nucleo {
         return ejecutarConEntorno(archivo, args, plazoMs, env);
       },
       fetch: (u, i) => fetch(u, i),
+      abrirPrograma,
       puerto: async () => puertoLocalIa(await this.config.leer(), 'lmstudio'),
     });
     return this.lmStudioServ;

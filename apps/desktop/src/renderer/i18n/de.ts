@@ -2762,7 +2762,7 @@ export const de: TextosParciales = {
       'Cloud-KI-Anbieter. Die Schlüssel werden verschlüsselt auf diesem Computer gespeichert und niemals angezeigt.',
     nube: {
       titulo: 'Cloud-KI',
-      agregar: 'Anbieter hinzufügen',
+      agregar: 'Eigenen Anbieter hinzufügen',
       vacio:
         'Sie haben noch keinen Anbieter hinzugefügt. Fügen Sie OpenAI, Anthropic, Gemini, Hermes (Nous) oder einen OpenAI-kompatiblen Anbieter hinzu.',
       errorLista: 'Die Anbieterliste konnte nicht gelesen werden',

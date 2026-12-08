@@ -9,6 +9,7 @@ export const instalacionesZh: TextosInstalaciones = {
     'ia.lmstudio_descarga_fallo': 'LM Studio 无法下载该模型(代码 {codigo})。',
     'ia.explorador_nombre': '模型名称无效。',
     'ia.lmstudio_servidor_fallo': '无法启动 LM Studio 服务器（代码 {codigo}）。',
+    'ia.lmstudio_sin_app': '在此电脑上未找到 LM Studio。',
   },
   ui: {
     winget: {
@@ -25,6 +26,19 @@ export const instalacionesZh: TextosInstalaciones = {
       instalado: '已安装',
       noInstalado: '未安装',
       paginaOficial: '官方页面',
+    },
+    progreso: {
+      fases: {
+        preparando: '正在准备…',
+        descargando: '正在下载…',
+        verificando: '正在校验下载…',
+        instalando: '正在安装…',
+      },
+      bytes: (hecho: string, total: string) => `${hecho} / ${total}`,
+      porcentaje: (n: number) => `${n} %`,
+      segundos: (s: number) => `${s} s`,
+      etiqueta: '安装进度',
+      aviso: '可能需要几分钟：请不要关闭 WolfCore Dev。',
     },
     pwsh: {
       titulo: 'PowerShell 7',
@@ -71,11 +85,18 @@ export const instalacionesZh: TextosInstalaciones = {
     },
     lmStudio: {
       instalarAyuda: '未安装 LM Studio。将使用 winget（ElementLabs.LMStudio）仅为当前用户安装：',
-      sinCli: 'LM Studio 已安装，但缺少 lms 工具：请先打开一次 LM Studio，然后点击“重新检查”。',
+      sinCli:
+        'LM Studio 已安装，但尚未创建它的 lms 工具。请从这里打开它，WolfCore Dev 会自动检查。',
       iniciar: '启动服务器',
       iniciarAyuda: '仅在 127.0.0.1:1234 上启动 LM Studio 服务器（其他电脑看不到）。将执行：',
       iniciando: (s: number) => `正在启动服务器…（${s} 秒）`,
       iniciado: 'LM Studio 服务器已在 127.0.0.1:1234 上启动。',
+      abrir: '打开 LM Studio',
+      abriendo: '正在打开 LM Studio…',
+      esperandoCli: (s: number) => `正在等待 LM Studio 准备完毕…（${s} 秒）`,
+      noAparecio: 'LM Studio 尚未创建 lms 工具。请让它加载完成，然后点击“重新检查”。',
+      abrirFallo: '无法打开 LM Studio。',
+      listo: '完成：lms 工具现已可用。',
     },
     agentes: {
       grupoCli: '命令行（CLI）',

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { NAlert, NButton, NSpin } from 'naive-ui';
+import { NAlert, NButton } from 'naive-ui';
 import { ref } from 'vue';
 import type {
   AccionWinget,
@@ -12,6 +12,7 @@ import { useAccion } from '../composables/useAccion';
 import { useCronometro } from '../composables/useCronometro';
 import { textos } from '../i18n';
 import AvisoAcuerdosWinget from './AvisoAcuerdosWinget.vue';
+import ProgresoInstalacion from './ProgresoInstalacion.vue';
 
 /**
  * Instalar con UN botón un programa del catálogo cerrado de winget (Git, LM Studio, agentes con
@@ -65,7 +66,7 @@ async function confirmar(): Promise<void> {
     <NButton
       v-if="!comando && !ocupado('instalar')"
       size="small"
-      :type="primario ? 'primary' : 'default'"
+      type="success"
       :secondary="!primario"
       :loading="ocupado('comando')"
       :data-testid="`winget-${app}-pedir`"
@@ -78,13 +79,15 @@ async function confirmar(): Promise<void> {
       <p class="texto">{{ t.seEjecutara }}</p>
       <pre class="pre" tabindex="0"><code>{{ comando.texto }}</code></pre>
       <AvisoAcuerdosWinget :acuerdos="comando.acuerdos" sin-comando />
-      <div v-if="ocupado('instalar')" class="progreso" role="status" aria-live="polite">
-        <NSpin size="small" />
-        <span :data-testid="`winget-${app}-progreso`">{{ t.ejecutando(segundos) }}</span>
-      </div>
+      <ProgresoInstalacion
+        v-if="ocupado('instalar')"
+        :clave="`winget:${app}`"
+        :segundos="segundos"
+        :testid="`winget-${app}-progreso`"
+      />
       <div v-else class="fila">
         <NButton
-          type="primary"
+          type="success"
           size="small"
           :data-testid="`winget-${app}-confirmar`"
           @click="confirmar"
@@ -136,8 +139,7 @@ async function confirmar(): Promise<void> {
 .error {
   color: var(--wc-etiqueta-error);
 }
-.fila,
-.progreso {
+.fila {
   display: flex;
   flex-wrap: wrap;
   align-items: center;

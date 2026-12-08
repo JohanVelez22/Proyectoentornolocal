@@ -2411,7 +2411,7 @@ export const zh: TextosParciales = {
     descripcion: '云端 AI 服务商。密钥会加密保存在本机，永不显示。',
     nube: {
       titulo: '云端 AI',
-      agregar: '添加服务商',
+      agregar: '添加自己的提供商',
       vacio:
         '您尚未添加任何服务商。可添加 OpenAI、Anthropic、Gemini、Hermes (Nous) 或兼容 OpenAI 的服务商。',
       errorLista: '无法读取服务商列表',

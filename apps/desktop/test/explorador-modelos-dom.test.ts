@@ -278,6 +278,30 @@ describe('Explorador de modelos (Ollama)', () => {
     expect(nombresLista()).toEqual(['llama3.2:3b']);
   });
 
+  it('«Fuera del catálogo» no aparece mientras se escribe un nombre parcial con resultados y va después de la lista', async () => {
+    vi.useFakeTimers();
+    const tarjetaNombreLibre = vi.fn(async (n: string) => entrada(n, { capacidades: [] }));
+    await montar('ollama', api({ tarjetaNombreLibre }));
+    const campo = document.body.querySelector<HTMLInputElement>('#explorador-texto')!;
+    const escribir = async (v: string): Promise<void> => {
+      campo.value = v;
+      campo.dispatchEvent(new Event('input', { bubbles: true }));
+      await esperar();
+      await vi.advanceTimersByTimeAsync(600);
+      await esperar();
+    };
+    await escribir('llama');
+    expect(q('explorador-libre-bloque')).toBeNull();
+    expect(tarjetaNombreLibre).not.toHaveBeenCalled();
+    await escribir('zzmodelo');
+    const bloque = q('explorador-libre-bloque')!;
+    expect(bloque.textContent).toContain('¿No está en la lista? Descargar por nombre exacto');
+    const lista = q('explorador-lista');
+    if (lista) {
+      expect(lista.compareDocumentPosition(bloque) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    }
+  });
+
   it('«Descargar» descarga directo (sin preguntar) un modelo pequeño con disco de sobra', async () => {
     const { ia } = await montar('ollama', api());
     boton('llama3.2:3b', 'descargar').click();

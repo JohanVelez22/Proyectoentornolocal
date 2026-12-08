@@ -13,6 +13,7 @@ export const instalacionesKo: TextosInstalaciones = {
     'ia.lmstudio_descarga_fallo': 'LM Studio가 모델을 다운로드하지 못했습니다(코드 {codigo}).',
     'ia.explorador_nombre': '모델 이름이 올바르지 않습니다.',
     'ia.lmstudio_servidor_fallo': 'LM Studio 서버를 시작할 수 없습니다(코드 {codigo}).',
+    'ia.lmstudio_sin_app': '이 컴퓨터에서 LM Studio를 찾을 수 없습니다.',
   },
   ui: {
     winget: {
@@ -30,6 +31,19 @@ export const instalacionesKo: TextosInstalaciones = {
       instalado: '설치됨',
       noInstalado: '설치 안 됨',
       paginaOficial: '공식 페이지',
+    },
+    progreso: {
+      fases: {
+        preparando: '준비 중…',
+        descargando: '다운로드 중…',
+        verificando: '다운로드 확인 중…',
+        instalando: '설치 중…',
+      },
+      bytes: (hecho: string, total: string) => `${hecho} / ${total}`,
+      porcentaje: (n: number) => `${n} %`,
+      segundos: (s: number) => `${s} s`,
+      etiqueta: '설치 진행 상황',
+      aviso: '몇 분 걸릴 수 있습니다. WolfCore Dev를 닫지 마세요.',
     },
     pwsh: {
       titulo: 'PowerShell 7',
@@ -82,12 +96,19 @@ export const instalacionesKo: TextosInstalaciones = {
       instalarAyuda:
         'LM Studio가 설치되어 있지 않습니다. winget(ElementLabs.LMStudio)으로 현재 사용자에게만 설치합니다:',
       sinCli:
-        'LM Studio는 설치되어 있지만 lms 도구가 없습니다. LM Studio를 한 번 연 뒤 «다시 확인»을 누르세요.',
+        'LM Studio가 설치되어 있지만 아직 lms 도구를 만들지 않았습니다. 여기에서 열면 WolfCore Dev가 알아서 확인합니다.',
       iniciar: '서버 시작',
       iniciarAyuda:
         'LM Studio 서버를 127.0.0.1:1234에서만 시작합니다(다른 컴퓨터에서는 보이지 않음). 실행할 명령:',
       iniciando: (s: number) => `서버 시작 중… (${s}초)`,
       iniciado: 'LM Studio 서버가 127.0.0.1:1234에서 시작되었습니다.',
+      abrir: 'LM Studio 열기',
+      abriendo: 'LM Studio를 여는 중…',
+      esperandoCli: (s: number) => `LM Studio가 준비를 마치기를 기다리는 중… (${s}초)`,
+      noAparecio:
+        'LM Studio가 아직 lms 도구를 만들지 않았습니다. 로딩이 끝날 때까지 기다린 후 «다시 확인»을 누르세요.',
+      abrirFallo: 'LM Studio를 열 수 없습니다.',
+      listo: '완료: lms 도구를 이제 사용할 수 있습니다.',
     },
     agentes: {
       grupoCli: '콘솔(CLI)',

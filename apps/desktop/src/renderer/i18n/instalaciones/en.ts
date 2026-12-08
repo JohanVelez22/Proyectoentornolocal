@@ -12,6 +12,7 @@ export const instalacionesEn: TextosInstalaciones = {
     'ia.lmstudio_descarga_fallo': 'LM Studio could not download the model (code {codigo}).',
     'ia.explorador_nombre': 'The model name is not valid.',
     'ia.lmstudio_servidor_fallo': 'The LM Studio server could not be started (code {codigo}).',
+    'ia.lmstudio_sin_app': 'LM Studio was not found on this computer.',
   },
   ui: {
     winget: {
@@ -30,6 +31,19 @@ export const instalacionesEn: TextosInstalaciones = {
       instalado: 'Installed',
       noInstalado: 'Not installed',
       paginaOficial: 'Official page',
+    },
+    progreso: {
+      fases: {
+        preparando: 'Preparing…',
+        descargando: 'Downloading…',
+        verificando: 'Verifying the download…',
+        instalando: 'Installing…',
+      },
+      bytes: (hecho: string, total: string) => `${hecho} / ${total}`,
+      porcentaje: (n: number) => `${n} %`,
+      segundos: (s: number) => `${s} s`,
+      etiqueta: 'Installation progress',
+      aviso: 'It can take a few minutes: do not close WolfCore Dev.',
     },
     pwsh: {
       titulo: 'PowerShell 7',
@@ -82,12 +96,19 @@ export const instalacionesEn: TextosInstalaciones = {
       instalarAyuda:
         'LM Studio is not installed. It is installed with winget (ElementLabs.LMStudio), only for your user:',
       sinCli:
-        'LM Studio is installed, but its lms tool is missing: open LM Studio once and press “Check again”.',
+        'LM Studio is installed, but it has not created its lms tool yet. Open it from here and WolfCore Dev will check by itself.',
       iniciar: 'Start server',
       iniciarAyuda:
         'Starts the LM Studio server only on 127.0.0.1:1234 (not visible from other computers). It will run:',
       iniciando: (s: number) => `Starting the server… (${s} s)`,
       iniciado: 'LM Studio server started on 127.0.0.1:1234.',
+      abrir: 'Open LM Studio',
+      abriendo: 'Opening LM Studio…',
+      esperandoCli: (s: number) => `Waiting for LM Studio to finish getting ready… (${s} s)`,
+      noAparecio:
+        'LM Studio has not created its lms tool yet. Let it finish loading and press “Check again”.',
+      abrirFallo: 'LM Studio could not be opened.',
+      listo: 'Done: the lms tool is now available.',
     },
     agentes: {
       grupoCli: 'Command line (CLI)',

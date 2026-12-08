@@ -12,6 +12,7 @@ export const instalacionesTr: TextosInstalaciones = {
     'ia.lmstudio_descarga_fallo': 'LM Studio modeli indiremedi (kod {codigo}).',
     'ia.explorador_nombre': 'Model adı geçerli değil.',
     'ia.lmstudio_servidor_fallo': 'LM Studio sunucusu başlatılamadı (kod {codigo}).',
+    'ia.lmstudio_sin_app': 'LM Studio bu bilgisayarda bulunamadı.',
   },
   ui: {
     winget: {
@@ -29,6 +30,19 @@ export const instalacionesTr: TextosInstalaciones = {
       instalado: 'Kurulu',
       noInstalado: 'Kurulu değil',
       paginaOficial: 'Resmî sayfa',
+    },
+    progreso: {
+      fases: {
+        preparando: 'Hazırlanıyor…',
+        descargando: 'İndiriliyor…',
+        verificando: 'İndirme doğrulanıyor…',
+        instalando: 'Yükleniyor…',
+      },
+      bytes: (hecho: string, total: string) => `${hecho} / ${total}`,
+      porcentaje: (n: number) => `${n} %`,
+      segundos: (s: number) => `${s} s`,
+      etiqueta: 'Kurulum ilerlemesi',
+      aviso: 'Birkaç dakika sürebilir: WolfCore Dev’i kapatmayın.',
     },
     pwsh: {
       titulo: 'PowerShell 7',
@@ -81,12 +95,19 @@ export const instalacionesTr: TextosInstalaciones = {
       instalarAyuda:
         'LM Studio kurulu değil. winget ile (ElementLabs.LMStudio), yalnızca sizin kullanıcınız için kurulur:',
       sinCli:
-        'LM Studio kurulu, ancak lms aracı eksik: LM Studio’yu bir kez açın ve “Yeniden denetle”ye basın.',
+        'LM Studio yüklü, ancak lms aracını henüz oluşturmadı. Buradan açın; WolfCore Dev bunu kendisi denetler.',
       iniciar: 'Sunucuyu başlat',
       iniciarAyuda:
         'LM Studio sunucusunu yalnızca 127.0.0.1:1234 üzerinde başlatır (diğer bilgisayarlardan görünmez). Çalıştırılacak:',
       iniciando: (s: number) => `Sunucu başlatılıyor… (${s} sn)`,
       iniciado: 'LM Studio sunucusu 127.0.0.1:1234 üzerinde başlatıldı.',
+      abrir: 'LM Studio’yu aç',
+      abriendo: 'LM Studio açılıyor…',
+      esperandoCli: (s: number) => `LM Studio’nun hazırlanmayı bitirmesi bekleniyor… (${s} sn)`,
+      noAparecio:
+        'LM Studio lms aracını henüz oluşturmadı. Yüklenmesini bitirmesine izin verin ve «Yeniden denetle»ye basın.',
+      abrirFallo: 'LM Studio açılamadı.',
+      listo: 'Tamam: lms aracı artık kullanılabilir.',
     },
     agentes: {
       grupoCli: 'Konsol (CLI)',

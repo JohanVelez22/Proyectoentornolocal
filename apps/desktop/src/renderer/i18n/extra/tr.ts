@@ -1000,12 +1000,28 @@ export const trExtra: TextosParciales = {
       anadidoOk:
         'OmniRoute eklendi. Erişim anahtarı henüz yok: OmniRoute panelinde oluşturun ve sağlayıcıyı düzenlerken yapıştırın.',
       cuandoTitulo: 'Hangisi bana uygun?',
-      cuando1: 'Yalnızca birkaç modeli denemek istiyorsanız: OpenRouter.',
-      cuando2: 'Zaten bir NVIDIA hesabınız varsa veya onların modellerini istiyorsanız: NVIDIA.',
-      cuando3:
-        'Birden çok sağlayıcı veya ücretsiz kota kullanıyor ve tek adres istiyorsanız: OmniRoute.',
-      cuando4:
-        'Hiçbir şeyin bilgisayarınızdan çıkmasını istemiyorsanız: diğer sekmedeki yerel modelleri kullanın.',
+      cuandoOpcion: 'Seçenek',
+      cuandoSi: 'Şu durumda size uygun:',
+      cuandoLocalNombre: 'Yerel modeller',
+      cuandoFilas: {
+        gemini: 'kartsız ve ücretsiz olarak Google modelleriyle (AI Studio) başlamak istiyorsanız.',
+        groq: 'Llama 3.3 70B gibi açık modeller için kartsız, ücretsiz bir plan istiyorsanız.',
+        openrouter:
+          'tek hesap ve tek anahtarla farklı şirketlerin birçok modelini denemek istiyorsanız; «:free» işaretli olanlar ücretsizdir.',
+        mistral:
+          'Mistral modellerini istiyor ve hafif kullanım yetiyorsa (ücretsiz planın limitleri düşüktür).',
+        cerebras: 'gpt-oss-120b gibi büyük bir açık model için ücretsiz katman istiyorsanız.',
+        huggingface:
+          'zaten Hugging Face kullanıyor ve modellerini kullandıkça ödeyerek veya PRO hesabın aylık kredileriyle istiyorsanız.',
+        cloudflare:
+          'peşin ödeme yapmadan günlük ücretsiz bir kota (günde 10.000 nöron) istiyorsanız.',
+        nvidia:
+          'zaten bir NVIDIA hesabınız varsa veya modellerini istiyorsanız; deneme kredisiyle başlarsınız.',
+        omniroute:
+          'birden fazla sağlayıcı veya ücretsiz kota kullanıyor ve hepsi için tek bir yerel adres istiyorsanız.',
+        local:
+          'hiçbir şeyin bilgisayarınızdan çıkmasını istemiyor veya internete ve kotalara bağlı kalmak istemiyorsanız: diğer sekmede Ollama veya LM Studio kullanın.',
+      },
       omni: {
         paso1: '1. Yükleyin',
         paso2: '2. Başlatın',
@@ -1049,6 +1065,10 @@ export const trExtra: TextosParciales = {
       agentes: 'Ajanlar',
       nube: 'Bulut',
       local: 'Yerel modeller',
+    },
+    nube: {
+      agregarAyuda:
+        'Bulut tabanlı bir yapay zekâ hizmetini kendi anahtarınızla kaydeder. Yukarıdaki kılavuzlar aynı formu önceden doldurulmuş olarak açar; onlarda olmayan bir hizmet için bu düğmeyi kullanın.',
     },
   },
   iaProyecto: {
@@ -4978,7 +4998,7 @@ export const trExtra: TextosParciales = {
       titulo: 'Henüz yapay zekâ sağlayıcısı yok',
       texto:
         'Bir sağlayıcı (OpenAI, Anthropic, OpenRouter ve diğerleri) ajanlarınızın bulut modellerini kullanmasını sağlar. Anahtar bu bilgisayarda şifreli olarak saklanır.',
-      accion: 'Sağlayıcı ekle',
+      accion: 'Kendi sağlayıcınızı ekleyin',
     },
     iaSinModelos: {
       titulo: 'Henüz yerel model yok',
@@ -6543,6 +6563,9 @@ export const trExtra: TextosParciales = {
         desconocido: 'Veri yok',
       },
       fuera: 'Katalog dışı',
+      fueraTitulo: 'Listede yok mu? Tam adıyla indirin',
+      descripcionOriginal: 'Özgün açıklama (İngilizce)',
+      tamanos: (n: number) => `${n} boyut`,
       fueraNota: 'Kayıt defterine göre gerçek boyut. Yetenekleri indirdikten sonra bilinecek.',
       consultando: 'Boyut kayıt defterinden sorgulanıyor…',
       sinTamano: 'Boyut bilinmiyor',

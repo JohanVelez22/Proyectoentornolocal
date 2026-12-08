@@ -857,10 +857,22 @@ export const zhExtra: TextosParciales = {
       anadidoOk:
         '已添加 OmniRoute。还缺少访问密钥：请在 OmniRoute 面板中创建，并在编辑服务商时粘贴。',
       cuandoTitulo: '哪个适合我？',
-      cuando1: '只想试用多个模型：选 OpenRouter。',
-      cuando2: '已有 NVIDIA 账号或想用它的模型：选 NVIDIA。',
-      cuando3: '使用多个服务商或免费额度并想要统一地址：选 OmniRoute。',
-      cuando4: '不想让任何数据离开本机：请使用另一个标签页中的本地模型。',
+      cuandoOpcion: '选项',
+      cuandoSi: '适合您，如果…',
+      cuandoLocalNombre: '本地模型',
+      cuandoFilas: {
+        gemini: '想免费起步、无需信用卡，使用 Google 的模型（AI Studio）。',
+        groq: '想用无需信用卡的免费套餐运行 Llama 3.3 70B 这类开源模型。',
+        openrouter: '想用一个账号和一个密钥试用不同公司的众多模型；带“:free”的模型不收费。',
+        mistral: '想用 Mistral 的模型，且轻度使用就够了（免费套餐额度较低）。',
+        cerebras: '想用免费额度运行 gpt-oss-120b 这样的大型开源模型。',
+        huggingface: '已经在用 Hugging Face，想按用量付费或用 PRO 账号的每月额度使用其模型。',
+        cloudflare: '想要每天的免费额度（每天 10,000 个神经元），无需预先付款。',
+        nvidia: '已有 NVIDIA 账号或想用它的模型；从试用额度开始。',
+        omniroute: '同时使用多个提供商或免费额度，并希望所有服务共用一个本地地址。',
+        local:
+          '不希望任何内容离开您的电脑，或不想依赖互联网和额度：请在另一个标签页使用 Ollama 或 LM Studio。',
+      },
       omni: {
         paso1: '1. 安装',
         paso2: '2. 启动',
@@ -897,6 +909,10 @@ export const zhExtra: TextosParciales = {
           '它正在 WolfCore 的控制之外运行；如果它不要求密钥，您计算机上的任何程序都可以使用它。',
       },
       documentacion: '文档',
+    },
+    nube: {
+      agregarAyuda:
+        '用您自己的密钥登记一个云端 AI 服务。上方的指南会打开同一个表单并预先填好；对于指南里没有的服务，请使用此按钮。',
     },
   },
   iaProyecto: {
@@ -4566,7 +4582,7 @@ export const zhExtra: TextosParciales = {
       titulo: '尚无 AI 提供商',
       texto:
         '提供商（OpenAI、Anthropic、OpenRouter 等）让您的智能体可以使用云端模型。密钥会加密存储在此电脑上。',
-      accion: '添加提供商',
+      accion: '添加自己的提供商',
     },
     iaSinModelos: {
       titulo: '尚无本地模型',
@@ -6036,6 +6052,9 @@ export const zhExtra: TextosParciales = {
         desconocido: '无数据',
       },
       fuera: '不在目录中',
+      fueraTitulo: '列表里没有？按准确名称下载',
+      descripcionOriginal: '原始描述（英文）',
+      tamanos: (n: number) => `${n} 种尺寸`,
       fueraNota: '注册表中的实际大小。其功能要下载后才能知道。',
       consultando: '正在向注册表查询大小…',
       sinTamano: '大小未知',
