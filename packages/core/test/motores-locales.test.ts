@@ -109,8 +109,28 @@ describe('MotoresLocales', () => {
       ['tiny', false],
       ['base', true],
       ['small', false],
+      ['medium-q5_0', false],
+      ['large-v3-turbo-q5_0', false],
+      ['large-v3-turbo', false],
+    ]);
+    // Sin dato de RAM se recomienda el equilibrado; cada modelo trae su nivel y su RAM.
+    expect(t.recomendado).toBe('base');
+    expect(t.modelos.map((x) => x.nivel)).toEqual([
+      'rapido',
+      'equilibrado',
+      'preciso',
+      'preciso',
+      'muyPreciso',
+      'muyPreciso',
     ]);
     expect(t.formatos).toEqual(['wav', 'mp3', 'ogg', 'flac']);
+  });
+
+  it('vozSintetizarWav sin el programa de voz instalado falla con un error claro y no toca nada', async () => {
+    const m = crear();
+    await expect(m.vozSintetizarWav('Hola', 'es_ES-davefx-medium')).rejects.toMatchObject({
+      codigo: 'herramientas.voz_sin_motor',
+    });
   });
 
   it('ids que no están en el catálogo se rechazan antes de tocar nada', async () => {

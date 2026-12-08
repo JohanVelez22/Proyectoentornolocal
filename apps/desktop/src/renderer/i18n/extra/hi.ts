@@ -1680,7 +1680,27 @@ export const hiExtra: TextosParciales = {
       modelosAyuda:
         'सबसे छोटा मॉडल सबसे तेज़ है और सबसे ज़्यादा गलतियाँ करता है; small अधिक सटीक है पर बड़ा और धीमा है। हर मॉडल आपके कहने पर ही डाउनलोड होता है।',
       primeroPrograma: 'मॉडल उपयोग करने के लिए पहले whisper.cpp प्रोग्राम इंस्टॉल करें।',
+      descripciones: {
+        tiny: 'न्यूनतम: सबसे तेज़, छोटे नोट्स और साधारण कंप्यूटर के लिए।',
+        base: 'बेस: रोज़मर्रा के लिए गति और सटीकता का संतुलन।',
+        small: 'छोटा: अधिक सटीक, लंबे डिक्टेशन और कई भाषाओं के लिए।',
+        'medium-q5_0': 'मध्यम: कम मेमोरी में बहुत सटीक (संपीड़ित)।',
+        'large-v3-turbo-q5_0':
+          'संपीड़ित टर्बो: बड़े मॉडल जैसी लगभग सटीकता; 16 GB या अधिक RAM वाले कंप्यूटर के लिए।',
+        'large-v3-turbo': 'पूर्ण टर्बो: सर्वोच्च सटीकता; भारी और अधिक मेमोरी माँगता है।',
+      },
+      niveles: {
+        rapido: 'तेज़',
+        equilibrado: 'संतुलित',
+        preciso: 'सटीक',
+        muyPreciso: 'बहुत सटीक',
+      },
+      recomendado: 'इस कंप्यूटर के लिए अनुशंसित',
+      ram: 'RAM ≈ {ram}',
       modelos: {
+        'medium-q5_0': 'Medium (q5_0)',
+        'large-v3-turbo-q5_0': 'Large-v3 Turbo (q5_0)',
+        'large-v3-turbo': 'Large-v3 Turbo',
         tiny: 'न्यूनतम (tiny)',
         base: 'आधार (base)',
         small: 'छोटा (small)',
@@ -6090,6 +6110,11 @@ export const hiExtra: TextosParciales = {
       lecturaIntro: 'उत्तर Windows की आवाज़ों से, बिना इंटरनेट, पढ़े जाते हैं। कोड ब्लॉक नहीं पढ़े जाते।',
       lecturaAuto: 'उत्तर अपने आप पढ़ें (Zen-Pas और चैट)',
       voz: 'आवाज़',
+      vocesNaturales: 'प्राकृतिक आवाज़ें',
+      vocesSistema: 'सिस्टम की आवाज़ें',
+      descargarNaturales: 'प्राकृतिक आवाज़ें डाउनलोड करें',
+      naturalesAyuda:
+        'प्राकृतिक आवाज़ें इसी कंप्यूटर पर बनती हैं और सिस्टम की आवाज़ों से कहीं बेहतर लगती हैं। कोई इंस्टॉल न हो तो सिस्टम की आवाज़ इस्तेमाल होती है।',
       vozAutomatica: 'स्वचालित (ऐप की भाषा की आवाज़)',
       probar: 'आवाज़ सुनें',
       muestra: 'नमस्ते, मैं Zen-Pas हूँ। उत्तर ऐसे सुनाई देंगे।',
@@ -6248,6 +6273,24 @@ export const hiExtra: TextosParciales = {
     alta: 'उच्च गुणवत्ता',
   },
   vocesTts: {
+    licencias: {
+      'public-domain': 'सार्वजनिक डोमेन',
+      'no-card': 'कोई कार्ड प्रकाशित नहीं',
+      'see-card': 'आवाज़ का कार्ड देखें',
+      'all-rights-reserved': 'सर्वाधिकार सुरक्षित',
+    },
+    noComercial: 'केवल गैर-व्यावसायिक उपयोग',
+    niveles: {
+      natural: 'प्राकृतिक',
+      alta: 'उच्च',
+      media: 'मध्यम',
+      basica: 'बुनियादी',
+    },
+    generos: {
+      f: 'महिला आवाज़',
+      m: 'पुरुष आवाज़',
+    },
+    licencia: 'लाइसेंस: {licencia}',
     kokoroTitulo: 'Kokoro आवाज़ें',
     masNatural: 'सबसे स्वाभाविक',
     kokoroNombre: 'Kokoro आवाज़ पैक',

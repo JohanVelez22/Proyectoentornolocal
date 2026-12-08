@@ -1821,7 +1821,27 @@ export const plExtra: TextosParciales = {
       modelosAyuda:
         'Model minimalny jest najszybszy i najczęściej się myli; mały jest dokładniejszy, ale większy i wolniejszy. Każdy model jest pobierany tylko na Twoją prośbę.',
       primeroPrograma: 'Aby używać modeli, najpierw zainstaluj program whisper.cpp.',
+      descripciones: {
+        tiny: 'Minimalny: najszybszy, do krótkich notatek i skromnych komputerów.',
+        base: 'Podstawowy: równowaga szybkości i dokładności na co dzień.',
+        small: 'Mały: dokładniejszy, do długich dyktand i wielu języków.',
+        'medium-q5_0': 'Średni: bardzo dokładny przy mniejszej pamięci (skompresowany).',
+        'large-v3-turbo-q5_0':
+          'Turbo skompresowany: niemal dokładność dużego modelu; dla komputerów z 16 GB RAM lub więcej.',
+        'large-v3-turbo': 'Turbo pełny: największa dokładność; duży i wymaga więcej pamięci.',
+      },
+      niveles: {
+        rapido: 'Szybki',
+        equilibrado: 'Zrównoważony',
+        preciso: 'Dokładny',
+        muyPreciso: 'Bardzo dokładny',
+      },
+      recomendado: 'Zalecany dla tego komputera',
+      ram: 'RAM ≈ {ram}',
       modelos: {
+        'medium-q5_0': 'Medium (q5_0)',
+        'large-v3-turbo-q5_0': 'Large-v3 Turbo (q5_0)',
+        'large-v3-turbo': 'Large-v3 Turbo',
         tiny: 'Minimalny (tiny)',
         base: 'Podstawowy (base)',
         small: 'Mały (small)',
@@ -6459,6 +6479,11 @@ export const plExtra: TextosParciales = {
         'Odpowiedzi są czytane głosami Windows, bez połączenia. Bloki kodu nie są czytane.',
       lecturaAuto: 'Czytaj odpowiedzi automatycznie (Zen-Pas i Czat)',
       voz: 'Głos',
+      vocesNaturales: 'Głosy naturalne',
+      vocesSistema: 'Głosy systemowe',
+      descargarNaturales: 'Pobierz głosy naturalne',
+      naturalesAyuda:
+        'Głosy naturalne są generowane na tym komputerze i brzmią znacznie lepiej niż systemowe. Jeśli żaden nie jest zainstalowany, używany jest głos systemowy.',
       vozAutomatica: 'Automatyczny (dla języka aplikacji)',
       probar: 'Wypróbuj głos',
       muestra: 'Cześć, jestem Zen-Pas. Tak będą brzmieć odpowiedzi.',
@@ -6624,6 +6649,24 @@ export const plExtra: TextosParciales = {
     alta: 'Wysoka jakość',
   },
   vocesTts: {
+    licencias: {
+      'public-domain': 'Domena publiczna',
+      'no-card': 'brak opublikowanej karty',
+      'see-card': 'zobacz kartę głosu',
+      'all-rights-reserved': 'Wszelkie prawa zastrzeżone',
+    },
+    noComercial: 'tylko użytek niekomercyjny',
+    niveles: {
+      natural: 'Naturalna',
+      alta: 'Wysoka',
+      media: 'Średnia',
+      basica: 'Podstawowa',
+    },
+    generos: {
+      f: 'Głos żeński',
+      m: 'Głos męski',
+    },
+    licencia: 'Licencja: {licencia}',
     kokoroTitulo: 'Głosy Kokoro',
     masNatural: 'Najbardziej naturalne',
     kokoroNombre: 'Pakiet głosów Kokoro',

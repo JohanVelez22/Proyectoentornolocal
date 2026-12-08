@@ -10,7 +10,14 @@ import { ID_PROVEEDOR_IA } from '../ia/proveedores';
 export const VIAS_DICTADO = ['local', 'proveedor', 'ninguna'] as const;
 export type ViaDictado = (typeof VIAS_DICTADO)[number];
 /** Modelos de whisper.cpp del catálogo, del más ligero al más preciso. */
-export const MODELOS_LOCALES_DICTADO = ['tiny', 'base', 'small'] as const;
+export const MODELOS_LOCALES_DICTADO = [
+  'tiny',
+  'base',
+  'small',
+  'medium-q5_0',
+  'large-v3-turbo-q5_0',
+  'large-v3-turbo',
+] as const;
 /** `app` = el idioma de la interfaz; `auto` = que lo detecte el modelo; o un idioma fijo. */
 export const IDIOMAS_DICTADO = ['app', ...IDIOMAS_TRANSCRIPCION] as const;
 export type IdiomaDictado = (typeof IDIOMAS_DICTADO)[number];

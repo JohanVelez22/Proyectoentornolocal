@@ -62,6 +62,9 @@ export function bufferAWav(b: BufferAudio, frecuenciaHz = FRECUENCIA_WHISPER): U
 /** Reproducción de un WAV: `detener` la corta y `terminado` se cumple al acabar o al detenerla. */
 export interface Reproduccion {
   detener(): void;
+  /** Pausa y reanuda donde iba (solo la lectura en voz alta lo usa). */
+  pausar?(): void;
+  reanudar?(): void;
   terminado: Promise<void>;
 }
 
@@ -73,12 +76,15 @@ export async function reproducirWav(bytes: Uint8Array): Promise<Reproduccion> {
   const fuente = ctx.createBufferSource();
   fuente.buffer = buffer;
   fuente.connect(ctx.destination);
+  let resolverFin: () => void = () => undefined;
   const terminado = new Promise<void>((resolver) => {
-    fuente.onended = () => {
-      void ctx.close().catch(() => undefined);
-      resolver();
-    };
+    resolverFin = resolver;
   });
+  const fin = (): void => {
+    void ctx.close().catch(() => undefined);
+    resolverFin();
+  };
+  fuente.onended = fin;
   fuente.start();
   return {
     detener: () => {
@@ -87,7 +93,11 @@ export async function reproducirWav(bytes: Uint8Array): Promise<Reproduccion> {
       } catch {
         // ya había terminado
       }
+      // En pausa el contexto no avisa del final: se cierra y se da por terminado aquí.
+      fin();
     },
+    pausar: () => void ctx.suspend().catch(() => undefined),
+    reanudar: () => void ctx.resume().catch(() => undefined),
     terminado,
   };
 }

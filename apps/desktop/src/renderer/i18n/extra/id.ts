@@ -1772,7 +1772,27 @@ export const idExtra: TextosParciales = {
       modelosAyuda:
         'Model minimum paling cepat dan paling sering salah; model small lebih akurat tetapi lebih besar dan lebih lambat. Setiap model hanya diunduh jika Anda memintanya.',
       primeroPrograma: 'Pasang program whisper.cpp terlebih dahulu untuk memakai modelnya.',
+      descripciones: {
+        tiny: 'Minimum: tercepat, untuk catatan singkat dan komputer sederhana.',
+        base: 'Dasar: keseimbangan kecepatan dan akurasi untuk sehari-hari.',
+        small: 'Kecil: lebih akurat, untuk dikte panjang dan banyak bahasa.',
+        'medium-q5_0': 'Menengah: sangat akurat dengan memori lebih sedikit (terkompresi).',
+        'large-v3-turbo-q5_0':
+          'Turbo terkompresi: hampir seakurat model besar; untuk komputer dengan RAM 16 GB atau lebih.',
+        'large-v3-turbo': 'Turbo penuh: akurasi tertinggi; berat dan butuh lebih banyak memori.',
+      },
+      niveles: {
+        rapido: 'Cepat',
+        equilibrado: 'Seimbang',
+        preciso: 'Akurat',
+        muyPreciso: 'Sangat akurat',
+      },
+      recomendado: 'Disarankan untuk komputer ini',
+      ram: 'RAM ≈ {ram}',
       modelos: {
+        'medium-q5_0': 'Medium (q5_0)',
+        'large-v3-turbo-q5_0': 'Large-v3 Turbo (q5_0)',
+        'large-v3-turbo': 'Large-v3 Turbo',
         tiny: 'Minimum (tiny)',
         base: 'Dasar (base)',
         small: 'Kecil (small)',
@@ -6347,6 +6367,11 @@ export const idExtra: TextosParciales = {
         'Jawaban dibacakan dengan suara Windows, tanpa koneksi. Blok kode tidak dibacakan.',
       lecturaAuto: 'Bacakan jawaban secara otomatis (Zen-Pas dan Chat)',
       voz: 'Suara',
+      vocesNaturales: 'Suara alami',
+      vocesSistema: 'Suara sistem',
+      descargarNaturales: 'Unduh suara alami',
+      naturalesAyuda:
+        'Suara alami dibuat di komputer ini dan terdengar jauh lebih baik daripada suara sistem. Jika belum ada yang terpasang, suara sistem dipakai.',
       vozAutomatica: 'Otomatis (sesuai bahasa aplikasi)',
       probar: 'Coba suara',
       muestra: 'Halo, saya Zen-Pas. Beginilah jawaban akan terdengar.',
@@ -6511,6 +6536,24 @@ export const idExtra: TextosParciales = {
     alta: 'Kualitas tinggi',
   },
   vocesTts: {
+    licencias: {
+      'public-domain': 'Domain publik',
+      'no-card': 'tidak ada kartu yang dipublikasikan',
+      'see-card': 'lihat kartu suara',
+      'all-rights-reserved': 'Seluruh hak dilindungi',
+    },
+    noComercial: 'hanya untuk penggunaan non-komersial',
+    niveles: {
+      natural: 'Alami',
+      alta: 'Tinggi',
+      media: 'Sedang',
+      basica: 'Dasar',
+    },
+    generos: {
+      f: 'Suara perempuan',
+      m: 'Suara laki-laki',
+    },
+    licencia: 'Lisensi: {licencia}',
     kokoroTitulo: 'Suara Kokoro',
     masNatural: 'Paling alami',
     kokoroNombre: 'Paket suara Kokoro',

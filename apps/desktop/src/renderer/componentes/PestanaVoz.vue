@@ -13,6 +13,7 @@ import {
 } from 'naive-ui';
 import { computed, onMounted, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
+import type { SelectGroupOption, SelectOption } from 'naive-ui';
 import type { ConfigDictado } from '../../shared/api';
 import { api } from '../api';
 import { solicitudes } from '../composables/solicitudes';
@@ -20,6 +21,7 @@ import { useAccion } from '../composables/useAccion';
 import { useLectura } from '../composables/useLectura';
 import { idioma, textos } from '../i18n';
 import { useDictado } from '../stores/dictado';
+import { PREFIJO_NEURONAL } from '../utilidades/colaLecturaNeuronal';
 import { vocesDelIdioma } from '../utilidades/lecturaVoz';
 import { nombreIdioma } from '../utilidades/nombresIdioma';
 import Desplegable from './Desplegable.vue';
@@ -57,6 +59,7 @@ function copiarDeEstado(): void {
 }
 
 onMounted(async () => {
+  void lectura.cargarNeuronales();
   await dictado.cargar(true);
   copiarDeEstado();
 });
@@ -163,14 +166,59 @@ function abrirVozATexto(): void {
 // ---- Lectura en voz alta ----
 
 const voces = computed(() => vocesDelIdioma(lectura.estado.voces, idioma.value));
-const opcionesVoz = computed(() => [
-  { label: t.vozAutomatica, value: '' },
-  ...voces.value.map((v) => ({ label: `${v.name} (${v.lang})`, value: v.name })),
-]);
+const tv = textos.vocesTts;
+/** Voces neuronales instaladas: las del idioma de la app primero, luego por nivel (natural antes). */
+const neuronales = computed(() => {
+  const base = idioma.value.split('-')[0]!;
+  const orden = { natural: 0, alta: 1, media: 2, basica: 3 } as const;
+  return [...lectura.estado.neuronales].sort(
+    (a, b) =>
+      Number(b.idioma.startsWith(`${base}_`)) - Number(a.idioma.startsWith(`${base}_`)) ||
+      orden[a.nivel] - orden[b.nivel],
+  );
+});
+const etiquetaNeuronal = (v: (typeof neuronales.value)[number]): string =>
+  `${v.nombre} · ${nombreIdioma(v.idioma, idioma.value)} · ${tv.niveles[v.nivel]}`;
+const opcionesVoz = computed(() => {
+  const sistema = voces.value.map((v) => ({ label: `${v.name} (${v.lang})`, value: v.name }));
+  const lista: (SelectOption | SelectGroupOption)[] = [{ label: t.vozAutomatica, value: '' }];
+  if (neuronales.value.length > 0) {
+    lista.push({
+      type: 'group',
+      label: t.vocesNaturales,
+      key: 'grupo-naturales',
+      children: neuronales.value.map((v) => ({
+        label: etiquetaNeuronal(v),
+        value: `${PREFIJO_NEURONAL}${v.id}`,
+      })),
+    } as SelectGroupOption);
+  }
+  if (sistema.length > 0) {
+    lista.push({
+      type: 'group',
+      label: t.vocesSistema,
+      key: 'grupo-sistema',
+      children: sistema,
+    } as SelectGroupOption);
+  }
+  return lista;
+});
 const vozElegida = computed({
-  get: () => dictado.vozLectura ?? '',
+  get: () => {
+    const v = dictado.vozLectura ?? '';
+    // Una voz neuronal que ya no está instalada se ve como «Automática» (al leer se usa la del sistema).
+    return v.startsWith(PREFIJO_NEURONAL) &&
+      !neuronales.value.some((n) => `${PREFIJO_NEURONAL}${n.id}` === v)
+      ? ''
+      : v;
+  },
   set: (v: string) => dictado.fijarVozLectura(v === '' ? null : v),
 });
+function abrirTextoAVoz(): void {
+  solicitudes.herramienta = 'textoAVoz';
+  void router.push({ name: 'herramientas' });
+}
+const puedeLeer = computed(() => lectura.disponible || neuronales.value.length > 0);
 const probando = computed(() => lectura.estado.leyendo === 'prueba-voz');
 function probar(): void {
   if (probando.value) {
@@ -288,7 +336,7 @@ function probar(): void {
     <article class="tarjeta wc-tarjeta-tema wc-tarjeta-tema--fija" data-testid="voz-lectura">
       <h3><NIcon :component="VolumeHighOutline" /> {{ t.lecturaTitulo }}</h3>
       <p class="tenue">{{ t.lecturaIntro }}</p>
-      <template v-if="lectura.disponible">
+      <template v-if="puedeLeer">
         <label class="interruptor">
           <NSwitch
             :value="dictado.lecturaAuto"
@@ -300,7 +348,12 @@ function probar(): void {
         <div class="campos">
           <label class="campo">
             <span class="etiqueta">{{ t.voz }}</span>
-            <Desplegable v-model:value="vozElegida" :options="opcionesVoz" size="small" />
+            <Desplegable
+              v-model:value="vozElegida"
+              :options="opcionesVoz"
+              size="small"
+              data-testid="voz-selector"
+            />
           </label>
           <div class="campo boton-prueba">
             <NButton size="small" secondary data-testid="voz-probar" @click="probar">
@@ -308,7 +361,25 @@ function probar(): void {
             </NButton>
           </div>
         </div>
-        <p v-if="voces.length === 0" class="tenue" data-testid="voz-sin-voces">{{ t.sinVoces }}</p>
+        <p class="tenue naturales" data-testid="voz-naturales-ayuda">
+          <span>{{ t.naturalesAyuda }}</span>
+          <NButton
+            text
+            type="primary"
+            size="small"
+            data-testid="voz-descargar-naturales"
+            @click="abrirTextoAVoz"
+          >
+            {{ t.descargarNaturales }}
+          </NButton>
+        </p>
+        <p
+          v-if="voces.length === 0 && neuronales.length === 0"
+          class="tenue"
+          data-testid="voz-sin-voces"
+        >
+          {{ t.sinVoces }}
+        </p>
       </template>
       <p v-else class="tenue">{{ t.sinSintesis }}</p>
     </article>
@@ -362,6 +433,12 @@ function probar(): void {
 }
 .campo.corto {
   max-width: 320px;
+}
+.naturales {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--wc-esp-2);
 }
 .boton-prueba {
   justify-content: flex-end;

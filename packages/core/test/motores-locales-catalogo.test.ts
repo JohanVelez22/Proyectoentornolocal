@@ -16,6 +16,7 @@ import {
   BYTES_SHERPA_X64,
   fuenteSherpa,
   fuenteVocesSherpa,
+  nivelDeVoz,
   SHA256_SHERPA_X64,
   urlVozSherpa,
   URL_SHERPA_X64,
@@ -31,11 +32,13 @@ import {
   fuenteWhisperCpp,
   fuenteWhisperModelos,
   MODELOS_WHISPER,
+  modeloWhisperRecomendado,
   REVISION_MODELOS_WHISPER,
   SHA256_WHISPER_X64,
   URL_WHISPER_X64,
   VERSION_WHISPER,
 } from '../src/catalogo/fuentes/whisper';
+import { MODELOS_LOCALES_DICTADO } from '../src/voz/config';
 import { huellaFuerte } from '../src/catalogo/huellas';
 import { Instalador } from '../src/catalogo/instalador';
 import { validarIndice } from '../src/catalogo/vivo';
@@ -240,6 +243,74 @@ describe('entradas del catálogo', () => {
     }
   });
 
+  it('modelos de whisper: ordenados de menor a mayor calidad, con RAM creciente, hash hex de 64 y nombre de archivo permitido', () => {
+    const niveles = ['rapido', 'equilibrado', 'preciso', 'muyPreciso'];
+    let anterior = -1;
+    let ramAnterior = 0;
+    for (const m of MODELOS_WHISPER) {
+      expect(m.sha256, m.id).toMatch(/^[0-9a-f]{64}$/);
+      expect(m.archivo).toBe(`ggml-${m.id}.bin`);
+      expect(m.bytes).toBeGreaterThan(1_000_000);
+      expect(niveles.indexOf(m.nivel), m.id).toBeGreaterThanOrEqual(anterior);
+      anterior = niveles.indexOf(m.nivel);
+      expect(m.ramMb, m.id).toBeGreaterThan(ramAnterior);
+      ramAnterior = m.ramMb;
+      expect(
+        urlOficial(
+          `https://huggingface.co/ggerganov/whisper.cpp/resolve/${REVISION_MODELOS_WHISPER}/${m.archivo}`,
+        ),
+        m.id,
+      ).toBe(true);
+    }
+    expect(MODELOS_WHISPER.map((m) => m.id)).toEqual([...MODELOS_LOCALES_DICTADO]);
+  });
+
+  it('modelo de whisper recomendado según la RAM del equipo', () => {
+    const gb = (n: number): number => n * 1024 ** 3;
+    expect(modeloWhisperRecomendado(null)).toBe('base');
+    expect(modeloWhisperRecomendado(Number.NaN)).toBe('base');
+    expect(modeloWhisperRecomendado(gb(2))).toBe('tiny');
+    expect(modeloWhisperRecomendado(gb(4))).toBe('base');
+    expect(modeloWhisperRecomendado(gb(8))).toBe('small');
+    expect(modeloWhisperRecomendado(gb(16))).toBe('large-v3-turbo-q5_0');
+    expect(MODELOS_WHISPER.some((m) => m.id === modeloWhisperRecomendado(gb(32)))).toBe(true);
+  });
+
+  it('voces: cada una trae licencia, nivel coherente con su motor y calidad, y su hash es hex de 64', () => {
+    for (const v of VOCES_SHERPA) {
+      expect(v.sha256, v.id).toMatch(/^[0-9a-f]{64}$/);
+      expect(v.bytes, v.id).toBeGreaterThan(10_000_000);
+      expect(v.licencia.length, v.id).toBeGreaterThan(2);
+    }
+    for (const p of PAQUETES_KOKORO) expect(p.sha256).toMatch(/^[0-9a-f]{64}$/);
+    for (const v of VOCES_DISPONIBLES) {
+      expect(v.licencia, v.id).toBeTruthy();
+      expect(v.nivel, v.id).toBe(nivelDeVoz(v.motor, v.calidad));
+      if (v.motor === 'kokoro') {
+        expect(v.nivel).toBe('natural');
+        expect(v.licencia).toBe('Apache-2.0');
+        expect(v.genero, v.id).toMatch(/^[fm]$/);
+      }
+    }
+    expect(nivelDeVoz('piper', 'high')).toBe('alta');
+    expect(nivelDeVoz('piper', 'medium')).toBe('media');
+    expect(nivelDeVoz('piper', 'x_low')).toBe('basica');
+    // Las de uso solo no comercial están marcadas (la interfaz lo avisa).
+    expect(VOCES_DISPONIBLES.filter((v) => v.noComercial).map((v) => v.id)).toEqual([
+      'en_US-ryan-high',
+      'en_US-hfc_female-medium',
+      'en_GB-alan-medium',
+    ]);
+    // Las neerlandesas y la mexicana de alta calidad (Apache-2.0) están en el catálogo.
+    expect(VOCES_SHERPA.find((v) => v.id === 'es_MX-claude-high')).toMatchObject({
+      calidad: 'high',
+      licencia: 'Apache-2.0',
+    });
+    expect(
+      VOCES_SHERPA.filter((v) => v.idioma === 'nl_NL').every((v) => v.licencia === 'CC0'),
+    ).toBe(true);
+  });
+
   it('los ejecutables de cada servicio y las voces de Piper en diez variantes de idioma y Kokoro por su voices.bin', () => {
     expect(ejecutableDe('whispercpp')).toBe('whisper-cli.exe');
     expect(ejecutableDe('sherpatts')).toBe('sherpa-onnx-offline-tts.exe');
@@ -259,6 +330,7 @@ describe('entradas del catálogo', () => {
       'fr_FR',
       'de_DE',
       'it_IT',
+      'nl_NL',
     ];
     expect(new Set(VOCES_SHERPA.map((v) => v.idioma))).toEqual(new Set(idiomas));
     // Al menos una voz de calidad media o alta por idioma.

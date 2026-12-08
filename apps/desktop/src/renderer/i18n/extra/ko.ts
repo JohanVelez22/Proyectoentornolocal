@@ -1740,7 +1740,27 @@ export const koExtra: TextosParciales = {
       modelosAyuda:
         '최소 모델은 가장 빠르지만 오류가 가장 많고, small 모델은 더 정확하지만 크기가 크고 느립니다. 각 모델은 요청할 때만 내려받습니다.',
       primeroPrograma: '모델을 쓰려면 먼저 whisper.cpp 프로그램을 설치하세요.',
+      descripciones: {
+        tiny: '최소: 가장 빠르며 짧은 메모와 사양이 낮은 컴퓨터용입니다.',
+        base: '기본: 일상 사용을 위한 속도와 정확도의 균형입니다.',
+        small: '소형: 더 정확하며 긴 받아쓰기와 여러 언어에 적합합니다.',
+        'medium-q5_0': '중형: 적은 메모리로 매우 정확합니다(압축).',
+        'large-v3-turbo-q5_0':
+          '압축 터보: 대형 모델에 가까운 정확도이며 RAM 16GB 이상 컴퓨터용입니다.',
+        'large-v3-turbo': '전체 터보: 최고 정확도이며 무겁고 메모리를 더 많이 사용합니다.',
+      },
+      niveles: {
+        rapido: '빠름',
+        equilibrado: '균형',
+        preciso: '정확함',
+        muyPreciso: '매우 정확함',
+      },
+      recomendado: '이 컴퓨터에 권장',
+      ram: 'RAM ≈ {ram}',
       modelos: {
+        'medium-q5_0': 'Medium (q5_0)',
+        'large-v3-turbo-q5_0': 'Large-v3 Turbo (q5_0)',
+        'large-v3-turbo': 'Large-v3 Turbo',
         tiny: '최소(tiny)',
         base: '기본(base)',
         small: '소형(small)',
@@ -6219,6 +6239,11 @@ export const koExtra: TextosParciales = {
       lecturaIntro: '답변은 Windows 음성으로 오프라인에서 읽습니다. 코드 블록은 읽지 않습니다.',
       lecturaAuto: '답변을 자동으로 읽기(Zen-Pas와 채팅)',
       voz: '음성',
+      vocesNaturales: '자연스러운 음성',
+      vocesSistema: '시스템 음성',
+      descargarNaturales: '자연스러운 음성 다운로드',
+      naturalesAyuda:
+        '자연스러운 음성은 이 컴퓨터에서 생성되며 시스템 음성보다 훨씬 자연스럽습니다. 설치된 음성이 없으면 시스템 음성을 사용합니다.',
       vozAutomatica: '자동(앱 언어의 음성)',
       probar: '음성 들어 보기',
       muestra: '안녕하세요, Zen-Pas입니다. 답변은 이렇게 들립니다.',
@@ -6379,6 +6404,24 @@ export const koExtra: TextosParciales = {
     alta: '품질 높음',
   },
   vocesTts: {
+    licencias: {
+      'public-domain': '퍼블릭 도메인',
+      'no-card': '공개된 설명 카드 없음',
+      'see-card': '음성 설명 카드 참조',
+      'all-rights-reserved': '모든 권리 보유',
+    },
+    noComercial: '비상업적 용도 전용',
+    niveles: {
+      natural: '자연스러움',
+      alta: '높음',
+      media: '보통',
+      basica: '기본',
+    },
+    generos: {
+      f: '여성 음성',
+      m: '남성 음성',
+    },
+    licencia: '라이선스: {licencia}',
     kokoroTitulo: 'Kokoro 음성',
     masNatural: '가장 자연스러움',
     kokoroNombre: 'Kokoro 음성 팩',

@@ -33,12 +33,21 @@ export const REVISION_MODELOS_WHISPER = '5359861c739e955e79d9a303bcbc70fb988958b
 export const VERSION_MODELOS_WHISPER = '1.0.0';
 
 export interface ModeloWhisper {
-  id: 'tiny' | 'base' | 'small';
+  id: IdModeloWhisper;
   /** Archivo `ggml-<id>.bin`. */
   archivo: string;
   bytes: number;
   sha256: string;
+  /** Para qué sirve: velocidad frente a precisión (la lista va de menor a mayor calidad). */
+  nivel: NivelModeloWhisper;
+  /** RAM aproximada en uso al transcribir, en MB (cifras de whisper.cpp; en las cuantizadas, estimadas). */
+  ramMb: number;
 }
+
+export type IdModeloWhisper =
+  'tiny' | 'base' | 'small' | 'medium-q5_0' | 'large-v3-turbo-q5_0' | 'large-v3-turbo';
+/** Etiqueta de uso: velocidad frente a precisión. */
+export type NivelModeloWhisper = 'rapido' | 'equilibrado' | 'preciso' | 'muyPreciso';
 
 export const MODELOS_WHISPER: readonly ModeloWhisper[] = [
   {
@@ -46,20 +55,67 @@ export const MODELOS_WHISPER: readonly ModeloWhisper[] = [
     archivo: 'ggml-tiny.bin',
     bytes: 77_691_713,
     sha256: 'be07e048e1e599ad46341c8d2a135645097a538221678b7acdd1b1919c6e1b21',
+    nivel: 'rapido',
+    ramMb: 273,
   },
   {
     id: 'base',
     archivo: 'ggml-base.bin',
     bytes: 147_951_465,
     sha256: '60ed5bc3dd14eea856493d334349b405782ddcaf0028d4b5df4088345fba2efe',
+    nivel: 'equilibrado',
+    ramMb: 388,
   },
   {
     id: 'small',
     archivo: 'ggml-small.bin',
     bytes: 487_601_967,
     sha256: '1be3a9b2063867b937e64e2ec7483364a79917e157fa98c5d94b5c1fffea987b',
+    nivel: 'preciso',
+    ramMb: 852,
+  },
+  {
+    id: 'medium-q5_0',
+    archivo: 'ggml-medium-q5_0.bin',
+    bytes: 539_212_467,
+    sha256: '19fea4b380c3a618ec4723c3eef2eb785ffba0d0538cf43f8f235e7b3b34220f',
+    nivel: 'preciso',
+    ramMb: 1100,
+  },
+  {
+    id: 'large-v3-turbo-q5_0',
+    archivo: 'ggml-large-v3-turbo-q5_0.bin',
+    bytes: 574_041_195,
+    sha256: '394221709cd5ad1f40c46e6031ca61bce88931e6e088c188294c6d5a55ffa7e2',
+    nivel: 'muyPreciso',
+    ramMb: 1300,
+  },
+  {
+    id: 'large-v3-turbo',
+    archivo: 'ggml-large-v3-turbo.bin',
+    bytes: 1_624_555_275,
+    sha256: '1fc70f774d38eb169993ac391eea357ef47c88757ef72ee5943879b7e8e2bc69',
+    nivel: 'muyPreciso',
+    ramMb: 2600,
   },
 ];
+
+/**
+ * Modelo que se recomienda según la RAM del equipo (sin tarjeta gráfica el cálculo va por el
+ * procesador, así que se queda lejos del tope): menos de 4 GB, el mínimo; menos de 8, el base;
+ * menos de 16, el pequeño; de 16 en adelante, el turbo cuantizado (el más preciso de los
+ * asequibles). Sin dato de RAM, el base (el equilibrado).
+ */
+export function modeloWhisperRecomendado(ramTotalBytes: number | null): IdModeloWhisper {
+  if (ramTotalBytes === null || !Number.isFinite(ramTotalBytes) || ramTotalBytes <= 0) {
+    return 'base';
+  }
+  const gb = ramTotalBytes / 1024 ** 3;
+  if (gb < 3.5) return 'tiny';
+  if (gb < 7.5) return 'base';
+  if (gb < 15) return 'small';
+  return 'large-v3-turbo-q5_0';
+}
 
 export const claveModeloWhisper = (id: string): string => `${VERSION_MODELOS_WHISPER}-${id}`;
 

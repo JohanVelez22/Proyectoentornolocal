@@ -1582,7 +1582,26 @@ export const zhExtra: TextosParciales = {
       modelosAyuda:
         '最小模型最快，错误也最多；small 模型更准确，但体积更大、速度更慢。每个模型只有在您要求时才会下载。',
       primeroPrograma: '请先安装 whisper.cpp 程序才能使用这些模型。',
+      descripciones: {
+        tiny: '最小：最快，适合短笔记和配置较低的电脑。',
+        base: '基础：日常使用的速度与准确度平衡。',
+        small: '小型：更准确，适合长听写和多种语言。',
+        'medium-q5_0': '中型：占用内存更少且非常准确（压缩版）。',
+        'large-v3-turbo-q5_0': '压缩 Turbo：接近大型模型的准确度，适合 16 GB 及以上内存的电脑。',
+        'large-v3-turbo': '完整 Turbo：最高准确度；体积大，占用内存更多。',
+      },
+      niveles: {
+        rapido: '快速',
+        equilibrado: '均衡',
+        preciso: '准确',
+        muyPreciso: '非常准确',
+      },
+      recomendado: '推荐用于这台电脑',
+      ram: 'RAM ≈ {ram}',
       modelos: {
+        'medium-q5_0': 'Medium (q5_0)',
+        'large-v3-turbo-q5_0': 'Large-v3 Turbo (q5_0)',
+        'large-v3-turbo': 'Large-v3 Turbo',
         tiny: '最小（tiny）',
         base: '基础（base）',
         small: '小（small）',
@@ -5825,6 +5844,11 @@ export const zhExtra: TextosParciales = {
       lecturaIntro: '回答使用 Windows 语音离线朗读。代码块不会朗读。',
       lecturaAuto: '自动朗读回答（Zen-Pas 和聊天）',
       voz: '声音',
+      vocesNaturales: '自然语音',
+      vocesSistema: '系统语音',
+      descargarNaturales: '下载自然语音',
+      naturalesAyuda:
+        '自然语音在这台电脑上生成，听起来比系统语音好得多。如果没有安装，则使用系统语音。',
       vozAutomatica: '自动（应用语言的声音）',
       probar: '试听声音',
       muestra: '你好，我是 Zen-Pas。回答听起来会是这样。',
@@ -5979,6 +6003,24 @@ export const zhExtra: TextosParciales = {
     alta: '质量高',
   },
   vocesTts: {
+    licencias: {
+      'public-domain': '公有领域',
+      'no-card': '未发布说明卡',
+      'see-card': '见语音说明卡',
+      'all-rights-reserved': '保留所有权利',
+    },
+    noComercial: '仅限非商业用途',
+    niveles: {
+      natural: '自然',
+      alta: '高',
+      media: '中',
+      basica: '基础',
+    },
+    generos: {
+      f: '女声',
+      m: '男声',
+    },
+    licencia: '许可证：{licencia}',
     kokoroTitulo: 'Kokoro 语音',
     masNatural: '最自然',
     kokoroNombre: 'Kokoro 语音包',

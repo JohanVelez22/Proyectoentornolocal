@@ -46,6 +46,19 @@ const etiqueta = (v: VozLocal): string =>
     ? `${nombreIdioma(v.idioma, interfaz.value)} · ${v.nombre} · Kokoro`
     : `${nombreIdioma(v.idioma, interfaz.value)} · ${v.nombre} · ${calidad(v.calidad)}`;
 
+/** Licencia de una voz traducida (un código SPDX se deja tal cual). */
+const licenciaDe = (v: VozLocal): string =>
+  (tv.licencias as Record<string, string>)[v.licencia] ?? v.licencia;
+/** Género, licencia y, si limita el uso, el aviso de uso no comercial. */
+const datosVoz = (v: VozLocal): string =>
+  [
+    v.genero ? tv.generos[v.genero] : null,
+    rellenar(tv.licencia, { licencia: licenciaDe(v) }),
+    v.noComercial ? tv.noComercial : null,
+  ]
+    .filter((x) => x !== null)
+    .join(' · ');
+
 const motorListo = computed(() => estado.value?.motor.instalado === true);
 const instaladas = computed(() => estado.value?.voces.filter((v) => v.instalado) ?? []);
 const opcionesVoz = computed(() =>
@@ -340,12 +353,16 @@ onBeforeUnmount(() => {
             <li v-for="v in vocesDe(p)" :key="v.id" class="voz-kokoro">
               <span
                 >{{ v.nombre }}
-                <span class="herr-tenue">· {{ nombreIdioma(v.idioma, interfaz) }}</span></span
+                <span class="herr-tenue"
+                  >· {{ nombreIdioma(v.idioma, interfaz) }}
+                  <template v-if="v.genero">· {{ tv.generos[v.genero] }}</template></span
+                ></span
               >
               <NButton
                 v-if="v.instalado && motorListo"
                 size="tiny"
                 secondary
+                type="success"
                 :loading="ocupado('muestra-' + v.id)"
                 @click="probar(v.id)"
               >
@@ -386,17 +403,20 @@ onBeforeUnmount(() => {
                 :nivel="nivelVoz(v.calidad)"
                 :texto="rellenar(t.calidad, { q: calidad(v.calidad) })"
               />
+              <span class="herr-tenue" data-testid="voz-datos">{{ datosVoz(v) }}</span>
+            </template>
+            <template v-if="v.instalado && motorListo" #acciones>
+              <NButton
+                size="small"
+                secondary
+                type="success"
+                :loading="ocupado('muestra-' + v.id)"
+                @click="probar(v.id)"
+              >
+                {{ t.probar }}
+              </NButton>
             </template>
           </MotorLocal>
-          <NButton
-            v-if="v.instalado && motorListo"
-            size="small"
-            secondary
-            :loading="ocupado('muestra-' + v.id)"
-            @click="probar(v.id)"
-          >
-            {{ t.probar }}
-          </NButton>
         </div>
       </div>
     </template>
@@ -413,14 +433,6 @@ onBeforeUnmount(() => {
   display: flex;
   flex-direction: column;
   gap: var(--wc-esp-2);
-}
-.voz {
-  display: flex;
-  align-items: center;
-  gap: var(--wc-esp-2);
-}
-.voz > :first-child {
-  flex: 1;
 }
 .aviso-local {
   margin: 0;
