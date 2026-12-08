@@ -56,4 +56,13 @@ export const topologiaIt: TextosTopologia = {
   proxyInverso: 'Reverse proxy',
   verSitiosDe: (x: string) => `Mostra i siti di ${x}`,
   tambien: 'Anche su questo computer',
+  compartido: 'Condiviso',
+  compartidoAyuda: 'Usato da più siti',
+  leyenda: {
+    titulo: 'Come leggere il diagramma',
+    enMarcha: 'Linea con tratto in movimento: la destinazione è in esecuzione',
+    apagado: 'Linea ferma e tenue: la destinazione è spenta o non installata',
+    error: 'Linea rossa: la destinazione ha un errore',
+    env: 'I collegamenti a database e servizi derivano da ciò che dichiara il .env di ciascun progetto (solo i nomi, mai i valori). Se un collegamento manca o è di troppo, correggi il .env del progetto.',
+  },
 };

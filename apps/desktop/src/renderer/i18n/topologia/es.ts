@@ -58,6 +58,15 @@ export const topologiaEs = {
   proxyInverso: 'Proxy inverso',
   verSitiosDe: (x: string) => `Ver los sitios de ${x}`,
   tambien: 'También en este equipo',
+  compartido: 'Compartido',
+  compartidoAyuda: 'Lo usan varios sitios',
+  leyenda: {
+    titulo: 'Cómo leer el diagrama',
+    enMarcha: 'Línea con trazo en movimiento: el destino está en marcha',
+    apagado: 'Línea quieta y tenue: el destino está apagado o sin instalar',
+    error: 'Línea roja: el destino tiene un error',
+    env: 'Los enlaces a bases de datos y servicios salen de lo que declara el .env de cada proyecto (solo los nombres, nunca los valores). Si falta un enlace o sobra otro, corrija el .env del proyecto.',
+  },
 };
 
 export type TextosTopologia = typeof topologiaEs;

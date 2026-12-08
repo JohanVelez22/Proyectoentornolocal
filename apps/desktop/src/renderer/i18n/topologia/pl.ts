@@ -55,4 +55,13 @@ export const topologiaPl: TextosTopologia = {
   proxyInverso: 'Odwrotne proxy',
   verSitiosDe: (x: string) => `Pokaż witryny: ${x}`,
   tambien: 'Także na tym komputerze',
+  compartido: 'Współdzielone',
+  compartidoAyuda: 'Używane przez kilka witryn',
+  leyenda: {
+    titulo: 'Jak czytać diagram',
+    enMarcha: 'Linia z ruchomą kreską: cel działa',
+    apagado: 'Nieruchoma, blada linia: cel jest zatrzymany lub niezainstalowany',
+    error: 'Czerwona linia: cel ma błąd',
+    env: 'Połączenia z bazami danych i usługami wynikają z tego, co deklaruje plik .env każdego projektu (tylko nazwy, nigdy wartości). Jeśli brakuje połączenia lub jest nadmiarowe, popraw plik .env projektu.',
+  },
 };

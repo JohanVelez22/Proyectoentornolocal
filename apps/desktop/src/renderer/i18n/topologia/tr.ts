@@ -55,4 +55,13 @@ export const topologiaTr: TextosTopologia = {
   proxyInverso: 'Ters proxy',
   verSitiosDe: (x: string) => `${x} sitelerini göster`,
   tambien: 'Bu bilgisayarda ayrıca',
+  compartido: 'Paylaşımlı',
+  compartidoAyuda: 'Birden çok site kullanıyor',
+  leyenda: {
+    titulo: 'Diyagram nasıl okunur',
+    enMarcha: 'Hareket eden çizgili hat: hedef çalışıyor',
+    apagado: 'Duran, soluk hat: hedef durdurulmuş veya kurulmamış',
+    error: 'Kırmızı hat: hedefte hata var',
+    env: 'Veritabanı ve hizmet bağlantıları, her projenin .env dosyasında bildirdiklerinden gelir (yalnızca adlar, asla değerler). Bir bağlantı eksikse veya fazlaysa projenin .env dosyasını düzeltin.',
+  },
 };

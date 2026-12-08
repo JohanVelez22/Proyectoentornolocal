@@ -55,4 +55,13 @@ export const topologiaId: TextosTopologia = {
   proxyInverso: 'Proksi balik',
   verSitiosDe: (x: string) => `Tampilkan situs ${x}`,
   tambien: 'Juga ada di komputer ini',
+  compartido: 'Dibagikan',
+  compartidoAyuda: 'Dipakai beberapa situs',
+  leyenda: {
+    titulo: 'Cara membaca diagram',
+    enMarcha: 'Garis dengan goresan bergerak: target sedang berjalan',
+    apagado: 'Garis diam dan pudar: target mati atau belum terpasang',
+    error: 'Garis merah: target mengalami error',
+    env: 'Tautan ke basis data dan layanan berasal dari yang dideklarasikan .env tiap proyek (hanya nama, tidak pernah nilai). Jika ada tautan yang kurang atau berlebih, perbaiki .env proyek.',
+  },
 };

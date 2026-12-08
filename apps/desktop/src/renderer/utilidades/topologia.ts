@@ -413,6 +413,59 @@ export function derivarTopologia(e: EntradaTopologia): Topologia {
   };
 }
 
+/**
+ * Bloque independiente de un sitio (vista «Diagrama»): su propio camino sitio → servidor web →
+ * runtime → bases de datos y servicios, sin mezclarse con el de los demás sitios.
+ */
+export interface BloqueSitio {
+  /** Id del proyecto. */
+  id: string;
+  /** Nombre del proyecto (el dominio va en `sitio.nombre`). */
+  nombre: string;
+  sitio: NodoSitio;
+  /** Servidor web delante del sitio: Nginx y, si el proyecto lo pide, Apache detrás. */
+  web: NodoTopologia[];
+  runtime: NodoTopologia | null;
+  datos: NodoTopologia[];
+  /** Conectores del camino de este sitio, en el orden del camino. */
+  aristas: AristaTopologia[];
+  /** Ids de nodos de datos que también usan otros sitios (se muestran en cada uno). */
+  compartidos: string[];
+  atencion: NodoTopologia[];
+  puertoHttps: number | null;
+}
+
+/** Un bloque por sitio (orden alfabético del nombre); lo compartido aparece en cada sitio que lo usa. */
+export function derivarBloques(e: EntradaTopologia): BloqueSitio[] {
+  // El uso compartido se cuenta con todos los sitios, aunque solo se pida el bloque de uno.
+  const todos: EntradaTopologia = { ...e };
+  delete todos.soloSitio;
+  const global = derivarTopologia(todos);
+  const usos = new Map<string, number>(
+    [...global.runtimes, ...global.datos].map((n) => [n.id, n.sitios.length]),
+  );
+  const lista = e.soloSitio ? e.sitios.filter((s) => s.id === e.soloSitio) : [...e.sitios];
+  return lista
+    .map((s) => {
+      const t = derivarTopologia({ ...e, soloSitio: s.id });
+      const sitio = t.grupos[0]!.sitios[0]!;
+      return {
+        id: s.id,
+        nombre: s.nombre,
+        sitio,
+        web: t.web,
+        runtime: t.runtimes[0] ?? null,
+        datos: t.datos,
+        // El tramo sitio → servidor web es la «entrada» del bloque, no un conector de nodos.
+        aristas: t.aristas.filter((a) => a.desde !== sitio.id),
+        compartidos: t.datos.filter((n) => (usos.get(n.id) ?? 0) > 1).map((n) => n.id),
+        atencion: t.atencion,
+        puertoHttps: t.puertoHttps,
+      };
+    })
+    .sort((a, b) => a.nombre.localeCompare(b.nombre, undefined, { numeric: true }));
+}
+
 /** Sitios que se resaltan al pasar por un nodo: el propio sitio o todos los que pasan por él. */
 export function sitiosDeResaltado(t: Topologia, nodoId: string | null): Set<string> {
   if (!nodoId) return new Set();

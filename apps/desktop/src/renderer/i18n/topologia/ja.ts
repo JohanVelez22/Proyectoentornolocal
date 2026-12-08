@@ -55,4 +55,13 @@ export const topologiaJa: TextosTopologia = {
   proxyInverso: 'リバースプロキシ',
   verSitiosDe: (x: string) => `${x} のサイトを表示`,
   tambien: 'このパソコンにあるその他のツール',
+  compartido: '共有',
+  compartidoAyuda: '複数のサイトが使用',
+  leyenda: {
+    titulo: '図の見方',
+    enMarcha: '破線が流れる線: 接続先は稼働中',
+    apagado: '動かない薄い線: 接続先は停止中または未インストール',
+    error: '赤い線: 接続先でエラーが発生',
+    env: 'データベースやサービスへのリンクは、各プロジェクトの .env の宣言から取得しています（名前のみで、値は読みません）。リンクが足りない、または余分な場合は、プロジェクトの .env を修正してください。',
+  },
 };

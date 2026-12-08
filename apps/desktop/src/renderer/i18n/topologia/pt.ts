@@ -56,4 +56,13 @@ export const topologiaPt: TextosTopologia = {
   proxyInverso: 'Proxy reverso',
   verSitiosDe: (x: string) => `Ver os sites de ${x}`,
   tambien: 'Também neste computador',
+  compartido: 'Compartilhado',
+  compartidoAyuda: 'Usado por vários sites',
+  leyenda: {
+    titulo: 'Como ler o diagrama',
+    enMarcha: 'Linha com traço em movimento: o destino está em execução',
+    apagado: 'Linha parada e fraca: o destino está desligado ou não instalado',
+    error: 'Linha vermelha: o destino tem um erro',
+    env: 'Os vínculos com bancos de dados e serviços vêm do que o .env de cada projeto declara (só os nomes, nunca os valores). Se faltar um vínculo ou houver um a mais, corrija o .env do projeto.',
+  },
 };
