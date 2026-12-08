@@ -325,6 +325,7 @@ const donde = computed(() => chat.uso.usando);
             {{ t.nubeRevocar }}
           </button>
           <NButton
+            type="success"
             size="small"
             quaternary
             :disabled="!chat.actual || chat.enCurso"

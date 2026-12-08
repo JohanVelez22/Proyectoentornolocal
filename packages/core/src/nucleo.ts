@@ -5010,6 +5010,8 @@ export class Nucleo {
       libreOllama: () => this.ollama.libreModelos(),
       libreLmStudio: () =>
         libreDeCarpeta(path.join(this.plataforma.carpetaInicio(), '.lmstudio', 'models')),
+      carpetaOllama: () => this.ollama.carpetaModelos(),
+      carpetaLmStudio: () => path.join(this.plataforma.carpetaInicio(), '.lmstudio', 'models'),
       catalogo: new CatalogoOllama({
         fetch: (u, i) => fetch(u, i),
         leerArchivo: () =>

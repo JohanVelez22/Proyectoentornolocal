@@ -591,7 +591,7 @@ async function aplicarPath(activar: boolean): Promise<void> {
                     <NButton
                       v-if="!ca?.caInstalada"
                       size="small"
-                      type="primary"
+                      type="success"
                       :disabled="!ca"
                       :loading="ocupado('ca')"
                       @click="instalarCA"
@@ -956,7 +956,10 @@ async function aplicarPath(activar: boolean): Promise<void> {
  */
 .ajustes .fila-opcion {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  /* El texto se limita a 560 px y el control va pegado a él: en ventanas anchas el interruptor no
+     se aleja del nombre de su opción. */
+  grid-template-columns: minmax(0, 560px) auto;
+  justify-content: start;
   align-items: center;
   gap: var(--wc-esp-1) var(--wc-esp-4);
   padding: var(--wc-esp-3) 0;

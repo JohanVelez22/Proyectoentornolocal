@@ -625,7 +625,9 @@ onBeforeUnmount(() => {
       </p>
       <div class="herr-fila">
         <NButton secondary :disabled="texto === ''" @click="copiar()">{{ t.copiar }}</NButton>
-        <NButton secondary :disabled="texto === ''" @click="guardar">{{ t.guardar }}</NButton>
+        <NButton type="success" secondary :disabled="texto === ''" @click="guardar">{{
+          t.guardar
+        }}</NButton>
       </div>
     </template>
 

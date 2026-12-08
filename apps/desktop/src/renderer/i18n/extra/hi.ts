@@ -2580,6 +2580,7 @@ export const hiExtra: TextosParciales = {
         vram: '{v} VRAM',
         discoDetalle: '{total} में से {libre} खाली',
         ssd: 'SSD',
+        nvme: 'SSD NVMe',
         hdd: 'HDD',
         resumenTitulo: 'कंप्यूटर का सारांश · WolfCore Dev {v}',
         resumenTituloSinVersion: 'कंप्यूटर का सारांश · WolfCore Dev',
@@ -6266,6 +6267,8 @@ export const hiExtra: TextosParciales = {
     explorador: {
       equipo: 'आपका कंप्यूटर',
       libre: 'मॉडलों के लिए खाली',
+      discoModelos: 'मॉडल डिस्क',
+      discoLibre: '{libre} खाली',
       queSignifica: 'हर लेबल का क्या अर्थ है',
       significados: {
         conversar: 'ऐसे मॉडल जिनसे बात की जा सकती है: सवाल पूछना, लिखना, सारांश बनाना या अनुवाद करना।',

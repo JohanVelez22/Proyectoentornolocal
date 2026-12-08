@@ -114,6 +114,7 @@ const versionDesconocida = computed(() => a.value.instalado && a.value.version =
       </NButton>
       <NButton
         v-else-if="a.instalable"
+        type="success"
         size="small"
         secondary
         :loading="instalando"

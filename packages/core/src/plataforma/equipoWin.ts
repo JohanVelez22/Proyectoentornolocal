@@ -42,7 +42,7 @@ export const SCRIPT_EQUIPO = [
   '$tipos = @{}',
   'try {',
   '  $fis = @{}',
-  '  Get-PhysicalDisk | ForEach-Object { $fis[[string]$_.DeviceID] = [string]$_.MediaType }',
+  '  Get-PhysicalDisk | ForEach-Object { $fis[[string]$_.DeviceID] = [string]$_.MediaType + "|" + [string]$_.BusType }',
   '  Get-Partition | Where-Object { $_.DriveLetter } | ForEach-Object { $tipos[[string]$_.DriveLetter] = $fis[[string]$_.DiskNumber] }',
   '} catch { }',
   '$discos = @(Get-CimInstance -ClassName Win32_LogicalDisk -Filter "DriveType=3" | ForEach-Object {',
@@ -269,12 +269,21 @@ export function interpretarEquipo(stdout: string, nvidia: GpuNvidia[] = []): Inf
   for (const x of lista(d['discos']).map(objeto)) {
     const m = typeof x['id'] === 'string' ? /^([A-Za-z]):$/.exec(x['id']) : null;
     if (!m) continue;
-    const tipo = typeof x['tipo'] === 'string' ? x['tipo'].toUpperCase() : '';
+    // `MediaType|BusType` (p. ej. `SSD|NVMe`); también vale solo el medio (`SSD`).
+    const [medio = '', bus = ''] =
+      typeof x['tipo'] === 'string' ? x['tipo'].toUpperCase().split('|') : [];
     discos.push({
       unidad: `${m[1]!.toUpperCase()}:`,
       totalBytes: numero(x['total']),
       libreBytes: numero(x['libre']),
-      tipo: tipo === 'SSD' ? 'ssd' : tipo === 'HDD' ? 'hdd' : null,
+      tipo:
+        bus === 'NVME' || bus === '17'
+          ? 'nvme'
+          : medio === 'SSD'
+            ? 'ssd'
+            : medio === 'HDD'
+              ? 'hdd'
+              : null,
     });
   }
   e.discos = discos.sort((a, b) => (a.unidad < b.unidad ? -1 : 1));

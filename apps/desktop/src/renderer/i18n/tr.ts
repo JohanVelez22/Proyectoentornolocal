@@ -1342,6 +1342,8 @@ export const tr: TextosParciales = {
       avisoTexto:
         'FTP kullanıcı adlarını, parolaları ve dosyaları şifresiz gönderir. Ağınızdaki herhangi bir cihaz bağlanmayı deneyebilir. Yalnızca güvendiğiniz bir ağda kullanın.',
       avisoConfirmar: 'İzin ver',
+      mostrarMas: 'Daha fazla göster',
+      mostrarMenos: 'Daha az göster',
       redLocalActivada: 'FTP yerel ağdan gelen bağlantıları kabul ediyor',
       redLocalDesactivada: 'FTP yalnızca bu bilgisayardan gelen bağlantıları kabul ediyor',
     },

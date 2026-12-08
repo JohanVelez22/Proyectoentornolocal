@@ -191,7 +191,7 @@ function instalar(): void {
         <NButton
           v-if="!estado.instalado"
           size="small"
-          type="primary"
+          type="success"
           :disabled="bloqueado"
           :loading="tarea === 'compilar'"
           @click="instalar"

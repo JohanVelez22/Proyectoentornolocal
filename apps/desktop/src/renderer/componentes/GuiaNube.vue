@@ -274,7 +274,7 @@ async function anadirYProbar(): Promise<void> {
               <div v-else class="acciones">
                 <NButton
                   size="small"
-                  type="primary"
+                  type="success"
                   data-testid="omniroute-instalar"
                   @click="confirmandoInstalar = true"
                   >{{ tio.instalar }}</NButton

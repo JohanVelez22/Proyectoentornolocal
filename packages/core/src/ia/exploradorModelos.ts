@@ -39,6 +39,9 @@ export interface DepsExplorador {
   /** Espacio libre de la unidad de los modelos de Ollama / de LM Studio; null = no se sabe. */
   libreOllama: () => Promise<number | null>;
   libreLmStudio: () => Promise<number | null>;
+  /** Carpeta de los modelos de cada motor (para saber de qué disco es). */
+  carpetaOllama?: () => string;
+  carpetaLmStudio?: () => string;
   catalogo: CatalogoOllama;
   fetch: FetchIa;
 }
@@ -78,7 +81,7 @@ export class ExploradorModelos {
     ]);
     const entradas = entradasCat.map((e) => entradaExploradorDe(e, equipo, libre));
     return {
-      equipo: resumenEquipo(equipo, libre),
+      equipo: resumenEquipo(equipo, libre, this.d.carpetaOllama?.() ?? null),
       entradas,
       recomendados: recomendarModelos(entradas, PREFERIDOS),
       catalogo,
@@ -116,7 +119,7 @@ export class ExploradorModelos {
     ]);
     const entradas = modelos.map((m) => entradaDeGguf(m, equipo, libre));
     return {
-      equipo: resumenEquipo(equipo, libre),
+      equipo: resumenEquipo(equipo, libre, this.d.carpetaLmStudio?.() ?? null),
       entradas,
       recomendados: recomendarModelos(entradas, []),
       autores: [...(autores?.length ? autores : AUTORES_POR_DEFECTO)],

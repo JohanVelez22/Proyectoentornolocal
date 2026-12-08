@@ -166,6 +166,7 @@ onMounted(() => {
           @select="exportar"
         >
           <NButton
+            type="success"
             size="small"
             secondary
             :loading="ocupado('exportar')"

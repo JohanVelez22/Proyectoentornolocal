@@ -104,7 +104,7 @@ onMounted(async () => {
     <p v-if="error" class="herr-error">{{ error }}</p>
     <div v-if="imagen" class="qr">
       <img :src="imagen" :alt="texto" width="240" height="240" />
-      <NButton type="primary" @click="descargar">
+      <NButton type="success" @click="descargar">
         <template #icon
           ><NIcon><Download /></NIcon
         ></template>

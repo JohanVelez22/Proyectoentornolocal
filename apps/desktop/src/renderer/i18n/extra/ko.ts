@@ -2654,6 +2654,7 @@ export const koExtra: TextosParciales = {
         vram: 'VRAM {v}',
         discoDetalle: '{total} 중 {libre} 사용 가능',
         ssd: 'SSD',
+        nvme: 'SSD NVMe',
         hdd: 'HDD',
         resumenTitulo: '컴퓨터 요약 · WolfCore Dev {v}',
         resumenTituloSinVersion: '컴퓨터 요약 · WolfCore Dev',
@@ -6396,6 +6397,8 @@ export const koExtra: TextosParciales = {
     explorador: {
       equipo: '내 컴퓨터',
       libre: '모델용 여유 공간',
+      discoModelos: '모델 디스크',
+      discoLibre: '{libre} 여유',
       queSignifica: '각 라벨의 의미',
       significados: {
         conversar: '대화할 수 있는 모델: 질문, 글쓰기, 요약, 번역.',

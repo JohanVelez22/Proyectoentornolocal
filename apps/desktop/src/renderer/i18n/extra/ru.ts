@@ -2726,6 +2726,7 @@ export const ruExtra: TextosParciales = {
         vram: '{v} видеопамяти',
         discoDetalle: 'свободно {libre} из {total}',
         ssd: 'SSD',
+        nvme: 'SSD NVMe',
         hdd: 'HDD',
         resumenTitulo: 'Сводка о компьютере · WolfCore Dev {v}',
         resumenTituloSinVersion: 'Сводка о компьютере · WolfCore Dev',
@@ -6596,6 +6597,8 @@ export const ruExtra: TextosParciales = {
     explorador: {
       equipo: 'Ваш компьютер',
       libre: 'Свободно для моделей',
+      discoModelos: 'Диск моделей',
+      discoLibre: 'свободно {libre}',
       queSignifica: 'Что означает каждая метка',
       significados: {
         conversar:

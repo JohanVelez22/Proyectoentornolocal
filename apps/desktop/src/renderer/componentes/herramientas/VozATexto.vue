@@ -374,12 +374,16 @@ const mmss = (s: number): string =>
       </p>
       <div class="herr-fila">
         <NButton secondary :disabled="texto === ''" @click="copiar">{{ t.copiar }}</NButton>
-        <NButton secondary :disabled="texto === ''" @click="guardar('txt')">{{
+        <NButton type="success" secondary :disabled="texto === ''" @click="guardar('txt')">{{
           t.guardarTxt
         }}</NButton>
-        <NButton secondary :disabled="resultado.srt === ''" @click="guardar('srt')">{{
-          t.guardarSrt
-        }}</NButton>
+        <NButton
+          type="success"
+          secondary
+          :disabled="resultado.srt === ''"
+          @click="guardar('srt')"
+          >{{ t.guardarSrt }}</NButton
+        >
       </div>
     </template>
 

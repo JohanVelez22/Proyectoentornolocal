@@ -103,6 +103,7 @@ const cancelar = (): void => void api().herramientas.motoresCancelarInstalacion(
       <template v-else>
         <NButton
           v-if="!instalado"
+          type="success"
           size="small"
           secondary
           :disabled="bloqueado || deshabilitado"

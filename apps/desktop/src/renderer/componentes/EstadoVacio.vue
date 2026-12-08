@@ -46,10 +46,18 @@ withDefaults(
   padding: var(--wc-esp-4) var(--wc-esp-3);
 }
 .estado-vacio.marco {
-  /* Borde discontinuo visible también en los temas claros (antes `--wc-borde`, casi invisible). */
-  border: 1px dashed color-mix(in srgb, var(--wc-borde-control) 70%, transparent);
+  /* Como las tarjetas con tema (`.wc-tarjeta-tema`): superficie de tarjeta con el degradado suave del
+     acento y borde punteado del acento (visible en claro y en oscuro), sin la caja negra hundida. */
+  border: 1px dashed rgba(var(--acento-rgb), 0.45);
   border-radius: var(--wc-radio-lg);
-  background: var(--wc-superficie-hundida);
+  background-color: var(--wc-superficie-tarjeta);
+  background-image: linear-gradient(
+    135deg,
+    rgba(var(--acento-rgb), var(--wc-tarjeta-tinte-a)) 0%,
+    rgba(var(--acento-rgb), var(--wc-tarjeta-tinte-b)) 55%,
+    rgba(var(--acento-rgb), var(--wc-tarjeta-tinte-c)) 100%
+  );
+  box-shadow: inset 0 1px 0 var(--wc-tarjeta-brillo);
 }
 .titulo {
   margin-top: var(--wc-esp-1);

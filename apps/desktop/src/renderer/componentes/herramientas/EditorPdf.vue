@@ -820,6 +820,7 @@ const textoAvisosPdf = computed(() => {
       </NButton>
       <template v-if="abierto">
         <NButton
+          type="success"
           size="small"
           secondary
           :loading="ocupado('armar') || ocupado('guardar')"

@@ -77,9 +77,9 @@ describe('guía de botones: Correo y Ajustes', () => {
     }
   });
 
-  it('Perfiles: «Exportar» es el único principal y «Importar» y «Tomar una ahora» son secundarios', () => {
+  it('Perfiles: «Exportar» es el único relleno (verde, convención Q1) y «Importar» y «Tomar una ahora» son secundarios', () => {
     const b = botones(fuente('componentes', 'SeccionPerfiles.vue'));
-    const principal = b.filter((x) => /type="primary"/.test(x));
+    const principal = b.filter((x) => /type="(primary|success)"/.test(x));
     expect(principal).toHaveLength(1);
     expect(principal[0]).toContain("ocupado('exportar')");
     for (const clave of ['mostrarAsistente = true', 'tomarInstantanea']) {

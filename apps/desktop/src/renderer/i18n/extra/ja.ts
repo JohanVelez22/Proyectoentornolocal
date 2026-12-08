@@ -2736,6 +2736,7 @@ export const jaExtra: TextosParciales = {
         vram: 'VRAM {v}',
         discoDetalle: '{total} 中 {libre} 空き',
         ssd: 'SSD',
+        nvme: 'SSD NVMe',
         hdd: 'HDD',
         resumenTitulo: 'コンピューターの概要 · WolfCore Dev {v}',
         resumenTituloSinVersion: 'コンピューターの概要 · WolfCore Dev',
@@ -6562,6 +6563,8 @@ export const jaExtra: TextosParciales = {
     explorador: {
       equipo: 'お使いのコンピューター',
       libre: 'モデル用の空き容量',
+      discoModelos: 'モデルのディスク',
+      discoLibre: '空き {libre}',
       queSignifica: '各ラベルの意味',
       significados: {
         conversar: '会話できるモデル。質問、文章作成、要約、翻訳ができます。',

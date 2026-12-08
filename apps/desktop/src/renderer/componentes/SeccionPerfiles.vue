@@ -192,7 +192,7 @@ const fecha = (iso: string): string => new Date(iso).toLocaleString();
         </p>
         <div class="acciones">
           <NButton
-            type="primary"
+            type="success"
             size="small"
             :disabled="problema !== null"
             :loading="ocupado('exportar')"

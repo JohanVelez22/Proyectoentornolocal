@@ -70,7 +70,7 @@ function descargar(): void {
     </div>
     <template #footer>
       <div class="pie">
-        <NButton :disabled="!imagen" @click="descargar">
+        <NButton type="success" :disabled="!imagen" @click="descargar">
           <template #icon
             ><NIcon><Download /></NIcon
           ></template>

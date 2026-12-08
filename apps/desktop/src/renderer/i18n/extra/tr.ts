@@ -2692,6 +2692,7 @@ export const trExtra: TextosParciales = {
         vram: '{v} VRAM',
         discoDetalle: '{total} içinde {libre} boş',
         ssd: 'SSD',
+        nvme: 'SSD NVMe',
         hdd: 'HDD',
         resumenTitulo: 'Bilgisayar özeti · WolfCore Dev {v}',
         resumenTituloSinVersion: 'Bilgisayar özeti · WolfCore Dev',
@@ -6497,6 +6498,8 @@ export const trExtra: TextosParciales = {
     explorador: {
       equipo: 'Bilgisayarınız',
       libre: 'Modeller için boş',
+      discoModelos: 'Model diski',
+      discoLibre: '{libre} boş',
       queSignifica: 'Her etiket ne anlama gelir',
       significados: {
         conversar: 'Konuşabileceğiniz modeller: soru sorma, yazma, özetleme veya çeviri.',

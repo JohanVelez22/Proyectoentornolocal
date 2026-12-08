@@ -300,6 +300,11 @@ export class ClienteOllama {
     }
   }
 
+  /** Carpeta donde Ollama guarda los modelos. */
+  carpetaModelos(): string {
+    return this.op.modelosDir();
+  }
+
   /** Espacio libre de la unidad donde Ollama guarda los modelos (null si no se pudo medir). */
   libreModelos(): Promise<number | null> {
     return this.libre();

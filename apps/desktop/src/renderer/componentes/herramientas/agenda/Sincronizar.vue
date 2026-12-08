@@ -70,7 +70,7 @@ const mensajeError = computed(() => {
         <strong class="nombre">{{ t.icsTitulo }}</strong>
         <p class="herr-tenue">{{ t.icsTexto }}</p>
         <div class="herr-fila acciones">
-          <NButton secondary :loading="ocupado('ics-exportar')" @click="exportar">{{
+          <NButton type="success" secondary :loading="ocupado('ics-exportar')" @click="exportar">{{
             t.exportar
           }}</NButton>
           <NButton secondary :loading="ocupado('ics-importar')" @click="importar">{{

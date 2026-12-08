@@ -111,14 +111,53 @@ function textoBotones(r: TemaResuelto): Record<string, string> {
 }
 
 /**
+ * Fondo de los campos (inputs, selectores, número, fecha, hora, menciones): la superficie de la
+ * tarjeta con un toque del acento, para que cada tema se vea propio (Naive pone un gris blanco
+ * translúcido que desentona). Con foco el tinte sube un poco; deshabilitado se apaga hacia la tarjeta.
+ * El texto del tema sobre estos fondos conserva ≥ 4.5:1 (lo comprueba `tema.test.ts`).
+ */
+export function fondosDeCampo(r: TemaResuelto): {
+  color: string;
+  colorFocus: string;
+  colorDisabled: string;
+} {
+  const base = r.tarjeta.startsWith('#') ? r.tarjeta : r.oscuro ? '#1e2029' : '#ffffff';
+  const t = r.oscuro ? [0.07, 0.12, 0.03] : [0.04, 0.075, 0.02];
+  return {
+    color: fundir(r.primario, t[0]!, base),
+    colorFocus: fundir(r.primario, t[1]!, base),
+    colorDisabled: fundir(r.primario, t[2]!, base),
+  };
+}
+
+/** Borde de los campos: el del tema, reforzado lo justo si sobre el fondo teñido bajara de 3:1. */
+export function bordeDeCampo(r: TemaResuelto): string {
+  const { color, colorFocus } = fondosDeCampo(r);
+  let b = r.bordeControl;
+  if (!b.startsWith('#')) return b;
+  for (let i = 0; i < 12; i++) {
+    if (Math.min(contraste(b, color), contraste(b, colorFocus)) >= 3.05) break;
+    b = mezclar(b, r.oscuro ? 0.05 : -0.05);
+  }
+  return b;
+}
+
+/**
  * Bordes de controles (WCAG 1.4.11, ≥ 3:1): campos, selectores, casillas, radios e interruptores.
  * Los botones conservan el borde suave: su texto ya los identifica.
  */
 function bordesDeControl(r: TemaResuelto): GlobalThemeOverrides {
-  const b = `1px solid ${r.bordeControl}`;
+  const b = `1px solid ${bordeDeCampo(r)}`;
+  const f = fondosDeCampo(r);
   return {
-    Input: { border: b, borderDisabled: b },
-    InternalSelection: { border: b, borderDisabled: b },
+    Input: { border: b, borderDisabled: b, ...f },
+    InternalSelection: {
+      border: b,
+      borderDisabled: b,
+      color: f.color,
+      colorActive: f.colorFocus,
+      colorDisabled: f.colorDisabled,
+    },
     Checkbox: { border: b, borderDisabled: b },
     Radio: {
       boxShadow: `inset 0 0 0 1px ${r.bordeControl}`,

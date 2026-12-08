@@ -202,6 +202,7 @@ watch(
         <!-- Con PHP, «Instalar»; sin PHP no hay segunda acción apagada: solo la que lleva a Versiones. -->
         <NButton
           v-else-if="!instalada"
+          type="success"
           size="small"
           secondary
           :loading="ocupado('instalar')"

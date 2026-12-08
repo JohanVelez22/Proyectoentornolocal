@@ -492,7 +492,9 @@ const opcionesAgente = computed(() => [
         >
           {{ t.conectar }}
         </NButton>
-        <NButton secondary :disabled="!form.host.trim()" @click="guardar">{{ t.guardar }}</NButton>
+        <NButton type="success" secondary :disabled="!form.host.trim()" @click="guardar">{{
+          t.guardar
+        }}</NButton>
       </div>
     </section>
 

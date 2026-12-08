@@ -229,6 +229,7 @@ const huellaTexto = computed(() =>
       </div>
       <NButton
         v-else
+        type="success"
         size="small"
         secondary
         :disabled="ocupada || !instalable"

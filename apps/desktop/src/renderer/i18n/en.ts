@@ -2069,6 +2069,8 @@ export const en: Textos = {
       avisoTexto:
         'FTP sends users, passwords and files unencrypted. Any computer on your network will be able to try to connect. Only use it on a trusted network.',
       avisoConfirmar: 'Allow',
+      mostrarMas: 'Show more',
+      mostrarMenos: 'Show less',
       redLocalActivada: 'FTP accepts connections from the local network',
       redLocalDesactivada: 'FTP only accepts connections from this computer',
       compartir: {
@@ -6564,6 +6566,7 @@ export const en: Textos = {
         vram: '{v} of VRAM',
         discoDetalle: '{libre} free of {total}',
         ssd: 'SSD',
+        nvme: 'SSD NVMe',
         hdd: 'HDD',
         resumenTitulo: 'Computer summary · WolfCore Dev {v}',
         resumenTituloSinVersion: 'Computer summary · WolfCore Dev',
@@ -11997,6 +12000,8 @@ export const en: Textos = {
     explorador: {
       equipo: 'Your computer',
       libre: 'Free for models',
+      discoModelos: 'Models disk',
+      discoLibre: '{libre} free',
       queSignifica: 'What each tag means',
       significados: {
         conversar: 'Models you can talk to: ask questions, write, summarize or translate.',

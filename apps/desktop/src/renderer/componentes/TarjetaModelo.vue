@@ -243,7 +243,7 @@ const textoPregunta = computed(() => {
       <div v-else-if="confirmando" class="confirmar" data-testid="confirmar">
         <small>{{ textoPregunta }}</small>
         <span class="botones">
-          <NButton size="tiny" type="primary" data-testid="confirmar-si" @click="confirmar">{{
+          <NButton size="tiny" type="success" data-testid="confirmar-si" @click="confirmar">{{
             t.descargar
           }}</NButton>
           <NButton size="tiny" secondary @click="confirmando = false">{{
@@ -260,7 +260,7 @@ const textoPregunta = computed(() => {
         }}</small>
         <NButton
           size="small"
-          type="primary"
+          type="success"
           secondary
           :disabled="!puedeDescargar || pregunta === 'sin-espacio'"
           :aria-label="ts.elegirDe(entrada.nombre)"

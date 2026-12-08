@@ -5,7 +5,8 @@
  * tamaños, para que el resumen se pueda pegar en un ticket de soporte.
  */
 
-export type TipoDisco = 'ssd' | 'hdd';
+/** `nvme`: SSD NVMe (bus NVMe); `ssd`: SSD de otro bus (SATA…); `hdd`: disco mecánico. */
+export type TipoDisco = 'ssd' | 'hdd' | 'nvme';
 
 export interface GpuEquipo {
   nombre: string;
@@ -22,7 +23,7 @@ export interface DiscoEquipo {
   unidad: string;
   totalBytes: number | null;
   libreBytes: number | null;
-  /** Solo si el sistema lo declara sin ambigüedad (SSD o HDD); si no, null. */
+  /** Solo si el sistema lo declara sin ambigüedad (NVMe, SSD o HDD); si no, null. */
   tipo: TipoDisco | null;
 }
 

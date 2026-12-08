@@ -92,7 +92,11 @@ const plantillas = computed(() => [
     </ul>
 
     <div class="tarjetas">
-      <article v-for="p in plantillas" :key="p.id" class="tarjeta-plantilla">
+      <article
+        v-for="p in plantillas"
+        :key="p.id"
+        class="tarjeta-plantilla wc-tarjeta-tema wc-tarjeta-tema--fija"
+      >
         <h3>{{ p.titulo }}</h3>
         <p>{{ p.texto }}</p>
         <template v-if="p.comando">
@@ -171,9 +175,6 @@ const plantillas = computed(() => [
   display: flex;
   flex-direction: column;
   gap: var(--wc-esp-2);
-  padding: var(--wc-esp-3);
-  border: 1px solid rgba(128, 128, 128, 0.25);
-  border-radius: var(--wc-radio-sm);
   font-size: var(--wc-texto-sm);
 }
 </style>

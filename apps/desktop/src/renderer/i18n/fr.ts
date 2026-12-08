@@ -2184,6 +2184,8 @@ export const fr: Textos = {
       avisoTexto:
         'Le FTP envoie utilisateurs, mots de passe et fichiers sans chiffrement. N’importe quel ordinateur de votre réseau pourra tenter de se connecter. Ne l’utilisez que sur un réseau de confiance.',
       avisoConfirmar: 'Autoriser',
+      mostrarMas: 'Afficher plus',
+      mostrarMenos: 'Afficher moins',
       redLocalActivada: 'Le FTP accepte les connexions du réseau local',
       redLocalDesactivada: 'Le FTP n’accepte que les connexions de cet ordinateur',
       compartir: {
@@ -6792,6 +6794,7 @@ export const fr: Textos = {
         vram: '{v} de VRAM',
         discoDetalle: '{libre} libres sur {total}',
         ssd: 'SSD',
+        nvme: 'SSD NVMe',
         hdd: 'HDD',
         resumenTitulo: 'Résumé de l’ordinateur · WolfCore Dev {v}',
         resumenTituloSinVersion: 'Résumé de l’ordinateur · WolfCore Dev',
@@ -12354,6 +12357,8 @@ export const fr: Textos = {
     explorador: {
       equipo: 'Votre ordinateur',
       libre: 'Libre pour les modèles',
+      discoModelos: 'Disque des modèles',
+      discoLibre: '{libre} libres',
       queSignifica: 'Ce que signifie chaque étiquette',
       significados: {
         conversar:

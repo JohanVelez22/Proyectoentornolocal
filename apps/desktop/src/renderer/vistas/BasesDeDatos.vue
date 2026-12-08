@@ -722,6 +722,7 @@ const textoSinMotor = computed(() =>
                     <template #trigger>
                       <span>
                         <NButton
+                          type="success"
                           size="small"
                           secondary
                           :aria-label="t.acciones.de(t.acciones.respaldar, b.nombre)"

@@ -279,9 +279,14 @@ onBeforeUnmount(() => {
           textos.acciones.cancelar
         }}</NButton>
         <NButton v-if="sonando" secondary @click="detener">{{ t.detener }}</NButton>
-        <NButton v-if="ultimo" secondary :loading="ocupado('guardar')" @click="guardar">{{
-          t.guardarWav
-        }}</NButton>
+        <NButton
+          v-if="ultimo"
+          type="success"
+          secondary
+          :loading="ocupado('guardar')"
+          @click="guardar"
+          >{{ t.guardarWav }}</NButton
+        >
       </div>
       <p v-if="ultimo" class="herr-tenue">
         {{ rellenar(t.duracion, { segundos: formatearDecimal(ultimo.segundos, 1) }) }}

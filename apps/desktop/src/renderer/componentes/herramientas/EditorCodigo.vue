@@ -902,6 +902,7 @@ watch(host, (h) => {
       </NButton>
       <NButton
         v-if="activa"
+        type="success"
         size="small"
         secondary
         :loading="ocupado === 'guardar'"
@@ -912,6 +913,7 @@ watch(host, (h) => {
       </NButton>
       <NButton
         v-if="activa"
+        type="success"
         size="small"
         secondary
         :disabled="ocupado !== null"

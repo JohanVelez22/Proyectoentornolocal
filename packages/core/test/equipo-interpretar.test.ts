@@ -34,6 +34,9 @@ const SALIDA = JSON.stringify({
     { id: 'C:', total: 500_000_000_000, libre: 120_000_000_000, tipo: 'SSD' },
     { id: 'D:', total: 1_000_000_000_000, libre: 900_000_000_000, tipo: 'Unspecified' },
     { id: 'E:', total: 2_000_000_000_000, libre: 1, tipo: 'HDD' },
+    { id: 'F:', total: 1_000_000_000_000, libre: 5, tipo: 'SSD|NVMe' },
+    { id: 'G:', total: 1_000_000_000_000, libre: 5, tipo: 'SSD|SATA' },
+    { id: 'H:', total: 1_000_000_000_000, libre: 5, tipo: 'Unspecified|USB' },
   ],
 });
 
@@ -60,12 +63,15 @@ describe('interpretarEquipo (salida de PowerShell)', () => {
     expect(e.gpus[1]!.vramBytes).toBe(512 * 1024 * 1024);
   });
 
-  it('el tipo de disco solo es SSD o HDD cuando el sistema lo declara', () => {
+  it('el tipo de disco es NVMe, SSD o HDD solo cuando el sistema lo declara', () => {
     const e = interpretarEquipo(SALIDA);
     expect(e.discos.map((d) => [d.unidad, d.tipo])).toEqual([
       ['C:', 'ssd'],
       ['D:', null],
       ['E:', 'hdd'],
+      ['F:', 'nvme'],
+      ['G:', 'ssd'],
+      ['H:', null],
     ]);
     expect(e.discos[0]).toMatchObject({ totalBytes: 500_000_000_000, libreBytes: 120_000_000_000 });
   });
@@ -279,6 +285,7 @@ describe('scripts', () => {
     expect(SCRIPT_EQUIPO).not.toMatch(/SerialNumber|UUID|ProcessorId|PNPDeviceID|MACAddress/i);
     expect(SCRIPT_EQUIPO).toContain('qwMemorySize');
     expect(SCRIPT_EQUIPO).toContain('MediaType');
+    expect(SCRIPT_EQUIPO).toContain('BusType');
     expect(SMI).toContain('nvidia-smi');
   });
   it('nvidia-smi solo se busca en System32 y en NVSMI, nunca por el PATH', () => {

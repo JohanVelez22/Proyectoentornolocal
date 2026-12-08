@@ -1361,6 +1361,8 @@ export const id: TextosParciales = {
       avisoTexto:
         'FTP mengirim nama pengguna, kata sandi, dan file tanpa enkripsi. Perangkat apa pun di jaringan Anda dapat mencoba terhubung. Gunakan hanya di jaringan tepercaya.',
       avisoConfirmar: 'Izinkan',
+      mostrarMas: 'Tampilkan lebih banyak',
+      mostrarMenos: 'Tampilkan lebih sedikit',
       redLocalActivada: 'FTP menerima koneksi dari jaringan lokal',
       redLocalDesactivada: 'FTP hanya menerima koneksi dari perangkat ini',
     },

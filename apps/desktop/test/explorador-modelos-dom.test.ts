@@ -89,6 +89,8 @@ const datosOllama = (extra: Partial<ExploradorOllamaDatos> = {}): ExploradorOlla
     ramBytes: 16 * 1024 ** 3,
     gpu: { nombre: 'NVIDIA RTX 4060', vramBytes: 8 * 1024 ** 3, integrada: false },
     libreBytes: 200 * GB,
+    cpu: { modelo: 'AMD Ryzen 7 7840HS', nucleos: 8, hilos: 16 },
+    disco: { unidad: 'C:', tipo: 'nvme' },
   },
   entradas: lista,
   recomendados: ['llama3.2:3b', 'qwen2.5-coder:7b'],
@@ -171,6 +173,9 @@ describe('Explorador de modelos (Ollama)', () => {
     expect(equipo).toContain('16');
     expect(equipo).toContain('NVIDIA RTX 4060');
     expect(equipo).toContain('186');
+    expect(q('equipo-cpu')!.textContent).toContain('Ryzen 7');
+    expect(equipo).toContain('8 núcleos, 16 hilos');
+    expect(q('equipo-disco')!.textContent).toContain('SSD NVMe');
     expect(qa('explorador-recomendados')).toHaveLength(1);
     expect(q('explorador-recomendados')!.querySelectorAll('[data-testid^="modelo-"]')).toHaveLength(
       2,

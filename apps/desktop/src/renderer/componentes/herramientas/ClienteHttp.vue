@@ -536,7 +536,9 @@ function etiquetaHistorial(e: EstadoClienteHttp['historial'][number]): string {
               :aria-label="t.nombre"
               maxlength="120"
             />
-            <NButton size="small" secondary @click="guardar">{{ t.guardar }}</NButton>
+            <NButton type="success" size="small" secondary @click="guardar">{{
+              t.guardar
+            }}</NButton>
             <NCheckbox v-model:checked="incluirCredenciales" size="small">{{
               t.curl.incluir
             }}</NCheckbox>

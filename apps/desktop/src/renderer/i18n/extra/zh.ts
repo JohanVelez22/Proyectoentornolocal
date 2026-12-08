@@ -2448,6 +2448,7 @@ export const zhExtra: TextosParciales = {
         vram: '{v} 显存',
         discoDetalle: '{total} 中可用 {libre}',
         ssd: 'SSD',
+        nvme: 'SSD NVMe',
         hdd: 'HDD',
         resumenTitulo: '电脑摘要 · WolfCore Dev {v}',
         resumenTituloSinVersion: '电脑摘要 · WolfCore Dev',
@@ -5995,6 +5996,8 @@ export const zhExtra: TextosParciales = {
     explorador: {
       equipo: '您的电脑',
       libre: '可用于模型的空间',
+      discoModelos: '模型磁盘',
+      discoLibre: '可用 {libre}',
       queSignifica: '各标签的含义',
       significados: {
         conversar: '可以对话的模型:提问、写作、摘要或翻译。',

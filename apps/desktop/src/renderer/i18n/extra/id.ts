@@ -2700,6 +2700,7 @@ export const idExtra: TextosParciales = {
         vram: '{v} VRAM',
         discoDetalle: '{libre} kosong dari {total}',
         ssd: 'SSD',
+        nvme: 'SSD NVMe',
         hdd: 'HDD',
         resumenTitulo: 'Ringkasan komputer · WolfCore Dev {v}',
         resumenTituloSinVersion: 'Ringkasan komputer · WolfCore Dev',
@@ -6528,6 +6529,8 @@ export const idExtra: TextosParciales = {
     explorador: {
       equipo: 'Komputer Anda',
       libre: 'Kosong untuk model',
+      discoModelos: 'Disk model',
+      discoLibre: '{libre} kosong',
       queSignifica: 'Arti setiap label',
       significados: {
         conversar:
