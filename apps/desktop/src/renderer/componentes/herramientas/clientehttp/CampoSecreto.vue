@@ -50,7 +50,7 @@ function quitar(): void {
         t.mostrar
       }}</NButton>
       <NButton v-else size="small" secondary @click="revelado = null">{{ t.ocultar }}</NButton>
-      <NButton size="small" secondary @click="quitar">{{ t.quitar }}</NButton>
+      <NButton type="error" size="small" secondary @click="quitar">{{ t.quitar }}</NButton>
     </template>
   </div>
   <code v-if="revelado !== null" class="revelado">{{ revelado }}</code>

@@ -403,7 +403,7 @@ async function anadirYProbar(): Promise<void> {
             <div class="acciones">
               <NButton
                 size="small"
-                type="primary"
+                type="success"
                 secondary
                 :loading="ocupado('omniroute-anadir') || prueba?.estado === 'probando'"
                 :disabled="!hayClave"

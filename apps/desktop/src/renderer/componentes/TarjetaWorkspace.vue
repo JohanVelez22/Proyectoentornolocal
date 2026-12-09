@@ -147,7 +147,13 @@ function confirmarBorrar(): void {
       >
         {{ t.acciones.editar }}
       </NButton>
-      <NButton size="small" secondary :disabled="ocupado(workspace.id)" @click="confirmarBorrar">
+      <NButton
+        type="error"
+        size="small"
+        secondary
+        :disabled="ocupado(workspace.id)"
+        @click="confirmarBorrar"
+      >
         {{ t.acciones.borrar }}
       </NButton>
     </footer>

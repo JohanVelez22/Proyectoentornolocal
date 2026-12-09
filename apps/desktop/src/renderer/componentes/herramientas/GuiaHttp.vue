@@ -163,7 +163,7 @@ const total = computed(() =>
             <NButton
               size="small"
               secondary
-              type="primary"
+              type="success"
               :loading="servidorEjemplo.iniciando"
               :title="t.probarTitulo"
               :data-testid="`probar-codigo-${c.codigo}`"
@@ -211,7 +211,7 @@ const total = computed(() =>
             <NButton
               size="small"
               secondary
-              type="primary"
+              type="success"
               :loading="servidorEjemplo.iniciando"
               :title="t.probarTitulo"
               :data-testid="`probar-metodo-${m.nombre}`"

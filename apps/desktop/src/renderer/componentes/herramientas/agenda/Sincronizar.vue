@@ -141,7 +141,9 @@ const mensajeError = computed(() => {
               <NButton secondary type="error" :loading="ocupado('google-quitar')" @click="quitar">{{
                 t.quitarSi
               }}</NButton>
-              <NButton secondary @click="confirmandoQuitar = false">{{ t.quitarNo }}</NButton>
+              <NButton type="error" secondary @click="confirmandoQuitar = false">{{
+                t.quitarNo
+              }}</NButton>
             </template>
           </div>
         </template>

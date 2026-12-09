@@ -281,7 +281,7 @@ onBeforeUnmount(() => {
 
       <div class="herr-fila">
         <NButton
-          type="primary"
+          type="success"
           :disabled="!puedeEscuchar"
           :loading="ocupado('sintetizar')"
           data-testid="voz-escuchar"

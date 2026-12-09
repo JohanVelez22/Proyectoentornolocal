@@ -149,6 +149,7 @@ function pedirMensaje(): void {
       <NTooltip>
         <template #trigger>
           <NButton
+            type="success"
             size="small"
             secondary
             :disabled="!modelo || necesitaClave"
@@ -182,7 +183,7 @@ function pedirMensaje(): void {
         <template #trigger>
           <NButton
             size="small"
-            type="primary"
+            type="success"
             secondary
             :loading="probando"
             :disabled="necesitaClave"

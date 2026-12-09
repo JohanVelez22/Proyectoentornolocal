@@ -107,9 +107,13 @@ async function agregar(): Promise<void> {
         <time class="hora-media">{{ fmt(z, { timeStyle: 'medium' }) }}</time>
         <span class="herr-tenue">{{ relativoDia(z) }} · {{ etiquetaDesfase(z) }}</span>
         <div class="herr-fila acciones">
-          <NButton secondary size="small" @click="guardar(elegidas.filter((x) => x !== z))">{{
-            t.quitar
-          }}</NButton>
+          <NButton
+            type="error"
+            secondary
+            size="small"
+            @click="guardar(elegidas.filter((x) => x !== z))"
+            >{{ t.quitar }}</NButton
+          >
         </div>
       </article>
     </div>

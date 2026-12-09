@@ -351,6 +351,7 @@ function copiarPhpStorm(): void {
               {{ t.guardarXdebug }}
             </NButton>
             <NButton
+              type="error"
               v-if="estado.xdebug"
               size="small"
               secondary

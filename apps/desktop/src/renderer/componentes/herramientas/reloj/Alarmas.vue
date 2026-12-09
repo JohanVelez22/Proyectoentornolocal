@@ -249,7 +249,9 @@ const suena = (a: Alarma): string =>
           </div>
         </div>
         <div class="herr-fila">
-          <NButton secondary size="small" @click="reproducir(sonido)">{{ t.probar }}</NButton>
+          <NButton type="success" secondary size="small" @click="reproducir(sonido)">{{
+            t.probar
+          }}</NButton>
         </div>
         <p v-if="error" class="herr-error">{{ error }}</p>
       </div>

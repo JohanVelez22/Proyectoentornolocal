@@ -363,7 +363,7 @@ function quitarMotor(): void {
                 ><NIcon><ArrowDown /></NIcon
               ></template>
             </NButton>
-            <NButton text size="tiny" @click="pdfs = pdfs.filter((x) => x !== p)">{{
+            <NButton type="error" text size="tiny" @click="pdfs = pdfs.filter((x) => x !== p)">{{
               tc.quitar
             }}</NButton>
           </span>

@@ -245,6 +245,7 @@ async function quitarToken(): Promise<void> {
           {{ tc.cerrarSesion }}
         </NButton>
         <NButton
+          type="error"
           v-if="proyectos.conexion === 'token'"
           size="small"
           secondary

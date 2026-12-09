@@ -278,6 +278,7 @@ async function borrarGuardada(f: FirmaGuardada): Promise<void> {
           @click="color = c"
         ></button>
         <NButton
+          type="error"
           v-if="modo === 'dibujar'"
           size="small"
           secondary
@@ -297,7 +298,7 @@ async function borrarGuardada(f: FirmaGuardada): Promise<void> {
             <img :src="`data:image/png;base64,${f.png}`" alt="" class="miniatura" />
             <span class="nombre">{{ f.nombre }}</span>
             <NButton size="small" secondary @click="usarGuardada(f)">{{ t.usarGuardada }}</NButton>
-            <NButton size="small" secondary @click="borrarGuardada(f)">{{
+            <NButton type="error" size="small" secondary @click="borrarGuardada(f)">{{
               t.borrarGuardada
             }}</NButton>
           </li>

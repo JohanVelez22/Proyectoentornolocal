@@ -149,7 +149,13 @@ const COMANDOS_FTP = { ngrokTcp: 'ngrok tcp 127.0.0.1:2121' } as const;
           </div>
         </template>
         <div v-if="CON_PRUEBA.includes(c.caso)" class="herr-fila">
-          <NButton size="small" secondary data-testid="tunel-probar" @click="probarLocal">
+          <NButton
+            type="success"
+            size="small"
+            secondary
+            data-testid="tunel-probar"
+            @click="probarLocal"
+          >
             <template #icon
               ><NIcon><Globe /></NIcon
             ></template>

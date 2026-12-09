@@ -100,7 +100,7 @@ async function aplicar(agregar: boolean): Promise<void> {
         />
         <NButton
           size="small"
-          :type="estado?.enPath && estado.instalado ? 'default' : 'primary'"
+          :type="estado?.enPath && estado.instalado ? 'error' : 'primary'"
           :secondary="!!estado?.enPath && estado.instalado"
           :disabled="!estado || estado.aislado"
           :loading="ocupado('cli-path')"

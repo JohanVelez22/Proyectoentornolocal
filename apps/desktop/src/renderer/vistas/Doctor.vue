@@ -327,6 +327,7 @@ const firefoxActivos = computed(() => conf.value?.firefox.some((p) => p.activo) 
               {{ tc.firefox.activar }}
             </NButton>
             <NButton
+              type="error"
               v-if="firefoxActivos"
               size="small"
               secondary

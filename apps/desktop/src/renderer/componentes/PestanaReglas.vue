@@ -265,6 +265,7 @@ function pedirEscritura(): void {
           {{ tieneBloque ? tr.actualizar : tr.anadir }}
         </NButton>
         <NButton
+          type="error"
           v-if="tieneBloque"
           secondary
           :loading="ocupado('vista') && abierto === 'quitar'"
@@ -356,7 +357,7 @@ function pedirEscritura(): void {
           <NAlert type="info" :show-icon="false" class="aviso">{{ t.copia }}</NAlert>
           <div class="acciones">
             <NButton
-              :type="modo === 'quitar' ? 'warning' : 'primary'"
+              :type="modo === 'quitar' ? 'error' : 'primary'"
               :loading="ocupado('escribir')"
               :disabled="ocupado('escribir')"
               data-confirmar
