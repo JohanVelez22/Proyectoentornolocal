@@ -74,6 +74,11 @@ export const piezasTerminalTr: TextosPiezasTerminal = {
     modoNoRestaurado: 'WSL içindeki dosya izinleri geri yüklenemedi: ls -l ile denetleyin.',
     usa: (nombres: string) => `Gerekenler: ${nombres}`,
     nota: 'WolfCore Dev yalnızca “# >>> WolfCore Dev” işaretleri arasına bir blok yazar ve geri kalanı olduğu gibi bırakır. Bloğu kaldırmak dosyayı önceki hâline döndürür.',
+    esteEquipoWindows: 'Windows (bu bilgisayar)',
+    destinoAyuda: "Nereye kurulacağını seçin: bu Windows'a veya bir WSL Linux dağıtımının içine.",
+    instalarEnWsl: (distro: string) => `WSL'ye kur (${distro})`,
+    instalarWslPrimero: "Önce WSL'yi kur",
+    scriptOficial: 'Resmî betik',
   },
   piezas: {
     psreadline: 'Yazarken geçmişten tahminler, Tab ile menüler ve arama.',

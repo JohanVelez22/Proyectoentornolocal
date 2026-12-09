@@ -2,7 +2,7 @@
 import { CheckmarkCircleOutline } from '@vicons/ionicons5';
 import { NAlert, NButton, NCheckbox, NEmpty, NProgress, NTag } from 'naive-ui';
 import { computed, onBeforeUnmount, onMounted, reactive, ref } from 'vue';
-import type { ProgresoLimpiezaDisco } from '@pel/core';
+import type { AvanceAnalisisLimpieza, ProgresoLimpiezaDisco } from '@pel/core';
 import type {
   CategoriaLimpieza,
   ResultadoLimpiezaDisco,
@@ -12,7 +12,11 @@ import { api } from '../../api';
 import { useAccion } from '../../composables/useAccion';
 import { textos } from '../../i18n';
 import { formatoBytes } from '../../utilidades/metricas';
-import { porcentajeLimpieza, totalDeMarcadas } from '../../utilidades/progresoLimpieza';
+import {
+  porcentajeAnalisis,
+  porcentajeLimpieza,
+  totalDeMarcadas,
+} from '../../utilidades/progresoLimpieza';
 import IlustracionVacia from '../IlustracionVacia.vue';
 
 /**
@@ -43,12 +47,35 @@ const esperado = ref({ archivos: 0, bytes: 0 });
 const limpiando = computed(() => ocupado('disco-limpiar'));
 const porcentaje = computed(() => porcentajeLimpieza(avance.value, esperado.value));
 let bajaAvance: (() => void) | null = null;
+let bajaAnalisis: (() => void) | null = null;
+
+/**
+ * Categorías del análisis ya terminadas (evento `limpieza:analisis`): salen en pantalla con su
+ * tamaño apenas acaban, sin esperar a las demás, y la barra cuenta las terminadas.
+ */
+const parciales = ref<ResumenCategoria[]>([]);
+const hechas = ref(0);
+const totalCategorias = ref(0);
+const analizando = computed(() => ocupado('disco-analizar'));
+const porcentajeDelAnalisis = computed(() =>
+  porcentajeAnalisis(hechas.value, totalCategorias.value),
+);
+function recibirAnalisis(a: AvanceAnalisisLimpieza): void {
+  if (!analizando.value) return;
+  parciales.value = [...parciales.value, a.resumen];
+  hechas.value = a.hechas;
+  totalCategorias.value = a.total;
+}
 onMounted(() => {
   bajaAvance = api().on('limpieza:progreso', (p) => {
     if (limpiando.value) avance.value = p;
   });
+  bajaAnalisis = api().on('limpieza:analisis', recibirAnalisis);
 });
-onBeforeUnmount(() => bajaAvance?.());
+onBeforeUnmount(() => {
+  bajaAvance?.();
+  bajaAnalisis?.();
+});
 
 function reiniciar(): void {
   resumen.value = null;
@@ -59,7 +86,11 @@ function reiniciar(): void {
 
 async function analizar(): Promise<void> {
   reiniciar();
+  parciales.value = [];
+  hechas.value = 0;
+  totalCategorias.value = 0;
   const r = await ejecutar('disco-analizar', () => api().limpiezaDisco.analizar());
+  parciales.value = [];
   if (!r) return;
   resumen.value = r;
   // Lo que viene marcado es lo que dice el núcleo (solo lo claramente regenerable).
@@ -158,10 +189,37 @@ const motivos = computed(() =>
           {{ t.cancelarAnalisis }}
         </NButton>
       </div>
-      <!-- El análisis puede tardar ~30 s y el núcleo no da avance: una barra en movimiento y el aviso. -->
-      <div v-if="ocupado('disco-analizar')" class="progreso" role="status" data-analizando>
-        <NProgress type="line" processing :percentage="100" :show-indicator="false" />
-        <p class="herr-tenue">{{ t.analizandoLargo }}</p>
+      <!-- El análisis avisa categoría a categoría: la barra cuenta las terminadas y cada una sale con su tamaño. -->
+      <div
+        v-if="analizando"
+        class="progreso"
+        role="status"
+        aria-live="polite"
+        data-analizando
+        data-testid="limpieza-analisis"
+      >
+        <NProgress
+          type="line"
+          :processing="hechas === 0"
+          :percentage="hechas === 0 ? 100 : porcentajeDelAnalisis"
+          :show-indicator="false"
+          :height="10"
+          :aria-label="t.analizando"
+        />
+        <p class="herr-tenue">
+          {{ hechas === 0 ? t.analizandoLargo : t.analizandoProgreso(hechas, totalCategorias) }}
+        </p>
+        <ul v-if="parciales.length > 0" class="lista" data-testid="limpieza-parciales">
+          <li v-for="c in parciales" :key="c.categoria" class="fila">
+            <span class="nombre">{{ t.categorias[c.categoria].nombre }}</span>
+            <NTag v-if="c.bloqueada" size="small" :type="BLOQUEO[c.bloqueada]" :bordered="false">
+              {{ t.bloqueos[c.bloqueada] }}
+            </NTag>
+            <span v-else class="peso">
+              {{ t.archivos(c.archivos) }} · {{ formatoBytes(c.bytes) }}
+            </span>
+          </li>
+        </ul>
       </div>
 
       <template v-if="resumen">

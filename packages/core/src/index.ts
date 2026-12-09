@@ -414,6 +414,7 @@ export { CATALOGO_DISTROS_WSL } from './plataforma/wslGuiadoWin';
 export type { RegistroPaso, ResultadoPaso } from './plataforma/pasosElevadosWin';
 export type { DistroWsl, EstadoWsl, ResultadoWsl } from './plataforma/wslWin';
 export type { ClaseEdicion, EdicionWindows } from './plataforma/edicionWin';
+export type { EstadoProteccion, ProteccionSistema } from './plataforma/proteccionSistemaWin';
 export type { DisponibilidadSandbox, MotivoSinSandbox } from './plataforma/sandboxWin';
 export type { EnlaceExterno } from './proyectos/enlacesExternos';
 export { PAISES_REGION, paisRegion, type PaisRegion } from './region/paises';

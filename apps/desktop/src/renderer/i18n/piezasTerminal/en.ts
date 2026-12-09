@@ -76,6 +76,12 @@ export const piezasTerminalEn: TextosPiezasTerminal = {
       'The file permissions inside WSL could not be restored: check them with ls -l.',
     usa: (nombres: string) => `Needs: ${nombres}`,
     nota: 'WolfCore Dev only writes a block between “# >>> WolfCore Dev” markers and leaves the rest unchanged. Removing it returns the file to how it was.',
+    esteEquipoWindows: 'Windows (this computer)',
+    destinoAyuda:
+      'Choose where it is installed: on this Windows or inside a WSL Linux distribution.',
+    instalarEnWsl: (distro: string) => `Install in WSL (${distro})`,
+    instalarWslPrimero: 'Install WSL first',
+    scriptOficial: 'Official script',
   },
   piezas: {
     psreadline: 'History predictions while you type, Tab menus and search.',

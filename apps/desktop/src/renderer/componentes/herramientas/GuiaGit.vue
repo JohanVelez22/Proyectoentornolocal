@@ -6,6 +6,7 @@ import { estadoGuia } from '../../composables/estadoGuias';
 import { useCopiar } from '../../composables/useHerramienta';
 import { idioma, textos } from '../../i18n';
 import IlustracionVacia from '../IlustracionVacia.vue';
+import BotonExportarGuia from './BotonExportarGuia.vue';
 import {
   contenidoGit,
   filtrarTemasGit,
@@ -13,6 +14,7 @@ import {
   textoEn,
   type GrupoGit,
 } from '../../utilidades/guias';
+import { markdownGit } from '../../utilidades/guiasExportar';
 
 /** Guía de Git y GitHub (D50): contenido estático empaquetado y un laboratorio para practicar. */
 const LaboratorioGit = defineAsyncComponent(() => import('./LaboratorioGit.vue'));
@@ -30,6 +32,17 @@ const modo = toRef(estado, 'modo');
 const consulta = toRef(estado, 'consulta');
 const grupo = toRef(estado, 'grupo');
 
+/** El documento lleva todos los temas, no solo los que deja ver la búsqueda. */
+const componerExportacion = (): string =>
+  markdownGit(idioma.value, {
+    titulo: textos.guias.exportar.tituloGit,
+    grupos: t.grupos,
+    ejemplo: t.ejemplo,
+    errores: t.errores,
+    peligroso: t.peligroso,
+    avisoGithub: t.avisoGithub,
+  });
+
 const temas = computed(() =>
   filtrarTemasGit(contenidoGit.temas, idioma.value, consulta.value, grupo.value),
 );
@@ -37,6 +50,7 @@ const temas = computed(() =>
 
 <template>
   <div class="herr">
+    <BotonExportarGuia v-if="modo === 'guia'" guia="git" :componer="componerExportacion" />
     <div class="herr-fila" role="group">
       <NButton
         size="small"

@@ -2484,6 +2484,45 @@ export const deExtra: TextosParciales = {
       yaPro: 'Dieser Computer hat bereits eine Pro-Edition oder höher.',
       sinClaves:
         'WolfCore Dev enthält keine Aktivatoren oder Drittwerkzeuge und fragt nie nach Produktschlüsseln und speichert keine. Es verwendet nur den öffentlichen generischen Schlüssel von Microsoft zum Wechseln der Edition, der keine Lizenz ist.',
+      version: 'Version',
+      compilacion: (c: string) => `Build ${c}`,
+      soloIdiomaTitulo: 'Windows Home Single Language: Der Wechsel zu Pro schlägt oft fehl',
+      soloIdiomaTexto:
+        'Diese Edition (Home Single Language) ist bei vielen Laptops werkseitig installiert. Mit dem generischen Windows-Pro-Schlüssel lehnt Windows den Wechsel meist mit einer Fehlermeldung ab, da diese Edition kein Upgrade per generischem Schlüssel unterstützt. Optionen, von denen keine zwingend ist:',
+      soloIdiomaOpciones: [
+        'Trotzdem versuchen: Bei einem Fehlschlag wird nichts beschädigt, und bei manchen Versionen funktioniert es.',
+        'Eine Windows-Pro-Lizenz kaufen und unter Einstellungen › Aktivierung eingeben: Windows führt das Upgrade mit dieser Lizenz durch.',
+        'Bei Home bleiben, wenn Sie die Pro-Funktionen nicht benötigen: WSL 2 und Docker Desktop laufen auch unter Home.',
+      ],
+      proteccionTitulo: 'Computerschutz',
+      proteccionQue:
+        'Der Computerschutz ist die Windows-Funktion, die Kopien des Systemzustands (Wiederherstellungspunkte) speichert. Geht der Editionswechsel schief, können Sie mit dieser Kopie zum vorherigen Zustand zurückkehren.',
+      proteccionPorque:
+        'Aktivieren Sie ihn vor dem Editionswechsel: Ohne ihn kann kein Wiederherstellungspunkt erstellt werden, und wenn etwas fehlschlägt, gibt es keine Kopie, zu der Sie zurückkehren können.',
+      proteccionEstado: 'Status',
+      proteccionActiva: 'Aktiviert',
+      proteccionApagada: 'Deaktiviert',
+      proteccionDesconocida: 'Konnte nicht geprüft werden',
+      proteccionReleer: 'Erneut prüfen',
+      proteccionDirectiva:
+        'Eine Richtlinie auf diesem Computer (Ihrer Organisation oder des Administrators) hat ihn deaktiviert: Er kann nicht über das Windows-Fenster aktiviert werden.',
+      proteccionPasosTitulo: 'So aktivieren Sie ihn',
+      proteccionPasos: [
+        'Drücken Sie Win + R, geben Sie SystemPropertiesProtection ein und drücken Sie die Eingabetaste (oder verwenden Sie die Schaltfläche unten).',
+        'Wählen Sie unter „Schutzeinstellungen“ das Laufwerk C: (System) aus.',
+        'Klicken Sie auf „Konfigurieren…“.',
+        'Wählen Sie „Computerschutz aktivieren“.',
+        'Lassen Sie unter „Maximale Nutzung“ zwischen 5 % und 10 % des Datenträgers eingestellt.',
+        'Klicken Sie auf „OK“ und schließen Sie das Fenster. Klicken Sie dann auf „Erneut prüfen“.',
+      ],
+      proteccionAbrir: 'Computerschutz öffnen',
+      proteccionNoAbrio:
+        'Das Fenster konnte nicht geöffnet werden. Drücken Sie Win + R, geben Sie SystemPropertiesProtection ein und drücken Sie die Eingabetaste.',
+      puntoTitulo: 'Wiederherstellungspunkt',
+      puntoNecesitaProteccion:
+        'Aktivieren Sie zuerst den Computerschutz (oben): Ist er deaktiviert, kann kein Wiederherstellungspunkt erstellt werden, und es wird keine Berechtigung angefordert.',
+      puntoReciente:
+        'Es existiert bereits ein aktueller Wiederherstellungspunkt; Windows erstellt nur alle 24 Std. einen. Mit diesem Punkt können Sie zurückkehren, Sie können fortfahren.',
     },
     ohMyPosh: {
       politicaRebaja:
@@ -4824,6 +4863,15 @@ export const deExtra: TextosParciales = {
         modoLibre: 'Freies Üben',
       },
     },
+    exportar: {
+      boton: 'Exportieren',
+      pdf: 'PDF',
+      word: 'Word (.docx)',
+      preparando: 'Dokument wird vorbereitet…',
+      hecho: 'Anleitung exportiert',
+      tituloHttp: 'Leitfaden zu HTTP-Statuscodes und -Methoden',
+      tituloGit: 'Leitfaden zu Git und GitHub',
+    },
   },
   editorCodigo: {
     intro: (mb) =>
@@ -5017,6 +5065,8 @@ export const deExtra: TextosParciales = {
     otraVez: 'Neu beginnen',
     protegidas:
       'Nie angetastet: Daten, Sicherungen, Projekte, Datenbanken oder .env-Dateien. Verknüpfungen werden nicht verfolgt, und nichts außerhalb der Pfade dieser Liste wird berührt.',
+    analizandoProgreso: (hechas: number, total: number) =>
+      `Analysierte Kategorien: ${hechas} von ${total}. Jede erscheint unten, sobald sie abgeschlossen ist.`,
   },
   temasUi: {
     modo: 'Wie das Design gewählt wird',
@@ -5595,6 +5645,7 @@ export const deExtra: TextosParciales = {
     vacioTitulo: 'Diese Datenbank hat keine Tabellen',
     vacioTexto:
       'Wenn Sie Tabellen erstellen (zum Beispiel mit den Migrationen Ihres Projekts), erscheinen sie hier.',
+    volverAlDiagrama: 'Zurück zum Diagramm',
   },
   asistentes: {
     soloConfiguracion: 'Konfiguration gefunden; Programm nicht erkannt',

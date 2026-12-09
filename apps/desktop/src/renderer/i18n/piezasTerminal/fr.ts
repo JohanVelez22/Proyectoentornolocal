@@ -80,6 +80,12 @@ export const piezasTerminalFr: TextosPiezasTerminal = {
       'Impossible de rétablir les autorisations du fichier dans WSL : vérifiez-les avec ls -l.',
     usa: (nombres: string) => `Nécessite : ${nombres}`,
     nota: 'WolfCore Dev écrit uniquement un bloc entre les balises « # >>> WolfCore Dev » et laisse le reste intact. Le retirer rend au fichier son état d’origine.',
+    esteEquipoWindows: 'Windows (cet ordinateur)',
+    destinoAyuda:
+      "Choisissez où l'installer : sur ce Windows ou dans une distribution Linux de WSL.",
+    instalarEnWsl: (distro: string) => `Installer dans WSL (${distro})`,
+    instalarWslPrimero: "Installer d'abord WSL",
+    scriptOficial: 'Script officiel',
   },
   piezas: {
     psreadline:

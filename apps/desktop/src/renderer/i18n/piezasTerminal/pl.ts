@@ -78,6 +78,12 @@ export const piezasTerminalPl: TextosPiezasTerminal = {
       'Nie udało się przywrócić uprawnień pliku w WSL: należy je sprawdzić poleceniem ls -l.',
     usa: (nombres: string) => `Wymaga: ${nombres}`,
     nota: 'WolfCore Dev zapisuje tylko blok między znacznikami „# >>> WolfCore Dev”, a reszta pozostaje bez zmian. Usunięcie go przywraca plik do poprzedniego stanu.',
+    esteEquipoWindows: 'Windows (ten komputer)',
+    destinoAyuda:
+      'Wybierz, gdzie ma zostać zainstalowane: w tym systemie Windows lub wewnątrz dystrybucji Linux w WSL.',
+    instalarEnWsl: (distro: string) => `Zainstaluj w WSL (${distro})`,
+    instalarWslPrimero: 'Najpierw zainstaluj WSL',
+    scriptOficial: 'Oficjalny skrypt',
   },
   piezas: {
     psreadline: 'Podpowiedzi z historii podczas pisania, menu pod Tab i wyszukiwanie.',

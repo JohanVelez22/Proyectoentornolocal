@@ -6,11 +6,16 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { registrarIpc, type IpcMainLike, type NucleoIpc } from '../src/main/ipc';
 import UtilidadesTerminal from '../src/renderer/componentes/herramientas/UtilidadesTerminal.vue';
 import PiezasTerminal from '../src/renderer/componentes/herramientas/PiezasTerminal.vue';
+import { solicitudes } from '../src/renderer/composables/solicitudes';
+import { accionSoloWsl, selectorInstalarPieza } from '../src/renderer/utilidades/piezasWsl';
 
 // Personalizar terminal y Utilidades de terminal con la API simulada: nada se instala ni se escribe
 // de verdad y ninguna terminal se abre.
 const montados: { app: App; el: HTMLElement }[] = [];
+let distrosPrueba = ['Ubuntu'];
 afterEach(() => {
+  distrosPrueba = ['Ubuntu'];
+  solicitudes.herramienta = null;
   for (const { app, el } of montados.splice(0)) {
     app.unmount();
     el.remove();
@@ -43,13 +48,18 @@ function estado(destino: string) {
   return {
     sistema: 'windows',
     destino,
-    distros: ['Ubuntu'],
+    distros: distrosPrueba,
     gestores: ['winget', 'psgallery'],
     usuario: destino === 'local' ? null : 'ana',
     piezas: [
       pieza('fzf', 'fzf', 'utilidad'),
       pieza('btop', 'btop', 'utilidad', { instalado: true, version: '1.0.5', probar: true }),
       pieza('terminalIcons', 'Terminal-Icons', 'pwsh', { gestores: ['psgallery'] }),
+      pieza('atuin', 'atuin', 'utilidad', {
+        windows: 'wsl',
+        disponible: destino === 'local' ? 'solo-wsl' : 'si',
+        gestores: destino === 'local' ? [] : ['apt', 'oficial'],
+      }),
       pieza('cmatrix', 'cmatrix', 'efecto', {
         windows: 'wsl',
         disponible: destino === 'local' ? 'solo-wsl' : 'si',
@@ -197,6 +207,63 @@ describe('Utilidades de terminal', () => {
     expect(el.querySelector('[data-pieza="terminalIcons"]')).toBeTruthy();
     expect(el.querySelector('[data-pieza="fzf"]')).toBeNull();
     expect(el.querySelector('[data-integracion="ps-iconos"]')).toBeTruthy();
+  });
+});
+
+describe('piezas que solo funcionan en WSL', () => {
+  it('con distribuciones: «Instalar en WSL (Ubuntu)» cambia el destino y lleva al botón de instalar', async () => {
+    const llevados: string[] = [];
+    HTMLElement.prototype.scrollIntoView = function (this: HTMLElement) {
+      llevados.push(this.getAttribute('data-testid') ?? '');
+    };
+    const { el, herramientas } = await montar(UtilidadesTerminal);
+    expect(el.querySelector(selectorInstalarPieza('atuin'))).toBeNull();
+    const boton = porTestId(el, 'piezas-solo-wsl-instalar-atuin');
+    expect(boton.textContent).toContain('Ubuntu');
+    expect(el.querySelector('[data-testid="piezas-solo-wsl-primero-atuin"]')).toBeNull();
+    boton.click();
+    await esperar();
+    expect(herramientas.terminalPiezasEstado).toHaveBeenLastCalledWith('wsl:Ubuntu');
+    // Ya en la distribución: sin aviso, con su botón de instalar, llevado a la vista y enfocado.
+    expect(el.querySelector('[data-testid="piezas-solo-wsl-instalar-atuin"]')).toBeNull();
+    const instalar = el.querySelector(selectorInstalarPieza('atuin')) as HTMLElement;
+    expect(instalar).toBeTruthy();
+    expect(llevados).toContain(instalar.getAttribute('data-testid'));
+    // El script oficial se ofrece solo para copiar (no se ejecuta nada al elegir el destino).
+    expect(
+      el.querySelector('[data-testid="piezas-instalar-atuin-oficial"]')?.textContent,
+    ).toContain('Script oficial');
+    expect(herramientas.terminalPiezasInstalar).not.toHaveBeenCalled();
+  });
+
+  it('sin ninguna distribución: «Instalar WSL primero» abre Herramientas › WSL', async () => {
+    distrosPrueba = [];
+    const { el, herramientas } = await montar(UtilidadesTerminal);
+    expect(el.querySelector('[data-testid="piezas-solo-wsl-instalar-atuin"]')).toBeNull();
+    porTestId(el, 'piezas-solo-wsl-primero-atuin').click();
+    await esperar();
+    expect(solicitudes.herramienta).toBe('wsl');
+    // No cambia de destino ni instala nada.
+    expect(herramientas.terminalPiezasEstado).toHaveBeenCalledTimes(1);
+    expect(herramientas.terminalPiezasInstalar).not.toHaveBeenCalled();
+  });
+
+  it('la lógica elige la primera distribución o manda a instalar WSL', () => {
+    expect(accionSoloWsl(['Ubuntu', 'Debian'])).toEqual({
+      tipo: 'instalar-en-wsl',
+      distro: 'Ubuntu',
+      destino: 'wsl:Ubuntu',
+    });
+    expect(accionSoloWsl([])).toEqual({ tipo: 'instalar-wsl', herramienta: 'wsl' });
+    expect(accionSoloWsl(['', '  '])).toEqual({ tipo: 'instalar-wsl', herramienta: 'wsl' });
+  });
+
+  it('el destino local se llama «Windows (este equipo)» con su ayuda en Windows', async () => {
+    const { el } = await montar(UtilidadesTerminal);
+    const radios = el.querySelector('[data-testid="piezas-destino"]')!.textContent ?? '';
+    expect(radios).toContain('Windows (este equipo)');
+    expect(radios).not.toMatch(/(^|[^(])Este equipo/);
+    expect(el.textContent).toContain('dentro de una distribución de Linux de WSL');
   });
 });
 

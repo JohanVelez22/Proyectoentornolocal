@@ -5811,6 +5811,45 @@ export const en: Textos = {
       yaPro: 'This computer already has a Pro or higher edition.',
       sinClaves:
         'WolfCore Dev includes no activators or third-party tools and never asks for or stores product keys. It only uses Microsoft’s public generic key to change edition, which is not a licence.',
+      version: 'Version',
+      compilacion: (c: string) => `build ${c}`,
+      soloIdiomaTitulo: 'Windows Home Single Language: switching to Pro often fails',
+      soloIdiomaTexto:
+        'This edition (Home Single Language) ships on many laptops. With the generic Windows Pro key, Windows usually rejects the change with an error, because this edition does not support upgrading with a generic key. Options, none of them required:',
+      soloIdiomaOpciones: [
+        'Try anyway: nothing is damaged if it fails, and on some versions it works.',
+        'Buy a Windows Pro license and enter it in Settings › Activation: Windows upgrades using that license.',
+        'Stay on Home if you do not need Pro features: WSL 2 and Docker Desktop work on Home.',
+      ],
+      proteccionTitulo: 'System Protection',
+      proteccionQue:
+        'System Protection is the Windows feature that keeps copies of the system state (restore points). If the edition change goes wrong, that copy lets you roll back.',
+      proteccionPorque:
+        'Turn it on before changing edition: without it no restore point can be created, and if something fails there is no copy to go back to.',
+      proteccionEstado: 'Status',
+      proteccionActiva: 'On',
+      proteccionApagada: 'Off',
+      proteccionDesconocida: 'Could not be checked',
+      proteccionReleer: 'Check again',
+      proteccionDirectiva:
+        'A policy on this computer (from your organization or administrator) turns it off: it cannot be enabled from the Windows window.',
+      proteccionPasosTitulo: 'How to turn it on',
+      proteccionPasos: [
+        'Press Win + R, type SystemPropertiesProtection and press Enter (or use the button below).',
+        'Under “Protection Settings” choose drive C: (System).',
+        'Click “Configure…”.',
+        'Select “Turn on system protection”.',
+        'Under “Max Usage” leave between 5% and 10% of the disk.',
+        'Click “OK” and close the window. Then click “Check again”.',
+      ],
+      proteccionAbrir: 'Open System Protection',
+      proteccionNoAbrio:
+        'It could not be opened. Press Win + R, type SystemPropertiesProtection and press Enter.',
+      puntoTitulo: 'Restore point',
+      puntoNecesitaProteccion:
+        'Turn on System Protection first (above): with it off no restore point can be created, and no permission is requested.',
+      puntoReciente:
+        'A recent restore point already exists; Windows only creates one every 24 hours. That point lets you roll back, so you can continue.',
     },
     ohMyPosh: {
       politicaRebaja:
@@ -9347,6 +9386,15 @@ export const en: Textos = {
         modoLibre: 'Free practice',
       },
     },
+    exportar: {
+      boton: 'Export',
+      pdf: 'PDF',
+      word: 'Word (.docx)',
+      preparando: 'Preparing the document…',
+      hecho: 'Guide exported',
+      tituloHttp: 'HTTP status codes and methods guide',
+      tituloGit: 'Git and GitHub guide',
+    },
   },
   editorCodigo: {
     intro: (mb: number) =>
@@ -9534,6 +9582,8 @@ export const en: Textos = {
     otraVez: 'Start over',
     protegidas:
       'Never touched: data, backups, projects, databases or .env files. Links are not followed and nothing outside the paths in this list is touched.',
+    analizandoProgreso: (hechas: number, total: number) =>
+      `Categories analysed: ${hechas} of ${total}. Each one appears below as soon as it finishes.`,
   },
   barra: {
     contraerBuscador: 'Collapse the search to a magnifier',
@@ -11459,6 +11509,7 @@ export const en: Textos = {
     vacioTitulo: 'This database has no tables',
     vacioTexto:
       'When you create tables (for example, with your project migrations) they will appear here.',
+    volverAlDiagrama: 'Back to the diagram',
   },
   diagramaBd: {
     boton: 'View diagram',

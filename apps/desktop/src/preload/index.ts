@@ -135,6 +135,9 @@ const api: ApiEntorno = {
   ayuda: {
     exportar: (alcance, formato) => invocar('ayuda.exportar', alcance, formato),
   },
+  guias: {
+    exportar: (guia, markdown, formato) => invocar('guias.exportar', guia, markdown, formato),
+  },
   arranque: {
     resumen: () => invocar('arranque.resumen'),
     autoIniciarServicio: (id, valor) => invocar('arranque.autoIniciarServicio', id, valor),
@@ -802,6 +805,8 @@ const api: ApiEntorno = {
     wslInstalar: (distro, confirmado) => invocar('herramientas.wslInstalar', distro, confirmado),
     wslReiniciar: (confirmado) => invocar('herramientas.wslReiniciar', confirmado),
     wslCancelarReinicio: () => invocar('herramientas.wslCancelarReinicio'),
+    edicionProteccion: () => invocar('herramientas.edicionProteccion'),
+    edicionAbrirProteccion: () => invocar('herramientas.edicionAbrirProteccion'),
     edicionPuntoRestauracion: (confirmado) =>
       invocar('herramientas.edicionPuntoRestauracion', confirmado),
     edicionCambiarAPro: (confirmado, entiende) =>

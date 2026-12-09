@@ -74,6 +74,11 @@ export const piezasTerminalId: TextosPiezasTerminal = {
     modoNoRestaurado: 'Izin file di dalam WSL tidak dapat dikembalikan: periksa dengan ls -l.',
     usa: (nombres: string) => `Memerlukan: ${nombres}`,
     nota: 'WolfCore Dev hanya menulis satu blok di antara penanda “# >>> WolfCore Dev” dan sisanya tetap sama. Menghapusnya mengembalikan file seperti semula.',
+    esteEquipoWindows: 'Windows (komputer ini)',
+    destinoAyuda: 'Pilih lokasi pemasangan: di Windows ini atau di dalam distribusi Linux WSL.',
+    instalarEnWsl: (distro: string) => `Pasang di WSL (${distro})`,
+    instalarWslPrimero: 'Pasang WSL terlebih dahulu',
+    scriptOficial: 'Skrip resmi',
   },
   piezas: {
     psreadline: 'Prediksi dari riwayat saat Anda mengetik, menu Tab, dan pencarian.',

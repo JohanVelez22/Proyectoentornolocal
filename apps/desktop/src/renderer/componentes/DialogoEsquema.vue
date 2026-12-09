@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { Grid, Warning } from '@vicons/ionicons5';
-import { NButton, NInput, NModal, NSkeleton } from 'naive-ui';
+import { ArrowBack, Grid, Warning } from '@vicons/ionicons5';
+import { NButton, NIcon, NInput, NModal, NSkeleton } from 'naive-ui';
 import { computed, ref, watch } from 'vue';
 import type {
   EsquemaBase,
@@ -24,8 +24,11 @@ const props = defineProps<{
   base: string;
   /** Tabla que se muestra al abrir (desde «Ver en Esquema» del diagrama). */
   tablaInicial?: RefTabla | null;
+  /** Se llegó desde el diagrama: se ofrece volver a él con la misma vista. */
+  desdeDiagrama?: boolean;
 }>();
 const mostrar = defineModel<boolean>('show', { required: true });
+const emit = defineEmits<{ volverAlDiagrama: [] }>();
 
 const t = textos.esquemaBd;
 const { ejecutar, ocupado } = useAccion();
@@ -98,6 +101,18 @@ const lista = (c: string[]): string => c.join(', ');
     :bordered="false"
     :style="{ width: '1100px', maxWidth: 'calc(100vw - 32px)' }"
   >
+    <NButton
+      v-if="desdeDiagrama"
+      size="small"
+      class="volver"
+      data-testid="esquema-volver-diagrama"
+      @click="emit('volverAlDiagrama')"
+    >
+      <template #icon
+        ><NIcon><ArrowBack /></NIcon
+      ></template>
+      {{ t.volverAlDiagrama }}
+    </NButton>
     <p class="intro">{{ t.descripcion }}</p>
 
     <div v-if="ocupado('esquema')" aria-busy="true" :aria-label="t.cargando">
@@ -249,6 +264,9 @@ const lista = (c: string[]): string => c.join(', ');
 </template>
 
 <style scoped>
+.volver {
+  margin-bottom: var(--wc-esp-3);
+}
 .intro {
   margin: 0 0 12px;
   font-size: 13px;

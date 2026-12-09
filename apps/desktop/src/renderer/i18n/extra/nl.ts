@@ -2439,6 +2439,45 @@ export const nlExtra: TextosParciales = {
       yaPro: 'Deze computer heeft al een Pro-editie of hoger.',
       sinClaves:
         'WolfCore Dev bevat geen activators of tools van derden en vraagt nooit om productsleutels en slaat ze niet op. Het gebruikt alleen de openbare generieke sleutel van Microsoft om van editie te wisselen, wat geen licentie is.',
+      version: 'Versie',
+      compilacion: (c: string) => `build ${c}`,
+      soloIdiomaTitulo: 'Windows Home Single Language: overstappen naar Pro mislukt vaak',
+      soloIdiomaTexto:
+        'Deze editie (Home Single Language) wordt standaard geleverd op veel laptops. Met de generieke Windows Pro-sleutel weigert Windows de wijziging meestal met een foutmelding, omdat deze editie geen upgrade met een generieke sleutel ondersteunt. Opties, geen enkele is verplicht:',
+      soloIdiomaOpciones: [
+        'Toch proberen: er gaat niets kapot als het mislukt, en bij sommige versies werkt het.',
+        'Een Windows Pro-licentie kopen en invoeren bij Instellingen › Activering: Windows voert de upgrade uit met die licentie.',
+        'Bij Home blijven als u de functies van Pro niet nodig hebt: WSL 2 en Docker Desktop werken op Home.',
+      ],
+      proteccionTitulo: 'Systeembeveiliging',
+      proteccionQue:
+        'Systeembeveiliging is de Windows-functie die kopieën van de systeemstatus (herstelpunten) bewaart. Als de editiewijziging misgaat, kunt u met die kopie terugkeren.',
+      proteccionPorque:
+        'Schakel deze in voordat u van editie wisselt: zonder systeembeveiliging kan er geen herstelpunt worden gemaakt en is er, als er iets misgaat, geen kopie om naar terug te keren.',
+      proteccionEstado: 'Status',
+      proteccionActiva: 'Ingeschakeld',
+      proteccionApagada: 'Uitgeschakeld',
+      proteccionDesconocida: 'Kon niet worden gecontroleerd',
+      proteccionReleer: 'Opnieuw controleren',
+      proteccionDirectiva:
+        'Een beleid op deze computer (van uw organisatie of beheerder) heeft de functie uitgeschakeld: deze kan niet vanuit het Windows-venster worden ingeschakeld.',
+      proteccionPasosTitulo: 'Hoe schakelt u deze in',
+      proteccionPasos: [
+        'Druk op Win + R, typ SystemPropertiesProtection en druk op Enter (of gebruik de knop hieronder).',
+        'Kies onder “Beveiligingsinstellingen” station C: (Systeem).',
+        'Klik op “Configureren…”.',
+        'Selecteer “Systeembeveiliging inschakelen”.',
+        'Laat onder “Maximaal gebruik” tussen 5% en 10% van de schijf staan.',
+        'Klik op “OK” en sluit het venster. Klik daarna op “Opnieuw controleren”.',
+      ],
+      proteccionAbrir: 'Systeembeveiliging openen',
+      proteccionNoAbrio:
+        'Kon niet worden geopend. Druk op Win + R, typ SystemPropertiesProtection en druk op Enter.',
+      puntoTitulo: 'Herstelpunt',
+      puntoNecesitaProteccion:
+        'Schakel eerst Systeembeveiliging in (hierboven): als deze is uitgeschakeld, kan er geen herstelpunt worden gemaakt en wordt er geen toestemming gevraagd.',
+      puntoReciente:
+        'Er bestaat al een recent herstelpunt; Windows maakt er slechts één per 24 uur. Met dat punt kunt u terugkeren, u kunt doorgaan.',
     },
     ohMyPosh: {
       politicaRebaja:
@@ -4756,6 +4795,15 @@ export const nlExtra: TextosParciales = {
         modoLibre: 'Vrij oefenen',
       },
     },
+    exportar: {
+      boton: 'Exporteren',
+      pdf: 'PDF',
+      word: 'Word (.docx)',
+      preparando: 'Document voorbereiden…',
+      hecho: 'Handleiding geëxporteerd',
+      tituloHttp: 'Gids voor HTTP-statuscodes en -methoden',
+      tituloGit: 'Gids voor Git en GitHub',
+    },
   },
   editorCodigo: {
     intro: (mb) =>
@@ -4951,6 +4999,8 @@ export const nlExtra: TextosParciales = {
     otraVez: 'Opnieuw beginnen',
     protegidas:
       'Nooit aangeraakt: gegevens, back-ups, projecten, databases of .env-bestanden. Koppelingen worden niet gevolgd en er wordt niets buiten de paden in deze lijst aangeraakt.',
+    analizandoProgreso: (hechas: number, total: number) =>
+      `Geanalyseerde categorieën: ${hechas} van ${total}. Elke categorie verschijnt hieronder zodra deze klaar is.`,
   },
   temasUi: {
     modo: 'Hoe het thema wordt gekozen',
@@ -5521,6 +5571,7 @@ export const nlExtra: TextosParciales = {
     vacioTitulo: 'Deze database heeft geen tabellen',
     vacioTexto:
       'Wanneer u tabellen aanmaakt (bijvoorbeeld met de migraties van uw project), verschijnen ze hier.',
+    volverAlDiagrama: 'Terug naar het diagram',
   },
   asistentes: {
     soloConfiguracion: 'Configuratie gevonden; programma niet gedetecteerd',

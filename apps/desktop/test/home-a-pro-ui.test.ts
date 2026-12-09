@@ -173,3 +173,38 @@ describe('G3s revisión: puntos de confirmación y comandos', () => {
     }
   });
 });
+
+describe('Home a Pro: versión y Protección del sistema (interfaz)', () => {
+  it('lee la protección sin administrador al abrir y nunca crea el punto sola', () => {
+    expect(VUE).toMatch(/edicionProteccion\(\)/);
+    expect(VUE).toMatch(/edicionAbrirProteccion\(\)/);
+    expect(VUE.match(/edicionAbrirProteccion\(/g)).toHaveLength(1);
+    // El botón «Abrir» solo llama al abrir por el clic; no hay argumentos desde la ventana.
+    expect(VUE).toMatch(/data-testid="edw-prot-abrir"[\s\S]*?@click="abrirProteccion"/);
+    expect(VUE).toMatch(/data-testid="edw-prot-releer"[\s\S]*?@click="leerProteccion"/);
+  });
+
+  it('con la protección apagada no se puede pedir el punto (no hay UAC)', () => {
+    expect(VUE).toMatch(/:disabled="protegidoApagado"/);
+    expect(VUE).toMatch(/proteccion\.value\?\.estado === 'apagada'/);
+  });
+
+  it('avisa de Home Single Language y muestra la línea de versión', () => {
+    expect(VUE).toMatch(/data-testid="edw-solo-idioma"/);
+    expect(VUE).toMatch(/data-testid="edw-version"/);
+  });
+
+  it('los textos nuevos existen con los mismos pasos en todos los idiomas', () => {
+    const base = diccionarios.es.herramientas.edicionWindows;
+    expect(base.proteccionPasos).toHaveLength(6);
+    expect(base.proteccionPasos.join(' ')).toContain('SystemPropertiesProtection');
+    expect(base.proteccionPasos.join(' ')).toMatch(/Activar protección del sistema/);
+    for (const [idioma, d] of Object.entries(diccionarios)) {
+      const t = d.herramientas.edicionWindows;
+      expect(t.proteccionPasos, idioma).toHaveLength(6);
+      expect(t.soloIdiomaOpciones, idioma).toHaveLength(3);
+      expect(t.compilacion('26300.9974'), idioma).toContain('26300.9974');
+      expect(t.puntoReciente.length, idioma).toBeGreaterThan(10);
+    }
+  });
+});

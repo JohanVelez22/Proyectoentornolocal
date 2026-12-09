@@ -2413,6 +2413,45 @@ export const itExtra: TextosParciales = {
       yaPro: 'Questo computer ha già un’edizione Pro o superiore.',
       sinClaves:
         'WolfCore Dev non include attivatori né strumenti di terzi e non chiede né salva mai chiavi del prodotto. Usa solo la chiave generica pubblica di Microsoft per cambiare edizione, che non è una licenza.',
+      version: 'Versione',
+      compilacion: (c: string) => `build ${c}`,
+      soloIdiomaTitulo: 'Windows Home Single Language: il passaggio a Pro spesso non riesce',
+      soloIdiomaTexto:
+        "Questa edizione (Home Single Language) è preinstallata su molti portatili. Con la chiave generica di Windows Pro, Windows di solito rifiuta la modifica con un errore, perché questa edizione non supporta l'aggiornamento tramite chiave generica. Opzioni, nessuna obbligatoria:",
+      soloIdiomaOpciones: [
+        'Provare comunque: se non riesce non si danneggia nulla e in alcune versioni funziona.',
+        "Acquistare una licenza di Windows Pro e inserirla in Impostazioni › Attivazione: Windows esegue l'aggiornamento con quella licenza.",
+        'Restare su Home se non servono le funzioni di Pro: WSL 2 e Docker Desktop funzionano su Home.',
+      ],
+      proteccionTitulo: 'Protezione del sistema',
+      proteccionQue:
+        'La Protezione del sistema è la funzione di Windows che conserva copie dello stato del sistema (punti di ripristino). Se il cambio di edizione va male, questa copia consente di tornare indietro.',
+      proteccionPorque:
+        'È importante attivarla prima di cambiare edizione: senza di essa non è possibile creare il punto di ripristino e, se qualcosa va storto, non ci sarà alcuna copia a cui tornare.',
+      proteccionEstado: 'Stato',
+      proteccionActiva: 'Attivata',
+      proteccionApagada: 'Disattivata',
+      proteccionDesconocida: 'Impossibile verificare',
+      proteccionReleer: 'Verifica di nuovo',
+      proteccionDirectiva:
+        "Un criterio di questo computer (della sua organizzazione o dell'amministratore) la tiene disattivata: non è possibile attivarla dalla finestra di Windows.",
+      proteccionPasosTitulo: 'Come attivarla',
+      proteccionPasos: [
+        'Prema Win + R, digiti SystemPropertiesProtection e prema Invio (oppure usi il pulsante qui sotto).',
+        "In «Impostazioni di protezione» scelga l'unità C: (Sistema).",
+        'Faccia clic su «Configura…».',
+        'Selezioni «Attiva protezione sistema».',
+        'In «Utilizzo massimo» lasci tra il 5% e il 10% del disco.',
+        'Faccia clic su «OK» e chiuda la finestra. Poi faccia clic su «Verifica di nuovo».',
+      ],
+      proteccionAbrir: 'Apri Protezione del sistema',
+      proteccionNoAbrio:
+        'Impossibile aprirla. Prema Win + R, digiti SystemPropertiesProtection e prema Invio.',
+      puntoTitulo: 'Punto di ripristino',
+      puntoNecesitaProteccion:
+        'Attivi prima la Protezione del sistema (sopra): se è disattivata non è possibile creare il punto e non viene richiesto alcun permesso.',
+      puntoReciente:
+        'Esiste già un punto recente; Windows ne crea solo uno ogni 24 ore. Quel punto consente di tornare indietro, può continuare.',
     },
     ohMyPosh: {
       politicaRebaja:
@@ -4724,6 +4763,15 @@ export const itExtra: TextosParciales = {
         modoLibre: 'Pratica libera',
       },
     },
+    exportar: {
+      boton: 'Esporta',
+      pdf: 'PDF',
+      word: 'Word (.docx)',
+      preparando: 'Preparazione del documento…',
+      hecho: 'Guida esportata',
+      tituloHttp: 'Guida ai codici di stato e ai metodi HTTP',
+      tituloGit: 'Guida a Git e GitHub',
+    },
   },
   editorCodigo: {
     intro: (mb) =>
@@ -4914,6 +4962,8 @@ export const itExtra: TextosParciales = {
     otraVez: 'Ricomincia',
     protegidas:
       'Mai toccati: dati, backup, progetti, database o file .env. I collegamenti non vengono seguiti e non viene toccato nulla al di fuori dei percorsi di questo elenco.',
+    analizandoProgreso: (hechas: number, total: number) =>
+      `Categorie analizzate: ${hechas} di ${total}. Ognuna compare qui sotto non appena termina.`,
   },
   temasUi: {
     modo: 'Come si sceglie il tema',
@@ -5481,6 +5531,7 @@ export const itExtra: TextosParciales = {
     vacioTitulo: 'Questo database non ha tabelle',
     vacioTexto:
       'Quando creerà delle tabelle (ad esempio con le migrazioni del suo progetto) compariranno qui.',
+    volverAlDiagrama: 'Torna al diagramma',
   },
   asistentes: {
     soloConfiguracion: 'Configurazione trovata; programma non rilevato',

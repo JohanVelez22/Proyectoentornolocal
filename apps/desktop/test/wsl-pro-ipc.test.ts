@@ -18,6 +18,8 @@ function montar() {
     wslCancelarReinicio: vi.fn(async () => ({ cancelado: true })),
     edicionPuntoRestauracion: vi.fn(async () => ({ estado: 'creado' })),
     edicionCambiarAPro: vi.fn(async () => ({})),
+    edicionProteccion: vi.fn(async () => ({ estado: 'apagada', porDirectiva: false })),
+    edicionAbrirProteccion: vi.fn(async () => ({ abierta: true })),
   };
   registrarIpc(
     nucleo as unknown as NucleoIpc,
@@ -39,6 +41,8 @@ const CANALES = [
   'wslCancelarReinicio',
   'edicionPuntoRestauracion',
   'edicionCambiarAPro',
+  'edicionProteccion',
+  'edicionAbrirProteccion',
 ];
 
 describe('canales de la guía de WSL y de Home a Pro', () => {
@@ -85,6 +89,14 @@ describe('canales de la guía de WSL y de Home a Pro', () => {
     expect((await llamar('edicionPuntoRestauracion', true)).ok).toBe(true);
     expect((await llamar('edicionCambiarAPro', true, true)).ok).toBe(true);
     expect(nucleo.edicionCambiarAPro).toHaveBeenCalledWith(true, true);
+  });
+
+  it('leer y abrir la Protección del sistema no aceptan ningún argumento de la ventana', async () => {
+    const { nucleo, llamar } = montar();
+    await llamar('edicionProteccion', 'x');
+    await llamar('edicionAbrirProteccion', 'C:\\Windows\\System32\\cmd.exe', ['/c', 'calc']);
+    expect(nucleo.edicionProteccion).toHaveBeenCalledWith();
+    expect(nucleo.edicionAbrirProteccion).toHaveBeenCalledWith();
   });
 
   it('los de solo lectura no reciben argumentos', async () => {

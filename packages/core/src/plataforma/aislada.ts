@@ -20,6 +20,7 @@ export const BLOQUEOS_AISLADO = [
   'abrirCaracteristicasWindows',
   'cambiarEdicionAPro',
   'crearPuntoRestauracion',
+  'abrirProteccionSistema',
   'programarReinicio',
   'cancelarReinicio',
   'saludDiscosAdmin',
@@ -70,6 +71,11 @@ export function aislarPlataforma<T extends object>(
     },
     cambiarEdicionAPro: negadoPasos('cambiarEdicionAPro'),
     crearPuntoRestauracion: negado('crearPuntoRestauracion'),
+    // Abriría una ventana real de Windows: con datos de prueba nunca.
+    abrirProteccionSistema: async (): Promise<boolean> => {
+      avisar('abrirProteccionSistema');
+      return false;
+    },
     programarReinicio: negado('programarReinicio'),
     cancelarReinicio: negado('cancelarReinicio'),
     // Elevaría un UAC real: con datos de prueba nunca se pide.

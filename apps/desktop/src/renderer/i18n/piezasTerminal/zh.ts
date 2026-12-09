@@ -70,6 +70,11 @@ export const piezasTerminalZh: TextosPiezasTerminal = {
     modoNoRestaurado: '无法恢复 WSL 中该文件的权限：请使用 ls -l 检查。',
     usa: (nombres: string) => `需要：${nombres}`,
     nota: 'WolfCore Dev 只会在“# >>> WolfCore Dev”标记之间写入一个代码块，其余内容保持不变。移除后文件将恢复原样。',
+    esteEquipoWindows: 'Windows（此计算机）',
+    destinoAyuda: '请选择安装位置：此 Windows 上，或 WSL 的某个 Linux 发行版内。',
+    instalarEnWsl: (distro: string) => `安装到 WSL（${distro}）`,
+    instalarWslPrimero: '请先安装 WSL',
+    scriptOficial: '官方脚本',
   },
   piezas: {
     psreadline: '输入时根据历史记录给出预测，提供 Tab 菜单和搜索。',

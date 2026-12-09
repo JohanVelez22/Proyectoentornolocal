@@ -23,6 +23,7 @@ import {
   posicionesEnWorker,
 } from '../utilidades/diagramaLayout';
 import { svgDiagrama } from '../utilidades/diagramaSvg';
+import { aplicarPosiciones, recordarVista, type VistaDiagrama } from '../utilidades/vistaDiagrama';
 import BotonIcono from './BotonIcono.vue';
 import Desplegable from './Desplegable.vue';
 import EstadoVacio from './EstadoVacio.vue';
@@ -45,6 +46,8 @@ const props = defineProps<{
   motor: MotorSql;
   objetivo: ObjetivoSqlIpc;
   base: string;
+  /** Al abrir, restaura el diagrama que se dejó para ver una tabla en el esquema (sin recargar). */
+  reanudar?: boolean;
 }>();
 const mostrar = defineModel<boolean>('show', { required: true });
 const emit = defineEmits<{ verEnEsquema: [r: RefTabla] }>();
@@ -54,12 +57,29 @@ const d = textos.diagramaBd;
 const { ejecutar, ocupado } = useAccion();
 const message = useMessage();
 const ID_FLUJO = 'diagrama-bd';
-const { fitView, zoomIn, zoomOut, getNodes, onNodesInitialized } = useVueFlow({ id: ID_FLUJO });
+const { fitView, zoomIn, zoomOut, getNodes, onNodesInitialized, viewport, setViewport } =
+  useVueFlow({ id: ID_FLUJO });
+/** Vista guardada al pasar al esquema y aún no devuelta al lienzo. */
+let vistaPendiente: VistaDiagrama | null = null;
+let vistaGuardada: VistaDiagrama | null = null;
+
+/** Devuelve el zoom y el desplazamiento guardados (una sola vez). */
+function devolverViewport(): void {
+  const v = vistaPendiente;
+  if (!v) return;
+  vistaPendiente = null;
+  void setViewport(v.viewport);
+}
 /** Ajustar la vista cuando las tablas nuevas ya tienen su tamaño medido (antes no hay con qué). */
 let ajustarAlMedir = false;
 /** Tabla que se eligió con el buscador y aún no estaba dibujada: se elige al medirse. */
 let elegirAlMedir: string | null = null;
 onNodesInitialized(() => {
+  if (vistaPendiente) {
+    ajustarAlMedir = false;
+    devolverViewport();
+    return;
+  }
   if (!ajustarAlMedir) return;
   ajustarAlMedir = false;
   const pendiente = elegirAlMedir;
@@ -204,8 +224,26 @@ async function rearmar(foco: string | null, elegirTras: string | null = null): P
   }
 }
 
+/** Vuelve del esquema: mismas tablas, misma tabla elegida, mismo zoom y desplazamiento. */
+function reanudarDiagrama(v: VistaDiagrama): void {
+  nodos.value = aplicarPosiciones(nodos.value, v.posiciones);
+  elegida.value = v.elegida;
+  ajustarAlMedir = false;
+  vistaPendiente = v;
+  // Si el lienzo ya midió sus tablas no habrá otro aviso: se aplica en cuanto se dibuja.
+  void nextTick(() => setTimeout(devolverViewport, 120));
+}
+
 watch(mostrar, (v) => {
+  if (v && props.reanudar && vistaGuardada && esquema.value && diagrama.value) {
+    const guardada = vistaGuardada;
+    vistaGuardada = null;
+    reanudarDiagrama(guardada);
+    return;
+  }
   if (v) {
+    vistaGuardada = null;
+    vistaPendiente = null;
     esquema.value = null;
     diagrama.value = null;
     nodos.value = [];
@@ -260,6 +298,7 @@ const existe = (r: RefTabla): boolean =>
   );
 
 function verEnEsquema(r: RefTabla): void {
+  vistaGuardada = recordarVista(elegida.value, viewport.value, posicionesActuales());
   emit('verEnEsquema', r);
 }
 

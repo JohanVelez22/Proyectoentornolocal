@@ -182,6 +182,7 @@ import type {
   EstadoFuentesNerd,
   EstadoPolitica,
   EdicionWindows,
+  ProteccionSistema,
   ResultadoWsl,
   EstadoWslGuiado,
   ResultadoInstalacionWsl,
@@ -1347,6 +1348,18 @@ export interface ApiEntorno {
      */
     exportar(
       alcance: { tipo: 'completo' } | { tipo: 'capitulo'; id: string },
+      formato: 'pdf' | 'docx',
+    ): Promise<{ ruta: string } | null>;
+  };
+  /** Guías de Herramientas (HTTP, túneles, Git): exportar a PDF o Word. */
+  guias: {
+    /**
+     * Exporta una guía con «Guardar como» (null si se cancela). La ventana manda el contenido ya
+     * compuesto como Markdown; el destino lo elige el proceso principal, nunca la ventana.
+     */
+    exportar(
+      guia: 'http' | 'tuneles' | 'git',
+      markdown: string,
       formato: 'pdf' | 'docx',
     ): Promise<{ ruta: string } | null>;
   };
@@ -2726,6 +2739,10 @@ export interface ApiEntorno {
     wslReiniciar(confirmado: true): Promise<{ programado: true }>;
     /** Cancela el reinicio programado (`shutdown /a`). */
     wslCancelarReinicio(): Promise<{ cancelado: true }>;
+    /** Protección del sistema (solo lectura, sin administrador): se muestra antes de pedir un UAC. */
+    edicionProteccion(): Promise<ProteccionSistema>;
+    /** Abre «Protección del sistema» de Windows (por ruta absoluta, sin argumentos ni elevar). */
+    edicionAbrirProteccion(): Promise<{ abierta: boolean }>;
     /** Punto de restauración (elevado) antes de cambiar la edición; `confirmado` solo `true`. */
     edicionPuntoRestauracion(confirmado: true): Promise<{ estado: EstadoPuntoRestauracion }>;
     /**
@@ -3925,6 +3942,7 @@ export const RUTAS_IPC = [
   'workspaces.iniciar',
   'workspaces.detener',
   'ayuda.exportar',
+  'guias.exportar',
   'arranque.resumen',
   'arranque.autoIniciarServicio',
   'arranque.autoIniciarProceso',
@@ -4305,6 +4323,8 @@ export const RUTAS_IPC = [
   'herramientas.wslInstalar',
   'herramientas.wslReiniciar',
   'herramientas.wslCancelarReinicio',
+  'herramientas.edicionProteccion',
+  'herramientas.edicionAbrirProteccion',
   'herramientas.edicionPuntoRestauracion',
   'herramientas.edicionCambiarAPro',
   'herramientas.ohMyPoshEstado',
@@ -4728,6 +4748,7 @@ export const EVENTOS_IPC = [
   'busqueda:fin',
   'disco:progreso',
   'limpieza:progreso',
+  'limpieza:analisis',
   'descomprimir:progreso',
   'voz:progreso',
   'red:escaneo',

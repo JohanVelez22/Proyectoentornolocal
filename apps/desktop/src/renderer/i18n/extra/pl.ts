@@ -2403,6 +2403,45 @@ export const plExtra: TextosParciales = {
       yaPro: 'Ten komputer ma już edycję Pro lub wyższą.',
       sinClaves:
         'WolfCore Dev nie zawiera aktywatorów ani narzędzi stron trzecich i nigdy nie prosi o klucze produktu ani ich nie zapisuje. Używa wyłącznie publicznego klucza ogólnego firmy Microsoft do zmiany wersji, który nie jest licencją.',
+      version: 'Wersja',
+      compilacion: (c: string) => `kompilacja ${c}`,
+      soloIdiomaTitulo: 'Windows Home Single Language: przejście na Pro często się nie udaje',
+      soloIdiomaTexto:
+        'Ta edycja (Home Single Language) jest fabrycznie zainstalowana w wielu laptopach. Przy użyciu ogólnego klucza Windows Pro system Windows zwykle odrzuca zmianę z błędem, ponieważ ta edycja nie obsługuje uaktualnienia za pomocą ogólnego klucza. Opcje, z których żadna nie jest obowiązkowa:',
+      soloIdiomaOpciones: [
+        'Spróbować mimo to: w razie niepowodzenia nic się nie uszkodzi, a w niektórych wersjach to działa.',
+        'Kupić licencję Windows Pro i wprowadzić ją w Ustawienia › Aktywacja: Windows wykona uaktualnienie z użyciem tej licencji.',
+        'Pozostać przy Home, jeśli nie potrzebuje Pan/Pani funkcji Pro: WSL 2 i Docker Desktop działają w Home.',
+      ],
+      proteccionTitulo: 'Ochrona systemu',
+      proteccionQue:
+        'Ochrona systemu to funkcja systemu Windows, która zapisuje kopie stanu systemu (punkty przywracania). Jeśli zmiana edycji się nie powiedzie, ta kopia pozwala wrócić do poprzedniego stanu.',
+      proteccionPorque:
+        'Warto włączyć ją przed zmianą edycji: bez niej nie można utworzyć punktu przywracania, a w razie problemów nie będzie kopii, do której można wrócić.',
+      proteccionEstado: 'Stan',
+      proteccionActiva: 'Włączona',
+      proteccionApagada: 'Wyłączona',
+      proteccionDesconocida: 'Nie udało się sprawdzić',
+      proteccionReleer: 'Sprawdź ponownie',
+      proteccionDirectiva:
+        'Zasady na tym komputerze (organizacji lub administratora) mają ją wyłączoną: nie można jej włączyć z poziomu okna systemu Windows.',
+      proteccionPasosTitulo: 'Jak ją włączyć',
+      proteccionPasos: [
+        'Naciśnij Win + R, wpisz SystemPropertiesProtection i naciśnij Enter (lub użyj przycisku poniżej).',
+        'W obszarze „Ustawienia ochrony” wybierz dysk C: (System).',
+        'Kliknij „Konfiguruj…”.',
+        'Zaznacz „Włącz ochronę systemu”.',
+        'W obszarze „Maksymalne użycie” pozostaw od 5% do 10% dysku.',
+        'Kliknij „OK” i zamknij okno. Następnie kliknij „Sprawdź ponownie”.',
+      ],
+      proteccionAbrir: 'Otwórz Ochronę systemu',
+      proteccionNoAbrio:
+        'Nie udało się otworzyć. Naciśnij Win + R, wpisz SystemPropertiesProtection i naciśnij Enter.',
+      puntoTitulo: 'Punkt przywracania',
+      puntoNecesitaProteccion:
+        'Najpierw włącz Ochronę systemu (powyżej): gdy jest wyłączona, nie można utworzyć punktu i nie jest wyświetlane żadne żądanie uprawnień.',
+      puntoReciente:
+        'Niedawny punkt przywracania już istnieje; system Windows tworzy tylko jeden na 24 godziny. Ten punkt pozwala wrócić do poprzedniego stanu, można kontynuować.',
     },
     ohMyPosh: {
       politicaRebaja:
@@ -4713,6 +4752,15 @@ export const plExtra: TextosParciales = {
         modoLibre: 'Swobodna praktyka',
       },
     },
+    exportar: {
+      boton: 'Eksportuj',
+      pdf: 'PDF',
+      word: 'Word (.docx)',
+      preparando: 'Przygotowywanie dokumentu…',
+      hecho: 'Przewodnik wyeksportowany',
+      tituloHttp: 'Przewodnik po kodach i metodach HTTP',
+      tituloGit: 'Przewodnik po Git i GitHub',
+    },
   },
   editorCodigo: {
     intro: (mb: number) =>
@@ -4906,6 +4954,8 @@ export const plExtra: TextosParciales = {
     otraVez: 'Zacznij od nowa',
     protegidas:
       'Nigdy nie są ruszane: dane, kopie zapasowe, projekty, bazy danych ani pliki .env. Dowiązania nie są śledzone i nic poza ścieżkami z tej listy nie jest ruszane.',
+    analizandoProgreso: (hechas: number, total: number) =>
+      `Przeanalizowane kategorie: ${hechas} z ${total}. Każda pojawia się poniżej zaraz po zakończeniu.`,
   },
   temasUi: {
     modo: 'Sposób wyboru motywu',
@@ -5471,6 +5521,7 @@ export const plExtra: TextosParciales = {
     unico: 'unikalny',
     vacioTitulo: 'Ta baza danych nie ma tabel',
     vacioTexto: 'Po utworzeniu tabel (na przykład migracjami swojego projektu), pojawią się tutaj.',
+    volverAlDiagrama: 'Wróć do diagramu',
   },
   sitios: {
     tipos: {

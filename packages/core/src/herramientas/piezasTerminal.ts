@@ -439,7 +439,9 @@ export const PIEZAS: Record<IdPieza, PiezaTerminal> = {
     linux: true,
     macos: true,
     ejecutables: ['atuin'],
-    paquetes: { brew: 'atuin', pacman: 'atuin' },
+    // apt: Debian 13 y Ubuntu 25.04 en adelante; dnf: Fedora; en el resto, el script oficial (solo
+    // se muestra para copiar: la app nunca lo ejecuta).
+    paquetes: { brew: 'atuin', apt: 'atuin', dnf: 'atuin', pacman: 'atuin', oficial: 'atuin' },
     web: 'https://github.com/atuinsh/atuin',
   }),
   pipes: p({
@@ -545,6 +547,16 @@ export interface ComandoPieza {
 export const COMANDO_OFICIAL_OHMYZSH =
   'sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)"';
 
+/** Script OFICIAL de atuin (de su documentación): solo se muestra para copiar, nunca se ejecuta. */
+export const COMANDO_OFICIAL_ATUIN =
+  "curl --proto '=https' --tlsv1.2 -LsSf https://setup.atuin.sh | sh";
+
+/** Comando oficial de las piezas que lo tienen (el de Oh My Zsh es el de respaldo). */
+const COMANDOS_OFICIALES: Partial<Record<IdPieza, string>> = {
+  ohmyzsh: COMANDO_OFICIAL_OHMYZSH,
+  atuin: COMANDO_OFICIAL_ATUIN,
+};
+
 /** Argumentos de winget: id exacto, origen oficial, alcance de usuario y sin preguntas. */
 export const argsWinget = (id: string): string[] => [
   'install',
@@ -583,7 +595,12 @@ export function comandoPieza(id: IdPieza, gestor: Gestor): ComandoPieza | null {
     case 'pacman':
       return linea(['sudo', 'pacman', '-S', '--needed', paquete], true);
     case 'oficial':
-      return { gestor, argv: [], texto: COMANDO_OFICIAL_OHMYZSH, sudo: false };
+      return {
+        gestor,
+        argv: [],
+        texto: COMANDOS_OFICIALES[id] ?? COMANDO_OFICIAL_OHMYZSH,
+        sudo: false,
+      };
   }
 }
 

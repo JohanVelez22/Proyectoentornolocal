@@ -16,6 +16,7 @@ import {
   cuerpoIntegracion,
 } from '../src/herramientas/integracionesTerminal';
 import {
+  COMANDO_OFICIAL_ATUIN,
   COMANDO_OFICIAL_OHMYZSH,
   GESTORES,
   IDS_PIEZA,
@@ -221,6 +222,23 @@ describe('catálogo y comandos por gestor', () => {
       "Install-Module -Name 'Terminal-Icons' -Scope 'CurrentUser' -Repository 'PSGallery' -Force",
     );
     expect(() => comandoInstalarModulo("x'; rm", [], {}, null)).toThrow();
+  });
+
+  it('atuin: apt y dnf oficiales y su script oficial solo para copiar (nunca se ejecuta)', () => {
+    expect(comandoPieza('atuin', 'apt')).toMatchObject({
+      texto: 'sudo apt-get install atuin',
+      sudo: true,
+    });
+    expect(comandoPieza('atuin', 'dnf')).toMatchObject({ texto: 'sudo dnf install atuin' });
+    expect(comandoPieza('atuin', 'pacman')!.texto).toContain('atuin');
+    const oficial = comandoPieza('atuin', 'oficial')!;
+    expect(oficial.texto).toBe(COMANDO_OFICIAL_ATUIN);
+    expect(oficial.texto).toContain('https://setup.atuin.sh');
+    expect(oficial.argv).toEqual([]);
+    expect(oficial.sudo).toBe(false);
+    // Oh My Zsh conserva el suyo.
+    expect(comandoPieza('ohmyzsh', 'oficial')!.texto).toBe(COMANDO_OFICIAL_OHMYZSH);
+    expect(gestoresDe('atuin')).toEqual(['brew', 'apt', 'dnf', 'pacman', 'oficial']);
   });
 
   it('Oh My Zsh: solo el comando oficial para copiar; sin gestor no hay comando', () => {

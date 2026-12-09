@@ -29,6 +29,8 @@ const CONVERTIDOS: Record<string, [string, string][]> = {
  * ser un `AvisoPlegable`.
  */
 const SE_QUEDAN_A_LA_VISTA: Record<string, string> = {
+  'componentes/herramientas/EdicionWindows.vue|t.soloIdiomaTexto':
+    'advertencia previa: Home Single Language no admite el cambio de edición y debe verse antes de intentarlo',
   'componentes/herramientas/MiRed.vue|t.carpetas.confirmar.uac': 'confirmación (UAC)',
   'componentes/herramientas/MiRed.vue|t.equipos.confirmar.limites': 'confirmación',
   'componentes/herramientas/MiRed.vue|t.velocidad.nota':

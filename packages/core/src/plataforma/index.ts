@@ -157,6 +157,8 @@ const CAPACIDADES: readonly (keyof CapacidadesPlataforma)[] = [
   'instalarWsl',
   'cambiarEdicionAPro',
   'crearPuntoRestauracion',
+  'proteccionSistema',
+  'abrirProteccionSistema',
   'programarReinicio',
   'cancelarReinicio',
   'esAdministrador',

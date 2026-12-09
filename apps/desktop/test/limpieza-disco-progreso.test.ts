@@ -4,7 +4,11 @@ import { createApp, h, nextTick, type App } from 'vue';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import LimpiezaDisco from '../src/renderer/componentes/herramientas/LimpiezaDisco.vue';
 import { diccionarios } from '../src/renderer/i18n';
-import { porcentajeLimpieza, totalDeMarcadas } from '../src/renderer/utilidades/progresoLimpieza';
+import {
+  porcentajeAnalisis,
+  porcentajeLimpieza,
+  totalDeMarcadas,
+} from '../src/renderer/utilidades/progresoLimpieza';
 
 const montados: { app: App; el: HTMLElement }[] = [];
 afterEach(() => {
@@ -131,5 +135,68 @@ describe('Limpieza de disco: barra de progreso con porcentaje', () => {
       expect(t.progresoArchivos(3, 9), id).toMatch(/3.*9|9.*3/);
       expect(t.progresoBytes('1 KB', '2 KB'), id).toContain('1 KB');
     }
+  });
+});
+
+describe('Limpieza de disco: el análisis muestra cada categoría según termina', () => {
+  it('las categorías llegan por limpieza:analisis con su tamaño y la barra cuenta las terminadas', async () => {
+    let emitir: (p: unknown) => void = () => undefined;
+    let terminar: (v: unknown) => void = () => undefined;
+    (window as unknown as { entorno: unknown }).entorno = {
+      limpiezaDisco: {
+        analizar: vi.fn(() => new Promise((r) => (terminar = r))),
+        limpiar: vi.fn(),
+        cancelar: vi.fn(),
+      },
+      on: (nombre: string, f: (p: unknown) => void) => {
+        if (nombre === 'limpieza:analisis') emitir = f;
+        return () => undefined;
+      },
+    };
+    const el = document.createElement('div');
+    document.body.appendChild(el);
+    const app = createApp({
+      render: () =>
+        h(NNotificationProvider, null, () =>
+          h(NMessageProvider, null, () => h(NDialogProvider, null, () => h(LimpiezaDisco))),
+        ),
+    });
+    app.mount(el);
+    montados.push({ app, el });
+    await nextTick();
+    const analisis = (): Element | null => el.querySelector('[data-testid="limpieza-analisis"]');
+    const parciales = (): Element | null => el.querySelector('[data-testid="limpieza-parciales"]');
+
+    (el.querySelector('.acciones button') as HTMLButtonElement).click();
+    await vi.waitFor(() => expect(analisis()).not.toBeNull());
+    expect(parciales()).toBeNull();
+
+    emitir({ resumen: { ...categoria, archivos: 12, bytes: 2048 }, hechas: 1, total: 8 });
+    await vi.waitFor(() => expect(parciales()).not.toBeNull());
+    expect(parciales()!.textContent).toContain('12');
+    expect(analisis()!.textContent).toContain('1 de 8');
+    expect(analisis()!.querySelector('.n-progress')!.textContent).toBe('');
+
+    emitir({
+      resumen: { ...categoria, categoria: 'cache-chrome', archivos: 3, bytes: 100 },
+      hechas: 2,
+      total: 8,
+    });
+    await vi.waitFor(() => expect(parciales()!.querySelectorAll('li')).toHaveLength(2));
+    expect(analisis()!.textContent).toContain('2 de 8');
+
+    // Al terminar sustituye lo parcial por el resultado final (con las casillas).
+    terminar([categoria]);
+    await vi.waitFor(() => expect(analisis()).toBeNull());
+    expect(parciales()).toBeNull();
+    expect(el.querySelector('.n-checkbox')).not.toBeNull();
+  });
+
+  it('el porcentaje del análisis son las categorías terminadas sobre las totales', () => {
+    expect(porcentajeAnalisis(0, 8)).toBe(0);
+    expect(porcentajeAnalisis(2, 8)).toBe(25);
+    expect(porcentajeAnalisis(8, 8)).toBe(100);
+    expect(porcentajeAnalisis(9, 8)).toBe(100);
+    expect(porcentajeAnalisis(1, 0)).toBe(0);
   });
 });

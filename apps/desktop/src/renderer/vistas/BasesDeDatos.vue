@@ -246,14 +246,29 @@ function abrirEsquema(base: string, tabla: RefTabla | null = null): void {
   tablaEsquema.value = tabla;
   dlgEsquema.value = true;
 }
+/** El esquema se abrió desde el diagrama: ofrece volver a él y el diagrama se reanuda tal cual. */
+const esquemaDesdeDiagrama = ref(false);
+const reanudarDiagrama = ref(false);
 function verEnEsquema(r: RefTabla): void {
   dlgDiagrama.value = false;
+  esquemaDesdeDiagrama.value = true;
   abrirEsquema(baseElegida.value, r);
+}
+function volverAlDiagrama(): void {
+  reanudarDiagrama.value = true;
+  esquemaDesdeDiagrama.value = false;
+  dlgEsquema.value = false;
+  dlgDiagrama.value = true;
 }
 function abrirDiagrama(base: string): void {
   baseElegida.value = base;
+  reanudarDiagrama.value = false;
   dlgDiagrama.value = true;
 }
+// Cerrar el esquema de cualquier otra forma deja de ofrecer el regreso.
+watch(dlgEsquema, (abierto) => {
+  if (!abierto) esquemaDesdeDiagrama.value = false;
+});
 function abrirConexion(base: string): void {
   baseElegida.value = base;
   dlgConexion.value = true;
@@ -835,6 +850,8 @@ const textoSinMotor = computed(() =>
       :objetivo="bd.objetivo(motorSql) as ObjetivoSqlIpc"
       :base="baseElegida"
       :tabla-inicial="tablaEsquema"
+      :desde-diagrama="esquemaDesdeDiagrama"
+      @volver-al-diagrama="volverAlDiagrama"
     />
     <DialogoDiagrama
       v-if="motorSql"
@@ -842,6 +859,7 @@ const textoSinMotor = computed(() =>
       :motor="motorSql"
       :objetivo="bd.objetivo(motorSql) as ObjetivoSqlIpc"
       :base="baseElegida"
+      :reanudar="reanudarDiagrama"
       @ver-en-esquema="verEnEsquema"
     />
 

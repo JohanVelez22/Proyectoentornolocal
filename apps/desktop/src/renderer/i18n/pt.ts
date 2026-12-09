@@ -5864,6 +5864,45 @@ export const pt: Textos = {
       yaPro: 'Este computador já tem uma edição Pro ou superior.',
       sinClaves:
         'O WolfCore Dev não inclui ativadores nem ferramentas de terceiros e nunca pede nem guarda chaves de produto. Só usa a chave genérica pública da Microsoft para mudar de edição, que não é uma licença.',
+      version: 'Versão',
+      compilacion: (c: string) => `compilação ${c}`,
+      soloIdiomaTitulo: 'Windows Home Single Language: a mudança para o Pro costuma falhar',
+      soloIdiomaTexto:
+        'Esta edição (Home Single Language) vem de fábrica em muitos portáteis. Com a chave genérica do Windows Pro, o Windows costuma recusar a mudança com um erro, porque esta edição não permite a atualização por chave genérica. Opções, nenhuma delas obrigatória:',
+      soloIdiomaOpciones: [
+        'Tentar mesmo assim: não danifica nada se falhar e, em algumas versões, funciona.',
+        'Comprar uma licença do Windows Pro e introduzi-la em Configurações › Ativação: o Windows faz a atualização com essa licença.',
+        'Continuar com o Home se não precisar das funções do Pro: o WSL 2 e o Docker Desktop funcionam no Home.',
+      ],
+      proteccionTitulo: 'Proteção do sistema',
+      proteccionQue:
+        'A Proteção do sistema é a função do Windows que guarda cópias do estado do sistema (pontos de restauro). Se a mudança de edição correr mal, essa cópia permite voltar atrás.',
+      proteccionPorque:
+        'É importante ativá-la antes de mudar de edição: sem ela não é possível criar o ponto de restauro e, se algo falhar, não haverá cópia para onde voltar.',
+      proteccionEstado: 'Estado',
+      proteccionActiva: 'Ativada',
+      proteccionApagada: 'Desativada',
+      proteccionDesconocida: 'Não foi possível verificar',
+      proteccionReleer: 'Verificar novamente',
+      proteccionDirectiva:
+        'Uma política deste computador (da sua organização ou do administrador) tem-na desativada: não é possível ativá-la a partir da janela do Windows.',
+      proteccionPasosTitulo: 'Como ativá-la',
+      proteccionPasos: [
+        'Prima Win + R, escreva SystemPropertiesProtection e prima Enter (ou use o botão abaixo).',
+        'Em «Definições de proteção», escolha a unidade C: (Sistema).',
+        'Clique em «Configurar…».',
+        'Marque «Ativar a proteção do sistema».',
+        'Em «Utilização máxima», deixe entre 5 % e 10 % do disco.',
+        'Clique em «OK» e feche a janela. Depois clique em «Verificar novamente».',
+      ],
+      proteccionAbrir: 'Abrir Proteção do sistema',
+      proteccionNoAbrio:
+        'Não foi possível abrir. Prima Win + R, escreva SystemPropertiesProtection e prima Enter.',
+      puntoTitulo: 'Ponto de restauro',
+      puntoNecesitaProteccion:
+        'Ative primeiro a Proteção do sistema (acima): com ela desativada não é possível criar o ponto e não é pedida nenhuma permissão.',
+      puntoReciente:
+        'Já existe um ponto recente; o Windows só cria um a cada 24 h. Esse ponto permite-lhe voltar atrás, pode continuar.',
     },
     ohMyPosh: {
       politicaRebaja:
@@ -9416,6 +9455,15 @@ export const pt: Textos = {
         modoLibre: 'Prática livre',
       },
     },
+    exportar: {
+      boton: 'Exportar',
+      pdf: 'PDF',
+      word: 'Word (.docx)',
+      preparando: 'A preparar o documento…',
+      hecho: 'Guia exportado',
+      tituloHttp: 'Guia de códigos e métodos HTTP',
+      tituloGit: 'Guia de Git e GitHub',
+    },
   },
   editorCodigo: {
     intro: (mb: number) =>
@@ -9605,6 +9653,8 @@ export const pt: Textos = {
     otraVez: 'Recomeçar',
     protegidas:
       'Nunca se toca: dados, backups, projetos, bancos nem arquivos .env. Links não são seguidos e nada fora dos caminhos desta lista é tocado.',
+    analizandoProgreso: (hechas: number, total: number) =>
+      `Categorias analisadas: ${hechas} de ${total}. Cada uma aparece abaixo assim que termina.`,
   },
   barra: {
     contraerBuscador: 'Recolher a busca para a lupa',
@@ -11522,6 +11572,7 @@ export const pt: Textos = {
     vacioTitulo: 'Este banco não tem tabelas',
     vacioTexto:
       'Quando você criar tabelas (por exemplo, com as migrações do seu projeto), elas aparecerão aqui.',
+    volverAlDiagrama: 'Voltar ao diagrama',
   },
   diagramaBd: {
     boton: 'Ver diagrama',

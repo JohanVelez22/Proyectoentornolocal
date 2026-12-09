@@ -2378,6 +2378,46 @@ export const jaExtra: TextosParciales = {
       yaPro: 'このコンピューターはすでに Pro 以上のエディションです。',
       sinClaves:
         'WolfCore Dev には認証回避ツールやサードパーティ製ツールは含まれず、プロダクト キーを求めたり保存したりすることもありません。使用するのはエディション変更用の Microsoft 公開の汎用キーのみで、これはライセンスではありません。',
+      version: 'バージョン',
+      compilacion: (c: string) => `ビルド ${c}`,
+      soloIdiomaTitulo:
+        'Windows Home Single Language: Pro への切り替えは失敗することが多くあります',
+      soloIdiomaTexto:
+        'このエディション（Home Single Language）は多くのノートパソコンに最初からインストールされています。Windows Pro の汎用キーを使うと、このエディションは汎用キーによるアップグレードに対応していないため、Windows は通常エラーを表示して変更を拒否します。選択肢は次のとおりで、いずれも必須ではありません。',
+      soloIdiomaOpciones: [
+        'とにかく試す：失敗しても何も壊れず、バージョンによっては成功します。',
+        'Windows Pro のライセンスを購入し、［設定］›［ライセンス認証］に入力する：Windows がそのライセンスでアップグレードします。',
+        'Pro の機能が不要であれば Home のまま使う：WSL 2 と Docker Desktop は Home でも動作します。',
+      ],
+      proteccionTitulo: 'システムの保護',
+      proteccionQue:
+        'システムの保護は、システムの状態のコピー（復元ポイント）を保存する Windows の機能です。エディションの変更がうまくいかなかった場合、このコピーで元の状態に戻せます。',
+      proteccionPorque:
+        'エディションを変更する前に有効にしておくことが重要です。無効のままでは復元ポイントを作成できず、問題が起きても戻るためのコピーがありません。',
+      proteccionEstado: '状態',
+      proteccionActiva: '有効',
+      proteccionApagada: '無効',
+      proteccionDesconocida: '確認できませんでした',
+      proteccionReleer: 'もう一度確認',
+      proteccionDirectiva:
+        'このコンピューターのポリシー（組織または管理者による設定）で無効になっています。Windows の画面からは有効にできません。',
+      proteccionPasosTitulo: '有効にする方法',
+      proteccionPasos: [
+        'Win + R キーを押し、SystemPropertiesProtection と入力して Enter キーを押します（または下のボタンを使います）。',
+        '「保護設定」で C: ドライブ（システム）を選択します。',
+        '「構成…」をクリックします。',
+        '「システムの保護を有効にする」を選択します。',
+        '「最大使用量」はディスクの 5% から 10% の間に設定します。',
+        '「OK」をクリックしてウィンドウを閉じます。その後「もう一度確認」をクリックします。',
+      ],
+      proteccionAbrir: 'システムの保護を開く',
+      proteccionNoAbrio:
+        '開けませんでした。Win + R キーを押し、SystemPropertiesProtection と入力して Enter キーを押してください。',
+      puntoTitulo: '復元ポイント',
+      puntoNecesitaProteccion:
+        '最初に上の「システムの保護」を有効にしてください。無効のままでは復元ポイントを作成できず、権限の要求も行われません。',
+      puntoReciente:
+        '最近の復元ポイントがすでに存在します。Windows は 24 時間に 1 つしか作成しません。このポイントで元に戻せるため、続行できます。',
     },
     ohMyPosh: {
       politicaRebaja:
@@ -4655,6 +4695,15 @@ export const jaExtra: TextosParciales = {
         modoLibre: '自由練習',
       },
     },
+    exportar: {
+      boton: 'エクスポート',
+      pdf: 'PDF',
+      word: 'Word (.docx)',
+      preparando: 'ドキュメントを準備しています…',
+      hecho: 'ガイドをエクスポートしました',
+      tituloHttp: 'HTTP ステータスコードとメソッドのガイド',
+      tituloGit: 'Git と GitHub のガイド',
+    },
   },
   editorCodigo: {
     intro: (mb) =>
@@ -4850,6 +4899,8 @@ export const jaExtra: TextosParciales = {
     otraVez: 'やり直す',
     protegidas:
       'データ、バックアップ、プロジェクト、データベース、.env ファイルには一切触れません。リンクは辿らず、この一覧のパス以外にも触れません。',
+    analizandoProgreso: (hechas: number, total: number) =>
+      `分析済みのカテゴリ：${total} 件中 ${hechas} 件。各カテゴリは完了し次第、下に表示されます。`,
   },
   temasUi: {
     modo: 'テーマの選び方',
@@ -5405,6 +5456,7 @@ export const jaExtra: TextosParciales = {
     vacioTitulo: 'このデータベースにはテーブルがありません',
     vacioTexto:
       'テーブルを作成すると（たとえばプロジェクトのマイグレーションで）、ここに表示されます。',
+    volverAlDiagrama: '図に戻る',
   },
   asistentes: {
     soloConfiguracion: '設定は見つかりましたが、プログラムは検出されませんでした',

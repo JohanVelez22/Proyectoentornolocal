@@ -112,9 +112,28 @@ describe('punto de restauración', () => {
     p.uacCancelado = false;
     p.resultadoPuntoRestauracion = { ok: false, motivo: 'error', detalle: 'proteccion-sistema' };
     expect((await ed.crearPuntoRestauracion(true)).estado).toBe('proteccion-apagada');
+    p.resultadoPuntoRestauracion = { ok: false, motivo: 'error', detalle: 'punto-reciente' };
+    expect((await ed.crearPuntoRestauracion(true)).estado).toBe('reciente');
     p.resultadoPuntoRestauracion = { ok: false, motivo: 'tiempo' };
     expect((await ed.crearPuntoRestauracion(true)).estado).toBe('tiempo');
     p.resultadoPuntoRestauracion = { ok: false, motivo: 'error', detalle: 'código 9' };
     expect((await ed.crearPuntoRestauracion(true)).estado).toBe('fallo');
+  });
+});
+
+describe('Protección del sistema (lectura sin administrador)', () => {
+  it('se lee de la plataforma sin pedir ningún permiso', async () => {
+    const { p, ed } = montar();
+    p.proteccionFalsa = { estado: 'apagada', porDirectiva: false };
+    expect(await ed.proteccion()).toEqual({ estado: 'apagada', porDirectiva: false });
+    expect(p.puntoRestauracionLlamadas).toBe(0);
+  });
+
+  it('abrir devuelve si se pudo lanzar y no recibe argumentos', async () => {
+    const { p, ed } = montar();
+    expect(await ed.abrirProteccion()).toEqual({ abierta: true });
+    p.resultadoAbrirProteccion = false;
+    expect(await ed.abrirProteccion()).toEqual({ abierta: false });
+    expect(p.proteccionAbierta).toBe(2);
   });
 });

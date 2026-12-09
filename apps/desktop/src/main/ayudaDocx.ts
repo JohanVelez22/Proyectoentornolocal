@@ -390,7 +390,9 @@ export async function docxDelManual(o: OpcionesDocumento): Promise<Uint8Array> {
     new Paragraph({
       children: [
         new TextRun({
-          text: o.completo ? 'Entorno de desarrollo local' : 'Manual de usuario de WolfCore Dev',
+          text:
+            o.rotulo?.subtitulo ??
+            (o.completo ? 'Entorno de desarrollo local' : 'Manual de usuario de WolfCore Dev'),
           size: 32,
           color: '334155',
         }),
@@ -457,7 +459,7 @@ export async function docxDelManual(o: OpcionesDocumento): Promise<Uint8Array> {
   const documento = new Document({
     creator: 'WolfCore Dev',
     title: `${titulo} · WolfCore Dev`,
-    description: `Manual de usuario de WolfCore Dev ${o.version}`,
+    description: o.rotulo?.descripcion ?? `Manual de usuario de WolfCore Dev ${o.version}`,
     styles: {
       default: { document: { run: { font: FUENTE, size: 22 } } },
       paragraphStyles: [
@@ -512,7 +514,7 @@ export async function docxDelManual(o: OpcionesDocumento): Promise<Uint8Array> {
                 children: [
                   new TextRun({
                     children: [
-                      'WolfCore Dev · Manual de usuario · Página ',
+                      o.rotulo?.pie ?? 'WolfCore Dev · Manual de usuario · Página ',
                       PageNumber.CURRENT,
                       ' de ',
                       PageNumber.TOTAL_PAGES,

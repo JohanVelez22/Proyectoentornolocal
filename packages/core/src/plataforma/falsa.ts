@@ -66,6 +66,7 @@ import type {
   UnidadDisco,
 } from './tipos';
 import type { EdicionWindows } from './edicionWin';
+import type { ProteccionSistema } from './proteccionSistemaWin';
 import type {
   InfoProceso,
   ObjetivoFinalizarElevado,
@@ -763,6 +764,19 @@ export class PlataformaFalsa implements PlataformaCompleta {
   async cambiarEdicionAPro(): Promise<ResultadoPasosElevados> {
     this.cambiarAProLlamadas++;
     return this.pasosFalsos(pasosHomeAPro(), this.resultadoCambiarAPro);
+  }
+
+  proteccionFalsa: ProteccionSistema = { estado: 'activa', porDirectiva: false };
+  proteccionAbierta = 0;
+  resultadoAbrirProteccion = true;
+
+  async proteccionSistema(): Promise<ProteccionSistema> {
+    return { ...this.proteccionFalsa };
+  }
+
+  async abrirProteccionSistema(): Promise<boolean> {
+    this.proteccionAbierta++;
+    return this.resultadoAbrirProteccion;
   }
 
   async crearPuntoRestauracion(): Promise<ResultadoEscritura> {
