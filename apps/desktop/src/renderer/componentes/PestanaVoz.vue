@@ -373,7 +373,7 @@ function probar(): void {
             />
           </label>
           <div class="campo boton-prueba">
-            <NButton size="small" secondary data-testid="voz-probar" @click="probar">
+            <NButton type="success" size="small" secondary data-testid="voz-probar" @click="probar">
               {{ probando ? tm.parar : t.probar }}
             </NButton>
           </div>
@@ -382,7 +382,7 @@ function probar(): void {
           <span>{{ t.naturalesAyuda }}</span>
           <NButton
             text
-            type="primary"
+            type="success"
             size="small"
             data-testid="voz-descargar-naturales"
             @click="abrirTextoAVoz"

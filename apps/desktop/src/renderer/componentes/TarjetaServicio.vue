@@ -31,6 +31,8 @@ import { solicitudes } from '../composables/solicitudes';
 import type { EstadoServicio } from '../../shared/api';
 import { api } from '../api';
 import { useAccion } from '../composables/useAccion';
+import { useCronometroSegun } from '../composables/useCronometro';
+import ProgresoInstalacion from './ProgresoInstalacion.vue';
 import { localeIntl, textos } from '../i18n';
 import { nombreServicio } from '../utilidades/nombreServicio';
 import { esServicioDatos, puertoAlternativo, useServicios } from '../stores/servicios';
@@ -51,6 +53,7 @@ const servicios = useServicios();
 const dialog = useDialog();
 const notification = useNotification();
 const { ejecutar, ocupado } = useAccion();
+const segundosBorrar = useCronometroSegun(() => ocupado('borrar'));
 const router = useRouter();
 
 /** Servicio de la pestaña "Versiones" de esta tarjeta (las ramas de PHP van todas a PHP). */
@@ -609,6 +612,14 @@ function cambiarRedLocal(valor: boolean): void {
           />
         </NFormItem>
       </NForm>
+      <!-- Borrar datos no informa de avance real: barra indeterminada en rojo con la fase. -->
+      <ProgresoInstalacion
+        v-if="ocupado('borrar')"
+        tipo="desinstalar"
+        fase="quitando"
+        :segundos="segundosBorrar"
+        testid="borrar-datos-progreso"
+      />
       <template #action>
         <div class="acciones-dialogo">
           <NButton size="small" @click="dialogoBorrar = false">{{

@@ -89,7 +89,7 @@ const ocupadoDescarga = computed(
         >
         <NButton
           v-if="e?.fase === 'lista'"
-          type="primary"
+          type="success"
           :loading="act.ocupado === 'instalar'"
           :disabled="act.ocupado !== null"
           @click="act.instalar()"

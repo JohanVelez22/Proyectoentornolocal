@@ -39,6 +39,15 @@ export const instalacionesZh: TextosInstalaciones = {
       segundos: (s: number) => `${s} s`,
       etiqueta: '安装进度',
       aviso: '可能需要几分钟：请不要关闭 WolfCore Dev。',
+      desinstalar: {
+        fases: {
+          deteniendo: '正在停止…',
+          quitando: '正在删除文件…',
+          limpiando: '正在清理…',
+        },
+        etiqueta: '卸载进度',
+        aviso: '可能需要片刻：请勿关闭 WolfCore Dev。',
+      },
     },
     pwsh: {
       titulo: 'PowerShell 7',

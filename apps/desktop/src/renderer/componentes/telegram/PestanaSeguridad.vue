@@ -309,7 +309,13 @@ function quitarCorreo(): void {
             <NButton size="small" secondary :disabled="ocupado" @click="abrir('cambiar')">
               {{ t.cambiar }}
             </NButton>
-            <NButton size="small" secondary :disabled="ocupado" @click="abrir('quitar')">
+            <NButton
+              type="error"
+              size="small"
+              secondary
+              :disabled="ocupado"
+              @click="abrir('quitar')"
+            >
               {{ t.quitar }}
             </NButton>
           </div>
@@ -481,7 +487,13 @@ function quitarCorreo(): void {
             <NButton size="small" secondary :disabled="ocupado" @click="abrirCorreo('cambiar')">
               {{ t.cambiarCorreo }}
             </NButton>
-            <NButton size="small" secondary :disabled="ocupado" @click="abrirCorreo('quitar')">
+            <NButton
+              type="error"
+              size="small"
+              secondary
+              :disabled="ocupado"
+              @click="abrirCorreo('quitar')"
+            >
               {{ t.quitarCorreo }}
             </NButton>
           </div>

@@ -636,3 +636,158 @@ html.cambiando-tema *::after {
     transform: none;
   }
 }
+
+/*
+ * Artículo (Q10): tipografía común de las guías y los textos largos (Ayuda, Guías de Herramientas,
+ * guía de IA en la nube, Telegram, Home a Pro, WSL). Medida de lectura de 72 caracteres, interlineado
+ * 1.6, jerarquía h2/h3 clara, párrafos cortos y pasos numerados. Solo variables del tema: el mismo
+ * CSS sirve a los 31 temas, en claro y en oscuro. Se aplica con `class="wc-articulo"` (también sobre
+ * HTML ya renderizado, como el manual) o con el componente `Articulo.vue`.
+ */
+.wc-articulo {
+  max-inline-size: 72ch;
+  font-size: var(--wc-texto-md);
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+  --callout-info: var(--acento);
+  --callout-aviso: var(--wc-etiqueta-aviso);
+  --callout-peligro: var(--wc-etiqueta-error);
+}
+.wc-articulo > :first-child {
+  margin-top: 0;
+}
+.wc-articulo h2 {
+  margin: 1.8em 0 0.5em;
+  padding-bottom: 0.25em;
+  border-bottom: 1px solid var(--wc-borde-suave);
+  font-size: var(--wc-texto-lg);
+  font-weight: 650;
+  line-height: 1.3;
+  scroll-margin-top: var(--wc-esp-4);
+}
+.wc-articulo h3 {
+  margin: 1.4em 0 0.4em;
+  font-size: var(--wc-texto-md);
+  font-weight: 650;
+  line-height: 1.35;
+  scroll-margin-top: var(--wc-esp-4);
+}
+.wc-articulo h4 {
+  margin: 1.2em 0 0.3em;
+  font-size: var(--wc-texto-sm);
+  font-weight: 650;
+}
+.wc-articulo p {
+  margin: 0 0 0.8em;
+}
+.wc-articulo ul,
+.wc-articulo ol {
+  margin: 0 0 0.9em;
+  padding-inline-start: 1.5em;
+}
+.wc-articulo li + li {
+  margin-top: 0.35em;
+}
+.wc-articulo ol > li::marker {
+  color: var(--acento);
+  font-weight: 650;
+}
+.wc-articulo a {
+  color: var(--texto-enlace);
+}
+.wc-articulo code {
+  padding: 1px 4px;
+  border-radius: 4px;
+  background: var(--wc-superficie-hundida);
+  font-family: var(--fuente-mono);
+  font-size: 0.9em;
+}
+.wc-articulo pre {
+  margin: 0 0 0.9em;
+  padding: var(--wc-esp-3);
+  overflow: auto;
+  border-radius: var(--wc-radio-md);
+  background: var(--wc-superficie-hundida);
+}
+.wc-articulo pre code {
+  padding: 0;
+  background: transparent;
+}
+.wc-articulo blockquote {
+  margin: var(--wc-esp-3) 0;
+  padding-inline-start: var(--wc-esp-3);
+  border-inline-start: 3px solid var(--wc-borde);
+}
+.wc-articulo hr {
+  border: 0;
+  border-top: 1px solid var(--wc-borde-suave);
+}
+.wc-articulo table {
+  display: block;
+  overflow-x: auto;
+  border-collapse: collapse;
+}
+.wc-articulo th,
+.wc-articulo td {
+  padding: var(--wc-esp-1) var(--wc-esp-2);
+  border: 1px solid var(--wc-borde);
+  text-align: start;
+}
+
+/* Bloques por tipo: Qué es / Pasos / Avisos / Para saber más, con un fondo sutil del tema. */
+.wc-articulo-bloque {
+  margin: 0 0 var(--wc-esp-4);
+  padding: var(--wc-esp-3) var(--wc-esp-4);
+  border: 1px solid var(--wc-borde-suave);
+  border-radius: var(--wc-radio-md);
+  background: var(--wc-superficie-hundida);
+}
+.wc-articulo-bloque > :last-child {
+  margin-bottom: 0;
+}
+.wc-articulo-bloque > h2,
+.wc-articulo-bloque > h3 {
+  margin-top: 0;
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+.wc-articulo-bloque--que-es {
+  background: color-mix(in srgb, var(--acento) 7%, var(--wc-superficie-tarjeta));
+}
+.wc-articulo-bloque--pasos {
+  background: var(--wc-superficie-tarjeta);
+}
+.wc-articulo-bloque--avisos {
+  background: color-mix(in srgb, var(--wc-etiqueta-aviso) 8%, var(--wc-superficie-tarjeta));
+}
+.wc-articulo-bloque--saber-mas {
+  background: var(--wc-superficie-hundida);
+}
+
+/* Llamadas (info / aviso / peligro): mismo gesto en todas, el color sale de las variables del tema. */
+.wc-callout {
+  --callout-color: var(--callout-info, var(--acento));
+  margin: 0 0 var(--wc-esp-3);
+  padding: var(--wc-esp-2) var(--wc-esp-3);
+  border: 1px solid color-mix(in srgb, var(--callout-color) 30%, transparent);
+  border-inline-start: 4px solid var(--callout-color);
+  border-radius: var(--wc-radio-sm);
+  background: color-mix(in srgb, var(--callout-color) 9%, transparent);
+  font-size: var(--wc-texto-sm);
+  line-height: 1.55;
+}
+.wc-callout--aviso {
+  --callout-color: var(--callout-aviso, var(--wc-etiqueta-aviso));
+}
+.wc-callout--peligro {
+  --callout-color: var(--callout-peligro, var(--wc-etiqueta-error));
+}
+.wc-callout > :last-child {
+  margin-bottom: 0;
+}
+.wc-callout-titulo {
+  display: block;
+  margin-bottom: 2px;
+  color: var(--callout-color);
+  font-weight: 650;
+}

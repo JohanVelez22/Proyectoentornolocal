@@ -182,7 +182,7 @@ onBeforeUnmount(() => {
     <div v-show="cast" ref="contenedor" class="pantalla" data-testid="tr-pantalla" />
     <div v-if="cast" class="controles">
       <NButton
-        type="primary"
+        type="success"
         size="small"
         data-testid="tr-play"
         :aria-label="estado.reproduciendo ? t.pausa : t.reproducirBoton"

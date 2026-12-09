@@ -375,7 +375,7 @@ function cerrar(): void {
               {{ t.subir }}
             </NButton>
             <NButton
-              type="primary"
+              type="success"
               @click="
                 resultado.visible = false;
                 emit('reproducir', resultado.ruta);

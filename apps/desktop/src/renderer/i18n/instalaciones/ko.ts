@@ -44,6 +44,15 @@ export const instalacionesKo: TextosInstalaciones = {
       segundos: (s: number) => `${s} s`,
       etiqueta: '설치 진행 상황',
       aviso: '몇 분 걸릴 수 있습니다. WolfCore Dev를 닫지 마세요.',
+      desinstalar: {
+        fases: {
+          deteniendo: '중지하는 중…',
+          quitando: '파일을 제거하는 중…',
+          limpiando: '정리하는 중…',
+        },
+        etiqueta: '제거 진행 상황',
+        aviso: '잠시 걸릴 수 있습니다. WolfCore Dev를 닫지 마세요.',
+      },
     },
     pwsh: {
       titulo: 'PowerShell 7',

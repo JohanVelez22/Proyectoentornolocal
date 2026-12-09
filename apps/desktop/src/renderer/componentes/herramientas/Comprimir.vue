@@ -90,7 +90,7 @@ async function optimizar(): Promise<void> {
     <ul v-if="origenes.length" class="lista">
       <li v-for="r in origenes" :key="r">
         <span :title="r">{{ nombreDe(r) }}</span>
-        <NButton text size="tiny" @click="quitar(r)">{{ t.quitar }}</NButton>
+        <NButton type="error" text size="tiny" @click="quitar(r)">{{ t.quitar }}</NButton>
       </li>
     </ul>
     <p v-else class="herr-tenue">{{ t.vacio }}</p>

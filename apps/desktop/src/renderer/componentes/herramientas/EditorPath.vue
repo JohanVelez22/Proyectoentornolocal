@@ -250,12 +250,22 @@ const razon = (r: string): string => (t.razones as Record<string, string>)[r] ??
       }}</NButton>
     </div>
     <div v-if="!soloLectura" class="herr-fila">
-      <NButton size="small" secondary :disabled="!inexistentes" @click="quitarInexistentes">{{
-        rellenar(t.quitarInexistentes, { n: inexistentes })
-      }}</NButton>
-      <NButton size="small" secondary :disabled="!repetidas" @click="quitarRepetidas">{{
-        rellenar(t.quitarRepetidas, { n: repetidas })
-      }}</NButton>
+      <NButton
+        type="error"
+        size="small"
+        secondary
+        :disabled="!inexistentes"
+        @click="quitarInexistentes"
+        >{{ rellenar(t.quitarInexistentes, { n: inexistentes }) }}</NButton
+      >
+      <NButton
+        type="error"
+        size="small"
+        secondary
+        :disabled="!repetidas"
+        @click="quitarRepetidas"
+        >{{ rellenar(t.quitarRepetidas, { n: repetidas }) }}</NButton
+      >
     </div>
 
     <table v-if="filas.length" class="tabla" :aria-label="t.ayuda">

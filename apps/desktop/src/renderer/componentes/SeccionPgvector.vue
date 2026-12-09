@@ -216,6 +216,7 @@ function instalar(): void {
         </NButton>
         <NButton
           v-if="!estado.buildTools"
+          type="success"
           size="small"
           secondary
           :disabled="bloqueado"
@@ -261,6 +262,7 @@ function instalar(): void {
             </NButton>
             <NButton
               v-else
+              type="error"
               size="small"
               secondary
               :disabled="bloqueado || ocupado('plantilla')"

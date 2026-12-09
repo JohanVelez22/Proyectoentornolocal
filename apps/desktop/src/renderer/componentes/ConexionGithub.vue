@@ -246,6 +246,7 @@ async function quitarToken(): Promise<void> {
         </NButton>
         <NButton
           v-if="proyectos.conexion === 'token'"
+          type="error"
           size="small"
           secondary
           :loading="ocupado('quitarToken')"

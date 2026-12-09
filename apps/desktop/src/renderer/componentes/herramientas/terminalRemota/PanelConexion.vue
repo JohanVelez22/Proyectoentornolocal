@@ -360,7 +360,7 @@ const opcionesAgente = computed(() => [
           <NButton size="small" type="primary" secondary @click="conectar(h)">
             {{ t.conectar }}
           </NButton>
-          <NButton size="small" secondary @click="borrar(h)">{{ t.borrar }}</NButton>
+          <NButton type="error" size="small" secondary @click="borrar(h)">{{ t.borrar }}</NButton>
         </li>
       </ul>
     </section>

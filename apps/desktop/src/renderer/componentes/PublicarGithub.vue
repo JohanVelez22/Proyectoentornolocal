@@ -300,6 +300,7 @@ function abrir(): void {
                 <span>{{ textoHallazgo(h) }}</span>
                 <NButton
                   v-if="analisis.seleccionable && h.motivo !== 'historial'"
+                  type="error"
                   size="tiny"
                   secondary
                   @click="quitarDeLaSeleccion(h.ruta)"
@@ -354,7 +355,9 @@ function abrir(): void {
                   @click="elegidos = analisis.archivos.map((a) => a.ruta)"
                   >{{ t.elegirTodo }}</NButton
                 >
-                <NButton size="tiny" secondary @click="elegidos = []">{{ t.quitarTodo }}</NButton>
+                <NButton type="error" size="tiny" secondary @click="elegidos = []">{{
+                  t.quitarTodo
+                }}</NButton>
               </template>
               <NButton size="tiny" secondary :loading="ocupado('analizar')" @click="analizar">
                 <template #icon

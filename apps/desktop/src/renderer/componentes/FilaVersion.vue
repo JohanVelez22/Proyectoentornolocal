@@ -217,6 +217,7 @@ const huellaTexto = computed(() =>
         </NTooltip>
 
         <NButton
+          type="error"
           size="small"
           secondary
           class="desinstalar"

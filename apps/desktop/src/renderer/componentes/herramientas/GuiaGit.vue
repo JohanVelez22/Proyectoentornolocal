@@ -129,7 +129,7 @@ const temas = computed(() =>
           <NTag v-if="x.grupo === 'github'" size="small" :bordered="false">GitHub</NTag>
           <span class="resumen">{{ textoEn(x, idioma).texto.resumen }}</span>
         </summary>
-        <div class="cuerpo">
+        <div class="cuerpo wc-articulo">
           <p v-if="!textoEn(x, idioma).traducido" class="herr-tenue">{{ t.sinTraduccion }}</p>
           <p v-if="x.grupo === 'github'" class="herr-tenue">{{ t.avisoGithub }}</p>
           <p>{{ textoEn(x, idioma).texto.explicacion }}</p>
@@ -198,8 +198,6 @@ const temas = computed(() =>
 }
 .cuerpo {
   padding-bottom: 12px;
-  font-size: 13.5px;
-  line-height: 1.5;
   word-break: break-word;
 }
 .cuerpo ul {

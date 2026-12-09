@@ -94,7 +94,7 @@ function probarEjemplo(): void {
     <AvisoPlegable :titulo="t.explicacionResumen">{{ t.explicacion }}</AvisoPlegable>
     <p class="herr-tenue ejemplo" data-testid="lista-ejemplo">
       {{ t.ejemplo }}
-      <NButton text type="primary" size="small" data-testid="lista-probar" @click="probarEjemplo">
+      <NButton text type="success" size="small" data-testid="lista-probar" @click="probarEjemplo">
         {{ t.probarEjemplo }}
       </NButton>
     </p>

@@ -255,6 +255,7 @@ function copiarComando(): void {
         <small v-if="estado && !listo" class="herr-tenue">{{ faltaPrograma }}</small>
         <NButton
           v-if="perfilActual?.hayBloque"
+          type="error"
           secondary
           :loading="ocupado('vista')"
           data-testid="omp-quitar"
@@ -312,7 +313,7 @@ function copiarComando(): void {
       <pre v-else class="omp-pre" tabindex="0">{{ vista.despues }}</pre>
       <div class="herr-fila">
         <NButton
-          type="primary"
+          :type="accionVista === 'quitar' ? 'error' : 'primary'"
           :disabled="!vista.cambia"
           :loading="ocupado('aplicar')"
           data-testid="omp-aplicar"

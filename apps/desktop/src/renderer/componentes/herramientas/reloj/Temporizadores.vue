@@ -104,7 +104,9 @@ const probar = (): void => void reproducir(sonido.value);
         <NButton type="primary" :loading="ocupado('tmp-crear')" @click="iniciarMedida">{{
           t.iniciar
         }}</NButton>
-        <NButton secondary @click="probar">{{ textos.reloj.alarmas.probar }}</NButton>
+        <NButton type="success" secondary @click="probar">{{
+          textos.reloj.alarmas.probar
+        }}</NButton>
       </div>
       <p v-if="error" class="herr-error">{{ error }}</p>
       <p class="herr-tenue">{{ t.nota }}</p>
@@ -151,6 +153,7 @@ const probar = (): void => void reproducir(sonido.value);
             >{{ t.reiniciar }}</NButton
           >
           <NButton
+            type="error"
             secondary
             size="small"
             @click="accion('tmp', () => api().reloj.borrarTemporizador(x.id))"

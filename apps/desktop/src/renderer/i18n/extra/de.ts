@@ -6,6 +6,7 @@ import { editoresDe } from '../editores/de';
 import { piezasTerminalDe } from '../piezasTerminal/de';
 import { instalacionesDe } from '../instalaciones/de';
 import { topologiaDe } from '../topologia/de';
+import { q10De } from '../q10/de';
 import { q11De } from '../q11/de';
 import { q5bDe } from '../q5b/de';
 import { telegramPantallaDe } from '../telegramPantalla/de';
@@ -7090,6 +7091,7 @@ export const deExtra: TextosParciales = {
   },
   topologia: topologiaDe,
   q5b: q5bDe,
+  q10: q10De,
   q11: q11De,
   telegramPantalla: telegramPantallaDe,
   github: githubDe.ui,

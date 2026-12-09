@@ -671,6 +671,7 @@ onBeforeUnmount(() => {
       <div class="cabeza-historial">
         <span class="herr-etiqueta">{{ t.historial }}</span>
         <NButton
+          type="error"
           size="small"
           secondary
           data-testid="ocr-borrar-historial"

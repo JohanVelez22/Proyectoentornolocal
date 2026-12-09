@@ -759,7 +759,7 @@ const claseMetodo = (m: string): string => `metodo-${m.toLowerCase()}`;
         <div class="herr-fila fin">
           <NButton secondary @click="editando = false">{{ textos.acciones.cancelar }}</NButton>
           <NButton
-            type="primary"
+            type="success"
             :disabled="codigo === null || cabecerasNoValidas.length > 0"
             :loading="ocupado('respuesta')"
             @click="guardarRespuesta"

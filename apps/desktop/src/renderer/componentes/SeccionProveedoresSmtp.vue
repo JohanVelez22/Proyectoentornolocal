@@ -260,6 +260,7 @@ const estadoClave = (p: ProveedorSmtpPublico): string =>
             :input-props="{ type: 'email', spellcheck: false, autocomplete: 'off' }"
           />
           <NButton
+            type="success"
             size="small"
             attr-type="submit"
             :disabled="!p.clave.configurada || !(destinos[p.id] ?? '').trim()"

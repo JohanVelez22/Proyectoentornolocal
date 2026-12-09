@@ -43,6 +43,8 @@ import type {
 } from '../../shared/api';
 import { api } from '../api';
 import { useAccion } from '../composables/useAccion';
+import { useCronometroSegun } from '../composables/useCronometro';
+import ProgresoInstalacion from '../componentes/ProgresoInstalacion.vue';
 import Agentes from './Agentes.vue';
 import ConectarAsistentes from './ConectarAsistentes.vue';
 import PestanaChat from '../componentes/PestanaChat.vue';
@@ -55,6 +57,7 @@ import DialogoEnvIa from '../componentes/DialogoEnvIa.vue';
 import DialogoImportarPlantillas from '../componentes/DialogoImportarPlantillas.vue';
 import DialogoProveedorIa from '../componentes/DialogoProveedorIa.vue';
 import GuiaNube from '../componentes/GuiaNube.vue';
+import SeccionPlegable from '../componentes/SeccionPlegable.vue';
 import IlustracionVacia from '../componentes/IlustracionVacia.vue';
 import TarjetaProveedorIa from '../componentes/TarjetaProveedorIa.vue';
 import InsigniaCalidad from '../componentes/InsigniaCalidad.vue';
@@ -398,6 +401,10 @@ const marcas = computed<Record<string, MarcaCompat>>(() => {
   return res;
 });
 
+/** El modelo que se está borrando ahora (Ollama no informa de avance: barra indeterminada en rojo). */
+const modeloBorrando = computed(() => modelos.value.find((m) => ocupado(`borrar-${m.nombre}`)));
+const segundosBorrarModelo = useCronometroSegun(() => modeloBorrando.value !== undefined);
+
 function confirmarBorrar(m: ModeloOllama): void {
   if (externo.value) return;
   if (ocupado(`borrar-${m.nombre}`)) return;
@@ -491,7 +498,16 @@ const filasConexion = computed(() => [
     <!-- IA en la nube -->
     <template v-else-if="pestana === 'nube'">
       <p class="descripcion">{{ tn.descripcion }}</p>
-      <GuiaNube :proveedores="ia.proveedores" @plantilla="nuevoDesdePlantilla" />
+      <!-- Q10: con proveedores ya conectados la guía se pliega (el novato la ve abierta). -->
+      <SeccionPlegable
+        :titulo="textos.ia.guia.titulo"
+        :resumen="textos.q10.nube.guiaResumen"
+        :abierto="!ia.proveedores?.length"
+        testid="nube-guia-plegable"
+        class="guia-plegable"
+      >
+        <GuiaNube :proveedores="ia.proveedores" sin-titulo @plantilla="nuevoDesdePlantilla" />
+      </SeccionPlegable>
       <section class="nube" :aria-busy="ia.proveedores === null">
         <header class="cabeza">
           <h2>{{ tn.nube.titulo }}</h2>
@@ -835,6 +851,14 @@ const filasConexion = computed(() => [
               </span>
             </li>
           </ul>
+          <ProgresoInstalacion
+            v-if="modeloBorrando"
+            tipo="desinstalar"
+            fase="quitando"
+            :segundos="segundosBorrarModelo"
+            class="borrado-modelo"
+            testid="borrar-modelo-progreso"
+          />
         </section>
 
         <!-- Descargar: UN explorador de modelos (tarjetas iguales, filtros, veredicto y avance). -->
@@ -1336,5 +1360,11 @@ const filasConexion = computed(() => [
   .datos {
     grid-template-columns: 1fr;
   }
+}
+.guia-plegable {
+  margin-bottom: var(--wc-esp-4);
+}
+.borrado-modelo {
+  margin-top: var(--wc-esp-3);
 }
 </style>

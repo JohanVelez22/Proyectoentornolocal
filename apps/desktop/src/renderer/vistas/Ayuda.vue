@@ -245,8 +245,14 @@ onMounted(() => {
             {{ capituloPorId(idCapitulo)?.titulo }}
           </h2>
           <!-- Salida de renderizarMarkdown: sin HTML crudo, enlaces filtrados y sin imágenes. -->
-          <!-- eslint-disable-next-line vue/no-v-html -- markdown-it con html:false -->
-          <article ref="articulo" class="manual" @click="alPulsar" v-html="html"></article>
+          <!-- eslint-disable vue/no-v-html -- markdown-it con html:false -->
+          <article
+            ref="articulo"
+            class="manual wc-articulo"
+            @click="alPulsar"
+            v-html="html"
+          ></article>
+          <!-- eslint-enable vue/no-v-html -->
         </template>
       </section>
     </div>
@@ -312,7 +318,6 @@ onMounted(() => {
 }
 .lectura {
   min-width: 0;
-  max-width: 760px;
 }
 .cuenta {
   margin: 0 0 var(--wc-esp-2);
@@ -374,64 +379,6 @@ onMounted(() => {
   margin: 0 0 var(--wc-esp-3);
   font-size: var(--wc-texto-xl);
   font-weight: 650;
-}
-.manual {
-  font-size: var(--wc-texto-md);
-  line-height: 1.6;
-  overflow-wrap: anywhere;
-}
-.manual :deep(h2) {
-  margin: 1.6em 0 0.5em;
-  font-size: var(--wc-texto-lg);
-  scroll-margin-top: var(--wc-esp-4);
-}
-.manual :deep(h2:first-child) {
-  margin-top: 0;
-}
-.manual :deep(h3) {
-  margin: 1.2em 0 0.4em;
-  font-size: var(--wc-texto-md);
-  scroll-margin-top: var(--wc-esp-4);
-}
-.manual :deep(code) {
-  padding: 1px 4px;
-  border-radius: 4px;
-  background: rgba(128, 128, 128, 0.14);
-  font-family: var(--fuente-mono);
-  font-size: 0.9em;
-}
-.manual :deep(pre) {
-  padding: var(--wc-esp-3);
-  overflow: auto;
-  border-radius: var(--wc-radio-md);
-  background: rgba(128, 128, 128, 0.12);
-}
-.manual :deep(pre code) {
-  padding: 0;
-  background: transparent;
-}
-.manual :deep(blockquote) {
-  margin: var(--wc-esp-3) 0;
-  padding-left: var(--wc-esp-3);
-  border-left: 3px solid rgba(128, 128, 128, 0.35);
-}
-.manual :deep(a) {
-  color: var(--texto-enlace);
-}
-.manual :deep(table) {
-  display: block;
-  overflow-x: auto;
-  border-collapse: collapse;
-}
-.manual :deep(th),
-.manual :deep(td) {
-  padding: var(--wc-esp-1) var(--wc-esp-2);
-  border: 1px solid rgba(128, 128, 128, 0.3);
-  text-align: left;
-}
-.manual :deep(hr) {
-  border: 0;
-  border-top: 1px solid rgba(128, 128, 128, 0.25);
 }
 @media (max-width: 760px) {
   .cuerpo {

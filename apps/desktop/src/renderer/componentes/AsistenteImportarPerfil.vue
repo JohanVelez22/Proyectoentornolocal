@@ -597,7 +597,7 @@ const tipoDe = (e: string): 'success' | 'warning' | 'error' | 'default' =>
             v-if="a.codigo === 'ca_reemplazada' && a.datos?.huella && !caQuitada"
             class="acciones-aviso"
           >
-            <NButton size="small" @click="quitarCaAnterior(a.datos.huella)">{{
+            <NButton type="error" size="small" @click="quitarCaAnterior(a.datos.huella)">{{
               t.resultado.quitarCa.boton
             }}</NButton>
           </div></NAlert

@@ -46,6 +46,15 @@ export const instalacionesJa: TextosInstalaciones = {
       segundos: (s: number) => `${s} s`,
       etiqueta: 'インストールの進行状況',
       aviso: '数分かかることがあります。WolfCore Dev を閉じないでください。',
+      desinstalar: {
+        fases: {
+          deteniendo: '停止中…',
+          quitando: 'ファイルを削除中…',
+          limpiando: '後片付け中…',
+        },
+        etiqueta: 'アンインストールの進行状況',
+        aviso: '少し時間がかかることがあります。WolfCore Dev を閉じないでください。',
+      },
     },
     pwsh: {
       titulo: 'PowerShell 7',

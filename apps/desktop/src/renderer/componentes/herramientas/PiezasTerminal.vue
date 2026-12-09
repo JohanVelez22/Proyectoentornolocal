@@ -584,6 +584,7 @@ async function aplicar(): Promise<void> {
             </template>
             <NButton
               v-if="p.probar && p.instalado"
+              type="success"
               size="small"
               :data-testid="`piezas-probar-${p.id}`"
               @click="probar(p)"
@@ -659,6 +660,7 @@ async function aplicar(): Promise<void> {
             </NButton>
             <NButton
               v-if="activa(i.id, archivoElegido(i.id, i.opciones))"
+              type="error"
               size="small"
               @click="previsualizar(i.id, archivoElegido(i.id, i.opciones), 'quitar')"
             >
@@ -678,7 +680,7 @@ async function aplicar(): Promise<void> {
             <VistaDiff v-else :lineas="vista.diff" :ruta="vista.ruta" />
             <div class="herr-fila">
               <NButton
-                type="primary"
+                :type="accionVista === 'quitar' ? 'error' : 'primary'"
                 size="small"
                 :disabled="!vista.cambia"
                 :loading="ocupado('aplicar')"
@@ -742,7 +744,7 @@ async function aplicar(): Promise<void> {
             <NButton
               v-if="p.probar && p.instalado"
               size="small"
-              type="primary"
+              type="success"
               :data-testid="`piezas-probar-${p.id}`"
               @click="probar(p)"
             >

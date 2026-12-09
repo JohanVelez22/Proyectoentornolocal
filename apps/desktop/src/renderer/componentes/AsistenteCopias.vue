@@ -396,6 +396,7 @@ const opcionesDia = computed<SelectOption[]>(() =>
       </div>
       <div class="acciones">
         <NButton
+          type="success"
           size="small"
           secondary
           :disabled="!destino || !s3Completo"
@@ -497,6 +498,7 @@ const opcionesDia = computed<SelectOption[]>(() =>
         <span class="derecha">
           <NButton
             v-if="!primeraVez && actual < 3"
+            type="success"
             size="small"
             secondary
             :disabled="!todoValido"

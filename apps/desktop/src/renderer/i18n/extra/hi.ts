@@ -6,6 +6,7 @@ import { editoresHi } from '../editores/hi';
 import { piezasTerminalHi } from '../piezasTerminal/hi';
 import { instalacionesHi } from '../instalaciones/hi';
 import { topologiaHi } from '../topologia/hi';
+import { q10Hi } from '../q10/hi';
 import { q11Hi } from '../q11/hi';
 import { q5bHi } from '../q5b/hi';
 import { telegramPantallaHi } from '../telegramPantalla/hi';
@@ -6559,6 +6560,7 @@ export const hiExtra: TextosParciales = {
   },
   topologia: topologiaHi,
   q5b: q5bHi,
+  q10: q10Hi,
   q11: q11Hi,
   telegramPantalla: telegramPantallaHi,
   github: githubHi.ui,

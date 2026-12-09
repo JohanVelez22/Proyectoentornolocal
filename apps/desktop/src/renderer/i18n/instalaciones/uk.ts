@@ -44,6 +44,15 @@ export const instalacionesUk: TextosInstalaciones = {
       segundos: (s: number) => `${s} s`,
       etiqueta: 'Хід встановлення',
       aviso: 'Це може тривати кілька хвилин: не закривайте WolfCore Dev.',
+      desinstalar: {
+        fases: {
+          deteniendo: 'Зупинка…',
+          quitando: 'Видалення файлів…',
+          limpiando: 'Очищення…',
+        },
+        etiqueta: 'Перебіг видалення',
+        aviso: 'Це може тривати трохи: не закривайте WolfCore Dev.',
+      },
     },
     pwsh: {
       titulo: 'PowerShell 7',

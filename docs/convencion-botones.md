@@ -24,3 +24,11 @@ Reglas:
   `error` o `warning`: la convención no los cambia.
 - El texto del botón sobre cada color ya garantiza contraste AA en los 31 temas (`tema.ts`,
   `textoBotones`); no se fijan colores a mano.
+- Vigilancia (Q10): `apps/desktop/test/botones-color-por-accion.test.ts` lee los `.vue` y falla si un
+  botón cuya etiqueta es Quitar/Desinstalar/Borrar/Eliminar no es `error`, o si Instalar/Descargar/
+  Guardar/Exportar/Probar/Escuchar/Reproducir no es `success`. Las excepciones van en su lista, con
+  el motivo (p. ej. «Quitar selección» solo desmarca casillas). La lista solo puede encogerse.
+- Desinstalar y borrar con avance (Q10): las desinstalaciones y borrados largos muestran
+  `ProgresoInstalacion` con `tipo="desinstalar"` (barra roja, fases «Deteniendo», «Quitando
+  archivos», «Limpiando»). Si el núcleo no informa de avance real, la barra es indeterminada y la fase
+  la fija el paso real en que va el código; nunca se inventan porcentajes.

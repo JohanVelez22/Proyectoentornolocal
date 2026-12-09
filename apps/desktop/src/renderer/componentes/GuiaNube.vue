@@ -16,6 +16,7 @@ import {
 } from '../utilidades/ia';
 import { rellenar } from '../utilidades/equipo';
 import AjustesLocalIa from './AjustesLocalIa.vue';
+import Callout from './Callout.vue';
 import GuiasNubeGratis from './GuiasNubeGratis.vue';
 import ProgresoInstalacion from './ProgresoInstalacion.vue';
 import TextoLargo from './TextoLargo.vue';
@@ -31,7 +32,11 @@ import TextoLargo from './TextoLargo.vue';
  * OmniRoute ajeno hay que pegar la clave de su panel (entra por `guardarClave`): sin clave no se
  * añade. Si algo ajeno escucha en el puerto, se avisa de que puede no exigir clave.
  */
-const props = defineProps<{ proveedores: ProveedorIaPublico[] | null }>();
+const props = defineProps<{
+  proveedores: ProveedorIaPublico[] | null;
+  /** Sin el título propio (lo pone la sección plegable que la envuelve). */
+  sinTitulo?: boolean;
+}>();
 const emit = defineEmits<{ plantilla: [nombre: string] }>();
 
 const t = textos.ia.guia;
@@ -229,10 +234,17 @@ async function anadirYProbar(): Promise<void> {
 </script>
 
 <template>
-  <section class="guia" data-testid="guia-nube" :aria-label="t.titulo">
-    <h3>{{ t.titulo }}</h3>
-    <p>{{ t.queEs }}</p>
-    <p>{{ t.apiKey }}</p>
+  <section
+    class="guia"
+    :class="{ plano: sinTitulo }"
+    data-testid="guia-nube"
+    :aria-label="t.titulo"
+  >
+    <div class="wc-articulo introduccion">
+      <h3 v-if="!sinTitulo">{{ t.titulo }}</h3>
+      <p>{{ t.queEs }}</p>
+      <Callout nivel="info">{{ t.apiKey }}</Callout>
+    </div>
 
     <GuiasNubeGratis @plantilla="(n) => emit('plantilla', n)" />
 
@@ -403,7 +415,7 @@ async function anadirYProbar(): Promise<void> {
             <div class="acciones">
               <NButton
                 size="small"
-                type="primary"
+                type="success"
                 secondary
                 :loading="ocupado('omniroute-anadir') || prueba?.estado === 'probando'"
                 :disabled="!hayClave"
@@ -485,6 +497,12 @@ async function anadirYProbar(): Promise<void> {
   border: 1px solid rgba(128, 128, 128, 0.25);
   border-radius: var(--wc-radio-md);
   font-size: var(--wc-texto-sm);
+}
+/* Dentro de una sección plegable no repite el marco ni el título. */
+.guia.plano {
+  margin-bottom: 0;
+  padding: 0;
+  border: 0;
 }
 .guia h3,
 .guia h4,
