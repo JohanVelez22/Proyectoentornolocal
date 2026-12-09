@@ -104,6 +104,10 @@ function perezoso<T>(crear: Record<IdiomaUi, () => T>): Record<IdiomaUi, T> {
         if (!guardados.has(clave)) guardados.set(clave, fabrica());
         return guardados.get(clave) as T;
       },
+      // Se puede reemplazar como cualquier propiedad (las pruebas cambian un diccionario).
+      set: (valor: T) => {
+        guardados.set(clave, valor);
+      },
     });
   }
   return res;
