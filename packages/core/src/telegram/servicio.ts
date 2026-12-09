@@ -261,7 +261,18 @@ export interface DepsServicioTelegram {
    * G4: transcribe una nota de voz (OGG) con la vía de dictado configurada. Sin ella, las notas de
    * voz se responden con el motivo.
    */
-  transcribir?(audio: Uint8Array, senal: AbortSignal): Promise<string>;
+  transcribir?(
+    audio: Uint8Array,
+    senal: AbortSignal,
+    o: {
+      /**
+       * Puede salir el audio del equipo (dictado por un proveedor en la nube). Solo con la nube
+       * aceptada en la app (Telegram › Modelo) y sin una acción esperando el PIN: un PIN dicho
+       * nunca viaja a un proveedor. Sin permiso, una vía de nube falla con `voz.nube_sin_aceptar`.
+       */
+      permitirNube: boolean;
+    },
+  ): Promise<string>;
   /**
    * Respuesta con voz: el texto en un WAV con la voz neuronal dada (sherpa-onnx, local). Sin esto
    * o si falla, se responde solo con texto. Aquí se codifica a OGG/Opus para Telegram.
@@ -1452,24 +1463,34 @@ export class ServicioTelegram {
           throw new ErrorWolf('telegram.archivo_grande', '');
         }
         const audio = await cliente.descargar(archivo.ruta, MAX_BYTES_AUDIO_TELEGRAM, senal);
-        texto = (await transcribir(audio, senal)).trim();
+        // Se decide al transcribir (no al recibir): el PIN pudo pedirse mientras se descargaba.
+        const permitirNube = this.config.nubeAceptada && !this.ordenes.esperaPin(chatId);
+        texto = (await transcribir(audio, senal, { permitirNube })).trim();
       } catch (e) {
         if (senal.aborted || this.config.chat?.id !== chatId) return { resultado: 'error' };
-        this.registrar('recibido', 'pregunta', chatId, '', { voz: voz.duracion });
         const codigo = esErrorWolf(e) ? e.codigo : '';
+        // Con un PIN pendiente, la nota no se manda a la nube: igual que un texto que no es el
+        // PIN, se cancela la acción, se borra la nota (podía llevar el PIN dicho) y se pide escrito.
+        if (codigo === 'voz.nube_sin_aceptar' && this.ordenes.esperaPin(chatId)) {
+          await this.alTextoConPinPendiente(m);
+          return { resultado: 'ok' };
+        }
+        this.registrar('recibido', 'pregunta', chatId, '', { voz: voz.duracion });
         const salida =
-          codigo === 'voz.sin_texto'
-            ? t.audioVacio
-            : codigo === 'voz.audio_invalido' || codigo === 'voz.formato_local'
-              ? t.audioNoCompatible
-              : codigo === 'telegram.archivo_grande' || codigo === 'voz.audio_largo'
-                ? t.notaLarga.split('{segundos}').join(String(MAX_SEGUNDOS_NOTA_VOZ))
-                : codigo === 'herramientas.transcripcion_sin_motor' ||
-                    codigo === 'herramientas.transcripcion_sin_modelo'
-                  ? t.sinTranscripcionLocal
-                  : codigo.startsWith('telegram.')
-                    ? t.errorPregunta
-                    : t.sinDictado;
+          codigo === 'voz.nube_sin_aceptar'
+            ? t.nubeEnApp
+            : codigo === 'voz.sin_texto'
+              ? t.audioVacio
+              : codigo === 'voz.audio_invalido' || codigo === 'voz.formato_local'
+                ? t.audioNoCompatible
+                : codigo === 'telegram.archivo_grande' || codigo === 'voz.audio_largo'
+                  ? t.notaLarga.split('{segundos}').join(String(MAX_SEGUNDOS_NOTA_VOZ))
+                  : codigo === 'herramientas.transcripcion_sin_motor' ||
+                      codigo === 'herramientas.transcripcion_sin_modelo'
+                    ? t.sinTranscripcionLocal
+                    : codigo.startsWith('telegram.')
+                      ? t.errorPregunta
+                      : t.sinDictado;
         await this.enviarAlChat(salida, 'respuesta');
         return { resultado: 'error' };
       }

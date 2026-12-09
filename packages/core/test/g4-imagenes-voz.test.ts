@@ -517,6 +517,33 @@ describe('G4 · servicio de dictado', () => {
     });
   });
 
+  it('soloLocal: con la nube aceptada en el dictado, el audio tampoco sale (ni se lee la clave)', async () => {
+    const nube: ConfigProveedorIa = {
+      id: 'groq',
+      tipo: 'compatible',
+      nombre: 'Groq',
+      urlBase: 'https://api.groq.com/openai/v1',
+      modelo: null,
+    };
+    const { s } = servicio({ proveedores: [nube] });
+    await s.guardar(
+      { via: 'proveedor', proveedorId: 'groq', idioma: 'auto', modelo: 'whisper-large-v3-turbo' },
+      { confirmadoNube: true },
+    );
+    let leidas = 0;
+    await expect(
+      s.transcribir(wav(2), {
+        ...opciones,
+        soloLocal: true,
+        clave: async () => {
+          leidas++;
+          return 'gsk_clave_de_prueba';
+        },
+      }),
+    ).rejects.toMatchObject({ codigo: 'voz.nube_sin_aceptar' });
+    expect(leidas).toBe(0);
+  });
+
   it('rechaza proveedores sin audio y claves de más en la configuración', async () => {
     const { s } = servicio({
       proveedores: [{ id: 'a', tipo: 'anthropic', nombre: 'A', urlBase: null, modelo: null }],

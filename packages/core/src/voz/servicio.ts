@@ -105,6 +105,12 @@ export interface OpcionesDictado {
   maxSegundos: number;
   /** Tope del audio de entrada (por omisión `MAX_BYTES_AUDIO`; las notas de Telegram, 20 MB). */
   maxBytes?: number;
+  /**
+   * El audio no puede salir del equipo aunque el dictado esté aceptado en la nube (Telegram sin la
+   * nube aceptada en su pestaña, o con un PIN pendiente): una vía de nube falla con
+   * `voz.nube_sin_aceptar` antes de leer la clave ni enviar nada.
+   */
+  soloLocal?: boolean;
   /** La clave del proveedor (la lee el proceso principal del almacén; nunca se devuelve). */
   clave(proveedorId: string): Promise<string | null>;
   senal?: AbortSignal;
@@ -359,7 +365,7 @@ export class ServicioDictado {
       const p = (await this.d.proveedores()).find((x) => x.id === c.proveedorId);
       if (!p) throw new ErrorWolf('ia.proveedor_no_existe', 'El proveedor de IA ya no existe.');
       const local = proveedorEnEsteEquipo(p);
-      if (!local && c.nubeAceptada !== huellaDe(p)) {
+      if (!local && (o.soloLocal === true || c.nubeAceptada !== huellaDe(p))) {
         throw error('voz.nube_sin_aceptar', 'Acepte antes el aviso: el audio sale de su equipo.');
       }
       const modelo = c.modelo ?? modeloTranscripcionSugerido(p);

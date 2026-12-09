@@ -163,7 +163,11 @@ export function crearTelegram(d: DepsTelegramMain): ServicioTelegram {
     },
     ...(d.dictado
       ? {
-          transcribir: async (audio: Uint8Array, senal: AbortSignal) => {
+          transcribir: async (
+            audio: Uint8Array,
+            senal: AbortSignal,
+            permiso: { permitirNube: boolean },
+          ) => {
             const voz = d.dictado!;
             const leidas: string[] = [];
             try {
@@ -175,6 +179,8 @@ export function crearTelegram(d: DepsTelegramMain): ServicioTelegram {
                 // Telegram ya comprobó el tamaño con sus metadatos antes de descargar (20 MB).
                 maxBytes: MAX_BYTES_AUDIO_TELEGRAM,
                 senal,
+                // Sin la nube aceptada en Telegram › Modelo (o con un PIN pendiente), solo local.
+                soloLocal: permiso?.permitirNube !== true,
                 // La clave sale del almacén (nunca de Telegram) y no vuelve en ningún texto.
                 clave: async (id) => {
                   let k: string | null;

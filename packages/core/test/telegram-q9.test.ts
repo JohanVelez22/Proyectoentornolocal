@@ -1,6 +1,7 @@
 import { readFileSync, rmSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { ErrorWolf } from '../src/errores';
 import { codificarOggOpus, decodificarOggOpus, wavDePcm } from '../src/voz/oggOpus';
 import { CADUCIDAD_PENDIENTE_MS, MAX_TEXTO_VOZ, recortarParaVoz } from '../src/telegram/servicio';
 import { hasta, TelegramFalso, TOKEN_PRUEBA } from './telegram-falso';
@@ -205,6 +206,56 @@ describe('notas de voz: entrada', () => {
     expect(JSON.stringify(m.svc.registro())).not.toContain('123456');
     expect(JSON.stringify(m.svc.eventos())).not.toContain('123456');
     expect(textos(m).some((t) => t.includes('123456') || t.includes('1 2 3'))).toBe(false);
+    await m.svc.detener();
+  });
+
+  /** Dictado de nube simulado: sin permiso falla como la vía real, antes de enviar nada. */
+  function dictadoNube(permisos: boolean[]) {
+    return async (_a: Uint8Array, _s: AbortSignal, o: { permitirNube: boolean }) => {
+      permisos.push(o.permitirNube);
+      if (!o.permitirNube) {
+        throw new ErrorWolf('voz.nube_sin_aceptar', 'Acepte antes el aviso.');
+      }
+      return '¿qué hora es?';
+    };
+  }
+
+  it('sin la nube aceptada en Telegram, una nota no va al dictado de nube: aviso de aceptarla en la app', async () => {
+    const permisos: boolean[] = [];
+    const m = montar({ transcribir: dictadoNube(permisos) });
+    await vinculado(m);
+    m.tg.notaDeVoz(55, new Uint8Array([1]));
+    await hasta(() => textos(m).includes('NUBE_EN_APP'));
+    expect(permisos).toEqual([false]);
+    expect(m.asistente.preguntas).toHaveLength(0);
+    await m.svc.configurar({ nubeAceptada: true });
+    m.tg.notaDeVoz(55, new Uint8Array([1]));
+    await hasta(() => textos(m).includes('respuesta de Zen-Pas'));
+    expect(permisos).toEqual([false, true]);
+    await m.svc.detener();
+  });
+
+  it('con un PIN pendiente, la nota no viaja a la nube: se borra, se cancela la acción y se pide el PIN escrito', async () => {
+    const permisos: boolean[] = [];
+    const m = montar({ transcribir: dictadoNube(permisos) });
+    await m.svc.crearPin('48151623');
+    await m.svc.configurarAcciones({
+      encender: true,
+      apagar: true,
+      reiniciar: true,
+      detener_proceso: true,
+    });
+    await vinculado(m);
+    await m.svc.configurar({ nubeAceptada: true });
+    m.tg.escribir(55, '/apagar nginx');
+    await hasta(() => m.svc['ordenes'].esperaPin(55));
+    m.tg.notaDeVoz(55, new Uint8Array([1]));
+    const nota = m.tg.ultimoMensaje;
+    await hasta(() => textos(m).includes('SOLO_PIN'));
+    expect(permisos).toEqual([false]);
+    expect(m.tg.borrados().some((b) => b.mensaje === nota)).toBe(true);
+    expect(m.svc['ordenes'].esperaPin(55)).toBe(false);
+    expect(m.servicios.detenidos).toEqual([]);
     await m.svc.detener();
   });
 
