@@ -25,6 +25,28 @@ const PROHIBIDOS: { nombre: string; patron: RegExp }[] = [
  */
 const PERMITIDOS: Record<string, string> = {};
 
+/**
+ * Excepciones de UNA línea: archivo exacto + patrón exacto + la línea entera (sin espacios a los
+ * lados). Cualquier otra línea del mismo archivo, otro patrón u otro archivo sigue vigilado.
+ */
+const EXCEPCIONES_LINEA: { archivo: string; patron: string; linea: string; motivo: string }[] = [
+  {
+    archivo: 'chat/codigo.ts',
+    patron: 'PowerShell',
+    linea: "powershell: 'ps1',",
+    motivo:
+      'Q11: clave de la tabla lenguaje→extensión de «Guardar como archivo»: es la etiqueta de un ' +
+      'bloque de código (```powershell) para sugerir «codigo.ps1»; no ejecuta nada.',
+  },
+];
+
+export function lineaPermitida(archivo: string, patron: string, linea: string): boolean {
+  const l = linea.trim();
+  return EXCEPCIONES_LINEA.some(
+    (e) => e.archivo === archivo && e.patron === patron && e.linea === l,
+  );
+}
+
 function archivosTs(dir: string): string[] {
   const res: string[] = [];
   for (const e of readdirSync(dir, { withFileTypes: true })) {
@@ -67,6 +89,24 @@ describe('guardián de la capa Plataforma', () => {
     }
   });
 
+  it('la excepción de una línea no cubre otros archivos, patrones ni líneas', () => {
+    expect(lineaPermitida('chat/codigo.ts', 'PowerShell', "  powershell: 'ps1',")).toBe(true);
+    // Otro archivo con la misma línea.
+    expect(lineaPermitida('chat/servicio.ts', 'PowerShell', "powershell: 'ps1',")).toBe(false);
+    expect(lineaPermitida('codigo.ts', 'PowerShell', "powershell: 'ps1',")).toBe(false);
+    // Otro patrón en el mismo archivo.
+    expect(lineaPermitida('chat/codigo.ts', 'netsh', "powershell: 'ps1',")).toBe(false);
+    expect(lineaPermitida('chat/codigo.ts', "nombre '.exe'", "const e = 'php.exe';")).toBe(false);
+    // Otra línea del mismo archivo que use la palabra (ejecutar, otro valor, más texto).
+    expect(lineaPermitida('chat/codigo.ts', 'PowerShell', "run('powershell', [])")).toBe(false);
+    expect(lineaPermitida('chat/codigo.ts', 'PowerShell', "powershell: 'exe',")).toBe(false);
+    expect(
+      lineaPermitida('chat/codigo.ts', 'PowerShell', "powershell: 'ps1', x: run('powershell'),"),
+    ).toBe(false);
+    // Y el archivo entero no está en la lista de archivos permitidos.
+    expect(Object.hasOwn(PERMITIDOS, 'chat/codigo.ts')).toBe(false);
+  });
+
   it('ningún módulo fuera de plataforma/ usa process.platform, path.win32, PowerShell, netsh ni .exe', () => {
     const violaciones: string[] = [];
     for (const archivo of archivosTs(SRC)) {
@@ -75,7 +115,8 @@ describe('guardián de la capa Plataforma', () => {
       const lineas = sinComentarios(readFileSync(archivo, 'utf8')).split('\n');
       lineas.forEach((l, i) => {
         for (const p of PROHIBIDOS) {
-          if (p.patron.test(l)) violaciones.push(`${rel}:${i + 1} (${p.nombre}): ${l.trim()}`);
+          if (p.patron.test(l) && !lineaPermitida(rel, p.nombre, l))
+            violaciones.push(`${rel}:${i + 1} (${p.nombre}): ${l.trim()}`);
         }
       });
     }

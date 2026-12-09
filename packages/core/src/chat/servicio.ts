@@ -35,6 +35,7 @@ import type { DocumentoChat } from './limitesDocumentos';
 import { validarImagenes } from './imagenes';
 import { AlmacenChat, type Conversacion, type ResumenConversacion } from './almacen';
 import { buscarSecretos, quitarSecretos, type HallazgoSecreto } from './guardia';
+import { clasificarPreguntaChat, REGLA_SISTEMA_CHAT } from './reglaChat';
 import {
   contextoParaDocumentos,
   notaDocumentosAnteriores,
@@ -187,13 +188,17 @@ interface Intento {
 const argumento = (campo: string): ErrorWolf =>
   new ErrorWolf('chat.argumento_invalido', `Argumento no válido: ${campo}`, { campo });
 
-/** Instrucción de sistema: neutra y corta, sin nada del programa. */
-function instruccion(idioma: string, conDocumentos = false): string {
+/**
+ * Instrucción de sistema: neutra y corta. Del programa solo lleva la regla del Chat (Q11: no habla
+ * de él ni de cómo se usa; eso es de Zen-Pas), nunca su manual, su estado ni sus datos.
+ */
+export function instruccionChat(idioma: string, conDocumentos = false): string {
   const lengua = NOMBRES_IDIOMA_IA[idioma] ?? 'English';
   return [
     'Eres un asistente de conversación general: contestas sobre cualquier tema con claridad, sin rodeos y con amabilidad.',
     'No tienes acceso al equipo de la persona, a sus archivos, a sus proyectos ni a ningún programa; no ejecutas código ni abres enlaces. Trabajas solo con lo que la persona escribe o adjunta en esta conversación; si algo exigiera ese acceso, dilo.',
     'Nunca pidas contraseñas, claves ni tokens.',
+    REGLA_SISTEMA_CHAT,
     // P3b: la regla de los documentos solo cuando los hay (la instrucción sigue corta sin ellos).
     ...(conDocumentos ? [REGLA_DOCUMENTOS] : []),
     `Responde en ${lengua} (salvo que la persona use otro idioma) y en Markdown simple, sin HTML.`,
@@ -606,6 +611,14 @@ export class ServicioChat {
         });
       }
     }
+    // Q11: una pregunta sobre WolfCore Dev (su uso o lo interno) no sale hacia ningún modelo ni se
+    // guarda; la ventana muestra el aviso fijo y ofrece Zen-Pas. Va antes que todo lo demás.
+    if (!regenerar && clasificarPreguntaChat(texto).bloqueada) {
+      throw new ErrorWolf(
+        'chat.fuera_de_normas',
+        'Esta pregunta está fuera de las normas del Chat. Para ayuda con WolfCore Dev, pregunte a Zen-Pas.',
+      );
+    }
     if (pet.conversacionId !== null && this.ocupadas.has(pet.conversacionId)) {
       throw new ErrorWolf('chat.ocupado', 'Esta conversación ya está esperando una respuesta.');
     }
@@ -858,7 +871,7 @@ export class ServicioChat {
             plazoMs: inactivo,
             ...(this.d.ia.opcionesUso?.('chat') ?? {}),
           }).chat(it.clave, it.modelo, historial, {
-            sistema: instruccion(a.idioma, a.contextoTokens !== undefined),
+            sistema: instruccionChat(a.idioma, a.contextoTokens !== undefined),
             maxTokens: MAX_TOKENS_CHAT,
             ...(o.senal ? { senal: o.senal } : {}),
             ...(combo

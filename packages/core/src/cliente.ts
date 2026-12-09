@@ -92,6 +92,8 @@ export {
   type TipoImagenChat,
 } from './chat/limites';
 export * from './chat/limitesDocumentos';
+export { clasificarPreguntaChat, type ResultadoReglaChat } from './chat/reglaChat';
+export { MAX_CODIGO_GUARDAR, archivoParaCodigo, lenguajeCodigo } from './chat/codigo';
 export { ancla as anclaManual, buscarSecciones, trocearManual } from './lobo/manual';
 export {
   analizarUrl,
