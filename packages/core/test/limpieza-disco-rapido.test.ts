@@ -186,8 +186,11 @@ describe('análisis rápido de Limpiar disco', () => {
   it('el tope de concurrencia nunca baja de 1 y no cambia el resultado', async () => {
     const a = await montar({ concurrencia: { categorias: 0, carpetas: -3, entradas: 0 } });
     const b = await montar({});
-    expect(JSON.stringify(resumen(await a.l.analizar())).replace(/[A-Za-z]:[^,]*/g, '')).toBe(
-      JSON.stringify(resumen(await b.l.analizar())).replace(/[A-Za-z]:[^,]*/g, ''),
+    // Cada montaje vive en su propia carpeta temporal: se quita su raíz (en Windows, Linux y macOS).
+    const sinRaiz = (texto: string, raiz: string): string =>
+      texto.split(JSON.stringify(raiz).slice(1, -1)).join('<raiz>');
+    expect(sinRaiz(JSON.stringify(resumen(await a.l.analizar())), a.raiz)).toBe(
+      sinRaiz(JSON.stringify(resumen(await b.l.analizar())), b.raiz),
     );
   });
 });
