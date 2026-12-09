@@ -91,12 +91,27 @@ describe('punto de restauración', () => {
     expect(s).not.toMatch(/catch \{ exit 41/);
   });
 
-  it('cuenta los puntos antes y después y sale con 42 si no aumentaron', () => {
+  it('compara el SequenceNumber más alto antes y después (no el número de puntos) y sale con 42 si no subió', () => {
     const s = scriptPuntoRestauracion();
-    expect(s.match(/Get-ComputerRestorePoint/g)).toHaveLength(2);
+    // Windows puede purgar el punto más antiguo al crear el nuevo: el conteo no sirve.
+    expect(s).not.toMatch(/\.Count\b/);
+    expect(s).toMatch(/SequenceNumber/);
+    expect(s.match(/Get-ComputerRestorePoint/g)).toHaveLength(1);
+    expect(s).toMatch(/\$antes = Get-SecuenciaMaxima/);
+    expect(s).toMatch(/\$despues = Get-SecuenciaMaxima/);
     expect(s).toMatch(/\$despues -le \$antes\) \{ exit 42 \}/);
     expect(s.indexOf('$antes =')).toBeLessThan(s.indexOf('Checkpoint-Computer'));
     expect(s.indexOf('Checkpoint-Computer')).toBeLessThan(s.indexOf('$despues ='));
+  });
+
+  it('la directiva DisableSR = 1 cuenta como Protección del sistema apagada (41), antes de intentar nada', () => {
+    const s = scriptPuntoRestauracion();
+    expect(s).toContain(
+      String.raw`'HKLM:\SOFTWARE\Policies\Microsoft\Windows NT\SystemRestore' -Name 'DisableSR'`,
+    );
+    expect(s).toMatch(/\$sr -eq 1\) \{ exit 41 \}/);
+    expect(s.indexOf('DisableSR')).toBeLessThan(s.indexOf('Checkpoint-Computer'));
+    expect(s.indexOf('DisableSR')).toBeLessThan(s.indexOf('$antes ='));
   });
 
   it('detalleSalidaPunto clasifica 41 y 42; el resto no se reinterpreta', () => {
