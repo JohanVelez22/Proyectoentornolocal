@@ -72,6 +72,13 @@ export interface OpcionesLectura {
   voz: string | null;
   /** Lo que se dice en lugar de un bloque de código. */
   etiquetaCodigo: string;
+  /** Con la voz de un proveedor: lo que se dice en lugar de una ruta o una clave (el núcleo las quita). */
+  marcadores?: { ruta: string; clave: string };
+  /**
+   * La respuesta pudo salir de documentos cuyo contenido no se confirmó enviar a la nube: si la
+   * voz elegida es la de un proveedor, se lee con la del sistema.
+   */
+  sinNube?: boolean;
 }
 
 /** Las voces neuronales instaladas, listas para elegir (vacío si falta el programa de voz). */
@@ -92,9 +99,14 @@ function depsNeuronales(vozId: string): DependenciasCola {
   };
 }
 /** La voz de un proveedor (IA › Voz): el proceso principal pone la clave y comprueba el aviso. */
-function depsNube(origen: 'zenpas' | 'chat' | 'prueba'): DependenciasCola {
+function depsNube(
+  origen: 'zenpas' | 'chat' | 'prueba',
+  marcadores: { ruta: string; clave: string } | undefined,
+): DependenciasCola {
   return {
-    sintetizar: async (texto) => (await api().lecturaNube.sintetizar({ texto, origen })).wav,
+    sintetizar: async (texto) =>
+      (await api().lecturaNube.sintetizar({ texto, origen, ...(marcadores ? { marcadores } : {}) }))
+        .wav,
     reproducir: (wav) => reproducirWav(wav),
     cancelarSintesis: () =>
       void api()
@@ -122,12 +134,16 @@ function leer(id: string, md: string, o: OpcionesLectura): boolean {
   const texto = textoParaLeer(md, o.etiquetaCodigo);
   const vozId = idVozNeuronal(o.voz);
   if (vozId !== null && texto !== '') return leerPorTrozos(id, texto, depsNeuronales(vozId), o);
-  if (esVozNube(o.voz) && texto !== '') return leerPorTrozos(id, texto, depsNube(origenDe(id)), o);
+  const nube = esVozNube(o.voz);
+  if (nube && !o.sinNube && texto !== '') {
+    return leerPorTrozos(id, texto, depsNube(origenDe(id), o.marcadores), o);
+  }
   if (!sintesisDisponible()) return false;
   parar();
   const trozos = trocearLectura(texto);
   if (trozos.length === 0) return false;
-  hablarConSistema(id, trozos, o, ++turno);
+  // Sin la nube para esta respuesta: la voz del sistema (la del idioma).
+  hablarConSistema(id, trozos, nube ? { ...o, voz: null } : o, ++turno);
   return true;
 }
 

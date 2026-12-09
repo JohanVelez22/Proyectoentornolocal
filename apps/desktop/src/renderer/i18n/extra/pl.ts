@@ -6511,6 +6511,8 @@ export const plExtra: TextosParciales = {
     seguir: 'Wznów',
     parar: 'Zatrzymaj',
     bloqueCodigo: 'Blok kodu',
+    /** Lo que se dice con la voz de un proveedor en lugar de una ruta o una clave. */
+    marcadoresLectura: { ruta: 'ścieżka', clave: 'klucz' },
     ajustes: {
       titulo: 'Głos',
       intro:
@@ -6587,7 +6589,7 @@ export const plExtra: TextosParciales = {
       agregarAyudaLectura:
         'OpenAI oferuje głosy (gpt-4o-mini-tts, tts-1): w „Dodaj dostawcę” wybierz OpenAI.',
       avisoNubeLectura:
-        'Z {proveedor} tekst odpowiedzi czytanych na głos opuszcza Twój komputer i trafia do tej usługi.',
+        'Z {proveedor} tekst odpowiedzi czytanych na głos opuszcza Twój komputer i trafia do tej usługi: odpowiedzi Zen-Pas i Czatu, także gdy pisze je model lokalny, łącznie z tekstem z załączonych dokumentów. Ścieżki i wszystko, co wygląda na klucz, nie są wysyłane.',
       aceptoNubeLectura: 'Rozumiem, że tekst opuszcza mój komputer',
       costeLectura:
         'Jeśli dostawca pobiera opłaty za głosy, każde czytanie jest zapisywane w AI › Użycie.',

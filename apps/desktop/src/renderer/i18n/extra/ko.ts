@@ -6272,6 +6272,8 @@ export const koExtra: TextosParciales = {
     seguir: '계속',
     parar: '중지',
     bloqueCodigo: '코드 블록',
+    /** Lo que se dice con la voz de un proveedor en lugar de una ruta o una clave. */
+    marcadoresLectura: { ruta: '경로', clave: '키' },
     ajustes: {
       titulo: '음성',
       intro: 'Zen-Pas와 채팅에 말로 질문하고 답변을 들으십시오. 오디오는 저장되지 않습니다.',
@@ -6346,7 +6348,7 @@ export const koExtra: TextosParciales = {
       agregarAyudaLectura:
         'OpenAI는 음성을 제공합니다(gpt-4o-mini-tts, tts-1). “공급자 추가”에서 OpenAI를 선택하세요.',
       avisoNubeLectura:
-        '{proveedor}를 사용하면 소리 내어 읽는 답변의 텍스트가 컴퓨터를 떠나 해당 서비스로 전송됩니다.',
+        '{proveedor}를 사용하면 소리 내어 읽는 답변의 텍스트가 컴퓨터를 떠나 해당 서비스로 전송됩니다. Zen-Pas와 채팅의 답변이 대상이며, 로컬 모델이 쓴 답변과 첨부 문서에서 가져온 내용도 포함됩니다. 경로와 키처럼 보이는 것은 전송되지 않습니다.',
       aceptoNubeLectura: '텍스트가 내 컴퓨터를 떠난다는 것을 이해합니다',
       costeLectura: '공급자가 음성에 요금을 부과하면 읽을 때마다 AI › 사용량에 기록됩니다.',
       guardarVozNube: '공급자 음성 저장',

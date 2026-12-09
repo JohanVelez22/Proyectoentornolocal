@@ -6465,6 +6465,8 @@ export const ruExtra: TextosParciales = {
     seguir: 'Продолжить',
     parar: 'Стоп',
     bloqueCodigo: 'Блок кода',
+    /** Lo que se dice con la voz de un proveedor en lugar de una ruta o una clave. */
+    marcadoresLectura: { ruta: 'путь', clave: 'ключ' },
     ajustes: {
       titulo: 'Голос',
       intro: 'Диктуйте вопросы Zen-Pas и Чату и слушайте ответы. Аудио никогда не сохраняется.',
@@ -6539,7 +6541,7 @@ export const ruExtra: TextosParciales = {
       agregarAyudaLectura:
         'OpenAI предлагает голоса (gpt-4o-mini-tts, tts-1): в «Добавить провайдера» выберите OpenAI.',
       avisoNubeLectura:
-        'С {proveedor} текст ответов, читаемых вслух, покидает ваш компьютер и отправляется в этот сервис.',
+        'С {proveedor} текст ответов, читаемых вслух, покидает ваш компьютер и отправляется в этот сервис: ответы Zen-Pas и чата, даже если их пишет локальная модель, включая текст из прикреплённых документов. Пути и всё, что похоже на ключ, не отправляются.',
       aceptoNubeLectura: 'Я понимаю, что текст покидает мой компьютер',
       costeLectura:
         'Если провайдер берёт плату за голоса, каждое чтение отмечается в ИИ › Использование.',

@@ -6430,6 +6430,8 @@ export const jaExtra: TextosParciales = {
     seguir: '再開',
     parar: '停止',
     bloqueCodigo: 'コードブロック',
+    /** Lo que se dice con la voz de un proveedor en lugar de una ruta o una clave. */
+    marcadoresLectura: { ruta: 'パス', clave: 'キー' },
     ajustes: {
       titulo: '音声',
       intro: 'Zen-Pas やチャットに声で質問し、回答を聞くことができます。音声は保存されません。',
@@ -6506,7 +6508,7 @@ export const jaExtra: TextosParciales = {
       agregarAyudaLectura:
         'OpenAI は音声を提供しています（gpt-4o-mini-tts、tts-1）。「プロバイダーを追加」で OpenAI を選んでください。',
       avisoNubeLectura:
-        '{proveedor} を使うと、読み上げる回答のテキストがこのパソコンからそのサービスへ送られます。',
+        '{proveedor} を使うと、読み上げる回答のテキストがこのパソコンからそのサービスへ送られます。Zen-Pas とチャットの回答が対象で、ローカルモデルが書いた回答や、添付した文書から取った内容も含まれます。パスやキーに見えるものは送られません。',
       aceptoNubeLectura: 'テキストがこのパソコンの外に送られることを理解しました',
       costeLectura:
         'プロバイダーが音声に課金する場合、読み上げごとに AI › 使用状況 に記録されます。',

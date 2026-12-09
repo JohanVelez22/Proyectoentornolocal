@@ -306,6 +306,7 @@ function probar(): void {
     idioma: idioma.value,
     voz: dictado.vozLectura,
     etiquetaCodigo: tm.bloqueCodigo,
+    marcadores: tm.marcadoresLectura,
   });
 }
 </script>

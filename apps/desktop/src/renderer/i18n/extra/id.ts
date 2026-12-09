@@ -6400,6 +6400,8 @@ export const idExtra: TextosParciales = {
     seguir: 'Lanjutkan',
     parar: 'Hentikan',
     bloqueCodigo: 'Blok kode',
+    /** Lo que se dice con la voz de un proveedor en lugar de una ruta o una clave. */
+    marcadoresLectura: { ruta: 'sebuah jalur', clave: 'sebuah kunci' },
     ajustes: {
       titulo: 'Suara',
       intro:
@@ -6475,7 +6477,7 @@ export const idExtra: TextosParciales = {
       agregarAyudaLectura:
         'OpenAI menyediakan suara (gpt-4o-mini-tts, tts-1): di “Tambah penyedia” pilih OpenAI.',
       avisoNubeLectura:
-        'Dengan {proveedor}, teks jawaban yang dibacakan keluar dari komputer Anda menuju layanan itu.',
+        'Dengan {proveedor}, teks jawaban yang dibacakan keluar dari komputer Anda menuju layanan itu: jawaban Zen-Pas dan Chat, juga saat ditulis oleh model lokal, termasuk teks yang diambil dari dokumen lampiran. Jalur dan apa pun yang tampak seperti kunci tidak dikirim.',
       aceptoNubeLectura: 'Saya mengerti bahwa teks keluar dari komputer saya',
       costeLectura:
         'Jika penyedia mengenakan biaya untuk suara, setiap pembacaan dicatat di AI › Penggunaan.',

@@ -32,6 +32,8 @@ const props = defineProps<{
   respaldo?: boolean | undefined;
   /** G4: id para «Leer en voz alta» (solo las respuestas del modelo). */
   idLectura?: string | undefined;
+  /** La respuesta pudo salir de documentos: «Leer» nunca usa la voz de un proveedor. */
+  sinNubeLectura?: boolean | undefined;
 }>();
 const emit = defineEmits<{ reintentar: [] }>();
 
@@ -108,6 +110,7 @@ onBeforeUnmount(() => {
         v-if="rol === 'asistente' && idLectura && partes.respuesta"
         :id="idLectura"
         :texto="partes.respuesta"
+        :sin-nube="sinNubeLectura === true"
         con-texto
       />
       <button

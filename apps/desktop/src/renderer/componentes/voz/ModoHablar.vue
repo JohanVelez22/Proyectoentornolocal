@@ -54,8 +54,13 @@ const props = withDefaults(
      * ancho que pone quien lo usa). Sin él, junto al botón.
      */
     destino?: string;
+    /**
+     * Hay documentos en la conversación (o esperando a enviarse): la respuesta puede citarlos y
+     * no se dice con la voz de un proveedor, sino con la del sistema. Se mira en cada respuesta.
+     */
+    sinNube?: () => boolean;
   }>(),
-  { deshabilitado: false, compacto: false, destino: undefined },
+  { deshabilitado: false, compacto: false, destino: undefined, sinNube: () => false },
 );
 
 const t = textos.q11.hablar;
@@ -123,10 +128,14 @@ async function crearFabricaHablante(): Promise<() => Hablante> {
   // si falla, responde la del sistema.
   if (esVozNube(dictado.vozLectura)) {
     notaVoz.value = null;
-    return () =>
-      new HablanteNeuronal({
+    const origen = props.origen;
+    const marcadores = tm.marcadoresLectura;
+    return () => {
+      // Con documentos en la conversación, esta respuesta con la voz del sistema.
+      if (props.sinNube()) return sistema();
+      return new HablanteNeuronal({
         sintetizar: async (texto) =>
-          (await api().lecturaNube.sintetizar({ texto, origen: 'zenpas' })).wav,
+          (await api().lecturaNube.sintetizar({ texto, origen, marcadores })).wav,
         reproducir: (wav) => reproducirWav(wav),
         cancelarSintesis: () =>
           void api()
@@ -134,6 +143,7 @@ async function crearFabricaHablante(): Promise<() => Hablante> {
             .catch(() => undefined),
         respaldo: sistema,
       });
+    };
   }
   const vozId = idVozNeuronal(dictado.vozLectura);
   if (vozId !== null) {

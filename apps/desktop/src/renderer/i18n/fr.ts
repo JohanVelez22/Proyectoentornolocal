@@ -12299,6 +12299,8 @@ export const fr: Textos = {
     seguir: 'Reprendre',
     parar: 'Arrêter',
     bloqueCodigo: 'Bloc de code',
+    /** Lo que se dice con la voz de un proveedor en lugar de una ruta o una clave. */
+    marcadoresLectura: { ruta: 'un chemin', clave: 'une clé' },
     ajustes: {
       titulo: 'Voix',
       intro:
@@ -12376,7 +12378,7 @@ export const fr: Textos = {
       agregarAyudaLectura:
         'OpenAI propose des voix (gpt-4o-mini-tts, tts-1) : dans « Ajouter un fournisseur », choisissez OpenAI.',
       avisoNubeLectura:
-        'Avec {proveedor}, le texte des réponses lues à voix haute quitte votre ordinateur vers ce service.',
+        'Avec {proveedor}, le texte des réponses lues à voix haute quitte votre ordinateur vers ce service : celles de Zen-Pas et du Chat, même quand un modèle local les écrit, y compris ce qu’elles reprennent des documents joints. Les chemins et tout ce qui ressemble à une clé ne sont pas envoyés.',
       aceptoNubeLectura: 'Je comprends que le texte quitte mon ordinateur',
       costeLectura:
         'Si le fournisseur facture les voix, chaque lecture est notée dans IA › Utilisation.',
