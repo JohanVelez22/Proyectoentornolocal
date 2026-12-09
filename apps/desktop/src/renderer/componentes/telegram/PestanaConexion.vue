@@ -25,6 +25,7 @@ import { textos } from '../../i18n';
 import { useTelegram } from '../../stores/telegram';
 import { rellenarIdentidad } from '../../utilidades/telegramTexto';
 import EstadoPunto from '../EstadoPunto.vue';
+import SeccionPlegable from '../SeccionPlegable.vue';
 import TituloSeccion from '../TituloSeccion.vue';
 
 /**
@@ -160,6 +161,13 @@ function abrirBot(): void {
 
 /** Los tipos de aviso que el núcleo conoce (las claves de sus preferencias). */
 const tiposAviso = computed(() => Object.keys(e.value?.avisos ?? {}) as TipoAviso[]);
+/** «8 de 13 activados»: el resumen de la sección plegada de avisos. */
+const resumenAvisos = computed(() =>
+  textos.q8.avisosMarcados(
+    tiposAviso.value.filter((x) => e.value?.avisos[x]).length,
+    tiposAviso.value.length,
+  ),
+);
 const usuarioBot = computed(() => e.value?.bot?.usuario ?? null);
 const final = computed(() => e.value?.token.final ?? '');
 
@@ -494,19 +502,25 @@ const quien = (c: { nombre: string; usuario: string | null; id: number }): strin
           </template>
         </template>
 
-        <p class="subtitulo">{{ t.avisosTitulo }}</p>
-        <small class="ayuda">{{ t.avisosAyuda }}</small>
-        <div class="casillas">
-          <NCheckbox
-            v-for="tipo in tiposAviso"
-            :key="tipo"
-            :checked="e.avisos[tipo]"
-            :disabled="ocupado"
-            @update:checked="(v: boolean) => marcarAviso(tipo, v)"
-          >
-            {{ ta.tipos[tipo] ?? tipo }}
-          </NCheckbox>
-        </div>
+        <!-- Q8: la lista larga de avisos va plegada; su resumen dice cuántos están marcados. -->
+        <SeccionPlegable
+          :titulo="t.avisosTitulo"
+          :resumen="`${resumenAvisos} · ${t.avisosAyuda}`"
+          testid="telegram-avisos-plegable"
+          class="avisos-plegable"
+        >
+          <div class="casillas">
+            <NCheckbox
+              v-for="tipo in tiposAviso"
+              :key="tipo"
+              :checked="e.avisos[tipo]"
+              :disabled="ocupado"
+              @update:checked="(v: boolean) => marcarAviso(tipo, v)"
+            >
+              {{ ta.tipos[tipo] ?? tipo }}
+            </NCheckbox>
+          </div>
+        </SeccionPlegable>
 
         <!-- P9b: las órdenes y el PIN tienen su pestaña; aquí, el aviso y el atajo. -->
         <p class="subtitulo">{{ tc.comandos }}</p>

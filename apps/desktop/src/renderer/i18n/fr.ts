@@ -12,6 +12,7 @@ import { piezasTerminalFr } from './piezasTerminal/fr';
 import { instalacionesFr } from './instalaciones/fr';
 import { topologiaFr } from './topologia/fr';
 import { q10Fr } from './q10/fr';
+import { q8Fr } from './q8/fr';
 import { q11Fr } from './q11/fr';
 import { q5bFr } from './q5b/fr';
 import { telegramPantallaFr } from './telegramPantalla/fr';
@@ -12692,6 +12693,7 @@ export const fr: Textos = {
   topologia: topologiaFr,
   q5b: q5bFr,
   q10: q10Fr,
+  q8: q8Fr,
   q11: q11Fr,
   telegramPantalla: telegramPantallaFr,
   github: githubFr.ui,

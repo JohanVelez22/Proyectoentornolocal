@@ -7,6 +7,7 @@ import { piezasTerminalEn } from './piezasTerminal/en';
 import { instalacionesEn } from './instalaciones/en';
 import { topologiaEn } from './topologia/en';
 import { q10En } from './q10/en';
+import { q8En } from './q8/en';
 import { q11En } from './q11/en';
 import { q5bEn } from './q5b/en';
 import { telegramPantallaEn } from './telegramPantalla/en';
@@ -12326,6 +12327,7 @@ export const en: Textos = {
   topologia: topologiaEn,
   q5b: q5bEn,
   q10: q10En,
+  q8: q8En,
   q11: q11En,
   telegramPantalla: telegramPantallaEn,
   github: githubEn.ui,

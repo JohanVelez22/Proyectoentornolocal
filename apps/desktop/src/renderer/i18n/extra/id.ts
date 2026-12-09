@@ -7,6 +7,7 @@ import { piezasTerminalId } from '../piezasTerminal/id';
 import { instalacionesId } from '../instalaciones/id';
 import { topologiaId } from '../topologia/id';
 import { q10Id } from '../q10/id';
+import { q8Id } from '../q8/id';
 import { q11Id } from '../q11/id';
 import { q5bId } from '../q5b/id';
 import { telegramPantallaId } from '../telegramPantalla/id';
@@ -6836,6 +6837,7 @@ export const idExtra: TextosParciales = {
   topologia: topologiaId,
   q5b: q5bId,
   q10: q10Id,
+  q8: q8Id,
   q11: q11Id,
   telegramPantalla: telegramPantallaId,
   github: githubId.ui,

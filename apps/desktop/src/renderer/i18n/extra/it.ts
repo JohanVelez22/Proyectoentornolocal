@@ -7,6 +7,7 @@ import { piezasTerminalIt } from '../piezasTerminal/it';
 import { instalacionesIt } from '../instalaciones/it';
 import { topologiaIt } from '../topologia/it';
 import { q10It } from '../q10/it';
+import { q8It } from '../q8/it';
 import { q11It } from '../q11/it';
 import { q5bIt } from '../q5b/it';
 import { telegramPantallaIt } from '../telegramPantalla/it';
@@ -6954,6 +6955,7 @@ export const itExtra: TextosParciales = {
   topologia: topologiaIt,
   q5b: q5bIt,
   q10: q10It,
+  q8: q8It,
   q11: q11It,
   telegramPantalla: telegramPantallaIt,
   github: githubIt.ui,
