@@ -1,3 +1,4 @@
+import { opcionesVentanaBase } from './iconoApp';
 import { join } from 'node:path';
 import {
   BrowserWindow,
@@ -156,9 +157,10 @@ export function crearDepsElectron(o: OpcionesCapturaElectron): Omit<DepsCaptura,
       return s ? aImagen(s) : null;
     },
     crearVentana(): VentanaCaptura {
-      const v = new BrowserWindow(
-        opcionesVentanaCaptura({ preload: join(o.carpetaPreload, 'captura.cjs'), zona }),
-      );
+      const v = new BrowserWindow({
+        ...opcionesVentanaBase(),
+        ...opcionesVentanaCaptura({ preload: join(o.carpetaPreload, 'captura.cjs'), zona }),
+      });
       // La ventana de captura no sale en capturas de pantalla ni grabaciones de otros programas.
       v.setContentProtection(true);
       ventanasDeCaptura.add(v);

@@ -82,7 +82,7 @@ describe('Icono de la bandeja por estado (P4)', () => {
     const yml = readFileSync(join(__dirname, '..', 'electron-builder.yml'), 'utf8');
     for (const e of ESTADOS) {
       const ico = readFileSync(join(RECURSOS, archivoIconoBandeja(e, 'win32')));
-      expect([ico.readUInt16LE(0), ico.readUInt16LE(2), ico.readUInt16LE(4)]).toEqual([0, 1, 5]);
+      expect([ico.readUInt16LE(0), ico.readUInt16LE(2), ico.readUInt16LE(4)]).toEqual([0, 1, 6]);
       const png = readFileSync(join(RECURSOS, archivoIconoBandeja(e, 'linux')));
       expect(png.subarray(1, 4).toString()).toBe('PNG');
       expect(png.readUInt32BE(16)).toBe(32);

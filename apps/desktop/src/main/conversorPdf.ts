@@ -1,3 +1,4 @@
+import { opcionesVentanaBase } from './iconoApp';
 import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
@@ -42,7 +43,11 @@ export async function imprimirHtmlAPdfConOpciones(
     instalarFiltro(ses, registro);
     ses.setPermissionRequestHandler((_w, _p, cb) => cb(false));
     quitar = registro.permitir(permitido);
-    ventana = new BrowserWindow({ show: false, webPreferences: { ...PREFERENCIAS_IMPRESION } });
+    ventana = new BrowserWindow({
+      ...opcionesVentanaBase(),
+      show: false,
+      webPreferences: { ...PREFERENCIAS_IMPRESION },
+    });
     const w = ventana;
     w.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
     w.webContents.on('will-navigate', (e) => e.preventDefault());
