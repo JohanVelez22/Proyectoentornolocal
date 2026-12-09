@@ -304,6 +304,8 @@ const MAX_CLAVES_AVISO = 200;
 export const MAX_PENDIENTES = 5;
 /** Una solicitud `/start` sin aprobar caduca a las 24 h (también tras reiniciar la app). */
 export const CADUCIDAD_PENDIENTE_MS = 24 * 3_600_000;
+/** Como mucho una escritura del archivo por minuto por mensajes de chats desconocidos. */
+const INTERVALO_IGNORADO_MS = 60_000;
 /** Tope del texto que se convierte en voz (el mensaje de texto va entero). */
 export const MAX_TEXTO_VOZ = 1500;
 /** Tipos MIME de un archivo de audio que se entiende (el de las notas de voz: OGG con Opus). */
@@ -466,6 +468,10 @@ export class ServicioTelegram {
   private conexion: ConexionTelegram = 'desconectado';
   private codigoError: string | null = null;
   private ignorados = 0;
+  /** Reloj monótono de la última escritura por un mensaje ignorado (límite de una por minuto). */
+  private ignoradoGuardadoEn: number | null = null;
+  /** Hay un `ultimoIgnorado` en memoria que aún no se escribió. */
+  private ignoradoSinGuardar = false;
   private cola: Promise<void> = Promise.resolve();
   private colaRegistro: Promise<void> = Promise.resolve();
   private bucle: Promise<void> | null = null;
@@ -645,6 +651,8 @@ export class ServicioTelegram {
   // ---------- persistencia ----------
 
   protected guardarConfig(): Promise<void> {
+    // Cada escritura lleva la configuración entera: también el último ignorado pendiente.
+    this.ignoradoSinGuardar = false;
     const texto = JSON.stringify(this.config, null, 2);
     this.cola = this.cola
       .then(async () => {
@@ -1033,6 +1041,7 @@ export class ServicioTelegram {
   async detener(): Promise<void> {
     await this.detenerBucle();
     this.fijarConexion('desconectado', null);
+    if (this.ignoradoSinGuardar) await this.guardarConfig();
     await this.guardado();
   }
 
@@ -1224,7 +1233,18 @@ export class ServicioTelegram {
         usuario: m.usuario,
         fecha: new Date(this.ahora()).toISOString(),
       };
-      await this.guardarConfig();
+      // Un desconocido no puede forzar una escritura del archivo por mensaje: en memoria siempre
+      // al día; en disco como mucho una vez por minuto (lo que falte se guarda al detener).
+      const t = this.monotono();
+      if (
+        this.ignoradoGuardadoEn === null ||
+        t - this.ignoradoGuardadoEn >= INTERVALO_IGNORADO_MS
+      ) {
+        this.ignoradoGuardadoEn = t;
+        await this.guardarConfig();
+      } else {
+        this.ignoradoSinGuardar = true;
+      }
     }
     this.ignorar(m.chatId, m.usuario, 'ignorado');
   }

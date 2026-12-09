@@ -99,6 +99,30 @@ describe('mensajes que no son /start sin chat vinculado', () => {
     await m.svc.detener();
   });
 
+  it('un desconocido no fuerza una escritura en disco por mensaje: como mucho una por minuto', async () => {
+    const m = montar();
+    await m.svc.guardarToken(TOKEN_PRUEBA);
+    const enDisco = async (): Promise<unknown> => {
+      await m.svc.guardado();
+      return (config()['ultimoIgnorado'] as { usuario: string } | null)?.usuario;
+    };
+    await procesado(m, m.tg.escribir(70, 'uno', { usuario: 'pepe' }));
+    expect(await enDisco()).toBe('pepe');
+    // Dentro del mismo minuto: en memoria al día, en disco sin reescribir.
+    await procesado(m, m.tg.escribir(71, 'dos', { usuario: 'juan' }));
+    expect((await m.svc.estado()).ultimoIgnorado).toMatchObject({ usuario: 'juan' });
+    expect(await enDisco()).toBe('pepe');
+    // Pasado el minuto se vuelve a escribir.
+    m.reloj.t += 60_000;
+    await procesado(m, m.tg.escribir(72, 'tres', { usuario: 'luis' }));
+    expect(await enDisco()).toBe('luis');
+    // Lo que quedó sin escribir se guarda al detener.
+    await procesado(m, m.tg.escribir(73, 'cuatro', { usuario: 'ana' }));
+    expect(await enDisco()).toBe('luis');
+    await m.svc.detener();
+    expect(await enDisco()).toBe('ana');
+  });
+
   it('con un chat vinculado no se muestra el aviso', async () => {
     const m = montar();
     await vinculado(m);
