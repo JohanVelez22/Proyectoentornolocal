@@ -4,7 +4,12 @@ import { SUPERFICIES } from '../../shared/superficies';
 import { contraste } from '../tema';
 import { fondosDeTexto, type TemaResuelto } from '../temas';
 import { asegurar, contrasteMinimo as contrasteMinimoCon, fundir } from './colores';
-import { LOGOS, type ClaveLogo, type DatosLogo } from './logosDatos';
+import { LOGOS as LOGOS_SIMPLE_ICONS, type DatosLogo } from './logosDatos';
+import { LOGOS_EXTRA, type ClaveLogoExtra } from './logosExtra';
+
+/** Logos de marca: los copiados de Simple Icons más los de `logosExtra.ts` (con su origen y licencia). */
+const LOGOS: Record<ClaveLogo, DatosLogo> = { ...LOGOS_SIMPLE_ICONS, ...LOGOS_EXTRA };
+export type ClaveLogo = keyof typeof LOGOS_SIMPLE_ICONS | ClaveLogoExtra;
 
 /**
  * Logo de cada tecnología (lenguaje, servicio, base de datos, tipo de proyecto) para reconocerla de
@@ -88,7 +93,9 @@ const LOGO_DE_ID: Record<string, ClaveLogo | ClaveGenerica> = {
   springboot: 'springboot',
   aspnet: 'dotnet',
   // Agentes de IA (ids de `IdAgente`) y programas con interfaz (ids de `IdAppWinget`). Codex y Hermes
-  // Agent no están en Simple Icons: sin logo, la tarjeta usa su icono genérico.
+  // Agent no están en el Simple Icons actual: sus logos van en `logosExtra.ts`.
+  codex: 'openai',
+  hermes: 'hermes',
   'claude-code': 'claudecode',
   claudeDesktop: 'claude',
   opencode: 'opencode',

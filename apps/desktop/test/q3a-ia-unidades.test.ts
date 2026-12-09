@@ -42,9 +42,9 @@ describe('Logos de los agentes (IA › Agentes)', () => {
     expect(logoDe(id)?.tipo).toBe('marca');
   });
 
-  it('Codex y Hermes Agent no tienen logo en Simple Icons: la tarjeta usa su icono genérico', () => {
-    expect(claveLogoDe('codex')).toBeNull();
-    expect(claveLogoDe('hermes')).toBeNull();
+  it('Codex y Hermes Agent no están en el Simple Icons actual: llevan logo propio (logosExtra)', () => {
+    expect(claveLogoDe('codex')).toBe('openai');
+    expect(claveLogoDe('hermes')).toBe('hermes');
   });
 
   it('cada agente con interfaz (winget) y LM Studio tienen logo', () => {

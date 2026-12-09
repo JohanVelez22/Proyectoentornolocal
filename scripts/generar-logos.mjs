@@ -64,7 +64,7 @@ export const LOGOS = {
   zig: 'Zig',
   zsh: 'Zsh',
   bash: 'Gnubash',
-  // Agentes de IA y programas con interfaz (IA › Agentes). OpenAI y Hermes Agent no tienen logo propio.
+  // Agentes de IA y programas con interfaz (IA › Agentes). Los de Codex (OpenAI) y Hermes Agent no salen de aquí: van a mano en logosExtra.ts.
   claude: 'Claude',
   claudecode: 'Claudecode',
   googlegemini: 'Googlegemini',
