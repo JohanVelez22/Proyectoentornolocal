@@ -77,28 +77,32 @@ describe('Home a Pro: la interfaz', () => {
   });
 });
 
-describe('Home a Pro: nunca otra clave, KMS ni activadores en el código', { timeout: 30_000 }, () => {
-  const dirs = [join(RAIZ, 'packages', 'core', 'src'), join(RAIZ, 'apps', 'desktop', 'src')];
-  const archivos = dirs.flatMap(fuentes);
+describe(
+  'Home a Pro: nunca otra clave, KMS ni activadores en el código',
+  { timeout: 30_000 },
+  () => {
+    const dirs = [join(RAIZ, 'packages', 'core', 'src'), join(RAIZ, 'apps', 'desktop', 'src')];
+    const archivos = dirs.flatMap(fuentes);
 
-  it('la clave genérica es la única clave de 25 caracteres que existe en el código', () => {
-    expect(archivos.length).toBeGreaterThan(300);
-    const claves = new Set<string>();
-    for (const f of archivos) {
-      for (const m of readFileSync(f, 'utf8').matchAll(CLAVE_5x5)) claves.add(m[0]);
-    }
-    expect([...claves]).toEqual([CLAVE_GENERICA]);
-  });
+    it('la clave genérica es la única clave de 25 caracteres que existe en el código', () => {
+      expect(archivos.length).toBeGreaterThan(300);
+      const claves = new Set<string>();
+      for (const f of archivos) {
+        for (const m of readFileSync(f, 'utf8').matchAll(CLAVE_5x5)) claves.add(m[0]);
+      }
+      expect([...claves]).toEqual([CLAVE_GENERICA]);
+    });
 
-  it('ningún archivo del código usa slmgr, /skms, claves KMS (GVLK) ni activadores', () => {
-    const PROHIBIDO = /W269N|slmgr|skms|\bkms\b|\/ato\b|activador de |crack/i;
-    const malos = archivos
-      .filter((f) => !/[\\/]i18n[\\/]/.test(f))
-      .filter((f) => PROHIBIDO.test(readFileSync(f, 'utf8')))
-      .map((f) => f.slice(RAIZ.length));
-    expect(malos).toEqual([]);
-  });
-});
+    it('ningún archivo del código usa slmgr, /skms, claves KMS (GVLK) ni activadores', () => {
+      const PROHIBIDO = /W269N|slmgr|skms|\bkms\b|\/ato\b|activador de |crack/i;
+      const malos = archivos
+        .filter((f) => !/[\\/]i18n[\\/]/.test(f))
+        .filter((f) => PROHIBIDO.test(readFileSync(f, 'utf8')))
+        .map((f) => f.slice(RAIZ.length));
+      expect(malos).toEqual([]);
+    });
+  },
+);
 
 const TEXTOS_EDICION = [
   'aviso',
