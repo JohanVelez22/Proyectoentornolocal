@@ -92,9 +92,10 @@ describe('prepararTextoVoz: comillas, barra invertida y yen, y la página ANSI',
     expect(prepararTextoVoz('"\\¥"x')).toBe('x');
   });
 
-  it('con la página 932 conserva el japonés y quita el yen; con 1252 cambia el japonés', () => {
+  it('con la página 932 conserva el japonés y quita el yen; con 1252 todo va en UTF-8', () => {
     expect(prepararTextoVoz('こんにちは ¥ ñ', 932)).toBe('こんにちは');
-    expect(prepararTextoVoz('hola ñ 日本', 1252)).toBe('hola ñ');
+    // Con una página de un byte el texto llega en UTF-8 (`argumentoUtf8`): nada se pierde.
+    expect(prepararTextoVoz('hola ñ 日本 Привет', 1252)).toBe('hola ñ 日本 Привет');
     expect(prepararTextoVoz('hola 日本 🎤', 65001)).toBe('hola 日本 🎤');
   });
 });

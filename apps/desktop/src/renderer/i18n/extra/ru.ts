@@ -274,6 +274,7 @@ export const ruExtra: TextosParciales = {
         'Этот текст не похож на токен Telegram. Он должен выглядеть так: 123456789:AAH… (его выдаёт @BotFather).',
       'telegram.token_rechazado':
         'Telegram не принимает этот токен. Проверьте, что он скопирован полностью, или запросите новый у @BotFather.',
+      'telegram.sin_chat': 'Сначала привяжите чат: отправьте боту /start и подтвердите его здесь.',
       'telegram.sin_token': 'Сначала сохраните токен бота.',
       'telegram.sin_red': 'Не удалось подключиться к Telegram. Проверьте подключение к интернету.',
       'telegram.plazo': 'Telegram не ответил вовремя. Повторите попытку.',
@@ -6480,6 +6481,8 @@ export const ruExtra: TextosParciales = {
       guardado: 'Настройки голоса сохранены',
       sinGuardar: 'Есть несохранённые изменения.',
       lecturaTitulo: 'Чтение вслух',
+      lecturaIntroNatural:
+        'Ответы читаются естественными или системными голосами, без подключения к сети. Блоки кода не читаются.',
       lecturaIntro: 'Ответы читаются голосами Windows, без интернета. Блоки кода не читаются.',
       lecturaAuto: 'Читать ответы автоматически (Zen-Pas и Чат)',
       voz: 'Голос',
@@ -6659,6 +6662,7 @@ export const ruExtra: TextosParciales = {
       'see-card': 'см. карточку голоса',
       'all-rights-reserved': 'Все права защищены',
     },
+    retirada: 'убран из каталога',
     noComercial: 'только некоммерческое использование',
     niveles: {
       natural: 'Естественное',

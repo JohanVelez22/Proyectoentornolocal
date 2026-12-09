@@ -2,6 +2,7 @@ import { statfs } from 'node:fs/promises';
 import {
   enviarCorreo,
   ErrorWolf,
+  MAX_BYTES_AUDIO_TELEGRAM,
   MAX_SEGUNDOS_NOTA_VOZ,
   separarIdSupervisor,
   esClaveCorta,
@@ -20,7 +21,8 @@ import { textosCorreoTelegram, textosTelegram } from '../shared/textosTelegram';
 import type { AlmacenSecretos } from './secretos';
 
 export interface DepsTelegramMain {
-  nucleo: Pick<Nucleo, 'rutas' | 'servicios' | 'eventos' | 'procesos' | 'smtp'>;
+  nucleo: Pick<Nucleo, 'rutas' | 'servicios' | 'eventos' | 'procesos' | 'smtp'> &
+    Partial<Pick<Nucleo, 'vozSintetizarWav'>>;
   secretos: Pick<AlmacenSecretos, 'leer' | 'guardar' | 'borrar' | 'estado'>;
   /** El asistente (Zen-Pas): sus reglas, su guardia de secretos y su aviso de nube. */
   lobo: () => AsistenteLobo;
@@ -170,6 +172,8 @@ export function crearTelegram(d: DepsTelegramMain): ServicioTelegram {
                 idiomaApp: d.idioma() ?? 'es',
                 origen: 'telegram',
                 maxSegundos: MAX_SEGUNDOS_NOTA_VOZ,
+                // Telegram ya comprobó el tamaño con sus metadatos antes de descargar (20 MB).
+                maxBytes: MAX_BYTES_AUDIO_TELEGRAM,
                 senal,
                 // La clave sale del almacén (nunca de Telegram) y no vuelve en ningún texto.
                 clave: async (id) => {
@@ -194,6 +198,18 @@ export function crearTelegram(d: DepsTelegramMain): ServicioTelegram {
                 'No se pudo transcribir la nota de voz.',
               );
             }
+          },
+        }
+      : {}),
+    // Q9: respuesta con voz, en local con la voz neuronal elegida en IA › Voz (sherpa-onnx). El
+    // texto no sale del equipo; el WAV se codifica a OGG/Opus en el servicio y se envía al chat.
+    ...(n.vozSintetizarWav
+      ? {
+          sintetizarVoz: async (texto: string, voz: string, senal: AbortSignal) => {
+            if (senal.aborted) throw new ErrorWolf('herramientas.voz_cancelada', 'Cancelado.');
+            const wav = await n.vozSintetizarWav!.call(n, texto, voz, 1);
+            if (senal.aborted) throw new ErrorWolf('herramientas.voz_cancelada', 'Cancelado.');
+            return new Uint8Array(wav.buffer, wav.byteOffset, wav.byteLength);
           },
         }
       : {}),

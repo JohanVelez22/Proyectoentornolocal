@@ -1,7 +1,7 @@
 /**
  * Cliente mínimo de la API de bots de Telegram (G3t): solo conexiones de SALIDA a
  * `https://api.telegram.org` (sondeo largo con `getUpdates`, sin webhooks ni puertos abiertos) y
- * solo cinco métodos. El token va en la propia ruta de la URL, así que:
+ * solo una lista cerrada de métodos. El token va en la propia ruta de la URL, así que:
  *   - la URL nunca se escribe en ningún texto, error, registro ni `cause`;
  *   - todo fallo de red se reconstruye con un `ErrorWolf` propio y el error original se descarta;
  *   - nunca se siguen redirecciones (irían a otro host con el token en la ruta).
@@ -53,7 +53,10 @@ export type MetodoTelegram =
   | 'editMessageReplyMarkup'
   | 'sendChatAction'
   | 'getFile'
-  | 'deleteMessage';
+  | 'deleteMessage'
+  | 'sendVoice'
+  | 'getWebhookInfo'
+  | 'deleteWebhook';
 
 const METODOS: readonly MetodoTelegram[] = [
   'getMe',
@@ -64,6 +67,10 @@ const METODOS: readonly MetodoTelegram[] = [
   'sendChatAction',
   'getFile',
   'deleteMessage',
+  // Respuesta con voz (solo al chat vinculado) y el arreglo del conflicto 409 con un webhook.
+  'sendVoice',
+  'getWebhookInfo',
+  'deleteWebhook',
 ];
 
 /** Lo que se anota de una descarga de archivo (nunca su ruta: va junto al token en la URL). */
@@ -88,8 +95,17 @@ export interface MensajeTelegram {
   nombre: string;
   usuario: string | null;
   texto: string | null;
-  /** G4: nota de voz (OGG con Opus): su archivo, duración (s) y tamaño en bytes si lo dice. */
-  voz?: { archivoId: string; duracion: number; tamano: number | null };
+  /**
+   * G4: nota de voz (OGG con Opus) o archivo de audio: su archivo, duración (s), tamaño en bytes y
+   * tipo MIME si lo dicen. `audio: true` si llegó como archivo de audio (no como nota de voz).
+   */
+  voz?: {
+    archivoId: string;
+    duracion: number;
+    tamano: number | null;
+    mime?: string | null;
+    audio?: boolean;
+  };
   /** G4: foto (la mayor que cabe en el tope de una imagen), con su tamaño si lo dice. */
   foto?: { archivoId: string; tamano: number | null };
   /** Texto que acompaña a una foto (`caption`). */
@@ -122,6 +138,9 @@ export interface OpcionesClienteTelegram {
   alRegistrar?: (metodo: MetodoTelegram | typeof DESCARGA_TELEGRAM, estado: number | null) => void;
 }
 
+/** Tope de una nota de voz que se envía (Telegram admite hasta 50 MB; una respuesta pesa mucho menos). */
+export const MAX_VOZ_ENVIO = 10 * 1024 * 1024;
+
 /** Tope de bytes de una foto que se elige de las que ofrece Telegram (la imagen se vuelve a medir). */
 export const MAX_BYTES_FOTO_TELEGRAM = 5 * 1024 * 1024;
 
@@ -131,14 +150,22 @@ const entero = (v: unknown): number | null =>
   typeof v === 'number' && Number.isSafeInteger(v) ? v : null;
 const texto = (v: unknown): string | null => (typeof v === 'string' ? v : null);
 
-/** La nota de voz de un mensaje, si la trae y tiene la forma esperada. */
+/** La nota de voz (`voice`) o el archivo de audio (`audio`) de un mensaje, si tiene la forma esperada. */
 function vozDe(m: Record<string, unknown>): MensajeTelegram['voz'] {
-  const v = objeto(m['voice']);
+  const esAudio = objeto(m['voice']) === null && objeto(m['audio']) !== null;
+  const v = objeto(m['voice']) ?? objeto(m['audio']);
   const id = texto(v?.['file_id']);
   const duracion = entero(v?.['duration']);
   if (!v || !id || !ID_ARCHIVO.test(id) || duracion === null || duracion < 0) return undefined;
   const tamano = entero(v['file_size']);
-  return { archivoId: id, duracion, tamano: tamano !== null && tamano >= 0 ? tamano : null };
+  const mime = texto(v['mime_type']);
+  return {
+    archivoId: id,
+    duracion,
+    tamano: tamano !== null && tamano >= 0 ? tamano : null,
+    mime: mime && /^[a-z]+\/[a-z0-9.+-]{1,40}$/i.test(mime) ? mime.toLowerCase() : null,
+    ...(esAudio ? { audio: true } : {}),
+  };
 }
 
 /** De las versiones de una foto, la mayor que no pasa del tope (Telegram las da de menor a mayor). */
@@ -219,7 +246,7 @@ export class ClienteTelegram {
    */
   private async llamar(
     metodo: MetodoTelegram,
-    cuerpo: Record<string, unknown>,
+    cuerpo: Record<string, unknown> | FormData,
     opciones: { senal?: AbortSignal; extraMs?: number } = {},
   ): Promise<unknown> {
     if (!METODOS.includes(metodo)) {
@@ -251,10 +278,14 @@ export class ClienteTelegram {
     try {
       let r: Response;
       try {
+        // Un archivo (la nota de voz) va como multipart; `fetch` pone el separador.
+        const multipart = cuerpo instanceof FormData;
         r = await this.fetchImpl(`https://${HOST_TELEGRAM}/bot${this.token}/${metodo}`, {
           method: 'POST',
-          headers: { 'content-type': 'application/json', accept: 'application/json' },
-          body: JSON.stringify(cuerpo),
+          headers: multipart
+            ? { accept: 'application/json' }
+            : { 'content-type': 'application/json', accept: 'application/json' },
+          body: multipart ? cuerpo : JSON.stringify(cuerpo),
           redirect: 'manual',
           signal: ctl.signal,
         });
@@ -561,6 +592,42 @@ export class ClienteTelegram {
     const r = await this.llamar('deleteMessage', { chat_id: chatId, message_id: mensajeId });
     if (r !== true) {
       throw new ErrorWolf('telegram.respuesta_rara', 'Telegram no borró el mensaje.', {
+        estado: 200,
+      });
+    }
+  }
+
+  /**
+   * Respuesta con voz: una nota OGG/Opus (la que reproduce Telegram) al chat dado. Sin leyenda:
+   * el texto de la respuesta ya se envió como mensaje. Devuelve el id del mensaje.
+   */
+  async enviarVoz(chatId: number, ogg: Uint8Array, duracion: number): Promise<number | null> {
+    if (!(ogg instanceof Uint8Array) || ogg.byteLength === 0 || ogg.byteLength > MAX_VOZ_ENVIO) {
+      throw new ErrorWolf('telegram.argumento_invalido', 'Audio no válido.', { campo: 'voz' });
+    }
+    const f = new FormData();
+    f.set('chat_id', String(chatId));
+    f.set('duration', String(Math.max(1, Math.round(duracion))));
+    f.set('voice', new Blob([new Uint8Array(ogg)], { type: 'audio/ogg' }), 'respuesta.ogg');
+    const r = objeto(await this.llamar('sendVoice', f, { extraMs: PLAZO_TELEGRAM_MS }));
+    return entero(r?.['message_id']);
+  }
+
+  /**
+   * Si el bot tiene un webhook configurado (entonces `getUpdates` da 409). Solo se dice si lo hay:
+   * su URL (puede llevar una ruta secreta) no sale de aquí.
+   */
+  async infoWebhook(senal?: AbortSignal): Promise<{ activo: boolean }> {
+    const r = objeto(await this.llamar('getWebhookInfo', {}, senal ? { senal } : {}));
+    const url = texto(r?.['url']);
+    return { activo: url !== null && url !== '' };
+  }
+
+  /** Quita el webhook (sin borrar los mensajes pendientes) para poder leer con `getUpdates`. */
+  async quitarWebhook(): Promise<void> {
+    const r = await this.llamar('deleteWebhook', { drop_pending_updates: false });
+    if (r !== true) {
+      throw new ErrorWolf('telegram.respuesta_rara', 'Telegram no quitó el webhook.', {
         estado: 200,
       });
     }

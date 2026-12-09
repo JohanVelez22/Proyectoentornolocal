@@ -26,6 +26,10 @@ function estado(extra: Partial<EstadoTelegram> = {}): EstadoTelegram {
     limiteMinuto: 30,
     nubeAceptada: false,
     ignorados: 0,
+    ultimoIgnorado: null,
+    webhook: false,
+    respuestaVoz: 'voz',
+    vozRespuesta: null,
     seguridad: {
       pin: false,
       acciones: { encender: false, apagar: false, reiniciar: false, detener_proceso: false },

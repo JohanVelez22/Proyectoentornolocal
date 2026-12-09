@@ -29,10 +29,14 @@ describe('Telegram G4: notas de voz', () => {
     expect(Buffer.from(recibidas[0]!)).toEqual(Buffer.from(OGG));
     const descarga = m.tg.llamadas.find((l) => l.metodo === 'descarga')!;
     expect(new URL(descarga.url)).toMatchObject({ protocol: 'https:', host: 'api.telegram.org' });
-    // El registro local dice que llegó una nota de voz, sin su contenido ni el token.
+    // El registro local guarda lo transcrito con la duración de la nota, nunca el audio ni el token.
     await m.svc.detener();
     const registro = await readFile(path.join(carpeta, 'run', 'telegram-registro.json'), 'utf8');
-    expect(registro).toContain('(voz)');
+    expect(m.svc.registro().find((r) => r.voz !== undefined)).toMatchObject({
+      sentido: 'recibido',
+      texto: '¿cómo creo una base?',
+      voz: 3,
+    });
     expect(registro).not.toContain(TOKEN_PRUEBA);
     expect(registro).not.toContain('OggS');
   });
@@ -57,15 +61,16 @@ describe('Telegram G4: notas de voz', () => {
     await m.svc.detener();
   });
 
-  it('con el dictado local (Opus no) explica que hace falta un proveedor', async () => {
+  it('sin whisper.cpp o sin modelo dice cómo instalarlos en la app', async () => {
     const m = montar({
       transcribir: async () => {
-        throw new ErrorWolf('voz.formato_local', 'no');
+        throw new ErrorWolf('herramientas.transcripcion_sin_modelo', 'no');
       },
     });
     await vinculado(m);
     m.tg.notaDeVoz(55, OGG);
-    await hasta(() => textos(m).includes('DICTADO_SOLO_NUBE'));
+    await hasta(() => textos(m).includes('SIN_TRANSCRIPCION_LOCAL'));
+
     expect(m.asistente.preguntas).toHaveLength(0);
     await m.svc.detener();
   });

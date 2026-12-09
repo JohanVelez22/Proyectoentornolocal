@@ -1228,6 +1228,8 @@ describe('registrarIpc', () => {
         'telegram.guardarToken',
         'telegram.borrarToken',
         'telegram.probar',
+        'telegram.probarEnvio',
+        'telegram.quitarWebhook',
         'telegram.activar',
         'telegram.aprobarChat',
         'telegram.rechazarPendiente',

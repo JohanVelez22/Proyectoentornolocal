@@ -36,8 +36,10 @@ const TEXTOS: Partial<Record<IdiomaUi, TextosTelegram>> & { en: TextosTelegram }
     apagadoOk: '{nombre} está apagado.',
     accionFallo: 'No se pudo completar la acción. Abra WolfCore Dev para ver el detalle.',
     comandoDesconocido: 'No conozco esa orden. Escriba /ayuda para ver las disponibles.',
-    avisoNube:
-      'Zen-Pas usa un modelo en la nube: el texto de su pregunta saldrá de su equipo hacia ese proveedor. ¿Desea enviarla? Solo le aviso esta vez.',
+    nubeEnApp:
+      'Zen-Pas usa un modelo en la nube y el texto de sus preguntas saldría de su equipo. Por seguridad eso solo se acepta en WolfCore Dev › Telegram › Modelo, no desde este chat.',
+    mensajePrueba:
+      '✅ Mensaje de prueba de WolfCore Dev: el bot está conectado y este chat está vinculado.',
     preguntaRechazada: 'Solo puedo ayudar con WolfCore Dev.',
     datosSensibles:
       'Su mensaje parece contener una clave o un secreto, así que no lo envié a ningún modelo. Quítelo y vuelva a escribirlo.',
@@ -52,8 +54,10 @@ const TEXTOS: Partial<Record<IdiomaUi, TextosTelegram>> & { en: TextosTelegram }
     escuchado: '🎤 Entendí: «{texto}»',
     sinDictado:
       'No puedo transcribir notas de voz: configure el dictado en WolfCore Dev › IA › Voz.',
-    dictadoSoloNube:
-      'El dictado de WolfCore Dev es local y no entiende las notas de voz de Telegram. Para usarlas, elija un proveedor en IA › Voz.',
+    sinTranscripcionLocal:
+      'No puedo transcribir notas de voz: falta whisper.cpp o un modelo. En WolfCore Dev, instálelos en Herramientas › Voz a texto.',
+    audioNoCompatible:
+      'Solo entiendo notas de voz y audios OGG/Opus. Grabe una nota de voz (mantenga pulsado el micrófono) o escriba su mensaje.',
     notaLarga: 'La nota de voz es demasiado larga: como mucho {segundos} segundos.',
     audioVacio: 'No entendí nada en la nota de voz.',
     sinVision:
@@ -133,8 +137,10 @@ const TEXTOS: Partial<Record<IdiomaUi, TextosTelegram>> & { en: TextosTelegram }
     apagadoOk: '{nombre} is off.',
     accionFallo: 'The action could not be completed. Open WolfCore Dev to see the details.',
     comandoDesconocido: 'I do not know that command. Type /ayuda to see the available ones.',
-    avisoNube:
-      'Zen-Pas uses a cloud model: the text of your question will leave your computer for that provider. Do you want to send it? I will only warn you this once.',
+    nubeEnApp:
+      'Zen-Pas uses a cloud model, so the text of your questions would leave your computer. For safety this can only be accepted in WolfCore Dev › Telegram › Model, not from this chat.',
+    mensajePrueba:
+      '✅ Test message from WolfCore Dev: the bot is connected and this chat is linked.',
     preguntaRechazada: 'I can only help with WolfCore Dev.',
     datosSensibles:
       'Your message looks like it contains a key or a secret, so I did not send it to any model. Remove it and write it again.',
@@ -147,8 +153,10 @@ const TEXTOS: Partial<Record<IdiomaUi, TextosTelegram>> & { en: TextosTelegram }
     avisosOmitidos: '{n} more notifications were not sent so as not to flood the chat.',
     escuchado: '🎤 I understood: “{texto}”',
     sinDictado: 'I cannot transcribe voice notes: set up dictation in WolfCore Dev › AI › Voice.',
-    dictadoSoloNube:
-      'WolfCore Dev’s dictation is local and does not understand Telegram voice notes. To use them, choose a provider in AI › Voice.',
+    sinTranscripcionLocal:
+      "I can't transcribe voice notes: whisper.cpp or a model is missing. In WolfCore Dev, install them in Tools › Speech to text.",
+    audioNoCompatible:
+      'I only understand voice notes and OGG/Opus audio. Record a voice note (hold the microphone) or type your message.',
     notaLarga: 'The voice note is too long: {segundos} seconds at most.',
     audioVacio: 'I could not understand anything in the voice note.',
     sinVision:
@@ -227,8 +235,10 @@ const TEXTOS: Partial<Record<IdiomaUi, TextosTelegram>> & { en: TextosTelegram }
     apagadoOk: '{nombre} está desligado.',
     accionFallo: 'Não foi possível concluir a ação. Abra o WolfCore Dev para ver os detalhes.',
     comandoDesconocido: 'Não conheço esse comando. Escreva /ayuda para ver os disponíveis.',
-    avisoNube:
-      'O Zen-Pas usa um modelo na nuvem: o texto da sua pergunta sairá do seu computador para esse provedor. Deseja enviá-la? Aviso apenas desta vez.',
+    nubeEnApp:
+      'O Zen-Pas usa um modelo na nuvem e o texto das suas perguntas sairia do seu computador. Por segurança, isso só pode ser aceito no WolfCore Dev › Telegram › Modelo, não neste chat.',
+    mensajePrueba:
+      '✅ Mensagem de teste do WolfCore Dev: o bot está conectado e este chat está vinculado.',
     preguntaRechazada: 'Só posso ajudar com o WolfCore Dev.',
     datosSensibles:
       'Sua mensagem parece conter uma chave ou um segredo, por isso não a enviei a nenhum modelo. Remova-o e escreva novamente.',
@@ -243,8 +253,10 @@ const TEXTOS: Partial<Record<IdiomaUi, TextosTelegram>> & { en: TextosTelegram }
     escuchado: '🎤 Entendi: «{texto}»',
     sinDictado:
       'Não consigo transcrever notas de voz: configure o ditado em WolfCore Dev › IA › Voz.',
-    dictadoSoloNube:
-      'O ditado do WolfCore Dev é local e não entende as notas de voz do Telegram. Para usá-las, escolha um provedor em IA › Voz.',
+    sinTranscripcionLocal:
+      'Não consigo transcrever notas de voz: falta o whisper.cpp ou um modelo. No WolfCore Dev, instale-os em Ferramentas › Voz para texto.',
+    audioNoCompatible:
+      'Só entendo notas de voz e áudios OGG/Opus. Grave uma nota de voz (mantenha o microfone pressionado) ou escreva sua mensagem.',
     notaLarga: 'A nota de voz é longa demais: no máximo {segundos} segundos.',
     audioVacio: 'Não entendi nada na nota de voz.',
     sinVision:
@@ -328,8 +340,10 @@ const TEXTOS: Partial<Record<IdiomaUi, TextosTelegram>> & { en: TextosTelegram }
     accionFallo: 'L’action n’a pas pu être terminée. Ouvrez WolfCore Dev pour voir le détail.',
     comandoDesconocido:
       'Je ne connais pas cette commande. Écrivez /ayuda pour voir celles qui existent.',
-    avisoNube:
-      'Zen-Pas utilise un modèle dans le cloud : le texte de votre question quittera votre ordinateur vers ce fournisseur. Voulez-vous l’envoyer ? Je ne vous préviens que cette fois.',
+    nubeEnApp:
+      'Zen-Pas utilise un modèle dans le cloud : le texte de vos questions quitterait votre ordinateur. Par sécurité, cela ne s’accepte que dans WolfCore Dev › Telegram › Modèle, pas depuis ce chat.',
+    mensajePrueba:
+      '✅ Message de test de WolfCore Dev : le bot est connecté et ce chat est associé.',
     preguntaRechazada: 'Je ne peux aider que pour WolfCore Dev.',
     datosSensibles:
       'Votre message semble contenir une clé ou un secret, je ne l’ai donc envoyé à aucun modèle. Retirez-le et réécrivez-le.',
@@ -345,8 +359,10 @@ const TEXTOS: Partial<Record<IdiomaUi, TextosTelegram>> & { en: TextosTelegram }
     escuchado: '🎤 J’ai compris : « {texto} »',
     sinDictado:
       'Je ne peux pas transcrire les notes vocales : configurez la dictée dans WolfCore Dev › IA › Voix.',
-    dictadoSoloNube:
-      'La dictée de WolfCore Dev est locale et ne comprend pas les notes vocales Telegram. Pour les utiliser, choisissez un fournisseur dans IA › Voix.',
+    sinTranscripcionLocal:
+      'Je ne peux pas transcrire les notes vocales : whisper.cpp ou un modèle manque. Dans WolfCore Dev, installez-les dans Outils › Voix en texte.',
+    audioNoCompatible:
+      'Je ne comprends que les notes vocales et les audios OGG/Opus. Enregistrez une note vocale (maintenez le micro) ou écrivez votre message.',
     notaLarga: 'La note vocale est trop longue : {segundos} secondes au maximum.',
     audioVacio: 'Je n’ai rien compris dans la note vocale.',
     sinVision:
@@ -433,8 +449,10 @@ const TEXTOS: Partial<Record<IdiomaUi, TextosTelegram>> & { en: TextosTelegram }
     accionFallo:
       'Die Aktion konnte nicht abgeschlossen werden. Öffnen Sie WolfCore Dev für Details.',
     comandoDesconocido: 'Diesen Befehl kenne ich nicht. Mit /ayuda sehen Sie die verfügbaren.',
-    avisoNube:
-      'Zen-Pas nutzt ein Cloud-Modell: Der Text Ihrer Frage verlässt Ihren Computer in Richtung dieses Anbieters. Möchten Sie ihn senden? Ich weise nur dieses eine Mal darauf hin.',
+    nubeEnApp:
+      'Zen-Pas nutzt ein Cloud-Modell, der Text Ihrer Fragen würde Ihren Computer verlassen. Aus Sicherheitsgründen lässt sich das nur in WolfCore Dev › Telegram › Modell bestätigen, nicht in diesem Chat.',
+    mensajePrueba:
+      '✅ Testnachricht von WolfCore Dev: Der Bot ist verbunden und dieser Chat ist verknüpft.',
     preguntaRechazada: 'Ich kann nur bei WolfCore Dev helfen.',
     datosSensibles:
       'Ihre Nachricht scheint einen Schlüssel oder ein Geheimnis zu enthalten, deshalb habe ich sie an kein Modell gesendet. Entfernen Sie es und schreiben Sie erneut.',
@@ -450,8 +468,10 @@ const TEXTOS: Partial<Record<IdiomaUi, TextosTelegram>> & { en: TextosTelegram }
     escuchado: '🎤 Verstanden: „{texto}“',
     sinDictado:
       'Ich kann keine Sprachnachrichten transkribieren: Richten Sie das Diktat in WolfCore Dev › KI › Stimme ein.',
-    dictadoSoloNube:
-      'Das Diktat von WolfCore Dev ist lokal und versteht keine Telegram-Sprachnachrichten. Wählen Sie dafür einen Anbieter in KI › Stimme.',
+    sinTranscripcionLocal:
+      'Ich kann keine Sprachnachrichten umwandeln: whisper.cpp oder ein Modell fehlt. Installieren Sie beides in WolfCore Dev unter Werkzeuge › Sprache zu Text.',
+    audioNoCompatible:
+      'Ich verstehe nur Sprachnachrichten und OGG/Opus-Audio. Nehmen Sie eine Sprachnachricht auf (Mikrofon gedrückt halten) oder schreiben Sie Ihre Nachricht.',
     notaLarga: 'Die Sprachnachricht ist zu lang: höchstens {segundos} Sekunden.',
     audioVacio: 'Ich habe in der Sprachnachricht nichts verstanden.',
     sinVision:
@@ -534,8 +554,10 @@ const TEXTOS: Partial<Record<IdiomaUi, TextosTelegram>> & { en: TextosTelegram }
     apagadoOk: '{nombre} è spento.',
     accionFallo: 'Non è stato possibile completare l’azione. Apra WolfCore Dev per i dettagli.',
     comandoDesconocido: 'Non conosco questo comando. Scriva /ayuda per vedere quelli disponibili.',
-    avisoNube:
-      'Zen-Pas usa un modello nel cloud: il testo della sua domanda uscirà dal suo computer verso quel fornitore. Vuole inviarla? La avviso solo questa volta.',
+    nubeEnApp:
+      'Zen-Pas usa un modello nel cloud: il testo delle sue domande uscirebbe dal computer. Per sicurezza si può accettare solo in WolfCore Dev › Telegram › Modello, non da questa chat.',
+    mensajePrueba:
+      '✅ Messaggio di prova di WolfCore Dev: il bot è connesso e questa chat è collegata.',
     preguntaRechazada: 'Posso aiutare solo con WolfCore Dev.',
     datosSensibles:
       'Il suo messaggio sembra contenere una chiave o un segreto, quindi non l’ho inviato a nessun modello. Lo tolga e riscriva.',
@@ -550,8 +572,10 @@ const TEXTOS: Partial<Record<IdiomaUi, TextosTelegram>> & { en: TextosTelegram }
     escuchado: '🎤 Ho capito: «{texto}»',
     sinDictado:
       'Non posso trascrivere i messaggi vocali: configuri la dettatura in WolfCore Dev › IA › Voce.',
-    dictadoSoloNube:
-      'La dettatura di WolfCore Dev è locale e non capisce i messaggi vocali di Telegram. Per usarli, scelga un fornitore in IA › Voce.',
+    sinTranscripcionLocal:
+      'Non posso trascrivere i messaggi vocali: manca whisper.cpp o un modello. In WolfCore Dev, installali in Strumenti › Voce in testo.',
+    audioNoCompatible:
+      'Capisco solo messaggi vocali e audio OGG/Opus. Registra un messaggio vocale (tieni premuto il microfono) o scrivi il tuo messaggio.',
     notaLarga: 'Il messaggio vocale è troppo lungo: al massimo {segundos} secondi.',
     audioVacio: 'Non ho capito nulla nel messaggio vocale.',
     sinVision:
@@ -633,8 +657,9 @@ const TEXTOS: Partial<Record<IdiomaUi, TextosTelegram>> & { en: TextosTelegram }
     apagadoOk: '{nombre} выключена.',
     accionFallo: 'Не удалось выполнить действие. Откройте WolfCore Dev, чтобы увидеть подробности.',
     comandoDesconocido: 'Я не знаю такой команды. Напишите /ayuda, чтобы увидеть доступные.',
-    avisoNube:
-      'Zen-Pas использует облачную модель: текст вашего вопроса покинет компьютер и уйдёт этому провайдеру. Отправить? Предупреждаю только один раз.',
+    nubeEnApp:
+      'Zen-Pas использует облачную модель, и текст ваших вопросов покинет компьютер. В целях безопасности это можно разрешить только в WolfCore Dev › Telegram › Модель, а не из этого чата.',
+    mensajePrueba: '✅ Тестовое сообщение WolfCore Dev: бот подключён, этот чат привязан.',
     preguntaRechazada: 'Я могу помогать только по WolfCore Dev.',
     datosSensibles:
       'Похоже, в вашем сообщении есть ключ или секрет, поэтому я не отправил его ни одной модели. Удалите его и напишите снова.',
@@ -649,8 +674,10 @@ const TEXTOS: Partial<Record<IdiomaUi, TextosTelegram>> & { en: TextosTelegram }
     escuchado: '🎤 Я понял: «{texto}»',
     sinDictado:
       'Я не могу распознавать голосовые сообщения: настройте диктовку в WolfCore Dev › ИИ › Голос.',
-    dictadoSoloNube:
-      'Диктовка WolfCore Dev работает локально и не понимает голосовые сообщения Telegram. Чтобы их использовать, выберите провайдера в ИИ › Голос.',
+    sinTranscripcionLocal:
+      'Не могу распознать голосовые сообщения: нет whisper.cpp или модели. Установите их в WolfCore Dev › Инструменты › Речь в текст.',
+    audioNoCompatible:
+      'Я понимаю только голосовые сообщения и аудио OGG/Opus. Запишите голосовое (удерживайте микрофон) или напишите сообщение.',
     notaLarga: 'Голосовое сообщение слишком длинное: не более {segundos} с.',
     audioVacio: 'Я ничего не разобрал в голосовом сообщении.',
     sinVision:
@@ -729,8 +756,9 @@ const TEXTOS: Partial<Record<IdiomaUi, TextosTelegram>> & { en: TextosTelegram }
     apagadoOk: '{nombre} 已停止。',
     accionFallo: '无法完成该操作。请打开 WolfCore Dev 查看详情。',
     comandoDesconocido: '我不认识这个命令。发送 /ayuda 查看可用命令。',
-    avisoNube:
-      'Zen-Pas 使用云端模型：您的问题文字将离开您的电脑发送给该提供商。是否发送？我只提醒这一次。',
+    nubeEnApp:
+      'Zen-Pas 使用云端模型，您提问的文字会离开本机。出于安全考虑，只能在 WolfCore Dev › Telegram › 模型 中同意，不能在此聊天中同意。',
+    mensajePrueba: '✅ WolfCore Dev 测试消息：机器人已连接，此聊天已绑定。',
     preguntaRechazada: '我只能协助处理 WolfCore Dev 相关的问题。',
     datosSensibles:
       '您的消息似乎包含密钥或机密信息，因此我没有把它发送给任何模型。请删除后重新发送。',
@@ -743,8 +771,10 @@ const TEXTOS: Partial<Record<IdiomaUi, TextosTelegram>> & { en: TextosTelegram }
     avisosOmitidos: '另有 {n} 条通知为避免刷屏而未发送。',
     escuchado: '🎤 我听到的是：「{texto}」',
     sinDictado: '我无法转写语音消息：请在 WolfCore Dev › AI › 语音 中设置听写。',
-    dictadoSoloNube:
-      'WolfCore Dev 的听写在本机运行，无法理解 Telegram 语音消息。如需使用，请在 AI › 语音 中选择提供商。',
+    sinTranscripcionLocal:
+      '无法转写语音消息：缺少 whisper.cpp 或模型。请在 WolfCore Dev 的 工具 › 语音转文字 中安装。',
+    audioNoCompatible:
+      '我只能理解语音消息和 OGG/Opus 音频。请录制语音消息（按住麦克风）或直接输入文字。',
     notaLarga: '语音消息太长：最多 {segundos} 秒。',
     audioVacio: '我没有听懂这条语音消息。',
     sinVision: '为机器人选择的模型不支持图片。请在 WolfCore Dev 中选择具备视觉能力的模型。',
@@ -813,8 +843,10 @@ const TEXTOS: Partial<Record<IdiomaUi, TextosTelegram>> & { en: TextosTelegram }
     apagadoOk: '{nombre} を停止しました。',
     accionFallo: '操作を完了できませんでした。詳細は WolfCore Dev を開いて確認してください。',
     comandoDesconocido: 'そのコマンドは分かりません。/ayuda で使えるコマンドを確認してください。',
-    avisoNube:
-      'Zen-Pas はクラウドのモデルを使います。質問の文章はお使いのコンピューターからそのプロバイダーへ送信されます。送信しますか？お知らせは今回だけです。',
+    nubeEnApp:
+      'Zen-Pas はクラウドのモデルを使うため、質問の文章がこのコンピューターの外に送られます。安全のため、承認はこのチャットではなく WolfCore Dev › Telegram › モデル でのみ行えます。',
+    mensajePrueba:
+      '✅ WolfCore Dev のテストメッセージ：ボットは接続済みで、このチャットはリンクされています。',
     preguntaRechazada: 'WolfCore Dev に関することのみお手伝いできます。',
     datosSensibles:
       'メッセージにキーや秘密情報が含まれているようなので、どのモデルにも送信しませんでした。削除してからもう一度送ってください。',
@@ -829,8 +861,10 @@ const TEXTOS: Partial<Record<IdiomaUi, TextosTelegram>> & { en: TextosTelegram }
     escuchado: '🎤 聞き取った内容：「{texto}」',
     sinDictado:
       'ボイスメッセージを文字起こしできません。WolfCore Dev › AI › 音声で音声入力を設定してください。',
-    dictadoSoloNube:
-      'WolfCore Dev の音声入力はローカル処理のため、Telegram のボイスメッセージを扱えません。使うには AI › 音声でプロバイダーを選んでください。',
+    sinTranscripcionLocal:
+      'ボイスメッセージを文字起こしできません：whisper.cpp かモデルがありません。WolfCore Dev の ツール › 音声からテキスト でインストールしてください。',
+    audioNoCompatible:
+      '理解できるのはボイスメッセージと OGG/Opus 音声だけです。ボイスメッセージを録音する（マイクを長押し）か、文字で送ってください。',
     notaLarga: 'ボイスメッセージが長すぎます（最大 {segundos} 秒）。',
     audioVacio: 'ボイスメッセージから何も聞き取れませんでした。',
     sinVision:
@@ -910,8 +944,9 @@ const TEXTOS: Partial<Record<IdiomaUi, TextosTelegram>> & { en: TextosTelegram }
     apagadoOk: '{nombre}이(가) 꺼졌습니다.',
     accionFallo: '작업을 완료할 수 없습니다. 자세한 내용은 WolfCore Dev를 열어 확인하십시오.',
     comandoDesconocido: '알 수 없는 명령입니다. 사용 가능한 명령은 /ayuda 로 확인하십시오.',
-    avisoNube:
-      'Zen-Pas는 클라우드 모델을 사용합니다. 질문 내용이 이 컴퓨터에서 해당 제공업체로 전송됩니다. 보내시겠습니까? 안내는 이번 한 번만 드립니다.',
+    nubeEnApp:
+      'Zen-Pas가 클라우드 모델을 사용하므로 질문 텍스트가 컴퓨터 밖으로 전송됩니다. 보안을 위해 이 채팅이 아니라 WolfCore Dev › Telegram › 모델에서만 허용할 수 있습니다.',
+    mensajePrueba: '✅ WolfCore Dev 테스트 메시지: 봇이 연결되어 있고 이 채팅이 연결되었습니다.',
     preguntaRechazada: 'WolfCore Dev에 관한 것만 도와드릴 수 있습니다.',
     datosSensibles:
       '메시지에 키나 비밀 정보가 포함된 것 같아 어떤 모델에도 보내지 않았습니다. 삭제한 뒤 다시 보내십시오.',
@@ -926,8 +961,10 @@ const TEXTOS: Partial<Record<IdiomaUi, TextosTelegram>> & { en: TextosTelegram }
     escuchado: '🎤 이렇게 들었습니다: 「{texto}」',
     sinDictado:
       '음성 메시지를 변환할 수 없습니다. WolfCore Dev › AI › 음성에서 받아쓰기를 설정하십시오.',
-    dictadoSoloNube:
-      'WolfCore Dev의 받아쓰기는 로컬에서 동작하여 Telegram 음성 메시지를 이해하지 못합니다. 사용하려면 AI › 음성에서 공급자를 선택하십시오.',
+    sinTranscripcionLocal:
+      '음성 메시지를 받아쓸 수 없습니다: whisper.cpp 또는 모델이 없습니다. WolfCore Dev의 도구 › 음성을 텍스트로 에서 설치하세요.',
+    audioNoCompatible:
+      '음성 메시지와 OGG/Opus 오디오만 이해합니다. 음성 메시지를 녹음하거나(마이크를 길게 누르기) 메시지를 입력하세요.',
     notaLarga: '음성 메시지가 너무 깁니다(최대 {segundos}초).',
     audioVacio: '음성 메시지에서 아무것도 알아듣지 못했습니다.',
     sinVision:
@@ -1003,8 +1040,9 @@ const TEXTOS: Partial<Record<IdiomaUi, TextosTelegram>> & { en: TextosTelegram }
     apagadoOk: '{nombre} बंद है।',
     accionFallo: 'कार्रवाई पूरी नहीं हो सकी। विवरण के लिए WolfCore Dev खोलें।',
     comandoDesconocido: 'मैं उस कमांड को नहीं जानता। उपलब्ध कमांड देखने के लिए /ayuda लिखें।',
-    avisoNube:
-      'Zen-Pas क्लाउड मॉडल का उपयोग करता है: आपके प्रश्न का पाठ आपके कंप्यूटर से उस प्रदाता को जाएगा। क्या भेजें? मैं केवल इस बार बताऊँगा।',
+    nubeEnApp:
+      'Zen-Pas क्लाउड मॉडल का उपयोग करता है, इसलिए आपके प्रश्नों का पाठ आपके कंप्यूटर से बाहर जाएगा। सुरक्षा के लिए इसे केवल WolfCore Dev › Telegram › मॉडल में स्वीकार किया जा सकता है, इस चैट से नहीं।',
+    mensajePrueba: '✅ WolfCore Dev का परीक्षण संदेश: बॉट जुड़ा है और यह चैट लिंक है।',
     preguntaRechazada: 'मैं केवल WolfCore Dev में मदद कर सकता हूँ।',
     datosSensibles:
       'आपके संदेश में कोई कुंजी या गोपनीय जानकारी लगती है, इसलिए मैंने उसे किसी मॉडल को नहीं भेजा। उसे हटाकर फिर से लिखें।',
@@ -1017,8 +1055,10 @@ const TEXTOS: Partial<Record<IdiomaUi, TextosTelegram>> & { en: TextosTelegram }
     avisosOmitidos: 'चैट को भरने से बचाने के लिए {n} और सूचनाएँ नहीं भेजी गईं।',
     escuchado: '🎤 मैंने समझा: «{texto}»',
     sinDictado: 'मैं वॉइस संदेशों को लिखित रूप नहीं दे सकता: WolfCore Dev › AI › आवाज़ में बोलकर लिखना सेट करें।',
-    dictadoSoloNube:
-      'WolfCore Dev का बोलकर लिखना स्थानीय है और Telegram के वॉइस संदेश नहीं समझता। उनके लिए AI › आवाज़ में प्रदाता चुनें।',
+    sinTranscripcionLocal:
+      'वॉइस नोट का लिप्यंतरण नहीं कर सकता: whisper.cpp या मॉडल नहीं है। WolfCore Dev में उपकरण › आवाज़ से पाठ में इन्हें इंस्टॉल करें।',
+    audioNoCompatible:
+      'मैं केवल वॉइस नोट और OGG/Opus ऑडियो समझता हूँ। वॉइस नोट रिकॉर्ड करें (माइक्रोफ़ोन दबाकर रखें) या अपना संदेश लिखें।',
     notaLarga: 'वॉइस संदेश बहुत लंबा है: अधिकतम {segundos} सेकंड।',
     audioVacio: 'वॉइस संदेश में मुझे कुछ समझ नहीं आया।',
     sinVision: 'बॉट के लिए चुना गया मॉडल छवियाँ स्वीकार नहीं करता। WolfCore Dev में दृष्टि वाला मॉडल चुनें।',
@@ -1091,8 +1131,9 @@ const TEXTOS: Partial<Record<IdiomaUi, TextosTelegram>> & { en: TextosTelegram }
     apagadoOk: '{nombre} kapatıldı.',
     accionFallo: 'İşlem tamamlanamadı. Ayrıntılar için WolfCore Dev’i açın.',
     comandoDesconocido: 'Bu komutu tanımıyorum. Kullanılabilir olanları görmek için /ayuda yazın.',
-    avisoNube:
-      'Zen-Pas bulut tabanlı bir model kullanıyor: sorunuzun metni bilgisayarınızdan o sağlayıcıya gönderilecek. Göndermek ister misiniz? Bunu yalnızca bu kez hatırlatıyorum.',
+    nubeEnApp:
+      'Zen-Pas bulut modeli kullanıyor; sorularınızın metni bilgisayarınızdan çıkar. Güvenlik için bu yalnızca WolfCore Dev › Telegram › Model bölümünde kabul edilebilir, bu sohbetten değil.',
+    mensajePrueba: '✅ WolfCore Dev test mesajı: bot bağlı ve bu sohbet eşlendi.',
     preguntaRechazada: 'Yalnızca WolfCore Dev konusunda yardımcı olabilirim.',
     datosSensibles:
       'Mesajınız bir anahtar veya gizli bilgi içeriyor gibi görünüyor, bu yüzden hiçbir modele göndermedim. Onu çıkarıp yeniden yazın.',
@@ -1108,8 +1149,10 @@ const TEXTOS: Partial<Record<IdiomaUi, TextosTelegram>> & { en: TextosTelegram }
     escuchado: '🎤 Anladığım: «{texto}»',
     sinDictado:
       'Sesli mesajları yazıya dökemiyorum: WolfCore Dev › Yapay Zekâ › Ses’te dikteyi ayarlayın.',
-    dictadoSoloNube:
-      'WolfCore Dev’in diktesi yereldir ve Telegram sesli mesajlarını anlamaz. Kullanmak için Yapay Zekâ › Ses’te bir sağlayıcı seçin.',
+    sinTranscripcionLocal:
+      "Sesli mesajları yazıya dökemiyorum: whisper.cpp veya bir model eksik. WolfCore Dev'de Araçlar › Sesten metne bölümünden yükleyin.",
+    audioNoCompatible:
+      'Yalnızca sesli mesajları ve OGG/Opus seslerini anlıyorum. Sesli mesaj kaydedin (mikrofona basılı tutun) veya mesajınızı yazın.',
     notaLarga: 'Sesli mesaj çok uzun: en fazla {segundos} saniye.',
     audioVacio: 'Sesli mesajda hiçbir şey anlayamadım.',
     sinVision:
@@ -1192,8 +1235,9 @@ const TEXTOS: Partial<Record<IdiomaUi, TextosTelegram>> & { en: TextosTelegram }
     accionFallo: 'Tindakan tidak dapat diselesaikan. Buka WolfCore Dev untuk melihat detailnya.',
     comandoDesconocido:
       'Saya tidak mengenal perintah itu. Ketik /ayuda untuk melihat yang tersedia.',
-    avisoNube:
-      'Zen-Pas memakai model di cloud: teks pertanyaan Anda akan keluar dari komputer ke penyedia itu. Kirim? Saya hanya memberi tahu sekali ini.',
+    nubeEnApp:
+      'Zen-Pas memakai model cloud, jadi teks pertanyaan Anda akan keluar dari komputer. Demi keamanan, ini hanya bisa disetujui di WolfCore Dev › Telegram › Model, bukan dari chat ini.',
+    mensajePrueba: '✅ Pesan uji dari WolfCore Dev: bot terhubung dan chat ini sudah ditautkan.',
     preguntaRechazada: 'Saya hanya bisa membantu seputar WolfCore Dev.',
     datosSensibles:
       'Pesan Anda tampaknya berisi kunci atau rahasia, jadi tidak saya kirim ke model mana pun. Hapus lalu tulis ulang.',
@@ -1208,8 +1252,10 @@ const TEXTOS: Partial<Record<IdiomaUi, TextosTelegram>> & { en: TextosTelegram }
     escuchado: '🎤 Saya menangkap: «{texto}»',
     sinDictado:
       'Saya tidak bisa mentranskripsikan pesan suara: atur dikte di WolfCore Dev › AI › Suara.',
-    dictadoSoloNube:
-      'Dikte WolfCore Dev bersifat lokal dan tidak memahami pesan suara Telegram. Untuk memakainya, pilih penyedia di AI › Suara.',
+    sinTranscripcionLocal:
+      'Tidak bisa mentranskripsi pesan suara: whisper.cpp atau model belum ada. Di WolfCore Dev, pasang di Alat › Suara ke teks.',
+    audioNoCompatible:
+      'Saya hanya memahami pesan suara dan audio OGG/Opus. Rekam pesan suara (tahan mikrofon) atau ketik pesan Anda.',
     notaLarga: 'Pesan suara terlalu panjang: paling lama {segundos} detik.',
     audioVacio: 'Saya tidak memahami apa pun dari pesan suara.',
     sinVision:
@@ -1289,8 +1335,9 @@ const TEXTOS: Partial<Record<IdiomaUi, TextosTelegram>> & { en: TextosTelegram }
     accionFallo:
       'Nie udało się dokończyć akcji. Proszę otworzyć WolfCore Dev, aby zobaczyć szczegóły.',
     comandoDesconocido: 'Nie znam tego polecenia. Proszę napisać /ayuda, aby zobaczyć dostępne.',
-    avisoNube:
-      'Zen-Pas używa modelu w chmurze: tekst pytania opuści komputer i trafi do tego dostawcy. Czy wysłać? Uprzedzam tylko ten jeden raz.',
+    nubeEnApp:
+      'Zen-Pas korzysta z modelu w chmurze, więc tekst pytań opuściłby komputer. Ze względów bezpieczeństwa można to zaakceptować tylko w WolfCore Dev › Telegram › Model, nie z tego czatu.',
+    mensajePrueba: '✅ Wiadomość testowa z WolfCore Dev: bot jest połączony, a ten czat powiązany.',
     preguntaRechazada: 'Mogę pomagać tylko w sprawach WolfCore Dev.',
     datosSensibles:
       'Wiadomość wygląda na zawierającą klucz lub sekret, więc nie wysłałem jej do żadnego modelu. Proszę go usunąć i napisać ponownie.',
@@ -1306,8 +1353,10 @@ const TEXTOS: Partial<Record<IdiomaUi, TextosTelegram>> & { en: TextosTelegram }
     escuchado: '🎤 Zrozumiałem: „{texto}”',
     sinDictado:
       'Nie mogę przepisywać wiadomości głosowych: skonfiguruj dyktowanie w WolfCore Dev › AI › Głos.',
-    dictadoSoloNube:
-      'Dyktowanie w WolfCore Dev działa lokalnie i nie rozumie wiadomości głosowych Telegram. Aby ich używać, wybierz dostawcę w AI › Głos.',
+    sinTranscripcionLocal:
+      'Nie mogę transkrybować wiadomości głosowych: brakuje whisper.cpp lub modelu. W WolfCore Dev zainstaluj je w Narzędzia › Mowa na tekst.',
+    audioNoCompatible:
+      'Rozumiem tylko wiadomości głosowe i dźwięk OGG/Opus. Nagraj wiadomość głosową (przytrzymaj mikrofon) albo napisz wiadomość.',
     notaLarga: 'Wiadomość głosowa jest za długa: maksymalnie {segundos} s.',
     audioVacio: 'Nic nie zrozumiałem w wiadomości głosowej.',
     sinVision:
@@ -1388,8 +1437,10 @@ const TEXTOS: Partial<Record<IdiomaUi, TextosTelegram>> & { en: TextosTelegram }
     apagadoOk: '{nombre} staat uit.',
     accionFallo: 'De actie kon niet worden voltooid. Open WolfCore Dev voor de details.',
     comandoDesconocido: 'Die opdracht ken ik niet. Typ /ayuda om de beschikbare te zien.',
-    avisoNube:
-      'Zen-Pas gebruikt een cloudmodel: de tekst van je vraag verlaat je computer richting die aanbieder. Wil je hem versturen? Ik waarschuw alleen deze ene keer.',
+    nubeEnApp:
+      'Zen-Pas gebruikt een cloudmodel, dus de tekst van je vragen zou je computer verlaten. Voor de veiligheid kan dat alleen in WolfCore Dev › Telegram › Model worden geaccepteerd, niet vanuit deze chat.',
+    mensajePrueba:
+      '✅ Testbericht van WolfCore Dev: de bot is verbonden en deze chat is gekoppeld.',
     preguntaRechazada: 'Ik kan alleen helpen met WolfCore Dev.',
     datosSensibles:
       'Je bericht lijkt een sleutel of geheim te bevatten, dus ik heb het naar geen enkel model gestuurd. Haal het weg en schrijf opnieuw.',
@@ -1404,8 +1455,10 @@ const TEXTOS: Partial<Record<IdiomaUi, TextosTelegram>> & { en: TextosTelegram }
     escuchado: '🎤 Ik verstond: „{texto}”',
     sinDictado:
       'Ik kan geen spraakberichten uitschrijven: stel dicteren in via WolfCore Dev › AI › Spraak.',
-    dictadoSoloNube:
-      'Dicteren in WolfCore Dev is lokaal en begrijpt geen Telegram-spraakberichten. Kies daarvoor een aanbieder in AI › Spraak.',
+    sinTranscripcionLocal:
+      'Ik kan spraakberichten niet uitschrijven: whisper.cpp of een model ontbreekt. Installeer ze in WolfCore Dev via Hulpmiddelen › Spraak naar tekst.',
+    audioNoCompatible:
+      'Ik begrijp alleen spraakberichten en OGG/Opus-audio. Neem een spraakbericht op (houd de microfoon ingedrukt) of typ je bericht.',
     notaLarga: 'Het spraakbericht is te lang: hoogstens {segundos} seconden.',
     audioVacio: 'Ik heb niets verstaan in het spraakbericht.',
     sinVision:
@@ -1487,8 +1540,9 @@ const TEXTOS: Partial<Record<IdiomaUi, TextosTelegram>> & { en: TextosTelegram }
     apagadoOk: '{nombre} вимкнена.',
     accionFallo: 'Не вдалося виконати дію. Відкрийте WolfCore Dev, щоб побачити подробиці.',
     comandoDesconocido: 'Я не знаю такої команди. Напишіть /ayuda, щоб побачити доступні.',
-    avisoNube:
-      'Zen-Pas використовує хмарну модель: текст вашого запитання залишить комп’ютер і піде цьому провайдеру. Надіслати? Попереджаю лише цього разу.',
+    nubeEnApp:
+      'Zen-Pas використовує хмарну модель, і текст ваших запитань залишить комп’ютер. З міркувань безпеки це можна дозволити лише у WolfCore Dev › Telegram › Модель, а не з цього чату.',
+    mensajePrueba: '✅ Тестове повідомлення WolfCore Dev: бот під’єднано, цей чат прив’язано.',
     preguntaRechazada: 'Я можу допомагати лише щодо WolfCore Dev.',
     datosSensibles:
       'Схоже, у вашому повідомленні є ключ або секрет, тому я не надіслав його жодній моделі. Приберіть його й напишіть знову.',
@@ -1502,8 +1556,10 @@ const TEXTOS: Partial<Record<IdiomaUi, TextosTelegram>> & { en: TextosTelegram }
     escuchado: '🎤 Я зрозумів: «{texto}»',
     sinDictado:
       'Я не можу розпізнавати голосові повідомлення: налаштуйте диктування у WolfCore Dev › ШІ › Голос.',
-    dictadoSoloNube:
-      'Диктування WolfCore Dev працює локально й не розуміє голосових повідомлень Telegram. Щоб їх використовувати, виберіть провайдера в ШІ › Голос.',
+    sinTranscripcionLocal:
+      'Не можу розпізнати голосові повідомлення: немає whisper.cpp або моделі. Установіть їх у WolfCore Dev › Інструменти › Мовлення в текст.',
+    audioNoCompatible:
+      'Я розумію лише голосові повідомлення та аудіо OGG/Opus. Запишіть голосове (утримуйте мікрофон) або напишіть повідомлення.',
     notaLarga: 'Голосове повідомлення задовге: щонайбільше {segundos} с.',
     audioVacio: 'Я нічого не розібрав у голосовому повідомленні.',
     sinVision:

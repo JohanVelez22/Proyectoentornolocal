@@ -270,6 +270,8 @@ export const jaExtra: TextosParciales = {
         'このテキストは Telegram のトークンに見えません。123456789:AAH… のような形式です（@BotFather が発行します）。',
       'telegram.token_rechazado':
         'Telegram はこのトークンを受け付けません。全体をコピーしたか確認するか、@BotFather に新しいトークンを依頼してください。',
+      'telegram.sin_chat':
+        '先にチャットをリンクしてください：ボットに /start を送り、ここで承認します。',
       'telegram.sin_token': '先にボットのトークンを保存してください。',
       'telegram.sin_red': 'Telegram に接続できませんでした。インターネット接続を確認してください。',
       'telegram.plazo': 'Telegram が時間内に応答しませんでした。もう一度お試しください。',
@@ -6444,6 +6446,8 @@ export const jaExtra: TextosParciales = {
       guardado: '音声の設定を保存しました',
       sinGuardar: '保存していない変更があります。',
       lecturaTitulo: '読み上げ',
+      lecturaIntroNatural:
+        '回答は自然な音声またはシステムの音声でオフラインのまま読み上げます。コードブロックは読み上げません。',
       lecturaIntro:
         '回答は Windows の音声でオフラインのまま読み上げます。コードブロックは読み上げません。',
       lecturaAuto: '回答を自動で読み上げる（Zen-Pas とチャット）',
@@ -6625,6 +6629,7 @@ export const jaExtra: TextosParciales = {
       'see-card': '音声の説明カードを参照',
       'all-rights-reserved': 'すべての権利を留保',
     },
+    retirada: 'カタログから削除済み',
     noComercial: '非商用利用のみ',
     niveles: {
       natural: '自然',

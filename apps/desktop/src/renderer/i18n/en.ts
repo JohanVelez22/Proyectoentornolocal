@@ -333,6 +333,7 @@ export const en: Textos = {
         'That text does not look like a Telegram token. It should look like 123456789:AAH… (given by @BotFather).',
       'telegram.token_rechazado':
         'Telegram does not accept that token. Check that you copied all of it or ask @BotFather for a new one.',
+      'telegram.sin_chat': 'Link a chat first: send /start to the bot and approve it here.',
       'telegram.sin_token': 'Save the bot token first.',
       'telegram.sin_red': 'Could not connect to Telegram. Check your internet connection.',
       'telegram.plazo': 'Telegram did not respond in time. Try again.',
@@ -11963,6 +11964,8 @@ export const en: Textos = {
       guardado: 'Voice settings saved',
       sinGuardar: 'There are unsaved changes.',
       lecturaTitulo: 'Read aloud',
+      lecturaIntroNatural:
+        'Answers are read with natural or system voices, offline. Code blocks are not read.',
       lecturaIntro: 'Answers are read with Windows voices, offline. Code blocks are not read.',
       lecturaAuto: 'Read answers automatically (Zen-Pas and Chat)',
       voz: 'Voice',
@@ -12062,6 +12065,7 @@ export const en: Textos = {
       'see-card': 'see the voice card',
       'all-rights-reserved': 'All rights reserved',
     },
+    retirada: 'removed from the catalog',
     noComercial: 'non-commercial use only',
     niveles: {
       natural: 'Natural',

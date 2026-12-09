@@ -270,6 +270,7 @@ export const idExtra: TextosParciales = {
         'Teks itu tidak terlihat seperti token Telegram. Seharusnya berbentuk 123456789:AAH… (diberikan oleh @BotFather).',
       'telegram.token_rechazado':
         'Telegram tidak menerima token itu. Pastikan Anda menyalinnya secara lengkap atau minta yang baru ke @BotFather.',
+      'telegram.sin_chat': 'Tautkan chat terlebih dahulu: kirim /start ke bot dan setujui di sini.',
       'telegram.sin_token': 'Simpan token bot terlebih dahulu.',
       'telegram.sin_red': 'Tidak dapat terhubung ke Telegram. Periksa koneksi internet Anda.',
       'telegram.plazo': 'Telegram tidak merespons tepat waktu. Coba lagi.',
@@ -6415,6 +6416,8 @@ export const idExtra: TextosParciales = {
       guardado: 'Pengaturan suara disimpan',
       sinGuardar: 'Ada perubahan yang belum disimpan.',
       lecturaTitulo: 'Membacakan',
+      lecturaIntroNatural:
+        'Jawaban dibacakan dengan suara alami atau suara sistem, secara offline. Blok kode tidak dibacakan.',
       lecturaIntro:
         'Jawaban dibacakan dengan suara Windows, tanpa koneksi. Blok kode tidak dibacakan.',
       lecturaAuto: 'Bacakan jawaban secara otomatis (Zen-Pas dan Chat)',
@@ -6594,6 +6597,7 @@ export const idExtra: TextosParciales = {
       'see-card': 'lihat kartu suara',
       'all-rights-reserved': 'Seluruh hak dilindungi',
     },
+    retirada: 'ditarik dari katalog',
     noComercial: 'hanya untuk penggunaan non-komersial',
     niveles: {
       natural: 'Alami',

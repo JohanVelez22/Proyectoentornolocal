@@ -17,6 +17,7 @@ import { AlmacenSecretos, type CifradoSeguro } from '../src/main/secretos';
 import { crearTelegram } from '../src/main/telegram';
 import { textosTelegram, IDIOMAS_TEXTOS_TELEGRAM } from '../src/shared/textosTelegram';
 import { TelegramFalso, TOKEN_PRUEBA, hasta } from '../../../packages/core/test/telegram-falso';
+import { decodificarOggOpus, wavDePcm } from '../../../packages/core/src/voz/oggOpus';
 
 const CLAVE_NUBE = 'sk-clave-de-la-nube-CENTINELA-0123456789';
 
@@ -50,7 +51,11 @@ interface Montaje {
   uso: AlmacenUsoIa;
 }
 
-function montar(proveedores: unknown[] = [], enviarCorreo?: typeof enviarCorreoReal): Montaje {
+function montar(
+  proveedores: unknown[] = [],
+  enviarCorreo?: typeof enviarCorreoReal,
+  extraNucleo: Record<string, unknown> = {},
+): Montaje {
   const rutas = new Rutas(path.join(dir, 'datos'));
   mkdirSync(rutas.secretos(), { recursive: true });
   const secretos = new AlmacenSecretos(rutas.secretos(), null, cifrado);
@@ -128,6 +133,7 @@ function montar(proveedores: unknown[] = [], enviarCorreo?: typeof enviarCorreoR
           usuario: 'yo',
         }),
       },
+      ...extraNucleo,
     } as never,
     ...(enviarCorreo ? { enviarCorreo } : {}),
     secretos,
@@ -314,7 +320,7 @@ describe('Telegram en el proceso principal: órdenes y asistente', () => {
     await m.svc.detener();
   });
 
-  it('con un modelo en la nube avisa primero y solo con el «Sí» sale la pregunta, con su clave del almacén', async () => {
+  it('B6: con un modelo en la nube el chat no puede aceptar; aceptado en la app, sale la pregunta con su clave del almacén', async () => {
     const m = montar([
       { id: 'nube', tipo: 'openai', nombre: 'Nube', urlBase: null, modelo: 'gpt-x' },
     ]);
@@ -323,9 +329,12 @@ describe('Telegram en el proceso principal: órdenes y asistente', () => {
     await m.svc.configurar({ proveedorIa: 'nube' });
     m.tg.escribir(55, '¿Cómo creo una base de datos?');
     await hasta(() => m.tg.enviados().length === 3);
-    expect(m.tg.enviados()[2]!.texto).toBe(textosTelegram('es').avisoNube);
+    expect(m.tg.enviados()[2]!.texto).toBe(textosTelegram('es').nubeEnApp);
+    expect(m.tg.enviados()[2]!.botones).toEqual([]);
     expect(m.proveedor.llamadas).toEqual([]);
-    m.tg.pulsar(55, m.tg.enviados()[2]!.botones[0]!.datos);
+    // Solo la app (configurar, tras su diálogo) da el permiso.
+    await m.svc.configurar({ nubeAceptada: true });
+    m.tg.escribir(55, '¿Cómo creo una base de datos?');
     await hasta(() => m.tg.enviados().length === 4);
     expect(m.proveedor.llamadas).toHaveLength(1);
     expect(m.tg.enviados()[3]!.texto).toBe('Pulse «Nueva base».');
@@ -346,6 +355,34 @@ describe('Telegram en el proceso principal: órdenes y asistente', () => {
     m.tg.escribir(55, '¿Cómo creo una base de datos?');
     await hasta(() => m.tg.enviados().length === 3);
     expect(JSON.stringify(m.tg.llamadas)).not.toContain(CLAVE_NUBE);
+    await m.svc.detener();
+  });
+});
+
+describe('Telegram en el proceso principal: respuesta con voz (Q9)', () => {
+  it('sintetiza en local con la voz de IA › Voz (Nucleo.vozSintetizarWav) y envía OGG/Opus solo al chat vinculado', async () => {
+    const pedidas: { texto: string; voz: string; velocidad: number }[] = [];
+    const pcm = new Int16Array(22_050);
+    for (let i = 0; i < pcm.length; i++) pcm[i] = Math.round(4000 * Math.sin(i / 9));
+    const m = montar([], undefined, {
+      vozSintetizarWav: async (texto: string, voz: string, velocidad: number) => {
+        pedidas.push({ texto, voz, velocidad });
+        return Buffer.from(wavDePcm(pcm, 22_050));
+      },
+    });
+    await vincular(m);
+    await m.svc.configurar({ respuestaVoz: 'siempre', vozRespuesta: 'es_ES-davefx-medium' });
+    m.tg.escribir(55, '¿Cómo creo una base de datos?');
+    await hasta(() => m.tg.voces().length === 1);
+    expect(pedidas).toEqual([
+      { texto: 'Pulse «Nueva base».', voz: 'es_ES-davefx-medium', velocidad: 1 },
+    ]);
+    const v = m.tg.voces()[0]!;
+    expect(v.chat).toBe(55);
+    const ogg = new Uint8Array(await v.archivo.arrayBuffer());
+    expect((await decodificarOggOpus(ogg, { maxSegundos: 10 })).length).toBeGreaterThan(15_000);
+    // El texto también se envía.
+    expect(m.tg.enviados().some((e) => e.texto === 'Pulse «Nueva base».')).toBe(true);
     await m.svc.detener();
   });
 });

@@ -55,6 +55,7 @@ const datosVoz = (v: VozLocal): string =>
     v.genero ? tv.generos[v.genero] : null,
     rellenar(tv.licencia, { licencia: licenciaDe(v) }),
     v.noComercial ? tv.noComercial : null,
+    v.retirada ? tv.retirada : null,
   ]
     .filter((x) => x !== null)
     .join(' · ');

@@ -186,4 +186,77 @@ export const telegramPantallaPt: TextosTelegramPantalla = {
     codigoActual: 'Código do e-mail atual',
     cancelar: 'Cancelar',
   },
+  q9: {
+    pasos: {
+      titulo: 'Primeiros passos',
+      hecho: 'Feito',
+      pendiente: 'Pendente',
+      token: 'Cole o token do bot',
+      tokenSiguiente: 'Peça ao @BotFather com /newbot e cole abaixo.',
+      encender: 'Ligue o bot',
+      encenderSiguiente: 'Ative «{interruptor}» e espere o estado dizer «{conectado}».',
+      start: 'Envie /start para {bot}',
+      startSiguiente: 'Abra o chat do bot no Telegram e envie /start.',
+      confirmar: 'Confirme o chat no app',
+      confirmarSiguiente: 'Clique em «{aprobar}» na solicitação que aparece abaixo.',
+      listo: 'Tudo pronto: o bot só responde ao seu chat.',
+      abrirTelegram: 'Abrir no Telegram',
+      copiarStart: 'Copiar /start',
+      copiado: '/start copiado',
+      suBot: 'seu bot',
+    },
+    ignorado: 'Chegou uma mensagem de {usuario} que não é /start: envie /start.',
+    webhook: {
+      titulo: 'Este bot tem um webhook ativo',
+      texto:
+        'O Telegram entrega as mensagens deste bot a outro endereço, então o WolfCore Dev não consegue lê-las. Se o bot é só para o WolfCore Dev, remova o webhook.',
+      quitar: 'Remover webhook',
+      confirmarTitulo: 'Remover o webhook?',
+      confirmarTexto:
+        'O programa ou serviço que usava esse webhook deixará de receber as mensagens deste bot. As mensagens pendentes não são apagadas.',
+      quitado: 'Webhook removido: o bot voltou a escutar.',
+    },
+    comprobarToken: 'Verificar token',
+    enviarPrueba: 'Enviar mensagem de teste',
+    pruebaEnviada: 'Mensagem de teste enviada ao seu chat.',
+    pruebaSinChat: 'Vincule um chat para enviar uma mensagem de teste.',
+    nube: {
+      ayuda:
+        'Por segurança, a permissão para as mensagens do chat irem para a nuvem só é dada aqui, nunca pelo Telegram. A proteção de segredos continua ativa.',
+      permitir: 'Permitir envio',
+      retirar: 'Retirar permissão',
+      confirmarTitulo: 'Enviar as mensagens do chat para {proveedor}?',
+      confirmarTexto:
+        'O que você escrever ou ditar no Telegram sairá do seu computador para esse provedor. Você pode retirar a permissão quando quiser.',
+      pendiente: 'Até você permitir, o bot responde no chat que isso se aceita no app.',
+    },
+    voz: {
+      titulo: 'Responder com voz',
+      ayuda:
+        'Além do texto, o bot pode enviar a resposta como nota de voz, criada neste computador com a voz natural escolhida em IA › Voz.',
+      modos: {
+        nunca: 'Nunca',
+        voz: 'Quando falarem com áudio',
+        siempre: 'Sempre',
+      },
+      usa: 'Voz: {voz}',
+      sinNeuronal:
+        'A voz de leitura escolhida em IA › Voz não é uma voz natural: o bot responde só com texto.',
+      irVoz: 'Escolher voz em IA › Voz',
+    },
+    chat: {
+      hoy: 'Hoje',
+      ayer: 'Ontem',
+      entregado: 'Entregue',
+      notaVoz: 'Nota de voz',
+      transcripcion: 'Transcrição',
+      sinAudio: 'O áudio não é guardado: só a transcrição.',
+      respuestaVoz: 'Resposta com voz',
+      avatar: 'Zen-Pas',
+    },
+    eventos: {
+      copiarId: 'Copiar id',
+      idCopiado: 'Id copiado',
+    },
+  },
 };

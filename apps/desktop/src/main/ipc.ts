@@ -4208,6 +4208,10 @@ const TABLA: Record<RutaIpc, Manejador> = {
     const bot = await s.telegram().probar();
     return { usuario: bot.usuario, nombre: bot.nombre };
   },
+  // Q9: el mensaje de prueba va SOLO al chat vinculado (el núcleo no admite otro destino).
+  'telegram.probarEnvio': (_n, s) => s.telegram().probarEnvio(),
+  // Q9: quitar el webhook que bloquea la lectura (409); el núcleo exige `confirmado === true`.
+  'telegram.quitarWebhook': (_n, s, confirmado) => s.telegram().quitarWebhook(confirmado),
   'telegram.activar': (_n, s, activo) => s.telegram().activar(booleano(activo, 'activo')),
   // El núcleo exige `confirmado === true` (el diálogo de la ventana): aquí solo se acota el id.
   'telegram.aprobarChat': (_n, s, chat, confirmado) =>
@@ -4218,7 +4222,14 @@ const TABLA: Record<RutaIpc, Manejador> = {
   'telegram.configurar': async (n, s, cambios) => {
     const o = objetoPlano<Record<string, unknown>>(cambios, 'telegram');
     for (const k of Object.keys(o)) {
-      if (k !== 'avisos' && k !== 'proveedorIa' && k !== 'modeloLocal' && k !== 'nubeAceptada') {
+      if (
+        k !== 'avisos' &&
+        k !== 'proveedorIa' &&
+        k !== 'modeloLocal' &&
+        k !== 'nubeAceptada' &&
+        k !== 'respuestaVoz' &&
+        k !== 'vozRespuesta'
+      ) {
         throw new Error('Argumento no válido: telegram');
       }
     }
@@ -4246,6 +4257,14 @@ const TABLA: Record<RutaIpc, Manejador> = {
       }
     }
     if (o['nubeAceptada'] !== undefined) c.nubeAceptada = booleano(o['nubeAceptada'], 'nube');
+    // El modo y el id de la voz los valida el núcleo (lista cerrada y [A-Za-z0-9_-]{1,80}).
+    if (o['respuestaVoz'] !== undefined) {
+      c.respuestaVoz = textoAcotado(o['respuestaVoz'], 1, 16, 'respuestaVoz') as never;
+    }
+    if (o['vozRespuesta'] !== undefined) {
+      c.vozRespuesta =
+        o['vozRespuesta'] === null ? null : textoAcotado(o['vozRespuesta'], 1, 80, 'vozRespuesta');
+    }
     await s.telegram().configurar(c);
   },
   'telegram.registro': (_n, s) => s.telegram().registro(),

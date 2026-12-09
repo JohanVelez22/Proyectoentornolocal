@@ -35,6 +35,8 @@ export class TelegramFalso {
   fallarBorrado = false;
   /** G4: archivos que sirven `getFile` y la descarga (id → ruta y bytes). */
   readonly archivos = new Map<string, { ruta: string; bytes: Uint8Array; tamano?: number }>();
+  /** URL del webhook configurado (con él, `getUpdates` responde 409 como el Telegram real). */
+  webhook: string | null = null;
   /** Respuesta de `getMe`. */
   getMe: Response = json({
     ok: true,
@@ -49,8 +51,23 @@ export class TelegramFalso {
       return Promise.resolve(a ? new Response(new Uint8Array(a.bytes)) : json({ ok: false }, 404));
     }
     const metodo = url.split('/').pop() ?? '';
-    const cuerpo = JSON.parse(String(init.body ?? '{}')) as Record<string, unknown>;
+    let cuerpo: Record<string, unknown>;
+    if (init.body instanceof FormData) {
+      cuerpo = {};
+      for (const [k, v] of init.body.entries()) cuerpo[k] = v;
+    } else cuerpo = JSON.parse(String(init.body ?? '{}')) as Record<string, unknown>;
     this.llamadas.push({ metodo, url, cuerpo });
+    if (metodo === 'getWebhookInfo') {
+      return Promise.resolve(json({ ok: true, result: { url: this.webhook ?? '' } }));
+    }
+    if (metodo === 'deleteWebhook') {
+      this.webhook = null;
+      return Promise.resolve(json({ ok: true, result: true }));
+    }
+    if (metodo === 'sendVoice') {
+      if (this.fallarEnvios) return Promise.reject(new Error('sin red'));
+      return Promise.resolve(json({ ok: true, result: { message_id: this.mensajeId++ } }));
+    }
     if (metodo === 'getFile') {
       const a = this.archivos.get(String(cuerpo['file_id']));
       return Promise.resolve(
@@ -82,6 +99,18 @@ export class TelegramFalso {
   };
 
   private sondeo(cuerpo: Record<string, unknown>, senal: AbortSignal | null): Promise<Response> {
+    if (this.webhook) {
+      return Promise.resolve(
+        json(
+          {
+            ok: false,
+            error_code: 409,
+            description: "Conflict: can't use getUpdates method while webhook is active",
+          },
+          409,
+        ),
+      );
+    }
     const f = this.fallos.shift();
     if (f !== undefined) return f instanceof Error ? Promise.reject(f) : Promise.resolve(f);
     const offset = typeof cuerpo['offset'] === 'number' ? cuerpo['offset'] : 0;
@@ -138,7 +167,7 @@ export class TelegramFalso {
   notaDeVoz(
     chat: number,
     bytes: Uint8Array,
-    o: { duracion?: number; tamano?: number; id?: string } = {},
+    o: { duracion?: number; tamano?: number; id?: string; de?: number } = {},
   ): number {
     const id = o.id ?? `voz_${this.siguiente}_abcdefghij`;
     this.archivos.set(id, {
@@ -150,7 +179,7 @@ export class TelegramFalso {
       message: {
         message_id: this.mensajeId++,
         chat: { id: chat, type: 'private' },
-        from: { id: chat, first_name: 'Ana' },
+        from: { id: o.de ?? chat, first_name: 'Ana' },
         voice: {
           file_id: id,
           duration: o.duracion ?? 3,
@@ -159,6 +188,36 @@ export class TelegramFalso {
         },
       },
     });
+  }
+
+  /** Un archivo de audio (no una nota de voz), con su tipo MIME. */
+  audio(chat: number, bytes: Uint8Array, o: { duracion?: number; mime?: string } = {}): number {
+    const id = `audio_${this.siguiente}_abcdefghij`;
+    this.archivos.set(id, { ruta: `music/file_${this.siguiente}.bin`, bytes });
+    return this.meter({
+      message: {
+        message_id: this.mensajeId++,
+        chat: { id: chat, type: 'private' },
+        from: { id: chat, first_name: 'Ana' },
+        audio: {
+          file_id: id,
+          duration: o.duracion ?? 3,
+          mime_type: o.mime ?? 'audio/mpeg',
+          file_size: bytes.byteLength,
+        },
+      },
+    });
+  }
+
+  /** Las notas de voz enviadas con `sendVoice` (chat, duración y bytes). */
+  voces(): { chat: number; duracion: number; archivo: Blob }[] {
+    return this.llamadas
+      .filter((l) => l.metodo === 'sendVoice')
+      .map((l) => ({
+        chat: Number(l.cuerpo['chat_id']),
+        duracion: Number(l.cuerpo['duration']),
+        archivo: l.cuerpo['voice'] as Blob,
+      }));
   }
 
   /** G4: una foto con su leyenda (Telegram da varias versiones, de menor a mayor). */

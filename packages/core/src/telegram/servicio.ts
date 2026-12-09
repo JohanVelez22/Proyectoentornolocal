@@ -17,10 +17,11 @@ import path from 'node:path';
 import type { Aviso } from '../avisos/avisos';
 import { TIPOS_AVISO, type TipoAviso } from '../avisos/tipos';
 import { imagenDeBytes } from '../chat/imagenes';
-import { MAX_BYTES_AUDIO, MAX_SEGUNDOS_NOTA_VOZ } from '../chat/limites';
+import { MAX_BYTES_AUDIO_TELEGRAM, MAX_SEGUNDOS_NOTA_VOZ } from '../chat/limites';
 import { ErrorWolf, esErrorWolf } from '../errores';
 import type { ImagenChatIa } from '../ia/proveedores';
 import { enmascararSecretos } from '../patronesSecretos';
+import { codificarOggOpus, pcmDeWav } from '../voz/oggOpus';
 import {
   ClienteTelegram,
   MAX_BYTES_FOTO_TELEGRAM,
@@ -71,6 +72,16 @@ export interface PendienteTelegram extends ChatTelegram {
   fecha: string;
 }
 
+/** Cuándo el bot responde también con una nota de voz (además del texto). */
+export type RespuestaVozTelegram = 'nunca' | 'voz' | 'siempre';
+export const RESPUESTAS_VOZ: readonly RespuestaVozTelegram[] = ['nunca', 'voz', 'siempre'];
+
+/** El último mensaje de un chat sin vincular que no era `/start` (nunca su contenido). */
+export interface IgnoradoTelegram {
+  usuario: string | null;
+  fecha: string;
+}
+
 export interface ConfigTelegram {
   activo: boolean;
   chat: ChatTelegram | null;
@@ -84,6 +95,17 @@ export interface ConfigTelegram {
   nubeAceptada: boolean;
   /** Siguiente `update_id` por leer (se guarda ANTES de procesar: nada se reprocesa). */
   offset: number;
+  /**
+   * Solicitudes `/start` sin aprobar: se guardan para que un reinicio entre el `/start` y la
+   * aprobación no las pierda. Como mucho `MAX_PENDIENTES`, y caducan a las 24 h.
+   */
+  pendientes: PendienteTelegram[];
+  /** Sin chat vinculado: quién escribió algo que no era `/start` y cuándo (sin el texto). */
+  ultimoIgnorado: IgnoradoTelegram | null;
+  /** Responder también con voz: nunca, cuando le hablen con audio (por omisión) o siempre. */
+  respuestaVoz: RespuestaVozTelegram;
+  /** Voz neuronal de IA › Voz con que se responde (id del catálogo); null = solo texto. */
+  vozRespuesta: string | null;
 }
 
 export interface EstadoTelegram {
@@ -101,6 +123,12 @@ export interface EstadoTelegram {
   nubeAceptada: boolean;
   /** Mensajes de chats no aprobados que se ignoraron (solo el contador). */
   ignorados: number;
+  /** Sin chat vinculado: el último mensaje que no era `/start` (para decir qué falta). */
+  ultimoIgnorado: IgnoradoTelegram | null;
+  /** El bot tiene un webhook configurado: por eso Telegram rechaza la lectura (409). */
+  webhook: boolean;
+  respuestaVoz: RespuestaVozTelegram;
+  vozRespuesta: string | null;
   /** La última pregunta contestada con un modelo: cuál fue y cuánto tardó (null si aún no hubo). */
   ultimaRespuesta: {
     modelo: string;
@@ -121,6 +149,11 @@ export interface EntradaRegistroTelegram {
   chat: number | null;
   /** Texto corto sin secretos; vacío cuando es de un chat no aprobado. */
   texto: string;
+  /**
+   * Era una nota de voz: su duración en segundos. `texto` es entonces lo transcrito (lo recibido)
+   * o lo dicho (lo enviado). El audio nunca se guarda.
+   */
+  voz?: number;
 }
 
 /** Textos que el bot escribe en el chat (los pone quien llama, en el idioma de la persona). */
@@ -129,8 +162,13 @@ export interface TextosTelegram extends TextosOrdenes {
   vinculado: string;
   /** Mensajes que no son de texto (fotos, notas de voz…). */
   soloTexto: string;
-  /** Primer uso con un modelo en la nube: el texto de la pregunta sale del equipo. */
-  avisoNube: string;
+  /**
+   * B6: el modelo elegido está en la nube y falta aceptarlo. Se acepta SOLO en la app (Telegram ›
+   * Modelo): desde el chat no se puede, y la pregunta no se envía.
+   */
+  nubeEnApp: string;
+  /** «Enviar mensaje de prueba» desde la app. */
+  mensajePrueba: string;
   preguntaRechazada: string;
   datosSensibles: string;
   errorPregunta: string;
@@ -145,8 +183,10 @@ export interface TextosTelegram extends TextosOrdenes {
   escuchado: string;
   /** G4: no hay vía de dictado configurada o no se puede usar ahora. */
   sinDictado: string;
-  /** G4: el dictado es local (whisper.cpp) y no entiende las notas de voz de Telegram (Opus). */
-  dictadoSoloNube: string;
+  /** Falta whisper.cpp o un modelo: cómo instalarlos en la app. */
+  sinTranscripcionLocal: string;
+  /** Un archivo de audio que no es OGG/Opus (MP3, M4A…): solo se entienden las notas de voz. */
+  audioNoCompatible: string;
   /** G4: `{segundos}`: la nota de voz es demasiado larga o pesada. */
   notaLarga: string;
   /** G4: no se entendió nada en la nota de voz. */
@@ -222,6 +262,11 @@ export interface DepsServicioTelegram {
    * voz se responden con el motivo.
    */
   transcribir?(audio: Uint8Array, senal: AbortSignal): Promise<string>;
+  /**
+   * Respuesta con voz: el texto en un WAV con la voz neuronal dada (sherpa-onnx, local). Sin esto
+   * o si falla, se responde solo con texto. Aquí se codifica a OGG/Opus para Telegram.
+   */
+  sintetizarVoz?(texto: string, voz: string, senal: AbortSignal): Promise<Uint8Array>;
   /** El texto de un aviso en el idioma de la persona. */
   textoAviso(a: Aviso): TextoAvisoTelegram;
   fetch?: FetchTelegram;
@@ -240,6 +285,13 @@ export const MAX_AVISOS_HORA = 20;
 export const ESPERA_AVISO_MISMO_MS = 60_000;
 const MAX_CLAVES_AVISO = 200;
 export const MAX_PENDIENTES = 5;
+/** Una solicitud `/start` sin aprobar caduca a las 24 h (también tras reiniciar la app). */
+export const CADUCIDAD_PENDIENTE_MS = 24 * 3_600_000;
+/** Tope del texto que se convierte en voz (el mensaje de texto va entero). */
+export const MAX_TEXTO_VOZ = 1500;
+/** Tipos MIME de un archivo de audio que se entiende (el de las notas de voz: OGG con Opus). */
+const MIME_OPUS = new Set(['audio/ogg', 'audio/opus', 'audio/x-opus+ogg', 'application/ogg']);
+const ID_VOZ = /^[A-Za-z0-9_-]{1,80}$/;
 /** Acuses de «solicitud recibida» que se mandan a desconocidos: 5 cada 10 minutos, el resto en silencio. */
 export const MAX_ACUSES = 5;
 export const VENTANA_ACUSES_MS = 600_000;
@@ -274,6 +326,10 @@ const configPorOmision = (): ConfigTelegram => ({
   modeloLocal: null,
   nubeAceptada: false,
   offset: 0,
+  pendientes: [],
+  ultimoIgnorado: null,
+  respuestaVoz: 'voz',
+  vozRespuesta: null,
 });
 
 const objeto = (v: unknown): Record<string, unknown> | null =>
@@ -323,6 +379,28 @@ function leerConfig(crudo: unknown): ConfigTelegram {
   if (typeof o['offset'] === 'number' && Number.isSafeInteger(o['offset']) && o['offset'] >= 0) {
     c.offset = o['offset'];
   }
+  if (Array.isArray(o['pendientes'])) {
+    for (const x of o['pendientes'].slice(0, MAX_PENDIENTES)) {
+      const ch = leerChat(x);
+      const f = objeto(x)?.['fecha'];
+      if (ch && typeof f === 'string' && Number.isFinite(Date.parse(f))) {
+        if (!c.pendientes.some((p) => p.id === ch.id)) c.pendientes.push({ ...ch, fecha: f });
+      }
+    }
+  }
+  const ig = objeto(o['ultimoIgnorado']);
+  if (ig && typeof ig['fecha'] === 'string' && Number.isFinite(Date.parse(ig['fecha']))) {
+    c.ultimoIgnorado = {
+      usuario: typeof ig['usuario'] === 'string' ? ig['usuario'].slice(0, 64) : null,
+      fecha: ig['fecha'],
+    };
+  }
+  if ((RESPUESTAS_VOZ as readonly unknown[]).includes(o['respuestaVoz'])) {
+    c.respuestaVoz = o['respuestaVoz'] as RespuestaVozTelegram;
+  }
+  if (typeof o['vozRespuesta'] === 'string' && ID_VOZ.test(o['vozRespuesta'])) {
+    c.vozRespuesta = o['vozRespuesta'];
+  }
   return c;
 }
 
@@ -366,7 +444,8 @@ const esperaPorOmision = (ms: number, senal: AbortSignal): Promise<void> =>
 export class ServicioTelegram {
   protected config: ConfigTelegram;
   protected registroLista: EntradaRegistroTelegram[] = [];
-  private pendientes: PendienteTelegram[] = [];
+  /** El bot tiene un webhook (se mira tras un 409 o al comprobar el token). */
+  private webhook = false;
   private conexion: ConexionTelegram = 'desconectado';
   private codigoError: string | null = null;
   private ignorados = 0;
@@ -459,6 +538,9 @@ export class ServicioTelegram {
               tipo: tipo as EntradaRegistroTelegram['tipo'],
               chat: typeof o['chat'] === 'number' ? o['chat'] : null,
               texto: textoParaRegistro(o['texto']),
+              ...(typeof o['voz'] === 'number' && o['voz'] >= 0 && o['voz'] <= 3600
+                ? { voz: Math.round(o['voz']) }
+                : {}),
             },
           ];
         });
@@ -489,16 +571,33 @@ export class ServicioTelegram {
       conexion: this.conexion,
       codigoError: this.codigoError,
       chat: this.config.chat,
-      pendientes: this.pendientes.map((p) => ({ ...p })),
+      pendientes: this.pendientesVigentes().map((p) => ({ ...p })),
       avisos: { ...this.config.avisos },
       proveedorIa: this.config.proveedorIa,
       modeloLocal: this.config.modeloLocal ? { ...this.config.modeloLocal } : null,
       nubeAceptada: this.config.nubeAceptada,
       ignorados: this.ignorados,
+      ultimoIgnorado: this.config.chat === null ? this.config.ultimoIgnorado : null,
+      webhook: this.webhook,
+      respuestaVoz: this.config.respuestaVoz,
+      vozRespuesta: this.config.vozRespuesta,
       ultimaRespuesta: this.ultimaRespuesta(),
       limiteMinuto: MAX_MENSAJES_MINUTO,
       seguridad: this.seguridad.estado(),
     };
+  }
+
+  /** Las solicitudes `/start` que aún valen (24 h por el reloj de pared: sobreviven al reinicio). */
+  private pendientesVigentes(): PendienteTelegram[] {
+    const t = this.ahora();
+    const vigentes = this.config.pendientes.filter(
+      (p) => t - Date.parse(p.fecha) < CADUCIDAD_PENDIENTE_MS,
+    );
+    if (vigentes.length !== this.config.pendientes.length) {
+      this.config.pendientes = vigentes;
+      void this.guardarConfig();
+    }
+    return vigentes;
   }
 
   private ultimaRespuesta(): EstadoTelegram['ultimaRespuesta'] {
@@ -618,6 +717,7 @@ export class ServicioTelegram {
     tipo: EntradaRegistroTelegram['tipo'],
     chat: number | null,
     texto = '',
+    extra: { voz?: number } = {},
   ): void {
     this.registroLista.unshift({
       fecha: new Date(this.ahora()).toISOString(),
@@ -625,6 +725,7 @@ export class ServicioTelegram {
       tipo,
       chat,
       texto: textoParaRegistro(texto),
+      ...(extra.voz !== undefined ? { voz: Math.max(0, Math.round(extra.voz)) } : {}),
     });
     if (this.registroLista.length > MAX_REGISTRO) this.registroLista.length = MAX_REGISTRO;
     this.guardarRegistro();
@@ -651,7 +752,9 @@ export class ServicioTelegram {
     this.config.activo = true;
     // Un bot nuevo numera sus actualizaciones desde cero.
     this.config.offset = 0;
-    this.pendientes = [];
+    this.config.pendientes = [];
+    this.config.ultimoIgnorado = null;
+    this.webhook = false;
     await this.guardarConfig();
     this.registrar('sistema', 'vinculacion', null, 'token guardado');
     this.arrancarBucle();
@@ -665,7 +768,9 @@ export class ServicioTelegram {
     this.config.activo = false;
     this.config.bot = null;
     this.config.offset = 0;
-    this.pendientes = [];
+    this.config.pendientes = [];
+    this.config.ultimoIgnorado = null;
+    this.webhook = false;
     this.fijarConexion('desconectado', null);
     await this.guardarConfig();
     this.registrar('sistema', 'vinculacion', null, 'token borrado');
@@ -676,11 +781,68 @@ export class ServicioTelegram {
   async probar(): Promise<BotTelegram> {
     const token = await this.d.leerToken();
     if (!token) throw new ErrorWolf('telegram.sin_token', 'Primero guarde el token del bot.');
-    const bot = await new ClienteTelegram(token, this.optsCliente()).getMe();
+    const cliente = new ClienteTelegram(token, this.optsCliente());
+    const bot = await cliente.getMe();
     this.config.bot = { usuario: bot.usuario, nombre: bot.nombre };
+    // De paso: un webhook configurado impide leer los mensajes (409); se avisa en la app.
+    try {
+      this.webhook = (await cliente.infoWebhook()).activo;
+    } catch {
+      // no se pudo saber: se deja lo que había
+    }
     await this.guardarConfig();
     await this.notificar();
     return bot;
+  }
+
+  /**
+   * «Enviar mensaje de prueba»: un texto fijo, SOLO al chat vinculado (nunca a otro). Sin chat
+   * vinculado, `telegram.sin_chat`. Un fallo de Telegram llega a la ventana con su código.
+   */
+  async probarEnvio(): Promise<void> {
+    const chat = this.config.chat;
+    if (!chat) throw new ErrorWolf('telegram.sin_chat', 'Primero vincule un chat.');
+    const token = await this.d.leerToken();
+    if (!token) throw new ErrorWolf('telegram.sin_token', 'Primero guarde el token del bot.');
+    const cliente = this.cliente ?? new ClienteTelegram(token, this.optsCliente());
+    const texto = textoParaMensaje(this.d.textos().mensajePrueba);
+    const inicio = this.monotono();
+    try {
+      await cliente.enviar(chat.id, texto);
+    } catch (e) {
+      const codigo = esErrorWolf(e) ? e.codigo : 'telegram.sin_red';
+      this.registrar('sistema', 'error', chat.id, codigo);
+      this.nuevoEvento('respuesta', chat.id, chat.usuario, 'mensaje de prueba', 'error', {
+        duracionMs: this.monotono() - inicio,
+      });
+      await this.notificar();
+      throw esErrorWolf(e) ? e : new ErrorWolf('telegram.sin_red', 'Sin conexión.');
+    }
+    this.registrar('enviado', 'respuesta', chat.id, texto);
+    this.nuevoEvento('respuesta', chat.id, chat.usuario, 'mensaje de prueba', 'ok', {
+      duracionMs: this.monotono() - inicio,
+    });
+    await this.notificar();
+  }
+
+  /**
+   * Quita el webhook del bot (con `confirmado === true`, el diálogo de la ventana) para poder leer
+   * los mensajes con `getUpdates`, y vuelve a escuchar si estaba activo.
+   */
+  async quitarWebhook(confirmado: unknown): Promise<void> {
+    if (confirmado !== true) {
+      throw new ErrorWolf('telegram.sin_confirmar', 'Confirme la acción en el diálogo.');
+    }
+    const token = await this.d.leerToken();
+    if (!token) throw new ErrorWolf('telegram.sin_token', 'Primero guarde el token del bot.');
+    await new ClienteTelegram(token, this.optsCliente()).quitarWebhook();
+    this.webhook = false;
+    this.registrar('sistema', 'vinculacion', null, 'webhook quitado');
+    if (this.config.activo) {
+      await this.detenerBucle();
+      this.arrancarBucle();
+    }
+    await this.notificar();
   }
 
   /** Activa o desactiva la escucha (con el token ya guardado). */
@@ -714,10 +876,11 @@ export class ServicioTelegram {
     if (this.config.chat !== null) {
       throw new ErrorWolf('telegram.ya_vinculado', 'Ya hay un chat vinculado.');
     }
-    const p = this.pendientes.find((x) => x.id === chatId);
+    const p = this.pendientesVigentes().find((x) => x.id === chatId);
     if (!p) throw new ErrorWolf('telegram.chat_no_pendiente', 'Ese chat ya no está pendiente.');
     this.config.chat = { id: p.id, nombre: p.nombre, usuario: p.usuario };
-    this.pendientes = [];
+    this.config.pendientes = [];
+    this.config.ultimoIgnorado = null;
     await this.guardarConfig();
     this.registrar('sistema', 'vinculacion', p.id, 'chat vinculado');
     await this.notificar();
@@ -731,7 +894,8 @@ export class ServicioTelegram {
     }
     const id = this.config.chat?.id ?? null;
     this.config.chat = null;
-    this.pendientes = [];
+    this.config.pendientes = [];
+    this.config.ultimoIgnorado = null;
     this.alDesvincular();
     await this.guardarConfig();
     this.registrar('sistema', 'vinculacion', id, 'chat desvinculado');
@@ -747,7 +911,8 @@ export class ServicioTelegram {
   /** Descarta un chat pendiente sin aprobarlo. */
   async rechazarPendiente(chatId: unknown): Promise<void> {
     if (typeof chatId !== 'number') return;
-    this.pendientes = this.pendientes.filter((p) => p.id !== chatId);
+    this.config.pendientes = this.config.pendientes.filter((p) => p.id !== chatId);
+    await this.guardarConfig();
     await this.notificar();
   }
 
@@ -758,6 +923,8 @@ export class ServicioTelegram {
     proveedorIa?: string | null;
     modeloLocal?: ModeloLocalTelegram | null;
     nubeAceptada?: boolean;
+    respuestaVoz?: RespuestaVozTelegram;
+    vozRespuesta?: string | null;
   }): Promise<void> {
     if (c.avisos !== undefined) {
       const o = objeto(c.avisos);
@@ -813,6 +980,23 @@ export class ServicioTelegram {
         });
       }
       this.config.nubeAceptada = c.nubeAceptada;
+    }
+    if (c.respuestaVoz !== undefined) {
+      if (!RESPUESTAS_VOZ.includes(c.respuestaVoz)) {
+        throw new ErrorWolf('telegram.argumento_invalido', 'Argumento no válido: voz', {
+          campo: 'voz',
+        });
+      }
+      this.config.respuestaVoz = c.respuestaVoz;
+    }
+    if (c.vozRespuesta !== undefined) {
+      const v = c.vozRespuesta;
+      if (v !== null && (typeof v !== 'string' || !ID_VOZ.test(v))) {
+        throw new ErrorWolf('telegram.argumento_invalido', 'Argumento no válido: voz', {
+          campo: 'voz',
+        });
+      }
+      this.config.vozRespuesta = v;
     }
     await this.guardarConfig();
     await this.notificar();
@@ -902,6 +1086,10 @@ export class ServicioTelegram {
         }
         const lote = await cliente.getUpdates(this.config.offset, ESPERA_SONDEO_SEG, senal);
         if (senal.aborted) break;
+        if (this.webhook) {
+          this.webhook = false;
+          void this.notificar();
+        }
         this.fijarConexion('conectado', null);
         espera = ESPERA_MIN_MS;
         for (const u of lote) {
@@ -921,6 +1109,19 @@ export class ServicioTelegram {
         const codigo = esErrorWolf(e) ? e.codigo : 'telegram.sin_red';
         // Tras un fallo se vuelve a comprobar con `getMe`: así «conectado» vuelve en cuanto hay red.
         comprobado = false;
+        // 409: otro lector… o un webhook configurado. Se mira cuál (sin su URL) y se avisa.
+        if (codigo === 'telegram.conflicto') {
+          try {
+            const w = (await cliente.infoWebhook(senal)).activo;
+            if (w !== this.webhook) {
+              this.webhook = w;
+              void this.notificar();
+            }
+          } catch {
+            // no se pudo saber: queda el aviso genérico del conflicto
+          }
+          if (senal.aborted) break;
+        }
         this.fijarConexion('error', codigo);
         this.registrar('sistema', 'error', null, codigo);
         // Con el token rechazado reintentar no sirve: se espera a que la persona lo cambie.
@@ -971,7 +1172,10 @@ export class ServicioTelegram {
       if (!this.cabeMensaje()) {
         return this.ignorar(m.chatId, m.usuario, 'limitado', tipo, resumen);
       }
-      this.registrar('recibido', tipo === 'comando' ? 'comando' : 'pregunta', m.chatId, resumen);
+      // La nota de voz se anota al transcribirla (con lo entendido, salvo si parece un PIN).
+      if (!m.voz) {
+        this.registrar('recibido', tipo === 'comando' ? 'comando' : 'pregunta', m.chatId, resumen);
+      }
       const ev = {
         id: this.nuevoEvento(tipo, m.chatId, m.usuario, resumen, 'pendiente').id,
         inicio: this.monotono(),
@@ -995,6 +1199,15 @@ export class ServicioTelegram {
     if (this.config.chat === null && m.deId === m.chatId && ordenDe(m.texto) === 'start') {
       await this.agregarPendiente(m);
       return;
+    }
+    // Sin chat vinculado, otra cosa que no es `/start`: se recuerda quién y cuándo (nunca el
+    // texto) para que la app diga qué falta. Al chat desconocido NO se le responde nada.
+    if (this.config.chat === null && m.deId === m.chatId) {
+      this.config.ultimoIgnorado = {
+        usuario: m.usuario,
+        fecha: new Date(this.ahora()).toISOString(),
+      };
+      await this.guardarConfig();
     }
     this.ignorar(m.chatId, m.usuario, 'ignorado');
   }
@@ -1051,15 +1264,20 @@ export class ServicioTelegram {
   }
 
   private async agregarPendiente(m: MensajeTelegram): Promise<void> {
-    const ya = this.pendientes.some((p) => p.id === m.chatId);
+    const vigentes = this.pendientesVigentes();
+    const ya = vigentes.some((p) => p.id === m.chatId);
     if (ya) return;
-    this.pendientes.unshift({
+    vigentes.unshift({
       id: m.chatId,
       nombre: m.nombre,
       usuario: m.usuario,
       fecha: new Date(this.ahora()).toISOString(),
     });
-    if (this.pendientes.length > MAX_PENDIENTES) this.pendientes.length = MAX_PENDIENTES;
+    if (vigentes.length > MAX_PENDIENTES) vigentes.length = MAX_PENDIENTES;
+    this.config.pendientes = vigentes;
+    this.config.ultimoIgnorado = null;
+    // En disco: un reinicio entre el `/start` y la aprobación no la pierde.
+    await this.guardarConfig();
     this.registrar('recibido', 'vinculacion', m.chatId, '/start');
     this.nuevoEvento('comando', m.chatId, m.usuario, '/start', 'ok');
     await this.notificar();
@@ -1132,17 +1350,19 @@ export class ServicioTelegram {
       return;
     }
     const t = texto.trim();
-    if (t.startsWith('/')) {
-      // «/estado@otro_bot»: una orden dirigida a otro bot no es para este.
-      const dest = /^\/[A-Za-z_]+@(\w+)/.exec(t);
-      const yo = this.config.bot?.usuario;
-      if (dest && yo && dest[1]!.toLowerCase() !== yo.toLowerCase()) return;
-      const orden = ordenDe(t) ?? '';
-      const argumento = t.replace(/^\S+\s*/, '');
-      await this.ordenes.orden(orden, argumento, m.chatId, this.entrante?.id ?? null);
-      return;
-    }
+    if (t.startsWith('/')) return this.manejarOrden(t, m.chatId, this.entrante?.id ?? null);
     await this.alTextoLibre(m, t);
+  }
+
+  /** Una orden de la lista cerrada (escrita o dicha en una nota de voz). */
+  private async manejarOrden(t: string, chatId: number, evento: string | null): Promise<void> {
+    // «/estado@otro_bot»: una orden dirigida a otro bot no es para este.
+    const dest = /^\/[A-Za-z_]+@(\w+)/.exec(t);
+    const yo = this.config.bot?.usuario;
+    if (dest && yo && dest[1]!.toLowerCase() !== yo.toLowerCase()) return;
+    const orden = ordenDe(t) ?? '';
+    const argumento = t.replace(/^\S+\s*/, '');
+    await this.ordenes.orden(orden, argumento, chatId, evento);
   }
 
   /** Texto que no es una orden: va a Zen-Pas, con sus mismas reglas y su guardia de secretos. */
@@ -1199,15 +1419,24 @@ export class ServicioTelegram {
       await this.enviarAlChat(t.ocupado, 'respuesta');
       return;
     }
-    if (voz.duracion > MAX_SEGUNDOS_NOTA_VOZ || (voz.tamano ?? 0) > MAX_BYTES_AUDIO) {
+    // Topes con lo que dice la propia actualización, ANTES de descargar nada.
+    if (voz.duracion > MAX_SEGUNDOS_NOTA_VOZ || (voz.tamano ?? 0) > MAX_BYTES_AUDIO_TELEGRAM) {
+      this.registrar('recibido', 'pregunta', m.chatId, '', { voz: voz.duracion });
       await this.enviarAlChat(
         t.notaLarga.split('{segundos}').join(String(MAX_SEGUNDOS_NOTA_VOZ)),
         'respuesta',
       );
       return;
     }
+    // Un archivo de audio que no es OGG/Opus (MP3, M4A…) no se puede decodificar sin ffmpeg.
+    if (voz.audio && !(voz.mime && MIME_OPUS.has(voz.mime))) {
+      this.registrar('recibido', 'pregunta', m.chatId, '', { voz: voz.duracion });
+      await this.enviarAlChat(t.audioNoCompatible, 'respuesta');
+      return;
+    }
     const transcribir = this.d.transcribir;
     if (!transcribir) {
+      this.registrar('recibido', 'pregunta', m.chatId, '', { voz: voz.duracion });
       await this.enviarAlChat(t.sinDictado, 'respuesta');
       return;
     }
@@ -1219,37 +1448,82 @@ export class ServicioTelegram {
         const cliente = this.cliente;
         if (!cliente) return;
         const archivo = await cliente.rutaArchivo(voz.archivoId);
-        if ((archivo.tamano ?? 0) > MAX_BYTES_AUDIO)
+        if ((archivo.tamano ?? 0) > MAX_BYTES_AUDIO_TELEGRAM) {
           throw new ErrorWolf('telegram.archivo_grande', '');
-        const audio = await cliente.descargar(archivo.ruta, MAX_BYTES_AUDIO, senal);
+        }
+        const audio = await cliente.descargar(archivo.ruta, MAX_BYTES_AUDIO_TELEGRAM, senal);
         texto = (await transcribir(audio, senal)).trim();
       } catch (e) {
         if (senal.aborted || this.config.chat?.id !== chatId) return { resultado: 'error' };
+        this.registrar('recibido', 'pregunta', chatId, '', { voz: voz.duracion });
         const codigo = esErrorWolf(e) ? e.codigo : '';
         const salida =
-          codigo === 'voz.formato_local'
-            ? t.dictadoSoloNube
-            : codigo === 'voz.sin_texto'
-              ? t.audioVacio
+          codigo === 'voz.sin_texto'
+            ? t.audioVacio
+            : codigo === 'voz.audio_invalido' || codigo === 'voz.formato_local'
+              ? t.audioNoCompatible
               : codigo === 'telegram.archivo_grande' || codigo === 'voz.audio_largo'
                 ? t.notaLarga.split('{segundos}').join(String(MAX_SEGUNDOS_NOTA_VOZ))
-                : codigo.startsWith('telegram.')
-                  ? t.errorPregunta
-                  : t.sinDictado;
+                : codigo === 'herramientas.transcripcion_sin_motor' ||
+                    codigo === 'herramientas.transcripcion_sin_modelo'
+                  ? t.sinTranscripcionLocal
+                  : codigo.startsWith('telegram.')
+                    ? t.errorPregunta
+                    : t.sinDictado;
         await this.enviarAlChat(salida, 'respuesta');
         return { resultado: 'error' };
       }
       if (senal.aborted || this.config.chat?.id !== chatId) return { resultado: 'error' };
       if (texto === '') {
+        this.registrar('recibido', 'pregunta', chatId, '', { voz: voz.duracion });
         await this.enviarAlChat(t.audioVacio, 'respuesta');
         return { resultado: 'error' };
       }
-      await this.enviarAlChat(
-        textoParaMensaje(t.escuchado.split('{texto}').join(texto.slice(0, 1000))),
-        'respuesta',
-      );
-      return this.responderPregunta(chatId, texto, nube, senal);
+      return this.atenderTextoDeVoz(m, texto, voz.duracion, nube, senal);
     });
+  }
+
+  /**
+   * Lo transcrito de una nota de voz sigue EXACTAMENTE el camino de un texto escrito: si parece un
+   * PIN se trata como el PIN (no se anota, no va al modelo y se borra la nota); con un PIN
+   * pendiente cancela la acción; una orden va a la lista cerrada; el resto es una pregunta a
+   * Zen-Pas, que solo devuelve texto (la IA no puede disparar acciones).
+   */
+  private async atenderTextoDeVoz(
+    m: MensajeTelegram,
+    texto: string,
+    segundos: number,
+    nube: boolean,
+    senal: AbortSignal,
+  ): Promise<CierrePregunta> {
+    const chatId = m.chatId;
+    const t = this.d.textos();
+    const escrito: MensajeTelegram = { ...m, texto };
+    delete escrito.voz;
+    if (!esOrden(texto)) {
+      // Whisper escribe los dígitos con espacios o un punto final: «1 2 3 4 5 6.».
+      const soloCifras = /^[\d\s.,;:-]+$/.test(texto) ? texto.replace(/[^\d]/g, '') : texto;
+      if (pareceUnPin(soloCifras)) {
+        await this.alPin(escrito, soloCifras);
+        return { resultado: 'ok' };
+      }
+      if (this.ordenes.esperaPin(chatId)) {
+        await this.alTextoConPinPendiente(escrito);
+        return { resultado: 'ok' };
+      }
+    }
+    this.registrar('recibido', esOrden(texto) ? 'comando' : 'pregunta', chatId, texto, {
+      voz: segundos,
+    });
+    if (esOrden(texto)) {
+      await this.manejarOrden(texto.trim(), chatId, null);
+      return { resultado: 'ok' };
+    }
+    await this.enviarAlChat(
+      textoParaMensaje(t.escuchado.split('{texto}').join(texto.slice(0, 1000))),
+      'respuesta',
+    );
+    return this.responderPregunta(chatId, texto, nube, senal, undefined, true);
   }
 
   /**
@@ -1321,6 +1595,7 @@ export class ServicioTelegram {
     nubeAceptada: boolean,
     senal: AbortSignal,
     imagenes?: ImagenChatIa[],
+    porVoz = false,
   ): Promise<CierrePregunta> {
     const t = this.d.textos();
     const apagarEscribiendo = this.iniciarEscribiendo(chatId);
@@ -1342,7 +1617,12 @@ export class ServicioTelegram {
       else if (r.fija === 'gracias') salida = t.gracias;
       else if (r.fija === 'despedida') salida = t.despedida;
       else salida = t.ayuda;
-      await this.enviarAlChat(salida === '' ? t.errorPregunta : salida, 'respuesta');
+      const final = salida === '' ? t.errorPregunta : salida;
+      const enviado = await this.enviarAlChat(final, 'respuesta');
+      const modo = this.config.respuestaVoz;
+      if (enviado !== null && (modo === 'siempre' || (modo === 'voz' && porVoz))) {
+        await this.responderConVoz(chatId, final, senal);
+      }
       // El modelo exacto que contestó («Ollama · qwen2.5-coder:7b»), solo si lo hubo.
       if (r.estado === 'ok' && r.proveedor && r.modelo) {
         return {
@@ -1357,21 +1637,11 @@ export class ServicioTelegram {
       if (senal.aborted || this.config.chat?.id !== chatId) return { resultado: 'error' };
       const codigo = esErrorWolf(e) ? e.codigo : '';
       if (codigo === 'lobo.nube_sin_confirmar') {
-        // Primer uso con un modelo en la nube: se avisa de que el texto sale del equipo y solo
-        // con el «Sí» se envía (y se recuerda, mientras no cambie de proveedor).
-        // El «Sí» vale para el proveedor avisado: si cambió después, no se hace nada.
-        const proveedorAvisado = this.config.proveedorIa;
-        await this.ordenes.confirmaciones.pedir(chatId, t.avisoNube, async () => {
-          if (this.config.proveedorIa !== proveedorAvisado || this.config.chat?.id !== chatId) {
-            await this.enviarAlChat(this.d.textos().caducada, 'respuesta');
-            return;
-          }
-          this.config.nubeAceptada = true;
-          await this.guardarConfig();
-          await this.notificar();
-          this.preguntarAlAsistente(chatId, texto, true, imagenes);
-        });
-        return { resultado: 'ok' };
+        // B6: que el texto salga del equipo hacia un modelo en la nube se acepta SOLO en la app
+        // (Telegram › Modelo). Desde el chat no hay botón ni palabra que lo acepte: quien tenga el
+        // teléfono no puede decidir por la persona. La pregunta no se envía.
+        await this.enviarAlChat(t.nubeEnApp, 'respuesta');
+        return { resultado: 'error' };
       }
       // Sin el mensaje del error: puede traer rutas, direcciones o restos de la respuesta.
       await this.enviarAlChat(
@@ -1385,6 +1655,38 @@ export class ServicioTelegram {
         'respuesta',
       );
       return { resultado: 'error' };
+    }
+  }
+
+  /**
+   * Respuesta con voz, SOLO al chat vinculado: el texto ya enviado se convierte en voz con la voz
+   * neuronal elegida en IA › Voz (local) y se codifica a OGG/Opus. Sin voz neuronal, sin el
+   * programa o ante cualquier fallo, queda solo el texto (que ya se envió).
+   */
+  private async responderConVoz(chatId: number, texto: string, senal: AbortSignal): Promise<void> {
+    const voz = this.config.vozRespuesta;
+    const sintetizar = this.d.sintetizarVoz;
+    const chat = this.config.chat;
+    if (!voz || !sintetizar || !chat || chat.id !== chatId || !this.cliente) return;
+    const dicho = recortarParaVoz(texto);
+    if (dicho === '') return;
+    const inicio = this.monotono();
+    try {
+      const wav = await sintetizar(dicho, voz, senal);
+      const pcm = pcmDeWav(wav);
+      if (!pcm || senal.aborted) return;
+      const { ogg, segundos } = await codificarOggOpus(pcm.pcm, pcm.hz, { senal });
+      // Pudo desvincularse mientras se generaba: nunca a otro chat.
+      const ahora = this.config.chat;
+      if (senal.aborted || !ahora || ahora.id !== chatId || !this.cliente) return;
+      await this.cliente.enviarVoz(chatId, ogg, segundos);
+      this.registrar('enviado', 'respuesta', chatId, dicho, { voz: segundos });
+      this.nuevoEvento('respuesta', chatId, ahora.usuario, '(voz)', 'ok', {
+        duracionMs: this.monotono() - inicio,
+      });
+    } catch (e) {
+      if (senal.aborted) return;
+      this.registrar('sistema', 'error', chatId, esErrorWolf(e) ? e.codigo : 'voz');
     }
   }
 
@@ -1620,4 +1922,17 @@ export function ordenDe(t: string | null): string | null {
 
 function esOrden(t: string | null): boolean {
   return t !== null && t.trimStart().startsWith('/');
+}
+
+/** Lo que se dice en voz: sin emojis ni bloques de código y como mucho `MAX_TEXTO_VOZ` caracteres (cortando en una frase). */
+export function recortarParaVoz(t: string): string {
+  const limpio = t
+    .replace(/```[\s\S]*?```/g, ' ')
+    .replace(/\p{Extended_Pictographic}/gu, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  if (limpio.length <= MAX_TEXTO_VOZ) return limpio;
+  const corte = limpio.slice(0, MAX_TEXTO_VOZ);
+  const fin = Math.max(corte.lastIndexOf('. '), corte.lastIndexOf('! '), corte.lastIndexOf('? '));
+  return (fin > MAX_TEXTO_VOZ / 2 ? corte.slice(0, fin + 1) : corte).trim();
 }

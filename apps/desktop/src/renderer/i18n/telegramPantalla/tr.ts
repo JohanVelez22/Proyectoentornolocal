@@ -184,4 +184,78 @@ export const telegramPantallaTr: TextosTelegramPantalla = {
     codigoActual: 'Mevcut e-postadaki kod',
     cancelar: 'İptal',
   },
+  q9: {
+    pasos: {
+      titulo: 'Başlarken',
+      hecho: 'Tamam',
+      pendiente: 'Bekliyor',
+      token: 'Bot belirtecini yapıştırın',
+      tokenSiguiente: '@BotFather’dan /newbot ile alın ve aşağıya yapıştırın.',
+      encender: 'Botu açın',
+      encenderSiguiente:
+        '«{interruptor}» seçeneğini açın ve durum «{conectado}» olana kadar bekleyin.',
+      start: '{bot} adresine /start gönderin',
+      startSiguiente: 'Telegram’da botun sohbetini açın ve /start gönderin.',
+      confirmar: 'Sohbeti uygulamada onaylayın',
+      confirmarSiguiente: 'Aşağıda çıkan istekte «{aprobar}»ya tıklayın.',
+      listo: 'Her şey hazır: bot yalnızca sizin sohbetinize yanıt verir.',
+      abrirTelegram: 'Telegram’da aç',
+      copiarStart: '/start kopyala',
+      copiado: '/start kopyalandı',
+      suBot: 'botunuz',
+    },
+    ignorado: '{usuario} kullanıcısından /start olmayan bir mesaj geldi: /start gönderin.',
+    webhook: {
+      titulo: 'Bu botun etkin bir webhook’u var',
+      texto:
+        'Telegram bu botun mesajlarını başka bir adrese teslim ediyor, bu yüzden WolfCore Dev onları okuyamıyor. Bot yalnızca WolfCore Dev içinse webhook’u kaldırın.',
+      quitar: 'Webhook’u kaldır',
+      confirmarTitulo: 'Webhook kaldırılsın mı?',
+      confirmarTexto:
+        'Bu webhook’u kullanan program veya hizmet artık bu botun mesajlarını almayacak. Bekleyen mesajlar silinmez.',
+      quitado: 'Webhook kaldırıldı: bot yeniden dinliyor.',
+    },
+    comprobarToken: 'Belirteci denetle',
+    enviarPrueba: 'Test mesajı gönder',
+    pruebaEnviada: 'Test mesajı sohbetinize gönderildi.',
+    pruebaSinChat: 'Test mesajı göndermek için bir sohbet eşleyin.',
+    nube: {
+      ayuda:
+        'Güvenlik için, sohbet mesajlarının buluta gitmesine izin yalnızca burada verilir, asla Telegram’dan değil. Gizli bilgi koruması açık kalır.',
+      permitir: 'Gönderime izin ver',
+      retirar: 'İzni geri al',
+      confirmarTitulo: 'Sohbet mesajları {proveedor} hizmetine gönderilsin mi?',
+      confirmarTexto:
+        'Telegram’da yazdıklarınız veya söyledikleriniz bilgisayarınızdan bu sağlayıcıya gider. İzni istediğiniz zaman geri alabilirsiniz.',
+      pendiente: 'Siz izin verene kadar bot sohbette bunun uygulamada kabul edildiğini yanıtlar.',
+    },
+    voz: {
+      titulo: 'Sesle yanıtla',
+      ayuda:
+        'Bot, metnin yanında yanıtı Yapay Zekâ › Ses bölümünde seçilen doğal sesle bu bilgisayarda oluşturulan sesli mesaj olarak da gönderebilir.',
+      modos: {
+        nunca: 'Asla',
+        voz: 'Sesli mesajla yazıldığında',
+        siempre: 'Her zaman',
+      },
+      usa: 'Ses: {voz}',
+      sinNeuronal:
+        'Yapay Zekâ › Ses bölümünde seçilen okuma sesi doğal bir ses değil: bot yalnızca metinle yanıt verir.',
+      irVoz: 'Sesi Yapay Zekâ › Ses bölümünde seçin',
+    },
+    chat: {
+      hoy: 'Bugün',
+      ayer: 'Dün',
+      entregado: 'Teslim edildi',
+      notaVoz: 'Sesli mesaj',
+      transcripcion: 'Döküm',
+      sinAudio: 'Ses saklanmaz: yalnızca dökümü.',
+      respuestaVoz: 'Sesli yanıt',
+      avatar: 'Zen-Pas',
+    },
+    eventos: {
+      copiarId: 'Id’yi kopyala',
+      idCopiado: 'Id kopyalandı',
+    },
+  },
 };

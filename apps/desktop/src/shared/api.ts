@@ -3764,6 +3764,10 @@ export interface ApiEntorno {
     borrarToken(): Promise<void>;
     /** `getMe` con el token guardado. */
     probar(): Promise<{ usuario: string | null; nombre: string }>;
+    /** Q9: un texto fijo SOLO al chat vinculado; sin chat, `telegram.sin_chat`. */
+    probarEnvio(): Promise<void>;
+    /** Q9: quita el webhook activo (causa del 409); `confirmado` sale del diálogo. */
+    quitarWebhook(confirmado: true): Promise<void>;
     activar(activo: boolean): Promise<void>;
     /** `confirmado` sale SOLO del diálogo de la ventana (el núcleo exige `true`). */
     aprobarChat(chatId: number, confirmado: true): Promise<void>;
@@ -3776,6 +3780,10 @@ export interface ApiEntorno {
       /** Con `proveedorIa: null`: el modelo local elegido (`null` = Automático). */
       modeloLocal?: { motor: 'ollama' | 'lmstudio'; modelo: string } | null;
       nubeAceptada?: boolean;
+      /** Q9: cuándo responder también con una nota de voz. */
+      respuestaVoz?: 'nunca' | 'voz' | 'siempre';
+      /** Q9: id de la voz neuronal de IA › Voz (sin prefijo); `null` = solo texto. */
+      vozRespuesta?: string | null;
     }): Promise<void>;
     registro(): Promise<EntradaRegistroTelegram[]>;
     borrarRegistro(): Promise<void>;
@@ -4629,6 +4637,8 @@ export const RUTAS_IPC = [
   'telegram.guardarToken',
   'telegram.borrarToken',
   'telegram.probar',
+  'telegram.probarEnvio',
+  'telegram.quitarWebhook',
   'telegram.activar',
   'telegram.aprobarChat',
   'telegram.rechazarPendiente',

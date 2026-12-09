@@ -337,6 +337,7 @@ export const pt: Textos = {
         'Esse texto não parece um token do Telegram. Deve ser algo como 123456789:AAH… (entregue pelo @BotFather).',
       'telegram.token_rechazado':
         'O Telegram não aceita esse token. Verifique se o copiou inteiro ou peça um novo ao @BotFather.',
+      'telegram.sin_chat': 'Primeiro vincule um chat: envie /start ao bot e aprove-o aqui.',
       'telegram.sin_token': 'Primeiro salve o token do bot.',
       'telegram.sin_red':
         'Não foi possível conectar ao Telegram. Verifique sua conexão com a internet.',
@@ -12026,6 +12027,8 @@ export const pt: Textos = {
       guardado: 'Configurações de voz salvas',
       sinGuardar: 'Há alterações não salvas.',
       lecturaTitulo: 'Leitura em voz alta',
+      lecturaIntroNatural:
+        'As respostas são lidas com vozes naturais ou do sistema, sem conexão. Blocos de código não são lidos.',
       lecturaIntro:
         'As respostas são lidas com as vozes do Windows, sem conexão. Blocos de código não são lidos.',
       lecturaAuto: 'Ler as respostas automaticamente (Zen-Pas e Chat)',
@@ -12126,6 +12129,7 @@ export const pt: Textos = {
       'see-card': 'ver a ficha da voz',
       'all-rights-reserved': 'Todos os direitos reservados',
     },
+    retirada: 'retirada do catálogo',
     noComercial: 'somente uso não comercial',
     niveles: {
       natural: 'Natural',

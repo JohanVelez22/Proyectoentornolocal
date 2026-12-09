@@ -225,6 +225,7 @@ export const zhExtra: TextosParciales = {
         '这段文字不像 Telegram 令牌。它应类似 123456789:AAH…（由 @BotFather 提供）。',
       'telegram.token_rechazado':
         'Telegram 不接受该令牌。请确认已完整复制，或向 @BotFather 申请新的令牌。',
+      'telegram.sin_chat': '请先绑定聊天：向机器人发送 /start，然后在此批准。',
       'telegram.sin_token': '请先保存机器人的令牌。',
       'telegram.sin_red': '无法连接到 Telegram。请检查您的网络连接。',
       'telegram.plazo': 'Telegram 响应超时。请重试。',
@@ -5892,6 +5893,7 @@ export const zhExtra: TextosParciales = {
       guardado: '语音设置已保存',
       sinGuardar: '有尚未保存的更改。',
       lecturaTitulo: '朗读',
+      lecturaIntroNatural: '回答使用自然语音或系统语音离线朗读。代码块不会被朗读。',
       lecturaIntro: '回答使用 Windows 语音离线朗读。代码块不会朗读。',
       lecturaAuto: '自动朗读回答（Zen-Pas 和聊天）',
       voz: '声音',
@@ -6060,6 +6062,7 @@ export const zhExtra: TextosParciales = {
       'see-card': '见语音说明卡',
       'all-rights-reserved': '保留所有权利',
     },
+    retirada: '已从目录中移除',
     noComercial: '仅限非商业用途',
     niveles: {
       natural: '自然',

@@ -185,4 +185,77 @@ export const telegramPantallaJa: TextosTelegramPantalla = {
     codigoActual: '現在のメールのコード',
     cancelar: 'キャンセル',
   },
+  q9: {
+    pasos: {
+      titulo: 'はじめに',
+      hecho: '完了',
+      pendiente: '未完了',
+      token: 'ボットのトークンを貼り付ける',
+      tokenSiguiente: '@BotFather で /newbot を送って取得し、下に貼り付けてください。',
+      encender: 'ボットをオンにする',
+      encenderSiguiente: '「{interruptor}」にして、状態が「{conectado}」になるまで待ちます。',
+      start: '{bot} に /start を送る',
+      startSiguiente: 'Telegram でボットのチャットを開き、/start を送ります。',
+      confirmar: 'アプリでチャットを承認する',
+      confirmarSiguiente: '下に表示されるリクエストで「{aprobar}」を押します。',
+      listo: '準備完了：ボットはあなたのチャットにだけ返信します。',
+      abrirTelegram: 'Telegram で開く',
+      copiarStart: '/start をコピー',
+      copiado: '/start をコピーしました',
+      suBot: 'あなたのボット',
+    },
+    ignorado: '{usuario} から /start ではないメッセージが届きました：/start を送ってください。',
+    webhook: {
+      titulo: 'このボットには有効な webhook があります',
+      texto:
+        'Telegram はこのボットのメッセージを別のアドレスに届けているため、WolfCore Dev では読めません。ボットを WolfCore Dev 専用にするなら webhook を削除してください。',
+      quitar: 'webhook を削除',
+      confirmarTitulo: 'webhook を削除しますか？',
+      confirmarTexto:
+        'その webhook を使っていたプログラムやサービスは、このボットのメッセージを受け取らなくなります。保留中のメッセージは削除されません。',
+      quitado: 'webhook を削除しました：ボットは再び受信しています。',
+    },
+    comprobarToken: 'トークンを確認',
+    enviarPrueba: 'テストメッセージを送信',
+    pruebaEnviada: 'テストメッセージをチャットに送信しました。',
+    pruebaSinChat: 'テストメッセージを送るにはチャットをリンクしてください。',
+    nube: {
+      ayuda:
+        '安全のため、チャットのメッセージをクラウドに送る許可はここでのみ与えられ、Telegram からは与えられません。秘密情報の保護は有効なままです。',
+      permitir: '送信を許可',
+      retirar: '許可を取り消す',
+      confirmarTitulo: 'チャットのメッセージを {proveedor} に送信しますか？',
+      confirmarTexto:
+        'Telegram で入力または音声入力した内容は、このコンピューターからそのプロバイダーに送られます。許可はいつでも取り消せます。',
+      pendiente: '許可するまで、ボットはチャットで「アプリで承認してください」と返信します。',
+    },
+    voz: {
+      titulo: '音声で返信',
+      ayuda:
+        'テキストに加えて、AI › 音声 で選んだ自然な音声を使い、このコンピューターで作ったボイスメッセージでも返信できます。',
+      modos: {
+        nunca: 'しない',
+        voz: '音声で話しかけられたとき',
+        siempre: '常に',
+      },
+      usa: '音声：{voz}',
+      sinNeuronal:
+        'AI › 音声 で選んだ読み上げ音声は自然な音声ではないため、ボットはテキストのみで返信します。',
+      irVoz: 'AI › 音声 で音声を選ぶ',
+    },
+    chat: {
+      hoy: '今日',
+      ayer: '昨日',
+      entregado: '配信済み',
+      notaVoz: 'ボイスメッセージ',
+      transcripcion: '文字起こし',
+      sinAudio: '音声は保存されません。文字起こしのみです。',
+      respuestaVoz: '音声での返信',
+      avatar: 'Zen-Pas',
+    },
+    eventos: {
+      copiarId: 'id をコピー',
+      idCopiado: 'id をコピーしました',
+    },
+  },
 };

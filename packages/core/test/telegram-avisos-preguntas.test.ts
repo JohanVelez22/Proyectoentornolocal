@@ -196,7 +196,7 @@ describe('preguntas al asistente', () => {
     await m.svc.detener();
   });
 
-  it('con un modelo en la nube el primer uso avisa de que el texto sale del equipo y espera el «Sí»', async () => {
+  it('B6: con un modelo en la nube sin aceptar, el chat NO puede aceptarlo: avisa que se acepta en la app y no envía nada', async () => {
     const m = montar();
     await vinculado(m);
     m.asistente.nube = true;
@@ -204,80 +204,61 @@ describe('preguntas al asistente', () => {
     m.tg.escribir(55, '¿Cómo reinicio Nginx?');
     await hasta(() => m.tg.enviados().length === 3);
     const aviso = ultimo(m);
-    expect(aviso.texto).toBe('AVISO_NUBE');
-    expect(aviso.botones.map((b) => b.texto)).toEqual(['Sí', 'No']);
-    // todavía no salió nada hacia el modelo con la pregunta confirmada
+    expect(aviso.texto).toBe('NUBE_EN_APP');
+    // Sin botones: no hay «Sí» que pulsar desde el chat.
+    expect(aviso.botones).toEqual([]);
+    expect(m.svc['ordenes'].confirmaciones.cantidad).toBe(0);
     expect(m.asistente.preguntas.filter((p) => p.confirmadoNube)).toEqual([]);
-    m.tg.pulsar(55, aviso.botones[0]!.datos);
+    // Ni un «Sí» escrito ni un botón inventado lo aceptan.
+    m.tg.escribir(55, 'Sí');
     await hasta(() => m.tg.enviados().length === 4);
-    expect(ultimo(m).texto).toBe('respuesta de Zen-Pas');
-    expect(m.asistente.preguntas.at(-1)).toMatchObject({
-      pregunta: '¿Cómo reinicio Nginx?',
-      confirmadoNube: true,
-    });
-    expect((await m.svc.estado()).nubeAceptada).toBe(true);
-    // la siguiente ya no avisa
-    m.tg.escribir(55, 'otra');
-    await hasta(() => m.tg.enviados().length === 5);
-    expect(ultimo(m).texto).toBe('respuesta de Zen-Pas');
-    await m.svc.detener();
-  });
-
-  it('«No» al aviso de la nube cancela y la pregunta nunca sale', async () => {
-    const m = montar();
-    await vinculado(m);
-    m.asistente.nube = true;
-    m.tg.escribir(55, 'una pregunta');
-    await hasta(() => m.tg.enviados().length === 3);
-    m.tg.pulsar(55, ultimo(m).botones[1]!.datos);
-    await hasta(() => m.tg.enviados().length === 4);
-    expect(ultimo(m).texto).toBe('CANCELADA');
+    await procesado(m, m.tg.pulsar(55, 'ok:0123456789abcdef'));
     expect(m.asistente.preguntas.filter((p) => p.confirmadoNube)).toEqual([]);
     expect((await m.svc.estado()).nubeAceptada).toBe(false);
     await m.svc.detener();
   });
 
-  it('el aviso de la nube caduca a los 60 s', async () => {
+  it('B6: aceptado en la app (configurar), la pregunta sale con confirmadoNube y ya no avisa', async () => {
     const m = montar();
     await vinculado(m);
     m.asistente.nube = true;
+    await m.svc.configurar({ proveedorIa: 'openrouter' });
+    await m.svc.configurar({ nubeAceptada: true });
     m.tg.escribir(55, 'una pregunta');
     await hasta(() => m.tg.enviados().length === 3);
-    const sí = ultimo(m).botones[0]!.datos;
-    m.reloj.t += 60_000;
-    await procesado(m, m.tg.pulsar(55, sí));
-    expect(m.asistente.preguntas.filter((p) => p.confirmadoNube)).toEqual([]);
-    expect(ultimo(m).texto).toBe('CADUCADA');
-    await m.svc.detener();
-  });
-
-  it('un salto del reloj de pared no caduca ni alarga las confirmaciones: manda el reloj monótono', async () => {
-    const pared = { t: 5_000_000 };
-    const m = montar({ ahora: () => pared.t });
-    await vinculado(m);
-    m.asistente.nube = true;
-    m.tg.escribir(55, 'una pregunta');
-    await hasta(() => m.tg.enviados().length === 3);
-    const sí = ultimo(m).botones[0]!.datos;
-    pared.t += 3_600_000; // el reloj de pared salta una hora (cambio de hora, sincronización)
-    m.reloj.t += 30_000; // pasan 30 s reales
-    await procesado(m, m.tg.pulsar(55, sí));
+    expect(ultimo(m).texto).toBe('respuesta de Zen-Pas');
     expect(m.asistente.preguntas.at(-1)).toMatchObject({ confirmadoNube: true });
+    // Otro proveedor vuelve a pedir la aceptación EN LA APP.
+    await m.svc.configurar({ proveedorIa: 'otro-en-la-nube' });
+    expect((await m.svc.estado()).nubeAceptada).toBe(false);
+    m.tg.escribir(55, 'otra');
+    await hasta(() => m.tg.enviados().length === 4);
+    expect(ultimo(m).texto).toBe('NUBE_EN_APP');
     await m.svc.detener();
   });
 
-  it('con el reloj de pared atrasado una confirmación vencida sigue vencida', async () => {
+  it('las confirmaciones con botones caducan a los 60 s según el reloj monótono', async () => {
     const pared = { t: 5_000_000 };
     const m = montar({ ahora: () => pared.t });
     await vinculado(m);
-    m.asistente.nube = true;
-    m.tg.escribir(55, 'una pregunta');
-    await hasta(() => m.tg.enviados().length === 3);
+    const hechas: number[] = [];
+    const c = m.svc['ordenes'].confirmaciones;
+    await c.pedir(55, 'PREGUNTA', async () => {
+      hechas.push(1);
+    });
     const sí = ultimo(m).botones[0]!.datos;
-    pared.t -= 3_600_000;
-    m.reloj.t += 60_000;
+    pared.t += 3_600_000; // el reloj de pared salta una hora: no caduca
+    m.reloj.t += 30_000;
     await procesado(m, m.tg.pulsar(55, sí));
-    expect(m.asistente.preguntas.filter((p) => p.confirmadoNube)).toEqual([]);
+    expect(hechas).toEqual([1]);
+    await c.pedir(55, 'PREGUNTA', async () => {
+      hechas.push(2);
+    });
+    const otro = ultimo(m).botones[0]!.datos;
+    pared.t -= 7_200_000; // con el reloj de pared atrasado, lo vencido sigue vencido
+    m.reloj.t += 60_000;
+    await procesado(m, m.tg.pulsar(55, otro));
+    expect(hechas).toEqual([1]);
     expect(ultimo(m).texto).toBe('CADUCADA');
     await m.svc.detener();
   });
@@ -291,22 +272,6 @@ describe('preguntas al asistente', () => {
     expect(await m.svc.avisar(avisoFalso())).toBe(false);
     m.reloj.t += 61_000;
     expect(await m.svc.avisar(avisoFalso())).toBe(true);
-    await m.svc.detener();
-  });
-
-  it('el «Sí» del aviso de la nube no vale si cambió el proveedor desde que se pidió', async () => {
-    const m = montar();
-    await vinculado(m);
-    m.asistente.nube = true;
-    await m.svc.configurar({ proveedorIa: 'openrouter' });
-    m.tg.escribir(55, 'una pregunta');
-    await hasta(() => m.tg.enviados().length === 3);
-    const sí = ultimo(m).botones[0]!.datos;
-    await m.svc.configurar({ proveedorIa: 'otro-en-la-nube' });
-    await procesado(m, m.tg.pulsar(55, sí));
-    expect(ultimo(m).texto).toBe('CADUCADA');
-    expect(m.asistente.preguntas.filter((p) => p.confirmadoNube)).toEqual([]);
-    expect((await m.svc.estado()).nubeAceptada).toBe(false);
     await m.svc.detener();
   });
 

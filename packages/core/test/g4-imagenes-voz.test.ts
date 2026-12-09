@@ -15,6 +15,8 @@ import type { NuevaEntradaUsoIa } from '../src/ia/usoIa';
 import { AsistenteLobo, type DepsLobo } from '../src/lobo/asistente';
 import { trocearManual } from '../src/lobo/manual';
 import { ConfigDictadoSchema, ServicioDictado, type ConfigDictado } from '../src/voz/servicio';
+import { leerCabeceraWav } from '../src/herramientas/audioWav';
+import { codificarOggOpus } from '../src/voz/oggOpus';
 
 const PNG = pngPrueba();
 const JPEG = jpegPrueba();
@@ -449,7 +451,7 @@ describe('G4 · servicio de dictado', () => {
     ).rejects.toMatchObject({ codigo: 'voz.sin_via' });
   });
 
-  it('acota el audio: WAV válido, ni vacío ni más largo que el tope; OGG no sirve en local', async () => {
+  it('acota el audio: WAV válido, ni vacío ni más largo que el tope; un OGG roto no llega a whisper', async () => {
     const { s } = servicio();
     await expect(s.transcribir(wav(130), opciones)).rejects.toMatchObject({
       codigo: 'voz.audio_largo',
@@ -464,7 +466,29 @@ describe('G4 · servicio de dictado', () => {
     const ogg = new Uint8Array(Buffer.from('OggS\0\x02 opus de prueba', 'latin1'));
     await expect(
       s.transcribir(ogg, { ...opciones, formato: 'ogg', maxSegundos: 300 }),
-    ).rejects.toMatchObject({ codigo: 'voz.formato_local' });
+    ).rejects.toMatchObject({ codigo: 'voz.audio_invalido' });
+  });
+
+  it('una nota OGG/Opus de Telegram se decodifica a WAV de 16 kHz mono y la transcribe whisper.cpp en local', async () => {
+    const { s, locales } = servicio();
+    const pcm = new Int16Array(48_000 * 2);
+    for (let i = 0; i < pcm.length; i++) pcm[i] = Math.round(5000 * Math.sin(i / 20));
+    const { ogg } = await codificarOggOpus(pcm, 48_000);
+    await expect(
+      s.transcribir(ogg, {
+        ...opciones,
+        formato: 'ogg',
+        maxSegundos: 300,
+        maxBytes: 20 * 1024 * 1024,
+      }),
+    ).resolves.toMatchObject({ via: 'local' });
+    const cab = leerCabeceraWav(locales[0]!.wav)!;
+    expect(cab).toMatchObject({ canales: 1, frecuenciaHz: 16_000 });
+    expect(cab.segundos).toBeCloseTo(2, 1);
+    // Más larga que el tope: se rechaza antes de decodificar.
+    await expect(
+      s.transcribir(ogg, { ...opciones, formato: 'ogg', maxSegundos: 1 }),
+    ).rejects.toMatchObject({ codigo: 'voz.audio_largo' });
   });
 
   it('un proveedor de la nube exige aceptar que el audio sale, ligado a su host', async () => {

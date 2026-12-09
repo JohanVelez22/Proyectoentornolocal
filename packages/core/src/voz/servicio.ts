@@ -4,7 +4,8 @@
  *
  *  - `local`: whisper.cpp del catálogo (programa y modelos con huella SHA-256 oficial, que se
  *    instalan en Herramientas › Voz a texto; aquí nunca se descarga nada). El audio no sale del
- *    equipo. Solo entiende WAV, así que las notas de voz de Telegram (OGG con Opus) no le sirven.
+ *    equipo. Solo entiende WAV: las notas de voz de Telegram (OGG con Opus) se decodifican antes
+ *    aquí mismo, en memoria y sin ffmpeg (`oggOpus.ts`), a WAV de 16 kHz mono.
  *  - `proveedor`: un proveedor configurado que ofrezca `/audio/transcriptions` (OpenAI, Groq u otro
  *    compatible). Si su dirección no es de este equipo, el audio sale de él: hay que aceptarlo al
  *    guardar, y el aviso queda ligado al tipo y al host (si cambia la URL, se vuelve a pedir).
@@ -40,6 +41,7 @@ import {
 } from '../ia/transcripcionIa';
 import type { OrigenUsoIa, RegistroUsoIa } from '../ia/usoIa';
 import { MAX_BYTES_AUDIO } from '../chat/limites';
+import { decodificarOggOpus, HZ_TRANSCRIPCION, wavDePcm } from './oggOpus';
 
 export * from './config';
 
@@ -101,6 +103,8 @@ export interface OpcionesDictado {
   origen: OrigenUsoIa;
   /** Duración máxima aceptada (segundos). */
   maxSegundos: number;
+  /** Tope del audio de entrada (por omisión `MAX_BYTES_AUDIO`; las notas de Telegram, 20 MB). */
+  maxBytes?: number;
   /** La clave del proveedor (la lee el proceso principal del almacén; nunca se devuelve). */
   clave(proveedorId: string): Promise<string | null>;
   senal?: AbortSignal;
@@ -287,7 +291,7 @@ export class ServicioDictado {
     if (
       !(audio instanceof Uint8Array) ||
       audio.byteLength === 0 ||
-      audio.byteLength > MAX_BYTES_AUDIO
+      audio.byteLength > Math.min(o.maxBytes ?? MAX_BYTES_AUDIO, 20 * 1024 * 1024)
     ) {
       throw error('voz.audio_invalido', 'El audio no es válido.');
     }
@@ -312,7 +316,7 @@ export class ServicioDictado {
     if (c.via === 'ninguna') {
       throw error('voz.sin_via', 'El dictado por voz está desactivado.');
     } else if (c.via === 'local') {
-      if (o.formato !== 'wav') {
+      if (o.formato !== 'wav' && o.formato !== 'ogg') {
         throw error('voz.formato_local', 'La transcripción local no admite este formato de audio.');
       }
       const loc = await this.d.estadoLocal();
@@ -332,7 +336,19 @@ export class ServicioDictado {
           'El modelo elegido no está instalado.',
         );
       }
-      const r = await this.d.transcribirLocal(audio, {
+      // Una nota OGG/Opus se decodifica aquí (sin ffmpeg) a WAV de 16 kHz mono, con su tope.
+      let wav = audio;
+      if (o.formato === 'ogg') {
+        const pcm = await decodificarOggOpus(audio, {
+          maxSegundos: o.maxSegundos,
+          ...(o.senal ? { senal: o.senal } : {}),
+        });
+        if (pcm.length < HZ_TRANSCRIPCION * 0.3) {
+          throw error('voz.audio_invalido', 'El audio no es válido.');
+        }
+        wav = wavDePcm(pcm, HZ_TRANSCRIPCION);
+      }
+      const r = await this.d.transcribirLocal(wav, {
         modelo,
         idioma: idioma ?? 'auto',
         ...(o.senal ? { senal: o.senal } : {}),

@@ -245,6 +245,7 @@ export const hiExtra: TextosParciales = {
         'यह पाठ Telegram टोकन जैसा नहीं दिखता। यह 123456789:AAH… जैसा होना चाहिए (@BotFather देता है)।',
       'telegram.token_rechazado':
         'Telegram इस टोकन को स्वीकार नहीं करता। जाँचें कि आपने इसे पूरा कॉपी किया है, या @BotFather से नया माँगें।',
+      'telegram.sin_chat': 'पहले एक चैट लिंक करें: बॉट को /start भेजें और यहाँ स्वीकृत करें।',
       'telegram.sin_token': 'पहले बॉट का टोकन सहेजें।',
       'telegram.sin_red': 'Telegram से कनेक्ट नहीं हो सका। अपना इंटरनेट कनेक्शन जाँचें।',
       'telegram.plazo': 'Telegram ने समय पर उत्तर नहीं दिया। फिर से प्रयास करें।',
@@ -6159,6 +6160,7 @@ export const hiExtra: TextosParciales = {
       guardado: 'आवाज़ सेटिंग सहेजी गईं',
       sinGuardar: 'कुछ बदलाव सहेजे नहीं गए हैं।',
       lecturaTitulo: 'ज़ोर से पढ़ना',
+      lecturaIntroNatural: 'उत्तर प्राकृतिक या सिस्टम आवाज़ों से, ऑफ़लाइन पढ़े जाते हैं। कोड ब्लॉक नहीं पढ़े जाते।',
       lecturaIntro: 'उत्तर Windows की आवाज़ों से, बिना इंटरनेट, पढ़े जाते हैं। कोड ब्लॉक नहीं पढ़े जाते।',
       lecturaAuto: 'उत्तर अपने आप पढ़ें (Zen-Pas और चैट)',
       voz: 'आवाज़',
@@ -6331,6 +6333,7 @@ export const hiExtra: TextosParciales = {
       'see-card': 'आवाज़ का कार्ड देखें',
       'all-rights-reserved': 'सर्वाधिकार सुरक्षित',
     },
+    retirada: 'कैटलॉग से हटाई गई',
     noComercial: 'केवल गैर-व्यावसायिक उपयोग',
     niveles: {
       natural: 'प्राकृतिक',

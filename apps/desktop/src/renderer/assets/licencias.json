@@ -2346,6 +2346,12 @@
     "u": "https://github.com/mwilliamson/node-options"
   },
   {
+    "n": "opusscript",
+    "v": "0.1.1",
+    "l": "MIT",
+    "u": "https://github.com/abalabahaha/opusscript#readme"
+  },
+  {
     "n": "own-keys",
     "v": "1.0.2",
     "l": "MIT",

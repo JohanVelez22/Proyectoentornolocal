@@ -3,17 +3,34 @@ import path from 'node:path';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { VOCES_DISPONIBLES } from '../src/catalogo/fuentes/sherpa';
 import {
+  argumentoUtf8,
   carpetaTemporalVoz,
   LIMITES_VOZ,
   MUESTRAS_VOZ,
   prepararTextoVoz,
   TextoAVoz,
+  utf8PorAnsi,
   type DependenciasVoz,
 } from '../src/herramientas/vozSherpa';
 import { lanzadorFalso, type ContextoFalso } from './proceso-falso';
 import { carpetaTemporal } from './temporales';
 
 /** Texto a voz (G2d): sin sherpa-onnx real, sin voces reales y sin red. */
+
+/** Lo que recibe el programa: el argumento pasado a la página 1252 y leído como UTF-8. */
+function desdeAnsi(arg: string): string {
+  const inversa = new Map<string, number>();
+  const dec = new TextDecoder('windows-1252');
+  for (let b = 0x80; b <= 0xff; b++) inversa.set(dec.decode(Uint8Array.of(b)), b);
+  const bytes = Uint8Array.from([...arg], (c) => {
+    const n = c.codePointAt(0)!;
+    if (n < 0x80) return n;
+    const b = inversa.get(c);
+    if (b === undefined) throw new Error(`letra fuera de la página 1252: ${c}`);
+    return b;
+  });
+  return new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+}
 
 const VOZ = VOCES_DISPONIBLES.find((v) => v.motor === 'piper')!;
 const KOKORO = VOCES_DISPONIBLES.find((v) => v.id === 'kokoro-es-dora')!;
@@ -101,7 +118,7 @@ describe('TextoAVoz', () => {
       '--vits-length-scale=0.800',
       '--num-threads=2',
       '--output-filename=salida.wav',
-      'Hola; mundo & calc.exe segunda línea',
+      argumentoUtf8('Hola; mundo & calc.exe segunda línea', 1252),
     ]);
     // La salida va a la carpeta propia (el cwd del proceso), que ya no existe al terminar.
     expect(path.relative(base, l.cwd).startsWith('..')).toBe(false);
@@ -130,7 +147,7 @@ describe('TextoAVoz', () => {
       '--sid=28',
       '--num-threads=2',
       '--output-filename=salida.wav',
-      'Buenos días',
+      argumentoUtf8('Buenos días', 1252),
     ]);
     // Sin voices.bin (o con un hablante o un idioma raros) no se lanza nada.
     const sinVoces = crear(sherpaOk(), { voces: [KOKORO] });
@@ -153,25 +170,55 @@ describe('TextoAVoz', () => {
     expect(raro.llamadas).toHaveLength(0);
   });
 
-  it('el texto no puede colarse como una opción ni llevar letras que la página ANSI pierde', async () => {
+  it('el texto no puede colarse como una opción y llega al programa en UTF-8 (también cirílico y polaco)', async () => {
     const { v, llamadas } = crear(sherpaOk());
     await v.sintetizar({ texto: '--vits-model=C:\\x.onnx hola', voz: VOZ.id, velocidad: 1 });
     await v.sintetizar({
-      texto: '  - - ñandú, ¿cómo estás? 日本語 🎤 fin',
+      texto: '  - - ñandú, ¿cómo estás? Привет, żółć 日本語 🎤 fin',
       voz: VOZ.id,
       velocidad: 1,
     });
     expect(llamadas[0]!.args.at(-1)).toBe('vits-model=C: x.onnx hola');
-    // Acentos y signos del oeste de Europa se conservan; lo demás pasa a un espacio.
-    expect(llamadas[1]!.args.at(-1)).toBe('ñandú, ¿cómo estás? fin');
+    // Lo que el programa recibe (la línea de comandos en la página 1252) son los bytes UTF-8.
+    expect(desdeAnsi(llamadas[1]!.args.at(-1)!)).toBe(
+      'ñandú, ¿cómo estás? Привет, żółć 日本語 🎤 fin',
+    );
     for (const l of llamadas) {
       expect(l.args.filter((a) => a.startsWith('--') || a.startsWith('-')).length).toBe(6);
     }
-    // Un texto que solo tenía guiones o letras de otro alfabeto queda vacío.
-    await expect(
-      v.sintetizar({ texto: '--- 日本語', voz: VOZ.id, velocidad: 1 }),
-    ).rejects.toMatchObject({ codigo: 'herramientas.voz_texto_vacio' });
+    // Un texto que solo tenía guiones y espacios queda vacío.
+    await expect(v.sintetizar({ texto: '--- ', voz: VOZ.id, velocidad: 1 })).rejects.toMatchObject({
+      codigo: 'herramientas.voz_texto_vacio',
+    });
     expect(llamadas).toHaveLength(2);
+  });
+
+  it('argumentoUtf8: cada byte UTF-8 como la letra de la página ANSI que vuelve a ese byte', () => {
+    // Bytes de «с» (D1 81): 0x81 es un hueco de la 1252 que Windows conserva como U+0081.
+    expect(argumentoUtf8('с', 1252)).toBe('Ñ\u0081');
+    expect(desdeAnsi(argumentoUtf8('Ґанок, łódź, «€»', 1252)!)).toBe('Ґанок, łódź, «€»');
+    expect(argumentoUtf8('Привет', 65001)).toBe('Привет');
+    expect(utf8PorAnsi(1252)).toBe(true);
+    expect(utf8PorAnsi(1251)).toBe(true);
+    // Páginas de dos bytes: no se puede; se filtra a lo que la página conserva.
+    expect(utf8PorAnsi(932)).toBe(false);
+    expect(argumentoUtf8('x', 932)).toBeNull();
+    expect(prepararTextoVoz('日本語 ñ', 932)).toBe('日本語');
+  });
+
+  it('con la página cirílica (1251) el texto también llega en UTF-8', async () => {
+    const { v, llamadas } = crear(sherpaOk(), { paginaAnsi: async () => 1251 });
+    await v.sintetizar({ texto: 'Добрый день, ñ', voz: VOZ.id, velocidad: 1 });
+    const arg = llamadas[0]!.args.at(-1)!;
+    const bytes = Uint8Array.from([...arg], (c) => {
+      const n = c.codePointAt(0)!;
+      if (n < 0x80) return n;
+      for (let b = 0x80; b <= 0xff; b++) {
+        if (new TextDecoder('windows-1251').decode(Uint8Array.of(b)) === c) return b;
+      }
+      throw new Error('letra fuera de la página');
+    });
+    expect(new TextDecoder().decode(bytes)).toBe('Добрый день, ñ');
   });
 
   it('la velocidad se traduce a la escala de longitud y los hilos se acotan', async () => {
@@ -188,7 +235,7 @@ describe('TextoAVoz', () => {
   it('la muestra usa la frase del idioma de la voz, no un texto del usuario', async () => {
     const { v, llamadas } = crear(sherpaOk());
     await v.sintetizar({ texto: 'ignorado', voz: VOZ.id, velocidad: 1, muestra: true });
-    expect(llamadas[0]!.args.at(-1)).toBe(MUESTRAS_VOZ[VOZ.idioma]);
+    expect(desdeAnsi(llamadas[0]!.args.at(-1)!)).toBe(MUESTRAS_VOZ[VOZ.idioma]);
   });
 
   it('tope de texto, texto vacío, velocidad y voz fuera de lo permitido: no se lanza nada', async () => {

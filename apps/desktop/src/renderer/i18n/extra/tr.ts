@@ -261,6 +261,7 @@ export const trExtra: TextosParciales = {
         'Bu metin bir Telegram belirtecine benzemiyor. 123456789:AAH… gibi görünmelidir (@BotFather verir).',
       'telegram.token_rechazado':
         'Telegram bu belirteci kabul etmiyor. Tamamını kopyaladığınızdan emin olun veya @BotFather’dan yenisini isteyin.',
+      'telegram.sin_chat': 'Önce bir sohbet eşleyin: bota /start gönderin ve burada onaylayın.',
       'telegram.sin_token': 'Önce botun belirtecini kaydedin.',
       'telegram.sin_red': 'Telegram’a bağlanılamadı. İnternet bağlantınızı kontrol edin.',
       'telegram.plazo': 'Telegram zamanında yanıt vermedi. Tekrar deneyin.',
@@ -6385,6 +6386,8 @@ export const trExtra: TextosParciales = {
       guardado: 'Ses ayarları kaydedildi',
       sinGuardar: 'Kaydedilmemiş değişiklikler var.',
       lecturaTitulo: 'Sesli okuma',
+      lecturaIntroNatural:
+        'Yanıtlar çevrimdışı olarak doğal veya sistem sesleriyle okunur. Kod blokları okunmaz.',
       lecturaIntro: 'Yanıtlar Windows sesleriyle, çevrimdışı okunur. Kod blokları okunmaz.',
       lecturaAuto: 'Yanıtları otomatik oku (Zen-Pas ve Sohbet)',
       voz: 'Ses',
@@ -6564,6 +6567,7 @@ export const trExtra: TextosParciales = {
       'see-card': 'sesin kartına bakın',
       'all-rights-reserved': 'Tüm hakları saklıdır',
     },
+    retirada: 'katalogdan kaldırıldı',
     noComercial: 'yalnızca ticari olmayan kullanım',
     niveles: {
       natural: 'Doğal',

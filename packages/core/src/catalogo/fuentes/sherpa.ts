@@ -35,9 +35,16 @@ import type { FuenteVersiones } from './tipos';
  * Apache-2.0. Los `espeak-ng-data` que trae cada paquete son archivos de datos de espeak-ng (GPL-3.0) que el
  * programa de sherpa-onnx (Apache-2.0) lee de otro proceso: no se enlaza código GPL ni se reparte aparte; se
  * descargan tal cual del release oficial. Las voces con licencia de uso no comercial se marcan con `noComercial`.
- * Solo se ofrecen voces cuyo texto cabe en la página ANSI (ver arriba): ruso, ucraniano, polaco, turco,
- * hindi, chino, japonés y coreano quedan fuera hasta que el programa lea el texto en UTF-8; además, de
- * ellas, ninguna voz de turco, hindi, indonesio ni chino tiene una licencia que permita redistribuirla.
+ * TEXTO EN UTF-8: el programa solo lee el texto de su línea de comandos (ni archivo ni entrada
+ * estándar), que Windows le entrega en la página ANSI; `vozSherpa.ts` le hace llegar los bytes UTF-8
+ * exactos (ver `argumentoUtf8`), así que el ruso, el ucraniano y el polaco ya suenan: sus voces CC0
+ * (denis, dmitri, ukrainian_tts, gosia, darkman y mc_speech; licencia comprobada en cada MODEL_CARD
+ * de `rhasspy/piper-voices`) están en el catálogo. Ninguna voz de turco, hindi, indonesio ni chino
+ * tiene una licencia que permita redistribuirla.
+ *
+ * RETIRADAS: las de licencia solo no comercial (en_US-ryan-high, en_US-hfc_female-medium,
+ * en_GB-alan-medium) y la AGPL (fr_FR-tom-medium) ya no se ofrecen (`retirada`); una copia ya
+ * instalada sigue funcionando con un aviso.
  *
  * NUNCA se calcula una huella descargando ni se pide `confirmarSinHuella`. Para subir de versión:
  * leer el `digest` nuevo con `gh api repos/k2-fsa/sherpa-onnx/releases/tags/<tag>`, actualizar las
@@ -74,6 +81,11 @@ export interface VozSherpa {
   noComercial?: boolean;
   /** Solo cuando la ficha o el nombre de la voz lo dejan claro. */
   genero?: GeneroVoz;
+  /**
+   * Retirada del catálogo (ya no se ofrece ni se instala): `no-comercial` (licencia solo para uso
+   * no comercial) o `agpl`. Una copia ya instalada sigue funcionando, con un aviso en la interfaz.
+   */
+  retirada?: 'no-comercial' | 'agpl';
 }
 
 export type GeneroVoz = 'f' | 'm';
@@ -175,6 +187,7 @@ export const VOCES_SHERPA: readonly VozSherpa[] = [
     licencia: 'CC-BY-NC-SA-4.0',
     noComercial: true,
     genero: 'm',
+    retirada: 'no-comercial',
   },
   {
     id: 'en_US-hfc_female-medium',
@@ -186,6 +199,7 @@ export const VOCES_SHERPA: readonly VozSherpa[] = [
     licencia: 'CC-BY-NC-SA-4.0',
     noComercial: true,
     genero: 'f',
+    retirada: 'no-comercial',
   },
   {
     id: 'en_US-joe-medium',
@@ -237,6 +251,7 @@ export const VOCES_SHERPA: readonly VozSherpa[] = [
     licencia: 'all-rights-reserved',
     noComercial: true,
     genero: 'm',
+    retirada: 'no-comercial',
   },
   {
     id: 'en_GB-jenny_dioco-medium',
@@ -316,6 +331,7 @@ export const VOCES_SHERPA: readonly VozSherpa[] = [
     sha256: '3d8258ef8466b5d5f2cc46c06e1415d3d01c9cbaeed8b6d5b3d152073672472c',
     licencia: 'AGPL-3.0',
     genero: 'm',
+    retirada: 'agpl',
   },
   {
     id: 'fr_FR-miro-high',
@@ -390,6 +406,64 @@ export const VOCES_SHERPA: readonly VozSherpa[] = [
     calidad: 'medium',
     bytes: 67_240_538,
     sha256: 'e78ed301bf6fc66561a04c110754cd6928d772630a3b80b09a83f89410130171',
+    licencia: 'CC0',
+  },
+  {
+    id: 'ru_RU-denis-medium',
+    idioma: 'ru_RU',
+    nombre: 'Denis',
+    calidad: 'medium',
+    bytes: 67_190_991,
+    sha256: 'efa4c18e0b5e32b81d1b6df36b9d312831e5d545200e27848ef926a4cd930300',
+    licencia: 'CC0',
+    genero: 'm',
+  },
+  {
+    id: 'ru_RU-dmitri-medium',
+    idioma: 'ru_RU',
+    nombre: 'Dmitri',
+    calidad: 'medium',
+    bytes: 67_188_551,
+    sha256: 'c86d0803737de13d441923ff3b3f309482fab8d7af3ec85949942809eb9a3660',
+    licencia: 'CC0',
+    genero: 'm',
+  },
+  {
+    id: 'uk_UA-ukrainian_tts-medium',
+    idioma: 'uk_UA',
+    nombre: 'Ukrainian TTS',
+    calidad: 'medium',
+    bytes: 80_355_083,
+    sha256: '92be6ff21ebb1cbcc0c71121a6437db8d060cee5785287aaa6a19a2548f59c03',
+    licencia: 'CC0',
+  },
+  {
+    id: 'pl_PL-gosia-medium',
+    idioma: 'pl_PL',
+    nombre: 'Gosia',
+    calidad: 'medium',
+    bytes: 67_211_182,
+    sha256: '75bd34dcbdc4dd98d763954756b4b34b4208100497c836381542e4d73dcefa9c',
+    licencia: 'CC0',
+    genero: 'f',
+  },
+  {
+    id: 'pl_PL-darkman-medium',
+    idioma: 'pl_PL',
+    nombre: 'Darkman',
+    calidad: 'medium',
+    bytes: 67_215_635,
+    sha256: '444727aa46eb6db645a2bc88fe73868e4bd7596b7f56ca39fad5ef53c41210d4',
+    licencia: 'CC0',
+    genero: 'm',
+  },
+  {
+    id: 'pl_PL-mc_speech-medium',
+    idioma: 'pl_PL',
+    nombre: 'MC Speech',
+    calidad: 'medium',
+    bytes: 67_234_285,
+    sha256: '6252744660fb9d2e4c93589b88d8d738df5003b0c651e52ed1202539aed77649',
     licencia: 'CC0',
   },
 ];
@@ -581,6 +655,8 @@ export interface VozDisponible {
   licencia: string;
   noComercial: boolean;
   genero?: GeneroVoz;
+  /** Ya no se ofrece en el catálogo; si está instalada se puede usar (con aviso) o quitar. */
+  retirada: boolean;
 }
 
 export type NivelVoz = 'natural' | 'alta' | 'media' | 'basica';
@@ -610,6 +686,7 @@ export const VOCES_DISPONIBLES: readonly VozDisponible[] = [
     licencia: LICENCIA_KOKORO,
     noComercial: false,
     genero: v.genero,
+    retirada: false,
   })),
   ...VOCES_SHERPA.map((v): VozDisponible => ({
     id: v.id,
@@ -622,6 +699,7 @@ export const VOCES_DISPONIBLES: readonly VozDisponible[] = [
     licencia: v.licencia,
     noComercial: v.noComercial === true,
     ...(v.genero ? { genero: v.genero } : {}),
+    retirada: v.retirada !== undefined,
   })),
 ];
 
@@ -666,7 +744,8 @@ export const fuenteVocesSherpa: FuenteVersiones = {
   hostsIndice: [],
   async listar(ctx) {
     if (ctx.idCatalogo !== 'win-x64') return [];
-    const piper = VOCES_SHERPA.map((v): VersionDisponible => ({
+    // Las retiradas no se ofrecen (ni se pueden instalar); las ya instaladas se pueden quitar.
+    const piper = VOCES_SHERPA.filter((v) => !v.retirada).map((v): VersionDisponible => ({
       servicio: 'vocessherpa',
       version: claveVozSherpa(v.id),
       rama: '1.0',

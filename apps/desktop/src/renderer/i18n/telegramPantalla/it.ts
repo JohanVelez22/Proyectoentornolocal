@@ -189,4 +189,77 @@ export const telegramPantallaIt: TextosTelegramPantalla = {
     codigoActual: 'Codice dell’e-mail attuale',
     cancelar: 'Annulla',
   },
+  q9: {
+    pasos: {
+      titulo: 'Configurazione iniziale',
+      hecho: 'Fatto',
+      pendiente: 'In attesa',
+      token: 'Incolla il token del bot',
+      tokenSiguiente: 'Chiedilo a @BotFather con /newbot e incollalo qui sotto.',
+      encender: 'Accendi il bot',
+      encenderSiguiente: 'Attiva «{interruptor}» e attendi che lo stato indichi «{conectado}».',
+      start: 'Invia /start a {bot}',
+      startSiguiente: 'Apri la chat del bot su Telegram e invia /start.',
+      confirmar: 'Conferma la chat nell’app',
+      confirmarSiguiente: 'Fai clic su «{aprobar}» nella richiesta che compare qui sotto.',
+      listo: 'Tutto pronto: il bot risponde solo alla tua chat.',
+      abrirTelegram: 'Apri in Telegram',
+      copiarStart: 'Copia /start',
+      copiado: '/start copiato',
+      suBot: 'il tuo bot',
+    },
+    ignorado: 'È arrivato un messaggio di {usuario} che non è /start: invia /start.',
+    webhook: {
+      titulo: 'Questo bot ha un webhook attivo',
+      texto:
+        'Telegram consegna i messaggi di questo bot a un altro indirizzo, quindi WolfCore Dev non può leggerli. Se il bot serve solo a WolfCore Dev, rimuovi il webhook.',
+      quitar: 'Rimuovi webhook',
+      confirmarTitulo: 'Rimuovere il webhook?',
+      confirmarTexto:
+        'Il programma o servizio che usava quel webhook smetterà di ricevere i messaggi di questo bot. I messaggi in attesa non vengono cancellati.',
+      quitado: 'Webhook rimosso: il bot torna ad ascoltare.',
+    },
+    comprobarToken: 'Verifica token',
+    enviarPrueba: 'Invia messaggio di prova',
+    pruebaEnviada: 'Messaggio di prova inviato alla tua chat.',
+    pruebaSinChat: 'Collega una chat per inviare un messaggio di prova.',
+    nube: {
+      ayuda:
+        'Per sicurezza, il permesso di inviare i messaggi della chat al cloud si dà solo qui, mai da Telegram. La protezione dei segreti resta attiva.',
+      permitir: 'Consenti invio',
+      retirar: 'Revoca permesso',
+      confirmarTitulo: 'Inviare i messaggi della chat a {proveedor}?',
+      confirmarTexto:
+        'Ciò che scrivi o detti su Telegram uscirà dal computer verso quel fornitore. Puoi revocare il permesso quando vuoi.',
+      pendiente: 'Finché non lo consenti, il bot risponde in chat che si accetta nell’app.',
+    },
+    voz: {
+      titulo: 'Rispondi con la voce',
+      ayuda:
+        'Oltre al testo, il bot può inviare la risposta come messaggio vocale, creato su questo computer con la voce naturale scelta in IA › Voce.',
+      modos: {
+        nunca: 'Mai',
+        voz: 'Quando gli parlano con un audio',
+        siempre: 'Sempre',
+      },
+      usa: 'Voce: {voz}',
+      sinNeuronal:
+        'La voce di lettura scelta in IA › Voce non è una voce naturale: il bot risponde solo con testo.',
+      irVoz: 'Scegli la voce in IA › Voce',
+    },
+    chat: {
+      hoy: 'Oggi',
+      ayer: 'Ieri',
+      entregado: 'Consegnato',
+      notaVoz: 'Messaggio vocale',
+      transcripcion: 'Trascrizione',
+      sinAudio: 'L’audio non viene salvato: solo la trascrizione.',
+      respuestaVoz: 'Risposta vocale',
+      avatar: 'Zen-Pas',
+    },
+    eventos: {
+      copiarId: 'Copia id',
+      idCopiado: 'Id copiato',
+    },
+  },
 };

@@ -171,4 +171,76 @@ export const telegramPantallaZh: TextosTelegramPantalla = {
     codigoActual: '当前邮箱中的验证码',
     cancelar: '取消',
   },
+  q9: {
+    pasos: {
+      titulo: '开始使用',
+      hecho: '已完成',
+      pendiente: '待完成',
+      token: '粘贴机器人令牌',
+      tokenSiguiente: '在 @BotFather 中用 /newbot 获取，然后粘贴到下方。',
+      encender: '开启机器人',
+      encenderSiguiente: '打开“{interruptor}”，等待状态显示“{conectado}”。',
+      start: '向 {bot} 发送 /start',
+      startSiguiente: '在 Telegram 中打开机器人聊天并发送 /start。',
+      confirmar: '在应用中确认聊天',
+      confirmarSiguiente: '在下方出现的请求中点击“{aprobar}”。',
+      listo: '一切就绪：机器人只回复您的聊天。',
+      abrirTelegram: '在 Telegram 中打开',
+      copiarStart: '复制 /start',
+      copiado: '已复制 /start',
+      suBot: '您的机器人',
+    },
+    ignorado: '收到来自 {usuario} 的消息，但不是 /start：请发送 /start。',
+    webhook: {
+      titulo: '此机器人有活动的 webhook',
+      texto:
+        'Telegram 把此机器人的消息投递到其他地址，因此 WolfCore Dev 无法读取。如果该机器人只用于 WolfCore Dev，请移除 webhook。',
+      quitar: '移除 webhook',
+      confirmarTitulo: '移除 webhook？',
+      confirmarTexto:
+        '使用该 webhook 的程序或服务将不再收到此机器人的消息。待处理的消息不会被删除。',
+      quitado: '已移除 webhook：机器人重新开始监听。',
+    },
+    comprobarToken: '检查令牌',
+    enviarPrueba: '发送测试消息',
+    pruebaEnviada: '测试消息已发送到您的聊天。',
+    pruebaSinChat: '请先绑定聊天才能发送测试消息。',
+    nube: {
+      ayuda:
+        '出于安全考虑，允许聊天消息发送到云端只能在这里设置，不能在 Telegram 中设置。机密防护保持开启。',
+      permitir: '允许发送',
+      retirar: '撤回许可',
+      confirmarTitulo: '将聊天消息发送到 {proveedor}？',
+      confirmarTexto:
+        '您在 Telegram 中输入或口述的内容将离开本机发送给该提供商。您可以随时撤回许可。',
+      pendiente: '在您允许之前，机器人会在聊天中回复此项需在应用中接受。',
+    },
+    voz: {
+      titulo: '用语音回复',
+      ayuda:
+        '除文字外，机器人还可以用语音消息回复，语音在本机使用 AI › 语音 中选择的自然语音生成。',
+      modos: {
+        nunca: '从不',
+        voz: '收到语音时',
+        siempre: '总是',
+      },
+      usa: '语音：{voz}',
+      sinNeuronal: 'AI › 语音 中选择的朗读语音不是自然语音：机器人只用文字回复。',
+      irVoz: '在 AI › 语音 中选择语音',
+    },
+    chat: {
+      hoy: '今天',
+      ayer: '昨天',
+      entregado: '已送达',
+      notaVoz: '语音消息',
+      transcripcion: '转写文本',
+      sinAudio: '不保存音频，只保存转写文本。',
+      respuestaVoz: '语音回复',
+      avatar: 'Zen-Pas',
+    },
+    eventos: {
+      copiarId: '复制 id',
+      idCopiado: '已复制 id',
+    },
+  },
 };

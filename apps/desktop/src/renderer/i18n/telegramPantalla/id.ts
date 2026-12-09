@@ -187,4 +187,78 @@ export const telegramPantallaId: TextosTelegramPantalla = {
     codigoActual: 'Kode dari email saat ini',
     cancelar: 'Batal',
   },
+  q9: {
+    pasos: {
+      titulo: 'Memulai',
+      hecho: 'Selesai',
+      pendiente: 'Belum',
+      token: 'Tempel token bot',
+      tokenSiguiente: 'Minta ke @BotFather dengan /newbot lalu tempel di bawah.',
+      encender: 'Nyalakan bot',
+      encenderSiguiente: 'Aktifkan «{interruptor}» dan tunggu sampai status menjadi «{conectado}».',
+      start: 'Kirim /start ke {bot}',
+      startSiguiente: 'Buka chat bot di Telegram dan kirim /start.',
+      confirmar: 'Konfirmasi chat di aplikasi',
+      confirmarSiguiente: 'Klik «{aprobar}» pada permintaan yang muncul di bawah.',
+      listo: 'Semua siap: bot hanya membalas chat Anda.',
+      abrirTelegram: 'Buka di Telegram',
+      copiarStart: 'Salin /start',
+      copiado: '/start disalin',
+      suBot: 'bot Anda',
+    },
+    ignorado: 'Ada pesan dari {usuario} yang bukan /start: kirim /start.',
+    webhook: {
+      titulo: 'Bot ini memiliki webhook aktif',
+      texto:
+        'Telegram mengirim pesan bot ini ke alamat lain, jadi WolfCore Dev tidak bisa membacanya. Jika bot hanya untuk WolfCore Dev, hapus webhook-nya.',
+      quitar: 'Hapus webhook',
+      confirmarTitulo: 'Hapus webhook?',
+      confirmarTexto:
+        'Program atau layanan yang memakai webhook itu tidak akan menerima pesan bot ini lagi. Pesan yang tertunda tidak dihapus.',
+      quitado: 'Webhook dihapus: bot kembali mendengarkan.',
+    },
+    comprobarToken: 'Periksa token',
+    enviarPrueba: 'Kirim pesan uji',
+    pruebaEnviada: 'Pesan uji terkirim ke chat Anda.',
+    pruebaSinChat: 'Tautkan chat untuk mengirim pesan uji.',
+    nube: {
+      ayuda:
+        'Demi keamanan, izin agar pesan chat dikirim ke cloud hanya diberikan di sini, tidak pernah dari Telegram. Pelindung rahasia tetap aktif.',
+      permitir: 'Izinkan pengiriman',
+      retirar: 'Cabut izin',
+      confirmarTitulo: 'Kirim pesan chat ke {proveedor}?',
+      confirmarTexto:
+        'Apa yang Anda ketik atau diktekan di Telegram akan keluar dari komputer ke penyedia tersebut. Anda bisa mencabut izin kapan saja.',
+      pendiente:
+        'Sampai Anda mengizinkan, bot membalas di chat bahwa hal ini disetujui di aplikasi.',
+    },
+    voz: {
+      titulo: 'Balas dengan suara',
+      ayuda:
+        'Selain teks, bot bisa mengirim jawaban sebagai pesan suara yang dibuat di komputer ini dengan suara alami yang dipilih di AI › Suara.',
+      modos: {
+        nunca: 'Tidak pernah',
+        voz: 'Saat diajak bicara dengan audio',
+        siempre: 'Selalu',
+      },
+      usa: 'Suara: {voz}',
+      sinNeuronal:
+        'Suara baca yang dipilih di AI › Suara bukan suara alami: bot hanya membalas dengan teks.',
+      irVoz: 'Pilih suara di AI › Suara',
+    },
+    chat: {
+      hoy: 'Hari ini',
+      ayer: 'Kemarin',
+      entregado: 'Terkirim',
+      notaVoz: 'Pesan suara',
+      transcripcion: 'Transkrip',
+      sinAudio: 'Audio tidak disimpan: hanya transkripnya.',
+      respuestaVoz: 'Balasan suara',
+      avatar: 'Zen-Pas',
+    },
+    eventos: {
+      copiarId: 'Salin id',
+      idCopiado: 'Id disalin',
+    },
+  },
 };

@@ -278,6 +278,7 @@ export const nlExtra: TextosParciales = {
         'Die tekst lijkt niet op een Telegram-token. Het moet er zo uitzien: 123456789:AAH… (van @BotFather).',
       'telegram.token_rechazado':
         'Telegram accepteert dit token niet. Controleer of je het helemaal hebt gekopieerd of vraag een nieuw aan bij @BotFather.',
+      'telegram.sin_chat': 'Koppel eerst een chat: stuur /start naar de bot en keur hem hier goed.',
       'telegram.sin_token': 'Sla eerst het token van de bot op.',
       'telegram.sin_red':
         'Kan geen verbinding maken met Telegram. Controleer je internetverbinding.',
@@ -6578,6 +6579,8 @@ export const nlExtra: TextosParciales = {
       guardado: 'Spraakinstellingen opgeslagen',
       sinGuardar: 'Er zijn niet-opgeslagen wijzigingen.',
       lecturaTitulo: 'Voorlezen',
+      lecturaIntroNatural:
+        'Antwoorden worden offline voorgelezen met natuurlijke of systeemstemmen. Codeblokken worden niet voorgelezen.',
       lecturaIntro:
         'Antwoorden worden offline voorgelezen met de stemmen van Windows. Codeblokken worden niet voorgelezen.',
       lecturaAuto: 'Antwoorden automatisch voorlezen (Zen-Pas en Chat)',
@@ -6758,6 +6761,7 @@ export const nlExtra: TextosParciales = {
       'see-card': 'zie de kaart van de stem',
       'all-rights-reserved': 'Alle rechten voorbehouden',
     },
+    retirada: 'uit de catalogus gehaald',
     noComercial: 'alleen niet-commercieel gebruik',
     niveles: {
       natural: 'Natuurlijk',

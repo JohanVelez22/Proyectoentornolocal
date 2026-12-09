@@ -259,6 +259,7 @@ export const koExtra: TextosParciales = {
         '이 텍스트는 Telegram 토큰처럼 보이지 않습니다. 123456789:AAH… 형태여야 합니다(@BotFather가 제공).',
       'telegram.token_rechazado':
         'Telegram이 이 토큰을 받아들이지 않습니다. 전체를 복사했는지 확인하거나 @BotFather에게 새 토큰을 요청하십시오.',
+      'telegram.sin_chat': '먼저 채팅을 연결하세요: 봇에게 /start를 보내고 여기서 승인하세요.',
       'telegram.sin_token': '먼저 봇 토큰을 저장하십시오.',
       'telegram.sin_red': 'Telegram에 연결할 수 없습니다. 인터넷 연결을 확인하십시오.',
       'telegram.plazo': 'Telegram이 제때 응답하지 않았습니다. 다시 시도하십시오.',
@@ -6288,6 +6289,8 @@ export const koExtra: TextosParciales = {
       guardado: '음성 설정을 저장했습니다',
       sinGuardar: '저장하지 않은 변경 사항이 있습니다.',
       lecturaTitulo: '소리 내어 읽기',
+      lecturaIntroNatural:
+        '답변은 자연 음성 또는 시스템 음성으로 오프라인에서 읽습니다. 코드 블록은 읽지 않습니다.',
       lecturaIntro: '답변은 Windows 음성으로 오프라인에서 읽습니다. 코드 블록은 읽지 않습니다.',
       lecturaAuto: '답변을 자동으로 읽기(Zen-Pas와 채팅)',
       voz: '음성',
@@ -6462,6 +6465,7 @@ export const koExtra: TextosParciales = {
       'see-card': '음성 설명 카드 참조',
       'all-rights-reserved': '모든 권리 보유',
     },
+    retirada: '카탈로그에서 제외됨',
     noComercial: '비상업적 용도 전용',
     niveles: {
       natural: '자연스러움',

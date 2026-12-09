@@ -272,6 +272,7 @@ export const itExtra: TextosParciales = {
         'Questo testo non sembra un token di Telegram. Deve essere simile a 123456789:AAH… (fornito da @BotFather).',
       'telegram.token_rechazado':
         'Telegram non accetta questo token. Verifichi di averlo copiato per intero o ne chieda uno nuovo a @BotFather.',
+      'telegram.sin_chat': 'Collega prima una chat: invia /start al bot e approvala qui.',
       'telegram.sin_token': 'Salvi prima il token del bot.',
       'telegram.sin_red':
         'Impossibile connettersi a Telegram. Controlli la connessione a internet.',
@@ -6528,6 +6529,8 @@ export const itExtra: TextosParciales = {
       guardado: 'Impostazioni voce salvate',
       sinGuardar: 'Ci sono modifiche non salvate.',
       lecturaTitulo: 'Lettura ad alta voce',
+      lecturaIntroNatural:
+        'Le risposte vengono lette con voci naturali o di sistema, offline. I blocchi di codice non vengono letti.',
       lecturaIntro:
         'Le risposte vengono lette con le voci di Windows, offline. I blocchi di codice non vengono letti.',
       lecturaAuto: 'Leggi le risposte automaticamente (Zen-Pas e Chat)',
@@ -6708,6 +6711,7 @@ export const itExtra: TextosParciales = {
       'see-card': 'vedi la scheda della voce',
       'all-rights-reserved': 'Tutti i diritti riservati',
     },
+    retirada: 'ritirata dal catalogo',
     noComercial: 'solo uso non commerciale',
     niveles: {
       natural: 'Naturale',

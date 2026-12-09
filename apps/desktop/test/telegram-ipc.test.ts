@@ -10,6 +10,8 @@ const CANALES = [
   'telegram.guardarToken',
   'telegram.borrarToken',
   'telegram.probar',
+  'telegram.probarEnvio',
+  'telegram.quitarWebhook',
   'telegram.activar',
   'telegram.aprobarChat',
   'telegram.rechazarPendiente',
@@ -34,6 +36,8 @@ function montar(conServicio = true) {
     rechazarPendiente: vi.fn(async () => undefined),
     desvincular: vi.fn(async () => undefined),
     configurar: vi.fn(async () => undefined),
+    probarEnvio: vi.fn(async () => undefined),
+    quitarWebhook: vi.fn(async () => undefined),
     registro: vi.fn(() => []),
     borrarRegistro: vi.fn(),
   };
@@ -136,6 +140,37 @@ describe('IPC de Telegram', () => {
       { nubeAceptada: 'si' },
       [],
       null,
+    ]) {
+      expect((await llamar('telegram.configurar', malo)).ok, JSON.stringify(malo)).toBe(false);
+    }
+  });
+
+  it('Q9: mensaje de prueba sin argumentos (el destino lo fija el núcleo) y webhook con «confirmado» tal cual', async () => {
+    const { servicio, llamar } = montar();
+    expect((await llamar('telegram.probarEnvio', 99, 'otro chat')).ok).toBe(true);
+    expect(servicio.probarEnvio).toHaveBeenCalledWith();
+    await llamar('telegram.quitarWebhook', true);
+    expect(servicio.quitarWebhook).toHaveBeenCalledWith(true);
+    await llamar('telegram.quitarWebhook', 'true');
+    expect(servicio.quitarWebhook).toHaveBeenLastCalledWith('true');
+  });
+
+  it('Q9: configurar acepta el modo de voz y el id de la voz (acotados); el núcleo valida la lista', async () => {
+    const { servicio, llamar } = montar();
+    expect(
+      (await llamar('telegram.configurar', { respuestaVoz: 'siempre', vozRespuesta: 'es_ES-x' }))
+        .ok,
+    ).toBe(true);
+    expect(servicio.configurar).toHaveBeenLastCalledWith({
+      respuestaVoz: 'siempre',
+      vozRespuesta: 'es_ES-x',
+    });
+    expect((await llamar('telegram.configurar', { vozRespuesta: null })).ok).toBe(true);
+    for (const malo of [
+      { respuestaVoz: 7 },
+      { respuestaVoz: '' },
+      { vozRespuesta: 'x'.repeat(81) },
+      { vozRespuesta: 3 },
     ]) {
       expect((await llamar('telegram.configurar', malo)).ok, JSON.stringify(malo)).toBe(false);
     }
