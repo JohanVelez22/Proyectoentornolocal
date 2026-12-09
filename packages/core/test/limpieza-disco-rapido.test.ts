@@ -1,4 +1,5 @@
 import { existsSync, mkdirSync, realpathSync, symlinkSync, writeFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { PlataformaFalsa } from '../src/plataforma/falsa';
@@ -225,6 +226,31 @@ describe('análisis rápido: la seguridad no cambia', () => {
     expect(temp!.archivos).toBe(0);
     expect(temp!.carpetas).toEqual([]);
   });
+
+  it.runIf(process.platform === 'win32')(
+    'una ruta vetada escrita en forma corta 8.3 sigue protegiendo la carpeta larga (falla cerrada)',
+    async (ctx) => {
+      const { crear, p } = await montar({ carpetas: 1, subcarpetas: 1, archivos: 2 });
+      const larga = p('usuario', 'Temp', 'c0', 'Carpeta protegida larga');
+      mkdirSync(larga, { recursive: true });
+      writeFileSync(path.join(larga, 'dato.bin'), Buffer.alloc(100));
+      // `cmd` necesita las comillas tal cual: sin argumentos literales, Node las escaparía.
+      const corta = String(
+        spawnSync('cmd.exe', ['/d', '/c', `for %I in ("${larga}") do @echo %~sI`], {
+          encoding: 'utf8',
+          windowsVerbatimArguments: true,
+        }).stdout ?? '',
+      ).trim();
+      if (!corta || corta.toLowerCase() === larga.toLowerCase()) {
+        ctx.skip(); // nombres 8.3 desactivados en este volumen
+        return;
+      }
+      const l = crear({ rutasVetadas: async () => [corta] });
+      const [temp] = await l.analizar(['temp']);
+      expect(temp!.bloqueada).toBe('ruta-vetada');
+      expect(temp!.archivos).toBe(0);
+    },
+  );
 
   it('no cuenta archivos .env ni los de FlyEnv/PhpWebStudy', async () => {
     const { l, p } = await montar({ carpetas: 1, subcarpetas: 1, archivos: 3 });
