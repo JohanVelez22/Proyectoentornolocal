@@ -296,6 +296,12 @@ export const es = {
       'voz.proveedor_sin_audio': 'Ese proveedor no ofrece transcripción de audio.',
       'voz.argumento_invalido': 'Dato no válido en los ajustes de voz: {campo}.',
       'voz.ocupado': 'Ya se está transcribiendo un dictado: espere a que termine.',
+      'voz.proveedor_sin_voz': 'Ese proveedor no ofrece voces (texto a voz).',
+      'voz.texto_invalido': 'El texto para leer en voz alta no es válido.',
+      'voz.lectura_sin_proveedor': 'No hay una voz de proveedor elegida en IA › Voz.',
+      'voz.lectura_nube_sin_aceptar': 'Acepte en IA › Voz que el texto sale de su equipo.',
+      'voz.lectura_nube_sin_confirmar':
+        'Acepte antes el aviso: el texto que se lee sale de su equipo.',
       'telegram.archivo_grande': 'El archivo de Telegram es demasiado grande.',
       'telegram.pin_formato': 'El PIN debe tener entre 6 y 12 dígitos.',
       'telegram.pin_incorrecto':
@@ -12060,6 +12066,44 @@ export const es = {
       sinVoces:
         'Windows no tiene voces para este idioma: se usará la predeterminada. Puede añadir voces en Configuración › Hora e idioma › Voz.',
       sinSintesis: 'Este equipo no ofrece síntesis de voz.',
+      comoTranscribe: 'Cómo se transcribe',
+      agregarProveedor: 'Agregar proveedor',
+      agregarAyudaDictado:
+        'OpenAI y Groq transcriben con Whisper: en «Agregar proveedor» elija OpenAI, o «Compatible» con la plantilla de Groq.',
+      sinAudioEtiqueta: 'no transcribe audio',
+      sinAudioNota: 'No transcriben audio: {nombres}.',
+      nubeLecturaTitulo: 'Voz de un proveedor (opcional)',
+      nubeLecturaIntro:
+        'Por omisión las respuestas se leen en este equipo. Si prefiere una voz de OpenAI u otro proveedor compatible, elíjala aquí. El bot de Telegram sigue respondiendo con las voces de este equipo.',
+      modeloVoz: 'Modelo de voz',
+      modeloVozEjemplo: 'p. ej., gpt-4o-mini-tts',
+      vozNube: 'Voz del proveedor',
+      vozNubeEjemplo: 'p. ej., alloy',
+      sinVozEtiqueta: 'sin voces',
+      sinVozNota: 'No ofrecen voces: {nombres}.',
+      sinProveedoresLectura:
+        'No hay ningún proveedor con voces. Agregue uno de tipo OpenAI (o uno compatible que ofrezca /audio/speech).',
+      agregarAyudaLectura:
+        'OpenAI ofrece voces (gpt-4o-mini-tts, tts-1): en «Agregar proveedor» elija OpenAI.',
+      avisoNubeLectura:
+        'Con {proveedor}, el texto de las respuestas que se lean en voz alta sale de su equipo hacia ese servicio.',
+      aceptoNubeLectura: 'Entiendo que el texto sale de mi equipo',
+      costeLectura: 'Si el proveedor cobra las voces, cada lectura queda anotada en IA › Uso.',
+      guardarVozNube: 'Guardar la voz del proveedor',
+      quitarVozNube: 'Quitar la voz del proveedor',
+      vozNubeGuardada: 'Voz del proveedor guardada',
+      vozNubeQuitada: 'Se quitó la voz del proveedor: las respuestas se leen en este equipo.',
+      vocesNube: 'Voz de un proveedor',
+      listoLectura: 'Lista para leer con {quien}.',
+      motivosLectura: {
+        sinConfigurar: 'Sin voz de proveedor: las respuestas se leen en este equipo.',
+        sinProveedor: 'El proveedor elegido ya no existe.',
+        proveedorSinVoz: 'El proveedor elegido no ofrece voces.',
+        sinModelo: 'Indique el modelo de voz del proveedor.',
+        sinVoz: 'Indique la voz del proveedor.',
+        sinClave: 'El proveedor elegido no tiene clave guardada: añádala en IA › Nube.',
+        nubeSinAceptar: 'Acepte que el texto sale de su equipo hacia ese proveedor.',
+      },
     },
   },
   panelDiagrama: {

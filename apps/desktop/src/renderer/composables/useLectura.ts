@@ -4,8 +4,10 @@ import { api } from '../api';
 import { reproducirWav } from '../utilidades/audioVoz';
 import {
   ColaLectura,
+  esVozNube,
   idVozNeuronal,
   trozosNeuronales,
+  vozDelSistema,
   type DependenciasCola,
 } from '../utilidades/colaLecturaNeuronal';
 import {
@@ -18,8 +20,10 @@ import {
 /**
  * Lectura en voz alta (G4): con una voz NEURONAL local (Kokoro o Piper de Herramientas › Texto a
  * voz) si es la elegida en IA › Voz y sigue instalada, frase a frase para que empiece pronto; si no,
- * o si la síntesis falla, con `speechSynthesis` (las voces del sistema, sin red). Una sola lectura a
- * la vez en toda la ventana (empezar otra para la anterior). Nada se graba ni se envía.
+ * o si la síntesis falla, con `speechSynthesis` (las voces del sistema, sin red). Si en IA › Voz se
+ * eligió la voz de un proveedor (opcional, con su aviso aceptado), el texto va a ese proveedor por
+ * el proceso principal, trozo a trozo como la neuronal. Una sola lectura a la vez en toda la
+ * ventana (empezar otra para la anterior). Nada se graba.
  */
 const estado = reactive({
   /** Id de lo que se está leyendo (un mensaje, la prueba de Ajustes) o null. */
@@ -87,6 +91,20 @@ function depsNeuronales(vozId: string): DependenciasCola {
     cancelarSintesis: () => void api().herramientas.vozCancelar(),
   };
 }
+/** La voz de un proveedor (IA › Voz): el proceso principal pone la clave y comprueba el aviso. */
+function depsNube(origen: 'zenpas' | 'chat' | 'prueba'): DependenciasCola {
+  return {
+    sintetizar: async (texto) => (await api().lecturaNube.sintetizar({ texto, origen })).wav,
+    reproducir: (wav) => reproducirWav(wav),
+    cancelarSintesis: () =>
+      void api()
+        .lecturaNube.cancelar()
+        .catch(() => undefined),
+  };
+}
+/** Para el historial de uso: la prueba de IA › Voz, Zen-Pas o el Chat. */
+const origenDe = (id: string): 'zenpas' | 'chat' | 'prueba' =>
+  id === 'prueba-voz' ? 'prueba' : id.startsWith('lobo-') ? 'zenpas' : 'chat';
 let ultimasDeps: DependenciasCola | null = null;
 
 function parar(): void {
@@ -103,7 +121,8 @@ function leer(id: string, md: string, o: OpcionesLectura): boolean {
   iniciar();
   const texto = textoParaLeer(md, o.etiquetaCodigo);
   const vozId = idVozNeuronal(o.voz);
-  if (vozId !== null && texto !== '') return leerNeuronal(id, texto, vozId, o);
+  if (vozId !== null && texto !== '') return leerPorTrozos(id, texto, depsNeuronales(vozId), o);
+  if (esVozNube(o.voz) && texto !== '') return leerPorTrozos(id, texto, depsNube(origenDe(id)), o);
   if (!sintesisDisponible()) return false;
   parar();
   const trozos = trocearLectura(texto);
@@ -113,12 +132,16 @@ function leer(id: string, md: string, o: OpcionesLectura): boolean {
 }
 
 /** Cada frase suena en cuanto está lista y se prepara la siguiente mientras tanto. */
-function leerNeuronal(id: string, texto: string, vozId: string, o: OpcionesLectura): boolean {
+function leerPorTrozos(
+  id: string,
+  texto: string,
+  deps: DependenciasCola,
+  o: OpcionesLectura,
+): boolean {
   parar();
   const trozos = trozosNeuronales(texto);
   if (trozos.length === 0) return false;
   const mio = ++turno;
-  const deps = depsNeuronales(vozId);
   ultimasDeps = deps;
   estado.leyendo = id;
   estado.conNeuronal = true;
@@ -130,7 +153,8 @@ function leerNeuronal(id: string, texto: string, vozId: string, o: OpcionesLectu
   };
   cola.empezar(trozos, deps, {
     alTerminar: acabar,
-    // Sin voz neuronal que funcione (borrada, ocupada, sin programa): el resto, con la del sistema.
+    // Sin voz que funcione (neuronal borrada u ocupada, proveedor sin aviso o sin red): el resto,
+    // con la del sistema.
     alFallar: (restantes) => {
       if (turno !== mio) return;
       estado.conNeuronal = false;
@@ -144,7 +168,7 @@ function leerNeuronal(id: string, texto: string, vozId: string, o: OpcionesLectu
 
 function hablarConSistema(id: string, trozos: string[], o: OpcionesLectura, mio: number): void {
   const voces = speechSynthesis.getVoices();
-  const voz = elegirVoz(voces, o.idioma, idVozNeuronal(o.voz) === null ? o.voz : null);
+  const voz = elegirVoz(voces, o.idioma, vozDelSistema(o.voz));
   estado.leyendo = id;
   trozos.forEach((t, i) => {
     const u = new SpeechSynthesisUtterance(t);

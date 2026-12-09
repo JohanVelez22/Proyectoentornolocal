@@ -243,6 +243,13 @@ export const deExtra: TextosParciales = {
       'voz.proveedor_sin_audio': 'Dieser Anbieter bietet keine Audiotranskription.',
       'voz.argumento_invalido': 'Ungültiger Wert in den Spracheinstellungen: {campo}.',
       'voz.ocupado': 'Es wird bereits ein Diktat transkribiert: Warten Sie, bis es fertig ist.',
+      'voz.proveedor_sin_voz': 'Dieser Anbieter bietet keine Stimmen (Text zu Sprache).',
+      'voz.texto_invalido': 'Der vorzulesende Text ist ungültig.',
+      'voz.lectura_sin_proveedor': 'In KI › Stimme ist keine Anbieterstimme gewählt.',
+      'voz.lectura_nube_sin_aceptar':
+        'Bestätigen Sie in KI › Stimme, dass der Text Ihren Computer verlässt.',
+      'voz.lectura_nube_sin_confirmar':
+        'Bestätigen Sie zuerst den Hinweis: Der vorgelesene Text verlässt Ihren Computer.',
       'telegram.archivo_grande': 'Die Telegram-Datei ist zu groß.',
       'telegram.pin_formato': 'Die PIN muss 6 bis 12 Ziffern haben.',
       'telegram.pin_incorrecto':
@@ -6696,6 +6703,47 @@ export const deExtra: TextosParciales = {
       sinVoces:
         'Windows hat keine Stimmen für diese Sprache: Die Standardstimme wird verwendet. Stimmen fügen Sie unter Einstellungen › Zeit und Sprache › Spracherkennung hinzu.',
       sinSintesis: 'Dieser Computer bietet keine Sprachausgabe.',
+      comoTranscribe: 'Wie transkribiert wird',
+      agregarProveedor: 'Anbieter hinzufügen',
+      agregarAyudaDictado:
+        'OpenAI und Groq transkribieren mit Whisper: Wählen Sie unter „Anbieter hinzufügen“ OpenAI oder „Kompatibel“ mit der Groq-Vorlage.',
+      sinAudioEtiqueta: 'transkribiert kein Audio',
+      sinAudioNota: 'Transkribieren kein Audio: {nombres}.',
+      nubeLecturaTitulo: 'Stimme eines Anbieters (optional)',
+      nubeLecturaIntro:
+        'Standardmäßig werden Antworten auf diesem Computer vorgelesen. Wenn Sie eine Stimme von OpenAI oder einem anderen kompatiblen Anbieter bevorzugen, wählen Sie sie hier. Der Telegram-Bot antwortet weiterhin mit den Stimmen dieses Computers.',
+      modeloVoz: 'Sprachmodell',
+      modeloVozEjemplo: 'z. B. gpt-4o-mini-tts',
+      vozNube: 'Stimme des Anbieters',
+      vozNubeEjemplo: 'z. B. alloy',
+      sinVozEtiqueta: 'keine Stimmen',
+      sinVozNota: 'Bieten keine Stimmen: {nombres}.',
+      sinProveedoresLectura:
+        'Kein Anbieter bietet Stimmen. Fügen Sie einen vom Typ OpenAI hinzu (oder einen kompatiblen mit /audio/speech).',
+      agregarAyudaLectura:
+        'OpenAI bietet Stimmen (gpt-4o-mini-tts, tts-1): Wählen Sie unter „Anbieter hinzufügen“ OpenAI.',
+      avisoNubeLectura:
+        'Mit {proveedor} verlässt der Text der vorgelesenen Antworten Ihren Computer und geht an diesen Dienst.',
+      aceptoNubeLectura: 'Ich verstehe, dass der Text meinen Computer verlässt',
+      costeLectura:
+        'Wenn der Anbieter Stimmen berechnet, wird jedes Vorlesen unter KI › Nutzung vermerkt.',
+      guardarVozNube: 'Stimme des Anbieters speichern',
+      quitarVozNube: 'Stimme des Anbieters entfernen',
+      vozNubeGuardada: 'Stimme des Anbieters gespeichert',
+      vozNubeQuitada:
+        'Stimme des Anbieters entfernt: Antworten werden auf diesem Computer vorgelesen.',
+      vocesNube: 'Stimme eines Anbieters',
+      listoLectura: 'Bereit zum Vorlesen mit {quien}.',
+      motivosLectura: {
+        sinConfigurar: 'Keine Anbieterstimme: Antworten werden auf diesem Computer vorgelesen.',
+        sinProveedor: 'Der gewählte Anbieter existiert nicht mehr.',
+        proveedorSinVoz: 'Der gewählte Anbieter bietet keine Stimmen.',
+        sinModelo: 'Geben Sie das Sprachmodell des Anbieters an.',
+        sinVoz: 'Geben Sie die Stimme des Anbieters an.',
+        sinClave:
+          'Für den gewählten Anbieter ist kein Schlüssel gespeichert: Fügen Sie ihn unter KI › Cloud hinzu.',
+        nubeSinAceptar: 'Bestätigen Sie, dass der Text Ihren Computer zu diesem Anbieter verlässt.',
+      },
     },
   },
   panelDiagrama: {

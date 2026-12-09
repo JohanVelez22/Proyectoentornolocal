@@ -11,7 +11,7 @@ import { idioma, textos } from '../../i18n';
 import { destinoIa } from '../../rutas';
 import { useDictado } from '../../stores/dictado';
 import { abrirMicrofonoConNivel, reproducirWav } from '../../utilidades/audioVoz';
-import { idVozNeuronal } from '../../utilidades/colaLecturaNeuronal';
+import { esVozNube, idVozNeuronal, vozDelSistema } from '../../utilidades/colaLecturaNeuronal';
 import {
   ConversacionVoz,
   type EstadoHablar,
@@ -107,7 +107,7 @@ async function crearFabricaHablante(): Promise<() => Hablante> {
     const voz = elegirVoz(
       speechSynthesis.getVoices(),
       idioma.value,
-      idVozNeuronal(dictado.vozLectura) === null ? dictado.vozLectura : null,
+      vozDelSistema(dictado.vozLectura),
     );
     return new HablanteSistema({
       sintesis: speechSynthesis,
@@ -119,6 +119,22 @@ async function crearFabricaHablante(): Promise<() => Hablante> {
       },
     });
   };
+  // La voz de un proveedor (IA › Voz): el proceso principal pone la clave y exige el aviso aceptado;
+  // si falla, responde la del sistema.
+  if (esVozNube(dictado.vozLectura)) {
+    notaVoz.value = null;
+    return () =>
+      new HablanteNeuronal({
+        sintetizar: async (texto) =>
+          (await api().lecturaNube.sintetizar({ texto, origen: 'zenpas' })).wav,
+        reproducir: (wav) => reproducirWav(wav),
+        cancelarSintesis: () =>
+          void api()
+            .lecturaNube.cancelar()
+            .catch(() => undefined),
+        respaldo: sistema,
+      });
+  }
   const vozId = idVozNeuronal(dictado.vozLectura);
   if (vozId !== null) {
     await lectura.cargarNeuronales();

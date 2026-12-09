@@ -225,6 +225,12 @@ export const trExtra: TextosParciales = {
       'voz.proveedor_sin_audio': 'Bu sağlayıcı ses yazıya dökme sunmuyor.',
       'voz.argumento_invalido': 'Ses ayarlarında geçersiz değer: {campo}.',
       'voz.ocupado': 'Bir dikte zaten yazıya dökülüyor: bitmesini bekleyin.',
+      'voz.proveedor_sin_voz': 'Bu sağlayıcı ses sunmuyor (metinden konuşmaya).',
+      'voz.texto_invalido': 'Sesli okunacak metin geçerli değil.',
+      'voz.lectura_sin_proveedor': 'YZ › Ses’te seçili bir sağlayıcı sesi yok.',
+      'voz.lectura_nube_sin_aceptar': 'YZ › Ses’te metnin bilgisayarınızdan çıktığını kabul edin.',
+      'voz.lectura_nube_sin_confirmar':
+        'Önce uyarıyı kabul edin: okunan metin bilgisayarınızdan çıkar.',
       'telegram.archivo_grande': 'Telegram dosyası çok büyük.',
       'telegram.pin_formato': 'PIN 6 ile 12 rakam arasında olmalıdır.',
       'telegram.pin_incorrecto':
@@ -6419,6 +6425,44 @@ export const trExtra: TextosParciales = {
       sinVoces:
         'Windows’ta bu dil için ses yok: varsayılan ses kullanılacak. Sesleri Ayarlar › Saat ve dil › Konuşma’dan ekleyebilirsiniz.',
       sinSintesis: 'Bu bilgisayar konuşma sentezi sunmuyor.',
+      comoTranscribe: 'Nasıl yazıya dökülür',
+      agregarProveedor: 'Sağlayıcı ekle',
+      agregarAyudaDictado:
+        'OpenAI ve Groq, Whisper ile yazıya döker: “Sağlayıcı ekle”de OpenAI’yi ya da Groq şablonuyla “Uyumlu”yu seçin.',
+      sinAudioEtiqueta: 'ses yazıya dökmez',
+      sinAudioNota: 'Ses yazıya dökmeyenler: {nombres}.',
+      nubeLecturaTitulo: 'Bir sağlayıcının sesi (isteğe bağlı)',
+      nubeLecturaIntro:
+        'Varsayılan olarak yanıtlar bu bilgisayarda sesli okunur. OpenAI’nin ya da başka bir uyumlu sağlayıcının sesini tercih ederseniz buradan seçin. Telegram botu bu bilgisayarın sesleriyle yanıt vermeye devam eder.',
+      modeloVoz: 'Ses modeli',
+      modeloVozEjemplo: 'örn. gpt-4o-mini-tts',
+      vozNube: 'Sağlayıcının sesi',
+      vozNubeEjemplo: 'örn. alloy',
+      sinVozEtiqueta: 'ses yok',
+      sinVozNota: 'Ses sunmayanlar: {nombres}.',
+      sinProveedoresLectura:
+        'Ses sunan sağlayıcı yok. OpenAI türünde bir sağlayıcı (ya da /audio/speech sunan uyumlu bir sağlayıcı) ekleyin.',
+      agregarAyudaLectura:
+        'OpenAI ses sunar (gpt-4o-mini-tts, tts-1): “Sağlayıcı ekle”de OpenAI’yi seçin.',
+      avisoNubeLectura:
+        '{proveedor} ile sesli okunan yanıtların metni bilgisayarınızdan çıkar ve bu hizmete gider.',
+      aceptoNubeLectura: 'Metnin bilgisayarımdan çıktığını anlıyorum',
+      costeLectura: 'Sağlayıcı sesler için ücret alıyorsa her okuma YZ › Kullanım’a kaydedilir.',
+      guardarVozNube: 'Sağlayıcının sesini kaydet',
+      quitarVozNube: 'Sağlayıcının sesini kaldır',
+      vozNubeGuardada: 'Sağlayıcının sesi kaydedildi',
+      vozNubeQuitada: 'Sağlayıcının sesi kaldırıldı: yanıtlar bu bilgisayarda okunur.',
+      vocesNube: 'Bir sağlayıcının sesi',
+      listoLectura: '{quien} ile okumaya hazır.',
+      motivosLectura: {
+        sinConfigurar: 'Sağlayıcı sesi yok: yanıtlar bu bilgisayarda okunur.',
+        sinProveedor: 'Seçilen sağlayıcı artık yok.',
+        proveedorSinVoz: 'Seçilen sağlayıcı ses sunmuyor.',
+        sinModelo: 'Sağlayıcının ses modelini girin.',
+        sinVoz: 'Sağlayıcının sesini girin.',
+        sinClave: 'Seçilen sağlayıcının kayıtlı anahtarı yok: YZ › Bulut’ta ekleyin.',
+        nubeSinAceptar: 'Metnin bilgisayarınızdan bu sağlayıcıya gittiğini kabul edin.',
+      },
     },
   },
   panelDiagrama: {

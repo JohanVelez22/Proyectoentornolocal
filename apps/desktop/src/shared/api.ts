@@ -516,6 +516,8 @@ import type {
   EstadoLobo,
   EstadoDictado,
   ConfigDictado,
+  EstadoLecturaNube,
+  ConfigLecturaNube,
   EstadoChat,
   ComboChat,
   LocalChat,
@@ -533,7 +535,7 @@ import type {
   RutaLobo,
 } from '@pel/core';
 export type { EstadoLobo, ResultadoLobo, FuenteLobo, RutaLobo };
-export type { EstadoDictado, ConfigDictado };
+export type { EstadoDictado, ConfigDictado, EstadoLecturaNube, ConfigLecturaNube };
 export type {
   ComboChat,
   LocalChat,
@@ -1893,6 +1895,28 @@ export interface ApiEntorno {
       /** Idioma de la interfaz (dos letras). */
       idioma: string;
     }): Promise<{ texto: string; via: 'local' | 'proveedor' }>;
+    cancelar(): Promise<void>;
+  };
+  /**
+   * Lectura en voz alta con un proveedor (opcional): `/audio/speech` de OpenAI o un compatible. Por
+   * omisión no hay ninguno (se lee en el equipo). La clave nunca pasa por la ventana.
+   */
+  lecturaNube: {
+    /** Los proveedores que dan voces, los que no, y si la voz elegida se puede usar ahora. */
+    estado(): Promise<EstadoLecturaNube>;
+    /**
+     * Guarda la voz en la nube (`proveedorId: null` la quita). Con un proveedor fuera de este
+     * equipo exige `confirmadoNube: true` (el texto que se lee sale del equipo).
+     */
+    guardar(
+      config: Pick<ConfigLecturaNube, 'proveedorId' | 'modelo' | 'voz'>,
+      confirmadoNube?: boolean,
+    ): Promise<ConfigLecturaNube>;
+    /** Un trozo de texto (4096 caracteres como mucho) a WAV. Una nueva cancela la anterior. */
+    sintetizar(peticion: {
+      texto: string;
+      origen: 'zenpas' | 'chat' | 'prueba';
+    }): Promise<{ wav: Uint8Array }>;
     cancelar(): Promise<void>;
   };
   ia: {
@@ -4142,6 +4166,10 @@ export const RUTAS_IPC = [
   'dictado.guardar',
   'dictado.transcribir',
   'dictado.cancelar',
+  'lecturaNube.estado',
+  'lecturaNube.guardar',
+  'lecturaNube.sintetizar',
+  'lecturaNube.cancelar',
   'agentes.estado',
   'agentes.version',
   'agentes.instalar',

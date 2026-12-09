@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia';
 import { ref } from 'vue';
-import type { EstadoDictado } from '../../shared/api';
+import type { EstadoDictado, EstadoLecturaNube } from '../../shared/api';
 import { api } from '../api';
 
 const almacenLocal = (): Storage | null => {
@@ -40,6 +40,8 @@ const VIGENCIA_MS = 30_000;
  */
 export const useDictado = defineStore('dictado', () => {
   const estado = ref<EstadoDictado | null>(null);
+  /** La voz de un proveedor para leer en voz alta (opcional; la decide el núcleo). */
+  const lecturaNube = ref<EstadoLecturaNube | null>(null);
   const cargando = ref(false);
   let cargadoEn = 0;
   /** Leer en voz alta cada respuesta nueva de Zen-Pas y del Chat. */
@@ -60,6 +62,14 @@ export const useDictado = defineStore('dictado', () => {
     }
   }
 
+  async function cargarLecturaNube(): Promise<void> {
+    try {
+      lecturaNube.value = await api().lecturaNube.estado();
+    } catch {
+      /* se queda lo anterior */
+    }
+  }
+
   function fijarLecturaAuto(v: boolean): void {
     lecturaAuto.value = v;
     escribir(CLAVE_AUTO, v ? '1' : null);
@@ -71,10 +81,12 @@ export const useDictado = defineStore('dictado', () => {
 
   return {
     estado,
+    lecturaNube,
     cargando,
     lecturaAuto,
     vozLectura,
     cargar,
+    cargarLecturaNube,
     fijarLecturaAuto,
     fijarVozLectura,
   };

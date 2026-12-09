@@ -8,6 +8,8 @@ import {
   MAX_TROZO,
   PREFIJO_NEURONAL,
   trozosNeuronales,
+  VOZ_NUBE,
+  vozDelSistema,
   type DependenciasCola,
 } from '../src/renderer/utilidades/colaLecturaNeuronal';
 
@@ -21,6 +23,15 @@ describe('voz neuronal elegida', () => {
     expect(idVozNeuronal('Microsoft Helena')).toBeNull();
     expect(idVozNeuronal(PREFIJO_NEURONAL)).toBeNull();
     expect(idVozNeuronal(null)).toBeNull();
+  });
+
+  it('la voz de un proveedor no es neuronal ni del sistema', () => {
+    expect(esVozNeuronal(VOZ_NUBE)).toBe(false);
+    expect(idVozNeuronal(VOZ_NUBE)).toBeNull();
+    expect(vozDelSistema(VOZ_NUBE)).toBeNull();
+    expect(vozDelSistema(`${PREFIJO_NEURONAL}kokoro-es-dora`)).toBeNull();
+    expect(vozDelSistema('Microsoft Helena')).toBe('Microsoft Helena');
+    expect(vozDelSistema(null)).toBeNull();
   });
 });
 
@@ -282,14 +293,19 @@ describe('useLectura con voz neuronal', () => {
   const hablados: string[] = [];
   let sintetizar: ReturnType<typeof vi.fn>;
   let cancelar: ReturnType<typeof vi.fn>;
+  let sintetizarNube: ReturnType<typeof vi.fn>;
+  let cancelarNube: ReturnType<typeof vi.fn>;
 
   beforeEach(() => {
     hablados.length = 0;
     vi.resetModules();
     sintetizar = vi.fn();
     cancelar = vi.fn();
+    sintetizarNube = vi.fn();
+    cancelarNube = vi.fn(async () => undefined);
     vi.doMock('../src/renderer/api', () => ({
       api: () => ({
+        lecturaNube: { sintetizar: sintetizarNube, cancelar: cancelarNube },
         herramientas: {
           vozSintetizar: sintetizar,
           vozCancelar: cancelar,
@@ -383,6 +399,42 @@ describe('useLectura con voz neuronal', () => {
     l.parar();
     expect(l.estado.leyendo).toBeNull();
     expect(cancelar).toHaveBeenCalled();
+  });
+
+  it('con la voz de un proveedor, el texto va trozo a trozo al proceso principal (sin la clave)', async () => {
+    sintetizarNube.mockImplementation(async () => ({ wav: new Uint8Array([1]) }));
+    const { useLectura } = await import('../src/renderer/composables/useLectura');
+    const l = useLectura();
+    expect(l.leer('lobo-1', 'Hola. Segunda frase.', opciones(VOZ_NUBE))).toBe(true);
+    await vi.waitFor(() => expect(l.estado.leyendo).toBeNull());
+    expect(sintetizarNube.mock.calls.map((c) => c[0])).toEqual([
+      { texto: 'Hola.', origen: 'zenpas' },
+      { texto: 'Segunda frase.', origen: 'zenpas' },
+    ]);
+    expect(sintetizar).not.toHaveBeenCalled();
+    expect(hablados).toEqual([]);
+    l.leer('prueba-voz', 'Prueba.', opciones(VOZ_NUBE));
+    await vi.waitFor(() => expect(sintetizarNube).toHaveBeenCalledTimes(3));
+    expect(sintetizarNube.mock.calls[2]![0]).toEqual({ texto: 'Prueba.', origen: 'prueba' });
+  });
+
+  it('si el proveedor falla (sin aviso aceptado, sin red), lee con la voz del sistema', async () => {
+    sintetizarNube.mockRejectedValue(new Error('voz.lectura_nube_sin_aceptar'));
+    const { useLectura } = await import('../src/renderer/composables/useLectura');
+    const l = useLectura();
+    l.leer('m1', 'Hola. Segunda frase.', opciones(VOZ_NUBE));
+    await vi.waitFor(() => expect(hablados.length).toBeGreaterThan(0));
+    expect(hablados.join(' ')).toContain('Segunda frase.');
+  });
+
+  it('parar corta la lectura con la voz del proveedor y cancela su petición', async () => {
+    sintetizarNube.mockImplementation(() => new Promise(() => undefined));
+    const { useLectura } = await import('../src/renderer/composables/useLectura');
+    const l = useLectura();
+    l.leer('m1', 'Hola. Otra.', opciones(VOZ_NUBE));
+    l.parar();
+    expect(l.estado.leyendo).toBeNull();
+    expect(cancelarNube).toHaveBeenCalled();
   });
 
   it('cargarNeuronales lista solo las voces instaladas y vacía si falta el programa', async () => {

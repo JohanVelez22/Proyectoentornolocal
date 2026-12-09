@@ -180,6 +180,7 @@ import { AlmacenChat } from './chat/almacen';
 import { ServicioChat } from './chat/servicio';
 import { DocumentosChat } from './chat/documentos';
 import { ServicioDictado } from './voz/servicio';
+import { ServicioLecturaNube } from './voz/lecturaNube';
 import { AsistenteLobo } from './lobo/asistente';
 import type { SeccionManual } from './lobo/manual';
 import { GestorSmtp } from './correo/gestorSmtp';
@@ -4774,6 +4775,20 @@ export class Nucleo {
           idioma: o.idioma,
           ...(o.senal ? { senal: o.senal } : {}),
         }),
+      uso: this.usoIa,
+    }));
+  }
+
+  private lecturaNubeServ: ServicioLecturaNube | null = null;
+  /**
+   * Lectura en voz alta con un proveedor (opcional): `/audio/speech`. La clave la pone el proceso
+   * principal; el texto y el audio no se guardan en ningún sitio.
+   */
+  get lecturaNube(): ServicioLecturaNube {
+    return (this.lecturaNubeServ ??= new ServicioLecturaNube({
+      leerConfig: () => this.config.leer(),
+      modificarConfig: (fn) => this.sitios.modificarConfig(fn),
+      proveedores: () => this.ia.proveedores(),
       uso: this.usoIa,
     }));
   }

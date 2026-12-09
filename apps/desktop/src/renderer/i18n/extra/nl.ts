@@ -236,6 +236,12 @@ export const nlExtra: TextosParciales = {
       'voz.proveedor_sin_audio': 'Die aanbieder biedt geen audiotranscriptie.',
       'voz.argumento_invalido': 'Ongeldige waarde in de spraakinstellingen: {campo}.',
       'voz.ocupado': 'Er wordt al een dictaat uitgeschreven: wacht tot het klaar is.',
+      'voz.proveedor_sin_voz': 'Die aanbieder biedt geen stemmen (tekst naar spraak).',
+      'voz.texto_invalido': 'De voor te lezen tekst is ongeldig.',
+      'voz.lectura_sin_proveedor': 'Er is geen stem van een aanbieder gekozen in AI › Stem.',
+      'voz.lectura_nube_sin_aceptar': 'Accepteer in AI › Stem dat de tekst uw computer verlaat.',
+      'voz.lectura_nube_sin_confirmar':
+        'Accepteer eerst de melding: de voorgelezen tekst verlaat uw computer.',
       'telegram.archivo_grande': 'Het Telegram-bestand is te groot.',
       'telegram.pin_formato': 'De pincode moet 6 tot 12 cijfers hebben.',
       'telegram.pin_incorrecto':
@@ -6613,6 +6619,48 @@ export const nlExtra: TextosParciales = {
       sinVoces:
         'Windows heeft geen stemmen voor deze taal: de standaardstem wordt gebruikt. U kunt stemmen toevoegen via Instellingen › Tijd en taal › Spraak.',
       sinSintesis: 'Deze computer biedt geen spraaksynthese.',
+      comoTranscribe: 'Hoe er wordt getranscribeerd',
+      agregarProveedor: 'Aanbieder toevoegen',
+      agregarAyudaDictado:
+        'OpenAI en Groq transcriberen met Whisper: kies bij „Aanbieder toevoegen” OpenAI, of „Compatibel” met het Groq-sjabloon.',
+      sinAudioEtiqueta: 'transcribeert geen audio',
+      sinAudioNota: 'Transcriberen geen audio: {nombres}.',
+      nubeLecturaTitulo: 'Stem van een aanbieder (optioneel)',
+      nubeLecturaIntro:
+        'Standaard worden antwoorden op deze computer voorgelezen. Wilt u liever een stem van OpenAI of een andere compatibele aanbieder, kies die dan hier. De Telegram-bot blijft antwoorden met de stemmen van deze computer.',
+      modeloVoz: 'Stemmodel',
+      modeloVozEjemplo: 'bijv. gpt-4o-mini-tts',
+      vozNube: 'Stem van de aanbieder',
+      vozNubeEjemplo: 'bijv. alloy',
+      sinVozEtiqueta: 'geen stemmen',
+      sinVozNota: 'Bieden geen stemmen: {nombres}.',
+      sinProveedoresLectura:
+        'Geen enkele aanbieder biedt stemmen. Voeg er een van het type OpenAI toe (of een compatibele met /audio/speech).',
+      agregarAyudaLectura:
+        'OpenAI biedt stemmen (gpt-4o-mini-tts, tts-1): kies bij „Aanbieder toevoegen” OpenAI.',
+      avisoNubeLectura:
+        'Met {proveedor} verlaat de tekst van de voorgelezen antwoorden uw computer en gaat naar die dienst.',
+      aceptoNubeLectura: 'Ik begrijp dat de tekst mijn computer verlaat',
+      costeLectura:
+        'Als de aanbieder kosten rekent voor stemmen, wordt elke voorlezing vastgelegd in AI › Gebruik.',
+      guardarVozNube: 'Stem van de aanbieder opslaan',
+      quitarVozNube: 'Stem van de aanbieder verwijderen',
+      vozNubeGuardada: 'Stem van de aanbieder opgeslagen',
+      vozNubeQuitada:
+        'Stem van de aanbieder verwijderd: antwoorden worden op deze computer voorgelezen.',
+      vocesNube: 'Stem van een aanbieder',
+      listoLectura: 'Klaar om voor te lezen met {quien}.',
+      motivosLectura: {
+        sinConfigurar:
+          'Geen stem van een aanbieder: antwoorden worden op deze computer voorgelezen.',
+        sinProveedor: 'De gekozen aanbieder bestaat niet meer.',
+        proveedorSinVoz: 'De gekozen aanbieder biedt geen stemmen.',
+        sinModelo: 'Geef het stemmodel van de aanbieder op.',
+        sinVoz: 'Geef de stem van de aanbieder op.',
+        sinClave:
+          'Voor de gekozen aanbieder is geen sleutel opgeslagen: voeg die toe in AI › Cloud.',
+        nubeSinAceptar: 'Accepteer dat de tekst uw computer verlaat naar die aanbieder.',
+      },
     },
   },
   panelDiagrama: {

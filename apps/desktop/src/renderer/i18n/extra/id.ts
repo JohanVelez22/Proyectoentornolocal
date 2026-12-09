@@ -232,6 +232,12 @@ export const idExtra: TextosParciales = {
       'voz.proveedor_sin_audio': 'Penyedia itu tidak menawarkan transkripsi audio.',
       'voz.argumento_invalido': 'Nilai tidak valid di pengaturan suara: {campo}.',
       'voz.ocupado': 'Sebuah dikte sedang ditranskripsikan: tunggu hingga selesai.',
+      'voz.proveedor_sin_voz': 'Penyedia itu tidak menyediakan suara (teks ke ucapan).',
+      'voz.texto_invalido': 'Teks yang akan dibacakan tidak valid.',
+      'voz.lectura_sin_proveedor': 'Belum ada suara penyedia yang dipilih di AI › Suara.',
+      'voz.lectura_nube_sin_aceptar': 'Setujui di AI › Suara bahwa teks keluar dari komputer Anda.',
+      'voz.lectura_nube_sin_confirmar':
+        'Setujui pemberitahuan dulu: teks yang dibacakan keluar dari komputer Anda.',
       'telegram.archivo_grande': 'Berkas Telegram terlalu besar.',
       'telegram.pin_formato': 'PIN harus terdiri dari 6 sampai 12 digit.',
       'telegram.pin_incorrecto': 'PIN tidak benar. Tersisa {restantes} percobaan sebelum dikunci.',
@@ -6450,6 +6456,45 @@ export const idExtra: TextosParciales = {
       sinVoces:
         'Windows tidak punya suara untuk bahasa ini: suara bawaan akan digunakan. Anda bisa menambah suara di Pengaturan › Waktu & bahasa › Ucapan.',
       sinSintesis: 'Komputer ini tidak menyediakan sintesis suara.',
+      comoTranscribe: 'Cara transkripsi',
+      agregarProveedor: 'Tambah penyedia',
+      agregarAyudaDictado:
+        'OpenAI dan Groq mentranskripsi dengan Whisper: di “Tambah penyedia” pilih OpenAI, atau “Kompatibel” dengan templat Groq.',
+      sinAudioEtiqueta: 'tidak mentranskripsi audio',
+      sinAudioNota: 'Tidak mentranskripsi audio: {nombres}.',
+      nubeLecturaTitulo: 'Suara dari penyedia (opsional)',
+      nubeLecturaIntro:
+        'Secara bawaan, jawaban dibacakan di komputer ini. Jika Anda lebih suka suara dari OpenAI atau penyedia kompatibel lain, pilih di sini. Bot Telegram tetap menjawab dengan suara di komputer ini.',
+      modeloVoz: 'Model suara',
+      modeloVozEjemplo: 'mis. gpt-4o-mini-tts',
+      vozNube: 'Suara penyedia',
+      vozNubeEjemplo: 'mis. alloy',
+      sinVozEtiqueta: 'tanpa suara',
+      sinVozNota: 'Tidak menyediakan suara: {nombres}.',
+      sinProveedoresLectura:
+        'Tidak ada penyedia yang menyediakan suara. Tambahkan penyedia jenis OpenAI (atau yang kompatibel dengan /audio/speech).',
+      agregarAyudaLectura:
+        'OpenAI menyediakan suara (gpt-4o-mini-tts, tts-1): di “Tambah penyedia” pilih OpenAI.',
+      avisoNubeLectura:
+        'Dengan {proveedor}, teks jawaban yang dibacakan keluar dari komputer Anda menuju layanan itu.',
+      aceptoNubeLectura: 'Saya mengerti bahwa teks keluar dari komputer saya',
+      costeLectura:
+        'Jika penyedia mengenakan biaya untuk suara, setiap pembacaan dicatat di AI › Penggunaan.',
+      guardarVozNube: 'Simpan suara penyedia',
+      quitarVozNube: 'Hapus suara penyedia',
+      vozNubeGuardada: 'Suara penyedia disimpan',
+      vozNubeQuitada: 'Suara penyedia dihapus: jawaban dibacakan di komputer ini.',
+      vocesNube: 'Suara dari penyedia',
+      listoLectura: 'Siap membaca dengan {quien}.',
+      motivosLectura: {
+        sinConfigurar: 'Tanpa suara penyedia: jawaban dibacakan di komputer ini.',
+        sinProveedor: 'Penyedia yang dipilih sudah tidak ada.',
+        proveedorSinVoz: 'Penyedia yang dipilih tidak menyediakan suara.',
+        sinModelo: 'Isi model suara penyedia.',
+        sinVoz: 'Isi suara penyedia.',
+        sinClave: 'Penyedia yang dipilih tidak punya kunci tersimpan: tambahkan di AI › Cloud.',
+        nubeSinAceptar: 'Setujui bahwa teks keluar dari komputer Anda menuju penyedia itu.',
+      },
     },
   },
   panelDiagrama: {

@@ -229,6 +229,13 @@ export const jaExtra: TextosParciales = {
       'voz.proveedor_sin_audio': 'このプロバイダーは音声の文字起こしに対応していません。',
       'voz.argumento_invalido': '音声の設定に無効な値があります: {campo}。',
       'voz.ocupado': '別の音声入力を文字起こし中です。終わるまでお待ちください。',
+      'voz.proveedor_sin_voz': 'そのプロバイダーは音声（テキスト読み上げ）を提供していません。',
+      'voz.texto_invalido': '読み上げるテキストが正しくありません。',
+      'voz.lectura_sin_proveedor': 'AI › 音声 でプロバイダーの音声が選ばれていません。',
+      'voz.lectura_nube_sin_aceptar':
+        'AI › 音声 で、テキストがこのパソコンの外に送られることに同意してください。',
+      'voz.lectura_nube_sin_confirmar':
+        '先に注意事項に同意してください。読み上げるテキストはこのパソコンの外に送られます。',
       'telegram.archivo_grande': 'Telegram のファイルが大きすぎます。',
       'telegram.pin_formato': 'PIN は 6〜12 桁の数字にしてください。',
       'telegram.pin_incorrecto': 'PIN が正しくありません。ロックまであと {restantes} 回です。',
@@ -6480,6 +6487,47 @@ export const jaExtra: TextosParciales = {
       sinVoces:
         'この言語の Windows 音声がないため、既定の声を使います。設定 › 時刻と言語 › 音声認識 で声を追加できます。',
       sinSintesis: 'このパソコンでは音声合成を使えません。',
+      comoTranscribe: '文字起こしの方法',
+      agregarProveedor: 'プロバイダーを追加',
+      agregarAyudaDictado:
+        'OpenAI と Groq は Whisper で文字起こしします。「プロバイダーを追加」で OpenAI を選ぶか、「互換」で Groq のテンプレートを選んでください。',
+      sinAudioEtiqueta: '音声の文字起こし不可',
+      sinAudioNota: '音声を文字起こしできません: {nombres}。',
+      nubeLecturaTitulo: 'プロバイダーの音声（任意）',
+      nubeLecturaIntro:
+        '既定では、回答はこのパソコンで読み上げます。OpenAI や他の互換プロバイダーの音声を使いたい場合は、ここで選んでください。Telegram ボットは引き続きこのパソコンの音声で応答します。',
+      modeloVoz: '音声モデル',
+      modeloVozEjemplo: '例: gpt-4o-mini-tts',
+      vozNube: 'プロバイダーの音声',
+      vozNubeEjemplo: '例: alloy',
+      sinVozEtiqueta: '音声なし',
+      sinVozNota: '音声を提供していません: {nombres}。',
+      sinProveedoresLectura:
+        '音声を提供するプロバイダーがありません。OpenAI タイプ（または /audio/speech に対応した互換プロバイダー）を追加してください。',
+      agregarAyudaLectura:
+        'OpenAI は音声を提供しています（gpt-4o-mini-tts、tts-1）。「プロバイダーを追加」で OpenAI を選んでください。',
+      avisoNubeLectura:
+        '{proveedor} を使うと、読み上げる回答のテキストがこのパソコンからそのサービスへ送られます。',
+      aceptoNubeLectura: 'テキストがこのパソコンの外に送られることを理解しました',
+      costeLectura:
+        'プロバイダーが音声に課金する場合、読み上げごとに AI › 使用状況 に記録されます。',
+      guardarVozNube: 'プロバイダーの音声を保存',
+      quitarVozNube: 'プロバイダーの音声を外す',
+      vozNubeGuardada: 'プロバイダーの音声を保存しました',
+      vozNubeQuitada: 'プロバイダーの音声を外しました。回答はこのパソコンで読み上げます。',
+      vocesNube: 'プロバイダーの音声',
+      listoLectura: '{quien} で読み上げできます。',
+      motivosLectura: {
+        sinConfigurar: 'プロバイダーの音声はありません。回答はこのパソコンで読み上げます。',
+        sinProveedor: '選んだプロバイダーはもうありません。',
+        proveedorSinVoz: '選んだプロバイダーは音声を提供していません。',
+        sinModelo: 'プロバイダーの音声モデルを入力してください。',
+        sinVoz: 'プロバイダーの音声を入力してください。',
+        sinClave:
+          '選んだプロバイダーにはキーが保存されていません。AI › クラウド で追加してください。',
+        nubeSinAceptar:
+          'テキストがこのパソコンからそのプロバイダーへ送られることに同意してください。',
+      },
     },
   },
   panelDiagrama: {

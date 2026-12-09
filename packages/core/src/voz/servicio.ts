@@ -70,6 +70,8 @@ export interface EstadoDictado {
   local: { motor: boolean; modelos: string[] };
   /** Proveedores configurados que ofrecen transcripción. */
   proveedores: ProveedorDictado[];
+  /** Proveedores configurados que NO transcriben audio (para decirlo en IA › Voz). */
+  sinAudio: { id: string; nombre: string }[];
   idiomas: string[];
   /** La vía elegida se puede usar ahora mismo. */
   disponible: boolean;
@@ -133,7 +135,7 @@ export function proveedorEnEsteEquipo(p: ConfigProveedorIa): boolean {
 }
 
 /** Con qué se identifica el aviso de la nube: el tipo y el host de su dirección. */
-function huellaDe(p: ConfigProveedorIa): string {
+export function huellaNubeVoz(p: ConfigProveedorIa): string {
   try {
     return `${p.tipo}|${new URL(urlBaseDe(p)).host.toLowerCase()}`;
   } catch {
@@ -192,6 +194,9 @@ export class ServicioDictado {
         sale: !proveedorEnEsteEquipo(p),
         modeloSugerido: modeloTranscripcionSugerido(p),
       }));
+    const sinAudio = todos
+      .filter((p) => !TIPOS_CON_AUDIO.has(p.tipo))
+      .map((p) => ({ id: p.id, nombre: p.nombre }));
     let motivo: MotivoDictado | null = null;
     let sale = false;
     let quien: string | null = null;
@@ -210,13 +215,14 @@ export class ServicioDictado {
         quien = p.nombre;
         if (!(c.modelo ?? modeloTranscripcionSugerido(p))) motivo = 'sinModelo';
         else if (TIPOS_CON_CLAVE.has(p.tipo) && !hayClave(p.id)) motivo = 'sinClave';
-        else if (sale && c.nubeAceptada !== huellaDe(p)) motivo = 'nubeSinAceptar';
+        else if (sale && c.nubeAceptada !== huellaNubeVoz(p)) motivo = 'nubeSinAceptar';
       }
     }
     return {
       config: c,
       local: { motor, modelos },
       proveedores,
+      sinAudio,
       idiomas: [...IDIOMAS_DICTADO],
       disponible: motivo === null,
       motivo,
@@ -268,14 +274,14 @@ export class ServicioDictado {
           'Ese proveedor no ofrece la transcripción de audio.',
         );
       }
-      if (!proveedorEnEsteEquipo(p) && previa.nubeAceptada !== huellaDe(p)) {
+      if (!proveedorEnEsteEquipo(p) && previa.nubeAceptada !== huellaNubeVoz(p)) {
         if (o.confirmadoNube !== true) {
           throw new ErrorWolf(
             'voz.nube_sin_confirmar',
             'Acepte antes el aviso: el audio sale de su equipo.',
           );
         }
-        nubeAceptada = huellaDe(p);
+        nubeAceptada = huellaNubeVoz(p);
       }
     }
     const nueva = ConfigDictadoSchema.parse({
@@ -365,7 +371,7 @@ export class ServicioDictado {
       const p = (await this.d.proveedores()).find((x) => x.id === c.proveedorId);
       if (!p) throw new ErrorWolf('ia.proveedor_no_existe', 'El proveedor de IA ya no existe.');
       const local = proveedorEnEsteEquipo(p);
-      if (!local && (o.soloLocal === true || c.nubeAceptada !== huellaDe(p))) {
+      if (!local && (o.soloLocal === true || c.nubeAceptada !== huellaNubeVoz(p))) {
         throw error('voz.nube_sin_aceptar', 'Acepte antes el aviso: el audio sale de su equipo.');
       }
       const modelo = c.modelo ?? modeloTranscripcionSugerido(p);

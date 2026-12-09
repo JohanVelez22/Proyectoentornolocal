@@ -39,6 +39,7 @@ const DICTADO_NO: EstadoDictado = {
   },
   local: { motor: false, modelos: [] },
   proveedores: [],
+  sinAudio: [],
   idiomas: ['app', 'auto', 'es'],
   disponible: false,
   motivo: 'sinMotor',
