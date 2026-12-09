@@ -601,8 +601,15 @@ describe('detener: espera y detenerTodos', () => {
     for (const d of defs) estados.set(d.id, 'encendido');
     for (const [i, d] of defs.entries()) pids.set(d.id, 2000 + i);
     const fin = s.detenerTodo().catch((e: unknown) => e);
-    await vi.waitFor(() => expect(empezados.sort()).toEqual(['mysql', 'redis']));
-    soltar();
+    // Con plazo amplio (el runner de Windows es lento) y soltando siempre la barrera: si esto
+    // fallara, un apagado colgado no debe ensuciar las pruebas siguientes.
+    try {
+      await vi.waitFor(() => expect([...empezados].sort()).toEqual(['mysql', 'redis']), {
+        timeout: 10_000,
+      });
+    } finally {
+      soltar();
+    }
     const e = await fin;
     expect((e as Error).message).toMatch(/redis no se detuvo/);
     expect(detenidos.filter((x) => defs.some((d) => d.id === x)).sort()).toEqual([
