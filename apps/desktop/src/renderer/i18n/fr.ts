@@ -353,6 +353,7 @@ export const fr: Textos = {
         'Ce texte ne ressemble pas à un jeton Telegram. Il doit ressembler à 123456789:AAH… (fourni par @BotFather).',
       'telegram.token_rechazado':
         'Telegram n’accepte pas ce jeton. Vérifiez qu’il est copié en entier ou demandez-en un nouveau à @BotFather.',
+      'telegram.sin_chat': 'Associez d’abord un chat : envoyez /start au bot et approuvez-le ici.',
       'telegram.sin_token': 'Enregistrez d’abord le jeton du bot.',
       'telegram.sin_red':
         'Impossible de se connecter à Telegram. Vérifiez votre connexion internet.',
@@ -12317,6 +12318,8 @@ export const fr: Textos = {
       guardado: 'Réglages de voix enregistrés',
       sinGuardar: 'Des modifications ne sont pas enregistrées.',
       lecturaTitulo: 'Lecture à voix haute',
+      lecturaIntroNatural:
+        'Les réponses sont lues avec des voix naturelles ou du système, hors ligne. Les blocs de code ne sont pas lus.',
       lecturaIntro:
         'Les réponses sont lues avec les voix de Windows, hors ligne. Les blocs de code ne sont pas lus.',
       lecturaAuto: 'Lire les réponses automatiquement (Zen-Pas et Chat)',
@@ -12418,6 +12421,7 @@ export const fr: Textos = {
       'see-card': 'voir la fiche de la voix',
       'all-rights-reserved': 'Tous droits réservés',
     },
+    retirada: 'retirée du catalogue',
     noComercial: 'usage non commercial uniquement',
     niveles: {
       natural: 'Naturelle',

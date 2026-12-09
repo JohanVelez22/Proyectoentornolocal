@@ -1,8 +1,15 @@
 <script setup lang="ts">
-import { PaperPlaneOutline } from '@vicons/ionicons5';
+import {
+  CheckmarkCircle,
+  EllipseOutline,
+  OpenOutline,
+  PaperPlaneOutline,
+  WarningOutline,
+} from '@vicons/ionicons5';
 import {
   NButton,
   NCheckbox,
+  NIcon,
   NInput,
   NSkeleton,
   NSwitch,
@@ -28,6 +35,7 @@ import TituloSeccion from '../TituloSeccion.vue';
 const t = textos.ajustes.telegram;
 const ta = textos.ajustes.avisos;
 const tc = textos.telegramPantalla.conexionPin;
+const tq = textos.telegramPantalla.q9;
 const router = useRouter();
 const irA = (pestana: 'comandos' | 'seguridad') =>
   void router.push({ name: 'telegram', params: { pestana } });
@@ -74,8 +82,81 @@ const textoActivo = computed(() => {
 const textoError = computed(() => {
   const c = e.value?.codigoError;
   if (!c || telegram.indicador !== 'error') return null;
+  // Con un webhook detectado lo explica su propio aviso (con el botón para quitarlo).
+  if (c === 'telegram.conflicto' && e.value?.webhook) return null;
   return mensajeDeError({ message: c, codigo: c });
 });
+
+/** Nombre de usuario de bot válido en Telegram (5 a 32, letras, cifras y _): solo así se enlaza. */
+const USUARIO_BOT = /^[A-Za-z0-9_]{5,32}$/;
+const enlaceBot = computed(() => {
+  const u = e.value?.bot?.usuario;
+  return u && USUARIO_BOT.test(u) ? `https://t.me/${u}` : null;
+});
+
+/** Q9: los cuatro pasos con su estado real y qué hacer después en el primero que falta. */
+interface Paso {
+  id: 'token' | 'encender' | 'start' | 'confirmar';
+  texto: string;
+  siguiente: string;
+  hecho: boolean;
+}
+const pasos = computed<Paso[]>(() => {
+  const x = e.value;
+  const tp = tq.pasos;
+  const bot = x?.bot?.usuario ? `@${x.bot.usuario}` : tp.suBot;
+  return [
+    {
+      id: 'token',
+      texto: tp.token,
+      siguiente: tp.tokenSiguiente,
+      hecho: x?.token.configurada === true,
+    },
+    {
+      id: 'encender',
+      texto: tp.encender,
+      siguiente: tp.encenderSiguiente
+        .replace('{interruptor}', t.activo)
+        .replace('{conectado}', t.estadoConectado),
+      hecho: x?.activo === true && x.conexion === 'conectado',
+    },
+    {
+      id: 'start',
+      texto: tp.start.replace('{bot}', bot),
+      siguiente: tp.startSiguiente,
+      hecho: !!x && (x.chat !== null || x.pendientes.length > 0),
+    },
+    {
+      id: 'confirmar',
+      texto: tp.confirmar,
+      siguiente: tp.confirmarSiguiente.replace('{aprobar}', t.aprobar),
+      hecho: !!x?.chat,
+    },
+  ];
+});
+/** El primer paso sin hacer: es el único que dice qué hacer después. */
+const pasoActual = computed(() => pasos.value.find((p) => !p.hecho)?.id ?? null);
+
+/** Q9: sin chat vinculado, alguien escribió algo que no era /start. */
+const textoIgnorado = computed(() => {
+  const ig = e.value?.ultimoIgnorado;
+  if (!ig || e.value?.chat) return null;
+  return tq.ignorado.replace('{usuario}', ig.usuario ? `@${ig.usuario}` : t.sinUsuario);
+});
+
+const copiado = ref(false);
+async function copiarStart(): Promise<void> {
+  try {
+    await navigator.clipboard.writeText('/start');
+    copiado.value = true;
+    setTimeout(() => (copiado.value = false), 2500);
+  } catch {
+    // Sin permiso del portapapeles: el texto sigue a la vista en el paso.
+  }
+}
+function abrirBot(): void {
+  if (enlaceBot.value) void api().sistema.abrirUrl(enlaceBot.value).catch(fallo);
+}
 
 /** Los tipos de aviso que el núcleo conoce (las claves de sus preferencias). */
 const tiposAviso = computed(() => Object.keys(e.value?.avisos ?? {}) as TipoAviso[]);
@@ -141,6 +222,27 @@ function quitarToken(): void {
 
 const activar = (v: boolean) => envolver(() => api().telegram.activar(v));
 
+/** Q9: un texto fijo SOLO al chat vinculado (el núcleo no admite otro destino). */
+const enviarPrueba = () =>
+  envolver(async () => {
+    await api().telegram.probarEnvio();
+    notification.success({ title: tq.pruebaEnviada, duration: 3000 });
+  });
+
+function quitarWebhook(): void {
+  dialog.warning({
+    title: tq.webhook.confirmarTitulo,
+    content: tq.webhook.confirmarTexto,
+    positiveText: tq.webhook.quitar,
+    negativeText: t.cancelar,
+    onPositiveClick: () =>
+      envolver(async () => {
+        await api().telegram.quitarWebhook(true);
+        notification.success({ title: tq.webhook.quitado, duration: 3000 });
+      }),
+  });
+}
+
 function aprobar(p: { id: number; nombre: string; usuario: string | null }): void {
   dialog.warning({
     title: t.aprobarTitulo,
@@ -203,6 +305,66 @@ const quien = (c: { nombre: string; usuario: string | null; id: number }): strin
     <template v-else>
       <p v-if="textoError" class="error" role="alert">{{ textoError }}</p>
 
+      <!-- Q9: los pasos con su estado real; el primero que falta dice qué hacer. -->
+      <div class="pasos-vivos" data-testid="telegram-pasos">
+        <p class="subtitulo primero">{{ tq.pasos.titulo }}</p>
+        <ol class="lista-pasos">
+          <li
+            v-for="(p, i) in pasos"
+            :key="p.id"
+            :class="['paso', { hecho: p.hecho, actual: pasoActual === p.id }]"
+            :data-paso="p.id"
+            :data-hecho="p.hecho"
+          >
+            <span class="marca" aria-hidden="true">
+              <NIcon :size="20">
+                <CheckmarkCircle v-if="p.hecho" />
+                <EllipseOutline v-else />
+              </NIcon>
+            </span>
+            <span class="paso-cuerpo">
+              <span class="paso-titulo">
+                <span class="num">{{ i + 1 }}.</span> {{ p.texto }}
+                <span class="sr">{{ p.hecho ? tq.pasos.hecho : tq.pasos.pendiente }}</span>
+              </span>
+              <small v-if="pasoActual === p.id" class="ayuda">{{ p.siguiente }}</small>
+              <span v-if="p.id === 'start' && !p.hecho && pasoActual === 'start'" class="acciones">
+                <NButton
+                  v-if="enlaceBot"
+                  size="small"
+                  type="primary"
+                  data-testid="telegram-abrir-bot"
+                  @click="abrirBot"
+                >
+                  <template #icon>
+                    <NIcon><OpenOutline /></NIcon>
+                  </template>
+                  {{ tq.pasos.abrirTelegram }}
+                </NButton>
+                <NButton size="small" secondary @click="copiarStart">
+                  {{ copiado ? tq.pasos.copiado : tq.pasos.copiarStart }}
+                </NButton>
+              </span>
+            </span>
+          </li>
+        </ol>
+        <p v-if="pasoActual === null" class="ayuda ok">{{ tq.pasos.listo }}</p>
+      </div>
+
+      <!-- Q9: el 409 viene de un webhook: se explica y se ofrece quitarlo (con confirmación). -->
+      <div v-if="e.webhook" class="nota-aviso" role="alert" data-testid="telegram-webhook">
+        <NIcon :size="18" aria-hidden="true"><WarningOutline /></NIcon>
+        <span class="nota-cuerpo">
+          <strong>{{ tq.webhook.titulo }}</strong>
+          <span>{{ tq.webhook.texto }}</span>
+          <span class="acciones">
+            <NButton size="small" type="error" :disabled="ocupado" @click="quitarWebhook">
+              {{ tq.webhook.quitar }}
+            </NButton>
+          </span>
+        </span>
+      </div>
+
       <!-- Sin token (o cambiándolo): pasos guiados y campo enmascarado. -->
       <div v-if="sinToken" class="bloque">
         <p class="subtitulo">{{ t.pasosTitulo }}</p>
@@ -257,7 +419,20 @@ const quien = (c: { nombre: string; usuario: string | null; id: number }): strin
             <NButton size="small" :disabled="ocupado" @click="cambiando = true">{{
               t.cambiar
             }}</NButton>
-            <NButton size="small" :disabled="ocupado" @click="probar">{{ t.probar }}</NButton>
+            <NButton size="small" :disabled="ocupado" @click="probar">{{
+              tq.comprobarToken
+            }}</NButton>
+            <NButton
+              size="small"
+              type="success"
+              secondary
+              :disabled="ocupado || !e.chat"
+              :title="e.chat ? undefined : tq.pruebaSinChat"
+              data-testid="telegram-enviar-prueba"
+              @click="enviarPrueba"
+            >
+              {{ tq.enviarPrueba }}
+            </NButton>
             <NButton size="small" type="error" secondary :disabled="ocupado" @click="quitarToken">
               {{ t.quitar }}
             </NButton>
@@ -292,6 +467,9 @@ const quien = (c: { nombre: string; usuario: string | null; id: number }): strin
           <small v-if="usuarioBot" class="ayuda">{{
             t.abrirBot.replace('{usuario}', usuarioBot)
           }}</small>
+          <p v-if="textoIgnorado" class="ayuda aviso" role="status" data-testid="telegram-ignorado">
+            {{ textoIgnorado }}
+          </p>
           <p v-if="e.pendientes.length === 0" class="espera">{{ t.esperando }}</p>
           <template v-else>
             <p class="subtitulo">{{ t.pendientesTitulo }}</p>
@@ -426,6 +604,88 @@ const quien = (c: { nombre: string; usuario: string | null; id: number }): strin
   flex-wrap: wrap;
   gap: var(--wc-esp-2);
   align-items: center;
+}
+.subtitulo.primero {
+  margin-top: var(--wc-esp-2);
+}
+.lista-pasos {
+  list-style: none;
+  margin: var(--wc-esp-2) 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--wc-esp-1);
+}
+.paso {
+  display: grid;
+  grid-template-columns: 28px 1fr;
+  align-items: start;
+  gap: var(--wc-esp-2);
+  padding: var(--wc-esp-2) var(--wc-esp-3);
+  border-radius: var(--wc-radio-md);
+  border: 1px solid transparent;
+}
+.paso.actual {
+  border-color: color-mix(in srgb, var(--texto-enlace) 40%, transparent);
+  background: color-mix(in srgb, var(--texto-enlace) 7%, transparent);
+}
+.marca {
+  display: inline-flex;
+  padding-top: 1px;
+  color: var(--wc-texto-secundario);
+}
+.paso.hecho .marca {
+  color: var(--texto-ok);
+}
+.paso.actual .marca {
+  color: var(--texto-enlace);
+}
+.paso-cuerpo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wc-esp-1);
+  min-width: 0;
+}
+.paso-titulo {
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+.paso.hecho .paso-titulo {
+  color: var(--wc-texto-secundario);
+}
+.paso-titulo .num {
+  font-variant-numeric: tabular-nums;
+  color: var(--wc-texto-secundario);
+}
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.nota-aviso {
+  display: flex;
+  gap: var(--wc-esp-2);
+  align-items: flex-start;
+  margin-top: var(--wc-esp-2);
+  padding: var(--wc-esp-3);
+  border-radius: var(--wc-radio-md);
+  border: 1px solid color-mix(in srgb, var(--texto-aviso) 45%, transparent);
+  background: color-mix(in srgb, var(--texto-aviso) 10%, transparent);
+  color: var(--texto-aviso);
+  font-size: var(--wc-texto-sm);
+  line-height: var(--wc-interlineado);
+}
+.nota-cuerpo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wc-esp-2);
+  color: var(--wc-texto-principal);
+}
+.nota-cuerpo strong {
+  color: var(--texto-aviso);
 }
 .casillas {
   display: grid;

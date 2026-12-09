@@ -176,4 +176,76 @@ export const telegramPantallaKo: TextosTelegramPantalla = {
     codigoActual: '현재 이메일의 코드',
     cancelar: '취소',
   },
+  q9: {
+    pasos: {
+      titulo: '시작하기',
+      hecho: '완료',
+      pendiente: '대기 중',
+      token: '봇 토큰 붙여넣기',
+      tokenSiguiente: '@BotFather에서 /newbot으로 받아 아래에 붙여넣으세요.',
+      encender: '봇 켜기',
+      encenderSiguiente: '«{interruptor}»을 켜고 상태가 «{conectado}»이 될 때까지 기다리세요.',
+      start: '{bot}에게 /start 보내기',
+      startSiguiente: 'Telegram에서 봇 채팅을 열고 /start를 보내세요.',
+      confirmar: '앱에서 채팅 승인',
+      confirmarSiguiente: '아래에 나타나는 요청에서 «{aprobar}»을 누르세요.',
+      listo: '준비 완료: 봇은 내 채팅에만 답합니다.',
+      abrirTelegram: 'Telegram에서 열기',
+      copiarStart: '/start 복사',
+      copiado: '/start 복사됨',
+      suBot: '내 봇',
+    },
+    ignorado: '{usuario}에게서 /start가 아닌 메시지가 왔습니다: /start를 보내세요.',
+    webhook: {
+      titulo: '이 봇에는 활성 webhook이 있습니다',
+      texto:
+        'Telegram이 이 봇의 메시지를 다른 주소로 전달하고 있어 WolfCore Dev가 읽을 수 없습니다. 이 봇을 WolfCore Dev 전용으로 쓴다면 webhook을 제거하세요.',
+      quitar: 'webhook 제거',
+      confirmarTitulo: 'webhook을 제거할까요?',
+      confirmarTexto:
+        '그 webhook을 쓰던 프로그램이나 서비스는 더 이상 이 봇의 메시지를 받지 못합니다. 대기 중인 메시지는 삭제되지 않습니다.',
+      quitado: 'webhook 제거됨: 봇이 다시 수신합니다.',
+    },
+    comprobarToken: '토큰 확인',
+    enviarPrueba: '테스트 메시지 보내기',
+    pruebaEnviada: '테스트 메시지를 채팅으로 보냈습니다.',
+    pruebaSinChat: '테스트 메시지를 보내려면 채팅을 연결하세요.',
+    nube: {
+      ayuda:
+        '보안을 위해 채팅 메시지를 클라우드로 보내는 허용은 Telegram이 아니라 여기에서만 할 수 있습니다. 비밀 보호는 계속 켜져 있습니다.',
+      permitir: '전송 허용',
+      retirar: '허용 철회',
+      confirmarTitulo: '채팅 메시지를 {proveedor}(으)로 보낼까요?',
+      confirmarTexto:
+        'Telegram에서 입력하거나 말한 내용이 컴퓨터를 떠나 그 제공업체로 전송됩니다. 언제든지 허용을 철회할 수 있습니다.',
+      pendiente: '허용하기 전까지 봇은 채팅에서 앱에서 수락해야 한다고 답합니다.',
+    },
+    voz: {
+      titulo: '음성으로 답하기',
+      ayuda:
+        '텍스트와 함께, AI › 음성에서 고른 자연 음성으로 이 컴퓨터에서 만든 음성 메시지로도 답할 수 있습니다.',
+      modos: {
+        nunca: '안 함',
+        voz: '음성으로 말을 걸 때',
+        siempre: '항상',
+      },
+      usa: '음성: {voz}',
+      sinNeuronal: 'AI › 음성에서 고른 읽기 음성이 자연 음성이 아니어서 봇은 텍스트로만 답합니다.',
+      irVoz: 'AI › 음성에서 음성 선택',
+    },
+    chat: {
+      hoy: '오늘',
+      ayer: '어제',
+      entregado: '전달됨',
+      notaVoz: '음성 메시지',
+      transcripcion: '받아쓰기',
+      sinAudio: '오디오는 저장하지 않고 받아쓴 텍스트만 저장합니다.',
+      respuestaVoz: '음성 답장',
+      avatar: 'Zen-Pas',
+    },
+    eventos: {
+      copiarId: 'id 복사',
+      idCopiado: 'id 복사됨',
+    },
+  },
 };

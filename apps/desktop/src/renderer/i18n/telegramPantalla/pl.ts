@@ -188,4 +188,78 @@ export const telegramPantallaPl: TextosTelegramPantalla = {
     codigoActual: 'Kod z obecnego e-maila',
     cancelar: 'Anuluj',
   },
+  q9: {
+    pasos: {
+      titulo: 'Pierwsze kroki',
+      hecho: 'Gotowe',
+      pendiente: 'Do zrobienia',
+      token: 'Wklej token bota',
+      tokenSiguiente: 'Poproś o niego @BotFather poleceniem /newbot i wklej poniżej.',
+      encender: 'Włącz bota',
+      encenderSiguiente: 'Włącz «{interruptor}» i poczekaj, aż stan pokaże «{conectado}».',
+      start: 'Wyślij /start do {bot}',
+      startSiguiente: 'Otwórz czat bota w Telegramie i wyślij /start.',
+      confirmar: 'Potwierdź czat w aplikacji',
+      confirmarSiguiente: 'Kliknij «{aprobar}» przy prośbie, która pojawi się poniżej.',
+      listo: 'Wszystko gotowe: bot odpowiada tylko na Twój czat.',
+      abrirTelegram: 'Otwórz w Telegramie',
+      copiarStart: 'Kopiuj /start',
+      copiado: 'Skopiowano /start',
+      suBot: 'Twojego bota',
+    },
+    ignorado: 'Przyszła wiadomość od {usuario}, która nie jest /start: wyślij /start.',
+    webhook: {
+      titulo: 'Ten bot ma aktywny webhook',
+      texto:
+        'Telegram dostarcza wiadomości tego bota pod inny adres, więc WolfCore Dev nie może ich czytać. Jeśli bot służy tylko WolfCore Dev, usuń webhook.',
+      quitar: 'Usuń webhook',
+      confirmarTitulo: 'Usunąć webhook?',
+      confirmarTexto:
+        'Program lub usługa korzystające z tego webhooka przestaną odbierać wiadomości tego bota. Oczekujące wiadomości nie są usuwane.',
+      quitado: 'Webhook usunięty: bot znów nasłuchuje.',
+    },
+    comprobarToken: 'Sprawdź token',
+    enviarPrueba: 'Wyślij wiadomość testową',
+    pruebaEnviada: 'Wysłano wiadomość testową na Twój czat.',
+    pruebaSinChat: 'Powiąż czat, aby wysłać wiadomość testową.',
+    nube: {
+      ayuda:
+        'Ze względów bezpieczeństwa zgodę na wysyłanie wiadomości z czatu do chmury daje się tylko tutaj, nigdy z Telegrama. Ochrona sekretów pozostaje włączona.',
+      permitir: 'Zezwól na wysyłanie',
+      retirar: 'Cofnij zgodę',
+      confirmarTitulo: 'Wysyłać wiadomości z czatu do {proveedor}?',
+      confirmarTexto:
+        'To, co napiszesz lub podyktujesz w Telegramie, opuści komputer i trafi do tego dostawcy. Zgodę możesz cofnąć w każdej chwili.',
+      pendiente:
+        'Dopóki nie wyrazisz zgody, bot odpowiada na czacie, że akceptuje się to w aplikacji.',
+    },
+    voz: {
+      titulo: 'Odpowiadaj głosem',
+      ayuda:
+        'Oprócz tekstu bot może wysłać odpowiedź jako wiadomość głosową, utworzoną na tym komputerze naturalnym głosem wybranym w AI › Głos.',
+      modos: {
+        nunca: 'Nigdy',
+        voz: 'Gdy ktoś mówi do niego nagraniem',
+        siempre: 'Zawsze',
+      },
+      usa: 'Głos: {voz}',
+      sinNeuronal:
+        'Głos czytania wybrany w AI › Głos nie jest głosem naturalnym: bot odpowiada tylko tekstem.',
+      irVoz: 'Wybierz głos w AI › Głos',
+    },
+    chat: {
+      hoy: 'Dzisiaj',
+      ayer: 'Wczoraj',
+      entregado: 'Dostarczono',
+      notaVoz: 'Wiadomość głosowa',
+      transcripcion: 'Transkrypcja',
+      sinAudio: 'Dźwięk nie jest zapisywany, tylko jego transkrypcja.',
+      respuestaVoz: 'Odpowiedź głosowa',
+      avatar: 'Zen-Pas',
+    },
+    eventos: {
+      copiarId: 'Kopiuj id',
+      idCopiado: 'Skopiowano id',
+    },
+  },
 };

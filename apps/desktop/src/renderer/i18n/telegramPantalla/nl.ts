@@ -191,4 +191,78 @@ export const telegramPantallaNl: TextosTelegramPantalla = {
     codigoActual: 'Code uit de huidige e-mail',
     cancelar: 'Annuleren',
   },
+  q9: {
+    pasos: {
+      titulo: 'Aan de slag',
+      hecho: 'Klaar',
+      pendiente: 'Te doen',
+      token: 'Plak het bottoken',
+      tokenSiguiente: 'Vraag het aan @BotFather met /newbot en plak het hieronder.',
+      encender: 'Zet de bot aan',
+      encenderSiguiente: 'Zet «{interruptor}» aan en wacht tot de status «{conectado}» zegt.',
+      start: 'Stuur /start naar {bot}',
+      startSiguiente: 'Open de chat van de bot in Telegram en stuur /start.',
+      confirmar: 'Bevestig de chat in de app',
+      confirmarSiguiente: 'Klik op «{aprobar}» bij het verzoek dat hieronder verschijnt.',
+      listo: 'Alles klaar: de bot antwoordt alleen jouw chat.',
+      abrirTelegram: 'Openen in Telegram',
+      copiarStart: '/start kopiëren',
+      copiado: '/start gekopieerd',
+      suBot: 'je bot',
+    },
+    ignorado: 'Er kwam een bericht van {usuario} binnen dat geen /start is: stuur /start.',
+    webhook: {
+      titulo: 'Deze bot heeft een actieve webhook',
+      texto:
+        'Telegram levert de berichten van deze bot af op een ander adres, dus WolfCore Dev kan ze niet lezen. Is de bot alleen voor WolfCore Dev, verwijder dan de webhook.',
+      quitar: 'Webhook verwijderen',
+      confirmarTitulo: 'Webhook verwijderen?',
+      confirmarTexto:
+        'Het programma of de dienst die deze webhook gebruikte, ontvangt de berichten van deze bot niet meer. Wachtende berichten worden niet gewist.',
+      quitado: 'Webhook verwijderd: de bot luistert weer.',
+    },
+    comprobarToken: 'Token controleren',
+    enviarPrueba: 'Testbericht sturen',
+    pruebaEnviada: 'Testbericht naar je chat gestuurd.',
+    pruebaSinChat: 'Koppel een chat om een testbericht te sturen.',
+    nube: {
+      ayuda:
+        'Voor de veiligheid wordt toestemming om chatberichten naar de cloud te sturen alleen hier gegeven, nooit vanuit Telegram. De geheimenbewaking blijft aan.',
+      permitir: 'Versturen toestaan',
+      retirar: 'Toestemming intrekken',
+      confirmarTitulo: 'Chatberichten naar {proveedor} sturen?',
+      confirmarTexto:
+        'Wat je in Telegram typt of inspreekt, verlaat je computer naar die aanbieder. Je kunt de toestemming altijd intrekken.',
+      pendiente:
+        'Tot je het toestaat, antwoordt de bot in de chat dat dit in de app wordt geaccepteerd.',
+    },
+    voz: {
+      titulo: 'Antwoorden met stem',
+      ayuda:
+        'Naast de tekst kan de bot het antwoord sturen als spraakbericht, op deze computer gemaakt met de natuurlijke stem uit AI › Stem.',
+      modos: {
+        nunca: 'Nooit',
+        voz: 'Als er met audio wordt gesproken',
+        siempre: 'Altijd',
+      },
+      usa: 'Stem: {voz}',
+      sinNeuronal:
+        'De voorleesstem gekozen in AI › Stem is geen natuurlijke stem: de bot antwoordt alleen met tekst.',
+      irVoz: 'Stem kiezen in AI › Stem',
+    },
+    chat: {
+      hoy: 'Vandaag',
+      ayer: 'Gisteren',
+      entregado: 'Afgeleverd',
+      notaVoz: 'Spraakbericht',
+      transcripcion: 'Transcriptie',
+      sinAudio: 'De audio wordt niet bewaard: alleen de transcriptie.',
+      respuestaVoz: 'Antwoord met stem',
+      avatar: 'Zen-Pas',
+    },
+    eventos: {
+      copiarId: 'Id kopiëren',
+      idCopiado: 'Id gekopieerd',
+    },
+  },
 };

@@ -191,6 +191,79 @@ export const telegramPantallaEs = {
     codigoActual: 'Código del correo actual',
     cancelar: 'Cancelar',
   },
+  q9: {
+    pasos: {
+      titulo: 'Puesta en marcha',
+      hecho: 'Hecho',
+      pendiente: 'Pendiente',
+      token: 'Pegue el token del bot',
+      tokenSiguiente: 'Pídalo a @BotFather con /newbot y péguelo abajo.',
+      encender: 'Encienda el bot',
+      encenderSiguiente: 'Active «{interruptor}» y espere a que el estado diga «{conectado}».',
+      start: 'Escriba /start a {bot}',
+      startSiguiente: 'Abra el chat del bot en Telegram y envíe /start.',
+      confirmar: 'Confirme el chat en la app',
+      confirmarSiguiente: 'Pulse «{aprobar}» en la solicitud que aparece más abajo.',
+      listo: 'Todo listo: el bot solo responde a su chat.',
+      abrirTelegram: 'Abrir en Telegram',
+      copiarStart: 'Copiar /start',
+      copiado: '/start copiado',
+      suBot: 'su bot',
+    },
+    ignorado: 'Llegó un mensaje de {usuario} que no es /start: escriba /start.',
+    webhook: {
+      titulo: 'Este bot tiene un webhook activo',
+      texto:
+        'Telegram entrega los mensajes de este bot a otra dirección, así que WolfCore Dev no puede leerlos. Si el bot es solo para WolfCore Dev, quite el webhook.',
+      quitar: 'Quitar el webhook',
+      confirmarTitulo: '¿Quitar el webhook?',
+      confirmarTexto:
+        'El programa o servicio que usaba ese webhook dejará de recibir los mensajes de este bot. Los mensajes pendientes no se borran.',
+      quitado: 'Webhook quitado: el bot vuelve a escuchar.',
+    },
+    comprobarToken: 'Comprobar token',
+    enviarPrueba: 'Enviar mensaje de prueba',
+    pruebaEnviada: 'Mensaje de prueba enviado a su chat.',
+    pruebaSinChat: 'Vincule un chat para enviar un mensaje de prueba.',
+    nube: {
+      ayuda:
+        'Por seguridad, el permiso para que los mensajes del chat salgan a la nube solo se da aquí, nunca desde Telegram. La guardia de secretos sigue activa.',
+      permitir: 'Permitir que salgan',
+      retirar: 'Retirar el permiso',
+      confirmarTitulo: '¿Enviar los mensajes del chat a {proveedor}?',
+      confirmarTexto:
+        'Lo que escriba o dicte en Telegram saldrá de su equipo hacia ese proveedor. Puede retirar el permiso cuando quiera.',
+      pendiente: 'Hasta que lo permita, el bot contesta en el chat que esto se acepta en la app.',
+    },
+    voz: {
+      titulo: 'Responder con voz',
+      ayuda:
+        'Además del texto, el bot puede enviar la respuesta como nota de voz, creada en este equipo con la voz natural elegida en IA › Voz.',
+      modos: {
+        nunca: 'Nunca',
+        voz: 'Cuando le hablen con audio',
+        siempre: 'Siempre',
+      },
+      usa: 'Voz: {voz}',
+      sinNeuronal:
+        'La voz de lectura elegida en IA › Voz no es una voz natural: el bot responde solo con texto.',
+      irVoz: 'Elegir voz en IA › Voz',
+    },
+    chat: {
+      hoy: 'Hoy',
+      ayer: 'Ayer',
+      entregado: 'Entregado',
+      notaVoz: 'Nota de voz',
+      transcripcion: 'Transcripción',
+      sinAudio: 'El audio no se guarda: solo su transcripción.',
+      respuestaVoz: 'Respuesta con voz',
+      avatar: 'Zen-Pas',
+    },
+    eventos: {
+      copiarId: 'Copiar id',
+      idCopiado: 'Id copiado',
+    },
+  },
 };
 
 export type TextosTelegramPantalla = typeof telegramPantallaEs;

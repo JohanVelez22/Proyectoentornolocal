@@ -41,7 +41,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="telegram">
+  <div class="telegram" :class="{ ancho: pestana === 'eventos' }">
     <p class="wc-descripcion-vista">{{ tp.descripcion }} <EnlaceManual /></p>
     <NTabs
       :value="pestana"
@@ -68,6 +68,10 @@ onMounted(() => {
   display: flex;
   flex-direction: column;
   max-width: 1100px;
+}
+/* Q9: Eventos es una tabla: ocupa todo el ancho de la ventana. */
+.telegram.ancho {
+  max-width: none;
 }
 .pestanas {
   margin-bottom: var(--wc-esp-4);

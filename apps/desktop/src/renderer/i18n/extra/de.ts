@@ -286,6 +286,8 @@ export const deExtra: TextosParciales = {
         'Dieser Text sieht nicht wie ein Telegram-Token aus. Er muss so aussehen: 123456789:AAH… (von @BotFather).',
       'telegram.token_rechazado':
         'Telegram akzeptiert dieses Token nicht. Prüfen Sie, ob es vollständig kopiert wurde, oder fordern Sie bei @BotFather ein neues an.',
+      'telegram.sin_chat':
+        'Verknüpfen Sie zuerst einen Chat: Senden Sie /start an den Bot und bestätigen Sie ihn hier.',
       'telegram.sin_token': 'Speichern Sie zuerst das Token des Bots.',
       'telegram.sin_red':
         'Verbindung zu Telegram nicht möglich. Prüfen Sie Ihre Internetverbindung.',
@@ -6660,6 +6662,8 @@ export const deExtra: TextosParciales = {
       guardado: 'Spracheinstellungen gespeichert',
       sinGuardar: 'Es gibt ungespeicherte Änderungen.',
       lecturaTitulo: 'Vorlesen',
+      lecturaIntroNatural:
+        'Antworten werden offline mit natürlichen oder Systemstimmen vorgelesen. Codeblöcke werden nicht vorgelesen.',
       lecturaIntro:
         'Antworten werden offline mit den Windows-Stimmen vorgelesen. Codeblöcke werden nicht vorgelesen.',
       lecturaAuto: 'Antworten automatisch vorlesen (Zen-Pas und Chat)',
@@ -6841,6 +6845,7 @@ export const deExtra: TextosParciales = {
       'see-card': 'siehe Beschreibung der Stimme',
       'all-rights-reserved': 'Alle Rechte vorbehalten',
     },
+    retirada: 'aus dem Katalog entfernt',
     noComercial: 'nur nicht kommerzielle Nutzung',
     niveles: {
       natural: 'Natürlich',

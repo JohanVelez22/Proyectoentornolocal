@@ -187,4 +187,78 @@ export const telegramPantallaEn: TextosTelegramPantalla = {
     codigoActual: 'Code from the current email',
     cancelar: 'Cancel',
   },
+  q9: {
+    pasos: {
+      titulo: 'Getting started',
+      hecho: 'Done',
+      pendiente: 'Pending',
+      token: 'Paste the bot token',
+      tokenSiguiente: 'Ask @BotFather with /newbot and paste it below.',
+      encender: 'Turn the bot on',
+      encenderSiguiente: 'Switch on “{interruptor}” and wait until the status says “{conectado}”.',
+      start: 'Send /start to {bot}',
+      startSiguiente: 'Open the bot chat in Telegram and send /start.',
+      confirmar: 'Confirm the chat in the app',
+      confirmarSiguiente: 'Click “{aprobar}” on the request that appears below.',
+      listo: 'All set: the bot only answers your chat.',
+      abrirTelegram: 'Open in Telegram',
+      copiarStart: 'Copy /start',
+      copiado: '/start copied',
+      suBot: 'your bot',
+    },
+    ignorado: 'A message from {usuario} arrived that is not /start: send /start.',
+    webhook: {
+      titulo: 'This bot has an active webhook',
+      texto:
+        'Telegram delivers this bot’s messages to another address, so WolfCore Dev cannot read them. If the bot is only for WolfCore Dev, remove the webhook.',
+      quitar: 'Remove webhook',
+      confirmarTitulo: 'Remove the webhook?',
+      confirmarTexto:
+        'The program or service that used that webhook will stop receiving this bot’s messages. Pending messages are not deleted.',
+      quitado: 'Webhook removed: the bot is listening again.',
+    },
+    comprobarToken: 'Check token',
+    enviarPrueba: 'Send test message',
+    pruebaEnviada: 'Test message sent to your chat.',
+    pruebaSinChat: 'Link a chat to send a test message.',
+    nube: {
+      ayuda:
+        'For safety, permission for chat messages to go to the cloud is only given here, never from Telegram. The secrets guard stays on.',
+      permitir: 'Allow sending',
+      retirar: 'Withdraw permission',
+      confirmarTitulo: 'Send chat messages to {proveedor}?',
+      confirmarTexto:
+        'What you type or dictate in Telegram will leave your computer for that provider. You can withdraw permission at any time.',
+      pendiente:
+        'Until you allow it, the bot replies in the chat that this is accepted in the app.',
+    },
+    voz: {
+      titulo: 'Reply with voice',
+      ayuda:
+        'Besides the text, the bot can send the answer as a voice note, made on this computer with the natural voice chosen in AI › Voice.',
+      modos: {
+        nunca: 'Never',
+        voz: 'When spoken to with audio',
+        siempre: 'Always',
+      },
+      usa: 'Voice: {voz}',
+      sinNeuronal:
+        'The reading voice chosen in AI › Voice is not a natural voice: the bot replies with text only.',
+      irVoz: 'Choose voice in AI › Voice',
+    },
+    chat: {
+      hoy: 'Today',
+      ayer: 'Yesterday',
+      entregado: 'Delivered',
+      notaVoz: 'Voice note',
+      transcripcion: 'Transcript',
+      sinAudio: 'Audio is not stored: only its transcript.',
+      respuestaVoz: 'Voice reply',
+      avatar: 'Zen-Pas',
+    },
+    eventos: {
+      copiarId: 'Copy id',
+      idCopiado: 'Id copied',
+    },
+  },
 };

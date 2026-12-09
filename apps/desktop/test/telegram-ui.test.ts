@@ -30,6 +30,10 @@ function estado(extra: Partial<EstadoTelegram> = {}): EstadoTelegram {
     limiteMinuto: 30,
     nubeAceptada: false,
     ignorados: 0,
+    ultimoIgnorado: null,
+    webhook: false,
+    respuestaVoz: 'voz',
+    vozRespuesta: null,
     seguridad: {
       pin: false,
       acciones: { encender: false, apagar: false, reiniciar: false, detener_proceso: false },
@@ -135,16 +139,18 @@ describe('tarjeta e indicador de Telegram (código)', () => {
       /aprobarChat\(p\.id, true\)/,
       /desvincular\(true\)/,
       /borrarToken\(\)/,
+      /quitarWebhook\(true\)/,
     ]) {
       expect(TARJETA).toMatch(llamada);
     }
     // Cada una está dentro de `onPositiveClick` de un `dialog.warning`.
-    expect(TARJETA.match(/dialog\.warning\(/g)).toHaveLength(3);
-    expect(TARJETA.match(/onPositiveClick/g)).toHaveLength(3);
+    expect(TARJETA.match(/dialog\.warning\(/g)).toHaveLength(4);
+    expect(TARJETA.match(/onPositiveClick/g)).toHaveLength(4);
     // Los botones solo abren el diálogo.
     expect(TARJETA).toMatch(/@click="aprobar\(p\)"/);
     expect(TARJETA).toMatch(/@click="desvincular"/);
     expect(TARJETA).toMatch(/@click="quitarToken"/);
+    expect(TARJETA).toMatch(/@click="quitarWebhook"/);
   });
 
   it('el nombre de Telegram se inserta en una sola pasada y @usuario e id van destacados antes', () => {

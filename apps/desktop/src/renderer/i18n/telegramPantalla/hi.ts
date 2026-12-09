@@ -175,4 +175,76 @@ export const telegramPantallaHi: TextosTelegramPantalla = {
     codigoActual: 'मौजूदा ईमेल का कोड',
     cancelar: 'रद्द करें',
   },
+  q9: {
+    pasos: {
+      titulo: 'शुरुआत',
+      hecho: 'हो गया',
+      pendiente: 'बाकी',
+      token: 'बॉट टोकन चिपकाएँ',
+      tokenSiguiente: '@BotFather से /newbot भेजकर लें और नीचे चिपकाएँ।',
+      encender: 'बॉट चालू करें',
+      encenderSiguiente: '«{interruptor}» चालू करें और स्थिति «{conectado}» होने तक प्रतीक्षा करें।',
+      start: '{bot} को /start भेजें',
+      startSiguiente: 'Telegram में बॉट की चैट खोलें और /start भेजें।',
+      confirmar: 'ऐप में चैट की पुष्टि करें',
+      confirmarSiguiente: 'नीचे दिखने वाले अनुरोध पर «{aprobar}» दबाएँ।',
+      listo: 'सब तैयार: बॉट केवल आपकी चैट को जवाब देता है।',
+      abrirTelegram: 'Telegram में खोलें',
+      copiarStart: '/start कॉपी करें',
+      copiado: '/start कॉपी हुआ',
+      suBot: 'आपके बॉट',
+    },
+    ignorado: '{usuario} से ऐसा संदेश आया जो /start नहीं है: /start भेजें।',
+    webhook: {
+      titulo: 'इस बॉट पर webhook सक्रिय है',
+      texto:
+        'Telegram इस बॉट के संदेश किसी दूसरे पते पर भेजता है, इसलिए WolfCore Dev उन्हें नहीं पढ़ सकता। अगर बॉट केवल WolfCore Dev के लिए है, तो webhook हटाएँ।',
+      quitar: 'webhook हटाएँ',
+      confirmarTitulo: 'webhook हटाएँ?',
+      confirmarTexto:
+        'जो प्रोग्राम या सेवा वह webhook इस्तेमाल करती थी, उसे इस बॉट के संदेश मिलना बंद हो जाएँगे। लंबित संदेश नहीं मिटते।',
+      quitado: 'webhook हटाया गया: बॉट फिर से सुन रहा है।',
+    },
+    comprobarToken: 'टोकन जाँचें',
+    enviarPrueba: 'परीक्षण संदेश भेजें',
+    pruebaEnviada: 'परीक्षण संदेश आपकी चैट में भेजा गया।',
+    pruebaSinChat: 'परीक्षण संदेश भेजने के लिए एक चैट लिंक करें।',
+    nube: {
+      ayuda:
+        'सुरक्षा के लिए, चैट संदेशों को क्लाउड में भेजने की अनुमति केवल यहीं दी जाती है, Telegram से कभी नहीं। गोपनीय जानकारी की सुरक्षा चालू रहती है।',
+      permitir: 'भेजने दें',
+      retirar: 'अनुमति वापस लें',
+      confirmarTitulo: 'चैट संदेश {proveedor} को भेजें?',
+      confirmarTexto:
+        'Telegram में आप जो लिखेंगे या बोलेंगे, वह आपके कंप्यूटर से उस प्रदाता को जाएगा। आप कभी भी अनुमति वापस ले सकते हैं।',
+      pendiente: 'जब तक आप अनुमति नहीं देते, बॉट चैट में बताता है कि इसे ऐप में स्वीकार किया जाता है।',
+    },
+    voz: {
+      titulo: 'आवाज़ से जवाब दें',
+      ayuda:
+        'पाठ के साथ, बॉट AI › आवाज़ में चुनी गई प्राकृतिक आवाज़ से इसी कंप्यूटर पर बना वॉइस नोट भी भेज सकता है।',
+      modos: {
+        nunca: 'कभी नहीं',
+        voz: 'जब ऑडियो में बात की जाए',
+        siempre: 'हमेशा',
+      },
+      usa: 'आवाज़: {voz}',
+      sinNeuronal: 'AI › आवाज़ में चुनी गई पढ़ने की आवाज़ प्राकृतिक नहीं है: बॉट केवल पाठ से जवाब देता है।',
+      irVoz: 'AI › आवाज़ में आवाज़ चुनें',
+    },
+    chat: {
+      hoy: 'आज',
+      ayer: 'कल',
+      entregado: 'पहुँचा',
+      notaVoz: 'वॉइस नोट',
+      transcripcion: 'लिप्यंतरण',
+      sinAudio: 'ऑडियो सहेजा नहीं जाता: केवल उसका लिप्यंतरण।',
+      respuestaVoz: 'आवाज़ में जवाब',
+      avatar: 'Zen-Pas',
+    },
+    eventos: {
+      copiarId: 'id कॉपी करें',
+      idCopiado: 'id कॉपी हुआ',
+    },
+  },
 };

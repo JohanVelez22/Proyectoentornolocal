@@ -21,7 +21,7 @@ import { useAccion } from '../composables/useAccion';
 import { useLectura } from '../composables/useLectura';
 import { idioma, textos } from '../i18n';
 import { useDictado } from '../stores/dictado';
-import { PREFIJO_NEURONAL } from '../utilidades/colaLecturaNeuronal';
+import { idVozNeuronal, PREFIJO_NEURONAL } from '../utilidades/colaLecturaNeuronal';
 import { vocesDelIdioma } from '../utilidades/lecturaVoz';
 import { nombreIdioma } from '../utilidades/nombresIdioma';
 import Desplegable from './Desplegable.vue';
@@ -177,8 +177,22 @@ const neuronales = computed(() => {
       orden[a.nivel] - orden[b.nivel],
   );
 });
+/**
+ * Q9: el bot de Telegram responde con voz usando esta misma voz natural; el proceso principal no ve
+ * esta preferencia (vive en la ventana), así que se le pasa el id (o null si no es natural).
+ */
+function sincronizarVozTelegram(valor: string): void {
+  try {
+    void api()
+      .telegram.configurar({ vozRespuesta: idVozNeuronal(valor) })
+      .catch(() => undefined);
+  } catch {
+    // Sin Telegram en este puente (pruebas): no hay nada que sincronizar.
+  }
+}
 const etiquetaNeuronal = (v: (typeof neuronales.value)[number]): string =>
-  `${v.nombre} · ${nombreIdioma(v.idioma, idioma.value)} · ${tv.niveles[v.nivel]}`;
+  `${v.nombre} · ${nombreIdioma(v.idioma, idioma.value)} · ${tv.niveles[v.nivel]}` +
+  (v.retirada ? ` · ${tv.retirada}` : '');
 const opcionesVoz = computed(() => {
   const sistema = voces.value.map((v) => ({ label: `${v.name} (${v.lang})`, value: v.name }));
   const lista: (SelectOption | SelectGroupOption)[] = [{ label: t.vozAutomatica, value: '' }];
@@ -212,7 +226,10 @@ const vozElegida = computed({
       ? ''
       : v;
   },
-  set: (v: string) => dictado.fijarVozLectura(v === '' ? null : v),
+  set: (v: string) => {
+    dictado.fijarVozLectura(v === '' ? null : v);
+    sincronizarVozTelegram(v);
+  },
 });
 function abrirTextoAVoz(): void {
   solicitudes.herramienta = 'textoAVoz';
@@ -335,7 +352,7 @@ function probar(): void {
 
     <article class="tarjeta wc-tarjeta-tema wc-tarjeta-tema--fija" data-testid="voz-lectura">
       <h3><NIcon :component="VolumeHighOutline" /> {{ t.lecturaTitulo }}</h3>
-      <p class="tenue">{{ t.lecturaIntro }}</p>
+      <p class="tenue">{{ t.lecturaIntroNatural }}</p>
       <template v-if="puedeLeer">
         <label class="interruptor">
           <NSwitch

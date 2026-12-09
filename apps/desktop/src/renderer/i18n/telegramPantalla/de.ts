@@ -193,4 +193,80 @@ export const telegramPantallaDe: TextosTelegramPantalla = {
     codigoActual: 'Code aus der aktuellen E-Mail',
     cancelar: 'Abbrechen',
   },
+  q9: {
+    pasos: {
+      titulo: 'Einrichtung',
+      hecho: 'Erledigt',
+      pendiente: 'Offen',
+      token: 'Bot-Token einfügen',
+      tokenSiguiente: 'Fordern Sie es bei @BotFather mit /newbot an und fügen Sie es unten ein.',
+      encender: 'Bot einschalten',
+      encenderSiguiente:
+        'Schalten Sie «{interruptor}» ein und warten Sie, bis der Status «{conectado}» zeigt.',
+      start: '/start an {bot} senden',
+      startSiguiente: 'Öffnen Sie den Bot-Chat in Telegram und senden Sie /start.',
+      confirmar: 'Chat in der App bestätigen',
+      confirmarSiguiente: 'Klicken Sie unten bei der Anfrage auf «{aprobar}».',
+      listo: 'Alles bereit: Der Bot antwortet nur Ihrem Chat.',
+      abrirTelegram: 'In Telegram öffnen',
+      copiarStart: '/start kopieren',
+      copiado: '/start kopiert',
+      suBot: 'Ihren Bot',
+    },
+    ignorado:
+      'Eine Nachricht von {usuario} ist angekommen, die nicht /start ist: Senden Sie /start.',
+    webhook: {
+      titulo: 'Dieser Bot hat einen aktiven Webhook',
+      texto:
+        'Telegram liefert die Nachrichten dieses Bots an eine andere Adresse, daher kann WolfCore Dev sie nicht lesen. Wenn der Bot nur für WolfCore Dev ist, entfernen Sie den Webhook.',
+      quitar: 'Webhook entfernen',
+      confirmarTitulo: 'Webhook entfernen?',
+      confirmarTexto:
+        'Das Programm oder der Dienst, der diesen Webhook nutzte, erhält die Nachrichten dieses Bots nicht mehr. Ausstehende Nachrichten werden nicht gelöscht.',
+      quitado: 'Webhook entfernt: Der Bot hört wieder zu.',
+    },
+    comprobarToken: 'Token prüfen',
+    enviarPrueba: 'Testnachricht senden',
+    pruebaEnviada: 'Testnachricht an Ihren Chat gesendet.',
+    pruebaSinChat: 'Verknüpfen Sie einen Chat, um eine Testnachricht zu senden.',
+    nube: {
+      ayuda:
+        'Aus Sicherheitsgründen wird die Erlaubnis, Chat-Nachrichten in die Cloud zu senden, nur hier erteilt, nie aus Telegram. Der Geheimnisschutz bleibt aktiv.',
+      permitir: 'Senden erlauben',
+      retirar: 'Erlaubnis zurückziehen',
+      confirmarTitulo: 'Chat-Nachrichten an {proveedor} senden?',
+      confirmarTexto:
+        'Was Sie in Telegram schreiben oder diktieren, verlässt Ihren Computer zu diesem Anbieter. Sie können die Erlaubnis jederzeit zurückziehen.',
+      pendiente:
+        'Bis Sie es erlauben, antwortet der Bot im Chat, dass dies in der App bestätigt wird.',
+    },
+    voz: {
+      titulo: 'Mit Sprache antworten',
+      ayuda:
+        'Zusätzlich zum Text kann der Bot die Antwort als Sprachnachricht senden, erzeugt auf diesem Computer mit der natürlichen Stimme aus KI › Stimme.',
+      modos: {
+        nunca: 'Nie',
+        voz: 'Wenn per Audio gesprochen wird',
+        siempre: 'Immer',
+      },
+      usa: 'Stimme: {voz}',
+      sinNeuronal:
+        'Die in KI › Stimme gewählte Vorlesestimme ist keine natürliche Stimme: Der Bot antwortet nur mit Text.',
+      irVoz: 'Stimme in KI › Stimme wählen',
+    },
+    chat: {
+      hoy: 'Heute',
+      ayer: 'Gestern',
+      entregado: 'Zugestellt',
+      notaVoz: 'Sprachnachricht',
+      transcripcion: 'Transkript',
+      sinAudio: 'Das Audio wird nicht gespeichert, nur das Transkript.',
+      respuestaVoz: 'Sprachantwort',
+      avatar: 'Zen-Pas',
+    },
+    eventos: {
+      copiarId: 'Id kopieren',
+      idCopiado: 'Id kopiert',
+    },
+  },
 };

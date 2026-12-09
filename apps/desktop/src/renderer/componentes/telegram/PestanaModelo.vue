@@ -1,14 +1,29 @@
 <script setup lang="ts">
-import { HardwareChipOutline, CloudOutline, SpeedometerOutline } from '@vicons/ionicons5';
-import { NButton, NIcon, NSkeleton, useNotification } from 'naive-ui';
-import { computed, onMounted, ref } from 'vue';
+import {
+  HardwareChipOutline,
+  CloudOutline,
+  MicOutline,
+  SpeedometerOutline,
+} from '@vicons/ionicons5';
+import {
+  NButton,
+  NIcon,
+  NRadioButton,
+  NRadioGroup,
+  NSkeleton,
+  useDialog,
+  useNotification,
+} from 'naive-ui';
+import { computed, onMounted, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import type { EstadoLobo } from '../../../shared/api';
 import { api } from '../../api';
 import { mensajeDeError } from '../../composables/useAccion';
 import { textos } from '../../i18n';
 import { destinoIa } from '../../rutas';
+import { useDictado } from '../../stores/dictado';
 import { useTelegram } from '../../stores/telegram';
+import { idVozNeuronal } from '../../utilidades/colaLecturaNeuronal';
 import {
   SELECCION_AUTO,
   usoDelModelo,
@@ -25,9 +40,12 @@ import TituloSeccion from '../TituloSeccion.vue';
  */
 const tp = textos.telegramPantalla;
 const t = tp.modelo;
+const tq = tp.q9;
 const router = useRouter();
 const notification = useNotification();
+const dialog = useDialog();
 const telegram = useTelegram();
+const dictado = useDictado();
 const estadoIa = ref<EstadoLobo | null>(null);
 const ocupado = ref(false);
 
@@ -70,6 +88,60 @@ onMounted(async () => {
   telegram.iniciar();
   await Promise.all([telegram.cargar().catch(() => undefined), cargarIa()]);
 });
+
+function falloGuardar(x: unknown): void {
+  notification.error({
+    title: textos.ajustes.telegram.errorGuardar,
+    content: mensajeDeError(x),
+    duration: 7000,
+  });
+}
+
+async function guardar(cambios: Parameters<ReturnType<typeof api>['telegram']['configurar']>[0]) {
+  if (ocupado.value) return;
+  ocupado.value = true;
+  try {
+    await api().telegram.configurar(cambios);
+    await telegram.cargar();
+  } catch (x) {
+    falloGuardar(x);
+  } finally {
+    ocupado.value = false;
+  }
+}
+
+/**
+ * B6: el permiso para que los mensajes del chat salgan a un proveedor en la nube solo se da aquí,
+ * con su diálogo (desde Telegram ya no se puede).
+ */
+function permitirNube(): void {
+  dialog.warning({
+    title: tq.nube.confirmarTitulo.replace('{proveedor}', nombreNube.value),
+    content: tq.nube.confirmarTexto,
+    positiveText: tq.nube.permitir,
+    negativeText: textos.ajustes.telegram.cancelar,
+    onPositiveClick: () => guardar({ nubeAceptada: true }),
+  });
+}
+const retirarNube = () => guardar({ nubeAceptada: false });
+
+/** Q9: la voz con que responde el bot es la voz natural elegida en IA › Voz (si lo es). */
+const vozNatural = computed(() => idVozNeuronal(dictado.vozLectura));
+const modoVoz = computed(() => e.value?.respuestaVoz ?? 'voz');
+const elegirModoVoz = (v: 'nunca' | 'voz' | 'siempre') => guardar({ respuestaVoz: v });
+// El proceso principal no ve la preferencia de lectura (vive en esta ventana): se le pasa el id.
+watch(
+  [() => e.value?.vozRespuesta, vozNatural],
+  ([actual, deseada]) => {
+    if (e.value && actual !== undefined && actual !== deseada) {
+      void api()
+        .telegram.configurar({ vozRespuesta: deseada })
+        .then(() => telegram.cargar())
+        .catch(() => undefined);
+    }
+  },
+  { immediate: true },
+);
 
 async function elegir(s: SeleccionModeloIa): Promise<void> {
   if (ocupado.value) return;
@@ -124,11 +196,63 @@ async function elegir(s: SeleccionModeloIa): Promise<void> {
 
         <div v-if="saleDelEquipo" class="nota nube" role="note" data-testid="telegram-nota-nube">
           <strong>{{ t.nube.replace('{proveedor}', nombreNube) }}</strong>
-          <span>{{ t.nubeAyuda }}</span>
+          <span>{{ tq.nube.ayuda }}</span>
           <span v-if="e.nubeAceptada">{{ textos.ajustes.telegram.iaNubeAceptada }}</span>
+          <span v-else>{{ tq.nube.pendiente }}</span>
+          <NButton
+            v-if="!e.nubeAceptada"
+            size="small"
+            type="warning"
+            :disabled="ocupado"
+            data-testid="telegram-nube-permitir"
+            @click="permitirNube"
+          >
+            {{ tq.nube.permitir }}
+          </NButton>
+          <NButton
+            v-else
+            size="small"
+            secondary
+            :disabled="ocupado"
+            data-testid="telegram-nube-retirar"
+            @click="retirarNube"
+          >
+            {{ tq.nube.retirar }}
+          </NButton>
         </div>
 
         <p class="ayuda">{{ t.escribiendo }}</p>
+      </template>
+    </section>
+
+    <section v-if="e" class="wc-tarjeta-tema tarjeta" data-foco="telegram-voz">
+      <header class="cabeza">
+        <h2 class="titulo"><TituloSeccion :icono="MicOutline" :texto="tq.voz.titulo" /></h2>
+      </header>
+      <p class="ayuda">{{ tq.voz.ayuda }}</p>
+      <NRadioGroup
+        :value="modoVoz"
+        :disabled="ocupado"
+        name="telegram-respuesta-voz"
+        :aria-label="tq.voz.titulo"
+        data-testid="telegram-respuesta-voz"
+        @update:value="elegirModoVoz"
+      >
+        <NRadioButton value="nunca">{{ tq.voz.modos.nunca }}</NRadioButton>
+        <NRadioButton value="voz">{{ tq.voz.modos.voz }}</NRadioButton>
+        <NRadioButton value="siempre">{{ tq.voz.modos.siempre }}</NRadioButton>
+      </NRadioGroup>
+      <template v-if="modoVoz !== 'nunca'">
+        <p v-if="vozNatural" class="exacto" data-testid="telegram-voz-usada">
+          <NIcon :size="16" aria-hidden="true"><MicOutline /></NIcon>
+          <span>{{ tq.voz.usa.replace('{voz}', vozNatural) }}</span>
+        </p>
+        <div v-else class="nota" role="note" data-testid="telegram-voz-sin-natural">
+          <span>{{ tq.voz.sinNeuronal }}</span>
+          <NButton size="small" secondary @click="router.push(destinoIa('voz'))">
+            {{ tq.voz.irVoz }}
+          </NButton>
+        </div>
       </template>
     </section>
 

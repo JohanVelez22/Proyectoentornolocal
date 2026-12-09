@@ -121,11 +121,20 @@ describe('pantalla Telegram: seguridad de la interfaz', () => {
     expect(c).toMatch(/ArrowUpCircleOutline/);
     expect(c).toMatch(/--tono: var\(--texto-enlace\)/);
     expect(c).toMatch(/--tono: var\(--texto-ok\)/);
-    expect(c).toMatch(/align-self: flex-start/);
-    expect(c).toMatch(/align-self: flex-end/);
     expect(c).toContain('t.verComoChat');
-    // La burbuja muestra la hora.
+    // Q9: como en Telegram: lo propio (recibido por el bot) a la derecha; el bot, a la izquierda
+    // con el lobo; la hora y el doble check dentro de la burbuja; separadores por día.
+    expect(c).toMatch(/\.fila-chat\.recibido \{\s*justify-content: flex-end;/);
+    expect(c).toMatch(/v-if="f\.r\.sentido === 'enviado'" class="avatar"/);
+    expect(c).toMatch(/<LoboCabeza/);
     expect(c).toMatch(/class="hora"/);
+    expect(c).toMatch(/CheckmarkDoneOutline/);
+    expect(c).toMatch(/class="separador"/);
+    // Las notas de voz: forma decorativa (el audio no se guarda) y transcripción plegable.
+    expect(c).toMatch(
+      /<details v-if="f\.r\.voz !== undefined && f\.r\.texto" class="transcripcion">/,
+    );
+    expect(c).not.toMatch(/<audio/);
   });
 
   it('el texto de una burbuja toma su dirección del propio texto (árabe, hebreo)', () => {
@@ -180,7 +189,7 @@ describe('textos de la pantalla Telegram en los 16 idiomas', () => {
   const base = hojas(diccionarios['es'].telegramPantalla as unknown as Hoja);
 
   it('todos tienen las mismas claves y marcadores que el español, sin vacíos', () => {
-    expect(Object.keys(base).length).toBe(137);
+    expect(Object.keys(base).length).toBe(188);
     for (const id of IDIOMAS) {
       const t = hojas(
         (diccionarios as unknown as Record<string, { telegramPantalla: Hoja }>)[id]!
