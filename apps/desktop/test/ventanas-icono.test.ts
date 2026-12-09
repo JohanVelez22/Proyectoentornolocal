@@ -37,25 +37,41 @@ describe('Icono de las ventanas y de la bandeja', () => {
     expect(yml).toContain(`appId: ${aumid}`);
   });
 
-  it('el lobo de la bandeja va entero de un solo color por estado (verde, gris, rojo), sin punto', () => {
+  it('el instalador avisa al Explorador de que los iconos cambiaron (caché de iconos obsoleta)', () => {
+    const nsh = readFileSync(join(RECURSOS, 'installer.nsh'), 'utf8');
+    expect(nsh).toMatch(
+      /!macro customInstall\s+System::Call 'shell32::SHChangeNotify\(i 0x08000000/,
+    );
+    expect(nsh).toContain('!macroend');
+    const yml = readFileSync(join(__dirname, '..', 'electron-builder.yml'), 'utf8');
+    expect(yml).toContain('include: resources/installer.nsh');
+  });
+
+  it('el lobo de la bandeja es de línea (trazos recoloreados con huecos), un color por estado', () => {
     const tono = (estado: string): [number, number, number] => {
       const p = PNG.sync.read(readFileSync(join(RECURSOS, `bandeja-${estado}.png`)));
-      // Color medio de los píxeles opacos del centro del lobo.
+      // Color medio de los píxeles con trazo (alfa alto) y proporción de huecos transparentes
+      // dentro del lobo: si fuera una silueta rellena no habría huecos.
       let r = 0;
       let g = 0;
       let b = 0;
       let n = 0;
-      for (let y = 10; y < 24; y++)
+      let huecos = 0;
+      let dentro = 0;
+      for (let y = 8; y < 26; y++)
         for (let x = 8; x < 24; x++) {
           const i = (y * p.width + x) * 4;
-          if (p.data[i + 3]! > 240) {
+          dentro++;
+          if (p.data[i + 3]! < 40) huecos++;
+          if (p.data[i + 3]! > 160) {
             r += p.data[i]!;
             g += p.data[i + 1]!;
             b += p.data[i + 2]!;
             n++;
           }
         }
-      expect(n).toBeGreaterThan(100);
+      expect(n).toBeGreaterThan(40);
+      expect(huecos / dentro).toBeGreaterThan(0.12);
       return [r / n, g / n, b / n];
     };
     const [er, eg, eb] = tono('encendido');
