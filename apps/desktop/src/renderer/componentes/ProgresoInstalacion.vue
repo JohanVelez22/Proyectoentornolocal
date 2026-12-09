@@ -9,6 +9,11 @@
  * `clave` filtra los avances de `herramienta:progreso` (p. ej. `winget:git`); `servicio` hace lo
  * mismo con `instalacion:progreso` del catálogo (Oh My Posh…). Sin ninguno de los dos solo hay la
  * barra indeterminada con `fase`.
+ *
+ * `tipo="desinstalar"` (Q10) es la variante de las desinstalaciones y borrados largos: la barra va en
+ * rojo (error) y las fases son «Deteniendo», «Quitando archivos» y «Limpiando». Donde el núcleo no
+ * informa de avance real la barra es indeterminada y la fase la fija quien llama según el paso en
+ * que de verdad está (nunca se inventan porcentajes).
  */
 import { NProgress } from 'naive-ui';
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
@@ -18,18 +23,28 @@ import { textos } from '../i18n';
 import { formatearTamano } from '../utilidades/bd';
 
 type Fase = ProgresoHerramienta['fase'];
+export type FaseDesinstalar = 'deteniendo' | 'quitando' | 'limpiando';
 
 const props = withDefaults(
   defineProps<{
     clave?: string;
     servicio?: string;
     segundos?: number;
+    /** Instalación (azul del acento) o desinstalación/borrado (rojo). */
+    tipo?: 'instalar' | 'desinstalar';
     /** Fase que se anuncia mientras no llega ninguna del programa. */
-    fase?: Fase;
+    fase?: Fase | FaseDesinstalar;
     /** Texto a la vista (para pruebas y lectores de pantalla). */
     testid?: string;
   }>(),
-  { clave: undefined, servicio: undefined, segundos: 0, fase: 'instalando', testid: undefined },
+  {
+    clave: undefined,
+    servicio: undefined,
+    segundos: 0,
+    tipo: 'instalar',
+    fase: undefined,
+    testid: undefined,
+  },
 );
 
 const t = textos.instalaciones.progreso;
@@ -69,7 +84,22 @@ onBeforeUnmount(() => {
   for (const b of bajas) b();
 });
 
-const faseActual = computed<Fase>(() => avance.value?.fase ?? props.fase);
+const desinstalando = computed(() => props.tipo === 'desinstalar');
+const faseInstalar = computed<Fase>(
+  () => avance.value?.fase ?? (props.fase as Fase | undefined) ?? 'instalando',
+);
+const faseDesinstalar = computed<FaseDesinstalar>(() => {
+  const f = props.fase;
+  return f === 'deteniendo' || f === 'limpiando' ? f : 'quitando';
+});
+const faseActual = computed<string>(() =>
+  desinstalando.value ? faseDesinstalar.value : faseInstalar.value,
+);
+const textoFase = computed(() =>
+  desinstalando.value ? t.desinstalar.fases[faseDesinstalar.value] : t.fases[faseInstalar.value],
+);
+const etiqueta = computed(() => (desinstalando.value ? t.desinstalar.etiqueta : t.etiqueta));
+const aviso = computed(() => (desinstalando.value ? t.desinstalar.aviso : t.aviso));
 const porcentaje = computed(() => avance.value?.porcentaje ?? null);
 const bytes = computed(() => {
   const a = avance.value;
@@ -90,10 +120,11 @@ const detalle = computed(() =>
     role="status"
     aria-live="polite"
     :data-fase="faseActual"
+    :data-tipo="tipo"
     :data-testid="testid"
   >
     <div class="linea">
-      <strong class="fase">{{ t.fases[faseActual] }}</strong>
+      <strong class="fase">{{ textoFase }}</strong>
       <span v-if="detalle" class="detalle" data-testid="progreso-detalle">{{ detalle }}</span>
       <span class="tiempo">{{ t.segundos(segundos) }}</span>
     </div>
@@ -101,16 +132,17 @@ const detalle = computed(() =>
       v-if="porcentaje !== null"
       type="line"
       :percentage="porcentaje"
+      :status="desinstalando ? 'error' : 'default'"
       :show-indicator="false"
       :height="8"
       :border-radius="4"
-      :aria-label="t.etiqueta"
+      :aria-label="etiqueta"
       data-testid="progreso-barra"
     />
-    <div v-else class="indeterminada" :aria-label="t.etiqueta" data-testid="progreso-indeterminada">
+    <div v-else class="indeterminada" :aria-label="etiqueta" data-testid="progreso-indeterminada">
       <span class="tramo" />
     </div>
-    <small class="aviso">{{ t.aviso }}</small>
+    <small class="aviso">{{ aviso }}</small>
   </div>
 </template>
 
@@ -162,6 +194,13 @@ const detalle = computed(() =>
   border-radius: 4px;
   background: var(--acento);
   animation: wc-indeterminada 1.4s ease-in-out infinite;
+}
+/* Desinstalar: el carril y el tramo toman el rojo de las etiquetas de error del tema (AA en los 31). */
+[data-tipo='desinstalar'] .indeterminada {
+  background: color-mix(in srgb, var(--wc-etiqueta-error) 18%, transparent);
+}
+[data-tipo='desinstalar'] .tramo {
+  background: var(--wc-etiqueta-error);
 }
 @keyframes wc-indeterminada {
   0% {

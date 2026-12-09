@@ -45,6 +45,15 @@ export const instalacionesRu: TextosInstalaciones = {
       segundos: (s: number) => `${s} s`,
       etiqueta: 'Ход установки',
       aviso: 'Это может занять несколько минут: не закрывайте WolfCore Dev.',
+      desinstalar: {
+        fases: {
+          deteniendo: 'Остановка…',
+          quitando: 'Удаление файлов…',
+          limpiando: 'Очистка…',
+        },
+        etiqueta: 'Ход удаления',
+        aviso: 'Это может занять немного времени: не закрывайте WolfCore Dev.',
+      },
     },
     pwsh: {
       titulo: 'PowerShell 7',

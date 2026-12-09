@@ -44,6 +44,15 @@ export const instalacionesId: TextosInstalaciones = {
       segundos: (s: number) => `${s} s`,
       etiqueta: 'Kemajuan pemasangan',
       aviso: 'Bisa memakan waktu beberapa menit: jangan tutup WolfCore Dev.',
+      desinstalar: {
+        fases: {
+          deteniendo: 'Menghentikan…',
+          quitando: 'Menghapus berkas…',
+          limpiando: 'Merapikan…',
+        },
+        etiqueta: 'Kemajuan pencopotan',
+        aviso: 'Bisa memakan waktu sebentar: jangan tutup WolfCore Dev.',
+      },
     },
     pwsh: {
       titulo: 'PowerShell 7',

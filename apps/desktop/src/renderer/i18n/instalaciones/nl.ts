@@ -46,6 +46,15 @@ export const instalacionesNl: TextosInstalaciones = {
       segundos: (s: number) => `${s} s`,
       etiqueta: 'Voortgang van de installatie',
       aviso: 'Dit kan enkele minuten duren: sluit WolfCore Dev niet af.',
+      desinstalar: {
+        fases: {
+          deteniendo: 'Stoppen…',
+          quitando: 'Bestanden verwijderen…',
+          limpiando: 'Opruimen…',
+        },
+        etiqueta: 'Voortgang van de verwijdering',
+        aviso: 'Dit kan even duren: sluit WolfCore Dev niet.',
+      },
     },
     pwsh: {
       titulo: 'PowerShell 7',

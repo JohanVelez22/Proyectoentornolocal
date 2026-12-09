@@ -43,6 +43,8 @@ import type {
 } from '../../shared/api';
 import { api } from '../api';
 import { useAccion } from '../composables/useAccion';
+import { useCronometroSegun } from '../composables/useCronometro';
+import ProgresoInstalacion from '../componentes/ProgresoInstalacion.vue';
 import Agentes from './Agentes.vue';
 import ConectarAsistentes from './ConectarAsistentes.vue';
 import PestanaChat from '../componentes/PestanaChat.vue';
@@ -397,6 +399,10 @@ const marcas = computed<Record<string, MarcaCompat>>(() => {
   }
   return res;
 });
+
+/** El modelo que se está borrando ahora (Ollama no informa de avance: barra indeterminada en rojo). */
+const modeloBorrando = computed(() => modelos.value.find((m) => ocupado(`borrar-${m.nombre}`)));
+const segundosBorrarModelo = useCronometroSegun(() => modeloBorrando.value !== undefined);
 
 function confirmarBorrar(m: ModeloOllama): void {
   if (externo.value) return;
@@ -835,6 +841,14 @@ const filasConexion = computed(() => [
               </span>
             </li>
           </ul>
+          <ProgresoInstalacion
+            v-if="modeloBorrando"
+            tipo="desinstalar"
+            fase="quitando"
+            :segundos="segundosBorrarModelo"
+            class="borrado-modelo"
+            testid="borrar-modelo-progreso"
+          />
         </section>
 
         <!-- Descargar: UN explorador de modelos (tarjetas iguales, filtros, veredicto y avance). -->
@@ -1336,5 +1350,8 @@ const filasConexion = computed(() => [
   .datos {
     grid-template-columns: 1fr;
   }
+}
+.borrado-modelo {
+  margin-top: var(--wc-esp-3);
 }
 </style>

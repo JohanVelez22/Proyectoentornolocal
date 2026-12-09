@@ -42,6 +42,15 @@ export const instalacionesHi: TextosInstalaciones = {
       segundos: (s: number) => `${s} s`,
       etiqueta: 'इंस्टॉलेशन की प्रगति',
       aviso: 'इसमें कुछ मिनट लग सकते हैं: WolfCore Dev को बंद न करें।',
+      desinstalar: {
+        fases: {
+          deteniendo: 'रोका जा रहा है…',
+          quitando: 'फ़ाइलें हटाई जा रही हैं…',
+          limpiando: 'सफ़ाई हो रही है…',
+        },
+        etiqueta: 'अनइंस्टॉल की प्रगति',
+        aviso: 'इसमें थोड़ा समय लग सकता है: WolfCore Dev बंद न करें।',
+      },
     },
     pwsh: {
       titulo: 'PowerShell 7',

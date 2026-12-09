@@ -43,6 +43,15 @@ export const instalacionesTr: TextosInstalaciones = {
       segundos: (s: number) => `${s} s`,
       etiqueta: 'Kurulum ilerlemesi',
       aviso: 'Birkaç dakika sürebilir: WolfCore Dev’i kapatmayın.',
+      desinstalar: {
+        fases: {
+          deteniendo: 'Durduruluyor…',
+          quitando: 'Dosyalar kaldırılıyor…',
+          limpiando: 'Temizleniyor…',
+        },
+        etiqueta: 'Kaldırma ilerlemesi',
+        aviso: "Biraz sürebilir: WolfCore Dev'i kapatmayın.",
+      },
     },
     pwsh: {
       titulo: 'PowerShell 7',
