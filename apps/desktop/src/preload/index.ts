@@ -331,6 +331,7 @@ const api: ApiEntorno = {
     aceptarNube: (ids, confirmado) => invocar('chat.aceptarNube', ids, confirmado),
     revocarNube: (id) => invocar('chat.revocarNube', id),
     exportar: (id, etiquetas) => invocar('chat.exportar', id, etiquetas),
+    guardarCodigo: (codigo, lenguaje) => invocar('chat.guardarCodigo', codigo, lenguaje),
   },
   dictado: {
     estado: () => invocar('dictado.estado'),

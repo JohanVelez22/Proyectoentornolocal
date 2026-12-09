@@ -18,6 +18,7 @@ const CANALES = [
   'chat.aceptarNube',
   'chat.revocarNube',
   'chat.exportar',
+  'chat.guardarCodigo',
   'chat.extraerDocumento',
   'chat.olvidarDocumento',
 ];
@@ -383,6 +384,48 @@ describe('IPC del Chat (G3c)', () => {
     expect((await llamar('chat.exportar', CONV, { ...et, con: 'a\nb' })).ok).toBe(false);
     expect((await llamar('chat.exportar', '../x', et)).ok).toBe(false);
     expect(chat.exportarMarkdown).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('IPC del Chat: guardar un bloque de código (Q11)', () => {
+  it('sugiere el nombre por el lenguaje, abre «Guardar como» en el proceso principal y escribe el código', async () => {
+    const destino = path.join(carpeta, 'script.ts');
+    const { guardarArchivo, llamar } = montar(undefined, destino);
+    const r = await llamar('chat.guardarCodigo', 'const a = 1;\n', 'typescript');
+    expect(r).toEqual({ ok: true, valor: { guardado: true } });
+    expect(guardarArchivo).toHaveBeenCalledWith('codigo.ts', ['ts']);
+    expect(readFileSync(destino, 'utf8')).toBe('const a = 1;\n');
+  });
+
+  it('un lenguaje desconocido o vacío se guarda como .txt; Dockerfile sin extensión', async () => {
+    const { guardarArchivo, llamar } = montar(undefined, null);
+    expect((await llamar('chat.guardarCodigo', 'x', '')).valor).toEqual({ guardado: false });
+    expect((await llamar('chat.guardarCodigo', 'x', 'cobol2000')).ok).toBe(true);
+    expect((await llamar('chat.guardarCodigo', 'FROM node', 'dockerfile')).ok).toBe(true);
+    expect(guardarArchivo.mock.calls).toEqual([
+      ['codigo.txt', ['txt']],
+      ['codigo.txt', ['txt']],
+      ['Dockerfile', []],
+    ]);
+  });
+
+  it('rechaza código vacío, enorme o que no es texto y lenguajes con rutas o comandos, sin abrir el diálogo', async () => {
+    const { guardarArchivo, llamar } = montar(undefined, path.join(carpeta, 'x.txt'));
+    for (const [codigo, lenguaje] of [
+      ['', 'js'],
+      ['a'.repeat(1_000_001), 'js'],
+      [42, 'js'],
+      [{ toString: () => 'x' }, 'js'],
+      ['x', '../../etc'],
+      ['x', 'js; rm -rf /'],
+      ['x', 'a'.repeat(33)],
+      ['x', 7],
+    ] as [unknown, unknown][]) {
+      const r = await llamar('chat.guardarCodigo', codigo, lenguaje);
+      expect(r.ok).toBe(false);
+      expect(r.error?.codigo).toBe('chat.argumento_invalido');
+    }
+    expect(guardarArchivo).not.toHaveBeenCalled();
   });
 });
 

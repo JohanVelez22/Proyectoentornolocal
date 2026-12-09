@@ -6,6 +6,7 @@ import { editoresKo } from '../editores/ko';
 import { piezasTerminalKo } from '../piezasTerminal/ko';
 import { instalacionesKo } from '../instalaciones/ko';
 import { topologiaKo } from '../topologia/ko';
+import { q11Ko } from '../q11/ko';
 import { q5bKo } from '../q5b/ko';
 import { telegramPantallaKo } from '../telegramPantalla/ko';
 
@@ -198,6 +199,8 @@ export const koExtra: TextosParciales = {
         '이미지가 올바르지 않습니다. 5MB 이하의 PNG, JPEG 또는 WebP를 사용하십시오.',
       'chat.imagen_grande': '이미지의 픽셀이 너무 많습니다(최대 {megapixeles}메가픽셀).',
       'chat.demasiadas_imagenes': '메시지 하나에 이미지를 최대 {maximo}개까지 첨부할 수 있습니다.',
+      'chat.fuera_de_normas':
+        '이 질문은 채팅 규칙에서 벗어납니다. WolfCore Dev 도움말은 Zen-Pas에게 물어보십시오.',
       'chat.ocupado': '이 대화는 이미 응답을 기다리고 있습니다.',
       'chat.demasiadas': '진행 중인 응답이 너무 많습니다. 기다리거나 하나를 중지하십시오.',
       'chat.sin_respuesta':
@@ -6691,6 +6694,7 @@ export const koExtra: TextosParciales = {
   },
   topologia: topologiaKo,
   q5b: q5bKo,
+  q11: q11Ko,
   telegramPantalla: telegramPantallaKo,
   github: githubKo.ui,
   primerosPasos: {

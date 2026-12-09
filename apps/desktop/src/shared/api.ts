@@ -1865,6 +1865,11 @@ export interface ApiEntorno {
       id: string,
       etiquetas: Omit<EtiquetasExportacion, 'fecha'>,
     ): Promise<{ guardado: boolean }>;
+    /**
+     * Q11: abre «Guardar como» con un nombre sugerido por el lenguaje del bloque (`codigo.ts`) y
+     * escribe el código; `guardado: false` si se canceló. La ventana no elige la ruta.
+     */
+    guardarCodigo(codigo: string, lenguaje: string): Promise<{ guardado: boolean }>;
   };
   /**
    * Dictado por voz (G4): whisper.cpp local (catálogo con huella) o un proveedor con
@@ -4135,6 +4140,7 @@ export const RUTAS_IPC = [
   'chat.aceptarNube',
   'chat.revocarNube',
   'chat.exportar',
+  'chat.guardarCodigo',
   'dictado.estado',
   'dictado.guardar',
   'dictado.transcribir',

@@ -38,6 +38,9 @@ import SelectorModeloIa from './SelectorModeloIa.vue';
 import LoboCabeza from './LoboCabeza.vue';
 import MiniaturasImagen from './MiniaturasImagen.vue';
 import BotonDictado from './BotonDictado.vue';
+import ModoHablar, { type ConectorHablar } from './voz/ModoHablar.vue';
+import { useModoHablar } from '../composables/useModoHablar';
+import type { RespuestaHablar } from '../utilidades/conversacionVoz';
 import BotonLeer from './BotonLeer.vue';
 import ChipsDocumento from './chat/ChipsDocumento.vue';
 import DialogoDocumentosNube from './chat/DialogoDocumentosNube.vue';
@@ -456,6 +459,7 @@ watch(
 
 const dictado = useDictado();
 const lectura = useLectura();
+const modoHablar = useModoHablar();
 /** Lo que se lee de una respuesta (la del modelo o la fija que pone la interfaz). */
 function textoLeer(m: MensajeLobo): string {
   if (m.rol !== 'lobo') return '';
@@ -488,6 +492,8 @@ watch(
   (id, antes) => {
     const ultimo = lobo.mensajes[lobo.mensajes.length - 1];
     if (id === null || id === antes || !ultimo || !dictado.lecturaAuto) return;
+    // Con el modo «Hablar» en marcha la respuesta ya se va diciendo: no se lee dos veces.
+    if (modoHablar.estado.activo) return;
     if (!textoLeer(ultimo)) return;
     lectura.leer(`lobo-${ultimo.id}`, textoLeer(ultimo), {
       idioma: idioma.value,
@@ -632,6 +638,38 @@ async function enviar(): Promise<void> {
   await nextTick();
   entrada.value?.focus();
 }
+/**
+ * Q11, modo «Hablar»: lo dicho va como una pregunta escrita (mismo modelo, mismo permiso de la nube,
+ * mismas respuestas fijas). Si falta una decisión en pantalla (aceptar la nube, los documentos), el
+ * modo se pausa con su aviso.
+ */
+const conectorHablar: ConectorHablar = {
+  async responder(dicho, alTexto): Promise<RespuestaHablar> {
+    if (!lobo.puedeEnviar || lobo.cargando) return { tipo: 'pausa' };
+    const parar = watch(
+      () => {
+        const u = lobo.mensajes[lobo.mensajes.length - 1];
+        return u?.rol === 'lobo' && u.enCurso ? u.texto : '';
+      },
+      (v) => {
+        if (v) alTexto(v);
+      },
+    );
+    let enviada: boolean;
+    try {
+      enviada = await lobo.preguntar(dicho, idioma.value, porDefecto());
+    } finally {
+      parar();
+    }
+    if (!enviada) return { tipo: 'pausa' };
+    const u = lobo.mensajes[lobo.mensajes.length - 1];
+    if (u?.rol === 'error') return { tipo: 'error', texto: u.texto };
+    if (u?.rol !== 'lobo') return { tipo: 'error', texto: '' };
+    return { tipo: 'ok', texto: textoLeer(u) };
+  },
+  detener: () => void lobo.cancelar(),
+};
+
 async function decidirDocumentosNube(acepta: boolean, recordar: boolean): Promise<void> {
   // Confirmado: la pregunta sale y la caja queda libre; cancelado: lo escrito sigue ahí.
   if (acepta) texto.value = '';
@@ -849,6 +887,7 @@ const html = (s: string): string => renderizarRespuestaLobo(s);
           prefijo="lobo-documentos"
           @quitar="lobo.quitarDocumento"
         />
+        <div id="lobo-zona-hablar" class="zona-hablar"></div>
         <label class="oculto-visual" for="lobo-pregunta">{{ t.pregunta }}</label>
         <textarea
           id="lobo-pregunta"
@@ -881,6 +920,13 @@ const html = (s: string): string => renderizarRespuestaLobo(s);
               :tamano="32"
               :deshabilitado="lobo.cargando"
               @texto="alDictar"
+            />
+            <ModoHablar
+              origen="zenpas"
+              compacto
+              destino="#lobo-zona-hablar"
+              :conector="conectorHablar"
+              :deshabilitado="lobo.cargando && !modoHablar.estado.activo"
             />
             <input
               ref="selectorImagen"
@@ -935,6 +981,9 @@ const html = (s: string): string => renderizarRespuestaLobo(s);
 </template>
 
 <style scoped>
+.zona-hablar:empty {
+  display: none;
+}
 .lobo {
   position: fixed;
   /* Por debajo de los diálogos y avisos de la app (Naive usa 2000): nunca tapa una confirmación. */

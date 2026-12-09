@@ -1,5 +1,5 @@
 import { defineStore } from 'pinia';
-import { computed, ref, toRaw } from 'vue';
+import { computed, ref, toRaw, watch } from 'vue';
 import type { DocumentoMensaje } from '@pel/core';
 import type {
   Conversacion,
@@ -20,7 +20,8 @@ import {
   usoDelModelo,
   type SeleccionModeloIa,
 } from '../utilidades/selectorModelo';
-import { MAX_IMAGENES_CHAT } from '@pel/core';
+import { clasificarPreguntaChat, MAX_IMAGENES_CHAT } from '@pel/core';
+import type { RespuestaHablar } from '../utilidades/conversacionVoz';
 import {
   prepararImagen,
   type ImagenAdjunta,
@@ -68,6 +69,21 @@ interface EnvioPendiente {
   /** P3b: la persona confirmó que el contenido de los documentos sale hacia la nube. */
   docsNubeOk: boolean;
   regenerar: boolean;
+  /** Q11: la pregunta llegó por voz (modo «Hablar»): no toca lo que haya escrito en la caja. */
+  voz?: boolean;
+}
+
+/**
+ * Q11: una pregunta que el Chat no responde (uso de la app o información interna de WolfCore Dev).
+ * Solo en memoria: no sale hacia ningún modelo ni se guarda en el historial.
+ */
+export interface AvisoNormasChat {
+  id: string;
+  pregunta: string;
+  /** Conversación en que se hizo (null = una nueva). */
+  conversacionId: string | null;
+  /** Cuántos mensajes tenía entonces la conversación (para verlo en su sitio). */
+  despuesDe: number;
 }
 
 /**
@@ -108,6 +124,10 @@ export const useChat = defineStore('chat', () => {
   /** Proveedores cuyo aviso de la nube hay que aceptar antes de enviar. */
   const avisoNube = ref<{ id: string; nombre: string }[] | null>(null);
   let pendiente: EnvioPendiente | null = null;
+  /** Q11: preguntas fuera de las normas del Chat (aviso fijo + «Abrir Zen-Pas»). */
+  const avisosNormas = ref<AvisoNormasChat[]>([]);
+  /** La petición en curso llegó por voz: al empezar no se vacía la caja de escribir. */
+  let envioPorVoz = false;
   /** Las imágenes del último envío de cada conversación, para reintentar con ellas (nunca con las de otra). */
   const imagenesPorConversacion = new Map<string, ImagenAdjunta[]>();
   let baja: (() => void) | null = null;
@@ -212,10 +232,12 @@ export const useChat = defineStore('chat', () => {
     if (e.peticion !== peticion.value) return;
     if (e.tipo === 'inicio') {
       viva.value = { conversacionId: e.conversacionId, texto: '', via: null, respaldo: false };
-      // El núcleo ya tiene el mensaje: la caja de escribir queda libre.
-      borrador.value = '';
-      imagenes.value = [];
-      soltarDocumentos();
+      // El núcleo ya tiene el mensaje: la caja de escribir queda libre (lo dicho por voz no la toca).
+      if (!envioPorVoz) {
+        borrador.value = '';
+        imagenes.value = [];
+        soltarDocumentos();
+      }
     } else if (e.tipo === 'via') {
       const v = viva.value ?? { conversacionId: null, texto: '', via: null, respaldo: false };
       viva.value = {
@@ -241,6 +263,7 @@ export const useChat = defineStore('chat', () => {
   }
 
   function nueva(): void {
+    avisosNormas.value = avisosNormas.value.filter((a) => a.conversacionId !== null);
     actual.value = null;
     error.value = null;
     imagenes.value = [];
@@ -250,12 +273,38 @@ export const useChat = defineStore('chat', () => {
 
   // ---- Enviar ----
 
-  /** Pasa por la guardia y por el aviso de la nube y, si todo está decidido, envía. */
+  /**
+   * Q11: si la pregunta es sobre WolfCore Dev (su uso o lo interno), no se envía: queda un aviso
+   * fijo en la conversación con «Abrir Zen-Pas». Devuelve true si se paró aquí.
+   */
+  function fueraDeNormas(texto: string): boolean {
+    if (!clasificarPreguntaChat(texto).bloqueada) return false;
+    registrarAvisoNormas(texto);
+    return true;
+  }
+  function registrarAvisoNormas(texto: string): void {
+    avisosNormas.value = [
+      ...avisosNormas.value,
+      {
+        id: crypto.randomUUID(),
+        pregunta: texto.trim().slice(0, 2000),
+        conversacionId: actual.value?.id ?? null,
+        despuesDe: actual.value?.mensajes.length ?? 0,
+      },
+    ].slice(-20);
+  }
+
+  /** Pasa por la regla del Chat, la guardia y el aviso de la nube y, si todo está decidido, envía. */
   async function enviar(): Promise<void> {
     if (enCurso.value || cargando.value || leyendoDocumentos.value) return;
     const texto = borrador.value;
     const docs = documentos.value.filter((d) => d.doc !== null);
     if (texto.trim() === '' && imagenes.value.length === 0 && docs.length === 0) return;
+    error.value = null;
+    if (fueraDeNormas(texto)) {
+      borrador.value = '';
+      return;
+    }
     await seguir({
       texto,
       imagenes: [...imagenes.value],
@@ -420,6 +469,7 @@ export const useChat = defineStore('chat', () => {
           ...(recortes[i] ? { recorte: recortes[i] } : {}),
         }));
     regenerando.value = p.regenerar;
+    envioPorVoz = p.voz === true;
     const pet: PeticionChat = {
       id,
       conversacionId: actual.value?.id ?? null,
@@ -442,7 +492,13 @@ export const useChat = defineStore('chat', () => {
       // Lo recordado para la conversación nueva pasa a la que se acaba de crear.
       if (documentosNubeRecordados.delete(CONVERSACION_NUEVA)) documentosNubeRecordados.add(convId);
       recordarImagenes(convId, p);
-      if (!p.regenerar) {
+      // Los avisos de la regla hechos en la conversación nueva pasan a la recién creada.
+      if (avisosNormas.value.some((a) => a.conversacionId === null)) {
+        avisosNormas.value = avisosNormas.value.map((a) =>
+          a.conversacionId === null ? { ...a, conversacionId: convId, despuesDe: 0 } : a,
+        );
+      }
+      if (!p.regenerar && !p.voz) {
         borrador.value = '';
         imagenes.value = [];
         // Los documentos enviados salen de la lista (el núcleo ya guardó su texto para la conversación).
@@ -456,7 +512,13 @@ export const useChat = defineStore('chat', () => {
       }
     } catch (e) {
       const codigo = (e as { codigo?: string } | null)?.codigo;
-      error.value = mensajeDeError(e);
+      // La regla del Chat también la aplica el núcleo: se muestra como su aviso, no como un error.
+      if (codigo === 'chat.fuera_de_normas') {
+        registrarAvisoNormas(p.texto);
+        if (!p.voz) borrador.value = '';
+      } else {
+        error.value = mensajeDeError(e);
+      }
       // Lo que sí llegó a guardarse (la pregunta, lo recibido a medias) se muestra tal cual.
       const guardada = viva.value?.conversacionId ?? convId;
       if (guardada) {
@@ -467,6 +529,7 @@ export const useChat = defineStore('chat', () => {
       if (guardada) recordarImagenes(guardada, p);
       if (codigo === 'chat.nube_sin_aceptar') await cargarEstado();
     } finally {
+      envioPorVoz = false;
       peticion.value = null;
       viva.value = null;
       preguntaEnVuelo.value = null;
@@ -639,6 +702,48 @@ export const useChat = defineStore('chat', () => {
     }
   }
 
+  /**
+   * Q11, modo «Hablar»: envía lo dicho por voz (sin tocar lo escrito ni los adjuntos de la caja),
+   * con la misma regla, guardia de secretos y avisos que lo escrito. `alTexto` recibe la respuesta
+   * según llega. Si falta una decisión en pantalla (un aviso), queda pendiente y vuelve `pausa`.
+   */
+  async function responderVoz(
+    texto: string,
+    alTexto: (acumulado: string) => void,
+  ): Promise<RespuestaHablar> {
+    if (enCurso.value || cargando.value) return { tipo: 'pausa' };
+    error.value = null;
+    if (fueraDeNormas(texto)) return { tipo: 'aviso', texto: textos.q11.chat.fueraDeNormas };
+    const antes = avisosNormas.value.length;
+    const parar = watch(
+      () => viva.value?.texto,
+      (v) => {
+        if (v) alTexto(v);
+      },
+    );
+    try {
+      await seguir({
+        texto,
+        imagenes: [],
+        documentos: [],
+        nubeOk: false,
+        docsNubeOk: false,
+        regenerar: false,
+        voz: true,
+      });
+    } finally {
+      parar();
+    }
+    if (avisosNormas.value.length > antes) {
+      return { tipo: 'aviso', texto: textos.q11.chat.fueraDeNormas };
+    }
+    if (secretos.value || avisoNube.value || documentosNube.value) return { tipo: 'pausa' };
+    if (error.value) return { tipo: 'error', texto: error.value };
+    const ultimo = actual.value?.mensajes[actual.value.mensajes.length - 1];
+    if (ultimo?.rol !== 'asistente') return { tipo: 'error', texto: '' };
+    return { tipo: 'ok', texto: ultimo.texto };
+  }
+
   /** Zen-Pas pasa aquí una pregunta ajena al programa: queda escrita, sin enviarla. */
   function prepararPregunta(texto: string): void {
     nueva();
@@ -694,5 +799,7 @@ export const useChat = defineStore('chat', () => {
     borrarTodo,
     exportar,
     prepararPregunta,
+    avisosNormas,
+    responderVoz,
   };
 });

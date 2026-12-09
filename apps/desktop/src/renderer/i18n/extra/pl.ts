@@ -6,6 +6,7 @@ import { editoresPl } from '../editores/pl';
 import { piezasTerminalPl } from '../piezasTerminal/pl';
 import { instalacionesPl } from '../instalaciones/pl';
 import { topologiaPl } from '../topologia/pl';
+import { q11Pl } from '../q11/pl';
 import { q5bPl } from '../q5b/pl';
 import { telegramPantallaPl } from '../telegramPantalla/pl';
 
@@ -215,6 +216,8 @@ export const plExtra: TextosParciales = {
       'chat.imagen_grande': 'Obraz ma zbyt wiele pikseli: maksymalnie {megapixeles} megapikseli.',
       'chat.demasiadas_imagenes':
         'W jednej wiadomości można dołączyć maksymalnie {maximo} obrazów.',
+      'chat.fuera_de_normas':
+        'To pytanie wykracza poza zasady Czatu. Po pomoc z WolfCore Dev zwróć się do Zen-Pas.',
       'chat.ocupado': 'Ta rozmowa już czeka na odpowiedź.',
       'chat.demasiadas':
         'Zbyt wiele odpowiedzi jest w toku. Proszę poczekać lub zatrzymać jedną z nich.',
@@ -6947,6 +6950,7 @@ export const plExtra: TextosParciales = {
   },
   topologia: topologiaPl,
   q5b: q5bPl,
+  q11: q11Pl,
   telegramPantalla: telegramPantallaPl,
   github: githubPl.ui,
   primerosPasos: {

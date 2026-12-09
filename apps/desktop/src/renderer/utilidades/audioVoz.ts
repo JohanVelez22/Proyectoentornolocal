@@ -4,6 +4,7 @@
  * (`decodeAudioData`) y la grabación del micrófono se decodifica a 16 kHz para armar un WAV que
  * whisper.cpp entiende. Nada de esto toca el disco ni la red.
  */
+import { nivelRms } from './detectorVoz';
 
 /** Frecuencia que espera whisper.cpp. */
 export const FRECUENCIA_WHISPER = 16_000;
@@ -160,6 +161,92 @@ export async function grabarMicrofono(): Promise<GrabacionMicrofono> {
       } catch {
         // ya estaba parado
       }
+      soltar();
+    },
+  };
+}
+
+/**
+ * Q11, modo «Hablar»: el micrófono SOLO con audio y con la cancelación de eco, la supresión de
+ * ruido y la ganancia automática del sistema (la voz del asistente vuelve por el micrófono).
+ */
+export const RESTRICCIONES_HABLAR = {
+  audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 },
+  video: false,
+} as const satisfies MediaStreamConstraints;
+
+/**
+ * Abre el micrófono para el modo «Hablar»: graba como el dictado (WAV de 16 kHz mono al terminar)
+ * y además mide el nivel cada `intervaloMs` con un analizador de Web Audio (sin URL ni disco).
+ * `terminar` y `cancelar` sueltan SIEMPRE el micrófono y el contexto de audio; lo grabado solo
+ * vive en memoria hasta transcribirse.
+ */
+export async function abrirMicrofonoConNivel(
+  alNivel: (nivel: number) => void,
+  intervaloMs = 50,
+): Promise<GrabacionMicrofono> {
+  const flujo = await navigator.mediaDevices.getUserMedia(RESTRICCIONES_HABLAR);
+  let ctx: AudioContext | null = null;
+  let reloj: ReturnType<typeof setInterval> | null = null;
+  const soltar = (): void => {
+    if (reloj) clearInterval(reloj);
+    reloj = null;
+    void ctx?.close().catch(() => undefined);
+    ctx = null;
+    flujo.getTracks().forEach((p) => p.stop());
+  };
+  let grabador: MediaRecorder;
+  try {
+    ctx = new AudioContext();
+    const analizador = ctx.createAnalyser();
+    analizador.fftSize = 1024;
+    ctx.createMediaStreamSource(flujo).connect(analizador);
+    const muestras = new Float32Array(analizador.fftSize);
+    reloj = setInterval(() => {
+      analizador.getFloatTimeDomainData(muestras);
+      alNivel(nivelRms(muestras));
+    }, intervaloMs);
+    grabador = new MediaRecorder(flujo);
+  } catch (e) {
+    soltar();
+    throw e;
+  }
+  const trozos: Blob[] = [];
+  grabador.ondataavailable = (e) => {
+    if (e.data.size > 0) trozos.push(e.data);
+  };
+  grabador.start(250);
+  return {
+    terminar: () =>
+      new Promise<Uint8Array>((resolver, rechazar) => {
+        grabador.onstop = () => {
+          soltar();
+          void (async () => {
+            try {
+              const crudo = await new Blob(trozos).arrayBuffer();
+              trozos.length = 0;
+              const c16 = new AudioContext({ sampleRate: FRECUENCIA_WHISPER });
+              try {
+                resolver(bufferAWav(await c16.decodeAudioData(crudo)));
+              } finally {
+                void c16.close().catch(() => undefined);
+              }
+            } catch (e) {
+              rechazar(e);
+            }
+          })();
+        };
+        if (grabador.state === 'inactive') grabador.onstop(new Event('stop'));
+        else grabador.stop();
+      }),
+    cancelar: () => {
+      grabador.onstop = null;
+      try {
+        if (grabador.state !== 'inactive') grabador.stop();
+      } catch {
+        // ya estaba parado
+      }
+      trozos.length = 0;
       soltar();
     },
   };

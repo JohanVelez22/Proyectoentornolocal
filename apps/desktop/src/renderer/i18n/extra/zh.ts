@@ -6,6 +6,7 @@ import { editoresZh } from '../editores/zh';
 import { piezasTerminalZh } from '../piezasTerminal/zh';
 import { instalacionesZh } from '../instalaciones/zh';
 import { topologiaZh } from '../topologia/zh';
+import { q11Zh } from '../q11/zh';
 import { q5bZh } from '../q5b/zh';
 import { telegramPantallaZh } from '../telegramPantalla/zh';
 
@@ -176,6 +177,8 @@ export const zhExtra: TextosParciales = {
       'chat.imagen_invalida': '图片无效：请使用不超过 5 MB 的 PNG、JPEG 或 WebP。',
       'chat.imagen_grande': '图片像素过多：最多 {megapixeles} 百万像素。',
       'chat.demasiadas_imagenes': '每条消息最多可添加 {maximo} 张图片。',
+      'chat.fuera_de_normas':
+        '这个问题超出了聊天的规则范围。如需 WolfCore Dev 的帮助，请询问 Zen-Pas。',
       'chat.ocupado': '此对话正在等待回复。',
       'chat.demasiadas': '正在生成的回复过多。请稍候或停止其中一个。',
       'chat.sin_respuesta': '模型没有返回任何回复。请重试或选择其他模型。',
@@ -6279,6 +6282,7 @@ export const zhExtra: TextosParciales = {
   },
   topologia: topologiaZh,
   q5b: q5bZh,
+  q11: q11Zh,
   telegramPantalla: telegramPantallaZh,
   github: githubZh.ui,
   primerosPasos: {

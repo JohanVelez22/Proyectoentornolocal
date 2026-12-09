@@ -6,6 +6,7 @@ import { editoresTr } from '../editores/tr';
 import { piezasTerminalTr } from '../piezasTerminal/tr';
 import { instalacionesTr } from '../instalaciones/tr';
 import { topologiaTr } from '../topologia/tr';
+import { q11Tr } from '../q11/tr';
 import { q5bTr } from '../q5b/tr';
 import { telegramPantallaTr } from '../telegramPantalla/tr';
 
@@ -201,6 +202,8 @@ export const trExtra: TextosParciales = {
         'Görsel geçerli değil: en fazla 5 MB’lık PNG, JPEG veya WebP kullanın.',
       'chat.imagen_grande': 'Görselde çok fazla piksel var: en fazla {megapixeles} megapiksel.',
       'chat.demasiadas_imagenes': 'Her iletiye en fazla {maximo} görsel eklenebilir.',
+      'chat.fuera_de_normas':
+        'Bu soru Sohbet kurallarının dışında. WolfCore Dev ile ilgili yardım için Zen-Pas’a sorun.',
       'chat.ocupado': 'Bu konuşma zaten bir yanıt bekliyor.',
       'chat.demasiadas': 'Çok fazla yanıt sürüyor. Bekleyin veya birini durdurun.',
       'chat.sin_respuesta':
@@ -6799,6 +6802,7 @@ export const trExtra: TextosParciales = {
   },
   topologia: topologiaTr,
   q5b: q5bTr,
+  q11: q11Tr,
   telegramPantalla: telegramPantallaTr,
   github: githubTr.ui,
   primerosPasos: {

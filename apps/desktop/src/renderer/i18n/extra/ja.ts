@@ -6,6 +6,7 @@ import { editoresJa } from '../editores/ja';
 import { piezasTerminalJa } from '../piezasTerminal/ja';
 import { instalacionesJa } from '../instalaciones/ja';
 import { topologiaJa } from '../topologia/ja';
+import { q11Ja } from '../q11/ja';
 import { q5bJa } from '../q5b/ja';
 import { telegramPantallaJa } from '../telegramPantalla/ja';
 
@@ -204,6 +205,8 @@ export const jaExtra: TextosParciales = {
       'chat.imagen_invalida': '画像が無効です。5 MB までの PNG、JPEG、WebP を使用してください。',
       'chat.imagen_grande': '画像のピクセル数が多すぎます（最大 {megapixeles} メガピクセル）。',
       'chat.demasiadas_imagenes': '1 件のメッセージに添付できる画像は最大 {maximo} 枚です。',
+      'chat.fuera_de_normas':
+        'この質問はチャットのルールの対象外です。WolfCore Dev についてのヘルプは Zen-Pas に聞いてください。',
       'chat.ocupado': 'この会話はすでに返信を待っています。',
       'chat.demasiadas': '処理中の返信が多すぎます。待つか、いずれかを停止してください。',
       'chat.sin_respuesta':
@@ -6860,6 +6863,7 @@ export const jaExtra: TextosParciales = {
   },
   topologia: topologiaJa,
   q5b: q5bJa,
+  q11: q11Ja,
   telegramPantalla: telegramPantallaJa,
   github: githubJa.ui,
   primerosPasos: {

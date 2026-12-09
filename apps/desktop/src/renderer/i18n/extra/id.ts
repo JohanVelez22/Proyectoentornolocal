@@ -6,6 +6,7 @@ import { editoresId } from '../editores/id';
 import { piezasTerminalId } from '../piezasTerminal/id';
 import { instalacionesId } from '../instalaciones/id';
 import { topologiaId } from '../topologia/id';
+import { q11Id } from '../q11/id';
 import { q5bId } from '../q5b/id';
 import { telegramPantallaId } from '../telegramPantalla/id';
 
@@ -208,6 +209,8 @@ export const idExtra: TextosParciales = {
       'chat.imagen_grande':
         'Gambar memiliki terlalu banyak piksel: paling banyak {megapixeles} megapiksel.',
       'chat.demasiadas_imagenes': 'Maksimal {maximo} gambar per pesan.',
+      'chat.fuera_de_normas':
+        'Pertanyaan ini di luar aturan Chat. Untuk bantuan dengan WolfCore Dev, tanyakan kepada Zen-Pas.',
       'chat.ocupado': 'Percakapan ini sedang menunggu balasan.',
       'chat.demasiadas':
         'Terlalu banyak balasan sedang berjalan. Tunggu atau hentikan salah satunya.',
@@ -6831,6 +6834,7 @@ export const idExtra: TextosParciales = {
   },
   topologia: topologiaId,
   q5b: q5bId,
+  q11: q11Id,
   telegramPantalla: telegramPantallaId,
   github: githubId.ui,
   primerosPasos: {

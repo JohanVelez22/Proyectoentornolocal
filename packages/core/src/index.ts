@@ -207,6 +207,8 @@ export * from './chat/servicio';
 export * from './chat/imagenes';
 export * from './chat/limitesDocumentos';
 export * from './chat/documentos';
+export * from './chat/reglaChat';
+export * from './chat/codigo';
 export * from './voz/servicio';
 export * from './ia/transcripcionIa';
 export * from './lobo/asistente';

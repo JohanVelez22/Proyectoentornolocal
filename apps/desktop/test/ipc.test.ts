@@ -1124,6 +1124,7 @@ describe('registrarIpc', () => {
         'chat.estado',
         'chat.revisar',
         'chat.extraerDocumento',
+        'chat.guardarCodigo',
         'chat.olvidarDocumento',
         'chat.conversaciones',
         'chat.obtener',

@@ -8,6 +8,8 @@ import {
 } from '../shared/captura';
 import type { OrigenGrabacion } from '../shared/grabacion';
 import {
+  MAX_CODIGO_GUARDAR,
+  MAX_LENGUAJE_CODIGO,
   CLAVES_RAPIDAS,
   LIMITES_OCR,
   LISTA_BLANCA_MAX,
@@ -3493,6 +3495,28 @@ export function etiquetasExportarChat(v: unknown): Omit<EtiquetasExportacion, 'f
     exportadoEl: t('exportadoEl'),
     con: t('con'),
   };
+}
+
+/**
+ * Q11: «Guardar como archivo» de un bloque de código: el código es texto acotado y el lenguaje, un
+ * nombre corto (letras, números y `+#._-`) o vacío. La extensión la decide el núcleo con su lista.
+ */
+export function codigoGuardarChat(
+  codigo: unknown,
+  lenguaje: unknown,
+): { codigo: string; lenguaje: string } {
+  if (typeof codigo !== 'string' || codigo === '' || codigo.length > MAX_CODIGO_GUARDAR) {
+    throw argumentoChat('codigo');
+  }
+  if (lenguaje === undefined || lenguaje === null) return { codigo, lenguaje: '' };
+  if (
+    typeof lenguaje !== 'string' ||
+    lenguaje.length > MAX_LENGUAJE_CODIGO ||
+    !/^[A-Za-z0-9+#._-]*$/.test(lenguaje)
+  ) {
+    throw argumentoChat('lenguaje');
+  }
+  return { codigo, lenguaje };
 }
 
 /** Las acciones que borran o aceptan algo del Chat solo pasan con la confirmación del diálogo (`true`). */

@@ -6,6 +6,7 @@ import {
   MAX_SIMULTANEAS_CHAT,
   MAX_TEXTO_CHAT,
 } from '../src/chat/servicio';
+import { REGLA_SISTEMA_CHAT } from '../src/chat/reglaChat';
 import {
   ANTHROPIC,
   CLAVE_OPENAI,
@@ -49,11 +50,17 @@ describe('Chat: lo que se envía al modelo', () => {
     expect(msgs[0]!.role).toBe('system');
     expect(msgs[1]).toEqual({ role: 'user', content: '¿Qué es un closure?' });
     const s = String(msgs[0]!.content);
-    expect(s.length).toBeLessThan(900);
+    expect(s.length).toBeLessThan(1600);
     expect(s).toContain('español');
     expect(s).toMatch(/sin acceso|no tienes acceso/i);
-    for (const intruso of ['WolfCore', 'MANUAL', 'ESTADO', 'PREGUNTA', '<<<']) {
-      expect(JSON.stringify(v.cuerpo)).not.toContain(intruso);
+    // Q11: del programa solo va la regla del Chat (su nombre, una vez, para negarse a hablar de él).
+    expect(s).toContain(REGLA_SISTEMA_CHAT);
+    const sinRegla = JSON.stringify(v.cuerpo).replace(
+      JSON.stringify(REGLA_SISTEMA_CHAT).slice(1, -1),
+      '',
+    );
+    for (const intruso of ['WolfCore', 'Zen-Pas', 'MANUAL', 'ESTADO', 'PREGUNTA', '<<<']) {
+      expect(sinRegla).not.toContain(intruso);
     }
     for (const campo of ['tools', 'functions', 'tool_choice', 'tool_config']) {
       expect(v.cuerpo[campo]).toBeUndefined();
