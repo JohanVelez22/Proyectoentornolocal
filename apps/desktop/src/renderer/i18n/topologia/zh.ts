@@ -40,8 +40,8 @@ export const topologiaZh: TextosTopologia = {
   puerto: (p: number) => `端口 ${p}`,
   abrirProyecto: (dominio: string) => `打开 ${dominio} 的卡片`,
   abrirVersiones: (nombre: string) => `查看 ${nombre} 的版本`,
-  seccion: '拓扑',
-  mostrar: '查看拓扑',
+  seccion: '拓扑图',
+  mostrar: '查看拓扑图',
   ocultar: '隐藏',
   seccionAyuda: '此项目的路径：Web 服务器、运行时及其使用的服务。',
   resumen: {

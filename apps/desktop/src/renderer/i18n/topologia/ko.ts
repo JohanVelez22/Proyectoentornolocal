@@ -40,8 +40,8 @@ export const topologiaKo: TextosTopologia = {
   puerto: (p: number) => `포트 ${p}`,
   abrirProyecto: (dominio: string) => `${dominio} 카드 열기`,
   abrirVersiones: (nombre: string) => `${nombre} 버전 보기`,
-  seccion: '토폴로지',
-  mostrar: '토폴로지 보기',
+  seccion: '다이어그램',
+  mostrar: '다이어그램 보기',
   ocultar: '숨기기',
   seccionAyuda: '이 프로젝트의 경로: 웹 서버, 런타임, 사용하는 서비스.',
   resumen: {

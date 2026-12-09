@@ -11,6 +11,7 @@ import { editoresFr } from './editores/fr';
 import { piezasTerminalFr } from './piezasTerminal/fr';
 import { instalacionesFr } from './instalaciones/fr';
 import { topologiaFr } from './topologia/fr';
+import { q5bFr } from './q5b/fr';
 import { telegramPantallaFr } from './telegramPantalla/fr';
 
 const plural = (n: number, uno: string, varios: string): string =>
@@ -12681,6 +12682,7 @@ export const fr: Textos = {
     },
   },
   topologia: topologiaFr,
+  q5b: q5bFr,
   telegramPantalla: telegramPantallaFr,
   github: githubFr.ui,
 };

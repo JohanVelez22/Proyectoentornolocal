@@ -43,8 +43,8 @@ export const topologiaEs = {
   puerto: (p: number) => `puerto ${p}`,
   abrirProyecto: (dominio: string) => `Abrir la tarjeta de ${dominio}`,
   abrirVersiones: (nombre: string) => `Ver las versiones de ${nombre}`,
-  seccion: 'Topología',
-  mostrar: 'Ver topología',
+  seccion: 'Diagrama',
+  mostrar: 'Ver diagrama',
   ocultar: 'Ocultar',
   seccionAyuda: 'El camino de este proyecto: servidor web, runtime y servicios que usa.',
   resumen: {

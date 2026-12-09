@@ -6,6 +6,7 @@ import { editoresKo } from '../editores/ko';
 import { piezasTerminalKo } from '../piezasTerminal/ko';
 import { instalacionesKo } from '../instalaciones/ko';
 import { topologiaKo } from '../topologia/ko';
+import { q5bKo } from '../q5b/ko';
 import { telegramPantallaKo } from '../telegramPantalla/ko';
 
 /**
@@ -6685,6 +6686,7 @@ export const koExtra: TextosParciales = {
     },
   },
   topologia: topologiaKo,
+  q5b: q5bKo,
   telegramPantalla: telegramPantallaKo,
   github: githubKo.ui,
   primerosPasos: {

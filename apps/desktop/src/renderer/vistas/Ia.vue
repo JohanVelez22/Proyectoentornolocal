@@ -17,6 +17,8 @@ import {
   NEmpty,
   NIcon,
   NInput,
+  NRadioButton,
+  NRadioGroup,
   NSkeleton,
   NSpin,
   NTab,
@@ -31,6 +33,8 @@ import { computed, h, onMounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import type {
   CapacidadModelo,
+  EstadoLmStudioLocal,
+  ResumenEquipoExplorador,
   CompatibilidadEtiquetada,
   DetalleModelo,
   ModeloOllama,
@@ -58,13 +62,20 @@ import SeccionLmStudio from '../componentes/SeccionLmStudio.vue';
 import { nivelPesoModelo } from '../utilidades/calidad';
 import { formatearFecha, textos } from '../i18n';
 import { destinoInstalar, destinoServicio } from '../utilidades/foco';
-import { destinoIa, PESTANAS_IA, type PestanaIa } from '../rutas';
+import { destinoIa, MOTORES_LOCALES, PESTANAS_IA, type MotorLocal, type PestanaIa } from '../rutas';
 import { useIa } from '../stores/ia';
 import { useServicios } from '../stores/servicios';
 import { formatearTamano } from '../utilidades/bd';
 import { explicacionCompat, textoSugerencia } from '../utilidades/equipo';
 import EnlaceManual from '../componentes/EnlaceManual.vue';
 import ExploradorModelos from '../componentes/ExploradorModelos.vue';
+import FranjaEquipoIa from '../componentes/FranjaEquipoIa.vue';
+import {
+  guardarMotorLocal,
+  leerMotorLocal,
+  motorLocalPorDefecto,
+  type EstadoMotorLocal,
+} from '../utilidades/iaLocal';
 
 const t = textos.iaLocal;
 const tn = textos.ia;
@@ -121,6 +132,73 @@ onMounted(() => {
   void cargarBloque();
   void ia.cargarProveedores();
 });
+
+// ---- IA local: dos subpestañas, Ollama y LM Studio ----
+const tq = textos.q5b.iaLocal;
+const almacenUi = (): Storage | undefined => {
+  try {
+    return window.localStorage;
+  } catch {
+    return undefined;
+  }
+};
+const motorRecordado = ref<MotorLocal | null>(leerMotorLocal(almacenUi()));
+const equipoLocal = ref<ResumenEquipoExplorador | null>(null);
+const lmEstado = ref<EstadoLmStudioLocal | null>(null);
+
+const estadoOllama = computed<EstadoMotorLocal | null>(() => {
+  if (!instaladosListos.value && !servicio.value) return null;
+  if (encendido.value) return 'encendido';
+  return sinInstalar.value ? 'noInstalado' : 'apagado';
+});
+const estadoLmStudio = computed<EstadoMotorLocal | null>(() => {
+  const e = lmEstado.value;
+  if (!e) return null;
+  if (e.estado === 'encendido') return 'encendido';
+  return e.instalado ? 'apagado' : 'noInstalado';
+});
+const estadosMotor = computed<Record<MotorLocal, EstadoMotorLocal | null>>(() => ({
+  ollama: estadoOllama.value,
+  lmstudio: estadoLmStudio.value,
+}));
+/** La subpestaña de la ruta; sin ella, la última elegida o la que está instalada y encendida. */
+const motorActivo = computed<MotorLocal | null>(() => {
+  const m = route.params['motor'];
+  const deRuta = MOTORES_LOCALES.find((x) => x === m);
+  return (
+    deRuta ??
+    motorLocalPorDefecto(
+      { ollama: estadoOllama.value, lmstudio: estadoLmStudio.value },
+      motorRecordado.value,
+    )
+  );
+});
+function elegirMotor(m: string | number): void {
+  const motor = MOTORES_LOCALES.find((x) => x === m);
+  if (!motor) return;
+  motorRecordado.value = motor;
+  guardarMotorLocal(almacenUi(), motor);
+  void router.push({ ...destinoIa('local', motor), query: route.query });
+}
+const nombreMotor = (m: MotorLocal): string => (m === 'ollama' ? 'Ollama' : 'LM Studio');
+
+watch(
+  pestana,
+  (p) => {
+    if (p !== 'local') return;
+    if (!equipoLocal.value) {
+      void api()
+        .ia.explorarOllama()
+        .then((d) => (equipoLocal.value = d.equipo))
+        .catch(() => undefined);
+    }
+    void api()
+      .ia.lmStudioEstado()
+      .then((e) => (lmEstado.value = e))
+      .catch(() => undefined);
+  },
+  { immediate: true },
+);
 
 // ---- IA en la nube ----
 const dialogoProveedor = ref(false);
@@ -497,316 +575,362 @@ const filasConexion = computed(() => [
       <h2 class="titulo-local">{{ tn.local.titulo }}</h2>
       <p class="wc-descripcion-vista">{{ t.descripcion }} <EnlaceManual /></p>
 
-      <NSkeleton v-if="!instaladosListos && !servicio" height="120px" class="esqueleto" />
-
-      <!-- Sin instalar -->
-      <div v-else-if="sinInstalar" class="vacio">
-        <NEmpty size="large">
-          <template #icon><IlustracionVacia :icono="Sparkles" /></template>
-          <template #default>
-            <strong class="vacio-titulo">{{ t.sinInstalarTitulo }}</strong>
-            <span class="vacio-texto">{{ t.sinInstalar }}</span>
-          </template>
-          <template #extra>
-            <NButton type="primary" @click="irAServicios">{{ t.irAServicios }}</NButton>
-          </template>
-        </NEmpty>
+      <!-- Común a los dos motores: lo que da su equipo y cuál conviene. -->
+      <FranjaEquipoIa v-if="equipoLocal" :equipo="equipoLocal" />
+      <div class="cual-uso" role="note" data-testid="ia-cual-uso">
+        <strong>{{ tq.cualUso }}</strong>
+        <span>{{ tq.cualUsoOllama }}</span>
+        <span>{{ tq.cualUsoLmStudio }}</span>
       </div>
 
-      <!-- Un Ollama instalado aparte ya responde: se usa (F49) -->
-      <NAlert
-        v-else-if="externo"
-        type="info"
-        :show-icon="false"
-        class="aviso-externo"
-        data-testid="ia-ollama-externo"
+      <NRadioGroup
+        :value="motorActivo ?? undefined"
+        size="medium"
+        class="motores"
+        :aria-label="tq.motores"
+        data-testid="ia-motores"
+        @update:value="elegirMotor"
       >
-        {{ t.externo }}
-      </NAlert>
-
-      <!-- Apagado, encendiéndose o con error -->
-      <div v-else-if="!encendido" class="apagado">
-        <span class="apagado-icono"
-          ><NIcon :size="22"><Power /></NIcon
-        ></span>
-        <div class="apagado-texto">
-          <strong>
-            {{
-              servicio?.estado === 'iniciando'
-                ? t.iniciando
-                : servicio?.estado === 'error'
-                  ? t.errorTitulo
-                  : t.apagadoTitulo
-            }}
-          </strong>
-          <span v-if="servicio?.estado === 'error' && servicio.mensaje" class="apagado-mensaje">
-            {{ servicio.mensaje }}
-          </span>
-          <span v-else>{{ t.apagado }}</span>
-        </div>
-        <div class="apagado-botones">
-          <NButton
-            size="small"
-            type="primary"
-            :loading="ocupado('encender') || servicio?.estado === 'iniciando'"
-            :disabled="servicio?.estado === 'iniciando'"
-            @click="encender"
-          >
-            <template #icon
-              ><NIcon><Power /></NIcon
-            ></template>
-            {{ t.encender }}
-          </NButton>
-          <NButton size="small" secondary @click="irAServicios">{{ t.verServicios }}</NButton>
-        </div>
-      </div>
-
-      <!-- Qué cabe en su equipo -->
-      <NAlert
-        v-if="compat"
-        type="info"
-        :show-icon="false"
-        class="aviso-compat"
-        data-testid="ia-compat-sugerencia"
-      >
-        <strong>{{ textoSugerencia(compat.sugerencia, tc) }}</strong>
-        <br />
-        <small>{{ tc.aviso }}</small>
-        <ul v-if="!encendido && ia.sugeridos.length" class="sugeridos-lista">
-          <li v-for="s in ia.sugeridos" :key="s">
-            <span class="mono">{{ s }}</span>
+        <NRadioButton
+          v-for="m in MOTORES_LOCALES"
+          :key="m"
+          :value="m"
+          :data-motor="m"
+          :data-estado="estadosMotor[m] ?? 'cargando'"
+        >
+          <span class="motor-opcion">
             <span
-              v-if="marcas[s]"
-              class="marca marca-chip"
-              :class="`marca-${marcas[s]!.nivel}`"
-              :title="marcas[s]!.explicacion"
-              :data-testid="`ia-marca-${s}`"
-              >{{ marcas[s]!.etiqueta }}</span
-            >
-          </li>
-        </ul>
-      </NAlert>
-      <p v-else-if="comprobandoCompat" class="tenue" role="status">
-        {{ tc.comprobando }}
-      </p>
+              class="motor-punto"
+              :class="`motor-${estadosMotor[m] ?? 'cargando'}`"
+              role="img"
+              :aria-label="estadosMotor[m] ? tq.estados[estadosMotor[m]!] : ''"
+              :title="estadosMotor[m] ? tq.estados[estadosMotor[m]!] : ''"
+            />
+            {{ nombreMotor(m) }}
+          </span>
+        </NRadioButton>
+      </NRadioGroup>
 
-      <!-- Modelos instalados -->
-      <section
-        v-if="encendido"
-        class="bloque-ui wc-tarjeta-tema wc-tarjeta-tema--fija"
-        :aria-busy="ia.cargandoModelos"
-      >
-        <header class="cabeza">
-          <h2>{{ t.modelos }}</h2>
-          <span class="tenue">{{ ia.modelos ? t.total(ia.modelos.length) : '' }}</span>
-          <NTooltip>
-            <template #trigger>
-              <span class="espacio" tabindex="0">
-                {{ t.espacio }}:
-                <strong>{{
-                  ia.espacio === null ? textos.inicioExtra.sinDato : formatearTamano(ia.espacio)
-                }}</strong>
-              </span>
-            </template>
-            {{ t.espacioAyuda }}
-          </NTooltip>
-          <NTooltip>
-            <template #trigger>
-              <NButton
-                quaternary
-                circle
-                size="small"
-                :aria-label="t.recargar"
-                :loading="ia.cargandoModelos"
-                @click="ia.cargarModelos()"
-              >
-                <template #icon
-                  ><NIcon><Refresh /></NIcon
-                ></template>
-              </NButton>
-            </template>
-            {{ t.recargar }}
-          </NTooltip>
-        </header>
-
-        <NAlert v-if="ia.errorModelos" type="error" :title="t.errorModelos">
-          {{ ia.errorModelos }}
-        </NAlert>
-        <NSkeleton v-else-if="!ia.modelos" text :repeat="3" />
-        <EstadoVacio
-          v-else-if="!ia.modelos.length"
-          pequena
-          :icono="CloudDownload"
-          :titulo="textos.estadosVacios.iaSinModelos.titulo"
-          :texto="textos.estadosVacios.iaSinModelos.texto"
-        />
-        <ul v-else class="modelos">
-          <li v-for="m in ia.modelos" :key="m.nombre">
-            <span class="modelo-nombre"
-              ><span class="modelo-texto" :title="m.nombre">{{ m.nombre }}</span>
-              <CapacidadesModelo
-                v-if="marcas[m.nombre]"
-                class="modelo-capacidades"
-                :capacidades="marcas[m.nombre]!.capacidades"
-                :estimadas="marcas[m.nombre]!.estimadas"
-                :detalle="marcas[m.nombre]!.detalle"
-            /></span>
-            <NTooltip v-if="marcas[m.nombre]">
-              <template #trigger>
-                <InsigniaCalidad
-                  v-if="nivelPesoModelo(marcas[m.nombre]!.clave)"
-                  :nivel="nivelPesoModelo(marcas[m.nombre]!.clave)!"
-                  :texto="marcas[m.nombre]!.etiqueta"
-                  tabindex="0"
-                  :data-testid="`ia-marca-${m.nombre}`"
-                />
-                <span
-                  v-else
-                  class="marca"
-                  :class="`marca-${marcas[m.nombre]!.nivel}`"
-                  tabindex="0"
-                  :data-testid="`ia-marca-${m.nombre}`"
-                  >{{ marcas[m.nombre]!.etiqueta }}</span
-                >
-              </template>
-              {{ marcas[m.nombre]!.explicacion }}
-            </NTooltip>
-            <span v-else></span>
-            <span class="modelo-tamano">{{ formatearTamano(m.tamanoBytes) }}</span>
-            <span class="modelo-fecha tenue">{{ fecha(m.modificado) }}</span>
-            <span class="modelo-acciones">
-              <NTooltip>
-                <template #trigger>
-                  <NButton
-                    size="tiny"
-                    quaternary
-                    circle
-                    :aria-label="t.probarDe(m.nombre)"
-                    @click="elegirParaProbar(m)"
-                  >
-                    <template #icon
-                      ><NIcon><ChatbubbleEllipses /></NIcon
-                    ></template>
-                  </NButton>
-                </template>
-                {{ t.probarDe(m.nombre) }}
-              </NTooltip>
-              <!-- Un Ollama ajeno es de solo lectura: no se borra nada (F49, cierre). -->
-              <NTooltip v-if="!externo">
-                <template #trigger>
-                  <NButton
-                    size="tiny"
-                    quaternary
-                    circle
-                    :aria-label="t.borrarDe(m.nombre)"
-                    :loading="ocupado(`borrar-${m.nombre}`)"
-                    @click="confirmarBorrar(m)"
-                  >
-                    <template #icon
-                      ><NIcon><TrashOutline /></NIcon
-                    ></template>
-                  </NButton>
-                </template>
-                {{ t.borrarDe(m.nombre) }}
-              </NTooltip>
-            </span>
-          </li>
-        </ul>
-      </section>
-
-      <!-- Descargar: UN explorador de modelos (tarjetas iguales, filtros, veredicto y avance). -->
-      <!-- Solo en el Ollama propio: el ajeno lo gestiona otro programa (F49, cierre). -->
-      <section v-if="servicioEncendido" class="bloque-ui wc-tarjeta-tema wc-tarjeta-tema--fija">
-        <header class="cabeza">
-          <h2>{{ td.titulo }}</h2>
-        </header>
-        <ExploradorModelos
-          motor="ollama"
-          :puede-descargar="true"
-          :instalados="modelos.map((m) => m.nombre)"
-        />
-      </section>
-
-      <!-- Probar -->
-      <section v-if="encendido" class="bloque-ui wc-tarjeta-tema wc-tarjeta-tema--fija">
-        <header class="cabeza">
-          <h2>{{ t.prueba.titulo }}</h2>
-        </header>
-        <p v-if="ia.modelos && !ia.modelos.length" class="sin-modelos">{{ t.prueba.sinModelos }}</p>
-        <form v-else class="probar" @submit.prevent="probar">
-          <Desplegable
-            v-model:value="modeloPrueba"
-            :options="opcionesModelo"
-            :placeholder="t.prueba.elegir"
-            :aria-label="t.prueba.modelo"
-            class="probar-modelo"
-          />
-          <NInput
-            v-model:value="prompt"
-            :input-props="{ id: 'ia-prompt', 'aria-label': t.prueba.prompt }"
-            :placeholder="t.prueba.placeholder"
-            :disabled="probando"
-            :maxlength="4000"
-            class="probar-prompt"
-          />
-          <NButton type="primary" attr-type="submit" :disabled="!puedeProbar" :loading="probando">
-            <template #icon
-              ><NIcon><Send /></NIcon
-            ></template>
-            {{ t.prueba.enviar }}
-          </NButton>
-        </form>
-        <div v-if="probando || respuesta !== null" class="respuesta" aria-live="polite">
-          <span class="campo-etiqueta">{{ t.prueba.respuesta }}</span>
-          <NSpin v-if="probando" :size="14" :description="t.prueba.pensando" class="pensando" />
-          <pre v-else class="respuesta-texto">{{ respuesta }}</pre>
-        </div>
-      </section>
+      <NSkeleton v-if="motorActivo === null" height="120px" class="esqueleto" />
 
       <!-- LM Studio: proveedor local de solo lectura (127.0.0.1:1234) -->
-      <SeccionLmStudio />
+      <SeccionLmStudio
+        v-else-if="motorActivo === 'lmstudio'"
+        @estado="(e: EstadoLmStudioLocal) => (lmEstado = e)"
+      />
 
-      <!-- Conexión -->
-      <section v-if="!sinInstalar" class="bloque-ui wc-tarjeta-tema wc-tarjeta-tema--fija">
-        <header class="cabeza">
-          <h2>{{ t.conexion.titulo }}</h2>
-        </header>
-        <dl class="datos">
-          <div v-for="f in filasConexion" :key="f.clave" class="dato">
-            <dt>{{ f.etiqueta }}</dt>
-            <dd>
-              <code>{{ f.valor ?? textos.inicioExtra.sinDato }}</code>
-              <NTooltip v-if="f.valor">
-                <template #trigger>
-                  <NButton
-                    size="tiny"
-                    quaternary
-                    circle
-                    :aria-label="t.conexion.copiarDato(f.etiqueta.toLowerCase())"
-                    @click="copiar(f.valor)"
-                  >
-                    <template #icon
-                      ><NIcon><Copy /></NIcon
-                    ></template>
-                  </NButton>
-                </template>
-                {{ t.conexion.copiarDato(f.etiqueta.toLowerCase()) }}
-              </NTooltip>
-            </dd>
-          </div>
-        </dl>
-        <div class="env-cabeza">
-          <span>{{ t.conexion.env }}</span>
-          <NButton size="tiny" secondary :disabled="!bloque" @click="bloque && copiar(bloque)">
-            <template #icon
-              ><NIcon><Copy /></NIcon
-            ></template>
-            {{ t.conexion.copiarEnv }}
-          </NButton>
+      <template v-else>
+        <NSkeleton v-if="!instaladosListos && !servicio" height="120px" class="esqueleto" />
+
+        <!-- Sin instalar -->
+        <div v-else-if="sinInstalar" class="vacio">
+          <NEmpty size="large">
+            <template #icon><IlustracionVacia :icono="Sparkles" /></template>
+            <template #default>
+              <strong class="vacio-titulo">{{ t.sinInstalarTitulo }}</strong>
+              <span class="vacio-texto">{{ t.sinInstalar }}</span>
+            </template>
+            <template #extra>
+              <NButton type="primary" @click="irAServicios">{{ t.irAServicios }}</NButton>
+            </template>
+          </NEmpty>
         </div>
-        <pre class="bloque">{{ bloque ?? textos.inicioExtra.sinDato }}</pre>
-        <small class="tenue">{{ t.conexion.envAyuda }}</small>
-      </section>
+
+        <!-- Un Ollama instalado aparte ya responde: se usa (F49) -->
+        <NAlert
+          v-else-if="externo"
+          type="info"
+          :show-icon="false"
+          class="aviso-externo"
+          data-testid="ia-ollama-externo"
+        >
+          {{ t.externo }}
+        </NAlert>
+
+        <!-- Apagado, encendiéndose o con error -->
+        <div v-else-if="!encendido" class="apagado">
+          <span class="apagado-icono"
+            ><NIcon :size="22"><Power /></NIcon
+          ></span>
+          <div class="apagado-texto">
+            <strong>
+              {{
+                servicio?.estado === 'iniciando'
+                  ? t.iniciando
+                  : servicio?.estado === 'error'
+                    ? t.errorTitulo
+                    : t.apagadoTitulo
+              }}
+            </strong>
+            <span v-if="servicio?.estado === 'error' && servicio.mensaje" class="apagado-mensaje">
+              {{ servicio.mensaje }}
+            </span>
+            <span v-else>{{ t.apagado }}</span>
+          </div>
+          <div class="apagado-botones">
+            <NButton
+              size="small"
+              type="primary"
+              :loading="ocupado('encender') || servicio?.estado === 'iniciando'"
+              :disabled="servicio?.estado === 'iniciando'"
+              @click="encender"
+            >
+              <template #icon
+                ><NIcon><Power /></NIcon
+              ></template>
+              {{ t.encender }}
+            </NButton>
+            <NButton size="small" secondary @click="irAServicios">{{ t.verServicios }}</NButton>
+          </div>
+        </div>
+
+        <!-- Qué cabe en su equipo -->
+        <NAlert
+          v-if="compat"
+          type="info"
+          :show-icon="false"
+          class="aviso-compat"
+          data-testid="ia-compat-sugerencia"
+        >
+          <strong>{{ textoSugerencia(compat.sugerencia, tc) }}</strong>
+          <br />
+          <small>{{ tc.aviso }}</small>
+          <ul v-if="!encendido && ia.sugeridos.length" class="sugeridos-lista">
+            <li v-for="s in ia.sugeridos" :key="s">
+              <span class="mono">{{ s }}</span>
+              <span
+                v-if="marcas[s]"
+                class="marca marca-chip"
+                :class="`marca-${marcas[s]!.nivel}`"
+                :title="marcas[s]!.explicacion"
+                :data-testid="`ia-marca-${s}`"
+                >{{ marcas[s]!.etiqueta }}</span
+              >
+            </li>
+          </ul>
+        </NAlert>
+        <p v-else-if="comprobandoCompat" class="tenue" role="status">
+          {{ tc.comprobando }}
+        </p>
+
+        <!-- Modelos instalados -->
+        <section
+          v-if="encendido"
+          class="bloque-ui wc-tarjeta-tema wc-tarjeta-tema--fija"
+          :aria-busy="ia.cargandoModelos"
+        >
+          <header class="cabeza">
+            <h2>{{ t.modelos }}</h2>
+            <span class="tenue">{{ ia.modelos ? t.total(ia.modelos.length) : '' }}</span>
+            <NTooltip>
+              <template #trigger>
+                <span class="espacio" tabindex="0">
+                  {{ t.espacio }}:
+                  <strong>{{
+                    ia.espacio === null ? textos.inicioExtra.sinDato : formatearTamano(ia.espacio)
+                  }}</strong>
+                </span>
+              </template>
+              {{ t.espacioAyuda }}
+            </NTooltip>
+            <NTooltip>
+              <template #trigger>
+                <NButton
+                  quaternary
+                  circle
+                  size="small"
+                  :aria-label="t.recargar"
+                  :loading="ia.cargandoModelos"
+                  @click="ia.cargarModelos()"
+                >
+                  <template #icon
+                    ><NIcon><Refresh /></NIcon
+                  ></template>
+                </NButton>
+              </template>
+              {{ t.recargar }}
+            </NTooltip>
+          </header>
+
+          <NAlert v-if="ia.errorModelos" type="error" :title="t.errorModelos">
+            {{ ia.errorModelos }}
+          </NAlert>
+          <NSkeleton v-else-if="!ia.modelos" text :repeat="3" />
+          <EstadoVacio
+            v-else-if="!ia.modelos.length"
+            pequena
+            :icono="CloudDownload"
+            :titulo="textos.estadosVacios.iaSinModelos.titulo"
+            :texto="textos.estadosVacios.iaSinModelos.texto"
+          />
+          <ul v-else class="modelos">
+            <li v-for="m in ia.modelos" :key="m.nombre">
+              <span class="modelo-nombre"
+                ><span class="modelo-texto" :title="m.nombre">{{ m.nombre }}</span>
+                <CapacidadesModelo
+                  v-if="marcas[m.nombre]"
+                  class="modelo-capacidades"
+                  :capacidades="marcas[m.nombre]!.capacidades"
+                  :estimadas="marcas[m.nombre]!.estimadas"
+                  :detalle="marcas[m.nombre]!.detalle"
+              /></span>
+              <NTooltip v-if="marcas[m.nombre]">
+                <template #trigger>
+                  <InsigniaCalidad
+                    v-if="nivelPesoModelo(marcas[m.nombre]!.clave)"
+                    :nivel="nivelPesoModelo(marcas[m.nombre]!.clave)!"
+                    :texto="marcas[m.nombre]!.etiqueta"
+                    tabindex="0"
+                    :data-testid="`ia-marca-${m.nombre}`"
+                  />
+                  <span
+                    v-else
+                    class="marca"
+                    :class="`marca-${marcas[m.nombre]!.nivel}`"
+                    tabindex="0"
+                    :data-testid="`ia-marca-${m.nombre}`"
+                    >{{ marcas[m.nombre]!.etiqueta }}</span
+                  >
+                </template>
+                {{ marcas[m.nombre]!.explicacion }}
+              </NTooltip>
+              <span v-else></span>
+              <span class="modelo-tamano">{{ formatearTamano(m.tamanoBytes) }}</span>
+              <span class="modelo-fecha tenue">{{ fecha(m.modificado) }}</span>
+              <span class="modelo-acciones">
+                <NTooltip>
+                  <template #trigger>
+                    <NButton
+                      size="tiny"
+                      quaternary
+                      circle
+                      :aria-label="t.probarDe(m.nombre)"
+                      @click="elegirParaProbar(m)"
+                    >
+                      <template #icon
+                        ><NIcon><ChatbubbleEllipses /></NIcon
+                      ></template>
+                    </NButton>
+                  </template>
+                  {{ t.probarDe(m.nombre) }}
+                </NTooltip>
+                <!-- Un Ollama ajeno es de solo lectura: no se borra nada (F49, cierre). -->
+                <NTooltip v-if="!externo">
+                  <template #trigger>
+                    <NButton
+                      size="tiny"
+                      quaternary
+                      circle
+                      :aria-label="t.borrarDe(m.nombre)"
+                      :loading="ocupado(`borrar-${m.nombre}`)"
+                      @click="confirmarBorrar(m)"
+                    >
+                      <template #icon
+                        ><NIcon><TrashOutline /></NIcon
+                      ></template>
+                    </NButton>
+                  </template>
+                  {{ t.borrarDe(m.nombre) }}
+                </NTooltip>
+              </span>
+            </li>
+          </ul>
+        </section>
+
+        <!-- Descargar: UN explorador de modelos (tarjetas iguales, filtros, veredicto y avance). -->
+        <!-- Solo en el Ollama propio: el ajeno lo gestiona otro programa (F49, cierre). -->
+        <section v-if="servicioEncendido" class="bloque-ui wc-tarjeta-tema wc-tarjeta-tema--fija">
+          <header class="cabeza">
+            <h2>{{ td.titulo }}</h2>
+          </header>
+          <ExploradorModelos
+            motor="ollama"
+            :puede-descargar="true"
+            :instalados="modelos.map((m) => m.nombre)"
+            sin-equipo
+          />
+        </section>
+
+        <!-- Probar -->
+        <section v-if="encendido" class="bloque-ui wc-tarjeta-tema wc-tarjeta-tema--fija">
+          <header class="cabeza">
+            <h2>{{ t.prueba.titulo }}</h2>
+          </header>
+          <p v-if="ia.modelos && !ia.modelos.length" class="sin-modelos">
+            {{ t.prueba.sinModelos }}
+          </p>
+          <form v-else class="probar" @submit.prevent="probar">
+            <Desplegable
+              v-model:value="modeloPrueba"
+              :options="opcionesModelo"
+              :placeholder="t.prueba.elegir"
+              :aria-label="t.prueba.modelo"
+              class="probar-modelo"
+            />
+            <NInput
+              v-model:value="prompt"
+              :input-props="{ id: 'ia-prompt', 'aria-label': t.prueba.prompt }"
+              :placeholder="t.prueba.placeholder"
+              :disabled="probando"
+              :maxlength="4000"
+              class="probar-prompt"
+            />
+            <NButton type="primary" attr-type="submit" :disabled="!puedeProbar" :loading="probando">
+              <template #icon
+                ><NIcon><Send /></NIcon
+              ></template>
+              {{ t.prueba.enviar }}
+            </NButton>
+          </form>
+          <div v-if="probando || respuesta !== null" class="respuesta" aria-live="polite">
+            <span class="campo-etiqueta">{{ t.prueba.respuesta }}</span>
+            <NSpin v-if="probando" :size="14" :description="t.prueba.pensando" class="pensando" />
+            <pre v-else class="respuesta-texto">{{ respuesta }}</pre>
+          </div>
+        </section>
+
+        <!-- Conexión -->
+        <section v-if="!sinInstalar" class="bloque-ui wc-tarjeta-tema wc-tarjeta-tema--fija">
+          <header class="cabeza">
+            <h2>{{ t.conexion.titulo }}</h2>
+          </header>
+          <dl class="datos">
+            <div v-for="f in filasConexion" :key="f.clave" class="dato">
+              <dt>{{ f.etiqueta }}</dt>
+              <dd>
+                <code>{{ f.valor ?? textos.inicioExtra.sinDato }}</code>
+                <NTooltip v-if="f.valor">
+                  <template #trigger>
+                    <NButton
+                      size="tiny"
+                      quaternary
+                      circle
+                      :aria-label="t.conexion.copiarDato(f.etiqueta.toLowerCase())"
+                      @click="copiar(f.valor)"
+                    >
+                      <template #icon
+                        ><NIcon><Copy /></NIcon
+                      ></template>
+                    </NButton>
+                  </template>
+                  {{ t.conexion.copiarDato(f.etiqueta.toLowerCase()) }}
+                </NTooltip>
+              </dd>
+            </div>
+          </dl>
+          <div class="env-cabeza">
+            <span>{{ t.conexion.env }}</span>
+            <NButton size="tiny" secondary :disabled="!bloque" @click="bloque && copiar(bloque)">
+              <template #icon
+                ><NIcon><Copy /></NIcon
+              ></template>
+              {{ t.conexion.copiarEnv }}
+            </NButton>
+          </div>
+          <pre class="bloque">{{ bloque ?? textos.inicioExtra.sinDato }}</pre>
+          <small class="tenue">{{ t.conexion.envAyuda }}</small>
+        </section>
+      </template>
     </template>
   </div>
 </template>
@@ -856,6 +980,47 @@ const filasConexion = computed(() => [
 }
 .pestanas :deep(.n-tabs-tab--active) {
   box-shadow: inset 0 -2px 0 var(--acento);
+}
+.cual-uso {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--wc-esp-1) var(--wc-esp-4);
+  margin: var(--wc-esp-3) 0;
+  font-size: var(--wc-texto-sm);
+  color: var(--wc-texto-secundario);
+}
+.cual-uso strong {
+  color: var(--wc-texto-principal);
+}
+.motores {
+  margin: 0 0 var(--wc-esp-4);
+}
+.motor-opcion {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--wc-esp-2);
+}
+.motor-punto {
+  width: 9px;
+  height: 9px;
+  border-radius: var(--wc-radio-completo);
+  background: var(--wc-texto-secundario);
+  opacity: 0.55;
+}
+.motor-encendido {
+  background: #16a34a;
+  opacity: 1;
+  box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.2);
+}
+.motor-apagado {
+  background: var(--wc-texto-secundario);
+  opacity: 0.8;
+}
+.motor-noInstalado {
+  background: transparent;
+  border: 1.5px solid var(--wc-texto-secundario);
+  opacity: 0.8;
 }
 .titulo-local {
   margin: 0 0 var(--wc-esp-1);

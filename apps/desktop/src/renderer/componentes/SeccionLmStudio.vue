@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { Refresh } from '@vicons/ionicons5';
 import { NButton, NIcon, NSpin, NTag, NTooltip, useMessage } from 'naive-ui';
-import { onBeforeUnmount, onMounted, ref } from 'vue';
+import { onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import type { EstadoLmStudioLocal } from '../../shared/api';
 import { api } from '../api';
@@ -24,6 +24,8 @@ import InstalarConWinget from './InstalarConWinget.vue';
  * GGUF de Hugging Face igual al de Ollama (tarjetas, filtros, veredicto y avance); la descarga la
  * hace `lms get` sin shell. WolfCore Dev no carga ni borra modelos de LM Studio.
  */
+const emit = defineEmits<{ estado: [e: EstadoLmStudioLocal] }>();
+
 const t = textos.lmStudio;
 const tl = textos.instalaciones.lmStudio;
 const tw = textos.instalaciones.winget;
@@ -34,6 +36,10 @@ const { ejecutar, ocupado } = useAccion();
 
 const { segundos, empezar, parar } = useCronometro();
 const estado = ref<EstadoLmStudioLocal | null>(null);
+// La vista de IA › Local pinta el punto de estado de la subpestaña con lo último que se supo.
+watch(estado, (e) => {
+  if (e) emit('estado', e);
+});
 const enProveedores = ref(false);
 const confirmandoServidor = ref(false);
 
@@ -277,6 +283,7 @@ onMounted(() => void comprobar());
         motor="lmstudio"
         :puede-descargar="true"
         :instalados="(estado?.modelos ?? []).map((m) => m.modelo)"
+        sin-equipo
         @terminado="comprobar"
       />
     </section>

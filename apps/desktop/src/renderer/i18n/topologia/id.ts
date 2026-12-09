@@ -40,8 +40,8 @@ export const topologiaId: TextosTopologia = {
   puerto: (p: number) => `port ${p}`,
   abrirProyecto: (dominio: string) => `Buka kartu ${dominio}`,
   abrirVersiones: (nombre: string) => `Lihat versi ${nombre}`,
-  seccion: 'Topologi',
-  mostrar: 'Lihat topologi',
+  seccion: 'Diagram',
+  mostrar: 'Lihat diagram',
   ocultar: 'Sembunyikan',
   seccionAyuda: 'Jalur proyek ini: server web, runtime, dan layanan yang dipakai.',
   resumen: {

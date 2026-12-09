@@ -6,6 +6,7 @@ import { editoresTr } from '../editores/tr';
 import { piezasTerminalTr } from '../piezasTerminal/tr';
 import { instalacionesTr } from '../instalaciones/tr';
 import { topologiaTr } from '../topologia/tr';
+import { q5bTr } from '../q5b/tr';
 import { telegramPantallaTr } from '../telegramPantalla/tr';
 
 const plural = (n: number, tekil: string, cogul: string): string =>
@@ -6793,6 +6794,7 @@ export const trExtra: TextosParciales = {
     },
   },
   topologia: topologiaTr,
+  q5b: q5bTr,
   telegramPantalla: telegramPantallaTr,
   github: githubTr.ui,
   primerosPasos: {

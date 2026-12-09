@@ -40,8 +40,8 @@ export const topologiaHi: TextosTopologia = {
   puerto: (p: number) => `पोर्ट ${p}`,
   abrirProyecto: (dominio: string) => `${dominio} का कार्ड खोलें`,
   abrirVersiones: (nombre: string) => `${nombre} के संस्करण देखें`,
-  seccion: 'टोपोलॉजी',
-  mostrar: 'टोपोलॉजी देखें',
+  seccion: 'आरेख',
+  mostrar: 'आरेख देखें',
   ocultar: 'छिपाएँ',
   seccionAyuda: 'इस प्रोजेक्ट का रास्ता: वेब सर्वर, रनटाइम और इसकी सेवाएँ।',
   resumen: {

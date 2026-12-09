@@ -6,6 +6,7 @@ import { editoresZh } from '../editores/zh';
 import { piezasTerminalZh } from '../piezasTerminal/zh';
 import { instalacionesZh } from '../instalaciones/zh';
 import { topologiaZh } from '../topologia/zh';
+import { q5bZh } from '../q5b/zh';
 import { telegramPantallaZh } from '../telegramPantalla/zh';
 
 /**
@@ -6274,6 +6275,7 @@ export const zhExtra: TextosParciales = {
     },
   },
   topologia: topologiaZh,
+  q5b: q5bZh,
   telegramPantalla: telegramPantallaZh,
   github: githubZh.ui,
   primerosPasos: {

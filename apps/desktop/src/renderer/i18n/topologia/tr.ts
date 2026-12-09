@@ -40,8 +40,8 @@ export const topologiaTr: TextosTopologia = {
   puerto: (p: number) => `bağlantı noktası ${p}`,
   abrirProyecto: (dominio: string) => `${dominio} kartını aç`,
   abrirVersiones: (nombre: string) => `${nombre} sürümlerini gör`,
-  seccion: 'Topoloji',
-  mostrar: 'Topolojiyi gör',
+  seccion: 'Diyagram',
+  mostrar: 'Diyagramı gör',
   ocultar: 'Gizle',
   seccionAyuda: 'Bu projenin yolu: web sunucusu, çalışma ortamı ve kullandığı hizmetler.',
   resumen: {

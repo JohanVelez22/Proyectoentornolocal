@@ -6,6 +6,7 @@ import { editoresUk } from '../editores/uk';
 import { piezasTerminalUk } from '../piezasTerminal/uk';
 import { instalacionesUk } from '../instalaciones/uk';
 import { topologiaUk } from '../topologia/uk';
+import { q5bUk } from '../q5b/uk';
 import { telegramPantallaUk } from '../telegramPantalla/uk';
 
 const pr = new Intl.PluralRules('uk');
@@ -6899,6 +6900,7 @@ export const ukExtra: TextosParciales = {
     },
   },
   topologia: topologiaUk,
+  q5b: q5bUk,
   telegramPantalla: telegramPantallaUk,
   github: githubUk.ui,
   primerosPasos: {

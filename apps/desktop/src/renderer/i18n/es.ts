@@ -4,6 +4,7 @@ import { editoresEs } from './editores/es';
 import { piezasTerminalEs } from './piezasTerminal/es';
 import { instalacionesEs } from './instalaciones/es';
 import { topologiaEs } from './topologia/es';
+import { q5bEs } from './q5b/es';
 import { telegramPantallaEs } from './telegramPantalla/es';
 import { githubEs } from './github/es';
 /** Todos los textos visibles de la interfaz. Nada en español va escrito directo en los componentes. */
@@ -12382,6 +12383,7 @@ export const es = {
     },
   },
   topologia: topologiaEs,
+  q5b: q5bEs,
   telegramPantalla: telegramPantallaEs,
   github: githubEs.ui,
 };

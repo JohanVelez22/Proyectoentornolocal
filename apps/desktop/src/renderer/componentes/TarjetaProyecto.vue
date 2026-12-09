@@ -45,9 +45,9 @@ import type {
 } from '../../shared/api';
 import { avisoEditorSustituido } from '../utilidades/editores';
 import { destinoBase } from '../utilidades/foco';
-import { textoPma } from '../utilidades/phpmyadmin';
 import { api } from '../api';
 import { mensajeDeError, useAccion } from '../composables/useAccion';
+import { useAbrirBd } from '../composables/useAbrirBd';
 import { textos } from '../i18n';
 import { useHosts } from '../stores/hosts';
 import { useCopias } from '../stores/copias';
@@ -115,6 +115,7 @@ const dialog = useDialog();
 const message = useMessage();
 const notification = useNotification();
 const { ejecutar, ocupado } = useAccion();
+const abrirBd = useAbrirBd();
 const router = useRouter();
 
 // Plegada por omisión (F7): solo una tarjeta abierta, y se recuerda cuál.
@@ -421,38 +422,9 @@ const ayudaBd = computed(
 async function abrirBaseDatos(herramienta: HerramientaBd = 'adminer'): Promise<void> {
   if (ocupado('bd')) return;
   await ejecutar('bd', async () => {
-    const r = await api().adminer.proyecto(props.sitio.id);
-    baseDetectada.value = r.base?.base ?? null;
-    motorBase.value = r.base?.motor ?? null;
-    if (!r.base) {
-      message.warning(tp.tarjeta.sinBase);
-      return;
-    }
-    // Adminer solo da un motivo; phpMyAdmin además dice si falta una extensión o PHP no encaja.
-    let aviso: { titulo: string; contenido: string } | null = null;
-    if (herramienta === 'adminer') {
-      const d = await api().adminer.disponibilidad();
-      if (!d.disponible) aviso = { titulo: tp.tarjeta.adminerNoListo, contenido: d.motivo };
-    } else {
-      const d = await api().phpmyadmin.disponibilidad();
-      if (!d.disponible) {
-        aviso = { titulo: tp.tarjeta.phpMyAdminNoListo, contenido: textoPma(d) ?? d.motivo };
-      }
-    }
-    if (aviso) {
-      notification.warning({ title: aviso.titulo, content: aviso.contenido, duration: 8000 });
-      return;
-    }
-    // El proceso principal abre el navegador con un token de un solo uso: la clave no pasa por la
-    // URL, el historial ni esta ventana. Si entró como administrador (el proyecto usa root), se avisa.
-    const acceso = await api().accesoBd.abrir(props.sitio.id, herramienta);
-    if (!acceso.propio) {
-      const texto =
-        acceso.motivo === 'sin_clave'
-          ? tp.tarjeta.entroComoAdminSinClave
-          : tp.tarjeta.entroComoAdmin;
-      message.info(texto(acceso.usuario), { duration: 9000 });
-    }
+    const base = await abrirBd.abrir(props.sitio.id, herramienta);
+    baseDetectada.value = base?.base ?? null;
+    motorBase.value = base?.motor ?? null;
   });
 }
 
