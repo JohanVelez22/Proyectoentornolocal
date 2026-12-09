@@ -997,6 +997,7 @@ export const PARAMETROS_ERROR = {
   'telegram.ya_vinculado': [],
   'telegram.argumento_invalido': ['campo'],
   'telegram.archivo_grande': [],
+  'telegram.sin_chat': [],
   // P9b: PIN de las acciones remotas y correo de recuperación
   'telegram.pin_formato': [],
   'telegram.pin_incorrecto': ['restantes'],

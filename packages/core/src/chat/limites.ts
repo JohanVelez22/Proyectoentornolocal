@@ -118,6 +118,8 @@ export function medidasReducidas(
 export const MAX_SEGUNDOS_DICTADO = 120;
 /** Duración máxima de una nota de voz de Telegram que se transcribe (segundos). */
 export const MAX_SEGUNDOS_NOTA_VOZ = 300;
+/** Tope de una nota de voz o un audio de Telegram que se descarga (el de su API de bots: 20 MB). */
+export const MAX_BYTES_AUDIO_TELEGRAM = 20 * 1024 * 1024;
 /**
  * Tamaño máximo de un audio que se transcribe: el WAV de 16 kHz mono de un dictado (≈ 3,9 MB por
  * 2 min) o la nota de voz de Telegram (OGG, mucho más pequeña).
