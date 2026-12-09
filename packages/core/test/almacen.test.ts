@@ -96,6 +96,7 @@ describe('Almacen', () => {
       animacionesForzadas: false,
       efectoCristal: true,
       versionesAntiguas: false,
+      temasOcultos: [],
     });
     const archivos = await readdir(join(rutas.config(), '..'));
     expect(archivos.some((f) => f.startsWith('config.corrupto'))).toBe(false);
@@ -124,6 +125,7 @@ describe('Almacen', () => {
       animacionesForzadas: false,
       efectoCristal: true,
       versionesAntiguas: false,
+      temasOcultos: [],
     });
     await writeFile(rutas.config(), JSON.stringify({ ui: 'texto', https: { puerto: 8443 } }));
     const d = await new Almacen(rutas).leer();
