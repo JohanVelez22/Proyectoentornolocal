@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, symlinkSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, realpathSync, symlinkSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { PlataformaFalsa } from '../src/plataforma/falsa';
@@ -187,8 +187,12 @@ describe('análisis rápido de Limpiar disco', () => {
     const a = await montar({ concurrencia: { categorias: 0, carpetas: -3, entradas: 0 } });
     const b = await montar({});
     // Cada montaje vive en su propia carpeta temporal: se quita su raíz (en Windows, Linux y macOS).
+    // La raíz puede llegar con su nombre corto (Windows 8.3) o real (macOS /private/var): se quitan
+    // todas sus formas.
     const sinRaiz = (texto: string, raiz: string): string =>
-      texto.split(JSON.stringify(raiz).slice(1, -1)).join('<raiz>');
+      [realpathSync.native(raiz), realpathSync(raiz), raiz]
+        .map((r) => JSON.stringify(r).slice(1, -1))
+        .reduce((t, r) => t.split(r).join('<raiz>'), texto);
     expect(sinRaiz(JSON.stringify(resumen(await a.l.analizar())), a.raiz)).toBe(
       sinRaiz(JSON.stringify(resumen(await b.l.analizar())), b.raiz),
     );
