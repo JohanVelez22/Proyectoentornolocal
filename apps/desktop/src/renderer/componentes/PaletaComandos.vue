@@ -29,6 +29,7 @@ import { useOperacionWorkspace } from '../composables/useOperacionWorkspace';
 import { solicitudes } from '../composables/solicitudes';
 import { IDIOMAS, idioma, textos } from '../i18n';
 import { ACCESOS_NAV, SECCIONES_NAV } from '../navegacion';
+import { destinoIa, MOTORES_LOCALES } from '../rutas';
 import { IDS_TEMAS } from '@pel/core';
 import { usePreferencias, type TemaUi } from '../stores/preferencias';
 import { nombreTema } from '../utilidades/nombreTema';
@@ -102,6 +103,17 @@ const comandos = computed<Comando[]>(() => {
       titulo: textos.nav[a.id],
       claves: a.id,
       ejecutar: () => irA(a.destino),
+    });
+  }
+  // IA › Local tiene dos subpestañas (Ollama y LM Studio): la paleta lleva a cada una.
+  for (const m of MOTORES_LOCALES) {
+    r.push({
+      id: `ir-ia-local-${m}`,
+      grupo: 'navegacion',
+      icono: ICONOS_NAV.ia,
+      titulo: m === 'ollama' ? textos.q5b.iaLocal.irAOllama : textos.q5b.iaLocal.irALmStudio,
+      claves: `ia local ${m} modelos`,
+      ejecutar: () => irA(destinoIa('local', m)),
     });
   }
   // Atrás y adelante por el historial de pantallas (también Alt+←/→).

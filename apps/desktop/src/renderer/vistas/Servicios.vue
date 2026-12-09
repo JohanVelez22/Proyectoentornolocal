@@ -1,27 +1,21 @@
 <script setup lang="ts">
 import { Play, Server, Stop } from '@vicons/ionicons5';
-import { NButton, NCard, NIcon, NSkeleton, NSpace, NTab, NTabs } from 'naive-ui';
+import { NButton, NIcon, NSkeleton, NSpace, NTab, NTabs } from 'naive-ui';
 import { computed, onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import type { ServicioVersiones } from '../../shared/api';
 import { api } from '../api';
 import DialogoLimpiarVersiones from '../componentes/DialogoLimpiarVersiones.vue';
-import FilaInstalar from '../componentes/FilaInstalar.vue';
+import SeccionAgregarServicio from '../componentes/SeccionAgregarServicio.vue';
 import TarjetaHerramienta from '../componentes/TarjetaHerramienta.vue';
 import TarjetaServicio from '../componentes/TarjetaServicio.vue';
 import VersionesServicio from '../componentes/VersionesServicio.vue';
 import Php from './Php.vue';
 import { useAccion } from '../composables/useAccion';
 import { useFoco } from '../composables/useFoco';
-import { FOCO_INSTALAR_BD } from '../utilidades/foco';
 import EstadoVacio from '../componentes/EstadoVacio.vue';
 import { textos } from '../i18n';
-import {
-  useServicios,
-  type CategoriaUi,
-  type GrupoServicios,
-  type InstalableCatalogo,
-} from '../stores/servicios';
+import { useServicios, type CategoriaUi, type GrupoServicios } from '../stores/servicios';
 import { useTuneles } from '../stores/tuneles';
 import { esServicioConVersiones, useVersiones } from '../stores/versiones';
 import { avisoIniciarTodo } from '../utilidades/iniciarTodo';
@@ -62,34 +56,11 @@ function elegirServicioVersiones(s: ServicioVersiones): void {
   void router.push({ name: 'servicios.versiones', params: { servicio: s } });
 }
 
-/** Filas de "Instalar", agrupadas para que la lista larga se lea de un vistazo. */
 /** La categoría interna `herramientas` se muestra como «Complementos» (no es la pantalla Herramientas). */
 function claveGrupo(c: CategoriaUi): Exclude<CategoriaUi, 'herramientas'> | 'complementos' {
   return c === 'herramientas' ? 'complementos' : c;
 }
 
-const gruposInstalar: { titulo: string; foco?: string; servicios: InstalableCatalogo[] }[] = [
-  { titulo: textos.instalar.grupos.web, servicios: ['nginx', 'php', 'apache'] },
-  {
-    titulo: textos.instalar.grupos.bd,
-    // Bases de datos sin motor propio lleva aquí (QA final, I7).
-    foco: FOCO_INSTALAR_BD,
-    servicios: ['mysql', 'mariadb', 'postgresql', 'redis', 'mongodb', 'mongosh'],
-  },
-  {
-    titulo: textos.instalar.grupos.otros,
-    servicios: [
-      'mailpit',
-      'smtp4dev',
-      'inbucket',
-      'papercut',
-      'ollama',
-      'meilisearch',
-      'cloudflared',
-      'ngrok',
-    ],
-  },
-];
 const seccionInstalar = ref<HTMLElement | null>(null);
 const limpiando = ref(false);
 
@@ -111,6 +82,10 @@ const sinNingunServicio = computed(
 const soloExternos = computed(
   () => listo.value && servicios.nadaInstalado && servicios.externos.length > 0,
 );
+/** «¿Otra versión o cambiar la versión?»: la pestaña Versiones, con el último servicio elegido. */
+function irAVersiones(): void {
+  cambiarPestana('versiones');
+}
 function irAInstalarWeb(): void {
   void router.push({ name: 'servicios.versiones', params: { servicio: 'nginx' } });
 }
@@ -269,23 +244,7 @@ onMounted(() => {
     </template>
 
     <section ref="seccionInstalar" class="instalar">
-      <NCard size="small" class="tarjeta-instalar">
-        <template #header>
-          <div class="cabeza-instalar">
-            <span>{{ textos.instalar.titulo }}</span>
-            <small>{{ textos.instalar.descripcion }}</small>
-          </div>
-        </template>
-        <div
-          v-for="g in gruposInstalar"
-          :key="g.titulo"
-          class="bloque-instalar"
-          :data-foco="g.foco"
-        >
-          <h3 class="subtitulo">{{ g.titulo }}</h3>
-          <FilaInstalar v-for="s in g.servicios" :key="s" :servicio="s" />
-        </div>
-      </NCard>
+      <SeccionAgregarServicio @versiones="irAVersiones" />
     </section>
   </div>
 </template>
@@ -375,29 +334,5 @@ onMounted(() => {
 .instalar {
   margin-top: var(--wc-esp-6);
   scroll-margin-top: 12px;
-}
-.tarjeta-instalar {
-  border-radius: var(--wc-radio-lg);
-}
-.cabeza-instalar {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-.cabeza-instalar small {
-  font-size: var(--wc-texto-xs);
-  font-weight: 400;
-  opacity: 0.72;
-}
-.bloque-instalar + .bloque-instalar {
-  margin-top: var(--wc-esp-3);
-}
-.subtitulo {
-  margin: 0 0 2px;
-  font-size: var(--wc-texto-xs);
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  opacity: 0.72;
 }
 </style>

@@ -40,8 +40,8 @@ export const topologiaDe: TextosTopologia = {
   puerto: (p: number) => `Port ${p}`,
   abrirProyecto: (dominio: string) => `Karte von ${dominio} öffnen`,
   abrirVersiones: (nombre: string) => `Versionen von ${nombre} anzeigen`,
-  seccion: 'Topologie',
-  mostrar: 'Topologie anzeigen',
+  seccion: 'Diagramm',
+  mostrar: 'Diagramm anzeigen',
   ocultar: 'Ausblenden',
   seccionAyuda: 'Der Pfad dieses Projekts: Webserver, Laufzeit und die genutzten Dienste.',
   resumen: {

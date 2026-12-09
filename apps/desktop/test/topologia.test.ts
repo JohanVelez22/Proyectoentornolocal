@@ -5,8 +5,6 @@ import {
   derivarTopologia,
   estadoArista,
   fuenteRegistro,
-  guardarVista,
-  leerVista,
   puertoFastCgi,
   sitiosDeResaltado,
   type ServicioTopologia,
@@ -197,30 +195,6 @@ describe('piezas de la topología', () => {
     expect(fuenteRegistro('nginx')).toBe('nginx');
     expect(fuenteRegistro('php-8.4')).toBe('php:8.4');
     expect(fuenteRegistro('mysql')).toBe('servicio:mysql');
-  });
-
-  it('la vista recordada: solo «diagrama» o «tarjetas»; sin almacén o roto, tarjetas', () => {
-    const m = new Map<string, string>();
-    const almacen = {
-      getItem: (k: string) => m.get(k) ?? null,
-      setItem: (k: string, v: string) => void m.set(k, v),
-    };
-    expect(leerVista(almacen)).toBe('tarjetas');
-    guardarVista(almacen, 'diagrama');
-    expect(leerVista(almacen)).toBe('diagrama');
-    m.set('wolfcore.proyectos.vista', '<basura>');
-    expect(leerVista(almacen)).toBe('tarjetas');
-    expect(leerVista(undefined)).toBe('tarjetas');
-    const roto = {
-      getItem: () => {
-        throw new Error('x');
-      },
-      setItem: () => {
-        throw new Error('x');
-      },
-    };
-    expect(leerVista(roto)).toBe('tarjetas');
-    expect(() => guardarVista(roto, 'diagrama')).not.toThrow();
   });
 });
 

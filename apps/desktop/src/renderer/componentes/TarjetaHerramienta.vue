@@ -1,7 +1,8 @@
 <script setup lang="ts">
+import MenuDesplegable from './MenuDesplegable.vue';
 import LogoTecnologia from './LogoTecnologia.vue';
 import { CloudDownloadOutline, Open, Refresh } from '@vicons/ionicons5';
-import { NButton, NIcon, NProgress, NSkeleton, useMessage } from 'naive-ui';
+import { NButton, NIcon, NProgress, NSkeleton, NTooltip, useMessage } from 'naive-ui';
 import { computed, onMounted, ref, watch } from 'vue';
 import {
   PUERTO_ADMINER,
@@ -10,11 +11,19 @@ import {
   type DisponibilidadPhpMyAdmin,
 } from '../../shared/api';
 import { api } from '../api';
+import { useAbrirBd } from '../composables/useAbrirBd';
 import { useAccion } from '../composables/useAccion';
 import { useRouter } from 'vue-router';
 import { textos as tx } from '../i18n';
 import { useServicios } from '../stores/servicios';
+import { useSitios } from '../stores/sitios';
 import { textoPma } from '../utilidades/phpmyadmin';
+import {
+  esMotorPma,
+  hayMotorMysqlEncendido,
+  motivoPmaApagado,
+  type ProyectoConMysql,
+} from '../utilidades/phpMyAdminMenu';
 import { esNumeroVersion, textoVersionHerramienta } from '../utilidades/version';
 import EstadoPunto from './EstadoPunto.vue';
 
@@ -26,6 +35,8 @@ const servicios = useServicios();
 const router = useRouter();
 const { ejecutar, ocupado } = useAccion();
 const message = useMessage();
+const sitios = useSitios();
+const abrirBd = useAbrirBd();
 
 const cargada = ref(false);
 const versionComposer = ref<string | null>(null);
@@ -63,7 +74,7 @@ const ayuda = computed(() => {
     return instalada.value ? t.composer.ayuda : sinPhp.value ? t.composer.sinPhp : null;
   }
   const d = disponibilidad.value;
-  if (esPma.value && d) return textoPma(d as DisponibilidadPhpMyAdmin);
+  if (esPma.value && d) return textoPma(d as DisponibilidadPhpMyAdmin) ?? motivoPma.value;
   return instalada.value && d && !d.disponible ? d.motivo : null;
 });
 
@@ -129,12 +140,65 @@ function abrirAdminer(): void {
   void ejecutar('abrir', () => api().sistema.abrirUrl(urlAdminer));
 }
 
+/* ───── phpMyAdmin: se abre eligiendo uno de los proyectos con base MySQL o MariaDB ───── */
+const proyectosMysql = ref<ProyectoConMysql[] | null>(null);
+const menuPma = ref(false);
+const motorEncendido = computed(() => hayMotorMysqlEncendido(servicios.lista));
+/** Por qué el botón está apagado (null = se puede abrir); se muestra a la vista y en el tooltip. */
+const motivoPma = computed(() =>
+  esPma.value
+    ? motivoPmaApagado({
+        disponibilidad: disponibilidad.value as DisponibilidadPhpMyAdmin | null,
+        motorEncendido: motorEncendido.value,
+        proyectos: proyectosMysql.value,
+      })
+    : null,
+);
+const opcionesPma = computed(() =>
+  (proyectosMysql.value ?? []).map((p) => ({
+    key: p.id,
+    label: `${p.nombre} · ${p.base}`,
+  })),
+);
+
+async function cargarProyectosMysql(): Promise<void> {
+  const lista = sitios.lista;
+  const r = await Promise.all(
+    lista.map(async (s) => {
+      try {
+        const x = await api().adminer.proyecto(s.id);
+        return x.base && esMotorPma(x.base.motor)
+          ? { id: s.id, nombre: s.nombre || s.dominio, base: x.base.base }
+          : null;
+      } catch {
+        return null;
+      }
+    }),
+  );
+  proyectosMysql.value = r.filter((x): x is ProyectoConMysql => x !== null);
+}
+
+function elegirProyectoPma(id: string | number): void {
+  menuPma.value = false;
+  void ejecutar('abrir', async () => {
+    await abrirBd.abrir(String(id), 'phpmyadmin');
+  });
+}
+
 onMounted(() => {
   void cargar();
+  if (esPma.value) void cargarProyectosMysql();
   if (esComposer.value && servicios.instalados['php'] === undefined) {
     void ejecutar('php', () => servicios.cargarInstalados('php'));
   }
 });
+// Los proyectos con MySQL/MariaDB se vuelven a leer si cambia la lista de proyectos.
+watch(
+  () => sitios.lista.map((s) => s.id).join(','),
+  () => {
+    if (esPma.value) void cargarProyectosMysql();
+  },
+);
 // Adminer depende de que haya un PHP encendido: se vuelve a consultar cuando cambia.
 watch(
   () => servicios.encendidos,
@@ -225,8 +289,38 @@ watch(
           ></template>
           {{ tx.acciones.actualizar }}
         </NButton>
-        <!-- phpMyAdmin no tiene pantalla de inicio: se entra desde la tarjeta de cada proyecto. -->
-        <span v-else-if="esPma" class="aparte">{{ t.phpmyadmin.abrirDesdeProyecto }}</span>
+        <!-- phpMyAdmin no tiene pantalla de inicio: se elige el proyecto y entra ya autenticado. -->
+        <MenuDesplegable
+          v-else-if="esPma"
+          trigger="click"
+          alinear-fin
+          :show="menuPma && !motivoPma"
+          :options="opcionesPma"
+          @update:show="(v: boolean) => (menuPma = v && !motivoPma)"
+          @select="elegirProyectoPma"
+        >
+          <span class="envoltorio-abrir">
+            <NTooltip :disabled="!motivoPma" placement="top">
+              <template #trigger>
+                <span class="envoltorio-abrir">
+                  <NButton
+                    size="small"
+                    secondary
+                    :disabled="!!motivoPma"
+                    :loading="ocupado('abrir')"
+                    data-testid="pma-abrir"
+                  >
+                    <template #icon
+                      ><NIcon><Open /></NIcon
+                    ></template>
+                    {{ tx.q5b.pma.abrir }}
+                  </NButton>
+                </span>
+              </template>
+              {{ motivoPma }}
+            </NTooltip>
+          </span>
+        </MenuDesplegable>
         <NButton
           v-else
           size="small"
@@ -308,10 +402,8 @@ watch(
   gap: var(--wc-esp-2);
   font-size: var(--wc-texto-xs);
 }
-.aparte {
-  font-size: var(--wc-texto-xs);
-  opacity: 0.76;
-  text-align: right;
+.envoltorio-abrir {
+  display: inline-flex;
 }
 .pie {
   margin-top: auto;

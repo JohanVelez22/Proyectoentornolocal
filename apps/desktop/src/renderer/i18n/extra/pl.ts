@@ -6,6 +6,7 @@ import { editoresPl } from '../editores/pl';
 import { piezasTerminalPl } from '../piezasTerminal/pl';
 import { instalacionesPl } from '../instalaciones/pl';
 import { topologiaPl } from '../topologia/pl';
+import { q5bPl } from '../q5b/pl';
 import { telegramPantallaPl } from '../telegramPantalla/pl';
 
 const pr = new Intl.PluralRules('pl');
@@ -6941,6 +6942,7 @@ export const plExtra: TextosParciales = {
     },
   },
   topologia: topologiaPl,
+  q5b: q5bPl,
   telegramPantalla: telegramPantallaPl,
   github: githubPl.ui,
   primerosPasos: {

@@ -7,7 +7,9 @@ import { createApp, h, nextTick, type App } from 'vue';
 import { createMemoryHistory, createRouter, type Router } from 'vue-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { EstadoServicio, Sitio } from '../src/shared/api';
-import DiagramaServicios from '../src/renderer/componentes/DiagramaServicios.vue';
+import DiagramaTopologia from '../src/renderer/componentes/DiagramaTopologia.vue';
+import ResumenProyectos from '../src/renderer/componentes/ResumenProyectos.vue';
+import SeccionTopologiaSitio from '../src/renderer/componentes/SeccionTopologiaSitio.vue';
 import { diccionarios } from '../src/renderer/i18n';
 import { usePreferencias } from '../src/renderer/stores/preferencias';
 import { useServicios } from '../src/renderer/stores/servicios';
@@ -15,9 +17,12 @@ import { useSitios } from '../src/renderer/stores/sitios';
 import { useTopologia } from '../src/renderer/stores/topologia';
 
 /**
- * Vista «Diagrama» (Q2): un bloque independiente por sitio con su servidor web, su runtime y los
- * servicios de su .env; lo compartido se repite en cada sitio; los conectores solo se animan cuando
- * el destino está en marcha y el movimiento no está reducido; buscador con muchos sitios y leyenda.
+ * Q5b: la vista «Diagrama» global ya no existe. La cabecera de Proyectos (`ResumenProyectos`)
+ * conserva la banda «Requiere atención», el recuento «N de M encendidos» y el PHP por defecto; el
+ * diagrama de cada sitio (`DiagramaTopologia` / sección «Diagrama» de su tarjeta) sigue pintando un
+ * bloque con su servidor web, su runtime y los servicios de su .env; lo compartido se repite en cada
+ * sitio y los conectores solo se animan cuando el destino está en marcha y el movimiento no está
+ * reducido.
  */
 const t = diccionarios.es.topologia;
 
@@ -88,6 +93,8 @@ async function montar(
     forzadas?: boolean;
     usados?: Record<string, string[]>;
     sitios?: Sitio[];
+    /** Qué se monta: la cabecera (por omisión), los bloques de todos los sitios o la sección de uno. */
+    que?: 'resumen' | 'bloques' | 'seccion';
   } = {},
 ): Promise<{ el: HTMLElement; abiertos: string[]; router: Router }> {
   if (opciones.usados) usados = opciones.usados;
@@ -129,7 +136,11 @@ async function montar(
       h(NMessageProvider, null, () =>
         h(NNotificationProvider, null, () =>
           h(NDialogProvider, null, () =>
-            h(DiagramaServicios, { onAbrirSitio: (id: string) => abiertos.push(id) }),
+            opciones.que === 'bloques'
+              ? h(DiagramaTopologia, { onAbrirSitio: (id: string) => abiertos.push(id) })
+              : opciones.que === 'seccion'
+                ? h(SeccionTopologiaSitio, { sitio: useSitios().lista[0] as Sitio })
+                : h(ResumenProyectos),
           ),
         ),
       ),
@@ -139,10 +150,12 @@ async function montar(
   await router.push('/');
   app.mount(el);
   montados.push({ app, el });
-  await vi.waitFor(() => expect(useTopologia().cargado).toBe(true));
-  await vi.waitFor(() =>
-    expect(el.querySelector('[data-testid="diagrama-tambien"]')).not.toBeNull(),
-  );
+  if (opciones.que !== 'seccion') {
+    await vi.waitFor(() => expect(useTopologia().cargado).toBe(true));
+  }
+  if (opciones.que === 'bloques') {
+    await vi.waitFor(() => expect(el.querySelector('[data-testid="bloque-sitio"]')).not.toBeNull());
+  }
   await nextTick();
   return { el, abiertos, router };
 }
@@ -161,8 +174,8 @@ const todosOn = [
   estado('redis', 'apagado', [6379]),
 ];
 
-describe('DiagramaServicios', () => {
-  it('cabecera con el recuento y un punto por servicio; pie con las herramientas del equipo', async () => {
+describe('Cabecera de Proyectos (ResumenProyectos)', () => {
+  it('recuento «N de M encendidos» y un punto por servicio', async () => {
     const { el } = await montar(todosOn);
     expect(el.querySelector('[data-testid="diagrama-estado"]')!.textContent).toContain(
       t.resumen.algunos(3, 4),
@@ -170,15 +183,10 @@ describe('DiagramaServicios', () => {
     const puntos = [...el.querySelectorAll('[data-testid="diagrama-punto"]')];
     expect(puntos).toHaveLength(4);
     expect(puntos.every((p) => p.getAttribute('title'))).toBe(true);
-    const pie = el.querySelector('[data-testid="diagrama-tambien"]')!;
-    expect(pie.textContent).toContain('Composer');
-    expect(pie.textContent).toContain('2.8.1');
-    expect(pie.textContent).toContain('git');
-    expect(pie.textContent).not.toContain('PHP');
   });
 
   it('un bloque independiente por sitio, cada uno con SUS servicios y ninguno más', async () => {
-    const { el } = await montar(todosOn);
+    const { el } = await montar(todosOn, { que: 'bloques' });
     expect(el.querySelectorAll('[data-testid="bloque-sitio"]')).toHaveLength(3);
     // Sin el nodo central que agrupaba todo.
     expect(el.querySelector('[data-testid="diagrama-hub"]')).toBeNull();
@@ -197,7 +205,10 @@ describe('DiagramaServicios', () => {
   });
 
   it('dos sitios que comparten MySQL lo muestran cada uno, con la etiqueta «Compartido»', async () => {
-    const { el } = await montar(todosOn, { usados: { a: ['mysql'], b: ['mysql', 'redis'] } });
+    const { el } = await montar(todosOn, {
+      que: 'bloques',
+      usados: { a: ['mysql'], b: ['mysql', 'redis'] },
+    });
     expect(nodosDe(bloque(el, 'a'))).toContain('dato:mysql');
     expect(nodosDe(bloque(el, 'b'))).toContain('dato:mysql');
     for (const id of ['a', 'b']) {
@@ -228,7 +239,7 @@ describe('DiagramaServicios', () => {
   });
 
   it('solo los destinos en marcha llevan flujo animado; los apagados quedan quietos', async () => {
-    const { el } = await montar(todosOn);
+    const { el } = await montar(todosOn, { que: 'bloques' });
     const flujos = (id: string): (string | null)[] =>
       [...bloque(el, id).querySelectorAll('path.trazo-flujo')]
         .map((p) => p.getAttribute('data-flujo'))
@@ -245,29 +256,36 @@ describe('DiagramaServicios', () => {
   });
 
   it('un servicio con error pinta su línea en rojo y no la anima', async () => {
-    const { el } = await montar([
-      estado('nginx', 'encendido', [80]),
-      estado('php-8.3', 'encendido', [9830]),
-      estado('mysql', 'error', [3306]),
-      estado('redis', 'apagado', [6379]),
-    ]);
+    const { el } = await montar(
+      [
+        estado('nginx', 'encendido', [80]),
+        estado('php-8.3', 'encendido', [9830]),
+        estado('mysql', 'error', [3306]),
+        estado('redis', 'apagado', [6379]),
+      ],
+      { que: 'bloques' },
+    );
     const linea = bloque(el, 'a').querySelector('[data-arista="php:8.3>dato:mysql"]')!;
     expect(linea.classList).toContain('conector-error');
     expect(bloque(el, 'a').querySelector('path[data-flujo="dato:mysql"]')).toBeNull();
   });
 
   it('con movimiento reducido no hay animación, salvo que se fuerce en Ajustes', async () => {
-    const { el: quieto } = await montar(todosOn, { reducido: true });
+    const { el: quieto } = await montar(todosOn, { que: 'bloques', reducido: true });
     expect(quieto.querySelectorAll('path.trazo-flujo')).toHaveLength(0);
     expect(
       bloque(quieto, 'a').querySelector('[data-arista="php:8.3>dato:mysql"]')!.classList,
     ).toContain('vivo');
-    const { el: forzado } = await montar(todosOn, { reducido: true, forzadas: true });
+    const { el: forzado } = await montar(todosOn, {
+      que: 'bloques',
+      reducido: true,
+      forzadas: true,
+    });
     expect(forzado.querySelectorAll('path.trazo-flujo').length).toBeGreaterThan(0);
   });
 
   it('clic en el encabezado de un sitio abre su proyecto; todo nodo con acción es un botón con nombre', async () => {
-    const { el, abiertos } = await montar(todosOn);
+    const { el, abiertos } = await montar(todosOn, { que: 'bloques' });
     (bloque(el, 'b').querySelector('.cabeza-sitio') as HTMLElement).click();
     expect(abiertos).toEqual(['b']);
     for (const b of el.querySelectorAll<HTMLButtonElement>('button.nodo, button.cabeza-sitio')) {
@@ -296,49 +314,43 @@ describe('DiagramaServicios', () => {
   });
 
   it('clic en un servicio de un bloque lleva a su tarjeta de Servicios', async () => {
-    const { el, router } = await montar(todosOn);
+    const { el, router } = await montar(todosOn, { que: 'bloques' });
     (bloque(el, 'a').querySelector('[data-nodo="dato:mysql"]') as HTMLElement).click();
     await vi.waitFor(() => expect(router.currentRoute.value.name).toBe('servicios'));
     expect(router.currentRoute.value.query).toEqual({ foco: 'servicio:mysql' });
   });
 
-  it('la leyenda explica los trazos y que los enlaces salen del .env (solo nombres)', async () => {
-    const { el } = await montar(todosOn);
+  it('la sección «Diagrama» de un proyecto: un clic la abre y trae la leyenda de las líneas', async () => {
+    const { el } = await montar(todosOn, { que: 'seccion', sitios: [sitio('a')] });
+    const boton = el.querySelector('[data-testid="desplegar-topologia"]') as HTMLElement;
+    expect(boton.textContent).toContain(t.mostrar);
+    expect(el.textContent).toContain(t.diagrama);
+    expect(el.querySelector('[data-testid="bloque-sitio"]')).toBeNull();
+    boton.click();
+    await vi.waitFor(() =>
+      expect(el.querySelector('[data-testid="bloque-sitio"][data-sitio="a"]')).not.toBeNull(),
+    );
     const leyenda = el.querySelector('[data-testid="diagrama-leyenda"]')!;
     expect(leyenda.textContent).toContain(t.leyenda.enMarcha);
     expect(leyenda.textContent).toContain(t.leyenda.apagado);
     expect(leyenda.textContent).toContain(t.leyenda.error);
-    expect(leyenda.textContent).toContain(t.leyenda.env);
-    expect(t.leyenda.env).toContain('.env');
   });
 
-  it('con muchos sitios aparece el buscador y filtra los bloques', async () => {
-    const muchos = ['uno', 'dos', 'tres', 'cuatro', 'cinco', 'seis'].map((id) => sitio(id));
-    const { el } = await montar(todosOn, { sitios: muchos, usados: {} });
-    expect(el.querySelectorAll('[data-testid="bloque-sitio"]')).toHaveLength(6);
-    const campo = el.querySelector('[data-testid="diagrama-buscador"] input') as HTMLInputElement;
-    expect(campo).not.toBeNull();
-    campo.value = 'tre';
-    campo.dispatchEvent(new Event('input'));
-    await nextTick();
-    expect(
-      [...el.querySelectorAll('[data-testid="bloque-sitio"]')].map((b) =>
-        b.getAttribute('data-sitio'),
-      ),
-    ).toEqual(['tres']);
-    campo.value = 'zzz';
-    campo.dispatchEvent(new Event('input'));
-    await nextTick();
-    expect(el.querySelector('[data-testid="diagrama-sin-resultados"]')).not.toBeNull();
+  it('ya no hay selector Tarjetas/Diagrama ni la vista global', () => {
+    const raiz = join(__dirname, '..', 'src', 'renderer');
+    const proyectos = readFileSync(join(raiz, 'vistas', 'Proyectos.vue'), 'utf8');
+    expect(proyectos).not.toContain('selector-vista');
+    expect(proyectos).not.toContain('DiagramaServicios');
+    expect(proyectos).toContain('ResumenProyectos');
   });
 
-  it('con pocos sitios no hay buscador', async () => {
+  it('con PHP en los runtimes, la cabecera trae el selector «PHP por defecto»', async () => {
     const { el } = await montar(todosOn);
-    expect(el.querySelector('[data-testid="diagrama-buscador"]')).toBeNull();
+    expect(el.textContent).toContain(t.phpPorDefecto);
   });
 
   it('no usa v-html', () => {
-    for (const nombre of ['DiagramaServicios.vue', 'BloqueSitio.vue', 'DiagramaTopologia.vue']) {
+    for (const nombre of ['ResumenProyectos.vue', 'BloqueSitio.vue', 'DiagramaTopologia.vue']) {
       const f = readFileSync(
         join(__dirname, '..', 'src', 'renderer', 'componentes', nombre),
         'utf8',

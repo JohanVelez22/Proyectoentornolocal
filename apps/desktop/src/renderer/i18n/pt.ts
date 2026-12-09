@@ -11,6 +11,7 @@ import { editoresPt } from './editores/pt';
 import { piezasTerminalPt } from './piezasTerminal/pt';
 import { instalacionesPt } from './instalaciones/pt';
 import { topologiaPt } from './topologia/pt';
+import { q5bPt } from './q5b/pt';
 import { telegramPantallaPt } from './telegramPantalla/pt';
 
 const plural = (n: number, uno: string, varios: string): string => `${n} ${n === 1 ? uno : varios}`;
@@ -12383,6 +12384,7 @@ export const pt: Textos = {
     },
   },
   topologia: topologiaPt,
+  q5b: q5bPt,
   telegramPantalla: telegramPantallaPt,
   github: githubPt.ui,
 };

@@ -40,8 +40,8 @@ export const topologiaNl: TextosTopologia = {
   puerto: (p: number) => `poort ${p}`,
   abrirProyecto: (dominio: string) => `Kaart van ${dominio} openen`,
   abrirVersiones: (nombre: string) => `Versies van ${nombre} bekijken`,
-  seccion: 'Topologie',
-  mostrar: 'Topologie bekijken',
+  seccion: 'Diagram',
+  mostrar: 'Diagram bekijken',
   ocultar: 'Verbergen',
   seccionAyuda: 'Het pad van dit project: webserver, runtime en de gebruikte services.',
   resumen: {

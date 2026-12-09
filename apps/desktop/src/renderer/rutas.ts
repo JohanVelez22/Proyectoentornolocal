@@ -18,6 +18,10 @@ export const PESTANAS_IA = [
 ] as const;
 export type PestanaIa = (typeof PESTANAS_IA)[number];
 
+/** Motores de IA › Local, cada uno en su subpestaña (`/ia/local/ollama`, `/ia/local/lmstudio`). */
+export const MOTORES_LOCALES = ['ollama', 'lmstudio'] as const;
+export type MotorLocal = (typeof MOTORES_LOCALES)[number];
+
 /** Pestañas de la pantalla Telegram (la ruta `/telegram/:pestana?`). */
 export const PESTANAS_TELEGRAM = [
   'conexion',
@@ -50,7 +54,11 @@ export const PANTALLAS: readonly PantallaRuta[] = [
   { path: '/bases-de-datos', name: 'basesDeDatos', seccion: 'basesDeDatos' },
   { path: '/correo', name: 'correo', seccion: 'correo' },
   // IA con cuatro pestañas: Agentes, Conectar asistentes, Nube y Modelos locales (sin pestaña, la primera).
-  { path: `/ia/:pestana(${PESTANAS_IA.join('|')})?`, name: 'ia', seccion: 'ia' },
+  {
+    path: `/ia/:pestana(${PESTANAS_IA.join('|')})?/:motor(${MOTORES_LOCALES.join('|')})?`,
+    name: 'ia',
+    seccion: 'ia',
+  },
   { path: '/tuneles', name: 'tuneles', seccion: 'tuneles' },
   // Telegram (P9a): conexión, conversación, modelo y eventos del bot; sin pestaña, la primera.
   {
@@ -77,8 +85,13 @@ function conservando(
 }
 
 /** Destino de la pantalla IA, con su pestaña. */
-export const destinoIa = (pestana?: PestanaIa): { name: 'ia'; params?: { pestana: PestanaIa } } =>
-  pestana ? { name: 'ia', params: { pestana } } : { name: 'ia' };
+export function destinoIa(
+  pestana?: PestanaIa,
+  motor?: MotorLocal,
+): { name: 'ia'; params?: { pestana: PestanaIa; motor?: MotorLocal } } {
+  if (!pestana) return { name: 'ia' };
+  return { name: 'ia', params: motor && pestana === 'local' ? { pestana, motor } : { pestana } };
+}
 
 /** Rutas que ya no existen como pantalla: los enlaces viejos siguen funcionando. */
 export const REDIRECCIONES: RouteRecordRaw[] = [
@@ -90,6 +103,9 @@ export const REDIRECCIONES: RouteRecordRaw[] = [
   { path: '/agentes', redirect: conservando(destinoIa('agentes')) },
   // La pantalla se llamaba "IA local".
   { path: '/ia-local', redirect: conservando(destinoIa('local')) },
+  // La vista «Diagrama» global de Proyectos se quitó: cada proyecto tiene su diagrama en su tarjeta.
+  { path: '/diagrama', redirect: conservando({ path: '/proyectos' }) },
+  { path: '/proyectos/diagrama', redirect: conservando({ path: '/proyectos' }) },
 ];
 
 /** Cualquier otra ruta lleva a Inicio. */

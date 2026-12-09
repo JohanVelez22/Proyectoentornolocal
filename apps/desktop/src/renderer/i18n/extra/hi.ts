@@ -6,6 +6,7 @@ import { editoresHi } from '../editores/hi';
 import { piezasTerminalHi } from '../piezasTerminal/hi';
 import { instalacionesHi } from '../instalaciones/hi';
 import { topologiaHi } from '../topologia/hi';
+import { q5bHi } from '../q5b/hi';
 import { telegramPantallaHi } from '../telegramPantalla/hi';
 
 const plural = (n: number, ek: string, anek: string): string => `${n} ${n === 1 ? ek : anek}`;
@@ -6552,6 +6553,7 @@ export const hiExtra: TextosParciales = {
     },
   },
   topologia: topologiaHi,
+  q5b: q5bHi,
   telegramPantalla: telegramPantallaHi,
   github: githubHi.ui,
   primerosPasos: {

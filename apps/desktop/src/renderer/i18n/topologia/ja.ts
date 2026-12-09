@@ -40,8 +40,8 @@ export const topologiaJa: TextosTopologia = {
   puerto: (p: number) => `ポート ${p}`,
   abrirProyecto: (dominio: string) => `${dominio} のカードを開く`,
   abrirVersiones: (nombre: string) => `${nombre} のバージョンを表示`,
-  seccion: 'トポロジー',
-  mostrar: 'トポロジーを表示',
+  seccion: 'ダイアグラム',
+  mostrar: 'ダイアグラムを表示',
   ocultar: '非表示',
   seccionAyuda: 'このプロジェクトの経路：Web サーバー、ランタイム、使用するサービス。',
   resumen: {

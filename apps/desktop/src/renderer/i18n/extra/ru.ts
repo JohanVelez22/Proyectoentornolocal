@@ -6,6 +6,7 @@ import { editoresRu } from '../editores/ru';
 import { piezasTerminalRu } from '../piezasTerminal/ru';
 import { instalacionesRu } from '../instalaciones/ru';
 import { topologiaRu } from '../topologia/ru';
+import { q5bRu } from '../q5b/ru';
 import { telegramPantallaRu } from '../telegramPantalla/ru';
 
 const pr = new Intl.PluralRules('ru');
@@ -6896,6 +6897,7 @@ export const ruExtra: TextosParciales = {
     },
   },
   topologia: topologiaRu,
+  q5b: q5bRu,
   telegramPantalla: telegramPantallaRu,
   github: githubRu.ui,
   primerosPasos: {

@@ -47,7 +47,7 @@ describe('QA final del cierre', () => {
     const bd = fuente('vistas', 'BasesDeDatos.vue');
     expect(bd).toContain("rutaConFoco('servicios', FOCO_INSTALAR_BD)");
     expect(bd).toContain(':texto="textoSinMotor"');
-    expect(fuente('vistas', 'Servicios.vue')).toContain(':data-foco="g.foco"');
+    expect(fuente('componentes', 'SeccionAgregarServicio.vue')).toContain(':data-foco="g.foco"');
     for (const [id, d] of Object.entries(diccionarios)) {
       const f = (
         d as unknown as {

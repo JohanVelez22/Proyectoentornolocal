@@ -202,7 +202,7 @@ describe('Combos y sugerencias', () => {
     expect(v).toContain('<ExploradorModelos');
     expect(v).not.toContain('ia-sugerencias');
     expect(v).not.toContain('ia-coincidencias');
-    expect(v).toContain('<SeccionLmStudio />');
+    expect(v).toContain('<SeccionLmStudio');
     expect(t).toContain('ts.datos(');
     expect(t).toContain('textos.capacidadesModelo.nombres[c]');
     expect(t).toMatch(/v-else-if="instalado"[\s\S]*?ts\.instalado/);

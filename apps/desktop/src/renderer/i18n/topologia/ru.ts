@@ -40,8 +40,8 @@ export const topologiaRu: TextosTopologia = {
   puerto: (p: number) => `порт ${p}`,
   abrirProyecto: (dominio: string) => `Открыть карточку ${dominio}`,
   abrirVersiones: (nombre: string) => `Показать версии ${nombre}`,
-  seccion: 'Топология',
-  mostrar: 'Показать топологию',
+  seccion: 'Схема',
+  mostrar: 'Показать схему',
   ocultar: 'Скрыть',
   seccionAyuda: 'Путь этого проекта: веб-сервер, среда выполнения и используемые сервисы.',
   resumen: {

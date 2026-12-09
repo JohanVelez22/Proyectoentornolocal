@@ -2,7 +2,7 @@
 
 ## Para qué sirve
 
-La pantalla **Proyectos** centraliza todos sus sitios locales `.test`: crear proyectos desde cero, importar o clonar repositorios, vincular instalaciones de Laragon, XAMPP, Herd, FlyEnv, WampServer, ServBay o EnvKit, ver sus proyectos como un diagrama de servicios, guardar plantillas reutilizables, configurar HTTPS, Xdebug, reglas de Nginx y acceso FTP.
+La pantalla **Proyectos** centraliza todos sus sitios locales `.test`: crear proyectos desde cero, importar o clonar repositorios, vincular instalaciones de Laragon, XAMPP, Herd, FlyEnv, WampServer, ServBay o EnvKit, ver el diagrama de servicios de cada proyecto, guardar plantillas reutilizables, configurar HTTPS, Xdebug, reglas de Nginx y acceso FTP.
 
 ## Paso a paso
 
@@ -124,18 +124,15 @@ Cada tarjeta en **Proyectos** ofrece acciones rápidas y paneles desplegables:
 
 [CAPTURA: Tarjeta de un proyecto en Proyectos mostrando enlaces HTTPS, botones de Editor/Terminal/Base, interruptores de Túnel/Red local y menú de acciones]
 
-### 7. Vista «Diagrama»: la topología de servicios
+### 7. Diagrama de cada proyecto y resumen de la cabecera
 
-Arriba de la lista, el selector **Tarjetas / Diagrama** cambia cómo se ven los proyectos (la elección se recuerda; la vista de tarjetas sigue igual).
+Ya no hay un selector **Tarjetas / Diagrama**: el diagrama vive en la tarjeta de cada proyecto, en la sección **Diagrama** (un clic en **Ver diagrama** la abre). Los enlaces viejos a la vista Diagrama llevan a Proyectos.
 
-- **Diagrama** dibuja en columnas el camino de cada sitio: **Sitios** (agrupados por tipo, con su logo y cuántos hay; el candado indica HTTPS) → **Servidor web** (Nginx con los puertos 80/443 y, si un proyecto lo usa, Apache) → **Runtimes** (PHP por versión con su puerto FastCGI, Node.js, Python…) → **Bases de datos y servicios** (MySQL, MariaDB, PostgreSQL, Redis, el captador de correo…), con su estado y su puerto.
+- **Diagrama** (en la tarjeta) dibuja el camino de ese sitio: **Sitio** → **Servidor web** (Nginx con los puertos 80/443 o Apache) → **Runtime** (PHP con su puerto FastCGI, Node.js, Python…) → **Bases de datos y servicios** (MySQL, MariaDB, PostgreSQL, Redis, el captador de correo…), con su estado y su puerto.
 - Lo que usa cada proyecto sale de su `.env` (o de su archivo de ejemplo si no tiene): WolfCore Dev solo lo lee y nunca muestra sus valores.
-- Un conector en **rojo** llega a algo con error; en **ámbar** (discontinuo), a algo apagado o sin instalar.
-- Al pasar el ratón (o el foco del teclado) por un sitio se resalta su camino completo; por un servicio, todos los sitios que lo usan.
-- Clic en un sitio abre su tarjeta; en un servicio, su tarjeta de **Servicios**; en Node.js, Python y similares, sus versiones.
-- La banda **Requiere atención** nombra lo que tiene error o un puerto ocupado por otro programa, con **Abrir registro** y **Abrir …**; los demás problemas del equipo se cuentan con un enlace a **Inicio**.
-- Encima de los runtimes está **PHP por defecto** (el mismo ajuste que **Ajustes → Herramientas**): la versión de `php` y `composer` de la terminal y los atajos.
-- En el detalle de cada tarjeta, **Topología → Ver topología** muestra solo el camino de ese proyecto.
+- Un conector en **rojo** llega a algo con error; en **ámbar** (discontinuo), a algo apagado o sin instalar. Debajo del diagrama hay una leyenda corta.
+- Al pasar el ratón (o el foco del teclado) por un servicio se resalta su camino; un clic lleva a su tarjeta de **Servicios**.
+- Bajo la descripción de Proyectos, la cabecera resume todo el equipo: la banda **Requiere atención** (con **Abrir registro** y **Abrir …**; los demás problemas se cuentan con un enlace a **Inicio**), el recuento «N de M encendidos» con un punto por servicio y **PHP por defecto** (el mismo ajuste que **Ajustes → Herramientas**).
 
 ### 8. Windows Sandbox del proyecto
 

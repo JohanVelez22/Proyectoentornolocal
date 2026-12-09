@@ -15,7 +15,11 @@ import { useRouter } from 'vue-router';
 import { esServicioConVersiones, origenCatalogo, useVersiones } from '../stores/versiones';
 import { destinoVersion, focoInstalar } from '../utilidades/foco';
 
-const props = defineProps<{ servicio: InstalableCatalogo }>();
+const props = defineProps<{
+  servicio: InstalableCatalogo;
+  /** En «Agregar un servicio»: para qué sirve, en lugar de las versiones ya instaladas. */
+  paraQue?: string;
+}>();
 
 const t = tx.instalar;
 const textos = computed(() => t.servicios[props.servicio]);
@@ -127,9 +131,12 @@ onMounted(() => {
 <template>
   <div class="fila" :data-foco="focoInstalar(servicio)">
     <div class="info">
-      <strong class="nombre"><LogoTecnologia :id="servicio" />{{ textos.nombre }}</strong>
-      <span class="detalle">{{ textos.detalle }}</span>
-      <div class="instalados">
+      <strong class="nombre" :title="paraQue ? textos.detalle : undefined"
+        ><LogoTecnologia :id="servicio" />{{ textos.nombre }}</strong
+      >
+      <span v-if="!paraQue" class="detalle">{{ textos.detalle }}</span>
+      <span v-if="paraQue" class="para-que" data-testid="fila-para-que">{{ paraQue }}</span>
+      <div v-else class="instalados">
         <template v-if="instalados.length">
           <NTag
             v-for="v in instalados"
@@ -232,6 +239,10 @@ onMounted(() => {
 .detalle {
   font-size: 12px;
   opacity: 0.72;
+}
+.para-que {
+  margin-top: 2px;
+  font-size: var(--wc-texto-sm);
 }
 .instalados {
   display: flex;

@@ -481,26 +481,3 @@ export function fuenteRegistro(servicioId: string): string {
   const php = /^php-(\d+\.\d+)$/.exec(servicioId);
   return php ? `php:${php[1]}` : `servicio:${servicioId}`;
 }
-
-/** Vista de Proyectos recordada (solo `tarjetas` o `diagrama`; sin almacén, tarjetas). */
-export type VistaProyectos = 'tarjetas' | 'diagrama';
-export const CLAVE_VISTA = 'wolfcore.proyectos.vista';
-
-export function leerVista(almacen: Pick<Storage, 'getItem'> | undefined): VistaProyectos {
-  try {
-    return almacen?.getItem(CLAVE_VISTA) === 'diagrama' ? 'diagrama' : 'tarjetas';
-  } catch {
-    return 'tarjetas';
-  }
-}
-
-export function guardarVista(
-  almacen: Pick<Storage, 'setItem'> | undefined,
-  v: VistaProyectos,
-): void {
-  try {
-    almacen?.setItem(CLAVE_VISTA, v);
-  } catch {
-    /* sin almacenamiento: la vista se cambia igual, solo que no se recuerda */
-  }
-}

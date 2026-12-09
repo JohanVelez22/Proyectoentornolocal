@@ -6,6 +6,7 @@ import { editoresEn } from './editores/en';
 import { piezasTerminalEn } from './piezasTerminal/en';
 import { instalacionesEn } from './instalaciones/en';
 import { topologiaEn } from './topologia/en';
+import { q5bEn } from './q5b/en';
 import { telegramPantallaEn } from './telegramPantalla/en';
 import { githubEn } from './github/en';
 
@@ -12315,6 +12316,7 @@ export const en: Textos = {
     },
   },
   topologia: topologiaEn,
+  q5b: q5bEn,
   telegramPantalla: telegramPantallaEn,
   github: githubEn.ui,
 };
