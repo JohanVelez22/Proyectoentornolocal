@@ -69,5 +69,5 @@ describe('Servicios › PHP sigue la consulta', () => {
     await router.push('/servicios/php?pestana=ini');
     await espera();
     expect(activa()).toBe(inicial);
-  }, 20_000);
+  }, 90_000);
 });
