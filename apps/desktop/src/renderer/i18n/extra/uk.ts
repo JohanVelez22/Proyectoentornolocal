@@ -4949,6 +4949,18 @@ export const ukExtra: TextosParciales = {
     acentoDelTema: 'З теми',
     cristalSoloWolfcore: 'Доступно лише в темах WolfCore світла й темна.',
     masTemas: 'Більше тем…',
+    personalizar: 'Налаштувати список',
+    personalizarAyuda:
+      'Позначте теми, які хочете бачити. Приховані теми зникають із галереї та меню; їх можна знову показати будь-коли.',
+    listo: 'Готово',
+    conteo: (visibles: number, total: number) => `Видно ${visibles} з ${total}`,
+    mostrarTodos: 'Показати всі',
+    enLista: (nombre: string) => `Показувати тему ${nombre} у списку`,
+    oculto: 'Приховано',
+    fijo: 'Закріплена',
+    fijoBase: 'Базові теми WolfCore показуються завжди.',
+    fijoActivo: 'Ця тема використовується, її не можна приховати.',
+    fijoSistema: 'Вона використовується в режимі «Стежити за системою», її не можна приховати.',
   },
   grabacionExtra: {
     resolucion: 'Роздільна здатність запису',

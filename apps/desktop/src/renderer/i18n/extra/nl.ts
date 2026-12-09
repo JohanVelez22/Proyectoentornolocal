@@ -5039,6 +5039,18 @@ export const nlExtra: TextosParciales = {
     acentoDelTema: 'Van het thema',
     cristalSoloWolfcore: 'Alleen beschikbaar in de thema’s WolfCore licht en donker.',
     masTemas: 'Meer thema’s…',
+    personalizar: 'Lijst aanpassen',
+    personalizarAyuda:
+      'Vink de thema’s aan die u wilt zien. Verborgen thema’s verdwijnen uit de galerij en de menu’s; u kunt ze altijd weer tonen.',
+    listo: 'Klaar',
+    conteo: (visibles: number, total: number) => `${visibles} van ${total} zichtbaar`,
+    mostrarTodos: 'Alles tonen',
+    enLista: (nombre: string) => `Thema ${nombre} in de lijst tonen`,
+    oculto: 'Verborgen',
+    fijo: 'Vast',
+    fijoBase: 'De basisthema’s van WolfCore worden altijd getoond.',
+    fijoActivo: 'Dit thema is in gebruik en kan niet worden verborgen.',
+    fijoSistema: 'Het wordt gebruikt bij «Het systeem volgen» en kan niet worden verborgen.',
   },
   grabacionExtra: {
     resolucion: 'Uitvoerresolutie',

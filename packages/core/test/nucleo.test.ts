@@ -1532,6 +1532,7 @@ describe('Nucleo (Etapa B)', () => {
       tema: 'sistema',
       temaSistemaClaro: 'claro',
       temaSistemaOscuro: 'oscuro',
+      temasOcultos: [],
       idioma: null,
       acento: null,
       asistenteVisto: false,
@@ -1557,6 +1558,18 @@ describe('Nucleo (Etapa B)', () => {
     await expect(n.guardarPreferenciasUi({ acento: 'red' })).rejects.toThrow(/no válidas/);
     await expect(n.guardarPreferenciasUi({ otra: 1 } as never)).rejects.toThrow(/no válidas/);
     expect((await n.preferenciasUi()).tema).toBe('oscuro');
+  });
+
+  it('temas ocultos: se guardan sin repetidos y nunca los base, el elegido ni los de sistema', async () => {
+    const n = await crear();
+    await n.guardarPreferenciasUi({ tema: 'dracula', temaSistemaOscuro: 'nord' });
+    const r = await n.guardarPreferenciasUi({
+      temasOcultos: ['claro', 'oscuro', 'dracula', 'nord', 'kanagawa', 'kanagawa', 'one-dark'],
+    });
+    expect(r.temasOcultos).toEqual(['kanagawa', 'one-dark']);
+    // Elegir después un tema oculto lo saca de la lista.
+    const r2 = await n.guardarPreferenciasUi({ tema: 'kanagawa' });
+    expect(r2.temasOcultos).toEqual(['one-dark']);
   });
 
   it('guarda la configuración de la captura (D35) validada y por campos', async () => {

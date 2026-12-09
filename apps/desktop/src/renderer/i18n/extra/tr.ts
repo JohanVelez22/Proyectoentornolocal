@@ -4888,6 +4888,18 @@ export const trExtra: TextosParciales = {
     acentoDelTema: 'Temadan',
     cristalSoloWolfcore: 'Yalnızca WolfCore Açık ve Koyu temalarında kullanılabilir.',
     masTemas: 'Daha fazla tema…',
+    personalizar: 'Listeyi özelleştir',
+    personalizarAyuda:
+      'Görmek istediğiniz temaları işaretleyin. Gizlenen temalar galeriden ve menülerden kaybolur; istediğiniz zaman yeniden gösterebilirsiniz.',
+    listo: 'Bitti',
+    conteo: (visibles: number, total: number) => `${total} temadan ${visibles} tanesi görünür`,
+    mostrarTodos: 'Tümünü göster',
+    enLista: (nombre: string) => `${nombre} temasını listede göster`,
+    oculto: 'Gizli',
+    fijo: 'Sabit',
+    fijoBase: 'WolfCore temel temaları her zaman gösterilir.',
+    fijoActivo: 'Bu tema kullanımda olduğu için gizlenemez.',
+    fijoSistema: '«Sistemi izle» için kullanıldığından gizlenemez.',
   },
   grabacionExtra: {
     resolucion: 'Çıkış çözünürlüğü',

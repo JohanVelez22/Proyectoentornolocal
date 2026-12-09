@@ -326,6 +326,7 @@ import {
   CambiosCapturaSchema,
   CambiosGrabacionSchema,
   CambiosPreferenciasUiSchema,
+  temasOcultosValidos,
   motivoAtajoCaptura,
   IDS_SERVICIO_DATOS,
   TIPOS_CON_PHP,
@@ -6445,6 +6446,9 @@ export class Nucleo {
       for (const [k, v] of Object.entries(p.data)) {
         if (v !== undefined) (nuevas as Record<string, unknown>)[k] = v;
       }
+      // Lo elegido y lo de «Seguir al sistema» nunca se esconde (ni lo piden de más ni se cambia
+      // el tema a uno oculto): se descuenta de la lista aquí, no solo en la interfaz.
+      nuevas.temasOcultos = temasOcultosValidos(nuevas.temasOcultos ?? [], nuevas);
       c.ui = nuevas;
       res = nuevas;
     });

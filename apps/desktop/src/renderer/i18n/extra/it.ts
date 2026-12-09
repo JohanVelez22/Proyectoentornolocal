@@ -5002,6 +5002,18 @@ export const itExtra: TextosParciales = {
     acentoDelTema: 'Del tema',
     cristalSoloWolfcore: 'Disponibile solo nei temi WolfCore chiaro e scuro.',
     masTemas: 'Altri temi…',
+    personalizar: 'Personalizza elenco',
+    personalizarAyuda:
+      'Seleziona i temi che vuoi vedere. Quelli nascosti scompaiono dalla galleria e dai menu; puoi mostrarli di nuovo quando vuoi.',
+    listo: 'Fatto',
+    conteo: (visibles: number, total: number) => `${visibles} di ${total} visibili`,
+    mostrarTodos: 'Mostra tutti',
+    enLista: (nombre: string) => `Mostra il tema ${nombre} nell’elenco`,
+    oculto: 'Nascosto',
+    fijo: 'Fisso',
+    fijoBase: 'I temi base di WolfCore sono sempre visibili.',
+    fijoActivo: 'Questo tema è in uso: non può essere nascosto.',
+    fijoSistema: 'È usato con «Segui il sistema»: non può essere nascosto.',
   },
   grabacionExtra: {
     resolucion: 'Risoluzione di uscita',

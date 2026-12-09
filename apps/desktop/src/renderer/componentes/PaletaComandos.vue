@@ -30,7 +30,6 @@ import { solicitudes } from '../composables/solicitudes';
 import { IDIOMAS, idioma, textos } from '../i18n';
 import { ACCESOS_NAV, SECCIONES_NAV } from '../navegacion';
 import { destinoIa, MOTORES_LOCALES } from '../rutas';
-import { IDS_TEMAS } from '@pel/core';
 import { usePreferencias, type TemaUi } from '../stores/preferencias';
 import { nombreTema } from '../utilidades/nombreTema';
 import { useServicios } from '../stores/servicios';
@@ -253,7 +252,7 @@ const comandos = computed<Comando[]>(() => {
     }),
   );
   // Seguir al sistema y cada tema con nombre (Dracula, Nord, Aurora…).
-  for (const k of ['sistema', ...IDS_TEMAS] as TemaUi[]) {
+  for (const k of ['sistema', ...preferencias.temasVisibles] as TemaUi[]) {
     r.push({
       id: `tema-${k}`,
       grupo: 'general',

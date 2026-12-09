@@ -9,6 +9,8 @@ import {
   TEMAS_UI,
   temaEfectivo,
   temaEsOscuro,
+  temasOcultosValidos,
+  temasProtegidos,
 } from '../src/tipos';
 
 /**
@@ -74,5 +76,41 @@ describe('esquema de temas de la interfaz', () => {
     expect(temaEfectivo(p, false)).toBe('gruvbox-claro');
     expect(temaEfectivo(p, true)).toBe('kanagawa');
     expect(temaEfectivo({ ...p, tema: 'lavanda' }, true)).toBe('lavanda');
+  });
+});
+
+describe('temas ocultos (Personalizar lista)', () => {
+  it('una configuración anterior sin el campo recibe la lista vacía', () => {
+    expect(PreferenciasUiSchema.parse({ tema: 'nord' }).temasOcultos).toEqual([]);
+    expect(PreferenciasUiSchema.parse(undefined).temasOcultos).toEqual([]);
+  });
+
+  it('un valor roto cae a vacío y claro/oscuro nunca quedan ocultos', () => {
+    expect(PreferenciasUiSchema.parse({ temasOcultos: 'nord' }).temasOcultos).toEqual([]);
+    expect(PreferenciasUiSchema.parse({ temasOcultos: ['neon'] }).temasOcultos).toEqual([]);
+    expect(
+      PreferenciasUiSchema.parse({ temasOcultos: ['claro', 'nord', 'oscuro', 'nord'] })
+        .temasOcultos,
+    ).toEqual(['nord']);
+  });
+
+  it('los cambios aceptan solo temas conocidos', () => {
+    expect(CambiosPreferenciasUiSchema.safeParse({ temasOcultos: ['nord'] }).success).toBe(true);
+    expect(CambiosPreferenciasUiSchema.safeParse({ temasOcultos: ['neon'] }).success).toBe(false);
+  });
+
+  it('no se pueden ocultar los base, el elegido ni los de «Seguir al sistema»', () => {
+    const p = {
+      tema: 'dracula' as const,
+      temaSistemaClaro: 'one-light' as const,
+      temaSistemaOscuro: 'nord' as const,
+    };
+    expect(temasProtegidos(p)).toEqual(
+      new Set(['claro', 'oscuro', 'dracula', 'one-light', 'nord']),
+    );
+    expect(
+      temasOcultosValidos(['claro', 'dracula', 'one-light', 'nord', 'kanagawa', 'kanagawa'], p),
+    ).toEqual(['kanagawa']);
+    expect(temasProtegidos({ ...p, tema: 'sistema' }).has('dracula')).toBe(false);
   });
 });

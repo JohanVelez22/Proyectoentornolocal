@@ -4952,6 +4952,18 @@ export const ruExtra: TextosParciales = {
     acentoDelTema: 'Из темы',
     cristalSoloWolfcore: 'Доступно только в темах WolfCore светлая и тёмная.',
     masTemas: 'Другие темы…',
+    personalizar: 'Настроить список',
+    personalizarAyuda:
+      'Отметьте темы, которые хотите видеть. Скрытые темы исчезают из галереи и меню; их можно снова показать в любое время.',
+    listo: 'Готово',
+    conteo: (visibles: number, total: number) => `Видно ${visibles} из ${total}`,
+    mostrarTodos: 'Показать все',
+    enLista: (nombre: string) => `Показывать тему ${nombre} в списке`,
+    oculto: 'Скрыта',
+    fijo: 'Закреплена',
+    fijoBase: 'Базовые темы WolfCore показываются всегда.',
+    fijoActivo: 'Эта тема используется, её нельзя скрыть.',
+    fijoSistema: 'Она используется в режиме «Следовать системе», её нельзя скрыть.',
   },
   grabacionExtra: {
     resolucion: 'Разрешение записи',

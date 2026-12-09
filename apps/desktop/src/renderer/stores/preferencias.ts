@@ -1,8 +1,11 @@
 import { defineStore } from 'pinia';
 import { computed, ref } from 'vue';
 import {
+  IDS_TEMAS,
   temaEfectivo,
   temaEsOscuro,
+  temasOcultosValidos,
+  temasProtegidos,
   type CambiosPreferenciasUi,
   type IdTema,
   type IdTemaClaro,
@@ -28,6 +31,8 @@ export const usePreferencias = defineStore('preferencias', () => {
   /** Con «Seguir al sistema», el tema que se pinta en modo claro y en modo oscuro. */
   const temaSistemaClaro = ref<IdTemaClaro>('claro');
   const temaSistemaOscuro = ref<IdTemaOscuro>('oscuro');
+  /** Temas escondidos de la galería y de los menús (Personalizar lista). */
+  const temasOcultos = ref<IdTema[]>([]);
   const acento = ref<string | null>(null);
   const asistenteVisto = ref(true);
   /** El asistente de primeros pasos ya se completó u omitió (true hasta leerlo: no se abre solo). */
@@ -50,6 +55,7 @@ export const usePreferencias = defineStore('preferencias', () => {
     tema.value = p.tema;
     temaSistemaClaro.value = p.temaSistemaClaro ?? 'claro';
     temaSistemaOscuro.value = p.temaSistemaOscuro ?? 'oscuro';
+    temasOcultos.value = [...(p.temasOcultos ?? [])];
     acento.value = p.acento;
     asistenteVisto.value = p.asistenteVisto;
     asistenteConfigVisto.value = p.asistenteConfigVisto !== false;
@@ -75,6 +81,7 @@ export const usePreferencias = defineStore('preferencias', () => {
       tema: tema.value,
       temaSistemaClaro: temaSistemaClaro.value,
       temaSistemaOscuro: temaSistemaOscuro.value,
+      temasOcultos: [...temasOcultos.value],
       idioma: idioma.value,
       acento: acento.value,
       asistenteVisto: asistenteVisto.value,
@@ -107,8 +114,37 @@ export const usePreferencias = defineStore('preferencias', () => {
     );
   }
 
+  /** Los temas que no se pueden ocultar: base, el elegido y los de «Seguir al sistema». */
+  const protegidos = computed(() =>
+    temasProtegidos({
+      tema: tema.value,
+      temaSistemaClaro: temaSistemaClaro.value,
+      temaSistemaOscuro: temaSistemaOscuro.value,
+    }),
+  );
+  /** Temas que se ofrecen en la galería y en los menús (todos menos los ocultos), en su orden. */
+  const temasVisibles = computed<IdTema[]>(() =>
+    (IDS_TEMAS as readonly IdTema[]).filter(
+      (id) => protegidos.value.has(id) || !temasOcultos.value.includes(id),
+    ),
+  );
+
+  function cambiarTemasOcultos(ids: readonly IdTema[]): Promise<void> {
+    return guardar({
+      temasOcultos: temasOcultosValidos(ids, {
+        tema: tema.value,
+        temaSistemaClaro: temaSistemaClaro.value,
+        temaSistemaOscuro: temaSistemaOscuro.value,
+      }),
+    });
+  }
+
   return {
     tema,
+    temasOcultos,
+    protegidos,
+    temasVisibles,
+    cambiarTemasOcultos,
     temaSistemaClaro,
     temaSistemaOscuro,
     temaActivo,

@@ -4695,6 +4695,18 @@ export const hiExtra: TextosParciales = {
     acentoDelTema: 'थीम से',
     cristalSoloWolfcore: 'केवल WolfCore हल्की और गहरी थीम में उपलब्ध।',
     masTemas: 'और थीम…',
+    personalizar: 'सूची अनुकूलित करें',
+    personalizarAyuda:
+      'जो थीम आप देखना चाहते हैं उन्हें चुनें। छिपाई गई थीम गैलरी और मेनू से हट जाती हैं; आप उन्हें कभी भी दोबारा दिखा सकते हैं।',
+    listo: 'हो गया',
+    conteo: (visibles: number, total: number) => `${total} में से ${visibles} दिख रही हैं`,
+    mostrarTodos: 'सभी दिखाएँ',
+    enLista: (nombre: string) => `सूची में ${nombre} थीम दिखाएँ`,
+    oculto: 'छिपी हुई',
+    fijo: 'स्थिर',
+    fijoBase: 'WolfCore की बुनियादी थीम हमेशा दिखाई जाती हैं।',
+    fijoActivo: 'यह थीम उपयोग में है, इसे छिपाया नहीं जा सकता।',
+    fijoSistema: 'यह «सिस्टम के अनुसार चलें» के लिए उपयोग में है, इसे छिपाया नहीं जा सकता।',
   },
   grabacionExtra: {
     resolucion: 'आउटपुट रिज़ॉल्यूशन',

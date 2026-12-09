@@ -9637,6 +9637,18 @@ export const en: Textos = {
     acentoDelTema: 'From the theme',
     cristalSoloWolfcore: 'Only available in the WolfCore Light and Dark themes.',
     masTemas: 'More themes…',
+    personalizar: 'Customize list',
+    personalizarAyuda:
+      'Check the themes you want to see. Hidden ones disappear from the gallery and the menus; you can show them again any time.',
+    listo: 'Done',
+    conteo: (visibles: number, total: number) => `${visibles} of ${total} visible`,
+    mostrarTodos: 'Show all',
+    enLista: (nombre: string) => `Show the ${nombre} theme in the list`,
+    oculto: 'Hidden',
+    fijo: 'Fixed',
+    fijoBase: 'The WolfCore base themes are always shown.',
+    fijoActivo: 'This theme is in use: it cannot be hidden.',
+    fijoSistema: 'It is used with “Follow the system”: it cannot be hidden.',
   },
   grabacionExtra: {
     resolucion: 'Output resolution',

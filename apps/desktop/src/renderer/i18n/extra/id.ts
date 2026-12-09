@@ -4907,6 +4907,18 @@ export const idExtra: TextosParciales = {
     acentoDelTema: 'Dari tema',
     cristalSoloWolfcore: 'Hanya tersedia di tema WolfCore Terang dan Gelap.',
     masTemas: 'Tema lainnya…',
+    personalizar: 'Sesuaikan daftar',
+    personalizarAyuda:
+      'Centang tema yang ingin Anda lihat. Tema yang disembunyikan hilang dari galeri dan menu; Anda dapat menampilkannya lagi kapan saja.',
+    listo: 'Selesai',
+    conteo: (visibles: number, total: number) => `${visibles} dari ${total} terlihat`,
+    mostrarTodos: 'Tampilkan semua',
+    enLista: (nombre: string) => `Tampilkan tema ${nombre} di daftar`,
+    oculto: 'Disembunyikan',
+    fijo: 'Tetap',
+    fijoBase: 'Tema dasar WolfCore selalu ditampilkan.',
+    fijoActivo: 'Tema ini sedang digunakan sehingga tidak dapat disembunyikan.',
+    fijoSistema: 'Tema ini dipakai untuk «Ikuti sistem» sehingga tidak dapat disembunyikan.',
   },
   grabacionExtra: {
     resolucion: 'Resolusi keluaran',

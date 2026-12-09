@@ -9940,6 +9940,18 @@ export const fr: Textos = {
     acentoDelTema: 'Du thème',
     cristalSoloWolfcore: 'Disponible uniquement avec les thèmes WolfCore clair et sombre.',
     masTemas: 'Plus de thèmes…',
+    personalizar: 'Personnaliser la liste',
+    personalizarAyuda:
+      'Cochez les thèmes que vous voulez voir. Les thèmes masqués disparaissent de la galerie et des menus ; vous pouvez les réafficher à tout moment.',
+    listo: 'Terminé',
+    conteo: (visibles: number, total: number) => `${visibles} sur ${total} visibles`,
+    mostrarTodos: 'Tout afficher',
+    enLista: (nombre: string) => `Afficher le thème ${nombre} dans la liste`,
+    oculto: 'Masqué',
+    fijo: 'Fixe',
+    fijoBase: 'Les thèmes de base de WolfCore sont toujours affichés.',
+    fijoActivo: 'Ce thème est en cours d’utilisation : il ne peut pas être masqué.',
+    fijoSistema: 'Il est utilisé avec « Suivre le système » : il ne peut pas être masqué.',
   },
   grabacionExtra: {
     resolucion: 'Résolution de sortie',

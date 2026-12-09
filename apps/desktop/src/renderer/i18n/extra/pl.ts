@@ -4993,6 +4993,18 @@ export const plExtra: TextosParciales = {
     acentoDelTema: 'Z motywu',
     cristalSoloWolfcore: 'Dostępne tylko w motywach WolfCore jasny i ciemny.',
     masTemas: 'Więcej motywów…',
+    personalizar: 'Dostosuj listę',
+    personalizarAyuda:
+      'Zaznacz motywy, które chcesz widzieć. Ukryte motywy znikają z galerii i menu; możesz je w każdej chwili pokazać ponownie.',
+    listo: 'Gotowe',
+    conteo: (visibles: number, total: number) => `Widoczne: ${visibles} z ${total}`,
+    mostrarTodos: 'Pokaż wszystkie',
+    enLista: (nombre: string) => `Pokaż motyw ${nombre} na liście`,
+    oculto: 'Ukryty',
+    fijo: 'Stały',
+    fijoBase: 'Podstawowe motywy WolfCore są zawsze widoczne.',
+    fijoActivo: 'Ten motyw jest używany i nie można go ukryć.',
+    fijoSistema: 'Jest używany w trybie «Podążaj za systemem» i nie można go ukryć.',
   },
   grabacionExtra: {
     resolucion: 'Rozdzielczość wyjściowa',

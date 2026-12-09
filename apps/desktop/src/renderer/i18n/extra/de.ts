@@ -5106,6 +5106,18 @@ export const deExtra: TextosParciales = {
     acentoDelTema: 'Vom Design',
     cristalSoloWolfcore: 'Nur in den Designs WolfCore Hell und Dunkel verfügbar.',
     masTemas: 'Weitere Designs…',
+    personalizar: 'Liste anpassen',
+    personalizarAyuda:
+      'Haken Sie die Designs an, die Sie sehen möchten. Ausgeblendete Designs verschwinden aus der Galerie und den Menüs; Sie können sie jederzeit wieder einblenden.',
+    listo: 'Fertig',
+    conteo: (visibles: number, total: number) => `${visibles} von ${total} sichtbar`,
+    mostrarTodos: 'Alle anzeigen',
+    enLista: (nombre: string) => `Design ${nombre} in der Liste anzeigen`,
+    oculto: 'Ausgeblendet',
+    fijo: 'Fest',
+    fijoBase: 'Die WolfCore-Basisdesigns werden immer angezeigt.',
+    fijoActivo: 'Dieses Design ist in Gebrauch und kann nicht ausgeblendet werden.',
+    fijoSistema: 'Es wird bei „Dem System folgen“ verwendet und kann nicht ausgeblendet werden.',
   },
   grabacionExtra: {
     resolucion: 'Ausgabeauflösung',
