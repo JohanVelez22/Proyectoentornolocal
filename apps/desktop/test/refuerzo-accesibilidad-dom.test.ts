@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { NFormItem, NInput, NInputNumber, NSelect } from 'naive-ui';
 import { createApp, h, nextTick, type App } from 'vue';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   nombreProbable,
   reforzarAccesibilidad,
@@ -183,6 +183,9 @@ describe('refuerzo de accesibilidad', () => {
       c.setAttribute('placeholder', `Campo ${i}`);
       el.appendChild(c);
     }
+    // Espera al repaso (antirrebote de 20 ms) sin plazo fijo: el runner de macOS es lento.
+    await vi.waitFor(() => expect(repasos.length).toBeGreaterThan(1), { timeout: 5_000 });
+    // Y un margen para ver que no llega un segundo repaso.
     await new Promise((r) => setTimeout(r, 100));
     expect(repasos).toEqual([true, false]);
     expect(el.lastElementChild!.getAttribute('aria-label')).toBe('Campo 999');
