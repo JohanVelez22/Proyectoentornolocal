@@ -1,3 +1,4 @@
+import { opcionesVentanaBase } from './iconoApp';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import {
@@ -114,6 +115,7 @@ export function crearDepsGrabacionElectron(o: OpcionesGrabacionElectron): DepsGr
   ): VentanaGrabacion {
     creandoIndicador = rol === 'indicador';
     const v = new BrowserWindow({
+      ...opcionesVentanaBase(),
       ...opciones,
       show: false,
       webPreferences: {

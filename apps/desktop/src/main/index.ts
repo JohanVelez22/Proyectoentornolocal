@@ -2,6 +2,7 @@ import { setDefaultAutoSelectFamilyAttemptTimeout } from 'node:net';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { aplicarIcono, carpetaRecursos, fijarIdentidadApp, opcionesVentanaBase } from './iconoApp';
 import {
   BrowserWindow,
   app,
@@ -104,6 +105,8 @@ import { crearDepsGrabacionElectron, ESQUEMA_PRIVILEGIADO } from './grabacionEle
 setDefaultAutoSelectFamilyAttemptTimeout(1000);
 // El esquema con el que la vista previa de la grabación lee su vídeo se declara antes de `ready`.
 protocol.registerSchemesAsPrivileged([ESQUEMA_PRIVILEGIADO]);
+// La identidad de la barra de tareas, antes de que exista cualquier ventana.
+fijarIdentidadApp();
 
 let ventana: BrowserWindow | null = null;
 let bandeja: Tray | null = null;
@@ -123,11 +126,7 @@ let grabacion: ServicioGrabacion | null = null;
 /** Workspaces del menú de la bandeja (se rearma al cambiar el estado o al editarlos). */
 let workspacesBandeja: WorkspaceBandeja[] = [];
 
-// Empaquetado, el icono va en resources/ (extraResources); en desarrollo, junto al código.
-const carpetaRecursos = app.isPackaged ? process.resourcesPath : join(__dirname, '../../resources');
-// En Windows el .ico multitamaño da la ventana y la bandeja nítidas en cualquier escala.
-const rutaIcono = join(carpetaRecursos, process.platform === 'win32' ? 'icono.ico' : 'icono.png');
-/** Iconos de la bandeja por estado: gris (todo detenido), marca con punto verde y rojo (error). */
+/** Iconos de la bandeja por estado: el lobo entero en gris (todo detenido), verde (encendido) o rojo (error). */
 const iconosBandeja: IconosBandeja = {
   apagado: join(carpetaRecursos, archivoIconoBandeja('apagado', process.platform)),
   encendido: join(carpetaRecursos, archivoIconoBandeja('encendido', process.platform)),
@@ -296,7 +295,7 @@ function crearVentana(rutas: Rutas, alLista: () => void): BrowserWindow {
     // Fondo según el tema: sin destello en blanco ni en negro mientras carga.
     backgroundColor: fondoVentanaPrincipal(nativeTheme.shouldUseDarkColors),
     title: 'WolfCore Dev',
-    icon: rutaIcono,
+    ...opcionesVentanaBase(),
     webPreferences: {
       preload: join(__dirname, '../preload/index.cjs'),
       contextIsolation: true,
@@ -304,6 +303,7 @@ function crearVentana(rutas: Rutas, alLista: () => void): BrowserWindow {
       nodeIntegration: false,
     },
   });
+  aplicarIcono(v);
   v.setMenuBarVisibility(false);
   // Permisos de la página: el micrófono solo para audio (voz a texto), nunca cámara ni pantalla.
   instalarPermisosPrincipal(v.webContents.session, urlPropia);
@@ -645,7 +645,6 @@ if (errorCarpetaDatos !== null) {
     v.on('restore', visible);
     visible();
     // Notificaciones nativas de los avisos (solo con la ventana sin foco, con límite por tipo y fuente).
-    if (process.platform === 'win32') app.setAppUserModelId('com.johanvelez.wolfcoredev');
     const notificador = new Notificador({
       soportada: () => Notification.isSupported(),
       crear: (o) => new Notification(o),

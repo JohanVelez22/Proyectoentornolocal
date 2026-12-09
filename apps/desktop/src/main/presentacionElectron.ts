@@ -1,3 +1,4 @@
+import { opcionesVentanaBase } from './iconoApp';
 import { join } from 'node:path';
 import { BrowserWindow } from 'electron';
 import { denegarPermisos } from './captura';
@@ -18,7 +19,7 @@ export function crearVentanaPresentacion(o: {
   /** Animar completa aunque el sistema pida menos movimiento. */
   forzada?: boolean;
 }): VentanaPresentacion {
-  const v = new BrowserWindow(opcionesVentanaPresentacion());
+  const v = new BrowserWindow({ ...opcionesVentanaBase(), ...opcionesVentanaPresentacion() });
   v.setMenuBarVisibility(false);
   v.setAlwaysOnTop(true, 'floating');
   v.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
