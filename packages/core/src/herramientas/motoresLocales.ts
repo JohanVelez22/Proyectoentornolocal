@@ -92,6 +92,8 @@ export interface VozLocal extends PaqueteLocal {
   /** La licencia limita la voz a uso no comercial. */
   noComercial: boolean;
   genero: GeneroVoz | null;
+  /** Retirada del catálogo: solo aparece si ya está instalada (sigue funcionando, con aviso). */
+  retirada: boolean;
 }
 /** Paquete de Kokoro: un solo archivo con varias voces e idiomas. */
 export interface PaqueteKokoroLocal extends PaqueteLocal {
@@ -403,7 +405,9 @@ export class MotoresLocales {
     );
     return {
       motor: await this.motor('sherpatts'),
-      voces: VOCES_DISPONIBLES.map((v) => {
+      voces: VOCES_DISPONIBLES.filter(
+        (v) => !v.retirada || paquetes.get(v.paquete)?.instalado === true,
+      ).map((v) => {
         const p = paquetes.get(v.paquete);
         return {
           id: v.id,
@@ -418,6 +422,7 @@ export class MotoresLocales {
           licencia: v.licencia,
           noComercial: v.noComercial,
           genero: v.genero ?? null,
+          retirada: v.retirada,
         };
       }),
       kokoro: PAQUETES_KOKORO.map((k) => {
@@ -447,6 +452,10 @@ export class MotoresLocales {
    * también vale: se instala su paquete, que trae todas sus voces.
    */
   async vozInstalarVoz(id: unknown, confirmado: unknown): Promise<void> {
+    // Una voz retirada del catálogo ya no se instala (la copia ya instalada se puede quitar).
+    if (VOCES_DISPONIBLES.some((v) => v.id === id && v.retirada)) {
+      throw new ErrorWolf('herramientas.motor_desconocido', 'Esa voz ya no está en el catálogo.');
+    }
     return this.instalar(
       'vocessherpa',
       this.claveDe('vocessherpa', PAQUETES_VOZ, paqueteDeVozPedido(id)),

@@ -16,10 +16,16 @@ import { paginaAnsiDe, rutaRepresentableEnAnsi } from './rutaAnsi';
  *   argumentos FIJOS validados: el modelo, los `tokens` y los datos de `espeak-ng` son los de la
  *   voz instalada, el WAV sale a un nombre fijo dentro de la carpeta temporal PROPIA (que es la
  *   carpeta de trabajo del proceso) y la velocidad es un número acotado;
- * - el TEXTO va como único argumento posicional (este programa no lo lee de otro sitio), ya
- *   limpio: sin controles, de tamaño acotado, sin guion inicial (que se tomaría por una opción) y
- *   solo con caracteres que la página de códigos ANSI de Windows conserva (el programa lee su
- *   línea de comandos así);
+ * - el TEXTO va como único argumento posicional: `sherpa-onnx-offline-tts` (v1.13.8 y la rama
+ *   principal) no lee el texto de un archivo ni de la entrada estándar, y `--config` solo admite
+ *   opciones. Va limpio: sin controles, de tamaño acotado y sin guion inicial (que se tomaría por
+ *   una opción);
+ * - UTF-8 de verdad: el programa recibe su línea de comandos en la página ANSI de Windows y, en
+ *   Windows, comprueba si esos bytes son UTF-8 (`IsUtf8` de `offline-tts.cc`) antes de fonetizar.
+ *   Así que se le pasan los BYTES UTF-8 del texto, cada uno escrito como la letra que la página
+ *   ANSI convierte de vuelta en ese mismo byte (`argumentoUtf8`): el ruso, el ucraniano, el polaco
+ *   o las tildes llegan intactos. Con una página de dos bytes por letra (japonés, chino, coreano)
+ *   eso no es posible y el texto se limita, como antes, a lo que esa página conserva;
  * - se comprueba la integridad del programa y de la voz (toda su carpeta) antes de cada uso;
  * - tope de texto, de tiempo y de tamaño de lo que se escribe; una síntesis a la vez; cancelar mata
  *   solo ese proceso (su PID), nunca por nombre.
@@ -39,8 +45,14 @@ export const PLAZO_VOZ_MS = 3 * 60 * 1000;
 
 const ID_VOZ_VALIDO = /^[A-Za-z0-9_-]{1,80}$/;
 
-/** Frase de muestra de cada idioma de las voces (solo letras que caben en la página ANSI 1252). */
+/** Frase de muestra de cada idioma de las voces. */
 export const MUESTRAS_VOZ: Record<string, string> = {
+  ru_RU:
+    'Здравствуйте, я нейронный голос, который работает на вашем компьютере, ничего не отправляя в интернет.',
+  uk_UA:
+    'Вітаю, я нейронний голос, що працює на вашому комп’ютері, нічого не надсилаючи в інтернет.',
+  pl_PL:
+    'Dzień dobry, jestem głosem neuronowym, który działa na Twoim komputerze, nie wysyłając niczego do internetu.',
   es_ES: 'Hola, soy una voz neuronal que funciona en su equipo, sin enviar nada a internet.',
   es_MX: 'Hola, soy una voz neuronal que funciona en su computadora, sin enviar nada a internet.',
   es_AR: 'Hola, soy una voz neuronal que funciona en tu computadora, sin enviar nada a internet.',
@@ -110,13 +122,82 @@ export interface ResultadoVoz {
 const fallo = (): ErrorWolf =>
   new ErrorWolf('herramientas.voz_fallo', 'No se pudo convertir el texto en voz.');
 
+/** Etiqueta del decodificador de cada página ANSI de un byte por letra. */
+const PAGINAS_UN_BYTE: Readonly<Record<number, string>> = {
+  874: 'windows-874',
+  1250: 'windows-1250',
+  1251: 'windows-1251',
+  1252: 'windows-1252',
+  1253: 'windows-1253',
+  1254: 'windows-1254',
+  1255: 'windows-1255',
+  1256: 'windows-1256',
+  1257: 'windows-1257',
+  1258: 'windows-1258',
+};
+const tablas = new Map<number, (string | null)[] | null>();
+
+/**
+ * Para cada byte de 0x80 a 0xFF, la letra que la página ANSI convierte en ese byte (los huecos de
+ * la página van y vuelven como el control C1 del mismo número, igual que en Windows); null en un
+ * byte que la página no tiene. null si no es una página de un byte por letra.
+ */
+function tablaUnByte(pagina: number): (string | null)[] | null {
+  if (tablas.has(pagina)) return tablas.get(pagina) ?? null;
+  let r: (string | null)[] | null = null;
+  const etiqueta = PAGINAS_UN_BYTE[pagina];
+  if (etiqueta) {
+    try {
+      const dec = new TextDecoder(etiqueta);
+      r = [];
+      for (let b = 0x80; b <= 0xff; b++) {
+        const c = dec.decode(Uint8Array.of(b));
+        r.push(c.length === 1 && c !== '�' ? c : null);
+      }
+    } catch {
+      r = null;
+    }
+  }
+  tablas.set(pagina, r);
+  return r;
+}
+
+/** ¿Se pueden pasar los bytes UTF-8 de CUALQUIER texto por la línea de comandos en esta página? */
+export function utf8PorAnsi(pagina: number): boolean {
+  if (pagina === 65001) return true;
+  const t = tablaUnByte(pagina);
+  return t !== null && t.every((c) => c !== null);
+}
+
+/**
+ * El argumento que hace llegar al programa los bytes UTF-8 exactos de `texto`: cada byte se escribe
+ * como la letra que la página ANSI convierte de vuelta en ese byte. Con la página 65001 (UTF-8 del
+ * sistema) el texto va tal cual. null si la página no lo permite.
+ */
+export function argumentoUtf8(texto: string, pagina: number): string | null {
+  if (pagina === 65001) return texto;
+  const t = tablaUnByte(pagina);
+  if (!t) return null;
+  let r = '';
+  for (const b of new TextEncoder().encode(texto)) {
+    if (b < 0x80) r += String.fromCharCode(b);
+    else {
+      const c = t[b - 0x80];
+      if (c === null || c === undefined) return null;
+      r += c;
+    }
+  }
+  return r;
+}
+
 /**
  * Prepara el texto para la línea de comandos: quita controles, unifica el espacio, cambia por un
- * espacio las comillas dobles, la barra invertida y el yen (U+00A5, que la página japonesa toma por
- * barra invertida), lo que la página ANSI de Windows no conserva y los guiones iniciales (el
- * programa los tomaría por una opción).
+ * espacio las comillas dobles, la barra invertida, el yen (U+00A5, que la página japonesa toma por
+ * barra invertida), los sustitutos sueltos y los guiones iniciales (el programa los tomaría por una
+ * opción). Si la página no deja pasar UTF-8 (las de dos bytes), también lo que ella no conserva.
  */
 export function prepararTextoVoz(texto: string, paginaAnsi = 1252): string {
+  const utf8 = utf8PorAnsi(paginaAnsi);
   let limpio = '';
   for (const c of texto) {
     const n = c.codePointAt(0)!;
@@ -126,7 +207,8 @@ export function prepararTextoVoz(texto: string, paginaAnsi = 1252): string {
       n === 0x22 ||
       n === 0x5c ||
       n === 0xa5 ||
-      !rutaRepresentableEnAnsi(c, paginaAnsi)
+      (n >= 0xd800 && n <= 0xdfff) ||
+      (!utf8 && !rutaRepresentableEnAnsi(c, paginaAnsi))
         ? ' '
         : c;
   }
@@ -272,8 +354,10 @@ export class TextoAVoz {
             ]),
         `--num-threads=${hilos}`,
         `--output-filename=${salida}`,
-        texto,
+        // Los bytes UTF-8 del texto (ver arriba); con una página de dos bytes, el texto ya filtrado.
+        argumentoUtf8(texto, pagina) ?? texto,
       ];
+
       const r = await ejecutarProcesoLocal(exe, args, {
         cwd: dir,
         plazoMs,

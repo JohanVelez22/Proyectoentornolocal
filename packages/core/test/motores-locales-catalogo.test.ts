@@ -295,12 +295,32 @@ describe('entradas del catálogo', () => {
     expect(nivelDeVoz('piper', 'high')).toBe('alta');
     expect(nivelDeVoz('piper', 'medium')).toBe('media');
     expect(nivelDeVoz('piper', 'x_low')).toBe('basica');
-    // Las de uso solo no comercial están marcadas (la interfaz lo avisa).
+    // Las de uso solo no comercial están marcadas y retiradas, igual que la AGPL.
     expect(VOCES_DISPONIBLES.filter((v) => v.noComercial).map((v) => v.id)).toEqual([
       'en_US-ryan-high',
       'en_US-hfc_female-medium',
       'en_GB-alan-medium',
     ]);
+    expect(VOCES_DISPONIBLES.filter((v) => v.retirada).map((v) => v.id)).toEqual([
+      'en_US-ryan-high',
+      'en_US-hfc_female-medium',
+      'en_GB-alan-medium',
+      'fr_FR-tom-medium',
+    ]);
+    // Las nuevas de ruso, ucraniano y polaco son CC0 (MODEL_CARD de rhasspy/piper-voices).
+    for (const id of [
+      'ru_RU-denis-medium',
+      'ru_RU-dmitri-medium',
+      'uk_UA-ukrainian_tts-medium',
+      'pl_PL-gosia-medium',
+      'pl_PL-darkman-medium',
+      'pl_PL-mc_speech-medium',
+    ]) {
+      expect(
+        VOCES_SHERPA.find((v) => v.id === id),
+        id,
+      ).toMatchObject({ licencia: 'CC0' });
+    }
     // Las neerlandesas y la mexicana de alta calidad (Apache-2.0) están en el catálogo.
     expect(VOCES_SHERPA.find((v) => v.id === 'es_MX-claude-high')).toMatchObject({
       calidad: 'high',
@@ -331,6 +351,9 @@ describe('entradas del catálogo', () => {
       'de_DE',
       'it_IT',
       'nl_NL',
+      'ru_RU',
+      'uk_UA',
+      'pl_PL',
     ];
     expect(new Set(VOCES_SHERPA.map((v) => v.idioma))).toEqual(new Set(idiomas));
     // Al menos una voz de calidad media o alta por idioma.

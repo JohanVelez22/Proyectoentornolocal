@@ -202,6 +202,23 @@ describe('MotoresLocales', () => {
       });
     }
     expect(llamadas).toHaveLength(2);
+    // Las retiradas (no comerciales y AGPL) no aparecen si no están instaladas ni se instalan.
+    expect(
+      despues.voces.some((v) => v.id === 'en_US-ryan-high' || v.id === 'fr_FR-tom-medium'),
+    ).toBe(false);
+    await expect(m.vozInstalarVoz('fr_FR-tom-medium', true)).rejects.toMatchObject({
+      codigo: 'herramientas.motor_desconocido',
+    });
+    expect(llamadas).toHaveLength(2);
+    // Una retirada que YA estaba instalada sigue en la lista (marcada) y se puede quitar.
+    instaladas.get('vocessherpa')!.add('1.0.0-fr_FR-tom-medium');
+    expect((await m.vozEstado()).voces.find((v) => v.id === 'fr_FR-tom-medium')).toMatchObject({
+      instalado: true,
+      retirada: true,
+    });
+    await m.vozQuitarVoz('fr_FR-tom-medium', true);
+    expect(quitadas).toEqual(['vocessherpa/1.0.0-fr_FR-tom-medium']);
+    quitadas.length = 0;
     // Quitar exige confirmación y deja el resto.
     await expect(m.vozQuitarVoz('es_ES-davefx-medium', false)).rejects.toMatchObject({
       codigo: 'herramientas.motor_sin_confirmar',
