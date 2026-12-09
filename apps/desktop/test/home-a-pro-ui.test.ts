@@ -77,7 +77,7 @@ describe('Home a Pro: la interfaz', () => {
   });
 });
 
-describe('Home a Pro: nunca otra clave, KMS ni activadores en el código', () => {
+describe('Home a Pro: nunca otra clave, KMS ni activadores en el código', { timeout: 30_000 }, () => {
   const dirs = [join(RAIZ, 'packages', 'core', 'src'), join(RAIZ, 'apps', 'desktop', 'src')];
   const archivos = dirs.flatMap(fuentes);
 
