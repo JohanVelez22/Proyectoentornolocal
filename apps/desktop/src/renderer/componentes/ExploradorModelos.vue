@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Refresh } from '@vicons/ionicons5';
+import { Refresh, Search } from '@vicons/ionicons5';
 import { NAlert, NButton, NIcon, NInput, NSpin, useMessage } from 'naive-ui';
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import type {
@@ -14,7 +14,6 @@ import { mensajeDeError } from '../utilidades/errores';
 import {
   FILTROS_EXPLORADOR,
   filtrarEntradas,
-  nombreLibreOfrecido,
   ordenarEntradas,
   POR_PAGINA,
   type FiltroExplorador,
@@ -23,6 +22,7 @@ import {
 import { contarTamanos } from '../utilidades/descripcionModelo';
 import { conRetardo } from '../utilidades/modelosOllama';
 import Desplegable from './Desplegable.vue';
+import EstadoVacio from './EstadoVacio.vue';
 import FranjaEquipoIa from './FranjaEquipoIa.vue';
 import TarjetaModelo from './TarjetaModelo.vue';
 
@@ -31,8 +31,8 @@ import TarjetaModelo from './TarjetaModelo.vue';
  * Ollama (catálogo completo de ollama.com/library, incluido en la aplicación y actualizable) y
  * para LM Studio (GGUF de Hugging Face, por omisión de `lmstudio-community`). Arriba, la franja
  * «Su equipo», «Recomendado para su equipo» y una explicación de las etiquetas para quien empieza;
- * después los filtros, el orden y el campo para escribir un nombre a mano. Un nombre que no está
- * en el catálogo sale como una tarjeta «Fuera del catálogo» con el tamaño real que da el registro.
+ * después los filtros, el orden y el campo de búsqueda. Si nada coincide se ve el estado vacío
+ * estándar de la aplicación.
  * Las descargas tienen su avance DENTRO de la tarjeta y una tarjeta que se está descargando sigue
  * a la vista aunque los filtros la dejarían fuera.
  */
@@ -111,7 +111,6 @@ watch([texto, autores], () => {
 onMounted(() => void cargar());
 onBeforeUnmount(() => {
   buscarEnLinea.cancelar();
-  pedirLibre.cancelar();
 });
 
 // ---- Filtros, orden y paginación ----
@@ -174,39 +173,6 @@ function descargar(e: EntradaExplorador, cuant: string | null): void {
 function cancelar(d: DescargaIa): void {
   void ia.cancelar(d.modelo).catch(() => undefined);
 }
-
-// ---- Nombre escrito a mano que no está en el catálogo (Ollama) ----
-const libre = ref<EntradaExplorador | null>(null);
-const consultandoLibre = ref(false);
-// Solo se ofrece sin resultados parecidos o con un `familia:etiqueta` completo (ver `nombreLibreOfrecido`).
-const nombreLibre = computed(() =>
-  esOllama.value ? nombreLibreOfrecido(entradas.value, texto.value) : null,
-);
-let pedidoLibre = 0;
-const pedirLibre = conRetardo((n: string) => {
-  const mio = ++pedidoLibre;
-  consultandoLibre.value = true;
-  api()
-    .ia.tarjetaNombreLibre(n)
-    .then((e) => {
-      if (mio === pedidoLibre) libre.value = e;
-    })
-    .catch(() => {
-      if (mio === pedidoLibre) libre.value = null;
-    })
-    .finally(() => {
-      if (mio === pedidoLibre) consultandoLibre.value = false;
-    });
-}, 450);
-watch(nombreLibre, (n) => {
-  libre.value = null;
-  pedidoLibre++;
-  if (n) pedirLibre(n);
-  else {
-    pedirLibre.cancelar();
-    consultandoLibre.value = false;
-  }
-});
 
 /** Cuántos tamaños tiene cada familia (para el resumen de los idiomas sin texto propio). */
 const tamanos = computed(() => contarTamanos(entradas.value));
@@ -376,10 +342,21 @@ async function actualizarCatalogo(): Promise<void> {
       <NSpin :size="14" /> {{ t.cargando }}
     </p>
     <template v-else>
-      <p class="contador tenue" data-testid="explorador-contador" aria-live="polite">
+      <p
+        v-if="lista.length"
+        class="contador tenue"
+        data-testid="explorador-contador"
+        aria-live="polite"
+      >
         {{ t.mostrando(visibles.length, lista.length) }}
       </p>
-      <p v-if="!lista.length" class="tenue" data-testid="explorador-vacio">{{ t.sinResultados }}</p>
+      <EstadoVacio
+        v-if="!lista.length"
+        :icono="Search"
+        :titulo="t.sinResultadosTitulo"
+        :texto="t.sinResultados"
+        data-testid="explorador-vacio"
+      />
       <div v-else class="wc-rejilla-tarjetas" data-testid="explorador-lista">
         <TarjetaModelo
           v-for="e in visibles"
@@ -401,27 +378,6 @@ async function actualizarCatalogo(): Promise<void> {
         }}</NButton>
       </div>
     </template>
-
-    <!-- Un nombre exacto que el catálogo no tiene: después de los resultados, nunca encima. -->
-    <section v-if="nombreLibre" class="libre" data-testid="explorador-libre-bloque">
-      <h3 class="libre-titulo">{{ t.fueraTitulo }}</h3>
-      <p v-if="consultandoLibre" class="tenue" role="status">
-        <NSpin :size="12" /> {{ t.consultando }}
-      </p>
-      <div v-if="libre" class="wc-rejilla-tarjetas" data-testid="explorador-libre">
-        <TarjetaModelo
-          fuera
-          :entrada="libre"
-          :instalado="instalado(libre)"
-          :descarga="descargaDe(libre)"
-          :libre-bytes="equipo?.libreBytes ?? null"
-          :puede-descargar="puedeDescargar"
-          @descargar="(n, q) => descargar(libre!, q)"
-          @cancelar="cancelar"
-          @descartar="ia.descartar"
-        />
-      </div>
-    </section>
 
     <!-- Catálogo de Ollama: de cuándo es y botón para actualizarlo -->
     <footer v-if="esOllama && catalogo" class="catalogo" data-testid="explorador-catalogo">
@@ -461,14 +417,6 @@ async function actualizarCatalogo(): Promise<void> {
 }
 .tenue {
   color: var(--wc-texto-secundario);
-}
-.libre {
-  display: flex;
-  flex-direction: column;
-  gap: var(--wc-esp-2);
-}
-.libre-titulo {
-  font-size: var(--wc-texto-md);
 }
 .mono {
   font-family: var(--fuente-mono);

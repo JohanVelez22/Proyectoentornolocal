@@ -12243,13 +12243,8 @@ export const pt: Textos = {
         no: 'Não recomendado',
         desconocido: 'Sem dados',
       },
-      fuera: 'Fora do catálogo',
-      fueraTitulo: 'Não está na lista? Baixar pelo nome exato',
       descripcionOriginal: 'Descrição original (inglês)',
       tamanos: (n: number) => (n === 1 ? '1 tamanho' : `${n} tamanhos`),
-      fueraNota:
-        'Tamanho real segundo o registro. Suas capacidades serão conhecidas após baixá-lo.',
-      consultando: 'Consultando o tamanho no registro…',
       sinTamano: 'Tamanho desconhecido',
       aprox: '≈',
       cuantizacion: 'Quantização',
@@ -12258,6 +12253,7 @@ export const pt: Textos = {
       confirmarDisco: (tam: string, libre: string) =>
         `Pesa ${tam} e sobrariam apenas ${libre} livres: baixar?`,
       mostrando: (n: number, total: number) => `Mostrando ${n} de ${total}`,
+      sinResultadosTitulo: 'Nenhum resultado encontrado',
       sinResultados: 'Nenhum modelo corresponde aos filtros.',
       mostrarMas: 'Mostrar mais',
       cargando: 'Preparando o catálogo…',

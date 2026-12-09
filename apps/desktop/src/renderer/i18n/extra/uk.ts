@@ -6778,8 +6778,6 @@ export const ukExtra: TextosParciales = {
         no: 'Не рекомендовано',
         desconocido: 'Немає даних',
       },
-      fuera: 'Поза каталогом',
-      fueraTitulo: 'Немає в списку? Завантажити за точною назвою',
       descripcionOriginal: 'Оригінальний опис (англійською)',
       tamanos: (n: number) =>
         n % 10 === 1 && n % 100 !== 11
@@ -6787,8 +6785,6 @@ export const ukExtra: TextosParciales = {
           : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20)
             ? `${n} розміри`
             : `${n} розмірів`,
-      fueraNota: 'Реальний розмір за даними реєстру. Можливості стануть відомі після завантаження.',
-      consultando: 'Запитуємо розмір у реєстрі…',
       sinTamano: 'Розмір невідомий',
       aprox: '≈',
       cuantizacion: 'Квантування',
@@ -6797,6 +6793,7 @@ export const ukExtra: TextosParciales = {
       confirmarDisco: (tam: string, libre: string) =>
         `Розмір ${tam}, після завантаження залишиться лише ${libre}: завантажити?`,
       mostrando: (n: number, total: number) => `Показано ${n} із ${total}`,
+      sinResultadosTitulo: 'Нічого не знайдено',
       sinResultados: 'Жодна модель не відповідає фільтрам.',
       mostrarMas: 'Показати більше',
       cargando: 'Підготовка каталогу…',

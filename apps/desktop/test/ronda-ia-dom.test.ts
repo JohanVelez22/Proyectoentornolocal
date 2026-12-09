@@ -206,7 +206,6 @@ describe('Combos y sugerencias', () => {
     expect(t).toContain('ts.datos(');
     expect(t).toContain('textos.capacidadesModelo.nombres[c]');
     expect(t).toMatch(/v-else-if="instalado"[\s\S]*?ts\.instalado/);
-    expect(t).toContain('data-testid="fuera-de-catalogo"');
   });
 
   it('los textos nuevos existen en los 16 idiomas', () => {

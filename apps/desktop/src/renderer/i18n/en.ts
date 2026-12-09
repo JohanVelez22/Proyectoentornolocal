@@ -12177,13 +12177,8 @@ export const en: Textos = {
         no: 'Not recommended',
         desconocido: 'No data',
       },
-      fuera: 'Not in the catalog',
-      fueraTitulo: 'Not in the list? Download by exact name',
       descripcionOriginal: 'Original description (English)',
       tamanos: (n: number) => (n === 1 ? '1 size' : `${n} sizes`),
-      fueraNota:
-        'Real size according to the registry. Its capabilities will be known after downloading it.',
-      consultando: 'Checking the size in the registry…',
       sinTamano: 'Unknown size',
       aprox: '≈',
       cuantizacion: 'Quantization',
@@ -12192,6 +12187,7 @@ export const en: Textos = {
       confirmarDisco: (tam: string, libre: string) =>
         `It weighs ${tam} and only ${libre} would be left free: download it?`,
       mostrando: (n: number, total: number) => `Showing ${n} of ${total}`,
+      sinResultadosTitulo: 'No results found',
       sinResultados: 'No model matches the filters.',
       mostrarMas: 'Show more',
       cargando: 'Preparing the catalog…',

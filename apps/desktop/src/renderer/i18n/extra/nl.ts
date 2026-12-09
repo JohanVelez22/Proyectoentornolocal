@@ -6876,13 +6876,8 @@ export const nlExtra: TextosParciales = {
         no: 'Niet aanbevolen',
         desconocido: 'Geen gegevens',
       },
-      fuera: 'Buiten de catalogus',
-      fueraTitulo: 'Niet in de lijst? Downloaden op exacte naam',
       descripcionOriginal: 'Originele beschrijving (Engels)',
       tamanos: (n: number) => (n === 1 ? '1 formaat' : `${n} formaten`),
-      fueraNota:
-        'Werkelijke grootte volgens het register. De mogelijkheden zijn pas na het downloaden bekend.',
-      consultando: 'Grootte opvragen in het register…',
       sinTamano: 'Grootte onbekend',
       aprox: '≈',
       cuantizacion: 'Kwantisatie',
@@ -6891,6 +6886,7 @@ export const nlExtra: TextosParciales = {
       confirmarDisco: (tam: string, libre: string) =>
         `Het is ${tam} groot en er blijft maar ${libre} vrij: downloaden?`,
       mostrando: (n: number, total: number) => `${n} van ${total} getoond`,
+      sinResultadosTitulo: 'Geen resultaten gevonden',
       sinResultados: 'Geen enkel model past bij de filters.',
       mostrarMas: 'Meer tonen',
       cargando: 'Catalogus voorbereiden…',

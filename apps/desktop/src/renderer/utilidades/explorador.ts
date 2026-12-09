@@ -38,8 +38,6 @@ export function cumpleFiltro(e: EntradaExplorador, f: FiltroExplorador): boolean
   }
 }
 
-const sinLatest = (n: string): string => n.toLowerCase().replace(/:latest$/, '');
-
 /** Filtra por los chips activos (todos a la vez) y por el texto escrito (nombre o descripción). */
 export function filtrarEntradas(
   lista: readonly EntradaExplorador[],
@@ -67,34 +65,6 @@ export function ordenarEntradas(
     return copia.sort((a, b) => (a.bytes ?? Infinity) - (b.bytes ?? Infinity));
   }
   return copia.sort((a, b) => b.popularidad - a.popularidad || (a.bytes ?? 0) - (b.bytes ?? 0));
-}
-
-/** ¿Existe el nombre en la lista? («llama3.2» y «llama3.2:latest» son el mismo.) */
-export function enLista(lista: readonly EntradaExplorador[], nombre: string): boolean {
-  const k = sinLatest(nombre.trim());
-  return lista.some((e) => sinLatest(e.nombre) === k);
-}
-
-/** Igual que `NOMBRE_MODELO_OLLAMA` del proceso principal (que vuelve a validar). */
-export const NOMBRE_MODELO_VALIDO = /^[a-z0-9][a-z0-9._:/-]{0,127}$/i;
-/** `familia:etiqueta` completo (`llama3.2:3b`, `qwen3:0.6b-q4_K_M`). */
-const FAMILIA_Y_ETIQUETA = /^[a-z0-9][a-z0-9._/-]*:[a-z0-9][a-z0-9._-]*$/i;
-
-/**
- * ¿Ofrecer la tarjeta «descargar por nombre exacto»? Solo cuando el texto escrito es un nombre
- * válido que no está en el catálogo Y no hay ningún modelo que lo contenga (mientras se escribe
- * «deeps» o «qwen» ya hay resultados: la tarjeta suelta estorbaría arriba), o cuando ya es un
- * `familia:etiqueta` completo que el catálogo no tiene (una etiqueta que ollama.com sí publica
- * pero que aquí no aparece). Devuelve el nombre limpio o null.
- */
-export function nombreLibreOfrecido(
-  entradas: readonly EntradaExplorador[],
-  texto: string,
-): string | null {
-  const n = texto.trim();
-  if (n === '' || !NOMBRE_MODELO_VALIDO.test(n) || enLista(entradas, n)) return null;
-  if (FAMILIA_Y_ETIQUETA.test(n)) return n;
-  return filtrarEntradas(entradas, new Set(), n).length === 0 ? n : null;
 }
 
 export type PreguntaDescarga = 'ninguna' | 'grande' | 'disco' | 'sin-espacio';

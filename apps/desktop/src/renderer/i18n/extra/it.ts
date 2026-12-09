@@ -6827,13 +6827,8 @@ export const itExtra: TextosParciales = {
         no: 'Sconsigliato',
         desconocido: 'Senza dati',
       },
-      fuera: 'Fuori catalogo',
-      fueraTitulo: 'Non è nell’elenco? Scarica per nome esatto',
       descripcionOriginal: 'Descrizione originale (inglese)',
       tamanos: (n: number) => (n === 1 ? '1 dimensione' : `${n} dimensioni`),
-      fueraNota:
-        'Dimensione reale secondo il registro. Le sue capacità si conosceranno dopo averlo scaricato.',
-      consultando: 'Controllo della dimensione nel registro…',
       sinTamano: 'Dimensione sconosciuta',
       aprox: '≈',
       cuantizacion: 'Quantizzazione',
@@ -6842,6 +6837,7 @@ export const itExtra: TextosParciales = {
       confirmarDisco: (tam: string, libre: string) =>
         `Pesa ${tam} e resterebbero liberi solo ${libre}: scaricarlo?`,
       mostrando: (n: number, total: number) => `Mostrati ${n} di ${total}`,
+      sinResultadosTitulo: 'Nessun risultato trovato',
       sinResultados: 'Nessun modello corrisponde ai filtri.',
       mostrarMas: 'Mostra altri',
       cargando: 'Preparazione del catalogo…',

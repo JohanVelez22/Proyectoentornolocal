@@ -6961,13 +6961,8 @@ export const deExtra: TextosParciales = {
         no: 'Nicht empfohlen',
         desconocido: 'Keine Daten',
       },
-      fuera: 'Nicht im Katalog',
-      fueraTitulo: 'Nicht in der Liste? Per genauem Namen herunterladen',
       descripcionOriginal: 'Originalbeschreibung (Englisch)',
       tamanos: (n: number) => (n === 1 ? '1 Größe' : `${n} Größen`),
-      fueraNota:
-        'Tatsächliche Größe laut Registry. Die Fähigkeiten sind erst nach dem Herunterladen bekannt.',
-      consultando: 'Größe wird in der Registry abgefragt …',
       sinTamano: 'Größe unbekannt',
       aprox: '≈',
       cuantizacion: 'Quantisierung',
@@ -6976,6 +6971,7 @@ export const deExtra: TextosParciales = {
       confirmarDisco: (tam: string, libre: string) =>
         `Es ist ${tam} groß und es blieben nur ${libre} frei: herunterladen?`,
       mostrando: (n: number, total: number) => `${n} von ${total} angezeigt`,
+      sinResultadosTitulo: 'Keine Ergebnisse gefunden',
       sinResultados: 'Kein Modell passt zu den Filtern.',
       mostrarMas: 'Mehr anzeigen',
       cargando: 'Katalog wird vorbereitet …',
