@@ -288,6 +288,26 @@ describe('Transcripcion', () => {
     expect(await readdir(base)).toEqual([]);
   });
 
+  it('cancelar() (la herramienta de la ventana) no mata una transcripción con señal propia (dictado o Telegram)', async () => {
+    const { t, llamadas } = crear(() => undefined);
+    const ruta = await audio();
+    const ctl = new AbortController();
+    const ajena = t
+      .transcribirArchivo(ruta, { modelo: 'tiny', idioma: 'es', senal: ctl.signal })
+      .then(
+        () => null,
+        (e: unknown) => e,
+      );
+    await new Promise((r) => setTimeout(r, 30));
+    t.cancelar();
+    await new Promise((r) => setTimeout(r, 30));
+    expect(llamadas[0]!.killed).toBe(false);
+    ctl.abort();
+    expect(await ajena).toMatchObject({ codigo: 'herramientas.transcripcion_cancelada' });
+    expect(llamadas[0]!.killed).toBe(true);
+    expect(await readdir(base)).toEqual([]);
+  });
+
   it('el plazo mata el proceso y dice cuántos segundos eran', async () => {
     const { t, llamadas } = crear(() => undefined, { plazoMs: 40 });
     await expect(

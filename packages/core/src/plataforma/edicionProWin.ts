@@ -25,8 +25,8 @@ export function pasosHomeAPro(): PasoElevado[] {
 
 /**
  * Códigos de salida del script elevado del punto de restauración: 41 = Protección del sistema
- * apagada (`RPSessionInterval` = 0), 42 = Windows no creó ningún punto (omite el nuevo si ya hay
- * uno de las últimas 24 h), 43 = cualquier otro error.
+ * apagada (`RPSessionInterval` = 0 o la directiva `DisableSR` = 1), 42 = Windows no creó ningún
+ * punto (omite el nuevo si ya hay uno de las últimas 24 h), 43 = cualquier otro error.
  */
 export const SALIDA_PUNTO_RESTAURACION = { apagada: 41, reciente: 42, fallo: 43 } as const;
 
@@ -43,25 +43,38 @@ export function detalleSalidaPunto(codigo: number): DetallePuntoRestauracion | n
 export const DESCRIPCION_PUNTO = 'WolfCore Dev: antes de cambiar a Windows Pro';
 
 const CLAVE_RESTAURACION = String.raw`HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\SystemRestore`;
+/** Directiva de grupo que apaga Restaurar sistema (`DisableSR` = 1). */
+const CLAVE_DIRECTIVA_RESTAURACION = String.raw`HKLM:\SOFTWARE\Policies\Microsoft\Windows NT\SystemRestore`;
 
 /**
  * Script ELEVADO: crea un punto de restauración con `Checkpoint-Computer` y COMPRUEBA que se creó
- * contando los puntos antes y después (Windows omite el nuevo, solo con un aviso, si hay uno de
- * las últimas 24 h). Sale con 41 solo si la Protección del sistema está apagada, con 42 si no
- * aumentó el número de puntos y con 43 ante cualquier otro error.
+ * comparando el `SequenceNumber` más alto antes y después (no el número de puntos: Windows puede
+ * purgar el más antiguo al crear el nuevo; y omite el nuevo, solo con un aviso, si hay uno de las
+ * últimas 24 h). Sale con 41 solo si la Protección del sistema está apagada (intervalo 0 o la
+ * directiva `DisableSR`), con 42 si el número de secuencia no subió y con 43 ante cualquier otro
+ * error.
  */
 export function scriptPuntoRestauracion(): string {
-  const contar = '@(Get-ComputerRestorePoint -ErrorAction SilentlyContinue).Count';
   return [
     "$ErrorActionPreference = 'Stop'",
     // Con un PSModulePath heredado de PowerShell 7, Windows PowerShell no cargaba el módulo.
     PREAMBULO_MODULOS,
+    'function Get-SecuenciaMaxima {',
+    '  $m = [uint32]0',
+    '  foreach ($r in @(Get-ComputerRestorePoint -ErrorAction SilentlyContinue)) {',
+    '    $n = [uint32]$r.SequenceNumber',
+    '    if ($n -gt $m) { $m = $n }',
+    '  }',
+    '  return $m',
+    '}',
     'try {',
+    `  $sr = (Get-ItemProperty -Path ${literalPowerShell(CLAVE_DIRECTIVA_RESTAURACION)} -Name 'DisableSR' -ErrorAction SilentlyContinue).DisableSR`,
+    `  if ($null -ne $sr -and $sr -eq 1) { exit ${SALIDA_PUNTO_RESTAURACION.apagada} }`,
     `  $i = (Get-ItemProperty -Path ${literalPowerShell(CLAVE_RESTAURACION)} -Name 'RPSessionInterval' -ErrorAction SilentlyContinue).RPSessionInterval`,
     `  if ($null -ne $i -and $i -eq 0) { exit ${SALIDA_PUNTO_RESTAURACION.apagada} }`,
-    `  $antes = ${contar}`,
+    '  $antes = Get-SecuenciaMaxima',
     `  Checkpoint-Computer -Description ${literalPowerShell(DESCRIPCION_PUNTO)} -RestorePointType 'MODIFY_SETTINGS' -WarningAction SilentlyContinue`,
-    `  $despues = ${contar}`,
+    '  $despues = Get-SecuenciaMaxima',
     `  if ($despues -le $antes) { exit ${SALIDA_PUNTO_RESTAURACION.reciente} }`,
     `} catch { exit ${SALIDA_PUNTO_RESTAURACION.fallo} }`,
     'exit 0',

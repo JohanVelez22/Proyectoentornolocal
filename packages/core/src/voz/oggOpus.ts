@@ -29,6 +29,12 @@ const PRE_SKIP = 312;
 const MAX_PAQUETE = 3828;
 /** Tope de páginas OGG que se leen (una nota de 5 min ocupa unas 300). */
 const MAX_PAGINAS = 20_000;
+/**
+ * Tope de paquetes por segundo de nota: Telegram graba tramas de 20 ms (50 por segundo); se admite
+ * el doble (tramas de 10 ms). Tope absoluto aparte, sea cual sea la duración pedida.
+ */
+const PAQUETES_POR_SEGUNDO = 100;
+const MAX_PAQUETES = 40_000;
 /** Cada cuántos paquetes se cede el hilo: el proceso principal no se congela con una nota larga. */
 const CEDER_CADA = 50;
 
@@ -66,7 +72,12 @@ interface CabeceraOpus {
  * comprueban la firma, la versión y el CRC de cada página; los flujos de otro número de serie se
  * ignoran.
  */
-export function paquetesOgg(b: Uint8Array): { cabecera: CabeceraOpus; paquetes: Uint8Array[] } {
+export function paquetesOgg(
+  b: Uint8Array,
+  maxPaquetes = MAX_PAQUETES,
+): { cabecera: CabeceraOpus; paquetes: Uint8Array[] } {
+  // Las dos cabeceras (OpusHead y OpusTags) son paquetes también.
+  const tope = Math.min(maxPaquetes, MAX_PAQUETES) + 2;
   const v = new DataView(b.buffer, b.byteOffset, b.byteLength);
   let pos = 0;
   let serie: number | null = null;
@@ -104,6 +115,7 @@ export function paquetesOgg(b: Uint8Array): { cabecera: CabeceraOpus; paquetes: 
         p += s;
         // Un segmento de menos de 255 bytes cierra el paquete.
         if (s < 255) {
+          if (paquetes.length >= tope) throw invalido();
           const paquete = new Uint8Array(largoActual);
           let o = 0;
           for (const t of trozos) {
@@ -169,11 +181,15 @@ export async function decodificarOggOpus(
   o: { maxSegundos: number; senal?: AbortSignal },
 ): Promise<Int16Array> {
   if (!(b instanceof Uint8Array) || b.length < 47) throw invalido();
-  const { cabecera, paquetes } = paquetesOgg(b);
+  const maxPaquetes = Math.ceil((Math.max(0, o.maxSegundos) + 1) * PAQUETES_POR_SEGUNDO);
+  const { cabecera, paquetes } = paquetesOgg(b, maxPaquetes);
   let total48 = 0;
   for (const p of paquetes) {
     if (p.length === 0 || p.length > MAX_PAQUETE) throw invalido();
-    total48 += muestrasPaquete(p);
+    // Un paquete sin muestras (TOC código 3 con 0 tramas) no es audio: solo infla la lista.
+    const m = muestrasPaquete(p);
+    if (m === 0) throw invalido();
+    total48 += m;
   }
   if (total48 - cabecera.preSkip > (o.maxSegundos + 1) * HZ_OPUS) {
     throw new ErrorWolf('voz.audio_largo', 'El audio es demasiado largo.', {

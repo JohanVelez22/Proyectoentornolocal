@@ -385,6 +385,28 @@ describe('Telegram en el proceso principal: respuesta con voz (Q9)', () => {
     expect(m.tg.enviados().some((e) => e.texto === 'Pulse «Nueva base».')).toBe(true);
     await m.svc.detener();
   });
+
+  it('la síntesis lleva la señal de Telegram: al desvincular el chat se corta en el acto', async () => {
+    const senales: (AbortSignal | undefined)[] = [];
+    const m = montar([], undefined, {
+      vozSintetizarWav: (_t: string, _v: string, _vel: number, senal?: AbortSignal) => {
+        senales.push(senal);
+        // Como el motor real: solo termina si se cancela su señal (si no, hasta su plazo).
+        return new Promise<Buffer>((_r, rechazar) => {
+          senal?.addEventListener('abort', () => rechazar(new Error('cancelada')), { once: true });
+        });
+      },
+    });
+    await vincular(m);
+    await m.svc.configurar({ respuestaVoz: 'siempre', vozRespuesta: 'es_ES-davefx-medium' });
+    m.tg.escribir(55, '¿Cómo creo una base de datos?');
+    await hasta(() => senales.length === 1);
+    expect(senales[0]).toBeInstanceOf(AbortSignal);
+    expect(senales[0]!.aborted).toBe(false);
+    await m.svc.desvincular(true);
+    expect(senales[0]!.aborted).toBe(true);
+    await m.svc.detener();
+  });
 });
 
 describe('textos del bot', () => {

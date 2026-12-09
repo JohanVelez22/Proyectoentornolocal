@@ -32,6 +32,47 @@ const energia = (pcm: Int16Array): number => {
   return s / Math.max(1, pcm.length);
 };
 
+/** Una página OGG (serie 1) con paquetes de menos de 255 bytes: un segmento por paquete. */
+function paginaOgg(paquetes: Uint8Array[], secuencia: number, tipo: number): Uint8Array {
+  const cuerpo = paquetes.reduce((s, p) => s + p.length, 0);
+  const b = new Uint8Array(27 + paquetes.length + cuerpo);
+  const v = new DataView(b.buffer);
+  b.set([0x4f, 0x67, 0x67, 0x53, 0, tipo]);
+  v.setUint32(14, 1, true);
+  v.setUint32(18, secuencia, true);
+  b[26] = paquetes.length;
+  let o = 27;
+  for (const p of paquetes) b[o++] = p.length;
+  for (const p of paquetes) {
+    b.set(p, o);
+    o += p.length;
+  }
+  v.setUint32(22, crcOgg(b), true);
+  return b;
+}
+
+/** Un OGG/Opus mínimo hecho a mano: OpusHead, OpusTags y los paquetes dados. */
+function oggDePaquetes(paquetes: Uint8Array[]): Uint8Array {
+  const head = new Uint8Array(19);
+  head.set(new TextEncoder().encode('OpusHead'));
+  head[8] = 1;
+  head[9] = 1;
+  const tags = new Uint8Array(16);
+  tags.set(new TextEncoder().encode('OpusTags'));
+  const paginas = [paginaOgg([head], 0, 2), paginaOgg([tags], 1, 0)];
+  for (let i = 0; i < paquetes.length; i += 255) {
+    paginas.push(paginaOgg(paquetes.slice(i, i + 255), paginas.length, 0));
+  }
+  const total = paginas.reduce((s, p) => s + p.length, 0);
+  const r = new Uint8Array(total);
+  let o = 0;
+  for (const p of paginas) {
+    r.set(p, o);
+    o += p.length;
+  }
+  return r;
+}
+
 describe('OGG/Opus sin ffmpeg (notas de voz de Telegram)', () => {
   it('CRC de OGG: el valor conocido de «OggS» con ceros', () => {
     expect(crcOgg(new Uint8Array(0))).toBe(0);
@@ -97,6 +138,34 @@ describe('OGG/Opus sin ffmpeg (notas de voz de Telegram)', () => {
     await expect(
       decodificarOggOpus(ogg, { maxSegundos: 10, senal: ctl.signal }),
     ).rejects.toMatchObject({ codigo: 'herramientas.transcripcion_cancelada' });
+  });
+
+  it('un paquete de 0 muestras (TOC código 3 con 0 tramas) da voz.audio_invalido antes de decodificar', async () => {
+    // Con la señal ya cancelada, llegar a decodificar daría «cancelada»: el rechazo es previo.
+    const ctl = new AbortController();
+    ctl.abort();
+    const ogg = oggDePaquetes([new Uint8Array([0x0b, 0x00])]);
+    await expect(
+      decodificarOggOpus(ogg, { maxSegundos: 10, senal: ctl.signal }),
+    ).rejects.toMatchObject({ codigo: 'voz.audio_invalido' });
+  });
+
+  it('el número de paquetes está acotado por la duración máxima (y no solo por la suma de muestras)', async () => {
+    // 20 000 paquetes de 2,5 ms (TOC 0x80: CELT, 120 muestras) = 50 s, por debajo del tope de 60 s
+    // en muestras, pero muchos más paquetes de los que una nota de 60 s puede traer.
+    const ctl = new AbortController();
+    ctl.abort();
+    const paquetes = Array.from({ length: 20_000 }, () => new Uint8Array([0x80, 0x00]));
+    const ogg = oggDePaquetes(paquetes);
+    await expect(
+      decodificarOggOpus(ogg, { maxSegundos: 60, senal: ctl.signal }),
+    ).rejects.toMatchObject({ codigo: 'voz.audio_invalido' });
+    expect(() => paquetesOgg(ogg, 1000)).toThrow(
+      expect.objectContaining({ codigo: 'voz.audio_invalido' }),
+    );
+    // Una nota normal (20 ms por paquete) cabe de sobra.
+    const { ogg: normal } = await codificarOggOpus(tono(3, 16_000, 300), 16_000);
+    expect((await decodificarOggOpus(normal, { maxSegundos: 3 })).length).toBeGreaterThan(0);
   });
 
   it('WAV: ida y vuelta de 16 bits y mezcla de estéreo a mono', () => {

@@ -261,3 +261,83 @@ describe('Modo Hablar: máquina de estados (Q11)', () => {
     expect(m.estados).toEqual(antes);
   });
 });
+
+describe('Hablar: un micrófono lento no se queda abierto (fuga del MediaStream)', () => {
+  /** getUserMedia lento: cada micrófono pedido se abre cuando la prueba lo suelta. */
+  function montarLento() {
+    let reloj = 0;
+    const abiertos: { cancelado: boolean; alNivel: (n: number) => void }[] = [];
+    const pendientes: (() => void)[] = [];
+    const conv = new ConversacionVoz(
+      {
+        ahora: () => reloj,
+        abrirMicrofono: (alNivel) =>
+          new Promise((r) => {
+            const est = { cancelado: false, alNivel };
+            abiertos.push(est);
+            pendientes.push(() =>
+              r({
+                // Terminar también cierra el micrófono (para y suelta las pistas).
+                terminar: async () => {
+                  est.cancelado = true;
+                  return new Uint8Array([1]);
+                },
+                cancelar: () => {
+                  est.cancelado = true;
+                },
+              }),
+            );
+          }),
+        transcribir: async () => '¿Qué hora es?',
+        // Respuesta inmediata: termina antes de que se abra el micrófono de vigilancia.
+        responder: async () => ({ tipo: 'ok', texto: 'Las tres.' }),
+        detenerRespuesta: () => undefined,
+        crearHablante: () => new HablanteFalso(true),
+      },
+      { alCambiar: () => undefined },
+      { manosLibres: true, etiquetaCodigo: 'código', minEnunciadoMs: 0 },
+    );
+    const soltarTodos = async (): Promise<void> => {
+      while (pendientes.length) {
+        pendientes.shift()!();
+        await esperar();
+      }
+    };
+    const frase = async (i: number): Promise<void> => {
+      for (let k = 0; k < 60; k++) {
+        reloj += 50;
+        abiertos[i]!.alNivel(k < 4 ? 0.001 : k < 20 ? 0.15 : 0.001);
+      }
+      await esperar(10);
+    };
+    return { conv, abiertos, pendientes, soltarTodos, frase };
+  }
+
+  it('con manos libres y la respuesta antes que el micrófono de vigilancia, al parar no queda ninguno abierto', async () => {
+    const l = montarLento();
+    const p = l.conv.iniciar();
+    l.pendientes.shift()!();
+    await p;
+    await l.frase(0);
+    // El de vigilancia sigue pendiente y la vuelta ya pidió otro para escuchar.
+    expect(l.abiertos.length).toBeGreaterThanOrEqual(2);
+    await l.soltarTodos();
+    l.conv.detener();
+    await l.soltarTodos();
+    expect(l.abiertos.map((a) => a.cancelado)).toEqual(l.abiertos.map(() => true));
+  });
+
+  it('un micrófono que se abre cuando ya hay otro activo se suelta enseguida', async () => {
+    const l = montarLento();
+    const p = l.conv.iniciar();
+    l.pendientes.shift()!();
+    await p;
+    await l.frase(0);
+    await l.soltarTodos();
+    // Sigue escuchando con uno solo: todos los demás ya se soltaron sin esperar a parar.
+    expect(l.conv.estado).toBe('escuchando');
+    expect(l.abiertos.filter((a) => !a.cancelado)).toHaveLength(1);
+    l.conv.detener();
+    expect(l.abiertos.every((a) => a.cancelado)).toBe(true);
+  });
+});

@@ -213,7 +213,9 @@ export function crearTelegram(d: DepsTelegramMain): ServicioTelegram {
       ? {
           sintetizarVoz: async (texto: string, voz: string, senal: AbortSignal) => {
             if (senal.aborted) throw new ErrorWolf('herramientas.voz_cancelada', 'Cancelado.');
-            const wav = await n.vozSintetizarWav!.call(n, texto, voz, 1);
+            // Con su señal: al desvincular o parar, se mata el proceso de voz en el acto; y el
+            // «Parar» de la ventana (vozCancelar) ya no corta esta síntesis.
+            const wav = await n.vozSintetizarWav!.call(n, texto, voz, 1, senal);
             if (senal.aborted) throw new ErrorWolf('herramientas.voz_cancelada', 'Cancelado.');
             return new Uint8Array(wav.buffer, wav.byteOffset, wav.byteLength);
           },

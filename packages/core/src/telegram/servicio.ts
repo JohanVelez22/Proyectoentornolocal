@@ -108,6 +108,12 @@ export interface ConfigTelegram {
   vozRespuesta: string | null;
 }
 
+/** B6: la aceptación de la nube al recibir un mensaje y el proveedor al que se refería. */
+interface NubeCapturada {
+  aceptada: boolean;
+  proveedor: string | null;
+}
+
 export interface EstadoTelegram {
   activo: boolean;
   token: { configurada: boolean; final: string | null };
@@ -298,6 +304,8 @@ const MAX_CLAVES_AVISO = 200;
 export const MAX_PENDIENTES = 5;
 /** Una solicitud `/start` sin aprobar caduca a las 24 h (también tras reiniciar la app). */
 export const CADUCIDAD_PENDIENTE_MS = 24 * 3_600_000;
+/** Como mucho una escritura del archivo por minuto por mensajes de chats desconocidos. */
+const INTERVALO_IGNORADO_MS = 60_000;
 /** Tope del texto que se convierte en voz (el mensaje de texto va entero). */
 export const MAX_TEXTO_VOZ = 1500;
 /** Tipos MIME de un archivo de audio que se entiende (el de las notas de voz: OGG con Opus). */
@@ -460,6 +468,10 @@ export class ServicioTelegram {
   private conexion: ConexionTelegram = 'desconectado';
   private codigoError: string | null = null;
   private ignorados = 0;
+  /** Reloj monótono de la última escritura por un mensaje ignorado (límite de una por minuto). */
+  private ignoradoGuardadoEn: number | null = null;
+  /** Hay un `ultimoIgnorado` en memoria que aún no se escribió. */
+  private ignoradoSinGuardar = false;
   private cola: Promise<void> = Promise.resolve();
   private colaRegistro: Promise<void> = Promise.resolve();
   private bucle: Promise<void> | null = null;
@@ -639,6 +651,8 @@ export class ServicioTelegram {
   // ---------- persistencia ----------
 
   protected guardarConfig(): Promise<void> {
+    // Cada escritura lleva la configuración entera: también el último ignorado pendiente.
+    this.ignoradoSinGuardar = false;
     const texto = JSON.stringify(this.config, null, 2);
     this.cola = this.cola
       .then(async () => {
@@ -1027,6 +1041,7 @@ export class ServicioTelegram {
   async detener(): Promise<void> {
     await this.detenerBucle();
     this.fijarConexion('desconectado', null);
+    if (this.ignoradoSinGuardar) await this.guardarConfig();
     await this.guardado();
   }
 
@@ -1218,7 +1233,18 @@ export class ServicioTelegram {
         usuario: m.usuario,
         fecha: new Date(this.ahora()).toISOString(),
       };
-      await this.guardarConfig();
+      // Un desconocido no puede forzar una escritura del archivo por mensaje: en memoria siempre
+      // al día; en disco como mucho una vez por minuto (lo que falte se guarda al detener).
+      const t = this.monotono();
+      if (
+        this.ignoradoGuardadoEn === null ||
+        t - this.ignoradoGuardadoEn >= INTERVALO_IGNORADO_MS
+      ) {
+        this.ignoradoGuardadoEn = t;
+        await this.guardarConfig();
+      } else {
+        this.ignoradoSinGuardar = true;
+      }
     }
     this.ignorar(m.chatId, m.usuario, 'ignorado');
   }
@@ -1382,7 +1408,7 @@ export class ServicioTelegram {
       await this.enviarAlChat(this.d.textos().ocupado, 'respuesta');
       return;
     }
-    this.preguntarAlAsistente(m.chatId, texto, this.config.nubeAceptada);
+    this.preguntarAlAsistente(m.chatId, texto, this.nubeCapturada());
   }
 
   /** Lanza un trabajo en segundo plano: el sondeo sigue y puede recibir un «Sí» o un «No». */
@@ -1408,7 +1434,7 @@ export class ServicioTelegram {
   private preguntarAlAsistente(
     chatId: number,
     texto: string,
-    nubeAceptada: boolean,
+    nubeAceptada: NubeCapturada,
     imagenes?: ImagenChatIa[],
   ): void {
     this.enSegundoPlano((senal) =>
@@ -1452,7 +1478,7 @@ export class ServicioTelegram {
       return;
     }
     const chatId = m.chatId;
-    const nube = this.config.nubeAceptada;
+    const nube = this.nubeCapturada();
     this.enSegundoPlano(async (senal) => {
       let texto: string;
       try {
@@ -1514,7 +1540,7 @@ export class ServicioTelegram {
     m: MensajeTelegram,
     texto: string,
     segundos: number,
-    nube: boolean,
+    nube: NubeCapturada,
     senal: AbortSignal,
   ): Promise<CierrePregunta> {
     const chatId = m.chatId;
@@ -1566,7 +1592,7 @@ export class ServicioTelegram {
       return;
     }
     const chatId = m.chatId;
-    const nube = this.config.nubeAceptada;
+    const nube = this.nubeCapturada();
     const pregunta = (m.leyenda ?? '').trim() || t.preguntaFoto;
     this.enSegundoPlano(async (senal) => {
       let imagen: ImagenChatIa;
@@ -1596,6 +1622,20 @@ export class ServicioTelegram {
     });
   }
 
+  /** B6: la aceptación de la nube y el proveedor al que se refería, tal como estaban al recibir. */
+  private nubeCapturada(): NubeCapturada {
+    return { aceptada: this.config.nubeAceptada, proveedor: this.config.proveedorIa };
+  }
+
+  /**
+   * B6: la aceptación vale al PREGUNTAR solo si se dio al recibir, sigue dada ahora y el proveedor
+   * no cambió entretanto (descargar o transcribir puede tardar minutos). Si no, la pregunta va sin
+   * confirmar y un proveedor en la nube la rechaza (se responde «acéptelo en la app»).
+   */
+  private nubeSigueAceptada(nube: NubeCapturada): boolean {
+    return nube.aceptada && this.config.nubeAceptada && this.config.proveedorIa === nube.proveedor;
+  }
+
   /** «Escribiendo…» mientras el modelo piensa; devuelve la función que lo apaga. */
   private iniciarEscribiendo(chatId: number): () => void {
     const cliente = this.cliente;
@@ -1613,7 +1653,7 @@ export class ServicioTelegram {
   private async responderPregunta(
     chatId: number,
     texto: string,
-    nubeAceptada: boolean,
+    nube: NubeCapturada,
     senal: AbortSignal,
     imagenes?: ImagenChatIa[],
     porVoz = false,
@@ -1624,7 +1664,7 @@ export class ServicioTelegram {
       const r = await this.d.preguntar(texto, {
         proveedorId: this.config.proveedorIa,
         modeloLocal: this.config.proveedorIa === null ? this.config.modeloLocal : null,
-        confirmadoNube: nubeAceptada,
+        confirmadoNube: this.nubeSigueAceptada(nube),
         senal,
         ...(imagenes?.length ? { imagenes } : {}),
       });

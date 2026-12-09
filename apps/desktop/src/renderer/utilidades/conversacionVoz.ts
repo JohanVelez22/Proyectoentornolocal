@@ -147,6 +147,8 @@ export class ConversacionVoz {
   /**
    * Abre el micrófono. Sus niveles solo cuentan mientras sea EL micrófono actual (`this.mic`): uno
    * que ya se soltó o se cambió no mueve nada. null si no se pudo o si la vuelta ya no vale.
+   * Un micrófono que llega tarde (la vuelta cambió o ya hay otro abierto) se suelta en el acto: si
+   * no, su MediaStream, su grabadora y su temporizador quedarían vivos sin que nadie los cierre.
    */
   private async abrir(t: number): Promise<MicrofonoHablar | null> {
     const propio: { m: MicrofonoHablar | null } = { m: null };
@@ -158,7 +160,7 @@ export class ConversacionVoz {
     } catch {
       return null;
     }
-    if (!this.vivo(t)) {
+    if (!this.vivo(t) || this.mic !== null) {
       m.cancelar();
       return null;
     }
@@ -173,7 +175,8 @@ export class ConversacionVoz {
     this.detector.reiniciar(this.d.ahora());
     this.cerrando = false;
     const m = await this.abrir(t);
-    if (!m && this.vivo(t)) this.detener('microfono');
+    // Sin micrófono propio solo es un fallo si tampoco hay otro abierto en esta vuelta.
+    if (!m && this.vivo(t) && this.mic === null) this.detener('microfono');
   }
 
   private alNivel(nivel: number): void {
@@ -274,7 +277,8 @@ export class ConversacionVoz {
     }
     this.hablante = null;
     this.soltarMicrofono();
-    if (this.opciones.manosLibres) await this.escuchar(t);
+    // Vuelta nueva: el micrófono de vigilancia que aún se esté abriendo ya no vale y se soltará.
+    if (this.opciones.manosLibres) await this.escuchar(++this.turno);
     else this.detener('vuelta');
   }
 }

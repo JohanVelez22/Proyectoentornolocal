@@ -4548,8 +4548,13 @@ export class Nucleo {
     return this.motoresLocales().vozSintetizar(o);
   }
   /** Texto a WAV con una voz instalada (para Telegram y otros que necesiten el audio, no la ventana). */
-  vozSintetizarWav(texto: string, voz: string, velocidad = 1): Promise<Buffer> {
-    return this.motoresLocales().vozSintetizarWav(texto, voz, velocidad);
+  vozSintetizarWav(
+    texto: string,
+    voz: string,
+    velocidad = 1,
+    senal?: AbortSignal,
+  ): Promise<Buffer> {
+    return this.motoresLocales().vozSintetizarWav(texto, voz, velocidad, senal);
   }
   vozCancelar(): void {
     this.motoresLocalesServ?.vozCancelar();

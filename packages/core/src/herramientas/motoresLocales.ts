@@ -481,12 +481,19 @@ export class MotoresLocales {
    * Convierte el texto en un WAV (Buffer) con una voz instalada: pensado para quien necesite el audio
    * sin pasar por la ventana (p. ej. las notas de voz de Telegram, que otro paquete codifica a OGG/Opus:
    * no hay un codificador Opus en las dependencias, así que aquí solo se entrega WAV).
+   * Con `senal`, solo su dueño la cancela: el «Parar» de la ventana (`vozCancelar`) no la toca.
    */
-  async vozSintetizarWav(texto: string, voz: string, velocidad = 1): Promise<Buffer> {
-    const r = await this.voz.sintetizar({ texto, voz, velocidad });
+  async vozSintetizarWav(
+    texto: string,
+    voz: string,
+    velocidad = 1,
+    senal?: AbortSignal,
+  ): Promise<Buffer> {
+    const r = await this.voz.sintetizar({ texto, voz, velocidad, ...(senal ? { senal } : {}) });
     return Buffer.from(r.wav);
   }
 
+  /** Cancela la síntesis de la ventana (la que se pidió sin señal propia). */
   vozCancelar(): void {
     this.voz.cancelar();
   }

@@ -376,6 +376,30 @@ describe('TextoAVoz', () => {
     expect(await readdir(base)).toEqual([]);
   });
 
+  it('cada quien cancela solo lo suyo: cancelar() (la ventana) no mata la síntesis con señal propia (Telegram)', async () => {
+    const colgado = crear(() => undefined);
+    const ctl = new AbortController();
+    const deTelegram = colgado.v
+      .sintetizar({ texto: 'hola', voz: VOZ.id, velocidad: 1, senal: ctl.signal })
+      .then(
+        () => null,
+        (e: unknown) => e,
+      );
+    await new Promise((r) => setTimeout(r, 30));
+    // «Parar» en la ventana: no es su síntesis.
+    colgado.v.cancelar();
+    await new Promise((r) => setTimeout(r, 30));
+    expect(colgado.llamadas[0]!.killed).toBe(false);
+    // Mientras tanto, la ventana sigue viendo el motor ocupado (el texto de siempre).
+    await expect(
+      colgado.v.sintetizar({ texto: 'hola', voz: VOZ.id, velocidad: 1 }),
+    ).rejects.toMatchObject({ codigo: 'herramientas.voz_ocupada' });
+    // Su dueño (p. ej. al desvincular el chat) sí la corta en el acto.
+    ctl.abort();
+    expect(await deTelegram).toMatchObject({ codigo: 'herramientas.voz_cancelada' });
+    expect(colgado.llamadas[0]!.killed).toBe(true);
+  });
+
   it('prepararTextoVoz quita controles y unifica espacios', () => {
     expect(prepararTextoVoz(' a\r\n b\t\tc\u0001d ')).toBe('a b c d');
   });

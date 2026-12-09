@@ -3,7 +3,7 @@ import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { ErrorWolf } from '../src/errores';
 import { jpegPrueba } from './imagenesPrueba';
-import { hasta, TOKEN_PRUEBA } from './telegram-falso';
+import { hasta, TelegramFalso, TOKEN_PRUEBA } from './telegram-falso';
 import { carpeta, montar, usarCarpetaTemporal, vinculado, type Montaje } from './telegram-montaje';
 
 usarCarpetaTemporal();
@@ -88,6 +88,91 @@ describe('Telegram G4: notas de voz', () => {
     await hasta(() => m.tg.offsets().some((o) => o > id));
     expect(llamadas).toBe(0);
     expect(m.tg.llamadas.some((l) => l.metodo === 'getFile')).toBe(false);
+    await m.svc.detener();
+  });
+});
+
+describe('Telegram B6: la aceptación de la nube se comprueba al preguntar, no al recibir', () => {
+  /** Nube aceptada para «openai»; el asistente falso exige la aceptación como el real. */
+  async function conNube(extra: Parameters<typeof montar>[0] = {}): Promise<Montaje> {
+    const m = montar(extra);
+    m.asistente.nube = true;
+    await vinculado(m);
+    await m.svc.configurar({ proveedorIa: 'openai', nubeAceptada: true });
+    return m;
+  }
+
+  const cambios: [string, (m: Montaje) => Promise<void>][] = [
+    // Cambia de proveedor y acepta el aviso del nuevo: la aceptación capturada era para el otro.
+    [
+      'cambia de proveedor',
+      async (m) => {
+        await m.svc.configurar({ proveedorIa: 'anthropic' });
+        await m.svc.configurar({ nubeAceptada: true });
+      },
+    ],
+    ['retira la aceptación', (m) => m.svc.configurar({ nubeAceptada: false })],
+  ];
+
+  for (const [nombre, cambiar] of cambios) {
+    it(`nota de voz: si ${nombre} mientras se transcribe, la pregunta no sale confirmada`, async () => {
+      let soltar!: () => void;
+      let enCurso = false;
+      const m = await conNube({
+        transcribir: async () => {
+          enCurso = true;
+          await new Promise<void>((r) => (soltar = r));
+          return '¿cómo creo una base?';
+        },
+      });
+      m.tg.notaDeVoz(55, OGG);
+      await hasta(() => enCurso);
+      await cambiar(m);
+      soltar();
+      await hasta(() => textos(m).includes('NUBE_EN_APP'));
+      expect(textos(m)).not.toContain('respuesta de Zen-Pas');
+      expect(m.asistente.preguntas.every((p) => !p.confirmadoNube)).toBe(true);
+      await m.svc.detener();
+    });
+
+    it(`foto: si ${nombre} mientras se descarga, la pregunta no sale confirmada`, async () => {
+      let soltar!: () => void;
+      let enCurso = false;
+      const tg = new TelegramFalso();
+      const m = montar(
+        {
+          fetch: async (url, init) => {
+            if (url.includes('/file/bot')) {
+              enCurso = true;
+              await new Promise<void>((r) => (soltar = r));
+            }
+            return tg.fetch(url, init);
+          },
+        },
+        tg,
+      );
+      m.asistente.nube = true;
+      await vinculado(m);
+      await m.svc.configurar({ proveedorIa: 'openai', nubeAceptada: true });
+      m.tg.foto(55, JPEG, '¿qué error es este?');
+      await hasta(() => enCurso);
+      await cambiar(m);
+      soltar();
+      await hasta(() => textos(m).includes('NUBE_EN_APP'));
+      expect(textos(m)).not.toContain('respuesta de Zen-Pas');
+      expect(m.asistente.preguntas.every((p) => !p.confirmadoNube)).toBe(true);
+      await m.svc.detener();
+    });
+  }
+
+  it('sin cambios en vuelo, la nota con la nube aceptada sí llega confirmada', async () => {
+    const m = await conNube({ transcribir: async () => '¿cómo creo una base?' });
+    m.tg.notaDeVoz(55, OGG);
+    await hasta(() => textos(m).includes('respuesta de Zen-Pas'));
+    expect(m.asistente.preguntas.at(-1)).toMatchObject({
+      proveedorId: 'openai',
+      confirmadoNube: true,
+    });
     await m.svc.detener();
   });
 });

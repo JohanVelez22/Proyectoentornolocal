@@ -241,7 +241,8 @@ export class TextoAVoz {
     }
     this.ocupada = true;
     const control = new AbortController();
-    this.control = control;
+    // Con señal propia (p. ej. Telegram) solo su dueño la cancela; `cancelar()` es de la ventana.
+    this.control = o.senal ? null : control;
     const alAbortarFuera = (): void => control.abort();
     if (o.senal?.aborted) control.abort();
     else o.senal?.addEventListener('abort', alAbortarFuera, { once: true });
@@ -254,7 +255,10 @@ export class TextoAVoz {
     }
   }
 
-  /** Cancela la síntesis en curso: se mata solo ese proceso. */
+  /**
+   * Cancela la síntesis en curso pedida SIN señal propia (la de la ventana): se mata solo ese
+   * proceso. Una síntesis con señal (la de Telegram) no se toca: la cancela su dueño.
+   */
   cancelar(): void {
     this.control?.abort();
   }
