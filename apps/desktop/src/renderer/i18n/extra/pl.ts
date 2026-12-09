@@ -6821,8 +6821,6 @@ export const plExtra: TextosParciales = {
         no: 'Niezalecany',
         desconocido: 'Brak danych',
       },
-      fuera: 'Poza katalogiem',
-      fueraTitulo: 'Nie ma go na liście? Pobierz według dokładnej nazwy',
       descripcionOriginal: 'Opis oryginalny (angielski)',
       tamanos: (n: number) =>
         n === 1
@@ -6830,8 +6828,6 @@ export const plExtra: TextosParciales = {
           : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20)
             ? `${n} rozmiary`
             : `${n} rozmiarów`,
-      fueraNota: 'Rzeczywisty rozmiar według rejestru. Możliwości modelu poznasz po pobraniu.',
-      consultando: 'Sprawdzanie rozmiaru w rejestrze…',
       sinTamano: 'Rozmiar nieznany',
       aprox: '≈',
       cuantizacion: 'Kwantyzacja',
@@ -6840,6 +6836,7 @@ export const plExtra: TextosParciales = {
       confirmarDisco: (tam: string, libre: string) =>
         `Waży ${tam} i zostałoby tylko ${libre} wolnego miejsca: pobrać?`,
       mostrando: (n: number, total: number) => `Pokazano ${n} z ${total}`,
+      sinResultadosTitulo: 'Nie znaleziono wyników',
       sinResultados: 'Żaden model nie pasuje do filtrów.',
       mostrarMas: 'Pokaż więcej',
       cargando: 'Przygotowywanie katalogu…',

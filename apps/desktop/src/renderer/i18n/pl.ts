@@ -1411,8 +1411,6 @@ export const pl: TextosParciales = {
       avisoTexto:
         'Protokół FTP przesyła nazwy użytkowników, hasła i pliki bez szyfrowania. Każdy komputer w sieci lokalnej będzie mógł próbować się połączyć. Należy używać tej opcji wyłącznie w zaufanej sieci.',
       avisoConfirmar: 'Zezwolić',
-      mostrarMas: 'Pokaż więcej',
-      mostrarMenos: 'Pokaż mniej',
       redLocalActivada: 'FTP akceptuje połączenia z sieci lokalnej',
       redLocalDesactivada: 'FTP akceptuje połączenia tylko z tego komputera',
     },

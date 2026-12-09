@@ -9,7 +9,6 @@ import {
   descripcionLocalizada,
   familiaDelCatalogo,
 } from '../src/renderer/utilidades/descripcionModelo';
-import { nombreLibreOfrecido } from '../src/renderer/utilidades/explorador';
 import { GUIAS_NUBE } from '../src/renderer/utilidades/ia';
 import { claveLogoDe, logoDe } from '../src/renderer/utilidades/logosTecnologia';
 import type { EntradaExplorador } from '../src/shared/api';
@@ -151,43 +150,6 @@ describe('Descripciones de modelos en el idioma de la interfaz', () => {
     ]);
     expect(m.get('qwen3')).toBe(3);
     expect(m.get('gemma3')).toBe(1);
-  });
-});
-
-describe('«Fuera del catálogo»: solo cuando no hay resultados o el nombre es completo', () => {
-  const lista = [
-    entrada('deepseek-r1:7b'),
-    entrada('deepseek-r1:14b'),
-    entrada('deepseek-coder:6.7b'),
-    entrada('qwen3:8b'),
-    entrada('qwen3:32b'),
-    entrada('llama3.2:3b'),
-  ];
-
-  it('mientras se escribe un nombre parcial (ya hay resultados) no se ofrece', () => {
-    expect(nombreLibreOfrecido(lista, 'deeps')).toBeNull();
-    expect(nombreLibreOfrecido(lista, 'qwen')).toBeNull();
-    expect(nombreLibreOfrecido(lista, 'llama')).toBeNull();
-  });
-
-  it('sin ningún resultado parecido, sí', () => {
-    expect(nombreLibreOfrecido(lista, 'zzmodelo')).toBe('zzmodelo');
-    expect(nombreLibreOfrecido(lista, 'usuario/mi-modelo')).toBe('usuario/mi-modelo');
-  });
-
-  it('un familia:etiqueta completo que el catálogo no tiene se ofrece aunque haya resultados', () => {
-    expect(nombreLibreOfrecido(lista, 'qwen3:0.6b-q4_K_M')).toBe('qwen3:0.6b-q4_K_M');
-    expect(nombreLibreOfrecido(lista, 'qwen3:14b')).toBe('qwen3:14b');
-  });
-
-  it('un nombre que ya está (con o sin :latest), vacío o no válido, no', () => {
-    expect(nombreLibreOfrecido(lista, 'qwen3:8b')).toBeNull();
-    expect(
-      nombreLibreOfrecido([entrada('nomic-embed-text:latest')], 'nomic-embed-text'),
-    ).toBeNull();
-    expect(nombreLibreOfrecido(lista, '   ')).toBeNull();
-    expect(nombreLibreOfrecido(lista, 'nombre con espacios')).toBeNull();
-    expect(nombreLibreOfrecido(lista, '../etc')).toBeNull();
   });
 });
 

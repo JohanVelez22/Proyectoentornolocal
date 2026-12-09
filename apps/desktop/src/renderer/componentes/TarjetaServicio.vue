@@ -38,7 +38,7 @@ import { nombreServicio } from '../utilidades/nombreServicio';
 import { esServicioDatos, puertoAlternativo, useServicios } from '../stores/servicios';
 import LogoTecnologia from './LogoTecnologia.vue';
 import EstadoPunto from './EstadoPunto.vue';
-import SeccionPlegable from './SeccionPlegable.vue';
+import TextoAmpliable from './TextoAmpliable.vue';
 import { formatearTamano } from '../utilidades/bd';
 import { destinoVersion } from '../utilidades/foco';
 import { esNumeroVersion } from '../utilidades/version';
@@ -89,9 +89,6 @@ const tarjetaOcupada = computed(
     iniciando.value,
 );
 const esFtp = computed(() => props.servicio.id === 'ftp');
-/** Ayuda larga del FTP: plegada por omisión (una línea) con «Mostrar más». */
-const ayudaFtpAbierta = ref(false);
-const idAyudaFtp = `ayuda-ftp-${props.servicio.id}`;
 /** Servicio propio con puerto, datos y arranque automático (no los externos). */
 const deDatos = computed(() => esServicioDatos(props.servicio.id) && !externo.value);
 const puertoPrincipal = computed(() => props.servicio.puertos[0] ?? null);
@@ -463,53 +460,32 @@ function cambiarRedLocal(valor: boolean): void {
       <span>{{ t.autoIniciar }}</span>
     </label>
 
-    <!-- Q8: abrir el FTP a la red local es avanzado: plegado salvo que ya esté activado. -->
-    <SeccionPlegable
-      v-if="esFtp"
-      :resumen="t.ftp.redLocal"
-      :abierto="servicios.redLocalFtp === true"
-      testid="ftp-avanzadas"
-      class="ftp-avanzadas"
-    >
-      <div class="opcion-bloque">
-        <label class="opcion">
-          <NSwitch
-            size="small"
-            :value="servicios.redLocalFtp ?? false"
-            :loading="ocupado('redLocal')"
-            :disabled="servicios.redLocalFtp === null"
-            :aria-label="t.ftp.redLocal"
-            @update:value="cambiarRedLocal"
-          />
-          <span>{{ t.ftp.redLocal }}</span>
-        </label>
-        <!-- Ayuda larga plegada por omisión: una línea, y «Mostrar más» despliega el resto. -->
-        <div :id="idAyudaFtp" class="ftp-ayuda" :class="{ plegada: !ayudaFtpAbierta }">
-          <small class="ayuda">{{ t.ftp.redLocalAyuda }}</small>
-          <small v-show="ayudaFtpAbierta" class="ayuda">{{ t.ftp.compartir.ayuda }}</small>
-          <NButton
-            text
-            type="primary"
-            size="small"
-            class="ftp-mas"
-            data-testid="ftp-ayuda-alternar"
-            :aria-expanded="ayudaFtpAbierta"
-            :aria-controls="idAyudaFtp"
-            @click="ayudaFtpAbierta = !ayudaFtpAbierta"
-            >{{ ayudaFtpAbierta ? t.ftp.mostrarMenos : t.ftp.mostrarMas }}</NButton
-          >
-        </div>
-        <NButton
-          text
-          type="primary"
+    <!-- El FTP a la red local: plano, como el resto de la tarjeta; la ayuda larga se recorta y se despliega. -->
+    <div v-if="esFtp" class="opcion-bloque" data-testid="ftp-avanzadas">
+      <label class="opcion">
+        <NSwitch
           size="small"
-          class="ftp-compartir"
-          data-testid="ftp-compartir"
-          @click="irACompartir"
-          >{{ t.ftp.compartir.enlace }}</NButton
-        >
-      </div>
-    </SeccionPlegable>
+          :value="servicios.redLocalFtp ?? false"
+          :loading="ocupado('redLocal')"
+          :disabled="servicios.redLocalFtp === null"
+          :aria-label="t.ftp.redLocal"
+          @update:value="cambiarRedLocal"
+        />
+        <span>{{ t.ftp.redLocal }}</span>
+      </label>
+      <TextoAmpliable testid="ftp-ayuda">
+        <small class="ayuda">{{ t.ftp.redLocalAyuda }} {{ t.ftp.compartir.ayuda }}</small>
+      </TextoAmpliable>
+      <NButton
+        text
+        type="primary"
+        size="small"
+        class="ftp-compartir"
+        data-testid="ftp-compartir"
+        @click="irACompartir"
+        >{{ t.ftp.compartir.enlace }}</NButton
+      >
+    </div>
 
     <footer class="pie">
       <span v-if="externo" class="externo">{{ t.externo }}</span>
@@ -808,20 +784,6 @@ function cambiarRedLocal(valor: boolean): void {
   flex-direction: column;
   gap: var(--wc-esp-1);
 }
-.ftp-ayuda {
-  display: flex;
-  flex-direction: column;
-  gap: var(--wc-esp-1);
-}
-/* Plegada: solo la primera línea de la ayuda, para que la tarjeta no estire a sus vecinas. */
-.ftp-ayuda.plegada .ayuda:first-child {
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 1;
-  line-clamp: 1;
-  overflow: hidden;
-}
-.ftp-mas,
 .ftp-compartir {
   align-self: flex-start;
 }

@@ -352,7 +352,6 @@ const api: ApiEntorno = {
     sugeridos: () => invocar('ia.sugeridos'),
     explorarOllama: () => invocar('ia.explorarOllama'),
     actualizarCatalogo: () => invocar('ia.actualizarCatalogo'),
-    tarjetaNombreLibre: (nombre) => invocar('ia.tarjetaNombreLibre', nombre),
     explorarLmStudio: (consulta, autores) => invocar('ia.explorarLmStudio', consulta, autores),
     lmStudioDescargar: (repo, cuantizacion, bytes) =>
       invocar('ia.lmStudioDescargar', repo, cuantizacion, bytes),

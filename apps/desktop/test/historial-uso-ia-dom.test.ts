@@ -309,6 +309,14 @@ describe('IA › Uso: historial de uso', () => {
     expect((q(el, 'uso-borrar') as HTMLButtonElement).disabled).toBe(true);
   });
 
+  it('«Exportar CSV» es un botón verde sin relleno con icono, como «Descargar» de los modelos', async () => {
+    const el = await montar();
+    const b = q(el, 'uso-exportar')!;
+    expect(b.className).toContain('n-button--success-type');
+    expect(b.className).toContain('n-button--secondary');
+    expect(b.querySelector('.n-button__icon')).not.toBeNull();
+  });
+
   it('exportar llama al proceso principal (que abre «Guardar como»)', async () => {
     const el = await montar();
     q(el, 'uso-exportar')!.click();

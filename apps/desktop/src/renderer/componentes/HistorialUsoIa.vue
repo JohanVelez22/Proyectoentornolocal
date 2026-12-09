@@ -185,6 +185,7 @@ function pedirBorrar(): void {
         <NButton
           type="success"
           size="small"
+          secondary
           :loading="ocupado('exportar')"
           :disabled="!hayDatos && origen === 'todos'"
           data-testid="uso-exportar"

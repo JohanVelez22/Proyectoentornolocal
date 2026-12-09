@@ -1399,8 +1399,6 @@ export const it: TextosParciales = {
       avisoTexto:
         'FTP invia utenti, password e file senza cifratura. Qualsiasi dispositivo sulla rete potrà tentare di connettersi. Lo usi solo su una rete attendibile.',
       avisoConfirmar: 'Consenti',
-      mostrarMas: 'Mostra altro',
-      mostrarMenos: 'Mostra meno',
       redLocalActivada: 'FTP accetta connessioni dalla rete locale',
       redLocalDesactivada: 'FTP accetta connessioni solo da questo computer',
     },

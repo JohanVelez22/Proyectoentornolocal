@@ -21,6 +21,8 @@ export const q10Ru = {
     mostrar: 'Показать',
     ocultar: 'Скрыть',
     avanzadas: 'Дополнительные параметры',
+    mostrarMas: 'Показать больше',
+    mostrarMenos: 'Показать меньше',
   },
   doctor: {
     pestanas: 'Разделы Доктора',

@@ -1920,8 +1920,6 @@ export interface ApiEntorno {
     explorarOllama(): Promise<ExploradorOllamaDatos>;
     /** Vuelve a leer ollama.com/library; si falla lanza y sigue el catálogo anterior. */
     actualizarCatalogo(): Promise<ExploradorOllamaDatos>;
-    /** Tarjeta de un nombre escrito a mano que no está en el catálogo (tamaño real del registro). */
-    tarjetaNombreLibre(nombre: string): Promise<EntradaExplorador>;
     /** Explorador de LM Studio: GGUF de Hugging Face (autores por omisión: lmstudio-community). */
     explorarLmStudio(consulta?: string, autores?: string[]): Promise<ExploradorLmStudioDatos>;
     /** Descarga un GGUF con `lms get`; el avance llega por `ia:progreso` con `repo@CUANTIZACION`. */
@@ -4073,7 +4071,6 @@ export const RUTAS_IPC = [
   'ia.sugeridos',
   'ia.explorarOllama',
   'ia.actualizarCatalogo',
-  'ia.tarjetaNombreLibre',
   'ia.explorarLmStudio',
   'ia.lmStudioDescargar',
   'ia.lmStudioCancelar',

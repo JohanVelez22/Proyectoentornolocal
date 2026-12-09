@@ -21,6 +21,8 @@ export const q10Tr = {
     mostrar: 'Göster',
     ocultar: 'Gizle',
     avanzadas: 'Gelişmiş seçenekler',
+    mostrarMas: 'Daha fazla göster',
+    mostrarMenos: 'Daha az göster',
   },
   doctor: {
     pestanas: 'Doktor bölümleri',

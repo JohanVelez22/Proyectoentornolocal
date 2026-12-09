@@ -1352,8 +1352,6 @@ export const ko: TextosParciales = {
       avisoTexto:
         'FTP는 사용자 이름, 비밀번호 및 파일을 암호화하지 않고 전송합니다. 네트워크의 모든 컴퓨터가 연결을 시도할 수 있습니다. 신뢰할 수 있는 네트워크에서만 사용하십시오.',
       avisoConfirmar: '허용',
-      mostrarMas: '더 보기',
-      mostrarMenos: '접기',
       redLocalActivada: 'FTP가 로컬 네트워크 연결을 허용합니다',
       redLocalDesactivada: 'FTP가 이 컴퓨터의 연결만 허용합니다',
     },

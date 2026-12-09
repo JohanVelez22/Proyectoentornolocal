@@ -25,7 +25,7 @@ import { textos } from '../../i18n';
 import { useTelegram } from '../../stores/telegram';
 import { rellenarIdentidad } from '../../utilidades/telegramTexto';
 import EstadoPunto from '../EstadoPunto.vue';
-import SeccionPlegable from '../SeccionPlegable.vue';
+import DetallesAmpliables from '../DetallesAmpliables.vue';
 import TituloSeccion from '../TituloSeccion.vue';
 
 /**
@@ -503,7 +503,7 @@ const quien = (c: { nombre: string; usuario: string | null; id: number }): strin
         </template>
 
         <!-- Q8: la lista larga de avisos va plegada; su resumen dice cuántos están marcados. -->
-        <SeccionPlegable
+        <DetallesAmpliables
           :titulo="t.avisosTitulo"
           :resumen="`${resumenAvisos} · ${t.avisosAyuda}`"
           testid="telegram-avisos-plegable"
@@ -520,7 +520,7 @@ const quien = (c: { nombre: string; usuario: string | null; id: number }): strin
               {{ ta.tipos[tipo] ?? tipo }}
             </NCheckbox>
           </div>
-        </SeccionPlegable>
+        </DetallesAmpliables>
 
         <!-- P9b: las órdenes y el PIN tienen su pestaña; aquí, el aviso y el atajo. -->
         <p class="subtitulo">{{ tc.comandos }}</p>

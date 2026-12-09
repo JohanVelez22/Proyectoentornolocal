@@ -1393,8 +1393,6 @@ export const ja: TextosParciales = {
       avisoTexto:
         'FTPはユーザー名・パスワード・ファイルを暗号化せずに送信します。同じネットワーク上の端末から接続を試行できます。信頼できるネットワークでのみ使用してください。',
       avisoConfirmar: '許可する',
-      mostrarMas: 'もっと見る',
-      mostrarMenos: '閉じる',
       redLocalActivada: 'FTPはローカルネットワークからの接続を受け付けます',
       redLocalDesactivada: 'FTPはこのPCからの接続のみを受け付けます',
     },

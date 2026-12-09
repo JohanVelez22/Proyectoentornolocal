@@ -1857,7 +1857,6 @@ const TABLA: Record<RutaIpc, Manejador> = {
   // el núcleo vuelve a validarlos.
   'ia.explorarOllama': (n) => n.explorarOllama(),
   'ia.actualizarCatalogo': (n) => n.actualizarCatalogoOllama(),
-  'ia.tarjetaNombreLibre': (n, _s, nombre) => n.tarjetaNombreLibre(nombreModelo(nombre)),
   'ia.explorarLmStudio': (n, _s, consulta, autores) =>
     n.explorarLmStudio(
       consulta === undefined ? '' : textoLibre(consulta, 0, 80, 'consulta'),

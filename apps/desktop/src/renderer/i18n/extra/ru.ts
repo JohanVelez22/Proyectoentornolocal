@@ -6776,8 +6776,6 @@ export const ruExtra: TextosParciales = {
         no: 'Не рекомендуется',
         desconocido: 'Нет данных',
       },
-      fuera: 'Вне каталога',
-      fueraTitulo: 'Нет в списке? Скачать по точному названию',
       descripcionOriginal: 'Оригинальное описание (английский)',
       tamanos: (n: number) =>
         n % 10 === 1 && n % 100 !== 11
@@ -6785,8 +6783,6 @@ export const ruExtra: TextosParciales = {
           : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20)
             ? `${n} размера`
             : `${n} размеров`,
-      fueraNota: 'Реальный размер по данным реестра. Возможности станут известны после загрузки.',
-      consultando: 'Запрашиваем размер в реестре…',
       sinTamano: 'Размер неизвестен',
       aprox: '≈',
       cuantizacion: 'Квантование',
@@ -6795,6 +6791,7 @@ export const ruExtra: TextosParciales = {
       confirmarDisco: (tam: string, libre: string) =>
         `Размер ${tam}, после загрузки останется всего ${libre}: скачать?`,
       mostrando: (n: number, total: number) => `Показано ${n} из ${total}`,
+      sinResultadosTitulo: 'Ничего не найдено',
       sinResultados: 'Ни одна модель не подходит под фильтры.',
       mostrarMas: 'Показать ещё',
       cargando: 'Подготовка каталога…',

@@ -249,57 +249,24 @@ describe('Explorador de modelos (Ollama)', () => {
     expect(q('explorador-orden')).not.toBeNull();
   });
 
-  it('un nombre que no está en el catálogo da una tarjeta «Fuera del catálogo» con el tamaño real', async () => {
+  it('si nada coincide muestra el estado vacío estándar, sin «Fuera del catálogo» ni descarga por nombre', async () => {
     vi.useFakeTimers();
-    const tarjetaNombreLibre = vi.fn(async (n: string) =>
-      entrada(n, { bytes: 3.3 * GB, capacidades: [] }),
-    );
-    await montar('ollama', api({ tarjetaNombreLibre }));
+    await montar('ollama', api());
     const campo = document.body.querySelector<HTMLInputElement>('#explorador-texto')!;
-    campo.value = 'gemma3:4b';
+    campo.value = 'zzmodelo';
     campo.dispatchEvent(new Event('input', { bubbles: true }));
     await esperar();
     await vi.advanceTimersByTimeAsync(600);
     await esperar();
-    expect(tarjetaNombreLibre).toHaveBeenCalledWith('gemma3:4b');
-    const libre = q('explorador-libre')!;
-    expect(libre.querySelector('[data-testid="fuera-de-catalogo"]')!.textContent).toContain(
-      'Fuera del catálogo',
-    );
-    expect(libre.textContent).toContain('capacidades se conocerán tras descargarlo');
-    expect(libre.textContent).toMatch(/3[.,]\d GB/);
-    // Un nombre que SÍ está en el catálogo no da tarjeta aparte.
-    campo.value = 'llama3.2:3b';
-    campo.dispatchEvent(new Event('input', { bubbles: true }));
-    await esperar();
-    await vi.advanceTimersByTimeAsync(600);
-    await esperar();
-    expect(q('explorador-libre')).toBeNull();
-    expect(nombresLista()).toEqual(['llama3.2:3b']);
-  });
-
-  it('«Fuera del catálogo» no aparece mientras se escribe un nombre parcial con resultados y va después de la lista', async () => {
-    vi.useFakeTimers();
-    const tarjetaNombreLibre = vi.fn(async (n: string) => entrada(n, { capacidades: [] }));
-    await montar('ollama', api({ tarjetaNombreLibre }));
-    const campo = document.body.querySelector<HTMLInputElement>('#explorador-texto')!;
-    const escribir = async (v: string): Promise<void> => {
-      campo.value = v;
-      campo.dispatchEvent(new Event('input', { bubbles: true }));
-      await esperar();
-      await vi.advanceTimersByTimeAsync(600);
-      await esperar();
-    };
-    await escribir('llama');
+    const vacio = q('explorador-vacio')!;
+    expect(vacio.getAttribute('role')).toBe('status');
+    expect(vacio.textContent).toContain('No se encontraron resultados');
+    expect(q('explorador-lista')).toBeNull();
+    expect(q('explorador-contador')).toBeNull();
+    expect(document.body.textContent).not.toContain('Fuera del catálogo');
+    expect(document.body.textContent).not.toContain('nombre exacto');
     expect(q('explorador-libre-bloque')).toBeNull();
-    expect(tarjetaNombreLibre).not.toHaveBeenCalled();
-    await escribir('zzmodelo');
-    const bloque = q('explorador-libre-bloque')!;
-    expect(bloque.textContent).toContain('¿No está en la lista? Descargar por nombre exacto');
-    const lista = q('explorador-lista');
-    if (lista) {
-      expect(lista.compareDocumentPosition(bloque) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    }
+    expect(q('explorador-libre')).toBeNull();
   });
 
   it('«Descargar» descarga directo (sin preguntar) un modelo pequeño con disco de sobra', async () => {

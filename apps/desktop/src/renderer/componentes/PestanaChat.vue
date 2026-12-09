@@ -382,7 +382,7 @@ const donde = computed(() => chat.uso.usando);
           <NButton
             type="success"
             size="small"
-            quaternary
+            secondary
             :disabled="!chat.actual || chat.enCurso"
             data-testid="chat-exportar"
             @click="exportar"

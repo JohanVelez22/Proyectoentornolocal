@@ -29,8 +29,6 @@ const props = defineProps<{
   libreBytes: number | null;
   /** Se puede descargar ahora (Ollama propio encendido, LM Studio con su CLI). */
   puedeDescargar: boolean;
-  /** Tarjeta de un nombre escrito a mano que no está en el catálogo. */
-  fuera?: boolean;
   /** Cuántos tamaños de esta familia hay en la lista (para el resumen de los idiomas sin texto propio). */
   tamanosFamilia?: number;
 }>();
@@ -158,7 +156,7 @@ const textoPregunta = computed(() => {
 <template>
   <article
     class="tarjeta-modelo wc-tarjeta-tema"
-    :class="{ instalada: instalado, fuera }"
+    :class="{ instalada: instalado }"
     :data-testid="`modelo-${entrada.nombre}`"
   >
     <header class="cab">
@@ -178,8 +176,7 @@ const textoPregunta = computed(() => {
       <span v-else class="tenue" data-testid="veredicto">{{ etiqueta }}</span>
     </header>
 
-    <span v-if="fuera" class="fuera-aviso" data-testid="fuera-de-catalogo">{{ t.fuera }}</span>
-    <span v-else class="uso">{{ ts.categorias[entrada.categoria] }}</span>
+    <span class="uso">{{ ts.categorias[entrada.categoria] }}</span>
     <p
       v-if="descripcion.texto && descripcion.texto !== ts.categorias[entrada.categoria]"
       class="desc"
@@ -192,7 +189,6 @@ const textoPregunta = computed(() => {
       <summary>{{ t.descripcionOriginal }}</summary>
       <p lang="en">{{ descripcion.original }}</p>
     </details>
-    <p v-if="fuera" class="tenue nota">{{ t.fueraNota }}</p>
 
     <ul v-if="entrada.capacidades.length" class="caps" :aria-label="ts.capacidades">
       <li v-for="c in entrada.capacidades" :key="c" class="cap">
@@ -331,20 +327,11 @@ const textoPregunta = computed(() => {
 .tenue {
   color: var(--wc-texto-secundario);
 }
-.uso,
-.fuera-aviso {
+.uso {
   color: var(--wc-texto-secundario);
   font-size: var(--wc-texto-xs);
 }
-.fuera-aviso {
-  align-self: flex-start;
-  padding: 0 var(--wc-esp-2);
-  border: 1px dashed var(--wc-borde-control);
-  border-radius: var(--wc-radio-completo);
-  font-weight: 600;
-}
-.desc,
-.nota {
+.desc {
   display: -webkit-box;
   margin: 0;
   overflow: hidden;
@@ -363,10 +350,6 @@ const textoPregunta = computed(() => {
 }
 .original p {
   margin: var(--wc-esp-1) 0 0;
-}
-.nota {
-  -webkit-line-clamp: 3;
-  line-clamp: 3;
 }
 .caps {
   display: flex;

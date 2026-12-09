@@ -1428,8 +1428,6 @@ export const de: TextosParciales = {
       avisoTexto:
         'FTP überträgt Benutzernamen, Passwörter und Dateien unverschlüsselt. Jedes Gerät in Ihrem Netzwerk kann versuchen, eine Verbindung herzustellen. Verwenden Sie diese Option nur in einem vertrauenswürdigen Netzwerk.',
       avisoConfirmar: 'Zulassen',
-      mostrarMas: 'Mehr anzeigen',
-      mostrarMenos: 'Weniger anzeigen',
       redLocalActivada: 'FTP akzeptiert Verbindungen aus dem lokalen Netzwerk',
       redLocalDesactivada: 'FTP akzeptiert nur Verbindungen von diesem Computer',
     },

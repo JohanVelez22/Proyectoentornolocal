@@ -2191,8 +2191,6 @@ export const fr: Textos = {
       avisoTexto:
         'Le FTP envoie utilisateurs, mots de passe et fichiers sans chiffrement. N’importe quel ordinateur de votre réseau pourra tenter de se connecter. Ne l’utilisez que sur un réseau de confiance.',
       avisoConfirmar: 'Autoriser',
-      mostrarMas: 'Afficher plus',
-      mostrarMenos: 'Afficher moins',
       redLocalActivada: 'Le FTP accepte les connexions du réseau local',
       redLocalDesactivada: 'Le FTP n’accepte que les connexions de cet ordinateur',
       compartir: {
@@ -12538,13 +12536,8 @@ export const fr: Textos = {
         no: 'Déconseillé',
         desconocido: 'Sans données',
       },
-      fuera: 'Hors catalogue',
-      fueraTitulo: 'Pas dans la liste ? Télécharger par nom exact',
       descripcionOriginal: "Description d'origine (anglais)",
       tamanos: (n: number) => (n === 1 ? '1 taille' : `${n} tailles`),
-      fueraNota:
-        'Taille réelle selon le registre. Ses capacités seront connues après le téléchargement.',
-      consultando: 'Consultation de la taille dans le registre…',
       sinTamano: 'Taille inconnue',
       aprox: '≈',
       cuantizacion: 'Quantification',
@@ -12553,6 +12546,7 @@ export const fr: Textos = {
       confirmarDisco: (tam: string, libre: string) =>
         `Il pèse ${tam} et il ne resterait que ${libre} de libre : le télécharger ?`,
       mostrando: (n: number, total: number) => `${n} affichés sur ${total}`,
+      sinResultadosTitulo: 'Aucun résultat',
       sinResultados: 'Aucun modèle ne correspond aux filtres.',
       mostrarMas: 'Afficher plus',
       cargando: 'Préparation du catalogue…',

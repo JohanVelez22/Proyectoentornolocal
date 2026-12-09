@@ -43,10 +43,14 @@ describe('Q1: lista de modelos instalados', () => {
 });
 
 describe('Q1: ayuda del FTP plegable', () => {
-  it('empieza plegada y el botón expone aria-expanded', () => {
+  it('empieza plegada, con el enlace plano «Mostrar más» que expone aria-expanded', () => {
     const s = leer('componentes/TarjetaServicio.vue');
-    expect(s).toContain('const ayudaFtpAbierta = ref(false)');
-    expect(s).toContain(':aria-expanded="ayudaFtpAbierta"');
-    expect(s).toContain('t.ftp.mostrarMas');
+    expect(s).toContain('<TextoAmpliable');
+    expect(s).toContain('data-testid="ftp-compartir"');
+    const t = leer('componentes/TextoAmpliable.vue');
+    expect(t).toContain('const visible = ref(props.abierto)');
+    expect(t).toContain('abierto: false');
+    expect(t).toContain(':aria-expanded="visible"');
+    expect(t).toContain('textos.q10.plegable.mostrarMas');
   });
 });

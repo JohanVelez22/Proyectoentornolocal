@@ -39,6 +39,8 @@
   --wc-texto-lg: 16px;
   --wc-texto-xl: 20px;
   --wc-texto-2xl: 28px;
+  /* Letra base de los textos largos (`.wc-articulo`): fluida, de 15 px (ventana de 900 px) a 18 px (1600 px). */
+  --wc-articulo-base: clamp(15px, calc(15px + (100vw - 900px) * 3 / 700), 18px);
   /* Espaciado. */
   --wc-esp-1: 4px;
   --wc-esp-2: 8px;
@@ -643,8 +645,20 @@ html.cambiando-tema *::after {
  * 1.6, jerarquía h2/h3 clara, párrafos cortos y pasos numerados. Solo variables del tema: el mismo
  * CSS sirve a los 31 temas, en claro y en oscuro. Se aplica con `class="wc-articulo"` (también sobre
  * HTML ya renderizado, como el manual) o con el componente `Articulo.vue`.
+ *
+ * Letra fluida: con la ventana más ancha la letra crece para aprovechar el espacio, de 15 px
+ * (ventana de 900 px o menos) a 18 px (1600 px o más). Los tamaños del texto del artículo (`--wc-texto-*`,
+ * que también usan los títulos, las llamadas y lo pequeño) se recalculan sobre esa base con las
+ * mismas proporciones de siempre (xs 12, sm 13, md 14, lg 16 sobre 14), así que todo escala junto y
+ * el interlineado (1.6) no cambia. La medida se da en `ch`, que sigue a la letra: son siempre unos
+ * 72 caracteres por línea y el ancho en píxeles crece con ella. Se usa el ancho de la ventana (vw),
+ * que ya incluye el zoom del usuario: acercar el zoom reduce los vw y la letra baja sola.
  */
 .wc-articulo {
+  --wc-texto-xs: calc(var(--wc-articulo-base) * 0.857);
+  --wc-texto-sm: calc(var(--wc-articulo-base) * 0.929);
+  --wc-texto-md: var(--wc-articulo-base);
+  --wc-texto-lg: calc(var(--wc-articulo-base) * 1.143);
   max-inline-size: 72ch;
   font-size: var(--wc-texto-md);
   line-height: 1.6;

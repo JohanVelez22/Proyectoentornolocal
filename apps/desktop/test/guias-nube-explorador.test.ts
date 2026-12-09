@@ -13,7 +13,6 @@ import {
 } from '../src/renderer/utilidades/ia';
 import {
   cumpleFiltro,
-  enLista,
   filtrarEntradas,
   ordenarEntradas,
   preguntaAntesDeDescargar,
@@ -186,11 +185,6 @@ describe('lógica del explorador', () => {
     ]);
     // No cambia la lista original.
     expect(lista.map((m) => m.nombre)).toEqual(['a', 'b', 'c', 'd']);
-  });
-
-  it('enLista trata «x» y «x:latest» como el mismo', () => {
-    expect(enLista([e('llama3.2')], 'llama3.2:latest')).toBe(true);
-    expect(enLista([e('llama3.2:3b')], 'llama3.2')).toBe(false);
   });
 
   it('solo pregunta por más de 4 GB o disco justo, y no deja descargar lo que no cabe', () => {

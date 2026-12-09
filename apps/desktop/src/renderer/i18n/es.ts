@@ -2096,8 +2096,6 @@ export const es = {
       avisoTexto:
         'El FTP envía usuarios, claves y archivos sin cifrar. Cualquier equipo de su red podrá intentar conectarse. Úselo solo en una red de confianza.',
       avisoConfirmar: 'Permitir',
-      mostrarMas: 'Mostrar más',
-      mostrarMenos: 'Mostrar menos',
       redLocalActivada: 'El FTP acepta conexiones de la red local',
       redLocalDesactivada: 'El FTP solo acepta conexiones de este equipo',
       compartir: {
@@ -12244,12 +12242,8 @@ export const es = {
         no: 'No recomendado',
         desconocido: 'Sin datos',
       },
-      fuera: 'Fuera del catálogo',
-      fueraTitulo: '¿No está en la lista? Descargar por nombre exacto',
       descripcionOriginal: 'Descripción original (inglés)',
       tamanos: (n: number) => (n === 1 ? '1 tamaño' : `${n} tamaños`),
-      fueraNota: 'Tamaño real según el registro. Sus capacidades se conocerán tras descargarlo.',
-      consultando: 'Consultando el tamaño en el registro…',
       sinTamano: 'Tamaño desconocido',
       aprox: '≈',
       cuantizacion: 'Cuantización',
@@ -12258,6 +12252,7 @@ export const es = {
       confirmarDisco: (tam: string, libre: string) =>
         `Pesa ${tam} y le quedarían solo ${libre} libres: ¿descargarlo?`,
       mostrando: (n: number, total: number) => `Mostrando ${n} de ${total}`,
+      sinResultadosTitulo: 'No se encontraron resultados',
       sinResultados: 'Ningún modelo coincide con los filtros.',
       mostrarMas: 'Mostrar más',
       cargando: 'Preparando el catálogo…',
