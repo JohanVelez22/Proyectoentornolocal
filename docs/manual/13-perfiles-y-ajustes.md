@@ -88,7 +88,7 @@ La tarjeta **Respaldo y perfiles** permite mover su entorno a otro equipo sin ex
 4. Si Windows indica que hay un juego, una presentación o una aplicación a pantalla completa, antes de **Moderado** y **Profundo** aparece el aviso «Hay un juego o una aplicación a pantalla completa: liberar memoria puede causar tirones.»; puede continuar o cancelar.
 5. Al terminar se abre **Aumento medido ahora**, con la memoria disponible antes y después, el aumento de la memoria disponible y el de la memoria libre. «Disponible» es la memoria libre más la lista de espera de Windows, la misma que usa la tarjeta **Memoria** de **Inicio**. Es lo medido en ese instante: Windows reutiliza esa memoria enseguida, así que puede volver a bajar en cuanto otro programa la pida.
 
-Nada se cierra ni se termina: solo se vacía el conjunto de trabajo de los procesos de su usuario y sesión, comprobando de nuevo cada uno justo antes de actuar. Nunca se tocan los procesos del sistema, los servicios de Windows, los de otros usuarios, los elevados, los antivirus, FlyEnv ni PhpWebStudy. Si algo no se puede vaciar, se omite y el resumen lo cuenta.
+Nada se cierra ni se termina: solo se vacía el conjunto de trabajo de los procesos de su usuario y sesión, comprobando de nuevo cada uno justo antes de actuar. Nunca se tocan los procesos del sistema, los servicios de Windows, los de otros usuarios, los elevados, los antivirus ni los de otras herramientas de entorno local. Si algo no se puede vaciar, se omite y el resumen lo cuenta.
 
 ## Copias de seguridad
 

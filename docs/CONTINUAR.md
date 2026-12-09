@@ -71,7 +71,7 @@ Las pruebas de integración de pgvector (`npm run test:win:pgvector`) compilan p
 - El repositorio es **público**: nunca suba `.env`, respaldos, datos de clientes ni claves reales.
 - Los tokens y secretos nunca van en configuración, URLs ni registros, y nunca se imprimen.
 - La carpeta de datos real es `%LOCALAPPDATA%\WolfCoreDev`: ninguna prueba la usa.
-- Nunca detener, matar ni reconfigurar procesos de FlyEnv. Los procesos se matan solo si son propios y por PID, nunca por nombre de imagen.
+- Nunca detener, matar ni reconfigurar procesos de otras herramientas de entorno local. Los procesos se matan solo si son propios y por PID, nunca por nombre de imagen.
 - Las pruebas no tocan el archivo hosts real, el almacén de certificados ni el PATH del usuario, y no abren ventanas reales del sistema.
 - Los servicios nuevos escuchan solo en 127.0.0.1. Nada de reglas de cortafuegos reales.
 - Las acciones destructivas exigen `confirmado === true` en el núcleo, no solo en la interfaz.
@@ -578,7 +578,7 @@ Queda por hacer:
 - **Asistente de primeros pasos:**
   - `primerosPasos/`, con la preferencia `ui.asistenteConfigVisto`.
   - Perfiles php, node, go y rust.
-- **Proyectos › Diagrama:** topología de servicios. Importadores de solo lectura para FlyEnv, WampServer, ServBay y EnvKit.
+- **Proyectos › Diagrama:** topología de servicios. Importadores de solo lectura para otras herramientas de entorno local.
 - **Plantillas** (`proyectos/generadores/plantillas/{rust,go,express,next}`, `versiones.ts`):
   - Versiones exactas y escucha solo en 127.0.0.1.
   - «Conectar a Redis» (`env/redis.ts`) propone `REDIS_URL` a través del gestor de .env.

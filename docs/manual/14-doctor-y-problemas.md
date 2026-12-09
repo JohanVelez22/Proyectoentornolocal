@@ -10,7 +10,7 @@ WolfCore Dev incluye tres pantallas en el grupo **Utilidades** para diagnosticar
 
 1. Abra **Doctor** en la barra lateral (también corre una revisión en segundo plano al iniciar la app).
 2. Pulse **Revisar ahora**. Doctor comprueba:
-   - **Puertos** ocupados (identifica IIS, FlyEnv, Skype, XAMPP) y **Rangos reservados** por Hyper-V/WSL/Docker.
+   - **Puertos** ocupados (identifica IIS, Skype, XAMPP y otras herramientas de entorno local) y **Rangos reservados** por Hyper-V/WSL/Docker.
    - **Autoridad de certificados (CA)** y **Certificados** vencidos o por vencer.
    - **Confianza de la CA** en Node, Python y Firefox.
    - **Archivo hosts** (bloques duplicados o sin cierre, codificación UTF-16, solo lectura, dominios faltantes).
@@ -27,7 +27,7 @@ La revisión **Cortafuegos** de Doctor lee las reglas de entrada del Firewall de
 
 - **WolfCore Dev:** reglas de programas de WolfCore Dev abiertas a la red, junto con los **restos de pruebas de WolfCore**, si los hay. Son las únicas que Doctor puede quitar.
 - **Reglas acotadas a la red local:** reglas de programas de WolfCore Dev limitadas al perfil privado, a la subred local y a puertos concretos (como las que la propia aplicación recomienda al compartir un sitio en la red local). Solo se muestran: no se quitan desde aquí.
-- **Reglas de otros programas:** reglas de FlyEnv, Laragon, XAMPP u otros con nginx, PHP o bases de datos. No son de WolfCore Dev: solo se muestran, **nunca se quitan desde aquí**.
+- **Reglas de otros programas:** reglas de otras herramientas (Laragon, XAMPP…) con nginx, PHP o bases de datos. No son de WolfCore Dev: solo se muestran, **nunca se quitan desde aquí**.
 - **Reglas quitadas que se pueden restaurar:** las que Doctor quitó antes y de las que guardó una copia.
 
 Para quitar las reglas de WolfCore Dev abiertas a la red:
