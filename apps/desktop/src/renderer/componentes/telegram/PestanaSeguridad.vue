@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { HelpCircleOutline, KeyOutline, MailOutline } from '@vicons/ionicons5';
+import { KeyOutline } from '@vicons/ionicons5';
 import { NButton, NInput, NSkeleton, useDialog, useNotification } from 'naive-ui';
-import { computed, onMounted, ref } from 'vue';
+import { computed, onMounted, ref, watchEffect } from 'vue';
 import { useRouter } from 'vue-router';
 import type { ProveedorSmtpPublico } from '../../../shared/api';
 import { api } from '../../api';
@@ -9,6 +9,7 @@ import { mensajeDeError } from '../../composables/useAccion';
 import { textos } from '../../i18n';
 import { useTelegram } from '../../stores/telegram';
 import Desplegable from '../Desplegable.vue';
+import SeccionPlegable from '../SeccionPlegable.vue';
 import TituloSeccion from '../TituloSeccion.vue';
 
 /**
@@ -50,6 +51,21 @@ const direccion = ref('');
 const proveedor = ref<string | null>(null);
 const codigoCorreo = ref('');
 const esperandoCodigo = ref(false);
+/**
+ * La sección del correo se abre sola si hay una verificación o una autorización a medias, y ya no
+ * se pliega sola al terminar (el usuario ve cómo acabó).
+ */
+const correoAbierto = ref(false);
+watchEffect(() => {
+  if (
+    esperandoCodigo.value ||
+    modoCorreo.value !== 'ninguno' ||
+    seg.value?.codigoPendiente === 'vincular' ||
+    seg.value?.codigoPendiente === 'autorizar'
+  ) {
+    correoAbierto.value = true;
+  }
+});
 
 const formatoBien = (p: string): boolean => new RegExp(`^\\d{${PIN_MIN},${PIN_MAX}}$`).test(p);
 
@@ -396,238 +412,248 @@ function quitarCorreo(): void {
     </section>
 
     <!-- PIN olvidado: solo aquí, en este equipo. -->
-    <section v-if="seg?.pin" class="wc-tarjeta-tema tarjeta" data-testid="telegram-olvido">
-      <header class="cabeza">
-        <h2 class="titulo"><TituloSeccion :icono="HelpCircleOutline" :texto="t.olvidoTitulo" /></h2>
-      </header>
-      <p class="ayuda">{{ t.olvidoAyuda }}</p>
-      <template v-if="seg.correo">
-        <p class="ayuda">{{ t.olvidoConCorreo.replace('{correo}', seg.correo.direccion) }}</p>
-        <div class="acciones">
-          <NButton
-            size="small"
-            secondary
-            :disabled="ocupado || seg.solicitudesRestantes === 0"
-            @click="enviarCodigoOlvido"
-          >
-            {{ t.enviarCodigo }}
-          </NButton>
-        </div>
-        <small class="ayuda">{{
-          t.restantes.replace('{n}', String(seg.solicitudesRestantes))
-        }}</small>
-      </template>
-      <p v-else class="ayuda">{{ t.olvidoSinCorreo }}</p>
-      <form class="formulario" @submit.prevent="restablecer">
-        <label v-if="seg.correo" class="campo">
-          <span class="nombre">{{ t.codigo }}</span>
-          <NInput
-            v-model:value="olvCodigo"
-            :maxlength="8"
-            :allow-input="SOLO_DIGITOS"
-            :input-props="{ inputmode: 'numeric', autocomplete: 'one-time-code' }"
-            :aria-label="t.codigo"
-          />
-        </label>
-        <label class="campo">
-          <span class="nombre">{{ t.pinNuevo }}</span>
-          <NInput
-            v-model:value="olvNuevo"
-            type="password"
-            show-password-on="click"
-            :maxlength="PIN_MAX"
-            :allow-input="SOLO_DIGITOS"
-            :input-props="{ inputmode: 'numeric', autocomplete: 'new-password' }"
-            :aria-label="t.pinNuevo"
-          />
-        </label>
-        <label class="campo">
-          <span class="nombre">{{ t.pinRepetir }}</span>
-          <NInput
-            v-model:value="olvRepetir"
-            type="password"
-            show-password-on="click"
-            :maxlength="PIN_MAX"
-            :allow-input="SOLO_DIGITOS"
-            :input-props="{ inputmode: 'numeric', autocomplete: 'new-password' }"
-            :aria-label="t.pinRepetir"
-          />
-        </label>
-        <small v-if="vOlvido.aviso" class="ayuda aviso">{{ vOlvido.aviso }}</small>
-        <small v-if="vOlvido.error" class="ayuda error" role="alert">{{ vOlvido.error }}</small>
-        <div class="acciones">
-          <NButton
-            type="primary"
-            attr-type="submit"
-            :disabled="ocupado || !vOlvido.listo || (!!seg.correo && olvCodigo.trim().length !== 8)"
-          >
-            {{ t.restablecer }}
-          </NButton>
-        </div>
-      </form>
-    </section>
-
-    <!-- Correo de recuperación (opcional). -->
-    <section class="wc-tarjeta-tema tarjeta" data-testid="telegram-correo">
-      <header class="cabeza">
-        <h2 class="titulo"><TituloSeccion :icono="MailOutline" :texto="t.correoTitulo" /></h2>
-      </header>
-      <p class="ayuda">{{ t.correoAyuda }}</p>
-      <NSkeleton v-if="!seg || proveedores === null" text :repeat="3" />
-      <template v-else>
+    <!-- Q8: lo que se usa de vez en cuando va plegado, con su resumen de una línea. -->
+    <SeccionPlegable
+      v-if="seg?.pin"
+      :titulo="t.olvidoTitulo"
+      :resumen="t.olvidoAyuda"
+      :abierto="seg.codigoPendiente === 'restablecer'"
+      testid="telegram-olvido"
+    >
+      <div class="tarjeta">
         <template v-if="seg.correo">
-          <p class="estado">
-            {{
-              t.correoVinculado
-                .replace('{correo}', seg.correo.direccion)
-                .replace('{proveedor}', nombreProveedor(seg.correo.proveedor))
-            }}
-          </p>
-          <div class="acciones">
-            <NButton size="small" secondary :disabled="ocupado" @click="abrirCorreo('cambiar')">
-              {{ t.cambiarCorreo }}
-            </NButton>
-            <NButton
-              type="error"
-              size="small"
-              secondary
-              :disabled="ocupado"
-              @click="abrirCorreo('quitar')"
-            >
-              {{ t.quitarCorreo }}
-            </NButton>
-          </div>
-        </template>
-        <!-- M1: cambiar o quitar un correo vinculado exige el PIN actual o un código a ese correo. -->
-        <div
-          v-if="seg.correo && modoCorreo !== 'ninguno'"
-          class="formulario"
-          data-testid="telegram-correo-autorizar"
-        >
-          <p class="ayuda">{{ t.autorizarAyuda.replace('{correo}', seg.correo.direccion) }}</p>
-          <label v-if="seg.pin" class="campo">
-            <span class="nombre">{{ t.pinActual }}</span>
-            <NInput
-              v-model:value="autPin"
-              type="password"
-              show-password-on="click"
-              :maxlength="PIN_MAX"
-              :allow-input="SOLO_DIGITOS"
-              :input-props="{ inputmode: 'numeric', autocomplete: 'current-password' }"
-              :aria-label="t.pinActual"
-            />
-          </label>
+          <p class="ayuda">{{ t.olvidoConCorreo.replace('{correo}', seg.correo.direccion) }}</p>
           <div class="acciones">
             <NButton
               size="small"
               secondary
               :disabled="ocupado || seg.solicitudesRestantes === 0"
-              @click="enviarCodigoActual"
+              @click="enviarCodigoOlvido"
             >
-              {{ t.enviarCodigoActual }}
+              {{ t.enviarCodigo }}
             </NButton>
           </div>
-          <label class="campo">
-            <span class="nombre">{{ t.codigoActual }}</span>
+          <small class="ayuda">{{
+            t.restantes.replace('{n}', String(seg.solicitudesRestantes))
+          }}</small>
+        </template>
+        <p v-else class="ayuda">{{ t.olvidoSinCorreo }}</p>
+        <form class="formulario" @submit.prevent="restablecer">
+          <label v-if="seg.correo" class="campo">
+            <span class="nombre">{{ t.codigo }}</span>
             <NInput
-              v-model:value="autCodigo"
+              v-model:value="olvCodigo"
               :maxlength="8"
               :allow-input="SOLO_DIGITOS"
               :input-props="{ inputmode: 'numeric', autocomplete: 'one-time-code' }"
-              :aria-label="t.codigoActual"
+              :aria-label="t.codigo"
             />
           </label>
-          <div v-if="modoCorreo === 'quitar'" class="acciones">
-            <NButton type="error" :disabled="ocupado || !autorizado" @click="quitarCorreo">
-              {{ t.quitarCorreo }}
-            </NButton>
-            <NButton secondary :disabled="ocupado" @click="abrirCorreo('quitar')">
-              {{ t.cancelar }}
+          <label class="campo">
+            <span class="nombre">{{ t.pinNuevo }}</span>
+            <NInput
+              v-model:value="olvNuevo"
+              type="password"
+              show-password-on="click"
+              :maxlength="PIN_MAX"
+              :allow-input="SOLO_DIGITOS"
+              :input-props="{ inputmode: 'numeric', autocomplete: 'new-password' }"
+              :aria-label="t.pinNuevo"
+            />
+          </label>
+          <label class="campo">
+            <span class="nombre">{{ t.pinRepetir }}</span>
+            <NInput
+              v-model:value="olvRepetir"
+              type="password"
+              show-password-on="click"
+              :maxlength="PIN_MAX"
+              :allow-input="SOLO_DIGITOS"
+              :input-props="{ inputmode: 'numeric', autocomplete: 'new-password' }"
+              :aria-label="t.pinRepetir"
+            />
+          </label>
+          <small v-if="vOlvido.aviso" class="ayuda aviso">{{ vOlvido.aviso }}</small>
+          <small v-if="vOlvido.error" class="ayuda error" role="alert">{{ vOlvido.error }}</small>
+          <div class="acciones">
+            <NButton
+              type="primary"
+              attr-type="submit"
+              :disabled="
+                ocupado || !vOlvido.listo || (!!seg.correo && olvCodigo.trim().length !== 8)
+              "
+            >
+              {{ t.restablecer }}
             </NButton>
           </div>
-        </div>
-        <template v-if="(!seg.correo || cambiandoCorreo) && conClave.length === 0">
-          <div class="nota" role="note">
-            <span>{{ t.sinProveedores }}</span>
-            <NButton size="small" secondary @click="router.push({ name: 'correo' })">
-              {{ t.irCorreo }}
-            </NButton>
-          </div>
-        </template>
-        <template v-else-if="!seg.correo || cambiandoCorreo">
-          <form class="formulario" @submit.prevent="pedirVerificacion">
-            <label class="campo">
-              <span class="nombre">{{ t.direccion }}</span>
+        </form>
+      </div>
+    </SeccionPlegable>
+
+    <!-- Correo de recuperación (opcional), plegado salvo a mitad de una verificación. -->
+    <SeccionPlegable
+      :titulo="t.correoTitulo"
+      :resumen="t.correoAyuda"
+      :abierto="correoAbierto"
+      testid="telegram-correo"
+    >
+      <div class="tarjeta">
+        <NSkeleton v-if="!seg || proveedores === null" text :repeat="3" />
+        <template v-else>
+          <template v-if="seg.correo">
+            <p class="estado">
+              {{
+                t.correoVinculado
+                  .replace('{correo}', seg.correo.direccion)
+                  .replace('{proveedor}', nombreProveedor(seg.correo.proveedor))
+              }}
+            </p>
+            <div class="acciones">
+              <NButton size="small" secondary :disabled="ocupado" @click="abrirCorreo('cambiar')">
+                {{ t.cambiarCorreo }}
+              </NButton>
+              <NButton
+                type="error"
+                size="small"
+                secondary
+                :disabled="ocupado"
+                @click="abrirCorreo('quitar')"
+              >
+                {{ t.quitarCorreo }}
+              </NButton>
+            </div>
+          </template>
+          <!-- M1: cambiar o quitar un correo vinculado exige el PIN actual o un código a ese correo. -->
+          <div
+            v-if="seg.correo && modoCorreo !== 'ninguno'"
+            class="formulario"
+            data-testid="telegram-correo-autorizar"
+          >
+            <p class="ayuda">{{ t.autorizarAyuda.replace('{correo}', seg.correo.direccion) }}</p>
+            <label v-if="seg.pin" class="campo">
+              <span class="nombre">{{ t.pinActual }}</span>
               <NInput
-                v-model:value="direccion"
-                :maxlength="254"
-                :input-props="{ type: 'email', autocomplete: 'email' }"
-                :aria-label="t.direccion"
-              />
-            </label>
-            <label class="campo">
-              <span class="nombre">{{ t.proveedor }}</span>
-              <Desplegable
-                v-model:value="proveedor"
-                :options="opcionesProveedor"
-                :aria-label="t.proveedor"
+                v-model:value="autPin"
+                type="password"
+                show-password-on="click"
+                :maxlength="PIN_MAX"
+                :allow-input="SOLO_DIGITOS"
+                :input-props="{ inputmode: 'numeric', autocomplete: 'current-password' }"
+                :aria-label="t.pinActual"
               />
             </label>
             <div class="acciones">
               <NButton
-                type="primary"
-                attr-type="submit"
-                :disabled="
-                  ocupado ||
-                  !correoValido ||
-                  !proveedor ||
-                  seg.solicitudesRestantes === 0 ||
-                  (!!seg.correo && !autorizado)
-                "
-              >
-                {{ t.enviarVerificacion }}
-              </NButton>
-              <NButton
-                v-if="cambiandoCorreo"
+                size="small"
                 secondary
-                :disabled="ocupado"
-                @click="abrirCorreo('cambiar')"
+                :disabled="ocupado || seg.solicitudesRestantes === 0"
+                @click="enviarCodigoActual"
               >
-                {{ t.cancelar }}
+                {{ t.enviarCodigoActual }}
               </NButton>
             </div>
-            <small class="ayuda">{{
-              t.restantes.replace('{n}', String(seg.solicitudesRestantes))
-            }}</small>
-          </form>
-          <form
-            v-if="esperandoCodigo || seg.codigoPendiente === 'vincular'"
-            class="formulario"
-            @submit.prevent="verificar"
-          >
             <label class="campo">
-              <span class="nombre">{{ t.codigo }}</span>
+              <span class="nombre">{{ t.codigoActual }}</span>
               <NInput
-                v-model:value="codigoCorreo"
+                v-model:value="autCodigo"
                 :maxlength="8"
                 :allow-input="SOLO_DIGITOS"
                 :input-props="{ inputmode: 'numeric', autocomplete: 'one-time-code' }"
-                :aria-label="t.codigo"
+                :aria-label="t.codigoActual"
               />
             </label>
-            <div class="acciones">
-              <NButton
-                type="primary"
-                attr-type="submit"
-                :disabled="ocupado || codigoCorreo.trim().length !== 8"
-              >
-                {{ t.verificar }}
+            <div v-if="modoCorreo === 'quitar'" class="acciones">
+              <NButton type="error" :disabled="ocupado || !autorizado" @click="quitarCorreo">
+                {{ t.quitarCorreo }}
+              </NButton>
+              <NButton secondary :disabled="ocupado" @click="abrirCorreo('quitar')">
+                {{ t.cancelar }}
               </NButton>
             </div>
-          </form>
+          </div>
+          <template v-if="(!seg.correo || cambiandoCorreo) && conClave.length === 0">
+            <div class="nota" role="note">
+              <span>{{ t.sinProveedores }}</span>
+              <NButton size="small" secondary @click="router.push({ name: 'correo' })">
+                {{ t.irCorreo }}
+              </NButton>
+            </div>
+          </template>
+          <template v-else-if="!seg.correo || cambiandoCorreo">
+            <form class="formulario" @submit.prevent="pedirVerificacion">
+              <label class="campo">
+                <span class="nombre">{{ t.direccion }}</span>
+                <NInput
+                  v-model:value="direccion"
+                  :maxlength="254"
+                  :input-props="{ type: 'email', autocomplete: 'email' }"
+                  :aria-label="t.direccion"
+                />
+              </label>
+              <label class="campo">
+                <span class="nombre">{{ t.proveedor }}</span>
+                <Desplegable
+                  v-model:value="proveedor"
+                  :options="opcionesProveedor"
+                  :aria-label="t.proveedor"
+                />
+              </label>
+              <div class="acciones">
+                <NButton
+                  type="primary"
+                  attr-type="submit"
+                  :disabled="
+                    ocupado ||
+                    !correoValido ||
+                    !proveedor ||
+                    seg.solicitudesRestantes === 0 ||
+                    (!!seg.correo && !autorizado)
+                  "
+                >
+                  {{ t.enviarVerificacion }}
+                </NButton>
+                <NButton
+                  v-if="cambiandoCorreo"
+                  secondary
+                  :disabled="ocupado"
+                  @click="abrirCorreo('cambiar')"
+                >
+                  {{ t.cancelar }}
+                </NButton>
+              </div>
+              <small class="ayuda">{{
+                t.restantes.replace('{n}', String(seg.solicitudesRestantes))
+              }}</small>
+            </form>
+            <form
+              v-if="esperandoCodigo || seg.codigoPendiente === 'vincular'"
+              class="formulario"
+              @submit.prevent="verificar"
+            >
+              <label class="campo">
+                <span class="nombre">{{ t.codigo }}</span>
+                <NInput
+                  v-model:value="codigoCorreo"
+                  :maxlength="8"
+                  :allow-input="SOLO_DIGITOS"
+                  :input-props="{ inputmode: 'numeric', autocomplete: 'one-time-code' }"
+                  :aria-label="t.codigo"
+                />
+              </label>
+              <div class="acciones">
+                <NButton
+                  type="primary"
+                  attr-type="submit"
+                  :disabled="ocupado || codigoCorreo.trim().length !== 8"
+                >
+                  {{ t.verificar }}
+                </NButton>
+              </div>
+            </form>
+          </template>
         </template>
-      </template>
-    </section>
+      </div>
+    </SeccionPlegable>
   </div>
 </template>
 

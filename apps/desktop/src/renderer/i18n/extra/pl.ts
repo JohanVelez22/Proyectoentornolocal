@@ -7,6 +7,7 @@ import { piezasTerminalPl } from '../piezasTerminal/pl';
 import { instalacionesPl } from '../instalaciones/pl';
 import { topologiaPl } from '../topologia/pl';
 import { q10Pl } from '../q10/pl';
+import { q8Pl } from '../q8/pl';
 import { q11Pl } from '../q11/pl';
 import { q5bPl } from '../q5b/pl';
 import { telegramPantallaPl } from '../telegramPantalla/pl';
@@ -6952,6 +6953,7 @@ export const plExtra: TextosParciales = {
   topologia: topologiaPl,
   q5b: q5bPl,
   q10: q10Pl,
+  q8: q8Pl,
   q11: q11Pl,
   telegramPantalla: telegramPantallaPl,
   github: githubPl.ui,

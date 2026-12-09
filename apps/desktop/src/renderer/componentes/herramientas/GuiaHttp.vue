@@ -132,7 +132,7 @@ const total = computed(() =>
           </NTag>
           <span class="resumen">{{ textoEn(c, idioma).texto.resumen }}</span>
         </summary>
-        <div class="cuerpo">
+        <div class="cuerpo wc-articulo">
           <p v-if="!textoEn(c, idioma).traducido" class="herr-tenue">{{ t.sinTraduccion }}</p>
           <p>{{ textoEn(c, idioma).texto.explicacion }}</p>
           <strong>{{ t.causas }}</strong>
@@ -188,7 +188,7 @@ const total = computed(() =>
           </NTag>
           <span class="resumen">{{ textoEn(m, idioma).texto.resumen }}</span>
         </summary>
-        <div class="cuerpo">
+        <div class="cuerpo wc-articulo">
           <p v-if="!textoEn(m, idioma).traducido" class="herr-tenue">{{ t.sinTraduccion }}</p>
           <p>{{ textoEn(m, idioma).texto.explicacion }}</p>
           <strong>{{ t.ejemplo }}</strong>
@@ -232,8 +232,8 @@ const total = computed(() =>
 
 <style scoped>
 .item {
-  border: 1px solid rgba(128, 128, 128, 0.2);
-  border-radius: 10px;
+  border: 1px solid var(--wc-borde-suave);
+  border-radius: var(--wc-radio-md);
   padding: 0 12px;
 }
 .item summary {
@@ -262,8 +262,6 @@ const total = computed(() =>
 }
 .cuerpo {
   padding-bottom: 12px;
-  font-size: 13.5px;
-  line-height: 1.5;
   word-break: break-word;
 }
 .cuerpo ul {
@@ -278,8 +276,8 @@ const total = computed(() =>
   margin: 0;
   padding: 10px 44px 10px 12px;
   overflow: auto;
-  border-radius: 8px;
-  background: rgba(128, 128, 128, 0.12);
+  border-radius: var(--wc-radio-md);
+  background: var(--wc-superficie-hundida);
   font-family: var(--fuente-mono);
   font-size: 12.5px;
 }

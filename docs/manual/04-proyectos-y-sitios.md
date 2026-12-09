@@ -2,7 +2,7 @@
 
 ## Para qué sirve
 
-La pantalla **Proyectos** centraliza todos sus sitios locales `.test`: crear proyectos desde cero, importar o clonar repositorios, vincular instalaciones de Laragon, XAMPP, Herd, FlyEnv, WampServer, ServBay o EnvKit, ver el diagrama de servicios de cada proyecto, guardar plantillas reutilizables, configurar HTTPS, Xdebug, reglas de Nginx y acceso FTP.
+La pantalla **Proyectos** centraliza todos sus sitios locales `.test`: crear proyectos desde cero, importar o clonar repositorios, vincular instalaciones de otras herramientas de entorno local, ver el diagrama de servicios de cada proyecto, guardar plantillas reutilizables, configurar HTTPS, Xdebug, reglas de Nginx y acceso FTP.
 
 ## Paso a paso
 
@@ -76,10 +76,10 @@ Además:
 4. Puede usar **Traer cambios** en el panel Git de la tarjeta para hacer `git fetch` y avance rápido seguro (si hay cambios locales o ramas divergentes, no toca nada y avisa).
 5. En proyectos que no son PHP, el **runtime** (Node, Python, Java, .NET, Go, Rust, Bun, Deno, Zig, Kotlin, Dart, Ruby, Maven o Gradle) se elige en la tarjeta del proyecto y se instala desde **Servicios → Versiones**.
 
-### 4. Importar desde Laragon, XAMPP, Herd, FlyEnv, WampServer, ServBay o EnvKit
+### 4. Importar desde otras herramientas
 
-1. En **Proyectos**, pulse **Importar de Laragon, XAMPP…**.
-2. WolfCore Dev busca instalaciones conocidas de **Laragon**, **XAMPP**, **Herd**, **FlyEnv**, **WampServer**, **ServBay** y **EnvKit** en modo de solo lectura: nunca escribe en sus carpetas, nunca detiene, cierra ni reconfigura sus programas (aunque estén abiertos) y no cambia nada hasta que usted confirme.
+1. En **Proyectos**, pulse **Importar de otro programa**.
+2. WolfCore Dev busca instalaciones conocidas de otras herramientas de entorno local en modo de solo lectura: nunca escribe en sus carpetas, nunca detiene, cierra ni reconfigura sus programas (aunque estén abiertos) y no cambia nada hasta que usted confirme.
 3. Marque los sitios que quiere vincular. **Ninguna carpeta se mueve, copia ni modifica**: los sitios se vinculan en su ubicación actual y nacen sin la marca de confianza hasta que usted los revise. **Cancelar** cierra el asistente sin importar nada.
 4. Si también desea copiar sus bases de datos MySQL/MariaDB, marque **Importar también las bases de datos**, encienda antes el servidor de bases del otro programa, elija el **Servidor de destino** e indique puerto, usuario y clave de origen (la clave solo se usa durante la importación y no se guarda).
 5. Revise el resumen en el paso **Confirmar** y pulse **Importar**.
@@ -91,9 +91,8 @@ Dónde busca cada programa (un archivo roto, enorme o que no es de texto se desc
 | Laragon | `C:\laragon` | `usr\laragon.ini`, vhosts de `etc\nginx\sites-enabled` y `etc\apache2\sites-enabled`, carpetas de `www`. |
 | XAMPP | `C:\xampp` | `properties.ini`, `apache\conf\extra\httpd-vhosts.conf`, carpetas de `htdocs`. |
 | Herd | `%USERPROFILE%\Herd` y `%USERPROFILE%\.config\herd` | `config\valet\config.json` (carpetas de sitios y dominio). |
-| FlyEnv (antes PhpWebStudy) | Su carpeta de datos `FlyEnv-Data` (o `PhpWebStudy-Data`), junto a la del programa: `%LOCALAPPDATA%\Programs\FlyEnv-Data` o `C:\Program Files\FlyEnv-Data`; también la de la variable `FLYENV_DATA_ROOT` o la que indique el registro de Windows si lo instaló en otra carpeta. | Los vhosts que FlyEnv genera en `server\vhost\nginx` y `server\vhost\apache` (dominio, alias, carpeta y la versión de PHP de `enable-php-XX.conf`). Su lista `server\host.json` va cifrada en las versiones actuales y **no se descifra**: solo se lee si está en texto normal. |
 | WampServer | `C:\wamp64` (o `C:\wamp`) | `wampmanager.conf` (versiones activas de PHP, Apache, MySQL y MariaDB), `bin\apache\apache<versión>\conf\extra\httpd-vhosts.conf`, los alias de `alias\*.conf` (salvo las herramientas de `apps`) y las carpetas de `www` (salvo las de WampServer). |
-| ServBay | `C:\ServBay` | Los vhosts de Nginx y Apache bajo `etc` y las carpetas de `www`. ServBay no documenta su lista de sitios; en macOS (`/Applications/ServBay`) se detectará cuando WolfCore Dev llegue a ese sistema. |
+| Otras herramientas | Su carpeta de datos o de instalación habitual (también la que indique el registro de Windows o su variable de entorno, si la tiene). | Los vhosts de Nginx y Apache que generan (dominio, alias, carpeta y versión de PHP) y sus carpetas de sitios. Una lista de sitios cifrada **no se descifra**: solo se lee si está en texto normal. |
 | EnvKit | `C:\ProgramData\envkit` | Los JSON de sitios de su carpeta de datos, los vhosts que genera (sin entrar en `services`, datos ni registros) y el `envkit.json` de cada proyecto (dominio y versión de PHP). |
 
 ### 5. Guardar un proyecto como plantilla

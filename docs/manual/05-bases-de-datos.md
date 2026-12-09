@@ -39,7 +39,7 @@ Puertos predeterminados (y alternativos sugeridos si otro programa los ocupa):
 - **Restaurar respaldo:** pulse **Restaurar respaldo** y elija un archivo `.sql`, `.dump` (incluidos volcados `pg_dump` custom aunque tengan extensión `.sql`), `.gz`, `.zip`, `.rar` o `.7z`.
   - Si la base destino ya contiene tablas, WolfCore Dev pide confirmación, guarda primero una copia de seguridad (`<base>-antes-de-sobrescribir-<fecha>`) y reemplaza por completo sin mezclar datos.
   - Restaure únicamente respaldos de confianza: un volcado SQL puede ejecutar sentencias dentro del servidor.
-- **Importar desde otro servidor:** útil para migrar desde FlyEnv, XAMPP o Laragon encendido. Pulse **Importar desde otro servidor**, ingrese `127.0.0.1`, el puerto de origen, usuario, clave y base de origen. WolfCore Dev solo lee del servidor origen y crea una base local nueva sin modificar el origen.
+- **Importar desde otro servidor:** útil para migrar desde otra herramienta de entorno local encendida (XAMPP, Laragon…). Pulse **Importar desde otro servidor**, ingrese `127.0.0.1`, el puerto de origen, usuario, clave y base de origen. WolfCore Dev solo lee del servidor origen y crea una base local nueva sin modificar el origen.
 
 ### 4. Tomar y restaurar instantáneas
 

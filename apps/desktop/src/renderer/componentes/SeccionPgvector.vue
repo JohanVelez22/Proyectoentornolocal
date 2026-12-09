@@ -11,6 +11,7 @@ import { claveMotivo } from '../utilidades/vectorBases';
 import AvisoAcuerdosWinget from './AvisoAcuerdosWinget.vue';
 import DialogoVectorBases from './DialogoVectorBases.vue';
 import PanelProgreso from './PanelProgreso.vue';
+import SeccionPlegable from './SeccionPlegable.vue';
 
 /** Estado de pgvector y su instalación (Build Tools + compilación), con su registro en vivo. */
 const t = textos.bd.pgvector;
@@ -230,55 +231,62 @@ function instalar(): void {
         </NButton>
       </div>
       <p v-if="estado.instalado" class="tenue">{{ t.activarAyuda }}</p>
-      <div v-if="estado.instalado" class="multibase">
-        <p class="tenue ayuda-vector" data-testid="ayuda-vector">{{ t.ayuda }}</p>
-        <div class="botones">
-          <NButton size="small" secondary :disabled="bloqueado" @click="variasAbierto = true">
-            {{ t.variasBoton }}
-          </NButton>
-        </div>
-        <div class="plantilla">
-          <strong>{{ t.plantilla.titulo }}</strong>
-          <small class="tenue">{{ t.plantilla.explicacion }}</small>
-          <small class="estado-plantilla">
-            {{
-              plantilla === null
-                ? t.plantilla.noSePudo
-                : plantilla
-                  ? t.plantilla.estadoSi
-                  : t.plantilla.estadoNo
-            }}
-          </small>
+      <!-- Q8: activar en varias bases y la plantilla son para usuarios avanzados: van plegados. -->
+      <SeccionPlegable
+        v-if="estado.instalado"
+        :resumen="`${t.variasBoton} · ${t.plantilla.titulo}`"
+        testid="pgvector-avanzadas"
+      >
+        <div class="multibase">
+          <p class="tenue ayuda-vector" data-testid="ayuda-vector">{{ t.ayuda }}</p>
           <div class="botones">
-            <NButton
-              v-if="!plantilla"
-              size="small"
-              secondary
-              :disabled="bloqueado || ocupado('plantilla')"
-              :loading="ocupado('plantilla')"
-              @click="pedirPlantilla(true)"
-            >
-              {{ t.plantilla.activar }}
-            </NButton>
-            <NButton
-              v-else
-              type="error"
-              size="small"
-              secondary
-              :disabled="bloqueado || ocupado('plantilla')"
-              :loading="ocupado('plantilla')"
-              @click="pedirPlantilla(false)"
-            >
-              {{ t.plantilla.quitar }}
+            <NButton size="small" secondary :disabled="bloqueado" @click="variasAbierto = true">
+              {{ t.variasBoton }}
             </NButton>
           </div>
+          <div class="plantilla">
+            <strong>{{ t.plantilla.titulo }}</strong>
+            <small class="tenue">{{ t.plantilla.explicacion }}</small>
+            <small class="estado-plantilla">
+              {{
+                plantilla === null
+                  ? t.plantilla.noSePudo
+                  : plantilla
+                    ? t.plantilla.estadoSi
+                    : t.plantilla.estadoNo
+              }}
+            </small>
+            <div class="botones">
+              <NButton
+                v-if="!plantilla"
+                size="small"
+                secondary
+                :disabled="bloqueado || ocupado('plantilla')"
+                :loading="ocupado('plantilla')"
+                @click="pedirPlantilla(true)"
+              >
+                {{ t.plantilla.activar }}
+              </NButton>
+              <NButton
+                v-else
+                type="error"
+                size="small"
+                secondary
+                :disabled="bloqueado || ocupado('plantilla')"
+                :loading="ocupado('plantilla')"
+                @click="pedirPlantilla(false)"
+              >
+                {{ t.plantilla.quitar }}
+              </NButton>
+            </div>
+          </div>
+          <DialogoVectorBases
+            v-model:show="variasAbierto"
+            :objetivo="objetivo"
+            @cambio="leerPlantilla"
+          />
         </div>
-        <DialogoVectorBases
-          v-model:show="variasAbierto"
-          :objetivo="objetivo"
-          @cambio="leerPlantilla"
-        />
-      </div>
+      </SeccionPlegable>
     </template>
 
     <div v-if="tarea || bd.lineasPgvector.length" class="progreso">

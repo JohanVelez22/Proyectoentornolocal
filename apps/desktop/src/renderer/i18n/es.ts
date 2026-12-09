@@ -5,6 +5,7 @@ import { piezasTerminalEs } from './piezasTerminal/es';
 import { instalacionesEs } from './instalaciones/es';
 import { topologiaEs } from './topologia/es';
 import { q10Es } from './q10/es';
+import { q8Es } from './q8/es';
 import { q11Es } from './q11/es';
 import { q5bEs } from './q5b/es';
 import { telegramPantallaEs } from './telegramPantalla/es';
@@ -12393,6 +12394,7 @@ export const es = {
   topologia: topologiaEs,
   q5b: q5bEs,
   q10: q10Es,
+  q8: q8Es,
   q11: q11Es,
   telegramPantalla: telegramPantallaEs,
   github: githubEs.ui,

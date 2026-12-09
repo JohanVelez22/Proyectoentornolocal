@@ -7,6 +7,7 @@ import { piezasTerminalRu } from '../piezasTerminal/ru';
 import { instalacionesRu } from '../instalaciones/ru';
 import { topologiaRu } from '../topologia/ru';
 import { q10Ru } from '../q10/ru';
+import { q8Ru } from '../q8/ru';
 import { q11Ru } from '../q11/ru';
 import { q5bRu } from '../q5b/ru';
 import { telegramPantallaRu } from '../telegramPantalla/ru';
@@ -6907,6 +6908,7 @@ export const ruExtra: TextosParciales = {
   topologia: topologiaRu,
   q5b: q5bRu,
   q10: q10Ru,
+  q8: q8Ru,
   q11: q11Ru,
   telegramPantalla: telegramPantallaRu,
   github: githubRu.ui,

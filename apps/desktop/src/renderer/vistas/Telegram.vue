@@ -79,7 +79,8 @@ onMounted(() => {
 /* Las pestañas pasan a otra fila cuando no caben (como en IA). */
 .pestanas :deep(.n-tabs-wrapper) {
   flex-wrap: wrap;
-  column-gap: var(--wc-esp-8);
+  /* Q8: hueco menor en ventanas estrechas (900 px): caben en una fila sin apretar las de 1440. */
+  column-gap: clamp(var(--wc-esp-4), 2vw, var(--wc-esp-8));
 }
 .pestanas :deep(.n-tabs-tab-pad),
 .pestanas :deep(.n-tabs-scroll-padding) {

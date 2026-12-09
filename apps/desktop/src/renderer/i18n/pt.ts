@@ -12,6 +12,7 @@ import { piezasTerminalPt } from './piezasTerminal/pt';
 import { instalacionesPt } from './instalaciones/pt';
 import { topologiaPt } from './topologia/pt';
 import { q10Pt } from './q10/pt';
+import { q8Pt } from './q8/pt';
 import { q11Pt } from './q11/pt';
 import { q5bPt } from './q5b/pt';
 import { telegramPantallaPt } from './telegramPantalla/pt';
@@ -12394,6 +12395,7 @@ export const pt: Textos = {
   topologia: topologiaPt,
   q5b: q5bPt,
   q10: q10Pt,
+  q8: q8Pt,
   q11: q11Pt,
   telegramPantalla: telegramPantallaPt,
   github: githubPt.ui,

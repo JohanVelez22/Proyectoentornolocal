@@ -988,7 +988,8 @@ const filasConexion = computed(() => [
  */
 .pestanas :deep(.n-tabs-wrapper) {
   flex-wrap: wrap;
-  column-gap: var(--wc-esp-8);
+  /* Q8: hueco menor en ventanas estrechas (900 px): caben en una fila sin apretar las de 1440. */
+  column-gap: clamp(var(--wc-esp-4), 2vw, var(--wc-esp-8));
 }
 /* El hueco entre pestañas lo da el `gap`: así la segunda fila empieza en el mismo borde. */
 .pestanas :deep(.n-tabs-tab-pad),
