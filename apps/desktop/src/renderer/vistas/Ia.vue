@@ -57,6 +57,7 @@ import DialogoEnvIa from '../componentes/DialogoEnvIa.vue';
 import DialogoImportarPlantillas from '../componentes/DialogoImportarPlantillas.vue';
 import DialogoProveedorIa from '../componentes/DialogoProveedorIa.vue';
 import GuiaNube from '../componentes/GuiaNube.vue';
+import SeccionPlegable from '../componentes/SeccionPlegable.vue';
 import IlustracionVacia from '../componentes/IlustracionVacia.vue';
 import TarjetaProveedorIa from '../componentes/TarjetaProveedorIa.vue';
 import InsigniaCalidad from '../componentes/InsigniaCalidad.vue';
@@ -497,7 +498,16 @@ const filasConexion = computed(() => [
     <!-- IA en la nube -->
     <template v-else-if="pestana === 'nube'">
       <p class="descripcion">{{ tn.descripcion }}</p>
-      <GuiaNube :proveedores="ia.proveedores" @plantilla="nuevoDesdePlantilla" />
+      <!-- Q10: con proveedores ya conectados la guía se pliega (el novato la ve abierta). -->
+      <SeccionPlegable
+        :titulo="textos.ia.guia.titulo"
+        :resumen="textos.q10.nube.guiaResumen"
+        :abierto="!ia.proveedores?.length"
+        testid="nube-guia-plegable"
+        class="guia-plegable"
+      >
+        <GuiaNube :proveedores="ia.proveedores" sin-titulo @plantilla="nuevoDesdePlantilla" />
+      </SeccionPlegable>
       <section class="nube" :aria-busy="ia.proveedores === null">
         <header class="cabeza">
           <h2>{{ tn.nube.titulo }}</h2>
@@ -1350,6 +1360,9 @@ const filasConexion = computed(() => [
   .datos {
     grid-template-columns: 1fr;
   }
+}
+.guia-plegable {
+  margin-bottom: var(--wc-esp-4);
 }
 .borrado-modelo {
   margin-top: var(--wc-esp-3);

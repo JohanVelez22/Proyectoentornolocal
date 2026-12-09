@@ -18,6 +18,7 @@ import type { Hallazgo, Reparacion } from '../../shared/api';
 import { api } from '../api';
 import AvisoAcuerdosWinget from '../componentes/AvisoAcuerdosWinget.vue';
 import EstadoVacio from '../componentes/EstadoVacio.vue';
+import SubPestanas from '../componentes/SubPestanas.vue';
 import TarjetaHallazgo from '../componentes/TarjetaHallazgo.vue';
 import { useAccion } from '../composables/useAccion';
 import { useFoco } from '../composables/useFoco';
@@ -32,6 +33,13 @@ import { traducirError } from '../utilidades/errores';
 import EnlaceManual from '../componentes/EnlaceManual.vue';
 
 const t = textos.doctor;
+/** Q10: la revisión y la confianza de certificados son cosas distintas: sub-pestañas, no un scroll largo. */
+const tq = textos.q10.doctor;
+const subpestana = ref<'revision' | 'confianza'>('revision');
+const opcionesSub = computed(() => [
+  { value: 'revision', label: tq.revision },
+  { value: 'confianza', label: tq.confianza },
+]);
 const tv = textos.estadosVacios;
 const router = useRouter();
 const tc = textos.doctor.confianza;
@@ -122,7 +130,8 @@ function aplicar(): void {
 function ir(h: Hallazgo, a: AccesoDoctor): void {
   const d = a.destino;
   if (d.tipo === 'ancla') {
-    document.querySelector('.confianza')?.scrollIntoView({ block: 'start' });
+    subpestana.value = 'confianza';
+    void nextTick(() => document.querySelector('.confianza')?.scrollIntoView({ block: 'start' }));
     return;
   }
   const retorno = { nombre: 'doctor', datos: { hallazgo: h.id }, foco: `hallazgo:${h.id}` };
@@ -238,8 +247,15 @@ const firefoxActivos = computed(() => conf.value?.firefox.some((p) => p.activo) 
       {{ t.revisandoLento(segundosRevisando) }}
     </p>
 
+    <SubPestanas
+      :model-value="subpestana"
+      :opciones="opcionesSub"
+      :etiqueta="tq.pestanas"
+      @update:model-value="(v: string) => (subpestana = v as 'revision' | 'confianza')"
+    />
+
     <EstadoVacio
-      v-if="doctor.hallazgos.length === 0"
+      v-if="subpestana === 'revision' && doctor.hallazgos.length === 0"
       marco
       :icono="doctor.cargado ? ShieldCheckmark : Medkit"
       :titulo="doctor.cargado ? tv.doctorSinHallazgos.titulo : tv.doctorSinRevision.titulo"
@@ -254,7 +270,11 @@ const firefoxActivos = computed(() => conf.value?.firefox.some((p) => p.activo) 
         {{ doctor.cargado ? tv.doctorSinHallazgos.accion : tv.doctorSinRevision.accion }}
       </NButton>
     </EstadoVacio>
-    <section v-for="g in doctor.porGravedad" :key="g.gravedad" class="grupo">
+    <section
+      v-for="g in subpestana === 'revision' ? doctor.porGravedad : []"
+      :key="g.gravedad"
+      class="grupo"
+    >
       <h3>{{ t.gravedades[g.gravedad] }} ({{ g.hallazgos.length }})</h3>
       <TarjetaHallazgo
         v-for="h in g.hallazgos"
@@ -267,7 +287,7 @@ const firefoxActivos = computed(() => conf.value?.firefox.some((p) => p.activo) 
       />
     </section>
 
-    <section class="confianza">
+    <section v-if="subpestana === 'confianza'" class="confianza">
       <h3>
         <NIcon><ShieldCheckmark /></NIcon> {{ tc.titulo }}
       </h3>
@@ -327,8 +347,8 @@ const firefoxActivos = computed(() => conf.value?.firefox.some((p) => p.activo) 
               {{ tc.firefox.activar }}
             </NButton>
             <NButton
-              type="error"
               v-if="firefoxActivos"
+              type="error"
               size="small"
               secondary
               :loading="ocupado('firefox')"

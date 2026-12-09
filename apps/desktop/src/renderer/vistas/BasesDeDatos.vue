@@ -46,6 +46,7 @@ import type {
 } from '../../shared/api';
 import { api } from '../api';
 import DialogoConexion from '../componentes/DialogoConexion.vue';
+import SeccionPlegable from '../componentes/SeccionPlegable.vue';
 import DialogoConsultasLentas from '../componentes/DialogoConsultasLentas.vue';
 import DialogoRegistroSql from '../componentes/DialogoRegistroSql.vue';
 import DialogoDiagrama from '../componentes/DialogoDiagrama.vue';
@@ -778,12 +779,15 @@ const textoSinMotor = computed(() =>
         </table>
       </section>
 
-      <section v-if="basesConInstantaneas.length" class="tabla-bloque huerfanas">
-        <header class="tabla-cabeza">
-          <span class="total">{{ textos.instantaneas.basesBorradas }}</span>
-        </header>
-        <p class="sin-bases">{{ textos.instantaneas.basesBorradasAyuda }}</p>
-        <div class="acciones">
+      <!-- Q10: algo que casi nunca hace falta va plegado, con su resumen de una línea. -->
+      <SeccionPlegable
+        v-if="basesConInstantaneas.length"
+        :titulo="textos.instantaneas.basesBorradas"
+        :resumen="textos.instantaneas.basesBorradasAyuda"
+        testid="bd-huerfanas-plegable"
+        class="bloque-plegable"
+      >
+        <div class="acciones huerfanas">
           <NButton
             v-for="n in basesConInstantaneas"
             :key="n"
@@ -798,7 +802,7 @@ const textoSinMotor = computed(() =>
             {{ n }}
           </NButton>
         </div>
-      </section>
+      </SeccionPlegable>
 
       <SeccionPgvector v-if="activo === 'postgresql'" />
     </template>
@@ -1014,8 +1018,13 @@ const textoSinMotor = computed(() =>
   gap: 6px;
 }
 /* Las instantáneas huérfanas van tras la tabla de bases o el aviso de motor apagado: nunca pegadas. */
-.huerfanas {
+.bloque-plegable {
   margin-top: var(--wc-esp-4);
+}
+.huerfanas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--wc-esp-2);
 }
 .tabla-bloque {
   padding: var(--wc-esp-2) var(--wc-esp-4) var(--wc-esp-3);
