@@ -4940,6 +4940,18 @@ export const jaExtra: TextosParciales = {
     acentoDelTema: 'テーマの色',
     cristalSoloWolfcore: 'WolfCore のライトとダークのテーマでのみ使えます。',
     masTemas: 'その他のテーマ…',
+    personalizar: 'リストをカスタマイズ',
+    personalizarAyuda:
+      '表示したいテーマにチェックを入れてください。非表示にしたテーマはギャラリーとメニューから消えます。いつでも再表示できます。',
+    listo: '完了',
+    conteo: (visibles: number, total: number) => `${total} 件中 ${visibles} 件を表示`,
+    mostrarTodos: 'すべて表示',
+    enLista: (nombre: string) => `${nombre} テーマをリストに表示`,
+    oculto: '非表示',
+    fijo: '固定',
+    fijoBase: 'WolfCore の基本テーマは常に表示されます。',
+    fijoActivo: '使用中のテーマは非表示にできません。',
+    fijoSistema: '「システムに合わせる」で使われているため、非表示にできません。',
   },
   grabacionExtra: {
     resolucion: '出力解像度',

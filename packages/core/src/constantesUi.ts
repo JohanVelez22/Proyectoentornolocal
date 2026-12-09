@@ -142,6 +142,34 @@ export type IdTemaClaro = (typeof TEMAS_CLAROS)[number];
 export type IdTemaOscuro = (typeof TEMAS_OSCUROS)[number];
 export type IdTema = (typeof IDS_TEMAS)[number];
 
+/** Temas base de WolfCore: siempre se muestran, primero, y no se pueden ocultar. */
+export const TEMAS_BASE = ['claro', 'oscuro'] as const;
+
+/**
+ * Temas que no se pueden ocultar de la lista: los dos base, el que está elegido y los que se usan
+ * con «Seguir al sistema».
+ */
+export function temasProtegidos(p: {
+  tema: 'sistema' | IdTema;
+  temaSistemaClaro: IdTemaClaro;
+  temaSistemaOscuro: IdTemaOscuro;
+}): Set<IdTema> {
+  const r = new Set<IdTema>(TEMAS_BASE);
+  if (p.tema !== 'sistema') r.add(p.tema);
+  r.add(p.temaSistemaClaro);
+  r.add(p.temaSistemaOscuro);
+  return r;
+}
+
+/** Lista de temas ocultos sin repetidos ni protegidos (lo que de verdad se puede esconder). */
+export function temasOcultosValidos(
+  ocultos: readonly IdTema[],
+  p: Parameters<typeof temasProtegidos>[0],
+): IdTema[] {
+  const prot = temasProtegidos(p);
+  return [...new Set(ocultos)].filter((id) => !prot.has(id));
+}
+
 /** ¿El tema tiene base oscura? */
 export function temaEsOscuro(id: IdTema): boolean {
   return (TEMAS_OSCUROS as readonly string[]).includes(id);

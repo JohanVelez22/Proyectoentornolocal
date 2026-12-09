@@ -9696,6 +9696,18 @@ export const es = {
     acentoDelTema: 'Del tema',
     cristalSoloWolfcore: 'Solo está disponible en los temas WolfCore claro y oscuro.',
     masTemas: 'Más temas…',
+    personalizar: 'Personalizar lista',
+    personalizarAyuda:
+      'Marque los temas que quiere ver. Los ocultos desaparecen de la galería y de los menús; puede volver a mostrarlos cuando quiera.',
+    listo: 'Listo',
+    conteo: (visibles: number, total: number) => `${visibles} de ${total} visibles`,
+    mostrarTodos: 'Mostrar todos',
+    enLista: (nombre: string) => `Mostrar el tema ${nombre} en la lista`,
+    oculto: 'Oculto',
+    fijo: 'Fijo',
+    fijoBase: 'Los temas base de WolfCore siempre se muestran.',
+    fijoActivo: 'Es el tema en uso: no se puede ocultar.',
+    fijoSistema: 'Se usa con «Seguir al sistema»: no se puede ocultar.',
   },
   grabacionExtra: {
     resolucion: 'Resolución de salida',

@@ -27,6 +27,7 @@ beforeEach(() => {
     tema: 'sistema',
     temaSistemaClaro: 'claro',
     temaSistemaOscuro: 'oscuro',
+    temasOcultos: [],
     idioma: 'es',
     acento: null,
     asistenteVisto: true,
@@ -156,5 +157,96 @@ describe('GaleriaTemas en un DOM real', () => {
     await esperar();
     // happy-dom no tiene modo oscuro del sistema: se ve el tema claro asignado.
     expect(guardar).toHaveBeenLastCalledWith({ tema: 'claro' });
+  });
+
+  describe('Personalizar lista', () => {
+    const entrar = async (el: HTMLElement): Promise<void> => {
+      el.querySelector<HTMLElement>('[data-personalizar-temas]')!.click();
+      await esperar();
+    };
+
+    it('los temas ocultos desaparecen de la vista normal y vuelven en edición (en gris)', async () => {
+      guardadas['temasOcultos'] = ['nord', 'dracula'];
+      const el = await montar();
+      expect(tarjeta(el, 'nord')).toBeNull();
+      expect(tarjeta(el, 'dracula')).toBeNull();
+      expect(el.querySelectorAll('[data-tema-tarjeta]')).toHaveLength(IDS_TEMAS.length - 2);
+      await entrar(el);
+      expect(el.querySelectorAll('[data-tema-tarjeta]')).toHaveLength(IDS_TEMAS.length);
+      expect(tarjeta(el, 'nord').classList.contains('oculto-tema')).toBe(true);
+      expect(tarjeta(el, 'nord').getAttribute('aria-checked')).toBe('false');
+      expect(tarjeta(el, 'kanagawa').getAttribute('aria-checked')).toBe('true');
+      expect(el.querySelector('[data-conteo-temas]')!.textContent).toContain(
+        t.conteo(IDS_TEMAS.length - 2, IDS_TEMAS.length),
+      );
+    });
+
+    it('pulsar una tarjeta en edición la oculta o la muestra y no cambia de tema', async () => {
+      const el = await montar();
+      await entrar(el);
+      tarjeta(el, 'kanagawa').click();
+      await esperar();
+      expect(guardar).toHaveBeenLastCalledWith({ temasOcultos: ['kanagawa'] });
+      expect(tarjeta(el, 'kanagawa').getAttribute('aria-checked')).toBe('false');
+      tarjeta(el, 'kanagawa').click();
+      await esperar();
+      expect(guardar).toHaveBeenLastCalledWith({ temasOcultos: [] });
+      expect(guardar).not.toHaveBeenCalledWith(
+        expect.objectContaining({ tema: expect.anything() }),
+      );
+    });
+
+    it('claro, oscuro, el activo y los de «Seguir al sistema» no se pueden ocultar', async () => {
+      guardadas['tema'] = 'dracula';
+      guardadas['temaSistemaClaro'] = 'one-light';
+      const el = await montar();
+      await entrar(el);
+      for (const id of ['claro', 'oscuro', 'dracula', 'one-light']) {
+        const c = tarjeta(el, id);
+        expect(c.getAttribute('aria-disabled'), id).toBe('true');
+        expect(c.title, id).not.toBe('');
+        c.click();
+        await esperar();
+      }
+      expect(guardar).not.toHaveBeenCalled();
+      expect(tarjeta(el, 'dracula').title).toBe(t.fijoActivo);
+      expect(tarjeta(el, 'claro').title).toBe(t.fijoBase);
+      expect(tarjeta(el, 'one-light').title).toBe(t.fijoSistema);
+      expect(tarjeta(el, 'nord').hasAttribute('aria-disabled')).toBe(false);
+    });
+
+    it('«Mostrar todos» vacía la lista, «Listo» vuelve a la vista normal y la búsqueda sigue', async () => {
+      guardadas['temasOcultos'] = ['nord'];
+      const el = await montar();
+      await entrar(el);
+      const todos = el.querySelector<HTMLButtonElement>('[data-mostrar-todos-temas]')!;
+      expect(todos.disabled).toBe(false);
+      todos.click();
+      await esperar();
+      expect(guardar).toHaveBeenLastCalledWith({ temasOcultos: [] });
+      expect(el.querySelector<HTMLButtonElement>('[data-mostrar-todos-temas]')!.disabled).toBe(
+        true,
+      );
+      const input = el.querySelector<HTMLInputElement>('[data-buscar-tema] input')!;
+      input.value = 'rose';
+      input.dispatchEvent(new Event('input'));
+      await esperar();
+      expect(el.querySelectorAll('[data-tema-tarjeta]')).toHaveLength(3);
+      el.querySelector<HTMLElement>('[data-terminar-personalizar]')!.click();
+      await esperar();
+      expect(el.querySelector('[data-edicion-temas]')).toBeNull();
+      expect(tarjeta(el, 'rose-pine').getAttribute('aria-pressed')).toBe('false');
+    });
+
+    it('la lista visible (menús y paleta) respeta los ocultos y los base van primero', async () => {
+      guardadas['temasOcultos'] = ['nord'];
+      await montar();
+      const p = usePreferencias();
+      expect(p.temasVisibles).not.toContain('nord');
+      expect(p.temasVisibles.slice(0, 1)).toEqual(['claro']);
+      // Si el oculto pasa a ser el elegido, vuelve a verse (no se puede esconder lo que se usa).
+      await p.cambiarTema('nord');
+      expect(p.temasVisibles).toContain('nord');
+    });
   });
 });

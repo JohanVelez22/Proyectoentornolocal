@@ -1,7 +1,22 @@
 <script setup lang="ts">
-import { MoonOutline, SearchOutline, SunnyOutline } from '@vicons/ionicons5';
-import { IDS_TEMAS, temaEsOscuro, type IdTema } from '@pel/core';
-import { NIcon, NInput, NRadioButton, NRadioGroup, useNotification, useOsTheme } from 'naive-ui';
+import {
+  EyeOffOutline,
+  EyeOutline,
+  LockClosedOutline,
+  MoonOutline,
+  SearchOutline,
+  SunnyOutline,
+} from '@vicons/ionicons5';
+import { IDS_TEMAS, TEMAS_BASE, temaEsOscuro, type IdTema } from '@pel/core';
+import {
+  NButton,
+  NIcon,
+  NInput,
+  NRadioButton,
+  NRadioGroup,
+  useNotification,
+  useOsTheme,
+} from 'naive-ui';
 import { computed, ref } from 'vue';
 import { mensajeDeError } from '../composables/useAccion';
 import { textos } from '../i18n';
@@ -15,6 +30,9 @@ import { nombreTema } from '../utilidades/nombreTema';
  * lateral, tarjeta con texto y botón) agrupadas en claros, oscuros y con degradado, con búsqueda.
  * Con «Seguir al sistema» cada tarjeta se asigna al modo de su base (un tema claro al modo claro y
  * uno oscuro al oscuro). El cambio se aplica al instante (App.vue) y se guarda en config.json.
+ * «Personalizar lista» pasa las tarjetas a modo edición: cada una se marca como visible u oculta;
+ * los ocultos no se ofrecen en la galería ni en los menús. Los dos temas base, el que está en uso y
+ * los de «Seguir al sistema» no se pueden ocultar.
  */
 const t = textos.temasUi;
 const preferencias = usePreferencias();
@@ -24,6 +42,7 @@ const osTheme = useOsTheme();
 const modo = computed(() => (preferencias.tema === 'sistema' ? 'sistema' : 'fijo'));
 const activo = computed(() => preferencias.temaActivo(osTheme.value === 'dark'));
 const busqueda = ref('');
+const editando = ref(false);
 
 const GRUPOS: GrupoTema[] = ['claro', 'oscuro', 'degradado'];
 
@@ -47,6 +66,18 @@ const normalizar = (s: string): string =>
     .replace(/\p{Diacritic}/gu, '')
     .toLowerCase();
 
+/** ¿Por qué no se puede ocultar este tema? null = se puede. */
+function motivoFijo(id: IdTema): string | null {
+  if ((TEMAS_BASE as readonly string[]).includes(id)) return t.fijoBase;
+  if (preferencias.tema === id) return t.fijoActivo;
+  if (preferencias.temaSistemaClaro === id || preferencias.temaSistemaOscuro === id)
+    return t.fijoSistema;
+  return null;
+}
+const oculto = (id: IdTema): boolean =>
+  !preferencias.protegidos.has(id) && preferencias.temasOcultos.includes(id);
+const visibles = computed(() => preferencias.temasVisibles.length);
+
 const grupos = computed(() => {
   const q = normalizar(busqueda.value.trim());
   return GRUPOS.map((g) => ({
@@ -54,6 +85,7 @@ const grupos = computed(() => {
     tarjetas: tarjetas.value.filter(
       (c) =>
         c.r.grupo === g &&
+        (editando.value || !oculto(c.id)) &&
         (q === '' ||
           normalizar(`${c.nombre} ${c.r.origen?.nombre ?? ''} ${t.grupos[g]}`).includes(q)),
     ),
@@ -83,6 +115,26 @@ function elegir(id: IdTema): void {
     void guardar(() => preferencias.cambiarTemaSistema(temaEsOscuro(id) ? 'oscuro' : 'claro', id));
 }
 
+function alternarVisible(id: IdTema): void {
+  if (motivoFijo(id)) return;
+  const ocultos = preferencias.temasOcultos;
+  void guardar(() =>
+    preferencias.cambiarTemasOcultos(
+      ocultos.includes(id) ? ocultos.filter((x) => x !== id) : [...ocultos, id],
+    ),
+  );
+}
+
+function mostrarTodos(): void {
+  void guardar(() => preferencias.cambiarTemasOcultos([]));
+}
+
+/** En modo edición pulsar una tarjeta la oculta o la muestra; fuera de él, la elige. */
+function pulsar(id: IdTema): void {
+  if (editando.value) alternarVisible(id);
+  else elegir(id);
+}
+
 function cambiarModo(m: 'fijo' | 'sistema'): void {
   // Al dejar de seguir al sistema se queda el tema que se está viendo.
   void guardar(() => preferencias.cambiarTema(m === 'sistema' ? 'sistema' : activo.value));
@@ -96,6 +148,26 @@ function cambiarModo(m: 'fijo' | 'sistema'): void {
         <NRadioButton value="fijo" data-modo-tema="fijo">{{ t.modoFijo }}</NRadioButton>
         <NRadioButton value="sistema" data-modo-tema="sistema">{{ t.modoSistema }}</NRadioButton>
       </NRadioGroup>
+      <div class="acciones-cabecera">
+        <NButton
+          v-if="!editando"
+          size="small"
+          secondary
+          data-personalizar-temas
+          @click="editando = true"
+        >
+          {{ t.personalizar }}
+        </NButton>
+        <NButton
+          v-else
+          size="small"
+          type="primary"
+          data-terminar-personalizar
+          @click="editando = false"
+        >
+          {{ t.listo }}
+        </NButton>
+      </div>
       <NInput
         v-model:value="busqueda"
         size="small"
@@ -109,6 +181,21 @@ function cambiarModo(m: 'fijo' | 'sistema'): void {
           <NIcon><SearchOutline /></NIcon>
         </template>
       </NInput>
+    </div>
+    <div v-if="editando" class="edicion" data-edicion-temas>
+      <p class="wc-ayuda edicion-ayuda">{{ t.personalizarAyuda }}</p>
+      <span class="conteo" data-conteo-temas aria-live="polite">
+        {{ t.conteo(visibles, IDS_TEMAS.length) }}
+      </span>
+      <NButton
+        size="small"
+        secondary
+        :disabled="preferencias.temasOcultos.length === 0"
+        data-mostrar-todos-temas
+        @click="mostrarTodos"
+      >
+        {{ t.mostrarTodos }}
+      </NButton>
     </div>
     <p v-if="modo === 'sistema'" class="wc-ayuda sistema" data-ayuda-sistema>
       {{ t.modoSistemaAyuda }}
@@ -143,11 +230,20 @@ function cambiarModo(m: 'fijo' | 'sistema'): void {
           :key="c.id"
           type="button"
           class="tema"
-          :class="{ elegido: elegido(c.id), activo: activo === c.id }"
-          :aria-pressed="elegido(c.id)"
-          :aria-label="t.elegir(c.nombre)"
+          :class="{
+            elegido: !editando && elegido(c.id),
+            activo: activo === c.id,
+            edicion: editando,
+            'oculto-tema': editando && oculto(c.id),
+          }"
+          :role="editando ? 'checkbox' : undefined"
+          :aria-pressed="editando ? undefined : elegido(c.id)"
+          :aria-checked="editando ? !oculto(c.id) : undefined"
+          :aria-disabled="editando && motivoFijo(c.id) ? true : undefined"
+          :aria-label="editando ? t.enLista(c.nombre) : t.elegir(c.nombre)"
+          :title="editando ? (motivoFijo(c.id) ?? undefined) : undefined"
           :data-tema-tarjeta="c.id"
-          @click="elegir(c.id)"
+          @click="pulsar(c.id)"
         >
           <span
             class="muestra"
@@ -158,6 +254,13 @@ function cambiarModo(m: 'fijo' | 'sistema'): void {
               <i class="m-punto" :style="{ background: c.r.primario }" />
               <i class="m-raya" :style="{ background: c.r.texto3 }" />
               <i class="m-raya" :style="{ background: c.r.texto3 }" />
+            </span>
+            <span v-if="editando" class="marca-visible" :class="{ apagada: oculto(c.id) }">
+              <NIcon :size="14">
+                <LockClosedOutline v-if="motivoFijo(c.id)" />
+                <EyeOffOutline v-else-if="oculto(c.id)" />
+                <EyeOutline v-else />
+              </NIcon>
             </span>
             <span class="m-tarjeta" :style="{ background: c.r.tarjeta, borderColor: c.r.borde }">
               <i class="m-linea" :style="{ background: c.r.texto }" />
@@ -174,7 +277,11 @@ function cambiarModo(m: 'fijo' | 'sistema'): void {
               {{ t.origen(c.r.origen.nombre, c.r.origen.licencia) }}
             </small>
             <small v-else class="origen">{{ t.propio }}</small>
-            <span v-if="modo === 'sistema' && elegido(c.id)" class="insignia">
+            <span v-if="editando && oculto(c.id)" class="insignia" data-tema-oculto>
+              {{ t.oculto }}
+            </span>
+            <span v-else-if="editando && motivoFijo(c.id)" class="insignia">{{ t.fijo }}</span>
+            <span v-else-if="modo === 'sistema' && elegido(c.id)" class="insignia">
               <NIcon :size="12" aria-hidden="true">
                 <component :is="temaEsOscuro(c.id) ? MoonOutline : SunnyOutline" />
               </NIcon>
@@ -358,6 +465,55 @@ function cambiarModo(m: 'fijo' | 'sistema'): void {
   color: var(--wc-texto-principal);
   font-size: var(--wc-texto-xs);
   line-height: var(--wc-interlineado);
+}
+.acciones-cabecera {
+  display: flex;
+  gap: var(--wc-esp-2);
+}
+.edicion {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--wc-esp-3);
+}
+.edicion-ayuda {
+  flex: 1 1 280px;
+  margin: 0;
+}
+.conteo {
+  font-size: var(--wc-texto-sm);
+  font-weight: 600;
+  color: var(--wc-texto-principal);
+}
+.tema.edicion[aria-disabled='true'] {
+  cursor: not-allowed;
+}
+.tema.oculto-tema {
+  opacity: 0.5;
+  filter: grayscale(0.8);
+}
+.tema.oculto-tema:hover {
+  opacity: 0.8;
+}
+.muestra {
+  position: relative;
+}
+.marca-visible {
+  position: absolute;
+  top: var(--wc-esp-1);
+  right: var(--wc-esp-1);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: var(--wc-radio-completo);
+  background: var(--wc-superficie-tarjeta);
+  color: var(--wc-texto-principal);
+  border: 1px solid var(--wc-borde);
+}
+.marca-visible.apagada {
+  color: var(--wc-texto-secundario);
 }
 @media (prefers-reduced-motion: reduce) {
   .tema {

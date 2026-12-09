@@ -4806,6 +4806,18 @@ export const koExtra: TextosParciales = {
     acentoDelTema: '테마 색',
     cristalSoloWolfcore: 'WolfCore 라이트와 다크 테마에서만 쓸 수 있습니다.',
     masTemas: '테마 더 보기…',
+    personalizar: '목록 사용자 지정',
+    personalizarAyuda:
+      '보고 싶은 테마를 선택하세요. 숨긴 테마는 갤러리와 메뉴에서 사라지며, 언제든지 다시 표시할 수 있습니다.',
+    listo: '완료',
+    conteo: (visibles: number, total: number) => `${total}개 중 ${visibles}개 표시`,
+    mostrarTodos: '모두 표시',
+    enLista: (nombre: string) => `목록에 ${nombre} 테마 표시`,
+    oculto: '숨김',
+    fijo: '고정',
+    fijoBase: 'WolfCore 기본 테마는 항상 표시됩니다.',
+    fijoActivo: '사용 중인 테마는 숨길 수 없습니다.',
+    fijoSistema: '«시스템 따라가기»에 사용 중이라 숨길 수 없습니다.',
   },
   grabacionExtra: {
     resolucion: '출력 해상도',

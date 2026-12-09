@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { ConfigTerminalRemotaSchema } from './terminalRemota/tipos';
-import { IDIOMAS_UI, IDS_TEMAS, TEMAS_CLAROS, TEMAS_OSCUROS } from './constantesUi';
+import { IDIOMAS_UI, IDS_TEMAS, TEMAS_BASE, TEMAS_CLAROS, TEMAS_OSCUROS } from './constantesUi';
 import { TIPOS_AVISO, type TipoAviso } from './avisos/tipos';
 import { ID_PROVEEDOR_SMTP, ListaProveedoresSmtpSchema } from './correo/proveedores';
 import { TunelSitioSchema } from './tuneles/proveedor';
@@ -539,11 +539,14 @@ export {
   ATAJO_CAPTURA_POR_DEFECTO,
   ATAJO_TEXTO_POR_DEFECTO,
   IDS_TEMAS,
+  TEMAS_BASE,
   TEMAS_CLAROS,
   TEMAS_DEGRADADO,
   TEMAS_OSCUROS,
   temaEfectivo,
   temaEsOscuro,
+  temasOcultosValidos,
+  temasProtegidos,
   type IdiomaUi,
   type IdTema,
   type IdTemaClaro,
@@ -565,6 +568,17 @@ export const PreferenciasUiSchema = z
      */
     temaSistemaClaro: z.enum(TEMAS_CLAROS).default('claro').catch('claro'),
     temaSistemaOscuro: z.enum(TEMAS_OSCUROS).default('oscuro').catch('oscuro'),
+    /**
+     * Temas que el usuario escondió de la galería y de los menús (Personalizar lista). Los dos base
+     * (claro y oscuro) no se pueden ocultar. Una configuración anterior no lo trae: `[]` (todos).
+     */
+    temasOcultos: z
+      .array(z.enum(IDS_TEMAS))
+      .default([])
+      .catch([])
+      .transform((l) =>
+        [...new Set(l)].filter((id) => !(TEMAS_BASE as readonly string[]).includes(id)),
+      ),
     /** null = aún no se eligió: la ventana lo detecta con el idioma del sistema la primera vez. */
     idioma: z.enum(IDIOMAS_UI).nullable().default(null).catch(null),
     /**
@@ -613,6 +627,7 @@ export const CambiosPreferenciasUiSchema = z.strictObject({
   tema: z.enum(TEMAS_UI).optional(),
   temaSistemaClaro: z.enum(TEMAS_CLAROS).optional(),
   temaSistemaOscuro: z.enum(TEMAS_OSCUROS).optional(),
+  temasOcultos: z.array(z.enum(IDS_TEMAS)).optional(),
   idioma: z.enum(IDIOMAS_UI).optional(),
   acento: z.string().regex(ACENTO_UI).nullable().optional(),
   asistenteVisto: z.boolean().optional(),
