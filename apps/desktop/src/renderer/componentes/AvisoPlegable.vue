@@ -2,6 +2,7 @@
 import { ChevronDown } from '@vicons/ionicons5';
 import { NAlert, NIcon } from 'naive-ui';
 import { ref, useId } from 'vue';
+import { textos } from '../i18n';
 
 /**
  * Aviso con título y cuerpo plegable (D54b C2): para los avisos largos que explican algo y no piden
@@ -37,6 +38,10 @@ const idCuerpo = `aviso-plegable-${useId()}`;
       @click="visible = !visible"
     >
       <strong class="titulo">{{ titulo }}</strong>
+      <!-- Q8: el mismo gesto que SeccionPlegable («Mostrar»/«Ocultar» y la flecha). -->
+      <span class="accion">{{
+        visible ? textos.q10.plegable.ocultar : textos.q10.plegable.mostrar
+      }}</span>
       <NIcon class="chevron" :class="{ abierto: visible }" :size="16" aria-hidden="true"
         ><ChevronDown
       /></NIcon>
@@ -89,9 +94,21 @@ const idCuerpo = `aviso-plegable-${useId()}`;
   text-align: left;
   cursor: pointer;
 }
+.cabeza:focus-visible {
+  outline: 2px solid var(--acento);
+  outline-offset: 2px;
+  border-radius: var(--wc-radio-sm);
+}
 .titulo {
+  flex: 1;
+  min-width: 0;
   font-size: var(--wc-texto-md);
   font-weight: 600;
+}
+.accion {
+  flex: none;
+  font-size: var(--wc-texto-xs);
+  opacity: 0.75;
 }
 .chevron {
   flex: none;
