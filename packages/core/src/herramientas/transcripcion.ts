@@ -139,7 +139,10 @@ export class Transcripcion {
     });
   }
 
-  /** Cancela la transcripción en curso: se mata solo ese proceso. */
+  /**
+   * Cancela la transcripción en curso pedida SIN señal propia (la herramienta de la ventana): se
+   * mata solo ese proceso. Una con señal (dictado, Telegram) no se toca: la cancela su dueño.
+   */
   cancelar(): void {
     this.control?.abort();
   }
@@ -157,7 +160,7 @@ export class Transcripcion {
     // El turno se toma antes de nada (sin esperas): solo entonces hay control que cancelar.
     this.ocupada = true;
     const control = new AbortController();
-    this.control = control;
+    this.control = o.senal ? null : control;
     const alAbortarFuera = (): void => control.abort();
     if (o.senal?.aborted) control.abort();
     else o.senal?.addEventListener('abort', alAbortarFuera, { once: true });
