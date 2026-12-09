@@ -7,6 +7,8 @@ import { useAccion } from '../../composables/useAccion';
 import { useCronometro } from '../../composables/useCronometro';
 import { textos } from '../../i18n';
 import AvisoAcuerdosWinget from '../AvisoAcuerdosWinget.vue';
+import BloqueArticulo from '../BloqueArticulo.vue';
+import Callout from '../Callout.vue';
 import ProgresoInstalacion from '../ProgresoInstalacion.vue';
 
 /**
@@ -98,20 +100,24 @@ async function confirmar(): Promise<void> {
       </NButton>
     </div>
 
-    <section v-if="estado && confirmando" class="panel" data-testid="pwsh7-confirmar-panel">
+    <section
+      v-if="estado && confirmando"
+      class="panel wc-articulo"
+      data-testid="pwsh7-confirmar-panel"
+    >
       <template v-if="estado.via === 'winget' && estado.comando">
         <p class="texto">{{ t.viaWinget }}</p>
         <pre class="pre" tabindex="0"><code>{{ estado.comando.texto }}</code></pre>
         <AvisoAcuerdosWinget :acuerdos="estado.comando.acuerdos" sin-comando />
       </template>
-      <template v-else>
+      <BloqueArticulo v-else tipo="pasos">
         <p class="texto">{{ t.viaMsi }}</p>
         <ol class="pasos" data-testid="pwsh7-pasos-msi">
           <li>{{ t.pasoDescargar }}</li>
           <li>{{ t.pasoHuella }}</li>
           <li>{{ t.pasoMsiexec }}</li>
         </ol>
-      </template>
+      </BloqueArticulo>
       <ProgresoInstalacion
         v-if="ocupado('instalar')"
         clave="winget:pwsh"
@@ -124,7 +130,7 @@ async function confirmar(): Promise<void> {
         </NButton>
         <NButton size="small" @click="confirmando = false">{{ textos.acciones.cancelar }}</NButton>
       </div>
-      <p v-if="fallo" class="texto error" role="alert">{{ tw.fallo }}</p>
+      <Callout v-if="fallo" nivel="peligro" class="texto error">{{ tw.fallo }}</Callout>
     </section>
 
     <NAlert
@@ -156,7 +162,7 @@ async function confirmar(): Promise<void> {
   flex-direction: column;
   gap: var(--wc-esp-2);
   padding: var(--wc-esp-3);
-  border: 1px solid rgba(128, 128, 128, 0.25);
+  border: 1px solid var(--wc-borde-suave);
   border-radius: var(--wc-radio-md);
 }
 .titulo {
@@ -166,9 +172,6 @@ async function confirmar(): Promise<void> {
 .texto,
 .pasos {
   margin: 0;
-}
-.error {
-  color: var(--wc-etiqueta-error);
 }
 .fila {
   display: flex;
@@ -186,7 +189,7 @@ async function confirmar(): Promise<void> {
   padding: var(--wc-esp-2) var(--wc-esp-3);
   overflow: auto;
   border-radius: var(--wc-radio-md);
-  background: rgba(128, 128, 128, 0.12);
+  background: var(--wc-superficie-hundida);
   font-family: var(--fuente-mono);
   font-size: var(--wc-texto-xs);
   white-space: pre-wrap;

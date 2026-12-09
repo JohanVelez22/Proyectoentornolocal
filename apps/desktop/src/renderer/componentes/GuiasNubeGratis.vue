@@ -4,6 +4,7 @@ import { api } from '../api';
 import { useAccion } from '../composables/useAccion';
 import { formatearFecha, textos } from '../i18n';
 import { GUIAS_NUBE, urlBaseDeGuia, type GuiaNubeProveedor } from '../utilidades/ia';
+import Callout from './Callout.vue';
 
 /**
  * Guías rápidas de los proveedores en la nube con capa gratuita: una tarjeta idéntica por
@@ -47,11 +48,12 @@ const abrir = (g: GuiaNubeProveedor): void => {
           <dt>{{ t.modelo }}</dt>
           <dd class="mono">{{ g.modelo }}</dd>
         </dl>
-        <small
+        <Callout
           v-if="urlBaseDeGuia(g).includes('ID_DE_CUENTA')"
+          nivel="aviso"
           class="aviso"
           data-testid="guia-cuenta"
-          >{{ t.cuenta }}</small
+          >{{ t.cuenta }}</Callout
         >
         <small class="tenue">{{
           t.verificado(formatearFecha(`${g.verificado}T12:00:00`, { dateStyle: 'medium' }))
@@ -138,8 +140,10 @@ const abrir = (g: GuiaNubeProveedor): void => {
 .tenue {
   color: var(--wc-texto-secundario);
 }
+/* La llamada de aviso (Q10) va dentro de la tarjeta: el hueco lo pone el `gap` de la tarjeta. */
 .aviso {
-  color: var(--texto-aviso);
+  margin: 0;
+  font-size: var(--wc-texto-xs);
 }
 .acciones {
   display: flex;
