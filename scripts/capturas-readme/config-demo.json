@@ -1,0 +1,233 @@
+{
+  "version": 1,
+  "sitios": [],
+  "proyectos": {
+    "carpetaVigilada": null
+  },
+  "https": {
+    "puerto": 443
+  },
+  "ftp": {
+    "puerto": 2121,
+    "redLocal": false,
+    "pasivos": [30000, 30100]
+  },
+  "mcp": {
+    "activo": false,
+    "puerto": 7790
+  },
+  "cli": {
+    "activo": false
+  },
+  "actualizaciones": {
+    "buscarAlAbrir": true,
+    "omitida": null,
+    "ultimaComprobacion": null
+  },
+  "respaldoNube": {
+    "carpeta": null,
+    "conservar": 7,
+    "equipo": null
+  },
+  "copias": {
+    "destino": null,
+    "incluir": {
+      "proyectos": true,
+      "git": false,
+      "bases": true,
+      "config": true
+    },
+    "frecuencia": "manual",
+    "hora": "13:00",
+    "dia": 1,
+    "conservar": 7,
+    "cifrar": false
+  },
+  "editor": {
+    "predeterminado": null
+  },
+  "herramientas": {
+    "phpPorDefecto": null,
+    "terminal": null
+  },
+  "servicios": {
+    "nginx": {
+      "version": null,
+      "puerto": 80,
+      "autoIniciar": false
+    },
+    "php": {
+      "versiones": [],
+      "trabajadores": 2,
+      "autoIniciar": []
+    },
+    "cloudflared": {
+      "version": null
+    },
+    "apache": {
+      "version": null,
+      "puerto": 8581,
+      "autoIniciar": false
+    },
+    "datos": {
+      "mysql": {
+        "version": null,
+        "puerto": 3306,
+        "autoIniciar": false
+      },
+      "mariadb": {
+        "version": null,
+        "puerto": 3307,
+        "autoIniciar": false
+      },
+      "postgresql": {
+        "version": null,
+        "puerto": 5432,
+        "autoIniciar": false
+      },
+      "redis": {
+        "version": null,
+        "puerto": 6379,
+        "autoIniciar": false
+      },
+      "mongodb": {
+        "version": null,
+        "puerto": 27017,
+        "autoIniciar": false
+      },
+      "mailpit": {
+        "version": null,
+        "puerto": 1025,
+        "autoIniciar": false
+      },
+      "smtp4dev": {
+        "version": null,
+        "puerto": 1025,
+        "autoIniciar": false
+      },
+      "inbucket": {
+        "version": null,
+        "puerto": 1025,
+        "autoIniciar": false
+      },
+      "papercut": {
+        "version": null,
+        "puerto": 1025,
+        "autoIniciar": false
+      },
+      "ollama": {
+        "version": null,
+        "puerto": 11434,
+        "autoIniciar": false
+      },
+      "meilisearch": {
+        "version": null,
+        "puerto": 7700,
+        "autoIniciar": false
+      }
+    },
+    "localesIa": {
+      "lmstudio": {
+        "puerto": 1234,
+        "autoIniciar": false
+      },
+      "omniroute": {
+        "puerto": 20128,
+        "autoIniciar": false
+      }
+    }
+  },
+  "arranque": {
+    "abrirEnBandeja": false,
+    "grupo": null
+  },
+  "depuracion": {
+    "activa": false,
+    "puerto": 9912
+  },
+  "correo": {
+    "captador": "mailpit",
+    "puertoSmtp": 1025,
+    "proveedores": []
+  },
+  "avisos": {
+    "nativas": true,
+    "tipos": {
+      "servicio-caido": true,
+      "puerto-ocupado": true,
+      "certificado-por-vencer": true,
+      "tunel-caido": true,
+      "proceso-error": true,
+      "proceso-terminado": true,
+      "receta-terminada": true,
+      "doctor": true,
+      "contenedor-detenido": true,
+      "version-nueva": true,
+      "salud-disco": true,
+      "copia-seguridad": true,
+      "github": true
+    }
+  },
+  "github": {
+    "avisos": false
+  },
+  "catalogo": {
+    "silenciados": [],
+    "predeterminadas": {}
+  },
+  "ia": {
+    "proveedores": [],
+    "combos": []
+  },
+  "voz": {
+    "via": "local",
+    "modeloLocal": null,
+    "proveedorId": null,
+    "modelo": null,
+    "idioma": "app",
+    "nubeAceptada": null
+  },
+  "workspaces": [],
+  "ui": {
+    "tema": "sistema",
+    "temaSistemaClaro": "claro",
+    "temaSistemaOscuro": "oscuro",
+    "idioma": null,
+    "acento": null,
+    "asistenteVisto": false,
+    "asistenteConfigVisto": false,
+    "avisoCostoAgentes": false,
+    "seccionesAvanzadas": false,
+    "animacionInicio": true,
+    "animacionesForzadas": false,
+    "efectoCristal": true,
+    "versionesAntiguas": false
+  },
+  "captura": {
+    "atajo": null,
+    "atajoTexto": null,
+    "formato": "png"
+  },
+  "grabacion": {
+    "fps": 30,
+    "calidad": "media",
+    "cuentaAtras": true,
+    "audioSistema": false,
+    "microfono": false,
+    "microfonoId": null,
+    "atajoDetener": "Ctrl+Shift+F9",
+    "maxMinutos": 60,
+    "maxMb": 2048,
+    "excluirWolf": true,
+    "resolucion": "original",
+    "agrandar": false,
+    "formato": "webm",
+    "camara": false,
+    "camaraEsquina": "inf-der",
+    "camaraTamano": "pequena"
+  },
+  "terminalRemota": {
+    "hosts": [],
+    "servidorAsciinema": "https://asciinema.org"
+  }
+}
