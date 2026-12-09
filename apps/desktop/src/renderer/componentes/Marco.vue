@@ -228,7 +228,7 @@ function propsEntrada(o: MenuOption): PropsEntradaMenu {
     ...propsTeclado(textos.nav[clave as SeccionNav]),
     onMouseenter: precargar,
     onFocus: precargar,
-  } as PropsEntradaMenu;
+  } as unknown as PropsEntradaMenu;
 }
 
 function navegar(clave: string): void {
