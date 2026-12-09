@@ -10,7 +10,7 @@
 import { ErrorWolf } from '../errores';
 import { leerCabeceraWav } from '../herramientas/audioWav';
 import { errorIa } from './errores';
-import { errorHttpIa, type FetchIa } from './http';
+import { errorHttpIa, leerAcotado, type FetchIa } from './http';
 import {
   TIPOS_CON_CLAVE,
   urlBaseDe,
@@ -46,6 +46,8 @@ export const PLAZO_SINTESIS_IA_MS = 60_000;
 export const MAX_TEXTO_SINTESIS = 4096;
 /** Tope del audio que se acepta (un trozo de lectura son segundos: unos cientos de KB). */
 export const MAX_AUDIO_SINTESIS = 16 * 1024 * 1024;
+/** Tope del cuerpo de una respuesta de error (solo se resume en el mensaje). */
+const MAX_ERROR_SINTESIS = 64 * 1024;
 
 /** Modelo sugerido (el publicado por OpenAI); para el resto, null (se escribe a mano). */
 export function modeloSintesisSugerido(p: ConfigProveedorIa): string | null {
@@ -178,6 +180,21 @@ export async function sintetizarConProveedor(p: PeticionSintesisIa): Promise<Uin
       if (ctl.signal.aborted) throw abortado();
       throw errorIa('ia.sin_red');
     }
+    if (r.status >= 300 && r.status < 400) {
+      await r.body?.cancel().catch(() => undefined);
+      throw errorIa('ia.respuesta_rara', { estado: r.status });
+    }
+    if (!r.ok) {
+      // Un error no es audio: basta con 64 KiB para explicarlo (no se lee hasta 16 MiB).
+      let error: string | null;
+      try {
+        error = await leerAcotado(r, MAX_ERROR_SINTESIS);
+      } catch {
+        if (ctl.signal.aborted) throw abortado();
+        throw errorIa('ia.sin_red');
+      }
+      throw errorHttpIa(r.status, error ?? '', prov.tipo, clave);
+    }
     let cuerpo: Uint8Array | null;
     try {
       cuerpo = await leerBytesAcotado(r, MAX_AUDIO_SINTESIS);
@@ -185,13 +202,8 @@ export async function sintetizarConProveedor(p: PeticionSintesisIa): Promise<Uin
       if (ctl.signal.aborted) throw abortado();
       throw errorIa('ia.sin_red');
     }
-    if (r.status >= 300 && r.status < 400) throw errorIa('ia.respuesta_rara', { estado: r.status });
     if (cuerpo === null) {
       throw errorIa('ia.respuesta_rara', { estado: r.status }, 'La respuesta es demasiado grande.');
-    }
-    if (!r.ok) {
-      const texto = Buffer.from(cuerpo.subarray(0, 64 * 1024)).toString('utf8');
-      throw errorHttpIa(r.status, texto, prov.tipo, clave);
     }
     if (!leerCabeceraWav(cuerpo)) {
       throw errorIa('ia.respuesta_rara', { estado: r.status }, 'La respuesta no es un WAV.');

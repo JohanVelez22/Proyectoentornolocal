@@ -1912,11 +1912,16 @@ export interface ApiEntorno {
       config: Pick<ConfigLecturaNube, 'proveedorId' | 'modelo' | 'voz'>,
       confirmadoNube?: boolean,
     ): Promise<ConfigLecturaNube>;
-    /** Un trozo de texto (4096 caracteres como mucho) a WAV. Una nueva cancela la anterior. */
+    /**
+     * Un trozo de texto (4096 caracteres como mucho) a WAV. Una nueva de esta ventana cancela su
+     * anterior. Las rutas y lo que parezca una clave no salen: se dice `marcadores` en su lugar.
+     */
     sintetizar(peticion: {
       texto: string;
       origen: 'zenpas' | 'chat' | 'prueba';
+      marcadores?: { ruta: string; clave: string };
     }): Promise<{ wav: Uint8Array }>;
+    /** Cancela solo la lectura de esta ventana. */
     cancelar(): Promise<void>;
   };
   ia: {

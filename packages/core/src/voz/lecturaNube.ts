@@ -9,7 +9,10 @@
  * El bot de Telegram no usa esta vía: sus respuestas de voz siguen siendo locales.
  */
 import { ErrorWolf } from '../errores';
+import { quitarClave } from '../ia/errores';
 import type { FetchIa } from '../ia/http';
+import { sanearRutas } from '../lobo/estado';
+import { enmascararSecretos } from '../patronesSecretos';
 import {
   ID_PROVEEDOR_IA,
   TIPOS_CON_CLAVE,
@@ -79,6 +82,35 @@ export interface OpcionesLecturaNube {
   /** La clave del proveedor (la lee el proceso principal del almacén; nunca se devuelve). */
   clave(proveedorId: string): Promise<string | null>;
   senal?: AbortSignal;
+  /**
+   * Lo que se dice en lugar de una ruta o de un secreto, en el idioma de la app («una ruta», «una
+   * clave»). Un marcador no válido (vacío, largo, con barras o dos puntos) se cambia por el neutro.
+   */
+  marcadores?: { ruta?: string; clave?: string };
+}
+
+/** Marcador neutro: una pausa al leer (nunca «[ruta]», que el proveedor diría en voz alta). */
+export const MARCADOR_LECTURA_NEUTRO = '…';
+/** Un marcador hablado válido: una palabra o dos, sin nada que parezca una ruta. */
+const MARCADOR_LECTURA = /^[\p{L}\p{M}][\p{L}\p{M} '’-]{0,39}$/u;
+
+function marcadorLectura(m: unknown): string {
+  return typeof m === 'string' && MARCADOR_LECTURA.test(m) ? m : MARCADOR_LECTURA_NEUTRO;
+}
+
+/**
+ * Lo que puede salir hacia la voz de un proveedor: las respuestas de Zen-Pas y del Chat pueden
+ * venir de un modelo LOCAL que vio rutas, el estado completo o trozos de documentos. Como en las
+ * preguntas a la nube de Zen-Pas, sin rutas ni nada con forma de clave (ni la del proveedor).
+ */
+export function textoLecturaNube(
+  texto: string,
+  o: { ruta: string; clave: string; claveProveedor?: string | null },
+): string {
+  let t = enmascararSecretos(texto, o.clave);
+  t = sanearRutas(t, o.ruta);
+  if (o.claveProveedor) t = quitarClave(t, o.claveProveedor, o.clave);
+  return t;
 }
 
 function argumento(campo: string): ErrorWolf {
@@ -217,12 +249,18 @@ export class ServicioLecturaNube {
     if (!modelo || !voz) {
       throw new ErrorWolf('voz.lectura_sin_proveedor', 'No hay una voz en la nube elegida.');
     }
+    const clave = await o.clave(p.id);
     return sintetizarConProveedor({
       proveedor: p,
-      clave: await o.clave(p.id),
+      clave,
       modelo,
       voz,
-      texto,
+      // Aquí, y no en quien llama, para que ninguna vía lo salte.
+      texto: textoLecturaNube(typeof texto === 'string' ? texto : '', {
+        ruta: marcadorLectura(o.marcadores?.ruta),
+        clave: marcadorLectura(o.marcadores?.clave),
+        claveProveedor: clave,
+      }),
       local,
       ...(this.d.fetch ? { fetchImpl: this.d.fetch } : {}),
       ...(this.d.plazoMs ? { plazoMs: this.d.plazoMs } : {}),
