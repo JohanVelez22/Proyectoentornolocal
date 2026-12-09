@@ -5,6 +5,7 @@ import { GUIAS_EXPORTABLES, MAX_MARKDOWN_GUIA, type PedidoExportarGuia } from '.
 import { mkdir, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import {
+  archivoParaCodigo,
   CLAVES_RAPIDAS,
   launchJsonXdebug,
   ClienteHttp,
@@ -141,6 +142,7 @@ import {
   confirmadoUsoIa,
   filtroUsoIa,
   etiquetasExportarChat,
+  codigoGuardarChat,
   idConversacionChat,
   idPeticionChat,
   idsProveedorChat,
@@ -2326,6 +2328,16 @@ const TABLA: Record<RutaIpc, Manejador> = {
       ruta.toLowerCase().endsWith('.md') ? ruta : `${ruta}.md`,
       Buffer.from(x.contenido, 'utf8'),
     );
+    return { guardado: true };
+  },
+  // Q11: un bloque de código del Chat a un archivo. La ruta la elige la persona en «Guardar como»;
+  // el nombre y la extensión sugeridos salen de la lista cerrada del núcleo.
+  'chat.guardarCodigo': async (_n, s, codigo, lenguaje) => {
+    const c = codigoGuardarChat(codigo, lenguaje);
+    const a = archivoParaCodigo(c.lenguaje);
+    const ruta = await s.guardarArchivo(a.nombre, a.extension ? [a.extension] : []);
+    if (!ruta) return { guardado: false };
+    await escribirDiagrama(ruta, Buffer.from(c.codigo, 'utf8'));
     return { guardado: true };
   },
   'ia.comboAplicar': (n, _s, sitioId, comboId, opciones) =>

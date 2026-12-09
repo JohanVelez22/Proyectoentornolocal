@@ -11,6 +11,7 @@ import { editoresFr } from './editores/fr';
 import { piezasTerminalFr } from './piezasTerminal/fr';
 import { instalacionesFr } from './instalaciones/fr';
 import { topologiaFr } from './topologia/fr';
+import { q11Fr } from './q11/fr';
 import { q5bFr } from './q5b/fr';
 import { telegramPantallaFr } from './telegramPantalla/fr';
 
@@ -287,6 +288,8 @@ export const fr: Textos = {
         'L’image n’est pas valide : utilisez PNG, JPEG ou WebP, 5 Mo au maximum.',
       'chat.imagen_grande': 'L’image a trop de pixels : {megapixeles} mégapixels au maximum.',
       'chat.demasiadas_imagenes': 'Jusqu’à {maximo} images sont acceptées par message.',
+      'chat.fuera_de_normas':
+        'Cette question sort des règles du Chat. Pour de l’aide sur WolfCore Dev, demandez à Zen-Pas.',
       'chat.ocupado': 'Cette conversation attend déjà une réponse.',
       'chat.demasiadas': 'Trop de réponses sont en cours. Patientez ou arrêtez-en une.',
       'chat.sin_respuesta':
@@ -12687,6 +12690,7 @@ export const fr: Textos = {
   },
   topologia: topologiaFr,
   q5b: q5bFr,
+  q11: q11Fr,
   telegramPantalla: telegramPantallaFr,
   github: githubFr.ui,
 };

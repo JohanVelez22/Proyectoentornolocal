@@ -6,6 +6,7 @@ import { editoresUk } from '../editores/uk';
 import { piezasTerminalUk } from '../piezasTerminal/uk';
 import { instalacionesUk } from '../instalaciones/uk';
 import { topologiaUk } from '../topologia/uk';
+import { q11Uk } from '../q11/uk';
 import { q5bUk } from '../q5b/uk';
 import { telegramPantallaUk } from '../telegramPantalla/uk';
 
@@ -211,6 +212,8 @@ export const ukExtra: TextosParciales = {
         'У зображенні забагато пікселів: щонайбільше {megapixeles} мегапікселів.',
       'chat.demasiadas_imagenes':
         'В одному повідомленні можна додати не більше {maximo} зображень.',
+      'chat.fuera_de_normas':
+        'Це запитання виходить за правила Чату. По допомогу з WolfCore Dev зверніться до Zen-Pas.',
       'chat.ocupado': 'Ця розмова вже чекає на відповідь.',
       'chat.demasiadas': 'Забагато відповідей у процесі. Зачекайте або зупиніть одну з них.',
       'chat.sin_respuesta':
@@ -6905,6 +6908,7 @@ export const ukExtra: TextosParciales = {
   },
   topologia: topologiaUk,
   q5b: q5bUk,
+  q11: q11Uk,
   telegramPantalla: telegramPantallaUk,
   github: githubUk.ui,
   primerosPasos: {

@@ -25,6 +25,9 @@ import { destinoIa } from '../rutas';
 import { useLectura } from '../composables/useLectura';
 import { useChat } from '../stores/chat';
 import { useDictado } from '../stores/dictado';
+import { useLobo } from '../stores/lobo';
+import { useModoHablar } from '../composables/useModoHablar';
+import ModoHablar, { type ConectorHablar } from './voz/ModoHablar.vue';
 import { separarRazonamiento } from '../utilidades/chatMarkdown';
 import { formatearTamano } from '../utilidades/bd';
 import { pareceImagen } from '../utilidades/imagenesAdjuntas';
@@ -125,10 +128,12 @@ watch(
 // G4: con «Leer respuestas automáticamente», al terminar una respuesta se lee (sin el razonamiento).
 const dictado = useDictado();
 const lectura = useLectura();
+const modoHablar = useModoHablar();
 watch(
   () => chat.enCurso,
   async (ahora, antes) => {
-    if (ahora || !antes || !dictado.lecturaAuto) return;
+    // Con el modo «Hablar» en marcha la respuesta ya se va diciendo: no se lee dos veces.
+    if (ahora || !antes || !dictado.lecturaAuto || modoHablar.estado.activo) return;
     await nextTick();
     const m = mensajes.value[mensajes.value.length - 1];
     if (!m || m.rol !== 'asistente' || m.incompleta) return;
@@ -161,6 +166,33 @@ function alDictar(dicho: string): void {
   chat.borrador = chat.borrador.trim() === '' ? dicho : `${chat.borrador.trimEnd()} ${dicho}`;
   enfocar();
 }
+
+// ---- Q11: modo «Hablar» y la regla del Chat ----
+
+const t11 = textos.q11;
+const lobo = useLobo();
+/** El Chat responde por voz con la misma regla, guardia y avisos que lo escrito. */
+const conectorHablar: ConectorHablar = {
+  responder: (texto, alTexto) => chat.responderVoz(texto, alTexto),
+  detener: () => chat.detener(),
+};
+/** Avisos «fuera de las normas» de la conversación que se ve (en su sitio entre los mensajes). */
+const avisosNormas = computed(() => {
+  const id = chat.actual?.id ?? null;
+  return chat.avisosNormas.filter((a) => a.conversacionId === id);
+});
+const avisosEn = (i: number) => avisosNormas.value.filter((a) => a.despuesDe === i);
+const avisosAlFinal = computed(() =>
+  avisosNormas.value.filter((a) => a.despuesDe >= mensajes.value.length),
+);
+/** «Abrir Zen-Pas»: el panel se abre con la pregunta escrita (sin enviarla). */
+function abrirZenPas(pregunta: string): void {
+  lobo.borrador = pregunta;
+}
+watch(
+  () => chat.avisosNormas.length,
+  () => bajarAlFinal(),
+);
 
 function usarSugerencia(texto: string): void {
   chat.borrador = texto;
@@ -226,8 +258,17 @@ function alElegirArchivo(e: Event): void {
   void adjuntarArchivos(el.files);
   el.value = '';
 }
+/** Archivos del portapapeles: `files` y, si viene vacío (algunas capturas), los `items`. */
+function archivosPegados(d: DataTransfer | null | undefined): File[] {
+  const archivos = Array.from(d?.files ?? []);
+  if (archivos.length > 0) return archivos;
+  return Array.from(d?.items ?? [])
+    .filter((it) => it.kind === 'file')
+    .map((it) => it.getAsFile())
+    .filter((f): f is File => f !== null);
+}
 function alPegar(e: ClipboardEvent): void {
-  const archivos = Array.from(e.clipboardData?.files ?? []).filter(adjuntable);
+  const archivos = archivosPegados(e.clipboardData).filter(adjuntable);
   if (archivos.length === 0) return;
   e.preventDefault();
   void adjuntarArchivos(archivos);
@@ -245,6 +286,13 @@ function alArrastrar(e: DragEvent): void {
     e.preventDefault();
     arrastrando.value = true;
   }
+}
+/** Al salir de la zona (no al pasar sobre un hijo suyo) se quita el aviso de soltar. */
+function alSalirArrastre(e: DragEvent): void {
+  const actual = e.currentTarget as HTMLElement | null;
+  const hacia = e.relatedTarget as Node | null;
+  if (actual && hacia && actual.contains(hacia)) return;
+  arrastrando.value = false;
 }
 
 // ---- Conversaciones ----
@@ -292,7 +340,14 @@ const donde = computed(() => chat.uso.usando);
       />
     </aside>
 
-    <section class="principal">
+    <section
+      class="principal"
+      data-zona-arrastre
+      data-testid="chat-principal"
+      @dragover="alArrastrar"
+      @dragleave="alSalirArrastre"
+      @drop="alSoltar"
+    >
       <header class="barra">
         <div class="barra-modelo">
           <SelectorModeloIa
@@ -351,7 +406,11 @@ const donde = computed(() => chat.uso.usando);
         data-testid="chat-mensajes"
         @scroll="alDesplazar"
       >
-        <div v-if="mensajes.length === 0 && !chat.enCurso" class="vacio" data-testid="chat-vacio">
+        <div
+          v-if="mensajes.length === 0 && !chat.enCurso && avisosNormas.length === 0"
+          class="vacio"
+          data-testid="chat-vacio"
+        >
           <span class="vacio-icono" aria-hidden="true"
             ><NIcon :component="ChatbubblesOutline" :size="32"
           /></span>
@@ -372,21 +431,40 @@ const donde = computed(() => chat.uso.usando);
         </div>
 
         <template v-else>
-          <MensajeChat
-            v-for="m in mensajes"
-            :key="m.id"
-            :rol="m.rol"
-            :texto="m.texto"
-            :modelo="m.modelo"
-            :proveedor="m.proveedor"
-            :incompleta="m.incompleta"
-            :cortada="m.cortada"
-            :imagenes="m.imagenes"
-            :documentos="m.documentos"
-            :reintentable="m.id === ultimoAsistente && !chat.enCurso"
-            :id-lectura="`chat-${m.id}`"
-            @reintentar="chat.reintentar()"
-          />
+          <template v-for="(m, i) in mensajes" :key="m.id">
+            <div
+              v-for="a in avisosEn(i)"
+              :key="a.id"
+              class="aviso-normas"
+              role="note"
+              data-testid="chat-aviso-normas"
+            >
+              <p class="aviso-pregunta">{{ a.pregunta }}</p>
+              <p>{{ t11.chat.fueraDeNormas }}</p>
+              <NButton
+                size="small"
+                type="primary"
+                secondary
+                data-testid="chat-abrir-zenpas"
+                @click="abrirZenPas(a.pregunta)"
+              >
+                {{ t11.chat.abrirZenPas }}
+              </NButton>
+            </div>
+            <MensajeChat
+              :rol="m.rol"
+              :texto="m.texto"
+              :modelo="m.modelo"
+              :proveedor="m.proveedor"
+              :incompleta="m.incompleta"
+              :cortada="m.cortada"
+              :imagenes="m.imagenes"
+              :documentos="m.documentos"
+              :reintentable="m.id === ultimoAsistente && !chat.enCurso"
+              :id-lectura="`chat-${m.id}`"
+              @reintentar="chat.reintentar()"
+            />
+          </template>
           <MensajeChat
             v-if="chat.preguntaEnVuelo !== null && vivaVisible"
             rol="usuario"
@@ -402,6 +480,25 @@ const donde = computed(() => chat.uso.usando);
             :respaldo="chat.viva?.respaldo"
             generando
           />
+          <div
+            v-for="a in avisosAlFinal"
+            :key="a.id"
+            class="aviso-normas"
+            role="note"
+            data-testid="chat-aviso-normas"
+          >
+            <p class="aviso-pregunta">{{ a.pregunta }}</p>
+            <p>{{ t11.chat.fueraDeNormas }}</p>
+            <NButton
+              size="small"
+              type="primary"
+              secondary
+              data-testid="chat-abrir-zenpas"
+              @click="abrirZenPas(a.pregunta)"
+            >
+              {{ t11.chat.abrirZenPas }}
+            </NButton>
+          </div>
           <div
             v-if="!chat.enCurso && chat.actual && !ultimoAsistente && mensajes.length > 0"
             class="sin-respuesta"
@@ -422,16 +519,9 @@ const donde = computed(() => chat.uso.usando);
         <button type="button" class="enlace" @click="chat.error = null">{{ t.cerrar }}</button>
       </div>
 
-      <footer
-        class="compositor"
-        :class="{ arrastrando }"
-        data-testid="chat-compositor"
-        data-zona-arrastre
-        @dragover="alArrastrar"
-        @dragleave="arrastrando = false"
-        @drop="alSoltar"
-      >
+      <footer class="compositor" :class="{ arrastrando }" data-testid="chat-compositor">
         <p v-if="arrastrando" class="soltar" aria-hidden="true">{{ ta.soltar }}</p>
+        <div id="chat-zona-hablar" class="zona-hablar"></div>
         <div
           v-if="chat.imagenes.length > 0 || chat.documentos.length > 0"
           class="adjuntos"
@@ -487,6 +577,13 @@ const donde = computed(() => chat.uso.usando);
             @change="alElegirArchivo"
           />
           <BotonDictado origen="chat" :deshabilitado="chat.enCurso" @texto="alDictar" />
+          <ModoHablar
+            origen="chat"
+            compacto
+            destino="#chat-zona-hablar"
+            :conector="conectorHablar"
+            :deshabilitado="chat.enCurso && !modoHablar.estado.activo"
+          />
           <textarea
             ref="entrada"
             v-model="chat.borrador"
@@ -710,6 +807,28 @@ const donde = computed(() => chat.uso.usando);
 }
 .compositor {
   position: relative;
+}
+.zona-hablar:empty {
+  display: none;
+}
+.aviso-normas {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--wc-esp-2);
+  padding: var(--wc-esp-3);
+  border-radius: var(--wc-radio-md);
+  border: 1px solid rgba(var(--acento-rgb), 0.45);
+  background: rgba(var(--acento-rgb), 0.08);
+  font-size: var(--wc-texto-sm);
+}
+.aviso-normas p {
+  margin: 0;
+}
+.aviso-normas .aviso-pregunta {
+  font-style: italic;
+  opacity: 0.8;
+  overflow-wrap: anywhere;
 }
 .compositor:focus-within,
 .compositor.arrastrando {

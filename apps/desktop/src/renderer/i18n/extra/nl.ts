@@ -6,6 +6,7 @@ import { editoresNl } from '../editores/nl';
 import { piezasTerminalNl } from '../piezasTerminal/nl';
 import { instalacionesNl } from '../instalaciones/nl';
 import { topologiaNl } from '../topologia/nl';
+import { q11Nl } from '../q11/nl';
 import { q5bNl } from '../q5b/nl';
 import { telegramPantallaNl } from '../telegramPantalla/nl';
 
@@ -212,6 +213,8 @@ export const nlExtra: TextosParciales = {
       'chat.imagen_grande':
         'De afbeelding heeft te veel pixels: hoogstens {megapixeles} megapixel.',
       'chat.demasiadas_imagenes': 'Per bericht zijn maximaal {maximo} afbeeldingen toegestaan.',
+      'chat.fuera_de_normas':
+        'Deze vraag valt buiten de regels van de Chat. Vraag Zen-Pas om hulp met WolfCore Dev.',
       'chat.ocupado': 'Dit gesprek wacht al op een antwoord.',
       'chat.demasiadas': 'Er zijn te veel antwoorden bezig. Wacht of stop er een.',
       'chat.sin_respuesta':
@@ -7000,6 +7003,7 @@ export const nlExtra: TextosParciales = {
   },
   topologia: topologiaNl,
   q5b: q5bNl,
+  q11: q11Nl,
   telegramPantalla: telegramPantallaNl,
   github: githubNl.ui,
   primerosPasos: {

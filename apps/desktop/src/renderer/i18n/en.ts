@@ -6,6 +6,7 @@ import { editoresEn } from './editores/en';
 import { piezasTerminalEn } from './piezasTerminal/en';
 import { instalacionesEn } from './instalaciones/en';
 import { topologiaEn } from './topologia/en';
+import { q11En } from './q11/en';
 import { q5bEn } from './q5b/en';
 import { telegramPantallaEn } from './telegramPantalla/en';
 import { githubEn } from './github/en';
@@ -271,6 +272,8 @@ export const en: Textos = {
       'chat.imagen_invalida': 'The image is not valid: use PNG, JPEG or WebP up to 5 MB.',
       'chat.imagen_grande': 'The image has too many pixels: {megapixeles} megapixels at most.',
       'chat.demasiadas_imagenes': 'Up to {maximo} images are allowed per message.',
+      'chat.fuera_de_normas':
+        'This question is outside the Chat rules. For help with WolfCore Dev, ask Zen-Pas.',
       'chat.ocupado': 'This conversation is already waiting for a reply.',
       'chat.demasiadas': 'Too many replies are in progress. Wait or stop one.',
       'chat.sin_respuesta': 'The model returned no reply. Try again or choose another model.',
@@ -12321,6 +12324,7 @@ export const en: Textos = {
   },
   topologia: topologiaEn,
   q5b: q5bEn,
+  q11: q11En,
   telegramPantalla: telegramPantallaEn,
   github: githubEn.ui,
 };

@@ -6,6 +6,7 @@ import { editoresIt } from '../editores/it';
 import { piezasTerminalIt } from '../piezasTerminal/it';
 import { instalacionesIt } from '../instalaciones/it';
 import { topologiaIt } from '../topologia/it';
+import { q11It } from '../q11/it';
 import { q5bIt } from '../q5b/it';
 import { telegramPantallaIt } from '../telegramPantalla/it';
 
@@ -209,6 +210,8 @@ export const itExtra: TextosParciales = {
       'chat.imagen_invalida': 'L’immagine non è valida: usi PNG, JPEG o WebP fino a 5 MB.',
       'chat.imagen_grande': 'L’immagine ha troppi pixel: al massimo {megapixeles} megapixel.',
       'chat.demasiadas_imagenes': 'Sono ammesse fino a {maximo} immagini per messaggio.',
+      'chat.fuera_de_normas':
+        'Questa domanda è fuori dalle regole della Chat. Per aiuto con WolfCore Dev, chieda a Zen-Pas.',
       'chat.ocupado': 'Questa conversazione è già in attesa di una risposta.',
       'chat.demasiadas': 'Ci sono troppe risposte in corso. Attenda o ne interrompa una.',
       'chat.sin_respuesta':
@@ -6949,6 +6952,7 @@ export const itExtra: TextosParciales = {
   },
   topologia: topologiaIt,
   q5b: q5bIt,
+  q11: q11It,
   telegramPantalla: telegramPantallaIt,
   github: githubIt.ui,
   primerosPasos: {

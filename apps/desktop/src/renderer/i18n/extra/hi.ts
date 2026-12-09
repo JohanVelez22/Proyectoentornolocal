@@ -6,6 +6,7 @@ import { editoresHi } from '../editores/hi';
 import { piezasTerminalHi } from '../piezasTerminal/hi';
 import { instalacionesHi } from '../instalaciones/hi';
 import { topologiaHi } from '../topologia/hi';
+import { q11Hi } from '../q11/hi';
 import { q5bHi } from '../q5b/hi';
 import { telegramPantallaHi } from '../telegramPantalla/hi';
 
@@ -189,6 +190,7 @@ export const hiExtra: TextosParciales = {
       'chat.imagen_invalida': 'छवि मान्य नहीं है: 5 MB तक की PNG, JPEG या WebP का उपयोग करें।',
       'chat.imagen_grande': 'छवि में बहुत अधिक पिक्सेल हैं: अधिकतम {megapixeles} मेगापिक्सेल।',
       'chat.demasiadas_imagenes': 'एक संदेश में अधिकतम {maximo} छवियाँ संलग्न की जा सकती हैं।',
+      'chat.fuera_de_normas': 'यह प्रश्न चैट के नियमों से बाहर है। WolfCore Dev में मदद के लिए Zen-Pas से पूछें।',
       'chat.ocupado': 'यह बातचीत पहले से उत्तर की प्रतीक्षा कर रही है।',
       'chat.demasiadas': 'बहुत सारे उत्तर चल रहे हैं। प्रतीक्षा करें या किसी एक को रोकें।',
       'chat.sin_respuesta': 'मॉडल ने कोई उत्तर नहीं दिया। फिर से प्रयास करें या कोई दूसरा मॉडल चुनें।',
@@ -6557,6 +6559,7 @@ export const hiExtra: TextosParciales = {
   },
   topologia: topologiaHi,
   q5b: q5bHi,
+  q11: q11Hi,
   telegramPantalla: telegramPantallaHi,
   github: githubHi.ui,
   primerosPasos: {

@@ -1,16 +1,19 @@
 <script setup lang="ts">
-import { Checkmark, CopyOutline } from '@vicons/ionicons5';
-import { NIcon } from 'naive-ui';
+import { Checkmark, CopyOutline, DownloadOutline } from '@vicons/ionicons5';
+import { NButton, NIcon } from 'naive-ui';
 import { onBeforeUnmount, ref } from 'vue';
 import { api } from '../../api';
 import { textos } from '../../i18n';
 
 /**
- * Bloque de código de una respuesta del Chat: el texto va como texto (nunca como HTML) y un botón
- * copia exactamente el código, sin la etiqueta del lenguaje.
+ * Bloque de código de una respuesta del Chat: el texto va como texto (nunca como HTML). «Copiar»
+ * copia exactamente el código, sin la etiqueta del lenguaje, y «Guardar como archivo» (Q11) abre el
+ * «Guardar como» del sistema con un nombre según el lenguaje (`codigo.ts`); la ruta la elige la
+ * persona en ese cuadro, nunca la ventana.
  */
 const props = defineProps<{ codigo: string; lenguaje: string }>();
 const t = textos.chat;
+const t11 = textos.q11.chat;
 
 const copiado = ref(false);
 let temporizador: ReturnType<typeof setTimeout> | null = null;
@@ -25,8 +28,28 @@ async function copiar(): Promise<void> {
   if (temporizador) clearTimeout(temporizador);
   temporizador = setTimeout(() => (copiado.value = false), 1600);
 }
+
+const guardado = ref(false);
+const guardando = ref(false);
+let temporizadorGuardado: ReturnType<typeof setTimeout> | null = null;
+async function guardar(): Promise<void> {
+  if (guardando.value) return;
+  guardando.value = true;
+  try {
+    const r = await api().chat.guardarCodigo(props.codigo, props.lenguaje);
+    if (!r.guardado) return;
+  } catch {
+    return;
+  } finally {
+    guardando.value = false;
+  }
+  guardado.value = true;
+  if (temporizadorGuardado) clearTimeout(temporizadorGuardado);
+  temporizadorGuardado = setTimeout(() => (guardado.value = false), 2400);
+}
 onBeforeUnmount(() => {
   if (temporizador) clearTimeout(temporizador);
+  if (temporizadorGuardado) clearTimeout(temporizadorGuardado);
 });
 </script>
 
@@ -34,16 +57,32 @@ onBeforeUnmount(() => {
   <div class="codigo" data-testid="bloque-codigo">
     <div class="codigo-cabeza">
       <span class="codigo-lenguaje">{{ lenguaje || t.codigo }}</span>
-      <button
-        type="button"
-        class="codigo-copiar"
-        data-testid="bloque-codigo-copiar"
-        :aria-label="copiado ? t.copiado : t.copiarCodigo"
-        @click="copiar"
-      >
-        <NIcon :component="copiado ? Checkmark : CopyOutline" />
-        <span>{{ copiado ? t.copiado : t.copiar }}</span>
-      </button>
+      <div class="codigo-acciones">
+        <NButton
+          size="tiny"
+          secondary
+          data-testid="bloque-codigo-copiar"
+          :aria-label="copiado ? t.copiado : t.copiarCodigo"
+          @click="copiar"
+        >
+          <template #icon><NIcon :component="copiado ? Checkmark : CopyOutline" /></template>
+          {{ copiado ? t.copiado : t.copiar }}
+        </NButton>
+        <NButton
+          size="tiny"
+          type="success"
+          secondary
+          :loading="guardando"
+          data-testid="bloque-codigo-guardar"
+          :aria-label="guardado ? t11.archivoGuardado : t11.guardarArchivoAyuda"
+          :title="t11.guardarArchivoAyuda"
+          @click="guardar"
+        >
+          <template #icon><NIcon :component="guardado ? Checkmark : DownloadOutline" /></template>
+          {{ guardado ? t11.archivoGuardado : t11.guardarArchivo }}
+        </NButton>
+      </div>
+      <span class="oculto-visual" role="status">{{ guardado ? t11.archivoGuardado : '' }}</span>
     </div>
     <pre class="codigo-pre"><code>{{ codigo }}</code></pre>
   </div>
@@ -70,22 +109,18 @@ onBeforeUnmount(() => {
   font-family: var(--fuente-mono);
   opacity: 0.85;
 }
-.codigo-copiar {
+.codigo-acciones {
   display: inline-flex;
   align-items: center;
   gap: var(--wc-esp-1);
-  min-height: 28px;
-  padding: 0 var(--wc-esp-2);
-  border: 0;
-  border-radius: var(--wc-radio-sm);
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  cursor: pointer;
 }
-.codigo-copiar:hover,
-.codigo-copiar:focus-visible {
-  background: rgba(128, 128, 128, 0.22);
+.oculto-visual {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
 }
 .codigo-pre {
   margin: 0;

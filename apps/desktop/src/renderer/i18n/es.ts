@@ -4,6 +4,7 @@ import { editoresEs } from './editores/es';
 import { piezasTerminalEs } from './piezasTerminal/es';
 import { instalacionesEs } from './instalaciones/es';
 import { topologiaEs } from './topologia/es';
+import { q11Es } from './q11/es';
 import { q5bEs } from './q5b/es';
 import { telegramPantallaEs } from './telegramPantalla/es';
 import { githubEs } from './github/es';
@@ -272,6 +273,8 @@ export const es = {
       'chat.imagen_grande':
         'La imagen tiene demasiados píxeles: como mucho {megapixeles} megapíxeles.',
       'chat.demasiadas_imagenes': 'Se admiten hasta {maximo} imágenes por mensaje.',
+      'chat.fuera_de_normas':
+        'Esta pregunta está fuera de las normas del Chat. Para ayuda con WolfCore Dev, pregunte a Zen-Pas.',
       'chat.ocupado': 'Esta conversación ya está esperando una respuesta.',
       'chat.demasiadas': 'Hay demasiadas respuestas en curso. Espere o detenga alguna.',
       'chat.sin_respuesta':
@@ -12388,6 +12391,7 @@ export const es = {
   },
   topologia: topologiaEs,
   q5b: q5bEs,
+  q11: q11Es,
   telegramPantalla: telegramPantallaEs,
   github: githubEs.ui,
 };
