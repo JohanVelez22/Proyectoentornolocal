@@ -21,6 +21,8 @@ export const q10Nl = {
     mostrar: 'Tonen',
     ocultar: 'Verbergen',
     avanzadas: 'Geavanceerde opties',
+    mostrarMas: 'Meer tonen',
+    mostrarMenos: 'Minder tonen',
   },
   doctor: {
     pestanas: 'Onderdelen van de Dokter',

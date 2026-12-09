@@ -11,7 +11,7 @@ import { claveMotivo } from '../utilidades/vectorBases';
 import AvisoAcuerdosWinget from './AvisoAcuerdosWinget.vue';
 import DialogoVectorBases from './DialogoVectorBases.vue';
 import PanelProgreso from './PanelProgreso.vue';
-import SeccionPlegable from './SeccionPlegable.vue';
+import DetallesAmpliables from './DetallesAmpliables.vue';
 
 /** Estado de pgvector y su instalación (Build Tools + compilación), con su registro en vivo. */
 const t = textos.bd.pgvector;
@@ -232,8 +232,9 @@ function instalar(): void {
       </div>
       <p v-if="estado.instalado" class="tenue">{{ t.activarAyuda }}</p>
       <!-- Q8: activar en varias bases y la plantilla son para usuarios avanzados: van plegados. -->
-      <SeccionPlegable
+      <DetallesAmpliables
         v-if="estado.instalado"
+        :titulo="textos.q10.plegable.avanzadas"
         :resumen="`${t.variasBoton} · ${t.plantilla.titulo}`"
         testid="pgvector-avanzadas"
       >
@@ -286,7 +287,7 @@ function instalar(): void {
             @cambio="leerPlantilla"
           />
         </div>
-      </SeccionPlegable>
+      </DetallesAmpliables>
     </template>
 
     <div v-if="tarea || bd.lineasPgvector.length" class="progreso">

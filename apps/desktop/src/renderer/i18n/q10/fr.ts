@@ -21,6 +21,8 @@ export const q10Fr = {
     mostrar: 'Afficher',
     ocultar: 'Masquer',
     avanzadas: 'Options avancées',
+    mostrarMas: 'Afficher plus',
+    mostrarMenos: 'Afficher moins',
   },
   doctor: {
     pestanas: 'Sections du Docteur',

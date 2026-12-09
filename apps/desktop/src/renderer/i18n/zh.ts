@@ -1174,8 +1174,6 @@ export const zh: TextosParciales = {
       avisoTexto:
         'FTP 会以明文传输用户名、密码和文件，不会加密。局域网内的任何设备均可尝试连接。请仅在受信任的网络中使用。',
       avisoConfirmar: '允许',
-      mostrarMas: '显示更多',
-      mostrarMenos: '收起',
       redLocalActivada: 'FTP 已允许局域网连接',
       redLocalDesactivada: 'FTP 仅允许本机连接',
     },

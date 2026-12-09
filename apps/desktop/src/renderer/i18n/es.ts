@@ -2096,8 +2096,6 @@ export const es = {
       avisoTexto:
         'El FTP envía usuarios, claves y archivos sin cifrar. Cualquier equipo de su red podrá intentar conectarse. Úselo solo en una red de confianza.',
       avisoConfirmar: 'Permitir',
-      mostrarMas: 'Mostrar más',
-      mostrarMenos: 'Mostrar menos',
       redLocalActivada: 'El FTP acepta conexiones de la red local',
       redLocalDesactivada: 'El FTP solo acepta conexiones de este equipo',
       compartir: {

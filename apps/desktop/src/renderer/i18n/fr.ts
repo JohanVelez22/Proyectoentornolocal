@@ -2191,8 +2191,6 @@ export const fr: Textos = {
       avisoTexto:
         'Le FTP envoie utilisateurs, mots de passe et fichiers sans chiffrement. N’importe quel ordinateur de votre réseau pourra tenter de se connecter. Ne l’utilisez que sur un réseau de confiance.',
       avisoConfirmar: 'Autoriser',
-      mostrarMas: 'Afficher plus',
-      mostrarMenos: 'Afficher moins',
       redLocalActivada: 'Le FTP accepte les connexions du réseau local',
       redLocalDesactivada: 'Le FTP n’accepte que les connexions de cet ordinateur',
       compartir: {

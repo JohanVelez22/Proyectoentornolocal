@@ -21,6 +21,8 @@ export const q10Hi = {
     mostrar: 'दिखाएँ',
     ocultar: 'छिपाएँ',
     avanzadas: 'उन्नत विकल्प',
+    mostrarMas: 'और दिखाएं',
+    mostrarMenos: 'कम दिखाएं',
   },
   doctor: {
     pestanas: 'डॉक्टर के अनुभाग',

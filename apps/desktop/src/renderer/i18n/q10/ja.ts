@@ -21,6 +21,8 @@ export const q10Ja = {
     mostrar: '表示',
     ocultar: '非表示',
     avanzadas: '詳細オプション',
+    mostrarMas: 'もっと見る',
+    mostrarMenos: '閉じる',
   },
   doctor: {
     pestanas: 'ドクターのセクション',

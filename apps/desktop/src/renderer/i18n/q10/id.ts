@@ -21,6 +21,8 @@ export const q10Id = {
     mostrar: 'Tampilkan',
     ocultar: 'Sembunyikan',
     avanzadas: 'Opsi lanjutan',
+    mostrarMas: 'Tampilkan lebih banyak',
+    mostrarMenos: 'Tampilkan lebih sedikit',
   },
   doctor: {
     pestanas: 'Bagian Dokter',

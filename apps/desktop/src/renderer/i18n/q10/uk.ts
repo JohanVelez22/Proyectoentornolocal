@@ -21,6 +21,8 @@ export const q10Uk = {
     mostrar: 'Показати',
     ocultar: 'Сховати',
     avanzadas: 'Додаткові параметри',
+    mostrarMas: 'Показати більше',
+    mostrarMenos: 'Показати менше',
   },
   doctor: {
     pestanas: 'Розділи Лікаря',

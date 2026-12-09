@@ -21,6 +21,8 @@ export const q10Zh = {
     mostrar: '显示',
     ocultar: '隐藏',
     avanzadas: '高级选项',
+    mostrarMas: '显示更多',
+    mostrarMenos: '收起',
   },
   doctor: {
     pestanas: '医生分区',

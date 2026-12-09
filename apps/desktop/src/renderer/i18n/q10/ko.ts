@@ -21,6 +21,8 @@ export const q10Ko = {
     mostrar: '표시',
     ocultar: '숨기기',
     avanzadas: '고급 옵션',
+    mostrarMas: '더 보기',
+    mostrarMenos: '접기',
   },
   doctor: {
     pestanas: '닥터 섹션',
