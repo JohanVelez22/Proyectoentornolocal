@@ -108,6 +108,12 @@ export interface ConfigTelegram {
   vozRespuesta: string | null;
 }
 
+/** B6: la aceptación de la nube al recibir un mensaje y el proveedor al que se refería. */
+interface NubeCapturada {
+  aceptada: boolean;
+  proveedor: string | null;
+}
+
 export interface EstadoTelegram {
   activo: boolean;
   token: { configurada: boolean; final: string | null };
@@ -1382,7 +1388,7 @@ export class ServicioTelegram {
       await this.enviarAlChat(this.d.textos().ocupado, 'respuesta');
       return;
     }
-    this.preguntarAlAsistente(m.chatId, texto, this.config.nubeAceptada);
+    this.preguntarAlAsistente(m.chatId, texto, this.nubeCapturada());
   }
 
   /** Lanza un trabajo en segundo plano: el sondeo sigue y puede recibir un «Sí» o un «No». */
@@ -1408,7 +1414,7 @@ export class ServicioTelegram {
   private preguntarAlAsistente(
     chatId: number,
     texto: string,
-    nubeAceptada: boolean,
+    nubeAceptada: NubeCapturada,
     imagenes?: ImagenChatIa[],
   ): void {
     this.enSegundoPlano((senal) =>
@@ -1452,7 +1458,7 @@ export class ServicioTelegram {
       return;
     }
     const chatId = m.chatId;
-    const nube = this.config.nubeAceptada;
+    const nube = this.nubeCapturada();
     this.enSegundoPlano(async (senal) => {
       let texto: string;
       try {
@@ -1514,7 +1520,7 @@ export class ServicioTelegram {
     m: MensajeTelegram,
     texto: string,
     segundos: number,
-    nube: boolean,
+    nube: NubeCapturada,
     senal: AbortSignal,
   ): Promise<CierrePregunta> {
     const chatId = m.chatId;
@@ -1566,7 +1572,7 @@ export class ServicioTelegram {
       return;
     }
     const chatId = m.chatId;
-    const nube = this.config.nubeAceptada;
+    const nube = this.nubeCapturada();
     const pregunta = (m.leyenda ?? '').trim() || t.preguntaFoto;
     this.enSegundoPlano(async (senal) => {
       let imagen: ImagenChatIa;
@@ -1596,6 +1602,20 @@ export class ServicioTelegram {
     });
   }
 
+  /** B6: la aceptación de la nube y el proveedor al que se refería, tal como estaban al recibir. */
+  private nubeCapturada(): NubeCapturada {
+    return { aceptada: this.config.nubeAceptada, proveedor: this.config.proveedorIa };
+  }
+
+  /**
+   * B6: la aceptación vale al PREGUNTAR solo si se dio al recibir, sigue dada ahora y el proveedor
+   * no cambió entretanto (descargar o transcribir puede tardar minutos). Si no, la pregunta va sin
+   * confirmar y un proveedor en la nube la rechaza (se responde «acéptelo en la app»).
+   */
+  private nubeSigueAceptada(nube: NubeCapturada): boolean {
+    return nube.aceptada && this.config.nubeAceptada && this.config.proveedorIa === nube.proveedor;
+  }
+
   /** «Escribiendo…» mientras el modelo piensa; devuelve la función que lo apaga. */
   private iniciarEscribiendo(chatId: number): () => void {
     const cliente = this.cliente;
@@ -1613,7 +1633,7 @@ export class ServicioTelegram {
   private async responderPregunta(
     chatId: number,
     texto: string,
-    nubeAceptada: boolean,
+    nube: NubeCapturada,
     senal: AbortSignal,
     imagenes?: ImagenChatIa[],
     porVoz = false,
@@ -1624,7 +1644,7 @@ export class ServicioTelegram {
       const r = await this.d.preguntar(texto, {
         proveedorId: this.config.proveedorIa,
         modeloLocal: this.config.proveedorIa === null ? this.config.modeloLocal : null,
-        confirmadoNube: nubeAceptada,
+        confirmadoNube: this.nubeSigueAceptada(nube),
         senal,
         ...(imagenes?.length ? { imagenes } : {}),
       });
