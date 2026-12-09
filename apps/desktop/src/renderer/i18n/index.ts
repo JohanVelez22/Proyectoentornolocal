@@ -89,43 +89,71 @@ export function fusionar(base: unknown, extra: unknown): TextosParciales {
 }
 
 /**
+ * Objeto con una propiedad por idioma que se calcula al leerla por primera vez y se recuerda.
+ * Se ve igual que un objeto normal (`d[i]`, `Object.entries`), pero no gasta nada en los idiomas
+ * que nadie usa.
+ */
+function perezoso<T>(crear: Record<IdiomaUi, () => T>): Record<IdiomaUi, T> {
+  const guardados = new Map<string, T>();
+  const res = {} as Record<IdiomaUi, T>;
+  for (const [clave, fabrica] of Object.entries(crear)) {
+    Object.defineProperty(res, clave, {
+      enumerable: true,
+      configurable: true,
+      get: () => {
+        if (!guardados.has(clave)) guardados.set(clave, fabrica());
+        return guardados.get(clave) as T;
+      },
+    });
+  }
+  return res;
+}
+
+/**
  * Diccionarios tal como se escribieron: es, en, pt y fr completos (el compilador lo exige) y los
  * demás idiomas con `TextosParciales`, que pueden dejar claves sin traducir. Las claves añadidas
  * después de su traducción inicial viven en `extra/<idioma>.ts` y se fusionan encima.
  */
-export const fuentes: Record<IdiomaUi, TextosParciales> = {
-  es,
-  en,
-  pt,
-  fr,
-  de: fusionar(de, deExtra),
-  it: fusionar(it, itExtra),
-  ru: fusionar(ru, ruExtra),
-  zh: fusionar(zh, zhExtra),
-  ja: fusionar(ja, jaExtra),
-  ko: fusionar(ko, koExtra),
-  hi: fusionar(hi, hiExtra),
-  tr: fusionar(tr, trExtra),
-  id: fusionar(id, idExtra),
-  pl: fusionar(pl, plExtra),
-  nl: fusionar(nl, nlExtra),
-  uk: fusionar(uk, ukExtra),
+export const fuentes: Record<IdiomaUi, TextosParciales> = perezoso<TextosParciales>({
+  es: () => es,
+  en: () => en,
+  pt: () => pt,
+  fr: () => fr,
+  de: () => fusionar(de, deExtra),
+  it: () => fusionar(it, itExtra),
+  ru: () => fusionar(ru, ruExtra),
+  zh: () => fusionar(zh, zhExtra),
+  ja: () => fusionar(ja, jaExtra),
+  ko: () => fusionar(ko, koExtra),
+  hi: () => fusionar(hi, hiExtra),
+  tr: () => fusionar(tr, trExtra),
+  id: () => fusionar(id, idExtra),
+  pl: () => fusionar(pl, plExtra),
+  nl: () => fusionar(nl, nlExtra),
+  uk: () => fusionar(uk, ukExtra),
   // Sin diccionario principal (F6): solo su extra, sobre el que se completa con el inglés.
-  vi: fusionar({}, viExtra),
-  th: fusionar({}, thExtra),
-  sv: fusionar({}, svExtra),
-  cs: fusionar({}, csExtra),
-  ro: fusionar({}, roExtra),
-  el: fusionar({}, elExtra),
-};
+  vi: () => fusionar({}, viExtra),
+  th: () => fusionar({}, thExtra),
+  sv: () => fusionar({}, svExtra),
+  cs: () => fusionar({}, csExtra),
+  ro: () => fusionar({}, roExtra),
+  el: () => fusionar({}, elExtra),
+});
 
 /**
  * Diccionarios listos para usar. Los cuatro idiomas base se usan tal cual; los demás se completan
- * una sola vez al cargar con el inglés, así una clave sin traducir muestra el texto en inglés.
+ * una sola vez con el inglés, así una clave sin traducir muestra el texto en inglés. Se arman la
+ * primera vez que se lee cada idioma (Q12): antes se fusionaban los 22 al arrancar, con una tarea
+ * larga de más de 400 ms para usar uno solo.
  */
-export const diccionarios: Record<IdiomaUi, Textos> = Object.fromEntries(
-  IDIOMAS_UI.map((i) => [i, esIdiomaBase(i) ? fuentes[i] : completar(en, fuentes[i])]),
-) as Record<IdiomaUi, Textos>;
+export const diccionarios: Record<IdiomaUi, Textos> = perezoso<Textos>(
+  Object.fromEntries(
+    IDIOMAS_UI.map((i) => [
+      i,
+      () => (esIdiomaBase(i) ? (fuentes[i] as Textos) : completar(en, fuentes[i])),
+    ]),
+  ) as Record<IdiomaUi, () => Textos>,
+);
 
 /** Idioma activo (lo fija la tienda de preferencias). */
 export const idioma = ref<Idioma>('es');

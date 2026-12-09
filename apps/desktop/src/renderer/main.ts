@@ -5,6 +5,7 @@ import App from './App.vue';
 import { router } from './router';
 import { textos } from './i18n';
 import { usePreferencias } from './stores/preferencias';
+import { precargarEnReposo } from './utilidades/precargaVistas';
 import { instalarGuardaArrastre } from './utilidades/guardaArrastre';
 import { vigilarAccesibilidad } from './utilidades/refuerzoAccesibilidad';
 import './estilos.css';
@@ -12,6 +13,21 @@ import './estilos.css';
 // La CSP no admite `eval`: sin esto zod intenta `new Function` para acelerar y deja un aviso en la
 // consola en cada arranque.
 z.config({ jitless: true });
+
+const PANTALLAS_A_PRECARGAR = [
+  'proyectos',
+  'servicios',
+  'ajustes',
+  'basesDeDatos',
+  'ia',
+  'herramientas',
+  'correo',
+  'tuneles',
+  'telegram',
+  'doctor',
+  'registros',
+  'ayuda',
+] as const;
 
 // Soltar un archivo fuera de una zona de adjuntar nunca navega a él (desde antes de montar la app).
 instalarGuardaArrastre(window as unknown as Parameters<typeof instalarGuardaArrastre>[0]);
@@ -31,4 +47,7 @@ void usePreferencias(pinia)
       aumentar: textos.acciones.aumentar,
       disminuir: textos.acciones.disminuir,
     }));
+    // Las demás pantallas se bajan en los ratos libres, de una en una: la primera visita ya no
+    // espera al disco ni a evaluar el trozo (Q12). Las más usadas, primero.
+    precargarEnReposo(router, PANTALLAS_A_PRECARGAR);
   });
