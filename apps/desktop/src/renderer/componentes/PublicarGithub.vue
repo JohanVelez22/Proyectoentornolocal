@@ -299,8 +299,8 @@ function abrir(): void {
                 <code>{{ h.ruta }}</code>
                 <span>{{ textoHallazgo(h) }}</span>
                 <NButton
-                  type="error"
                   v-if="analisis.seleccionable && h.motivo !== 'historial'"
+                  type="error"
                   size="tiny"
                   secondary
                   @click="quitarDeLaSeleccion(h.ruta)"

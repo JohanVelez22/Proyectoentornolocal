@@ -351,8 +351,8 @@ function copiarPhpStorm(): void {
               {{ t.guardarXdebug }}
             </NButton>
             <NButton
-              type="error"
               v-if="estado.xdebug"
+              type="error"
               size="small"
               secondary
               :loading="ocupado('quitar')"

@@ -497,8 +497,8 @@ const opcionesDia = computed<SelectOption[]>(() =>
         <NButton size="small" :disabled="actual === 1" @click="mover(-1)">{{ ta.atras }}</NButton>
         <span class="derecha">
           <NButton
-            type="success"
             v-if="!primeraVez && actual < 3"
+            type="success"
             size="small"
             secondary
             :disabled="!todoValido"

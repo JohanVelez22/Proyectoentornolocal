@@ -265,8 +265,8 @@ function pedirEscritura(): void {
           {{ tieneBloque ? tr.actualizar : tr.anadir }}
         </NButton>
         <NButton
-          type="error"
           v-if="tieneBloque"
+          type="error"
           secondary
           :loading="ocupado('vista') && abierto === 'quitar'"
           data-quitar

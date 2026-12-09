@@ -215,8 +215,8 @@ function instalar(): void {
           {{ t.reinstalar }}
         </NButton>
         <NButton
-          type="success"
           v-if="!estado.buildTools"
+          type="success"
           size="small"
           secondary
           :disabled="bloqueado"
@@ -261,8 +261,8 @@ function instalar(): void {
               {{ t.plantilla.activar }}
             </NButton>
             <NButton
-              type="error"
               v-else
+              type="error"
               size="small"
               secondary
               :disabled="bloqueado || ocupado('plantilla')"
