@@ -37,6 +37,8 @@ export const RESPALDO_MEMORIA_NEUTRO: Pick<
   | 'instalarWsl'
   | 'cambiarEdicionAPro'
   | 'crearPuntoRestauracion'
+  | 'proteccionSistema'
+  | 'abrirProteccionSistema'
   | 'programarReinicio'
   | 'cancelarReinicio'
   | 'esAdministrador'
@@ -116,6 +118,8 @@ export const RESPALDO_MEMORIA_NEUTRO: Pick<
     },
     pasos: [],
   }),
+  proteccionSistema: async () => ({ estado: 'desconocida', porDirectiva: false }),
+  abrirProteccionSistema: async () => false,
   crearPuntoRestauracion: async () => ({
     ok: false,
     motivo: 'error',

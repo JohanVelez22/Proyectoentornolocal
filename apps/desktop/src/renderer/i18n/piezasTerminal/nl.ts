@@ -78,6 +78,12 @@ export const piezasTerminalNl: TextosPiezasTerminal = {
       'De bestandsrechten binnen WSL konden niet worden hersteld: controleer ze met ls -l.',
     usa: (nombres: string) => `Vereist: ${nombres}`,
     nota: 'WolfCore Dev schrijft alleen een blok tussen de markeringen “# >>> WolfCore Dev” en laat de rest ongewijzigd. Door het te verwijderen wordt het bestand teruggezet zoals het was.',
+    esteEquipoWindows: 'Windows (deze computer)',
+    destinoAyuda:
+      'Kies waar het wordt geïnstalleerd: op deze Windows of in een Linux-distributie van WSL.',
+    instalarEnWsl: (distro: string) => `Installeren in WSL (${distro})`,
+    instalarWslPrimero: 'Eerst WSL installeren',
+    scriptOficial: 'Officieel script',
   },
   piezas: {
     psreadline: 'Voorspellingen uit de geschiedenis tijdens het typen, menu’s met Tab en zoeken.',

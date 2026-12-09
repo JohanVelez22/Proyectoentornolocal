@@ -97,7 +97,12 @@ import {
   type PasoElevado,
   type ResultadoPasosElevados,
 } from './pasosElevadosWin';
-import { pasosHomeAPro, scriptPuntoRestauracion, SALIDA_PUNTO_RESTAURACION } from './edicionProWin';
+import { pasosHomeAPro, scriptPuntoRestauracion, detalleSalidaPunto } from './edicionProWin';
+import {
+  leerProteccionSistema,
+  rutaProteccionSistema,
+  type ProteccionSistema,
+} from './proteccionSistemaWin';
 import { leerEdicionWindows, type EdicionWindows } from './edicionWin';
 import {
   carpetasVetadasWindows,
@@ -1173,10 +1178,9 @@ export class PlataformaWindows implements PlataformaCompleta {
   async crearPuntoRestauracion(): Promise<ResultadoEscritura> {
     const r = await this.enCola(() => this.elevarAhora(scriptPuntoRestauracion(), 5 * 60_000));
     if (r.ok || r.motivo !== 'error') return r;
-    if (r.detalle === `código ${SALIDA_PUNTO_RESTAURACION.fallo}`) {
-      return { ok: false, motivo: 'error', detalle: 'proteccion-sistema' };
-    }
-    return r;
+    const codigo = /^código (\d+)$/.exec(r.detalle ?? '')?.[1];
+    const detalle = codigo === undefined ? null : detalleSalidaPunto(Number(codigo));
+    return detalle ? { ok: false, motivo: 'error', detalle } : r;
   }
 
   /** `shutdown.exe /r /t 60` de System32: reinicia en 60 s y se puede cancelar. Sin elevar. */
@@ -1584,6 +1588,31 @@ export class PlataformaWindows implements PlataformaCompleta {
   /** Edición de Windows (solo lectura de `EditionID`, sin administrador). */
   edicionWindows(): Promise<EdicionWindows | null> {
     return leerEdicionWindows(this.entorno);
+  }
+
+  /** Protección del sistema, solo lectura (registro, sin administrador). */
+  proteccionSistema(): Promise<ProteccionSistema> {
+    return leerProteccionSistema(this.entorno, async (archivo, args) => {
+      const r = await this.ejecutar(archivo, args, { timeoutMs: 8000 });
+      if (r.codigo !== 0) throw new Error(`código ${r.codigo}`);
+      return r.stdout;
+    });
+  }
+
+  /**
+   * Abre «Propiedades del sistema › Protección del sistema» (`SystemPropertiesProtection.exe`
+   * de System32, ruta absoluta, sin argumentos y sin elevar; el programa pide el permiso solo si
+   * la persona pulsa Configurar). false si no existe o no se pudo lanzar.
+   */
+  async abrirProteccionSistema(): Promise<boolean> {
+    const ruta = rutaProteccionSistema(this.entorno);
+    if (!this.existeRuta(ruta)) return false;
+    try {
+      await this.lanzarGui(ruta, [], { cwd: raizSistema(this.entorno), env: this.entorno });
+      return true;
+    } catch {
+      return false;
+    }
   }
 
   /** Windows Sandbox (G5c): solo mira si existe el ejecutable y, si no, la edición. */

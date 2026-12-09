@@ -1,6 +1,7 @@
 import { existsSync } from 'node:fs';
 import type { ArranqueSistema } from './arranqueSistema';
 import type { PedidoExportarAyuda } from './ayudaExportar';
+import { GUIAS_EXPORTABLES, MAX_MARKDOWN_GUIA, type PedidoExportarGuia } from './guiasExportar';
 import { mkdir, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import {
@@ -798,6 +799,8 @@ export interface OpcionesIpc {
   arranqueSistema?: ArranqueSistema;
   /** Exportar la Ayuda a PDF o Word (P4); sin él, la exportación no está disponible. */
   exportarAyuda?: (p: PedidoExportarAyuda) => Promise<{ ruta: string } | null>;
+  /** Exportar una guía de Herramientas a PDF o Word; sin él, la exportación no está disponible. */
+  exportarGuia?: (p: PedidoExportarGuia) => Promise<{ ruta: string } | null>;
 }
 
 /** Lo que ve cada manejador además del núcleo: el sistema, las rutas elegidas y el emisor. */
@@ -827,6 +830,7 @@ type Contexto = ApiSistema & {
   alCambiarWorkspaces: () => void;
   arranqueSistema: ArranqueSistema;
   exportarAyuda: (p: PedidoExportarAyuda) => Promise<{ ruta: string } | null>;
+  exportarGuia: (p: PedidoExportarGuia) => Promise<{ ruta: string } | null>;
   alCambiarEditorSinGuardar: (sinGuardar: boolean) => void;
   /** Lobo (F10): asistente de solo lectura; se crea la primera vez que se usa. */
   lobo: () => AsistenteLobo;
@@ -1513,6 +1517,14 @@ const TABLA: Record<RutaIpc, Manejador> = {
   'ayuda.exportar': (_n, s, alcance, formato) =>
     s.exportarAyuda({
       alcance: alcanceAyuda(alcance),
+      formato: unoDe(formato, ['pdf', 'docx'] as const, 'formato'),
+    }),
+  // Guías (HTTP, túneles, Git) a PDF o Word: la ventana manda el contenido y la guía de una lista
+  // cerrada; el destino lo elige «Guardar como» en el proceso principal, nunca una ruta de la ventana.
+  'guias.exportar': (_n, s, guia, markdown, formato) =>
+    s.exportarGuia({
+      guia: unoDe(guia, GUIAS_EXPORTABLES, 'guia'),
+      markdown: textoAcotado(markdown, 1, MAX_MARKDOWN_GUIA, 'contenido'),
       formato: unoDe(formato, ['pdf', 'docx'] as const, 'formato'),
     }),
   'arranque.resumen': (n) => n.arranque.resumen(),
@@ -3195,6 +3207,10 @@ const TABLA: Record<RutaIpc, Manejador> = {
     ),
   'herramientas.wslReiniciar': (n, _s, confirmacion) => n.wslReiniciar(confirmado(confirmacion)),
   'herramientas.wslCancelarReinicio': (n) => n.wslCancelarReinicio(),
+  // Protección del sistema: lectura sin administrador y apertura de SystemPropertiesProtection.exe
+  // por ruta absoluta; ninguna recibe argumentos de la ventana.
+  'herramientas.edicionProteccion': (n) => n.edicionProteccion(),
+  'herramientas.edicionAbrirProteccion': (n) => n.edicionAbrirProteccion(),
   'herramientas.edicionPuntoRestauracion': (n, _s, confirmacion) =>
     n.edicionPuntoRestauracion(confirmado(confirmacion)),
   'herramientas.edicionCambiarAPro': (n, _s, confirmacion, entiende) =>
@@ -4575,6 +4591,9 @@ export function registrarIpc(
     exportarAyuda:
       opciones.exportarAyuda ??
       (() => Promise.reject(new Error('La exportación de la Ayuda no está disponible.'))),
+    exportarGuia:
+      opciones.exportarGuia ??
+      (() => Promise.reject(new Error('La exportación de guías no está disponible.'))),
     alCambiarEditorSinGuardar: opciones.alCambiarEditorSinGuardar ?? (() => undefined),
     lobo: () => (lobo ??= nucleo.crearLobo(manualEmbebido(), opciones.versionApp ?? '')),
     peticionesLobo,

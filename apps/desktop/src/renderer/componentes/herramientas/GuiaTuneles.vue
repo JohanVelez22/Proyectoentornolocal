@@ -7,8 +7,10 @@ import { useCopiar } from '../../composables/useHerramienta';
 import { idioma, textos } from '../../i18n';
 import VideoGuia from '../VideoGuia.vue';
 import GuiaTunelesManuales from './GuiaTunelesManuales.vue';
+import BotonExportarGuia from './BotonExportarGuia.vue';
 import PlantillasTuneles from './PlantillasTuneles.vue';
 import { guiaTuneles, partesGuia } from '../../utilidades/guias';
+import { markdownTuneles } from '../../utilidades/guiasExportar';
 import { renderizarMarkdown } from '../../utilidades/herramientas';
 
 /**
@@ -25,6 +27,10 @@ const partes = computed(() =>
   ),
 );
 
+/** El documento lleva la guía y las órdenes de «Túneles a mano» con sus datos de ejemplo. */
+const componerExportacion = (): string =>
+  markdownTuneles(idioma.value, textos.guias.tunelesManuales);
+
 /** Los enlaces nunca navegan la ventana: http(s) se abre en el navegador del sistema. */
 function alPulsar(e: MouseEvent): void {
   const a = (e.target as HTMLElement | null)?.closest('a');
@@ -40,6 +46,7 @@ function alPulsar(e: MouseEvent): void {
 
 <template>
   <div class="guia" @click="alPulsar">
+    <BotonExportarGuia guia="tuneles" :componer="componerExportacion" />
     <template v-for="(p, i) in partes" :key="`${idioma}-${i}`">
       <!-- eslint-disable-next-line vue/no-v-html -- salida de renderizarMarkdown (sanitizada) -->
       <div v-if="p.tipo === 'texto'" class="md" v-html="p.html"></div>

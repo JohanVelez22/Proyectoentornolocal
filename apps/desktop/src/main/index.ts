@@ -47,6 +47,7 @@ import {
 import { archivoIconoBandeja, resumirBandeja, type EstadoBandeja } from './bandejaEstado';
 import { abrirEnBandejaPorArgs, crearArranqueSistema } from './arranqueSistema';
 import { exportarAyuda } from './ayudaExportar';
+import { exportarGuia } from './guiasExportar';
 import { capitulosDelManual, imagenDelManual } from './manualExportable';
 import { crearConfirmarCli } from './confirmarCli';
 import { idiomaDeLocale, textosMain } from './textos';
@@ -827,6 +828,17 @@ if (errorCarpetaDatos !== null) {
               version: app.getVersion(),
               ahora: () => new Date(),
               resolverImagen: imagenDelManual,
+              imprimirPdf: (html, pie) => imprimirHtmlAPdfConOpciones(html, undefined, { pie }),
+              guardarArchivo: (nombre, ext) => sistema.guardarArchivo(nombre, ext),
+            },
+            p,
+          ),
+        // Exportar una guía de Herramientas (HTTP, túneles, Git) con la misma maquinaria que la Ayuda.
+        exportarGuia: (p) =>
+          exportarGuia(
+            {
+              version: app.getVersion(),
+              ahora: () => new Date(),
               imprimirPdf: (html, pie) => imprimirHtmlAPdfConOpciones(html, undefined, { pie }),
               guardarArchivo: (nombre, ext) => sistema.guardarArchivo(nombre, ext),
             },

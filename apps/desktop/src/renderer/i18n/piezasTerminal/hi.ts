@@ -72,6 +72,11 @@ export const piezasTerminalHi: TextosPiezasTerminal = {
     modoNoRestaurado: 'WSL के अंदर फ़ाइल की अनुमतियाँ वापस नहीं की जा सकीं: ls -l से उनकी जाँच करें।',
     usa: (nombres: string) => `आवश्यक: ${nombres}`,
     nota: 'WolfCore Dev केवल “# >>> WolfCore Dev” चिह्नों के बीच एक ब्लॉक लिखता है और बाकी सब वैसा ही रहता है। इसे हटाने पर फ़ाइल पहले जैसी हो जाती है।',
+    esteEquipoWindows: 'Windows (यह कंप्यूटर)',
+    destinoAyuda: 'चुनें कि इंस्टॉल कहाँ हो: इसी Windows पर या WSL के किसी Linux डिस्ट्रीब्यूशन के अंदर।',
+    instalarEnWsl: (distro: string) => `WSL में इंस्टॉल करें (${distro})`,
+    instalarWslPrimero: 'पहले WSL इंस्टॉल करें',
+    scriptOficial: 'आधिकारिक स्क्रिप्ट',
   },
   piezas: {
     psreadline: 'टाइप करते समय इतिहास से सुझाव, Tab मेनू और खोज।',

@@ -455,10 +455,27 @@ function irAVersiones(): void {
 
         <template v-else-if="vista === 'carpetas'">
           <p class="herr-tenue">{{ t.carpetasAyuda }}</p>
-          <ul class="tabla">
-            <li v-for="c in analisis.carpetasTop" :key="c.id" class="fila plana">
+          <ul class="tabla" data-testid="uso-carpetas">
+            <li class="fila plana-carpetas cabecera-ext" aria-hidden="true">
+              <span>{{ t.col.ruta }}</span>
+              <span class="num">{{ t.col.archivos }}</span>
+              <span>{{ t.col.uso }}</span>
+              <span class="num">{{ t.col.porcentaje }}</span>
+              <span class="num">{{ t.col.tamano }}</span>
+              <span />
+            </li>
+            <li
+              v-for="c in analisis.carpetasTop"
+              :key="c.id"
+              class="fila plana-carpetas"
+              data-testid="uso-carpeta"
+            >
               <span class="nombre"><TextoLargo :texto="c.ruta" mono :copiable="false" /></span>
               <span class="num">{{ formatearNumero(c.archivos) }}</span>
+              <span class="barra" role="img" :aria-label="formatoPorcentaje(pct(c.tamano))">
+                <span class="relleno" :style="{ width: `${Math.min(100, pct(c.tamano))}%` }" />
+              </span>
+              <span class="num" data-testid="uso-pct">{{ formatoPorcentaje(pct(c.tamano)) }}</span>
               <span class="num peso">{{ formatoBytes(c.tamano) }}</span>
               <span class="acciones">
                 <NButton
@@ -492,9 +509,25 @@ function irAVersiones(): void {
 
         <template v-else-if="vista === 'archivos'">
           <p class="herr-tenue">{{ t.archivosAyuda }}</p>
-          <ul class="tabla">
-            <li v-for="a in analisis.archivosTop" :key="a.id" class="fila plana">
+          <ul class="tabla" data-testid="uso-archivos">
+            <li class="fila plana-archivos cabecera-ext" aria-hidden="true">
+              <span>{{ t.col.ruta }}</span>
+              <span>{{ t.col.uso }}</span>
+              <span class="num">{{ t.col.porcentaje }}</span>
+              <span class="num">{{ t.col.tamano }}</span>
+              <span />
+            </li>
+            <li
+              v-for="a in analisis.archivosTop"
+              :key="a.id"
+              class="fila plana-archivos"
+              data-testid="uso-archivo"
+            >
               <span class="nombre"><TextoLargo :texto="a.ruta" mono :copiable="false" /></span>
+              <span class="barra" role="img" :aria-label="formatoPorcentaje(pct(a.tamano))">
+                <span class="relleno" :style="{ width: `${Math.min(100, pct(a.tamano))}%` }" />
+              </span>
+              <span class="num" data-testid="uso-pct">{{ formatoPorcentaje(pct(a.tamano)) }}</span>
               <span class="num peso">{{ formatoBytes(a.tamano) }}</span>
               <span class="acciones">
                 <NButton
@@ -658,8 +691,13 @@ function irAVersiones(): void {
 .fila:last-child {
   border-bottom: 0;
 }
-.fila.plana {
-  grid-template-columns: minmax(0, 1fr) 50px 76px 60px;
+/* Carpetas más grandes: ruta, archivos, barra, % del total, tamaño y acciones. */
+.fila.plana-carpetas {
+  grid-template-columns: minmax(0, 1fr) 56px 110px 56px 76px 60px;
+}
+/* Archivos más grandes: ruta, barra, % del total, tamaño y acciones. */
+.fila.plana-archivos {
+  grid-template-columns: minmax(0, 1fr) 110px 56px 76px 60px;
 }
 .fila.ext {
   grid-template-columns: minmax(0, 1fr) 110px 56px 60px 76px;

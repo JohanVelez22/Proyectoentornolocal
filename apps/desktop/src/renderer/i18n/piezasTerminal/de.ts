@@ -80,6 +80,12 @@ export const piezasTerminalDe: TextosPiezasTerminal = {
       'Die Dateiberechtigungen innerhalb von WSL konnten nicht wiederhergestellt werden: Prüfen Sie sie mit ls -l.',
     usa: (nombres: string) => `Benötigt: ${nombres}`,
     nota: 'WolfCore Dev schreibt nur einen Block zwischen den Markierungen „# >>> WolfCore Dev“, der Rest bleibt unverändert. Durch das Entfernen wird die Datei wieder in den vorherigen Zustand versetzt.',
+    esteEquipoWindows: 'Windows (dieser Computer)',
+    destinoAyuda:
+      'Wählen Sie, wo die Installation erfolgt: unter diesem Windows oder in einer Linux-Distribution von WSL.',
+    instalarEnWsl: (distro: string) => `In WSL installieren (${distro})`,
+    instalarWslPrimero: 'Zuerst WSL installieren',
+    scriptOficial: 'Offizielles Skript',
   },
   piezas: {
     psreadline: 'Vorschläge aus dem Verlauf beim Tippen, Menüs mit Tab und Suche.',

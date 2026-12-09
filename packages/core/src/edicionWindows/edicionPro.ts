@@ -1,5 +1,6 @@
 import { ErrorWolf } from '../errores';
 import type { EdicionWindows } from '../plataforma/edicionWin';
+import type { ProteccionSistema } from '../plataforma/proteccionSistemaWin';
 import type { RegistroPaso } from '../plataforma/pasosElevadosWin';
 import type { PlataformaCompleta } from '../plataforma/tipos';
 
@@ -12,7 +13,11 @@ import type { PlataformaCompleta } from '../plataforma/tipos';
  */
 type PlataformaEdicionPro = Pick<
   PlataformaCompleta,
-  'edicionWindows' | 'cambiarEdicionAPro' | 'crearPuntoRestauracion'
+  | 'edicionWindows'
+  | 'cambiarEdicionAPro'
+  | 'crearPuntoRestauracion'
+  | 'proteccionSistema'
+  | 'abrirProteccionSistema'
 >;
 
 export interface DepsEdicionPro {
@@ -21,7 +26,7 @@ export interface DepsEdicionPro {
 
 export type EstadoCambioPro = 'hecho' | 'cancelado' | 'tiempo' | 'fallo';
 export type EstadoPuntoRestauracion =
-  'creado' | 'cancelado' | 'tiempo' | 'proteccion-apagada' | 'fallo';
+  'creado' | 'cancelado' | 'tiempo' | 'proteccion-apagada' | 'reciente' | 'fallo';
 
 export interface ResultadoCambioPro {
   estado: EstadoCambioPro;
@@ -43,6 +48,16 @@ export class EdicionPro {
     return this.d.plataforma.edicionWindows();
   }
 
+  /** Protección del sistema (solo lectura, sin administrador): se muestra ANTES de pedir un UAC. */
+  proteccion(): Promise<ProteccionSistema> {
+    return this.d.plataforma.proteccionSistema();
+  }
+
+  /** Abre «Protección del sistema» (sin argumentos, sin elevar). */
+  async abrirProteccion(): Promise<{ abierta: boolean }> {
+    return { abierta: await this.d.plataforma.abrirProteccionSistema() };
+  }
+
   /** Crea un punto de restauración (elevado). Si la Protección del sistema está apagada, lo dice. */
   async crearPuntoRestauracion(confirmado: unknown): Promise<{ estado: EstadoPuntoRestauracion }> {
     if (confirmado !== true) throw sinConfirmar();
@@ -54,6 +69,7 @@ export class EdicionPro {
       if (r.motivo === 'cancelado') return { estado: 'cancelado' };
       if (r.motivo === 'tiempo') return { estado: 'tiempo' };
       if (r.detalle === 'proteccion-sistema') return { estado: 'proteccion-apagada' };
+      if (r.detalle === 'punto-reciente') return { estado: 'reciente' };
       return { estado: 'fallo' };
     } finally {
       this.ocupado = false;

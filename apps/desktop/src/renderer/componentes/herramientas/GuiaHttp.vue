@@ -7,6 +7,8 @@ import { probar, servidorEjemplo, soltarEjemplo } from '../../composables/servid
 import { useCopiar } from '../../composables/useHerramienta';
 import { idioma, textos } from '../../i18n';
 import AvisoServidorEjemplo from './AvisoServidorEjemplo.vue';
+import BotonExportarGuia from './BotonExportarGuia.vue';
+import { markdownHttp } from '../../utilidades/guiasExportar';
 import { mensajeDeError } from '../../utilidades/errores';
 import { peticionDeCodigo, peticionDeMetodo, tienePrueba } from '../../utilidades/ejemplosHttp';
 import IlustracionVacia from '../IlustracionVacia.vue';
@@ -49,6 +51,10 @@ const modo = toRef(estado, 'modo');
 const consulta = toRef(estado, 'consulta');
 const familia = toRef(estado, 'familia');
 
+/** El documento lleva todos los códigos y métodos, no solo los que deja ver la búsqueda. */
+const componerExportacion = (): string =>
+  markdownHttp(idioma.value, { ...t, titulo: textos.guias.exportar.tituloHttp });
+
 const codigos = computed(() =>
   filtrarCodigos(contenidoHttp.codigos, idioma.value, consulta.value, familia.value),
 );
@@ -60,6 +66,7 @@ const total = computed(() =>
 
 <template>
   <div class="herr">
+    <BotonExportarGuia guia="http" :componer="componerExportacion" />
     <div class="herr-fila" role="group">
       <NButton
         size="small"

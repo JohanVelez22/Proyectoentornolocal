@@ -23,3 +23,9 @@ export function porcentajeLimpieza(p: ProgresoLimpiezaDisco | null, total: Total
   const hechos = p.archivos + p.saltados;
   return Math.max(0, Math.min(99, Math.floor((hechos / total.archivos) * 100)));
 }
+
+/** Avance del análisis: categorías ya terminadas sobre las que se analizan (0 a 100). */
+export function porcentajeAnalisis(hechas: number, total: number): number {
+  if (!(total > 0)) return 0;
+  return Math.max(0, Math.min(100, Math.floor((hechas / total) * 100)));
+}

@@ -74,6 +74,11 @@ export const piezasTerminalKo: TextosPiezasTerminal = {
     modoNoRestaurado: 'WSL 안에서 파일 권한을 복원하지 못했습니다. ls -l로 확인하십시오.',
     usa: (nombres: string) => `필요: ${nombres}`,
     nota: 'WolfCore Dev는 ‘# >>> WolfCore Dev’ 표시 사이에 블록 하나만 작성하며 나머지는 그대로 둡니다. 블록을 제거하면 파일이 원래대로 돌아갑니다.',
+    esteEquipoWindows: 'Windows(이 컴퓨터)',
+    destinoAyuda: '설치할 위치를 선택하세요. 이 Windows 또는 WSL의 Linux 배포판 안입니다.',
+    instalarEnWsl: (distro: string) => `WSL에 설치(${distro})`,
+    instalarWslPrimero: '먼저 WSL 설치',
+    scriptOficial: '공식 스크립트',
   },
   piezas: {
     psreadline: '입력하는 동안 기록 기반 예측, Tab 메뉴 및 검색을 제공합니다.',

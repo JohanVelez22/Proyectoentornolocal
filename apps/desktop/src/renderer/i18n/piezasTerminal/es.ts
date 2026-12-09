@@ -76,6 +76,12 @@ export const piezasTerminalEs = {
       'No se pudieron devolver los permisos del archivo dentro de WSL: revíselos con ls -l.',
     usa: (nombres: string) => `Necesita: ${nombres}`,
     nota: 'WolfCore Dev solo escribe un bloque entre marcas «# >>> WolfCore Dev» y lo demás queda igual. Quitarlo devuelve el archivo a como estaba.',
+    esteEquipoWindows: 'Windows (este equipo)',
+    destinoAyuda:
+      'Elija dónde se instala: en este Windows o dentro de una distribución de Linux de WSL.',
+    instalarEnWsl: (distro: string) => `Instalar en WSL (${distro})`,
+    instalarWslPrimero: 'Instalar WSL primero',
+    scriptOficial: 'Script oficial',
   },
   piezas: {
     psreadline: 'Predicciones del historial mientras escribe, menús con Tab y búsqueda.',

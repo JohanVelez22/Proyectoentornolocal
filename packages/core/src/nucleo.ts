@@ -614,6 +614,7 @@ import {
 import { IDS_LOCAL_IA, type IdLocalIa } from './tipos';
 import { detectarLocales } from './lobo/localesIa';
 import type { EdicionWindows } from './plataforma/edicionWin';
+import type { ProteccionSistema } from './plataforma/proteccionSistemaWin';
 import { carpetaVetada, generarWsb, type DisponibilidadSandbox } from './plataforma/sandboxWin';
 import {
   enlacesFueraDe,
@@ -1350,6 +1351,7 @@ export class Nucleo {
       rutasVetadas: () => this.rutasVetadasLimpieza(),
       carpetaRegistro: () => this.rutas.logs('limpieza'),
       progreso: (p) => this.eventos.emit('limpieza:progreso', p),
+      avanceAnalisis: (a) => this.eventos.emit('limpieza:analisis', a),
     });
     this.editorCodigo = new EditorCodigo({
       carpetaCopias: () => this.rutas.editorCopias(),
@@ -4090,6 +4092,16 @@ export class Nucleo {
   private edicionPro(): EdicionPro {
     this.edicionProServ ??= new EdicionPro({ plataforma: this.plataforma });
     return this.edicionProServ;
+  }
+
+  /** Protección del sistema (solo lectura, sin administrador). */
+  edicionProteccion(): Promise<ProteccionSistema> {
+    return this.edicionPro().proteccion();
+  }
+
+  /** Abre «Protección del sistema» de Windows (SystemPropertiesProtection.exe, sin elevar). */
+  edicionAbrirProteccion(): Promise<{ abierta: boolean }> {
+    return this.edicionPro().abrirProteccion();
   }
 
   /** Punto de restauración antes de cambiar la edición (elevado, `confirmado === true`). */

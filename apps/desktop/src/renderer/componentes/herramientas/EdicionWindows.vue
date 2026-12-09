@@ -1,11 +1,12 @@
 <script setup lang="ts">
-import type { EdicionWindows, RegistroPaso } from '@pel/core';
+import type { EdicionWindows, ProteccionSistema, RegistroPaso } from '@pel/core';
 import { NAlert, NButton, NCheckbox, NModal, NTag } from 'naive-ui';
-import { onMounted, ref } from 'vue';
+import { computed, onMounted, ref } from 'vue';
 import { api } from '../../api';
 import { useAccion } from '../../composables/useAccion';
 import { textos } from '../../i18n';
 import { COMANDOS_HOME_A_PRO } from '../../utilidades/comandosEdicion';
+import { esHomeUnIdioma, lineaVersionWindows } from '../../utilidades/versionWindows';
 import RegistroPasos from './RegistroPasos.vue';
 
 /**
@@ -25,11 +26,32 @@ const dialogo = ref(false);
 const entiende = ref(false);
 const resultado = ref<'hecho' | 'cancelado' | 'tiempo' | 'fallo' | null>(null);
 const pasos = ref<RegistroPaso[]>([]);
-const punto = ref<'creado' | 'cancelado' | 'tiempo' | 'proteccion-apagada' | 'fallo' | null>(null);
+const punto = ref<
+  'creado' | 'cancelado' | 'tiempo' | 'proteccion-apagada' | 'reciente' | 'fallo' | null
+>(null);
+const proteccion = ref<ProteccionSistema | null>(null);
+const noAbrioProteccion = ref(false);
+
+const lineaVersion = computed(() => lineaVersionWindows(edicion.value, t.compilacion));
+const soloIdioma = computed(() => esHomeUnIdioma(edicion.value));
+/** La Protección del sistema está apagada: no hace falta pedir permisos para saberlo ni para avisar. */
+const protegidoApagado = computed(() => proteccion.value?.estado === 'apagada');
+
+async function leerProteccion(): Promise<void> {
+  proteccion.value =
+    (await ejecutar('proteccion', () => api().herramientas.edicionProteccion())) ?? null;
+}
+
+async function abrirProteccion(): Promise<void> {
+  noAbrioProteccion.value = false;
+  const r = await ejecutar('abrirProteccion', () => api().herramientas.edicionAbrirProteccion());
+  noAbrioProteccion.value = r?.abierta !== true;
+}
 
 async function leer(): Promise<void> {
   edicion.value = (await ejecutar('edicion', () => api().herramientas.edicionWindows())) ?? null;
   leida.value = true;
+  if (edicion.value?.clase === 'home') await leerProteccion();
 }
 onMounted(() => void leer());
 
@@ -49,6 +71,8 @@ async function crearPunto(): Promise<void> {
   punto.value = null;
   const r = await ejecutar('punto', () => api().herramientas.edicionPuntoRestauracion(true));
   if (r) punto.value = r.estado;
+  // Si Windows dice que está apagada o ya hay un punto reciente, se vuelve a leer el estado.
+  if (r?.estado === 'proteccion-apagada') await leerProteccion();
 }
 
 function pedirCambio(): void {
@@ -90,26 +114,109 @@ async function cambiar(): Promise<void> {
         {{ t.releer }}
       </NButton>
     </div>
+    <div v-if="lineaVersion" class="herr-fila">
+      <span class="herr-etiqueta">{{ t.version }}</span>
+      <span class="edw-version" data-testid="edw-version">{{ lineaVersion }}</span>
+    </div>
     <NAlert v-if="leida && !edicion" type="warning" :show-icon="false">{{ t.noLeida }}</NAlert>
 
     <template v-if="edicion?.clase === 'home'">
       <p>{{ t.guiaHome }}</p>
       <NAlert type="warning" :show-icon="false" data-testid="edw-aviso">{{ t.aviso }}</NAlert>
 
+      <NAlert
+        v-if="soloIdioma"
+        type="warning"
+        :show-icon="false"
+        :title="t.soloIdiomaTitulo"
+        data-testid="edw-solo-idioma"
+      >
+        <p class="edw-p">{{ t.soloIdiomaTexto }}</p>
+        <ul class="edw-lista">
+          <li v-for="o in t.soloIdiomaOpciones" :key="o">{{ o }}</li>
+        </ul>
+      </NAlert>
+
       <section class="edw-bloque">
         <h4 class="edw-titulo">{{ t.antesTitulo }}</h4>
         <p class="herr-tenue">{{ t.antesTexto }}</p>
+      </section>
+
+      <section class="edw-bloque" data-testid="edw-proteccion">
+        <h4 class="edw-titulo">{{ t.proteccionTitulo }}</h4>
+        <p class="edw-p">{{ t.proteccionQue }}</p>
+        <p class="edw-p herr-tenue">{{ t.proteccionPorque }}</p>
+        <div class="herr-fila">
+          <span class="herr-etiqueta">{{ t.proteccionEstado }}</span>
+          <NTag
+            v-if="proteccion?.estado === 'activa'"
+            type="success"
+            size="small"
+            data-testid="edw-prot-estado"
+            >{{ t.proteccionActiva }}</NTag
+          >
+          <NTag
+            v-else-if="proteccion?.estado === 'apagada'"
+            type="warning"
+            size="small"
+            data-testid="edw-prot-estado"
+            >{{ t.proteccionApagada }}</NTag
+          >
+          <NTag v-else size="small" data-testid="edw-prot-estado">{{
+            t.proteccionDesconocida
+          }}</NTag>
+          <NButton
+            size="small"
+            secondary
+            :loading="ocupado('proteccion')"
+            data-testid="edw-prot-releer"
+            @click="leerProteccion"
+          >
+            {{ t.proteccionReleer }}
+          </NButton>
+        </div>
+        <NAlert
+          v-if="proteccion?.porDirectiva"
+          type="info"
+          :show-icon="false"
+          data-testid="edw-prot-directiva"
+          >{{ t.proteccionDirectiva }}</NAlert
+        >
+        <template v-if="proteccion?.estado !== 'activa'">
+          <h5 class="edw-subtitulo">{{ t.proteccionPasosTitulo }}</h5>
+          <ol class="edw-pasos" data-testid="edw-prot-pasos">
+            <li v-for="paso in t.proteccionPasos" :key="paso">{{ paso }}</li>
+          </ol>
+          <div class="herr-fila">
+            <NButton
+              secondary
+              :loading="ocupado('abrirProteccion')"
+              data-testid="edw-prot-abrir"
+              @click="abrirProteccion"
+            >
+              {{ t.proteccionAbrir }}
+            </NButton>
+          </div>
+          <p v-if="noAbrioProteccion" class="herr-tenue" role="status">
+            {{ t.proteccionNoAbrio }}
+          </p>
+        </template>
+      </section>
+
+      <section class="edw-bloque">
+        <h4 class="edw-titulo">{{ t.puntoTitulo }}</h4>
         <div class="herr-fila">
           <NButton
             secondary
             :loading="ocupado('punto')"
+            :disabled="protegidoApagado"
             data-testid="edw-punto"
             @click="dialogoPunto = true"
           >
             {{ t.puntoBoton }}
           </NButton>
         </div>
-        <p class="herr-tenue">{{ t.puntoAyuda }}</p>
+        <p class="herr-tenue">{{ protegidoApagado ? t.puntoNecesitaProteccion : t.puntoAyuda }}</p>
         <NAlert
           v-if="punto === 'creado'"
           type="success"
@@ -123,6 +230,13 @@ async function cambiar(): Promise<void> {
           :show-icon="false"
           data-testid="edw-punto-res"
           >{{ t.puntoApagada }}</NAlert
+        >
+        <NAlert
+          v-else-if="punto === 'reciente'"
+          type="info"
+          :show-icon="false"
+          data-testid="edw-punto-res"
+          >{{ t.puntoReciente }}</NAlert
         >
         <NAlert
           v-else-if="punto === 'cancelado'"
@@ -284,6 +398,28 @@ async function cambiar(): Promise<void> {
 .edw-titulo {
   margin: 0;
   font-size: var(--wc-texto-sm);
+}
+.edw-subtitulo {
+  margin: var(--wc-esp-2) 0 0;
+  font-size: var(--wc-texto-sm);
+  font-weight: 600;
+}
+.edw-p {
+  margin: 0;
+  max-width: 64ch;
+  line-height: 1.55;
+}
+.edw-version {
+  font-weight: 600;
+}
+.edw-lista,
+.edw-pasos {
+  margin: 0;
+  padding-left: var(--wc-esp-6);
+  display: flex;
+  flex-direction: column;
+  gap: var(--wc-esp-1);
+  line-height: 1.5;
 }
 .edw-aviso {
   margin-bottom: var(--wc-esp-3);

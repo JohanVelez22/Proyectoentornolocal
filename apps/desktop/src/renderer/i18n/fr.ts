@@ -6013,6 +6013,45 @@ export const fr: Textos = {
       yaPro: 'Cet ordinateur dispose déjà d’une édition Pro ou supérieure.',
       sinClaves:
         'WolfCore Dev n’inclut ni activateurs ni outils tiers et ne demande ni ne conserve jamais de clés de produit. Il utilise seulement la clé générique publique de Microsoft pour changer d’édition, qui n’est pas une licence.',
+      version: 'Version',
+      compilacion: (c: string) => `build ${c}`,
+      soloIdiomaTitulo: 'Windows Home Single Language : le passage à Pro échoue souvent',
+      soloIdiomaTexto:
+        "Cette édition (Home Single Language) est livrée d'origine sur de nombreux ordinateurs portables. Avec la clé générique de Windows Pro, Windows refuse généralement le changement avec une erreur, car cette édition ne prend pas en charge la mise à niveau par clé générique. Options, aucune n'étant obligatoire :",
+      soloIdiomaOpciones: [
+        "Essayer quand même : rien n'est endommagé en cas d'échec, et sur certaines versions cela fonctionne.",
+        'Acheter une licence Windows Pro et la saisir dans Paramètres › Activation : Windows effectue la mise à niveau avec cette licence.',
+        "Rester sous Home si vous n'avez pas besoin des fonctions de Pro : WSL 2 et Docker Desktop fonctionnent sous Home.",
+      ],
+      proteccionTitulo: 'Protection du système',
+      proteccionQue:
+        "La Protection du système est la fonction de Windows qui conserve des copies de l'état du système (points de restauration). Si le changement d'édition se passe mal, cette copie permet de revenir en arrière.",
+      proteccionPorque:
+        "Il est important de l'activer avant de changer d'édition : sans elle, le point de restauration ne peut pas être créé et, en cas de problème, aucune copie ne sera disponible pour revenir en arrière.",
+      proteccionEstado: 'État',
+      proteccionActiva: 'Activée',
+      proteccionApagada: 'Désactivée',
+      proteccionDesconocida: 'Vérification impossible',
+      proteccionReleer: 'Vérifier à nouveau',
+      proteccionDirectiva:
+        "Une stratégie de cet ordinateur (de votre organisation ou de l'administrateur) la désactive : il est impossible de l'activer depuis la fenêtre de Windows.",
+      proteccionPasosTitulo: "Comment l'activer",
+      proteccionPasos: [
+        'Appuyez sur Win + R, saisissez SystemPropertiesProtection et appuyez sur Entrée (ou utilisez le bouton ci-dessous).',
+        'Sous « Paramètres de protection », choisissez le lecteur C: (Système).',
+        'Cliquez sur « Configurer… ».',
+        'Cochez « Activer la protection du système ».',
+        'Sous « Utilisation maximale », laissez entre 5 % et 10 % du disque.',
+        'Cliquez sur « OK » et fermez la fenêtre. Cliquez ensuite sur « Vérifier à nouveau ».',
+      ],
+      proteccionAbrir: 'Ouvrir la Protection du système',
+      proteccionNoAbrio:
+        "Impossible de l'ouvrir. Appuyez sur Win + R, saisissez SystemPropertiesProtection et appuyez sur Entrée.",
+      puntoTitulo: 'Point de restauration',
+      puntoNecesitaProteccion:
+        "Activez d'abord la Protection du système (ci-dessus) : si elle est désactivée, le point ne peut pas être créé et aucune autorisation n'est demandée.",
+      puntoReciente:
+        "Un point récent existe déjà ; Windows n'en crée qu'un toutes les 24 h. Ce point vous permet de revenir en arrière, vous pouvez continuer.",
     },
     ohMyPosh: {
       politicaRebaja:
@@ -9639,6 +9678,15 @@ export const fr: Textos = {
         modoLibre: 'Pratique libre',
       },
     },
+    exportar: {
+      boton: 'Exporter',
+      pdf: 'PDF',
+      word: 'Word (.docx)',
+      preparando: 'Préparation du document…',
+      hecho: 'Guide exporté',
+      tituloHttp: 'Guide des codes et méthodes HTTP',
+      tituloGit: 'Guide de Git et GitHub',
+    },
   },
   editorCodigo: {
     intro: (mb: number) =>
@@ -9837,6 +9885,8 @@ export const fr: Textos = {
     otraVez: 'Recommencer',
     protegidas:
       'Jamais touchés : données, sauvegardes, projets, bases ni fichiers .env. Les liens ne sont pas suivis et rien en dehors des chemins de cette liste n’est touché.',
+    analizandoProgreso: (hechas: number, total: number) =>
+      `Catégories analysées : ${hechas} sur ${total}. Chacune apparaît ci-dessous dès qu'elle est terminée.`,
   },
   barra: {
     contraerBuscador: 'Réduire la recherche à la loupe',
@@ -11804,6 +11854,7 @@ export const fr: Textos = {
     vacioTitulo: "Cette base n'a aucune table",
     vacioTexto:
       'Lorsque vous créerez des tables (par exemple avec les migrations de votre projet), elles apparaîtront ici.',
+    volverAlDiagrama: 'Retour au diagramme',
   },
   diagramaBd: {
     boton: 'Voir le diagramme',

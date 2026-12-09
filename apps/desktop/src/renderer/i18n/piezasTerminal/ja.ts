@@ -76,6 +76,12 @@ export const piezasTerminalJa: TextosPiezasTerminal = {
     modoNoRestaurado: 'WSL 内のファイルの権限を元に戻せませんでした。ls -l で確認してください。',
     usa: (nombres: string) => `必要なもの: ${nombres}`,
     nota: 'WolfCore Dev は「# >>> WolfCore Dev」マークの間にブロックを書き込むだけで、それ以外は変更しません。削除するとファイルは元の状態に戻ります。',
+    esteEquipoWindows: 'Windows（このコンピューター）',
+    destinoAyuda:
+      'インストール先を選択してください。この Windows 上、または WSL の Linux ディストリビューション内です。',
+    instalarEnWsl: (distro: string) => `WSL にインストール（${distro}）`,
+    instalarWslPrimero: '先に WSL をインストール',
+    scriptOficial: '公式スクリプト',
   },
   piezas: {
     psreadline: '入力中に履歴から予測を表示し、Tab メニューと検索を提供します。',

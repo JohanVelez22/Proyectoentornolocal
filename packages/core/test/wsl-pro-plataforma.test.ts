@@ -160,6 +160,17 @@ describe('punto de restauración y reinicio en Windows', () => {
       motivo: 'error',
       detalle: 'proteccion-sistema',
     });
+    // 42: Windows omitió el punto (uno de las últimas 24 h); 43 y otros: error genérico.
+    expect(await crear(42).p.crearPuntoRestauracion()).toEqual({
+      ok: false,
+      motivo: 'error',
+      detalle: 'punto-reciente',
+    });
+    expect(await crear(43).p.crearPuntoRestauracion()).toEqual({
+      ok: false,
+      motivo: 'error',
+      detalle: 'código 43',
+    });
     expect(internoDe(llamadas[0]!)).toContain('Checkpoint-Computer');
     const ok = crear(0);
     expect(await ok.p.crearPuntoRestauracion()).toEqual({ ok: true });
@@ -262,5 +273,56 @@ describe('Características de Windows', () => {
     );
     expect(await p.abrirCaracteristicasWindows()).toBe(true);
     expect(lanzados[0]![1]).toBe(String.raw`C:\Windows\Sysnative\OptionalFeatures.exe`);
+  });
+});
+
+describe('Protección del sistema en Windows', () => {
+  const REG = 'C:\\Windows\\System32\\reg.exe';
+  const clave = String.raw`HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\SystemRestore`;
+
+  it('se lee con reg.exe de System32 (sin PowerShell ni elevar)', async () => {
+    const { p, llamadas } = crear(0, '    RPSessionInterval    REG_DWORD    0x0\r\n');
+    expect((await p.proteccionSistema()).estado).toBe('apagada');
+    expect(llamadas.every((l) => l.cmd === REG)).toBe(true);
+    expect(llamadas.some((l) => l.args.includes(clave))).toBe(true);
+    expect(llamadas.join(' ')).not.toContain('runas');
+  });
+
+  it('abre SystemPropertiesProtection.exe por ruta absoluta y sin argumentos', async () => {
+    const lanzados: { cmd: string; args: string[] }[] = [];
+    const p = new PlataformaWindows(
+      async () => ({ codigo: 0, stdout: '', stderr: '' }),
+      undefined,
+      {
+        entorno: ENTORNO,
+        existeRuta: () => true,
+        lanzarGui: async (cmd, args) => void lanzados.push({ cmd, args }),
+      },
+    );
+    expect(await p.abrirProteccionSistema()).toBe(true);
+    expect(lanzados).toEqual([
+      { cmd: String.raw`C:\Windows\System32\SystemPropertiesProtection.exe`, args: [] },
+    ]);
+  });
+
+  it('false si el programa no existe o no se pudo lanzar', async () => {
+    const sin = new PlataformaWindows(
+      async () => ({ codigo: 0, stdout: '', stderr: '' }),
+      undefined,
+      { entorno: ENTORNO, existeRuta: () => false, lanzarGui: async () => undefined },
+    );
+    expect(await sin.abrirProteccionSistema()).toBe(false);
+    const roto = new PlataformaWindows(
+      async () => ({ codigo: 0, stdout: '', stderr: '' }),
+      undefined,
+      {
+        entorno: ENTORNO,
+        existeRuta: () => true,
+        lanzarGui: async () => {
+          throw new Error('no');
+        },
+      },
+    );
+    expect(await roto.abrirProteccionSistema()).toBe(false);
   });
 });

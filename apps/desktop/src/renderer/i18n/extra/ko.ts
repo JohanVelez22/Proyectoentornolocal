@@ -2304,6 +2304,45 @@ export const koExtra: TextosParciales = {
       yaPro: '이 컴퓨터는 이미 Pro 이상 에디션입니다.',
       sinClaves:
         'WolfCore Dev에는 인증 우회 도구나 타사 도구가 포함되어 있지 않으며 제품 키를 요구하거나 저장하지 않습니다. 에디션 변경을 위해 Microsoft가 공개한 범용 키만 사용하며, 이는 라이선스가 아닙니다.',
+      version: '버전',
+      compilacion: (c: string) => `빌드 ${c}`,
+      soloIdiomaTitulo: 'Windows Home Single Language: Pro로 전환이 실패하는 경우가 많습니다',
+      soloIdiomaTexto:
+        '이 에디션(Home Single Language)은 많은 노트북에 기본으로 설치되어 있습니다. Windows Pro 일반 키를 사용하면 이 에디션은 일반 키를 통한 업그레이드를 지원하지 않기 때문에 Windows가 보통 오류와 함께 변경을 거부합니다. 선택 사항이며 어느 것도 필수는 아닙니다.',
+      soloIdiomaOpciones: [
+        '그래도 시도해 보기: 실패해도 아무것도 손상되지 않으며, 일부 버전에서는 작동합니다.',
+        'Windows Pro 라이선스를 구입하여 설정 › 정품 인증에 입력하기: Windows가 해당 라이선스로 업그레이드합니다.',
+        'Pro 기능이 필요하지 않다면 Home을 계속 사용하기: WSL 2와 Docker Desktop은 Home에서도 작동합니다.',
+      ],
+      proteccionTitulo: '시스템 보호',
+      proteccionQue:
+        '시스템 보호는 시스템 상태의 복사본(복원 지점)을 저장하는 Windows 기능입니다. 에디션 변경이 잘못되면 이 복사본으로 이전 상태로 되돌릴 수 있습니다.',
+      proteccionPorque:
+        '에디션을 변경하기 전에 켜 두는 것이 중요합니다. 켜져 있지 않으면 복원 지점을 만들 수 없고, 문제가 생겨도 되돌릴 복사본이 없습니다.',
+      proteccionEstado: '상태',
+      proteccionActiva: '켜짐',
+      proteccionApagada: '꺼짐',
+      proteccionDesconocida: '확인할 수 없습니다',
+      proteccionReleer: '다시 확인',
+      proteccionDirectiva:
+        '이 컴퓨터의 정책(조직 또는 관리자 설정)에 의해 꺼져 있습니다. Windows 창에서는 켤 수 없습니다.',
+      proteccionPasosTitulo: '켜는 방법',
+      proteccionPasos: [
+        'Win + R을 누르고 SystemPropertiesProtection을 입력한 다음 Enter를 누르세요(또는 아래 버튼을 사용하세요).',
+        '“보호 설정”에서 C: 드라이브(시스템)를 선택하세요.',
+        '“구성…”을 클릭하세요.',
+        '“시스템 보호 사용”을 선택하세요.',
+        '“최대 사용량”은 디스크의 5%~10% 사이로 두세요.',
+        '“확인”을 클릭하고 창을 닫으세요. 그런 다음 “다시 확인”을 클릭하세요.',
+      ],
+      proteccionAbrir: '시스템 보호 열기',
+      proteccionNoAbrio:
+        '열 수 없습니다. Win + R을 누르고 SystemPropertiesProtection을 입력한 다음 Enter를 누르세요.',
+      puntoTitulo: '복원 지점',
+      puntoNecesitaProteccion:
+        '먼저 위의 시스템 보호를 켜세요. 꺼져 있으면 복원 지점을 만들 수 없으며 권한 요청도 표시되지 않습니다.',
+      puntoReciente:
+        '최근 복원 지점이 이미 있습니다. Windows는 24시간에 하나만 만듭니다. 이 지점으로 되돌릴 수 있으므로 계속 진행하셔도 됩니다.',
     },
     ohMyPosh: {
       politicaRebaja:
@@ -4532,6 +4571,15 @@ export const koExtra: TextosParciales = {
         modoLibre: '자유 연습',
       },
     },
+    exportar: {
+      boton: '내보내기',
+      pdf: 'PDF',
+      word: 'Word (.docx)',
+      preparando: '문서를 준비하는 중…',
+      hecho: '가이드를 내보냈습니다',
+      tituloHttp: 'HTTP 상태 코드 및 메서드 가이드',
+      tituloGit: 'Git 및 GitHub 가이드',
+    },
   },
   editorCodigo: {
     intro: (mb) =>
@@ -4718,6 +4766,8 @@ export const koExtra: TextosParciales = {
     otraVez: '처음부터 다시',
     protegidas:
       '데이터, 백업, 프로젝트, 데이터베이스, .env 파일은 절대 건드리지 않습니다. 링크를 따라가지 않으며, 이 목록의 경로 밖은 건드리지 않습니다.',
+    analizandoProgreso: (hechas: number, total: number) =>
+      `분석한 범주: ${total}개 중 ${hechas}개. 각 범주는 완료되는 즉시 아래에 표시됩니다.`,
   },
   temasUi: {
     modo: '테마 선택 방식',
@@ -5267,6 +5317,7 @@ export const koExtra: TextosParciales = {
     unico: '고유',
     vacioTitulo: '이 데이터베이스에는 테이블이 없습니다',
     vacioTexto: '테이블을 만들면(예: 프로젝트 마이그레이션으로) 여기에 표시됩니다.',
+    volverAlDiagrama: '다이어그램으로 돌아가기',
   },
   asistentes: {
     soloConfiguracion: '설정은 찾았지만 프로그램은 감지되지 않았습니다',

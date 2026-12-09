@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import {
   CLAVE_GENERICA_PRO,
   SALIDA_PUNTO_RESTAURACION,
+  detalleSalidaPunto,
   pasosHomeAPro,
   scriptPuntoRestauracion,
 } from '../src/plataforma/edicionProWin';
@@ -73,8 +74,36 @@ describe('punto de restauración', () => {
     expect(s).toContain('Checkpoint-Computer');
     expect(s).toContain('MODIFY_SETTINGS');
     expect(s).toContain('[Environment]::SystemDirectory');
+    expect(s).toContain(`exit ${SALIDA_PUNTO_RESTAURACION.apagada}`);
+    expect(s).toContain(`exit ${SALIDA_PUNTO_RESTAURACION.reciente}`);
     expect(s).toContain(`exit ${SALIDA_PUNTO_RESTAURACION.fallo}`);
-    expect(s).not.toMatch(/Add-Type|Invoke-Expression|Start-Process/i);
+    expect(s).not.toMatch(/Add-Type|Invoke-Expression|Start-Process|%TEMP%|\$env:TEMP/i);
     expect(s.trimEnd().endsWith('exit 0')).toBe(true);
+  });
+
+  it('los códigos son distintos y 41 solo sale de RPSessionInterval = 0', () => {
+    expect(SALIDA_PUNTO_RESTAURACION).toEqual({ apagada: 41, reciente: 42, fallo: 43 });
+    const s = scriptPuntoRestauracion();
+    expect(s).toMatch(/RPSessionInterval/);
+    // El 41 está detrás de la comprobación del intervalo; el catch genérico es el 43.
+    expect(s).toMatch(/-eq 0\) \{ exit 41 \}/);
+    expect(s).toMatch(/\} catch \{ exit 43 \}/);
+    expect(s).not.toMatch(/catch \{ exit 41/);
+  });
+
+  it('cuenta los puntos antes y después y sale con 42 si no aumentaron', () => {
+    const s = scriptPuntoRestauracion();
+    expect(s.match(/Get-ComputerRestorePoint/g)).toHaveLength(2);
+    expect(s).toMatch(/\$despues -le \$antes\) \{ exit 42 \}/);
+    expect(s.indexOf('$antes =')).toBeLessThan(s.indexOf('Checkpoint-Computer'));
+    expect(s.indexOf('Checkpoint-Computer')).toBeLessThan(s.indexOf('$despues ='));
+  });
+
+  it('detalleSalidaPunto clasifica 41 y 42; el resto no se reinterpreta', () => {
+    expect(detalleSalidaPunto(41)).toBe('proteccion-sistema');
+    expect(detalleSalidaPunto(42)).toBe('punto-reciente');
+    expect(detalleSalidaPunto(43)).toBeNull();
+    expect(detalleSalidaPunto(1)).toBeNull();
+    expect(detalleSalidaPunto(0)).toBeNull();
   });
 });

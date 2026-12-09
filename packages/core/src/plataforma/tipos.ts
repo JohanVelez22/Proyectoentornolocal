@@ -7,6 +7,7 @@ import type {
 import type { PerfilRed, ReglasEntrada } from './firewallWin';
 import type { Readable } from 'node:stream';
 import type { EdicionWindows } from './edicionWin';
+import type { ProteccionSistema } from './proteccionSistemaWin';
 import type { CarpetasVetadasSandbox, DisponibilidadSandbox } from './sandboxWin';
 import type { ResultadoWsl } from './wslWin';
 import type {
@@ -465,6 +466,10 @@ export interface CapacidadesPlataforma {
   cambiarEdicionAPro(): Promise<ResultadoPasosElevados>;
   /** Punto de restauración (`Checkpoint-Computer`) con elevación; falla si la protección está apagada. */
   crearPuntoRestauracion(): Promise<ResultadoEscritura>;
+  /** Protección del sistema (puntos de restauración): solo lectura, sin administrador. */
+  proteccionSistema(): Promise<ProteccionSistema>;
+  /** Abre «Protección del sistema» (`SystemPropertiesProtection.exe` de System32). Sin elevar; false si no se pudo. */
+  abrirProteccionSistema(): Promise<boolean>;
   /** `shutdown.exe /r /t 60` (reinicio en 60 s, cancelable). SOLO tras una confirmación separada. */
   programarReinicio(): Promise<ResultadoEscritura>;
   /** `shutdown.exe /a`: cancela el reinicio programado. */

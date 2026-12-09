@@ -2339,6 +2339,45 @@ export const trExtra: TextosParciales = {
       yaPro: 'Bu bilgisayarda zaten Pro veya üzeri bir sürüm var.',
       sinClaves:
         'WolfCore Dev etkinleştirme araçları veya üçüncü taraf araçlar içermez ve ürün anahtarı istemez ya da saklamaz. Yalnızca sürüm değiştirmek için Microsoft’un genel anahtarını kullanır; bu bir lisans değildir.',
+      version: 'Sürüm',
+      compilacion: (c: string) => `derleme ${c}`,
+      soloIdiomaTitulo: "Windows Home Single Language: Pro'ya geçiş çoğu zaman başarısız olur",
+      soloIdiomaTexto:
+        "Bu sürüm (Home Single Language) birçok dizüstü bilgisayarda hazır olarak gelir. Windows Pro'nun genel anahtarıyla Windows, bu sürüm genel anahtarla yükseltmeyi desteklemediği için değişikliği genellikle bir hatayla reddeder. Seçenekler (hiçbiri zorunlu değildir):",
+      soloIdiomaOpciones: [
+        'Yine de denemek: başarısız olursa hiçbir şey zarar görmez ve bazı sürümlerde çalışır.',
+        'Bir Windows Pro lisansı satın alıp Ayarlar › Etkinleştirme bölümüne girmek: Windows yükseltmeyi bu lisansla yapar.',
+        "Pro özelliklerine ihtiyacınız yoksa Home'da kalmak: WSL 2 ve Docker Desktop Home'da çalışır.",
+      ],
+      proteccionTitulo: 'Sistem Koruması',
+      proteccionQue:
+        'Sistem Koruması, sistem durumunun kopyalarını (geri yükleme noktaları) saklayan Windows özelliğidir. Sürüm değişikliği kötü giderse bu kopya geri dönmenizi sağlar.',
+      proteccionPorque:
+        'Sürümü değiştirmeden önce etkinleştirmeniz önemlidir: etkin değilse geri yükleme noktası oluşturulamaz ve bir sorun olursa geri dönülecek bir kopya bulunmaz.',
+      proteccionEstado: 'Durum',
+      proteccionActiva: 'Açık',
+      proteccionApagada: 'Kapalı',
+      proteccionDesconocida: 'Denetlenemedi',
+      proteccionReleer: 'Yeniden denetle',
+      proteccionDirectiva:
+        'Bu bilgisayardaki bir ilke (kuruluşunuzun veya yöneticinin) bunu kapatmış: Windows penceresinden etkinleştirilemez.',
+      proteccionPasosTitulo: 'Nasıl etkinleştirilir',
+      proteccionPasos: [
+        'Win + R tuşlarına basın, SystemPropertiesProtection yazın ve Enter tuşuna basın (veya aşağıdaki düğmeyi kullanın).',
+        '“Koruma Ayarları” altında C: sürücüsünü (Sistem) seçin.',
+        '“Yapılandır…” düğmesine tıklayın.',
+        '“Sistem korumasını aç” seçeneğini işaretleyin.',
+        '“En Fazla Kullanım” altında diskin %5 ile %10’u arasında bir değer bırakın.',
+        '“Tamam”a tıklayıp pencereyi kapatın. Ardından “Yeniden denetle”ye tıklayın.',
+      ],
+      proteccionAbrir: 'Sistem Korumasını aç',
+      proteccionNoAbrio:
+        'Açılamadı. Win + R tuşlarına basın, SystemPropertiesProtection yazın ve Enter tuşuna basın.',
+      puntoTitulo: 'Geri yükleme noktası',
+      puntoNecesitaProteccion:
+        'Önce Sistem Korumasını etkinleştirin (yukarıda): kapalıyken nokta oluşturulamaz ve hiçbir izin istenmez.',
+      puntoReciente:
+        'Yakın zamanlı bir geri yükleme noktası zaten var; Windows 24 saatte yalnızca bir tane oluşturur. Bu nokta geri dönmenizi sağlar, devam edebilirsiniz.',
     },
     ohMyPosh: {
       politicaRebaja:
@@ -4610,6 +4649,15 @@ export const trExtra: TextosParciales = {
         modoLibre: 'Serbest pratik',
       },
     },
+    exportar: {
+      boton: 'Dışa aktar',
+      pdf: 'PDF',
+      word: 'Word (.docx)',
+      preparando: 'Belge hazırlanıyor…',
+      hecho: 'Kılavuz dışa aktarıldı',
+      tituloHttp: 'HTTP durum kodları ve yöntemleri kılavuzu',
+      tituloGit: 'Git ve GitHub kılavuzu',
+    },
   },
   editorCodigo: {
     intro: (mb) =>
@@ -4800,6 +4848,8 @@ export const trExtra: TextosParciales = {
     otraVez: 'Baştan başla',
     protegidas:
       'Asla dokunulmaz: veriler, yedekler, projeler, veritabanları veya .env dosyaları. Bağlantılar izlenmez ve bu listedeki yolların dışındaki hiçbir şeye dokunulmaz.',
+    analizandoProgreso: (hechas: number, total: number) =>
+      `Çözümlenen kategoriler: ${total} içinden ${hechas}. Her biri tamamlanır tamamlanmaz aşağıda görünür.`,
   },
   temasUi: {
     modo: 'Tema nasıl seçilir',
@@ -5353,6 +5403,7 @@ export const trExtra: TextosParciales = {
     unico: 'benzersiz',
     vacioTitulo: 'Bu veritabanında tablo yok',
     vacioTexto: 'Tablolar oluşturduğunuzda (örneğin proje geçişlerinizle) burada görünecek.',
+    volverAlDiagrama: 'Diyagrama dön',
   },
   asistentes: {
     soloConfiguracion: 'Yapılandırma bulundu; program algılanamadı',

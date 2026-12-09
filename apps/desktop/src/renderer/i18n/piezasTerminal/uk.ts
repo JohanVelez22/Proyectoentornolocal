@@ -76,6 +76,12 @@ export const piezasTerminalUk: TextosPiezasTerminal = {
       'Не вдалося відновити права файлу всередині WSL: перевірте їх за допомогою ls -l.',
     usa: (nombres: string) => `Потрібно: ${nombres}`,
     nota: 'WolfCore Dev записує лише блок між позначками «# >>> WolfCore Dev», решта не змінюється. Видалення блоку повертає файл до попереднього вигляду.',
+    esteEquipoWindows: "Windows (цей комп'ютер)",
+    destinoAyuda:
+      'Виберіть, де виконати встановлення: у цій системі Windows або всередині дистрибутива Linux у WSL.',
+    instalarEnWsl: (distro: string) => `Установити в WSL (${distro})`,
+    instalarWslPrimero: 'Спочатку встановити WSL',
+    scriptOficial: 'Офіційний скрипт',
   },
   piezas: {
     psreadline: 'Підказки з історії під час введення, меню за Tab і пошук.',

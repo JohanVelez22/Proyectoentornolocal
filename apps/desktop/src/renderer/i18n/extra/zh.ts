@@ -2112,6 +2112,44 @@ export const zhExtra: TextosParciales = {
       yaPro: '此电脑已是专业版或更高版本。',
       sinClaves:
         'WolfCore Dev 不包含激活工具或第三方工具，也从不索取或保存产品密钥。它仅使用微软公开的通用密钥来更改版本，该密钥不是许可证。',
+      version: '版本',
+      compilacion: (c: string) => `内部版本 ${c}`,
+      soloIdiomaTitulo: 'Windows Home Single Language：切换到 Pro 通常会失败',
+      soloIdiomaTexto:
+        '此版本（Home Single Language）在许多笔记本电脑上是出厂预装的。使用 Windows Pro 通用密钥时，由于该版本不支持通过通用密钥升级，Windows 通常会报错并拒绝更改。可选方案如下，均非必需：',
+      soloIdiomaOpciones: [
+        '仍然尝试：失败也不会损坏任何内容，在某些版本上可以成功。',
+        '购买 Windows Pro 许可证并在“设置 › 激活”中输入：Windows 将使用该许可证进行升级。',
+        '如果不需要 Pro 的功能，请继续使用 Home：WSL 2 和 Docker Desktop 在 Home 上也可以运行。',
+      ],
+      proteccionTitulo: '系统保护',
+      proteccionQue:
+        '系统保护是 Windows 中保存系统状态副本（还原点）的功能。如果更改版本时出现问题，可以用该副本恢复。',
+      proteccionPorque:
+        '请在更改版本之前启用它：未启用时无法创建还原点，一旦出现故障，将没有可恢复的副本。',
+      proteccionEstado: '状态',
+      proteccionActiva: '已启用',
+      proteccionApagada: '已关闭',
+      proteccionDesconocida: '无法检查',
+      proteccionReleer: '重新检查',
+      proteccionDirectiva:
+        '此计算机上的策略（来自您的组织或管理员）已将其关闭：无法在 Windows 窗口中启用。',
+      proteccionPasosTitulo: '如何启用',
+      proteccionPasos: [
+        '按 Win + R，输入 SystemPropertiesProtection 并按 Enter（或使用下方按钮）。',
+        '在“保护设置”下选择驱动器 C:（系统）。',
+        '单击“配置…”。',
+        '选择“启用系统保护”。',
+        '在“最大使用量”下保留磁盘的 5% 到 10%。',
+        '单击“确定”并关闭窗口，然后单击“重新检查”。',
+      ],
+      proteccionAbrir: '打开系统保护',
+      proteccionNoAbrio: '无法打开。请按 Win + R，输入 SystemPropertiesProtection 并按 Enter。',
+      puntoTitulo: '还原点',
+      puntoNecesitaProteccion:
+        '请先启用上方的系统保护：未启用时无法创建还原点，也不会请求任何权限。',
+      puntoReciente:
+        '已存在最近的还原点；Windows 每 24 小时只创建一个。该还原点可用于恢复，您可以继续。',
     },
     ohMyPosh: {
       politicaRebaja:
@@ -4224,6 +4262,15 @@ export const zhExtra: TextosParciales = {
         modoLibre: '自由练习',
       },
     },
+    exportar: {
+      boton: '导出',
+      pdf: 'PDF',
+      word: 'Word (.docx)',
+      preparando: '正在准备文档…',
+      hecho: '指南已导出',
+      tituloHttp: 'HTTP 状态码与方法指南',
+      tituloGit: 'Git 与 GitHub 指南',
+    },
   },
   editorCodigo: {
     intro: (mb) =>
@@ -4402,6 +4449,8 @@ export const zhExtra: TextosParciales = {
     otraVez: '重新开始',
     protegidas:
       '绝不会触及：数据、备份、项目、数据库或 .env 文件。不会跟随链接，也不会触及此列表所列路径之外的任何内容。',
+    analizandoProgreso: (hechas: number, total: number) =>
+      `已分析类别：${hechas} / ${total}。每个类别完成后会立即显示在下方。`,
   },
   temasUi: {
     modo: '主题的选择方式',
@@ -4919,6 +4968,7 @@ export const zhExtra: TextosParciales = {
     unico: '唯一',
     vacioTitulo: '此数据库没有表',
     vacioTexto: '创建表后（例如通过项目的迁移），它们会显示在这里。',
+    volverAlDiagrama: '返回图表',
   },
   asistentes: {
     soloConfiguracion: '已找到配置；未检测到程序',

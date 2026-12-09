@@ -14,11 +14,14 @@ import { NAlert, NButton, NRadioButton, NRadioGroup, NTag } from 'naive-ui';
 import { computed, nextTick, onMounted, ref, watch } from 'vue';
 import { api } from '../../api';
 import { mensajeDeError, useAccion } from '../../composables/useAccion';
+import { solicitudes } from '../../composables/solicitudes';
 import { useCronometro } from '../../composables/useCronometro';
 import { textos } from '../../i18n';
 import AvisoAcuerdosWinget from '../AvisoAcuerdosWinget.vue';
 import LogoTecnologia from '../LogoTecnologia.vue';
 import ProgresoInstalacion from '../ProgresoInstalacion.vue';
+import { HERRAMIENTA_WSL, selectorInstalarPieza } from '../../utilidades/piezasWsl';
+import AvisoSoloWsl from './AvisoSoloWsl.vue';
 import ComandoPieza from './ComandoPieza.vue';
 import VistaDiff from './VistaDiff.vue';
 
@@ -99,11 +102,27 @@ function limpiar(): void {
   lote.value = null;
 }
 
-function cambiarDestino(d: string): void {
+async function cambiarDestino(d: string): Promise<void> {
   destino.value = d;
   limpiar();
   estado.value = null;
-  void cargar();
+  await cargar();
+}
+
+/** «Instalar en WSL (distro)»: cambia el destino y lleva al botón de instalar de esa pieza. */
+async function instalarEnWsl(id: IdPieza, nuevoDestino: string): Promise<void> {
+  await cambiarDestino(nuevoDestino);
+  await mostrar(selectorInstalarPieza(id));
+}
+
+/** «Instalar WSL primero»: abre Herramientas › WSL (con el «Volver» de siempre). */
+function instalarWslPrimero(): void {
+  solicitudes.herramienta = HERRAMIENTA_WSL;
+}
+
+/** Nombre del gestor; «oficial» es el script de la propia pieza (Oh My Zsh lleva su nombre). */
+function nombreGestor(g: Gestor, id: IdPieza): string {
+  return g === 'oficial' && id !== 'ohmyzsh' ? t.scriptOficial : NOMBRE_GESTOR[g];
 }
 
 /* ───────────── Filtro por sistema ───────────── */
@@ -126,9 +145,9 @@ const verWsl = computed(() => !props.sistema || linuxEnWsl.value);
 watch([() => props.sistema, () => estado.value?.distros.join('|')], () => {
   if (!estado.value) return;
   if (linuxEnWsl.value && destino.value === 'local' && estado.value.distros[0]) {
-    cambiarDestino(`wsl:${estado.value.distros[0]}`);
+    void cambiarDestino(`wsl:${estado.value.distros[0]}`);
   } else if (!verWsl.value && destino.value !== 'local') {
-    cambiarDestino('local');
+    void cambiarDestino('local');
   } else {
     limpiar();
   }
@@ -395,13 +414,18 @@ async function aplicar(): Promise<void> {
     <section v-else class="piezas-bloque">
       <div class="herr-etiqueta">{{ t.destino }}</div>
       <NRadioGroup :value="destino" data-testid="piezas-destino" @update:value="cambiarDestino">
-        <NRadioButton v-if="verLocal" value="local">{{ t.esteEquipo }}</NRadioButton>
+        <NRadioButton v-if="verLocal" value="local">{{
+          estado?.sistema === 'windows' ? t.esteEquipoWindows : t.esteEquipo
+        }}</NRadioButton>
         <template v-if="verWsl">
           <NRadioButton v-for="d in estado?.distros ?? []" :key="d" :value="`wsl:${d}`">
             {{ t.wslDe(d) }}
           </NRadioButton>
         </template>
       </NRadioGroup>
+      <p v-if="estado?.sistema === 'windows' && verLocal && verWsl" class="herr-tenue">
+        {{ t.destinoAyuda }}
+      </p>
       <p v-if="linuxEnWsl && estado?.distros.length === 0" class="herr-tenue">
         {{ tf.linuxSinWsl }}
       </p>
@@ -535,15 +559,13 @@ async function aplicar(): Promise<void> {
           <p v-if="!sistema" class="herr-tenue piezas-texto">
             {{ t.funcionaEn }} {{ sistemas(p).join(' · ') }}
           </p>
-          <NAlert
+          <AvisoSoloWsl
             v-if="p.disponible === 'solo-wsl'"
-            type="warning"
-            :show-icon="false"
-            :bordered="false"
-            size="small"
-          >
-            {{ t.avisoSoloWsl }}
-          </NAlert>
+            :pieza="p.id"
+            :distros="estado?.distros ?? []"
+            @instalar-en-wsl="(d) => instalarEnWsl(p.id, d)"
+            @instalar-wsl="instalarWslPrimero"
+          />
           <div class="herr-fila">
             <template v-if="p.disponible === 'si' && !p.instalado">
               <NButton
@@ -556,7 +578,7 @@ async function aplicar(): Promise<void> {
                 :data-testid="`piezas-instalar-${p.id}-${g}`"
                 @click="pedirComando(p, g)"
               >
-                {{ t.instalarCon(NOMBRE_GESTOR[g]) }}
+                {{ t.instalarCon(nombreGestor(g, p.id)) }}
               </NButton>
               <small v-if="p.gestores.length === 0" class="herr-tenue">{{ t.sinGestor }}</small>
             </template>
@@ -695,15 +717,13 @@ async function aplicar(): Promise<void> {
           </div>
           <p class="piezas-texto">{{ tp[p.id] }}</p>
           <p class="herr-tenue piezas-texto">{{ t.funcionaEn }} {{ sistemas(p).join(' · ') }}</p>
-          <NAlert
+          <AvisoSoloWsl
             v-if="p.disponible === 'solo-wsl'"
-            type="warning"
-            :show-icon="false"
-            :bordered="false"
-            size="small"
-          >
-            {{ t.avisoSoloWsl }}
-          </NAlert>
+            :pieza="p.id"
+            :distros="estado?.distros ?? []"
+            @instalar-en-wsl="(d) => instalarEnWsl(p.id, d)"
+            @instalar-wsl="instalarWslPrimero"
+          />
           <div class="herr-fila">
             <template v-if="p.disponible === 'si' && !p.instalado">
               <NButton
@@ -715,7 +735,7 @@ async function aplicar(): Promise<void> {
                 :data-testid="`piezas-instalar-${p.id}-${g}`"
                 @click="pedirComando(p, g)"
               >
-                {{ t.instalarCon(NOMBRE_GESTOR[g]) }}
+                {{ t.instalarCon(nombreGestor(g, p.id)) }}
               </NButton>
               <small v-if="p.gestores.length === 0" class="herr-tenue">{{ t.sinGestor }}</small>
             </template>

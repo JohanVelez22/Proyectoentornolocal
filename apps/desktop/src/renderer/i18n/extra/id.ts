@@ -2347,6 +2347,45 @@ export const idExtra: TextosParciales = {
       yaPro: 'Komputer ini sudah memiliki edisi Pro atau lebih tinggi.',
       sinClaves:
         'WolfCore Dev tidak menyertakan aktivator atau alat pihak ketiga dan tidak pernah meminta atau menyimpan kunci produk. Hanya memakai kunci generik publik Microsoft untuk mengganti edisi, yang bukan lisensi.',
+      version: 'Versi',
+      compilacion: (c: string) => `build ${c}`,
+      soloIdiomaTitulo: 'Windows Home Single Language: peralihan ke Pro sering gagal',
+      soloIdiomaTexto:
+        'Edisi ini (Home Single Language) terpasang bawaan pada banyak laptop. Dengan kunci generik Windows Pro, Windows biasanya menolak perubahan dengan pesan kesalahan, karena edisi ini tidak mendukung peningkatan dengan kunci generik. Pilihan, tidak ada yang wajib:',
+      soloIdiomaOpciones: [
+        'Coba saja: tidak ada yang rusak jika gagal, dan pada beberapa versi cara ini berhasil.',
+        'Beli lisensi Windows Pro dan masukkan di Pengaturan › Aktivasi: Windows melakukan peningkatan dengan lisensi tersebut.',
+        'Tetap di Home jika Anda tidak membutuhkan fitur Pro: WSL 2 dan Docker Desktop berjalan di Home.',
+      ],
+      proteccionTitulo: 'Perlindungan Sistem',
+      proteccionQue:
+        'Perlindungan Sistem adalah fitur Windows yang menyimpan salinan kondisi sistem (titik pemulihan). Jika perubahan edisi bermasalah, salinan itu memungkinkan Anda kembali ke kondisi sebelumnya.',
+      proteccionPorque:
+        'Aktifkan sebelum mengubah edisi: tanpa itu titik pemulihan tidak dapat dibuat, dan jika terjadi kegagalan, tidak ada salinan untuk kembali.',
+      proteccionEstado: 'Status',
+      proteccionActiva: 'Aktif',
+      proteccionApagada: 'Nonaktif',
+      proteccionDesconocida: 'Tidak dapat diperiksa',
+      proteccionReleer: 'Periksa lagi',
+      proteccionDirectiva:
+        'Kebijakan di komputer ini (dari organisasi atau administrator Anda) menonaktifkannya: fitur ini tidak dapat diaktifkan dari jendela Windows.',
+      proteccionPasosTitulo: 'Cara mengaktifkannya',
+      proteccionPasos: [
+        'Tekan Win + R, ketik SystemPropertiesProtection, lalu tekan Enter (atau gunakan tombol di bawah).',
+        'Di bawah “Pengaturan Perlindungan”, pilih drive C: (Sistem).',
+        'Klik “Konfigurasikan…”.',
+        'Pilih “Aktifkan perlindungan sistem”.',
+        'Di bawah “Penggunaan Maksimum”, biarkan antara 5% dan 10% dari disk.',
+        'Klik “OK” lalu tutup jendela. Setelah itu klik “Periksa lagi”.',
+      ],
+      proteccionAbrir: 'Buka Perlindungan Sistem',
+      proteccionNoAbrio:
+        'Tidak dapat dibuka. Tekan Win + R, ketik SystemPropertiesProtection, lalu tekan Enter.',
+      puntoTitulo: 'Titik pemulihan',
+      puntoNecesitaProteccion:
+        'Aktifkan Perlindungan Sistem terlebih dahulu (di atas): jika nonaktif, titik pemulihan tidak dapat dibuat dan tidak ada izin yang diminta.',
+      puntoReciente:
+        'Titik pemulihan terbaru sudah ada; Windows hanya membuat satu setiap 24 jam. Titik itu memungkinkan Anda kembali, jadi Anda dapat melanjutkan.',
     },
     ohMyPosh: {
       politicaRebaja:
@@ -4628,6 +4667,15 @@ export const idExtra: TextosParciales = {
         modoLibre: 'Latihan bebas',
       },
     },
+    exportar: {
+      boton: 'Ekspor',
+      pdf: 'PDF',
+      word: 'Word (.docx)',
+      preparando: 'Menyiapkan dokumen…',
+      hecho: 'Panduan telah diekspor',
+      tituloHttp: 'Panduan kode status dan metode HTTP',
+      tituloGit: 'Panduan Git dan GitHub',
+    },
   },
   editorCodigo: {
     intro: (mb) =>
@@ -4819,6 +4867,8 @@ export const idExtra: TextosParciales = {
     otraVez: 'Mulai dari awal',
     protegidas:
       'Tidak pernah disentuh: data, cadangan, proyek, basis data, atau berkas .env. Tautan tidak diikuti dan tidak ada yang di luar jalur dalam daftar ini yang disentuh.',
+    analizandoProgreso: (hechas: number, total: number) =>
+      `Kategori yang dianalisis: ${hechas} dari ${total}. Setiap kategori muncul di bawah segera setelah selesai.`,
   },
   temasUi: {
     modo: 'Cara memilih tema',
@@ -5379,6 +5429,7 @@ export const idExtra: TextosParciales = {
     vacioTitulo: 'Basis data ini tidak memiliki tabel',
     vacioTexto:
       'Saat Anda membuat tabel (misalnya, dengan migrasi proyek Anda), tabel itu akan muncul di sini.',
+    volverAlDiagrama: 'Kembali ke diagram',
   },
   asistentes: {
     soloConfiguracion: 'Konfigurasi ditemukan; program tidak terdeteksi',

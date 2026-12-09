@@ -35,6 +35,8 @@ export interface OpcionesDocumento {
   fecha: Date;
   /** Imagen del manual por su ruta relativa (`imagenes/x.png`) como `data:image/…;base64,…`. */
   resolverImagen?: (ruta: string) => string | null;
+  /** Rótulos fijos de la portada y el pie; por omisión, los del manual de usuario. */
+  rotulo?: { subtitulo: string; pie: string; descripcion: string };
 }
 
 /** Líneas `[CAPTURA: …]`: notas de redacción, no son contenido. */
@@ -242,7 +244,7 @@ export function htmlDelManual(o: OpcionesDocumento): string {
     '<section class="portada">',
     '<div class="marca">WolfCore Dev</div>',
     `<h1>${escapar(titulo)}</h1>`,
-    `<p class="sub">${o.completo ? 'Entorno de desarrollo local' : 'Manual de usuario de WolfCore Dev'}</p>`,
+    `<p class="sub">${escapar(o.rotulo?.subtitulo ?? (o.completo ? 'Entorno de desarrollo local' : 'Manual de usuario de WolfCore Dev'))}</p>`,
     `<div class="datos">Versión ${escapar(o.version)} · ${escapar(fechaLarga(o.fecha))}</div>`,
     '</section>',
   ].join('\n');
