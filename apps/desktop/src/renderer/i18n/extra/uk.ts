@@ -235,6 +235,12 @@ export const ukExtra: TextosParciales = {
       'voz.proveedor_sin_audio': 'Цей провайдер не розпізнає аудіо.',
       'voz.argumento_invalido': 'Неприпустиме значення в налаштуваннях голосу: {campo}.',
       'voz.ocupado': 'Диктування вже розпізнається: дочекайтеся завершення.',
+      'voz.proveedor_sin_voz': 'Цей провайдер не пропонує голосів (синтез мовлення).',
+      'voz.texto_invalido': 'Текст для читання вголос недійсний.',
+      'voz.lectura_sin_proveedor': 'У ШІ › Голос не вибрано голос провайдера.',
+      'voz.lectura_nube_sin_aceptar': 'Підтвердьте в ШІ › Голос, що текст залишає ваш комп’ютер.',
+      'voz.lectura_nube_sin_confirmar':
+        'Спершу прийміть попередження: текст, що читається, залишає ваш комп’ютер.',
       'telegram.archivo_grande': 'Файл із Telegram завеликий.',
       'telegram.pin_formato': 'PIN має містити від 6 до 12 цифр.',
       'telegram.pin_incorrecto': 'Неправильний PIN. До блокування залишилося спроб: {restantes}.',
@@ -6514,6 +6520,45 @@ export const ukExtra: TextosParciales = {
       sinVoces:
         'У Windows немає голосів для цієї мови: буде використано голос за замовчуванням. Голоси можна додати в Параметри › Час і мова › Мовлення.',
       sinSintesis: 'На цьому комп’ютері немає синтезу мовлення.',
+      comoTranscribe: 'Як розпізнається мовлення',
+      agregarProveedor: 'Додати провайдера',
+      agregarAyudaDictado:
+        'OpenAI і Groq розпізнають мовлення за допомогою Whisper: у «Додати провайдера» виберіть OpenAI або «Сумісний» із шаблоном Groq.',
+      sinAudioEtiqueta: 'не розпізнає аудіо',
+      sinAudioNota: 'Не розпізнають аудіо: {nombres}.',
+      nubeLecturaTitulo: 'Голос провайдера (необов’язково)',
+      nubeLecturaIntro:
+        'Типово відповіді зачитуються на цьому комп’ютері. Якщо ви віддаєте перевагу голосу OpenAI або іншого сумісного провайдера, виберіть його тут. Бот Telegram і далі відповідає голосами цього комп’ютера.',
+      modeloVoz: 'Модель голосу',
+      modeloVozEjemplo: 'напр., gpt-4o-mini-tts',
+      vozNube: 'Голос провайдера',
+      vozNubeEjemplo: 'напр., alloy',
+      sinVozEtiqueta: 'без голосів',
+      sinVozNota: 'Не пропонують голосів: {nombres}.',
+      sinProveedoresLectura:
+        'Жоден провайдер не пропонує голосів. Додайте провайдера типу OpenAI (або сумісного з /audio/speech).',
+      agregarAyudaLectura:
+        'OpenAI пропонує голоси (gpt-4o-mini-tts, tts-1): у «Додати провайдера» виберіть OpenAI.',
+      avisoNubeLectura:
+        'З {proveedor} текст відповідей, що читаються вголос, залишає ваш комп’ютер і надходить до цього сервісу.',
+      aceptoNubeLectura: 'Я розумію, що текст залишає мій комп’ютер',
+      costeLectura:
+        'Якщо провайдер бере плату за голоси, кожне читання записується в ШІ › Використання.',
+      guardarVozNube: 'Зберегти голос провайдера',
+      quitarVozNube: 'Прибрати голос провайдера',
+      vozNubeGuardada: 'Голос провайдера збережено',
+      vozNubeQuitada: 'Голос провайдера прибрано: відповіді зачитуються на цьому комп’ютері.',
+      vocesNube: 'Голос провайдера',
+      listoLectura: 'Готово до читання: {quien}.',
+      motivosLectura: {
+        sinConfigurar: 'Голос провайдера не вибрано: відповіді зачитуються на цьому комп’ютері.',
+        sinProveedor: 'Вибраного провайдера більше немає.',
+        proveedorSinVoz: 'Вибраний провайдер не пропонує голосів.',
+        sinModelo: 'Вкажіть модель голосу провайдера.',
+        sinVoz: 'Вкажіть голос провайдера.',
+        sinClave: 'Для вибраного провайдера не збережено ключ: додайте його в ШІ › Хмара.',
+        nubeSinAceptar: 'Підтвердьте, що текст залишає ваш комп’ютер і надходить цьому провайдеру.',
+      },
     },
   },
   panelDiagrama: {

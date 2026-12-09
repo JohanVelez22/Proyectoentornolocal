@@ -149,6 +149,8 @@ import {
   peticionChat,
   peticionDictado,
   configVozIpc,
+  configLecturaNubeIpc,
+  peticionLecturaNube,
   textoChat,
   peticionLobo,
   modoReglasIa,
@@ -1251,6 +1253,8 @@ const MAX_PETICIONES_CHAT = 3;
 const IDS_LOCALES_CHAT = new Set(['ollama-local', 'lmstudio-local']);
 /** El dictado que se está transcribiendo (uno a la vez), para poder cancelarlo. */
 let dictadoEnCurso: AbortController | null = null;
+/** La lectura en la nube en curso: una nueva (otra lectura) cancela la anterior. */
+let lecturaNubeEnCurso: AbortController | null = null;
 
 /** Quita de un error cualquiera de las claves usadas en la petición (el núcleo ya no las repite). */
 function errorSinClaves(e: unknown, claves: readonly string[]): unknown {
@@ -2306,6 +2310,38 @@ const TABLA: Record<RutaIpc, Manejador> = {
   },
   'dictado.cancelar': () => {
     dictadoEnCurso?.abort();
+  },
+  // ---- Lectura en voz alta con un proveedor (opcional): el texto pasa por aquí hacia el núcleo ----
+  'lecturaNube.estado': (n, s) => n.lecturaNube.estado((id) => s.secretos.hay(`ia:${id}`)),
+  'lecturaNube.guardar': (n, _s, config, confirmadoNube) =>
+    n.lecturaNube.guardar(configLecturaNubeIpc(config), {
+      confirmadoNube: confirmadoNube === true,
+    }),
+  'lecturaNube.sintetizar': async (n, s, peticion) => {
+    const p = peticionLecturaNube(peticion);
+    lecturaNubeEnCurso?.abort();
+    const ctl = new AbortController();
+    lecturaNubeEnCurso = ctl;
+    const usadas: string[] = [];
+    try {
+      const wav = await n.lecturaNube.sintetizar(p.texto, {
+        origen: p.origen,
+        senal: ctl.signal,
+        clave: async (id) => {
+          const k = await claveIaGuardada(s, id);
+          if (k) usadas.push(k);
+          return k;
+        },
+      });
+      return { wav };
+    } catch (e) {
+      throw errorSinClaves(e, usadas);
+    } finally {
+      if (lecturaNubeEnCurso === ctl) lecturaNubeEnCurso = null;
+    }
+  },
+  'lecturaNube.cancelar': () => {
+    lecturaNubeEnCurso?.abort();
   },
   'chat.cancelar': (_n, s, id) => {
     s.peticionesChat.get(idPeticionChat(id))?.abort();

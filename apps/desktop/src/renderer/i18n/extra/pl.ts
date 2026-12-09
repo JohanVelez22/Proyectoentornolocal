@@ -240,6 +240,12 @@ export const plExtra: TextosParciales = {
       'voz.proveedor_sin_audio': 'Ten dostawca nie oferuje transkrypcji dźwięku.',
       'voz.argumento_invalido': 'Nieprawidłowa wartość w ustawieniach głosu: {campo}.',
       'voz.ocupado': 'Trwa już przepisywanie dyktowania: poczekaj, aż się skończy.',
+      'voz.proveedor_sin_voz': 'Ten dostawca nie oferuje głosów (zamiana tekstu na mowę).',
+      'voz.texto_invalido': 'Tekst do przeczytania na głos jest nieprawidłowy.',
+      'voz.lectura_sin_proveedor': 'W AI › Głos nie wybrano głosu dostawcy.',
+      'voz.lectura_nube_sin_aceptar': 'Zaakceptuj w AI › Głos, że tekst opuszcza Twój komputer.',
+      'voz.lectura_nube_sin_confirmar':
+        'Najpierw zaakceptuj ostrzeżenie: czytany tekst opuszcza Twój komputer.',
       'telegram.archivo_grande': 'Plik z Telegrama jest zbyt duży.',
       'telegram.pin_formato': 'PIN musi mieć od 6 do 12 cyfr.',
       'telegram.pin_incorrecto': 'PIN jest błędny. Do blokady zostało prób: {restantes}.',
@@ -6562,6 +6568,45 @@ export const plExtra: TextosParciales = {
       sinVoces:
         'Windows nie ma głosów dla tego języka: zostanie użyty domyślny. Głosy dodasz w Ustawienia › Czas i język › Mowa.',
       sinSintesis: 'Ten komputer nie oferuje syntezy mowy.',
+      comoTranscribe: 'Sposób transkrypcji',
+      agregarProveedor: 'Dodaj dostawcę',
+      agregarAyudaDictado:
+        'OpenAI i Groq transkrybują za pomocą Whisper: w „Dodaj dostawcę” wybierz OpenAI albo „Zgodny” z szablonem Groq.',
+      sinAudioEtiqueta: 'nie transkrybuje dźwięku',
+      sinAudioNota: 'Nie transkrybują dźwięku: {nombres}.',
+      nubeLecturaTitulo: 'Głos dostawcy (opcjonalnie)',
+      nubeLecturaIntro:
+        'Domyślnie odpowiedzi są czytane na tym komputerze. Jeśli wolisz głos OpenAI lub innego zgodnego dostawcy, wybierz go tutaj. Bot Telegram nadal odpowiada głosami z tego komputera.',
+      modeloVoz: 'Model głosu',
+      modeloVozEjemplo: 'np. gpt-4o-mini-tts',
+      vozNube: 'Głos dostawcy',
+      vozNubeEjemplo: 'np. alloy',
+      sinVozEtiqueta: 'bez głosów',
+      sinVozNota: 'Nie oferują głosów: {nombres}.',
+      sinProveedoresLectura:
+        'Żaden dostawca nie oferuje głosów. Dodaj dostawcę typu OpenAI (lub zgodnego z /audio/speech).',
+      agregarAyudaLectura:
+        'OpenAI oferuje głosy (gpt-4o-mini-tts, tts-1): w „Dodaj dostawcę” wybierz OpenAI.',
+      avisoNubeLectura:
+        'Z {proveedor} tekst odpowiedzi czytanych na głos opuszcza Twój komputer i trafia do tej usługi.',
+      aceptoNubeLectura: 'Rozumiem, że tekst opuszcza mój komputer',
+      costeLectura:
+        'Jeśli dostawca pobiera opłaty za głosy, każde czytanie jest zapisywane w AI › Użycie.',
+      guardarVozNube: 'Zapisz głos dostawcy',
+      quitarVozNube: 'Usuń głos dostawcy',
+      vozNubeGuardada: 'Głos dostawcy zapisany',
+      vozNubeQuitada: 'Usunięto głos dostawcy: odpowiedzi są czytane na tym komputerze.',
+      vocesNube: 'Głos dostawcy',
+      listoLectura: 'Gotowe do czytania: {quien}.',
+      motivosLectura: {
+        sinConfigurar: 'Brak głosu dostawcy: odpowiedzi są czytane na tym komputerze.',
+        sinProveedor: 'Wybrany dostawca już nie istnieje.',
+        proveedorSinVoz: 'Wybrany dostawca nie oferuje głosów.',
+        sinModelo: 'Podaj model głosu dostawcy.',
+        sinVoz: 'Podaj głos dostawcy.',
+        sinClave: 'Wybrany dostawca nie ma zapisanego klucza: dodaj go w AI › Chmura.',
+        nubeSinAceptar: 'Zaakceptuj, że tekst opuszcza Twój komputer i trafia do tego dostawcy.',
+      },
     },
   },
   panelDiagrama: {

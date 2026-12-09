@@ -339,6 +339,12 @@ const api: ApiEntorno = {
     transcribir: (peticion) => invocar('dictado.transcribir', peticion),
     cancelar: () => invocar('dictado.cancelar'),
   },
+  lecturaNube: {
+    estado: () => invocar('lecturaNube.estado'),
+    guardar: (config, confirmadoNube) => invocar('lecturaNube.guardar', config, confirmadoNube),
+    sintetizar: (peticion) => invocar('lecturaNube.sintetizar', peticion),
+    cancelar: () => invocar('lecturaNube.cancelar'),
+  },
   ia: {
     modelos: () => invocar('ia.modelos'),
     descargar: (nombre) => invocar('ia.descargar', nombre),

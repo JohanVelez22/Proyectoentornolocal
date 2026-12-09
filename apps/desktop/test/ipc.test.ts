@@ -1139,6 +1139,10 @@ describe('registrarIpc', () => {
         'dictado.guardar',
         'dictado.transcribir',
         'dictado.cancelar',
+        'lecturaNube.estado',
+        'lecturaNube.guardar',
+        'lecturaNube.sintetizar',
+        'lecturaNube.cancelar',
         'mailpit.noLeidos',
         'correo.captadores',
         'correo.elegir',
@@ -5254,5 +5258,89 @@ describe('D38c: «Datos de conexión» no lleva secretos; la clave sale solo por
     }
     expect(f['bloqueEnvBd']).toHaveBeenCalledTimes(1);
     expect(f['bloqueEnvSitio']).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('IPC de la lectura en voz alta con un proveedor', () => {
+  // Clave claramente falsa; nunca debe salir del proceso principal.
+  const CLAVE = 'sk-falso-CENTINELA-lectura-000000000wxyz';
+
+  function montar(error?: Error) {
+    const { ipcMain, canales } = ipcFalso();
+    const { nucleo, crudo } = nucleoFalso();
+    const lecturaNube = {
+      estado: vi.fn(async (hay: (id: string) => boolean) => ({ conClave: hay('ia:openai') })),
+      guardar: vi.fn(async (c: unknown) => c),
+      sintetizar: vi.fn(
+        async (_texto: string, o: { clave(id: string): Promise<string | null> }) => {
+          const k = await o.clave('openai');
+          if (error) throw error;
+          return new Uint8Array([82, 73, 70, 70, k ? 1 : 0]);
+        },
+      ),
+    };
+    (crudo as unknown as Record<string, unknown>)['lecturaNube'] = lecturaNube;
+    const secretos = {
+      leer: vi.fn(async (id: string) => (id === 'ia:openai' ? CLAVE : null)),
+      hay: vi.fn((id: string) => id === 'ia:openai'),
+    };
+    registrarIpc(nucleo, ipcMain, ventanaFalsa().ventana, sistema, () => true, undefined, {
+      secretos: secretos as never,
+    });
+    const llamar = async (ruta: string, ...args: unknown[]) =>
+      (await canales.get(`entorno:${ruta}`)!({}, ...args)) as {
+        ok: boolean;
+        valor?: unknown;
+        error?: { mensaje: string; codigo?: string };
+      };
+    return { llamar, lecturaNube, secretos };
+  }
+
+  it('la clave la lee el proceso principal del almacén y no vuelve a la ventana', async () => {
+    const { llamar, lecturaNube, secretos } = montar();
+    const r = await llamar('lecturaNube.sintetizar', { texto: 'Hola', origen: 'chat' });
+    expect(r.ok).toBe(true);
+    expect(secretos.leer).toHaveBeenCalledWith('ia:openai');
+    expect(lecturaNube.sintetizar).toHaveBeenCalledWith(
+      'Hola',
+      expect.objectContaining({ origen: 'chat' }),
+    );
+    expect(JSON.stringify(r)).not.toContain(CLAVE);
+    expect((await llamar('lecturaNube.estado')).ok).toBe(true);
+  });
+
+  it('un error del proveedor sale sin la clave', async () => {
+    const { llamar } = montar(new ErrorWolf('ia.respuesta_rara', `respuesta rara ${CLAVE}`));
+    const r = await llamar('lecturaNube.sintetizar', { texto: 'Hola', origen: 'zenpas' });
+    expect(r.ok).toBe(false);
+    expect(JSON.stringify(r)).not.toContain(CLAVE);
+  });
+
+  it('el aviso de la nube solo vale con true; argumentos de más o fuera de lista no llegan al núcleo', async () => {
+    const { llamar, lecturaNube } = montar();
+    await llamar('lecturaNube.guardar', { proveedorId: 'openai' }, 'true');
+    expect(lecturaNube.guardar).toHaveBeenLastCalledWith(
+      { proveedorId: 'openai' },
+      { confirmadoNube: false },
+    );
+    await llamar('lecturaNube.guardar', { proveedorId: 'openai', voz: 'nova' }, true);
+    expect(lecturaNube.guardar).toHaveBeenLastCalledWith(
+      { proveedorId: 'openai', voz: 'nova' },
+      { confirmadoNube: true },
+    );
+    const malas: [string, unknown[]][] = [
+      ['lecturaNube.guardar', [{ proveedorId: 'openai', clave: CLAVE }, true]],
+      ['lecturaNube.guardar', [{ modelo: 7 }]],
+      ['lecturaNube.sintetizar', [{ texto: '', origen: 'chat' }]],
+      ['lecturaNube.sintetizar', [{ texto: 'a'.repeat(5000), origen: 'chat' }]],
+      ['lecturaNube.sintetizar', [{ texto: 'hola', origen: 'telegram' }]],
+      ['lecturaNube.sintetizar', [{ texto: 'hola', origen: 'chat', clave: CLAVE }]],
+    ];
+    for (const [ruta, args] of malas) {
+      const r = await llamar(ruta, ...args);
+      expect(r.error?.codigo, `${ruta} ${JSON.stringify(args)}`).toBe('voz.argumento_invalido');
+    }
+    expect(lecturaNube.guardar).toHaveBeenCalledTimes(2);
+    expect(lecturaNube.sintetizar).not.toHaveBeenCalled();
   });
 });

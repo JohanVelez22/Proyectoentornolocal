@@ -20,6 +20,18 @@ export const idVozNeuronal = (valor: string | null | undefined): string | null =
     ? valor.slice(PREFIJO_NEURONAL.length)
     : null;
 
+/**
+ * Valor con que se guarda en Ajustes la voz de un proveedor (IA › Voz › Voz de un proveedor): el
+ * proveedor, el modelo y la voz viven en la configuración del proceso principal, no aquí.
+ */
+export const VOZ_NUBE = 'nube:';
+
+export const esVozNube = (valor: string | null | undefined): boolean => valor === VOZ_NUBE;
+
+/** El nombre de una voz del sistema guardado (ni neuronal ni de proveedor), o null. */
+export const vozDelSistema = (valor: string | null | undefined): string | null =>
+  typeof valor !== 'string' || esVozNeuronal(valor) || esVozNube(valor) ? null : valor;
+
 /** Tope de la primera frase (corta para que arranque enseguida) y de los trozos siguientes. */
 export const MAX_PRIMER_TROZO = 200;
 export const MAX_TROZO = 320;

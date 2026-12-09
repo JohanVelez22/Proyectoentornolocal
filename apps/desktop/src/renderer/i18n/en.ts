@@ -294,6 +294,12 @@ export const en: Textos = {
       'voz.proveedor_sin_audio': 'That provider does not offer audio transcription.',
       'voz.argumento_invalido': 'Invalid value in the voice settings: {campo}.',
       'voz.ocupado': 'A dictation is already being transcribed: wait for it to finish.',
+      'voz.proveedor_sin_voz': 'That provider does not offer voices (text to speech).',
+      'voz.texto_invalido': 'The text to read aloud is not valid.',
+      'voz.lectura_sin_proveedor': 'No provider voice is chosen in AI › Voice.',
+      'voz.lectura_nube_sin_aceptar': 'Accept in AI › Voice that the text leaves your computer.',
+      'voz.lectura_nube_sin_confirmar':
+        'Accept the notice first: the text being read leaves your computer.',
       'telegram.archivo_grande': 'The Telegram file is too large.',
       'telegram.pin_formato': 'The PIN must have 6 to 12 digits.',
       'telegram.pin_incorrecto':
@@ -11995,6 +12001,44 @@ export const en: Textos = {
       sinVoces:
         'Windows has no voices for this language: the default one will be used. You can add voices in Settings › Time & language › Speech.',
       sinSintesis: 'This computer does not offer speech synthesis.',
+      comoTranscribe: 'How it is transcribed',
+      agregarProveedor: 'Add provider',
+      agregarAyudaDictado:
+        'OpenAI and Groq transcribe with Whisper: in “Add provider” choose OpenAI, or “Compatible” with the Groq template.',
+      sinAudioEtiqueta: 'does not transcribe audio',
+      sinAudioNota: 'These do not transcribe audio: {nombres}.',
+      nubeLecturaTitulo: 'Voice from a provider (optional)',
+      nubeLecturaIntro:
+        'By default, answers are read aloud on this computer. If you prefer a voice from OpenAI or another compatible provider, choose it here. The Telegram bot keeps answering with the voices on this computer.',
+      modeloVoz: 'Voice model',
+      modeloVozEjemplo: 'e.g. gpt-4o-mini-tts',
+      vozNube: 'Provider voice',
+      vozNubeEjemplo: 'e.g. alloy',
+      sinVozEtiqueta: 'no voices',
+      sinVozNota: 'These do not offer voices: {nombres}.',
+      sinProveedoresLectura:
+        'No provider offers voices. Add an OpenAI one (or a compatible one that offers /audio/speech).',
+      agregarAyudaLectura:
+        'OpenAI offers voices (gpt-4o-mini-tts, tts-1): in “Add provider” choose OpenAI.',
+      avisoNubeLectura:
+        'With {proveedor}, the text of the answers read aloud leaves your computer and goes to that service.',
+      aceptoNubeLectura: 'I understand the text leaves my computer',
+      costeLectura: 'If the provider charges for voices, each reading is recorded in AI › Usage.',
+      guardarVozNube: 'Save provider voice',
+      quitarVozNube: 'Remove provider voice',
+      vozNubeGuardada: 'Provider voice saved',
+      vozNubeQuitada: 'Provider voice removed: answers are read on this computer.',
+      vocesNube: 'Voice from a provider',
+      listoLectura: 'Ready to read with {quien}.',
+      motivosLectura: {
+        sinConfigurar: 'No provider voice: answers are read on this computer.',
+        sinProveedor: 'The chosen provider no longer exists.',
+        proveedorSinVoz: 'The chosen provider does not offer voices.',
+        sinModelo: 'Enter the provider’s voice model.',
+        sinVoz: 'Enter the provider’s voice.',
+        sinClave: 'The chosen provider has no saved key: add it in AI › Cloud.',
+        nubeSinAceptar: 'Accept that the text leaves your computer for that provider.',
+      },
     },
   },
   panelDiagrama: {

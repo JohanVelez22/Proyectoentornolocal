@@ -3309,6 +3309,51 @@ export function peticionDictado(v: unknown): {
   return { audio, origen, idioma };
 }
 
+/** `lecturaNube.guardar`: claves cerradas y tipos simples (el núcleo valida cada valor). */
+export function configLecturaNubeIpc(v: unknown): Record<string, string | null> {
+  let o: Record<string, unknown>;
+  try {
+    o = objetoPlano<Record<string, unknown>>(v, 'config');
+  } catch {
+    throw argumentoVoz('config');
+  }
+  const salida: Record<string, string | null> = {};
+  for (const [k, x] of Object.entries(o)) {
+    if (!['proveedorId', 'modelo', 'voz'].includes(k)) throw argumentoVoz('config');
+    if (x !== null && (typeof x !== 'string' || x.length > 200)) throw argumentoVoz(k);
+    salida[k] = x;
+  }
+  return salida;
+}
+
+/** Tope del texto de un trozo de lectura (el del proveedor; la ventana manda trozos cortos). */
+const MAX_TEXTO_LECTURA_IPC = 4096;
+
+/** `lecturaNube.sintetizar`: un trozo de texto y quién lo lee (para el historial de uso). */
+export function peticionLecturaNube(v: unknown): {
+  texto: string;
+  origen: 'zenpas' | 'chat' | 'prueba';
+} {
+  let o: Record<string, unknown>;
+  try {
+    o = objetoPlano<Record<string, unknown>>(v, 'peticion');
+  } catch {
+    throw argumentoVoz('peticion');
+  }
+  for (const k of Object.keys(o)) {
+    if (k !== 'texto' && k !== 'origen') throw argumentoVoz('peticion');
+  }
+  const texto = o['texto'];
+  if (typeof texto !== 'string' || texto.trim() === '' || texto.length > MAX_TEXTO_LECTURA_IPC) {
+    throw argumentoVoz('texto');
+  }
+  const origen = o['origen'];
+  if (origen !== 'zenpas' && origen !== 'chat' && origen !== 'prueba') {
+    throw argumentoVoz('origen');
+  }
+  return { texto, origen };
+}
+
 // ---- Chat libre (G3c) ----
 
 const ID_PETICION_CHAT = /^[0-9a-f-]{8,40}$/;

@@ -210,6 +210,8 @@ export * from './chat/documentos';
 export * from './chat/reglaChat';
 export * from './chat/codigo';
 export * from './voz/servicio';
+export * from './voz/lecturaNube';
+export * from './ia/sintesisIa';
 export * from './ia/transcripcionIa';
 export * from './lobo/asistente';
 export * from './lobo/localesIa';

@@ -1054,6 +1054,12 @@ export const PARAMETROS_ERROR = {
   'voz.proveedor_sin_audio': [],
   'voz.argumento_invalido': ['campo'],
   'voz.ocupado': [],
+  // lectura en voz alta con un proveedor (opcional)
+  'voz.proveedor_sin_voz': [],
+  'voz.texto_invalido': [],
+  'voz.lectura_sin_proveedor': [],
+  'voz.lectura_nube_sin_aceptar': [],
+  'voz.lectura_nube_sin_confirmar': [],
   // correo: proveedores SMTP remotos (D22)
   'correo.auth': [],
   'correo.conexion': [],

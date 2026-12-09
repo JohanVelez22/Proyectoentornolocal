@@ -39,6 +39,7 @@ const DISPONIBLE: EstadoDictado = {
   },
   local: { motor: true, modelos: ['base'] },
   proveedores: [],
+  sinAudio: [],
   idiomas: ['app'],
   disponible: true,
   motivo: null,

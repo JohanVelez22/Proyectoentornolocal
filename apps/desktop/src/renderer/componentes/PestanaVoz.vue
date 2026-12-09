@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { MicOutline, VolumeHighOutline } from '@vicons/ionicons5';
+import { Add, MicOutline, VolumeHighOutline } from '@vicons/ionicons5';
 import {
   NAlert,
   NButton,
@@ -21,15 +21,24 @@ import { useAccion } from '../composables/useAccion';
 import { useLectura } from '../composables/useLectura';
 import { idioma, textos } from '../i18n';
 import { useDictado } from '../stores/dictado';
-import { idVozNeuronal, PREFIJO_NEURONAL } from '../utilidades/colaLecturaNeuronal';
+import {
+  esVozNube,
+  idVozNeuronal,
+  PREFIJO_NEURONAL,
+  VOZ_NUBE,
+} from '../utilidades/colaLecturaNeuronal';
 import { vocesDelIdioma } from '../utilidades/lecturaVoz';
 import { nombreIdioma } from '../utilidades/nombresIdioma';
+import { useIa } from '../stores/ia';
 import Desplegable from './Desplegable.vue';
+import DialogoProveedorIa from './DialogoProveedorIa.vue';
+import SeccionLecturaNube from './voz/SeccionLecturaNube.vue';
 
 /**
  * IA › Voz (G4): cómo se dicta (whisper.cpp local, un proveedor con transcripción o nada) y cómo se
- * leen las respuestas en voz alta (voces del sistema). Aquí no se descarga nada: el programa y los
- * modelos locales se instalan, con su huella oficial, en Herramientas › Voz a texto.
+ * leen las respuestas en voz alta (voces naturales o del sistema, o, si se elige, la de un
+ * proveedor). «Agregar proveedor» abre el mismo alta que IA › Nube. Aquí no se descarga nada: el
+ * programa y los modelos locales se instalan, con su huella oficial, en Herramientas › Voz a texto.
  */
 const tm = textos.multimedia;
 const t = tm.ajustes;
@@ -37,6 +46,7 @@ const dictado = useDictado();
 const lectura = useLectura();
 const router = useRouter();
 const message = useMessage();
+const ia = useIa();
 const { ejecutar, ocupado } = useAccion();
 
 type Via = ConfigDictado['via'];
@@ -60,6 +70,7 @@ function copiarDeEstado(): void {
 
 onMounted(async () => {
   void lectura.cargarNeuronales();
+  void ia.cargarProveedores();
   await dictado.cargar(true);
   copiarDeEstado();
 });
@@ -76,11 +87,21 @@ const opcionesModeloLocal = computed(() => [
     value: id,
   })),
 ]);
-const opcionesProveedor = computed(() =>
-  (estado.value?.proveedores ?? []).map((p) => ({
+const opcionesProveedor = computed(() => [
+  ...(estado.value?.proveedores ?? []).map((p) => ({
     label: p.sale ? `${p.nombre} · ${t.nube}` : `${p.nombre} · ${t.enEsteEquipo}`,
     value: p.id,
   })),
+  // Los que no transcriben se ven, pero no se pueden elegir.
+  ...(estado.value?.sinAudio ?? []).map((p) => ({
+    label: `${p.nombre} · ${t.sinAudioEtiqueta}`,
+    value: `sin-audio:${p.id}`,
+    disabled: true,
+  })),
+]);
+const hayConAudio = computed(() => (estado.value?.proveedores.length ?? 0) > 0);
+const nombresSinAudio = computed(() =>
+  (estado.value?.sinAudio ?? []).map((p) => p.nombre).join(', '),
 );
 const opcionesIdioma = computed(() =>
   (estado.value?.idiomas ?? ['app', 'auto']).map((i) => ({
@@ -158,6 +179,34 @@ async function guardar(): Promise<void> {
   message.success(t.guardado);
 }
 
+// ---- «Agregar proveedor»: el mismo alta que IA › Nube (tipos y plantillas, la clave cifrada) ----
+
+const dialogoProveedor = ref(false);
+/** Qué sección pidió el alta: el proveedor nuevo queda elegido en ella si le sirve. */
+const pidioAlta = ref<'dictado' | 'lectura'>('dictado');
+let idsAntes: string[] = [];
+const seccionNube = ref<InstanceType<typeof SeccionLecturaNube> | null>(null);
+async function agregarProveedor(desde: 'dictado' | 'lectura'): Promise<void> {
+  pidioAlta.value = desde;
+  await ia.cargarProveedores();
+  idsAntes = (ia.proveedores ?? []).map((p) => p.id);
+  dialogoProveedor.value = true;
+}
+watch(dialogoProveedor, async (abierto) => {
+  if (abierto) return;
+  const nuevo = (ia.proveedores ?? []).find((p) => !idsAntes.includes(p.id))?.id ?? null;
+  await dictado.cargar(true);
+  if (
+    nuevo &&
+    pidioAlta.value === 'dictado' &&
+    dictado.estado?.proveedores.some((p) => p.id === nuevo)
+  ) {
+    proveedorId.value = nuevo;
+    modelo.value = '';
+  }
+  await seccionNube.value?.recargar(pidioAlta.value === 'lectura' ? nuevo : null);
+});
+
 function abrirVozATexto(): void {
   solicitudes.herramienta = 'vozATexto';
   void router.push({ name: 'herramientas' });
@@ -196,6 +245,15 @@ const etiquetaNeuronal = (v: (typeof neuronales.value)[number]): string =>
 const opcionesVoz = computed(() => {
   const sistema = voces.value.map((v) => ({ label: `${v.name} (${v.lang})`, value: v.name }));
   const lista: (SelectOption | SelectGroupOption)[] = [{ label: t.vozAutomatica, value: '' }];
+  const nube = dictado.lecturaNube;
+  if (nube?.disponible) {
+    lista.push({
+      type: 'group',
+      label: t.vocesNube,
+      key: 'grupo-nube',
+      children: [{ label: `${nube.quien ?? ''} · ${t.nube}`, value: VOZ_NUBE }],
+    } as SelectGroupOption);
+  }
   if (neuronales.value.length > 0) {
     lista.push({
       type: 'group',
@@ -220,7 +278,9 @@ const opcionesVoz = computed(() => {
 const vozElegida = computed({
   get: () => {
     const v = dictado.vozLectura ?? '';
-    // Una voz neuronal que ya no está instalada se ve como «Automática» (al leer se usa la del sistema).
+    // Una voz neuronal que ya no está instalada, o la de un proveedor que ya no se puede usar, se
+    // ve como «Automática» (al leer se usa la del sistema).
+    if (esVozNube(v)) return dictado.lecturaNube?.disponible ? v : '';
     return v.startsWith(PREFIJO_NEURONAL) &&
       !neuronales.value.some((n) => `${PREFIJO_NEURONAL}${n.id}` === v)
       ? ''
@@ -261,7 +321,14 @@ function probar(): void {
       <h3><NIcon :component="MicOutline" /> {{ t.dictadoTitulo }}</h3>
       <p class="tenue">{{ t.dictadoIntro }}</p>
 
-      <NRadioGroup v-model:value="via" size="small" name="via-dictado" class="vias">
+      <span id="voz-como-transcribe" class="etiqueta">{{ t.comoTranscribe }}</span>
+      <NRadioGroup
+        v-model:value="via"
+        size="small"
+        name="via-dictado"
+        class="vias"
+        aria-labelledby="voz-como-transcribe"
+      >
         <NRadioButton value="local" data-testid="voz-via-local">{{ t.viaLocal }}</NRadioButton>
         <NRadioButton value="proveedor" data-testid="voz-via-proveedor">{{
           t.viaProveedor
@@ -291,7 +358,7 @@ function probar(): void {
       <template v-else-if="via === 'proveedor'">
         <p class="tenue">{{ t.proveedorExplica }}</p>
         <NAlert
-          v-if="opcionesProveedor.length === 0"
+          v-if="!hayConAudio"
           type="info"
           :show-icon="false"
           data-testid="voz-sin-proveedores"
@@ -313,6 +380,24 @@ function probar(): void {
               data-testid="voz-modelo"
             />
           </label>
+        </div>
+        <p v-if="nombresSinAudio" class="tenue" data-testid="voz-sin-audio">
+          {{ t.sinAudioNota.replace('{nombres}', nombresSinAudio) }}
+        </p>
+        <div class="agregar">
+          <NButton
+            type="primary"
+            secondary
+            size="small"
+            data-testid="voz-agregar-proveedor"
+            @click="agregarProveedor('dictado')"
+          >
+            <template #icon
+              ><NIcon><Add /></NIcon
+            ></template>
+            {{ t.agregarProveedor }}
+          </NButton>
+          <span class="tenue">{{ t.agregarAyudaDictado }}</span>
         </div>
         <div v-if="pideNube" class="nube" role="note" data-testid="voz-aviso-nube">
           <p>{{ t.avisoNube.replace('{proveedor}', proveedor?.nombre ?? '') }}</p>
@@ -399,7 +484,9 @@ function probar(): void {
         </p>
       </template>
       <p v-else class="tenue">{{ t.sinSintesis }}</p>
+      <SeccionLecturaNube ref="seccionNube" @agregar="agregarProveedor('lectura')" />
     </article>
+    <DialogoProveedorIa v-model:show="dialogoProveedor" :proveedor="null" />
   </section>
 </template>
 
@@ -464,6 +551,12 @@ function probar(): void {
 .etiqueta {
   font-size: var(--wc-texto-xs);
   font-weight: 500;
+}
+.agregar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--wc-esp-2);
 }
 .alerta-texto {
   margin: 0 0 var(--wc-esp-2);
