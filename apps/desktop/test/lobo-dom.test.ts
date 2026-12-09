@@ -95,7 +95,8 @@ describe('Lobo en un DOM real (F10)', () => {
     tecla(el.querySelector('textarea')!, 'Escape');
     await nextTick();
     await nextTick();
-    expect(el.querySelector('[role="dialog"]')).toBeNull();
+    // El panel se va con una transición corta (Q12): se espera a que termine.
+    await vi.waitFor(() => expect(el.querySelector('[role="dialog"]')).toBeNull());
     expect(document.activeElement).toBe(boton(el));
   });
 

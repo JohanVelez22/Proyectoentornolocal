@@ -14,6 +14,7 @@ import type { RutaLobo } from '../../shared/api';
 import { idioma, textos } from '../i18n';
 import { destinoIa } from '../rutas';
 import { useLectura } from '../composables/useLectura';
+import { useMovimiento } from '../composables/useMovimiento';
 import { useChat } from '../stores/chat';
 import { useDictado } from '../stores/dictado';
 import { useLobo, type MensajeLobo } from '../stores/lobo';
@@ -297,6 +298,24 @@ let ignorarClic = false;
 /** Agarrado (crece y brilla más), inclinación hacia donde va y rebote al soltarlo. */
 const agarrado = ref(false);
 const rebote = ref(false);
+/**
+ * ¿Se pueden animar el panel y el gesto del lobo? No si el sistema pide reducir el movimiento y la
+ * persona no forzó «Mostrar animaciones» en Ajustes (Q12). Sin animación, el panel sale y entra al
+ * instante.
+ */
+const animar = useMovimiento();
+/** Pequeño gesto del lobo al abrir el panel (un asentimiento con la cabeza). */
+const gesto = ref(false);
+watch(
+  () => lobo.abierto,
+  (a) => {
+    gesto.value = a && animar.value;
+  },
+);
+function alTerminarAnimacion(): void {
+  rebote.value = false;
+  gesto.value = false;
+}
 /**
  * Péndulo (G1c): al agarrarlo, el bot cuelga del punto de agarre (el `transform-origin` es ese punto)
  * y su giro sigue la inercia del arrastre como un péndulo amortiguado; al soltar se balancea un par
@@ -723,238 +742,251 @@ const html = (s: string): string => renderizarRespuestaLobo(s);
     @focusin="alEntrarUso"
     @focusout="alSalirUso"
   >
-    <section
-      v-if="lobo.abierto"
-      class="panel"
-      role="dialog"
-      aria-modal="false"
-      :aria-label="t.titulo"
-      aria-describedby="lobo-solo-lectura"
-    >
-      <header class="cabeza">
-        <LoboCabeza class="avatar" :tamano="30" />
-        <h2>{{ t.titulo }}</h2>
-        <button
-          type="button"
-          class="nueva"
-          data-testid="lobo-nueva"
-          :disabled="lobo.mensajes.length === 0"
-          :aria-label="t.nuevaConversacion"
-          :title="t.nuevaConversacion"
-          @click="nuevaConversacion"
-        >
-          <NIcon :component="CreateOutline" :size="18" />
-        </button>
-        <button
-          type="button"
-          class="cerrar"
-          :aria-label="t.cerrar"
-          :title="t.cerrar"
-          @click="cerrar"
-        >
-          ×
-        </button>
-      </header>
-      <p id="lobo-solo-lectura" class="nota">{{ t.soloLectura }}</p>
+    <!-- Nace del botón del lobo y vuelve a él; sin animaciones (`css` apagado) aparece y se va al instante. -->
+    <Transition name="lobo-panel" :css="animar">
+      <section
+        v-if="lobo.abierto"
+        class="panel"
+        role="dialog"
+        aria-modal="false"
+        :aria-label="t.titulo"
+        aria-describedby="lobo-solo-lectura"
+      >
+        <header class="cabeza">
+          <LoboCabeza class="avatar" :tamano="30" />
+          <h2>{{ t.titulo }}</h2>
+          <button
+            type="button"
+            class="nueva"
+            data-testid="lobo-nueva"
+            :disabled="lobo.mensajes.length === 0"
+            :aria-label="t.nuevaConversacion"
+            :title="t.nuevaConversacion"
+            @click="nuevaConversacion"
+          >
+            <NIcon :component="CreateOutline" :size="18" />
+          </button>
+          <button
+            type="button"
+            class="cerrar"
+            :aria-label="t.cerrar"
+            :title="t.cerrar"
+            @click="cerrar"
+          >
+            ×
+          </button>
+        </header>
+        <p id="lobo-solo-lectura" class="nota">{{ t.soloLectura }}</p>
 
-      <div ref="lista" class="mensajes" role="log" aria-live="polite" :aria-label="t.conversacion">
-        <p v-if="!lobo.mensajes.length" class="vacio">{{ t.vacio }}</p>
-        <article
-          v-for="m in lobo.mensajes"
-          :key="m.id"
-          class="mensaje"
-          :class="[`rol-${m.rol}`, { rechazo: m.rechazada }]"
+        <div
+          ref="lista"
+          class="mensajes"
+          role="log"
+          aria-live="polite"
+          :aria-label="t.conversacion"
         >
-          <template v-if="m.rol === 'usuario'">
-            <MiniaturasImagen
-              v-if="m.miniaturas?.length"
-              class="miniaturas-mensaje"
-              :imagenes="m.miniaturas.map((vista) => ({ vista }))"
-              :tamano="56"
-              :alternativo="tm.imagenAdjunta"
-              prefijo="lobo-mensaje"
-            />
-            <ChipsDocumento
-              v-if="m.documentos?.length"
-              class="documentos-mensaje"
-              :documentos="m.documentos"
-              compacto
-              prefijo="lobo-mensaje-documentos"
-            />
-            <p class="texto-usuario">{{ m.texto }}</p>
-          </template>
-          <p v-else-if="m.rol === 'error'" class="texto-error" role="alert">{{ m.texto }}</p>
-          <template v-else-if="m.rechazada">
-            <p class="texto-rechazo">{{ t.rechazo }}</p>
-            <p class="meta">{{ t.abrirEnChatAyuda }}</p>
-            <div class="acciones">
+          <p v-if="!lobo.mensajes.length" class="vacio">{{ t.vacio }}</p>
+          <article
+            v-for="m in lobo.mensajes"
+            :key="m.id"
+            class="mensaje"
+            :class="[`rol-${m.rol}`, { rechazo: m.rechazada }]"
+          >
+            <template v-if="m.rol === 'usuario'">
+              <MiniaturasImagen
+                v-if="m.miniaturas?.length"
+                class="miniaturas-mensaje"
+                :imagenes="m.miniaturas.map((vista) => ({ vista }))"
+                :tamano="56"
+                :alternativo="tm.imagenAdjunta"
+                prefijo="lobo-mensaje"
+              />
+              <ChipsDocumento
+                v-if="m.documentos?.length"
+                class="documentos-mensaje"
+                :documentos="m.documentos"
+                compacto
+                prefijo="lobo-mensaje-documentos"
+              />
+              <p class="texto-usuario">{{ m.texto }}</p>
+            </template>
+            <p v-else-if="m.rol === 'error'" class="texto-error" role="alert">{{ m.texto }}</p>
+            <template v-else-if="m.rechazada">
+              <p class="texto-rechazo">{{ t.rechazo }}</p>
+              <p class="meta">{{ t.abrirEnChatAyuda }}</p>
+              <div class="acciones">
+                <button
+                  type="button"
+                  class="ir"
+                  data-testid="lobo-abrir-chat"
+                  @click="abrirEnChat(m.id)"
+                >
+                  {{ t.abrirEnChat }}
+                </button>
+              </div>
+            </template>
+            <template v-else-if="m.fija">
+              <p class="texto-fija" :data-fija="m.fija">{{ t.fijas[m.fija] }}</p>
+              <div class="acciones-voz">
+                <BotonLeer :id="`lobo-${m.id}`" :texto="textoLeer(m)" />
+              </div>
+            </template>
+            <p v-else-if="m.enCurso && m.texto === ''" class="pensando" role="status">
+              {{ t.pensando }}
+            </p>
+            <template v-else>
+              <!-- eslint-disable-next-line vue/no-v-html -- salida de renderizarRespuestaLobo: sin HTML, sin enlaces ni imágenes -->
+              <div
+                class="respuesta"
+                :class="{ escribiendo: m.enCurso }"
+                v-html="html(m.texto)"
+              ></div>
+              <p v-if="m.enmascarado" class="meta">{{ t.enmascarado }}</p>
+              <div v-if="m.rutas?.length" class="acciones">
+                <button v-for="r in m.rutas" :key="r" type="button" class="ir" @click="irA(r)">
+                  {{ t.irA(nombrePantalla(r)) }}
+                </button>
+              </div>
+              <details v-if="m.fuentes?.length" class="fuentes">
+                <summary>{{ t.fuentes }}</summary>
+                <ul>
+                  <li v-for="f in m.fuentes" :key="f.id">{{ f.capitulo }} › {{ f.titulo }}</li>
+                </ul>
+              </details>
+              <div v-if="!m.enCurso" class="pie-mensaje">
+                <p v-if="m.via" class="meta">
+                  {{
+                    m.via.local ? t.viaLocal(m.via.modelo ?? m.via.nombre) : t.viaNube(m.via.nombre)
+                  }}
+                </p>
+                <BotonLeer :id="`lobo-${m.id}`" :texto="textoLeer(m)" />
+              </div>
+            </template>
+          </article>
+        </div>
+
+        <div class="donde">
+          <SelectorModeloIa
+            id-control="lobo-proveedor"
+            :estado="lobo.estado"
+            :model-value="lobo.seleccion"
+            :deshabilitado="lobo.cargando"
+            @update:model-value="lobo.elegirSeleccion($event)"
+            @buscar="lobo.cargarEstado()"
+            @ir-a-local="router.push(destinoIa('local'))"
+          />
+        </div>
+        <div v-if="lobo.saleDelEquipo" class="aviso nube" role="note">
+          <p>{{ t.avisoNube(lobo.proveedorElegido?.nombre ?? '') }}</p>
+          <label class="acepto">
+            <input v-model="lobo.aceptoNube" type="checkbox" />
+            <span>{{ t.aceptoNube }}</span>
+          </label>
+        </div>
+
+        <form
+          class="envio"
+          :class="{ arrastrando }"
+          data-testid="lobo-envio"
+          data-zona-arrastre
+          @submit.prevent="enviar"
+          @dragover="alArrastrar"
+          @dragleave="arrastrando = false"
+          @drop="alSoltarArchivo"
+        >
+          <p v-if="arrastrando" class="soltar" aria-hidden="true">{{ ta.soltar }}</p>
+          <MiniaturasImagen
+            :imagenes="lobo.imagenes"
+            :etiqueta-quitar="tm.quitarImagen"
+            :tamano="48"
+            prefijo="lobo"
+            @quitar="lobo.quitarImagen"
+          />
+          <ChipsDocumento
+            :documentos="
+              lobo.documentos.map((d, i) => ({
+                clave: d.clave,
+                nombre: d.nombre,
+                tipo: d.tipo,
+                bytes: d.bytes,
+                leyendo: d.doc === null,
+                recorte: lobo.recortesDocumentos[i],
+              }))
+            "
+            quitable
+            compacto
+            prefijo="lobo-documentos"
+            @quitar="lobo.quitarDocumento"
+          />
+          <div id="lobo-zona-hablar" class="zona-hablar"></div>
+          <label class="oculto-visual" for="lobo-pregunta">{{ t.pregunta }}</label>
+          <textarea
+            id="lobo-pregunta"
+            ref="entrada"
+            v-model="texto"
+            rows="2"
+            maxlength="800"
+            :placeholder="t.ejemplo"
+            @keydown="alTeclaEntrada"
+            @paste="alPegar"
+          ></textarea>
+          <p v-if="avisoImagen" class="aviso-imagen" role="status" data-testid="lobo-aviso-imagen">
+            {{ avisoImagen }}
+          </p>
+          <div class="botones">
+            <div class="herramientas">
               <button
                 type="button"
-                class="ir"
-                data-testid="lobo-abrir-chat"
-                @click="abrirEnChat(m.id)"
+                class="icono"
+                :disabled="lobo.cargando"
+                :aria-label="textoAdjuntar"
+                :title="textoAdjuntar"
+                data-testid="lobo-adjuntar"
+                @click="pulsarAdjuntar"
               >
-                {{ t.abrirEnChat }}
+                <NIcon :component="AttachOutline" :size="18" />
               </button>
+              <BotonDictado
+                origen="zenpas"
+                :tamano="32"
+                :deshabilitado="lobo.cargando"
+                @texto="alDictar"
+              />
+              <ModoHablar
+                origen="zenpas"
+                compacto
+                destino="#lobo-zona-hablar"
+                :conector="conectorHablar"
+                :deshabilitado="lobo.cargando && !modoHablar.estado.activo"
+              />
+              <input
+                ref="selectorImagen"
+                type="file"
+                class="oculto-visual"
+                :accept="aceptaArchivos"
+                multiple
+                tabindex="-1"
+                aria-hidden="true"
+                data-testid="lobo-archivo"
+                @change="alElegirImagen"
+              />
             </div>
-          </template>
-          <template v-else-if="m.fija">
-            <p class="texto-fija" :data-fija="m.fija">{{ t.fijas[m.fija] }}</p>
-            <div class="acciones-voz">
-              <BotonLeer :id="`lobo-${m.id}`" :texto="textoLeer(m)" />
-            </div>
-          </template>
-          <p v-else-if="m.enCurso && m.texto === ''" class="pensando" role="status">
-            {{ t.pensando }}
-          </p>
-          <template v-else>
-            <!-- eslint-disable-next-line vue/no-v-html -- salida de renderizarRespuestaLobo: sin HTML, sin enlaces ni imágenes -->
-            <div class="respuesta" :class="{ escribiendo: m.enCurso }" v-html="html(m.texto)"></div>
-            <p v-if="m.enmascarado" class="meta">{{ t.enmascarado }}</p>
-            <div v-if="m.rutas?.length" class="acciones">
-              <button v-for="r in m.rutas" :key="r" type="button" class="ir" @click="irA(r)">
-                {{ t.irA(nombrePantalla(r)) }}
-              </button>
-            </div>
-            <details v-if="m.fuentes?.length" class="fuentes">
-              <summary>{{ t.fuentes }}</summary>
-              <ul>
-                <li v-for="f in m.fuentes" :key="f.id">{{ f.capitulo }} › {{ f.titulo }}</li>
-              </ul>
-            </details>
-            <div v-if="!m.enCurso" class="pie-mensaje">
-              <p v-if="m.via" class="meta">
-                {{
-                  m.via.local ? t.viaLocal(m.via.modelo ?? m.via.nombre) : t.viaNube(m.via.nombre)
-                }}
-              </p>
-              <BotonLeer :id="`lobo-${m.id}`" :texto="textoLeer(m)" />
-            </div>
-          </template>
-        </article>
-      </div>
-
-      <div class="donde">
-        <SelectorModeloIa
-          id-control="lobo-proveedor"
-          :estado="lobo.estado"
-          :model-value="lobo.seleccion"
-          :deshabilitado="lobo.cargando"
-          @update:model-value="lobo.elegirSeleccion($event)"
-          @buscar="lobo.cargarEstado()"
-          @ir-a-local="router.push(destinoIa('local'))"
-        />
-      </div>
-      <div v-if="lobo.saleDelEquipo" class="aviso nube" role="note">
-        <p>{{ t.avisoNube(lobo.proveedorElegido?.nombre ?? '') }}</p>
-        <label class="acepto">
-          <input v-model="lobo.aceptoNube" type="checkbox" />
-          <span>{{ t.aceptoNube }}</span>
-        </label>
-      </div>
-
-      <form
-        class="envio"
-        :class="{ arrastrando }"
-        data-testid="lobo-envio"
-        data-zona-arrastre
-        @submit.prevent="enviar"
-        @dragover="alArrastrar"
-        @dragleave="arrastrando = false"
-        @drop="alSoltarArchivo"
-      >
-        <p v-if="arrastrando" class="soltar" aria-hidden="true">{{ ta.soltar }}</p>
-        <MiniaturasImagen
-          :imagenes="lobo.imagenes"
-          :etiqueta-quitar="tm.quitarImagen"
-          :tamano="48"
-          prefijo="lobo"
-          @quitar="lobo.quitarImagen"
-        />
-        <ChipsDocumento
-          :documentos="
-            lobo.documentos.map((d, i) => ({
-              clave: d.clave,
-              nombre: d.nombre,
-              tipo: d.tipo,
-              bytes: d.bytes,
-              leyendo: d.doc === null,
-              recorte: lobo.recortesDocumentos[i],
-            }))
-          "
-          quitable
-          compacto
-          prefijo="lobo-documentos"
-          @quitar="lobo.quitarDocumento"
-        />
-        <div id="lobo-zona-hablar" class="zona-hablar"></div>
-        <label class="oculto-visual" for="lobo-pregunta">{{ t.pregunta }}</label>
-        <textarea
-          id="lobo-pregunta"
-          ref="entrada"
-          v-model="texto"
-          rows="2"
-          maxlength="800"
-          :placeholder="t.ejemplo"
-          @keydown="alTeclaEntrada"
-          @paste="alPegar"
-        ></textarea>
-        <p v-if="avisoImagen" class="aviso-imagen" role="status" data-testid="lobo-aviso-imagen">
-          {{ avisoImagen }}
-        </p>
-        <div class="botones">
-          <div class="herramientas">
-            <button
-              type="button"
-              class="icono"
-              :disabled="lobo.cargando"
-              :aria-label="textoAdjuntar"
-              :title="textoAdjuntar"
-              data-testid="lobo-adjuntar"
-              @click="pulsarAdjuntar"
-            >
-              <NIcon :component="AttachOutline" :size="18" />
+            <button v-if="lobo.cargando" type="button" class="secundario" @click="lobo.cancelar()">
+              {{ t.cancelar }}
             </button>
-            <BotonDictado
-              origen="zenpas"
-              :tamano="32"
-              :deshabilitado="lobo.cargando"
-              @texto="alDictar"
-            />
-            <ModoHablar
-              origen="zenpas"
-              compacto
-              destino="#lobo-zona-hablar"
-              :conector="conectorHablar"
-              :deshabilitado="lobo.cargando && !modoHablar.estado.activo"
-            />
-            <input
-              ref="selectorImagen"
-              type="file"
-              class="oculto-visual"
-              :accept="aceptaArchivos"
-              multiple
-              tabindex="-1"
-              aria-hidden="true"
-              data-testid="lobo-archivo"
-              @change="alElegirImagen"
-            />
+            <button v-else type="submit" class="primario" :disabled="!puedePreguntar">
+              {{ t.preguntar }}
+            </button>
           </div>
-          <button v-if="lobo.cargando" type="button" class="secundario" @click="lobo.cancelar()">
-            {{ t.cancelar }}
-          </button>
-          <button v-else type="submit" class="primario" :disabled="!puedePreguntar">
-            {{ t.preguntar }}
-          </button>
-        </div>
-      </form>
-    </section>
+        </form>
+      </section>
+    </Transition>
 
     <button
       ref="boton"
       type="button"
       class="lobito"
-      :class="{ pensando: lobo.cargando, agarrado, rebote }"
+      :class="{ pensando: lobo.cargando, agarrado, rebote, gesto }"
       :aria-label="lobo.abierto ? t.cerrar : t.abrir"
       :aria-expanded="lobo.abierto"
       :title="`${t.abrir} (${t.ayudaMover})`"
@@ -964,7 +996,7 @@ const html = (s: string): string => renderizarRespuestaLobo(s);
       @pointerup="alSoltar"
       @pointercancel="alSoltar"
       @click="alHacerClic"
-      @animationend="rebote = false"
+      @animationend="alTerminarAnimacion"
       @keydown="alTeclaBoton"
     >
       <span
@@ -1075,6 +1107,11 @@ const html = (s: string): string => renderizarRespuestaLobo(s);
   position: absolute;
   bottom: 64px;
   right: 0;
+  /* El centro del botón (56 px, a 8 px del panel) es el punto desde el que crece y al que vuelve. */
+  --origen-x: calc(100% - 28px);
+  --origen-y: calc(100% + 36px);
+  --subida: 8px;
+  transform-origin: var(--origen-x) var(--origen-y);
   width: min(380px, calc(100vw - 32px));
   max-height: min(560px, calc(100vh - 96px));
   display: flex;
@@ -1092,10 +1129,53 @@ const html = (s: string): string => renderizarRespuestaLobo(s);
 .panel-abajo .panel {
   bottom: auto;
   top: 64px;
+  --origen-y: -36px;
+  --subida: -8px;
 }
 .panel-izquierda .panel {
   right: auto;
   left: 0;
+  --origen-x: 28px;
+}
+/*
+ * Abrir y cerrar el panel (Q12): crece desde el botón con un poco de subida; al abrir frena al
+ * llegar (ease-out, 220 ms) y al cerrar acelera al irse (ease-in, 180 ms). Solo se aplica con
+ * animaciones activas (`<Transition :css>`), así que no depende de la media query del sistema:
+ * «Mostrar animaciones» en Ajustes la puede forzar.
+ */
+.lobo-panel-enter-active {
+  transition:
+    opacity 220ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.lobo-panel-leave-active {
+  transition:
+    opacity 180ms cubic-bezier(0.4, 0, 1, 1),
+    transform 180ms cubic-bezier(0.4, 0, 1, 1);
+  pointer-events: none;
+}
+.lobo-panel-enter-from,
+.lobo-panel-leave-to {
+  opacity: 0;
+  transform: translateY(var(--subida)) scale(0.92);
+}
+/* El lobo asiente al abrirse el panel. */
+.lobito.gesto {
+  animation: lobo-gesto 320ms ease-out 1;
+}
+@keyframes lobo-gesto {
+  0% {
+    transform: rotate(0) scale(1);
+  }
+  35% {
+    transform: rotate(-9deg) scale(1.1);
+  }
+  70% {
+    transform: rotate(4deg) scale(1.03);
+  }
+  100% {
+    transform: rotate(0) scale(1);
+  }
 }
 .cabeza {
   display: flex;

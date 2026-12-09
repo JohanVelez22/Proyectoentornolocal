@@ -77,6 +77,7 @@ import { detenerEntorno, iniciarEntorno } from '../stores/entorno';
 import { resumenPastilla } from '../utilidades/pastilla';
 import { herramientaDeAviso } from '../utilidades/destinoAviso';
 import { propsTeclado, type PropsEntradaMenu } from '../utilidades/menuTeclado';
+import { precargarVista } from '../utilidades/precargaVistas';
 import { useAvisos } from '../stores/avisos';
 import { useTelegram } from '../stores/telegram';
 import { useMetricas, INTERVALO_PUERTOS_MS } from '../stores/metricas';
@@ -220,7 +221,14 @@ function abrirPastilla(): void {
  */
 function propsEntrada(o: MenuOption): PropsEntradaMenu {
   const clave = typeof o.key === 'string' ? o.key : '';
-  return clave in ICONOS ? propsTeclado(textos.nav[clave as SeccionNav]) : {};
+  if (!(clave in ICONOS)) return {};
+  // Al pasar el ratón o enfocar la entrada se adelanta la carga de su pantalla (Q12).
+  const precargar = (): void => precargarVista(router, clave);
+  return {
+    ...propsTeclado(textos.nav[clave as SeccionNav]),
+    onMouseenter: precargar,
+    onFocus: precargar,
+  } as unknown as PropsEntradaMenu;
 }
 
 function navegar(clave: string): void {
@@ -932,11 +940,17 @@ onBeforeUnmount(() => {
   padding: var(--wc-esp-1) var(--wc-esp-6) calc(var(--wc-esp-8) + var(--wc-hueco-lobo));
   max-width: var(--wc-ancho-vista);
 }
-.vista-enter-active,
-.vista-leave-active {
+.vista-enter-active {
   transition:
     opacity var(--transicion) ease,
     transform var(--transicion) ease;
+}
+/*
+ * La vista que sale se quita al instante: con `out-in` la nueva no entra hasta que la anterior
+ * termina de salir, y un fundido de salida sumaba 150 ms a cada cambio de pantalla (Q12).
+ */
+.vista-leave-active {
+  transition: none;
 }
 .vista-enter-from {
   opacity: 0;
@@ -946,8 +960,7 @@ onBeforeUnmount(() => {
   opacity: 0;
 }
 @media (prefers-reduced-motion: reduce) {
-  .vista-enter-active,
-  .vista-leave-active {
+  .vista-enter-active {
     transition: none;
   }
 }
