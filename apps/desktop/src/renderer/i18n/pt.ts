@@ -12008,6 +12008,8 @@ export const pt: Textos = {
     seguir: 'Continuar',
     parar: 'Parar',
     bloqueCodigo: 'Bloco de código',
+    /** Lo que se dice con la voz de un proveedor en lugar de una ruta o una clave. */
+    marcadoresLectura: { ruta: 'um caminho', clave: 'uma chave' },
     ajustes: {
       titulo: 'Voz',
       intro: 'Dite suas perguntas ao Zen-Pas e ao Chat e ouça as respostas. O áudio nunca é salvo.',
@@ -12083,7 +12085,7 @@ export const pt: Textos = {
       agregarAyudaLectura:
         'A OpenAI oferece vozes (gpt-4o-mini-tts, tts-1): em “Adicionar provedor” escolha OpenAI.',
       avisoNubeLectura:
-        'Com {proveedor}, o texto das respostas lidas em voz alta sai do seu computador para esse serviço.',
+        'Com {proveedor}, o texto das respostas lidas em voz alta sai do seu computador para esse serviço: as do Zen-Pas e do Chat, mesmo quando um modelo local as escreve, incluindo o que tirarem dos documentos anexados. Caminhos e o que parecer uma chave não são enviados.',
       aceptoNubeLectura: 'Entendo que o texto sai do meu computador',
       costeLectura: 'Se o provedor cobrar pelas vozes, cada leitura fica registrada em IA › Uso.',
       guardarVozNube: 'Salvar a voz do provedor',

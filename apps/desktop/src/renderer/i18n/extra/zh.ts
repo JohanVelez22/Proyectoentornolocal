@@ -5877,6 +5877,8 @@ export const zhExtra: TextosParciales = {
     seguir: '继续',
     parar: '停止',
     bloqueCodigo: '代码块',
+    /** Lo que se dice con la voz de un proveedor en lugar de una ruta o una clave. */
+    marcadoresLectura: { ruta: '一个路径', clave: '一个密钥' },
     ajustes: {
       titulo: '语音',
       intro: '用语音向 Zen-Pas 和聊天提问，并收听回答。音频从不保存。',
@@ -5946,7 +5948,8 @@ export const zhExtra: TextosParciales = {
         '没有提供语音的提供商。请添加一个 OpenAI 类型的提供商（或支持 /audio/speech 的兼容提供商）。',
       agregarAyudaLectura:
         'OpenAI 提供语音（gpt-4o-mini-tts、tts-1）：在“添加提供商”中选择 OpenAI。',
-      avisoNubeLectura: '使用 {proveedor} 时，朗读的回答文本会离开您的电脑，发送到该服务。',
+      avisoNubeLectura:
+        '使用 {proveedor} 时，朗读的回答文本会离开您的电脑，发送到该服务：包括 Zen-Pas 和聊天的回答，即使由本地模型生成，也包括取自附加文档的内容。路径和看起来像密钥的内容不会发送。',
       aceptoNubeLectura: '我了解文本会离开我的电脑',
       costeLectura: '如果提供商对语音收费，每次朗读都会记录在 AI › 用量中。',
       guardarVozNube: '保存提供商的语音',

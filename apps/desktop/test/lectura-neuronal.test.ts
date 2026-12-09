@@ -427,6 +427,28 @@ describe('useLectura con voz neuronal', () => {
     expect(hablados.join(' ')).toContain('Segunda frase.');
   });
 
+  it('con la voz de un proveedor manda los marcadores hablados (rutas y claves) del idioma', async () => {
+    sintetizarNube.mockImplementation(async () => ({ wav: new Uint8Array([1]) }));
+    const { useLectura } = await import('../src/renderer/composables/useLectura');
+    const l = useLectura();
+    const marcadores = { ruta: 'una ruta', clave: 'una clave' };
+    l.leer('chat-1', 'Hola.', { ...opciones(VOZ_NUBE), marcadores });
+    await vi.waitFor(() => expect(l.estado.leyendo).toBeNull());
+    expect(sintetizarNube.mock.calls[0]![0]).toEqual({
+      texto: 'Hola.',
+      origen: 'chat',
+      marcadores,
+    });
+  });
+
+  it('una respuesta que pudo salir de documentos sin confirmar se lee con la voz local', async () => {
+    const { useLectura } = await import('../src/renderer/composables/useLectura');
+    const l = useLectura();
+    expect(l.leer('chat-1', 'Del documento.', { ...opciones(VOZ_NUBE), sinNube: true })).toBe(true);
+    expect(sintetizarNube).not.toHaveBeenCalled();
+    expect(hablados).toEqual(['Del documento.']);
+  });
+
   it('parar corta la lectura con la voz del proveedor y cancela su petición', async () => {
     sintetizarNube.mockImplementation(() => new Promise(() => undefined));
     const { useLectura } = await import('../src/renderer/composables/useLectura');

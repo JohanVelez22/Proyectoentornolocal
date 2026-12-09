@@ -6465,6 +6465,8 @@ export const ukExtra: TextosParciales = {
     seguir: 'Продовжити',
     parar: 'Стоп',
     bloqueCodigo: 'Блок коду',
+    /** Lo que se dice con la voz de un proveedor en lugar de una ruta o una clave. */
+    marcadoresLectura: { ruta: 'шлях', clave: 'ключ' },
     ajustes: {
       titulo: 'Голос',
       intro:
@@ -6539,7 +6541,7 @@ export const ukExtra: TextosParciales = {
       agregarAyudaLectura:
         'OpenAI пропонує голоси (gpt-4o-mini-tts, tts-1): у «Додати провайдера» виберіть OpenAI.',
       avisoNubeLectura:
-        'З {proveedor} текст відповідей, що читаються вголос, залишає ваш комп’ютер і надходить до цього сервісу.',
+        'З {proveedor} текст відповідей, що читаються вголос, залишає ваш комп’ютер і надходить до цього сервісу: відповіді Zen-Pas і чату, навіть коли їх пише локальна модель, зокрема текст із вкладених документів. Шляхи й усе, що схоже на ключ, не надсилаються.',
       aceptoNubeLectura: 'Я розумію, що текст залишає мій комп’ютер',
       costeLectura:
         'Якщо провайдер бере плату за голоси, кожне читання записується в ШІ › Використання.',

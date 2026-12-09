@@ -5343,4 +5343,149 @@ describe('IPC de la lectura en voz alta con un proveedor', () => {
     expect(lecturaNube.guardar).toHaveBeenCalledTimes(2);
     expect(lecturaNube.sintetizar).not.toHaveBeenCalled();
   });
+
+  it('los marcadores hablados llegan al núcleo; uno que parece una ruta no se acepta', async () => {
+    const { llamar, lecturaNube } = montar();
+    const marcadores = { ruta: 'una ruta', clave: 'una clave' };
+    expect(
+      (await llamar('lecturaNube.sintetizar', { texto: 'Hola', origen: 'chat', marcadores })).ok,
+    ).toBe(true);
+    expect(lecturaNube.sintetizar).toHaveBeenCalledWith(
+      'Hola',
+      expect.objectContaining({ marcadores }),
+    );
+    for (const malo of [
+      { ruta: 'C:\\x', clave: 'una clave' },
+      { ruta: 'una ruta', clave: 'x'.repeat(41) },
+      { ruta: 'una ruta', clave: 'una clave', otra: 'x' },
+      'una ruta',
+    ]) {
+      const r = await llamar('lecturaNube.sintetizar', {
+        texto: 'Hola',
+        origen: 'chat',
+        marcadores: malo,
+      });
+      expect(r.error?.codigo, JSON.stringify(malo)).toBe('voz.argumento_invalido');
+    }
+    expect(lecturaNube.sintetizar).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('IPC de la voz: cada ventana cancela solo lo suyo y al cerrarse se corta todo', () => {
+  function emisor() {
+    let destruido: (() => void) | null = null;
+    return {
+      ev: {
+        sender: { once: (_e: string, fn: () => void) => void (destruido = fn) },
+      },
+      destruir: () => destruido?.(),
+    };
+  }
+
+  function montar() {
+    const { ipcMain, canales } = ipcFalso();
+    const { nucleo, crudo } = nucleoFalso();
+    const senales: AbortSignal[] = [];
+    const esperarAborto = (s: AbortSignal | undefined) =>
+      new Promise((_r, rechazar) => {
+        senales.push(s!);
+        s!.addEventListener('abort', () => rechazar(new ErrorWolf('ia.cancelado', 'cancelado')));
+      });
+    const lecturaNube = {
+      estado: vi.fn(),
+      guardar: vi.fn(),
+      sintetizar: vi.fn(async (_t: string, o: { senal?: AbortSignal }) => esperarAborto(o.senal)),
+    };
+    const dictado = {
+      estado: vi.fn(),
+      guardar: vi.fn(),
+      transcribir: vi.fn(async (_a: unknown, o: { senal?: AbortSignal }) => esperarAborto(o.senal)),
+    };
+    (crudo as unknown as Record<string, unknown>)['lecturaNube'] = lecturaNube;
+    (crudo as unknown as Record<string, unknown>)['dictado'] = dictado;
+    const baja = registrarIpc(nucleo, ipcMain, ventanaFalsa().ventana, sistema);
+    const llamar = (ev: unknown, ruta: string, ...args: unknown[]) =>
+      canales.get(`entorno:${ruta}`)!(ev, ...args) as Promise<{ ok: boolean }>;
+    const leer = (ev: unknown) =>
+      llamar(ev, 'lecturaNube.sintetizar', { texto: 'Hola', origen: 'chat' });
+    const dictar = (ev: unknown) =>
+      llamar(ev, 'dictado.transcribir', {
+        audio: new Uint8Array(wavMinimo()),
+        origen: 'chat',
+        idioma: 'es',
+      });
+    return { llamar, leer, dictar, senales, baja };
+  }
+
+  /** WAV de 16 bits mono, lo justo para pasar la validación del canal. */
+  function wavMinimo(): Uint8Array {
+    const datos = 3200;
+    const b = Buffer.alloc(44 + datos);
+    b.write('RIFF', 0, 'latin1');
+    b.writeUInt32LE(36 + datos, 4);
+    b.write('WAVE', 8, 'latin1');
+    b.write('fmt ', 12, 'latin1');
+    b.writeUInt32LE(16, 16);
+    b.writeUInt16LE(1, 20);
+    b.writeUInt16LE(1, 22);
+    b.writeUInt32LE(16000, 24);
+    b.writeUInt32LE(32000, 28);
+    b.writeUInt16LE(2, 32);
+    b.writeUInt16LE(16, 34);
+    b.write('data', 36, 'latin1');
+    b.writeUInt32LE(datos, 40);
+    return new Uint8Array(b);
+  }
+
+  it('«cancelar» de otra ventana no corta la lectura de esta; una nueva de la misma, sí', async () => {
+    const { llamar, leer, senales } = montar();
+    const a = emisor();
+    const b = emisor();
+    const lecturaA = leer(a.ev);
+    await vi.waitFor(() => expect(senales).toHaveLength(1));
+    await llamar(b.ev, 'lecturaNube.cancelar');
+    expect(senales[0]!.aborted).toBe(false);
+    const lecturaB = leer(b.ev);
+    await vi.waitFor(() => expect(senales).toHaveLength(2));
+    expect(senales[0]!.aborted).toBe(false);
+    const lecturaA2 = leer(a.ev);
+    await vi.waitFor(() => expect(senales).toHaveLength(3));
+    expect(senales[0]!.aborted).toBe(true);
+    expect(senales[1]!.aborted).toBe(false);
+    expect((await lecturaA).ok).toBe(false);
+    await llamar(a.ev, 'lecturaNube.cancelar');
+    expect(senales[2]!.aborted).toBe(true);
+    expect(senales[1]!.aborted).toBe(false);
+    await llamar(b.ev, 'lecturaNube.cancelar');
+    await Promise.all([lecturaB, lecturaA2]);
+  });
+
+  it('al destruirse la ventana se cortan su lectura y su dictado', async () => {
+    const { leer, dictar, senales } = montar();
+    const a = emisor();
+    const otra = emisor();
+    const l = leer(a.ev);
+    const d = dictar(a.ev);
+    const lo = leer(otra.ev);
+    await vi.waitFor(() => expect(senales).toHaveLength(3));
+    a.destruir();
+    expect(senales[0]!.aborted).toBe(true);
+    expect(senales[1]!.aborted).toBe(true);
+    expect(senales[2]!.aborted).toBe(false);
+    await Promise.all([l, d]);
+    otra.destruir();
+    await lo;
+  });
+
+  it('al cerrar el IPC se cortan la lectura en la nube y el dictado en curso', async () => {
+    const { leer, dictar, senales, baja } = montar();
+    const a = emisor();
+    const l = leer(a.ev);
+    const d = dictar(a.ev);
+    await vi.waitFor(() => expect(senales).toHaveLength(2));
+    baja();
+    expect(senales.every((s) => s.aborted)).toBe(true);
+    expect((await l).ok).toBe(false);
+    expect((await d).ok).toBe(false);
+  });
 });

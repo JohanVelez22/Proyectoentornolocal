@@ -6561,6 +6561,8 @@ export const nlExtra: TextosParciales = {
     seguir: 'Hervatten',
     parar: 'Stoppen',
     bloqueCodigo: 'Codeblok',
+    /** Lo que se dice con la voz de un proveedor en lugar de una ruta o una clave. */
+    marcadoresLectura: { ruta: 'een pad', clave: 'een sleutel' },
     ajustes: {
       titulo: 'Spraak',
       intro:
@@ -6638,7 +6640,7 @@ export const nlExtra: TextosParciales = {
       agregarAyudaLectura:
         'OpenAI biedt stemmen (gpt-4o-mini-tts, tts-1): kies bij „Aanbieder toevoegen” OpenAI.',
       avisoNubeLectura:
-        'Met {proveedor} verlaat de tekst van de voorgelezen antwoorden uw computer en gaat naar die dienst.',
+        'Met {proveedor} verlaat de tekst van de voorgelezen antwoorden uw computer en gaat naar die dienst: antwoorden van Zen-Pas en de Chat, ook als een lokaal model ze schrijft, inclusief tekst uit bijgevoegde documenten. Paden en alles wat op een sleutel lijkt, worden niet verzonden.',
       aceptoNubeLectura: 'Ik begrijp dat de tekst mijn computer verlaat',
       costeLectura:
         'Als de aanbieder kosten rekent voor stemmen, wordt elke voorlezing vastgelegd in AI › Gebruik.',

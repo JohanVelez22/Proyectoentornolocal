@@ -6369,6 +6369,8 @@ export const trExtra: TextosParciales = {
     seguir: 'Sürdür',
     parar: 'Durdur',
     bloqueCodigo: 'Kod bloğu',
+    /** Lo que se dice con la voz de un proveedor en lugar de una ruta o una clave. */
+    marcadoresLectura: { ruta: 'bir yol', clave: 'bir anahtar' },
     ajustes: {
       titulo: 'Ses',
       intro:
@@ -6444,7 +6446,7 @@ export const trExtra: TextosParciales = {
       agregarAyudaLectura:
         'OpenAI ses sunar (gpt-4o-mini-tts, tts-1): “Sağlayıcı ekle”de OpenAI’yi seçin.',
       avisoNubeLectura:
-        '{proveedor} ile sesli okunan yanıtların metni bilgisayarınızdan çıkar ve bu hizmete gider.',
+        '{proveedor} ile sesli okunan yanıtların metni bilgisayarınızdan çıkar ve bu hizmete gider: Zen-Pas ve Sohbet yanıtları, yerel bir model yazsa bile, ekli belgelerden alınan metin dahil. Yollar ve anahtara benzeyen her şey gönderilmez.',
       aceptoNubeLectura: 'Metnin bilgisayarımdan çıktığını anlıyorum',
       costeLectura: 'Sağlayıcı sesler için ücret alıyorsa her okuma YZ › Kullanım’a kaydedilir.',
       guardarVozNube: 'Sağlayıcının sesini kaydet',

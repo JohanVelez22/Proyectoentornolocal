@@ -17,8 +17,10 @@ const props = withDefaults(
     texto: string;
     /** Con el texto junto al icono (en el Chat) o solo el icono (en Zen-Pas). */
     conTexto?: boolean;
+    /** Pudo salir de documentos sin confirmar hacia la nube: nunca con la voz de un proveedor. */
+    sinNube?: boolean;
   }>(),
-  { conTexto: false },
+  { conTexto: false, sinNube: false },
 );
 
 const tm = textos.multimedia;
@@ -31,6 +33,8 @@ function leer(): void {
     idioma: idioma.value,
     voz: dictado.vozLectura,
     etiquetaCodigo: tm.bloqueCodigo,
+    marcadores: tm.marcadoresLectura,
+    sinNube: props.sinNube,
   });
 }
 // Si el mensaje desaparece (otra conversación, panel cerrado) no se sigue leyendo.

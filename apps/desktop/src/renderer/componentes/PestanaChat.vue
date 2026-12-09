@@ -40,6 +40,10 @@ import DialogoNubeChat from './chat/DialogoNubeChat.vue';
 import DialogoSecretosChat from './chat/DialogoSecretosChat.vue';
 import ListaConversaciones from './chat/ListaConversaciones.vue';
 import MensajeChat from './chat/MensajeChat.vue';
+import {
+  conversacionConDocumentos,
+  respuestaChatConDocumentos,
+} from '../utilidades/lecturaNubeDocumentos';
 import SelectorModeloIa from './SelectorModeloIa.vue';
 
 /**
@@ -141,6 +145,8 @@ watch(
       idioma: idioma.value,
       voz: dictado.vozLectura,
       etiquetaCodigo: textos.multimedia.bloqueCodigo,
+      marcadores: textos.multimedia.marcadoresLectura,
+      sinNube: respuestaChatConDocumentos(mensajes.value, m.id),
     });
   },
 );
@@ -462,6 +468,7 @@ const donde = computed(() => chat.uso.usando);
               :documentos="m.documentos"
               :reintentable="m.id === ultimoAsistente && !chat.enCurso"
               :id-lectura="`chat-${m.id}`"
+              :sin-nube-lectura="respuestaChatConDocumentos(mensajes, m.id)"
               @reintentar="chat.reintentar()"
             />
           </template>
@@ -582,6 +589,7 @@ const donde = computed(() => chat.uso.usando);
             compacto
             destino="#chat-zona-hablar"
             :conector="conectorHablar"
+            :sin-nube="() => conversacionConDocumentos(mensajes, chat.documentos.length)"
             :deshabilitado="chat.enCurso && !modoHablar.estado.activo"
           />
           <textarea

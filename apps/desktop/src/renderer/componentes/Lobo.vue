@@ -43,6 +43,10 @@ import ModoHablar, { type ConectorHablar } from './voz/ModoHablar.vue';
 import { useModoHablar } from '../composables/useModoHablar';
 import type { RespuestaHablar } from '../utilidades/conversacionVoz';
 import BotonLeer from './BotonLeer.vue';
+import {
+  conversacionConDocumentos,
+  respuestaLoboSinNube,
+} from '../utilidades/lecturaNubeDocumentos';
 import ChipsDocumento from './chat/ChipsDocumento.vue';
 import DialogoDocumentosNube from './chat/DialogoDocumentosNube.vue';
 
@@ -518,6 +522,8 @@ watch(
       idioma: idioma.value,
       voz: dictado.vozLectura,
       etiquetaCodigo: tm.bloqueCodigo,
+      marcadores: tm.marcadoresLectura,
+      sinNube: respuestaLoboSinNube(lobo.mensajes, ultimo.id),
     });
   },
 );
@@ -828,7 +834,11 @@ const html = (s: string): string => renderizarRespuestaLobo(s);
             <template v-else-if="m.fija">
               <p class="texto-fija" :data-fija="m.fija">{{ t.fijas[m.fija] }}</p>
               <div class="acciones-voz">
-                <BotonLeer :id="`lobo-${m.id}`" :texto="textoLeer(m)" />
+                <BotonLeer
+                  :id="`lobo-${m.id}`"
+                  :texto="textoLeer(m)"
+                  :sin-nube="respuestaLoboSinNube(lobo.mensajes, m.id)"
+                />
               </div>
             </template>
             <p v-else-if="m.enCurso && m.texto === ''" class="pensando" role="status">
@@ -859,7 +869,11 @@ const html = (s: string): string => renderizarRespuestaLobo(s);
                     m.via.local ? t.viaLocal(m.via.modelo ?? m.via.nombre) : t.viaNube(m.via.nombre)
                   }}
                 </p>
-                <BotonLeer :id="`lobo-${m.id}`" :texto="textoLeer(m)" />
+                <BotonLeer
+                  :id="`lobo-${m.id}`"
+                  :texto="textoLeer(m)"
+                  :sin-nube="respuestaLoboSinNube(lobo.mensajes, m.id)"
+                />
               </div>
             </template>
           </article>
@@ -957,6 +971,7 @@ const html = (s: string): string => renderizarRespuestaLobo(s);
                 compacto
                 destino="#lobo-zona-hablar"
                 :conector="conectorHablar"
+                :sin-nube="() => conversacionConDocumentos(lobo.mensajes, lobo.documentos.length)"
                 :deshabilitado="lobo.cargando && !modoHablar.estado.activo"
               />
               <input

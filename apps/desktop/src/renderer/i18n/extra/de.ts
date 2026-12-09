@@ -6645,6 +6645,8 @@ export const deExtra: TextosParciales = {
     seguir: 'Fortsetzen',
     parar: 'Stopp',
     bloqueCodigo: 'Codeblock',
+    /** Lo que se dice con la voz de un proveedor en lugar de una ruta o una clave. */
+    marcadoresLectura: { ruta: 'ein Pfad', clave: 'ein Schlüssel' },
     ajustes: {
       titulo: 'Stimme',
       intro:
@@ -6722,7 +6724,7 @@ export const deExtra: TextosParciales = {
       agregarAyudaLectura:
         'OpenAI bietet Stimmen (gpt-4o-mini-tts, tts-1): Wählen Sie unter „Anbieter hinzufügen“ OpenAI.',
       avisoNubeLectura:
-        'Mit {proveedor} verlässt der Text der vorgelesenen Antworten Ihren Computer und geht an diesen Dienst.',
+        'Mit {proveedor} verlässt der Text der vorgelesenen Antworten Ihren Computer und geht an diesen Dienst: Antworten von Zen-Pas und aus dem Chat, auch wenn ein lokales Modell sie schreibt, einschließlich Text aus angehängten Dokumenten. Pfade und alles, was wie ein Schlüssel aussieht, werden nicht gesendet.',
       aceptoNubeLectura: 'Ich verstehe, dass der Text meinen Computer verlässt',
       costeLectura:
         'Wenn der Anbieter Stimmen berechnet, wird jedes Vorlesen unter KI › Nutzung vermerkt.',

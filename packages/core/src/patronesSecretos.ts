@@ -49,11 +49,26 @@ export const PATRONES_SECRETOS: readonly (readonly [RegExp, string])[] = [
   ],
 ];
 
-/** Aplica todos los patrones de `PATRONES_SECRETOS`. */
-export function enmascararSecretos(texto: string): string {
+/**
+ * Aplica todos los patrones de `PATRONES_SECRETOS`. Con `marcador`, cada secreto (incluido su
+ * prefijo, como `sk-`) pasa a ser ese texto en lugar de `***` (para leerlo en voz alta).
+ */
+export function enmascararSecretos(texto: string, marcador?: string): string {
   let t = texto;
-  for (const [patron, reemplazo] of PATRONES_SECRETOS) t = t.replace(patron, reemplazo);
+  for (const [patron, reemplazo] of PATRONES_SECRETOS) {
+    t = t.replace(
+      patron,
+      marcador === undefined ? reemplazo : reemplazoHablado(reemplazo, marcador),
+    );
+  }
   return t;
+}
+
+/** `$1***` → `$1<marcador>`; `sk-***` → `<marcador>`; el resto entero → `<marcador>`. */
+function reemplazoHablado(reemplazo: string, marcador: string): string {
+  const literal = marcador.replaceAll('$', '$$$$');
+  const grupos = (reemplazo.match(/\$\d/g) ?? []).join('');
+  return grupos === '' ? literal : `${grupos} ${literal}`;
 }
 
 /**

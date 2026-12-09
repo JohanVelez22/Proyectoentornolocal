@@ -3330,9 +3330,33 @@ export function configLecturaNubeIpc(v: unknown): Record<string, string | null> 
 const MAX_TEXTO_LECTURA_IPC = 4096;
 
 /** `lecturaNube.sintetizar`: un trozo de texto y quién lo lee (para el historial de uso). */
+/** Lo que se dice en lugar de una ruta o una clave: palabras, sin barras, dos puntos ni cifras. */
+const MARCADOR_LECTURA_IPC = /^[\p{L}\p{M}][\p{L}\p{M} '’-]{0,39}$/u;
+
+function marcadoresLectura(v: unknown): { ruta: string; clave: string } {
+  let o: Record<string, unknown>;
+  try {
+    o = objetoPlano<Record<string, unknown>>(v, 'marcadores');
+  } catch {
+    throw argumentoVoz('marcadores');
+  }
+  for (const k of Object.keys(o)) {
+    if (k !== 'ruta' && k !== 'clave') throw argumentoVoz('marcadores');
+  }
+  const { ruta, clave } = o;
+  if (typeof ruta !== 'string' || !MARCADOR_LECTURA_IPC.test(ruta)) {
+    throw argumentoVoz('marcadores');
+  }
+  if (typeof clave !== 'string' || !MARCADOR_LECTURA_IPC.test(clave)) {
+    throw argumentoVoz('marcadores');
+  }
+  return { ruta, clave };
+}
+
 export function peticionLecturaNube(v: unknown): {
   texto: string;
   origen: 'zenpas' | 'chat' | 'prueba';
+  marcadores?: { ruta: string; clave: string };
 } {
   let o: Record<string, unknown>;
   try {
@@ -3341,8 +3365,9 @@ export function peticionLecturaNube(v: unknown): {
     throw argumentoVoz('peticion');
   }
   for (const k of Object.keys(o)) {
-    if (k !== 'texto' && k !== 'origen') throw argumentoVoz('peticion');
+    if (k !== 'texto' && k !== 'origen' && k !== 'marcadores') throw argumentoVoz('peticion');
   }
+  const marcadores = o['marcadores'] === undefined ? undefined : marcadoresLectura(o['marcadores']);
   const texto = o['texto'];
   if (typeof texto !== 'string' || texto.trim() === '' || texto.length > MAX_TEXTO_LECTURA_IPC) {
     throw argumentoVoz('texto');
@@ -3351,7 +3376,7 @@ export function peticionLecturaNube(v: unknown): {
   if (origen !== 'zenpas' && origen !== 'chat' && origen !== 'prueba') {
     throw argumentoVoz('origen');
   }
-  return { texto, origen };
+  return { texto, origen, ...(marcadores ? { marcadores } : {}) };
 }
 
 // ---- Chat libre (G3c) ----

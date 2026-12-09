@@ -6144,6 +6144,8 @@ export const hiExtra: TextosParciales = {
     seguir: 'जारी रखें',
     parar: 'बंद करें',
     bloqueCodigo: 'कोड ब्लॉक',
+    /** Lo que se dice con la voz de un proveedor en lugar de una ruta o una clave. */
+    marcadoresLectura: { ruta: 'एक पथ', clave: 'एक कुंजी' },
     ajustes: {
       titulo: 'आवाज़',
       intro: 'Zen-Pas और चैट से बोलकर प्रश्न पूछें और उत्तर सुनें। ऑडियो कभी सहेजा नहीं जाता।',
@@ -6215,7 +6217,7 @@ export const hiExtra: TextosParciales = {
         'कोई भी प्रदाता आवाज़ें नहीं देता। OpenAI प्रकार का प्रदाता जोड़ें (या /audio/speech देने वाला कोई संगत प्रदाता)।',
       agregarAyudaLectura: 'OpenAI आवाज़ें देता है (gpt-4o-mini-tts, tts-1): “प्रदाता जोड़ें” में OpenAI चुनें।',
       avisoNubeLectura:
-        '{proveedor} के साथ, ज़ोर से पढ़े जाने वाले जवाबों का टेक्स्ट आपके कंप्यूटर से उस सेवा को जाता है।',
+        '{proveedor} के साथ, ज़ोर से पढ़े जाने वाले जवाबों का टेक्स्ट आपके कंप्यूटर से उस सेवा को जाता है: Zen-Pas और चैट के जवाब, तब भी जब उन्हें कोई लोकल मॉडल लिखे, संलग्न दस्तावेज़ों से लिया गया टेक्स्ट भी। पाथ और कुंजी जैसी दिखने वाली कोई चीज़ नहीं भेजी जाती।',
       aceptoNubeLectura: 'मैं समझता हूँ कि टेक्स्ट मेरे कंप्यूटर से बाहर जाता है',
       costeLectura: 'अगर प्रदाता आवाज़ों का शुल्क लेता है, तो हर पढ़ाई AI › उपयोग में दर्ज होती है।',
       guardarVozNube: 'प्रदाता की आवाज़ सहेजें',

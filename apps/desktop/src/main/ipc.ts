@@ -846,6 +846,8 @@ type Contexto = ApiSistema & {
   chat: () => ServicioChat;
   /** Mensajes del Chat en curso, por id, para poder detenerlos. */
   peticionesChat: Map<string, AbortController>;
+  /** Dictado y lecturas en la nube en curso, por ventana. */
+  voz: VozEnCurso;
 };
 
 /** Opciones de ejecución de receta: ids acotados y receta validada (archivos de diálogos). */
@@ -1251,10 +1253,87 @@ const MAX_PETICIONES_LOBO = 2;
 const MAX_PETICIONES_CHAT = 3;
 /** Ids que el Chat usa para sus modelos locales: no tienen clave guardada. */
 const IDS_LOCALES_CHAT = new Set(['ollama-local', 'lmstudio-local']);
-/** El dictado que se está transcribiendo (uno a la vez), para poder cancelarlo. */
-let dictadoEnCurso: AbortController | null = null;
-/** La lectura en la nube en curso: una nueva (otra lectura) cancela la anterior. */
-let lecturaNubeEnCurso: AbortController | null = null;
+/**
+ * La voz en curso, por webContents: el dictado que se transcribe (uno a la vez en toda la app) y
+ * la lectura en la nube de cada ventana (una nueva de la misma ventana corta su anterior). Cada
+ * ventana cancela solo lo suyo; al destruirse, o al cerrar el IPC, se corta lo que quedara.
+ */
+export class VozEnCurso {
+  private readonly lecturas = new Map<object, AbortController>();
+  private dictado: { ctl: AbortController; clave: object } | null = null;
+  private readonly vigilados = new WeakSet<object>();
+  /** Emisor por defecto (pruebas, o un evento sin `sender`). */
+  private readonly anonimo = {};
+
+  private clave(emisor: unknown): object {
+    return typeof emisor === 'object' && emisor !== null ? emisor : this.anonimo;
+  }
+
+  private vigilar(emisor: unknown, clave: object): void {
+    if (this.vigilados.has(clave)) return;
+    const once = (emisor as EmisorLike | null)?.once;
+    if (typeof once !== 'function') return;
+    this.vigilados.add(clave);
+    once.call(emisor, 'destroyed', () => this.soltarEmisor(clave));
+  }
+
+  empezarLectura(emisor: unknown): AbortController {
+    const clave = this.clave(emisor);
+    this.lecturas.get(clave)?.abort();
+    const ctl = new AbortController();
+    this.lecturas.set(clave, ctl);
+    this.vigilar(emisor, clave);
+    return ctl;
+  }
+
+  terminarLectura(emisor: unknown, ctl: AbortController): void {
+    const clave = this.clave(emisor);
+    if (this.lecturas.get(clave) === ctl) this.lecturas.delete(clave);
+  }
+
+  cancelarLectura(emisor: unknown): void {
+    this.lecturas.get(this.clave(emisor))?.abort();
+  }
+
+  empezarDictado(emisor: unknown): AbortController {
+    if (this.dictado) {
+      throw new ErrorWolf(
+        'voz.ocupado',
+        'Ya hay un dictado transcribiéndose: espere a que termine.',
+      );
+    }
+    const clave = this.clave(emisor);
+    const ctl = new AbortController();
+    this.dictado = { ctl, clave };
+    this.vigilar(emisor, clave);
+    return ctl;
+  }
+
+  terminarDictado(ctl: AbortController): void {
+    if (this.dictado?.ctl === ctl) this.dictado = null;
+  }
+
+  cancelarDictado(emisor: unknown): void {
+    if (this.dictado?.clave === this.clave(emisor)) this.dictado.ctl.abort();
+  }
+
+  private soltarEmisor(clave: object): void {
+    this.lecturas.get(clave)?.abort();
+    this.lecturas.delete(clave);
+    if (this.dictado?.clave === clave) this.dictado.ctl.abort();
+  }
+
+  soltarTodo(): void {
+    for (const c of this.lecturas.values()) c.abort();
+    this.lecturas.clear();
+    this.dictado?.ctl.abort();
+  }
+
+  /** Lecturas en curso (para pruebas). */
+  cuantasLecturas(): number {
+    return this.lecturas.size;
+  }
+}
 
 /** Quita de un error cualquiera de las claves usadas en la petición (el núcleo ya no las repite). */
 function errorSinClaves(e: unknown, claves: readonly string[]): unknown {
@@ -2276,14 +2355,7 @@ const TABLA: Record<RutaIpc, Manejador> = {
     n.dictado.guardar(configVozIpc(config), { confirmadoNube: confirmadoNube === true }),
   'dictado.transcribir': async (n, s, peticion) => {
     const p = peticionDictado(peticion);
-    if (dictadoEnCurso) {
-      throw new ErrorWolf(
-        'voz.ocupado',
-        'Ya hay un dictado transcribiéndose: espere a que termine.',
-      );
-    }
-    const ctl = new AbortController();
-    dictadoEnCurso = ctl;
+    const ctl = s.voz.empezarDictado(s.emisor);
     const usadas: string[] = [];
     try {
       const r = await n.dictado.transcribir(p.audio, {
@@ -2305,11 +2377,11 @@ const TABLA: Record<RutaIpc, Manejador> = {
     } catch (e) {
       throw errorSinClaves(e, usadas);
     } finally {
-      if (dictadoEnCurso === ctl) dictadoEnCurso = null;
+      s.voz.terminarDictado(ctl);
     }
   },
-  'dictado.cancelar': () => {
-    dictadoEnCurso?.abort();
+  'dictado.cancelar': (_n, s) => {
+    s.voz.cancelarDictado(s.emisor);
   },
   // ---- Lectura en voz alta con un proveedor (opcional): el texto pasa por aquí hacia el núcleo ----
   'lecturaNube.estado': (n, s) => n.lecturaNube.estado((id) => s.secretos.hay(`ia:${id}`)),
@@ -2319,14 +2391,13 @@ const TABLA: Record<RutaIpc, Manejador> = {
     }),
   'lecturaNube.sintetizar': async (n, s, peticion) => {
     const p = peticionLecturaNube(peticion);
-    lecturaNubeEnCurso?.abort();
-    const ctl = new AbortController();
-    lecturaNubeEnCurso = ctl;
+    const ctl = s.voz.empezarLectura(s.emisor);
     const usadas: string[] = [];
     try {
       const wav = await n.lecturaNube.sintetizar(p.texto, {
         origen: p.origen,
         senal: ctl.signal,
+        ...(p.marcadores ? { marcadores: p.marcadores } : {}),
         clave: async (id) => {
           const k = await claveIaGuardada(s, id);
           if (k) usadas.push(k);
@@ -2337,11 +2408,11 @@ const TABLA: Record<RutaIpc, Manejador> = {
     } catch (e) {
       throw errorSinClaves(e, usadas);
     } finally {
-      if (lecturaNubeEnCurso === ctl) lecturaNubeEnCurso = null;
+      s.voz.terminarLectura(s.emisor, ctl);
     }
   },
-  'lecturaNube.cancelar': () => {
-    lecturaNubeEnCurso?.abort();
+  'lecturaNube.cancelar': (_n, s) => {
+    s.voz.cancelarLectura(s.emisor);
   },
   'chat.cancelar': (_n, s, id) => {
     s.peticionesChat.get(idPeticionChat(id))?.abort();
@@ -4620,6 +4691,7 @@ export function registrarIpc(
   const instalaciones = new Map<string, AbortController>();
   let chat: ServicioChat | null = null;
   const peticionesChat = new Map<string, AbortController>();
+  const voz = new VozEnCurso();
   const contexto: Omit<Contexto, 'emisor'> = {
     ...sistema,
     elegidas,
@@ -4666,6 +4738,7 @@ export function registrarIpc(
     instalaciones,
     chat: () => (chat ??= nucleo.crearChat()),
     peticionesChat,
+    voz,
   };
   for (const [ruta, fn] of Object.entries(TABLA) as [RutaIpc, Manejador][]) {
     ipcMain.handle(`${PREFIJO_CANAL}${ruta}`, async (e, ...args) => {
@@ -4697,6 +4770,7 @@ export function registrarIpc(
     instalaciones.clear();
     for (const c of peticionesChat.values()) c.abort();
     peticionesChat.clear();
+    voz.soltarTodo();
     seguimientos.dejarTodo();
     contenedores.dejarTodo();
     void servidorEjemplo.detener();

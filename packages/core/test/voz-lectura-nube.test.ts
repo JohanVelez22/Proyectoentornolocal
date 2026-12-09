@@ -328,3 +328,93 @@ describe('servicio de lectura en la nube', () => {
     ).rejects.toMatchObject({ codigo: 'ia.modelo_invalido' });
   });
 });
+
+describe('lo que se lee con un proveedor no lleva rutas ni claves (revisión de seguridad)', () => {
+  function servicioNube(respuesta: () => Response = audioOk) {
+    const caja: { lecturaNube: ConfigLecturaNube } = {
+      lecturaNube: ConfigLecturaNubeSchema.parse({}),
+    };
+    const red = fetchFalso(respuesta);
+    const s = new ServicioLecturaNube({
+      leerConfig: async () => caja,
+      modificarConfig: async (fn) => fn(caja),
+      proveedores: async () => [OPENAI],
+      fetch: red.fetchImpl,
+    });
+    return { s, red };
+  }
+  const enviado = (red: ReturnType<typeof fetchFalso>, i = 0): string =>
+    String((JSON.parse(String(red.recibidos[i]!.init.body)) as { input: string }).input);
+
+  it('cambia las rutas y los secretos por el marcador hablado del idioma', async () => {
+    const { s, red } = servicioNube();
+    await s.guardar({ proveedorId: 'openai' }, { confirmadoNube: true });
+    await s.sintetizar(
+      'Abra C:\\Users\\juana\\proyectos\\tienda\\.env y /home/juana/web/app.php; use sk-proj-abcdef0123456789XYZ y ghp_abcdefABCDEF0123456789.',
+      {
+        origen: 'zenpas',
+        clave: async () => CLAVE,
+        marcadores: { ruta: 'una ruta', clave: 'una clave' },
+      },
+    );
+    const t = enviado(red);
+    expect(t).not.toMatch(/juana|Users|home|\.env|app\.php/);
+    expect(t).not.toMatch(/abcdef0123456789|ABCDEF0123456789|\*\*\*/);
+    expect(t).toContain('una ruta');
+    expect(t).toContain('una clave');
+  });
+
+  it('sin marcadores usa uno neutro (nunca «[ruta]», que se leería en voz alta)', async () => {
+    const { s, red } = servicioNube();
+    await s.guardar({ proveedorId: 'openai' }, { confirmadoNube: true });
+    await s.sintetizar('Está en "C:\\Mis datos\\secreto.txt" ahora.', {
+      origen: 'chat',
+      clave: async () => CLAVE,
+    });
+    const t = enviado(red);
+    expect(t).not.toContain('secreto');
+    expect(t).not.toContain('[ruta]');
+    expect(t).toContain('ahora.');
+  });
+
+  it('la clave del propio proveedor nunca se lee en voz alta, aunque no tenga un prefijo conocido', async () => {
+    const rara = 'zq9-CENTINELA-propia-0123456789abcdef';
+    const { s, red } = servicioNube();
+    await s.guardar({ proveedorId: 'openai' }, { confirmadoNube: true });
+    await s.sintetizar(`Su clave es ${rara}.`, {
+      origen: 'chat',
+      clave: async () => rara,
+      marcadores: { ruta: 'una ruta', clave: 'una clave' },
+    });
+    const t = enviado(red);
+    expect(t).not.toContain(rara);
+    expect(t).toContain('una clave');
+  });
+
+  it('un error del proveedor se lee como mucho hasta 64 KiB (no hasta 16 MiB)', async () => {
+    let servidos = 0;
+    const trozo = new Uint8Array(16 * 1024).fill(0x61);
+    const grande = (): Response =>
+      new Response(
+        new ReadableStream<Uint8Array>({
+          pull(ctl) {
+            if (servidos >= 4 * 1024 * 1024) return ctl.close();
+            servidos += trozo.byteLength;
+            ctl.enqueue(trozo);
+          },
+        }),
+        { status: 500 },
+      );
+    const e = await sintetizarConProveedor({
+      proveedor: OPENAI,
+      clave: CLAVE,
+      modelo: 'tts-1',
+      voz: 'alloy',
+      texto: 'hola',
+      local: false,
+      fetchImpl: fetchFalso(grande).fetchImpl,
+    }).catch((x: unknown) => x);
+    expect(e).toBeInstanceOf(Error);
+    expect(servidos).toBeLessThanOrEqual(64 * 1024 + 4 * trozo.byteLength);
+  });
+});
