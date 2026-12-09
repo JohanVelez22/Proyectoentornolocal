@@ -6,6 +6,7 @@ import { editoresUk } from '../editores/uk';
 import { piezasTerminalUk } from '../piezasTerminal/uk';
 import { instalacionesUk } from '../instalaciones/uk';
 import { topologiaUk } from '../topologia/uk';
+import { q10Uk } from '../q10/uk';
 import { q11Uk } from '../q11/uk';
 import { q5bUk } from '../q5b/uk';
 import { telegramPantallaUk } from '../telegramPantalla/uk';
@@ -6908,6 +6909,7 @@ export const ukExtra: TextosParciales = {
   },
   topologia: topologiaUk,
   q5b: q5bUk,
+  q10: q10Uk,
   q11: q11Uk,
   telegramPantalla: telegramPantallaUk,
   github: githubUk.ui,

@@ -49,7 +49,7 @@ function alPulsar(e: MouseEvent): void {
     <BotonExportarGuia guia="tuneles" :componer="componerExportacion" />
     <template v-for="(p, i) in partes" :key="`${idioma}-${i}`">
       <!-- eslint-disable-next-line vue/no-v-html -- salida de renderizarMarkdown (sanitizada) -->
-      <div v-if="p.tipo === 'texto'" class="md" v-html="p.html"></div>
+      <div v-if="p.tipo === 'texto'" class="md wc-articulo" v-html="p.html"></div>
       <VideoGuia v-else-if="p.tipo === 'video'" :nombre="p.texto" />
       <div v-else class="bloque">
         <pre><code>{{ p.texto }}</code></pre>
@@ -77,42 +77,6 @@ function alPulsar(e: MouseEvent): void {
   font-size: 14px;
   line-height: 1.55;
   word-break: break-word;
-}
-.md :deep(h1) {
-  font-size: 20px;
-}
-.md :deep(h2) {
-  font-size: 17px;
-  margin-top: 1.4em;
-}
-.md :deep(h3) {
-  font-size: 15px;
-}
-.md :deep(code) {
-  font-family: var(--fuente-mono);
-  font-size: 12.5px;
-  background: rgba(128, 128, 128, 0.12);
-  border-radius: 4px;
-  padding: 1px 4px;
-}
-.md :deep(blockquote) {
-  margin: 8px 0;
-  padding-left: 12px;
-  border-left: 3px solid rgba(128, 128, 128, 0.35);
-}
-.md :deep(a) {
-  color: var(--texto-enlace);
-}
-.md :deep(table) {
-  display: block;
-  overflow-x: auto;
-  border-collapse: collapse;
-}
-.md :deep(th),
-.md :deep(td) {
-  border: 1px solid rgba(128, 128, 128, 0.3);
-  padding: 4px 8px;
-  text-align: left;
 }
 .md :deep(hr) {
   border: 0;

@@ -371,8 +371,8 @@ function copiaDe(v: VistaTemaWsl | VistaDeshacerWsl): string {
             </template>
             <div class="herr-fila">
               <NButton
-                type="error"
                 v-if="temaEnUso"
+                type="error"
                 secondary
                 :loading="ocupado('wsl-vista')"
                 data-testid="wsl-quitar"

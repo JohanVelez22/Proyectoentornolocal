@@ -30,8 +30,8 @@ const accion = computed(() => accionSoloWsl(props.distros));
         {{ t.instalarEnWsl(accion.distro) }}
       </NButton>
       <NButton
-        type="success"
         v-else
+        type="success"
         size="small"
         :data-testid="`piezas-solo-wsl-primero-${pieza}`"
         @click="emit('instalarWsl')"

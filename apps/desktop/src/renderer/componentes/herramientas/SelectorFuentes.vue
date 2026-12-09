@@ -160,8 +160,8 @@ function pedirQuitar(id: string, nombre: string, verificada = true): void {
         </div>
         <div class="acciones">
           <NButton
-            type="error"
             v-if="f.instalada === 'usuario'"
+            type="error"
             size="small"
             secondary
             :disabled="hayOcupada"

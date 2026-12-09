@@ -9,6 +9,7 @@ import { useCronometroSegun } from '../../composables/useCronometro';
 import { useCopiar } from '../../composables/useHerramienta';
 import { textos } from '../../i18n';
 import RegistroPasos from './RegistroPasos.vue';
+import Callout from '../Callout.vue';
 import ProgresoInstalacion from '../ProgresoInstalacion.vue';
 import { comandoInstalarWsl } from '../../utilidades/comandosEdicion';
 
@@ -466,14 +467,17 @@ async function abrir(nombre: string): Promise<void> {
         data-testid="wsl-progreso-ps"
       />
       <p class="herr-tenue">{{ t.caracteristicasAyuda }}</p>
-      <div class="wsl-primera wc-tarjeta-tema wc-tarjeta-tema--fija" data-testid="wsl-primera">
+      <div
+        class="wsl-primera wc-articulo wc-tarjeta-tema wc-tarjeta-tema--fija"
+        data-testid="wsl-primera"
+      >
         <strong>{{ tw.guiaTitulo }}</strong>
         <ol>
           <li>{{ tw.guiaPaso1 }}</li>
           <li>{{ tw.guiaPaso2 }}</li>
           <li>{{ tw.guiaPaso3 }}</li>
         </ol>
-        <p class="herr-tenue">{{ tw.guiaUac }}</p>
+        <Callout nivel="aviso">{{ tw.guiaUac }}</Callout>
         <p class="herr-tenue">{{ tw.guiaAlternativa }} <code>wsl --install</code></p>
       </div>
       <p

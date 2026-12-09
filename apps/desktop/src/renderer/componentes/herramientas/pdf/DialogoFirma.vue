@@ -278,8 +278,8 @@ async function borrarGuardada(f: FirmaGuardada): Promise<void> {
           @click="color = c"
         ></button>
         <NButton
-          type="error"
           v-if="modo === 'dibujar'"
+          type="error"
           size="small"
           secondary
           :disabled="!hayTrazos"

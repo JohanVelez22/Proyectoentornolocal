@@ -6,6 +6,7 @@ import { editoresJa } from '../editores/ja';
 import { piezasTerminalJa } from '../piezasTerminal/ja';
 import { instalacionesJa } from '../instalaciones/ja';
 import { topologiaJa } from '../topologia/ja';
+import { q10Ja } from '../q10/ja';
 import { q11Ja } from '../q11/ja';
 import { q5bJa } from '../q5b/ja';
 import { telegramPantallaJa } from '../telegramPantalla/ja';
@@ -6863,6 +6864,7 @@ export const jaExtra: TextosParciales = {
   },
   topologia: topologiaJa,
   q5b: q5bJa,
+  q10: q10Ja,
   q11: q11Ja,
   telegramPantalla: telegramPantallaJa,
   github: githubJa.ui,

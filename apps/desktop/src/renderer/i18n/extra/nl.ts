@@ -6,6 +6,7 @@ import { editoresNl } from '../editores/nl';
 import { piezasTerminalNl } from '../piezasTerminal/nl';
 import { instalacionesNl } from '../instalaciones/nl';
 import { topologiaNl } from '../topologia/nl';
+import { q10Nl } from '../q10/nl';
 import { q11Nl } from '../q11/nl';
 import { q5bNl } from '../q5b/nl';
 import { telegramPantallaNl } from '../telegramPantalla/nl';
@@ -7003,6 +7004,7 @@ export const nlExtra: TextosParciales = {
   },
   topologia: topologiaNl,
   q5b: q5bNl,
+  q10: q10Nl,
   q11: q11Nl,
   telegramPantalla: telegramPantallaNl,
   github: githubNl.ui,

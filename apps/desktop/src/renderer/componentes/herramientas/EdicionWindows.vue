@@ -92,7 +92,7 @@ async function cambiar(): Promise<void> {
 </script>
 
 <template>
-  <div class="herr edw">
+  <div class="herr edw wc-articulo">
     <p class="herr-tenue">{{ t.intro }}</p>
 
     <div class="herr-fila">
