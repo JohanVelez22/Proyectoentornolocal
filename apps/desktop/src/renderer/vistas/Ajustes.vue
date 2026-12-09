@@ -24,7 +24,8 @@ import {
   type SelectOption,
 } from 'naive-ui';
 import Desplegable from '../componentes/Desplegable.vue';
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { useRoute } from 'vue-router';
 import {
   PUERTO_ADMINER,
   type Config,
@@ -126,6 +127,12 @@ onMounted(() => {
     });
     medidor.observe(raiz.value);
   }
+  observar();
+  montarDiferidas();
+});
+/** (Re)empieza a vigilar qué tarjeta está a la vista; se repite cuando llegan las diferidas. */
+function observar(): void {
+  dejarDeObservar();
   dejarDeObservar = observarSecciones(
     SECCIONES_AJUSTES,
     (id) => {
@@ -138,18 +145,59 @@ onMounted(() => {
     undefined,
     () => (modo.value === 'pestanas' ? lineaConPestanas(altoPestanas.value) : LINEA_SECCION_PX),
   );
-});
+}
+
+/**
+ * Q8 (pendiente de Q12): en frío, Ajustes montaba sus catorce tarjetas de una vez (tarea larga de
+ * ~340 ms). Ahora solo la primera (Apariencia, la única que se ve al abrir) se monta con la
+ * pantalla; las demás llegan de una en una en los ratos libres, debajo, sin que se note. Donde no
+ * hay `requestIdleCallback` (pruebas) o si se llega con `?foco=`, se montan todas al momento. Ir a
+ * una sección del índice que aún no llegó las monta antes de desplazarse.
+ */
+const BLOQUES_DIFERIDOS = 13;
+const route = useRoute();
+const hayReposo = typeof window.requestIdleCallback === 'function';
+const montadas = ref(hayReposo && !route.query['foco'] ? 0 : BLOQUES_DIFERIDOS);
+let cancelarReposo: number | null = null;
+function montarDiferidas(): void {
+  if (montadas.value >= BLOQUES_DIFERIDOS) return;
+  cancelarReposo = window.requestIdleCallback(
+    () => {
+      cancelarReposo = null;
+      montadas.value++;
+      if (montadas.value < BLOQUES_DIFERIDOS) montarDiferidas();
+      else void nextTick(observar);
+    },
+    { timeout: 400 },
+  );
+}
+watch(
+  () => route.query['foco'],
+  (foco) => {
+    if (foco) void montarTodas();
+  },
+);
+async function montarTodas(): Promise<void> {
+  if (montadas.value >= BLOQUES_DIFERIDOS) return;
+  if (cancelarReposo !== null) window.cancelIdleCallback(cancelarReposo);
+  cancelarReposo = null;
+  montadas.value = BLOQUES_DIFERIDOS;
+  await nextTick();
+  observar();
+}
 onBeforeUnmount(() => {
   medidor?.disconnect();
   medidorBarra?.disconnect();
   dejarDeObservar();
+  if (cancelarReposo !== null) window.cancelIdleCallback(cancelarReposo);
 });
 /**
  * Pulsar una entrada del índice lleva a su tarjeta y la resalta un momento, como los «Ir a…»
  * (ronda usuario): una tarjeta que cabe en la pantalla queda centrada; una más alta, arriba.
  */
 let quitarResaltado: (() => void) | null = null;
-function irASeccion(id: SeccionAjustes): void {
+async function irASeccion(id: SeccionAjustes): Promise<void> {
+  await montarTodas();
   fijadaHasta = Date.now() + 1800;
   const reducido = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
   const seccion = document.getElementById(idDeSeccion(id));
@@ -487,9 +535,9 @@ async function aplicarPath(activar: boolean): Promise<void> {
 
       <SeccionApariencia />
 
-      <SeccionAvisos />
+      <SeccionAvisos v-if="montadas >= 1" />
 
-      <section id="ajustes-general" class="seccion-ajustes">
+      <section v-if="montadas >= 2" id="ajustes-general" class="seccion-ajustes">
         <NCard size="small" class="tarjeta">
           <template #header
             ><TituloSeccion :icono="FolderOpenOutline" :texto="t.general"
@@ -529,9 +577,9 @@ async function aplicarPath(activar: boolean): Promise<void> {
         </NCard>
       </section>
 
-      <SeccionArranque />
+      <SeccionArranque v-if="montadas >= 3" />
 
-      <section id="ajustes-servicios" class="seccion-ajustes">
+      <section v-if="montadas >= 4" id="ajustes-servicios" class="seccion-ajustes">
         <NCard size="small" class="tarjeta">
           <template #header><TituloSeccion :icono="ServerOutline" :texto="t.servicios" /></template>
           <NForm label-placement="top" :show-feedback="false" :disabled="!config">
@@ -571,7 +619,7 @@ async function aplicarPath(activar: boolean): Promise<void> {
         </NCard>
       </section>
 
-      <section id="ajustes-https" class="seccion-ajustes" data-foco="https">
+      <section v-if="montadas >= 5" id="ajustes-https" class="seccion-ajustes" data-foco="https">
         <NCard size="small" class="tarjeta">
           <template #header
             ><TituloSeccion :icono="LockClosedOutline" :texto="th.titulo"
@@ -658,7 +706,7 @@ async function aplicarPath(activar: boolean): Promise<void> {
         </NCard>
       </section>
 
-      <section id="ajustes-herramientas" class="seccion-ajustes">
+      <section v-if="montadas >= 6" id="ajustes-herramientas" class="seccion-ajustes">
         <NCard size="small" class="tarjeta">
           <template #header><TituloSeccion :icono="TerminalOutline" :texto="tt.titulo" /></template>
           <NForm label-placement="top" :show-feedback="false">
@@ -763,18 +811,26 @@ async function aplicarPath(activar: boolean): Promise<void> {
         </NCard>
       </section>
 
-      <SeccionCli />
-      <SeccionCaptura />
+      <SeccionCli v-if="montadas >= 7" />
+      <SeccionCaptura v-if="montadas >= 8" />
 
-      <SeccionMcp />
+      <SeccionMcp v-if="montadas >= 9" />
 
-      <SeccionPerfiles />
+      <SeccionPerfiles v-if="montadas >= 10" />
 
-      <SeccionCopias />
+      <SeccionCopias v-if="montadas >= 11" />
 
-      <SeccionActualizaciones />
+      <SeccionActualizaciones v-if="montadas >= 12" />
 
-      <SeccionAcercaDe />
+      <SeccionAcercaDe v-if="montadas >= 13" />
+      <!-- Mientras llegan las tarjetas diferidas, un esqueleto debajo (no se ve al abrir). -->
+      <NSkeleton
+        v-if="montadas < BLOQUES_DIFERIDOS"
+        class="esqueleto-diferidas"
+        :height="240"
+        :sharp="false"
+        aria-hidden="true"
+      />
     </div>
   </div>
 </template>
