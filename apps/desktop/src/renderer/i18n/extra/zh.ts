@@ -5885,8 +5885,7 @@ export const zhExtra: TextosParciales = {
       viaLocal: '在本机',
       viaProveedor: '通过提供商',
       viaNinguna: '关闭',
-      localExplica:
-        'whisper.cpp 在本机转写：音频不会离开本机。Telegram 语音消息（Opus）需要提供商。',
+      localExplica: 'whisper.cpp 在本机转写：音频不会离开本机。',
       faltaMotor: '缺少转写程序（whisper.cpp）。可在 工具 › 语音转文字 中安装，附带官方校验值。',
       faltaModelo: '缺少转写模型。请在 工具 › 语音转文字 中安装。',
       abrirVozATexto: '打开 语音转文字',

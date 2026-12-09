@@ -11955,8 +11955,7 @@ export const en: Textos = {
       viaLocal: 'On this computer',
       viaProveedor: 'With a provider',
       viaNinguna: 'Off',
-      localExplica:
-        'whisper.cpp transcribes on your computer: the audio never leaves it. Telegram voice notes (Opus) need a provider.',
+      localExplica: 'whisper.cpp transcribes on your computer: the audio never leaves it.',
       faltaMotor:
         'The transcription program (whisper.cpp) is missing. It is installed, with its official checksum, in Tools › Speech to text.',
       faltaModelo: 'A transcription model is missing. Install one in Tools › Speech to text.',

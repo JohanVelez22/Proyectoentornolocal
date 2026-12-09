@@ -6281,8 +6281,7 @@ export const koExtra: TextosParciales = {
       viaLocal: '이 컴퓨터에서',
       viaProveedor: '공급자 사용',
       viaNinguna: '끔',
-      localExplica:
-        'whisper.cpp가 이 컴퓨터에서 변환합니다. 오디오는 밖으로 나가지 않습니다. Telegram 음성 메시지(Opus)에는 공급자가 필요합니다.',
+      localExplica: 'whisper.cpp가 이 컴퓨터에서 변환합니다. 오디오는 밖으로 나가지 않습니다.',
       faltaMotor:
         '변환 프로그램(whisper.cpp)이 없습니다. 공식 해시와 함께 도구 › 음성 텍스트 변환에서 설치합니다.',
       faltaModelo: '변환 모델이 없습니다. 도구 › 음성 텍스트 변환에서 설치하십시오.',

@@ -6655,8 +6655,7 @@ export const deExtra: TextosParciales = {
       viaLocal: 'Auf diesem Computer',
       viaProveedor: 'Mit einem Anbieter',
       viaNinguna: 'Aus',
-      localExplica:
-        'whisper.cpp transkribiert auf Ihrem Computer: Das Audio verlässt ihn nicht. Telegram-Sprachnachrichten (Opus) brauchen einen Anbieter.',
+      localExplica: 'whisper.cpp transkribiert auf Ihrem Computer: Das Audio verlässt ihn nicht.',
       faltaMotor:
         'Das Transkriptionsprogramm (whisper.cpp) fehlt. Es wird mit seiner offiziellen Prüfsumme unter Werkzeuge › Sprache zu Text installiert.',
       faltaModelo:

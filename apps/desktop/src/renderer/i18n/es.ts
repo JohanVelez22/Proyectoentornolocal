@@ -12019,8 +12019,7 @@ export const es = {
       viaLocal: 'En este equipo',
       viaProveedor: 'Con un proveedor',
       viaNinguna: 'Desactivado',
-      localExplica:
-        'whisper.cpp transcribe en su equipo: el audio no sale de él. Las notas de voz de Telegram (Opus) necesitan un proveedor.',
+      localExplica: 'whisper.cpp transcribe en su equipo: el audio no sale de él.',
       faltaMotor:
         'Falta el programa de transcripción (whisper.cpp). Se instala, con su huella oficial, en Herramientas › Voz a texto.',
       faltaModelo: 'Falta un modelo de transcripción. Instale uno en Herramientas › Voz a texto.',

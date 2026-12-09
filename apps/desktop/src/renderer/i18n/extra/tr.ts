@@ -6379,8 +6379,7 @@ export const trExtra: TextosParciales = {
       viaLocal: 'Bu bilgisayarda',
       viaProveedor: 'Bir sağlayıcıyla',
       viaNinguna: 'Kapalı',
-      localExplica:
-        'whisper.cpp bilgisayarınızda yazıya döker: ses bilgisayardan çıkmaz. Telegram sesli mesajları (Opus) için bir sağlayıcı gerekir.',
+      localExplica: 'whisper.cpp bilgisayarınızda yazıya döker: ses bilgisayardan çıkmaz.',
       faltaMotor:
         'Yazıya dökme programı (whisper.cpp) eksik. Resmî sağlama toplamıyla Araçlar › Sesten metne’den kurulur.',
       faltaModelo: 'Bir yazıya dökme modeli eksik. Araçlar › Sesten metne’den bir tane kurun.',

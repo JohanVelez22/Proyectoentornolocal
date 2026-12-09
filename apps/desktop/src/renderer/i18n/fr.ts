@@ -12309,8 +12309,7 @@ export const fr: Textos = {
       viaLocal: 'Sur cet ordinateur',
       viaProveedor: 'Avec un fournisseur',
       viaNinguna: 'Désactivée',
-      localExplica:
-        'whisper.cpp transcrit sur votre ordinateur : l’audio ne le quitte pas. Les notes vocales Telegram (Opus) nécessitent un fournisseur.',
+      localExplica: 'whisper.cpp transcrit sur votre ordinateur : l’audio ne le quitte pas.',
       faltaMotor:
         'Le programme de transcription (whisper.cpp) manque. Il s’installe, avec son empreinte officielle, dans Outils › Voix en texte.',
       faltaModelo:

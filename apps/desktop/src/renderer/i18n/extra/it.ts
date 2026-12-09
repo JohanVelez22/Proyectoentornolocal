@@ -6521,8 +6521,7 @@ export const itExtra: TextosParciales = {
       viaLocal: 'Su questo computer',
       viaProveedor: 'Con un fornitore',
       viaNinguna: 'Disattivata',
-      localExplica:
-        'whisper.cpp trascrive sul suo computer: l’audio non ne esce. I messaggi vocali di Telegram (Opus) richiedono un fornitore.',
+      localExplica: 'whisper.cpp trascrive sul suo computer: l’audio non ne esce.',
       faltaMotor:
         'Manca il programma di trascrizione (whisper.cpp). Si installa, con la sua impronta ufficiale, in Strumenti › Da voce a testo.',
       faltaModelo:

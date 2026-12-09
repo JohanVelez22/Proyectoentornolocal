@@ -12017,8 +12017,7 @@ export const pt: Textos = {
       viaLocal: 'Neste computador',
       viaProveedor: 'Com um provedor',
       viaNinguna: 'Desativado',
-      localExplica:
-        'O whisper.cpp transcreve no seu computador: o áudio não sai dele. As notas de voz do Telegram (Opus) precisam de um provedor.',
+      localExplica: 'O whisper.cpp transcreve no seu computador: o áudio não sai dele.',
       faltaMotor:
         'Falta o programa de transcrição (whisper.cpp). Ele é instalado, com sua impressão digital oficial, em Ferramentas › Voz para texto.',
       faltaModelo: 'Falta um modelo de transcrição. Instale um em Ferramentas › Voz para texto.',

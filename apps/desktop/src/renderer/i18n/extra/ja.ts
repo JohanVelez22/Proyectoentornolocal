@@ -6439,8 +6439,7 @@ export const jaExtra: TextosParciales = {
       viaLocal: 'このパソコンで',
       viaProveedor: 'プロバイダーで',
       viaNinguna: 'オフ',
-      localExplica:
-        'whisper.cpp がこのパソコン上で文字起こしします。音声は外に出ません。Telegram のボイスメッセージ（Opus）にはプロバイダーが必要です。',
+      localExplica: 'whisper.cpp がこのパソコン上で文字起こしします。音声は外に出ません。',
       faltaMotor:
         '文字起こしプログラム（whisper.cpp）がありません。公式のハッシュ付きで、ツール › 音声からテキストからインストールできます。',
       faltaModelo:

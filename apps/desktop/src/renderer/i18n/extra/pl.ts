@@ -6521,8 +6521,7 @@ export const plExtra: TextosParciales = {
       viaLocal: 'Na tym komputerze',
       viaProveedor: 'Przez dostawcę',
       viaNinguna: 'Wyłączone',
-      localExplica:
-        'whisper.cpp przepisuje na Twoim komputerze: dźwięk go nie opuszcza. Wiadomości głosowe Telegram (Opus) wymagają dostawcy.',
+      localExplica: 'whisper.cpp przepisuje na Twoim komputerze: dźwięk go nie opuszcza.',
       faltaMotor:
         'Brakuje programu do transkrypcji (whisper.cpp). Instaluje się go, z oficjalną sumą kontrolną, w Narzędzia › Mowa na tekst.',
       faltaModelo: 'Brakuje modelu transkrypcji. Zainstaluj go w Narzędzia › Mowa na tekst.',

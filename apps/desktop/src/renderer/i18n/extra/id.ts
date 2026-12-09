@@ -6409,8 +6409,7 @@ export const idExtra: TextosParciales = {
       viaLocal: 'Di komputer ini',
       viaProveedor: 'Dengan penyedia',
       viaNinguna: 'Nonaktif',
-      localExplica:
-        'whisper.cpp mentranskripsikan di komputer Anda: audio tidak keluar darinya. Pesan suara Telegram (Opus) memerlukan penyedia.',
+      localExplica: 'whisper.cpp mentranskripsikan di komputer Anda: audio tidak keluar darinya.',
       faltaMotor:
         'Program transkripsi (whisper.cpp) belum ada. Program ini dipasang, dengan checksum resminya, di Alat › Suara ke teks.',
       faltaModelo: 'Model transkripsi belum ada. Pasang satu di Alat › Suara ke teks.',

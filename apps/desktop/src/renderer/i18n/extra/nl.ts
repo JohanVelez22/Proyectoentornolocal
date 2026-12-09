@@ -6571,8 +6571,7 @@ export const nlExtra: TextosParciales = {
       viaLocal: 'Op deze computer',
       viaProveedor: 'Met een aanbieder',
       viaNinguna: 'Uit',
-      localExplica:
-        'whisper.cpp schrijft uit op uw computer: de audio verlaat hem niet. Telegram-spraakberichten (Opus) hebben een aanbieder nodig.',
+      localExplica: 'whisper.cpp schrijft uit op uw computer: de audio verlaat hem niet.',
       faltaMotor:
         'Het transcriptieprogramma (whisper.cpp) ontbreekt. Het wordt, met zijn officiële controlesom, geïnstalleerd in Hulpmiddelen › Spraak naar tekst.',
       faltaModelo:
