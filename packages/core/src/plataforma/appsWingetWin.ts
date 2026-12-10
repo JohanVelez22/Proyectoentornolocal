@@ -27,6 +27,8 @@ export const IDS_APP_WINGET = [
   'claudeDesktop',
   'antigravity',
   'antigravityCli',
+  'podman',
+  'dockerDesktop',
 ] as const;
 export type IdAppWinget = (typeof IDS_APP_WINGET)[number];
 
@@ -96,6 +98,22 @@ export const APPS_WINGET: Record<IdAppWinget, AppWinget> = {
     winget: 'Google.AntigravityCLI',
     usuario: false,
     web: 'https://antigravity.google/docs/cli/install',
+  }),
+  // Motores de contenedores (P3, asistente de Contenedores). Los dos manifiestos son de alcance
+  // de equipo (`Scope: machine`): winget pide él mismo el permiso de administrador.
+  podman: app({
+    id: 'podman',
+    nombre: 'Podman',
+    winget: 'RedHat.Podman',
+    usuario: false,
+    web: 'https://podman.io/',
+  }),
+  dockerDesktop: app({
+    id: 'dockerDesktop',
+    nombre: 'Docker Desktop',
+    winget: 'Docker.DockerDesktop',
+    usuario: false,
+    web: 'https://www.docker.com/products/docker-desktop/',
   }),
 };
 
