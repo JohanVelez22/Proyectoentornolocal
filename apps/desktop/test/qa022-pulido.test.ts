@@ -72,7 +72,7 @@ describe('pulido de la ronda QA 0.2.2', () => {
     expect(renderizarMarkdown('- [ ] <b>x</b>')).toContain('&lt;b&gt;x&lt;/b&gt;');
   });
 
-  it('R-07: el recorrido pone Anterior a la izquierda, «Ir a X» como enlace y Siguiente al final', () => {
+  it('R-07: el recorrido pone Anterior a la izquierda, «Ir a X» y Siguiente al final', () => {
     const v = fuente('componentes', 'AsistenteInicio.vue');
     const botones = v.slice(
       v.indexOf('<div class="botones">'),
@@ -82,6 +82,6 @@ describe('pulido de la ronda QA 0.2.2', () => {
     expect(pos('data-anterior')).toBeLessThan(pos('class="espacio"'));
     expect(pos('class="espacio"')).toBeLessThan(pos('data-ir'));
     expect(pos('data-ir')).toBeLessThan(pos('data-principal'));
-    expect(botones).toMatch(/text type="primary" size="small" data-ir/);
+    expect(botones).toMatch(/size="small" secondary data-ir/);
   });
 });
