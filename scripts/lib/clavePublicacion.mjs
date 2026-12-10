@@ -66,10 +66,14 @@ export async function pedirFrase(pregunta) {
       if (error) reject(error);
       else resolve(frase);
     };
+    // Lo que se tecleó ANTES de la pregunta (p. ej. un Intro mientras se compilaba) queda en el
+    // búfer y llega de golpe al activar el modo crudo: se descarta lo que llegue en los primeros ms.
+    const desde = Date.now() + 300;
     const alDato = (c) => {
+      if (Date.now() < desde) return;
       for (const ch of c) {
-        // Un «\n» suelto al empezar es el resto del Intro anterior (\r\n): no cierra la frase vacía.
-        if (ch === '\n' && frase === '') continue;
+        // Un Intro con la frase vacía nunca la cierra: no hay frase válida vacía.
+        if ((ch === '\r' || ch === '\n') && frase === '') continue;
         if (ch === '\r' || ch === '\n') return fin();
         if (ch === '\u0003') return fin(new Error('Cancelado.'));
         if (ch === '\u007f' || ch === '\b') {
