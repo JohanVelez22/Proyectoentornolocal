@@ -46,4 +46,11 @@ export const qa022Id: TextosQa022 = {
     integrado: 'bawaan WolfCore Dev',
     nadaEncendido: 'Tidak ada layanan atau tunnel yang berjalan.',
   },
+  fortaleza: {
+    porQue: 'Alasannya',
+    comoMejorar: 'Cara memperkuatnya',
+    tiempo: 'Perkiraan waktu untuk membobolnya jika basis data yang memuatnya bocor: {tiempo}.',
+    menosDeUnSegundo: 'kurang dari satu detik',
+    siglos: 'berabad-abad',
+  },
 };

@@ -44,4 +44,11 @@ export const qa022Ko: TextosQa022 = {
     integrado: 'WolfCore Dev 내장',
     nadaEncendido: '실행 중인 서비스나 터널이 없습니다.',
   },
+  fortaleza: {
+    porQue: '이유',
+    comoMejorar: '개선 방법',
+    tiempo: '이 비밀번호가 담긴 데이터베이스가 유출될 경우 예상 해독 시간: {tiempo}.',
+    menosDeUnSegundo: '1초 미만',
+    siglos: '수백 년',
+  },
 };

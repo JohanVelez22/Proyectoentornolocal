@@ -47,4 +47,11 @@ export const qa022Tr: TextosQa022 = {
     integrado: 'WolfCore Dev ile birlikte gelir',
     nadaEncendido: 'Çalışan hizmet ya da tünel yok.',
   },
+  fortaleza: {
+    porQue: 'Neden',
+    comoMejorar: 'Nasıl güçlendirilir',
+    tiempo: 'Bunu içeren bir veritabanı sızarsa kırılması için tahmini süre: {tiempo}.',
+    menosDeUnSegundo: 'bir saniyeden az',
+    siglos: 'yüzyıllar',
+  },
 };

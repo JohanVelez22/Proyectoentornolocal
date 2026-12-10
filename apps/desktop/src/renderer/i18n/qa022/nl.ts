@@ -49,4 +49,11 @@ export const qa022Nl: TextosQa022 = {
     integrado: 'ingebouwd in WolfCore Dev',
     nadaEncendido: 'Er draait geen dienst of tunnel.',
   },
+  fortaleza: {
+    porQue: 'Waarom',
+    comoMejorar: 'Zo maakt u het sterker',
+    tiempo: 'Geschatte tijd om het te kraken als een database ermee uitlekt: {tiempo}.',
+    menosDeUnSegundo: 'minder dan een seconde',
+    siglos: 'eeuwen',
+  },
 };

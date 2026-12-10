@@ -44,4 +44,11 @@ export const qa022Zh: TextosQa022 = {
     integrado: 'WolfCore Dev 内置',
     nadaEncendido: '没有正在运行的服务或隧道。',
   },
+  fortaleza: {
+    porQue: '原因',
+    comoMejorar: '如何改进',
+    tiempo: '若包含它的数据库泄露，估计破解所需时间：{tiempo}。',
+    menosDeUnSegundo: '不到一秒',
+    siglos: '数百年',
+  },
 };

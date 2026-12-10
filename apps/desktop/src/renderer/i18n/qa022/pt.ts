@@ -47,4 +47,11 @@ export const qa022Pt: TextosQa022 = {
     integrado: 'incluído no WolfCore Dev',
     nadaEncendido: 'Nenhum serviço ou túnel está ligado.',
   },
+  fortaleza: {
+    porQue: 'Por quê',
+    comoMejorar: 'Como melhorá-la',
+    tiempo: 'Tempo estimado para decifrá-la se vazar um banco de dados com ela: {tiempo}.',
+    menosDeUnSegundo: 'menos de um segundo',
+    siglos: 'séculos',
+  },
 };

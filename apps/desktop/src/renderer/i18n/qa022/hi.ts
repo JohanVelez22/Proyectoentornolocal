@@ -44,4 +44,11 @@ export const qa022Hi: TextosQa022 = {
     integrado: 'WolfCore Dev में शामिल',
     nadaEncendido: 'कोई सेवा या टनल चालू नहीं है।',
   },
+  fortaleza: {
+    porQue: 'क्यों',
+    comoMejorar: 'इसे बेहतर कैसे करें',
+    tiempo: 'इसे रखने वाला डेटाबेस लीक होने पर इसे तोड़ने का अनुमानित समय: {tiempo}।',
+    menosDeUnSegundo: 'एक सेकंड से कम',
+    siglos: 'सदियाँ',
+  },
 };

@@ -50,6 +50,13 @@ export const qa022Es = {
     integrado: 'incluido en WolfCore Dev',
     nadaEncendido: 'No hay ningún servicio ni túnel encendido.',
   },
+  fortaleza: {
+    porQue: 'Por qué',
+    comoMejorar: 'Cómo mejorarla',
+    tiempo: 'Tiempo estimado para descifrarla si se filtra una base de datos con ella: {tiempo}.',
+    menosDeUnSegundo: 'menos de un segundo',
+    siglos: 'siglos',
+  },
 };
 
 export type TextosQa022 = typeof qa022Es;

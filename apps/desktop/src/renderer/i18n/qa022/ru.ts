@@ -48,4 +48,11 @@ export const qa022Ru: TextosQa022 = {
     integrado: 'встроен в WolfCore Dev',
     nadaEncendido: 'Ни одна служба и ни один туннель не запущены.',
   },
+  fortaleza: {
+    porQue: 'Почему',
+    comoMejorar: 'Как улучшить',
+    tiempo: 'Примерное время взлома при утечке базы данных с ним: {tiempo}.',
+    menosDeUnSegundo: 'меньше секунды',
+    siglos: 'века',
+  },
 };

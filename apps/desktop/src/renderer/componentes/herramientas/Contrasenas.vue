@@ -74,7 +74,7 @@ onBeforeUnmount(() => {
         <p v-if="errorGenerar" class="herr-error">{{ errorGenerar }}</p>
         <template v-else-if="generada">
           <pre class="herr-salida generada" data-testid="contrasenas-salida">{{ generada }}</pre>
-          <MedidorClave :clave="generada" />
+          <MedidorClave :clave="generada" :avisos="false" />
         </template>
         <p class="nota">{{ t.fortaleza.privacidad }}</p>
       </div>

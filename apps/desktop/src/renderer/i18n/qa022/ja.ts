@@ -45,4 +45,11 @@ export const qa022Ja: TextosQa022 = {
     integrado: 'WolfCore Dev に内蔵',
     nadaEncendido: '起動中のサービスやトンネルはありません。',
   },
+  fortaleza: {
+    porQue: '理由',
+    comoMejorar: '改善するには',
+    tiempo: 'これを含むデータベースが流出した場合の推定解読時間: {tiempo}。',
+    menosDeUnSegundo: '1 秒未満',
+    siglos: '数百年',
+  },
 };

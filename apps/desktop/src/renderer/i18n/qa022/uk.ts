@@ -47,4 +47,11 @@ export const qa022Uk: TextosQa022 = {
     integrado: 'вбудований у WolfCore Dev',
     nadaEncendido: 'Жодна служба чи тунель не запущені.',
   },
+  fortaleza: {
+    porQue: 'Чому',
+    comoMejorar: 'Як покращити',
+    tiempo: 'Орієнтовний час злому, якщо витече база даних із ним: {tiempo}.',
+    menosDeUnSegundo: 'менше секунди',
+    siglos: 'століття',
+  },
 };
