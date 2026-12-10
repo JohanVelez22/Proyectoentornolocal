@@ -4,6 +4,19 @@ import { join } from 'node:path';
 /** Identidad de la app en Windows: la misma que el atajo del instalador (`appId` de electron-builder). */
 export const AUMID = 'com.johanvelez.wolfcoredev';
 
+/**
+ * Identidad al correr SIN empaquetar (electron.exe de node_modules). Debe ser distinta de AUMID:
+ * Windows crea un acceso «Electron.lnk» en el menú Inicio con la identidad del proceso que apunta
+ * a electron.exe, y si fuera la misma que la de la app instalada, su barra de tareas pasaría a
+ * mostrar el átomo de Electron en vez del lobo.
+ */
+export const AUMID_DESARROLLO = `${AUMID}.desarrollo`;
+
+/** La identidad que corresponde: la del instalador empaquetada; la de desarrollo, sin empaquetar. */
+export function identidadApp(empaquetada: boolean = app.isPackaged): string {
+  return empaquetada ? AUMID : AUMID_DESARROLLO;
+}
+
 // Empaquetado, los iconos van en resources/ (extraResources); en desarrollo, junto al código.
 export const carpetaRecursos = app.isPackaged
   ? process.resourcesPath
@@ -21,7 +34,7 @@ export const rutaIcono = join(
  * identidad (la del exe por defecto) y puede mostrar el icono genérico de Electron.
  */
 export function fijarIdentidadApp(): void {
-  if (process.platform === 'win32') app.setAppUserModelId(AUMID);
+  if (process.platform === 'win32') app.setAppUserModelId(identidadApp());
 }
 
 /** Opciones comunes de TODA ventana: el icono de la marca (la barra de tareas nunca muestra el átomo). */

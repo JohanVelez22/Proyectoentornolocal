@@ -1,7 +1,7 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { createRequire } from 'node:module';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 // pngjs no trae tipos: se carga sin ellos (solo lo usa la prueba y el generador de iconos).
 const { PNG } = createRequire(import.meta.url)('pngjs') as {
@@ -35,6 +35,37 @@ describe('Icono de las ventanas y de la bandeja', () => {
     const aumid = /AUMID = '([^']+)'/.exec(readFileSync(join(MAIN, 'iconoApp.ts'), 'utf8'))![1];
     const yml = readFileSync(join(__dirname, '..', 'electron-builder.yml'), 'utf8');
     expect(yml).toContain(`appId: ${aumid}`);
+  });
+
+  it('sin empaquetar usa otra identidad: el acceso «Electron.lnk» nunca comparte la de la app instalada', async () => {
+    vi.resetModules();
+    const fijada: string[] = [];
+    vi.doMock('electron', () => ({
+      app: {
+        isPackaged: false,
+        setAppUserModelId: (id: string) => fijada.push(id),
+      },
+      nativeImage: { createFromPath: () => ({ isEmpty: () => true }) },
+    }));
+    try {
+      const m = await import('../src/main/iconoApp');
+      expect(m.identidadApp(true)).toBe('com.johanvelez.wolfcoredev');
+      expect(m.identidadApp(false)).toBe('com.johanvelez.wolfcoredev.desarrollo');
+      expect(m.AUMID_DESARROLLO).not.toBe(m.AUMID);
+      // Sin argumento sigue a app.isPackaged (aquí, falso: modo desarrollo).
+      expect(m.identidadApp()).toBe(m.AUMID_DESARROLLO);
+      const plataforma = Object.getOwnPropertyDescriptor(process, 'platform')!;
+      Object.defineProperty(process, 'platform', { value: 'win32' });
+      try {
+        m.fijarIdentidadApp();
+      } finally {
+        Object.defineProperty(process, 'platform', plataforma);
+      }
+      expect(fijada).toEqual([m.AUMID_DESARROLLO]);
+    } finally {
+      vi.doUnmock('electron');
+      vi.resetModules();
+    }
   });
 
   it('el instalador avisa al Explorador de que los iconos cambiaron (caché de iconos obsoleta)', () => {
