@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { NAlert, NButton, NCheckbox, NIcon, NPopover, NProgress, NSpin, NTooltip } from 'naive-ui';
-import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue';
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
+import type { AvanceAnalisisLimpieza } from '@pel/core';
 import type { CategoriaLimpieza, ResultadoLimpiezaDisco, ResumenCategoria } from '../../shared/api';
 import { api } from '../api';
 import { useAccion } from '../composables/useAccion';
@@ -11,8 +12,10 @@ import { useMetricas } from '../stores/metricas';
 import { entradasDisco, porcentajeDe, type EntradaDisco } from '../utilidades/disco';
 import {
   analisisVigente,
+  cacheVigente,
   explicarSinNada,
   marcasIniciales,
+  TOPE_ANALISIS_PANEL_MS,
   veredictoLimpieza,
 } from '../utilidades/limpiezaRapida';
 import { formatoBytes } from '../utilidades/metricas';
@@ -30,6 +33,7 @@ import IconoDisco from './iconos/IconoDisco.vue';
  */
 const t = textos.limpiezaDisco;
 const tp = textos.panelDisco;
+const tr = textos.r11.disco;
 const td = textos.panel.discos;
 const router = useRouter();
 const metricas = useMetricas();
@@ -75,38 +79,105 @@ const veredicto = computed(() => (resultado.value ? veredictoLimpieza(resultado.
 const libreAhora = computed(() => entradas.value[0]?.libre ?? null);
 const trabajando = computed(() => ocupado('disco-limpiar'));
 
-async function analizar(): Promise<void> {
-  fase.value = 'buscando';
-  resultado.value = null;
-  const r = await ejecutar('disco-analizar', () => api().limpiezaDisco.analizar());
-  if (!r) {
-    resumen.value = [];
+/*
+ * P1 (11-dic): «Buscando qué se puede limpiar…» se quedaba colgado. El panel esperaba la lista de
+ * unidades (PowerShell, hasta 40 s) ANTES de empezar a analizar, y después el análisis completo
+ * (hasta 45 s por categoría) sin mostrar nada. Ahora las dos cosas van a la vez, cada categoría
+ * aparece al terminar, el análisis del panel tiene un tope (se detiene y muestra lo encontrado),
+ * se puede detener a mano y el resultado se reutiliza un minuto al volver a abrir.
+ */
+/** Categorías ya terminadas mientras se busca (eventos `limpieza:analisis`). */
+const parciales = ref<ResumenCategoria[]>([]);
+const progreso = ref<{ hechas: number; total: number } | null>(null);
+/** La búsqueda se detuvo (a mano o por el tope): lo que se ve no es todo. */
+const incompleto = ref(false);
+/** Este panel tiene un análisis en marcha (los eventos de otro análisis no se mezclan). */
+let analizandoAqui = false;
+let tope: ReturnType<typeof setTimeout> | null = null;
+let bajaAnalisis: (() => void) | null = null;
+
+const encontrado = computed(() => parciales.value.reduce((s, c) => s + c.bytes, 0));
+const pctProgreso = computed(() =>
+  progreso.value && progreso.value.total > 0
+    ? Math.round((progreso.value.hechas / progreso.value.total) * 100)
+    : 0,
+);
+
+function recibirAnalisis(a: AvanceAnalisisLimpieza): void {
+  if (!analizandoAqui || a.enCurso === true) return;
+  parciales.value = [
+    ...parciales.value.filter((c) => c.categoria !== a.resumen.categoria),
+    a.resumen,
+  ];
+  progreso.value = { hechas: a.hechas, total: a.total };
+}
+onMounted(() => {
+  bajaAnalisis = api().on('limpieza:analisis', recibirAnalisis);
+});
+
+function quitarTope(): void {
+  if (tope !== null) clearTimeout(tope);
+  tope = null;
+}
+
+/** Detiene la búsqueda del panel y deja ver lo encontrado hasta ahora. */
+function detenerBusqueda(): void {
+  if (!analizandoAqui) return;
+  incompleto.value = true;
+  quitarTope();
+  void api().limpiezaDisco.cancelar();
+}
+
+async function analizar(opciones: { forzar?: boolean } = {}): Promise<void> {
+  if (!opciones.forzar && cacheVigente(horaAnalisis.value, Date.now()) && resumen.value.length) {
     fase.value = 'lista';
     return;
   }
-  resumen.value = r;
-  marcas.value = marcasIniciales(r);
-  horaAnalisis.value = Date.now();
+  fase.value = 'buscando';
+  resultado.value = null;
+  parciales.value = [];
+  progreso.value = null;
+  incompleto.value = false;
+  analizandoAqui = true;
+  tope = setTimeout(detenerBusqueda, TOPE_ANALISIS_PANEL_MS);
+  let r: ResumenCategoria[] | undefined;
+  try {
+    r = await ejecutar('disco-analizar', () => api().limpiezaDisco.analizar());
+  } finally {
+    analizandoAqui = false;
+    quitarTope();
+  }
+  // Sin respuesta (un error u otro análisis en curso): se muestra lo que hubiera terminado.
+  const lista = r ?? parciales.value;
+  if (!r && lista.length > 0) incompleto.value = true;
+  // Los eventos de avance cambian `progreso` durante el await (TS lo da por null tras asignarlo).
+  const avance = progreso.value as { hechas: number; total: number } | null;
+  if (r && avance && r.length < avance.total) incompleto.value = true;
+  resumen.value = lista;
+  marcas.value = marcasIniciales(lista);
+  horaAnalisis.value = lista.length > 0 ? Date.now() : null;
   fase.value = 'lista';
 }
 
 async function alAbrir(visible: boolean): Promise<void> {
   abierto.value = visible;
   if (!visible) {
-    if (fase.value === 'buscando' && ocupado('disco-analizar')) {
+    if (fase.value === 'buscando' && analizandoAqui) {
+      quitarTope();
       void api().limpiezaDisco.cancelar();
     }
     return;
   }
   if (fase.value === 'limpiando') return;
-  await metricas.cargarUnidades({ forzar: true });
+  // Las unidades se leen a la vez que se analiza: una no espera a la otra.
+  void metricas.cargarUnidades({ forzar: true });
   await analizar();
 }
 
 /** Limpiar: si el análisis ya es viejo se repite primero (el usuario ve lo que de verdad se borrará). */
 async function pedirConfirmacion(): Promise<void> {
   if (!analisisVigente(horaAnalisis.value, Date.now())) {
-    await analizar();
+    await analizar({ forzar: true });
     return;
   }
   fase.value = 'confirmando';
@@ -120,9 +191,11 @@ async function limpiar(): Promise<void> {
   }
   fase.value = 'limpiando';
   const r = await ejecutar('disco-limpiar', () => api().limpiezaDisco.limpiar(ids, true));
+  // Tras limpiar (o si falló) lo que se veía ya no vale: la próxima vez se busca de nuevo.
+  horaAnalisis.value = null;
   if (!r) {
-    // Análisis caducado o categoría protegida: lo que se veía ya no vale.
-    await analizar();
+    // Análisis caducado o categoría protegida.
+    await analizar({ forzar: true });
     return;
   }
   resultado.value = r;
@@ -149,7 +222,11 @@ watch(abierto, (v) => {
   if (v) document.addEventListener('keydown', alTeclaEscape);
   else document.removeEventListener('keydown', alTeclaEscape);
 });
-onBeforeUnmount(() => document.removeEventListener('keydown', alTeclaEscape));
+onBeforeUnmount(() => {
+  document.removeEventListener('keydown', alTeclaEscape);
+  bajaAnalisis?.();
+  quitarTope();
+});
 
 const textoMotivo = (m: string): string =>
   m === 'recientes' ? tp.recientes : t.bloqueos[m as keyof typeof t.bloqueos];
@@ -217,14 +294,43 @@ const textoMotivo = (m: string): string =>
       <hr class="division" />
 
       <!-- Buscando -->
-      <div v-if="fase === 'buscando'" class="estado" aria-live="polite">
-        <NSpin :size="16" />
-        <span>{{ tp.buscando }}</span>
-        <NButton size="tiny" secondary @click="alAbrir(false)">{{ t.cancelarAnalisis }}</NButton>
+      <div v-if="fase === 'buscando'" class="buscando" aria-live="polite" data-buscando>
+        <div class="estado">
+          <NSpin :size="16" />
+          <span>{{ tp.buscando }}</span>
+        </div>
+        <NProgress
+          type="line"
+          :percentage="pctProgreso"
+          :show-indicator="false"
+          :height="6"
+          :processing="progreso === null"
+          status="success"
+        />
+        <span v-if="progreso" class="nota" data-progreso>{{
+          tr.progreso(progreso.hechas, progreso.total)
+        }}</span>
+        <ul v-if="parciales.length" class="parciales" data-parciales>
+          <li v-for="c in parciales" :key="c.categoria">
+            <span>{{ t.categorias[c.categoria].nombre }}</span>
+            <span class="cat-peso">{{ formatoBytes(c.bytes) }}</span>
+          </li>
+        </ul>
+        <span v-if="encontrado > 0" class="nota">{{
+          tr.encontrado(formatoBytes(encontrado))
+        }}</span>
+        <div class="acciones">
+          <NButton size="tiny" secondary data-detener-busqueda @click="detenerBusqueda">{{
+            parciales.length ? tr.detenerYVer : t.cancelarAnalisis
+          }}</NButton>
+        </div>
       </div>
 
       <!-- Lista de categorías, estilo limpiador clásico -->
       <template v-else-if="fase === 'lista' || fase === 'confirmando'">
+        <p v-if="incompleto" class="nota" role="status" data-incompleto>
+          {{ tr.incompleto }}
+        </p>
         <template v-if="sinNada.hayAlgo">
           <ul class="categorias">
             <li
@@ -263,7 +369,9 @@ const textoMotivo = (m: string): string =>
             >
               {{ tp.limpiarX(formatoBytes(totalMarcado)) }}
             </NButton>
-            <NButton size="small" secondary @click="analizar">{{ t.analizar }}</NButton>
+            <NButton size="small" secondary @click="analizar({ forzar: true })">{{
+              t.analizar
+            }}</NButton>
           </div>
           <div v-else class="confirmar" role="alertdialog" :aria-label="t.confirmarTitulo">
             <strong>{{ t.confirmarTitulo }}</strong>
@@ -283,7 +391,9 @@ const textoMotivo = (m: string): string =>
           </p>
           <p v-for="m in sinNada.motivos" :key="m" class="nada-motivo">{{ textoMotivo(m) }}</p>
           <div class="acciones">
-            <NButton size="small" secondary @click="analizar">{{ t.analizar }}</NButton>
+            <NButton size="small" secondary @click="analizar({ forzar: true })">{{
+              t.analizar
+            }}</NButton>
           </div>
         </template>
       </template>
@@ -328,7 +438,9 @@ const textoMotivo = (m: string): string =>
           {{ tp.ahoraLibres(formatoBytes(libreAhora)) }}
         </p>
         <div class="acciones">
-          <NButton size="small" secondary @click="analizar">{{ t.otraVez }}</NButton>
+          <NButton size="small" secondary @click="analizar({ forzar: true })">{{
+            t.otraVez
+          }}</NButton>
         </div>
       </div>
 
@@ -419,8 +531,22 @@ const textoMotivo = (m: string): string =>
   flex-wrap: wrap;
   gap: var(--wc-esp-2);
 }
-.limpiando {
+.limpiando,
+.buscando {
   display: grid;
+  gap: var(--wc-esp-2);
+}
+.parciales {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--wc-esp-1);
+  font-size: var(--wc-texto-xs);
+}
+.parciales li {
+  display: flex;
+  justify-content: space-between;
   gap: var(--wc-esp-2);
 }
 .categoria {
