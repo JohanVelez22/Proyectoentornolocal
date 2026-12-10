@@ -48,9 +48,8 @@ import { solicitudes } from '../composables/solicitudes';
 import { useFoco } from '../composables/useFoco';
 import { textos } from '../i18n';
 import {
+  anchoCajon,
   coincideBusqueda,
-  HERRAMIENTAS_ANCHAS,
-  HERRAMIENTAS_MUY_ANCHAS,
   SECCIONES_HERRAMIENTAS,
   TARJETAS_POR_SECCION,
   pajarTarjeta,
@@ -323,14 +322,10 @@ const visible = computed({
 });
 
 const pestanas = computed(() => (abierta.value ? pestanasDe(abierta.value) : []));
-const ancha = computed(
-  () => !!herramienta.value && HERRAMIENTAS_ANCHAS.includes(herramienta.value),
-);
+/** Pequeño, mediano o grande según el contenido de la herramienta (tokens `--wc-cajon-*`). */
+const ancho = computed(() => anchoCajon(herramienta.value));
 const esEditor = computed(
   () => herramienta.value === 'editor' || herramienta.value === 'editorPdf',
-);
-const muyAncha = computed(
-  () => !!herramienta.value && HERRAMIENTAS_MUY_ANCHAS.includes(herramienta.value),
 );
 
 /** Cierra el cajón (pidiendo confirmar si el editor tiene cambios) y vuelve a donde se estaba. */
@@ -431,7 +426,7 @@ onBeforeUnmount(() => {
 
     <NDrawer
       v-model:show="visible"
-      :width="muyAncha ? 'min(1360px, 96vw)' : ancha ? 'min(1000px, 92vw)' : 'min(620px, 92vw)'"
+      :width="`var(--wc-cajon-${ancho})`"
       placement="right"
       :close-on-esc="true"
       :mask-closable="!esEditor"

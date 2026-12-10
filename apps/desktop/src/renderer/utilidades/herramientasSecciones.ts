@@ -192,7 +192,12 @@ export function pajarTarjeta(
 /** Herramientas que piden el panel más ancho posible (visores y editores). */
 export const HERRAMIENTAS_MUY_ANCHAS: readonly string[] = ['editorPdf', 'editor'];
 
-/** Herramientas que necesitan el panel ancho (dos columnas o tablas). */
+/**
+ * Herramientas que necesitan el panel mediano: dos columnas, tablas, listas largas o guías. Las
+ * demás (formularios cortos, un solo campo) van en el pequeño. QA 0.2.2 (D-02, H-07, H-17):
+ * Contraseñas (un campo) pasa al pequeño; Personalizar terminal, Utilidades de terminal, Imagen a
+ * texto y Voz a texto (listas largas de piezas que instalar) pasan al mediano.
+ */
 export const HERRAMIENTAS_ANCHAS: readonly string[] = [
   'editorPdf',
   'diff',
@@ -202,8 +207,11 @@ export const HERRAMIENTAS_ANCHAS: readonly string[] = [
   'json',
   'markdown',
   'buscar',
-  'contrasenas',
   'limpiezaDisco',
+  'ohMyPosh',
+  'utilidadesTerminal',
+  'imagenATexto',
+  'vozATexto',
   'saludDiscos',
   'usoDisco',
   'compartir',
@@ -220,3 +228,12 @@ export const HERRAMIENTAS_ANCHAS: readonly string[] = [
   'entorno',
   'agenda',
 ];
+
+export type AnchoCajon = 'pequeno' | 'mediano' | 'grande';
+
+/** Ancho del cajón de una herramienta: el token común (`--wc-cajon-*`) que le toca por contenido. */
+export function anchoCajon(herramienta: string | null): AnchoCajon {
+  if (!herramienta) return 'pequeno';
+  if (HERRAMIENTAS_MUY_ANCHAS.includes(herramienta)) return 'grande';
+  return HERRAMIENTAS_ANCHAS.includes(herramienta) ? 'mediano' : 'pequeno';
+}
