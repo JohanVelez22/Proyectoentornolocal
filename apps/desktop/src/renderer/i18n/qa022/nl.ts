@@ -117,4 +117,7 @@ export const qa022Nl: TextosQa022 = {
     sinIdiomaElegido: 'Vink ten minste één taal aan om te lezen.',
     masIdiomas: 'Meer talen…',
   },
+  idioma: {
+    parcialDetalle: 'Ongeveer {porcentaje} vertaald; wat ontbreekt wordt in het Engels getoond.',
+  },
 };

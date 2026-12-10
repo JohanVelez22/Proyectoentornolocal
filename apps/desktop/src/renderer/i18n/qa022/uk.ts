@@ -115,4 +115,7 @@ export const qa022Uk: TextosQa022 = {
     sinIdiomaElegido: 'Позначте принаймні одну мову для розпізнавання.',
     masIdiomas: 'Інші мови…',
   },
+  idioma: {
+    parcialDetalle: 'Перекладено приблизно на {porcentaje}; решта показується англійською.',
+  },
 };

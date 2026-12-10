@@ -115,4 +115,7 @@ export const qa022Ja: TextosQa022 = {
     sinIdiomaElegido: '読み取る言語を少なくとも 1 つ選んでください。',
     masIdiomas: 'その他の言語…',
   },
+  idioma: {
+    parcialDetalle: '約 {porcentaje} 翻訳済み。未翻訳の部分は英語で表示されます。',
+  },
 };

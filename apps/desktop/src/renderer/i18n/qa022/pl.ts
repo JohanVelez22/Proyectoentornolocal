@@ -115,4 +115,8 @@ export const qa022Pl: TextosQa022 = {
     sinIdiomaElegido: 'Zaznacz co najmniej jeden język do odczytu.',
     masIdiomas: 'Więcej języków…',
   },
+  idioma: {
+    parcialDetalle:
+      'Przetłumaczono ok. {porcentaje}; brakujące teksty są wyświetlane po angielsku.',
+  },
 };

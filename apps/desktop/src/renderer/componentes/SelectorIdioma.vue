@@ -3,7 +3,18 @@ import { LanguageOutline } from '@vicons/ionicons5';
 import { NButton, NIcon, useNotification } from 'naive-ui';
 import { computed, h } from 'vue';
 import { mensajeDeError } from '../composables/useAccion';
-import { IDIOMAS, diccionarios, esIdiomaParcial, idioma, textos, type Idioma } from '../i18n';
+import {
+  IDIOMAS,
+  diccionarios,
+  esIdiomaParcial,
+  fuentes,
+  idioma,
+  textos,
+  type Idioma,
+} from '../i18n';
+import { porcentajeTraducido } from '../utilidades/coberturaIdioma';
+import { formatoPorcentaje } from '../utilidades/metricas';
+import { rellenar } from '../utilidades/equipo';
 import { usePreferencias } from '../stores/preferencias';
 import MenuDesplegable from './MenuDesplegable.vue';
 
@@ -21,9 +32,23 @@ const notification = useNotification();
 
 /** Aviso de un idioma parcial, en el idioma activo; '' en todos los demás. */
 const avisoDe = (i: Idioma): string => (esIdiomaParcial(i) ? t.traduccionParcial : '');
-/** El mismo aviso escrito en el propio idioma (para el `title`). */
+/** Porcentaje traducido de cada idioma parcial, calculado una vez (I-02). */
+const cobertura = new Map<Idioma, number>();
+const porcentaje = (i: Idioma): number => {
+  if (!cobertura.has(i)) cobertura.set(i, porcentajeTraducido(diccionarios.es, fuentes[i]));
+  return cobertura.get(i)!;
+};
+/**
+ * `title` de un idioma parcial: el aviso en el propio idioma y, en el activo, cuánto está traducido
+ * y que lo que falte sale en inglés (QA 0.2.2, I-02).
+ */
 const avisoPropio = (i: Idioma): string =>
-  esIdiomaParcial(i) ? diccionarios[i].preferencias.traduccionParcial : '';
+  esIdiomaParcial(i)
+    ? `${diccionarios[i].preferencias.traduccionParcial} · ${rellenar(
+        textos.qa022.idioma.parcialDetalle,
+        { porcentaje: formatoPorcentaje(porcentaje(i)) },
+      )}`
+    : '';
 
 const opciones = computed(() =>
   IDIOMAS.map((i) => ({

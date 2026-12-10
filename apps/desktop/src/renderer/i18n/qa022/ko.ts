@@ -110,4 +110,7 @@ export const qa022Ko: TextosQa022 = {
     sinIdiomaElegido: '읽을 언어를 하나 이상 선택하세요.',
     masIdiomas: '다른 언어…',
   },
+  idioma: {
+    parcialDetalle: '약 {porcentaje} 번역됨. 빠진 부분은 영어로 표시됩니다.',
+  },
 };

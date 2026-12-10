@@ -118,6 +118,9 @@ export const qa022Es = {
     sinIdiomaElegido: 'Marque al menos un idioma para leer.',
     masIdiomas: 'Más idiomas…',
   },
+  idioma: {
+    parcialDetalle: 'Aprox. {porcentaje} traducido; lo que falte se muestra en inglés.',
+  },
 };
 
 export type TextosQa022 = typeof qa022Es;

@@ -117,4 +117,7 @@ export const qa022Tr: TextosQa022 = {
     sinIdiomaElegido: 'Okumak için en az bir dil işaretleyin.',
     masIdiomas: 'Daha fazla dil…',
   },
+  idioma: {
+    parcialDetalle: 'Yaklaşık {porcentaje} çevrildi; eksik kalanlar İngilizce gösterilir.',
+  },
 };

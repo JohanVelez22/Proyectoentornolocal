@@ -109,4 +109,7 @@ export const qa022Hi: TextosQa022 = {
     sinIdiomaElegido: 'पढ़ने के लिए कम से कम एक भाषा चुनें।',
     masIdiomas: 'और भाषाएँ…',
   },
+  idioma: {
+    parcialDetalle: 'लगभग {porcentaje} अनुवादित; जो छूटा है वह अंग्रेज़ी में दिखता है।',
+  },
 };

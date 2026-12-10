@@ -106,4 +106,7 @@ export const qa022Zh: TextosQa022 = {
     sinIdiomaElegido: '请至少勾选一种识别语言。',
     masIdiomas: '更多语言…',
   },
+  idioma: {
+    parcialDetalle: '约已翻译 {porcentaje}；缺少的部分以英文显示。',
+  },
 };

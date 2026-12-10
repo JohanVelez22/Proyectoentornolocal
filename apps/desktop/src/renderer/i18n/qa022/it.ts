@@ -117,4 +117,7 @@ export const qa022It: TextosQa022 = {
     sinIdiomaElegido: 'Selezioni almeno una lingua per leggere.',
     masIdiomas: 'Altre lingue…',
   },
+  idioma: {
+    parcialDetalle: 'Circa {porcentaje} tradotto; ciò che manca è mostrato in inglese.',
+  },
 };

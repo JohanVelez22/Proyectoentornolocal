@@ -114,4 +114,8 @@ export const qa022Id: TextosQa022 = {
     sinIdiomaElegido: 'Centang setidaknya satu bahasa untuk dibaca.',
     masIdiomas: 'Bahasa lain…',
   },
+  idioma: {
+    parcialDetalle:
+      'Sekitar {porcentaje} diterjemahkan; yang belum ditampilkan dalam bahasa Inggris.',
+  },
 };
