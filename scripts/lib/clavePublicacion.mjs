@@ -68,10 +68,20 @@ export async function pedirFrase(pregunta) {
     };
     const alDato = (c) => {
       for (const ch of c) {
+        // Un «\n» suelto al empezar es el resto del Intro anterior (\r\n): no cierra la frase vacía.
+        if (ch === '\n' && frase === '') continue;
         if (ch === '\r' || ch === '\n') return fin();
         if (ch === '\u0003') return fin(new Error('Cancelado.'));
-        if (ch === '\u007f' || ch === '\b') frase = frase.slice(0, -1);
-        else frase += ch;
+        if (ch === '\u007f' || ch === '\b') {
+          if (frase) {
+            frase = frase.slice(0, -1);
+            stderr.write('\b \b');
+          }
+        } else if (ch >= ' ') {
+          frase += ch;
+          // Un asterisco por carácter: se ve que la escritura llega sin mostrar la frase.
+          stderr.write('*');
+        }
       }
     };
     stdin.on('data', alDato);

@@ -35,9 +35,14 @@ if (existsSync(archivo)) {
   console.error('Ya existe una clave en esa carpeta: no se sobrescribe.');
   process.exit(2);
 }
-const frase = await pedirFrase(
+let frase = await pedirFrase(
   `Frase para cifrar la clave privada (mínimo ${MIN_FRASE} caracteres): `,
 );
+while (frase.length < MIN_FRASE) {
+  frase = await pedirFrase(
+    `Escribió ${frase.length} caracteres y hacen falta ${MIN_FRASE}. Escríbala de nuevo: `,
+  );
+}
 const otra = await pedirFrase('Repita la frase: ');
 if (frase !== otra) {
   console.error('Las frases no coinciden.');
