@@ -52,7 +52,7 @@ function montar(servicio: EstadoServicio): HTMLElement {
 const servicio = (extra: Partial<EstadoServicio>): EstadoServicio => ({
   id: 'phpmyadmin',
   nombre: 'phpMyAdmin',
-  categoria: 'herramientas',
+  categoria: 'herramienta',
   version: null,
   estado: 'apagado',
   puertos: [],

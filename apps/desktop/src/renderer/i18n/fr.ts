@@ -3962,7 +3962,7 @@ export const fr: Textos = {
         'Vous n’avez encore ajouté aucun fournisseur. Ajoutez OpenAI, Anthropic, Gemini, Hermes (Nous) ou un fournisseur compatible OpenAI.',
       errorLista: 'Impossible de lire la liste des fournisseurs',
     },
-    local: { titulo: 'IA locale (Ollama)' },
+    local: { titulo: 'IA locale' },
     pestanas: {
       etiqueta: 'Sections IA',
       agentes: 'Agents',
@@ -12334,7 +12334,7 @@ export const fr: Textos = {
       coste:
         'Si le fournisseur facture la transcription, chaque dictée apparaît dans IA › Utilisation comme « sans prix » : le tableau de l’app n’a pas de prix par minute d’audio.',
       idioma: 'Langue de la dictée',
-      idiomaApp: 'Celle de l’app ({idioma})',
+      idiomaApp: 'Langue de l’app ({idioma})',
       idiomaAuto: 'La détecter',
       listo: 'Prêt à dicter avec {quien}.',
       guardar: 'Enregistrer',
@@ -12352,7 +12352,7 @@ export const fr: Textos = {
       descargarNaturales: 'Télécharger des voix naturelles',
       naturalesAyuda:
         'Les voix naturelles sont générées sur cet ordinateur et sonnent bien mieux que celles du système. Sans voix installée, la voix du système est utilisée.',
-      vozAutomatica: 'Automatique (celle de la langue de l’app)',
+      vozAutomatica: 'Automatique (langue de l’app)',
       probar: 'Essayer la voix',
       muestra: 'Bonjour, je suis Zen-Pas. Voici comment sonneront les réponses.',
       sinVoces:

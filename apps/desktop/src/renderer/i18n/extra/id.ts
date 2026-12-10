@@ -6451,7 +6451,7 @@ export const idExtra: TextosParciales = {
       descargarNaturales: 'Unduh suara alami',
       naturalesAyuda:
         'Suara alami dibuat di komputer ini dan terdengar jauh lebih baik daripada suara sistem. Jika belum ada yang terpasang, suara sistem dipakai.',
-      vozAutomatica: 'Otomatis (sesuai bahasa aplikasi)',
+      vozAutomatica: 'Otomatis (bahasa aplikasi)',
       probar: 'Coba suara',
       muestra: 'Halo, saya Zen-Pas. Beginilah jawaban akan terdengar.',
       sinVoces:

@@ -6596,7 +6596,7 @@ export const nlExtra: TextosParciales = {
       coste:
         'Als de aanbieder transcriptie in rekening brengt, staat elk dictaat in AI › Gebruik als „geen prijs”: de tabel van de app heeft geen prijzen per minuut audio.',
       idioma: 'Taal van het dictaat',
-      idiomaApp: 'Die van de app ({idioma})',
+      idiomaApp: 'Taal van de app ({idioma})',
       idiomaAuto: 'Automatisch herkennen',
       listo: 'Klaar om te dicteren met {quien}.',
       guardar: 'Opslaan',
@@ -6614,7 +6614,7 @@ export const nlExtra: TextosParciales = {
       descargarNaturales: 'Natuurlijke stemmen downloaden',
       naturalesAyuda:
         'Natuurlijke stemmen worden op deze computer gegenereerd en klinken veel beter dan systeemstemmen. Is er geen geïnstalleerd, dan wordt de systeemstem gebruikt.',
-      vozAutomatica: 'Automatisch (die van de taal van de app)',
+      vozAutomatica: 'Automatisch (taal van de app)',
       probar: 'Stem testen',
       muestra: 'Hallo, ik ben Zen-Pas. Zo klinken de antwoorden.',
       sinVoces:

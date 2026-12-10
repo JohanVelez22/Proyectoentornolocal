@@ -2658,7 +2658,7 @@ export const ko: TextosParciales = {
         '아직 추가한 공급자가 없습니다. OpenAI, Anthropic, Gemini, Hermes (Nous) 또는 OpenAI 호환 공급자를 추가하십시오.',
       errorLista: '공급자 목록을 불러올 수 없습니다',
     },
-    local: { titulo: '로컬 AI (Ollama)' },
+    local: { titulo: '로컬 AI' },
     tipos: {
       ollama: 'Ollama',
       hermes: 'Hermes (Nous Research)',

@@ -677,6 +677,19 @@ html.cambiando-tema *::after {
   --callout-aviso: var(--wc-etiqueta-aviso);
   --callout-peligro: var(--wc-etiqueta-error);
 }
+/*
+ * Artículo dentro de una tarjeta (`wc-articulo wc-articulo--en-tarjeta`): la letra fluida y la
+ * medida de 72 caracteres son para las pantallas de lectura. Dentro de una tarjeta el texto usa el
+ * tamaño de la tarjeta (los mismos tokens de la raíz) y el ancho que ella le da; el interlineado y
+ * la jerarquía del artículo se conservan.
+ */
+.wc-articulo.wc-articulo--en-tarjeta {
+  --wc-texto-xs: 12px;
+  --wc-texto-sm: 13px;
+  --wc-texto-md: 14px;
+  --wc-texto-lg: 16px;
+  max-inline-size: none;
+}
 .wc-articulo > :first-child {
   margin-top: 0;
 }

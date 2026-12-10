@@ -6563,7 +6563,7 @@ export const plExtra: TextosParciales = {
       descargarNaturales: 'Pobierz głosy naturalne',
       naturalesAyuda:
         'Głosy naturalne są generowane na tym komputerze i brzmią znacznie lepiej niż systemowe. Jeśli żaden nie jest zainstalowany, używany jest głos systemowy.',
-      vozAutomatica: 'Automatyczny (dla języka aplikacji)',
+      vozAutomatica: 'Automatyczny (język aplikacji)',
       probar: 'Wypróbuj głos',
       muestra: 'Cześć, jestem Zen-Pas. Tak będą brzmieć odpowiedzi.',
       sinVoces:

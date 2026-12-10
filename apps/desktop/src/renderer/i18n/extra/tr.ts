@@ -6403,7 +6403,7 @@ export const trExtra: TextosParciales = {
       coste:
         'Sağlayıcı yazıya dökme için ücret alıyorsa her dikte Yapay Zekâ › Kullanım’da «fiyat yok» olarak görünür: uygulamanın tablosunda dakika başına ses fiyatı yok.',
       idioma: 'Dikte dili',
-      idiomaApp: 'Uygulamanınki ({idioma})',
+      idiomaApp: 'Uygulama dili ({idioma})',
       idiomaAuto: 'Algıla',
       listo: '{quien} ile dikteye hazır.',
       guardar: 'Kaydet',
@@ -6420,7 +6420,7 @@ export const trExtra: TextosParciales = {
       descargarNaturales: 'Doğal sesleri indir',
       naturalesAyuda:
         'Doğal sesler bu bilgisayarda üretilir ve sistem seslerinden çok daha iyi duyulur. Hiçbiri kurulu değilse sistem sesi kullanılır.',
-      vozAutomatica: 'Otomatik (uygulama dilininki)',
+      vozAutomatica: 'Otomatik (uygulama dili)',
       probar: 'Sesi dene',
       muestra: 'Merhaba, ben Zen-Pas. Yanıtlar böyle duyulacak.',
       sinVoces:

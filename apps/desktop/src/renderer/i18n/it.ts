@@ -2715,7 +2715,7 @@ export const it: TextosParciales = {
         'Non ha ancora aggiunto alcun provider. Aggiunga OpenAI, Anthropic, Gemini, Hermes (Nous) o un provider compatibile con OpenAI.',
       errorLista: "Impossibile leggere l'elenco dei provider",
     },
-    local: { titulo: 'IA locale (Ollama)' },
+    local: { titulo: 'IA locale' },
     tipos: {
       ollama: 'Ollama',
       hermes: 'Hermes (Nous Research)',

@@ -2683,7 +2683,7 @@ export const id: TextosParciales = {
         'Anda belum menambahkan penyedia. Tambahkan OpenAI, Anthropic, Gemini, Hermes (Nous), atau penyedia yang kompatibel dengan OpenAI.',
       errorLista: 'Gagal membaca daftar penyedia',
     },
-    local: { titulo: 'AI lokal (Ollama)' },
+    local: { titulo: 'AI lokal' },
     tipos: {
       ollama: 'Ollama',
       hermes: 'Hermes (Nous Research)',

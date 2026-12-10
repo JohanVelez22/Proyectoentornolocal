@@ -6482,7 +6482,7 @@ export const jaExtra: TextosParciales = {
       descargarNaturales: '自然な音声をダウンロード',
       naturalesAyuda:
         '自然な音声はこのパソコン上で生成され、システムの音声よりずっと自然に聞こえます。何も入っていない場合はシステムの音声を使います。',
-      vozAutomatica: '自動（アプリの言語の声）',
+      vozAutomatica: '自動（アプリの言語）',
       probar: '声を試す',
       muestra: 'こんにちは、Zen-Pas です。回答はこのように読み上げられます。',
       sinVoces:

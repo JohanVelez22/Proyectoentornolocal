@@ -6680,7 +6680,7 @@ export const deExtra: TextosParciales = {
       coste:
         'Berechnet der Anbieter die Transkription, erscheint jedes Diktat in KI › Nutzung als „kein Preis“: Die Tabelle der App hat keine Preise pro Audiominute.',
       idioma: 'Sprache des Diktats',
-      idiomaApp: 'Die der App ({idioma})',
+      idiomaApp: 'App-Sprache ({idioma})',
       idiomaAuto: 'Erkennen',
       listo: 'Bereit zum Diktieren mit {quien}.',
       guardar: 'Speichern',
@@ -6698,7 +6698,7 @@ export const deExtra: TextosParciales = {
       descargarNaturales: 'Natürliche Stimmen herunterladen',
       naturalesAyuda:
         'Natürliche Stimmen werden auf diesem Rechner erzeugt und klingen viel besser als Systemstimmen. Ist keine installiert, wird die Systemstimme genutzt.',
-      vozAutomatica: 'Automatisch (die der App-Sprache)',
+      vozAutomatica: 'Automatisch (App-Sprache)',
       probar: 'Stimme testen',
       muestra: 'Hallo, ich bin Zen-Pas. So klingen die Antworten.',
       sinVoces:

@@ -73,6 +73,7 @@ import ExploradorModelos from '../componentes/ExploradorModelos.vue';
 import FranjaEquipoIa from '../componentes/FranjaEquipoIa.vue';
 import SubPestanas from '../componentes/SubPestanas.vue';
 import {
+  espacioDeModelos,
   guardarMotorLocal,
   leerMotorLocal,
   motorLocalPorDefecto,
@@ -470,6 +471,11 @@ async function cargarBloque(): Promise<void> {
 /** URL base y endpoint OpenAI, leídos del mismo bloque que da el núcleo (puerto configurado). */
 const valorDe = (variable: string): string | null =>
   bloque.value?.match(new RegExp(`^${variable}=(.+)$`, 'm'))?.[1]?.trim() ?? null;
+/**
+ * Lo que ocupan los modelos: lo que mide la carpeta de datos (Ollama propio) o, si eso da 0 B porque
+ * el Ollama es externo y guarda en otra parte, la suma de la lista; sin ninguno de los dos, no se muestra.
+ */
+const espacioModelos = computed(() => espacioDeModelos(ia.espacio, ia.modelos));
 const filasConexion = computed(() => [
   { clave: 'base', etiqueta: t.conexion.base, valor: valorDe('OLLAMA_BASE_URL') },
   { clave: 'openai', etiqueta: t.conexion.openai, valor: valorDe('OPENAI_BASE_URL') },
@@ -736,13 +742,11 @@ const filasConexion = computed(() => [
           <header class="cabeza">
             <h2>{{ t.modelos }}</h2>
             <span class="tenue">{{ ia.modelos ? t.total(ia.modelos.length) : '' }}</span>
-            <NTooltip>
+            <NTooltip v-if="espacioModelos !== null">
               <template #trigger>
-                <span class="espacio" tabindex="0">
+                <span class="espacio" tabindex="0" data-testid="ia-espacio-usado">
                   {{ t.espacio }}:
-                  <strong>{{
-                    ia.espacio === null ? textos.inicioExtra.sinDato : formatearTamano(ia.espacio)
-                  }}</strong>
+                  <strong>{{ formatearTamano(espacioModelos) }}</strong>
                 </span>
               </template>
               {{ t.espacioAyuda }}

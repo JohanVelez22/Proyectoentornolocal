@@ -5924,7 +5924,7 @@ export const zhExtra: TextosParciales = {
       descargarNaturales: '下载自然语音',
       naturalesAyuda:
         '自然语音在这台电脑上生成，听起来比系统语音好得多。如果没有安装，则使用系统语音。',
-      vozAutomatica: '自动（应用语言的声音）',
+      vozAutomatica: '自动（应用语言）',
       probar: '试听声音',
       muestra: '你好，我是 Zen-Pas。回答听起来会是这样。',
       sinVoces: 'Windows 没有该语言的语音：将使用默认语音。可在 设置 › 时间和语言 › 语音 中添加。',

@@ -3810,7 +3810,7 @@ export const en: Textos = {
         'You have not added any provider yet. Add OpenAI, Anthropic, Gemini, Hermes (Nous) or an OpenAI-compatible one.',
       errorLista: 'Could not read the provider list',
     },
-    local: { titulo: 'Local AI (Ollama)' },
+    local: { titulo: 'Local AI' },
     pestanas: {
       etiqueta: 'AI sections',
       agentes: 'Agents',
@@ -11979,7 +11979,7 @@ export const en: Textos = {
       coste:
         'If the provider charges for transcription, each dictation appears in AI › Usage as “no price”: the app’s table has no per-minute audio prices.',
       idioma: 'Dictation language',
-      idiomaApp: 'The app’s ({idioma})',
+      idiomaApp: 'App language ({idioma})',
       idiomaAuto: 'Detect it',
       listo: 'Ready to dictate with {quien}.',
       guardar: 'Save',
@@ -11996,7 +11996,7 @@ export const en: Textos = {
       descargarNaturales: 'Download natural voices',
       naturalesAyuda:
         'Natural voices are generated on this computer and sound much better than system voices. If none is installed, the system voice is used.',
-      vozAutomatica: 'Automatic (the app language’s)',
+      vozAutomatica: 'Automatic (app language)',
       probar: 'Try the voice',
       muestra: 'Hello, I am Zen-Pas. This is how answers will sound.',
       sinVoces:

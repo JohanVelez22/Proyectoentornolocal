@@ -2696,7 +2696,7 @@ export const ja: TextosParciales = {
         'プロバイダーはまだ追加されていません。OpenAI、Anthropic、Gemini、Hermes (Nous) または OpenAI 互換プロバイダーを追加してください。',
       errorLista: 'プロバイダー一覧を読み取れませんでした',
     },
-    local: { titulo: 'ローカル AI (Ollama)' },
+    local: { titulo: 'ローカル AI' },
     tipos: {
       ollama: 'Ollama',
       hermes: 'Hermes (Nous Research)',

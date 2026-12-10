@@ -6322,7 +6322,7 @@ export const koExtra: TextosParciales = {
       descargarNaturales: '자연스러운 음성 다운로드',
       naturalesAyuda:
         '자연스러운 음성은 이 컴퓨터에서 생성되며 시스템 음성보다 훨씬 자연스럽습니다. 설치된 음성이 없으면 시스템 음성을 사용합니다.',
-      vozAutomatica: '자동(앱 언어의 음성)',
+      vozAutomatica: '자동(앱 언어)',
       probar: '음성 들어 보기',
       muestra: '안녕하세요, Zen-Pas입니다. 답변은 이렇게 들립니다.',
       sinVoces:

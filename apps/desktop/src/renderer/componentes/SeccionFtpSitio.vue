@@ -8,6 +8,7 @@ import {
   Open,
   Power,
   QrCode,
+  ShareSocialOutline,
   Warning,
 } from '@vicons/ionicons5';
 import { NButton, NIcon, NSkeleton, NSwitch, NTooltip, useDialog } from 'naive-ui';
@@ -252,7 +253,16 @@ const filas = computed(() => {
 
     <div class="compartir-nota">
       <small class="tenue">{{ t.compartirNota }}</small>
-      <NButton size="tiny" text type="primary" data-testid="ftp-ir-compartir" @click="irACompartir">
+      <NButton
+        size="small"
+        secondary
+        type="primary"
+        data-testid="ftp-ir-compartir"
+        @click="irACompartir"
+      >
+        <template #icon
+          ><NIcon><ShareSocialOutline /></NIcon
+        ></template>
         {{ t.compartirIr }}
       </NButton>
     </div>

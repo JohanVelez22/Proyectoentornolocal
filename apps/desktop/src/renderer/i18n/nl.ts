@@ -2735,7 +2735,7 @@ export const nl: TextosParciales = {
         'U hebt nog geen provider toegevoegd. Voeg OpenAI, Anthropic, Gemini, Hermes (Nous) of een OpenAI-compatibele provider toe.',
       errorLista: 'Kan de lijst met providers niet lezen',
     },
-    local: { titulo: 'Lokale AI (Ollama)' },
+    local: { titulo: 'Lokale AI' },
     tipos: {
       ollama: 'Ollama',
       hermes: 'Hermes (Nous Research)',

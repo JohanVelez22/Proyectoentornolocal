@@ -4,6 +4,7 @@ import {
   KeyOutline,
   OpenOutline,
   Power,
+  ShareSocialOutline,
   SwapHorizontal,
   TrashOutline,
   Warning,
@@ -485,14 +486,18 @@ function cambiarRedLocal(valor: boolean): void {
         <small class="ayuda">{{ t.ftp.redLocalAyuda }} {{ t.ftp.compartir.ayuda }}</small>
       </TextoAmpliable>
       <NButton
-        text
+        secondary
         type="primary"
         size="small"
         class="ftp-compartir"
         data-testid="ftp-compartir"
         @click="irACompartir"
-        >{{ t.ftp.compartir.enlace }}</NButton
       >
+        <template #icon
+          ><NIcon><ShareSocialOutline /></NIcon
+        ></template>
+        {{ t.ftp.compartir.enlace }}
+      </NButton>
     </div>
 
     <footer class="pie">

@@ -240,7 +240,7 @@ async function anadirYProbar(): Promise<void> {
     data-testid="guia-nube"
     :aria-label="t.titulo"
   >
-    <div class="wc-articulo introduccion">
+    <div class="wc-articulo wc-articulo--en-tarjeta introduccion">
       <h3 v-if="!sinTitulo">{{ t.titulo }}</h3>
       <p>{{ t.queEs }}</p>
       <Callout nivel="info">{{ t.apiKey }}</Callout>

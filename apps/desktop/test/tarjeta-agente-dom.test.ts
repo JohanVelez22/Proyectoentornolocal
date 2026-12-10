@@ -75,7 +75,7 @@ describe('TarjetaAgente › acciones coherentes', () => {
 
   it('sin MCP soportado el botón sigue, apagado y con el motivo', () => {
     const el = montar(
-      agente({ id: 'antigravity-cli', nombre: 'Antigravity CLI', mcpSoportado: false }),
+      agente({ id: 'antigravity', nombre: 'Antigravity CLI', mcpSoportado: false }),
     );
     const caja = el.querySelector('[data-conectar-no-aplica]')!;
     expect(caja.getAttribute('title')).toBe(t.mcpNoSoportado);

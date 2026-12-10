@@ -41,3 +41,18 @@ export function motorLocalPorDefecto(
   if (lmstudio === 'encendido' && ollama !== 'encendido') return 'lmstudio';
   return 'ollama';
 }
+
+/**
+ * Lo que ocupan los modelos de Ollama: lo que mide la carpeta de datos (Ollama propio) o, si eso da
+ * 0 B porque el Ollama es externo y guarda en otra parte, la suma de la lista de modelos. Sin
+ * ninguno de los dos datos, `null` (no se muestra una cifra inventada).
+ */
+export function espacioDeModelos(
+  espacioCarpeta: number | null | undefined,
+  modelos: readonly { tamanoBytes: number }[] | null,
+): number | null {
+  if (typeof espacioCarpeta === 'number' && espacioCarpeta > 0) return espacioCarpeta;
+  const suma = (modelos ?? []).reduce((n, m) => n + (m.tamanoBytes || 0), 0);
+  if (suma > 0) return suma;
+  return espacioCarpeta === 0 && modelos !== null && modelos.length === 0 ? 0 : null;
+}
