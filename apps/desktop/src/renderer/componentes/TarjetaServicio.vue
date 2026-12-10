@@ -347,7 +347,8 @@ function cambiarRedLocal(valor: boolean): void {
         <h3 :title="nombreServicio(servicio.nombre)">{{ nombreCabecera }}</h3>
         <div class="fila-estado">
           <span class="version" :class="{ numero: esNumeroVersion(servicio.version) }">{{
-            servicio.version ?? t.sinVersion
+            servicio.version ??
+            (servicio.id === 'ftp' ? textos.qa022.servicios.integrado : t.sinVersion)
           }}</span>
           <EstadoPunto class="estado" :estado="servicio.estado" :title="tituloEstado" />
         </div>
