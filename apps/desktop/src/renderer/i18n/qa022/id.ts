@@ -6,4 +6,8 @@ export const qa022Id: TextosQa022 = {
     enHerramienta: 'Lepaskan untuk memakainya di “{nombre}”',
     noAdmite: '“{nombre}” tidak menerima file yang dilepas. Gunakan tombolnya untuk memilih file.',
   },
+  vozATexto: {
+    cargando: 'Memeriksa program dan model yang terpasang…',
+    falloEstado: 'Tidak dapat memeriksa apa yang terpasang.',
+  },
 };

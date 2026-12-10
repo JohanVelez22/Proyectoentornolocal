@@ -7,4 +7,8 @@ export const qa022Nl: TextosQa022 = {
     noAdmite:
       '‘{nombre}’ accepteert geen neergezette bestanden. Kies het bestand met de knop van het hulpmiddel.',
   },
+  vozATexto: {
+    cargando: 'Geïnstalleerd programma en modellen controleren…',
+    falloEstado: 'Kon niet controleren wat er geïnstalleerd is.',
+  },
 };

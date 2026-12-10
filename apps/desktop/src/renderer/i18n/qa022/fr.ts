@@ -7,4 +7,8 @@ export const qa022Fr: TextosQa022 = {
     noAdmite:
       '« {nombre} » n’accepte pas les fichiers déposés. Utilisez son bouton pour choisir le fichier.',
   },
+  vozATexto: {
+    cargando: 'Vérification du programme et des modèles installés…',
+    falloEstado: 'Impossible de vérifier ce qui est installé.',
+  },
 };

@@ -6,4 +6,8 @@ export const qa022Pl: TextosQa022 = {
     enHerramienta: 'Upuść, aby użyć w „{nombre}”',
     noAdmite: '„{nombre}” nie przyjmuje upuszczonych plików. Wybierz plik przyciskiem narzędzia.',
   },
+  vozATexto: {
+    cargando: 'Sprawdzanie zainstalowanego programu i modeli…',
+    falloEstado: 'Nie udało się sprawdzić, co jest zainstalowane.',
+  },
 };

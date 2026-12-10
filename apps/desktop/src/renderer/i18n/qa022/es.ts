@@ -9,6 +9,10 @@ export const qa022Es = {
     enHerramienta: 'Suelte para usarlo en «{nombre}»',
     noAdmite: '«{nombre}» no admite archivos soltados. Use su botón para elegir el archivo.',
   },
+  vozATexto: {
+    cargando: 'Comprobando el programa y los modelos instalados…',
+    falloEstado: 'No se pudo comprobar qué hay instalado.',
+  },
 };
 
 export type TextosQa022 = typeof qa022Es;

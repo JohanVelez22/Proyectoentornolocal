@@ -7,4 +7,8 @@ export const qa022De: TextosQa022 = {
     noAdmite:
       '„{nombre}“ nimmt keine abgelegten Dateien an. Wählen Sie die Datei über die Schaltfläche des Werkzeugs.',
   },
+  vozATexto: {
+    cargando: 'Installiertes Programm und Modelle werden geprüft…',
+    falloEstado: 'Es konnte nicht geprüft werden, was installiert ist.',
+  },
 };

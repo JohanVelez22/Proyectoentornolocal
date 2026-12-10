@@ -6,4 +6,8 @@ export const qa022En: TextosQa022 = {
     enHerramienta: 'Drop to use it in “{nombre}”',
     noAdmite: '“{nombre}” does not accept dropped files. Use its button to choose the file.',
   },
+  vozATexto: {
+    cargando: 'Checking the installed program and models…',
+    falloEstado: 'Could not check what is installed.',
+  },
 };

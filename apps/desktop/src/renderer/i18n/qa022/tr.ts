@@ -7,4 +7,8 @@ export const qa022Tr: TextosQa022 = {
     noAdmite:
       '“{nombre}” bırakılan dosyaları kabul etmez. Dosyayı seçmek için aracın düğmesini kullanın.',
   },
+  vozATexto: {
+    cargando: 'Yüklü program ve modeller denetleniyor…',
+    falloEstado: 'Neyin yüklü olduğu denetlenemedi.',
+  },
 };

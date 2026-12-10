@@ -7,4 +7,8 @@ export const qa022Pt: TextosQa022 = {
     noAdmite:
       '«{nombre}» não aceita arquivos soltos. Use o botão da ferramenta para escolher o arquivo.',
   },
+  vozATexto: {
+    cargando: 'Verificando o programa e os modelos instalados…',
+    falloEstado: 'Não foi possível verificar o que está instalado.',
+  },
 };

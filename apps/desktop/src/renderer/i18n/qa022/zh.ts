@@ -6,4 +6,8 @@ export const qa022Zh: TextosQa022 = {
     enHerramienta: '松开即可在「{nombre}」中使用',
     noAdmite: '「{nombre}」不支持拖放文件。请使用其按钮选择文件。',
   },
+  vozATexto: {
+    cargando: '正在检查已安装的程序和模型…',
+    falloEstado: '无法检查已安装的内容。',
+  },
 };

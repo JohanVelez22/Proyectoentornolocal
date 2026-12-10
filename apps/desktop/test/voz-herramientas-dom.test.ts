@@ -295,6 +295,45 @@ describe('Voz a texto', () => {
     expect(herramientas.transcribirArchivo).not.toHaveBeenCalled();
   });
 
+  it('H-12: mientras llega el estado solo hay un esqueleto (sin «Formatos admitidos: .» ni listas vacías)', async () => {
+    let soltar: (v: unknown) => void = () => undefined;
+    const herramientas = {
+      transcripcionEstado: vi.fn(() => new Promise((r) => (soltar = r))),
+      transcribirArchivo: vi.fn(),
+      transcribirGrabacion: vi.fn(),
+    };
+    const { el } = await montar(VozATexto, herramientas);
+    expect(el.querySelector('[data-testid="stt-cargando"]')).not.toBeNull();
+    expect(el.querySelector('[role="status"]')).not.toBeNull();
+    expect(el.querySelector('[data-testid="zona-stt"]')).toBeNull();
+    expect(el.querySelector('[data-testid="stt-preparar"]')).toBeNull();
+    expect(el.textContent).not.toMatch(/:\s*\.\s/);
+    soltar(estadoStt({}));
+    await esperar();
+    expect(el.querySelector('[data-testid="stt-cargando"]')).toBeNull();
+    expect(el.querySelector('[data-testid="zona-stt"]')).not.toBeNull();
+    expect(el.textContent).toContain('WAV, MP3, OGG, FLAC');
+  });
+
+  it('H-12: si el estado no se puede leer, ofrece reintentar en vez de un esqueleto eterno', async () => {
+    const herramientas = {
+      transcripcionEstado: vi
+        .fn()
+        .mockRejectedValueOnce(new Error('x'))
+        .mockImplementation(async () => estadoStt({})),
+      transcribirArchivo: vi.fn(),
+      transcribirGrabacion: vi.fn(),
+    };
+    const { el } = await montar(VozATexto, herramientas);
+    const boton = el.querySelector(
+      '[data-testid="stt-cargando"] button',
+    ) as HTMLButtonElement | null;
+    expect(boton).not.toBeNull();
+    boton!.click();
+    await esperar();
+    expect(el.querySelector('[data-testid="zona-stt"]')).not.toBeNull();
+  });
+
   it('un clic empieza a grabar con indicador rojo y temporizador, otro clic apaga el micrófono', async () => {
     const pistas = [{ stop: vi.fn() }];
     const pedidos: unknown[] = [];

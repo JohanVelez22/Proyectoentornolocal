@@ -7,4 +7,8 @@ export const qa022Ja: TextosQa022 = {
     noAdmite:
       '「{nombre}」はドロップしたファイルを受け付けません。ツールのボタンでファイルを選んでください。',
   },
+  vozATexto: {
+    cargando: 'インストール済みのプログラムとモデルを確認しています…',
+    falloEstado: 'インストール状況を確認できませんでした。',
+  },
 };
