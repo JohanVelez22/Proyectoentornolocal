@@ -416,6 +416,37 @@ describe('perfiles (D27): validación en el proceso principal', () => {
     ).toThrow(/diálogo/);
   });
 
+  it('«Usar este cambio para los demás»: el prefijo nuevo puede ser la carpeta PADRE de una elegida', () => {
+    // Antes: prefijoDesdeElegida deducía `…\proyectos` de `…\proyectos\tienda` y la vista previa
+    // fallaba con «Elija la carpeta desde el diálogo» (el padre nunca pasó por un diálogo).
+    const e = new RutasElegidas();
+    e.registrar(leido);
+    const sitio = path.join(carpeta, 'proyectos', 'tienda');
+    e.registrar(sitio);
+    const padre = path.join(carpeta, 'proyectos');
+    expect(
+      validarVistaPreviaPerfil(
+        leido,
+        {
+          rutas: { tienda: sitio },
+          prefijos: [{ viejo: 'C:\\Users\\viejo\\proyectos', nuevo: padre }],
+        },
+        e,
+      ).prefijos,
+    ).toEqual([{ viejo: 'C:\\Users\\viejo\\proyectos', nuevo: padre }]);
+    // Ni una carpeta hermana, ni una que solo empieza igual, ni la raíz.
+    for (const nuevo of [
+      path.join(carpeta, 'otros'),
+      path.join(carpeta, 'proyectos', 'tiend'),
+      `${padre}2`,
+      path.parse(carpeta).root,
+    ]) {
+      expect(() =>
+        validarVistaPreviaPerfil(leido, { rutas: {}, prefijos: [{ viejo: 'C:\\x', nuevo }] }, e),
+      ).toThrow(/diálogo/);
+    }
+  });
+
   it('vista previa: ids y topes razonables', () => {
     const e = new RutasElegidas();
     e.registrar(leido);
