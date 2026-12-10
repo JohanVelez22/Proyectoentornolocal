@@ -504,6 +504,7 @@ export const zh: TextosParciales = {
       'proyectos.venv_ajeno':
         '项目自带 .venv，WolfCore Dev 不会执行外部仓库中的 Python：请删除它并重新创建环境。',
       'proyectos.paso_base_no_omitible': '新建项目时无法跳过“创建数据库”步骤。',
+      'proyectos.sin_composer': '尚未安装 Composer：请使用“安装缺少的项”或在“服务”中安装。',
       'proyectos.sin_php': '尚未安装 PHP：请在“服务”中安装。',
       'proyectos.php_no_instalado': 'PHP {version} 未安装：请在“服务”中安装。',
       'proyectos.python_no_instalado': 'Python {version} 未安装：请在“服务”中安装。',
@@ -4360,6 +4361,28 @@ export const zh: TextosParciales = {
     idioma: (idioma: string) => `语言：${idioma}`,
   },
   nuevoProyecto: {
+    requisitos: {
+      titulo: '此项目需要的内容',
+      comprobando: '正在检查所需内容…',
+      instalado: (v: string): string => (v ? `已安装（${v}）` : '已安装'),
+      seInstalara: (v: string, tam: string | null): string =>
+        `缺少：将安装版本 ${v}${tam ? ` (${tam})` : ''}`,
+      sinVersion: '缺少，且无法访问版本目录（可能没有网络连接）。',
+      manual: '缺少：请在“服务 › 版本”中安装。',
+      instalarFalta: '安装缺少的项',
+      explicacion: '从官方来源下载，并在安装前校验其哈希值。',
+      reintentar: '重试',
+      volverAComprobar: '重新检查',
+      todoListo: '一切就绪：现在可以创建项目了。',
+      faltanAntes: '请先安装缺少的项，再创建项目。',
+      seInstalaraEnResumen: (n: string): string =>
+        `${n} 尚未安装：可在摘要中于创建项目前一步完成安装。`,
+      errorComprobar: '无法检查所需内容。',
+    },
+    final: {
+      listoEn: (url: string): string => `项目已就绪：${url}`,
+      abrirCarpeta: '打开文件夹',
+    },
     titulo: '新建项目',
     boton: '创建新项目',
     descripcion: '从零创建项目：文件夹、带 HTTPS 的站点、数据库及其连接配置。',
@@ -4449,6 +4472,7 @@ export const zh: TextosParciales = {
       huellaDebil: '请确认您了解 WordPress 校验和较弱。',
     },
     acciones: {
+      requisitos: '安装缺少的项',
       cambiarCarpeta: '选择其他文件夹',
       cambiarBase: '更改数据库名称',
       cambiarNombre: '更改名称',

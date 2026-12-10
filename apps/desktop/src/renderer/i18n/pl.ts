@@ -636,6 +636,8 @@ export const pl: TextosParciales = {
         'Projekt zawiera własny folder .venv, a WolfCore Dev nie uruchamia interpretera Python z obcego repozytorium: należy go usunąć i ponownie utworzyć środowisko.',
       'proyectos.paso_base_no_omitible':
         'Kroku „Utwórz bazę danych” dla nowego projektu nie można pominąć.',
+      'proyectos.sin_composer':
+        'Composer nie jest zainstalowany: należy go zainstalować przyciskiem „Zainstaluj brakujące” lub w sekcji Usługi.',
       'proyectos.sin_php': 'PHP nie jest zainstalowane: należy je zainstalować w sekcji Usługi.',
       'proyectos.php_no_instalado':
         'PHP {version} nie jest zainstalowane: należy je zainstalować w sekcji Usługi.',
@@ -4845,6 +4847,30 @@ export const pl: TextosParciales = {
     idioma: (idioma: string) => `Język: ${idioma}`,
   },
   nuevoProyecto: {
+    requisitos: {
+      titulo: 'Czego potrzebuje ten projekt',
+      comprobando: 'Sprawdzanie, czego potrzeba…',
+      instalado: (v: string): string => (v ? `Zainstalowano (${v})` : 'Zainstalowano'),
+      seInstalara: (v: string, tam: string | null): string =>
+        `Brak: zostanie zainstalowana wersja ${v}${tam ? ` (${tam})` : ''}`,
+      sinVersion:
+        'Brak, a katalogu wersji nie udało się sprawdzić (brak połączenia z Internetem?).',
+      manual: 'Brak: należy zainstalować w sekcji Usługi › Wersje.',
+      instalarFalta: 'Zainstaluj brakujące',
+      explicacion:
+        'Pobierane jest z oficjalnego źródła, a jego suma kontrolna jest sprawdzana przed instalacją.',
+      reintentar: 'Ponów',
+      volverAComprobar: 'Sprawdź ponownie',
+      todoListo: 'Wszystko gotowe: można utworzyć projekt.',
+      faltanAntes: 'Przed utworzeniem projektu należy zainstalować brakujące elementy.',
+      seInstalaraEnResumen: (n: string): string =>
+        `${n} nie jest zainstalowane: w podsumowaniu można je zainstalować w jednym kroku, przed utworzeniem projektu.`,
+      errorComprobar: 'Nie udało się sprawdzić, czego potrzeba.',
+    },
+    final: {
+      listoEn: (url: string): string => `Projekt gotowy pod adresem ${url}`,
+      abrirCarpeta: 'Otwórz folder',
+    },
     titulo: 'Nowy projekt',
     boton: 'Utwórz nowy projekt',
     descripcion:
@@ -4944,6 +4970,7 @@ export const pl: TextosParciales = {
         'Proszę potwierdzić zrozumienie ryzyka związanego ze słabą sumą kontrolną WordPress.',
     },
     acciones: {
+      requisitos: 'Zainstaluj brakujące',
       cambiarCarpeta: 'Wybierz inny folder',
       cambiarBase: 'Zmień nazwę bazy danych',
       cambiarNombre: 'Zmień nazwę',

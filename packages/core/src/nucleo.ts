@@ -416,7 +416,22 @@ import { ID_PROCESO_REVERB, ReverbSitio, type EstadoReverb } from './proyectos/r
 import { esUsuarioDeProyecto, usuarioDeProyecto } from './bd/usuarioProyecto';
 import { errorUsuarioEnUso } from './bd/clienteMysql';
 import type { SecretosReceta } from './proyectos/pasos';
-import { VERSION_WORDPRESS, type PedidoProyecto } from './proyectos/generadores';
+import {
+  generador,
+  generadorDePlantilla,
+  TIPOS_GENERADOR,
+  VERSION_WORDPRESS,
+  type Generador,
+  type PedidoProyecto,
+  type TipoGenerador,
+} from './proyectos/generadores';
+import {
+  HERRAMIENTAS_PROYECTO,
+  herramientasDeReceta,
+  requisitosProyecto,
+  type HerramientaProyecto,
+  type RequisitoProyecto,
+} from './proyectos/requisitos';
 import { RegistroPasos } from './proyectos/pasos';
 import { registrarPasosReales, type DepsPasos } from './proyectos/pasos/index';
 import { leerHuellaWordpress } from './proyectos/pasos/descargarPlantilla';
@@ -7684,6 +7699,51 @@ export class Nucleo {
   }
 
   /**
+   * Qué necesita un proyecto nuevo de este tipo (o de esta plantilla) y qué falta: servidor web,
+   * PHP, Composer, Node, Python… con la versión con huella oficial que se instalaría. Solo lee:
+   * el asistente lo muestra antes de crear y ofrece «Instalar lo que falta».
+   */
+  async requisitosProyecto(p: {
+    tipo: string;
+    plantilla?: string;
+    starterKit?: 'ninguno' | 'react' | 'vue' | 'livewire';
+  }): Promise<RequisitoProyecto[]> {
+    let gen: Generador;
+    let runtimes: Record<string, string> = {};
+    if (p.plantilla !== undefined) {
+      const pl = await this.plantillas.cargar(p.plantilla);
+      gen = generadorDePlantilla(pl);
+      runtimes = { ...(pl.runtimes ?? {}) };
+    } else {
+      if (!(TIPOS_GENERADOR as readonly string[]).includes(p.tipo)) {
+        throw new ErrorWolf('proyectos.argumento_invalido', 'El tipo de proyecto no existe.', {
+          campo: 'tipo',
+        });
+      }
+      gen = generador(p.tipo as TipoGenerador);
+    }
+    const pasos = gen.pasos({
+      tipo: (p.plantilla === undefined ? p.tipo : 'estatico') as TipoGenerador,
+      nombre: 'demo',
+      carpeta: path.join(this.rutas.base, 'demo'),
+      base: null,
+      opciones: p.starterKit && p.starterKit !== 'ninguno' ? { starterKit: p.starterKit } : {},
+    });
+    const usadas = new Set<HerramientaProyecto>(
+      herramientasDeReceta(pasos, { ...runtimes, ...(gen.runtimes ?? {}) }),
+    );
+    if (TIPOS_CON_PHP.includes(gen.tipoSitio)) usadas.add('php');
+    if (gen.tipoSitio === 'fastapi') usadas.add('python');
+    return requisitosProyecto(
+      HERRAMIENTAS_PROYECTO.filter((h) => usadas.has(h)),
+      {
+        plan: (s) => this.planPrimerosPasos(s),
+        instalados: (s) => this.instalador.instalados(s),
+      },
+    );
+  }
+
+  /**
    * Proyecto nuevo desde un generador (Laravel, CodeIgniter, Symfony, FastAPI, WordPress o
    * estático): valida el pedido, crea la carpeta, el sitio y corre su receta (el avance llega por
    * `receta:progreso`). Nunca pisa una carpeta con archivos; si un paso falla no borra nada y el
@@ -7701,6 +7761,10 @@ export class Nucleo {
         basesDe: async (objetivo) => (await this.bd.listar(objetivo)).map((b) => b.nombre),
         phpInstaladas: () => this.instalador.instalados('php'),
         pythonInstaladas: () => this.instalador.instalados('python'),
+        herramientaInstalada: async (h) =>
+          h === 'composer'
+            ? (await this.composer.rutaPhar()) !== null
+            : (await this.instalador.instalados(h)).length > 0,
         iniciarProcesos: async (id) => {
           const sitio = (await this.sitios.listar()).find((s) => s.id === id);
           for (const proc of sitio?.procesos ?? []) {

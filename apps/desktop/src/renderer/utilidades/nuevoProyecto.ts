@@ -513,6 +513,7 @@ export type AccionError =
   | 'cambiarNombre'
   | 'reintentarPaso'
   | 'servicios'
+  | 'requisitos'
   | 'confirmarHuella';
 
 const ACCIONES: Record<string, AccionError> = {
@@ -523,9 +524,12 @@ const ACCIONES: Record<string, AccionError> = {
   'proyectos.nombre_invalido': 'cambiarNombre',
   'proyectos.dominio_existe': 'cambiarNombre',
   'proyectos.paso_base_no_omitible': 'reintentarPaso',
-  'proyectos.sin_php': 'servicios',
+  // Falta algo que el resumen puede instalar en un paso (equipo limpio).
+  'proyectos.sin_php': 'requisitos',
+  'proyectos.sin_composer': 'requisitos',
+  'runtimes.falta_runtime': 'requisitos',
   'proyectos.php_no_instalado': 'servicios',
-  'proyectos.sin_python': 'servicios',
+  'proyectos.sin_python': 'requisitos',
   'proyectos.python_no_instalado': 'servicios',
   'catalogo.huella_debil': 'confirmarHuella',
 };

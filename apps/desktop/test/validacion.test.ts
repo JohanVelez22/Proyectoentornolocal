@@ -13,6 +13,7 @@ import {
   ipv4,
   urlFtpSegura,
   urlHttp,
+  validarPedidoRequisitos,
 } from '../src/main/validacion';
 
 const dir = mkdtempSync(join(tmpdir(), 'pel-val-'));
@@ -149,6 +150,30 @@ describe('D25: ipv4', () => {
       null,
     ]) {
       expect(() => ipv4(mala), String(mala)).toThrow();
+    }
+  });
+});
+
+describe('requisitos de Nuevo proyecto (solo tipo, plantilla y starter kit)', () => {
+  it('acepta un tipo conocido con su starter kit y una plantilla por id', () => {
+    expect(validarPedidoRequisitos({ tipo: 'laravel', starterKit: 'react' })).toEqual({
+      tipo: 'laravel',
+      starterKit: 'react',
+    });
+    expect(validarPedidoRequisitos({ tipo: 'estatico', plantilla: 'mi-plantilla' })).toEqual({
+      tipo: 'estatico',
+      plantilla: 'mi-plantilla',
+    });
+  });
+  it('rechaza tipos, kits, plantillas con ruta y claves que no vienen al caso', () => {
+    for (const v of [
+      null,
+      { tipo: 'cobol' },
+      { tipo: 'laravel', starterKit: 'angular' },
+      { tipo: 'laravel', plantilla: '../x' },
+      { tipo: 'laravel', carpeta: 'C:/x' },
+    ]) {
+      expect(() => validarPedidoRequisitos(v)).toThrow();
     }
   });
 });

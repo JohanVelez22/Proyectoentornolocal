@@ -647,6 +647,7 @@ const api: ApiEntorno = {
     resumenReceta: (sitioId) => invocar('proyectos.resumenReceta', sitioId),
     crearSitio: (datos, receta) => invocar('proyectos.crearSitio', datos, receta),
     crear: (pedido) => invocar('proyectos.crear', pedido),
+    requisitos: (pedido) => invocar('proyectos.requisitos', pedido),
     huellaWordpress: (version) => invocar('proyectos.huellaWordpress', version),
     confiar: (sitioId) => invocar('proyectos.confiar', sitioId),
   },

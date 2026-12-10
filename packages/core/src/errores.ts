@@ -850,6 +850,7 @@ export const PARAMETROS_ERROR = {
   'proyectos.venv_ajeno': [],
   'proyectos.paso_base_no_omitible': [],
   'proyectos.sin_php': [],
+  'proyectos.sin_composer': [],
   'proyectos.php_no_instalado': ['version'],
   'proyectos.python_no_instalado': ['version'],
   // servidor MCP

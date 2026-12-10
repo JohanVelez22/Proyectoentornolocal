@@ -306,6 +306,41 @@ describe('composer-install', () => {
     await escribir(a.carpeta, 'composer.json', '{}');
     await expect(correr(a, 'composer-install')).rejects.toThrow(/Composer/);
   });
+
+  it('sin Composer los tres pasos dan proyectos.sin_composer (para ofrecer instalarlo)', async () => {
+    const a = await armar();
+    a.deps.composerPhar = async () => null;
+    a.registro = registrarPasosReales(new RegistroPasos(), a.deps);
+    await expect(
+      correr(a, 'crear-desde-composer', { paquete: 'laravel/laravel' }),
+    ).rejects.toMatchObject({ codigo: 'proyectos.sin_composer' });
+    await escribir(a.carpeta, 'composer.json', '{}');
+    await expect(correr(a, 'composer-install')).rejects.toMatchObject({
+      codigo: 'proyectos.sin_composer',
+    });
+    await expect(
+      correr(a, 'composer-requerir', { paquetes: ['symfony/webapp-pack'] }),
+    ).rejects.toMatchObject({ codigo: 'proyectos.sin_composer' });
+    expect(a.llamadas).toHaveLength(0);
+  });
+
+  it('un Composer que falla por una extensión de PHP dice la causa y cómo resolverla', async () => {
+    const a = await armar({
+      codigo: 1,
+      salida: ['The openssl extension is required for SSL/TLS protection but is not available.'],
+    });
+    await expect(correr(a, 'crear-desde-composer', { paquete: 'laravel/laravel' })).rejects.toThrow(
+      /terminó con el código 1\. Causa: .*openssl.*PHP › Extensiones/,
+    );
+  });
+
+  it('un PHP que no arranca por falta de Visual C++ (0xC0000135) lo explica', async () => {
+    for (const codigo of [-1073741515, 3221225781]) {
+      const a = await armar({ codigo });
+      await escribir(a.carpeta, 'composer.json', '{}');
+      await expect(correr(a, 'composer-install')).rejects.toThrow(/Visual C\+\+.*Doctor/);
+    }
+  });
 });
 
 /* ───────────── cancelación ───────────── */

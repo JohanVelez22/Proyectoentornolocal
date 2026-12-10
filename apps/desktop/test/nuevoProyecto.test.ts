@@ -290,10 +290,13 @@ describe('errores con acción', () => {
     expect(accionDeError('proyectos.nombre_invalido')).toBe('cambiarNombre');
     expect(accionDeError('proyectos.dominio_existe')).toBe('cambiarNombre');
     expect(accionDeError('proyectos.paso_base_no_omitible')).toBe('reintentarPaso');
-    expect(accionDeError('proyectos.sin_php')).toBe('servicios');
     expect(accionDeError('proyectos.php_no_instalado')).toBe('servicios');
     expect(accionDeError('proyectos.python_no_instalado')).toBe('servicios');
-    expect(accionDeError('proyectos.sin_python')).toBe('servicios');
+    // Equipo limpio: lo que falta se instala en un paso desde el resumen.
+    expect(accionDeError('proyectos.sin_php')).toBe('requisitos');
+    expect(accionDeError('proyectos.sin_python')).toBe('requisitos');
+    expect(accionDeError('proyectos.sin_composer')).toBe('requisitos');
+    expect(accionDeError('runtimes.falta_runtime')).toBe('requisitos');
     expect(accionDeError('catalogo.huella_debil')).toBe('confirmarHuella');
   });
   it('un código desconocido o ausente no trae acción', () => {

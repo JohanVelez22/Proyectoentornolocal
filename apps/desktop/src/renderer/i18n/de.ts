@@ -646,6 +646,8 @@ export const de: TextosParciales = {
         'Das Projekt bringt ein eigenes .venv mit und WolfCore Dev führt kein Python aus fremden Repositories aus: Löschen Sie es und erstellen Sie die Umgebung neu.',
       'proyectos.paso_base_no_omitible':
         'Der Schritt „Datenbank erstellen“ eines neuen Projekts kann nicht übersprungen werden.',
+      'proyectos.sin_composer':
+        'Composer ist nicht installiert: Installieren Sie es mit „Fehlendes installieren“ oder unter Dienste.',
       'proyectos.sin_php': 'Kein PHP installiert: Installieren Sie es unter Dienste.',
       'proyectos.php_no_instalado':
         'PHP {version} ist nicht installiert: Installieren Sie es unter Dienste.',
@@ -4861,6 +4863,30 @@ export const de: TextosParciales = {
     idioma: (idioma: string) => `Sprache: ${idioma}`,
   },
   nuevoProyecto: {
+    requisitos: {
+      titulo: 'Was dieses Projekt braucht',
+      comprobando: 'Es wird geprüft, was benötigt wird…',
+      instalado: (v: string): string => (v ? `Installiert (${v})` : 'Installiert'),
+      seInstalara: (v: string, tam: string | null): string =>
+        `Fehlt: Version ${v} wird installiert${tam ? ` (${tam})` : ''}`,
+      sinVersion:
+        'Fehlt, und der Versionskatalog war nicht erreichbar (keine Internetverbindung?).',
+      manual: 'Fehlt: Installieren Sie es unter Dienste › Versionen.',
+      instalarFalta: 'Fehlendes installieren',
+      explicacion:
+        'Es wird von der offiziellen Quelle geladen und vor der Installation anhand seiner Prüfsumme verifiziert.',
+      reintentar: 'Erneut versuchen',
+      volverAComprobar: 'Erneut prüfen',
+      todoListo: 'Alles bereit: Sie können das Projekt jetzt erstellen.',
+      faltanAntes: 'Installieren Sie das Fehlende, bevor Sie das Projekt erstellen.',
+      seInstalaraEnResumen: (n: string): string =>
+        `${n} ist nicht installiert: In der Zusammenfassung können Sie es in einem Schritt installieren, bevor das Projekt erstellt wird.`,
+      errorComprobar: 'Es konnte nicht geprüft werden, was benötigt wird.',
+    },
+    final: {
+      listoEn: (url: string): string => `Projekt bereit unter ${url}`,
+      abrirCarpeta: 'Ordner öffnen',
+    },
     titulo: 'Neues Projekt',
     boton: 'Neues Projekt erstellen',
     descripcion:
@@ -4963,6 +4989,7 @@ export const de: TextosParciales = {
       huellaDebil: 'Bestätigen Sie, dass Sie verstehen, dass die WordPress-Prüfsumme schwach ist.',
     },
     acciones: {
+      requisitos: 'Fehlendes installieren',
       cambiarCarpeta: 'Anderen Ordner wählen',
       cambiarBase: 'Datenbanknamen ändern',
       cambiarNombre: 'Namen ändern',

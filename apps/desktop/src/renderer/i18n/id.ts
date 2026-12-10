@@ -604,6 +604,8 @@ export const id: TextosParciales = {
         'Proyek ini membawa .venv sendiri dan WolfCore Dev tidak menjalankan Python dari repositori luar: hapus lalu buat ulang lingkungannya.',
       'proyectos.paso_base_no_omitible':
         'Langkah "Buat basis data" pada proyek baru tidak dapat dilewati.',
+      'proyectos.sin_composer':
+        'Composer belum terinstal: instal dengan “Instal yang kurang” atau dari Layanan.',
       'proyectos.sin_php': 'PHP belum terinstal: instal dari Layanan.',
       'proyectos.php_no_instalado': 'PHP {version} belum terinstal: instal dari Layanan.',
       'proyectos.python_no_instalado': 'Python {version} belum terinstal: instal dari Layanan.',
@@ -4758,6 +4760,28 @@ export const id: TextosParciales = {
     idioma: (idioma: string) => `Bahasa: ${idioma}`,
   },
   nuevoProyecto: {
+    requisitos: {
+      titulo: 'Yang dibutuhkan proyek ini',
+      comprobando: 'Memeriksa yang dibutuhkan…',
+      instalado: (v: string): string => (v ? `Terinstal (${v})` : 'Terinstal'),
+      seInstalara: (v: string, tam: string | null): string =>
+        `Kurang: versi ${v} akan diinstal${tam ? ` (${tam})` : ''}`,
+      sinVersion: 'Kurang, dan katalog versi tidak dapat diakses (tidak ada koneksi Internet?).',
+      manual: 'Kurang: instal dari Layanan › Versi.',
+      instalarFalta: 'Instal yang kurang',
+      explicacion: 'Diunduh dari sumber resmi dan checksum-nya diverifikasi sebelum diinstal.',
+      reintentar: 'Coba lagi',
+      volverAComprobar: 'Periksa lagi',
+      todoListo: 'Semua siap: Anda dapat membuat proyek sekarang.',
+      faltanAntes: 'Instal yang kurang sebelum membuat proyek.',
+      seInstalaraEnResumen: (n: string): string =>
+        `${n} belum terinstal: di ringkasan Anda dapat menginstalnya dalam satu langkah, sebelum membuat proyek.`,
+      errorComprobar: 'Tidak dapat memeriksa yang dibutuhkan.',
+    },
+    final: {
+      listoEn: (url: string): string => `Proyek siap di ${url}`,
+      abrirCarpeta: 'Buka folder',
+    },
     titulo: 'Proyek baru',
     boton: 'Buat proyek baru',
     descripcion: 'Buat proyek dari awal: folder, situs dengan HTTPS, basis data, dan koneksinya.',
@@ -4854,6 +4878,7 @@ export const id: TextosParciales = {
       huellaDebil: 'Konfirmasi bahwa Anda memahami hash WordPress lemah.',
     },
     acciones: {
+      requisitos: 'Instal yang kurang',
       cambiarCarpeta: 'Pilih folder lain',
       cambiarBase: 'Ubah nama basis data',
       cambiarNombre: 'Ubah nama',

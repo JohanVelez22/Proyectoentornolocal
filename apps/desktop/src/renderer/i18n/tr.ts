@@ -598,6 +598,8 @@ export const tr: TextosParciales = {
       'proyectos.venv_ajeno':
         'Proje kendi .venv klasörünü içeriyor ve WolfCore Dev yabancı bir depodaki Python’ı çalıştırmaz: silin ve ortamı yeniden oluşturun.',
       'proyectos.paso_base_no_omitible': 'Yeni bir projede "Veritabanı oluştur" adımı atlanamaz.',
+      'proyectos.sin_composer':
+        'Composer yüklü değil: “Eksikleri yükle” ile ya da Hizmetler bölümünden yükleyin.',
       'proyectos.sin_php': 'Yüklü PHP yok: Hizmetler bölümünden yükleyin.',
       'proyectos.php_no_instalado': 'PHP {version} yüklü değil: Hizmetler bölümünden yükleyin.',
       'proyectos.python_no_instalado':
@@ -4694,6 +4696,28 @@ export const tr: TextosParciales = {
     idioma: (idioma: string) => `Dil: ${idioma}`,
   },
   nuevoProyecto: {
+    requisitos: {
+      titulo: 'Bu projenin ihtiyaçları',
+      comprobando: 'Gerekenler denetleniyor…',
+      instalado: (v: string): string => (v ? `Yüklü (${v})` : 'Yüklü'),
+      seInstalara: (v: string, tam: string | null): string =>
+        `Eksik: ${v} sürümü yüklenecek${tam ? ` (${tam})` : ''}`,
+      sinVersion: 'Eksik ve sürüm kataloğuna ulaşılamadı (İnternet bağlantısı yok mu?).',
+      manual: 'Eksik: Hizmetler › Sürümler bölümünden yükleyin.',
+      instalarFalta: 'Eksikleri yükle',
+      explicacion: 'Resmî kaynaktan indirilir ve yüklemeden önce sağlama toplamı doğrulanır.',
+      reintentar: 'Yeniden dene',
+      volverAComprobar: 'Yeniden denetle',
+      todoListo: 'Her şey hazır: projeyi şimdi oluşturabilirsiniz.',
+      faltanAntes: 'Projeyi oluşturmadan önce eksikleri yükleyin.',
+      seInstalaraEnResumen: (n: string): string =>
+        `${n} yüklü değil: özette, projeyi oluşturmadan önce tek adımda yükleyebilirsiniz.`,
+      errorComprobar: 'Gerekenler denetlenemedi.',
+    },
+    final: {
+      listoEn: (url: string): string => `Proje hazır: ${url}`,
+      abrirCarpeta: 'Klasörü aç',
+    },
     titulo: 'Yeni proje',
     boton: 'Yeni proje oluştur',
     descripcion:
@@ -4788,6 +4812,7 @@ export const tr: TextosParciales = {
       huellaDebil: 'WordPress özetinin zayıf olduğunu anladığınızı onaylayın.',
     },
     acciones: {
+      requisitos: 'Eksikleri yükle',
       cambiarCarpeta: 'Başka klasör seç',
       cambiarBase: 'Veritabanı adını değiştir',
       cambiarNombre: 'Adı değiştir',

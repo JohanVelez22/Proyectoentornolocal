@@ -719,6 +719,61 @@ describe('crearProyecto (sobre fakes: sin red, sin Composer, sin bases reales)',
     await expect(readdir(base)).resolves.toEqual([]);
   });
 
+  describe('equipo limpio: lo que la receta necesita se comprueba antes de crear nada', () => {
+    const instaladas = (lista: string[]): Partial<DepsCrearProyecto> => ({
+      herramientaInstalada: async (h) => lista.includes(h),
+    });
+
+    it('Laravel sin Composer: proyectos.sin_composer, sin carpeta ni sitio', async () => {
+      await expect(crearProyecto(deps(instaladas(['php'])), nuevo())).rejects.toMatchObject({
+        codigo: 'proyectos.sin_composer',
+      });
+      expect(creados).toEqual([]);
+      expect(ejecutadas).toEqual([]);
+      await expect(readdir(base)).resolves.toEqual([]);
+    });
+
+    it('con Composer instalado Laravel se crea', async () => {
+      await crearProyecto(deps(instaladas(['php', 'composer'])), nuevo());
+      expect(creados).toHaveLength(1);
+    });
+
+    it('Laravel con starter kit también necesita Node (npm ci)', async () => {
+      await expect(
+        crearProyecto(
+          deps(instaladas(['php', 'composer'])),
+          nuevo({ opciones: { starterKit: 'react' } }),
+        ),
+      ).rejects.toMatchObject({ codigo: 'runtimes.falta_runtime', datos: { nombre: 'Node' } });
+      await expect(readdir(base)).resolves.toEqual([]);
+    });
+
+    it('React sin Node y Django sin Python fallan antes de crear la carpeta', async () => {
+      const sinNada = deps({ ...instaladas([]), pythonInstaladas: async () => [] });
+      await expect(
+        crearProyecto(
+          sinNada,
+          pedido('react', { carpeta: path.join(base, 'mi-tienda'), base: null }),
+        ),
+      ).rejects.toMatchObject({ codigo: 'runtimes.falta_runtime', datos: { nombre: 'Node' } });
+      await expect(
+        crearProyecto(
+          sinNada,
+          pedido('django', { carpeta: path.join(base, 'mi-tienda'), base: null }),
+        ),
+      ).rejects.toMatchObject({ codigo: 'proyectos.sin_python' });
+      await expect(readdir(base)).resolves.toEqual([]);
+    });
+
+    it('WordPress y la página PHP no piden Composer', async () => {
+      await crearProyecto(
+        deps(instaladas(['php'])),
+        pedido('php', { carpeta: path.join(base, 'mi-tienda'), base: null }),
+      );
+      expect(creados).toHaveLength(1);
+    });
+  });
+
   it('un PHP sin instalar da proyectos.php_no_instalado con código', async () => {
     await expect(crearProyecto(deps(), nuevo({ php: '8.1' }))).rejects.toMatchObject({
       codigo: 'proyectos.php_no_instalado',
@@ -872,6 +927,40 @@ describe('Nucleo.crearProyecto (estático, de punta a punta)', () => {
     nucleos.push(n);
     return n;
   };
+
+  it('equipo limpio: Laravel no crea nada sin PHP ni Composer, y los requisitos dicen qué falta', async () => {
+    const n = await crear();
+    const req = await n.requisitosProyecto({ tipo: 'laravel' });
+    expect(req.map((r) => r.servicio)).toEqual(['nginx', 'php', 'composer']);
+    expect(req.some((r) => r.estado === 'listo')).toBe(false);
+    const nodeReq = await n.requisitosProyecto({ tipo: 'laravel', starterKit: 'react' });
+    expect(nodeReq.map((r) => r.servicio)).toEqual(['nginx', 'php', 'composer', 'node']);
+    expect((await n.requisitosProyecto({ tipo: 'estatico' })).map((r) => r.servicio)).toEqual([
+      'nginx',
+    ]);
+    await expect(n.requisitosProyecto({ tipo: '../x' })).rejects.toMatchObject({
+      codigo: 'proyectos.argumento_invalido',
+    });
+    const carpeta = path.join(proyectos, 'tienda');
+    await expect(
+      n.crearProyecto({ tipo: 'laravel', nombre: 'tienda', carpeta, base: null, opciones: {} }),
+    ).rejects.toMatchObject({ codigo: 'proyectos.sin_php' });
+    await expect(readdir(proyectos)).resolves.toEqual([]);
+  });
+
+  it('con PHP pero sin Composer, Laravel falla con proyectos.sin_composer sin crear nada', async () => {
+    const n = await crear();
+    // PHP «instalado» en la carpeta de datos de prueba (solo la carpeta: no se ejecuta nada).
+    await mkdir(n.rutas.bin('php', '8.4'), { recursive: true });
+    writeFileSync(path.join(n.rutas.bin('php', '8.4'), 'php-cgi.exe'), '');
+    expect(await n.instalador.instalados('php')).toEqual(['8.4']);
+    const carpeta = path.join(proyectos, 'tienda');
+    await expect(
+      n.crearProyecto({ tipo: 'laravel', nombre: 'tienda', carpeta, base: null, opciones: {} }),
+    ).rejects.toMatchObject({ codigo: 'proyectos.sin_composer' });
+    await expect(readdir(proyectos)).resolves.toEqual([]);
+    expect((await n.config.leer()).sitios).toEqual([]);
+  });
 
   it('crea la carpeta con sus archivos, el sitio confiado y su dominio en hosts', async () => {
     const n = await crear();

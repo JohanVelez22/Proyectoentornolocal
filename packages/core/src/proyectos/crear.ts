@@ -22,6 +22,7 @@ import {
 import { validarIdPlantilla, type Plantilla } from './plantillas';
 import { motorDelPedido, VERSION_WORDPRESS } from './generadores/comun';
 import { mismaBase } from './pasos/bd';
+import { herramientasDeReceta, NOMBRE_HERRAMIENTA, type HerramientaProyecto } from './requisitos';
 import type { ResultadoReceta } from './recetas';
 
 /** Nombre del proyecto: minúsculas, dígitos y guiones; da el dominio `<nombre>.test`. */
@@ -96,6 +97,28 @@ export interface DepsCrearProyecto {
   quitarConfianza?: (sitioId: string) => Promise<unknown>;
   /** Extensiones de PHP activas en una rama (para avisar de las que pide la plantilla). */
   extensionesActivas?: (rama: string) => Promise<string[]>;
+  /**
+   * ¿Hay alguna versión instalada de la herramienta (Composer, Node…)? Con esto, lo que la receta
+   * necesita se comprueba antes de crear nada: en un equipo limpio la receta ya no se queda a
+   * medias con la carpeta y el sitio creados.
+   */
+  herramientaInstalada?: (h: HerramientaProyecto) => Promise<boolean>;
+}
+
+/** Error de una herramienta que falta (antes de crear nada). */
+export function errorFaltaHerramienta(h: HerramientaProyecto): ErrorWolf {
+  if (h === 'composer') {
+    return new ErrorWolf(
+      'proyectos.sin_composer',
+      'Composer no está instalado: no se creó nada. Instálelo con «Instalar lo que falta» o desde Servicios.',
+    );
+  }
+  const nombre = NOMBRE_HERRAMIENTA[h];
+  return new ErrorWolf(
+    'runtimes.falta_runtime',
+    `No hay ${nombre} instalado para este proyecto: instálelo desde Servicios.`,
+    { nombre },
+  );
 }
 
 /** Lo que el proceso principal pasa a una creación (por llamada; el núcleo no guarda nada de esto). */
@@ -485,6 +508,16 @@ async function crearProyectoInterno(
       'Falta la clave del usuario de la base del proyecto: no se creó nada.',
       { usuario: String(receta.find((x) => typeof x.args?.usuario === 'string')?.args?.usuario) },
     );
+  }
+
+  // Lo que la receta va a ejecutar (Composer, Node, Python…) tiene que estar instalado antes de
+  // crear la carpeta y el sitio. PHP ya se comprobó con su versión; Python también en FastAPI.
+  if (d.herramientaInstalada) {
+    const pedidos = { ...(plantilla?.runtimes ?? {}), ...(gen.runtimes ?? {}) };
+    for (const h of herramientasDeReceta(receta, pedidos)) {
+      if (h === 'php' || (h === 'python' && gen.tipoSitio === 'fastapi')) continue;
+      if (!(await d.herramientaInstalada(h))) throw errorFaltaHerramienta(h);
+    }
   }
 
   let creaCarpeta = false;

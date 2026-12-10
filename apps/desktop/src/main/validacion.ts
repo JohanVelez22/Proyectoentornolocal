@@ -2009,6 +2009,43 @@ export function validarPedidoProyecto(v: unknown, elegidas: RutasElegidas): Pedi
   return pedido as unknown as PedidoProyecto;
 }
 
+const STARTER_KITS_PEDIDO = ['ninguno', 'react', 'vue', 'livewire'] as const;
+
+/**
+ * Consulta de requisitos de "Nuevo proyecto": solo el tipo (o la plantilla) y el starter kit de
+ * Laravel, que cambia lo que hace falta (Node). No lleva rutas ni nombres.
+ */
+export function validarPedidoRequisitos(v: unknown): {
+  tipo: string;
+  plantilla?: string;
+  starterKit?: (typeof STARTER_KITS_PEDIDO)[number];
+} {
+  const o = objetoPlano<Record<string, unknown>>(v, 'requisitos');
+  for (const k of Object.keys(o)) {
+    if (!['tipo', 'plantilla', 'starterKit'].includes(k)) {
+      throw new Error('Argumento no válido: requisitos');
+    }
+  }
+  if (
+    typeof o['tipo'] !== 'string' ||
+    !(TIPOS_GENERADOR as readonly string[]).includes(o['tipo'])
+  ) {
+    throw new Error('Argumento no válido: tipo');
+  }
+  const kit = o['starterKit'];
+  if (
+    kit !== undefined &&
+    (typeof kit !== 'string' || !(STARTER_KITS_PEDIDO as readonly string[]).includes(kit))
+  ) {
+    throw new Error('Argumento no válido: starterKit');
+  }
+  return {
+    tipo: o['tipo'],
+    ...(o['plantilla'] !== undefined ? { plantilla: idPlantilla(o['plantilla']) } : {}),
+    ...(kit !== undefined ? { starterKit: kit as (typeof STARTER_KITS_PEDIDO)[number] } : {}),
+  };
+}
+
 /** Id de una plantilla de proyecto: minúsculas, números y guiones (nunca una ruta). */
 export function idPlantilla(v: unknown): string {
   const t = textoAcotado(v, 1, 80, 'plantilla');

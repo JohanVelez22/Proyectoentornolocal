@@ -566,6 +566,8 @@ export const hi: TextosParciales = {
       'proyectos.venv_ajeno':
         'प्रोजेक्ट में अपना खुद का .venv है और WolfCore Dev किसी बाहरी रिपॉजिटरी का Python नहीं चलाता: इसे हटाएं और वातावरण फिर से बनाएं।',
       'proyectos.paso_base_no_omitible': 'नए प्रोजेक्ट के लिए "डेटाबेस बनाएं" चरण को छोड़ा नहीं जा सकता।',
+      'proyectos.sin_composer':
+        'Composer इंस्टॉल नहीं है: इसे “जो कमी है उसे इंस्टॉल करें” से या सेवाएँ से इंस्टॉल करें।',
       'proyectos.sin_php': 'PHP इंस्टॉल नहीं है: इसे सेवाएँ से इंस्टॉल करें।',
       'proyectos.php_no_instalado': 'PHP {version} इंस्टॉल नहीं है: इसे सेवाएँ से इंस्टॉल करें।',
       'proyectos.python_no_instalado': 'Python {version} इंस्टॉल नहीं है: इसे सेवाएँ से इंस्टॉल करें।',
@@ -4623,6 +4625,28 @@ export const hi: TextosParciales = {
     idioma: (idioma: string) => `भाषा: ${idioma}`,
   },
   nuevoProyecto: {
+    requisitos: {
+      titulo: 'इस प्रोजेक्ट को क्या चाहिए',
+      comprobando: 'ज़रूरी चीज़ें जाँची जा रही हैं…',
+      instalado: (v: string): string => (v ? `इंस्टॉल है (${v})` : 'इंस्टॉल है'),
+      seInstalara: (v: string, tam: string | null): string =>
+        `नहीं है: संस्करण ${v} इंस्टॉल किया जाएगा${tam ? ` (${tam})` : ''}`,
+      sinVersion: 'नहीं है, और संस्करण सूची तक पहुँच नहीं हो सकी (इंटरनेट कनेक्शन नहीं है?)।',
+      manual: 'नहीं है: इसे सेवाएँ › संस्करण से इंस्टॉल करें।',
+      instalarFalta: 'जो कमी है उसे इंस्टॉल करें',
+      explicacion: 'इसे आधिकारिक स्रोत से डाउनलोड किया जाता है और इंस्टॉल से पहले इसका चेकसम जाँचा जाता है।',
+      reintentar: 'फिर से कोशिश करें',
+      volverAComprobar: 'फिर से जाँचें',
+      todoListo: 'सब तैयार है: अब आप प्रोजेक्ट बना सकते हैं।',
+      faltanAntes: 'प्रोजेक्ट बनाने से पहले जो कमी है उसे इंस्टॉल करें।',
+      seInstalaraEnResumen: (n: string): string =>
+        `${n} इंस्टॉल नहीं है: सारांश में आप प्रोजेक्ट बनाने से पहले इसे एक ही चरण में इंस्टॉल कर सकते हैं।`,
+      errorComprobar: 'ज़रूरी चीज़ें जाँची नहीं जा सकीं।',
+    },
+    final: {
+      listoEn: (url: string): string => `प्रोजेक्ट ${url} पर तैयार है`,
+      abrirCarpeta: 'फ़ोल्डर खोलें',
+    },
     titulo: 'नया प्रोजेक्ट',
     boton: 'नया प्रोजेक्ट बनाएँ',
     descripcion: 'शुरू से नया प्रोजेक्ट बनाएं: फ़ोल्डर, HTTPS वाली साइट, डेटाबेस और उसका कनेक्शन।',
@@ -4721,6 +4745,7 @@ export const hi: TextosParciales = {
       huellaDebil: 'पुष्टि करें कि आप समझते हैं कि WordPress का फ़िंगरप्रिंट कमज़ोर है।',
     },
     acciones: {
+      requisitos: 'जो कमी है उसे इंस्टॉल करें',
       cambiarCarpeta: 'दूसरा फ़ोल्डर चुनें',
       cambiarBase: 'डेटाबेस का नाम बदलें',
       cambiarNombre: 'नाम बदलें',

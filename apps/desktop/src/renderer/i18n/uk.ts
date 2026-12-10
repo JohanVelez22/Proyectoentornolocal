@@ -602,6 +602,8 @@ export const uk: TextosParciales = {
         'Проєкт містить власний .venv, а WolfCore Dev не запускає Python зі стороннього репозиторію: видаліть його та створіть середовище заново.',
       'proyectos.paso_base_no_omitible':
         'Крок "Створити базу даних" для нового проєкту не можна пропустити.',
+      'proyectos.sin_composer':
+        'Composer не встановлено: встановіть його кнопкою «Встановити відсутнє» або в розділі Служби.',
       'proyectos.sin_php': 'PHP не встановлено: встановіть його в розділі Служби.',
       'proyectos.php_no_instalado':
         'PHP {version} не встановлено: встановіть його в розділі Служби.',
@@ -4753,6 +4755,29 @@ export const uk: TextosParciales = {
     idioma: (idioma: string) => `Мова: ${idioma}`,
   },
   nuevoProyecto: {
+    requisitos: {
+      titulo: 'Що потрібно цьому проєкту',
+      comprobando: 'Перевірка потрібного…',
+      instalado: (v: string): string => (v ? `Встановлено (${v})` : 'Встановлено'),
+      seInstalara: (v: string, tam: string | null): string =>
+        `Відсутнє: буде встановлено версію ${v}${tam ? ` (${tam})` : ''}`,
+      sinVersion: 'Відсутнє, а каталог версій недоступний (немає підключення до Інтернету?).',
+      manual: 'Відсутнє: встановіть у розділі Служби › Версії.',
+      instalarFalta: 'Встановити відсутнє',
+      explicacion:
+        'Завантажується з офіційного джерела, контрольна сума перевіряється перед встановленням.',
+      reintentar: 'Повторити',
+      volverAComprobar: 'Перевірити знову',
+      todoListo: 'Усе готово: можна створювати проєкт.',
+      faltanAntes: 'Встановіть відсутнє перед створенням проєкту.',
+      seInstalaraEnResumen: (n: string): string =>
+        `${n} не встановлено: у підсумку його можна встановити за один крок перед створенням проєкту.`,
+      errorComprobar: 'Не вдалося перевірити, що потрібно.',
+    },
+    final: {
+      listoEn: (url: string): string => `Проєкт готовий: ${url}`,
+      abrirCarpeta: 'Відкрити папку',
+    },
     titulo: 'Новий проєкт',
     boton: 'Створити новий проєкт',
     descripcion: 'Створіть проєкт з нуля: папку, сайт із HTTPS, базу даних та її підключення.',
@@ -4852,6 +4877,7 @@ export const uk: TextosParciales = {
       huellaDebil: 'Підтвердьте, що Ви розумієте, що відбиток WordPress слабкий.',
     },
     acciones: {
+      requisitos: 'Встановити відсутнє',
       cambiarCarpeta: 'Вибрати іншу папку',
       cambiarBase: 'Змінити назву бази',
       cambiarNombre: 'Змінити назву',
