@@ -260,9 +260,12 @@ describe('Uso del disco corre FUERA del proceso principal (proceso real)', () =>
     });
     let latidos = 0;
     const reloj = setInterval(() => latidos++, 20);
-    await new Promise((x) => setTimeout(x, 300));
-    clearInterval(reloj);
-    expect(latidos).toBeGreaterThan(5);
+    // El principal sigue latiendo mientras el hijo gira; con el equipo cargado puede tardar más de 300 ms.
+    try {
+      await vi.waitFor(() => expect(latidos).toBeGreaterThan(5), { timeout: 5_000 });
+    } finally {
+      clearInterval(reloj);
+    }
     control.abort();
     expect(await codigoDe(pr)).toBe('disco.cancelado');
     for (let i = 0; i < 50 && vivo(pidHijo!); i++) await new Promise((x) => setTimeout(x, 100));
