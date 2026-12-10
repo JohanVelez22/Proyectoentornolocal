@@ -191,6 +191,59 @@ function valorDe(t: string, clave: string): string | undefined {
  * 4. Lo escribe de forma atómica. Si algo falla antes (motor apagado, valor que el lector no
  *    admite), no escribe nada. Nunca manda valores al registro.
  */
+/** Host de una URL del .env (`http://localhost:8000/` → `localhost`); null si no se entiende. */
+function hostDe(url: string): string | null {
+  try {
+    return new URL(url).hostname.toLowerCase();
+  } catch {
+    return null;
+  }
+}
+
+/** Hosts de un servidor local de desarrollo que se pueden cambiar por el dominio del sitio. */
+const HOST_LOCAL =
+  /^(?:localhost|127\.0\.0\.1|0\.0\.0\.0|\[::1\]|[a-z0-9.-]+\.(?:test|localhost|local))$/;
+
+/**
+ * Con un `.env` que ya existe: si su variable de URL (APP_URL, APP_BASE_URL…) apunta a un
+ * servidor local que no es este sitio (`http://localhost:8000`, `http://tienda.local` de
+ * Laragon), la cambia por la del sitio, con copia previa en run/. Un dominio real (producción) o
+ * vacío no se toca. Devuelve la línea para el registro, o null si no cambió nada.
+ */
+async function urlAlDia(
+  d: DepsPasos,
+  ctx: Parameters<ImplementacionPaso>[0],
+  destino: string,
+  args: Record<string, unknown>,
+): Promise<string | null> {
+  const { sitio } = ctx;
+  const t = await leerTexto(destino);
+  if (t === null) return null;
+  const varUrl = variableUrl(sitio.tipo, sitio.urlBaseVar, t);
+  if (!varUrl) return null;
+  const actual = (valorDe(t, varUrl) ?? '').trim().replace(/^(['"])(.*)\1$/, '$2');
+  const host = actual ? hostDe(actual) : null;
+  if (!host || host === sitio.dominio || !HOST_LOCAL.test(host)) return null;
+  const guardado = await d.leerSitio?.(sitio.id);
+  const https = guardado ? guardado.https : typeof args.https === 'boolean' ? args.https : true;
+  const barra = sitio.tipo === 'codeigniter3' || sitio.tipo === 'codeigniter4' ? '/' : '';
+  const nueva = `${https ? 'https' : 'http'}://${sitio.dominio}${barra}`;
+  const estilo = estiloDe(sitio.tipo, t);
+  const sep = estilo === 'ci4' ? ' = ' : '=';
+  const texto = fijarLinea(t, varUrl, `${varUrl}${sep}${valorEnv(nueva, estilo)}`);
+  comprobarSenal(ctx);
+  const respaldo = path.join(
+    path.dirname(d.rutas.receta(sitio.id)),
+    `env-${sitio.id}-${sello(new Date())}.respaldo`,
+  );
+  await mkdir(path.dirname(respaldo), { recursive: true });
+  await copyFile(destino, respaldo);
+  await escribirAtomico(destino, Buffer.from(texto, 'utf8'));
+  return sanear(
+    `El .env ya existía: se conservó y solo se cambió ${varUrl} de ${actual} a ${nueva} (copia en run/${path.basename(respaldo)}).`,
+  );
+}
+
 export function pasoEnvCrear(d: DepsPasos): ImplementacionPaso {
   return async (ctx) => {
     comprobarSenal(ctx);
@@ -203,7 +256,10 @@ export function pasoEnvCrear(d: DepsPasos): ImplementacionPaso {
     const sobrescribir = args.sobrescribir === true;
     const yaExiste = await existe(destino);
     if (yaExiste && !sobrescribir) {
-      ctx.linea(local ? 'Ya existe .env.local; no se modificó' : MENSAJE_ENV_EXISTE);
+      // Un .env que trae el proyecto (clonado, copiado de otro equipo) se respeta; solo se pone
+      // al día su URL si apunta a un servidor local viejo (localhost, otro dominio local).
+      const url = local ? null : await urlAlDia(d, ctx, destino, args);
+      ctx.linea(local ? 'Ya existe .env.local; no se modificó' : (url ?? MENSAJE_ENV_EXISTE));
       return;
     }
 

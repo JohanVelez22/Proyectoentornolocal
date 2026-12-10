@@ -420,6 +420,29 @@ describe('env-crear', () => {
     expect(lineas).toContain('Ya existe .env; no se modificó');
   });
 
+  it('un .env existente con APP_URL de otro servidor local: solo cambia esa línea (con copia)', async () => {
+    const a = await armar();
+    await escribir(
+      a.carpeta,
+      '.env',
+      'APP_KEY=base64:x\nAPP_URL=http://localhost:8000\nDB_DATABASE=erp\n',
+    );
+    const lineas = await correr(a, 'env-crear');
+    const env = await leer(a.carpeta, '.env');
+    expect(env).toMatch(/^APP_URL=https?:\/\/[^\n]+\.test$/m);
+    expect(env).toContain('APP_KEY=base64:x\nAPP_URL=');
+    expect(env).toContain('DB_DATABASE=erp');
+    expect(lineas.join('\n')).toMatch(/se conservó y solo se cambió APP_URL/);
+  });
+
+  it('un .env existente con la URL de producción no se toca', async () => {
+    const a = await armar();
+    await escribir(a.carpeta, '.env', 'APP_URL=https://tienda.com.co\n');
+    const lineas = await correr(a, 'env-crear');
+    expect(await leer(a.carpeta, '.env')).toBe('APP_URL=https://tienda.com.co\n');
+    expect(lineas).toContain('Ya existe .env; no se modificó');
+  });
+
   it('con sobrescribir guarda antes una copia en run/env-<id>.respaldo', async () => {
     const a = await armar();
     await escribir(a.carpeta, '.env', 'VIEJO=1\n');
