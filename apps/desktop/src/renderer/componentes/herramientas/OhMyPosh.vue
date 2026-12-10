@@ -222,6 +222,51 @@ function copiarComando(): void {
 
     <TemasOhMyPosh v-model="tema" :listo="listo" :en-uso="perfilActual?.tema ?? null" />
 
+    <!-- §10.2: la política va ANTES del perfil (es lo primero que hay que hacer) y en una
+         sub-tarjeta, para que no se lea como una franja con los botones del perfil. -->
+    <section
+      v-if="estado?.politica?.bloquea"
+      class="omp-bloque omp-paso-tarjeta wc-tarjeta-tema wc-tarjeta--anidada"
+      data-testid="omp-politica"
+    >
+      <div class="herr-etiqueta">{{ t.politica }}</div>
+      <NAlert type="warning">
+        {{ t.politicaBloquea(estado.politica.efectiva) }}
+      </NAlert>
+      <p v-if="estado.politica.porDirectiva" class="herr-tenue">{{ t.politicaDirectiva }}</p>
+      <template v-else-if="!confirmandoPolitica">
+        <div class="herr-fila">
+          <NButton
+            type="primary"
+            ghost
+            data-testid="omp-politica-abrir"
+            @click="confirmandoPolitica = true"
+          >
+            {{ t.politicaCorregir }}
+          </NButton>
+        </div>
+      </template>
+      <template v-else>
+        <p class="herr-tenue" data-testid="omp-politica-explica">{{ t.politicaExplica }}</p>
+        <NAlert v-if="estado?.politica?.rebaja" type="warning" data-testid="omp-politica-rebaja">
+          {{ t.politicaRebaja }}
+        </NAlert>
+        <div class="herr-fila">
+          <NButton
+            type="primary"
+            :loading="ocupado('politica')"
+            data-testid="omp-politica-confirmar"
+            @click="corregirPolitica"
+          >
+            {{ t.politicaSi }}
+          </NButton>
+          <NButton ghost @click="confirmandoPolitica = false">{{
+            textos.acciones.cancelar
+          }}</NButton>
+        </div>
+      </template>
+    </section>
+
     <section class="omp-bloque">
       <div class="herr-etiqueta">{{ t.perfil }}</div>
       <NRadioGroup v-model:value="perfil" @update:value="limpiar">
@@ -262,43 +307,11 @@ function copiarComando(): void {
       </div>
     </section>
 
-    <section v-if="estado?.politica?.bloquea" class="omp-bloque" data-testid="omp-politica">
-      <div class="herr-etiqueta">{{ t.politica }}</div>
-      <NAlert type="warning">
-        {{ t.politicaBloquea(estado.politica.efectiva) }}
-      </NAlert>
-      <p v-if="estado.politica.porDirectiva" class="herr-tenue">{{ t.politicaDirectiva }}</p>
-      <template v-else-if="!confirmandoPolitica">
-        <div class="herr-fila">
-          <NButton
-            type="primary"
-            data-testid="omp-politica-abrir"
-            @click="confirmandoPolitica = true"
-          >
-            {{ t.politicaCorregir }}
-          </NButton>
-        </div>
-      </template>
-      <template v-else>
-        <p class="herr-tenue" data-testid="omp-politica-explica">{{ t.politicaExplica }}</p>
-        <NAlert v-if="estado?.politica?.rebaja" type="warning" data-testid="omp-politica-rebaja">
-          {{ t.politicaRebaja }}
-        </NAlert>
-        <div class="herr-fila">
-          <NButton
-            type="primary"
-            :loading="ocupado('politica')"
-            data-testid="omp-politica-confirmar"
-            @click="corregirPolitica"
-          >
-            {{ t.politicaSi }}
-          </NButton>
-          <NButton @click="confirmandoPolitica = false">{{ textos.acciones.cancelar }}</NButton>
-        </div>
-      </template>
-    </section>
-
-    <section v-if="vista" class="omp-bloque" data-testid="omp-vista">
+    <section
+      v-if="vista"
+      class="omp-bloque omp-paso-tarjeta wc-tarjeta-tema wc-tarjeta--anidada"
+      data-testid="omp-vista"
+    >
       <div class="herr-etiqueta">{{ t.vistaPrevia }}</div>
       <p v-if="!vista.cambia" class="herr-tenue">{{ t.sinCambios }}</p>
       <pre v-else class="omp-pre" tabindex="0">{{ vista.despues }}</pre>
@@ -312,7 +325,7 @@ function copiarComando(): void {
         >
           {{ accionVista === 'quitar' ? t.quitar : t.poner }}
         </NButton>
-        <NButton @click="limpiar">{{ textos.acciones.cancelar }}</NButton>
+        <NButton ghost @click="limpiar">{{ textos.acciones.cancelar }}</NButton>
       </div>
     </section>
 
@@ -344,10 +357,23 @@ function copiarComando(): void {
 .omp {
   max-width: 720px;
 }
+/*
+ * Ritmo vertical (§10.2): dentro de un bloque, aviso o texto ↔ su fila de acciones a 12 px; entre
+ * bloques con acciones, 24 px. La política y la vista previa son pasos aparte, en sub-tarjeta.
+ */
 .omp-bloque {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--wc-ritmo-grupo);
+}
+.omp-bloque + .omp-bloque {
+  margin-top: calc(var(--wc-ritmo-bloque) - var(--wc-ritmo-grupo));
+}
+.omp-paso-tarjeta {
+  padding: var(--wc-esp-4);
+}
+.omp-bloque > .herr-etiqueta {
+  margin-bottom: calc(var(--wc-ritmo-linea) - var(--wc-ritmo-grupo));
 }
 .omp-ruta {
   word-break: break-all;
