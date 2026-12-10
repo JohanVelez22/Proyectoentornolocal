@@ -159,3 +159,16 @@ export function sinSufijo(dominio: string): string {
   const i = d.lastIndexOf('.');
   return i > 0 ? d.slice(0, i) : d;
 }
+
+/** Extensiones que la CA de la app admite siempre (sus name constraints de serie). */
+export const SUFIJOS_CA_BASE = ['test', 'localhost'] as const;
+
+/**
+ * ¿Un dominio (no una IP) cae dentro de lo que la CA ya permite: `.test`, `.localhost` o uno de los
+ * dominios completos aprobados (`extra`)? Versión pura para la ventana; el núcleo usa
+ * `dentroDeRestriccionesCa`, que además entiende IP.
+ */
+export function dominioDentroDeCa(nombre: string, extra: readonly string[] = []): boolean {
+  const n = nombre.toLowerCase().replace(/^\*\./, '');
+  return [...SUFIJOS_CA_BASE, ...extra].some((d) => n === d || n.endsWith(`.${d}`));
+}

@@ -2,6 +2,7 @@ import { createHash, generateKeyPairSync, randomBytes } from 'node:crypto';
 import { ErrorWolf } from '../errores';
 import { isIP } from 'node:net';
 import forge from 'node-forge';
+import { SUFIJOS_CA_BASE } from '../sitios/sufijos';
 
 export interface ParCertificado {
   certPem: string;
@@ -37,7 +38,7 @@ function serieAleatoria(): string {
  * la CA se filtrara, no serviría para suplantar ningún sitio real de internet.
  */
 export const RESTRICCIONES_CA = {
-  dns: ['test', 'localhost'],
+  dns: SUFIJOS_CA_BASE,
   ipv4: [
     ['127.0.0.0', '255.0.0.0'],
     ['10.0.0.0', '255.0.0.0'],

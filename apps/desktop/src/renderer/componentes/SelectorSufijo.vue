@@ -97,7 +97,7 @@ function crearOpcion(texto: string): SelectOption {
       class="campo"
     />
     <template v-if="!sinAvisos">
-      <NAlert v-if="aviso" :type="aviso.tipo" :show-icon="false" class="aviso">
+      <NAlert v-if="aviso" :type="aviso.tipo" class="aviso">
         {{ aviso.texto }}
         <template v-if="fueraDeCa">
           <br />

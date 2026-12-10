@@ -24,7 +24,7 @@ import {
 } from 'naive-ui';
 import Desplegable from './Desplegable.vue';
 import SelectorSufijo from './SelectorSufijo.vue';
-import { conSufijo, dentroDeRestriccionesCa, sufijoDe, sufijoPideConfirmacion } from '@pel/core';
+import { conSufijo, dominioDentroDeCa, sufijoDe, sufijoPideConfirmacion } from '@pel/core';
 import { computed, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import type { DatosSitio, ResultadoAplicar } from '../../shared/api';
@@ -256,7 +256,7 @@ const necesitaAmpliarCa = computed(
     extraCa.value !== null &&
     !!datos.value.dominio &&
     ![datos.value.dominio, ...datos.value.alias].every((d) =>
-      dentroDeRestriccionesCa(d, extraCa.value ?? []),
+      dominioDentroDeCa(d, extraCa.value ?? []),
     ),
 );
 async function ampliarCa(): Promise<void> {
