@@ -157,7 +157,8 @@ const NO_APILADOS = new Set([
   'componentes/herramientas/TerminalRemota.vue',
 ]);
 
-describe('Separación entre recuadros', () => {
+// Monta todas las vistas: con la suite completa en paralelo pasa de los 5 s por defecto.
+describe('Separación entre recuadros', { timeout: 60_000 }, () => {
   it('el detector encuentra dos NAlert sin margen y acepta un contenedor con gap', () => {
     const sfc = (tpl: string, css: string): string[] => {
       const { descriptor } = parse(`<template>${tpl}</template><style scoped>${css}</style>`);
