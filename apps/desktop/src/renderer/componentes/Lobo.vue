@@ -15,6 +15,7 @@ import { idioma, textos } from '../i18n';
 import { destinoIa } from '../rutas';
 import { useLectura } from '../composables/useLectura';
 import { useMovimiento } from '../composables/useMovimiento';
+import { useDesplazamientoPegado } from '../composables/useDesplazamientoPegado';
 import { useChat } from '../stores/chat';
 import { useDictado } from '../stores/dictado';
 import { useLobo, type MensajeLobo } from '../stores/lobo';
@@ -44,6 +45,7 @@ import ModoHablar, { type ConectorHablar } from './voz/ModoHablar.vue';
 import { useModoHablar } from '../composables/useModoHablar';
 import type { RespuestaHablar } from '../utilidades/conversacionVoz';
 import BotonLeer from './BotonLeer.vue';
+import BotonIrAlFinal from './BotonIrAlFinal.vue';
 import {
   conversacionConDocumentos,
   respuestaLoboSinNube,
@@ -281,6 +283,8 @@ onBeforeUnmount(() => {
 
 const entrada = ref<HTMLTextAreaElement | null>(null);
 const lista = ref<HTMLElement | null>(null);
+/** P1: sigue al final solo si la persona ya estaba abajo; si subió a leer, «Ir al final». */
+const desplazamiento = useDesplazamientoPegado(lista);
 const texto = ref('');
 // Otra pantalla (Ayuda sin resultados) deja una pregunta escrita y abre el panel.
 watch(
@@ -486,6 +490,7 @@ watch(
     // un modelo local de Ollama, además se carga en memoria para que la primera respuesta no espere.
     void lobo.cargarEstado().then(() => lobo.calentar());
     await nextTick();
+    void desplazamiento.seguir({ forzar: true });
     entrada.value?.focus();
   },
 );
@@ -506,15 +511,21 @@ function alDictar(dicho: string): void {
   void nextTick(() => entrada.value?.focus());
 }
 
-// Lo nuevo queda a la vista, también mientras la respuesta crece con el flujo.
+// Lo nuevo queda a la vista mientras la respuesta crece con el flujo, pero solo si la persona
+// estaba abajo: si subió a leer, no se la arrastra (se cuentan los mensajes nuevos). Lo que ella
+// misma envía sí baja siempre.
+let cantidadVista = lobo.mensajes.length;
 watch(
   () => {
     const u = lobo.mensajes[lobo.mensajes.length - 1];
     return u ? `${lobo.mensajes.length}:${u.id}:${u.texto.length}:${u.enCurso === true}` : '';
   },
-  async () => {
-    await nextTick();
-    if (lista.value) lista.value.scrollTop = lista.value.scrollHeight;
+  () => {
+    const n = lobo.mensajes.length;
+    const llegaron = Math.max(0, n - cantidadVista);
+    cantidadVista = n;
+    const propio = llegaron > 0 && lobo.mensajes[n - 1]?.rol === 'usuario';
+    void desplazamiento.seguir({ forzar: propio || n === 0, nuevos: llegaron });
   },
 );
 // Una respuesta terminada (no a medias) se lee en voz alta si se pidió.
@@ -796,99 +807,111 @@ const html = (s: string): string => renderizarRespuestaLobo(s);
         </header>
         <p id="lobo-solo-lectura" class="nota">{{ t.soloLectura }}</p>
 
-        <div
-          ref="lista"
-          class="mensajes"
-          role="log"
-          aria-live="polite"
-          :aria-label="t.conversacion"
-        >
-          <p v-if="!lobo.mensajes.length" class="vacio">{{ t.vacio }}</p>
-          <article
-            v-for="m in lobo.mensajes"
-            :key="m.id"
-            class="mensaje"
-            :class="[`rol-${m.rol}`, { rechazo: m.rechazada }]"
+        <div class="zona-pegada">
+          <div
+            ref="lista"
+            class="mensajes"
+            role="log"
+            aria-live="polite"
+            :aria-label="t.conversacion"
+            data-testid="lobo-mensajes"
+            @scroll.passive="desplazamiento.alDesplazar"
+            @wheel.passive="desplazamiento.alRueda"
           >
-            <template v-if="m.rol === 'usuario'">
-              <MiniaturasImagen
-                v-if="m.miniaturas?.length"
-                class="miniaturas-mensaje"
-                :imagenes="m.miniaturas.map((vista) => ({ vista }))"
-                :tamano="56"
-                :alternativo="tm.imagenAdjunta"
-                prefijo="lobo-mensaje"
-              />
-              <ChipsDocumento
-                v-if="m.documentos?.length"
-                class="documentos-mensaje"
-                :documentos="m.documentos"
-                compacto
-                prefijo="lobo-mensaje-documentos"
-              />
-              <p class="texto-usuario">{{ m.texto }}</p>
-            </template>
-            <p v-else-if="m.rol === 'error'" class="texto-error" role="alert">{{ m.texto }}</p>
-            <template v-else-if="m.rechazada">
-              <p class="texto-rechazo">{{ t.rechazo }}</p>
-              <p class="meta">{{ t.abrirEnChatAyuda }}</p>
-              <div class="acciones">
-                <button
-                  type="button"
-                  class="ir"
-                  data-testid="lobo-abrir-chat"
-                  @click="abrirEnChat(m.id)"
-                >
-                  {{ t.abrirEnChat }}
-                </button>
-              </div>
-            </template>
-            <template v-else-if="m.fija">
-              <p class="texto-fija" :data-fija="m.fija">{{ t.fijas[m.fija] }}</p>
-              <div class="acciones-voz">
-                <BotonLeer
-                  :id="`lobo-${m.id}`"
-                  :texto="textoLeer(m)"
-                  :sin-nube="respuestaLoboSinNube(lobo.mensajes, m.id)"
+            <p v-if="!lobo.mensajes.length" class="vacio">{{ t.vacio }}</p>
+            <article
+              v-for="m in lobo.mensajes"
+              :key="m.id"
+              class="mensaje"
+              :class="[`rol-${m.rol}`, { rechazo: m.rechazada }]"
+            >
+              <template v-if="m.rol === 'usuario'">
+                <MiniaturasImagen
+                  v-if="m.miniaturas?.length"
+                  class="miniaturas-mensaje"
+                  :imagenes="m.miniaturas.map((vista) => ({ vista }))"
+                  :tamano="56"
+                  :alternativo="tm.imagenAdjunta"
+                  prefijo="lobo-mensaje"
                 />
-              </div>
-            </template>
-            <p v-else-if="m.enCurso && m.texto === ''" class="pensando" role="status">
-              {{ t.pensando }}
-            </p>
-            <template v-else>
-              <!-- eslint-disable-next-line vue/no-v-html -- salida de renderizarRespuestaLobo: sin HTML, sin enlaces ni imágenes -->
-              <div
-                class="respuesta"
-                :class="{ escribiendo: m.enCurso }"
-                v-html="html(m.texto)"
-              ></div>
-              <p v-if="m.enmascarado" class="meta">{{ t.enmascarado }}</p>
-              <div v-if="m.rutas?.length" class="acciones">
-                <button v-for="r in m.rutas" :key="r" type="button" class="ir" @click="irA(r)">
-                  {{ t.irA(nombrePantalla(r)) }}
-                </button>
-              </div>
-              <details v-if="m.fuentes?.length" class="fuentes">
-                <summary>{{ t.fuentes }}</summary>
-                <ul>
-                  <li v-for="f in m.fuentes" :key="f.id">{{ f.capitulo }} › {{ f.titulo }}</li>
-                </ul>
-              </details>
-              <div v-if="!m.enCurso" class="pie-mensaje">
-                <p v-if="m.via" class="meta">
-                  {{
-                    m.via.local ? t.viaLocal(m.via.modelo ?? m.via.nombre) : t.viaNube(m.via.nombre)
-                  }}
-                </p>
-                <BotonLeer
-                  :id="`lobo-${m.id}`"
-                  :texto="textoLeer(m)"
-                  :sin-nube="respuestaLoboSinNube(lobo.mensajes, m.id)"
+                <ChipsDocumento
+                  v-if="m.documentos?.length"
+                  class="documentos-mensaje"
+                  :documentos="m.documentos"
+                  compacto
+                  prefijo="lobo-mensaje-documentos"
                 />
-              </div>
-            </template>
-          </article>
+                <p class="texto-usuario">{{ m.texto }}</p>
+              </template>
+              <p v-else-if="m.rol === 'error'" class="texto-error" role="alert">{{ m.texto }}</p>
+              <template v-else-if="m.rechazada">
+                <p class="texto-rechazo">{{ t.rechazo }}</p>
+                <p class="meta">{{ t.abrirEnChatAyuda }}</p>
+                <div class="acciones">
+                  <button
+                    type="button"
+                    class="ir"
+                    data-testid="lobo-abrir-chat"
+                    @click="abrirEnChat(m.id)"
+                  >
+                    {{ t.abrirEnChat }}
+                  </button>
+                </div>
+              </template>
+              <template v-else-if="m.fija">
+                <p class="texto-fija" :data-fija="m.fija">{{ t.fijas[m.fija] }}</p>
+                <div class="acciones-voz">
+                  <BotonLeer
+                    :id="`lobo-${m.id}`"
+                    :texto="textoLeer(m)"
+                    :sin-nube="respuestaLoboSinNube(lobo.mensajes, m.id)"
+                  />
+                </div>
+              </template>
+              <p v-else-if="m.enCurso && m.texto === ''" class="pensando" role="status">
+                {{ t.pensando }}
+              </p>
+              <template v-else>
+                <!-- eslint-disable-next-line vue/no-v-html -- salida de renderizarRespuestaLobo: sin HTML, sin enlaces ni imágenes -->
+                <div
+                  class="respuesta"
+                  :class="{ escribiendo: m.enCurso }"
+                  v-html="html(m.texto)"
+                ></div>
+                <p v-if="m.enmascarado" class="meta">{{ t.enmascarado }}</p>
+                <div v-if="m.rutas?.length" class="acciones">
+                  <button v-for="r in m.rutas" :key="r" type="button" class="ir" @click="irA(r)">
+                    {{ t.irA(nombrePantalla(r)) }}
+                  </button>
+                </div>
+                <details v-if="m.fuentes?.length" class="fuentes">
+                  <summary>{{ t.fuentes }}</summary>
+                  <ul>
+                    <li v-for="f in m.fuentes" :key="f.id">{{ f.capitulo }} › {{ f.titulo }}</li>
+                  </ul>
+                </details>
+                <div v-if="!m.enCurso" class="pie-mensaje">
+                  <p v-if="m.via" class="meta">
+                    {{
+                      m.via.local
+                        ? t.viaLocal(m.via.modelo ?? m.via.nombre)
+                        : t.viaNube(m.via.nombre)
+                    }}
+                  </p>
+                  <BotonLeer
+                    :id="`lobo-${m.id}`"
+                    :texto="textoLeer(m)"
+                    :sin-nube="respuestaLoboSinNube(lobo.mensajes, m.id)"
+                  />
+                </div>
+              </template>
+            </article>
+          </div>
+          <BotonIrAlFinal
+            :visible="desplazamiento.mostrarBoton.value"
+            :nuevos="desplazamiento.nuevos.value"
+            @ir="desplazamiento.irAlFinal"
+          />
         </div>
 
         <div class="donde">
@@ -1260,9 +1283,18 @@ const html = (s: string): string => renderizarRespuestaLobo(s);
   font-size: var(--wc-texto-xs);
   opacity: 0.8;
 }
+/* Envuelve la zona de mensajes para colocar «Ir al final» encima sin que sea parte del registro. */
+.zona-pegada {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex: 0 1 auto;
+  min-height: 80px;
+}
 .mensajes {
   overflow: auto;
-  min-height: 80px;
+  flex: 1 1 auto;
+  min-height: 0;
   display: flex;
   flex-direction: column;
   gap: var(--wc-esp-2);

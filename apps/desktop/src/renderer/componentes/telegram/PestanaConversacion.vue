@@ -8,12 +8,14 @@ import {
   MicOutline,
 } from '@vicons/ionicons5';
 import { NButton, NIcon, NSwitch, useNotification } from 'naive-ui';
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import type { EntradaRegistroTelegram } from '@pel/core';
 import { api } from '../../api';
 import { mensajeDeError } from '../../composables/useAccion';
+import { useDesplazamientoPegado } from '../../composables/useDesplazamientoPegado';
 import { textos } from '../../i18n';
 import { useTelegram } from '../../stores/telegram';
+import BotonIrAlFinal from '../BotonIrAlFinal.vue';
 import LoboCabeza from '../LoboCabeza.vue';
 import TituloSeccion from '../TituloSeccion.vue';
 
@@ -135,14 +137,27 @@ const filasChat = computed<FilaChat[]>(() => {
   return out;
 });
 
-/** Como en Telegram, la vista de chat abre abajo (lo último) y baja sola cuando llega algo nuevo. */
+/**
+ * Como en Telegram, la vista de chat abre abajo (lo último). Lo que llega después baja la vista
+ * solo si la persona ya estaba abajo; si subió a leer, aparece «Ir al final» con la cuenta (P1).
+ */
 const listaChat = ref<HTMLElement | null>(null);
-watch([comoChat, () => registro.value[0]?.fecha], async () => {
-  if (!comoChat.value) return;
-  await nextTick();
-  const el = listaChat.value;
-  if (el) el.scrollTop = el.scrollHeight;
-});
+const desplazamiento = useDesplazamientoPegado(listaChat);
+watch(
+  comoChat,
+  (v) => {
+    if (v) void desplazamiento.seguir({ forzar: true });
+  },
+  { immediate: true },
+);
+watch(
+  () => registro.value[0]?.fecha,
+  (fecha, antes) => {
+    if (!comoChat.value || fecha === undefined) return;
+    const llegaron = antes === undefined ? 0 : registro.value.filter((r) => r.fecha > antes).length;
+    void desplazamiento.seguir({ forzar: antes === undefined, nuevos: llegaron });
+  },
+);
 
 /** Duración de una nota: «0:07», «1:42». */
 const duracionNota = (s: number): string =>
@@ -195,72 +210,86 @@ function barras(r: EntradaRegistroTelegram): number[] {
     </ul>
 
     <!-- Q9: como en Telegram: lo propio a la derecha, el bot (el lobo) a la izquierda. -->
-    <ol v-else ref="listaChat" class="chat" tabindex="0" data-testid="telegram-chat">
-      <template v-for="f in filasChat" :key="f.clave">
-        <li v-if="f.tipo === 'dia'" class="separador" role="separator">
-          <span>{{ f.texto }}</span>
-        </li>
-        <li
-          v-else-if="f.r"
-          :class="['fila-chat', f.r.sentido, { cola: f.ultimaDelGrupo }]"
-          :data-sentido="f.r.sentido"
-        >
-          <span v-if="f.r.sentido === 'enviado'" class="avatar" :title="tc.avatar">
-            <LoboCabeza v-if="f.ultimaDelGrupo" :tamano="30" />
-          </span>
-          <div
-            :class="['burbuja', f.r.sentido, { voz: f.r.voz !== undefined }]"
-            :aria-label="etiquetaBurbuja(f.r)"
+    <div v-else class="zona-pegada">
+      <ol
+        ref="listaChat"
+        class="chat"
+        tabindex="0"
+        data-testid="telegram-chat"
+        @scroll.passive="desplazamiento.alDesplazar"
+        @wheel.passive="desplazamiento.alRueda"
+      >
+        <template v-for="f in filasChat" :key="f.clave">
+          <li v-if="f.tipo === 'dia'" class="separador" role="separator">
+            <span>{{ f.texto }}</span>
+          </li>
+          <li
+            v-else-if="f.r"
+            :class="['fila-chat', f.r.sentido, { cola: f.ultimaDelGrupo }]"
+            :data-sentido="f.r.sentido"
           >
-            <span v-if="f.r.sentido === 'sistema'" class="aviso-sistema">
-              <NIcon :size="14" aria-hidden="true"><InformationCircleOutline /></NIcon>
-              {{ f.r.texto || t.sistema }}
+            <span v-if="f.r.sentido === 'enviado'" class="avatar" :title="tc.avatar">
+              <LoboCabeza v-if="f.ultimaDelGrupo" :tamano="30" />
             </span>
-            <template v-else>
-              <!-- Nota de voz: el audio no se guarda; se ve su forma y la transcripción. -->
-              <div
-                v-if="f.r.voz !== undefined"
-                class="nota-voz"
-                data-testid="telegram-nota-voz"
-                :title="tc.sinAudio"
-              >
-                <span class="boton-voz" aria-hidden="true">
-                  <NIcon :size="18"><MicOutline /></NIcon>
-                </span>
-                <span class="onda" aria-hidden="true">
-                  <i v-for="(b, j) in barras(f.r)" :key="j" :style="{ height: `${b}%` }" />
-                </span>
-                <span class="duracion">
-                  <span class="sr">{{
-                    f.r.sentido === 'enviado' ? tc.respuestaVoz : tc.notaVoz
-                  }}</span>
-                  {{ duracionNota(f.r.voz) }}
-                </span>
-              </div>
-              <details v-if="f.r.voz !== undefined && f.r.texto" class="transcripcion">
-                <summary>{{ tc.transcripcion }}</summary>
-                <span class="cuerpo" dir="auto">{{ f.r.texto }}</span>
-              </details>
-              <span v-else-if="f.r.voz === undefined" class="cuerpo" dir="auto">{{
-                f.r.texto
-              }}</span>
-              <span class="pie">
-                <time class="hora" :datetime="f.r.fecha">{{ hora(f.r.fecha) }}</time>
-                <NIcon
-                  v-if="f.r.sentido === 'recibido'"
-                  class="checks"
-                  :size="15"
-                  role="img"
-                  :aria-label="tc.entregado"
-                >
-                  <CheckmarkDoneOutline />
-                </NIcon>
+            <div
+              :class="['burbuja', f.r.sentido, { voz: f.r.voz !== undefined }]"
+              :aria-label="etiquetaBurbuja(f.r)"
+            >
+              <span v-if="f.r.sentido === 'sistema'" class="aviso-sistema">
+                <NIcon :size="14" aria-hidden="true"><InformationCircleOutline /></NIcon>
+                {{ f.r.texto || t.sistema }}
               </span>
-            </template>
-          </div>
-        </li>
-      </template>
-    </ol>
+              <template v-else>
+                <!-- Nota de voz: el audio no se guarda; se ve su forma y la transcripción. -->
+                <div
+                  v-if="f.r.voz !== undefined"
+                  class="nota-voz"
+                  data-testid="telegram-nota-voz"
+                  :title="tc.sinAudio"
+                >
+                  <span class="boton-voz" aria-hidden="true">
+                    <NIcon :size="18"><MicOutline /></NIcon>
+                  </span>
+                  <span class="onda" aria-hidden="true">
+                    <i v-for="(b, j) in barras(f.r)" :key="j" :style="{ height: `${b}%` }" />
+                  </span>
+                  <span class="duracion">
+                    <span class="sr">{{
+                      f.r.sentido === 'enviado' ? tc.respuestaVoz : tc.notaVoz
+                    }}</span>
+                    {{ duracionNota(f.r.voz) }}
+                  </span>
+                </div>
+                <details v-if="f.r.voz !== undefined && f.r.texto" class="transcripcion">
+                  <summary>{{ tc.transcripcion }}</summary>
+                  <span class="cuerpo" dir="auto">{{ f.r.texto }}</span>
+                </details>
+                <span v-else-if="f.r.voz === undefined" class="cuerpo" dir="auto">{{
+                  f.r.texto
+                }}</span>
+                <span class="pie">
+                  <time class="hora" :datetime="f.r.fecha">{{ hora(f.r.fecha) }}</time>
+                  <NIcon
+                    v-if="f.r.sentido === 'recibido'"
+                    class="checks"
+                    :size="15"
+                    role="img"
+                    :aria-label="tc.entregado"
+                  >
+                    <CheckmarkDoneOutline />
+                  </NIcon>
+                </span>
+              </template>
+            </div>
+          </li>
+        </template>
+      </ol>
+      <BotonIrAlFinal
+        :visible="desplazamiento.mostrarBoton.value"
+        :nuevos="desplazamiento.nuevos.value"
+        @ir="desplazamiento.irAlFinal"
+      />
+    </div>
 
     <div v-if="registro.length > 0" class="acciones">
       <NButton size="small" secondary :disabled="ocupado" @click="borrar">
@@ -355,6 +384,10 @@ function barras(r: EntradaRegistroTelegram): number[] {
  * Q9: el chat con el aspecto de Telegram y los colores del tema: fondo con un patrón suave,
  * burbujas propias (verde WolfCore) a la derecha y del bot (superficie) a la izquierda, con colita.
  */
+/* Envuelve la conversación para colocar «Ir al final» encima (P1). */
+.zona-pegada {
+  position: relative;
+}
 .chat {
   --burbuja-propia: color-mix(in srgb, var(--texto-ok) 18%, var(--wc-superficie-tarjeta));
   --burbuja-bot: var(--wc-superficie-tarjeta);
