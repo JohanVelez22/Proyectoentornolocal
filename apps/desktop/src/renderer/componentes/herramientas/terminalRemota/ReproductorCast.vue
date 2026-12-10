@@ -161,7 +161,9 @@ onBeforeUnmount(() => {
 <template>
   <div class="reproductor" data-testid="tr-reproductor">
     <div class="herr-fila">
-      <NButton secondary data-testid="tr-abrir-cast" @click="abrir">{{ t.abrirCast }}</NButton>
+      <NButton type="primary" ghost data-testid="tr-abrir-cast" @click="abrir">{{
+        t.abrirCast
+      }}</NButton>
       <template v-if="cast">
         <span class="nombre">{{ cast.titulo ?? t.sinTitulo }}</span>
         <span class="herr-tenue herr-mono">
@@ -170,7 +172,7 @@ onBeforeUnmount(() => {
           }}
         </span>
         <span class="hueco" />
-        <NButton v-if="ruta" size="small" secondary @click="emit('subir', ruta)">
+        <NButton v-if="ruta" size="small" ghost @click="emit('subir', ruta)">
           {{ t.subir }}
         </NButton>
       </template>
@@ -182,7 +184,7 @@ onBeforeUnmount(() => {
     <div v-show="cast" ref="contenedor" class="pantalla" data-testid="tr-pantalla" />
     <div v-if="cast" class="controles">
       <NButton
-        type="success"
+        type="primary"
         size="small"
         data-testid="tr-play"
         :aria-label="estado.reproduciendo ? t.pausa : t.reproducirBoton"
@@ -190,7 +192,7 @@ onBeforeUnmount(() => {
       >
         {{ estado.reproduciendo ? t.pausa : t.reproducirBoton }}
       </NButton>
-      <NButton size="small" secondary @click="irA(0)">{{ t.desdeElPrincipio }}</NButton>
+      <NButton size="small" ghost @click="irA(0)">{{ t.desdeElPrincipio }}</NButton>
       <span class="tiempo herr-mono" data-testid="tr-tiempo">
         {{ formatoTiempo(estado.posicion) }} / {{ formatoTiempo(estado.duracion) }}
       </span>

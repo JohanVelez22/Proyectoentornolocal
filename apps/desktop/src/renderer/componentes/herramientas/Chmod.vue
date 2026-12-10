@@ -173,7 +173,7 @@ function copiar(texto: string): void {
           v-for="h in HABITUALES"
           :key="h"
           size="small"
-          secondary
+          ghost
           class="herr-mono"
           @click="poner(desdeOctal(h)!)"
         >
@@ -200,7 +200,7 @@ function copiar(texto: string): void {
       <div class="herr-etiqueta">{{ t.ejemplo }}</div>
       <div class="herr-fila">
         <code class="chmod-comando" data-testid="chmod-comando">{{ comando }}</code>
-        <NButton secondary size="small" @click="copiar(comando)">
+        <NButton ghost size="small" @click="copiar(comando)">
           {{ textos.herramientas.copiar }}
         </NButton>
       </div>

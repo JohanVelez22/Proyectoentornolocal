@@ -621,7 +621,7 @@ function alCambiarVisible(v: boolean): void {
           <div class="respaldo">
             <NButton
               size="small"
-              secondary
+              ghost
               :disabled="!hayMotor"
               :loading="ocupado('respaldo')"
               @click="elegirRespaldo"
@@ -713,7 +713,7 @@ function alCambiarVisible(v: boolean): void {
               estado?.estado !== 'error' &&
               estado?.estado !== 'inactiva'
             "
-            secondary
+            ghost
             @click="reintentar(primeroSinHacer)"
           >
             {{ t.reintentar }}

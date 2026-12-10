@@ -30,7 +30,13 @@ async function abrir(): Promise<void> {
   <div class="herr">
     <p class="herr-tenue">{{ textos.grabacionExtra.alternativaNota }}</p>
     <div v-if="sistema === 'windows'" class="herr-fila">
-      <NButton size="small" :loading="ocupado('grabar-pantalla')" @click="abrir">
+      <NButton
+        ghost
+        type="primary"
+        size="small"
+        :loading="ocupado('grabar-pantalla')"
+        @click="abrir"
+      >
         <template #icon
           ><NIcon><Videocam /></NIcon
         ></template>

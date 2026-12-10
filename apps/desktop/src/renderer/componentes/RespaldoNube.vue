@@ -131,7 +131,7 @@ const fecha = (iso: string): string => new Date(iso).toLocaleString();
       <strong class="rotulo">{{ t.carpeta }}</strong>
       <code v-if="carpeta" class="ruta">{{ carpeta }}</code>
       <span v-else class="ayuda">{{ t.sinCarpeta }}</span>
-      <NButton size="small" secondary :loading="ocupado('nube-elegir')" @click="elegirCarpeta">{{
+      <NButton size="small" ghost :loading="ocupado('nube-elegir')" @click="elegirCarpeta">{{
         t.elegir
       }}</NButton>
     </div>
@@ -212,7 +212,7 @@ const fecha = (iso: string): string => new Date(iso).toLocaleString();
           <span class="botones">
             <NButton
               size="tiny"
-              secondary
+              ghost
               :disabled="!puedeUsarFrase"
               :loading="ocupado('nube-verificar')"
               @click="verificar(r.nombre)"
@@ -220,7 +220,7 @@ const fecha = (iso: string): string => new Date(iso).toLocaleString();
             >
             <NButton
               size="tiny"
-              secondary
+              ghost
               :disabled="!puedeUsarFrase"
               :loading="ocupado('nube-restaurar')"
               @click="restaurar(r.nombre)"

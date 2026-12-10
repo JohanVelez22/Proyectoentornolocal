@@ -11,6 +11,7 @@ import { q8Ja } from '../q8/ja';
 import { q11Ja } from '../q11/ja';
 import { qa022Ja } from '../qa022/ja';
 import { r11Ja } from '../r11/ja';
+import { p2Ja } from '../p2/ja';
 import { q5bJa } from '../q5b/ja';
 import { telegramPantallaJa } from '../telegramPantalla/ja';
 
@@ -6942,6 +6943,7 @@ export const jaExtra: TextosParciales = {
   q11: q11Ja,
   qa022: qa022Ja,
   r11: r11Ja,
+  p2: p2Ja,
   telegramPantalla: telegramPantallaJa,
   github: githubJa.ui,
   primerosPasos: {

@@ -147,7 +147,7 @@ function registros(p: ProyectoCompose): void {
           </NButton>
           <NButton
             size="small"
-            secondary
+            ghost
             :type="tienda.registro?.compose && tienda.registro.id === p.id ? 'primary' : 'default'"
             :disabled="estadoDe(p)?.composeDisponible === false"
             @click="registros(p)"

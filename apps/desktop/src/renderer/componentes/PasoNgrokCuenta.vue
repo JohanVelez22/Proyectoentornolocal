@@ -69,7 +69,13 @@ onMounted(() => void leer());
     <ol class="pasos">
       <li>
         <span>{{ t.paso1 }}</span>
-        <NButton size="small" secondary :loading="ocupado('ngrok-panel')" @click="abrirPanel">
+        <NButton
+          type="primary"
+          size="small"
+          ghost
+          :loading="ocupado('ngrok-panel')"
+          @click="abrirPanel"
+        >
           {{ t.abrirPanel }}
         </NButton>
       </li>
@@ -77,7 +83,7 @@ onMounted(() => void leer());
         <span>{{ t.paso2 }}</span>
         <div v-if="estado.configurada && !cambiando" class="botones">
           <code data-testid="ngrok-mascara">••••{{ estado.final ?? '' }}</code>
-          <NButton size="small" secondary data-testid="ngrok-cambiar" @click="cambiando = true">
+          <NButton size="small" ghost data-testid="ngrok-cambiar" @click="cambiando = true">
             {{ textos.tunel.tokenCambiar }}
           </NButton>
         </div>
@@ -101,7 +107,7 @@ onMounted(() => void leer());
           <NButton
             v-if="!estado.configurada || cambiando"
             size="small"
-            type="success"
+            type="primary"
             :disabled="!valido"
             :loading="ocupado('ngrok-token')"
             @click="guardar"
@@ -111,7 +117,7 @@ onMounted(() => void leer());
           <NButton
             v-if="estado.configurada"
             size="small"
-            secondary
+            ghost
             type="error"
             :loading="ocupado('ngrok-token-borrar')"
             @click="borrar"

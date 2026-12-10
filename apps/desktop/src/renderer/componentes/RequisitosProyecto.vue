@@ -87,7 +87,7 @@ function detalle(f: FilaRequisito): string {
             <NButton
               v-if="f.fase === 'error'"
               size="tiny"
-              secondary
+              ghost
               :disabled="instalando"
               data-reintentar-requisito
               @click="emit('reintentar', f)"
@@ -96,7 +96,7 @@ function detalle(f: FilaRequisito): string {
             <NButton
               v-else-if="f.estado === 'manual' && !filaLista(f)"
               size="tiny"
-              text
+              ghost
               type="primary"
               @click="emit('versiones', f.servicio)"
               >{{ textos.nuevoProyecto.campos.irAVersiones }}</NButton

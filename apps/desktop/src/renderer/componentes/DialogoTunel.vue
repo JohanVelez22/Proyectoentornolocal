@@ -321,7 +321,13 @@ async function guardar(): Promise<void> {
         >
           {{ t.conectar }}
         </NButton>
-        <NButton v-else secondary :loading="ocupado('tunel-desconectar')" @click="desconectar">
+        <NButton
+          v-else
+          type="error"
+          ghost
+          :loading="ocupado('tunel-desconectar')"
+          @click="desconectar"
+        >
           {{ t.desconectar }}
         </NButton>
       </div>
@@ -330,8 +336,10 @@ async function guardar(): Promise<void> {
       </p>
       <div v-if="ocupado('tunel-conectar')" class="fila" role="group" :aria-label="t.autorizacion">
         <template v-if="urlAutorizacion">
-          <NButton size="small" @click="abrirAutorizacion">{{ t.abrirAutorizacion }}</NButton>
-          <NButton size="small" secondary @click="copiarAutorizacion">{{
+          <NButton ghost type="primary" size="small" @click="abrirAutorizacion">{{
+            t.abrirAutorizacion
+          }}</NButton>
+          <NButton size="small" ghost @click="copiarAutorizacion">{{
             t.copiarAutorizacion
           }}</NButton>
         </template>
@@ -357,15 +365,11 @@ async function guardar(): Promise<void> {
         </NFormItem>
         <div class="fila">
           <template v-if="sitio.tunel?.nombre">
-            <NButton
-              secondary
-              :loading="ocupado('tunel-recrear')"
-              @click="confirmarTunel('recrear')"
-            >
+            <NButton ghost :loading="ocupado('tunel-recrear')" @click="confirmarTunel('recrear')">
               {{ t.recrear }}
             </NButton>
             <NButton
-              secondary
+              ghost
               type="error"
               :loading="ocupado('tunel-olvidar')"
               @click="confirmarTunel('olvidar')"
@@ -373,7 +377,7 @@ async function guardar(): Promise<void> {
               {{ t.olvidar }}
             </NButton>
             <NButton
-              secondary
+              ghost
               :loading="ocupado('tunel-olvidar-aqui')"
               @click="confirmarTunel('olvidar-aqui')"
             >
@@ -399,15 +403,10 @@ async function guardar(): Promise<void> {
         <code class="mascara" data-testid="tunel-token-mascara"
           >••••{{ estadoToken.final ?? '' }}</code
         >
-        <NButton secondary data-testid="tunel-token-cambiar" @click="cambiandoToken = true">
+        <NButton ghost data-testid="tunel-token-cambiar" @click="cambiandoToken = true">
           {{ t.tokenCambiar }}
         </NButton>
-        <NButton
-          secondary
-          type="error"
-          :loading="ocupado('tunel-token-borrar')"
-          @click="borrarToken"
-        >
+        <NButton ghost type="error" :loading="ocupado('tunel-token-borrar')" @click="borrarToken">
           {{ t.borrarToken }}
         </NButton>
       </div>
@@ -428,7 +427,7 @@ async function guardar(): Promise<void> {
       </NFormItem>
       <div v-if="!estadoToken.configurada || cambiandoToken" class="fila">
         <NButton
-          type="success"
+          type="primary"
           :disabled="!tokenOk"
           :loading="ocupado('tunel-token')"
           @click="guardarToken"
@@ -472,7 +471,7 @@ async function guardar(): Promise<void> {
           {{ textos.acciones.cerrar }}
         </NButton>
         <NButton
-          type="success"
+          type="primary"
           data-testid="tunel-guardar"
           :disabled="motivo !== null"
           :loading="

@@ -29,7 +29,7 @@ const foco = ref(false);
     <template #trigger>
       <NButton
         size="small"
-        secondary
+        ghost
         class="boton-icono"
         :class="{ pegado }"
         :aria-label="etiqueta"

@@ -246,7 +246,7 @@ onBeforeUnmount(() => senal?.abort());
     </p>
 
     <div class="herr-fila">
-      <NButton secondary :loading="ocupado('elegirLote')" @click="elegirLote">{{
+      <NButton ghost :loading="ocupado('elegirLote')" @click="elegirLote">{{
         t.elegirLote
       }}</NButton>
       <span v-if="lote.length" class="herr-tenue">{{ t.loteElegidas(lote.length) }}</span>
@@ -256,7 +256,9 @@ onBeforeUnmount(() => senal?.abort());
       <NButton type="primary" :disabled="!puedeProcesar" :loading="enCurso" @click="redimensionar">
         {{ enCurso ? t.redimensionando : t.redimensionar }}
       </NButton>
-      <NButton v-if="enCurso && lote.length > 1" @click="senal?.abort()">{{ t.detener }}</NButton>
+      <NButton v-if="enCurso && lote.length > 1" ghost type="error" @click="senal?.abort()">{{
+        t.detener
+      }}</NButton>
       <span v-if="progreso && enCurso" class="herr-tenue">{{
         t.loteProgreso(progreso.hechas, progreso.total)
       }}</span>
@@ -274,7 +276,7 @@ onBeforeUnmount(() => senal?.abort());
 
     <template v-if="resultadoSuelto">
       <div class="herr-fila">
-        <NButton type="success" :loading="ocupado('guardar')" @click="guardarSuelto">{{
+        <NButton type="primary" :loading="ocupado('guardar')" @click="guardarSuelto">{{
           t.guardar
         }}</NButton>
       </div>

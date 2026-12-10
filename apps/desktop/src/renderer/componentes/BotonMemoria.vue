@@ -179,7 +179,7 @@ const aumento = (bytes: number | null): string =>
           <NButton
             ref="disparador"
             size="small"
-            secondary
+            ghost
             class="boton-memoria"
             :loading="trabajando"
             :aria-label="t.tituloEtiqueta"
@@ -254,7 +254,7 @@ ${textos.barra.memoriaAyuda}`
         <p v-else class="previa-nota">{{ t.sugerencia }}</p>
         <p class="previa-nota">{{ t.notaEstimacion }}</p>
         <div v-if="calculando" class="previa-acciones">
-          <NButton size="small" secondary data-cancelar @click="cancelarEstimacion">{{
+          <NButton size="small" ghost data-cancelar @click="cancelarEstimacion">{{
             t.cancelar
           }}</NButton>
         </div>
@@ -275,7 +275,7 @@ ${textos.barra.memoriaAyuda}`
       t.avisoPantalla
     }}</NAlert>
     <div class="botones">
-      <NButton size="small" secondary @click="avisandoPantalla = null">{{ t.cancelar }}</NButton>
+      <NButton size="small" ghost @click="avisandoPantalla = null">{{ t.cancelar }}</NButton>
       <NButton size="small" type="primary" @click="avisandoPantalla && seguir(avisandoPantalla)">{{
         t.continuar
       }}</NButton>
@@ -294,7 +294,7 @@ ${textos.barra.memoriaAyuda}`
     <p class="texto">{{ t.profundoTexto }}</p>
     <NAlert type="info" :bordered="false" class="aviso">{{ t.confirmarUac }}</NAlert>
     <div class="botones">
-      <NButton size="small" secondary @click="confirmando = false">{{ t.cancelar }}</NButton>
+      <NButton size="small" ghost @click="confirmando = false">{{ t.cancelar }}</NButton>
       <NButton size="small" type="primary" @click="liberar('profundo')">{{ t.continuar }}</NButton>
     </div>
   </NModal>

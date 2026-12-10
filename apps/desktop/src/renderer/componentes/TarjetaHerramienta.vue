@@ -266,7 +266,7 @@ watch(
           v-else-if="!instalada"
           type="success"
           size="small"
-          secondary
+          ghost
           :loading="ocupado('instalar')"
           @click="instalar"
         >
@@ -278,7 +278,7 @@ watch(
         <NButton
           v-else-if="esComposer"
           size="small"
-          secondary
+          ghost
           :loading="ocupado('actualizar')"
           @click="actualizar"
         >
@@ -302,8 +302,9 @@ watch(
               <template #trigger>
                 <span class="envoltorio-abrir">
                   <NButton
+                    type="primary"
                     size="small"
-                    secondary
+                    ghost
                     :disabled="!!motivoPma"
                     :loading="ocupado('abrir')"
                     data-testid="pma-abrir"
@@ -321,8 +322,9 @@ watch(
         </MenuDesplegable>
         <NButton
           v-else
+          type="primary"
           size="small"
-          secondary
+          ghost
           :disabled="!disponibilidad?.disponible"
           :loading="ocupado('abrir')"
           @click="abrirAdminer"

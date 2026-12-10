@@ -345,13 +345,13 @@ const recientes = computed(() => [...accesos.value].reverse());
         <template v-if="!recibir">
           <div class="herr-etiqueta">{{ t.eleccion }}</div>
           <div class="herr-fila">
-            <NButton secondary data-testid="compartir-elegir-carpeta" @click="elegir('carpeta')">
+            <NButton ghost data-testid="compartir-elegir-carpeta" @click="elegir('carpeta')">
               <template #icon
                 ><NIcon><FolderOpenOutline /></NIcon
               ></template>
               {{ t.elegirCarpeta }}
             </NButton>
-            <NButton secondary data-testid="compartir-elegir-archivo" @click="elegir('archivo')">
+            <NButton ghost data-testid="compartir-elegir-archivo" @click="elegir('archivo')">
               <template #icon
                 ><NIcon><DocumentOutline /></NIcon
               ></template>
@@ -362,7 +362,7 @@ const recientes = computed(() => [...accesos.value].reverse());
         <template v-else>
           <div class="herr-etiqueta">{{ tr.destino }}</div>
           <div class="herr-fila">
-            <NButton secondary data-testid="compartir-elegir-destino" @click="elegirDestino">
+            <NButton ghost data-testid="compartir-elegir-destino" @click="elegirDestino">
               <template #icon
                 ><NIcon><FolderOpenOutline /></NIcon
               ></template>
@@ -432,7 +432,7 @@ const recientes = computed(() => [...accesos.value].reverse());
               :placeholder="t.clave.clave"
               :maxlength="128"
             />
-            <NButton secondary @click="clave = generarClave()">{{ t.clave.generar }}</NButton>
+            <NButton ghost @click="clave = generarClave()">{{ t.clave.generar }}</NButton>
           </div>
           <p v-if="conClave" class="herr-tenue">{{ t.clave.ayuda }}</p>
 
@@ -524,7 +524,7 @@ const recientes = computed(() => [...accesos.value].reverse());
       <template v-else>
         <div v-if="iniciando" class="herr-fila" role="status">
           <span class="herr-tenue">{{ t.abriendo }}</span>
-          <NButton size="small" secondary data-testid="compartir-cancelar-inicio" @click="dejar">{{
+          <NButton size="small" ghost data-testid="compartir-cancelar-inicio" @click="dejar">{{
             textos.acciones.cancelar
           }}</NButton>
         </div>
@@ -553,7 +553,7 @@ const recientes = computed(() => [...accesos.value].reverse());
               <span class="herr-tenue">{{
                 tr.porArchivo(tamanoLegible(recepcion.maxArchivo))
               }}</span>
-              <NButton size="small" secondary class="derecha" @click="abrirDestino">
+              <NButton type="primary" size="small" ghost class="derecha" @click="abrirDestino">
                 <template #icon
                   ><NIcon><FolderOpenOutline /></NIcon
                 ></template>
@@ -583,7 +583,7 @@ const recientes = computed(() => [...accesos.value].reverse());
                   :aria-label="t.enlace"
                   data-testid="compartir-url"
                 />
-                <NButton secondary data-testid="compartir-copiar" @click="copiar">
+                <NButton ghost data-testid="compartir-copiar" @click="copiar">
                   <template #icon
                     ><NIcon><Copy /></NIcon
                   ></template>
@@ -595,12 +595,12 @@ const recientes = computed(() => [...accesos.value].reverse());
                 <code>{{ estado.acceso.usuario }}</code>
                 <span class="herr-tenue">{{ t.clave.clave }}:</span>
                 <code>{{ estado.acceso.clave }}</code>
-                <NButton size="small" secondary @click="copiarClave">{{ t.clave.copiar }}</NButton>
+                <NButton size="small" ghost @click="copiarClave">{{ t.clave.copiar }}</NButton>
               </div>
               <div class="herr-fila">
                 <NButton
                   type="error"
-                  secondary
+                  ghost
                   :loading="ocupado('dejar')"
                   data-testid="compartir-dejar"
                   @click="dejar"

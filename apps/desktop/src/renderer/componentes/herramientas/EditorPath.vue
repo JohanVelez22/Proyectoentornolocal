@@ -223,8 +223,10 @@ const razon = (r: string): string => (t.razones as Record<string, string>)[r] ??
         <NRadioButton value="usuario">{{ t.ambitoUsuario }}</NRadioButton>
         <NRadioButton value="sistema">{{ t.ambitoSistema }}</NRadioButton>
       </NRadioGroup>
-      <NButton size="small" secondary @click="abrirVariables">{{ t.abrirVariables }}</NButton>
-      <NButton size="small" secondary :loading="ocupado('cargar')" @click="cargar">{{
+      <NButton type="primary" size="small" ghost @click="abrirVariables">{{
+        t.abrirVariables
+      }}</NButton>
+      <NButton size="small" ghost :loading="ocupado('cargar')" @click="cargar">{{
         t.recargar
       }}</NButton>
     </div>
@@ -237,7 +239,7 @@ const razon = (r: string): string => (t.razones as Record<string, string>)[r] ??
     </NAlert>
 
     <div v-if="!soloLectura" class="herr-fila">
-      <NButton size="small" secondary @click="anadirCarpeta">{{ t.anadirCarpeta }}</NButton>
+      <NButton size="small" ghost @click="anadirCarpeta">{{ t.anadirCarpeta }}</NButton>
       <NInput
         v-model:value="nueva"
         size="small"
@@ -253,19 +255,14 @@ const razon = (r: string): string => (t.razones as Record<string, string>)[r] ??
       <NButton
         type="error"
         size="small"
-        secondary
+        ghost
         :disabled="!inexistentes"
         @click="quitarInexistentes"
         >{{ rellenar(t.quitarInexistentes, { n: inexistentes }) }}</NButton
       >
-      <NButton
-        type="error"
-        size="small"
-        secondary
-        :disabled="!repetidas"
-        @click="quitarRepetidas"
-        >{{ rellenar(t.quitarRepetidas, { n: repetidas }) }}</NButton
-      >
+      <NButton type="error" size="small" ghost :disabled="!repetidas" @click="quitarRepetidas">{{
+        rellenar(t.quitarRepetidas, { n: repetidas })
+      }}</NButton>
     </div>
 
     <table v-if="filas.length" class="tabla" :aria-label="t.ayuda">
@@ -393,7 +390,7 @@ const razon = (r: string): string => (t.razones as Record<string, string>)[r] ??
 
     <div class="herr-fila">
       <NButton
-        type="success"
+        type="primary"
         :disabled="!puedeGuardar || soloLectura"
         :loading="ocupado('guardar')"
         @click="guardar"
@@ -402,7 +399,7 @@ const razon = (r: string): string => (t.razones as Record<string, string>)[r] ??
       <NButton :disabled="!sucio" @click="cancelar">{{ t.cancelar }}</NButton>
       <NButton
         v-if="respaldoDirecto"
-        secondary
+        ghost
         :disabled="!respaldo || sucio || soloLectura"
         :loading="ocupado('deshacer')"
         @click="pedirDeshacer"
@@ -410,7 +407,8 @@ const razon = (r: string): string => (t.razones as Record<string, string>)[r] ??
       >
       <NButton
         v-else
-        secondary
+        type="primary"
+        ghost
         :disabled="!respaldo || sucio"
         data-testid="path-abrir-respaldo"
         @click="abrirRespaldoComoPropuesta"

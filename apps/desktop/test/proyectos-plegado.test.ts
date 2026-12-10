@@ -125,7 +125,7 @@ describe('Proyectos: una sola acción principal', () => {
       barra.indexOf('@click="nuevo"') - 120,
       barra.indexOf('@click="nuevo"'),
     );
-    expect(agregar).toContain('secondary');
+    expect(agregar).toContain('ghost');
     expect(agregar).not.toContain('type="primary"');
   });
 });

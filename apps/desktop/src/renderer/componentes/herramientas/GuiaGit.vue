@@ -153,7 +153,7 @@ const temas = computed(() =>
           <ul>
             <li v-for="(e, i) in textoEn(x, idioma).texto.erroresComunes" :key="i">{{ e }}</li>
           </ul>
-          <NButton v-if="x.grupo !== 'github'" size="small" secondary @click="modo = 'laboratorio'">
+          <NButton v-if="x.grupo !== 'github'" size="small" ghost @click="modo = 'laboratorio'">
             {{ t.irLaboratorio }}
           </NButton>
         </div>

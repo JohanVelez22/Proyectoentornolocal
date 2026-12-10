@@ -60,7 +60,7 @@ onBeforeUnmount(() => {
       <div class="codigo-acciones">
         <NButton
           size="tiny"
-          secondary
+          ghost
           data-testid="bloque-codigo-copiar"
           :aria-label="copiado ? t.copiado : t.copiarCodigo"
           @click="copiar"
@@ -71,7 +71,7 @@ onBeforeUnmount(() => {
         <NButton
           size="tiny"
           type="success"
-          secondary
+          ghost
           :loading="guardando"
           data-testid="bloque-codigo-guardar"
           :aria-label="guardado ? t11.archivoGuardado : t11.guardarArchivoAyuda"

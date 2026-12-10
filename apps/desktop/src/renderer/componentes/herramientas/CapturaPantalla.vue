@@ -109,7 +109,7 @@ async function capturar(modo: ModoCaptura): Promise<void> {
             v-for="m in MODOS"
             :key="m.id"
             class="modo"
-            secondary
+            ghost
             :loading="ocupado('captura-' + m.id)"
             :disabled="(estado !== null && !estado.sistema.disponible) || cuenta !== null"
             :data-modo="m.id"

@@ -172,7 +172,7 @@ onBeforeUnmount(() => {
       <div v-if="etiquetas.length > 0" class="etiquetas">
         <NButton
           size="tiny"
-          secondary
+          ghost
           :type="etiquetaFiltro === null ? 'primary' : 'default'"
           @click="etiquetaFiltro = null"
           >{{ t.todas }}</NButton
@@ -181,7 +181,7 @@ onBeforeUnmount(() => {
           v-for="e in etiquetas"
           :key="e.etiqueta"
           size="tiny"
-          secondary
+          ghost
           :type="etiquetaFiltro === e.etiqueta ? 'primary' : 'default'"
           @click="etiquetaFiltro = etiquetaFiltro === e.etiqueta ? null : e.etiqueta"
           >#{{ e.etiqueta }}</NButton
@@ -226,24 +226,21 @@ onBeforeUnmount(() => {
             maxlength="200"
             class="campo-titulo"
           />
-          <NButton secondary :aria-pressed="fijada" @click="fijada = !fijada">
+          <NButton ghost :aria-pressed="fijada" @click="fijada = !fijada">
             <template #icon><NIcon :component="fijada ? Pin : PinOutline" /></template>
             {{ fijada ? t.desanclar : t.anclar }}
           </NButton>
         </div>
         <div class="herr-fila">
           <NButton
-            secondary
+            ghost
             :type="modo === 'escribir' ? 'primary' : 'default'"
             @click="modo = 'escribir'"
             >{{ t.editar }}</NButton
           >
-          <NButton
-            secondary
-            :type="modo === 'vista' ? 'primary' : 'default'"
-            @click="modo = 'vista'"
-            >{{ t.vistaPrevia }}</NButton
-          >
+          <NButton ghost :type="modo === 'vista' ? 'primary' : 'default'" @click="modo = 'vista'">{{
+            t.vistaPrevia
+          }}</NButton>
           <span class="herr-tenue estado" aria-live="polite">
             {{
               estadoGuardado === 'guardando'
@@ -296,15 +293,15 @@ onBeforeUnmount(() => {
           />
         </div>
         <div class="herr-fila">
-          <NButton v-if="!confirmando" secondary type="error" @click="confirmando = true">{{
+          <NButton v-if="!confirmando" ghost type="error" @click="confirmando = true">{{
             c.eliminar
           }}</NButton>
           <template v-else>
             <span class="herr-tenue">{{ t.confirmarEliminar }}</span>
-            <NButton secondary type="error" @click="eliminar">{{
+            <NButton ghost type="error" @click="eliminar">{{
               textos.agenda.evento.confirmarSi
             }}</NButton>
-            <NButton secondary @click="confirmando = false">{{
+            <NButton ghost @click="confirmando = false">{{
               textos.agenda.evento.confirmarNo
             }}</NButton>
           </template>

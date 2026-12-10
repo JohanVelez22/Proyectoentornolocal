@@ -131,8 +131,8 @@ function confirmarBorrar(): void {
     <footer class="acciones">
       <NButton
         size="small"
-        :type="accion === 'iniciar' ? 'primary' : 'default'"
-        :secondary="accion === 'detener'"
+        :type="accion === 'iniciar' ? 'primary' : accion === 'detener' ? 'error' : 'default'"
+        :ghost="accion !== 'iniciar'"
         :loading="ocupado(workspace.id)"
         :disabled="ocupado(workspace.id) || (accion === 'iniciar' && !workspace.elementos.length)"
         @click="operar(workspace, accion)"
@@ -141,7 +141,7 @@ function confirmarBorrar(): void {
       </NButton>
       <NButton
         size="small"
-        secondary
+        ghost
         :disabled="ocupado(workspace.id)"
         @click="emit('editar', workspace)"
       >
@@ -150,7 +150,7 @@ function confirmarBorrar(): void {
       <NButton
         type="error"
         size="small"
-        secondary
+        ghost
         :disabled="ocupado(workspace.id)"
         @click="confirmarBorrar"
       >

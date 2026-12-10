@@ -67,7 +67,7 @@ const ocupadoDescarga = computed(
       <div class="pie">
         <NButton
           v-if="e?.fase === 'disponible'"
-          secondary
+          ghost
           :disabled="act.ocupado !== null"
           @click="act.omitir()"
           >{{ t.omitir }}</NButton
@@ -88,8 +88,8 @@ const ocupadoDescarga = computed(
           >{{ t.actualizarAhora }}</NButton
         >
         <NButton
-          v-if="e?.fase === 'lista'"
-          type="success"
+          v-else-if="e?.fase === 'lista'"
+          type="primary"
           :loading="act.ocupado === 'instalar'"
           :disabled="act.ocupado !== null"
           @click="act.instalar()"

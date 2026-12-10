@@ -92,7 +92,7 @@ async function elegir(k: string): Promise<void> {
     :to="etiquetado ? 'body' : undefined"
     @select="elegir"
   >
-    <NButton v-if="etiquetado" secondary class="etiquetado" data-selector-tema>
+    <NButton v-if="etiquetado" ghost class="etiquetado" data-selector-tema>
       <template #icon>
         <NIcon><component :is="icono(actual)" /></NIcon>
       </template>

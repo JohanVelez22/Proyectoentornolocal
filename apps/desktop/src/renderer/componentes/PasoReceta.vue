@@ -67,7 +67,7 @@ watch(
           <NButton
             v-if="omitible !== false && sePuedeDesactivar(paso)"
             size="tiny"
-            secondary
+            ghost
             :disabled="ocupado"
             @click="emit('omitir', paso.id)"
           >

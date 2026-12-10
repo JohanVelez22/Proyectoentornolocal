@@ -550,8 +550,9 @@ async function aplicarPath(activar: boolean): Promise<void> {
                   <NInputGroup v-else>
                     <NInput size="small" :value="carpeta" readonly class="ruta" />
                     <NButton
+                      type="primary"
                       size="small"
-                      secondary
+                      ghost
                       :loading="ocupado('abrir')"
                       @click="abrirCarpeta"
                     >
@@ -568,8 +569,9 @@ async function aplicarPath(activar: boolean): Promise<void> {
                 <div class="campo">
                   <div>
                     <NButton
+                      type="primary"
                       size="small"
-                      secondary
+                      ghost
                       data-abrir-primeros-pasos
                       @click="solicitudes.primerosPasos = true"
                     >
@@ -616,7 +618,7 @@ async function aplicarPath(activar: boolean): Promise<void> {
                 </span>
                 <NButton
                   size="small"
-                  type="success"
+                  type="primary"
                   class="boton-guardar"
                   :disabled="!cambiado || !valido"
                   :loading="ocupado('guardar')"
@@ -651,7 +653,7 @@ async function aplicarPath(activar: boolean): Promise<void> {
                       <NButton
                         v-if="!ca?.caInstalada"
                         size="small"
-                        type="success"
+                        type="primary"
                         :disabled="!ca"
                         :loading="ocupado('ca')"
                         @click="instalarCA"
@@ -659,17 +661,12 @@ async function aplicarPath(activar: boolean): Promise<void> {
                         {{ th.instalar }}
                       </NButton>
                       <template v-else>
-                        <NButton
-                          size="small"
-                          secondary
-                          :loading="ocupado('ca')"
-                          @click="instalarCA"
-                        >
+                        <NButton size="small" ghost :loading="ocupado('ca')" @click="instalarCA">
                           {{ th.reinstalar }}
                         </NButton>
                         <NButton
                           size="small"
-                          secondary
+                          ghost
                           type="error"
                           :disabled="ocupado('ca')"
                           @click="quitarCA"
@@ -696,7 +693,7 @@ async function aplicarPath(activar: boolean): Promise<void> {
                     />
                     <NButton
                       size="small"
-                      type="success"
+                      type="primary"
                       class="boton-guardar"
                       :disabled="!puertoHttpsCambiado || !puertoHttpsValido"
                       :loading="ocupado('https')"
@@ -807,8 +804,8 @@ async function aplicarPath(activar: boolean): Promise<void> {
                     <div class="botones">
                       <NButton
                         size="small"
-                        :type="enPath ? 'default' : 'primary'"
-                        :secondary="!!enPath"
+                        :type="enPath ? 'error' : 'primary'"
+                        :ghost="!!enPath"
                         :disabled="enPath === null"
                         :loading="ocupado('path')"
                         @click="cambiarPath"
@@ -817,7 +814,7 @@ async function aplicarPath(activar: boolean): Promise<void> {
                       </NButton>
                       <NButton
                         size="small"
-                        secondary
+                        ghost
                         data-testid="path-variables"
                         @click="abrirVariables"
                       >

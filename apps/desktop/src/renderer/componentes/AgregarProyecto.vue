@@ -256,7 +256,7 @@ function alCambiarVisible(v: boolean): void {
             ></template>
             {{ t.carpeta.elegir }}
           </NButton>
-          <NButton secondary size="small" @click="emit('manual')">{{ t.carpeta.manual }}</NButton>
+          <NButton ghost size="small" @click="emit('manual')">{{ t.carpeta.manual }}</NButton>
         </div>
         <section class="vigilada">
           <h4>{{ t.carpeta.vigilarTitulo }}</h4>
@@ -269,13 +269,13 @@ function alCambiarVisible(v: boolean): void {
                   : t.carpeta.sinVigilar
               }}
             </span>
-            <NButton size="small" secondary :loading="ocupado('vigilar')" @click="vigilar">
+            <NButton size="small" ghost :loading="ocupado('vigilar')" @click="vigilar">
               {{ proyectos.carpetaProyectos ? t.carpeta.cambiarVigilada : t.carpeta.vigilar }}
             </NButton>
             <NButton
               v-if="proyectos.carpetaProyectos"
               size="small"
-              secondary
+              ghost
               :disabled="ocupado('vigilar')"
               @click="dejarDeVigilar"
             >
@@ -312,13 +312,13 @@ function alCambiarVisible(v: boolean): void {
           <span>{{ ta.destino }}</span>
           <div class="destino-fila">
             <code class="ruta" :title="destino">{{ destino || padre }}</code>
-            <NButton size="small" secondary :disabled="clonando" @click="elegirPadre">
+            <NButton size="small" ghost :disabled="clonando" @click="elegirPadre">
               {{ ta.elegirDestino }}
             </NButton>
             <NButton
               v-if="padreElegido"
               size="small"
-              secondary
+              ghost
               :disabled="clonando"
               @click="padreElegido = null"
             >

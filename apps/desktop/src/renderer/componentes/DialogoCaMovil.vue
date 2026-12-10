@@ -152,7 +152,7 @@ onBeforeUnmount(() => {
         <p class="tenue">{{ t.firewallAviso(abierta.puerto) }}</p>
         <div class="comando">
           <code>{{ comando }}</code>
-          <NButton size="tiny" secondary :disabled="!comando" @click="copiar">
+          <NButton size="tiny" ghost :disabled="!comando" @click="copiar">
             {{ textos.lan.copiarComando }}
           </NButton>
         </div>

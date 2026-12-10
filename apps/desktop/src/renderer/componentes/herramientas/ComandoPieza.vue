@@ -44,7 +44,7 @@ const t = textos.piezasTerminal.ui;
       >
         {{ comando.modo === 'app' ? t.instalarAhora : t.abrirTerminal }}
       </NButton>
-      <NButton secondary size="small" @click="emit('copiar')">{{ textos.acciones.copiar }}</NButton>
+      <NButton ghost size="small" @click="emit('copiar')">{{ textos.acciones.copiar }}</NButton>
       <NButton size="small" @click="emit('cancelar')">{{ textos.acciones.cancelar }}</NButton>
     </div>
   </section>

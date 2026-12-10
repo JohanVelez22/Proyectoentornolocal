@@ -269,7 +269,7 @@ function copiarPhpStorm(): void {
           <div class="acciones">
             <NButton
               size="small"
-              secondary
+              ghost
               :disabled="filas.length >= 40"
               @click="filas.push({ clave: '', valor: '' })"
             >
@@ -280,7 +280,7 @@ function copiarPhpStorm(): void {
             </NButton>
             <NButton
               size="small"
-              type="success"
+              type="primary"
               :loading="ocupado('ajustes')"
               :disabled="!ajustesCambiados || ocupado('ajustes')"
               @click="guardarAjustes"
@@ -340,7 +340,7 @@ function copiarPhpStorm(): void {
           <div class="acciones">
             <NButton
               size="small"
-              type="success"
+              type="primary"
               :loading="ocupado('xdebug')"
               :disabled="!xdebugCambiado || ocupado('xdebug')"
               @click="guardarXdebug"
@@ -354,7 +354,7 @@ function copiarPhpStorm(): void {
               v-if="estado.xdebug"
               type="error"
               size="small"
-              secondary
+              ghost
               :loading="ocupado('quitar')"
               @click="confirmarQuitarXdebug"
             >
@@ -369,7 +369,7 @@ function copiarPhpStorm(): void {
             {{ xdebugRama.activo ? t.ramaXdebugActivo(rama) : t.ramaXdebugApagado(rama) }}
           </small>
           <div class="acciones">
-            <NButton size="small" secondary @click="irXdebugRama">
+            <NButton size="small" ghost @click="irXdebugRama">
               <template #icon
                 ><NIcon><Bug /></NIcon
               ></template>
@@ -378,7 +378,7 @@ function copiarPhpStorm(): void {
             <NButton
               v-if="xdebugRama.activo"
               size="small"
-              secondary
+              ghost
               :loading="ocupado('launchRama')"
               @click="copiarLaunchRama"
             >
@@ -393,7 +393,7 @@ function copiarPhpStorm(): void {
         <section v-if="estado.xdebug" class="bloque" :aria-label="t.ide">
           <h4>{{ t.ide }}</h4>
           <div class="acciones">
-            <NButton size="small" secondary :loading="ocupado('vista')" @click="abrirLaunch">
+            <NButton size="small" ghost :loading="ocupado('vista')" @click="abrirLaunch">
               <template #icon
                 ><NIcon><Code /></NIcon
               ></template>
@@ -402,7 +402,7 @@ function copiarPhpStorm(): void {
             <NButton
               v-if="estado.phpStorm"
               size="small"
-              secondary
+              ghost
               :aria-label="t.copiarPhpStorm"
               @click="copiarPhpStorm"
             >

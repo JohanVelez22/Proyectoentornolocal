@@ -186,7 +186,7 @@ function cambiar(valor: boolean): void {
         <NTooltip :disabled="!bloqueo">
           <template #trigger>
             <span>
-              <NButton size="tiny" secondary :disabled="!!bloqueo" @click="renovar(sitio)">
+              <NButton size="tiny" ghost :disabled="!!bloqueo" @click="renovar(sitio)">
                 <template #icon
                   ><NIcon><Refresh /></NIcon
                 ></template>

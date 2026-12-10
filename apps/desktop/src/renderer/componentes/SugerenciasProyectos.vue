@@ -28,14 +28,12 @@ const proyectos = useProyectos();
         <NButton
           size="tiny"
           type="primary"
-          secondary
+          ghost
           @click="emit('preparar', { carpeta: s.carpeta, remoto: null })"
         >
           {{ t.montar }}
         </NButton>
-        <NButton size="tiny" secondary @click="proyectos.descartar(s.carpeta)">{{
-          t.ignorar
-        }}</NButton>
+        <NButton size="tiny" ghost @click="proyectos.descartar(s.carpeta)">{{ t.ignorar }}</NButton>
       </li>
     </ul>
   </section>

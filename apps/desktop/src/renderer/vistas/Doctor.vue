@@ -350,7 +350,7 @@ const firefoxActivos = computed(() => conf.value?.firefox.some((p) => p.activo) 
               v-if="firefoxActivos"
               type="error"
               size="small"
-              secondary
+              ghost
               :loading="ocupado('firefox')"
               @click="pedirConfianza({ tipo: 'firefox', activar: false })"
             >

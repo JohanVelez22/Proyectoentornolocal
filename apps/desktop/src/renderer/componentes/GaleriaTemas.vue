@@ -152,7 +152,7 @@ function cambiarModo(m: 'fijo' | 'sistema'): void {
         <NButton
           v-if="!editando"
           size="small"
-          secondary
+          ghost
           data-personalizar-temas
           @click="editando = true"
         >
@@ -189,7 +189,7 @@ function cambiarModo(m: 'fijo' | 'sistema'): void {
       </span>
       <NButton
         size="small"
-        secondary
+        ghost
         :disabled="preferencias.temasOcultos.length === 0"
         data-mostrar-todos-temas
         @click="mostrarTodos"

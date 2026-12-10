@@ -97,7 +97,7 @@ function pedirPrueba(c: ComboIa): void {
   <section class="combos" :aria-busy="ia.combos === null">
     <header class="cabeza">
       <h2>{{ t.titulo }}</h2>
-      <NButton size="small" type="primary" secondary :disabled="!proveedores.length" @click="nuevo">
+      <NButton size="small" type="primary" ghost :disabled="!proveedores.length" @click="nuevo">
         <template #icon
           ><NIcon><Add /></NIcon
         ></template>
@@ -156,30 +156,25 @@ function pedirPrueba(c: ComboIa): void {
           </span>
         </div>
         <div class="botones">
-          <NButton size="small" type="primary" secondary @click="aplicar(c)">{{
-            t.aplicar
-          }}</NButton>
+          <NButton size="small" type="primary" ghost @click="aplicar(c)">{{ t.aplicar }}</NButton>
           <NButton
-            type="success"
             size="small"
-            secondary
+            ghost
             :loading="ocupado(`probar-${c.id}`)"
             @click="pedirPrueba(c)"
             >{{ t.probar }}</NButton
           >
           <NButton
             size="small"
-            secondary
+            ghost
             :loading="ocupado(`medir-${c.id}`)"
             data-medir
             :title="t.salud.ayuda"
             @click="medirCadena(c)"
             >{{ t.salud.medir }}</NButton
           >
-          <NButton size="small" secondary @click="editar(c)">{{ t.editar }}</NButton>
-          <NButton type="error" size="small" secondary @click="pedirBorrado(c)">{{
-            t.borrar
-          }}</NButton>
+          <NButton size="small" ghost @click="editar(c)">{{ t.editar }}</NButton>
+          <NButton type="error" size="small" ghost @click="pedirBorrado(c)">{{ t.borrar }}</NButton>
         </div>
         <div v-if="resultados[c.id]" class="resultado" aria-live="polite">
           <NAlert

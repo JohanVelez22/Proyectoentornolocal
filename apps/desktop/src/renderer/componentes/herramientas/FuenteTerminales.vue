@@ -157,7 +157,7 @@ function copiaDe(v: VistaFuente | VistaDeshacerFuente): string {
             <NButton
               v-if="d.copias > 0"
               size="small"
-              secondary
+              ghost
               :loading="ocupado('fuente-vista')"
               :data-testid="`fuente-deshacer-${d.id}`"
               @click="verDeshacer(d.id)"

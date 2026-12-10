@@ -110,7 +110,7 @@ function ver(a: Aviso): void {
             <AvisoHosts v-if="p.clave === 'hosts'" fila />
             <template v-else>
               <span class="problema-texto">{{ p.texto }}</span>
-              <NButton v-if="p.alerta" size="small" secondary data-ver-puertos @click="verPuertos">
+              <NButton v-if="p.alerta" size="small" ghost data-ver-puertos @click="verPuertos">
                 {{ textos.panel.alertas.verPuertos }}
               </NButton>
             </template>
@@ -122,12 +122,12 @@ function ver(a: Aviso): void {
         <NButton
           v-if="avisos.noLeidos > 0"
           size="small"
-          secondary
+          ghost
           @click="avisos.marcarLeidos().catch(() => undefined)"
         >
           {{ t.marcarTodos }}
         </NButton>
-        <NButton size="small" secondary data-limpiar-avisos @click="pedirLimpiar">
+        <NButton size="small" ghost data-limpiar-avisos @click="pedirLimpiar">
           {{ t.limpiar }}
         </NButton>
       </div>
@@ -150,23 +150,17 @@ function ver(a: Aviso): void {
           </div>
           <strong>{{ f.texto.titulo }}</strong>
           <p>{{ f.texto.cuerpo }}</p>
-          <NButton
-            v-if="f.aviso.accion"
-            size="small"
-            secondary
-            type="primary"
-            @click="ver(f.aviso)"
-          >
+          <NButton v-if="f.aviso.accion" size="small" ghost type="primary" @click="ver(f.aviso)">
             {{ textoBoton(f.aviso) }}
           </NButton>
           <div v-if="f.aviso.tipo === 'github'" class="botones-github">
-            <NButton size="small" secondary type="primary" @click="abrirGithub(f.aviso)">
+            <NButton size="small" ghost type="primary" @click="abrirGithub(f.aviso)">
               {{ tgh.abrir }}
             </NButton>
             <NButton
               v-if="!f.aviso.leido"
               size="small"
-              secondary
+              ghost
               type="primary"
               @click="marcarGithub(f.aviso)"
             >

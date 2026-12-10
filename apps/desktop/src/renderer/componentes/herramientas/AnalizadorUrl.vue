@@ -118,7 +118,7 @@ function decodificar(): void {
         data-testid="url-entrada"
         :aria-label="t.entrada"
       />
-      <NButton secondary size="small" :disabled="texto === ''" @click="limpiar">{{
+      <NButton ghost size="small" :disabled="texto === ''" @click="limpiar">{{
         t.limpiar
       }}</NButton>
     </div>
@@ -288,18 +288,18 @@ function decodificar(): void {
         </table>
         <p v-else class="herr-tenue">{{ t.ninguno }}</p>
       </div>
-      <NButton class="anadir" size="small" secondary @click="anadir">{{ t.anadir }}</NButton>
+      <NButton class="anadir" size="small" ghost @click="anadir">{{ t.anadir }}</NButton>
 
       <h4 class="titulo">{{ t.resultado }}</h4>
       <div class="resultado">
         <code class="url-final" data-testid="url-final">{{ urlVisible }}</code>
-        <NButton size="small" secondary data-testid="copiar-url" @click="copiar(urlFinal)">{{
+        <NButton size="small" ghost data-testid="copiar-url" @click="copiar(urlFinal)">{{
           ok?.tieneClave ? t.copiarConClave : textos.acciones.copiar
         }}</NButton>
         <NButton
           v-if="ok?.tieneClave"
           size="small"
-          secondary
+          ghost
           data-testid="copiar-sin-clave"
           @click="copiar(urlVisible)"
           >{{ t.copiarSinClave }}</NButton
@@ -317,8 +317,8 @@ function decodificar(): void {
       :aria-label="t.componente"
     />
     <div class="herr-fila">
-      <NButton size="small" secondary @click="codificar">{{ t.codificar }}</NButton>
-      <NButton size="small" secondary @click="decodificar">{{ t.decodificar }}</NButton>
+      <NButton size="small" ghost @click="codificar">{{ t.codificar }}</NButton>
+      <NButton size="small" ghost @click="decodificar">{{ t.decodificar }}</NButton>
     </div>
     <div v-if="componenteSalida" class="resultado">
       <code
@@ -330,7 +330,7 @@ function decodificar(): void {
       <NButton
         v-if="!componenteSalida.error"
         size="small"
-        secondary
+        ghost
         @click="copiar(componenteSalida.texto)"
         >{{ textos.acciones.copiar }}</NButton
       >

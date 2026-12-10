@@ -118,7 +118,7 @@ const descartar = (id?: string): Promise<unknown> =>
     <section v-if="pendientes.length > 0" class="bloque" aria-live="polite">
       <div class="cabeza">
         <strong>{{ t.pendientes }}</strong>
-        <NButton v-if="pendientes.length > 1" secondary size="small" @click="descartar()">{{
+        <NButton v-if="pendientes.length > 1" ghost size="small" @click="descartar()">{{
           t.descartarTodos
         }}</NButton>
       </div>
@@ -136,16 +136,16 @@ const descartar = (id?: string): Promise<unknown> =>
             {{ rellenar(t.programadoPara, { fecha: fecha(p.programado) }) }}
           </span>
           <div class="herr-fila">
-            <NButton secondary size="small" @click="posponer(p.id, 5)"
+            <NButton ghost size="small" @click="posponer(p.id, 5)"
               >{{ t.posponer }} {{ rellenar(t.posponerMin, { n: 5 }) }}</NButton
             >
-            <NButton secondary size="small" @click="posponer(p.id, 10)"
+            <NButton ghost size="small" @click="posponer(p.id, 10)"
               >{{ t.posponer }} {{ rellenar(t.posponerMin, { n: 10 }) }}</NButton
             >
-            <NButton secondary size="small" @click="posponer(p.id, 60)"
+            <NButton ghost size="small" @click="posponer(p.id, 60)"
               >{{ t.posponer }} {{ t.posponerHora }}</NButton
             >
-            <NButton secondary size="small" @click="descartar(p.id)">{{ t.descartar }}</NButton>
+            <NButton ghost size="small" @click="descartar(p.id)">{{ t.descartar }}</NButton>
           </div>
         </article>
       </div>
@@ -169,22 +169,22 @@ const descartar = (id?: string): Promise<unknown> =>
         </div>
         <div class="herr-fila acciones">
           <template v-if="borrando !== r.id">
-            <NButton secondary size="small" @click="abrirForm(r)">{{ c.editar }}</NButton>
-            <NButton secondary size="small" type="error" @click="borrando = r.id">{{
+            <NButton ghost size="small" @click="abrirForm(r)">{{ c.editar }}</NButton>
+            <NButton ghost size="small" type="error" @click="borrando = r.id">{{
               c.eliminar
             }}</NButton>
           </template>
           <template v-else>
             <span class="herr-tenue">{{ t.confirmarEliminar }}</span>
             <NButton
-              secondary
+              ghost
               size="small"
               type="error"
               :loading="ocupado('rec-borrar')"
               @click="borrar(r.id)"
               >{{ textos.agenda.evento.confirmarSi }}</NButton
             >
-            <NButton secondary size="small" @click="borrando = null">{{
+            <NButton ghost size="small" @click="borrando = null">{{
               textos.agenda.evento.confirmarNo
             }}</NButton>
           </template>
@@ -221,8 +221,8 @@ const descartar = (id?: string): Promise<unknown> =>
       </div>
       <template #footer>
         <div class="herr-fila pie">
-          <NButton secondary @click="abierto = false">{{ c.cancelar }}</NButton>
-          <NButton type="success" :loading="ocupado('rec-guardar')" @click="guardar">{{
+          <NButton ghost @click="abierto = false">{{ c.cancelar }}</NButton>
+          <NButton type="primary" :loading="ocupado('rec-guardar')" @click="guardar">{{
             c.guardar
           }}</NButton>
         </div>

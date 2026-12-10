@@ -64,8 +64,10 @@ const alDia = computed(
       </template>
       <!-- Los dos accesos como botones iguales, juntos y alineados a la izquierda. -->
       <div class="acciones-pie">
-        <NButton v-if="sinClave" secondary @click="act.abrirPagina()">{{ a.abrirPagina }}</NButton>
-        <NButton secondary :disabled="act.ocupado !== null" @click="act.reportarProblema()">{{
+        <NButton v-if="sinClave" type="primary" ghost @click="act.abrirPagina()">{{
+          a.abrirPagina
+        }}</NButton>
+        <NButton ghost :disabled="act.ocupado !== null" @click="act.reportarProblema()">{{
           a.reportar
         }}</NButton>
       </div>

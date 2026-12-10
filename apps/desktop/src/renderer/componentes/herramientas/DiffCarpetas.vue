@@ -226,7 +226,7 @@ onBeforeUnmount(() => {
         <div class="herr-etiqueta">{{ lado === 'a' ? t.carpetaA : t.carpetaB }}</div>
         <div class="herr-fila">
           <NButton
-            secondary
+            ghost
             :loading="ocupado('elegir')"
             :disabled="comparando"
             @click="elegir(lado)"
@@ -243,7 +243,7 @@ onBeforeUnmount(() => {
       <NButton type="primary" :disabled="!puedeComparar" :loading="comparando" @click="comparar">{{
         comparando ? t.comparando : t.comparar
       }}</NButton>
-      <NButton v-if="comparando || cargandoArchivo" secondary @click="cancelar">{{
+      <NButton v-if="comparando || cargandoArchivo" ghost @click="cancelar">{{
         t.cancelar
       }}</NButton>
     </div>
@@ -319,7 +319,8 @@ onBeforeUnmount(() => {
           <strong class="ruta-entrada">{{ entradaElegida?.ruta }}</strong>
           <NButton
             v-if="hayLadoA"
-            secondary
+            type="primary"
+            ghost
             size="small"
             :loading="ocupado('abrir')"
             @click="abrirLado('a')"
@@ -327,7 +328,8 @@ onBeforeUnmount(() => {
           >
           <NButton
             v-if="hayLadoB"
-            secondary
+            type="primary"
+            ghost
             size="small"
             :loading="ocupado('abrir')"
             @click="abrirLado('b')"

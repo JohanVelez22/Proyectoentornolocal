@@ -227,7 +227,7 @@ onBeforeUnmount(() => {
 
     <div v-if="estado && !estado.instalada && !instalado" class="instalar">
       <p class="herr-tenue">{{ t.mejoraDescarga }}</p>
-      <NButton type="success" secondary :loading="ocupado('instalar')" @click="instalar">
+      <NButton type="success" ghost :loading="ocupado('instalar')" @click="instalar">
         {{ ocupado('instalar') ? t.instalandoMejora : t.instalarMejora }}
       </NButton>
     </div>
@@ -283,7 +283,7 @@ onBeforeUnmount(() => {
         </figure>
       </div>
       <div class="herr-fila">
-        <NButton type="success" :loading="ocupado('guardar')" @click="guardar">{{
+        <NButton type="primary" :loading="ocupado('guardar')" @click="guardar">{{
           t.guardar
         }}</NButton>
       </div>

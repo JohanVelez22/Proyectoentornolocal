@@ -106,7 +106,7 @@ function estiloSegmento(s: SegmentoTema): Record<string, string> {
       </NAlert>
       <div class="herr-fila">
         <NButton
-          type="success"
+          type="primary"
           :loading="ocupado('temas-descargar')"
           data-testid="temas-descargar"
           @click="descargar"

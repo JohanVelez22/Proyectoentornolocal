@@ -313,7 +313,7 @@ describe('IA › Uso: historial de uso', () => {
     const el = await montar();
     const b = q(el, 'uso-exportar')!;
     expect(b.className).toContain('n-button--success-type');
-    expect(b.className).toContain('n-button--secondary');
+    expect(b.className).toContain('n-button--ghost');
     expect(b.querySelector('.n-button__icon')).not.toBeNull();
   });
 

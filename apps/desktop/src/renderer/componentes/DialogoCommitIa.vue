@@ -112,7 +112,7 @@ async function hacerCommit(): Promise<void> {
         </NFormItem>
       </div>
       <p class="tenue">{{ t.privacidad }}</p>
-      <NButton secondary :loading="ocupado('sugerir')" :disabled="!puedeSugerir" @click="sugerir">
+      <NButton ghost :loading="ocupado('sugerir')" :disabled="!puedeSugerir" @click="sugerir">
         <template #icon
           ><NIcon><Sparkles /></NIcon
         ></template>

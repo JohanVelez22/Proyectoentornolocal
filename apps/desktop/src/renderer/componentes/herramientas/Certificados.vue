@@ -73,7 +73,7 @@ function abrirCarpeta(): void {
     <NAlert v-if="sinCa" type="warning" :show-icon="false" data-sin-ca>
       <div class="herr-fila">
         <span>{{ t.sinCa }}</span>
-        <NButton size="small" type="success" @click="instalarCa">{{ t.instalarCa }}</NButton>
+        <NButton size="small" type="primary" @click="instalarCa">{{ t.instalarCa }}</NButton>
       </div>
     </NAlert>
     <AvisoPlegable :titulo="t.explicacionResumen">{{ t.explicacion }}</AvisoPlegable>
@@ -110,7 +110,9 @@ function abrirCarpeta(): void {
         <dd>{{ guardado.clave }}</dd>
       </dl>
       <div>
-        <NButton secondary @click="abrirCarpeta">{{ textos.acciones.abrirCarpeta }}</NButton>
+        <NButton type="primary" ghost @click="abrirCarpeta">{{
+          textos.acciones.abrirCarpeta
+        }}</NButton>
       </div>
     </template>
   </div>

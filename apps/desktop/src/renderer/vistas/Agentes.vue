@@ -143,7 +143,7 @@ function abrir(): void {
     <div class="wc-cabecera-vista">
       <p class="wc-descripcion-vista">{{ t.descripcion }} <EnlaceManual /></p>
       <NButton
-        secondary
+        ghost
         :loading="agentes.cargando"
         @click="ejecutar('cargar', () => agentes.cargar())"
       >

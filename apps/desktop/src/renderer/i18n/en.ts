@@ -11,6 +11,7 @@ import { q8En } from './q8/en';
 import { q11En } from './q11/en';
 import { qa022En } from './qa022/en';
 import { r11En } from './r11/en';
+import { p2En } from './p2/en';
 import { q5bEn } from './q5b/en';
 import { telegramPantallaEn } from './telegramPantalla/en';
 import { githubEn } from './github/en';
@@ -12434,6 +12435,7 @@ export const en: Textos = {
   q11: q11En,
   qa022: qa022En,
   r11: r11En,
+  p2: p2En,
   telegramPantalla: telegramPantallaEn,
   github: githubEn.ui,
 };

@@ -94,8 +94,9 @@ const botones = computed<Boton[]>(() => [
       <NButton
         v-for="u in contenedor.enlaces"
         :key="u"
+        type="primary"
         size="tiny"
-        secondary
+        ghost
         class="abrir"
         :title="t.abrirEn(u)"
         :aria-label="t.abrirEn(u)"

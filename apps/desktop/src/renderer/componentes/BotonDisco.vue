@@ -247,7 +247,7 @@ const textoMotivo = (m: string): string =>
           <NButton
             ref="disparador"
             size="small"
-            secondary
+            ghost
             class="boton-disco"
             :loading="trabajando"
             :aria-label="textos.barra.discoEtiqueta"
@@ -320,7 +320,7 @@ const textoMotivo = (m: string): string =>
           tr.encontrado(formatoBytes(encontrado))
         }}</span>
         <div class="acciones">
-          <NButton size="tiny" secondary data-detener-busqueda @click="detenerBusqueda">{{
+          <NButton size="tiny" type="error" ghost data-detener-busqueda @click="detenerBusqueda">{{
             parciales.length ? tr.detenerYVer : t.cancelarAnalisis
           }}</NButton>
         </div>
@@ -369,7 +369,7 @@ const textoMotivo = (m: string): string =>
             >
               {{ tp.limpiarX(formatoBytes(totalMarcado)) }}
             </NButton>
-            <NButton size="small" secondary @click="analizar({ forzar: true })">{{
+            <NButton size="small" ghost @click="analizar({ forzar: true })">{{
               t.analizar
             }}</NButton>
           </div>
@@ -381,7 +381,7 @@ const textoMotivo = (m: string): string =>
               <NButton type="primary" size="small" data-confirmar @click="limpiar">{{
                 t.confirmar
               }}</NButton>
-              <NButton size="small" secondary @click="fase = 'lista'">{{ t.cancelar }}</NButton>
+              <NButton size="small" ghost @click="fase = 'lista'">{{ t.cancelar }}</NButton>
             </div>
           </div>
         </template>
@@ -391,7 +391,7 @@ const textoMotivo = (m: string): string =>
           </p>
           <p v-for="m in sinNada.motivos" :key="m" class="nada-motivo">{{ textoMotivo(m) }}</p>
           <div class="acciones">
-            <NButton size="small" secondary @click="analizar({ forzar: true })">{{
+            <NButton size="small" ghost @click="analizar({ forzar: true })">{{
               t.analizar
             }}</NButton>
           </div>
@@ -409,7 +409,7 @@ const textoMotivo = (m: string): string =>
           processing
           status="success"
         />
-        <NButton size="tiny" secondary @click="detener">{{ t.detener }}</NButton>
+        <NButton type="error" size="tiny" ghost @click="detener">{{ t.detener }}</NButton>
       </div>
 
       <!-- Resumen de lo liberado -->
@@ -438,36 +438,29 @@ const textoMotivo = (m: string): string =>
           {{ tp.ahoraLibres(formatoBytes(libreAhora)) }}
         </p>
         <div class="acciones">
-          <NButton size="small" secondary @click="analizar({ forzar: true })">{{
-            t.otraVez
-          }}</NButton>
+          <NButton size="small" ghost @click="analizar({ forzar: true })">{{ t.otraVez }}</NButton>
         </div>
       </div>
 
       <hr class="division" />
       <div class="enlaces">
-        <NButton size="small" secondary class="enlace" @click="versiones = true">{{
+        <NButton size="small" ghost class="enlace" @click="versiones = true">{{
           td.versiones
         }}</NButton>
         <NButton
           size="small"
-          secondary
+          ghost
           class="enlace"
           data-limpieza
           @click="abrirHerramienta('limpiezaDisco')"
           >{{ tp.limpiezaCompleta }}</NButton
         >
+        <NButton size="small" ghost class="enlace" data-uso @click="abrirHerramienta('usoDisco')">{{
+          td.ocupaMas
+        }}</NButton>
         <NButton
           size="small"
-          secondary
-          class="enlace"
-          data-uso
-          @click="abrirHerramienta('usoDisco')"
-          >{{ td.ocupaMas }}</NButton
-        >
-        <NButton
-          size="small"
-          secondary
+          ghost
           class="enlace"
           data-salud
           @click="abrirHerramienta('saludDiscos')"

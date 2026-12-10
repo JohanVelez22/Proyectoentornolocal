@@ -187,11 +187,11 @@ async function guardar(): Promise<void> {
       </p>
 
       <div class="botones">
-        <NButton secondary :disabled="ocupado('guardar')" @click="mostrar = false">
+        <NButton ghost :disabled="ocupado('guardar')" @click="mostrar = false">
           {{ textos.acciones.cancelar }}
         </NButton>
         <NButton
-          type="success"
+          type="primary"
           attr-type="submit"
           :disabled="!nombreValido || cargando"
           :loading="ocupado('guardar')"

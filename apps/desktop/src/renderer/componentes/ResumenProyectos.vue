@@ -127,17 +127,17 @@ const colores = computed(() => ({
       <span v-else class="atencion-nombres">{{ t.problemas(otrosProblemas) }}</span>
       <span class="espacio" />
       <template v-for="n in datos.atencion.slice(0, 3)" :key="n.id">
-        <NButton size="tiny" secondary data-accion="registro" @click="abrirRegistro(n)">
+        <NButton type="primary" size="tiny" ghost data-accion="registro" @click="abrirRegistro(n)">
           {{ datos.atencion.length > 1 ? `${t.abrirRegistro} · ${n.nombre}` : t.abrirRegistro }}
         </NButton>
-        <NButton size="tiny" secondary data-accion="servicio" @click="abrir(n)">
+        <NButton type="primary" size="tiny" ghost data-accion="servicio" @click="abrir(n)">
           {{ t.abrirServicio(titulo(n)) }}
         </NButton>
       </template>
       <NButton
         v-if="otrosProblemas && datos.atencion.length"
         size="tiny"
-        secondary
+        ghost
         @click="router.push({ name: 'inicio' })"
       >
         {{ t.problemas(otrosProblemas) }} · {{ t.verProblemas }}
@@ -145,7 +145,7 @@ const colores = computed(() => ({
       <NButton
         v-else-if="otrosProblemas"
         size="tiny"
-        secondary
+        ghost
         @click="router.push({ name: 'inicio' })"
       >
         {{ t.verProblemas }}

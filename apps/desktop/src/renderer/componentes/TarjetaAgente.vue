@@ -72,7 +72,7 @@ const versionDesconocida = computed(() => a.value.instalado && a.value.version =
                 <template #trigger>
                   <NButton
                     size="small"
-                    secondary
+                    ghost
                     :loading="ocupadoVersion"
                     class="ver-version"
                     @click="emit('version')"
@@ -133,7 +133,7 @@ const versionDesconocida = computed(() => a.value.instalado && a.value.version =
     />
 
     <footer class="acciones" role="group" :aria-label="a.nombre">
-      <NButton v-if="a.instalado" size="small" type="primary" secondary @click="emit('abrir')">
+      <NButton v-if="a.instalado" size="small" type="primary" ghost @click="emit('abrir')">
         <template #icon
           ><NIcon><Play /></NIcon
         ></template>
@@ -143,7 +143,7 @@ const versionDesconocida = computed(() => a.value.instalado && a.value.version =
         v-else-if="a.instalable"
         type="success"
         size="small"
-        secondary
+        ghost
         :loading="instalando"
         @click="emit('instalar')"
       >
@@ -154,7 +154,7 @@ const versionDesconocida = computed(() => a.value.instalado && a.value.version =
       </NButton>
       <!-- Sin npm pero con paquete oficial de winget (Antigravity CLI): un botón, no una guía. -->
       <InstalarConWinget v-else-if="a.winget" :app="a.winget" @instalado="emit('instalado')" />
-      <NButton v-else size="small" secondary @click="emit('guia')">
+      <NButton v-else size="small" ghost @click="emit('guia')">
         <template #icon
           ><NIcon><OpenOutline /></NIcon
         ></template>
@@ -165,7 +165,7 @@ const versionDesconocida = computed(() => a.value.instalado && a.value.version =
       <NButton
         v-if="a.mcpSoportado && a.mcpRegistrado"
         size="small"
-        secondary
+        ghost
         type="error"
         data-desconectar
         @click="emit('desconectar')"
@@ -175,7 +175,7 @@ const versionDesconocida = computed(() => a.value.instalado && a.value.version =
         ></template>
         {{ t.desconectar }}
       </NButton>
-      <NButton v-else-if="a.mcpSoportado" size="small" secondary @click="emit('conectar')">
+      <NButton v-else-if="a.mcpSoportado" size="small" ghost @click="emit('conectar')">
         <template #icon
           ><NIcon><LinkOutline /></NIcon
         ></template>
@@ -183,12 +183,7 @@ const versionDesconocida = computed(() => a.value.instalado && a.value.version =
       </NButton>
       <!-- Sin MCP posible: el mismo botón, apagado y con el motivo (no se omite en silencio). -->
       <span v-else class="sin-mcp" :title="t.mcpNoSoportado" data-conectar-no-aplica>
-        <NButton
-          size="small"
-          secondary
-          disabled
-          :aria-label="`${t.conectarEn}: ${t.mcpNoSoportado}`"
-        >
+        <NButton size="small" ghost disabled :aria-label="`${t.conectarEn}: ${t.mcpNoSoportado}`">
           <template #icon
             ><NIcon><LinkOutline /></NIcon
           ></template>

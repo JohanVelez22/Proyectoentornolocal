@@ -87,7 +87,7 @@ function instalar(e: ExtensionPhp): void {
           v-if="!e.archivo && e.origen === 'catalogo'"
           size="small"
           type="success"
-          secondary
+          ghost
           :loading="ocupado(`ext:${e.nombre}`)"
           :disabled="ocupadoAlguno && !ocupado(`ext:${e.nombre}`)"
           @click="instalar(e)"

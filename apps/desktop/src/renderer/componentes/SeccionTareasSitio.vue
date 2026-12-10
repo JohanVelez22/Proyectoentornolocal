@@ -279,7 +279,7 @@ async function abrirRegistro(v: VistaTarea): Promise<void> {
         <NButton
           size="tiny"
           type="warning"
-          secondary
+          ghost
           :loading="ocupado('aislado')"
           @click="permitirAislado"
         >
@@ -410,7 +410,7 @@ async function abrirRegistro(v: VistaTarea): Promise<void> {
                 v-if="v.bloqueo === 'sin_confirmar'"
                 size="tiny"
                 type="warning"
-                secondary
+                ghost
                 @click="abrirDialogo('confirmar', v)"
               >
                 {{ t.acciones.revisarConfirmar }}
@@ -419,7 +419,7 @@ async function abrirRegistro(v: VistaTarea): Promise<void> {
           </li>
         </ul>
 
-        <NButton size="small" secondary class="nueva" @click="abrirDialogo('nueva')">
+        <NButton size="small" ghost class="nueva" @click="abrirDialogo('nueva')">
           <template #icon
             ><NIcon><Add /></NIcon
           ></template>
@@ -452,7 +452,7 @@ async function abrirRegistro(v: VistaTarea): Promise<void> {
                 </NTag>
                 <NButton
                   size="tiny"
-                  secondary
+                  ghost
                   :disabled="!!p.error || p.estado === 'adoptada'"
                   @click="abrirDialogo('adoptar', null, p)"
                 >

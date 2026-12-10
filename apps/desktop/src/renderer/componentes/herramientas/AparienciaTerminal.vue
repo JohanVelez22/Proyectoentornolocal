@@ -181,7 +181,7 @@ const estiloMuestra = computed(() => ({
             <NButton
               v-if="d.copias > 0"
               size="small"
-              secondary
+              ghost
               :loading="ocupado('apariencia-vista')"
               :data-testid="`apariencia-deshacer-${d.id}`"
               @click="verDeshacer(d.id)"

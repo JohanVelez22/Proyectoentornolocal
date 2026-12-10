@@ -339,7 +339,7 @@ const opcionesAgente = computed(() => [
     <section class="guardados" :aria-label="t.guardados">
       <div class="cabecera">
         <h3>{{ t.guardados }}</h3>
-        <NButton size="small" secondary data-testid="tr-putty" @click="abrirPutty">
+        <NButton size="small" ghost data-testid="tr-putty" @click="abrirPutty">
           {{ t.importarPutty }}
         </NButton>
       </div>
@@ -357,10 +357,10 @@ const opcionesAgente = computed(() => [
           <NTag size="small" :type="h.protocolo === 'telnet' ? 'warning' : 'default'" round>
             {{ h.protocolo === 'ssh' ? 'SSH' : 'Telnet' }}
           </NTag>
-          <NButton size="small" type="primary" secondary @click="conectar(h)">
+          <NButton size="small" type="primary" ghost @click="conectar(h)">
             {{ t.conectar }}
           </NButton>
-          <NButton type="error" size="small" secondary @click="borrar(h)">{{ t.borrar }}</NButton>
+          <NButton type="error" size="small" ghost @click="borrar(h)">{{ t.borrar }}</NButton>
         </li>
       </ul>
     </section>
@@ -461,7 +461,7 @@ const opcionesAgente = computed(() => [
             <div class="herr-etiqueta">{{ t.clave }}</div>
             <div class="herr-fila">
               <span class="ruta herr-mono">{{ form.rutaClave ?? t.sinClave }}</span>
-              <NButton size="small" secondary data-testid="tr-elegir-clave" @click="elegirClave">
+              <NButton size="small" ghost data-testid="tr-elegir-clave" @click="elegirClave">
                 {{ t.elegirClave }}
               </NButton>
             </div>
@@ -492,7 +492,7 @@ const opcionesAgente = computed(() => [
         >
           {{ t.conectar }}
         </NButton>
-        <NButton type="success" secondary :disabled="!form.host.trim()" @click="guardar">{{
+        <NButton type="success" ghost :disabled="!form.host.trim()" @click="guardar">{{
           t.guardar
         }}</NButton>
       </div>

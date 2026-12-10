@@ -5,6 +5,7 @@ import type { PedidoEnv, Sitio, VistaEnv } from '../../shared/api';
 import { api, plano } from '../api';
 import { mensajeDeError, useAccion } from '../composables/useAccion';
 import { textos } from '../i18n';
+import BotonConMotivo from './comun/BotonConMotivo.vue';
 import Desplegable from './Desplegable.vue';
 import FilaEnv from './FilaEnv.vue';
 import {
@@ -466,15 +467,19 @@ async function usarUsuarioPropio(sitioId: string, compartir: boolean): Promise<b
         <span class="nota" aria-live="polite">{{
           pendientes ? t.cambiosPendientes(pendientes) : ''
         }}</span>
-        <NButton :disabled="pendientes === 0" @click="descartar">{{ t.descartar }}</NButton>
-        <NButton
-          type="success"
-          :disabled="pendientes === 0"
-          :loading="ocupado('vista-previa')"
-          @click="revisar"
-        >
-          {{ t.guardar }}
-        </NButton>
+        <BotonConMotivo :motivo="pendientes === 0 ? textos.p2.motivos.sinCambios : null">
+          <NButton :disabled="pendientes === 0" @click="descartar">{{ t.descartar }}</NButton>
+        </BotonConMotivo>
+        <BotonConMotivo :motivo="pendientes === 0 ? textos.p2.motivos.sinCambios : null">
+          <NButton
+            type="primary"
+            :disabled="pendientes === 0"
+            :loading="ocupado('vista-previa')"
+            @click="revisar"
+          >
+            {{ t.guardar }}
+          </NButton>
+        </BotonConMotivo>
         <NButton @click="pedirCerrar">{{ t.cerrar }}</NButton>
       </div>
     </template>
@@ -506,7 +511,7 @@ async function usarUsuarioPropio(sitioId: string, compartir: boolean): Promise<b
           {{ textos.acciones.cancelar }}
         </NButton>
         <NButton
-          type="success"
+          type="primary"
           :loading="ocupado('guardar')"
           :disabled="!puedeGuardar || !diffTexto"
           @click="guardar"

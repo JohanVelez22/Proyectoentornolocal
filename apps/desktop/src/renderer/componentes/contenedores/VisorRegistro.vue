@@ -63,13 +63,13 @@ async function copiar(): Promise<void> {
     <div class="cabecera">
       <strong>{{ t.registroTitulo(registro.nombre) }}</strong>
       <div class="botones">
-        <NButton size="small" secondary :disabled="registro.fin" @click="alternarPausa">
+        <NButton size="small" ghost :disabled="registro.fin" @click="alternarPausa">
           <template #icon
             ><NIcon><Play v-if="registro.pausado" /><Pause v-else /></NIcon
           ></template>
           {{ registro.pausado ? t.registroSeguir : t.registroPausar }}
         </NButton>
-        <NButton size="small" secondary :disabled="registro.lineas.length === 0" @click="copiar">
+        <NButton size="small" ghost :disabled="registro.lineas.length === 0" @click="copiar">
           <template #icon
             ><NIcon><Copy /></NIcon
           ></template>

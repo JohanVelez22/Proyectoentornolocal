@@ -160,7 +160,7 @@ function copiarComando(): void {
       <div class="herr-fila">
         <NButton
           type="success"
-          secondary
+          ghost
           :disabled="!listo || estado?.fuenteNerd === 'detectada'"
           :loading="ocupado('fuente')"
           data-testid="omp-fuente-instalar"
@@ -169,10 +169,10 @@ function copiarComando(): void {
           {{ ocupado('fuente') ? t.fuenteInstalando : t.fuenteInstalar }}
         </NButton>
         <small v-if="estado && !listo" class="herr-tenue">{{ faltaPrograma }}</small>
-        <NButton secondary data-testid="omp-nerdfonts" @click="abrirNerdFonts">
+        <NButton ghost data-testid="omp-nerdfonts" @click="abrirNerdFonts">
           {{ t.fuenteSitio }}
         </NButton>
-        <NButton secondary data-testid="omp-terminal" @click="abrirTerminal">
+        <NButton type="primary" ghost data-testid="omp-terminal" @click="abrirTerminal">
           {{ t.abrirTerminal }}
         </NButton>
       </div>
@@ -199,7 +199,7 @@ function copiarComando(): void {
         <NButton
           v-if="estado && !listo"
           type="success"
-          secondary
+          ghost
           :loading="ocupado('instalar')"
           data-testid="omp-instalar"
           @click="instalar"
@@ -257,7 +257,7 @@ function copiarComando(): void {
         <NButton
           v-if="perfilActual?.hayBloque"
           type="error"
-          secondary
+          ghost
           :loading="ocupado('vista')"
           data-testid="omp-quitar"
           @click="previsualizar('quitar')"
@@ -296,7 +296,7 @@ function copiarComando(): void {
         </NAlert>
         <div class="herr-fila">
           <NButton
-            type="success"
+            type="primary"
             :loading="ocupado('politica')"
             data-testid="omp-politica-confirmar"
             @click="corregirPolitica"
@@ -331,7 +331,7 @@ function copiarComando(): void {
         {{ resultado }}
       </p>
       <div class="herr-fila">
-        <NButton secondary data-testid="omp-terminal-nueva" @click="abrirTerminal">
+        <NButton type="primary" ghost data-testid="omp-terminal-nueva" @click="abrirTerminal">
           {{ ta.abrirNueva }}
         </NButton>
       </div>

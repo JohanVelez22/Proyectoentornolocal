@@ -179,7 +179,7 @@ const estadoClave = (p: ProveedorSmtpPublico): string =>
         v-if="!proveedores || proveedores.length"
         size="small"
         type="primary"
-        secondary
+        ghost
         @click="nuevo"
       >
         <template #icon
@@ -199,7 +199,7 @@ const estadoClave = (p: ProveedorSmtpPublico): string =>
       :titulo="textos.avisoPlegable.sinProveedores"
       :texto="t.vacio"
     >
-      <NButton size="small" type="primary" secondary @click="nuevo">
+      <NButton size="small" type="primary" ghost @click="nuevo">
         <template #icon
           ><NIcon><Add /></NIcon
         ></template>
@@ -215,7 +215,7 @@ const estadoClave = (p: ProveedorSmtpPublico): string =>
         <div class="tarjeta-cabeza">
           <strong>{{ p.nombre }}</strong>
           <span class="espacio" />
-          <NButton size="tiny" secondary @click="usar(p)">{{ t.tarjeta.usar }}</NButton>
+          <NButton size="tiny" ghost @click="usar(p)">{{ t.tarjeta.usar }}</NButton>
           <NButton size="tiny" quaternary :aria-label="t.tarjeta.editar" @click="editar(p)">
             <template #icon
               ><NIcon><CreateOutline /></NIcon
@@ -260,7 +260,6 @@ const estadoClave = (p: ProveedorSmtpPublico): string =>
             :input-props="{ type: 'email', spellcheck: false, autocomplete: 'off' }"
           />
           <NButton
-            type="success"
             size="small"
             attr-type="submit"
             :disabled="!p.clave.configurada || !(destinos[p.id] ?? '').trim()"
@@ -277,12 +276,7 @@ const estadoClave = (p: ProveedorSmtpPublico): string =>
         }}</small>
         <div v-if="hostLocal[p.id]" class="resultado mal" role="alert">
           {{ t.tarjeta.hostLocal }}
-          <NButton
-            size="tiny"
-            secondary
-            :loading="ocupado('red-local')"
-            @click="confirmarRedLocal(p)"
-          >
+          <NButton size="tiny" ghost :loading="ocupado('red-local')" @click="confirmarRedLocal(p)">
             {{ t.tarjeta.confirmarRed }}
           </NButton>
         </div>

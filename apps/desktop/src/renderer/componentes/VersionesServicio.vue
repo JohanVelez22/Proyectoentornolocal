@@ -264,7 +264,7 @@ function pedirBorrarRespaldo(r: RespaldoDatos): void {
           ></template>
           {{ textoOrigen }}
         </NTag>
-        <NButton size="small" secondary :loading="ocupado('cargar')" @click="cargar(true)">
+        <NButton size="small" ghost :loading="ocupado('cargar')" @click="cargar(true)">
           <template #icon
             ><NIcon><Refresh /></NIcon
           ></template>
@@ -292,7 +292,7 @@ function pedirBorrarRespaldo(r: RespaldoDatos): void {
       :titulo="textos.estadosVacios.versiones.titulo"
       :texto="textos.estadosVacios.versiones.texto"
     >
-      <NButton size="small" secondary :loading="ocupado('cargar')" @click="cargar(true)">
+      <NButton size="small" ghost :loading="ocupado('cargar')" @click="cargar(true)">
         {{ textos.estadosVacios.versiones.accion }}
       </NButton>
     </EstadoVacio>
@@ -324,7 +324,7 @@ function pedirBorrarRespaldo(r: RespaldoDatos): void {
       <ul class="lista">
         <li v-for="p in phpConAnterior" :key="p.rama">
           <span class="tipo">{{ t.parchePhp.seccionFila(p.rama, p.actual) }}</span>
-          <NButton size="small" secondary @click="v.abrirVolverPhp(p.rama)">
+          <NButton size="small" ghost @click="v.abrirVolverPhp(p.rama)">
             {{ t.parchePhp.volver(p.anterior) }}
           </NButton>
         </li>

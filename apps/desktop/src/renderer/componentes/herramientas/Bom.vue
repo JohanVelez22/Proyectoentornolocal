@@ -60,10 +60,10 @@ const limpiados = computed(() => limpieza.value?.filter((r) => r.teniaBom && !r.
   <div class="herr">
     <AvisoPlegable :titulo="t.explicacionResumen">{{ t.explicacion }}</AvisoPlegable>
     <div class="herr-fila">
-      <NButton secondary :loading="ocupado('elegir')" @click="elegirArchivos">{{
+      <NButton ghost :loading="ocupado('elegir')" @click="elegirArchivos">{{
         t.elegirArchivos
       }}</NButton>
-      <NButton secondary :loading="ocupado('elegir')" @click="elegirCarpeta">{{
+      <NButton ghost :loading="ocupado('elegir')" @click="elegirCarpeta">{{
         t.elegirCarpeta
       }}</NButton>
       <span v-if="rutas.length" class="herr-tenue" :title="rutas.join('\n')">{{

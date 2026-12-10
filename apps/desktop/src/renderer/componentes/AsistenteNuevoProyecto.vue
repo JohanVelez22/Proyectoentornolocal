@@ -714,7 +714,7 @@ const titulosPaso = computed(() => [t.pasos.tipo, t.pasos.datos, t.pasos.resumen
             <code class="ruta" :title="form.carpetaPadre ?? ''">{{
               form.carpetaPadre ?? '—'
             }}</code>
-            <NButton size="small" secondary :loading="ocupado('carpeta')" @click="elegirCarpeta">
+            <NButton size="small" ghost :loading="ocupado('carpeta')" @click="elegirCarpeta">
               <template #icon
                 ><NIcon><FolderOpen /></NIcon
               ></template>
@@ -968,7 +968,7 @@ const titulosPaso = computed(() => [t.pasos.tipo, t.pasos.datos, t.pasos.resumen
               <NButton
                 v-if="b.tipo === 'servicio_apagado'"
                 size="tiny"
-                secondary
+                ghost
                 :loading="encendiendo === b.servicio"
                 @click="encender(b.servicio)"
                 >{{ tf.encender }}</NButton
@@ -1025,13 +1025,13 @@ const titulosPaso = computed(() => [t.pasos.tipo, t.pasos.datos, t.pasos.resumen
         <template v-else>
           <NButton @click="emit('cerrar')">{{ t.botones.cerrar }}</NButton>
           <template v-if="resultado">
-            <NButton secondary data-abrir-carpeta @click="abrirCarpeta">{{
+            <NButton type="primary" ghost data-abrir-carpeta @click="abrirCarpeta">{{
               t.final.abrirCarpeta
             }}</NButton>
-            <NButton secondary :loading="ocupado('sitio')" @click="verSitio">{{
+            <NButton ghost :loading="ocupado('sitio')" @click="verSitio">{{
               t.botones.verSitio
             }}</NButton>
-            <NButton secondary :loading="ocupado('editor')" @click="abrirEditor">{{
+            <NButton type="primary" ghost :loading="ocupado('editor')" @click="abrirEditor">{{
               t.botones.abrirEditor
             }}</NButton>
             <NButton type="primary" @click="verProyecto">{{ t.botones.verProyecto }}</NButton>

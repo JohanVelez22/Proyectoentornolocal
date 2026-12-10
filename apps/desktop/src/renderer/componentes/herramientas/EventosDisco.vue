@@ -56,14 +56,14 @@ onMounted(() => void cargar());
     <h3 class="titulo">{{ t.titulo }}</h3>
     <p class="herr-tenue intro">{{ rellenar(t.intro, { dias: DIAS_EVENTOS }) }}</p>
     <div class="herr-fila acciones">
-      <NButton secondary size="small" :loading="ocupado('eventos')" @click="cargar">
+      <NButton ghost size="small" :loading="ocupado('eventos')" @click="cargar">
         <template #icon
           ><NIcon><Refresh /></NIcon
         ></template>
         {{ t.actualizar }}
       </NButton>
       <NButton
-        secondary
+        ghost
         size="small"
         :disabled="!eventos || eventos.length === 0"
         data-testid="eventos-copiar"

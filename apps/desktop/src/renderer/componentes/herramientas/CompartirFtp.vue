@@ -227,13 +227,13 @@ async function abrirRecibidos(): Promise<void> {
 
       <div class="herr-etiqueta">{{ t.eleccion }}</div>
       <div class="herr-fila">
-        <NButton secondary data-testid="compartir-ftp-carpeta" @click="elegir('carpeta')">
+        <NButton ghost data-testid="compartir-ftp-carpeta" @click="elegir('carpeta')">
           <template #icon
             ><NIcon><FolderOpenOutline /></NIcon
           ></template>
           {{ t.elegirCarpeta }}
         </NButton>
-        <NButton secondary data-testid="compartir-ftp-archivo" @click="elegir('archivo')">
+        <NButton ghost data-testid="compartir-ftp-archivo" @click="elegir('archivo')">
           <template #icon
             ><NIcon><DocumentOutline /></NIcon
           ></template>
@@ -318,7 +318,7 @@ async function abrirRecibidos(): Promise<void> {
                 :aria-label="tf.direccion"
                 data-testid="compartir-ftp-url"
               />
-              <NButton secondary :aria-label="tf.copiarDireccion" @click="copiar(estado?.url)">
+              <NButton ghost :aria-label="tf.copiarDireccion" @click="copiar(estado?.url)">
                 <template #icon
                   ><NIcon><Copy /></NIcon
                 ></template>
@@ -348,7 +348,7 @@ async function abrirRecibidos(): Promise<void> {
                 }}</code>
                 <NButton
                   size="small"
-                  secondary
+                  ghost
                   data-testid="compartir-ftp-ver-clave"
                   @click="verClave = !verClave"
                 >
@@ -359,7 +359,7 @@ async function abrirRecibidos(): Promise<void> {
                 </NButton>
                 <NButton
                   size="small"
-                  secondary
+                  ghost
                   data-testid="compartir-ftp-copiar-clave"
                   :aria-label="`${textos.acciones.copiar}: ${tf.clave}`"
                   @click="copiar(estado?.clave)"
@@ -378,7 +378,7 @@ async function abrirRecibidos(): Promise<void> {
             <div class="herr-fila">
               <NButton
                 type="error"
-                secondary
+                ghost
                 :loading="ocupado('dejar')"
                 data-testid="compartir-ftp-dejar"
                 @click="dejar"
@@ -406,7 +406,7 @@ async function abrirRecibidos(): Promise<void> {
               )
             }}</span>
             <span class="herr-tenue">{{ tr.porArchivo(tamanoLegible(recepcion.maxArchivo)) }}</span>
-            <NButton size="small" secondary class="derecha" @click="abrirRecibidos">
+            <NButton type="primary" size="small" ghost class="derecha" @click="abrirRecibidos">
               <template #icon
                 ><NIcon><FolderOpenOutline /></NIcon
               ></template>

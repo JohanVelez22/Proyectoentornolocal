@@ -67,8 +67,8 @@ async function confirmar(): Promise<void> {
     <NButton
       v-if="!comando && !ocupado('instalar')"
       size="small"
-      type="success"
-      :secondary="!primario"
+      :type="primario ? 'primary' : 'success'"
+      :ghost="!primario"
       :loading="ocupado('comando')"
       :data-testid="`winget-${app}-pedir`"
       @click="pedir"
@@ -91,7 +91,7 @@ async function confirmar(): Promise<void> {
       />
       <div v-else class="fila">
         <NButton
-          type="success"
+          type="primary"
           size="small"
           :data-testid="`winget-${app}-confirmar`"
           @click="confirmar"

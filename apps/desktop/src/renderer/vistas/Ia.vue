@@ -518,7 +518,7 @@ const filasConexion = computed(() => [
           <NButton
             type="success"
             size="small"
-            secondary
+            ghost
             class="empuja"
             :disabled="!ia.proveedores?.length"
             data-exportar
@@ -526,7 +526,7 @@ const filasConexion = computed(() => [
           >
             {{ tn.plantillas.exportar }}
           </NButton>
-          <NButton size="small" secondary data-importar @click="dialogoPlantillas = true">
+          <NButton size="small" ghost data-importar @click="dialogoPlantillas = true">
             {{ tn.plantillas.importar }}
           </NButton>
           <!-- Sin proveedores, el estado vacío ya ofrece «Agregar proveedor»: un solo botón (F09). -->
@@ -534,7 +534,7 @@ const filasConexion = computed(() => [
             v-if="ia.proveedores !== null && ia.proveedores.length > 0"
             size="small"
             type="primary"
-            secondary
+            ghost
             class="agregar"
             data-agregar-cabecera
             @click="nuevoProveedor"
@@ -700,7 +700,7 @@ const filasConexion = computed(() => [
               ></template>
               {{ t.encender }}
             </NButton>
-            <NButton size="small" secondary @click="irAServicios">{{ t.verServicios }}</NButton>
+            <NButton size="small" ghost @click="irAServicios">{{ t.verServicios }}</NButton>
           </div>
         </div>
 
@@ -946,7 +946,7 @@ const filasConexion = computed(() => [
           </dl>
           <div class="env-cabeza">
             <span>{{ t.conexion.env }}</span>
-            <NButton size="tiny" secondary :disabled="!bloque" @click="bloque && copiar(bloque)">
+            <NButton size="tiny" ghost :disabled="!bloque" @click="bloque && copiar(bloque)">
               <template #icon
                 ><NIcon><Copy /></NIcon
               ></template>

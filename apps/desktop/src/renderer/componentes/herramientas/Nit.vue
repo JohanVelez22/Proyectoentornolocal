@@ -66,13 +66,13 @@ const error = computed(() => {
         </div>
       </div>
       <div class="herr-fila">
-        <NButton secondary data-testid="nit-copiar" @click="copiar(resultado.formateado)">
+        <NButton ghost data-testid="nit-copiar" @click="copiar(resultado.formateado)">
           <template #icon
             ><NIcon><Copy /></NIcon
           ></template>
           {{ t.copiar }}
         </NButton>
-        <NButton secondary data-testid="nit-copiar-plano" @click="copiar(resultado.plano)">
+        <NButton ghost data-testid="nit-copiar-plano" @click="copiar(resultado.plano)">
           <template #icon
             ><NIcon><Copy /></NIcon
           ></template>

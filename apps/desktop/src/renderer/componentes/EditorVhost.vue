@@ -259,7 +259,7 @@ function confirmarRestaurar(v: VersionVhost): void {
               ></template>
               {{ t.aplicar }}
             </NButton>
-            <NButton size="small" secondary :disabled="!reglasCambiadas" @click="descartar">
+            <NButton size="small" ghost :disabled="!reglasCambiadas" @click="descartar">
               {{ t.descartar }}
             </NButton>
           </div>
@@ -308,7 +308,7 @@ function confirmarRestaurar(v: VersionVhost): void {
                 ></template>
                 {{ t.aplicarManual }}
               </NButton>
-              <NButton size="small" secondary :disabled="!manualCambiado" @click="descartar">
+              <NButton size="small" ghost :disabled="!manualCambiado" @click="descartar">
                 {{ t.descartar }}
               </NButton>
             </div>
@@ -316,7 +316,7 @@ function confirmarRestaurar(v: VersionVhost): void {
         </section>
 
         <div class="acciones">
-          <NButton size="small" secondary :loading="ocupado('historial')" @click="abrirHistorial">
+          <NButton size="small" ghost :loading="ocupado('historial')" @click="abrirHistorial">
             <template #icon
               ><NIcon><Time /></NIcon
             ></template>
@@ -340,12 +340,7 @@ function confirmarRestaurar(v: VersionVhost): void {
         <li v-for="v in versiones" :key="v.version">
           <span>{{ fechaLegible(v.fecha) }}</span>
           <span class="tenue">{{ v.modo === 'manual' ? t.modoManual : t.modoReglas }}</span>
-          <NButton
-            size="tiny"
-            secondary
-            :loading="ocupado('restaurar')"
-            @click="confirmarRestaurar(v)"
-          >
+          <NButton size="tiny" ghost :loading="ocupado('restaurar')" @click="confirmarRestaurar(v)">
             {{ t.restaurar }}
           </NButton>
         </li>

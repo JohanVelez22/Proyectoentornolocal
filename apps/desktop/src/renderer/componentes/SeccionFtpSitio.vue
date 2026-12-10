@@ -255,7 +255,7 @@ const filas = computed(() => {
       <small class="tenue">{{ t.compartirNota }}</small>
       <NButton
         size="small"
-        secondary
+        ghost
         type="primary"
         data-testid="ftp-ir-compartir"
         @click="irACompartir"
@@ -274,7 +274,7 @@ const filas = computed(() => {
         <NButton
           size="tiny"
           type="primary"
-          secondary
+          ghost
           :loading="ocupado('encender') || servidor?.estado === 'iniciando'"
           :disabled="servidor?.estado === 'iniciando'"
           @click="encenderServidor"
@@ -385,7 +385,7 @@ const filas = computed(() => {
       <div class="acciones">
         <NButton
           size="small"
-          secondary
+          ghost
           :loading="ocupado('regenerar')"
           :disabled="!credenciales"
           @click="confirmarRegenerar"

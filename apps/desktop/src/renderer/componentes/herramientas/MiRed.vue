@@ -248,7 +248,7 @@ const perfilTexto = (p: string | null): string =>
     <section class="bloque" data-testid="mi-red-carpetas">
       <div class="cabecera">
         <strong>{{ t.carpetas.titulo }}</strong>
-        <NButton size="small" secondary :loading="ocupado('carpetas')" @click="cargarCarpetas">
+        <NButton size="small" ghost :loading="ocupado('carpetas')" @click="cargarCarpetas">
           <template #icon
             ><NIcon><Refresh /></NIcon
           ></template>
@@ -296,7 +296,7 @@ const perfilTexto = (p: string | null): string =>
                   v-if="!c.administrativa"
                   size="small"
                   type="error"
-                  secondary
+                  ghost
                   :loading="ocupado('quitar')"
                   :disabled="ocupado('quitar')"
                   data-testid="mi-red-dejar"
@@ -317,7 +317,7 @@ const perfilTexto = (p: string | null): string =>
         <div class="herr-fila">
           <NButton
             size="small"
-            secondary
+            ghost
             :loading="ocupado('leer')"
             data-testid="mi-red-leer"
             @click="leerRed"
@@ -331,7 +331,7 @@ const perfilTexto = (p: string | null): string =>
             v-if="!escaneando"
             size="small"
             type="primary"
-            secondary
+            ghost
             :disabled="!escaneo?.permitido"
             data-testid="mi-red-escanear"
             @click="pedirEscaneo"
@@ -344,7 +344,7 @@ const perfilTexto = (p: string | null): string =>
           <NButton
             v-else
             size="small"
-            secondary
+            ghost
             data-testid="mi-red-cancelar-escaneo"
             @click="cancelarEscaneo"
             >{{ textos.acciones.cancelar }}</NButton
@@ -453,7 +453,7 @@ const perfilTexto = (p: string | null): string =>
                   <NButton
                     v-if="!e.esteEquipo"
                     size="small"
-                    secondary
+                    ghost
                     :disabled="!escaneo?.permitido"
                     :loading="ocupado(`ping-${e.ip}`)"
                     data-testid="mi-red-ping"
@@ -463,7 +463,7 @@ const perfilTexto = (p: string | null): string =>
                   <NButton
                     v-if="!e.esteEquipo"
                     size="small"
-                    secondary
+                    ghost
                     :disabled="!escaneo?.permitido"
                     :loading="ocupado(`carpetas-${e.ip}`)"
                     data-testid="mi-red-ver-carpetas"
@@ -497,8 +497,9 @@ const perfilTexto = (p: string | null): string =>
               <span class="dato">{{ r.nombre }}</span>
               <span class="herr-tenue dato">{{ r.comentario }}</span>
               <NButton
+                type="primary"
                 size="small"
-                secondary
+                ghost
                 :disabled="!escaneo?.permitido"
                 :loading="ocupado(`abrir-${r.nombre}`)"
                 data-testid="mi-red-abrir"
@@ -520,7 +521,7 @@ const perfilTexto = (p: string | null): string =>
             v-if="!midiendo"
             size="small"
             type="primary"
-            secondary
+            ghost
             data-testid="mi-red-medir"
             @click="pedirVelocidad"
           >
@@ -532,7 +533,7 @@ const perfilTexto = (p: string | null): string =>
           <NButton
             v-else
             size="small"
-            secondary
+            ghost
             data-testid="mi-red-cancelar-velocidad"
             @click="cancelarVelocidad"
             >{{ textos.acciones.cancelar }}</NButton

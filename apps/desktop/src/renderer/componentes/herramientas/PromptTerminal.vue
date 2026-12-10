@@ -134,12 +134,7 @@ function abrirSitio(url: string): void {
         </NRadioGroup>
         <NTooltip>
           <template #trigger>
-            <NButton
-              size="small"
-              secondary
-              data-testid="prompt-detectar"
-              @click="sistema = detectado"
-            >
+            <NButton size="small" ghost data-testid="prompt-detectar" @click="sistema = detectado">
               {{ t.detectar }}
             </NButton>
           </template>
@@ -238,7 +233,7 @@ function abrirSitio(url: string): void {
         <NButton
           v-for="s in sitios"
           :key="s.url"
-          secondary
+          ghost
           size="small"
           :data-testid="`prompt-sitio-${s.etiqueta}`"
           @click="abrirSitio(s.url)"

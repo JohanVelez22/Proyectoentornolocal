@@ -249,7 +249,7 @@ async function abrir(nombre: string): Promise<void> {
 
     <div class="herr-fila">
       <NTag :type="tipoEtapa" data-testid="wsl-etapa">{{ etiquetaEtapa }}</NTag>
-      <NButton size="small" secondary :loading="ocupado('estado')" @click="cargar">
+      <NButton size="small" ghost :loading="ocupado('estado')" @click="cargar">
         {{ t.comprobar }}
       </NButton>
     </div>
@@ -295,7 +295,7 @@ async function abrir(nombre: string): Promise<void> {
       </div>
       <div class="herr-fila">
         <NButton
-          type="success"
+          type="primary"
           :disabled="etapa === 'virtualizacion-apagada'"
           :loading="ocupado('instalar')"
           data-testid="wsl-instalar"
@@ -348,7 +348,7 @@ async function abrir(nombre: string): Promise<void> {
       <NAlert type="warning" :title="t.rebTitulo" :show-icon="false">{{ t.rebTexto }}</NAlert>
       <div v-if="!reinicioProgramado" class="herr-fila">
         <NButton
-          secondary
+          ghost
           data-testid="wsl-reinicio-mastarde"
           @click="
             reinicioAplazado = true;
@@ -420,8 +420,9 @@ async function abrir(nombre: string): Promise<void> {
               <span v-if="d.interna" class="herr-tenue">{{ t.interna }}</span>
               <NButton
                 v-else
+                type="primary"
                 size="small"
-                secondary
+                ghost
                 :loading="ocupado(`abrir-${d.nombre}`)"
                 data-testid="wsl-abrir"
                 @click="abrir(d.nombre)"
@@ -442,7 +443,8 @@ async function abrir(nombre: string): Promise<void> {
       <p class="herr-tenue">{{ t.windowsTexto }}</p>
       <div class="herr-fila">
         <NButton
-          secondary
+          type="primary"
+          ghost
           :loading="ocupado('caracteristicas')"
           data-testid="wsl-caracteristicas"
           @click="abrirCaracteristicas"
@@ -451,7 +453,7 @@ async function abrir(nombre: string): Promise<void> {
         </NButton>
         <NButton
           type="success"
-          secondary
+          ghost
           :disabled="etapa === 'virtualizacion-apagada'"
           :loading="ocupado('instalar')"
           data-testid="wsl-instalar-ps"
@@ -491,13 +493,9 @@ async function abrir(nombre: string): Promise<void> {
       <span class="herr-etiqueta">{{ t.comandoPs }}</span>
       <div class="herr-fila wsl-orden">
         <code class="wsl-comando" data-testid="wsl-comando-ps">{{ comandoActual }}</code>
-        <NButton
-          size="small"
-          secondary
-          data-testid="wsl-copiar-ps"
-          @click="copiar(comandoActual)"
-          >{{ textos.acciones.copiar }}</NButton
-        >
+        <NButton size="small" ghost data-testid="wsl-copiar-ps" @click="copiar(comandoActual)">{{
+          textos.acciones.copiar
+        }}</NButton>
       </div>
     </section>
 

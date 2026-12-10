@@ -226,7 +226,7 @@ const textoPregunta = computed(() => {
         </div>
         <NButton
           size="tiny"
-          secondary
+          ghost
           :loading="descarga.estado === 'cancelando'"
           :disabled="descarga.estado === 'cancelando'"
           :aria-label="tp.cancelarDe(descarga.modelo)"
@@ -264,10 +264,10 @@ const textoPregunta = computed(() => {
       <div v-else-if="confirmando" class="confirmar" data-testid="confirmar">
         <small>{{ textoPregunta }}</small>
         <span class="botones">
-          <NButton size="tiny" type="success" data-testid="confirmar-si" @click="confirmar">{{
+          <NButton size="tiny" type="primary" data-testid="confirmar-si" @click="confirmar">{{
             t.descargar
           }}</NButton>
-          <NButton size="tiny" secondary @click="confirmando = false">{{
+          <NButton size="tiny" ghost @click="confirmando = false">{{
             textos.acciones.cancelar
           }}</NButton>
         </span>
@@ -282,7 +282,7 @@ const textoPregunta = computed(() => {
         <NButton
           size="small"
           type="success"
-          secondary
+          ghost
           :disabled="!puedeDescargar || pregunta === 'sin-espacio'"
           :aria-label="ts.elegirDe(entrada.nombre)"
           data-testid="descargar"

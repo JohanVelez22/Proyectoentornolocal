@@ -396,9 +396,8 @@ const opcionesDia = computed<SelectOption[]>(() =>
       </div>
       <div class="acciones">
         <NButton
-          type="success"
           size="small"
-          secondary
+          ghost
           :disabled="!destino || !s3Completo"
           :loading="ocupado('probar') || ocupado('claves')"
           @click="probar"
@@ -500,7 +499,7 @@ const opcionesDia = computed<SelectOption[]>(() =>
             v-if="!primeraVez && actual < 3"
             type="success"
             size="small"
-            secondary
+            ghost
             :disabled="!todoValido"
             :loading="ocupado('guardar')"
             @click="guardar"
@@ -518,6 +517,7 @@ const opcionesDia = computed<SelectOption[]>(() =>
           </NButton>
           <NButton
             v-else
+            ghost
             size="small"
             type="success"
             :disabled="!todoValido"

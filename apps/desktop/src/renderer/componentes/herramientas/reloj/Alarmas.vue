@@ -155,24 +155,24 @@ const suena = (a: Alarma): string =>
         <span class="herr-tenue">{{ suena(a) }}</span>
         <div class="herr-fila acciones">
           <template v-if="borrando !== a.id">
-            <NButton secondary size="small" @click="abrirForm(a)">{{
+            <NButton ghost size="small" @click="abrirForm(a)">{{
               textos.agenda.comunes.editar
             }}</NButton>
-            <NButton secondary size="small" type="error" @click="borrando = a.id">{{
+            <NButton ghost size="small" type="error" @click="borrando = a.id">{{
               textos.agenda.comunes.eliminar
             }}</NButton>
           </template>
           <template v-else>
             <span class="herr-tenue">{{ t.confirmarEliminar }}</span>
             <NButton
-              secondary
+              ghost
               size="small"
               type="error"
               :loading="ocupado('alarma-borrar')"
               @click="borrar(a.id)"
               >{{ textos.agenda.evento.confirmarSi }}</NButton
             >
-            <NButton secondary size="small" @click="borrando = null">{{
+            <NButton ghost size="small" @click="borrando = null">{{
               textos.agenda.evento.confirmarNo
             }}</NButton>
           </template>
@@ -203,7 +203,7 @@ const suena = (a: Alarma): string =>
               v-for="d in DIAS_ORDEN"
               :key="d"
               size="small"
-              secondary
+              ghost
               :type="dias.includes(d) ? 'primary' : 'default'"
               :aria-pressed="dias.includes(d)"
               @click="alternarDia(d)"
@@ -213,21 +213,21 @@ const suena = (a: Alarma): string =>
           <div class="herr-fila presets">
             <NButton
               size="small"
-              secondary
+              ghost
               :type="mismoConjunto([]) ? 'primary' : 'default'"
               @click="preset([])"
               >{{ t.unaVez }}</NButton
             >
             <NButton
               size="small"
-              secondary
+              ghost
               :type="mismoConjunto([0, 1, 2, 3, 4, 5, 6]) ? 'primary' : 'default'"
               @click="preset([0, 1, 2, 3, 4, 5, 6])"
               >{{ t.todosLosDias }}</NButton
             >
             <NButton
               size="small"
-              secondary
+              ghost
               :type="mismoConjunto([1, 2, 3, 4, 5]) ? 'primary' : 'default'"
               @click="preset([1, 2, 3, 4, 5])"
               >{{ t.entreSemana }}</NButton
@@ -249,16 +249,14 @@ const suena = (a: Alarma): string =>
           </div>
         </div>
         <div class="herr-fila">
-          <NButton type="success" secondary size="small" @click="reproducir(sonido)">{{
-            t.probar
-          }}</NButton>
+          <NButton ghost size="small" @click="reproducir(sonido)">{{ t.probar }}</NButton>
         </div>
         <p v-if="error" class="herr-error">{{ error }}</p>
       </div>
       <template #footer>
         <div class="herr-fila pie">
-          <NButton secondary @click="abierto = false">{{ textos.agenda.comunes.cancelar }}</NButton>
-          <NButton type="success" :loading="ocupado('alarma-guardar')" @click="guardar">{{
+          <NButton ghost @click="abierto = false">{{ textos.agenda.comunes.cancelar }}</NButton>
+          <NButton type="primary" :loading="ocupado('alarma-guardar')" @click="guardar">{{
             textos.agenda.comunes.guardar
           }}</NButton>
         </div>

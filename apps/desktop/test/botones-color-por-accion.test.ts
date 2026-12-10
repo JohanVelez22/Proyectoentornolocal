@@ -2,12 +2,20 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { parse } from '@vue/compiler-sfc';
 import { describe, expect, it } from 'vitest';
+import { BASE_SIN_MOTIVO } from './soporte/botones-sin-motivo';
 
 /**
- * Q10: el color del botón dice la clase de acción, igual en toda la app (docs/convencion-botones.md).
+ * Q10, revisado en la ronda del 11 dic (P2): el color del botón dice la clase de acción, igual en
+ * toda la app (docs/convencion-botones.md).
  *
- * - Quitar / Desinstalar / Borrar / Eliminar  → `type="error"` (rojo; `secondary` si es reversible).
- * - Instalar / Descargar / Guardar / Exportar / Probar / Escuchar / Reproducir → `type="success"`.
+ * - Quitar / Desinstalar / Borrar / Eliminar / Detener / Desconectar / Finalizar → `type="error"`
+ *   (ghost rojo; relleno solo en la confirmación de un borrado).
+ * - Instalar / Descargar / Guardar / Exportar / Respaldar → `type="success"` ghost, o `primary`
+ *   si es el botón que confirma el diálogo (la acción principal).
+ * - Abrir → `type="primary"` (ghost de acento, o relleno si es la principal).
+ * - Además: ningún `NButton` lleva `secondary` estático (la variante sin relleno es `ghost`); en
+ *   cada fila de botones hay como mucho UNO relleno de color; y un botón desactivado dice por qué
+ *   (`BotonConMotivo`, `title` o `:loading`), con un recuento por archivo que solo puede bajar.
  *
  * La prueba lee cada `.vue` sin montarlo, saca la etiqueta de cada `NButton` (texto o claves de
  * i18n como `t.quitar`, `t.probarConexion`) y falla si el color no corresponde. Un botón con las dos
@@ -92,14 +100,27 @@ export function etiquetaDe(b: Nodo): string {
   return partes.join(' ').replace(/\s+/g, ' ').trim();
 }
 
-const ROJO = /(?:^|[^a-zA-Z])(quitar|desinstalar|borrar|eliminar)/i;
-const VERDE = /(?:^|[^a-zA-Z])(instalar|descargar|guardar|exportar|probar|escuchar|reproducir)/i;
+const ROJO = /(?:^|[^a-zA-Z])(quitar|desinstalar|borrar|eliminar|detener|desconectar|finalizar)/i;
+const VERDE = /(?:^|[^a-zA-Z])(instalar|descargar|guardar|exportar|respaldar)/i;
+const ABRIR = /(?:^|[^a-zA-Z])abrir/i;
 
 export function clase(etiqueta: string): 'rojo' | 'verde' | 'ambas' | null {
   const r = ROJO.test(etiqueta);
   const v = VERDE.test(etiqueta);
   return r && v ? 'ambas' : r ? 'rojo' : v ? 'verde' : null;
 }
+
+const VARIANTES = ['secondary', 'ghost', 'tertiary', 'quaternary', 'text', 'dashed'];
+function tiene(b: Nodo, nombre: string): boolean {
+  return b.props.some(
+    (p) =>
+      (p.type === 6 && p.name === nombre) ||
+      (p.type === 7 && p.name === 'bind' && p.arg?.content === nombre),
+  );
+}
+const relleno = (b: Nodo): boolean => !VARIANTES.some((v) => tiene(b, v));
+const directiva = (b: Nodo, nombre: string): boolean =>
+  b.props.some((p) => p.type === 7 && p.name === nombre);
 
 function revisar(): { infracciones: string[]; total: number; claves: string[] } {
   const infracciones: string[] = [];
@@ -118,7 +139,8 @@ function revisar(): { infracciones: string[]; total: number; claves: string[] } 
         const mal =
           c === 'ambas' ||
           (c === 'rojo' && !tipos.has('error')) ||
-          (c === 'verde' && !tipos.has('success'));
+          (c === 'verde' && !tipos.has('success') && !tipos.has('primary')) ||
+          (c === null && ABRIR.test(etiqueta) && !tipos.has('primary') && !tipos.has('warning'));
         if (mal) {
           const clave = `${rel} :: ${etiqueta}`;
           claves.push(clave);
@@ -141,7 +163,7 @@ describe('color de los botones por acción (Q10)', () => {
     expect(total).toBeGreaterThan(1000);
   });
 
-  it('Quitar/Desinstalar/Borrar/Eliminar son error; Instalar/Descargar/Guardar/Exportar/Probar/Escuchar/Reproducir son success', () => {
+  it('Quitar/Detener/Desconectar… son error; Instalar/Guardar/Exportar… son success o la principal; Abrir es de acento', () => {
     const nuevas = infracciones.filter((i) => !((i.split('  [')[0] as string) in EXCEPCIONES));
     expect(nuevas, 'corrija el type del botón (ver docs/convencion-botones.md)').toEqual([]);
   });
@@ -160,9 +182,82 @@ describe('color de los botones por acción (Q10)', () => {
   it('el clasificador distingue las dos clases', () => {
     expect(clase('{{ t.quitar }}')).toBe('rojo');
     expect(clase('{{ t.desinstalarYBorrar }}')).toBe('rojo');
-    expect(clase('{{ t.probarConexion }}')).toBe('verde');
+    expect(clase('{{ t.probarConexion }}')).toBeNull();
     expect(clase('Guardar')).toBe('verde');
     expect(clase('{{ t.cancelar }}')).toBeNull();
     expect(clase('{{ t.instalar }} / {{ t.quitar }}')).toBe('ambas');
+    expect(clase('{{ t.detener }}')).toBe('rojo');
+    expect(clase('{{ t.probar }}')).toBeNull();
+  });
+});
+
+/** Revisa la variante, el relleno por fila y los desactivados sin motivo de todos los botones. */
+function revisarForma(): {
+  secundarios: string[];
+  filas: string[];
+  sinMotivo: Record<string, number>;
+} {
+  const secundarios: string[] = [];
+  const filas: string[] = [];
+  const sinMotivo: Record<string, number> = {};
+  for (const archivo of archivos(RAIZ)) {
+    const { descriptor } = parse(readFileSync(archivo, 'utf8'));
+    if (!descriptor.template) continue;
+    const rel = relative(RAIZ, archivo).replace(/\\/g, '/');
+    const visitar = (n: Nodo, padre: Nodo | null): void => {
+      const hijos = (n.children ?? []).filter((x) => x.type === ELEMENTO);
+      const botones = hijos.filter(esBoton);
+      // Los botones de una cadena v-if / v-else-if / v-else nunca se ven a la vez: cuenta el primero.
+      const rellenos = botones.filter(
+        (b) =>
+          relleno(b) &&
+          [...tiposDe(b)].some((t) => t !== 'default') &&
+          !directiva(b, 'else') &&
+          !directiva(b, 'else-if'),
+      );
+      if (rellenos.length > 1)
+        filas.push(`${rel}:${rellenos.map((b) => b.loc.start.line).join(',')}`);
+      for (const b of botones) {
+        if (b.props.some((p) => p.type === 6 && p.name === 'secondary')) {
+          secundarios.push(`${rel}:${b.loc.start.line}`);
+        }
+        const conMotivo =
+          n.tag === 'BotonConMotivo' ||
+          tiene(b, 'title') ||
+          tiene(b, 'loading') ||
+          !tiene(b, 'disabled');
+        if (!conMotivo) sinMotivo[rel] = (sinMotivo[rel] ?? 0) + 1;
+      }
+      hijos.forEach((h) => visitar(h, n));
+      void padre;
+    };
+    visitar(descriptor.template.ast as unknown as Nodo, null);
+  }
+  return { secundarios, filas, sinMotivo };
+}
+
+describe('forma de los botones (ronda del 11 dic, P2)', () => {
+  const { secundarios, filas, sinMotivo } = revisarForma();
+
+  it('ningún NButton usa `secondary` estático: la variante sin relleno es `ghost`', () => {
+    expect(secundarios).toEqual([]);
+  });
+
+  it('en cada fila de botones hay como mucho una acción rellena de color', () => {
+    expect(filas).toEqual([]);
+  });
+
+  it('los botones desactivados sin motivo no aumentan (BotonConMotivo, title o :loading)', () => {
+    const sube = Object.entries(sinMotivo)
+      .filter(([f, n]) => n > (BASE_SIN_MOTIVO[f] ?? 0))
+      .map(([f, n]) => `${f}: ${n} (base ${BASE_SIN_MOTIVO[f] ?? 0})`);
+    expect(sube, 'envuelva el botón en BotonConMotivo con el motivo').toEqual([]);
+  });
+
+  it('la base de desactivados sin motivo solo puede bajar', () => {
+    const sobra = Object.entries(BASE_SIN_MOTIVO)
+      .filter(([f, n]) => (sinMotivo[f] ?? 0) < n)
+      .map(([f, n]) => `${f}: ${sinMotivo[f] ?? 0} (base ${n})`);
+    expect(sobra, 'baje la base en BASE_SIN_MOTIVO').toEqual([]);
   });
 });

@@ -908,8 +908,8 @@ html.cambiando-tema *::after {
 
 /*
  * Color de los botones: la regla única está en docs/convencion-botones.md y la vigila
- * test/botones-color-por-accion.test.ts (QA 0.2.2, H-03). En resumen: verde relleno solo para el
- * botón que CONFIRMA una acción positiva (instalar, guardar, exportar); en filas y listas de piezas,
- * y en el botón que solo abre ese paso, verde sin relleno (`secondary`) o gris; índigo para la
- * acción principal que no es de esas; rojo para quitar y borrar. Una sola acción rellena por grupo.
+ * test/botones-color-por-accion.test.ts (ronda del 11 dic, P2). En resumen: una sola acción
+ * rellena por bloque (la principal, en el acento); el resto sin relleno (`ghost`): neutro para lo
+ * secundario, verde para guardar o instalar, rojo para detener o quitar y acento para abrir. El
+ * verde nunca va relleno; un botón desactivado dice por qué (BotonConMotivo).
  */

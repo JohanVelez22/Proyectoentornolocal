@@ -156,7 +156,7 @@ async function guardar(): Promise<void> {
 
     <div class="campo">
       <div class="fila">
-        <NButton secondary :loading="ocupado('elegir')" @click="elegir">
+        <NButton ghost :loading="ocupado('elegir')" @click="elegir">
           <template #icon
             ><NIcon><FolderOpen /></NIcon
           ></template>
@@ -226,7 +226,7 @@ async function guardar(): Promise<void> {
       <div class="pie">
         <NButton :disabled="ocupado('guardar')" @click="emit('cerrar')">{{ t.cancelar }}</NButton>
         <NButton
-          type="success"
+          type="primary"
           :loading="ocupado('guardar')"
           :disabled="!puedeGuardar"
           @click="guardar"

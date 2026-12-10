@@ -284,7 +284,7 @@ async function anadirYProbar(): Promise<void> {
               <div v-else-if="confirmandoInstalar" class="acciones">
                 <NButton
                   size="small"
-                  type="success"
+                  type="primary"
                   data-testid="omniroute-instalar-confirmar"
                   @click="instalarOmni"
                   >{{ tw.confirmar }}</NButton
@@ -296,7 +296,7 @@ async function anadirYProbar(): Promise<void> {
               <div v-else class="acciones">
                 <NButton
                   size="small"
-                  type="success"
+                  type="primary"
                   data-testid="omniroute-instalar"
                   @click="confirmandoInstalar = true"
                   >{{ tio.instalar }}</NButton
@@ -354,8 +354,9 @@ async function anadirYProbar(): Promise<void> {
               >
               <NButton
                 v-if="gestionado"
+                type="error"
                 size="small"
-                secondary
+                ghost
                 :loading="ocupado('omniroute-detener')"
                 data-testid="omniroute-detener"
                 @click="detener"
@@ -364,7 +365,7 @@ async function anadirYProbar(): Promise<void> {
               <NButton
                 v-if="instalado && !escuchando && !gestionado"
                 size="small"
-                secondary
+                ghost
                 :loading="ocupado('omniroute-terminal')"
                 data-testid="omniroute-terminal"
                 @click="abrirTerminal"
@@ -387,7 +388,7 @@ async function anadirYProbar(): Promise<void> {
             <p v-if="gestionado" data-testid="omniroute-clave-wolfcore">{{ to.claveWolf }}</p>
             <p v-else>{{ to.panelAyuda }}</p>
             <div class="acciones">
-              <NButton size="small" secondary data-testid="omniroute-panel" @click="abrirPanel">{{
+              <NButton size="small" ghost data-testid="omniroute-panel" @click="abrirPanel">{{
                 to.panel
               }}</NButton>
             </div>
@@ -415,8 +416,7 @@ async function anadirYProbar(): Promise<void> {
             <div class="acciones">
               <NButton
                 size="small"
-                type="success"
-                secondary
+                type="primary"
                 :loading="ocupado('omniroute-anadir') || prueba?.estado === 'probando'"
                 :disabled="!hayClave"
                 data-testid="omniroute-anadir"
@@ -457,7 +457,7 @@ async function anadirYProbar(): Promise<void> {
           <!-- Con fondo, como «Usar esta plantilla»: se ve que es un botón. -->
           <NButton
             size="small"
-            secondary
+            ghost
             :loading="comprobando"
             :disabled="comprobando"
             data-testid="omniroute-comprobar"

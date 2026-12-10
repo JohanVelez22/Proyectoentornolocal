@@ -216,14 +216,14 @@ function copiarLaunch(): void {
           <NButton
             v-if="estado.activo"
             size="small"
-            type="success"
+            type="primary"
             :loading="ocupado('cambiar')"
             :disabled="!cambiados || ocupadoAlguno"
             @click="aplicar(true, t.ajustesAplicados)"
           >
             {{ t.aplicarAjustes }}
           </NButton>
-          <NButton size="small" secondary :loading="ocupado('launch')" @click="copiarLaunch">
+          <NButton size="small" ghost :loading="ocupado('launch')" @click="copiarLaunch">
             <template #icon
               ><NIcon><Copy /></NIcon
             ></template>

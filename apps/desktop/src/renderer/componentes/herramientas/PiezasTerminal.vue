@@ -460,7 +460,7 @@ async function aplicar(): Promise<void> {
         <NButton
           size="small"
           type="primary"
-          secondary
+          ghost
           :loading="ocupado('lote-preparar')"
           data-testid="piezas-lote-preparar"
           @click="prepararLote"
@@ -573,7 +573,7 @@ async function aplicar(): Promise<void> {
                 :key="g"
                 type="success"
                 size="small"
-                secondary
+                ghost
                 :loading="ocupado(`cmd-${p.id}`)"
                 :data-testid="`piezas-instalar-${p.id}-${g}`"
                 @click="pedirComando(p, g)"
@@ -584,14 +584,13 @@ async function aplicar(): Promise<void> {
             </template>
             <NButton
               v-if="p.probar && p.instalado"
-              type="success"
               size="small"
               :data-testid="`piezas-probar-${p.id}`"
               @click="probar(p)"
             >
               {{ t.probar }}
             </NButton>
-            <NButton size="small" secondary @click="abrirWeb(p.web)">{{ t.paginaOficial }}</NButton>
+            <NButton size="small" ghost @click="abrirWeb(p.web)">{{ t.paginaOficial }}</NButton>
           </div>
           <ComandoPieza
             v-if="comando?.pieza === p.id"
@@ -651,7 +650,7 @@ async function aplicar(): Promise<void> {
             <NButton
               size="small"
               type="primary"
-              secondary
+              ghost
               :loading="ocupado(`vista-${i.id}`)"
               :data-testid="`piezas-vista-${i.id}`"
               @click="previsualizar(i.id, archivoElegido(i.id, i.opciones), 'poner')"
@@ -733,7 +732,7 @@ async function aplicar(): Promise<void> {
                 :key="g"
                 type="success"
                 size="small"
-                secondary
+                ghost
                 :data-testid="`piezas-instalar-${p.id}-${g}`"
                 @click="pedirComando(p, g)"
               >
@@ -744,13 +743,12 @@ async function aplicar(): Promise<void> {
             <NButton
               v-if="p.probar && p.instalado"
               size="small"
-              type="success"
               :data-testid="`piezas-probar-${p.id}`"
               @click="probar(p)"
             >
               {{ t.probar }}
             </NButton>
-            <NButton size="small" secondary @click="abrirWeb(p.web)">
+            <NButton size="small" ghost @click="abrirWeb(p.web)">
               {{ t.paginaOficial }}
             </NButton>
           </div>

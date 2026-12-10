@@ -341,7 +341,7 @@ function copiaDe(v: VistaTemaWsl | VistaDeshacerWsl): string {
             </div>
             <div class="herr-fila">
               <NButton
-                type="success"
+                type="primary"
                 :loading="ocupado('wsl-instalar')"
                 data-testid="wsl-aplicar"
                 @click="confirmarInstalar"
@@ -373,7 +373,7 @@ function copiaDe(v: VistaTemaWsl | VistaDeshacerWsl): string {
               <NButton
                 v-if="temaEnUso"
                 type="error"
-                secondary
+                ghost
                 :loading="ocupado('wsl-vista')"
                 data-testid="wsl-quitar"
                 @click="verTema(null)"
@@ -381,7 +381,7 @@ function copiaDe(v: VistaTemaWsl | VistaDeshacerWsl): string {
                 {{ t.quitar }}
               </NButton>
               <NButton
-                secondary
+                ghost
                 :loading="ocupado('wsl-vista')"
                 data-testid="wsl-deshacer"
                 @click="verDeshacer"
@@ -425,7 +425,7 @@ function copiaDe(v: VistaTemaWsl | VistaDeshacerWsl): string {
       </div>
 
       <div class="herr-fila">
-        <NButton secondary data-testid="wsl-terminal" @click="abrirTerminal">
+        <NButton type="primary" ghost data-testid="wsl-terminal" @click="abrirTerminal">
           {{ t.abrirTerminal }}
         </NButton>
       </div>

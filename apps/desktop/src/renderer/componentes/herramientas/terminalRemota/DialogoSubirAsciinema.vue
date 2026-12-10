@@ -124,7 +124,7 @@ async function copiarEnlace(): Promise<void> {
         <span class="herr-mono enlace" data-testid="tr-url">{{ estado.url }}</span>
       </div>
       <div class="herr-fila">
-        <NButton secondary @click="copiarEnlace">{{ t.copiarEnlace }}</NButton>
+        <NButton ghost @click="copiarEnlace">{{ t.copiarEnlace }}</NButton>
         <NButton type="primary" @click="abrirEnlace">
           {{ t.abrirEnlace }}
         </NButton>
@@ -162,7 +162,7 @@ async function copiarEnlace(): Promise<void> {
       </label>
       <p class="herr-tenue">{{ t.vincularTexto }}</p>
       <div class="herr-fila">
-        <NButton size="small" secondary @click="vincular">{{ t.vincular }}</NButton>
+        <NButton size="small" ghost @click="vincular">{{ t.vincular }}</NButton>
       </div>
       <p v-if="estado.error" class="herr-error" role="alert">{{ estado.error }}</p>
     </div>

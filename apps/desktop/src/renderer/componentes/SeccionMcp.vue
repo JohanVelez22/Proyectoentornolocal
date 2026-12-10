@@ -129,7 +129,7 @@ function regenerar(): void {
           <div class="fila-estado">
             <span v-if="errorCarga && !estado" class="ayuda error con-boton">
               {{ errorCarga }}
-              <NButton size="small" secondary :loading="cargando" @click="cargar">
+              <NButton size="small" ghost :loading="cargando" @click="cargar">
                 {{ textos.acciones.reintentar }}
               </NButton>
             </span>
@@ -163,7 +163,7 @@ function regenerar(): void {
                 />
                 <NButton
                   size="small"
-                  type="success"
+                  type="primary"
                   class="boton-guardar"
                   :disabled="!puertoCambiado || !puertoValido"
                   :loading="ocupado('mcp-puerto')"
@@ -187,7 +187,7 @@ function regenerar(): void {
               <NButton
                 size="small"
                 type="primary"
-                secondary
+                ghost
                 :loading="ocupado('mcp-copiar')"
                 @click="copiarConfiguracion"
               >
@@ -196,7 +196,7 @@ function regenerar(): void {
                 ></template>
                 {{ t.copiarConfig }}
               </NButton>
-              <NButton size="small" secondary :loading="ocupado('mcp-token')" @click="regenerar">
+              <NButton size="small" ghost :loading="ocupado('mcp-token')" @click="regenerar">
                 <template #icon
                   ><NIcon><Key /></NIcon
                 ></template>

@@ -98,7 +98,7 @@ const cancelar = (): void => void api().herramientas.motoresCancelarInstalacion(
         <span class="herr-tenue">{{
           porcentaje === null ? t.preparando : rellenar(t.descargando, { pct: porcentaje })
         }}</span>
-        <NButton size="small" secondary @click="cancelar">{{ t.cancelar }}</NButton>
+        <NButton size="small" ghost @click="cancelar">{{ t.cancelar }}</NButton>
       </template>
       <template v-else>
         <!-- Otras acciones de la fila (p. ej. «Probar voz»): dentro de la tarjeta, junto a los botones. -->
@@ -107,14 +107,14 @@ const cancelar = (): void => void api().herramientas.motoresCancelarInstalacion(
           v-if="!instalado"
           type="success"
           size="small"
-          secondary
+          ghost
           :disabled="bloqueado || deshabilitado"
           data-testid="motor-instalar"
           @click="confirmarInstalar"
         >
           {{ t.instalar }}
         </NButton>
-        <NButton v-else size="small" secondary type="error" @click="confirmarQuitar">{{
+        <NButton v-else size="small" ghost type="error" @click="confirmarQuitar">{{
           t.quitar
         }}</NButton>
       </template>

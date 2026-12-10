@@ -23,7 +23,7 @@ const accion = computed(() => accionSoloWsl(props.distros));
         v-if="accion.tipo === 'instalar-en-wsl'"
         size="small"
         type="success"
-        secondary
+        ghost
         :data-testid="`piezas-solo-wsl-instalar-${pieza}`"
         @click="emit('instalarEnWsl', accion.destino)"
       >
@@ -31,7 +31,7 @@ const accion = computed(() => accionSoloWsl(props.distros));
       </NButton>
       <NButton
         v-else
-        type="success"
+        type="primary"
         size="small"
         :data-testid="`piezas-solo-wsl-primero-${pieza}`"
         @click="emit('instalarWsl')"

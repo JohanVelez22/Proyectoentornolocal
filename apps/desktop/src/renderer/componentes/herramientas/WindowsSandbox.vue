@@ -221,7 +221,7 @@ function confirmar(): void {
       <span v-else class="herr-tenue" role="status">{{ t.comprobando }}</span>
       <NButton
         size="small"
-        secondary
+        ghost
         :loading="ocupado('estado')"
         data-testid="sandbox-comprobar"
         @click="cargar"
@@ -244,7 +244,7 @@ function confirmar(): void {
         {{ motivo === 'edicion-home' ? t.homeTexto : t.motivos['no-windows'] }}
       </NAlert>
       <div v-if="motivo === 'edicion-home'" class="herr-fila">
-        <NButton secondary size="small" data-testid="sandbox-home-a-pro" @click="abrirHomeAPro">{{
+        <NButton ghost size="small" data-testid="sandbox-home-a-pro" @click="abrirHomeAPro">{{
           t.verHomeAPro
         }}</NButton>
       </div>
@@ -310,7 +310,7 @@ function confirmar(): void {
       <NAlert type="warning" :show-icon="false">{{ t.reinicioTexto }}</NAlert>
       <div v-if="reinicioMs === null" class="herr-fila">
         <NButton
-          secondary
+          ghost
           data-testid="sandbox-reinicio-mastarde"
           @click="
             reinicioAplazado = true;
@@ -367,7 +367,7 @@ function confirmar(): void {
       <template v-if="modo === 'carpeta'">
         <div class="herr-fila">
           <NButton
-            secondary
+            ghost
             size="small"
             :loading="ocupado('elegir')"
             data-testid="sandbox-elegir-carpeta"

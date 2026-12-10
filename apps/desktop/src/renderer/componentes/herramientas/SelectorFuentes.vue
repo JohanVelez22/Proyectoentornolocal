@@ -163,7 +163,7 @@ function pedirQuitar(id: string, nombre: string, verificada = true): void {
             v-if="f.instalada === 'usuario'"
             type="error"
             size="small"
-            secondary
+            ghost
             :disabled="hayOcupada"
             :data-testid="`quitar-${f.id}`"
             @click="pedirQuitar(f.id, f.nombre, f.verificada)"
@@ -174,7 +174,7 @@ function pedirQuitar(id: string, nombre: string, verificada = true): void {
             v-else-if="f.instalada === 'no'"
             type="success"
             size="small"
-            secondary
+            ghost
             :loading="ocupado('instalar')"
             :disabled="hayOcupada"
             :data-testid="`instalar-${f.id}`"

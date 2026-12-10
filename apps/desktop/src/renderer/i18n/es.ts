@@ -9,6 +9,7 @@ import { q8Es } from './q8/es';
 import { q11Es } from './q11/es';
 import { qa022Es } from './qa022/es';
 import { r11Es } from './r11/es';
+import { p2Es } from './p2/es';
 import { q5bEs } from './q5b/es';
 import { telegramPantallaEs } from './telegramPantalla/es';
 import { githubEs } from './github/es';
@@ -12500,6 +12501,7 @@ export const es = {
   q11: q11Es,
   qa022: qa022Es,
   r11: r11Es,
+  p2: p2Es,
   telegramPantalla: telegramPantallaEs,
   github: githubEs.ui,
 };

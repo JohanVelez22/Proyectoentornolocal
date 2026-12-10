@@ -16,6 +16,7 @@ import { q8Fr } from './q8/fr';
 import { q11Fr } from './q11/fr';
 import { qa022Fr } from './qa022/fr';
 import { r11Fr } from './r11/fr';
+import { p2Fr } from './p2/fr';
 import { q5bFr } from './q5b/fr';
 import { telegramPantallaFr } from './telegramPantalla/fr';
 
@@ -12801,6 +12802,7 @@ export const fr: Textos = {
   q11: q11Fr,
   qa022: qa022Fr,
   r11: r11Fr,
+  p2: p2Fr,
   telegramPantalla: telegramPantallaFr,
   github: githubFr.ui,
 };

@@ -110,7 +110,7 @@ async function cambiar(): Promise<void> {
       </NTag>
       <NTag v-else-if="edicion" size="small" data-testid="edw-clase">{{ t.otra }}</NTag>
       <span v-if="edicion" class="herr-tenue">{{ edicion.id }}</span>
-      <NButton size="small" secondary :loading="ocupado('edicion')" @click="leer">
+      <NButton size="small" ghost :loading="ocupado('edicion')" @click="leer">
         {{ t.releer }}
       </NButton>
     </div>
@@ -167,7 +167,7 @@ async function cambiar(): Promise<void> {
           }}</NTag>
           <NButton
             size="small"
-            secondary
+            ghost
             :loading="ocupado('proteccion')"
             data-testid="edw-prot-releer"
             @click="leerProteccion"
@@ -189,7 +189,7 @@ async function cambiar(): Promise<void> {
           </ol>
           <div class="herr-fila">
             <NButton
-              secondary
+              ghost
               :loading="ocupado('abrirProteccion')"
               data-testid="edw-prot-abrir"
               @click="abrirProteccion"
@@ -207,7 +207,7 @@ async function cambiar(): Promise<void> {
         <h4 class="edw-titulo">{{ t.puntoTitulo }}</h4>
         <div class="herr-fila">
           <NButton
-            secondary
+            ghost
             :loading="ocupado('punto')"
             :disabled="protegidoApagado"
             data-testid="edw-punto"
@@ -305,7 +305,8 @@ async function cambiar(): Promise<void> {
       <p class="herr-tenue">{{ t.pasos }}</p>
       <div class="herr-fila">
         <NButton
-          secondary
+          type="primary"
+          ghost
           :loading="ocupado('activacion')"
           data-testid="edw-abrir"
           @click="abrirActivacion"

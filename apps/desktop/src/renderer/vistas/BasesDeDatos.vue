@@ -498,7 +498,7 @@ const textoSinMotor = computed(() =>
               <span>
                 <NButton
                   size="small"
-                  secondary
+                  ghost
                   :disabled="!motorSql || !encendido || ocupadaBd"
                   @click="abrirRestaurar(null)"
                 >
@@ -522,7 +522,7 @@ const textoSinMotor = computed(() =>
               <span>
                 <NButton
                   size="small"
-                  secondary
+                  ghost
                   :disabled="!motorSql || !encendido || ocupadaBd"
                   @click="dlgImportar = true"
                 >
@@ -546,7 +546,7 @@ const textoSinMotor = computed(() =>
               <span>
                 <NButton
                   size="small"
-                  secondary
+                  ghost
                   :disabled="!motorSql || !encendido"
                   @click="dlgLentas = true"
                 >
@@ -564,7 +564,7 @@ const textoSinMotor = computed(() =>
               <span>
                 <NButton
                   size="small"
-                  secondary
+                  ghost
                   :disabled="!motorSql || !encendido"
                   data-testid="bd-registro-sql"
                   @click="dlgRegistro = true"
@@ -635,7 +635,7 @@ const textoSinMotor = computed(() =>
             ></template>
             {{ t.apagado.encender(nombre(activo)) }}
           </NButton>
-          <NButton size="small" secondary @click="irAServicios">
+          <NButton size="small" ghost @click="irAServicios">
             {{ t.apagado.verServicios }}
           </NButton>
         </div>
@@ -718,8 +718,9 @@ const textoSinMotor = computed(() =>
                     <template #trigger>
                       <span>
                         <NButton
+                          type="primary"
                           size="small"
-                          secondary
+                          ghost
                           :aria-label="t.acciones.de(t.acciones.adminer, b.nombre)"
                           :disabled="!adminerListo"
                           :loading="ocupado('adminer')"
@@ -740,7 +741,7 @@ const textoSinMotor = computed(() =>
                         <NButton
                           type="success"
                           size="small"
-                          secondary
+                          ghost
                           :aria-label="t.acciones.de(t.acciones.respaldar, b.nombre)"
                           :disabled="ocupadaBd"
                           @click="abrirRespaldar(b.nombre)"
@@ -792,7 +793,7 @@ const textoSinMotor = computed(() =>
             v-for="n in basesConInstantaneas"
             :key="n"
             size="small"
-            secondary
+            ghost
             :disabled="ocupadaBd"
             @click="abrirInstantaneas(n)"
           >

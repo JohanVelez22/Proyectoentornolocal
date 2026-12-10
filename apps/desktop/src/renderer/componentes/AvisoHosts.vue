@@ -66,7 +66,7 @@ function copiar(): void {
       <NButton type="warning" :loading="ocupado('hosts')" @click="corregir">
         {{ fallo ? t.reintentarPermiso : t.corregir }}
       </NButton>
-      <NButton v-if="fallo?.comandoManual" secondary @click="verInstrucciones = true">
+      <NButton v-if="fallo?.comandoManual" ghost @click="verInstrucciones = true">
         {{ t.verInstrucciones }}
       </NButton>
     </NSpace>

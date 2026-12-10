@@ -73,7 +73,7 @@ async function cambiarAuto(v: boolean): Promise<void> {
         <NButton
           type="success"
           size="small"
-          secondary
+          ghost
           :disabled="puerto === null || puerto === guardado"
           :loading="ocupado('puerto')"
           :data-testid="`ajustes-${id}-guardar`"

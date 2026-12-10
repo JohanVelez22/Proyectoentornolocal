@@ -88,7 +88,7 @@ async function cambiar(a: AccionRemota, v: boolean): Promise<void> {
           <span>{{ t.sinPin }}</span>
           <NButton
             size="small"
-            secondary
+            ghost
             @click="router.push({ name: 'telegram', params: { pestana: 'seguridad' } })"
           >
             {{ t.irSeguridad }}

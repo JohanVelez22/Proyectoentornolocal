@@ -61,7 +61,7 @@ const abrir = (g: GuiaNubeProveedor): void => {
         <div class="acciones">
           <NButton
             size="small"
-            secondary
+            ghost
             :data-testid="`guia-${g.id}-plantilla`"
             @click="emit('plantilla', g.preset)"
           >

@@ -168,18 +168,18 @@ async function eliminar(): Promise<void> {
       <div class="pie">
         <div class="herr-fila">
           <template v-if="evento && !confirmando">
-            <NButton secondary type="error" @click="confirmando = true">{{ c.eliminar }}</NButton>
+            <NButton ghost type="error" @click="confirmando = true">{{ c.eliminar }}</NButton>
           </template>
           <template v-else-if="evento">
-            <NButton secondary type="error" :loading="ocupado('evento-borrar')" @click="eliminar">{{
+            <NButton ghost type="error" :loading="ocupado('evento-borrar')" @click="eliminar">{{
               t.confirmarSi
             }}</NButton>
-            <NButton secondary @click="confirmando = false">{{ t.confirmarNo }}</NButton>
+            <NButton ghost @click="confirmando = false">{{ t.confirmarNo }}</NButton>
           </template>
         </div>
         <div class="herr-fila">
-          <NButton secondary @click="cerrar">{{ c.cancelar }}</NButton>
-          <NButton type="success" :loading="ocupado('evento-guardar')" @click="guardar">{{
+          <NButton ghost @click="cerrar">{{ c.cancelar }}</NButton>
+          <NButton type="primary" :loading="ocupado('evento-guardar')" @click="guardar">{{
             c.guardar
           }}</NButton>
         </div>

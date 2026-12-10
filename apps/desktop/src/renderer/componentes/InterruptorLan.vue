@@ -219,7 +219,7 @@ async function alternarFirewall(): Promise<void> {
       <p>{{ t.firewallTexto }}</p>
       <div class="comando">
         <code>{{ comando }}</code>
-        <NButton size="tiny" secondary :disabled="!comando" @click="copiar(comando)">
+        <NButton size="tiny" ghost :disabled="!comando" @click="copiar(comando)">
           {{ t.copiarComando }}
         </NButton>
       </div>

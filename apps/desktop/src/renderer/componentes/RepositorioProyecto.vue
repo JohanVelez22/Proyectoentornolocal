@@ -150,7 +150,7 @@ async function verDiff(c: CambioArchivo): Promise<void> {
   >
     <div class="cabecera">
       <p class="nota">{{ t.soloLectura }}</p>
-      <NButton size="small" secondary :loading="cargando" @click="cargar">
+      <NButton size="small" ghost :loading="cargando" @click="cargar">
         <template #icon
           ><NIcon><Refresh /></NIcon
         ></template>

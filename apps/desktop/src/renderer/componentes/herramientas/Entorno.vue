@@ -94,7 +94,7 @@ onMounted(async () => {
       </dl>
       <div class="herr-fila">
         <NButton
-          secondary
+          ghost
           size="small"
           :disabled="!equipo"
           data-testid="copiar-resumen"
@@ -110,7 +110,7 @@ onMounted(async () => {
     </div>
 
     <div class="herr-fila">
-      <NButton secondary size="small" :loading="ocupado('cargar')" @click="cargar(true)">
+      <NButton ghost size="small" :loading="ocupado('cargar')" @click="cargar(true)">
         <template #icon
           ><NIcon><Refresh /></NIcon
         ></template>

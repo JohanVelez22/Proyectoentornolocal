@@ -904,14 +904,14 @@ watch(host, (h) => {
       >
         {{ ocupado === 'abrir' ? t.abriendo : t.abrir }}
       </NButton>
-      <NButton size="small" secondary :disabled="ocupado !== null" @click="nuevoArchivo">
+      <NButton size="small" ghost :disabled="ocupado !== null" @click="nuevoArchivo">
         {{ x.nuevo }}
       </NButton>
       <NButton
         v-if="activa"
         type="success"
         size="small"
-        secondary
+        ghost
         :loading="ocupado === 'guardar'"
         :disabled="!activa.modificado || ocupado !== null"
         @click="pedirGuardar"
@@ -922,7 +922,7 @@ watch(host, (h) => {
         v-if="activa"
         type="success"
         size="small"
-        secondary
+        ghost
         :disabled="ocupado !== null"
         @click="abrirPanelComo"
       >
@@ -931,7 +931,7 @@ watch(host, (h) => {
       <NButton
         v-if="activa?.ruta"
         size="small"
-        secondary
+        ghost
         :disabled="ocupado !== null"
         @click="recargar"
       >
@@ -957,13 +957,13 @@ watch(host, (h) => {
       role="toolbar"
       :aria-label="x.herramientas"
     >
-      <NButton size="small" secondary @click="buscar">{{ x.buscar }}</NButton>
-      <NButton size="small" secondary @click="irALinea">{{ x.irALinea }}</NButton>
-      <NButton size="small" secondary @click="plegarTodo">{{ x.plegarTodo }}</NButton>
-      <NButton size="small" secondary @click="desplegarTodo">{{ x.desplegarTodo }}</NButton>
+      <NButton size="small" ghost @click="buscar">{{ x.buscar }}</NButton>
+      <NButton size="small" ghost @click="irALinea">{{ x.irALinea }}</NButton>
+      <NButton size="small" ghost @click="plegarTodo">{{ x.plegarTodo }}</NButton>
+      <NButton size="small" ghost @click="desplegarTodo">{{ x.desplegarTodo }}</NButton>
       <NButton
         size="small"
-        secondary
+        ghost
         :type="ajusteLinea ? 'primary' : 'default'"
         :aria-pressed="ajusteLinea"
         @click="alternarAjuste"
@@ -972,7 +972,7 @@ watch(host, (h) => {
       </NButton>
       <NButton
         size="small"
-        secondary
+        ghost
         :type="verMinimapa ? 'primary' : 'default'"
         :aria-pressed="verMinimapa"
         @click="verMinimapa = !verMinimapa"
@@ -981,19 +981,17 @@ watch(host, (h) => {
       </NButton>
       <!-- Los tres de la letra van juntos: al estrecharse la ventana no se parten en dos filas. -->
       <div class="grupo-zoom">
-        <NButton size="small" secondary :aria-label="x.zoomMenos" @click="cambiarZoom(-1)"
-          >A−</NButton
-        >
+        <NButton size="small" ghost :aria-label="x.zoomMenos" @click="cambiarZoom(-1)">A−</NButton>
         <NButton
           size="small"
-          secondary
+          ghost
           :aria-label="x.zoomRestablecer"
           :title="x.zoomRestablecer"
           @click="cambiarZoom(0)"
         >
           {{ tamanoFuente }} px
         </NButton>
-        <NButton size="small" secondary :aria-label="x.zoomMas" @click="cambiarZoom(1)">A+</NButton>
+        <NButton size="small" ghost :aria-label="x.zoomMas" @click="cambiarZoom(1)">A+</NButton>
       </div>
     </div>
 
@@ -1024,7 +1022,7 @@ watch(host, (h) => {
         >
           {{ x.ansi.boton }}
         </NButton>
-        <NButton size="small" secondary @click="ofertaAnsi = null">{{ t.cancelar }}</NButton>
+        <NButton size="small" ghost @click="ofertaAnsi = null">{{ t.cancelar }}</NButton>
       </div>
     </section>
 
@@ -1050,7 +1048,7 @@ watch(host, (h) => {
         >
           {{ t.refuerzo.abrirBoton }}
         </NButton>
-        <NButton size="small" secondary @click="pendiente = null">{{ t.cancelar }}</NButton>
+        <NButton size="small" ghost @click="pendiente = null">{{ t.cancelar }}</NButton>
       </div>
     </section>
 
@@ -1088,14 +1086,14 @@ watch(host, (h) => {
       <p class="herr-tenue">{{ x.como.resultado(nombreArchivoComo) }}</p>
       <div class="herr-fila">
         <NButton
-          type="success"
+          type="primary"
           size="small"
           :loading="ocupado === 'guardar'"
           @click="elegirDestinoComo"
         >
           {{ x.como.boton }}
         </NButton>
-        <NButton size="small" secondary @click="panel = null">{{ t.cancelar }}</NButton>
+        <NButton size="small" ghost @click="panel = null">{{ t.cancelar }}</NButton>
       </div>
     </section>
 
@@ -1126,7 +1124,7 @@ watch(host, (h) => {
         >
           {{ t.refuerzo.guardarBoton }}
         </NButton>
-        <NButton size="small" secondary @click="panel = null">{{ t.cancelar }}</NButton>
+        <NButton size="small" ghost @click="panel = null">{{ t.cancelar }}</NButton>
       </div>
     </section>
 
@@ -1145,7 +1143,7 @@ watch(host, (h) => {
       </template>
       <div class="herr-fila">
         <NButton
-          type="success"
+          type="primary"
           size="small"
           :disabled="faltaNormalizar"
           :loading="ocupado === 'guardar'"
@@ -1153,7 +1151,7 @@ watch(host, (h) => {
         >
           {{ t.confirmarGuardar.boton }}
         </NButton>
-        <NButton size="small" secondary @click="panel = null">{{ t.cancelar }}</NButton>
+        <NButton size="small" ghost @click="panel = null">{{ t.cancelar }}</NButton>
       </div>
     </section>
 
@@ -1189,7 +1187,7 @@ watch(host, (h) => {
         >
           {{ t.refuerzo.guardarBoton }}
         </NButton>
-        <NButton size="small" secondary @click="panel = null">{{ t.cancelar }}</NButton>
+        <NButton size="small" ghost @click="panel = null">{{ t.cancelar }}</NButton>
       </div>
     </section>
 
@@ -1208,10 +1206,10 @@ watch(host, (h) => {
         <NButton size="small" type="primary" @click="recargarDescartando">
           {{ t.cambioExterno.recargar }}
         </NButton>
-        <NButton size="small" type="warning" secondary @click="panel = 'sobrescribir'">
+        <NButton size="small" type="warning" ghost @click="panel = 'sobrescribir'">
           {{ t.cambioExterno.sobrescribir }}
         </NButton>
-        <NButton size="small" secondary @click="panel = null">{{ t.cancelar }}</NButton>
+        <NButton size="small" ghost @click="panel = null">{{ t.cancelar }}</NButton>
       </div>
     </section>
 
@@ -1232,7 +1230,7 @@ watch(host, (h) => {
         >
           {{ t.cambioExterno.sobrescribirBoton }}
         </NButton>
-        <NButton size="small" secondary @click="panel = 'cambio-externo'">
+        <NButton size="small" ghost @click="panel = 'cambio-externo'">
           {{ t.cambioExterno.volver }}
         </NButton>
       </div>

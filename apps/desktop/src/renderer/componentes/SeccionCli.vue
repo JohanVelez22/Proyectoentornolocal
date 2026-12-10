@@ -82,7 +82,7 @@ async function aplicar(agregar: boolean): Promise<void> {
       <div class="fila-estado">
         <span v-if="errorCarga && !estado" class="ayuda error con-boton">
           {{ errorCarga }}
-          <NButton size="small" secondary @click="cargar">{{ textos.acciones.reintentar }}</NButton>
+          <NButton size="small" ghost @click="cargar">{{ textos.acciones.reintentar }}</NButton>
         </span>
         <NSkeleton v-else-if="!estado" text :width="140" />
         <EstadoPunto
@@ -101,7 +101,7 @@ async function aplicar(agregar: boolean): Promise<void> {
         <NButton
           size="small"
           :type="estado?.enPath && estado.instalado ? 'error' : 'primary'"
-          :secondary="!!estado?.enPath && estado.instalado"
+          :ghost="!!estado?.enPath && estado.instalado"
           :disabled="!estado || estado.aislado"
           :loading="ocupado('cli-path')"
           @click="cambiar"

@@ -156,7 +156,7 @@ function confirmar(): void {
             ></template>
             {{ t.abrir }}
           </NButton>
-          <NButton size="small" secondary :loading="ocupado('vista')" @click="verConfiguracion">
+          <NButton size="small" ghost :loading="ocupado('vista')" @click="verConfiguracion">
             {{ vista === null ? t.verConfiguracion : t.ocultarConfiguracion }}
           </NButton>
         </div>
@@ -164,7 +164,7 @@ function confirmar(): void {
       <template v-else>
         <small class="tenue" role="note" data-testid="sandbox-motivo">{{ motivo }}</small>
         <div v-if="activable" class="acciones">
-          <NButton size="small" secondary data-testid="sandbox-ir-activar" @click="irActivar">
+          <NButton size="small" ghost data-testid="sandbox-ir-activar" @click="irActivar">
             {{ textos.r11.sandbox.irActivar }}
           </NButton>
         </div>

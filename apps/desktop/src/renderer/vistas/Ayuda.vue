@@ -168,7 +168,7 @@ onMounted(() => {
           <NButton
             type="success"
             size="small"
-            secondary
+            ghost
             :loading="ocupado('exportar')"
             :title="ocupado('exportar') ? t.exportar.preparando : undefined"
             data-testid="ayuda-exportar"

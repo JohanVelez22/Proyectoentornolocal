@@ -435,7 +435,7 @@ function cambiarRedLocal(valor: boolean): void {
         <NButton
           size="tiny"
           type="warning"
-          secondary
+          ghost
           :loading="ocupado('puerto')"
           :disabled="!ocupado('puerto') && tarjetaOcupada"
           class="conflicto-boton"
@@ -487,7 +487,7 @@ function cambiarRedLocal(valor: boolean): void {
         <small class="ayuda">{{ t.ftp.redLocalAyuda }} {{ t.ftp.compartir.ayuda }}</small>
       </TextoAmpliable>
       <NButton
-        secondary
+        ghost
         type="primary"
         size="small"
         class="ftp-compartir"
@@ -515,7 +515,7 @@ function cambiarRedLocal(valor: boolean): void {
       <NButton
         v-else
         size="small"
-        secondary
+        ghost
         :type="encendido || iniciando ? 'error' : 'default'"
         :disabled="iniciando"
         :loading="trabajando || iniciando"
@@ -573,7 +573,7 @@ function cambiarRedLocal(valor: boolean): void {
           }}</NButton>
           <NButton
             size="small"
-            type="success"
+            type="primary"
             :disabled="!puertoValido || puertoIgual"
             :loading="ocupado('puerto')"
             @click="guardarPuerto"

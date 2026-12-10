@@ -150,7 +150,7 @@ const huellaTexto = computed(() =>
           <NButton
             v-if="puertoCambiado"
             size="small"
-            secondary
+            ghost
             :disabled="ocupada"
             @click="emit('puerto', puerto!)"
           >
@@ -161,7 +161,7 @@ const huellaTexto = computed(() =>
         <NButton
           v-if="f.bloqueada"
           size="small"
-          secondary
+          ghost
           type="error"
           :disabled="ocupada"
           @click="emit('resolver')"
@@ -171,7 +171,7 @@ const huellaTexto = computed(() =>
         <NButton
           v-if="f.actualizacion"
           size="small"
-          secondary
+          ghost
           type="primary"
           :disabled="ocupada || f.bloqueada"
           @click="emit('actualizar')"
@@ -180,7 +180,7 @@ const huellaTexto = computed(() =>
         </NButton>
         <NTooltip v-if="!f.instancia && instanciaDeRama">
           <template #trigger>
-            <NButton size="small" secondary :disabled="ocupada" @click="emit('usar')">{{
+            <NButton size="small" ghost :disabled="ocupada" @click="emit('usar')">{{
               t.usarEsta
             }}</NButton>
           </template>
@@ -219,7 +219,7 @@ const huellaTexto = computed(() =>
         <NButton
           type="error"
           size="small"
-          secondary
+          ghost
           class="desinstalar"
           :disabled="ocupada || f.encendida"
           :aria-label="`${t.desinstalar} ${f.version}`"
@@ -232,7 +232,7 @@ const huellaTexto = computed(() =>
         v-else
         type="success"
         size="small"
-        secondary
+        ghost
         :disabled="ocupada || !instalable"
         :title="instalable ? undefined : t.soloUltima"
         :aria-label="`${t.instalar} ${f.version}`"

@@ -220,7 +220,7 @@ async function quitar(): Promise<void> {
     <div class="agregar">
       <NButton
         type="primary"
-        secondary
+        ghost
         size="small"
         data-testid="voz-lectura-agregar"
         @click="emit('agregar')"
@@ -246,7 +246,7 @@ async function quitar(): Promise<void> {
         <NButton
           v-if="configurada"
           type="error"
-          secondary
+          ghost
           size="small"
           :loading="ocupado('quitar-nube')"
           data-testid="voz-lectura-quitar"
@@ -256,7 +256,7 @@ async function quitar(): Promise<void> {
         </NButton>
         <NButton
           v-if="estado && estado.proveedores.length > 0"
-          type="success"
+          type="primary"
           size="small"
           :disabled="!puedeGuardar"
           :loading="ocupado('guardar-nube')"

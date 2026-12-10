@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 
 /**
  * Los botones que detienen un servicio, un proceso o un contenedor se ven en rojo (type="error"),
- * con el mismo estilo (secondary / quaternary) que ya tenían, igual que «Dejar de compartir» o
+ * sin relleno (ghost, o quaternary si es de solo icono), según docs/convencion-botones.md, igual que «Dejar de compartir» o
  * «Cancelar» de las pruebas: el usuario distingue de un vistazo la acción que apaga algo.
  */
 const R = join(__dirname, '..', 'src', 'renderer');
@@ -25,17 +25,17 @@ describe('Botón Detener en rojo en Servicios, Procesos y Contenedores', () => {
     expect(b).toContain('type="error"');
   });
 
-  it('Servicios: «Detener todo» es secondary y rojo; «Iniciar todo» sigue en primario', () => {
+  it('Servicios: «Detener todo» es ghost y rojo; «Iniciar todo» sigue en primario', () => {
     const src = leer('vistas/Servicios.vue');
     const detener = aperturaAntes(src, '@click="detenerTodo"');
-    expect(detener).toContain('secondary');
+    expect(detener).toContain('ghost');
     expect(detener).toContain('type="error"');
     expect(aperturaAntes(src, '@click="iniciarTodo"')).toContain('type="primary"');
   });
 
   it('Tarjeta de servicio: rojo encendido o arrancando; apagado, su color de encender', () => {
     const b = aperturaAntes(leer('componentes/TarjetaServicio.vue'), '@click="cambiar"');
-    expect(b).toContain('secondary');
+    expect(b).toContain('ghost');
     expect(b).toContain(`:type="encendido || iniciando ? 'error' : 'default'"`);
   });
 

@@ -111,6 +111,24 @@ function textoBotones(r: TemaResuelto): Record<string, string> {
 }
 
 /**
+ * Texto de los botones sin relleno (`ghost`, la variante de toda acción secundaria desde la ronda
+ * del 11 dic): verde, rojo y ámbar usan el color de texto de estado del tema, que ya llega a 4,5:1
+ * sobre la tarjeta en los 31 temas (el color vivo del tipo se queda en el borde).
+ */
+export function textoBotonesSinRelleno(r: TemaResuelto): Record<string, string> {
+  const res: Record<string, string> = {};
+  const tipos: Record<string, string> = {
+    Success: r.textoEstado.ok,
+    Warning: r.textoEstado.aviso,
+    Error: r.textoEstado.error,
+  };
+  for (const [t, c] of Object.entries(tipos)) {
+    for (const e of ['', 'Hover', 'Pressed', 'Focus']) res[`textColorGhost${e}${t}`] = c;
+  }
+  return res;
+}
+
+/**
  * Fondo de los campos (inputs, selectores, número, fecha, hora, menciones): la superficie de la
  * tarjeta con un toque del acento, para que cada tema se vea propio (Naive pone un gris blanco
  * translúcido que desentona). Con foco el tinte sube un poco; deshabilitado se apaga hacia la tarjeta.
@@ -239,6 +257,7 @@ export function temaDe(
     },
     Button: {
       ...textoBotones(r),
+      ...textoBotonesSinRelleno(r),
       // Los botones "secundarios" y las etiquetas tiñen su fondo con el color del tipo: con menos
       // tinte el texto del mismo color llega a 4.5:1 (con el 16 % de Naive se quedaba en 3.5–4.1:1).
       colorOpacitySecondary: oscuro ? '0.07' : '0.05',

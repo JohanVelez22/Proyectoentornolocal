@@ -1059,7 +1059,7 @@ const tituloPaso = computed(() => {
             <span>{{ t.servidor.puertoOcupado(p.puerto, p.ocupadoPor!.nombre) }}</span>
             <NButton
               size="small"
-              secondary
+              ghost
               :loading="arreglandoPuerto === p.puerto"
               @click="usarOtroPuerto(p.puerto)"
               >{{ t.servidor.usarOtroPuerto }}</NButton
@@ -1072,7 +1072,7 @@ const tituloPaso = computed(() => {
               <code class="ruta" :title="carpeta?.ruta ?? ''" data-carpeta>{{
                 carpeta?.ruta ?? '—'
               }}</code>
-              <NButton size="small" secondary :disabled="instalando" @click="cambiarCarpeta">{{
+              <NButton size="small" ghost :disabled="instalando" @click="cambiarCarpeta">{{
                 t.servidor.cambiar
               }}</NButton>
             </div>
@@ -1262,7 +1262,7 @@ const tituloPaso = computed(() => {
             </p>
             <div v-if="errorSitio" class="error con-accion" role="alert" data-error-sitio>
               <span>{{ errorSitio }}</span>
-              <NButton v-if="fallido" size="small" secondary data-deshacer @click="deshacer">{{
+              <NButton v-if="fallido" size="small" ghost data-deshacer @click="deshacer">{{
                 t.sitio.deshacer
               }}</NButton>
             </div>
@@ -1282,7 +1282,7 @@ const tituloPaso = computed(() => {
               <div v-if="comprobacion.bloqueos.length === 0" class="exito" data-sitio-ok>
                 <NIcon :size="18"><Checkmark /></NIcon>
                 <span>{{ t.final.ok(comprobacion.url) }}</span>
-                <NButton size="small" type="primary" secondary @click="abrirSitio">{{
+                <NButton size="small" type="primary" ghost @click="abrirSitio">{{
                   t.final.abrir
                 }}</NButton>
               </div>
@@ -1298,7 +1298,7 @@ const tituloPaso = computed(() => {
                   <NButton
                     v-if="b.tipo !== 'no_responde'"
                     size="small"
-                    secondary
+                    ghost
                     :loading="arreglando === claveBloqueo(b)"
                     @click="arreglar(b)"
                     >{{
@@ -1309,7 +1309,7 @@ const tituloPaso = computed(() => {
                           : t.https.instalar
                     }}</NButton
                   >
-                  <NButton v-else size="small" secondary @click="comprobar">{{
+                  <NButton v-else size="small" ghost @click="comprobar">{{
                     t.final.comprobar
                   }}</NButton>
                 </div>
@@ -1324,12 +1324,10 @@ const tituloPaso = computed(() => {
           <p v-else class="nota" data-sin-cambios>{{ t.final.sinCambios }}</p>
           <div class="recorrido">
             <span>{{ t.final.recorrido }}</span>
-            <NButton size="small" secondary data-ver-recorrido @click="verRecorrido">{{
+            <NButton size="small" ghost data-ver-recorrido @click="verRecorrido">{{
               t.final.verRecorrido
             }}</NButton>
-            <NButton size="small" secondary @click="irAProyectos">{{
-              t.final.irProyectos
-            }}</NButton>
+            <NButton size="small" ghost @click="irAProyectos">{{ t.final.irProyectos }}</NButton>
           </div>
         </section>
 
@@ -1355,7 +1353,7 @@ const tituloPaso = computed(() => {
             <NButton
               v-if="enCurso(f) || f.fase === 'esperando'"
               size="tiny"
-              secondary
+              ghost
               data-cancelar
               @click="cancelarFila(f)"
               >{{ t.progreso.cancelar }}</NButton
@@ -1363,7 +1361,7 @@ const tituloPaso = computed(() => {
             <NButton
               v-else-if="f.fase === 'error' || f.fase === 'cancelado'"
               size="tiny"
-              secondary
+              ghost
               data-reintentar
               @click="reintentarFila(f)"
               >{{ t.progreso.reintentar }}</NButton
@@ -1389,7 +1387,7 @@ const tituloPaso = computed(() => {
       <footer class="pie">
         <NButton
           v-if="actual < FINAL"
-          secondary
+          ghost
           size="medium"
           data-luego
           :disabled="ocupado"
@@ -1403,7 +1401,7 @@ const tituloPaso = computed(() => {
         <NButton
           v-if="actual > 0 && actual < FINAL"
           size="medium"
-          secondary
+          ghost
           data-omitir
           :disabled="ocupado"
           @click="omitir"

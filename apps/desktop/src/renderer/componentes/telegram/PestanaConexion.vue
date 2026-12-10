@@ -349,7 +349,7 @@ const quien = (c: { nombre: string; usuario: string | null; id: number }): strin
                   </template>
                   {{ tq.pasos.abrirTelegram }}
                 </NButton>
-                <NButton size="small" secondary @click="copiarStart">
+                <NButton size="small" ghost @click="copiarStart">
                   {{ copiado ? tq.pasos.copiado : tq.pasos.copiarStart }}
                 </NButton>
               </span>
@@ -401,14 +401,14 @@ const quien = (c: { nombre: string; usuario: string | null; id: number }): strin
         <small v-if="formatoMal" class="ayuda error">{{ t.tokenFormato }}</small>
         <div class="acciones">
           <NButton
-            type="success"
+            type="primary"
             :loading="ocupado"
             :disabled="ocupado || tokenLimpio === '' || formatoMal"
             @click="guardarToken"
           >
             {{ t.guardarProbar }}
           </NButton>
-          <NButton v-if="cambiando" secondary :disabled="ocupado" @click="cambiando = false">
+          <NButton v-if="cambiando" ghost :disabled="ocupado" @click="cambiando = false">
             {{ t.cancelar }}
           </NButton>
         </div>
@@ -435,7 +435,7 @@ const quien = (c: { nombre: string; usuario: string | null; id: number }): strin
             <NButton
               size="small"
               type="success"
-              secondary
+              ghost
               :disabled="ocupado || !e.chat"
               :title="e.chat ? undefined : tq.pruebaSinChat"
               data-testid="telegram-enviar-prueba"
@@ -443,7 +443,7 @@ const quien = (c: { nombre: string; usuario: string | null; id: number }): strin
             >
               {{ tq.enviarPrueba }}
             </NButton>
-            <NButton size="small" type="error" secondary :disabled="ocupado" @click="quitarToken">
+            <NButton size="small" type="error" ghost :disabled="ocupado" @click="quitarToken">
               {{ t.quitar }}
             </NButton>
           </span>
@@ -494,7 +494,7 @@ const quien = (c: { nombre: string; usuario: string | null; id: number }): strin
                 <NButton size="small" type="primary" :disabled="ocupado" @click="aprobar(p)">
                   {{ t.aprobar }}
                 </NButton>
-                <NButton size="small" secondary :disabled="ocupado" @click="descartar(p.id)">
+                <NButton size="small" ghost :disabled="ocupado" @click="descartar(p.id)">
                   {{ t.descartar }}
                 </NButton>
               </span>
@@ -529,8 +529,8 @@ const quien = (c: { nombre: string; usuario: string | null; id: number }): strin
           textos.telegramPantalla.comandos.sinPin
         }}</small>
         <div class="acciones">
-          <NButton size="small" secondary @click="irA('comandos')">{{ tc.comandos }}</NButton>
-          <NButton size="small" secondary @click="irA('seguridad')">{{ tc.seguridad }}</NButton>
+          <NButton size="small" ghost @click="irA('comandos')">{{ tc.comandos }}</NButton>
+          <NButton size="small" ghost @click="irA('seguridad')">{{ tc.seguridad }}</NButton>
         </div>
       </template>
     </template>

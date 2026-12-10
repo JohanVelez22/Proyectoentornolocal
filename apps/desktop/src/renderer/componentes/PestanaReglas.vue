@@ -267,7 +267,7 @@ function pedirEscritura(): void {
         <NButton
           v-if="tieneBloque"
           type="error"
-          secondary
+          ghost
           :loading="ocupado('vista') && abierto === 'quitar'"
           data-quitar
           @click="verVistaPrevia('quitar')"
@@ -276,7 +276,8 @@ function pedirEscritura(): void {
         </NButton>
         <NButton
           v-if="!editando"
-          secondary
+          type="primary"
+          ghost
           :disabled="!sitioId"
           :loading="ocupado('leer')"
           data-abrir-editar
@@ -284,7 +285,7 @@ function pedirEscritura(): void {
         >
           {{ tr.abrirEditor }}
         </NButton>
-        <NButton v-else secondary data-cerrar-editor @click="cerrar">
+        <NButton v-else ghost data-cerrar-editor @click="cerrar">
           {{ tr.cerrarEditor }}
         </NButton>
       </div>
@@ -306,12 +307,7 @@ function pedirEscritura(): void {
           />
         </label>
         <div class="acciones">
-          <NButton
-            secondary
-            :loading="ocupado('vista')"
-            data-ver-cambios
-            @click="verCambiosEdicion"
-          >
+          <NButton ghost :loading="ocupado('vista')" data-ver-cambios @click="verCambiosEdicion">
             {{ t.vistaPrevia }}
           </NButton>
         </div>
@@ -329,7 +325,7 @@ function pedirEscritura(): void {
             <NAlert type="info" :show-icon="false" class="aviso">{{ t.copia }}</NAlert>
             <div class="acciones">
               <NButton
-                type="success"
+                type="primary"
                 :loading="ocupado('escribir')"
                 :disabled="ocupado('escribir')"
                 data-guardar-edicion
@@ -365,7 +361,7 @@ function pedirEscritura(): void {
             >
               {{ modo === 'quitar' ? tr.quitar : t.escribir }}
             </NButton>
-            <NButton secondary @click="cerrar">{{ textos.acciones.cancelar }}</NButton>
+            <NButton ghost @click="cerrar">{{ textos.acciones.cancelar }}</NButton>
           </div>
         </template>
       </div>

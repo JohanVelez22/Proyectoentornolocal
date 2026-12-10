@@ -387,7 +387,7 @@ const donde = computed(() => chat.uso.usando);
           <NButton
             type="success"
             size="small"
-            secondary
+            ghost
             :disabled="!chat.actual || chat.enCurso"
             data-testid="chat-exportar"
             @click="exportar"
@@ -451,7 +451,7 @@ const donde = computed(() => chat.uso.usando);
                 <NButton
                   size="small"
                   type="primary"
-                  secondary
+                  ghost
                   data-testid="chat-abrir-zenpas"
                   @click="abrirZenPas(a.pregunta)"
                 >
@@ -500,7 +500,7 @@ const donde = computed(() => chat.uso.usando);
               <NButton
                 size="small"
                 type="primary"
-                secondary
+                ghost
                 data-testid="chat-abrir-zenpas"
                 @click="abrirZenPas(a.pregunta)"
               >
