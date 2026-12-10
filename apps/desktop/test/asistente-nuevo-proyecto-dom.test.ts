@@ -25,7 +25,7 @@ describe('AsistenteNuevoProyecto', () => {
       plantillas: { lista },
       instalador: { instalados },
       servicios: { estados: vi.fn(async () => []) },
-      sitios: { listar: vi.fn(async () => []) },
+      sitios: { listar: vi.fn(async () => []), sufijo: vi.fn(async () => 'test') },
     };
     const errores: unknown[] = [];
     const router = createRouter({

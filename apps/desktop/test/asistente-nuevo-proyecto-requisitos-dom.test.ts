@@ -60,7 +60,7 @@ async function abrirEquipoLimpio(o: { falloPhp?: boolean } = {}) {
     composer: { instalar: composerInstalar, cambiarPhpPorDefecto: cambiarPhp },
     proyectos: { requisitos, huellaWordpress: vi.fn(async () => 'a'.repeat(40)) },
     servicios: { estados: vi.fn(async () => []) },
-    sitios: { listar: vi.fn(async () => []) },
+    sitios: { listar: vi.fn(async () => []), sufijo: vi.fn(async () => 'test') },
     sistema: { elegirCarpeta: vi.fn(async () => 'C:\\Proyectos') },
     terminal: { disponibles: vi.fn(async () => ({ disponibles: [], porDefecto: null })) },
   };

@@ -28,7 +28,7 @@ async function abrirDatos(o: { php: string[]; servicios: Record<string, unknown>
       instalados: vi.fn(async (id: string) => (id === 'php' ? o.php : id === 'nginx' ? ['1'] : [])),
     },
     servicios: { estados: vi.fn(async () => []) },
-    sitios: { listar: vi.fn(async () => []) },
+    sitios: { listar: vi.fn(async () => []), sufijo: vi.fn(async () => 'test') },
     terminal: { disponibles: vi.fn(async () => ({ disponibles: [], porDefecto: null })) },
   };
   const servicios = useServicios(pinia);
