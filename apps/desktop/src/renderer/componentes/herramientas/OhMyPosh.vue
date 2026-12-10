@@ -199,6 +199,7 @@ function copiarComando(): void {
         <NButton
           v-if="estado && !listo"
           type="success"
+          secondary
           :loading="ocupado('instalar')"
           data-testid="omp-instalar"
           @click="instalar"

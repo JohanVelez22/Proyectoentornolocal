@@ -100,8 +100,9 @@ function probarEjemplo(): void {
       <p class="explicacion" data-testid="lista-ejemplo">{{ t.ejemplo }}</p>
     </AvisoPlegable>
     <p class="ejemplo">
-      <NButton text type="success" size="small" data-testid="lista-probar" @click="probarEjemplo">
-        {{ t.probarEjemplo }}
+      <!-- Carga el ejemplo en la entrada: un enlace del acento, no un «Probar» verde (H-03). -->
+      <NButton text type="primary" size="small" data-testid="lista-probar" @click="probarEjemplo">
+        {{ textos.qa022.areaJuego.cargarEjemplo }}
       </NButton>
     </p>
 

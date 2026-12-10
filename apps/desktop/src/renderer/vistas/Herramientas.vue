@@ -435,6 +435,7 @@ onBeforeUnmount(() => {
       placement="right"
       :close-on-esc="true"
       :mask-closable="!esEditor"
+      class="cajon-herramienta"
     >
       <NDrawerContent v-if="abierta && herramienta" closable>
         <template #header>
