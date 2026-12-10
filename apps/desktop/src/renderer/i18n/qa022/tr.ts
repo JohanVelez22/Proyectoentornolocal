@@ -43,4 +43,8 @@ export const qa022Tr: TextosQa022 = {
     compartir: 'paylas gönder herkese açik baglanti aktar dosyalar',
     editor: 'düzenle aç dosya metin kod',
   },
+  servicios: {
+    integrado: 'WolfCore Dev ile birlikte gelir',
+    nadaEncendido: 'Çalışan hizmet ya da tünel yok.',
+  },
 };

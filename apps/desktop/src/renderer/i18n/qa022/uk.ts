@@ -43,4 +43,8 @@ export const qa022Uk: TextosQa022 = {
     compartir: 'поділитися надіслати публічне посилання передати файли',
     editor: 'редагувати відкрити файл текст код',
   },
+  servicios: {
+    integrado: 'вбудований у WolfCore Dev',
+    nadaEncendido: 'Жодна служба чи тунель не запущені.',
+  },
 };

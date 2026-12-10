@@ -40,4 +40,8 @@ export const qa022Hi: TextosQa022 = {
     compartir: 'साझा भेजें सार्वजनिक लिंक स्थानांतरण फ़ाइलें',
     editor: 'संपादित खोलें फ़ाइल टेक्स्ट कोड',
   },
+  servicios: {
+    integrado: 'WolfCore Dev में शामिल',
+    nadaEncendido: 'कोई सेवा या टनल चालू नहीं है।',
+  },
 };

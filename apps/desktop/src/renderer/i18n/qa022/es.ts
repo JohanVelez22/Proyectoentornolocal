@@ -46,6 +46,10 @@ export const qa022Es = {
     compartir: 'compartir enviar enlace público pasar archivos',
     editor: 'editar abrir archivo texto código',
   },
+  servicios: {
+    integrado: 'incluido en WolfCore Dev',
+    nadaEncendido: 'No hay ningún servicio ni túnel encendido.',
+  },
 };
 
 export type TextosQa022 = typeof qa022Es;

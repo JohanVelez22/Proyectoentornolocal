@@ -42,4 +42,8 @@ export const qa022Pl: TextosQa022 = {
     compartir: 'udostepnij wyslij publiczny link przeslij pliki',
     editor: 'edytuj otworz plik tekst kod',
   },
+  servicios: {
+    integrado: 'wbudowany w WolfCore Dev',
+    nadaEncendido: 'Żadna usługa ani tunel nie są uruchomione.',
+  },
 };

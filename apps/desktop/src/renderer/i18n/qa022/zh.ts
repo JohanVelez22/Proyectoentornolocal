@@ -40,4 +40,8 @@ export const qa022Zh: TextosQa022 = {
     compartir: '共享 分享 发送 公开链接 传输 文件',
     editor: '编辑 打开 文件 文本 代码',
   },
+  servicios: {
+    integrado: 'WolfCore Dev 内置',
+    nadaEncendido: '没有正在运行的服务或隧道。',
+  },
 };

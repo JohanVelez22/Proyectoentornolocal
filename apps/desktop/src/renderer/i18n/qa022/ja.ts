@@ -41,4 +41,8 @@ export const qa022Ja: TextosQa022 = {
     compartir: '共有 送信 公開リンク 転送 ファイル',
     editor: '編集 開く ファイル テキスト コード',
   },
+  servicios: {
+    integrado: 'WolfCore Dev に内蔵',
+    nadaEncendido: '起動中のサービスやトンネルはありません。',
+  },
 };

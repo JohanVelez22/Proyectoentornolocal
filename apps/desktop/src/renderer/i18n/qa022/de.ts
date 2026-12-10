@@ -45,4 +45,8 @@ export const qa022De: TextosQa022 = {
     compartir: 'teilen senden oeffentlicher link uebertragen dateien',
     editor: 'bearbeiten oeffnen datei text code',
   },
+  servicios: {
+    integrado: 'in WolfCore Dev enthalten',
+    nadaEncendido: 'Kein Dienst und kein Tunnel läuft.',
+  },
 };

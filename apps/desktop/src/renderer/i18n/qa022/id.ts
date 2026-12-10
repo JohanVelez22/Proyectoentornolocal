@@ -42,4 +42,8 @@ export const qa022Id: TextosQa022 = {
     compartir: 'bagikan kirim tautan publik transfer file',
     editor: 'sunting edit buka file teks kode',
   },
+  servicios: {
+    integrado: 'bawaan WolfCore Dev',
+    nadaEncendido: 'Tidak ada layanan atau tunnel yang berjalan.',
+  },
 };

@@ -44,4 +44,8 @@ export const qa022Ru: TextosQa022 = {
     compartir: 'поделиться отправить публичная ссылка передать файлы',
     editor: 'редактировать открыть файл текст код',
   },
+  servicios: {
+    integrado: 'встроен в WolfCore Dev',
+    nadaEncendido: 'Ни одна служба и ни один туннель не запущены.',
+  },
 };

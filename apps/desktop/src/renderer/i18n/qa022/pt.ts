@@ -43,4 +43,8 @@ export const qa022Pt: TextosQa022 = {
     compartir: 'compartilhar enviar link publico transferir arquivos',
     editor: 'editar abrir arquivo texto codigo',
   },
+  servicios: {
+    integrado: 'incluído no WolfCore Dev',
+    nadaEncendido: 'Nenhum serviço ou túnel está ligado.',
+  },
 };

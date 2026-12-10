@@ -40,4 +40,8 @@ export const qa022Ko: TextosQa022 = {
     compartir: '공유 보내기 공개링크 전송 파일',
     editor: '편집 열기 파일 텍스트 코드',
   },
+  servicios: {
+    integrado: 'WolfCore Dev 내장',
+    nadaEncendido: '실행 중인 서비스나 터널이 없습니다.',
+  },
 };

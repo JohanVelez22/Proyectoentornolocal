@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Play, Server, Stop } from '@vicons/ionicons5';
-import { NButton, NIcon, NSkeleton, NSpace } from 'naive-ui';
+import { NButton, NIcon, NSkeleton, NSpace, NTooltip } from 'naive-ui';
 import { computed, onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import type { ServicioVersiones } from '../../shared/api';
@@ -140,7 +140,13 @@ onMounted(() => {
   <div v-else class="servicios">
     <div class="wc-cabecera-vista">
       <p class="wc-descripcion-vista">{{ t.descripcion }} <EnlaceManual /></p>
-      <div class="acciones wc-acciones-vista">
+      <!-- R-01: sin ningún servicio solo queda el estado vacío de abajo (sin «Iniciar/Detener todo»
+           apagados ni «No hay nada pendiente», que lo contradecían). -->
+      <div
+        v-if="!sinNingunServicio"
+        class="acciones wc-acciones-vista"
+        data-testid="acciones-servicios"
+      >
         <NSpace size="small" justify="end">
           <NButton
             size="small"
@@ -154,19 +160,28 @@ onMounted(() => {
             ></template>
             {{ textos.acciones.iniciarTodo }}
           </NButton>
-          <NButton
-            size="small"
-            type="error"
-            secondary
-            :disabled="!algunoEncendido || ocupado('iniciarTodo')"
-            :loading="ocupado('detenerTodo')"
-            @click="detenerTodo"
-          >
-            <template #icon
-              ><NIcon><Stop /></NIcon
-            ></template>
-            {{ textos.acciones.detenerTodo }}
-          </NButton>
+          <!-- Apagado, dice por qué al pasar por encima (como los demás botones con motivo). -->
+          <NTooltip :disabled="algunoEncendido">
+            <template #trigger>
+              <span class="envoltura-motivo">
+                <NButton
+                  size="small"
+                  type="error"
+                  secondary
+                  :disabled="!algunoEncendido || ocupado('iniciarTodo')"
+                  :loading="ocupado('detenerTodo')"
+                  data-testid="detener-todo"
+                  @click="detenerTodo"
+                >
+                  <template #icon
+                    ><NIcon><Stop /></NIcon
+                  ></template>
+                  {{ textos.acciones.detenerTodo }}
+                </NButton>
+              </span>
+            </template>
+            {{ textos.qa022.servicios.nadaEncendido }}
+          </NTooltip>
         </NSpace>
         <!-- El motivo va debajo del botón desactivado, a la vista (no en un title). -->
         <span
@@ -260,6 +275,9 @@ onMounted(() => {
   flex-direction: column;
   align-items: flex-end;
   gap: var(--wc-esp-2);
+}
+.envoltura-motivo {
+  display: inline-flex;
 }
 .aviso-nada {
   max-width: 420px;
