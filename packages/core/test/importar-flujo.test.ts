@@ -160,7 +160,7 @@ describe('Importador', () => {
     expect(guardados.map((g) => g.nombre)).toEqual(['solo']);
   });
 
-  it('una carpeta ya vinculada y un dominio en uso no se importan', async () => {
+  it('una carpeta ya vinculada no se importa y un dominio en uso pasa a -2 (como en la vista previa)', async () => {
     const raiz = await copiarFixture('laragon');
     const imp0 = await armar([{ programa: 'laragon', raiz }]);
     const v = await imp0.vistaPrevia();
@@ -170,13 +170,17 @@ describe('Importador', () => {
       sitio({ id: 'a', carpeta: tienda.carpeta, dominio: 'otro.test' }),
       sitio({ id: 'b', carpeta: '/otra', dominio: 'blog.test' }),
     ];
-    const r = await (await armar([{ programa: 'laragon', raiz }])).importar([tienda.id, blog.id]);
-    expect(r.sitios.map((s) => s.codigo)).toEqual([
-      'importar.ya_vinculado',
-      'importar.dominio_existe',
-    ]);
-    expect(guardados).toEqual([]);
-    expect(r.aplicado).toBeNull();
+    const imp = await armar([{ programa: 'laragon', raiz }]);
+    const previa = (await imp.vistaPrevia()).filas.find((f) => f.nombre === 'blog')!;
+    expect(previa).toMatchObject({
+      dominioFinal: 'blog-2.test',
+      dominioEnUso: true,
+      dominioCambiado: true,
+    });
+    const r = await imp.importar([tienda.id, blog.id]);
+    expect(r.sitios.map((s) => s.codigo)).toEqual(['importar.ya_vinculado', undefined]);
+    expect(r.sitios[1]).toMatchObject({ ok: true, dominio: 'blog-2.test', dominioCambiado: true });
+    expect(guardados.map((g) => g.dominio)).toEqual(['blog-2.test']);
   });
 
   it('un id que ya no existe en el programa de origen se informa sin tocar nada', async () => {

@@ -320,6 +320,10 @@ export const tr: TextosParciales = {
         'Geçersiz isteğe bağlı başlatma: dakika 5 ile 1440 arasında olmalı.',
       'sitios.subdominio_invalido':
         'Geçersiz alt alan adı: nokta ve boşluk olmadan harf, rakam ve kısa çizgi kullanın.',
+      'sitios.dominio_invalido':
+        '{dominio} alan adı geçersiz: harf, rakam, tire ve nokta kullanın ve .test gibi bir uzantı ekleyin.',
+      'sitios.dominio_publico_sin_confirmar':
+        '{dominio} internette var: kullanmak için bu sitenin bu bilgisayarda gerçeğini örteceğini onaylayın.',
       'sitios.subdominio_ocupado': '{dominio} zaten {sitio} sitesinin bir alan adı.',
       'sitios.subdominios_sin_confirmar':
         'Alt alan adlarını kaydetmeden önce hosts dosyası değişikliğini onaylayın.',

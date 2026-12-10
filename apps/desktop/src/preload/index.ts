@@ -74,6 +74,8 @@ const api: ApiEntorno = {
     guardar: (datos, id) => invocar('sitios.guardar', datos, id),
     borrar: (id) => invocar('sitios.borrar', id),
     aplicar: () => invocar('sitios.aplicar'),
+    sufijo: () => invocar('sitios.sufijo'),
+    cambiarSufijo: (sufijo) => invocar('sitios.cambiarSufijo', sufijo),
     phpSitio: (id) => invocar('sitios.phpSitio', id),
     guardarPhpIni: (id, valores) => invocar('sitios.guardarPhpIni', id, valores),
     xdebug: (id, x) => invocar('sitios.xdebug', id, x),
@@ -271,6 +273,8 @@ const api: ApiEntorno = {
     instalarCA: () => invocar('https.instalarCA'),
     quitarCA: () => invocar('https.quitarCA'),
     cambiarPuerto: (puerto) => invocar('https.cambiarPuerto', puerto),
+    dominiosFueraDeCa: () => invocar('https.dominiosFueraDeCa'),
+    ampliarCa: () => invocar('https.ampliarCa'),
   },
   composer: {
     version: () => invocar('composer.version'),
@@ -301,6 +305,7 @@ const api: ApiEntorno = {
     disponibilidad: () => invocar('adminer.disponibilidad'),
     url: (motor, usuario) => invocar('adminer.url', motor, usuario),
     proyecto: (id) => invocar('adminer.proyecto', id),
+    relacion: () => invocar('adminer.relacion'),
   },
   phpmyadmin: {
     instalar: () => invocar('phpmyadmin.instalar'),

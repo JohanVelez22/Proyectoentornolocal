@@ -110,7 +110,8 @@ export function nombreBase(
   }
   let n = sitio.dominio
     .toLowerCase()
-    .replace(/\.test$/, '')
+    // Sin la extensión, sea cual sea (`tienda.local` → `tienda`).
+    .replace(/\.[a-z0-9-]+$/, '')
     .normalize('NFD')
     .replace(/\p{Diacritic}/gu, '')
     .replace(/[^a-z0-9_]+/g, '_')

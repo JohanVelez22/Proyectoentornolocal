@@ -3,6 +3,7 @@ import { usuarioDeProyecto } from '../../bd/usuarioProyecto';
 import type { TipoRuntime } from '../../runtimes/runtimes';
 import type { IdInstancia, TipoSitio } from '../../tipos';
 import type { PasoReceta, TipoPaso } from '../config';
+import { SUFIJO_POR_DEFECTO, normalizarSufijo } from '../../sitios/sufijos';
 
 export const TIPOS_GENERADOR = [
   'laravel',
@@ -40,6 +41,10 @@ export interface PedidoProyecto {
   nombre: string;
   /** Carpeta del proyecto nuevo (la elige el usuario en un diálogo y termina en el nombre). */
   carpeta: string;
+  /** Extensión del dominio (`test` por defecto; `local`, `localhost`, `dev`…). */
+  sufijo?: string;
+  /** El usuario confirmó una extensión pública (`.com`, `.dev`): tapa el sitio real en este equipo. */
+  dominioPublico?: true;
   /**
    * Id de una plantilla propia (D14): el proyecto se crea desde ella en vez de desde un generador
    * (`tipo` se ignora: manda el de la plantilla).
@@ -83,7 +88,8 @@ export interface Generador {
 /** WordPress que se descarga por defecto. */
 export const VERSION_WORDPRESS = '7.1.5';
 
-export const dominioDe = (nombre: string): string => `${nombre}.test`;
+export const dominioDe = (nombre: string, sufijo: string = SUFIJO_POR_DEFECTO): string =>
+  `${nombre}.${normalizarSufijo(sufijo) || SUFIJO_POR_DEFECTO}`;
 
 export function paso(tipo: TipoPaso, titulo: string, args?: Record<string, unknown>): PasoReceta {
   return { id: tipo, tipo, titulo, ...(args ? { args } : {}) };
@@ -115,9 +121,9 @@ export function pasoSitio(
   g: Pick<Generador, 'tipoSitio'>,
   extra = {},
 ): PasoReceta {
-  return paso('sitio-crear', `Crear el sitio ${dominioDe(p.nombre)}`, {
+  return paso('sitio-crear', `Crear el sitio ${dominioDe(p.nombre, p.sufijo)}`, {
     tipo: g.tipoSitio,
-    dominio: dominioDe(p.nombre),
+    dominio: dominioDe(p.nombre, p.sufijo),
     ...(p.php ? { php: p.php } : {}),
     https: true,
     ...extra,

@@ -124,6 +124,7 @@ import type {
   AvisoExtensionPhp,
   RespaldoIni,
   BaseProyecto,
+  RelacionBaseProyecto,
   IdTerminal,
   TerminalDisponible,
   EditorDisponible,
@@ -777,6 +778,7 @@ export type {
   DisponibilidadPhpMyAdmin,
   HerramientaBd,
   BaseProyecto,
+  RelacionBaseProyecto,
   IdTerminal,
   TerminalDisponible,
   EditorDisponible,
@@ -1295,6 +1297,10 @@ export interface ApiEntorno {
     guardar(datos: DatosSitio, id?: string): Promise<{ sitio: Sitio; aplicar: ResultadoAplicar }>;
     borrar(id: string): Promise<ResultadoAplicar>;
     aplicar(): Promise<ResultadoAplicar>;
+    /** Extensión de dominio que se propone a los sitios nuevos (`test` por defecto). */
+    sufijo(): Promise<string>;
+    /** Cambia la extensión por defecto (nunca una pública como `.com` o `.dev`). */
+    cambiarSufijo(sufijo: string): Promise<void>;
     /** PHP del sitio: ajustes propios, Xdebug, su pool y la configuración de PhpStorm. */
     phpSitio(id: string): Promise<EstadoPhpSitio>;
     /** Ajustes de php.ini propios (pool propio; prueba con php -v y vuelta atrás). */
@@ -1722,6 +1728,10 @@ export interface ApiEntorno {
     instalarCA(): Promise<ResultadoCA>;
     quitarCA(): Promise<ResultadoCA>;
     cambiarPuerto(puerto: number): Promise<ResultadoAplicar>;
+    /** Sitios con HTTPS cuyo dominio (otra extensión) la autoridad aún no cubre. */
+    dominiosFueraDeCa(): Promise<{ sitios: { id: string; dominio: string }[]; extra: string[] }>;
+    /** Crea una autoridad nueva que cubre esos dominios (Windows pide confirmar). */
+    ampliarCa(): Promise<ResultadoCA>;
   };
   composer: {
     version(): Promise<string | null>;
@@ -1781,6 +1791,11 @@ export interface ApiEntorno {
     url(motor: MotorBd, usuario: string): Promise<string | null>;
     /** Base del proyecto (según su .env) y su URL de Adminer, sin clave; url null si no hay. */
     proyecto(sitioId: string): Promise<{ base: BaseProyecto | null; url: string | null }>;
+    /**
+     * Base de cada proyecto (de su .env o wp-config.php, sin la clave), el servidor que la sirve
+     * y si existe: para «¿cuál es de cuál?» en Proyectos y Bases de datos.
+     */
+    relacion(): Promise<RelacionBaseProyecto[]>;
   };
   phpmyadmin: {
     instalar(): Promise<void>;
@@ -3973,6 +3988,8 @@ export const RUTAS_IPC = [
   'copias.restaurar',
   'copias.descartar',
   'sitios.listar',
+  'sitios.sufijo',
+  'sitios.cambiarSufijo',
   'sitios.guardar',
   'sitios.borrar',
   'sitios.aplicar',
@@ -4095,6 +4112,8 @@ export const RUTAS_IPC = [
   'https.instalarCA',
   'https.quitarCA',
   'https.cambiarPuerto',
+  'https.dominiosFueraDeCa',
+  'https.ampliarCa',
   'composer.version',
   'composer.instalar',
   'composer.actualizar',
@@ -4115,6 +4134,7 @@ export const RUTAS_IPC = [
   'adminer.disponibilidad',
   'adminer.url',
   'adminer.proyecto',
+  'adminer.relacion',
   'phpmyadmin.instalar',
   'phpmyadmin.disponibilidad',
   'accesoBd.abrir',

@@ -211,9 +211,20 @@ async function elegirCarpeta(id: string): Promise<void> {
 
 async function usarPrefijo(): Promise<void> {
   if (!sugerido.value) return;
-  prefijos.value = [...prefijos.value, sugerido.value];
+  const antes = prefijos.value;
+  const propuesto = sugerido.value;
+  prefijos.value = [...antes, propuesto];
   sugerido.value = null;
   await cargarVista();
+  // Un prefijo rechazado no se queda pegado: bloquearía cada vista previa siguiente. Se quita y se
+  // vuelve a proponer, conservando el error para que se vea por qué.
+  if (errorVista.value) {
+    const error = errorVista.value;
+    prefijos.value = antes;
+    await cargarVista();
+    errorVista.value = error;
+    sugerido.value = propuesto;
+  }
 }
 
 function marcarPendiente(id: string, valor: boolean): void {

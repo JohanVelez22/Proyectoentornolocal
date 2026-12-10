@@ -699,6 +699,26 @@ export class RutasElegidas {
     return alguno ? t : this.exigir(v, tipo, propositos[0]);
   }
 
+  /**
+   * Una carpeta elegida en un diálogo o una carpeta que CONTIENE a una elegida: el prefijo que la
+   * migración deduce al elegir la carpeta de un sitio (`D:\dev\proyectos\tienda` → `D:\dev\proyectos`)
+   * nunca pasa por un diálogo, pero sale de una ruta que sí.
+   */
+  exigirCarpetaOAncestro(v: unknown): string {
+    const t = texto(v, 'carpeta');
+    if (this.tiene(t)) return t;
+    const k = this.clave(t);
+    // Nunca la raíz de una unidad (`D:\`) ni la del sistema (`/`): solo un ancestro con nombre.
+    const conNombre = k
+      .replace(/^[a-z]:/i, '')
+      .split('\\')
+      .some((x) => x !== '');
+    for (const [ruta, p] of this.rutas) {
+      if (conNombre && p.has('abrir') && ruta.startsWith(`${k}\\`)) return t;
+    }
+    return this.exigir(v, 'carpeta');
+  }
+
   exigir(v: unknown, tipo: 'archivo' | 'carpeta', proposito: PropositoRuta = 'abrir'): string {
     const t = texto(v, tipo);
     if (!this.tiene(t, proposito)) {
@@ -1951,6 +1971,8 @@ const CLAVES_PEDIDO = [
   'base',
   'opciones',
   'plantilla',
+  'sufijo',
+  'dominioPublico',
 ];
 
 /**
@@ -1984,6 +2006,12 @@ export function validarPedidoProyecto(v: unknown, elegidas: RutasElegidas): Pedi
   };
   for (const k of ['php', 'python'] as const) {
     if (o[k] !== undefined) pedido[k] = textoAcotado(o[k], 1, 16, k);
+  }
+  // Extensión del dominio (el núcleo la valida) y la confirmación de una pública.
+  if (o['sufijo'] !== undefined) pedido['sufijo'] = textoAcotado(o['sufijo'], 1, 63, 'sufijo');
+  if (o['dominioPublico'] !== undefined) {
+    if (o['dominioPublico'] !== true) throw new Error('Argumento no válido: dominioPublico');
+    pedido['dominioPublico'] = true;
   }
   // Desde una plantilla propia: solo su id (el núcleo la lee y la valida entera).
   if (o['plantilla'] !== undefined) pedido['plantilla'] = idPlantilla(o['plantilla']);
@@ -2573,7 +2601,8 @@ function rutasDePerfil(
     soloClaves(x, ['viejo', 'nuevo'], 'prefijo');
     return {
       viejo: textoAcotado(x['viejo'], 1, 260, 'prefijo'),
-      nuevo: elegidas.exigir(x['nuevo'], 'carpeta'),
+      // El prefijo nuevo sale de la carpeta elegida para un sitio: vale su carpeta padre.
+      nuevo: elegidas.exigirCarpetaOAncestro(x['nuevo']),
     };
   });
   return { rutas, prefijos };

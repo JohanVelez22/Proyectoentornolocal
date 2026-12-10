@@ -1493,6 +1493,9 @@ const TABLA: Record<RutaIpc, Manejador> = {
     });
   },
   'sitios.aplicar': (n) => n.sitios.aplicar(),
+  'sitios.sufijo': (n) => n.sufijoPorDefecto(),
+  'sitios.cambiarSufijo': (n, _s, sufijo) =>
+    n.cambiarSufijoPorDefecto(textoAcotado(sufijo, 1, 63, 'sufijo')),
   // Tareas programadas (D29): el núcleo valida la forma (estricta) y rechaza todo campo de más;
   // aquí solo ids y huellas. `permitirAislado` es la confirmación del usuario en modo aislado.
   'tareas.lista': (n, _s, sitioId) => n.programador.vista(idSitioTarea(sitioId)),
@@ -1885,6 +1888,8 @@ const TABLA: Record<RutaIpc, Manejador> = {
   'pgvector.plantilla': (n, _s, motor, pedido) =>
     n.vectorEnPlantilla(objetivoPostgres(motor), pedidoVectorPlantilla(pedido)),
   'https.estado': (n) => n.estadoHttps(),
+  'https.dominiosFueraDeCa': (n) => n.dominiosFueraDeCa(),
+  'https.ampliarCa': (n) => n.ampliarCaParaSitios(),
   'https.instalarCA': (n) => n.instalarCA(),
   'https.quitarCA': (n) => n.quitarCA(),
   'https.cambiarPuerto': (n, _s, puerto) => n.cambiarPuertoHttps(puertoHttps(puerto)),
@@ -1913,6 +1918,7 @@ const TABLA: Record<RutaIpc, Manejador> = {
   'adminer.instalar': (n) => n.instalarAdminer(),
   'adminer.disponibilidad': (n) => n.disponibilidadAdminer(),
   'adminer.proyecto': (n, _s, id) => n.adminerProyecto(idNoVacio(id)),
+  'adminer.relacion': (n) => n.relacionBasesProyectos(),
   'adminer.url': (n, _s, motor, usuario) => {
     const m = motorBd(motor);
     return n.urlAdminer(m, nombreBase(m === 'mongodb' ? 'mysql' : m, usuario, 'usuario'));

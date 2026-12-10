@@ -339,6 +339,10 @@ export const pl: TextosParciales = {
         'Nieprawidłowe uruchamianie na żądanie: minuty muszą mieścić się między 5 a 1440.',
       'sitios.subdominio_invalido':
         'Nieprawidłowa subdomena: proszę użyć liter, cyfr i łączników, bez kropek i spacji.',
+      'sitios.dominio_invalido':
+        'Domena {dominio} jest nieprawidłowa: użyj liter, cyfr, łączników i kropek z rozszerzeniem, np. .test.',
+      'sitios.dominio_publico_sin_confirmar':
+        '{dominio} istnieje w internecie: potwierdź, że ta strona zasłoni prawdziwą na tym komputerze, aby jej użyć.',
       'sitios.subdominio_ocupado': '{dominio} jest już domeną witryny {sitio}.',
       'sitios.subdominios_sin_confirmar':
         'Proszę potwierdzić zmianę pliku hosts przed zapisaniem subdomen.',

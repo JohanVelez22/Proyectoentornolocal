@@ -74,7 +74,7 @@ const carpeta = z
 const dominioTest = z
   .string()
   .max(120)
-  .regex(/^[a-z0-9][a-z0-9.-]*\.test$/);
+  .regex(/^[a-z0-9][a-z0-9.-]*\.[a-z0-9-]*[a-z]+[a-z0-9-]*$/);
 
 const vacio = z.object({}).strict();
 

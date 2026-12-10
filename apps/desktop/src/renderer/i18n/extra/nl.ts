@@ -11,6 +11,7 @@ import { q8Nl } from '../q8/nl';
 import { q11Nl } from '../q11/nl';
 import { qa022Nl } from '../qa022/nl';
 import { r11Nl } from '../r11/nl';
+import { p10Nl } from '../p10/nl';
 import { q5bNl } from '../q5b/nl';
 import { telegramPantallaNl } from '../telegramPantalla/nl';
 
@@ -7083,6 +7084,7 @@ export const nlExtra: TextosParciales = {
   q11: q11Nl,
   qa022: qa022Nl,
   r11: r11Nl,
+  p10: p10Nl,
   telegramPantalla: telegramPantallaNl,
   github: githubNl.ui,
   primerosPasos: {

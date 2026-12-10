@@ -30,6 +30,7 @@ import {
   NSpin,
   NTab,
   NTabs,
+  NTag,
   NTooltip,
   useDialog,
   useMessage,
@@ -70,8 +71,11 @@ import { localeIntl, textos } from '../i18n';
 import { claveMotivo } from '../utilidades/vectorBases';
 import { LIMITE_LINEAS, useBd } from '../stores/bd';
 import { useServicios } from '../stores/servicios';
+import { useRelacionBases } from '../stores/relacionBases';
+import { useSitios } from '../stores/sitios';
 import {
   destinoServicio,
+  destinoSitio,
   FOCO_INSTALAR_BD,
   focoBase,
   motorDeFocoBase,
@@ -167,6 +171,24 @@ const ocupadaBd = computed(
 function cargarBases(): void {
   if (activo.value && encendido.value) void bd.cargarBases(activo.value);
 }
+
+// ---- Proyecto que usa cada base (P10): leído del .env o wp-config.php de cada proyecto ----
+const relacion = useRelacionBases();
+const sitios = useSitios();
+const tb = computed(() => textos.p10.base);
+/** Proyectos (id y nombre) que usan la base `nombre` de la instancia que se está viendo. */
+function proyectosDeBase(nombre: string): { id: string; nombre: string }[] {
+  const m = activo.value;
+  if (!m) return [];
+  const instancia = instanciaActiva.value?.id ?? m;
+  return relacion
+    .proyectosDe(instancia, m, nombre)
+    .map((id) => ({ id, nombre: sitios.porId(id)?.nombre ?? id }));
+}
+// Se relee al cambiar de pestaña o al recargar la lista (una base nueva puede ser de un proyecto).
+watch(bases, () => {
+  if (bases.value) void relacion.cargar();
+});
 
 // Se vuelve a leer la lista al cambiar de pestaña o cuando el motor termina de encender.
 watch([activo, encendido, () => (activo.value ? bd.instancias[activo.value] : null)], cargarBases, {
@@ -697,6 +719,7 @@ const textoSinMotor = computed(() =>
           <thead>
             <tr>
               <th scope="col">{{ t.columnas.nombre }}</th>
+              <th scope="col" :title="tb.ayudaColumna">{{ tb.columnaProyecto }}</th>
               <th scope="col" class="num">{{ t.columnas.tamano }}</th>
               <th scope="col" class="acc">
                 <span class="oculto">{{ t.columnas.acciones }}</span>
@@ -710,6 +733,23 @@ const textoSinMotor = computed(() =>
               :data-foco="activo ? focoBase(activo, b.nombre) : undefined"
             >
               <td class="nombre">{{ b.nombre }}</td>
+              <td data-testid="base-proyecto">
+                <div v-if="proyectosDeBase(b.nombre).length" class="proyectos">
+                  <NButton
+                    v-for="p in proyectosDeBase(b.nombre)"
+                    :key="p.id"
+                    text
+                    type="primary"
+                    size="small"
+                    :aria-label="tb.irAlProyecto(p.nombre)"
+                    :title="tb.irAlProyecto(p.nombre)"
+                    @click="router.push(destinoSitio(p.id))"
+                  >
+                    {{ p.nombre }}
+                  </NButton>
+                </div>
+                <NTag v-else size="small" :bordered="false">{{ tb.sinProyecto }}</NTag>
+              </td>
               <td class="num">{{ formatearTamano(b.tamanoBytes) }}</td>
               <td class="acc">
                 <div class="acciones">
@@ -1071,6 +1111,11 @@ const textoSinMotor = computed(() =>
   font-family: var(--fuente-mono);
   font-size: 13px;
   word-break: break-all;
+}
+.proyectos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--wc-esp-1) var(--wc-esp-2);
 }
 .num {
   text-align: right !important;

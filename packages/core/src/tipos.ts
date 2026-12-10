@@ -7,6 +7,7 @@ import { TunelSitioSchema } from './tuneles/proveedor';
 import { ConfigIaSchema } from './ia/proveedores';
 import { ConfigDictadoSchema, ConfigLecturaNubeSchema } from './voz/config';
 import { IDS_EDITOR, IDS_TERMINAL } from './plataforma/tipos';
+import { SUFIJO_POR_DEFECTO, sufijoPideConfirmacion } from './sitios/sufijos';
 
 export const TIPOS_SITIO = [
   'laravel',
@@ -260,6 +261,11 @@ export const SitioSchema = z.object({
   nota: z.string().default(''),
   https: z.boolean().default(false),
   redirigirHttps: z.boolean().default(false),
+  /**
+   * El usuario confirmó usar una extensión pública (`.com`, `.dev`…): en este equipo el sitio
+   * tapa al real mientras exista. Sin esto, esas extensiones se rechazan.
+   */
+  dominioPublico: z.boolean().optional(),
   /** Acceso FTP del sitio. La clave NO va aquí: está en etc/credenciales.json (`ftp:<id>`). */
   ftp: z
     .object({
@@ -920,6 +926,21 @@ export const ConfigSchema = z.object({
     })
     .prefault({}),
   https: z.object({ puerto: z.number().int().min(1).max(65535).default(443) }).prefault({}),
+  /**
+   * Extensión de dominio que se propone a los sitios nuevos (`test`, `localhost`, `local`…). Las
+   * públicas no valen como predeterminadas: se eligen sitio por sitio y con confirmación.
+   */
+  dominios: z
+    .object({
+      sufijo: z
+        .string()
+        .regex(/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)*$/)
+        .default(SUFIJO_POR_DEFECTO)
+        // Una extensión pública (`.com`, `.dev`…) nunca es la de por defecto.
+        .transform((v) => (sufijoPideConfirmacion(v) ? SUFIJO_POR_DEFECTO : v))
+        .catch(SUFIJO_POR_DEFECTO),
+    })
+    .prefault({}),
   ftp: z
     .object({
       puerto: z.number().int().min(1).max(65535).default(2121),

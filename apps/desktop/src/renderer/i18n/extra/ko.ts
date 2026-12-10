@@ -11,6 +11,7 @@ import { q8Ko } from '../q8/ko';
 import { q11Ko } from '../q11/ko';
 import { qa022Ko } from '../qa022/ko';
 import { r11Ko } from '../r11/ko';
+import { p10Ko } from '../p10/ko';
 import { q5bKo } from '../q5b/ko';
 import { telegramPantallaKo } from '../telegramPantalla/ko';
 
@@ -6769,6 +6770,7 @@ export const koExtra: TextosParciales = {
   q11: q11Ko,
   qa022: qa022Ko,
   r11: r11Ko,
+  p10: p10Ko,
   telegramPantalla: telegramPantallaKo,
   github: githubKo.ui,
   primerosPasos: {

@@ -20,7 +20,8 @@ import {
   type TipoGenerador,
 } from './generadores';
 import { validarIdPlantilla, type Plantilla } from './plantillas';
-import { motorDelPedido, VERSION_WORDPRESS } from './generadores/comun';
+import { dominioDe, motorDelPedido, VERSION_WORDPRESS } from './generadores/comun';
+import { mensajeProblemaDominio, problemaDominio, sufijoValido } from '../sitios/sufijos';
 import { mismaBase } from './pasos/bd';
 import { herramientasDeReceta, NOMBRE_HERRAMIENTA, type HerramientaProyecto } from './requisitos';
 import type { ResultadoReceta } from './recetas';
@@ -345,7 +346,24 @@ async function crearProyectoInterno(
   const gen: Generador = plantilla
     ? generadorDePlantilla(plantilla)
     : generador(p.tipo as TipoGenerador);
-  const dominio = gen.dominio(nombre);
+  // Extensión elegida (por defecto `.test`): válida y, si es pública, confirmada.
+  if (p.sufijo !== undefined && (typeof p.sufijo !== 'string' || !sufijoValido(p.sufijo))) {
+    throw invalido('sufijo', 'La extensión del dominio no es válida.');
+  }
+  if (p.dominioPublico !== undefined && p.dominioPublico !== true) {
+    throw invalido('dominioPublico', 'La confirmación del dominio público no es válida.');
+  }
+  const dominio = p.sufijo ? dominioDe(nombre, p.sufijo) : gen.dominio(nombre);
+  const problema = problemaDominio(dominio, { publicoConfirmado: p.dominioPublico === true });
+  if (problema) {
+    throw new ErrorWolf(
+      problema === 'confirmar_publico'
+        ? 'sitios.dominio_publico_sin_confirmar'
+        : 'sitios.dominio_invalido',
+      mensajeProblemaDominio(problema, dominio),
+      { dominio },
+    );
+  }
   // WordPress solo publica SHA-1 (débil): sin la confirmación no se crea nada. (Una plantilla con
   // archivos no descarga nada; sin archivos, WordPress se descarga como en un proyecto nuevo.)
   const descargaWp = plantilla
@@ -541,6 +559,7 @@ async function crearProyectoInterno(
       nota: '',
       https: true,
       redirigirHttps: false,
+      ...(p.dominioPublico === true ? { dominioPublico: true } : {}),
       // El usuario pidió este proyecto y la receta es la del generador: se puede correr.
       confiado: true,
       git: null,

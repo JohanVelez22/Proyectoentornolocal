@@ -79,6 +79,27 @@ const textoDe = (v: unknown): string | null =>
  * ruta (`root`, `path`…) y un nombre (`domain`, `name`…). FlyEnv guarda `[{ name, alias, root,
  * phpVersion: 83 }]`; otros programas usan otras claves. Lo que no encaja se ignora.
  */
+/**
+ * Tipos de proyecto que no son PHP (FlyEnv: `AppHost.type` `java`, `node`, `go`, `python`,
+ * `tomcat`…): son un proceso detrás de un proxy, y traerlos como un sitio PHP serviría su código
+ * fuente. No se importan como sitio (sus vhosts tampoco llevan `enable-php`).
+ */
+const TIPOS_NO_PHP = new Set([
+  'java',
+  'tomcat',
+  'node',
+  'nodejs',
+  'go',
+  'golang',
+  'python',
+  'ruby',
+  'rust',
+  'deno',
+  'bun',
+  'dotnet',
+  'erlang',
+]);
+
 export function sitiosDeJson(valor: unknown, archivo: string): SitioCrudo[] {
   const salida: SitioCrudo[] = [];
   const visitar = (v: unknown, nivel: number): void => {
@@ -90,6 +111,8 @@ export function sitiosDeJson(valor: unknown, archivo: string): SitioCrudo[] {
     const o = v as Record<string, unknown>;
     const ruta = CAMPOS_RUTA.map((k) => textoDe(o[k])).find((x) => x);
     const nombres = CAMPOS_NOMBRE.map((k) => textoDe(o[k])).filter((x): x is string => !!x);
+    const tipo = typeof o.type === 'string' ? o.type.trim().toLowerCase() : '';
+    if (ruta && TIPOS_NO_PHP.has(tipo)) return;
     if (ruta && (nombres.length > 0 || o.alias !== undefined)) {
       const alias: string[] = [];
       for (const k of CAMPOS_ALIAS) {

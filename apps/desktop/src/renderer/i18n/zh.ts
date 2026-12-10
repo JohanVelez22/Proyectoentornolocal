@@ -287,6 +287,10 @@ export const zh: TextosParciales = {
       'sitios.subdominios_cambiaron': '自预览以来子域名或 hosts 文件已更改：请检查后重新保存。',
       'sitios.bajo_demanda_invalido': '按需启动设置无效：分钟数须在 5 到 1440 之间。',
       'sitios.subdominio_invalido': '子域名无效：请使用字母、数字和连字符，不含点或空格。',
+      'sitios.dominio_invalido':
+        '域名 {dominio} 无效：请使用字母、数字、连字符和点，并带有如 .test 的后缀。',
+      'sitios.dominio_publico_sin_confirmar':
+        '{dominio} 存在于互联网：请确认此站点会在本机遮盖真实网站后再使用。',
       'sitios.subdominio_ocupado': '{dominio} 已是站点 {sitio} 的域名。',
       'sitios.subdominios_sin_confirmar': '保存子域名前，请先确认对 hosts 文件的更改。',
       'sandbox.no_disponible': '此计算机上无法使用 Windows 沙盒。',

@@ -6,7 +6,15 @@ import forge from 'node-forge';
 import { rutaDentroDe } from '../plataforma/sistema';
 import type { Plataforma, ResultadoEscritura } from '../plataforma/tipos';
 import type { Rutas } from '../rutas';
-import { emitirCertificado, generarCA, huellaSha1, type ParCertificado } from './ca';
+import {
+  dentroDeRestriccionesCa,
+  dominiosExtraDeCa,
+  emitirCertificado,
+  generarCA,
+  huellaSha1,
+  normalizarDominiosExtraCa,
+  type ParCertificado,
+} from './ca';
 import { nombresServidor } from '../sitios/subdominios';
 import type { SubdominiosSitio } from '../tipos';
 
@@ -83,6 +91,26 @@ export class GestorHttps {
       certPem: await readFile(this.d.rutas.caCrt(), 'utf8'),
       keyPem: await readFile(this.d.rutas.caKey(), 'utf8'),
     };
+  }
+
+  /** Dominios extra (fuera de `.test` y `.localhost`) que la CA actual puede firmar. */
+  async dominiosExtraCa(): Promise<string[]> {
+    if (!this.caCreada()) return [];
+    try {
+      return dominiosExtraDeCa(await readFile(this.d.rutas.caCrt(), 'utf8'));
+    } catch {
+      return [];
+    }
+  }
+
+  /**
+   * ¿La CA actual puede firmar estos nombres? Un sitio con otra extensión (`tienda.local`) necesita
+   * que su dominio esté en la CA (`ampliar` con `regenerarCA`); si no, el navegador rechazaría el
+   * certificado por las restricciones de nombre.
+   */
+  async cubre(nombres: readonly string[]): Promise<boolean> {
+    const extra = await this.dominiosExtraCa();
+    return nombres.every((n) => dentroDeRestriccionesCa(n, extra));
   }
 
   /** Crea la CA si falta (sin instalarla en ningún almacén): el móvil necesita su `ca.crt`. */
@@ -182,8 +210,20 @@ export class GestorHttps {
   async regenerarCA(
     carpetaRespaldo: string,
     aplicar: () => Promise<boolean>,
+    /** Dominios extra de la CA nueva; sin esto se conservan los de la actual. */
+    dominiosExtra?: readonly string[],
   ): Promise<ResultadoCA> {
-    if (!this.caCreada()) return this.instalarCA();
+    if (!this.caCreada()) {
+      if (dominiosExtra && normalizarDominiosExtraCa(dominiosExtra).length > 0) {
+        // Sin CA aún: se crea ya con los dominios pedidos y se instala.
+        const ca = generarCA(this.ahora, dominiosExtra);
+        await mkdir(path.dirname(this.d.rutas.caCrt()), { recursive: true });
+        await writeFile(this.d.rutas.caKey(), ca.keyPem, { encoding: 'utf8', mode: 0o600 });
+        await writeFile(this.d.rutas.caCrt(), ca.certPem, 'utf8');
+      }
+      return this.instalarCA();
+    }
+    const extra = dominiosExtra ?? (await this.dominiosExtraCa());
     const carpetaCa = path.dirname(this.d.rutas.caCrt());
     const carpetaCerts = path.dirname(this.d.rutas.certCrt('x'));
     const fecha = this.ahora.toISOString().replace(/[:.]/g, '-');
@@ -203,7 +243,7 @@ export class GestorHttps {
     const certsViejos = path.join(carpetaCa, `.certs-${id}`);
     let certsConservados = false;
     try {
-      const nueva = generarCA(this.ahora);
+      const nueva = generarCA(this.ahora, extra);
       await mkdir(tmp, { recursive: true });
       const tmpCrt = path.join(tmp, path.basename(this.d.rutas.caCrt()));
       await writeFile(path.join(tmp, path.basename(this.d.rutas.caKey())), nueva.keyPem, {

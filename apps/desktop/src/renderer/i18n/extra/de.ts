@@ -11,6 +11,7 @@ import { q8De } from '../q8/de';
 import { q11De } from '../q11/de';
 import { qa022De } from '../qa022/de';
 import { r11De } from '../r11/de';
+import { p10De } from '../p10/de';
 import { q5bDe } from '../q5b/de';
 import { telegramPantallaDe } from '../telegramPantalla/de';
 
@@ -7171,6 +7172,7 @@ export const deExtra: TextosParciales = {
   q11: q11De,
   qa022: qa022De,
   r11: r11De,
+  p10: p10De,
   telegramPantalla: telegramPantallaDe,
   github: githubDe.ui,
   primerosPasos: {

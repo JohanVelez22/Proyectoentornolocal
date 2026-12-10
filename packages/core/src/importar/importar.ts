@@ -15,6 +15,13 @@ import {
   type Deteccion,
 } from '../proyectos/detectar';
 import { SitioSchema, TIPOS_CON_PHP, type Sitio, type TipoSitio } from '../tipos';
+import {
+  SUFIJO_POR_DEFECTO,
+  conSufijo,
+  problemaDominio,
+  sufijoPideConfirmacion,
+  sufijoValido,
+} from '../sitios/sufijos';
 import { estaDentro, realOResuelta, type ProblemaImportar } from './comun';
 import { detectarConProblemas, type CandidatoImportar, type ProgramaAjeno } from './detectar';
 
@@ -24,8 +31,13 @@ export interface FilaImportar extends CandidatoImportar {
   yaVinculado: boolean;
   /** Dominio con el que quedaría (el del programa de origen o uno propuesto). */
   dominioFinal: string;
-  /** El dominio (el de origen) ya lo tiene otro sitio. */
+  /** El dominio (el de origen) ya lo tiene otro sitio (o otra fila del mismo lote). */
   dominioEnUso: boolean;
+  /**
+   * El dominio de origen no se usa tal cual: estaba en uso (`app-2.test`) o era público (`.com`,
+   * `.dev`: taparía el sitio real) y pasa a la extensión por defecto.
+   */
+  dominioCambiado?: boolean;
   /** Rama de PHP instalada que se usaría; null si no hay ninguna (o el sitio no usa PHP). */
   phpFinal: string | null;
   /** La base ya existe en la instancia elegida (null: sin instancia o sin base). */
@@ -61,6 +73,9 @@ export interface ResultadoImportar {
     codigo?: CodigoError;
     php?: string | null;
     phpDistinto?: boolean;
+    /** Dominio con el que quedó el sitio (puede no ser el de origen: ver `dominioCambiado`). */
+    dominio?: string;
+    dominioCambiado?: boolean;
   }[];
   bases: {
     nombre: string;
@@ -93,6 +108,8 @@ export interface DepsImportar {
   ) => Promise<ResultadoRestaurar>;
   /** Detección de un proyecto (por defecto la real; las pruebas la acotan). */
   detectar?: (carpeta: string) => Promise<Deteccion>;
+  /** Extensión de dominio por defecto (Ajustes); sin esto, `test`. */
+  sufijo?: () => Promise<string>;
 }
 
 const NOMBRE_PROGRAMA: Record<ProgramaAjeno, string> = {
@@ -203,14 +220,19 @@ export class Importador {
     const instaladas = await this.d.phpInstaladas();
     const bases = instancia ? await this.d.basesDe(instancia).catch(() => null) : null;
     const usados = new Set(sitios.flatMap((s) => [s.dominio, ...s.alias]));
+    const sufijo = await this.sufijo();
     const filas: FilaImportar[] = [];
     for (const c of candidatos) {
-      const sugerido = c.dominio ?? sugerirDominio(c.carpeta);
+      const yaVinculado = sitios.some((s) => mismaCarpeta(s.carpeta, c.carpeta));
+      const destino = dominioDestino(c, usados, sufijo);
+      // Las filas del mismo lote se reservan su dominio: lo que se ve es lo que quedará.
+      if (!yaVinculado) usados.add(destino.dominio);
       filas.push({
         ...c,
-        yaVinculado: sitios.some((s) => mismaCarpeta(s.carpeta, c.carpeta)),
-        dominioFinal: c.dominio ?? dominioLibre(sugerido, usados),
-        dominioEnUso: c.dominio !== null && usados.has(c.dominio),
+        yaVinculado,
+        dominioFinal: destino.dominio,
+        dominioEnUso: destino.enUso,
+        dominioCambiado: destino.cambiado,
         phpFinal:
           ramaInstalada(c.php, instaladas) ?? phpPorDefecto('personalizado', null, instaladas),
         baseExiste:
@@ -244,6 +266,7 @@ export class Importador {
     this.control = new AbortController();
     try {
       const { candidatos } = await this.detectarTodo();
+      const sufijo = await this.sufijo();
       const resultado: ResultadoImportar = { sitios: [], bases: [], aplicado: null };
       const importados: CandidatoImportar[] = [];
       for (const id of ids) {
@@ -252,7 +275,7 @@ export class Importador {
           resultado.sitios.push({ id, ok: false, codigo: 'importar.candidato_desconocido' });
           continue;
         }
-        const r = await this.importarSitio(c);
+        const r = await this.importarSitio(c, sufijo);
         resultado.sitios.push({ id, ...r });
         if (r.ok) importados.push(c);
       }
@@ -276,20 +299,31 @@ export class Importador {
     }
   }
 
+  private async sufijo(): Promise<string> {
+    const s = this.d.sufijo ? await this.d.sufijo().catch(() => SUFIJO_POR_DEFECTO) : '';
+    return sufijoValido(s) && !sufijoPideConfirmacion(s) ? s : SUFIJO_POR_DEFECTO;
+  }
+
   private async importarSitio(
     c: CandidatoImportar,
-  ): Promise<{ ok: boolean; codigo?: CodigoError; php?: string | null; phpDistinto?: boolean }> {
+    sufijo: string,
+  ): Promise<{
+    ok: boolean;
+    codigo?: CodigoError;
+    php?: string | null;
+    phpDistinto?: boolean;
+    dominio?: string;
+    dominioCambiado?: boolean;
+  }> {
     try {
       const sitios = await this.d.sitios();
       if (sitios.some((s) => mismaCarpeta(s.carpeta, c.carpeta))) {
         return { ok: false, codigo: 'importar.ya_vinculado' };
       }
       const usados = new Set(sitios.flatMap((s) => [s.dominio, ...s.alias]));
-      let dominio = c.dominio;
-      if (dominio !== null && usados.has(dominio)) {
-        return { ok: false, codigo: 'importar.dominio_existe' };
-      }
-      dominio ??= dominioLibre(sugerirDominio(c.carpeta), usados);
+      // Mismo criterio que la vista previa: un dominio ocupado pasa a `-2`, uno público a la
+      // extensión por defecto (nunca se tapa un sitio real sin que el usuario lo pida).
+      const { dominio, cambiado: dominioCambiado } = dominioDestino(c, usados, sufijo);
       // Solo se lee la carpeta: el tipo, PHP y variable de URL salen de lo que ya hay en ella.
       const det = await (
         this.d.detectar ?? ((f: string) => detectarProyecto(f, { pgvector: false }))
@@ -327,7 +361,7 @@ export class Importador {
         return { ok: false, codigo: 'importar.sitio_fallo' };
       }
       await this.d.guardarSitio(datos);
-      return { ok: true, php, phpDistinto };
+      return { ok: true, php, phpDistinto, dominio, dominioCambiado };
     } catch (e) {
       return { ok: false, codigo: esErrorWolf(e) ? e.codigo : 'importar.sitio_fallo' };
     }
@@ -420,6 +454,27 @@ export class Importador {
       }
     }
   }
+}
+
+/**
+ * Dominio con el que queda un candidato: el de origen si es local y está libre; uno público
+ * (`.com`, `.dev`…) pasa a la extensión por defecto; si está ocupado, `-2`, `-3`… Sin dominio de
+ * origen, el que sale de la carpeta con la extensión por defecto.
+ */
+export function dominioDestino(
+  c: Pick<CandidatoImportar, 'dominio' | 'carpeta'>,
+  usados: ReadonlySet<string>,
+  sufijo: string = SUFIJO_POR_DEFECTO,
+): { dominio: string; enUso: boolean; cambiado: boolean } {
+  if (c.dominio === null) {
+    const sugerido = conSufijo(sugerirDominio(c.carpeta), sufijo);
+    return { dominio: dominioLibre(sugerido, usados), enUso: false, cambiado: false };
+  }
+  const publico = problemaDominio(c.dominio) !== null;
+  const base = publico ? conSufijo(c.dominio, sufijo) : c.dominio;
+  const enUso = usados.has(c.dominio);
+  const dominio = dominioLibre(base, usados);
+  return { dominio, enUso, cambiado: dominio !== c.dominio };
 }
 
 /** `app.test` → `app.test`, o `app-2.test`, `app-3.test`… hasta uno que nadie use. */

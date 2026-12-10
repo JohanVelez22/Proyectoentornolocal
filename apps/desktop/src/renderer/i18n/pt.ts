@@ -16,6 +16,7 @@ import { q8Pt } from './q8/pt';
 import { q11Pt } from './q11/pt';
 import { qa022Pt } from './qa022/pt';
 import { r11Pt } from './r11/pt';
+import { p10Pt } from './p10/pt';
 import { q5bPt } from './q5b/pt';
 import { telegramPantallaPt } from './telegramPantalla/pt';
 
@@ -840,6 +841,10 @@ export const pt: Textos = {
         'Início sob demanda inválido: os minutos devem estar entre 5 e 1440.',
       'sitios.subdominio_invalido':
         'Subdomínio inválido: use letras, números e hífens, sem pontos nem espaços.',
+      'sitios.dominio_invalido':
+        'O domínio {dominio} não é válido: use letras, números, hifens e pontos, com uma extensão como .test.',
+      'sitios.dominio_publico_sin_confirmar':
+        '{dominio} existe na internet: confirme que este site encobrirá o real neste computador para usá-lo.',
       'sitios.subdominio_ocupado': '{dominio} já é um domínio do site {sitio}.',
       'sitios.subdominios_sin_confirmar':
         'Confirme a alteração do arquivo hosts antes de salvar os subdomínios.',
@@ -12498,6 +12503,7 @@ export const pt: Textos = {
   q11: q11Pt,
   qa022: qa022Pt,
   r11: r11Pt,
+  p10: p10Pt,
   telegramPantalla: telegramPantallaPt,
   github: githubPt.ui,
 };

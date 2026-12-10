@@ -4,7 +4,7 @@ import path from 'node:path';
 import type { Almacen } from '../almacen';
 import type { Instalador } from '../catalogo/instalador';
 import type { Eventos, EventosNucleo } from '../eventos';
-import { DOMINIO_VALIDO } from '../hosts/bloque';
+import { ErrorWolf } from '../errores';
 import type { GestorHttps } from '../https/certificados';
 import type { GestorHosts } from '../hosts/hosts';
 import { revisarVhost, type ContextoVhost, type ModoVhost } from '../nginx/editor';
@@ -27,6 +27,7 @@ import {
   nombresServidor,
   subdominiosCompletos,
 } from './subdominios';
+import { mensajeProblemaDominio, problemaDominio } from './sufijos';
 
 export type ResultadoAplicar = {
   nginx: { ok: boolean; salida: string };
@@ -56,7 +57,7 @@ export interface DepsSitios {
   eventos: Pick<Eventos<EventosNucleo>, 'emit'>;
   /** Sin esto, ningún sitio sale con HTTPS. */
   https?: Pick<GestorHttps, 'caCreada' | 'puertoUsable' | 'asegurarCertificado'> &
-    Partial<Pick<GestorHttps, 'ocupantePuerto'>>;
+    Partial<Pick<GestorHttps, 'ocupantePuerto' | 'cubre'>>;
   /** Reglas propias o vhost manual guardados que ya no pasan la revisión (se descartan). */
   avisarVhost?: (a: { sitio: string; modo: ModoVhost; motivo: string }) => void;
   /** Sitios que tenían HTTPS en su vhost y lo pierden al aplicar (el aviso nunca debe faltar). */
@@ -115,8 +116,8 @@ export function upstreamsPara(
 
 const slug = (dominio: string): string =>
   dominio
-    .replace(/\.test$/, '')
     .toLowerCase()
+    .replace(/\.[a-z0-9-]+$/, '')
     .normalize('NFD')
     .replace(/\p{Diacritic}/gu, '')
     .replace(/[^a-z0-9]+/g, '-')
@@ -147,16 +148,18 @@ export class GestorSitios {
   }
 
   private async validar(datos: Omit<Sitio, 'id'>, otros: Sitio[], previo?: Sitio): Promise<void> {
-    if (!datos.dominio.endsWith('.test') || datos.dominio === '.test') {
-      throw new Error('El dominio debe terminar en .test');
-    }
-    if (datos.alias.some((a) => !a.endsWith('.test') || a === '.test')) {
-      throw new Error('El dominio debe terminar en .test');
-    }
+    // Cualquier extensión válida (RFC 1123): `.test` por defecto; las públicas (`.com`, `.dev`…)
+    // solo si el usuario confirmó que tapan el sitio real en este equipo (`dominioPublico`).
+    const confirmado = datos.dominioPublico === true;
     for (const d of [datos.dominio, ...datos.alias]) {
-      if (!DOMINIO_VALIDO.test(d)) {
-        throw new Error(
-          `Dominio inválido: ${d}. Use solo letras, números, guiones y puntos (sin tildes ni espacios).`,
+      const p = problemaDominio(d, { publicoConfirmado: confirmado });
+      if (p) {
+        throw new ErrorWolf(
+          p === 'confirmar_publico'
+            ? 'sitios.dominio_publico_sin_confirmar'
+            : 'sitios.dominio_invalido',
+          mensajeProblemaDominio(p, d),
+          { dominio: d },
         );
       }
     }
@@ -460,7 +463,11 @@ export class GestorSitios {
     let https: { puerto: number; crt: string; key: string } | undefined;
     let httpsPendiente = false;
     if (s.https) {
-      if (usable && this.d.https) {
+      // Otra extensión (`tienda.local`) que la CA aún no cubre: el navegador rechazaría el
+      // certificado; queda en HTTP hasta que el usuario amplíe la CA (`ampliarCaParaSitios`).
+      const cubierto =
+        !usable || !this.d.https?.cubre || (await this.d.https.cubre(nombresServidor(s)));
+      if (usable && this.d.https && cubierto) {
         https = { puerto: cfg.https.puerto, ...(await this.d.https.asegurarCertificado(s)) };
       } else {
         httpsPendiente = true;

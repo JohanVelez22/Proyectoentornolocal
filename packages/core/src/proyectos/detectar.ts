@@ -44,6 +44,17 @@ export interface Deteccion {
   /** Módulo ASGI para uvicorn (`app.main:app`, `main:app`…); null si no se encontró. */
   moduloAsgi?: string | null;
   /**
+   * PHP con su front controller en `public/` que no es Laravel: Symfony (`bin/console`) u otro
+   * (Slim, Mezzio…). El sitio se sirve como el tipo `laravel` (raíz en `public/`, solo index.php
+   * ejecuta PHP), sin los pasos de Artisan. Opcional para las detecciones guardadas.
+   */
+  framework?: FrameworkPublico | null;
+  /**
+   * Base que ya usa el `.env` del proyecto (DB_DATABASE o la ruta de DATABASE_URL): la receta crea
+   * esa y no una con el nombre del dominio, para que el `.env` existente siga sirviendo.
+   */
+  baseEnv?: string | null;
+  /**
    * Comando de arranque del servidor del proyecto (Rails, Spring Boot, ASP.NET Core, Express o
    * Nest), sin shell, con `{puerto}` donde va el puerto libre; null si el tipo no lo trae.
    * Opcional para las detecciones guardadas.
@@ -94,6 +105,46 @@ export function sugerirDominio(carpeta: string): string {
     .replace(/-+/g, '-')
     .replace(/^-|-$/g, '');
   return `${limpio || 'sitio'}.test`;
+}
+
+/** ¿composer.json pide el paquete en `require`? */
+function requiere(composer: Record<string, unknown> | null, paquete: string): boolean {
+  const req = composer?.require;
+  return !!req && typeof req === 'object' && Object.hasOwn(req, paquete);
+}
+
+/** Nombre de base válido (sin rutas ni comillas): lo que acepta `validarNombreBd`. */
+const BASE_ENV = /^[A-Za-z0-9_][A-Za-z0-9_-]{0,63}$/;
+
+/**
+ * Base que usa el `.env` real del proyecto (no el de ejemplo): DB_DATABASE, o la ruta de
+ * DATABASE_URL (`mysql://u:p@127.0.0.1:3306/tienda?…` → `tienda`). null si no hay `.env` o el
+ * nombre no es válido.
+ */
+export async function baseDelEnv(carpeta: string): Promise<string | null> {
+  const t = await leerTexto(join(carpeta, '.env'));
+  if (t === null) return null;
+  const valor = (clave: string): string | null => {
+    const m = new RegExp(`^\\s*${clave}\\s*=\\s*(.*)$`, 'm').exec(t);
+    if (!m) return null;
+    return (
+      m[1]!
+        .trim()
+        .replace(/^(['"])(.*)\1$/, '$2')
+        .trim() || null
+    );
+  };
+  let base = valor('DB_DATABASE');
+  if (!base) {
+    const url = valor('DATABASE_URL');
+    const m = url ? /^[a-z0-9+]+:\/\/[^/]*\/([^?#]+)/i.exec(url) : null;
+    try {
+      base = m ? decodeURIComponent(m[1]!) : null;
+    } catch {
+      base = null;
+    }
+  }
+  return base && BASE_ENV.test(base) ? base : null;
 }
 
 function versionPhp(composer: Record<string, unknown> | null): string | null {
@@ -553,12 +604,16 @@ interface TipoDetectado {
   tipo: TipoSitio;
   /** Comando de arranque del servidor (ver `Deteccion.arranque`). */
   arranque?: string[] | null;
+  /** Framework PHP servido desde `public/` que no es Laravel (Symfony u otro front controller). */
+  framework?: FrameworkPublico | null;
   urlBaseVar: string | null;
   php: string | null;
   /** Motor de la base leído de la configuración del framework (CI3: database.php). */
   motor?: ServicioProyecto | null;
   subcarpeta?: string | null;
 }
+
+export type FrameworkPublico = 'symfony' | 'php-public';
 
 async function tipoDe(
   carpeta: string,
@@ -585,6 +640,25 @@ async function tipoDe(
   }
   if ((await hay('wp-config-sample.php')) || (await hay('wp-includes'))) {
     return { tipo: 'wordpress', urlBaseVar: null, php: null };
+  }
+  // Symfony y otros front controllers en public/ (Slim, Mezzio…): servir la raíz expondría
+  // config/, .env y var/. Se sirve como `laravel` (raíz public/), sin los pasos de Artisan.
+  // Un index.php en la raíz no cambia esto si hay señal de framework (Symfony, Laravel) o si es
+  // solo una redirección a public/: servir la raíz expondría config/, var/, vendor/ y el código.
+  if (await hay('public', 'index.php')) {
+    const symfony = (await hay('bin', 'console')) || requiere(composer, 'symfony/framework-bundle');
+    const framework = symfony || requiere(composer, 'laravel/framework');
+    const raiz = (await hay('index.php')) ? await leerTexto(join(carpeta, 'index.php')) : null;
+    const redirige =
+      raiz !== null && composer !== null && raiz.length <= 2048 && /public/i.test(raiz);
+    if (raiz === null || framework || redirige) {
+      return {
+        tipo: 'laravel',
+        urlBaseVar: null,
+        php: versionPhp(composer),
+        framework: symfony ? 'symfony' : 'php-public',
+      };
+    }
   }
   if (await pideFastapi(carpeta)) return { tipo: 'fastapi', urlBaseVar: null, php: null };
   const web = await frameworkConProceso(carpeta);
@@ -643,6 +717,7 @@ export async function detectarProyecto(
     motor,
     subcarpeta = null,
     arranque = null,
+    framework = null,
   } = await tipoDe(carpeta, composer, pkg);
   const app = subcarpeta ? join(carpeta, subcarpeta) : carpeta;
   const pistas = await pistasArchivos(app);
@@ -672,5 +747,7 @@ export async function detectarProyecto(
     subcarpeta,
     moduloAsgi: tipo === 'fastapi' ? await moduloAsgi(app) : null,
     ...(arranque ? { arranque } : {}),
+    ...(framework ? { framework } : {}),
+    baseEnv: await baseDelEnv(app),
   };
 }

@@ -153,7 +153,12 @@ export function recetaPorDefecto(det: Deteccion): PasoReceta[] {
   const enApp = det.subcarpeta ? { args: { carpeta: det.subcarpeta } } : {};
   const env = (): void => paso('env-crear', 'Crear el archivo .env', enApp);
   const bdCrear = (): void => {
-    if (motor) paso('bd-crear', 'Crear la base de datos', { args: { motor } });
+    // Con un .env que ya nombra su base, se crea esa (si no existe): el .env sigue sirviendo.
+    if (motor) {
+      paso('bd-crear', 'Crear la base de datos', {
+        args: { motor, ...(det.baseEnv ? { base: det.baseEnv } : {}) },
+      });
+    }
   };
   const npm = (): void => {
     if (!det.tienePackageJson) return;
@@ -171,6 +176,14 @@ export function recetaPorDefecto(det: Deteccion): PasoReceta[] {
 
   switch (det.tipo) {
     case 'laravel':
+      if (det.framework) {
+        // Symfony u otro front controller en public/: sin Artisan (key, migrar, storage).
+        if (det.tieneComposer) composer();
+        bdCrear();
+        npm();
+        sitio();
+        break;
+      }
       composer();
       env();
       paso('key-generate', 'Generar la clave de la aplicación');

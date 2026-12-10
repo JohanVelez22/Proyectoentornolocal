@@ -274,6 +274,16 @@ describe('importar: piezas comunes de los lectores nuevos', () => {
       { nombres: ['a.test', 'b.test'], documentRoot: '/p', php: null, archivo: 'x' },
     ]);
   });
+
+  it('sitiosDeJson no trae como PHP los proyectos Node, Java, Go o Python de FlyEnv', () => {
+    const hosts = [
+      { name: 'api.test', root: 'C:/www/api', type: 'node' },
+      { name: 'erp.test', root: 'C:/www/erp', type: 'java' },
+      { name: 'tienda.test', root: 'C:/www/tienda', type: 'php', phpVersion: 83 },
+      { name: 'web.test', root: 'C:/www/web' },
+    ];
+    expect(sitiosDeJson(hosts, 'x').map((s) => s.nombres[0])).toEqual(['tienda.test', 'web.test']);
+  });
 });
 
 describe('instalaciones ajenas en Windows (solo rutas)', () => {

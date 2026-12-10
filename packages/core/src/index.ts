@@ -141,6 +141,7 @@ export type {
   RefTabla,
 } from './bd/esquema';
 export * from './bd/baseProyecto';
+export * from './bd/relacionProyectos';
 export * from './herramientas/composer';
 export * from './herramientas/terminal';
 export type { ResultadoAbrirEditor } from './herramientas/editor';
@@ -252,6 +253,7 @@ export * from './php/poolSitio';
 export * from './php/xdebug';
 export * from './php/xdebugRama';
 export * from './sitios/subdominios';
+export * from './sitios/sufijos';
 export * from './servicios/bajoDemanda';
 export * from './patronesSecretos';
 export {

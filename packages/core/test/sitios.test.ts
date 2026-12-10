@@ -127,10 +127,34 @@ describe('GestorSitios', () => {
     );
   });
 
-  it('rechaza dominio sin .test', async () => {
-    await expect(gestor().crear(datos('a.com'))).rejects.toThrow(
-      'El dominio debe terminar en .test',
-    );
+  it('un dominio público (.com, .dev) solo con confirmación; .local y .localhost sin ella', async () => {
+    await expect(gestor().crear(datos('a.com'))).rejects.toMatchObject({
+      codigo: 'sitios.dominio_publico_sin_confirmar',
+      datos: { dominio: 'a.com' },
+    });
+    await expect(gestor().crear(datos('a.dev'))).rejects.toMatchObject({
+      codigo: 'sitios.dominio_publico_sin_confirmar',
+    });
+    const g = gestor();
+    expect((await g.crear(datos('tienda.local'))).id).toBe('tienda');
+    expect((await g.crear(datos('blog.localhost'))).id).toBe('blog');
+    const s = await g.crear(datos('mi-app.com', { dominioPublico: true }));
+    expect(s.dominio).toBe('mi-app.com');
+    expect(s.id).toBe('mi-app');
+  });
+
+  it('rechaza dominios que no cumplen RFC 1123', async () => {
+    const g = gestor();
+    for (const d of [
+      'sin-extension',
+      'localhost',
+      '-a.test',
+      'a-.test',
+      'a.123',
+      `${'x'.repeat(64)}.test`,
+    ]) {
+      await expect(g.crear(datos(d))).rejects.toMatchObject({ codigo: 'sitios.dominio_invalido' });
+    }
   });
 
   it('proxy exige puerto', async () => {
@@ -393,9 +417,9 @@ describe('GestorSitios robustez', () => {
     await expect(g.crear(datos('a.test', { alias: ['x.test', 'x.test'] }))).rejects.toThrow(
       /repetido/,
     );
-    await expect(g.crear(datos('a.test', { alias: ['x.com'] }))).rejects.toThrow(
-      'El dominio debe terminar en .test',
-    );
+    await expect(g.crear(datos('a.test', { alias: ['x.com'] }))).rejects.toMatchObject({
+      codigo: 'sitios.dominio_publico_sin_confirmar',
+    });
   });
 
   it('rechaza dominios y alias que el archivo hosts no admite', async () => {
@@ -525,6 +549,34 @@ describe('GestorSitios: hosts fuera de la cola (QA 1)', () => {
     expect(r.httpsPendiente).toEqual(['a']);
     // El sitio queda guardado con su vhost.
     expect(existsSync(rutas.vhost('a'))).toBe(true);
+  });
+
+  it('un sitio .local con HTTPS que la CA no cubre queda en HTTP (pendiente), sin certificado', async () => {
+    const pedidos: string[] = [];
+    const g = new GestorSitios({
+      almacen: new Almacen(rutas),
+      rutas,
+      nginx: { validar: async () => ({ ok: true, salida: 'ok' }), recargar: async () => undefined },
+      estadoNginx: () => 'apagado',
+      hosts: { sincronizar: async () => ({ ok: true }) },
+      instalador: { instalado: async () => true, instalados: async () => ['1.28.0'] },
+      eventos: new Eventos<EventosNucleo>(),
+      https: {
+        caCreada: () => true,
+        puertoUsable: async () => true,
+        cubre: async (n) => n.every((d) => d.endsWith('.test')),
+        asegurarCertificado: async (s) => {
+          pedidos.push(s.dominio);
+          return { crt: 'c.crt', key: 'c.key' };
+        },
+      },
+    });
+    await g.crear(datos('a.test', { https: true }));
+    await g.crear(datos('tienda.local', { https: true }));
+    const r = await g.aplicar();
+    expect(r.httpsPendiente).toEqual(['tienda']);
+    expect(pedidos).toEqual(['a.test']);
+    expect(readFileSync(rutas.vhost('tienda'), 'utf8')).not.toMatch(/listen[^;]*ssl/);
   });
 });
 

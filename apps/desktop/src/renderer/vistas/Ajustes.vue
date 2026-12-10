@@ -39,6 +39,7 @@ import { api } from '../api';
 import EstadoPunto from '../componentes/EstadoPunto.vue';
 import IndiceAjustes from '../componentes/IndiceAjustes.vue';
 import TituloSeccion from '../componentes/TituloSeccion.vue';
+import SelectorSufijo from '../componentes/SelectorSufijo.vue';
 import SeccionApariencia from '../componentes/SeccionApariencia.vue';
 import SeccionArranque from '../componentes/SeccionArranque.vue';
 import SeccionAvisos from '../componentes/SeccionAvisos.vue';
@@ -225,6 +226,24 @@ async function irASeccion(id: SeccionAjustes): Promise<void> {
 }
 onBeforeUnmount(() => quitarResaltado?.());
 const message = useMessage();
+
+/** Extensión que se propone a los sitios nuevos (se guarda al elegirla; nunca una pública). */
+const sufijoNuevos = ref<string | null>(null);
+void api()
+  .sitios.sufijo()
+  .then((s) => (sufijoNuevos.value = s))
+  .catch(() => undefined);
+async function cambiarSufijoNuevos(s: string): Promise<void> {
+  const previo = sufijoNuevos.value;
+  sufijoNuevos.value = s;
+  try {
+    await api().sitios.cambiarSufijo(s);
+    message.success(textos.p10.dominio.ajustes.guardado(s));
+  } catch (e) {
+    sufijoNuevos.value = previo;
+    message.error(mensajeDeError(e));
+  }
+}
 const notification = useNotification();
 const dialog = useDialog();
 
@@ -608,6 +627,15 @@ async function aplicarPath(activar: boolean): Promise<void> {
                 </NFormItem>
               </div>
             </NForm>
+            <div v-if="sufijoNuevos !== null" class="campo sufijo-nuevos">
+              <strong>{{ textos.p10.dominio.ajustes.titulo }}</strong>
+              <SelectorSufijo
+                :model-value="sufijoNuevos"
+                solo-locales
+                @update:model-value="cambiarSufijoNuevos"
+              />
+              <small class="ayuda">{{ textos.p10.dominio.ajustes.ayuda }}</small>
+            </div>
             <template #action>
               <div class="pie">
                 <span class="nota">
@@ -1082,5 +1110,8 @@ async function aplicarPath(activar: boolean): Promise<void> {
   flex-wrap: wrap;
   align-items: center;
   gap: var(--wc-esp-2);
+}
+.sufijo-nuevos {
+  margin-top: 12px;
 }
 </style>

@@ -56,6 +56,7 @@ import { REGLA_NOMBRE } from '../utilidades/bd';
 import { avanceReceta, etiquetaPaso, pasoConError } from '../utilidades/proyectos';
 import { urlLocal } from '../utilidades/sitios';
 import Desplegable from './Desplegable.vue';
+import SelectorSufijo from './SelectorSufijo.vue';
 import DialogoPlantillaCarpeta from './DialogoPlantillaCarpeta.vue';
 import DialogoRenombrarPlantilla from './DialogoRenombrarPlantilla.vue';
 import ListaPlantillas from './ListaPlantillas.vue';
@@ -90,6 +91,11 @@ type Fase = 'asistente' | 'creando' | 'fin';
 const paso = ref<Paso>(0);
 const fase = ref<Fase>('asistente');
 const form = reactive<FormProyecto>(formularioInicial('laravel'));
+// La extensión por defecto de Ajustes (`.test` si no se eligió otra).
+void api()
+  .sitios.sufijo()
+  .then((s) => (form.sufijo = s))
+  .catch(() => undefined);
 const baseEditada = ref(false);
 /** La persona marcó o desmarcó «Crear una base»: deja de ajustarse sola a lo instalado. */
 const conBaseTocada = ref(false);
@@ -201,8 +207,8 @@ function completarPorDefecto(): void {
 watch([ramasPhp, ramasPy, bases, () => form.nombre], completarPorDefecto);
 
 function elegirTipo(tipo: TipoGenerador): void {
-  const { nombre, carpetaPadre } = form;
-  Object.assign(form, formularioInicial(tipo), { nombre, carpetaPadre });
+  const { nombre, carpetaPadre, sufijo, dominioPublico } = form;
+  Object.assign(form, formularioInicial(tipo), { nombre, carpetaPadre, sufijo, dominioPublico });
   baseEditada.value = false;
   conBaseTocada.value = false;
   completarPorDefecto();
@@ -220,8 +226,8 @@ async function cargarPlantillas(): Promise<void> {
 }
 
 function elegirPlantilla(pl: Plantilla): void {
-  const { nombre, carpetaPadre } = form;
-  Object.assign(form, formularioDePlantilla(pl), { nombre, carpetaPadre });
+  const { nombre, carpetaPadre, sufijo, dominioPublico } = form;
+  Object.assign(form, formularioDePlantilla(pl), { nombre, carpetaPadre, sufijo, dominioPublico });
   baseEditada.value = false;
   conBaseTocada.value = false;
   completarPorDefecto();
@@ -285,8 +291,11 @@ const formParaValidar = computed<FormProyecto>(() => ({
 }));
 const errorDatos = computed(
   () =>
-    validarPedido({ ...formParaValidar.value, confirmarHuellaDebil: true }, t.errores) ??
-    textoFaltaRuntime.value,
+    validarPedido(
+      { ...formParaValidar.value, confirmarHuellaDebil: true },
+      t.errores,
+      textos.p10.dominio.problemas,
+    ) ?? textoFaltaRuntime.value,
 );
 /** Errores junto al campo que los causa (F45): el nombre del proyecto y el de la base, cada uno aparte. */
 const nombreNormalizado = computed(() => normalizarNombre(form.nombre));
@@ -322,7 +331,7 @@ function irAVersiones(servicio: string): void {
 
 const errorTotal = computed(
   () =>
-    validarPedido(formParaValidar.value, t.errores) ??
+    validarPedido(formParaValidar.value, t.errores, textos.p10.dominio.problemas) ??
     textoFaltaRuntime.value ??
     (requisitosPendientes.value ? t.requisitos.faltanAntes : null),
 );
@@ -704,9 +713,20 @@ const titulosPaso = computed(() => [t.pasos.tipo, t.pasos.datos, t.pasos.resumen
             t.campos.nombreNormalizado(nombreNormalizado)
           }}</small>
           <small class="nota">{{
-            t.campos.nombreAyuda(`${nombreNormalizado || t.campos.nombrePlaceholder}.test`)
+            t.campos.nombreAyuda(
+              `${nombreNormalizado || t.campos.nombrePlaceholder}.${form.sufijo || 'test'}`,
+            )
           }}</small>
         </label>
+
+        <div class="campo">
+          <span>{{ textos.p10.dominio.etiqueta }}</span>
+          <SelectorSufijo
+            v-model="form.sufijo"
+            v-model:confirmado="form.dominioPublico"
+            :dominio="`${nombreNormalizado || t.campos.nombrePlaceholder}.${form.sufijo || 'test'}`"
+          />
+        </div>
 
         <div class="campo">
           <span>{{ t.campos.carpeta }}</span>

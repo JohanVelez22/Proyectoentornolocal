@@ -309,6 +309,10 @@ export const hi: TextosParciales = {
       'sitios.bajo_demanda_invalido': 'माँग पर शुरू करना अमान्य: मिनट 5 से 1440 के बीच होने चाहिए।',
       'sitios.subdominio_invalido':
         'अमान्य सबडोमेन: अक्षर, अंक और हाइफ़न का उपयोग करें, बिना बिंदु या स्पेस के।',
+      'sitios.dominio_invalido':
+        'डोमेन {dominio} मान्य नहीं है: अक्षर, अंक, हाइफ़न और बिंदु उपयोग करें, .test जैसे एक्सटेंशन के साथ।',
+      'sitios.dominio_publico_sin_confirmar':
+        '{dominio} इंटरनेट पर मौजूद है: इसका उपयोग करने के लिए पुष्टि करें कि यह साइट इस कंप्यूटर पर असली साइट को ढक देगी।',
       'sitios.subdominio_ocupado': '{dominio} पहले से साइट {sitio} का डोमेन है।',
       'sitios.subdominios_sin_confirmar': 'सबडोमेन सहेजने से पहले hosts फ़ाइल में बदलाव की पुष्टि करें।',
       'sandbox.no_disponible': 'इस कंप्यूटर पर Windows Sandbox उपलब्ध नहीं है।',
