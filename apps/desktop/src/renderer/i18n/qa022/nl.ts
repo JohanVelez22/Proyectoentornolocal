@@ -125,4 +125,9 @@ export const qa022Nl: TextosQa022 = {
     noRecomendada:
       'Deze reeks krijgt binnenkort geen beveiligingspatches meer: niet aanbevolen voor nieuwe projecten.',
   },
+  agentes: {
+    detalles: 'Details',
+    programa: 'Programma',
+    configuracion: 'Configuratiebestand',
+  },
 };

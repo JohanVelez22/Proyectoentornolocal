@@ -116,4 +116,9 @@ export const qa022Hi: TextosQa022 = {
     finProximo: 'समर्थन समाप्त: {cuando}',
     noRecomendada: 'इस शृंखला को जल्द ही सुरक्षा पैच मिलना बंद हो जाएगा: नए प्रोजेक्ट के लिए अनुशंसित नहीं।',
   },
+  agentes: {
+    detalles: 'विवरण',
+    programa: 'प्रोग्राम',
+    configuracion: 'कॉन्फ़िगरेशन फ़ाइल',
+  },
 };

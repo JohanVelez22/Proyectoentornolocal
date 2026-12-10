@@ -122,4 +122,9 @@ export const qa022En: TextosQa022 = {
     noRecomendada:
       'This series stops receiving security patches soon: not recommended for new projects.',
   },
+  agentes: {
+    detalles: 'Details',
+    programa: 'Program',
+    configuracion: 'Configuration file',
+  },
 };

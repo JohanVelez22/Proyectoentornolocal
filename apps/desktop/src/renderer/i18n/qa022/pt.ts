@@ -123,4 +123,9 @@ export const qa022Pt: TextosQa022 = {
     noRecomendada:
       'Esta série deixa de receber correções de segurança em breve: não é recomendada para projetos novos.',
   },
+  agentes: {
+    detalles: 'Detalhes',
+    programa: 'Programa',
+    configuracion: 'Arquivo de configuração',
+  },
 };

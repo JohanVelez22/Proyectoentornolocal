@@ -127,4 +127,9 @@ export const qa022Fr: TextosQa022 = {
     noRecomendada:
       'Cette série ne recevra bientôt plus de correctifs de sécurité : déconseillée pour les nouveaux projets.',
   },
+  agentes: {
+    detalles: 'Détails',
+    programa: 'Programme',
+    configuracion: 'Fichier de configuration',
+  },
 };

@@ -85,10 +85,10 @@ const versionDesconocida = computed(() => a.value.instalado && a.value.version =
             </template>
           </dd>
         </div>
-        <!-- Origen y ruta juntos, en una sola fila a todo el ancho (sin columna a medias, F08). -->
-        <div class="ancho">
-          <dd v-if="a.origen" class="tenue">{{ t.origen[a.origen] }}</dd>
-          <dd class="tenue ruta"><TextoLargo :texto="a.ruta ?? ''" mono por-inicio /></dd>
+        <!-- Origen a la vista; la ruta del programa, con la del archivo de configuración, en
+             «Detalles» (QA 0.2.2, R-04: las rutas completas saturaban cada tarjeta). -->
+        <div v-if="a.origen" class="ancho">
+          <dd class="tenue">{{ t.origen[a.origen] }}</dd>
         </div>
       </template>
       <p v-else-if="!a.instalable && !a.winget" class="nota">{{ t.soloGuia }}</p>
@@ -108,8 +108,21 @@ const versionDesconocida = computed(() => a.value.instalado && a.value.version =
           a.mcpRegistrado ? (a.instalado ? t.conectado : t.conectadoSinPrograma) : t.mcpSinRegistrar
         }}
       </NTag>
-      <span class="tenue ruta"><TextoLargo :texto="a.archivoConfig" mono por-inicio /></span>
     </div>
+
+    <details class="detalles" data-testid="agente-detalles">
+      <summary>{{ textos.qa022.agentes.detalles }}</summary>
+      <dl class="datos">
+        <div v-if="a.instalado && a.ruta" class="ancho">
+          <dt>{{ textos.qa022.agentes.programa }}</dt>
+          <dd class="tenue ruta"><TextoLargo :texto="a.ruta ?? ''" mono por-inicio /></dd>
+        </div>
+        <div class="ancho">
+          <dt>{{ textos.qa022.agentes.configuracion }}</dt>
+          <dd class="tenue ruta"><TextoLargo :texto="a.archivoConfig" mono por-inicio /></dd>
+        </div>
+      </dl>
+    </details>
 
     <!-- npm no da porcentaje: barra indeterminada con la fase y los segundos. -->
     <ProgresoInstalacion
@@ -242,6 +255,14 @@ const versionDesconocida = computed(() => a.value.instalado && a.value.version =
 }
 .ancho {
   grid-column: 1 / -1;
+}
+.detalles summary {
+  cursor: pointer;
+  font-size: var(--wc-texto-xs);
+  opacity: 0.8;
+}
+.detalles .datos {
+  margin-top: var(--wc-esp-2);
 }
 .datos dd.ruta,
 .ruta {

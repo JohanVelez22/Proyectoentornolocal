@@ -117,4 +117,9 @@ export const qa022Ko: TextosQa022 = {
     finProximo: '지원 종료: {cuando}',
     noRecomendada: '이 시리즈는 곧 보안 패치가 중단됩니다. 새 프로젝트에는 권장하지 않습니다.',
   },
+  agentes: {
+    detalles: '자세히',
+    programa: '프로그램',
+    configuracion: '설정 파일',
+  },
 };

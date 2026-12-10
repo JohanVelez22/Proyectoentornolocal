@@ -113,4 +113,9 @@ export const qa022Zh: TextosQa022 = {
     finProximo: '支持将于{cuando}结束',
     noRecomendada: '该系列即将停止安全补丁：不建议用于新项目。',
   },
+  agentes: {
+    detalles: '详细信息',
+    programa: '程序',
+    configuracion: '配置文件',
+  },
 };

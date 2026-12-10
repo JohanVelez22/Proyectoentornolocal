@@ -124,4 +124,9 @@ export const qa022Pl: TextosQa022 = {
     noRecomendada:
       'Ta seria wkrótce przestanie otrzymywać poprawki bezpieczeństwa: niezalecana do nowych projektów.',
   },
+  agentes: {
+    detalles: 'Szczegóły',
+    programa: 'Program',
+    configuracion: 'Plik konfiguracji',
+  },
 };

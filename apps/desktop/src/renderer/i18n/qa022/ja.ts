@@ -123,4 +123,9 @@ export const qa022Ja: TextosQa022 = {
     noRecomendada:
       'このシリーズはまもなくセキュリティ修正が終了します。新しいプロジェクトにはおすすめしません。',
   },
+  agentes: {
+    detalles: '詳細',
+    programa: 'プログラム',
+    configuracion: '設定ファイル',
+  },
 };

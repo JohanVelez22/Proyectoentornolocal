@@ -125,4 +125,9 @@ export const qa022Tr: TextosQa022 = {
     noRecomendada:
       'Bu seri yakında güvenlik yaması almayı bırakacak: yeni projeler için önerilmez.',
   },
+  agentes: {
+    detalles: 'Ayrıntılar',
+    programa: 'Program',
+    configuracion: 'Yapılandırma dosyası',
+  },
 };

@@ -128,4 +128,9 @@ export const qa022De: TextosQa022 = {
     noRecomendada:
       'Diese Reihe erhält bald keine Sicherheitsupdates mehr: für neue Projekte nicht empfohlen.',
   },
+  agentes: {
+    detalles: 'Details',
+    programa: 'Programm',
+    configuracion: 'Konfigurationsdatei',
+  },
 };

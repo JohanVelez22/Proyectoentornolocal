@@ -123,4 +123,9 @@ export const qa022Id: TextosQa022 = {
     noRecomendada:
       'Seri ini segera berhenti menerima patch keamanan: tidak disarankan untuk proyek baru.',
   },
+  agentes: {
+    detalles: 'Detail',
+    programa: 'Program',
+    configuracion: 'Berkas konfigurasi',
+  },
 };
