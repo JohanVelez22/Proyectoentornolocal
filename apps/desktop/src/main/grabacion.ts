@@ -86,6 +86,8 @@ export interface VentanaGrabacion {
   excluirDeCaptura(excluir: boolean): void;
   cerrar(): void;
   alCerrar(fn: () => void): void;
+  /** Trae la ventana al frente (restaurada si estaba minimizada) y le da el foco. */
+  mostrar(): void;
 }
 
 export interface DepsGrabacion {
@@ -844,9 +846,17 @@ export class ServicioGrabacion {
     return Promise.resolve();
   }
 
-  /** Vuelve a abrir la vista previa de la grabación terminada (si se cerró). */
+  /**
+   * «Ver vista previa»: la vista que se abrió sola al terminar puede haber quedado detrás de la
+   * ventana principal (Windows no deja que una ventana nueva robe el primer plano) o minimizada;
+   * entonces se trae al frente. Si se cerró, se abre otra.
+   */
   async reabrirVista(): Promise<void> {
-    if (!this.resultado || this.vista) return;
+    if (!this.resultado) return;
+    if (this.vista) {
+      this.vista.mostrar();
+      return;
+    }
     const v = this.deps.crearVistaPrevia();
     this.vista = v;
     v.alCerrar(() => {
