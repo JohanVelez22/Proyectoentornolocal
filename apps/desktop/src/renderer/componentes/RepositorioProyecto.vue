@@ -13,7 +13,12 @@ import type {
 import { api } from '../api';
 import { mensajeDeError } from '../composables/useAccion';
 import { formatearFecha, textos } from '../i18n';
-import { disponerGrafo } from '../utilidades/grafoGit';
+import {
+  disponerGrafo,
+  GEOMETRIA_GRAFO as G,
+  HALO_CABEZA,
+  MARGEN_GRAFO,
+} from '../utilidades/grafoGit';
 import VistaDiff from './VistaDiff.vue';
 
 /**
@@ -62,9 +67,12 @@ const nombre = computed(() => props.sitio.nombre || props.sitio.dominio);
 
 /* ───── Diagrama ───── */
 
-const ALTO = 30;
-const DX = 16;
-const MARGEN = 14;
+const ALTO = G.alto;
+const DX = G.dx;
+/** El primer carril deja sitio al halo de HEAD (antes 14 px fijos y un borde que lo recortaba). */
+const MARGEN = MARGEN_GRAFO;
+/** Caja de las marcas de la leyenda: cabe la marca de HEAD entera (círculo + trazo). */
+const CAJA_MARCA = Math.ceil(HALO_CABEZA * 2) + 2;
 const disposicion = computed(() => disponerGrafo(grafo.value?.commits ?? []));
 const anchoSvg = computed(() => MARGEN * 2 + (disposicion.value.carriles - 1) * DX);
 const altoSvg = computed(() => Math.max(1, grafo.value?.commits.length ?? 0) * ALTO);
@@ -171,12 +179,60 @@ async function verDiff(c: CambioArchivo): Promise<void> {
               <span v-if="r.atras" class="aviso">{{ t.porTraer(r.atras) }}</span>
             </li>
           </ul>
-          <ul class="leyenda" aria-hidden="true">
-            <li><span class="punto cabeza" /> {{ t.leyenda.head }}</li>
-            <li><span class="ref local" /> {{ t.leyenda.local }}</li>
-            <li><span class="ref remota" /> {{ t.leyenda.remota }}</li>
-            <li><span class="ref etiqueta" /> {{ t.leyenda.etiqueta }}</li>
-            <li><span class="punto fusion" /> {{ t.leyenda.fusion }}</li>
+          <!--
+            La leyenda dibuja las mismas marcas que el diagrama (no una imitación con sombras, que
+            el panel recortaba) y empieza alineada con el primer carril.
+          -->
+          <ul
+            class="leyenda"
+            aria-hidden="true"
+            data-testid="grafo-leyenda"
+            :style="{ '--margen-grafo': `${MARGEN}px`, '--caja-marca': `${CAJA_MARCA}px` }"
+          >
+            <li>
+              <svg
+                class="marca"
+                :width="CAJA_MARCA"
+                :height="CAJA_MARCA"
+                :viewBox="`0 0 ${CAJA_MARCA} ${CAJA_MARCA}`"
+                data-testid="leyenda-cabeza"
+              >
+                <circle
+                  :cx="CAJA_MARCA / 2"
+                  :cy="CAJA_MARCA / 2"
+                  :r="G.radioCabeza"
+                  :stroke-width="G.trazoCabeza"
+                  class="nodo cabeza c0"
+                />
+              </svg>
+              {{ t.leyenda.head }}
+            </li>
+            <li>
+              <span class="marca"><span class="ref local" /></span> {{ t.leyenda.local }}
+            </li>
+            <li>
+              <span class="marca"><span class="ref remota" /></span> {{ t.leyenda.remota }}
+            </li>
+            <li>
+              <span class="marca"><span class="ref etiqueta" /></span> {{ t.leyenda.etiqueta }}
+            </li>
+            <li>
+              <svg
+                class="marca"
+                :width="CAJA_MARCA"
+                :height="CAJA_MARCA"
+                :viewBox="`0 0 ${CAJA_MARCA} ${CAJA_MARCA}`"
+              >
+                <circle
+                  :cx="CAJA_MARCA / 2"
+                  :cy="CAJA_MARCA / 2"
+                  :r="G.radio"
+                  :stroke-width="G.trazo"
+                  class="nodo fusion c0"
+                />
+              </svg>
+              {{ t.leyenda.fusion }}
+            </li>
           </ul>
           <p v-if="!grafo.commits.length" class="vacio">{{ t.sinCommits }}</p>
           <div
@@ -188,7 +244,13 @@ async function verDiff(c: CambioArchivo): Promise<void> {
             data-testid="grafo-repositorio"
           >
             <div class="grafo" :style="{ '--ancho-svg': `${anchoSvg}px` }">
-              <svg :width="anchoSvg" :height="altoSvg" class="svg" aria-hidden="true">
+              <svg
+                :width="anchoSvg"
+                :height="altoSvg"
+                :viewBox="`0 0 ${anchoSvg} ${altoSvg}`"
+                class="svg"
+                aria-hidden="true"
+              >
                 <path
                   v-for="(tr, i) in disposicion.tramos"
                   :key="i"
@@ -200,7 +262,8 @@ async function verDiff(c: CambioArchivo): Promise<void> {
                   :key="f.commit.id"
                   :cx="x(f.nodo.carril)"
                   :cy="y(f.nodo.fila)"
-                  :r="f.cabeza ? 6 : 5"
+                  :r="f.cabeza ? G.radioCabeza : G.radio"
+                  :stroke-width="f.cabeza ? G.trazoCabeza : G.trazo"
                   :class="[
                     'nodo',
                     `c${f.nodo.carril % 5}`,
@@ -329,10 +392,11 @@ async function verDiff(c: CambioArchivo): Promise<void> {
 .leyenda {
   list-style: none;
   margin: 0 0 var(--wc-esp-2);
-  padding: 0;
+  /* El centro de la primera marca cae sobre el primer carril (1 px del borde del lienzo). */
+  padding: 0 0 0 calc(var(--margen-grafo) + 1px - var(--caja-marca) / 2);
   display: flex;
   flex-wrap: wrap;
-  gap: var(--wc-esp-3);
+  gap: var(--wc-esp-2) var(--wc-esp-4);
   font-size: var(--wc-texto-sm);
   opacity: 0.85;
 }
@@ -340,19 +404,16 @@ async function verDiff(c: CambioArchivo): Promise<void> {
   display: inline-flex;
   align-items: center;
   gap: var(--wc-esp-2);
+  min-height: var(--caja-marca);
 }
-.punto {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: var(--acento);
-  display: inline-block;
-}
-.punto.cabeza {
-  box-shadow: 0 0 0 2px var(--texto-ok);
-}
-.punto.fusion {
-  background: var(--texto-aviso);
+.marca {
+  flex: none;
+  width: var(--caja-marca);
+  height: var(--caja-marca);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  overflow: visible;
 }
 .lienzo {
   max-height: 52vh;
@@ -394,13 +455,18 @@ async function verDiff(c: CambioArchivo): Promise<void> {
   font-family: var(--fuente-mono);
   font-size: var(--wc-texto-xs);
 }
+/* HEAD, main, origin/main…: la misma altura, el mismo relleno y el mismo espacio entre ellas. */
 .ref {
-  display: inline-block;
-  padding: 0 var(--wc-esp-1);
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  height: 20px;
+  padding: 0 var(--wc-esp-2);
   border-radius: 999px;
   font-size: var(--wc-texto-xs);
   font-weight: 600;
-  line-height: 18px;
+  line-height: 1;
   border: 1px solid currentColor;
 }
 .leyenda .ref {
@@ -425,16 +491,15 @@ async function verDiff(c: CambioArchivo): Promise<void> {
   fill: none;
   stroke-width: 2;
 }
+/* El grosor del trazo va en el atributo (GEOMETRIA_GRAFO): el margen se calcula con él. */
 .nodo {
   stroke: var(--wc-superficie-hundida);
-  stroke-width: 2;
 }
 .nodo.fusion {
   fill: var(--texto-aviso) !important;
 }
 .nodo.cabeza {
   stroke: var(--texto-ok);
-  stroke-width: 3;
 }
 .c0 {
   stroke: var(--acento);
