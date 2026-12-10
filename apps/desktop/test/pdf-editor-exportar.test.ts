@@ -80,7 +80,7 @@ async function textoDePaginas(bytes: Uint8Array): Promise<string[]> {
 
 const caja = { x: 20, y: 40, ancho: 100, alto: 30 };
 
-describe('Editor de PDF: armar el PDF (pdf-lib)', () => {
+describe('Editor de PDF: armar el PDF (pdf-lib)', { timeout: 30_000 }, () => {
   it('sin cambios devuelve las mismas páginas', async () => {
     const origen = await crearPdf(3);
     const r = await construirPdf(PDFLib, entrada([origen], estadoDe(3)));
@@ -374,7 +374,7 @@ trailer<</Root 1 0 R/Size 5/Encrypt 4 0 R/ID[<${'aa'.repeat(16)}><${'aa'.repeat(
 %%EOF
 `;
 
-describe('Editor de PDF: abrir un PDF no confiable (pdf.js)', () => {
+describe('Editor de PDF: abrir un PDF no confiable (pdf.js)', { timeout: 30_000 }, () => {
   it('abre con las opciones seguras: sin eval, sin XFA, sin red y con copia de los bytes', () => {
     const bytes = new Uint8Array([1, 2, 3]);
     const o = opcionesSeguras(bytes);

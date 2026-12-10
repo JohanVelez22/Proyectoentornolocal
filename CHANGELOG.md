@@ -4,6 +4,28 @@ WolfCore Dev sigue [SemVer](https://semver.org/lang/es/): `MAYOR.MENOR.PARCHE`. 
 
 Para preparar una versión nueva: suba el número en los tres `package.json` (raíz, `apps/desktop` y `packages/core`), agregue su sección arriba de esta lista y corra las pruebas (`versionado.test.ts` exige que coincidan).
 
+## [0.2.3] - 2026-12-10
+
+### Novedades
+
+- Hermes Agent aparece con su retrato oficial en IA › Agentes.
+- El buscador de Herramientas y Ctrl+K encuentran las tareas por palabras clave (por ejemplo «unir pdf», «firmar», «grabar pantalla», «md5»).
+- Fortaleza de contraseña explica por qué una clave es débil, cómo mejorarla y cuánto tardaría en adivinarse.
+- El Analizador de URL muestra el dominio real y avisa cuando un enlace imita a una marca conocida.
+- Versiones avisa en ámbar de las series a punto de quedarse sin soporte.
+
+### Correcciones
+
+- Editar PDF deja escribir al crear un texto o una nota con un clic.
+- La vista previa de Grabar se trae al frente y avisa si el video no carga.
+- Soltar un archivo dentro de una herramienta ya no le saca de ella.
+- Voz a texto muestra un indicador mientras carga, sin saltos.
+- Lista ↔ comas pone comillas en listas mixtas y explica la opción de escapar comillas.
+- Servicios sin nada instalado muestra un solo mensaje claro; los botones desactivados dicen por qué.
+- Tarjetas de Complementos simétricas, cajones con el ancho de su contenido, el botón ✕ en su idioma y Ctrl+K que respeta lo que está escribiendo.
+- El lobo de la esquina se vuelve casi transparente sobre el texto.
+- Agenda, Markdown (casillas de tareas), Comparar, Cliente HTTP, Cripto, OCR y Descomprimir: varios detalles de claridad y coherencia.
+
 ## [0.2.2] - 2026-12-10
 
 ### Correcciones
