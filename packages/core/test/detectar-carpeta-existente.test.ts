@@ -49,8 +49,54 @@ describe('proyecto existente desde una carpeta', () => {
     expect(det).toMatchObject({ tipo: 'laravel', framework: 'php-public' });
   });
 
-  it('PHP con index.php en la raíz sigue siendo «personalizado»', async () => {
-    const c = await proyecto({ 'index.php': '<?php', 'public/index.php': '<?php' });
+  it('PHP simple sin public/ sigue siendo «personalizado»', async () => {
+    const c = await proyecto({ 'index.php': '<?php echo 1;', 'lib/x.php': '<?php' });
+    expect((await detectarProyecto(c, { pgvector: false })).tipo).toBe('personalizado');
+  });
+
+  // Un index.php de redirección en la raíz no puede dejar el docroot en la raíz: expondría
+  // config/, var/, vendor/ y el código fuente.
+  const REDIRECCION = "<?php header('Location: public/'); exit;";
+
+  it('Symfony con index.php en la raíz y public/index.php se sirve desde public/', async () => {
+    const c = await proyecto({
+      'index.php': REDIRECCION,
+      'bin/console': '#!/usr/bin/env php',
+      'public/index.php': '<?php',
+      'composer.json': JSON.stringify({ require: { 'symfony/framework-bundle': '7.1.*' } }),
+    });
+    expect(await detectarProyecto(c, { pgvector: false })).toMatchObject({
+      tipo: 'laravel',
+      framework: 'symfony',
+    });
+  });
+
+  it('Laravel con index.php en la raíz (y sin artisan) se sirve desde public/', async () => {
+    const c = await proyecto({
+      'index.php': REDIRECCION,
+      'public/index.php': '<?php',
+      'composer.json': JSON.stringify({ require: { 'laravel/framework': '^11' } }),
+    });
+    expect((await detectarProyecto(c, { pgvector: false })).tipo).toBe('laravel');
+  });
+
+  it('carpeta genérica con composer.json, index.php de redirección y public/index.php: public/', async () => {
+    const c = await proyecto({
+      'index.php': REDIRECCION,
+      'public/index.php': '<?php',
+      'composer.json': JSON.stringify({ require: { 'slim/slim': '^4' } }),
+    });
+    expect(await detectarProyecto(c, { pgvector: false })).toMatchObject({
+      tipo: 'laravel',
+      framework: 'php-public',
+    });
+  });
+
+  it('sin señal de framework y con un index.php propio en la raíz, sigue «personalizado»', async () => {
+    const c = await proyecto({
+      'index.php': '<?php require "app/inicio.php"; ejecutar();',
+      'public/index.php': '<?php',
+    });
     expect((await detectarProyecto(c, { pgvector: false })).tipo).toBe('personalizado');
   });
 

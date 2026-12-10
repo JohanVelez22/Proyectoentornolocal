@@ -643,14 +643,22 @@ async function tipoDe(
   }
   // Symfony y otros front controllers en public/ (Slim, Mezzio…): servir la raíz expondría
   // config/, .env y var/. Se sirve como `laravel` (raíz public/), sin los pasos de Artisan.
-  if (!(await hay('index.php')) && (await hay('public', 'index.php'))) {
+  // Un index.php en la raíz no cambia esto si hay señal de framework (Symfony, Laravel) o si es
+  // solo una redirección a public/: servir la raíz expondría config/, var/, vendor/ y el código.
+  if (await hay('public', 'index.php')) {
     const symfony = (await hay('bin', 'console')) || requiere(composer, 'symfony/framework-bundle');
-    return {
-      tipo: 'laravel',
-      urlBaseVar: null,
-      php: versionPhp(composer),
-      framework: symfony ? 'symfony' : 'php-public',
-    };
+    const framework = symfony || requiere(composer, 'laravel/framework');
+    const raiz = (await hay('index.php')) ? await leerTexto(join(carpeta, 'index.php')) : null;
+    const redirige =
+      raiz !== null && composer !== null && raiz.length <= 2048 && /public/i.test(raiz);
+    if (raiz === null || framework || redirige) {
+      return {
+        tipo: 'laravel',
+        urlBaseVar: null,
+        php: versionPhp(composer),
+        framework: symfony ? 'symfony' : 'php-public',
+      };
+    }
   }
   if (await pideFastapi(carpeta)) return { tipo: 'fastapi', urlBaseVar: null, php: null };
   const web = await frameworkConProceso(carpeta);

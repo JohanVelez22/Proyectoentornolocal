@@ -96,6 +96,18 @@ describe('Apache: plantillas (G5b)', () => {
     expect(web).toContain('<FilesMatch "(?i)\\.(php\\d?|phtml|phar|phps)$">');
   });
 
+  const LOGS = { acceso: 'C:/l/a.log', error: 'C:/l/e.log' };
+  it('estático con Apache: los ocultos (.env, .git) se niegan en Nginx delante y en Apache', () => {
+    const s = sitio({ tipo: 'estatico', servidorWeb: 'apache', php: null });
+    const apache = vhostApache(s, { puerto: 8581, upstreams: [] }).join('\n');
+    expect(apache).toContain('<LocationMatch "(?i)/\\.(?!well-known)">');
+    const nginx = generarVhost(s, { puertoNginx: 80, puertoApache: 8581, rutasLogs: LOGS });
+    expect(nginx).toContain('location ~* /\\.(?!well-known) { deny all; }');
+    // Y con Nginx solo, igual.
+    const solo = generarVhost({ ...s, servidorWeb: 'nginx' }, { puertoNginx: 80, rutasLogs: LOGS });
+    expect(solo).toContain('location ~* /\\.(?!well-known) { deny all; }');
+  });
+
   it('un proxy no se sirve con Apache aunque lo pida; una ruta con comillas se rechaza', () => {
     expect(usaApache(sitio({ tipo: 'node', servidorWeb: 'apache', php: null }))).toBe(false);
     expect(
