@@ -366,7 +366,14 @@ const claseMetodo = (m: string): string => `metodo-${m.toLowerCase()}`;
             {{ t.iniciar }}
           </NButton>
         </template>
-        <NButton v-else size="small" secondary :loading="ocupado('detener')" @click="detener">
+        <NButton
+          v-else
+          size="small"
+          type="error"
+          secondary
+          :loading="ocupado('detener')"
+          @click="detener"
+        >
           <template #icon
             ><NIcon><Stop /></NIcon
           ></template>

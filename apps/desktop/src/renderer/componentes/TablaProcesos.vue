@@ -145,6 +145,7 @@ function verRegistros(f: Fila): void {
                 <NButton
                   size="tiny"
                   quaternary
+                  type="error"
                   :aria-label="t.detener"
                   :loading="ocupado(`detener-${f.id}`)"
                   @click="detener(f)"
