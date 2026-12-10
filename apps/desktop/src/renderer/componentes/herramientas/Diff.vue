@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { NButton, NInput } from 'naive-ui';
-import { ref } from 'vue';
+import { NButton, NInput, NTooltip } from 'naive-ui';
+import { computed, ref } from 'vue';
 import { mensajeDeError } from '../../composables/useAccion';
 import { textos } from '../../i18n';
 import {
@@ -33,6 +33,8 @@ async function cargar(e: Event, lado: 'izq' | 'der'): Promise<void> {
   if (lado === 'izq') izquierda.value = texto;
   else derecha.value = texto;
 }
+
+const ambosVacios = computed(() => izquierda.value === '' && derecha.value === '');
 
 function comparar(): void {
   error.value = null;
@@ -75,6 +77,7 @@ function comparar(): void {
           v-model:value="izquierda"
           type="textarea"
           :input-props="{ 'aria-label': t.original }"
+          :placeholder="textos.qa022.diff.marcadorOriginal"
           class="herr-mono"
           :autosize="{ minRows: 8, maxRows: 14 }"
         />
@@ -83,13 +86,28 @@ function comparar(): void {
           v-model:value="derecha"
           type="textarea"
           :input-props="{ 'aria-label': t.modificado }"
+          :placeholder="textos.qa022.diff.marcadorModificado"
           class="herr-mono"
           :autosize="{ minRows: 8, maxRows: 14 }"
         />
       </div>
     </div>
     <div class="herr-fila">
-      <NButton type="primary" @click="comparar">{{ t.comparar }}</NButton>
+      <!-- Con los dos cuadros vacíos, apagado y con el motivo (QA 0.2.2, H-05). -->
+      <NTooltip :disabled="!ambosVacios">
+        <template #trigger>
+          <span class="envoltura-motivo">
+            <NButton
+              type="primary"
+              :disabled="ambosVacios"
+              data-testid="diff-comparar"
+              @click="comparar"
+              >{{ t.comparar }}</NButton
+            >
+          </span>
+        </template>
+        {{ t.vacio }}
+      </NTooltip>
       <span v-if="resultado" class="herr-tenue">
         {{
           resultado.agregadas + resultado.quitadas
@@ -126,6 +144,9 @@ function comparar(): void {
 </template>
 
 <style scoped>
+.envoltura-motivo {
+  display: inline-flex;
+}
 .cabeza {
   justify-content: space-between;
   margin-bottom: 4px;

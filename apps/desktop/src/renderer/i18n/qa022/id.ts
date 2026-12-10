@@ -128,4 +128,11 @@ export const qa022Id: TextosQa022 = {
     programa: 'Program',
     configuracion: 'Berkas konfigurasi',
   },
+  diff: {
+    marcadorOriginal: 'Tempel teks asli di sini…',
+    marcadorModificado: 'Tempel versi yang diubah di sini…',
+  },
+  clienteHttp: {
+    escribaUrl: 'Tulis URL untuk mengirim permintaan.',
+  },
 };

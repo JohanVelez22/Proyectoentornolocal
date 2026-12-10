@@ -130,4 +130,11 @@ export const qa022Nl: TextosQa022 = {
     programa: 'Programma',
     configuracion: 'Configuratiebestand',
   },
+  diff: {
+    marcadorOriginal: 'Plak hier de oorspronkelijke tekst…',
+    marcadorModificado: 'Plak hier de gewijzigde versie…',
+  },
+  clienteHttp: {
+    escribaUrl: 'Voer een URL in om het verzoek te versturen.',
+  },
 };

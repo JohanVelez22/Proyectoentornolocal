@@ -121,4 +121,11 @@ export const qa022Hi: TextosQa022 = {
     programa: 'प्रोग्राम',
     configuracion: 'कॉन्फ़िगरेशन फ़ाइल',
   },
+  diff: {
+    marcadorOriginal: 'मूल टेक्स्ट यहाँ चिपकाएँ…',
+    marcadorModificado: 'बदला हुआ संस्करण यहाँ चिपकाएँ…',
+  },
+  clienteHttp: {
+    escribaUrl: 'अनुरोध भेजने के लिए URL लिखें।',
+  },
 };

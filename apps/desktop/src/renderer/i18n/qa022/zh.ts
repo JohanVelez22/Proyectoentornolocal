@@ -118,4 +118,11 @@ export const qa022Zh: TextosQa022 = {
     programa: '程序',
     configuracion: '配置文件',
   },
+  diff: {
+    marcadorOriginal: '在此粘贴原始文本…',
+    marcadorModificado: '在此粘贴修改后的版本…',
+  },
+  clienteHttp: {
+    escribaUrl: '请输入 URL 以发送请求。',
+  },
 };

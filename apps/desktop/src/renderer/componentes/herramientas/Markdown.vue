@@ -66,6 +66,15 @@ function alPulsar(e: MouseEvent): void {
   line-height: 1.55;
   word-break: break-word;
 }
+/* Listas de tareas (GFM): la casilla hace de viñeta (H-23). */
+.vista :deep(li.tarea) {
+  list-style: none;
+  margin-left: calc(-1 * var(--wc-esp-4));
+}
+.vista :deep(.casilla-tarea) {
+  margin: 0 var(--wc-esp-1) 0 0;
+  vertical-align: middle;
+}
 .vista :deep(pre),
 .vista :deep(code) {
   font-family: var(--fuente-mono);

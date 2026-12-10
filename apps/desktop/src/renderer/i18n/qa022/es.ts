@@ -131,6 +131,13 @@ export const qa022Es = {
     programa: 'Programa',
     configuracion: 'Archivo de configuración',
   },
+  diff: {
+    marcadorOriginal: 'Pegue aquí el texto original…',
+    marcadorModificado: 'Pegue aquí la versión modificada…',
+  },
+  clienteHttp: {
+    escribaUrl: 'Escriba una URL para enviar la petición.',
+  },
 };
 
 export type TextosQa022 = typeof qa022Es;

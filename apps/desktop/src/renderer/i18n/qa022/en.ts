@@ -127,4 +127,11 @@ export const qa022En: TextosQa022 = {
     programa: 'Program',
     configuracion: 'Configuration file',
   },
+  diff: {
+    marcadorOriginal: 'Paste the original text here…',
+    marcadorModificado: 'Paste the modified version here…',
+  },
+  clienteHttp: {
+    escribaUrl: 'Enter a URL to send the request.',
+  },
 };

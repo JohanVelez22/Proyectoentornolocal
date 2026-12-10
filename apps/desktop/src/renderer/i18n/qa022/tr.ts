@@ -130,4 +130,11 @@ export const qa022Tr: TextosQa022 = {
     programa: 'Program',
     configuracion: 'Yapılandırma dosyası',
   },
+  diff: {
+    marcadorOriginal: 'Özgün metni buraya yapıştırın…',
+    marcadorModificado: 'Değiştirilmiş sürümü buraya yapıştırın…',
+  },
+  clienteHttp: {
+    escribaUrl: 'İsteği göndermek için bir URL yazın.',
+  },
 };

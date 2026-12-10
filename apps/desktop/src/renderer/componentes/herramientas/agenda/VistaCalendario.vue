@@ -217,14 +217,26 @@ const VISTAS: Vista[] = ['mes', 'semana', 'dia'];
 .titulo::first-letter {
   text-transform: uppercase;
 }
+/*
+ * Rejilla del mes con bordes de 1 px iguales (QA 0.2.2, H-19): con «gap: 1px» sobre un fondo de
+ * borde, el ancho del cajón (no múltiplo de 7) dejaba líneas dobles o borrosas. Ahora cada celda
+ * pinta su borde derecho e inferior; la última columna no lleva derecho y la última fila cierra
+ * por abajo.
+ */
 .mes {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 1px;
   border: 1px solid var(--wc-borde);
+  border-bottom: 0;
   border-radius: var(--wc-radio-md);
-  background: var(--wc-borde);
   overflow: hidden;
+}
+.mes > * {
+  border-right: 1px solid var(--wc-borde);
+  border-bottom: 1px solid var(--wc-borde);
+}
+.mes > :nth-child(7n) {
+  border-right: 0;
 }
 .cab {
   padding: var(--wc-esp-2);

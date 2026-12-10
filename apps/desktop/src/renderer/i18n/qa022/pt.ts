@@ -128,4 +128,11 @@ export const qa022Pt: TextosQa022 = {
     programa: 'Programa',
     configuracion: 'Arquivo de configuração',
   },
+  diff: {
+    marcadorOriginal: 'Cole aqui o texto original…',
+    marcadorModificado: 'Cole aqui a versão modificada…',
+  },
+  clienteHttp: {
+    escribaUrl: 'Digite uma URL para enviar a requisição.',
+  },
 };

@@ -128,4 +128,11 @@ export const qa022Uk: TextosQa022 = {
     programa: 'Програма',
     configuracion: 'Файл конфігурації',
   },
+  diff: {
+    marcadorOriginal: 'Вставте сюди початковий текст…',
+    marcadorModificado: 'Вставте сюди змінену версію…',
+  },
+  clienteHttp: {
+    escribaUrl: 'Введіть URL, щоб надіслати запит.',
+  },
 };

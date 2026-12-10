@@ -122,4 +122,11 @@ export const qa022Ko: TextosQa022 = {
     programa: '프로그램',
     configuracion: '설정 파일',
   },
+  diff: {
+    marcadorOriginal: '여기에 원본 텍스트를 붙여 넣으세요…',
+    marcadorModificado: '여기에 수정된 버전을 붙여 넣으세요…',
+  },
+  clienteHttp: {
+    escribaUrl: '요청을 보내려면 URL을 입력하세요.',
+  },
 };

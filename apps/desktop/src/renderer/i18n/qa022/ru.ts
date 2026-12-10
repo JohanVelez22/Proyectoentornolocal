@@ -130,4 +130,11 @@ export const qa022Ru: TextosQa022 = {
     programa: 'Программа',
     configuracion: 'Файл конфигурации',
   },
+  diff: {
+    marcadorOriginal: 'Вставьте сюда исходный текст…',
+    marcadorModificado: 'Вставьте сюда изменённую версию…',
+  },
+  clienteHttp: {
+    escribaUrl: 'Введите URL, чтобы отправить запрос.',
+  },
 };

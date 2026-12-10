@@ -132,4 +132,11 @@ export const qa022Fr: TextosQa022 = {
     programa: 'Programme',
     configuracion: 'Fichier de configuration',
   },
+  diff: {
+    marcadorOriginal: 'Collez ici le texte d’origine…',
+    marcadorModificado: 'Collez ici la version modifiée…',
+  },
+  clienteHttp: {
+    escribaUrl: 'Saisissez une URL pour envoyer la requête.',
+  },
 };

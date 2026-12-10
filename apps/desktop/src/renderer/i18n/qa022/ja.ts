@@ -128,4 +128,11 @@ export const qa022Ja: TextosQa022 = {
     programa: 'プログラム',
     configuracion: '設定ファイル',
   },
+  diff: {
+    marcadorOriginal: '元のテキストをここに貼り付け…',
+    marcadorModificado: '変更後のテキストをここに貼り付け…',
+  },
+  clienteHttp: {
+    escribaUrl: 'リクエストを送るには URL を入力してください。',
+  },
 };
