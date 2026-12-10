@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useSoltarEnCajon } from '../../composables/useSoltarEnCajon';
 import {
   ATAJO_TEXTO_POR_DEFECTO,
   CONFIANZA_DUDOSA,
@@ -195,10 +196,17 @@ async function alSoltar(e: DragEvent): Promise<void> {
   e.preventDefault();
   sobre.value = false;
   const archivo = e.dataTransfer?.files?.[0];
-  if (!archivo) return;
+  if (archivo) await usarArchivo(archivo);
+}
+
+async function usarArchivo(archivo: File): Promise<void> {
   const info = await ejecutar('abrir', () => api().infoArchivo.elegir(archivo));
   if (info && info.tipo === 'archivo') await abrirRuta(info.ruta);
 }
+// Todo el cajón recibe lo soltado, no solo la zona (H-11).
+useSoltarEnCajon((archivos) => {
+  if (archivos[0]) void usarArchivo(archivos[0]);
+});
 
 const TIPOS_PEGADO: Record<string, string> = {
   'image/png': 'png',

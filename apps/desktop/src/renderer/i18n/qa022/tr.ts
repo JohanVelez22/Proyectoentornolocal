@@ -1,0 +1,10 @@
+import type { TextosQa022 } from './es';
+
+/** Ronda de QA 0.2.2 (tr). Misma forma que `es.ts`. */
+export const qa022Tr: TextosQa022 = {
+  soltar: {
+    enHerramienta: '“{nombre}” içinde kullanmak için bırakın',
+    noAdmite:
+      '“{nombre}” bırakılan dosyaları kabul etmez. Dosyayı seçmek için aracın düğmesini kullanın.',
+  },
+};

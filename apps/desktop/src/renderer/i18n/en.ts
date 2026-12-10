@@ -9,6 +9,7 @@ import { topologiaEn } from './topologia/en';
 import { q10En } from './q10/en';
 import { q8En } from './q8/en';
 import { q11En } from './q11/en';
+import { qa022En } from './qa022/en';
 import { q5bEn } from './q5b/en';
 import { telegramPantallaEn } from './telegramPantalla/en';
 import { githubEn } from './github/en';
@@ -12391,6 +12392,7 @@ export const en: Textos = {
   q10: q10En,
   q8: q8En,
   q11: q11En,
+  qa022: qa022En,
   telegramPantalla: telegramPantallaEn,
   github: githubEn.ui,
 };

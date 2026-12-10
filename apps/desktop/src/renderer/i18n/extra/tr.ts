@@ -9,6 +9,7 @@ import { topologiaTr } from '../topologia/tr';
 import { q10Tr } from '../q10/tr';
 import { q8Tr } from '../q8/tr';
 import { q11Tr } from '../q11/tr';
+import { qa022Tr } from '../qa022/tr';
 import { q5bTr } from '../q5b/tr';
 import { telegramPantallaTr } from '../telegramPantalla/tr';
 
@@ -6868,6 +6869,7 @@ export const trExtra: TextosParciales = {
   q10: q10Tr,
   q8: q8Tr,
   q11: q11Tr,
+  qa022: qa022Tr,
   telegramPantalla: telegramPantallaTr,
   github: githubTr.ui,
   primerosPasos: {

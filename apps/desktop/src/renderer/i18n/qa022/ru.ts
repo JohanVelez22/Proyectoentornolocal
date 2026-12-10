@@ -1,0 +1,9 @@
+import type { TextosQa022 } from './es';
+
+/** Ronda de QA 0.2.2 (ru). Misma forma que `es.ts`. */
+export const qa022Ru: TextosQa022 = {
+  soltar: {
+    enHerramienta: 'Отпустите, чтобы открыть в «{nombre}»',
+    noAdmite: '«{nombre}» не принимает перетаскиваемые файлы. Выберите файл кнопкой инструмента.',
+  },
+};

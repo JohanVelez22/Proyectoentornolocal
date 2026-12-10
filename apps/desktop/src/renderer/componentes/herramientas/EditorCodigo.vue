@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useSoltarEnCajon } from '../../composables/useSoltarEnCajon';
 import { foldAll, unfoldAll } from '@codemirror/language';
 import { gotoLine, openSearchPanel } from '@codemirror/search';
 import { Compartment, EditorState, type Extension } from '@codemirror/state';
@@ -790,6 +791,10 @@ async function alSoltar(ev: DragEvent): Promise<void> {
   // CodeMirror también lee archivos de texto soltados: aquí se abren como pestañas, no se pegan.
   ev.preventDefault();
   ev.stopPropagation();
+  await abrirSoltados(archivos);
+}
+
+async function abrirSoltados(archivos: File[]): Promise<void> {
   for (const f of archivos.slice(0, 12)) {
     try {
       const ruta = await api().editorCodigo.soltado(f);
@@ -799,6 +804,8 @@ async function alSoltar(ev: DragEvent): Promise<void> {
     }
   }
 }
+// Lo soltado en la cabecera o el margen del cajón también se abre aquí (H-11).
+useSoltarEnCajon((archivos) => void abrirSoltados(archivos));
 
 // Pedido de Buscar (D44) u otra pantalla: `abrirEnEditor(ruta)`.
 watch(

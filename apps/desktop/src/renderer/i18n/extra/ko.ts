@@ -9,6 +9,7 @@ import { topologiaKo } from '../topologia/ko';
 import { q10Ko } from '../q10/ko';
 import { q8Ko } from '../q8/ko';
 import { q11Ko } from '../q11/ko';
+import { qa022Ko } from '../qa022/ko';
 import { q5bKo } from '../q5b/ko';
 import { telegramPantallaKo } from '../telegramPantalla/ko';
 
@@ -6761,6 +6762,7 @@ export const koExtra: TextosParciales = {
   q10: q10Ko,
   q8: q8Ko,
   q11: q11Ko,
+  qa022: qa022Ko,
   telegramPantalla: telegramPantallaKo,
   github: githubKo.ui,
   primerosPasos: {

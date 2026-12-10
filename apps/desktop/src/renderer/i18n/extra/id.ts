@@ -9,6 +9,7 @@ import { topologiaId } from '../topologia/id';
 import { q10Id } from '../q10/id';
 import { q8Id } from '../q8/id';
 import { q11Id } from '../q11/id';
+import { qa022Id } from '../qa022/id';
 import { q5bId } from '../q5b/id';
 import { telegramPantallaId } from '../telegramPantalla/id';
 
@@ -6902,6 +6903,7 @@ export const idExtra: TextosParciales = {
   q10: q10Id,
   q8: q8Id,
   q11: q11Id,
+  qa022: qa022Id,
   telegramPantalla: telegramPantallaId,
   github: githubId.ui,
   primerosPasos: {

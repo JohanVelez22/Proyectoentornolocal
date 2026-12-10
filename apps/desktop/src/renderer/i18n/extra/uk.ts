@@ -9,6 +9,7 @@ import { topologiaUk } from '../topologia/uk';
 import { q10Uk } from '../q10/uk';
 import { q8Uk } from '../q8/uk';
 import { q11Uk } from '../q11/uk';
+import { qa022Uk } from '../qa022/uk';
 import { q5bUk } from '../q5b/uk';
 import { telegramPantallaUk } from '../telegramPantalla/uk';
 
@@ -6976,6 +6977,7 @@ export const ukExtra: TextosParciales = {
   q10: q10Uk,
   q8: q8Uk,
   q11: q11Uk,
+  qa022: qa022Uk,
   telegramPantalla: telegramPantallaUk,
   github: githubUk.ui,
   primerosPasos: {

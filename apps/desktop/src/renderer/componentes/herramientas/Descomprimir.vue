@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useSoltarEnCajon } from '../../composables/useSoltarEnCajon';
 import { nombreDeRuta } from '@pel/core';
 import { NAlert, NButton, NCheckbox, NInputNumber, NProgress } from 'naive-ui';
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
@@ -102,13 +103,20 @@ async function alSoltar(e: DragEvent): Promise<void> {
   e.preventDefault();
   sobre.value = false;
   const archivo = e.dataTransfer?.files?.[0];
-  if (!archivo) return;
+  if (archivo) await usarArchivo(archivo);
+}
+
+async function usarArchivo(archivo: File): Promise<void> {
   const info = await ejecutar('elegir', () => api().infoArchivo.elegir(archivo));
   if (info && info.tipo === 'archivo') {
     destino.value = null;
     await cargar(info.ruta);
   }
 }
+// Todo el cajón recibe lo soltado, no solo la zona (H-11).
+useSoltarEnCajon((archivos) => {
+  if (archivos[0]) void usarArchivo(archivos[0]);
+});
 
 async function extraer(): Promise<void> {
   const origen = ruta.value;

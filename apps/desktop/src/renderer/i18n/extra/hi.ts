@@ -9,6 +9,7 @@ import { topologiaHi } from '../topologia/hi';
 import { q10Hi } from '../q10/hi';
 import { q8Hi } from '../q8/hi';
 import { q11Hi } from '../q11/hi';
+import { qa022Hi } from '../qa022/hi';
 import { q5bHi } from '../q5b/hi';
 import { telegramPantallaHi } from '../telegramPantalla/hi';
 
@@ -6625,6 +6626,7 @@ export const hiExtra: TextosParciales = {
   q10: q10Hi,
   q8: q8Hi,
   q11: q11Hi,
+  qa022: qa022Hi,
   telegramPantalla: telegramPantallaHi,
   github: githubHi.ui,
   primerosPasos: {

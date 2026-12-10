@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useSoltarEnCajon } from '../../composables/useSoltarEnCajon';
 import {
   nombreDeRuta,
   type EstadoTranscripcion,
@@ -103,10 +104,17 @@ async function alSoltar(e: DragEvent): Promise<void> {
   e.preventDefault();
   sobre.value = false;
   const archivo = e.dataTransfer?.files?.[0];
-  if (!archivo) return;
+  if (archivo) await usarArchivo(archivo);
+}
+
+async function usarArchivo(archivo: File): Promise<void> {
   const info = await ejecutar('abrir', () => api().infoArchivo.elegir(archivo));
   if (info && info.tipo === 'archivo') elegirFuenteArchivo(info.ruta);
 }
+// Todo el cajón recibe lo soltado, no solo la zona (H-11).
+useSoltarEnCajon((archivos) => {
+  if (archivos[0]) void usarArchivo(archivos[0]);
+});
 
 /* ───── Micrófono: un clic para empezar y otro (o Esc) para detener ───── */
 const grabando = ref(false);

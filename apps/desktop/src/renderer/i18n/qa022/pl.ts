@@ -1,0 +1,9 @@
+import type { TextosQa022 } from './es';
+
+/** Ronda de QA 0.2.2 (pl). Misma forma que `es.ts`. */
+export const qa022Pl: TextosQa022 = {
+  soltar: {
+    enHerramienta: 'Upuść, aby użyć w „{nombre}”',
+    noAdmite: '„{nombre}” nie przyjmuje upuszczonych plików. Wybierz plik przyciskiem narzędzia.',
+  },
+};

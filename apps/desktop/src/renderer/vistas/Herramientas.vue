@@ -40,7 +40,7 @@ import {
   Wifi,
 } from '@vicons/ionicons5';
 import { NDrawer, NDrawerContent, NEmpty, NIcon, NInput, NTab, NTabs, useDialog } from 'naive-ui';
-import { computed, defineAsyncComponent, ref, watch, type Component } from 'vue';
+import { computed, defineAsyncComponent, onBeforeUnmount, ref, watch, type Component } from 'vue';
 import { onBeforeRouteLeave, useRouter } from 'vue-router';
 import { origenNavegacion, volverAlOrigen } from '../composables/origenNavegacion';
 import IlustracionVacia from '../componentes/IlustracionVacia.vue';
@@ -56,6 +56,7 @@ import {
   resolverHerramienta,
 } from '../utilidades/herramientasSecciones';
 import EnlaceManual from '../componentes/EnlaceManual.vue';
+import { cajonHerramienta } from '../utilidades/soltarEnHerramienta';
 
 const t = textos.herramientas;
 type Clave = keyof typeof t.lista;
@@ -363,6 +364,26 @@ function volverAOrigen(): void {
 }
 
 onBeforeRouteLeave(() => confirmarSalida());
+
+// Con el cajón abierto, soltar un archivo no sale de la herramienta (H-11, `soltarEnHerramienta`).
+watch(
+  [abierta, herramienta],
+  () => {
+    cajonHerramienta.abierto = abierta.value !== null;
+    // Con pestañas, el nombre de la pestaña visible (p. ej. «Descomprimir» dentro de «ZIP y PDF»).
+    const pestana =
+      herramienta.value && pestanas.value.length
+        ? t.pestanas[herramienta.value as keyof typeof t.pestanas]
+        : undefined;
+    cajonHerramienta.nombre = abierta.value ? (pestana ?? textoDe(abierta.value).nombre) : '';
+  },
+  { immediate: true },
+);
+onBeforeUnmount(() => {
+  cajonHerramienta.abierto = false;
+  cajonHerramienta.nombre = '';
+  cajonHerramienta.receptor = null;
+});
 </script>
 
 <template>
