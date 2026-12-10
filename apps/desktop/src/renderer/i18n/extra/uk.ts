@@ -6515,7 +6515,7 @@ export const ukExtra: TextosParciales = {
       descargarNaturales: 'Завантажити природні голоси',
       naturalesAyuda:
         'Природні голоси створюються на цьому комп’ютері й звучать набагато краще за системні. Якщо жоден не встановлено, використовується системний голос.',
-      vozAutomatica: 'Автоматично (для мови застосунку)',
+      vozAutomatica: 'Автоматично (мова застосунку)',
       probar: 'Перевірити голос',
       muestra: 'Вітаю, я Zen-Pas. Так звучатимуть відповіді.',
       sinVoces:
@@ -6523,6 +6523,10 @@ export const ukExtra: TextosParciales = {
       sinSintesis: 'На цьому комп’ютері немає синтезу мовлення.',
       comoTranscribe: 'Як розпізнається мовлення',
       agregarProveedor: 'Додати провайдера',
+      guardarSinProveedor: 'Додайте провайдера, щоб зберегти налаштування.',
+      guardarSinModelo: 'Введіть назву моделі, щоб зберегти налаштування.',
+      guardarSinAviso:
+        'Позначте, що ви розумієте: аудіо залишає ваш комп’ютер, — інакше зберегти не можна.',
       agregarAyudaDictado:
         'OpenAI і Groq розпізнають мовлення за допомогою Whisper: у «Додати провайдера» виберіть OpenAI або «Сумісний» із шаблоном Groq.',
       sinAudioEtiqueta: 'не розпізнає аудіо',

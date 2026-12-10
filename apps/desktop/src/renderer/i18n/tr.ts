@@ -2651,7 +2651,7 @@ export const tr: TextosParciales = {
         'Henüz sağlayıcı eklemediniz. OpenAI, Anthropic, Gemini, Hermes (Nous) veya OpenAI uyumlu bir sağlayıcı ekleyin.',
       errorLista: 'Sağlayıcı listesi okunamadı',
     },
-    local: { titulo: 'Yerel yapay zekâ (Ollama)' },
+    local: { titulo: 'Yerel yapay zekâ' },
     tipos: {
       ollama: 'Ollama',
       hermes: 'Hermes (Nous Research)',

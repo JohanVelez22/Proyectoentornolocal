@@ -2743,7 +2743,7 @@ export const pl: TextosParciales = {
         'Nie dodano jeszcze żadnego dostawcy. Proszę dodać OpenAI, Anthropic, Gemini, Hermes (Nous) lub dostawcę zgodnego z OpenAI.',
       errorLista: 'Nie udało się odczytać listy dostawców',
     },
-    local: { titulo: 'Lokalne AI (Ollama)' },
+    local: { titulo: 'Lokalne AI' },
     tipos: {
       ollama: 'Ollama',
       hermes: 'Hermes (Nous Research)',

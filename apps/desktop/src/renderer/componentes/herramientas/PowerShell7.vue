@@ -102,7 +102,7 @@ async function confirmar(): Promise<void> {
 
     <section
       v-if="estado && confirmando"
-      class="panel wc-articulo"
+      class="panel wc-articulo wc-articulo--en-tarjeta"
       data-testid="pwsh7-confirmar-panel"
     >
       <template v-if="estado.via === 'winget' && estado.comando">

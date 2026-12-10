@@ -292,7 +292,6 @@ async function actualizarCatalogo(): Promise<void> {
           v-model:value="texto"
           :input-props="{ id: 'explorador-texto', spellcheck: false, autocomplete: 'off' }"
           :placeholder="esOllama ? t.placeholderOllama : t.placeholderLmStudio"
-          class="mono"
           clearable
           data-testid="explorador-texto"
         />
@@ -302,7 +301,6 @@ async function actualizarCatalogo(): Promise<void> {
         <NInput
           v-model:value="autores"
           :input-props="{ id: 'explorador-autores', spellcheck: false, autocomplete: 'off' }"
-          class="mono"
           data-testid="explorador-autores"
         />
       </div>
@@ -417,9 +415,6 @@ async function actualizarCatalogo(): Promise<void> {
 }
 .tenue {
   color: var(--wc-texto-secundario);
-}
-.mono {
-  font-family: var(--fuente-mono);
 }
 h3 {
   margin: 0;

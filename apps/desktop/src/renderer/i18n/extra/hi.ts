@@ -6192,7 +6192,7 @@ export const hiExtra: TextosParciales = {
       descargarNaturales: 'प्राकृतिक आवाज़ें डाउनलोड करें',
       naturalesAyuda:
         'प्राकृतिक आवाज़ें इसी कंप्यूटर पर बनती हैं और सिस्टम की आवाज़ों से कहीं बेहतर लगती हैं। कोई इंस्टॉल न हो तो सिस्टम की आवाज़ इस्तेमाल होती है।',
-      vozAutomatica: 'स्वचालित (ऐप की भाषा की आवाज़)',
+      vozAutomatica: 'स्वचालित (ऐप की भाषा)',
       probar: 'आवाज़ सुनें',
       muestra: 'नमस्ते, मैं Zen-Pas हूँ। उत्तर ऐसे सुनाई देंगे।',
       sinVoces:
@@ -6200,6 +6200,9 @@ export const hiExtra: TextosParciales = {
       sinSintesis: 'यह कंप्यूटर वाक् संश्लेषण नहीं देता।',
       comoTranscribe: 'लिप्यंतरण कैसे होता है',
       agregarProveedor: 'प्रदाता जोड़ें',
+      guardarSinProveedor: 'सहेजने के लिए एक प्रदाता जोड़ें।',
+      guardarSinModelo: 'सहेजने के लिए मॉडल का नाम लिखें।',
+      guardarSinAviso: 'सहेजने के लिए चिह्नित करें कि आप समझते हैं कि ऑडियो आपके कंप्यूटर से बाहर जाता है।',
       agregarAyudaDictado:
         'OpenAI और Groq, Whisper से लिप्यंतरण करते हैं: “प्रदाता जोड़ें” में OpenAI चुनें, या Groq टेम्पलेट के साथ “संगत” चुनें।',
       sinAudioEtiqueta: 'ऑडियो का लिप्यंतरण नहीं करता',

@@ -49,7 +49,7 @@ import {
   pasoDeTecla,
   type PasoHistorial,
 } from '../utilidades/historial';
-import { destinoServicio, destinoVersion, rutaConFoco } from '../utilidades/foco';
+import { debeVolverArriba, destinoServicio, destinoVersion, rutaConFoco } from '../utilidades/foco';
 import { recordarOrigen } from '../composables/origenNavegacion';
 import BarraVolver from './BarraVolver.vue';
 import { solicitudes } from '../composables/solicitudes';
@@ -278,7 +278,26 @@ const bajaRuta = router.afterEach((to, from) => {
   actualizarHistorial();
   recordarOrigen(from, to);
   if (to.path !== from.path) dialog.destroyAll();
+  if (debeVolverArriba(to, from)) {
+    // Con otra pantalla se espera a que salga la vista vieja (ver `alSalirVista`); con la misma
+    // vista (otra pestaña con ruta propia) no hay salida: se sube ya.
+    if (to.name === from.name) volverArriba();
+    else subirAlSalir = true;
+  }
 });
+
+const contenido = ref<{ scrollTo: (opciones: ScrollToOptions) => void } | null>(null);
+let subirAlSalir = false;
+/** El área con scroll de las pantallas vuelve arriba (no es la página: es un contenedor propio). */
+function volverArriba(): void {
+  contenido.value?.scrollTo({ top: 0, left: 0 });
+}
+/** La vista vieja ya salió: la nueva empieza arriba (y su foco, si lo pide, desplaza después). */
+function alSalirVista(): void {
+  if (!subirAlSalir) return;
+  subirAlSalir = false;
+  volverArriba();
+}
 
 /** Lleva a la pantalla de la acción de un aviso (si su ruta existe en la aplicación). */
 function abrirAviso(a: Aviso): void {
@@ -555,10 +574,16 @@ onBeforeUnmount(() => {
           </div>
         </div>
       </NLayoutHeader>
-      <NLayoutContent class="contenido" :native-scrollbar="false" content-class="contenido-interno">
+      <NLayoutContent
+        ref="contenido"
+        class="contenido"
+        :native-scrollbar="false"
+        content-class="contenido-interno"
+        data-contenido-principal
+      >
         <BarraVolver />
         <RouterView v-slot="{ Component: vista }">
-          <Transition name="vista" mode="out-in">
+          <Transition name="vista" mode="out-in" @after-leave="alSalirVista">
             <!-- Al cambiar de idioma la vista se vuelve a montar: ningún texto queda copiado viejo. -->
             <component :is="vista" :key="`${route.name?.toString()}-${idioma}`" />
           </Transition>

@@ -1,5 +1,13 @@
 <script setup lang="ts">
-import { Close, Copy, Open, Refresh, SwapHorizontal } from '@vicons/ionicons5';
+import {
+  BookOutline,
+  Close,
+  Copy,
+  Open,
+  Refresh,
+  ShareSocialOutline,
+  SwapHorizontal,
+} from '@vicons/ionicons5';
 import { NButton, NDataTable, NIcon, NTag, NTooltip, type DataTableColumns } from 'naive-ui';
 import {
   computed,
@@ -251,16 +259,34 @@ const columnas: DataTableColumns<Fila> = [
     <p class="wc-descripcion-vista">{{ t.descripcion }} <EnlaceManual /></p>
 
     <p class="compartir-enlace">
-      <NButton text type="primary" data-testid="tuneles-compartir" @click="irACompartir">{{
-        t.compartir.enlace
-      }}</NButton>
+      <NButton
+        size="small"
+        secondary
+        type="primary"
+        data-testid="tuneles-compartir"
+        @click="irACompartir"
+      >
+        <template #icon
+          ><NIcon><ShareSocialOutline /></NIcon
+        ></template>
+        {{ t.compartir.enlace }}
+      </NButton>
       <span class="compartir-ayuda">{{ t.compartir.ayuda }}</span>
     </p>
 
     <p class="compartir-enlace">
-      <NButton text type="primary" data-testid="tuneles-manuales" @click="irAManuales">{{
-        t.manuales
-      }}</NButton>
+      <NButton
+        size="small"
+        secondary
+        type="primary"
+        data-testid="tuneles-manuales"
+        @click="irAManuales"
+      >
+        <template #icon
+          ><NIcon><BookOutline /></NIcon
+        ></template>
+        {{ t.manuales }}
+      </NButton>
       <span class="compartir-ayuda">{{ t.manualesAyuda }}</span>
     </p>
 
@@ -321,7 +347,7 @@ const columnas: DataTableColumns<Fila> = [
 .compartir-enlace {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
+  align-items: center;
   gap: var(--wc-esp-1) var(--wc-esp-3);
   margin: 0 0 var(--wc-esp-2);
 }

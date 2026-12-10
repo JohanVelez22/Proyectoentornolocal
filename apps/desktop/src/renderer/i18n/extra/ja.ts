@@ -6482,7 +6482,7 @@ export const jaExtra: TextosParciales = {
       descargarNaturales: '自然な音声をダウンロード',
       naturalesAyuda:
         '自然な音声はこのパソコン上で生成され、システムの音声よりずっと自然に聞こえます。何も入っていない場合はシステムの音声を使います。',
-      vozAutomatica: '自動（アプリの言語の声）',
+      vozAutomatica: '自動（アプリの言語）',
       probar: '声を試す',
       muestra: 'こんにちは、Zen-Pas です。回答はこのように読み上げられます。',
       sinVoces:
@@ -6490,6 +6490,10 @@ export const jaExtra: TextosParciales = {
       sinSintesis: 'このパソコンでは音声合成を使えません。',
       comoTranscribe: '文字起こしの方法',
       agregarProveedor: 'プロバイダーを追加',
+      guardarSinProveedor: '保存するにはプロバイダーを追加してください。',
+      guardarSinModelo: '保存するにはモデル名を入力してください。',
+      guardarSinAviso:
+        '保存するには、音声がこのコンピューターの外へ送られることを理解した旨にチェックしてください。',
       agregarAyudaDictado:
         'OpenAI と Groq は Whisper で文字起こしします。「プロバイダーを追加」で OpenAI を選ぶか、「互換」で Groq のテンプレートを選んでください。',
       sinAudioEtiqueta: '音声の文字起こし不可',

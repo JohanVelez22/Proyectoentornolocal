@@ -6563,7 +6563,7 @@ export const plExtra: TextosParciales = {
       descargarNaturales: 'Pobierz głosy naturalne',
       naturalesAyuda:
         'Głosy naturalne są generowane na tym komputerze i brzmią znacznie lepiej niż systemowe. Jeśli żaden nie jest zainstalowany, używany jest głos systemowy.',
-      vozAutomatica: 'Automatyczny (dla języka aplikacji)',
+      vozAutomatica: 'Automatyczny (język aplikacji)',
       probar: 'Wypróbuj głos',
       muestra: 'Cześć, jestem Zen-Pas. Tak będą brzmieć odpowiedzi.',
       sinVoces:
@@ -6571,6 +6571,9 @@ export const plExtra: TextosParciales = {
       sinSintesis: 'Ten komputer nie oferuje syntezy mowy.',
       comoTranscribe: 'Sposób transkrypcji',
       agregarProveedor: 'Dodaj dostawcę',
+      guardarSinProveedor: 'Dodaj dostawcę, aby móc zapisać.',
+      guardarSinModelo: 'Wpisz nazwę modelu, aby móc zapisać.',
+      guardarSinAviso: 'Zaznacz, że rozumiesz, iż dźwięk opuszcza Twój komputer, aby móc zapisać.',
       agregarAyudaDictado:
         'OpenAI i Groq transkrybują za pomocą Whisper: w „Dodaj dostawcę” wybierz OpenAI albo „Zgodny” z szablonem Groq.',
       sinAudioEtiqueta: 'nie transkrybuje dźwięku',

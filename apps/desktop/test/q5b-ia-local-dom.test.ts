@@ -9,7 +9,7 @@ import Ia from '../src/renderer/vistas/Ia.vue';
 import { diccionarios } from '../src/renderer/i18n';
 import { PANTALLAS } from '../src/renderer/rutas';
 import { useServicios } from '../src/renderer/stores/servicios';
-import { CLAVE_MOTOR_LOCAL } from '../src/renderer/utilidades/iaLocal';
+import { CLAVE_MOTOR_LOCAL, espacioDeModelos } from '../src/renderer/utilidades/iaLocal';
 import type { EstadoLmStudioLocal, EstadoServicio } from '../src/shared/api';
 
 /**
@@ -66,6 +66,8 @@ async function montar(opciones: {
   ruta?: string;
   ollama?: EstadoServicio | null;
   instaladosOllama?: string[];
+  modelosOllama?: { nombre: string; tamanoBytes: number; modificado: string }[];
+  espacioUsado?: number | null;
   lm: EstadoLmStudioLocal;
 }): Promise<{ el: HTMLElement; router: Router }> {
   const sinNada = vi.fn(async () => undefined);
@@ -81,8 +83,9 @@ async function montar(opciones: {
     // Apagado, Ollama no responde: ni el propio ni uno externo.
     modelos: vi.fn(async () => {
       if (opciones.ollama?.estado !== 'encendido') throw new Error('sin conexión');
-      return [];
+      return opciones.modelosOllama ?? [];
     }),
+    espacioUsado: vi.fn(async () => opciones.espacioUsado ?? null),
     sugeridos: vi.fn(async () => []),
     espacioModelos: vi.fn(async () => null),
     bloqueEnv: vi.fn(async () => ''),
@@ -222,5 +225,30 @@ describe('IA › Local en dos subpestañas', () => {
     });
     expect(marcado(el)).toBe('ollama');
     expect(el.querySelector('[data-testid="ia-lmstudio"]')).toBeNull();
+  });
+});
+
+describe('IA › Local: título neutral y espacio usado', () => {
+  const GB = 1024 ** 3;
+  it('el título no nombra a Ollama (también se ve con LM Studio)', async () => {
+    const { el } = await montar({ ollama: ollama('encendido'), lm: lm() });
+    const h2 = el.querySelector('h2.titulo-local')!;
+    expect(h2.textContent).toBe(diccionarios.es.ia.local.titulo);
+    expect(h2.textContent).not.toContain('Ollama');
+  });
+
+  it('espacioDeModelos: carpeta de datos, o la suma de la lista si el Ollama es externo (0 B)', () => {
+    const lista = [{ tamanoBytes: 3.1 * GB }, { tamanoBytes: 4.4 * GB }];
+    expect(espacioDeModelos(5 * GB, lista)).toBe(5 * GB);
+    expect(espacioDeModelos(0, lista)).toBeCloseTo(7.5 * GB, -3);
+    expect(espacioDeModelos(null, lista)).toBeCloseTo(7.5 * GB, -3);
+    expect(espacioDeModelos(0, [])).toBe(0);
+    expect(espacioDeModelos(0, null)).toBeNull();
+    expect(espacioDeModelos(null, null)).toBeNull();
+  });
+
+  it('sin dato (ni carpeta ni lista) la línea no se muestra', async () => {
+    const { el } = await montar({ ollama: ollama('encendido'), lm: lm(), espacioUsado: null });
+    expect(el.querySelector('[data-testid="ia-espacio-usado"]')).toBeNull();
   });
 });

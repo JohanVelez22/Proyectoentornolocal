@@ -6451,7 +6451,7 @@ export const idExtra: TextosParciales = {
       descargarNaturales: 'Unduh suara alami',
       naturalesAyuda:
         'Suara alami dibuat di komputer ini dan terdengar jauh lebih baik daripada suara sistem. Jika belum ada yang terpasang, suara sistem dipakai.',
-      vozAutomatica: 'Otomatis (sesuai bahasa aplikasi)',
+      vozAutomatica: 'Otomatis (bahasa aplikasi)',
       probar: 'Coba suara',
       muestra: 'Halo, saya Zen-Pas. Beginilah jawaban akan terdengar.',
       sinVoces:
@@ -6459,6 +6459,10 @@ export const idExtra: TextosParciales = {
       sinSintesis: 'Komputer ini tidak menyediakan sintesis suara.',
       comoTranscribe: 'Cara transkripsi',
       agregarProveedor: 'Tambah penyedia',
+      guardarSinProveedor: 'Tambahkan penyedia agar dapat menyimpan.',
+      guardarSinModelo: 'Tulis nama model agar dapat menyimpan.',
+      guardarSinAviso:
+        'Centang bahwa Anda memahami audio keluar dari komputer Anda agar dapat menyimpan.',
       agregarAyudaDictado:
         'OpenAI dan Groq mentranskripsi dengan Whisper: di “Tambah penyedia” pilih OpenAI, atau “Kompatibel” dengan templat Groq.',
       sinAudioEtiqueta: 'tidak mentranskripsi audio',

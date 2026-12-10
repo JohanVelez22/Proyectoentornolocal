@@ -2593,7 +2593,7 @@ export const hi: TextosParciales = {
         'आपने अभी तक कोई प्रदाता नहीं जोड़ा है। OpenAI, Anthropic, Gemini, Hermes (Nous) या कोई OpenAI-संगत प्रदाता जोड़ें।',
       errorLista: 'प्रदाताओं की सूची पढ़ी नहीं जा सकी',
     },
-    local: { titulo: 'लोकल AI (Ollama)' },
+    local: { titulo: 'लोकल AI' },
     tipos: {
       ollama: 'Ollama',
       hermes: 'Hermes (Nous Research)',

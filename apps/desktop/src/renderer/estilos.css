@@ -296,6 +296,15 @@ p.wc-descripcion-vista:not(.wc-cabecera-vista *) {
   flex: 0 0 auto;
   max-width: 100%;
 }
+/*
+ * Ayuda o error bajo un campo de formulario (NFormItem `feedback`): una separación única con el
+ * campo, en todos los diálogos. Naive la deja a 4 px y el texto parece pegado al cuadro.
+ */
+.n-form-item .n-form-item-feedback-wrapper .n-form-item-feedback {
+  padding-top: var(--wc-esp-2);
+  font-size: var(--wc-texto-sm);
+  line-height: var(--wc-interlineado);
+}
 /* Texto de ayuda bajo un campo o una opción. */
 .wc-ayuda {
   display: block;
@@ -662,10 +671,24 @@ html.cambiando-tema *::after {
   max-inline-size: 72ch;
   font-size: var(--wc-texto-md);
   line-height: 1.6;
-  overflow-wrap: anywhere;
+  /* Solo parte una palabra si no cabe sola en la línea; «anywhere» la partía también en las tablas. */
+  overflow-wrap: break-word;
   --callout-info: var(--acento);
   --callout-aviso: var(--wc-etiqueta-aviso);
   --callout-peligro: var(--wc-etiqueta-error);
+}
+/*
+ * Artículo dentro de una tarjeta (`wc-articulo wc-articulo--en-tarjeta`): la letra fluida y la
+ * medida de 72 caracteres son para las pantallas de lectura. Dentro de una tarjeta el texto usa el
+ * tamaño de la tarjeta (los mismos tokens de la raíz) y el ancho que ella le da; el interlineado y
+ * la jerarquía del artículo se conservan.
+ */
+.wc-articulo.wc-articulo--en-tarjeta {
+  --wc-texto-xs: 12px;
+  --wc-texto-sm: 13px;
+  --wc-texto-md: 14px;
+  --wc-texto-lg: 16px;
+  max-inline-size: none;
 }
 .wc-articulo > :first-child {
   margin-top: 0;
@@ -746,6 +769,14 @@ html.cambiando-tema *::after {
   padding: var(--wc-esp-1) var(--wc-esp-2);
   border: 1px solid var(--wc-borde);
   text-align: start;
+  /* Las palabras no se parten dentro de una celda: si no caben, la tabla se desplaza de lado. */
+  overflow-wrap: normal;
+  word-break: normal;
+}
+/* La primera columna (número y título) no se parte en palabras sueltas. */
+.wc-articulo th:first-child,
+.wc-articulo td:first-child {
+  min-inline-size: 14ch;
 }
 
 /* Bloques por tipo: Qué es / Pasos / Avisos / Para saber más, con un fondo sutil del tema. */

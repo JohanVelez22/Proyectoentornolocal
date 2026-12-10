@@ -3847,7 +3847,7 @@ export const es = {
         'Todavía no agregó ningún proveedor. Agregue OpenAI, Anthropic, Gemini, Hermes (Nous) o un compatible con OpenAI.',
       errorLista: 'No se pudo leer la lista de proveedores',
     },
-    local: { titulo: 'IA local (Ollama)' },
+    local: { titulo: 'IA local' },
     pestanas: {
       etiqueta: 'Secciones de IA',
       agentes: 'Agentes',
@@ -12043,7 +12043,7 @@ export const es = {
       coste:
         'Si el proveedor cobra la transcripción, cada dictado aparece en IA › Uso como «sin precio»: la tabla de la app no tiene precios por minuto de audio.',
       idioma: 'Idioma del dictado',
-      idiomaApp: 'El de la app ({idioma})',
+      idiomaApp: 'Idioma de la app ({idioma})',
       idiomaAuto: 'Detectarlo',
       listo: 'Listo para dictar con {quien}.',
       guardar: 'Guardar',
@@ -12061,7 +12061,7 @@ export const es = {
       descargarNaturales: 'Descargar voces naturales',
       naturalesAyuda:
         'Las voces naturales se generan en este equipo y suenan mucho mejor que las del sistema. Si no hay ninguna instalada, se usa la del sistema.',
-      vozAutomatica: 'Automática (la del idioma de la app)',
+      vozAutomatica: 'Automática (idioma de la app)',
       probar: 'Probar la voz',
       muestra: 'Hola, soy Zen-Pas. Así sonarán las respuestas.',
       sinVoces:
@@ -12069,6 +12069,9 @@ export const es = {
       sinSintesis: 'Este equipo no ofrece síntesis de voz.',
       comoTranscribe: 'Cómo se transcribe',
       agregarProveedor: 'Agregar proveedor',
+      guardarSinProveedor: 'Agregue un proveedor para poder guardar.',
+      guardarSinModelo: 'Escriba el nombre del modelo para poder guardar.',
+      guardarSinAviso: 'Marque que entiende que el audio sale de su equipo para poder guardar.',
       agregarAyudaDictado:
         'OpenAI y Groq transcriben con Whisper: en «Agregar proveedor» elija OpenAI, o «Compatible» con la plantilla de Groq.',
       sinAudioEtiqueta: 'no transcribe audio',

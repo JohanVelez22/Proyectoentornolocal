@@ -260,6 +260,16 @@ onMounted(() => {
 </template>
 
 <style scoped>
+/* El texto sigue a unos 72 caracteres por línea, pero las tablas aprovechan todo el ancho. */
+.manual {
+  max-inline-size: none;
+}
+.manual > :deep(:not(table)) {
+  max-inline-size: 72ch;
+}
+.manual :deep(table) {
+  max-inline-size: 100%;
+}
 .acciones-cabecera {
   display: flex;
   align-items: center;

@@ -233,7 +233,7 @@ function cambiarModo(m: 'fijo' | 'sistema'): void {
           :class="{
             elegido: !editando && elegido(c.id),
             activo: activo === c.id,
-            edicion: editando,
+            'en-edicion': editando,
             'oculto-tema': editando && oculto(c.id),
           }"
           :role="editando ? 'checkbox' : undefined"
@@ -255,13 +255,6 @@ function cambiarModo(m: 'fijo' | 'sistema'): void {
               <i class="m-raya" :style="{ background: c.r.texto3 }" />
               <i class="m-raya" :style="{ background: c.r.texto3 }" />
             </span>
-            <span v-if="editando" class="marca-visible" :class="{ apagada: oculto(c.id) }">
-              <NIcon :size="14">
-                <LockClosedOutline v-if="motivoFijo(c.id)" />
-                <EyeOffOutline v-else-if="oculto(c.id)" />
-                <EyeOutline v-else />
-              </NIcon>
-            </span>
             <span class="m-tarjeta" :style="{ background: c.r.tarjeta, borderColor: c.r.borde }">
               <i class="m-linea" :style="{ background: c.r.texto }" />
               <i class="m-linea corta" :style="{ background: c.r.texto3 }" />
@@ -270,6 +263,13 @@ function cambiarModo(m: 'fijo' | 'sistema'): void {
                 <i class="m-boton" :style="{ background: c.r.primario }" />
               </span>
             </span>
+          </span>
+          <span v-if="editando" class="marca-visible" :class="{ apagada: oculto(c.id) }">
+            <NIcon :size="12">
+              <LockClosedOutline v-if="motivoFijo(c.id)" />
+              <EyeOffOutline v-else-if="oculto(c.id)" />
+              <EyeOutline v-else />
+            </NIcon>
           </span>
           <span class="pie">
             <span class="nombre">{{ c.nombre }}</span>
@@ -280,14 +280,20 @@ function cambiarModo(m: 'fijo' | 'sistema'): void {
             <span v-if="editando && oculto(c.id)" class="insignia" data-tema-oculto>
               {{ t.oculto }}
             </span>
-            <span v-else-if="editando && motivoFijo(c.id)" class="insignia">{{ t.fijo }}</span>
             <span v-else-if="modo === 'sistema' && elegido(c.id)" class="insignia">
               <NIcon :size="12" aria-hidden="true">
                 <component :is="temaEsOscuro(c.id) ? MoonOutline : SunnyOutline" />
               </NIcon>
               {{ temaEsOscuro(c.id) ? t.paraOscuro : t.paraClaro }}
             </span>
-            <span v-else-if="activo === c.id" class="insignia">{{ t.activo }}</span>
+            <span v-else-if="activo === c.id" class="insignia" data-tema-en-uso>
+              <NIcon v-if="editando" :size="12" aria-hidden="true"><LockClosedOutline /></NIcon>
+              {{ t.activo }}
+            </span>
+            <span v-else-if="editando && motivoFijo(c.id)" class="insignia" data-tema-fijo>
+              <NIcon :size="12" aria-hidden="true"><LockClosedOutline /></NIcon>
+              {{ t.fijo }}
+            </span>
           </span>
         </button>
       </div>
@@ -354,6 +360,7 @@ function cambiarModo(m: 'fijo' | 'sistema'): void {
   gap: var(--wc-esp-3);
 }
 .tema {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: var(--wc-esp-2);
@@ -485,7 +492,7 @@ function cambiarModo(m: 'fijo' | 'sistema'): void {
   font-weight: 600;
   color: var(--wc-texto-principal);
 }
-.tema.edicion[aria-disabled='true'] {
+.tema.en-edicion[aria-disabled='true'] {
   cursor: not-allowed;
 }
 .tema.oculto-tema {
@@ -495,22 +502,20 @@ function cambiarModo(m: 'fijo' | 'sistema'): void {
 .tema.oculto-tema:hover {
   opacity: 0.8;
 }
-.muestra {
-  position: relative;
-}
 .marca-visible {
   position: absolute;
-  top: var(--wc-esp-1);
-  right: var(--wc-esp-1);
+  top: calc(-1 * var(--wc-esp-2));
+  right: calc(-1 * var(--wc-esp-2));
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 22px;
-  height: 22px;
+  width: 20px;
+  height: 20px;
   border-radius: var(--wc-radio-completo);
   background: var(--wc-superficie-tarjeta);
   color: var(--wc-texto-principal);
   border: 1px solid var(--wc-borde);
+  pointer-events: none;
 }
 .marca-visible.apagada {
   color: var(--wc-texto-secundario);

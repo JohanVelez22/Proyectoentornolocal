@@ -215,6 +215,24 @@ describe('GaleriaTemas en un DOM real', () => {
       expect(tarjeta(el, 'nord').hasAttribute('aria-disabled')).toBe(false);
     });
 
+    it('en edición la marca ojo/candado queda en la esquina de la tarjeta, fuera de la miniatura, y el activo dice «En uso»', async () => {
+      guardadas['tema'] = 'dracula';
+      const el = await montar();
+      await entrar(el);
+      for (const c of el.querySelectorAll('[data-tema-tarjeta]')) {
+        const marca = c.querySelector('.marca-visible');
+        expect(marca, c.getAttribute('data-tema-tarjeta')!).not.toBeNull();
+        expect(c.querySelector('.muestra')!.contains(marca)).toBe(false);
+        // La clase de la tarjeta no puede chocar con la del bloque de ayuda (.edicion).
+        expect(c.classList.contains('edicion')).toBe(false);
+      }
+      expect(tarjeta(el, 'dracula').querySelector('[data-tema-en-uso]')!.textContent).toContain(
+        t.activo,
+      );
+      expect(tarjeta(el, 'dracula').querySelector('[data-tema-fijo]')).toBeNull();
+      expect(tarjeta(el, 'claro').querySelector('[data-tema-fijo]')!.textContent).toContain(t.fijo);
+    });
+
     it('«Mostrar todos» vacía la lista, «Listo» vuelve a la vista normal y la búsqueda sigue', async () => {
       guardadas['temasOcultos'] = ['nord'];
       const el = await montar();

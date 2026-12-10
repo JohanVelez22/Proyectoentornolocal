@@ -6322,7 +6322,7 @@ export const koExtra: TextosParciales = {
       descargarNaturales: '자연스러운 음성 다운로드',
       naturalesAyuda:
         '자연스러운 음성은 이 컴퓨터에서 생성되며 시스템 음성보다 훨씬 자연스럽습니다. 설치된 음성이 없으면 시스템 음성을 사용합니다.',
-      vozAutomatica: '자동(앱 언어의 음성)',
+      vozAutomatica: '자동(앱 언어)',
       probar: '음성 들어 보기',
       muestra: '안녕하세요, Zen-Pas입니다. 답변은 이렇게 들립니다.',
       sinVoces:
@@ -6330,6 +6330,10 @@ export const koExtra: TextosParciales = {
       sinSintesis: '이 컴퓨터는 음성 합성을 제공하지 않습니다.',
       comoTranscribe: '받아쓰기 방식',
       agregarProveedor: '공급자 추가',
+      guardarSinProveedor: '저장하려면 제공업체를 추가하세요.',
+      guardarSinModelo: '저장하려면 모델 이름을 입력하세요.',
+      guardarSinAviso:
+        '저장하려면 오디오가 내 컴퓨터 밖으로 전송됨을 이해했다는 항목을 선택하세요.',
       agregarAyudaDictado:
         'OpenAI와 Groq는 Whisper로 받아씁니다. “공급자 추가”에서 OpenAI를 선택하거나, Groq 템플릿으로 “호환”을 선택하세요.',
       sinAudioEtiqueta: '오디오 받아쓰기 불가',

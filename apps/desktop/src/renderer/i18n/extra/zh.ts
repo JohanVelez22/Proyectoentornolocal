@@ -5924,13 +5924,16 @@ export const zhExtra: TextosParciales = {
       descargarNaturales: '下载自然语音',
       naturalesAyuda:
         '自然语音在这台电脑上生成，听起来比系统语音好得多。如果没有安装，则使用系统语音。',
-      vozAutomatica: '自动（应用语言的声音）',
+      vozAutomatica: '自动（应用语言）',
       probar: '试听声音',
       muestra: '你好，我是 Zen-Pas。回答听起来会是这样。',
       sinVoces: 'Windows 没有该语言的语音：将使用默认语音。可在 设置 › 时间和语言 › 语音 中添加。',
       sinSintesis: '本机不提供语音合成。',
       comoTranscribe: '转写方式',
       agregarProveedor: '添加提供商',
+      guardarSinProveedor: '请先添加提供商，才能保存。',
+      guardarSinModelo: '请输入模型名称，才能保存。',
+      guardarSinAviso: '请勾选“我了解音频会离开我的电脑”，才能保存。',
       agregarAyudaDictado:
         'OpenAI 和 Groq 使用 Whisper 转写：在“添加提供商”中选择 OpenAI，或选择“兼容”并使用 Groq 模板。',
       sinAudioEtiqueta: '不支持音频转写',

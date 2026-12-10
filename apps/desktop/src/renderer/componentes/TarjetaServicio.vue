@@ -4,6 +4,7 @@ import {
   KeyOutline,
   OpenOutline,
   Power,
+  ShareSocialOutline,
   SwapHorizontal,
   TrashOutline,
   Warning,
@@ -76,6 +77,12 @@ const resumenInstancias = computed(() => {
 });
 
 const externo = computed(() => props.servicio.estado === 'externo');
+/** El «(externo)» del nombre sobra en la cabecera: ya lo dicen el estado y el grupo de la pantalla. */
+const nombreCabecera = computed(() =>
+  externo.value
+    ? nombreServicio(props.servicio.nombre).replace(/ \([^()]*\)$/, '')
+    : nombreServicio(props.servicio.nombre),
+);
 const encendido = computed(() => props.servicio.estado === 'encendido');
 const iniciando = computed(() => props.servicio.estado === 'iniciando');
 const trabajando = computed(() => ocupado('cambiar'));
@@ -337,12 +344,14 @@ function cambiarRedLocal(valor: boolean): void {
     <header class="cabeza">
       <span class="wc-icono-tarjeta"><LogoTecnologia :id="servicio.id" :tamano="20" /></span>
       <div class="titulo">
-        <h3 :title="nombreServicio(servicio.nombre)">{{ nombreServicio(servicio.nombre) }}</h3>
-        <span class="version" :class="{ numero: esNumeroVersion(servicio.version) }">{{
-          servicio.version ?? t.sinVersion
-        }}</span>
+        <h3 :title="nombreServicio(servicio.nombre)">{{ nombreCabecera }}</h3>
+        <div class="fila-estado">
+          <span class="version" :class="{ numero: esNumeroVersion(servicio.version) }">{{
+            servicio.version ?? t.sinVersion
+          }}</span>
+          <EstadoPunto class="estado" :estado="servicio.estado" :title="tituloEstado" />
+        </div>
       </div>
-      <EstadoPunto class="estado" :estado="servicio.estado" :title="tituloEstado" />
     </header>
 
     <!-- Fila fija de acciones: siempre justo debajo de la cabecera y en el mismo sitio. -->
@@ -477,14 +486,18 @@ function cambiarRedLocal(valor: boolean): void {
         <small class="ayuda">{{ t.ftp.redLocalAyuda }} {{ t.ftp.compartir.ayuda }}</small>
       </TextoAmpliable>
       <NButton
-        text
+        secondary
         type="primary"
         size="small"
         class="ftp-compartir"
         data-testid="ftp-compartir"
         @click="irACompartir"
-        >{{ t.ftp.compartir.enlace }}</NButton
       >
+        <template #icon
+          ><NIcon><ShareSocialOutline /></NIcon
+        ></template>
+        {{ t.ftp.compartir.enlace }}
+      </NButton>
     </div>
 
     <footer class="pie">
@@ -672,17 +685,30 @@ function cambiarRedLocal(valor: boolean): void {
   flex: 1 1 0;
   min-width: 0;
 }
-.titulo h3,
+/* El nombre ocupa todo el ancho: nunca choca con el estado, que va en la fila de debajo. */
+.titulo h3 {
+  display: -webkit-box;
+  margin: 0;
+  overflow: hidden;
+  overflow-wrap: break-word;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-size: var(--wc-texto-md);
+  font-weight: 600;
+}
+.fila-estado {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--wc-esp-2);
+  min-width: 0;
+}
 .version {
-  display: block;
+  flex: 1 1 0;
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-.titulo h3 {
-  margin: 0;
-  font-size: var(--wc-texto-md);
-  font-weight: 600;
 }
 .version {
   font-size: var(--wc-texto-xs);

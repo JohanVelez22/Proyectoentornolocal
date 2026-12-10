@@ -376,7 +376,7 @@ const quien = (c: { nombre: string; usuario: string | null; id: number }): strin
       <!-- Sin token (o cambiándolo): pasos guiados y campo enmascarado. -->
       <div v-if="sinToken" class="bloque">
         <p class="subtitulo">{{ t.pasosTitulo }}</p>
-        <div class="wc-articulo">
+        <div class="wc-articulo wc-articulo--en-tarjeta">
           <ol class="pasos">
             <li>{{ t.paso1.replace(/^\d+\.\s*/, '') }}</li>
             <li>{{ t.paso2.replace(/^\d+\.\s*/, '') }}</li>

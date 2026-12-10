@@ -2414,7 +2414,7 @@ export const zh: TextosParciales = {
         '您尚未添加任何服务商。可添加 OpenAI、Anthropic、Gemini、Hermes (Nous) 或兼容 OpenAI 的服务商。',
       errorLista: '无法读取服务商列表',
     },
-    local: { titulo: '本地 AI (Ollama)' },
+    local: { titulo: '本地 AI' },
     tipos: {
       ollama: 'Ollama',
       hermes: 'Hermes (Nous Research)',

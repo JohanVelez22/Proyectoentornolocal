@@ -6546,7 +6546,7 @@ export const itExtra: TextosParciales = {
       coste:
         'Se il fornitore fa pagare la trascrizione, ogni dettatura compare in IA › Utilizzo come «senza prezzo»: la tabella dell’app non ha prezzi al minuto di audio.',
       idioma: 'Lingua della dettatura',
-      idiomaApp: 'Quella dell’app ({idioma})',
+      idiomaApp: 'Lingua dell’app ({idioma})',
       idiomaAuto: 'Rilevarla',
       listo: 'Pronto per dettare con {quien}.',
       guardar: 'Salva',
@@ -6564,7 +6564,7 @@ export const itExtra: TextosParciales = {
       descargarNaturales: 'Scarica voci naturali',
       naturalesAyuda:
         'Le voci naturali sono generate su questo computer e suonano molto meglio di quelle di sistema. Se non ne è installata nessuna, si usa la voce di sistema.',
-      vozAutomatica: 'Automatica (quella della lingua dell’app)',
+      vozAutomatica: 'Automatica (lingua dell’app)',
       probar: 'Prova la voce',
       muestra: 'Ciao, sono Zen-Pas. Ecco come suoneranno le risposte.',
       sinVoces:
@@ -6572,6 +6572,9 @@ export const itExtra: TextosParciales = {
       sinSintesis: 'Questo computer non offre la sintesi vocale.',
       comoTranscribe: 'Come si trascrive',
       agregarProveedor: 'Aggiungi fornitore',
+      guardarSinProveedor: 'Aggiunga un provider per poter salvare.',
+      guardarSinModelo: 'Inserisca il nome del modello per poter salvare.',
+      guardarSinAviso: 'Spunti che ha capito che l’audio esce dal suo computer per poter salvare.',
       agregarAyudaDictado:
         'OpenAI e Groq trascrivono con Whisper: in «Aggiungi fornitore» scelga OpenAI, oppure «Compatibile» con il modello di Groq.',
       sinAudioEtiqueta: 'non trascrive audio',

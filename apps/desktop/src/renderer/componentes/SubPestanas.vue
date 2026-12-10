@@ -2,9 +2,15 @@
 import { NTab, NTabs } from 'naive-ui';
 
 /**
- * Sub-pestañas de una pantalla (Q10): para apilar secciones de naturaleza distinta sin alargar el
- * scroll (como Ollama | LM Studio en IA › Local). Es un `NTabs` segmentado, con nombre accesible y
- * navegación por teclado de Naive UI; quien lo usa decide qué pintar con `v-if` según el valor.
+ * Pestañas de una pantalla: la navegación entre vistas (IA, Telegram, Servicios, Doctor…). Son
+ * pestañas subrayadas con nombre accesible y navegación por teclado de Naive UI; quien las usa
+ * decide qué pintar con `v-if` según el valor. Regla de la aplicación: moverse entre vistas =
+ * pestañas subrayadas (este componente); elegir un valor = control segmentado (`NRadioGroup`).
+ *
+ * Cuando no caben en una fila pasan a otra (1024 px, alemán: «Lokale Modelle» quedaba fuera sin
+ * pista): la barra deslizante de Naive no sabe de filas, así que la activa se subraya con su
+ * propio borde, y el hueco entre pestañas lo da el `gap` para que la segunda fila empiece en el
+ * mismo borde.
  */
 defineProps<{
   opciones: { value: string; label: string }[];
@@ -14,13 +20,7 @@ const valor = defineModel<string>({ required: true });
 </script>
 
 <template>
-  <NTabs
-    v-model:value="valor"
-    type="segment"
-    size="small"
-    class="sub-pestanas"
-    :aria-label="etiqueta"
-  >
+  <NTabs v-model:value="valor" type="line" size="small" class="sub-pestanas" :aria-label="etiqueta">
     <NTab v-for="o in opciones" :key="o.value" :name="o.value" :data-subpestana="o.value">{{
       o.label
     }}</NTab>
@@ -29,7 +29,25 @@ const valor = defineModel<string>({ required: true });
 
 <style scoped>
 .sub-pestanas {
-  max-width: 520px;
   margin-bottom: var(--wc-esp-4);
+}
+.sub-pestanas :deep(.n-tabs-wrapper) {
+  flex-wrap: wrap;
+  /* Q8: hueco menor en ventanas estrechas (900 px): caben en una fila sin apretar las de 1440. */
+  column-gap: clamp(var(--wc-esp-4), 2vw, var(--wc-esp-8));
+}
+.sub-pestanas :deep(.n-tabs-tab-pad),
+.sub-pestanas :deep(.n-tabs-scroll-padding) {
+  display: none;
+}
+.sub-pestanas :deep(.n-tabs-nav-scroll-content) {
+  min-width: 0;
+  width: 100%;
+}
+.sub-pestanas :deep(.n-tabs-bar) {
+  display: none;
+}
+.sub-pestanas :deep(.n-tabs-tab--active) {
+  box-shadow: inset 0 -2px 0 var(--acento);
 }
 </style>

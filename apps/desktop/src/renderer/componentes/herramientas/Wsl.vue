@@ -468,7 +468,7 @@ async function abrir(nombre: string): Promise<void> {
       />
       <p class="herr-tenue">{{ t.caracteristicasAyuda }}</p>
       <div
-        class="wsl-primera wc-articulo wc-tarjeta-tema wc-tarjeta-tema--fija"
+        class="wsl-primera wc-articulo wc-articulo--en-tarjeta wc-tarjeta-tema wc-tarjeta-tema--fija"
         data-testid="wsl-primera"
       >
         <strong>{{ tw.guiaTitulo }}</strong>

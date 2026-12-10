@@ -2683,7 +2683,7 @@ export const ru: TextosParciales = {
         'Вы ещё не добавили ни одного провайдера. Добавьте OpenAI, Anthropic, Gemini, Hermes (Nous) или совместимого с OpenAI провайдера.',
       errorLista: 'Не удалось прочитать список провайдеров',
     },
-    local: { titulo: 'Локальный ИИ (Ollama)' },
+    local: { titulo: 'Локальный ИИ' },
     tipos: {
       ollama: 'Ollama',
       hermes: 'Hermes (Nous Research)',
