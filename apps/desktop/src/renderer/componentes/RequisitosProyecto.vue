@@ -118,7 +118,7 @@ function detalle(f: FilaRequisito): string {
           <span class="nota">{{ t.explicacion }}</span>
           <NButton
             size="small"
-            type="primary"
+            type="success"
             :loading="instalando"
             :disabled="instalando"
             data-instalar-falta
