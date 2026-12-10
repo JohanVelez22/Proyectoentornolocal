@@ -423,7 +423,7 @@ onBeforeUnmount(() => {
               ><NIcon :size="20"><component :is="iconos[c]" /></NIcon
             ></span>
             <span class="texto">
-              <strong>{{ textoDe(c).nombre }}</strong>
+              <strong :title="textoDe(c).nombre">{{ textoDe(c).nombre }}</strong>
               <span class="descripcion" :title="textoDe(c).descripcion">{{
                 textoDe(c).descripcion
               }}</span>
@@ -536,10 +536,18 @@ onBeforeUnmount(() => {
   gap: var(--wc-esp-3);
   min-width: 0;
 }
+/*
+ * Todas las tarjetas del catálogo miden lo mismo (ronda del 11 dic, P2, §2.7): alto fijo, título
+ * en una línea y descripción en dos exactas (con su hueco aunque ocupe una), así la rejilla queda
+ * en filas limpias en los 16 idiomas. El texto entero queda en el title.
+ */
 .tarjeta {
   display: flex;
   align-items: flex-start;
   gap: var(--wc-esp-3);
+  box-sizing: border-box;
+  height: var(--wc-alto-tarjeta-herr);
+  overflow: hidden;
   color: inherit;
   font: inherit;
   text-align: left;
@@ -552,21 +560,25 @@ onBeforeUnmount(() => {
 .texto {
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: var(--wc-ritmo-linea);
   min-width: 0;
 }
 .texto strong {
-  font-size: 14px;
+  overflow: hidden;
+  font-size: var(--wc-tipo-tarjeta);
   font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .texto span {
-  font-size: 12.5px;
-  opacity: 0.75;
+  color: var(--wc-texto-secundario);
+  font-size: var(--wc-tipo-secundario);
 }
 /* Dos líneas como mucho (QA 0.2.2, G-04): filas de la rejilla con alturas parejas; la descripción
    entera queda en el title. */
 .texto .descripcion {
   display: -webkit-box;
+  min-height: calc(2em * var(--wc-interlineado, 1.5));
   overflow: hidden;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
