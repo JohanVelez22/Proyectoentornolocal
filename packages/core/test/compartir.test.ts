@@ -9,7 +9,7 @@ import {
 } from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   Compartir,
   MAX_ACCESOS,
@@ -617,6 +617,7 @@ describe('ruta real y vista previa', () => {
 describe('dejar de compartir mientras se abre el túnel', () => {
   it('parar durante «iniciando» aborta la apertura, cierra todo y deja iniciar de nuevo sin «ocupado»', async () => {
     let abortado = false;
+    let llamado = false;
     let abiertos = 0;
     const deps = DEPS();
     let modo: 'colgado' | 'normal' = 'colgado';
@@ -624,6 +625,7 @@ describe('dejar de compartir mientras se abre el túnel', () => {
       ...deps,
       tunel: (puerto, proveedor, alCaer, senal) => {
         if (modo === 'normal') return deps.tunel(puerto, proveedor, alCaer, senal);
+        llamado = true;
         return new Promise((_ok, mal) => {
           senal.addEventListener('abort', () => {
             abortado = true;
@@ -633,7 +635,8 @@ describe('dejar de compartir mientras se abre el túnel', () => {
       },
     });
     const primero = iniciar();
-    await new Promise((r) => setTimeout(r, 50));
+    // Con el equipo cargado, abrir el túnel puede tardar más de 50 ms en llegar: se espera a que llegue.
+    await vi.waitFor(() => expect(llamado).toBe(true), { timeout: 10_000 });
     expect(c.estado().fase).toBe('iniciando');
     const fin = await c.detener();
     expect(fin.fase).toBe('inactiva');
