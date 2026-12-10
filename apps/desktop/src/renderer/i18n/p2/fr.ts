@@ -44,4 +44,7 @@ export const p2Fr: TextosP2 = {
     cargando: 'Chargement…',
     tarde: "Cela prend plus de temps que d'habitude. Vous pouvez attendre ou annuler.",
   },
+  disco: {
+    ocupados: (u: string, p: number) => `${u} occupés (${p} %)`,
+  },
 };

@@ -42,4 +42,7 @@ export const p2Hi: TextosP2 = {
     cargando: 'लोड हो रहा है…',
     tarde: 'इसमें सामान्य से अधिक समय लग रहा है। आप प्रतीक्षा कर सकते हैं या रद्द कर सकते हैं।',
   },
+  disco: {
+    ocupados: (u: string, p: number) => `${u} उपयोग में (${p}%)`,
+  },
 };

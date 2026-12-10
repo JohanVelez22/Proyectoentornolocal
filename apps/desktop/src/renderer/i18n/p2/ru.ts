@@ -43,4 +43,7 @@ export const p2Ru: TextosP2 = {
     cargando: 'Загрузка…',
     tarde: 'Это занимает больше времени, чем обычно. Можно подождать или отменить.',
   },
+  disco: {
+    ocupados: (u: string, p: number) => `${u} занято (${p}%)`,
+  },
 };

@@ -42,4 +42,7 @@ export const p2Ko: TextosP2 = {
     cargando: '불러오는 중…',
     tarde: '평소보다 오래 걸리고 있습니다. 기다리거나 취소할 수 있습니다.',
   },
+  disco: {
+    ocupados: (u: string, p: number) => `${u} 사용 중 (${p}%)`,
+  },
 };

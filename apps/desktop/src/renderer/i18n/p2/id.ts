@@ -43,4 +43,7 @@ export const p2Id: TextosP2 = {
     cargando: 'Memuat…',
     tarde: 'Ini memakan waktu lebih lama dari biasanya. Anda bisa menunggu atau membatalkan.',
   },
+  disco: {
+    ocupados: (u: string, p: number) => `${u} terpakai (${p}%)`,
+  },
 };

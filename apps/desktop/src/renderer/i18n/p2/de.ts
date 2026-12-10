@@ -44,4 +44,7 @@ export const p2De: TextosP2 = {
     cargando: 'Wird geladen…',
     tarde: 'Das dauert länger als üblich. Sie können warten oder abbrechen.',
   },
+  disco: {
+    ocupados: (u: string, p: number) => `${u} belegt (${p} %)`,
+  },
 };

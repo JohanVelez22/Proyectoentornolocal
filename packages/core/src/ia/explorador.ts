@@ -61,8 +61,11 @@ export interface ResumenEquipoExplorador {
   libreBytes: number | null;
   /** Procesador: modelo y núcleos/hilos (null = no se pudo leer). */
   cpu: { modelo: string | null; nucleos: number | null; hilos: number | null };
-  /** Unidad de la carpeta de modelos y su tipo (`nvme`, `ssd`, `hdd`; null = no se sabe). */
-  disco: { unidad: string; tipo: TipoDisco | null } | null;
+  /**
+   * Unidad de la carpeta de modelos, su tipo (`nvme`, `ssd`, `hdd`; null = no se sabe) y su
+   * capacidad total (null = no se pudo leer): con el libre, la ficha enseña total, libre y ocupado.
+   */
+  disco: { unidad: string; tipo: TipoDisco | null; totalBytes: number | null } | null;
 }
 
 /** La GPU que más pesa para los modelos: la dedicada con más VRAM; si no, la primera. */
@@ -92,7 +95,8 @@ function discoDeCarpeta(
   const m = carpeta ? /^([A-Za-z]):/.exec(carpeta) : null;
   if (!m) return null;
   const unidad = `${m[1]!.toUpperCase()}:`;
-  return { unidad, tipo: equipo.discos.find((d) => d.unidad === unidad)?.tipo ?? null };
+  const d = equipo.discos.find((x) => x.unidad === unidad);
+  return { unidad, tipo: d?.tipo ?? null, totalBytes: d?.totalBytes ?? null };
 }
 
 /** Veredicto de un peso de descarga en este equipo (con el disco libre, si se sabe). */

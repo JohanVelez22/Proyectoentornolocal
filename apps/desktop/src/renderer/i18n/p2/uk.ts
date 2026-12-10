@@ -43,4 +43,7 @@ export const p2Uk: TextosP2 = {
     cargando: 'Завантаження…',
     tarde: 'Це триває довше, ніж зазвичай. Можна зачекати або скасувати.',
   },
+  disco: {
+    ocupados: (u: string, p: number) => `${u} зайнято (${p}%)`,
+  },
 };

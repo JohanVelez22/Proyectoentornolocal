@@ -42,4 +42,7 @@ export const p2Tr: TextosP2 = {
     cargando: 'Yükleniyor…',
     tarde: 'Bu, normalden uzun sürüyor. Bekleyebilir veya iptal edebilirsiniz.',
   },
+  disco: {
+    ocupados: (u: string, p: number) => `${u} dolu (%${p})`,
+  },
 };

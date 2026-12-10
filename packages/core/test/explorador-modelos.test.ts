@@ -83,8 +83,13 @@ describe('resumenEquipo', () => {
     };
     const r = resumenEquipo(e, 5, 'c:/Users/x/.ollama/models');
     expect(r.cpu).toEqual({ modelo: 'Ryzen 7', nucleos: 8, hilos: 16 });
-    expect(r.disco).toEqual({ unidad: 'C:', tipo: 'nvme' });
-    expect(resumenEquipo(e, 5, 'D:/m').disco).toEqual({ unidad: 'D:', tipo: null });
+    expect(r.disco).toEqual({ unidad: 'C:', tipo: 'nvme', totalBytes: 1 });
+    expect(resumenEquipo(e, 5, 'D:/m').disco).toEqual({ unidad: 'D:', tipo: null, totalBytes: 1 });
+    expect(resumenEquipo(e, 5, 'E:/m').disco).toEqual({
+      unidad: 'E:',
+      tipo: null,
+      totalBytes: null,
+    });
     expect(resumenEquipo(e, 5, '/home/x/models').disco).toBeNull();
   });
 });

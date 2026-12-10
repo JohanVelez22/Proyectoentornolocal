@@ -41,4 +41,7 @@ export const p2Pl: TextosP2 = {
     cargando: 'Wczytywanie…',
     tarde: 'Trwa to dłużej niż zwykle. Możesz poczekać lub anulować.',
   },
+  disco: {
+    ocupados: (u: string, p: number) => `${u} zajęte (${p}%)`,
+  },
 };

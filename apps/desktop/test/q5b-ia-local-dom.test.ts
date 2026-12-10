@@ -43,7 +43,7 @@ const equipo = {
   cpu: { modelo: 'CPU de prueba', nucleos: 8, hilos: 16 },
   ramBytes: 16 * 1024 ** 3,
   gpu: null,
-  disco: { unidad: 'C:', tipo: 'ssd' },
+  disco: { unidad: 'C:', tipo: 'ssd', totalBytes: 500 * 1024 ** 3 },
   libreBytes: 100 * 1024 ** 3,
 };
 

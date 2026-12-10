@@ -47,6 +47,9 @@ export const p2Es = {
     cargando: 'Cargando…',
     tarde: 'Está tardando más de lo normal. Puede esperar o cancelar.',
   },
+  disco: {
+    ocupados: (u: string, p: number) => `${u} ocupados (${p} %)`,
+  },
 };
 
 export type TextosP2 = typeof p2Es;

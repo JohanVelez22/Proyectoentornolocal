@@ -43,4 +43,7 @@ export const p2Pt: TextosP2 = {
     cargando: 'Carregando…',
     tarde: 'Está demorando mais que o normal. Você pode esperar ou cancelar.',
   },
+  disco: {
+    ocupados: (u: string, p: number) => `${u} ocupados (${p}%)`,
+  },
 };

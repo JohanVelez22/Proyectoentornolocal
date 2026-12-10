@@ -40,4 +40,7 @@ export const p2Zh: TextosP2 = {
     cargando: '正在加载…',
     tarde: '耗时比平常更长。您可以继续等待或取消。',
   },
+  disco: {
+    ocupados: (u: string, p: number) => `已用 ${u}（${p}%）`,
+  },
 };

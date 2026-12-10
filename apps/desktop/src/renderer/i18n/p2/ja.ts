@@ -43,4 +43,7 @@ export const p2Ja: TextosP2 = {
     cargando: '読み込み中…',
     tarde: 'いつもより時間がかかっています。待つか、キャンセルできます。',
   },
+  disco: {
+    ocupados: (u: string, p: number) => `${u} 使用中 (${p}%)`,
+  },
 };

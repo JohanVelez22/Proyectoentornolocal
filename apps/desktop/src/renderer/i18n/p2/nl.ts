@@ -43,4 +43,7 @@ export const p2Nl: TextosP2 = {
     cargando: 'Bezig met laden…',
     tarde: 'Dit duurt langer dan normaal. U kunt wachten of annuleren.',
   },
+  disco: {
+    ocupados: (u: string, p: number) => `${u} in gebruik (${p}%)`,
+  },
 };
