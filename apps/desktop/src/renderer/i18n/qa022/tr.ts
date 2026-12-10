@@ -84,4 +84,7 @@ export const qa022Tr: TextosQa022 = {
     cancelado: 'İptal edildi. Çıkarılanlar {ruta} içinde kaldı ({archivos}, {bytes}).',
     listo: '{ruta} konumuna çıkarıldı: {archivos} ({bytes}).',
   },
+  inicio: {
+    ningunServicio: 'Yüklü hizmet yok · Bir tane yükleyin',
+  },
 };

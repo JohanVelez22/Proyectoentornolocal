@@ -85,6 +85,9 @@ export const qa022Es = {
     cancelado: 'Cancelado. Lo ya extraído quedó en {ruta} ({archivos}, {bytes}).',
     listo: 'Extraído en {ruta}: {archivos} ({bytes}).',
   },
+  inicio: {
+    ningunServicio: 'Ningún servicio instalado · Instalar uno',
+  },
 };
 
 export type TextosQa022 = typeof qa022Es;

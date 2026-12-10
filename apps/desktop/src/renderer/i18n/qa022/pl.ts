@@ -82,4 +82,7 @@ export const qa022Pl: TextosQa022 = {
     cancelado: 'Anulowano. To, co już rozpakowano, zostało w {ruta} ({archivos}, {bytes}).',
     listo: 'Rozpakowano do {ruta}: {archivos} ({bytes}).',
   },
+  inicio: {
+    ningunServicio: 'Brak zainstalowanych usług · Zainstaluj',
+  },
 };

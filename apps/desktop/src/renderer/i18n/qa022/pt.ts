@@ -82,4 +82,7 @@ export const qa022Pt: TextosQa022 = {
     cancelado: 'Cancelado. O que já foi extraído ficou em {ruta} ({archivos}, {bytes}).',
     listo: 'Extraído em {ruta}: {archivos} ({bytes}).',
   },
+  inicio: {
+    ningunServicio: 'Nenhum serviço instalado · Instalar um',
+  },
 };

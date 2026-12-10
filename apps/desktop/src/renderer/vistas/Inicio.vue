@@ -160,12 +160,21 @@ const tiles = computed<Tile[]>(() => [
   {
     clave: 'servicios',
     etiqueta: t.tiles.servicios,
-    // La misma cuenta que Servicios y la pastilla de la cabecera.
-    valor: servicios.resumen.encendidos,
-    detalle: t.tiles.serviciosDe(servicios.resumen.propios),
+    // La misma cuenta que Servicios y la pastilla de la cabecera. Sin nada instalado, «0 de 0» no
+    // dice nada (QA 0.2.2, G-01): «Ningún servicio instalado» y lleva a Servicios › Versiones.
+    ...(servicios.cargado && servicios.resumen.propios === 0
+      ? {
+          valor: ti.sinDato,
+          detalle: textos.qa022.inicio.ningunServicio,
+          destino: 'servicios.versiones',
+        }
+      : {
+          valor: servicios.resumen.encendidos,
+          detalle: t.tiles.serviciosDe(servicios.resumen.propios),
+          destino: 'servicios',
+        }),
     icono: Toggle,
     tono: servicios.resumen.encendidos > 0 ? 'ok' : 'neutro',
-    destino: 'servicios',
   },
   {
     clave: 'sitios',

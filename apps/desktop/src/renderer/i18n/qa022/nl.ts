@@ -85,4 +85,7 @@ export const qa022Nl: TextosQa022 = {
     cancelado: 'Geannuleerd. Wat al was uitgepakt staat in {ruta} ({archivos}, {bytes}).',
     listo: 'Uitgepakt naar {ruta}: {archivos} ({bytes}).',
   },
+  inicio: {
+    ningunServicio: 'Geen dienst geïnstalleerd · Installeer er een',
+  },
 };

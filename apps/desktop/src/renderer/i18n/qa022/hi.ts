@@ -79,4 +79,7 @@ export const qa022Hi: TextosQa022 = {
     cancelado: 'रद्द किया गया। जो निकल चुका था वह {ruta} में है ({archivos}, {bytes})।',
     listo: '{ruta} में निकाला गया: {archivos} ({bytes})।',
   },
+  inicio: {
+    ningunServicio: 'कोई सेवा इंस्टॉल नहीं है · एक इंस्टॉल करें',
+  },
 };

@@ -86,4 +86,7 @@ export const qa022De: TextosQa022 = {
     cancelado: 'Abgebrochen. Bereits Entpacktes liegt in {ruta} ({archivos}, {bytes}).',
     listo: 'Entpackt nach {ruta}: {archivos} ({bytes}).',
   },
+  inicio: {
+    ningunServicio: 'Kein Dienst installiert · Einen installieren',
+  },
 };

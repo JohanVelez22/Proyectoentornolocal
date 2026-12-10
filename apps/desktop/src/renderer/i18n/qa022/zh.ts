@@ -78,4 +78,7 @@ export const qa022Zh: TextosQa022 = {
     cancelado: '已取消。已解压的内容保留在 {ruta}（{archivos}，{bytes}）。',
     listo: '已解压到 {ruta}：{archivos}（{bytes}）。',
   },
+  inicio: {
+    ningunServicio: '未安装任何服务 · 安装一个',
+  },
 };

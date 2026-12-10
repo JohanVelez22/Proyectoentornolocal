@@ -81,4 +81,7 @@ export const qa022Ja: TextosQa022 = {
     cancelado: 'キャンセルしました。展開済みの分は {ruta} に残っています（{archivos}、{bytes}）。',
     listo: '{ruta} に展開しました: {archivos}（{bytes}）。',
   },
+  inicio: {
+    ningunServicio: 'サービスがインストールされていません · インストールする',
+  },
 };

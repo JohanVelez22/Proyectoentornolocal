@@ -81,4 +81,7 @@ export const qa022Id: TextosQa022 = {
     cancelado: 'Dibatalkan. Yang sudah diekstrak tetap di {ruta} ({archivos}, {bytes}).',
     listo: 'Diekstrak ke {ruta}: {archivos} ({bytes}).',
   },
+  inicio: {
+    ningunServicio: 'Belum ada layanan terpasang · Pasang satu',
+  },
 };

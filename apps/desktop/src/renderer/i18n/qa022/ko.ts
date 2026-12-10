@@ -79,4 +79,7 @@ export const qa022Ko: TextosQa022 = {
     cancelado: '취소했습니다. 이미 푼 내용은 {ruta}에 남아 있습니다({archivos}, {bytes}).',
     listo: '{ruta}에 압축을 풀었습니다: {archivos} ({bytes}).',
   },
+  inicio: {
+    ningunServicio: '설치된 서비스 없음 · 설치하기',
+  },
 };

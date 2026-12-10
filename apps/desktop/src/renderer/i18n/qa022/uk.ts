@@ -82,4 +82,7 @@ export const qa022Uk: TextosQa022 = {
     cancelado: 'Скасовано. Уже розпаковане залишилось у {ruta} ({archivos}, {bytes}).',
     listo: 'Розпаковано в {ruta}: {archivos} ({bytes}).',
   },
+  inicio: {
+    ningunServicio: 'Немає встановлених служб · Установити',
+  },
 };
