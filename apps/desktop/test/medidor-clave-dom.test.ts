@@ -18,7 +18,7 @@ afterEach(() => {
   }
 });
 
-async function montar(props: Record<string, unknown>): Promise<HTMLElement> {
+async function montar(props: { clave: string; avisos?: boolean }): Promise<HTMLElement> {
   const el = document.createElement('div');
   document.body.appendChild(el);
   const app = createApp({ render: () => h(MedidorClave, props) });
