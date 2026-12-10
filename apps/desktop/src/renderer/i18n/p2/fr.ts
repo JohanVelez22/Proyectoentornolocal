@@ -40,4 +40,8 @@ export const p2Fr: TextosP2 = {
     redLocalNo: 'Désactivé : seul cet ordinateur peut se connecter (127.0.0.1).',
     porProyecto: 'Chaque projet active son accès dans Projets.',
   },
+  carga: {
+    cargando: 'Chargement…',
+    tarde: "Cela prend plus de temps que d'habitude. Vous pouvez attendre ou annuler.",
+  },
 };

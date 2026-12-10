@@ -36,4 +36,8 @@ export const p2Zh: TextosP2 = {
     redLocalNo: '已关闭：只有本机可以连接（127.0.0.1）。',
     porProyecto: '每个项目在“项目”中开启自己的访问。',
   },
+  carga: {
+    cargando: '正在加载…',
+    tarde: '耗时比平常更长。您可以继续等待或取消。',
+  },
 };

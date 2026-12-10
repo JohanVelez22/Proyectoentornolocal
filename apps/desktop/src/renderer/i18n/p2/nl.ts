@@ -39,4 +39,8 @@ export const p2Nl: TextosP2 = {
     redLocalNo: 'Uit: alleen deze computer kan verbinden (127.0.0.1).',
     porProyecto: 'Elk project zet zijn toegang aan onder Projecten.',
   },
+  carga: {
+    cargando: 'Bezig met laden…',
+    tarde: 'Dit duurt langer dan normaal. U kunt wachten of annuleren.',
+  },
 };

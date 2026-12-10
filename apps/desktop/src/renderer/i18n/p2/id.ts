@@ -39,4 +39,8 @@ export const p2Id: TextosP2 = {
     redLocalNo: 'Nonaktif: hanya komputer ini yang bisa terhubung (127.0.0.1).',
     porProyecto: 'Setiap proyek mengaktifkan aksesnya di Proyek.',
   },
+  carga: {
+    cargando: 'Memuat…',
+    tarde: 'Ini memakan waktu lebih lama dari biasanya. Anda bisa menunggu atau membatalkan.',
+  },
 };

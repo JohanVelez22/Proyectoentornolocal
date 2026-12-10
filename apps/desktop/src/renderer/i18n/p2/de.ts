@@ -40,4 +40,8 @@ export const p2De: TextosP2 = {
     redLocalNo: 'Aus: Nur dieser Computer kann sich verbinden (127.0.0.1).',
     porProyecto: 'Jedes Projekt aktiviert seinen Zugang unter Projekte.',
   },
+  carga: {
+    cargando: 'Wird geladen…',
+    tarde: 'Das dauert länger als üblich. Sie können warten oder abbrechen.',
+  },
 };

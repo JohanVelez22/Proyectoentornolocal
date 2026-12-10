@@ -39,4 +39,8 @@ export const p2Pt: TextosP2 = {
     redLocalNo: 'Desativado: só este computador pode se conectar (127.0.0.1).',
     porProyecto: 'Cada projeto ativa seu acesso em Projetos.',
   },
+  carga: {
+    cargando: 'Carregando…',
+    tarde: 'Está demorando mais que o normal. Você pode esperar ou cancelar.',
+  },
 };

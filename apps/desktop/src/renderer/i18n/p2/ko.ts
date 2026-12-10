@@ -38,4 +38,8 @@ export const p2Ko: TextosP2 = {
     redLocalNo: '꺼짐: 이 컴퓨터만 연결할 수 있습니다(127.0.0.1).',
     porProyecto: '각 프로젝트의 접근은 프로젝트에서 켭니다.',
   },
+  carga: {
+    cargando: '불러오는 중…',
+    tarde: '평소보다 오래 걸리고 있습니다. 기다리거나 취소할 수 있습니다.',
+  },
 };

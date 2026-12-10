@@ -37,4 +37,8 @@ export const p2Pl: TextosP2 = {
     redLocalNo: 'Wyłączone: połączyć może się tylko ten komputer (127.0.0.1).',
     porProyecto: 'Każdy projekt włącza swój dostęp w Projektach.',
   },
+  carga: {
+    cargando: 'Wczytywanie…',
+    tarde: 'Trwa to dłużej niż zwykle. Możesz poczekać lub anulować.',
+  },
 };

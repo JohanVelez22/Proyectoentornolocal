@@ -40,4 +40,8 @@ export const p2It: TextosP2 = {
     redLocalNo: 'Disattivato: solo questo computer può collegarsi (127.0.0.1).',
     porProyecto: 'Ogni progetto attiva il suo accesso in Progetti.',
   },
+  carga: {
+    cargando: 'Caricamento…',
+    tarde: 'Ci sta mettendo più del solito. Puoi attendere o annullare.',
+  },
 };

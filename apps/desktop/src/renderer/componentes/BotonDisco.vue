@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { NAlert, NButton, NCheckbox, NIcon, NPopover, NProgress, NSpin, NTooltip } from 'naive-ui';
+import { NAlert, NButton, NCheckbox, NIcon, NPopover, NProgress, NTooltip } from 'naive-ui';
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { LayersOutline, PieChartOutline, PulseOutline, SparklesOutline } from '@vicons/ionicons5';
@@ -21,6 +21,7 @@ import {
 } from '../utilidades/limpiezaRapida';
 import { formatoBytes } from '../utilidades/metricas';
 import CifraAnimada from './CifraAnimada.vue';
+import Cargando from './comun/Cargando.vue';
 import DialogoLimpiarVersiones from './DialogoLimpiarVersiones.vue';
 import IconoDisco from './iconos/IconoDisco.vue';
 
@@ -323,10 +324,8 @@ const enlaces = [
 
       <!-- Buscando -->
       <div v-if="fase === 'buscando'" class="buscando" aria-live="polite" data-buscando>
-        <div class="estado">
-          <NSpin :size="16" />
-          <span>{{ tp.buscando }}</span>
-        </div>
+        <!-- Espera común (§2.5): a los 15 s dice que tarda; «Cancelar» ya está debajo. -->
+        <Cargando :texto="tp.buscando" :retardo="0" />
         <NProgress
           type="line"
           :percentage="pctProgreso"
@@ -528,12 +527,6 @@ const enlaces = [
   margin: 0;
   border: 0;
   border-top: 1px solid rgba(128, 128, 128, 0.22);
-}
-.estado {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: var(--wc-esp-2);
 }
 .limpiando,
 .buscando {

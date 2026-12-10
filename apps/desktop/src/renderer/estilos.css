@@ -945,3 +945,32 @@ html.cambiando-tema *::after {
 .n-dropdown-menu .n-dropdown-divider {
   margin-block: var(--wc-esp-1);
 }
+
+/*
+ * Esqueletos de carga (ronda del 11 dic, P2, §2.5): un brillo suave que recorre la forma, con a lo
+ * sumo un 5 % de diferencia entre base y brillo. El de Naive alternaba la superficie hundida (casi
+ * negra en oscuro) con un gris: «bandas negras que parpadean».
+ */
+.n-skeleton {
+  background: linear-gradient(
+      90deg,
+      var(--wc-esqueleto-base) 25%,
+      var(--wc-esqueleto-brillo) 37%,
+      var(--wc-esqueleto-base) 63%
+    )
+    0 0 / 400% 100% !important;
+  animation: wc-brillo 1.6s ease-in-out infinite !important;
+}
+@keyframes wc-brillo {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .n-skeleton {
+    animation: none !important;
+  }
+}

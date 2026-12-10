@@ -38,4 +38,8 @@ export const p2Tr: TextosP2 = {
     redLocalNo: 'Kapalı: yalnızca bu bilgisayar bağlanabilir (127.0.0.1).',
     porProyecto: "Her proje erişimini Projeler'de açar.",
   },
+  carga: {
+    cargando: 'Yükleniyor…',
+    tarde: 'Bu, normalden uzun sürüyor. Bekleyebilir veya iptal edebilirsiniz.',
+  },
 };
