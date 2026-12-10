@@ -56,4 +56,17 @@ export const qa022Fr: TextosQa022 = {
     menosDeUnSegundo: 'moins d’une seconde',
     siglos: 'des siècles',
   },
+  analizadorUrl: {
+    dominioReal: 'Domaine réel',
+    avisoImitacion: 'Attention : le domaine réel est {dominio}, mais il semble imiter {marca}.',
+    motivos: {
+      marcaEnSubdominio:
+        'Le nom de la marque est placé devant, comme sous-domaine d’un autre domaine.',
+      cifrasPorLetras: 'Il utilise des chiffres à la place des lettres (1 pour l, 0 pour o…).',
+      marcaEnOtroDominio:
+        'Le domaine mélange la marque avec d’autres mots et n’est pas le domaine officiel.',
+    },
+    avisoTld:
+      'Le domaine se termine par .{tld}, une extension très utilisée dans les liens trompeurs. Vérifiez qu’il est bien ce qu’il prétend être.',
+  },
 };

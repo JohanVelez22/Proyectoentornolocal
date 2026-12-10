@@ -54,4 +54,15 @@ export const qa022Pt: TextosQa022 = {
     menosDeUnSegundo: 'menos de um segundo',
     siglos: 'séculos',
   },
+  analizadorUrl: {
+    dominioReal: 'Domínio real',
+    avisoImitacion: 'Cuidado: o domínio real é {dominio}, mas parece imitar {marca}.',
+    motivos: {
+      marcaEnSubdominio: 'O nome da marca vem antes, como subdomínio de outro domínio.',
+      cifrasPorLetras: 'Usa algarismos no lugar de letras (1 por l, 0 por o…).',
+      marcaEnOtroDominio: 'O domínio mistura a marca com outras palavras e não é o oficial.',
+    },
+    avisoTld:
+      'O domínio termina em .{tld}, uma terminação muito usada em links enganosos. Confira se é quem diz ser.',
+  },
 };

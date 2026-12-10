@@ -51,4 +51,15 @@ export const qa022Ko: TextosQa022 = {
     menosDeUnSegundo: '1초 미만',
     siglos: '수백 년',
   },
+  analizadorUrl: {
+    dominioReal: '실제 도메인',
+    avisoImitacion: '주의: 실제 도메인은 {dominio}이지만 {marca}을(를) 흉내 내는 것 같습니다.',
+    motivos: {
+      marcaEnSubdominio: '브랜드 이름이 앞에 있지만 다른 도메인의 하위 도메인입니다.',
+      cifrasPorLetras: '글자 대신 숫자를 씁니다(l 대신 1, o 대신 0 등).',
+      marcaEnOtroDominio: '도메인이 브랜드와 다른 단어를 섞었고 공식 도메인이 아닙니다.',
+    },
+    avisoTld:
+      '도메인이 .{tld}(으)로 끝납니다. 속임수 링크에 자주 쓰이는 끝자리이니 진짜인지 확인하세요.',
+  },
 };

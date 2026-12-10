@@ -52,4 +52,16 @@ export const qa022Ja: TextosQa022 = {
     menosDeUnSegundo: '1 秒未満',
     siglos: '数百年',
   },
+  analizadorUrl: {
+    dominioReal: '実際のドメイン',
+    avisoImitacion: '注意: 実際のドメインは {dominio} ですが、{marca} を装っているようです。',
+    motivos: {
+      marcaEnSubdominio: 'ブランド名が先頭にあり、別のドメインのサブドメインになっています。',
+      cifrasPorLetras: '文字の代わりに数字を使っています（l の代わりに 1、o の代わりに 0 など）。',
+      marcaEnOtroDominio:
+        'ドメインがブランド名と別の語を組み合わせており、公式のものではありません。',
+    },
+    avisoTld:
+      'ドメインの末尾が .{tld} です。詐欺的なリンクでよく使われる末尾です。本物かどうか確認してください。',
+  },
 };

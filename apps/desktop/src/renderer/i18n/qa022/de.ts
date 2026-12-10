@@ -56,4 +56,17 @@ export const qa022De: TextosQa022 = {
     menosDeUnSegundo: 'weniger als eine Sekunde',
     siglos: 'Jahrhunderte',
   },
+  analizadorUrl: {
+    dominioReal: 'Tatsächliche Domain',
+    avisoImitacion:
+      'Vorsicht: Die tatsächliche Domain ist {dominio}, sie scheint aber {marca} nachzuahmen.',
+    motivos: {
+      marcaEnSubdominio: 'Der Markenname steht vorn, als Subdomain einer anderen Domain.',
+      cifrasPorLetras: 'Es verwendet Ziffern statt Buchstaben (1 für l, 0 für o …).',
+      marcaEnOtroDominio:
+        'Die Domain kombiniert die Marke mit anderen Wörtern und ist nicht die offizielle.',
+    },
+    avisoTld:
+      'Die Domain endet auf .{tld}, eine Endung, die oft für betrügerische Links verwendet wird. Prüfen Sie, ob sie echt ist.',
+  },
 };

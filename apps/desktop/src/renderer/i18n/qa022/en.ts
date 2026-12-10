@@ -53,4 +53,16 @@ export const qa022En: TextosQa022 = {
     menosDeUnSegundo: 'less than a second',
     siglos: 'centuries',
   },
+  analizadorUrl: {
+    dominioReal: 'Real domain',
+    avisoImitacion: 'Careful: the real domain is {dominio}, but it seems to imitate {marca}.',
+    motivos: {
+      marcaEnSubdominio: 'The brand name comes first, as a subdomain of another domain.',
+      cifrasPorLetras: 'It uses digits instead of letters (1 for l, 0 for o…).',
+      marcaEnOtroDominio:
+        'The domain mixes the brand with other words and is not the official one.',
+    },
+    avisoTld:
+      'The domain ends in .{tld}, an ending often used in deceptive links. Check that it is who it claims to be.',
+  },
 };

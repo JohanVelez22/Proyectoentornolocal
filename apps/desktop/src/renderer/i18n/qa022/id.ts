@@ -53,4 +53,15 @@ export const qa022Id: TextosQa022 = {
     menosDeUnSegundo: 'kurang dari satu detik',
     siglos: 'berabad-abad',
   },
+  analizadorUrl: {
+    dominioReal: 'Domain sebenarnya',
+    avisoImitacion: 'Hati-hati: domain sebenarnya {dominio}, tetapi tampaknya meniru {marca}.',
+    motivos: {
+      marcaEnSubdominio: 'Nama merek ada di depan, sebagai subdomain dari domain lain.',
+      cifrasPorLetras: 'Memakai angka sebagai ganti huruf (1 untuk l, 0 untuk o…).',
+      marcaEnOtroDominio: 'Domain mencampur merek dengan kata lain dan bukan domain resmi.',
+    },
+    avisoTld:
+      'Domain berakhiran .{tld}, akhiran yang sering dipakai di tautan menipu. Pastikan memang situs yang dimaksud.',
+  },
 };

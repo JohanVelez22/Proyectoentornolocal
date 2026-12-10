@@ -54,4 +54,17 @@ export const qa022Tr: TextosQa022 = {
     menosDeUnSegundo: 'bir saniyeden az',
     siglos: 'yüzyıllar',
   },
+  analizadorUrl: {
+    dominioReal: 'Gerçek alan adı',
+    avisoImitacion:
+      'Dikkat: gerçek alan adı {dominio}, ancak {marca} adresini taklit ediyor gibi görünüyor.',
+    motivos: {
+      marcaEnSubdominio: 'Marka adı başta, başka bir alan adının alt alan adı olarak yer alıyor.',
+      cifrasPorLetras: 'Harf yerine rakam kullanıyor (l yerine 1, o yerine 0…).',
+      marcaEnOtroDominio:
+        'Alan adı markayı başka kelimelerle karıştırıyor ve resmî alan adı değil.',
+    },
+    avisoTld:
+      'Alan adı .{tld} ile bitiyor; bu uzantı aldatıcı bağlantılarda sık kullanılır. Söylediği kişi olduğunu kontrol edin.',
+  },
 };

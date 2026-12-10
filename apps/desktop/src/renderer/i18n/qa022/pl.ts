@@ -53,4 +53,16 @@ export const qa022Pl: TextosQa022 = {
     menosDeUnSegundo: 'mniej niż sekunda',
     siglos: 'stulecia',
   },
+  analizadorUrl: {
+    dominioReal: 'Prawdziwa domena',
+    avisoImitacion:
+      'Uwaga: prawdziwa domena to {dominio}, ale wygląda na podszywanie się pod {marca}.',
+    motivos: {
+      marcaEnSubdominio: 'Nazwa marki jest na początku, jako subdomena innej domeny.',
+      cifrasPorLetras: 'Używa cyfr zamiast liter (1 zamiast l, 0 zamiast o…).',
+      marcaEnOtroDominio: 'Domena łączy markę z innymi słowami i nie jest oficjalna.',
+    },
+    avisoTld:
+      'Domena kończy się na .{tld} – to końcówka często używana w zwodniczych linkach. Sprawdź, czy to na pewno właściwa strona.',
+  },
 };

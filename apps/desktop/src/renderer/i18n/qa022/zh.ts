@@ -51,4 +51,14 @@ export const qa022Zh: TextosQa022 = {
     menosDeUnSegundo: '不到一秒',
     siglos: '数百年',
   },
+  analizadorUrl: {
+    dominioReal: '真实域名',
+    avisoImitacion: '注意：真实域名是 {dominio}，但它似乎在冒充 {marca}。',
+    motivos: {
+      marcaEnSubdominio: '品牌名称放在前面，作为另一个域名的子域名。',
+      cifrasPorLetras: '用数字代替字母（1 代替 l，0 代替 o……）。',
+      marcaEnOtroDominio: '该域名把品牌和其他词混在一起，并非官方域名。',
+    },
+    avisoTld: '该域名以 .{tld} 结尾，这种后缀常见于欺骗性链接。请确认它确实是所声称的网站。',
+  },
 };

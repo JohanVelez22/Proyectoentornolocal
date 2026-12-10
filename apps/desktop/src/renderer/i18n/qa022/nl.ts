@@ -56,4 +56,16 @@ export const qa022Nl: TextosQa022 = {
     menosDeUnSegundo: 'minder dan een seconde',
     siglos: 'eeuwen',
   },
+  analizadorUrl: {
+    dominioReal: 'Echt domein',
+    avisoImitacion: 'Let op: het echte domein is {dominio}, maar het lijkt {marca} na te bootsen.',
+    motivos: {
+      marcaEnSubdominio: 'De merknaam staat vooraan, als subdomein van een ander domein.',
+      cifrasPorLetras: 'Het gebruikt cijfers in plaats van letters (1 voor l, 0 voor o…).',
+      marcaEnOtroDominio:
+        'Het domein combineert het merk met andere woorden en is niet het officiële.',
+    },
+    avisoTld:
+      'Het domein eindigt op .{tld}, een extensie die vaak in misleidende links wordt gebruikt. Controleer of het echt is wie het zegt te zijn.',
+  },
 };

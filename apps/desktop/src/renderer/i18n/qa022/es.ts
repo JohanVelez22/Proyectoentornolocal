@@ -57,6 +57,17 @@ export const qa022Es = {
     menosDeUnSegundo: 'menos de un segundo',
     siglos: 'siglos',
   },
+  analizadorUrl: {
+    dominioReal: 'Dominio real',
+    avisoImitacion: 'Cuidado: el dominio real es {dominio}, pero parece imitar a {marca}.',
+    motivos: {
+      marcaEnSubdominio: 'El nombre de la marca va delante, como subdominio de otro dominio.',
+      cifrasPorLetras: 'Usa cifras en lugar de letras (1 por l, 0 por o…).',
+      marcaEnOtroDominio: 'El dominio mezcla la marca con otras palabras y no es el oficial.',
+    },
+    avisoTld:
+      'El dominio termina en .{tld}, una terminación muy usada en enlaces engañosos. Compruebe que es quien dice ser.',
+  },
 };
 
 export type TextosQa022 = typeof qa022Es;

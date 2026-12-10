@@ -119,6 +119,20 @@ describe('Analizador de URL (DOM)', () => {
     expect(porId(el, 'aviso-homografo')?.textContent).toContain('аррӏе');
   });
 
+  it('QA 0.2.2 (H-02): paypa1.com.login-seguro.xyz avisa de imitación con el dominio real', async () => {
+    const { el } = await montarAnalizador();
+    await escribir(el, 'https://paypa1.com.login-seguro.xyz/acceso?utm_source=x');
+    const aviso = porId(el, 'aviso-imitacion')?.textContent ?? '';
+    expect(aviso).toContain('login-seguro.xyz');
+    expect(aviso).toContain('paypal.com');
+    expect(aviso).toContain('cifras en lugar de letras');
+    expect(porId(el, 'url-dominio-real')?.textContent).toContain('login-seguro.xyz');
+    // Una dirección normal no lleva el aviso.
+    await escribir(el, 'https://www.paypal.com/signin');
+    expect(porId(el, 'aviso-imitacion')).toBeNull();
+    expect(porId(el, 'aviso-tld')).toBeNull();
+  });
+
   it('codifica y decodifica un componente, y no decodifica un % roto', async () => {
     const { el } = await montarAnalizador();
     const area = el.querySelectorAll('textarea')[1]!;
