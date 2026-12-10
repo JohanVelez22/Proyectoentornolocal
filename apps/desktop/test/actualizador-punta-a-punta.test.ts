@@ -223,134 +223,139 @@ function montar(clave: string = PAR.publica) {
   return { servicio, carpeta, llamadas, orden };
 }
 
-describe('actualizador de punta a punta: 0.1.0 → 0.1.1 contra un servidor local', () => {
-  it('la clave de la prueba es otra, distinta de la real, y vive solo en memoria', () => {
-    expect(PAR.publica).not.toBe(CLAVE_PUBLICA_RELEASES);
-    expect(PAR.publica).not.toBe(PAR_AJENO.publica);
-    expect(servidor.address()).toMatchObject({ address: '127.0.0.1' });
-  });
+// Servidor local, firmas y descargas reales: con toda la suite en paralelo puede pasar de los 5 s por defecto.
+describe(
+  'actualizador de punta a punta: 0.1.0 → 0.1.1 contra un servidor local',
+  { timeout: 30_000 },
+  () => {
+    it('la clave de la prueba es otra, distinta de la real, y vive solo en memoria', () => {
+      expect(PAR.publica).not.toBe(CLAVE_PUBLICA_RELEASES);
+      expect(PAR.publica).not.toBe(PAR_AJENO.publica);
+      expect(servidor.address()).toMatchObject({ address: '127.0.0.1' });
+    });
 
-  it('firma válida: se ofrece con sus notas, se descarga, verifica y llega a «lista»; instala tras confirmar y respaldar', async () => {
-    const { servicio, carpeta, llamadas, orden } = montar();
-    await servicio.iniciar();
-    const e1 = await servicio.comprobar({ manual: true });
-    expect(e1.fase).toBe('disponible');
-    expect(e1.actual).toBe(VERSION_ACTUAL);
-    expect(e1.nueva).toBe(VERSION_NUEVA);
-    expect(e1.notas).toContain('Novedades de 0.1.1');
+    it('firma válida: se ofrece con sus notas, se descarga, verifica y llega a «lista»; instala tras confirmar y respaldar', async () => {
+      const { servicio, carpeta, llamadas, orden } = montar();
+      await servicio.iniciar();
+      const e1 = await servicio.comprobar({ manual: true });
+      expect(e1.fase).toBe('disponible');
+      expect(e1.actual).toBe(VERSION_ACTUAL);
+      expect(e1.nueva).toBe(VERSION_NUEVA);
+      expect(e1.notas).toContain('Novedades de 0.1.1');
 
-    const e2 = await servicio.descargar();
-    expect(e2.fase).toBe('lista');
-    expect(e2.progreso).toBe(100);
-    expect(readFileSync(path.join(carpeta, NOMBRE)).equals(INSTALADOR)).toBe(true);
-    // El instalador solo se pidió DESPUÉS de leer y comprobar la firma.
-    const iSig = pedidos.indexOf(`/v${VERSION_NUEVA}/latest.yml.sig`);
-    const iExe = pedidos.indexOf(`/v${VERSION_NUEVA}/${NOMBRE}`);
-    expect(iSig).toBeGreaterThan(-1);
-    expect(iExe).toBeGreaterThan(iSig);
-    // Nada se instala solo.
-    expect(llamadas.instalar).toEqual([]);
+      const e2 = await servicio.descargar();
+      expect(e2.fase).toBe('lista');
+      expect(e2.progreso).toBe(100);
+      expect(readFileSync(path.join(carpeta, NOMBRE)).equals(INSTALADOR)).toBe(true);
+      // El instalador solo se pidió DESPUÉS de leer y comprobar la firma.
+      const iSig = pedidos.indexOf(`/v${VERSION_NUEVA}/latest.yml.sig`);
+      const iExe = pedidos.indexOf(`/v${VERSION_NUEVA}/${NOMBRE}`);
+      expect(iSig).toBeGreaterThan(-1);
+      expect(iExe).toBeGreaterThan(iSig);
+      // Nada se instala solo.
+      expect(llamadas.instalar).toEqual([]);
 
-    await servicio.instalar(true);
-    expect(orden).toEqual([`confirmar ${VERSION_NUEVA}`, 'respaldo', 'instalar']);
-    expect(llamadas.instalar).toEqual([[true, true]]);
-  });
+      await servicio.instalar(true);
+      expect(orden).toEqual([`confirmar ${VERSION_NUEVA}`, 'respaldo', 'instalar']);
+      expect(llamadas.instalar).toEqual([[true, true]]);
+    });
 
-  it.each(['firma_alterada', 'firma_ajena'] as const)(
-    '%s: se rechaza antes de pedir el instalador y no se instala nada',
-    async (m) => {
-      modo = m;
+    it.each(['firma_alterada', 'firma_ajena'] as const)(
+      '%s: se rechaza antes de pedir el instalador y no se instala nada',
+      async (m) => {
+        modo = m;
+        const { servicio, carpeta, llamadas } = montar();
+        await servicio.iniciar();
+        expect((await servicio.comprobar({ manual: true })).fase).toBe('disponible');
+        await expect(servicio.descargar()).rejects.toMatchObject({
+          codigo: 'actualizador.firma_invalida',
+        });
+        expect(servicio.estado().fase).toBe('error');
+        expect(servicio.estado().error).toBe('actualizador.firma_invalida');
+        expect(pedidos).not.toContain(`/v${VERSION_NUEVA}/${NOMBRE}`);
+        expect(llamadas.descargas).toBe(0);
+        expect(readdirSync(carpeta)).toEqual([]);
+        await expect(servicio.instalar(true)).rejects.toMatchObject({
+          codigo: 'actualizador.sin_actualizacion',
+        });
+        expect(llamadas.instalar).toEqual([]);
+      },
+    );
+
+    it('un latest.yml cambiado después de firmar (otro sha512) también se rechaza', async () => {
+      modo = 'yml_alterado';
       const { servicio, carpeta, llamadas } = montar();
       await servicio.iniciar();
-      expect((await servicio.comprobar({ manual: true })).fase).toBe('disponible');
+      await servicio.comprobar({ manual: true });
       await expect(servicio.descargar()).rejects.toMatchObject({
         codigo: 'actualizador.firma_invalida',
       });
-      expect(servicio.estado().fase).toBe('error');
-      expect(servicio.estado().error).toBe('actualizador.firma_invalida');
-      expect(pedidos).not.toContain(`/v${VERSION_NUEVA}/${NOMBRE}`);
       expect(llamadas.descargas).toBe(0);
+      expect(readdirSync(carpeta)).toEqual([]);
+    });
+
+    it('descarga cortada con la conexión (socket): error, nada queda a medias y no se instala', async () => {
+      modo = 'corte_socket';
+      const { servicio, carpeta, llamadas } = montar();
+      await servicio.iniciar();
+      await servicio.comprobar({ manual: true });
+      await expect(servicio.descargar()).rejects.toBeInstanceOf(Error);
+      expect(servicio.estado().fase).toBe('error');
+      expect(servicio.estado().error).toMatch(/^actualizador\./);
       expect(readdirSync(carpeta)).toEqual([]);
       await expect(servicio.instalar(true)).rejects.toMatchObject({
         codigo: 'actualizador.sin_actualizacion',
       });
       expect(llamadas.instalar).toEqual([]);
-    },
-  );
-
-  it('un latest.yml cambiado después de firmar (otro sha512) también se rechaza', async () => {
-    modo = 'yml_alterado';
-    const { servicio, carpeta, llamadas } = montar();
-    await servicio.iniciar();
-    await servicio.comprobar({ manual: true });
-    await expect(servicio.descargar()).rejects.toMatchObject({
-      codigo: 'actualizador.firma_invalida',
     });
-    expect(llamadas.descargas).toBe(0);
-    expect(readdirSync(carpeta)).toEqual([]);
-  });
 
-  it('descarga cortada con la conexión (socket): error, nada queda a medias y no se instala', async () => {
-    modo = 'corte_socket';
-    const { servicio, carpeta, llamadas } = montar();
-    await servicio.iniciar();
-    await servicio.comprobar({ manual: true });
-    await expect(servicio.descargar()).rejects.toBeInstanceOf(Error);
-    expect(servicio.estado().fase).toBe('error');
-    expect(servicio.estado().error).toMatch(/^actualizador\./);
-    expect(readdirSync(carpeta)).toEqual([]);
-    await expect(servicio.instalar(true)).rejects.toMatchObject({
-      codigo: 'actualizador.sin_actualizacion',
+    it('descarga que termina «bien» pero con la mitad de los bytes: el sha512 la rechaza y se BORRA', async () => {
+      modo = 'corte_limpio';
+      const { servicio, carpeta, llamadas } = montar();
+      await servicio.iniciar();
+      await servicio.comprobar({ manual: true });
+      await expect(servicio.descargar()).rejects.toMatchObject({
+        codigo: 'actualizador.firma_invalida',
+      });
+      // Llegó a bajar el archivo (lo pidió y lo escribió) y la verificación lo borró.
+      expect(llamadas.descargas).toBe(1);
+      expect(pedidos).toContain(`/v${VERSION_NUEVA}/${NOMBRE}`);
+      expect(existsSync(path.join(carpeta, NOMBRE))).toBe(false);
+      expect(servicio.estado().fase).toBe('error');
+      expect(llamadas.instalar).toEqual([]);
     });
-    expect(llamadas.instalar).toEqual([]);
-  });
 
-  it('descarga que termina «bien» pero con la mitad de los bytes: el sha512 la rechaza y se BORRA', async () => {
-    modo = 'corte_limpio';
-    const { servicio, carpeta, llamadas } = montar();
-    await servicio.iniciar();
-    await servicio.comprobar({ manual: true });
-    await expect(servicio.descargar()).rejects.toMatchObject({
-      codigo: 'actualizador.firma_invalida',
-    });
-    // Llegó a bajar el archivo (lo pidió y lo escribió) y la verificación lo borró.
-    expect(llamadas.descargas).toBe(1);
-    expect(pedidos).toContain(`/v${VERSION_NUEVA}/${NOMBRE}`);
-    expect(existsSync(path.join(carpeta, NOMBRE))).toBe(false);
-    expect(servicio.estado().fase).toBe('error');
-    expect(llamadas.instalar).toEqual([]);
-  });
-
-  it('el actualizador de la app nunca recibe la fuente de pruebas (solo existe en el motor y en esta prueba)', () => {
-    const dir = path.join(__dirname, '..', 'src');
-    const todos = (d: string): string[] =>
-      readdirSync(d, { withFileTypes: true }).flatMap((e) =>
-        e.isDirectory() ? todos(path.join(d, e.name)) : [path.join(d, e.name)],
-      );
-    const archivos = todos(dir).filter((f) => /\.(ts|vue)$/.test(f));
-    expect(archivos.length).toBeGreaterThan(100);
-    const usan = archivos.filter((f) => readFileSync(f, 'utf8').includes('fuentePruebas'));
-    // Toda llamada a crearMotorElectron( lleva como mucho 2 argumentos (nunca las opciones con la fuente de pruebas).
-    for (const f of archivos) {
-      const t = readFileSync(f, 'utf8');
-      for (const m of t.matchAll(/crearMotorElectron\(/g)) {
-        let prof = 1;
-        let i2 = m.index! + m[0].length;
-        let comas = 0;
-        for (; i2 < t.length && prof > 0; i2++) {
-          const c = t[i2];
-          if (c === '(' || c === '[' || c === '{') prof++;
-          else if (c === ')' || c === ']' || c === '}') prof--;
-          else if (c === ',' && prof === 1) comas++;
+    it('el actualizador de la app nunca recibe la fuente de pruebas (solo existe en el motor y en esta prueba)', () => {
+      const dir = path.join(__dirname, '..', 'src');
+      const todos = (d: string): string[] =>
+        readdirSync(d, { withFileTypes: true }).flatMap((e) =>
+          e.isDirectory() ? todos(path.join(d, e.name)) : [path.join(d, e.name)],
+        );
+      const archivos = todos(dir).filter((f) => /\.(ts|vue)$/.test(f));
+      expect(archivos.length).toBeGreaterThan(100);
+      const usan = archivos.filter((f) => readFileSync(f, 'utf8').includes('fuentePruebas'));
+      // Toda llamada a crearMotorElectron( lleva como mucho 2 argumentos (nunca las opciones con la fuente de pruebas).
+      for (const f of archivos) {
+        const t = readFileSync(f, 'utf8');
+        for (const m of t.matchAll(/crearMotorElectron\(/g)) {
+          let prof = 1;
+          let i2 = m.index! + m[0].length;
+          let comas = 0;
+          for (; i2 < t.length && prof > 0; i2++) {
+            const c = t[i2];
+            if (c === '(' || c === '[' || c === '{') prof++;
+            else if (c === ')' || c === ']' || c === '}') prof--;
+            else if (c === ',' && prof === 1) comas++;
+          }
+          const args = comas + 1 - (/,\s*\)$/.test(t.slice(m.index!, i2)) ? 1 : 0);
+          if (f.endsWith('actualizadorElectron.ts')) continue;
+          expect(
+            args,
+            `${path.basename(f)}: crearMotorElectron con ${args} argumentos`,
+          ).toBeLessThanOrEqual(2);
         }
-        const args = comas + 1 - (/,\s*\)$/.test(t.slice(m.index!, i2)) ? 1 : 0);
-        if (f.endsWith('actualizadorElectron.ts')) continue;
-        expect(
-          args,
-          `${path.basename(f)}: crearMotorElectron con ${args} argumentos`,
-        ).toBeLessThanOrEqual(2);
       }
-    }
-    expect(usan.map((f) => path.basename(f))).toEqual(['actualizadorElectron.ts']);
-  });
-});
+      expect(usan.map((f) => path.basename(f))).toEqual(['actualizadorElectron.ts']);
+    });
+  },
+);
