@@ -94,9 +94,9 @@ describe('G2h: agentes conectados', () => {
     expect(v.replace(/\s+/g, ' ')).toContain(
       'a.mcpRegistrado ? (a.instalado ? t.conectado : t.conectadoSinPrograma) : t.mcpSinRegistrar',
     );
-    expect(v).toContain('v-if="a.mcpSoportado && a.mcpRegistrado"');
+    expect(v).toContain('v-if="ve(\'desconectar\')"');
     expect(v).toContain("emit('desconectar')");
-    expect(v).toContain('v-else-if="a.mcpSoportado"');
+    expect(v).toContain('v-else-if="ve(\'conectar\')"');
     expect(fuente('vistas', 'Agentes.vue')).toContain("accion: 'quitar'");
     expect(fuente('vistas', 'ConectarAsistentes.vue')).toContain(
       "route.query['accion'] === 'quitar'",
