@@ -1,4 +1,11 @@
-import { existsSync, mkdirSync, symlinkSync, utimesSync, writeFileSync } from 'node:fs';
+import {
+  existsSync,
+  mkdirSync,
+  realpathSync,
+  symlinkSync,
+  utimesSync,
+  writeFileSync,
+} from 'node:fs';
 import path from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { PlataformaFalsa } from '../src/plataforma/falsa';
@@ -65,7 +72,9 @@ function arbol(raiz: string, carpetas: number, archivos: number): string[] {
 }
 
 async function montar(navegadores?: () => Promise<NavegadorLimpieza[]>) {
-  const raiz = await carpetaTemporal('pel-limpieza-lenta-');
+  // Ruta real: en los runners de Windows (RUNNER~1) y macOS (/var → /private/var) la temporal es un alias,
+  // y la limpieza compara con la ruta resuelta.
+  const raiz = realpathSync.native(await carpetaTemporal('pel-limpieza-lenta-'));
   const p = (...t: string[]): string => path.join(raiz, ...t);
   const datos = p('WolfCoreDev');
   mkdirSync(datos, { recursive: true });
