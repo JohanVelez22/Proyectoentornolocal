@@ -92,11 +92,11 @@ function tamano(n: number): string {
           <p v-else-if="respuesta.tamano === 0" class="herr-tenue">{{ t.sinCuerpo }}</p>
           <template v-else>
             <div class="herr-fila">
-              <NButton size="small" secondary @click="copiar(texto ?? '')">{{ t.copiar }}</NButton>
+              <NButton size="small" ghost @click="copiar(texto ?? '')">{{ t.copiar }}</NButton>
               <NButton
                 v-if="respuesta.cuerpo.json !== null"
                 size="small"
-                secondary
+                ghost
                 @click="crudo = !crudo"
                 >{{ crudo ? t.formato : t.crudo }}</NButton
               >

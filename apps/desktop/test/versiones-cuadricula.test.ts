@@ -218,7 +218,7 @@ describe('Versiones: lista por rama con lo instalado destacado (G1d)', () => {
       expect(b, b).toContain('size="small"');
       // La estrella es el único botón redondo (de icono); los demás, de texto, son secundarios.
       if (!b.includes('circle')) {
-        expect(b, b).toContain('secondary');
+        expect(b, b).toContain('ghost');
         expect(b, b).not.toContain('quaternary');
       }
     }

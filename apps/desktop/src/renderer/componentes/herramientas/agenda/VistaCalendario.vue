@@ -100,11 +100,11 @@ const VISTAS: Vista[] = ['mes', 'semana', 'dia'];
   <div class="herr">
     <div class="barra">
       <div class="herr-fila">
-        <NButton secondary circle :aria-label="t.anterior" @click="mover(-1)">
+        <NButton ghost circle :aria-label="t.anterior" @click="mover(-1)">
           <template #icon><NIcon :component="ChevronBack" /></template>
         </NButton>
-        <NButton secondary @click="foco = hoy">{{ t.hoy }}</NButton>
-        <NButton secondary circle :aria-label="t.siguiente" @click="mover(1)">
+        <NButton ghost @click="foco = hoy">{{ t.hoy }}</NButton>
+        <NButton ghost circle :aria-label="t.siguiente" @click="mover(1)">
           <template #icon><NIcon :component="ChevronForward" /></template>
         </NButton>
       </div>
@@ -113,7 +113,7 @@ const VISTAS: Vista[] = ['mes', 'semana', 'dia'];
         <NButton
           v-for="v in VISTAS"
           :key="v"
-          secondary
+          ghost
           :type="vista === v ? 'primary' : 'default'"
           :aria-pressed="vista === v"
           @click="vista = v"

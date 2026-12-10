@@ -49,20 +49,15 @@ const lineas = computed(() =>
       </template>
     </dl>
 
-    <NAlert
-      v-if="form.plantilla?.origen === 'importada'"
-      type="warning"
-      :bordered="false"
-      class="huella"
-    >
+    <NAlert v-if="form.plantilla?.origen === 'importada'" type="warning" class="huella">
       {{ textos.plantillas.lista.avisoImportada }}
     </NAlert>
 
-    <NAlert v-if="motorDistinto(form)" type="warning" :bordered="false" class="huella">
+    <NAlert v-if="motorDistinto(form)" type="warning" class="huella">
       {{ textos.errores.codigos['plantillas.motor_distinto'] }}
     </NAlert>
 
-    <NAlert v-if="descargaWordpress(form)" type="warning" :bordered="false" class="huella">
+    <NAlert v-if="descargaWordpress(form)" type="warning" class="huella">
       <template #icon
         ><NIcon><Warning /></NIcon
       ></template>

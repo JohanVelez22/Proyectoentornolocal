@@ -126,7 +126,7 @@ function cambiarNiveles(v: (string | number)[]): void {
         @update:value="elegir"
       />
       <NButton
-        secondary
+        ghost
         :aria-label="textos.acciones.actualizar"
         :title="textos.acciones.actualizar"
         :loading="ocupado('fuentes')"
@@ -177,6 +177,8 @@ function cambiarNiveles(v: (string | number)[]): void {
           {{ t.limpiar }}
         </NButton>
         <NButton
+          ghost
+          type="primary"
           size="small"
           :disabled="!registros.actual"
           :loading="ocupado('carpeta')"
@@ -201,7 +203,7 @@ function cambiarNiveles(v: (string | number)[]): void {
 
     <div v-if="registros.ocultas" class="mas">
       <span>{{ t.ocultas(registros.ocultas) }}</span>
-      <NButton size="tiny" secondary @click="registros.mostrarMas()">{{ t.mostrarMas }}</NButton>
+      <NButton size="tiny" ghost @click="registros.mostrarMas()">{{ t.mostrarMas }}</NButton>
     </div>
 
     <div class="visor-envoltura">

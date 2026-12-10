@@ -359,11 +359,12 @@ function probar(): void {
         <NAlert
           v-if="estado && (!estado.local.motor || modelosInstalados.length === 0)"
           type="info"
-          :show-icon="false"
           data-testid="voz-falta-local"
         >
           <p class="alerta-texto">{{ !estado.local.motor ? t.faltaMotor : t.faltaModelo }}</p>
-          <NButton size="small" @click="abrirVozATexto">{{ t.abrirVozATexto }}</NButton>
+          <NButton ghost type="primary" size="small" @click="abrirVozATexto">{{
+            t.abrirVozATexto
+          }}</NButton>
         </NAlert>
         <label v-else class="campo">
           <span class="etiqueta">{{ t.modeloLocal }}</span>
@@ -373,12 +374,7 @@ function probar(): void {
 
       <template v-else-if="via === 'proveedor'">
         <p class="tenue">{{ t.proveedorExplica }}</p>
-        <NAlert
-          v-if="!hayConAudio"
-          type="info"
-          :show-icon="false"
-          data-testid="voz-sin-proveedores"
-        >
+        <NAlert v-if="!hayConAudio" type="info" data-testid="voz-sin-proveedores">
           {{ t.sinProveedores }}
         </NAlert>
         <div v-else class="campos">
@@ -403,7 +399,7 @@ function probar(): void {
         <div class="agregar">
           <NButton
             type="primary"
-            secondary
+            ghost
             size="small"
             data-testid="voz-agregar-proveedor"
             @click="agregarProveedor('dictado')"
@@ -440,7 +436,7 @@ function probar(): void {
           {{ textoEstado }}
         </p>
         <NButton
-          type="success"
+          type="primary"
           size="small"
           :disabled="!puedeGuardar"
           :loading="ocupado('guardar')"
@@ -475,7 +471,7 @@ function probar(): void {
             />
           </label>
           <div class="campo boton-prueba">
-            <NButton type="success" size="small" secondary data-testid="voz-probar" @click="probar">
+            <NButton size="small" ghost data-testid="voz-probar" @click="probar">
               {{ probando ? tm.parar : t.probar }}
             </NButton>
           </div>
@@ -486,7 +482,7 @@ function probar(): void {
             <NButton
               type="success"
               size="small"
-              secondary
+              ghost
               data-testid="voz-descargar-naturales"
               @click="abrirTextoAVoz"
             >

@@ -66,7 +66,7 @@ const probar = (): void => void reproducir(sonido.value);
         <NButton
           v-for="p in PRESETS"
           :key="p"
-          secondary
+          ghost
           :loading="ocupado('tmp-crear')"
           @click="crear(p * 60_000, '')"
           >{{ rellenar(t.presetMin, { n: p }) }}</NButton
@@ -104,9 +104,7 @@ const probar = (): void => void reproducir(sonido.value);
         <NButton type="primary" :loading="ocupado('tmp-crear')" @click="iniciarMedida">{{
           t.iniciar
         }}</NButton>
-        <NButton type="success" secondary @click="probar">{{
-          textos.reloj.alarmas.probar
-        }}</NButton>
+        <NButton ghost @click="probar">{{ textos.reloj.alarmas.probar }}</NButton>
       </div>
       <p v-if="error" class="herr-error">{{ error }}</p>
       <p class="herr-tenue">{{ t.nota }}</p>
@@ -134,27 +132,27 @@ const probar = (): void => void reproducir(sonido.value);
         <div class="herr-fila acciones">
           <NButton
             v-if="x.estado === 'corriendo'"
-            secondary
+            ghost
             size="small"
             @click="accion('tmp', () => api().reloj.pausarTemporizador(x.id))"
             >{{ t.pausar }}</NButton
           >
           <NButton
             v-else-if="x.estado === 'pausado'"
-            secondary
+            ghost
             size="small"
             @click="accion('tmp', () => api().reloj.reanudarTemporizador(x.id))"
             >{{ t.reanudar }}</NButton
           >
           <NButton
-            secondary
+            ghost
             size="small"
             @click="accion('tmp', () => api().reloj.reiniciarTemporizador(x.id))"
             >{{ t.reiniciar }}</NButton
           >
           <NButton
             type="error"
-            secondary
+            ghost
             size="small"
             @click="accion('tmp', () => api().reloj.borrarTemporizador(x.id))"
             >{{ t.quitar }}</NButton

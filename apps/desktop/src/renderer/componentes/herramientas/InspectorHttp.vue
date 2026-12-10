@@ -370,7 +370,7 @@ const claseMetodo = (m: string): string => `metodo-${m.toLowerCase()}`;
           v-else
           size="small"
           type="error"
-          secondary
+          ghost
           :loading="ocupado('detener')"
           @click="detener"
         >
@@ -408,13 +408,13 @@ const claseMetodo = (m: string): string => `metodo-${m.toLowerCase()}`;
       </template>
 
       <div class="herr-fila acciones">
-        <NButton size="small" secondary :disabled="!activo" @click="irATuneles">
+        <NButton size="small" ghost :disabled="!activo" @click="irATuneles">
           <template #icon
             ><NIcon><CloudUploadOutline /></NIcon
           ></template>
           {{ t.tunel }}
         </NButton>
-        <NButton size="small" secondary @click="abrirRespuesta">
+        <NButton size="small" ghost @click="abrirRespuesta">
           <template #icon
             ><NIcon><Settings /></NIcon
           ></template>
@@ -429,7 +429,7 @@ const claseMetodo = (m: string): string => `metodo-${m.toLowerCase()}`;
           <NButton
             type="success"
             size="small"
-            secondary
+            ghost
             :disabled="!lista.length"
             :loading="ocupado('exportar')"
           >
@@ -441,7 +441,7 @@ const claseMetodo = (m: string): string => `metodo-${m.toLowerCase()}`;
         </MenuDesplegable>
         <NButton
           size="small"
-          secondary
+          ghost
           :disabled="!lista.length"
           :loading="ocupado('limpiar')"
           @click="limpiar"
@@ -500,7 +500,7 @@ const claseMetodo = (m: string): string => `metodo-${m.toLowerCase()}`;
           <code class="ruta-detalle">{{ detalle.ruta }}</code>
           <span class="herr-tenue">{{ t.desde(detalle.ip, hora(detalle.hora)) }}</span>
           <span class="separador" />
-          <NButton size="small" secondary :loading="ocupado('curl')" @click="copiarCurl">
+          <NButton size="small" ghost :loading="ocupado('curl')" @click="copiarCurl">
             <template #icon
               ><NIcon><Copy /></NIcon
             ></template>
@@ -764,9 +764,9 @@ const claseMetodo = (m: string): string => `metodo-${m.toLowerCase()}`;
       </div>
       <template #footer>
         <div class="herr-fila fin">
-          <NButton secondary @click="editando = false">{{ textos.acciones.cancelar }}</NButton>
+          <NButton ghost @click="editando = false">{{ textos.acciones.cancelar }}</NButton>
           <NButton
-            type="success"
+            type="primary"
             :disabled="codigo === null || cabecerasNoValidas.length > 0"
             :loading="ocupado('respuesta')"
             @click="guardarRespuesta"

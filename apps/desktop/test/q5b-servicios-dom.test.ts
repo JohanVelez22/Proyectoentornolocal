@@ -170,7 +170,11 @@ describe('Servicios › tarjeta de phpMyAdmin', () => {
       s.porId['mysql'] = estado('mysql', opciones.motor ?? 'encendido');
     });
     await esperar();
-    await vi.waitFor(() => expect(r.el.querySelector('[data-testid="pma-abrir"]')).not.toBeNull());
+    await vi.waitFor(() =>
+      expect(
+        r.el.querySelector('[data-testid="pma-abrir"], [data-testid="pma-encender-motor"]'),
+      ).not.toBeNull(),
+    );
     await esperar();
     return { ...r, abrir, api };
   }
@@ -204,10 +208,14 @@ describe('Servicios › tarjeta de phpMyAdmin', () => {
     expect(el.textContent).toContain(t.pma.sinProyectos);
   });
 
-  it('con MySQL/MariaDB apagado queda apagado y lo explica', async () => {
+  it('con MySQL/MariaDB apagado ofrece encenderlo en vez de un «Abrir» gris (P2)', async () => {
     const { el } = await tarjeta({ motor: 'apagado', bases: { tienda: base('mysql', 'x') } });
-    expect(boton(el).disabled).toBe(true);
-    expect(el.textContent).toContain(t.pma.encenderMotor);
+    expect(boton(el)).toBeNull();
+    const encender = el.querySelector(
+      '[data-testid="pma-encender-motor"]',
+    ) as HTMLButtonElement | null;
+    expect(encender).not.toBeNull();
+    expect(encender!.disabled).toBe(false);
   });
 
   it('sin PHP encendido queda apagado con el motivo de siempre', async () => {

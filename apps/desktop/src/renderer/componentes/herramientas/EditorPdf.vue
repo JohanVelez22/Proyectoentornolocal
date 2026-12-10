@@ -847,7 +847,7 @@ const textoAvisosPdf = computed(() => {
         <NButton
           type="success"
           size="small"
-          secondary
+          ghost
           :loading="ocupado('armar') || ocupado('guardar')"
           @click="guardarComo()"
         >
@@ -856,7 +856,7 @@ const textoAvisosPdf = computed(() => {
         <NButton
           v-if="fuentes[0]?.ruta"
           size="small"
-          secondary
+          ghost
           :disabled="!modificado"
           @click="panelReemplazar = true"
         >
@@ -880,13 +880,7 @@ const textoAvisosPdf = computed(() => {
 
     <template v-else>
       <!-- Lo que el PDF trae de riesgo: se dice y no se ejecuta ni se abre nada. -->
-      <NAlert
-        v-if="textoAvisosPdf.length"
-        type="info"
-        :bordered="false"
-        :show-icon="false"
-        class="seguridad"
-      >
+      <NAlert v-if="textoAvisosPdf.length" type="info" class="seguridad">
         <strong>{{ t.seguridad.titulo }}</strong>
         <span v-for="x in textoAvisosPdf" :key="x"> {{ x }}</span>
       </NAlert>
@@ -908,9 +902,7 @@ const textoAvisosPdf = computed(() => {
           >
             {{ t.reemplazarBoton }}
           </NButton>
-          <NButton size="small" secondary @click="panelReemplazar = false">{{
-            t.cancelar
-          }}</NButton>
+          <NButton size="small" ghost @click="panelReemplazar = false">{{ t.cancelar }}</NButton>
         </div>
       </section>
 
@@ -1049,7 +1041,7 @@ const textoAvisosPdf = computed(() => {
         <NButton
           v-if="puedeEditarTexto"
           size="small"
-          secondary
+          ghost
           :title="tr.editarTextoAyuda"
           data-testid="pdf-editar-texto"
           @click="editarSeleccion"
@@ -1084,7 +1076,7 @@ const textoAvisosPdf = computed(() => {
           <NButton type="primary" size="small" @click="confirmarInsercion">{{
             t.paginas.insertarBoton
           }}</NButton>
-          <NButton size="small" secondary @click="cancelarInsercion">{{ t.cancelar }}</NButton>
+          <NButton size="small" ghost @click="cancelarInsercion">{{ t.cancelar }}</NButton>
         </div>
       </section>
 
@@ -1180,7 +1172,7 @@ const textoAvisosPdf = computed(() => {
           v-for="r in RELACIONADAS"
           :key="r"
           size="small"
-          secondary
+          ghost
           :data-relacionada="r"
           @click="irARelacionada(r)"
         >

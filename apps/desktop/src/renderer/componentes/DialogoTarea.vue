@@ -356,7 +356,7 @@ async function aceptar(): Promise<void> {
         <span>{{ t.activa }}</span>
       </div>
 
-      <NAlert type="warning" :show-icon="false" class="advertencia">{{ t.advertencia }}</NAlert>
+      <NAlert type="warning" class="advertencia">{{ t.advertencia }}</NAlert>
       <AvisoPlegable :titulo="textos.tareas.repoEjecutaResumen" class="advertencia">
         <template v-for="(tr, i) in tramosCodigo(textos.tareas.repoEjecuta)" :key="i">
           <code v-if="tr.codigo">{{ tr.texto }}</code>
@@ -368,7 +368,7 @@ async function aceptar(): Promise<void> {
       </NCheckbox>
 
       <div class="botones">
-        <NButton secondary :disabled="ocupado('guardar')" @click="mostrar = false">
+        <NButton ghost :disabled="ocupado('guardar')" @click="mostrar = false">
           {{ textos.acciones.cancelar }}
         </NButton>
         <NButton

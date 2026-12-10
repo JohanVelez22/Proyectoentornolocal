@@ -66,13 +66,13 @@ const error = computed(() => {
         </div>
       </div>
       <div class="herr-fila">
-        <NButton secondary data-testid="nit-copiar" @click="copiar(resultado.formateado)">
+        <NButton ghost data-testid="nit-copiar" @click="copiar(resultado.formateado)">
           <template #icon
             ><NIcon><Copy /></NIcon
           ></template>
           {{ t.copiar }}
         </NButton>
-        <NButton secondary data-testid="nit-copiar-plano" @click="copiar(resultado.plano)">
+        <NButton ghost data-testid="nit-copiar-plano" @click="copiar(resultado.plano)">
           <template #icon
             ><NIcon><Copy /></NIcon
           ></template>
@@ -82,8 +82,6 @@ const error = computed(() => {
       <NAlert
         v-if="resultado.dvEscrito !== null"
         :type="resultado.dvEscrito === resultado.dv ? 'success' : 'error'"
-        :show-icon="false"
-        :bordered="false"
         data-testid="nit-verificacion"
       >
         {{
@@ -107,7 +105,7 @@ const error = computed(() => {
       </details>
     </section>
 
-    <NAlert type="info" :show-icon="false" :bordered="false" data-testid="nit-cedula">
+    <NAlert type="info" data-testid="nit-cedula">
       <strong>{{ t.cedulaTitulo }}</strong> {{ t.cedula }}
     </NAlert>
     <p class="herr-tenue">{{ t.privacidad }}</p>

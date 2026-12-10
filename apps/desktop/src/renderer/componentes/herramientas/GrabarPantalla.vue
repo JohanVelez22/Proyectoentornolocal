@@ -30,15 +30,21 @@ async function abrir(): Promise<void> {
   <div class="herr">
     <p class="herr-tenue">{{ textos.grabacionExtra.alternativaNota }}</p>
     <div v-if="sistema === 'windows'" class="herr-fila">
-      <NButton size="small" :loading="ocupado('grabar-pantalla')" @click="abrir">
+      <NButton
+        ghost
+        type="primary"
+        size="small"
+        :loading="ocupado('grabar-pantalla')"
+        @click="abrir"
+      >
         <template #icon
           ><NIcon><Videocam /></NIcon
         ></template>
         {{ t.abrir }}
       </NButton>
     </div>
-    <NAlert v-if="abierta === true" type="success" :show-icon="false">{{ t.abierta }}</NAlert>
-    <NAlert v-else-if="abierta === false" type="warning" :show-icon="false">
+    <NAlert v-if="abierta === true" type="success">{{ t.abierta }}</NAlert>
+    <NAlert v-else-if="abierta === false" type="warning">
       {{ t.noSePudo }}
     </NAlert>
     <section class="guia" :aria-labelledby="'guia-grabar'">

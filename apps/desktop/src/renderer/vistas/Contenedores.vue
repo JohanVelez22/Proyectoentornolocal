@@ -170,10 +170,10 @@ function registros(c: Contenedor): void {
       <p class="parrafo">{{ t.queSon }}</p>
       <p class="parrafo">{{ t.sinMotor }}</p>
       <NSpace>
-        <NButton type="success" size="small" @click="abrir(URL_DOCKER)">{{
+        <NButton ghost type="success" size="small" @click="abrir(URL_DOCKER)">{{
           t.instalarDocker
         }}</NButton>
-        <NButton type="success" size="small" @click="abrir(URL_PODMAN)">{{
+        <NButton ghost type="success" size="small" @click="abrir(URL_PODMAN)">{{
           t.instalarPodman
         }}</NButton>
       </NSpace>
@@ -206,7 +206,7 @@ function registros(c: Contenedor): void {
     </NAlert>
 
     <NAlert v-if="remoto" type="warning" :show-icon="true" class="nota">{{ t.remoto }}</NAlert>
-    <NAlert v-if="estado?.origen === 'path'" type="info" :show-icon="false" class="nota">
+    <NAlert v-if="estado?.origen === 'path'" type="info" class="nota">
       {{ t.desdePath }}
     </NAlert>
 

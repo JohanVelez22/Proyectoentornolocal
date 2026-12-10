@@ -31,6 +31,8 @@ const CONVERTIDOS: Record<string, [string, string][]> = {
 const SE_QUEDAN_A_LA_VISTA: Record<string, string> = {
   'componentes/herramientas/EdicionWindows.vue|t.soloIdiomaTexto':
     'advertencia previa: Home Single Language no admite el cambio de edición y debe verse antes de intentarlo',
+  'componentes/herramientas/EdicionWindows.vue|t.puntoApagada':
+    'resultado de una acción: el punto de restauración no se creó y el aviso dice por qué y qué hacer; plegarlo escondería el motivo',
   'componentes/herramientas/MiRed.vue|t.carpetas.confirmar.uac': 'confirmación (UAC)',
   'componentes/herramientas/MiRed.vue|t.equipos.confirmar.limites': 'confirmación',
   'componentes/herramientas/MiRed.vue|t.velocidad.nota':

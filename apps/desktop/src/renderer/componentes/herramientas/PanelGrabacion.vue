@@ -232,10 +232,10 @@ const calidadNombre = (c: CalidadGrabacion): string => t.calidades[c];
   <div class="herr">
     <p class="herr-tenue">{{ t.ayuda }}</p>
 
-    <NAlert v-if="ui && !ui.disponible" type="warning" :show-icon="false">
+    <NAlert v-if="ui && !ui.disponible" type="warning">
       {{ t.noDisponible }}
     </NAlert>
-    <NAlert v-if="textoError" type="error" :show-icon="false" closable>{{ textoError }}</NAlert>
+    <NAlert v-if="textoError" type="error" closable>{{ textoError }}</NAlert>
 
     <!-- Una grabación en marcha -->
     <section
@@ -273,7 +273,7 @@ const calidadNombre = (c: CalidadGrabacion): string => t.calidades[c];
       <div class="herr-fila">
         <NButton
           v-if="estado.fase === 'grabando' || estado.fase === 'pausada'"
-          secondary
+          ghost
           :loading="ocupado('grab-orden')"
           @click="orden(estado.fase === 'pausada' ? 'reanudar' : 'pausar')"
         >
@@ -315,7 +315,7 @@ const calidadNombre = (c: CalidadGrabacion): string => t.calidades[c];
       <div class="herr-fila">
         <NButton
           type="primary"
-          secondary
+          ghost
           :loading="ocupado('grab-vista')"
           @click="ejecutar('grab-vista', () => api().grabacion.verVistaPrevia())"
         >
@@ -326,7 +326,7 @@ const calidadNombre = (c: CalidadGrabacion): string => t.calidades[c];
         </NButton>
         <NButton
           v-if="!estado.resultado.guardadoEn"
-          type="success"
+          type="primary"
           :loading="ocupado('grab-guardar')"
           @click="guardar"
         >
@@ -389,7 +389,7 @@ const calidadNombre = (c: CalidadGrabacion): string => t.calidades[c];
           {{ tipo === 'pantalla' ? tp.pantallaAyuda : tp.ventanaAyuda }}
         </p>
         <div v-else class="herr-fila">
-          <NButton secondary :loading="ocupado('grab-area')" @click="elegirArea">
+          <NButton ghost :loading="ocupado('grab-area')" @click="elegirArea">
             {{ areaElegida ? t.otraArea : t.elegirArea }}
           </NButton>
           <span v-if="areaElegida" class="herr-tenue">{{
@@ -561,7 +561,7 @@ const calidadNombre = (c: CalidadGrabacion): string => t.calidades[c];
           <span>{{ t.atajoDetener }}</span>
           <span class="atajo">
             <kbd>{{ cambiandoAtajo ? t.pulseAtajo : config.atajoDetener }}</kbd>
-            <NButton size="small" secondary @click="cambiandoAtajo = !cambiandoAtajo">
+            <NButton size="small" ghost @click="cambiandoAtajo = !cambiandoAtajo">
               {{ t.cambiar }}
             </NButton>
           </span>
@@ -599,7 +599,7 @@ const calidadNombre = (c: CalidadGrabacion): string => t.calidades[c];
         </div>
       </section>
 
-      <NAlert type="warning" :show-icon="false">{{ t.privacidad }}</NAlert>
+      <NAlert type="warning">{{ t.privacidad }}</NAlert>
 
       <div class="herr-fila">
         <NButton

@@ -30,7 +30,7 @@ describe('F08: tarjeta de agente', () => {
 
   it('«Ver versión» tiene forma de botón y origen y ruta comparten fila', () => {
     const t = fuente('componentes/TarjetaAgente.vue');
-    expect(t).toMatch(/size="small"\s+secondary\s+:loading="ocupadoVersion"/);
+    expect(t).toMatch(/size="small"\s+ghost\s+:loading="ocupadoVersion"/);
     expect(t).not.toContain('<dt>&nbsp;</dt>');
   });
 });

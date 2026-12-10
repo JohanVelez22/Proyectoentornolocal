@@ -96,7 +96,7 @@ async function agregar(): Promise<void> {
           :aria-label="t.agregar"
         />
       </div>
-      <NButton secondary :disabled="!nueva" @click="agregar">{{ t.agregarBoton }}</NButton>
+      <NButton ghost :disabled="!nueva" @click="agregar">{{ t.agregarBoton }}</NButton>
     </div>
 
     <p v-if="elegidas.length === 0" class="herr-tenue">{{ t.vacio }}</p>
@@ -109,7 +109,7 @@ async function agregar(): Promise<void> {
         <div class="herr-fila acciones">
           <NButton
             type="error"
-            secondary
+            ghost
             size="small"
             @click="guardar(elegidas.filter((x) => x !== z))"
             >{{ t.quitar }}</NButton

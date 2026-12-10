@@ -111,6 +111,24 @@ function textoBotones(r: TemaResuelto): Record<string, string> {
 }
 
 /**
+ * Texto de los botones sin relleno (`ghost`, la variante de toda acción secundaria desde la ronda
+ * del 11 dic): verde, rojo y ámbar usan el color de texto de estado del tema, que ya llega a 4,5:1
+ * sobre la tarjeta en los 31 temas (el color vivo del tipo se queda en el borde).
+ */
+export function textoBotonesSinRelleno(r: TemaResuelto): Record<string, string> {
+  const res: Record<string, string> = {};
+  const tipos: Record<string, string> = {
+    Success: r.textoEstado.ok,
+    Warning: r.textoEstado.aviso,
+    Error: r.textoEstado.error,
+  };
+  for (const [t, c] of Object.entries(tipos)) {
+    for (const e of ['', 'Hover', 'Pressed', 'Focus']) res[`textColorGhost${e}${t}`] = c;
+  }
+  return res;
+}
+
+/**
  * Fondo de los campos (inputs, selectores, número, fecha, hora, menciones): la superficie de la
  * tarjeta con un toque del acento, para que cada tema se vea propio (Naive pone un gris blanco
  * translúcido que desentona). Con foco el tinte sube un poco; deshabilitado se apaga hacia la tarjeta.
@@ -239,6 +257,7 @@ export function temaDe(
     },
     Button: {
       ...textoBotones(r),
+      ...textoBotonesSinRelleno(r),
       // Los botones "secundarios" y las etiquetas tiñen su fondo con el color del tipo: con menos
       // tinte el texto del mismo color llega a 4.5:1 (con el 16 % de Naive se quedaba en 3.5–4.1:1).
       colorOpacitySecondary: oscuro ? '0.07' : '0.05',
@@ -264,9 +283,8 @@ export function temaDe(
     },
     ...popupsNaive(popup, r),
     Steps: pasosLegibles(r.texto3),
-    // Temas con nombre: avisos con fondo sólido y texto que llega a 4.5:1 (con el tinte de Naive el
-    // texto de un aviso en Dracula quedaba en 3.9:1). WolfCore ya está calibrado.
-    ...(id === 'claro' || id === 'oscuro' ? {} : { Alert: avisosLegibles(r) }),
+    // Avisos con el mismo gesto en los 31 temas: tinte tenue, franja, icono y texto en AA.
+    Alert: avisosTema(r),
     ...bordesDeControl(r),
   };
   // La insignia de la campana: texto blanco sobre rojo (el rosa claro del error no da contraste).
@@ -275,34 +293,39 @@ export function temaDe(
 }
 
 /**
- * Colores de los avisos (`NAlert`) de un tema con nombre: el fondo es el color del tipo fundido con la
- * tarjeta, con el tinte justo para que el texto del tema llegue a 4.5:1 (QA final 2).
+ * Avisos (`NAlert`) de los 31 temas, también WolfCore claro y oscuro (ronda del 11 dic, P2, §10.3):
+ * «tinte + franja + icono». El fondo es el color del tipo fundido con la tarjeta con un tinte FIJO
+ * y tenue (claro 8 %, oscuro 14 %), así el texto principal del tema llega siempre a AA; un borde fino
+ * del color al 30 %; el icono, siempre visible, en el color del tipo (≥ 3:1 con la tarjeta, si no el
+ * texto de estado) y la franja lateral de 3 px la pinta `estilos.css` con ese mismo color. El título
+ * va en el texto de estado del tema (≥ 4,5:1; si no llegara, el texto principal). Lo comprueba
+ * `avisos-contraste.test.ts` en los 31 temas × 4 tipos.
  */
-export function avisosLegibles(r: TemaResuelto): Record<string, string> {
+export function avisosTema(r: TemaResuelto): Record<string, string> {
+  const tarjeta = r.tarjeta.startsWith('#') ? r.tarjeta : r.oscuro ? '#1b1c23' : '#fcfcfd';
+  const alfa = r.oscuro ? 0.14 : 0.08;
   const tipos = {
-    Info: r.estado.info,
-    Success: r.estado.ok,
-    Warning: r.estado.aviso,
-    Error: r.estado.error,
+    Info: [r.estado.info, r.textoEstado.enlace],
+    Success: [r.estado.ok, r.textoEstado.ok],
+    Warning: [r.estado.aviso, r.textoEstado.aviso],
+    Error: [r.estado.error, r.textoEstado.error],
+  } as const;
+  const salida: Record<string, string> = {
+    borderRadius: '10px',
+    padding: '10px 12px',
+    iconSize: '18px',
+    iconMargin: '11px 8px 0 14px',
+    iconMarginRtl: '11px 14px 0 8px',
   };
-  const salida: Record<string, string> = {};
-  for (const [tipo, color] of Object.entries(tipos)) {
-    let alfa = r.oscuro ? 0.25 : 0.16;
-    let fondo = fundir(color, alfa, r.tarjeta);
-    // También el texto secundario (botones y textos dentro del aviso) llega a 4.5:1.
-    const minimo = (): number =>
-      Math.min(
-        contraste(r.texto, fondo),
-        r.texto2.startsWith('#') ? contraste(r.texto2, fondo) : Infinity,
-      );
-    while (minimo() < 4.6 && alfa > 0.04) {
-      alfa -= 0.02;
-      fondo = fundir(color, alfa, r.tarjeta);
-    }
+  for (const [tipo, [color, texto]] of Object.entries(tipos)) {
+    const fondo = fundir(color, alfa, tarjeta);
+    const titulo = contraste(texto, fondo) >= 4.5 ? texto : r.texto;
+    const icono = contraste(color, tarjeta) >= 3 && contraste(color, fondo) >= 3 ? color : titulo;
     salida['color' + tipo] = fondo;
+    salida['border' + tipo] = `1px solid ${fundir(color, 0.3, tarjeta)}`;
+    salida['iconColor' + tipo] = icono;
+    salida['titleTextColor' + tipo] = titulo;
     salida['contentTextColor' + tipo] = r.texto;
-    salida['titleTextColor' + tipo] = r.texto;
-    salida['border' + tipo] = `1px solid ${fundir(color, Math.min(1, alfa + 0.2), r.tarjeta)}`;
   }
   return salida;
 }

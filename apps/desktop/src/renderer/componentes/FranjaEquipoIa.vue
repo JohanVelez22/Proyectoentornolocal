@@ -36,7 +36,25 @@ const valorDisco = computed(() => {
   const tipo = d ? etiquetaTipoDisco(d.tipo, te) : null;
   return [d?.unidad, tipo].filter((x): x is string => !!x).join(' · ') || sinDato;
 });
+/**
+ * Disco de los modelos (ronda del 11 dic, P2): total, libre y ocupado con una barra, para decidir
+ * de un vistazo si cabe otro modelo de varios GB. Sin el total se queda en «X libres».
+ */
+const usoDisco = computed(() => {
+  const total = props.equipo.disco?.totalBytes ?? null;
+  const libre = props.equipo.libreBytes;
+  if (total === null || !total || libre === null || libre === undefined) return null;
+  const usado = Math.max(0, total - libre);
+  const pct = Math.min(100, Math.round((usado / total) * 100));
+  return { total, libre, usado, pct };
+});
 const detalleDisco = computed(() => {
+  const u = usoDisco.value;
+  if (u)
+    return rellenar(te.discoDetalle, {
+      libre: formatearTamano(u.libre),
+      total: formatearTamano(u.total),
+    });
   const l = props.equipo.libreBytes;
   return l === null || l === undefined
     ? sinDato
@@ -81,6 +99,22 @@ const detalleDisco = computed(() => {
           <span class="ficha-etiqueta">{{ t.discoModelos }}</span>
           <strong class="ficha-valor" data-testid="equipo-disco">{{ valorDisco }}</strong>
           <span class="ficha-detalle" data-testid="equipo-libre">{{ detalleDisco }}</span>
+          <template v-if="usoDisco">
+            <span
+              class="barra-disco"
+              :class="{ llena: usoDisco.pct >= 90 }"
+              role="meter"
+              aria-valuemin="0"
+              aria-valuemax="100"
+              :aria-valuenow="usoDisco.pct"
+              :aria-label="textos.p2.disco.ocupados(formatearTamano(usoDisco.usado), usoDisco.pct)"
+              data-testid="equipo-disco-barra"
+              ><span class="barra-disco-uso" :style="{ width: `${usoDisco.pct}%` }"
+            /></span>
+            <span class="ficha-detalle" data-testid="equipo-ocupado">{{
+              textos.p2.disco.ocupados(formatearTamano(usoDisco.usado), usoDisco.pct)
+            }}</span>
+          </template>
         </div>
       </li>
     </ul>
@@ -127,9 +161,29 @@ const detalleDisco = computed(() => {
 }
 .ficha-texto {
   display: flex;
+  flex: 1;
   flex-direction: column;
   min-width: 0;
   gap: 2px;
+}
+/* Barra de uso del disco: el acento; roja desde el 90 % (queda poco para otro modelo). */
+.barra-disco {
+  display: block;
+  width: 100%;
+  height: 6px;
+  margin-block: var(--wc-esp-1) 2px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--wc-esqueleto-brillo);
+}
+.barra-disco-uso {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--acento);
+}
+.barra-disco.llena .barra-disco-uso {
+  background: var(--texto-peligro, #d03050);
 }
 .ficha-etiqueta {
   color: var(--wc-texto-secundario);

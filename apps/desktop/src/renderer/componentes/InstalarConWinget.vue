@@ -67,8 +67,8 @@ async function confirmar(): Promise<void> {
     <NButton
       v-if="!comando && !ocupado('instalar')"
       size="small"
-      type="success"
-      :secondary="!primario"
+      :type="primario ? 'primary' : 'success'"
+      :ghost="!primario"
       :loading="ocupado('comando')"
       :data-testid="`winget-${app}-pedir`"
       @click="pedir"
@@ -91,7 +91,7 @@ async function confirmar(): Promise<void> {
       />
       <div v-else class="fila">
         <NButton
-          type="success"
+          type="primary"
           size="small"
           :data-testid="`winget-${app}-confirmar`"
           @click="confirmar"
@@ -103,14 +103,7 @@ async function confirmar(): Promise<void> {
       <p v-if="fallo" class="error" role="alert">{{ t.fallo }}</p>
     </section>
 
-    <NAlert
-      v-if="resultado"
-      type="success"
-      :show-icon="false"
-      :bordered="false"
-      role="status"
-      :data-testid="`winget-${app}-resultado`"
-    >
+    <NAlert v-if="resultado" type="success" role="status" :data-testid="`winget-${app}-resultado`">
       {{ resultado.resultado === 'ya-estaba' ? t.yaEstaba : t.hecho }}
       <details v-if="resultado.salida.trim()" class="salida">
         <summary>{{ t.verSalida }}</summary>

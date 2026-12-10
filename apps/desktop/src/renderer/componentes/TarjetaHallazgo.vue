@@ -87,7 +87,7 @@ const resultado = computed(() => {
         v-for="a in accesos"
         :key="a.id"
         size="small"
-        secondary
+        ghost
         :data-acceso="a.id"
         @click="emit('ir', a)"
       >
@@ -114,7 +114,7 @@ const resultado = computed(() => {
         </NButton>
         <NButton
           v-if="hallazgo.alternativa && !hallazgo.alternativa.soloInforma"
-          secondary
+          ghost
           size="small"
           :disabled="aplicando"
           @click="emit('pedir', true)"
@@ -123,7 +123,7 @@ const resultado = computed(() => {
         </NButton>
         <NButton
           v-if="rep.comandoManual"
-          secondary
+          ghost
           size="small"
           @click="emit('copiar', rep.comandoManual)"
         >
@@ -164,7 +164,7 @@ const resultado = computed(() => {
         </template>
       </div>
     </div>
-    <NAlert v-if="resultado" :type="resultado.tipo" :show-icon="false" class="resultado">
+    <NAlert v-if="resultado" :type="resultado.tipo" class="resultado">
       {{ resultado.texto }}
     </NAlert>
   </article>

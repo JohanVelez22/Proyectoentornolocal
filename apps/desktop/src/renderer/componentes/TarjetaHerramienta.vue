@@ -24,6 +24,7 @@ import {
   motivoPmaApagado,
   type ProyectoConMysql,
 } from '../utilidades/phpMyAdminMenu';
+import { estadoGestor } from '../utilidades/estadosTarjeta';
 import { esNumeroVersion, textoVersionHerramienta } from '../utilidades/version';
 import EstadoPunto from './EstadoPunto.vue';
 
@@ -154,6 +155,29 @@ const motivoPma = computed(() =>
       })
     : null,
 );
+/**
+ * phpMyAdmin instalado y con PHP, pero sin MySQL ni MariaDB encendidos: en vez de un «Abrir» gris,
+ * «Encender MySQL» (utilidades/estadosTarjeta, P2). Se enciende el primer motor compatible.
+ */
+const motorParaPma = computed(() => {
+  if (!esPma.value || !instalada.value) return null;
+  const d = disponibilidad.value as DisponibilidadPhpMyAdmin | null;
+  const v = estadoGestor({
+    motorCompatible: true,
+    phpInstalado: true,
+    gestorInstalado: true,
+    phpEncendido: d?.disponible === true,
+    motorEncendido: motorEncendido.value,
+  });
+  if (v.principal !== 'encenderMotor') return null;
+  return (
+    servicios.lista.find((x) => x.id.startsWith('mysql') || x.id.startsWith('mariadb')) ?? null
+  );
+});
+function encenderMotorPma(): void {
+  const m = motorParaPma.value;
+  if (m) void ejecutar('encender-motor', () => api().servicios.iniciar(m.id));
+}
 const opcionesPma = computed(() =>
   (proyectosMysql.value ?? []).map((p) => ({
     key: p.id,
@@ -210,6 +234,7 @@ watch(
 
 <template>
   <article
+    :data-foco="`herramienta:${herramienta}`"
     class="tarjeta wc-tarjeta-tema wc-tarjeta-tema--fija"
     :class="{ 'estado-encendido': estado.punto === 'encendido' }"
   >
@@ -266,7 +291,7 @@ watch(
           v-else-if="!instalada"
           type="success"
           size="small"
-          secondary
+          ghost
           :loading="ocupado('instalar')"
           @click="instalar"
         >
@@ -278,7 +303,7 @@ watch(
         <NButton
           v-else-if="esComposer"
           size="small"
-          secondary
+          ghost
           :loading="ocupado('actualizar')"
           @click="actualizar"
         >
@@ -286,6 +311,16 @@ watch(
             ><NIcon><Refresh /></NIcon
           ></template>
           {{ tx.acciones.actualizar }}
+        </NButton>
+        <NButton
+          v-else-if="motorParaPma"
+          size="small"
+          type="primary"
+          :loading="ocupado('encender-motor')"
+          data-testid="pma-encender-motor"
+          @click="encenderMotorPma"
+        >
+          {{ tx.p2.gestor.encenderMotor(motorParaPma.nombre) }}
         </NButton>
         <!-- phpMyAdmin no tiene pantalla de inicio: se elige el proyecto y entra ya autenticado. -->
         <MenuDesplegable
@@ -302,8 +337,9 @@ watch(
               <template #trigger>
                 <span class="envoltorio-abrir">
                   <NButton
+                    type="primary"
                     size="small"
-                    secondary
+                    ghost
                     :disabled="!!motivoPma"
                     :loading="ocupado('abrir')"
                     data-testid="pma-abrir"
@@ -321,8 +357,9 @@ watch(
         </MenuDesplegable>
         <NButton
           v-else
+          type="primary"
           size="small"
-          secondary
+          ghost
           :disabled="!disponibilidad?.disponible"
           :loading="ocupado('abrir')"
           @click="abrirAdminer"

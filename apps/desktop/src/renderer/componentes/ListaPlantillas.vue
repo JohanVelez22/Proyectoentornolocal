@@ -25,7 +25,7 @@ const fecha = (iso: string): string => iso.slice(0, 10);
   <section class="plantillas" :aria-label="t.titulo">
     <div class="cabeza">
       <h4 class="titulo">{{ t.titulo }}</h4>
-      <NButton size="tiny" secondary @click="emit('desdeCarpeta')">
+      <NButton size="tiny" ghost @click="emit('desdeCarpeta')">
         <template #icon
           ><NIcon><FolderOpen /></NIcon
         ></template>

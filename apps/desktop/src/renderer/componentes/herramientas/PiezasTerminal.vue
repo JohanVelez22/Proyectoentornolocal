@@ -401,13 +401,7 @@ async function aplicar(): Promise<void> {
       {{ seccion === 'personalizar' ? t.introPersonalizar : t.introUtilidades }}
     </p>
 
-    <NAlert
-      v-if="otroSistema && sistema"
-      type="info"
-      :show-icon="false"
-      :bordered="false"
-      data-testid="piezas-otro-sistema"
-    >
+    <NAlert v-if="otroSistema && sistema" type="info" data-testid="piezas-otro-sistema">
       {{ tf.otroSistema(NOMBRE_SISTEMA[sistema]) }}
     </NAlert>
 
@@ -439,14 +433,7 @@ async function aplicar(): Promise<void> {
       <p v-if="!estado && ocupado('estado')" class="herr-tenue">{{ t.cargando }}</p>
     </section>
 
-    <NAlert
-      v-if="aviso?.en === 'estado'"
-      type="success"
-      :show-icon="false"
-      :bordered="false"
-      role="status"
-      data-testid="piezas-aviso"
-    >
+    <NAlert v-if="aviso?.en === 'estado'" type="success" role="status" data-testid="piezas-aviso">
       {{ aviso.texto }}
     </NAlert>
 
@@ -460,7 +447,7 @@ async function aplicar(): Promise<void> {
         <NButton
           size="small"
           type="primary"
-          secondary
+          ghost
           :loading="ocupado('lote-preparar')"
           data-testid="piezas-lote-preparar"
           @click="prepararLote"
@@ -573,7 +560,7 @@ async function aplicar(): Promise<void> {
                 :key="g"
                 type="success"
                 size="small"
-                secondary
+                ghost
                 :loading="ocupado(`cmd-${p.id}`)"
                 :data-testid="`piezas-instalar-${p.id}-${g}`"
                 @click="pedirComando(p, g)"
@@ -584,14 +571,13 @@ async function aplicar(): Promise<void> {
             </template>
             <NButton
               v-if="p.probar && p.instalado"
-              type="success"
               size="small"
               :data-testid="`piezas-probar-${p.id}`"
               @click="probar(p)"
             >
               {{ t.probar }}
             </NButton>
-            <NButton size="small" secondary @click="abrirWeb(p.web)">{{ t.paginaOficial }}</NButton>
+            <NButton size="small" ghost @click="abrirWeb(p.web)">{{ t.paginaOficial }}</NButton>
           </div>
           <ComandoPieza
             v-if="comando?.pieza === p.id"
@@ -602,14 +588,7 @@ async function aplicar(): Promise<void> {
             @copiar="copiarComando"
             @cancelar="comando = null"
           />
-          <NAlert
-            v-if="aviso?.en === p.id"
-            type="success"
-            :show-icon="false"
-            :bordered="false"
-            role="status"
-            data-testid="piezas-aviso"
-          >
+          <NAlert v-if="aviso?.en === p.id" type="success" role="status" data-testid="piezas-aviso">
             {{ aviso.texto }}
             <details v-if="aviso.salida?.trim()" class="piezas-salida">
               <summary>{{ textos.instalaciones.winget.verSalida }}</summary>
@@ -651,7 +630,7 @@ async function aplicar(): Promise<void> {
             <NButton
               size="small"
               type="primary"
-              secondary
+              ghost
               :loading="ocupado(`vista-${i.id}`)"
               :data-testid="`piezas-vista-${i.id}`"
               @click="previsualizar(i.id, archivoElegido(i.id, i.opciones), 'poner')"
@@ -692,14 +671,7 @@ async function aplicar(): Promise<void> {
               <NButton size="small" @click="vista = null">{{ textos.acciones.cancelar }}</NButton>
             </div>
           </section>
-          <NAlert
-            v-if="aviso?.en === i.id"
-            type="success"
-            :show-icon="false"
-            :bordered="false"
-            role="status"
-            data-testid="piezas-aviso"
-          >
+          <NAlert v-if="aviso?.en === i.id" type="success" role="status" data-testid="piezas-aviso">
             {{ aviso.texto }}
           </NAlert>
         </li>
@@ -733,7 +705,7 @@ async function aplicar(): Promise<void> {
                 :key="g"
                 type="success"
                 size="small"
-                secondary
+                ghost
                 :data-testid="`piezas-instalar-${p.id}-${g}`"
                 @click="pedirComando(p, g)"
               >
@@ -744,13 +716,12 @@ async function aplicar(): Promise<void> {
             <NButton
               v-if="p.probar && p.instalado"
               size="small"
-              type="success"
               :data-testid="`piezas-probar-${p.id}`"
               @click="probar(p)"
             >
               {{ t.probar }}
             </NButton>
-            <NButton size="small" secondary @click="abrirWeb(p.web)">
+            <NButton size="small" ghost @click="abrirWeb(p.web)">
               {{ t.paginaOficial }}
             </NButton>
           </div>
@@ -763,14 +734,7 @@ async function aplicar(): Promise<void> {
             @copiar="copiarComando"
             @cancelar="comando = null"
           />
-          <NAlert
-            v-if="aviso?.en === p.id"
-            type="success"
-            :show-icon="false"
-            :bordered="false"
-            role="status"
-            data-testid="piezas-aviso"
-          >
+          <NAlert v-if="aviso?.en === p.id" type="success" role="status" data-testid="piezas-aviso">
             {{ aviso.texto }}
           </NAlert>
         </li>

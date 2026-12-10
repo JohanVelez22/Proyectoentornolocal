@@ -143,7 +143,7 @@ async function guardar(): Promise<void> {
         />
       </NFormItem>
 
-      <NAlert type="info" :show-icon="false" class="aviso">{{ t.aviso }}</NAlert>
+      <NAlert type="info" class="aviso">{{ t.aviso }}</NAlert>
 
       <section class="grupo">
         <h4 class="subtitulo">{{ t.secciones.instancias }}</h4>
@@ -187,11 +187,11 @@ async function guardar(): Promise<void> {
       </p>
 
       <div class="botones">
-        <NButton secondary :disabled="ocupado('guardar')" @click="mostrar = false">
+        <NButton ghost :disabled="ocupado('guardar')" @click="mostrar = false">
           {{ textos.acciones.cancelar }}
         </NButton>
         <NButton
-          type="success"
+          type="primary"
           attr-type="submit"
           :disabled="!nombreValido || cargando"
           :loading="ocupado('guardar')"

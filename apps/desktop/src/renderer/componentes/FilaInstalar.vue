@@ -178,7 +178,7 @@ onMounted(() => {
       <NButton
         type="success"
         size="small"
-        secondary
+        ghost
         :disabled="!elegida"
         :loading="instalando"
         @click="instalar"

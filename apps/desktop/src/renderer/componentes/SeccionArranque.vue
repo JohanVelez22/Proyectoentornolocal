@@ -262,19 +262,31 @@ async function fijarEnBandeja(v: boolean): Promise<void> {
   text-transform: uppercase;
   color: var(--wc-texto-secundario);
 }
-/* Listas de interruptores en columnas de ancho acotado (240–320 px) pegadas a la izquierda; con
-   poco sitio, una. El interruptor queda junto a su nombre aunque la ventana sea muy ancha. */
+/*
+ * Cada interruptor junto a su servicio (ronda del 11 dic, P2, §2.8): columnas estrechas (240–280
+ * px) pegadas a la izquierda y, en cada fila, logo + nombre + versión y el interruptor en la misma
+ * línea, unidos por un filete fino debajo y un resalte al pasar el ratón. Así el ojo no tiene que
+ * cruzar media pantalla para saber de qué servicio es cada interruptor.
+ */
 .rejilla-opciones {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 320px));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 280px));
   justify-content: start;
-  column-gap: var(--wc-esp-8);
+  column-gap: var(--wc-esp-6);
 }
 .rejilla-opciones .fila-opcion {
   grid-template-columns: minmax(0, 1fr) auto;
   justify-content: stretch;
-  padding: var(--wc-esp-2) 0;
+  align-items: center;
+  gap: var(--wc-esp-3);
+  min-height: 40px;
+  padding: var(--wc-esp-1) var(--wc-esp-2);
   border-top: 0;
+  border-bottom: 1px solid var(--wc-borde-suave);
+  border-radius: var(--wc-radio-sm) var(--wc-radio-sm) 0 0;
+}
+.rejilla-opciones .fila-opcion:hover {
+  background: color-mix(in srgb, var(--acento) 6%, transparent);
 }
 .fila-opcion {
   cursor: pointer;

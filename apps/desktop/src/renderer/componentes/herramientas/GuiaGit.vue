@@ -153,7 +153,7 @@ const temas = computed(() =>
           <ul>
             <li v-for="(e, i) in textoEn(x, idioma).texto.erroresComunes" :key="i">{{ e }}</li>
           </ul>
-          <NButton v-if="x.grupo !== 'github'" size="small" secondary @click="modo = 'laboratorio'">
+          <NButton v-if="x.grupo !== 'github'" size="small" ghost @click="modo = 'laboratorio'">
             {{ t.irLaboratorio }}
           </NButton>
         </div>
@@ -193,8 +193,8 @@ const temas = computed(() =>
 }
 .resumen {
   flex-basis: 100%;
-  font-size: 12.5px;
-  opacity: 0.76;
+  font-size: var(--wc-tipo-secundario);
+  color: var(--wc-texto-secundario);
 }
 .cuerpo {
   padding-bottom: 12px;
@@ -212,10 +212,12 @@ const temas = computed(() =>
   margin: 0;
   padding: 10px 44px 10px 12px;
   overflow: auto;
-  border-radius: 8px;
-  background: rgba(128, 128, 128, 0.12);
+  border: 1px solid var(--wc-codigo-borde);
+  border-radius: var(--wc-radio-md);
+  background: var(--wc-codigo-fondo);
   font-family: var(--fuente-mono);
-  font-size: 12.5px;
+  font-size: var(--wc-tipo-codigo);
+  line-height: 1.55;
 }
 .copiar {
   position: absolute;

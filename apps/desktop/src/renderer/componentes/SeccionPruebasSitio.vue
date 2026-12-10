@@ -231,7 +231,7 @@ function cancelar(): void {
             v-else
             size="small"
             type="error"
-            secondary
+            ghost
             :loading="ocupado('cancelar')"
             data-testid="pruebas-cancelar"
             @click="cancelar"

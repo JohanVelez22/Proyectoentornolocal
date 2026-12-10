@@ -185,7 +185,7 @@ function pedirBorrar(): void {
         <NButton
           type="success"
           size="small"
-          secondary
+          ghost
           :loading="ocupado('exportar')"
           :disabled="!hayDatos && origen === 'todos'"
           data-testid="uso-exportar"
@@ -199,7 +199,7 @@ function pedirBorrar(): void {
         <NButton
           size="small"
           type="error"
-          secondary
+          ghost
           :loading="ocupado('borrar')"
           :disabled="!resumen || resumen.origenes.length === 0"
           data-testid="uso-borrar"

@@ -90,7 +90,7 @@ const datosOllama = (extra: Partial<ExploradorOllamaDatos> = {}): ExploradorOlla
     gpu: { nombre: 'NVIDIA RTX 4060', vramBytes: 8 * 1024 ** 3, integrada: false },
     libreBytes: 200 * GB,
     cpu: { modelo: 'AMD Ryzen 7 7840HS', nucleos: 8, hilos: 16 },
-    disco: { unidad: 'C:', tipo: 'nvme' },
+    disco: { unidad: 'C:', tipo: 'nvme', totalBytes: 1000 * GB },
   },
   entradas: lista,
   recomendados: ['llama3.2:3b', 'qwen2.5-coder:7b'],

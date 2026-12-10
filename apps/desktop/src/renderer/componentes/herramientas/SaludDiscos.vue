@@ -131,7 +131,7 @@ onMounted(() => void cargar());
     <p class="herr-tenue intro">{{ t.intro }}</p>
     <div class="herr-fila acciones">
       <NButton
-        secondary
+        ghost
         size="small"
         :loading="ocupado('discos')"
         data-testid="discos-actualizar"
@@ -143,7 +143,7 @@ onMounted(() => void cargar());
         {{ t.actualizar }}
       </NButton>
       <NButton
-        secondary
+        ghost
         size="small"
         :loading="ocupado('discosAdmin')"
         :disabled="ocupado('discos')"
@@ -201,7 +201,7 @@ onMounted(() => void cargar());
           {{ x.conservado }}
         </p>
         <div v-if="x.respaldo" class="herr-fila">
-          <NButton size="small" secondary data-testid="disco-respaldo" @click="irARespaldos">
+          <NButton size="small" ghost data-testid="disco-respaldo" @click="irARespaldos">
             {{ textoRespaldo }}
           </NButton>
         </div>

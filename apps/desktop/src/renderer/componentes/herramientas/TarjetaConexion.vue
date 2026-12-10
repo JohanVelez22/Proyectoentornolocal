@@ -70,7 +70,7 @@ const asignacion = (i: InterfazConexion): string | null => {
       <div class="herr-fila">
         <NButton
           size="small"
-          secondary
+          ghost
           :disabled="!ip"
           data-testid="mi-red-conexion-copiar"
           @click="ip && copiar(ip)"
@@ -82,7 +82,7 @@ const asignacion = (i: InterfazConexion): string | null => {
         </NButton>
         <NButton
           size="small"
-          secondary
+          ghost
           :loading="ocupado('leer')"
           data-testid="mi-red-conexion-actualizar"
           @click="leer"
@@ -102,7 +102,6 @@ const asignacion = (i: InterfazConexion): string | null => {
     <NAlert
       v-else-if="conexion !== null && !enUso"
       type="warning"
-      :show-icon="false"
       data-testid="mi-red-conexion-sin"
       >{{ t.sinConexion }}</NAlert
     >
@@ -190,7 +189,7 @@ const asignacion = (i: InterfazConexion): string | null => {
           <NButton
             v-else
             size="tiny"
-            secondary
+            ghost
             :loading="ocupado('publica')"
             data-testid="mi-red-ver-ip-publica"
             @click="verPublica"

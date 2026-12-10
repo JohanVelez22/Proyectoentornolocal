@@ -242,7 +242,7 @@ function quitarMotor(): void {
     <p class="herr-tenue">{{ t.ayuda }}</p>
 
     <div class="herr-fila">
-      <NButton secondary :loading="ocupado('elegir')" @click="elegir">{{ t.elegir }}</NButton>
+      <NButton ghost :loading="ocupado('elegir')" @click="elegir">{{ t.elegir }}</NButton>
     </div>
 
     <div
@@ -302,7 +302,7 @@ function quitarMotor(): void {
         >
           {{ ocupado('convertir') ? t.convirtiendo : t.convertir }}
         </NButton>
-        <NButton v-if="ocupado('convertir')" secondary @click="cancelar">{{ t.cancelar }}</NButton>
+        <NButton v-if="ocupado('convertir')" ghost @click="cancelar">{{ t.cancelar }}</NButton>
       </div>
     </template>
     <template v-if="resultado">
@@ -333,7 +333,7 @@ function quitarMotor(): void {
 
     <section v-if="op" class="panel-op" :aria-label="TITULO_PDF[op]">
       <div class="herr-fila">
-        <NButton secondary :loading="ocupado('elegir')" @click="agregarPdf">
+        <NButton ghost :loading="ocupado('elegir')" @click="agregarPdf">
           {{ op === 'unir' ? t.agregarPdf : tc.elegirPdf }}
         </NButton>
       </div>
@@ -396,7 +396,7 @@ function quitarMotor(): void {
         >
           {{ BOTON_PDF[op] }}
         </NButton>
-        <NButton v-if="ocupado('pdf') && op !== 'comprimir'" secondary @click="cancelar">{{
+        <NButton v-if="ocupado('pdf') && op !== 'comprimir'" ghost @click="cancelar">{{
           t.cancelar
         }}</NButton>
       </div>
@@ -427,7 +427,7 @@ function quitarMotor(): void {
       <NButton
         v-if="motor && motor.instalado === null"
         type="success"
-        secondary
+        ghost
         :disabled="!motor.instalable"
         :loading="ocupado('motor')"
         data-testid="conv-motor-descargar"
@@ -435,10 +435,10 @@ function quitarMotor(): void {
       >
         {{ ocupado('motor') ? t.motorDescargando : t.motorDescargar(mb) }}
       </NButton>
-      <NButton v-if="ocupado('motor')" secondary @click="cancelar">{{ t.cancelar }}</NButton>
+      <NButton v-if="ocupado('motor')" ghost @click="cancelar">{{ t.cancelar }}</NButton>
       <NButton
         v-else-if="motor?.instalado === 'propio'"
-        secondary
+        ghost
         :disabled="ocupado('motor')"
         @click="quitarMotor"
       >

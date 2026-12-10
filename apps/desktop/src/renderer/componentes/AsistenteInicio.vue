@@ -173,12 +173,12 @@ const estiloTarjeta = computed(() => {
           <!-- En el último paso «Saltar» sobra: «Empezar» ya cierra. -->
           <!-- Orden habitual (QA 0.2.2, R-07): «Saltar» y «Anterior» a la izquierda; «Ir a X»
                (secundario, misma variante que la fila) y «Siguiente» (primario) a la derecha. -->
-          <NButton v-if="!esUltimo" secondary size="small" @click="cerrar">{{ t.saltar }}</NButton>
+          <NButton v-if="!esUltimo" ghost size="small" @click="cerrar">{{ t.saltar }}</NButton>
           <NButton v-if="actual > 0" size="small" data-anterior @click="actual--">{{
             t.anterior
           }}</NButton>
           <span class="espacio" />
-          <NButton v-if="destino && !esUltimo" size="small" secondary data-ir @click="ir">
+          <NButton v-if="destino && !esUltimo" size="small" ghost data-ir @click="ir">
             {{ t.ir(destino.nombre) }}
           </NButton>
           <NButton v-if="!esUltimo" type="primary" size="small" data-principal @click="actual++">

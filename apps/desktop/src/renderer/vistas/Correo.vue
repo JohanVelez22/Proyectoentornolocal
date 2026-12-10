@@ -128,7 +128,7 @@ function copiar(texto: string): void {
     <section v-if="elegido?.instalado" class="env wc-tarjeta-tema wc-tarjeta-tema--fija">
       <div class="env-cabeza">
         <span>{{ t.env }}</span>
-        <NButton size="small" secondary @click="copiar(bloque)">
+        <NButton size="small" ghost @click="copiar(bloque)">
           <template #icon
             ><NIcon><Copy /></NIcon
           ></template>

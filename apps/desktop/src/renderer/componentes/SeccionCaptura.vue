@@ -110,7 +110,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', alPulsar, true));
           <span class="nombre">{{ t.atajo }}</span>
           <span class="atajo">
             <kbd>{{ grabando ? t.grabando : estado.config.atajo }}</kbd>
-            <NButton size="small" secondary @click="grabando = !grabando">
+            <NButton size="small" ghost @click="grabando = !grabando">
               {{ t.grabar }}
             </NButton>
           </span>

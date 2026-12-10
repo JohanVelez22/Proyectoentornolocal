@@ -223,13 +223,15 @@ const razon = (r: string): string => (t.razones as Record<string, string>)[r] ??
         <NRadioButton value="usuario">{{ t.ambitoUsuario }}</NRadioButton>
         <NRadioButton value="sistema">{{ t.ambitoSistema }}</NRadioButton>
       </NRadioGroup>
-      <NButton size="small" secondary @click="abrirVariables">{{ t.abrirVariables }}</NButton>
-      <NButton size="small" secondary :loading="ocupado('cargar')" @click="cargar">{{
+      <NButton type="primary" size="small" ghost @click="abrirVariables">{{
+        t.abrirVariables
+      }}</NButton>
+      <NButton size="small" ghost :loading="ocupado('cargar')" @click="cargar">{{
         t.recargar
       }}</NButton>
     </div>
 
-    <NAlert v-if="ambito === 'sistema'" type="warning" :show-icon="false">
+    <NAlert v-if="ambito === 'sistema'" type="warning">
       {{ t.sistemaAviso }}
       <div v-if="!editando" class="herr-fila">
         <NButton size="small" @click="editando = true">{{ t.editarSistema }}</NButton>
@@ -237,7 +239,7 @@ const razon = (r: string): string => (t.razones as Record<string, string>)[r] ??
     </NAlert>
 
     <div v-if="!soloLectura" class="herr-fila">
-      <NButton size="small" secondary @click="anadirCarpeta">{{ t.anadirCarpeta }}</NButton>
+      <NButton size="small" ghost @click="anadirCarpeta">{{ t.anadirCarpeta }}</NButton>
       <NInput
         v-model:value="nueva"
         size="small"
@@ -253,19 +255,14 @@ const razon = (r: string): string => (t.razones as Record<string, string>)[r] ??
       <NButton
         type="error"
         size="small"
-        secondary
+        ghost
         :disabled="!inexistentes"
         @click="quitarInexistentes"
         >{{ rellenar(t.quitarInexistentes, { n: inexistentes }) }}</NButton
       >
-      <NButton
-        type="error"
-        size="small"
-        secondary
-        :disabled="!repetidas"
-        @click="quitarRepetidas"
-        >{{ rellenar(t.quitarRepetidas, { n: repetidas }) }}</NButton
-      >
+      <NButton type="error" size="small" ghost :disabled="!repetidas" @click="quitarRepetidas">{{
+        rellenar(t.quitarRepetidas, { n: repetidas })
+      }}</NButton>
     </div>
 
     <table v-if="filas.length" class="tabla" :aria-label="t.ayuda">
@@ -365,7 +362,7 @@ const razon = (r: string): string => (t.razones as Record<string, string>)[r] ??
       <p v-else-if="vista.avisoLongitud" class="ambar">
         {{ rellenar(t.longitudAviso, { n: estado?.topeAviso ?? 1024 }) }}
       </p>
-      <NAlert v-if="riesgos.length" type="error" :show-icon="false" data-testid="path-riesgos">
+      <NAlert v-if="riesgos.length" type="error" data-testid="path-riesgos">
         <strong>{{ t.riesgoCarpeta }}</strong>
         <ul class="diferencias">
           <li v-for="(x, i) in riesgos" :key="i">
@@ -393,7 +390,7 @@ const razon = (r: string): string => (t.razones as Record<string, string>)[r] ??
 
     <div class="herr-fila">
       <NButton
-        type="success"
+        type="primary"
         :disabled="!puedeGuardar || soloLectura"
         :loading="ocupado('guardar')"
         @click="guardar"
@@ -402,7 +399,7 @@ const razon = (r: string): string => (t.razones as Record<string, string>)[r] ??
       <NButton :disabled="!sucio" @click="cancelar">{{ t.cancelar }}</NButton>
       <NButton
         v-if="respaldoDirecto"
-        secondary
+        ghost
         :disabled="!respaldo || sucio || soloLectura"
         :loading="ocupado('deshacer')"
         @click="pedirDeshacer"
@@ -410,7 +407,8 @@ const razon = (r: string): string => (t.razones as Record<string, string>)[r] ??
       >
       <NButton
         v-else
-        secondary
+        type="primary"
+        ghost
         :disabled="!respaldo || sucio"
         data-testid="path-abrir-respaldo"
         @click="abrirRespaldoComoPropuesta"
@@ -420,10 +418,10 @@ const razon = (r: string): string => (t.razones as Record<string, string>)[r] ??
         rellenar(t.respaldoFecha, { fecha: fechaRespaldo })
       }}</span>
     </div>
-    <NAlert v-if="respaldo && !respaldoDirecto" type="info" :show-icon="false">
+    <NAlert v-if="respaldo && !respaldoDirecto" type="info">
       {{ t.respaldoAjeno }}
     </NAlert>
-    <NAlert v-if="guardadoOk" type="success" :show-icon="false" data-testid="path-guardado">
+    <NAlert v-if="guardadoOk" type="success" data-testid="path-guardado">
       {{ t.guardado }} {{ t.terminales }}
     </NAlert>
 
@@ -451,7 +449,7 @@ const razon = (r: string): string => (t.razones as Record<string, string>)[r] ??
         <template v-if="vistaDeshacer">
           <div class="herr-etiqueta">{{ t.deshacerVista }}</div>
           <code class="valor" data-testid="path-deshacer-valor">{{ vistaDeshacer.valor }}</code>
-          <NAlert v-if="vistaDeshacer.riesgos.length" type="error" :show-icon="false">
+          <NAlert v-if="vistaDeshacer.riesgos.length" type="error">
             <strong>{{ t.riesgoCarpeta }}</strong>
             <ul class="diferencias">
               <li v-for="(x, i) in vistaDeshacer.riesgos" :key="i">

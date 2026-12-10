@@ -152,16 +152,12 @@ async function guardar(): Promise<void> {
     </div>
 
     <div class="vista" aria-live="polite">
-      <NAlert v-if="vista?.errorBase" type="warning" :bordered="false">{{
-        vista.errorBase
-      }}</NAlert>
+      <NAlert v-if="vista?.errorBase" type="warning">{{ vista.errorBase }}</NAlert>
       <p v-else-if="vista?.base">
         {{ t.baseVolcado(vista.base.nombre, vista.base.servidor) }}
       </p>
       <p v-else-if="vista">{{ t.sinBase }}</p>
-      <NAlert v-if="vista?.avisoMongodb" type="warning" :bordered="false">{{
-        t.avisoMongodb
-      }}</NAlert>
+      <NAlert v-if="vista?.avisoMongodb" type="warning">{{ t.avisoMongodb }}</NAlert>
     </div>
 
     <template v-if="conArchivos">
@@ -184,7 +180,7 @@ async function guardar(): Promise<void> {
       <div class="vista" aria-live="polite">
         <strong>{{ t.vista }}</strong>
         <NSpin v-if="calculando" :size="14" />
-        <NAlert v-else-if="errorVista" type="error" :bordered="false">{{ errorVista }}</NAlert>
+        <NAlert v-else-if="errorVista" type="error">{{ errorVista }}</NAlert>
         <template v-else-if="vista">
           <p>{{ t.resumen(vista.archivos, tamanoLegible(vista.bytes)) }}</p>
           <details v-if="vista.totalExcluidos > 0">
@@ -213,7 +209,7 @@ async function guardar(): Promise<void> {
       <div class="pie">
         <NButton :disabled="ocupado('guardar')" @click="emit('cerrar')">{{ t.cancelar }}</NButton>
         <NButton
-          type="success"
+          type="primary"
           :loading="ocupado('guardar')"
           :disabled="!puedeGuardar"
           @click="guardar"

@@ -163,7 +163,7 @@ const destinoFk = computed(() => {
     </div>
 
     <footer class="pie">
-      <NButton size="small" secondary block @click="emit('esquema', propia)">
+      <NButton size="small" ghost block @click="emit('esquema', propia)">
         <template #icon
           ><NIcon><OpenOutline /></NIcon
         ></template>

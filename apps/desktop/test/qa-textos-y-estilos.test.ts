@@ -53,7 +53,7 @@ describe('estilos', () => {
       const re = new RegExp(`<NButton[^>]*data-testid="${id}"`, 's');
       const m = re.exec(v);
       expect(m, id).not.toBeNull();
-      expect(m![0]).toContain('secondary');
+      expect(m![0]).toContain('ghost');
       expect(m![0]).not.toMatch(/\stext\s/);
     }
     expect(v).toContain('ShareSocialOutline');

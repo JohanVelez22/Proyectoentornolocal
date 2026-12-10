@@ -104,7 +104,7 @@ async function aplicar(): Promise<void> {
         <p class="etiqueta">{{ t.bloque }}</p>
         <pre class="bloque">{{ vista.bloque }}</pre>
         <p class="tenue">{{ vista.existeEnv ? t.existeEnv : t.sinEnv }}</p>
-        <NAlert v-if="vista.avisoClave" type="info" :show-icon="false" class="aviso">
+        <NAlert v-if="vista.avisoClave" type="info" class="aviso">
           {{ t.avisoClave(vista.proveedor) }}
         </NAlert>
         <NAlert v-if="quitaClave" type="warning" class="aviso">

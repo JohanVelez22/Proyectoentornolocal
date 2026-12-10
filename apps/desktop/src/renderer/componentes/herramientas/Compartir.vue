@@ -315,43 +315,31 @@ const recientes = computed(() => [...accesos.value].reverse());
         <p class="parrafo">{{ t.grandes }} {{ t.instaladores }}</p>
         <p class="parrafo" data-testid="compartir-navegador">{{ t.navegadorBloquea }}</p>
       </AvisoPlegable>
-      <NAlert type="warning" :show-icon="false" data-testid="compartir-comprimidos">{{
-        t.comprimidos
-      }}</NAlert>
+      <NAlert type="warning" data-testid="compartir-comprimidos">{{ t.comprimidos }}</NAlert>
 
       <template v-if="!activa && !iniciando">
-        <NAlert v-if="estado?.fin === 'vencio'" type="warning" :show-icon="false">{{
-          t.fin.vencio
-        }}</NAlert>
-        <NAlert v-else-if="estado?.fin === 'tunel'" type="warning" :show-icon="false">{{
-          t.fin.tunel
-        }}</NAlert>
-        <NAlert v-else-if="estado?.fin === 'tope'" type="info" :show-icon="false">{{
-          tr.finTope
-        }}</NAlert>
+        <NAlert v-if="estado?.fin === 'vencio'" type="warning">{{ t.fin.vencio }}</NAlert>
+        <NAlert v-else-if="estado?.fin === 'tunel'" type="warning">{{ t.fin.tunel }}</NAlert>
+        <NAlert v-else-if="estado?.fin === 'tope'" type="info">{{ tr.finTope }}</NAlert>
 
         <label class="modo">
           <NSwitch v-model:value="recibir" data-testid="compartir-recibir" />
           <span>{{ tr.activar }}</span>
         </label>
-        <NAlert
-          v-if="recibir"
-          type="warning"
-          :show-icon="false"
-          data-testid="compartir-recibir-aviso"
-          >{{ tr.aviso }}</NAlert
-        >
+        <NAlert v-if="recibir" type="warning" data-testid="compartir-recibir-aviso">{{
+          tr.aviso
+        }}</NAlert>
 
         <template v-if="!recibir">
           <div class="herr-etiqueta">{{ t.eleccion }}</div>
           <div class="herr-fila">
-            <NButton secondary data-testid="compartir-elegir-carpeta" @click="elegir('carpeta')">
+            <NButton ghost data-testid="compartir-elegir-carpeta" @click="elegir('carpeta')">
               <template #icon
                 ><NIcon><FolderOpenOutline /></NIcon
               ></template>
               {{ t.elegirCarpeta }}
             </NButton>
-            <NButton secondary data-testid="compartir-elegir-archivo" @click="elegir('archivo')">
+            <NButton ghost data-testid="compartir-elegir-archivo" @click="elegir('archivo')">
               <template #icon
                 ><NIcon><DocumentOutline /></NIcon
               ></template>
@@ -362,7 +350,7 @@ const recientes = computed(() => [...accesos.value].reverse());
         <template v-else>
           <div class="herr-etiqueta">{{ tr.destino }}</div>
           <div class="herr-fila">
-            <NButton secondary data-testid="compartir-elegir-destino" @click="elegirDestino">
+            <NButton ghost data-testid="compartir-elegir-destino" @click="elegirDestino">
               <template #icon
                 ><NIcon><FolderOpenOutline /></NIcon
               ></template>
@@ -432,7 +420,7 @@ const recientes = computed(() => [...accesos.value].reverse());
               :placeholder="t.clave.clave"
               :maxlength="128"
             />
-            <NButton secondary @click="clave = generarClave()">{{ t.clave.generar }}</NButton>
+            <NButton ghost @click="clave = generarClave()">{{ t.clave.generar }}</NButton>
           </div>
           <p v-if="conClave" class="herr-tenue">{{ t.clave.ayuda }}</p>
 
@@ -524,7 +512,7 @@ const recientes = computed(() => [...accesos.value].reverse());
       <template v-else>
         <div v-if="iniciando" class="herr-fila" role="status">
           <span class="herr-tenue">{{ t.abriendo }}</span>
-          <NButton size="small" secondary data-testid="compartir-cancelar-inicio" @click="dejar">{{
+          <NButton size="small" ghost data-testid="compartir-cancelar-inicio" @click="dejar">{{
             textos.acciones.cancelar
           }}</NButton>
         </div>
@@ -537,7 +525,6 @@ const recientes = computed(() => [...accesos.value].reverse());
           <NAlert
             v-if="recibiendo && recepcion?.sinEspacio"
             type="warning"
-            :show-icon="false"
             data-testid="compartir-sin-espacio"
             >{{ tr.sinEspacio }}</NAlert
           >
@@ -553,7 +540,7 @@ const recientes = computed(() => [...accesos.value].reverse());
               <span class="herr-tenue">{{
                 tr.porArchivo(tamanoLegible(recepcion.maxArchivo))
               }}</span>
-              <NButton size="small" secondary class="derecha" @click="abrirDestino">
+              <NButton type="primary" size="small" ghost class="derecha" @click="abrirDestino">
                 <template #icon
                   ><NIcon><FolderOpenOutline /></NIcon
                 ></template>
@@ -583,7 +570,7 @@ const recientes = computed(() => [...accesos.value].reverse());
                   :aria-label="t.enlace"
                   data-testid="compartir-url"
                 />
-                <NButton secondary data-testid="compartir-copiar" @click="copiar">
+                <NButton ghost data-testid="compartir-copiar" @click="copiar">
                   <template #icon
                     ><NIcon><Copy /></NIcon
                   ></template>
@@ -595,12 +582,12 @@ const recientes = computed(() => [...accesos.value].reverse());
                 <code>{{ estado.acceso.usuario }}</code>
                 <span class="herr-tenue">{{ t.clave.clave }}:</span>
                 <code>{{ estado.acceso.clave }}</code>
-                <NButton size="small" secondary @click="copiarClave">{{ t.clave.copiar }}</NButton>
+                <NButton size="small" ghost @click="copiarClave">{{ t.clave.copiar }}</NButton>
               </div>
               <div class="herr-fila">
                 <NButton
                   type="error"
-                  secondary
+                  ghost
                   :loading="ocupado('dejar')"
                   data-testid="compartir-dejar"
                   @click="dejar"
@@ -721,7 +708,7 @@ const recientes = computed(() => [...accesos.value].reverse());
             vista.real
           }}</code>
         </template>
-        <NAlert type="warning" :show-icon="false" class="aviso">{{
+        <NAlert type="warning" class="aviso">{{
           recibir
             ? tr.confirmarAviso(duracionTexto, tamanoLegible((topeTotal ?? 0) * 1024 * 1024))
             : t.confirmar.aviso(duracionTexto)

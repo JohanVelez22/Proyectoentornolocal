@@ -8,12 +8,7 @@ const t = textos.guias.http;
 </script>
 
 <template>
-  <NAlert
-    v-if="servidorEjemplo.puerto !== null"
-    type="info"
-    :show-icon="false"
-    class="aviso-ejemplo"
-  >
+  <NAlert v-if="servidorEjemplo.puerto !== null" type="info" class="aviso-ejemplo">
     {{ t.servidorActivo(servidorEjemplo.puerto) }}
   </NAlert>
 </template>

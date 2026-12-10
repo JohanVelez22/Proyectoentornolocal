@@ -21,7 +21,7 @@ const fecha = (ms: number): string =>
   new Intl.DateTimeFormat(localeIntl.value, { dateStyle: 'medium', timeStyle: 'short' }).format(ms);
 
 function boton(texto: string, alPulsar: () => void): ReturnType<typeof h> {
-  return h(NButton, { size: 'small', secondary: true, onClick: alPulsar }, () => texto);
+  return h(NButton, { size: 'small', ghost: true, onClick: alPulsar }, () => texto);
 }
 
 function mostrarRecordatorio(a: AvisoAgenda): void {

@@ -127,19 +127,17 @@ const recortar = (s: string, max = 16): string => (s.length > max ? `${s.slice(0
           {{ t.retos[actual.id as keyof typeof t.retos] }}
         </p>
         <div class="herr-fila">
-          <NButton size="tiny" secondary @click="mostrarPista = !mostrarPista">{{
+          <NButton size="tiny" ghost @click="mostrarPista = !mostrarPista">{{
             mostrarPista ? t.ocultarPista : t.verPista
           }}</NButton>
-          <NButton size="tiny" secondary @click="saltar">{{ t.saltar }}</NButton>
+          <NButton size="tiny" ghost @click="saltar">{{ t.saltar }}</NButton>
         </div>
         <div v-if="mostrarPista" class="pista">
           <TextoLargo v-for="c in actual.pista" :key="c" :texto="c" mono />
         </div>
       </template>
       <p v-else class="herr-ok" data-testid="sim-completo">{{ t.todosHechos }}</p>
-      <NAlert v-if="retoHecho" type="success" :bordered="false" :show-icon="false" role="status">{{
-        t.retoHecho
-      }}</NAlert>
+      <NAlert v-if="retoHecho" type="success" role="status">{{ t.retoHecho }}</NAlert>
     </section>
 
     <section class="termina" :aria-label="t.terminal">
@@ -171,9 +169,7 @@ const recortar = (s: string, max = 16): string => (s.length > max ? `${s.slice(0
         <NButton type="primary" attr-type="submit" data-testid="sim-ejecutar">{{
           t.ejecutar
         }}</NButton>
-        <NButton secondary data-testid="sim-reiniciar" @click="reiniciar">{{
-          t.reiniciar
-        }}</NButton>
+        <NButton ghost data-testid="sim-reiniciar" @click="reiniciar">{{ t.reiniciar }}</NButton>
       </form>
       <details class="ayuda">
         <summary>{{ t.ayudaTitulo }}</summary>

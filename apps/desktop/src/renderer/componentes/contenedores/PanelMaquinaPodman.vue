@@ -109,7 +109,7 @@ const textoOperacion = computed(() => t.operacion[operacion.value ?? 'encender']
 <template>
   <section class="maquina" data-testid="maquina-podman" :data-estado="estado?.estado ?? 'cargando'">
     <!-- Operación en marcha: avance en vivo y Cancelar (crear y encender). -->
-    <NAlert v-if="enCurso" type="info" :show-icon="false" class="caja">
+    <NAlert v-if="enCurso" type="info" class="caja">
       <div class="fila">
         <NSpin :size="16" />
         <strong>{{ textoOperacion }}</strong>
@@ -117,7 +117,7 @@ const textoOperacion = computed(() => t.operacion[operacion.value ?? 'encender']
         <NButton
           v-if="operacion === 'crear' || operacion === 'encender'"
           size="small"
-          secondary
+          ghost
           :loading="ocupado('cancelar')"
           @click="cancelar"
           >{{ t.cancelar }}</NButton
@@ -169,7 +169,7 @@ const textoOperacion = computed(() => t.operacion[operacion.value ?? 'encender']
         <span class="mono">{{ estado.nombre }}</span>
         <span v-if="resumen" class="tenue">{{ resumen }}</span>
         <span class="espacio" />
-        <NButton size="small" type="error" secondary @click="pedir = 'apagar'">
+        <NButton size="small" type="error" ghost @click="pedir = 'apagar'">
           <template #icon
             ><NIcon><StopOutline /></NIcon
           ></template>

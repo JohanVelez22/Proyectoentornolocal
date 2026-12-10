@@ -47,7 +47,7 @@ const ocupadoDescarga = computed(
         <strong>{{ t.notas }}</strong>
         <div class="notas-texto">{{ e.notas }}</div>
       </div>
-      <NAlert type="warning" :bordered="false" class="aviso">
+      <NAlert type="warning" class="aviso">
         <template #icon
           ><NIcon><InformationCircleOutline /></NIcon
         ></template>
@@ -59,7 +59,7 @@ const ocupadoDescarga = computed(
         <span>{{ t.descargando(e.progreso) }}</span>
       </div>
       <p v-else-if="e.fase === 'lista'" class="nota">{{ t.lista }}</p>
-      <NAlert v-if="act.errorTexto" type="error" :bordered="false" class="aviso">
+      <NAlert v-if="act.errorTexto" type="error" class="aviso">
         {{ act.errorTexto }}
       </NAlert>
     </template>
@@ -67,7 +67,7 @@ const ocupadoDescarga = computed(
       <div class="pie">
         <NButton
           v-if="e?.fase === 'disponible'"
-          secondary
+          ghost
           :disabled="act.ocupado !== null"
           @click="act.omitir()"
           >{{ t.omitir }}</NButton
@@ -88,8 +88,8 @@ const ocupadoDescarga = computed(
           >{{ t.actualizarAhora }}</NButton
         >
         <NButton
-          v-if="e?.fase === 'lista'"
-          type="success"
+          v-else-if="e?.fase === 'lista'"
+          type="primary"
           :loading="act.ocupado === 'instalar'"
           :disabled="act.ocupado !== null"
           @click="act.instalar()"

@@ -662,7 +662,7 @@ function abrirCarpeta(): void {
           >
             <NButton
               size="small"
-              secondary
+              ghost
               class="grupo-der"
               :loading="ocupado('terminales')"
               :aria-label="textos.terminalSitio.elegir"
@@ -724,7 +724,7 @@ function abrirCarpeta(): void {
           >
             <NButton
               size="small"
-              secondary
+              ghost
               class="grupo-der"
               :loading="ocupado('bdMenu')"
               :aria-label="tp.tarjeta.elegirBd"
@@ -755,7 +755,7 @@ function abrirCarpeta(): void {
           >
             <NButton
               size="small"
-              secondary
+              ghost
               class="grupo-der"
               :loading="ocupado('editores')"
               :aria-label="textos.editorSitio.elegir"
@@ -797,14 +797,14 @@ function abrirCarpeta(): void {
         <NButton
           v-if="receta.estado !== 'inactiva'"
           size="tiny"
-          secondary
+          ghost
           @click="emit('verPreparacion', sitio)"
         >
           {{ tp.tarjeta.verPreparacion }}
         </NButton>
         <NTooltip v-if="!sitio.confiado">
           <template #trigger>
-            <NButton size="tiny" type="primary" secondary @click="emit('revisarReceta', sitio)">
+            <NButton size="tiny" type="primary" ghost @click="emit('revisarReceta', sitio)">
               <template #icon
                 ><NIcon><Construct /></NIcon
               ></template>
@@ -816,7 +816,7 @@ function abrirCarpeta(): void {
         <NButton
           v-else
           size="tiny"
-          secondary
+          ghost
           :disabled="receta.estado === 'corriendo'"
           :loading="ocupado('resumen')"
           @click="reinstalar"

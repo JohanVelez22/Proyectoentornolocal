@@ -47,7 +47,7 @@ async function exportar(clave: string): Promise<void> {
       <NButton
         type="success"
         size="small"
-        secondary
+        ghost
         :loading="ocupado('exportar-guia')"
         :title="ocupado('exportar-guia') ? t.preparando : undefined"
         :data-testid="`guia-exportar-${guia}`"

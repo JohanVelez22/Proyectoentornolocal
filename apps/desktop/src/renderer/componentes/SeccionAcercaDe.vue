@@ -62,8 +62,10 @@ const abrirRepositorio = (): void => void ejecutar('repo', () => api().actualiza
           </p>
           <p class="acerca-texto">{{ a.queEs }}</p>
           <div class="enlaces">
-            <NButton size="small" secondary @click="abrirManual">{{ a.abrirManual }}</NButton>
-            <NButton size="small" secondary @click="abrirRepositorio">{{
+            <NButton type="primary" size="small" ghost @click="abrirManual">{{
+              a.abrirManual
+            }}</NButton>
+            <NButton type="primary" size="small" ghost @click="abrirRepositorio">{{
               a.abrirRepositorio
             }}</NButton>
           </div>
@@ -95,7 +97,7 @@ const abrirRepositorio = (): void => void ejecutar('repo', () => api().actualiza
           <p class="ayuda">{{ a.creditosTexto }} {{ a.licenciaPrograma }}</p>
           <NButton
             size="small"
-            secondary
+            ghost
             class="ver-lista"
             :aria-expanded="verLista"
             @click="verLista = !verLista"

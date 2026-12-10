@@ -142,14 +142,14 @@ function volver(): void {
         <NButton
           v-else
           size="small"
-          secondary
+          ghost
           type="error"
           :loading="ocupado('cerrar')"
           @click="cerrarTunel"
           >{{ t.cerrar }}</NButton
         >
-        <NButton size="small" secondary @click="volver">{{ t.volver }}</NButton>
-        <NButton size="small" secondary :loading="ocupado('detener')" @click="detener">{{
+        <NButton size="small" ghost @click="volver">{{ t.volver }}</NButton>
+        <NButton type="error" size="small" ghost :loading="ocupado('detener')" @click="detener">{{
           t.detener
         }}</NButton>
       </div>

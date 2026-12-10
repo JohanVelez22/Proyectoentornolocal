@@ -343,7 +343,7 @@ onBeforeUnmount(() => {
       <NButton size="small" @click="cancelar">{{ t.cancelar }}</NButton>
     </div>
     <div v-if="info?.tipo === 'carpeta'" class="herr-fila">
-      <NButton size="small" secondary :disabled="analizando" @click="abrirEnDisco">
+      <NButton type="primary" size="small" ghost :disabled="analizando" @click="abrirEnDisco">
         {{ t.abrirDisco }}
       </NButton>
     </div>

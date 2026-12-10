@@ -177,7 +177,7 @@ const hayAlgo = computed(() => bloques.value.length > 0);
     <nav class="migas" :aria-label="t.mapa.camino">
       <NButton
         size="small"
-        secondary
+        ghost
         :disabled="camino.length < 2"
         :aria-label="t.mapa.subir"
         :title="t.mapa.subir"
@@ -202,8 +202,9 @@ const hayAlgo = computed(() => bloques.value.length > 0);
       </template>
       <span class="peso-actual">{{ formatoBytes(actual.tamano) }}</span>
       <NButton
+        type="primary"
         size="small"
-        secondary
+        ghost
         :aria-label="t.abrir"
         :title="t.abrir"
         data-testid="mapa-abrir"
@@ -318,15 +319,16 @@ const hayAlgo = computed(() => bloques.value.length > 0);
       <NButton
         v-if="foco && puedeEntrar(foco)"
         size="tiny"
-        secondary
+        ghost
         data-testid="mapa-entrar"
         @click="entrar(foco)"
         >{{ t.mapa.entrar }}</NButton
       >
       <NButton
         v-if="foco && foco.tipo !== 'otros'"
+        type="primary"
         size="tiny"
-        secondary
+        ghost
         @click="emit('abrir', foco.id)"
         >{{ t.abrir }}</NButton
       >

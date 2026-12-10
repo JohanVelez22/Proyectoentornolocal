@@ -19,17 +19,17 @@ describe('botones del proyecto con el mismo estilo (G1d)', () => {
     const git = fuente('componentes', 'GitProyecto.vue');
     const traer = aperturaBoton(git, '@click="traer"');
     const repo = aperturaBoton(git, '@click="abrirRemoto"');
-    expect(traer).toContain('secondary');
-    expect(repo).toContain('secondary');
+    expect(traer).toContain('ghost');
+    expect(repo).toContain('ghost');
     expect(repo).not.toContain('quaternary');
     const proc = aperturaBoton(fuente('componentes', 'ProcesosProyecto.vue'), '@click="nuevo"');
-    expect(proc).toContain('secondary');
+    expect(proc).toContain('ghost');
     expect(proc).not.toContain('quaternary');
     const prep = aperturaBoton(
       fuente('componentes', 'TarjetaProyecto.vue'),
       "emit('verPreparacion', sitio)",
     );
-    expect(prep).toContain('secondary');
+    expect(prep).toContain('ghost');
   });
 });
 

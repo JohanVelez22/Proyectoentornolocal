@@ -154,7 +154,7 @@ describe('pantalla Telegram: seguridad de la interfaz', () => {
     const fila = e.slice(e.indexOf('<div class="acciones">'), e.indexOf('</header>'));
     const botones = fila.match(/<NButton[^>]*>/g) ?? [];
     expect(botones.length).toBeGreaterThan(1);
-    expect(new Set(botones.map((b) => /\bsecondary\b/.test(b))).size).toBe(1);
+    expect(new Set(botones.map((b) => /\bghost\b/.test(b))).size).toBe(1);
   });
 
   it('usa .wc-tarjeta-tema en todas las tarjetas de la pantalla', () => {

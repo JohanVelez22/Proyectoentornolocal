@@ -291,7 +291,7 @@ const mmss = (s: number): string =>
     <div v-if="!estado" class="cargando-estado" data-testid="stt-cargando">
       <p v-if="falloEstado" class="herr-fila">
         <span class="herr-error">{{ textos.qa022.vozATexto.falloEstado }}</span>
-        <NButton size="small" secondary :loading="ocupado('estado')" @click="cargar">{{
+        <NButton size="small" ghost :loading="ocupado('estado')" @click="cargar">{{
           textos.acciones.reintentar
         }}</NButton>
       </p>
@@ -325,7 +325,7 @@ const mmss = (s: number): string =>
             rellenar(t.formatos, { formatos: estado.formatos.join(', ').toUpperCase() })
           }}</span>
         </div>
-        <NButton secondary :loading="ocupado('abrir')" @click="elegir">
+        <NButton ghost :loading="ocupado('abrir')" @click="elegir">
           {{ fuente?.tipo === 'archivo' ? t.cambiar : t.elegir }}
         </NButton>
       </div>
@@ -390,7 +390,7 @@ const mmss = (s: number): string =>
         >
           {{ ocupado('transcribir') ? t.transcribiendo : t.transcribir }}
         </NButton>
-        <NButton v-if="ocupado('transcribir')" secondary @click="cancelar">{{
+        <NButton v-if="ocupado('transcribir')" ghost @click="cancelar">{{
           textos.acciones.cancelar
         }}</NButton>
       </div>
@@ -425,17 +425,13 @@ const mmss = (s: number): string =>
           </template>
         </p>
         <div class="herr-fila">
-          <NButton secondary :disabled="texto === ''" @click="copiar">{{ t.copiar }}</NButton>
-          <NButton type="success" secondary :disabled="texto === ''" @click="guardar('txt')">{{
+          <NButton ghost :disabled="texto === ''" @click="copiar">{{ t.copiar }}</NButton>
+          <NButton type="success" ghost :disabled="texto === ''" @click="guardar('txt')">{{
             t.guardarTxt
           }}</NButton>
-          <NButton
-            type="success"
-            secondary
-            :disabled="resultado.srt === ''"
-            @click="guardar('srt')"
-            >{{ t.guardarSrt }}</NButton
-          >
+          <NButton type="success" ghost :disabled="resultado.srt === ''" @click="guardar('srt')">{{
+            t.guardarSrt
+          }}</NButton>
         </div>
       </template>
 
@@ -462,9 +458,7 @@ const mmss = (s: number): string =>
             quitar(() => api().herramientas.transcripcionQuitarMotor(true), 'motor', t.motorTitulo)
           "
         />
-        <NAlert v-if="estado?.motor.bloqueado" type="warning" :show-icon="false">{{
-          t.motorBloqueado
-        }}</NAlert>
+        <NAlert v-if="estado?.motor.bloqueado" type="warning">{{ t.motorBloqueado }}</NAlert>
 
         <h3 class="titulo">{{ t.modelosTitulo }}</h3>
         <p class="herr-tenue">{{ t.modelosAyuda }}</p>

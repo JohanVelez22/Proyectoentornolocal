@@ -214,7 +214,7 @@ function limpiar(): void {
           </NTag>
           <span v-if="dep.estado" class="total">{{ t.total(dep.estado.total) }}</span>
         </section>
-        <NAlert type="info" :show-icon="false" class="memoria">{{ t.memoria }}</NAlert>
+        <NAlert type="info" class="memoria">{{ t.memoria }}</NAlert>
 
         <section class="sitios">
           <h3>{{ t.sitios }}</h3>
@@ -270,7 +270,7 @@ function limpiar(): void {
           />
           <NPopconfirm @positive-click="limpiar">
             <template #trigger>
-              <NButton size="small" secondary :loading="ocupado('limpiar')">
+              <NButton size="small" ghost :loading="ocupado('limpiar')">
                 <template #icon
                   ><NIcon><Trash /></NIcon
                 ></template>
@@ -339,7 +339,7 @@ function limpiar(): void {
           />
           <NButton
             size="small"
-            secondary
+            ghost
             :loading="ocupado('errores')"
             @click="ejecutar('errores', () => dep.refrescarErrores())"
           >

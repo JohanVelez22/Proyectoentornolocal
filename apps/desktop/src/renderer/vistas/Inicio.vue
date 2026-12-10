@@ -265,7 +265,7 @@ function abrir(url: string): void {
     <!-- Estado vacío: sin proyectos, el asistente de primeros pasos prepara el entorno. -->
     <div v-if="sitios.lista.length === 0" class="primera-vez" data-primera-vez>
       <span>{{ textos.primerosPasos.reabrir.vacio }}</span>
-      <NButton size="small" secondary @click="solicitudes.primerosPasos = true">
+      <NButton size="small" ghost @click="solicitudes.primerosPasos = true">
         {{ textos.primerosPasos.reabrir.vacioBoton }}
       </NButton>
     </div>
@@ -326,7 +326,7 @@ function abrir(url: string): void {
 
     <NCard :title="tw.titulo" size="small" class="tarjeta workspaces">
       <template #header-extra>
-        <NButton size="small" secondary @click="nuevoWorkspace">
+        <NButton size="small" ghost @click="nuevoWorkspace">
           <template #icon
             ><NIcon><Add /></NIcon
           ></template>
@@ -362,13 +362,13 @@ function abrir(url: string): void {
               <a class="url" href="#" @click.prevent="abrir(tun.url)">{{ tun.url }}</a>
             </span>
             <NSpace size="small" :wrap="false">
-              <NButton size="tiny" secondary @click="abrir(tun.url)">
+              <NButton type="primary" size="tiny" ghost @click="abrir(tun.url)">
                 <template #icon
                   ><NIcon><Open /></NIcon
                 ></template>
                 {{ textos.acciones.abrir }}
               </NButton>
-              <NButton size="tiny" secondary @click="copiar(tun.url)">
+              <NButton size="tiny" ghost @click="copiar(tun.url)">
                 <template #icon
                   ><NIcon><Copy /></NIcon
                 ></template>

@@ -97,15 +97,9 @@ const COMANDOS_FTP = { ngrokTcp: 'ngrok tcp 127.0.0.1:2121' } as const;
       </label>
     </div>
 
-    <NAlert
-      v-for="(a, i) in avisos"
-      :key="i"
-      type="warning"
-      :show-icon="false"
-      :bordered="false"
-      data-testid="tunel-aviso-dato"
-      >{{ a }}</NAlert
-    >
+    <NAlert v-for="(a, i) in avisos" :key="i" type="warning" data-testid="tunel-aviso-dato">{{
+      a
+    }}</NAlert>
 
     <NRadioGroup
       v-model:value="estado.herramienta"
@@ -149,13 +143,7 @@ const COMANDOS_FTP = { ngrokTcp: 'ngrok tcp 127.0.0.1:2121' } as const;
           </div>
         </template>
         <div v-if="CON_PRUEBA.includes(c.caso)" class="herr-fila">
-          <NButton
-            type="success"
-            size="small"
-            secondary
-            data-testid="tunel-probar"
-            @click="probarLocal"
-          >
+          <NButton size="small" ghost data-testid="tunel-probar" @click="probarLocal">
             <template #icon
               ><NIcon><Globe /></NIcon
             ></template>
@@ -164,11 +152,11 @@ const COMANDOS_FTP = { ngrokTcp: 'ngrok tcp 127.0.0.1:2121' } as const;
         </div>
       </article>
     </div>
-    <NAlert type="warning" :show-icon="false">{{ t.carpetaAviso }}</NAlert>
+    <NAlert type="warning">{{ t.carpetaAviso }}</NAlert>
 
     <h3>{{ t.ftpTitulo }}</h3>
-    <NAlert type="warning" :show-icon="false" data-aviso-tcp>{{ t.ftpTcp }}</NAlert>
-    <NAlert type="error" :show-icon="false" data-aviso-claro>{{ t.ftpClaro }}</NAlert>
+    <NAlert type="warning" data-aviso-tcp>{{ t.ftpTcp }}</NAlert>
+    <NAlert type="error" data-aviso-claro>{{ t.ftpClaro }}</NAlert>
     <p>{{ t.ftpPasivo }}</p>
     <p>{{ t.ftpEjemplo }}</p>
     <div class="bloque">
@@ -256,7 +244,7 @@ p {
 }
 .nota {
   font-size: var(--wc-texto-xs);
-  opacity: 0.76;
+  color: var(--wc-texto-secundario);
 }
 .bloque {
   position: relative;
@@ -265,10 +253,12 @@ p {
   margin: 0;
   padding: var(--wc-esp-3) var(--wc-esp-8) var(--wc-esp-3) var(--wc-esp-3);
   overflow: auto;
+  border: 1px solid var(--wc-codigo-borde);
   border-radius: var(--wc-radio-md);
-  background: rgba(128, 128, 128, 0.12);
+  background: var(--wc-codigo-fondo);
   font-family: var(--fuente-mono);
-  font-size: var(--wc-texto-xs);
+  font-size: var(--wc-tipo-codigo);
+  line-height: 1.55;
 }
 .bloque.archivo pre {
   border-left: 3px solid var(--acento);

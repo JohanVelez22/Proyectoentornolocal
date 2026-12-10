@@ -130,13 +130,7 @@ const fecha = (iso: string): string => new Date(iso).toLocaleString();
         </span>
       </template>
 
-      <NAlert
-        v-if="carpetaPrueba"
-        type="warning"
-        :bordered="false"
-        :title="t.aislado.titulo"
-        class="bloque"
-      >
+      <NAlert v-if="carpetaPrueba" type="warning" :title="t.aislado.titulo" class="bloque">
         {{ t.aislado.texto(carpetaPrueba) }}
       </NAlert>
       <p class="ayuda-tarjeta">{{ t.descripcion }}</p>
@@ -192,7 +186,7 @@ const fecha = (iso: string): string => new Date(iso).toLocaleString();
         </p>
         <div class="acciones">
           <NButton
-            type="success"
+            type="primary"
             size="small"
             :disabled="problema !== null"
             :loading="ocupado('exportar')"
@@ -201,7 +195,7 @@ const fecha = (iso: string): string => new Date(iso).toLocaleString();
           >
         </div>
         <p class="ayuda">{{ t.exportar.nota }}</p>
-        <NAlert v-if="resultado" type="success" :bordered="false" :title="t.exportar.listo">
+        <NAlert v-if="resultado" type="success" :title="t.exportar.listo">
           {{ t.exportar.guardado(resultado.archivo, tamanoLegible(resultado.bytes)) }}
           <ul v-if="resultado.avisos.length" class="avisos">
             <li v-for="(a, i) in resultado.avisos" :key="i">{{ textoAviso(a.codigo, a.datos) }}</li>
@@ -213,7 +207,7 @@ const fecha = (iso: string): string => new Date(iso).toLocaleString();
         <h3 class="subtitulo">{{ t.importar.titulo }}</h3>
         <p class="ayuda">{{ t.importar.texto }}</p>
         <div class="acciones">
-          <NButton size="small" secondary @click="mostrarAsistente = true">{{
+          <NButton size="small" ghost @click="mostrarAsistente = true">{{
             t.importar.boton
           }}</NButton>
         </div>
@@ -230,13 +224,9 @@ const fecha = (iso: string): string => new Date(iso).toLocaleString();
         </ul>
         <p v-else class="ayuda">{{ t.instantaneas.vacia }}</p>
         <div class="acciones">
-          <NButton
-            size="small"
-            secondary
-            :loading="ocupado('instantanea')"
-            @click="tomarInstantanea"
-            >{{ t.instantaneas.tomar }}</NButton
-          >
+          <NButton size="small" ghost :loading="ocupado('instantanea')" @click="tomarInstantanea">{{
+            t.instantaneas.tomar
+          }}</NButton>
         </div>
       </section>
 

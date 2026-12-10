@@ -362,7 +362,7 @@ defineExpose({ empezar, parar, estado });
             <NButton
               size="small"
               type="error"
-              secondary
+              ghost
               :aria-label="t.pararAyuda"
               :title="t.pararAyuda"
               data-testid="hablar-parar"

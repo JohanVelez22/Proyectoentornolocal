@@ -148,7 +148,9 @@ describe('Ajustes: tarjetas con el mismo aire y la misma jerarquía (D2)', () =>
       expect(guardar.length).toBeGreaterThan(0);
       for (const m of guardar) {
         expect(m[1]).toContain('class="boton-guardar"');
-        expect(m[1]).toContain('type="success"');
+        // P2: el verde nunca va relleno; «Guardar» es la acción principal (primary) de su tarjeta.
+        expect(m[1]).toMatch(/type="(primary|success)"/);
+        if (m[1]!.includes('type="success"')) expect(m[1]).toMatch(/\bghost\b/);
         expect(m[1]).toContain('size="small"');
       }
       // Los campos de las tarjetas tienen el mismo alto (28 px) que sus botones: nada queda más

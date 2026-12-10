@@ -41,14 +41,14 @@ describe('guía de botones: Versiones y IA › Agentes', () => {
       (b) => b.includes("emit('instalar')") || b.includes('t.instalar'),
     );
     expect(instalar).toMatch(/size="small"/);
-    expect(instalar).toMatch(/\ssecondary\b/);
+    expect(instalar).toMatch(/\sghost\b/);
   });
 
-  it('la tarjeta de agente no usa botones de 22 px y «Conectar» pesa como un secundario', () => {
+  it('la tarjeta de agente no usa botones de 22 px y «Conectar» es la principal de su estado (P2)', () => {
     const s = fuente('componentes', 'TarjetaAgente.vue');
     expect(s).not.toContain('size="tiny"');
     const conectar = [...s.matchAll(/<NButton[^>]*emit\('conectar'\)[^>]*>/gs)][0]?.[0] ?? '';
-    expect(conectar).toMatch(/\ssecondary\b/);
+    expect(conectar).toContain('type="primary"');
     expect(conectar).not.toContain('quaternary');
     expect(s).toContain(GUIA_BOTONES.iconos.conectar);
   });
@@ -77,14 +77,14 @@ describe('guía de botones: Correo y Ajustes', () => {
     }
   });
 
-  it('Perfiles: «Exportar» es el único relleno (verde, convención Q1) y «Importar» y «Tomar una ahora» son secundarios', () => {
+  it('Perfiles: «Exportar» es el único relleno (la acción principal) y «Importar» y «Tomar una ahora» son secundarios', () => {
     const b = botones(fuente('componentes', 'SeccionPerfiles.vue'));
     const principal = b.filter((x) => /type="(primary|success)"/.test(x));
     expect(principal).toHaveLength(1);
     expect(principal[0]).toContain("ocupado('exportar')");
     for (const clave of ['mostrarAsistente = true', 'tomarInstantanea']) {
       const x = b.find((y) => y.includes(clave));
-      expect(x, clave).toMatch(/\ssecondary\b/);
+      expect(x, clave).toMatch(/\sghost\b/);
     }
   });
 });
@@ -96,7 +96,7 @@ describe('guía de botones: Cliente HTTP con menú «Más ▾»', () => {
     expect(s).toContain('<MenuDesplegable');
     const b = botones(s);
     const guardar = b.find((x) => x.includes('@click="guardar"'));
-    expect(guardar).toMatch(/\ssecondary\b/);
+    expect(guardar).toMatch(/\sghost\b/);
     for (const accion of ['nueva', 'copiarCurl', 'importando = true']) {
       expect(
         b.some((x) => x.includes(`@click="${accion}"`)),

@@ -215,7 +215,7 @@ function cerrar(): void {
       <NButton
         v-if="!sesion.grabando"
         size="small"
-        secondary
+        ghost
         :disabled="sesion.fase !== 'conectado'"
         data-testid="tr-grabar"
         @click="grabar.visible = true"
@@ -226,19 +226,19 @@ function cerrar(): void {
         v-else
         size="small"
         type="error"
-        secondary
+        ghost
         data-testid="tr-detener"
         @click="detenerGrabacion"
       >
         {{ t.detener }}
       </NButton>
-      <NButton size="small" secondary @click="busqueda.visible = !busqueda.visible">
+      <NButton size="small" ghost @click="busqueda.visible = !busqueda.visible">
         {{ t.buscar }}
       </NButton>
-      <NButton size="small" secondary @click="copiar">{{ t.copiar }}</NButton>
+      <NButton size="small" ghost @click="copiar">{{ t.copiar }}</NButton>
       <NButton
         size="small"
-        secondary
+        ghost
         :disabled="sesion.fase !== 'conectado'"
         @click="pegarDesdePortapapeles(clave)"
       >
@@ -247,13 +247,13 @@ function cerrar(): void {
       <NButton
         v-if="sesion.fase === 'cerrado'"
         size="small"
-        secondary
+        ghost
         data-testid="tr-reconectar"
         @click="volverAConectar()"
       >
         {{ t.reconectar }}
       </NButton>
-      <NButton size="small" secondary data-testid="tr-cerrar" @click="cerrar">
+      <NButton size="small" ghost data-testid="tr-cerrar" @click="cerrar">
         {{ t.cerrarSesion }}
       </NButton>
     </div>
@@ -262,7 +262,6 @@ function cerrar(): void {
       v-if="sesion.protocolo === 'telnet'"
       type="warning"
       :title="t.avisoTelnetTitulo"
-      :bordered="false"
       data-testid="tr-aviso-telnet-sesion"
     >
       {{ t.avisoTelnet }}
@@ -284,19 +283,19 @@ function cerrar(): void {
         <dd>{{ sesion.huella?.huella }}</dd>
       </dl>
       <div class="herr-fila separado">
-        <NButton size="small" type="error" secondary @click="borrarHuella">
+        <NButton size="small" type="error" ghost @click="borrarHuella">
           {{ t.borrarHuella }}
         </NButton>
       </div>
     </NAlert>
-    <NAlert v-else-if="textoError" type="error" :bordered="false" data-testid="tr-error-sesion">
+    <NAlert v-else-if="textoError" type="error" data-testid="tr-error-sesion">
       {{ textoError }}
     </NAlert>
     <p v-if="error" class="herr-error" role="alert">{{ error }}</p>
 
     <div v-if="sesion.grabacionPendiente && !resultado.visible" class="herr-fila pendiente">
       <span>{{ sesion.grabacionLlena ? t.grabacionLlena : t.grabacionPendiente }}</span>
-      <NButton type="success" size="small" secondary @click="detenerGrabacion">{{
+      <NButton type="success" size="small" ghost @click="detenerGrabacion">{{
         t.guardarCast
       }}</NButton>
     </div>
@@ -360,13 +359,13 @@ function cerrar(): void {
         <div class="herr-fila fin">
           <template v-if="!resultado.ruta">
             <NButton @click="descartarGrabacion">{{ t.descartar }}</NButton>
-            <NButton type="success" data-testid="tr-guardar-cast" @click="guardarGrabacion">
+            <NButton type="primary" data-testid="tr-guardar-cast" @click="guardarGrabacion">
               {{ t.guardarCast }}
             </NButton>
           </template>
           <template v-else>
             <NButton
-              secondary
+              ghost
               @click="
                 resultado.visible = false;
                 emit('subir', resultado.ruta);
@@ -375,7 +374,7 @@ function cerrar(): void {
               {{ t.subir }}
             </NButton>
             <NButton
-              type="success"
+              type="primary"
               @click="
                 resultado.visible = false;
                 emit('reproducir', resultado.ruta);

@@ -189,7 +189,7 @@ onMounted(() => void comprobar());
           <NButton
             size="small"
             type="primary"
-            secondary
+            ghost
             :loading="ocupado('proveedor')"
             data-testid="ia-lmstudio-combos"
             @click="usarEnCombos"
@@ -199,7 +199,7 @@ onMounted(() => void comprobar());
           <NButton
             v-if="enProveedores"
             size="small"
-            secondary
+            ghost
             @click="router.push(destinoIa('combos'))"
           >
             {{ t.irACombos }}

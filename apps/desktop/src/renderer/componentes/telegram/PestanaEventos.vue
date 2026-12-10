@@ -116,13 +116,13 @@ const duracion = (ms: number | null): string =>
     <header class="cabeza">
       <h2 class="titulo"><TituloSeccion :icono="ListOutline" :texto="t.titulo" /></h2>
       <div class="acciones">
-        <NButton size="small" secondary :disabled="ocupado" @click="verEnRegistros">
+        <NButton size="small" ghost :disabled="ocupado" @click="verEnRegistros">
           {{ t.verEnRegistros }}
         </NButton>
         <NButton
           type="success"
           size="small"
-          secondary
+          ghost
           :disabled="ocupado || eventos.length === 0"
           data-testid="telegram-exportar"
           @click="exportar"
@@ -132,7 +132,7 @@ const duracion = (ms: number | null): string =>
         <NButton
           type="error"
           size="small"
-          secondary
+          ghost
           :disabled="ocupado || eventos.length === 0"
           data-testid="telegram-borrar-eventos"
           @click="borrar"

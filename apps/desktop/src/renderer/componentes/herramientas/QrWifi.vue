@@ -94,7 +94,7 @@ onBeforeUnmount(() => {
 
 <template>
   <div class="herr">
-    <NAlert type="warning" :show-icon="false">{{ t.aviso }}</NAlert>
+    <NAlert type="warning">{{ t.aviso }}</NAlert>
     <div>
       <div class="herr-etiqueta">{{ t.ssid }}</div>
       <NInput
@@ -122,7 +122,7 @@ onBeforeUnmount(() => {
           :input-props="{ spellcheck: false, autocomplete: 'off' }"
           class="campo"
         />
-        <NButton secondary @click="verClave = !verClave">{{
+        <NButton ghost @click="verClave = !verClave">{{
           verClave ? t.ocultar : t.mostrar
         }}</NButton>
       </div>
@@ -135,7 +135,7 @@ onBeforeUnmount(() => {
       <!-- El texto alternativo no repite la red ni la contraseña. -->
       <img :src="imagen" :alt="t.alt" width="240" height="240" />
       <p class="herr-tenue">{{ t.avisoPng }}</p>
-      <NButton type="success" @click="descargar">
+      <NButton type="primary" @click="descargar">
         <template #icon
           ><NIcon><Download /></NIcon
         ></template>

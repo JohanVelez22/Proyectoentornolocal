@@ -213,16 +213,16 @@ function pedirBorrarRespaldo(r: RespaldoDatos): void {
 
 <template>
   <div class="versiones">
-    <NAlert v-if="servicio === 'meilisearch'" type="info" :show-icon="false" class="aviso-meili">
+    <NAlert v-if="servicio === 'meilisearch'" type="info" class="aviso-meili">
       {{ t.avisoMeilisearch }}
     </NAlert>
-    <NAlert v-if="servicio === 'ruby'" type="info" :show-icon="false" class="aviso-meili">
+    <NAlert v-if="servicio === 'ruby'" type="info" class="aviso-meili">
       {{ t.avisoRuby }}
     </NAlert>
-    <NAlert v-if="servicio === 'maven'" type="info" :show-icon="false" class="aviso-meili">
+    <NAlert v-if="servicio === 'maven'" type="info" class="aviso-meili">
       {{ t.avisoMaven }}
     </NAlert>
-    <NAlert v-if="necesitaJdk && !hayJdk" type="warning" :show-icon="false" class="aviso-meili">
+    <NAlert v-if="necesitaJdk && !hayJdk" type="warning" class="aviso-meili">
       {{ t.avisoJdk }}
     </NAlert>
     <div class="barra">
@@ -264,7 +264,7 @@ function pedirBorrarRespaldo(r: RespaldoDatos): void {
           ></template>
           {{ textoOrigen }}
         </NTag>
-        <NButton size="small" secondary :loading="ocupado('cargar')" @click="cargar(true)">
+        <NButton size="small" ghost :loading="ocupado('cargar')" @click="cargar(true)">
           <template #icon
             ><NIcon><Refresh /></NIcon
           ></template>
@@ -276,7 +276,6 @@ function pedirBorrarRespaldo(r: RespaldoDatos): void {
     <NAlert
       v-if="v.todas"
       type="warning"
-      :show-icon="false"
       class="aviso-meili"
       data-testid="versiones-antiguas-aviso"
       >{{ textos.versionesAntiguas.aviso }}</NAlert
@@ -292,7 +291,7 @@ function pedirBorrarRespaldo(r: RespaldoDatos): void {
       :titulo="textos.estadosVacios.versiones.titulo"
       :texto="textos.estadosVacios.versiones.texto"
     >
-      <NButton size="small" secondary :loading="ocupado('cargar')" @click="cargar(true)">
+      <NButton size="small" ghost :loading="ocupado('cargar')" @click="cargar(true)">
         {{ textos.estadosVacios.versiones.accion }}
       </NButton>
     </EstadoVacio>
@@ -324,7 +323,7 @@ function pedirBorrarRespaldo(r: RespaldoDatos): void {
       <ul class="lista">
         <li v-for="p in phpConAnterior" :key="p.rama">
           <span class="tipo">{{ t.parchePhp.seccionFila(p.rama, p.actual) }}</span>
-          <NButton size="small" secondary @click="v.abrirVolverPhp(p.rama)">
+          <NButton size="small" ghost @click="v.abrirVolverPhp(p.rama)">
             {{ t.parchePhp.volver(p.anterior) }}
           </NButton>
         </li>

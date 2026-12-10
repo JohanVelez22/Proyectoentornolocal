@@ -102,7 +102,7 @@ const datos = computed(() => {
         <div class="herr-etiqueta">{{ t.timestamp }}</div>
         <div class="herr-fila">
           <NInput :value="entradaTs" class="herr-mono campo" @update:value="desdeTs" />
-          <NButton secondary @click="ahora">{{ t.ahora }}</NButton>
+          <NButton ghost @click="ahora">{{ t.ahora }}</NButton>
         </div>
         <p v-if="errorTs" class="herr-error">{{ errorTs }}</p>
         <p v-else-if="unidad" class="herr-tenue">{{ t.detectado(unidad) }}</p>

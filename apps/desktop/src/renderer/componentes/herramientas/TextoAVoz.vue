@@ -281,7 +281,6 @@ onBeforeUnmount(() => {
 
       <div class="herr-fila">
         <NButton
-          type="success"
           :disabled="!puedeEscuchar"
           :loading="ocupado('sintetizar')"
           data-testid="voz-escuchar"
@@ -289,14 +288,14 @@ onBeforeUnmount(() => {
         >
           {{ ocupado('sintetizar') ? t.generando : t.escuchar }}
         </NButton>
-        <NButton v-if="ocupado('sintetizar')" secondary @click="cancelar">{{
+        <NButton v-if="ocupado('sintetizar')" ghost @click="cancelar">{{
           textos.acciones.cancelar
         }}</NButton>
-        <NButton v-if="sonando" secondary @click="detener">{{ t.detener }}</NButton>
+        <NButton v-if="sonando" type="error" ghost @click="detener">{{ t.detener }}</NButton>
         <NButton
           v-if="ultimo"
           type="success"
-          secondary
+          ghost
           :loading="ocupado('guardar')"
           @click="guardar"
           >{{ t.guardarWav }}</NButton
@@ -362,8 +361,7 @@ onBeforeUnmount(() => {
               <NButton
                 v-if="v.instalado && motorListo"
                 size="tiny"
-                secondary
-                type="success"
+                ghost
                 :loading="ocupado('muestra-' + v.id)"
                 @click="probar(v.id)"
               >
@@ -409,8 +407,7 @@ onBeforeUnmount(() => {
             <template v-if="v.instalado && motorListo" #acciones>
               <NButton
                 size="small"
-                secondary
-                type="success"
+                ghost
                 :loading="ocupado('muestra-' + v.id)"
                 @click="probar(v.id)"
               >

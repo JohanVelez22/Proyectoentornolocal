@@ -122,7 +122,7 @@ function copiarLaunch(): void {
 
 <template>
   <div class="xdebug">
-    <NAlert type="info" :show-icon="false">{{ t.ayuda }}</NAlert>
+    <NAlert type="info">{{ t.ayuda }}</NAlert>
     <div v-if="estado === null" class="carga" :aria-label="t.cargando" aria-busy="true">
       <NSkeleton height="40px" :sharp="false" />
       <NSkeleton text :repeat="2" />
@@ -216,14 +216,14 @@ function copiarLaunch(): void {
           <NButton
             v-if="estado.activo"
             size="small"
-            type="success"
+            type="primary"
             :loading="ocupado('cambiar')"
             :disabled="!cambiados || ocupadoAlguno"
             @click="aplicar(true, t.ajustesAplicados)"
           >
             {{ t.aplicarAjustes }}
           </NButton>
-          <NButton size="small" secondary :loading="ocupado('launch')" @click="copiarLaunch">
+          <NButton size="small" ghost :loading="ocupado('launch')" @click="copiarLaunch">
             <template #icon
               ><NIcon><Copy /></NIcon
             ></template>

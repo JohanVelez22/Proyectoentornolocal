@@ -50,7 +50,7 @@ const estado = computed(() => (props.captador.encendido ? 'encendido' : 'apagado
       />
     </header>
 
-    <NAlert v-if="captador.avisoMantenimiento" type="warning" :show-icon="false" class="aviso">
+    <NAlert v-if="captador.avisoMantenimiento" type="warning" class="aviso">
       {{ t.captador.avisoMantenimiento }}
     </NAlert>
 
@@ -82,7 +82,7 @@ const estado = computed(() => (props.captador.encendido ? 'encendido' : 'apagado
         v-if="!captador.instalado"
         type="success"
         size="small"
-        secondary
+        ghost
         @click="emit('instalar')"
       >
         <template #icon
@@ -110,7 +110,7 @@ const estado = computed(() => (props.captador.encendido ? 'encendido' : 'apagado
             ></template>
             {{ t.abrirBuzon }}
           </NButton>
-          <NButton size="small" secondary :loading="ocupado" @click="emit('apagar')">
+          <NButton size="small" ghost :loading="ocupado" @click="emit('apagar')">
             {{ t.captador.apagar }}
           </NButton>
         </template>

@@ -268,7 +268,7 @@ function quitar(p: ProcesoProyectoPublico): void {
   <div class="procesos">
     <div class="cabecera">
       <span class="titulo">{{ t.titulo }}</span>
-      <NButton size="tiny" secondary @click="nuevo">
+      <NButton size="tiny" ghost @click="nuevo">
         <template #icon
           ><NIcon><Add /></NIcon
         ></template>
@@ -367,7 +367,7 @@ function quitar(p: ProcesoProyectoPublico): void {
             :alto="200"
             :etiqueta="p.nombre || p.id"
           />
-          <NButton size="tiny" quaternary @click="abrirCarpetaLog(p.id)">
+          <NButton type="primary" size="tiny" quaternary @click="abrirCarpetaLog(p.id)">
             <template #icon
               ><NIcon><FolderOpen /></NIcon
             ></template>
@@ -440,7 +440,7 @@ function quitar(p: ProcesoProyectoPublico): void {
           <NButton :disabled="guardando" @click="editando = null">{{
             textos.acciones.cancelar
           }}</NButton>
-          <NButton type="success" :loading="guardando" @click="guardarProceso">
+          <NButton type="primary" :loading="guardando" @click="guardarProceso">
             {{ textos.acciones.guardar }}
           </NButton>
         </div>

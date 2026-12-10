@@ -158,7 +158,7 @@ function abrirRemoto(): void {
     <span class="espacio" />
     <NTooltip v-if="estado.cambiosLocales > 0">
       <template #trigger>
-        <NButton size="tiny" secondary @click="commitIa = true">
+        <NButton size="tiny" ghost @click="commitIa = true">
           <template #icon
             ><NIcon><Sparkles /></NIcon
           ></template>
@@ -169,7 +169,7 @@ function abrirRemoto(): void {
     </NTooltip>
     <NTooltip>
       <template #trigger>
-        <NButton size="tiny" secondary :loading="ocupado('traer')" @click="traer">
+        <NButton size="tiny" ghost :loading="ocupado('traer')" @click="traer">
           <template #icon
             ><NIcon><CloudDownload /></NIcon
           ></template>
@@ -180,7 +180,7 @@ function abrirRemoto(): void {
     </NTooltip>
     <NTooltip v-if="remotoWeb">
       <template #trigger>
-        <NButton size="tiny" secondary :aria-label="tt.abrirRemoto(remotoWeb)" @click="abrirRemoto">
+        <NButton size="tiny" ghost :aria-label="tt.abrirRemoto(remotoWeb)" @click="abrirRemoto">
           <template #icon
             ><NIcon><LogoGithub /></NIcon
           ></template>
@@ -192,7 +192,7 @@ function abrirRemoto(): void {
 
     <NTooltip>
       <template #trigger>
-        <NButton size="tiny" secondary data-testid="ver-repositorio" @click="verRepositorio = true">
+        <NButton size="tiny" ghost data-testid="ver-repositorio" @click="verRepositorio = true">
           <template #icon
             ><NIcon><GitNetwork /></NIcon
           ></template>
@@ -204,7 +204,7 @@ function abrirRemoto(): void {
     <NButton
       v-if="!estado.remoto"
       size="tiny"
-      secondary
+      ghost
       data-testid="publicar-github"
       @click="publicar = true"
     >
@@ -227,12 +227,7 @@ function abrirRemoto(): void {
     >
       <div v-if="!previa" class="cargando"><NSpin :size="16" /> {{ ta.comprobando }}</div>
       <template v-else>
-        <NAlert
-          v-if="previa.estado === 'al_dia'"
-          type="success"
-          :show-icon="true"
-          :bordered="false"
-        >
+        <NAlert v-if="previa.estado === 'al_dia'" type="success" :show-icon="true">
           {{ ta.alDia(previa.upstream ?? 'origin') }}
         </NAlert>
         <template v-else-if="previa.estado === 'avance'">
@@ -248,7 +243,7 @@ function abrirRemoto(): void {
             {{ ta.yMas(previa.atras - previa.entrantes.length) }}
           </p>
         </template>
-        <NAlert v-else type="warning" :show-icon="true" :bordered="false">
+        <NAlert v-else type="warning" :show-icon="true">
           {{
             previa.estado === 'divergida'
               ? ta.divergida(previa.adelante, previa.atras)
@@ -270,7 +265,7 @@ function abrirRemoto(): void {
       </template>
       <template #footer>
         <div class="pie">
-          <NButton secondary @click="verPrevia = false">{{ textos.acciones.cerrar }}</NButton>
+          <NButton ghost @click="verPrevia = false">{{ textos.acciones.cerrar }}</NButton>
           <NButton
             v-if="previa?.estado === 'avance'"
             type="primary"
@@ -332,7 +327,7 @@ function abrirRemoto(): void {
       </ol>
       <template #footer>
         <div class="pie">
-          <NButton secondary @click="verCorrida = false">{{ textos.acciones.cerrar }}</NButton>
+          <NButton ghost @click="verCorrida = false">{{ textos.acciones.cerrar }}</NButton>
         </div>
       </template>
     </NModal>
@@ -342,7 +337,7 @@ function abrirRemoto(): void {
     <NIcon :size="16" aria-hidden="true"><LogoGithub /></NIcon>
     <span class="dato">{{ tp.sugerencia }}</span>
     <span class="espacio" />
-    <NButton size="tiny" secondary @click="publicar = true">
+    <NButton size="tiny" ghost @click="publicar = true">
       <template #icon
         ><NIcon><CloudUpload /></NIcon
       ></template>

@@ -15,7 +15,7 @@ onMounted(() => void ejecutar('volumenes', () => tienda.cargarVolumenes()));
 
 <template>
   <div class="volumenes">
-    <NAlert type="info" :show-icon="false">{{ t.aviso }}</NAlert>
+    <NAlert type="info">{{ t.aviso }}</NAlert>
     <p v-if="tienda.volumenes.length === 0" class="tenue">{{ t.vacio }}</p>
     <div v-else class="tabla">
       <table>

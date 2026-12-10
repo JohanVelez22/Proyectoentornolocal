@@ -311,7 +311,7 @@ function borrarClave(): void {
             class="mono"
           />
         </NFormItem>
-        <NAlert v-if="hostPrivado" type="warning" :show-icon="false" class="aviso-host">
+        <NAlert v-if="hostPrivado" type="warning" class="aviso-host">
           {{ textos.iaProyecto.hostPrivado }}
         </NAlert>
         <NFormItem :label="t.modelo" :feedback="t.modeloAyuda">
@@ -328,7 +328,7 @@ function borrarClave(): void {
     </NForm>
     <template #footer>
       <div class="pie">
-        <NButton v-if="enmascarada" secondary type="error" size="small" @click="borrarClave">
+        <NButton v-if="enmascarada" ghost type="error" size="small" @click="borrarClave">
           <template #icon
             ><NIcon><TrashOutline /></NIcon
           ></template>
@@ -338,7 +338,7 @@ function borrarClave(): void {
         <NButton :disabled="ocupado('guardar')" @click="mostrar = false">
           {{ textos.acciones.cancelar }}
         </NButton>
-        <NButton type="success" :loading="ocupado('guardar')" @click="guardar">
+        <NButton type="primary" :loading="ocupado('guardar')" @click="guardar">
           {{ t.guardar }}
         </NButton>
       </div>

@@ -322,16 +322,10 @@ function quitarCorreo(): void {
         <!-- Con PIN: cambiarlo o quitarlo, siempre con el actual. -->
         <template v-else>
           <div class="acciones">
-            <NButton size="small" secondary :disabled="ocupado" @click="abrir('cambiar')">
+            <NButton size="small" ghost :disabled="ocupado" @click="abrir('cambiar')">
               {{ t.cambiar }}
             </NButton>
-            <NButton
-              type="error"
-              size="small"
-              secondary
-              :disabled="ocupado"
-              @click="abrir('quitar')"
-            >
+            <NButton type="error" size="small" ghost :disabled="ocupado" @click="abrir('quitar')">
               {{ t.quitar }}
             </NButton>
           </div>
@@ -399,7 +393,7 @@ function quitarCorreo(): void {
               >
                 {{ t.quitar }}
               </NButton>
-              <NButton secondary :disabled="ocupado" @click="abrir(modo as 'cambiar' | 'quitar')">
+              <NButton ghost :disabled="ocupado" @click="abrir(modo as 'cambiar' | 'quitar')">
                 {{ t.cancelar }}
               </NButton>
             </div>
@@ -426,7 +420,7 @@ function quitarCorreo(): void {
           <div class="acciones">
             <NButton
               size="small"
-              secondary
+              ghost
               :disabled="ocupado || seg.solicitudesRestantes === 0"
               @click="enviarCodigoOlvido"
             >
@@ -509,13 +503,13 @@ function quitarCorreo(): void {
               }}
             </p>
             <div class="acciones">
-              <NButton size="small" secondary :disabled="ocupado" @click="abrirCorreo('cambiar')">
+              <NButton size="small" ghost :disabled="ocupado" @click="abrirCorreo('cambiar')">
                 {{ t.cambiarCorreo }}
               </NButton>
               <NButton
                 type="error"
                 size="small"
-                secondary
+                ghost
                 :disabled="ocupado"
                 @click="abrirCorreo('quitar')"
               >
@@ -545,7 +539,7 @@ function quitarCorreo(): void {
             <div class="acciones">
               <NButton
                 size="small"
-                secondary
+                ghost
                 :disabled="ocupado || seg.solicitudesRestantes === 0"
                 @click="enviarCodigoActual"
               >
@@ -566,7 +560,7 @@ function quitarCorreo(): void {
               <NButton type="error" :disabled="ocupado || !autorizado" @click="quitarCorreo">
                 {{ t.quitarCorreo }}
               </NButton>
-              <NButton secondary :disabled="ocupado" @click="abrirCorreo('quitar')">
+              <NButton ghost :disabled="ocupado" @click="abrirCorreo('quitar')">
                 {{ t.cancelar }}
               </NButton>
             </div>
@@ -574,7 +568,7 @@ function quitarCorreo(): void {
           <template v-if="(!seg.correo || cambiandoCorreo) && conClave.length === 0">
             <div class="nota" role="note">
               <span>{{ t.sinProveedores }}</span>
-              <NButton size="small" secondary @click="router.push({ name: 'correo' })">
+              <NButton size="small" ghost @click="router.push({ name: 'correo' })">
                 {{ t.irCorreo }}
               </NButton>
             </div>
@@ -614,7 +608,7 @@ function quitarCorreo(): void {
                 </NButton>
                 <NButton
                   v-if="cambiandoCorreo"
-                  secondary
+                  ghost
                   :disabled="ocupado"
                   @click="abrirCorreo('cambiar')"
                 >

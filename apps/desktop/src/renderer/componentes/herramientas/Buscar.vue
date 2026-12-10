@@ -308,7 +308,7 @@ function partes(r: ResultadoBusqueda): { antes: string; mid: string; despues: st
 
 <template>
   <div class="herr">
-    <NAlert type="info" :show-icon="false">{{ t.explicacion }}</NAlert>
+    <NAlert type="info">{{ t.explicacion }}</NAlert>
 
     <div>
       <div class="herr-etiqueta">{{ t.origen }}</div>
@@ -321,10 +321,10 @@ function partes(r: ResultadoBusqueda): { antes: string; mid: string; despues: st
           class="selector"
           @update:value="alElegirSitio"
         />
-        <NButton secondary :loading="ocupado('elegir')" @click="elegirCarpeta">{{
+        <NButton ghost :loading="ocupado('elegir')" @click="elegirCarpeta">{{
           t.elegirCarpeta
         }}</NButton>
-        <NButton secondary :loading="ocupado('elegir')" @click="elegirArchivo">{{
+        <NButton ghost :loading="ocupado('elegir')" @click="elegirArchivo">{{
           t.elegirArchivo
         }}</NButton>
       </div>
@@ -376,7 +376,7 @@ function partes(r: ResultadoBusqueda): { antes: string; mid: string; despues: st
         @click="iniciar"
         >{{ buscando ? t.buscando : t.buscar }}</NButton
       >
-      <NButton v-if="buscando" secondary @click="cancelar">{{ t.cancelar }}</NButton>
+      <NButton v-if="buscando" ghost @click="cancelar">{{ t.cancelar }}</NButton>
       <span v-if="resultados.length" class="herr-tenue">{{
         t.coincidencias(resultados.length)
       }}</span>
@@ -431,6 +431,7 @@ function partes(r: ResultadoBusqueda): { antes: string; mid: string; despues: st
             </span>
             <NButton
               v-if="sePuedeAbrir(r)"
+              type="primary"
               quaternary
               size="tiny"
               :aria-label="`${t.abrir}: ${relativa(r.archivo)}`"
@@ -490,6 +491,7 @@ function partes(r: ResultadoBusqueda): { antes: string; mid: string; despues: st
               </div>
               <NButton
                 v-if="sePuedeAbrir(r)"
+                type="primary"
                 quaternary
                 size="tiny"
                 :aria-label="`${t.abrir}: ${relativa(r.archivo)}, ${t.linea(r.linea ?? 0)}`"

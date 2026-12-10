@@ -200,7 +200,7 @@ const MOTIVO: Record<string, string> = {
           <span v-if="lista" class="herr-tenue">{{ formatoBytes(lista.tamArchivo) }}</span>
         </div>
       </template>
-      <NButton secondary :loading="ocupado('elegir')" @click="elegir">
+      <NButton ghost :loading="ocupado('elegir')" @click="elegir">
         {{ ruta ? t.cambiar : t.elegir }}
       </NButton>
     </div>
@@ -211,10 +211,8 @@ const MOTIVO: Record<string, string> = {
         <strong class="ruta" :title="destino ?? ''">{{
           destino ? destino : rellenar(t.destinoNueva, { nombre: nombreNueva })
         }}</strong>
-        <NButton size="small" secondary @click="elegirCarpeta">{{ t.elegirCarpeta }}</NButton>
-        <NButton v-if="destino" size="small" secondary @click="usarNueva">{{
-          t.usarNueva
-        }}</NButton>
+        <NButton size="small" ghost @click="elegirCarpeta">{{ t.elegirCarpeta }}</NButton>
+        <NButton v-if="destino" size="small" ghost @click="usarNueva">{{ t.usarNueva }}</NButton>
       </div>
 
       <dl class="herr-datos">
@@ -230,7 +228,7 @@ const MOTIVO: Record<string, string> = {
         </dd>
       </dl>
 
-      <NAlert v-for="b in lista.bloqueos" :key="b" type="error" :show-icon="false">
+      <NAlert v-for="b in lista.bloqueos" :key="b" type="error">
         {{ MOTIVO[b] ?? b }}
         <template v-if="(b === 'ruta' || b === 'duplicada') && lista.primerProblema">
           <code class="problema">{{ lista.primerProblema }}</code>

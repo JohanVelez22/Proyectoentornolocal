@@ -442,7 +442,7 @@ onBeforeUnmount(() => {
     <NLayoutSider
       bordered
       collapse-mode="width"
-      :collapsed-width="64"
+      :collapsed-width="56"
       :width="216"
       :collapsed="contraido"
       show-trigger="bar"
@@ -463,7 +463,7 @@ onBeforeUnmount(() => {
             :value="seccion"
             :options="opciones"
             :collapsed="contraido"
-            :collapsed-width="64"
+            :collapsed-width="56"
             :collapsed-icon-size="20"
             :icon-size="18"
             :indent="20"
@@ -476,7 +476,7 @@ onBeforeUnmount(() => {
             :value="seccion"
             :options="opcionesPie"
             :collapsed="contraido"
-            :collapsed-width="64"
+            :collapsed-width="56"
             :collapsed-icon-size="20"
             :icon-size="18"
             :indent="20"
@@ -678,7 +678,7 @@ onBeforeUnmount(() => {
   height: 100vh;
 }
 /*
- * Menú plegado: los títulos de grupo no caben en el carril de 64 px y se verían cortados; un
+ * Menú plegado: los títulos de grupo no caben en el carril de 56 px y se verían cortados; un
  * filete fino separa los grupos en su lugar.
  */
 :deep(.n-menu.n-menu--collapsed .n-menu-item-group-title) {
@@ -690,12 +690,39 @@ onBeforeUnmount(() => {
   border-top: 1px solid rgba(128, 128, 128, 0.22);
 }
 /*
- * Ventanas bajas (revisión de diseño, 800 px): las entradas pasan de 42 a 36 px de alto para que
- * «Registros» no quede escondido tras el desplazamiento entre «Doctor» y «Ajustes».
+ * Menú compacto (ronda del 11 dic, P2, §2.1): entradas de 34 px con 2 px entre ellas, títulos de
+ * grupo de 24 px y 8 px + filete entre grupos. Así las 14 entradas y las 2 del pie caben sin
+ * desplazarse en una ventana de 768 px de alto; por debajo de 760 px, 32 px.
  */
-@media (max-height: 860px) {
+:deep(.n-menu) {
+  --n-item-height: var(--wc-nav-item) !important;
+}
+:deep(.n-menu .n-menu-item) {
+  margin-top: var(--wc-nav-hueco);
+}
+:deep(.n-menu:not(.n-menu--collapsed) .n-menu-item-group-title) {
+  /* Alto automático: en hindi y tailandés crece con el interlineado y no recorta los signos (F22). */
+  display: flex;
+  align-items: center;
+  height: auto;
+  min-height: var(--wc-nav-grupo);
+  line-height: var(--wc-interlineado-compacto);
+  font-size: var(--wc-texto-xs);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  opacity: 0.7;
+}
+:deep(.n-menu:not(.n-menu--collapsed) .n-menu-item-group + .n-menu-item-group) {
+  margin-top: var(--wc-esp-2);
+  border-top: 1px solid var(--wc-borde-suave, rgba(128, 128, 128, 0.22));
+}
+/* La entrada activa se ubica por una barra del acento, no solo por el color del texto. */
+:deep(.n-menu .n-menu-item-content--selected::before) {
+  box-shadow: inset 3px 0 0 var(--acento);
+}
+@media (max-height: 760px) {
   :deep(.n-menu) {
-    --n-item-height: 36px !important;
+    --n-item-height: 32px !important;
   }
 }
 /* El logotipo es oscuro: sobre el fondo del tema oscuro se aclara para que se distinga. */

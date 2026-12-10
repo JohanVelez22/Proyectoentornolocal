@@ -7,6 +7,7 @@ import { useAccion } from '../../composables/useAccion';
 import { useCronometroSegun } from '../../composables/useCronometro';
 import { textos } from '../../i18n';
 import ProgresoInstalacion from '../ProgresoInstalacion.vue';
+import BloqueComando from '../comun/BloqueComando.vue';
 import AparienciaTerminal from './AparienciaTerminal.vue';
 import FuenteTerminales from './FuenteTerminales.vue';
 import SelectorFuentes from './SelectorFuentes.vue';
@@ -127,12 +128,6 @@ function abrirNerdFonts(): void {
 function abrirTerminal(): void {
   void ejecutar('terminal', () => api().herramientas.ohMyPoshAbrirTerminal());
 }
-
-function copiarComando(): void {
-  void ejecutar('copiar', () => api().sistema.copiar(COMANDO_FUENTE), {
-    exito: textos.acciones.copiado,
-  });
-}
 </script>
 
 <template>
@@ -143,15 +138,10 @@ function copiarComando(): void {
     <h3 class="omp-paso" data-paso-omp="fuente">{{ tp.pasoFuente }}</h3>
     <section class="omp-bloque">
       <div class="herr-etiqueta">{{ t.fuente }}</div>
-      <NAlert
-        v-if="estado?.fuenteNerd === 'detectada'"
-        type="success"
-        :show-icon="false"
-        :bordered="false"
-      >
+      <NAlert v-if="estado?.fuenteNerd === 'detectada'" type="success">
         {{ t.fuenteDetectada }}
       </NAlert>
-      <NAlert v-else-if="estado" type="warning" :show-icon="false" :bordered="false">
+      <NAlert v-else-if="estado" type="warning">
         {{ t.fuenteNo }}
       </NAlert>
       <!-- Primero la lista (instala sin Oh My Posh); después la vía manual y, al final, usarla. -->
@@ -160,7 +150,7 @@ function copiarComando(): void {
       <div class="herr-fila">
         <NButton
           type="success"
-          secondary
+          ghost
           :disabled="!listo || estado?.fuenteNerd === 'detectada'"
           :loading="ocupado('fuente')"
           data-testid="omp-fuente-instalar"
@@ -169,18 +159,15 @@ function copiarComando(): void {
           {{ ocupado('fuente') ? t.fuenteInstalando : t.fuenteInstalar }}
         </NButton>
         <small v-if="estado && !listo" class="herr-tenue">{{ faltaPrograma }}</small>
-        <NButton secondary data-testid="omp-nerdfonts" @click="abrirNerdFonts">
+        <NButton ghost data-testid="omp-nerdfonts" @click="abrirNerdFonts">
           {{ t.fuenteSitio }}
         </NButton>
-        <NButton secondary data-testid="omp-terminal" @click="abrirTerminal">
+        <NButton type="primary" ghost data-testid="omp-terminal" @click="abrirTerminal">
           {{ t.abrirTerminal }}
         </NButton>
       </div>
       <p class="herr-tenue">{{ t.fuenteAviso }}</p>
-      <div class="herr-fila">
-        <code class="omp-comando">{{ COMANDO_FUENTE }}</code>
-        <NButton size="small" @click="copiarComando">{{ textos.acciones.copiar }}</NButton>
-      </div>
+      <BloqueComando :comandos="COMANDO_FUENTE" shell="powershell" />
       <FuenteTerminales :version="versionFuentes" />
     </section>
 
@@ -199,7 +186,7 @@ function copiarComando(): void {
         <NButton
           v-if="estado && !listo"
           type="success"
-          secondary
+          ghost
           :loading="ocupado('instalar')"
           data-testid="omp-instalar"
           @click="instalar"
@@ -226,6 +213,51 @@ function copiarComando(): void {
     </NAlert>
 
     <TemasOhMyPosh v-model="tema" :listo="listo" :en-uso="perfilActual?.tema ?? null" />
+
+    <!-- §10.2: la política va ANTES del perfil (es lo primero que hay que hacer) y en una
+         sub-tarjeta, para que no se lea como una franja con los botones del perfil. -->
+    <section
+      v-if="estado?.politica?.bloquea"
+      class="omp-bloque omp-paso-tarjeta wc-tarjeta-tema wc-tarjeta--anidada"
+      data-testid="omp-politica"
+    >
+      <div class="herr-etiqueta">{{ t.politica }}</div>
+      <NAlert type="warning">
+        {{ t.politicaBloquea(estado.politica.efectiva) }}
+      </NAlert>
+      <p v-if="estado.politica.porDirectiva" class="herr-tenue">{{ t.politicaDirectiva }}</p>
+      <template v-else-if="!confirmandoPolitica">
+        <div class="herr-fila">
+          <NButton
+            type="primary"
+            ghost
+            data-testid="omp-politica-abrir"
+            @click="confirmandoPolitica = true"
+          >
+            {{ t.politicaCorregir }}
+          </NButton>
+        </div>
+      </template>
+      <template v-else>
+        <p class="herr-tenue" data-testid="omp-politica-explica">{{ t.politicaExplica }}</p>
+        <NAlert v-if="estado?.politica?.rebaja" type="warning" data-testid="omp-politica-rebaja">
+          {{ t.politicaRebaja }}
+        </NAlert>
+        <div class="herr-fila">
+          <NButton
+            type="primary"
+            :loading="ocupado('politica')"
+            data-testid="omp-politica-confirmar"
+            @click="corregirPolitica"
+          >
+            {{ t.politicaSi }}
+          </NButton>
+          <NButton ghost @click="confirmandoPolitica = false">{{
+            textos.acciones.cancelar
+          }}</NButton>
+        </div>
+      </template>
+    </section>
 
     <section class="omp-bloque">
       <div class="herr-etiqueta">{{ t.perfil }}</div>
@@ -257,7 +289,7 @@ function copiarComando(): void {
         <NButton
           v-if="perfilActual?.hayBloque"
           type="error"
-          secondary
+          ghost
           :loading="ocupado('vista')"
           data-testid="omp-quitar"
           @click="previsualizar('quitar')"
@@ -267,48 +299,11 @@ function copiarComando(): void {
       </div>
     </section>
 
-    <section v-if="estado?.politica?.bloquea" class="omp-bloque" data-testid="omp-politica">
-      <div class="herr-etiqueta">{{ t.politica }}</div>
-      <NAlert type="warning" :show-icon="false" :bordered="false">
-        {{ t.politicaBloquea(estado.politica.efectiva) }}
-      </NAlert>
-      <p v-if="estado.politica.porDirectiva" class="herr-tenue">{{ t.politicaDirectiva }}</p>
-      <template v-else-if="!confirmandoPolitica">
-        <div class="herr-fila">
-          <NButton
-            type="primary"
-            data-testid="omp-politica-abrir"
-            @click="confirmandoPolitica = true"
-          >
-            {{ t.politicaCorregir }}
-          </NButton>
-        </div>
-      </template>
-      <template v-else>
-        <p class="herr-tenue" data-testid="omp-politica-explica">{{ t.politicaExplica }}</p>
-        <NAlert
-          v-if="estado?.politica?.rebaja"
-          type="warning"
-          :show-icon="false"
-          data-testid="omp-politica-rebaja"
-        >
-          {{ t.politicaRebaja }}
-        </NAlert>
-        <div class="herr-fila">
-          <NButton
-            type="success"
-            :loading="ocupado('politica')"
-            data-testid="omp-politica-confirmar"
-            @click="corregirPolitica"
-          >
-            {{ t.politicaSi }}
-          </NButton>
-          <NButton @click="confirmandoPolitica = false">{{ textos.acciones.cancelar }}</NButton>
-        </div>
-      </template>
-    </section>
-
-    <section v-if="vista" class="omp-bloque" data-testid="omp-vista">
+    <section
+      v-if="vista"
+      class="omp-bloque omp-paso-tarjeta wc-tarjeta-tema wc-tarjeta--anidada"
+      data-testid="omp-vista"
+    >
       <div class="herr-etiqueta">{{ t.vistaPrevia }}</div>
       <p v-if="!vista.cambia" class="herr-tenue">{{ t.sinCambios }}</p>
       <pre v-else class="omp-pre" tabindex="0">{{ vista.despues }}</pre>
@@ -322,7 +317,7 @@ function copiarComando(): void {
         >
           {{ accionVista === 'quitar' ? t.quitar : t.poner }}
         </NButton>
-        <NButton @click="limpiar">{{ textos.acciones.cancelar }}</NButton>
+        <NButton ghost @click="limpiar">{{ textos.acciones.cancelar }}</NButton>
       </div>
     </section>
 
@@ -331,7 +326,7 @@ function copiarComando(): void {
         {{ resultado }}
       </p>
       <div class="herr-fila">
-        <NButton secondary data-testid="omp-terminal-nueva" @click="abrirTerminal">
+        <NButton type="primary" ghost data-testid="omp-terminal-nueva" @click="abrirTerminal">
           {{ ta.abrirNueva }}
         </NButton>
       </div>
@@ -354,10 +349,23 @@ function copiarComando(): void {
 .omp {
   max-width: 720px;
 }
+/*
+ * Ritmo vertical (§10.2): dentro de un bloque, aviso o texto ↔ su fila de acciones a 12 px; entre
+ * bloques con acciones, 24 px. La política y la vista previa son pasos aparte, en sub-tarjeta.
+ */
 .omp-bloque {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--wc-ritmo-grupo);
+}
+.omp-bloque + .omp-bloque {
+  margin-top: calc(var(--wc-ritmo-bloque) - var(--wc-ritmo-grupo));
+}
+.omp-paso-tarjeta {
+  padding: var(--wc-esp-4);
+}
+.omp-bloque > .herr-etiqueta {
+  margin-bottom: calc(var(--wc-ritmo-linea) - var(--wc-ritmo-grupo));
 }
 .omp-ruta {
   word-break: break-all;
@@ -367,18 +375,13 @@ function copiarComando(): void {
   max-height: 260px;
   overflow: auto;
   padding: var(--wc-esp-2) var(--wc-esp-3);
-  border: 1px solid var(--borde, rgba(128, 128, 128, 0.3));
+  border: 1px solid var(--wc-codigo-borde);
   border-radius: var(--wc-radio-md);
-  font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
-  font-size: var(--wc-texto-xs);
+  background: var(--wc-codigo-fondo);
+  font-family: var(--fuente-mono);
+  font-size: var(--wc-tipo-codigo);
+  line-height: 1.55;
   white-space: pre-wrap;
   word-break: break-all;
-}
-.omp-comando {
-  font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
-  font-size: var(--wc-texto-xs);
-  padding: var(--wc-esp-1) var(--wc-esp-2);
-  border-radius: var(--wc-radio-sm);
-  background: rgba(128, 128, 128, 0.15);
 }
 </style>

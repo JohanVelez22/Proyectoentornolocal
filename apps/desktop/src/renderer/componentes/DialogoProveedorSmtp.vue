@@ -321,7 +321,7 @@ function abrirDocumentacion(): void {
       <div class="pie">
         <NButton
           v-if="proveedor?.clave.configurada"
-          secondary
+          ghost
           type="error"
           size="small"
           @click="emit('borrarClave', proveedor)"
@@ -335,7 +335,7 @@ function abrirDocumentacion(): void {
         <NButton :disabled="ocupado('guardar')" @click="mostrar = false">
           {{ textos.acciones.cancelar }}
         </NButton>
-        <NButton type="success" :loading="ocupado('guardar')" @click="guardar">
+        <NButton type="primary" :loading="ocupado('guardar')" @click="guardar">
           {{ t.guardar }}
         </NButton>
       </div>

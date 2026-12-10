@@ -149,9 +149,8 @@ function pedirMensaje(): void {
       <NTooltip>
         <template #trigger>
           <NButton
-            type="success"
             size="small"
-            secondary
+            ghost
             :disabled="!modelo || necesitaClave"
             :loading="enviando"
             @click="pedirMensaje"
@@ -183,8 +182,7 @@ function pedirMensaje(): void {
         <template #trigger>
           <NButton
             size="small"
-            type="success"
-            secondary
+            ghost
             :loading="probando"
             :disabled="necesitaClave"
             @click="emit('probar')"
@@ -197,20 +195,20 @@ function pedirMensaje(): void {
         </template>
         {{ t.probarConexionAyuda }}
       </NTooltip>
-      <NButton size="small" secondary :disabled="necesitaClave" @click="emit('usar')">
+      <NButton size="small" ghost :disabled="necesitaClave" @click="emit('usar')">
         <template #icon
           ><NIcon><DocumentText /></NIcon
         ></template>
         {{ t.usar }}
       </NButton>
       <span class="separador" />
-      <NButton size="small" secondary @click="emit('editar')">
+      <NButton size="small" ghost @click="emit('editar')">
         <template #icon
           ><NIcon><CreateOutline /></NIcon
         ></template>
         {{ t.editar }}
       </NButton>
-      <NButton size="small" secondary type="error" @click="emit('borrar')">
+      <NButton size="small" ghost type="error" @click="emit('borrar')">
         <template #icon
           ><NIcon><TrashOutline /></NIcon
         ></template>

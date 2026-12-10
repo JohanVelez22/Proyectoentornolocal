@@ -73,13 +73,13 @@ async function desinstalar(): Promise<void> {
     <p class="texto">{{ t.binario }}</p>
     <template v-if="datos && id">
       <p class="texto">{{ t.instancia(id) }}</p>
-      <NAlert v-if="fila.predeterminada" type="warning" :bordered="false" class="alerta">
+      <NAlert v-if="fila.predeterminada" type="warning" class="alerta">
         {{ t.predeterminada(id) }}
       </NAlert>
       <p class="texto">{{ t.datosQuedan }}</p>
       <NCheckbox v-model:checked="borrarDatos" class="casilla">{{ t.borrarDatos }}</NCheckbox>
       <template v-if="borrarDatos">
-        <NAlert type="error" :bordered="false" class="alerta">{{ t.borrarAviso(id) }}</NAlert>
+        <NAlert type="error" class="alerta">{{ t.borrarAviso(id) }}</NAlert>
         <NInput
           v-model:value="escrito"
           size="small"
@@ -90,7 +90,7 @@ async function desinstalar(): Promise<void> {
       </template>
     </template>
     <p v-else-if="datos" class="texto">{{ t.datosQuedan }}</p>
-    <NAlert v-if="unica" type="warning" :bordered="false" class="alerta">{{ t.unica }}</NAlert>
+    <NAlert v-if="unica" type="warning" class="alerta">{{ t.unica }}</NAlert>
     <ProgresoInstalacion
       v-if="ocupado('desinstalar')"
       tipo="desinstalar"

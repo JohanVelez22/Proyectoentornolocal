@@ -292,7 +292,7 @@ function barras(r: EntradaRegistroTelegram): number[] {
     </div>
 
     <div v-if="registro.length > 0" class="acciones">
-      <NButton size="small" secondary :disabled="ocupado" @click="borrar">
+      <NButton size="small" ghost :disabled="ocupado" @click="borrar">
         {{ ts.registroBorrar }}
       </NButton>
     </div>

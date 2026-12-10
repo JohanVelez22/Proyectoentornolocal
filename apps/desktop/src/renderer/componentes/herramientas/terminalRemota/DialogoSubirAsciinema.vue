@@ -124,26 +124,21 @@ async function copiarEnlace(): Promise<void> {
         <span class="herr-mono enlace" data-testid="tr-url">{{ estado.url }}</span>
       </div>
       <div class="herr-fila">
-        <NButton secondary @click="copiarEnlace">{{ t.copiarEnlace }}</NButton>
+        <NButton ghost @click="copiarEnlace">{{ t.copiarEnlace }}</NButton>
         <NButton type="primary" @click="abrirEnlace">
           {{ t.abrirEnlace }}
         </NButton>
       </div>
     </div>
     <div v-else class="herr">
-      <NAlert type="warning" :bordered="false">{{ t.subirAviso }}</NAlert>
+      <NAlert type="warning">{{ t.subirAviso }}</NAlert>
       <NSpin v-if="estado.revisando" size="small" :description="t.revisando" />
       <template v-else-if="estado.revision">
-        <NAlert
-          v-if="estado.revision.secretos > 0"
-          type="error"
-          :bordered="false"
-          data-testid="tr-secretos"
-        >
+        <NAlert v-if="estado.revision.secretos > 0" type="error" data-testid="tr-secretos">
           {{ t.secretosEncontrados(estado.revision.secretos) }}
         </NAlert>
         <p v-else class="herr-tenue">{{ t.sinSecretos }}</p>
-        <NAlert v-if="estado.revision.conEntrada" type="error" :bordered="false">
+        <NAlert v-if="estado.revision.conEntrada" type="error">
           {{ t.conEntrada }}
         </NAlert>
       </template>
@@ -162,7 +157,7 @@ async function copiarEnlace(): Promise<void> {
       </label>
       <p class="herr-tenue">{{ t.vincularTexto }}</p>
       <div class="herr-fila">
-        <NButton size="small" secondary @click="vincular">{{ t.vincular }}</NButton>
+        <NButton size="small" ghost @click="vincular">{{ t.vincular }}</NButton>
       </div>
       <p v-if="estado.error" class="herr-error" role="alert">{{ estado.error }}</p>
     </div>

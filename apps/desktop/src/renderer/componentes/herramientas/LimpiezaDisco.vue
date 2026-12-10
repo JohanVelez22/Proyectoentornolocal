@@ -176,19 +176,19 @@ const motivos = computed(() =>
           </span>
         </li>
       </ul>
-      <NAlert v-if="resultado.cancelado" type="warning" :bordered="false" class="nota">
+      <NAlert v-if="resultado.cancelado" type="warning" class="nota">
         {{ t.cancelado }}
       </NAlert>
-      <NAlert v-if="resultado.truncado" type="info" :bordered="false" class="nota">
+      <NAlert v-if="resultado.truncado" type="info" class="nota">
         {{ t.topeEjecucion }}
       </NAlert>
-      <NAlert v-if="resultado.registroFallido" type="error" :bordered="false" class="nota">
+      <NAlert v-if="resultado.registroFallido" type="error" class="nota">
         {{ t.registroFallido }}
       </NAlert>
       <p class="herr-tenue registro">{{ t.registroEn(resultado.registro) }}</p>
       <div class="acciones">
-        <NButton size="small" secondary @click="abrirRegistros">{{ t.verRegistros }}</NButton>
-        <NButton size="small" secondary @click="reiniciar">{{ t.otraVez }}</NButton>
+        <NButton size="small" ghost @click="abrirRegistros">{{ t.verRegistros }}</NButton>
+        <NButton size="small" ghost @click="reiniciar">{{ t.otraVez }}</NButton>
       </div>
     </section>
 
@@ -197,7 +197,7 @@ const motivos = computed(() =>
         <NButton type="primary" size="small" :loading="ocupado('disco-analizar')" @click="analizar">
           {{ ocupado('disco-analizar') ? t.analizando : t.analizar }}
         </NButton>
-        <NButton v-if="ocupado('disco-analizar')" size="small" secondary @click="cancelar">
+        <NButton v-if="ocupado('disco-analizar')" size="small" ghost @click="cancelar">
           {{ t.cancelarAnalisis }}
         </NButton>
       </div>
@@ -239,7 +239,6 @@ const motivos = computed(() =>
         <NAlert
           v-if="analisisCancelado"
           type="warning"
-          :bordered="false"
           class="nota"
           data-testid="limpieza-analisis-cancelado"
         >
@@ -287,7 +286,7 @@ const motivos = computed(() =>
             </details>
           </li>
         </ul>
-        <NAlert v-if="truncado" type="info" :bordered="false" class="nota">{{ t.truncado }}</NAlert>
+        <NAlert v-if="truncado" type="info" class="nota">{{ t.truncado }}</NAlert>
 
         <template v-if="categorias.length > 0">
           <p class="resumen">
@@ -322,10 +321,16 @@ const motivos = computed(() =>
               >
                 {{ t.confirmar }}
               </NButton>
-              <NButton v-if="ocupado('disco-limpiar')" size="small" secondary @click="cancelar">
+              <NButton
+                v-if="ocupado('disco-limpiar')"
+                type="error"
+                size="small"
+                ghost
+                @click="cancelar"
+              >
                 {{ t.detener }}
               </NButton>
-              <NButton v-else size="small" secondary @click="confirmando = false">
+              <NButton v-else size="small" ghost @click="confirmando = false">
                 {{ t.cancelar }}
               </NButton>
             </div>
@@ -352,7 +357,13 @@ const motivos = computed(() =>
                 {{ t.progresoBytes(formatoBytes(avance.bytes), formatoBytes(esperado.bytes)) }}
               </template>
             </p>
-            <NButton size="small" secondary data-testid="limpieza-detener" @click="cancelar">
+            <NButton
+              type="error"
+              size="small"
+              ghost
+              data-testid="limpieza-detener"
+              @click="cancelar"
+            >
               {{ t.detener }}
             </NButton>
           </div>

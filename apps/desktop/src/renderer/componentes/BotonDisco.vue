@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { NAlert, NButton, NCheckbox, NIcon, NPopover, NProgress, NSpin, NTooltip } from 'naive-ui';
+import { NAlert, NButton, NCheckbox, NIcon, NPopover, NProgress, NTooltip } from 'naive-ui';
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
+import { LayersOutline, PieChartOutline, PulseOutline, SparklesOutline } from '@vicons/ionicons5';
 import type { AvanceAnalisisLimpieza } from '@pel/core';
 import type { CategoriaLimpieza, ResultadoLimpiezaDisco, ResumenCategoria } from '../../shared/api';
 import { api } from '../api';
@@ -20,6 +21,7 @@ import {
 } from '../utilidades/limpiezaRapida';
 import { formatoBytes } from '../utilidades/metricas';
 import CifraAnimada from './CifraAnimada.vue';
+import Cargando from './comun/Cargando.vue';
 import DialogoLimpiarVersiones from './DialogoLimpiarVersiones.vue';
 import IconoDisco from './iconos/IconoDisco.vue';
 
@@ -230,6 +232,33 @@ onBeforeUnmount(() => {
 
 const textoMotivo = (m: string): string =>
   m === 'recientes' ? tp.recientes : t.bloqueos[m as keyof typeof t.bloqueos];
+/** Accesos del pie del menú del disco, en el orden en que se usan. */
+const enlaces = [
+  {
+    clave: 'data-versiones',
+    icono: LayersOutline,
+    texto: td.versiones,
+    accion: () => (versiones.value = true),
+  },
+  {
+    clave: 'data-limpieza',
+    icono: SparklesOutline,
+    texto: tp.limpiezaCompleta,
+    accion: () => abrirHerramienta('limpiezaDisco'),
+  },
+  {
+    clave: 'data-uso',
+    icono: PieChartOutline,
+    texto: td.ocupaMas,
+    accion: () => abrirHerramienta('usoDisco'),
+  },
+  {
+    clave: 'data-salud',
+    icono: PulseOutline,
+    texto: td.salud,
+    accion: () => abrirHerramienta('saludDiscos'),
+  },
+];
 </script>
 
 <template>
@@ -247,7 +276,7 @@ const textoMotivo = (m: string): string =>
           <NButton
             ref="disparador"
             size="small"
-            secondary
+            ghost
             class="boton-disco"
             :loading="trabajando"
             :aria-label="textos.barra.discoEtiqueta"
@@ -295,10 +324,8 @@ const textoMotivo = (m: string): string =>
 
       <!-- Buscando -->
       <div v-if="fase === 'buscando'" class="buscando" aria-live="polite" data-buscando>
-        <div class="estado">
-          <NSpin :size="16" />
-          <span>{{ tp.buscando }}</span>
-        </div>
+        <!-- Espera común (§2.5): a los 15 s dice que tarda; «Cancelar» ya está debajo. -->
+        <Cargando :texto="tp.buscando" :retardo="0" />
         <NProgress
           type="line"
           :percentage="pctProgreso"
@@ -320,7 +347,7 @@ const textoMotivo = (m: string): string =>
           tr.encontrado(formatoBytes(encontrado))
         }}</span>
         <div class="acciones">
-          <NButton size="tiny" secondary data-detener-busqueda @click="detenerBusqueda">{{
+          <NButton size="tiny" type="error" ghost data-detener-busqueda @click="detenerBusqueda">{{
             parciales.length ? tr.detenerYVer : t.cancelarAnalisis
           }}</NButton>
         </div>
@@ -369,7 +396,7 @@ const textoMotivo = (m: string): string =>
             >
               {{ tp.limpiarX(formatoBytes(totalMarcado)) }}
             </NButton>
-            <NButton size="small" secondary @click="analizar({ forzar: true })">{{
+            <NButton size="small" ghost @click="analizar({ forzar: true })">{{
               t.analizar
             }}</NButton>
           </div>
@@ -381,7 +408,7 @@ const textoMotivo = (m: string): string =>
               <NButton type="primary" size="small" data-confirmar @click="limpiar">{{
                 t.confirmar
               }}</NButton>
-              <NButton size="small" secondary @click="fase = 'lista'">{{ t.cancelar }}</NButton>
+              <NButton size="small" ghost @click="fase = 'lista'">{{ t.cancelar }}</NButton>
             </div>
           </div>
         </template>
@@ -391,7 +418,7 @@ const textoMotivo = (m: string): string =>
           </p>
           <p v-for="m in sinNada.motivos" :key="m" class="nada-motivo">{{ textoMotivo(m) }}</p>
           <div class="acciones">
-            <NButton size="small" secondary @click="analizar({ forzar: true })">{{
+            <NButton size="small" ghost @click="analizar({ forzar: true })">{{
               t.analizar
             }}</NButton>
           </div>
@@ -409,7 +436,7 @@ const textoMotivo = (m: string): string =>
           processing
           status="success"
         />
-        <NButton size="tiny" secondary @click="detener">{{ t.detener }}</NButton>
+        <NButton type="error" size="tiny" ghost @click="detener">{{ t.detener }}</NButton>
       </div>
 
       <!-- Resumen de lo liberado -->
@@ -421,59 +448,35 @@ const textoMotivo = (m: string): string =>
         <p v-if="veredicto === 'liberado' && resultado.enPapelera > 0" class="nota">
           {{ t.enPapelera(formatoBytes(resultado.enPapelera)) }}
         </p>
-        <NAlert v-if="veredicto === 'solo-papelera'" type="info" :bordered="false">{{
-          tp.soloPapelera
-        }}</NAlert>
-        <NAlert v-else-if="veredicto === 'todo-en-uso'" type="warning" :bordered="false">{{
-          tp.todoEnUso
-        }}</NAlert>
-        <NAlert v-else-if="veredicto === 'cancelado'" type="warning" :bordered="false">{{
-          t.cancelado
-        }}</NAlert>
-        <NAlert v-else-if="veredicto === 'nada'" type="info" :bordered="false">{{
-          tp.nada
-        }}</NAlert>
+        <NAlert v-if="veredicto === 'solo-papelera'" type="info">{{ tp.soloPapelera }}</NAlert>
+        <NAlert v-else-if="veredicto === 'todo-en-uso'" type="warning">{{ tp.todoEnUso }}</NAlert>
+        <NAlert v-else-if="veredicto === 'cancelado'" type="warning">{{ t.cancelado }}</NAlert>
+        <NAlert v-else-if="veredicto === 'nada'" type="info">{{ tp.nada }}</NAlert>
         <p v-if="resultado.saltados > 0" class="nota">{{ t.saltados(resultado.saltados) }}</p>
         <p v-if="libreAhora !== null" class="nota">
           {{ tp.ahoraLibres(formatoBytes(libreAhora)) }}
         </p>
         <div class="acciones">
-          <NButton size="small" secondary @click="analizar({ forzar: true })">{{
-            t.otraVez
-          }}</NButton>
+          <NButton size="small" ghost @click="analizar({ forzar: true })">{{ t.otraVez }}</NButton>
         </div>
       </div>
 
       <hr class="division" />
-      <div class="enlaces">
-        <NButton size="small" secondary class="enlace" @click="versiones = true">{{
-          td.versiones
-        }}</NButton>
-        <NButton
-          size="small"
-          secondary
-          class="enlace"
-          data-limpieza
-          @click="abrirHerramienta('limpiezaDisco')"
-          >{{ tp.limpiezaCompleta }}</NButton
-        >
-        <NButton
-          size="small"
-          secondary
-          class="enlace"
-          data-uso
-          @click="abrirHerramienta('usoDisco')"
-          >{{ td.ocupaMas }}</NButton
-        >
-        <NButton
-          size="small"
-          secondary
-          class="enlace"
-          data-salud
-          @click="abrirHerramienta('saludDiscos')"
-          >{{ td.salud }}</NButton
-        >
-      </div>
+      <!-- Lista de acciones (§2.6): icono a la izquierda, 32 px por fila, sin marcos por botón. -->
+      <ul class="enlaces" role="menu" :aria-label="textos.barra.discoEtiqueta">
+        <li v-for="e in enlaces" :key="e.clave" role="none">
+          <button
+            type="button"
+            role="menuitem"
+            class="enlace"
+            v-bind="{ [e.clave]: '' }"
+            @click="e.accion"
+          >
+            <NIcon :size="16" class="enlace-icono"><component :is="e.icono" /></NIcon>
+            <span>{{ e.texto }}</span>
+          </button>
+        </li>
+      </ul>
     </div>
   </NPopover>
   <DialogoLimpiarVersiones
@@ -524,12 +527,6 @@ const textoMotivo = (m: string): string =>
   margin: 0;
   border: 0;
   border-top: 1px solid rgba(128, 128, 128, 0.22);
-}
-.estado {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: var(--wc-esp-2);
 }
 .limpiando,
 .buscando {
@@ -590,12 +587,38 @@ const textoMotivo = (m: string): string =>
 .enlaces {
   display: flex;
   flex-direction: column;
-  align-items: stretch;
-  gap: 0;
-  margin-inline: calc(var(--wc-esp-2) * -1);
+  gap: var(--wc-nav-hueco);
+  margin: 0 calc(var(--wc-esp-1) * -1);
+  padding: 0;
+  list-style: none;
 }
-.enlaces .enlace {
-  justify-content: flex-start;
+.enlace {
+  display: flex;
+  align-items: center;
+  gap: var(--wc-esp-2);
+  width: 100%;
+  min-height: var(--wc-menu-item);
+  padding: 0 var(--wc-esp-2);
+  border: 0;
+  border-radius: var(--wc-radio-sm);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: var(--wc-texto-sm);
+  text-align: start;
+  cursor: pointer;
+}
+.enlace:hover,
+.enlace:focus-visible {
+  background: color-mix(in srgb, var(--acento) 10%, transparent);
+  outline: none;
+}
+.enlace:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--acento);
+}
+.enlace-icono {
+  flex: none;
+  color: var(--acento);
 }
 .confirmar {
   padding: var(--wc-esp-3);

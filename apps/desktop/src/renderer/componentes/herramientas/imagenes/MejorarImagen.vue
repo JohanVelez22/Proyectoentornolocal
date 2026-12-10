@@ -218,16 +218,16 @@ onBeforeUnmount(() => {
 
 <template>
   <div class="mej">
-    <NAlert v-if="usaIa && estado?.gpu" type="info" :show-icon="false">
+    <NAlert v-if="usaIa && estado?.gpu" type="info">
       {{ t.mejoraConIa(estado.gpu.nombre) }}
     </NAlert>
-    <NAlert v-else-if="aviso" type="warning" :show-icon="false" data-testid="aviso-clasico">
+    <NAlert v-else-if="aviso" type="warning" data-testid="aviso-clasico">
       {{ aviso }}
     </NAlert>
 
     <div v-if="estado && !estado.instalada && !instalado" class="instalar">
       <p class="herr-tenue">{{ t.mejoraDescarga }}</p>
-      <NButton type="success" secondary :loading="ocupado('instalar')" @click="instalar">
+      <NButton type="success" ghost :loading="ocupado('instalar')" @click="instalar">
         {{ ocupado('instalar') ? t.instalandoMejora : t.instalarMejora }}
       </NButton>
     </div>
@@ -283,7 +283,7 @@ onBeforeUnmount(() => {
         </figure>
       </div>
       <div class="herr-fila">
-        <NButton type="success" :loading="ocupado('guardar')" @click="guardar">{{
+        <NButton type="primary" :loading="ocupado('guardar')" @click="guardar">{{
           t.guardar
         }}</NButton>
       </div>

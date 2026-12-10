@@ -131,7 +131,7 @@ onMounted(() => {
   <template v-else-if="pestana === 'versiones'">
     <VersionesServicio :servicio="servicioVersiones" @elegir="elegirServicioVersiones" />
     <div class="limpieza">
-      <NButton size="small" secondary @click="limpiando = true">
+      <NButton size="small" ghost @click="limpiando = true">
         {{ textos.versiones.limpieza.boton }}
       </NButton>
     </div>
@@ -167,7 +167,7 @@ onMounted(() => {
                 <NButton
                   size="small"
                   type="error"
-                  secondary
+                  ghost
                   :disabled="!algunoEncendido || ocupado('iniciarTodo')"
                   :loading="ocupado('detenerTodo')"
                   data-testid="detener-todo"

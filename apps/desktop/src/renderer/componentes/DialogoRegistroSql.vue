@@ -234,12 +234,12 @@ const hora = (f: string | null): string => {
               @click="confirmando = 'activar'"
               >{{ t.activar }}</NButton
             >
-            <NButton v-else size="small" secondary @click="confirmando = 'desactivar'">{{
+            <NButton v-else size="small" ghost @click="confirmando = 'desactivar'">{{
               t.desactivar
             }}</NButton>
             <NButton
               size="small"
-              secondary
+              ghost
               type="error"
               :disabled="!estado.tamano"
               @click="confirmando = 'borrar'"
@@ -285,7 +285,7 @@ const hora = (f: string | null): string => {
               >
               <NButton
                 size="small"
-                secondary
+                ghost
                 :disabled="ocupado('cambiar')"
                 @click="confirmando = null"
                 >{{ textos.acciones.cancelar }}</NButton
@@ -338,7 +338,7 @@ const hora = (f: string | null): string => {
           <span class="separador" />
           <NButton
             size="small"
-            secondary
+            ghost
             :aria-pressed="pausado"
             data-testid="registro-pausa"
             @click="pausado = !pausado"
@@ -348,7 +348,7 @@ const hora = (f: string | null): string => {
             ></template>
             {{ pausado ? t.seguir : t.pausar }}
           </NButton>
-          <NButton size="small" secondary @click="filas = []">{{ t.limpiarVista }}</NButton>
+          <NButton size="small" ghost @click="filas = []">{{ t.limpiarVista }}</NButton>
           <NTooltip>
             <template #trigger>
               <NButton

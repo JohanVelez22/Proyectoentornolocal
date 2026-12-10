@@ -334,7 +334,6 @@ const tipoDe = (e: string): 'success' | 'warning' | 'error' | 'default' =>
     <NAlert
       v-if="carpetaPrueba"
       type="info"
-      :bordered="false"
       :title="textos.perfiles.pantalla.aislado.titulo"
       class="bloque"
     >
@@ -352,16 +351,12 @@ const tipoDe = (e: string): 'success' | 'warning' | 'error' | 'default' =>
         }}</NButton>
       </div>
       <p v-if="cargando" class="estado"><NSpin :size="16" /> {{ t.archivo.leyendo }}</p>
-      <NAlert v-if="errorVista" type="error" :bordered="false" class="bloque">{{
-        errorVista
-      }}</NAlert>
+      <NAlert v-if="errorVista" type="error" class="bloque">{{ errorVista }}</NAlert>
     </template>
 
     <!-- 2 · Revisar -->
     <template v-else-if="fase === 'revisar' && vista">
-      <NAlert v-if="errorVista" type="error" :bordered="false" class="bloque">{{
-        errorVista
-      }}</NAlert>
+      <NAlert v-if="errorVista" type="error" class="bloque">{{ errorVista }}</NAlert>
       <p class="intro">
         {{ t.origen(fechaLegible(vista.creado), vista.origen.sistema) }}
         <template v-if="vista.ignoradas > 0"> {{ t.ignoradas(vista.ignoradas) }}</template>
@@ -472,7 +467,6 @@ const tipoDe = (e: string): 'success' | 'warning' | 'error' | 'default' =>
       <NAlert
         v-if="vista.puertosOcupados.length > 0"
         type="warning"
-        :bordered="false"
         class="bloque"
         :title="t.puertos.titulo"
       >
@@ -499,18 +493,11 @@ const tipoDe = (e: string): 'success' | 'warning' | 'error' | 'default' =>
         <p class="etiqueta-huella">{{ t.ca.huella }}</p>
         <p class="huella" data-huella-ca>{{ huellaEnGrupos(vista.ca.huella) }}</p>
         <p class="ayuda">{{ t.ca.comparar }}</p>
-        <NAlert v-if="vista.ca.restriccionesAjenas" type="error" :bordered="false">{{
-          t.ca.ajena
-        }}</NAlert>
+        <NAlert v-if="vista.ca.restriccionesAjenas" type="error">{{ t.ca.ajena }}</NAlert>
         <template v-else>
-          <NAlert
-            v-if="!vista.ca.restringida"
-            type="error"
-            :bordered="false"
-            class="fuerte"
-            data-aviso-ca
-            >{{ t.ca.sinRestricciones }}</NAlert
-          >
+          <NAlert v-if="!vista.ca.restringida" type="error" class="fuerte" data-aviso-ca>{{
+            t.ca.sinRestricciones
+          }}</NAlert>
           <NCheckbox v-if="caOfrecida" v-model:checked="importarCa">{{ t.ca.importar }}</NCheckbox>
           <p v-if="!importarCa" class="ayuda">{{ t.ca.noImportar }}</p>
           <template v-if="importarCa">
@@ -577,7 +564,7 @@ const tipoDe = (e: string): 'success' | 'warning' | 'error' | 'default' =>
     <!-- 4 · Resultado -->
     <template v-else-if="fase === 'fin'">
       <h3 class="subtitulo">{{ t.resultado.titulo }}</h3>
-      <NAlert v-if="errorImportar" type="error" :bordered="false" :title="t.resultado.error">{{
+      <NAlert v-if="errorImportar" type="error" :title="t.resultado.error">{{
         errorImportar
       }}</NAlert>
       <template v-else-if="resultado && resumen">
@@ -597,12 +584,7 @@ const tipoDe = (e: string): 'success' | 'warning' | 'error' | 'default' =>
         <p v-if="resultado.respaldo" class="ayuda">
           {{ t.resultado.respaldo(resultado.respaldo) }}
         </p>
-        <NAlert
-          v-for="(a, i) in resultado.avisos"
-          :key="i"
-          type="warning"
-          :bordered="false"
-          class="bloque"
+        <NAlert v-for="(a, i) in resultado.avisos" :key="i" type="warning" class="bloque"
           >{{ textoAviso(a.codigo, a.datos) }}
           <div
             v-if="a.codigo === 'ca_reemplazada' && a.datos?.huella && !caQuitada"

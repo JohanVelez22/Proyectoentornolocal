@@ -123,7 +123,7 @@ onBeforeUnmount(() => {
         <NButton v-if="estado === 'desconectado'" type="primary" @click="conectar">{{
           t.conectar
         }}</NButton>
-        <NButton v-else secondary @click="cerrar">{{ t.desconectar }}</NButton>
+        <NButton v-else type="error" ghost @click="cerrar">{{ t.desconectar }}</NButton>
       </div>
       <p v-if="errorUrl" class="herr-error">{{ errorUrl }}</p>
       <p v-else class="herr-tenue" aria-live="polite">{{ textoEstado }}</p>

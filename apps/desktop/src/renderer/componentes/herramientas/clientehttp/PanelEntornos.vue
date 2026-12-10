@@ -111,7 +111,7 @@ async function usar(): Promise<void> {
             t.activo
           }}</NTag>
         </NButton>
-        <NButton size="small" secondary @click="nuevo">
+        <NButton size="small" ghost @click="nuevo">
           <template #icon
             ><NIcon><Add /></NIcon
           ></template>
@@ -157,12 +157,12 @@ async function usar(): Promise<void> {
           </NButton>
         </div>
         <div class="herr-fila">
-          <NButton size="small" secondary @click="agregar">{{ t.agregar }}</NButton>
-          <NButton size="small" type="success" @click="guardar">{{ t.guardar }}</NButton>
+          <NButton size="small" ghost @click="agregar">{{ t.agregar }}</NButton>
+          <NButton size="small" type="primary" @click="guardar">{{ t.guardar }}</NButton>
           <NButton v-if="edicion.id && edicion.id !== activo" size="small" @click="usar">{{
             t.usar
           }}</NButton>
-          <NButton size="small" secondary type="error" @click="borrar">{{ t.borrar }}</NButton>
+          <NButton size="small" ghost type="error" @click="borrar">{{ t.borrar }}</NButton>
         </div>
       </div>
     </template>

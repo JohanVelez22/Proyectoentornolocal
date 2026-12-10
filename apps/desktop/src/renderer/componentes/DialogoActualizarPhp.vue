@@ -124,18 +124,11 @@ async function ejecutar(cual: 'cambiar' | 'volver'): Promise<void> {
     @update:show="(v: boolean) => (mostrar = v)"
   >
     <p v-if="cargando && !plan" class="texto" role="status">{{ t.cargando }}</p>
-    <NAlert v-if="error" type="error" :bordered="false" class="bloque" role="alert">{{
-      error
+    <NAlert v-if="error" type="error" class="bloque" role="alert">{{ error }}</NAlert>
+    <NAlert v-if="resultado?.noBorrada" type="warning" class="bloque" role="status">{{
+      t.noBorrada(resultado.noBorrada)
     }}</NAlert>
-    <NAlert
-      v-if="resultado?.noBorrada"
-      type="warning"
-      :bordered="false"
-      class="bloque"
-      role="status"
-      >{{ t.noBorrada(resultado.noBorrada) }}</NAlert
-    >
-    <NAlert v-if="resultado" type="success" :bordered="false" class="bloque" role="status">{{
+    <NAlert v-if="resultado" type="success" class="bloque" role="status">{{
       t.cambiado(rama, resultado.nueva)
     }}</NAlert>
 
@@ -148,7 +141,7 @@ async function ejecutar(cual: 'cambiar' | 'volver'): Promise<void> {
       </template>
 
       <template v-else-if="paso === 'cambiar'">
-        <NAlert v-if="preparado" type="success" :bordered="false" class="bloque">{{
+        <NAlert v-if="preparado" type="success" class="bloque">{{
           t.preparado(plan.actual)
         }}</NAlert>
         <p v-if="preparado?.copiaIni" class="texto">{{ t.copiaHecha }}</p>
@@ -159,7 +152,6 @@ async function ejecutar(cual: 'cambiar' | 'volver'): Promise<void> {
           v-if="plan.avisosExtensiones.length"
           type="warning"
           :title="t.avisosTitulo"
-          :bordered="false"
           class="bloque"
         >
           <ul class="lista">

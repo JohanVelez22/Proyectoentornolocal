@@ -5,23 +5,26 @@ import { describe, expect, it } from 'vitest';
 const fuente = (...p: string[]): string =>
   readFileSync(path.join(__dirname, '..', 'src', 'renderer', ...p), 'utf8');
 
-/** QA 0.2.2, H-03 y H-17: una regla para el verde y avisos del tamaño del texto. */
-describe('verde relleno solo para confirmar (H-03, H-17)', () => {
+/**
+ * QA 0.2.2, H-03 y H-17, revisado en la ronda del 11 dic (P2): el verde ya no lleva relleno; el
+ * botón que confirma es la acción principal (relleno del acento). Y avisos del tamaño del texto.
+ */
+describe('el verde nunca va relleno; la confirmación es la principal (H-03, P2)', () => {
   it('la regla está documentada en estilos.css y en la convención', () => {
     expect(fuente('estilos.css')).toContain('docs/convencion-botones.md');
     const doc = readFileSync(
       path.join(__dirname, '..', '..', '..', 'docs', 'convencion-botones.md'),
       'utf8',
     );
-    expect(doc).toContain('Verde relleno = confirmar');
+    expect(doc).toContain('El verde nunca va relleno');
   });
 
-  it('«Instalar» de Personalizar terminal y «PowerShell 7» van sin relleno; su confirmación, rellena', () => {
+  it('«Instalar» de Personalizar terminal y «PowerShell 7» van en verde sin relleno; su confirmación es la principal', () => {
     const omp = fuente('componentes', 'herramientas', 'OhMyPosh.vue');
-    expect(omp).toMatch(/type="success"\s+secondary\s+:loading="ocupado\('instalar'\)"/);
+    expect(omp).toMatch(/type="success"\s+ghost\s+:loading="ocupado\('instalar'\)"/);
     const pwsh = fuente('componentes', 'herramientas', 'PowerShell7.vue');
-    expect(pwsh).toContain('type="success" size="small" secondary data-testid="pwsh7-pedir"');
-    expect(pwsh).toContain('type="success" size="small" data-testid="pwsh7-confirmar"');
+    expect(pwsh).toContain('type="success" size="small" ghost data-testid="pwsh7-pedir"');
+    expect(pwsh).toContain('type="primary" size="small" data-testid="pwsh7-confirmar"');
   });
 
   it('el enlace de ejemplo de Lista ↔ comas ya no es un «Probar» verde', () => {

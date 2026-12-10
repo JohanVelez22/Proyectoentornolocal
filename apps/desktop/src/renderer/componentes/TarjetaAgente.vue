@@ -12,6 +12,7 @@ import { computed } from 'vue';
 import type { EstadoAgente } from '../../shared/api';
 import { useCronometroSegun } from '../composables/useCronometro';
 import { textos } from '../i18n';
+import { accionesDe, estadoAgente, type AccionAgente } from '../utilidades/estadosTarjeta';
 import { claveLogoDe } from '../utilidades/logosTecnologia';
 import InstalarConWinget from './InstalarConWinget.vue';
 import LogoTecnologia from './LogoTecnologia.vue';
@@ -40,6 +41,30 @@ const emit = defineEmits<{
 const t = textos.agentes;
 const segundos = useCronometroSegun(() => props.instalando);
 const a = computed(() => props.agente);
+/**
+ * Un solo estado decide qué significa la tarjeta y qué acciones ofrece (utilidades/estadosTarjeta):
+ * nunca «Instalar» y «Desconectar» a la vez (ronda del 11 dic, P2).
+ */
+const vista = computed(() =>
+  estadoAgente({
+    instalado: a.value.instalado,
+    instalable: a.value.instalable,
+    winget: !!a.value.winget,
+    mcpSoportado: a.value.mcpSoportado,
+    mcpRegistrado: a.value.mcpRegistrado,
+    instalando: props.instalando,
+  }),
+);
+const ve = (x: AccionAgente): boolean => accionesDe(vista.value).includes(x);
+const principal = (x: AccionAgente): boolean => vista.value.principal === x;
+const tp = textos.p2.agentes;
+/** Qué significa el estado y qué hacer, en una frase. */
+const explicacion = computed(() => {
+  const e = vista.value.estado;
+  if (e === 'instalando') return '';
+  if (e === 'sinMcp') return t.mcpNoSoportado;
+  return tp.estados[e];
+});
 /** Un ejecutable suelto no se ejecuta solo para saber su versión. */
 const versionDesconocida = computed(() => a.value.instalado && a.value.version === null);
 </script>
@@ -72,7 +97,7 @@ const versionDesconocida = computed(() => a.value.instalado && a.value.version =
                 <template #trigger>
                   <NButton
                     size="small"
-                    secondary
+                    ghost
                     :loading="ocupadoVersion"
                     class="ver-version"
                     @click="emit('version')"
@@ -91,9 +116,11 @@ const versionDesconocida = computed(() => a.value.instalado && a.value.version =
           <dd class="tenue">{{ t.origen[a.origen] }}</dd>
         </div>
       </template>
-      <p v-else-if="!a.instalable && !a.winget" class="nota">{{ t.soloGuia }}</p>
-      <p v-if="!a.mcpSoportado" class="nota">{{ t.mcpNoSoportado }}</p>
     </dl>
+    <p v-if="explicacion" class="nota explicacion" data-estado-agente :data-estado="vista.estado">
+      {{ explicacion }}
+    </p>
+    <p v-if="!a.mcpSoportado && vista.estado !== 'sinMcp'" class="nota">{{ t.mcpNoSoportado }}</p>
 
     <div class="mcp">
       <NTag
@@ -132,40 +159,62 @@ const versionDesconocida = computed(() => a.value.instalado && a.value.version =
       data-testid="agente-progreso"
     />
 
+    <!-- Lo pinta la tabla de estados: una principal (rellena) y sus secundarias (sin relleno). -->
     <footer class="acciones" role="group" :aria-label="a.nombre">
-      <NButton v-if="a.instalado" size="small" type="primary" secondary @click="emit('abrir')">
-        <template #icon
-          ><NIcon><Play /></NIcon
-        ></template>
-        {{ t.abrir }}
-      </NButton>
       <NButton
-        v-else-if="a.instalable"
-        type="success"
+        v-if="ve('instalar')"
+        type="primary"
         size="small"
-        secondary
         :loading="instalando"
         @click="emit('instalar')"
       >
         <template #icon
           ><NIcon><CloudDownloadOutline /></NIcon
         ></template>
-        {{ instalando ? t.instalando : t.instalar }}
+        {{ t.instalar }}
       </NButton>
       <!-- Sin npm pero con paquete oficial de winget (Antigravity CLI): un botón, no una guía. -->
-      <InstalarConWinget v-else-if="a.winget" :app="a.winget" @instalado="emit('instalado')" />
-      <NButton v-else size="small" secondary @click="emit('guia')">
+      <InstalarConWinget
+        v-if="ve('instalarWinget') && a.winget"
+        :app="a.winget"
+        primario
+        @instalado="emit('instalado')"
+      />
+      <NButton
+        v-else-if="ve('conectar')"
+        size="small"
+        type="primary"
+        data-conectar
+        @click="emit('conectar')"
+      >
+        <template #icon
+          ><NIcon><LinkOutline /></NIcon
+        ></template>
+        {{ t.conectarEn }}
+      </NButton>
+      <NButton
+        v-if="ve('abrir')"
+        size="small"
+        type="primary"
+        :ghost="!principal('abrir')"
+        @click="emit('abrir')"
+      >
+        <template #icon
+          ><NIcon><Play /></NIcon
+        ></template>
+        {{ t.abrir }}
+      </NButton>
+      <NButton v-if="ve('guia')" size="small" type="primary" ghost @click="emit('guia')">
         <template #icon
           ><NIcon><OpenOutline /></NIcon
         ></template>
         {{ t.guia }}
       </NButton>
       <span class="separador" />
-      <!-- Un solo camino de escritura: «Conectar asistentes» (vista previa y confirmación). -->
       <NButton
-        v-if="a.mcpSoportado && a.mcpRegistrado"
+        v-if="ve('desconectar')"
         size="small"
-        secondary
+        ghost
         type="error"
         data-desconectar
         @click="emit('desconectar')"
@@ -175,26 +224,19 @@ const versionDesconocida = computed(() => a.value.instalado && a.value.version =
         ></template>
         {{ t.desconectar }}
       </NButton>
-      <NButton v-else-if="a.mcpSoportado" size="small" secondary @click="emit('conectar')">
+      <!-- Registro huérfano de una instalación anterior: limpiar, no «desconectar» algo que no está. -->
+      <NButton
+        v-if="ve('quitarRegistro')"
+        size="small"
+        ghost
+        data-quitar-registro
+        @click="emit('desconectar')"
+      >
         <template #icon
-          ><NIcon><LinkOutline /></NIcon
+          ><NIcon><UnlinkOutline /></NIcon
         ></template>
-        {{ t.conectarEn }}
+        {{ tp.quitarRegistro }}
       </NButton>
-      <!-- Sin MCP posible: el mismo botón, apagado y con el motivo (no se omite en silencio). -->
-      <span v-else class="sin-mcp" :title="t.mcpNoSoportado" data-conectar-no-aplica>
-        <NButton
-          size="small"
-          secondary
-          disabled
-          :aria-label="`${t.conectarEn}: ${t.mcpNoSoportado}`"
-        >
-          <template #icon
-            ><NIcon><LinkOutline /></NIcon
-          ></template>
-          {{ t.conectarEn }}
-        </NButton>
-      </span>
     </footer>
   </article>
 </template>
@@ -275,7 +317,7 @@ const versionDesconocida = computed(() => a.value.instalado && a.value.version =
   grid-column: 1 / -1;
   margin: 0;
   font-size: var(--wc-texto-sm);
-  opacity: 0.75;
+  color: var(--wc-texto-secundario);
 }
 .mcp {
   display: flex;
@@ -309,9 +351,6 @@ const versionDesconocida = computed(() => a.value.instalado && a.value.version =
   /* Las acciones siempre pegadas al fondo: el hueco de una tarjeta alta queda entre el contenido y ellas. */
   margin-top: auto;
   padding-top: 2px;
-}
-.sin-mcp {
-  display: inline-flex;
 }
 .separador {
   flex: 1;

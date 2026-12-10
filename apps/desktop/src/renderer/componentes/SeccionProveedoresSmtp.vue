@@ -9,6 +9,8 @@ import { textos } from '../i18n';
 import DialogoEnvSmtp from './DialogoEnvSmtp.vue';
 import EstadoVacio from './EstadoVacio.vue';
 import DialogoProveedorSmtp from './DialogoProveedorSmtp.vue';
+import LogoTecnologia from './LogoTecnologia.vue';
+import { idLogoCorreo, monograma } from '../utilidades/logosTecnologia';
 
 const t = textos.correo.proveedores;
 const dialog = useDialog();
@@ -179,7 +181,7 @@ const estadoClave = (p: ProveedorSmtpPublico): string =>
         v-if="!proveedores || proveedores.length"
         size="small"
         type="primary"
-        secondary
+        ghost
         @click="nuevo"
       >
         <template #icon
@@ -199,7 +201,7 @@ const estadoClave = (p: ProveedorSmtpPublico): string =>
       :titulo="textos.avisoPlegable.sinProveedores"
       :texto="t.vacio"
     >
-      <NButton size="small" type="primary" secondary @click="nuevo">
+      <NButton size="small" type="primary" ghost @click="nuevo">
         <template #icon
           ><NIcon><Add /></NIcon
         ></template>
@@ -213,9 +215,18 @@ const estadoClave = (p: ProveedorSmtpPublico): string =>
         class="tarjeta wc-tarjeta-tema wc-tarjeta-tema--fija"
       >
         <div class="tarjeta-cabeza">
+          <!-- Cada proveedor con su logo (o su monograma si Simple Icons no lo tiene). -->
+          <span
+            class="logo-proveedor"
+            aria-hidden="true"
+            :data-logo-correo="idLogoCorreo(p.host) ?? 'monograma'"
+          >
+            <LogoTecnologia v-if="idLogoCorreo(p.host)" :id="idLogoCorreo(p.host)!" :tamano="18" />
+            <span v-else class="monograma">{{ monograma(p.nombre) }}</span>
+          </span>
           <strong>{{ p.nombre }}</strong>
           <span class="espacio" />
-          <NButton size="tiny" secondary @click="usar(p)">{{ t.tarjeta.usar }}</NButton>
+          <NButton size="tiny" ghost @click="usar(p)">{{ t.tarjeta.usar }}</NButton>
           <NButton size="tiny" quaternary :aria-label="t.tarjeta.editar" @click="editar(p)">
             <template #icon
               ><NIcon><CreateOutline /></NIcon
@@ -260,7 +271,6 @@ const estadoClave = (p: ProveedorSmtpPublico): string =>
             :input-props="{ type: 'email', spellcheck: false, autocomplete: 'off' }"
           />
           <NButton
-            type="success"
             size="small"
             attr-type="submit"
             :disabled="!p.clave.configurada || !(destinos[p.id] ?? '').trim()"
@@ -277,12 +287,7 @@ const estadoClave = (p: ProveedorSmtpPublico): string =>
         }}</small>
         <div v-if="hostLocal[p.id]" class="resultado mal" role="alert">
           {{ t.tarjeta.hostLocal }}
-          <NButton
-            size="tiny"
-            secondary
-            :loading="ocupado('red-local')"
-            @click="confirmarRedLocal(p)"
-          >
+          <NButton size="tiny" ghost :loading="ocupado('red-local')" @click="confirmarRedLocal(p)">
             {{ t.tarjeta.confirmarRed }}
           </NButton>
         </div>
@@ -338,7 +343,23 @@ const estadoClave = (p: ProveedorSmtpPublico): string =>
 .tarjeta-cabeza {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: var(--wc-esp-1);
+}
+.logo-proveedor {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  margin-inline-end: var(--wc-esp-1);
+  border-radius: var(--wc-radio-sm);
+  background: color-mix(in srgb, var(--acento) 10%, transparent);
+}
+.monograma {
+  color: var(--wc-texto-principal);
+  font-size: var(--wc-texto-xs);
+  font-weight: 650;
+  letter-spacing: 0.02em;
 }
 .espacio {
   flex: 1;

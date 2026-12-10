@@ -87,7 +87,7 @@ function detalle(f: FilaRequisito): string {
             <NButton
               v-if="f.fase === 'error'"
               size="tiny"
-              secondary
+              ghost
               :disabled="instalando"
               data-reintentar-requisito
               @click="emit('reintentar', f)"
@@ -96,7 +96,7 @@ function detalle(f: FilaRequisito): string {
             <NButton
               v-else-if="f.estado === 'manual' && !filaLista(f)"
               size="tiny"
-              secondary
+              ghost
               type="primary"
               @click="emit('versiones', f.servicio)"
               >{{ textos.nuevoProyecto.campos.irAVersiones }}</NButton
@@ -139,12 +139,12 @@ function detalle(f: FilaRequisito): string {
 <style scoped>
 .requisitos {
   margin: 0 0 var(--wc-esp-3);
-  padding: 12px;
+  padding: var(--wc-esp-3);
   border-radius: var(--wc-radio-md);
   background: rgba(128, 128, 128, 0.06);
 }
 .titulo {
-  margin: 0 0 8px;
+  margin: 0 0 var(--wc-ritmo-par);
   font-size: 13px;
 }
 .lista {
@@ -153,14 +153,14 @@ function detalle(f: FilaRequisito): string {
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--wc-ritmo-par);
 }
 .fila {
   display: grid;
   grid-template-columns: 18px 88px 1fr auto;
   align-items: center;
   gap: 4px 8px;
-  font-size: var(--wc-texto-xs);
+  font-size: var(--wc-texto-sm);
 }
 .icono {
   display: inline-flex;
@@ -190,10 +190,10 @@ function detalle(f: FilaRequisito): string {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  margin-top: 12px;
+  margin-top: var(--wc-ritmo-grupo);
 }
 .nota {
-  margin: 8px 0 0;
+  margin: var(--wc-ritmo-par) 0 0;
   font-size: 12px;
   opacity: 0.76;
 }

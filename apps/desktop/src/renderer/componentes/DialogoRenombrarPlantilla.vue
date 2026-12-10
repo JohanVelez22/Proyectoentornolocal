@@ -71,7 +71,7 @@ async function guardar(): Promise<void> {
           td.cancelar
         }}</NButton>
         <NButton
-          type="success"
+          type="primary"
           :loading="ocupado('renombrar')"
           :disabled="!valido"
           @click="guardar"

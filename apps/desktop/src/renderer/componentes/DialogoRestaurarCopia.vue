@@ -187,7 +187,7 @@ const fecha = (iso: string): string =>
 
       <!-- Resultado -->
       <template v-if="resultado">
-        <NAlert type="success" :bordered="false">{{ t.restaurado }}</NAlert>
+        <NAlert type="success">{{ t.restaurado }}</NAlert>
         <ul class="lista">
           <li v-for="p in resultado.proyectos" :key="p.id">
             <code>{{ t.restauradoProyecto(nombreProyecto(p.id), p.carpeta) }}</code>

@@ -242,12 +242,7 @@ function copiarEnv(): void {
       <div v-else class="env">
         <div class="env-cabeza">
           <span>{{ t.env }}</span>
-          <NButton
-            size="tiny"
-            secondary
-            :disabled="!bloque || ocupado('bloque')"
-            @click="copiarEnv"
-          >
+          <NButton size="tiny" ghost :disabled="!bloque || ocupado('bloque')" @click="copiarEnv">
             <template #icon
               ><NIcon><Copy /></NIcon
             ></template>

@@ -136,7 +136,7 @@ const columnas: DataTableColumns<PuertoEnUso> = [
       finalizable(f)
         ? h(
             NButton,
-            { size: 'small', type: 'error', secondary: true, onClick: () => pedir(f) },
+            { size: 'small', type: 'error', ghost: true, onClick: () => pedir(f) },
             () => t.finalizar,
           )
         : h(NTooltip, null, {
@@ -161,7 +161,7 @@ const ALTO_TABLA = 'calc(100vh - 160px)';
   <div class="herr">
     <div class="herr-fila">
       <NInput v-model:value="filtro" clearable :placeholder="t.filtro" class="filtro" />
-      <NButton secondary :loading="ocupado('cargar')" @click="cargar">
+      <NButton ghost :loading="ocupado('cargar')" @click="cargar">
         <template #icon
           ><NIcon><Refresh /></NIcon
         ></template>

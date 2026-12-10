@@ -16,14 +16,14 @@ const accion = computed(() => accionSoloWsl(props.distros));
 </script>
 
 <template>
-  <NAlert type="warning" :show-icon="false" :bordered="false" size="small" class="aviso-solo-wsl">
+  <NAlert type="warning" size="small" class="aviso-solo-wsl">
     <p class="aviso-texto">{{ t.avisoSoloWsl }}</p>
     <div class="aviso-fila">
       <NButton
         v-if="accion.tipo === 'instalar-en-wsl'"
         size="small"
         type="success"
-        secondary
+        ghost
         :data-testid="`piezas-solo-wsl-instalar-${pieza}`"
         @click="emit('instalarEnWsl', accion.destino)"
       >
@@ -31,7 +31,7 @@ const accion = computed(() => accionSoloWsl(props.distros));
       </NButton>
       <NButton
         v-else
-        type="success"
+        type="primary"
         size="small"
         :data-testid="`piezas-solo-wsl-primero-${pieza}`"
         @click="emit('instalarWsl')"

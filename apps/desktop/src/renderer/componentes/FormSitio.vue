@@ -400,7 +400,7 @@ function alCambiarVisible(v: boolean): void {
             <div class="campo">
               <NInputGroup>
                 <NInput :value="datos.carpeta" readonly class="mono" :title="datos.carpeta" />
-                <NButton secondary :loading="detectando" @click="elegirCarpeta">
+                <NButton ghost :loading="detectando" @click="elegirCarpeta">
                   {{ t.cambiarCarpeta }}
                 </NButton>
               </NInputGroup>
@@ -509,12 +509,7 @@ function alCambiarVisible(v: boolean): void {
               />
             </NFormItem>
           </div>
-          <NAlert
-            v-if="avisoPhp && usaPhp(datos.tipo)"
-            type="info"
-            :show-icon="false"
-            class="aviso-php"
-          >
+          <NAlert v-if="avisoPhp && usaPhp(datos.tipo)" type="info" class="aviso-php">
             {{ avisoPhp }}
           </NAlert>
           <small v-if="usaProxy(datos.tipo)" class="ayuda bloque">{{ t.puertoProxyAyuda }}</small>
@@ -578,7 +573,7 @@ function alCambiarVisible(v: boolean): void {
               class="https-alerta"
             >
               <p class="https-alerta-texto">{{ th.sinAutoridadTexto }}</p>
-              <NButton size="small" type="success" :loading="ocupado('ca')" @click="instalarCA">
+              <NButton size="small" type="primary" :loading="ocupado('ca')" @click="instalarCA">
                 {{ th.instalar }}
               </NButton>
             </NAlert>
@@ -644,7 +639,7 @@ function alCambiarVisible(v: boolean): void {
             textos.acciones.cancelar
           }}</NButton>
           <NButton
-            type="success"
+            type="primary"
             :loading="guardando"
             :disabled="sinCarpeta || detectando || (intentado && hayErrores)"
             @click="guardar"

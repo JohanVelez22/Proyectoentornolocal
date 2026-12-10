@@ -302,7 +302,7 @@ function abrir(): void {
                   v-if="analisis.seleccionable && h.motivo !== 'historial'"
                   type="error"
                   size="tiny"
-                  secondary
+                  ghost
                   @click="quitarDeLaSeleccion(h.ruta)"
                   >{{ textos.acciones.quitar }}</NButton
                 >
@@ -351,15 +351,15 @@ function abrir(): void {
               <template v-if="analisis.seleccionable">
                 <NButton
                   size="tiny"
-                  secondary
+                  ghost
                   @click="elegidos = analisis.archivos.map((a) => a.ruta)"
                   >{{ t.elegirTodo }}</NButton
                 >
-                <NButton type="error" size="tiny" secondary @click="elegidos = []">{{
+                <NButton type="error" size="tiny" ghost @click="elegidos = []">{{
                   t.quitarTodo
                 }}</NButton>
               </template>
-              <NButton size="tiny" secondary :loading="ocupado('analizar')" @click="analizar">
+              <NButton size="tiny" ghost :loading="ocupado('analizar')" @click="analizar">
                 <template #icon
                   ><NIcon><Refresh /></NIcon
                 ></template>
@@ -422,7 +422,7 @@ function abrir(): void {
     <template #footer>
       <div class="pie">
         <template v-if="paso === 'revisar'">
-          <NButton secondary @click="visible = false">{{ textos.acciones.cancelar }}</NButton>
+          <NButton ghost @click="visible = false">{{ textos.acciones.cancelar }}</NButton>
           <NButton
             type="primary"
             :disabled="!puedeSeguir"
@@ -432,7 +432,7 @@ function abrir(): void {
           >
         </template>
         <template v-else-if="paso === 'confirmar'">
-          <NButton secondary @click="paso = 'revisar'">{{ t.volver }}</NButton>
+          <NButton ghost @click="paso = 'revisar'">{{ t.volver }}</NButton>
           <NButton type="primary" data-testid="publicar-ahora" @click="publicar">
             <template #icon
               ><NIcon><CloudUpload /></NIcon
@@ -441,7 +441,7 @@ function abrir(): void {
           </NButton>
         </template>
         <template v-else-if="paso === 'hecho'">
-          <NButton secondary @click="visible = false">{{ textos.acciones.cerrar }}</NButton>
+          <NButton ghost @click="visible = false">{{ textos.acciones.cerrar }}</NButton>
           <NButton type="primary" @click="abrir">{{ t.abrir }}</NButton>
         </template>
       </div>

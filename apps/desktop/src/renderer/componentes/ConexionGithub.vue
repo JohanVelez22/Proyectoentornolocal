@@ -209,6 +209,7 @@ async function quitarToken(): Promise<void> {
         <template v-if="!conectado && !comprobando && !enCurso">
           <NButton
             v-if="sinGh"
+            ghost
             size="small"
             type="success"
             :loading="ocupado('instalarGh')"
@@ -227,7 +228,7 @@ async function quitarToken(): Promise<void> {
           >
             {{ tc.iniciarSesion }}
           </NButton>
-          <NButton size="small" type="primary" secondary @click="mostrarToken = !mostrarToken">
+          <NButton size="small" type="primary" ghost @click="mostrarToken = !mostrarToken">
             <template #icon
               ><NIcon><Key /></NIcon
             ></template>
@@ -237,7 +238,7 @@ async function quitarToken(): Promise<void> {
         <NButton
           v-if="proyectos.conexion === 'gh'"
           size="small"
-          secondary
+          ghost
           :loading="ocupado('cerrar')"
           data-testid="cerrar-sesion-gh"
           @click="pedirCerrarSesion"
@@ -248,19 +249,13 @@ async function quitarToken(): Promise<void> {
           v-if="proyectos.conexion === 'token'"
           type="error"
           size="small"
-          secondary
+          ghost
           :loading="ocupado('quitarToken')"
           @click="quitarToken"
         >
           {{ tg.quitarToken }}
         </NButton>
-        <NButton
-          v-if="!enCurso"
-          size="small"
-          secondary
-          :loading="conectando"
-          @click="cargarConexion"
-        >
+        <NButton v-if="!enCurso" size="small" ghost :loading="conectando" @click="cargarConexion">
           {{ tg.comprobar }}
         </NButton>
       </div>
@@ -280,7 +275,7 @@ async function quitarToken(): Promise<void> {
             ></template>
             {{ tc.copiarYAbrir }}
           </NButton>
-          <NButton type="primary" secondary :loading="ocupado('cancelar')" @click="cancelar">
+          <NButton type="primary" ghost :loading="ocupado('cancelar')" @click="cancelar">
             {{ textos.acciones.cancelar }}
           </NButton>
         </div>
@@ -290,7 +285,7 @@ async function quitarToken(): Promise<void> {
       <div v-else class="fila">
         <NSpin :size="16" />
         <span>{{ tc.preparando }}</span>
-        <NButton size="small" secondary :loading="ocupado('cancelar')" @click="cancelar">
+        <NButton size="small" ghost :loading="ocupado('cancelar')" @click="cancelar">
           {{ textos.acciones.cancelar }}
         </NButton>
       </div>
@@ -310,7 +305,7 @@ async function quitarToken(): Promise<void> {
           />
           <NButton
             size="small"
-            type="success"
+            type="primary"
             attr-type="submit"
             :disabled="!token.trim()"
             :loading="ocupado('token')"

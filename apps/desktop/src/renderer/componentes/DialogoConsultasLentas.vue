@@ -176,7 +176,7 @@ const MAX = 500;
           <NButton
             v-if="estado.activo"
             size="small"
-            secondary
+            ghost
             :disabled="ocupado('cambiar')"
             @click="pedirCambio('desactivar')"
           >
@@ -224,12 +224,7 @@ const MAX = 500;
             >
               {{ t.confirmarBoton }}
             </NButton>
-            <NButton
-              size="small"
-              secondary
-              :disabled="ocupado('cambiar')"
-              @click="confirmando = null"
-            >
+            <NButton size="small" ghost :disabled="ocupado('cambiar')" @click="confirmando = null">
               {{ t.cancelar }}
             </NButton>
           </div>
@@ -288,7 +283,7 @@ const MAX = 500;
                   <NButton
                     v-if="e.literalPermitido && literales[e.id] === undefined"
                     size="tiny"
-                    secondary
+                    ghost
                     :loading="ocupado(`literal:${e.id}`)"
                     @click="verLiteral(e.id)"
                   >
@@ -300,7 +295,7 @@ const MAX = 500;
                   <NButton
                     v-else-if="literales[e.id] !== undefined"
                     size="tiny"
-                    secondary
+                    ghost
                     @click="ocultarLiteral(e.id)"
                   >
                     <template #icon

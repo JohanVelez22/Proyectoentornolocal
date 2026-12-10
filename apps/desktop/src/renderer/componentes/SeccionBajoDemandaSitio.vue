@@ -130,7 +130,7 @@ function guardar(): void {
       <div class="acciones">
         <NButton
           size="small"
-          type="success"
+          type="primary"
           :loading="ocupado('guardar')"
           :disabled="!cambiado"
           data-testid="bajo-demanda-guardar"

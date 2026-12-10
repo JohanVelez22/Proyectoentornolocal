@@ -225,7 +225,7 @@ function irAVersiones(): void {
       <NButton
         v-for="u in unidades ?? []"
         :key="u.ruta"
-        secondary
+        ghost
         class="unidad"
         :disabled="analizando"
         :data-unidad="u.ruta"
@@ -246,7 +246,7 @@ function irAVersiones(): void {
         </span>
       </NButton>
       <NButton
-        secondary
+        ghost
         class="unidad"
         :disabled="analizando"
         data-testid="disco-elegir"
@@ -266,7 +266,7 @@ function irAVersiones(): void {
       {{ t.sinUnidades }}
       <NButton
         size="tiny"
-        secondary
+        ghost
         :loading="leyendoUnidades"
         data-testid="disco-reintentar-unidades"
         @click="leerUnidades"
@@ -284,7 +284,7 @@ function irAVersiones(): void {
           formatoBytes(progreso.bytes),
         )
       }}</span>
-      <NButton size="small" secondary @click="cancelar">{{ t.cancelar }}</NButton>
+      <NButton size="small" ghost @click="cancelar">{{ t.cancelar }}</NButton>
     </div>
     <p v-if="analizando && progreso" class="herr-tenue leyendo">
       {{ t.leyendo }}: <TextoLargo :texto="progreso.actual" mono :copiable="false" />
@@ -336,14 +336,7 @@ function irAVersiones(): void {
             t.duracion(formatearNumero(analisis.duracionMs / 1000, { maximumFractionDigits: 1 }))
           }}</span>
         </p>
-        <NAlert
-          v-for="(a, i) in avisos"
-          :key="i"
-          type="warning"
-          :bordered="false"
-          :show-icon="false"
-          >{{ a }}</NAlert
-        >
+        <NAlert v-for="(a, i) in avisos" :key="i" type="warning">{{ a }}</NAlert>
         <details v-if="analisis.enlaces.length" class="enlaces">
           <summary>{{ t.avisos.verEnlaces }}</summary>
           <ul>
@@ -594,12 +587,8 @@ function irAVersiones(): void {
           <strong>{{ t.limpieza.titulo }}</strong>
           <p class="herr-tenue">{{ t.limpieza.texto }}</p>
           <div class="herr-fila">
-            <NButton size="small" secondary @click="irALimpieza">{{
-              t.limpieza.temporales
-            }}</NButton>
-            <NButton size="small" secondary @click="irAVersiones">{{
-              t.limpieza.versiones
-            }}</NButton>
+            <NButton size="small" ghost @click="irALimpieza">{{ t.limpieza.temporales }}</NButton>
+            <NButton size="small" ghost @click="irAVersiones">{{ t.limpieza.versiones }}</NButton>
           </div>
         </section>
       </template>

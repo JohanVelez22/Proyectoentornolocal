@@ -166,7 +166,7 @@ function aplicar(): void {
         <div v-if="estado.vista" class="vista">
           <div class="vista-cabeza">
             <NButton
-              secondary
+              ghost
               size="tiny"
               type="primary"
               :aria-expanded="verVista"
@@ -174,13 +174,7 @@ function aplicar(): void {
             >
               {{ verVista ? t.ocultarVista : t.verVista }}
             </NButton>
-            <NButton
-              v-if="verVista"
-              size="tiny"
-              secondary
-              :loading="ocupado('copiar')"
-              @click="copiar"
-            >
+            <NButton v-if="verVista" size="tiny" ghost :loading="ocupado('copiar')" @click="copiar">
               <template #icon
                 ><NIcon><CopyOutline /></NIcon
               ></template>

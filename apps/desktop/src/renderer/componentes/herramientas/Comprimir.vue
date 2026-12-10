@@ -80,10 +80,10 @@ async function optimizar(): Promise<void> {
     <h3 class="titulo" data-foco="comprimir-zip">{{ t.zip }}</h3>
     <p class="herr-tenue">{{ t.zipAyuda }}</p>
     <div class="herr-fila">
-      <NButton secondary :loading="ocupado('elegir')" @click="agregarArchivos">{{
+      <NButton ghost :loading="ocupado('elegir')" @click="agregarArchivos">{{
         t.agregarArchivos
       }}</NButton>
-      <NButton secondary :loading="ocupado('elegir')" @click="agregarCarpeta">{{
+      <NButton ghost :loading="ocupado('elegir')" @click="agregarCarpeta">{{
         t.agregarCarpeta
       }}</NButton>
     </div>
@@ -120,9 +120,7 @@ async function optimizar(): Promise<void> {
     <h3 class="titulo" data-foco="comprimir-pdf">{{ t.pdf }}</h3>
     <p class="herr-tenue">{{ t.pdfAyuda }}</p>
     <div class="herr-fila">
-      <NButton secondary :loading="ocupado('elegirPdf')" @click="elegirPdf">{{
-        t.elegirPdf
-      }}</NButton>
+      <NButton ghost :loading="ocupado('elegirPdf')" @click="elegirPdf">{{ t.elegirPdf }}</NButton>
       <span v-if="pdfOrigen" class="herr-tenue" :title="pdfOrigen">{{ nombreDe(pdfOrigen) }}</span>
     </div>
     <div class="herr-fila">
@@ -141,7 +139,7 @@ async function optimizar(): Promise<void> {
         </dd>
       </dl>
       <p v-if="pdf.archivo" class="herr-ok">{{ t.guardado(pdf.archivo) }}</p>
-      <NAlert v-else type="info" :show-icon="false">{{ t.sinMejora }}</NAlert>
+      <NAlert v-else type="info">{{ t.sinMejora }}</NAlert>
     </template>
   </div>
 </template>

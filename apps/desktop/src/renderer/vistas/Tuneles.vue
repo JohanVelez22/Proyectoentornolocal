@@ -261,7 +261,7 @@ const columnas: DataTableColumns<Fila> = [
     <p class="compartir-enlace">
       <NButton
         size="small"
-        secondary
+        ghost
         type="primary"
         data-testid="tuneles-compartir"
         @click="irACompartir"
@@ -277,7 +277,7 @@ const columnas: DataTableColumns<Fila> = [
     <p class="compartir-enlace">
       <NButton
         size="small"
-        secondary
+        ghost
         type="primary"
         data-testid="tuneles-manuales"
         @click="irAManuales"
@@ -304,7 +304,7 @@ const columnas: DataTableColumns<Fila> = [
       <NButton
         size="small"
         type="error"
-        secondary
+        ghost
         :loading="ocupadoAccion('dejar-compartir')"
         @click="dejarDeCompartir"
         >{{ t.compartido.dejar }}</NButton

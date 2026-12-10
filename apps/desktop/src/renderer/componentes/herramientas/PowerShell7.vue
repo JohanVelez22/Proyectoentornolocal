@@ -95,7 +95,7 @@ async function confirmar(): Promise<void> {
     </div>
 
     <div v-if="estado && accion && !confirmando" class="fila">
-      <NButton type="success" size="small" secondary data-testid="pwsh7-pedir" @click="pedir">
+      <NButton type="success" size="small" ghost data-testid="pwsh7-pedir" @click="pedir">
         {{ accion }}
       </NButton>
     </div>
@@ -125,7 +125,7 @@ async function confirmar(): Promise<void> {
         testid="pwsh7-progreso"
       />
       <div v-else class="fila">
-        <NButton type="success" size="small" data-testid="pwsh7-confirmar" @click="confirmar">
+        <NButton type="primary" size="small" data-testid="pwsh7-confirmar" @click="confirmar">
           {{ tw.confirmar }}
         </NButton>
         <NButton size="small" @click="confirmando = false">{{ textos.acciones.cancelar }}</NButton>
@@ -133,14 +133,7 @@ async function confirmar(): Promise<void> {
       <Callout v-if="fallo" nivel="peligro" class="texto error">{{ tw.fallo }}</Callout>
     </section>
 
-    <NAlert
-      v-if="resultado"
-      type="success"
-      :show-icon="false"
-      :bordered="false"
-      role="status"
-      data-testid="pwsh7-resultado"
-    >
+    <NAlert v-if="resultado" type="success" role="status" data-testid="pwsh7-resultado">
       {{
         resultado.resultado === 'ya-estaba'
           ? tw.yaEstaba

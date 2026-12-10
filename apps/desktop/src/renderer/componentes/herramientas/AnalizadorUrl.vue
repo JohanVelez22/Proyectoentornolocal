@@ -118,7 +118,7 @@ function decodificar(): void {
         data-testid="url-entrada"
         :aria-label="t.entrada"
       />
-      <NButton secondary size="small" :disabled="texto === ''" @click="limpiar">{{
+      <NButton ghost size="small" :disabled="texto === ''" @click="limpiar">{{
         t.limpiar
       }}</NButton>
     </div>
@@ -126,34 +126,21 @@ function decodificar(): void {
 
     <template v-if="ok">
       <div class="avisos">
-        <NAlert v-if="aviso('sinTls')" type="warning" :show-icon="false" data-testid="aviso-tls">{{
+        <NAlert v-if="aviso('sinTls')" type="warning" data-testid="aviso-tls">{{
           t.avisoSinTls
         }}</NAlert>
-        <NAlert
-          v-if="aviso('credenciales')"
-          type="error"
-          :show-icon="false"
-          data-testid="aviso-credenciales"
-          >{{ t.avisoCredenciales }}</NAlert
-        >
-        <NAlert
-          v-if="aviso('homografo')"
-          type="error"
-          :show-icon="false"
-          data-testid="aviso-homografo"
-          >{{
-            rellenar(t.avisoHomografo, {
-              etiquetas: [...ok.host.etiquetasMezcladas, ...ok.host.etiquetasConfundibles].join(
-                ', ',
-              ),
-            })
-          }}</NAlert
-        >
+        <NAlert v-if="aviso('credenciales')" type="error" data-testid="aviso-credenciales">{{
+          t.avisoCredenciales
+        }}</NAlert>
+        <NAlert v-if="aviso('homografo')" type="error" data-testid="aviso-homografo">{{
+          rellenar(t.avisoHomografo, {
+            etiquetas: [...ok.host.etiquetasMezcladas, ...ok.host.etiquetasConfundibles].join(', '),
+          })
+        }}</NAlert>
         <!-- H-02: imitación de una marca conocida (con el dominio real) o TLD poco común. -->
         <NAlert
           v-if="aviso('imitacion') && ok.imitacion"
           type="error"
-          :show-icon="false"
           data-testid="aviso-imitacion"
         >
           <p class="aviso-titulo">
@@ -168,22 +155,11 @@ function decodificar(): void {
             <li v-for="m in ok.imitacion.motivos" :key="m">{{ tq.motivos[m] }}</li>
           </ul>
         </NAlert>
-        <NAlert
-          v-else-if="aviso('tldPocoComun')"
-          type="warning"
-          :show-icon="false"
-          data-testid="aviso-tld"
-          >{{ rellenar(tq.avisoTld, { tld: ok.host.ascii.split('.').pop() ?? '' }) }}</NAlert
-        >
-        <NAlert v-if="aviso('esquemaAsumido')" type="info" :show-icon="false">{{
-          t.avisoEsquema
+        <NAlert v-else-if="aviso('tldPocoComun')" type="warning" data-testid="aviso-tld">{{
+          rellenar(tq.avisoTld, { tld: ok.host.ascii.split('.').pop() ?? '' })
         }}</NAlert>
-        <NAlert
-          v-if="rastreoActual.length > 0"
-          type="warning"
-          :show-icon="false"
-          data-testid="aviso-rastreo"
-        >
+        <NAlert v-if="aviso('esquemaAsumido')" type="info">{{ t.avisoEsquema }}</NAlert>
+        <NAlert v-if="rastreoActual.length > 0" type="warning" data-testid="aviso-rastreo">
           <div class="herr-fila">
             <span>{{ rellenar(t.avisoRastreo, { claves: rastreoActual.join(', ') }) }}</span>
             <NButton
@@ -288,18 +264,18 @@ function decodificar(): void {
         </table>
         <p v-else class="herr-tenue">{{ t.ninguno }}</p>
       </div>
-      <NButton class="anadir" size="small" secondary @click="anadir">{{ t.anadir }}</NButton>
+      <NButton class="anadir" size="small" ghost @click="anadir">{{ t.anadir }}</NButton>
 
       <h4 class="titulo">{{ t.resultado }}</h4>
       <div class="resultado">
         <code class="url-final" data-testid="url-final">{{ urlVisible }}</code>
-        <NButton size="small" secondary data-testid="copiar-url" @click="copiar(urlFinal)">{{
+        <NButton size="small" ghost data-testid="copiar-url" @click="copiar(urlFinal)">{{
           ok?.tieneClave ? t.copiarConClave : textos.acciones.copiar
         }}</NButton>
         <NButton
           v-if="ok?.tieneClave"
           size="small"
-          secondary
+          ghost
           data-testid="copiar-sin-clave"
           @click="copiar(urlVisible)"
           >{{ t.copiarSinClave }}</NButton
@@ -317,8 +293,8 @@ function decodificar(): void {
       :aria-label="t.componente"
     />
     <div class="herr-fila">
-      <NButton size="small" secondary @click="codificar">{{ t.codificar }}</NButton>
-      <NButton size="small" secondary @click="decodificar">{{ t.decodificar }}</NButton>
+      <NButton size="small" ghost @click="codificar">{{ t.codificar }}</NButton>
+      <NButton size="small" ghost @click="decodificar">{{ t.decodificar }}</NButton>
     </div>
     <div v-if="componenteSalida" class="resultado">
       <code
@@ -330,7 +306,7 @@ function decodificar(): void {
       <NButton
         v-if="!componenteSalida.error"
         size="small"
-        secondary
+        ghost
         @click="copiar(componenteSalida.texto)"
         >{{ textos.acciones.copiar }}</NButton
       >

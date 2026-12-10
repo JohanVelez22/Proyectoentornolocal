@@ -70,10 +70,10 @@ const mensajeError = computed(() => {
         <strong class="nombre">{{ t.icsTitulo }}</strong>
         <p class="herr-tenue">{{ t.icsTexto }}</p>
         <div class="herr-fila acciones">
-          <NButton type="success" secondary :loading="ocupado('ics-exportar')" @click="exportar">{{
+          <NButton type="success" ghost :loading="ocupado('ics-exportar')" @click="exportar">{{
             t.exportar
           }}</NButton>
-          <NButton secondary :loading="ocupado('ics-importar')" @click="importar">{{
+          <NButton ghost :loading="ocupado('ics-importar')" @click="importar">{{
             t.importar
           }}</NButton>
         </div>
@@ -129,19 +129,17 @@ const mensajeError = computed(() => {
           <p v-if="mensajeError" class="herr-error" role="alert">{{ mensajeError }}</p>
           <div class="herr-fila acciones">
             <template v-if="!confirmandoQuitar">
-              <NButton secondary :loading="ocupado('google-actualizar')" @click="actualizar">{{
+              <NButton ghost :loading="ocupado('google-actualizar')" @click="actualizar">{{
                 t.actualizar
               }}</NButton>
-              <NButton secondary type="error" @click="confirmandoQuitar = true">{{
-                t.quitar
-              }}</NButton>
+              <NButton ghost type="error" @click="confirmandoQuitar = true">{{ t.quitar }}</NButton>
             </template>
             <template v-else>
               <span class="herr-tenue">{{ t.confirmarQuitar }}</span>
-              <NButton secondary type="error" :loading="ocupado('google-quitar')" @click="quitar">{{
+              <NButton ghost type="error" :loading="ocupado('google-quitar')" @click="quitar">{{
                 t.quitarSi
               }}</NButton>
-              <NButton type="error" secondary @click="confirmandoQuitar = false">{{
+              <NButton type="error" ghost @click="confirmandoQuitar = false">{{
                 t.quitarNo
               }}</NButton>
             </template>
@@ -149,7 +147,7 @@ const mensajeError = computed(() => {
         </template>
       </section>
     </div>
-    <NAlert type="info" :title="t.oauthTitulo" :bordered="false">{{ t.oauthTexto }}</NAlert>
+    <NAlert type="info" :title="t.oauthTitulo">{{ t.oauthTexto }}</NAlert>
   </div>
 </template>
 

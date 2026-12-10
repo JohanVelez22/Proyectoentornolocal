@@ -140,7 +140,7 @@ const claseLinea = (tipo: 'igual' | 'mas' | 'menos' | 'omitido'): string =>
         <p class="tenue">{{ t.alcance }}</p>
       </div>
       <NButton
-        secondary
+        ghost
         :loading="asistentes.cargando"
         @click="ejecutar('cargar', () => asistentes.cargar())"
       >
@@ -193,7 +193,7 @@ const claseLinea = (tipo: 'igual' | 'mas' | 'menos' | 'omitido'): string =>
           <NButton
             v-else
             size="small"
-            secondary
+            ghost
             type="error"
             :loading="ocupado(`aplicar:${a.id}`)"
             @click="pedir(a, 'quitar')"
@@ -202,7 +202,7 @@ const claseLinea = (tipo: 'igual' | 'mas' | 'menos' | 'omitido'): string =>
           </NButton>
           <NButton
             size="small"
-            secondary
+            ghost
             :disabled="!a.compatible || a.estado === 'no-instalado'"
             @click="copiar(a)"
           >
@@ -213,7 +213,7 @@ const claseLinea = (tipo: 'igual' | 'mas' | 'menos' | 'omitido'): string =>
           </NButton>
           <NButton
             size="small"
-            secondary
+            ghost
             :disabled="a.estado === 'no-instalado'"
             @click="ejecutar(`carpeta:${a.id}`, () => asistentes.abrirCarpeta(a.id))"
           >
@@ -268,7 +268,6 @@ const claseLinea = (tipo: 'igual' | 'mas' | 'menos' | 'omitido'): string =>
         <NAlert
           v-if="pedido.vista.avisos.includes('comentarios_perdidos')"
           type="warning"
-          :show-icon="false"
           class="aviso-diff"
         >
           {{ t.comentarios }}
@@ -276,7 +275,6 @@ const claseLinea = (tipo: 'igual' | 'mas' | 'menos' | 'omitido'): string =>
         <NAlert
           v-if="pedido.vista.avisos.includes('finales_mezclados')"
           type="warning"
-          :show-icon="false"
           class="aviso-diff"
         >
           {{ t.finalesMezclados }}

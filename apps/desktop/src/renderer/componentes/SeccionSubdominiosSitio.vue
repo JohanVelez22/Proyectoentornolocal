@@ -165,12 +165,7 @@ async function guardar(): Promise<void> {
               ><span class="sufijo">.{{ sitio.dominio }}</span></template
             >
           </NInput>
-          <NButton
-            size="small"
-            secondary
-            :disabled="!comodin || nuevo.trim() === ''"
-            @click="agregar"
-          >
+          <NButton size="small" ghost :disabled="!comodin || nuevo.trim() === ''" @click="agregar">
             <template #icon
               ><NIcon><Add /></NIcon
             ></template>
@@ -198,7 +193,7 @@ async function guardar(): Promise<void> {
       <div class="acciones">
         <NButton
           size="small"
-          type="success"
+          type="primary"
           :loading="ocupado('guardar') || ocupado('previa')"
           :disabled="!cambiado"
           data-testid="subdominios-guardar"

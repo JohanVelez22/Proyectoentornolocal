@@ -434,8 +434,10 @@ function etiquetaHistorial(e: EstadoClienteHttp['historial'][number]): string {
               </span>
               <TextoLargo :texto="p.url" mono :copiable="false" />
               <span class="item-acciones">
-                <NButton size="small" secondary @click="abrir(p)">{{ t.coleccion.abrir }}</NButton>
-                <NButton size="small" secondary type="error" @click="borrarPeticion(p.id)">{{
+                <NButton type="primary" size="small" ghost @click="abrir(p)">{{
+                  t.coleccion.abrir
+                }}</NButton>
+                <NButton size="small" ghost type="error" @click="borrarPeticion(p.id)">{{
                   t.coleccion.borrar
                 }}</NButton>
               </span>
@@ -467,7 +469,7 @@ function etiquetaHistorial(e: EstadoClienteHttp['historial'][number]): string {
                 </span>
                 <TextoLargo :texto="h.peticion.url" mono :copiable="false" />
                 <span class="item-acciones">
-                  <NButton size="small" secondary @click="abrir(h.peticion, true)">{{
+                  <NButton type="primary" size="small" ghost @click="abrir(h.peticion, true)">{{
                     t.historial.abrir
                   }}</NButton>
                 </span>
@@ -534,7 +536,7 @@ function etiquetaHistorial(e: EstadoClienteHttp['historial'][number]): string {
               </template>
               {{ textos.qa022.clienteHttp.escribaUrl }}
             </NTooltip>
-            <NButton v-else secondary @click="cancelar">{{ t.cancelar }}</NButton>
+            <NButton v-else ghost @click="cancelar">{{ t.cancelar }}</NButton>
           </div>
           <div class="herr-fila">
             <NInput
@@ -545,14 +547,12 @@ function etiquetaHistorial(e: EstadoClienteHttp['historial'][number]): string {
               :aria-label="t.nombre"
               maxlength="120"
             />
-            <NButton type="success" size="small" secondary @click="guardar">{{
-              t.guardar
-            }}</NButton>
+            <NButton type="success" size="small" ghost @click="guardar">{{ t.guardar }}</NButton>
             <NCheckbox v-model:checked="incluirCredenciales" size="small">{{
               t.curl.incluir
             }}</NCheckbox>
             <MenuDesplegable trigger="click" alinear-fin :options="opcionesMas" @select="elegirMas">
-              <NButton size="small" secondary data-testid="http-mas">{{ t.mas }} ▾</NButton>
+              <NButton size="small" ghost data-testid="http-mas">{{ t.mas }} ▾</NButton>
             </MenuDesplegable>
           </div>
           <p class="herr-tenue">{{ t.ayudaVariables }}</p>

@@ -156,7 +156,7 @@ async function guardar(): Promise<void> {
 
     <div class="campo">
       <div class="fila">
-        <NButton secondary :loading="ocupado('elegir')" @click="elegir">
+        <NButton ghost :loading="ocupado('elegir')" @click="elegir">
           <template #icon
             ><NIcon><FolderOpen /></NIcon
           ></template>
@@ -198,7 +198,7 @@ async function guardar(): Promise<void> {
       <div class="vista" aria-live="polite">
         <strong>{{ t.vista }}</strong>
         <NSpin v-if="calculando" :size="14" />
-        <NAlert v-else-if="errorVista" type="error" :bordered="false">{{ errorVista }}</NAlert>
+        <NAlert v-else-if="errorVista" type="error">{{ errorVista }}</NAlert>
         <template v-else-if="vista">
           <p>{{ t.resumen(vista.archivos, tamanoLegible(vista.bytes)) }}</p>
           <details v-if="vista.totalExcluidos > 0">
@@ -226,7 +226,7 @@ async function guardar(): Promise<void> {
       <div class="pie">
         <NButton :disabled="ocupado('guardar')" @click="emit('cerrar')">{{ t.cancelar }}</NButton>
         <NButton
-          type="success"
+          type="primary"
           :loading="ocupado('guardar')"
           :disabled="!puedeGuardar"
           @click="guardar"

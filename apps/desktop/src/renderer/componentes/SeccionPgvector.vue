@@ -192,7 +192,7 @@ function instalar(): void {
         <NButton
           v-if="!estado.instalado"
           size="small"
-          type="success"
+          type="primary"
           :disabled="bloqueado"
           :loading="tarea === 'compilar'"
           @click="instalar"
@@ -205,7 +205,7 @@ function instalar(): void {
         <NButton
           v-else
           size="small"
-          secondary
+          ghost
           :disabled="bloqueado"
           :loading="tarea === 'compilar'"
           @click="instalar"
@@ -219,7 +219,7 @@ function instalar(): void {
           v-if="!estado.buildTools"
           type="success"
           size="small"
-          secondary
+          ghost
           :disabled="bloqueado"
           :loading="tarea === 'buildtools'"
           @click="pedirHerramientas()"
@@ -241,7 +241,7 @@ function instalar(): void {
         <div class="multibase">
           <p class="tenue ayuda-vector" data-testid="ayuda-vector">{{ t.ayuda }}</p>
           <div class="botones">
-            <NButton size="small" secondary :disabled="bloqueado" @click="variasAbierto = true">
+            <NButton size="small" ghost :disabled="bloqueado" @click="variasAbierto = true">
               {{ t.variasBoton }}
             </NButton>
           </div>
@@ -261,7 +261,7 @@ function instalar(): void {
               <NButton
                 v-if="!plantilla"
                 size="small"
-                secondary
+                ghost
                 :disabled="bloqueado || ocupado('plantilla')"
                 :loading="ocupado('plantilla')"
                 @click="pedirPlantilla(true)"
@@ -272,7 +272,7 @@ function instalar(): void {
                 v-else
                 type="error"
                 size="small"
-                secondary
+                ghost
                 :disabled="bloqueado || ocupado('plantilla')"
                 :loading="ocupado('plantilla')"
                 @click="pedirPlantilla(false)"

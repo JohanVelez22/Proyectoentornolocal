@@ -170,30 +170,3 @@ describe('ajustes de las paletas originales', () => {
     expect(contraste(r.primario, r.pagina)).toBeLessThan(AA + 1);
   });
 });
-
-describe('Avisos (NAlert) en los temas con nombre', () => {
-  const conNombre = (IDS_TEMAS as readonly IdTema[]).filter((t) => t !== 'claro' && t !== 'oscuro');
-  it.each(conNombre)(
-    'con «%s» el texto de cada tipo de aviso llega a 4.5:1 sobre su fondo',
-    (id) => {
-      const alert = temaDe(id, null).Alert as Record<string, string>;
-      expect(alert).toBeDefined();
-      for (const tipo of ['Info', 'Success', 'Warning', 'Error']) {
-        const fondo = alert[`color${tipo}`]!;
-        expect(
-          contraste(alert[`contentTextColor${tipo}`]!, fondo),
-          `${id} ${tipo}`,
-        ).toBeGreaterThanOrEqual(AA);
-        expect(
-          contraste(alert[`titleTextColor${tipo}`]!, fondo),
-          `${id} ${tipo}`,
-        ).toBeGreaterThanOrEqual(AA);
-      }
-    },
-  );
-
-  it('WolfCore claro y oscuro conservan los avisos de Naive (ya calibrados)', () => {
-    expect(temaDe('claro', null).Alert).toBeUndefined();
-    expect(temaDe('oscuro', null).Alert).toBeUndefined();
-  });
-});

@@ -119,7 +119,8 @@ async function importar(): Promise<void> {
     <div class="cuerpo">
       <p class="nota">{{ t.sinClaves }}</p>
       <NButton
-        secondary
+        type="primary"
+        ghost
         class="abrir"
         :loading="ocupado === 'archivo'"
         :disabled="ocupado !== null && ocupado !== 'archivo'"
@@ -190,7 +191,7 @@ async function importar(): Promise<void> {
         }}</NButton>
         <NButton
           v-if="!revision"
-          secondary
+          ghost
           :disabled="!puedeRevisar"
           :loading="ocupado === 'revisar'"
           data-revisar
@@ -199,7 +200,7 @@ async function importar(): Promise<void> {
         >
         <NButton
           v-else
-          type="success"
+          type="primary"
           :disabled="!listo || ocupado !== null"
           :loading="ocupado === 'importar'"
           data-importar

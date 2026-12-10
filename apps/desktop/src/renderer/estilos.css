@@ -122,6 +122,57 @@
   --wc-cajon-pequeno: min(620px, 92vw);
   --wc-cajon-mediano: min(1000px, 92vw);
   --wc-cajon-grande: min(1360px, 96vw);
+
+  /*
+   * Sistema de diseño común (ronda del 11 dic, P2). Completa la escala de arriba; nada de valores
+   * nuevos sueltos: cada token reutiliza `--wc-esp-*`, `--wc-texto-*` o los colores del tema.
+   *
+   * Ritmo vertical: cuánto aire hay entre las piezas de un bloque. Un aviso deja `grupo` arriba y
+   * abajo; una fila de acciones va al final de su bloque; dos bloques con acciones se separan con
+   * `bloque`, y dos secciones (o pasos) con `seccion`.
+   */
+  --wc-ritmo-linea: var(--wc-esp-1);
+  --wc-ritmo-par: var(--wc-esp-2);
+  --wc-ritmo-grupo: var(--wc-esp-3);
+  --wc-ritmo-bloque: var(--wc-esp-6);
+  --wc-ritmo-seccion: var(--wc-esp-8);
+  /*
+   * Roles de letra: el tamaño sale de la escala; el rol dice dónde se usa. Así nadie escribe
+   * `font-size: 12.5px` y las guías, las tarjetas y los ajustes comparten jerarquía.
+   */
+  --wc-tipo-pantalla: var(--wc-texto-xl);
+  --wc-tipo-seccion: var(--wc-texto-lg);
+  --wc-tipo-tarjeta: var(--wc-texto-md);
+  --wc-tipo-cuerpo: var(--wc-texto-md);
+  --wc-tipo-secundario: var(--wc-texto-sm);
+  --wc-tipo-ayuda: var(--wc-texto-xs);
+  --wc-tipo-codigo: var(--wc-texto-sm);
+  /*
+   * Navegación lateral: ítems de 34 px con 2 px entre ellos y títulos de grupo de 24 px, para que
+   * las 16 entradas quepan sin desplazarse en una pantalla de 768 px de alto (Marco.vue).
+   */
+  --wc-nav-item: 34px;
+  --wc-nav-hueco: 2px;
+  --wc-nav-grupo: 24px;
+  /* Tarjeta del catálogo de Herramientas: todas del mismo alto, en los 16 idiomas. */
+  --wc-alto-tarjeta-herr: 112px;
+  /* Fila de ajuste (título + descripción a la izquierda, control a la derecha). */
+  --wc-fila-ajuste-min: 52px;
+  /* Ítem de los menús emergentes de acciones (disco, «⋯»): lista limpia con icono. */
+  --wc-menu-item: 32px;
+  /*
+   * Bloques de comando y código (BloqueComando.vue): un tinte del acento sobre la tarjeta, nunca la
+   * superficie hundida, que en el tema oscuro es casi negra («cajas negras»). El prompt se atenúa.
+   */
+  --wc-codigo-fondo: color-mix(in srgb, var(--acento) 5%, var(--wc-superficie-tarjeta));
+  --wc-codigo-borde: color-mix(in srgb, var(--acento) 18%, var(--wc-borde));
+  --wc-codigo-prompt: var(--wc-texto-secundario);
+  /*
+   * Esqueletos de carga: base y brillo apenas separados (≈ 5 % del texto), para que el brillo se
+   * mueva suave y nunca se vean bandas oscuras que parpadean.
+   */
+  --wc-esqueleto-base: color-mix(in srgb, var(--wc-texto-principal) 6%, transparent);
+  --wc-esqueleto-brillo: color-mix(in srgb, var(--wc-texto-principal) 11%, transparent);
 }
 :root[data-tema='oscuro'] {
   --wc-superficie-pagina: #14151a;
@@ -742,19 +793,26 @@ html.cambiando-tema *::after {
 .wc-articulo a {
   color: var(--texto-enlace);
 }
+/*
+ * Código del manual y de las guías (ronda del 11 dic, P2, §2.3): el mismo fondo tenue del acento y
+ * la misma letra que BloqueComando. Nunca la superficie hundida, que en oscuro es una caja negra.
+ */
 .wc-articulo code {
   padding: 1px 4px;
   border-radius: 4px;
-  background: var(--wc-superficie-hundida);
+  background: var(--wc-codigo-fondo);
   font-family: var(--fuente-mono);
   font-size: 0.9em;
 }
 .wc-articulo pre {
   margin: 0 0 0.9em;
-  padding: var(--wc-esp-3);
+  padding: var(--wc-esp-3) var(--wc-esp-4);
   overflow: auto;
+  border: 1px solid var(--wc-codigo-borde);
   border-radius: var(--wc-radio-md);
-  background: var(--wc-superficie-hundida);
+  background: var(--wc-codigo-fondo);
+  font-size: var(--wc-tipo-codigo);
+  line-height: 1.55;
 }
 .wc-articulo pre code {
   padding: 0;
@@ -848,6 +906,18 @@ html.cambiando-tema *::after {
 }
 
 /*
+ * Avisos (NAlert) en los 31 temas (ronda del 11 dic, P2): tinte tenue, borde fino e icono vienen
+ * del tema (`avisosTema` en tema.ts); aquí la franja lateral de 3 px en el color del tipo (Naive
+ * expone `--n-icon-color` en cada aviso) y el título en seminegrita.
+ */
+.n-alert {
+  box-shadow: inset 3px 0 0 var(--n-icon-color);
+}
+.n-alert .n-alert-body__title {
+  font-weight: 600;
+}
+
+/*
  * Avisos dentro de una herramienta (QA 0.2.2, H-17): el cuerpo de los NAlert usa el mismo tamaño
  * que el texto de alrededor (13 px) en vez de los 14–15 px de Naive, que los hacía destacar de más.
  */
@@ -857,8 +927,50 @@ html.cambiando-tema *::after {
 
 /*
  * Color de los botones: la regla única está en docs/convencion-botones.md y la vigila
- * test/botones-color-por-accion.test.ts (QA 0.2.2, H-03). En resumen: verde relleno solo para el
- * botón que CONFIRMA una acción positiva (instalar, guardar, exportar); en filas y listas de piezas,
- * y en el botón que solo abre ese paso, verde sin relleno (`secondary`) o gris; índigo para la
- * acción principal que no es de esas; rojo para quitar y borrar. Una sola acción rellena por grupo.
+ * test/botones-color-por-accion.test.ts (ronda del 11 dic, P2). En resumen: una sola acción
+ * rellena por bloque (la principal, en el acento); el resto sin relleno (`ghost`): neutro para lo
+ * secundario, verde para guardar o instalar, rojo para detener o quitar y acento para abrir. El
+ * verde nunca va relleno; un botón desactivado dice por qué (BotonConMotivo).
  */
+
+/*
+ * Menús emergentes (NDropdown, MenuDesplegable) como lista de acciones (ronda del 11 dic, P2,
+ * §2.6): ancho entre 220 y 320 px para que ninguna opción se corte ni el menú quede enorme, y los
+ * separadores finos del tema entre grupos de acciones.
+ */
+.n-dropdown-menu {
+  min-width: 220px;
+  max-width: 320px;
+}
+.n-dropdown-menu .n-dropdown-divider {
+  margin-block: var(--wc-esp-1);
+}
+
+/*
+ * Esqueletos de carga (ronda del 11 dic, P2, §2.5): un brillo suave que recorre la forma, con a lo
+ * sumo un 5 % de diferencia entre base y brillo. El de Naive alternaba la superficie hundida (casi
+ * negra en oscuro) con un gris: «bandas negras que parpadean».
+ */
+.n-skeleton {
+  background: linear-gradient(
+      90deg,
+      var(--wc-esqueleto-base) 25%,
+      var(--wc-esqueleto-brillo) 37%,
+      var(--wc-esqueleto-base) 63%
+    )
+    0 0 / 400% 100% !important;
+  animation: wc-brillo 1.6s ease-in-out infinite !important;
+}
+@keyframes wc-brillo {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .n-skeleton {
+    animation: none !important;
+  }
+}

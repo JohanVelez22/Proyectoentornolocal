@@ -151,7 +151,7 @@ async function guardar(): Promise<void> {
           {{ textos.acciones.cancelar }}
         </NButton>
         <NButton
-          type="success"
+          type="primary"
           :disabled="!valido || ocupado('guardar')"
           :loading="ocupado('guardar')"
           @click="guardar"

@@ -221,7 +221,7 @@ function confirmar(): void {
       <span v-else class="herr-tenue" role="status">{{ t.comprobando }}</span>
       <NButton
         size="small"
-        secondary
+        ghost
         :loading="ocupado('estado')"
         data-testid="sandbox-comprobar"
         @click="cargar"
@@ -236,15 +236,11 @@ function confirmar(): void {
       class="wsb-paso"
       data-testid="sandbox-no-incluido"
     >
-      <NAlert
-        type="info"
-        :title="motivo === 'edicion-home' ? t.homeTitulo : undefined"
-        :show-icon="false"
-      >
+      <NAlert type="info" :title="motivo === 'edicion-home' ? t.homeTitulo : undefined">
         {{ motivo === 'edicion-home' ? t.homeTexto : t.motivos['no-windows'] }}
       </NAlert>
       <div v-if="motivo === 'edicion-home'" class="herr-fila">
-        <NButton secondary size="small" data-testid="sandbox-home-a-pro" @click="abrirHomeAPro">{{
+        <NButton ghost size="small" data-testid="sandbox-home-a-pro" @click="abrirHomeAPro">{{
           t.verHomeAPro
         }}</NButton>
       </div>
@@ -252,7 +248,7 @@ function confirmar(): void {
 
     <!-- Virtualización apagada: se arregla en la BIOS/UEFI, no desde aquí. -->
     <section v-else-if="motivo === 'virtualizacion-apagada'" class="wsb-paso">
-      <NAlert type="warning" :show-icon="false" data-testid="sandbox-virtualizacion">
+      <NAlert type="warning" data-testid="sandbox-virtualizacion">
         {{ t.motivos['virtualizacion-apagada'] }} {{ t.virtTexto }}
       </NAlert>
     </section>
@@ -288,7 +284,6 @@ function confirmar(): void {
                 ? 'warning'
                 : 'error'
         "
-        :show-icon="false"
         data-testid="sandbox-resultado"
       >
         {{
@@ -307,10 +302,10 @@ function confirmar(): void {
     <!-- 2. Reiniciar (nunca automático) -->
     <section v-if="mostrarReinicio" class="wsb-paso" data-testid="sandbox-reinicio">
       <h3 class="wsb-titulo">{{ numeroReinicio }}. {{ t.reinicioTitulo }}</h3>
-      <NAlert type="warning" :show-icon="false">{{ t.reinicioTexto }}</NAlert>
+      <NAlert type="warning">{{ t.reinicioTexto }}</NAlert>
       <div v-if="reinicioMs === null" class="herr-fila">
         <NButton
-          secondary
+          ghost
           data-testid="sandbox-reinicio-mastarde"
           @click="
             reinicioAplazado = true;
@@ -367,7 +362,7 @@ function confirmar(): void {
       <template v-if="modo === 'carpeta'">
         <div class="herr-fila">
           <NButton
-            secondary
+            ghost
             size="small"
             :loading="ocupado('elegir')"
             data-testid="sandbox-elegir-carpeta"
@@ -493,12 +488,7 @@ function confirmar(): void {
         </p>
         <p class="herr-tenue wsb-etiqueta-xml">{{ ts.configuracionExacta }}</p>
         <pre class="wsb-xml" data-testid="sandbox-confirmar-wsb">{{ confirmacion.vista.wsb }}</pre>
-        <NAlert
-          v-if="!confirmacion.vista.completo"
-          type="error"
-          :show-icon="false"
-          data-testid="sandbox-arbol-grande"
-        >
+        <NAlert v-if="!confirmacion.vista.completo" type="error" data-testid="sandbox-arbol-grande">
           {{ ts.arbolGrande(confirmacion.vista.limiteEntradas, confirmacion.vista.limiteSegundos) }}
         </NAlert>
         <div v-else-if="confirmacion.vista.externas.length" data-testid="sandbox-externas">

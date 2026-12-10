@@ -286,7 +286,7 @@ onBeforeUnmount(() => {
 
     <!-- El editor sigue montado (v-show) para no perder el código al ir a los retos y volver. -->
     <div v-show="modo === 'editor'" class="modo-editor">
-      <NAlert type="warning" :show-icon="false" data-testid="aviso-juego">{{ t.aviso }}</NAlert>
+      <NAlert type="warning" data-testid="aviso-juego">{{ t.aviso }}</NAlert>
 
       <div class="controles">
         <label class="campo">
@@ -335,16 +335,16 @@ onBeforeUnmount(() => {
           />
         </label>
         <div class="archivo">
-          <NButton size="small" secondary :disabled="ejecutando" @click="abrir">{{
+          <NButton type="primary" size="small" ghost :disabled="ejecutando" @click="abrir">{{
             t.abrirArchivo
           }}</NButton>
-          <NButton type="success" size="small" secondary :disabled="ejecutando" @click="guardar">{{
+          <NButton type="success" size="small" ghost :disabled="ejecutando" @click="guardar">{{
             t.guardarArchivo
           }}</NButton>
         </div>
       </div>
 
-      <NAlert v-if="sinRuntime" type="info" :show-icon="false" data-testid="sin-runtime">
+      <NAlert v-if="sinRuntime" type="info" data-testid="sin-runtime">
         <div class="herr-fila">
           <span>{{ rellenar(t.sinRuntime, { lenguaje: NOMBRES[lenguaje] }) }}</span>
           <NButton size="small" type="primary" @click="irAVersiones">{{ t.irVersiones }}</NButton>
@@ -371,9 +371,14 @@ onBeforeUnmount(() => {
           {{ rellenar(tq.instaleRuntime, { lenguaje: NOMBRES[lenguaje] }) }}
         </NTooltip>
         <NButton v-else type="primary" loading disabled>{{ t.ejecutando }}</NButton>
-        <NButton v-if="ejecutando" secondary data-testid="detener-juego" @click="detener">{{
-          t.detener
-        }}</NButton>
+        <NButton
+          v-if="ejecutando"
+          type="error"
+          ghost
+          data-testid="detener-juego"
+          @click="detener"
+          >{{ t.detener }}</NButton
+        >
         <span class="herr-tenue">{{ t.atajo }}</span>
         <span v-if="vacio" class="herr-tenue">{{ t.vacio }}</span>
         <span v-if="avisoGuardado" class="herr-ok">{{ avisoGuardado }}</span>
@@ -399,7 +404,7 @@ onBeforeUnmount(() => {
           <code>{{ segundos(resultado.duracionMs) }}</code>
           <span class="herr-tenue">{{ NOMBRES[resultado.lenguaje] }} {{ resultado.version }}</span>
         </p>
-        <NAlert v-if="fin" type="warning" :show-icon="false">{{ fin }}</NAlert>
+        <NAlert v-if="fin" type="warning">{{ fin }}</NAlert>
         <div class="salidas">
           <div class="salida">
             <h4>{{ t.salida }}</h4>

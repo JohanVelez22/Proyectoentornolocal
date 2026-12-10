@@ -209,7 +209,7 @@ async function borrarGuardada(f: FirmaGuardada): Promise<void> {
     @update:show="emit('update:mostrar', $event)"
   >
     <div class="firma">
-      <NAlert type="warning" :bordered="false" :show-icon="false" data-testid="firma-aviso">
+      <NAlert type="warning" data-testid="firma-aviso">
         {{ t.aviso }}
       </NAlert>
 
@@ -257,7 +257,7 @@ async function borrarGuardada(f: FirmaGuardada): Promise<void> {
           @change="elegirImagen"
         />
         <div class="herr-fila">
-          <NButton size="small" secondary @click="entradaArchivo?.click()">{{
+          <NButton size="small" ghost @click="entradaArchivo?.click()">{{
             t.elegirImagen
           }}</NButton>
         </div>
@@ -281,7 +281,7 @@ async function borrarGuardada(f: FirmaGuardada): Promise<void> {
           v-if="modo === 'dibujar'"
           type="error"
           size="small"
-          secondary
+          ghost
           :disabled="!hayTrazos"
           @click="borrarTrazos"
         >
@@ -297,8 +297,8 @@ async function borrarGuardada(f: FirmaGuardada): Promise<void> {
           <li v-for="f in guardadas" :key="f.id">
             <img :src="`data:image/png;base64,${f.png}`" alt="" class="miniatura" />
             <span class="nombre">{{ f.nombre }}</span>
-            <NButton size="small" secondary @click="usarGuardada(f)">{{ t.usarGuardada }}</NButton>
-            <NButton type="error" size="small" secondary @click="borrarGuardada(f)">{{
+            <NButton size="small" ghost @click="usarGuardada(f)">{{ t.usarGuardada }}</NButton>
+            <NButton type="error" size="small" ghost @click="borrarGuardada(f)">{{
               t.borrarGuardada
             }}</NButton>
           </li>
@@ -312,7 +312,7 @@ async function borrarGuardada(f: FirmaGuardada): Promise<void> {
         <NButton type="primary" size="small" :disabled="!puedeUsar" @click="usar">
           {{ t.usar }}
         </NButton>
-        <NButton size="small" secondary @click="emit('update:mostrar', false)">{{
+        <NButton size="small" ghost @click="emit('update:mostrar', false)">{{
           t.cancelar
         }}</NButton>
       </div>

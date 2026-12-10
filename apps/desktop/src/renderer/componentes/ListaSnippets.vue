@@ -23,7 +23,7 @@ function titulo(s: SnippetNginx): string {
       v-for="s in snippets"
       :key="s.id"
       size="tiny"
-      secondary
+      ghost
       :disabled="deshabilitado"
       :aria-label="t.insertar(titulo(s))"
       :title="s.texto"

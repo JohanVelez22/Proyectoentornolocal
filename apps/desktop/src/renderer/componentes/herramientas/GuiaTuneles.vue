@@ -74,7 +74,7 @@ function alPulsar(e: MouseEvent): void {
 
 <style scoped>
 .guia {
-  font-size: 14px;
+  font-size: var(--wc-tipo-cuerpo);
   line-height: 1.55;
   word-break: break-word;
 }
@@ -90,10 +90,12 @@ function alPulsar(e: MouseEvent): void {
   margin: 0;
   padding: 10px 44px 10px 12px;
   overflow: auto;
-  border-radius: 8px;
-  background: rgba(128, 128, 128, 0.12);
+  border: 1px solid var(--wc-codigo-borde);
+  border-radius: var(--wc-radio-md);
+  background: var(--wc-codigo-fondo);
   font-family: var(--fuente-mono);
-  font-size: 12.5px;
+  font-size: var(--wc-tipo-codigo);
+  line-height: 1.55;
 }
 .bloque code {
   font-family: inherit;

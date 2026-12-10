@@ -359,7 +359,7 @@ const ELECCIONES: Eleccion[] = ['mia', 'otra', 'ambas'];
       <div class="herr-fila">
         <NButton
           size="small"
-          secondary
+          ghost
           :disabled="ocupado"
           :title="t.reiniciarAyuda"
           data-testid="lab-reiniciar"
@@ -381,13 +381,7 @@ const ELECCIONES: Eleccion[] = ['mia', 'otra', 'ambas'];
             <h4>{{ t.conflicto.titulo }}</h4>
             <p class="herr-tenue">{{ t.conflicto.intro }}</p>
           </div>
-          <NButton
-            v-if="pasoHecho >= 0"
-            size="small"
-            secondary
-            :disabled="ocupado"
-            @click="reempezar"
-          >
+          <NButton v-if="pasoHecho >= 0" size="small" ghost :disabled="ocupado" @click="reempezar">
             {{ t.conflicto.reempezar }}
           </NButton>
         </header>
@@ -496,7 +490,7 @@ const ELECCIONES: Eleccion[] = ['mia', 'otra', 'ambas'];
               <p v-if="vistoPaso === PASO_MERGE && vistoPaso <= pasoHecho" class="herr-tenue">
                 {{ t.conflicto.esperado }}
               </p>
-              <NAlert v-if="fallo && vistoPaso === siguiente" type="error" :show-icon="false">
+              <NAlert v-if="fallo && vistoPaso === siguiente" type="error">
                 {{ t.conflicto.fallo }}
               </NAlert>
             </div>
@@ -515,14 +509,13 @@ const ELECCIONES: Eleccion[] = ['mia', 'otra', 'ambas'];
         <NAlert
           v-if="terminado && vistoPaso === PASOS_CONFLICTO - 1"
           type="success"
-          :show-icon="false"
           data-testid="lab-final"
           >{{ t.conflicto.final }}</NAlert
         >
 
         <nav class="navegacion">
           <NButton
-            secondary
+            ghost
             :disabled="vistoPaso === 0 || ocupado"
             data-testid="lab-anterior"
             @click="irAPaso(vistoPaso - 1)"
@@ -565,7 +558,7 @@ const ELECCIONES: Eleccion[] = ['mia', 'otra', 'ambas'];
                 v-for="b in g.botones"
                 :key="b.id"
                 size="tiny"
-                secondary
+                ghost
                 :disabled="ocupado"
                 :data-testid="`lab-${b.id}`"
                 @click="correr(b.orden())"
@@ -607,7 +600,7 @@ const ELECCIONES: Eleccion[] = ['mia', 'otra', 'ambas'];
               <NButton
                 size="small"
                 type="success"
-                secondary
+                ghost
                 :disabled="ocupado"
                 data-testid="lab-guardar"
                 @click="guardar"
