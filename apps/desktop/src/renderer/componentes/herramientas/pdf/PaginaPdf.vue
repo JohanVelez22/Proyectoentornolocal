@@ -210,7 +210,21 @@ function esControl(el: EventTarget | null): boolean {
   );
 }
 
+/**
+ * El clic que crea un texto o una nota abre su cuadro de edición y le da el foco durante el
+ * `pointerdown`; la acción por defecto del `mousedown` que viene después llevaría el foco al visor
+ * (`tabindex="0"`), el cuadro lo perdería y su `blur` cerraría la edición antes de teclear nada.
+ * Solo en ese clic se cancela el `mousedown`; los demás siguen enfocando el visor (atajos).
+ */
+let retenerFoco = false;
+function alMousedownPlano(ev: MouseEvent): void {
+  if (!retenerFoco) return;
+  retenerFoco = false;
+  ev.preventDefault();
+}
+
 function alPulsarPlano(ev: PointerEvent): void {
+  retenerFoco = false;
   emit('activa');
   if (ev.button !== 0 || esControl(ev.target)) return;
   const p = puntoBase(ev);
@@ -250,7 +264,10 @@ function alPulsarPlano(ev: PointerEvent): void {
   if (a) {
     emit('crear', a);
     emit('seleccionar', a.id);
-    if (a.tipo === 'texto' || a.tipo === 'nota') emit('editar', a.id);
+    if (a.tipo === 'texto' || a.tipo === 'nota') {
+      retenerFoco = true;
+      emit('editar', a.id);
+    }
   }
 }
 
@@ -448,6 +465,7 @@ const cursor = computed(() => {
       class="plano"
       :style="{ ...estiloPlano, cursor }"
       @pointerdown="alPulsarPlano"
+      @mousedown="alMousedownPlano"
       @pointermove="alMoverPlano"
       @pointerup="alSoltarPlano"
       @pointercancel="alSoltarPlano"
@@ -815,6 +833,7 @@ const cursor = computed(() => {
   background: rgba(46, 144, 250, 0.1);
   color: #101828;
   font-family: Helvetica, Arial, sans-serif;
+  user-select: text;
 }
 .campo:focus {
   outline: 2px solid var(--acento);
@@ -847,6 +866,8 @@ const cursor = computed(() => {
 }
 .edicion {
   height: 100%;
+  /* `.plano` quita la selección para arrastrar; en lo que se escribe se devuelve. */
+  user-select: text;
   box-sizing: border-box;
   border: none;
   outline: 1px solid var(--acento);

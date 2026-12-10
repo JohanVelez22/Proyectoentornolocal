@@ -36,6 +36,8 @@ interface VentanaFalsa extends VentanaGrabacion {
   estados: EstadoGrabacion[];
   cerrada: boolean;
   excluida: boolean;
+  /** Veces que se trajo al frente. */
+  mostrada: number;
   cerrar(): void;
   disparaCierre(): void;
 }
@@ -47,6 +49,7 @@ function ventanaFalsa(id: string): VentanaFalsa {
     estados: [],
     cerrada: false,
     excluida: false,
+    mostrada: 0,
     esDe: (e) => (e as { id?: string } | null)?.id === id,
     enviarEstado: (e) => void v.estados.push(e),
     ordenar: (o) => void v.ordenes.push(o),
@@ -59,6 +62,7 @@ function ventanaFalsa(id: string): VentanaFalsa {
       cierres.forEach((f) => f());
     },
     alCerrar: (fn) => void cierres.push(fn),
+    mostrar: () => void (v.mostrada += 1),
     disparaCierre: () => v.cerrar(),
   };
   return v;
@@ -451,6 +455,24 @@ describe('grabación: terminar, guardar y limpiar (G2g)', () => {
     expect(m.s.rutaTemporal(est.resultado!.id)).toBe(path.join(carpeta, est.resultado!.id));
     expect(m.s.rutaTemporal('../../etc/passwd')).toBeNull();
     expect(m.s.rutaTemporal('otra-cosa.webm')).toBeNull();
+  });
+
+  it('«Ver vista previa» trae al frente la vista ya abierta (tapada por otra ventana) y la reabre si se cerró', async () => {
+    const m = montar();
+    await empezar(m);
+    await m.s.trozo(emisor('g0'), bytes(500));
+    await m.s.reportar(emisor('g0'), { tipo: 'terminada', segundos: 3 });
+    expect(m.vista).toHaveLength(1);
+    // La vista se abrió sola al terminar, pero puede haber quedado detrás de la ventana principal:
+    // el botón de la pestaña no puede quedarse sin hacer nada.
+    await m.s.reabrirVista();
+    expect(m.vista).toHaveLength(1);
+    expect(m.vista[0]!.mostrada).toBe(1);
+    // Cerrada por el usuario: se abre otra.
+    m.vista[0]!.disparaCierre();
+    await m.s.reabrirVista();
+    expect(m.vista).toHaveLength(2);
+    expect(m.vista[1]!.cerrada).toBe(false);
   });
 
   it('si la ventana no contesta al detener, se cierra con lo que haya a los pocos segundos', async () => {

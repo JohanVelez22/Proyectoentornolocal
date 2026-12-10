@@ -216,6 +216,11 @@ async function exportarGif(): Promise<void> {
  * El WebM de `MediaRecorder` no trae la duración: el reproductor dice «infinito» y no deja
  * saltar. Pidiendo el final una vez, el motor la calcula y se vuelve al inicio.
  */
+/** Un vídeo que no carga no se queda como un recuadro negro: se dice en la ventana. */
+function alFallarVideo(): void {
+  error.value = t.sinVideo;
+}
+
 function alCargarMetadatos(): void {
   const v = video.value;
   if (!v || Number.isFinite(v.duration)) return;
@@ -281,6 +286,7 @@ async function descartar(): Promise<void> {
         crossorigin="anonymous"
         @loadedmetadata="alCargarMetadatos"
         @durationchange="alCambiarDuracion"
+        @error="alFallarVideo"
       ></video>
       <p v-else-if="error" class="vacio" role="alert">{{ error }}</p>
     </div>

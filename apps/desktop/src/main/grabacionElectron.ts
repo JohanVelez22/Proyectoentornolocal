@@ -176,6 +176,13 @@ export function crearDepsGrabacionElectron(o: OpcionesGrabacionElectron): DepsGr
         if (!v.isDestroyed()) v.destroy();
       },
       alCerrar: (fn) => void v.once('closed', fn),
+      mostrar: () => {
+        if (v.isDestroyed()) return;
+        if (v.isMinimized()) v.restore();
+        v.show();
+        v.moveTop();
+        v.focus();
+      },
     };
     if (rol === 'indicador') indicadores.add(v);
     ventanas.set(envoltura, v);
