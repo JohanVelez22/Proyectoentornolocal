@@ -4,6 +4,7 @@ import {
   esDistroInstalable,
   type DiagnosticoWsl,
   type DistroWslInstalable,
+  type TriEstado,
 } from '../plataforma/wslGuiadoWin';
 import type { RegistroPaso } from '../plataforma/pasosElevadosWin';
 
@@ -18,6 +19,13 @@ export type EtapaWsl =
 
 export interface EstadoWslGuiado extends DiagnosticoWsl {
   etapa: EtapaWsl;
+  /** Distribución que se usa al escribir `wsl` (la predeterminada, o la primera no interna). */
+  distroPrincipal: string | null;
+  /**
+   * ¿Ya se creó el usuario de Linux en esa distribución? «no» mientras su usuario por omisión sea
+   * root (aún no se abrió por primera vez); «desconocido» si no se pudo leer.
+   */
+  usuarioCreado: TriEstado;
   /** Hora (Unix, ms) del reinicio programado por esta app, o null; sirve para mostrar «Cancelar». */
   reinicioProgramadoMs: number | null;
 }
@@ -51,6 +59,21 @@ export interface DepsWslGuiado {
 const sinConfirmar = (): ErrorWolf =>
   new ErrorWolf('wsl.sin_confirmar', 'Confirme la acción en el diálogo antes de continuar.');
 
+/** Distribución principal y si ya tiene usuario propio (P3, paso «Crear el usuario»). */
+export function usuarioDe(d: DiagnosticoWsl): {
+  distroPrincipal: string | null;
+  usuarioCreado: TriEstado;
+} {
+  const propias = d.lista.distribuciones.filter((x) => !x.interna);
+  const principal = propias.find((x) => x.porDefecto) ?? propias[0];
+  if (!principal) return { distroPrincipal: null, usuarioCreado: 'no' };
+  const uid = d.uidPorDistro?.[principal.nombre];
+  return {
+    distroPrincipal: principal.nombre,
+    usuarioCreado: uid === undefined ? 'desconocido' : uid === 0 ? 'no' : 'si',
+  };
+}
+
 export function etapaDe(d: DiagnosticoWsl): EtapaWsl {
   const hayDistro = d.lista.distribuciones.some((x) => !x.interna);
   if (d.motor === 'si') return hayDistro ? 'listo' : 'sin-distribucion';
@@ -70,7 +93,12 @@ export class WslGuiado {
     const x = await this.d.plataforma.wslDiagnostico();
     const ahora = (this.d.ahora ?? Date.now)();
     if (this.reinicioMs !== null && ahora >= this.reinicioMs) this.reinicioMs = null;
-    return { ...x, etapa: etapaDe(x), reinicioProgramadoMs: this.reinicioMs };
+    return {
+      ...x,
+      etapa: etapaDe(x),
+      ...usuarioDe(x),
+      reinicioProgramadoMs: this.reinicioMs,
+    };
   }
 
   /** Distribuciones que se ofrecen instalar (lista cerrada). */
