@@ -9523,7 +9523,7 @@ export const es = {
     },
     descartar: {
       titulo: 'Cambios sin guardar',
-      texto: 'Hay cambios sin guardar en el editor. Si continúas, se pierden.',
+      texto: 'Hay cambios sin guardar en el editor. Si continúa, se pierden.',
       confirmar: 'Descartar cambios',
       seguir: 'Seguir editando',
     },
