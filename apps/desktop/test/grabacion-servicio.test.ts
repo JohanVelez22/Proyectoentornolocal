@@ -157,6 +157,8 @@ function montar(cfg: Partial<GrabacionConfig> = {}): Montaje {
     config: async () => m.config,
     idioma: () => 'es',
     registrarError: (e) => {
+      // Tras la prueba (limpieza) una sesión que se cierra tarde puede escribir en la carpeta ya borrada.
+      if (limpiando) return;
       throw e instanceof Error ? e : new Error(String(e));
     },
   };
@@ -166,6 +168,7 @@ function montar(cfg: Partial<GrabacionConfig> = {}): Montaje {
 }
 
 const ocupadoPorOtro = new Set<string>();
+let limpiando = false;
 
 const bytes = (n: number, v = 7): Uint8Array => new Uint8Array(n).fill(v);
 const emisor = (id: string): unknown => ({ id });
@@ -182,9 +185,11 @@ beforeEach(() => {
   carpeta = mkdtempSync(path.join(tmpdir(), 'wolf-grab-'));
   destinoDir = mkdtempSync(path.join(tmpdir(), 'wolf-dest-'));
   ocupadoPorOtro.clear();
+  limpiando = false;
 });
 afterEach(async () => {
   vi.useRealTimers();
+  limpiando = true;
   // Cierra lo que una prueba dejó abierto (manejadores de archivo y plazos pendientes).
   for (const s of activos.splice(0)) await s.liberar();
   rmSync(carpeta, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
