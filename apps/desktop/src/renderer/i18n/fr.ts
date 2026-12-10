@@ -10122,6 +10122,30 @@ export const fr: Textos = {
     asistente: 'Voir la visite de bienvenue',
   },
   nuevoProyecto: {
+    requisitos: {
+      titulo: 'Ce dont ce projet a besoin',
+      comprobando: 'Vérification de ce qui est nécessaire…',
+      instalado: (v: string): string => (v ? `Installé (${v})` : 'Installé'),
+      seInstalara: (v: string, tam: string | null): string =>
+        `Manquant : la version ${v} sera installée${tam ? ` (${tam})` : ''}`,
+      sinVersion:
+        'Manquant, et le catalogue des versions n’a pas pu être consulté (pas de connexion Internet ?).',
+      manual: 'Manquant : installez-le depuis Services › Versions.',
+      instalarFalta: 'Installer ce qui manque',
+      explicacion:
+        'Il est téléchargé depuis la source officielle et son empreinte est vérifiée avant l’installation.',
+      reintentar: 'Réessayer',
+      volverAComprobar: 'Vérifier à nouveau',
+      todoListo: 'Tout est prêt : vous pouvez créer le projet.',
+      faltanAntes: 'Installez ce qui manque avant de créer le projet.',
+      seInstalaraEnResumen: (n: string): string =>
+        `${n} n’est pas installé : dans le récapitulatif, vous pourrez l’installer en une seule étape, avant de créer le projet.`,
+      errorComprobar: 'Impossible de vérifier ce qui est nécessaire.',
+    },
+    final: {
+      listoEn: (url: string): string => `Projet prêt sur ${url}`,
+      abrirCarpeta: 'Ouvrir le dossier',
+    },
     terminal: {
       abrir: 'Ouvrir un terminal dans le dossier à la fin',
       cual: 'Terminal',
@@ -10295,6 +10319,7 @@ export const fr: Textos = {
       huellaDebil: 'Confirmez que vous comprenez que l’empreinte de WordPress est faible.',
     },
     acciones: {
+      requisitos: 'Installer ce qui manque',
       cambiarCarpeta: 'Choisir un autre dossier',
       cambiarBase: 'Changer le nom de la base',
       cambiarNombre: 'Changer le nom',

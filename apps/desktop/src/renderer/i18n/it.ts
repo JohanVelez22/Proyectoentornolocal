@@ -4779,6 +4779,30 @@ export const it: TextosParciales = {
     idioma: (idioma: string) => `Lingua: ${idioma}`,
   },
   nuevoProyecto: {
+    requisitos: {
+      titulo: 'Ciò che serve a questo progetto',
+      comprobando: 'Verifica di ciò che serve…',
+      instalado: (v: string): string => (v ? `Installato (${v})` : 'Installato'),
+      seInstalara: (v: string, tam: string | null): string =>
+        `Manca: verrà installata la versione ${v}${tam ? ` (${tam})` : ''}`,
+      sinVersion:
+        'Manca, e non è stato possibile consultare il catalogo delle versioni (nessuna connessione a Internet?).',
+      manual: 'Manca: lo installi da Servizi › Versioni.',
+      instalarFalta: 'Installa ciò che manca',
+      explicacion:
+        'Viene scaricato dalla fonte ufficiale e la sua impronta viene verificata prima dell’installazione.',
+      reintentar: 'Riprova',
+      volverAComprobar: 'Verifica di nuovo',
+      todoListo: 'Tutto pronto: ora può creare il progetto.',
+      faltanAntes: 'Installi ciò che manca prima di creare il progetto.',
+      seInstalaraEnResumen: (n: string): string =>
+        `${n} non è installato: nel riepilogo potrà installarlo in un solo passaggio, prima di creare il progetto.`,
+      errorComprobar: 'Non è stato possibile verificare ciò che serve.',
+    },
+    final: {
+      listoEn: (url: string): string => `Progetto pronto su ${url}`,
+      abrirCarpeta: 'Apri la cartella',
+    },
     titulo: 'Nuovo progetto',
     boton: 'Crea nuovo progetto',
     descripcion:
@@ -4878,6 +4902,7 @@ export const it: TextosParciales = {
       huellaDebil: 'Confermi di comprendere che l’impronta di WordPress è debole.',
     },
     acciones: {
+      requisitos: 'Installa ciò che manca',
       cambiarCarpeta: 'Scegli un’altra cartella',
       cambiarBase: 'Cambia il nome del database',
       cambiarNombre: 'Cambia il nome',

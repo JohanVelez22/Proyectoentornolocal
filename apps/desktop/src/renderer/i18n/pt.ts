@@ -9887,6 +9887,30 @@ export const pt: Textos = {
     asistente: 'Ver o tour de boas-vindas',
   },
   nuevoProyecto: {
+    requisitos: {
+      titulo: 'O que este projeto precisa',
+      comprobando: 'A verificar o que é necessário…',
+      instalado: (v: string): string => (v ? `Instalado (${v})` : 'Instalado'),
+      seInstalara: (v: string, tam: string | null): string =>
+        `Em falta: será instalada a versão ${v}${tam ? ` (${tam})` : ''}`,
+      sinVersion:
+        'Em falta, e não foi possível consultar o catálogo de versões (sem ligação à Internet?).',
+      manual: 'Em falta: instale-o em Serviços › Versões.',
+      instalarFalta: 'Instalar o que falta',
+      explicacion:
+        'É transferido da fonte oficial e a sua impressão digital é verificada antes de instalar.',
+      reintentar: 'Tentar novamente',
+      volverAComprobar: 'Verificar novamente',
+      todoListo: 'Tudo pronto: já pode criar o projeto.',
+      faltanAntes: 'Instale o que falta antes de criar o projeto.',
+      seInstalaraEnResumen: (n: string): string =>
+        `${n} não está instalado: no resumo poderá instalá-lo num só passo, antes de criar o projeto.`,
+      errorComprobar: 'Não foi possível verificar o que é necessário.',
+    },
+    final: {
+      listoEn: (url: string): string => `Projeto pronto em ${url}`,
+      abrirCarpeta: 'Abrir a pasta',
+    },
     terminal: {
       abrir: 'Abrir um terminal na pasta ao terminar',
       cual: 'Terminal',
@@ -10052,6 +10076,7 @@ export const pt: Textos = {
       huellaDebil: 'Confirme que entende que a impressão digital do WordPress é fraca.',
     },
     acciones: {
+      requisitos: 'Instalar o que falta',
       cambiarCarpeta: 'Escolher outra pasta',
       cambiarBase: 'Trocar o nome do banco',
       cambiarNombre: 'Trocar o nome',

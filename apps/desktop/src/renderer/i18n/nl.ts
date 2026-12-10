@@ -4826,6 +4826,30 @@ export const nl: TextosParciales = {
     idioma: (idioma: string) => `Taal: ${idioma}`,
   },
   nuevoProyecto: {
+    requisitos: {
+      titulo: 'Wat dit project nodig heeft',
+      comprobando: 'Controleren wat er nodig is…',
+      instalado: (v: string): string => (v ? `Geïnstalleerd (${v})` : 'Geïnstalleerd'),
+      seInstalara: (v: string, tam: string | null): string =>
+        `Ontbreekt: versie ${v} wordt geïnstalleerd${tam ? ` (${tam})` : ''}`,
+      sinVersion:
+        'Ontbreekt, en de versiecatalogus kon niet worden geraadpleegd (geen internetverbinding?).',
+      manual: 'Ontbreekt: installeer het via Diensten › Versies.',
+      instalarFalta: 'Ontbrekende onderdelen installeren',
+      explicacion:
+        'Het wordt van de officiële bron gedownload en de controlesom wordt vóór de installatie geverifieerd.',
+      reintentar: 'Opnieuw proberen',
+      volverAComprobar: 'Opnieuw controleren',
+      todoListo: 'Alles klaar: u kunt het project nu maken.',
+      faltanAntes: 'Installeer wat ontbreekt voordat u het project maakt.',
+      seInstalaraEnResumen: (n: string): string =>
+        `${n} is niet geïnstalleerd: in het overzicht kunt u het in één stap installeren, voordat het project wordt gemaakt.`,
+      errorComprobar: 'Kon niet controleren wat er nodig is.',
+    },
+    final: {
+      listoEn: (url: string): string => `Project klaar op ${url}`,
+      abrirCarpeta: 'Map openen',
+    },
     titulo: 'Nieuw project',
     boton: 'Nieuw project maken',
     descripcion:
@@ -4926,6 +4950,7 @@ export const nl: TextosParciales = {
       huellaDebil: 'Bevestig dat u begrijpt dat het controlegetal van WordPress zwak is.',
     },
     acciones: {
+      requisitos: 'Ontbrekende onderdelen installeren',
       cambiarCarpeta: 'Een andere map kiezen',
       cambiarBase: 'De databasenaam wijzigen',
       cambiarNombre: 'De naam wijzigen',

@@ -356,6 +356,7 @@ function nucleoFalso() {
         'crearSitioProyecto',
         'crearProyecto',
         'huellaWordpress',
+        'requisitosProyecto',
         'confiarReceta',
         'abrirEditor',
         // Task 19
@@ -1309,6 +1310,7 @@ describe('registrarIpc', () => {
         'proyectos.resumenReceta',
         'proyectos.crearSitio',
         'proyectos.crear',
+        'proyectos.requisitos',
         'proyectos.huellaWordpress',
         'proyectos.confiar',
         'plantillas.lista',
@@ -3553,6 +3555,21 @@ describe('IPC de la Etapa B', () => {
     });
     expect(r.ok).toBe(false);
     expect(JSON.stringify(r)).not.toContain(clave);
+  });
+
+  it('proyectos.requisitos valida el pedido y llega al núcleo', async () => {
+    const { f, llamar } = montar();
+    expect((await llamar('proyectos.requisitos', { tipo: 'laravel', starterKit: 'vue' })).ok).toBe(
+      true,
+    );
+    expect(f['requisitosProyecto']).toHaveBeenLastCalledWith({
+      tipo: 'laravel',
+      starterKit: 'vue',
+    });
+    for (const malo of [undefined, { tipo: 'x' }, { tipo: 'laravel', carpeta: 'C:/' }]) {
+      expect((await llamar('proyectos.requisitos', malo)).ok).toBe(false);
+    }
+    expect(f['requisitosProyecto']).toHaveBeenCalledTimes(1);
   });
 
   it('proyectos.huellaWordpress valida la versión y llega al núcleo', async () => {

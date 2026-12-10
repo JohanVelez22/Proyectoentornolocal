@@ -4753,6 +4753,29 @@ export const ru: TextosParciales = {
     idioma: (idioma: string) => `Язык: ${idioma}`,
   },
   nuevoProyecto: {
+    requisitos: {
+      titulo: 'Что нужно этому проекту',
+      comprobando: 'Проверка необходимого…',
+      instalado: (v: string): string => (v ? `Установлено (${v})` : 'Установлено'),
+      seInstalara: (v: string, tam: string | null): string =>
+        `Отсутствует: будет установлена версия ${v}${tam ? ` (${tam})` : ''}`,
+      sinVersion: 'Отсутствует, а каталог версий недоступен (нет подключения к Интернету?).',
+      manual: 'Отсутствует: установите в разделе Службы › Версии.',
+      instalarFalta: 'Установить недостающее',
+      explicacion:
+        'Загружается из официального источника, контрольная сумма проверяется перед установкой.',
+      reintentar: 'Повторить',
+      volverAComprobar: 'Проверить снова',
+      todoListo: 'Всё готово: можно создавать проект.',
+      faltanAntes: 'Установите недостающее перед созданием проекта.',
+      seInstalaraEnResumen: (n: string): string =>
+        `${n} не установлен: в сводке его можно установить за один шаг перед созданием проекта.`,
+      errorComprobar: 'Не удалось проверить, что нужно.',
+    },
+    final: {
+      listoEn: (url: string): string => `Проект готов: ${url}`,
+      abrirCarpeta: 'Открыть папку',
+    },
     titulo: 'Новый проект',
     boton: 'Создать новый проект',
     descripcion: 'Создайте проект с нуля: папку, сайт с HTTPS, базу данных и её подключение.',
@@ -4849,6 +4872,7 @@ export const ru: TextosParciales = {
       huellaDebil: 'Подтвердите, что понимаете слабость хэша WordPress.',
     },
     acciones: {
+      requisitos: 'Установить недостающее',
       cambiarCarpeta: 'Выбрать другую папку',
       cambiarBase: 'Изменить имя базы',
       cambiarNombre: 'Изменить имя',

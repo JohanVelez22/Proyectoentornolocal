@@ -57,6 +57,7 @@ export type {
 import type {
   ComprobacionSitio,
   ElementoPlan,
+  RequisitoProyecto,
   EstadoPrimerosPasos,
   ServicioPrimerosPasos,
   SugerenciaModeloPublica,
@@ -755,6 +756,7 @@ export type {
   ServicioProyecto,
   ResultadoCrearProyecto,
   TipoGenerador,
+  RequisitoProyecto,
   ResultadoTraer,
   ResumenReceta,
   RuntimesProyecto,
@@ -2331,6 +2333,15 @@ export interface ApiEntorno {
      * dice qué quedó creado.
      */
     crear(pedido: PedidoProyectoIpc): Promise<ResultadoCrearProyecto>;
+    /**
+     * Qué necesita un proyecto nuevo de ese tipo (servidor web, PHP, Composer, Node…) y qué
+     * falta, con la versión con huella oficial que se instalaría. Solo lee.
+     */
+    requisitos(pedido: {
+      tipo: TipoGenerador;
+      plantilla?: string;
+      starterKit?: 'ninguno' | 'react' | 'vue' | 'livewire';
+    }): Promise<RequisitoProyecto[]>;
     /** SHA-1 que wordpress.org publica para la versión (por defecto la del generador). */
     huellaWordpress(version?: string): Promise<string>;
     /** Vuelve a marcar "Confío…" y toma la huella de la receta actual (un solo guardado). */
@@ -4272,6 +4283,7 @@ export const RUTAS_IPC = [
   'proyectos.resumenReceta',
   'proyectos.crearSitio',
   'proyectos.crear',
+  'proyectos.requisitos',
   'proyectos.huellaWordpress',
   'proyectos.confiar',
   'plantillas.lista',

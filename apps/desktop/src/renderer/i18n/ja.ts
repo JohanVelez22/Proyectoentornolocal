@@ -4723,6 +4723,29 @@ export const ja: TextosParciales = {
     idioma: (idioma: string) => `言語: ${idioma}`,
   },
   nuevoProyecto: {
+    requisitos: {
+      titulo: 'このプロジェクトに必要なもの',
+      comprobando: '必要なものを確認しています…',
+      instalado: (v: string): string => (v ? `インストール済み (${v})` : 'インストール済み'),
+      seInstalara: (v: string, tam: string | null): string =>
+        `不足: バージョン ${v} をインストールします${tam ? ` (${tam})` : ''}`,
+      sinVersion:
+        '不足しており、バージョンカタログにアクセスできませんでした (インターネット接続がない可能性があります)。',
+      manual: '不足: サービス › バージョンからインストールしてください。',
+      instalarFalta: '不足分をインストール',
+      explicacion: '公式の配布元からダウンロードし、インストール前にハッシュを検証します。',
+      reintentar: '再試行',
+      volverAComprobar: '再確認',
+      todoListo: '準備完了: プロジェクトを作成できます。',
+      faltanAntes: 'プロジェクトを作成する前に不足分をインストールしてください。',
+      seInstalaraEnResumen: (n: string): string =>
+        `${n} はインストールされていません。概要で、プロジェクトを作成する前に 1 回の操作でインストールできます。`,
+      errorComprobar: '必要なものを確認できませんでした。',
+    },
+    final: {
+      listoEn: (url: string): string => `プロジェクトの準備ができました: ${url}`,
+      abrirCarpeta: 'フォルダーを開く',
+    },
     titulo: '新規プロジェクト',
     boton: '新しいプロジェクトを作成',
     descripcion:
@@ -4820,6 +4843,7 @@ export const ja: TextosParciales = {
       huellaDebil: 'WordPress のチェックサムが弱いことへの確認が必要です。',
     },
     acciones: {
+      requisitos: '不足分をインストール',
       cambiarCarpeta: '別のフォルダを選択',
       cambiarBase: 'データベース名を変更',
       cambiarNombre: '名前を変更',

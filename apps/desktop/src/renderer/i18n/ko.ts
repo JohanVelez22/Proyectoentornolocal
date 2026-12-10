@@ -4698,6 +4698,29 @@ export const ko: TextosParciales = {
     idioma: (idioma: string) => `언어: ${idioma}`,
   },
   nuevoProyecto: {
+    requisitos: {
+      titulo: '이 프로젝트에 필요한 항목',
+      comprobando: '필요한 항목을 확인하는 중…',
+      instalado: (v: string): string => (v ? `설치됨 (${v})` : '설치됨'),
+      seInstalara: (v: string, tam: string | null): string =>
+        `없음: 버전 ${v}을(를) 설치합니다${tam ? ` (${tam})` : ''}`,
+      sinVersion:
+        '없으며 버전 카탈로그에 연결할 수 없습니다(인터넷에 연결되어 있지 않을 수 있습니다).',
+      manual: '없음: 서비스 › 버전에서 설치하십시오.',
+      instalarFalta: '부족한 항목 설치',
+      explicacion: '공식 배포처에서 내려받고 설치 전에 체크섬을 확인합니다.',
+      reintentar: '다시 시도',
+      volverAComprobar: '다시 확인',
+      todoListo: '모두 준비되었습니다. 이제 프로젝트를 만들 수 있습니다.',
+      faltanAntes: '프로젝트를 만들기 전에 부족한 항목을 설치하십시오.',
+      seInstalaraEnResumen: (n: string): string =>
+        `${n}이(가) 설치되어 있지 않습니다. 요약에서 프로젝트를 만들기 전에 한 번에 설치할 수 있습니다.`,
+      errorComprobar: '필요한 항목을 확인하지 못했습니다.',
+    },
+    final: {
+      listoEn: (url: string): string => `프로젝트 준비 완료: ${url}`,
+      abrirCarpeta: '폴더 열기',
+    },
     titulo: '새 프로젝트',
     boton: '새 프로젝트 만들기',
     descripcion:
@@ -4793,6 +4816,7 @@ export const ko: TextosParciales = {
       huellaDebil: 'WordPress의 체크섬이 취약하다는 점을 이해했는지 확인하십시오.',
     },
     acciones: {
+      requisitos: '부족한 항목 설치',
       cambiarCarpeta: '다른 폴더 선택',
       cambiarBase: '데이터베이스 이름 변경',
       cambiarNombre: '이름 변경',

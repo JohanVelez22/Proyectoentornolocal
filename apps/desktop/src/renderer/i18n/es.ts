@@ -9877,6 +9877,29 @@ export const es = {
     asistente: 'Ver el recorrido de bienvenida',
   },
   nuevoProyecto: {
+    requisitos: {
+      titulo: 'Lo que necesita este proyecto',
+      comprobando: 'Comprobando lo que hace falta…',
+      instalado: (v: string): string => (v ? `Instalado (${v})` : 'Instalado'),
+      seInstalara: (v: string, tam: string | null): string =>
+        `Falta: se instalará la versión ${v}${tam ? ` (${tam})` : ''}`,
+      sinVersion:
+        'Falta, y no se pudo consultar el catálogo de versiones (¿sin conexión a Internet?).',
+      manual: 'Falta: instálelo desde Servicios › Versiones.',
+      instalarFalta: 'Instalar lo que falta',
+      explicacion: 'Se descarga de la fuente oficial y se verifica su huella antes de instalarlo.',
+      reintentar: 'Reintentar',
+      volverAComprobar: 'Volver a comprobar',
+      todoListo: 'Todo listo: ya puede crear el proyecto.',
+      faltanAntes: 'Instale lo que falta antes de crear el proyecto.',
+      seInstalaraEnResumen: (n: string): string =>
+        `${n} no está instalado: en el resumen podrá instalarlo en un solo paso, antes de crear el proyecto.`,
+      errorComprobar: 'No se pudo comprobar lo que hace falta.',
+    },
+    final: {
+      listoEn: (url: string): string => `Proyecto listo en ${url}`,
+      abrirCarpeta: 'Abrir la carpeta',
+    },
     terminal: {
       abrir: 'Abrir una terminal en la carpeta al terminar',
       cual: 'Terminal',
@@ -10047,6 +10070,7 @@ export const es = {
       huellaDebil: 'Confirme que entiende que la huella de WordPress es débil.',
     },
     acciones: {
+      requisitos: 'Instalar lo que falta',
       cambiarCarpeta: 'Elegir otra carpeta',
       cambiarBase: 'Cambiar el nombre de la base',
       cambiarNombre: 'Cambiar el nombre',

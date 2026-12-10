@@ -217,6 +217,7 @@ import {
   rutaAbsoluta,
   tipoRuntime,
   validarPedidoProyecto,
+  validarPedidoRequisitos,
   validarExportarPerfil,
   validarVistaPreviaPerfil,
   validarAbrirEditor,
@@ -2973,6 +2974,7 @@ const TABLA: Record<RutaIpc, Manejador> = {
     }
     return r;
   },
+  'proyectos.requisitos': (n, _s, pedido) => n.requisitosProyecto(validarPedidoRequisitos(pedido)),
   'proyectos.huellaWordpress': (n, _s, version) =>
     n.huellaWordpress(version === undefined ? undefined : versionWordpress(version)),
   'proyectos.confiar': (n, _s, sitioId) => n.confiarReceta(idCorto(sitioId, 'sitio')),

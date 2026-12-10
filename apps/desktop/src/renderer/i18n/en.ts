@@ -9818,6 +9818,30 @@ export const en: Textos = {
     asistente: 'Watch the welcome tour',
   },
   nuevoProyecto: {
+    requisitos: {
+      titulo: 'What this project needs',
+      comprobando: 'Checking what is needed…',
+      instalado: (v: string): string => (v ? `Installed (${v})` : 'Installed'),
+      seInstalara: (v: string, tam: string | null): string =>
+        `Missing: version ${v} will be installed${tam ? ` (${tam})` : ''}`,
+      sinVersion:
+        'Missing, and the version catalog could not be reached (no Internet connection?).',
+      manual: 'Missing: install it from Services › Versions.',
+      instalarFalta: 'Install what is missing',
+      explicacion:
+        'It is downloaded from the official source and its checksum is verified before installing.',
+      reintentar: 'Retry',
+      volverAComprobar: 'Check again',
+      todoListo: 'All set: you can create the project now.',
+      faltanAntes: 'Install what is missing before creating the project.',
+      seInstalaraEnResumen: (n: string): string =>
+        `${n} is not installed: in the summary you can install it in one step, before creating the project.`,
+      errorComprobar: 'Could not check what is needed.',
+    },
+    final: {
+      listoEn: (url: string): string => `Project ready at ${url}`,
+      abrirCarpeta: 'Open folder',
+    },
     terminal: {
       abrir: 'Open a terminal in the folder when done',
       cual: 'Terminal',
@@ -9991,6 +10015,7 @@ export const en: Textos = {
       huellaDebil: 'Confirm that you understand the WordPress checksum is weak.',
     },
     acciones: {
+      requisitos: 'Install what is missing',
       cambiarCarpeta: 'Choose another folder',
       cambiarBase: 'Change the database name',
       cambiarNombre: 'Change the name',
