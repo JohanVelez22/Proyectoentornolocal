@@ -97,7 +97,9 @@ describe(
       const PROHIBIDO = /W269N|slmgr|skms|\bkms\b|\/ato\b|activador de |crack/i;
       const malos = archivos
         .filter((f) => !/[\\/]i18n[\\/]/.test(f))
-        .filter((f) => PROHIBIDO.test(readFileSync(f, 'utf8')))
+        // `crackTimes` es el nombre del campo de zxcvbn-ts (tiempo estimado para adivinar una
+        // contraseña, QA 0.2.2 H-07), no un activador: solo ese identificador exacto se ignora.
+        .filter((f) => PROHIBIDO.test(readFileSync(f, 'utf8').replace(/\bcrackTimes\b/g, '')))
         .map((f) => f.slice(RAIZ.length));
       expect(malos).toEqual([]);
     });
