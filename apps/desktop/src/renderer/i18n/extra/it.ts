@@ -13,6 +13,7 @@ import { qa022It } from '../qa022/it';
 import { r11It } from '../r11/it';
 import { p10It } from '../p10/it';
 import { p2It } from '../p2/it';
+import { p3It } from '../p3/it';
 import { q5bIt } from '../q5b/it';
 import { telegramPantallaIt } from '../telegramPantalla/it';
 
@@ -7032,6 +7033,7 @@ export const itExtra: TextosParciales = {
   r11: r11It,
   p10: p10It,
   p2: p2It,
+  p3: p3It,
   telegramPantalla: telegramPantallaIt,
   github: githubIt.ui,
   primerosPasos: {

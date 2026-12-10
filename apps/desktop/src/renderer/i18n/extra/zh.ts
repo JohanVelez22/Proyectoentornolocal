@@ -13,6 +13,7 @@ import { qa022Zh } from '../qa022/zh';
 import { r11Zh } from '../r11/zh';
 import { p10Zh } from '../p10/zh';
 import { p2Zh } from '../p2/zh';
+import { p3Zh } from '../p3/zh';
 import { q5bZh } from '../q5b/zh';
 import { telegramPantallaZh } from '../telegramPantalla/zh';
 
@@ -6358,6 +6359,7 @@ export const zhExtra: TextosParciales = {
   r11: r11Zh,
   p10: p10Zh,
   p2: p2Zh,
+  p3: p3Zh,
   telegramPantalla: telegramPantallaZh,
   github: githubZh.ui,
   primerosPasos: {
