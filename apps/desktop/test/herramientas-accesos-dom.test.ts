@@ -81,6 +81,7 @@ vi.mock(
   doble('UtilidadesTerminal'),
 );
 vi.mock('../src/renderer/componentes/herramientas/Wsl.vue', doble('Wsl'));
+vi.mock('../src/renderer/componentes/herramientas/WindowsSandbox.vue', doble('WindowsSandbox'));
 vi.mock('../src/renderer/componentes/herramientas/EditorPdf.vue', doble('EditorPdf'));
 
 const t = diccionarios.es.herramientas;
@@ -196,6 +197,8 @@ describe('Herramientas: cada pedido abre exactamente su herramienta', () => {
       'componentes/herramientas/InfoArchivo.vue',
       'componentes/herramientas/UsoDisco.vue',
       'componentes/Marco.vue',
+      'componentes/SeccionSandboxSitio.vue',
+      'componentes/herramientas/WindowsSandbox.vue',
       'componentes/PaletaComandos.vue',
       'componentes/SeccionFtpSitio.vue',
       'componentes/TarjetaHallazgo.vue',

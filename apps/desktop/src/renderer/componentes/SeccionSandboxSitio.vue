@@ -13,6 +13,11 @@ function disponibilidad(): Promise<Disponibilidad> {
     });
   return consulta;
 }
+
+/** Tras activar Windows Sandbox (o reiniciar) desde Herramientas, la próxima tarjeta pregunta de nuevo. */
+export function olvidarDisponibilidadSandbox(): void {
+  consulta = null;
+}
 </script>
 
 <script setup lang="ts">
@@ -22,12 +27,14 @@ import { computed, onMounted, ref, watch } from 'vue';
 import type { DisponibilidadSandbox, Sitio, VistaSandbox } from '../../shared/api';
 import { api } from '../api';
 import { useAccion } from '../composables/useAccion';
+import { solicitudes } from '../composables/solicitudes';
 import { textos } from '../i18n';
 
 /**
  * «Abrir en Windows Sandbox» (G5c): la carpeta del proyecto en SOLO LECTURA dentro de una máquina
  * desechable, sin otras carpetas y con la red apagada salvo que se active (con aviso). Si Windows
- * Sandbox no existe en el equipo se explica por qué; nunca se ofrece activarlo.
+ * Sandbox no está, se explica por qué; si se puede activar (Pro/Enterprise/Education), el enlace
+ * lleva a Herramientas › Windows Sandbox, que lo activa paso a paso (P1, 11-dic).
  */
 const props = defineProps<{ sitio: Sitio }>();
 
@@ -57,8 +64,14 @@ const resumen = computed(() =>
 );
 const motivo = computed(() => {
   const m = estado.value?.motivo;
-  return m ? t.motivos[m] : '';
+  return m ? textos.r11.sandbox.motivos[m] : '';
 });
+const activable = computed(
+  () => estado.value !== null && !estado.value.disponible && estado.value.activable === true,
+);
+function irActivar(): void {
+  solicitudes.herramienta = 'windowsSandbox';
+}
 
 function verConfiguracion(): void {
   if (vista.value !== null) {
@@ -148,7 +161,14 @@ function confirmar(): void {
           </NButton>
         </div>
       </template>
-      <small v-else class="tenue" role="note" data-testid="sandbox-motivo">{{ motivo }}</small>
+      <template v-else>
+        <small class="tenue" role="note" data-testid="sandbox-motivo">{{ motivo }}</small>
+        <div v-if="activable" class="acciones">
+          <NButton size="small" secondary data-testid="sandbox-ir-activar" @click="irActivar">
+            {{ textos.r11.sandbox.irActivar }}
+          </NButton>
+        </div>
+      </template>
     </div>
 
     <NModal

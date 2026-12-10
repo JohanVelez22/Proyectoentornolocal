@@ -10,6 +10,7 @@ import {
   Create,
   Pencil,
   Camera,
+  Cube,
   DocumentAttach,
   CodeSlash,
   Desktop,
@@ -122,6 +123,9 @@ const componentes: Record<Clave, Component> = {
     () => import('../componentes/herramientas/UtilidadesTerminal.vue'),
   ),
   wsl: defineAsyncComponent(() => import('../componentes/herramientas/Wsl.vue')),
+  windowsSandbox: defineAsyncComponent(
+    () => import('../componentes/herramientas/WindowsSandbox.vue'),
+  ),
   edicionWindows: defineAsyncComponent(
     () => import('../componentes/herramientas/EdicionWindows.vue'),
   ),
@@ -141,6 +145,7 @@ const iconos: Record<string, Component> = {
   ohMyPosh: Terminal,
   utilidadesTerminal: Terminal,
   wsl: Terminal,
+  windowsSandbox: Cube,
   edicionWindows: Desktop,
   puertos: SwapVertical,
   bom: Brush,

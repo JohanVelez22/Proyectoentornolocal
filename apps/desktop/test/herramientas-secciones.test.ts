@@ -73,6 +73,7 @@ describe('Herramientas por secciones (D38a)', () => {
         'ohMyPosh',
         'utilidadesTerminal',
         'wsl',
+        'windowsSandbox',
         'edicionWindows',
       ],
     });

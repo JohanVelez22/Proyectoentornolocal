@@ -1532,6 +1532,26 @@ const TABLA: Record<RutaIpc, Manejador> = {
       confirmadoExacto(confirmado),
       confirmadoExacto(confirmadoExternas),
     ),
+  // P1: el asistente y el Sandbox de Herramientas. La carpeta solo puede salir del diálogo.
+  'sandbox.estadoGuiado': (n) => n.sandboxGuiadoEstado(),
+  'sandbox.activar': (n, _s, confirmacion) => n.sandboxActivar(confirmadoExacto(confirmacion)),
+  'sandbox.reiniciar': (n, _s, confirmacion) => n.sandboxReiniciar(confirmadoExacto(confirmacion)),
+  'sandbox.cancelarReinicio': (n) => n.sandboxCancelarReinicio(),
+  'sandbox.vistaPreviaCarpeta': (n, s, carpeta, red, escritura) =>
+    n.sandboxVistaPreviaCarpeta(
+      carpeta === null ? null : s.elegidas.exigir(carpeta, 'carpeta'),
+      booleano(red, 'red'),
+      booleano(escritura, 'escritura'),
+    ),
+  'sandbox.abrirCarpeta': (n, s, carpeta, red, escritura, huella, confirmado, externas) =>
+    n.abrirSandboxCarpeta(
+      carpeta === null ? null : s.elegidas.exigir(carpeta, 'carpeta'),
+      booleano(red, 'red'),
+      booleano(escritura, 'escritura'),
+      huellaSandboxVista(huella),
+      confirmadoExacto(confirmado),
+      confirmadoExacto(externas),
+    ),
   'tareas.borrar': (n, _s, sitioId, tareaId) =>
     n.tareas.borrar(idSitioTarea(sitioId), idTarea(tareaId)),
   'tareas.ejecutarAhora': (n, _s, sitioId, tareaId) =>
