@@ -6572,6 +6572,9 @@ export const itExtra: TextosParciales = {
       sinSintesis: 'Questo computer non offre la sintesi vocale.',
       comoTranscribe: 'Come si trascrive',
       agregarProveedor: 'Aggiungi fornitore',
+      guardarSinProveedor: 'Aggiunga un provider per poter salvare.',
+      guardarSinModelo: 'Inserisca il nome del modello per poter salvare.',
+      guardarSinAviso: 'Spunti che ha capito che l’audio esce dal suo computer per poter salvare.',
       agregarAyudaDictado:
         'OpenAI e Groq trascrivono con Whisper: in «Aggiungi fornitore» scelga OpenAI, oppure «Compatibile» con il modello di Groq.',
       sinAudioEtiqueta: 'non trascrive audio',

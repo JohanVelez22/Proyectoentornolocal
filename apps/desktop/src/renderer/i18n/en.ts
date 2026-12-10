@@ -12004,6 +12004,10 @@ export const en: Textos = {
       sinSintesis: 'This computer does not offer speech synthesis.',
       comoTranscribe: 'How it is transcribed',
       agregarProveedor: 'Add provider',
+      guardarSinProveedor: 'Add a provider to be able to save.',
+      guardarSinModelo: 'Enter the model name to be able to save.',
+      guardarSinAviso:
+        'Tick that you understand the audio leaves your computer to be able to save.',
       agregarAyudaDictado:
         'OpenAI and Groq transcribe with Whisper: in “Add provider” choose OpenAI, or “Compatible” with the Groq template.',
       sinAudioEtiqueta: 'does not transcribe audio',

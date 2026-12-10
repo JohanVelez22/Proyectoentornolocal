@@ -6571,6 +6571,9 @@ export const plExtra: TextosParciales = {
       sinSintesis: 'Ten komputer nie oferuje syntezy mowy.',
       comoTranscribe: 'Sposób transkrypcji',
       agregarProveedor: 'Dodaj dostawcę',
+      guardarSinProveedor: 'Dodaj dostawcę, aby móc zapisać.',
+      guardarSinModelo: 'Wpisz nazwę modelu, aby móc zapisać.',
+      guardarSinAviso: 'Zaznacz, że rozumiesz, iż dźwięk opuszcza Twój komputer, aby móc zapisać.',
       agregarAyudaDictado:
         'OpenAI i Groq transkrybują za pomocą Whisper: w „Dodaj dostawcę” wybierz OpenAI albo „Zgodny” z szablonem Groq.',
       sinAudioEtiqueta: 'nie transkrybuje dźwięku',

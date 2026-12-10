@@ -6523,6 +6523,10 @@ export const ruExtra: TextosParciales = {
       sinSintesis: 'На этом компьютере нет синтеза речи.',
       comoTranscribe: 'Как распознаётся речь',
       agregarProveedor: 'Добавить провайдера',
+      guardarSinProveedor: 'Добавьте провайдера, чтобы сохранить настройки.',
+      guardarSinModelo: 'Введите название модели, чтобы сохранить настройки.',
+      guardarSinAviso:
+        'Отметьте, что вы понимаете: аудио уходит с вашего компьютера, — иначе сохранить нельзя.',
       agregarAyudaDictado:
         'OpenAI и Groq распознают речь с помощью Whisper: в «Добавить провайдера» выберите OpenAI или «Совместимый» с шаблоном Groq.',
       sinAudioEtiqueta: 'не распознаёт аудио',

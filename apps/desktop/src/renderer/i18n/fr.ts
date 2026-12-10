@@ -12360,6 +12360,10 @@ export const fr: Textos = {
       sinSintesis: 'Cet ordinateur ne propose pas de synthèse vocale.',
       comoTranscribe: 'Mode de transcription',
       agregarProveedor: 'Ajouter un fournisseur',
+      guardarSinProveedor: 'Ajoutez un fournisseur pour pouvoir enregistrer.',
+      guardarSinModelo: 'Saisissez le nom du modèle pour pouvoir enregistrer.',
+      guardarSinAviso:
+        'Cochez que vous comprenez que l’audio quitte votre ordinateur pour pouvoir enregistrer.',
       agregarAyudaDictado:
         'OpenAI et Groq transcrivent avec Whisper : dans « Ajouter un fournisseur », choisissez OpenAI, ou « Compatible » avec le modèle Groq.',
       sinAudioEtiqueta: 'ne transcrit pas l’audio',

@@ -6428,6 +6428,10 @@ export const trExtra: TextosParciales = {
       sinSintesis: 'Bu bilgisayar konuşma sentezi sunmuyor.',
       comoTranscribe: 'Nasıl yazıya dökülür',
       agregarProveedor: 'Sağlayıcı ekle',
+      guardarSinProveedor: 'Kaydedebilmek için bir sağlayıcı ekleyin.',
+      guardarSinModelo: 'Kaydedebilmek için model adını yazın.',
+      guardarSinAviso:
+        'Kaydedebilmek için sesin bilgisayarınızdan çıktığını anladığınızı işaretleyin.',
       agregarAyudaDictado:
         'OpenAI ve Groq, Whisper ile yazıya döker: “Sağlayıcı ekle”de OpenAI’yi ya da Groq şablonuyla “Uyumlu”yu seçin.',
       sinAudioEtiqueta: 'ses yazıya dökmez',

@@ -6706,6 +6706,10 @@ export const deExtra: TextosParciales = {
       sinSintesis: 'Dieser Computer bietet keine Sprachausgabe.',
       comoTranscribe: 'Wie transkribiert wird',
       agregarProveedor: 'Anbieter hinzufügen',
+      guardarSinProveedor: 'Fügen Sie einen Anbieter hinzu, um speichern zu können.',
+      guardarSinModelo: 'Geben Sie den Modellnamen ein, um speichern zu können.',
+      guardarSinAviso:
+        'Bestätigen Sie, dass das Audio Ihren Rechner verlässt, um speichern zu können.',
       agregarAyudaDictado:
         'OpenAI und Groq transkribieren mit Whisper: Wählen Sie unter „Anbieter hinzufügen“ OpenAI oder „Kompatibel“ mit der Groq-Vorlage.',
       sinAudioEtiqueta: 'transkribiert kein Audio',

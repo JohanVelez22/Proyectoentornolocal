@@ -6622,6 +6622,10 @@ export const nlExtra: TextosParciales = {
       sinSintesis: 'Deze computer biedt geen spraaksynthese.',
       comoTranscribe: 'Hoe er wordt getranscribeerd',
       agregarProveedor: 'Aanbieder toevoegen',
+      guardarSinProveedor: 'Voeg een aanbieder toe om te kunnen opslaan.',
+      guardarSinModelo: 'Vul de modelnaam in om te kunnen opslaan.',
+      guardarSinAviso:
+        'Vink aan dat u begrijpt dat de audio uw computer verlaat om te kunnen opslaan.',
       agregarAyudaDictado:
         'OpenAI en Groq transcriberen met Whisper: kies bij „Aanbieder toevoegen” OpenAI, of „Compatibel” met het Groq-sjabloon.',
       sinAudioEtiqueta: 'transcribeert geen audio',

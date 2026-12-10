@@ -6459,6 +6459,10 @@ export const idExtra: TextosParciales = {
       sinSintesis: 'Komputer ini tidak menyediakan sintesis suara.',
       comoTranscribe: 'Cara transkripsi',
       agregarProveedor: 'Tambah penyedia',
+      guardarSinProveedor: 'Tambahkan penyedia agar dapat menyimpan.',
+      guardarSinModelo: 'Tulis nama model agar dapat menyimpan.',
+      guardarSinAviso:
+        'Centang bahwa Anda memahami audio keluar dari komputer Anda agar dapat menyimpan.',
       agregarAyudaDictado:
         'OpenAI dan Groq mentranskripsi dengan Whisper: di “Tambah penyedia” pilih OpenAI, atau “Kompatibel” dengan templat Groq.',
       sinAudioEtiqueta: 'tidak mentranskripsi audio',

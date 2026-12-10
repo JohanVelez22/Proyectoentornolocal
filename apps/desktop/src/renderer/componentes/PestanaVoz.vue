@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Add, MicOutline, VolumeHighOutline } from '@vicons/ionicons5';
+import { Add, CloudDownloadOutline, MicOutline, VolumeHighOutline } from '@vicons/ionicons5';
 import {
   NAlert,
   NButton,
@@ -147,12 +147,27 @@ const cambiado = computed(() => {
       (c.proveedorId !== proveedorId.value || (c.modelo ?? null) !== modeloForm))
   );
 });
+/** El cuadro azul de arriba ya cuenta qué falta (el motor, el modelo o el proveedor). */
+const faltaAlgoALaVista = computed(() => {
+  const e = estado.value;
+  if (!e) return false;
+  if (via.value === 'local') return !e.local.motor || modelosInstalados.value.length === 0;
+  return via.value === 'proveedor' && !hayConAudio.value;
+});
+/** Por qué «Guardar» está apagado: se dice junto al botón en vez de dejarlo mudo. */
+const motivoNoGuardar = computed(() => {
+  if (puedeGuardar.value || ocupado('guardar') || via.value !== 'proveedor') return '';
+  if (proveedor.value === null) return t.guardarSinProveedor;
+  if (modelo.value.trim() === '' && sugerido.value === '') return t.guardarSinModelo;
+  return pideNube.value && !aceptoNube.value ? t.guardarSinAviso : '';
+});
 const textoEstado = computed(() => {
   const e = estado.value;
   if (!e) return '';
-  if (cambiado.value) return t.sinGuardar;
+  if (cambiado.value) return [t.sinGuardar, motivoNoGuardar.value].filter(Boolean).join(' ');
   if (e.disponible) return t.listo.replace('{quien}', e.quien ?? '');
-  return tm.motivos[e.motivo ?? 'desconocido'];
+  // Sin cambios y sin nada que lo explique arriba: el motivo (si el cuadro azul ya lo dice, no se repite).
+  return faltaAlgoALaVista.value ? '' : tm.motivos[e.motivo ?? 'desconocido'];
 });
 
 watch(proveedorId, () => (aceptoNube.value = false));
@@ -416,6 +431,7 @@ function probar(): void {
 
       <div class="pie">
         <p
+          v-if="textoEstado"
           class="estado"
           :class="{ ok: estado?.disponible && !cambiado, pendiente: cambiado }"
           role="status"
@@ -464,18 +480,23 @@ function probar(): void {
             </NButton>
           </div>
         </div>
-        <p class="tenue naturales" data-testid="voz-naturales-ayuda">
-          <span>{{ t.naturalesAyuda }}</span>
-          <NButton
-            text
-            type="success"
-            size="small"
-            data-testid="voz-descargar-naturales"
-            @click="abrirTextoAVoz"
-          >
-            {{ t.descargarNaturales }}
-          </NButton>
-        </p>
+        <div class="naturales" data-testid="voz-naturales-ayuda">
+          <p class="tenue">{{ t.naturalesAyuda }}</p>
+          <div>
+            <NButton
+              type="success"
+              size="small"
+              secondary
+              data-testid="voz-descargar-naturales"
+              @click="abrirTextoAVoz"
+            >
+              <template #icon
+                ><NIcon><CloudDownloadOutline /></NIcon
+              ></template>
+              {{ t.descargarNaturales }}
+            </NButton>
+          </div>
+        </div>
         <p
           v-if="voces.length === 0 && neuronales.length === 0"
           class="tenue"
@@ -496,7 +517,6 @@ function probar(): void {
   display: flex;
   flex-direction: column;
   gap: var(--wc-esp-4);
-  max-width: 880px;
 }
 .cabecera h2 {
   margin: 0 0 var(--wc-esp-1);
@@ -541,8 +561,7 @@ function probar(): void {
 }
 .naturales {
   display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
+  flex-direction: column;
   gap: var(--wc-esp-2);
 }
 .boton-prueba {
@@ -587,6 +606,10 @@ function probar(): void {
   gap: var(--wc-esp-3);
   padding-top: var(--wc-esp-3);
   border-top: 1px solid var(--wc-borde);
+}
+/* «Guardar» queda a la derecha aunque no haya texto de estado a su izquierda. */
+.pie :deep(.n-button) {
+  margin-left: auto;
 }
 .estado {
   margin: 0;

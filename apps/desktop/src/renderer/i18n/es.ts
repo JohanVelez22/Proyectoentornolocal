@@ -12069,6 +12069,9 @@ export const es = {
       sinSintesis: 'Este equipo no ofrece síntesis de voz.',
       comoTranscribe: 'Cómo se transcribe',
       agregarProveedor: 'Agregar proveedor',
+      guardarSinProveedor: 'Agregue un proveedor para poder guardar.',
+      guardarSinModelo: 'Escriba el nombre del modelo para poder guardar.',
+      guardarSinAviso: 'Marque que entiende que el audio sale de su equipo para poder guardar.',
       agregarAyudaDictado:
         'OpenAI y Groq transcriben con Whisper: en «Agregar proveedor» elija OpenAI, o «Compatible» con la plantilla de Groq.',
       sinAudioEtiqueta: 'no transcribe audio',

@@ -12067,6 +12067,9 @@ export const pt: Textos = {
       sinSintesis: 'Este computador não oferece síntese de voz.',
       comoTranscribe: 'Como é transcrito',
       agregarProveedor: 'Adicionar provedor',
+      guardarSinProveedor: 'Adicione um provedor para poder salvar.',
+      guardarSinModelo: 'Digite o nome do modelo para poder salvar.',
+      guardarSinAviso: 'Marque que entende que o áudio sai do seu computador para poder salvar.',
       agregarAyudaDictado:
         'OpenAI e Groq transcrevem com Whisper: em “Adicionar provedor” escolha OpenAI, ou “Compatível” com o modelo do Groq.',
       sinAudioEtiqueta: 'não transcreve áudio',

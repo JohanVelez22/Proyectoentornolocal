@@ -6490,6 +6490,10 @@ export const jaExtra: TextosParciales = {
       sinSintesis: 'このパソコンでは音声合成を使えません。',
       comoTranscribe: '文字起こしの方法',
       agregarProveedor: 'プロバイダーを追加',
+      guardarSinProveedor: '保存するにはプロバイダーを追加してください。',
+      guardarSinModelo: '保存するにはモデル名を入力してください。',
+      guardarSinAviso:
+        '保存するには、音声がこのコンピューターの外へ送られることを理解した旨にチェックしてください。',
       agregarAyudaDictado:
         'OpenAI と Groq は Whisper で文字起こしします。「プロバイダーを追加」で OpenAI を選ぶか、「互換」で Groq のテンプレートを選んでください。',
       sinAudioEtiqueta: '音声の文字起こし不可',

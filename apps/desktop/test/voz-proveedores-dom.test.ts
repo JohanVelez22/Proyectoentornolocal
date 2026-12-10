@@ -64,7 +64,7 @@ afterEach(() => {
   document.body.replaceChildren();
 });
 
-async function montar() {
+async function montar(dictado: EstadoDictado = DICTADO) {
   const lecturaNube = {
     estado: vi.fn(async () => LECTURA),
     guardar: vi.fn(async (c: unknown) => c),
@@ -72,7 +72,7 @@ async function montar() {
     cancelar: vi.fn(async () => undefined),
   };
   const entorno = {
-    dictado: { estado: vi.fn(async () => DICTADO), guardar: vi.fn() },
+    dictado: { estado: vi.fn(async () => dictado), guardar: vi.fn() },
     lecturaNube,
     ia: { proveedores: vi.fn(async () => []) },
     herramientas: { vozEstado: vi.fn(async () => ({ motor: { instalado: false }, voces: [] })) },
@@ -143,5 +143,35 @@ describe('IA › Voz: proveedores como en IA › Nube', () => {
     );
     // Por omisión no hay voz de proveedor: no se ofrece quitarla.
     expect(el.querySelector('[data-testid="voz-lectura-quitar"]')).toBeNull();
+  });
+});
+
+describe('IA › Voz: un solo aviso y el motivo de «Guardar»', () => {
+  const LOCAL_SIN_MOTOR: EstadoDictado = {
+    ...DICTADO,
+    config: { ...DICTADO.config, via: 'local', proveedorId: null },
+    proveedores: [],
+    disponible: false,
+    motivo: 'sinMotor',
+    sale: false,
+    quien: null,
+  };
+
+  it('«falta whisper.cpp» se dice una sola vez: en el cuadro, no también junto a Guardar', async () => {
+    const { el } = await montar(LOCAL_SIN_MOTOR);
+    expect(el.querySelector('[data-testid="voz-falta-local"]')).not.toBeNull();
+    expect(el.querySelector('[data-testid="voz-estado"]')).toBeNull();
+  });
+
+  it('con «Con un proveedor» y ninguno agregado, junto a «Guardar» se dice qué falta', async () => {
+    const { el } = await montar(LOCAL_SIN_MOTOR);
+    el.querySelector<HTMLElement>('[data-testid="voz-via-proveedor"]')!.click();
+    await vi.waitFor(() =>
+      expect(el.querySelector('[data-testid="voz-estado"]')?.textContent).toContain(
+        t.guardarSinProveedor,
+      ),
+    );
+    expect(el.querySelector('[data-testid="voz-estado"]')!.textContent).toContain(t.sinGuardar);
+    expect(el.querySelector<HTMLButtonElement>('[data-testid="voz-guardar"]')!.disabled).toBe(true);
   });
 });

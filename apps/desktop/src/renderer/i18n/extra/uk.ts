@@ -6523,6 +6523,10 @@ export const ukExtra: TextosParciales = {
       sinSintesis: 'На цьому комп’ютері немає синтезу мовлення.',
       comoTranscribe: 'Як розпізнається мовлення',
       agregarProveedor: 'Додати провайдера',
+      guardarSinProveedor: 'Додайте провайдера, щоб зберегти налаштування.',
+      guardarSinModelo: 'Введіть назву моделі, щоб зберегти налаштування.',
+      guardarSinAviso:
+        'Позначте, що ви розумієте: аудіо залишає ваш комп’ютер, — інакше зберегти не можна.',
       agregarAyudaDictado:
         'OpenAI і Groq розпізнають мовлення за допомогою Whisper: у «Додати провайдера» виберіть OpenAI або «Сумісний» із шаблоном Groq.',
       sinAudioEtiqueta: 'не розпізнає аудіо',
