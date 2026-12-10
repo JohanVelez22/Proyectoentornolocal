@@ -31,6 +31,21 @@ export function rutaConFoco(
   return ruta.startsWith('/') ? { path: ruta, query: q } : { name: ruta, query: q };
 }
 
+/**
+ * ¿Hay que volver arriba del todo al llegar a esta ruta? Sí al cambiar de pantalla (o de pestaña con
+ * otra ruta) para que no se abra a media altura; no si la ruta pide un foco (`?foco=`) o un ancla
+ * (`#…`): ahí manda la pantalla, que desplaza al elemento pedido.
+ */
+export function debeVolverArriba(
+  to: { path: string; hash: string; query: Record<string, unknown> },
+  from: { path: string },
+): boolean {
+  if (to.path === from.path) return false;
+  if (to.hash !== '') return false;
+  const foco = to.query['foco'];
+  return !(typeof foco === 'string' ? foco !== '' : Array.isArray(foco) && foco.length > 0);
+}
+
 /** Id pedido y, si no está en pantalla, el del elemento que lo contiene (proceso → proyecto). */
 export function candidatosFoco(id: string): string[] {
   const m = /^proceso:([^:]+):[^:]+$/.exec(id);

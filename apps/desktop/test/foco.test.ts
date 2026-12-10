@@ -7,6 +7,7 @@ import {
   candidatosFoco,
   CLASE_FOCO,
   CLASE_FOCO_ESTATICO,
+  debeVolverArriba,
   DURACION_FOCO_ESTATICO_MS,
   DURACION_FOCO_MS,
   elegirClaseFoco,
@@ -217,5 +218,36 @@ describe('aplicarFoco: el elemento acaba a la vista (revisión de diseño, Ajust
         classList: { add: () => undefined, remove: () => undefined },
       }),
     ).toBe(false);
+  });
+});
+
+describe('debeVolverArriba (scroll al navegar)', () => {
+  const ruta = (path: string, query: Record<string, unknown> = {}, hash = '') => ({
+    path,
+    query,
+    hash,
+  });
+  it('al cambiar de pantalla vuelve arriba', () => {
+    expect(debeVolverArriba(ruta('/ia'), ruta('/servicios'))).toBe(true);
+  });
+  it('en la misma ruta (cambia solo la query) no mueve el scroll', () => {
+    expect(debeVolverArriba(ruta('/ia', { tab: 'voz' }), ruta('/ia'))).toBe(false);
+  });
+  it('con foco o ancla en el destino deja que lo resuelva la pantalla («Ir a…»)', () => {
+    expect(debeVolverArriba(ruta('/ajustes', { foco: 'apariencia' }), ruta('/ia'))).toBe(false);
+    expect(debeVolverArriba(ruta('/ajustes', {}, '#captura'), ruta('/ia'))).toBe(false);
+    expect(debeVolverArriba(ruta('/ajustes', { foco: '' }), ruta('/ia'))).toBe(true);
+  });
+});
+
+describe('Marco › scroll al navegar', () => {
+  it('sube el contenedor principal con scrollTo al salir la vista vieja', () => {
+    const marco = readFileSync(
+      path.join(__dirname, '../src/renderer/componentes/Marco.vue'),
+      'utf8',
+    );
+    expect(marco).toContain('debeVolverArriba(to, from)');
+    expect(marco).toContain('@after-leave="alSalirVista"');
+    expect(marco).toMatch(/contenido\.value\?\.scrollTo\(\{ top: 0, left: 0 \}\)/);
   });
 });
