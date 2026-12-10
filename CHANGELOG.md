@@ -4,6 +4,13 @@ WolfCore Dev sigue [SemVer](https://semver.org/lang/es/): `MAYOR.MENOR.PARCHE`. 
 
 Para preparar una versión nueva: suba el número en los tres `package.json` (raíz, `apps/desktop` y `packages/core`), agregue su sección arriba de esta lista y corra las pruebas (`versionado.test.ts` exige que coincidan).
 
+## [0.2.1] - 2026-12-10
+
+### Correcciones
+
+- Primera versión que llega por la actualización desde la propia app (Ajustes › Actualizaciones).
+- Al publicar una versión, la frase de la clave muestra un asterisco por carácter e ignora lo tecleado antes de la pregunta.
+
 ## [0.2.0] - 2026-12-10
 
 ### Novedades
