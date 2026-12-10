@@ -71,6 +71,7 @@ const emit = defineEmits<{
 }>();
 
 const t = textos.editorPdf;
+const tr = textos.r11.pdf;
 
 const envoltorio = ref<HTMLElement | null>(null);
 const canvas = ref<HTMLCanvasElement | null>(null);
@@ -190,7 +191,16 @@ const seleccionada = computed(
 );
 
 type Arrastre =
-  | { tipo: 'mover'; id: string; inicio: Punto; x: number; y: number }
+  | {
+      tipo: 'mover';
+      id: string;
+      inicio: Punto;
+      x: number;
+      y: number;
+      /** Ya estaba elegida antes de este clic: un clic sin arrastrar la abre para editar. */
+      yaElegida: boolean;
+      movido: boolean;
+    }
   | { tipo: 'redim'; id: string; manija: Manija; inicio: Punto; origen: Anotacion }
   | { tipo: 'dibujar'; herramienta: Herramienta; inicio: Punto; actual: Punto }
   | { tipo: 'trazo'; puntos: Punto[] };
@@ -203,6 +213,12 @@ const HERRAMIENTAS_ARRASTRE: readonly Herramienta[] = [
   'linea',
   'flecha',
 ];
+
+/** Solo el texto y la nota tienen un cuadro donde escribir (el sello es un texto fijo). */
+const esEditable = (a: Anotacion | null | undefined): boolean =>
+  a?.tipo === 'texto' || a?.tipo === 'nota';
+/** Distancia (en el plano base) por debajo de la cual soltar cuenta como clic, no como arrastre. */
+const UMBRAL_ARRASTRE = 3;
 
 function esControl(el: EventTarget | null): boolean {
   return (
@@ -276,12 +292,11 @@ function alMoverPlano(ev: PointerEvent): void {
   if (!a) return;
   const p = puntoBase(ev);
   if (a.tipo === 'mover') {
-    emit(
-      'actualizar',
-      a.id,
-      { x: a.x + (p.x - a.inicio.x), y: a.y + (p.y - a.inicio.y) },
-      `mover:${a.id}`,
-    );
+    const dx = p.x - a.inicio.x;
+    const dy = p.y - a.inicio.y;
+    if (!a.movido && Math.hypot(dx, dy) < UMBRAL_ARRASTRE) return;
+    a.movido = true;
+    emit('actualizar', a.id, { x: a.x + dx, y: a.y + dy }, `mover:${a.id}`);
   } else if (a.tipo === 'redim') {
     const o = a.origen;
     const r = redimensionar(
@@ -312,6 +327,12 @@ function alSoltarPlano(): void {
   const a = arrastre.value;
   arrastre.value = null;
   if (!a) return;
+  if (a.tipo === 'mover' && !a.movido && a.yaElegida) {
+    // Un clic (sin arrastrar) sobre un texto o una nota ya elegidos: a escribir. Se hace al
+    // soltar, después del mousedown, para que su acción de foco no cierre el cuadro.
+    const anot = delPagina.value.find((x) => x.id === a.id);
+    if (esEditable(anot)) emit('editar', a.id);
+  }
   if (a.tipo === 'dibujar') {
     const caja = cajaEntre(a.inicio, a.actual);
     const clic = caja.ancho < 4 && caja.alto < 4;
@@ -360,9 +381,19 @@ function alPulsarAnotacion(ev: PointerEvent, a: Anotacion): void {
   (envoltorio.value?.querySelector('.plano') as HTMLElement | null)?.setPointerCapture(
     ev.pointerId,
   );
+  const yaElegida = props.seleccionId === a.id;
+  ultimaPulsada = a.id;
   emit('seleccionar', a.id);
   if (props.editandoId === a.id) return;
-  arrastre.value = { tipo: 'mover', id: a.id, inicio: puntoBase(ev), x: a.x, y: a.y };
+  arrastre.value = {
+    tipo: 'mover',
+    id: a.id,
+    inicio: puntoBase(ev),
+    x: a.x,
+    y: a.y,
+    yaElegida,
+    movido: false,
+  };
 }
 
 function alPulsarManija(ev: PointerEvent, m: Manija): void {
@@ -375,9 +406,27 @@ function alPulsarManija(ev: PointerEvent, m: Manija): void {
   arrastre.value = { tipo: 'redim', id: a.id, manija: m, inicio: puntoBase(ev), origen: { ...a } };
 }
 
-function alDobleClic(a: Anotacion): void {
-  if (props.herramienta !== 'seleccionar') return;
-  if (a.tipo === 'texto' || a.tipo === 'nota' || a.tipo === 'sello') emit('editar', a.id);
+/**
+ * Doble clic: como la página captura el puntero al pulsar una anotación, Chromium manda el
+ * `dblclick` al plano (el que capturó), no a la anotación; por eso se escucha en el plano y se usa
+ * la última anotación pulsada. En la anotación también se escucha (sin captura llega allí).
+ */
+let ultimaPulsada: string | null = null;
+function alDobleClic(a: Anotacion | null | undefined): void {
+  if (props.herramienta !== 'seleccionar' || !a || !esEditable(a)) return;
+  emit('seleccionar', a.id);
+  emit('editar', a.id);
+}
+function alDobleClicPlano(): void {
+  const id = ultimaPulsada;
+  if (id) alDobleClic(delPagina.value.find((x) => x.id === id));
+}
+
+/** Sale de la edición con Esc y devuelve el foco al visor: así Enter o Supr siguen funcionando. */
+function salirConEsc(): void {
+  emit('editar', null);
+  const visor = envoltorio.value?.closest<HTMLElement>('[tabindex]');
+  void nextTick(() => visor?.focus());
 }
 
 const refEdicion = ref<HTMLTextAreaElement | null>(null);
@@ -469,6 +518,7 @@ const cursor = computed(() => {
       @pointermove="alMoverPlano"
       @pointerup="alSoltarPlano"
       @pointercancel="alSoltarPlano"
+      @dblclick="alDobleClicPlano"
     >
       <canvas
         ref="canvas"
@@ -586,8 +636,9 @@ const cursor = computed(() => {
         v-for="a in delPagina"
         :key="a.id"
         class="anot"
-        :class="[`anot-${a.tipo}`, { elegida: a.id === seleccionId }]"
+        :class="[`anot-${a.tipo}`, { elegida: a.id === seleccionId, editable: esEditable(a) }]"
         :data-anotacion="a.id"
+        :title="esEditable(a) && editandoId !== a.id ? tr.pistaEditar : undefined"
         :style="{ left: `${a.x}px`, top: `${a.y}px`, width: `${a.ancho}px`, height: `${a.alto}px` }"
         @pointerdown="alPulsarAnotacion($event, a)"
         @dblclick.stop="alDobleClic(a)"
@@ -607,7 +658,7 @@ const cursor = computed(() => {
             }"
             @input="alEscribir(a, $event)"
             @blur="emit('editar', null)"
-            @keydown.esc.stop="emit('editar', null)"
+            @keydown.esc.stop="salirConEsc"
           ></textarea>
           <div
             v-else
@@ -631,7 +682,7 @@ const cursor = computed(() => {
             :aria-label="t.editarNota"
             @input="alEscribir(a, $event)"
             @blur="emit('editar', null)"
-            @keydown.esc.stop="emit('editar', null)"
+            @keydown.esc.stop="salirConEsc"
           ></textarea>
           <div v-else class="nota" :style="{ background: a.color }">
             {{ a.texto || t.notaVacia }}
@@ -848,6 +899,10 @@ const cursor = computed(() => {
   position: absolute;
   box-sizing: border-box;
   cursor: move;
+}
+/* Texto y nota: cursor de texto (doble clic, Enter o un clic si ya están elegidos para escribir). */
+.anot.editable {
+  cursor: text;
 }
 .anot.elegida {
   outline: calc(1px * var(--inv-zoom)) dashed var(--acento);
