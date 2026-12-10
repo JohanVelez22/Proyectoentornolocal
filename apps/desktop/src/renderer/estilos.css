@@ -296,6 +296,15 @@ p.wc-descripcion-vista:not(.wc-cabecera-vista *) {
   flex: 0 0 auto;
   max-width: 100%;
 }
+/*
+ * Ayuda o error bajo un campo de formulario (NFormItem `feedback`): una separación única con el
+ * campo, en todos los diálogos. Naive la deja a 4 px y el texto parece pegado al cuadro.
+ */
+.n-form-item .n-form-item-feedback-wrapper .n-form-item-feedback {
+  padding-top: var(--wc-esp-2);
+  font-size: var(--wc-texto-sm);
+  line-height: var(--wc-interlineado);
+}
 /* Texto de ayuda bajo un campo o una opción. */
 .wc-ayuda {
   display: block;

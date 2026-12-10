@@ -15,6 +15,13 @@ const bloque = (fuente: string, selector: string): string => {
   return fuente.slice(i, fuente.indexOf('}', i));
 };
 
+describe('formularios › ayuda bajo el campo', () => {
+  it('el feedback de NFormItem lleva una separación con tokens (no queda pegado al campo)', () => {
+    const b = bloque(css, '.n-form-item .n-form-item-feedback-wrapper .n-form-item-feedback');
+    expect(b).toContain('padding-top: var(--wc-esp-2)');
+  });
+});
+
 describe('estilo de artículo › tablas', () => {
   it('el artículo no usa overflow-wrap: anywhere', () => {
     expect(bloque(css, '.wc-articulo')).toContain('overflow-wrap: break-word');
