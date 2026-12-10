@@ -7,7 +7,7 @@ const R = resolve(__dirname, '../src/renderer');
 const leer = (r: string): string => readFileSync(resolve(R, r), 'utf8');
 
 describe('Q1: convención de color de los botones', () => {
-  it('exportar, descargar e instalar son verdes (success)', () => {
+  it('exportar, descargar e instalar son verdes sin relleno o la acción principal (P2)', () => {
     for (const [archivo, texto] of [
       ['componentes/HistorialUsoIa.vue', 't.exportar'],
       ['componentes/herramientas/Qr.vue', 't.descargar'],
@@ -18,7 +18,7 @@ describe('Q1: convención de color de los botones', () => {
       const i = s.indexOf(`{{ ${texto} }}`);
       expect(i, `${archivo} usa ${texto}`).toBeGreaterThan(0);
       const apertura = s.slice(s.lastIndexOf('<NButton', i), i);
-      expect(apertura, archivo).toContain('type="success"');
+      expect(apertura, archivo).toMatch(/type="(success"[\s\S]*\bghost\b|primary")/);
     }
   });
 });
