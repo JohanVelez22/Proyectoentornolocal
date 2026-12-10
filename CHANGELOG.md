@@ -4,6 +4,15 @@ WolfCore Dev sigue [SemVer](https://semver.org/lang/es/): `MAYOR.MENOR.PARCHE`. 
 
 Para preparar una versión nueva: suba el número en los tres `package.json` (raíz, `apps/desktop` y `packages/core`), agregue su sección arriba de esta lista y corra las pruebas (`versionado.test.ts` exige que coincidan).
 
+## [0.2.2] - 2026-12-10
+
+### Correcciones
+
+- La actualización desde la app se instala sin el asistente: la app se cierra, Windows puede pedir permiso y se vuelve a abrir sola.
+- Limpiar disco ya no se queda pensando: revisa los navegadores una sola vez, muestra el avance por categoría, tiene topes de tiempo y cuenta los archivos que no pudo leer.
+- Los botones que detienen servicios, procesos y contenedores se ven en rojo.
+- La barra de tareas ya no puede mostrar el átomo de Electron en lugar del lobo.
+
 ## [0.2.1] - 2026-12-10
 
 ### Correcciones
