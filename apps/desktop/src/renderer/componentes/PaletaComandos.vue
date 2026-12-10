@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { atajoEnCampo } from '../utilidades/historial';
 import {
   Albums,
   ArrowForward,
@@ -397,9 +398,15 @@ function teclaEnBuscador(e: KeyboardEvent): void {
   }
 }
 
-/** Ctrl+K (o Cmd+K) en cualquier parte de la ventana abre o cierra la paleta. */
+/**
+ * Ctrl+K (o Cmd+K) abre o cierra la paleta. Con el foco en un campo de texto o en el editor de
+ * código no la abre (QA 0.2.2, H-22): ahí la tecla es del campo (CodeMirror la usa). Con la paleta
+ * abierta, la misma tecla en su propio buscador la cierra.
+ */
 function atajo(e: KeyboardEvent): void {
   if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === 'k') {
+    const destino = e.target as Element | null;
+    if (!visible.value && destino && atajoEnCampo(destino as HTMLElement)) return;
     e.preventDefault();
     visible.value = !visible.value;
   }
