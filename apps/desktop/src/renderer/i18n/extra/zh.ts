@@ -10,6 +10,7 @@ import { q10Zh } from '../q10/zh';
 import { q8Zh } from '../q8/zh';
 import { q11Zh } from '../q11/zh';
 import { qa022Zh } from '../qa022/zh';
+import { r11Zh } from '../r11/zh';
 import { q5bZh } from '../q5b/zh';
 import { telegramPantallaZh } from '../telegramPantalla/zh';
 
@@ -2644,6 +2645,10 @@ export const zhExtra: TextosParciales = {
       wsl: {
         nombre: 'WSL',
         descripcion: 'Linux 发行版及其内部终端。',
+      },
+      windowsSandbox: {
+        nombre: 'Windows Sandbox',
+        descripcion: '在关闭后即被清除的一次性 Windows 中试用程序或文件。',
       },
       edicionWindows: {
         nombre: '家庭版升级专业版',
@@ -6348,6 +6353,7 @@ export const zhExtra: TextosParciales = {
   q8: q8Zh,
   q11: q11Zh,
   qa022: qa022Zh,
+  r11: r11Zh,
   telegramPantalla: telegramPantallaZh,
   github: githubZh.ui,
   primerosPasos: {

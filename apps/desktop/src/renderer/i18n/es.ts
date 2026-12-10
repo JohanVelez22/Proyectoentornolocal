@@ -8,6 +8,7 @@ import { q10Es } from './q10/es';
 import { q8Es } from './q8/es';
 import { q11Es } from './q11/es';
 import { qa022Es } from './qa022/es';
+import { r11Es } from './r11/es';
 import { q5bEs } from './q5b/es';
 import { telegramPantallaEs } from './telegramPantalla/es';
 import { githubEs } from './github/es';
@@ -848,6 +849,14 @@ export const es = {
         'La carpeta del proyecto es demasiado grande para revisar sus enlaces (más de {entradas} entradas o {segundos} s). No se abrió nada.',
       'sandbox.carpeta_protegida':
         'Esa carpeta es su perfil de usuario, una de sus carpetas principales o del sistema: no se abre en Windows Sandbox.',
+      'sandbox.carpeta_no_existe': 'Esa carpeta ya no existe. Elíjala de nuevo.',
+      'sandbox.sin_confirmar':
+        'Confirme la acción en la ventana de WolfCore Dev antes de continuar.',
+      'sandbox.ocupado': 'Ya se está activando Windows Sandbox. Espere a que termine.',
+      'sandbox.no_activable':
+        'Windows Sandbox no se puede activar desde aquí en este momento. Vuelva a comprobar el estado.',
+      'sandbox.reinicio_fallo':
+        'No se pudo programar ni cancelar el reinicio. Hágalo desde el menú Inicio de Windows.',
       'sandbox.confirmacion_requerida':
         'Abrir en Windows Sandbox exige confirmarlo en la ventana de WolfCore Dev. No se abrió nada.',
       'proyectos.no_confiado': 'Marque "Confío en este repositorio" para ejecutar la receta.',
@@ -6005,6 +6014,10 @@ export const es = {
       wsl: {
         nombre: 'WSL',
         descripcion: 'Distribuciones de Linux y una terminal dentro de ellas.',
+      },
+      windowsSandbox: {
+        nombre: 'Windows Sandbox',
+        descripcion: 'Probar algo en un Windows desechable que se borra al cerrarlo.',
       },
       edicionWindows: {
         nombre: 'Home a Pro',
@@ -12460,6 +12473,7 @@ export const es = {
   q8: q8Es,
   q11: q11Es,
   qa022: qa022Es,
+  r11: r11Es,
   telegramPantalla: telegramPantallaEs,
   github: githubEs.ui,
 };

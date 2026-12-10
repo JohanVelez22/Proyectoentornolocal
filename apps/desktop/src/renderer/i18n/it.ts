@@ -342,6 +342,14 @@ export const it: TextosParciales = {
         'La cartella del progetto è troppo grande per controllarne i collegamenti (più di {entradas} voci o {segundos} s). Non è stato aperto nulla.',
       'sandbox.carpeta_protegida':
         'Quella cartella è il Suo profilo utente, una delle sue cartelle principali o una cartella di sistema: non viene aperta in Windows Sandbox.',
+      'sandbox.carpeta_no_existe': 'Quella cartella non esiste più. La scelga di nuovo.',
+      'sandbox.sin_confirmar':
+        'Confermi l’azione nella finestra di WolfCore Dev prima di continuare.',
+      'sandbox.ocupado': 'Windows Sandbox è già in fase di attivazione. Attenda che finisca.',
+      'sandbox.no_activable':
+        'Al momento Windows Sandbox non può essere attivato da qui. Ricontrolli lo stato.',
+      'sandbox.reinicio_fallo':
+        'Impossibile programmare o annullare il riavvio. Lo esegua dal menu Start di Windows.',
       'sandbox.confirmacion_requerida':
         "L'apertura in Windows Sandbox va confermata nella finestra di WolfCore Dev. Non è stato aperto nulla.",
       'proyectos.no_confiado': 'Selezioni "Mi fido di questo repository" per eseguire la ricetta.',

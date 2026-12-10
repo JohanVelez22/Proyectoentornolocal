@@ -10,6 +10,7 @@ import { q10Nl } from '../q10/nl';
 import { q8Nl } from '../q8/nl';
 import { q11Nl } from '../q11/nl';
 import { qa022Nl } from '../qa022/nl';
+import { r11Nl } from '../r11/nl';
 import { q5bNl } from '../q5b/nl';
 import { telegramPantallaNl } from '../telegramPantalla/nl';
 
@@ -3010,6 +3011,10 @@ export const nlExtra: TextosParciales = {
       wsl: {
         nombre: 'WSL',
         descripcion: 'Linux-distributies en een terminal erin.',
+      },
+      windowsSandbox: {
+        nombre: 'Windows Sandbox',
+        descripcion: 'Iets uitproberen in een wegwerp-Windows dat bij het sluiten wordt gewist.',
       },
       edicionWindows: {
         nombre: 'Home naar Pro',
@@ -7077,6 +7082,7 @@ export const nlExtra: TextosParciales = {
   q8: q8Nl,
   q11: q11Nl,
   qa022: qa022Nl,
+  r11: r11Nl,
   telegramPantalla: telegramPantallaNl,
   github: githubNl.ui,
   primerosPasos: {

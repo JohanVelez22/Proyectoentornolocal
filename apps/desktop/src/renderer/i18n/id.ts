@@ -333,6 +333,14 @@ export const id: TextosParciales = {
         'Folder proyek terlalu besar untuk memeriksa tautannya (lebih dari {entradas} entri atau {segundos} dtk). Tidak ada yang dibuka.',
       'sandbox.carpeta_protegida':
         'Folder itu adalah profil pengguna Anda, salah satu folder utamanya, atau folder sistem: tidak dibuka di Windows Sandbox.',
+      'sandbox.carpeta_no_existe': 'Folder itu sudah tidak ada. Silakan pilih lagi.',
+      'sandbox.sin_confirmar':
+        'Konfirmasikan tindakan di jendela WolfCore Dev sebelum melanjutkan.',
+      'sandbox.ocupado': 'Windows Sandbox sedang diaktifkan. Tunggu hingga selesai.',
+      'sandbox.no_activable':
+        'Windows Sandbox tidak dapat diaktifkan dari sini saat ini. Periksa kembali statusnya.',
+      'sandbox.reinicio_fallo':
+        'Mulai ulang tidak dapat dijadwalkan atau dibatalkan. Lakukan dari menu Start Windows.',
       'sandbox.confirmacion_requerida':
         'Membuka di Windows Sandbox harus dikonfirmasi di jendela WolfCore Dev. Tidak ada yang dibuka.',
       'proyectos.no_confiado': 'Centang "Saya memercayai repositori ini" untuk menjalankan resep.',

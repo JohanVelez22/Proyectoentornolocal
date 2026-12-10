@@ -342,6 +342,13 @@ export const ru: TextosParciales = {
         'Папка проекта слишком велика для проверки ссылок (более {entradas} элементов или {segundos} с). Ничего не открыто.',
       'sandbox.carpeta_protegida':
         'Эта папка — ваш профиль пользователя, одна из его основных папок или системная папка: она не открывается в песочнице Windows.',
+      'sandbox.carpeta_no_existe': 'Эта папка больше не существует. Выберите её снова.',
+      'sandbox.sin_confirmar': 'Подтвердите действие в окне WolfCore Dev, прежде чем продолжить.',
+      'sandbox.ocupado': 'Windows Sandbox уже включается. Дождитесь завершения.',
+      'sandbox.no_activable':
+        'Сейчас Windows Sandbox нельзя включить отсюда. Проверьте состояние ещё раз.',
+      'sandbox.reinicio_fallo':
+        'Не удалось запланировать или отменить перезагрузку. Сделайте это через меню «Пуск» Windows.',
       'sandbox.confirmacion_requerida':
         'Открытие в песочнице Windows нужно подтвердить в окне WolfCore Dev. Ничего не открыто.',
       'proyectos.no_confiado': 'Отметьте «Я доверяю этому репозиторию», чтобы выполнить рецепт.',

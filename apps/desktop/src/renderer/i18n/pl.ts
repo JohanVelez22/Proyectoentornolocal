@@ -351,6 +351,13 @@ export const pl: TextosParciales = {
         'Folder projektu jest zbyt duży, aby sprawdzić jego łącza (ponad {entradas} wpisów lub {segundos} s). Nic nie zostało otwarte.',
       'sandbox.carpeta_protegida':
         'Ten folder to profil użytkownika, jeden z jego głównych folderów lub folder systemowy: nie jest otwierany w piaskownicy systemu Windows.',
+      'sandbox.carpeta_no_existe': 'Ten folder już nie istnieje. Wybierz go ponownie.',
+      'sandbox.sin_confirmar': 'Przed kontynuacją potwierdź działanie w oknie WolfCore Dev.',
+      'sandbox.ocupado': 'Windows Sandbox jest już włączany. Poczekaj na zakończenie.',
+      'sandbox.no_activable':
+        'Nie można teraz włączyć Windows Sandbox z tego miejsca. Sprawdź ponownie stan.',
+      'sandbox.reinicio_fallo':
+        'Nie udało się zaplanować ani anulować ponownego uruchomienia. Zrób to z menu Start systemu Windows.',
       'sandbox.confirmacion_requerida':
         'Otwarcie w piaskownicy systemu Windows trzeba potwierdzić w oknie WolfCore Dev. Nic nie zostało otwarte.',
       'proyectos.no_confiado':

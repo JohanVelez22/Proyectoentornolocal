@@ -10,6 +10,7 @@ import { q10Ko } from '../q10/ko';
 import { q8Ko } from '../q8/ko';
 import { q11Ko } from '../q11/ko';
 import { qa022Ko } from '../qa022/ko';
+import { r11Ko } from '../r11/ko';
 import { q5bKo } from '../q5b/ko';
 import { telegramPantallaKo } from '../telegramPantalla/ko';
 
@@ -2861,6 +2862,10 @@ export const koExtra: TextosParciales = {
       wsl: {
         nombre: 'WSL',
         descripcion: 'Linux 배포판과 그 안의 터미널.',
+      },
+      windowsSandbox: {
+        nombre: 'Windows Sandbox',
+        descripcion: '닫으면 지워지는 일회용 Windows에서 무언가를 시험합니다.',
       },
       edicionWindows: {
         nombre: 'Home에서 Pro로',
@@ -6763,6 +6768,7 @@ export const koExtra: TextosParciales = {
   q8: q8Ko,
   q11: q11Ko,
   qa022: qa022Ko,
+  r11: r11Ko,
   telegramPantalla: telegramPantallaKo,
   github: githubKo.ui,
   primerosPasos: {

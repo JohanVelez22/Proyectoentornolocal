@@ -320,6 +320,13 @@ export const hi: TextosParciales = {
         'प्रोजेक्ट फ़ोल्डर उसके लिंक जाँचने के लिए बहुत बड़ा है ({entradas} से अधिक प्रविष्टियाँ या {segundos} s)। कुछ भी नहीं खोला गया।',
       'sandbox.carpeta_protegida':
         'यह फ़ोल्डर आपकी उपयोगकर्ता प्रोफ़ाइल, उसका कोई मुख्य फ़ोल्डर या सिस्टम फ़ोल्डर है: इसे Windows Sandbox में नहीं खोला जाता।',
+      'sandbox.carpeta_no_existe': 'वह फ़ोल्डर अब मौजूद नहीं है। कृपया उसे फिर से चुनें।',
+      'sandbox.sin_confirmar': 'आगे बढ़ने से पहले WolfCore Dev की विंडो में कार्रवाई की पुष्टि करें।',
+      'sandbox.ocupado': 'Windows Sandbox पहले से चालू किया जा रहा है। कृपया उसके पूरा होने की प्रतीक्षा करें।',
+      'sandbox.no_activable':
+        'Windows Sandbox को अभी यहाँ से चालू नहीं किया जा सकता। उसकी स्थिति फिर से जाँचें।',
+      'sandbox.reinicio_fallo':
+        'पुनः प्रारंभ को न तो शेड्यूल किया जा सका और न ही रद्द। इसे Windows के Start मेनू से करें।',
       'sandbox.confirmacion_requerida':
         'Windows Sandbox में खोलने की पुष्टि WolfCore Dev की विंडो में करनी होगी। कुछ भी नहीं खोला गया।',
       'proyectos.no_confiado': 'रेसिपी चलाने के लिए "मैं इस रिपॉज़िटरी पर भरोसा करता हूँ" पर निशान लगाएँ।',

@@ -341,6 +341,14 @@ export const nl: TextosParciales = {
         'De projectmap is te groot om de links te controleren (meer dan {entradas} items of {segundos} s). Er is niets geopend.',
       'sandbox.carpeta_protegida':
         'Die map is uw gebruikersprofiel, een van de hoofdmappen ervan of een systeemmap: ze wordt niet in Windows Sandbox geopend.',
+      'sandbox.carpeta_no_existe': 'Die map bestaat niet meer. Kies hem opnieuw.',
+      'sandbox.sin_confirmar':
+        'Bevestig de actie in het venster van WolfCore Dev voordat u verdergaat.',
+      'sandbox.ocupado': 'Windows Sandbox wordt al ingeschakeld. Wacht tot dit klaar is.',
+      'sandbox.no_activable':
+        'Windows Sandbox kan nu niet vanaf hier worden ingeschakeld. Controleer de status opnieuw.',
+      'sandbox.reinicio_fallo':
+        'De herstart kon niet worden gepland of geannuleerd. Doe dit via het Startmenu van Windows.',
       'sandbox.confirmacion_requerida':
         'Openen in Windows Sandbox moet in het venster van WolfCore Dev worden bevestigd. Er is niets geopend.',
       'proyectos.no_confiado':

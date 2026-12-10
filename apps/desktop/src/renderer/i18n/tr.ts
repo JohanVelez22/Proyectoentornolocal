@@ -332,6 +332,13 @@ export const tr: TextosParciales = {
         "Proje klasörü bağlantılarını denetlemek için çok büyük ({entradas} öğeden veya {segundos} sn'den fazla). Hiçbir şey açılmadı.",
       'sandbox.carpeta_protegida':
         "Bu klasör kullanıcı profiliniz, ana klasörlerinden biri veya bir sistem klasörü: Windows Korumalı Alan'da açılmaz.",
+      'sandbox.carpeta_no_existe': 'Bu klasör artık yok. Lütfen yeniden seçin.',
+      'sandbox.sin_confirmar': 'Devam etmeden önce işlemi WolfCore Dev penceresinde onaylayın.',
+      'sandbox.ocupado': 'Windows Sandbox zaten etkinleştiriliyor. Lütfen bitmesini bekleyin.',
+      'sandbox.no_activable':
+        'Windows Sandbox şu anda buradan etkinleştirilemiyor. Durumu yeniden denetleyin.',
+      'sandbox.reinicio_fallo':
+        'Yeniden başlatma zamanlanamadı veya iptal edilemedi. Bunu Windows Başlat menüsünden yapın.',
       'sandbox.confirmacion_requerida':
         "Windows Korumalı Alan'da açmak için WolfCore Dev penceresinde onay gerekir. Hiçbir şey açılmadı.",
       'proyectos.no_confiado':
