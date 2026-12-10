@@ -165,6 +165,20 @@ export function apartarLobo(izquierda: number, tamano: number, anchoVentana: num
  * debajo de Lobo? Sube hasta el área de contenido: un hueco de la rejilla o el relleno de la página
  * (sin fondo, borde ni texto propio) no cuenta.
  */
+/**
+ * ¿Hay TEXTO legible (o una imagen) en ese punto? Como `esContenido` pero sin contar fondos ni
+ * bordes: sirve para saber si Lobo, aun translúcido, impide leer algo (QA 0.2.2, G-02).
+ */
+export function esTexto(el: Element | null, raiz: Element): boolean {
+  for (let e = el; e && e !== raiz; e = e.parentElement) {
+    if (/^(IMG|CANVAS|VIDEO)$/.test(e.tagName)) return true;
+    if ([...e.childNodes].some((n) => n.nodeType === 3 && (n.textContent ?? '').trim() !== '')) {
+      return true;
+    }
+  }
+  return false;
+}
+
 export function esContenido(el: Element | null, raiz: Element): boolean {
   for (let e = el; e && e !== raiz; e = e.parentElement) {
     if (/^(IMG|SVG|CANVAS|VIDEO|BUTTON|INPUT|SELECT|TEXTAREA|A|svg)$/.test(e.tagName)) return true;
