@@ -130,98 +130,11 @@ function curva(v, S) {
   return t * t * (3 - 2 * t);
 }
 
-/**
- * Silueta sólida y simétrica de la cabeza: cierre morfológico (rellena los huecos entre trazos),
- * relleno del interior por inundación desde fuera y unión con su espejo (el lobo es medio rostro,
- * medio circuito: el contorno exterior sí es simétrico).
- */
-function siluetaSolida({ a, N }) {
-  const bin = a.map((v) => (v > 0.3 ? 1 : 0));
-  const r = 4;
-  const cerrada = dilatar(
-    dilatar(bin, N, r).map((v) => 1 - v),
-    N,
-    r,
-  ).map((v) => (v > 0.5 ? 0 : 1));
-  // Fuera = lo alcanzable desde la esquina sin cruzar la cabeza; la silueta es todo lo demás.
-  const fuera = new Uint8Array(N * N);
-  const pila = [0];
-  fuera[0] = 1;
-  while (pila.length) {
-    const p = pila.pop();
-    const x = p % N;
-    const y = (p - x) / N;
-    for (const [dx, dy] of [
-      [1, 0],
-      [-1, 0],
-      [0, 1],
-      [0, -1],
-    ]) {
-      const xx = x + dx;
-      const yy = y + dy;
-      if (xx < 0 || yy < 0 || xx >= N || yy >= N) continue;
-      const q = yy * N + xx;
-      if (!fuera[q] && !cerrada[q]) {
-        fuera[q] = 1;
-        pila.push(q);
-      }
-    }
-  }
-  const s = new Float32Array(N * N);
-  for (let y = 0; y < N; y++)
-    for (let x = 0; x < N; x++) {
-      // Mitad izquierda (el rostro de lobo, con la oreja real) reflejada a la derecha.
-      const origen = x < N / 2 ? y * N + x : y * N + (N - 1 - x);
-      s[y * N + x] = fuera[origen] ? 0 : 1;
-    }
-  return s;
-}
-
-/**
- * Glifo simplificado para 16–24 px (como en los juegos de iconos profesionales): contorno exterior
- * de la cabeza con trazo limpio de `grosor` px, línea central que separa rostro y circuito y dos
- * ojos. Sin motas semitransparentes en el interior; solo el borde del contorno lleva antialias.
- */
-function glifo(S, base, grosor) {
-  const { N } = base;
-  base.solida ??= siluetaSolida(base);
-  const k = N / S;
-  const interior = dilatar(
-    base.solida.map((v) => 1 - v),
-    N,
-    grosor * k,
-  ).map((v) => (v > 0.5 ? 0 : 1));
-  const anillo = base.solida.map((v, i) => (v > 0.5 && !interior[i] ? 1 : 0));
-  const alfa = reducir(anillo, N, S);
-  // Pasar a bordes nítidos: el alfa del contorno se endurece y se limita a 1.
-  for (let i = 0; i < alfa.length; i++) alfa[i] = Math.min(1, alfa[i] * 1.6);
-  // Detalles alineados al píxel, en coordenadas de salida (la cabeza ocupa ~94 % del lienzo).
-  const cx = S / 2;
-  const col = Math.floor(cx - (S % 2 === 0 ? 0.5 : 0)); // columna central (en par, la izquierda del par)
-  const ancho = S % 2 === 0 ? 2 : 1;
-  const y0 = Math.round(S * 0.5);
-  const y1 = Math.round(S * 0.76);
-  for (let y = y0; y <= y1; y++)
-    for (let c = 0; c < ancho; c++) alfa[y * S + col + c] = Math.max(alfa[y * S + col + c], 0.9);
-  const ojoY = Math.round(S * 0.4);
-  const ojoDx = Math.max(2, Math.round(S * 0.2));
-  alfa[ojoY * S + (col - ojoDx + 1)] = 1;
-  alfa[ojoY * S + (S - 1 - (col - ojoDx + 1))] = 1;
-  return alfa;
-}
-
 /** Imagen del estado a `S` px: color plano del estado, alfa = trazos reducidos (sin silueta). */
 export function pintar(estado, S, base = alfaBase()) {
   const { a, N } = base;
   const k = N / S;
-  if (S <= 24) {
-    const alfa = glifo(S, base, S === 24 ? 1.5 : 1);
-    const png = new PNG({ width: S, height: S });
-    for (let i = 0; i < S * S; i++) {
-      png.data.set([...ESTADOS[estado], Math.round(Math.min(1, alfa[i]) * 255)], i * 4);
-    }
-    return { png, buffer: PNG.sync.write(png) };
-  }
+  // Todos los tamaños salen del MISMO lobo de la app (sin glifo simplificado): solo cambia el color.
   const r = Math.max(0, (GROSOR[S] * k - GROSOR_ORIGEN) / 2);
   const alfa = reducir(dilatar(a, N, r), N, S);
   const png = new PNG({ width: S, height: S });
