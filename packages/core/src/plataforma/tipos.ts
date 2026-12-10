@@ -480,10 +480,15 @@ export interface CapacidadesPlataforma {
    */
   edicionWindows(): Promise<EdicionWindows | null>;
   /**
-   * Windows Sandbox (G5c): ¿existe `System32\WindowsSandbox.exe`? Si no, por qué (edición Home o
-   * característica sin activar). Solo consulta; nunca la activa.
+   * Windows Sandbox (G5c): ¿existe `System32\WindowsSandbox.exe`? Si no, por qué (edición Home,
+   * característica sin activar, reinicio pendiente o virtualización apagada). Solo consulta.
    */
   windowsSandbox(): Promise<DisponibilidadSandbox>;
+  /**
+   * Activa la característica de Windows Sandbox (`dism.exe /Enable-Feature`, UN UAC, sin
+   * reiniciar). SOLO la llama quien ya recibió la confirmación firme de la persona.
+   */
+  activarWindowsSandbox(): Promise<ResultadoPasosElevados>;
   /**
    * Abre un `.wsb` con `WindowsSandbox.exe` por ruta absoluta (bajo la carpeta de Windows), en una
    * ventana propia. Lanza `sandbox.no_disponible` si no existe.

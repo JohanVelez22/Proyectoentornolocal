@@ -107,6 +107,9 @@ import { leerEdicionWindows, type EdicionWindows } from './edicionWin';
 import {
   carpetasVetadasWindows,
   disponibilidadSandbox,
+  interpretarRequisitosSandbox,
+  pasosActivarSandbox,
+  SCRIPT_REQUISITOS_SANDBOX,
   type CarpetasVetadasSandbox,
   rutaWindowsSandbox,
   type DisponibilidadSandbox,
@@ -1603,7 +1606,13 @@ export class PlataformaWindows implements PlataformaCompleta {
 
   /** Edición de Windows (solo lectura de `EditionID`, sin administrador). */
   edicionWindows(): Promise<EdicionWindows | null> {
-    return leerEdicionWindows(this.entorno);
+    // Con el ejecutor de la plataforma (las pruebas lo sustituyen); cada llamada lee de nuevo
+    // (nada en caché: tras cambiar de Home a Pro se ve la edición nueva).
+    return leerEdicionWindows(this.entorno, async (archivo, args) => {
+      const r = await this.ejecutar(archivo, args, { timeoutMs: 8000 });
+      if (r.codigo !== 0) throw new Error(`código ${r.codigo}`);
+      return r.stdout;
+    });
   }
 
   /** Protección del sistema, solo lectura (registro, sin administrador). */
@@ -1631,10 +1640,32 @@ export class PlataformaWindows implements PlataformaCompleta {
     }
   }
 
-  /** Windows Sandbox (G5c): solo mira si existe el ejecutable y, si no, la edición. */
+  /** La característica de Windows Sandbox se activó en esta sesión (falta reiniciar). */
+  private sandboxActivadoEnSesion = false;
+
+  /**
+   * Windows Sandbox (G5c): si existe el ejecutable, disponible. Si no, la edición (`EditionID`) y
+   * los requisitos (característica, virtualización), todo de solo lectura y sin administrador.
+   * Nada se guarda: cada consulta lee el estado actual (tras cambiar de edición o reiniciar).
+   */
   async windowsSandbox(): Promise<DisponibilidadSandbox> {
     if (this.existeRuta(rutaWindowsSandbox(this.entorno))) return disponibilidadSandbox(true, null);
-    return disponibilidadSandbox(false, await this.edicionWindows().catch(() => null));
+    const [edicion, requisitos] = await Promise.all([
+      this.edicionWindows().catch(() => null),
+      this.ejecutar(rutaPowerShell(this.entorno), codificarPowerShell(SCRIPT_REQUISITOS_SANDBOX), {
+        timeoutMs: 30_000,
+      })
+        .then((r) => (r.codigo === 0 ? interpretarRequisitosSandbox(r.stdout) : null))
+        .catch(() => null),
+    ]);
+    return disponibilidadSandbox(false, edicion, requisitos, this.sandboxActivadoEnSesion);
+  }
+
+  /** `dism.exe /Online /Enable-Feature` elevado (un UAC), sin reiniciar. */
+  async activarWindowsSandbox(): Promise<ResultadoPasosElevados> {
+    const r = await this.elevarPasos(pasosActivarSandbox(), 20 * 60_000);
+    if (r.resultado.ok) this.sandboxActivadoEnSesion = true;
+    return r;
   }
 
   /** Perfil, carpetas del usuario y del sistema que el Sandbox nunca mapea (B2). */

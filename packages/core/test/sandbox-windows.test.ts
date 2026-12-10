@@ -77,6 +77,7 @@ describe('Windows Sandbox: .wsb generado (G5c)', () => {
     expect(disponibilidadSandbox(false, { id: 'CoreSingleLanguage', clase: 'home' })).toEqual({
       disponible: false,
       motivo: 'edicion-home',
+      activable: false,
     });
     expect(disponibilidadSandbox(false, { id: 'Professional', clase: 'pro' }).motivo).toBe(
       'no-activada',
