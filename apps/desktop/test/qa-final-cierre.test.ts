@@ -84,8 +84,9 @@ describe('QA final del cierre', () => {
       /\.n-tag\.n-tag--warning-type \{\s*color: var\(--wc-etiqueta-aviso, #8a5300\)/,
     );
     expect(css).toMatch(/\.n-button--disabled\.n-button--success-type/);
-    const ia = fuente('vistas', 'Ia.vue');
-    expect(ia).toMatch(/\.pestanas :deep\(\.n-tabs-wrapper\) \{\s*flex-wrap: wrap;/);
+    const pestanas = fuente('componentes', 'SubPestanas.vue');
+    expect(pestanas).toMatch(/\.sub-pestanas :deep\(\.n-tabs-wrapper\) \{\s*flex-wrap: wrap;/);
+    expect(fuente('vistas', 'Ia.vue')).toContain('<SubPestanas');
     expect(fuente('componentes', 'PaletaComandos.vue')).toContain(
       "IDIOMAS.find((i) => i.id === 'es')?.nombreNativo",
     );

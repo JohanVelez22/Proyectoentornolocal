@@ -1,11 +1,12 @@
 <script setup lang="ts">
 import { Play, Server, Stop } from '@vicons/ionicons5';
-import { NButton, NIcon, NSkeleton, NSpace, NTab, NTabs } from 'naive-ui';
+import { NButton, NIcon, NSkeleton, NSpace } from 'naive-ui';
 import { computed, onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import type { ServicioVersiones } from '../../shared/api';
 import { api } from '../api';
 import DialogoLimpiarVersiones from '../componentes/DialogoLimpiarVersiones.vue';
+import SubPestanas from '../componentes/SubPestanas.vue';
 import SeccionAgregarServicio from '../componentes/SeccionAgregarServicio.vue';
 import TarjetaHerramienta from '../componentes/TarjetaHerramienta.vue';
 import TarjetaServicio from '../componentes/TarjetaServicio.vue';
@@ -116,18 +117,16 @@ onMounted(() => {
 </script>
 
 <template>
-  <NTabs
-    :value="pestana"
-    type="line"
-    size="small"
-    class="pestanas"
-    :aria-label="t.titulo"
-    @update:value="cambiarPestana"
-  >
-    <NTab name="servicios">{{ textos.versiones.pestanaServicios }}</NTab>
-    <NTab name="versiones">{{ textos.versiones.pestana }}</NTab>
-    <NTab name="php">{{ textos.nav.php }}</NTab>
-  </NTabs>
+  <SubPestanas
+    :model-value="pestana"
+    :opciones="[
+      { value: 'servicios', label: textos.versiones.pestanaServicios },
+      { value: 'versiones', label: textos.versiones.pestana },
+      { value: 'php', label: textos.nav.php },
+    ]"
+    :etiqueta="t.titulo"
+    @update:model-value="cambiarPestana"
+  />
   <Php v-if="pestana === 'php'" />
   <template v-else-if="pestana === 'versiones'">
     <VersionesServicio :servicio="servicioVersiones" @elegir="elegirServicioVersiones" />
@@ -254,9 +253,6 @@ onMounted(() => {
   display: flex;
   justify-content: flex-end;
   margin-top: var(--wc-esp-3);
-}
-.pestanas {
-  margin-bottom: var(--wc-esp-3);
 }
 .acciones {
   display: flex;

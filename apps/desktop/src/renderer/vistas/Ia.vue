@@ -21,8 +21,6 @@ import {
   NRadioGroup,
   NSkeleton,
   NSpin,
-  NTab,
-  NTabs,
   NTooltip,
   useDialog,
   useMessage,
@@ -73,6 +71,7 @@ import { explicacionCompat, textoSugerencia } from '../utilidades/equipo';
 import EnlaceManual from '../componentes/EnlaceManual.vue';
 import ExploradorModelos from '../componentes/ExploradorModelos.vue';
 import FranjaEquipoIa from '../componentes/FranjaEquipoIa.vue';
+import SubPestanas from '../componentes/SubPestanas.vue';
 import {
   guardarMotorLocal,
   leerMotorLocal,
@@ -99,6 +98,9 @@ function etiquetaPestana(p: PestanaIa): string {
   if (p === 'combos' || p === 'reglas' || p === 'uso') return textos.iaProyecto.pestanas[p];
   return tn.pestanas[p];
 }
+const opcionesPestanas = computed(() =>
+  PESTANAS_IA.map((p) => ({ value: p, label: etiquetaPestana(p) })),
+);
 function cambiarPestana(p: string): void {
   void router.push({ ...destinoIa(p as PestanaIa), query: route.query });
 }
@@ -476,16 +478,12 @@ const filasConexion = computed(() => [
 
 <template>
   <div class="ia">
-    <NTabs
-      :value="pestana"
-      type="line"
-      size="small"
-      class="pestanas"
-      :aria-label="tn.pestanas.etiqueta"
-      @update:value="cambiarPestana"
-    >
-      <NTab v-for="p in PESTANAS_IA" :key="p" :name="p">{{ etiquetaPestana(p) }}</NTab>
-    </NTabs>
+    <SubPestanas
+      :model-value="pestana"
+      :opciones="opcionesPestanas"
+      :etiqueta="tn.pestanas.etiqueta"
+      @update:model-value="cambiarPestana"
+    />
 
     <Agentes v-if="pestana === 'agentes'" />
     <ConectarAsistentes v-else-if="pestana === 'conectar'" />
@@ -977,34 +975,6 @@ const filasConexion = computed(() => [
   margin: calc(var(--wc-esp-1) * -1) 0 0;
   font-size: var(--wc-texto-xs);
   opacity: 0.75;
-}
-.pestanas {
-  margin-bottom: 14px;
-}
-/*
- * Las nueve pestañas pasan a otra fila cuando no caben (1024 px, alemán: «Lokale Modelle» quedaba
- * fuera sin pista; QA final, M3). La barra deslizante de Naive no sabe de filas: la activa se
- * subraya con su propio borde.
- */
-.pestanas :deep(.n-tabs-wrapper) {
-  flex-wrap: wrap;
-  /* Q8: hueco menor en ventanas estrechas (900 px): caben en una fila sin apretar las de 1440. */
-  column-gap: clamp(var(--wc-esp-4), 2vw, var(--wc-esp-8));
-}
-/* El hueco entre pestañas lo da el `gap`: así la segunda fila empieza en el mismo borde. */
-.pestanas :deep(.n-tabs-tab-pad),
-.pestanas :deep(.n-tabs-scroll-padding) {
-  display: none;
-}
-.pestanas :deep(.n-tabs-nav-scroll-content) {
-  min-width: 0;
-  width: 100%;
-}
-.pestanas :deep(.n-tabs-bar) {
-  display: none;
-}
-.pestanas :deep(.n-tabs-tab--active) {
-  box-shadow: inset 0 -2px 0 var(--acento);
 }
 .cual-uso {
   display: flex;

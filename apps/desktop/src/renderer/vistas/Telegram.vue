@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { NTab, NTabs } from 'naive-ui';
+import SubPestanas from '../componentes/SubPestanas.vue';
 import { computed, onMounted } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import EnlaceManual from '../componentes/EnlaceManual.vue';
@@ -43,16 +43,12 @@ onMounted(() => {
 <template>
   <div class="telegram" :class="{ ancho: pestana === 'eventos' }">
     <p class="wc-descripcion-vista">{{ tp.descripcion }} <EnlaceManual /></p>
-    <NTabs
-      :value="pestana"
-      type="line"
-      size="small"
-      class="pestanas"
-      :aria-label="tp.etiquetaPestanas"
-      @update:value="cambiarPestana"
-    >
-      <NTab v-for="p in PESTANAS_TELEGRAM" :key="p" :name="p">{{ tp.pestanas[p] }}</NTab>
-    </NTabs>
+    <SubPestanas
+      :model-value="pestana"
+      :opciones="PESTANAS_TELEGRAM.map((p) => ({ value: p, label: tp.pestanas[p] }))"
+      :etiqueta="tp.etiquetaPestanas"
+      @update:model-value="cambiarPestana"
+    />
 
     <PestanaConexion v-if="pestana === 'conexion'" />
     <PestanaConversacion v-else-if="pestana === 'conversacion'" />
@@ -72,28 +68,5 @@ onMounted(() => {
 /* Q9: Eventos es una tabla: ocupa todo el ancho de la ventana. */
 .telegram.ancho {
   max-width: none;
-}
-.pestanas {
-  margin-bottom: var(--wc-esp-4);
-}
-/* Las pestañas pasan a otra fila cuando no caben (como en IA). */
-.pestanas :deep(.n-tabs-wrapper) {
-  flex-wrap: wrap;
-  /* Q8: hueco menor en ventanas estrechas (900 px): caben en una fila sin apretar las de 1440. */
-  column-gap: clamp(var(--wc-esp-4), 2vw, var(--wc-esp-8));
-}
-.pestanas :deep(.n-tabs-tab-pad),
-.pestanas :deep(.n-tabs-scroll-padding) {
-  display: none;
-}
-.pestanas :deep(.n-tabs-nav-scroll-content) {
-  min-width: 0;
-  width: 100%;
-}
-.pestanas :deep(.n-tabs-bar) {
-  display: none;
-}
-.pestanas :deep(.n-tabs-tab--active) {
-  box-shadow: inset 0 -2px 0 var(--acento);
 }
 </style>
