@@ -5647,7 +5647,7 @@ export const itExtra: TextosParciales = {
     instalar: 'Installa e riavvia',
     descargando: (porcentaje: number) => `Download in corso… ${porcentaje}%`,
     lista:
-      "L'aggiornamento è stato scaricato e verificato. Durante l'installazione, WolfCore Dev si chiude e si riapre.",
+      "L'aggiornamento è scaricato e verificato. All'installazione, WolfCore Dev si chiude, si installa senza procedura guidata (Windows può chiedere il permesso di amministratore) e si riapre da solo.",
     ajustes: {
       sinClave:
         "Gli aggiornamenti sono disattivati: questa versione non ha una chiave di pubblicazione configurata e non può quindi verificare l'autenticità di una nuova versione. Può consultare le versioni pubblicate su GitHub e installarle a mano.",

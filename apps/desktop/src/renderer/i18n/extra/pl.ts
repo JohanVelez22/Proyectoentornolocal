@@ -5658,7 +5658,7 @@ export const plExtra: TextosParciales = {
     instalar: 'Zainstaluj i uruchom ponownie',
     descargando: (porcentaje: number) => `Pobieranie… ${porcentaje}%`,
     lista:
-      'Aktualizacja została pobrana i zweryfikowana. Podczas instalacji WolfCore Dev zamknie się i otworzy ponownie.',
+      'Aktualizacja została pobrana i zweryfikowana. Podczas instalacji WolfCore Dev zamknie się, zainstaluje bez kreatora (Windows może poprosić o uprawnienia administratora) i sam uruchomi się ponownie.',
     ajustes: {
       sinClave:
         'Aktualizacje są wyłączone: ta wersja nie ma skonfigurowanego klucza publikacji, więc nie może sprawdzić autentyczności nowej wersji. Mogą Państwo zobaczyć wersje opublikowane na GitHub i zainstalować je ręcznie.',

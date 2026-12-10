@@ -5767,7 +5767,7 @@ export const deExtra: TextosParciales = {
     instalar: 'Installieren und neu starten',
     descargando: (porcentaje: number) => `Wird heruntergeladen… ${porcentaje} %`,
     lista:
-      'Die Aktualisierung ist heruntergeladen und verifiziert. Bei der Installation wird WolfCore Dev geschlossen und erneut geöffnet.',
+      'Das Update ist heruntergeladen und geprüft. Bei der Installation schließt sich WolfCore Dev, installiert sich ohne Assistenten (Windows fragt eventuell nach Administratorrechten) und öffnet sich danach von selbst wieder.',
     ajustes: {
       sinClave:
         'Aktualisierungen sind deaktiviert: Diese Version enthält keinen konfigurierten Veröffentlichungsschlüssel und kann daher nicht prüfen, ob eine neue Version echt ist. Sie können die auf GitHub veröffentlichten Versionen ansehen und von Hand installieren.',

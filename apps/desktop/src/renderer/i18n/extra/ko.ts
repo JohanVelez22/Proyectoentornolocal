@@ -5430,7 +5430,8 @@ export const koExtra: TextosParciales = {
     actualizarAhora: '지금 업데이트',
     instalar: '설치 후 다시 시작',
     descargando: (porcentaje: number) => `내려받는 중… ${porcentaje}%`,
-    lista: '업데이트를 내려받고 검증했습니다. 설치하면 WolfCore Dev가 종료된 뒤 다시 열립니다.',
+    lista:
+      '업데이트가 다운로드되고 확인되었습니다. 설치하면 WolfCore Dev가 닫히고 마법사 없이 설치된 뒤(Windows가 관리자 권한을 요청할 수 있습니다) 자동으로 다시 열립니다.',
     ajustes: {
       sinClave:
         '업데이트가 꺼져 있습니다. 이 버전에는 배포 키가 설정되어 있지 않아 새 버전이 진짜인지 확인할 수 없습니다. GitHub에 게시된 버전을 확인하여 직접 설치할 수 있습니다.',

@@ -5545,7 +5545,7 @@ export const idExtra: TextosParciales = {
     instalar: 'Pasang dan mulai ulang',
     descargando: (porcentaje: number) => `Mengunduh… ${porcentaje}%`,
     lista:
-      'Pembaruan telah diunduh dan diverifikasi. Saat dipasang, WolfCore Dev ditutup lalu dibuka kembali.',
+      'Pembaruan sudah diunduh dan diverifikasi. Saat dipasang, WolfCore Dev akan menutup, terpasang tanpa wizard (Windows mungkin meminta izin administrator), lalu terbuka kembali dengan sendirinya.',
     ajustes: {
       sinClave:
         'Pembaruan dinonaktifkan: versi ini belum memiliki kunci publikasi yang dikonfigurasi, sehingga tidak dapat memeriksa keaslian versi baru. Anda dapat melihat versi yang dipublikasikan di GitHub dan memasangnya secara manual.',

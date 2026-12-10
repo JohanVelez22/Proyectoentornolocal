@@ -11662,7 +11662,7 @@ export const es = {
     instalar: 'Instalar y reiniciar',
     descargando: (porcentaje: number) => `Descargando… ${porcentaje} %`,
     lista:
-      'La actualización está descargada y verificada. Al instalar, WolfCore Dev se cierra y se vuelve a abrir.',
+      'La actualización está descargada y verificada. Al instalar, WolfCore Dev se cierra, se instala sin asistente (Windows puede pedirle permiso de administrador) y se vuelve a abrir solo.',
     ajustes: {
       sinClave:
         'Las actualizaciones están desactivadas: esta versión no trae una clave de publicación configurada, así que no puede comprobar que una versión nueva sea auténtica. Puede ver las versiones publicadas en GitHub e instalarlas a mano.',

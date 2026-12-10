@@ -5519,7 +5519,7 @@ export const trExtra: TextosParciales = {
     instalar: 'Yükle ve yeniden başlat',
     descargando: (porcentaje: number) => `İndiriliyor… %${porcentaje}`,
     lista:
-      'Güncelleme indirildi ve doğrulandı. Yükleme sırasında WolfCore Dev kapanır ve yeniden açılır.',
+      'Güncelleme indirildi ve doğrulandı. Kurulumda WolfCore Dev kapanır, sihirbaz olmadan kurulur (Windows yönetici izni isteyebilir) ve kendiliğinden yeniden açılır.',
     ajustes: {
       sinClave:
         'Güncellemeler kapalı: bu sürümde yapılandırılmış bir yayın anahtarı yok, bu yüzden yeni bir sürümün özgün olduğunu doğrulayamaz. GitHub’da yayımlanan sürümleri görebilir ve elle yükleyebilirsiniz.',

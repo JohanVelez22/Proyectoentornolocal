@@ -253,7 +253,7 @@ describe('actualizador de punta a punta: 0.1.0 → 0.1.1 contra un servidor loca
 
     await servicio.instalar(true);
     expect(orden).toEqual([`confirmar ${VERSION_NUEVA}`, 'respaldo', 'instalar']);
-    expect(llamadas.instalar).toEqual([[false, true]]);
+    expect(llamadas.instalar).toEqual([[true, true]]);
   });
 
   it.each(['firma_alterada', 'firma_ajena'] as const)(

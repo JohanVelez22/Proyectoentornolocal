@@ -5072,7 +5072,8 @@ export const zhExtra: TextosParciales = {
     actualizarAhora: '立即更新',
     instalar: '安装并重启',
     descargando: (porcentaje: number) => `正在下载… ${porcentaje}%`,
-    lista: '更新已下载并通过验证。安装时 WolfCore Dev 会关闭并重新打开。',
+    lista:
+      '更新已下载并验证。安装时 WolfCore Dev 会关闭，在没有安装向导的情况下完成安装（Windows 可能会请求管理员权限），然后自动重新打开。',
     ajustes: {
       sinClave:
         '更新已关闭：此版本未配置发布密钥，无法验证新版本是否真实。您可以查看 GitHub 上发布的版本并手动安装。',

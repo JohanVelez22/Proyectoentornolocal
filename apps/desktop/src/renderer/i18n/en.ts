@@ -11601,7 +11601,7 @@ export const en: Textos = {
     instalar: 'Install and restart',
     descargando: (porcentaje: number) => `Downloading… ${porcentaje}%`,
     lista:
-      'The update is downloaded and verified. When you install it, WolfCore Dev closes and opens again.',
+      'The update is downloaded and verified. When you install it, WolfCore Dev closes, installs without a setup wizard (Windows may ask for administrator permission) and opens again by itself.',
     ajustes: {
       sinClave:
         'Updates are turned off: this version has no publishing key configured, so it cannot check that a new version is authentic. You can see the versions published on GitHub and install them by hand.',

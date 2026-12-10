@@ -5576,7 +5576,7 @@ export const jaExtra: TextosParciales = {
     instalar: 'インストールして再起動',
     descargando: (porcentaje: number) => `ダウンロード中… ${porcentaje}%`,
     lista:
-      '更新のダウンロードと検証が完了しました。インストールすると WolfCore Dev はいったん終了し、再び開きます。',
+      'アップデートはダウンロード済みで検証済みです。インストールすると WolfCore Dev は終了し、ウィザードなしでインストールされ（Windows が管理者の許可を求める場合があります）、自動的に再び起動します。',
     ajustes: {
       sinClave:
         'アップデートは無効です。このバージョンには公開鍵が設定されていないため、新しいバージョンが本物かどうかを確認できません。GitHub で公開されているバージョンを確認し、手動でインストールできます。',

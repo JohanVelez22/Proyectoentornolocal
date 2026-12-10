@@ -11947,7 +11947,7 @@ export const fr: Textos = {
     instalar: 'Installer et redémarrer',
     descargando: (porcentaje: number) => `Téléchargement… ${porcentaje} %`,
     lista:
-      "La mise à jour est téléchargée et vérifiée. À l'installation, WolfCore Dev se ferme puis se rouvre.",
+      "La mise à jour est téléchargée et vérifiée. À l'installation, WolfCore Dev se ferme, s'installe sans assistant (Windows peut demander l'autorisation d'administrateur) puis se rouvre tout seul.",
     ajustes: {
       sinClave:
         "Les mises à jour sont désactivées : cette version n'a pas de clé de publication configurée et ne peut donc pas vérifier l'authenticité d'une nouvelle version. Vous pouvez consulter les versions publiées sur GitHub et les installer à la main.",

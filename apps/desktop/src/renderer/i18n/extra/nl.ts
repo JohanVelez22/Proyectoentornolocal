@@ -5688,7 +5688,7 @@ export const nlExtra: TextosParciales = {
     instalar: 'Installeren en opnieuw starten',
     descargando: (porcentaje: number) => `Downloaden… ${porcentaje}%`,
     lista:
-      'De update is gedownload en gecontroleerd. Bij het installeren wordt WolfCore Dev gesloten en opnieuw geopend.',
+      'De update is gedownload en gecontroleerd. Bij het installeren sluit WolfCore Dev, installeert het zich zonder wizard (Windows kan om beheerdersrechten vragen) en opent het daarna vanzelf opnieuw.',
     ajustes: {
       sinClave:
         'Updates zijn uitgeschakeld: deze versie heeft geen ingestelde publicatiesleutel en kan dus niet controleren of een nieuwe versie echt is. U kunt de op GitHub gepubliceerde versies bekijken en handmatig installeren.',
