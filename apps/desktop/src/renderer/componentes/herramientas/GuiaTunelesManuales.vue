@@ -97,15 +97,9 @@ const COMANDOS_FTP = { ngrokTcp: 'ngrok tcp 127.0.0.1:2121' } as const;
       </label>
     </div>
 
-    <NAlert
-      v-for="(a, i) in avisos"
-      :key="i"
-      type="warning"
-      :show-icon="false"
-      :bordered="false"
-      data-testid="tunel-aviso-dato"
-      >{{ a }}</NAlert
-    >
+    <NAlert v-for="(a, i) in avisos" :key="i" type="warning" data-testid="tunel-aviso-dato">{{
+      a
+    }}</NAlert>
 
     <NRadioGroup
       v-model:value="estado.herramienta"
@@ -158,11 +152,11 @@ const COMANDOS_FTP = { ngrokTcp: 'ngrok tcp 127.0.0.1:2121' } as const;
         </div>
       </article>
     </div>
-    <NAlert type="warning" :show-icon="false">{{ t.carpetaAviso }}</NAlert>
+    <NAlert type="warning">{{ t.carpetaAviso }}</NAlert>
 
     <h3>{{ t.ftpTitulo }}</h3>
-    <NAlert type="warning" :show-icon="false" data-aviso-tcp>{{ t.ftpTcp }}</NAlert>
-    <NAlert type="error" :show-icon="false" data-aviso-claro>{{ t.ftpClaro }}</NAlert>
+    <NAlert type="warning" data-aviso-tcp>{{ t.ftpTcp }}</NAlert>
+    <NAlert type="error" data-aviso-claro>{{ t.ftpClaro }}</NAlert>
     <p>{{ t.ftpPasivo }}</p>
     <p>{{ t.ftpEjemplo }}</p>
     <div class="bloque">

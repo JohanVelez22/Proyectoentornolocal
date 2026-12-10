@@ -271,9 +271,7 @@ ${textos.barra.memoriaAyuda}`
     :auto-focus="false"
     @update:show="(v: boolean) => !v && (avisandoPantalla = null)"
   >
-    <NAlert type="warning" :bordered="false" class="aviso" data-aviso="pantalla">{{
-      t.avisoPantalla
-    }}</NAlert>
+    <NAlert type="warning" class="aviso" data-aviso="pantalla">{{ t.avisoPantalla }}</NAlert>
     <div class="botones">
       <NButton size="small" ghost @click="avisandoPantalla = null">{{ t.cancelar }}</NButton>
       <NButton size="small" type="primary" @click="avisandoPantalla && seguir(avisandoPantalla)">{{
@@ -292,7 +290,7 @@ ${textos.barra.memoriaAyuda}`
     @update:show="(v: boolean) => (confirmando = v)"
   >
     <p class="texto">{{ t.profundoTexto }}</p>
-    <NAlert type="info" :bordered="false" class="aviso">{{ t.confirmarUac }}</NAlert>
+    <NAlert type="info" class="aviso">{{ t.confirmarUac }}</NAlert>
     <div class="botones">
       <NButton size="small" ghost @click="confirmando = false">{{ t.cancelar }}</NButton>
       <NButton size="small" type="primary" @click="liberar('profundo')">{{ t.continuar }}</NButton>
@@ -332,7 +330,6 @@ ${textos.barra.memoriaAyuda}`
       <NAlert
         v-if="resultado.purga !== 'no-aplica'"
         :type="resultado.purga === 'hecha' ? 'success' : 'warning'"
-        :bordered="false"
         class="aviso"
       >
         {{ textoPurga(resultado.purga) }}

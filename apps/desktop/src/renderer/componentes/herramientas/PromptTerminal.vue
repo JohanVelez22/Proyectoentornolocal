@@ -157,7 +157,7 @@ function abrirSitio(url: string): void {
       <p class="herr-tenue">{{ t.shellAyuda }}</p>
     </section>
 
-    <NAlert type="info" :show-icon="false" :bordered="false" data-testid="prompt-aviso">
+    <NAlert type="info" data-testid="prompt-aviso">
       {{ t.aviso }}
     </NAlert>
 

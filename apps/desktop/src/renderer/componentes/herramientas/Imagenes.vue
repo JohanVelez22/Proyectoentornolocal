@@ -353,7 +353,7 @@ onBeforeUnmount(() => {
           >
         </dd>
       </dl>
-      <NAlert v-if="sinMejora" type="warning" :show-icon="false">{{ t.sinMejora }}</NAlert>
+      <NAlert v-if="sinMejora" type="warning">{{ t.sinMejora }}</NAlert>
       <div class="herr-fila">
         <NButton type="primary" :loading="ocupado('guardar')" @click="guardar">{{
           t.guardar

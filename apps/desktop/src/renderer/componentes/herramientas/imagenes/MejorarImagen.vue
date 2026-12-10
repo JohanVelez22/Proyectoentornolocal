@@ -218,10 +218,10 @@ onBeforeUnmount(() => {
 
 <template>
   <div class="mej">
-    <NAlert v-if="usaIa && estado?.gpu" type="info" :show-icon="false">
+    <NAlert v-if="usaIa && estado?.gpu" type="info">
       {{ t.mejoraConIa(estado.gpu.nombre) }}
     </NAlert>
-    <NAlert v-else-if="aviso" type="warning" :show-icon="false" data-testid="aviso-clasico">
+    <NAlert v-else-if="aviso" type="warning" data-testid="aviso-clasico">
       {{ aviso }}
     </NAlert>
 

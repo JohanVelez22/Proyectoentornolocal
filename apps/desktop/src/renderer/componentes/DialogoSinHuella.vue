@@ -47,7 +47,7 @@ async function instalar(version: string, sinHuella: boolean): Promise<void> {
     :style="{ width: '540px', maxWidth: 'calc(100vw - 32px)' }"
     @update:show="(v: boolean) => (mostrar = v)"
   >
-    <NAlert type="warning" :bordered="false">
+    <NAlert type="warning">
       <template #icon
         ><NIcon><Warning /></NIcon
       ></template>

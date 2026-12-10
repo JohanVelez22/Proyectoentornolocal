@@ -293,7 +293,7 @@ function pedirEscritura(): void {
 
       <!-- Editar el archivo dentro de la app (G2k): vista previa, copia con fecha y bloque intacto. -->
       <div v-if="editando && baseHuella !== null" class="edicion">
-        <NAlert type="info" :show-icon="false">{{ t.editarAyuda }}</NAlert>
+        <NAlert type="info">{{ t.editarAyuda }}</NAlert>
         <label class="campo">
           <span class="etiqueta">{{ t.editorEtiqueta }}</span>
           <NInput
@@ -322,7 +322,7 @@ function pedirEscritura(): void {
                 }}
               </div>
             </div>
-            <NAlert type="info" :show-icon="false" class="aviso">{{ t.copia }}</NAlert>
+            <NAlert type="info" class="aviso">{{ t.copia }}</NAlert>
             <div class="acciones">
               <NButton
                 type="primary"
@@ -350,7 +350,7 @@ function pedirEscritura(): void {
               }}
             </div>
           </div>
-          <NAlert type="info" :show-icon="false" class="aviso">{{ t.copia }}</NAlert>
+          <NAlert type="info" class="aviso">{{ t.copia }}</NAlert>
           <div class="acciones">
             <NButton
               :type="modo === 'quitar' ? 'error' : 'primary'"

@@ -188,7 +188,7 @@ const textoCodigo = (codigo: string | undefined, datos?: Record<string, string |
     <template v-if="fase === 'vista'">
       <p class="intro">{{ t.intro }}</p>
       <div v-if="cargando && !vista" class="estado"><NSpin :size="16" /> {{ t.buscando }}</div>
-      <NAlert v-else-if="errorVista" type="error" :bordered="false">{{ errorVista }}</NAlert>
+      <NAlert v-else-if="errorVista" type="error">{{ errorVista }}</NAlert>
       <p v-else-if="vista && filas.length === 0" class="nada">{{ t.nada }}</p>
       <template v-else-if="vista">
         <div class="titulo-lista">
@@ -224,9 +224,7 @@ const textoCodigo = (codigo: string | undefined, datos?: Record<string, string |
         <section v-if="hayBases" class="bases">
           <NCheckbox v-model:checked="conBases">{{ t.bases.importarBases }}</NCheckbox>
           <template v-if="conBases">
-            <NAlert v-if="destinos.length === 0" type="warning" :bordered="false">{{
-              t.bases.sinMotores
-            }}</NAlert>
+            <NAlert v-if="destinos.length === 0" type="warning">{{ t.bases.sinMotores }}</NAlert>
             <template v-else>
               <p class="ayuda">{{ t.bases.ayuda }}</p>
               <div class="campos">
@@ -306,16 +304,12 @@ const textoCodigo = (codigo: string | undefined, datos?: Record<string, string |
     <!-- Resultado -->
     <template v-else>
       <h3 class="subtitulo">{{ t.resultado.titulo }}</h3>
-      <NAlert
-        v-if="errorImportar"
-        type="error"
-        :bordered="false"
-        :title="t.resultado.errorImportar"
-        >{{ errorImportar }}</NAlert
-      >
+      <NAlert v-if="errorImportar" type="error" :title="t.resultado.errorImportar">{{
+        errorImportar
+      }}</NAlert>
       <template v-else-if="resultado">
         <p v-if="resumen">{{ t.resultado.resumen(resumen.sitios, resumen.bases) }}</p>
-        <NAlert v-if="resultado.aplicado === false" type="warning" :bordered="false">{{
+        <NAlert v-if="resultado.aplicado === false" type="warning">{{
           t.resultado.sinAplicar
         }}</NAlert>
         <ul class="filas-resultado">

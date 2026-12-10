@@ -490,7 +490,7 @@ const ELECCIONES: Eleccion[] = ['mia', 'otra', 'ambas'];
               <p v-if="vistoPaso === PASO_MERGE && vistoPaso <= pasoHecho" class="herr-tenue">
                 {{ t.conflicto.esperado }}
               </p>
-              <NAlert v-if="fallo && vistoPaso === siguiente" type="error" :show-icon="false">
+              <NAlert v-if="fallo && vistoPaso === siguiente" type="error">
                 {{ t.conflicto.fallo }}
               </NAlert>
             </div>
@@ -509,7 +509,6 @@ const ELECCIONES: Eleccion[] = ['mia', 'otra', 'ambas'];
         <NAlert
           v-if="terminado && vistoPaso === PASOS_CONFLICTO - 1"
           type="success"
-          :show-icon="false"
           data-testid="lab-final"
           >{{ t.conflicto.final }}</NAlert
         >

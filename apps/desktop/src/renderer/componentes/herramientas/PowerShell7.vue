@@ -133,14 +133,7 @@ async function confirmar(): Promise<void> {
       <Callout v-if="fallo" nivel="peligro" class="texto error">{{ tw.fallo }}</Callout>
     </section>
 
-    <NAlert
-      v-if="resultado"
-      type="success"
-      :show-icon="false"
-      :bordered="false"
-      role="status"
-      data-testid="pwsh7-resultado"
-    >
+    <NAlert v-if="resultado" type="success" role="status" data-testid="pwsh7-resultado">
       {{
         resultado.resultado === 'ya-estaba'
           ? tw.yaEstaba

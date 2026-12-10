@@ -228,7 +228,7 @@ const MOTIVO: Record<string, string> = {
         </dd>
       </dl>
 
-      <NAlert v-for="b in lista.bloqueos" :key="b" type="error" :show-icon="false">
+      <NAlert v-for="b in lista.bloqueos" :key="b" type="error">
         {{ MOTIVO[b] ?? b }}
         <template v-if="(b === 'ruta' || b === 'duplicada') && lista.primerProblema">
           <code class="problema">{{ lista.primerProblema }}</code>

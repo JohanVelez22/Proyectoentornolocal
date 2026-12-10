@@ -268,7 +268,6 @@ const claseLinea = (tipo: 'igual' | 'mas' | 'menos' | 'omitido'): string =>
         <NAlert
           v-if="pedido.vista.avisos.includes('comentarios_perdidos')"
           type="warning"
-          :show-icon="false"
           class="aviso-diff"
         >
           {{ t.comentarios }}
@@ -276,7 +275,6 @@ const claseLinea = (tipo: 'igual' | 'mas' | 'menos' | 'omitido'): string =>
         <NAlert
           v-if="pedido.vista.avisos.includes('finales_mezclados')"
           type="warning"
-          :show-icon="false"
           class="aviso-diff"
         >
           {{ t.finalesMezclados }}

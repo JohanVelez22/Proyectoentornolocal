@@ -109,7 +109,7 @@ const textoOperacion = computed(() => t.operacion[operacion.value ?? 'encender']
 <template>
   <section class="maquina" data-testid="maquina-podman" :data-estado="estado?.estado ?? 'cargando'">
     <!-- Operación en marcha: avance en vivo y Cancelar (crear y encender). -->
-    <NAlert v-if="enCurso" type="info" :show-icon="false" class="caja">
+    <NAlert v-if="enCurso" type="info" class="caja">
       <div class="fila">
         <NSpin :size="16" />
         <strong>{{ textoOperacion }}</strong>

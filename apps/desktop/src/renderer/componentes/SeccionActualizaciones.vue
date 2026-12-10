@@ -33,7 +33,7 @@ const alDia = computed(
       <template #header><TituloSeccion :icono="CloudDownloadOutline" :texto="t.titulo" /></template>
       <p class="ayuda-tarjeta">{{ a.descripcion }}</p>
       <template v-if="sinClave">
-        <NAlert type="warning" :bordered="false" class="aviso">{{ a.sinClave }}</NAlert>
+        <NAlert type="warning" class="aviso">{{ a.sinClave }}</NAlert>
       </template>
       <template v-else>
         <div class="fila-opcion">
@@ -71,9 +71,7 @@ const alDia = computed(
           a.reportar
         }}</NButton>
       </div>
-      <NAlert v-if="act.errorTexto" type="error" :bordered="false" class="aviso">{{
-        act.errorTexto
-      }}</NAlert>
+      <NAlert v-if="act.errorTexto" type="error" class="aviso">{{ act.errorTexto }}</NAlert>
     </NCard>
   </section>
 </template>

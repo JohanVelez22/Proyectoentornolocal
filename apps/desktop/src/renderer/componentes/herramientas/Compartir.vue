@@ -315,32 +315,20 @@ const recientes = computed(() => [...accesos.value].reverse());
         <p class="parrafo">{{ t.grandes }} {{ t.instaladores }}</p>
         <p class="parrafo" data-testid="compartir-navegador">{{ t.navegadorBloquea }}</p>
       </AvisoPlegable>
-      <NAlert type="warning" :show-icon="false" data-testid="compartir-comprimidos">{{
-        t.comprimidos
-      }}</NAlert>
+      <NAlert type="warning" data-testid="compartir-comprimidos">{{ t.comprimidos }}</NAlert>
 
       <template v-if="!activa && !iniciando">
-        <NAlert v-if="estado?.fin === 'vencio'" type="warning" :show-icon="false">{{
-          t.fin.vencio
-        }}</NAlert>
-        <NAlert v-else-if="estado?.fin === 'tunel'" type="warning" :show-icon="false">{{
-          t.fin.tunel
-        }}</NAlert>
-        <NAlert v-else-if="estado?.fin === 'tope'" type="info" :show-icon="false">{{
-          tr.finTope
-        }}</NAlert>
+        <NAlert v-if="estado?.fin === 'vencio'" type="warning">{{ t.fin.vencio }}</NAlert>
+        <NAlert v-else-if="estado?.fin === 'tunel'" type="warning">{{ t.fin.tunel }}</NAlert>
+        <NAlert v-else-if="estado?.fin === 'tope'" type="info">{{ tr.finTope }}</NAlert>
 
         <label class="modo">
           <NSwitch v-model:value="recibir" data-testid="compartir-recibir" />
           <span>{{ tr.activar }}</span>
         </label>
-        <NAlert
-          v-if="recibir"
-          type="warning"
-          :show-icon="false"
-          data-testid="compartir-recibir-aviso"
-          >{{ tr.aviso }}</NAlert
-        >
+        <NAlert v-if="recibir" type="warning" data-testid="compartir-recibir-aviso">{{
+          tr.aviso
+        }}</NAlert>
 
         <template v-if="!recibir">
           <div class="herr-etiqueta">{{ t.eleccion }}</div>
@@ -537,7 +525,6 @@ const recientes = computed(() => [...accesos.value].reverse());
           <NAlert
             v-if="recibiendo && recepcion?.sinEspacio"
             type="warning"
-            :show-icon="false"
             data-testid="compartir-sin-espacio"
             >{{ tr.sinEspacio }}</NAlert
           >
@@ -721,7 +708,7 @@ const recientes = computed(() => [...accesos.value].reverse());
             vista.real
           }}</code>
         </template>
-        <NAlert type="warning" :show-icon="false" class="aviso">{{
+        <NAlert type="warning" class="aviso">{{
           recibir
             ? tr.confirmarAviso(duracionTexto, tamanoLegible((topeTotal ?? 0) * 1024 * 1024))
             : t.confirmar.aviso(duracionTexto)

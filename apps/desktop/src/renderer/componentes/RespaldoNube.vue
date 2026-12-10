@@ -196,7 +196,7 @@ const fecha = (iso: string): string => new Date(iso).toLocaleString();
         >{{ t.respaldar }}</NButton
       >
     </div>
-    <NAlert v-if="hecho !== null" type="success" :bordered="false">{{ t.hecho(hecho) }}</NAlert>
+    <NAlert v-if="hecho !== null" type="success">{{ t.hecho(hecho) }}</NAlert>
 
     <h4 class="subtitulo2">{{ t.listaTitulo }}</h4>
     <p v-if="!lista.length" class="ayuda">{{ t.vacia }}</p>

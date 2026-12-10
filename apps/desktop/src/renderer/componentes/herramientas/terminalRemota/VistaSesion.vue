@@ -262,7 +262,6 @@ function cerrar(): void {
       v-if="sesion.protocolo === 'telnet'"
       type="warning"
       :title="t.avisoTelnetTitulo"
-      :bordered="false"
       data-testid="tr-aviso-telnet-sesion"
     >
       {{ t.avisoTelnet }}
@@ -289,7 +288,7 @@ function cerrar(): void {
         </NButton>
       </div>
     </NAlert>
-    <NAlert v-else-if="textoError" type="error" :bordered="false" data-testid="tr-error-sesion">
+    <NAlert v-else-if="textoError" type="error" data-testid="tr-error-sesion">
       {{ textoError }}
     </NAlert>
     <p v-if="error" class="herr-error" role="alert">{{ error }}</p>

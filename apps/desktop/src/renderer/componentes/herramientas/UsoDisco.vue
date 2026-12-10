@@ -336,14 +336,7 @@ function irAVersiones(): void {
             t.duracion(formatearNumero(analisis.duracionMs / 1000, { maximumFractionDigits: 1 }))
           }}</span>
         </p>
-        <NAlert
-          v-for="(a, i) in avisos"
-          :key="i"
-          type="warning"
-          :bordered="false"
-          :show-icon="false"
-          >{{ a }}</NAlert
-        >
+        <NAlert v-for="(a, i) in avisos" :key="i" type="warning">{{ a }}</NAlert>
         <details v-if="analisis.enlaces.length" class="enlaces">
           <summary>{{ t.avisos.verEnlaces }}</summary>
           <ul>

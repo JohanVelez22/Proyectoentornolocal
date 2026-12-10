@@ -880,13 +880,7 @@ const textoAvisosPdf = computed(() => {
 
     <template v-else>
       <!-- Lo que el PDF trae de riesgo: se dice y no se ejecuta ni se abre nada. -->
-      <NAlert
-        v-if="textoAvisosPdf.length"
-        type="info"
-        :bordered="false"
-        :show-icon="false"
-        class="seguridad"
-      >
+      <NAlert v-if="textoAvisosPdf.length" type="info" class="seguridad">
         <strong>{{ t.seguridad.titulo }}</strong>
         <span v-for="x in textoAvisosPdf" :key="x"> {{ x }}</span>
       </NAlert>

@@ -248,7 +248,7 @@ async function alternarFirewall(): Promise<void> {
           <Desplegable v-model:value="ip" :options="opcionesIp" size="small" />
         </label>
         <p>{{ t.confirmarTexto(sitio.dominio, ip) }}</p>
-        <NAlert v-if="redPublica" type="warning" :show-icon="false">{{ t.redPublica }}</NAlert>
+        <NAlert v-if="redPublica" type="warning">{{ t.redPublica }}</NAlert>
         <div class="campo">
           <NCheckbox v-model:checked="https" :disabled="httpsObligatorio">
             {{ t.https }}

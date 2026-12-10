@@ -16,7 +16,7 @@ const accion = computed(() => accionSoloWsl(props.distros));
 </script>
 
 <template>
-  <NAlert type="warning" :show-icon="false" :bordered="false" size="small" class="aviso-solo-wsl">
+  <NAlert type="warning" size="small" class="aviso-solo-wsl">
     <p class="aviso-texto">{{ t.avisoSoloWsl }}</p>
     <div class="aviso-fila">
       <NButton

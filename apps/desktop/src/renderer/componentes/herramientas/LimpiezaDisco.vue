@@ -176,13 +176,13 @@ const motivos = computed(() =>
           </span>
         </li>
       </ul>
-      <NAlert v-if="resultado.cancelado" type="warning" :bordered="false" class="nota">
+      <NAlert v-if="resultado.cancelado" type="warning" class="nota">
         {{ t.cancelado }}
       </NAlert>
-      <NAlert v-if="resultado.truncado" type="info" :bordered="false" class="nota">
+      <NAlert v-if="resultado.truncado" type="info" class="nota">
         {{ t.topeEjecucion }}
       </NAlert>
-      <NAlert v-if="resultado.registroFallido" type="error" :bordered="false" class="nota">
+      <NAlert v-if="resultado.registroFallido" type="error" class="nota">
         {{ t.registroFallido }}
       </NAlert>
       <p class="herr-tenue registro">{{ t.registroEn(resultado.registro) }}</p>
@@ -239,7 +239,6 @@ const motivos = computed(() =>
         <NAlert
           v-if="analisisCancelado"
           type="warning"
-          :bordered="false"
           class="nota"
           data-testid="limpieza-analisis-cancelado"
         >
@@ -287,7 +286,7 @@ const motivos = computed(() =>
             </details>
           </li>
         </ul>
-        <NAlert v-if="truncado" type="info" :bordered="false" class="nota">{{ t.truncado }}</NAlert>
+        <NAlert v-if="truncado" type="info" class="nota">{{ t.truncado }}</NAlert>
 
         <template v-if="categorias.length > 0">
           <p class="resumen">

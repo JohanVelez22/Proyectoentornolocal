@@ -213,16 +213,16 @@ function pedirBorrarRespaldo(r: RespaldoDatos): void {
 
 <template>
   <div class="versiones">
-    <NAlert v-if="servicio === 'meilisearch'" type="info" :show-icon="false" class="aviso-meili">
+    <NAlert v-if="servicio === 'meilisearch'" type="info" class="aviso-meili">
       {{ t.avisoMeilisearch }}
     </NAlert>
-    <NAlert v-if="servicio === 'ruby'" type="info" :show-icon="false" class="aviso-meili">
+    <NAlert v-if="servicio === 'ruby'" type="info" class="aviso-meili">
       {{ t.avisoRuby }}
     </NAlert>
-    <NAlert v-if="servicio === 'maven'" type="info" :show-icon="false" class="aviso-meili">
+    <NAlert v-if="servicio === 'maven'" type="info" class="aviso-meili">
       {{ t.avisoMaven }}
     </NAlert>
-    <NAlert v-if="necesitaJdk && !hayJdk" type="warning" :show-icon="false" class="aviso-meili">
+    <NAlert v-if="necesitaJdk && !hayJdk" type="warning" class="aviso-meili">
       {{ t.avisoJdk }}
     </NAlert>
     <div class="barra">
@@ -276,7 +276,6 @@ function pedirBorrarRespaldo(r: RespaldoDatos): void {
     <NAlert
       v-if="v.todas"
       type="warning"
-      :show-icon="false"
       class="aviso-meili"
       data-testid="versiones-antiguas-aviso"
       >{{ textos.versionesAntiguas.aviso }}</NAlert

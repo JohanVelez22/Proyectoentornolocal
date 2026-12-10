@@ -131,19 +131,14 @@ async function copiarEnlace(): Promise<void> {
       </div>
     </div>
     <div v-else class="herr">
-      <NAlert type="warning" :bordered="false">{{ t.subirAviso }}</NAlert>
+      <NAlert type="warning">{{ t.subirAviso }}</NAlert>
       <NSpin v-if="estado.revisando" size="small" :description="t.revisando" />
       <template v-else-if="estado.revision">
-        <NAlert
-          v-if="estado.revision.secretos > 0"
-          type="error"
-          :bordered="false"
-          data-testid="tr-secretos"
-        >
+        <NAlert v-if="estado.revision.secretos > 0" type="error" data-testid="tr-secretos">
           {{ t.secretosEncontrados(estado.revision.secretos) }}
         </NAlert>
         <p v-else class="herr-tenue">{{ t.sinSecretos }}</p>
-        <NAlert v-if="estado.revision.conEntrada" type="error" :bordered="false">
+        <NAlert v-if="estado.revision.conEntrada" type="error">
           {{ t.conEntrada }}
         </NAlert>
       </template>

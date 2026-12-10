@@ -129,7 +129,7 @@ async function confirmar(): Promise<void> {
           </div>
         </div>
         <p class="texto nota">{{ t.datosQuedan }}</p>
-        <NAlert v-if="sinEspacio" type="error" :bordered="false">{{ t.sinEspacio }}</NAlert>
+        <NAlert v-if="sinEspacio" type="error">{{ t.sinEspacio }}</NAlert>
       </template>
 
       <template v-else-if="dialogo.tipo === 'actualizar'">
@@ -150,7 +150,7 @@ async function confirmar(): Promise<void> {
       </template>
 
       <template v-if="dialogo.sinHuella">
-        <NAlert type="warning" :bordered="false" class="aviso">
+        <NAlert type="warning" class="aviso">
           <template #icon
             ><NIcon><Warning /></NIcon
           ></template>

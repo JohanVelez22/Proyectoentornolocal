@@ -94,7 +94,7 @@ onBeforeUnmount(() => {
 
 <template>
   <div class="herr">
-    <NAlert type="warning" :show-icon="false">{{ t.aviso }}</NAlert>
+    <NAlert type="warning">{{ t.aviso }}</NAlert>
     <div>
       <div class="herr-etiqueta">{{ t.ssid }}</div>
       <NInput

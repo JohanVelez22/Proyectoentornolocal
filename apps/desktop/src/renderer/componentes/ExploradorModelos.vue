@@ -332,7 +332,7 @@ async function actualizarCatalogo(): Promise<void> {
     </div>
 
     <!-- Lista -->
-    <NAlert v-if="errorCarga" type="error" :show-icon="false" data-testid="explorador-error">
+    <NAlert v-if="errorCarga" type="error" data-testid="explorador-error">
       <p class="error-texto">{{ esOllama ? errorCarga : t.errorBusqueda }}</p>
       <NButton size="small" ghost @click="cargar">{{ t.reintentar }}</NButton>
     </NAlert>

@@ -308,7 +308,7 @@ function partes(r: ResultadoBusqueda): { antes: string; mid: string; despues: st
 
 <template>
   <div class="herr">
-    <NAlert type="info" :show-icon="false">{{ t.explicacion }}</NAlert>
+    <NAlert type="info">{{ t.explicacion }}</NAlert>
 
     <div>
       <div class="herr-etiqueta">{{ t.origen }}</div>

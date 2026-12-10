@@ -311,7 +311,7 @@ function borrarClave(): void {
             class="mono"
           />
         </NFormItem>
-        <NAlert v-if="hostPrivado" type="warning" :show-icon="false" class="aviso-host">
+        <NAlert v-if="hostPrivado" type="warning" class="aviso-host">
           {{ textos.iaProyecto.hostPrivado }}
         </NAlert>
         <NFormItem :label="t.modelo" :feedback="t.modeloAyuda">

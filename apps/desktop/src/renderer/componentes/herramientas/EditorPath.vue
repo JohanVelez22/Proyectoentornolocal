@@ -231,7 +231,7 @@ const razon = (r: string): string => (t.razones as Record<string, string>)[r] ??
       }}</NButton>
     </div>
 
-    <NAlert v-if="ambito === 'sistema'" type="warning" :show-icon="false">
+    <NAlert v-if="ambito === 'sistema'" type="warning">
       {{ t.sistemaAviso }}
       <div v-if="!editando" class="herr-fila">
         <NButton size="small" @click="editando = true">{{ t.editarSistema }}</NButton>
@@ -362,7 +362,7 @@ const razon = (r: string): string => (t.razones as Record<string, string>)[r] ??
       <p v-else-if="vista.avisoLongitud" class="ambar">
         {{ rellenar(t.longitudAviso, { n: estado?.topeAviso ?? 1024 }) }}
       </p>
-      <NAlert v-if="riesgos.length" type="error" :show-icon="false" data-testid="path-riesgos">
+      <NAlert v-if="riesgos.length" type="error" data-testid="path-riesgos">
         <strong>{{ t.riesgoCarpeta }}</strong>
         <ul class="diferencias">
           <li v-for="(x, i) in riesgos" :key="i">
@@ -418,10 +418,10 @@ const razon = (r: string): string => (t.razones as Record<string, string>)[r] ??
         rellenar(t.respaldoFecha, { fecha: fechaRespaldo })
       }}</span>
     </div>
-    <NAlert v-if="respaldo && !respaldoDirecto" type="info" :show-icon="false">
+    <NAlert v-if="respaldo && !respaldoDirecto" type="info">
       {{ t.respaldoAjeno }}
     </NAlert>
-    <NAlert v-if="guardadoOk" type="success" :show-icon="false" data-testid="path-guardado">
+    <NAlert v-if="guardadoOk" type="success" data-testid="path-guardado">
       {{ t.guardado }} {{ t.terminales }}
     </NAlert>
 
@@ -449,7 +449,7 @@ const razon = (r: string): string => (t.razones as Record<string, string>)[r] ??
         <template v-if="vistaDeshacer">
           <div class="herr-etiqueta">{{ t.deshacerVista }}</div>
           <code class="valor" data-testid="path-deshacer-valor">{{ vistaDeshacer.valor }}</code>
-          <NAlert v-if="vistaDeshacer.riesgos.length" type="error" :show-icon="false">
+          <NAlert v-if="vistaDeshacer.riesgos.length" type="error">
             <strong>{{ t.riesgoCarpeta }}</strong>
             <ul class="diferencias">
               <li v-for="(x, i) in vistaDeshacer.riesgos" :key="i">

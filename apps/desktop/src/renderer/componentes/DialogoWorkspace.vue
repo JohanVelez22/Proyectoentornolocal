@@ -143,7 +143,7 @@ async function guardar(): Promise<void> {
         />
       </NFormItem>
 
-      <NAlert type="info" :show-icon="false" class="aviso">{{ t.aviso }}</NAlert>
+      <NAlert type="info" class="aviso">{{ t.aviso }}</NAlert>
 
       <section class="grupo">
         <h4 class="subtitulo">{{ t.secciones.instancias }}</h4>

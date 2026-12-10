@@ -302,7 +302,7 @@ onBeforeUnmount(() => senal?.abort());
           </tbody>
         </table>
       </div>
-      <NAlert v-for="r in falladas" :key="r.ruta" type="warning" :show-icon="false">
+      <NAlert v-for="r in falladas" :key="r.ruta" type="warning">
         {{ nombreDe(r.ruta) }}: {{ mensajeDeError(r.error) }}
       </NAlert>
     </template>

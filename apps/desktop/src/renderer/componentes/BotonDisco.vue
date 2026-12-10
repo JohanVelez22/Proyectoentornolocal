@@ -421,18 +421,10 @@ const textoMotivo = (m: string): string =>
         <p v-if="veredicto === 'liberado' && resultado.enPapelera > 0" class="nota">
           {{ t.enPapelera(formatoBytes(resultado.enPapelera)) }}
         </p>
-        <NAlert v-if="veredicto === 'solo-papelera'" type="info" :bordered="false">{{
-          tp.soloPapelera
-        }}</NAlert>
-        <NAlert v-else-if="veredicto === 'todo-en-uso'" type="warning" :bordered="false">{{
-          tp.todoEnUso
-        }}</NAlert>
-        <NAlert v-else-if="veredicto === 'cancelado'" type="warning" :bordered="false">{{
-          t.cancelado
-        }}</NAlert>
-        <NAlert v-else-if="veredicto === 'nada'" type="info" :bordered="false">{{
-          tp.nada
-        }}</NAlert>
+        <NAlert v-if="veredicto === 'solo-papelera'" type="info">{{ tp.soloPapelera }}</NAlert>
+        <NAlert v-else-if="veredicto === 'todo-en-uso'" type="warning">{{ tp.todoEnUso }}</NAlert>
+        <NAlert v-else-if="veredicto === 'cancelado'" type="warning">{{ t.cancelado }}</NAlert>
+        <NAlert v-else-if="veredicto === 'nada'" type="info">{{ tp.nada }}</NAlert>
         <p v-if="resultado.saltados > 0" class="nota">{{ t.saltados(resultado.saltados) }}</p>
         <p v-if="libreAhora !== null" class="nota">
           {{ tp.ahoraLibres(formatoBytes(libreAhora)) }}

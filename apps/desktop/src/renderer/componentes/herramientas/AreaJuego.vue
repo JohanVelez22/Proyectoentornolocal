@@ -286,7 +286,7 @@ onBeforeUnmount(() => {
 
     <!-- El editor sigue montado (v-show) para no perder el código al ir a los retos y volver. -->
     <div v-show="modo === 'editor'" class="modo-editor">
-      <NAlert type="warning" :show-icon="false" data-testid="aviso-juego">{{ t.aviso }}</NAlert>
+      <NAlert type="warning" data-testid="aviso-juego">{{ t.aviso }}</NAlert>
 
       <div class="controles">
         <label class="campo">
@@ -344,7 +344,7 @@ onBeforeUnmount(() => {
         </div>
       </div>
 
-      <NAlert v-if="sinRuntime" type="info" :show-icon="false" data-testid="sin-runtime">
+      <NAlert v-if="sinRuntime" type="info" data-testid="sin-runtime">
         <div class="herr-fila">
           <span>{{ rellenar(t.sinRuntime, { lenguaje: NOMBRES[lenguaje] }) }}</span>
           <NButton size="small" type="primary" @click="irAVersiones">{{ t.irVersiones }}</NButton>
@@ -404,7 +404,7 @@ onBeforeUnmount(() => {
           <code>{{ segundos(resultado.duracionMs) }}</code>
           <span class="herr-tenue">{{ NOMBRES[resultado.lenguaje] }} {{ resultado.version }}</span>
         </p>
-        <NAlert v-if="fin" type="warning" :show-icon="false">{{ fin }}</NAlert>
+        <NAlert v-if="fin" type="warning">{{ fin }}</NAlert>
         <div class="salidas">
           <div class="salida">
             <h4>{{ t.salida }}</h4>

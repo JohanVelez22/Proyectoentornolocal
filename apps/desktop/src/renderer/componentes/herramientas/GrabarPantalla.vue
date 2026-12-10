@@ -43,8 +43,8 @@ async function abrir(): Promise<void> {
         {{ t.abrir }}
       </NButton>
     </div>
-    <NAlert v-if="abierta === true" type="success" :show-icon="false">{{ t.abierta }}</NAlert>
-    <NAlert v-else-if="abierta === false" type="warning" :show-icon="false">
+    <NAlert v-if="abierta === true" type="success">{{ t.abierta }}</NAlert>
+    <NAlert v-else-if="abierta === false" type="warning">
       {{ t.noSePudo }}
     </NAlert>
     <section class="guia" :aria-labelledby="'guia-grabar'">

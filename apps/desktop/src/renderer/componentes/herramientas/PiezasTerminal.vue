@@ -401,13 +401,7 @@ async function aplicar(): Promise<void> {
       {{ seccion === 'personalizar' ? t.introPersonalizar : t.introUtilidades }}
     </p>
 
-    <NAlert
-      v-if="otroSistema && sistema"
-      type="info"
-      :show-icon="false"
-      :bordered="false"
-      data-testid="piezas-otro-sistema"
-    >
+    <NAlert v-if="otroSistema && sistema" type="info" data-testid="piezas-otro-sistema">
       {{ tf.otroSistema(NOMBRE_SISTEMA[sistema]) }}
     </NAlert>
 
@@ -439,14 +433,7 @@ async function aplicar(): Promise<void> {
       <p v-if="!estado && ocupado('estado')" class="herr-tenue">{{ t.cargando }}</p>
     </section>
 
-    <NAlert
-      v-if="aviso?.en === 'estado'"
-      type="success"
-      :show-icon="false"
-      :bordered="false"
-      role="status"
-      data-testid="piezas-aviso"
-    >
+    <NAlert v-if="aviso?.en === 'estado'" type="success" role="status" data-testid="piezas-aviso">
       {{ aviso.texto }}
     </NAlert>
 
@@ -601,14 +588,7 @@ async function aplicar(): Promise<void> {
             @copiar="copiarComando"
             @cancelar="comando = null"
           />
-          <NAlert
-            v-if="aviso?.en === p.id"
-            type="success"
-            :show-icon="false"
-            :bordered="false"
-            role="status"
-            data-testid="piezas-aviso"
-          >
+          <NAlert v-if="aviso?.en === p.id" type="success" role="status" data-testid="piezas-aviso">
             {{ aviso.texto }}
             <details v-if="aviso.salida?.trim()" class="piezas-salida">
               <summary>{{ textos.instalaciones.winget.verSalida }}</summary>
@@ -691,14 +671,7 @@ async function aplicar(): Promise<void> {
               <NButton size="small" @click="vista = null">{{ textos.acciones.cancelar }}</NButton>
             </div>
           </section>
-          <NAlert
-            v-if="aviso?.en === i.id"
-            type="success"
-            :show-icon="false"
-            :bordered="false"
-            role="status"
-            data-testid="piezas-aviso"
-          >
+          <NAlert v-if="aviso?.en === i.id" type="success" role="status" data-testid="piezas-aviso">
             {{ aviso.texto }}
           </NAlert>
         </li>
@@ -761,14 +734,7 @@ async function aplicar(): Promise<void> {
             @copiar="copiarComando"
             @cancelar="comando = null"
           />
-          <NAlert
-            v-if="aviso?.en === p.id"
-            type="success"
-            :show-icon="false"
-            :bordered="false"
-            role="status"
-            data-testid="piezas-aviso"
-          >
+          <NAlert v-if="aviso?.en === p.id" type="success" role="status" data-testid="piezas-aviso">
             {{ aviso.texto }}
           </NAlert>
         </li>

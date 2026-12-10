@@ -126,34 +126,21 @@ function decodificar(): void {
 
     <template v-if="ok">
       <div class="avisos">
-        <NAlert v-if="aviso('sinTls')" type="warning" :show-icon="false" data-testid="aviso-tls">{{
+        <NAlert v-if="aviso('sinTls')" type="warning" data-testid="aviso-tls">{{
           t.avisoSinTls
         }}</NAlert>
-        <NAlert
-          v-if="aviso('credenciales')"
-          type="error"
-          :show-icon="false"
-          data-testid="aviso-credenciales"
-          >{{ t.avisoCredenciales }}</NAlert
-        >
-        <NAlert
-          v-if="aviso('homografo')"
-          type="error"
-          :show-icon="false"
-          data-testid="aviso-homografo"
-          >{{
-            rellenar(t.avisoHomografo, {
-              etiquetas: [...ok.host.etiquetasMezcladas, ...ok.host.etiquetasConfundibles].join(
-                ', ',
-              ),
-            })
-          }}</NAlert
-        >
+        <NAlert v-if="aviso('credenciales')" type="error" data-testid="aviso-credenciales">{{
+          t.avisoCredenciales
+        }}</NAlert>
+        <NAlert v-if="aviso('homografo')" type="error" data-testid="aviso-homografo">{{
+          rellenar(t.avisoHomografo, {
+            etiquetas: [...ok.host.etiquetasMezcladas, ...ok.host.etiquetasConfundibles].join(', '),
+          })
+        }}</NAlert>
         <!-- H-02: imitación de una marca conocida (con el dominio real) o TLD poco común. -->
         <NAlert
           v-if="aviso('imitacion') && ok.imitacion"
           type="error"
-          :show-icon="false"
           data-testid="aviso-imitacion"
         >
           <p class="aviso-titulo">
@@ -168,22 +155,11 @@ function decodificar(): void {
             <li v-for="m in ok.imitacion.motivos" :key="m">{{ tq.motivos[m] }}</li>
           </ul>
         </NAlert>
-        <NAlert
-          v-else-if="aviso('tldPocoComun')"
-          type="warning"
-          :show-icon="false"
-          data-testid="aviso-tld"
-          >{{ rellenar(tq.avisoTld, { tld: ok.host.ascii.split('.').pop() ?? '' }) }}</NAlert
-        >
-        <NAlert v-if="aviso('esquemaAsumido')" type="info" :show-icon="false">{{
-          t.avisoEsquema
+        <NAlert v-else-if="aviso('tldPocoComun')" type="warning" data-testid="aviso-tld">{{
+          rellenar(tq.avisoTld, { tld: ok.host.ascii.split('.').pop() ?? '' })
         }}</NAlert>
-        <NAlert
-          v-if="rastreoActual.length > 0"
-          type="warning"
-          :show-icon="false"
-          data-testid="aviso-rastreo"
-        >
+        <NAlert v-if="aviso('esquemaAsumido')" type="info">{{ t.avisoEsquema }}</NAlert>
+        <NAlert v-if="rastreoActual.length > 0" type="warning" data-testid="aviso-rastreo">
           <div class="herr-fila">
             <span>{{ rellenar(t.avisoRastreo, { claves: rastreoActual.join(', ') }) }}</span>
             <NButton

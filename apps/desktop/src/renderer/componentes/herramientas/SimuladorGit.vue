@@ -137,9 +137,7 @@ const recortar = (s: string, max = 16): string => (s.length > max ? `${s.slice(0
         </div>
       </template>
       <p v-else class="herr-ok" data-testid="sim-completo">{{ t.todosHechos }}</p>
-      <NAlert v-if="retoHecho" type="success" :bordered="false" :show-icon="false" role="status">{{
-        t.retoHecho
-      }}</NAlert>
+      <NAlert v-if="retoHecho" type="success" role="status">{{ t.retoHecho }}</NAlert>
     </section>
 
     <section class="termina" :aria-label="t.terminal">

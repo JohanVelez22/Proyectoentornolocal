@@ -266,8 +266,8 @@ async function abrirRegistro(v: VistaTarea): Promise<void> {
     </div>
 
     <div v-if="abierto" :id="idPanel" class="panel">
-      <NAlert type="info" :show-icon="false" class="aviso">{{ t.soloAbierta }}</NAlert>
-      <NAlert type="warning" :show-icon="false" class="aviso">
+      <NAlert type="info" class="aviso">{{ t.soloAbierta }}</NAlert>
+      <NAlert type="warning" class="aviso">
         <template v-for="(tr, i) in tramosCodigo(t.repoEjecuta)" :key="i">
           <code v-if="tr.codigo">{{ tr.texto }}</code>
           <template v-else>{{ tr.texto }}</template>
@@ -404,7 +404,7 @@ async function abrirRegistro(v: VistaTarea): Promise<void> {
                 {{ t.yml.guardarEn }}
               </NButton>
             </div>
-            <NAlert v-if="v.bloqueo" type="warning" :show-icon="false" class="bloqueo">
+            <NAlert v-if="v.bloqueo" type="warning" class="bloqueo">
               {{ motivoTexto(v.bloqueo) }}
               <NButton
                 v-if="v.bloqueo === 'sin_confirmar'"

@@ -59,7 +59,7 @@ function copiar(): void {
     <NSpace v-if="hosts.pendientes.length" size="small" class="dominios">
       <NTag v-for="d in hosts.pendientes" :key="d" size="small" :bordered="false">{{ d }}</NTag>
     </NSpace>
-    <NAlert v-if="fallo" type="error" :show-icon="false" class="fallo">
+    <NAlert v-if="fallo" type="error" class="fallo">
       {{ textoMotivo }}
     </NAlert>
     <NSpace size="small">

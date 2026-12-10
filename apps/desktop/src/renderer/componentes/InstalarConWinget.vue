@@ -103,14 +103,7 @@ async function confirmar(): Promise<void> {
       <p v-if="fallo" class="error" role="alert">{{ t.fallo }}</p>
     </section>
 
-    <NAlert
-      v-if="resultado"
-      type="success"
-      :show-icon="false"
-      :bordered="false"
-      role="status"
-      :data-testid="`winget-${app}-resultado`"
-    >
+    <NAlert v-if="resultado" type="success" role="status" :data-testid="`winget-${app}-resultado`">
       {{ resultado.resultado === 'ya-estaba' ? t.yaEstaba : t.hecho }}
       <details v-if="resultado.salida.trim()" class="salida">
         <summary>{{ t.verSalida }}</summary>

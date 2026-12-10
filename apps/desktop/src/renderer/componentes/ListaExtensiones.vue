@@ -65,7 +65,7 @@ function instalar(e: ExtensionPhp): void {
 
 <template>
   <div class="extensiones">
-    <NAlert type="info" :show-icon="false">{{ t.ayuda }}</NAlert>
+    <NAlert type="info">{{ t.ayuda }}</NAlert>
     <NInput v-model:value="buscar" clearable :placeholder="t.buscar" class="buscar" />
     <div v-if="lista === null" class="filas">
       <NSkeleton v-for="i in 6" :key="i" height="38px" :sharp="false" />

@@ -160,7 +160,6 @@ async function quitar(): Promise<void> {
     <NAlert
       v-if="estado && estado.proveedores.length === 0"
       type="info"
-      :show-icon="false"
       data-testid="voz-lectura-sin-proveedores"
     >
       {{ t.sinProveedoresLectura }}

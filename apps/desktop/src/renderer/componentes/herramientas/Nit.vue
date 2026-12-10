@@ -82,8 +82,6 @@ const error = computed(() => {
       <NAlert
         v-if="resultado.dvEscrito !== null"
         :type="resultado.dvEscrito === resultado.dv ? 'success' : 'error'"
-        :show-icon="false"
-        :bordered="false"
         data-testid="nit-verificacion"
       >
         {{
@@ -107,7 +105,7 @@ const error = computed(() => {
       </details>
     </section>
 
-    <NAlert type="info" :show-icon="false" :bordered="false" data-testid="nit-cedula">
+    <NAlert type="info" data-testid="nit-cedula">
       <strong>{{ t.cedulaTitulo }}</strong> {{ t.cedula }}
     </NAlert>
     <p class="herr-tenue">{{ t.privacidad }}</p>

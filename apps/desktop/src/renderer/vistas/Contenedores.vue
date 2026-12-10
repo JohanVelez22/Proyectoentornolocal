@@ -206,7 +206,7 @@ function registros(c: Contenedor): void {
     </NAlert>
 
     <NAlert v-if="remoto" type="warning" :show-icon="true" class="nota">{{ t.remoto }}</NAlert>
-    <NAlert v-if="estado?.origen === 'path'" type="info" :show-icon="false" class="nota">
+    <NAlert v-if="estado?.origen === 'path'" type="info" class="nota">
       {{ t.desdePath }}
     </NAlert>
 

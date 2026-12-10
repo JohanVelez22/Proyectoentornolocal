@@ -272,7 +272,6 @@ async function abrir(nombre: string): Promise<void> {
       <NAlert
         v-if="etapa === 'virtualizacion-apagada'"
         type="warning"
-        :show-icon="false"
         data-testid="wsl-virtualizacion"
       >
         {{ t.virtApagada }}
@@ -311,41 +310,25 @@ async function abrir(nombre: string): Promise<void> {
         :segundos="segundosInstalar"
         data-testid="wsl-progreso"
       />
-      <NAlert
-        v-if="resultado === 'instalado'"
-        type="success"
-        :show-icon="false"
-        data-testid="wsl-resultado"
-        >{{ t.resInstalado }}</NAlert
-      >
-      <NAlert
-        v-else-if="resultado === 'cancelado'"
-        type="info"
-        :show-icon="false"
-        data-testid="wsl-resultado"
-        >{{ t.resCancelado }}</NAlert
-      >
-      <NAlert
-        v-else-if="resultado === 'tiempo'"
-        type="warning"
-        :show-icon="false"
-        data-testid="wsl-resultado"
-        >{{ t.resTiempo }}</NAlert
-      >
-      <NAlert
-        v-else-if="resultado === 'fallo'"
-        type="error"
-        :show-icon="false"
-        data-testid="wsl-resultado"
-        >{{ t.resFallo }}</NAlert
-      >
+      <NAlert v-if="resultado === 'instalado'" type="success" data-testid="wsl-resultado">{{
+        t.resInstalado
+      }}</NAlert>
+      <NAlert v-else-if="resultado === 'cancelado'" type="info" data-testid="wsl-resultado">{{
+        t.resCancelado
+      }}</NAlert>
+      <NAlert v-else-if="resultado === 'tiempo'" type="warning" data-testid="wsl-resultado">{{
+        t.resTiempo
+      }}</NAlert>
+      <NAlert v-else-if="resultado === 'fallo'" type="error" data-testid="wsl-resultado">{{
+        t.resFallo
+      }}</NAlert>
       <RegistroPasos :pasos="pasos" />
     </section>
 
     <!-- 3. Reiniciar (nunca automático) -->
     <section v-if="mostrarReinicio" class="wsl-paso" data-testid="wsl-reinicio">
       <h3 class="wsl-titulo">{{ numeroPaso.reinicio }}. {{ sinNumero(t.paso3) }}</h3>
-      <NAlert type="warning" :title="t.rebTitulo" :show-icon="false">{{ t.rebTexto }}</NAlert>
+      <NAlert type="warning" :title="t.rebTitulo">{{ t.rebTexto }}</NAlert>
       <div v-if="!reinicioProgramado" class="herr-fila">
         <NButton
           ghost
@@ -391,11 +374,10 @@ async function abrir(nombre: string): Promise<void> {
         v-if="etapa === 'listo'"
         type="success"
         :title="t.listoTitulo"
-        :show-icon="false"
         data-testid="wsl-listo"
         >{{ t.listoTexto }}</NAlert
       >
-      <NAlert v-else type="warning" :show-icon="false">{{ t.listoSinDistro }}</NAlert>
+      <NAlert v-else type="warning">{{ t.listoSinDistro }}</NAlert>
 
       <table v-if="estado?.lista.distribuciones.length" class="wsl-tabla" data-testid="wsl-tabla">
         <thead>
@@ -525,7 +507,7 @@ async function abrir(nombre: string): Promise<void> {
         }}</code>
       </p>
       <p>{{ t.dlgEfecto }}</p>
-      <NAlert type="warning" :show-icon="false" class="wsl-aviso">{{ t.dlgUac }}</NAlert>
+      <NAlert type="warning" class="wsl-aviso">{{ t.dlgUac }}</NAlert>
       <p>{{ t.dlgReinicio }}</p>
       <NCheckbox v-model:checked="entiendeInstalar" data-testid="wsl-entiendo">{{
         t.dlgEntiendo

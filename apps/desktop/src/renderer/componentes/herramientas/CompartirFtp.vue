@@ -210,16 +210,11 @@ async function abrirRecibidos(): Promise<void> {
     }}</NAlert>
 
     <template v-if="!activa && !iniciando">
-      <NAlert v-if="estado?.fin === 'vencio'" type="warning" :show-icon="false">{{
-        tf.fin.vencio
-      }}</NAlert>
-      <NAlert v-else-if="estado?.fin === 'tope'" type="info" :show-icon="false">{{
-        tf.fin.tope
-      }}</NAlert>
+      <NAlert v-if="estado?.fin === 'vencio'" type="warning">{{ tf.fin.vencio }}</NAlert>
+      <NAlert v-else-if="estado?.fin === 'tope'" type="info">{{ tf.fin.tope }}</NAlert>
       <NAlert
         v-else-if="estado?.fin === 'red'"
         type="warning"
-        :show-icon="false"
         data-testid="compartir-ftp-fin-red"
         >{{ tf.finRed }}</NAlert
       >
@@ -420,9 +415,7 @@ async function abrirRecibidos(): Promise<void> {
             :height="6"
             :aria-label="tr.recibidos"
           />
-          <NAlert v-if="recepcion.sinEspacio" type="warning" :show-icon="false">{{
-            tr.sinEspacio
-          }}</NAlert>
+          <NAlert v-if="recepcion.sinEspacio" type="warning">{{ tr.sinEspacio }}</NAlert>
         </div>
       </section>
     </template>
@@ -522,7 +515,7 @@ async function abrirRecibidos(): Promise<void> {
         <div class="herr-etiqueta">{{ t.confirmar.rutaReal }}</div>
         <code class="ruta-exacta">{{ vista.real }}</code>
       </template>
-      <NAlert type="warning" :show-icon="false" class="aviso">{{
+      <NAlert type="warning" class="aviso">{{
         conSubida
           ? tf.confirmarAvisoSubir(duracionTexto, tamanoLegible((topeTotal ?? 0) * 1024 * 1024))
           : tf.confirmarAviso(duracionTexto)

@@ -143,15 +143,10 @@ function copiarComando(): void {
     <h3 class="omp-paso" data-paso-omp="fuente">{{ tp.pasoFuente }}</h3>
     <section class="omp-bloque">
       <div class="herr-etiqueta">{{ t.fuente }}</div>
-      <NAlert
-        v-if="estado?.fuenteNerd === 'detectada'"
-        type="success"
-        :show-icon="false"
-        :bordered="false"
-      >
+      <NAlert v-if="estado?.fuenteNerd === 'detectada'" type="success">
         {{ t.fuenteDetectada }}
       </NAlert>
-      <NAlert v-else-if="estado" type="warning" :show-icon="false" :bordered="false">
+      <NAlert v-else-if="estado" type="warning">
         {{ t.fuenteNo }}
       </NAlert>
       <!-- Primero la lista (instala sin Oh My Posh); después la vía manual y, al final, usarla. -->
@@ -269,7 +264,7 @@ function copiarComando(): void {
 
     <section v-if="estado?.politica?.bloquea" class="omp-bloque" data-testid="omp-politica">
       <div class="herr-etiqueta">{{ t.politica }}</div>
-      <NAlert type="warning" :show-icon="false" :bordered="false">
+      <NAlert type="warning">
         {{ t.politicaBloquea(estado.politica.efectiva) }}
       </NAlert>
       <p v-if="estado.politica.porDirectiva" class="herr-tenue">{{ t.politicaDirectiva }}</p>
@@ -286,12 +281,7 @@ function copiarComando(): void {
       </template>
       <template v-else>
         <p class="herr-tenue" data-testid="omp-politica-explica">{{ t.politicaExplica }}</p>
-        <NAlert
-          v-if="estado?.politica?.rebaja"
-          type="warning"
-          :show-icon="false"
-          data-testid="omp-politica-rebaja"
-        >
+        <NAlert v-if="estado?.politica?.rebaja" type="warning" data-testid="omp-politica-rebaja">
           {{ t.politicaRebaja }}
         </NAlert>
         <div class="herr-fila">

@@ -313,12 +313,7 @@ function copiaDe(v: VistaTemaWsl | VistaDeshacerWsl): string {
         </template>
 
         <template v-else-if="usuario">
-          <NAlert
-            :type="instalado ? 'success' : 'info'"
-            :show-icon="false"
-            :bordered="false"
-            data-testid="wsl-estado-programa"
-          >
+          <NAlert :type="instalado ? 'success' : 'info'" data-testid="wsl-estado-programa">
             {{ instalado ? t.instalado(NOMBRES[programa]) : t.noInstalado(NOMBRES[programa]) }}
           </NAlert>
 
@@ -393,12 +388,7 @@ function copiaDe(v: VistaTemaWsl | VistaDeshacerWsl): string {
 
           <div v-if="panel" class="panel" data-testid="wsl-panel">
             <div class="herr-etiqueta">{{ ta.vistaPrevia }}</div>
-            <NAlert
-              v-if="panel.modo === 'deshacer'"
-              type="warning"
-              :show-icon="false"
-              :bordered="false"
-            >
+            <NAlert v-if="panel.modo === 'deshacer'" type="warning">
               {{ ta.deshacerAviso(copiaDe(panel.vista)) }}
             </NAlert>
             <p v-if="!panel.vista.cambia" class="herr-tenue">{{ ta.sinCambios }}</p>

@@ -430,12 +430,7 @@ function alCambiarVisible(v: boolean): void {
               />
             </NFormItem>
           </div>
-          <NAlert
-            v-if="avisoPhp && usaPhp(datos.tipo)"
-            type="info"
-            :show-icon="false"
-            class="aviso-php"
-          >
+          <NAlert v-if="avisoPhp && usaPhp(datos.tipo)" type="info" class="aviso-php">
             {{ avisoPhp }}
           </NAlert>
           <small v-if="usaProxy(datos.tipo)" class="ayuda bloque">{{ t.puertoProxyAyuda }}</small>

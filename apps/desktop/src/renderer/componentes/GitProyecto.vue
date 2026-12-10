@@ -227,12 +227,7 @@ function abrirRemoto(): void {
     >
       <div v-if="!previa" class="cargando"><NSpin :size="16" /> {{ ta.comprobando }}</div>
       <template v-else>
-        <NAlert
-          v-if="previa.estado === 'al_dia'"
-          type="success"
-          :show-icon="true"
-          :bordered="false"
-        >
+        <NAlert v-if="previa.estado === 'al_dia'" type="success" :show-icon="true">
           {{ ta.alDia(previa.upstream ?? 'origin') }}
         </NAlert>
         <template v-else-if="previa.estado === 'avance'">
@@ -248,7 +243,7 @@ function abrirRemoto(): void {
             {{ ta.yMas(previa.atras - previa.entrantes.length) }}
           </p>
         </template>
-        <NAlert v-else type="warning" :show-icon="true" :bordered="false">
+        <NAlert v-else type="warning" :show-icon="true">
           {{
             previa.estado === 'divergida'
               ? ta.divergida(previa.adelante, previa.atras)

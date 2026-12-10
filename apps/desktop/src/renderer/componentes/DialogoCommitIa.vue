@@ -99,7 +99,7 @@ async function hacerCommit(): Promise<void> {
     :style="{ width: '620px', maxWidth: 'calc(100vw - 32px)' }"
     :auto-focus="false"
   >
-    <NAlert v-if="usables.length === 0" type="warning" :show-icon="false">
+    <NAlert v-if="usables.length === 0" type="warning">
       {{ t.sinProveedores }}
     </NAlert>
     <template v-else>

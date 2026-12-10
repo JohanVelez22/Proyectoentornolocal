@@ -160,13 +160,13 @@ function registros(p: ProyectoCompose): void {
         </div>
       </header>
 
-      <NAlert v-if="estadoDe(p)?.composeDisponible === false" type="warning" :show-icon="false">
+      <NAlert v-if="estadoDe(p)?.composeDisponible === false" type="warning">
         {{ tc.sinCompose(NOMBRES[tienda.motor ?? 'docker']) }}
       </NAlert>
-      <NAlert v-else-if="estadoDe(p)?.proveedor" type="error" :show-icon="false">
+      <NAlert v-else-if="estadoDe(p)?.proveedor" type="error">
         {{ tc.bloqueadoProveedor }}
       </NAlert>
-      <NAlert v-else-if="estadoDe(p)?.error" type="error" :show-icon="false">
+      <NAlert v-else-if="estadoDe(p)?.error" type="error">
         {{ tc.errorArchivo }} <code class="error">{{ estadoDe(p)?.error }}</code>
       </NAlert>
       <ul v-else-if="estadoDe(p)?.servicios.length" class="servicios" :aria-label="tc.servicios">

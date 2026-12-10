@@ -1198,7 +1198,7 @@ watch(host, (h) => {
       role="alertdialog"
       :aria-label="t.cambioExterno.titulo"
     >
-      <NAlert type="warning" :bordered="false" :show-icon="false">
+      <NAlert type="warning">
         <strong>{{ t.cambioExterno.titulo }}</strong>
         <p>{{ t.cambioExterno.texto }}</p>
       </NAlert>

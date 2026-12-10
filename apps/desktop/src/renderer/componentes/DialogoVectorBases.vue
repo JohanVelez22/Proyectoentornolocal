@@ -189,7 +189,7 @@ const todasMarcadas = computed(
           </span>
         </li>
       </ul>
-      <NAlert v-if="conAviso.length" type="warning" :show-icon="false" class="aviso">
+      <NAlert v-if="conAviso.length" type="warning" class="aviso">
         {{ t.realesTexto(conAviso.length) }}
         <div class="aviso-accion">
           <NButton

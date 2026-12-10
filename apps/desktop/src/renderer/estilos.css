@@ -899,6 +899,18 @@ html.cambiando-tema *::after {
 }
 
 /*
+ * Avisos (NAlert) en los 31 temas (ronda del 11 dic, P2): tinte tenue, borde fino e icono vienen
+ * del tema (`avisosTema` en tema.ts); aquí la franja lateral de 3 px en el color del tipo (Naive
+ * expone `--n-icon-color` en cada aviso) y el título en seminegrita.
+ */
+.n-alert {
+  box-shadow: inset 3px 0 0 var(--n-icon-color);
+}
+.n-alert .n-alert-body__title {
+  font-weight: 600;
+}
+
+/*
  * Avisos dentro de una herramienta (QA 0.2.2, H-17): el cuerpo de los NAlert usa el mismo tamaño
  * que el texto de alrededor (13 px) en vez de los 14–15 px de Naive, que los hacía destacar de más.
  */

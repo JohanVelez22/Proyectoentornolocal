@@ -185,7 +185,6 @@ function pedirPrueba(c: ComboIa): void {
                   ? 'warning'
                   : 'success'
             "
-            :show-icon="false"
           >
             {{
               !resultados[c.id]!.ok

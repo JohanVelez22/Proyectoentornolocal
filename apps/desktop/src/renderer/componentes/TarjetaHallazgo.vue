@@ -164,7 +164,7 @@ const resultado = computed(() => {
         </template>
       </div>
     </div>
-    <NAlert v-if="resultado" :type="resultado.tipo" :show-icon="false" class="resultado">
+    <NAlert v-if="resultado" :type="resultado.tipo" class="resultado">
       {{ resultado.texto }}
     </NAlert>
   </article>

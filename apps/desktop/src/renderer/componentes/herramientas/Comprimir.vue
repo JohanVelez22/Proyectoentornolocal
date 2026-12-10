@@ -139,7 +139,7 @@ async function optimizar(): Promise<void> {
         </dd>
       </dl>
       <p v-if="pdf.archivo" class="herr-ok">{{ t.guardado(pdf.archivo) }}</p>
-      <NAlert v-else type="info" :show-icon="false">{{ t.sinMejora }}</NAlert>
+      <NAlert v-else type="info">{{ t.sinMejora }}</NAlert>
     </template>
   </div>
 </template>

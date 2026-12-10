@@ -50,7 +50,7 @@ const estado = computed(() => (props.captador.encendido ? 'encendido' : 'apagado
       />
     </header>
 
-    <NAlert v-if="captador.avisoMantenimiento" type="warning" :show-icon="false" class="aviso">
+    <NAlert v-if="captador.avisoMantenimiento" type="warning" class="aviso">
       {{ t.captador.avisoMantenimiento }}
     </NAlert>
 

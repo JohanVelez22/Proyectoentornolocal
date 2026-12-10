@@ -660,7 +660,6 @@ const filasConexion = computed(() => [
         <NAlert
           v-else-if="externo"
           type="info"
-          :show-icon="false"
           class="aviso-externo"
           data-testid="ia-ollama-externo"
         >
@@ -705,13 +704,7 @@ const filasConexion = computed(() => [
         </div>
 
         <!-- Qué cabe en su equipo -->
-        <NAlert
-          v-if="compat"
-          type="info"
-          :show-icon="false"
-          class="aviso-compat"
-          data-testid="ia-compat-sugerencia"
-        >
+        <NAlert v-if="compat" type="info" class="aviso-compat" data-testid="ia-compat-sugerencia">
           <strong>{{ textoSugerencia(compat.sugerencia, tc) }}</strong>
           <br />
           <small>{{ tc.aviso }}</small>

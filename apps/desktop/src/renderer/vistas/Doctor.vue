@@ -293,7 +293,7 @@ const firefoxActivos = computed(() => conf.value?.firefox.some((p) => p.activo) 
       </h3>
       <!-- Sin CA solo se dice que falta: «Windows ya confía…» la contradecía (QA final, I3). -->
       <p v-if="conf?.caCreada" class="descripcion">{{ tc.texto }}</p>
-      <NAlert v-if="conf && !conf.caCreada" type="info" :show-icon="false">
+      <NAlert v-if="conf && !conf.caCreada" type="info">
         {{ tc.sinCa }}
         <div class="sin-ca-accion">
           <NButton size="small" type="primary" @click="irAAjustesCa">
@@ -390,13 +390,13 @@ const firefoxActivos = computed(() => conf.value?.firefox.some((p) => p.activo) 
               </NCheckbox>
             </li>
           </ul>
-          <NAlert v-if="sinSeleccion" type="warning" :show-icon="false">
+          <NAlert v-if="sinSeleccion" type="warning">
             {{ t.dialogo.sinSeleccion }}
           </NAlert>
           <p>{{ t.dialogo.reglasNota }}</p>
         </template>
         <p v-if="puertoNuevo !== null">{{ t.dialogo.puerto(puertoNuevo) }}</p>
-        <NAlert v-if="pedido.reparacion.requiereAdmin" type="warning" :show-icon="false">
+        <NAlert v-if="pedido.reparacion.requiereAdmin" type="warning">
           {{ t.dialogo.admin }}
         </NAlert>
       </template>

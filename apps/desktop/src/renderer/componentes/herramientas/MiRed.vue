@@ -259,9 +259,7 @@ const perfilTexto = (p: string | null): string =>
       <NCheckbox v-if="hayAdministrativas" v-model:checked="verAdministrativas">{{
         t.carpetas.mostrarAdministrativas
       }}</NCheckbox>
-      <NAlert v-if="mensajeCarpetas" type="success" :show-icon="false" role="status">{{
-        mensajeCarpetas
-      }}</NAlert>
+      <NAlert v-if="mensajeCarpetas" type="success" role="status">{{ mensajeCarpetas }}</NAlert>
       <EstadoVacio
         v-if="carpetas !== null && visibles.length === 0"
         pequena
@@ -361,19 +359,13 @@ const perfilTexto = (p: string | null): string =>
         >
         · {{ perfilTexto(adaptadorActivo.perfil) }}
       </p>
-      <NAlert
-        v-if="motivoSinEscaneo"
-        type="warning"
-        :show-icon="false"
-        data-testid="mi-red-sin-escaneo"
-        >{{ motivoSinEscaneo }}</NAlert
-      >
+      <NAlert v-if="motivoSinEscaneo" type="warning" data-testid="mi-red-sin-escaneo">{{
+        motivoSinEscaneo
+      }}</NAlert>
       <p v-if="progreso" class="herr-tenue" role="status" data-testid="mi-red-progreso">
         {{ t.equipos.progreso(progreso.hechos, progreso.total) }}
       </p>
-      <NAlert v-if="avisoEscaneo" type="info" :show-icon="false" role="status">{{
-        avisoEscaneo
-      }}</NAlert>
+      <NAlert v-if="avisoEscaneo" type="info" role="status">{{ avisoEscaneo }}</NAlert>
 
       <EstadoVacio
         v-if="equipos.length === 0"
@@ -484,7 +476,7 @@ const perfilTexto = (p: string | null): string =>
             textos.acciones.cerrar
           }}</NButton>
         </div>
-        <NAlert v-if="!equipoAbierto.r.ok" type="warning" :show-icon="false">{{
+        <NAlert v-if="!equipoAbierto.r.ok" type="warning">{{
           t.recursos.fallo[equipoAbierto.r.motivo]
         }}</NAlert>
         <p v-else-if="equipoAbierto.r.recursos.length === 0" class="herr-tenue">
@@ -541,13 +533,7 @@ const perfilTexto = (p: string | null): string =>
         </div>
       </div>
       <p class="herr-tenue">{{ t.velocidad.ayuda(PLAN_VELOCIDAD.totalMb) }}</p>
-      <NAlert
-        type="info"
-        :show-icon="false"
-        :bordered="false"
-        class="nota-velocidad"
-        data-testid="mi-red-nota-velocidad"
-      >
+      <NAlert type="info" class="nota-velocidad" data-testid="mi-red-nota-velocidad">
         {{ t.velocidad.nota }}
       </NAlert>
       <p v-if="midiendo && faseVelocidad" class="herr-tenue" role="status">
@@ -611,9 +597,7 @@ const perfilTexto = (p: string | null): string =>
         <p class="pregunta">{{ t.carpetas.confirmar.pregunta(quitando.nombre) }}</p>
         <code class="ruta-exacta">{{ quitando.ruta }}</code>
         <p>{{ t.carpetas.confirmar.efecto }}</p>
-        <NAlert type="warning" :show-icon="false" class="aviso">{{
-          t.carpetas.confirmar.uac
-        }}</NAlert>
+        <NAlert type="warning" class="aviso">{{ t.carpetas.confirmar.uac }}</NAlert>
         <NCheckbox v-model:checked="entiendeUac" data-testid="mi-red-entiendo">{{
           t.carpetas.confirmar.entiendo
         }}</NCheckbox>
@@ -652,9 +636,7 @@ const perfilTexto = (p: string | null): string =>
       <p v-if="adaptadorActivo" class="herr-tenue" data-testid="mi-red-escaneo-adaptador">
         {{ t.equipos.confirmar.adaptador(adaptadorActivo.nombre) }}
       </p>
-      <NAlert type="info" :show-icon="false" class="aviso">{{
-        t.equipos.confirmar.limites
-      }}</NAlert>
+      <NAlert type="info" class="aviso">{{ t.equipos.confirmar.limites }}</NAlert>
       <p class="herr-tenue" data-testid="mi-red-escaneo-nombres">
         {{ t.equipos.confirmar.nombres }}
       </p>
@@ -691,9 +673,7 @@ const perfilTexto = (p: string | null): string =>
           )
         }}
       </p>
-      <NAlert type="info" :show-icon="false" class="aviso">{{
-        t.velocidad.confirmar.privacidad
-      }}</NAlert>
+      <NAlert type="info" class="aviso">{{ t.velocidad.confirmar.privacidad }}</NAlert>
       <template #footer>
         <div class="botones">
           <NButton

@@ -796,9 +796,7 @@ const titulosPaso = computed(() => [t.pasos.tipo, t.pasos.datos, t.pasos.resumen
             t.campos.conBase
           }}</NCheckbox>
           <template v-if="form.conBase">
-            <NAlert v-if="sinMotores" type="warning" :bordered="false">{{
-              t.campos.sinMotores
-            }}</NAlert>
+            <NAlert v-if="sinMotores" type="warning">{{ t.campos.sinMotores }}</NAlert>
             <template v-else>
               <div class="campo">
                 <span>{{ t.campos.instancia }}</span>
@@ -893,7 +891,7 @@ const titulosPaso = computed(() => [t.pasos.tipo, t.pasos.datos, t.pasos.resumen
         </div>
       </section>
 
-      <NAlert v-if="errorCreacion" type="error" :bordered="false" class="error-creacion">
+      <NAlert v-if="errorCreacion" type="error" class="error-creacion">
         <p>{{ errorCreacion.mensaje }}</p>
         <NButton
           v-if="errorCreacion.accion"
@@ -931,11 +929,11 @@ const titulosPaso = computed(() => [t.pasos.tipo, t.pasos.datos, t.pasos.resumen
         />
       </ol>
       <template v-if="fase === 'fin'">
-        <NAlert v-if="!exito && pasoFallido" type="error" :bordered="false" class="error-creacion">
+        <NAlert v-if="!exito && pasoFallido" type="error" class="error-creacion">
           <p>{{ t.progreso.fallo(etiquetaPaso(pasoFallido)) }}</p>
           <p>{{ quedo }}</p>
         </NAlert>
-        <NAlert v-if="errorCreacion" type="error" :bordered="false" class="error-creacion">
+        <NAlert v-if="errorCreacion" type="error" class="error-creacion">
           <p>{{ errorCreacion.mensaje }}</p>
           <NButton
             v-if="errorCreacion.accion === 'reintentarPaso' || errorCreacion.accion === 'servicios'"
@@ -951,12 +949,11 @@ const titulosPaso = computed(() => [t.pasos.tipo, t.pasos.datos, t.pasos.resumen
           <NAlert
             v-else-if="comprobacion && comprobacion.bloqueos.length === 0"
             type="success"
-            :bordered="false"
             data-proyecto-listo
           >
             {{ t.final.listoEn(comprobacion.url) }}
           </NAlert>
-          <NAlert v-else-if="comprobacion" type="warning" :bordered="false" data-bloqueos>
+          <NAlert v-else-if="comprobacion" type="warning" data-bloqueos>
             <p>{{ tf.bloqueado }}</p>
             <div
               v-for="b in comprobacion.bloqueos"
@@ -979,20 +976,10 @@ const titulosPaso = computed(() => [t.pasos.tipo, t.pasos.datos, t.pasos.resumen
             }}</NButton>
           </NAlert>
         </div>
-        <NAlert
-          v-if="resultado?.sinUsuarioPropio"
-          type="warning"
-          :bordered="false"
-          class="aviso-resultado"
-        >
+        <NAlert v-if="resultado?.sinUsuarioPropio" type="warning" class="aviso-resultado">
           {{ t.progreso.sinUsuarioPropio }}
         </NAlert>
-        <NAlert
-          v-if="resultado?.avisos.length"
-          type="warning"
-          :bordered="false"
-          class="aviso-resultado"
-        >
+        <NAlert v-if="resultado?.avisos.length" type="warning" class="aviso-resultado">
           <strong>{{ t.progreso.avisos }}</strong>
           <p v-for="(a, i) in resultado.avisos" :key="i">{{ a }}</p>
         </NAlert>

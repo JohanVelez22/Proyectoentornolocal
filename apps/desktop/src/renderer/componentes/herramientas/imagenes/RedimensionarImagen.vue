@@ -269,7 +269,7 @@ onBeforeUnmount(() => senal?.abort());
       <ul class="lista">
         <li v-for="r in correctas" :key="r.ruta">{{ t.copiaCreada(r.copia!.archivo) }}</li>
       </ul>
-      <NAlert v-for="r in falladas" :key="r.ruta" type="warning" :show-icon="false">
+      <NAlert v-for="r in falladas" :key="r.ruta" type="warning">
         {{ r.ruta }}: {{ mensajeDeError(r.error) }}
       </NAlert>
     </template>

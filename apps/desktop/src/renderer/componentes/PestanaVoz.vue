@@ -359,7 +359,6 @@ function probar(): void {
         <NAlert
           v-if="estado && (!estado.local.motor || modelosInstalados.length === 0)"
           type="info"
-          :show-icon="false"
           data-testid="voz-falta-local"
         >
           <p class="alerta-texto">{{ !estado.local.motor ? t.faltaMotor : t.faltaModelo }}</p>
@@ -375,12 +374,7 @@ function probar(): void {
 
       <template v-else-if="via === 'proveedor'">
         <p class="tenue">{{ t.proveedorExplica }}</p>
-        <NAlert
-          v-if="!hayConAudio"
-          type="info"
-          :show-icon="false"
-          data-testid="voz-sin-proveedores"
-        >
+        <NAlert v-if="!hayConAudio" type="info" data-testid="voz-sin-proveedores">
           {{ t.sinProveedores }}
         </NAlert>
         <div v-else class="campos">

@@ -455,13 +455,13 @@ async function guardar(): Promise<void> {
           </div>
         </NRadioGroup>
       </NFormItem>
-      <NAlert v-if="modoTailscale === 'funnel'" type="warning" :show-icon="false" class="aviso">
+      <NAlert v-if="modoTailscale === 'funnel'" type="warning" class="aviso">
         {{ t.tailscaleFunnelAviso }}
       </NAlert>
       <p class="ayuda">{{ t.tailscaleAyudaInstalacion }}</p>
     </template>
 
-    <NAlert type="info" :show-icon="false" class="aviso">{{ t.cambiarCierra }}</NAlert>
+    <NAlert type="info" class="aviso">{{ t.cambiarCierra }}</NAlert>
     <p v-if="aviso" class="estado" role="status">{{ aviso }}</p>
 
     <template #footer>

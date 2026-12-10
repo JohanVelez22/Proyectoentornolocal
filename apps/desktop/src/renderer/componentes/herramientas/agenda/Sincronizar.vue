@@ -147,7 +147,7 @@ const mensajeError = computed(() => {
         </template>
       </section>
     </div>
-    <NAlert type="info" :title="t.oauthTitulo" :bordered="false">{{ t.oauthTexto }}</NAlert>
+    <NAlert type="info" :title="t.oauthTitulo">{{ t.oauthTexto }}</NAlert>
   </div>
 </template>
 

@@ -118,16 +118,15 @@ async function cambiar(): Promise<void> {
       <span class="herr-etiqueta">{{ t.version }}</span>
       <span class="edw-version" data-testid="edw-version">{{ lineaVersion }}</span>
     </div>
-    <NAlert v-if="leida && !edicion" type="warning" :show-icon="false">{{ t.noLeida }}</NAlert>
+    <NAlert v-if="leida && !edicion" type="warning">{{ t.noLeida }}</NAlert>
 
     <template v-if="edicion?.clase === 'home'">
       <p>{{ t.guiaHome }}</p>
-      <NAlert type="warning" :show-icon="false" data-testid="edw-aviso">{{ t.aviso }}</NAlert>
+      <NAlert type="warning" data-testid="edw-aviso">{{ t.aviso }}</NAlert>
 
       <NAlert
         v-if="soloIdioma"
         type="warning"
-        :show-icon="false"
         :title="t.soloIdiomaTitulo"
         data-testid="edw-solo-idioma"
       >
@@ -175,13 +174,9 @@ async function cambiar(): Promise<void> {
             {{ t.proteccionReleer }}
           </NButton>
         </div>
-        <NAlert
-          v-if="proteccion?.porDirectiva"
-          type="info"
-          :show-icon="false"
-          data-testid="edw-prot-directiva"
-          >{{ t.proteccionDirectiva }}</NAlert
-        >
+        <NAlert v-if="proteccion?.porDirectiva" type="info" data-testid="edw-prot-directiva">{{
+          t.proteccionDirectiva
+        }}</NAlert>
         <template v-if="proteccion?.estado !== 'activa'">
           <h5 class="edw-subtitulo">{{ t.proteccionPasosTitulo }}</h5>
           <ol class="edw-pasos" data-testid="edw-prot-pasos">
@@ -217,48 +212,27 @@ async function cambiar(): Promise<void> {
           </NButton>
         </div>
         <p class="herr-tenue">{{ protegidoApagado ? t.puntoNecesitaProteccion : t.puntoAyuda }}</p>
-        <NAlert
-          v-if="punto === 'creado'"
-          type="success"
-          :show-icon="false"
-          data-testid="edw-punto-res"
-          >{{ t.puntoCreado }}</NAlert
-        >
+        <NAlert v-if="punto === 'creado'" type="success" data-testid="edw-punto-res">{{
+          t.puntoCreado
+        }}</NAlert>
         <NAlert
           v-else-if="punto === 'proteccion-apagada'"
           type="warning"
-          :show-icon="false"
           data-testid="edw-punto-res"
           >{{ t.puntoApagada }}</NAlert
         >
-        <NAlert
-          v-else-if="punto === 'reciente'"
-          type="info"
-          :show-icon="false"
-          data-testid="edw-punto-res"
-          >{{ t.puntoReciente }}</NAlert
-        >
-        <NAlert
-          v-else-if="punto === 'cancelado'"
-          type="info"
-          :show-icon="false"
-          data-testid="edw-punto-res"
-          >{{ t.puntoCancelado }}</NAlert
-        >
-        <NAlert
-          v-else-if="punto === 'tiempo'"
-          type="warning"
-          :show-icon="false"
-          data-testid="edw-punto-res"
-          >{{ t.puntoTiempo }}</NAlert
-        >
-        <NAlert
-          v-else-if="punto === 'fallo'"
-          type="error"
-          :show-icon="false"
-          data-testid="edw-punto-res"
-          >{{ t.puntoFallo }}</NAlert
-        >
+        <NAlert v-else-if="punto === 'reciente'" type="info" data-testid="edw-punto-res">{{
+          t.puntoReciente
+        }}</NAlert>
+        <NAlert v-else-if="punto === 'cancelado'" type="info" data-testid="edw-punto-res">{{
+          t.puntoCancelado
+        }}</NAlert>
+        <NAlert v-else-if="punto === 'tiempo'" type="warning" data-testid="edw-punto-res">{{
+          t.puntoTiempo
+        }}</NAlert>
+        <NAlert v-else-if="punto === 'fallo'" type="error" data-testid="edw-punto-res">{{
+          t.puntoFallo
+        }}</NAlert>
       </section>
 
       <div class="herr-fila">
@@ -272,34 +246,18 @@ async function cambiar(): Promise<void> {
         </NButton>
       </div>
 
-      <NAlert
-        v-if="resultado === 'hecho'"
-        type="success"
-        :show-icon="false"
-        data-testid="edw-res"
-        >{{ t.resHecho }}</NAlert
-      >
-      <NAlert
-        v-else-if="resultado === 'cancelado'"
-        type="info"
-        :show-icon="false"
-        data-testid="edw-res"
-        >{{ t.resCancelado }}</NAlert
-      >
-      <NAlert
-        v-else-if="resultado === 'tiempo'"
-        type="warning"
-        :show-icon="false"
-        data-testid="edw-res"
-        >{{ t.resTiempo }}</NAlert
-      >
-      <NAlert
-        v-else-if="resultado === 'fallo'"
-        type="error"
-        :show-icon="false"
-        data-testid="edw-res"
-        >{{ t.resFallo }}</NAlert
-      >
+      <NAlert v-if="resultado === 'hecho'" type="success" data-testid="edw-res">{{
+        t.resHecho
+      }}</NAlert>
+      <NAlert v-else-if="resultado === 'cancelado'" type="info" data-testid="edw-res">{{
+        t.resCancelado
+      }}</NAlert>
+      <NAlert v-else-if="resultado === 'tiempo'" type="warning" data-testid="edw-res">{{
+        t.resTiempo
+      }}</NAlert>
+      <NAlert v-else-if="resultado === 'fallo'" type="error" data-testid="edw-res">{{
+        t.resFallo
+      }}</NAlert>
       <RegistroPasos :pasos="pasos" />
 
       <p class="herr-tenue">{{ t.pasos }}</p>
@@ -357,7 +315,7 @@ async function cambiar(): Promise<void> {
       :close-on-esc="true"
       @update:show="(v: boolean) => !v && (dialogo = false)"
     >
-      <NAlert type="warning" :show-icon="false" class="edw-aviso">{{ t.aviso }}</NAlert>
+      <NAlert type="warning" class="edw-aviso">{{ t.aviso }}</NAlert>
       <p>{{ t.dlgPasos }}</p>
       <ol class="edw-comandos" data-testid="edw-comandos">
         <li v-for="c in COMANDOS_HOME_A_PRO" :key="c">

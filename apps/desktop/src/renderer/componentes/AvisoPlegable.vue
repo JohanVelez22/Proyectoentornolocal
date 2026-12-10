@@ -23,13 +23,7 @@ const idCuerpo = `aviso-plegable-${useId()}`;
 </script>
 
 <template>
-  <NAlert
-    :type="tipo"
-    :show-icon="false"
-    :bordered="false"
-    class="aviso-plegable"
-    :class="`tipo-${tipo}`"
-  >
+  <NAlert :type="tipo" class="aviso-plegable" :class="`tipo-${tipo}`">
     <button
       type="button"
       class="cabeza"

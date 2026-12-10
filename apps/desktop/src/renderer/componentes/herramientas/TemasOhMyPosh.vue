@@ -96,12 +96,7 @@ function estiloSegmento(s: SegmentoTema): Record<string, string> {
     <p v-if="!listo" class="herr-tenue" data-testid="temas-sin-programa">{{ t.sinPrograma }}</p>
 
     <template v-else-if="lista && lista.estado !== 'listo'">
-      <NAlert
-        :type="lista.estado === 'alterado' ? 'error' : 'info'"
-        :show-icon="false"
-        :bordered="false"
-        data-testid="temas-faltan"
-      >
+      <NAlert :type="lista.estado === 'alterado' ? 'error' : 'info'" data-testid="temas-faltan">
         {{ lista.estado === 'alterado' ? t.alterados : t.faltan }}
       </NAlert>
       <div class="herr-fila">

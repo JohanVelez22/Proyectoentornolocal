@@ -70,7 +70,7 @@ function abrirCarpeta(): void {
 
 <template>
   <div class="herr">
-    <NAlert v-if="sinCa" type="warning" :show-icon="false" data-sin-ca>
+    <NAlert v-if="sinCa" type="warning" data-sin-ca>
       <div class="herr-fila">
         <span>{{ t.sinCa }}</span>
         <NButton size="small" type="primary" @click="instalarCa">{{ t.instalarCa }}</NButton>

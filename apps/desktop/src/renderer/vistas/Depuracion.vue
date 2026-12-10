@@ -214,7 +214,7 @@ function limpiar(): void {
           </NTag>
           <span v-if="dep.estado" class="total">{{ t.total(dep.estado.total) }}</span>
         </section>
-        <NAlert type="info" :show-icon="false" class="memoria">{{ t.memoria }}</NAlert>
+        <NAlert type="info" class="memoria">{{ t.memoria }}</NAlert>
 
         <section class="sitios">
           <h3>{{ t.sitios }}</h3>

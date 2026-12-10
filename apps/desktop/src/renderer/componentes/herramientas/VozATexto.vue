@@ -458,9 +458,7 @@ const mmss = (s: number): string =>
             quitar(() => api().herramientas.transcripcionQuitarMotor(true), 'motor', t.motorTitulo)
           "
         />
-        <NAlert v-if="estado?.motor.bloqueado" type="warning" :show-icon="false">{{
-          t.motorBloqueado
-        }}</NAlert>
+        <NAlert v-if="estado?.motor.bloqueado" type="warning">{{ t.motorBloqueado }}</NAlert>
 
         <h3 class="titulo">{{ t.modelosTitulo }}</h3>
         <p class="herr-tenue">{{ t.modelosAyuda }}</p>

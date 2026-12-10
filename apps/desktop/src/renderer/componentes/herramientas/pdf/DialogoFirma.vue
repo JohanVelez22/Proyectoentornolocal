@@ -209,7 +209,7 @@ async function borrarGuardada(f: FirmaGuardada): Promise<void> {
     @update:show="emit('update:mostrar', $event)"
   >
     <div class="firma">
-      <NAlert type="warning" :bordered="false" :show-icon="false" data-testid="firma-aviso">
+      <NAlert type="warning" data-testid="firma-aviso">
         {{ t.aviso }}
       </NAlert>
 

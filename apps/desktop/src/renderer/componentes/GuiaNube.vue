@@ -256,9 +256,7 @@ async function anadirYProbar(): Promise<void> {
         <p v-if="comprobando && !estado" class="herr-tenue" role="status">
           <NSpin :size="12" /> {{ t.comprobando }}
         </p>
-        <NAlert v-else-if="fallo && !estado" type="warning" :bordered="false" :show-icon="false">{{
-          textos.ia.nube.errorLista
-        }}</NAlert>
+        <NAlert v-else-if="fallo && !estado" type="warning">{{ textos.ia.nube.errorLista }}</NAlert>
 
         <ol v-if="estado" class="pasos">
           <!-- 1. Instalar -->
@@ -318,8 +316,6 @@ async function anadirYProbar(): Promise<void> {
             <NAlert
               v-if="escuchando && !gestionado"
               type="warning"
-              :bordered="false"
-              :show-icon="false"
               role="alert"
               data-testid="omniroute-ajeno-aviso"
               >{{ to.ajenoSinControl }}</NAlert
@@ -330,17 +326,10 @@ async function anadirYProbar(): Promise<void> {
             <template v-else>
               <p>{{ to.iniciarAyuda }}</p>
             </template>
-            <NAlert
-              v-if="errorProceso && !escuchando"
-              type="error"
-              :bordered="false"
-              :show-icon="false"
-              data-testid="omniroute-error"
-              >{{ to.errorProceso }}</NAlert
-            >
-            <NAlert v-if="estado.sinAtar" type="warning" :bordered="false" :show-icon="false">{{
-              to.sinAtar
+            <NAlert v-if="errorProceso && !escuchando" type="error" data-testid="omniroute-error">{{
+              to.errorProceso
             }}</NAlert>
+            <NAlert v-if="estado.sinAtar" type="warning">{{ to.sinAtar }}</NAlert>
             <div class="acciones">
               <NButton
                 v-if="instalado && !escuchando"

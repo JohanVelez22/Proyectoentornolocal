@@ -155,7 +155,7 @@ function abrir(): void {
     </div>
 
     <AvisoPlegable :titulo="t.notaMcpTitulo" class="nota-mcp">{{ t.notaMcp }}</AvisoPlegable>
-    <NAlert v-if="sitioPedido" type="success" :show-icon="false">
+    <NAlert v-if="sitioPedido" type="success">
       {{ t.sitioElegido(sitioPedido.nombre || sitioPedido.dominio) }}
     </NAlert>
 

@@ -147,7 +147,7 @@ onBeforeUnmount(() => {
           </ol>
         </NTabPane>
       </NTabs>
-      <NAlert type="warning" :show-icon="false">{{ t.aviso }}</NAlert>
+      <NAlert type="warning">{{ t.aviso }}</NAlert>
       <div v-if="abierta && !vencida" class="firewall">
         <p class="tenue">{{ t.firewallAviso(abierta.puerto) }}</p>
         <div class="comando">

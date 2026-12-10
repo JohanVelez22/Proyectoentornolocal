@@ -122,7 +122,7 @@ function copiarLaunch(): void {
 
 <template>
   <div class="xdebug">
-    <NAlert type="info" :show-icon="false">{{ t.ayuda }}</NAlert>
+    <NAlert type="info">{{ t.ayuda }}</NAlert>
     <div v-if="estado === null" class="carga" :aria-label="t.cargando" aria-busy="true">
       <NSkeleton height="40px" :sharp="false" />
       <NSkeleton text :repeat="2" />

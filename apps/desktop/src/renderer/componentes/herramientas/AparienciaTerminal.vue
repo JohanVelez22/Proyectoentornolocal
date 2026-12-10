@@ -102,13 +102,7 @@ const estiloMuestra = computed(() => ({
     <div id="apariencia-titulo" class="herr-etiqueta">{{ t.titulo }}</div>
     <p class="herr-tenue">{{ t.ayuda }}</p>
 
-    <NAlert
-      v-if="destinos.length && !hayTerminal"
-      type="info"
-      :show-icon="false"
-      :bordered="false"
-      data-testid="apariencia-sin-wt"
-    >
+    <NAlert v-if="destinos.length && !hayTerminal" type="info" data-testid="apariencia-sin-wt">
       {{ t.sinTerminal }}
     </NAlert>
 
@@ -192,12 +186,7 @@ const estiloMuestra = computed(() => ({
 
           <div v-if="panel && panel.id === d.id" class="panel" data-testid="apariencia-panel">
             <div class="herr-etiqueta">{{ ta.vistaPrevia }}</div>
-            <NAlert
-              v-if="panel.modo === 'deshacer'"
-              type="warning"
-              :show-icon="false"
-              :bordered="false"
-            >
+            <NAlert v-if="panel.modo === 'deshacer'" type="warning">
               {{ ta.deshacerAviso(copiaDe(panel.vista)) }}
             </NAlert>
             <p v-if="!panel.vista.cambia" class="herr-tenue">{{ ta.sinCambios }}</p>

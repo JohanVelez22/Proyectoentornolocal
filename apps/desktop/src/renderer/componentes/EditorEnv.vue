@@ -342,16 +342,16 @@ async function usarUsuarioPropio(sitioId: string, compartir: boolean): Promise<b
     <p class="intro">{{ t.intro }}</p>
 
     <NSpin v-if="cargando && !vista" :size="18" />
-    <NAlert v-else-if="errorCarga" type="error" :bordered="false">{{ errorCarga }}</NAlert>
+    <NAlert v-else-if="errorCarga" type="error">{{ errorCarga }}</NAlert>
 
     <template v-else-if="vista">
-      <NAlert v-if="!vista.existe" type="info" :bordered="false" class="aviso">
+      <NAlert v-if="!vista.existe" type="info" class="aviso">
         {{ t.noExiste }}
       </NAlert>
-      <NAlert v-if="gitSigue" type="warning" :bordered="false" class="aviso">
+      <NAlert v-if="gitSigue" type="warning" class="aviso">
         {{ t.confirmar.versionado }}
       </NAlert>
-      <NAlert v-else-if="gitDesconocido" type="warning" :bordered="false" class="aviso">
+      <NAlert v-else-if="gitDesconocido" type="warning" class="aviso">
         {{ t.confirmar.versionadoDesconocido }}
       </NAlert>
 

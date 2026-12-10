@@ -171,8 +171,6 @@ function copiaDe(v: VistaFuente | VistaDeshacerFuente): string {
             <NAlert
               v-if="panel.modo === 'deshacer'"
               type="warning"
-              :show-icon="false"
-              :bordered="false"
               data-testid="fuente-deshacer-aviso"
             >
               {{ ta.deshacerAviso(copiaDe(panel.vista)) }}

@@ -198,7 +198,7 @@ async function guardar(): Promise<void> {
       <div class="vista" aria-live="polite">
         <strong>{{ t.vista }}</strong>
         <NSpin v-if="calculando" :size="14" />
-        <NAlert v-else-if="errorVista" type="error" :bordered="false">{{ errorVista }}</NAlert>
+        <NAlert v-else-if="errorVista" type="error">{{ errorVista }}</NAlert>
         <template v-else-if="vista">
           <p>{{ t.resumen(vista.archivos, tamanoLegible(vista.bytes)) }}</p>
           <details v-if="vista.totalExcluidos > 0">

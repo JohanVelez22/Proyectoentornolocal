@@ -130,13 +130,7 @@ const fecha = (iso: string): string => new Date(iso).toLocaleString();
         </span>
       </template>
 
-      <NAlert
-        v-if="carpetaPrueba"
-        type="warning"
-        :bordered="false"
-        :title="t.aislado.titulo"
-        class="bloque"
-      >
+      <NAlert v-if="carpetaPrueba" type="warning" :title="t.aislado.titulo" class="bloque">
         {{ t.aislado.texto(carpetaPrueba) }}
       </NAlert>
       <p class="ayuda-tarjeta">{{ t.descripcion }}</p>
@@ -201,7 +195,7 @@ const fecha = (iso: string): string => new Date(iso).toLocaleString();
           >
         </div>
         <p class="ayuda">{{ t.exportar.nota }}</p>
-        <NAlert v-if="resultado" type="success" :bordered="false" :title="t.exportar.listo">
+        <NAlert v-if="resultado" type="success" :title="t.exportar.listo">
           {{ t.exportar.guardado(resultado.archivo, tamanoLegible(resultado.bytes)) }}
           <ul v-if="resultado.avisos.length" class="avisos">
             <li v-for="(a, i) in resultado.avisos" :key="i">{{ textoAviso(a.codigo, a.datos) }}</li>

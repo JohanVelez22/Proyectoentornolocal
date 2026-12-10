@@ -102,7 +102,6 @@ const asignacion = (i: InterfazConexion): string | null => {
     <NAlert
       v-else-if="conexion !== null && !enUso"
       type="warning"
-      :show-icon="false"
       data-testid="mi-red-conexion-sin"
       >{{ t.sinConexion }}</NAlert
     >

@@ -232,10 +232,10 @@ const calidadNombre = (c: CalidadGrabacion): string => t.calidades[c];
   <div class="herr">
     <p class="herr-tenue">{{ t.ayuda }}</p>
 
-    <NAlert v-if="ui && !ui.disponible" type="warning" :show-icon="false">
+    <NAlert v-if="ui && !ui.disponible" type="warning">
       {{ t.noDisponible }}
     </NAlert>
-    <NAlert v-if="textoError" type="error" :show-icon="false" closable>{{ textoError }}</NAlert>
+    <NAlert v-if="textoError" type="error" closable>{{ textoError }}</NAlert>
 
     <!-- Una grabación en marcha -->
     <section
@@ -599,7 +599,7 @@ const calidadNombre = (c: CalidadGrabacion): string => t.calidades[c];
         </div>
       </section>
 
-      <NAlert type="warning" :show-icon="false">{{ t.privacidad }}</NAlert>
+      <NAlert type="warning">{{ t.privacidad }}</NAlert>
 
       <div class="herr-fila">
         <NButton
