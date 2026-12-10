@@ -142,7 +142,8 @@ describe('ejemplos de la guía', () => {
       expect(r.estado, m).toBeGreaterThanOrEqual(200);
       expect(r.estado, m).toBeLessThan(300);
     }
-  });
+    // Decenas de peticiones en serie: con el equipo cargado (cadena completa) pasan de 5 s.
+  }, 30_000);
 
   it('un servidor que no escucha en 127.0.0.1 no recibe nada del cliente de ejemplo', async () => {
     // El puerto del servidor de ejemplo no responde a un Host ajeno
