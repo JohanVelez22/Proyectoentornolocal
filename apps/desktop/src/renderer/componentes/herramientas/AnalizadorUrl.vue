@@ -354,8 +354,8 @@ function decodificar(): void {
   font-weight: 600;
 }
 .motivos {
-  margin: 4px 0 0;
-  padding-left: 18px;
+  margin: var(--wc-esp-1) 0 0;
+  padding-left: var(--wc-esp-4);
 }
 .dominio-real {
   font-weight: 600;

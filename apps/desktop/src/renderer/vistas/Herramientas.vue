@@ -324,6 +324,11 @@ const visible = computed({
 const pestanas = computed(() => (abierta.value ? pestanasDe(abierta.value) : []));
 /** Pequeño, mediano o grande según el contenido de la herramienta (tokens `--wc-cajon-*`). */
 const ancho = computed(() => anchoCajon(herramienta.value));
+const ANCHO_CAJON = {
+  pequeno: 'var(--wc-cajon-pequeno)',
+  mediano: 'var(--wc-cajon-mediano)',
+  grande: 'var(--wc-cajon-grande)',
+} as const;
 const esEditor = computed(
   () => herramienta.value === 'editor' || herramienta.value === 'editorPdf',
 );
@@ -426,7 +431,7 @@ onBeforeUnmount(() => {
 
     <NDrawer
       v-model:show="visible"
-      :width="`var(--wc-cajon-${ancho})`"
+      :width="ANCHO_CAJON[ancho]"
       placement="right"
       :close-on-esc="true"
       :mask-closable="!esEditor"

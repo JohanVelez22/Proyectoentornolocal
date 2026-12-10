@@ -134,15 +134,15 @@ const tiempo = computed(() => {
 .bloque {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: var(--wc-esp-1);
 }
 .subtitulo {
-  font-size: 12px;
+  font-size: var(--wc-texto-xs);
   font-weight: 600;
 }
 .texto {
   margin: 0;
-  font-size: 12.5px;
+  font-size: var(--wc-texto-sm);
   opacity: 0.85;
 }
 .consejos {

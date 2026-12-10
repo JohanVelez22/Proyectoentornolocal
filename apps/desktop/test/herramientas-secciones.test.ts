@@ -191,7 +191,7 @@ describe('Herramientas por secciones (D38a)', () => {
     const css = fuente('src', 'renderer', 'estilos.css');
     for (const a of ['pequeno', 'mediano', 'grande']) expect(css).toContain(`--wc-cajon-${a}:`);
     const vista = fuente('src', 'renderer', 'vistas', 'Herramientas.vue');
-    expect(vista).toContain('var(--wc-cajon-${ancho})');
+    expect(vista).toContain(':width="ANCHO_CAJON[ancho]"');
   });
 
   it('los textos de secciones, tarjetas y pestañas existen en los 4 idiomas', () => {
