@@ -22,6 +22,7 @@ import {
   NTabPane,
   NTabs,
   NTag,
+  NTooltip,
   useMessage,
 } from 'naive-ui';
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
@@ -518,13 +519,21 @@ function etiquetaHistorial(e: EstadoClienteHttp['historial'][number]): string {
               data-testid="http-url"
               @keydown="alTeclaUrl"
             />
-            <NButton
-              v-if="!enviando"
-              type="primary"
-              :disabled="!borrador.url.trim()"
-              @click="enviar"
-              >{{ t.enviar }} <kbd class="atajo">Ctrl+Enter</kbd></NButton
-            >
+            <!-- Sin URL, apagado y con el motivo (QA 0.2.2, H-10). -->
+            <NTooltip v-if="!enviando" :disabled="!!borrador.url.trim()">
+              <template #trigger>
+                <span class="envoltura-motivo">
+                  <NButton
+                    type="primary"
+                    :disabled="!borrador.url.trim()"
+                    data-testid="http-enviar"
+                    @click="enviar"
+                    >{{ t.enviar }} <kbd class="atajo">Ctrl+Enter</kbd></NButton
+                  >
+                </span>
+              </template>
+              {{ textos.qa022.clienteHttp.escribaUrl }}
+            </NTooltip>
             <NButton v-else secondary @click="cancelar">{{ t.cancelar }}</NButton>
           </div>
           <div class="herr-fila">
@@ -711,6 +720,9 @@ function etiquetaHistorial(e: EstadoClienteHttp['historial'][number]): string {
 </template>
 
 <style scoped>
+.envoltura-motivo {
+  display: inline-flex;
+}
 /* Marco de dos columnas (F7): barra lateral de 220 px con colección e historial, y a la derecha la
    petición arriba y la respuesta en su propia zona debajo, separadas por una línea de 1 px. */
 .http-marco {

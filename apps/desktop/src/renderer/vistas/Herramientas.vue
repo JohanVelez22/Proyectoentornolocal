@@ -40,7 +40,7 @@ import {
   Wifi,
 } from '@vicons/ionicons5';
 import { NDrawer, NDrawerContent, NEmpty, NIcon, NInput, NTab, NTabs, useDialog } from 'naive-ui';
-import { computed, defineAsyncComponent, ref, watch, type Component } from 'vue';
+import { computed, defineAsyncComponent, onBeforeUnmount, ref, watch, type Component } from 'vue';
 import { onBeforeRouteLeave, useRouter } from 'vue-router';
 import { origenNavegacion, volverAlOrigen } from '../composables/origenNavegacion';
 import IlustracionVacia from '../componentes/IlustracionVacia.vue';
@@ -48,14 +48,16 @@ import { solicitudes } from '../composables/solicitudes';
 import { useFoco } from '../composables/useFoco';
 import { textos } from '../i18n';
 import {
-  HERRAMIENTAS_ANCHAS,
-  HERRAMIENTAS_MUY_ANCHAS,
+  anchoCajon,
+  coincideBusqueda,
   SECCIONES_HERRAMIENTAS,
   TARJETAS_POR_SECCION,
+  pajarTarjeta,
   pestanasDe,
   resolverHerramienta,
 } from '../utilidades/herramientasSecciones';
 import EnlaceManual from '../componentes/EnlaceManual.vue';
+import { cajonHerramienta } from '../utilidades/soltarEnHerramienta';
 
 const t = textos.herramientas;
 type Clave = keyof typeof t.lista;
@@ -204,21 +206,20 @@ const volverPestana = ref<string | null>(null);
 const volverTarjeta = ref<string | null>(null);
 const herramienta = ref<string | null>(null);
 
-const normalizar = (s: string): string => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
-
-/** Lo que busca el buscador de una tarjeta: su texto y el de cada herramienta de sus pestañas. */
-function pajar(tarjeta: string): string {
-  const propios = textoDe(tarjeta);
-  const pestanas = pestanasDe(tarjeta).map((p) => t.lista[p as Clave]);
-  return normalizar([propios, ...pestanas].map((x) => `${x.nombre} ${x.descripcion}`).join(' '));
-}
+/** Texto en el que busca el buscador (H-16: incluye las palabras clave de cada herramienta). */
+const pajar = (tarjeta: string): string =>
+  pajarTarjeta(
+    tarjeta,
+    t as unknown as Parameters<typeof pajarTarjeta>[1],
+    textos.qa022.palabrasClave as Record<string, string | undefined>,
+  );
 
 /** Secciones con las tarjetas que coinciden con la búsqueda (las vacías no se muestran). */
 const secciones = computed(() => {
-  const q = normalizar(busqueda.value.trim());
+  const q = busqueda.value.trim();
   return SECCIONES_HERRAMIENTAS.map((id) => ({
     id,
-    tarjetas: TARJETAS_POR_SECCION[id].filter((c) => !q || pajar(c).includes(q)),
+    tarjetas: TARJETAS_POR_SECCION[id].filter((c) => !q || coincideBusqueda(pajar(c), q)),
   })).filter((s) => s.tarjetas.length > 0);
 });
 
@@ -321,14 +322,15 @@ const visible = computed({
 });
 
 const pestanas = computed(() => (abierta.value ? pestanasDe(abierta.value) : []));
-const ancha = computed(
-  () => !!herramienta.value && HERRAMIENTAS_ANCHAS.includes(herramienta.value),
-);
+/** Pequeño, mediano o grande según el contenido de la herramienta (tokens `--wc-cajon-*`). */
+const ancho = computed(() => anchoCajon(herramienta.value));
+const ANCHO_CAJON = {
+  pequeno: 'var(--wc-cajon-pequeno)',
+  mediano: 'var(--wc-cajon-mediano)',
+  grande: 'var(--wc-cajon-grande)',
+} as const;
 const esEditor = computed(
   () => herramienta.value === 'editor' || herramienta.value === 'editorPdf',
-);
-const muyAncha = computed(
-  () => !!herramienta.value && HERRAMIENTAS_MUY_ANCHAS.includes(herramienta.value),
 );
 
 /** Cierra el cajón (pidiendo confirmar si el editor tiene cambios) y vuelve a donde se estaba. */
@@ -363,6 +365,26 @@ function volverAOrigen(): void {
 }
 
 onBeforeRouteLeave(() => confirmarSalida());
+
+// Con el cajón abierto, soltar un archivo no sale de la herramienta (H-11, `soltarEnHerramienta`).
+watch(
+  [abierta, herramienta],
+  () => {
+    cajonHerramienta.abierto = abierta.value !== null;
+    // Con pestañas, el nombre de la pestaña visible (p. ej. «Descomprimir» dentro de «ZIP y PDF»).
+    const pestana =
+      herramienta.value && pestanas.value.length
+        ? t.pestanas[herramienta.value as keyof typeof t.pestanas]
+        : undefined;
+    cajonHerramienta.nombre = abierta.value ? (pestana ?? textoDe(abierta.value).nombre) : '';
+  },
+  { immediate: true },
+);
+onBeforeUnmount(() => {
+  cajonHerramienta.abierto = false;
+  cajonHerramienta.nombre = '';
+  cajonHerramienta.receptor = null;
+});
 </script>
 
 <template>
@@ -397,7 +419,9 @@ onBeforeRouteLeave(() => confirmarSalida());
             ></span>
             <span class="texto">
               <strong>{{ textoDe(c).nombre }}</strong>
-              <span>{{ textoDe(c).descripcion }}</span>
+              <span class="descripcion" :title="textoDe(c).descripcion">{{
+                textoDe(c).descripcion
+              }}</span>
             </span>
           </button>
         </div>
@@ -409,10 +433,11 @@ onBeforeRouteLeave(() => confirmarSalida());
 
     <NDrawer
       v-model:show="visible"
-      :width="muyAncha ? 'min(1360px, 96vw)' : ancha ? 'min(1000px, 92vw)' : 'min(620px, 92vw)'"
+      :width="ANCHO_CAJON[ancho]"
       placement="right"
       :close-on-esc="true"
       :mask-closable="!esEditor"
+      class="cajon-herramienta"
     >
       <NDrawerContent v-if="abierta && herramienta" closable>
         <template #header>
@@ -532,6 +557,14 @@ onBeforeRouteLeave(() => confirmarSalida());
 .texto span {
   font-size: 12.5px;
   opacity: 0.75;
+}
+/* Dos líneas como mucho (QA 0.2.2, G-04): filas de la rejilla con alturas parejas; la descripción
+   entera queda en el title. */
+.texto .descripcion {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
 }
 .vacio {
   padding: 40px 0;

@@ -6,6 +6,8 @@ import {
   Chatbubbles as IconoAgentes,
   ChevronBack as IconoAtras,
   ChevronForward as IconoAdelante,
+  ContractOutline as IconoContraer,
+  ExpandOutline as IconoExpandir,
   CodeSlash as IconoPhp,
   Construct as IconoHerramientas,
   Cube as IconoContenedores,
@@ -534,8 +536,10 @@ onBeforeUnmount(() => {
                 :aria-expanded="!buscadorContraido"
                 @click="alternarBuscador"
               >
+                <!-- Iconos de contraer/expandir, no flechas: «‹» junto a Atrás/Adelante parecía un
+                     botón de navegación roto (QA 0.2.2, G-03). -->
                 <NIcon :size="14" aria-hidden="true"
-                  ><component :is="buscadorContraido ? IconoAdelante : IconoAtras"
+                  ><component :is="buscadorContraido ? IconoExpandir : IconoContraer"
                 /></NIcon>
               </button>
             </div>

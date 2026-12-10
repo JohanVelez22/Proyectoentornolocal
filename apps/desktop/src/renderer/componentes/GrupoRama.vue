@@ -2,9 +2,15 @@
 import { NTag } from 'naive-ui';
 import { computed } from 'vue';
 import type { TablaVersiones } from '../../shared/api';
-import { textos } from '../i18n';
+import { localeIntl, textos } from '../i18n';
 import { conInterruptor, puedeElegirVersion, type FilaVersion as Fila } from '../stores/versiones';
-import { compilacionPhp, partirRama, separarInstaladas } from '../utilidades/versionesCompactas';
+import { rellenar } from '../utilidades/equipo';
+import {
+  compilacionPhp,
+  finSoporteProximo,
+  partirRama,
+  separarInstaladas,
+} from '../utilidades/versionesCompactas';
 import FilaVersion from './FilaVersion.vue';
 
 /**
@@ -60,6 +66,19 @@ const finTexto = computed(() => {
   return Date.parse(f) < Date.now() ? t.finSoportePasado(f) : t.finSoporte(f);
 });
 
+/**
+ * Fin de soporte cercano (QA 0.2.2, R-03): «Fin de soporte dentro de 21 días» en ámbar y no se
+ * recomienda para proyectos nuevos. null si no hay fecha, ya pasó o falta más de 90 días.
+ */
+const finProximo = computed(() => {
+  const dias = finSoporteProximo(props.rama.finSoporte);
+  if (dias === null) return null;
+  const cuando = new Intl.RelativeTimeFormat(localeIntl.value, { numeric: 'auto' }).format(
+    dias,
+    'day',
+  );
+  return rellenar(textos.qa022.versiones.finProximo, { cuando });
+});
 /** Instancia que ya usa otra versión de esta serie (servicios de datos). */
 const instanciaDeRama = computed(
   () => props.rama.versiones.find((f) => f.instancia)?.instancia ?? null,
@@ -117,8 +136,24 @@ function argumentos(f: Fila) {
         data-testid="rama-sin-soporte"
         >{{ t.soporte.fin }}</NTag
       >
+      <NTag
+        v-if="finProximo && !sinSoporte"
+        size="small"
+        :bordered="false"
+        type="warning"
+        data-testid="rama-fin-proximo"
+        >{{ finProximo }}</NTag
+      >
       <small v-if="finTexto">{{ finTexto }}</small>
     </header>
+    <p
+      v-if="finProximo && !sinSoporte"
+      class="nota-rama"
+      role="note"
+      data-testid="nota-fin-proximo"
+    >
+      {{ textos.qa022.versiones.noRecomendada }}
+    </p>
     <p v-if="notaRama" class="nota-rama" role="note" data-testid="nota-rama">{{ notaRama }}</p>
     <div v-if="instaladas.length" class="instaladas" role="list" :aria-label="t.marcas.instalada">
       <FilaVersion

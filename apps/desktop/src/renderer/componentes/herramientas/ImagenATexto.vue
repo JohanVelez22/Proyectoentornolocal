@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useSoltarEnCajon } from '../../composables/useSoltarEnCajon';
 import {
   ATAJO_TEXTO_POR_DEFECTO,
   CONFIANZA_DUDOSA,
@@ -19,6 +20,7 @@ import {
   NRadioButton,
   NRadioGroup,
   NSwitch,
+  NTooltip,
   useMessage,
 } from 'naive-ui';
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
@@ -28,7 +30,7 @@ import { useAccion } from '../../composables/useAccion';
 import { formatearDecimal, textos } from '../../i18n';
 import { rellenar } from '../../utilidades/equipo';
 import { abrirBitmapVerificado } from '../../utilidades/imagenCanvas';
-import { nombreIdioma } from '../../utilidades/nombresIdioma';
+import { nombreIdioma, tesseractDeInterfaz } from '../../utilidades/nombresIdioma';
 import {
   agregarHistorialOcr,
   borrarHistorialOcr,
@@ -54,6 +56,7 @@ import MotorLocal from './MotorLocal.vue';
  * descargas opcionales con huella oficial y la lectura corre en un proceso aparte cancelable.
  */
 const t = textos.herramientas.imagenATexto;
+const tq = textos.qa022.ocr;
 const { ejecutar, ocupado } = useAccion();
 const message = useMessage();
 
@@ -94,6 +97,29 @@ const puedeLeer = computed(
     estado.value?.disponible === true &&
     !ocupado('leer') &&
     !preparando.value,
+);
+
+/** Por qué «Leer texto» está apagado (tooltip, QA 0.2.2 H-15); null si no está apagado por el usuario. */
+const motivoNoLee = computed((): string | null => {
+  if (puedeLeer.value || ocupado('leer') || preparando.value) return null;
+  if (estado.value && instalados.value.length === 0) return t.sinIdiomas;
+  if (!imagen.value) return tq.sinImagen;
+  if (elegidos.value.length === 0) return tq.sinIdiomaElegido;
+  return null;
+});
+
+/**
+ * Sin ningún idioma instalado se recomienda uno solo, el de la interfaz (o inglés), y los demás
+ * quedan plegados en «Más idiomas…»: lo que se vino a hacer (la imagen) sigue a la vista (H-15).
+ */
+const recomendado = computed(() => {
+  const e = estado.value;
+  if (!e || instalados.value.length > 0) return null;
+  const id = tesseractDeInterfaz(interfaz.value);
+  return e.idiomas.find((i) => i.id === id) ?? e.idiomas[0] ?? null;
+});
+const otrosIdiomas = computed(
+  () => estado.value?.idiomas.filter((i) => i.id !== recomendado.value?.id) ?? [],
 );
 
 const MODOS: ModoOcr[] = ['texto', 'codigo', 'tabla', 'linea'];
@@ -195,10 +221,17 @@ async function alSoltar(e: DragEvent): Promise<void> {
   e.preventDefault();
   sobre.value = false;
   const archivo = e.dataTransfer?.files?.[0];
-  if (!archivo) return;
+  if (archivo) await usarArchivo(archivo);
+}
+
+async function usarArchivo(archivo: File): Promise<void> {
   const info = await ejecutar('abrir', () => api().infoArchivo.elegir(archivo));
   if (info && info.tipo === 'archivo') await abrirRuta(info.ruta);
 }
+// Todo el cajón recibe lo soltado, no solo la zona (H-11).
+useSoltarEnCajon((archivos) => {
+  if (archivos[0]) void usarArchivo(archivos[0]);
+});
 
 const TIPOS_PEGADO: Record<string, string> = {
   'image/png': 'png',
@@ -553,14 +586,22 @@ onBeforeUnmount(() => {
     </div>
 
     <div class="herr-fila">
-      <NButton
-        type="primary"
-        :disabled="!puedeLeer"
-        :loading="ocupado('leer') || preparando"
-        @click="leer"
-      >
-        {{ preparando ? t.preparando : ocupado('leer') ? t.leyendo : t.leer }}
-      </NButton>
+      <NTooltip :disabled="!motivoNoLee">
+        <template #trigger>
+          <span class="envoltura-motivo">
+            <NButton
+              type="primary"
+              :disabled="!puedeLeer"
+              :loading="ocupado('leer') || preparando"
+              data-testid="ocr-leer"
+              @click="leer"
+            >
+              {{ preparando ? t.preparando : ocupado('leer') ? t.leyendo : t.leer }}
+            </NButton>
+          </span>
+        </template>
+        {{ motivoNoLee }}
+      </NTooltip>
       <NButton v-if="ocupado('leer')" secondary @click="cancelar">{{ t.cancelar }}</NButton>
       <NButton
         v-if="imagen && prefs.preprocesar"
@@ -716,7 +757,35 @@ onBeforeUnmount(() => {
     >
       <h3 class="titulo">{{ t.datosTitulo }}</h3>
       <p class="herr-tenue">{{ t.datosAyuda }}</p>
-      <div v-if="estado" class="lista-motores">
+      <!-- Sin ninguno: solo el recomendado a la vista y el resto plegado (H-15). -->
+      <div v-if="estado && recomendado" class="lista-motores" data-testid="ocr-recomendado">
+        <MotorLocal
+          servicio="ocrdatos"
+          :nombre="nombreIdioma(recomendado.id, interfaz)"
+          :bytes="recomendado.bytes"
+          :instalado="recomendado.instalado"
+          :ocupado="ocupado('inst-' + recomendado.id)"
+          @instalar="instalar(recomendado.id)"
+          @quitar="quitar(recomendado.id)"
+        />
+        <details v-if="otrosIdiomas.length" class="mas-idiomas" data-testid="ocr-mas-idiomas">
+          <summary>{{ tq.masIdiomas }}</summary>
+          <div class="lista-motores">
+            <MotorLocal
+              v-for="i in otrosIdiomas"
+              :key="i.id"
+              servicio="ocrdatos"
+              :nombre="nombreIdioma(i.id, interfaz)"
+              :bytes="i.bytes"
+              :instalado="i.instalado"
+              :ocupado="ocupado('inst-' + i.id)"
+              @instalar="instalar(i.id)"
+              @quitar="quitar(i.id)"
+            />
+          </div>
+        </details>
+      </div>
+      <div v-else-if="estado" class="lista-motores">
         <MotorLocal
           v-for="i in estado.idiomas"
           :key="i.id"
@@ -744,6 +813,16 @@ onBeforeUnmount(() => {
 }
 .datos-idioma.primero {
   order: -1;
+}
+.mas-idiomas summary {
+  cursor: pointer;
+  font-size: var(--wc-texto-sm);
+}
+.mas-idiomas .lista-motores {
+  margin-top: var(--wc-esp-2);
+}
+.envoltura-motivo {
+  display: inline-flex;
 }
 .zona {
   display: flex;

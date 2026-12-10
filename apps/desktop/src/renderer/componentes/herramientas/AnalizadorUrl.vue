@@ -22,6 +22,7 @@ import { mensajeDeError } from '../../utilidades/errores';
  * los parámetros se pueden editar y la URL se reconstruye al instante.
  */
 const t = textos.herramientas.analizadorUrl;
+const tq = textos.qa022.analizadorUrl;
 const mensaje = useMessage();
 
 const MAX_URL = 8192;
@@ -148,6 +149,32 @@ function decodificar(): void {
             })
           }}</NAlert
         >
+        <!-- H-02: imitación de una marca conocida (con el dominio real) o TLD poco común. -->
+        <NAlert
+          v-if="aviso('imitacion') && ok.imitacion"
+          type="error"
+          :show-icon="false"
+          data-testid="aviso-imitacion"
+        >
+          <p class="aviso-titulo">
+            {{
+              rellenar(tq.avisoImitacion, {
+                dominio: ok.registrable ?? ok.host.ascii,
+                marca: ok.imitacion.marca,
+              })
+            }}
+          </p>
+          <ul class="motivos">
+            <li v-for="m in ok.imitacion.motivos" :key="m">{{ tq.motivos[m] }}</li>
+          </ul>
+        </NAlert>
+        <NAlert
+          v-else-if="aviso('tldPocoComun')"
+          type="warning"
+          :show-icon="false"
+          data-testid="aviso-tld"
+          >{{ rellenar(tq.avisoTld, { tld: ok.host.ascii.split('.').pop() ?? '' }) }}</NAlert
+        >
         <NAlert v-if="aviso('esquemaAsumido')" type="info" :show-icon="false">{{
           t.avisoEsquema
         }}</NAlert>
@@ -189,6 +216,12 @@ function decodificar(): void {
         <dd>
           <code>{{ ok.host.ascii || t.ninguno }}</code>
         </dd>
+        <template v-if="ok.registrable && ok.registrable !== ok.host.ascii">
+          <dt>{{ tq.dominioReal }}</dt>
+          <dd data-testid="url-dominio-real">
+            <code class="dominio-real">{{ ok.registrable }}</code>
+          </dd>
+        </template>
         <template v-if="ok.host.esIdn">
           <dt>{{ t.hostUnicode }}</dt>
           <dd>
@@ -315,6 +348,17 @@ function decodificar(): void {
 .entrada :deep(.n-input) {
   flex: 1;
   font-family: var(--fuente-mono);
+}
+.aviso-titulo {
+  margin: 0;
+  font-weight: 600;
+}
+.motivos {
+  margin: var(--wc-esp-1) 0 0;
+  padding-left: var(--wc-esp-4);
+}
+.dominio-real {
+  font-weight: 600;
 }
 .avisos {
   display: flex;

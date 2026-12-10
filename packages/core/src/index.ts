@@ -429,6 +429,7 @@ export * from './herramientas/descomprimir';
 export * from './herramientas/descomprimirTar';
 export * from './herramientas/descomprimirArchivos';
 export * from './herramientas/analisisUrl';
+export * from './herramientas/imitacionDominio';
 export * from './herramientas/areaJuego';
 export * from './herramientas/fragmentoJuego';
 export * from './herramientas/editorPath';

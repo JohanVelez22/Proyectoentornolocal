@@ -6,10 +6,12 @@ import { es } from '../src/renderer/i18n/es';
 import { sistemaDe } from '../src/renderer/utilidades/grabadora';
 import {
   HERRAMIENTAS_ANCHAS,
+  anchoCajon,
   PESTANAS_TARJETA,
   SECCIONES_HERRAMIENTAS,
   TARJETAS,
   TARJETAS_POR_SECCION,
+  pajarTarjeta,
   pestanasDe,
   resolverHerramienta,
 } from '../src/renderer/utilidades/herramientasSecciones';
@@ -158,9 +160,10 @@ describe('Herramientas por secciones (D38a)', () => {
   });
 
   it('el buscador encuentra una tarjeta por el nombre de cualquiera de sus pestañas', () => {
-    const vista = fuente('src', 'renderer', 'vistas', 'Herramientas.vue');
-    expect(vista).toContain('pestanasDe(tarjeta).map');
-    expect(vista).toContain('t.lista[p as Clave]');
+    const t = es.herramientas;
+    const pajar = pajarTarjeta('comparar', t, {});
+    expect(pajar).toContain(t.lista.diffCarpetas.nombre);
+    expect(pajar).toContain(t.lista.diff.nombre);
   });
 
   it('los paneles anchos siguen siendo los mismos', () => {
@@ -175,6 +178,20 @@ describe('Herramientas por secciones (D38a)', () => {
     ]) {
       expect(HERRAMIENTAS_ANCHAS, h).toContain(h);
     }
+  });
+
+  it('el ancho del cajón va por contenido con tres tokens comunes (QA 0.2.2, D-02/H-07/H-17)', () => {
+    expect(anchoCajon('nit')).toBe('pequeno');
+    expect(anchoCajon('contrasenas')).toBe('pequeno');
+    expect(anchoCajon('ohMyPosh')).toBe('mediano');
+    expect(anchoCajon('utilidadesTerminal')).toBe('mediano');
+    expect(anchoCajon('regex')).toBe('mediano');
+    expect(anchoCajon('editor')).toBe('grande');
+    expect(anchoCajon(null)).toBe('pequeno');
+    const css = fuente('src', 'renderer', 'estilos.css');
+    for (const a of ['pequeno', 'mediano', 'grande']) expect(css).toContain(`--wc-cajon-${a}:`);
+    const vista = fuente('src', 'renderer', 'vistas', 'Herramientas.vue');
+    expect(vista).toContain(':width="ANCHO_CAJON[ancho]"');
   });
 
   it('los textos de secciones, tarjetas y pestañas existen en los 4 idiomas', () => {

@@ -590,6 +590,32 @@ export function renderizarMarkdown(texto: string): string {
       return `<span class="imagen-omitida">${md?.utils.escapeHtml(texto) ?? ''}</span>`;
     };
     md.renderer.rules['image'] = imagen;
+    // Listas de tareas de GFM (QA 0.2.2, H-23): «- [ ] tarea» / «- [x] hecha» se pintan como una
+    // casilla desactivada, como en GitHub. La casilla la genera esta regla (no el texto del usuario).
+    md.core.ruler.after('inline', 'tareas', (estado) => {
+      const tk = estado.tokens;
+      for (let i = 2; i < tk.length; i++) {
+        const inline = tk[i];
+        if (
+          inline?.type !== 'inline' ||
+          tk[i - 1]?.type !== 'paragraph_open' ||
+          tk[i - 2]?.type !== 'list_item_open'
+        )
+          continue;
+        const primero = inline.children?.[0];
+        const m = primero?.type === 'text' ? /^\[([ xX])\]\s+/.exec(primero.content) : null;
+        if (!primero || !m) continue;
+        primero.content = primero.content.slice(m[0].length);
+        const casilla = new estado.Token('casilla_tarea', 'input', 0);
+        casilla.meta = { hecha: m[1] !== ' ' };
+        inline.children!.unshift(casilla);
+        tk[i - 2]!.attrJoin('class', 'tarea');
+      }
+    });
+    md.renderer.rules['casilla_tarea'] = (tokens, idx) =>
+      `<input type="checkbox" class="casilla-tarea" disabled${
+        (tokens[idx]?.meta as { hecha?: boolean } | undefined)?.hecha ? ' checked' : ''
+      }> `;
   }
   return md.render(texto);
 }
@@ -643,6 +669,16 @@ export function validarUrlWs(texto: string): string | null {
   } catch {
     return null;
   }
+}
+
+/**
+ * Cómo explicar el cierre de un WebSocket a un principiante (QA 0.2.2, H-09): 1006 es «cerrado sin
+ * aviso». Si nunca llegó a abrirse, no se pudo conectar; si estaba abierto, se perdió la conexión.
+ * Los demás códigos (1000 normal, 1001 se va…) se quedan con el aviso de siempre.
+ */
+export function explicarCierreWs(codigo: number, abierto: boolean): 'noConecta' | 'perdida' | null {
+  if (!abierto) return 'noConecta';
+  return codigo === 1006 ? 'perdida' : null;
 }
 
 export function agregarAcotado<T>(lista: readonly T[], item: T, max: number): T[] {

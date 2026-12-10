@@ -9,6 +9,7 @@ import { topologiaTr } from '../topologia/tr';
 import { q10Tr } from '../q10/tr';
 import { q8Tr } from '../q8/tr';
 import { q11Tr } from '../q11/tr';
+import { qa022Tr } from '../qa022/tr';
 import { q5bTr } from '../q5b/tr';
 import { telegramPantallaTr } from '../telegramPantalla/tr';
 
@@ -3875,7 +3876,7 @@ export const trExtra: TextosParciales = {
       explicacion:
         'Bir Excel sütunu yapıştırın (satır başına bir öğe); değerler virgülle ayrılmış olarak, bir SQL sorgusu (WHERE id IN (…)) veya bir hücre için hazır gelir. Virgül, noktalı virgül veya sekmeyle ayrılmış bir metin yapıştırırsanız, satır başına bir öğe olan bir listeye dönüşür. Yön kendiliğinden algılanır ve her şey burada, bağlantı olmadan dönüştürülür.',
       ejemplo:
-        'Örnek: 101, 102 ve 103 içeren bir sütun “101, 102, 103” olur; “IN ( … ) içine al” ile “IN (101, 102, 103)” olur ve bir WHERE’e yapıştırmaya hazırdır.',
+        'Örnek: 101, 102 ve 103 içeren bir sütun “101,102,103” olur; “IN ( … ) içine al” ile “IN (101,102,103)” olur ve bir WHERE’e yapıştırmaya hazırdır.',
       probarEjemplo: 'Bir örnekle deneyin',
       entrada: 'Giriş metni',
       marcador: 'Buraya bir Excel sütunu veya virgülle ayrılmış metin yapıştırın',
@@ -6868,6 +6869,7 @@ export const trExtra: TextosParciales = {
   q10: q10Tr,
   q8: q8Tr,
   q11: q11Tr,
+  qa022: qa022Tr,
   telegramPantalla: telegramPantallaTr,
   github: githubTr.ui,
   primerosPasos: {

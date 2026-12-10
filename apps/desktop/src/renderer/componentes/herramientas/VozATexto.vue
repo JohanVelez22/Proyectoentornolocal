@@ -1,11 +1,12 @@
 <script setup lang="ts">
+import { useSoltarEnCajon } from '../../composables/useSoltarEnCajon';
 import {
   nombreDeRuta,
   type EstadoTranscripcion,
   type NivelModeloWhisper,
   type ResultadoTranscripcion,
 } from '@pel/core';
-import { NAlert, NButton, NInput, NProgress, useMessage } from 'naive-ui';
+import { NAlert, NButton, NInput, NProgress, NSkeleton, NSpin, useMessage } from 'naive-ui';
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { api } from '../../api';
 import { useAccion } from '../../composables/useAccion';
@@ -39,6 +40,8 @@ type Fuente =
   | { tipo: 'grabacion'; wav: Uint8Array; segundos: number };
 
 const estado = ref<EstadoTranscripcion | null>(null);
+/** La consulta del estado falló: se ofrece reintentar en vez de un esqueleto eterno. */
+const falloEstado = ref(false);
 const fuente = ref<Fuente | null>(null);
 const modelo = ref<string | null>(null);
 const idioma = ref('auto');
@@ -81,7 +84,11 @@ const opcionesIdioma = computed(() =>
 
 async function cargar(): Promise<void> {
   const e = await ejecutar('estado', () => api().herramientas.transcripcionEstado());
-  if (!e) return;
+  if (!e) {
+    if (!estado.value) falloEstado.value = true;
+    return;
+  }
+  falloEstado.value = false;
   estado.value = e;
   const ids = e.modelos.filter((m) => m.instalado).map((m) => m.id);
   if (modelo.value === null || !ids.includes(modelo.value)) modelo.value = ids[0] ?? null;
@@ -103,10 +110,17 @@ async function alSoltar(e: DragEvent): Promise<void> {
   e.preventDefault();
   sobre.value = false;
   const archivo = e.dataTransfer?.files?.[0];
-  if (!archivo) return;
+  if (archivo) await usarArchivo(archivo);
+}
+
+async function usarArchivo(archivo: File): Promise<void> {
   const info = await ejecutar('abrir', () => api().infoArchivo.elegir(archivo));
   if (info && info.tipo === 'archivo') elegirFuenteArchivo(info.ruta);
 }
+// Todo el cajón recibe lo soltado, no solo la zona (H-11).
+useSoltarEnCajon((archivos) => {
+  if (archivos[0]) void usarArchivo(archivos[0]);
+});
 
 /* ───── Micrófono: un clic para empezar y otro (o Esc) para detener ───── */
 const grabando = ref(false);
@@ -272,214 +286,249 @@ const mmss = (s: number): string =>
     <p class="herr-tenue intro">{{ t.ayuda }}</p>
     <p class="aviso-local intro" data-testid="stt-aviso-tiempo">{{ t.avisoTiempo }}</p>
 
-    <div class="herr-etiqueta">{{ t.fuente }}</div>
-    <div
-      class="zona"
-      :class="{ sobre, 'con-fuente': fuente?.tipo === 'archivo' }"
-      :data-zona-arrastre="ATRIBUTO_ZONA"
-      data-testid="zona-stt"
-      @dragover.prevent="sobre = true"
-      @dragleave="sobre = false"
-      @drop="alSoltar"
-    >
-      <div class="zona-texto">
-        <strong v-if="fuente?.tipo === 'archivo'" :title="fuente.ruta">{{ fuente.nombre }}</strong>
-        <span v-else>{{ t.zona }}</span>
-        <span class="herr-tenue">{{
-          rellenar(t.formatos, { formatos: (estado?.formatos ?? []).join(', ').toUpperCase() })
-        }}</span>
-      </div>
-      <NButton secondary :loading="ocupado('abrir')" @click="elegir">
-        {{ fuente?.tipo === 'archivo' ? t.cambiar : t.elegir }}
-      </NButton>
-    </div>
-
-    <!-- El motivo de «Mantener para grabar» y «Transcribir» desactivados, antes de ellos (F37). -->
-    <p v-if="estado && (!motorListo || modelosInstalados.length === 0)" class="aviso-local">
-      {{ t.sinMotor }}
-    </p>
-    <div class="mic">
-      <button
-        type="button"
-        class="mic-boton"
-        :class="{ grabando }"
-        :disabled="!motorListo || ocupado('transcribir')"
-        :aria-pressed="grabando"
-        data-testid="stt-grabar"
-        @click="alternarGrabar"
-      >
-        <span class="mic-punto" aria-hidden="true"></span>
-        <template v-if="grabando">
-          {{ t.detenerGrabar }}
-          <span class="mic-tiempo" data-testid="stt-tiempo">{{ mmss(segundosGrabados) }}</span>
-        </template>
-        <template v-else>{{ t.empezarGrabar }}</template>
-      </button>
-      <span v-if="grabando" class="mic-indicador" role="status" data-testid="stt-indicador">
-        {{ t.indicador }} · {{ rellenar(t.tope, { m: String(MAX_GRABACION_S / 60) }) }}
-      </span>
-      <span
-        v-else-if="fuente?.tipo === 'grabacion'"
-        class="herr-ok"
-        data-testid="stt-grabacion-lista"
-      >
-        {{ rellenar(t.grabacionLista, { t: mmss(fuente.segundos) }) }}
-      </span>
-    </div>
-    <p class="herr-tenue">{{ t.privacidad }}</p>
-
-    <div class="herr-fila opciones">
-      <label class="campo">
-        <span class="herr-etiqueta">{{ t.modelo }}</span>
-        <Desplegable
-          v-model:value="modelo"
-          :options="opcionesModelo"
-          :disabled="opcionesModelo.length === 0"
-          :aria-label="t.modelo"
-        />
-      </label>
-      <label class="campo">
-        <span class="herr-etiqueta">{{ t.idioma }}</span>
-        <Desplegable v-model:value="idioma" :options="opcionesIdioma" :aria-label="t.idioma" />
-      </label>
-    </div>
-
-    <div class="herr-fila">
-      <NButton
-        type="primary"
-        :disabled="!puedeTranscribir"
-        :loading="ocupado('transcribir')"
-        data-testid="stt-transcribir"
-        @click="transcribir"
-      >
-        {{ ocupado('transcribir') ? t.transcribiendo : t.transcribir }}
-      </NButton>
-      <NButton v-if="ocupado('transcribir')" secondary @click="cancelar">{{
-        textos.acciones.cancelar
-      }}</NButton>
-    </div>
-    <NProgress
-      v-if="ocupado('transcribir') && progreso !== null"
-      type="line"
-      :percentage="progreso"
-      :show-indicator="true"
-    />
-
-    <template v-if="resultado">
-      <div class="herr-etiqueta">{{ t.resultado }}</div>
-      <p v-if="resultado.texto === ''" class="aviso-local" data-testid="stt-vacio">{{ t.vacio }}</p>
-      <NInput
-        v-model:value="texto"
-        type="textarea"
-        :autosize="{ minRows: 6, maxRows: 18 }"
-        :aria-label="t.resultado"
-        data-testid="stt-texto"
-      />
-      <p class="herr-tenue">
-        {{ rellenar(t.info, { segundos: formatearDecimal(resultado.segundos, 1) }) }}
-        <template v-if="resultado.idiomaDetectado">
-          ·
-          {{
-            rellenar(t.detectado, {
-              idioma: nombreIdioma(resultado.idiomaDetectado, interfaz),
-            })
-          }}
-        </template>
-      </p>
-      <div class="herr-fila">
-        <NButton secondary :disabled="texto === ''" @click="copiar">{{ t.copiar }}</NButton>
-        <NButton type="success" secondary :disabled="texto === ''" @click="guardar('txt')">{{
-          t.guardarTxt
+    <!-- H-12: hasta tener el estado (tarda unos segundos) solo un esqueleto; así no se pintan
+         textos a medias («Formatos admitidos: .») ni salta el orden al llegar los datos. -->
+    <div v-if="!estado" class="cargando-estado" data-testid="stt-cargando">
+      <p v-if="falloEstado" class="herr-fila">
+        <span class="herr-error">{{ textos.qa022.vozATexto.falloEstado }}</span>
+        <NButton size="small" secondary :loading="ocupado('estado')" @click="cargar">{{
+          textos.acciones.reintentar
         }}</NButton>
-        <NButton
-          type="success"
-          secondary
-          :disabled="resultado.srt === ''"
-          @click="guardar('srt')"
-          >{{ t.guardarSrt }}</NButton
-        >
+      </p>
+      <template v-else>
+        <p class="herr-tenue cargando-texto" role="status">
+          <NSpin :size="14" />
+          <span>{{ textos.qa022.vozATexto.cargando }}</span>
+        </p>
+        <NSkeleton height="64px" :sharp="false" />
+        <NSkeleton text :repeat="3" />
+      </template>
+    </div>
+
+    <template v-else>
+      <div class="herr-etiqueta">{{ t.fuente }}</div>
+      <div
+        class="zona"
+        :class="{ sobre, 'con-fuente': fuente?.tipo === 'archivo' }"
+        :data-zona-arrastre="ATRIBUTO_ZONA"
+        data-testid="zona-stt"
+        @dragover.prevent="sobre = true"
+        @dragleave="sobre = false"
+        @drop="alSoltar"
+      >
+        <div class="zona-texto">
+          <strong v-if="fuente?.tipo === 'archivo'" :title="fuente.ruta">{{
+            fuente.nombre
+          }}</strong>
+          <span v-else>{{ t.zona }}</span>
+          <span class="herr-tenue">{{
+            rellenar(t.formatos, { formatos: estado.formatos.join(', ').toUpperCase() })
+          }}</span>
+        </div>
+        <NButton secondary :loading="ocupado('abrir')" @click="elegir">
+          {{ fuente?.tipo === 'archivo' ? t.cambiar : t.elegir }}
+        </NButton>
       </div>
-    </template>
 
-    <!-- Lo que hay que instalar va PRIMERO mientras falte (paso 1 programa, paso 2 modelo); ya
-         listo, baja al final como gestión. -->
-    <section class="preparar" :class="{ primero: !listoParaUsar }" data-testid="stt-preparar">
-      <MotorLocal
-        v-if="estado"
-        servicio="whispercpp"
-        :nombre="t.motorTitulo"
-        :bytes="estado.motor.bytes"
-        :instalado="estado.motor.instalado"
-        :version="estado.motor.version"
-        :bloqueado="estado.motor.bloqueado"
-        :ocupado="ocupado('inst-motor')"
-        @instalar="
-          instalar(
-            () => api().herramientas.transcripcionInstalarMotor(true),
-            'motor',
-            t.motorTitulo,
-          )
-        "
-        @quitar="
-          quitar(() => api().herramientas.transcripcionQuitarMotor(true), 'motor', t.motorTitulo)
-        "
+      <!-- El motivo de «Mantener para grabar» y «Transcribir» desactivados, antes de ellos (F37). -->
+      <p v-if="estado && (!motorListo || modelosInstalados.length === 0)" class="aviso-local">
+        {{ t.sinMotor }}
+      </p>
+      <div class="mic">
+        <button
+          type="button"
+          class="mic-boton"
+          :class="{ grabando }"
+          :disabled="!motorListo || ocupado('transcribir')"
+          :aria-pressed="grabando"
+          data-testid="stt-grabar"
+          @click="alternarGrabar"
+        >
+          <span class="mic-punto" aria-hidden="true"></span>
+          <template v-if="grabando">
+            {{ t.detenerGrabar }}
+            <span class="mic-tiempo" data-testid="stt-tiempo">{{ mmss(segundosGrabados) }}</span>
+          </template>
+          <template v-else>{{ t.empezarGrabar }}</template>
+        </button>
+        <span v-if="grabando" class="mic-indicador" role="status" data-testid="stt-indicador">
+          {{ t.indicador }} · {{ rellenar(t.tope, { m: String(MAX_GRABACION_S / 60) }) }}
+        </span>
+        <span
+          v-else-if="fuente?.tipo === 'grabacion'"
+          class="herr-ok"
+          data-testid="stt-grabacion-lista"
+        >
+          {{ rellenar(t.grabacionLista, { t: mmss(fuente.segundos) }) }}
+        </span>
+      </div>
+      <p class="herr-tenue">{{ t.privacidad }}</p>
+
+      <div class="herr-fila opciones">
+        <label class="campo">
+          <span class="herr-etiqueta">{{ t.modelo }}</span>
+          <Desplegable
+            v-model:value="modelo"
+            :options="opcionesModelo"
+            :disabled="opcionesModelo.length === 0"
+            :aria-label="t.modelo"
+          />
+        </label>
+        <label class="campo">
+          <span class="herr-etiqueta">{{ t.idioma }}</span>
+          <Desplegable v-model:value="idioma" :options="opcionesIdioma" :aria-label="t.idioma" />
+        </label>
+      </div>
+
+      <div class="herr-fila">
+        <NButton
+          type="primary"
+          :disabled="!puedeTranscribir"
+          :loading="ocupado('transcribir')"
+          data-testid="stt-transcribir"
+          @click="transcribir"
+        >
+          {{ ocupado('transcribir') ? t.transcribiendo : t.transcribir }}
+        </NButton>
+        <NButton v-if="ocupado('transcribir')" secondary @click="cancelar">{{
+          textos.acciones.cancelar
+        }}</NButton>
+      </div>
+      <NProgress
+        v-if="ocupado('transcribir') && progreso !== null"
+        type="line"
+        :percentage="progreso"
+        :show-indicator="true"
       />
-      <NAlert v-if="estado?.motor.bloqueado" type="warning" :show-icon="false">{{
-        t.motorBloqueado
-      }}</NAlert>
 
-      <h3 class="titulo">{{ t.modelosTitulo }}</h3>
-      <p class="herr-tenue">{{ t.modelosAyuda }}</p>
-      <p v-if="estado && !motorListo" class="aviso-local">{{ t.primeroPrograma }}</p>
-      <div v-if="estado" class="lista-motores">
+      <template v-if="resultado">
+        <div class="herr-etiqueta">{{ t.resultado }}</div>
+        <p v-if="resultado.texto === ''" class="aviso-local" data-testid="stt-vacio">
+          {{ t.vacio }}
+        </p>
+        <NInput
+          v-model:value="texto"
+          type="textarea"
+          :autosize="{ minRows: 6, maxRows: 18 }"
+          :aria-label="t.resultado"
+          data-testid="stt-texto"
+        />
+        <p class="herr-tenue">
+          {{ rellenar(t.info, { segundos: formatearDecimal(resultado.segundos, 1) }) }}
+          <template v-if="resultado.idiomaDetectado">
+            ·
+            {{
+              rellenar(t.detectado, {
+                idioma: nombreIdioma(resultado.idiomaDetectado, interfaz),
+              })
+            }}
+          </template>
+        </p>
+        <div class="herr-fila">
+          <NButton secondary :disabled="texto === ''" @click="copiar">{{ t.copiar }}</NButton>
+          <NButton type="success" secondary :disabled="texto === ''" @click="guardar('txt')">{{
+            t.guardarTxt
+          }}</NButton>
+          <NButton
+            type="success"
+            secondary
+            :disabled="resultado.srt === ''"
+            @click="guardar('srt')"
+            >{{ t.guardarSrt }}</NButton
+          >
+        </div>
+      </template>
+
+      <!-- Lo que hay que instalar va PRIMERO mientras falte (paso 1 programa, paso 2 modelo); ya
+         listo, baja al final como gestión. -->
+      <section class="preparar" :class="{ primero: !listoParaUsar }" data-testid="stt-preparar">
         <MotorLocal
-          v-for="m in estado.modelos"
-          :key="m.id"
-          servicio="whispermodelos"
-          :nombre="nombreModelo(m.id)"
-          :bytes="m.bytes"
-          :instalado="m.instalado"
-          :deshabilitado="!motorListo"
-          :ocupado="ocupado('inst-m-' + m.id)"
+          v-if="estado"
+          servicio="whispercpp"
+          :nombre="t.motorTitulo"
+          :bytes="estado.motor.bytes"
+          :instalado="estado.motor.instalado"
+          :version="estado.motor.version"
+          :bloqueado="estado.motor.bloqueado"
+          :ocupado="ocupado('inst-motor')"
           @instalar="
             instalar(
-              () => api().herramientas.transcripcionInstalarModelo(m.id, true),
-              'm-' + m.id,
-              nombreModelo(m.id),
+              () => api().herramientas.transcripcionInstalarMotor(true),
+              'motor',
+              t.motorTitulo,
             )
           "
           @quitar="
-            quitar(
-              () => api().herramientas.transcripcionQuitarModelo(m.id, true),
-              'm-' + m.id,
-              nombreModelo(m.id),
-            )
+            quitar(() => api().herramientas.transcripcionQuitarMotor(true), 'motor', t.motorTitulo)
           "
-        >
-          <template #detalle>
-            <span class="etiquetas-modelo">
-              <InsigniaCalidad :nivel="nivelInsignia(m.nivel)" :texto="t.niveles[m.nivel]" />
-              <InsigniaCalidad
-                v-if="m.id === estado.recomendado"
-                nivel="alta"
-                :texto="t.recomendado"
-                data-testid="modelo-recomendado"
-              />
-              <span class="herr-tenue">{{ textoRam(m.ramMb) }}</span>
-            </span>
-            <span class="herr-tenue" data-testid="modelo-descripcion">{{
-              descripcionModelo(m.id)
-            }}</span>
-          </template>
-        </MotorLocal>
-      </div>
-    </section>
+        />
+        <NAlert v-if="estado?.motor.bloqueado" type="warning" :show-icon="false">{{
+          t.motorBloqueado
+        }}</NAlert>
+
+        <h3 class="titulo">{{ t.modelosTitulo }}</h3>
+        <p class="herr-tenue">{{ t.modelosAyuda }}</p>
+        <p v-if="estado && !motorListo" class="aviso-local">{{ t.primeroPrograma }}</p>
+        <div v-if="estado" class="lista-motores">
+          <MotorLocal
+            v-for="m in estado.modelos"
+            :key="m.id"
+            servicio="whispermodelos"
+            :nombre="nombreModelo(m.id)"
+            :bytes="m.bytes"
+            :instalado="m.instalado"
+            :deshabilitado="!motorListo"
+            :ocupado="ocupado('inst-m-' + m.id)"
+            @instalar="
+              instalar(
+                () => api().herramientas.transcripcionInstalarModelo(m.id, true),
+                'm-' + m.id,
+                nombreModelo(m.id),
+              )
+            "
+            @quitar="
+              quitar(
+                () => api().herramientas.transcripcionQuitarModelo(m.id, true),
+                'm-' + m.id,
+                nombreModelo(m.id),
+              )
+            "
+          >
+            <template #detalle>
+              <span class="etiquetas-modelo">
+                <InsigniaCalidad :nivel="nivelInsignia(m.nivel)" :texto="t.niveles[m.nivel]" />
+                <InsigniaCalidad
+                  v-if="m.id === estado.recomendado"
+                  nivel="alta"
+                  :texto="t.recomendado"
+                  data-testid="modelo-recomendado"
+                />
+                <span class="herr-tenue">{{ textoRam(m.ramMb) }}</span>
+              </span>
+              <span class="herr-tenue" data-testid="modelo-descripcion">{{
+                descripcionModelo(m.id)
+              }}</span>
+            </template>
+          </MotorLocal>
+        </div>
+      </section>
+    </template>
   </div>
 </template>
 
 <style scoped>
 .intro {
   order: -2;
+}
+.cargando-estado {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wc-esp-3);
+}
+.cargando-texto {
+  display: flex;
+  align-items: center;
+  gap: var(--wc-esp-2);
 }
 .preparar {
   display: flex;

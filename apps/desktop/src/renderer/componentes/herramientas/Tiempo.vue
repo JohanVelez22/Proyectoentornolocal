@@ -113,7 +113,14 @@ const datos = computed(() => {
         <p v-if="errorFecha" class="herr-error">{{ errorFecha }}</p>
       </div>
     </div>
-    <dl class="herr-datos">
+    <!-- Con la entrada inválida, los resultados anteriores se atenúan y se anuncian como no
+         vigentes: no parecen el resultado de «abc» (QA 0.2.2, H-18). -->
+    <dl
+      class="herr-datos"
+      :class="{ obsoletos: errorTs || errorFecha }"
+      :aria-hidden="errorTs || errorFecha ? 'true' : undefined"
+      data-testid="tiempo-datos"
+    >
       <template v-for="[k, v] in datos" :key="k">
         <dt>{{ k }}</dt>
         <dd>{{ v }}</dd>
@@ -125,5 +132,9 @@ const datos = computed(() => {
 <style scoped>
 .campo {
   flex: 1;
+}
+.obsoletos {
+  opacity: 0.35;
+  filter: grayscale(1);
 }
 </style>

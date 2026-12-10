@@ -9,6 +9,7 @@ import { topologiaId } from '../topologia/id';
 import { q10Id } from '../q10/id';
 import { q8Id } from '../q8/id';
 import { q11Id } from '../q11/id';
+import { qa022Id } from '../qa022/id';
 import { q5bId } from '../q5b/id';
 import { telegramPantallaId } from '../telegramPantalla/id';
 
@@ -3893,7 +3894,7 @@ export const idExtra: TextosParciales = {
       explicacion:
         'Tempelkan kolom Excel (satu per baris) dan Anda mendapat nilai yang dipisahkan koma, siap untuk kueri SQL (WHERE id IN (…)) atau sel. Jika Anda menempelkan teks yang dipisahkan koma, titik koma, atau tab, teks itu menjadi daftar, satu per baris. Arah dikenali otomatis dan semuanya dikonversi di sini, tanpa koneksi.',
       ejemplo:
-        'Contoh: kolom berisi 101, 102, dan 103 menjadi “101, 102, 103”; dengan “Bungkus dalam IN ( … )” menjadi “IN (101, 102, 103)”, siap ditempel di WHERE.',
+        'Contoh: kolom berisi 101, 102, dan 103 menjadi “101,102,103”; dengan “Bungkus dalam IN ( … )” menjadi “IN (101,102,103)”, siap ditempel di WHERE.',
       probarEjemplo: 'Coba dengan contoh',
       entrada: 'Teks masukan',
       marcador: 'Tempelkan kolom Excel atau teks yang dipisahkan koma di sini',
@@ -6902,6 +6903,7 @@ export const idExtra: TextosParciales = {
   q10: q10Id,
   q8: q8Id,
   q11: q11Id,
+  qa022: qa022Id,
   telegramPantalla: telegramPantallaId,
   github: githubId.ui,
   primerosPasos: {

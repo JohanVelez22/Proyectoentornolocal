@@ -9,6 +9,7 @@ import { topologiaDe } from '../topologia/de';
 import { q10De } from '../q10/de';
 import { q8De } from '../q8/de';
 import { q11De } from '../q11/de';
+import { qa022De } from '../qa022/de';
 import { q5bDe } from '../q5b/de';
 import { telegramPantallaDe } from '../telegramPantalla/de';
 
@@ -4071,7 +4072,7 @@ export const deExtra: TextosParciales = {
       explicacion:
         'Fügen Sie eine Excel-Spalte ein (eine pro Zeile) und Sie erhalten die Werte durch Kommas getrennt, bereit für eine SQL-Abfrage (WHERE id IN (…)) oder eine Zelle. Fügen Sie Text ein, der durch Kommas, Semikolons oder Tabulatoren getrennt ist, wird daraus eine Liste, eine pro Zeile. Die Richtung wird automatisch erkannt, und alles wird direkt hier umgewandelt, ohne Verbindung.',
       ejemplo:
-        'Beispiel: Eine Spalte mit 101, 102 und 103 wird zu „101, 102, 103“; mit „In IN ( … ) einschließen“ zu „IN (101, 102, 103)“, bereit für ein WHERE.',
+        'Beispiel: Eine Spalte mit 101, 102 und 103 wird zu „101,102,103“; mit „In IN ( … ) einschließen“ zu „IN (101,102,103)“, bereit für ein WHERE.',
       probarEjemplo: 'Mit einem Beispiel ausprobieren',
       entrada: 'Eingabetext',
       marcador: 'Fügen Sie hier eine Excel-Spalte oder kommagetrennten Text ein',
@@ -7163,6 +7164,7 @@ export const deExtra: TextosParciales = {
   q10: q10De,
   q8: q8De,
   q11: q11De,
+  qa022: qa022De,
   telegramPantalla: telegramPantallaDe,
   github: githubDe.ui,
   primerosPasos: {

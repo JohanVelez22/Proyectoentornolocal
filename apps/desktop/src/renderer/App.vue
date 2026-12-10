@@ -52,10 +52,11 @@ import {
   elGR,
   zhCN,
 } from 'naive-ui';
-import { computed, provide, ref, watch, watchEffect } from 'vue';
+import { computed, onBeforeUnmount, onMounted, provide, ref, watch, watchEffect } from 'vue';
 import Marco from './componentes/Marco.vue';
 import { idioma, textos } from './i18n';
 import { usePreferencias } from './stores/preferencias';
+import { traducirBotonesCerrar, vigilarBotonesCerrar } from './utilidades/etiquetaCerrar';
 import { TEMA_LOGO } from './utilidades/logosTecnologia';
 import { admiteCristal, cristalEfectivo, mezclar, resolverTema, temaDe, variablesDe } from './tema';
 
@@ -119,6 +120,16 @@ const locale = computed(() => {
   };
 });
 const dateLocale = computed(() => LOCALES_NAIVE[idioma.value][1]);
+
+/** La ✕ de cajones, modales y avisos dice «Cerrar» en el idioma de la interfaz (QA 0.2.2, H-21). */
+let dejarDeVigilarCerrar: (() => void) | null = null;
+onMounted(() => {
+  dejarDeVigilarCerrar = vigilarBotonesCerrar(() => textos.acciones.cerrar);
+});
+onBeforeUnmount(() => dejarDeVigilarCerrar?.());
+watch(idioma, () => traducirBotonesCerrar(document.body, textos.acciones.cerrar), {
+  flush: 'post',
+});
 
 /**
  * Cambio de tema sin desfases (ronda usuario: «algunas letras se demoran en cambiar de color»):

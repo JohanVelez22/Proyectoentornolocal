@@ -24,6 +24,7 @@ import { esDocumento } from '../utilidades/documentosAdjuntos';
 import {
   anguloReposo,
   esContenido,
+  esTexto,
   fraccionAgarre,
   huecoLobo,
   pasoPendulo,
@@ -158,6 +159,11 @@ const tapa = ref(false);
  * deja asomar un poco su cabeza en el relleno lateral; al pasar el ratón o enfocarlo, vuelve.
  */
 const aparte = ref(0);
+/**
+ * Lo que tapa es TEXTO (QA 0.2.2, G-02: la descripción de una tarjeta, el % de Disco): entonces
+ * se queda casi transparente para que se lea; sobre un fondo sin texto basta con translúcido.
+ */
+const sobreTexto = ref(false);
 /** El puntero o el foco están en Lobo: no se aparta mientras se usa. */
 const enUso = ref(false);
 function revisarSolape(): void {
@@ -165,6 +171,7 @@ function revisarSolape(): void {
   if (!r || lobo.abierto || arrastre || enUso.value) {
     tapa.value = false;
     aparte.value = 0;
+    sobreTexto.value = false;
     return;
   }
   // Caja en su sitio (sin el desplazamiento): es donde estaría si volviera.
@@ -187,11 +194,13 @@ function revisarSolape(): void {
   const sobreControl = tapaAlgunControl(caja, controles);
   aparte.value = solapa && !sobreControl ? 1 : 0;
   tapa.value = sobreControl;
+  sobreTexto.value = aparte.value > 0 && tapaContenido(r, caja, esTexto);
 }
 /** ¿Queda contenido debajo de Lobo? Mira el centro y cerca de las cuatro esquinas. */
 function tapaContenido(
   r: HTMLElement,
   c: { left: number; top: number; right: number; bottom: number },
+  criterio: (el: Element, raiz: Element) => boolean = esContenido,
 ): boolean {
   const area = document.querySelector('.contenido-interno');
   if (!area || typeof document.elementsFromPoint !== 'function') return false;
@@ -205,13 +214,14 @@ function tapaContenido(
   ];
   return puntos.some(([x, y]) => {
     const debajo = document.elementsFromPoint(x, y).find((el) => !r.contains(el));
-    return !!debajo && area.contains(debajo) && esContenido(debajo, area);
+    return !!debajo && area.contains(debajo) && criterio(debajo, area);
   });
 }
 const alEntrarUso = (): void => {
   enUso.value = true;
   aparte.value = 0;
   tapa.value = false;
+  sobreTexto.value = false;
 };
 const alSalirUso = (e: FocusEvent | PointerEvent): void => {
   const r = raizLobo.value;
@@ -238,6 +248,7 @@ watch(
     if (a) {
       tapa.value = false;
       aparte.value = 0;
+      sobreTexto.value = false;
     } else programarSolape();
   },
 );
@@ -736,6 +747,7 @@ const html = (s: string): string => renderizarRespuestaLobo(s);
       'panel-izquierda': panelAlaIzquierda,
       tapa,
       apartado: aparte > 0,
+      'sobre-texto': sobreTexto,
     }"
     :style="{
       right: `${derecha}px`,
@@ -1048,6 +1060,10 @@ const html = (s: string): string => renderizarRespuestaLobo(s);
 }
 .lobo.apartado {
   opacity: 0.4;
+}
+/* Sobre texto, casi transparente para que se lea lo de debajo (G-02); al pasar el ratón, vuelve. */
+.lobo.apartado.sobre-texto {
+  opacity: 0.15;
 }
 .lobo.tapa {
   opacity: 0.25;

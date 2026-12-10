@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useSoltarEnCajon } from '../../composables/useSoltarEnCajon';
 import { LIMITES_EDITOR_PDF } from '@pel/core';
 import {
   AddOutline,
@@ -406,10 +407,18 @@ async function alSoltar(ev: DragEvent): Promise<void> {
   const f = ev.dataTransfer?.files[0];
   if (!f) return;
   ev.preventDefault();
+  await usarArchivo(f);
+}
+
+async function usarArchivo(f: File): Promise<void> {
   if (!(await confirmarDescartar())) return;
   const ruta = await ejecutar('elegir', () => api().editorPdf.soltado(f));
   if (ruta) await abrirRuta(ruta);
 }
+// Todo el cajón recibe lo soltado, no solo el visor (H-11).
+useSoltarEnCajon((archivos) => {
+  if (archivos[0]) void usarArchivo(archivos[0]);
+});
 
 /* ───── Zoom y navegación ───── */
 function fijarZoom(z: number): void {

@@ -75,16 +75,16 @@ describe('manejador global de soltar archivos', () => {
     lanzar('drop', suelto);
     expect(suelto.cancelado).toBe(true);
     expect(alSoltar).toHaveBeenCalledOnce();
-    expect(alSoltar).toHaveBeenCalledWith(archivo);
+    expect(alSoltar).toHaveBeenCalledWith(archivo, [archivo]);
     expect(alCambiar).toHaveBeenLastCalledWith(false);
   });
 
-  it('varios archivos: solo se atiende el primero', () => {
+  it('varios archivos: una sola llamada con el primero y la lista completa', () => {
     const { lanzar, alSoltar } = montar();
     const otro = { name: 'b.txt' } as unknown as File;
     lanzar('drop', evento({ files: [archivo, otro] }));
     expect(alSoltar).toHaveBeenCalledTimes(1);
-    expect(alSoltar).toHaveBeenCalledWith(archivo);
+    expect(alSoltar).toHaveBeenCalledWith(archivo, [archivo, otro]);
   });
 
   it('no actúa sobre una zona con data-zona-arrastre: solo evita la navegación', () => {

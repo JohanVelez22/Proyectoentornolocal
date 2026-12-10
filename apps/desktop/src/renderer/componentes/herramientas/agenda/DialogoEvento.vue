@@ -5,7 +5,7 @@ import type { Evento } from '../../../../shared/api';
 import { api } from '../../../api';
 import { useAccion } from '../../../composables/useAccion';
 import { textos } from '../../../i18n';
-import { DURACIONES_MIN } from '../../../utilidades/agenda';
+import { DURACIONES_MIN, inicioPropuesto } from '../../../utilidades/agenda';
 import { rellenar } from '../../../utilidades/equipo';
 import { useSitios } from '../../../stores/sitios';
 import Desplegable from '../../Desplegable.vue';
@@ -36,8 +36,9 @@ watch(
     errorTexto.value = null;
     const e = props.evento;
     titulo.value = e?.titulo ?? '';
-    // Un evento nuevo propone las 9:00 del día elegido.
-    inicio.value = e?.inicio ?? props.dia + 9 * 3_600_000;
+    // Un evento nuevo propone las 9:00 del día elegido, o la siguiente hora en punto si es hoy y
+    // las 9:00 ya pasaron (H-19).
+    inicio.value = e?.inicio ?? inicioPropuesto(props.dia);
     todoElDia.value = e?.todoElDia ?? false;
     duracionMin.value = e ? (e.todoElDia ? 60 : e.duracionMin) : 60;
     dias.value = e?.todoElDia ? Math.max(1, Math.round(e.duracionMin / 1440)) : 1;

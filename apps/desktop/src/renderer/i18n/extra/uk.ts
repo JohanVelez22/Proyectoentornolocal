@@ -9,6 +9,7 @@ import { topologiaUk } from '../topologia/uk';
 import { q10Uk } from '../q10/uk';
 import { q8Uk } from '../q8/uk';
 import { q11Uk } from '../q11/uk';
+import { qa022Uk } from '../qa022/uk';
 import { q5bUk } from '../q5b/uk';
 import { telegramPantallaUk } from '../telegramPantalla/uk';
 
@@ -3934,7 +3935,7 @@ export const ukExtra: TextosParciales = {
       explicacion:
         'Вставте стовпець Excel (по одному значенню в рядку) — і отримаєте значення через кому, готові для SQL-запиту (WHERE id IN (…)) або клітинки. Якщо вставити текст, розділений комами, крапками з комою чи табуляцією, він стане списком, по одному в рядку. Напрямок визначається сам, а все перетворюється просто тут, без мережі.',
       ejemplo:
-        'Приклад: стовпець із 101, 102 і 103 стає «101, 102, 103»; з «Обгорнути в IN ( … )» — «IN (101, 102, 103)», готово для WHERE.',
+        'Приклад: стовпець із 101, 102 і 103 стає «101,102,103»; з «Обгорнути в IN ( … )» — «IN (101,102,103)», готово для WHERE.',
       probarEjemplo: 'Спробувати приклад',
       entrada: 'Вхідний текст',
       marcador: 'Вставте сюди стовпець Excel або текст через кому',
@@ -6976,6 +6977,7 @@ export const ukExtra: TextosParciales = {
   q10: q10Uk,
   q8: q8Uk,
   q11: q11Uk,
+  qa022: qa022Uk,
   telegramPantalla: telegramPantallaUk,
   github: githubUk.ui,
   primerosPasos: {

@@ -4,6 +4,12 @@
  * carga también la ventana). La contraseña no sale en ningún campo del análisis (solo se dice que existe);
  * únicamente `normalizada`, que es el propio texto pegado, la conserva.
  */
+import {
+  detectarImitacion,
+  dominioRegistrable,
+  tldPocoComun,
+  type ImitacionDominio,
+} from './imitacionDominio';
 
 /** Una URL más larga que esto no se analiza (el navegador tampoco la admite). */
 export const MAX_URL_ANALISIS = 8192;
@@ -17,7 +23,14 @@ export interface ParConsulta {
   sinIgual?: boolean;
 }
 
-export type AvisoUrl = 'sinTls' | 'credenciales' | 'homografo' | 'rastreo' | 'esquemaAsumido';
+export type AvisoUrl =
+  | 'sinTls'
+  | 'credenciales'
+  | 'homografo'
+  | 'imitacion'
+  | 'tldPocoComun'
+  | 'rastreo'
+  | 'esquemaAsumido';
 
 export interface HostUrl {
   /** Tal como lo normaliza el estándar (IDN en punycode, minúsculas). */
@@ -53,6 +66,10 @@ export interface UrlAnalizada {
   fragmento: string | null;
   /** Claves de rastreo encontradas en la consulta. */
   rastreo: string[];
+  /** Dominio registrable, «el dominio real» (eTLD+1); null para IP, localhost o un nombre suelto. */
+  registrable: string | null;
+  /** Marca que el nombre parece imitar y por qué (H-02); null si no se ve imitación. */
+  imitacion: ImitacionDominio | null;
   avisos: AvisoUrl[];
 }
 
@@ -402,6 +419,11 @@ export function analizarUrl(texto: string): ResultadoUrl {
   if (host.etiquetasMezcladas.length > 0 || host.etiquetasConfundibles.length > 0) {
     avisos.push('homografo');
   }
+  const local = host.esIp || esLocal(host);
+  const registrable = local ? null : dominioRegistrable(host.ascii);
+  const imitacion = local ? null : detectarImitacion(host.ascii);
+  if (imitacion) avisos.push('imitacion');
+  else if (!local && tldPocoComun(host.ascii)) avisos.push('tldPocoComun');
   if (rastreo.length > 0) avisos.push('rastreo');
   return {
     ok: true,
@@ -420,6 +442,8 @@ export function analizarUrl(texto: string): ResultadoUrl {
     parametros,
     fragmento: u.hash === '' ? null : decodificarSeguro(u.hash.slice(1)),
     rastreo,
+    registrable,
+    imitacion,
     avisos,
   };
 }

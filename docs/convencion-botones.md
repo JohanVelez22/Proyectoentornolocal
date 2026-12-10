@@ -20,6 +20,11 @@ Reglas:
   alineadas a la derecha y centradas en vertical, igual para lo instalado y lo no instalado
   (p. ej. «Probar voz» + «Quitar»; «Instalar»).
 - Una sola acción rellena (`primary` o `success`) por grupo de botones; las demás van sin relleno.
+- Verde relleno = confirmar (QA 0.2.2, H-03/H-17): el verde macizo es para el botón que EJECUTA la
+  acción positiva (el «Instalar» o «Guardar» del panel de confirmación). El botón de una fila o
+  lista de piezas, o el que solo abre ese paso de confirmación, va en verde sin relleno
+  (`secondary`) o gris (p. ej. «Guardar» de la barra del Editor abre la confirmación verde).
+- Un enlace que solo carga un ejemplo no es «Probar»: va como texto del acento (`primary` + `text`).
 - Los diálogos de confirmación peligrosos (borrar, sobrescribir, volver a una instantánea) conservan
   `error` o `warning`: la convención no los cambia.
 - El texto del botón sobre cada color ya garantiza contraste AA en los 31 temas (`tema.ts`,

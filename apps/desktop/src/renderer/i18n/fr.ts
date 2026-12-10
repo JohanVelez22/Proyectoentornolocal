@@ -14,6 +14,7 @@ import { topologiaFr } from './topologia/fr';
 import { q10Fr } from './q10/fr';
 import { q8Fr } from './q8/fr';
 import { q11Fr } from './q11/fr';
+import { qa022Fr } from './qa022/fr';
 import { q5bFr } from './q5b/fr';
 import { telegramPantallaFr } from './telegramPantalla/fr';
 
@@ -8063,7 +8064,7 @@ export const fr: Textos = {
       explicacion:
         'Collez une colonne Excel (une valeur par ligne) et vous obtenez les valeurs séparées par des virgules, prêtes pour une requête SQL (WHERE id IN (…)) ou une cellule. Si vous collez un texte séparé par des virgules, des points-virgules ou des tabulations, il devient une liste, une valeur par ligne. Le sens est détecté automatiquement et tout est converti ici même, hors ligne.',
       ejemplo:
-        'Exemple : une colonne avec 101, 102 et 103 devient « 101, 102, 103 » ; avec « Entourer de IN ( … ) », elle devient « IN (101, 102, 103) », prête à coller dans un WHERE.',
+        'Exemple : une colonne avec 101, 102 et 103 devient « 101,102,103 » ; avec « Entourer de IN ( … ) », elle devient « IN (101,102,103) », prête à coller dans un WHERE.',
       probarEjemplo: 'Essayer un exemple',
       entrada: 'Texte d’entrée',
       marcador: 'Collez ici une colonne Excel ou un texte séparé par des virgules',
@@ -12758,6 +12759,7 @@ export const fr: Textos = {
   q10: q10Fr,
   q8: q8Fr,
   q11: q11Fr,
+  qa022: qa022Fr,
   telegramPantalla: telegramPantallaFr,
   github: githubFr.ui,
 };

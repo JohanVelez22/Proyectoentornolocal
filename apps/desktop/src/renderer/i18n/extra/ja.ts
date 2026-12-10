@@ -9,6 +9,7 @@ import { topologiaJa } from '../topologia/ja';
 import { q10Ja } from '../q10/ja';
 import { q8Ja } from '../q8/ja';
 import { q11Ja } from '../q11/ja';
+import { qa022Ja } from '../qa022/ja';
 import { q5bJa } from '../q5b/ja';
 import { telegramPantallaJa } from '../telegramPantalla/ja';
 
@@ -3925,7 +3926,7 @@ export const jaExtra: TextosParciales = {
       explicacion:
         'Excel の列（1 行に 1 つ）を貼り付けると、SQL クエリ（WHERE id IN (…)）やセルにそのまま使えるカンマ区切りの値になります。カンマ、セミコロン、タブで区切られたテキストを貼り付けると、1 行に 1 つのリストになります。方向は自動で判定され、すべてこの場でオフラインで変換されます。',
       ejemplo:
-        '例: 101、102、103 の列は「101, 102, 103」になり、「IN ( … ) で囲む」を使うと「IN (101, 102, 103)」になって、そのまま WHERE に貼り付けられます。',
+        '例: 101、102、103 の列は「101,102,103」になり、「IN ( … ) で囲む」を使うと「IN (101,102,103)」になって、そのまま WHERE に貼り付けられます。',
       probarEjemplo: '例で試す',
       entrada: '入力テキスト',
       marcador: 'ここに Excel の列またはカンマ区切りのテキストを貼り付けます',
@@ -6934,6 +6935,7 @@ export const jaExtra: TextosParciales = {
   q10: q10Ja,
   q8: q8Ja,
   q11: q11Ja,
+  qa022: qa022Ja,
   telegramPantalla: telegramPantallaJa,
   github: githubJa.ui,
   primerosPasos: {

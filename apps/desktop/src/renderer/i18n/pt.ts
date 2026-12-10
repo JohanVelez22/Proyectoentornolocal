@@ -14,6 +14,7 @@ import { topologiaPt } from './topologia/pt';
 import { q10Pt } from './q10/pt';
 import { q8Pt } from './q8/pt';
 import { q11Pt } from './q11/pt';
+import { qa022Pt } from './qa022/pt';
 import { q5bPt } from './q5b/pt';
 import { telegramPantallaPt } from './telegramPantalla/pt';
 
@@ -7861,7 +7862,7 @@ export const pt: Textos = {
       explicacion:
         'Cole uma coluna do Excel (uma por linha) e obterá os valores separados por vírgulas, prontos para uma consulta SQL (WHERE id IN (…)) ou para uma célula. Se colar um texto separado por vírgulas, ponto e vírgula ou tabulações, ele vira uma lista, um por linha. A direção é detectada sozinha e tudo é convertido aqui mesmo, sem conexão.',
       ejemplo:
-        'Exemplo: uma coluna com 101, 102 e 103 vira «101, 102, 103»; com «Envolver em IN ( … )», vira «IN (101, 102, 103)», pronto para colar num WHERE.',
+        'Exemplo: uma coluna com 101, 102 e 103 vira «101,102,103»; com «Envolver em IN ( … )», vira «IN (101,102,103)», pronto para colar num WHERE.',
       probarEjemplo: 'Testar com um exemplo',
       entrada: 'Texto de entrada',
       marcador: 'Cole aqui uma coluna do Excel ou um texto separado por vírgulas',
@@ -12456,6 +12457,7 @@ export const pt: Textos = {
   q10: q10Pt,
   q8: q8Pt,
   q11: q11Pt,
+  qa022: qa022Pt,
   telegramPantalla: telegramPantallaPt,
   github: githubPt.ui,
 };

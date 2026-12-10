@@ -7,6 +7,7 @@ import { topologiaEs } from './topologia/es';
 import { q10Es } from './q10/es';
 import { q8Es } from './q8/es';
 import { q11Es } from './q11/es';
+import { qa022Es } from './qa022/es';
 import { q5bEs } from './q5b/es';
 import { telegramPantallaEs } from './telegramPantalla/es';
 import { githubEs } from './github/es';
@@ -7854,7 +7855,7 @@ export const es = {
       explicacion:
         'Pegue una columna de Excel (una por línea) y obtendrá los valores separados por comas, listos para una consulta SQL (WHERE id IN (…)) o para una celda. Si pega un texto separado por comas, punto y coma o tabuladores, lo vuelve una lista, uno por línea. La dirección se detecta sola y todo se convierte aquí mismo, sin conexión.',
       ejemplo:
-        'Ejemplo: una columna con 101, 102 y 103 se convierte en «101, 102, 103»; con «Envolver en IN ( … )», en «IN (101, 102, 103)», listo para pegar en un WHERE.',
+        'Ejemplo: una columna con 101, 102 y 103 se convierte en «101,102,103»; con «Envolver en IN ( … )», en «IN (101,102,103)», listo para pegar en un WHERE.',
       probarEjemplo: 'Probar con un ejemplo',
       entrada: 'Texto de entrada',
       marcador: 'Pegue aquí una columna de Excel o un texto separado por comas',
@@ -9522,7 +9523,7 @@ export const es = {
     },
     descartar: {
       titulo: 'Cambios sin guardar',
-      texto: 'Hay cambios sin guardar en el editor. Si continúas, se pierden.',
+      texto: 'Hay cambios sin guardar en el editor. Si continúa, se pierden.',
       confirmar: 'Descartar cambios',
       seguir: 'Seguir editando',
     },
@@ -12458,6 +12459,7 @@ export const es = {
   q10: q10Es,
   q8: q8Es,
   q11: q11Es,
+  qa022: qa022Es,
   telegramPantalla: telegramPantallaEs,
   github: githubEs.ui,
 };

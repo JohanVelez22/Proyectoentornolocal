@@ -112,6 +112,16 @@
   --wc-tarjeta-pad: var(--wc-esp-4);
   --wc-rejilla-hueco: var(--wc-esp-3);
   --wc-rejilla-min: 280px;
+  /*
+   * Ancho de los cajones de Herramientas (QA 0.2.2, D-02), según el contenido y no la herramienta
+   * (`anchoCajon` en herramientasSecciones.ts lo decide):
+   * - pequeño: formularios cortos y un solo campo (NIT, Lista ↔ comas, Contraseñas, QR…);
+   * - mediano: listas, tablas, dos columnas y guías (Regex, Puertos, Personalizar terminal, OCR…);
+   * - grande: editores y visores (Editor de código, Editor de PDF).
+   */
+  --wc-cajon-pequeno: min(620px, 92vw);
+  --wc-cajon-mediano: min(1000px, 92vw);
+  --wc-cajon-grande: min(1360px, 96vw);
 }
 :root[data-tema='oscuro'] {
   --wc-superficie-pagina: #14151a;
@@ -836,3 +846,19 @@ html.cambiando-tema *::after {
   color: var(--callout-color);
   font-weight: 650;
 }
+
+/*
+ * Avisos dentro de una herramienta (QA 0.2.2, H-17): el cuerpo de los NAlert usa el mismo tamaño
+ * que el texto de alrededor (13 px) en vez de los 14–15 px de Naive, que los hacía destacar de más.
+ */
+.cajon-herramienta .n-alert-body__content {
+  font-size: var(--wc-texto-sm);
+}
+
+/*
+ * Color de los botones: la regla única está en docs/convencion-botones.md y la vigila
+ * test/botones-color-por-accion.test.ts (QA 0.2.2, H-03). En resumen: verde relleno solo para el
+ * botón que CONFIRMA una acción positiva (instalar, guardar, exportar); en filas y listas de piezas,
+ * y en el botón que solo abre ese paso, verde sin relleno (`secondary`) o gris; índigo para la
+ * acción principal que no es de esas; rojo para quitar y borrar. Una sola acción rellena por grupo.
+ */

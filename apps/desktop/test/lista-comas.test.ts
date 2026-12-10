@@ -9,6 +9,7 @@ import {
   leerEntrada,
   normalizarSaltos,
   partirLinea,
+  resolverComillas,
 } from '../src/renderer/utilidades/listaComas';
 
 const copiado = vi.hoisted(() => ({ texto: '' }));
@@ -104,6 +105,27 @@ describe('Lista ↔ comas: conversión', () => {
     expect(convertirListaComas('101\n102', { envolverIn: true, comillas: 'simples' }).salida).toBe(
       "IN ('101','102')",
     );
+  });
+
+  it('H-01: «Automáticas» con una lista mixta pone comillas simples y escapa la interna', () => {
+    const r = convertirListaComas("101\n102\n102\nO'Brien\n\n103");
+    expect(r.comillas).toBe('simples');
+    expect(r.salida).toBe("'101','102','102','O''Brien','103'");
+    // Sin escapar, la comilla interna queda tal cual: la casilla sí tiene efecto.
+    expect(convertirListaComas("101\nO'Brien", { escapar: false }).salida).toBe("'101','O'Brien'");
+  });
+
+  it('H-01: sin mezcla no cambia nada (todo números o todo texto, fuera de SQL)', () => {
+    expect(convertirListaComas('101\n102').salida).toBe('101,102');
+    expect(convertirListaComas('a\nb').salida).toBe('a,b');
+    expect(convertirListaComas("Ana\nO'Brien").salida).toBe("Ana,O'Brien");
+    expect(resolverComillas('auto', ['1', '2'], true)).toBe('ninguna');
+    expect(resolverComillas('auto', ['1', 'x'], false)).toBe('simples');
+    expect(resolverComillas('auto', ['x', 'y'], true)).toBe('simples');
+    expect(resolverComillas('auto', ['x', 'y'], false)).toBe('ninguna');
+    expect(resolverComillas('dobles', ['1'], false)).toBe('dobles');
+    // Un código con ceros a la izquierda es texto: mezclado con números, también lleva comillas.
+    expect(convertirListaComas('007\n8').salida).toBe("'007','8'");
   });
 
   it('un código con ceros a la izquierda no es número (perdería los ceros)', () => {
@@ -216,6 +238,26 @@ describe('ListaComas.vue en un DOM real', () => {
     )!;
     expect(entrada.value).toBe('a\nb');
     expect(salida(el)).toBe('a,b');
+  });
+
+  it('H-01: «Escapar comillas internas» se apaga (con su motivo) si el resultado no lleva comillas', async () => {
+    const el = await montar();
+    const casilla = (): HTMLElement =>
+      el.querySelector('[data-testid="lista-escapar"]') as HTMLElement;
+    await escribir(el, 'a\nb');
+    expect(casilla().className).toContain('n-checkbox--disabled');
+    await escribir(el, "101\nO'Brien");
+    expect(salida(el)).toBe("'101','O''Brien'");
+    expect(casilla().className).not.toContain('n-checkbox--disabled');
+  });
+
+  it('D-04: el ejemplo va dentro del plegable «Para qué sirve» y coincide con la salida real', async () => {
+    const el = await montar();
+    const ejemplo = el.querySelector('[data-testid="lista-ejemplo"]')!;
+    expect(ejemplo.closest('.aviso-plegable')).not.toBeNull();
+    expect(ejemplo.textContent).toContain('101,102,103');
+    await escribir(el, '101\n102\n103');
+    expect(salida(el)).toBe('101,102,103');
   });
 
   it('el ejemplo rellena la entrada (con su apóstrofo y su celda vacía)', async () => {

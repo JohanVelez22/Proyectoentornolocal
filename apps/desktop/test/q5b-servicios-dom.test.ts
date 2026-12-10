@@ -221,3 +221,29 @@ describe('Servicios › tarjeta de phpMyAdmin', () => {
     expect(el.textContent).not.toContain(diccionarios.es.servicios.phpmyadmin.abrirDesdeProyecto);
   });
 });
+
+describe('Complementos con el mismo esqueleto que el resto de tarjetas (QA 0.2.2, R-02)', () => {
+  const api = {
+    instalador: { instalados: vi.fn(async () => []) },
+    phpmyadmin: { disponibilidad: vi.fn(async () => ({ disponible: true, rama: '8.3' })) },
+    adminer: {
+      proyecto: vi.fn(async () => ({ base: null, url: null })),
+      disponibilidad: vi.fn(async () => ({ disponible: true })),
+    },
+  };
+
+  it.each(['phpmyadmin', 'adminer', 'composer'])(
+    '%s: nombre a todo el ancho (con title), estado debajo y una sola fila de datos',
+    async (herramienta) => {
+      const { el } = montar(TarjetaHerramienta, { herramienta }, api);
+      await esperar();
+      const h3 = el.querySelector('.titulo h3')!;
+      expect(h3.getAttribute('title')).toBe(h3.textContent!.trim());
+      // El estado ya no compite con el nombre en la cabecera: va en la fila de debajo.
+      const cabeza = el.querySelector('header.cabeza')!;
+      expect([...cabeza.children].map((c) => c.className)).toEqual(['wc-icono-tarjeta', 'titulo']);
+      expect(el.querySelector('.titulo .fila-estado')).not.toBeNull();
+      expect(el.querySelectorAll('.datos > div')).toHaveLength(1);
+    },
+  );
+});

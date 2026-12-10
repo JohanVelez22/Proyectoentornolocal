@@ -206,3 +206,21 @@ export function limpiarEtiqueta(e: string): string | null {
 
 /** Duraciones que ofrece el formulario, en minutos (0 = sin duración). */
 export const DURACIONES_MIN = [0, 15, 30, 45, 60, 90, 120, 180, 240, 480] as const;
+
+/**
+ * Inicio que se propone para un evento nuevo en el día `dia` (medianoche local, en ms): las 9:00,
+ * salvo que sea hoy y ya hayan pasado; entonces la siguiente hora en punto (QA 0.2.2, H-19). Si la
+ * siguiente hora en punto ya es mañana, las 23:00 de hoy.
+ */
+export function inicioPropuesto(dia: number, ahora: number = Date.now()): number {
+  const nueve = dia + 9 * 3_600_000;
+  const finDia = new Date(dia);
+  finDia.setDate(finDia.getDate() + 1);
+  if (ahora < dia || ahora >= finDia.getTime() || ahora < nueve) return nueve;
+  const siguiente = new Date(ahora);
+  siguiente.setMinutes(0, 0, 0);
+  siguiente.setHours(siguiente.getHours() + 1);
+  return siguiente.getTime() < finDia.getTime()
+    ? siguiente.getTime()
+    : finDia.getTime() - 3_600_000;
+}

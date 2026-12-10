@@ -95,7 +95,7 @@ async function confirmar(): Promise<void> {
     </div>
 
     <div v-if="estado && accion && !confirmando" class="fila">
-      <NButton type="success" size="small" data-testid="pwsh7-pedir" @click="pedir">
+      <NButton type="success" size="small" secondary data-testid="pwsh7-pedir" @click="pedir">
         {{ accion }}
       </NButton>
     </div>

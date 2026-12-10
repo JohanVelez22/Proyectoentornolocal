@@ -213,19 +213,20 @@ watch(
     class="tarjeta wc-tarjeta-tema wc-tarjeta-tema--fija"
     :class="{ 'estado-encendido': estado.punto === 'encendido' }"
   >
+    <!-- R-02: el mismo esqueleto que TarjetaServicio: nombre a todo el ancho (nunca cortado por
+         el estado) y, debajo, la versión y el estado; luego una sola fila de datos y la acción al pie. -->
     <header class="cabeza">
       <span class="wc-icono-tarjeta"><LogoTecnologia :id="herramienta" :tamano="20" /></span>
       <div class="titulo">
-        <h3>{{ textos.nombre }}</h3>
-        <span
-          v-if="textoVersionHerramienta(version)"
-          class="version"
-          :class="{ numero: esNumeroVersion(version) }"
-          >{{ textoVersionHerramienta(version) }}</span
-        >
+        <h3 :title="textos.nombre">{{ textos.nombre }}</h3>
+        <div class="fila-estado">
+          <span class="version" :class="{ numero: esNumeroVersion(version) }">{{
+            textoVersionHerramienta(version)
+          }}</span>
+          <NSkeleton v-if="!cargada" text :width="70" />
+          <EstadoPunto v-else class="estado" :estado="estado.punto" :etiqueta="estado.etiqueta" />
+        </div>
       </div>
-      <NSkeleton v-if="!cargada" text :width="70" />
-      <EstadoPunto v-else :estado="estado.punto" :etiqueta="estado.etiqueta" />
     </header>
 
     <dl class="datos">
@@ -233,11 +234,8 @@ watch(
         <dt>{{ esComposer ? t.composer.uso : t.adminer.direccion }}</dt>
         <dd>{{ esComposer ? t.composer.usoTexto : `127.0.0.1:${puertoWeb}` }}</dd>
       </div>
-      <div>
-        <dt>&nbsp;</dt>
-        <dd class="detalle">{{ textos.detalle }}</dd>
-      </div>
     </dl>
+    <p class="mensaje detalle">{{ textos.detalle }}</p>
 
     <p v-if="ayuda" class="mensaje">{{ ayuda }}</p>
 
@@ -354,24 +352,46 @@ watch(
   gap: var(--wc-esp-3);
 }
 .titulo {
-  flex: 1;
+  flex: 1 1 0;
   min-width: 0;
 }
+/* Como en TarjetaServicio: el nombre ocupa todo el ancho (nunca choca con el estado, que va en la
+   fila de debajo) y, si aun así no cabe, se recorta a dos líneas con el nombre completo en `title`. */
 .titulo h3 {
+  display: -webkit-box;
   margin: 0;
+  overflow: hidden;
+  overflow-wrap: break-word;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
   font-size: var(--wc-texto-md);
   font-weight: 600;
 }
+.fila-estado {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--wc-esp-2);
+  min-width: 0;
+}
+.estado {
+  flex: none;
+}
 .version {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   font-size: var(--wc-texto-xs);
-  opacity: 0.72;
+  opacity: 0.7;
 }
 .version.numero {
   font-family: var(--fuente-mono);
 }
 .datos {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--wc-esp-2);
   margin: 0;
 }
@@ -385,11 +405,6 @@ watch(
   margin: 2px 0 0;
   font-family: var(--fuente-mono);
   font-size: var(--wc-texto-sm);
-}
-.datos dd.detalle {
-  font-family: var(--fuente);
-  font-size: var(--wc-texto-xs);
-  opacity: 0.76;
 }
 .mensaje {
   margin: 0;

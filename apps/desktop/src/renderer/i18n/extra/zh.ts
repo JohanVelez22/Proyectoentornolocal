@@ -9,6 +9,7 @@ import { topologiaZh } from '../topologia/zh';
 import { q10Zh } from '../q10/zh';
 import { q8Zh } from '../q8/zh';
 import { q11Zh } from '../q11/zh';
+import { qa022Zh } from '../qa022/zh';
 import { q5bZh } from '../q5b/zh';
 import { telegramPantallaZh } from '../telegramPantalla/zh';
 
@@ -3540,7 +3541,7 @@ export const zhExtra: TextosParciales = {
       explicacion:
         '粘贴 Excel 的一列（每行一个），即可得到逗号分隔的值，可直接用于 SQL 查询（WHERE id IN (…)）或单元格。如果粘贴的是用逗号、分号或制表符分隔的文本，则会变成每行一个的列表。方向会自动识别，全部在本机离线转换。',
       ejemplo:
-        '示例：包含 101、102 和 103 的列会变成“101, 102, 103”；勾选“用 IN ( … ) 包裹”后变成“IN (101, 102, 103)”，可直接粘贴到 WHERE 中。',
+        '示例：包含 101、102 和 103 的列会变成“101,102,103”；勾选“用 IN ( … ) 包裹”后变成“IN (101,102,103)”，可直接粘贴到 WHERE 中。',
       probarEjemplo: '用示例试试',
       entrada: '输入文本',
       marcador: '在此粘贴 Excel 的一列或逗号分隔的文本',
@@ -6346,6 +6347,7 @@ export const zhExtra: TextosParciales = {
   q10: q10Zh,
   q8: q8Zh,
   q11: q11Zh,
+  qa022: qa022Zh,
   telegramPantalla: telegramPantallaZh,
   github: githubZh.ui,
   primerosPasos: {

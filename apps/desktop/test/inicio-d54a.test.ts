@@ -143,3 +143,13 @@ describe('Escala de diseño (D54a)', () => {
     }
   });
 });
+
+describe('Inicio sin servicios instalados (QA 0.2.2, G-01)', () => {
+  it('en vez de «0 de 0» dice «Ningún servicio instalado» y lleva a Servicios › Versiones', () => {
+    const inicio = fuente('vistas', 'Inicio.vue');
+    expect(inicio).toMatch(
+      /servicios\.cargado && servicios\.resumen\.propios === 0\s*\?\s*\{[^}]*textos\.qa022\.inicio\.ningunServicio[^}]*destino: 'servicios\.versiones'/,
+    );
+    expect(diccionarios.es.qa022.inicio.ningunServicio).toContain('Ningún servicio instalado');
+  });
+});

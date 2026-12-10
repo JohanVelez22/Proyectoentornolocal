@@ -2,6 +2,7 @@
 import { NButton, NCheckbox, NInput, NInputNumber, NSwitch, NTabPane, NTabs } from 'naive-ui';
 import { computed, ref } from 'vue';
 import { mensajeDeError } from '../../composables/useAccion';
+import { solicitudes } from '../../composables/solicitudes';
 import { useCopiar } from '../../composables/useHerramienta';
 import { textos } from '../../i18n';
 import {
@@ -20,6 +21,12 @@ import {
 } from '../../utilidades/herramientas';
 
 const t = textos.herramientas.cripto;
+/** Una línea de ayuda por pestaña y el enlace a Contraseñas (QA 0.2.2, H-08). */
+const tq = textos.qa022.cripto;
+/** Abre «Contraseñas» (generador con medidor de fortaleza) en el mismo cajón. */
+const abrirContrasenas = (): void => {
+  solicitudes.herramienta = 'contrasenas';
+};
 const copiar = useCopiar();
 
 // Hash
@@ -119,6 +126,7 @@ const json = (v: unknown): string => JSON.stringify(v, null, 2);
   <NTabs type="line" size="small" animated>
     <NTabPane name="hash" :tab="t.hash">
       <div class="herr">
+        <p class="herr-tenue" data-testid="cripto-ayuda-hash">{{ tq.ayudaHash }}</p>
         <NInput
           v-model:value="textoHash"
           type="textarea"
@@ -135,15 +143,19 @@ const json = (v: unknown): string => JSON.stringify(v, null, 2);
             <dd class="copiable" @click="copiar(h)">{{ h }}</dd>
           </template>
         </dl>
-        <div class="herr-fila">
-          <span class="herr-etiqueta">{{ t.bcryptCoste }}</span>
-          <NInputNumber
-            v-model:value="coste"
-            :min="4"
-            :max="COSTE_BCRYPT_MAX"
-            size="small"
-            class="coste"
-          />
+        <p class="herr-tenue">{{ tq.ayudaBcrypt }}</p>
+        <!-- Etiqueta encima del campo, como en el resto de la app (H-08). -->
+        <div class="herr-fila fila-abajo">
+          <label class="campo-apilado">
+            <span class="herr-etiqueta">{{ t.bcryptCoste }}</span>
+            <NInputNumber
+              v-model:value="coste"
+              :min="4"
+              :max="COSTE_BCRYPT_MAX"
+              size="small"
+              class="coste"
+            />
+          </label>
           <NButton secondary :loading="ocupadoBcrypt" @click="calcularBcrypt">{{
             t.bcrypt
           }}</NButton>
@@ -173,6 +185,7 @@ const json = (v: unknown): string => JSON.stringify(v, null, 2);
 
     <NTabPane name="codificar" :tab="t.pestanaCodificar">
       <div class="herr">
+        <p class="herr-tenue">{{ tq.ayudaCodificar }}</p>
         <NInput
           v-model:value="textoCodif"
           type="textarea"
@@ -206,6 +219,7 @@ const json = (v: unknown): string => JSON.stringify(v, null, 2);
 
     <NTabPane name="generar" :tab="t.pestanaGenerar">
       <div class="herr">
+        <p class="herr-tenue">{{ tq.ayudaGenerar }}</p>
         <div class="herr-etiqueta">{{ t.uuid }}</div>
         <pre class="herr-salida copiable" @click="copiar(uuids.join('\n'))">{{
           uuids.join('\n')
@@ -215,6 +229,17 @@ const json = (v: unknown): string => JSON.stringify(v, null, 2);
           <NButton secondary @click="generarUuids(10)">{{ t.generarDiez }}</NButton>
         </div>
         <div class="herr-etiqueta">{{ t.contrasena }}</div>
+        <!-- Una sola fuente para contraseñas: esta es rápida; Contraseñas mide la fortaleza. -->
+        <p class="herr-tenue">
+          {{ tq.masContrasenas }}
+          <NButton
+            text
+            type="primary"
+            data-testid="cripto-abrir-contrasenas"
+            @click="abrirContrasenas"
+            >{{ tq.abrirContrasenas }}</NButton
+          >
+        </p>
         <div class="herr-fila">
           <span class="herr-tenue">{{ t.longitud }}</span>
           <NInputNumber v-model:value="longitud" :min="4" :max="256" size="small" class="coste" />
@@ -235,6 +260,7 @@ const json = (v: unknown): string => JSON.stringify(v, null, 2);
 
     <NTabPane name="jwt" :tab="t.jwt">
       <div class="herr">
+        <p class="herr-tenue">{{ tq.ayudaJwt }}</p>
         <NInput
           v-model:value="token"
           type="textarea"
@@ -264,6 +290,14 @@ const json = (v: unknown): string => JSON.stringify(v, null, 2);
 }
 .campo {
   flex: 1;
+}
+.fila-abajo {
+  align-items: flex-end;
+}
+.campo-apilado {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wc-esp-1);
 }
 .copiable {
   cursor: copy;

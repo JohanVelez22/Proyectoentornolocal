@@ -9,6 +9,7 @@ import { topologiaIt } from '../topologia/it';
 import { q10It } from '../q10/it';
 import { q8It } from '../q8/it';
 import { q11It } from '../q11/it';
+import { qa022It } from '../qa022/it';
 import { q5bIt } from '../q5b/it';
 import { telegramPantallaIt } from '../telegramPantalla/it';
 
@@ -3977,7 +3978,7 @@ export const itExtra: TextosParciales = {
       explicacion:
         'Incolli una colonna di Excel (uno per riga) e otterrà i valori separati da virgole, pronti per una query SQL (WHERE id IN (…)) o per una cella. Se incolla un testo separato da virgole, punti e virgola o tabulazioni, diventa un elenco, uno per riga. La direzione si rileva da sola e tutto si converte qui, senza connessione.',
       ejemplo:
-        'Esempio: una colonna con 101, 102 e 103 diventa «101, 102, 103»; con «Racchiudi in IN ( … )», diventa «IN (101, 102, 103)», pronta da incollare in un WHERE.',
+        'Esempio: una colonna con 101, 102 e 103 diventa «101,102,103»; con «Racchiudi in IN ( … )», diventa «IN (101,102,103)», pronta da incollare in un WHERE.',
       probarEjemplo: 'Prova con un esempio',
       entrada: 'Testo di ingresso',
       marcador: 'Incolli qui una colonna di Excel o un testo separato da virgole',
@@ -7020,6 +7021,7 @@ export const itExtra: TextosParciales = {
   q10: q10It,
   q8: q8It,
   q11: q11It,
+  qa022: qa022It,
   telegramPantalla: telegramPantallaIt,
   github: githubIt.ui,
   primerosPasos: {

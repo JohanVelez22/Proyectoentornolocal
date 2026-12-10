@@ -16,7 +16,10 @@
 export type Direccion = 'aComas' | 'aLista';
 export type SeparadorSalida =
   'coma' | 'comaEspacio' | 'puntoComa' | 'punto' | 'tabulador' | 'saltoLinea';
-/** `auto`: en modo SQL (`IN ( … )`) comillas simples salvo que todos sean números; si no, ninguna. */
+/**
+ * `auto`: comillas simples si la lista mezcla números y textos (QA 0.2.2, H-01: `101, O'Brien` sin
+ * comillas no sirve para SQL) o, en modo SQL (`IN ( … )`), si no son todos números; si no, ninguna.
+ */
 export type ComillasSalida = 'auto' | 'ninguna' | 'simples' | 'dobles';
 /** Cómo venía separada la entrada. */
 export type FormaEntrada =
@@ -210,6 +213,22 @@ export function entrecomillar(
   return q + (escapar ? v.replaceAll(q, q + q) : v) + q;
 }
 
+/**
+ * Comillas que de verdad se ponen. Con `auto`: simples si hay a la vez números y textos (una
+ * columna mixta es de texto en SQL) o si en modo SQL no son todos números; si no, ninguna.
+ */
+export function resolverComillas(
+  comillas: ComillasSalida,
+  elementos: readonly string[],
+  envolverIn: boolean,
+): Exclude<ComillasSalida, 'auto'> {
+  if (comillas !== 'auto') return comillas;
+  const numeros = elementos.filter(esNumero).length;
+  const textos = elementos.length - numeros;
+  if (numeros > 0 && textos > 0) return 'simples';
+  return envolverIn && textos > 0 ? 'simples' : 'ninguna';
+}
+
 const comparador = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
 
 /** Convierte la entrada con las opciones dadas. Nunca lanza. */
@@ -260,8 +279,7 @@ export function convertirListaComas(
     };
   }
 
-  const comillas: Exclude<ComillasSalida, 'auto'> =
-    o.comillas !== 'auto' ? o.comillas : o.envolverIn && !todosNumeros ? 'simples' : 'ninguna';
+  const comillas = resolverComillas(o.comillas, noVacios, o.envolverIn);
   const unido = elementos
     .map((x) => entrecomillar(x, comillas, o.escapar))
     .join(TEXTO_SEPARADOR[o.separador]);

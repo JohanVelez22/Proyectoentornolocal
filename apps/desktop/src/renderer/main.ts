@@ -7,6 +7,7 @@ import { textos } from './i18n';
 import { usePreferencias } from './stores/preferencias';
 import { precargarEnReposo } from './utilidades/precargaVistas';
 import { instalarGuardaArrastre } from './utilidades/guardaArrastre';
+import { silenciarAvisoResizeObserver } from './utilidades/ruidoConsola';
 import { vigilarAccesibilidad } from './utilidades/refuerzoAccesibilidad';
 import './estilos.css';
 
@@ -31,6 +32,9 @@ const PANTALLAS_A_PRECARGAR = [
 
 // Soltar un archivo fuera de una zona de adjuntar nunca navega a él (desde antes de montar la app).
 instalarGuardaArrastre(window as unknown as Parameters<typeof instalarGuardaArrastre>[0]);
+
+// El aviso benigno «ResizeObserver loop…» no llega al registro de errores (QA 0.2.2, H-06).
+silenciarAvisoResizeObserver(window);
 
 const pinia = createPinia();
 const app = createApp(App).use(pinia).use(router);

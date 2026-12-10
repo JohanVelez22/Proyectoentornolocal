@@ -9,6 +9,7 @@ import { topologiaRu } from '../topologia/ru';
 import { q10Ru } from '../q10/ru';
 import { q8Ru } from '../q8/ru';
 import { q11Ru } from '../q11/ru';
+import { qa022Ru } from '../qa022/ru';
 import { q5bRu } from '../q5b/ru';
 import { telegramPantallaRu } from '../telegramPantalla/ru';
 
@@ -3934,7 +3935,7 @@ export const ruExtra: TextosParciales = {
       explicacion:
         'Вставьте столбец Excel (по одному значению в строке) — и получите значения через запятую, готовые для SQL-запроса (WHERE id IN (…)) или ячейки. Если вставить текст, разделённый запятыми, точками с запятой или табуляцией, он станет списком, по одному в строке. Направление определяется само, а всё преобразуется прямо здесь, без сети.',
       ejemplo:
-        'Пример: столбец с 101, 102 и 103 превращается в «101, 102, 103»; с «Обернуть в IN ( … )» — в «IN (101, 102, 103)», готово для WHERE.',
+        'Пример: столбец с 101, 102 и 103 превращается в «101,102,103»; с «Обернуть в IN ( … )» — в «IN (101,102,103)», готово для WHERE.',
       probarEjemplo: 'Попробовать пример',
       entrada: 'Исходный текст',
       marcador: 'Вставьте сюда столбец Excel или текст через запятую',
@@ -6972,6 +6973,7 @@ export const ruExtra: TextosParciales = {
   q10: q10Ru,
   q8: q8Ru,
   q11: q11Ru,
+  qa022: qa022Ru,
   telegramPantalla: telegramPantallaRu,
   github: githubRu.ui,
   primerosPasos: {

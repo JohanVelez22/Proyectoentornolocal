@@ -1,23 +1,45 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import { textos } from '../../i18n';
-import { evaluarFortaleza } from '../../utilidades/fortaleza';
+import { localeIntl, textos } from '../../i18n';
+import { rellenar } from '../../utilidades/equipo';
+import { evaluarFortaleza, tramoTiempo } from '../../utilidades/fortaleza';
 
 /**
  * Barra de fortaleza de una contraseña escrita. Se calcula aquí, en el renderer (zxcvbn-ts): la
  * contraseña no sale del equipo, no se guarda y no se manda a ninguna ruta.
+ *
+ * Con `avisos` (por omisión) explica POR QUÉ es débil, CÓMO mejorarla y cuánto tardaría en
+ * descifrarse (H-07). Antes la prop booleana sin valor llegaba como `false` y la barra iba sola.
  */
-const props = defineProps<{ clave: string; avisos?: boolean }>();
+const props = withDefaults(defineProps<{ clave: string; avisos?: boolean }>(), { avisos: true });
 
 const t = textos.herramientas.contrasenas.fortaleza;
+const tq = textos.qa022.fortaleza;
 
 const r = computed(() => evaluarFortaleza(props.clave));
 const nivel = computed(() => t.niveles[r.value.puntaje] ?? '');
-const consejos = computed(() =>
-  r.value.avisos
+const traducir = (codigos: readonly string[]): string[] =>
+  codigos
     .map((a) => (t.avisos as Record<string, string>)[a])
-    .filter((x): x is string => typeof x === 'string'),
-);
+    .filter((x): x is string => typeof x === 'string');
+const motivo = computed(() => (r.value.motivo ? (traducir([r.value.motivo])[0] ?? null) : null));
+const sugerencias = computed(() => traducir(r.value.sugerencias ?? []));
+const tiempo = computed(() => {
+  const s = r.value.segundos;
+  if (s === undefined) return null;
+  const tramo = tramoTiempo(s);
+  const texto =
+    tramo.tipo === 'menosDeUnSegundo'
+      ? tq.menosDeUnSegundo
+      : tramo.tipo === 'siglos'
+        ? tq.siglos
+        : new Intl.NumberFormat(localeIntl.value, {
+            style: 'unit',
+            unit: tramo.unidad,
+            unitDisplay: 'long',
+          }).format(tramo.valor);
+  return rellenar(tq.tiempo, { tiempo: texto });
+});
 </script>
 
 <template>
@@ -39,11 +61,19 @@ const consejos = computed(() =>
       />
     </div>
     <p class="nivel" :class="`n${r.puntaje}`">{{ nivel }}</p>
-    <template v-if="avisos !== false">
-      <ul v-if="consejos.length" class="consejos">
-        <li v-for="c in consejos" :key="c">{{ c }}</li>
-      </ul>
-      <p v-else class="nota">{{ t.sinAvisos }}</p>
+    <template v-if="avisos">
+      <div v-if="motivo" class="bloque" data-testid="fortaleza-motivo">
+        <span class="subtitulo">{{ tq.porQue }}</span>
+        <p class="texto">{{ motivo }}</p>
+      </div>
+      <div v-if="sugerencias.length" class="bloque" data-testid="fortaleza-mejorar">
+        <span class="subtitulo">{{ tq.comoMejorar }}</span>
+        <ul class="consejos">
+          <li v-for="c in sugerencias" :key="c">{{ c }}</li>
+        </ul>
+      </div>
+      <p v-if="!motivo && !sugerencias.length" class="nota">{{ t.sinAvisos }}</p>
+      <p v-if="tiempo" class="nota" data-testid="fortaleza-tiempo">{{ tiempo }}</p>
       <p class="nota">{{ t.estimacion }}</p>
     </template>
   </div>
@@ -100,6 +130,20 @@ const consejos = computed(() =>
 }
 .nivel.n4 {
   color: var(--texto-ok);
+}
+.bloque {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wc-esp-1);
+}
+.subtitulo {
+  font-size: var(--wc-texto-xs);
+  font-weight: 600;
+}
+.texto {
+  margin: 0;
+  font-size: var(--wc-texto-sm);
+  opacity: 0.85;
 }
 .consejos {
   margin: 0;

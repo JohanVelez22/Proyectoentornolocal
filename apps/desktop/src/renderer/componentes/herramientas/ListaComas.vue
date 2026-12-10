@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Copy, SwapVertical, SwapHorizontal } from '@vicons/ionicons5';
-import { NButton, NCheckbox, NIcon, NInput } from 'naive-ui';
+import { NButton, NCheckbox, NIcon, NInput, NTooltip } from 'naive-ui';
 import { computed, reactive, ref } from 'vue';
 import { useCopiar } from '../../composables/useHerramienta';
 import { textos } from '../../i18n';
@@ -64,6 +64,9 @@ const estado = computed(() => {
   return forzar.value ? `${texto} ${t.forzada}` : texto;
 });
 
+/** El resultado no lleva comillas (con «Automáticas» ya resuelto): «Escapar» no tiene efecto. */
+const sinComillas = computed(() => resultado.value.comillas === 'ninguna');
+
 /** Aviso de los números: solo cuando «Automáticas» de verdad los deja sin comillas. */
 const avisoNumeros = computed(
   () =>
@@ -91,11 +94,15 @@ function probarEjemplo(): void {
 
 <template>
   <div class="herr lista-comas">
-    <AvisoPlegable :titulo="t.explicacionResumen">{{ t.explicacion }}</AvisoPlegable>
-    <p class="herr-tenue ejemplo" data-testid="lista-ejemplo">
-      {{ t.ejemplo }}
-      <NButton text type="success" size="small" data-testid="lista-probar" @click="probarEjemplo">
-        {{ t.probarEjemplo }}
+    <!-- D-04: el ejemplo va dentro del plegable (antes quedaba debajo y el plegable parecía vacío). -->
+    <AvisoPlegable :titulo="t.explicacionResumen">
+      <p class="explicacion">{{ t.explicacion }}</p>
+      <p class="explicacion" data-testid="lista-ejemplo">{{ t.ejemplo }}</p>
+    </AvisoPlegable>
+    <p class="ejemplo">
+      <!-- Carga el ejemplo en la entrada: un enlace del acento, no un «Probar» verde (H-03). -->
+      <NButton text type="primary" size="small" data-testid="lista-probar" @click="probarEjemplo">
+        {{ textos.qa022.areaJuego.cargarEjemplo }}
       </NButton>
     </p>
 
@@ -178,9 +185,21 @@ function probarEjemplo(): void {
         <NCheckbox v-if="aComas" v-model:checked="opciones.envolverIn" data-testid="lista-in">
           {{ t.opciones.envolverIn }}
         </NCheckbox>
-        <NCheckbox v-if="aComas" v-model:checked="opciones.escapar" data-testid="lista-escapar">
-          {{ t.opciones.escapar }}
-        </NCheckbox>
+        <!-- Sin comillas en el resultado no hay nada que escapar: la casilla se apaga y dice por qué. -->
+        <NTooltip v-if="aComas" :disabled="!sinComillas">
+          <template #trigger>
+            <span>
+              <NCheckbox
+                v-model:checked="opciones.escapar"
+                :disabled="sinComillas"
+                data-testid="lista-escapar"
+              >
+                {{ t.opciones.escapar }}
+              </NCheckbox>
+            </span>
+          </template>
+          {{ textos.qa022.listaComas.escaparSinComillas }}
+        </NTooltip>
         <NCheckbox v-model:checked="opciones.quitarDuplicados" data-testid="lista-duplicados">
           {{ t.opciones.quitarDuplicados }}
         </NCheckbox>
@@ -240,10 +259,13 @@ function probarEjemplo(): void {
 
 <style scoped>
 .ejemplo {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: var(--wc-esp-2);
+  margin: 0;
+}
+.explicacion {
+  margin: 0 0 var(--wc-esp-2);
+}
+.explicacion:last-child {
+  margin-bottom: 0;
 }
 .barra {
   min-height: 28px;

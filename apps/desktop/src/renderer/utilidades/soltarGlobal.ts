@@ -56,8 +56,11 @@ export interface EscuchasArrastre {
 }
 
 export interface OpcionesSoltarGlobal {
-  /** El archivo o la carpeta soltado (solo el primero si se sueltan varios). */
-  alSoltar(archivo: File): void;
+  /**
+   * El archivo o la carpeta soltado (el primero) y la lista completa, por si quien lo recibe (la
+   * herramienta abierta, H-11) admite varios.
+   */
+  alSoltar(archivo: File, todos: File[]): void;
   /** Hay un arrastre de archivos encima de la ventana que este manejador va a atender. */
   alCambiar?(activo: boolean): void;
 }
@@ -89,8 +92,9 @@ export function instalarSoltarGlobal(
     const ajeno = gestionadoPorOtro(e);
     if (!e.defaultPrevented) e.preventDefault();
     if (ajeno) return;
-    const archivo = e.dataTransfer?.files?.[0];
-    if (archivo) o.alSoltar(archivo);
+    const todos = Array.from(e.dataTransfer?.files ?? []);
+    const archivo = todos[0];
+    if (archivo) o.alSoltar(archivo, todos);
   };
   const pares: [string, (e: EventoArrastre) => void][] = [
     ['dragenter', sobre],

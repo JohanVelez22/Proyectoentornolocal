@@ -6,6 +6,7 @@ import { api } from '../../api';
 import { mensajeDeError } from '../../composables/useAccion';
 import { solicitudes } from '../../composables/solicitudes';
 import { useCopiar } from '../../composables/useHerramienta';
+import { useSoltarEnCajon } from '../../composables/useSoltarEnCajon';
 import { formatearFecha, formatearNumero, textos } from '../../i18n';
 import { rellenar } from '../../utilidades/equipo';
 import { tamanoLegible } from '../../utilidades/herramientas';
@@ -206,6 +207,19 @@ watch(
   },
   { immediate: true },
 );
+
+// Con esta herramienta abierta, lo soltado en cualquier punto del cajón se muestra aquí (H-11).
+useSoltarEnCajon((archivos) => {
+  const a = archivos[0];
+  if (!a) return;
+  api()
+    .infoArchivo.elegir(a)
+    .then((i) => {
+      archivoActual = markRaw(a);
+      void cargar(i);
+    })
+    .catch((e: unknown) => (error.value = mensajeDeError(e)));
+});
 
 onMounted(() => {
   baja = api().on('disco:progreso', (p) => {

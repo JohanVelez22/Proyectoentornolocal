@@ -9,6 +9,7 @@ import { topologiaEn } from './topologia/en';
 import { q10En } from './q10/en';
 import { q8En } from './q8/en';
 import { q11En } from './q11/en';
+import { qa022En } from './qa022/en';
 import { q5bEn } from './q5b/en';
 import { telegramPantallaEn } from './telegramPantalla/en';
 import { githubEn } from './github/en';
@@ -7805,7 +7806,7 @@ export const en: Textos = {
       explicacion:
         'Paste an Excel column (one per line) and you get the values separated by commas, ready for an SQL query (WHERE id IN (…)) or a cell. If you paste text separated by commas, semicolons or tabs, it turns it into a list, one per line. The direction is detected automatically and everything is converted right here, offline.',
       ejemplo:
-        'Example: a column with 101, 102 and 103 becomes “101, 102, 103”; with “Wrap in IN ( … )”, it becomes “IN (101, 102, 103)”, ready to paste into a WHERE.',
+        'Example: a column with 101, 102 and 103 becomes “101,102,103”; with “Wrap in IN ( … )”, it becomes “IN (101,102,103)”, ready to paste into a WHERE.',
       probarEjemplo: 'Try an example',
       entrada: 'Input text',
       marcador: 'Paste an Excel column or comma-separated text here',
@@ -12391,6 +12392,7 @@ export const en: Textos = {
   q10: q10En,
   q8: q8En,
   q11: q11En,
+  qa022: qa022En,
   telegramPantalla: telegramPantallaEn,
   github: githubEn.ui,
 };

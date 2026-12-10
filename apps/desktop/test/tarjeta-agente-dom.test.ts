@@ -97,3 +97,23 @@ describe('TarjetaAgente › acciones coherentes', () => {
     expect(fuente).toMatch(/\.acciones \{[^}]*margin-top: auto/);
   });
 });
+
+describe('TarjetaAgente › rutas tras «Detalles» (QA 0.2.2, R-04)', () => {
+  it('la ruta del programa y la del archivo de configuración van plegadas', () => {
+    const el = montar(
+      agente({
+        instalado: true,
+        ruta: 'C:\\bin\\gemini.cmd',
+        version: '1.0.0',
+        origen: 'npm-usuario',
+      }),
+    );
+    const detalles = el.querySelector('[data-testid="agente-detalles"]') as HTMLDetailsElement;
+    expect(detalles.open).toBe(false);
+    expect(detalles.textContent).toContain('settings.json');
+    expect(detalles.textContent).toContain('gemini.cmd');
+    // Fuera de «Detalles» no queda ninguna ruta completa.
+    const fuera = [...el.querySelectorAll('.ruta')].filter((r) => !detalles.contains(r));
+    expect(fuera).toHaveLength(0);
+  });
+});
