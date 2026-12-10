@@ -67,4 +67,21 @@ export const qa022Ru: TextosQa022 = {
     avisoTld:
       'Домен оканчивается на .{tld} — такое окончание часто встречается в мошеннических ссылках. Проверьте, тот ли это сайт.',
   },
+  descomprimir: {
+    archivos: {
+      one: '{n} файл',
+      few: '{n} файла',
+      many: '{n} файлов',
+      other: '{n} файла',
+    },
+    carpetas: {
+      one: '{n} папка',
+      few: '{n} папки',
+      many: '{n} папок',
+      other: '{n} папки',
+    },
+    resumen: '{archivos} и {carpetas}',
+    cancelado: 'Отменено. Уже распакованное осталось в {ruta} ({archivos}, {bytes}).',
+    listo: 'Распаковано в {ruta}: {archivos} ({bytes}).',
+  },
 };

@@ -6,9 +6,10 @@ import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import type { ListaArchivo, ProgresoDescompresion } from '../../../shared/api';
 import { api } from '../../api';
 import { useAccion } from '../../composables/useAccion';
-import { textos } from '../../i18n';
+import { localeIntl, textos } from '../../i18n';
 import { rellenar } from '../../utilidades/equipo';
 import { formatoBytes } from '../../utilidades/metricas';
+import { contar } from '../../utilidades/plurales';
 import { ATRIBUTO_ZONA } from '../../utilidades/soltarGlobal';
 
 /**
@@ -18,6 +19,10 @@ import { ATRIBUTO_ZONA } from '../../utilidades/soltarGlobal';
  * preload saca la ruta del `File`). Los topes los vuelve a acotar el núcleo.
  */
 const t = textos.herramientas.descomprimir;
+/** «1 archivo», «1 carpeta»: plural según el idioma (QA 0.2.2, H-13). */
+const tq = textos.qa022.descomprimir;
+const archivosTxt = (n: number): string => contar(tq.archivos, n, localeIntl.value);
+const carpetasTxt = (n: number): string => contar(tq.carpetas, n, localeIntl.value);
 const { ejecutar, ocupado } = useAccion();
 
 const MAX_FILAS = 200;
@@ -215,7 +220,12 @@ const MOTIVO: Record<string, string> = {
       <dl class="herr-datos">
         <dt>{{ t.contenido }}</dt>
         <dd>
-          {{ rellenar(t.resumen, { archivos: lista.archivos, carpetas: lista.carpetas }) }}
+          {{
+            rellenar(tq.resumen, {
+              archivos: archivosTxt(lista.archivos),
+              carpetas: carpetasTxt(lista.carpetas),
+            })
+          }}
           · {{ formatoBytes(lista.bytes) }}
         </dd>
       </dl>
@@ -325,9 +335,9 @@ const MOTIVO: Record<string, string> = {
 
     <p v-if="resultado" class="herr-ok" data-testid="resultado-descomprimir">
       {{
-        rellenar(resultado.cancelado ? t.cancelado : t.listo, {
+        rellenar(resultado.cancelado ? tq.cancelado : tq.listo, {
           ruta: resultado.ruta,
-          archivos: resultado.archivos,
+          archivos: archivosTxt(resultado.archivos),
           bytes: formatoBytes(resultado.bytes),
         })
       }}

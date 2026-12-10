@@ -68,4 +68,21 @@ export const qa022Nl: TextosQa022 = {
     avisoTld:
       'Het domein eindigt op .{tld}, een extensie die vaak in misleidende links wordt gebruikt. Controleer of het echt is wie het zegt te zijn.',
   },
+  descomprimir: {
+    archivos: {
+      one: '{n} bestand',
+      few: '{n} bestanden',
+      many: '{n} bestanden',
+      other: '{n} bestanden',
+    },
+    carpetas: {
+      one: '{n} map',
+      few: '{n} mappen',
+      many: '{n} mappen',
+      other: '{n} mappen',
+    },
+    resumen: '{archivos} en {carpetas}',
+    cancelado: 'Geannuleerd. Wat al was uitgepakt staat in {ruta} ({archivos}, {bytes}).',
+    listo: 'Uitgepakt naar {ruta}: {archivos} ({bytes}).',
+  },
 };

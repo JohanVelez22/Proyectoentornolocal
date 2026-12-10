@@ -64,4 +64,21 @@ export const qa022Ja: TextosQa022 = {
     avisoTld:
       'ドメインの末尾が .{tld} です。詐欺的なリンクでよく使われる末尾です。本物かどうか確認してください。',
   },
+  descomprimir: {
+    archivos: {
+      one: '{n} 個のファイル',
+      few: '{n} 個のファイル',
+      many: '{n} 個のファイル',
+      other: '{n} 個のファイル',
+    },
+    carpetas: {
+      one: '{n} 個のフォルダー',
+      few: '{n} 個のフォルダー',
+      many: '{n} 個のフォルダー',
+      other: '{n} 個のフォルダー',
+    },
+    resumen: '{archivos}、{carpetas}',
+    cancelado: 'キャンセルしました。展開済みの分は {ruta} に残っています（{archivos}、{bytes}）。',
+    listo: '{ruta} に展開しました: {archivos}（{bytes}）。',
+  },
 };

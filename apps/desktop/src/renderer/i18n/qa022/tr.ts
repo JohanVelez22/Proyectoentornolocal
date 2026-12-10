@@ -67,4 +67,21 @@ export const qa022Tr: TextosQa022 = {
     avisoTld:
       'Alan adı .{tld} ile bitiyor; bu uzantı aldatıcı bağlantılarda sık kullanılır. Söylediği kişi olduğunu kontrol edin.',
   },
+  descomprimir: {
+    archivos: {
+      one: '{n} dosya',
+      few: '{n} dosya',
+      many: '{n} dosya',
+      other: '{n} dosya',
+    },
+    carpetas: {
+      one: '{n} klasör',
+      few: '{n} klasör',
+      many: '{n} klasör',
+      other: '{n} klasör',
+    },
+    resumen: '{archivos} ve {carpetas}',
+    cancelado: 'İptal edildi. Çıkarılanlar {ruta} içinde kaldı ({archivos}, {bytes}).',
+    listo: '{ruta} konumuna çıkarıldı: {archivos} ({bytes}).',
+  },
 };

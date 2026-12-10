@@ -65,4 +65,21 @@ export const qa022Pt: TextosQa022 = {
     avisoTld:
       'O domínio termina em .{tld}, uma terminação muito usada em links enganosos. Confira se é quem diz ser.',
   },
+  descomprimir: {
+    archivos: {
+      one: '{n} arquivo',
+      few: '{n} arquivos',
+      many: '{n} arquivos',
+      other: '{n} arquivos',
+    },
+    carpetas: {
+      one: '{n} pasta',
+      few: '{n} pastas',
+      many: '{n} pastas',
+      other: '{n} pastas',
+    },
+    resumen: '{archivos} e {carpetas}',
+    cancelado: 'Cancelado. O que já foi extraído ficou em {ruta} ({archivos}, {bytes}).',
+    listo: 'Extraído em {ruta}: {archivos} ({bytes}).',
+  },
 };

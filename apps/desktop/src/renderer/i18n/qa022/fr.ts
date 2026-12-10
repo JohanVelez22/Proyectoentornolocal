@@ -69,4 +69,21 @@ export const qa022Fr: TextosQa022 = {
     avisoTld:
       'Le domaine se termine par .{tld}, une extension très utilisée dans les liens trompeurs. Vérifiez qu’il est bien ce qu’il prétend être.',
   },
+  descomprimir: {
+    archivos: {
+      one: '{n} fichier',
+      few: '{n} fichiers',
+      many: '{n} fichiers',
+      other: '{n} fichiers',
+    },
+    carpetas: {
+      one: '{n} dossier',
+      few: '{n} dossiers',
+      many: '{n} dossiers',
+      other: '{n} dossiers',
+    },
+    resumen: '{archivos} et {carpetas}',
+    cancelado: 'Annulé. Ce qui était déjà extrait reste dans {ruta} ({archivos}, {bytes}).',
+    listo: 'Extrait dans {ruta} : {archivos} ({bytes}).',
+  },
 };

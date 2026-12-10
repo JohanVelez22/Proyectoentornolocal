@@ -61,4 +61,21 @@ export const qa022Zh: TextosQa022 = {
     },
     avisoTld: '该域名以 .{tld} 结尾，这种后缀常见于欺骗性链接。请确认它确实是所声称的网站。',
   },
+  descomprimir: {
+    archivos: {
+      one: '{n} 个文件',
+      few: '{n} 个文件',
+      many: '{n} 个文件',
+      other: '{n} 个文件',
+    },
+    carpetas: {
+      one: '{n} 个文件夹',
+      few: '{n} 个文件夹',
+      many: '{n} 个文件夹',
+      other: '{n} 个文件夹',
+    },
+    resumen: '{archivos}，{carpetas}',
+    cancelado: '已取消。已解压的内容保留在 {ruta}（{archivos}，{bytes}）。',
+    listo: '已解压到 {ruta}：{archivos}（{bytes}）。',
+  },
 };

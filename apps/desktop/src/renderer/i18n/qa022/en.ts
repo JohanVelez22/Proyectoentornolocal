@@ -65,4 +65,21 @@ export const qa022En: TextosQa022 = {
     avisoTld:
       'The domain ends in .{tld}, an ending often used in deceptive links. Check that it is who it claims to be.',
   },
+  descomprimir: {
+    archivos: {
+      one: '{n} file',
+      few: '{n} files',
+      many: '{n} files',
+      other: '{n} files',
+    },
+    carpetas: {
+      one: '{n} folder',
+      few: '{n} folders',
+      many: '{n} folders',
+      other: '{n} folders',
+    },
+    resumen: '{archivos} and {carpetas}',
+    cancelado: 'Cancelled. What was already extracted stays in {ruta} ({archivos}, {bytes}).',
+    listo: 'Extracted to {ruta}: {archivos} ({bytes}).',
+  },
 };

@@ -65,4 +65,21 @@ export const qa022Pl: TextosQa022 = {
     avisoTld:
       'Domena kończy się na .{tld} – to końcówka często używana w zwodniczych linkach. Sprawdź, czy to na pewno właściwa strona.',
   },
+  descomprimir: {
+    archivos: {
+      one: '{n} plik',
+      few: '{n} pliki',
+      many: '{n} plików',
+      other: '{n} pliku',
+    },
+    carpetas: {
+      one: '{n} folder',
+      few: '{n} foldery',
+      many: '{n} folderów',
+      other: '{n} folderu',
+    },
+    resumen: '{archivos} i {carpetas}',
+    cancelado: 'Anulowano. To, co już rozpakowano, zostało w {ruta} ({archivos}, {bytes}).',
+    listo: 'Rozpakowano do {ruta}: {archivos} ({bytes}).',
+  },
 };

@@ -62,4 +62,21 @@ export const qa022Hi: TextosQa022 = {
     avisoTld:
       'डोमेन .{tld} पर खत्म होता है, जो धोखेबाज़ लिंक में अक्सर इस्तेमाल होता है। जाँचें कि यह वही है जो होने का दावा करता है।',
   },
+  descomprimir: {
+    archivos: {
+      one: '{n} फ़ाइल',
+      few: '{n} फ़ाइलें',
+      many: '{n} फ़ाइलें',
+      other: '{n} फ़ाइलें',
+    },
+    carpetas: {
+      one: '{n} फ़ोल्डर',
+      few: '{n} फ़ोल्डर',
+      many: '{n} फ़ोल्डर',
+      other: '{n} फ़ोल्डर',
+    },
+    resumen: '{archivos} और {carpetas}',
+    cancelado: 'रद्द किया गया। जो निकल चुका था वह {ruta} में है ({archivos}, {bytes})।',
+    listo: '{ruta} में निकाला गया: {archivos} ({bytes})।',
+  },
 };

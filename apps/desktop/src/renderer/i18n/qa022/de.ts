@@ -69,4 +69,21 @@ export const qa022De: TextosQa022 = {
     avisoTld:
       'Die Domain endet auf .{tld}, eine Endung, die oft für betrügerische Links verwendet wird. Prüfen Sie, ob sie echt ist.',
   },
+  descomprimir: {
+    archivos: {
+      one: '{n} Datei',
+      few: '{n} Dateien',
+      many: '{n} Dateien',
+      other: '{n} Dateien',
+    },
+    carpetas: {
+      one: '{n} Ordner',
+      few: '{n} Ordner',
+      many: '{n} Ordner',
+      other: '{n} Ordner',
+    },
+    resumen: '{archivos} und {carpetas}',
+    cancelado: 'Abgebrochen. Bereits Entpacktes liegt in {ruta} ({archivos}, {bytes}).',
+    listo: 'Entpackt nach {ruta}: {archivos} ({bytes}).',
+  },
 };

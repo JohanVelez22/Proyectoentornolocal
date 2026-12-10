@@ -64,4 +64,21 @@ export const qa022Id: TextosQa022 = {
     avisoTld:
       'Domain berakhiran .{tld}, akhiran yang sering dipakai di tautan menipu. Pastikan memang situs yang dimaksud.',
   },
+  descomprimir: {
+    archivos: {
+      one: '{n} berkas',
+      few: '{n} berkas',
+      many: '{n} berkas',
+      other: '{n} berkas',
+    },
+    carpetas: {
+      one: '{n} folder',
+      few: '{n} folder',
+      many: '{n} folder',
+      other: '{n} folder',
+    },
+    resumen: '{archivos} dan {carpetas}',
+    cancelado: 'Dibatalkan. Yang sudah diekstrak tetap di {ruta} ({archivos}, {bytes}).',
+    listo: 'Diekstrak ke {ruta}: {archivos} ({bytes}).',
+  },
 };

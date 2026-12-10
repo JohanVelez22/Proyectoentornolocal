@@ -65,4 +65,21 @@ export const qa022Uk: TextosQa022 = {
     avisoTld:
       'Домен закінчується на .{tld} — таке закінчення часто трапляється в шахрайських посиланнях. Перевірте, чи це справді той сайт.',
   },
+  descomprimir: {
+    archivos: {
+      one: '{n} файл',
+      few: '{n} файли',
+      many: '{n} файлів',
+      other: '{n} файлу',
+    },
+    carpetas: {
+      one: '{n} папка',
+      few: '{n} папки',
+      many: '{n} папок',
+      other: '{n} папки',
+    },
+    resumen: '{archivos} і {carpetas}',
+    cancelado: 'Скасовано. Уже розпаковане залишилось у {ruta} ({archivos}, {bytes}).',
+    listo: 'Розпаковано в {ruta}: {archivos} ({bytes}).',
+  },
 };

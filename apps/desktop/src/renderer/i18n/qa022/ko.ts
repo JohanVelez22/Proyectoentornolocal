@@ -62,4 +62,21 @@ export const qa022Ko: TextosQa022 = {
     avisoTld:
       '도메인이 .{tld}(으)로 끝납니다. 속임수 링크에 자주 쓰이는 끝자리이니 진짜인지 확인하세요.',
   },
+  descomprimir: {
+    archivos: {
+      one: '파일 {n}개',
+      few: '파일 {n}개',
+      many: '파일 {n}개',
+      other: '파일 {n}개',
+    },
+    carpetas: {
+      one: '폴더 {n}개',
+      few: '폴더 {n}개',
+      many: '폴더 {n}개',
+      other: '폴더 {n}개',
+    },
+    resumen: '{archivos}, {carpetas}',
+    cancelado: '취소했습니다. 이미 푼 내용은 {ruta}에 남아 있습니다({archivos}, {bytes}).',
+    listo: '{ruta}에 압축을 풀었습니다: {archivos} ({bytes}).',
+  },
 };

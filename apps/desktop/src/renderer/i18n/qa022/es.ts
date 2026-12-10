@@ -68,6 +68,23 @@ export const qa022Es = {
     avisoTld:
       'El dominio termina en .{tld}, una terminación muy usada en enlaces engañosos. Compruebe que es quien dice ser.',
   },
+  descomprimir: {
+    archivos: {
+      one: '{n} archivo',
+      few: '{n} archivos',
+      many: '{n} archivos',
+      other: '{n} archivos',
+    },
+    carpetas: {
+      one: '{n} carpeta',
+      few: '{n} carpetas',
+      many: '{n} carpetas',
+      other: '{n} carpetas',
+    },
+    resumen: '{archivos} y {carpetas}',
+    cancelado: 'Cancelado. Lo ya extraído quedó en {ruta} ({archivos}, {bytes}).',
+    listo: 'Extraído en {ruta}: {archivos} ({bytes}).',
+  },
 };
 
 export type TextosQa022 = typeof qa022Es;

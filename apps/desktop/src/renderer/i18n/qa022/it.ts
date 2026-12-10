@@ -67,4 +67,21 @@ export const qa022It: TextosQa022 = {
     avisoTld:
       'Il dominio termina in .{tld}, un’estensione molto usata nei link ingannevoli. Verifichi che sia chi dice di essere.',
   },
+  descomprimir: {
+    archivos: {
+      one: '{n} file',
+      few: '{n} file',
+      many: '{n} file',
+      other: '{n} file',
+    },
+    carpetas: {
+      one: '{n} cartella',
+      few: '{n} cartelle',
+      many: '{n} cartelle',
+      other: '{n} cartelle',
+    },
+    resumen: '{archivos} e {carpetas}',
+    cancelado: 'Annullato. Quanto già estratto resta in {ruta} ({archivos}, {bytes}).',
+    listo: 'Estratto in {ruta}: {archivos} ({bytes}).',
+  },
 };
