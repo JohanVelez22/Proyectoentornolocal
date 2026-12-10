@@ -118,4 +118,9 @@ export const qa022Ja: TextosQa022 = {
   idioma: {
     parcialDetalle: '約 {porcentaje} 翻訳済み。未翻訳の部分は英語で表示されます。',
   },
+  versiones: {
+    finProximo: 'サポート終了: {cuando}',
+    noRecomendada:
+      'このシリーズはまもなくセキュリティ修正が終了します。新しいプロジェクトにはおすすめしません。',
+  },
 };

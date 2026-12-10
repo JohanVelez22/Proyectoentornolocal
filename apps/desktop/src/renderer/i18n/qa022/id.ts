@@ -118,4 +118,9 @@ export const qa022Id: TextosQa022 = {
     parcialDetalle:
       'Sekitar {porcentaje} diterjemahkan; yang belum ditampilkan dalam bahasa Inggris.',
   },
+  versiones: {
+    finProximo: 'Dukungan berakhir {cuando}',
+    noRecomendada:
+      'Seri ini segera berhenti menerima patch keamanan: tidak disarankan untuk proyek baru.',
+  },
 };

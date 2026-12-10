@@ -119,4 +119,9 @@ export const qa022Pl: TextosQa022 = {
     parcialDetalle:
       'Przetłumaczono ok. {porcentaje}; brakujące teksty są wyświetlane po angielsku.',
   },
+  versiones: {
+    finProximo: 'Koniec wsparcia {cuando}',
+    noRecomendada:
+      'Ta seria wkrótce przestanie otrzymywać poprawki bezpieczeństwa: niezalecana do nowych projektów.',
+  },
 };

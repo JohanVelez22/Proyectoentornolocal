@@ -121,6 +121,11 @@ export const qa022Es = {
   idioma: {
     parcialDetalle: 'Aprox. {porcentaje} traducido; lo que falte se muestra en inglés.',
   },
+  versiones: {
+    finProximo: 'Fin de soporte {cuando}',
+    noRecomendada:
+      'Esta serie deja de recibir parches de seguridad pronto: no se recomienda para proyectos nuevos.',
+  },
 };
 
 export type TextosQa022 = typeof qa022Es;

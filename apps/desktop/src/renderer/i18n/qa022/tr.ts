@@ -120,4 +120,9 @@ export const qa022Tr: TextosQa022 = {
   idioma: {
     parcialDetalle: 'Yaklaşık {porcentaje} çevrildi; eksik kalanlar İngilizce gösterilir.',
   },
+  versiones: {
+    finProximo: 'Destek sonu: {cuando}',
+    noRecomendada:
+      'Bu seri yakında güvenlik yaması almayı bırakacak: yeni projeler için önerilmez.',
+  },
 };

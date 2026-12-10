@@ -122,4 +122,9 @@ export const qa022Fr: TextosQa022 = {
   idioma: {
     parcialDetalle: 'Environ {porcentaje} traduit ; ce qui manque s’affiche en anglais.',
   },
+  versiones: {
+    finProximo: 'Fin du support {cuando}',
+    noRecomendada:
+      'Cette série ne recevra bientôt plus de correctifs de sécurité : déconseillée pour les nouveaux projets.',
+  },
 };

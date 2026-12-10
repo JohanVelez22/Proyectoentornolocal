@@ -113,4 +113,8 @@ export const qa022Ko: TextosQa022 = {
   idioma: {
     parcialDetalle: '약 {porcentaje} 번역됨. 빠진 부분은 영어로 표시됩니다.',
   },
+  versiones: {
+    finProximo: '지원 종료: {cuando}',
+    noRecomendada: '이 시리즈는 곧 보안 패치가 중단됩니다. 새 프로젝트에는 권장하지 않습니다.',
+  },
 };

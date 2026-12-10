@@ -109,4 +109,8 @@ export const qa022Zh: TextosQa022 = {
   idioma: {
     parcialDetalle: '约已翻译 {porcentaje}；缺少的部分以英文显示。',
   },
+  versiones: {
+    finProximo: '支持将于{cuando}结束',
+    noRecomendada: '该系列即将停止安全补丁：不建议用于新项目。',
+  },
 };

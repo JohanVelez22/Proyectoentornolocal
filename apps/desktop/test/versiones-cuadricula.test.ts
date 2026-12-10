@@ -7,6 +7,7 @@ import { diccionarios } from '../src/renderer/i18n';
 import { useVersiones, type FilaVersion } from '../src/renderer/stores/versiones';
 import { abrirPlegados } from '../src/renderer/utilidades/foco';
 import {
+  finSoporteProximo,
   partirRama,
   quedaALaVista,
   separarInstaladas,
@@ -240,5 +241,21 @@ describe('Versiones: lista por rama con lo instalado destacado (G1d)', () => {
     expect(iDesinstalar).toBeGreaterThan(iEstrella);
     expect(tarjeta).toMatch(/\.acciones\s*\{[^}]*justify-content:\s*flex-end/);
     expect(tarjeta.indexOf('class="acciones"')).toBeGreaterThan(tarjeta.indexOf('class="espacio"'));
+  });
+});
+
+describe('Fin de soporte cercano (QA 0.2.2, R-03)', () => {
+  const hoy = Date.parse('2026-12-10T12:00:00Z');
+  it('PHP 8.2 el 10-dic-2026: faltan 21 días; lejos, pasado o sin fecha no avisa', () => {
+    expect(finSoporteProximo('2026-12-31', hoy)).toBe(21);
+    expect(finSoporteProximo('2028-12-31', hoy)).toBeNull();
+    expect(finSoporteProximo('2025-12-31', hoy)).toBeNull();
+    expect(finSoporteProximo(null, hoy)).toBeNull();
+  });
+
+  it('la rama lo muestra en ámbar con la nota «no se recomienda para proyectos nuevos»', () => {
+    expect(grupo).toMatch(/type="warning"\s+data-testid="rama-fin-proximo"/);
+    expect(grupo).toContain('textos.qa022.versiones.noRecomendada');
+    expect(diccionarios.es.qa022.versiones.noRecomendada).toContain('proyectos nuevos');
   });
 });

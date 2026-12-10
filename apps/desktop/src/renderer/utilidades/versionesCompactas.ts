@@ -56,3 +56,18 @@ export function compilacionPhp(version: string): 'ts' | 'nts' {
 export function sinCompilacion(version: string): string {
   return version.replace(/^(\d+\.\d+\.\d+)-ts$/, '$1');
 }
+
+/** Días de aviso antes del fin de soporte de una serie (QA 0.2.2, R-03). */
+export const AVISO_FIN_SOPORTE_DIAS = 90;
+
+/**
+ * Días que faltan para el fin de soporte si está cerca (dentro de `AVISO_FIN_SOPORTE_DIAS`); null
+ * si no hay fecha, ya pasó o falta más. Cuenta días naturales completos desde `ahora`.
+ */
+export function finSoporteProximo(fin: string | null, ahora: number = Date.now()): number | null {
+  if (!fin) return null;
+  const t = Date.parse(fin);
+  if (Number.isNaN(t) || t < ahora) return null;
+  const dias = Math.ceil((t - ahora) / 86_400_000);
+  return dias <= AVISO_FIN_SOPORTE_DIAS ? dias : null;
+}

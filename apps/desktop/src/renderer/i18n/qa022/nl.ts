@@ -120,4 +120,9 @@ export const qa022Nl: TextosQa022 = {
   idioma: {
     parcialDetalle: 'Ongeveer {porcentaje} vertaald; wat ontbreekt wordt in het Engels getoond.',
   },
+  versiones: {
+    finProximo: 'Einde ondersteuning {cuando}',
+    noRecomendada:
+      'Deze reeks krijgt binnenkort geen beveiligingspatches meer: niet aanbevolen voor nieuwe projecten.',
+  },
 };

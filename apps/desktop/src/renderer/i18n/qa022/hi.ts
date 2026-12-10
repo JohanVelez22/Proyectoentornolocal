@@ -112,4 +112,8 @@ export const qa022Hi: TextosQa022 = {
   idioma: {
     parcialDetalle: 'लगभग {porcentaje} अनुवादित; जो छूटा है वह अंग्रेज़ी में दिखता है।',
   },
+  versiones: {
+    finProximo: 'समर्थन समाप्त: {cuando}',
+    noRecomendada: 'इस शृंखला को जल्द ही सुरक्षा पैच मिलना बंद हो जाएगा: नए प्रोजेक्ट के लिए अनुशंसित नहीं।',
+  },
 };

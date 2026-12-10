@@ -117,4 +117,9 @@ export const qa022En: TextosQa022 = {
   idioma: {
     parcialDetalle: 'About {porcentaje} translated; anything missing is shown in English.',
   },
+  versiones: {
+    finProximo: 'Support ends {cuando}',
+    noRecomendada:
+      'This series stops receiving security patches soon: not recommended for new projects.',
+  },
 };
