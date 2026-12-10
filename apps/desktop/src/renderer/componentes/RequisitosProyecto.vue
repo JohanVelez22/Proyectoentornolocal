@@ -119,6 +119,7 @@ function detalle(f: FilaRequisito): string {
           <NButton
             size="small"
             type="success"
+            ghost
             :loading="instalando"
             :disabled="instalando"
             data-instalar-falta

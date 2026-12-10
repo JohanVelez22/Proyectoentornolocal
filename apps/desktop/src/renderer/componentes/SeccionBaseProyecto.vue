@@ -185,7 +185,8 @@ function respaldar(): void {
       <NButton
         v-if="estado === 'no_existe'"
         size="small"
-        type="primary"
+        type="success"
+        ghost
         :loading="ocupado('crear')"
         data-testid="base-crear"
         @click="crear"
@@ -193,13 +194,27 @@ function respaldar(): void {
         {{ t.acciones.crear }}
       </NButton>
       <template v-if="estado === 'existe'">
-        <NButton size="small" :loading="ocupado('abrir')" data-testid="base-abrir" @click="abrir">
+        <NButton
+          size="small"
+          type="primary"
+          ghost
+          :loading="ocupado('abrir')"
+          data-testid="base-abrir"
+          @click="abrir"
+        >
           {{ t.acciones.abrir }}
         </NButton>
-        <NButton v-if="motorSql" size="small" data-testid="base-respaldar" @click="respaldar">
+        <NButton
+          v-if="motorSql"
+          size="small"
+          type="success"
+          ghost
+          data-testid="base-respaldar"
+          @click="respaldar"
+        >
           {{ t.acciones.respaldar }}
         </NButton>
-        <NButton size="small" quaternary data-testid="base-ver" @click="verEnBases">
+        <NButton size="small" ghost data-testid="base-ver" @click="verEnBases">
           {{ t.acciones.verEnBases }}
         </NButton>
       </template>
