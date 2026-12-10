@@ -419,7 +419,9 @@ onBeforeUnmount(() => {
             ></span>
             <span class="texto">
               <strong>{{ textoDe(c).nombre }}</strong>
-              <span>{{ textoDe(c).descripcion }}</span>
+              <span class="descripcion" :title="textoDe(c).descripcion">{{
+                textoDe(c).descripcion
+              }}</span>
             </span>
           </button>
         </div>
@@ -555,6 +557,14 @@ onBeforeUnmount(() => {
 .texto span {
   font-size: 12.5px;
   opacity: 0.75;
+}
+/* Dos líneas como mucho (QA 0.2.2, G-04): filas de la rejilla con alturas parejas; la descripción
+   entera queda en el title. */
+.texto .descripcion {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
 }
 .vacio {
   padding: 40px 0;
