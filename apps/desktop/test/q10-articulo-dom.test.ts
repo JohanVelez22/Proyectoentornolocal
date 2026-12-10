@@ -163,10 +163,10 @@ describe('dónde se aplica (Q10)', () => {
     ['vistas/Ayuda.vue', 'manual wc-articulo'],
     ['componentes/herramientas/GuiaTuneles.vue', 'md wc-articulo'],
     ['componentes/herramientas/GuiaGit.vue', 'cuerpo wc-articulo'],
-    ['componentes/GuiaNube.vue', 'wc-articulo introduccion'],
-    ['componentes/herramientas/Wsl.vue', 'wc-articulo wc-tarjeta-tema'],
+    ['componentes/GuiaNube.vue', 'wc-articulo wc-articulo--en-tarjeta introduccion'],
+    ['componentes/herramientas/Wsl.vue', 'wc-articulo wc-articulo--en-tarjeta wc-tarjeta-tema'],
     ['componentes/herramientas/EdicionWindows.vue', 'edw wc-articulo'],
-    ['componentes/telegram/PestanaConexion.vue', 'class="wc-articulo"'],
+    ['componentes/telegram/PestanaConexion.vue', 'class="wc-articulo wc-articulo--en-tarjeta"'],
   ])('%s usa el estilo de artículo', (archivo, marca) => {
     expect(fuente(...archivo.split('/'))).toContain(marca);
   });
