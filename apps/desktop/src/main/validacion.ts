@@ -1951,6 +1951,8 @@ const CLAVES_PEDIDO = [
   'base',
   'opciones',
   'plantilla',
+  'sufijo',
+  'dominioPublico',
 ];
 
 /**
@@ -1984,6 +1986,12 @@ export function validarPedidoProyecto(v: unknown, elegidas: RutasElegidas): Pedi
   };
   for (const k of ['php', 'python'] as const) {
     if (o[k] !== undefined) pedido[k] = textoAcotado(o[k], 1, 16, k);
+  }
+  // Extensión del dominio (el núcleo la valida) y la confirmación de una pública.
+  if (o['sufijo'] !== undefined) pedido['sufijo'] = textoAcotado(o['sufijo'], 1, 63, 'sufijo');
+  if (o['dominioPublico'] !== undefined) {
+    if (o['dominioPublico'] !== true) throw new Error('Argumento no válido: dominioPublico');
+    pedido['dominioPublico'] = true;
   }
   // Desde una plantilla propia: solo su id (el núcleo la lee y la valida entera).
   if (o['plantilla'] !== undefined) pedido['plantilla'] = idPlantilla(o['plantilla']);

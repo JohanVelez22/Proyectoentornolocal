@@ -9,6 +9,7 @@ import { q8Es } from './q8/es';
 import { q11Es } from './q11/es';
 import { qa022Es } from './qa022/es';
 import { r11Es } from './r11/es';
+import { p10Es } from './p10/es';
 import { q5bEs } from './q5b/es';
 import { telegramPantallaEs } from './telegramPantalla/es';
 import { githubEs } from './github/es';
@@ -837,6 +838,10 @@ export const es = {
         'Arranque bajo demanda no válido: los minutos deben estar entre 5 y 1440.',
       'sitios.subdominio_invalido':
         'Subdominio no válido: use letras, números y guiones, sin puntos ni espacios.',
+      'sitios.dominio_invalido':
+        'El dominio {dominio} no es válido: use letras, números, guiones y puntos, con una extensión como .test.',
+      'sitios.dominio_publico_sin_confirmar':
+        '{dominio} existe en internet: confirme que este sitio tapará el real en este equipo para usarlo.',
       'sitios.subdominio_ocupado': '{dominio} ya es un dominio del sitio {sitio}.',
       'sitios.subdominios_sin_confirmar':
         'Confirme el cambio del archivo hosts antes de guardar los subdominios.',
@@ -12500,6 +12505,7 @@ export const es = {
   q11: q11Es,
   qa022: qa022Es,
   r11: r11Es,
+  p10: p10Es,
   telegramPantalla: telegramPantallaEs,
   github: githubEs.ui,
 };

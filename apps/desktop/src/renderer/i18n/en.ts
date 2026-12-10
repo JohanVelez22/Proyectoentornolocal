@@ -11,6 +11,7 @@ import { q8En } from './q8/en';
 import { q11En } from './q11/en';
 import { qa022En } from './qa022/en';
 import { r11En } from './r11/en';
+import { p10En } from './p10/en';
 import { q5bEn } from './q5b/en';
 import { telegramPantallaEn } from './telegramPantalla/en';
 import { githubEn } from './github/en';
@@ -827,6 +828,10 @@ export const en: Textos = {
         'Invalid on-demand start: the minutes must be between 5 and 1440.',
       'sitios.subdominio_invalido':
         'Invalid subdomain: use letters, numbers and hyphens, without dots or spaces.',
+      'sitios.dominio_invalido':
+        'The domain {dominio} is not valid: use letters, numbers, hyphens and dots, with an extension such as .test.',
+      'sitios.dominio_publico_sin_confirmar':
+        '{dominio} exists on the internet: confirm that this site will hide the real one on this computer to use it.',
       'sitios.subdominio_ocupado': '{dominio} is already a domain of the site {sitio}.',
       'sitios.subdominios_sin_confirmar':
         'Confirm the hosts file change before saving the subdomains.',
@@ -12434,6 +12439,7 @@ export const en: Textos = {
   q11: q11En,
   qa022: qa022En,
   r11: r11En,
+  p10: p10En,
   telegramPantalla: telegramPantallaEn,
   github: githubEn.ui,
 };

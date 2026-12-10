@@ -252,6 +252,7 @@ export * from './php/poolSitio';
 export * from './php/xdebug';
 export * from './php/xdebugRama';
 export * from './sitios/subdominios';
+export * from './sitios/sufijos';
 export * from './servicios/bajoDemanda';
 export * from './patronesSecretos';
 export {

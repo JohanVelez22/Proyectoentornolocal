@@ -1,4 +1,10 @@
-import { alcanceDe, modoTailscaleDe } from '@pel/core';
+import {
+  alcanceDe,
+  modoTailscaleDe,
+  normalizarSufijo,
+  problemaDominio,
+  type ProblemaDominio,
+} from '@pel/core';
 import type {
   DatosSitio,
   EstadoHttps,
@@ -55,24 +61,33 @@ export const usaProxy = (tipo: TipoSitio): boolean =>
   tipo === 'bun' ||
   tipo === 'deno';
 
+/** Extensión por defecto (con punto) cuando no se dice otra. */
 export const SUFIJO = '.test';
 
-/** "WolfCore.test " → "wolfcore". Lo que el usuario escribe antes del sufijo fijo. */
-export function baseDominio(dominio: string): string {
+/** `test` / `.Local` → `.local`: la extensión con su punto, como se muestra junto al nombre. */
+export const conPunto = (sufijo: string): string => `.${normalizarSufijo(sufijo) || 'test'}`;
+
+/** "WolfCore.test " → "wolfcore". Lo que el usuario escribe antes de la extensión elegida. */
+export function baseDominio(dominio: string, sufijo: string = SUFIJO): string {
   const d = dominio.trim().toLowerCase();
-  return d.endsWith(SUFIJO) ? d.slice(0, -SUFIJO.length) : d;
+  const s = conPunto(sufijo);
+  return d.endsWith(s) ? d.slice(0, -s.length) : d;
 }
 
-export function armarDominio(base: string): string {
-  const b = baseDominio(base).replace(/\.+$/, '');
-  return b ? `${b}${SUFIJO}` : '';
+export function armarDominio(base: string, sufijo: string = SUFIJO): string {
+  const b = baseDominio(base, sufijo).replace(/\.+$/, '');
+  return b ? `${b}${conPunto(sufijo)}` : '';
 }
 
-/** Alias escrito a mano: minúsculas, sin espacios y con `.test` si falta. */
-export function normalizarAlias(alias: string): string {
+/**
+ * Alias escrito a mano: minúsculas, sin espacios y con la extensión del sitio si falta. Si ya
+ * termina en la extensión (o en `.test`) se deja como está.
+ */
+export function normalizarAlias(alias: string, sufijo: string = SUFIJO): string {
   const a = alias.trim().toLowerCase().replace(/\s+/g, '');
   if (!a) return '';
-  return a.endsWith(SUFIJO) ? a : `${a.replace(/\.+$/, '')}${SUFIJO}`;
+  const s = conPunto(sufijo);
+  return a.endsWith(s) || a.endsWith(SUFIJO) ? a : `${a.replace(/\.+$/, '')}${s}`;
 }
 
 /** Nombre de la carpeta final de una ruta (Windows o POSIX). */
@@ -387,17 +402,29 @@ export function limpiarDatos(d: DatosSitio): DatosSitio {
   };
 }
 
+/** Mensaje traducido de un problema de dominio (mismas reglas que el núcleo). */
+export function textoProblemaDominio(p: ProblemaDominio, dominio: string): string {
+  const t = textos.p10.dominio.problemas;
+  switch (p) {
+    case 'vacio':
+      return t.vacio;
+    case 'largo':
+      return t.largo;
+    case 'etiqueta':
+      return t.etiqueta;
+    case 'sin_sufijo':
+      return t.sinSufijo(dominio);
+    case 'sufijo_numerico':
+      return t.sufijoNumerico;
+    case 'reservado_app':
+      return t.reservado(dominio);
+    case 'confirmar_publico':
+      return t.confirmarPublico(dominio);
+  }
+}
+
 export type CampoSitio = 'carpeta' | 'dominio' | 'alias' | 'php' | 'puertoProxy' | 'urlBaseVar';
 export type ErroresSitio = Partial<Record<CampoSitio, string>>;
-
-const ETIQUETA = /^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/;
-const dominioValido = (d: string): boolean =>
-  d.endsWith(SUFIJO) &&
-  d.length > SUFIJO.length &&
-  d
-    .slice(0, -SUFIJO.length)
-    .split('.')
-    .every((p) => ETIQUETA.test(p));
 
 /**
  * Validación en el cliente, con los mismos mensajes que el núcleo. El núcleo vuelve a validar
@@ -413,13 +440,19 @@ export function validarFormularioSitio(
 
   if (!d.carpeta) errores.carpeta = t.carpeta;
 
-  if (!d.dominio.endsWith(SUFIJO) || d.dominio === SUFIJO) errores.dominio = t.sufijo;
-  else if (!dominioValido(d.dominio)) errores.dominio = t.caracteres;
+  // Las mismas reglas que el núcleo (RFC 1123); una extensión pública pide la confirmación.
+  const publico = d.dominioPublico === true;
+  const pd = problemaDominio(d.dominio, { publicoConfirmado: publico });
+  if (pd) errores.dominio = textoProblemaDominio(pd, d.dominio);
 
-  const aliasMal = d.alias.find((a) => !dominioValido(a));
+  const aliasMal = d.alias.find((a) => problemaDominio(a, { publicoConfirmado: publico }));
   const repetido = d.alias.find((a, i) => d.alias.indexOf(a) !== i);
-  if (aliasMal) errores.alias = aliasMal.endsWith(SUFIJO) ? t.caracteres : t.sufijo;
-  else if (d.alias.includes(d.dominio)) errores.alias = t.aliasIgualDominio(d.dominio);
+  if (aliasMal) {
+    errores.alias = textoProblemaDominio(
+      problemaDominio(aliasMal, { publicoConfirmado: publico })!,
+      aliasMal,
+    );
+  } else if (d.alias.includes(d.dominio)) errores.alias = t.aliasIgualDominio(d.dominio);
   else if (repetido) errores.alias = t.aliasRepetido(repetido);
 
   if (!errores.dominio || !errores.alias) {

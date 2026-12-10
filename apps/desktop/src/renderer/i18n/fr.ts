@@ -16,6 +16,7 @@ import { q8Fr } from './q8/fr';
 import { q11Fr } from './q11/fr';
 import { qa022Fr } from './qa022/fr';
 import { r11Fr } from './r11/fr';
+import { p10Fr } from './p10/fr';
 import { q5bFr } from './q5b/fr';
 import { telegramPantallaFr } from './telegramPantalla/fr';
 
@@ -881,6 +882,10 @@ export const fr: Textos = {
         'Démarrage à la demande non valide : les minutes doivent être entre 5 et 1440.',
       'sitios.subdominio_invalido':
         'Sous-domaine non valide : utilisez des lettres, des chiffres et des tirets, sans points ni espaces.',
+      'sitios.dominio_invalido':
+        'Le domaine {dominio} n’est pas valide : utilisez des lettres, chiffres, tirets et points, avec une extension comme .test.',
+      'sitios.dominio_publico_sin_confirmar':
+        '{dominio} existe sur Internet : confirmez que ce site masquera le vrai sur cet ordinateur pour l’utiliser.',
       'sitios.subdominio_ocupado': '{dominio} est déjà un domaine du site {sitio}.',
       'sitios.subdominios_sin_confirmar':
         'Confirmez la modification du fichier hosts avant d’enregistrer les sous-domaines.',
@@ -12801,6 +12806,7 @@ export const fr: Textos = {
   q11: q11Fr,
   qa022: qa022Fr,
   r11: r11Fr,
+  p10: p10Fr,
   telegramPantalla: telegramPantallaFr,
   github: githubFr.ui,
 };

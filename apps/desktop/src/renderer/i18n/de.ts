@@ -342,6 +342,10 @@ export const de: TextosParciales = {
         'Ungültiger Start bei Bedarf: Die Minuten müssen zwischen 5 und 1440 liegen.',
       'sitios.subdominio_invalido':
         'Ungültige Subdomain: Verwenden Sie Buchstaben, Ziffern und Bindestriche, ohne Punkte oder Leerzeichen.',
+      'sitios.dominio_invalido':
+        'Die Domain {dominio} ist ungültig: Verwenden Sie Buchstaben, Ziffern, Bindestriche und Punkte mit einer Endung wie .test.',
+      'sitios.dominio_publico_sin_confirmar':
+        '{dominio} existiert im Internet: Bestätigen Sie, dass diese Website die echte auf diesem Computer verdeckt, um sie zu verwenden.',
       'sitios.subdominio_ocupado': '{dominio} ist bereits eine Domain der Website {sitio}.',
       'sitios.subdominios_sin_confirmar':
         'Bestätigen Sie die Änderung der hosts-Datei, bevor Sie die Subdomains speichern.',

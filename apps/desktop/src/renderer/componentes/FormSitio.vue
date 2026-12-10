@@ -23,6 +23,8 @@ import {
   type SelectOption,
 } from 'naive-ui';
 import Desplegable from './Desplegable.vue';
+import SelectorSufijo from './SelectorSufijo.vue';
+import { conSufijo, dentroDeRestriccionesCa, sufijoDe, sufijoPideConfirmacion } from '@pel/core';
 import { computed, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import type { DatosSitio, ResultadoAplicar } from '../../shared/api';
@@ -34,7 +36,6 @@ import { useServicios } from '../stores/servicios';
 import { destinoInstalar } from '../utilidades/foco';
 import { useSitios } from '../stores/sitios';
 import {
-  SUFIJO,
   TIPOS,
   armarDominio,
   baseDominio,
@@ -112,10 +113,24 @@ const opcionesUrlBase: SelectOption[] = [
   { value: 'APP_BASE_URL', label: 'APP_BASE_URL' },
 ];
 
+/** Extensión del dominio (sin punto): la del sitio al editar, la de Ajustes en uno nuevo. */
+const sufijo = ref('test');
 const dominioBase = computed({
-  get: () => baseDominio(datos.value.dominio),
+  get: () => baseDominio(datos.value.dominio, sufijo.value),
   set: (v: string) => {
-    datos.value.dominio = armarDominio(v.replace(/\s+/g, '-'));
+    datos.value.dominio = armarDominio(v.replace(/\s+/g, '-'), sufijo.value);
+  },
+});
+/** Al cambiar la extensión, el nombre se conserva: `tienda.test` → `tienda.local`. */
+watch(sufijo, (nuevo, viejo) => {
+  if (datos.value.dominio) datos.value.dominio = conSufijo(datos.value.dominio, nuevo, viejo);
+  if (!sufijoPideConfirmacion(nuevo)) delete datos.value.dominioPublico;
+});
+const confirmadoPublico = computed({
+  get: () => datos.value.dominioPublico === true,
+  set: (v: boolean) => {
+    if (v) datos.value.dominioPublico = true;
+    else delete datos.value.dominioPublico;
   },
 });
 
@@ -142,6 +157,15 @@ function reiniciar(o: ObjetivoForm): void {
     datos.value = o.modo === 'duplicar' ? plano(o.datos) : sitioVacio();
   }
   nombreAuto = datos.value.nombre;
+  if (datos.value.dominio) sufijo.value = sufijoDe(datos.value.dominio);
+  else
+    void api()
+      .sitios.sufijo()
+      .then(
+        (s) => (sufijo.value = s),
+        () => undefined,
+      );
+  void cargarFueraDeCa();
   void ejecutar('php', () => servicios.cargarInstalados('php'));
   void https.cargar();
 }
@@ -181,7 +205,9 @@ async function elegirCarpeta(): Promise<void> {
   if (!r) return;
   datos.value.tipo = r.tipo;
   datos.value.urlBaseVar = r.urlBaseVar;
-  if (modo.value === 'nuevo' || !datos.value.dominio) datos.value.dominio = r.sugerenciaDominio;
+  if (modo.value === 'nuevo' || !datos.value.dominio) {
+    datos.value.dominio = conSufijo(r.sugerenciaDominio, sufijo.value);
+  }
   detectado.value = textos.sitios.tipos[r.tipo] ?? r.tipo;
   const instaladas =
     phpInstalados.value ?? (await ejecutar('php', () => servicios.cargarInstalados('php'))) ?? [];
@@ -210,6 +236,45 @@ watch(
   },
 );
 
+/**
+ * Dominios que la autoridad ya firma además de `.test` y `.localhost` (null: sin cargar). Un sitio
+ * guardado con otra extensión y HTTPS necesita que se le añada su dominio (Windows confirma).
+ */
+const extraCa = ref<string[] | null>(null);
+async function cargarFueraDeCa(): Promise<void> {
+  extraCa.value =
+    (
+      await api()
+        .https.dominiosFueraDeCa()
+        .catch(() => null)
+    )?.extra ?? null;
+}
+const necesitaAmpliarCa = computed(
+  () =>
+    datos.value.https &&
+    !!id.value &&
+    extraCa.value !== null &&
+    !!datos.value.dominio &&
+    ![datos.value.dominio, ...datos.value.alias].every((d) =>
+      dentroDeRestriccionesCa(d, extraCa.value ?? []),
+    ),
+);
+async function ampliarCa(): Promise<void> {
+  if (ocupado('ampliarCa')) return;
+  const r = await ejecutar('ampliarCa', () => api().https.ampliarCa());
+  await cargarFueraDeCa();
+  if (!r) return;
+  if (r.ok) message.success(textos.p10.dominio.caAmpliada(datos.value.dominio));
+  else if (r.motivo === 'cancelado') message.info(th.cancelado);
+  else
+    notification.error({
+      title: th.fallo,
+      content: r.mensaje,
+      duration: 10000,
+      keepAliveOnHover: true,
+    });
+}
+
 /** Crea (si falta) e instala la autoridad en el almacén del usuario; Windows pide confirmar. */
 async function instalarCA(): Promise<void> {
   if (ocupado('ca')) return;
@@ -231,7 +296,7 @@ async function instalarCA(): Promise<void> {
 }
 
 function crearAlias(texto: string): string {
-  return normalizarAlias(texto);
+  return normalizarAlias(texto, sufijo.value);
 }
 
 watch(
@@ -257,6 +322,12 @@ async function guardar(): Promise<void> {
     id.value = r.sitio.id;
     datos.value.nombre = r.sitio.nombre;
     emit('aplicado', r.aplicar);
+    await cargarFueraDeCa();
+    // Con otra extensión y HTTPS, el formulario queda abierto para «Preparar HTTPS».
+    if (necesitaAmpliarCa.value && r.aplicar.nginx.ok) {
+      message.success(t.guardado(r.sitio.nombre || r.sitio.dominio));
+      return;
+    }
     if (!r.aplicar.nginx.ok) {
       salidaNginx.value = r.aplicar.nginx.salida;
       return;
@@ -363,11 +434,19 @@ function alCambiarVisible(v: boolean): void {
                 class="mono"
               >
                 <template #suffix>
-                  <span class="sufijo">{{ SUFIJO }}</span>
+                  <span class="sufijo">.{{ sufijo }}</span>
                 </template>
               </NInput>
             </NFormItem>
           </div>
+
+          <NFormItem :label="textos.p10.dominio.etiqueta">
+            <SelectorSufijo
+              v-model="sufijo"
+              v-model:confirmado="confirmadoPublico"
+              :dominio="datos.dominio"
+            />
+          </NFormItem>
 
           <NFormItem
             :label="t.alias"
@@ -501,6 +580,22 @@ function alCambiarVisible(v: boolean): void {
               <p class="https-alerta-texto">{{ th.sinAutoridadTexto }}</p>
               <NButton size="small" type="success" :loading="ocupado('ca')" @click="instalarCA">
                 {{ th.instalar }}
+              </NButton>
+            </NAlert>
+            <NAlert
+              v-else-if="necesitaAmpliarCa"
+              type="info"
+              :title="textos.p10.dominio.ampliarTitulo(datos.dominio)"
+              class="https-alerta"
+            >
+              <p class="https-alerta-texto">{{ textos.p10.dominio.ampliarTexto }}</p>
+              <NButton
+                size="small"
+                type="primary"
+                :loading="ocupado('ampliarCa')"
+                @click="ampliarCa"
+              >
+                {{ textos.p10.dominio.ampliar }}
               </NButton>
             </NAlert>
           </section>

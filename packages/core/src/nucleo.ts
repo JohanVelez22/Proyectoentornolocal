@@ -302,10 +302,13 @@ import {
 } from './servicios/bajoDemanda';
 import {
   dominiosHostsDe,
+  nombresServidor,
   previaSubdominios,
   validarSubdominios,
   type PreviaSubdominios,
 } from './sitios/subdominios';
+import { dentroDeRestriccionesCa, normalizarDominiosExtraCa } from './https/ca';
+import { normalizarSufijo, sufijoPideConfirmacion, sufijoValido } from './sitios/sufijos';
 import { GuardiaCambioPhp } from './php/guardiaCambio';
 import { IniPhp } from './php/ini';
 import { puertoResponde } from './procesos/sonda';
@@ -2837,6 +2840,41 @@ export class Nucleo {
       this.https.ocupantePuerto(puerto).catch(() => null),
     ]);
     return { ...ca, puerto, ocupadoPor };
+  }
+
+  /**
+   * Sitios con HTTPS cuyo dominio la CA aún no cubre (otra extensión: `tienda.local`, `app.dev`)
+   * y los dominios extra que ya lleva la CA.
+   */
+  async dominiosFueraDeCa(): Promise<{
+    sitios: { id: string; dominio: string }[];
+    extra: string[];
+  }> {
+    const extra = await this.https.dominiosExtraCa();
+    const sitios: { id: string; dominio: string }[] = [];
+    for (const s of await this.sitios.listar()) {
+      if (s.https && !nombresServidor(s).every((n) => dentroDeRestriccionesCa(n, extra))) {
+        sitios.push({ id: s.id, dominio: s.dominio });
+      }
+    }
+    return { sitios, extra };
+  }
+
+  /**
+   * Amplía la CA a los dominios de los sitios con HTTPS que no son `.test` ni `.localhost`: se crea
+   * una CA nueva con exactamente esos dominios (completos, nunca la extensión entera), Windows pide
+   * confirmar su instalación, se vuelven a emitir los certificados y se quita la anterior
+   * (`regenerarCA`, con copia y vuelta atrás). Los dominios que ya no usa ningún sitio salen.
+   */
+  async ampliarCaParaSitios(): Promise<ResultadoCA> {
+    const necesarios = normalizarDominiosExtraCa(
+      (await this.sitios.listar()).filter((s) => s.https).flatMap((s) => [s.dominio, ...s.alias]),
+    );
+    return this.https.regenerarCA(
+      carpetaRespaldosDoctor(this.rutas),
+      async () => (await this.sitios.aplicar()).nginx.ok,
+      necesarios,
+    );
   }
 
   /** Crea la autoridad de WolfCore Dev si falta y la instala en el almacén del usuario. */
@@ -6399,6 +6437,27 @@ export class Nucleo {
     });
   }
 
+  // ---- Extensión de dominio por defecto ----
+
+  async sufijoPorDefecto(): Promise<string> {
+    return (await this.config.leer()).dominios.sufijo;
+  }
+
+  /** Extensión que se propone a los sitios nuevos: válida y nunca pública (`.com`, `.dev`…). */
+  async cambiarSufijoPorDefecto(sufijo: string): Promise<void> {
+    const s = normalizarSufijo(sufijo);
+    if (!sufijoValido(s) || sufijoPideConfirmacion(s)) {
+      throw new ErrorWolf(
+        'sitios.dominio_invalido',
+        `La extensión .${s} no puede ser la predeterminada: elija una local como .test, .localhost o .local.`,
+        { dominio: `.${s}` },
+      );
+    }
+    await this.sitios.modificarConfig((c) => {
+      c.dominios.sufijo = s;
+    });
+  }
+
   // ---- Carpeta vigilada ----
 
   sugerenciasProyectos(): Promise<SugerenciaProyecto[]> {
@@ -8535,6 +8594,7 @@ export class Nucleo {
       basesDe: async (objetivo) => (await this.bd.listar(objetivo)).map((b) => b.nombre),
       importarBase: (objetivo, origen, destino, opciones) =>
         this.respaldos.importarAjeno(objetivo, origen, destino, opciones),
+      sufijo: () => this.sufijoPorDefecto(),
     });
     return this.importadorAjeno;
   }

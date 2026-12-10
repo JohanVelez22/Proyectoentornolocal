@@ -325,6 +325,10 @@ export const ko: TextosParciales = {
         '필요할 때 시작 설정이 올바르지 않습니다. 분은 5~1440 사이여야 합니다.',
       'sitios.subdominio_invalido':
         '하위 도메인이 올바르지 않습니다. 점이나 공백 없이 영문자, 숫자, 하이픈을 사용하세요.',
+      'sitios.dominio_invalido':
+        '도메인 {dominio}이(가) 올바르지 않습니다. 문자, 숫자, 하이픈, 점을 사용하고 .test 같은 확장자를 붙이세요.',
+      'sitios.dominio_publico_sin_confirmar':
+        '{dominio}은(는) 인터넷에 존재합니다. 사용하려면 이 사이트가 이 컴퓨터에서 실제 사이트를 가린다는 것을 확인하세요.',
       'sitios.subdominio_ocupado': '{dominio}은(는) 이미 사이트 {sitio}의 도메인입니다.',
       'sitios.subdominios_sin_confirmar':
         '하위 도메인을 저장하기 전에 hosts 파일 변경을 확인하세요.',

@@ -49,12 +49,39 @@ export const RESTRICCIONES_CA = {
 
 const OID_NAME_CONSTRAINTS = '2.5.29.30';
 
+/** Tope de dominios extra que puede llevar la CA (cada uno se aprobó sitio por sitio). */
+export const MAX_DOMINIOS_EXTRA_CA = 64;
+
+const DOMINIO_EXTRA =
+  /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+$/;
+
+/**
+ * Dominios extra para la CA (sitios con otra extensión: `tienda.local`, `mi-app.dev`): siempre el
+ * dominio COMPLETO del sitio (con al menos dos etiquetas), nunca una extensión entera. Así, si la
+ * clave de la CA se filtrara, solo serviría para esos dominios concretos y no para todo `.dev` o
+ * `.com`. Sin los que ya cubre la base, sin repetidos, ordenados.
+ */
+export function normalizarDominiosExtraCa(extra: readonly string[]): string[] {
+  const salida = new Set<string>();
+  for (const bruto of extra) {
+    const d = bruto.trim().toLowerCase().replace(/^\*\./, '');
+    if (!DOMINIO_EXTRA.test(d) || d.length > 253) continue;
+    if (RESTRICCIONES_CA.dns.some((b) => d === b || d.endsWith(`.${b}`))) continue;
+    salida.add(d);
+  }
+  // Un dominio dentro de otro de la lista ya está cubierto (`api.tienda.local` por `tienda.local`).
+  const lista = [...salida].sort();
+  return lista
+    .filter((d) => !lista.some((o) => o !== d && d.endsWith(`.${o}`)))
+    .slice(0, MAX_DOMINIOS_EXTRA_CA);
+}
+
 function bytesIpv4(ip: string): string {
   return String.fromCharCode(...ip.split('.').map(Number));
 }
 
-/** DER de `NameConstraints { permittedSubtrees }` con `RESTRICCIONES_CA`. */
-export function derRestricciones(): string {
+/** DER de `NameConstraints { permittedSubtrees }` con `RESTRICCIONES_CA` (y los dominios extra). */
+export function derRestricciones(extra: readonly string[] = []): string {
   const A = forge.asn1;
   const subarbol = (tag: number, valor: string): forge.asn1.Asn1 =>
     A.create(A.Class.UNIVERSAL, A.Type.SEQUENCE, true, [
@@ -62,6 +89,7 @@ export function derRestricciones(): string {
     ]);
   const lista: forge.asn1.Asn1[] = [
     ...RESTRICCIONES_CA.dns.map((d) => subarbol(2, d)),
+    ...normalizarDominiosExtraCa(extra).map((d) => subarbol(2, d)),
     ...RESTRICCIONES_CA.ipv4.map(([ip, mascara]) =>
       subarbol(7, bytesIpv4(ip) + bytesIpv4(mascara)),
     ),
@@ -81,10 +109,33 @@ export function derRestricciones(): string {
   return A.toDer(A.create(A.Class.UNIVERSAL, A.Type.SEQUENCE, true, [permitidos])).getBytes();
 }
 
+/** Nombres DNS permitidos por la extensión `nameConstraints` (en DER); null si no se puede leer. */
+function dnsDeRestricciones(der: string): string[] | null {
+  try {
+    const A = forge.asn1;
+    const raiz = A.fromDer(der);
+    const permitidos = (raiz.value as forge.asn1.Asn1[]).find(
+      (x) => x.tagClass === A.Class.CONTEXT_SPECIFIC && x.type === 0,
+    );
+    if (!permitidos) return [];
+    const dns: string[] = [];
+    for (const sub of permitidos.value as forge.asn1.Asn1[]) {
+      const base = (sub.value as forge.asn1.Asn1[])[0];
+      if (base && base.tagClass === A.Class.CONTEXT_SPECIFIC && base.type === 2) {
+        dns.push(String(base.value));
+      }
+    }
+    return dns;
+  } catch {
+    return null;
+  }
+}
+
 /**
  * Restricciones de nombre de una CA: `nuestras` (la extensión es crítica y coincide byte a byte
- * con `derRestricciones()`), `ninguna` (no la lleva: las CA anteriores a D26) o `ajenas` (la lleva
- * con otro contenido o sin marcar como crítica). Un certificado que no se puede leer: `ilegible`.
+ * con `derRestricciones(extra)` para los dominios extra que lleva), `ninguna` (no la lleva: las
+ * CA anteriores a D26) o `ajenas` (la lleva con otro contenido o sin marcar como crítica). Un
+ * certificado que no se puede leer: `ilegible`.
  */
 export function restriccionesDeCa(certPem: string): 'nuestras' | 'ninguna' | 'ajenas' | 'ilegible' {
   let ext: { id?: string; critical?: boolean; value?: unknown }[];
@@ -97,7 +148,15 @@ export function restriccionesDeCa(certPem: string): 'nuestras' | 'ninguna' | 'aj
   if (nc.length === 0) return 'ninguna';
   if (nc.length > 1) return 'ajenas';
   const e = nc[0]!;
-  return e.critical === true && e.value === derRestricciones() ? 'nuestras' : 'ajenas';
+  if (e.critical !== true || typeof e.value !== 'string') return 'ajenas';
+  const dns = dnsDeRestricciones(e.value);
+  if (dns === null) return 'ajenas';
+  const base: readonly string[] = RESTRICCIONES_CA.dns;
+  const extra = dns.filter((d) => !base.includes(d));
+  // Los extra deben estar ya normalizados (dominios completos, ordenados, sin TLD sueltos).
+  const normal = normalizarDominiosExtraCa(extra);
+  if (normal.length !== extra.length || normal.some((d, i) => d !== extra[i])) return 'ajenas';
+  return e.value === derRestricciones(extra) ? 'nuestras' : 'ajenas';
 }
 
 /** ¿La CA lleva exactamente nuestras restricciones de nombre (las nuevas desde D26)? */
@@ -105,15 +164,25 @@ export function caConRestricciones(certPem: string): boolean {
   return restriccionesDeCa(certPem) === 'nuestras';
 }
 
-/** ¿Un nombre o una IP cae dentro de `RESTRICCIONES_CA`? */
-export function dentroDeRestriccionesCa(nombre: string): boolean {
+/** Dominios extra que la CA ya permite (vacío si no lleva ninguno o no son las nuestras). */
+export function dominiosExtraDeCa(certPem: string): string[] {
+  if (restriccionesDeCa(certPem) !== 'nuestras') return [];
+  const ext = (
+    forge.pki.certificateFromPem(certPem).extensions as { id?: string; value?: unknown }[]
+  ).find((e) => e.id === OID_NAME_CONSTRAINTS);
+  const base: readonly string[] = RESTRICCIONES_CA.dns;
+  return (dnsDeRestricciones(String(ext?.value ?? '')) ?? []).filter((d) => !base.includes(d));
+}
+
+/** ¿Un nombre o una IP cae dentro de `RESTRICCIONES_CA` (más los dominios extra dados)? */
+export function dentroDeRestriccionesCa(nombre: string, extra: readonly string[] = []): boolean {
   const n = nombre.toLowerCase().replace(/^\*\./, '');
   if (isIP(n) === 6) return n === '::1';
   if (isIP(n) === 4) {
     const v = (ip: string): number => ip.split('.').reduce((a, x) => (a << 8) + Number(x), 0) >>> 0;
     return RESTRICCIONES_CA.ipv4.some(([ip, m]) => (v(n) & v(m)) >>> 0 === v(ip));
   }
-  return RESTRICCIONES_CA.dns.some((d) => n === d || n.endsWith(`.${d}`));
+  return [...RESTRICCIONES_CA.dns, ...extra].some((d) => n === d || n.endsWith(`.${d}`));
 }
 
 /** SHA-256 del DER de un certificado, en pares hexadecimales separados por `:` (para mostrar). */
@@ -127,7 +196,11 @@ export function huellaSha256(certPem: string): string {
     .replace(/(..)(?!$)/g, '$1:');
 }
 
-export function generarCA(ahora: Date = new Date()): ParCertificado {
+/**
+ * CA nueva. `extra`: dominios completos fuera de `.test` y `.localhost` que el usuario aprobó para
+ * sus sitios (ver `normalizarDominiosExtraCa`).
+ */
+export function generarCA(ahora: Date = new Date(), extra: readonly string[] = []): ParCertificado {
   const { publica, privada } = nuevaClave(3072);
   const cert = forge.pki.createCertificate();
   cert.publicKey = publica;
@@ -144,7 +217,7 @@ export function generarCA(ahora: Date = new Date()): ParCertificado {
     { name: 'basicConstraints', cA: true, pathLenConstraint: 0, critical: true },
     { name: 'keyUsage', keyCertSign: true, cRLSign: true, critical: true },
     { name: 'subjectKeyIdentifier' },
-    { id: OID_NAME_CONSTRAINTS, critical: true, value: derRestricciones() },
+    { id: OID_NAME_CONSTRAINTS, critical: true, value: derRestricciones(extra) },
   ]);
   cert.sign(privada, forge.md.sha256.create());
   return {

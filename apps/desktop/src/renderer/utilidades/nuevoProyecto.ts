@@ -10,7 +10,9 @@ import type {
   Plantilla,
   TipoGenerador,
 } from '../../shared/api';
+import { normalizarSufijo, sufijoPideConfirmacion, sufijoValido } from '@pel/core';
 import type { Textos } from '../i18n';
+import { p10Es, type TextosP10 } from '../i18n/p10/es';
 import { REGLA_NOMBRE } from './bd';
 import type { PasoConEstado } from './proyectos';
 
@@ -332,7 +334,15 @@ export interface FormProyecto {
   confirmarHuellaDebil: boolean;
   /** Plantilla propia de la que se crea (null: un generador). */
   plantilla: Plantilla | null;
+  /** Extensión del dominio sin punto (`test`, `local`…); la de Ajustes por defecto. */
+  sufijo: string;
+  /** El usuario confirmó una extensión pública (`.com`, `.dev`): tapa el sitio real. */
+  dominioPublico: boolean;
 }
+
+/** Dominio del proyecto nuevo: `<nombre>.<extensión>`. */
+export const dominioDelForm = (f: Pick<FormProyecto, 'nombre' | 'sufijo'>): string =>
+  `${normalizarNombre(f.nombre)}.${normalizarSufijo(f.sufijo) || 'test'}`;
 
 /** ¿Se va a descargar WordPress (y hay que confirmar su huella débil)? */
 export const descargaWordpress = (f: Pick<FormProyecto, 'tipo' | 'plantilla'>): boolean =>
@@ -363,6 +373,8 @@ export function formularioInicial(tipo: TipoGenerador): FormProyecto {
     symfonyWebapp: false,
     pgvector: false,
     confirmarHuellaDebil: false,
+    sufijo: 'test',
+    dominioPublico: false,
     plantilla: null,
   };
 }
@@ -422,6 +434,7 @@ export function motorDistinto(f: FormProyecto): boolean {
 export function validarPedido(
   f: FormProyecto,
   t: Textos['nuevoProyecto']['errores'],
+  td: TextosP10['dominio']['problemas'] = p10Es.dominio.problemas,
 ): string | null {
   if (!f.nombre.trim()) return t.nombreVacio;
   const nombre = normalizarNombre(f.nombre);
@@ -444,6 +457,10 @@ export function validarPedido(
     if (!REGLA_NOMBRE[motor]?.test(f.nombreBase)) return t.baseInvalida;
   }
   if (generadorDe(f) === 'wordpress' && !f.confirmarHuellaDebil) return t.huellaDebil;
+  if (!sufijoValido(f.sufijo)) return td.etiqueta;
+  if (sufijoPideConfirmacion(f.sufijo) && !f.dominioPublico) {
+    return td.confirmarPublico(dominioDelForm(f));
+  }
   return null;
 }
 
@@ -473,6 +490,12 @@ export function aPedido(f: FormProyecto): PedidoProyectoIpc {
     ...(f.plantilla ? { plantilla: f.plantilla.id } : {}),
     ...(info.usaPhp && f.php ? { php: f.php } : {}),
     ...(info.usaPython && f.python ? { python: f.python } : {}),
+    ...(normalizarSufijo(f.sufijo) && normalizarSufijo(f.sufijo) !== 'test'
+      ? { sufijo: normalizarSufijo(f.sufijo) }
+      : {}),
+    ...(f.dominioPublico && sufijoPideConfirmacion(f.sufijo)
+      ? { dominioPublico: true as const }
+      : {}),
     base,
     opciones,
   };
@@ -495,8 +518,8 @@ export function resumen(f: FormProyecto): LineaResumen[] {
     { clave: 'tipo', valor: f.tipo },
     { clave: 'carpeta', valor: carpetaFinal(f) },
     { clave: 'sitio', valor: n },
-    { clave: 'dominio', valor: `${n}.test` },
-    { clave: 'https', valor: `https://${n}.test` },
+    { clave: 'dominio', valor: dominioDelForm(f) },
+    { clave: 'https', valor: `https://${dominioDelForm(f)}` },
   ];
   if (info.usaPhp && f.php) r.push({ clave: 'php', valor: f.php });
   if (info.usaPython && f.python) r.push({ clave: 'python', valor: f.python });

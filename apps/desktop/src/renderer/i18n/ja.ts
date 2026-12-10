@@ -332,6 +332,10 @@ export const ja: TextosParciales = {
         'オンデマンド起動の設定が無効です。分は 5～1440 の範囲で指定してください。',
       'sitios.subdominio_invalido':
         'サブドメインが無効です。英字、数字、ハイフンを使い、ドットや空白は使わないでください。',
+      'sitios.dominio_invalido':
+        'ドメイン {dominio} は無効です。英字、数字、ハイフン、ドットを使い、.test などの拡張子を付けてください。',
+      'sitios.dominio_publico_sin_confirmar':
+        '{dominio} はインターネット上に存在します。使用するには、このサイトがこのコンピューターで本物を隠すことを確認してください。',
       'sitios.subdominio_ocupado': '{dominio} はすでにサイト {sitio} のドメインです。',
       'sitios.subdominios_sin_confirmar':
         'サブドメインを保存する前に hosts ファイルの変更を確認してください。',

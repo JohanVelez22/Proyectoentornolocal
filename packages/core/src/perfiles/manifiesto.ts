@@ -21,6 +21,7 @@ import {
   type Sitio,
   type Workspace,
 } from '../tipos';
+import { problemaDominio } from '../sitios/sufijos';
 
 /**
  * Perfil del entorno (D26): un ZIP `.wolfperfil` con `manifiesto.json` y, si el usuario los
@@ -276,8 +277,11 @@ export function sitioImportado(bruto: unknown): SitioImportado {
   if (!ID_SITIO.test(s.id)) return { sitio: null, motivos: ['sitio_invalido'] };
   s.dominio = s.dominio.trim().toLowerCase();
   s.alias = s.alias.map((a) => a.trim().toLowerCase());
+  // Cualquier extensión local (`.test`, `.localhost`, `.local`…). Una pública (`.com`, `.dev`)
+  // taparía un sitio real en este equipo: no se acepta desde un archivo (se confirma a mano).
+  delete s.dominioPublico;
   for (const d of [s.dominio, ...s.alias]) {
-    if (!d.endsWith('.test') || d === '.test' || !DOMINIO_VALIDO.test(d)) {
+    if (!DOMINIO_VALIDO.test(d) || problemaDominio(d) !== null) {
       return { sitio: null, motivos: ['dominio_invalido'] };
     }
   }

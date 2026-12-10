@@ -1295,6 +1295,10 @@ export interface ApiEntorno {
     guardar(datos: DatosSitio, id?: string): Promise<{ sitio: Sitio; aplicar: ResultadoAplicar }>;
     borrar(id: string): Promise<ResultadoAplicar>;
     aplicar(): Promise<ResultadoAplicar>;
+    /** Extensión de dominio que se propone a los sitios nuevos (`test` por defecto). */
+    sufijo(): Promise<string>;
+    /** Cambia la extensión por defecto (nunca una pública como `.com` o `.dev`). */
+    cambiarSufijo(sufijo: string): Promise<void>;
     /** PHP del sitio: ajustes propios, Xdebug, su pool y la configuración de PhpStorm. */
     phpSitio(id: string): Promise<EstadoPhpSitio>;
     /** Ajustes de php.ini propios (pool propio; prueba con php -v y vuelta atrás). */
@@ -1722,6 +1726,10 @@ export interface ApiEntorno {
     instalarCA(): Promise<ResultadoCA>;
     quitarCA(): Promise<ResultadoCA>;
     cambiarPuerto(puerto: number): Promise<ResultadoAplicar>;
+    /** Sitios con HTTPS cuyo dominio (otra extensión) la autoridad aún no cubre. */
+    dominiosFueraDeCa(): Promise<{ sitios: { id: string; dominio: string }[]; extra: string[] }>;
+    /** Crea una autoridad nueva que cubre esos dominios (Windows pide confirmar). */
+    ampliarCa(): Promise<ResultadoCA>;
   };
   composer: {
     version(): Promise<string | null>;
@@ -3973,6 +3981,8 @@ export const RUTAS_IPC = [
   'copias.restaurar',
   'copias.descartar',
   'sitios.listar',
+  'sitios.sufijo',
+  'sitios.cambiarSufijo',
   'sitios.guardar',
   'sitios.borrar',
   'sitios.aplicar',
@@ -4095,6 +4105,8 @@ export const RUTAS_IPC = [
   'https.instalarCA',
   'https.quitarCA',
   'https.cambiarPuerto',
+  'https.dominiosFueraDeCa',
+  'https.ampliarCa',
   'composer.version',
   'composer.instalar',
   'composer.actualizar',

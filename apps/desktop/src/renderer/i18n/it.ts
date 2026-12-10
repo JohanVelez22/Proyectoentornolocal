@@ -330,6 +330,10 @@ export const it: TextosParciales = {
         'Avvio su richiesta non valido: i minuti devono essere tra 5 e 1440.',
       'sitios.subdominio_invalido':
         'Sottodominio non valido: usi lettere, numeri e trattini, senza punti né spazi.',
+      'sitios.dominio_invalido':
+        'Il dominio {dominio} non è valido: usi lettere, numeri, trattini e punti, con un’estensione come .test.',
+      'sitios.dominio_publico_sin_confirmar':
+        '{dominio} esiste su Internet: confermi che questo sito coprirà quello reale su questo computer per usarlo.',
       'sitios.subdominio_ocupado': '{dominio} è già un dominio del sito {sitio}.',
       'sitios.subdominios_sin_confirmar':
         'Confermi la modifica del file hosts prima di salvare i sottodomini.',

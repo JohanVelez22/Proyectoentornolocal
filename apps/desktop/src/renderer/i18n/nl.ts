@@ -329,6 +329,10 @@ export const nl: TextosParciales = {
         'Ongeldige start op aanvraag: de minuten moeten tussen 5 en 1440 liggen.',
       'sitios.subdominio_invalido':
         'Ongeldig subdomein: gebruik letters, cijfers en koppeltekens, zonder punten of spaties.',
+      'sitios.dominio_invalido':
+        'Het domein {dominio} is ongeldig: gebruik letters, cijfers, koppeltekens en punten, met een extensie zoals .test.',
+      'sitios.dominio_publico_sin_confirmar':
+        '{dominio} bestaat op internet: bevestig dat deze site de echte op deze computer verbergt om het te gebruiken.',
       'sitios.subdominio_ocupado': '{dominio} is al een domein van de site {sitio}.',
       'sitios.subdominios_sin_confirmar':
         'Bevestig de wijziging van het hosts-bestand voordat u de subdomeinen opslaat.',

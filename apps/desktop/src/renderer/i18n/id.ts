@@ -321,6 +321,10 @@ export const id: TextosParciales = {
         'Mulai sesuai permintaan tidak valid: menit harus antara 5 dan 1440.',
       'sitios.subdominio_invalido':
         'Subdomain tidak valid: gunakan huruf, angka, dan tanda hubung, tanpa titik atau spasi.',
+      'sitios.dominio_invalido':
+        'Domain {dominio} tidak valid: gunakan huruf, angka, tanda hubung, dan titik, dengan ekstensi seperti .test.',
+      'sitios.dominio_publico_sin_confirmar':
+        '{dominio} ada di internet: konfirmasi bahwa situs ini akan menutupi yang asli di komputer ini untuk memakainya.',
       'sitios.subdominio_ocupado': '{dominio} sudah menjadi domain situs {sitio}.',
       'sitios.subdominios_sin_confirmar':
         'Konfirmasikan perubahan berkas hosts sebelum menyimpan subdomain.',
