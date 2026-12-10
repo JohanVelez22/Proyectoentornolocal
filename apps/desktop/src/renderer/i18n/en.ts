@@ -9505,6 +9505,11 @@ export const en: Textos = {
     analizar: 'Analyze',
     analizando: 'Analyzing…',
     cancelarAnalisis: 'Cancel',
+    analisisCancelado: 'Analysis cancelled: only the categories that finished are shown.',
+    ilegibles: (n: number) =>
+      n === 1
+        ? '1 item could not be read (no permission or in use) and was skipped.'
+        : `${n} items could not be read (no permission or in use) and were skipped.`,
     vacio: 'There is nothing to clean.',
     categorias: {
       temp: {
@@ -9554,7 +9559,8 @@ export const en: Textos = {
     borradoPapelera: 'Sent to the system recycle bin',
     archivos: (n: number) => (n === 1 ? '1 file' : `${n} files`),
     carpetas: 'By folder',
-    truncado: 'The analysis stopped at the file limit: there is more than shown.',
+    truncado:
+      'The analysis stopped at a limit (files, folders scanned or time) so it would not take too long: there is more than shown.',
     marcadas: (n: number, t: number) => `${n} of ${t} categories selected`,
     total: (b: string) => `About ${b} would be freed`,
     limpiando: 'Cleaning…',
@@ -9576,7 +9582,8 @@ export const en: Textos = {
       `Of that, ${b} is in the recycle bin (the space returns when you empty it).`,
     saltados: (n: number) => `${n} files were skipped`,
     cancelado: 'Cleanup cancelled: what was already deleted stays deleted.',
-    topeEjecucion: 'The per-run file limit was reached: analyze and clean again to continue.',
+    topeEjecucion:
+      'A limit for this run was reached (files or time): analyze and clean again to continue.',
     registroFallido:
       'The cleanup log could no longer be written, so the cleanup stopped: what was deleted is logged up to that point.',
     motivos: {
@@ -11601,7 +11608,7 @@ export const en: Textos = {
     instalar: 'Install and restart',
     descargando: (porcentaje: number) => `Downloading… ${porcentaje}%`,
     lista:
-      'The update is downloaded and verified. When you install it, WolfCore Dev closes and opens again.',
+      'The update is downloaded and verified. When you install it, WolfCore Dev closes, installs without a setup wizard (Windows may ask for administrator permission) and opens again by itself.',
     ajustes: {
       sinClave:
         'Updates are turned off: this version has no publishing key configured, so it cannot check that a new version is authentic. You can see the versions published on GitHub and install them by hand.',

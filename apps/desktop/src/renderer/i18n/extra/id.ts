@@ -4791,6 +4791,9 @@ export const idExtra: TextosParciales = {
     analizar: 'Analisis',
     analizando: 'Menganalisis…',
     cancelarAnalisis: 'Batal',
+    analisisCancelado: 'Analisis dibatalkan: hanya kategori yang selesai yang ditampilkan.',
+    ilegibles: (n: number) =>
+      `${n} item tidak dapat dibaca (tanpa izin atau sedang dipakai) dan dilewati.`,
     vacio: 'Tidak ada yang perlu dibersihkan.',
     categorias: {
       temp: {
@@ -4840,7 +4843,8 @@ export const idExtra: TextosParciales = {
     borradoPapelera: 'Dikirim ke tempat sampah sistem',
     archivos: (n) => (n === 1 ? '1 berkas' : `${n} berkas`),
     carpetas: 'Menurut folder',
-    truncado: 'Analisis berhenti pada batas berkas: ada lebih banyak daripada yang ditampilkan.',
+    truncado:
+      'Analisis berhenti pada batas (berkas, folder yang dipindai, atau waktu) agar tidak terlalu lama: sebenarnya ada lebih banyak dari yang ditampilkan.',
     marcadas: (n, t) => `${n} dari ${t} kategori dipilih`,
     total: (b) => `Sekitar ${b} akan dibebaskan`,
     limpiando: 'Membersihkan…',
@@ -4863,7 +4867,7 @@ export const idExtra: TextosParciales = {
     saltados: (n) => `${n} berkas dilewati`,
     cancelado: 'Pembersihan dibatalkan: yang sudah dihapus tetap terhapus.',
     topeEjecucion:
-      'Batas berkas per proses tercapai: analisis dan bersihkan lagi untuk melanjutkan.',
+      'Batas eksekusi ini tercapai (berkas atau waktu): analisis dan bersihkan lagi untuk melanjutkan.',
     registroFallido:
       'Log pembersihan tidak dapat ditulis lagi, jadi pembersihan berhenti: yang dihapus dicatat hingga titik itu.',
     motivos: {
@@ -5545,7 +5549,7 @@ export const idExtra: TextosParciales = {
     instalar: 'Pasang dan mulai ulang',
     descargando: (porcentaje: number) => `Mengunduh… ${porcentaje}%`,
     lista:
-      'Pembaruan telah diunduh dan diverifikasi. Saat dipasang, WolfCore Dev ditutup lalu dibuka kembali.',
+      'Pembaruan sudah diunduh dan diverifikasi. Saat dipasang, WolfCore Dev akan menutup, terpasang tanpa wizard (Windows mungkin meminta izin administrator), lalu terbuka kembali dengan sendirinya.',
     ajustes: {
       sinClave:
         'Pembaruan dinonaktifkan: versi ini belum memiliki kunci publikasi yang dikonfigurasi, sehingga tidak dapat memeriksa keaslian versi baru. Anda dapat melihat versi yang dipublikasikan di GitHub dan memasangnya secara manual.',

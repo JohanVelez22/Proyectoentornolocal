@@ -515,6 +515,7 @@ function cambiarRedLocal(valor: boolean): void {
         v-else
         size="small"
         secondary
+        :type="encendido || iniciando ? 'error' : 'default'"
         :disabled="iniciando"
         :loading="trabajando || iniciando"
         @click="cambiar"

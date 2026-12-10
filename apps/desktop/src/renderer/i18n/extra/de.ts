@@ -4990,6 +4990,12 @@ export const deExtra: TextosParciales = {
     analizar: 'Analysieren',
     analizando: 'Wird analysiert…',
     cancelarAnalisis: 'Abbrechen',
+    analisisCancelado:
+      'Analyse abgebrochen: Es werden nur die abgeschlossenen Kategorien angezeigt.',
+    ilegibles: (n: number) =>
+      n === 1
+        ? '1 Element konnte nicht gelesen werden (keine Berechtigung oder in Verwendung) und wurde übersprungen.'
+        : `${n} Elemente konnten nicht gelesen werden (keine Berechtigung oder in Verwendung) und wurden übersprungen.`,
     vacio: 'Es gibt nichts zu bereinigen.',
     categorias: {
       temp: {
@@ -5039,7 +5045,8 @@ export const deExtra: TextosParciales = {
     borradoPapelera: 'In den Systempapierkorb verschoben',
     archivos: (n) => (n === 1 ? '1 Datei' : `${n} Dateien`),
     carpetas: 'Nach Ordner',
-    truncado: 'Die Analyse wurde an der Dateigrenze beendet: Es gibt mehr als angezeigt.',
+    truncado:
+      'Die Analyse wurde an einer Grenze (Dateien, durchsuchte Ordner oder Zeit) beendet, damit sie nicht zu lange dauert: Es gibt mehr als angezeigt.',
     marcadas: (n, t) => `${n} von ${t} Kategorien ausgewählt`,
     total: (b) => `Etwa ${b} würden freigegeben`,
     limpiando: 'Wird bereinigt…',
@@ -5063,7 +5070,7 @@ export const deExtra: TextosParciales = {
     saltados: (n) => `${n} Dateien wurden übersprungen`,
     cancelado: 'Bereinigung abgebrochen: Bereits Gelöschtes bleibt gelöscht.',
     topeEjecucion:
-      'Die Dateigrenze pro Durchlauf wurde erreicht: Analysieren und bereinigen Sie erneut, um fortzufahren.',
+      'Eine Grenze dieses Durchlaufs wurde erreicht (Dateien oder Zeit): Analysieren und bereinigen Sie erneut, um fortzufahren.',
     registroFallido:
       'Das Bereinigungsprotokoll konnte nicht mehr geschrieben werden, daher wurde die Bereinigung beendet: Was gelöscht wurde, ist bis dahin protokolliert.',
     motivos: {
@@ -5767,7 +5774,7 @@ export const deExtra: TextosParciales = {
     instalar: 'Installieren und neu starten',
     descargando: (porcentaje: number) => `Wird heruntergeladen… ${porcentaje} %`,
     lista:
-      'Die Aktualisierung ist heruntergeladen und verifiziert. Bei der Installation wird WolfCore Dev geschlossen und erneut geöffnet.',
+      'Das Update ist heruntergeladen und geprüft. Bei der Installation schließt sich WolfCore Dev, installiert sich ohne Assistenten (Windows fragt eventuell nach Administratorrechten) und öffnet sich danach von selbst wieder.',
     ajustes: {
       sinClave:
         'Aktualisierungen sind deaktiviert: Diese Version enthält keinen konfigurierten Veröffentlichungsschlüssel und kann daher nicht prüfen, ob eine neue Version echt ist. Sie können die auf GitHub veröffentlichten Versionen ansehen und von Hand installieren.',

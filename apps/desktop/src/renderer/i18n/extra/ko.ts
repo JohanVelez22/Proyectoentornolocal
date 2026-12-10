@@ -4692,6 +4692,8 @@ export const koExtra: TextosParciales = {
     analizar: '분석',
     analizando: '분석하는 중…',
     cancelarAnalisis: '취소',
+    analisisCancelado: '분석이 취소되었습니다. 완료된 범주만 표시됩니다.',
+    ilegibles: (n: number) => `읽을 수 없는 항목 ${n}개(권한 없음 또는 사용 중)를 건너뛰었습니다.`,
     vacio: '정리할 항목이 없습니다.',
     categorias: {
       temp: {
@@ -4740,7 +4742,8 @@ export const koExtra: TextosParciales = {
     borradoPapelera: '시스템 휴지통으로 이동합니다',
     archivos: (n) => `파일 ${n}개`,
     carpetas: '폴더별',
-    truncado: '분석이 파일 수 한도에서 중단되었습니다. 표시된 것보다 더 많이 있습니다.',
+    truncado:
+      '너무 오래 걸리지 않도록 분석이 한도(파일, 살펴본 폴더 또는 시간)에서 멈췄습니다. 표시된 것보다 더 많습니다.',
     marcadas: (n, t) => `범주 ${t}개 중 ${n}개 선택됨`,
     total: (b) => `약 ${b}이(가) 확보됩니다`,
     limpiando: '정리하는 중…',
@@ -4761,7 +4764,8 @@ export const koExtra: TextosParciales = {
     enPapelera: (b) => `이 중 ${b}은(는) 휴지통에 있습니다(휴지통을 비우면 공간이 반환됩니다).`,
     saltados: (n) => `파일 ${n}개를 건너뛰었습니다`,
     cancelado: '정리가 취소되었습니다. 이미 삭제된 항목은 복구되지 않습니다.',
-    topeEjecucion: '1회 실행당 파일 수 한도에 도달했습니다. 계속하려면 다시 분석하고 정리하십시오.',
+    topeEjecucion:
+      '이번 실행의 한도(파일 또는 시간)에 도달했습니다. 계속하려면 다시 분석하고 정리하세요.',
     registroFallido:
       '정리 로그에 더 이상 기록할 수 없어 정리를 중단했습니다. 삭제된 항목은 그 시점까지 로그에 기록되어 있습니다.',
     motivos: {
@@ -5430,7 +5434,8 @@ export const koExtra: TextosParciales = {
     actualizarAhora: '지금 업데이트',
     instalar: '설치 후 다시 시작',
     descargando: (porcentaje: number) => `내려받는 중… ${porcentaje}%`,
-    lista: '업데이트를 내려받고 검증했습니다. 설치하면 WolfCore Dev가 종료된 뒤 다시 열립니다.',
+    lista:
+      '업데이트가 다운로드되고 확인되었습니다. 설치하면 WolfCore Dev가 닫히고 마법사 없이 설치된 뒤(Windows가 관리자 권한을 요청할 수 있습니다) 자동으로 다시 열립니다.',
     ajustes: {
       sinClave:
         '업데이트가 꺼져 있습니다. 이 버전에는 배포 키가 설정되어 있지 않아 새 버전이 진짜인지 확인할 수 없습니다. GitHub에 게시된 버전을 확인하여 직접 설치할 수 있습니다.',

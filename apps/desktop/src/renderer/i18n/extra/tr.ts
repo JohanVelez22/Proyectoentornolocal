@@ -4771,6 +4771,8 @@ export const trExtra: TextosParciales = {
     analizar: 'Çözümle',
     analizando: 'Çözümleniyor…',
     cancelarAnalisis: 'İptal',
+    analisisCancelado: 'Analiz iptal edildi: yalnızca tamamlanan kategoriler gösteriliyor.',
+    ilegibles: (n: number) => `Okunamayan öğeler atlandı (izin yok veya kullanımda): ${n}.`,
     vacio: 'Temizlenecek bir şey yok.',
     categorias: {
       temp: {
@@ -4820,7 +4822,8 @@ export const trExtra: TextosParciales = {
     borradoPapelera: 'Sistem geri dönüşüm kutusuna gönderilir',
     archivos: (n) => (n === 1 ? '1 dosya' : `${n} dosya`),
     carpetas: 'Klasöre göre',
-    truncado: 'Çözümleme dosya sınırında durdu: gösterilenden fazlası var.',
+    truncado:
+      'Analiz çok uzun sürmesin diye bir sınırda durdu (dosya, taranan klasör veya süre): gösterilenden daha fazlası var.',
     marcadas: (n, t) => `${t} kategoriden ${n} tanesi seçili`,
     total: (b) => `Yaklaşık ${b} boşaltılacak`,
     limpiando: 'Temizleniyor…',
@@ -4844,7 +4847,7 @@ export const trExtra: TextosParciales = {
     saltados: (n) => `${n} dosya atlandı`,
     cancelado: 'Temizlik iptal edildi: zaten silinenler silinmiş kalır.',
     topeEjecucion:
-      'Çalıştırma başına dosya sınırına ulaşıldı: devam etmek için yeniden çözümleyin ve temizleyin.',
+      'Bu çalıştırmanın bir sınırına ulaşıldı (dosya veya süre): devam etmek için yeniden analiz edip temizleyin.',
     registroFallido:
       'Temizlik günlüğü artık yazılamadı, bu yüzden temizlik durdu: silinenler o noktaya kadar günlüğe kaydedildi.',
     motivos: {
@@ -5519,7 +5522,7 @@ export const trExtra: TextosParciales = {
     instalar: 'Yükle ve yeniden başlat',
     descargando: (porcentaje: number) => `İndiriliyor… %${porcentaje}`,
     lista:
-      'Güncelleme indirildi ve doğrulandı. Yükleme sırasında WolfCore Dev kapanır ve yeniden açılır.',
+      'Güncelleme indirildi ve doğrulandı. Kurulumda WolfCore Dev kapanır, sihirbaz olmadan kurulur (Windows yönetici izni isteyebilir) ve kendiliğinden yeniden açılır.',
     ajustes: {
       sinClave:
         'Güncellemeler kapalı: bu sürümde yapılandırılmış bir yayın anahtarı yok, bu yüzden yeni bir sürümün özgün olduğunu doğrulayamaz. GitHub’da yayımlanan sürümleri görebilir ve elle yükleyebilirsiniz.',

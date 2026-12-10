@@ -365,8 +365,9 @@ export function crearMotorElectron(
       await verificarDescargados(descargados, firmados.files);
     },
     instalar(): void {
-      // Instalador visible (no silencioso) y la app se vuelve a abrir al terminar.
-      actualizador.quitAndInstall(false, true);
+      // Instalación silenciosa (sin el asistente de NSIS ni sus páginas «Siguiente >») y la app se
+      // vuelve a abrir sola al terminar. Windows puede pedir permiso de administrador (UAC).
+      actualizador.quitAndInstall(true, true);
     },
   };
 }

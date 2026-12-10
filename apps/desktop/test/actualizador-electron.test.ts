@@ -512,9 +512,9 @@ describe('crearMotorElectron: descargar con firma Ed25519', () => {
 });
 
 describe('crearMotorElectron: instalar', () => {
-  it('llama a quitAndInstall con instalador visible y reabriendo la app', () => {
+  it('llama a quitAndInstall en silencio (sin asistente) y reabriendo la app', () => {
     const a = falso();
     motor(a).instalar();
-    expect(a.llamadas).toEqual(['instalar:[false,true]']);
+    expect(a.llamadas).toEqual(['instalar:[true,true]']);
   });
 });

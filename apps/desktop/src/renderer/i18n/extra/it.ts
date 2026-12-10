@@ -4887,6 +4887,11 @@ export const itExtra: TextosParciales = {
     analizar: 'Analizza',
     analizando: 'Analisi in corso…',
     cancelarAnalisis: 'Annulla',
+    analisisCancelado: 'Analisi annullata: sono mostrate solo le categorie completate.',
+    ilegibles: (n: number) =>
+      n === 1
+        ? '1 elemento non è stato letto (senza permesso o in uso) ed è stato saltato.'
+        : `${n} elementi non sono stati letti (senza permesso o in uso) e sono stati saltati.`,
     vacio: "Non c'è nulla da pulire.",
     categorias: {
       temp: {
@@ -4936,7 +4941,8 @@ export const itExtra: TextosParciales = {
     borradoPapelera: 'Spostati nel cestino di sistema',
     archivos: (n) => (n === 1 ? '1 file' : `${n} file`),
     carpetas: 'Per cartella',
-    truncado: "L'analisi si è fermata al limite di file: c'è più di quanto mostrato.",
+    truncado:
+      "L'analisi si è fermata a un limite (file, cartelle esaminate o tempo) per non durare troppo: c'è più di quanto mostrato.",
     marcadas: (n, t) => `${n} categorie su ${t} selezionate`,
     total: (b) => `Verrebbero liberati circa ${b}`,
     limpiando: 'Pulizia in corso…',
@@ -4958,7 +4964,7 @@ export const itExtra: TextosParciales = {
     saltados: (n) => `${n} file sono stati saltati`,
     cancelado: 'Pulizia annullata: ciò che è già stato eliminato resta eliminato.',
     topeEjecucion:
-      'È stato raggiunto il limite di file per esecuzione: analizzi e pulisca di nuovo per continuare.',
+      'È stato raggiunto un limite di questa esecuzione (file o tempo): analizzi e pulisca di nuovo per continuare.',
     registroFallido:
       'Non è stato più possibile scrivere il registro della pulizia, quindi la pulizia si è interrotta: ciò che è stato eliminato è registrato fino a quel punto.',
     motivos: {
@@ -5647,7 +5653,7 @@ export const itExtra: TextosParciales = {
     instalar: 'Installa e riavvia',
     descargando: (porcentaje: number) => `Download in corso… ${porcentaje}%`,
     lista:
-      "L'aggiornamento è stato scaricato e verificato. Durante l'installazione, WolfCore Dev si chiude e si riapre.",
+      "L'aggiornamento è scaricato e verificato. All'installazione, WolfCore Dev si chiude, si installa senza procedura guidata (Windows può chiedere il permesso di amministratore) e si riapre da solo.",
     ajustes: {
       sinClave:
         "Gli aggiornamenti sono disattivati: questa versione non ha una chiave di pubblicazione configurata e non può quindi verificare l'autenticità di una nuova versione. Può consultare le versioni pubblicate su GitHub e installarle a mano.",

@@ -50,19 +50,26 @@ let bajaAvance: (() => void) | null = null;
 let bajaAnalisis: (() => void) | null = null;
 
 /**
- * Categorías del análisis ya terminadas (evento `limpieza:analisis`): salen en pantalla con su
- * tamaño apenas acaban, sin esperar a las demás, y la barra cuenta las terminadas.
+ * Categorías del análisis (evento `limpieza:analisis`): salen en pantalla con su tamaño apenas
+ * acaban, sin esperar a las demás, y la barra cuenta las terminadas. Una categoría larga (TEMP)
+ * llega también mientras se analiza (`enCurso`), con lo contado hasta ese momento.
  */
 const parciales = ref<ResumenCategoria[]>([]);
+const enCurso = reactive(new Set<string>());
 const hechas = ref(0);
 const totalCategorias = ref(0);
 const analizando = computed(() => ocupado('disco-analizar'));
+/** El usuario canceló el análisis: lo que se ve son solo las categorías que terminaron. */
+const analisisCancelado = ref(false);
 const porcentajeDelAnalisis = computed(() =>
   porcentajeAnalisis(hechas.value, totalCategorias.value),
 );
 function recibirAnalisis(a: AvanceAnalisisLimpieza): void {
   if (!analizando.value) return;
-  parciales.value = [...parciales.value, a.resumen];
+  const resto = parciales.value.filter((c) => c.categoria !== a.resumen.categoria);
+  parciales.value = [...resto, a.resumen];
+  if (a.enCurso === true) enCurso.add(a.resumen.categoria);
+  else enCurso.delete(a.resumen.categoria);
   hechas.value = a.hechas;
   totalCategorias.value = a.total;
 }
@@ -87,10 +94,13 @@ function reiniciar(): void {
 async function analizar(): Promise<void> {
   reiniciar();
   parciales.value = [];
+  enCurso.clear();
   hechas.value = 0;
   totalCategorias.value = 0;
+  analisisCancelado.value = false;
   const r = await ejecutar('disco-analizar', () => api().limpiezaDisco.analizar());
   parciales.value = [];
+  enCurso.clear();
   if (!r) return;
   resumen.value = r;
   // Lo que viene marcado es lo que dice el núcleo (solo lo claramente regenerable).
@@ -114,8 +124,10 @@ async function limpiar(): Promise<void> {
   }
 }
 
-const cancelar = (): Promise<unknown> =>
-  ejecutar('disco-cancelar', () => api().limpiezaDisco.cancelar());
+function cancelar(): Promise<unknown> {
+  if (analizando.value) analisisCancelado.value = true;
+  return ejecutar('disco-cancelar', () => api().limpiezaDisco.cancelar());
+}
 const abrirRegistros = (): Promise<unknown> =>
   ejecutar('disco-registros', () => api().limpiezaDisco.abrirRegistros());
 
@@ -215,18 +227,32 @@ const motivos = computed(() =>
             <NTag v-if="c.bloqueada" size="small" :type="BLOQUEO[c.bloqueada]" :bordered="false">
               {{ t.bloqueos[c.bloqueada] }}
             </NTag>
-            <span v-else class="peso">
+            <span v-else class="peso" :data-en-curso="enCurso.has(c.categoria) || undefined">
               {{ t.archivos(c.archivos) }} · {{ formatoBytes(c.bytes) }}
+              <template v-if="enCurso.has(c.categoria)"> · {{ t.analizando }}</template>
             </span>
           </li>
         </ul>
       </div>
 
       <template v-if="resumen">
-        <NEmpty v-if="categorias.length === 0" :description="t.vacio" class="vacio">
+        <NAlert
+          v-if="analisisCancelado"
+          type="warning"
+          :bordered="false"
+          class="nota"
+          data-testid="limpieza-analisis-cancelado"
+        >
+          {{ t.analisisCancelado }}
+        </NAlert>
+        <NEmpty
+          v-if="categorias.length === 0 && !analisisCancelado"
+          :description="t.vacio"
+          class="vacio"
+        >
           <template #icon><IlustracionVacia :icono="CheckmarkCircleOutline" pequena /></template>
         </NEmpty>
-        <ul v-else class="lista">
+        <ul v-else-if="categorias.length > 0" class="lista">
           <li v-for="c in categorias" :key="c.categoria" class="categoria">
             <div class="fila">
               <NCheckbox
@@ -241,6 +267,9 @@ const motivos = computed(() =>
             <p class="ayuda">{{ t.categorias[c.categoria].ayuda }}</p>
             <p class="ayuda">
               {{ c.borrado === 'definitivo' ? t.borradoDefinitivo : t.borradoPapelera }}
+            </p>
+            <p v-if="c.ilegibles > 0" class="ayuda" data-testid="limpieza-ilegibles">
+              {{ t.ilegibles(c.ilegibles) }}
             </p>
             <NTag v-if="c.bloqueada" size="small" :type="BLOQUEO[c.bloqueada]" :bordered="false">
               {{ t.bloqueos[c.bloqueada] }}

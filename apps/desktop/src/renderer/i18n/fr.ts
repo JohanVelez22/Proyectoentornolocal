@@ -9802,6 +9802,11 @@ export const fr: Textos = {
     analizar: 'Analyser',
     analizando: 'Analyse…',
     cancelarAnalisis: 'Annuler',
+    analisisCancelado: 'Analyse annulée : seules les catégories terminées sont affichées.',
+    ilegibles: (n: number) =>
+      n === 1
+        ? "1 élément n'a pas pu être lu (sans autorisation ou en cours d'utilisation) : il a été ignoré."
+        : `${n} éléments n'ont pas pu être lus (sans autorisation ou en cours d'utilisation) : ils ont été ignorés.`,
     vacio: 'Il n’y a rien à nettoyer.',
     categorias: {
       temp: {
@@ -9856,7 +9861,7 @@ export const fr: Textos = {
     archivos: (n: number) => (n === 1 ? '1 fichier' : `${n} fichiers`),
     carpetas: 'Par dossier',
     truncado:
-      'L’analyse s’est arrêtée à la limite de fichiers : il y en a plus que ce qui est affiché.',
+      "L'analyse s'est arrêtée à une limite (fichiers, dossiers parcourus ou durée) pour ne pas trop durer : il y a plus que ce qui est affiché.",
     marcadas: (n: number, t: number) => `${n} catégories cochées sur ${t}`,
     total: (b: string) => `Environ ${b} seraient libérés`,
     limpiando: 'Nettoyage en cours…',
@@ -9880,7 +9885,7 @@ export const fr: Textos = {
     saltados: (n: number) => `${n} fichiers ont été ignorés`,
     cancelado: 'Nettoyage annulé : ce qui a déjà été supprimé reste supprimé.',
     topeEjecucion:
-      'La limite de fichiers par exécution est atteinte : analysez et nettoyez de nouveau pour continuer.',
+      'Une limite de cette exécution a été atteinte (fichiers ou durée) : analysez et nettoyez à nouveau pour continuer.',
     registroFallido:
       'Le journal du nettoyage ne pouvait plus être écrit, le nettoyage s’est donc arrêté : ce qui a été supprimé est consigné jusqu’à ce point.',
     motivos: {
@@ -11947,7 +11952,7 @@ export const fr: Textos = {
     instalar: 'Installer et redémarrer',
     descargando: (porcentaje: number) => `Téléchargement… ${porcentaje} %`,
     lista:
-      "La mise à jour est téléchargée et vérifiée. À l'installation, WolfCore Dev se ferme puis se rouvre.",
+      "La mise à jour est téléchargée et vérifiée. À l'installation, WolfCore Dev se ferme, s'installe sans assistant (Windows peut demander l'autorisation d'administrateur) puis se rouvre tout seul.",
     ajustes: {
       sinClave:
         "Les mises à jour sont désactivées : cette version n'a pas de clé de publication configurée et ne peut donc pas vérifier l'authenticité d'une nouvelle version. Vous pouvez consulter les versions publiées sur GitHub et les installer à la main.",

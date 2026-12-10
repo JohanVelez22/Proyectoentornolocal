@@ -116,6 +116,7 @@ const botones = computed<Boton[]>(() => [
               <NButton
                 size="small"
                 quaternary
+                :type="b.clave === 'detener' ? 'error' : 'default'"
                 :aria-label="b.texto"
                 :disabled="ocupado"
                 @click="emit('accion', b.clave)"

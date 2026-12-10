@@ -156,6 +156,7 @@ onMounted(() => {
           </NButton>
           <NButton
             size="small"
+            type="error"
             secondary
             :disabled="!algunoEncendido || ocupado('iniciarTodo')"
             :loading="ocupado('detenerTodo')"
