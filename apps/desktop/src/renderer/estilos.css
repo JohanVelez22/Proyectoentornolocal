@@ -925,3 +925,16 @@ html.cambiando-tema *::after {
  * secundario, verde para guardar o instalar, rojo para detener o quitar y acento para abrir. El
  * verde nunca va relleno; un botón desactivado dice por qué (BotonConMotivo).
  */
+
+/*
+ * Menús emergentes (NDropdown, MenuDesplegable) como lista de acciones (ronda del 11 dic, P2,
+ * §2.6): ancho entre 220 y 320 px para que ninguna opción se corte ni el menú quede enorme, y los
+ * separadores finos del tema entre grupos de acciones.
+ */
+.n-dropdown-menu {
+  min-width: 220px;
+  max-width: 320px;
+}
+.n-dropdown-menu .n-dropdown-divider {
+  margin-block: var(--wc-esp-1);
+}

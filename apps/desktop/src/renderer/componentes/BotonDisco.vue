@@ -2,6 +2,7 @@
 import { NAlert, NButton, NCheckbox, NIcon, NPopover, NProgress, NSpin, NTooltip } from 'naive-ui';
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
+import { LayersOutline, PieChartOutline, PulseOutline, SparklesOutline } from '@vicons/ionicons5';
 import type { AvanceAnalisisLimpieza } from '@pel/core';
 import type { CategoriaLimpieza, ResultadoLimpiezaDisco, ResumenCategoria } from '../../shared/api';
 import { api } from '../api';
@@ -230,6 +231,33 @@ onBeforeUnmount(() => {
 
 const textoMotivo = (m: string): string =>
   m === 'recientes' ? tp.recientes : t.bloqueos[m as keyof typeof t.bloqueos];
+/** Accesos del pie del menú del disco, en el orden en que se usan. */
+const enlaces = [
+  {
+    clave: 'data-versiones',
+    icono: LayersOutline,
+    texto: td.versiones,
+    accion: () => (versiones.value = true),
+  },
+  {
+    clave: 'data-limpieza',
+    icono: SparklesOutline,
+    texto: tp.limpiezaCompleta,
+    accion: () => abrirHerramienta('limpiezaDisco'),
+  },
+  {
+    clave: 'data-uso',
+    icono: PieChartOutline,
+    texto: td.ocupaMas,
+    accion: () => abrirHerramienta('usoDisco'),
+  },
+  {
+    clave: 'data-salud',
+    icono: PulseOutline,
+    texto: td.salud,
+    accion: () => abrirHerramienta('saludDiscos'),
+  },
+];
 </script>
 
 <template>
@@ -435,30 +463,21 @@ const textoMotivo = (m: string): string =>
       </div>
 
       <hr class="division" />
-      <div class="enlaces">
-        <NButton size="small" ghost class="enlace" @click="versiones = true">{{
-          td.versiones
-        }}</NButton>
-        <NButton
-          size="small"
-          ghost
-          class="enlace"
-          data-limpieza
-          @click="abrirHerramienta('limpiezaDisco')"
-          >{{ tp.limpiezaCompleta }}</NButton
-        >
-        <NButton size="small" ghost class="enlace" data-uso @click="abrirHerramienta('usoDisco')">{{
-          td.ocupaMas
-        }}</NButton>
-        <NButton
-          size="small"
-          ghost
-          class="enlace"
-          data-salud
-          @click="abrirHerramienta('saludDiscos')"
-          >{{ td.salud }}</NButton
-        >
-      </div>
+      <!-- Lista de acciones (§2.6): icono a la izquierda, 32 px por fila, sin marcos por botón. -->
+      <ul class="enlaces" role="menu" :aria-label="textos.barra.discoEtiqueta">
+        <li v-for="e in enlaces" :key="e.clave" role="none">
+          <button
+            type="button"
+            role="menuitem"
+            class="enlace"
+            v-bind="{ [e.clave]: '' }"
+            @click="e.accion"
+          >
+            <NIcon :size="16" class="enlace-icono"><component :is="e.icono" /></NIcon>
+            <span>{{ e.texto }}</span>
+          </button>
+        </li>
+      </ul>
     </div>
   </NPopover>
   <DialogoLimpiarVersiones
@@ -575,12 +594,38 @@ const textoMotivo = (m: string): string =>
 .enlaces {
   display: flex;
   flex-direction: column;
-  align-items: stretch;
-  gap: 0;
-  margin-inline: calc(var(--wc-esp-2) * -1);
+  gap: var(--wc-nav-hueco);
+  margin: 0 calc(var(--wc-esp-1) * -1);
+  padding: 0;
+  list-style: none;
 }
-.enlaces .enlace {
-  justify-content: flex-start;
+.enlace {
+  display: flex;
+  align-items: center;
+  gap: var(--wc-esp-2);
+  width: 100%;
+  min-height: var(--wc-menu-item);
+  padding: 0 var(--wc-esp-2);
+  border: 0;
+  border-radius: var(--wc-radio-sm);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: var(--wc-texto-sm);
+  text-align: start;
+  cursor: pointer;
+}
+.enlace:hover,
+.enlace:focus-visible {
+  background: color-mix(in srgb, var(--acento) 10%, transparent);
+  outline: none;
+}
+.enlace:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--acento);
+}
+.enlace-icono {
+  flex: none;
+  color: var(--acento);
 }
 .confirmar {
   padding: var(--wc-esp-3);

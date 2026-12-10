@@ -150,6 +150,13 @@ export function popupsNaive(p: TokensPopup, r: TemaResuelto): GlobalThemeOverrid
       groupHeaderTextColor: p.textoSecundario,
       prefixColor: p.texto,
       suffixColor: p.texto,
+      // Menús como lista de acciones (ronda del 11 dic, P2, §2.6): filas de 32 px, icono de 16 px
+      // y 4 px de margen interior; el ancho lo acota estilos.css (220–320 px).
+      optionHeightMedium: '32px',
+      optionIconSizeMedium: '16px',
+      optionPrefixWidthMedium: '36px',
+      padding: '4px 0',
+      borderRadius: '10px',
     },
     InternalSelectMenu: { color: p.fondo, ...sel },
     DatePicker: {
