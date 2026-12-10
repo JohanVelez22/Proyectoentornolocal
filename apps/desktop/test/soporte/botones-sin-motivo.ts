@@ -104,7 +104,6 @@ export const BASE_SIN_MOTIVO: Record<string, number> = {
   'componentes/SeccionSandboxSitio.vue': 1,
   'componentes/SeccionSubdominiosSitio.vue': 1,
   'componentes/SeccionTareasSitio.vue': 1,
-  'componentes/TarjetaAgente.vue': 1,
   'componentes/TarjetaHallazgo.vue': 1,
   'componentes/TarjetaModelo.vue': 1,
   'componentes/TarjetaProveedorIa.vue': 1,

@@ -42,6 +42,7 @@ import EstadoPunto from './EstadoPunto.vue';
 import TextoAmpliable from './TextoAmpliable.vue';
 import { formatearTamano } from '../utilidades/bd';
 import { destinoVersion } from '../utilidades/foco';
+import { estadoServicio } from '../utilidades/estadosTarjeta';
 import { esNumeroVersion } from '../utilidades/version';
 import { useRouter } from 'vue-router';
 import { esServicioConVersiones } from '../stores/versiones';
@@ -141,6 +142,18 @@ const hayMasDetalle = computed(
 );
 const alternativo = computed(() =>
   deDatos.value && !encendido.value ? puertoAlternativo(props.servicio.mensaje) : null,
+);
+/**
+ * Un solo estado decide la acción de la tarjeta (utilidades/estadosTarjeta, P2): con el puerto
+ * ocupado se propone otro puerto y no se ofrece «Encender» (fallaría); con error, «Reintentar»;
+ * encendido, «Apagar» en rojo; apagado, «Encender» como acción principal.
+ */
+const vistaServicio = computed(() =>
+  estadoServicio({
+    estado: props.servicio.estado,
+    conflicto: alternativo.value !== null,
+    trabajando: trabajando.value,
+  }),
 );
 
 function cambiar(): void {
@@ -434,8 +447,8 @@ function cambiarRedLocal(valor: boolean): void {
         <span>{{ servicio.mensaje }}</span>
         <NButton
           size="tiny"
-          type="warning"
-          ghost
+          :type="vistaServicio.principal === 'usarPuerto' ? 'primary' : 'warning'"
+          :ghost="vistaServicio.principal !== 'usarPuerto'"
           :loading="ocupado('puerto')"
           :disabled="!ocupado('puerto') && tarjetaOcupada"
           class="conflicto-boton"
@@ -484,7 +497,11 @@ function cambiarRedLocal(valor: boolean): void {
         <span>{{ t.ftp.redLocal }}</span>
       </label>
       <TextoAmpliable testid="ftp-ayuda">
-        <small class="ayuda">{{ t.ftp.redLocalAyuda }} {{ t.ftp.compartir.ayuda }}</small>
+        <!-- El texto describe el estado REAL del interruptor (antes decía «Apagado…» con él encendido). -->
+        <small class="ayuda" data-testid="ftp-red-estado"
+          >{{ servicios.redLocalFtp ? textos.p2.ftp.redLocalSi : textos.p2.ftp.redLocalNo }}
+          {{ textos.p2.ftp.porProyecto }} {{ t.ftp.compartir.ayuda }}</small
+        >
       </TextoAmpliable>
       <NButton
         ghost
@@ -513,18 +530,26 @@ function cambiarRedLocal(valor: boolean): void {
         />
       </label>
       <NButton
-        v-else
+        v-else-if="vistaServicio.principal !== 'usarPuerto'"
         size="small"
-        ghost
-        :type="encendido || iniciando ? 'error' : 'default'"
+        :type="vistaServicio.principal === 'detener' ? 'error' : 'primary'"
+        :ghost="vistaServicio.principal === 'detener'"
         :disabled="iniciando"
         :loading="trabajando || iniciando"
+        data-accion-servicio
+        :data-estado="vistaServicio.estado"
         @click="cambiar"
       >
         <template #icon
           ><NIcon><Power /></NIcon
         ></template>
-        {{ encendido ? textos.acciones.apagar : textos.acciones.encender }}
+        {{
+          vistaServicio.principal === 'detener'
+            ? textos.acciones.apagar
+            : vistaServicio.principal === 'reintentar'
+              ? textos.acciones.reintentar
+              : textos.acciones.encender
+        }}
       </NButton>
     </footer>
 
@@ -812,8 +837,20 @@ function cambiarRedLocal(valor: boolean): void {
   flex-direction: column;
   gap: var(--wc-esp-1);
 }
+/*
+ * «Compartir carpeta o archivo…» ocupa el ancho de la tarjeta, como el resto de bloques, y su texto
+ * salta de línea en vez de cortarse con «…» (alemán, ruso).
+ */
 .ftp-compartir {
-  align-self: flex-start;
+  align-self: stretch;
+  height: auto;
+  min-height: 28px;
+  margin-top: var(--wc-ritmo-par);
+  padding-block: var(--wc-esp-1);
+}
+.ftp-compartir :deep(.n-button__content) {
+  white-space: normal;
+  text-align: center;
 }
 .ayuda {
   margin: 0;

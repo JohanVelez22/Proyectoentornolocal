@@ -35,8 +35,9 @@ describe('Botón Detener en rojo en Servicios, Procesos y Contenedores', () => {
 
   it('Tarjeta de servicio: rojo encendido o arrancando; apagado, su color de encender', () => {
     const b = aperturaAntes(leer('componentes/TarjetaServicio.vue'), '@click="cambiar"');
-    expect(b).toContain('ghost');
-    expect(b).toContain(`:type="encendido || iniciando ? 'error' : 'default'"`);
+    // P2: la tabla de estados decide; «detener» (encendido o arrancando) es rojo sin relleno.
+    expect(b).toContain(`:type="vistaServicio.principal === 'detener' ? 'error' : 'primary'"`);
+    expect(b).toContain(`:ghost="vistaServicio.principal === 'detener'"`);
   });
 
   it('Contenedores: solo el botón Detener de la fila es rojo', () => {

@@ -68,6 +68,7 @@ import { useAccion } from '../composables/useAccion';
 import { useFoco } from '../composables/useFoco';
 import { localeIntl, textos } from '../i18n';
 import { claveMotivo } from '../utilidades/vectorBases';
+import { estadoGestor, type AccionGestor } from '../utilidades/estadosTarjeta';
 import { LIMITE_LINEAS, useBd } from '../stores/bd';
 import { useServicios } from '../stores/servicios';
 import {
@@ -177,6 +178,8 @@ onMounted(() => {
   void Promise.all(MOTORES.map((m) => servicios.cargarInstalados(m).catch(() => undefined))).then(
     () => (instaladosListos.value = true),
   );
+  void servicios.cargarInstalados('php').catch(() => undefined);
+  void servicios.cargarInstalados('adminer').catch(() => undefined);
   void api()
     .adminer.disponibilidad()
     .then((d) => (adminer.value = d))
@@ -335,6 +338,57 @@ const textoCorriendo = computed(() => {
 
 // ---- Acciones de fila ----
 const adminerListo = computed(() => adminer.value?.disponible === true);
+
+/**
+ * Con qué se abren las bases y qué falta (utilidades/estadosTarjeta, P2): en vez de un «Abrir» gris
+ * en cada fila, una sola franja dice qué pasa y ofrece lo que lo desbloquea (Instalar PHP, Instalar
+ * Adminer, Encender PHP o el motor). Con todo listo, cada fila lleva su «Abrir».
+ */
+const vistaGestor = computed(() =>
+  estadoGestor({
+    motorCompatible: !!motorSql.value,
+    phpInstalado: (servicios.instalados['php']?.length ?? 1) > 0,
+    gestorInstalado: (servicios.instalados['adminer']?.length ?? 1) > 0,
+    phpEncendido: adminerListo.value,
+    motorEncendido: encendido.value,
+  }),
+);
+const tg = textos.p2.gestor;
+const textoGestor = computed(() => {
+  const e = vistaGestor.value.estado;
+  if (e === 'sinGestor') return tg.sinGestor;
+  if (e === 'faltaPhp' || e === 'noInstalado' || e === 'phpApagado') return tg.motivos[e];
+  return tg.compatibles;
+});
+const etiquetaGestor = (a: AccionGestor): string =>
+  a === 'instalarPhp'
+    ? tg.instalarPhp
+    : a === 'instalarGestor'
+      ? tg.instalarAdminer
+      : a === 'encenderPhp'
+        ? tg.encenderPhp
+        : a === 'encenderMotor'
+          ? tg.encenderMotor(servicio.value?.nombre ?? '')
+          : textos.acciones.abrir;
+async function desbloquearGestor(a: AccionGestor): Promise<void> {
+  if (a === 'instalarPhp') {
+    await router.push({ name: 'servicios.versiones', params: { servicio: 'php' } });
+  } else if (a === 'instalarGestor') {
+    await router.push({ name: 'servicios', query: { foco: 'herramienta:adminer' } });
+  } else if (a === 'encenderMotor') {
+    encender();
+  } else if (a === 'encenderPhp') {
+    // El PHP más nuevo instalado: el mismo que usaría Adminer.
+    const php = servicios.lista
+      .filter((x) => x.id.startsWith('php-') && x.estado !== 'encendido')
+      .sort((x, y) => y.id.localeCompare(x.id, undefined, { numeric: true }))[0];
+    if (!php) return;
+    await ejecutar('encender-php', () => api().servicios.iniciar(php.id));
+    adminer.value = await api()
+      .adminer.disponibilidad()
+      .catch(() => adminer.value);
+  }
+}
 
 function abrirAdminer(base: string): void {
   const m = motorSql.value;
@@ -671,6 +725,21 @@ const textoSinMotor = computed(() =>
           </NTooltip>
         </header>
 
+        <!-- Con qué gestor se abren las bases y, si falta algo, la acción que lo desbloquea. -->
+        <div class="franja-gestor" data-testid="franja-gestor" :data-estado="vistaGestor.estado">
+          <p>{{ textoGestor }}</p>
+          <NButton
+            v-if="vistaGestor.principal && vistaGestor.principal !== 'abrir'"
+            size="small"
+            type="primary"
+            :loading="ocupado('encender-php') || ocupado('encender')"
+            data-testid="desbloquear-gestor"
+            @click="desbloquearGestor(vistaGestor.principal)"
+          >
+            {{ etiquetaGestor(vistaGestor.principal) }}
+          </NButton>
+        </div>
+
         <div v-if="errorBases" class="error-lista" role="alert">
           <NIcon :size="16"><Warning /></NIcon>
           <div>
@@ -714,27 +783,20 @@ const textoSinMotor = computed(() =>
               <td class="acc">
                 <div class="acciones">
                   <!-- Dos acciones con texto a la vista y el resto en «…», con su icono y su nombre. -->
-                  <NTooltip v-if="motorSql" :disabled="adminerListo">
-                    <template #trigger>
-                      <span>
-                        <NButton
-                          type="primary"
-                          size="small"
-                          ghost
-                          :aria-label="t.acciones.de(t.acciones.adminer, b.nombre)"
-                          :disabled="!adminerListo"
-                          :loading="ocupado('adminer')"
-                          @click="abrirAdminer(b.nombre)"
-                        >
-                          <template #icon
-                            ><NIcon><OpenOutline /></NIcon
-                          ></template>
-                          {{ textos.acciones.abrir }}
-                        </NButton>
-                      </span>
-                    </template>
-                    {{ t.adminerNoDisponible }}
-                  </NTooltip>
+                  <NButton
+                    v-if="vistaGestor.estado === 'listo'"
+                    type="primary"
+                    size="small"
+                    ghost
+                    :aria-label="t.acciones.de(t.acciones.adminer, b.nombre)"
+                    :loading="ocupado('adminer')"
+                    @click="abrirAdminer(b.nombre)"
+                  >
+                    <template #icon
+                      ><NIcon><OpenOutline /></NIcon
+                    ></template>
+                    {{ textos.acciones.abrir }}
+                  </NButton>
                   <NTooltip v-if="motorSql" :disabled="!ocupadaBd">
                     <template #trigger>
                       <span>
@@ -1103,6 +1165,21 @@ const textoSinMotor = computed(() =>
   margin: 8px 0;
   font-size: 13px;
   opacity: 0.75;
+}
+/* Franja del gestor: texto a la izquierda y la acción que desbloquea a la derecha (P2). */
+.franja-gestor {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--wc-ritmo-par) var(--wc-ritmo-grupo);
+  margin-bottom: var(--wc-ritmo-grupo);
+  color: var(--wc-texto-secundario);
+  font-size: var(--wc-texto-sm);
+}
+.franja-gestor p {
+  flex: 1 1 280px;
+  margin: 0;
 }
 .error-lista {
   display: flex;
