@@ -5,7 +5,7 @@ import { contraste } from '../tema';
 import { fondosDeTexto, type TemaResuelto } from '../temas';
 import { asegurar, contrasteMinimo as contrasteMinimoCon, fundir } from './colores';
 import { LOGOS as LOGOS_SIMPLE_ICONS, type DatosLogo } from './logosDatos';
-import { LOGOS_EXTRA, type ClaveLogoExtra } from './logosExtra';
+import { LOGOS_EXTRA, type ClaveLogoExtra, type DatosLogoExtra } from './logosExtra';
 
 /** Logos de marca: los copiados de Simple Icons más los de `logosExtra.ts` (con su origen y licencia). */
 const LOGOS: Record<ClaveLogo, DatosLogo> = { ...LOGOS_SIMPLE_ICONS, ...LOGOS_EXTRA };
@@ -204,6 +204,8 @@ export type LogoResuelto =
       oscuro: string | null;
       /** viewBox del SVG (recorte para logos con texto, ver `CAJAS`). */
       caja: string;
+      /** Dibujo en tinta (ver `logosExtra.ts`): círculo blanco y trazo negro en todos los temas. */
+      insignia: boolean;
     }
   | { tipo: 'generico'; clave: ClaveGenerica; icono: Component };
 
@@ -227,6 +229,7 @@ export function logoDeClave(clave: ClaveLogo): LogoResuelto {
     claro: colorLogo(datos.hex, 'claro'),
     oscuro: colorLogo(datos.hex, 'oscuro'),
     caja: CAJAS[clave] ?? CAJA_COMPLETA,
+    insignia: (datos as DatosLogoExtra).insignia === true,
   };
 }
 

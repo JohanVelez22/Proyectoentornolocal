@@ -18,6 +18,8 @@ const tema = inject(TEMA_LOGO, null);
 const estilo = computed(() => {
   const l = logo.value;
   // Los genéricos van en el color del texto secundario, como los demás iconos de la app.
+  // Una insignia (dibujo en tinta) lleva sus propios colores: el tema no la tiñe.
+  if (l?.tipo === 'marca' && l.insignia) return {};
   if (l?.tipo !== 'marca') {
     return {
       '--logo-claro': 'var(--wc-texto-secundario)',
@@ -41,6 +43,7 @@ const estilo = computed(() => {
     v-if="logo?.tipo === 'marca'"
     class="logo-tecnologia"
     :data-logo="logo.clave"
+    :class="{ insignia: logo.insignia }"
     :width="tamano"
     :height="tamano"
     :viewBox="logo.caja"
@@ -48,7 +51,18 @@ const estilo = computed(() => {
     focusable="false"
     :style="estilo"
   >
-    <path :d="logo.datos.d" fill="currentColor" />
+    <template v-if="logo.insignia">
+      <circle
+        cx="12"
+        cy="12"
+        r="11.75"
+        fill="#fff"
+        stroke="var(--wc-borde, rgba(0, 0, 0, 0.15))"
+        stroke-width="0.5"
+      />
+      <path :d="logo.datos.d" fill="#000" fill-rule="evenodd" />
+    </template>
+    <path v-else :d="logo.datos.d" fill="currentColor" />
   </svg>
   <NIcon
     v-else
@@ -68,6 +82,10 @@ const estilo = computed(() => {
   display: inline-block;
   vertical-align: middle;
   color: var(--logo-claro, var(--wc-texto-principal));
+}
+/* La insignia se recorta en círculo: el dibujo llega a los bordes de su caja. */
+.logo-tecnologia.insignia {
+  clip-path: circle(50%);
 }
 /* Todo el selector dentro de :global(): con «:global(x) .y» Vue descarta el «.y». */
 :global(:root[data-tema='oscuro'] .logo-tecnologia) {

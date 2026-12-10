@@ -23,9 +23,9 @@ describe('Logos de IA › Agentes', () => {
     }
   });
 
-  it('Codex usa el símbolo de OpenAI y Hermes Agent su ala', () => {
+  it('Codex usa el símbolo de OpenAI y Hermes Agent su retrato como insignia', () => {
     expect(logoDe('codex')).toMatchObject({ tipo: 'marca', clave: 'openai' });
-    expect(logoDe('hermes')).toMatchObject({ tipo: 'marca', clave: 'hermes' });
+    expect(logoDe('hermes')).toMatchObject({ tipo: 'marca', clave: 'hermes', insignia: true });
   });
 
   it.each(Object.keys(LOGOS_EXTRA))('«%s»: trazo válido y dentro de la caja de 24×24', (clave) => {

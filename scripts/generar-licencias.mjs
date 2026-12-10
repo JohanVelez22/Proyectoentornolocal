@@ -105,7 +105,7 @@ export function generar() {
     { n: 'Chromium', v: '', l: 'BSD-3-Clause', u: 'https://www.chromium.org' },
     { n: 'Node.js', v: '', l: 'MIT', u: 'https://nodejs.org' },
     { n: 'Simple Icons', v: versionSimpleIcons, l: 'CC0-1.0', u: 'https://simpleicons.org' },
-    // Logos de logosExtra.ts: el símbolo de OpenAI (Simple Icons 15.22.0, CC0) y el ala de Hermes Agent.
+    // Logos de logosExtra.ts: el símbolo de OpenAI (Simple Icons 15.22.0, CC0) y el retrato de Hermes Agent.
     {
       n: 'Simple Icons (símbolo de OpenAI)',
       v: '15.22.0',
@@ -113,7 +113,7 @@ export function generar() {
       u: 'https://simpleicons.org',
     },
     {
-      n: 'Hermes Agent (ala del logo, Nous Research)',
+      n: 'Hermes Agent (retrato del logo, Nous Research)',
       v: '',
       l: 'MIT',
       u: 'https://github.com/NousResearch/hermes-agent',
