@@ -4875,6 +4875,9 @@ export const plExtra: TextosParciales = {
     analizar: 'Analizuj',
     analizando: 'Analizowanie…',
     cancelarAnalisis: 'Anuluj',
+    analisisCancelado: 'Analiza anulowana: widoczne są tylko ukończone kategorie.',
+    ilegibles: (n: number) =>
+      `Pominięto elementy, których nie udało się odczytać (brak uprawnień lub w użyciu): ${n}.`,
     vacio: 'Nie ma nic do wyczyszczenia.',
     categorias: {
       temp: {
@@ -4927,7 +4930,8 @@ export const plExtra: TextosParciales = {
     borradoPapelera: 'Przenoszone do kosza systemowego',
     archivos: (n: number) => plural(n, 'plik', 'pliki', 'plików'),
     carpetas: 'Według folderów',
-    truncado: 'Analiza zatrzymała się na limicie plików: jest ich więcej, niż pokazano.',
+    truncado:
+      'Analiza zatrzymała się na limicie (plików, przejrzanych folderów lub czasu), aby nie trwała zbyt długo: jest więcej, niż pokazano.',
     marcadas: (n: number, t: number) => `Wybrano kategorii: ${n} z ${t}`,
     total: (b: string) => `Zwolnione zostałoby około ${b}`,
     limpiando: 'Czyszczenie…',
@@ -4950,7 +4954,7 @@ export const plExtra: TextosParciales = {
     saltados: (n: number) => `Pominięto plików: ${n}`,
     cancelado: 'Czyszczenie anulowane: to, co już usunięto, pozostaje usunięte.',
     topeEjecucion:
-      'Osiągnięto limit plików na jedno uruchomienie: aby kontynuować, należy ponownie przeanalizować i wyczyścić.',
+      'Osiągnięto limit tego przebiegu (plików lub czasu): proszę ponownie przeanalizować i wyczyścić, aby kontynuować.',
     registroFallido:
       'Nie udało się już zapisywać dziennika czyszczenia, więc czyszczenie zatrzymano: to, co usunięto, jest zapisane w dzienniku do tego momentu.',
     motivos: {

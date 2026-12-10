@@ -17,6 +17,7 @@ const cat = (
   borrado: 'definitivo',
   carpetas: [],
   truncado: false,
+  ilegibles: 0,
   ...c,
 });
 

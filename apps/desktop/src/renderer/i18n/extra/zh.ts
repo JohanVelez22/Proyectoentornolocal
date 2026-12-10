@@ -4378,6 +4378,8 @@ export const zhExtra: TextosParciales = {
     analizar: '分析',
     analizando: '正在分析…',
     cancelarAnalisis: '取消',
+    analisisCancelado: '分析已取消：仅显示已完成的类别。',
+    ilegibles: (n: number) => `有 ${n} 个项目无法读取（无权限或正在使用），已跳过。`,
     vacio: '没有可清理的内容。',
     categorias: {
       temp: {
@@ -4425,7 +4427,8 @@ export const zhExtra: TextosParciales = {
     borradoPapelera: '移入系统回收站',
     archivos: (n) => `${n} 个文件`,
     carpetas: '按文件夹',
-    truncado: '分析在达到文件数量上限时停止：实际内容比显示的更多。',
+    truncado:
+      '为避免耗时过长，分析在某个上限（文件数、已扫描文件夹数或时间）处停止：实际内容比显示的更多。',
     marcadas: (n, t) => `已选择 ${n} / ${t} 个类别`,
     total: (b) => `预计可释放约 ${b}`,
     limpiando: '正在清理…',
@@ -4445,7 +4448,7 @@ export const zhExtra: TextosParciales = {
     enPapelera: (b) => `其中 ${b} 在回收站中（清空回收站后，空间才会归还）。`,
     saltados: (n) => `已跳过 ${n} 个文件`,
     cancelado: '清理已取消：已经删除的内容不会恢复。',
-    topeEjecucion: '已达到单次运行的文件数量上限：请重新分析并再次清理以继续。',
+    topeEjecucion: '已达到本次运行的上限（文件数或时间）：请重新分析并清理以继续。',
     registroFallido: '清理日志无法继续写入，因此清理已停止：截至此刻删除的内容均已记录在日志中。',
     motivos: {
       'en-uso': '正在使用',

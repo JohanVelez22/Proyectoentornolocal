@@ -9575,6 +9575,11 @@ export const pt: Textos = {
     analizar: 'Analisar',
     analizando: 'Analisando…',
     cancelarAnalisis: 'Cancelar',
+    analisisCancelado: 'Análise cancelada: só aparecem as categorias que terminaram.',
+    ilegibles: (n: number) =>
+      n === 1
+        ? '1 item não pôde ser lido (sem permissão ou em uso) e foi ignorado.'
+        : `${n} itens não puderam ser lidos (sem permissão ou em uso) e foram ignorados.`,
     vacio: 'Não há nada para limpar.',
     categorias: {
       temp: {
@@ -9624,7 +9629,8 @@ export const pt: Textos = {
     borradoPapelera: 'Vão para a lixeira do sistema',
     archivos: (n: number) => (n === 1 ? '1 arquivo' : `${n} arquivos`),
     carpetas: 'Por pasta',
-    truncado: 'A análise parou no limite de arquivos: há mais do que o mostrado.',
+    truncado:
+      'A análise parou em um limite (arquivos, pastas percorridas ou tempo) para não demorar demais: há mais do que o mostrado.',
     marcadas: (n: number, t: number) => `${n} de ${t} categorias marcadas`,
     total: (b: string) => `Seriam liberados cerca de ${b}`,
     limpiando: 'A limpar…',
@@ -9646,7 +9652,7 @@ export const pt: Textos = {
     saltados: (n: number) => `${n} arquivos foram ignorados`,
     cancelado: 'Limpeza cancelada: o que já foi apagado continua apagado.',
     topeEjecucion:
-      'Chegou-se ao limite de arquivos por execução: analise e limpe de novo para continuar.',
+      'Foi atingido um limite desta execução (arquivos ou tempo): analise e limpe de novo para continuar.',
     registroFallido:
       'Não foi possível continuar escrevendo o registro da limpeza, então ela parou: o que foi apagado está anotado até esse ponto.',
     motivos: {

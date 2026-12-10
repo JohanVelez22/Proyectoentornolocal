@@ -1531,10 +1531,26 @@ export class PlataformaWindows implements PlataformaCompleta {
     return p;
   }
 
-  /** Navegadores abiertos según la lista de procesos del usuario; si no se lee, falla. */
+  /**
+   * Navegadores abiertos según los nombres de TODOS los procesos (`tasklist` de System32); si no se
+   * lee, falla. Antes se usaba la tabla de procesos del usuario (PowerShell con dueño, memoria y
+   * ventanas de cada proceso), que tarda 3-5 s; aquí solo hacen falta los nombres. Mirar todas las
+   * sesiones es más prudente: un navegador de otra sesión también cuenta como abierto.
+   */
   async navegadoresAbiertos(): Promise<NavegadorLimpieza[]> {
-    const procesos = await this.procesosUsuario().listar();
-    return navegadoresDeProcesos(procesos.map((p) => p.nombre));
+    const r = await this.ejecutar(
+      rutaSistema32(this.entorno, 'tasklist.exe'),
+      ['/FO', 'CSV', '/NH'],
+      {
+        timeoutMs: 15_000,
+      },
+    );
+    const nombres = [...interpretarTasklistTodos(r.stdout).values()];
+    // Sin código 0 o sin ningún proceso leído no se sabe: se falla (y la caché se trata como abierta).
+    if (r.codigo !== 0 || nombres.length === 0) {
+      throw new ErrorWolf('memoria.no_disponible', 'No se pudieron leer los procesos.');
+    }
+    return navegadoresDeProcesos(nombres);
   }
 
   /** WSL: lista de distribuciones (solo lectura, `wsl.exe` de System32). */

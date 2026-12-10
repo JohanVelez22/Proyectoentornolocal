@@ -4919,6 +4919,11 @@ export const nlExtra: TextosParciales = {
     analizar: 'Analyseren',
     analizando: 'Analyseren…',
     cancelarAnalisis: 'Annuleren',
+    analisisCancelado: 'Analyse geannuleerd: alleen de voltooide categorieën worden getoond.',
+    ilegibles: (n: number) =>
+      n === 1
+        ? '1 item kon niet worden gelezen (geen toestemming of in gebruik) en is overgeslagen.'
+        : `${n} items konden niet worden gelezen (geen toestemming of in gebruik) en zijn overgeslagen.`,
     vacio: 'Er valt niets op te ruimen.',
     categorias: {
       temp: {
@@ -4971,7 +4976,8 @@ export const nlExtra: TextosParciales = {
     borradoPapelera: 'Naar de prullenbak van het systeem verplaatst',
     archivos: (n) => (n === 1 ? '1 bestand' : `${n} bestanden`),
     carpetas: 'Per map',
-    truncado: 'De analyse stopte bij de bestandslimiet: er is meer dan getoond.',
+    truncado:
+      'De analyse is bij een limiet gestopt (bestanden, doorzochte mappen of tijd) om niet te lang te duren: er is meer dan getoond.',
     marcadas: (n, t) => `${n} van ${t} categorieën geselecteerd`,
     total: (b) => `Ongeveer ${b} zou worden vrijgemaakt`,
     limpiando: 'Bezig met opschonen…',
@@ -4995,7 +5001,7 @@ export const nlExtra: TextosParciales = {
     saltados: (n) => `${n} bestanden zijn overgeslagen`,
     cancelado: 'Opruimen geannuleerd: wat al is verwijderd, blijft verwijderd.',
     topeEjecucion:
-      'De bestandslimiet per uitvoering is bereikt: analyseer en ruim opnieuw op om door te gaan.',
+      'Er is een limiet van deze uitvoering bereikt (bestanden of tijd): analyseer en ruim opnieuw op om verder te gaan.',
     registroFallido:
       'Het opruimlogboek kon niet meer worden geschreven, dus het opruimen is gestopt: wat is verwijderd, staat tot dat punt in het logboek.',
     motivos: {

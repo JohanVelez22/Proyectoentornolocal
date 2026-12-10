@@ -9560,6 +9560,12 @@ export const es = {
     analizar: 'Analizar',
     analizando: 'Analizando…',
     cancelarAnalisis: 'Cancelar',
+    analisisCancelado:
+      'Análisis cancelado: solo se muestran las categorías que llegaron a terminar.',
+    ilegibles: (n: number) =>
+      n === 1
+        ? '1 elemento no se pudo leer (sin permiso o en uso): se saltó.'
+        : `${n} elementos no se pudieron leer (sin permiso o en uso): se saltaron.`,
     vacio: 'No hay nada que limpiar.',
     categorias: {
       temp: {
@@ -9612,7 +9618,8 @@ export const es = {
     borradoPapelera: 'Van a la papelera del sistema',
     archivos: (n: number) => (n === 1 ? '1 archivo' : `${n} archivos`),
     carpetas: 'Por carpeta',
-    truncado: 'El análisis se cortó en el tope de archivos: hay más de lo que se muestra.',
+    truncado:
+      'El análisis se cortó en un tope (de archivos, de carpetas recorridas o de tiempo) para no tardar demasiado: hay más de lo que se muestra.',
     marcadas: (n: number, t: number) => `${n} de ${t} categorías marcadas`,
     total: (b: string) => `Se liberarían unos ${b}`,
     limpiando: 'Limpiando…',
@@ -9635,7 +9642,7 @@ export const es = {
     saltados: (n: number) => `Se saltaron ${n} archivos`,
     cancelado: 'Limpieza cancelada: lo ya borrado se queda borrado.',
     topeEjecucion:
-      'Se llegó al tope de archivos de una ejecución: analice y limpie de nuevo para seguir.',
+      'Se llegó a un tope de esta ejecución (de archivos o de tiempo): analice y limpie de nuevo para seguir.',
     registroFallido:
       'No se pudo seguir escribiendo el registro de la limpieza, así que se paró: lo ya borrado está anotado hasta ese punto.',
     motivos: {

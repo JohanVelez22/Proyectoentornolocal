@@ -6,6 +6,7 @@ import { PlataformaFalsa } from '../src/plataforma/falsa';
 import type { NavegadorLimpieza, RutasCategoriaLimpieza } from '../src/plataforma/tipos';
 import {
   CONCURRENCIA_ANALISIS,
+  VIGENCIA_NAVEGADORES_MS,
   LimpiezaDisco,
   type AvanceAnalisisLimpieza,
   type ResumenCategoria,
@@ -151,7 +152,7 @@ describe('análisis rápido de Limpiar disco', () => {
   it('analiza varias categorías a la vez, con tope', async () => {
     let dentro = 0;
     let maximo = 0;
-    const { l } = await montar({
+    const { crear } = await montar({
       navegadoresAbiertos: async () => {
         dentro++;
         maximo = Math.max(maximo, dentro);
@@ -160,6 +161,13 @@ describe('análisis rápido de Limpiar disco', () => {
         return [];
       },
       concurrencia: { categorias: 2 },
+    });
+    // Un reloj que salta más que la vigencia de la consulta de navegadores: cada categoría
+    // vuelve a consultar y sirve de sonda de cuántas corren a la vez.
+    let t = 0;
+    const l = crear({
+      reloj: () => (t += VIGENCIA_NAVEGADORES_MS + 1),
+      limites: { msAnalisisPorCategoria: Number.MAX_SAFE_INTEGER },
     });
     await l.analizar(['cache-chrome', 'cache-edge', 'cache-brave', 'cache-firefox']);
     expect(maximo).toBe(2);

@@ -4822,6 +4822,9 @@ export const jaExtra: TextosParciales = {
     analizar: '分析',
     analizando: '分析中…',
     cancelarAnalisis: 'キャンセル',
+    analisisCancelado: '分析をキャンセルしました。完了したカテゴリのみ表示しています。',
+    ilegibles: (n: number) =>
+      `${n} 件の項目を読み取れなかったため（権限がない、または使用中）、スキップしました。`,
     vacio: 'クリーンアップするものはありません。',
     categorias: {
       temp: {
@@ -4875,7 +4878,8 @@ export const jaExtra: TextosParciales = {
     borradoPapelera: 'システムのごみ箱に移動します',
     archivos: (n) => `${n} 個のファイル`,
     carpetas: 'フォルダー別',
-    truncado: '分析はファイル数の上限で停止しました。表示されている以上にあります。',
+    truncado:
+      '時間がかかりすぎないよう、分析は上限（ファイル数、走査したフォルダー数、または時間）で停止しました。表示されている以上の項目があります。',
     marcadas: (n, t) => `${t} 件中 ${n} 件のカテゴリを選択`,
     total: (b) => `約 ${b} を解放できます`,
     limpiando: 'クリーンアップ中…',
@@ -4897,7 +4901,7 @@ export const jaExtra: TextosParciales = {
     saltados: (n) => `${n} 個のファイルをスキップしました`,
     cancelado: 'クリーンアップをキャンセルしました。すでに削除されたものは元に戻りません。',
     topeEjecucion:
-      '1 回の実行あたりのファイル数の上限に達しました。続けるには、もう一度分析してクリーンアップしてください。',
+      '今回の実行の上限（ファイル数または時間）に達しました。続けるには、もう一度分析してクリーンアップしてください。',
     registroFallido:
       'クリーンアップのログに書き込めなくなったため、クリーンアップを停止しました。削除されたものは、その時点までログに記録されています。',
     motivos: {
