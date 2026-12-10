@@ -11,4 +11,7 @@ export const qa022Tr: TextosQa022 = {
     cargando: 'Yüklü program ve modeller denetleniyor…',
     falloEstado: 'Neyin yüklü olduğu denetlenemedi.',
   },
+  listaComas: {
+    escaparSinComillas: 'Yalnızca sonuçta tırnak varsa uygulanır. Tırnak listesinden seçin.',
+  },
 };

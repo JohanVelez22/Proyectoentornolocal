@@ -10,4 +10,8 @@ export const qa022En: TextosQa022 = {
     cargando: 'Checking the installed program and models…',
     falloEstado: 'Could not check what is installed.',
   },
+  listaComas: {
+    escaparSinComillas:
+      'Only applies when the result has quotes. Choose them in the quotes drop-down.',
+  },
 };

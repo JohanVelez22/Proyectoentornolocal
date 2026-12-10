@@ -3971,7 +3971,7 @@ export const plExtra: TextosParciales = {
       explicacion:
         'Wklej kolumnę z Excela (jeden element w wierszu), a otrzymasz wartości rozdzielone przecinkami, gotowe do zapytania SQL (WHERE id IN (…)) lub komórki. Jeśli wkleisz tekst rozdzielony przecinkami, średnikami lub tabulatorami, zamieni go na listę, jeden element w wierszu. Kierunek wykrywa się sam, a wszystko jest konwertowane tutaj, bez połączenia.',
       ejemplo:
-        'Przykład: kolumna z 101, 102 i 103 zmienia się w „101, 102, 103”; z opcją „Otocz IN ( … )” w „IN (101, 102, 103)”, gotowe do wklejenia w WHERE.',
+        'Przykład: kolumna z 101, 102 i 103 zmienia się w „101,102,103”; z opcją „Otocz IN ( … )” w „IN (101,102,103)”, gotowe do wklejenia w WHERE.',
       probarEjemplo: 'Wypróbuj przykład',
       entrada: 'Tekst wejściowy',
       marcador: 'Wklej tutaj kolumnę z Excela lub tekst rozdzielony przecinkami',

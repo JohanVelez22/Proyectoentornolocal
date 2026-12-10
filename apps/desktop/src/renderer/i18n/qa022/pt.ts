@@ -11,4 +11,7 @@ export const qa022Pt: TextosQa022 = {
     cargando: 'Verificando o programa e os modelos instalados…',
     falloEstado: 'Não foi possível verificar o que está instalado.',
   },
+  listaComas: {
+    escaparSinComillas: 'Só se aplica quando o resultado leva aspas. Escolha-as na lista de aspas.',
+  },
 };

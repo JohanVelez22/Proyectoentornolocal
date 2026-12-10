@@ -11,4 +11,8 @@ export const qa022De: TextosQa022 = {
     cargando: 'Installiertes Programm und Modelle werden geprüft…',
     falloEstado: 'Es konnte nicht geprüft werden, was installiert ist.',
   },
+  listaComas: {
+    escaparSinComillas:
+      'Gilt nur, wenn das Ergebnis Anführungszeichen hat. Wählen Sie sie in der Liste der Anführungszeichen.',
+  },
 };

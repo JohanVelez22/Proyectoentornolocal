@@ -7806,7 +7806,7 @@ export const en: Textos = {
       explicacion:
         'Paste an Excel column (one per line) and you get the values separated by commas, ready for an SQL query (WHERE id IN (…)) or a cell. If you paste text separated by commas, semicolons or tabs, it turns it into a list, one per line. The direction is detected automatically and everything is converted right here, offline.',
       ejemplo:
-        'Example: a column with 101, 102 and 103 becomes “101, 102, 103”; with “Wrap in IN ( … )”, it becomes “IN (101, 102, 103)”, ready to paste into a WHERE.',
+        'Example: a column with 101, 102 and 103 becomes “101,102,103”; with “Wrap in IN ( … )”, it becomes “IN (101,102,103)”, ready to paste into a WHERE.',
       probarEjemplo: 'Try an example',
       entrada: 'Input text',
       marcador: 'Paste an Excel column or comma-separated text here',

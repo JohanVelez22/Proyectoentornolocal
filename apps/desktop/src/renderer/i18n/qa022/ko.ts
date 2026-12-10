@@ -10,4 +10,7 @@ export const qa022Ko: TextosQa022 = {
     cargando: '설치된 프로그램과 모델을 확인하는 중…',
     falloEstado: '설치된 항목을 확인하지 못했습니다.',
   },
+  listaComas: {
+    escaparSinComillas: '결과에 따옴표가 있을 때만 적용됩니다. 따옴표 목록에서 고르세요.',
+  },
 };

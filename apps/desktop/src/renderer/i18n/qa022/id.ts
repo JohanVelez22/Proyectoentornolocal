@@ -10,4 +10,8 @@ export const qa022Id: TextosQa022 = {
     cargando: 'Memeriksa program dan model yang terpasang…',
     falloEstado: 'Tidak dapat memeriksa apa yang terpasang.',
   },
+  listaComas: {
+    escaparSinComillas:
+      'Hanya berlaku jika hasilnya memakai tanda kutip. Pilih di daftar tanda kutip.',
+  },
 };

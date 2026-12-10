@@ -13,6 +13,10 @@ export const qa022Es = {
     cargando: 'Comprobando el programa y los modelos instalados…',
     falloEstado: 'No se pudo comprobar qué hay instalado.',
   },
+  listaComas: {
+    escaparSinComillas:
+      'Solo se aplica cuando el resultado lleva comillas. Elíjalas en el desplegable de comillas.',
+  },
 };
 
 export type TextosQa022 = typeof qa022Es;

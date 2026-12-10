@@ -11,4 +11,8 @@ export const qa022Fr: TextosQa022 = {
     cargando: 'Vérification du programme et des modèles installés…',
     falloEstado: 'Impossible de vérifier ce qui est installé.',
   },
+  listaComas: {
+    escaparSinComillas:
+      'Ne s’applique que si le résultat a des guillemets. Choisissez-les dans la liste des guillemets.',
+  },
 };

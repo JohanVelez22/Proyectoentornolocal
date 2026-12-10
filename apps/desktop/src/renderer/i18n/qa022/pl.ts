@@ -10,4 +10,7 @@ export const qa022Pl: TextosQa022 = {
     cargando: 'Sprawdzanie zainstalowanego programu i modeli…',
     falloEstado: 'Nie udało się sprawdzić, co jest zainstalowane.',
   },
+  listaComas: {
+    escaparSinComillas: 'Działa tylko, gdy wynik ma cudzysłowy. Wybierz je na liście cudzysłowów.',
+  },
 };

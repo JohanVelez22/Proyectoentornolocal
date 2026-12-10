@@ -11,4 +11,8 @@ export const qa022Nl: TextosQa022 = {
     cargando: 'Geïnstalleerd programma en modellen controleren…',
     falloEstado: 'Kon niet controleren wat er geïnstalleerd is.',
   },
+  listaComas: {
+    escaparSinComillas:
+      'Geldt alleen als het resultaat aanhalingstekens heeft. Kies ze in de lijst met aanhalingstekens.',
+  },
 };

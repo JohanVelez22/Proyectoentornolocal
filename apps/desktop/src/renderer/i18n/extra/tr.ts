@@ -3876,7 +3876,7 @@ export const trExtra: TextosParciales = {
       explicacion:
         'Bir Excel sütunu yapıştırın (satır başına bir öğe); değerler virgülle ayrılmış olarak, bir SQL sorgusu (WHERE id IN (…)) veya bir hücre için hazır gelir. Virgül, noktalı virgül veya sekmeyle ayrılmış bir metin yapıştırırsanız, satır başına bir öğe olan bir listeye dönüşür. Yön kendiliğinden algılanır ve her şey burada, bağlantı olmadan dönüştürülür.',
       ejemplo:
-        'Örnek: 101, 102 ve 103 içeren bir sütun “101, 102, 103” olur; “IN ( … ) içine al” ile “IN (101, 102, 103)” olur ve bir WHERE’e yapıştırmaya hazırdır.',
+        'Örnek: 101, 102 ve 103 içeren bir sütun “101,102,103” olur; “IN ( … ) içine al” ile “IN (101,102,103)” olur ve bir WHERE’e yapıştırmaya hazırdır.',
       probarEjemplo: 'Bir örnekle deneyin',
       entrada: 'Giriş metni',
       marcador: 'Buraya bir Excel sütunu veya virgülle ayrılmış metin yapıştırın',

@@ -10,4 +10,7 @@ export const qa022Zh: TextosQa022 = {
     cargando: '正在检查已安装的程序和模型…',
     falloEstado: '无法检查已安装的内容。',
   },
+  listaComas: {
+    escaparSinComillas: '仅当结果带引号时生效。请在引号下拉列表中选择。',
+  },
 };

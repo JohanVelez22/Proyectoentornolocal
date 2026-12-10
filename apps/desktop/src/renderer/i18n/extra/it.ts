@@ -3978,7 +3978,7 @@ export const itExtra: TextosParciales = {
       explicacion:
         'Incolli una colonna di Excel (uno per riga) e otterrà i valori separati da virgole, pronti per una query SQL (WHERE id IN (…)) o per una cella. Se incolla un testo separato da virgole, punti e virgola o tabulazioni, diventa un elenco, uno per riga. La direzione si rileva da sola e tutto si converte qui, senza connessione.',
       ejemplo:
-        'Esempio: una colonna con 101, 102 e 103 diventa «101, 102, 103»; con «Racchiudi in IN ( … )», diventa «IN (101, 102, 103)», pronta da incollare in un WHERE.',
+        'Esempio: una colonna con 101, 102 e 103 diventa «101,102,103»; con «Racchiudi in IN ( … )», diventa «IN (101,102,103)», pronta da incollare in un WHERE.',
       probarEjemplo: 'Prova con un esempio',
       entrada: 'Testo di ingresso',
       marcador: 'Incolli qui una colonna di Excel o un testo separato da virgole',

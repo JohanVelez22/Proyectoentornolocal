@@ -8064,7 +8064,7 @@ export const fr: Textos = {
       explicacion:
         'Collez une colonne Excel (une valeur par ligne) et vous obtenez les valeurs séparées par des virgules, prêtes pour une requête SQL (WHERE id IN (…)) ou une cellule. Si vous collez un texte séparé par des virgules, des points-virgules ou des tabulations, il devient une liste, une valeur par ligne. Le sens est détecté automatiquement et tout est converti ici même, hors ligne.',
       ejemplo:
-        'Exemple : une colonne avec 101, 102 et 103 devient « 101, 102, 103 » ; avec « Entourer de IN ( … ) », elle devient « IN (101, 102, 103) », prête à coller dans un WHERE.',
+        'Exemple : une colonne avec 101, 102 et 103 devient « 101,102,103 » ; avec « Entourer de IN ( … ) », elle devient « IN (101,102,103) », prête à coller dans un WHERE.',
       probarEjemplo: 'Essayer un exemple',
       entrada: 'Texte d’entrée',
       marcador: 'Collez ici une colonne Excel ou un texte séparé par des virgules',

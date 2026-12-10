@@ -4009,7 +4009,7 @@ export const nlExtra: TextosParciales = {
       explicacion:
         'Plak een Excel-kolom (één per regel) en u krijgt de waarden gescheiden door komma’s, klaar voor een SQL-query (WHERE id IN (…)) of een cel. Plakt u tekst die gescheiden is door komma’s, puntkomma’s of tabs, dan wordt het een lijst, één per regel. De richting wordt automatisch herkend en alles wordt hier omgezet, zonder verbinding.',
       ejemplo:
-        'Voorbeeld: een kolom met 101, 102 en 103 wordt „101, 102, 103”; met „In IN ( … ) zetten” wordt het „IN (101, 102, 103)”, klaar om in een WHERE te plakken.',
+        'Voorbeeld: een kolom met 101, 102 en 103 wordt „101,102,103”; met „In IN ( … ) zetten” wordt het „IN (101,102,103)”, klaar om in een WHERE te plakken.',
       probarEjemplo: 'Probeer een voorbeeld',
       entrada: 'Invoertekst',
       marcador: 'Plak hier een Excel-kolom of kommagescheiden tekst',

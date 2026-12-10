@@ -7855,7 +7855,7 @@ export const es = {
       explicacion:
         'Pegue una columna de Excel (una por línea) y obtendrá los valores separados por comas, listos para una consulta SQL (WHERE id IN (…)) o para una celda. Si pega un texto separado por comas, punto y coma o tabuladores, lo vuelve una lista, uno por línea. La dirección se detecta sola y todo se convierte aquí mismo, sin conexión.',
       ejemplo:
-        'Ejemplo: una columna con 101, 102 y 103 se convierte en «101, 102, 103»; con «Envolver en IN ( … )», en «IN (101, 102, 103)», listo para pegar en un WHERE.',
+        'Ejemplo: una columna con 101, 102 y 103 se convierte en «101,102,103»; con «Envolver en IN ( … )», en «IN (101,102,103)», listo para pegar en un WHERE.',
       probarEjemplo: 'Probar con un ejemplo',
       entrada: 'Texto de entrada',
       marcador: 'Pegue aquí una columna de Excel o un texto separado por comas',

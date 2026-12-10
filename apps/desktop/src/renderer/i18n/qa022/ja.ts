@@ -11,4 +11,7 @@ export const qa022Ja: TextosQa022 = {
     cargando: 'インストール済みのプログラムとモデルを確認しています…',
     falloEstado: 'インストール状況を確認できませんでした。',
   },
+  listaComas: {
+    escaparSinComillas: '結果に引用符が付くときだけ有効です。引用符の一覧で選んでください。',
+  },
 };
