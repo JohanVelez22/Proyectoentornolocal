@@ -1221,6 +1221,8 @@ export const en: Textos = {
         "The project ships its own .venv and WolfCore Dev does not run the Python from someone else's repository: delete it and create the environment again.",
       'proyectos.paso_base_no_omitible':
         'The "Create the database" step of a new project cannot be skipped.',
+      'proyectos.sin_composer':
+        'Composer is not installed: install it with “Install what is missing” or from Services.',
       'proyectos.sin_php': 'No PHP is installed: install it from Services.',
       'proyectos.php_no_instalado': 'PHP {version} is not installed: install it from Services.',
       'proyectos.python_no_instalado':

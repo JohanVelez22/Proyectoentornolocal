@@ -461,5 +461,16 @@ export async function lanzar(
     alLinea: (l) => ctx.linea(sanear(l)),
   });
   comprobarSenal(ctx);
+  if (FALTA_DLL.has(r.codigo)) {
+    throw new Error(
+      `${descripcion} no pudo arrancar: falta el Redistribuible de Visual C++ 2015-2022 (x64), que PHP y otros programas necesitan en un Windows recién instalado. Instálelo desde Doctor (Reparar) y pulse «Reintentar».`,
+    );
+  }
   if (r.codigo !== 0) throw new Error(`${descripcion} terminó con el código ${r.codigo}`);
 }
+
+/**
+ * STATUS_DLL_NOT_FOUND (0xC0000135) tal como llega el código de salida (con y sin signo): el
+ * programa no arrancó porque falta una DLL, en un equipo limpio casi siempre la de Visual C++.
+ */
+const FALTA_DLL = new Set([-1073741515, 3221225781]);

@@ -1233,6 +1233,8 @@ export const es = {
         'El proyecto trae su propio .venv y WolfCore Dev no ejecuta el Python de un repositorio ajeno: bórrelo y vuelva a crear el entorno.',
       'proyectos.paso_base_no_omitible':
         'El paso "Crear la base de datos" de un proyecto nuevo no se puede omitir.',
+      'proyectos.sin_composer':
+        'Composer no está instalado: instálelo con «Instalar lo que falta» o desde Servicios.',
       'proyectos.sin_php': 'No hay PHP instalado: instálelo desde Servicios.',
       'proyectos.php_no_instalado': 'PHP {version} no está instalado: instálelo desde Servicios.',
       'proyectos.python_no_instalado':

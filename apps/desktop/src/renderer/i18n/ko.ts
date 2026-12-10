@@ -595,6 +595,8 @@ export const ko: TextosParciales = {
         '프로젝트에 자체 .venv가 포함되어 있으며 WolfCore Dev는 외부 저장소의 Python을 실행하지 않습니다. 해당 폴더를 삭제하고 환경을 다시 생성하십시오.',
       'proyectos.paso_base_no_omitible':
         '새 프로젝트의 "데이터베이스 생성" 단계는 건너뛸 수 없습니다.',
+      'proyectos.sin_composer':
+        'Composer가 설치되어 있지 않습니다. “부족한 항목 설치” 또는 서비스에서 설치하십시오.',
       'proyectos.sin_php': 'PHP가 설치되어 있지 않습니다. 서비스에서 설치하십시오.',
       'proyectos.php_no_instalado':
         'PHP {version} 버전이 설치되어 있지 않습니다. 서비스에서 설치하십시오.',

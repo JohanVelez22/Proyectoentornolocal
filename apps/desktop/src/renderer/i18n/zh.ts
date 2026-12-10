@@ -499,6 +499,7 @@ export const zh: TextosParciales = {
       'proyectos.venv_ajeno':
         '项目自带 .venv，WolfCore Dev 不会执行外部仓库中的 Python：请删除它并重新创建环境。',
       'proyectos.paso_base_no_omitible': '新建项目时无法跳过“创建数据库”步骤。',
+      'proyectos.sin_composer': '尚未安装 Composer：请使用“安装缺少的项”或在“服务”中安装。',
       'proyectos.sin_php': '尚未安装 PHP：请在“服务”中安装。',
       'proyectos.php_no_instalado': 'PHP {version} 未安装：请在“服务”中安装。',
       'proyectos.python_no_instalado': 'Python {version} 未安装：请在“服务”中安装。',

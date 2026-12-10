@@ -591,6 +591,8 @@ export const tr: TextosParciales = {
       'proyectos.venv_ajeno':
         'Proje kendi .venv klasörünü içeriyor ve WolfCore Dev yabancı bir depodaki Python’ı çalıştırmaz: silin ve ortamı yeniden oluşturun.',
       'proyectos.paso_base_no_omitible': 'Yeni bir projede "Veritabanı oluştur" adımı atlanamaz.',
+      'proyectos.sin_composer':
+        'Composer yüklü değil: “Eksikleri yükle” ile ya da Hizmetler bölümünden yükleyin.',
       'proyectos.sin_php': 'Yüklü PHP yok: Hizmetler bölümünden yükleyin.',
       'proyectos.php_no_instalado': 'PHP {version} yüklü değil: Hizmetler bölümünden yükleyin.',
       'proyectos.python_no_instalado':

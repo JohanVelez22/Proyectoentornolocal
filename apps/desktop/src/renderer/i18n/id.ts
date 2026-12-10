@@ -596,6 +596,8 @@ export const id: TextosParciales = {
         'Proyek ini membawa .venv sendiri dan WolfCore Dev tidak menjalankan Python dari repositori luar: hapus lalu buat ulang lingkungannya.',
       'proyectos.paso_base_no_omitible':
         'Langkah "Buat basis data" pada proyek baru tidak dapat dilewati.',
+      'proyectos.sin_composer':
+        'Composer belum terinstal: instal dengan “Instal yang kurang” atau dari Layanan.',
       'proyectos.sin_php': 'PHP belum terinstal: instal dari Layanan.',
       'proyectos.php_no_instalado': 'PHP {version} belum terinstal: instal dari Layanan.',
       'proyectos.python_no_instalado': 'Python {version} belum terinstal: instal dari Layanan.',

@@ -617,6 +617,8 @@ export const nl: TextosParciales = {
         'Het project bevat een eigen .venv en WolfCore Dev voert geen Python uit een externe repository uit: verwijder deze en maak de omgeving opnieuw aan.',
       'proyectos.paso_base_no_omitible':
         'De stap "Database aanmaken" van een nieuw project kan niet worden overgeslagen.',
+      'proyectos.sin_composer':
+        'Composer is niet geïnstalleerd: installeer het met ‘Ontbrekende onderdelen installeren’ of via Diensten.',
       'proyectos.sin_php': 'PHP is niet geïnstalleerd: installeer het via Diensten.',
       'proyectos.php_no_instalado':
         'PHP {version} is niet geïnstalleerd: installeer deze via Diensten.',

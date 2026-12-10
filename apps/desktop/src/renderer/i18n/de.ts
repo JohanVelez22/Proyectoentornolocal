@@ -636,6 +636,8 @@ export const de: TextosParciales = {
         'Das Projekt bringt ein eigenes .venv mit und WolfCore Dev führt kein Python aus fremden Repositories aus: Löschen Sie es und erstellen Sie die Umgebung neu.',
       'proyectos.paso_base_no_omitible':
         'Der Schritt „Datenbank erstellen“ eines neuen Projekts kann nicht übersprungen werden.',
+      'proyectos.sin_composer':
+        'Composer ist nicht installiert: Installieren Sie es mit „Fehlendes installieren“ oder unter Dienste.',
       'proyectos.sin_php': 'Kein PHP installiert: Installieren Sie es unter Dienste.',
       'proyectos.php_no_instalado':
         'PHP {version} ist nicht installiert: Installieren Sie es unter Dienste.',

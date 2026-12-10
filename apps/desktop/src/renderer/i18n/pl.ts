@@ -629,6 +629,8 @@ export const pl: TextosParciales = {
         'Projekt zawiera własny folder .venv, a WolfCore Dev nie uruchamia interpretera Python z obcego repozytorium: należy go usunąć i ponownie utworzyć środowisko.',
       'proyectos.paso_base_no_omitible':
         'Kroku „Utwórz bazę danych” dla nowego projektu nie można pominąć.',
+      'proyectos.sin_composer':
+        'Composer nie jest zainstalowany: należy go zainstalować przyciskiem „Zainstaluj brakujące” lub w sekcji Usługi.',
       'proyectos.sin_php': 'PHP nie jest zainstalowane: należy je zainstalować w sekcji Usługi.',
       'proyectos.php_no_instalado':
         'PHP {version} nie jest zainstalowane: należy je zainstalować w sekcji Usługi.',

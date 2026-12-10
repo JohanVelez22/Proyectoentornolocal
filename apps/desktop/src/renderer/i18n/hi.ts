@@ -559,6 +559,8 @@ export const hi: TextosParciales = {
       'proyectos.venv_ajeno':
         'प्रोजेक्ट में अपना खुद का .venv है और WolfCore Dev किसी बाहरी रिपॉजिटरी का Python नहीं चलाता: इसे हटाएं और वातावरण फिर से बनाएं।',
       'proyectos.paso_base_no_omitible': 'नए प्रोजेक्ट के लिए "डेटाबेस बनाएं" चरण को छोड़ा नहीं जा सकता।',
+      'proyectos.sin_composer':
+        'Composer इंस्टॉल नहीं है: इसे “जो कमी है उसे इंस्टॉल करें” से या सेवाएँ से इंस्टॉल करें।',
       'proyectos.sin_php': 'PHP इंस्टॉल नहीं है: इसे सेवाएँ से इंस्टॉल करें।',
       'proyectos.php_no_instalado': 'PHP {version} इंस्टॉल नहीं है: इसे सेवाएँ से इंस्टॉल करें।',
       'proyectos.python_no_instalado': 'Python {version} इंस्टॉल नहीं है: इसे सेवाएँ से इंस्टॉल करें।',

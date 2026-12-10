@@ -616,6 +616,8 @@ export const it: TextosParciales = {
         "Il progetto include il proprio .venv e WolfCore Dev non esegue il Python di un repository esterno: lo elimini e ricrei l'ambiente.",
       'proyectos.paso_base_no_omitible':
         'Il passaggio "Crea il database" di un nuovo progetto non può essere saltato.',
+      'proyectos.sin_composer':
+        'Composer non è installato: lo installi con «Installa ciò che manca» o da Servizi.',
       'proyectos.sin_php': 'PHP non è installato: lo installi da Servizi.',
       'proyectos.php_no_instalado': 'PHP {version} non è installato: lo installi da Servizi.',
       'proyectos.python_no_instalado': 'Python {version} non è installato: lo installi da Servizi.',

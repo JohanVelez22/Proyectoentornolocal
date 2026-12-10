@@ -616,6 +616,8 @@ export const ja: TextosParciales = {
         'プロジェクトに独自の .venv が含まれています。WolfCore Dev は外部リポジトリの Python を実行しません。削除してから環境を作り直してください。',
       'proyectos.paso_base_no_omitible':
         '新規プロジェクトの「データベースを作成」ステップは省略できません。',
+      'proyectos.sin_composer':
+        'Composer がインストールされていません。「不足分をインストール」またはサービスからインストールしてください。',
       'proyectos.sin_php':
         'PHP がインストールされていません。サービスからインストールしてください。',
       'proyectos.php_no_instalado':

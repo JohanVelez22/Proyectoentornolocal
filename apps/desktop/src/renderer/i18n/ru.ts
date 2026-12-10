@@ -601,6 +601,8 @@ export const ru: TextosParciales = {
         'В проекте уже есть свой .venv, а WolfCore Dev не запускает Python из чужого репозитория: удалите его и создайте окружение заново.',
       'proyectos.paso_base_no_omitible':
         'Шаг «Создать базу данных» для нового проекта нельзя пропустить.',
+      'proyectos.sin_composer':
+        'Composer не установлен: установите его кнопкой «Установить недостающее» или в разделе Службы.',
       'proyectos.sin_php': 'PHP не установлен: установите его в разделе Службы.',
       'proyectos.php_no_instalado': 'PHP {version} не установлен: установите его в разделе Службы.',
       'proyectos.python_no_instalado':

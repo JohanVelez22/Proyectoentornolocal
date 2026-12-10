@@ -269,6 +269,7 @@ export * from './primerosPasos/perfiles';
 export * from './primerosPasos/estado';
 export * from './proyectos/config';
 export * from './proyectos/crear';
+export * from './proyectos/requisitos';
 export * from './proyectos/generadores';
 export * from './proyectos/plantillas';
 export * from './proyectos/env/gestor';

@@ -3,7 +3,8 @@ import path from 'node:path';
 import { ErrorWolf } from '../../errores';
 import { existe } from '../archivos';
 import type { ImplementacionPaso } from '../pasos';
-import { argsDe, comprobarSenal, herramientas, lanzar, type DepsPasos } from './comun';
+import { argsDe, comprobarSenal, herramientas, type DepsPasos } from './comun';
+import { lanzarComposer, pharComposer } from './composer';
 
 /** `vendor/paquete` según Packagist: minúsculas, dígitos y `.`, `_`, `-` entre ellos. */
 const PAQUETE = /^[a-z0-9]([_.-]?[a-z0-9]+)*\/[a-z0-9](([_.]|-{1,2})?[a-z0-9]+)*$/;
@@ -66,24 +67,20 @@ export function pasoCrearDesdeComposer(d: DepsPasos): ImplementacionPaso {
       }
       reanudar = true;
     }
-    const phar = await d.composerPhar();
-    if (!phar) throw new Error('Composer no está instalado: instálelo desde Herramientas.');
+    const phar = await pharComposer(d);
     const h = await herramientas(ctx, d, { php: true });
     h.env.COMPOSER_NO_INTERACTION = '1';
-    const php = h.php!;
     const sinScripts = scripts ? [] : ['--no-scripts'];
-    const base = ['-c', php.ini, phar];
+    const resolver = ['--no-interaction', '--prefer-dist'];
     ctx.marcar?.('composer-iniciado');
     if (reanudar) {
-      const resolver = [...base, '--no-interaction', '--prefer-dist'];
       if (!scripts) {
         ctx.linea('Faltan cosas de un intento anterior: se continúa con composer install.');
-        await lanzar(
+        await lanzarComposer(
           ctx,
           d,
           h,
-          php.exe,
-          [...resolver.slice(0, 3), 'install', ...resolver.slice(3), '--no-scripts'],
+          [phar, 'install', ...resolver, '--no-scripts'],
           'composer install',
         );
       } else {
@@ -93,26 +90,17 @@ export function pasoCrearDesdeComposer(d: DepsPasos): ImplementacionPaso {
         // real y no es fiable (error interno de Flex). `update` en un proyecto recién creado
         // solo toma las últimas versiones que ya permitía composer.json.
         ctx.linea('Faltan cosas de un intento anterior: se continúa con composer update.');
-        await lanzar(
-          ctx,
-          d,
-          h,
-          php.exe,
-          [...resolver.slice(0, 3), 'update', ...resolver.slice(3)],
-          'composer update',
-        );
+        await lanzarComposer(ctx, d, h, [phar, 'update', ...resolver], 'composer update');
       }
     } else {
-      await lanzar(
+      await lanzarComposer(
         ctx,
         d,
         h,
-        php.exe,
         [
-          ...base,
+          phar,
           'create-project',
-          '--no-interaction',
-          '--prefer-dist',
+          ...resolver,
           ...sinScripts,
           nombre,
           '.',
@@ -140,18 +128,15 @@ export function pasoComposerRequerir(d: DepsPasos): ImplementacionPaso {
     if (!(await existe(path.join(ctx.carpeta, 'composer.json')))) {
       throw new Error('Falta composer.json: ejecute antes la creación del proyecto.');
     }
-    const phar = await d.composerPhar();
-    if (!phar) throw new Error('Composer no está instalado: instálelo desde Herramientas.');
+    const phar = await pharComposer(d);
     const h = await herramientas(ctx, d, { php: true });
     h.env.COMPOSER_NO_INTERACTION = '1';
-    const php = h.php!;
     for (const p of lista) {
-      await lanzar(
+      await lanzarComposer(
         ctx,
         d,
         h,
-        php.exe,
-        ['-c', php.ini, phar, 'require', '--no-interaction', p],
+        [phar, 'require', '--no-interaction', p],
         `composer require ${p}`,
       );
     }
