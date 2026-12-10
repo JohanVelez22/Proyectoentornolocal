@@ -4328,6 +4328,10 @@ const TABLA: Record<RutaIpc, Manejador> = {
   'contenedores.maquinaApagar': (n, _s, confirmacion) =>
     n.contenedores.maquina.apagar(exigirConfirmacionContenedor(confirmacion)),
   'contenedores.maquinaCancelar': (n) => n.contenedores.maquina.cancelarOperacion(),
+  'contenedores.pruebaHecha': (n, _s, motor) =>
+    n.contenedores.pruebaHecha(motorContenedores(motor)),
+  'contenedores.probar': (n, _s, motor, confirmacion) =>
+    n.contenedores.probar(motorContenedores(motor), exigirConfirmacionContenedor(confirmacion)),
 
   'avisos.lista': (n) => n.avisos.lista(),
   // Sin ids marca todos; con ids, solo esos (lista acotada de ids cortos).

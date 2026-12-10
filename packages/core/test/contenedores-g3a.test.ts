@@ -843,6 +843,71 @@ describe('compose por proyecto', () => {
   });
 });
 
+/* ───────────── Contenedor de prueba (P3) ───────────── */
+
+describe('contenedor de prueba del asistente', () => {
+  it('pruebaHecha mira si la imagen de prueba está en el motor; sin respuesta es false', async () => {
+    const si = montar({
+      responder: (a) => (a[0] === 'image' ? { codigo: 0, stdout: 'sha256:abc\n' } : undefined),
+    });
+    expect(await si.c.pruebaHecha('docker')).toBe(true);
+    expect(sinPrefijo(si.con('image')[0]!)).toEqual([
+      'image',
+      'inspect',
+      '--format',
+      '{{.Id}}',
+      'docker.io/library/hello-world:latest',
+    ]);
+    const no = montar({
+      responder: (a) => (a[0] === 'image' ? { codigo: 1, stderr: 'No such image' } : undefined),
+    });
+    expect(await no.c.pruebaHecha('docker')).toBe(false);
+    const apagado = montar({
+      responder: (a) => (a[0] === 'version' ? { codigo: 1, stderr: 'no daemon' } : undefined),
+    });
+    expect(await apagado.c.pruebaHecha('docker')).toBe(false);
+  });
+
+  it('probar exige confirmado === true y corre `run --rm` con la imagen fija', async () => {
+    const { c, con } = montar({
+      responder: (a) =>
+        a[0] === 'run'
+          ? { codigo: 0, stdout: '\nHello from Docker!\n\u001b[31mThis message shows\u001b[0m\n' }
+          : undefined,
+    });
+    for (const conf of [undefined, false, 1, 'true']) {
+      await expect(c.probar('docker', conf)).rejects.toMatchObject({
+        codigo: 'contenedores.sin_confirmar',
+      });
+    }
+    expect(con('run')).toHaveLength(0);
+    const r = await c.probar('docker', true);
+    expect(sinPrefijo(con('run')[0]!)).toEqual([
+      'run',
+      '--rm',
+      'docker.io/library/hello-world:latest',
+    ]);
+    expect(r).toEqual({
+      imagen: 'docker.io/library/hello-world:latest',
+      lineas: ['Hello from Docker!', 'This message shows'],
+    });
+  });
+
+  it('si el contenedor de prueba falla, el error trae el motivo del motor', async () => {
+    const { c } = montar({
+      responder: (a) =>
+        a[0] === 'run' ? { codigo: 125, stderr: 'pull access denied' } : undefined,
+    });
+    await expect(c.probar('docker', true)).rejects.toMatchObject({
+      codigo: 'contenedores.accion_fallo',
+      datos: { detalle: 'pull access denied' },
+    });
+    await expect(c.probar('otro' as never, true)).rejects.toMatchObject({
+      codigo: 'contenedores.motor_invalido',
+    });
+  });
+});
+
 async function realpathDe(r: string): Promise<string> {
   const { realpath } = await import('node:fs/promises');
   return realpath(r);

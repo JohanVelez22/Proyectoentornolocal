@@ -575,6 +575,8 @@ const api: ApiEntorno = {
     maquinaEncender: () => invocar('contenedores.maquinaEncender'),
     maquinaApagar: (confirmacion) => invocar('contenedores.maquinaApagar', confirmacion),
     maquinaCancelar: () => invocar('contenedores.maquinaCancelar'),
+    pruebaHecha: (motor) => invocar('contenedores.pruebaHecha', motor),
+    probar: (motor, confirmacion) => invocar('contenedores.probar', motor, confirmacion),
   },
   avisos: {
     lista: () => invocar('avisos.lista'),

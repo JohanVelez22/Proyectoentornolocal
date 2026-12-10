@@ -83,6 +83,7 @@ import type {
   EstadoMotor,
   EstadoMaquinaPodman,
   ProgresoMaquinaPodman,
+  ResultadoPruebaContenedor,
   Imagen,
   LineasContenedor,
   MotorContenedores,
@@ -599,6 +600,7 @@ export type {
   EstadoMotor,
   EstadoMaquinaPodman,
   ProgresoMaquinaPodman,
+  ResultadoPruebaContenedor,
   Imagen,
   LineasContenedor,
   MotorContenedores,
@@ -3824,6 +3826,13 @@ export interface ApiEntorno {
     maquinaApagar(confirmacion: true): Promise<void>;
     /** Corta la operación en marcha; false si no había ninguna. */
     maquinaCancelar(): Promise<boolean>;
+    /** ¿Ya corrió aquí el contenedor de prueba? (su imagen está en el motor). Solo lee. */
+    pruebaHecha(motor: MotorContenedores): Promise<boolean>;
+    /**
+     * Corre el contenedor de prueba oficial del motor (`run --rm`, imagen fija): descarga una
+     * imagen diminuta. Exige `confirmacion: true`.
+     */
+    probar(motor: MotorContenedores, confirmacion: true): Promise<ResultadoPruebaContenedor>;
   };
   avisos: {
     /** Historial (hasta 200, los más nuevos primero). */
@@ -4729,6 +4738,8 @@ export const RUTAS_IPC = [
   'contenedores.maquinaEncender',
   'contenedores.maquinaApagar',
   'contenedores.maquinaCancelar',
+  'contenedores.pruebaHecha',
+  'contenedores.probar',
   'avisos.lista',
   'avisos.marcarLeidos',
   'avisos.limpiar',

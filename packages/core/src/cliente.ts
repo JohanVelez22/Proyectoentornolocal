@@ -5,6 +5,7 @@
  */
 export { fuenteFirmaDe } from './catalogo/huellas';
 export { PERMISOS_GH, URL_DISPOSITIVO_GITHUB } from './git/sesionGithub';
+export { IMAGEN_PRUEBA } from './contenedores/imagenPrueba';
 export {
   ACUERDOS_WINGET_BUILDTOOLS,
   ACUERDOS_WINGET_GH,

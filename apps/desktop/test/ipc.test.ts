@@ -1310,6 +1310,8 @@ describe('registrarIpc', () => {
         'contenedores.maquinaEncender',
         'contenedores.maquinaApagar',
         'contenedores.maquinaCancelar',
+        'contenedores.pruebaHecha',
+        'contenedores.probar',
         'proyectos.detectar',
         'proyectos.configLeer',
         'proyectos.configGuardar',
