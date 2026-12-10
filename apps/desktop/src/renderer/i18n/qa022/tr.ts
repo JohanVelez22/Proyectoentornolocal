@@ -87,4 +87,15 @@ export const qa022Tr: TextosQa022 = {
   inicio: {
     ningunServicio: 'Yüklü hizmet yok · Bir tane yükleyin',
   },
+  areaJuego: {
+    cargarEjemplo: 'Örnek yükle',
+    elijaUno: 'Birini seçin…',
+    instaleRuntime: 'Çalıştırabilmek için Hizmetler › Sürümler bölümünden {lenguaje} yükleyin.',
+  },
+  websocket: {
+    noConecta:
+      'Bağlanılamadı. Adresi, bağlantı noktasını ve sunucunun açık olduğunu kontrol edin (kod {codigo}).',
+    perdida:
+      'Bağlantı düzgün kapanmadan koptu. Sunucunun hâlâ açık olduğunu kontrol edin (kod {codigo}).',
+  },
 };

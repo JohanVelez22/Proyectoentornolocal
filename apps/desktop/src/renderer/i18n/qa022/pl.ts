@@ -85,4 +85,15 @@ export const qa022Pl: TextosQa022 = {
   inicio: {
     ningunServicio: 'Brak zainstalowanych usług · Zainstaluj',
   },
+  areaJuego: {
+    cargarEjemplo: 'Wczytaj przykład',
+    elijaUno: 'Wybierz…',
+    instaleRuntime: 'Zainstaluj {lenguaje} w Usługi › Wersje, aby móc uruchamiać.',
+  },
+  websocket: {
+    noConecta:
+      'Nie udało się połączyć. Sprawdź adres, port i czy serwer jest uruchomiony (kod {codigo}).',
+    perdida:
+      'Połączenie zostało przerwane bez poprawnego zamknięcia. Sprawdź, czy serwer nadal działa (kod {codigo}).',
+  },
 };

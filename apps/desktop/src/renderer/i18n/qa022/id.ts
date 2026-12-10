@@ -84,4 +84,15 @@ export const qa022Id: TextosQa022 = {
   inicio: {
     ningunServicio: 'Belum ada layanan terpasang · Pasang satu',
   },
+  areaJuego: {
+    cargarEjemplo: 'Muat contoh',
+    elijaUno: 'Pilih salah satu…',
+    instaleRuntime: 'Pasang {lenguaje} di Layanan › Versi agar bisa menjalankan.',
+  },
+  websocket: {
+    noConecta:
+      'Tidak dapat terhubung. Periksa alamat, port, dan pastikan server menyala (kode {codigo}).',
+    perdida:
+      'Koneksi terputus tanpa ditutup dengan benar. Pastikan server masih menyala (kode {codigo}).',
+  },
 };

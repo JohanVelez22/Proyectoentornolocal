@@ -89,4 +89,16 @@ export const qa022De: TextosQa022 = {
   inicio: {
     ningunServicio: 'Kein Dienst installiert · Einen installieren',
   },
+  areaJuego: {
+    cargarEjemplo: 'Beispiel laden',
+    elijaUno: 'Bitte wählen…',
+    instaleRuntime:
+      'Installieren Sie {lenguaje} unter Dienste › Versionen, um ausführen zu können.',
+  },
+  websocket: {
+    noConecta:
+      'Verbindung nicht möglich. Prüfen Sie Adresse, Port und ob der Server läuft (Code {codigo}).',
+    perdida:
+      'Die Verbindung ging ohne sauberes Schließen verloren. Prüfen Sie, ob der Server noch läuft (Code {codigo}).',
+  },
 };

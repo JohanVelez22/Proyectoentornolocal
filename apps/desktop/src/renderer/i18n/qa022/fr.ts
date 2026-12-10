@@ -89,4 +89,15 @@ export const qa022Fr: TextosQa022 = {
   inicio: {
     ningunServicio: 'Aucun service installé · En installer un',
   },
+  areaJuego: {
+    cargarEjemplo: 'Charger un exemple',
+    elijaUno: 'Choisissez-en un…',
+    instaleRuntime: 'Installez {lenguaje} dans Services › Versions pour pouvoir exécuter.',
+  },
+  websocket: {
+    noConecta:
+      'Connexion impossible. Vérifiez l’adresse, le port et que le serveur est démarré (code {codigo}).',
+    perdida:
+      'La connexion a été perdue sans fermeture propre. Vérifiez que le serveur tourne toujours (code {codigo}).',
+  },
 };

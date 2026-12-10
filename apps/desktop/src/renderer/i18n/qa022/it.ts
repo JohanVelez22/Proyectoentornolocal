@@ -87,4 +87,15 @@ export const qa022It: TextosQa022 = {
   inicio: {
     ningunServicio: 'Nessun servizio installato · Installarne uno',
   },
+  areaJuego: {
+    cargarEjemplo: 'Carica un esempio',
+    elijaUno: 'Scelga uno…',
+    instaleRuntime: 'Installi {lenguaje} in Servizi › Versioni per poter eseguire.',
+  },
+  websocket: {
+    noConecta:
+      'Impossibile connettersi. Controlli l’indirizzo, la porta e che il server sia acceso (codice {codigo}).',
+    perdida:
+      'La connessione si è interrotta senza una chiusura regolare. Controlli che il server sia ancora acceso (codice {codigo}).',
+  },
 };

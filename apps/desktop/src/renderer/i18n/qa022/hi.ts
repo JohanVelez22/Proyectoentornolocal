@@ -82,4 +82,13 @@ export const qa022Hi: TextosQa022 = {
   inicio: {
     ningunServicio: 'कोई सेवा इंस्टॉल नहीं है · एक इंस्टॉल करें',
   },
+  areaJuego: {
+    cargarEjemplo: 'एक उदाहरण लोड करें',
+    elijaUno: 'एक चुनें…',
+    instaleRuntime: 'चलाने के लिए सेवाएँ › संस्करण में {lenguaje} इंस्टॉल करें।',
+  },
+  websocket: {
+    noConecta: 'कनेक्ट नहीं हो सका। पता, पोर्ट और सर्वर चालू है या नहीं, जाँचें (कोड {codigo})।',
+    perdida: 'कनेक्शन ठीक से बंद हुए बिना टूट गया। जाँचें कि सर्वर अब भी चालू है (कोड {codigo})।',
+  },
 };

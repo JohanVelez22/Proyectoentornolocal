@@ -88,6 +88,17 @@ export const qa022Es = {
   inicio: {
     ningunServicio: 'Ningún servicio instalado · Instalar uno',
   },
+  areaJuego: {
+    cargarEjemplo: 'Cargar un ejemplo',
+    elijaUno: 'Elija uno…',
+    instaleRuntime: 'Instale {lenguaje} en Servicios › Versiones para poder ejecutar.',
+  },
+  websocket: {
+    noConecta:
+      'No se pudo conectar. Revise la dirección, el puerto y que el servidor esté encendido (código {codigo}).',
+    perdida:
+      'Se perdió la conexión sin un cierre limpio. Revise que el servidor siga encendido (código {codigo}).',
+  },
 };
 
 export type TextosQa022 = typeof qa022Es;

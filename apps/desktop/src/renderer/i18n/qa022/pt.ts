@@ -85,4 +85,15 @@ export const qa022Pt: TextosQa022 = {
   inicio: {
     ningunServicio: 'Nenhum serviço instalado · Instalar um',
   },
+  areaJuego: {
+    cargarEjemplo: 'Carregar um exemplo',
+    elijaUno: 'Escolha um…',
+    instaleRuntime: 'Instale {lenguaje} em Serviços › Versões para poder executar.',
+  },
+  websocket: {
+    noConecta:
+      'Não foi possível conectar. Confira o endereço, a porta e se o servidor está ligado (código {codigo}).',
+    perdida:
+      'A conexão caiu sem um fechamento limpo. Confira se o servidor continua ligado (código {codigo}).',
+  },
 };

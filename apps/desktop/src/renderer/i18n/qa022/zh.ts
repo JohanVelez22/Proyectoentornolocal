@@ -81,4 +81,13 @@ export const qa022Zh: TextosQa022 = {
   inicio: {
     ningunServicio: '未安装任何服务 · 安装一个',
   },
+  areaJuego: {
+    cargarEjemplo: '加载示例',
+    elijaUno: '请选择…',
+    instaleRuntime: '请在“服务 › 版本”中安装 {lenguaje} 后再运行。',
+  },
+  websocket: {
+    noConecta: '无法连接。请检查地址、端口以及服务器是否已启动（代码 {codigo}）。',
+    perdida: '连接在未正常关闭的情况下中断。请检查服务器是否仍在运行（代码 {codigo}）。',
+  },
 };

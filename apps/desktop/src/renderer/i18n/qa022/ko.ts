@@ -82,4 +82,14 @@ export const qa022Ko: TextosQa022 = {
   inicio: {
     ningunServicio: '설치된 서비스 없음 · 설치하기',
   },
+  areaJuego: {
+    cargarEjemplo: '예제 불러오기',
+    elijaUno: '하나를 선택하세요…',
+    instaleRuntime: '실행하려면 서비스 › 버전에서 {lenguaje}을(를) 설치하세요.',
+  },
+  websocket: {
+    noConecta: '연결할 수 없습니다. 주소, 포트, 서버가 켜져 있는지 확인하세요(코드 {codigo}).',
+    perdida:
+      '정상적으로 닫히지 않고 연결이 끊어졌습니다. 서버가 아직 켜져 있는지 확인하세요(코드 {codigo}).',
+  },
 };

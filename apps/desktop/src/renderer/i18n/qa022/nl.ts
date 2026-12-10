@@ -88,4 +88,15 @@ export const qa022Nl: TextosQa022 = {
   inicio: {
     ningunServicio: 'Geen dienst geïnstalleerd · Installeer er een',
   },
+  areaJuego: {
+    cargarEjemplo: 'Voorbeeld laden',
+    elijaUno: 'Kies er een…',
+    instaleRuntime: 'Installeer {lenguaje} via Diensten › Versies om te kunnen uitvoeren.',
+  },
+  websocket: {
+    noConecta:
+      'Kan geen verbinding maken. Controleer het adres, de poort en of de server draait (code {codigo}).',
+    perdida:
+      'De verbinding is verbroken zonder nette afsluiting. Controleer of de server nog draait (code {codigo}).',
+  },
 };

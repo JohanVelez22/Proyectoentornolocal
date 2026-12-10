@@ -2,9 +2,16 @@
 import { NButton, NInput } from 'naive-ui';
 import { computed, onBeforeUnmount, ref } from 'vue';
 import { formatearFecha, textos } from '../../i18n';
-import { agregarAcotado, recortarTexto, validarUrlWs } from '../../utilidades/herramientas';
+import { rellenar } from '../../utilidades/equipo';
+import {
+  agregarAcotado,
+  explicarCierreWs,
+  recortarTexto,
+  validarUrlWs,
+} from '../../utilidades/herramientas';
 
 const t = textos.herramientas.websocket;
+const tq = textos.qa022.websocket;
 const MAX_MENSAJES = 500;
 /** Lo que se muestra de cada mensaje (10 KB); el resto se descarta. */
 const MAX_MOSTRADO = 10 * 1024;
@@ -54,9 +61,12 @@ function conectar(): void {
     return;
   }
   ws = socket;
+  /** Llegó a abrirse: un cierre después es «se perdió», no «no se pudo conectar». */
+  let abierto = false;
   socket.binaryType = 'arraybuffer';
   socket.onopen = () => {
     if (ws !== socket) return;
+    abierto = true;
     estado.value = 'conectado';
     anotar('sistema', t.conectado);
   };
@@ -65,14 +75,18 @@ function conectar(): void {
     const d = e.data;
     anotar('recibido', typeof d === 'string' ? d : t.binario((d as ArrayBuffer).byteLength ?? 0));
   };
+  // Sin abrir, el error lo explica el cierre que llega justo después (con su código): un solo
+  // mensaje claro en vez de «Error de conexión» + «Cerrado (1006)» (H-09).
   socket.onerror = () => {
-    if (ws === socket) anotar('error', t.error);
+    if (ws === socket && abierto) anotar('error', t.error);
   };
   socket.onclose = (e) => {
     if (ws !== socket) return;
     ws = null;
     estado.value = 'desconectado';
-    anotar('sistema', t.cerrado(e.code, e.reason));
+    const explicacion = explicarCierreWs(e.code, abierto);
+    if (explicacion) anotar('error', rellenar(tq[explicacion], { codigo: e.code }));
+    else anotar('sistema', t.cerrado(e.code, e.reason));
   };
 }
 

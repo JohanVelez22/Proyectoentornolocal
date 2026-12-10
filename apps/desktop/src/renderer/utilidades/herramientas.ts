@@ -645,6 +645,16 @@ export function validarUrlWs(texto: string): string | null {
   }
 }
 
+/**
+ * Cómo explicar el cierre de un WebSocket a un principiante (QA 0.2.2, H-09): 1006 es «cerrado sin
+ * aviso». Si nunca llegó a abrirse, no se pudo conectar; si estaba abierto, se perdió la conexión.
+ * Los demás códigos (1000 normal, 1001 se va…) se quedan con el aviso de siempre.
+ */
+export function explicarCierreWs(codigo: number, abierto: boolean): 'noConecta' | 'perdida' | null {
+  if (!abierto) return 'noConecta';
+  return codigo === 1006 ? 'perdida' : null;
+}
+
 export function agregarAcotado<T>(lista: readonly T[], item: T, max: number): T[] {
   const r = [...lista, item];
   return r.length > max ? r.slice(r.length - max) : r;

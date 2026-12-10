@@ -84,4 +84,16 @@ export const qa022Ja: TextosQa022 = {
   inicio: {
     ningunServicio: 'サービスがインストールされていません · インストールする',
   },
+  areaJuego: {
+    cargarEjemplo: '例を読み込む',
+    elijaUno: '選択してください…',
+    instaleRuntime:
+      '実行するには「サービス › バージョン」で {lenguaje} をインストールしてください。',
+  },
+  websocket: {
+    noConecta:
+      '接続できませんでした。アドレス、ポート、サーバーが起動しているかを確認してください（コード {codigo}）。',
+    perdida:
+      '正常に閉じられないまま接続が切れました。サーバーがまだ起動しているか確認してください（コード {codigo}）。',
+  },
 };

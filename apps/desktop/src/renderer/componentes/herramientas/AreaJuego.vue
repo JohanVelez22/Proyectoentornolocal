@@ -9,6 +9,7 @@ import {
   NInputNumber,
   NRadioButton,
   NRadioGroup,
+  NTooltip,
   useDialog,
 } from 'naive-ui';
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue';
@@ -36,6 +37,7 @@ import { rellenar } from '../../utilidades/equipo';
  * mínimo, plazo, tope de salida y una ejecución a la vez. Aquí solo se pide y se muestra.
  */
 const t = textos.herramientas.areaJuego;
+const tq = textos.qa022.areaJuego;
 /** Editor (ejecutar código) o retos de aprendizaje (ronda de usuario). */
 const modo = ref<'editor' | 'retos'>('editor');
 const te = textos.editorCodigo;
@@ -321,12 +323,12 @@ onBeforeUnmount(() => {
           />
         </label>
         <label class="campo">
-          <span class="herr-tenue">{{ t.ejemplo }}</span>
+          <span class="herr-tenue">{{ tq.cargarEjemplo }}</span>
           <Desplegable
             :value="null"
             :options="opcionesEjemplo"
             :disabled="ejecutando"
-            :placeholder="t.ejemplo"
+            :placeholder="tq.elijaUno"
             size="small"
             class="ancho-ejemplo"
             @update:value="(v: IdEjemplo) => void cargarEjemplo(v)"
@@ -352,15 +354,22 @@ onBeforeUnmount(() => {
       <div ref="host" class="cm-host" data-testid="editor-juego"></div>
 
       <div class="herr-fila acciones">
-        <NButton
-          v-if="!ejecutando"
-          type="primary"
-          :disabled="sinRuntime"
-          data-testid="ejecutar-juego"
-          @click="ejecutarCodigo"
-        >
-          {{ t.ejecutar }}
-        </NButton>
+        <!-- Apagado por falta de runtime, dice por qué al pasar por encima (H-04). -->
+        <NTooltip v-if="!ejecutando" :disabled="!sinRuntime">
+          <template #trigger>
+            <span class="envoltura-motivo">
+              <NButton
+                type="primary"
+                :disabled="sinRuntime"
+                data-testid="ejecutar-juego"
+                @click="ejecutarCodigo"
+              >
+                {{ t.ejecutar }}
+              </NButton>
+            </span>
+          </template>
+          {{ rellenar(tq.instaleRuntime, { lenguaje: NOMBRES[lenguaje] }) }}
+        </NTooltip>
         <NButton v-else type="primary" loading disabled>{{ t.ejecutando }}</NButton>
         <NButton v-if="ejecutando" secondary data-testid="detener-juego" @click="detener">{{
           t.detener
@@ -450,6 +459,9 @@ onBeforeUnmount(() => {
 }
 .ancho-plazo :deep(.n-input-wrapper) {
   align-items: center;
+}
+.envoltura-motivo {
+  display: inline-flex;
 }
 .ancho-ejemplo {
   width: 150px;
