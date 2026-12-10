@@ -110,4 +110,9 @@ export const qa022Pl: TextosQa022 = {
     masContrasenas: 'Chcesz zmierzyć siłę hasła lub mieć więcej opcji?',
     abrirContrasenas: 'Otwórz Hasła',
   },
+  ocr: {
+    sinImagen: 'Najpierw wybierz, wklej lub upuść obraz.',
+    sinIdiomaElegido: 'Zaznacz co najmniej jeden język do odczytu.',
+    masIdiomas: 'Więcej języków…',
+  },
 };

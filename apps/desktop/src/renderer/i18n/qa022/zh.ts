@@ -101,4 +101,9 @@ export const qa022Zh: TextosQa022 = {
     masContrasenas: '需要检测强度或更多选项？',
     abrirContrasenas: '打开“密码”',
   },
+  ocr: {
+    sinImagen: '请先选择、粘贴或拖入一张图片。',
+    sinIdiomaElegido: '请至少勾选一种识别语言。',
+    masIdiomas: '更多语言…',
+  },
 };

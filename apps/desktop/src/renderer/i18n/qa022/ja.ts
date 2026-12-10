@@ -110,4 +110,9 @@ export const qa022Ja: TextosQa022 = {
     masContrasenas: '強度の確認や詳しい設定が必要ですか？',
     abrirContrasenas: '「パスワード」を開く',
   },
+  ocr: {
+    sinImagen: 'まず画像を選択、貼り付け、またはドロップしてください。',
+    sinIdiomaElegido: '読み取る言語を少なくとも 1 つ選んでください。',
+    masIdiomas: 'その他の言語…',
+  },
 };

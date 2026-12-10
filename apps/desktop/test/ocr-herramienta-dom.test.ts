@@ -5,6 +5,7 @@ import { createApp, h, nextTick, type App } from 'vue';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import ImagenATexto from '../src/renderer/componentes/herramientas/ImagenATexto.vue';
 import { borrarHistorialOcr } from '../src/renderer/utilidades/ocrHistorial';
+import { diccionarios } from '../src/renderer/i18n';
 
 /**
  * Imagen a texto (ronda del usuario, al estilo de Frog) en la ventana, con el puente simulado:
@@ -252,5 +253,37 @@ describe('Imagen a texto: lo nuevo', () => {
     sw.click();
     await esperar();
     expect(m.captura.guardarConfig).toHaveBeenCalledWith({ atajoTexto: 'Ctrl+Alt+Shift+T' });
+  });
+});
+
+describe('Imagen a texto sin idiomas (QA 0.2.2, H-15)', () => {
+  it('recomienda solo el idioma de la interfaz y pliega los demás en «Más idiomas…»', async () => {
+    for (const i of idiomas) i.instalado = false;
+    try {
+      document.documentElement.lang = 'es';
+      const { el } = await montar();
+      const recomendado = el.querySelector('[data-testid="ocr-recomendado"]')!;
+      expect(recomendado).not.toBeNull();
+      const mas = recomendado.querySelector(
+        '[data-testid="ocr-mas-idiomas"]',
+      ) as HTMLDetailsElement;
+      expect(mas.open).toBe(false);
+      expect(mas.querySelector('summary')!.textContent).toBe(diccionarios.es.qa022.ocr.masIdiomas);
+      // Fuera del plegable, un solo idioma: el español.
+      const visibles = [...recomendado.children].filter((c) => c !== mas);
+      expect(visibles).toHaveLength(1);
+      expect(visibles[0]!.textContent).toMatch(/Español/i);
+      // «Leer texto» apagado dice por qué al pasar por encima.
+      const leer = el.querySelector('[data-testid="ocr-leer"]') as HTMLButtonElement;
+      expect(leer.disabled).toBe(true);
+      leer.parentElement!.dispatchEvent(new MouseEvent('mouseenter', { bubbles: true }));
+      await vi.waitFor(() =>
+        expect(document.body.textContent).toContain(
+          diccionarios.es.herramientas.imagenATexto.sinIdiomas,
+        ),
+      );
+    } finally {
+      for (const i of idiomas) i.instalado = i.id === 'spa' || i.id === 'eng';
+    }
   });
 });

@@ -112,4 +112,9 @@ export const qa022Nl: TextosQa022 = {
     masContrasenas: 'Sterkte meten of meer opties nodig?',
     abrirContrasenas: 'Wachtwoorden openen',
   },
+  ocr: {
+    sinImagen: 'Kies, plak of sleep eerst een afbeelding.',
+    sinIdiomaElegido: 'Vink ten minste één taal aan om te lezen.',
+    masIdiomas: 'Meer talen…',
+  },
 };

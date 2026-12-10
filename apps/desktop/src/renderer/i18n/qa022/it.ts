@@ -112,4 +112,9 @@ export const qa022It: TextosQa022 = {
     masContrasenas: 'Serve misurarne la robustezza o più opzioni?',
     abrirContrasenas: 'Apri Password',
   },
+  ocr: {
+    sinImagen: 'Scelga, incolli o trascini prima un’immagine.',
+    sinIdiomaElegido: 'Selezioni almeno una lingua per leggere.',
+    masIdiomas: 'Altre lingue…',
+  },
 };

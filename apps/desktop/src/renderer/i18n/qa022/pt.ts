@@ -110,4 +110,9 @@ export const qa022Pt: TextosQa022 = {
     masContrasenas: 'Precisa medir a força ou de mais opções?',
     abrirContrasenas: 'Abrir Senhas',
   },
+  ocr: {
+    sinImagen: 'Escolha, cole ou solte uma imagem primeiro.',
+    sinIdiomaElegido: 'Marque pelo menos um idioma para ler.',
+    masIdiomas: 'Mais idiomas…',
+  },
 };

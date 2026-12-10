@@ -113,6 +113,11 @@ export const qa022Es = {
     masContrasenas: '¿Necesita medir la fortaleza o más opciones?',
     abrirContrasenas: 'Abrir Contraseñas',
   },
+  ocr: {
+    sinImagen: 'Elija, pegue o suelte una imagen primero.',
+    sinIdiomaElegido: 'Marque al menos un idioma para leer.',
+    masIdiomas: 'Más idiomas…',
+  },
 };
 
 export type TextosQa022 = typeof qa022Es;

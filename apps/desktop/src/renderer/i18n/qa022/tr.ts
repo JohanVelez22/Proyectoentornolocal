@@ -112,4 +112,9 @@ export const qa022Tr: TextosQa022 = {
     masContrasenas: 'Gücünü ölçmek ya da daha fazla seçenek mi istiyorsunuz?',
     abrirContrasenas: 'Parolalar’ı aç',
   },
+  ocr: {
+    sinImagen: 'Önce bir görsel seçin, yapıştırın ya da bırakın.',
+    sinIdiomaElegido: 'Okumak için en az bir dil işaretleyin.',
+    masIdiomas: 'Daha fazla dil…',
+  },
 };

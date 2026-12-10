@@ -115,4 +115,9 @@ export const qa022De: TextosQa022 = {
     masContrasenas: 'Stärke messen oder mehr Optionen?',
     abrirContrasenas: 'Passwörter öffnen',
   },
+  ocr: {
+    sinImagen: 'Wählen Sie zuerst ein Bild aus, fügen Sie es ein oder ziehen Sie es hierher.',
+    sinIdiomaElegido: 'Wählen Sie mindestens eine Sprache zum Lesen.',
+    masIdiomas: 'Weitere Sprachen…',
+  },
 };

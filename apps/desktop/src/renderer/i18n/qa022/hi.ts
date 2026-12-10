@@ -104,4 +104,9 @@ export const qa022Hi: TextosQa022 = {
     masContrasenas: 'मज़बूती मापनी है या और विकल्प चाहिए?',
     abrirContrasenas: 'पासवर्ड खोलें',
   },
+  ocr: {
+    sinImagen: 'पहले कोई छवि चुनें, चिपकाएँ या छोड़ें।',
+    sinIdiomaElegido: 'पढ़ने के लिए कम से कम एक भाषा चुनें।',
+    masIdiomas: 'और भाषाएँ…',
+  },
 };

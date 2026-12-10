@@ -105,4 +105,9 @@ export const qa022Ko: TextosQa022 = {
     masContrasenas: '강도 측정이나 더 많은 옵션이 필요하신가요?',
     abrirContrasenas: '비밀번호 열기',
   },
+  ocr: {
+    sinImagen: '먼저 이미지를 선택하거나 붙여 넣거나 끌어다 놓으세요.',
+    sinIdiomaElegido: '읽을 언어를 하나 이상 선택하세요.',
+    masIdiomas: '다른 언어…',
+  },
 };

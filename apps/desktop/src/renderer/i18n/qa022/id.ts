@@ -109,4 +109,9 @@ export const qa022Id: TextosQa022 = {
     masContrasenas: 'Perlu mengukur kekuatan atau opsi lain?',
     abrirContrasenas: 'Buka Kata Sandi',
   },
+  ocr: {
+    sinImagen: 'Pilih, tempel, atau letakkan gambar terlebih dahulu.',
+    sinIdiomaElegido: 'Centang setidaknya satu bahasa untuk dibaca.',
+    masIdiomas: 'Bahasa lain…',
+  },
 };

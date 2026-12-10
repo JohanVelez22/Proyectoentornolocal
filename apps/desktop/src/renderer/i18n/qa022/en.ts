@@ -109,4 +109,9 @@ export const qa022En: TextosQa022 = {
     masContrasenas: 'Need to measure strength or more options?',
     abrirContrasenas: 'Open Passwords',
   },
+  ocr: {
+    sinImagen: 'Choose, paste or drop an image first.',
+    sinIdiomaElegido: 'Tick at least one language to read.',
+    masIdiomas: 'More languages…',
+  },
 };
