@@ -168,6 +168,12 @@ const SCRIPT_NODE = /\.(?:c|m)?js$/i;
  * `.npmrc` del usuario y del global: ni su registro, ni su proxy, ni sus tokens, ni sus scripts.
  */
 export const NPMRC_AGENTES = 'wolfcore-npmrc';
+/**
+ * Configuración GLOBAL de npm, aparte de la de usuario: npm 11 rechaza que `--userconfig` y
+ * `--globalconfig` sean el mismo archivo («double-loading config … as "global", previously loaded as
+ * "user"») y la instalación de los agentes fallaba.
+ */
+export const NPMRC_GLOBAL_AGENTES = 'wolfcore-npmrc-global';
 
 export const INSTRUCCION_COMMIT =
   'Escribe un mensaje de commit para estos cambios preparados (git diff --cached). ' +
@@ -438,9 +444,11 @@ export class Agentes {
     await this.exigirNode(def, nn.node);
     const prefijo = this.d.carpetaAgentes();
     const npmrc = path.join(prefijo, NPMRC_AGENTES);
+    const npmrcGlobal = path.join(prefijo, NPMRC_GLOBAL_AGENTES);
     await mkdir(prefijo, { recursive: true });
-    // Siempre vacío: si alguien escribió en él, no cuenta.
+    // Siempre vacíos: si alguien escribió en ellos, no cuentan.
     await writeFile(npmrc, '');
+    await writeFile(npmrcGlobal, '');
     const r = await this.d.exec(
       nn.node,
       [
@@ -454,7 +462,7 @@ export class Agentes {
         '--userconfig',
         npmrc,
         '--globalconfig',
-        npmrc,
+        npmrcGlobal,
         '--no-fund',
         '--no-audit',
         ...(def.scriptsInstalacion ? [] : ['--ignore-scripts']),

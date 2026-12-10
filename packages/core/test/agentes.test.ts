@@ -11,6 +11,7 @@ import {
   INSTRUCCION_COMMIT,
   MAX_TOKENS_COMMIT,
   NPMRC_AGENTES,
+  NPMRC_GLOBAL_AGENTES,
   limpiarMensajeCommit,
   type DepsAgentes,
 } from '../src/agentes/agentes';
@@ -260,6 +261,7 @@ describe('Agentes: instalación', () => {
     const npm = path.join(dirNode, 'node_modules', 'npm', 'bin', 'npm-cli.js');
     const nodo = path.join(dirNode, plat.nombreEjecutable('node'));
     const npmrc = path.join(prefijo, NPMRC_AGENTES);
+    const npmrcGlobal = path.join(prefijo, NPMRC_GLOBAL_AGENTES);
     const esperado = (p: string, scripts: boolean) => ({
       cmd: nodo,
       args: [
@@ -274,8 +276,9 @@ describe('Agentes: instalación', () => {
         // vacío de WolfCore Dev en su lugar.
         '--userconfig',
         npmrc,
+        // Otro archivo: npm 11 no admite el mismo para usuario y global.
         '--globalconfig',
-        npmrc,
+        npmrcGlobal,
         '--no-fund',
         '--no-audit',
         // Codex no tiene scripts de instalación; Claude Code sí los necesita (install.cjs).
@@ -288,6 +291,8 @@ describe('Agentes: instalación', () => {
       esperado('@openai/codex', false),
     ]);
     expect(readFileSync(npmrc, 'utf8')).toBe('');
+    expect(readFileSync(npmrcGlobal, 'utf8')).toBe('');
+    expect(npmrcGlobal).not.toBe(npmrc);
     // Si alguien escribió en él, se vacía antes de instalar.
     writeFileSync(npmrc, 'registry=https://otro.example.test/\n');
     await agentes.instalar('codex', true);
