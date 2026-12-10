@@ -98,4 +98,18 @@ export const qa022Tr: TextosQa022 = {
     perdida:
       'Bağlantı düzgün kapanmadan koptu. Sunucunun hâlâ açık olduğunu kontrol edin (kod {codigo}).',
   },
+  cripto: {
+    ayudaHash:
+      'Hash, metnin parmak izidir: aynı metin için hep aynıdır ve metin ondan geri elde edilemez. Bir dosyanın ya da verinin değişmediğini doğrulamaya yarar.',
+    ayudaBcrypt:
+      'bcrypt, parola saklamak için kullanılan hash’tir: bilerek yavaştır ve her seferinde farklı çıkar. Maliyet ne kadar süreceğini belirler (genelde 10–12).',
+    ayudaCodificar:
+      'Base64 ve URL kodlaması metnin yazılışını değiştirir, onu korumaz: herkes geri çevirebilir.',
+    ayudaGenerar:
+      'Veritabanları ve testler için benzersiz kimlikler (UUID) ve hızlı rastgele bir parola.',
+    ayudaJwt:
+      'JWT, birçok API’nin kullandığı imzalı bir geçiştir. Burada içeriği okunur; imza doğrulanmaz.',
+    masContrasenas: 'Gücünü ölçmek ya da daha fazla seçenek mi istiyorsunuz?',
+    abrirContrasenas: 'Parolalar’ı aç',
+  },
 };

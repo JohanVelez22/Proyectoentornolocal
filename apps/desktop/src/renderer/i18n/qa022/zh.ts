@@ -90,4 +90,15 @@ export const qa022Zh: TextosQa022 = {
     noConecta: '无法连接。请检查地址、端口以及服务器是否已启动（代码 {codigo}）。',
     perdida: '连接在未正常关闭的情况下中断。请检查服务器是否仍在运行（代码 {codigo}）。',
   },
+  cripto: {
+    ayudaHash:
+      '哈希是文本的指纹：同一文本总是得到相同结果，且无法由它还原文本。可用来检查文件或数据是否被改动。',
+    ayudaBcrypt:
+      'bcrypt 是用于保存密码的哈希：故意很慢，且每次结果不同。成本决定耗时（通常为 10–12）。',
+    ayudaCodificar: 'Base64 和 URL 编码只改变文本的写法，并不保护它：任何人都能还原。',
+    ayudaGenerar: '用于数据库和测试的唯一标识符（UUID），以及快速生成的随机密码。',
+    ayudaJwt: 'JWT 是许多 API 使用的签名凭证。这里只读取其内容，不校验签名。',
+    masContrasenas: '需要检测强度或更多选项？',
+    abrirContrasenas: '打开“密码”',
+  },
 };

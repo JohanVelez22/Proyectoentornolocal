@@ -101,4 +101,18 @@ export const qa022De: TextosQa022 = {
     perdida:
       'Die Verbindung ging ohne sauberes Schließen verloren. Prüfen Sie, ob der Server noch läuft (Code {codigo}).',
   },
+  cripto: {
+    ayudaHash:
+      'Ein Hash ist ein Fingerabdruck des Textes: immer gleich für denselben Text, und der Text lässt sich daraus nicht zurückgewinnen. Damit prüfen Sie, ob sich eine Datei oder ein Wert geändert hat.',
+    ayudaBcrypt:
+      'bcrypt ist der Hash zum Speichern von Passwörtern: absichtlich langsam und jedes Mal anders. Die Kosten legen die Dauer fest (üblich sind 10–12).',
+    ayudaCodificar:
+      'Base64 und URL-Kodierung ändern nur die Schreibweise eines Textes und schützen ihn nicht: Jeder kann sie rückgängig machen.',
+    ayudaGenerar:
+      'Eindeutige Kennungen (UUID) für Datenbanken und Tests sowie ein schnelles Zufallspasswort.',
+    ayudaJwt:
+      'Ein JWT ist ein signierter Ausweis, den viele APIs verwenden. Hier wird sein Inhalt gelesen; die Signatur wird nicht geprüft.',
+    masContrasenas: 'Stärke messen oder mehr Optionen?',
+    abrirContrasenas: 'Passwörter öffnen',
+  },
 };

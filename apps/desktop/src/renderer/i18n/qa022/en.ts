@@ -96,4 +96,17 @@ export const qa022En: TextosQa022 = {
     perdida:
       'The connection was lost without a clean close. Check that the server is still running (code {codigo}).',
   },
+  cripto: {
+    ayudaHash:
+      'A hash is a fingerprint of the text: always the same for the same text, and the text cannot be recovered from it. Use it to check that a file or value has not changed.',
+    ayudaBcrypt:
+      'bcrypt is the hash for storing passwords: it is slow on purpose and different every time. The cost sets how long it takes (10–12 is usual).',
+    ayudaCodificar:
+      'Base64 and URL encoding change how a text is written; they do not protect it: anyone can undo them.',
+    ayudaGenerar: 'Unique identifiers (UUID) for databases and tests, and a quick random password.',
+    ayudaJwt:
+      'A JWT is a signed pass used by many APIs. Here its content is read; the signature is not checked.',
+    masContrasenas: 'Need to measure strength or more options?',
+    abrirContrasenas: 'Open Passwords',
+  },
 };

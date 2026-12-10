@@ -96,4 +96,18 @@ export const qa022Pl: TextosQa022 = {
     perdida:
       'Połączenie zostało przerwane bez poprawnego zamknięcia. Sprawdź, czy serwer nadal działa (kod {codigo}).',
   },
+  cripto: {
+    ayudaHash:
+      'Hash to odcisk tekstu: dla tego samego tekstu zawsze taki sam i nie da się z niego odzyskać tekstu. Służy do sprawdzenia, czy plik lub wartość się nie zmieniły.',
+    ayudaBcrypt:
+      'bcrypt to hash do przechowywania haseł: celowo wolny i za każdym razem inny. Koszt określa, jak długo trwa (zwykle 10–12).',
+    ayudaCodificar:
+      'Base64 i kodowanie URL zmieniają zapis tekstu, ale go nie chronią: każdy może je odwrócić.',
+    ayudaGenerar:
+      'Unikalne identyfikatory (UUID) do baz danych i testów oraz szybkie losowe hasło.',
+    ayudaJwt:
+      'JWT to podpisana przepustka używana przez wiele API. Tutaj odczytuje się jej treść; podpis nie jest sprawdzany.',
+    masContrasenas: 'Chcesz zmierzyć siłę hasła lub mieć więcej opcji?',
+    abrirContrasenas: 'Otwórz Hasła',
+  },
 };

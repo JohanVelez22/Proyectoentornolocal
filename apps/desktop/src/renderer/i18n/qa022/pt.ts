@@ -96,4 +96,18 @@ export const qa022Pt: TextosQa022 = {
     perdida:
       'A conexão caiu sem um fechamento limpo. Confira se o servidor continua ligado (código {codigo}).',
   },
+  cripto: {
+    ayudaHash:
+      'Um hash é uma impressão digital do texto: sempre a mesma para o mesmo texto e não permite recuperá-lo. Serve para conferir que um arquivo ou dado não mudou.',
+    ayudaBcrypt:
+      'bcrypt é o hash para guardar senhas: é lento de propósito e sai diferente a cada vez. O custo define quanto demora (10–12 é o habitual).',
+    ayudaCodificar:
+      'Base64 e a codificação de URL mudam a forma de escrever um texto, não o protegem: qualquer um pode desfazê-las.',
+    ayudaGenerar:
+      'Identificadores únicos (UUID) para bancos de dados e testes, e uma senha rápida aleatória.',
+    ayudaJwt:
+      'Um JWT é um passe assinado usado por muitas APIs. Aqui se lê o conteúdo; a assinatura não é verificada.',
+    masContrasenas: 'Precisa medir a força ou de mais opções?',
+    abrirContrasenas: 'Abrir Senhas',
+  },
 };

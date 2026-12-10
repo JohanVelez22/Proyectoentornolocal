@@ -41,3 +41,18 @@ describe('Área de juego: etiquetas y motivo de «Ejecutar» (QA 0.2.2, H-04)', 
     expect(diccionarios.es.qa022.areaJuego.cargarEjemplo).toBe('Cargar un ejemplo');
   });
 });
+
+describe('Cripto: ayuda por pestaña, enlace a Contraseñas y etiqueta encima (QA 0.2.2, H-08)', () => {
+  it('cada pestaña lleva su línea de ayuda y «Generar» enlaza con Contraseñas', () => {
+    const v = fuente('Cripto.vue');
+    for (const k of ['ayudaHash', 'ayudaBcrypt', 'ayudaCodificar', 'ayudaGenerar', 'ayudaJwt']) {
+      expect(v).toContain(`{{ tq.${k} }}`);
+    }
+    expect(v).toContain("solicitudes.herramienta = 'contrasenas';");
+    expect(v).toContain('data-testid="cripto-abrir-contrasenas"');
+    // «Coste de bcrypt» encima de su campo.
+    expect(v).toMatch(
+      /<label class="campo-apilado">\s*<span class="herr-etiqueta">\{\{ t\.bcryptCoste \}\}<\/span>\s*<NInputNumber/,
+    );
+  });
+});

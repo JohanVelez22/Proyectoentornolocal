@@ -98,4 +98,18 @@ export const qa022It: TextosQa022 = {
     perdida:
       'La connessione si è interrotta senza una chiusura regolare. Controlli che il server sia ancora acceso (codice {codigo}).',
   },
+  cripto: {
+    ayudaHash:
+      'Un hash è un’impronta del testo: sempre uguale per lo stesso testo e non permette di recuperarlo. Serve a verificare che un file o un dato non sia cambiato.',
+    ayudaBcrypt:
+      'bcrypt è l’hash per conservare le password: è lento di proposito ed esce diverso ogni volta. Il costo stabilisce quanto impiega (10–12 è il valore abituale).',
+    ayudaCodificar:
+      'Base64 e la codifica URL cambiano il modo di scrivere un testo, non lo proteggono: chiunque può annullarle.',
+    ayudaGenerar:
+      'Identificatori univoci (UUID) per database e test, e una password casuale veloce.',
+    ayudaJwt:
+      'Un JWT è un pass firmato usato da molte API. Qui se ne legge il contenuto; la firma non viene verificata.',
+    masContrasenas: 'Serve misurarne la robustezza o più opzioni?',
+    abrirContrasenas: 'Apri Password',
+  },
 };

@@ -95,4 +95,18 @@ export const qa022Id: TextosQa022 = {
     perdida:
       'Koneksi terputus tanpa ditutup dengan benar. Pastikan server masih menyala (kode {codigo}).',
   },
+  cripto: {
+    ayudaHash:
+      'Hash adalah sidik jari teks: selalu sama untuk teks yang sama dan teks tidak bisa dipulihkan darinya. Gunakan untuk memastikan berkas atau data tidak berubah.',
+    ayudaBcrypt:
+      'bcrypt adalah hash untuk menyimpan kata sandi: sengaja lambat dan selalu berbeda. Biaya menentukan lamanya (biasanya 10–12).',
+    ayudaCodificar:
+      'Base64 dan pengodean URL hanya mengubah cara penulisan teks, tidak melindunginya: siapa pun bisa membaliknya.',
+    ayudaGenerar:
+      'Pengenal unik (UUID) untuk basis data dan pengujian, serta kata sandi acak cepat.',
+    ayudaJwt:
+      'JWT adalah tiket bertanda tangan yang dipakai banyak API. Di sini isinya dibaca; tanda tangan tidak diperiksa.',
+    masContrasenas: 'Perlu mengukur kekuatan atau opsi lain?',
+    abrirContrasenas: 'Buka Kata Sandi',
+  },
 };

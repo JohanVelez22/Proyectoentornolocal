@@ -99,4 +99,17 @@ export const qa022Nl: TextosQa022 = {
     perdida:
       'De verbinding is verbroken zonder nette afsluiting. Controleer of de server nog draait (code {codigo}).',
   },
+  cripto: {
+    ayudaHash:
+      'Een hash is een vingerafdruk van de tekst: altijd gelijk voor dezelfde tekst, en de tekst is er niet uit terug te halen. Hiermee controleert u of een bestand of waarde niet is gewijzigd.',
+    ayudaBcrypt:
+      'bcrypt is de hash om wachtwoorden op te slaan: bewust traag en elke keer anders. De kosten bepalen hoe lang het duurt (10–12 is gebruikelijk).',
+    ayudaCodificar:
+      'Base64 en URL-codering veranderen hoe een tekst wordt geschreven, ze beschermen hem niet: iedereen kan ze terugdraaien.',
+    ayudaGenerar: 'Unieke id’s (UUID) voor databases en tests, en een snel willekeurig wachtwoord.',
+    ayudaJwt:
+      'Een JWT is een ondertekende pas die veel API’s gebruiken. Hier wordt de inhoud gelezen; de handtekening wordt niet gecontroleerd.',
+    masContrasenas: 'Sterkte meten of meer opties nodig?',
+    abrirContrasenas: 'Wachtwoorden openen',
+  },
 };

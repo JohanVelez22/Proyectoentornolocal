@@ -99,6 +99,20 @@ export const qa022Es = {
     perdida:
       'Se perdió la conexión sin un cierre limpio. Revise que el servidor siga encendido (código {codigo}).',
   },
+  cripto: {
+    ayudaHash:
+      'Un hash es una huella del texto: siempre la misma para el mismo texto y no permite recuperarlo. Sirve para comprobar que un archivo o un dato no cambió.',
+    ayudaBcrypt:
+      'bcrypt es el hash para guardar contraseñas: es lento a propósito y cada vez sale distinto. El coste fija cuánto tarda (10–12 es lo habitual).',
+    ayudaCodificar:
+      'Base64 y la codificación de URL cambian la forma de escribir un texto, no lo protegen: cualquiera puede deshacerlas.',
+    ayudaGenerar:
+      'Identificadores únicos (UUID) para bases de datos y pruebas, y una contraseña rápida al azar.',
+    ayudaJwt:
+      'Un JWT es un pase firmado que usan muchas API. Aquí se lee su contenido; la firma no se comprueba.',
+    masContrasenas: '¿Necesita medir la fortaleza o más opciones?',
+    abrirContrasenas: 'Abrir Contraseñas',
+  },
 };
 
 export type TextosQa022 = typeof qa022Es;
