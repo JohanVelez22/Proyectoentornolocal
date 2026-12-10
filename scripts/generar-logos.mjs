@@ -73,6 +73,13 @@ export const LOGOS = {
   qwen: 'Qwen',
   google: 'Google',
   lmstudio: 'Lmstudio',
+  // Proveedores de correo (Correo › Proveedores SMTP): los que tiene Simple Icons. SendGrid,
+  // Postmark, Amazon SES y SMTP2GO no están: llevan su monograma (SeccionProveedoresSmtp).
+  brevo: 'Brevo',
+  gmail: 'Gmail',
+  mailgun: 'Mailgun',
+  mailtrap: 'Mailtrap',
+  resend: 'Resend',
 };
 
 /** Carpeta de simple-icons vista desde la app: sube por los `node_modules`, como hace Node. */

@@ -9,6 +9,8 @@ import { textos } from '../i18n';
 import DialogoEnvSmtp from './DialogoEnvSmtp.vue';
 import EstadoVacio from './EstadoVacio.vue';
 import DialogoProveedorSmtp from './DialogoProveedorSmtp.vue';
+import LogoTecnologia from './LogoTecnologia.vue';
+import { idLogoCorreo, monograma } from '../utilidades/logosTecnologia';
 
 const t = textos.correo.proveedores;
 const dialog = useDialog();
@@ -213,6 +215,15 @@ const estadoClave = (p: ProveedorSmtpPublico): string =>
         class="tarjeta wc-tarjeta-tema wc-tarjeta-tema--fija"
       >
         <div class="tarjeta-cabeza">
+          <!-- Cada proveedor con su logo (o su monograma si Simple Icons no lo tiene). -->
+          <span
+            class="logo-proveedor"
+            aria-hidden="true"
+            :data-logo-correo="idLogoCorreo(p.host) ?? 'monograma'"
+          >
+            <LogoTecnologia v-if="idLogoCorreo(p.host)" :id="idLogoCorreo(p.host)!" :tamano="18" />
+            <span v-else class="monograma">{{ monograma(p.nombre) }}</span>
+          </span>
           <strong>{{ p.nombre }}</strong>
           <span class="espacio" />
           <NButton size="tiny" ghost @click="usar(p)">{{ t.tarjeta.usar }}</NButton>
@@ -332,7 +343,23 @@ const estadoClave = (p: ProveedorSmtpPublico): string =>
 .tarjeta-cabeza {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: var(--wc-esp-1);
+}
+.logo-proveedor {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  margin-inline-end: var(--wc-esp-1);
+  border-radius: var(--wc-radio-sm);
+  background: color-mix(in srgb, var(--acento) 10%, transparent);
+}
+.monograma {
+  color: var(--wc-texto-principal);
+  font-size: var(--wc-texto-xs);
+  font-weight: 650;
+  letter-spacing: 0.02em;
 }
 .espacio {
   flex: 1;

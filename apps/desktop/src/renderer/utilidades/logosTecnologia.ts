@@ -106,7 +106,44 @@ const LOGO_DE_ID: Record<string, ClaveLogo | ClaveGenerica> = {
   antigravity: 'google',
   antigravityCli: 'google',
   lmstudio: 'lmstudio',
+  // Proveedores de correo saliente (Correo › Proveedores SMTP): ver `idLogoCorreo`.
+  brevo: 'brevo',
+  gmail: 'gmail',
+  mailgun: 'mailgun',
+  mailtrap: 'mailtrap',
+  resend: 'resend',
 };
+
+/**
+ * Proveedor de correo saliente por su servidor SMTP → id de logo (ronda del 11 dic, P2). Así cada
+ * tarjeta de Correo lleva el logo de su proveedor y no el mismo sobre para todos; los que no están
+ * en Simple Icons (SendGrid, Postmark, Amazon SES, SMTP2GO, o uno propio) devuelven null y la
+ * tarjeta pinta su monograma.
+ */
+export function idLogoCorreo(host: string): string | null {
+  const h = host.trim().toLowerCase();
+  const DOMINIOS: [string, string][] = [
+    ['mailtrap.io', 'mailtrap'],
+    ['resend.com', 'resend'],
+    ['brevo.com', 'brevo'],
+    ['sendinblue.com', 'brevo'],
+    ['mailgun.org', 'mailgun'],
+    ['gmail.com', 'gmail'],
+    ['googlemail.com', 'gmail'],
+  ];
+  return DOMINIOS.find(([d]) => h === d || h.endsWith(`.${d}`))?.[1] ?? null;
+}
+
+/** Monograma de un proveedor sin logo: las iniciales de sus dos primeras palabras (o 2 letras). */
+export function monograma(nombre: string): string {
+  const palabras = nombre
+    .trim()
+    .split(/[\s._-]+/)
+    .filter(Boolean);
+  const letras =
+    palabras.length >= 2 ? palabras[0]![0]! + palabras[1]![0]! : (palabras[0] ?? '?').slice(0, 2);
+  return letras.toUpperCase();
+}
 
 /**
  * Normaliza un id de la app: `php-8.4` → `php`, `mysql@8.4` (instancia) → `mysql`; mayúsculas
