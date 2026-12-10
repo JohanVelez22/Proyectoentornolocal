@@ -48,4 +48,39 @@ export const p10Uk: TextosP10 = {
       guardado: (sufijo: string) => `Нові сайти використовуватимуть .${sufijo}.`,
     },
   },
+  base: {
+    titulo: 'База даних',
+    origen: (archivo: string) => `За даними ${archivo} проєкту (пароль не показується).`,
+    servidor: (servidor: string, puerto: string) => `${servidor}, порт ${puerto}`,
+    tamano: (tamano: string) => `Розмір: ${tamano}`,
+    estados: {
+      existe: 'Існує',
+      noExiste: 'Не існує',
+      apagado: 'Сервер вимкнено',
+      externa: 'На іншому комп’ютері',
+      sinServidor: 'Немає сервера',
+    },
+    explicaciones: {
+      sinBase: 'Цей проєкт не використовує базу даних: ні .env, ні wp-config.php її не вказують.',
+      noExiste: (base: string) =>
+        `Проєкт вказує на базу ${base}, але її немає на сервері. Створіть її, щоб проєкт міг підключитися.`,
+      apagado:
+        'Сервер цієї бази вимкнено: увімкніть його, щоб перевірити базу й працювати з проєктом.',
+      externa: (host: string) => `База на іншому комп’ютері (${host}): WolfCore Dev нею не керує.`,
+      sinServidor: (motor: string) =>
+        `Там, де проєкт її шукає, немає сервера ${motor} від WolfCore Dev. Установіть його в розділі «Служби» або перевірте порт у .env.`,
+    },
+    acciones: {
+      abrir: 'Відкрити в менеджері',
+      respaldar: 'Створити копію',
+      encender: 'Увімкнути сервер',
+      crear: 'Створити базу',
+      verEnBases: 'Показати в «Базах даних»',
+    },
+    creada: (base: string) => `Базу ${base} створено.`,
+    columnaProyecto: 'Проєкт',
+    sinProyecto: 'Без проєкту',
+    irAlProyecto: (proyecto: string) => `Перейти до проєкту ${proyecto}`,
+    ayudaColumna: 'Проєкт, чий .env або wp-config.php використовує цю базу.',
+  },
 };

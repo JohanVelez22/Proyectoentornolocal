@@ -48,4 +48,42 @@ export const p10Fr: TextosP10 = {
       guardado: (sufijo: string) => `Les nouveaux sites utiliseront .${sufijo}.`,
     },
   },
+  base: {
+    titulo: 'Base de données',
+    origen: (archivo: string) =>
+      `D’après le ${archivo} du projet (le mot de passe n’est pas affiché).`,
+    servidor: (servidor: string, puerto: string) => `${servidor}, port ${puerto}`,
+    tamano: (tamano: string) => `Taille : ${tamano}`,
+    estados: {
+      existe: 'Existe',
+      noExiste: 'N’existe pas',
+      apagado: 'Serveur arrêté',
+      externa: 'Sur un autre ordinateur',
+      sinServidor: 'Aucun serveur',
+    },
+    explicaciones: {
+      sinBase:
+        'Ce projet n’utilise pas de base de données : ni son .env ni un wp-config.php n’en déclarent.',
+      noExiste: (base: string) =>
+        `Le projet pointe vers la base ${base}, mais elle n’existe pas sur le serveur. Créez-la pour que le projet puisse s’y connecter.`,
+      apagado:
+        'Le serveur de cette base est arrêté : démarrez-le pour la vérifier et utiliser le projet.',
+      externa: (host: string) =>
+        `La base est sur un autre ordinateur (${host}) : WolfCore Dev ne la gère pas.`,
+      sinServidor: (motor: string) =>
+        `Aucun serveur ${motor} de WolfCore Dev là où le projet la cherche. Installez-le dans Services ou vérifiez le port du .env.`,
+    },
+    acciones: {
+      abrir: 'Ouvrir dans le gestionnaire',
+      respaldar: 'Sauvegarder',
+      encender: 'Démarrer le serveur',
+      crear: 'Créer la base',
+      verEnBases: 'Voir dans Bases de données',
+    },
+    creada: (base: string) => `La base ${base} a été créée.`,
+    columnaProyecto: 'Projet',
+    sinProyecto: 'Aucun projet',
+    irAlProyecto: (proyecto: string) => `Aller au projet ${proyecto}`,
+    ayudaColumna: 'Projet dont le .env ou le wp-config.php utilise cette base.',
+  },
 };

@@ -199,6 +199,7 @@ import {
   leerEnvAcotado,
   type BaseProyecto,
 } from './bd/baseProyecto';
+import { relacionarBases, type RelacionBaseProyecto } from './bd/relacionProyectos';
 
 export { LIMITE_ENV_BYTES } from './bd/baseProyecto';
 import { nombreEjecutable, rutaDentroDe } from './plataforma/sistema';
@@ -5694,6 +5695,21 @@ export class Nucleo {
     const sitio = await this.sitioPorId(sitioId);
     const base = await baseDelProyecto(sitio.carpeta);
     return { base, url: base ? await this.adminer.urlProyecto(base) : null };
+  }
+
+  /**
+   * Base de cada proyecto (P10): la que declara su .env o wp-config.php (sin la clave), el
+   * servidor de WolfCore Dev que la sirve y si existe en él. Solo lee; no enciende nada.
+   */
+  async relacionBasesProyectos(): Promise<RelacionBaseProyecto[]> {
+    const sitios = await this.sitios.listar();
+    return relacionarBases(
+      sitios.filter((s) => s.tipo !== 'proxy'),
+      {
+        instancias: () => this.instanciasSqlPropias(),
+        listar: (id) => this.bd.listar(id as IdInstancia),
+      },
+    );
   }
 
   /** Activa el acceso FTP del sitio (usuario = id del sitio, clave aleatoria) y la devuelve. */

@@ -48,4 +48,42 @@ export const p10It: TextosP10 = {
       guardado: (sufijo: string) => `I nuovi siti useranno .${sufijo}.`,
     },
   },
+  base: {
+    titulo: 'Database',
+    origen: (archivo: string) =>
+      `Secondo il ${archivo} del progetto (la password non viene mostrata).`,
+    servidor: (servidor: string, puerto: string) => `${servidor}, porta ${puerto}`,
+    tamano: (tamano: string) => `Occupa ${tamano}`,
+    estados: {
+      existe: 'Esiste',
+      noExiste: 'Non esiste',
+      apagado: 'Server spento',
+      externa: 'Su un altro computer',
+      sinServidor: 'Nessun server',
+    },
+    explicaciones: {
+      sinBase:
+        'Questo progetto non usa un database: né il suo .env né un wp-config.php ne dichiarano uno.',
+      noExiste: (base: string) =>
+        `Il progetto punta al database ${base}, ma non esiste sul server. Lo crei perché il progetto possa connettersi.`,
+      apagado:
+        'Il server di questo database è spento: lo accenda per verificarlo e usare il progetto.',
+      externa: (host: string) =>
+        `Il database è su un altro computer (${host}): WolfCore Dev non lo gestisce.`,
+      sinServidor: (motor: string) =>
+        `Non c’è un server ${motor} di WolfCore Dev dove il progetto lo cerca. Lo installi in Servizi o controlli la porta nel .env.`,
+    },
+    acciones: {
+      abrir: 'Apri nel gestore',
+      respaldar: 'Esegui backup',
+      encender: 'Accendi il server',
+      crear: 'Crea il database',
+      verEnBases: 'Vedi in Database',
+    },
+    creada: (base: string) => `Il database ${base} è stato creato.`,
+    columnaProyecto: 'Progetto',
+    sinProyecto: 'Nessun progetto',
+    irAlProyecto: (proyecto: string) => `Vai al progetto ${proyecto}`,
+    ayudaColumna: 'Progetto il cui .env o wp-config.php usa questo database.',
+  },
 };

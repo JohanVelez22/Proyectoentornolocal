@@ -1918,6 +1918,7 @@ const TABLA: Record<RutaIpc, Manejador> = {
   'adminer.instalar': (n) => n.instalarAdminer(),
   'adminer.disponibilidad': (n) => n.disponibilidadAdminer(),
   'adminer.proyecto': (n, _s, id) => n.adminerProyecto(idNoVacio(id)),
+  'adminer.relacion': (n) => n.relacionBasesProyectos(),
   'adminer.url': (n, _s, motor, usuario) => {
     const m = motorBd(motor);
     return n.urlAdminer(m, nombreBase(m === 'mongodb' ? 'mysql' : m, usuario, 'usuario'));

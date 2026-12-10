@@ -124,6 +124,7 @@ import type {
   AvisoExtensionPhp,
   RespaldoIni,
   BaseProyecto,
+  RelacionBaseProyecto,
   IdTerminal,
   TerminalDisponible,
   EditorDisponible,
@@ -777,6 +778,7 @@ export type {
   DisponibilidadPhpMyAdmin,
   HerramientaBd,
   BaseProyecto,
+  RelacionBaseProyecto,
   IdTerminal,
   TerminalDisponible,
   EditorDisponible,
@@ -1789,6 +1791,11 @@ export interface ApiEntorno {
     url(motor: MotorBd, usuario: string): Promise<string | null>;
     /** Base del proyecto (según su .env) y su URL de Adminer, sin clave; url null si no hay. */
     proyecto(sitioId: string): Promise<{ base: BaseProyecto | null; url: string | null }>;
+    /**
+     * Base de cada proyecto (de su .env o wp-config.php, sin la clave), el servidor que la sirve
+     * y si existe: para «¿cuál es de cuál?» en Proyectos y Bases de datos.
+     */
+    relacion(): Promise<RelacionBaseProyecto[]>;
   };
   phpmyadmin: {
     instalar(): Promise<void>;
@@ -4127,6 +4134,7 @@ export const RUTAS_IPC = [
   'adminer.disponibilidad',
   'adminer.url',
   'adminer.proyecto',
+  'adminer.relacion',
   'phpmyadmin.instalar',
   'phpmyadmin.disponibilidad',
   'accesoBd.abrir',

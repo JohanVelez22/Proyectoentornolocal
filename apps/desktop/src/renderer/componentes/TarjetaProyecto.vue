@@ -83,6 +83,7 @@ import SeccionServidorWebSitio from './SeccionServidorWebSitio.vue';
 import SeccionPruebasSitio from './SeccionPruebasSitio.vue';
 import SeccionSandboxSitio from './SeccionSandboxSitio.vue';
 import SeccionTopologiaSitio from './SeccionTopologiaSitio.vue';
+import SeccionBaseProyecto from './SeccionBaseProyecto.vue';
 import { destinoIa } from '../rutas';
 import { abiertaActual, alternarTarjeta } from '../utilidades/proyectosPlegado';
 
@@ -826,6 +827,7 @@ function abrirCarpeta(): void {
           {{ tp.tarjeta.reinstalar }}
         </NButton>
       </div>
+      <SeccionBaseProyecto :sitio="sitio" />
       <ProcesosProyecto :sitio="sitio" @aplicado="(r) => emit('aplicado', r)" />
       <SeccionReverb :sitio="sitio" @proponer="(s, v) => emit('proponerEnv', s, v)" />
       <SeccionTareasSitio :sitio="sitio" />

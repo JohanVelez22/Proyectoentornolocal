@@ -48,4 +48,41 @@ export const p10Ja: TextosP10 = {
       guardado: (sufijo: string) => `新しいサイトは .${sufijo} を使います。`,
     },
   },
+  base: {
+    titulo: 'データベース',
+    origen: (archivo: string) => `プロジェクトの ${archivo} による（パスワードは表示されません）。`,
+    servidor: (servidor: string, puerto: string) => `${servidor}、ポート ${puerto}`,
+    tamano: (tamano: string) => `サイズ：${tamano}`,
+    estados: {
+      existe: 'あり',
+      noExiste: 'なし',
+      apagado: 'サーバー停止中',
+      externa: '別のコンピューター',
+      sinServidor: 'サーバーなし',
+    },
+    explicaciones: {
+      sinBase:
+        'このプロジェクトはデータベースを使いません。.env にも wp-config.php にも指定がありません。',
+      noExiste: (base: string) =>
+        `プロジェクトはデータベース ${base} を指していますが、サーバーにありません。プロジェクトが接続できるよう作成してください。`,
+      apagado:
+        'このデータベースのサーバーは停止しています。確認してプロジェクトを使うには起動してください。',
+      externa: (host: string) =>
+        `データベースは別のコンピューター（${host}）にあります。WolfCore Dev では管理しません。`,
+      sinServidor: (motor: string) =>
+        `プロジェクトが探す場所に WolfCore Dev の ${motor} サーバーがありません。「サービス」でインストールするか、.env のポートを確認してください。`,
+    },
+    acciones: {
+      abrir: '管理ツールで開く',
+      respaldar: 'バックアップ',
+      encender: 'サーバーを起動',
+      crear: 'データベースを作成',
+      verEnBases: '「データベース」で表示',
+    },
+    creada: (base: string) => `データベース ${base} を作成しました。`,
+    columnaProyecto: 'プロジェクト',
+    sinProyecto: 'プロジェクトなし',
+    irAlProyecto: (proyecto: string) => `プロジェクト ${proyecto} へ移動`,
+    ayudaColumna: '.env または wp-config.php でこのデータベースを使うプロジェクト。',
+  },
 };

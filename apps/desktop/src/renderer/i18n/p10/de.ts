@@ -48,4 +48,42 @@ export const p10De: TextosP10 = {
       guardado: (sufijo: string) => `Neue Websites verwenden .${sufijo}.`,
     },
   },
+  base: {
+    titulo: 'Datenbank',
+    origen: (archivo: string) =>
+      `Laut ${archivo} des Projekts (das Passwort wird nicht angezeigt).`,
+    servidor: (servidor: string, puerto: string) => `${servidor}, Port ${puerto}`,
+    tamano: (tamano: string) => `Größe: ${tamano}`,
+    estados: {
+      existe: 'Vorhanden',
+      noExiste: 'Nicht vorhanden',
+      apagado: 'Server aus',
+      externa: 'Auf einem anderen Computer',
+      sinServidor: 'Kein Server',
+    },
+    explicaciones: {
+      sinBase:
+        'Dieses Projekt nutzt keine Datenbank: Weder seine .env noch eine wp-config.php geben eine an.',
+      noExiste: (base: string) =>
+        `Das Projekt verweist auf die Datenbank ${base}, die auf dem Server nicht existiert. Legen Sie sie an, damit sich das Projekt verbinden kann.`,
+      apagado:
+        'Der Server dieser Datenbank ist aus: Schalten Sie ihn ein, um sie zu prüfen und das Projekt zu nutzen.',
+      externa: (host: string) =>
+        `Die Datenbank liegt auf einem anderen Computer (${host}): WolfCore Dev verwaltet sie nicht.`,
+      sinServidor: (motor: string) =>
+        `Es gibt keinen ${motor}-Server von WolfCore Dev dort, wo das Projekt ihn sucht. Installieren Sie ihn unter Dienste oder prüfen Sie den Port in der .env.`,
+    },
+    acciones: {
+      abrir: 'Im Manager öffnen',
+      respaldar: 'Sichern',
+      encender: 'Server einschalten',
+      crear: 'Datenbank anlegen',
+      verEnBases: 'In Datenbanken ansehen',
+    },
+    creada: (base: string) => `Die Datenbank ${base} wurde angelegt.`,
+    columnaProyecto: 'Projekt',
+    sinProyecto: 'Kein Projekt',
+    irAlProyecto: (proyecto: string) => `Zum Projekt ${proyecto}`,
+    ayudaColumna: 'Projekt, dessen .env oder wp-config.php diese Datenbank nutzt.',
+  },
 };

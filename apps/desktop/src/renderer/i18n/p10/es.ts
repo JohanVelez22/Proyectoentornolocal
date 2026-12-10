@@ -49,6 +49,43 @@ export const p10Es = {
       guardado: (sufijo: string) => `Los sitios nuevos usarán .${sufijo}.`,
     },
   },
+  /** Qué base usa cada proyecto: sección del proyecto y etiqueta en Bases de datos. */
+  base: {
+    titulo: 'Base de datos',
+    origen: (archivo: string) => `Según ${archivo} del proyecto (la contraseña no se muestra).`,
+    servidor: (servidor: string, puerto: string) => `${servidor}, puerto ${puerto}`,
+    tamano: (tamano: string) => `Ocupa ${tamano}`,
+    estados: {
+      existe: 'Existe',
+      noExiste: 'No existe',
+      apagado: 'Servidor apagado',
+      externa: 'En otro equipo',
+      sinServidor: 'Sin servidor',
+    },
+    explicaciones: {
+      sinBase: 'Este proyecto no usa base de datos: ni su .env ni un wp-config.php declaran una.',
+      noExiste: (base: string) =>
+        `El proyecto apunta a la base ${base}, pero no existe en el servidor. Créela para que el proyecto pueda conectarse.`,
+      apagado:
+        'El servidor de esta base está apagado: enciéndalo para comprobarla y usar el proyecto.',
+      externa: (host: string) =>
+        `La base está en otro equipo (${host}): WolfCore Dev no la administra.`,
+      sinServidor: (motor: string) =>
+        `No hay un servidor ${motor} de WolfCore Dev donde el proyecto la busca. Instálelo en Servicios o revise el puerto del .env.`,
+    },
+    acciones: {
+      abrir: 'Abrir en el gestor',
+      respaldar: 'Respaldar',
+      encender: 'Encender el servidor',
+      crear: 'Crear la base',
+      verEnBases: 'Ver en Bases de datos',
+    },
+    creada: (base: string) => `Se creó la base ${base}.`,
+    columnaProyecto: 'Proyecto',
+    sinProyecto: 'Sin proyecto',
+    irAlProyecto: (proyecto: string) => `Ir al proyecto ${proyecto}`,
+    ayudaColumna: 'Proyecto cuyo .env o wp-config.php usa esta base.',
+  },
 };
 
 export type TextosP10 = typeof p10Es;

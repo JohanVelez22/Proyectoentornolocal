@@ -48,4 +48,40 @@ export const p10Ko: TextosP10 = {
       guardado: (sufijo: string) => `새 사이트는 .${sufijo}을(를) 사용합니다.`,
     },
   },
+  base: {
+    titulo: '데이터베이스',
+    origen: (archivo: string) => `프로젝트의 ${archivo} 기준(비밀번호는 표시하지 않음).`,
+    servidor: (servidor: string, puerto: string) => `${servidor}, 포트 ${puerto}`,
+    tamano: (tamano: string) => `크기: ${tamano}`,
+    estados: {
+      existe: '있음',
+      noExiste: '없음',
+      apagado: '서버 꺼짐',
+      externa: '다른 컴퓨터',
+      sinServidor: '서버 없음',
+    },
+    explicaciones: {
+      sinBase:
+        '이 프로젝트는 데이터베이스를 사용하지 않습니다. .env와 wp-config.php 모두 선언하지 않았습니다.',
+      noExiste: (base: string) =>
+        `프로젝트가 데이터베이스 ${base}을(를) 가리키지만 서버에 없습니다. 프로젝트가 연결할 수 있도록 만드세요.`,
+      apagado: '이 데이터베이스의 서버가 꺼져 있습니다. 확인하고 프로젝트를 사용하려면 켜세요.',
+      externa: (host: string) =>
+        `데이터베이스가 다른 컴퓨터(${host})에 있습니다. WolfCore Dev가 관리하지 않습니다.`,
+      sinServidor: (motor: string) =>
+        `프로젝트가 찾는 위치에 WolfCore Dev의 ${motor} 서버가 없습니다. 서비스에서 설치하거나 .env의 포트를 확인하세요.`,
+    },
+    acciones: {
+      abrir: '관리 도구에서 열기',
+      respaldar: '백업',
+      encender: '서버 켜기',
+      crear: '데이터베이스 만들기',
+      verEnBases: '데이터베이스에서 보기',
+    },
+    creada: (base: string) => `데이터베이스 ${base}을(를) 만들었습니다.`,
+    columnaProyecto: '프로젝트',
+    sinProyecto: '프로젝트 없음',
+    irAlProyecto: (proyecto: string) => `${proyecto} 프로젝트로 이동`,
+    ayudaColumna: '.env 또는 wp-config.php에서 이 데이터베이스를 사용하는 프로젝트.',
+  },
 };

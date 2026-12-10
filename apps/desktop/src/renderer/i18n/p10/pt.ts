@@ -48,4 +48,39 @@ export const p10Pt: TextosP10 = {
       guardado: (sufijo: string) => `Os sites novos usarão .${sufijo}.`,
     },
   },
+  base: {
+    titulo: 'Banco de dados',
+    origen: (archivo: string) => `Segundo o ${archivo} do projeto (a senha não é mostrada).`,
+    servidor: (servidor: string, puerto: string) => `${servidor}, porta ${puerto}`,
+    tamano: (tamano: string) => `Ocupa ${tamano}`,
+    estados: {
+      existe: 'Existe',
+      noExiste: 'Não existe',
+      apagado: 'Servidor desligado',
+      externa: 'Em outro computador',
+      sinServidor: 'Sem servidor',
+    },
+    explicaciones: {
+      sinBase: 'Este projeto não usa banco de dados: nem o .env nem um wp-config.php declaram um.',
+      noExiste: (base: string) =>
+        `O projeto aponta para o banco ${base}, mas ele não existe no servidor. Crie-o para que o projeto possa se conectar.`,
+      apagado: 'O servidor deste banco está desligado: ligue-o para verificá-lo e usar o projeto.',
+      externa: (host: string) =>
+        `O banco está em outro computador (${host}): o WolfCore Dev não o administra.`,
+      sinServidor: (motor: string) =>
+        `Não há um servidor ${motor} do WolfCore Dev onde o projeto o procura. Instale-o em Serviços ou revise a porta do .env.`,
+    },
+    acciones: {
+      abrir: 'Abrir no gerenciador',
+      respaldar: 'Fazer backup',
+      encender: 'Ligar o servidor',
+      crear: 'Criar o banco',
+      verEnBases: 'Ver em Bancos de dados',
+    },
+    creada: (base: string) => `O banco ${base} foi criado.`,
+    columnaProyecto: 'Projeto',
+    sinProyecto: 'Sem projeto',
+    irAlProyecto: (proyecto: string) => `Ir ao projeto ${proyecto}`,
+    ayudaColumna: 'Projeto cujo .env ou wp-config.php usa este banco.',
+  },
 };

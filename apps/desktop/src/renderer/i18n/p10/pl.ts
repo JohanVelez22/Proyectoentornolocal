@@ -48,4 +48,40 @@ export const p10Pl: TextosP10 = {
       guardado: (sufijo: string) => `Nowe strony będą używać .${sufijo}.`,
     },
   },
+  base: {
+    titulo: 'Baza danych',
+    origen: (archivo: string) => `Według ${archivo} projektu (hasło nie jest pokazywane).`,
+    servidor: (servidor: string, puerto: string) => `${servidor}, port ${puerto}`,
+    tamano: (tamano: string) => `Rozmiar: ${tamano}`,
+    estados: {
+      existe: 'Istnieje',
+      noExiste: 'Nie istnieje',
+      apagado: 'Serwer wyłączony',
+      externa: 'Na innym komputerze',
+      sinServidor: 'Brak serwera',
+    },
+    explicaciones: {
+      sinBase:
+        'Ten projekt nie używa bazy danych: ani jego .env, ani wp-config.php jej nie deklarują.',
+      noExiste: (base: string) =>
+        `Projekt wskazuje bazę ${base}, ale nie ma jej na serwerze. Utwórz ją, aby projekt mógł się połączyć.`,
+      apagado: 'Serwer tej bazy jest wyłączony: włącz go, aby ją sprawdzić i używać projektu.',
+      externa: (host: string) =>
+        `Baza jest na innym komputerze (${host}): WolfCore Dev nią nie zarządza.`,
+      sinServidor: (motor: string) =>
+        `Tam, gdzie projekt jej szuka, nie ma serwera ${motor} WolfCore Dev. Zainstaluj go w Usługach lub sprawdź port w .env.`,
+    },
+    acciones: {
+      abrir: 'Otwórz w menedżerze',
+      respaldar: 'Utwórz kopię',
+      encender: 'Włącz serwer',
+      crear: 'Utwórz bazę',
+      verEnBases: 'Pokaż w Bazach danych',
+    },
+    creada: (base: string) => `Utworzono bazę ${base}.`,
+    columnaProyecto: 'Projekt',
+    sinProyecto: 'Bez projektu',
+    irAlProyecto: (proyecto: string) => `Przejdź do projektu ${proyecto}`,
+    ayudaColumna: 'Projekt, którego .env lub wp-config.php używa tej bazy.',
+  },
 };

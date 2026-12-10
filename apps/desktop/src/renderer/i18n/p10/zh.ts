@@ -45,4 +45,38 @@ export const p10Zh: TextosP10 = {
       guardado: (sufijo: string) => `新站点将使用 .${sufijo}。`,
     },
   },
+  base: {
+    titulo: '数据库',
+    origen: (archivo: string) => `依据项目的 ${archivo}（不显示密码）。`,
+    servidor: (servidor: string, puerto: string) => `${servidor}，端口 ${puerto}`,
+    tamano: (tamano: string) => `大小：${tamano}`,
+    estados: {
+      existe: '存在',
+      noExiste: '不存在',
+      apagado: '服务器已关闭',
+      externa: '在另一台电脑上',
+      sinServidor: '无服务器',
+    },
+    explicaciones: {
+      sinBase: '此项目不使用数据库：其 .env 和 wp-config.php 都没有声明数据库。',
+      noExiste: (base: string) =>
+        `项目指向数据库 ${base}，但服务器上不存在。请创建它，以便项目能够连接。`,
+      apagado: '此数据库的服务器已关闭：请启动它以检查数据库并使用项目。',
+      externa: (host: string) => `数据库位于另一台电脑（${host}）：WolfCore Dev 不管理它。`,
+      sinServidor: (motor: string) =>
+        `在项目查找的位置没有 WolfCore Dev 的 ${motor} 服务器。请在“服务”中安装，或检查 .env 中的端口。`,
+    },
+    acciones: {
+      abrir: '在管理器中打开',
+      respaldar: '备份',
+      encender: '启动服务器',
+      crear: '创建数据库',
+      verEnBases: '在“数据库”中查看',
+    },
+    creada: (base: string) => `已创建数据库 ${base}。`,
+    columnaProyecto: '项目',
+    sinProyecto: '无项目',
+    irAlProyecto: (proyecto: string) => `前往项目 ${proyecto}`,
+    ayudaColumna: '其 .env 或 wp-config.php 使用此数据库的项目。',
+  },
 };

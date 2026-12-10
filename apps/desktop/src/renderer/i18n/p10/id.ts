@@ -48,4 +48,40 @@ export const p10Id: TextosP10 = {
       guardado: (sufijo: string) => `Situs baru akan memakai .${sufijo}.`,
     },
   },
+  base: {
+    titulo: 'Basis data',
+    origen: (archivo: string) => `Menurut ${archivo} proyek (kata sandi tidak ditampilkan).`,
+    servidor: (servidor: string, puerto: string) => `${servidor}, port ${puerto}`,
+    tamano: (tamano: string) => `Ukuran: ${tamano}`,
+    estados: {
+      existe: 'Ada',
+      noExiste: 'Tidak ada',
+      apagado: 'Server mati',
+      externa: 'Di komputer lain',
+      sinServidor: 'Tanpa server',
+    },
+    explicaciones: {
+      sinBase:
+        'Proyek ini tidak memakai basis data: baik .env maupun wp-config.php tidak menyatakannya.',
+      noExiste: (base: string) =>
+        `Proyek menunjuk ke basis data ${base}, tetapi tidak ada di server. Buatlah agar proyek dapat terhubung.`,
+      apagado: 'Server basis data ini mati: nyalakan untuk memeriksanya dan memakai proyek.',
+      externa: (host: string) =>
+        `Basis data ada di komputer lain (${host}): WolfCore Dev tidak mengelolanya.`,
+      sinServidor: (motor: string) =>
+        `Tidak ada server ${motor} WolfCore Dev di tempat proyek mencarinya. Pasang di Layanan atau periksa port di .env.`,
+    },
+    acciones: {
+      abrir: 'Buka di pengelola',
+      respaldar: 'Cadangkan',
+      encender: 'Nyalakan server',
+      crear: 'Buat basis data',
+      verEnBases: 'Lihat di Basis data',
+    },
+    creada: (base: string) => `Basis data ${base} telah dibuat.`,
+    columnaProyecto: 'Proyek',
+    sinProyecto: 'Tanpa proyek',
+    irAlProyecto: (proyecto: string) => `Ke proyek ${proyecto}`,
+    ayudaColumna: 'Proyek yang .env atau wp-config.php-nya memakai basis data ini.',
+  },
 };

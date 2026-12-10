@@ -48,4 +48,41 @@ export const p10En: TextosP10 = {
       guardado: (sufijo: string) => `New sites will use .${sufijo}.`,
     },
   },
+  base: {
+    titulo: 'Database',
+    origen: (archivo: string) =>
+      `According to the project’s ${archivo} (the password is not shown).`,
+    servidor: (servidor: string, puerto: string) => `${servidor}, port ${puerto}`,
+    tamano: (tamano: string) => `Size: ${tamano}`,
+    estados: {
+      existe: 'Exists',
+      noExiste: 'Does not exist',
+      apagado: 'Server off',
+      externa: 'On another computer',
+      sinServidor: 'No server',
+    },
+    explicaciones: {
+      sinBase:
+        'This project does not use a database: neither its .env nor a wp-config.php declares one.',
+      noExiste: (base: string) =>
+        `The project points to the database ${base}, but it does not exist on the server. Create it so the project can connect.`,
+      apagado: 'The server for this database is off: turn it on to check it and use the project.',
+      externa: (host: string) =>
+        `The database is on another computer (${host}): WolfCore Dev does not manage it.`,
+      sinServidor: (motor: string) =>
+        `There is no WolfCore Dev ${motor} server where the project looks for it. Install it in Services or check the port in the .env.`,
+    },
+    acciones: {
+      abrir: 'Open in the manager',
+      respaldar: 'Back up',
+      encender: 'Turn on the server',
+      crear: 'Create the database',
+      verEnBases: 'View in Databases',
+    },
+    creada: (base: string) => `The database ${base} was created.`,
+    columnaProyecto: 'Project',
+    sinProyecto: 'No project',
+    irAlProyecto: (proyecto: string) => `Go to project ${proyecto}`,
+    ayudaColumna: 'Project whose .env or wp-config.php uses this database.',
+  },
 };

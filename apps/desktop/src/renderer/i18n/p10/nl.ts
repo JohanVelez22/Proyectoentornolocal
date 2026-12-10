@@ -48,4 +48,42 @@ export const p10Nl: TextosP10 = {
       guardado: (sufijo: string) => `Nieuwe sites gebruiken .${sufijo}.`,
     },
   },
+  base: {
+    titulo: 'Database',
+    origen: (archivo: string) =>
+      `Volgens het ${archivo} van het project (het wachtwoord wordt niet getoond).`,
+    servidor: (servidor: string, puerto: string) => `${servidor}, poort ${puerto}`,
+    tamano: (tamano: string) => `Grootte: ${tamano}`,
+    estados: {
+      existe: 'Bestaat',
+      noExiste: 'Bestaat niet',
+      apagado: 'Server uit',
+      externa: 'Op een andere computer',
+      sinServidor: 'Geen server',
+    },
+    explicaciones: {
+      sinBase:
+        'Dit project gebruikt geen database: noch de .env noch een wp-config.php noemt er een.',
+      noExiste: (base: string) =>
+        `Het project verwijst naar database ${base}, maar die bestaat niet op de server. Maak hem aan zodat het project verbinding kan maken.`,
+      apagado:
+        'De server van deze database staat uit: zet hem aan om hem te controleren en het project te gebruiken.',
+      externa: (host: string) =>
+        `De database staat op een andere computer (${host}): WolfCore Dev beheert hem niet.`,
+      sinServidor: (motor: string) =>
+        `Er is geen ${motor}-server van WolfCore Dev waar het project hem zoekt. Installeer hem bij Services of controleer de poort in de .env.`,
+    },
+    acciones: {
+      abrir: 'Openen in beheerder',
+      respaldar: 'Back-up maken',
+      encender: 'Server aanzetten',
+      crear: 'Database aanmaken',
+      verEnBases: 'Bekijken in Databases',
+    },
+    creada: (base: string) => `Database ${base} is aangemaakt.`,
+    columnaProyecto: 'Project',
+    sinProyecto: 'Geen project',
+    irAlProyecto: (proyecto: string) => `Naar project ${proyecto}`,
+    ayudaColumna: 'Project waarvan de .env of wp-config.php deze database gebruikt.',
+  },
 };

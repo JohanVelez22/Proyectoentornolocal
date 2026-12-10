@@ -48,4 +48,40 @@ export const p10Tr: TextosP10 = {
       guardado: (sufijo: string) => `Yeni siteler .${sufijo} kullanacak.`,
     },
   },
+  base: {
+    titulo: 'Veritabanı',
+    origen: (archivo: string) => `Projenin ${archivo} dosyasına göre (parola gösterilmez).`,
+    servidor: (servidor: string, puerto: string) => `${servidor}, port ${puerto}`,
+    tamano: (tamano: string) => `Boyut: ${tamano}`,
+    estados: {
+      existe: 'Var',
+      noExiste: 'Yok',
+      apagado: 'Sunucu kapalı',
+      externa: 'Başka bir bilgisayarda',
+      sinServidor: 'Sunucu yok',
+    },
+    explicaciones: {
+      sinBase:
+        'Bu proje veritabanı kullanmıyor: ne .env ne de bir wp-config.php veritabanı belirtiyor.',
+      noExiste: (base: string) =>
+        `Proje ${base} veritabanını gösteriyor ama sunucuda yok. Projenin bağlanabilmesi için oluşturun.`,
+      apagado: 'Bu veritabanının sunucusu kapalı: kontrol etmek ve projeyi kullanmak için açın.',
+      externa: (host: string) =>
+        `Veritabanı başka bir bilgisayarda (${host}): WolfCore Dev onu yönetmez.`,
+      sinServidor: (motor: string) =>
+        `Projenin aradığı yerde WolfCore Dev’e ait bir ${motor} sunucusu yok. Hizmetler’den kurun veya .env’deki portu kontrol edin.`,
+    },
+    acciones: {
+      abrir: 'Yöneticide aç',
+      respaldar: 'Yedekle',
+      encender: 'Sunucuyu aç',
+      crear: 'Veritabanını oluştur',
+      verEnBases: 'Veritabanları’nda gör',
+    },
+    creada: (base: string) => `${base} veritabanı oluşturuldu.`,
+    columnaProyecto: 'Proje',
+    sinProyecto: 'Proje yok',
+    irAlProyecto: (proyecto: string) => `${proyecto} projesine git`,
+    ayudaColumna: '.env veya wp-config.php dosyası bu veritabanını kullanan proje.',
+  },
 };

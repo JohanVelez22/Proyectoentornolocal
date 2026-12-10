@@ -305,6 +305,7 @@ const api: ApiEntorno = {
     disponibilidad: () => invocar('adminer.disponibilidad'),
     url: (motor, usuario) => invocar('adminer.url', motor, usuario),
     proyecto: (id) => invocar('adminer.proyecto', id),
+    relacion: () => invocar('adminer.relacion'),
   },
   phpmyadmin: {
     instalar: () => invocar('phpmyadmin.instalar'),

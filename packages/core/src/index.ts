@@ -141,6 +141,7 @@ export type {
   RefTabla,
 } from './bd/esquema';
 export * from './bd/baseProyecto';
+export * from './bd/relacionProyectos';
 export * from './herramientas/composer';
 export * from './herramientas/terminal';
 export type { ResultadoAbrirEditor } from './herramientas/editor';

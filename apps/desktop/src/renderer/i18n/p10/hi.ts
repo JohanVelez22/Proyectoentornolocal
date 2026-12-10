@@ -47,4 +47,39 @@ export const p10Hi: TextosP10 = {
       guardado: (sufijo: string) => `नई साइटें .${sufijo} का उपयोग करेंगी।`,
     },
   },
+  base: {
+    titulo: 'डेटाबेस',
+    origen: (archivo: string) => `प्रोजेक्ट की ${archivo} के अनुसार (पासवर्ड नहीं दिखाया जाता)।`,
+    servidor: (servidor: string, puerto: string) => `${servidor}, पोर्ट ${puerto}`,
+    tamano: (tamano: string) => `आकार: ${tamano}`,
+    estados: {
+      existe: 'मौजूद है',
+      noExiste: 'मौजूद नहीं',
+      apagado: 'सर्वर बंद',
+      externa: 'दूसरे कंप्यूटर पर',
+      sinServidor: 'कोई सर्वर नहीं',
+    },
+    explicaciones: {
+      sinBase:
+        'यह प्रोजेक्ट डेटाबेस का उपयोग नहीं करता: न इसकी .env और न कोई wp-config.php कोई डेटाबेस बताती है।',
+      noExiste: (base: string) =>
+        `प्रोजेक्ट डेटाबेस ${base} की ओर इशारा करता है, पर वह सर्वर पर मौजूद नहीं है। प्रोजेक्ट कनेक्ट हो सके, इसलिए इसे बनाएँ।`,
+      apagado: 'इस डेटाबेस का सर्वर बंद है: इसे जाँचने और प्रोजेक्ट उपयोग करने के लिए चालू करें।',
+      externa: (host: string) => `डेटाबेस दूसरे कंप्यूटर (${host}) पर है: WolfCore Dev इसे प्रबंधित नहीं करता।`,
+      sinServidor: (motor: string) =>
+        `जहाँ प्रोजेक्ट इसे खोजता है, वहाँ WolfCore Dev का कोई ${motor} सर्वर नहीं है। इसे सेवाएँ में इंस्टॉल करें या .env का पोर्ट जाँचें।`,
+    },
+    acciones: {
+      abrir: 'मैनेजर में खोलें',
+      respaldar: 'बैकअप लें',
+      encender: 'सर्वर चालू करें',
+      crear: 'डेटाबेस बनाएँ',
+      verEnBases: 'डेटाबेस में देखें',
+    },
+    creada: (base: string) => `डेटाबेस ${base} बनाया गया।`,
+    columnaProyecto: 'प्रोजेक्ट',
+    sinProyecto: 'कोई प्रोजेक्ट नहीं',
+    irAlProyecto: (proyecto: string) => `प्रोजेक्ट ${proyecto} पर जाएँ`,
+    ayudaColumna: 'वह प्रोजेक्ट जिसकी .env या wp-config.php यह डेटाबेस उपयोग करती है।',
+  },
 };
