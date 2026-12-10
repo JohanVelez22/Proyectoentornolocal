@@ -13,4 +13,33 @@ export const qa022Pl: TextosQa022 = {
   listaComas: {
     escaparSinComillas: 'Działa tylko, gdy wynik ma cudzysłowy. Wybierz je na liście cudzysłowów.',
   },
+  palabrasClave: {
+    editorPdf:
+      'polacz połącz scal podziel rozdziel obroc obróć podpisz podpis adnotacja zaznacz strony',
+    conversor: 'konwertuj przekształć eksportuj połącz podziel obróć word excel dokument arkusz',
+    captura: 'nagraj nagrywanie ekran wideo przechwyc zrzut przytnij',
+    cripto: 'szyfruj koduj dekoduj skrot hash identyfikator token',
+    infoArchivo: 'suma kontrolna sprawdz rozmiar typ wlasciwosci hash',
+    contrasenas: 'generuj haslo bezpieczne sila losowe',
+    miRed: 'siec predkosc urzadzenia komputery polaczenie router',
+    puertos: 'port zajety proces zakoncz zamknij zabij nasluchuje',
+    imagenes:
+      'obraz zdjecie zmien rozmiar skaluj kompresuj zmniejsz konwertuj ikona favicon wektoryzuj popraw',
+    comprimir: 'kompresuj spakuj zmniejsz optymalizuj',
+    descomprimir: 'rozpakuj wypakuj wyodrebnij otworz archiwum',
+    vozATexto: 'transkrybuj transkrypcja dyktuj audio nagranie napisy',
+    textoAVoz: 'czytaj na glos lektor mow glos audio',
+    imagenATexto: 'rozpoznaj tekst skanuj wyodrebnij czytaj zdjecie dokument',
+    buscar: 'szukaj znajdz zamien tekst pliki',
+    diff: 'porownaj roznice zmiany wersje',
+    qr: 'kod generuj link skanuj telefon',
+    entorno: 'zmienne srodowiskowe sciezka zainstalowane wersje',
+    limpiezaDisco: 'zwolnij miejsce usun tymczasowe smieci cache',
+    usoDisco: 'miejsce zajete duze foldery',
+    tiempo: 'data godzina znacznik czasu konwertuj strefa czasowa',
+    agenda: 'kalendarz wydarzenia przypomnienie spotkanie zadania',
+    terminalRemota: 'serwer polacz zdalny konsola',
+    compartir: 'udostepnij wyslij publiczny link przeslij pliki',
+    editor: 'edytuj otworz plik tekst kod',
+  },
 };

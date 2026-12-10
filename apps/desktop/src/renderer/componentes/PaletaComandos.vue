@@ -37,6 +37,7 @@ import { useSitios } from '../stores/sitios';
 import { useWorkspaces } from '../stores/workspaces';
 import { accionPrincipal } from '../utilidades/workspaces';
 import { ICONOS_NAV } from '../utilidades/iconosNav';
+import { CLAVES_TECNICAS } from '../utilidades/herramientasSecciones';
 import {
   agruparComandos,
   comandoNuevoProyecto,
@@ -227,12 +228,15 @@ const comandos = computed<Comando[]>(() => {
       });
     }
   }
+  // H-16: las palabras de tarea («unir», «firmar», «grabar») y las técnicas («md5») también la encuentran.
+  const claves = textos.qa022.palabrasClave as Record<string, string | undefined>;
   for (const [k, h] of Object.entries(textos.herramientas.lista)) {
     r.push({
       id: `herramienta-${k}`,
       grupo: 'herramientas',
       titulo: t.abrirHerramienta(h.nombre),
       detalle: h.descripcion,
+      claves: `${claves[k] ?? ''} ${CLAVES_TECNICAS[k] ?? ''}`,
       ejecutar: () => {
         solicitudes.herramienta = k;
         ir('herramientas');

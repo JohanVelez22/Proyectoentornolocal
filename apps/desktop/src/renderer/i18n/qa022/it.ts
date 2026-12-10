@@ -14,4 +14,34 @@ export const qa022It: TextosQa022 = {
     escaparSinComillas:
       'Si applica solo quando il risultato ha le virgolette. Sceglile nell’elenco delle virgolette.',
   },
+  palabrasClave: {
+    editorPdf:
+      'unire combinare dividere separare ruotare girare firmare firma annotare evidenziare pagine',
+    conversor:
+      'convertire trasformare esportare unire dividere ruotare word excel documento foglio',
+    captura: 'registrare registrazione schermo video catturare screenshot ritagliare',
+    cripto: 'cifrare codificare decodificare impronta hash identificatore token',
+    infoArchivo: 'somma verificare controllo dimensione tipo proprieta hash',
+    contrasenas: 'generare password sicura robustezza casuale',
+    miRed: 'rete velocita dispositivi computer connessione router',
+    puertos: 'porta occupata processo terminare chiudere uccidere ascolto',
+    imagenes:
+      'immagine foto ridimensionare scalare comprimere ridurre convertire icona favicon vettorializzare migliorare',
+    comprimir: 'comprimere archiviare ridurre ottimizzare allegare',
+    descomprimir: 'estrarre decomprimere scompattare aprire archivio',
+    vozATexto: 'trascrivere trascrizione dettare audio registrazione sottotitoli',
+    textoAVoz: 'leggere ad alta voce narrare parlare voce fuori campo audio',
+    imagenATexto: 'riconoscere testo scansionare estrarre leggere foto documento',
+    buscar: 'cercare trovare sostituire testo file',
+    diff: 'confrontare differenze modifiche versioni',
+    qr: 'codice generare link scansionare cellulare',
+    entorno: 'variabili d ambiente percorso versioni installate',
+    limpiezaDisco: 'liberare spazio eliminare temporanei spazzatura cache',
+    usoDisco: 'spazio occupato cartelle grandi',
+    tiempo: 'data ora marca temporale convertire fuso orario',
+    agenda: 'calendario eventi promemoria appuntamento riunione attivita',
+    terminalRemota: 'server connettere remoto console',
+    compartir: 'condividere inviare link pubblico trasferire file',
+    editor: 'modificare aprire file testo codice',
+  },
 };

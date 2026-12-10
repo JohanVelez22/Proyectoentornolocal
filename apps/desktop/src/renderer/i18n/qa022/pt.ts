@@ -14,4 +14,33 @@ export const qa022Pt: TextosQa022 = {
   listaComas: {
     escaparSinComillas: 'Só se aplica quando o resultado leva aspas. Escolha-as na lista de aspas.',
   },
+  palabrasClave: {
+    editorPdf:
+      'juntar unir combinar dividir separar girar rodar assinar assinatura anotar sublinhar paginas',
+    conversor: 'converter transformar exportar juntar dividir girar word excel documento planilha',
+    captura: 'gravar gravacao tela video capturar print recortar',
+    cripto: 'cifrar codificar decodificar resumo hash identificador token',
+    infoArchivo: 'soma verificar conferir tamanho tipo propriedades hash',
+    contrasenas: 'gerar senha segura forca aleatoria',
+    miRed: 'rede velocidade dispositivos equipamentos conexao roteador',
+    puertos: 'porta ocupada processo matar fechar finalizar escuta',
+    imagenes:
+      'imagem foto redimensionar escalar comprimir reduzir converter icone favicon vetorizar melhorar',
+    comprimir: 'comprimir compactar reduzir otimizar anexar',
+    descomprimir: 'extrair descompactar descomprimir abrir arquivo compactado',
+    vozATexto: 'transcrever transcricao ditar audio gravacao legendas',
+    textoAVoz: 'ler em voz alta narrar falar locucao audio',
+    imagenATexto: 'reconhecer texto digitalizar extrair ler foto documento',
+    buscar: 'buscar procurar encontrar substituir texto arquivos',
+    diff: 'comparar diferencas mudancas versoes',
+    qr: 'codigo gerar link escanear celular',
+    entorno: 'variaveis de ambiente caminho versoes instaladas',
+    limpiezaDisco: 'liberar espaco apagar temporarios lixo cache',
+    usoDisco: 'espaco ocupado pastas grandes',
+    tiempo: 'data hora carimbo de tempo converter fuso horario',
+    agenda: 'calendario eventos lembrete compromisso reuniao tarefas',
+    terminalRemota: 'servidor conectar remoto console',
+    compartir: 'compartilhar enviar link publico transferir arquivos',
+    editor: 'editar abrir arquivo texto codigo',
+  },
 };

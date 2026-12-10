@@ -10,6 +10,7 @@ import {
   SECCIONES_HERRAMIENTAS,
   TARJETAS,
   TARJETAS_POR_SECCION,
+  pajarTarjeta,
   pestanasDe,
   resolverHerramienta,
 } from '../src/renderer/utilidades/herramientasSecciones';
@@ -158,9 +159,10 @@ describe('Herramientas por secciones (D38a)', () => {
   });
 
   it('el buscador encuentra una tarjeta por el nombre de cualquiera de sus pestañas', () => {
-    const vista = fuente('src', 'renderer', 'vistas', 'Herramientas.vue');
-    expect(vista).toContain('pestanasDe(tarjeta).map');
-    expect(vista).toContain('t.lista[p as Clave]');
+    const t = es.herramientas;
+    const pajar = pajarTarjeta('comparar', t, {});
+    expect(pajar).toContain(t.lista.diffCarpetas.nombre);
+    expect(pajar).toContain(t.lista.diff.nombre);
   });
 
   it('los paneles anchos siguen siendo los mismos', () => {

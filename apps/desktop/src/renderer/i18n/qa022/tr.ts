@@ -14,4 +14,33 @@ export const qa022Tr: TextosQa022 = {
   listaComas: {
     escaparSinComillas: 'Yalnızca sonuçta tırnak varsa uygulanır. Tırnak listesinden seçin.',
   },
+  palabrasClave: {
+    editorPdf:
+      'birlestir birleştir bol böl ayir ayır dondur döndür imzala imza not vurgula sayfalar',
+    conversor: 'donustur dönüştür disa aktar birlestir böl döndür word excel belge tablo',
+    captura: 'kaydet kayit ekran video yakala ekran görüntüsü kirp',
+    cripto: 'sifrele kodla kod coz özet hash tanimlayici belirteç',
+    infoArchivo: 'saglama dogrula boyut tür özellikler hash',
+    contrasenas: 'olustur parola sifre güvenli güç rastgele',
+    miRed: 'ag hiz cihazlar bilgisayarlar baglanti yönlendirici',
+    puertos: 'port mesgul süreç sonlandir kapat dinleme',
+    imagenes:
+      'resim görsel fotograf boyutlandir ölçekle sikistir küçült dönüştür simge favicon vektörlestir iyilestir',
+    comprimir: 'sikistir paketle küçült optimize',
+    descomprimir: 'çikart ayikla aç arsiv',
+    vozATexto: 'yaziya dök transkript dikte ses kayit altyazi',
+    textoAVoz: 'sesli oku seslendir konus ses',
+    imagenATexto: 'tani metin tara çikar oku fotograf belge',
+    buscar: 'ara bul degistir metin dosyalar',
+    diff: 'karsilastir farklar degisiklikler sürümler',
+    qr: 'kod olustur baglanti tara telefon',
+    entorno: 'ortam degiskenleri yol yüklü sürümler',
+    limpiezaDisco: 'yer aç sil geçici çöp önbellek',
+    usoDisco: 'alan kullanilan büyük klasörler',
+    tiempo: 'tarih saat zaman damgasi dönüstür saat dilimi',
+    agenda: 'takvim etkinlikler hatirlatici randevu toplanti görevler',
+    terminalRemota: 'sunucu baglan uzak konsol',
+    compartir: 'paylas gönder herkese açik baglanti aktar dosyalar',
+    editor: 'düzenle aç dosya metin kod',
+  },
 };

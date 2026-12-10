@@ -117,6 +117,78 @@ export function resolverHerramienta(id: string): DestinoHerramienta | null {
   return TARJETAS.includes(id) ? { tarjeta: id, herramienta: id } : null;
 }
 
+/**
+ * Claves técnicas que también encuentran cada herramienta (H-16): nombres de formatos, algoritmos
+ * y órdenes que se escriben igual en todos los idiomas. Las palabras de tarea («unir», «firmar»,
+ * «grabar»…) van traducidas en `textos.qa022.palabrasClave`.
+ */
+export const CLAVES_TECNICAS: Readonly<Record<string, string>> = {
+  cripto: 'md5 sha1 sha256 sha512 bcrypt base64 jwt uuid hmac url',
+  infoArchivo: 'md5 sha1 sha256 checksum mime',
+  editorPdf: 'pdf',
+  conversor: 'pdf docx xlsx odt csv markdown libreoffice',
+  comprimir: 'zip pdf',
+  descomprimir: 'zip 7z tar gz rar',
+  captura: 'png gif mp4 webm screenshot',
+  imagenes: 'png jpg jpeg webp ico svg avif',
+  imagenATexto: 'ocr tesseract',
+  vozATexto: 'whisper stt srt',
+  textoAVoz: 'tts',
+  miRed: 'ping ip lan wifi',
+  puertos: 'tcp udp pid netstat',
+  terminalRemota: 'ssh sftp',
+  compartir: 'ftp',
+  tiempo: 'unix epoch timestamp utc iso',
+  certificados: 'ssl tls https ca',
+  bom: 'utf-8 utf8 bom',
+  regex: 'regexp',
+  clienteHttp: 'api rest curl postman',
+  websocket: 'ws wss',
+  entorno: 'path',
+  json: 'jwt yaml',
+  wsl: 'linux ubuntu',
+};
+
+/** Minúsculas y sin tildes: «Túneles» y «tuneles» son lo mismo. */
+const normalizarBusqueda = (s: string): string =>
+  s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+
+/**
+ * ¿El texto de una herramienta (`pajar`) responde a la consulta? Cada palabra de la consulta debe
+ * aparecer (en cualquier orden: «pdf unir» = «unir pdf»). Una palabra larga vale también por su
+ * raíz («firmar» encuentra «firme», «grabar» encuentra «grábela»), sin bajar de 4 letras.
+ */
+export function coincideBusqueda(pajar: string, consulta: string): boolean {
+  const texto = normalizarBusqueda(pajar);
+  const palabras = normalizarBusqueda(consulta).split(/\s+/).filter(Boolean);
+  return palabras.every(
+    (p) => texto.includes(p) || (p.length >= 6 && texto.includes(p.slice(0, p.length - 2))),
+  );
+}
+
+interface TextoTarjeta {
+  nombre: string;
+  descripcion: string;
+}
+
+/**
+ * Lo que busca el buscador de una tarjeta: su nombre y descripción, los de cada herramienta de sus
+ * pestañas y las palabras clave de todas (tareas traducidas y claves técnicas).
+ */
+export function pajarTarjeta(
+  tarjeta: string,
+  h: { lista: Record<string, TextoTarjeta>; tarjetas: Record<string, TextoTarjeta> },
+  claves: Record<string, string | undefined>,
+): string {
+  const ids = [tarjeta, ...pestanasDe(tarjeta)];
+  const propios = h.tarjetas[tarjeta] ?? h.lista[tarjeta];
+  const textosTarjeta = [propios, ...pestanasDe(tarjeta).map((p) => h.lista[p])];
+  return [
+    ...textosTarjeta.map((x) => (x ? `${x.nombre} ${x.descripcion}` : '')),
+    ...ids.map((id) => `${claves[id] ?? ''} ${CLAVES_TECNICAS[id] ?? ''}`),
+  ].join(' ');
+}
+
 /** Herramientas que piden el panel más ancho posible (visores y editores). */
 export const HERRAMIENTAS_MUY_ANCHAS: readonly string[] = ['editorPdf', 'editor'];
 

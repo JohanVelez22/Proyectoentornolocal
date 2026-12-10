@@ -17,6 +17,35 @@ export const qa022Es = {
     escaparSinComillas:
       'Solo se aplica cuando el resultado lleva comillas. Elíjalas en el desplegable de comillas.',
   },
+  palabrasClave: {
+    editorPdf:
+      'unir juntar combinar dividir separar girar rotar firmar firma anotar subrayar páginas',
+    conversor: 'convertir pasar transformar unir dividir girar word excel documento hoja',
+    captura: 'grabar grabación pantalla vídeo video capturar pantallazo recortar',
+    cripto: 'cifrar codificar decodificar resumen hash identificador token',
+    infoArchivo: 'suma comprobar verificar tamaño tipo propiedades hash',
+    contrasenas: 'generar clave contraseña segura fortaleza aleatoria',
+    miRed: 'red velocidad equipos dispositivos conexión router',
+    puertos: 'puerto ocupado proceso matar cerrar finalizar escucha',
+    imagenes:
+      'imagen foto redimensionar escalar comprimir reducir convertir icono favicon vectorizar mejorar',
+    comprimir: 'comprimir empaquetar reducir optimizar adjuntar',
+    descomprimir: 'extraer descomprimir desempaquetar abrir comprimido',
+    vozATexto: 'transcribir transcripción dictar audio grabación subtítulos',
+    textoAVoz: 'leer en voz alta narrar hablar locución audio',
+    imagenATexto: 'reconocer texto escanear extraer leer foto documento',
+    buscar: 'buscar encontrar reemplazar sustituir texto archivos',
+    diff: 'comparar diferencias cambios versiones',
+    qr: 'código generar enlace escanear móvil',
+    entorno: 'variables de entorno ruta versiones instaladas',
+    limpiezaDisco: 'liberar espacio borrar temporales basura caché',
+    usoDisco: 'espacio ocupado carpetas grandes qué ocupa',
+    tiempo: 'fecha hora marca de tiempo convertir zona horaria',
+    agenda: 'calendario eventos recordatorio cita reunión tareas',
+    terminalRemota: 'servidor conectar remoto consola',
+    compartir: 'compartir enviar enlace público pasar archivos',
+    editor: 'editar abrir archivo texto código',
+  },
 };
 
 export type TextosQa022 = typeof qa022Es;

@@ -48,10 +48,12 @@ import { solicitudes } from '../composables/solicitudes';
 import { useFoco } from '../composables/useFoco';
 import { textos } from '../i18n';
 import {
+  coincideBusqueda,
   HERRAMIENTAS_ANCHAS,
   HERRAMIENTAS_MUY_ANCHAS,
   SECCIONES_HERRAMIENTAS,
   TARJETAS_POR_SECCION,
+  pajarTarjeta,
   pestanasDe,
   resolverHerramienta,
 } from '../utilidades/herramientasSecciones';
@@ -205,21 +207,20 @@ const volverPestana = ref<string | null>(null);
 const volverTarjeta = ref<string | null>(null);
 const herramienta = ref<string | null>(null);
 
-const normalizar = (s: string): string => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
-
-/** Lo que busca el buscador de una tarjeta: su texto y el de cada herramienta de sus pestañas. */
-function pajar(tarjeta: string): string {
-  const propios = textoDe(tarjeta);
-  const pestanas = pestanasDe(tarjeta).map((p) => t.lista[p as Clave]);
-  return normalizar([propios, ...pestanas].map((x) => `${x.nombre} ${x.descripcion}`).join(' '));
-}
+/** Texto en el que busca el buscador (H-16: incluye las palabras clave de cada herramienta). */
+const pajar = (tarjeta: string): string =>
+  pajarTarjeta(
+    tarjeta,
+    t as unknown as Parameters<typeof pajarTarjeta>[1],
+    textos.qa022.palabrasClave as Record<string, string | undefined>,
+  );
 
 /** Secciones con las tarjetas que coinciden con la búsqueda (las vacías no se muestran). */
 const secciones = computed(() => {
-  const q = normalizar(busqueda.value.trim());
+  const q = busqueda.value.trim();
   return SECCIONES_HERRAMIENTAS.map((id) => ({
     id,
-    tarjetas: TARJETAS_POR_SECCION[id].filter((c) => !q || pajar(c).includes(q)),
+    tarjetas: TARJETAS_POR_SECCION[id].filter((c) => !q || coincideBusqueda(pajar(c), q)),
   })).filter((s) => s.tarjetas.length > 0);
 });
 

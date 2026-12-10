@@ -15,4 +15,34 @@ export const qa022Fr: TextosQa022 = {
     escaparSinComillas:
       'Ne s’applique que si le résultat a des guillemets. Choisissez-les dans la liste des guillemets.',
   },
+  palabrasClave: {
+    editorPdf:
+      'fusionner joindre combiner diviser scinder pivoter tourner signer signature annoter surligner pages',
+    conversor:
+      'convertir transformer exporter fusionner diviser pivoter word excel document tableur',
+    captura: 'enregistrer enregistrement ecran video capturer capture rogner',
+    cripto: 'chiffrer encoder decoder empreinte hash identifiant jeton',
+    infoArchivo: 'somme verifier controle taille type proprietes hash',
+    contrasenas: 'generer mot de passe securise robustesse aleatoire',
+    miRed: 'reseau vitesse appareils ordinateurs connexion routeur',
+    puertos: 'port occupe processus tuer fermer terminer ecoute',
+    imagenes:
+      'image photo redimensionner mettre a l echelle compresser reduire convertir icone favicon vectoriser ameliorer',
+    comprimir: 'compresser archiver reduire optimiser joindre',
+    descomprimir: 'extraire decompresser desarchiver ouvrir archive',
+    vozATexto: 'transcrire transcription dicter audio enregistrement sous-titres',
+    textoAVoz: 'lire a voix haute narrer parler voix off audio',
+    imagenATexto: 'reconnaitre texte numeriser extraire lire photo document',
+    buscar: 'rechercher trouver remplacer texte fichiers',
+    diff: 'comparer differences changements versions',
+    qr: 'code generer lien scanner mobile',
+    entorno: 'variables d environnement chemin versions installees',
+    limpiezaDisco: 'liberer espace supprimer temporaires dechets cache',
+    usoDisco: 'espace occupe gros dossiers',
+    tiempo: 'date heure horodatage convertir fuseau horaire',
+    agenda: 'calendrier evenements rappel rendez-vous reunion taches',
+    terminalRemota: 'serveur connecter distant console',
+    compartir: 'partager envoyer lien public transferer fichiers',
+    editor: 'modifier editer ouvrir fichier texte code',
+  },
 };

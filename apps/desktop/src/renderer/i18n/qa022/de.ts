@@ -15,4 +15,34 @@ export const qa022De: TextosQa022 = {
     escaparSinComillas:
       'Gilt nur, wenn das Ergebnis Anführungszeichen hat. Wählen Sie sie in der Liste der Anführungszeichen.',
   },
+  palabrasClave: {
+    editorPdf:
+      'zusammenfuegen zusammenführen verbinden teilen aufteilen drehen rotieren unterschreiben signieren signatur anmerken markieren seiten',
+    conversor:
+      'konvertieren umwandeln exportieren zusammenfuegen teilen drehen word excel dokument tabelle',
+    captura: 'aufnehmen aufzeichnen bildschirm video erfassen bildschirmfoto ausschneiden',
+    cripto: 'verschluesseln kodieren dekodieren pruefsumme hash kennung token',
+    infoArchivo: 'pruefsumme pruefen groesse typ eigenschaften hash',
+    contrasenas: 'erzeugen passwort kennwort sicher staerke zufaellig',
+    miRed: 'netzwerk geschwindigkeit geraete computer verbindung router',
+    puertos: 'port belegt prozess beenden schliessen abschiessen lauscht',
+    imagenes:
+      'bild foto skalieren groesse aendern komprimieren verkleinern konvertieren symbol favicon vektorisieren verbessern',
+    comprimir: 'komprimieren packen verkleinern optimieren anhaengen',
+    descomprimir: 'entpacken extrahieren dekomprimieren oeffnen archiv',
+    vozATexto: 'transkribieren abschrift diktieren audio aufnahme untertitel',
+    textoAVoz: 'vorlesen sprechen erzaehlen sprachausgabe audio',
+    imagenATexto: 'texterkennung erkennen scannen extrahieren lesen foto dokument',
+    buscar: 'suchen finden ersetzen text dateien',
+    diff: 'vergleichen unterschiede aenderungen versionen',
+    qr: 'code erzeugen link scannen handy',
+    entorno: 'umgebungsvariablen pfad installierte versionen',
+    limpiezaDisco: 'speicher freigeben loeschen temporaer muell cache',
+    usoDisco: 'speicherplatz belegt grosse ordner',
+    tiempo: 'datum uhrzeit zeitstempel umrechnen zeitzone',
+    agenda: 'kalender termine erinnerung besprechung aufgaben',
+    terminalRemota: 'server verbinden fernzugriff konsole',
+    compartir: 'teilen senden oeffentlicher link uebertragen dateien',
+    editor: 'bearbeiten oeffnen datei text code',
+  },
 };

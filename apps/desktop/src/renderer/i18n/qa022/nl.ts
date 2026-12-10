@@ -15,4 +15,34 @@ export const qa022Nl: TextosQa022 = {
     escaparSinComillas:
       'Geldt alleen als het resultaat aanhalingstekens heeft. Kies ze in de lijst met aanhalingstekens.',
   },
+  palabrasClave: {
+    editorPdf:
+      'samenvoegen combineren splitsen scheiden draaien roteren ondertekenen handtekening annoteren markeren paginas',
+    conversor:
+      'converteren omzetten exporteren samenvoegen splitsen draaien word excel document spreadsheet',
+    captura: 'opnemen opname scherm video vastleggen schermafbeelding knippen',
+    cripto: 'versleutelen coderen decoderen samenvatting hash identificatie token',
+    infoArchivo: 'controlesom controleren grootte type eigenschappen hash',
+    contrasenas: 'genereren wachtwoord veilig sterkte willekeurig',
+    miRed: 'netwerk snelheid apparaten computers verbinding router',
+    puertos: 'poort bezet proces beeindigen sluiten afsluiten luistert',
+    imagenes:
+      'afbeelding foto formaat schalen comprimeren verkleinen converteren pictogram favicon vectoriseren verbeteren',
+    comprimir: 'comprimeren inpakken verkleinen optimaliseren',
+    descomprimir: 'uitpakken uitpakken extraheren openen archief',
+    vozATexto: 'transcriberen transcriptie dicteren audio opname ondertitels',
+    textoAVoz: 'voorlezen vertellen spreken voice-over audio',
+    imagenATexto: 'herkennen tekst scannen extraheren lezen foto document',
+    buscar: 'zoeken vinden vervangen tekst bestanden',
+    diff: 'vergelijken verschillen wijzigingen versies',
+    qr: 'code genereren link scannen telefoon',
+    entorno: 'omgevingsvariabelen pad geinstalleerde versies',
+    limpiezaDisco: 'ruimte vrijmaken verwijderen tijdelijke rommel cache',
+    usoDisco: 'ruimte gebruikt grote mappen',
+    tiempo: 'datum tijd tijdstempel omrekenen tijdzone',
+    agenda: 'agenda kalender afspraken herinnering vergadering taken',
+    terminalRemota: 'server verbinden extern console',
+    compartir: 'delen versturen openbare link overzetten bestanden',
+    editor: 'bewerken openen bestand tekst code',
+  },
 };
