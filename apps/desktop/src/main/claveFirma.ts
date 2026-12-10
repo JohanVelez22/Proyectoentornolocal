@@ -8,7 +8,7 @@ import { createPublicKey, verify } from 'node:crypto';
  * constante vacía el actualizador queda DESACTIVADO (no consulta ni descarga nada). La clave
  * privada nunca va en el repositorio, en los registros ni en los secretos de Actions.
  */
-export const CLAVE_PUBLICA_RELEASES = '';
+export const CLAVE_PUBLICA_RELEASES = 'KMcfD/95xAjGDI/Wb2vi6lxeeumYZ7ghclAzu1Kxec4=';
 
 /** Prefijo SPKI de una clave pública Ed25519 (los 32 bytes crudos van detrás). */
 const PREFIJO_SPKI = Buffer.from('302a300506032b6570032100', 'hex');

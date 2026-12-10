@@ -18,9 +18,9 @@ describe('verificación de la firma de las releases (Ed25519)', () => {
   const par = generarPar(FRASE);
   const otro = generarPar(FRASE);
 
-  it('el repositorio no trae ninguna clave todavía: el actualizador queda desactivado', () => {
-    expect(CLAVE_PUBLICA_RELEASES).toBe('');
-    expect(claveConfigurada()).toBe(false);
+  it('la app trae la clave pública de publicación (Ed25519) y el actualizador queda activo', () => {
+    expect(CLAVE_PUBLICA_RELEASES).toBe('KMcfD/95xAjGDI/Wb2vi6lxeeumYZ7ghclAzu1Kxec4=');
+    expect(claveConfigurada()).toBe(true);
     expect(claveConfigurada(par.publicaBase64)).toBe(true);
     for (const mala of ['', 'abc', 'x'.repeat(44), `${par.publicaBase64}A`]) {
       expect(claveConfigurada(mala), mala).toBe(false);

@@ -4,6 +4,26 @@ WolfCore Dev sigue [SemVer](https://semver.org/lang/es/): `MAYOR.MENOR.PARCHE`. 
 
 Para preparar una versión nueva: suba el número en los tres `package.json` (raíz, `apps/desktop` y `packages/core`), agregue su sección arriba de esta lista y corra las pruebas (`versionado.test.ts` exige que coincidan).
 
+## [0.2.0] - 2026-12-10
+
+### Novedades
+
+- Actualización desde la propia app: Ajustes › Actualizaciones busca, descarga y verifica la versión nueva, y la instala con un clic tras un respaldo previo.
+- Zen-Pas y el Chat conversan por voz con «Hablar»: transcripción en el equipo y respuesta leída con voces naturales locales o, si usted lo acepta, con la voz de un proveedor.
+- IA › Chat como asistente general, con capturas, archivos y bloques de código para copiar o guardar.
+- Telegram: pasos de conexión en vivo, notas de voz transcritas en el equipo, respuesta con audio y conversación con aspecto de mensajería.
+- IA › Voz con proveedores (Agregar proveedor, como en IA › Nube); IA › Local con pestañas para Ollama y LM Studio.
+- Temas: puede elegir cuáles aparecen en la galería («Personalizar lista»).
+- Diagrama por sitio en Proyectos, «Volver al diagrama» desde el esquema de bases de datos y phpMyAdmin con inicio de sesión por proyecto.
+- Lectura más cómoda: guías con estilo de artículo y letra que crece con la ventana, pestañas y secciones plegables homogéneas, barras de progreso también al desinstalar.
+- Icono del lobo en la barra de tareas y en la bandeja (en líneas, con el color del estado); iconos de marca de todos los agentes.
+
+### Seguridad
+
+- La voz de un proveedor exige un aviso aceptado para ese proveedor y nunca envía rutas ni claves; las respuestas basadas en documentos se leen con la voz local.
+- Las notas de voz de Telegram nunca salen a la nube sin su permiso propio, y el PIN no se acepta por voz.
+- Las actualizaciones solo se instalan si su firma Ed25519 coincide con la clave pública que lleva la app.
+
 ## [0.1.0] - 2026-11-30
 
 ### Novedades
