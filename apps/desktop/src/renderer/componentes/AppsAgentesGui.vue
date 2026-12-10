@@ -42,7 +42,7 @@ function abrir(url: string): void {
       <article
         v-for="a in apps"
         :key="a.app"
-        class="tarjeta wc-tarjeta-tema wc-tarjeta-tema--fija"
+        class="tarjeta wc-tarjeta-tema"
         :aria-label="a.nombre"
         :data-app-gui="a.app"
       >
@@ -93,15 +93,16 @@ function abrir(url: string): void {
   flex-direction: column;
   gap: var(--wc-esp-3);
 }
+/* Misma cabecera y mismos huecos que TarjetaAgente (la sección «De consola»). */
 .tarjeta {
   display: flex;
   flex-direction: column;
-  gap: var(--wc-esp-2);
+  gap: var(--wc-esp-3);
 }
 .cabeza {
   display: flex;
   align-items: center;
-  gap: var(--wc-esp-2);
+  gap: var(--wc-esp-3);
 }
 .titulo {
   display: flex;
@@ -109,11 +110,20 @@ function abrir(url: string): void {
   flex-direction: column;
   min-width: 0;
 }
+.titulo strong {
+  font-size: var(--wc-texto-md);
+}
+.titulo .tenue {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
 .acciones {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-start;
   gap: var(--wc-esp-2);
+  margin-top: auto;
 }
 .tenue {
   margin: 0;

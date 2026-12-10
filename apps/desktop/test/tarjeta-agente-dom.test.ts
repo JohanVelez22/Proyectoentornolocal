@@ -1,0 +1,99 @@
+// @vitest-environment happy-dom
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
+import { createPinia } from 'pinia';
+import { NMessageProvider, NNotificationProvider } from 'naive-ui';
+import { createApp, h, type App } from 'vue';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { EstadoAgente } from '../src/shared/api';
+import TarjetaAgente from '../src/renderer/componentes/TarjetaAgente.vue';
+import { diccionarios } from '../src/renderer/i18n';
+
+/**
+ * IA › Agentes: todas las tarjetas de consola ofrecen las mismas acciones. Si el MCP no se puede
+ * registrar (Antigravity CLI) el botón «Conectar al MCP» sigue ahí, apagado y con el motivo, y
+ * «Instalar» por winget lleva el mismo icono de nube que el de npm.
+ */
+const t = diccionarios.es.agentes;
+const montados: { app: App; el: HTMLElement }[] = [];
+
+beforeEach(() => {
+  vi.stubGlobal(
+    'window',
+    Object.assign(globalThis.window, { entorno: { on: vi.fn(() => () => undefined) } }),
+  );
+});
+afterEach(() => {
+  for (const { app, el } of montados.splice(0)) {
+    app.unmount();
+    el.remove();
+  }
+  document.body.replaceChildren();
+  vi.unstubAllGlobals();
+});
+
+const agente = (extra: Partial<EstadoAgente>): EstadoAgente => ({
+  id: 'gemini-cli',
+  nombre: 'Gemini CLI',
+  paquete: '@google/gemini-cli',
+  archivoConfig: 'C:\\Users\\x\\.gemini\\settings.json',
+  instalado: false,
+  ruta: null,
+  version: null,
+  origen: null,
+  mcpRegistrado: false,
+  mcpSoportado: true,
+  instalable: true,
+  ...extra,
+});
+
+function montar(a: EstadoAgente): HTMLElement {
+  const el = document.createElement('div');
+  document.body.appendChild(el);
+  const app = createApp({
+    render: () =>
+      h(NNotificationProvider, null, () =>
+        h(NMessageProvider, null, () =>
+          h(TarjetaAgente, { agente: a, instalando: false, ocupadoVersion: false }),
+        ),
+      ),
+  });
+  app.use(createPinia());
+  app.mount(el);
+  montados.push({ app, el });
+  return el;
+}
+
+describe('TarjetaAgente › acciones coherentes', () => {
+  it('con MCP soportado «Conectar al MCP» está activo', () => {
+    const el = montar(agente({}));
+    const b = [...el.querySelectorAll('button')].find((x) => x.textContent?.includes(t.conectarEn));
+    expect(b).toBeDefined();
+    expect(b!.disabled).toBe(false);
+    expect(el.querySelector('[data-conectar-no-aplica]')).toBeNull();
+  });
+
+  it('sin MCP soportado el botón sigue, apagado y con el motivo', () => {
+    const el = montar(
+      agente({ id: 'antigravity-cli', nombre: 'Antigravity CLI', mcpSoportado: false }),
+    );
+    const caja = el.querySelector('[data-conectar-no-aplica]')!;
+    expect(caja.getAttribute('title')).toBe(t.mcpNoSoportado);
+    const b = caja.querySelector('button')!;
+    expect(b.disabled).toBe(true);
+    expect(b.textContent).toContain(t.conectarEn);
+  });
+
+  it('«Instalar» lleva icono y las acciones se pegan al fondo (margin-top: auto)', () => {
+    const el = montar(agente({}));
+    const instalar = [...el.querySelectorAll('button')].find((x) =>
+      x.textContent?.includes(t.instalar),
+    )!;
+    expect(instalar.querySelector('.n-icon')).not.toBeNull();
+    const fuente = readFileSync(
+      path.join(__dirname, '../src/renderer/componentes/TarjetaAgente.vue'),
+      'utf8',
+    );
+    expect(fuente).toMatch(/\.acciones \{[^}]*margin-top: auto/);
+  });
+});

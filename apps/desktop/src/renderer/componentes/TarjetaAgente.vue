@@ -168,6 +168,20 @@ const versionDesconocida = computed(() => a.value.instalado && a.value.version =
         ></template>
         {{ t.conectarEn }}
       </NButton>
+      <!-- Sin MCP posible: el mismo botón, apagado y con el motivo (no se omite en silencio). -->
+      <span v-else class="sin-mcp" :title="t.mcpNoSoportado" data-conectar-no-aplica>
+        <NButton
+          size="small"
+          secondary
+          disabled
+          :aria-label="`${t.conectarEn}: ${t.mcpNoSoportado}`"
+        >
+          <template #icon
+            ><NIcon><LinkOutline /></NIcon
+          ></template>
+          {{ t.conectarEn }}
+        </NButton>
+      </span>
     </footer>
   </article>
 </template>
@@ -271,7 +285,12 @@ const versionDesconocida = computed(() => a.value.instalado && a.value.version =
   flex-wrap: wrap;
   align-items: center;
   gap: var(--wc-esp-2);
-  margin-top: 2px;
+  /* Las acciones siempre pegadas al fondo: el hueco de una tarjeta alta queda entre el contenido y ellas. */
+  margin-top: auto;
+  padding-top: 2px;
+}
+.sin-mcp {
+  display: inline-flex;
 }
 .separador {
   flex: 1;

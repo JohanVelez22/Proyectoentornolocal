@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { NAlert, NButton } from 'naive-ui';
+import { CloudDownloadOutline } from '@vicons/ionicons5';
+import { NAlert, NButton, NIcon } from 'naive-ui';
 import { ref } from 'vue';
 import type {
   AccionWinget,
@@ -72,6 +73,9 @@ async function confirmar(): Promise<void> {
       :data-testid="`winget-${app}-pedir`"
       @click="pedir"
     >
+      <template #icon
+        ><NIcon><CloudDownloadOutline /></NIcon
+      ></template>
       {{ etiqueta ?? (accion === 'upgrade' ? t.actualizar : t.instalar) }}
     </NButton>
 
