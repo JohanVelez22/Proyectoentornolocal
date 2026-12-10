@@ -30,7 +30,11 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-function montar(props: Record<string, unknown>): HTMLElement {
+function montar(props: {
+  comandos: string | string[];
+  shell?: 'powershell' | 'bash' | 'cmd';
+  testid?: string;
+}): HTMLElement {
   const el = document.createElement('div');
   document.body.appendChild(el);
   app = createApp({ render: () => h(BloqueComando, props) });
