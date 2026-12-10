@@ -68,7 +68,8 @@ describe('WSL guiado: la interfaz', () => {
     );
     expect(seccion).toMatch(/data-testid="wsl-instalar-ps"[\s\S]*?@click="pedirInstalar"/);
     expect(seccion).toContain('comandoActual');
-    expect(seccion).toContain('copiar(comandoActual)');
+    // P2: la orden va en un BloqueComando, que trae su propio «Copiar».
+    expect(seccion).toContain('<BloqueComando :comandos="comandoActual"');
     expect(funcion(WSL, 'abrirCaracteristicas')).toMatch(/wslAbrirCaracteristicas\(\)/);
   });
 

@@ -7,6 +7,7 @@ import { useAccion } from '../../composables/useAccion';
 import { useCronometroSegun } from '../../composables/useCronometro';
 import { textos } from '../../i18n';
 import ProgresoInstalacion from '../ProgresoInstalacion.vue';
+import BloqueComando from '../comun/BloqueComando.vue';
 import AparienciaTerminal from './AparienciaTerminal.vue';
 import FuenteTerminales from './FuenteTerminales.vue';
 import SelectorFuentes from './SelectorFuentes.vue';
@@ -127,12 +128,6 @@ function abrirNerdFonts(): void {
 function abrirTerminal(): void {
   void ejecutar('terminal', () => api().herramientas.ohMyPoshAbrirTerminal());
 }
-
-function copiarComando(): void {
-  void ejecutar('copiar', () => api().sistema.copiar(COMANDO_FUENTE), {
-    exito: textos.acciones.copiado,
-  });
-}
 </script>
 
 <template>
@@ -172,10 +167,7 @@ function copiarComando(): void {
         </NButton>
       </div>
       <p class="herr-tenue">{{ t.fuenteAviso }}</p>
-      <div class="herr-fila">
-        <code class="omp-comando">{{ COMANDO_FUENTE }}</code>
-        <NButton size="small" @click="copiarComando">{{ textos.acciones.copiar }}</NButton>
-      </div>
+      <BloqueComando :comandos="COMANDO_FUENTE" shell="powershell" />
       <FuenteTerminales :version="versionFuentes" />
     </section>
 
@@ -383,18 +375,13 @@ function copiarComando(): void {
   max-height: 260px;
   overflow: auto;
   padding: var(--wc-esp-2) var(--wc-esp-3);
-  border: 1px solid var(--borde, rgba(128, 128, 128, 0.3));
+  border: 1px solid var(--wc-codigo-borde);
   border-radius: var(--wc-radio-md);
-  font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
-  font-size: var(--wc-texto-xs);
+  background: var(--wc-codigo-fondo);
+  font-family: var(--fuente-mono);
+  font-size: var(--wc-tipo-codigo);
+  line-height: 1.55;
   white-space: pre-wrap;
   word-break: break-all;
-}
-.omp-comando {
-  font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
-  font-size: var(--wc-texto-xs);
-  padding: var(--wc-esp-1) var(--wc-esp-2);
-  border-radius: var(--wc-radio-sm);
-  background: rgba(128, 128, 128, 0.15);
 }
 </style>

@@ -255,8 +255,8 @@ const total = computed(() =>
 }
 .resumen {
   flex-basis: 100%;
-  font-size: 12.5px;
-  opacity: 0.76;
+  font-size: var(--wc-tipo-secundario);
+  color: var(--wc-texto-secundario);
 }
 .cuerpo {
   padding-bottom: 12px;
@@ -274,10 +274,12 @@ const total = computed(() =>
   margin: 0;
   padding: 10px 44px 10px 12px;
   overflow: auto;
+  border: 1px solid var(--wc-codigo-borde);
   border-radius: var(--wc-radio-md);
-  background: var(--wc-superficie-hundida);
+  background: var(--wc-codigo-fondo);
   font-family: var(--fuente-mono);
-  font-size: 12.5px;
+  font-size: var(--wc-tipo-codigo);
+  line-height: 1.55;
 }
 .probar {
   margin-top: 8px;

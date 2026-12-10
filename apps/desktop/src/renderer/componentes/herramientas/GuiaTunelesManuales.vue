@@ -244,7 +244,7 @@ p {
 }
 .nota {
   font-size: var(--wc-texto-xs);
-  opacity: 0.76;
+  color: var(--wc-texto-secundario);
 }
 .bloque {
   position: relative;
@@ -253,10 +253,12 @@ p {
   margin: 0;
   padding: var(--wc-esp-3) var(--wc-esp-8) var(--wc-esp-3) var(--wc-esp-3);
   overflow: auto;
+  border: 1px solid var(--wc-codigo-borde);
   border-radius: var(--wc-radio-md);
-  background: rgba(128, 128, 128, 0.12);
+  background: var(--wc-codigo-fondo);
   font-family: var(--fuente-mono);
-  font-size: var(--wc-texto-xs);
+  font-size: var(--wc-tipo-codigo);
+  line-height: 1.55;
 }
 .bloque.archivo pre {
   border-left: 3px solid var(--acento);

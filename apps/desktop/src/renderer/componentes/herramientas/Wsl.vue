@@ -6,10 +6,10 @@ import { computed, onMounted, ref } from 'vue';
 import { api } from '../../api';
 import { useAccion } from '../../composables/useAccion';
 import { useCronometroSegun } from '../../composables/useCronometro';
-import { useCopiar } from '../../composables/useHerramienta';
 import { textos } from '../../i18n';
 import RegistroPasos from './RegistroPasos.vue';
 import Callout from '../Callout.vue';
+import BloqueComando from '../comun/BloqueComando.vue';
 import ProgresoInstalacion from '../ProgresoInstalacion.vue';
 import { comandoInstalarWsl } from '../../utilidades/comandosEdicion';
 
@@ -23,7 +23,6 @@ const t = textos.herramientas.wsl;
 const tw = textos.p6.wsl;
 const { ejecutar, ocupado } = useAccion();
 const segundosInstalar = useCronometroSegun(() => ocupado('instalar'));
-const copiar = useCopiar();
 
 const SOLO_MOTOR = '__motor__';
 
@@ -473,12 +472,7 @@ async function abrir(nombre: string): Promise<void> {
         {{ t.caracteristicasNo }}
       </p>
       <span class="herr-etiqueta">{{ t.comandoPs }}</span>
-      <div class="herr-fila wsl-orden">
-        <code class="wsl-comando" data-testid="wsl-comando-ps">{{ comandoActual }}</code>
-        <NButton size="small" ghost data-testid="wsl-copiar-ps" @click="copiar(comandoActual)">{{
-          textos.acciones.copiar
-        }}</NButton>
-      </div>
+      <BloqueComando :comandos="comandoActual" shell="powershell" testid="wsl-comando-ps" />
     </section>
 
     <p class="herr-tenue">{{ t.puertos }}</p>
@@ -500,12 +494,12 @@ async function abrir(nombre: string): Promise<void> {
           {{ eleccion === SOLO_MOTOR ? t.soloMotor : eleccion }}</span
         >
       </p>
-      <p>
-        {{ t.dlgComando }}
-        <code class="wsl-comando" data-testid="wsl-dlg-comando">{{
-          comandoInstalarWsl(eleccion === SOLO_MOTOR ? null : eleccion)
-        }}</code>
-      </p>
+      <p>{{ t.dlgComando }}</p>
+      <BloqueComando
+        :comandos="comandoInstalarWsl(eleccion === SOLO_MOTOR ? null : eleccion)"
+        shell="powershell"
+        testid="wsl-dlg-comando"
+      />
       <p>{{ t.dlgEfecto }}</p>
       <NAlert type="warning" class="wsl-aviso">{{ t.dlgUac }}</NAlert>
       <p>{{ t.dlgReinicio }}</p>
@@ -555,9 +549,6 @@ async function abrir(nombre: string): Promise<void> {
 </template>
 
 <style scoped>
-.wsl-orden {
-  align-items: center;
-}
 .wsl {
   max-width: 720px;
 }
@@ -593,7 +584,7 @@ async function abrir(nombre: string): Promise<void> {
   color: var(--texto-ok);
 }
 .wsl-tenue {
-  opacity: 0.8;
+  color: var(--wc-texto-secundario);
 }
 .wsl-accion {
   text-align: right;
@@ -619,14 +610,6 @@ async function abrir(nombre: string): Promise<void> {
   height: 1px;
   overflow: hidden;
   clip: rect(0 0 0 0);
-}
-.wsl-comando {
-  font-family: ui-monospace, 'Cascadia Mono', Consolas, monospace;
-  font-size: var(--wc-texto-xs);
-  padding: var(--wc-esp-1) var(--wc-esp-2);
-  border-radius: var(--wc-radio-sm);
-  background: rgba(128, 128, 128, 0.15);
-  overflow-wrap: anywhere;
 }
 .wsl-dlg-valor {
   margin-inline-start: 0.4em;

@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { Copy } from '@vicons/ionicons5';
 import type {
   ComandoInstalarWsl,
   DetallePromptWsl,
@@ -8,15 +7,15 @@ import type {
   VistaDeshacerWsl,
   VistaTemaWsl,
 } from '@pel/core';
-import { NAlert, NButton, NIcon, NRadioButton, NRadioGroup, NTag, useDialog } from 'naive-ui';
+import { NAlert, NButton, NRadioButton, NRadioGroup, NTag, useDialog } from 'naive-ui';
 import { computed, h, onMounted, ref, watch } from 'vue';
 import { api } from '../../api';
 import { useAccion } from '../../composables/useAccion';
-import { useCopiar } from '../../composables/useHerramienta';
 import { textos } from '../../i18n';
 import Desplegable from '../Desplegable.vue';
 import { guiaPrompt } from '../../utilidades/guiaPrompts';
 import VistaDiff from './VistaDiff.vue';
+import BloqueComando from '../comun/BloqueComando.vue';
 
 /**
  * Oh My Zsh / Oh My Bash dentro de WSL (G2t). Detecta la distribución, su shell y lo que ya hay;
@@ -29,7 +28,6 @@ const t = textos.herramientas.promptWsl;
 const ta = textos.herramientas.archivoAjeno;
 const dialog = useDialog();
 const { ejecutar, ocupado } = useAccion();
-const copiar = useCopiar();
 
 const NOMBRES: Record<ProgramaShell, string> = { ohmyzsh: 'Oh My Zsh', ohmybash: 'Oh My Bash' };
 const PROGRAMAS: readonly ProgramaShell[] = ['ohmyzsh', 'ohmybash'];
@@ -295,21 +293,7 @@ function copiaDe(v: VistaTemaWsl | VistaDeshacerWsl): string {
 
         <template v-if="faltan.length > 0">
           <p class="herr-tenue" data-testid="wsl-faltan">{{ t.faltan(faltan.join(', ')) }}</p>
-          <div v-for="c in comandosFaltan" :key="c" class="cmd">
-            <pre tabindex="0"><code>{{ c }}</code></pre>
-            <NButton
-              size="tiny"
-              quaternary
-              class="copiar"
-              :aria-label="textos.acciones.copiar"
-              :title="textos.acciones.copiar"
-              @click="copiar(c)"
-            >
-              <template #icon
-                ><NIcon><Copy /></NIcon
-              ></template>
-            </NButton>
-          </div>
+          <BloqueComando v-for="c in comandosFaltan" :key="c" :comandos="c" shell="bash" />
         </template>
 
         <template v-else-if="usuario">
@@ -319,21 +303,7 @@ function copiaDe(v: VistaTemaWsl | VistaDeshacerWsl): string {
 
           <template v-if="!instalado && comando">
             <p class="herr-tenue">{{ t.comandoOficial }}</p>
-            <div class="cmd">
-              <pre tabindex="0" data-testid="wsl-comando"><code>{{ comando.comando }}</code></pre>
-              <NButton
-                size="tiny"
-                quaternary
-                class="copiar"
-                :aria-label="textos.acciones.copiar"
-                :title="textos.acciones.copiar"
-                @click="copiar(comando.comando)"
-              >
-                <template #icon
-                  ><NIcon><Copy /></NIcon
-                ></template>
-              </NButton>
-            </div>
+            <BloqueComando :comandos="comando.comando" shell="bash" testid="wsl-comando" />
             <div class="herr-fila">
               <NButton
                 type="primary"
@@ -447,29 +417,6 @@ function copiaDe(v: VistaTemaWsl | VistaDeshacerWsl): string {
   flex-direction: column;
   gap: var(--wc-esp-1);
   min-width: 200px;
-}
-.cmd {
-  position: relative;
-  width: 100%;
-}
-.cmd pre {
-  margin: 0;
-  padding: var(--wc-esp-3) var(--wc-esp-8) var(--wc-esp-3) var(--wc-esp-3);
-  overflow: auto;
-  border-radius: var(--wc-radio-md);
-  background: rgba(128, 128, 128, 0.12);
-  font-family: var(--fuente-mono);
-  font-size: var(--wc-texto-xs);
-}
-.cmd code {
-  font-family: inherit;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-}
-.copiar {
-  position: absolute;
-  top: 6px;
-  right: 6px;
 }
 .panel {
   display: flex;

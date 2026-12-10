@@ -4,6 +4,7 @@ import { NButton } from 'naive-ui';
 import { textos } from '../../i18n';
 import AvisoAcuerdosWinget from '../AvisoAcuerdosWinget.vue';
 import ProgresoInstalacion from '../ProgresoInstalacion.vue';
+import BloqueComando from '../comun/BloqueComando.vue';
 
 /**
  * Confirmación de UNA pieza, justo debajo de su tarjeta: el comando exacto, los acuerdos de winget
@@ -26,7 +27,7 @@ const t = textos.piezasTerminal.ui;
             : t.comandoCopiar
       }}
     </p>
-    <pre class="pre" tabindex="0"><code>{{ comando.texto }}</code></pre>
+    <BloqueComando :comandos="comando.texto" />
     <AvisoAcuerdosWinget v-if="comando.acuerdos" :acuerdos="comando.acuerdos" sin-comando />
     <ProgresoInstalacion
       v-if="corriendo"
@@ -44,7 +45,6 @@ const t = textos.piezasTerminal.ui;
       >
         {{ comando.modo === 'app' ? t.instalarAhora : t.abrirTerminal }}
       </NButton>
-      <NButton ghost size="small" @click="emit('copiar')">{{ textos.acciones.copiar }}</NButton>
       <NButton size="small" @click="emit('cancelar')">{{ textos.acciones.cancelar }}</NButton>
     </div>
   </section>
@@ -57,7 +57,7 @@ const t = textos.piezasTerminal.ui;
   gap: var(--wc-esp-2);
   padding: var(--wc-esp-3);
   border-radius: var(--wc-radio-md);
-  background: rgba(128, 128, 128, 0.06);
+  border: 1px solid var(--wc-borde-suave);
 }
 .texto {
   margin: 0;
@@ -67,16 +67,5 @@ const t = textos.piezasTerminal.ui;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--wc-esp-2);
-}
-.pre {
-  margin: 0;
-  padding: var(--wc-esp-2) var(--wc-esp-3);
-  overflow: auto;
-  border-radius: var(--wc-radio-md);
-  background: rgba(128, 128, 128, 0.12);
-  font-family: var(--fuente-mono);
-  font-size: var(--wc-texto-xs);
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
 }
 </style>
