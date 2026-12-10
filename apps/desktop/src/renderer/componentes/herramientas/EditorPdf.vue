@@ -31,6 +31,7 @@ import {
   NAlert,
   NButton,
   NCheckbox,
+  NIcon,
   NInput,
   NInputNumber,
   NTag,
@@ -107,6 +108,7 @@ import PaginaPdf from './pdf/PaginaPdf.vue';
  * una copia. Nada se sube a ningún sitio y del PDF no se ejecuta nada (scripts, acciones, enlaces).
  */
 const t = textos.editorPdf;
+const tr = textos.r11.pdf;
 const dialogo = useDialog();
 const { ejecutar, ocupado } = useAccion();
 const notificacion = useNotification();
@@ -225,6 +227,15 @@ const muestraRelleno = computed(
     seleccionada.value?.tipo === 'elipse',
 );
 const muestraSello = computed(() => herramienta.value === 'sello');
+/** Texto o nota elegidos y sin editar: la barra ofrece «Editar texto» (P1, 11-dic). */
+const puedeEditarTexto = computed(() => {
+  const a = seleccionada.value;
+  return (a?.tipo === 'texto' || a?.tipo === 'nota') && editandoId.value !== a.id;
+});
+function editarSeleccion(): void {
+  const a = seleccionada.value;
+  if (a && (a.tipo === 'texto' || a.tipo === 'nota')) editandoId.value = a.id;
+}
 
 /* ───── Estado del documento ───── */
 function cambiar(f: (e: EstadoDoc) => EstadoDoc, clave: string | null = null): void {
@@ -695,6 +706,11 @@ function alTeclado(ev: KeyboardEvent): void {
   }
   const a = seleccionada.value;
   if (!a) return;
+  if ((ev.key === 'Enter' || ev.key === 'F2') && (a.tipo === 'texto' || a.tipo === 'nota')) {
+    ev.preventDefault();
+    editandoId.value = a.id;
+    return;
+  }
   if (ev.key === 'Delete' || ev.key === 'Backspace') {
     ev.preventDefault();
     borrarSeleccion();
@@ -1030,6 +1046,19 @@ const textoAvisosPdf = computed(() => {
             :consistent-menu-width="false"
           />
         </label>
+        <NButton
+          v-if="puedeEditarTexto"
+          size="small"
+          secondary
+          :title="tr.editarTextoAyuda"
+          data-testid="pdf-editar-texto"
+          @click="editarSeleccion"
+        >
+          <template #icon
+            ><NIcon><CreateOutline /></NIcon
+          ></template>
+          {{ tr.editarTexto }}
+        </NButton>
         <BotonIcono
           v-if="seleccionada"
           :icono="TrashOutline"

@@ -10,6 +10,7 @@ import { q10Ja } from '../q10/ja';
 import { q8Ja } from '../q8/ja';
 import { q11Ja } from '../q11/ja';
 import { qa022Ja } from '../qa022/ja';
+import { r11Ja } from '../r11/ja';
 import { q5bJa } from '../q5b/ja';
 import { telegramPantallaJa } from '../telegramPantalla/ja';
 
@@ -2950,6 +2951,10 @@ export const jaExtra: TextosParciales = {
       wsl: {
         nombre: 'WSL',
         descripcion: 'Linux ディストリビューションとその中のターミナル。',
+      },
+      windowsSandbox: {
+        nombre: 'Windows Sandbox',
+        descripcion: '閉じると消える使い捨ての Windows で何かを試します。',
       },
       edicionWindows: {
         nombre: 'Home から Pro へ',
@@ -6936,6 +6941,7 @@ export const jaExtra: TextosParciales = {
   q8: q8Ja,
   q11: q11Ja,
   qa022: qa022Ja,
+  r11: r11Ja,
   telegramPantalla: telegramPantallaJa,
   github: githubJa.ui,
   primerosPasos: {

@@ -15,6 +15,7 @@ import { q10Pt } from './q10/pt';
 import { q8Pt } from './q8/pt';
 import { q11Pt } from './q11/pt';
 import { qa022Pt } from './qa022/pt';
+import { r11Pt } from './r11/pt';
 import { q5bPt } from './q5b/pt';
 import { telegramPantallaPt } from './telegramPantalla/pt';
 
@@ -851,6 +852,13 @@ export const pt: Textos = {
         'A pasta do projeto é grande demais para verificar as ligações (mais de {entradas} entradas ou {segundos} s). Nada foi aberto.',
       'sandbox.carpeta_protegida':
         'Essa pasta é o seu perfil de utilizador, uma das pastas principais dele ou uma pasta do sistema: não é aberta no Windows Sandbox.',
+      'sandbox.carpeta_no_existe': 'Essa pasta não existe mais. Escolha-a novamente.',
+      'sandbox.sin_confirmar': 'Confirme a ação na janela do WolfCore Dev antes de continuar.',
+      'sandbox.ocupado': 'O Windows Sandbox já está sendo ativado. Aguarde a conclusão.',
+      'sandbox.no_activable':
+        'Não é possível ativar o Windows Sandbox daqui neste momento. Verifique o estado novamente.',
+      'sandbox.reinicio_fallo':
+        'Não foi possível agendar nem cancelar a reinicialização. Faça isso pelo menu Iniciar do Windows.',
       'sandbox.confirmacion_requerida':
         'Abrir no Windows Sandbox exige confirmação na janela do WolfCore Dev. Nada foi aberto.',
       'proyectos.no_confiado': 'Marque "Confio neste repositório" para executar a receita.',
@@ -6007,6 +6015,10 @@ export const pt: Textos = {
       wsl: {
         nombre: 'WSL',
         descripcion: 'Distribuições Linux e um terminal dentro delas.',
+      },
+      windowsSandbox: {
+        nombre: 'Windows Sandbox',
+        descripcion: 'Testar algo em um Windows descartável que é apagado ao fechar.',
       },
       edicionWindows: {
         nombre: 'Home para Pro',
@@ -12458,6 +12470,7 @@ export const pt: Textos = {
   q8: q8Pt,
   q11: q11Pt,
   qa022: qa022Pt,
+  r11: r11Pt,
   telegramPantalla: telegramPantallaPt,
   github: githubPt.ui,
 };

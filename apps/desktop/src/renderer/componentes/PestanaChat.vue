@@ -23,6 +23,8 @@ import {
 import { idioma, textos } from '../i18n';
 import { destinoIa } from '../rutas';
 import { useLectura } from '../composables/useLectura';
+import { useDesplazamientoPegado } from '../composables/useDesplazamientoPegado';
+import BotonIrAlFinal from './BotonIrAlFinal.vue';
 import { useChat } from '../stores/chat';
 import { useDictado } from '../stores/dictado';
 import { useLobo } from '../stores/lobo';
@@ -75,17 +77,10 @@ onMounted(async () => {
 
 const zona = ref<HTMLElement | null>(null);
 const entrada = ref<HTMLTextAreaElement | null>(null);
-/** Si la persona subió a leer, no se la arrastra al final con cada trozo nuevo. */
-let pegado = true;
-function alDesplazar(): void {
-  const z = zona.value;
-  if (z) pegado = z.scrollHeight - z.scrollTop - z.clientHeight < 80;
-}
-function bajarAlFinal(forzar = false): void {
-  void nextTick(() => {
-    const z = zona.value;
-    if (z && (forzar || pegado)) z.scrollTop = z.scrollHeight;
-  });
+/** Si la persona subió a leer, no se la arrastra al final con cada trozo nuevo (P1: umbral común). */
+const desplazamiento = useDesplazamientoPegado(zona);
+function bajarAlFinal(forzar = false, nuevos = 0): void {
+  void desplazamiento.seguir({ forzar, nuevos });
 }
 function enfocar(): void {
   void nextTick(() => entrada.value?.focus());
@@ -121,8 +116,12 @@ const vivaVisible = computed(
       chat.viva.conversacionId === chat.actual.id),
 );
 watch(
-  () => [mensajes.value.length, chat.viva?.texto, chat.preguntaEnVuelo],
-  () => bajarAlFinal(),
+  () => [mensajes.value.length, chat.viva?.texto, chat.preguntaEnVuelo] as const,
+  ([n, , pregunta], [antes, , preguntaAntes]) => {
+    // Lo que la persona acaba de enviar baja siempre; lo demás, solo si ya estaba abajo.
+    const propia = pregunta !== null && pregunta !== preguntaAntes;
+    bajarAlFinal(propia, propia ? 0 : Math.max(0, n - antes));
+  },
 );
 watch(
   () => chat.actual?.id,
@@ -404,42 +403,93 @@ const donde = computed(() => chat.uso.usando);
         {{ t.sinAcceso }}
       </p>
 
-      <div
-        ref="zona"
-        class="mensajes"
-        role="log"
-        aria-live="polite"
-        data-testid="chat-mensajes"
-        @scroll="alDesplazar"
-      >
+      <div class="zona-pegada">
         <div
-          v-if="mensajes.length === 0 && !chat.enCurso && avisosNormas.length === 0"
-          class="vacio"
-          data-testid="chat-vacio"
+          ref="zona"
+          class="mensajes"
+          role="log"
+          aria-live="polite"
+          data-testid="chat-mensajes"
+          @scroll.passive="desplazamiento.alDesplazar"
+          @wheel.passive="desplazamiento.alRueda"
         >
-          <span class="vacio-icono" aria-hidden="true"
-            ><NIcon :component="ChatbubblesOutline" :size="32"
-          /></span>
-          <h2>{{ t.vacioTitulo }}</h2>
-          <p>{{ t.vacioTexto }}</p>
-          <div class="sugerencias">
-            <button
-              v-for="(s, i) in sugerencias"
-              :key="i"
-              type="button"
-              class="sugerencia"
-              data-testid="chat-sugerencia"
-              @click="usarSugerencia(s)"
-            >
-              {{ s }}
-            </button>
+          <div
+            v-if="mensajes.length === 0 && !chat.enCurso && avisosNormas.length === 0"
+            class="vacio"
+            data-testid="chat-vacio"
+          >
+            <span class="vacio-icono" aria-hidden="true"
+              ><NIcon :component="ChatbubblesOutline" :size="32"
+            /></span>
+            <h2>{{ t.vacioTitulo }}</h2>
+            <p>{{ t.vacioTexto }}</p>
+            <div class="sugerencias">
+              <button
+                v-for="(s, i) in sugerencias"
+                :key="i"
+                type="button"
+                class="sugerencia"
+                data-testid="chat-sugerencia"
+                @click="usarSugerencia(s)"
+              >
+                {{ s }}
+              </button>
+            </div>
           </div>
-        </div>
 
-        <template v-else>
-          <template v-for="(m, i) in mensajes" :key="m.id">
+          <template v-else>
+            <template v-for="(m, i) in mensajes" :key="m.id">
+              <div
+                v-for="a in avisosEn(i)"
+                :key="a.id"
+                class="aviso-normas"
+                role="note"
+                data-testid="chat-aviso-normas"
+              >
+                <p class="aviso-pregunta">{{ a.pregunta }}</p>
+                <p>{{ t11.chat.fueraDeNormas }}</p>
+                <NButton
+                  size="small"
+                  type="primary"
+                  secondary
+                  data-testid="chat-abrir-zenpas"
+                  @click="abrirZenPas(a.pregunta)"
+                >
+                  {{ t11.chat.abrirZenPas }}
+                </NButton>
+              </div>
+              <MensajeChat
+                :rol="m.rol"
+                :texto="m.texto"
+                :modelo="m.modelo"
+                :proveedor="m.proveedor"
+                :incompleta="m.incompleta"
+                :cortada="m.cortada"
+                :imagenes="m.imagenes"
+                :documentos="m.documentos"
+                :reintentable="m.id === ultimoAsistente && !chat.enCurso"
+                :id-lectura="`chat-${m.id}`"
+                :sin-nube-lectura="respuestaChatConDocumentos(mensajes, m.id)"
+                @reintentar="chat.reintentar()"
+              />
+            </template>
+            <MensajeChat
+              v-if="chat.preguntaEnVuelo !== null && vivaVisible"
+              rol="usuario"
+              :texto="chat.preguntaEnVuelo"
+              :documentos="chat.documentosEnVuelo"
+            />
+            <MensajeChat
+              v-if="chat.enCurso && vivaVisible"
+              rol="asistente"
+              :texto="chat.viva?.texto ?? ''"
+              :modelo="chat.viva?.via?.modelo"
+              :proveedor="chat.viva?.via?.nombre"
+              :respaldo="chat.viva?.respaldo"
+              generando
+            />
             <div
-              v-for="a in avisosEn(i)"
+              v-for="a in avisosAlFinal"
               :key="a.id"
               class="aviso-normas"
               role="note"
@@ -457,68 +507,25 @@ const donde = computed(() => chat.uso.usando);
                 {{ t11.chat.abrirZenPas }}
               </NButton>
             </div>
-            <MensajeChat
-              :rol="m.rol"
-              :texto="m.texto"
-              :modelo="m.modelo"
-              :proveedor="m.proveedor"
-              :incompleta="m.incompleta"
-              :cortada="m.cortada"
-              :imagenes="m.imagenes"
-              :documentos="m.documentos"
-              :reintentable="m.id === ultimoAsistente && !chat.enCurso"
-              :id-lectura="`chat-${m.id}`"
-              :sin-nube-lectura="respuestaChatConDocumentos(mensajes, m.id)"
-              @reintentar="chat.reintentar()"
-            />
+            <div
+              v-if="!chat.enCurso && chat.actual && !ultimoAsistente && mensajes.length > 0"
+              class="sin-respuesta"
+            >
+              <NButton
+                size="small"
+                data-testid="chat-reintentar-sin-respuesta"
+                @click="chat.reintentar()"
+              >
+                {{ t.reintentar }}
+              </NButton>
+            </div>
           </template>
-          <MensajeChat
-            v-if="chat.preguntaEnVuelo !== null && vivaVisible"
-            rol="usuario"
-            :texto="chat.preguntaEnVuelo"
-            :documentos="chat.documentosEnVuelo"
-          />
-          <MensajeChat
-            v-if="chat.enCurso && vivaVisible"
-            rol="asistente"
-            :texto="chat.viva?.texto ?? ''"
-            :modelo="chat.viva?.via?.modelo"
-            :proveedor="chat.viva?.via?.nombre"
-            :respaldo="chat.viva?.respaldo"
-            generando
-          />
-          <div
-            v-for="a in avisosAlFinal"
-            :key="a.id"
-            class="aviso-normas"
-            role="note"
-            data-testid="chat-aviso-normas"
-          >
-            <p class="aviso-pregunta">{{ a.pregunta }}</p>
-            <p>{{ t11.chat.fueraDeNormas }}</p>
-            <NButton
-              size="small"
-              type="primary"
-              secondary
-              data-testid="chat-abrir-zenpas"
-              @click="abrirZenPas(a.pregunta)"
-            >
-              {{ t11.chat.abrirZenPas }}
-            </NButton>
-          </div>
-          <div
-            v-if="!chat.enCurso && chat.actual && !ultimoAsistente && mensajes.length > 0"
-            class="sin-respuesta"
-          >
-            <NButton
-              size="small"
-              data-testid="chat-reintentar-sin-respuesta"
-              @click="chat.reintentar()"
-            >
-              {{ t.reintentar }}
-            </NButton>
-          </div>
-        </template>
+        </div>
+        <BotonIrAlFinal
+          :visible="desplazamiento.mostrarBoton.value"
+          :nuevos="desplazamiento.nuevos.value"
+          @ir="desplazamiento.irAlFinal"
+        />
       </div>
 
       <div v-if="chat.error" class="error" role="alert" data-testid="chat-error">
@@ -727,6 +734,14 @@ const donde = computed(() => chat.uso.usando);
   margin: 0;
   font-size: var(--wc-texto-xs);
   opacity: 0.8;
+}
+/* Envuelve la zona de mensajes para colocar «Ir al final» encima sin que sea parte del registro. */
+.zona-pegada {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
 }
 .mensajes {
   flex: 1;

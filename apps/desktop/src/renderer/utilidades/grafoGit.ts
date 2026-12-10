@@ -105,3 +105,27 @@ export function disponerGrafo(commits: readonly CommitParaGrafo[]): DisposicionG
   }
   return { nodos, tramos, carriles: Math.max(1, carriles.length) };
 }
+
+/**
+ * Medidas del dibujo (P1, 11-dic). La marca de HEAD es un círculo más grande con un borde grueso
+ * (su «halo»): el margen del primer carril se calcula para que quepa entero con holgura, sin que
+ * el borde izquierdo del lienzo lo recorte.
+ */
+export const GEOMETRIA_GRAFO = {
+  /** Alto de una fila (px). */
+  alto: 30,
+  /** Distancia entre carriles (px). */
+  dx: 16,
+  radio: 5,
+  trazo: 2,
+  radioCabeza: 6,
+  trazoCabeza: 3,
+  /** Aire mínimo entre el halo de HEAD y el borde del lienzo. */
+  holgura: 4,
+} as const;
+
+/** Lo que ocupa la marca de HEAD desde su centro: radio más la mitad del trazo. */
+export const HALO_CABEZA = GEOMETRIA_GRAFO.radioCabeza + GEOMETRIA_GRAFO.trazoCabeza / 2;
+
+/** Margen a cada lado de los carriles: el halo de HEAD más la holgura. */
+export const MARGEN_GRAFO = Math.ceil(HALO_CABEZA + GEOMETRIA_GRAFO.holgura);

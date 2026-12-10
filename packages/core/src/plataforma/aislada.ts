@@ -17,6 +17,7 @@ export const BLOQUEOS_AISLADO = [
   'instalarVcRedist',
   'instalarMsiElevado',
   'instalarWsl',
+  'activarWindowsSandbox',
   'abrirCaracteristicasWindows',
   'cambiarEdicionAPro',
   'crearPuntoRestauracion',
@@ -65,6 +66,7 @@ export function aislarPlataforma<T extends object>(
     instalarMsiElevado: negado('instalarMsiElevado'),
     // Elevarían un UAC real, cambiarían la edición o reiniciarían el equipo: con datos de prueba nunca.
     instalarWsl: negadoPasos('instalarWsl'),
+    activarWindowsSandbox: negadoPasos('activarWindowsSandbox'),
     abrirCaracteristicasWindows: async (): Promise<boolean> => {
       avisar('abrirCaracteristicasWindows');
       return false;

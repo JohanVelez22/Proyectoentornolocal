@@ -296,6 +296,11 @@ export const zh: TextosParciales = {
         '项目文件夹太大，无法检查其链接（超过 {entradas} 个条目或 {segundos} 秒）。未打开任何内容。',
       'sandbox.carpeta_protegida':
         '该文件夹是您的用户配置文件、其主要文件夹之一或系统文件夹：不会在 Windows 沙盒中打开。',
+      'sandbox.carpeta_no_existe': '该文件夹已不存在。请重新选择。',
+      'sandbox.sin_confirmar': '继续之前，请在 WolfCore Dev 窗口中确认此操作。',
+      'sandbox.ocupado': '正在启用 Windows Sandbox，请等待完成。',
+      'sandbox.no_activable': '目前无法从此处启用 Windows Sandbox。请重新检查状态。',
+      'sandbox.reinicio_fallo': '无法安排或取消重启。请通过 Windows 的“开始”菜单进行。',
       'sandbox.confirmacion_requerida':
         '在 Windows 沙盒中打开需要在 WolfCore Dev 窗口中确认。未打开任何内容。',
       'proyectos.no_confiado': '请勾选“我信任此仓库”后再执行安装方案。',

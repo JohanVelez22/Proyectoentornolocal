@@ -10,6 +10,7 @@ import { q10Ru } from '../q10/ru';
 import { q8Ru } from '../q8/ru';
 import { q11Ru } from '../q11/ru';
 import { qa022Ru } from '../qa022/ru';
+import { r11Ru } from '../r11/ru';
 import { q5bRu } from '../q5b/ru';
 import { telegramPantallaRu } from '../telegramPantalla/ru';
 
@@ -2939,6 +2940,10 @@ export const ruExtra: TextosParciales = {
       wsl: {
         nombre: 'WSL',
         descripcion: 'Дистрибутивы Linux и терминал внутри них.',
+      },
+      windowsSandbox: {
+        nombre: 'Windows Sandbox',
+        descripcion: 'Проверить что-либо в одноразовой Windows, которая стирается при закрытии.',
       },
       edicionWindows: {
         nombre: 'Из Home в Pro',
@@ -6974,6 +6979,7 @@ export const ruExtra: TextosParciales = {
   q8: q8Ru,
   q11: q11Ru,
   qa022: qa022Ru,
+  r11: r11Ru,
   telegramPantalla: telegramPantallaRu,
   github: githubRu.ui,
   primerosPasos: {

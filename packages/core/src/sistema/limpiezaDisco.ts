@@ -794,7 +794,9 @@ export class LimpiezaDisco {
         parar = true;
         return;
       }
-      pendientes.push(...subcarpetas);
+      // Sin `push(...subcarpetas)`: con decenas de miles de subcarpetas (un %TEMP% real) el
+      // spread agota la pila («Maximum call stack size exceeded») y el análisis entero fallaba.
+      for (const s of subcarpetas) pendientes.push(s);
     };
 
     await new Promise<void>((resolver, rechazar) => {

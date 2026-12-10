@@ -339,6 +339,13 @@ export const uk: TextosParciales = {
         'Папка проєкту завелика для перевірки посилань (понад {entradas} елементів або {segundos} с). Нічого не відкрито.',
       'sandbox.carpeta_protegida':
         'Ця папка — ваш профіль користувача, одна з його основних папок або системна папка: її не відкривають у пісочниці Windows.',
+      'sandbox.carpeta_no_existe': 'Ця папка більше не існує. Виберіть її знову.',
+      'sandbox.sin_confirmar': 'Підтвердьте дію у вікні WolfCore Dev, перш ніж продовжити.',
+      'sandbox.ocupado': 'Windows Sandbox уже вмикається. Дочекайтеся завершення.',
+      'sandbox.no_activable':
+        'Зараз Windows Sandbox не можна ввімкнути звідси. Перевірте стан ще раз.',
+      'sandbox.reinicio_fallo':
+        'Не вдалося запланувати або скасувати перезавантаження. Зробіть це через меню «Пуск» Windows.',
       'sandbox.confirmacion_requerida':
         'Відкриття в пісочниці Windows потрібно підтвердити у вікні WolfCore Dev. Нічого не відкрито.',
       'proyectos.no_confiado': 'Позначте "Я довіряю цьому репозиторію", щоб виконати рецепт.',

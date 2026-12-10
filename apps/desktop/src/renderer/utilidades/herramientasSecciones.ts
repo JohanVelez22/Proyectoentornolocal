@@ -81,6 +81,7 @@ export const TARJETAS_POR_SECCION: Record<SeccionHerramientas, readonly string[]
     'ohMyPosh',
     'utilidadesTerminal',
     'wsl',
+    'windowsSandbox',
     'edicionWindows',
   ],
 };
@@ -147,6 +148,7 @@ export const CLAVES_TECNICAS: Readonly<Record<string, string>> = {
   entorno: 'path',
   json: 'jwt yaml',
   wsl: 'linux ubuntu',
+  windowsSandbox: 'sandbox wsb vm maquina virtual desechable aislado',
 };
 
 /** Minúsculas y sin tildes: «Túneles» y «tuneles» son lo mismo. */

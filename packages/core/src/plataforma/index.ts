@@ -148,6 +148,7 @@ const CAPACIDADES: readonly (keyof CapacidadesPlataforma)[] = [
   'navegadoresAbiertos',
   'edicionWindows',
   'windowsSandbox',
+  'activarWindowsSandbox',
   'abrirWindowsSandbox',
   'carpetasVetadasSandbox',
   'wslDistribuciones',

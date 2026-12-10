@@ -3,14 +3,20 @@ import { SALIDA_COPIA } from './hostsAdmin';
 import type { ResultadoEscritura } from './tipos';
 
 /**
- * Pasos elevados de la guía de WSL y del cambio de edición de Windows (G3s). Un paso es un
+ * Pasos elevados de la guía de WSL, de Windows Sandbox y del cambio de edición de Windows (G3s). Un paso es un
  * archivo de una lista CERRADA de `System32` con argumentos fijos: nunca viene texto de la
  * ventana ni de un archivo. El script elevado (un solo UAC) los corre en orden, cada uno con su
  * ruta tomada de `[Environment]::SystemDirectory` (la API, no el PATH ni una variable), sin shell
  * (`UseShellExecute = $false`), sin `Add-Type` y sin escribir en `%TEMP%`. Si un paso falla, se
  * detiene y sale con `60 + índice`: así quien lo lanzó sabe qué se hizo y qué no.
  */
-export const PROGRAMAS_ELEVADOS = ['wsl.exe', 'sc.exe', 'net.exe', 'changepk.exe'] as const;
+export const PROGRAMAS_ELEVADOS = [
+  'wsl.exe',
+  'sc.exe',
+  'net.exe',
+  'changepk.exe',
+  'dism.exe',
+] as const;
 export type ProgramaElevado = (typeof PROGRAMAS_ELEVADOS)[number];
 
 export interface PasoElevado {
@@ -24,7 +30,8 @@ export interface PasoElevado {
 export const BASE_SALIDA_PASO = 60;
 export const MAX_PASOS_ELEVADOS = 16;
 
-const ARGUMENTO = /^[A-Za-z0-9._=/-]{1,64}$/;
+// `:` solo para las opciones de DISM (`/FeatureName:…`); los argumentos son siempre constantes.
+const ARGUMENTO = /^[A-Za-z0-9._=/:-]{1,64}$/;
 
 export function validarPaso(p: PasoElevado): void {
   if (!(PROGRAMAS_ELEVADOS as readonly string[]).includes(p.archivo)) {

@@ -354,6 +354,16 @@ export const de: TextosParciales = {
         'Der Projektordner ist zu groß, um seine Links zu prüfen (mehr als {entradas} Einträge oder {segundos} s). Es wurde nichts geöffnet.',
       'sandbox.carpeta_protegida':
         'Dieser Ordner ist Ihr Benutzerprofil, einer seiner Hauptordner oder ein Systemordner: Er wird nicht in der Windows-Sandbox geöffnet.',
+      'sandbox.carpeta_no_existe':
+        'Dieser Ordner existiert nicht mehr. Bitte wählen Sie ihn erneut.',
+      'sandbox.sin_confirmar':
+        'Bestätigen Sie die Aktion im Fenster von WolfCore Dev, bevor Sie fortfahren.',
+      'sandbox.ocupado':
+        'Windows Sandbox wird bereits aktiviert. Bitte warten Sie, bis der Vorgang abgeschlossen ist.',
+      'sandbox.no_activable':
+        'Windows Sandbox kann gerade nicht von hier aus aktiviert werden. Prüfen Sie den Status erneut.',
+      'sandbox.reinicio_fallo':
+        'Der Neustart konnte weder geplant noch abgebrochen werden. Nutzen Sie dafür das Startmenü von Windows.',
       'sandbox.confirmacion_requerida':
         'Das Öffnen in der Windows-Sandbox muss im Fenster von WolfCore Dev bestätigt werden. Es wurde nichts geöffnet.',
       'proyectos.no_confiado':

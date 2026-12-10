@@ -10,6 +10,7 @@ import { q10Hi } from '../q10/hi';
 import { q8Hi } from '../q8/hi';
 import { q11Hi } from '../q11/hi';
 import { qa022Hi } from '../qa022/hi';
+import { r11Hi } from '../r11/hi';
 import { q5bHi } from '../q5b/hi';
 import { telegramPantallaHi } from '../telegramPantalla/hi';
 
@@ -2786,6 +2787,10 @@ export const hiExtra: TextosParciales = {
       wsl: {
         nombre: 'WSL',
         descripcion: 'Linux वितरण और उनके भीतर टर्मिनल।',
+      },
+      windowsSandbox: {
+        nombre: 'Windows Sandbox',
+        descripcion: 'एक अस्थायी Windows में कुछ आज़माएँ, जो बंद करते ही मिट जाता है।',
       },
       edicionWindows: {
         nombre: 'Home से Pro',
@@ -6627,6 +6632,7 @@ export const hiExtra: TextosParciales = {
   q8: q8Hi,
   q11: q11Hi,
   qa022: qa022Hi,
+  r11: r11Hi,
   telegramPantalla: telegramPantallaHi,
   github: githubHi.ui,
   primerosPasos: {

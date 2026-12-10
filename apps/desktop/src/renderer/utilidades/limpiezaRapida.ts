@@ -52,3 +52,16 @@ export const VIGENCIA_ANALISIS_PANEL_MS = 20 * 60_000;
 export function analisisVigente(hora: number | null, ahora: number): boolean {
   return hora !== null && ahora - hora < VIGENCIA_ANALISIS_PANEL_MS;
 }
+
+/**
+ * Panel del disco (P1, 11-dic): tope del análisis desde la cabecera. Al llegar se detiene y se
+ * muestra lo encontrado (las categorías terminadas); la herramienta completa no tiene este tope.
+ */
+export const TOPE_ANALISIS_PANEL_MS = 15_000;
+
+/** Un análisis reciente se reutiliza al volver a abrir el panel (sin volver a recorrer el disco). */
+export const VIDA_CACHE_PANEL_MS = 60_000;
+
+export function cacheVigente(hora: number | null, ahora: number): boolean {
+  return hora !== null && ahora - hora >= 0 && ahora - hora < VIDA_CACHE_PANEL_MS;
+}

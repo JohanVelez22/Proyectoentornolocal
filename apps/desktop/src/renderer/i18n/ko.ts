@@ -337,6 +337,13 @@ export const ko: TextosParciales = {
         '프로젝트 폴더가 너무 커서 링크를 확인할 수 없습니다({entradas}개 항목 또는 {segundos}초 초과). 아무것도 열지 않았습니다.',
       'sandbox.carpeta_protegida':
         '그 폴더는 사용자 프로필, 그 주요 폴더 또는 시스템 폴더입니다. Windows 샌드박스에서 열지 않습니다.',
+      'sandbox.carpeta_no_existe': '해당 폴더가 더 이상 존재하지 않습니다. 다시 선택하세요.',
+      'sandbox.sin_confirmar': '계속하기 전에 WolfCore Dev 창에서 작업을 확인하세요.',
+      'sandbox.ocupado': 'Windows Sandbox를 이미 켜는 중입니다. 끝날 때까지 기다려 주세요.',
+      'sandbox.no_activable':
+        '지금은 여기에서 Windows Sandbox를 켤 수 없습니다. 상태를 다시 확인하세요.',
+      'sandbox.reinicio_fallo':
+        '다시 시작을 예약하거나 취소할 수 없었습니다. Windows 시작 메뉴에서 직접 하세요.',
       'sandbox.confirmacion_requerida':
         'Windows 샌드박스에서 열려면 WolfCore Dev 창에서 확인해야 합니다. 아무것도 열지 않았습니다.',
       'proyectos.no_confiado': '레시피를 실행하려면 "이 저장소를 신뢰합니다"를 선택하십시오.',

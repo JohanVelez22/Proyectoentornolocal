@@ -617,7 +617,17 @@ import { IDS_LOCAL_IA, type IdLocalIa } from './tipos';
 import { detectarLocales } from './lobo/localesIa';
 import type { EdicionWindows } from './plataforma/edicionWin';
 import type { ProteccionSistema } from './plataforma/proteccionSistemaWin';
-import { carpetaVetada, generarWsb, type DisponibilidadSandbox } from './plataforma/sandboxWin';
+import {
+  CARPETA_ELEGIDA_EN_SANDBOX,
+  carpetaVetada,
+  generarWsb,
+  type DisponibilidadSandbox,
+} from './plataforma/sandboxWin';
+import {
+  SandboxGuiado,
+  type EstadoSandboxGuiado,
+  type ResultadoActivacionSandbox,
+} from './sandbox/guiado';
 import {
   enlacesFueraDe,
   MAX_ENTRADAS_ENLACES,
@@ -4126,16 +4136,81 @@ export class Nucleo {
     return this.plataforma.windowsSandbox();
   }
 
+  private sandboxGuiadoServ?: SandboxGuiado;
+
+  private sandboxGuiado(): SandboxGuiado {
+    this.sandboxGuiadoServ ??= new SandboxGuiado({ plataforma: this.plataforma });
+    return this.sandboxGuiadoServ;
+  }
+
+  /** Windows Sandbox paso a paso (P1): estado, sin administrador. */
+  sandboxGuiadoEstado(): Promise<EstadoSandboxGuiado> {
+    return this.sandboxGuiado().estado();
+  }
+
+  /** Activa la característica con un UAC; exige `confirmado === true`. Nunca reinicia. */
+  sandboxActivar(confirmado: unknown): Promise<ResultadoActivacionSandbox> {
+    return this.sandboxGuiado().activar(confirmado);
+  }
+
+  /** Programa el reinicio en 60 s (otra confirmación, cancelable). */
+  sandboxReiniciar(confirmado: unknown): Promise<{ programado: true }> {
+    return this.sandboxGuiado().reiniciar(confirmado);
+  }
+
+  sandboxCancelarReinicio(): Promise<{ cancelado: true }> {
+    return this.sandboxGuiado().cancelarReinicio();
+  }
+
   /**
-   * Lo que se abriría en Windows Sandbox (G5c), para mostrarlo antes: el `.wsb` exacto (la carpeta
-   * real en SOLO LECTURA, ninguna otra y la red según `red`), los enlaces del proyecto que llevan
-   * FUERA de él (también serían visibles dentro) y la huella de todo ello, que `abrirEnSandbox`
-   * vuelve a calcular y compara. `completo: false` si el árbol era demasiado grande para revisarlo.
+   * Vista previa desde Herramientas (P1): un Sandbox vacío (`carpeta === null`) o con una carpeta
+   * elegida, en solo lectura salvo `escritura === true`. Las mismas reglas que con un proyecto:
+   * nunca el perfil, sus carpetas, las del sistema ni la de datos de WolfCore Dev, y los enlaces
+   * que lleven fuera se muestran antes.
    */
-  async sandboxVistaPrevia(sitioId: string, red: boolean): Promise<VistaSandbox> {
-    const carpeta = await this.carpetaParaSandbox(sitioId);
-    const wsb = generarWsb(carpeta, red === true);
-    const enlaces = await enlacesFueraDe(carpeta);
+  async sandboxVistaPreviaCarpeta(
+    carpeta: string | null,
+    red: boolean,
+    escritura: boolean,
+  ): Promise<VistaSandbox> {
+    const real = carpeta === null ? null : await this.carpetaSandboxValida(carpeta);
+    const wsb = generarWsb(real, red === true, {
+      destino: CARPETA_ELEGIDA_EN_SANDBOX,
+      escritura: escritura === true,
+    });
+    return this.vistaSandbox(wsb, real);
+  }
+
+  /** Abre el Sandbox de Herramientas: misma huella y confirmaciones que `abrirEnSandbox`. */
+  async abrirSandboxCarpeta(
+    carpeta: string | null,
+    red: boolean,
+    escritura: boolean,
+    huella: string,
+    confirmado: boolean,
+    confirmadoExternas = false,
+  ): Promise<void> {
+    if (confirmado !== true) {
+      throw new ErrorWolf(
+        'sandbox.confirmacion_requerida',
+        'Abrir en Windows Sandbox exige confirmarlo en la ventana.',
+      );
+    }
+    const disp = await this.plataforma.windowsSandbox();
+    if (!disp.disponible) {
+      throw new ErrorWolf('sandbox.no_disponible', 'Windows Sandbox no está disponible.');
+    }
+    const vista = await this.sandboxVistaPreviaCarpeta(carpeta, red, escritura);
+    this.comprobarVistaSandbox(vista, huella, confirmadoExternas);
+    const archivo = this.rutas.sandboxWsbHerramienta();
+    await mkdir(path.dirname(archivo), { recursive: true });
+    await writeFile(archivo, vista.wsb, 'utf8');
+    await this.plataforma.abrirWindowsSandbox(archivo);
+  }
+
+  private async vistaSandbox(wsb: string, carpeta: string | null): Promise<VistaSandbox> {
+    const enlaces =
+      carpeta === null ? { externos: [], completo: true } : await enlacesFueraDe(carpeta);
     const externas = enlaces.externos;
     const huella = createHash('sha256')
       .update(JSON.stringify({ wsb, externas, completo: enlaces.completo }))
@@ -4148,6 +4223,36 @@ export class Nucleo {
       limiteEntradas: MAX_ENTRADAS_ENLACES,
       limiteSegundos: MAX_MS_ENLACES / 1000,
     };
+  }
+
+  private comprobarVistaSandbox(vista: VistaSandbox, huella: string, externas: boolean): void {
+    if (!vista.completo) {
+      throw new ErrorWolf(
+        'sandbox.arbol_grande',
+        'La carpeta del proyecto es demasiado grande para revisar sus enlaces.',
+        { entradas: vista.limiteEntradas, segundos: vista.limiteSegundos },
+      );
+    }
+    if (huella !== vista.huella) {
+      throw new ErrorWolf('sandbox.cambio', 'La configuración cambió desde que se mostró.');
+    }
+    if (vista.externas.length > 0 && externas !== true) {
+      throw new ErrorWolf(
+        'sandbox.externas_sin_confirmar',
+        'Hay carpetas de fuera del proyecto que serían visibles: hay que confirmarlo aparte.',
+      );
+    }
+  }
+
+  /**
+   * Lo que se abriría en Windows Sandbox (G5c), para mostrarlo antes: el `.wsb` exacto (la carpeta
+   * real en SOLO LECTURA, ninguna otra y la red según `red`), los enlaces del proyecto que llevan
+   * FUERA de él (también serían visibles dentro) y la huella de todo ello, que `abrirEnSandbox`
+   * vuelve a calcular y compara. `completo: false` si el árbol era demasiado grande para revisarlo.
+   */
+  async sandboxVistaPrevia(sitioId: string, red: boolean): Promise<VistaSandbox> {
+    const carpeta = await this.carpetaParaSandbox(sitioId);
+    return this.vistaSandbox(generarWsb(carpeta, red === true), carpeta);
   }
 
   /**
@@ -4173,22 +4278,7 @@ export class Nucleo {
       throw new ErrorWolf('sandbox.no_disponible', 'Windows Sandbox no está disponible.');
     }
     const vista = await this.sandboxVistaPrevia(sitioId, red);
-    if (!vista.completo) {
-      throw new ErrorWolf(
-        'sandbox.arbol_grande',
-        'La carpeta del proyecto es demasiado grande para revisar sus enlaces.',
-        { entradas: vista.limiteEntradas, segundos: vista.limiteSegundos },
-      );
-    }
-    if (huella !== vista.huella) {
-      throw new ErrorWolf('sandbox.cambio', 'La configuración cambió desde que se mostró.');
-    }
-    if (vista.externas.length > 0 && confirmadoExternas !== true) {
-      throw new ErrorWolf(
-        'sandbox.externas_sin_confirmar',
-        'Hay carpetas de fuera del proyecto que serían visibles: hay que confirmarlo aparte.',
-      );
-    }
+    this.comprobarVistaSandbox(vista, huella, confirmadoExternas);
     const archivo = this.rutas.sandboxWsb(sitioId);
     await mkdir(path.dirname(archivo), { recursive: true });
     await writeFile(archivo, vista.wsb, 'utf8');
@@ -4198,12 +4288,21 @@ export class Nucleo {
   /** Carpeta real del proyecto (sin uniones) para mapearla; nunca la raíz de una unidad. */
   private async carpetaParaSandbox(sitioId: string): Promise<string> {
     const sitio = await this.sitioPorId(sitioId);
+    return this.carpetaSandboxValida(sitio.carpeta, 'proyectos.no_existe');
+  }
+
+  /** Carpeta real (sin uniones) que se puede mapear; nunca la raíz ni una vetada (B2). */
+  private async carpetaSandboxValida(
+    carpeta: string,
+    codigoNoExiste: CodigoError = 'sandbox.carpeta_no_existe',
+  ): Promise<string> {
     let real: string;
     try {
-      real = await realpath(sitio.carpeta);
+      if (!path.isAbsolute(carpeta)) throw new Error('no es absoluta');
+      real = await realpath(carpeta);
       if (!(await stat(real)).isDirectory()) throw new Error('no es carpeta');
     } catch {
-      throw new ErrorWolf('proyectos.no_existe', 'La carpeta del proyecto no existe.');
+      throw new ErrorWolf(codigoNoExiste, 'La carpeta no existe.');
     }
     if (path.parse(real).root === real || path.dirname(real) === real) {
       throw new ErrorWolf('sandbox.carpeta_protegida', 'No se mapea la raíz de una unidad.');

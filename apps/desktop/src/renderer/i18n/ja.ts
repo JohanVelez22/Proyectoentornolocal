@@ -344,6 +344,13 @@ export const ja: TextosParciales = {
         'プロジェクト フォルダーが大きすぎてリンクを確認できません（{entradas} 項目または {segundos} 秒を超過）。何も開いていません。',
       'sandbox.carpeta_protegida':
         'そのフォルダーはユーザー プロファイル、その主要フォルダー、またはシステム フォルダーです。Windows サンドボックスでは開きません。',
+      'sandbox.carpeta_no_existe': 'そのフォルダーはもう存在しません。もう一度選んでください。',
+      'sandbox.sin_confirmar': '続行する前に、WolfCore Dev のウィンドウで操作を確認してください。',
+      'sandbox.ocupado': 'Windows Sandbox はすでに有効化中です。完了するまでお待ちください。',
+      'sandbox.no_activable':
+        '現在ここから Windows Sandbox を有効にすることはできません。状態をもう一度確認してください。',
+      'sandbox.reinicio_fallo':
+        '再起動の予約も取り消しもできませんでした。Windows のスタート メニューから行ってください。',
       'sandbox.confirmacion_requerida':
         'Windows サンドボックスで開くには WolfCore Dev のウィンドウで確認が必要です。何も開いていません。',
       'proyectos.no_confiado':

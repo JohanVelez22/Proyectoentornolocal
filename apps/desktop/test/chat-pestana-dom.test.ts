@@ -297,6 +297,37 @@ describe('pestaña Chat: respuesta en flujo', () => {
     expect(m.q('[data-testid="chat-enviar"]')).not.toBeNull();
   });
 
+  it('P1: si la persona sube a leer mientras llega la respuesta, la vista no se mueve y sale «Ir al final»', async () => {
+    const m = await montar({ enviar: () => new Promise(() => undefined) });
+    const t = await m.escribir('cuenta algo largo');
+    await m.intro(t);
+    const id = m.chat.peticion!;
+    m.emitir({ tipo: 'inicio', peticion: id, conversacionId: CONV });
+    m.emitir({ tipo: 'trozo', peticion: id, texto: 'Primera parte. ' });
+    await m.hueco();
+    const zona = m.q('[data-testid="chat-mensajes"]')!;
+    const med = { alto: 2000, visible: 400, arriba: 1600 };
+    Object.defineProperty(zona, 'scrollHeight', { configurable: true, get: () => med.alto });
+    Object.defineProperty(zona, 'clientHeight', { configurable: true, get: () => med.visible });
+    Object.defineProperty(zona, 'scrollTop', {
+      configurable: true,
+      get: () => med.arriba,
+      set: (v: number) => (med.arriba = Math.min(v, med.alto - med.visible)),
+    });
+    // Sube a leer.
+    med.arriba = 300;
+    zona.dispatchEvent(new Event('scroll'));
+    m.emitir({ tipo: 'trozo', peticion: id, texto: 'Segunda parte. ' });
+    med.alto = 2600;
+    await m.hueco();
+    expect(med.arriba).toBe(300);
+    const ir = m.q<HTMLButtonElement>('[data-testid="ir-al-final"]');
+    expect(ir).not.toBeNull();
+    ir!.click();
+    await m.hueco();
+    expect(med.arriba).toBe(2200);
+  });
+
   it('un error aparece como aviso que se puede cerrar y la pregunta guardada sigue a la vista', async () => {
     const m = await montar({
       enviar: async () => {

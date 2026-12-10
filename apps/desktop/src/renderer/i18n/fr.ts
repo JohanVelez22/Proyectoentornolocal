@@ -15,6 +15,7 @@ import { q10Fr } from './q10/fr';
 import { q8Fr } from './q8/fr';
 import { q11Fr } from './q11/fr';
 import { qa022Fr } from './qa022/fr';
+import { r11Fr } from './r11/fr';
 import { q5bFr } from './q5b/fr';
 import { telegramPantallaFr } from './telegramPantalla/fr';
 
@@ -892,6 +893,14 @@ export const fr: Textos = {
         'Le dossier du projet est trop grand pour vérifier ses liens (plus de {entradas} entrées ou {segundos} s). Rien n’a été ouvert.',
       'sandbox.carpeta_protegida':
         'Ce dossier est votre profil utilisateur, l’un de ses dossiers principaux ou un dossier système : il n’est pas ouvert dans Windows Sandbox.',
+      'sandbox.carpeta_no_existe': 'Ce dossier n’existe plus. Choisissez-le à nouveau.',
+      'sandbox.sin_confirmar':
+        'Confirmez l’action dans la fenêtre de WolfCore Dev avant de continuer.',
+      'sandbox.ocupado': 'Windows Sandbox est déjà en cours d’activation. Attendez la fin.',
+      'sandbox.no_activable':
+        'Windows Sandbox ne peut pas être activé d’ici pour le moment. Vérifiez à nouveau son état.',
+      'sandbox.reinicio_fallo':
+        'Impossible de programmer ou d’annuler le redémarrage. Faites-le depuis le menu Démarrer de Windows.',
       'sandbox.confirmacion_requerida':
         'L’ouverture dans Windows Sandbox doit être confirmée dans la fenêtre de WolfCore Dev. Rien n’a été ouvert.',
       'proyectos.no_confiado': 'Cochez "Je fais confiance à ce dépôt" pour exécuter la recette.',
@@ -6159,6 +6168,10 @@ export const fr: Textos = {
       wsl: {
         nombre: 'WSL',
         descripcion: 'Distributions Linux et un terminal à l’intérieur.',
+      },
+      windowsSandbox: {
+        nombre: 'Windows Sandbox',
+        descripcion: 'Essayer quelque chose dans un Windows jetable, effacé à la fermeture.',
       },
       edicionWindows: {
         nombre: 'Famille vers Pro',
@@ -12760,6 +12773,7 @@ export const fr: Textos = {
   q8: q8Fr,
   q11: q11Fr,
   qa022: qa022Fr,
+  r11: r11Fr,
   telegramPantalla: telegramPantallaFr,
   github: githubFr.ui,
 };

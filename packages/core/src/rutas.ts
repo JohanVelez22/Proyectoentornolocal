@@ -338,6 +338,10 @@ export class Rutas {
     }
     return path.join(this.base, 'run', 'sandbox', `${sitioId}.wsb`);
   }
+  /** `.wsb` de la herramienta Windows Sandbox (P1): aparte de los de los sitios. */
+  sandboxWsbHerramienta(): string {
+    return path.join(this.base, 'run', 'sandbox-herramienta', 'windows-sandbox.wsb');
+  }
   vhost(id: string): string {
     return path.join(this.base, 'etc', 'nginx', 'sites', `${id}.conf`);
   }

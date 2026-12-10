@@ -10,6 +10,7 @@ import { q10De } from '../q10/de';
 import { q8De } from '../q8/de';
 import { q11De } from '../q11/de';
 import { qa022De } from '../qa022/de';
+import { r11De } from '../r11/de';
 import { q5bDe } from '../q5b/de';
 import { telegramPantallaDe } from '../telegramPantalla/de';
 
@@ -3064,6 +3065,10 @@ export const deExtra: TextosParciales = {
       wsl: {
         nombre: 'WSL',
         descripcion: 'Linux-Distributionen und ein Terminal darin.',
+      },
+      windowsSandbox: {
+        nombre: 'Windows Sandbox',
+        descripcion: 'Etwas in einem Wegwerf-Windows testen, das beim Schließen gelöscht wird.',
       },
       edicionWindows: {
         nombre: 'Home zu Pro',
@@ -7165,6 +7170,7 @@ export const deExtra: TextosParciales = {
   q8: q8De,
   q11: q11De,
   qa022: qa022De,
+  r11: r11De,
   telegramPantalla: telegramPantallaDe,
   github: githubDe.ui,
   primerosPasos: {

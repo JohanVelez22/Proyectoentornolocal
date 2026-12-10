@@ -72,7 +72,11 @@ import type {
   ObjetivoFinalizarElevado,
   ResultadoFinalizarElevado,
 } from './inspeccionProcesosWin';
-import type { CarpetasVetadasSandbox, DisponibilidadSandbox } from './sandboxWin';
+import {
+  pasosActivarSandbox,
+  type CarpetasVetadasSandbox,
+  type DisponibilidadSandbox,
+} from './sandboxWin';
 import type { ResultadoWsl } from './wslWin';
 import { CATALOGO_DISTROS_WSL, pasosInstalarWsl } from './wslGuiadoWin';
 import type { DiagnosticoWsl, DistroWslInstalable } from './wslGuiadoWin';
@@ -815,6 +819,21 @@ export class PlataformaFalsa implements PlataformaCompleta {
 
   async windowsSandbox(): Promise<DisponibilidadSandbox> {
     return { ...this.sandboxFalso };
+  }
+
+  /** Veces que se pidió activar Windows Sandbox (nunca ejecuta DISM ni pide UAC). */
+  activarSandboxLlamadas = 0;
+  /** Resultado forzado de activar el Sandbox (por defecto, bien; `uacCancelado` cancela). */
+  resultadoActivarSandbox: ResultadoPasosElevados['resultado'] | null = null;
+
+  async activarWindowsSandbox(): Promise<ResultadoPasosElevados> {
+    this.activarSandboxLlamadas++;
+    const r = this.pasosFalsos(pasosActivarSandbox(), this.resultadoActivarSandbox);
+    // Como en Windows: activada, pero el ejecutable llega al reiniciar.
+    if (r.resultado.ok) {
+      this.sandboxFalso = { disponible: false, motivo: 'reinicio-pendiente', activable: false };
+    }
+    return r;
   }
 
   async abrirWindowsSandbox(archivoWsb: string): Promise<void> {

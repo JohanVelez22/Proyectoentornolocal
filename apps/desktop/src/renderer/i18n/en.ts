@@ -10,6 +10,7 @@ import { q10En } from './q10/en';
 import { q8En } from './q8/en';
 import { q11En } from './q11/en';
 import { qa022En } from './qa022/en';
+import { r11En } from './r11/en';
 import { q5bEn } from './q5b/en';
 import { telegramPantallaEn } from './telegramPantalla/en';
 import { githubEn } from './github/en';
@@ -838,6 +839,14 @@ export const en: Textos = {
         'The project folder is too large to check its links (more than {entradas} entries or {segundos} s). Nothing was opened.',
       'sandbox.carpeta_protegida':
         'That folder is your user profile, one of its main folders or a system folder: it is not opened in Windows Sandbox.',
+      'sandbox.carpeta_no_existe': 'That folder no longer exists. Please choose it again.',
+      'sandbox.sin_confirmar': 'Confirm the action in the WolfCore Dev window before continuing.',
+      'sandbox.ocupado':
+        'Windows Sandbox is already being turned on. Please wait for it to finish.',
+      'sandbox.no_activable':
+        'Windows Sandbox cannot be turned on from here right now. Check its status again.',
+      'sandbox.reinicio_fallo':
+        'The restart could not be scheduled or cancelled. Do it from the Windows Start menu.',
       'sandbox.confirmacion_requerida':
         'Opening in Windows Sandbox must be confirmed in the WolfCore Dev window. Nothing was opened.',
       'proyectos.no_confiado': 'Check "I trust this repository" to run the recipe.',
@@ -5954,6 +5963,10 @@ export const en: Textos = {
       wsl: {
         nombre: 'WSL',
         descripcion: 'Linux distributions and a terminal inside them.',
+      },
+      windowsSandbox: {
+        nombre: 'Windows Sandbox',
+        descripcion: 'Try something in a disposable Windows that is wiped when you close it.',
       },
       edicionWindows: {
         nombre: 'Home to Pro',
@@ -12393,6 +12406,7 @@ export const en: Textos = {
   q8: q8En,
   q11: q11En,
   qa022: qa022En,
+  r11: r11En,
   telegramPantalla: telegramPantallaEn,
   github: githubEn.ui,
 };

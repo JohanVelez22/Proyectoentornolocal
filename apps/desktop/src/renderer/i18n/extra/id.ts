@@ -10,6 +10,7 @@ import { q10Id } from '../q10/id';
 import { q8Id } from '../q8/id';
 import { q11Id } from '../q11/id';
 import { qa022Id } from '../qa022/id';
+import { r11Id } from '../r11/id';
 import { q5bId } from '../q5b/id';
 import { telegramPantallaId } from '../telegramPantalla/id';
 
@@ -2914,6 +2915,10 @@ export const idExtra: TextosParciales = {
       wsl: {
         nombre: 'WSL',
         descripcion: 'Distribusi Linux dan terminal di dalamnya.',
+      },
+      windowsSandbox: {
+        nombre: 'Windows Sandbox',
+        descripcion: 'Mencoba sesuatu di Windows sekali pakai yang terhapus saat ditutup.',
       },
       edicionWindows: {
         nombre: 'Home ke Pro',
@@ -6904,6 +6909,7 @@ export const idExtra: TextosParciales = {
   q8: q8Id,
   q11: q11Id,
   qa022: qa022Id,
+  r11: r11Id,
   telegramPantalla: telegramPantallaId,
   github: githubId.ui,
   primerosPasos: {

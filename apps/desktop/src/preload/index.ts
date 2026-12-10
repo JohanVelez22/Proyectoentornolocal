@@ -120,6 +120,22 @@ const api: ApiEntorno = {
   },
   sandbox: {
     disponibilidad: () => invocar('sandbox.disponibilidad'),
+    estadoGuiado: () => invocar('sandbox.estadoGuiado'),
+    activar: (confirmado) => invocar('sandbox.activar', confirmado),
+    reiniciar: (confirmado) => invocar('sandbox.reiniciar', confirmado),
+    cancelarReinicio: () => invocar('sandbox.cancelarReinicio'),
+    vistaPreviaCarpeta: (carpeta, red, escritura) =>
+      invocar('sandbox.vistaPreviaCarpeta', carpeta, red, escritura),
+    abrirCarpeta: (carpeta, red, escritura, huella, confirmado, confirmadoExternas) =>
+      invocar(
+        'sandbox.abrirCarpeta',
+        carpeta,
+        red,
+        escritura,
+        huella,
+        confirmado,
+        confirmadoExternas,
+      ),
     vistaPrevia: (sitioId, red) => invocar('sandbox.vistaPrevia', sitioId, red),
     abrir: (sitioId, red, huella, confirmado, confirmadoExternas) =>
       invocar('sandbox.abrir', sitioId, red, huella, confirmado, confirmadoExternas),

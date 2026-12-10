@@ -100,6 +100,8 @@ import type {
   EstadoServidorWebSitio,
   EstadoPruebas,
   DisponibilidadSandbox,
+  EstadoSandboxGuiado,
+  ResultadoActivacionSandbox,
   VistaSandbox,
   ResultadoPruebas,
   EjecutorPruebas,
@@ -619,6 +621,8 @@ export type {
   EstadoServidorWebSitio,
   EstadoPruebas,
   DisponibilidadSandbox,
+  EstadoSandboxGuiado,
+  ResultadoActivacionSandbox,
   VistaSandbox,
   ResultadoPruebas,
   EjecutorPruebas,
@@ -1400,11 +1404,33 @@ export interface ApiEntorno {
     cancelar(sitioId: string): Promise<boolean>;
   };
   /**
-   * Windows Sandbox por proyecto (G5c): la carpeta del proyecto en SOLO LECTURA, sin otras
-   * carpetas, con la red apagada salvo que se pida. Nunca activa la característica.
+   * Windows Sandbox (G5c y P1): por proyecto, la carpeta del proyecto en SOLO LECTURA, sin otras
+   * carpetas, con la red apagada salvo que se pida. Desde Herramientas, vacío o con una carpeta
+   * elegida en el diálogo. Activar la característica pide un UAC y solo tras confirmarlo.
    */
   sandbox: {
     disponibilidad(): Promise<DisponibilidadSandbox>;
+    /** Estado para el asistente (sin administrador), con el reinicio programado si lo hay. */
+    estadoGuiado(): Promise<EstadoSandboxGuiado>;
+    /** Activa la característica (DISM, un UAC, sin reiniciar). */
+    activar(confirmado: true): Promise<ResultadoActivacionSandbox>;
+    /** Programa el reinicio en 60 s (cancelable). */
+    reiniciar(confirmado: true): Promise<{ programado: true }>;
+    cancelarReinicio(): Promise<{ cancelado: true }>;
+    /** Vista previa de Herramientas: `carpeta` sale de `sistema.elegirCarpeta`, o null (vacío). */
+    vistaPreviaCarpeta(
+      carpeta: string | null,
+      red: boolean,
+      escritura: boolean,
+    ): Promise<VistaSandbox>;
+    abrirCarpeta(
+      carpeta: string | null,
+      red: boolean,
+      escritura: boolean,
+      huella: string,
+      confirmado: boolean,
+      confirmadoExternas: boolean,
+    ): Promise<void>;
     /** El .wsb exacto, los enlaces que llevan fuera del proyecto y la huella de todo ello. */
     vistaPrevia(sitioId: string, red: boolean): Promise<VistaSandbox>;
     /** Con la huella mostrada; `confirmadoExternas` si la vista traía enlaces hacia fuera. */
@@ -3954,6 +3980,12 @@ export const RUTAS_IPC = [
   'sandbox.disponibilidad',
   'sandbox.vistaPrevia',
   'sandbox.abrir',
+  'sandbox.estadoGuiado',
+  'sandbox.activar',
+  'sandbox.reiniciar',
+  'sandbox.cancelarReinicio',
+  'sandbox.vistaPreviaCarpeta',
+  'sandbox.abrirCarpeta',
   'sitios.launchJsonVista',
   'sitios.launchJson',
   'nginx.vista',
