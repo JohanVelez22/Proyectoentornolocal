@@ -122,6 +122,57 @@
   --wc-cajon-pequeno: min(620px, 92vw);
   --wc-cajon-mediano: min(1000px, 92vw);
   --wc-cajon-grande: min(1360px, 96vw);
+
+  /*
+   * Sistema de diseño común (ronda del 11 dic, P2). Completa la escala de arriba; nada de valores
+   * nuevos sueltos: cada token reutiliza `--wc-esp-*`, `--wc-texto-*` o los colores del tema.
+   *
+   * Ritmo vertical: cuánto aire hay entre las piezas de un bloque. Un aviso deja `grupo` arriba y
+   * abajo; una fila de acciones va al final de su bloque; dos bloques con acciones se separan con
+   * `bloque`, y dos secciones (o pasos) con `seccion`.
+   */
+  --wc-ritmo-linea: var(--wc-esp-1);
+  --wc-ritmo-par: var(--wc-esp-2);
+  --wc-ritmo-grupo: var(--wc-esp-3);
+  --wc-ritmo-bloque: var(--wc-esp-6);
+  --wc-ritmo-seccion: var(--wc-esp-8);
+  /*
+   * Roles de letra: el tamaño sale de la escala; el rol dice dónde se usa. Así nadie escribe
+   * `font-size: 12.5px` y las guías, las tarjetas y los ajustes comparten jerarquía.
+   */
+  --wc-tipo-pantalla: var(--wc-texto-xl);
+  --wc-tipo-seccion: var(--wc-texto-lg);
+  --wc-tipo-tarjeta: var(--wc-texto-md);
+  --wc-tipo-cuerpo: var(--wc-texto-md);
+  --wc-tipo-secundario: var(--wc-texto-sm);
+  --wc-tipo-ayuda: var(--wc-texto-xs);
+  --wc-tipo-codigo: var(--wc-texto-sm);
+  /*
+   * Navegación lateral: ítems de 34 px con 2 px entre ellos y títulos de grupo de 24 px, para que
+   * las 16 entradas quepan sin desplazarse en una pantalla de 768 px de alto (Marco.vue).
+   */
+  --wc-nav-item: 34px;
+  --wc-nav-hueco: 2px;
+  --wc-nav-grupo: 24px;
+  /* Tarjeta del catálogo de Herramientas: todas del mismo alto, en los 16 idiomas. */
+  --wc-alto-tarjeta-herr: 112px;
+  /* Fila de ajuste (título + descripción a la izquierda, control a la derecha). */
+  --wc-fila-ajuste-min: 52px;
+  /* Ítem de los menús emergentes de acciones (disco, «⋯»): lista limpia con icono. */
+  --wc-menu-item: 32px;
+  /*
+   * Bloques de comando y código (BloqueComando.vue): un tinte del acento sobre la tarjeta, nunca la
+   * superficie hundida, que en el tema oscuro es casi negra («cajas negras»). El prompt se atenúa.
+   */
+  --wc-codigo-fondo: color-mix(in srgb, var(--acento) 5%, var(--wc-superficie-tarjeta));
+  --wc-codigo-borde: color-mix(in srgb, var(--acento) 18%, var(--wc-borde));
+  --wc-codigo-prompt: var(--wc-texto-secundario);
+  /*
+   * Esqueletos de carga: base y brillo apenas separados (≈ 5 % del texto), para que el brillo se
+   * mueva suave y nunca se vean bandas oscuras que parpadean.
+   */
+  --wc-esqueleto-base: color-mix(in srgb, var(--wc-texto-principal) 6%, transparent);
+  --wc-esqueleto-brillo: color-mix(in srgb, var(--wc-texto-principal) 11%, transparent);
 }
 :root[data-tema='oscuro'] {
   --wc-superficie-pagina: #14151a;
