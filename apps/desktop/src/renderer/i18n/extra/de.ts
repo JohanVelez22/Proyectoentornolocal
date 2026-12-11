@@ -6103,6 +6103,8 @@ export const deExtra: TextosParciales = {
   barra: {
     contraerBuscador: 'Suche auf die Lupe verkleinern',
     expandirBuscador: 'Vollständige Suche anzeigen',
+    plegarMenu: 'Menü einklappen',
+    desplegarMenu: 'Menü ausklappen',
     memoriaAyuda: 'Wählen Sie den Umfang: leicht, mittel oder tief',
     discoEtiqueta: 'Speicherplatz freigeben',
     discoAyuda:

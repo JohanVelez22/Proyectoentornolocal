@@ -9687,6 +9687,8 @@ export const es = {
   barra: {
     contraerBuscador: 'Contraer el buscador a la lupa',
     expandirBuscador: 'Mostrar el buscador completo',
+    plegarMenu: 'Plegar menú',
+    desplegarMenu: 'Desplegar menú',
     memoriaAyuda: 'Elija cuánto: liviano, moderado o profundo',
     discoEtiqueta: 'Liberar espacio en disco',
     discoAyuda:

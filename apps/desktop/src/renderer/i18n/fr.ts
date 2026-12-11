@@ -9930,6 +9930,8 @@ export const fr: Textos = {
   barra: {
     contraerBuscador: 'Réduire la recherche à la loupe',
     expandirBuscador: 'Afficher la recherche complète',
+    plegarMenu: 'Replier le menu',
+    desplegarMenu: 'Déplier le menu',
     memoriaAyuda: 'Choisissez l’ampleur : léger, modéré ou profond',
     discoEtiqueta: 'Libérer de l’espace disque',
     discoAyuda:

@@ -9696,6 +9696,8 @@ export const pt: Textos = {
   barra: {
     contraerBuscador: 'Recolher a busca para a lupa',
     expandirBuscador: 'Mostrar a busca completa',
+    plegarMenu: 'Recolher menu',
+    desplegarMenu: 'Expandir menu',
     memoriaAyuda: 'Escolha quanto: leve, moderado ou profundo',
     discoEtiqueta: 'Liberar espaço em disco',
     discoAyuda:

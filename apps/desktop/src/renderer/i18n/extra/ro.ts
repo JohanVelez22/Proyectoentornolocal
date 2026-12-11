@@ -101,6 +101,8 @@ export const roExtra: TextosParciales = {
     utilidades: 'Utilitare',
   },
   barra: {
+    plegarMenu: 'Restrânge meniul',
+    desplegarMenu: 'Extinde meniul',
     paleta: 'Căutați sau rulați o comandă',
     tema: 'Schimbați tema',
     idioma: 'Schimbați limba',

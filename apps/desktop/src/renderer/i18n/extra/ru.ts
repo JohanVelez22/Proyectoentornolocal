@@ -5933,6 +5933,8 @@ export const ruExtra: TextosParciales = {
   barra: {
     contraerBuscador: 'Свернуть поиск до лупы',
     expandirBuscador: 'Показать поиск целиком',
+    plegarMenu: 'Свернуть меню',
+    desplegarMenu: 'Развернуть меню',
     memoriaAyuda: 'Выберите глубину: лёгкий, умеренный или глубокий',
     discoEtiqueta: 'Освободить место на диске',
     discoAyuda:

@@ -101,6 +101,8 @@ export const elExtra: TextosParciales = {
     utilidades: 'Βοηθήματα',
   },
   barra: {
+    plegarMenu: 'Σύμπτυξη μενού',
+    desplegarMenu: 'Ανάπτυξη μενού',
     paleta: 'Αναζητήστε ή εκτελέστε μια εντολή',
     tema: 'Αλλαγή θέματος',
     idioma: 'Αλλαγή γλώσσας',

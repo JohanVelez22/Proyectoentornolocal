@@ -5864,6 +5864,8 @@ export const idExtra: TextosParciales = {
   barra: {
     contraerBuscador: 'Ciutkan pencarian menjadi kaca pembesar',
     expandirBuscador: 'Tampilkan pencarian penuh',
+    plegarMenu: 'Ciutkan menu',
+    desplegarMenu: 'Bentangkan menu',
     memoriaAyuda: 'Pilih seberapa banyak: ringan, sedang, atau dalam',
     discoEtiqueta: 'Bebaskan ruang disk',
     discoAyuda:

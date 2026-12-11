@@ -5620,6 +5620,8 @@ export const hiExtra: TextosParciales = {
   barra: {
     contraerBuscador: 'खोज को आवर्धक शीशे में समेटें',
     expandirBuscador: 'पूरी खोज दिखाएँ',
+    plegarMenu: 'मेनू समेटें',
+    desplegarMenu: 'मेनू फैलाएँ',
     memoriaAyuda: 'कितना खाली करना है चुनें: हल्का, मध्यम या गहरा',
     discoEtiqueta: 'डिस्क स्थान खाली करें',
     discoAyuda: 'हटाई जा सकने वाली अस्थायी फ़ाइलें और कैश खोजता है और कुछ भी हटाने से पहले सूची दिखाता है',

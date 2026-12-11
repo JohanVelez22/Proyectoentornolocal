@@ -6021,6 +6021,8 @@ export const nlExtra: TextosParciales = {
   barra: {
     contraerBuscador: 'Zoeken inklappen tot het vergrootglas',
     expandirBuscador: 'Volledige zoekbalk tonen',
+    plegarMenu: 'Menu inklappen',
+    desplegarMenu: 'Menu uitklappen',
     memoriaAyuda: 'Kies hoeveel: licht, gemiddeld of diep',
     discoEtiqueta: 'Schijfruimte vrijmaken',
     discoAyuda:

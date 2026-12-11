@@ -101,6 +101,8 @@ export const viExtra: TextosParciales = {
     utilidades: 'Tiện ích',
   },
   barra: {
+    plegarMenu: 'Thu gọn menu',
+    desplegarMenu: 'Mở rộng menu',
     paleta: 'Tìm kiếm hoặc chạy lệnh',
     tema: 'Đổi giao diện',
     idioma: 'Đổi ngôn ngữ',

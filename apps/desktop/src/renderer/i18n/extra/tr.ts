@@ -5837,6 +5837,8 @@ export const trExtra: TextosParciales = {
   barra: {
     contraerBuscador: 'Aramayı büyüteçe küçült',
     expandirBuscador: 'Tam aramayı göster',
+    plegarMenu: 'Menüyü daralt',
+    desplegarMenu: 'Menüyü genişlet',
     memoriaAyuda: 'Ne kadar olacağını seçin: hafif, orta veya derin',
     discoEtiqueta: 'Disk alanı aç',
     discoAyuda:

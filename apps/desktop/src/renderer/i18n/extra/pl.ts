@@ -5979,6 +5979,8 @@ export const plExtra: TextosParciales = {
   barra: {
     contraerBuscador: 'Zwiń wyszukiwarkę do lupy',
     expandirBuscador: 'Pokaż pełną wyszukiwarkę',
+    plegarMenu: 'Zwiń menu',
+    desplegarMenu: 'Rozwiń menu',
     memoriaAyuda: 'Proszę wybrać zakres: lekki, umiarkowany lub głęboki',
     discoEtiqueta: 'Zwolnij miejsce na dysku',
     discoAyuda:
