@@ -75,6 +75,7 @@ import {
   PROGRAMAS_WSL,
   SERVICIOS_PRIMEROS_PASOS,
   esServicioPrimerosPasos,
+  nombreExportacion,
 } from '@pel/core';
 import { idiomaDeLocale } from '../shared/idiomas';
 import type { ResultadoAtajo } from '../shared/captura';
@@ -227,6 +228,10 @@ import {
   validarFirmaPdf,
   validarReemplazarPdf,
   validarImportarPerfil,
+  validarArchivoProyecto,
+  validarExportarProyecto,
+  validarImportarProyecto,
+  validarVistaExportarProyecto,
   opcionesPlantilla,
   idPlantilla,
   idsImportar,
@@ -1393,6 +1398,49 @@ const TABLA: Record<RutaIpc, Manejador> = {
   },
   'perfiles.instantaneas': (n) => n.instantaneasEntorno(),
   'perfiles.instantanea': (n) => n.instantaneaEntorno('manual'),
+  // Exportar e importar UN proyecto (.wolfcore): las rutas salen de diálogos (o del archivo
+  // soltado); la contraseña se limpia de cualquier error y nunca se guarda ni se registra. El
+  // archivo importado es no confiable: el núcleo lo valida entero antes de escribir nada.
+  'proyectoPortable.vistaExportar': (n, _s, p) =>
+    n.vistaExportarProyecto(validarVistaExportarProyecto(p)),
+  'proyectoPortable.elegirDestino': async (n, s, sitioId) => {
+    const id = idCorto(sitioId, 'sitio');
+    const sitio = (await n.sitios.listar()).find((x) => x.id === id);
+    if (!sitio) throw new Error('El proyecto ya no existe.');
+    return s.elegidas.registrar(
+      await s.guardarArchivo(nombreExportacion(sitio.dominio), ['wolfcore']),
+      'guardar',
+    );
+  },
+  'proyectoPortable.exportar': (n, s, o) => {
+    const opciones = validarExportarProyecto(o, s.elegidas);
+    return sinClave(opciones.clave ?? '', () => n.exportarProyecto(opciones));
+  },
+  'proyectoPortable.elegirArchivo': async (_n, s) =>
+    s.elegidas.registrar(await s.elegirArchivo(['wolfcore']), 'proyectoPortable'),
+  'proyectoPortable.soltado': (_n, s, ruta) => {
+    const r = validarRutaInfo(ruta);
+    if (!/\.wolfcore$/i.test(r)) throw new Error('Argumento no válido: ruta');
+    return s.elegidas.registrar(r, 'proyectoPortable');
+  },
+  'proyectoPortable.vistaImportar': (n, s, archivo) =>
+    n.vistaImportarProyecto(validarArchivoProyecto(archivo, s.elegidas)),
+  'proyectoPortable.requisitos': (n, s, archivo) =>
+    n.requisitosImportarProyecto(validarArchivoProyecto(archivo, s.elegidas)),
+  // La clave del usuario propio de la base la genera el núcleo y se guarda aquí (bd:<sitio>);
+  // sin cifrado del sistema no se crea ese usuario y el resumen lo deja como pendiente.
+  'proyectoPortable.importar': (n, s, archivo, o) => {
+    const p = validarImportarProyecto(archivo, o, s.elegidas);
+    return sinClave(p.opciones.clave ?? '', () =>
+      n.importarProyecto(
+        p.archivo,
+        p.opciones,
+        s.secretos.disponible()
+          ? (sitioId, clave) => s.secretos.guardar(`bd:${sitioId}`, clave)
+          : undefined,
+      ),
+    );
+  },
   // Respaldo cifrado en una carpeta sincronizada (F9): la carpeta sale de un diálogo o de las
   // sugerencias; los archivos se piden por NOMBRE (nunca una ruta) y la frase nunca se guarda.
   'respaldoNube.config': (n) => n.configRespaldoNube(),

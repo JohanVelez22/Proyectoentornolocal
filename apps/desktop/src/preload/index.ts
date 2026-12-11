@@ -33,6 +33,21 @@ const api: ApiEntorno = {
     instantaneas: () => invocar('perfiles.instantaneas'),
     instantanea: () => invocar('perfiles.instantanea'),
   },
+  proyectoPortable: {
+    vistaExportar: (p) => invocar('proyectoPortable.vistaExportar', p),
+    elegirDestino: (sitioId) => invocar('proyectoPortable.elegirDestino', sitioId),
+    exportar: (o) => invocar('proyectoPortable.exportar', o),
+    elegirArchivo: () => invocar('proyectoPortable.elegirArchivo'),
+    // La ruta sale del propio `File` (solo el preload puede pedirla); el renderer no la escribe.
+    soltado: (archivo) =>
+      invocar(
+        'proyectoPortable.soltado',
+        webUtils.getPathForFile(archivo as Parameters<typeof webUtils.getPathForFile>[0]),
+      ),
+    vistaImportar: (archivo) => invocar('proyectoPortable.vistaImportar', archivo),
+    requisitos: (archivo) => invocar('proyectoPortable.requisitos', archivo),
+    importar: (archivo, o) => invocar('proyectoPortable.importar', archivo, o),
+  },
   respaldoNube: {
     config: () => invocar('respaldoNube.config'),
     elegirCarpeta: () => invocar('respaldoNube.elegirCarpeta'),

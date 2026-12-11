@@ -565,6 +565,7 @@ describe('registrarIpc', () => {
       'metricas:muestra',
       'perfil:progreso',
       'podman:maquina',
+      'portable:progreso',
       'proyectos:sugerencias',
       'pruebas:evento',
       'receta:progreso',
@@ -850,6 +851,14 @@ describe('registrarIpc', () => {
         'perfiles.instantaneas',
         'perfiles.quitarCaAnterior',
         'perfiles.instantanea',
+        'proyectoPortable.vistaExportar',
+        'proyectoPortable.elegirDestino',
+        'proyectoPortable.exportar',
+        'proyectoPortable.elegirArchivo',
+        'proyectoPortable.soltado',
+        'proyectoPortable.vistaImportar',
+        'proyectoPortable.requisitos',
+        'proyectoPortable.importar',
         'respaldoNube.config',
         'respaldoNube.elegirCarpeta',
         'respaldoNube.sugerencias',
@@ -5515,5 +5524,201 @@ describe('IPC de la voz: cada ventana cancela solo lo suyo y al cerrarse se cort
     expect(senales.every((s) => s.aborted)).toBe(true);
     expect((await l).ok).toBe(false);
     expect((await d).ok).toBe(false);
+  });
+});
+
+describe('IPC de exportar e importar un proyecto (.wolfcore)', () => {
+  const CLAVE = 'contraseña larga de prueba';
+
+  function montar(conCifrado = true) {
+    const { ipcMain, canales } = ipcFalso();
+    const { nucleo, crudo } = nucleoFalso();
+    const metodos = {
+      vistaExportarProyecto: vi.fn(async () => ({ bytesEstimados: 1 })),
+      exportarProyecto: vi.fn(async () => ({ archivo: 'x', bytes: 1 })),
+      vistaImportarProyecto: vi.fn(async () => ({ dominio: 'tienda.test' })),
+      requisitosImportarProyecto: vi.fn(async () => []),
+      importarProyecto: vi.fn(
+        async (
+          ...args: [string, unknown, ((sitioId: string, clave: string) => Promise<void>)?]
+        ) => ({ sitioId: args.length > 0 ? 'nuevo' : '' }),
+      ),
+    };
+    Object.assign(crudo, metodos);
+    crudo.sitios.listar.mockResolvedValue([{ id: 's1', dominio: 'Tienda.test' }] as never);
+    const secretos = {
+      guardar: vi.fn(async () => undefined),
+      disponible: vi.fn(() => conCifrado),
+    };
+    registrarIpc(nucleo, ipcMain, ventanaFalsa().ventana, sistema, () => true, undefined, {
+      secretos: secretos as never,
+    });
+    const llamar = async (ruta: string, ...a: unknown[]) =>
+      (await canales.get(`entorno:${ruta}`)!({}, ...a)) as {
+        ok: boolean;
+        valor?: unknown;
+        error?: { mensaje: string; codigo?: string };
+      };
+    return { ...metodos, secretos, llamar };
+  }
+
+  const carpeta = path.join(os.tmpdir(), 'pel ipc portátil ñ');
+  const archivo = path.join(carpeta, 'tienda.wolfcore');
+  const pedido = { sitioId: 's1', base: true, archivos: true, env: false };
+
+  it('la vista previa valida el pedido y exportar exige el destino del diálogo de guardar', async () => {
+    const m = montar();
+    for (const malo of [null, {}, { ...pedido, base: 'si' }, { ...pedido, destino: archivo }]) {
+      expect((await m.llamar('proyectoPortable.vistaExportar', malo)).ok).toBe(false);
+    }
+    expect((await m.llamar('proyectoPortable.vistaExportar', pedido)).ok).toBe(true);
+    expect(m.vistaExportarProyecto).toHaveBeenCalledTimes(1);
+    expect(m.vistaExportarProyecto).toHaveBeenCalledWith(pedido);
+
+    // Una ruta que no salió del diálogo no se acepta.
+    const sinDialogo = await m.llamar('proyectoPortable.exportar', {
+      ...pedido,
+      destino: archivo,
+      clave: null,
+    });
+    expect(sinDialogo.ok).toBe(false);
+    // El diálogo propone el nombre a partir del dominio del proyecto, que debe existir.
+    expect((await m.llamar('proyectoPortable.elegirDestino', 'otro')).ok).toBe(false);
+    sistema.guardarArchivo.mockResolvedValueOnce(archivo);
+    expect((await m.llamar('proyectoPortable.elegirDestino', 's1')).valor).toBe(archivo);
+    expect(sistema.guardarArchivo).toHaveBeenLastCalledWith('tienda.test.wolfcore', ['wolfcore']);
+    for (const malo of [
+      { ...pedido, archivos: undefined, destino: archivo, clave: null },
+      { ...pedido, destino: archivo, clave: 5 },
+      { ...pedido, destino: archivo, clave: null, extra: 1 },
+    ]) {
+      expect((await m.llamar('proyectoPortable.exportar', malo)).ok).toBe(false);
+    }
+    expect(m.exportarProyecto).not.toHaveBeenCalled();
+    const bien = { ...pedido, env: true, destino: archivo, clave: CLAVE };
+    expect((await m.llamar('proyectoPortable.exportar', bien)).ok).toBe(true);
+    expect(m.exportarProyecto).toHaveBeenCalledWith(bien);
+    // Un destino elegido para guardar no sirve como archivo que importar.
+    expect((await m.llamar('proyectoPortable.vistaImportar', archivo)).ok).toBe(false);
+  });
+
+  it('la contraseña nunca vuelve en un error', async () => {
+    const m = montar();
+    sistema.guardarArchivo.mockResolvedValueOnce(archivo);
+    await m.llamar('proyectoPortable.elegirDestino', 's1');
+    m.exportarProyecto.mockRejectedValueOnce(new Error(`falló con ${CLAVE} en el mensaje`));
+    const r = await m.llamar('proyectoPortable.exportar', {
+      ...pedido,
+      env: true,
+      destino: archivo,
+      clave: CLAVE,
+    });
+    expect(r.ok).toBe(false);
+    expect(JSON.stringify(r)).not.toContain(CLAVE);
+  });
+
+  it('el archivo que se importa solo sale de su diálogo o de soltarlo, y debe ser .wolfcore', async () => {
+    const m = montar();
+    expect((await m.llamar('proyectoPortable.vistaImportar', archivo)).ok).toBe(false);
+    expect((await m.llamar('proyectoPortable.requisitos', archivo)).ok).toBe(false);
+    for (const malo of [
+      'relativo.wolfcore',
+      path.join(carpeta, 'otro.zip'),
+      `${carpeta}${path.sep}..${path.sep}x.wolfcore`,
+      '\\\\servidor\\recurso\\x.wolfcore',
+      5,
+      '',
+    ]) {
+      expect((await m.llamar('proyectoPortable.soltado', malo)).ok, String(malo)).toBe(false);
+    }
+    expect((await m.llamar('proyectoPortable.soltado', archivo)).valor).toBe(archivo);
+    expect((await m.llamar('proyectoPortable.vistaImportar', archivo)).ok).toBe(true);
+    expect((await m.llamar('proyectoPortable.requisitos', archivo)).ok).toBe(true);
+    expect(m.vistaImportarProyecto).toHaveBeenCalledWith(archivo);
+    // Un archivo elegido con el diálogo general no vale: solo el de proyectos.
+    const otro = path.join(carpeta, 'otro.wolfcore');
+    sistema.elegirArchivo.mockResolvedValueOnce(otro);
+    await m.llamar('sistema.elegirArchivo');
+    expect((await m.llamar('proyectoPortable.vistaImportar', otro)).ok).toBe(false);
+    sistema.elegirArchivo.mockResolvedValueOnce(otro);
+    expect((await m.llamar('proyectoPortable.elegirArchivo')).valor).toBe(otro);
+    expect(sistema.elegirArchivo).toHaveBeenLastCalledWith(['wolfcore']);
+    expect((await m.llamar('proyectoPortable.vistaImportar', otro)).ok).toBe(true);
+  });
+
+  it('importar exige confirmado, carpeta de un diálogo y opciones de su tipo', async () => {
+    const m = montar();
+    await m.llamar('proyectoPortable.soltado', archivo);
+    const o = {
+      origen: 'paquete',
+      carpeta,
+      nombreCarpeta: 'tienda niño',
+      dominio: 'tienda.test',
+      restaurarBase: true,
+      usarEnv: true,
+      clave: CLAVE,
+      instalarComposer: false,
+      instalarNpm: false,
+      confirmado: true,
+    };
+    // La carpeta todavía no salió de un diálogo.
+    expect((await m.llamar('proyectoPortable.importar', archivo, o)).ok).toBe(false);
+    sistema.elegirCarpeta.mockResolvedValueOnce(carpeta);
+    await m.llamar('sistema.elegirCarpeta');
+    for (const malo of [
+      { ...o, confirmado: 'true' },
+      { ...o, confirmado: undefined },
+      { ...o, origen: 'red' },
+      { ...o, nombreCarpeta: '../fuera' },
+      { ...o, nombreCarpeta: 'a\\b' },
+      { ...o, nombreCarpeta: undefined },
+      { ...o, origen: 'carpeta' },
+      { ...o, dominio: '' },
+      { ...o, restaurarBase: 1 },
+      { ...o, nombreBase: 'mala; DROP' },
+      { ...o, instalarComposer: 'si' },
+      { ...o, clave: 7 },
+      { ...o, guardarClave: 'x' },
+      { ...o, carpeta: path.join(carpeta, 'otra') },
+    ]) {
+      const r = await m.llamar('proyectoPortable.importar', archivo, malo);
+      expect(r.ok, JSON.stringify(malo)).toBe(false);
+    }
+    const otroArchivo = path.join(carpeta, 'x.wolfcore');
+    expect((await m.llamar('proyectoPortable.importar', otroArchivo, o)).ok).toBe(false);
+    expect(m.importarProyecto).not.toHaveBeenCalled();
+
+    expect(await m.llamar('proyectoPortable.importar', archivo, o)).toEqual({
+      ok: true,
+      valor: { sitioId: 'nuevo' },
+    });
+    expect(m.importarProyecto).toHaveBeenCalledWith(archivo, o, expect.any(Function));
+    // La clave del usuario de la base se guarda en el almacén del proceso principal.
+    await m.importarProyecto.mock.calls[0]![2]!('nuevo', 'clave-bd');
+    expect(m.secretos.guardar).toHaveBeenCalledWith('bd:nuevo', 'clave-bd');
+
+    m.importarProyecto.mockRejectedValueOnce(new Error(`mal: ${CLAVE}`));
+    const r = await m.llamar('proyectoPortable.importar', archivo, o);
+    expect(JSON.stringify(r)).not.toContain(CLAVE);
+  });
+
+  it('sin cifrado del sistema no se ofrece dónde guardar la clave de la base', async () => {
+    const m = montar(false);
+    await m.llamar('proyectoPortable.soltado', archivo);
+    sistema.elegirCarpeta.mockResolvedValueOnce(carpeta);
+    await m.llamar('sistema.elegirCarpeta');
+    const o = {
+      origen: 'carpeta',
+      carpeta,
+      dominio: 'tienda.test',
+      restaurarBase: false,
+      usarEnv: false,
+      clave: null,
+      instalarComposer: false,
+      instalarNpm: false,
+      confirmado: true,
+    };
+    expect((await m.llamar('proyectoPortable.importar', archivo, o)).ok).toBe(true);
+    expect(m.importarProyecto).toHaveBeenCalledWith(archivo, o, undefined);
   });
 });
