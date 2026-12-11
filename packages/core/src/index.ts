@@ -212,6 +212,21 @@ export * from './chat/reglaChat';
 export * from './chat/codigo';
 export * from './voz/servicio';
 export * from './voz/lecturaNube';
+export * from './voz/vocesNube';
+export {
+  ConfigVocesNubeSchema,
+  PROVEEDORES_VOZ_NUBE,
+  REGION_AZURE,
+  type ConfigVocesNube,
+  type ProveedorVozNube,
+} from './voz/config';
+export {
+  esIdVozWindows,
+  LIMITES_VOZ_WINDOWS,
+  VocesWindows,
+  type ResultadoVozWindows,
+  type VozWindows,
+} from './plataforma/vocesWin';
 export * from './ia/sintesisIa';
 export * from './ia/transcripcionIa';
 export * from './lobo/asistente';

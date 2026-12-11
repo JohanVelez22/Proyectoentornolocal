@@ -181,6 +181,8 @@ import { ServicioChat } from './chat/servicio';
 import { DocumentosChat } from './chat/documentos';
 import { ServicioDictado } from './voz/servicio';
 import { ServicioLecturaNube } from './voz/lecturaNube';
+import { ServicioVocesNube } from './voz/vocesNube';
+import { VocesWindows } from './plataforma/vocesWin';
 import { AsistenteLobo } from './lobo/asistente';
 import type { SeccionManual } from './lobo/manual';
 import { GestorSmtp } from './correo/gestorSmtp';
@@ -4929,6 +4931,31 @@ export class Nucleo {
           ...(o.senal ? { senal: o.senal } : {}),
         }),
       uso: this.usoIa,
+    }));
+  }
+
+  private vocesNubeServ: ServicioVocesNube | null = null;
+  /**
+   * Proveedores de voz en la nube (P4a): Azure AI Speech y ElevenLabs por su API oficial. La clave la
+   * pone el proceso principal en cada llamada; el texto y el audio no se guardan en ningún sitio.
+   */
+  get vocesNube(): ServicioVocesNube {
+    return (this.vocesNubeServ ??= new ServicioVocesNube({
+      leerConfig: () => this.config.leer(),
+      modificarConfig: (fn) => this.sitios.modificarConfig(fn),
+      uso: this.usoIa,
+    }));
+  }
+
+  private vocesWindowsServ: VocesWindows | null = null;
+  /** Voces de Windows sin descarga (P4a): SAPI y OneCore, el respaldo sin internet. */
+  get vocesWindows(): VocesWindows {
+    return (this.vocesWindowsServ ??= new VocesWindows({
+      ejecutar: ejecutorPorDefecto,
+      carpetaTemporal: async () => {
+        await mkdir(this.rutas.tmp(), { recursive: true });
+        return this.rutas.tmp();
+      },
     }));
   }
 

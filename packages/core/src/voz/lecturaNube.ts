@@ -94,7 +94,7 @@ export const MARCADOR_LECTURA_NEUTRO = '…';
 /** Un marcador hablado válido: una palabra o dos, sin nada que parezca una ruta. */
 const MARCADOR_LECTURA = /^[\p{L}\p{M}][\p{L}\p{M} '’-]{0,39}$/u;
 
-function marcadorLectura(m: unknown): string {
+export function marcadorLectura(m: unknown): string {
   return typeof m === 'string' && MARCADOR_LECTURA.test(m) ? m : MARCADOR_LECTURA_NEUTRO;
 }
 

@@ -5,7 +5,7 @@ import { TIPOS_AVISO, type TipoAviso } from './avisos/tipos';
 import { ID_PROVEEDOR_SMTP, ListaProveedoresSmtpSchema } from './correo/proveedores';
 import { TunelSitioSchema } from './tuneles/proveedor';
 import { ConfigIaSchema } from './ia/proveedores';
-import { ConfigDictadoSchema, ConfigLecturaNubeSchema } from './voz/config';
+import { ConfigDictadoSchema, ConfigLecturaNubeSchema, ConfigVocesNubeSchema } from './voz/config';
 import { IDS_EDITOR, IDS_TERMINAL } from './plataforma/tipos';
 import { SUFIJO_POR_DEFECTO, sufijoPideConfirmacion } from './sitios/sufijos';
 
@@ -1231,6 +1231,8 @@ export const ConfigSchema = z.object({
   voz: ConfigDictadoSchema.catch(() => ConfigDictadoSchema.parse({})),
   /** Lectura en voz alta con un proveedor (opcional; por omisión, ninguno: se lee en el equipo). */
   lecturaNube: ConfigLecturaNubeSchema.catch(() => ConfigLecturaNubeSchema.parse({})),
+  /** Proveedores de voz en la nube (P4a): región de Azure y avisos aceptados; nunca claves. */
+  vocesNube: ConfigVocesNubeSchema.catch(() => ConfigVocesNubeSchema.parse({})),
   /** Workspaces de arranque (D28): conjuntos con nombre de instancias, servicios y procesos. */
   workspaces: ListaWorkspacesSchema,
   /** Preferencias de la interfaz (tema, idioma, acento, asistente de primer uso). */
