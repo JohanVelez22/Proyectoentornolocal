@@ -522,6 +522,11 @@ import type {
   ConfigDictado,
   EstadoLecturaNube,
   ConfigLecturaNube,
+  EstadoVocesNube,
+  ProveedorVozNube,
+  VozNube,
+  VozWindows,
+  ResultadoVozWindows,
   EstadoChat,
   ComboChat,
   LocalChat,
@@ -540,6 +545,7 @@ import type {
 } from '@pel/core';
 export type { EstadoLobo, ResultadoLobo, FuenteLobo, RutaLobo };
 export type { EstadoDictado, ConfigDictado, EstadoLecturaNube, ConfigLecturaNube };
+export type { EstadoVocesNube, ProveedorVozNube, VozNube, VozWindows, ResultadoVozWindows };
 export type {
   ComboChat,
   LocalChat,
@@ -1965,6 +1971,60 @@ export interface ApiEntorno {
       marcadores?: { ruta: string; clave: string };
     }): Promise<{ wav: Uint8Array }>;
     /** Cancela solo la lectura de esta ventana. */
+    cancelar(): Promise<void>;
+  };
+  /**
+   * Proveedores de voz en la nube (P4a), opcionales: Azure AI Speech y ElevenLabs por su API
+   * oficial. Por omisión no hay ninguno. La clave se guarda cifrada y nunca vuelve a la ventana.
+   */
+  vocesNube: {
+    /** Qué proveedores hay, si tienen clave y aviso aceptado, y las voces que se enseñan antes. */
+    estado(): Promise<EstadoVocesNube>;
+    /**
+     * Guarda el proveedor (Azure: su región) y acepta el aviso: exige `confirmadoNube: true` (el
+     * texto que se lee sale del equipo). `config: null` lo quita junto con su clave.
+     */
+    guardar(
+      proveedor: ProveedorVozNube,
+      config: { region?: string } | null,
+      confirmadoNube?: boolean,
+    ): Promise<void>;
+    /** Guarda la clave cifrada (no se devuelve nunca). */
+    guardarClave(proveedor: ProveedorVozNube, clave: string): Promise<void>;
+    borrarClave(proveedor: ProveedorVozNube): Promise<void>;
+    /** Las voces del proveedor (se recuerdan diez minutos; `forzar` las vuelve a pedir). */
+    voces(proveedor: ProveedorVozNube, forzar?: boolean): Promise<VozNube[]>;
+    /**
+     * Un trozo de texto (4096 caracteres como mucho) a WAV. Las rutas y lo que parezca una clave no
+     * salen: se dice `marcadores` en su lugar. Una nueva de esta ventana cancela su anterior.
+     * Con `muestra` (un idioma, solo con origen `prueba`) lee la frase de prueba de ese idioma.
+     */
+    sintetizar(peticion: {
+      proveedor: ProveedorVozNube;
+      voz: string;
+      texto?: string;
+      muestra?: string;
+      origen: 'zenpas' | 'chat' | 'prueba';
+      velocidad?: number;
+      marcadores?: { ruta: string; clave: string };
+    }): Promise<{ wav: Uint8Array }>;
+    /** Cancela solo la lectura de esta ventana. */
+    cancelar(): Promise<void>;
+  };
+  /** Voces de Windows sin descarga (P4a): SAPI y OneCore. Nada sale del equipo. */
+  vocesWindows: {
+    /** Las voces instaladas en Windows (vacío en otros sistemas). */
+    listar(): Promise<VozWindows[]>;
+    /**
+     * Texto (5000 caracteres como mucho) a WAV con una voz instalada; con `muestra` (un idioma),
+     * la frase de prueba de ese idioma.
+     */
+    sintetizar(peticion: {
+      voz: string;
+      texto?: string;
+      muestra?: string;
+      velocidad?: number;
+    }): Promise<ResultadoVozWindows>;
     cancelar(): Promise<void>;
   };
   ia: {
@@ -4238,6 +4298,16 @@ export const RUTAS_IPC = [
   'lecturaNube.guardar',
   'lecturaNube.sintetizar',
   'lecturaNube.cancelar',
+  'vocesNube.estado',
+  'vocesNube.guardar',
+  'vocesNube.guardarClave',
+  'vocesNube.borrarClave',
+  'vocesNube.voces',
+  'vocesNube.sintetizar',
+  'vocesNube.cancelar',
+  'vocesWindows.listar',
+  'vocesWindows.sintetizar',
+  'vocesWindows.cancelar',
   'agentes.estado',
   'agentes.version',
   'agentes.instalar',

@@ -213,6 +213,7 @@ export * from './chat/codigo';
 export * from './voz/servicio';
 export * from './voz/lecturaNube';
 export * from './voz/vocesNube';
+export * from './voz/muestras';
 export {
   ConfigVocesNubeSchema,
   PROVEEDORES_VOZ_NUBE,

@@ -366,6 +366,21 @@ const api: ApiEntorno = {
     sintetizar: (peticion) => invocar('lecturaNube.sintetizar', peticion),
     cancelar: () => invocar('lecturaNube.cancelar'),
   },
+  vocesNube: {
+    estado: () => invocar('vocesNube.estado'),
+    guardar: (proveedor, config, confirmadoNube) =>
+      invocar('vocesNube.guardar', proveedor, config, confirmadoNube),
+    guardarClave: (proveedor, clave) => invocar('vocesNube.guardarClave', proveedor, clave),
+    borrarClave: (proveedor) => invocar('vocesNube.borrarClave', proveedor),
+    voces: (proveedor, forzar) => invocar('vocesNube.voces', proveedor, forzar),
+    sintetizar: (peticion) => invocar('vocesNube.sintetizar', peticion),
+    cancelar: () => invocar('vocesNube.cancelar'),
+  },
+  vocesWindows: {
+    listar: () => invocar('vocesWindows.listar'),
+    sintetizar: (peticion) => invocar('vocesWindows.sintetizar', peticion),
+    cancelar: () => invocar('vocesWindows.cancelar'),
+  },
   ia: {
     modelos: () => invocar('ia.modelos'),
     descargar: (nombre) => invocar('ia.descargar', nombre),

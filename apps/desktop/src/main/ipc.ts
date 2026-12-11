@@ -151,6 +151,10 @@ import {
   configVozIpc,
   configLecturaNubeIpc,
   peticionLecturaNube,
+  configVozNubeIpc,
+  peticionVozNube,
+  peticionVozWindows,
+  proveedorVozNubeIpc,
   textoChat,
   peticionLobo,
   modoReglasIa,
@@ -1037,6 +1041,18 @@ async function conToken<T>(s: Contexto, fn: (token: string | null) => Promise<T>
     throw new Error('La respuesta contenía el token de GitHub y no se envió.');
   }
   return valor;
+}
+
+/** Clave guardada de un proveedor de voz (P4a), o null. Un fallo al descifrar nunca la repite. */
+async function claveVozGuardada(s: Contexto, p: 'azure' | 'elevenlabs'): Promise<string | null> {
+  try {
+    return await s.secretos.leer(`voz:${p}`);
+  } catch {
+    throw new ErrorWolf(
+      'ia.clave_ilegible',
+      'No se pudo leer la clave guardada del proveedor: bórrela y vuelva a guardarla.',
+    );
+  }
 }
 
 /** Clave guardada de un proveedor (null si no hay). Un fallo al descifrar nunca la repite. */
@@ -2440,6 +2456,70 @@ const TABLA: Record<RutaIpc, Manejador> = {
   },
   'lecturaNube.cancelar': (_n, s) => {
     s.voz.cancelarLectura(s.emisor);
+  },
+  // ---- Proveedores de voz en la nube (P4a): Azure AI Speech y ElevenLabs, por su API oficial ----
+  'vocesNube.estado': (n, s) => n.vocesNube.estado((p) => s.secretos.hay(`voz:${p}`)),
+  'vocesNube.guardar': async (n, s, proveedor, config, confirmadoNube) => {
+    const p = proveedorVozNubeIpc(proveedor);
+    const c = configVozNubeIpc(config);
+    // Quitar el proveedor: primero la clave, para que no quede huérfana si falla lo demás.
+    if (c === null) await s.secretos.borrar(`voz:${p}`);
+    await n.vocesNube.guardar(p, c, { confirmadoNube: confirmadoNube === true });
+  },
+  'vocesNube.guardarClave': async (_n, s, proveedor, clave) => {
+    const p = proveedorVozNubeIpc(proveedor);
+    const k = claveIa(clave);
+    await sinClave(k, () => s.secretos.guardar(`voz:${p}`, k));
+  },
+  'vocesNube.borrarClave': async (_n, s, proveedor) => {
+    await s.secretos.borrar(`voz:${proveedorVozNubeIpc(proveedor)}`);
+  },
+  'vocesNube.voces': async (n, s, proveedor, forzar) => {
+    const p = proveedorVozNubeIpc(proveedor);
+    const clave = await claveVozGuardada(s, p);
+    try {
+      return await n.vocesNube.voces(p, { clave, forzar: forzar === true });
+    } catch (e) {
+      throw errorSinClaves(e, clave ? [clave] : []);
+    }
+  },
+  'vocesNube.sintetizar': async (n, s, peticion) => {
+    const p = peticionVozNube(peticion);
+    const ctl = s.voz.empezarLectura(s.emisor);
+    let clave: string | null = null;
+    try {
+      // El aviso se comprueba en el núcleo ANTES de usar la clave; aquí solo se lee del almacén.
+      clave = await claveVozGuardada(s, p.proveedor);
+      const wav = await n.vocesNube.sintetizar(
+        {
+          proveedor: p.proveedor,
+          voz: p.voz,
+          texto: p.texto,
+          ...(p.velocidad !== undefined ? { velocidad: p.velocidad } : {}),
+        },
+        {
+          origen: p.origen,
+          clave,
+          senal: ctl.signal,
+          ...(p.marcadores ? { marcadores: p.marcadores } : {}),
+        },
+      );
+      return { wav };
+    } catch (e) {
+      throw errorSinClaves(e, clave ? [clave] : []);
+    } finally {
+      s.voz.terminarLectura(s.emisor, ctl);
+    }
+  },
+  'vocesNube.cancelar': (_n, s) => {
+    s.voz.cancelarLectura(s.emisor);
+  },
+  // ---- Voces de Windows sin descarga (P4a): nada sale del equipo ----
+  'vocesWindows.listar': (n) => n.vocesWindows.listar(),
+  'vocesWindows.sintetizar': (n, _s, peticion) =>
+    n.vocesWindows.sintetizar(peticionVozWindows(peticion)),
+  'vocesWindows.cancelar': (n) => {
+    n.vocesWindows.cancelar();
   },
   'chat.cancelar': (_n, s, id) => {
     s.peticionesChat.get(idPeticionChat(id))?.abort();
