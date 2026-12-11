@@ -56,6 +56,18 @@ describe('requisitos de WSL', () => {
     });
   });
 
+  it('lee el usuario por omisión de cada distribución (uid 0 = root) y descarta lo raro', () => {
+    const r = interpretarRequisitos(
+      'vmp=si\nuid:Ubuntu=1000\nuid:Debian=0\nuid:Mala;calc=5\nuid:Otra=abc\n',
+    );
+    expect(r.uidPorDistro).toEqual({ Ubuntu: 1000, Debian: 0 });
+    expect(interpretarRequisitos('vmp=si\n')).not.toHaveProperty('uidPorDistro');
+    // Solo lectura del registro del usuario, sin escribir nada.
+    expect(SCRIPT_REQUISITOS_WSL).toContain('CurrentVersion\\Lxss');
+    expect(SCRIPT_REQUISITOS_WSL).toContain("GetValue('DefaultUid')");
+    expect(SCRIPT_REQUISITOS_WSL).not.toMatch(/SetValue|CreateSubKey|DeleteSubKey/);
+  });
+
   it('el script solo lee (sin cmdlets que cambien nada, sin elevar ni compilar)', () => {
     expect(SCRIPT_REQUISITOS_WSL).toContain('VirtualMachinePlatform');
     expect(SCRIPT_REQUISITOS_WSL).toContain('Microsoft-Windows-Subsystem-Linux');

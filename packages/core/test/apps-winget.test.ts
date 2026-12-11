@@ -37,6 +37,8 @@ describe('catálogo de apps de winget', () => {
       claudeDesktop: 'Anthropic.Claude',
       antigravity: 'Google.Antigravity',
       antigravityCli: 'Google.AntigravityCLI',
+      podman: 'RedHat.Podman',
+      dockerDesktop: 'Docker.DockerDesktop',
     });
     for (const id of IDS_APP_WINGET)
       expect(ID_WINGET_VALIDO.test(APPS_WINGET[id].winget)).toBe(true);
@@ -58,6 +60,9 @@ describe('catálogo de apps de winget', () => {
     // PowerShell 7 es un MSIX por usuario sin alcance declarado: sin --scope.
     expect(argsAppWinget('pwsh', 'upgrade')).not.toContain('--scope');
     expect(argsAppWinget('pwsh', 'upgrade')[0]).toBe('upgrade');
+    // Los motores de contenedores son de alcance de equipo: sin --scope (winget pide el permiso).
+    expect(argsAppWinget('podman')).not.toContain('--scope');
+    expect(argsAppWinget('dockerDesktop')).not.toContain('--scope');
   });
 
   it('el comando que se enseña es el que se ejecuta y avisa de los acuerdos', () => {

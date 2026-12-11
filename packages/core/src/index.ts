@@ -458,6 +458,7 @@ export { rutasDepuracion } from './depuracion/prepend';
 export * from './depuracion/errores';
 export * from './contenedores/contenedores';
 export * from './contenedores/maquinaPodman';
+export * from './contenedores/imagenPrueba';
 export * from './contenedores/compose';
 export * from './contenedores/recursos';
 export * from './correo/proveedores';

@@ -228,6 +228,13 @@ const boton = (raiz: ParentNode, texto: string): HTMLElement => {
   expect(b, texto).toBeTruthy();
   return b!;
 };
+/** La guía (P3) enseña un paso abierto cada vez: se abre el que se va a probar. */
+const abrirPaso = async (raiz: ParentNode, id: string): Promise<void> => {
+  const b = raiz.querySelector(`[data-paso-abrir="${id}"]`) as HTMLElement | null;
+  expect(b, `paso ${id}`).toBeTruthy();
+  b!.click();
+  await esperar();
+};
 const clic = async (b: HTMLElement): Promise<void> => {
   b.click();
   await esperar();
@@ -236,6 +243,7 @@ const clic = async (b: HTMLElement): Promise<void> => {
 describe('temas de Oh My Posh en el panel', () => {
   it('lista los temas, muestra el que está en uso y arma una vista simulada sin v-html', async () => {
     const { el, herramientas } = await montar();
+    await abrirPaso(el, 'perfil');
     expect(herramientas.ohMyPoshTemas).toHaveBeenCalledOnce();
     expect(el.querySelector('[data-testid="temas-en-uso"]')?.textContent).toContain('agnoster');
     await clic(el.querySelector('[data-tema="paradox"]') as HTMLElement);
@@ -251,6 +259,7 @@ describe('temas de Oh My Posh en el panel', () => {
 
   it('la vista previa del perfil y aplicar llevan el tema elegido', async () => {
     const { el, herramientas } = await montar();
+    await abrirPaso(el, 'perfil');
     await clic(el.querySelector('[data-tema="paradox"]') as HTMLElement);
     await clic(el.querySelector('[data-testid="omp-previsualizar"]') as HTMLElement);
     expect(herramientas.ohMyPoshVista).toHaveBeenCalledWith('ps5', 'poner', 'paradox');
@@ -270,12 +279,16 @@ describe('temas de Oh My Posh en el panel', () => {
 
   it('sin elegir tema se llama como siempre (sin tercer argumento)', async () => {
     const { el, herramientas } = await montar();
+    await abrirPaso(el, 'perfil');
     await clic(el.querySelector('[data-testid="omp-previsualizar"]') as HTMLElement);
     expect(herramientas.ohMyPoshVista).toHaveBeenCalledWith('ps5', 'poner');
   });
 
   it('sin el programa instalado no ofrece temas y no los pide', async () => {
     const { el, herramientas } = await montar({ ompInstalado: false });
+    // La guía (P3) dice que toca instalar el programa; el perfil ya tiene tema y se puede abrir.
+    expect(el.querySelector('[data-paso="programa"]')!.getAttribute('aria-current')).toBe('step');
+    await abrirPaso(el, 'perfil');
     expect(el.querySelector('[data-testid="temas-sin-programa"]')).toBeTruthy();
     expect(herramientas.ohMyPoshTemas).not.toHaveBeenCalled();
   });
@@ -284,6 +297,7 @@ describe('temas de Oh My Posh en el panel', () => {
 describe('fuente de las terminales en el panel', () => {
   it('muestra cada terminal con su estado; solo la que está lista se puede cambiar', async () => {
     const { el } = await montar();
+    await abrirPaso(el, 'fuente');
     const panel = el.querySelector('[data-testid="fuente-terminales"]') as HTMLElement;
     expect(panel.querySelector('[data-destino="wt"]')).toBeTruthy();
     expect(
@@ -298,6 +312,7 @@ describe('fuente de las terminales en el panel', () => {
 
   it('ver el cambio, escribir exactamente lo mostrado (dos huellas y true) y avisar de la terminal nueva', async () => {
     const { el, herramientas } = await montar();
+    await abrirPaso(el, 'fuente');
     await clic(el.querySelector('[data-testid="fuente-usar-wt"]') as HTMLElement);
     expect(herramientas.fuenteTerminalesVista).toHaveBeenCalledWith('wt', 'MesloLGM Nerd Font');
     const diff = el.querySelector('[data-testid="vista-diff"]') as HTMLElement;
@@ -319,6 +334,7 @@ describe('fuente de las terminales en el panel', () => {
 
   it('Deshacer muestra el aviso y la vista antes de volver a la copia', async () => {
     const { el, herramientas } = await montar();
+    await abrirPaso(el, 'fuente');
     await clic(el.querySelector('[data-testid="fuente-deshacer-wt"]') as HTMLElement);
     expect(herramientas.fuenteTerminalesDeshacerVista).toHaveBeenCalledWith('wt');
     expect(el.querySelector('[data-testid="fuente-deshacer-aviso"]')?.textContent).toContain(

@@ -17,6 +17,7 @@ import {
   type RevisionCompose,
 } from './compose';
 import { MaquinaPodman, type ProgresoMaquinaPodman } from './maquinaPodman';
+import { IMAGEN_PRUEBA } from './imagenPrueba';
 import {
   entradasJson,
   enlacesWeb,
@@ -430,6 +431,16 @@ const MAX_DURACION_REGISTRO_MS = 2 * 60 * 60_000;
 const MAX_LINEAS_PENDIENTES = 1000;
 /** Ventana en la que una detención pedida desde WolfCore Dev no cuenta como inesperada. */
 const VENTANA_PROPIA_MS = 2 * 60_000;
+
+/** La primera vez descarga la imagen (unos KB) y arranca el contenedor. */
+const PLAZO_PRUEBA_MS = 5 * 60_000;
+const MAX_LINEAS_PRUEBA = 12;
+
+export interface ResultadoPruebaContenedor {
+  imagen: string;
+  /** Primeras líneas de lo que dijo el contenedor (saneadas). */
+  lineas: string[];
+}
 
 const ARGS_ACCION: Record<AccionContenedor, string> = {
   iniciar: 'start',
@@ -879,6 +890,51 @@ export class Contenedores {
     }
     const r = await this.correr(inv, ['image', 'rm', objetivo], PLAZO_ACCION_MS);
     if (r.codigo !== 0) throw this.fallo(r, 'quitar la imagen');
+  }
+
+  /* ───────────── Contenedor de prueba (P3, asistente) ───────────── */
+
+  /**
+   * ¿Ya corrió aquí el contenedor de prueba? Se mira si su imagen está en el motor (la prueba la
+   * deja descargada). Solo lee; sin motor o sin respuesta es `false`, nunca un error.
+   */
+  async pruebaHecha(motorCrudo: MotorContenedores): Promise<boolean> {
+    const motor = exigirMotor(motorCrudo);
+    try {
+      const inv = await this.invocacion(motor);
+      const r = await this.correr(
+        inv,
+        ['image', 'inspect', '--format', '{{.Id}}', IMAGEN_PRUEBA[motor]],
+        PLAZO_LISTA_MS,
+      );
+      return r.codigo === 0 && r.stdout.trim() !== '';
+    } catch {
+      return false;
+    }
+  }
+
+  /**
+   * Ejecuta el contenedor de prueba oficial del motor (`run --rm <imagen fija>`): descarga una
+   * imagen diminuta, saluda y se borra solo. Exige `confirmado === true`. Devuelve las primeras
+   * líneas de su saludo.
+   */
+  async probar(
+    motorCrudo: MotorContenedores,
+    confirmado: unknown,
+  ): Promise<ResultadoPruebaContenedor> {
+    const motor = exigirMotor(motorCrudo);
+    if (confirmado !== true) {
+      throw new ErrorWolf('contenedores.sin_confirmar', 'Falta confirmar la acción.');
+    }
+    const inv = await this.invocacion(motor);
+    const r = await this.correr(inv, ['run', '--rm', IMAGEN_PRUEBA[motor]], PLAZO_PRUEBA_MS);
+    if (r.codigo !== 0) throw this.fallo(r, 'ejecutar el contenedor de prueba');
+    const lineas = r.stdout
+      .split(/\r?\n/)
+      .map((l) => textoCorto(l))
+      .filter((l) => l !== '')
+      .slice(0, MAX_LINEAS_PRUEBA);
+    return { imagen: IMAGEN_PRUEBA[motor], lineas };
   }
 
   /* ───────────── Compose por proyecto (G3a) ───────────── */

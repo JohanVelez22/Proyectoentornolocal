@@ -14,10 +14,11 @@ import {
   NTabs,
   NTag,
 } from 'naive-ui';
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import type { AccionContenedor, Contenedor, MotorContenedores } from '../../shared/api';
 import { api } from '../api';
 import FilaContenedor from '../componentes/FilaContenedor.vue';
+import AsistenteContenedores from '../componentes/contenedores/AsistenteContenedores.vue';
 import PanelCompose from '../componentes/contenedores/PanelCompose.vue';
 import PanelMaquinaPodman from '../componentes/contenedores/PanelMaquinaPodman.vue';
 import PanelImagenes from '../componentes/contenedores/PanelImagenes.vue';
@@ -30,12 +31,9 @@ import EnlaceManual from '../componentes/EnlaceManual.vue';
 
 const t = textos.contenedores;
 const tv = textos.estadosVacios;
+const tg = textos.p3.contenedores;
 const tienda = useContenedores();
 const { ejecutar, ocupado } = useAccion();
-
-/** Páginas oficiales de instalación (WolfCore Dev no instala ningún motor). */
-const URL_DOCKER = 'https://docs.docker.com/get-started/get-docker/';
-const URL_PODMAN = 'https://podman.io/docs/installation';
 
 const NOMBRES: Record<MotorContenedores, string> = { docker: 'Docker', podman: 'Podman' };
 
@@ -58,7 +56,15 @@ onMounted(() => {
 onBeforeUnmount(() => void tienda.salir());
 
 const estado = computed(() => tienda.estadoMotor);
-const sinMotor = computed(() => tienda.motores !== null && tienda.instalados.length === 0);
+/**
+ * La guía (P3) hace falta mientras no haya un motor que responda. Una vez abierta sola, sigue a la
+ * vista hasta que la persona la oculte: así se llega al último paso (el contenedor de prueba).
+ */
+const necesitaGuia = computed(() => tienda.motores !== null && !estado.value?.responde);
+const guiaAbierta = ref<boolean | null>(null);
+const guiaEnSesion = ref(false);
+watch(necesitaGuia, (v) => v && (guiaEnSesion.value = true), { immediate: true });
+const mostrarGuia = computed(() => necesitaGuia.value || (guiaAbierta.value ?? guiaEnSesion.value));
 const remoto = computed(() => tienda.motores?.some((m) => m.hostRemotoIgnorado) ?? false);
 
 function refrescar(): void {
@@ -151,7 +157,18 @@ function registros(c: Contenedor): void {
         <NTag v-if="estado?.version" size="small" :bordered="false">
           {{ NOMBRES[estado.motor] }} · {{ t.version(estado.version) }}
         </NTag>
-        <NButton size="small" :loading="ocupado('refrescar')" @click="refrescar">
+        <NButton
+          v-if="!necesitaGuia && tienda.motores !== null"
+          size="small"
+          type="primary"
+          ghost
+          :aria-expanded="mostrarGuia"
+          data-testid="contenedores-guia-alternar"
+          @click="guiaAbierta = !mostrarGuia"
+        >
+          {{ mostrarGuia ? tg.cerrarGuia : tg.abrirGuia }}
+        </NButton>
+        <NButton size="small" ghost :loading="ocupado('refrescar')" @click="refrescar">
           <template #icon
             ><NIcon><Refresh /></NIcon
           ></template>
@@ -166,18 +183,17 @@ function registros(c: Contenedor): void {
       class="cargando"
     />
 
-    <NAlert v-if="sinMotor" type="info" :title="t.sinMotorTitulo">
-      <p class="parrafo">{{ t.queSon }}</p>
-      <p class="parrafo">{{ t.sinMotor }}</p>
-      <NSpace>
-        <NButton ghost type="success" size="small" @click="abrir(URL_DOCKER)">{{
-          t.instalarDocker
-        }}</NButton>
-        <NButton ghost type="success" size="small" @click="abrir(URL_PODMAN)">{{
-          t.instalarPodman
-        }}</NButton>
-      </NSpace>
-    </NAlert>
+    <!--
+      P3: sin motor, o con el motor apagado o sin máquina, la guía paso a paso dice qué falta y qué
+      pulsar. Con todo en marcha no estorba: se abre desde «Guía de instalación».
+    -->
+    <AsistenteContenedores
+      v-if="mostrarGuia"
+      :motores="tienda.motores"
+      :motor="tienda.motor"
+      :comprobando="ocupado('refrescar')"
+      @comprobar="refrescar"
+    />
 
     <!-- La detección falló (no es «no hay motor»): sin esto la pantalla quedaba en blanco. -->
     <NAlert
@@ -186,24 +202,17 @@ function registros(c: Contenedor): void {
       :title="t.errorDetectar"
       data-testid="contenedores-error-detectar"
     >
-      <NButton size="small" :loading="ocupado('refrescar')" @click="refrescar">{{
+      <NButton size="small" ghost :loading="ocupado('refrescar')" @click="refrescar">{{
         textos.acciones.reintentar
       }}</NButton>
     </NAlert>
 
-    <!-- Podman en Windows necesita su máquina: estado, crear, encender y apagar (ronda usuario). -->
+    <!-- Podman en marcha: su máquina, con apagar (ronda usuario). -->
     <PanelMaquinaPodman
       v-else-if="estado?.motor === 'podman'"
       :responde="estado.responde"
       @cambio="refrescar"
     />
-    <NAlert
-      v-else-if="estado && !estado.responde"
-      type="warning"
-      :title="t.apagadoTitulo(NOMBRES[estado.motor])"
-    >
-      {{ t.apagado(NOMBRES[estado.motor]) }}
-    </NAlert>
 
     <NAlert v-if="remoto" type="warning" :show-icon="true" class="nota">{{ t.remoto }}</NAlert>
     <NAlert v-if="estado?.origen === 'path'" type="info" class="nota">

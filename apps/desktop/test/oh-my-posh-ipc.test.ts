@@ -176,7 +176,9 @@ describe('B1 y B2: confirmación explícita y aviso de ejecutable alterado', () 
       path.join(__dirname, '..', 'src', 'renderer', 'componentes', 'herramientas', 'OhMyPosh.vue'),
       'utf8',
     );
-    expect(fuente).toMatch(/v-if="estado\?\.integridad === 'alterado'"\s+type="error"/);
+    expect(fuente).toMatch(/if="estado\?\.integridad === 'alterado'"\s+type="error"/);
+    // Y en la guía (P3) el paso «Instalar» queda en error, con qué hacer.
+    expect(fuente).toContain("id === 'programa' ? { queHacer: t.alterado }");
   });
 });
 

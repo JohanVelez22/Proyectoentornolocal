@@ -59,6 +59,33 @@ describe('etapa de la guía', () => {
     expect((await wsl.estado()).etapa).toBe('listo');
   });
 
+  it('usuario de Linux: «no» mientras la distribución principal siga con root (P3)', async () => {
+    const { p, wsl } = montar();
+    p.diagnosticoWslFalso = { ...p.diagnosticoWslFalso, motor: 'si' };
+    // Sin distribución propia no hay usuario que crear todavía.
+    expect(await wsl.estado()).toMatchObject({ distroPrincipal: null, usuarioCreado: 'no' });
+    p.wslFalso = {
+      ...LISTO,
+      distribuciones: [
+        { nombre: 'docker-desktop', porDefecto: true, estado: 'x', version: 2, interna: true },
+        { nombre: 'Debian', porDefecto: false, estado: 'Stopped', version: 2, interna: false },
+      ],
+    };
+    // No se pudo leer el registro: no se afirma nada.
+    expect(await wsl.estado()).toMatchObject({
+      distroPrincipal: 'Debian',
+      usuarioCreado: 'desconocido',
+    });
+    p.diagnosticoWslFalso = { ...p.diagnosticoWslFalso, uidPorDistro: { Debian: 0, Ubuntu: 1000 } };
+    expect((await wsl.estado()).usuarioCreado).toBe('no');
+    p.diagnosticoWslFalso = { ...p.diagnosticoWslFalso, uidPorDistro: { Debian: 1000 } };
+    expect((await wsl.estado()).usuarioCreado).toBe('si');
+    // Manda la predeterminada que no es interna.
+    p.wslFalso = LISTO;
+    p.diagnosticoWslFalso = { ...p.diagnosticoWslFalso, uidPorDistro: { Ubuntu: 0, Debian: 1000 } };
+    expect(await wsl.estado()).toMatchObject({ distroPrincipal: 'Ubuntu', usuarioCreado: 'no' });
+  });
+
   it('si el motor ya responde, un reinicio pendiente ajeno no tapa «listo»', async () => {
     const { p, wsl } = montar();
     p.diagnosticoWslFalso = { ...p.diagnosticoWslFalso, motor: 'si', reinicioPendiente: 'si' };

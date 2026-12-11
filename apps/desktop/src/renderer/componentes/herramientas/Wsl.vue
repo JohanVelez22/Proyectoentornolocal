@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { EstadoWslGuiado, RegistroPaso, TriEstado } from '@pel/core';
-import { NAlert, NButton, NCheckbox, NModal, NTag } from 'naive-ui';
+import { ShieldCheckmarkOutline } from '@vicons/ionicons5';
+import { NAlert, NButton, NCheckbox, NIcon, NModal, NTag } from 'naive-ui';
 import Desplegable from '../Desplegable.vue';
 import { computed, onMounted, ref } from 'vue';
 import { api } from '../../api';
@@ -9,9 +10,13 @@ import { useCronometroSegun } from '../../composables/useCronometro';
 import { textos } from '../../i18n';
 import RegistroPasos from './RegistroPasos.vue';
 import Callout from '../Callout.vue';
+import AsistentePasos from '../comun/AsistentePasos.vue';
 import BloqueComando from '../comun/BloqueComando.vue';
+import BotonConMotivo from '../comun/BotonConMotivo.vue';
 import ProgresoInstalacion from '../ProgresoInstalacion.vue';
 import { comandoInstalarWsl } from '../../utilidades/comandosEdicion';
+import type { PasoAsistente } from '../../utilidades/asistentePasos';
+import { PASOS_WSL, estadosWsl } from '../../utilidades/pasosAsistentes';
 
 /**
  * WSL guiado (G3s): estado y requisitos sin administrador, instalación con UN permiso de
@@ -21,6 +26,7 @@ import { comandoInstalarWsl } from '../../utilidades/comandosEdicion';
  */
 const t = textos.herramientas.wsl;
 const tw = textos.p6.wsl;
+const tg = textos.p3.wsl;
 const { ejecutar, ocupado } = useAccion();
 const segundosInstalar = useCronometroSegun(() => ocupado('instalar'));
 
@@ -88,18 +94,6 @@ const etiquetaEtapa = computed(() => {
       return t.etapaNoInstalado;
   }
 });
-/** «N. Título»: los pasos se numeran según los que se ven, sin saltos (1, 2, 4). */
-const sinNumero = (titulo: string): string => titulo.replace(/^\d+\.\s*/, '');
-const numeroPaso = computed(() => {
-  let n = 1;
-  const siguiente = (visible: boolean): number => (visible ? ++n : 0);
-  return {
-    instalar: siguiente(mostrarInstalar.value),
-    reinicio: siguiente(mostrarReinicio.value),
-    uso: siguiente(mostrarUso.value),
-  };
-});
-
 const tipoEtapa = computed<'success' | 'warning' | 'default'>(() =>
   etapa.value === 'listo'
     ? 'success'
@@ -174,14 +168,59 @@ const filas = computed(() => {
   ];
 });
 
-const mostrarInstalar = computed(() => etapa.value !== null && etapa.value !== 'listo');
 const mostrarReinicio = computed(
   () =>
     reinicioProgramado.value ||
     etapa.value === 'reinicio-pendiente' ||
     (reinicioNecesario.value && etapa.value !== 'listo'),
 );
-const mostrarUso = computed(() => etapa.value === 'listo' || etapa.value === 'sin-distribucion');
+
+/** En el paso de la distribución no se ofrece «solo WSL»: ese paso es justo elegir una. */
+const opcionesDistro = computed(() => ofrecidas.value.map((d) => ({ label: d, value: d })));
+
+/**
+ * Pasos de la guía (P3). El estado de cada uno sale de lo que el núcleo acaba de comprobar
+ * (`estadosWsl`): características, motor, distribuciones y usuario por omisión.
+ */
+const estadosGuia = computed(() =>
+  estadosWsl(estado.value, {
+    instalando: ocupado('instalar'),
+    reinicioNecesario: reinicioNecesario.value,
+  }),
+);
+const pasosGuia = computed<PasoAsistente[]>(() => {
+  const e = estado.value;
+  const est = estadosGuia.value;
+  const distro = e?.distroPrincipal ?? '';
+  const resumen: Record<(typeof PASOS_WSL)[number], string> = {
+    activar: tg.activar.hecho,
+    reiniciar: tg.reiniciar.hecho,
+    distro: tg.distro.hecho(distro),
+    usuario: tg.usuario.hecho(distro),
+    comprobar: t.listoTexto,
+  };
+  const accion: Record<(typeof PASOS_WSL)[number], string> = {
+    activar: t.instalar,
+    reiniciar: t.rebAhora,
+    distro: tg.distro.accion,
+    usuario: tg.usuario.abrir(distro || 'Linux'),
+    comprobar: t.abrirTerminal,
+  };
+  return PASOS_WSL.map((id) => ({
+    id,
+    titulo: tg[id].titulo,
+    explicacion:
+      id === 'reiniciar' && est.reiniciar === 'reinicio' ? t.rebTexto : tg[id].explicacion,
+    estado: est[id],
+    resumen: resumen[id],
+    accion: accion[id],
+    ...(id === 'activar' ? { queHacer: t.virtApagada } : {}),
+    // Si no se pudo leer el usuario, el paso no bloquea: no se afirma lo que no se sabe.
+    ...(id === 'usuario' && e?.usuarioCreado === 'desconocido' && est.distro === 'hecho'
+      ? { opcional: true }
+      : {}),
+  }));
+});
 
 function pedirInstalar(): void {
   entiendeInstalar.value = false;
@@ -248,67 +287,221 @@ async function abrir(nombre: string): Promise<void> {
 
     <div class="herr-fila">
       <NTag :type="tipoEtapa" data-testid="wsl-etapa">{{ etiquetaEtapa }}</NTag>
-      <NButton size="small" ghost :loading="ocupado('estado')" @click="cargar">
-        {{ t.comprobar }}
-      </NButton>
+      <span v-if="comprobando" class="herr-tenue" role="status" data-testid="wsl-comprobando">
+        {{ t.comprobando }}
+      </span>
     </div>
 
-    <!-- 1. Requisitos -->
-    <section class="wsl-paso">
-      <h3 class="wsl-titulo">{{ t.paso1 }}</h3>
-      <p v-if="comprobando" class="herr-tenue" role="status" data-testid="wsl-comprobando">
-        {{ t.comprobando }}
-      </p>
-      <table v-if="filas.length" class="wsl-tabla" data-testid="wsl-requisitos">
-        <tbody>
-          <tr v-for="f in filas" :key="f.id">
-            <th scope="row">{{ f.etiqueta }}</th>
-            <td :class="f.bien ? 'wsl-bien' : 'wsl-tenue'">{{ f.valor }}</td>
-          </tr>
-        </tbody>
-      </table>
-      <p class="herr-tenue">{{ t.reqNota }}</p>
-      <NAlert
-        v-if="etapa === 'virtualizacion-apagada'"
-        type="warning"
-        data-testid="wsl-virtualizacion"
-      >
-        {{ t.virtApagada }}
-      </NAlert>
-    </section>
+    <!-- P3: los pasos salen del estado que da el núcleo; al volver o tras reiniciar se recalculan. -->
+    <AsistentePasos
+      :pasos="pasosGuia"
+      :titulo="tg.titulo"
+      :comprobando="ocupado('estado')"
+      :ocupado="ocupado('instalar')"
+      testid="wsl-asistente"
+      @comprobar="cargar"
+      @reintentar="cargar"
+    >
+      <!-- 1. Activar WSL: qué se comprobó y la instalación (un permiso de administrador). -->
+      <template #activar="{ paso }">
+        <template v-if="filas.length">
+          <span class="herr-etiqueta">{{ tg.activar.requisitos }}</span>
+          <table class="wsl-tabla" data-testid="wsl-requisitos">
+            <tbody>
+              <tr v-for="f in filas" :key="f.id">
+                <th scope="row">{{ f.etiqueta }}</th>
+                <td :class="f.bien ? 'wsl-bien' : 'wsl-tenue'">{{ f.valor }}</td>
+              </tr>
+            </tbody>
+          </table>
+          <p class="herr-tenue">{{ t.reqNota }}</p>
+        </template>
+        <template v-if="paso.estado === 'pendiente' || paso.estado === 'en-curso'">
+          <p class="wsl-aviso-admin" role="note">
+            <NIcon aria-hidden="true"><ShieldCheckmarkOutline /></NIcon>
+            <span>{{ t.paso2Intro }}</span>
+          </p>
+          <div class="herr-fila">
+            <span class="herr-etiqueta">{{ t.queInstalar }}</span>
+            <Desplegable
+              v-model:value="eleccion"
+              :options="opciones"
+              size="small"
+              class="wsl-elegir"
+              data-testid="wsl-elegir"
+            />
+          </div>
+          <div class="herr-fila">
+            <NButton
+              type="primary"
+              :loading="ocupado('instalar')"
+              data-testid="wsl-instalar"
+              @click="pedirInstalar"
+            >
+              {{ t.instalar }}
+            </NButton>
+          </div>
+          <!-- `wsl --install` no informa de su avance: barra indeterminada con la fase y los segundos. -->
+          <ProgresoInstalacion
+            v-if="ocupado('instalar')"
+            fase="instalando"
+            :segundos="segundosInstalar"
+            data-testid="wsl-progreso"
+          />
+        </template>
+      </template>
 
-    <!-- 2. Instalar -->
-    <section v-if="mostrarInstalar" class="wsl-paso">
-      <h3 class="wsl-titulo">{{ numeroPaso.instalar }}. {{ sinNumero(t.paso2) }}</h3>
-      <p class="herr-tenue">{{ t.paso2Intro }}</p>
-      <div class="herr-fila">
-        <span class="herr-etiqueta">{{ t.queInstalar }}</span>
-        <Desplegable
-          v-model:value="eleccion"
-          :options="opciones"
-          size="small"
-          class="wsl-elegir"
-          data-testid="wsl-elegir"
-        />
-      </div>
-      <div class="herr-fila">
-        <NButton
-          type="primary"
-          :disabled="etapa === 'virtualizacion-apagada'"
-          :loading="ocupado('instalar')"
-          data-testid="wsl-instalar"
-          @click="pedirInstalar"
+      <!-- 2. Reiniciar (nunca automático). -->
+      <template #reiniciar>
+        <div v-if="mostrarReinicio" class="wsl-bloque" data-testid="wsl-reinicio">
+          <div v-if="!reinicioProgramado" class="herr-fila">
+            <NButton
+              ghost
+              data-testid="wsl-reinicio-mastarde"
+              @click="
+                reinicioAplazado = true;
+                reinicioCancelado = false;
+              "
+              >{{ t.rebMasTarde }}</NButton
+            >
+            <NButton
+              type="warning"
+              :loading="ocupado('reiniciar')"
+              data-testid="wsl-reinicio-ahora"
+              @click="dialogoReiniciar = true"
+              >{{ t.rebAhora }}</NButton
+            >
+          </div>
+          <div v-else class="herr-fila">
+            <span class="herr-ok" role="status" data-testid="wsl-reinicio-programado">{{
+              t.rebProgramado
+            }}</span>
+            <span class="herr-tenue" data-testid="wsl-reinicio-hora"
+              >{{ t.rebHora }} {{ horaReinicio }}</span
+            >
+            <NButton
+              ghost
+              :loading="ocupado('cancelar-reinicio')"
+              data-testid="wsl-reinicio-cancelar"
+              @click="cancelarReinicio"
+              >{{ t.rebCancelar }}</NButton
+            >
+          </div>
+          <p v-if="reinicioAplazado && !reinicioProgramado" class="herr-tenue" role="status">
+            {{ t.rebRecordatorio }}
+          </p>
+          <p v-if="reinicioCancelado" class="herr-tenue" role="status">{{ t.rebCancelado }}</p>
+        </div>
+      </template>
+
+      <!-- 3. Instalar una distribución (de la lista cerrada que da el núcleo). -->
+      <template #distro="{ paso }">
+        <template v-if="paso.estado !== 'hecho'">
+          <div class="herr-fila">
+            <span class="herr-etiqueta">{{ t.distribucion }}</span>
+            <Desplegable
+              v-model:value="eleccion"
+              :options="opcionesDistro"
+              size="small"
+              class="wsl-elegir"
+              data-testid="wsl-elegir-distro"
+            />
+          </div>
+          <div class="herr-fila">
+            <BotonConMotivo :motivo="eleccion === SOLO_MOTOR ? tg.distro.elija : null">
+              <NButton
+                type="primary"
+                :disabled="eleccion === SOLO_MOTOR"
+                :loading="ocupado('instalar')"
+                data-testid="wsl-instalar-distro"
+                @click="pedirInstalar"
+              >
+                {{ tg.distro.accion }}
+              </NButton>
+            </BotonConMotivo>
+          </div>
+          <ProgresoInstalacion
+            v-if="ocupado('instalar')"
+            fase="instalando"
+            :segundos="segundosInstalar"
+            data-testid="wsl-progreso-distro"
+          />
+        </template>
+      </template>
+
+      <!-- 4. Crear el usuario: lo pide Linux la primera vez que se abre. -->
+      <template #usuario="{ paso }">
+        <template v-if="paso.estado !== 'hecho' && estado?.distroPrincipal">
+          <p class="herr-tenue">{{ tg.usuario.pasos }}</p>
+          <p v-if="estado.usuarioCreado === 'desconocido'" class="herr-tenue" role="note">
+            {{ tg.usuario.desconocido }}
+          </p>
+          <div class="herr-fila">
+            <NButton
+              type="primary"
+              :loading="ocupado(`abrir-${estado.distroPrincipal}`)"
+              data-testid="wsl-crear-usuario"
+              @click="abrir(estado.distroPrincipal)"
+            >
+              {{ tg.usuario.abrir(estado.distroPrincipal) }}
+            </NButton>
+          </div>
+          <p v-if="abierta" class="herr-ok" role="status">{{ t.abierta }}</p>
+        </template>
+      </template>
+
+      <!-- 5. Comprobar: las distribuciones y una terminal dentro de cada una. -->
+      <template #comprobar>
+        <NAlert
+          v-if="etapa === 'listo'"
+          type="success"
+          :title="t.listoTitulo"
+          data-testid="wsl-listo"
+          >{{ t.listoTexto }}</NAlert
         >
-          {{ t.instalar }}
-        </NButton>
-      </div>
-      <!-- `wsl --install` no informa de su avance: barra indeterminada con la fase y los segundos. -->
-      <ProgresoInstalacion
-        v-if="ocupado('instalar')"
-        fase="instalando"
-        :segundos="segundosInstalar"
-        data-testid="wsl-progreso"
-      />
+        <table v-if="estado?.lista.distribuciones.length" class="wsl-tabla" data-testid="wsl-tabla">
+          <thead>
+            <tr>
+              <th scope="col">{{ t.distribucion }}</th>
+              <th scope="col">{{ t.estado }}</th>
+              <th scope="col">{{ t.version }}</th>
+              <th scope="col">
+                <span class="wsl-oculto">{{ t.abrirTerminal }}</span>
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="d in estado.lista.distribuciones" :key="d.nombre">
+              <td>
+                {{ d.nombre }}
+                <NTag v-if="d.porDefecto" size="small">{{ t.porDefecto }}</NTag>
+              </td>
+              <td>{{ d.estado }}</td>
+              <td>{{ d.version }}</td>
+              <td class="wsl-accion">
+                <span v-if="d.interna" class="herr-tenue">{{ t.interna }}</span>
+                <NButton
+                  v-else
+                  type="primary"
+                  size="small"
+                  ghost
+                  :loading="ocupado(`abrir-${d.nombre}`)"
+                  data-testid="wsl-abrir"
+                  @click="abrir(d.nombre)"
+                >
+                  {{ t.abrirTerminal }}
+                </NButton>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+        <p v-if="abierta" class="herr-ok" role="status">{{ t.abierta }}</p>
+        <p class="herr-tenue">{{ t.listoPrimera }}</p>
+      </template>
+    </AsistentePasos>
+
+    <!-- Lo que dijo la última instalación de esta sesión (queda a la vista aunque el paso cambie). -->
+    <div v-if="resultado" class="wsl-bloque" data-testid="wsl-resultado-bloque">
       <NAlert v-if="resultado === 'instalado'" type="success" data-testid="wsl-resultado">{{
         t.resInstalado
       }}</NAlert>
@@ -318,105 +511,9 @@ async function abrir(nombre: string): Promise<void> {
       <NAlert v-else-if="resultado === 'tiempo'" type="warning" data-testid="wsl-resultado">{{
         t.resTiempo
       }}</NAlert>
-      <NAlert v-else-if="resultado === 'fallo'" type="error" data-testid="wsl-resultado">{{
-        t.resFallo
-      }}</NAlert>
+      <NAlert v-else type="error" data-testid="wsl-resultado">{{ t.resFallo }}</NAlert>
       <RegistroPasos :pasos="pasos" />
-    </section>
-
-    <!-- 3. Reiniciar (nunca automático) -->
-    <section v-if="mostrarReinicio" class="wsl-paso" data-testid="wsl-reinicio">
-      <h3 class="wsl-titulo">{{ numeroPaso.reinicio }}. {{ sinNumero(t.paso3) }}</h3>
-      <NAlert type="warning" :title="t.rebTitulo">{{ t.rebTexto }}</NAlert>
-      <div v-if="!reinicioProgramado" class="herr-fila">
-        <NButton
-          ghost
-          data-testid="wsl-reinicio-mastarde"
-          @click="
-            reinicioAplazado = true;
-            reinicioCancelado = false;
-          "
-          >{{ t.rebMasTarde }}</NButton
-        >
-        <NButton
-          type="warning"
-          :loading="ocupado('reiniciar')"
-          data-testid="wsl-reinicio-ahora"
-          @click="dialogoReiniciar = true"
-          >{{ t.rebAhora }}</NButton
-        >
-      </div>
-      <div v-else class="herr-fila">
-        <span class="herr-ok" role="status" data-testid="wsl-reinicio-programado">{{
-          t.rebProgramado
-        }}</span>
-        <span class="herr-tenue" data-testid="wsl-reinicio-hora"
-          >{{ t.rebHora }} {{ horaReinicio }}</span
-        >
-        <NButton
-          :loading="ocupado('cancelar-reinicio')"
-          data-testid="wsl-reinicio-cancelar"
-          @click="cancelarReinicio"
-          >{{ t.rebCancelar }}</NButton
-        >
-      </div>
-      <p v-if="reinicioAplazado && !reinicioProgramado" class="herr-tenue" role="status">
-        {{ t.rebRecordatorio }}
-      </p>
-      <p v-if="reinicioCancelado" class="herr-tenue" role="status">{{ t.rebCancelado }}</p>
-    </section>
-
-    <!-- 4. Usar WSL -->
-    <section v-if="mostrarUso" class="wsl-paso">
-      <h3 class="wsl-titulo">{{ numeroPaso.uso }}. {{ sinNumero(t.paso4) }}</h3>
-      <NAlert
-        v-if="etapa === 'listo'"
-        type="success"
-        :title="t.listoTitulo"
-        data-testid="wsl-listo"
-        >{{ t.listoTexto }}</NAlert
-      >
-      <NAlert v-else type="warning">{{ t.listoSinDistro }}</NAlert>
-
-      <table v-if="estado?.lista.distribuciones.length" class="wsl-tabla" data-testid="wsl-tabla">
-        <thead>
-          <tr>
-            <th scope="col">{{ t.distribucion }}</th>
-            <th scope="col">{{ t.estado }}</th>
-            <th scope="col">{{ t.version }}</th>
-            <th scope="col">
-              <span class="wsl-oculto">{{ t.abrirTerminal }}</span>
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr v-for="d in estado.lista.distribuciones" :key="d.nombre">
-            <td>
-              {{ d.nombre }}
-              <NTag v-if="d.porDefecto" size="small">{{ t.porDefecto }}</NTag>
-            </td>
-            <td>{{ d.estado }}</td>
-            <td>{{ d.version }}</td>
-            <td class="wsl-accion">
-              <span v-if="d.interna" class="herr-tenue">{{ t.interna }}</span>
-              <NButton
-                v-else
-                type="primary"
-                size="small"
-                ghost
-                :loading="ocupado(`abrir-${d.nombre}`)"
-                data-testid="wsl-abrir"
-                @click="abrir(d.nombre)"
-              >
-                {{ t.abrirTerminal }}
-              </NButton>
-            </td>
-          </tr>
-        </tbody>
-      </table>
-      <p v-if="abierta" class="herr-ok" role="status">{{ t.abierta }}</p>
-      <p class="herr-tenue">{{ t.listoPrimera }}</p>
-    </section>
+    </div>
 
     <!-- Siempre a mano (ronda usuario): Características de Windows e instalar con PowerShell. -->
     <section class="wsl-paso" data-testid="wsl-windows">
@@ -432,19 +529,25 @@ async function abrir(nombre: string): Promise<void> {
         >
           {{ t.abrirCaracteristicas }}
         </NButton>
-        <NButton
-          type="success"
-          ghost
-          :disabled="etapa === 'virtualizacion-apagada'"
-          :loading="ocupado('instalar')"
-          data-testid="wsl-instalar-ps"
-          @click="pedirInstalar"
+        <BotonConMotivo
+          :motivo="etapa === 'virtualizacion-apagada' ? t.etapaVirtualizacionApagada : null"
         >
-          {{ t.instalarPs }}
-        </NButton>
+          <NButton
+            type="success"
+            ghost
+            :disabled="etapa === 'virtualizacion-apagada'"
+            :loading="ocupado('instalar')"
+            data-testid="wsl-instalar-ps"
+            @click="pedirInstalar"
+          >
+            {{ t.instalarPs }}
+          </NButton>
+        </BotonConMotivo>
       </div>
       <ProgresoInstalacion
-        v-if="ocupado('instalar') && !mostrarInstalar"
+        v-if="
+          ocupado('instalar') && estadosGuia.activar === 'hecho' && estadosGuia.distro === 'hecho'
+        "
         fase="instalando"
         :segundos="segundosInstalar"
         data-testid="wsl-progreso-ps"
@@ -552,6 +655,23 @@ async function abrir(nombre: string): Promise<void> {
 .wsl {
   max-width: 720px;
 }
+.wsl-bloque {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wc-ritmo-grupo);
+}
+.wsl-aviso-admin {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--wc-ritmo-par);
+  margin: 0;
+  color: var(--wc-texto-secundario);
+}
+.wsl-aviso-admin .n-icon {
+  flex: none;
+  margin-top: 2px;
+  color: var(--texto-aviso);
+}
 .wsl-paso {
   display: flex;
   flex-direction: column;
@@ -559,7 +679,6 @@ async function abrir(nombre: string): Promise<void> {
   padding-top: var(--wc-esp-3);
   border-top: 1px solid var(--borde, rgba(128, 128, 128, 0.3));
 }
-.wsl-titulo,
 .wsl-titulo-opciones {
   margin: 0;
   font-size: var(--wc-texto-md);

@@ -30,6 +30,11 @@ export interface RequisitosWsl {
   hyperV?: TriEstado;
   /** Característica «Plataforma del hipervisor de Windows»: solo informativa. */
   plataformaHipervisor?: TriEstado;
+  /**
+   * Usuario por omisión de cada distribución registrada (`DefaultUid` de `HKCU\…\Lxss`, solo
+   * lectura): 0 es root, es decir, todavía no se creó el usuario al abrirla por primera vez.
+   */
+  uidPorDistro?: Record<string, number>;
 }
 
 export interface DiagnosticoWsl extends RequisitosWsl {
@@ -70,6 +75,8 @@ export const SCRIPT_REQUISITOS_WSL = [
   "[Console]::Out.WriteLine('hvp=' + (Get-CaractWolf 'HypervisorPlatform'))",
   "[Console]::Out.WriteLine('virt=' + (Get-VirtWolf))",
   "[Console]::Out.WriteLine('reinicio=' + $rb)",
+  // Usuario por omisión de cada distribución (P3): solo se lee el registro del usuario.
+  "try { $lx = [Microsoft.Win32.Registry]::CurrentUser.OpenSubKey('Software\\Microsoft\\Windows\\CurrentVersion\\Lxss'); if ($null -ne $lx) { foreach ($s in $lx.GetSubKeyNames()) { $k = $lx.OpenSubKey($s); if ($null -ne $k) { $n = [string]$k.GetValue('DistributionName'); $u = $k.GetValue('DefaultUid'); $k.Close(); if ($n -match '^[A-Za-z0-9._-]{1,64}$' -and $null -ne $u) { [Console]::Out.WriteLine('uid:' + $n + '=' + ([int64]$u)) } } }; $lx.Close() } } catch { }",
 ].join('\n');
 
 const tri = (v: string | undefined): TriEstado => (v === 'si' || v === 'no' ? v : 'desconocido');
@@ -80,7 +87,13 @@ export function interpretarRequisitos(salida: string): RequisitosWsl {
     const x = /^([a-z]{1,10})=([a-z]{1,12})\s*$/.exec(l.trim());
     if (x) m.set(x[1]!, x[2]!);
   }
+  const uids: Record<string, number> = {};
+  for (const l of salida.split(/\r?\n/)) {
+    const x = /^uid:([A-Za-z0-9._-]{1,64})=(\d{1,10})\s*$/.exec(l.trim());
+    if (x) uids[x[1]!] = Number(x[2]);
+  }
   return {
+    ...(Object.keys(uids).length > 0 ? { uidPorDistro: uids } : {}),
     maquinaVirtual: tri(m.get('vmp')),
     subsistema: tri(m.get('wsl')),
     virtualizacion: tri(m.get('virt')),
