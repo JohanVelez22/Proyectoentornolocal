@@ -106,7 +106,8 @@ export function herramientasDeReceta(
 
 /** Un requisito de un proyecto nuevo: listo, se instala desde el catálogo, o hay que ir a instalarlo. */
 export interface RequisitoProyecto {
-  servicio: HerramientaProyecto | ServidorWeb;
+  /** Una herramienta, el servidor web o (al importar un proyecto) el motor de su base. */
+  servicio: HerramientaProyecto | ServidorWeb | 'mysql' | 'mariadb' | 'postgresql';
   /**
    * `listo`: hay una versión instalada; `instalar`: se instalará `version` (con huella oficial);
    * `sin_version`: el catálogo no responde o no tiene una versión con huella (sin conexión);

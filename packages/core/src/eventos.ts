@@ -108,6 +108,12 @@ export type EventosNucleo = {
   'bd:progreso': ProgresoBd;
   /** La importación de un perfil pasó a otra fase. */
   'perfil:progreso': ProgresoPerfil;
+  /** Avance de exportar o importar un proyecto (`.wolfcore`): la fase y, al instalar, una línea. */
+  'portable:progreso': {
+    operacion: 'exportar' | 'importar';
+    fase: string;
+    linea?: string;
+  };
   'ia:progreso': ProgresoIa;
   'receta:progreso': ProgresoReceta;
   /**

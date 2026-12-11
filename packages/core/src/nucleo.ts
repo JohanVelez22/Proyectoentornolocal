@@ -34,6 +34,28 @@ import {
 import { huellaDe } from './catalogo/huellas';
 import { aislarPlataforma } from './plataforma/aislada';
 import { exportarPerfil } from './perfiles/exportar';
+import { exportarProyecto, vistaExportarProyecto } from './proyectos/portable/exportar';
+import {
+  importarProyecto,
+  requisitosImportarProyecto,
+  vistaImportarProyecto,
+} from './proyectos/portable/importar';
+import { abrirPaqueteProyecto } from './proyectos/portable/paquete';
+import type {
+  DepsExportarProyecto,
+  DepsImportarProyecto,
+  OpcionesExportarProyecto,
+  OpcionesImportarProyecto,
+  PedidoVistaExportar,
+  ResultadoExportarProyecto,
+  ResultadoImportarProyecto,
+  VistaExportarProyecto,
+  VistaImportarProyecto,
+} from './proyectos/portable/tipos';
+import { pasoComposerInstall } from './proyectos/pasos/composer';
+import { pasoNpmCi } from './proyectos/pasos/node';
+import { tieneHuellaOficial } from './primerosPasos/perfiles';
+import { subdominiosCompletos } from './sitios/subdominios';
 import {
   comprobarCarpetaNube,
   COPIAS_NUBE,
@@ -417,7 +439,9 @@ import {
 } from './proyectos/crear';
 import { GestorEnv } from './proyectos/env/gestor';
 import { ID_PROCESO_REVERB, ReverbSitio, type EstadoReverb } from './proyectos/reverb';
-import { esUsuarioDeProyecto, usuarioDeProyecto } from './bd/usuarioProyecto';
+import { esUsuarioDeProyecto, generarClaveBd, usuarioDeProyecto } from './bd/usuarioProyecto';
+import { compararVersionesDesc } from './catalogo/comun';
+import { enmascararSecretos } from './patronesSecretos';
 import { errorUsuarioEnUso } from './bd/clienteMysql';
 import type { SecretosReceta } from './proyectos/pasos';
 import {
@@ -8117,6 +8141,188 @@ export class Nucleo {
    */
   exportarPerfil(o: OpcionesExportarPerfil): Promise<ResultadoExportarPerfil> {
     return exportarPerfil(this.depsPerfiles(), o);
+  }
+
+  /* ───────────── Exportar e importar UN proyecto (.wolfcore) ───────────── */
+
+  /** Una exportación o importación de proyecto a la vez. */
+  private portableEnCurso = false;
+
+  private async conPortable<T>(fn: () => Promise<T>): Promise<T> {
+    if (this.portableEnCurso) {
+      throw new ErrorWolf(
+        'portable.en_curso',
+        'Ya hay una exportación o importación de proyecto en curso.',
+      );
+    }
+    this.portableEnCurso = true;
+    try {
+      return await fn();
+    } finally {
+      this.portableEnCurso = false;
+    }
+  }
+
+  private depsExportarProyecto(): DepsExportarProyecto {
+    return {
+      tmp: () => this.rutas.tmp(),
+      sitio: async (id) => (await this.sitios.listar()).find((s) => s.id === id),
+      detectar: (carpeta) => detectarProyectoB(carpeta, { pgvector: false }),
+      php: async (rama) => ({
+        version: await this.instalador.versionInstalada('php', rama).catch(() => null),
+        extensiones: (await this.extensionesPhp.listar(rama).catch(() => []))
+          .filter((e) => e.activa)
+          .map((e) => e.nombre),
+      }),
+      base: async (sitio) => {
+        const [r] = await relacionarBases([{ id: sitio.id, carpeta: sitio.carpeta }], {
+          instancias: () => this.instanciasSqlPropias(),
+          listar: (id) => this.bd.listar(id as IdInstancia),
+        });
+        if (!r?.base || r.estado === 'externa') return null;
+        const version = r.instancia
+          ? ((
+              await this.servicios.datos
+                .listaInstancias(r.instancia.servicio as IdServicioDatos)
+                .catch(() => [])
+            ).find((i) => i.id === r.instancia!.id)?.version ?? null)
+          : null;
+        return {
+          // El motor del servidor que la sirve (MariaDB aunque el .env diga `mysql`).
+          motor: (r.instancia?.servicio ?? r.base.motor) as 'mysql' | 'mariadb' | 'postgresql',
+          version: version && /^[0-9a-z][0-9a-z.+_-]{0,39}$/i.test(version) ? version : null,
+          nombre: r.base.nombre,
+          instancia: r.estado === 'existe' ? r.instancia!.id : null,
+          tamanoBytes: r.tamanoBytes,
+        };
+      },
+      git: async (carpeta) => {
+        const e = await this.git.estado(carpeta).catch(() => null);
+        return e ? { remoto: e.remoto, rama: e.rama } : null;
+      },
+      volcarBase: (instancia, base, carpeta) =>
+        this.respaldos.volcarParaPerfil(instancia as IdInstancia, base, carpeta),
+      versionApp: () => this.versionAppCopias,
+      sistema: this.plataforma.idCatalogo(),
+      progreso: (p) => this.eventos.emit('portable:progreso', { operacion: 'exportar', ...p }),
+    };
+  }
+
+  /** Qué entraría en el `.wolfcore` de un proyecto con esas casillas y cuánto pesaría. Solo lee. */
+  vistaExportarProyecto(p: PedidoVistaExportar): Promise<VistaExportarProyecto> {
+    return vistaExportarProyecto(this.depsExportarProyecto(), p);
+  }
+
+  /**
+   * Exporta UN proyecto a un `.wolfcore` (el destino sale de un diálogo del proceso principal).
+   * Nunca lleva claves de la app, tokens ni el almacén cifrado; el `.env` solo viaja cifrado.
+   */
+  exportarProyecto(o: OpcionesExportarProyecto): Promise<ResultadoExportarProyecto> {
+    return this.conPortable(() => exportarProyecto(this.depsExportarProyecto(), o));
+  }
+
+  private async dominiosEnUso(): Promise<string[]> {
+    const res: string[] = [];
+    for (const s of await this.sitios.listar()) {
+      res.push(s.dominio, ...s.alias, ...subdominiosCompletos(s));
+    }
+    return res;
+  }
+
+  /** Lee y valida un `.wolfcore` y propone dominio y carpeta para este equipo. No escribe nada. */
+  vistaImportarProyecto(archivo: string): Promise<VistaImportarProyecto> {
+    return vistaImportarProyecto({ dominiosEnUso: () => this.dominiosEnUso() }, archivo);
+  }
+
+  /**
+   * Lo que el proyecto de un `.wolfcore` necesita en este equipo (Nginx, su rama de PHP,
+   * Composer, Node, el motor de su base) y qué falta, para «Instalar lo que falta». Solo lee.
+   */
+  async requisitosImportarProyecto(archivo: string): Promise<RequisitoProyecto[]> {
+    const { manifiesto } = await abrirPaqueteProyecto(archivo);
+    return requisitosImportarProyecto(
+      {
+        plan: (s) => this.planPrimerosPasos(s as ServicioPrimerosPasos[]),
+        instalados: (s) => this.instalador.instalados(s),
+        phpDeRama: async (rama) => {
+          const v = (await this.listarVersiones('php', { rama }))
+            .filter((x) => (x.rama ?? '') === rama && tieneHuellaOficial(x))
+            .sort((a, b) => compararVersionesDesc(a.version, b.version))[0];
+          return v
+            ? { version: v.version, bytes: typeof v.bytes === 'number' ? v.bytes : null }
+            : null;
+        },
+      },
+      manifiesto,
+    );
+  }
+
+  /**
+   * Importa un `.wolfcore`: archivos (del paquete, de su remoto o de una carpeta), `.env`, sitio,
+   * base y ajuste del `.env` a este equipo. Exige `confirmado: true`. Nada del paquete se ejecuta:
+   * el sitio queda sin confiar y las dependencias se instalan sin scripts. `guardarClave` (del
+   * proceso principal) guarda en `AlmacenSecretos` la clave del usuario propio de la base.
+   */
+  importarProyecto(
+    archivo: string,
+    o: OpcionesImportarProyecto,
+    guardarClave?: (sitioId: string, clave: string) => Promise<void>,
+  ): Promise<ResultadoImportarProyecto> {
+    const perfiles = this.depsPerfiles();
+    const d: DepsImportarProyecto = {
+      tmp: () => this.rutas.tmp(),
+      dominiosEnUso: () => this.dominiosEnUso(),
+      carpetasEnUso: async () => (await this.sitios.listar()).map((s) => s.carpeta),
+      phpInstalados: () => this.instalador.instalados('php'),
+      apacheInstalado: async () => (await this.instalador.instalados('apache')).length > 0,
+      extensionesPhp: async (rama) =>
+        (await this.extensionesPhp.listar(rama)).filter((e) => e.activa).map((e) => e.nombre),
+      instancias: () => this.instanciasSqlPropias(),
+      prepararInstancia: perfiles.prepararInstancia,
+      basesDe: perfiles.basesDe,
+      restaurarBase: perfiles.restaurarBase,
+      clonar: (url, destino) => this.clonarRepo(url, destino),
+      crearSitio: (datos) => this.guardarSitio(datos),
+      usuarioBd: async (sitioId) => {
+        if (!guardarClave) {
+          throw new ErrorWolf('secretos.sin_cifrado', 'No hay dónde guardar la clave de la base.');
+        }
+        const r = await this.usarUsuarioPropio(
+          sitioId,
+          { claveBd: generarClaveBd(), guardarClave: (clave) => guardarClave(sitioId, clave) },
+          true,
+        );
+        return { copia: r.copia };
+      },
+      ajustarEnv: async (sitioId, cambios) => {
+        const r = await this.env.guardar(sitioId, { cambios }, true);
+        return { copia: r.copia };
+      },
+      instalarDependencias: async (sitio, cual) => {
+        if (!this.depsPasos) throw new Error('Los pasos de receta no están disponibles.');
+        const paso = cual === 'composer' ? pasoComposerInstall : pasoNpmCi;
+        // Código que llegó de otro equipo: ni scripts ni plugins (`sinScripts`).
+        await paso(this.depsPasos)({
+          sitio,
+          paso: {
+            id: cual,
+            tipo: cual === 'composer' ? 'composer-install' : 'npm-ci',
+            titulo: cual,
+            args: { sinScripts: true },
+          },
+          carpeta: sitio.carpeta,
+          linea: (linea) =>
+            this.eventos.emit('portable:progreso', {
+              operacion: 'importar',
+              fase: 'dependencias',
+              linea: enmascararSecretos(linea).slice(0, 300),
+            }),
+          senal: new AbortController().signal,
+        });
+      },
+      progreso: (p) => this.eventos.emit('portable:progreso', { operacion: 'importar', ...p }),
+    };
+    return this.conPortable(() => importarProyecto(d, archivo, o));
   }
 
   /* ───────────── Respaldo cifrado en una carpeta sincronizada (F9) ───────────── */
