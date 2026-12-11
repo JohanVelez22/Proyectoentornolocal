@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { CubeOutline, FolderOpenOutline, Warning } from '@vicons/ionicons5';
+import { CubeOutline, FolderOpenOutline, ShieldCheckmarkOutline, Warning } from '@vicons/ionicons5';
 import {
   NAlert,
   NButton,
@@ -19,8 +19,12 @@ import { useAccion } from '../../composables/useAccion';
 import { useCronometroSegun } from '../../composables/useCronometro';
 import { solicitudes } from '../../composables/solicitudes';
 import { textos } from '../../i18n';
+import type { PasoAsistente } from '../../utilidades/asistentePasos';
+import { PASOS_SANDBOX, estadosSandbox } from '../../utilidades/pasosAsistentes';
 import { olvidarDisponibilidadSandbox } from '../SeccionSandboxSitio.vue';
 import ProgresoInstalacion from '../ProgresoInstalacion.vue';
+import AsistentePasos from '../comun/AsistentePasos.vue';
+import BotonConMotivo from '../comun/BotonConMotivo.vue';
 import RegistroPasos from './RegistroPasos.vue';
 
 /**
@@ -39,6 +43,7 @@ import RegistroPasos from './RegistroPasos.vue';
  */
 const t = textos.r11.sandbox;
 const ts = textos.sandbox;
+const tp = textos.p3.sandbox;
 const { ejecutar, ocupado } = useAccion();
 const segundosActivar = useCronometroSegun(() => ocupado('activar'));
 
@@ -109,12 +114,63 @@ const reinicioCancelado = ref(false);
 const horaReinicio = computed(() =>
   reinicioMs.value === null ? '' : new Date(reinicioMs.value).toLocaleTimeString(),
 );
-/** Los pasos se numeran sin saltos: si no hubo que activar aquí, reiniciar es el 1. */
-const mostrarActivar = computed(() => puedeActivar.value || resultado.value !== null);
-const numeroReinicio = computed(() => (mostrarActivar.value ? 2 : 1));
 const mostrarReinicio = computed(
   () => reinicioMs.value !== null || motivo.value === 'reinicio-pendiente',
 );
+
+const tipoResultado = computed(() =>
+  resultado.value === 'activado'
+    ? ('success' as const)
+    : resultado.value === 'cancelado'
+      ? ('info' as const)
+      : resultado.value === 'tiempo'
+        ? ('warning' as const)
+        : ('error' as const),
+);
+const textoResultado = computed(() =>
+  resultado.value === 'activado'
+    ? t.resActivado
+    : resultado.value === 'cancelado'
+      ? t.resCancelado
+      : resultado.value === 'tiempo'
+        ? t.resTiempo
+        : t.resFallo,
+);
+
+/**
+ * Pasos de la guía (P3). El estado de cada uno sale de lo que el núcleo acaba de comprobar
+ * (`estadosSandbox`), nunca de lo que se pulsó aquí.
+ */
+const pasosGuia = computed<PasoAsistente[]>(() => {
+  const e = estado.value;
+  const est = estadosSandbox(e, { activando: ocupado('activar') });
+  const queHacer: Record<(typeof PASOS_SANDBOX)[number], string | undefined> = {
+    requisitos:
+      motivo.value === 'edicion-home'
+        ? t.homeTexto
+        : motivo.value === 'virtualizacion-apagada'
+          ? `${t.motivos['virtualizacion-apagada']} ${t.virtTexto}`
+          : motivo.value === 'no-windows'
+            ? t.motivos['no-windows']
+            : undefined,
+    activar: tp.activar.noActivable,
+    reiniciar: undefined,
+    abrir: undefined,
+  };
+  return PASOS_SANDBOX.map((id) => ({
+    id,
+    titulo: tp[id].titulo,
+    explicacion:
+      id === 'reiniciar' && est.reiniciar === 'reinicio' ? t.reinicioTexto : tp[id].explicacion,
+    estado: est[id],
+    resumen:
+      id === 'requisitos' && e?.producto ? tp.requisitos.hechoProducto(e.producto) : tp[id].hecho,
+    ...(queHacer[id] ? { queHacer: queHacer[id] } : {}),
+    ...(id === 'activar' ? { accion: t.activar } : {}),
+    ...(id === 'reiniciar' ? { accion: t.reiniciarAhora } : {}),
+    ...(id === 'abrir' ? { accion: t.abrir } : {}),
+  }));
+});
 
 async function reiniciarAhora(): Promise<void> {
   dialogoReiniciar.value = false;
@@ -219,202 +275,208 @@ function confirmar(): void {
         t.estados[clave]
       }}</NTag>
       <span v-else class="herr-tenue" role="status">{{ t.comprobando }}</span>
-      <NButton
-        size="small"
-        ghost
-        :loading="ocupado('estado')"
-        data-testid="sandbox-comprobar"
-        @click="cargar"
-      >
-        {{ t.comprobar }}
-      </NButton>
     </div>
 
-    <!-- Home o no Windows: solo la explicación (ningún botón que no pueda funcionar). -->
-    <section
-      v-if="motivo === 'edicion-home' || motivo === 'no-windows'"
-      class="wsb-paso"
-      data-testid="sandbox-no-incluido"
+    <!-- P3: los pasos salen del estado que da el núcleo; al volver o tras reiniciar se recalculan. -->
+    <AsistentePasos
+      :pasos="pasosGuia"
+      :titulo="tp.titulo"
+      :comprobando="ocupado('estado')"
+      :ocupado="ocupado('activar') || ocupado('abrir')"
+      testid="sandbox-asistente"
+      @comprobar="cargar"
+      @reintentar="cargar"
     >
-      <NAlert type="info" :title="motivo === 'edicion-home' ? t.homeTitulo : undefined">
-        {{ motivo === 'edicion-home' ? t.homeTexto : t.motivos['no-windows'] }}
-      </NAlert>
-      <div v-if="motivo === 'edicion-home'" class="herr-fila">
-        <NButton ghost size="small" data-testid="sandbox-home-a-pro" @click="abrirHomeAPro">{{
-          t.verHomeAPro
-        }}</NButton>
-      </div>
-    </section>
-
-    <!-- Virtualización apagada: se arregla en la BIOS/UEFI, no desde aquí. -->
-    <section v-else-if="motivo === 'virtualizacion-apagada'" class="wsb-paso">
-      <NAlert type="warning" data-testid="sandbox-virtualizacion">
-        {{ t.motivos['virtualizacion-apagada'] }} {{ t.virtTexto }}
-      </NAlert>
-    </section>
-
-    <!-- 1. Activar -->
-    <section v-if="mostrarActivar" class="wsb-paso" data-testid="sandbox-activar-paso">
-      <h3 class="wsb-titulo">1. {{ t.activarTitulo }}</h3>
-      <p class="herr-tenue">{{ t.activarIntro }}</p>
-      <div v-if="puedeActivar" class="herr-fila">
-        <NButton
-          type="primary"
-          :loading="ocupado('activar')"
-          data-testid="sandbox-activar"
-          @click="pedirActivar"
-        >
-          {{ t.activar }}
-        </NButton>
-      </div>
-      <ProgresoInstalacion
-        v-if="ocupado('activar')"
-        fase="instalando"
-        :segundos="segundosActivar"
-        data-testid="sandbox-progreso"
-      />
-      <NAlert
-        v-if="resultado"
-        :type="
-          resultado === 'activado'
-            ? 'success'
-            : resultado === 'cancelado'
-              ? 'info'
-              : resultado === 'tiempo'
-                ? 'warning'
-                : 'error'
-        "
-        data-testid="sandbox-resultado"
-      >
-        {{
-          resultado === 'activado'
-            ? t.resActivado
-            : resultado === 'cancelado'
-              ? t.resCancelado
-              : resultado === 'tiempo'
-                ? t.resTiempo
-                : t.resFallo
-        }}
-      </NAlert>
-      <RegistroPasos :pasos="pasos" />
-    </section>
-
-    <!-- 2. Reiniciar (nunca automático) -->
-    <section v-if="mostrarReinicio" class="wsb-paso" data-testid="sandbox-reinicio">
-      <h3 class="wsb-titulo">{{ numeroReinicio }}. {{ t.reinicioTitulo }}</h3>
-      <NAlert type="warning">{{ t.reinicioTexto }}</NAlert>
-      <div v-if="reinicioMs === null" class="herr-fila">
-        <NButton
-          ghost
-          data-testid="sandbox-reinicio-mastarde"
-          @click="
-            reinicioAplazado = true;
-            reinicioCancelado = false;
-          "
-          >{{ t.masTarde }}</NButton
-        >
-        <NButton
-          type="warning"
-          :loading="ocupado('reiniciar')"
-          data-testid="sandbox-reinicio-ahora"
-          @click="dialogoReiniciar = true"
-          >{{ t.reiniciarAhora }}</NButton
-        >
-      </div>
-      <div v-else class="herr-fila">
-        <span class="herr-ok" role="status" data-testid="sandbox-reinicio-programado">{{
-          t.programado
-        }}</span>
-        <span class="herr-tenue">{{ t.horaReinicio }} {{ horaReinicio }}</span>
-        <NButton
-          :loading="ocupado('cancelar-reinicio')"
-          data-testid="sandbox-reinicio-cancelar"
-          @click="cancelarReinicio"
-          >{{ t.cancelarReinicio }}</NButton
-        >
-      </div>
-      <p v-if="reinicioAplazado && reinicioMs === null" class="herr-tenue" role="status">
-        {{ t.recordatorio }}
-      </p>
-      <p v-if="reinicioCancelado" class="herr-tenue" role="status">{{ t.reinicioCancelado }}</p>
-    </section>
-
-    <!-- Usar: vacío o con una carpeta -->
-    <section v-if="estado?.disponible" class="wsb-paso" data-testid="sandbox-usar">
-      <h3 class="wsb-titulo">{{ t.usarTitulo }}</h3>
-      <NRadioGroup v-model:value="modo" name="sandbox-modo" class="wsb-modos">
-        <label class="wsb-modo" :class="{ elegido: modo === 'vacio' }">
-          <NRadio value="vacio" data-testid="sandbox-modo-vacio" />
-          <span>
-            <strong>{{ t.vacio }}</strong>
-            <small class="herr-tenue">{{ t.vacioAyuda }}</small>
-          </span>
-        </label>
-        <label class="wsb-modo" :class="{ elegido: modo === 'carpeta' }">
-          <NRadio value="carpeta" data-testid="sandbox-modo-carpeta" />
-          <span>
-            <strong>{{ t.conCarpeta }}</strong>
-            <small class="herr-tenue">{{ t.conCarpetaAyuda }}</small>
-          </span>
-        </label>
-      </NRadioGroup>
-
-      <template v-if="modo === 'carpeta'">
-        <div class="herr-fila">
+      <!-- 1. Edición y virtualización. Home: solo la explicación (ningún botón que no funcione). -->
+      <template #requisitos>
+        <div v-if="motivo === 'edicion-home'" class="herr-fila" data-testid="sandbox-no-incluido">
           <NButton
+            type="primary"
             ghost
             size="small"
-            :loading="ocupado('elegir')"
-            data-testid="sandbox-elegir-carpeta"
-            @click="elegirCarpeta"
+            data-testid="sandbox-home-a-pro"
+            @click="abrirHomeAPro"
+            >{{ t.verHomeAPro }}</NButton
           >
-            <template #icon
-              ><NIcon><FolderOpenOutline /></NIcon
-            ></template>
-            {{ carpeta === null ? t.elegirCarpeta : t.cambiarCarpeta }}
-          </NButton>
-          <code v-if="carpeta" class="wsb-ruta" data-testid="sandbox-carpeta">{{ carpeta }}</code>
         </div>
-        <label class="herr-fila wsb-interruptor">
-          <NSwitch
-            v-model:value="escritura"
-            size="small"
-            :disabled="carpeta === null"
-            :aria-label="t.escritura"
-            data-testid="sandbox-escritura"
-          />
-          <span>{{ t.escritura }}</span>
-        </label>
-        <small v-if="escritura" class="wsb-aviso" role="note" data-testid="sandbox-aviso-escritura">
-          <NIcon aria-hidden="true"><Warning /></NIcon> {{ t.avisoEscritura }}
-        </small>
-        <small class="herr-tenue">{{ t.dondeEsta }} {{ ts.avisoEnlaces }}</small>
       </template>
 
-      <label class="herr-fila wsb-interruptor">
-        <NSwitch v-model:value="red" size="small" :aria-label="ts.red" data-testid="sandbox-red" />
-        <span>{{ ts.red }}</span>
-      </label>
-      <small v-if="red" class="wsb-aviso" role="note">
-        <NIcon aria-hidden="true"><Warning /></NIcon> {{ ts.avisoRed }}
-      </small>
+      <!-- 2. Activar la característica (DISM, un permiso de administrador). -->
+      <template #activar>
+        <div data-testid="sandbox-activar-paso" class="wsb-bloque">
+          <p v-if="puedeActivar" class="wsb-aviso" role="note">
+            <NIcon aria-hidden="true"><ShieldCheckmarkOutline /></NIcon>
+            <span>{{ t.activarIntro }}</span>
+          </p>
+          <div v-if="puedeActivar" class="herr-fila">
+            <NButton
+              type="primary"
+              :loading="ocupado('activar')"
+              data-testid="sandbox-activar"
+              @click="pedirActivar"
+            >
+              {{ t.activar }}
+            </NButton>
+          </div>
+          <ProgresoInstalacion
+            v-if="ocupado('activar')"
+            fase="instalando"
+            :segundos="segundosActivar"
+            data-testid="sandbox-progreso"
+          />
+          <template v-if="resultado && resultado !== 'activado'">
+            <NAlert :type="tipoResultado" data-testid="sandbox-resultado">
+              {{ textoResultado }}
+            </NAlert>
+            <RegistroPasos :pasos="pasos" />
+          </template>
+        </div>
+      </template>
 
-      <div class="herr-fila">
-        <NButton
-          type="primary"
-          :disabled="faltaCarpeta"
-          :loading="ocupado('abrir')"
-          data-testid="sandbox-abrir-herramienta"
-          @click="abrir"
-        >
-          <template #icon
-            ><NIcon><CubeOutline /></NIcon
-          ></template>
-          {{ t.abrir }}
-        </NButton>
-        <span v-if="faltaCarpeta" class="herr-tenue">{{ t.faltaCarpeta }}</span>
-      </div>
-    </section>
+      <!-- 3. Reiniciar (nunca automático). -->
+      <template #reiniciar>
+        <div class="wsb-bloque" data-testid="sandbox-reinicio">
+          <template v-if="resultado === 'activado'">
+            <NAlert type="success" data-testid="sandbox-resultado">{{ textoResultado }}</NAlert>
+            <RegistroPasos :pasos="pasos" />
+          </template>
+          <template v-if="mostrarReinicio">
+            <div v-if="reinicioMs === null" class="herr-fila">
+              <NButton
+                ghost
+                data-testid="sandbox-reinicio-mastarde"
+                @click="
+                  reinicioAplazado = true;
+                  reinicioCancelado = false;
+                "
+                >{{ t.masTarde }}</NButton
+              >
+              <NButton
+                type="warning"
+                :loading="ocupado('reiniciar')"
+                data-testid="sandbox-reinicio-ahora"
+                @click="dialogoReiniciar = true"
+                >{{ t.reiniciarAhora }}</NButton
+              >
+            </div>
+            <div v-else class="herr-fila">
+              <span class="herr-ok" role="status" data-testid="sandbox-reinicio-programado">{{
+                t.programado
+              }}</span>
+              <span class="herr-tenue">{{ t.horaReinicio }} {{ horaReinicio }}</span>
+              <NButton
+                ghost
+                :loading="ocupado('cancelar-reinicio')"
+                data-testid="sandbox-reinicio-cancelar"
+                @click="cancelarReinicio"
+                >{{ t.cancelarReinicio }}</NButton
+              >
+            </div>
+            <p v-if="reinicioAplazado && reinicioMs === null" class="herr-tenue" role="status">
+              {{ t.recordatorio }}
+            </p>
+            <p v-if="reinicioCancelado" class="herr-tenue" role="status">
+              {{ t.reinicioCancelado }}
+            </p>
+          </template>
+        </div>
+      </template>
+
+      <!-- 4. Usar: vacío o con una carpeta. -->
+      <template #abrir>
+        <div v-if="estado?.disponible" class="wsb-bloque" data-testid="sandbox-usar">
+          <strong class="wsb-titulo">{{ t.usarTitulo }}</strong>
+          <NRadioGroup v-model:value="modo" name="sandbox-modo" class="wsb-modos">
+            <label class="wsb-modo" :class="{ elegido: modo === 'vacio' }">
+              <NRadio value="vacio" data-testid="sandbox-modo-vacio" />
+              <span>
+                <strong>{{ t.vacio }}</strong>
+                <small class="herr-tenue">{{ t.vacioAyuda }}</small>
+              </span>
+            </label>
+            <label class="wsb-modo" :class="{ elegido: modo === 'carpeta' }">
+              <NRadio value="carpeta" data-testid="sandbox-modo-carpeta" />
+              <span>
+                <strong>{{ t.conCarpeta }}</strong>
+                <small class="herr-tenue">{{ t.conCarpetaAyuda }}</small>
+              </span>
+            </label>
+          </NRadioGroup>
+
+          <template v-if="modo === 'carpeta'">
+            <div class="herr-fila">
+              <NButton
+                ghost
+                size="small"
+                :loading="ocupado('elegir')"
+                data-testid="sandbox-elegir-carpeta"
+                @click="elegirCarpeta"
+              >
+                <template #icon
+                  ><NIcon><FolderOpenOutline /></NIcon
+                ></template>
+                {{ carpeta === null ? t.elegirCarpeta : t.cambiarCarpeta }}
+              </NButton>
+              <code v-if="carpeta" class="wsb-ruta" data-testid="sandbox-carpeta">{{
+                carpeta
+              }}</code>
+            </div>
+            <label class="herr-fila wsb-interruptor">
+              <NSwitch
+                v-model:value="escritura"
+                size="small"
+                :disabled="carpeta === null"
+                :aria-label="t.escritura"
+                data-testid="sandbox-escritura"
+              />
+              <span>{{ t.escritura }}</span>
+            </label>
+            <small
+              v-if="escritura"
+              class="wsb-aviso"
+              role="note"
+              data-testid="sandbox-aviso-escritura"
+            >
+              <NIcon aria-hidden="true"><Warning /></NIcon> {{ t.avisoEscritura }}
+            </small>
+            <small class="herr-tenue">{{ t.dondeEsta }} {{ ts.avisoEnlaces }}</small>
+          </template>
+
+          <label class="herr-fila wsb-interruptor">
+            <NSwitch
+              v-model:value="red"
+              size="small"
+              :aria-label="ts.red"
+              data-testid="sandbox-red"
+            />
+            <span>{{ ts.red }}</span>
+          </label>
+          <small v-if="red" class="wsb-aviso" role="note">
+            <NIcon aria-hidden="true"><Warning /></NIcon> {{ ts.avisoRed }}
+          </small>
+
+          <div class="herr-fila">
+            <BotonConMotivo :motivo="faltaCarpeta ? t.faltaCarpeta : null">
+              <NButton
+                type="primary"
+                :disabled="faltaCarpeta"
+                :loading="ocupado('abrir')"
+                data-testid="sandbox-abrir-herramienta"
+                @click="abrir"
+              >
+                <template #icon
+                  ><NIcon><CubeOutline /></NIcon
+                ></template>
+                {{ t.abrir }}
+              </NButton>
+            </BotonConMotivo>
+            <span v-if="faltaCarpeta" class="herr-tenue" aria-hidden="true">{{
+              t.faltaCarpeta
+            }}</span>
+          </div>
+        </div>
+      </template>
+    </AsistentePasos>
 
     <!-- Activar: confirmación firme -->
     <NModal
@@ -535,16 +597,16 @@ function confirmar(): void {
 .wsb-herr {
   max-width: 720px;
 }
-.wsb-paso {
+.wsb-bloque {
   display: flex;
   flex-direction: column;
-  gap: var(--wc-esp-3);
-  padding-top: var(--wc-esp-3);
-  border-top: 1px solid var(--borde, rgba(128, 128, 128, 0.3));
+  gap: var(--wc-ritmo-grupo);
+}
+.wsb-bloque:empty {
+  display: none;
 }
 .wsb-titulo {
-  margin: 0;
-  font-size: var(--wc-texto-md);
+  font-size: var(--wc-tipo-tarjeta);
 }
 .wsb-modos {
   display: grid;

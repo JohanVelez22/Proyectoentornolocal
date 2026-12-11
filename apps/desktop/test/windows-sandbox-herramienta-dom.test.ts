@@ -111,7 +111,10 @@ describe('Windows Sandbox en Herramientas', () => {
   it('Home: lo explica, enlaza «Home a Pro» y no ofrece activar ni abrir', async () => {
     const { el } = await montar(HOME);
     expect(q('[data-testid="sandbox-etapa"]')!.textContent).toBe(t.estados['edicion-home']);
-    expect(el.textContent).toContain(t.homeTitulo);
+    // En la guía (P3) el primer paso queda en error y dice qué hacer.
+    expect(q('[data-paso="requisitos"]')!.getAttribute('data-estado')).toBe('error');
+    expect(q('[data-paso="requisitos"] [data-paso-error]')!.textContent).toContain(t.homeTexto);
+    expect(el.querySelector('[data-paso-abrir="activar"]')).toBeNull();
     expect(q('[data-testid="sandbox-activar"]')).toBeNull();
     expect(q('[data-testid="sandbox-abrir-herramienta"]')).toBeNull();
     await pulsar('[data-testid="sandbox-home-a-pro"]');
@@ -148,8 +151,10 @@ describe('Windows Sandbox en Herramientas', () => {
       activable: false,
       reinicioProgramadoMs: null,
     });
-    // Sin paso de activar, reiniciar es el paso 1 (sin saltos).
-    expect(q('[data-testid="sandbox-reinicio"] h3')!.textContent).toMatch(/^1\./);
+    // Activar ya está hecho (lo dice el núcleo): el paso que toca es reiniciar.
+    expect(q('[data-paso="activar"]')!.getAttribute('data-estado')).toBe('hecho');
+    expect(q('[data-paso="reiniciar"]')!.getAttribute('data-estado')).toBe('reinicio');
+    expect(q('[data-paso="reiniciar"]')!.getAttribute('aria-current')).toBe('step');
     await pulsar('[data-testid="sandbox-reinicio-ahora"]');
     expect(sandbox.reiniciar).not.toHaveBeenCalled();
     await pulsar('[data-testid="sandbox-reinicio-confirmar"]');
@@ -166,7 +171,7 @@ describe('Windows Sandbox en Herramientas', () => {
       activable: false,
       reinicioProgramadoMs: null,
     });
-    expect(q('[data-testid="sandbox-virtualizacion"]')!.textContent).toContain(t.virtTexto);
+    expect(q('[data-paso="requisitos"] [data-paso-error]')!.textContent).toContain(t.virtTexto);
     expect(q('[data-testid="sandbox-activar"]')).toBeNull();
   });
 
