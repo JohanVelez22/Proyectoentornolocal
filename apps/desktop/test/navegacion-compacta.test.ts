@@ -18,7 +18,7 @@ describe('menú lateral compacto', () => {
     expect(marco).toContain('margin-top: var(--wc-nav-hueco)');
     expect(marco).toContain('min-height: var(--wc-nav-grupo)');
     expect(marco).not.toContain('max-height: 860px');
-    expect(marco).toContain(':collapsed-width="56"');
+    expect(marco).toContain(':collapsed-width="ANCHO_MENU_PLEGADO"');
   });
 
   it('las entradas, los títulos de grupo y la marca caben en 768 px', () => {

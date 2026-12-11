@@ -15,8 +15,9 @@ describe('barra superior con ventana estrecha o escala de Windows alta (D54b)', 
     expect(marco).toContain("removeEventListener('change', alCambiarAncho)");
   });
 
-  it('con el menú plegado se ocultan los títulos de grupo, que no caben en el carril', () => {
-    expect(marco).toContain('.n-menu.n-menu--collapsed .n-menu-item-group-title');
+  it('con el menú plegado los títulos de grupo no se leen pero conservan su alto (los iconos no saltan)', () => {
+    expect(marco).not.toContain('.n-menu.n-menu--collapsed .n-menu-item-group-title');
+    expect(marco).toMatch(/\.plegado :deep\(\.grupo-texto\),[^{]*\{\s*opacity: 0;/);
   });
 
   it('el botón de memoria es solo un icono (G1): sin texto en la barra y con la etiqueta accesible', () => {
