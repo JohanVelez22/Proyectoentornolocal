@@ -49,6 +49,7 @@ describe('detectarProyecto (ampliada)', () => {
     expect(await detectarProyecto(d)).toEqual({
       tipo: 'laravel',
       php: '8.3',
+      baseEnv: null,
       node: '22',
       python: null,
       servicios: ['postgresql', 'redis', 'mailpit'],
@@ -125,6 +126,7 @@ describe('detectarProyecto (ampliada)', () => {
     expect(await detectarProyecto(d)).toEqual({
       tipo: 'fastapi',
       php: null,
+      baseEnv: null,
       node: null,
       python: '3.12',
       servicios: ['postgresql'],

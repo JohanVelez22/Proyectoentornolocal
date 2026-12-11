@@ -350,14 +350,20 @@ function volverAPestana(): void {
   // La guía se vuelve a montar (async): se restaura el desplazamiento cuando ya tiene contenido.
   const y = desplazamientoVolver;
   for (const espera of [0, 60, 200]) {
-    setTimeout(() => {
-      const c = cuerpoDelCajon();
-      if (c && y > 0) c.scrollTop = y;
-    }, espera);
+    temporizadoresVolver.push(
+      setTimeout(() => {
+        const c = cuerpoDelCajon();
+        if (c && y > 0) c.scrollTop = y;
+      }, espera),
+    );
   }
 }
 
+/** Esperas para restaurar el desplazamiento: se cancelan al desmontar la vista. */
+const temporizadoresVolver: ReturnType<typeof setTimeout>[] = [];
+
 function cuerpoDelCajon(): HTMLElement | null {
+  if (typeof document === 'undefined') return null;
   return document.querySelector<HTMLElement>('.n-drawer-body-content-wrapper');
 }
 
@@ -386,6 +392,7 @@ watch(
   { immediate: true },
 );
 onBeforeUnmount(() => {
+  for (const t of temporizadoresVolver.splice(0)) clearTimeout(t);
   cajonHerramienta.abierto = false;
   cajonHerramienta.nombre = '';
   cajonHerramienta.receptor = null;

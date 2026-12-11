@@ -42,7 +42,7 @@ describe('DocumentRoot: solo se sube a la carpeta padre si WolfCore Dev vuelve a
     );
   });
 
-  it('Symfony conserva su DocumentRoot (public), porque el sitio no lo añade solo', async () => {
+  it('Symfony sube a la carpeta del proyecto: el sitio ya sirve desde public/ por su cuenta', async () => {
     const { raiz, l } = await conVhost('sf', (r) => path.join(r, 'www', 'sf', 'public'), {
       'www/sf/composer.json': '{"require":{"symfony/framework-bundle":"^7"}}\n',
       'www/sf/bin/console': '#!php\n',
@@ -50,8 +50,8 @@ describe('DocumentRoot: solo se sube a la carpeta padre si WolfCore Dev vuelve a
       'www/sf/public/index.php': '<?php\n',
     });
     const c = l.find((x) => x.dominio === 'sf.test')!;
-    expect(path.basename(c.carpeta)).toBe('public');
-    expect(path.basename(path.dirname(c.carpeta))).toBe('sf');
+    expect(path.basename(c.carpeta)).toBe('sf');
+    expect(path.basename(path.dirname(c.carpeta))).toBe('www');
     expect(raiz).toBeTruthy();
   });
 

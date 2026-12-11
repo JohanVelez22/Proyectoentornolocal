@@ -248,42 +248,46 @@ describe('Windows Sandbox desde Herramientas: vacío o con una carpeta (núcleo)
     expect(escritura).toContain('<ReadOnly>false</ReadOnly>');
   });
 
-  it('abre una carpeta elegida con la misma huella y confirmación; vetadas, no', async () => {
-    const dir = realpathSync.native(await carpetaTemporal('wolf-sbx-herr-'));
-    const datos = path.join(dir, 'datos');
-    const elegida = path.join(dir, 'elegida');
-    mkdirSync(datos, { recursive: true });
-    mkdirSync(elegida, { recursive: true });
-    writeFileSync(path.join(elegida, 'a.txt'), 'x');
-    const f = new PlataformaFalsa({ carpetaDatos: datos });
-    f.sandboxFalso = { disponible: true, motivo: null };
-    nucleo = await Nucleo.crear({
-      barrerHuerfanos: false,
-      base: datos,
-      aislado: true,
-      plataforma: f,
-      sonda: async () => false,
-      fetch: (async () => new Response('{}')) as typeof fetch,
-    });
-    const v = await nucleo.sandboxVistaPreviaCarpeta(elegida, false, false);
-    expect(v.wsb).toContain('<ReadOnly>true</ReadOnly>');
-    await expect(
-      nucleo.abrirSandboxCarpeta(elegida, false, false, v.huella, false),
-    ).rejects.toMatchObject({ codigo: 'sandbox.confirmacion_requerida' });
-    await expect(
-      nucleo.abrirSandboxCarpeta(elegida, true, false, v.huella, true),
-    ).rejects.toMatchObject({ codigo: 'sandbox.cambio' });
-    await nucleo.abrirSandboxCarpeta(elegida, false, false, v.huella, true);
-    expect(f.sandboxAbiertos).toHaveLength(1);
-    expect(readFileSync(f.sandboxAbiertos[0]!, 'utf8')).toBe(v.wsb);
-    // La carpeta de datos de WolfCore Dev nunca se mapea.
-    await expect(nucleo.sandboxVistaPreviaCarpeta(datos, false, false)).rejects.toMatchObject({
-      codigo: 'sandbox.carpeta_protegida',
-    });
-    await expect(
-      nucleo.sandboxVistaPreviaCarpeta(path.join(dir, 'no-existe'), false, false),
-    ).rejects.toMatchObject({ codigo: 'sandbox.carpeta_no_existe' });
-    const vacio = await nucleo.sandboxVistaPreviaCarpeta(null, false, false);
-    expect(vacio.wsb).not.toContain('<MappedFolders>');
-  });
+  // La ruta de una carpeta para Windows Sandbox tiene que ser de Windows (letra de unidad): en Linux y macOS no aplica.
+  it.skipIf(process.platform !== 'win32')(
+    'abre una carpeta elegida con la misma huella y confirmación; vetadas, no',
+    async () => {
+      const dir = realpathSync.native(await carpetaTemporal('wolf-sbx-herr-'));
+      const datos = path.join(dir, 'datos');
+      const elegida = path.join(dir, 'elegida');
+      mkdirSync(datos, { recursive: true });
+      mkdirSync(elegida, { recursive: true });
+      writeFileSync(path.join(elegida, 'a.txt'), 'x');
+      const f = new PlataformaFalsa({ carpetaDatos: datos });
+      f.sandboxFalso = { disponible: true, motivo: null };
+      nucleo = await Nucleo.crear({
+        barrerHuerfanos: false,
+        base: datos,
+        aislado: true,
+        plataforma: f,
+        sonda: async () => false,
+        fetch: (async () => new Response('{}')) as typeof fetch,
+      });
+      const v = await nucleo.sandboxVistaPreviaCarpeta(elegida, false, false);
+      expect(v.wsb).toContain('<ReadOnly>true</ReadOnly>');
+      await expect(
+        nucleo.abrirSandboxCarpeta(elegida, false, false, v.huella, false),
+      ).rejects.toMatchObject({ codigo: 'sandbox.confirmacion_requerida' });
+      await expect(
+        nucleo.abrirSandboxCarpeta(elegida, true, false, v.huella, true),
+      ).rejects.toMatchObject({ codigo: 'sandbox.cambio' });
+      await nucleo.abrirSandboxCarpeta(elegida, false, false, v.huella, true);
+      expect(f.sandboxAbiertos).toHaveLength(1);
+      expect(readFileSync(f.sandboxAbiertos[0]!, 'utf8')).toBe(v.wsb);
+      // La carpeta de datos de WolfCore Dev nunca se mapea.
+      await expect(nucleo.sandboxVistaPreviaCarpeta(datos, false, false)).rejects.toMatchObject({
+        codigo: 'sandbox.carpeta_protegida',
+      });
+      await expect(
+        nucleo.sandboxVistaPreviaCarpeta(path.join(dir, 'no-existe'), false, false),
+      ).rejects.toMatchObject({ codigo: 'sandbox.carpeta_no_existe' });
+      const vacio = await nucleo.sandboxVistaPreviaCarpeta(null, false, false);
+      expect(vacio.wsb).not.toContain('<MappedFolders>');
+    },
+  );
 });
