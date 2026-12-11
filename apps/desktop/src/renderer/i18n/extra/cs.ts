@@ -103,6 +103,8 @@ export const csExtra: TextosParciales = {
     utilidades: 'Pomůcky',
   },
   barra: {
+    plegarMenu: 'Sbalit nabídku',
+    desplegarMenu: 'Rozbalit nabídku',
     paleta: 'Hledat nebo spustit příkaz',
     tema: 'Změnit motiv',
     idioma: 'Změnit jazyk',

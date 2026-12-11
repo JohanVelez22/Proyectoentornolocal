@@ -5980,6 +5980,8 @@ export const itExtra: TextosParciales = {
   barra: {
     contraerBuscador: 'Riduci la ricerca alla lente',
     expandirBuscador: 'Mostra la ricerca completa',
+    plegarMenu: 'Comprimi menu',
+    desplegarMenu: 'Espandi menu',
     memoriaAyuda: 'Scelga quanto: leggero, moderato o profondo',
     discoEtiqueta: 'Libera spazio su disco',
     discoAyuda:

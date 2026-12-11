@@ -101,6 +101,8 @@ export const thExtra: TextosParciales = {
     utilidades: 'ยูทิลิตี้',
   },
   barra: {
+    plegarMenu: 'ย่อเมนู',
+    desplegarMenu: 'ขยายเมนู',
     paleta: 'ค้นหาหรือสั่งงานคำสั่ง',
     tema: 'เปลี่ยนธีม',
     idioma: 'เปลี่ยนภาษา',

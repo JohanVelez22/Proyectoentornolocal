@@ -101,6 +101,8 @@ export const svExtra: TextosParciales = {
     utilidades: 'Verktyg',
   },
   barra: {
+    plegarMenu: 'Fäll ihop menyn',
+    desplegarMenu: 'Fäll ut menyn',
     paleta: 'Sök eller kör ett kommando',
     tema: 'Byt tema',
     idioma: 'Byt språk',

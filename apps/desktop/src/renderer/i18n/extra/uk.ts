@@ -5933,6 +5933,8 @@ export const ukExtra: TextosParciales = {
   barra: {
     contraerBuscador: 'Згорнути пошук до лупи',
     expandirBuscador: 'Показати пошук повністю',
+    plegarMenu: 'Згорнути меню',
+    desplegarMenu: 'Розгорнути меню',
     memoriaAyuda: 'Виберіть обсяг: легкий, помірний або глибокий',
     discoEtiqueta: 'Звільнити місце на диску',
     discoAyuda:

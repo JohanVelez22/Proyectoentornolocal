@@ -154,6 +154,16 @@
   --wc-nav-item: 34px;
   --wc-nav-hueco: 2px;
   --wc-nav-grupo: 24px;
+  /*
+   * Ancho del menú desplegado y plegado, y columna fija de los iconos (centrada en el carril de
+   * 56 px). Al plegar solo cambia el ancho: el contenido conserva su ancho y el lateral lo
+   * recorta. La transición dura 200 ms con la curva estándar; el texto se desvanece antes.
+   */
+  --wc-nav-ancho: 216px;
+  --wc-nav-plegado: 56px;
+  --wc-nav-icono: 18px;
+  --wc-nav-dur: 200ms;
+  --wc-nav-curva: cubic-bezier(0.4, 0, 0.2, 1);
   /* Tarjeta del catálogo de Herramientas: todas del mismo alto, en los 16 idiomas. */
   --wc-alto-tarjeta-herr: 112px;
   /* Fila de ajuste (título + descripción a la izquierda, control a la derecha). */
@@ -448,6 +458,12 @@ p.wc-descripcion-vista:not(.wc-cabecera-vista *) {
   border-radius: 8px;
   outline: 3px solid var(--acento);
   outline-offset: 2px;
+}
+/* Sin animación al plegar el menú lateral: el cambio de ancho es inmediato. */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --wc-nav-dur: 0ms;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   .foco-halo {

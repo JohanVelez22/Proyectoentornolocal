@@ -25,6 +25,7 @@ import {
   Toggle as IconoServicios,
 } from '@vicons/ionicons5';
 import {
+  NEllipsis,
   NIcon,
   NLayout,
   NLayoutContent,
@@ -59,6 +60,7 @@ import AsistenteInicio from './AsistenteInicio.vue';
 import AsistentePrimerosPasos from './AsistentePrimerosPasos.vue';
 import BotonDisco from './BotonDisco.vue';
 import BotonIcono from './BotonIcono.vue';
+import BotonPlegarMenu from './BotonPlegarMenu.vue';
 import BotonMemoria from './BotonMemoria.vue';
 import CampanaAvisos from './CampanaAvisos.vue';
 import IndicadorTelegram from './IndicadorTelegram.vue';
@@ -79,6 +81,14 @@ import { detenerEntorno, iniciarEntorno } from '../stores/entorno';
 import { resumenPastilla } from '../utilidades/pastilla';
 import { herramientaDeAviso } from '../utilidades/destinoAviso';
 import { propsTeclado, type PropsEntradaMenu } from '../utilidades/menuTeclado';
+import {
+  ANCHO_MENU,
+  ANCHO_MENU_PLEGADO,
+  ATAJO_PLEGAR_MENU,
+  ICONO_MENU,
+  SANGRIA_MENU,
+  esAtajoPlegarMenu,
+} from '../utilidades/menuLateral';
 import { precargarVista } from '../utilidades/precargaVistas';
 import { useAvisos } from '../stores/avisos';
 import { useTelegram } from '../stores/telegram';
@@ -108,6 +118,11 @@ const panelAvisos = ref(false);
 /** Ventana estrecha (p. ej. escala de Windows alta): el menú lateral empieza plegado. */
 const ANCHO_PLEGAR = 900;
 const contraido = ref(typeof window !== 'undefined' && window.innerWidth < ANCHO_PLEGAR);
+/** El ratón está sobre el menú: se deja ver el botón que lo pliega. */
+const sobreMenu = ref(false);
+function alternarMenu(): void {
+  contraido.value = !contraido.value;
+}
 const falloArranque = ref(false);
 
 const preferencias = usePreferencias();
@@ -133,22 +148,21 @@ function alternarBuscador(): void {
 }
 
 /**
- * Icono de una entrada del menú. Plegado, el carril solo muestra iconos: cada uno lleva un globo
- * con el nombre de la pantalla (el de Naive UI no sale en las entradas dentro de un grupo) y el
- * globo cubre toda la entrada, no solo el dibujo.
+ * Icono de una entrada del menú. El dibujo es el mismo plegado y desplegado (no se mueve). Con el
+ * menú plegado, una zona que cubre el carril entero muestra un globo con el nombre de la pantalla;
+ * desplegado no hay globo: el nombre ya está escrito.
  */
-const icono = (c: Component, clave: SeccionNav) => () => {
-  const dibujo = h(NIcon, null, { default: () => h(c) });
-  if (!contraido.value) return dibujo;
-  return h(
+const icono = (c: Component, clave: SeccionNav) => () => [
+  h(NIcon, null, { default: () => h(c) }),
+  h(
     NTooltip,
-    { placement: 'right' },
+    { placement: 'right', disabled: !contraido.value },
     {
-      trigger: () => h('span', { class: 'icono-plegado' }, [dibujo]),
+      trigger: () => h('span', { class: 'zona-globo', 'aria-hidden': 'true' }),
       default: () => textos.nav[clave],
     },
-  );
-};
+  ),
+];
 const ICONOS: Record<SeccionNav, Component> = {
   inicio: IconoInicio,
   proyectos: IconoProyectos,
@@ -171,7 +185,13 @@ const ICONOS: Record<SeccionNav, Component> = {
 const item = (k: SeccionNav): MenuOption => ({
   key: k,
   // El recorrido de bienvenida resalta la entrada por el atributo data-nav de su texto.
-  label: () => h('span', { 'data-nav': k }, textos.nav[k]),
+  // Si el nombre no cabe (alemán, ruso) lleva puntos suspensivos y un globo con el nombre entero.
+  label: () =>
+    h(
+      NEllipsis,
+      { tooltip: { placement: 'right' } },
+      { default: () => h('span', { 'data-nav': k }, textos.nav[k]) },
+    ),
   icon: icono(ICONOS[k], k),
 });
 /** Barra lateral agrupada (se rearma al cambiar de idioma). */
@@ -179,7 +199,7 @@ const opciones = computed<MenuOption[]>(() =>
   gruposVisibles(preferencias.seccionesAvanzadas).map((g) => ({
     type: 'group' as const,
     key: `grupo-${g.grupo}`,
-    label: textos.navGrupos[g.grupo],
+    label: () => h('span', { class: 'grupo-texto' }, textos.navGrupos[g.grupo]),
     children: g.secciones.map(item),
   })),
 );
@@ -255,6 +275,12 @@ function alTeclaHistorial(e: KeyboardEvent): void {
   if (paso && !e.defaultPrevented && !atajoEnCampo(e.target as HTMLElement)) {
     e.preventDefault();
     irEnHistorial(paso);
+    return;
+  }
+  // Ctrl+B pliega o despliega el menú lateral (fuera de campos, editores y terminales).
+  if (esAtajoPlegarMenu(e) && !e.defaultPrevented && !atajoEnCampo(e.target as HTMLElement)) {
+    e.preventDefault();
+    alternarMenu();
     return;
   }
   // F1: ayuda de esta pantalla (en el manual).
@@ -440,20 +466,26 @@ onBeforeUnmount(() => {
 <template>
   <NLayout has-sider class="marco">
     <NLayoutSider
+      id="menu-lateral"
       bordered
       collapse-mode="width"
-      :collapsed-width="56"
-      :width="216"
+      :collapsed-width="ANCHO_MENU_PLEGADO"
+      :width="ANCHO_MENU"
       :collapsed="contraido"
-      show-trigger="bar"
       :native-scrollbar="false"
-      @collapse="contraido = true"
-      @expand="contraido = false"
+      @mouseenter="sobreMenu = true"
+      @mouseleave="sobreMenu = false"
     >
-      <div class="lateral-columna" data-menu-lateral>
-        <div class="marca" :class="{ contraida: contraido }">
+      <!--
+        El contenido conserva su ancho plegado y desplegado; el lateral lo recorta. Así los iconos
+        no cambian de sitio y el texto no se reacomoda: solo se animan el ancho y la opacidad.
+        Por eso NMenu lleva `collapsed` en falso: si no, toma el estado del lateral y cambia la
+        sangría y el tamaño de los iconos.
+      -->
+      <div class="lateral-columna" :class="{ plegado: contraido }" data-menu-lateral>
+        <div class="marca">
           <img class="logo" :src="logo" alt="" aria-hidden="true" width="32" height="32" />
-          <div v-if="!contraido" class="marca-texto">
+          <div class="marca-texto texto-plegable">
             <strong>{{ textos.app.nombre }}</strong>
             <span>{{ textos.app.lema }}</span>
           </div>
@@ -462,11 +494,11 @@ onBeforeUnmount(() => {
           <NMenu
             :value="seccion"
             :options="opciones"
-            :collapsed="contraido"
-            :collapsed-width="56"
-            :collapsed-icon-size="20"
-            :icon-size="18"
-            :indent="20"
+            :collapsed="false"
+            :icon-size="ICONO_MENU"
+            :collapsed-icon-size="ICONO_MENU"
+            :indent="0"
+            :root-indent="SANGRIA_MENU"
             :node-props="propsEntrada"
             @update:value="navegar"
           />
@@ -475,17 +507,25 @@ onBeforeUnmount(() => {
           <NMenu
             :value="seccion"
             :options="opcionesPie"
-            :collapsed="contraido"
-            :collapsed-width="56"
-            :collapsed-icon-size="20"
-            :icon-size="18"
-            :indent="20"
+            :collapsed="false"
+            :icon-size="ICONO_MENU"
+            :collapsed-icon-size="ICONO_MENU"
+            :indent="0"
+            :root-indent="SANGRIA_MENU"
             :node-props="propsEntrada"
             @update:value="navegar"
           />
         </div>
       </div>
     </NLayoutSider>
+    <BotonPlegarMenu
+      :plegado="contraido"
+      :etiqueta="contraido ? textos.barra.desplegarMenu : textos.barra.plegarMenu"
+      :atajo="ATAJO_PLEGAR_MENU"
+      :visible="sobreMenu"
+      controla="menu-lateral"
+      @alternar="alternarMenu"
+    />
 
     <NLayout class="principal">
       <NLayoutHeader class="cabecera">
@@ -616,11 +656,13 @@ onBeforeUnmount(() => {
   display: flex;
   flex-direction: column;
   height: 100vh;
+  overflow: hidden;
 }
 /* El menú largo se desplaza por dentro con la barra a la vista; Ajustes y Ayuda quedan fijas abajo. */
 .menu-desplazable {
   flex: 1 1 auto;
   min-height: 0;
+  overflow-x: hidden;
   overflow-y: auto;
   /*
    * Fina y en el gris discreto del tema (sin la propiedad estándar de ancho, que en Chromium anula la barra
@@ -635,16 +677,27 @@ onBeforeUnmount(() => {
   border-top: 1px solid rgba(128, 128, 128, 0.22);
   padding-block: var(--wc-esp-1);
 }
+/*
+ * Plegar y desplegar: solo cambia el ancho del lateral. El contenido se
+ * dispone igual en los dos estados, así cada icono queda a la misma altura y en la misma columna.
+ *  - Columna de iconos: centrada en el carril de 56 px (sangría de 19 px + icono de 18 px), también
+ *    el logotipo (12 px + 32 px). Los títulos de grupo empiezan en esa misma línea.
+ *  - Textos: todos empiezan en la misma X, tienen ancho fijo y no saltan de línea; al estrecharse
+ *    el lateral los recorta, no los reacomoda.
+ *  - Títulos de grupo: plegados conservan su alto y quedan como un hueco bajo el filete del grupo.
+ *  - Animación: el ancho (--wc-nav-dur, --wc-nav-curva) y la opacidad del texto, que se desvanece
+ *    antes de plegar y aparece al final del despliegue. Con «reducir movimiento» dura 0 ms.
+ */
+:deep(.n-layout-sider) {
+  transition-duration: var(--wc-nav-dur);
+  transition-timing-function: var(--wc-nav-curva);
+}
 .marca {
   display: flex;
   align-items: center;
   gap: var(--wc-esp-2);
-  padding: var(--wc-esp-4) var(--wc-esp-4) var(--wc-esp-3);
+  padding: var(--wc-esp-4) var(--wc-esp-3) var(--wc-esp-3);
   min-height: 40px;
-}
-.marca.contraida {
-  justify-content: center;
-  padding-inline: 0;
 }
 .logo {
   display: grid;
@@ -657,7 +710,9 @@ onBeforeUnmount(() => {
 .marca-texto {
   display: flex;
   flex-direction: column;
-  min-width: 0;
+  flex: none;
+  /* Ancho fijo (el del menú desplegado): el lema no cambia de líneas mientras el menú se pliega. */
+  width: calc(var(--wc-nav-ancho) - var(--wc-nav-plegado) - var(--wc-esp-2) - var(--wc-esp-3));
 }
 .marca-texto strong {
   font-size: var(--wc-texto-md);
@@ -678,18 +733,6 @@ onBeforeUnmount(() => {
   height: 100vh;
 }
 /*
- * Menú plegado: los títulos de grupo no caben en el carril de 56 px y se verían cortados; un
- * filete fino separa los grupos en su lugar.
- */
-:deep(.n-menu.n-menu--collapsed .n-menu-item-group-title) {
-  display: none;
-}
-:deep(.n-menu.n-menu--collapsed .n-menu-item-group + .n-menu-item-group) {
-  margin-top: var(--wc-esp-2);
-  padding-top: var(--wc-esp-2);
-  border-top: 1px solid rgba(128, 128, 128, 0.22);
-}
-/*
  * Menú compacto (ronda del 11 dic, P2, §2.1): entradas de 34 px con 2 px entre ellas, títulos de
  * grupo de 24 px y 8 px + filete entre grupos. Así las 14 entradas y las 2 del pie caben sin
  * desplazarse en una ventana de 768 px de alto; por debajo de 760 px, 32 px.
@@ -700,7 +743,7 @@ onBeforeUnmount(() => {
 :deep(.n-menu .n-menu-item) {
   margin-top: var(--wc-nav-hueco);
 }
-:deep(.n-menu:not(.n-menu--collapsed) .n-menu-item-group-title) {
+:deep(.n-menu .n-menu-item-group .n-menu-item-group-title) {
   /* Alto automático: en hindi y tailandés crece con el interlineado y no recorta los signos (F22). */
   display: flex;
   align-items: center;
@@ -710,15 +753,54 @@ onBeforeUnmount(() => {
   font-size: var(--wc-texto-xs);
   font-weight: 600;
   letter-spacing: 0.04em;
+  white-space: nowrap;
+  /* Recorta solo a lo ancho: a lo alto los signos del hindi y el tailandés siguen enteros. */
+  overflow-x: clip;
+}
+:deep(.grupo-texto) {
   opacity: 0.7;
 }
-:deep(.n-menu:not(.n-menu--collapsed) .n-menu-item-group + .n-menu-item-group) {
+:deep(.n-menu .n-menu-item-group + .n-menu-item-group) {
   margin-top: var(--wc-esp-2);
   border-top: 1px solid var(--wc-borde-suave, rgba(128, 128, 128, 0.22));
 }
 /* La entrada activa se ubica por una barra del acento, no solo por el color del texto. */
 :deep(.n-menu .n-menu-item-content--selected::before) {
   box-shadow: inset 3px 0 0 var(--acento);
+}
+/*
+ * Texto de cada entrada: ancho fijo, el que queda en el menú desplegado tras la sangría, el icono
+ * (con sus 8 px) y los 18 px del borde derecho. Si el nombre no cabe lleva puntos suspensivos.
+ */
+:deep(.n-menu .n-menu-item-content .n-menu-item-content-header) {
+  width: calc(var(--wc-nav-ancho) - (var(--wc-nav-plegado) + var(--wc-nav-icono)) / 2 - 26px);
+}
+/* Los textos aparecen al final del despliegue… */
+.texto-plegable,
+:deep(.grupo-texto),
+:deep(.n-menu .n-menu-item-content .n-menu-item-content-header) {
+  transition:
+    color var(--transicion) ease,
+    opacity calc(var(--wc-nav-dur) * 0.5) var(--wc-nav-curva) calc(var(--wc-nav-dur) * 0.5);
+}
+/* …y se desvanecen antes de que el menú termine de plegarse. Plegado, el texto no recibe el ratón. */
+.plegado .texto-plegable,
+.plegado :deep(.grupo-texto),
+.plegado :deep(.n-menu .n-menu-item-content .n-menu-item-content-header) {
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    color var(--transicion) ease,
+    opacity calc(var(--wc-nav-dur) * 0.4) var(--wc-nav-curva);
+}
+/* Zona del globo con el nombre: cubre la entrada entera, y solo responde con el menú plegado. */
+:deep(.zona-globo) {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.plegado :deep(.zona-globo) {
+  pointer-events: auto;
 }
 @media (max-height: 760px) {
   :deep(.n-menu) {
@@ -728,24 +810,6 @@ onBeforeUnmount(() => {
 /* El logotipo es oscuro: sobre el fondo del tema oscuro se aclara para que se distinga. */
 :global(:root[data-tema='oscuro'] .logo) {
   filter: brightness(1.7) saturate(1.15);
-}
-/* La raya para plegar el menú solo se ve al pasar el ratón por la barra lateral o al enfocarla. */
-:deep(.n-layout-toggle-bar) {
-  opacity: 0;
-  transition: opacity var(--transicion) ease;
-}
-:deep(.n-layout-sider:hover .n-layout-toggle-bar),
-:deep(.n-layout-toggle-bar:hover),
-:deep(.n-layout-toggle-bar:focus-visible),
-:deep(.n-layout-sider:focus-within .n-layout-toggle-bar) {
-  opacity: 1;
-}
-/* El globo del menú plegado cubre la entrada entera. */
-:deep(.icono-plegado) {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
 }
 /*
  * Título a la izquierda, buscador centrado y controles a la derecha. Las dos columnas de los lados

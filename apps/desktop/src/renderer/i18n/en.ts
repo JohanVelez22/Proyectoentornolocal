@@ -9629,6 +9629,8 @@ export const en: Textos = {
   barra: {
     contraerBuscador: 'Collapse the search to a magnifier',
     expandirBuscador: 'Show the full search',
+    plegarMenu: 'Collapse menu',
+    desplegarMenu: 'Expand menu',
     memoriaAyuda: 'Choose how much: light, moderate or deep',
     discoEtiqueta: 'Free up disk space',
     discoAyuda:
