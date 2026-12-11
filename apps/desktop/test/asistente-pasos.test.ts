@@ -116,10 +116,11 @@ describe('estadosWsl', () => {
   });
 
   it('tras reiniciar, con el motor y sin distro: toca instalar la distribución', () => {
-    const e = estadosWsl(wsl({ etapa: 'sin-distro', motor: 'si' }), quieto);
+    const e = estadosWsl(wsl({ etapa: 'sin-distribucion', motor: 'si' }), quieto);
     expect([e.activar, e.reiniciar, e.distro]).toEqual(['hecho', 'hecho', 'pendiente']);
     expect(
-      estadosWsl(wsl({ etapa: 'sin-distro', motor: 'si' }), { ...quieto, instalando: true }).distro,
+      estadosWsl(wsl({ etapa: 'sin-distribucion', motor: 'si' }), { ...quieto, instalando: true })
+        .distro,
     ).toBe('en-curso');
   });
 

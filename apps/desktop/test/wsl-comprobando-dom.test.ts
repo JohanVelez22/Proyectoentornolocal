@@ -55,20 +55,38 @@ describe('WSL guiado: lectura del estado', () => {
     expect(el.querySelector('[data-testid="wsl-etapa"]')?.textContent).toContain('Comprobando');
     expect(el.textContent).not.toMatch(/todavía no está instalado/i);
     expect(el.querySelector('[data-testid="wsl-comprobando"]')).not.toBeNull();
-    // Solo el paso 1 mientras tanto.
-    expect(el.querySelectorAll('.wsl-titulo')).toHaveLength(1);
+    // Mientras tanto ningún paso se da por hecho.
+    const estados = [...el.querySelectorAll('[data-paso]')].map((x) =>
+      x.getAttribute('data-estado'),
+    );
+    expect(estados).toEqual(Array(5).fill('pendiente'));
     resolver(ESTADO);
+    // WSL ya está activado: el paso 1 sale hecho y plegado; al abrirlo se ve lo comprobado.
+    await vi.waitFor(() =>
+      expect(el.querySelector('[data-paso="activar"]')?.getAttribute('data-estado')).toBe('hecho'),
+    );
+    (el.querySelector('[data-paso-abrir="activar"]') as HTMLElement).click();
     await vi.waitFor(() =>
       expect(el.querySelector('[data-testid="wsl-requisitos"]')).not.toBeNull(),
     );
     expect(el.querySelector('[data-testid="wsl-comprobando"]')).toBeNull();
   });
 
-  it('los pasos se numeran sin saltos: 1, 2, 3 cuando no hay que reiniciar', async () => {
+  it('los cinco pasos salen en orden y, sin reinicio pendiente, toca instalar la distribución', async () => {
     const el = await montar(Promise.resolve(ESTADO));
-    await vi.waitFor(() => expect(el.querySelectorAll('.wsl-titulo').length).toBe(3));
-    const titulos = [...el.querySelectorAll('.wsl-titulo')].map((x) => x.textContent?.trim() ?? '');
-    expect(titulos.map((t) => t.slice(0, 2))).toEqual(['1.', '2.', '3.']);
+    // La guía (P3) siempre enseña los cinco pasos, en orden; los que no hacen falta salen hechos.
+    await vi.waitFor(() =>
+      expect(el.querySelector('[data-paso="distro"]')?.getAttribute('aria-current')).toBe('step'),
+    );
+    const pasos = [...el.querySelectorAll('[data-paso]')];
+    expect(pasos.map((x) => x.getAttribute('data-paso'))).toEqual([
+      'activar',
+      'reiniciar',
+      'distro',
+      'usuario',
+      'comprobar',
+    ]);
+    expect(pasos.slice(0, 2).map((x) => x.getAttribute('data-estado'))).toEqual(['hecho', 'hecho']);
   });
 
   it('si la lectura falla no se dice que no está instalado', async () => {
