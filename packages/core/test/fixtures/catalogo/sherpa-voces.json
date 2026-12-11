@@ -268,6 +268,49 @@
       "size": 67234285,
       "digest": "sha256:6252744660fb9d2e4c93589b88d8d738df5003b0c651e52ed1202539aed77649",
       "url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-pl_PL-mc_speech-medium.tar.bz2"
+    },
+    {
+      "id": "zh_CN-chaowen-medium",
+      "name": "vits-piper-zh_CN-chaowen-medium.tar.bz2",
+      "size": 60443846,
+      "digest": "sha256:1b69bdcf10bb6331c7f8a7591940febeb175c6bb86caa3802d96531f8e4ad211",
+      "url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/vits-piper-zh_CN-chaowen-medium.tar.bz2"
     }
-  ]
+  ],
+  "descartadas": {
+    "nota": "Consulta del 10-dic-2026 (P4a). Activos de la misma release que NO se ofrecen y por qué: la licencia es la de la ficha (MODEL_CARD) de rhasspy/piper-voices; digest null = GitHub no publica huella de ese archivo.",
+    "zh_CN-xiao_ya-medium": {
+      "licencia": "Non-commercial use (BZNSYP)",
+      "digest": "sha256:9396a3dffbb95b037acaa18094500f58d0db9a7c4f2689554e2539717cf0db65"
+    },
+    "zh_CN-huayan-medium": { "licencia": "Unknown", "digest": null },
+    "tr_TR-dfki-medium": {
+      "licencia": "CC-BY-NC-SA-4.0",
+      "digest": "sha256:b63babaefcdd63202c7079aba25b72a2013825ad5895e2aeff03d1ae5a5b3bbf"
+    },
+    "tr_TR-fahrettin-medium": {
+      "licencia": "sin ficha (retirada de rhasspy/piper-voices)",
+      "digest": "sha256:2ee3c18b5dc0a5faf913f995b027163befa6e7a6ad2f5c6b8a2e99fe1aad8b6d"
+    },
+    "tr_TR-fettah-medium": {
+      "licencia": "sin ficha (retirada de rhasspy/piper-voices)",
+      "digest": "sha256:314a9910616fb17be882c77f0bcf76796a1914d4d606f3c984f9094cb9abf1e5"
+    },
+    "hi_IN-pratham-medium": {
+      "licencia": "CC-BY-NC-SA-4.0",
+      "digest": "sha256:2084d321e1d2752f2b64ed3012ba27751df01a80da46f52920098cdcb7e35648"
+    },
+    "hi_IN-priyamvada-medium": {
+      "licencia": "CC-BY-NC-SA-4.0",
+      "digest": "sha256:399d91cc97eb288725633261f26b715f9a971e3bf7ec4fa1d7910cd0080d37eb"
+    },
+    "hi_IN-rohan-medium": {
+      "licencia": "IndicTTS (licencia propia en PDF)",
+      "digest": "sha256:f0bb7781724951e9c90c49f68abfe821cffcbc198a9ae0031366d045a6ad5488"
+    },
+    "id_ID-news_tts-medium": {
+      "licencia": "See URL (sin licencia clara)",
+      "digest": "sha256:634b0169fe41c368e9fafe128f30647f9e0301e852ce503cd78146db524f1f12"
+    }
+  }
 }
