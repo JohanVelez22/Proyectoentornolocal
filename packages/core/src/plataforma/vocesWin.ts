@@ -137,7 +137,7 @@ const generoDe = (g: unknown): 'f' | 'm' | null =>
 export function interpretarVocesWindows(salida: string): VozWindows[] {
   let datos: unknown;
   try {
-    datos = JSON.parse(salida.trim().replace(/^﻿/, ''));
+    datos = JSON.parse(salida.trim().replace(/^\uFEFF/, ''));
   } catch {
     return [];
   }
