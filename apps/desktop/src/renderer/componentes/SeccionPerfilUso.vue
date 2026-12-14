@@ -6,7 +6,7 @@ import { textos } from '../i18n';
 import { usePreferencias } from '../stores/preferencias';
 import { TARJETAS } from '../utilidades/herramientasSecciones';
 import CasillasPerfilUso from './CasillasPerfilUso.vue';
-import SeccionPlegable from './SeccionPlegable.vue';
+import DetallesAmpliables from './DetallesAmpliables.vue';
 import SelectorPerfilUso from './SelectorPerfilUso.vue';
 import TituloSeccion from './TituloSeccion.vue';
 
@@ -31,14 +31,14 @@ const resumen = computed(() =>
       <p class="ayuda-tarjeta">{{ t.descripcion }}</p>
       <div class="cuerpo-perfil">
         <SelectorPerfilUso />
-        <SeccionPlegable
+        <DetallesAmpliables
           :titulo="t.personalizar"
           :resumen="resumen"
           :abierto="preferencias.perfilUso === 'personalizado'"
           testid="perfil-uso-casillas"
         >
           <CasillasPerfilUso />
-        </SeccionPlegable>
+        </DetallesAmpliables>
       </div>
     </NCard>
   </section>
