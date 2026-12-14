@@ -179,9 +179,9 @@ function resolver(v: FilaVoz): void {
   } else emit('descargar', v);
 }
 
-onMounted(() => {
-  if (!voces.estado.cargado) void voces.cargar();
-});
+// Siempre al abrir: una voz recién instalada o un proveedor recién configurado se ven sin recargar
+// (el núcleo recuerda las voces de Windows y las de cada proveedor, así que es barato).
+onMounted(() => void voces.cargar());
 onBeforeUnmount(detener);
 </script>
 

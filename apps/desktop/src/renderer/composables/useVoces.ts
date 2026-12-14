@@ -44,27 +44,28 @@ async function cargarWindows(): Promise<void> {
 }
 
 async function cargarNube(forzar = false): Promise<void> {
+  let proveedores: EstadoProveedorVoz[] = [];
   try {
-    estado.proveedores = (await api().vocesNube.estado()).proveedores;
+    proveedores = (await api().vocesNube.estado()).proveedores;
   } catch {
-    estado.proveedores = [];
+    proveedores = [];
   }
+  const vocesNube: Partial<Record<IdNube, VozNube[]>> = {};
+  const errorNube: Partial<Record<IdNube, string>> = {};
   await Promise.all(
-    estado.proveedores.map(async (p) => {
-      if (!p.listo) {
-        delete estado.vocesNube[p.id];
-        delete estado.errorNube[p.id];
-        return;
-      }
+    proveedores.map(async (p) => {
+      if (!p.listo) return;
       try {
-        estado.vocesNube[p.id] = await api().vocesNube.voces(p.id, forzar);
-        delete estado.errorNube[p.id];
+        vocesNube[p.id] = await api().vocesNube.voces(p.id, forzar);
       } catch (e) {
-        delete estado.vocesNube[p.id];
-        estado.errorNube[p.id] = mensaje(e);
+        errorNube[p.id] = mensaje(e);
       }
     }),
   );
+  // Todo a la vez: la lista no enseña un instante las voces de antes de configurar.
+  estado.vocesNube = vocesNube;
+  estado.errorNube = errorNube;
+  estado.proveedores = proveedores;
 }
 
 /** Carga todo (o lo vuelve a cargar). `forzar` pide otra vez las voces a los proveedores. */

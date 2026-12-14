@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { EstadoProveedorVoz } from '@pel/core';
 import { NButton, NCheckbox, NInput, NPopconfirm, useMessage } from 'naive-ui';
-import { computed, onMounted, reactive } from 'vue';
+import { computed, onMounted, reactive, watch } from 'vue';
 import { api } from '../../api';
 import { useAccion } from '../../composables/useAccion';
 import { useVoces } from '../../composables/useVoces';
@@ -106,9 +106,17 @@ async function quitar(p: EstadoProveedorVoz): Promise<void> {
   await recargar();
 }
 
-onMounted(async () => {
-  if (!voces.estado.cargado) await voces.cargar();
+// El estado lo carga la lista de voces (misma pantalla) o, si no la hay, esta sección.
+onMounted(() => {
   copiar();
+  if (!voces.estado.cargado && !voces.estado.cargando) void voces.cargar();
+});
+// Al llegar el estado se rellena la región guardada, sin pisar lo que se esté escribiendo.
+watch(proveedores, () => {
+  const tocado = (['azure', 'elevenlabs'] as const).some(
+    (id) => formulario[id].clave !== '' || formulario[id].acepto,
+  );
+  if (!tocado) copiar();
 });
 </script>
 
