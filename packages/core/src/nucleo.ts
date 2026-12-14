@@ -32,6 +32,7 @@ import {
   type TablaVersiones,
 } from './catalogo/tablaVersiones';
 import { huellaDe } from './catalogo/huellas';
+import { resumirHerramientas, type HerramientaInstalada } from './catalogo/herramientasInstaladas';
 import { aislarPlataforma } from './plataforma/aislada';
 import { exportarPerfil } from './perfiles/exportar';
 import {
@@ -3350,6 +3351,20 @@ export class Nucleo {
       instancias,
       predeterminada,
       ramaDe: (v) => ramaFija(servicio, v),
+    });
+  }
+
+  /**
+   * Lenguajes y herramientas que no se encienden (Node.js, Python, Go, Composer…), con sus
+   * versiones instaladas y la que usan los proyectos nuevos. No consulta el catálogo en línea.
+   */
+  herramientasInstaladas(): Promise<HerramientaInstalada[]> {
+    return resumirHerramientas({
+      instaladas: async (servicio) => {
+        const carpetas = await this.instalador.instalados(servicio);
+        return Promise.all(carpetas.map((c) => this.instalador.versionInstalada(servicio, c)));
+      },
+      preferida: (servicio, instaladas) => this.versionPreferida(servicio, instaladas),
     });
   }
 

@@ -2805,6 +2805,8 @@ const TABLA: Record<RutaIpc, Manejador> = {
   // ---- Pestaña "Versiones" e instancias (Task 19) ----
   'catalogo.versiones': (n, _s, servicio, filtro) =>
     n.versionesServicio(servicioVersiones(servicio), filtroVersiones(filtro)),
+  // Servicios (P11b): lenguajes y herramientas instalados; solo lectura y sin argumentos.
+  'catalogo.herramientas': (n) => n.herramientasInstaladas(),
   'catalogo.silenciar': (n, _s, servicio, silenciar) =>
     n.silenciarVersiones(servicioVersiones(servicio), booleano(silenciar, 'silenciar')),
   'instancias.lista': (n, _s, servicio) =>

@@ -68,6 +68,7 @@ export * from './catalogo/limpieza';
 export * from './catalogo/vivo';
 export * from './catalogo/novedades';
 export * from './catalogo/tablaVersiones';
+export * from './catalogo/herramientasInstaladas';
 export {
   fuenteFirmaDe,
   huellaFuerte,

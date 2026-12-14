@@ -412,6 +412,7 @@ import type {
   PlanActualizar,
   RespaldoDatos,
   ResultadoNuevaRama,
+  HerramientaInstalada,
   ServicioVersiones,
   TablaVersiones,
   TipoRespaldoDatos,
@@ -963,6 +964,7 @@ export type {
   PlanActualizar,
   RespaldoDatos,
   ResultadoNuevaRama,
+  HerramientaInstalada,
   ServicioVersiones,
   TablaVersiones,
   TipoRespaldoDatos,
@@ -1535,6 +1537,8 @@ export interface ApiEntorno {
     versiones(servicio: ServicioVersiones, filtro?: FiltroVersiones): Promise<TablaVersiones>;
     /** Silencia (o no) los avisos de versiones nuevas de un servicio; devuelve los silenciados. */
     silenciar(servicio: ServicioVersiones, silenciar: boolean): Promise<string[]>;
+    /** Lenguajes y herramientas que no se encienden, con lo instalado y la versión activa (sin red). */
+    herramientas(): Promise<HerramientaInstalada[]>;
   };
   instancias: {
     lista(servicio?: IdServicioDatos): Promise<EstadoInstancia[]>;
@@ -4289,6 +4293,7 @@ export const RUTAS_IPC = [
   'limpiezaVersiones.recuperar',
   'catalogo.versiones',
   'catalogo.silenciar',
+  'catalogo.herramientas',
   'instancias.lista',
   'instancias.crear',
   'instancias.iniciar',

@@ -361,6 +361,7 @@ function nucleoFalso() {
         'abrirEditor',
         // Task 19
         'versionesServicio',
+        'herramientasInstaladas',
         'silenciarVersiones',
         'desinstalarVersion',
         'listaInstancias',
@@ -1186,6 +1187,7 @@ describe('registrarIpc', () => {
         'limpiezaVersiones.recuperar',
         'catalogo.versiones',
         'catalogo.silenciar',
+        'catalogo.herramientas',
         'instancias.lista',
         'instancias.crear',
         'instancias.iniciar',
@@ -4322,6 +4324,7 @@ describe('IPC de versiones e instancias (Task 19)', () => {
     for (const r of [
       'catalogo.versiones',
       'catalogo.silenciar',
+      'catalogo.herramientas',
       'instalador.desinstalar',
       'instancias.lista',
       'instancias.crear',
@@ -4341,6 +4344,16 @@ describe('IPC de versiones e instancias (Task 19)', () => {
     ]) {
       expect(RUTAS_IPC).toContain(r);
     }
+  });
+
+  it('catalogo.herramientas no recibe argumentos del renderer y devuelve el resumen del núcleo', async () => {
+    const { llamar, n } = montar();
+    const resumen = [{ servicio: 'node', versiones: ['22.3.0'], activa: '22.3.0' }];
+    n['herramientasInstaladas']!.mockResolvedValue(resumen);
+    const r = await llamar('catalogo.herramientas', 'node', { rama: '22' });
+    expect(r.ok).toBe(true);
+    expect(r.valor).toEqual(resumen);
+    expect(n['herramientasInstaladas']).toHaveBeenCalledWith();
   });
 
   it('catalogo.versiones valida servicio y filtro (solo rama/todas/refrescar)', async () => {
