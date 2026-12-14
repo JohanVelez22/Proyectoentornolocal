@@ -196,7 +196,7 @@ const item = (k: SeccionNav): MenuOption => ({
 });
 /** Barra lateral agrupada (se rearma al cambiar de idioma). */
 const opciones = computed<MenuOption[]>(() =>
-  gruposVisibles(preferencias.seccionesAvanzadas).map((g) => ({
+  gruposVisibles(preferencias.modulosVisibles).map((g) => ({
     type: 'group' as const,
     key: `grupo-${g.grupo}`,
     label: () => h('span', { class: 'grupo-texto' }, textos.navGrupos[g.grupo]),

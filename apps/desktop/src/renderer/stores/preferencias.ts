@@ -2,6 +2,15 @@ import { defineStore } from 'pinia';
 import { computed, ref } from 'vue';
 import {
   IDS_TEMAS,
+  conVisibilidad,
+  esPerfilBase,
+  esPerfilUso,
+  herramientaVisible as herramientaVisibleEnPerfil,
+  moduloVisible as moduloVisibleEnPerfil,
+  modulosVisibles as modulosVisiblesEnPerfil,
+  perfilModificado as perfilUsoModificado,
+  personalizar,
+  restablecerPerfil,
   temaEfectivo,
   temaEsOscuro,
   temasOcultosValidos,
@@ -10,6 +19,9 @@ import {
   type IdTema,
   type IdTemaClaro,
   type IdTemaOscuro,
+  type EstadoPerfilUso,
+  type PerfilBase,
+  type PerfilUso,
   type PreferenciasUi,
 } from '@pel/core';
 import { api } from '../api';
@@ -49,6 +61,15 @@ export const usePreferencias = defineStore('preferencias', () => {
   const efectoCristal = ref(true);
   /** Listas de versiones: mostrar también las que ya no tienen soporte (G5a). */
   const versionesAntiguas = ref(false);
+  /**
+   * Perfil de uso (P5): qué módulos del menú y qué tarjetas de Herramientas se ven. Hasta leer las
+   * preferencias vale Experto (todo a la vista): nunca se esconde algo por no haber cargado aún.
+   */
+  const perfilUso = ref<PerfilUso>('experto');
+  /** Perfil fijo del que partió Personalizado. */
+  const perfilUsoBase = ref<PerfilBase>('intermedio');
+  const modulosOcultos = ref<string[]>([]);
+  const herramientasOcultas = ref<string[]>([]);
   const cargado = ref(false);
 
   function aplicar(p: PreferenciasUi): void {
@@ -65,6 +86,10 @@ export const usePreferencias = defineStore('preferencias', () => {
     animacionesForzadas.value = p.animacionesForzadas === true;
     efectoCristal.value = p.efectoCristal !== false;
     versionesAntiguas.value = p.versionesAntiguas === true;
+    perfilUso.value = esPerfilUso(p.perfilUso) ? p.perfilUso : 'experto';
+    perfilUsoBase.value = esPerfilBase(p.perfilUsoBase) ? p.perfilUsoBase : 'intermedio';
+    modulosOcultos.value = [...(p.modulosOcultos ?? [])];
+    herramientasOcultas.value = [...(p.herramientasOcultas ?? [])];
     if (p.idioma) cambiarIdioma(p.idioma);
   }
 
@@ -92,6 +117,10 @@ export const usePreferencias = defineStore('preferencias', () => {
       animacionesForzadas: animacionesForzadas.value,
       efectoCristal: efectoCristal.value,
       versionesAntiguas: versionesAntiguas.value,
+      perfilUso: perfilUso.value,
+      perfilUsoBase: perfilUsoBase.value,
+      modulosOcultos: [...modulosOcultos.value] as PreferenciasUi['modulosOcultos'],
+      herramientasOcultas: [...herramientasOcultas.value],
     };
     aplicar({ ...previo, ...cambios });
     try {
@@ -139,7 +168,65 @@ export const usePreferencias = defineStore('preferencias', () => {
     });
   }
 
+  /** El perfil de uso entero, en la forma que piden las funciones del núcleo. */
+  const estadoPerfil = computed<EstadoPerfilUso>(() => ({
+    perfil: perfilUso.value,
+    base: perfilUsoBase.value,
+    modulosOcultos: modulosOcultos.value,
+    herramientasOcultas: herramientasOcultas.value,
+  }));
+  /** Módulos del menú lateral que se ven con el perfil actual. */
+  const modulosVisibles = computed(() =>
+    modulosVisiblesEnPerfil(perfilUso.value, estadoPerfil.value),
+  );
+  const moduloVisible = (id: string): boolean =>
+    moduloVisibleEnPerfil(id, perfilUso.value, estadoPerfil.value);
+  /** ¿Se ve esta tarjeta de Herramientas con el perfil actual? */
+  const herramientaVisible = (id: string): boolean =>
+    herramientaVisibleEnPerfil(id, perfilUso.value, estadoPerfil.value);
+  /** Personalizado que ya no coincide con su perfil de partida («Restablecer» tiene qué hacer). */
+  const perfilModificado = computed(() => perfilUsoModificado(estadoPerfil.value));
+
+  function guardarPerfil(e: EstadoPerfilUso): Promise<void> {
+    return guardar({
+      perfilUso: e.perfil,
+      perfilUsoBase: e.base,
+      modulosOcultos: [...e.modulosOcultos] as CambiosPreferenciasUi['modulosOcultos'],
+      herramientasOcultas: [...e.herramientasOcultas],
+    });
+  }
+  /** Elegir un perfil. Personalizado parte de lo que se veía: al elegirlo nada cambia de sitio. */
+  function cambiarPerfilUso(p: PerfilUso): Promise<void> {
+    if (p === perfilUso.value) return Promise.resolve();
+    return p === 'personalizado'
+      ? guardarPerfil(personalizar(estadoPerfil.value))
+      : guardar({ perfilUso: p });
+  }
+  /** Mostrar u ocultar un módulo o una tarjeta: el perfil pasa a Personalizado. */
+  function cambiarVisibilidad(
+    tipo: 'modulo' | 'herramienta',
+    id: string,
+    visible: boolean,
+  ): Promise<void> {
+    const nuevo = conVisibilidad(estadoPerfil.value, tipo, id, visible);
+    return nuevo === estadoPerfil.value ? Promise.resolve() : guardarPerfil(nuevo);
+  }
+  /** «Restablecer»: vuelve al perfil fijo del que partió Personalizado. */
+  const restablecerPerfilUso = (): Promise<void> =>
+    guardarPerfil(restablecerPerfil(estadoPerfil.value));
+
   return {
+    perfilUso,
+    perfilUsoBase,
+    modulosOcultos,
+    herramientasOcultas,
+    modulosVisibles,
+    moduloVisible,
+    herramientaVisible,
+    perfilModificado,
+    cambiarPerfilUso,
+    cambiarVisibilidad,
+    restablecerPerfilUso,
     tema,
     temasOcultos,
     protegidos,

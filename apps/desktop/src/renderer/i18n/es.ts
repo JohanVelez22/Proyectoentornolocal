@@ -10,6 +10,7 @@ import { q11Es } from './q11/es';
 import { qa022Es } from './qa022/es';
 import { r11Es } from './r11/es';
 import { p10Es } from './p10/es';
+import { p5Es } from './p5/es';
 import { p2Es } from './p2/es';
 import { p3Es } from './p3/es';
 import { q5bEs } from './q5b/es';
@@ -12510,6 +12511,7 @@ export const es = {
   qa022: qa022Es,
   r11: r11Es,
   p10: p10Es,
+  p5: p5Es,
   p2: p2Es,
   p3: p3Es,
   telegramPantalla: telegramPantallaEs,

@@ -12,6 +12,7 @@ import { q11De } from '../q11/de';
 import { qa022De } from '../qa022/de';
 import { r11De } from '../r11/de';
 import { p10De } from '../p10/de';
+import { p5De } from '../p5/de';
 import { p2De } from '../p2/de';
 import { p3De } from '../p3/de';
 import { q5bDe } from '../q5b/de';
@@ -7177,6 +7178,7 @@ export const deExtra: TextosParciales = {
   qa022: qa022De,
   r11: r11De,
   p10: p10De,
+  p5: p5De,
   p2: p2De,
   p3: p3De,
   telegramPantalla: telegramPantallaDe,

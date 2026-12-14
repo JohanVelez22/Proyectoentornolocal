@@ -66,7 +66,7 @@ export const PANTALLAS: readonly PantallaRuta[] = [
     name: 'telegram',
     seccion: 'telegram',
   },
-  // Oculta en la barra lateral salvo con «Mostrar secciones avanzadas»; la ruta y la paleta siguen.
+  // En la barra lateral solo con el perfil Experto (o marcada en Personalizado); la ruta y la paleta siguen.
   { path: '/contenedores', name: 'contenedores', seccion: 'contenedores' },
   { path: '/herramientas', name: 'herramientas', seccion: 'herramientas' },
   { path: '/depuracion', name: 'depuracion', seccion: 'depuracion' },

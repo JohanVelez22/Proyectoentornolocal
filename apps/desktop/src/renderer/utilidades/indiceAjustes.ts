@@ -7,6 +7,7 @@
 /** Las tarjetas de Ajustes, en el orden en que aparecen. Cada una es `<section id="ajustes-<id>">`. */
 export const SECCIONES_AJUSTES = [
   'apariencia',
+  'perfilUso',
   'avisos',
   'telegram',
   'general',

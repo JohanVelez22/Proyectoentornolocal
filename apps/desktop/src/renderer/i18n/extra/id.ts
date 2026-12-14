@@ -12,6 +12,7 @@ import { q11Id } from '../q11/id';
 import { qa022Id } from '../qa022/id';
 import { r11Id } from '../r11/id';
 import { p10Id } from '../p10/id';
+import { p5Id } from '../p5/id';
 import { p2Id } from '../p2/id';
 import { p3Id } from '../p3/id';
 import { q5bId } from '../q5b/id';
@@ -6916,6 +6917,7 @@ export const idExtra: TextosParciales = {
   qa022: qa022Id,
   r11: r11Id,
   p10: p10Id,
+  p5: p5Id,
   p2: p2Id,
   p3: p3Id,
   telegramPantalla: telegramPantallaId,
