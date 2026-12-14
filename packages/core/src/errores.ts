@@ -315,6 +315,9 @@ export const PARAMETROS_ERROR = {
   'herramientas.juego_ocupado': [],
   'herramientas.juego_no_lanza': [],
   'herramientas.juego_archivo': [],
+  // retos guiados del área de juego (P7)
+  'herramientas.juego_solucion_bloqueada': ['intentos'],
+  'herramientas.juego_sin_confirmar': [],
   // editor del PATH (G2h)
   'herramientas.path_invalido': ['entrada', 'razon'],
   'herramientas.path_largo': ['longitud', 'maximo'],

@@ -217,6 +217,11 @@ export class Rutas {
     return path.join(this.base, 'etc', 'chat.json');
   }
 
+  /** Retos guiados del Área de juego (P7): puntos, rachas e insignias: etc/juego-progreso.json. */
+  juegoProgreso(): string {
+    return path.join(this.base, 'etc', 'juego-progreso.json');
+  }
+
   /** Agenda (P10): eventos, recordatorios y notas, sin secretos: etc/agenda.json. */
   agenda(): string {
     return path.join(this.base, 'etc', 'agenda.json');

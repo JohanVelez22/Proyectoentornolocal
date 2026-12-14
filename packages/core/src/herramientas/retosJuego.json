@@ -1,0 +1,2043 @@
+{
+  "version": 1,
+  "datos": {
+    "tienda": "CREATE TABLE clientes (id INTEGER PRIMARY KEY, nombre TEXT NOT NULL, ciudad TEXT NOT NULL);\nCREATE TABLE productos (id INTEGER PRIMARY KEY, nombre TEXT NOT NULL, precio INTEGER NOT NULL, categoria TEXT NOT NULL);\nCREATE TABLE pedidos (id INTEGER PRIMARY KEY, cliente_id INTEGER NOT NULL REFERENCES clientes(id), producto_id INTEGER NOT NULL REFERENCES productos(id), cantidad INTEGER NOT NULL);\nINSERT INTO clientes VALUES (1, 'Ana', 'Lima'), (2, 'Luis', 'Quito'), (3, 'Eva', 'Lima'), (4, 'Juan', 'Cali');\nINSERT INTO productos VALUES (1, 'Teclado', 30, 'equipo'), (2, 'Raton', 15, 'equipo'), (3, 'Libro', 20, 'papel'), (4, 'Cuaderno', 5, 'papel'), (5, 'Monitor', 120, 'equipo');\nINSERT INTO pedidos VALUES (1, 1, 1, 1), (2, 1, 4, 3), (3, 2, 5, 1), (4, 3, 3, 2), (5, 1, 2, 2);\n",
+    "almacen": "CREATE TABLE clientes (id INTEGER PRIMARY KEY, nombre TEXT NOT NULL, ciudad TEXT NOT NULL);\nCREATE TABLE productos (id INTEGER PRIMARY KEY, nombre TEXT NOT NULL, precio INTEGER NOT NULL, categoria TEXT NOT NULL);\nCREATE TABLE pedidos (id INTEGER PRIMARY KEY, cliente_id INTEGER NOT NULL REFERENCES clientes(id), producto_id INTEGER NOT NULL REFERENCES productos(id), cantidad INTEGER NOT NULL);\nINSERT INTO clientes VALUES (1, 'Zoe', 'Cali'), (2, 'Beto', 'Lima'), (3, 'Carla', 'Cali'), (4, 'Dario', 'Lima'), (5, 'Abel', 'Quito');\nINSERT INTO productos VALUES (1, 'Silla', 45, 'mueble'), (2, 'Mesa', 90, 'mueble'), (3, 'Lapiz', 2, 'papel'), (4, 'Lampara', 25, 'luz'), (5, 'Agenda', 21, 'papel'), (6, 'Foco', 4, 'luz');\nINSERT INTO pedidos VALUES (1, 2, 2, 1), (2, 2, 3, 10), (3, 3, 1, 2), (4, 5, 4, 1), (5, 3, 6, 5), (6, 2, 5, 1);\n"
+  },
+  "retos": [
+    {
+      "id": "js-01",
+      "lenguaje": "javascript",
+      "nivel": 1,
+      "titulo": {
+        "es": "Saludo",
+        "en": "Greeting"
+      },
+      "enunciado": {
+        "es": "La entrada es un nombre. Escriba `Hola, NOMBRE!` (con el nombre recibido).",
+        "en": "The input is a name. Print `Hola, NAME!` (with the name you received)."
+      },
+      "inicial": "const entrada = require('fs').readFileSync(0, 'utf8').trim();\n\n// Escriba el saludo con console.log\n",
+      "pruebas": [
+        {
+          "entrada": "Ana\n",
+          "esperado": "Hola, Ana!\n"
+        },
+        {
+          "entrada": "Luis\n",
+          "esperado": "Hola, Luis!\n"
+        },
+        {
+          "entrada": "WolfCore\n",
+          "esperado": "Hola, WolfCore!\n",
+          "oculta": true
+        }
+      ],
+      "pistas": [
+        {
+          "es": "La variable `entrada` ya tiene el nombre, sin el salto de línea.",
+          "en": "The `entrada` variable already holds the name, without the line break."
+        },
+        {
+          "es": "Una plantilla de texto une texto y variables: `Hola, ${entrada}!`.",
+          "en": "A template literal joins text and variables: `Hola, ${entrada}!`."
+        },
+        {
+          "es": "console.log(`Hola, ${entrada}!`);",
+          "en": "console.log(`Hola, ${entrada}!`);"
+        }
+      ],
+      "solucion": "const entrada = require('fs').readFileSync(0, 'utf8').trim();\nconsole.log(`Hola, ${entrada}!`);\n"
+    },
+    {
+      "id": "js-02",
+      "lenguaje": "javascript",
+      "nivel": 1,
+      "titulo": {
+        "es": "Suma de dos números",
+        "en": "Sum of two numbers"
+      },
+      "enunciado": {
+        "es": "La entrada trae dos números enteros separados por un espacio. Escriba su suma.",
+        "en": "The input has two integers separated by a space. Print their sum."
+      },
+      "inicial": "const entrada = require('fs').readFileSync(0, 'utf8').trim();\n\n// Separe los dos números y súmelos\n",
+      "pruebas": [
+        {
+          "entrada": "2 3\n",
+          "esperado": "5\n"
+        },
+        {
+          "entrada": "10 -4\n",
+          "esperado": "6\n"
+        },
+        {
+          "entrada": "120 380\n",
+          "esperado": "500\n",
+          "oculta": true
+        },
+        {
+          "entrada": "0 0\n",
+          "esperado": "0\n",
+          "oculta": true
+        }
+      ],
+      "pistas": [
+        {
+          "es": "`entrada.split(\" \")` da una lista con los dos textos.",
+          "en": "`entrada.split(\" \")` gives a list with both pieces of text."
+        },
+        {
+          "es": "Son textos: conviértalos con `Number(...)` antes de sumar, o «2» + «3» dará «23».",
+          "en": "They are text: convert them with `Number(...)` before adding, or \"2\" + \"3\" gives \"23\"."
+        },
+        {
+          "es": "const [a, b] = entrada.split(\" \").map(Number); console.log(a + b);",
+          "en": "const [a, b] = entrada.split(\" \").map(Number); console.log(a + b);"
+        }
+      ],
+      "solucion": "const entrada = require('fs').readFileSync(0, 'utf8').trim();\nconst [a, b] = entrada.split(' ').map(Number);\nconsole.log(a + b);\n"
+    },
+    {
+      "id": "js-03",
+      "lenguaje": "javascript",
+      "nivel": 1,
+      "titulo": {
+        "es": "Par o impar",
+        "en": "Even or odd"
+      },
+      "enunciado": {
+        "es": "La entrada es un número entero. Escriba `par` si es par o `impar` si no lo es.",
+        "en": "The input is an integer. Print `par` if it is even or `impar` if it is odd."
+      },
+      "inicial": "const entrada = require('fs').readFileSync(0, 'utf8').trim();\nconst n = Number(entrada);\n\n// Decida si n es par\n",
+      "pruebas": [
+        {
+          "entrada": "4\n",
+          "esperado": "par\n"
+        },
+        {
+          "entrada": "7\n",
+          "esperado": "impar\n"
+        },
+        {
+          "entrada": "0\n",
+          "esperado": "par\n",
+          "oculta": true
+        },
+        {
+          "entrada": "-3\n",
+          "esperado": "impar\n",
+          "oculta": true
+        }
+      ],
+      "pistas": [
+        {
+          "es": "Un número es par si al dividirlo entre 2 no sobra nada.",
+          "en": "A number is even when dividing it by 2 leaves no remainder."
+        },
+        {
+          "es": "El operador `%` da el resto: `n % 2 === 0` es verdadero en los pares.",
+          "en": "The `%` operator gives the remainder: `n % 2 === 0` is true for even numbers."
+        },
+        {
+          "es": "console.log(n % 2 === 0 ? 'par' : 'impar');",
+          "en": "console.log(n % 2 === 0 ? 'par' : 'impar');"
+        }
+      ],
+      "solucion": "const entrada = require('fs').readFileSync(0, 'utf8').trim();\nconst n = Number(entrada);\nconsole.log(n % 2 === 0 ? 'par' : 'impar');\n"
+    },
+    {
+      "id": "js-04",
+      "lenguaje": "javascript",
+      "nivel": 2,
+      "titulo": {
+        "es": "Contar vocales",
+        "en": "Count the vowels"
+      },
+      "enunciado": {
+        "es": "La entrada es una línea de texto sin tildes. Escriba cuántas vocales (a, e, i, o, u) tiene, sin distinguir mayúsculas de minúsculas.",
+        "en": "The input is a line of text without accents. Print how many vowels (a, e, i, o, u) it has, ignoring upper and lower case."
+      },
+      "inicial": "const entrada = require('fs').readFileSync(0, 'utf8').trim();\n\n// Cuente las vocales de `entrada`\n",
+      "pruebas": [
+        {
+          "entrada": "Hola mundo\n",
+          "esperado": "4\n"
+        },
+        {
+          "entrada": "WolfCore\n",
+          "esperado": "3\n"
+        },
+        {
+          "entrada": "xyz\n",
+          "esperado": "0\n",
+          "oculta": true
+        },
+        {
+          "entrada": "AEIOU aeiou\n",
+          "esperado": "10\n",
+          "oculta": true
+        }
+      ],
+      "pistas": [
+        {
+          "es": "Pase el texto a minúsculas y recórralo letra por letra.",
+          "en": "Convert the text to lower case and go through it letter by letter."
+        },
+        {
+          "es": "`'aeiou'.includes(letra)` dice si una letra es vocal; también sirve `entrada.match(/[aeiou]/gi)`.",
+          "en": "`'aeiou'.includes(letter)` tells whether a letter is a vowel; `entrada.match(/[aeiou]/gi)` works too."
+        },
+        {
+          "es": "console.log((entrada.match(/[aeiou]/gi) ?? []).length);",
+          "en": "console.log((entrada.match(/[aeiou]/gi) ?? []).length);"
+        }
+      ],
+      "solucion": "const entrada = require('fs').readFileSync(0, 'utf8').trim();\nconsole.log((entrada.match(/[aeiou]/gi) ?? []).length);\n"
+    },
+    {
+      "id": "js-05",
+      "lenguaje": "javascript",
+      "nivel": 2,
+      "titulo": {
+        "es": "FizzBuzz",
+        "en": "FizzBuzz"
+      },
+      "enunciado": {
+        "es": "La entrada es un número N. Escriba los números del 1 al N, uno por línea, pero con `Fizz` en lugar de los múltiplos de 3, `Buzz` en lugar de los de 5 y `FizzBuzz` en lugar de los de ambos.",
+        "en": "The input is a number N. Print the numbers from 1 to N, one per line, but with `Fizz` instead of multiples of 3, `Buzz` instead of multiples of 5 and `FizzBuzz` instead of multiples of both."
+      },
+      "inicial": "const entrada = require('fs').readFileSync(0, 'utf8').trim();\nconst n = Number(entrada);\n\nfor (let i = 1; i <= n; i++) {\n  // ¿Qué se escribe para i?\n}\n",
+      "pruebas": [
+        {
+          "entrada": "5\n",
+          "esperado": "1\n2\nFizz\n4\nBuzz\n"
+        },
+        {
+          "entrada": "3\n",
+          "esperado": "1\n2\nFizz\n"
+        },
+        {
+          "entrada": "15\n",
+          "esperado": "1\n2\nFizz\n4\nBuzz\nFizz\n7\n8\nFizz\nBuzz\n11\nFizz\n13\n14\nFizzBuzz\n",
+          "oculta": true
+        }
+      ],
+      "pistas": [
+        {
+          "es": "Compruebe primero el caso de «múltiplo de 3 y de 5»: si no, nunca se llega a él.",
+          "en": "Check the \"multiple of both 3 and 5\" case first: otherwise it is never reached."
+        },
+        {
+          "es": "Múltiplo de 3 y de 5 es lo mismo que múltiplo de 15: `i % 15 === 0`.",
+          "en": "A multiple of both 3 and 5 is a multiple of 15: `i % 15 === 0`."
+        },
+        {
+          "es": "if (i % 15 === 0) console.log('FizzBuzz'); else if (i % 3 === 0) console.log('Fizz'); else if (i % 5 === 0) console.log('Buzz'); else console.log(i);",
+          "en": "if (i % 15 === 0) console.log('FizzBuzz'); else if (i % 3 === 0) console.log('Fizz'); else if (i % 5 === 0) console.log('Buzz'); else console.log(i);"
+        }
+      ],
+      "solucion": "const entrada = require('fs').readFileSync(0, 'utf8').trim();\nconst n = Number(entrada);\n\nfor (let i = 1; i <= n; i++) {\n  if (i % 15 === 0) console.log('FizzBuzz');\n  else if (i % 3 === 0) console.log('Fizz');\n  else if (i % 5 === 0) console.log('Buzz');\n  else console.log(i);\n}\n"
+    },
+    {
+      "id": "js-06",
+      "lenguaje": "javascript",
+      "nivel": 2,
+      "titulo": {
+        "es": "Palabras al revés",
+        "en": "Words in reverse"
+      },
+      "enunciado": {
+        "es": "La entrada es una frase. Escriba las mismas palabras en orden inverso, separadas por un espacio.",
+        "en": "The input is a sentence. Print the same words in reverse order, separated by one space."
+      },
+      "inicial": "const entrada = require('fs').readFileSync(0, 'utf8').trim();\n\n// Invierta el orden de las palabras\n",
+      "pruebas": [
+        {
+          "entrada": "uno dos tres\n",
+          "esperado": "tres dos uno\n"
+        },
+        {
+          "entrada": "hola\n",
+          "esperado": "hola\n"
+        },
+        {
+          "entrada": "a b c d e\n",
+          "esperado": "e d c b a\n",
+          "oculta": true
+        },
+        {
+          "entrada": "el lobo corre   rapido\n",
+          "esperado": "rapido corre lobo el\n",
+          "oculta": true
+        }
+      ],
+      "pistas": [
+        {
+          "es": "Convierta la frase en una lista de palabras, dele la vuelta y vuelva a unirla.",
+          "en": "Turn the sentence into a list of words, reverse it and join it again."
+        },
+        {
+          "es": "`split(/\\s+/)` separa por uno o varios espacios; `reverse()` invierte la lista; `join(\" \")` la une.",
+          "en": "`split(/\\s+/)` splits on one or more spaces; `reverse()` reverses the list; `join(\" \")` joins it."
+        },
+        {
+          "es": "console.log(entrada.split(/\\s+/).reverse().join(' '));",
+          "en": "console.log(entrada.split(/\\s+/).reverse().join(' '));"
+        }
+      ],
+      "solucion": "const entrada = require('fs').readFileSync(0, 'utf8').trim();\nconsole.log(entrada.split(/\\s+/).reverse().join(' '));\n"
+    },
+    {
+      "id": "js-07",
+      "lenguaje": "javascript",
+      "nivel": 3,
+      "titulo": {
+        "es": "La palabra más repetida",
+        "en": "The most frequent word"
+      },
+      "enunciado": {
+        "es": "La entrada es una línea con palabras en minúsculas separadas por espacios. Escriba la palabra que más se repite y cuántas veces, separadas por un espacio. Si hay empate, gana la primera en orden alfabético.",
+        "en": "The input is a line of lower-case words separated by spaces. Print the most frequent word and how many times it appears, separated by a space. On a tie, the first one in alphabetical order wins."
+      },
+      "inicial": "const entrada = require('fs').readFileSync(0, 'utf8').trim();\nconst palabras = entrada.split(/\\s+/);\n\n// Cuente cada palabra y elija la ganadora\n",
+      "pruebas": [
+        {
+          "entrada": "sol luna sol mar sol luna\n",
+          "esperado": "sol 3\n"
+        },
+        {
+          "entrada": "b a b a\n",
+          "esperado": "a 2\n"
+        },
+        {
+          "entrada": "uno\n",
+          "esperado": "uno 1\n",
+          "oculta": true
+        },
+        {
+          "entrada": "z y x z y x w\n",
+          "esperado": "x 2\n",
+          "oculta": true
+        }
+      ],
+      "pistas": [
+        {
+          "es": "Use un objeto o un `Map` para llevar la cuenta de cada palabra.",
+          "en": "Use an object or a `Map` to keep a count for each word."
+        },
+        {
+          "es": "Después ordene las parejas [palabra, veces]: primero por veces (de más a menos) y, si empatan, por la palabra.",
+          "en": "Then sort the [word, count] pairs: first by count (highest first) and, on a tie, by the word."
+        },
+        {
+          "es": "const c = new Map(); for (const p of palabras) c.set(p, (c.get(p) ?? 0) + 1); const [g] = [...c].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1)); console.log(g[0], g[1]);",
+          "en": "const c = new Map(); for (const p of palabras) c.set(p, (c.get(p) ?? 0) + 1); const [g] = [...c].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1)); console.log(g[0], g[1]);"
+        }
+      ],
+      "solucion": "const entrada = require('fs').readFileSync(0, 'utf8').trim();\nconst palabras = entrada.split(/\\s+/);\n\nconst cuenta = new Map();\nfor (const p of palabras) cuenta.set(p, (cuenta.get(p) ?? 0) + 1);\nconst [ganadora] = [...cuenta].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1));\nconsole.log(ganadora[0], ganadora[1]);\n"
+    },
+    {
+      "id": "js-08",
+      "lenguaje": "javascript",
+      "nivel": 3,
+      "titulo": {
+        "es": "Paréntesis equilibrados",
+        "en": "Balanced brackets"
+      },
+      "enunciado": {
+        "es": "La entrada es una línea con los caracteres `(`, `)`, `[`, `]`, `{` y `}`. Escriba `si` si cada apertura se cierra con su pareja y en el orden correcto, o `no` en caso contrario.",
+        "en": "The input is a line made of `(`, `)`, `[`, `]`, `{` and `}`. Print `si` if every opening bracket is closed by its pair in the right order, or `no` otherwise."
+      },
+      "inicial": "const entrada = require('fs').readFileSync(0, 'utf8').trim();\n\n// Recorra los caracteres con una pila\n",
+      "pruebas": [
+        {
+          "entrada": "([]{})\n",
+          "esperado": "si\n"
+        },
+        {
+          "entrada": "(]\n",
+          "esperado": "no\n"
+        },
+        {
+          "entrada": "((\n",
+          "esperado": "no\n",
+          "oculta": true
+        },
+        {
+          "entrada": "{[()()]}\n",
+          "esperado": "si\n",
+          "oculta": true
+        },
+        {
+          "entrada": ")(\n",
+          "esperado": "no\n",
+          "oculta": true
+        }
+      ],
+      "pistas": [
+        {
+          "es": "Una pila (una lista donde se añade y se quita por el final) recuerda qué se abrió y aún no se cerró.",
+          "en": "A stack (a list where you add and remove at the end) remembers what was opened and not yet closed."
+        },
+        {
+          "es": "Al ver una apertura, apílela. Al ver un cierre, lo último apilado debe ser su pareja. Al final la pila debe quedar vacía.",
+          "en": "On an opening bracket, push it. On a closing one, the last pushed item must be its pair. At the end the stack must be empty."
+        },
+        {
+          "es": "const pareja = { ')': '(', ']': '[', '}': '{' }; const pila = []; let ok = true; for (const c of entrada) { if ('([{'.includes(c)) pila.push(c); else if (pila.pop() !== pareja[c]) { ok = false; break; } } console.log(ok && pila.length === 0 ? 'si' : 'no');",
+          "en": "const pair = { ')': '(', ']': '[', '}': '{' }; const stack = []; let ok = true; for (const c of entrada) { if ('([{'.includes(c)) stack.push(c); else if (stack.pop() !== pair[c]) { ok = false; break; } } console.log(ok && stack.length === 0 ? 'si' : 'no');"
+        }
+      ],
+      "solucion": "const entrada = require('fs').readFileSync(0, 'utf8').trim();\nconst pareja = { ')': '(', ']': '[', '}': '{' };\nconst pila = [];\nlet ok = true;\nfor (const c of entrada) {\n  if ('([{'.includes(c)) pila.push(c);\n  else if (pila.pop() !== pareja[c]) {\n    ok = false;\n    break;\n  }\n}\nconsole.log(ok && pila.length === 0 ? 'si' : 'no');\n"
+    },
+    {
+      "id": "py-01",
+      "lenguaje": "python",
+      "nivel": 1,
+      "titulo": {
+        "es": "Saludo",
+        "en": "Greeting"
+      },
+      "enunciado": {
+        "es": "La entrada es un nombre. Escriba `Hola, NOMBRE!` (con el nombre recibido).",
+        "en": "The input is a name. Print `Hola, NAME!` (with the name you received)."
+      },
+      "inicial": "import sys\n\nentrada = sys.stdin.read().strip()\n\n# Escriba el saludo con print\n",
+      "pruebas": [
+        {
+          "entrada": "Ana\n",
+          "esperado": "Hola, Ana!\n"
+        },
+        {
+          "entrada": "Luis\n",
+          "esperado": "Hola, Luis!\n"
+        },
+        {
+          "entrada": "WolfCore\n",
+          "esperado": "Hola, WolfCore!\n",
+          "oculta": true
+        }
+      ],
+      "pistas": [
+        {
+          "es": "La variable `entrada` ya tiene el nombre, sin el salto de línea.",
+          "en": "The `entrada` variable already holds the name, without the line break."
+        },
+        {
+          "es": "Una cadena con `f` delante admite variables entre llaves: f\"Hola, {entrada}!\".",
+          "en": "A string prefixed with `f` accepts variables in braces: f\"Hola, {entrada}!\"."
+        },
+        {
+          "es": "print(f\"Hola, {entrada}!\")",
+          "en": "print(f\"Hola, {entrada}!\")"
+        }
+      ],
+      "solucion": "import sys\n\nentrada = sys.stdin.read().strip()\nprint(f\"Hola, {entrada}!\")\n"
+    },
+    {
+      "id": "py-02",
+      "lenguaje": "python",
+      "nivel": 1,
+      "titulo": {
+        "es": "Área de un rectángulo",
+        "en": "Area of a rectangle"
+      },
+      "enunciado": {
+        "es": "La entrada trae el ancho y el alto (enteros) separados por un espacio. Escriba el área.",
+        "en": "The input has the width and the height (integers) separated by a space. Print the area."
+      },
+      "inicial": "import sys\n\nentrada = sys.stdin.read().strip()\n\n# Separe ancho y alto, y multiplíquelos\n",
+      "pruebas": [
+        {
+          "entrada": "3 4\n",
+          "esperado": "12\n"
+        },
+        {
+          "entrada": "10 1\n",
+          "esperado": "10\n"
+        },
+        {
+          "entrada": "7 7\n",
+          "esperado": "49\n",
+          "oculta": true
+        },
+        {
+          "entrada": "0 5\n",
+          "esperado": "0\n",
+          "oculta": true
+        }
+      ],
+      "pistas": [
+        {
+          "es": "`entrada.split()` devuelve una lista con los dos textos.",
+          "en": "`entrada.split()` returns a list with both pieces of text."
+        },
+        {
+          "es": "Conviértalos con `int(...)`; `map(int, entrada.split())` lo hace con todos.",
+          "en": "Convert them with `int(...)`; `map(int, entrada.split())` does it for all of them."
+        },
+        {
+          "es": "ancho, alto = map(int, entrada.split())\nprint(ancho * alto)",
+          "en": "ancho, alto = map(int, entrada.split())\nprint(ancho * alto)"
+        }
+      ],
+      "solucion": "import sys\n\nentrada = sys.stdin.read().strip()\nancho, alto = map(int, entrada.split())\nprint(ancho * alto)\n"
+    },
+    {
+      "id": "py-03",
+      "lenguaje": "python",
+      "nivel": 1,
+      "titulo": {
+        "es": "El mayor de tres",
+        "en": "The largest of three"
+      },
+      "enunciado": {
+        "es": "La entrada trae tres números enteros separados por espacios. Escriba el mayor.",
+        "en": "The input has three integers separated by spaces. Print the largest one."
+      },
+      "inicial": "import sys\n\nentrada = sys.stdin.read().strip()\nnumeros = [int(x) for x in entrada.split()]\n\n# Escriba el mayor\n",
+      "pruebas": [
+        {
+          "entrada": "3 9 5\n",
+          "esperado": "9\n"
+        },
+        {
+          "entrada": "-1 -7 -3\n",
+          "esperado": "-1\n"
+        },
+        {
+          "entrada": "4 4 4\n",
+          "esperado": "4\n",
+          "oculta": true
+        },
+        {
+          "entrada": "100 20 30\n",
+          "esperado": "100\n",
+          "oculta": true
+        }
+      ],
+      "pistas": [
+        {
+          "es": "Puede comparar con `if`, pero Python ya trae una función para esto.",
+          "en": "You can compare with `if`, but Python already has a function for this."
+        },
+        {
+          "es": "`max(lista)` devuelve el mayor elemento de una lista.",
+          "en": "`max(list)` returns the largest element of a list."
+        },
+        {
+          "es": "print(max(numeros))",
+          "en": "print(max(numeros))"
+        }
+      ],
+      "solucion": "import sys\n\nentrada = sys.stdin.read().strip()\nnumeros = [int(x) for x in entrada.split()]\nprint(max(numeros))\n"
+    },
+    {
+      "id": "py-04",
+      "lenguaje": "python",
+      "nivel": 2,
+      "titulo": {
+        "es": "Suma de los pares",
+        "en": "Sum of the even numbers"
+      },
+      "enunciado": {
+        "es": "La entrada es una línea con números enteros separados por espacios. Escriba la suma de los que son pares (0 si no hay ninguno).",
+        "en": "The input is a line of integers separated by spaces. Print the sum of the even ones (0 if there are none)."
+      },
+      "inicial": "import sys\n\nentrada = sys.stdin.read().strip()\nnumeros = [int(x) for x in entrada.split()]\n\n# Sume solo los pares\n",
+      "pruebas": [
+        {
+          "entrada": "1 2 3 4\n",
+          "esperado": "6\n"
+        },
+        {
+          "entrada": "5 7\n",
+          "esperado": "0\n"
+        },
+        {
+          "entrada": "10 -2 3\n",
+          "esperado": "8\n",
+          "oculta": true
+        },
+        {
+          "entrada": "0\n",
+          "esperado": "0\n",
+          "oculta": true
+        }
+      ],
+      "pistas": [
+        {
+          "es": "Recorra la lista y acumule solo los números cuyo resto al dividir entre 2 es 0.",
+          "en": "Go through the list and add up only the numbers whose remainder when divided by 2 is 0."
+        },
+        {
+          "es": "`sum(...)` acepta una expresión generadora con condición: `sum(n for n in numeros if ...)`.",
+          "en": "`sum(...)` accepts a generator expression with a condition: `sum(n for n in numeros if ...)`."
+        },
+        {
+          "es": "print(sum(n for n in numeros if n % 2 == 0))",
+          "en": "print(sum(n for n in numeros if n % 2 == 0))"
+        }
+      ],
+      "solucion": "import sys\n\nentrada = sys.stdin.read().strip()\nnumeros = [int(x) for x in entrada.split()]\nprint(sum(n for n in numeros if n % 2 == 0))\n"
+    },
+    {
+      "id": "py-05",
+      "lenguaje": "python",
+      "nivel": 2,
+      "titulo": {
+        "es": "Palíndromo",
+        "en": "Palindrome"
+      },
+      "enunciado": {
+        "es": "La entrada es una frase sin tildes. Escriba `si` si se lee igual al derecho y al revés sin contar espacios ni mayúsculas, o `no` en caso contrario.",
+        "en": "The input is a sentence without accents. Print `si` if it reads the same forwards and backwards ignoring spaces and letter case, or `no` otherwise."
+      },
+      "inicial": "import sys\n\nentrada = sys.stdin.read().strip()\n\n# Limpie el texto y compárelo con su inverso\n",
+      "pruebas": [
+        {
+          "entrada": "Anita lava la tina\n",
+          "esperado": "si\n"
+        },
+        {
+          "entrada": "Hola mundo\n",
+          "esperado": "no\n"
+        },
+        {
+          "entrada": "oso\n",
+          "esperado": "si\n",
+          "oculta": true
+        },
+        {
+          "entrada": "A man a plan a canal Panama\n",
+          "esperado": "si\n",
+          "oculta": true
+        },
+        {
+          "entrada": "ab\n",
+          "esperado": "no\n",
+          "oculta": true
+        }
+      ],
+      "pistas": [
+        {
+          "es": "Primero quite los espacios y pase todo a minúsculas.",
+          "en": "First remove the spaces and convert everything to lower case."
+        },
+        {
+          "es": "`texto[::-1]` es el texto al revés.",
+          "en": "`text[::-1]` is the text reversed."
+        },
+        {
+          "es": "limpio = entrada.replace(\" \", \"\").lower()\nprint(\"si\" if limpio == limpio[::-1] else \"no\")",
+          "en": "limpio = entrada.replace(\" \", \"\").lower()\nprint(\"si\" if limpio == limpio[::-1] else \"no\")"
+        }
+      ],
+      "solucion": "import sys\n\nentrada = sys.stdin.read().strip()\nlimpio = entrada.replace(\" \", \"\").lower()\nprint(\"si\" if limpio == limpio[::-1] else \"no\")\n"
+    },
+    {
+      "id": "py-06",
+      "lenguaje": "python",
+      "nivel": 2,
+      "titulo": {
+        "es": "Tabla de multiplicar",
+        "en": "Multiplication table"
+      },
+      "enunciado": {
+        "es": "La entrada es un número N. Escriba su tabla del 1 al 5, una línea por producto, con la forma `N x 1 = N`.",
+        "en": "The input is a number N. Print its table from 1 to 5, one product per line, in the form `N x 1 = N`."
+      },
+      "inicial": "import sys\n\nentrada = sys.stdin.read().strip()\nn = int(entrada)\n\n# Escriba las cinco líneas\n",
+      "pruebas": [
+        {
+          "entrada": "3\n",
+          "esperado": "3 x 1 = 3\n3 x 2 = 6\n3 x 3 = 9\n3 x 4 = 12\n3 x 5 = 15\n"
+        },
+        {
+          "entrada": "1\n",
+          "esperado": "1 x 1 = 1\n1 x 2 = 2\n1 x 3 = 3\n1 x 4 = 4\n1 x 5 = 5\n"
+        },
+        {
+          "entrada": "12\n",
+          "esperado": "12 x 1 = 12\n12 x 2 = 24\n12 x 3 = 36\n12 x 4 = 48\n12 x 5 = 60\n",
+          "oculta": true
+        }
+      ],
+      "pistas": [
+        {
+          "es": "Un bucle `for` con `range` repite las cinco líneas.",
+          "en": "A `for` loop with `range` repeats the five lines."
+        },
+        {
+          "es": "`range(1, 6)` da 1, 2, 3, 4 y 5 (el final no se incluye).",
+          "en": "`range(1, 6)` gives 1, 2, 3, 4 and 5 (the end is not included)."
+        },
+        {
+          "es": "for i in range(1, 6):\n    print(f\"{n} x {i} = {n * i}\")",
+          "en": "for i in range(1, 6):\n    print(f\"{n} x {i} = {n * i}\")"
+        }
+      ],
+      "solucion": "import sys\n\nentrada = sys.stdin.read().strip()\nn = int(entrada)\nfor i in range(1, 6):\n    print(f\"{n} x {i} = {n * i}\")\n"
+    },
+    {
+      "id": "py-07",
+      "lenguaje": "python",
+      "nivel": 3,
+      "titulo": {
+        "es": "Números primos",
+        "en": "Prime numbers"
+      },
+      "enunciado": {
+        "es": "La entrada es un número N. Escriba en una sola línea, separados por espacios, todos los números primos menores o iguales que N. Si no hay ninguno, escriba una línea vacía.",
+        "en": "The input is a number N. Print on a single line, separated by spaces, every prime number less than or equal to N. If there are none, print an empty line."
+      },
+      "inicial": "import sys\n\nentrada = sys.stdin.read().strip()\nn = int(entrada)\n\n# Reúna los primos hasta n\n",
+      "pruebas": [
+        {
+          "entrada": "10\n",
+          "esperado": "2 3 5 7\n"
+        },
+        {
+          "entrada": "2\n",
+          "esperado": "2\n"
+        },
+        {
+          "entrada": "1\n",
+          "esperado": "\n",
+          "oculta": true
+        },
+        {
+          "entrada": "30\n",
+          "esperado": "2 3 5 7 11 13 17 19 23 29\n",
+          "oculta": true
+        }
+      ],
+      "pistas": [
+        {
+          "es": "Un número es primo si es mayor que 1 y solo se divide entre 1 y entre sí mismo.",
+          "en": "A number is prime if it is greater than 1 and only divisible by 1 and itself."
+        },
+        {
+          "es": "Para saber si `k` es primo basta probar divisores desde 2 hasta la raíz cuadrada de `k`.",
+          "en": "To check whether `k` is prime it is enough to try divisors from 2 up to the square root of `k`."
+        },
+        {
+          "es": "primos = [k for k in range(2, n + 1) if all(k % d for d in range(2, int(k ** 0.5) + 1))]\nprint(\" \".join(map(str, primos)))",
+          "en": "primos = [k for k in range(2, n + 1) if all(k % d for d in range(2, int(k ** 0.5) + 1))]\nprint(\" \".join(map(str, primos)))"
+        }
+      ],
+      "solucion": "import sys\n\nentrada = sys.stdin.read().strip()\nn = int(entrada)\nprimos = [k for k in range(2, n + 1) if all(k % d for d in range(2, int(k ** 0.5) + 1))]\nprint(\" \".join(map(str, primos)))\n"
+    },
+    {
+      "id": "py-08",
+      "lenguaje": "python",
+      "nivel": 3,
+      "titulo": {
+        "es": "Anagramas",
+        "en": "Anagrams"
+      },
+      "enunciado": {
+        "es": "La entrada trae dos palabras, una por línea. Escriba `si` si son anagramas (las mismas letras en otro orden, sin distinguir mayúsculas) o `no` en caso contrario.",
+        "en": "The input has two words, one per line. Print `si` if they are anagrams (the same letters in another order, ignoring case) or `no` otherwise."
+      },
+      "inicial": "import sys\n\nentrada = sys.stdin.read().strip()\nprimera, segunda = entrada.split()\n\n# Compare las letras de las dos palabras\n",
+      "pruebas": [
+        {
+          "entrada": "roma\namor\n",
+          "esperado": "si\n"
+        },
+        {
+          "entrada": "casa\ncosa\n",
+          "esperado": "no\n"
+        },
+        {
+          "entrada": "Listen\nSilent\n",
+          "esperado": "si\n",
+          "oculta": true
+        },
+        {
+          "entrada": "aab\nabb\n",
+          "esperado": "no\n",
+          "oculta": true
+        }
+      ],
+      "pistas": [
+        {
+          "es": "Dos palabras son anagramas si, ordenando sus letras, queda lo mismo.",
+          "en": "Two words are anagrams if sorting their letters gives the same result."
+        },
+        {
+          "es": "`sorted(palabra.lower())` devuelve la lista de letras ordenada.",
+          "en": "`sorted(word.lower())` returns the sorted list of letters."
+        },
+        {
+          "es": "print(\"si\" if sorted(primera.lower()) == sorted(segunda.lower()) else \"no\")",
+          "en": "print(\"si\" if sorted(primera.lower()) == sorted(segunda.lower()) else \"no\")"
+        }
+      ],
+      "solucion": "import sys\n\nentrada = sys.stdin.read().strip()\nprimera, segunda = entrada.split()\nprint(\"si\" if sorted(primera.lower()) == sorted(segunda.lower()) else \"no\")\n"
+    },
+    {
+      "id": "php-01",
+      "lenguaje": "php",
+      "nivel": 1,
+      "titulo": {
+        "es": "Saludo",
+        "en": "Greeting"
+      },
+      "enunciado": {
+        "es": "La entrada es un nombre. Escriba `Hola, NOMBRE!` (con el nombre recibido).",
+        "en": "The input is a name. Print `Hola, NAME!` (with the name you received)."
+      },
+      "inicial": "<?php\n\n$entrada = trim(stream_get_contents(STDIN));\n\n// Escriba el saludo con echo\n",
+      "pruebas": [
+        {
+          "entrada": "Ana\n",
+          "esperado": "Hola, Ana!\n"
+        },
+        {
+          "entrada": "Luis\n",
+          "esperado": "Hola, Luis!\n"
+        },
+        {
+          "entrada": "WolfCore\n",
+          "esperado": "Hola, WolfCore!\n",
+          "oculta": true
+        }
+      ],
+      "pistas": [
+        {
+          "es": "La variable `$entrada` ya tiene el nombre, sin el salto de línea.",
+          "en": "The `$entrada` variable already holds the name, without the line break."
+        },
+        {
+          "es": "Entre comillas dobles, PHP sustituye las variables: \"Hola, $entrada!\".",
+          "en": "Inside double quotes PHP replaces variables: \"Hola, $entrada!\"."
+        },
+        {
+          "es": "echo \"Hola, $entrada!\\n\";",
+          "en": "echo \"Hola, $entrada!\\n\";"
+        }
+      ],
+      "solucion": "<?php\n\n$entrada = trim(stream_get_contents(STDIN));\necho \"Hola, $entrada!\\n\";\n"
+    },
+    {
+      "id": "php-02",
+      "lenguaje": "php",
+      "nivel": 1,
+      "titulo": {
+        "es": "El doble",
+        "en": "Double it"
+      },
+      "enunciado": {
+        "es": "La entrada es un número entero. Escriba su doble.",
+        "en": "The input is an integer. Print twice its value."
+      },
+      "inicial": "<?php\n\n$entrada = trim(stream_get_contents(STDIN));\n\n// Convierta la entrada en número y multiplíquela\n",
+      "pruebas": [
+        {
+          "entrada": "4\n",
+          "esperado": "8\n"
+        },
+        {
+          "entrada": "-3\n",
+          "esperado": "-6\n"
+        },
+        {
+          "entrada": "0\n",
+          "esperado": "0\n",
+          "oculta": true
+        },
+        {
+          "entrada": "250\n",
+          "esperado": "500\n",
+          "oculta": true
+        }
+      ],
+      "pistas": [
+        {
+          "es": "`$entrada` es un texto: conviértalo antes de operar.",
+          "en": "`$entrada` is text: convert it before doing maths."
+        },
+        {
+          "es": "`(int) $entrada` o `intval($entrada)` dan el número entero.",
+          "en": "`(int) $entrada` or `intval($entrada)` give the integer."
+        },
+        {
+          "es": "echo (int) $entrada * 2, \"\\n\";",
+          "en": "echo (int) $entrada * 2, \"\\n\";"
+        }
+      ],
+      "solucion": "<?php\n\n$entrada = trim(stream_get_contents(STDIN));\necho (int) $entrada * 2, \"\\n\";\n"
+    },
+    {
+      "id": "php-03",
+      "lenguaje": "php",
+      "nivel": 1,
+      "titulo": {
+        "es": "En mayúsculas",
+        "en": "Upper case"
+      },
+      "enunciado": {
+        "es": "La entrada es una línea de texto sin tildes. Escríbala en mayúsculas.",
+        "en": "The input is a line of text without accents. Print it in upper case."
+      },
+      "inicial": "<?php\n\n$entrada = trim(stream_get_contents(STDIN));\n\n// Escriba la entrada en mayúsculas\n",
+      "pruebas": [
+        {
+          "entrada": "hola mundo\n",
+          "esperado": "HOLA MUNDO\n"
+        },
+        {
+          "entrada": "WolfCore Dev\n",
+          "esperado": "WOLFCORE DEV\n"
+        },
+        {
+          "entrada": "abc 123 xyz\n",
+          "esperado": "ABC 123 XYZ\n",
+          "oculta": true
+        }
+      ],
+      "pistas": [
+        {
+          "es": "PHP trae funciones para cambiar mayúsculas y minúsculas de un texto.",
+          "en": "PHP has functions to change the letter case of a text."
+        },
+        {
+          "es": "`strtoupper($texto)` devuelve el texto en mayúsculas.",
+          "en": "`strtoupper($text)` returns the text in upper case."
+        },
+        {
+          "es": "echo strtoupper($entrada), \"\\n\";",
+          "en": "echo strtoupper($entrada), \"\\n\";"
+        }
+      ],
+      "solucion": "<?php\n\n$entrada = trim(stream_get_contents(STDIN));\necho strtoupper($entrada), \"\\n\";\n"
+    },
+    {
+      "id": "php-04",
+      "lenguaje": "php",
+      "nivel": 2,
+      "titulo": {
+        "es": "Contar palabras",
+        "en": "Count the words"
+      },
+      "enunciado": {
+        "es": "La entrada es una frase; entre palabra y palabra puede haber uno o varios espacios. Escriba cuántas palabras tiene.",
+        "en": "The input is a sentence; there may be one or several spaces between words. Print how many words it has."
+      },
+      "inicial": "<?php\n\n$entrada = trim(stream_get_contents(STDIN));\n\n// Cuente las palabras\n",
+      "pruebas": [
+        {
+          "entrada": "el lobo corre\n",
+          "esperado": "3\n"
+        },
+        {
+          "entrada": "hola\n",
+          "esperado": "1\n"
+        },
+        {
+          "entrada": "uno   dos    tres cuatro\n",
+          "esperado": "4\n",
+          "oculta": true
+        },
+        {
+          "entrada": "a b c d e f g\n",
+          "esperado": "7\n",
+          "oculta": true
+        }
+      ],
+      "pistas": [
+        {
+          "es": "Separe la frase en palabras y cuente cuántas salen.",
+          "en": "Split the sentence into words and count how many you get."
+        },
+        {
+          "es": "`preg_split('/\\s+/', $entrada)` separa por uno o varios espacios; `count()` cuenta los elementos.",
+          "en": "`preg_split('/\\s+/', $entrada)` splits on one or more spaces; `count()` counts the items."
+        },
+        {
+          "es": "echo count(preg_split('/\\s+/', $entrada)), \"\\n\";",
+          "en": "echo count(preg_split('/\\s+/', $entrada)), \"\\n\";"
+        }
+      ],
+      "solucion": "<?php\n\n$entrada = trim(stream_get_contents(STDIN));\necho count(preg_split('/\\s+/', $entrada)), \"\\n\";\n"
+    },
+    {
+      "id": "php-05",
+      "lenguaje": "php",
+      "nivel": 2,
+      "titulo": {
+        "es": "Factorial",
+        "en": "Factorial"
+      },
+      "enunciado": {
+        "es": "La entrada es un número N entre 0 y 15. Escriba su factorial (N! = 1 × 2 × … × N; el factorial de 0 es 1).",
+        "en": "The input is a number N between 0 and 15. Print its factorial (N! = 1 × 2 × … × N; the factorial of 0 is 1)."
+      },
+      "inicial": "<?php\n\n$entrada = trim(stream_get_contents(STDIN));\n$n = (int) $entrada;\n\n// Calcule el factorial de $n\n",
+      "pruebas": [
+        {
+          "entrada": "5\n",
+          "esperado": "120\n"
+        },
+        {
+          "entrada": "0\n",
+          "esperado": "1\n"
+        },
+        {
+          "entrada": "1\n",
+          "esperado": "1\n",
+          "oculta": true
+        },
+        {
+          "entrada": "10\n",
+          "esperado": "3628800\n",
+          "oculta": true
+        }
+      ],
+      "pistas": [
+        {
+          "es": "Empiece con un resultado de 1 y multiplíquelo por cada número del 2 al N.",
+          "en": "Start with a result of 1 and multiply it by every number from 2 to N."
+        },
+        {
+          "es": "Un bucle `for ($i = 2; $i <= $n; $i++)` recorre esos números.",
+          "en": "A `for ($i = 2; $i <= $n; $i++)` loop goes through those numbers."
+        },
+        {
+          "es": "$f = 1; for ($i = 2; $i <= $n; $i++) { $f *= $i; } echo $f, \"\\n\";",
+          "en": "$f = 1; for ($i = 2; $i <= $n; $i++) { $f *= $i; } echo $f, \"\\n\";"
+        }
+      ],
+      "solucion": "<?php\n\n$entrada = trim(stream_get_contents(STDIN));\n$n = (int) $entrada;\n$f = 1;\nfor ($i = 2; $i <= $n; $i++) {\n    $f *= $i;\n}\necho $f, \"\\n\";\n"
+    },
+    {
+      "id": "php-06",
+      "lenguaje": "php",
+      "nivel": 2,
+      "titulo": {
+        "es": "Promedio con dos decimales",
+        "en": "Average with two decimals"
+      },
+      "enunciado": {
+        "es": "La entrada es una línea con números enteros separados por espacios. Escriba su promedio con exactamente dos decimales y punto decimal (por ejemplo `2.50`).",
+        "en": "The input is a line of integers separated by spaces. Print their average with exactly two decimals and a decimal point (for example `2.50`)."
+      },
+      "inicial": "<?php\n\n$entrada = trim(stream_get_contents(STDIN));\n$numeros = array_map('intval', explode(' ', $entrada));\n\n// Calcule el promedio y dele formato\n",
+      "pruebas": [
+        {
+          "entrada": "2 3\n",
+          "esperado": "2.50\n"
+        },
+        {
+          "entrada": "10 20 30\n",
+          "esperado": "20.00\n"
+        },
+        {
+          "entrada": "1 2 2\n",
+          "esperado": "1.67\n",
+          "oculta": true
+        },
+        {
+          "entrada": "7\n",
+          "esperado": "7.00\n",
+          "oculta": true
+        }
+      ],
+      "pistas": [
+        {
+          "es": "El promedio es la suma de los números dividida entre cuántos son.",
+          "en": "The average is the sum of the numbers divided by how many there are."
+        },
+        {
+          "es": "`array_sum()` suma, `count()` cuenta y `number_format($valor, 2, '.', '')` deja dos decimales.",
+          "en": "`array_sum()` adds, `count()` counts and `number_format($value, 2, '.', '')` keeps two decimals."
+        },
+        {
+          "es": "echo number_format(array_sum($numeros) / count($numeros), 2, '.', ''), \"\\n\";",
+          "en": "echo number_format(array_sum($numeros) / count($numeros), 2, '.', ''), \"\\n\";"
+        }
+      ],
+      "solucion": "<?php\n\n$entrada = trim(stream_get_contents(STDIN));\n$numeros = array_map('intval', explode(' ', $entrada));\necho number_format(array_sum($numeros) / count($numeros), 2, '.', ''), \"\\n\";\n"
+    },
+    {
+      "id": "php-07",
+      "lenguaje": "php",
+      "nivel": 3,
+      "titulo": {
+        "es": "De mayor a menor",
+        "en": "Largest first"
+      },
+      "enunciado": {
+        "es": "La entrada es una línea con números enteros separados por espacios. Escríbalos ordenados de mayor a menor, separados por un espacio.",
+        "en": "The input is a line of integers separated by spaces. Print them sorted from largest to smallest, separated by one space."
+      },
+      "inicial": "<?php\n\n$entrada = trim(stream_get_contents(STDIN));\n$numeros = array_map('intval', explode(' ', $entrada));\n\n// Ordene y escriba\n",
+      "pruebas": [
+        {
+          "entrada": "3 1 2\n",
+          "esperado": "3 2 1\n"
+        },
+        {
+          "entrada": "5\n",
+          "esperado": "5\n"
+        },
+        {
+          "entrada": "10 -1 7 7 0\n",
+          "esperado": "10 7 7 0 -1\n",
+          "oculta": true
+        },
+        {
+          "entrada": "9 80 700\n",
+          "esperado": "700 80 9\n",
+          "oculta": true
+        }
+      ],
+      "pistas": [
+        {
+          "es": "PHP ordena listas con una sola función; fíjese en que hay una para el orden descendente.",
+          "en": "PHP sorts lists with a single function; note there is one for descending order."
+        },
+        {
+          "es": "`rsort($lista)` ordena de mayor a menor (cambia la propia lista); `implode(' ', $lista)` la une en un texto.",
+          "en": "`rsort($list)` sorts from largest to smallest (it changes the list itself); `implode(' ', $list)` joins it into text."
+        },
+        {
+          "es": "rsort($numeros); echo implode(' ', $numeros), \"\\n\";",
+          "en": "rsort($numeros); echo implode(' ', $numeros), \"\\n\";"
+        }
+      ],
+      "solucion": "<?php\n\n$entrada = trim(stream_get_contents(STDIN));\n$numeros = array_map('intval', explode(' ', $entrada));\nrsort($numeros);\necho implode(' ', $numeros), \"\\n\";\n"
+    },
+    {
+      "id": "php-08",
+      "lenguaje": "php",
+      "nivel": 3,
+      "titulo": {
+        "es": "Fibonacci",
+        "en": "Fibonacci"
+      },
+      "enunciado": {
+        "es": "La entrada es un número N (1 o más). Escriba en una línea los primeros N términos de la sucesión de Fibonacci, separados por espacios. La sucesión empieza por 0 y 1, y cada término es la suma de los dos anteriores.",
+        "en": "The input is a number N (1 or more). Print on one line the first N terms of the Fibonacci sequence, separated by spaces. The sequence starts with 0 and 1, and each term is the sum of the previous two."
+      },
+      "inicial": "<?php\n\n$entrada = trim(stream_get_contents(STDIN));\n$n = (int) $entrada;\n\n// Reúna los términos en una lista y escríbalos\n",
+      "pruebas": [
+        {
+          "entrada": "5\n",
+          "esperado": "0 1 1 2 3\n"
+        },
+        {
+          "entrada": "1\n",
+          "esperado": "0\n"
+        },
+        {
+          "entrada": "2\n",
+          "esperado": "0 1\n",
+          "oculta": true
+        },
+        {
+          "entrada": "10\n",
+          "esperado": "0 1 1 2 3 5 8 13 21 34\n",
+          "oculta": true
+        }
+      ],
+      "pistas": [
+        {
+          "es": "Guarde los dos últimos términos en dos variables y vaya avanzando.",
+          "en": "Keep the last two terms in two variables and move forward."
+        },
+        {
+          "es": "En cada vuelta: añada `$a` a la lista y luego haga `[$a, $b] = [$b, $a + $b];`.",
+          "en": "On each pass: add `$a` to the list and then do `[$a, $b] = [$b, $a + $b];`."
+        },
+        {
+          "es": "$a = 0; $b = 1; $t = []; for ($i = 0; $i < $n; $i++) { $t[] = $a; [$a, $b] = [$b, $a + $b]; } echo implode(' ', $t), \"\\n\";",
+          "en": "$a = 0; $b = 1; $t = []; for ($i = 0; $i < $n; $i++) { $t[] = $a; [$a, $b] = [$b, $a + $b]; } echo implode(' ', $t), \"\\n\";"
+        }
+      ],
+      "solucion": "<?php\n\n$entrada = trim(stream_get_contents(STDIN));\n$n = (int) $entrada;\n$a = 0;\n$b = 1;\n$terminos = [];\nfor ($i = 0; $i < $n; $i++) {\n    $terminos[] = $a;\n    [$a, $b] = [$b, $a + $b];\n}\necho implode(' ', $terminos), \"\\n\";\n"
+    },
+    {
+      "id": "sql-01",
+      "lenguaje": "sql",
+      "nivel": 1,
+      "titulo": {
+        "es": "Todos los clientes",
+        "en": "Every customer"
+      },
+      "enunciado": {
+        "es": "Escriba una consulta que devuelva el `nombre` de todos los clientes, en orden alfabético. Tablas: `clientes(id, nombre, ciudad)`, `productos(id, nombre, precio, categoria)` y `pedidos(id, cliente_id, producto_id, cantidad)`.",
+        "en": "Write a query that returns the `nombre` of every customer, in alphabetical order. Tables: `clientes(id, nombre, ciudad)`, `productos(id, nombre, precio, categoria)` and `pedidos(id, cliente_id, producto_id, cantidad)`."
+      },
+      "inicial": "-- Escriba aquí su consulta\nSELECT\n",
+      "pruebas": [
+        {
+          "datos": "tienda",
+          "esperado": "nombre\nAna\nEva\nJuan\nLuis\n"
+        },
+        {
+          "datos": "almacen",
+          "esperado": "nombre\nAbel\nBeto\nCarla\nDario\nZoe\n",
+          "oculta": true
+        }
+      ],
+      "pistas": [
+        {
+          "es": "`SELECT columna FROM tabla` devuelve una columna de todas las filas.",
+          "en": "`SELECT column FROM table` returns one column from every row."
+        },
+        {
+          "es": "`ORDER BY columna` ordena el resultado (de la A a la Z si no se dice otra cosa).",
+          "en": "`ORDER BY column` sorts the result (A to Z unless told otherwise)."
+        },
+        {
+          "es": "SELECT nombre FROM clientes ORDER BY nombre;",
+          "en": "SELECT nombre FROM clientes ORDER BY nombre;"
+        }
+      ],
+      "solucion": "SELECT nombre FROM clientes ORDER BY nombre;\n"
+    },
+    {
+      "id": "sql-02",
+      "lenguaje": "sql",
+      "nivel": 1,
+      "titulo": {
+        "es": "Productos de más de 20",
+        "en": "Products above 20"
+      },
+      "enunciado": {
+        "es": "Devuelva `nombre` y `precio` de los productos cuyo precio es mayor que 20, del más barato al más caro. Tablas: `clientes(id, nombre, ciudad)`, `productos(id, nombre, precio, categoria)` y `pedidos(id, cliente_id, producto_id, cantidad)`.",
+        "en": "Return `nombre` and `precio` of the products whose price is greater than 20, cheapest first. Tables: `clientes(id, nombre, ciudad)`, `productos(id, nombre, precio, categoria)` and `pedidos(id, cliente_id, producto_id, cantidad)`."
+      },
+      "inicial": "-- Escriba aquí su consulta\nSELECT\n",
+      "pruebas": [
+        {
+          "datos": "tienda",
+          "esperado": "nombre | precio\nTeclado | 30\nMonitor | 120\n"
+        },
+        {
+          "datos": "almacen",
+          "esperado": "nombre | precio\nAgenda | 21\nLampara | 25\nSilla | 45\nMesa | 90\n",
+          "oculta": true
+        }
+      ],
+      "pistas": [
+        {
+          "es": "`WHERE` deja solo las filas que cumplen una condición.",
+          "en": "`WHERE` keeps only the rows that meet a condition."
+        },
+        {
+          "es": "La condición es `precio > 20` y el orden, `ORDER BY precio`.",
+          "en": "The condition is `precio > 20` and the order is `ORDER BY precio`."
+        },
+        {
+          "es": "SELECT nombre, precio FROM productos WHERE precio > 20 ORDER BY precio;",
+          "en": "SELECT nombre, precio FROM productos WHERE precio > 20 ORDER BY precio;"
+        }
+      ],
+      "solucion": "SELECT nombre, precio FROM productos WHERE precio > 20 ORDER BY precio;\n"
+    },
+    {
+      "id": "sql-03",
+      "lenguaje": "sql",
+      "nivel": 1,
+      "titulo": {
+        "es": "Clientes de Lima",
+        "en": "Customers from Lima"
+      },
+      "enunciado": {
+        "es": "Devuelva `id` y `nombre` de los clientes cuya ciudad es 'Lima', ordenados por `id`. Tablas: `clientes(id, nombre, ciudad)`, `productos(id, nombre, precio, categoria)` y `pedidos(id, cliente_id, producto_id, cantidad)`.",
+        "en": "Return `id` and `nombre` of the customers whose city is 'Lima', sorted by `id`. Tables: `clientes(id, nombre, ciudad)`, `productos(id, nombre, precio, categoria)` and `pedidos(id, cliente_id, producto_id, cantidad)`."
+      },
+      "inicial": "-- Escriba aquí su consulta\nSELECT\n",
+      "pruebas": [
+        {
+          "datos": "tienda",
+          "esperado": "id | nombre\n1 | Ana\n3 | Eva\n"
+        },
+        {
+          "datos": "almacen",
+          "esperado": "id | nombre\n2 | Beto\n4 | Dario\n",
+          "oculta": true
+        }
+      ],
+      "pistas": [
+        {
+          "es": "Los textos en SQL van entre comillas simples.",
+          "en": "Text values in SQL go inside single quotes."
+        },
+        {
+          "es": "La condición es `ciudad = 'Lima'`.",
+          "en": "The condition is `ciudad = 'Lima'`."
+        },
+        {
+          "es": "SELECT id, nombre FROM clientes WHERE ciudad = 'Lima' ORDER BY id;",
+          "en": "SELECT id, nombre FROM clientes WHERE ciudad = 'Lima' ORDER BY id;"
+        }
+      ],
+      "solucion": "SELECT id, nombre FROM clientes WHERE ciudad = 'Lima' ORDER BY id;\n"
+    },
+    {
+      "id": "sql-04",
+      "lenguaje": "sql",
+      "nivel": 2,
+      "titulo": {
+        "es": "Productos por categoría",
+        "en": "Products per category"
+      },
+      "enunciado": {
+        "es": "Devuelva cada `categoria` con cuántos productos tiene, en una columna llamada `total`, ordenado por categoría. Tablas: `clientes(id, nombre, ciudad)`, `productos(id, nombre, precio, categoria)` y `pedidos(id, cliente_id, producto_id, cantidad)`.",
+        "en": "Return each `categoria` with how many products it has, in a column named `total`, sorted by category. Tables: `clientes(id, nombre, ciudad)`, `productos(id, nombre, precio, categoria)` and `pedidos(id, cliente_id, producto_id, cantidad)`."
+      },
+      "inicial": "-- Escriba aquí su consulta\nSELECT\n",
+      "pruebas": [
+        {
+          "datos": "tienda",
+          "esperado": "categoria | total\nequipo | 3\npapel | 2\n"
+        },
+        {
+          "datos": "almacen",
+          "esperado": "categoria | total\nluz | 2\nmueble | 2\npapel | 2\n",
+          "oculta": true
+        }
+      ],
+      "pistas": [
+        {
+          "es": "`GROUP BY` junta las filas que comparten un valor para poder contarlas.",
+          "en": "`GROUP BY` gathers the rows that share a value so you can count them."
+        },
+        {
+          "es": "`COUNT(*) AS total` cuenta las filas de cada grupo y le da nombre a la columna.",
+          "en": "`COUNT(*) AS total` counts the rows of each group and names the column."
+        },
+        {
+          "es": "SELECT categoria, COUNT(*) AS total FROM productos GROUP BY categoria ORDER BY categoria;",
+          "en": "SELECT categoria, COUNT(*) AS total FROM productos GROUP BY categoria ORDER BY categoria;"
+        }
+      ],
+      "solucion": "SELECT categoria, COUNT(*) AS total FROM productos GROUP BY categoria ORDER BY categoria;\n"
+    },
+    {
+      "id": "sql-05",
+      "lenguaje": "sql",
+      "nivel": 2,
+      "titulo": {
+        "es": "El más caro y el más barato",
+        "en": "Most and least expensive"
+      },
+      "enunciado": {
+        "es": "Devuelva una sola fila con el precio más alto en una columna `maximo` y el más bajo en una columna `minimo`. Tablas: `clientes(id, nombre, ciudad)`, `productos(id, nombre, precio, categoria)` y `pedidos(id, cliente_id, producto_id, cantidad)`.",
+        "en": "Return a single row with the highest price in a column `maximo` and the lowest in a column `minimo`. Tables: `clientes(id, nombre, ciudad)`, `productos(id, nombre, precio, categoria)` and `pedidos(id, cliente_id, producto_id, cantidad)`."
+      },
+      "inicial": "-- Escriba aquí su consulta\nSELECT\n",
+      "pruebas": [
+        {
+          "datos": "tienda",
+          "esperado": "maximo | minimo\n120 | 5\n"
+        },
+        {
+          "datos": "almacen",
+          "esperado": "maximo | minimo\n90 | 2\n",
+          "oculta": true
+        }
+      ],
+      "pistas": [
+        {
+          "es": "Las funciones de agregación resumen muchas filas en un valor.",
+          "en": "Aggregate functions summarise many rows into one value."
+        },
+        {
+          "es": "`MAX(precio)` y `MIN(precio)`; cada una con su `AS nombre`.",
+          "en": "`MAX(precio)` and `MIN(precio)`; each with its own `AS name`."
+        },
+        {
+          "es": "SELECT MAX(precio) AS maximo, MIN(precio) AS minimo FROM productos;",
+          "en": "SELECT MAX(precio) AS maximo, MIN(precio) AS minimo FROM productos;"
+        }
+      ],
+      "solucion": "SELECT MAX(precio) AS maximo, MIN(precio) AS minimo FROM productos;\n"
+    },
+    {
+      "id": "sql-06",
+      "lenguaje": "sql",
+      "nivel": 2,
+      "titulo": {
+        "es": "Quién pidió qué",
+        "en": "Who ordered what"
+      },
+      "enunciado": {
+        "es": "Devuelva, por cada pedido, el nombre del cliente en una columna `cliente`, el nombre del producto en una columna `producto` y la `cantidad`, ordenado por el `id` del pedido. Tablas: `clientes(id, nombre, ciudad)`, `productos(id, nombre, precio, categoria)` y `pedidos(id, cliente_id, producto_id, cantidad)`.",
+        "en": "For each order return the customer name in a column `cliente`, the product name in a column `producto` and the `cantidad`, sorted by the order `id`. Tables: `clientes(id, nombre, ciudad)`, `productos(id, nombre, precio, categoria)` and `pedidos(id, cliente_id, producto_id, cantidad)`."
+      },
+      "inicial": "-- Escriba aquí su consulta\nSELECT\n",
+      "pruebas": [
+        {
+          "datos": "tienda",
+          "esperado": "cliente | producto | cantidad\nAna | Teclado | 1\nAna | Cuaderno | 3\nLuis | Monitor | 1\nEva | Libro | 2\nAna | Raton | 2\n"
+        },
+        {
+          "datos": "almacen",
+          "esperado": "cliente | producto | cantidad\nBeto | Mesa | 1\nBeto | Lapiz | 10\nCarla | Silla | 2\nAbel | Lampara | 1\nCarla | Foco | 5\nBeto | Agenda | 1\n",
+          "oculta": true
+        }
+      ],
+      "pistas": [
+        {
+          "es": "Hay que unir tres tablas: los pedidos con su cliente y con su producto.",
+          "en": "Three tables must be joined: orders with their customer and with their product."
+        },
+        {
+          "es": "`JOIN clientes c ON c.id = p.cliente_id` y `JOIN productos pr ON pr.id = p.producto_id`.",
+          "en": "`JOIN clientes c ON c.id = p.cliente_id` and `JOIN productos pr ON pr.id = p.producto_id`."
+        },
+        {
+          "es": "SELECT c.nombre AS cliente, pr.nombre AS producto, p.cantidad FROM pedidos p JOIN clientes c ON c.id = p.cliente_id JOIN productos pr ON pr.id = p.producto_id ORDER BY p.id;",
+          "en": "SELECT c.nombre AS cliente, pr.nombre AS producto, p.cantidad FROM pedidos p JOIN clientes c ON c.id = p.cliente_id JOIN productos pr ON pr.id = p.producto_id ORDER BY p.id;"
+        }
+      ],
+      "solucion": "SELECT c.nombre AS cliente, pr.nombre AS producto, p.cantidad\nFROM pedidos p\nJOIN clientes c ON c.id = p.cliente_id\nJOIN productos pr ON pr.id = p.producto_id\nORDER BY p.id;\n"
+    },
+    {
+      "id": "sql-07",
+      "lenguaje": "sql",
+      "nivel": 3,
+      "titulo": {
+        "es": "Gasto por cliente",
+        "en": "Spend per customer"
+      },
+      "enunciado": {
+        "es": "Devuelva el `nombre` de cada cliente que tiene pedidos y, en una columna `total`, lo que ha gastado (cantidad × precio de cada pedido, sumado). Ordene de mayor a menor gasto. Tablas: `clientes(id, nombre, ciudad)`, `productos(id, nombre, precio, categoria)` y `pedidos(id, cliente_id, producto_id, cantidad)`.",
+        "en": "Return the `nombre` of each customer who has orders and, in a column `total`, what they have spent (quantity × price of each order, added up). Sort from highest to lowest spend. Tables: `clientes(id, nombre, ciudad)`, `productos(id, nombre, precio, categoria)` and `pedidos(id, cliente_id, producto_id, cantidad)`."
+      },
+      "inicial": "-- Escriba aquí su consulta\nSELECT\n",
+      "pruebas": [
+        {
+          "datos": "tienda",
+          "esperado": "nombre | total\nLuis | 120\nAna | 75\nEva | 40\n"
+        },
+        {
+          "datos": "almacen",
+          "esperado": "nombre | total\nBeto | 131\nCarla | 110\nAbel | 25\n",
+          "oculta": true
+        }
+      ],
+      "pistas": [
+        {
+          "es": "Una los pedidos con clientes y productos, y agrupe por cliente.",
+          "en": "Join orders with customers and products, and group by customer."
+        },
+        {
+          "es": "El total es `SUM(p.cantidad * pr.precio)`; ordene con `ORDER BY total DESC`.",
+          "en": "The total is `SUM(p.cantidad * pr.precio)`; sort with `ORDER BY total DESC`."
+        },
+        {
+          "es": "SELECT c.nombre, SUM(p.cantidad * pr.precio) AS total FROM pedidos p JOIN clientes c ON c.id = p.cliente_id JOIN productos pr ON pr.id = p.producto_id GROUP BY c.id ORDER BY total DESC;",
+          "en": "SELECT c.nombre, SUM(p.cantidad * pr.precio) AS total FROM pedidos p JOIN clientes c ON c.id = p.cliente_id JOIN productos pr ON pr.id = p.producto_id GROUP BY c.id ORDER BY total DESC;"
+        }
+      ],
+      "solucion": "SELECT c.nombre, SUM(p.cantidad * pr.precio) AS total\nFROM pedidos p\nJOIN clientes c ON c.id = p.cliente_id\nJOIN productos pr ON pr.id = p.producto_id\nGROUP BY c.id\nORDER BY total DESC;\n"
+    },
+    {
+      "id": "sql-08",
+      "lenguaje": "sql",
+      "nivel": 3,
+      "titulo": {
+        "es": "Clientes sin pedidos",
+        "en": "Customers with no orders"
+      },
+      "enunciado": {
+        "es": "Devuelva el `nombre` de los clientes que no tienen ningún pedido, en orden alfabético. Tablas: `clientes(id, nombre, ciudad)`, `productos(id, nombre, precio, categoria)` y `pedidos(id, cliente_id, producto_id, cantidad)`.",
+        "en": "Return the `nombre` of the customers who have no orders at all, in alphabetical order. Tables: `clientes(id, nombre, ciudad)`, `productos(id, nombre, precio, categoria)` and `pedidos(id, cliente_id, producto_id, cantidad)`."
+      },
+      "inicial": "-- Escriba aquí su consulta\nSELECT\n",
+      "pruebas": [
+        {
+          "datos": "tienda",
+          "esperado": "nombre\nJuan\n"
+        },
+        {
+          "datos": "almacen",
+          "esperado": "nombre\nDario\nZoe\n",
+          "oculta": true
+        }
+      ],
+      "pistas": [
+        {
+          "es": "Un `JOIN` normal descarta a los clientes sin pedidos; hace falta uno que los conserve.",
+          "en": "A plain `JOIN` drops customers without orders; you need one that keeps them."
+        },
+        {
+          "es": "Con `LEFT JOIN pedidos p ON p.cliente_id = c.id`, quien no tiene pedidos queda con `p.id` en NULL.",
+          "en": "With `LEFT JOIN pedidos p ON p.cliente_id = c.id`, anyone without orders ends up with `p.id` as NULL."
+        },
+        {
+          "es": "SELECT c.nombre FROM clientes c LEFT JOIN pedidos p ON p.cliente_id = c.id WHERE p.id IS NULL ORDER BY c.nombre;",
+          "en": "SELECT c.nombre FROM clientes c LEFT JOIN pedidos p ON p.cliente_id = c.id WHERE p.id IS NULL ORDER BY c.nombre;"
+        }
+      ],
+      "solucion": "SELECT c.nombre\nFROM clientes c\nLEFT JOIN pedidos p ON p.cliente_id = c.id\nWHERE p.id IS NULL\nORDER BY c.nombre;\n"
+    },
+    {
+      "id": "go-01",
+      "lenguaje": "go",
+      "nivel": 1,
+      "titulo": {
+        "es": "Saludo",
+        "en": "Greeting"
+      },
+      "enunciado": {
+        "es": "La entrada es un nombre. Escriba `Hola, NOMBRE!` (con el nombre recibido).",
+        "en": "The input is a name. Print `Hola, NAME!` (with the name you received)."
+      },
+      "inicial": "package main\n\nimport (\n\t\"bufio\"\n\t\"fmt\"\n\t\"os\"\n\t\"strings\"\n)\n\nfunc main() {\n\tlector := bufio.NewReader(os.Stdin)\n\tlinea, _ := lector.ReadString('\\n')\n\tlinea = strings.TrimSpace(linea)\n\n\t// Escriba el saludo con fmt.Printf o fmt.Println\n\t_ = linea\n\t_ = fmt.Sprint\n}\n",
+      "pruebas": [
+        {
+          "entrada": "Ana\n",
+          "esperado": "Hola, Ana!\n"
+        },
+        {
+          "entrada": "Luis\n",
+          "esperado": "Hola, Luis!\n"
+        },
+        {
+          "entrada": "WolfCore\n",
+          "esperado": "Hola, WolfCore!\n",
+          "oculta": true
+        }
+      ],
+      "pistas": [
+        {
+          "es": "La variable `linea` ya tiene el nombre, sin el salto de línea.",
+          "en": "The `linea` variable already holds the name, without the line break."
+        },
+        {
+          "es": "`fmt.Printf` sustituye `%s` por un texto; no olvide el `\\n` final.",
+          "en": "`fmt.Printf` replaces `%s` with a string; do not forget the final `\\n`."
+        },
+        {
+          "es": "fmt.Printf(\"Hola, %s!\\n\", linea)",
+          "en": "fmt.Printf(\"Hola, %s!\\n\", linea)"
+        }
+      ],
+      "solucion": "package main\n\nimport (\n\t\"bufio\"\n\t\"fmt\"\n\t\"os\"\n\t\"strings\"\n)\n\nfunc main() {\n\tlector := bufio.NewReader(os.Stdin)\n\tlinea, _ := lector.ReadString('\\n')\n\tlinea = strings.TrimSpace(linea)\n\tfmt.Printf(\"Hola, %s!\\n\", linea)\n}\n"
+    },
+    {
+      "id": "go-02",
+      "lenguaje": "go",
+      "nivel": 1,
+      "titulo": {
+        "es": "Suma de dos números",
+        "en": "Sum of two numbers"
+      },
+      "enunciado": {
+        "es": "La entrada trae dos números enteros separados por un espacio. Escriba su suma.",
+        "en": "The input has two integers separated by a space. Print their sum."
+      },
+      "inicial": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tvar a, b int\n\tfmt.Scan(&a, &b)\n\n\t// Escriba la suma\n}\n",
+      "pruebas": [
+        {
+          "entrada": "2 3\n",
+          "esperado": "5\n"
+        },
+        {
+          "entrada": "10 -4\n",
+          "esperado": "6\n"
+        },
+        {
+          "entrada": "120 380\n",
+          "esperado": "500\n",
+          "oculta": true
+        }
+      ],
+      "pistas": [
+        {
+          "es": "`fmt.Scan(&a, &b)` ya dejó los dos números en `a` y `b`.",
+          "en": "`fmt.Scan(&a, &b)` has already put both numbers in `a` and `b`."
+        },
+        {
+          "es": "`fmt.Println(valor)` escribe un valor y un salto de línea.",
+          "en": "`fmt.Println(value)` prints a value and a line break."
+        },
+        {
+          "es": "fmt.Println(a + b)",
+          "en": "fmt.Println(a + b)"
+        }
+      ],
+      "solucion": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tvar a, b int\n\tfmt.Scan(&a, &b)\n\tfmt.Println(a + b)\n}\n"
+    },
+    {
+      "id": "go-03",
+      "lenguaje": "go",
+      "nivel": 2,
+      "titulo": {
+        "es": "Suma del 1 al N",
+        "en": "Sum from 1 to N"
+      },
+      "enunciado": {
+        "es": "La entrada es un número N (0 o más). Escriba la suma de todos los enteros del 1 al N.",
+        "en": "The input is a number N (0 or more). Print the sum of every integer from 1 to N."
+      },
+      "inicial": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tvar n int\n\tfmt.Scan(&n)\n\n\tsuma := 0\n\t// Acumule en suma\n\tfmt.Println(suma)\n}\n",
+      "pruebas": [
+        {
+          "entrada": "4\n",
+          "esperado": "10\n"
+        },
+        {
+          "entrada": "1\n",
+          "esperado": "1\n"
+        },
+        {
+          "entrada": "0\n",
+          "esperado": "0\n",
+          "oculta": true
+        },
+        {
+          "entrada": "100\n",
+          "esperado": "5050\n",
+          "oculta": true
+        }
+      ],
+      "pistas": [
+        {
+          "es": "Un bucle `for` que va de 1 a N va sumando cada número.",
+          "en": "A `for` loop from 1 to N adds each number."
+        },
+        {
+          "es": "En Go: `for i := 1; i <= n; i++ { suma += i }`.",
+          "en": "In Go: `for i := 1; i <= n; i++ { suma += i }`."
+        },
+        {
+          "es": "for i := 1; i <= n; i++ {\n\tsuma += i\n}",
+          "en": "for i := 1; i <= n; i++ {\n\tsuma += i\n}"
+        }
+      ],
+      "solucion": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tvar n int\n\tfmt.Scan(&n)\n\n\tsuma := 0\n\tfor i := 1; i <= n; i++ {\n\t\tsuma += i\n\t}\n\tfmt.Println(suma)\n}\n"
+    },
+    {
+      "id": "go-04",
+      "lenguaje": "go",
+      "nivel": 3,
+      "titulo": {
+        "es": "Texto al revés",
+        "en": "Reversed text"
+      },
+      "enunciado": {
+        "es": "La entrada es una línea de texto. Escríbala al revés, carácter por carácter.",
+        "en": "The input is a line of text. Print it reversed, character by character."
+      },
+      "inicial": "package main\n\nimport (\n\t\"bufio\"\n\t\"fmt\"\n\t\"os\"\n\t\"strings\"\n)\n\nfunc main() {\n\tlector := bufio.NewReader(os.Stdin)\n\tlinea, _ := lector.ReadString('\\n')\n\tlinea = strings.TrimSpace(linea)\n\n\t// Invierta linea y escríbala\n\tfmt.Println(linea)\n}\n",
+      "pruebas": [
+        {
+          "entrada": "hola\n",
+          "esperado": "aloh\n"
+        },
+        {
+          "entrada": "Go\n",
+          "esperado": "oG\n"
+        },
+        {
+          "entrada": "a b c\n",
+          "esperado": "c b a\n",
+          "oculta": true
+        },
+        {
+          "entrada": "reconocer\n",
+          "esperado": "reconocer\n",
+          "oculta": true
+        }
+      ],
+      "pistas": [
+        {
+          "es": "Un texto de Go no se puede cambiar en su sitio: conviértalo antes en una lista de caracteres.",
+          "en": "A Go string cannot be changed in place: convert it into a list of characters first."
+        },
+        {
+          "es": "`r := []rune(linea)` da los caracteres; intercambie el primero con el último, el segundo con el penúltimo…",
+          "en": "`r := []rune(linea)` gives the characters; swap the first with the last, the second with the one before last…"
+        },
+        {
+          "es": "r := []rune(linea)\nfor i, j := 0, len(r)-1; i < j; i, j = i+1, j-1 {\n\tr[i], r[j] = r[j], r[i]\n}\nfmt.Println(string(r))",
+          "en": "r := []rune(linea)\nfor i, j := 0, len(r)-1; i < j; i, j = i+1, j-1 {\n\tr[i], r[j] = r[j], r[i]\n}\nfmt.Println(string(r))"
+        }
+      ],
+      "solucion": "package main\n\nimport (\n\t\"bufio\"\n\t\"fmt\"\n\t\"os\"\n\t\"strings\"\n)\n\nfunc main() {\n\tlector := bufio.NewReader(os.Stdin)\n\tlinea, _ := lector.ReadString('\\n')\n\tlinea = strings.TrimSpace(linea)\n\tr := []rune(linea)\n\tfor i, j := 0, len(r)-1; i < j; i, j = i+1, j-1 {\n\t\tr[i], r[j] = r[j], r[i]\n\t}\n\tfmt.Println(string(r))\n}\n"
+    },
+    {
+      "id": "java-01",
+      "lenguaje": "java",
+      "nivel": 1,
+      "titulo": {
+        "es": "Saludo",
+        "en": "Greeting"
+      },
+      "enunciado": {
+        "es": "La entrada es un nombre. Escriba `Hola, NOMBRE!` (con el nombre recibido).",
+        "en": "The input is a name. Print `Hola, NAME!` (with the name you received)."
+      },
+      "inicial": "import java.util.Scanner;\n\npublic class Programa {\n    public static void main(String[] args) {\n        Scanner entrada = new Scanner(System.in);\n        String nombre = entrada.nextLine().trim();\n\n        // Escriba el saludo con System.out.println\n    }\n}\n",
+      "pruebas": [
+        {
+          "entrada": "Ana\n",
+          "esperado": "Hola, Ana!\n"
+        },
+        {
+          "entrada": "Luis\n",
+          "esperado": "Hola, Luis!\n"
+        },
+        {
+          "entrada": "WolfCore\n",
+          "esperado": "Hola, WolfCore!\n",
+          "oculta": true
+        }
+      ],
+      "pistas": [
+        {
+          "es": "La variable `nombre` ya tiene el texto recibido.",
+          "en": "The `nombre` variable already holds the text you received."
+        },
+        {
+          "es": "En Java los textos se unen con `+`.",
+          "en": "In Java, strings are joined with `+`."
+        },
+        {
+          "es": "System.out.println(\"Hola, \" + nombre + \"!\");",
+          "en": "System.out.println(\"Hola, \" + nombre + \"!\");"
+        }
+      ],
+      "solucion": "import java.util.Scanner;\n\npublic class Programa {\n    public static void main(String[] args) {\n        Scanner entrada = new Scanner(System.in);\n        String nombre = entrada.nextLine().trim();\n        System.out.println(\"Hola, \" + nombre + \"!\");\n    }\n}\n"
+    },
+    {
+      "id": "java-02",
+      "lenguaje": "java",
+      "nivel": 1,
+      "titulo": {
+        "es": "Suma de dos números",
+        "en": "Sum of two numbers"
+      },
+      "enunciado": {
+        "es": "La entrada trae dos números enteros separados por un espacio. Escriba su suma.",
+        "en": "The input has two integers separated by a space. Print their sum."
+      },
+      "inicial": "import java.util.Scanner;\n\npublic class Programa {\n    public static void main(String[] args) {\n        Scanner entrada = new Scanner(System.in);\n        int a = entrada.nextInt();\n        int b = entrada.nextInt();\n\n        // Escriba la suma\n    }\n}\n",
+      "pruebas": [
+        {
+          "entrada": "2 3\n",
+          "esperado": "5\n"
+        },
+        {
+          "entrada": "10 -4\n",
+          "esperado": "6\n"
+        },
+        {
+          "entrada": "120 380\n",
+          "esperado": "500\n",
+          "oculta": true
+        }
+      ],
+      "pistas": [
+        {
+          "es": "`a` y `b` ya son números enteros.",
+          "en": "`a` and `b` are already integers."
+        },
+        {
+          "es": "`System.out.println(valor)` escribe un valor y un salto de línea.",
+          "en": "`System.out.println(value)` prints a value and a line break."
+        },
+        {
+          "es": "System.out.println(a + b);",
+          "en": "System.out.println(a + b);"
+        }
+      ],
+      "solucion": "import java.util.Scanner;\n\npublic class Programa {\n    public static void main(String[] args) {\n        Scanner entrada = new Scanner(System.in);\n        int a = entrada.nextInt();\n        int b = entrada.nextInt();\n        System.out.println(a + b);\n    }\n}\n"
+    },
+    {
+      "id": "java-03",
+      "lenguaje": "java",
+      "nivel": 2,
+      "titulo": {
+        "es": "Cuántos son pares",
+        "en": "How many are even"
+      },
+      "enunciado": {
+        "es": "La primera línea trae un número N y la segunda, N números enteros separados por espacios. Escriba cuántos de ellos son pares.",
+        "en": "The first line has a number N and the second one has N integers separated by spaces. Print how many of them are even."
+      },
+      "inicial": "import java.util.Scanner;\n\npublic class Programa {\n    public static void main(String[] args) {\n        Scanner entrada = new Scanner(System.in);\n        int n = entrada.nextInt();\n        int pares = 0;\n\n        // Lea los n números y cuente los pares\n\n        System.out.println(pares);\n    }\n}\n",
+      "pruebas": [
+        {
+          "entrada": "4\n1 2 3 4\n",
+          "esperado": "2\n"
+        },
+        {
+          "entrada": "3\n1 3 5\n",
+          "esperado": "0\n"
+        },
+        {
+          "entrada": "1\n0\n",
+          "esperado": "1\n",
+          "oculta": true
+        },
+        {
+          "entrada": "5\n10 -2 7 8 9\n",
+          "esperado": "3\n",
+          "oculta": true
+        }
+      ],
+      "pistas": [
+        {
+          "es": "Repita N veces: leer un número y, si es par, sumar uno al contador.",
+          "en": "Repeat N times: read a number and, if it is even, add one to the counter."
+        },
+        {
+          "es": "`entrada.nextInt()` lee el siguiente número; `x % 2 == 0` dice si es par.",
+          "en": "`entrada.nextInt()` reads the next number; `x % 2 == 0` tells whether it is even."
+        },
+        {
+          "es": "for (int i = 0; i < n; i++) {\n    if (entrada.nextInt() % 2 == 0) pares++;\n}",
+          "en": "for (int i = 0; i < n; i++) {\n    if (entrada.nextInt() % 2 == 0) pares++;\n}"
+        }
+      ],
+      "solucion": "import java.util.Scanner;\n\npublic class Programa {\n    public static void main(String[] args) {\n        Scanner entrada = new Scanner(System.in);\n        int n = entrada.nextInt();\n        int pares = 0;\n        for (int i = 0; i < n; i++) {\n            if (entrada.nextInt() % 2 == 0) pares++;\n        }\n        System.out.println(pares);\n    }\n}\n"
+    },
+    {
+      "id": "java-04",
+      "lenguaje": "java",
+      "nivel": 3,
+      "titulo": {
+        "es": "Máximo común divisor",
+        "en": "Greatest common divisor"
+      },
+      "enunciado": {
+        "es": "La entrada trae dos números enteros positivos separados por un espacio. Escriba su máximo común divisor.",
+        "en": "The input has two positive integers separated by a space. Print their greatest common divisor."
+      },
+      "inicial": "import java.util.Scanner;\n\npublic class Programa {\n    public static void main(String[] args) {\n        Scanner entrada = new Scanner(System.in);\n        int a = entrada.nextInt();\n        int b = entrada.nextInt();\n\n        // Calcule el máximo común divisor de a y b\n    }\n}\n",
+      "pruebas": [
+        {
+          "entrada": "12 18\n",
+          "esperado": "6\n"
+        },
+        {
+          "entrada": "7 5\n",
+          "esperado": "1\n"
+        },
+        {
+          "entrada": "100 25\n",
+          "esperado": "25\n",
+          "oculta": true
+        },
+        {
+          "entrada": "17 17\n",
+          "esperado": "17\n",
+          "oculta": true
+        },
+        {
+          "entrada": "48 180\n",
+          "esperado": "12\n",
+          "oculta": true
+        }
+      ],
+      "pistas": [
+        {
+          "es": "El algoritmo de Euclides: el divisor común de `a` y `b` es el mismo que el de `b` y el resto de `a` entre `b`.",
+          "en": "Euclid's algorithm: the common divisor of `a` and `b` is the same as that of `b` and the remainder of `a` divided by `b`."
+        },
+        {
+          "es": "Mientras `b` no sea 0: guarde `a % b`, pase `b` a `a` y el resto a `b`. Al terminar, la respuesta es `a`.",
+          "en": "While `b` is not 0: keep `a % b`, move `b` into `a` and the remainder into `b`. At the end the answer is `a`."
+        },
+        {
+          "es": "while (b != 0) {\n    int resto = a % b;\n    a = b;\n    b = resto;\n}\nSystem.out.println(a);",
+          "en": "while (b != 0) {\n    int resto = a % b;\n    a = b;\n    b = resto;\n}\nSystem.out.println(a);"
+        }
+      ],
+      "solucion": "import java.util.Scanner;\n\npublic class Programa {\n    public static void main(String[] args) {\n        Scanner entrada = new Scanner(System.in);\n        int a = entrada.nextInt();\n        int b = entrada.nextInt();\n        while (b != 0) {\n            int resto = a % b;\n            a = b;\n            b = resto;\n        }\n        System.out.println(a);\n    }\n}\n"
+    },
+    {
+      "id": "bash-01",
+      "lenguaje": "bash",
+      "nivel": 1,
+      "titulo": {
+        "es": "Saludo",
+        "en": "Greeting"
+      },
+      "enunciado": {
+        "es": "La entrada es un nombre. Escriba `Hola, NOMBRE!` (con el nombre recibido).",
+        "en": "The input is a name. Print `Hola, NAME!` (with the name you received)."
+      },
+      "inicial": "read -r nombre\n\n# Escriba el saludo con echo\n",
+      "pruebas": [
+        {
+          "entrada": "Ana\n",
+          "esperado": "Hola, Ana!\n"
+        },
+        {
+          "entrada": "Luis\n",
+          "esperado": "Hola, Luis!\n"
+        },
+        {
+          "entrada": "WolfCore\n",
+          "esperado": "Hola, WolfCore!\n",
+          "oculta": true
+        }
+      ],
+      "pistas": [
+        {
+          "es": "`read -r nombre` ya guardó la línea en la variable `nombre`.",
+          "en": "`read -r nombre` has already stored the line in the `nombre` variable."
+        },
+        {
+          "es": "Una variable se usa con `$` delante; entre comillas dobles se sustituye por su valor.",
+          "en": "A variable is used with a leading `$`; inside double quotes it is replaced by its value."
+        },
+        {
+          "es": "echo \"Hola, $nombre!\"",
+          "en": "echo \"Hola, $nombre!\""
+        }
+      ],
+      "solucion": "read -r nombre\necho \"Hola, $nombre!\"\n"
+    },
+    {
+      "id": "bash-02",
+      "lenguaje": "bash",
+      "nivel": 1,
+      "titulo": {
+        "es": "Suma de dos números",
+        "en": "Sum of two numbers"
+      },
+      "enunciado": {
+        "es": "La entrada trae dos números enteros separados por un espacio. Escriba su suma.",
+        "en": "The input has two integers separated by a space. Print their sum."
+      },
+      "inicial": "read -r a b\n\n# Escriba la suma\n",
+      "pruebas": [
+        {
+          "entrada": "2 3\n",
+          "esperado": "5\n"
+        },
+        {
+          "entrada": "10 -4\n",
+          "esperado": "6\n"
+        },
+        {
+          "entrada": "120 380\n",
+          "esperado": "500\n",
+          "oculta": true
+        }
+      ],
+      "pistas": [
+        {
+          "es": "`read -r a b` reparte la línea en las variables `a` y `b`.",
+          "en": "`read -r a b` splits the line into the `a` and `b` variables."
+        },
+        {
+          "es": "Las cuentas con enteros van dentro de `$(( ... ))`.",
+          "en": "Integer arithmetic goes inside `$(( ... ))`."
+        },
+        {
+          "es": "echo $((a + b))",
+          "en": "echo $((a + b))"
+        }
+      ],
+      "solucion": "read -r a b\necho $((a + b))\n"
+    },
+    {
+      "id": "bash-03",
+      "lenguaje": "bash",
+      "nivel": 2,
+      "titulo": {
+        "es": "Contar líneas",
+        "en": "Count the lines"
+      },
+      "enunciado": {
+        "es": "La entrada tiene varias líneas. Escriba cuántas son (solo el número).",
+        "en": "The input has several lines. Print how many there are (just the number)."
+      },
+      "inicial": "total=0\n\n# Lea la entrada línea a línea y cuente\n\necho \"$total\"\n",
+      "pruebas": [
+        {
+          "entrada": "uno\ndos\ntres\n",
+          "esperado": "3\n"
+        },
+        {
+          "entrada": "sola\n",
+          "esperado": "1\n"
+        },
+        {
+          "entrada": "a\nb\nc\nd\ne\nf\n",
+          "esperado": "6\n",
+          "oculta": true
+        },
+        {
+          "entrada": "con espacios aqui\ny aqui\n",
+          "esperado": "2\n",
+          "oculta": true
+        }
+      ],
+      "pistas": [
+        {
+          "es": "Un bucle `while` puede repetir mientras `read` siga encontrando líneas.",
+          "en": "A `while` loop can repeat for as long as `read` keeps finding lines."
+        },
+        {
+          "es": "`while read -r linea; do ...; done` recorre la entrada; dentro, sume uno a `total`.",
+          "en": "`while read -r linea; do ...; done` goes through the input; inside it, add one to `total`."
+        },
+        {
+          "es": "while read -r linea; do\n  total=$((total + 1))\ndone",
+          "en": "while read -r linea; do\n  total=$((total + 1))\ndone"
+        }
+      ],
+      "solucion": "total=0\nwhile read -r linea; do\n  total=$((total + 1))\ndone\necho \"$total\"\n"
+    },
+    {
+      "id": "bash-04",
+      "lenguaje": "bash",
+      "nivel": 3,
+      "titulo": {
+        "es": "Cuenta atrás",
+        "en": "Countdown"
+      },
+      "enunciado": {
+        "es": "La entrada es un número N (1 o más). Escriba los números desde N hasta 1, uno por línea, y al final una línea con `Listo`.",
+        "en": "The input is a number N (1 or more). Print the numbers from N down to 1, one per line, and then a final line with `Listo`."
+      },
+      "inicial": "read -r n\n\n# Cuente hacia atrás desde n\n",
+      "pruebas": [
+        {
+          "entrada": "3\n",
+          "esperado": "3\n2\n1\nListo\n"
+        },
+        {
+          "entrada": "1\n",
+          "esperado": "1\nListo\n"
+        },
+        {
+          "entrada": "6\n",
+          "esperado": "6\n5\n4\n3\n2\n1\nListo\n",
+          "oculta": true
+        }
+      ],
+      "pistas": [
+        {
+          "es": "Hace falta un bucle que vaya bajando una variable hasta llegar a 1.",
+          "en": "You need a loop that decreases a variable until it reaches 1."
+        },
+        {
+          "es": "`for ((i = n; i >= 1; i--)); do ...; done` es un bucle con contador, como en C.",
+          "en": "`for ((i = n; i >= 1; i--)); do ...; done` is a counting loop, as in C."
+        },
+        {
+          "es": "for ((i = n; i >= 1; i--)); do\n  echo \"$i\"\ndone\necho \"Listo\"",
+          "en": "for ((i = n; i >= 1; i--)); do\n  echo \"$i\"\ndone\necho \"Listo\""
+        }
+      ],
+      "solucion": "read -r n\nfor ((i = n; i >= 1; i--)); do\n  echo \"$i\"\ndone\necho \"Listo\"\n"
+    }
+  ]
+}
