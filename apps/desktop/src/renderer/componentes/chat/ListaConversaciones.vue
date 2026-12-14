@@ -1,18 +1,26 @@
 <script setup lang="ts">
 import { Add, CreateOutline, TrashOutline } from '@vicons/ionicons5';
 import { NButton, NIcon } from 'naive-ui';
-import { nextTick, ref } from 'vue';
+import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue';
+import type { ConversacionHallada } from '@pel/core';
 import type { ResumenConversacion } from '../../../shared/api';
 import { formatearFecha, textos } from '../../i18n';
 
 /**
  * Lista de conversaciones del Chat: la más reciente arriba, con su título automático. Cambiar el
  * nombre se hace en el sitio; borrar pide confirmación a quien usa la lista (aquí solo se avisa).
+ * P4b: con `buscar`, un cuadro de búsqueda filtra por el título y por el texto guardado (la
+ * búsqueda la hace el proceso principal; aquí solo se muestra el fragmento hallado). La usa también
+ * el historial de Zen-Pas (`sinBorrarTodo`).
  */
 const props = defineProps<{
   conversaciones: ResumenConversacion[];
   actualId: string | null;
   deshabilitado?: boolean | undefined;
+  /** Búsqueda en el historial guardado; sin ella no hay cuadro de búsqueda. */
+  buscar?: ((consulta: string) => Promise<ConversacionHallada[]>) | undefined;
+  /** Sin el botón «Borrar todo» (historial de Zen-Pas). */
+  sinBorrarTodo?: boolean | undefined;
 }>();
 const emit = defineEmits<{
   abrir: [id: string];
@@ -23,6 +31,57 @@ const emit = defineEmits<{
 }>();
 
 const t = textos.chat;
+const th = textos.p4.historial;
+
+/** Lo escrito en el cuadro de búsqueda y lo hallado (null = sin búsqueda: la lista entera). */
+const consulta = ref('');
+const hallados = ref<ConversacionHallada[] | null>(null);
+const buscando = ref(false);
+let espera: ReturnType<typeof setTimeout> | null = null;
+let turno = 0;
+
+async function lanzarBusqueda(q: string): Promise<void> {
+  const mio = ++turno;
+  if (!props.buscar || q === '') {
+    hallados.value = null;
+    buscando.value = false;
+    return;
+  }
+  buscando.value = true;
+  try {
+    const r = await props.buscar(q);
+    if (mio === turno) hallados.value = r;
+  } catch {
+    if (mio === turno) hallados.value = [];
+  } finally {
+    if (mio === turno) buscando.value = false;
+  }
+}
+
+watch(consulta, (v) => {
+  if (espera) clearTimeout(espera);
+  const q = v.trim();
+  if (q === '') {
+    void lanzarBusqueda('');
+    return;
+  }
+  // Una pausa corta al escribir: no se busca en cada tecla.
+  espera = setTimeout(() => void lanzarBusqueda(q), 200);
+});
+// Si cambia la lista (se renombró o se borró algo), la búsqueda se repite.
+watch(
+  () => props.conversaciones,
+  () => {
+    const q = consulta.value.trim();
+    if (q !== '') void lanzarBusqueda(q);
+  },
+);
+onBeforeUnmount(() => {
+  if (espera) clearTimeout(espera);
+});
+
+type Fila = ResumenConversacion & { fragmento?: string | null };
+const filas = computed<Fila[]>(() => hallados.value ?? props.conversaciones);
 
 const editando = ref<string | null>(null);
 const nombre = ref('');
@@ -63,12 +122,32 @@ function cancelarNombre(): void {
       {{ t.nueva }}
     </NButton>
 
+    <input
+      v-if="buscar && conversaciones.length > 0"
+      v-model="consulta"
+      class="buscador"
+      type="search"
+      maxlength="100"
+      :placeholder="th.buscar"
+      :aria-label="th.buscar"
+      data-testid="chat-buscar"
+      @keydown.esc.stop="consulta = ''"
+    />
+
     <p v-if="conversaciones.length === 0" class="lista-vacia" data-testid="chat-lista-vacia">
       {{ t.listaVacia }}
     </p>
+    <p
+      v-else-if="hallados !== null && hallados.length === 0 && !buscando"
+      class="lista-vacia"
+      role="status"
+      data-testid="chat-sin-resultados"
+    >
+      {{ th.sinResultados }}
+    </p>
     <ul v-else class="items">
       <li
-        v-for="c in conversaciones"
+        v-for="c in filas"
         :key="c.id"
         class="item"
         :class="{ activa: c.id === actualId }"
@@ -96,6 +175,9 @@ function cancelarNombre(): void {
           @click="emit('abrir', c.id)"
         >
           <span class="item-titulo">{{ c.titulo || t.sinTitulo }}</span>
+          <span v-if="c.fragmento" class="item-fragmento" data-testid="chat-item-fragmento">{{
+            c.fragmento
+          }}</span>
           <span class="item-fecha">{{
             formatearFecha(c.actualizada, { dateStyle: 'medium', timeStyle: 'short' })
           }}</span>
@@ -128,7 +210,7 @@ function cancelarNombre(): void {
     </ul>
 
     <button
-      v-if="conversaciones.length > 0"
+      v-if="conversaciones.length > 0 && !sinBorrarTodo"
       type="button"
       class="borrar-todo"
       :disabled="deshabilitado"
@@ -207,6 +289,30 @@ function cancelarNombre(): void {
 .item-fecha {
   font-size: var(--wc-texto-xs);
   opacity: 0.7;
+}
+.item-fragmento {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--wc-texto-xs);
+  opacity: 0.85;
+}
+.buscador {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 32px;
+  padding: var(--wc-esp-1) var(--wc-esp-3);
+  border: 1px solid var(--wc-borde, rgba(128, 128, 128, 0.4));
+  border-radius: var(--wc-radio-sm);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: var(--wc-texto-sm);
+}
+.buscador:focus-visible {
+  border-color: var(--acento);
+  outline: none;
 }
 .item-nombre-campo {
   flex: 1;

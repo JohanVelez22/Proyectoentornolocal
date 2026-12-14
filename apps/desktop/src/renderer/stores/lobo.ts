@@ -1,7 +1,12 @@
 import { defineStore } from 'pinia';
 import { computed, ref } from 'vue';
-import type { EstadoLobo, FuenteLobo, RutaLobo } from '../../shared/api';
-import { MAX_IMAGENES_CHAT, PRESUPUESTO_DOCUMENTOS_LOBO, type DocumentoMensaje } from '@pel/core';
+import type { EstadoLobo, FuenteLobo, ResumenConversacion, RutaLobo } from '../../shared/api';
+import {
+  MAX_IMAGENES_CHAT,
+  PRESUPUESTO_DOCUMENTOS_LOBO,
+  type ConversacionHallada,
+  type DocumentoMensaje,
+} from '@pel/core';
 import { api } from '../api';
 import { mensajeDeError } from '../utilidades/errores';
 import {
@@ -83,9 +88,13 @@ export function historialDe(
 }
 
 /**
- * Lobo (F10, Zen-Pas): estado de la conversación. Solo vive en memoria (nunca se guarda): cada
- * pregunta lleva los últimos turnos (`historialDe`) y la respuesta llega en flujo por
- * `lobo:flujo`. La clave del proveedor nunca pasa por la ventana.
+ * Lobo (F10, Zen-Pas): estado de la conversación. Cada pregunta lleva los últimos turnos
+ * (`historialDe`) y la respuesta llega en flujo por `lobo:flujo`. La clave del proveedor nunca pasa
+ * por la ventana.
+ *
+ * P4b: cada pregunta con su respuesta del modelo se guarda en el historial local (`zenpas.*`): sin
+ * secretos (los quita el almacén), sin imágenes ni documentos, y nada si «Guardar el historial»
+ * está apagado en Ajustes. Las respuestas fijas de la interfaz y los errores no se guardan.
  */
 export const useLobo = defineStore('lobo', () => {
   const abierto = ref(false);
@@ -103,6 +112,73 @@ export const useLobo = defineStore('lobo', () => {
   const uso = computed(() => usoDelModelo(seleccion.value, estado.value));
   /** Aceptó que la pregunta sale del equipo (solo vale para el proveedor elegido ahora). */
   const aceptoNube = ref(false);
+
+  /** P4b: conversaciones guardadas de Zen-Pas (la más reciente arriba) y cuál está abierta. */
+  const historial = ref<ResumenConversacion[]>([]);
+  const conversacionId = ref<string | null>(null);
+  /** La conversación en pantalla: cambia de objeto al empezar otra, así un turno tardío no se cuela. */
+  let sesion: { id: string | null } = { id: null };
+  let colaGuardado: Promise<unknown> = Promise.resolve();
+
+  const zenpas = (): ReturnType<typeof api>['zenpas'] | null => {
+    const z = api().zenpas as ReturnType<typeof api>['zenpas'] | undefined;
+    return z && typeof z.guardarTurno === 'function' ? z : null;
+  };
+
+  async function cargarHistorial(): Promise<void> {
+    const z = zenpas();
+    if (!z) return;
+    try {
+      historial.value = await z.conversaciones();
+    } catch {
+      // Sin historial la conversación sigue funcionando.
+    }
+  }
+
+  /** Guarda un turno (pregunta y respuesta) en la conversación de `s`; uno detrás de otro. */
+  function guardarTurno(s: { id: string | null }, pregunta: string, respuesta: string): void {
+    const z = zenpas();
+    if (!z || pregunta.trim() === '' || respuesta.trim() === '') return;
+    colaGuardado = colaGuardado
+      .then(async () => {
+        const r = await z.guardarTurno(s.id, pregunta, respuesta);
+        s.id = r.id;
+        if (s === sesion) conversacionId.value = r.id;
+        await cargarHistorial();
+      })
+      .catch(() => undefined);
+  }
+
+  function buscarHistorial(consulta: string): Promise<ConversacionHallada[]> {
+    return zenpas()?.buscar(consulta) ?? Promise.resolve([]);
+  }
+
+  /** Retoma una conversación guardada: sus mensajes vuelven a la pantalla y siguen con contexto. */
+  async function abrirConversacion(id: string): Promise<void> {
+    const z = zenpas();
+    if (!z) return;
+    const c = await z.obtener(id);
+    limpiar();
+    sesion = { id: c.id };
+    conversacionId.value = c.id;
+    mensajes.value = c.mensajes.slice(-MAX_MENSAJES_LOBO).map((m) => ({
+      id: siguiente++,
+      rol: m.rol === 'usuario' ? ('usuario' as const) : ('lobo' as const),
+      texto: m.texto,
+    }));
+  }
+
+  async function renombrarConversacion(id: string, titulo: string): Promise<void> {
+    await zenpas()?.renombrar(id, titulo);
+    await cargarHistorial();
+  }
+
+  /** Borra una conversación guardada (la ventana ya pidió la confirmación). */
+  async function borrarConversacion(id: string): Promise<void> {
+    await zenpas()?.borrar(id, true);
+    if (sesion.id === id) limpiar();
+    await cargarHistorial();
+  }
 
   let siguiente = 1;
   let enCurso: string | null = null;
@@ -313,6 +389,7 @@ export const useLobo = defineStore('lobo', () => {
     }
     const recortes = recortesDe(docs, PRESUPUESTO_DOCUMENTOS_LOBO);
     const historial = historialDe(mensajes.value);
+    const deSesion = sesion;
     const id = crypto.randomUUID();
     escucharFlujo();
     enCurso = id;
@@ -376,6 +453,7 @@ export const useLobo = defineStore('lobo', () => {
           via: { nombre: r.proveedor.nombre, local: r.proveedor.local, modelo: r.modelo },
           enmascarado: r.enmascarado,
         });
+        guardarTurno(deSesion, pregunta, r.texto);
       }
     } catch (e) {
       if (!canceladas.has(id)) cerrarVivo({ rol: 'error', texto: mensajeDeError(e) });
@@ -416,9 +494,11 @@ export const useLobo = defineStore('lobo', () => {
     }
   }
 
-  /** «Nueva conversación»: corta lo que esté en curso y olvida el historial (solo vivía en memoria). */
+  /** «Nueva conversación»: corta lo que esté en curso y deja la pantalla vacía (lo guardado sigue en el historial). */
   function limpiar(): void {
     if (enCurso !== null) void cancelar();
+    sesion = { id: null };
+    conversacionId.value = null;
     idVivo = null;
     mensajes.value = [];
     imagenes.value = [];
@@ -466,5 +546,12 @@ export const useLobo = defineStore('lobo', () => {
     preguntar,
     cancelar,
     limpiar,
+    historial,
+    conversacionId,
+    cargarHistorial,
+    buscarHistorial,
+    abrirConversacion,
+    renombrarConversacion,
+    borrarConversacion,
   };
 });

@@ -3,6 +3,9 @@
  * Avisos dentro de la app (P10) de los recordatorios, las alarmas y los temporizadores: llegan
  * del proceso principal (que además muestra la notificación del sistema) y aquí se ven y se oyen.
  * Al abrir la app se muestran los recordatorios que se perdieron mientras estaba cerrada.
+ * P4b: un recordatorio que vence abre además la ventana emergente de la alarma, que es la que
+ * suena con el tono elegido: aquí el aviso queda en silencio. Los avisos previos («falta 1 hora»)
+ * solo informan.
  */
 import { NButton, useNotification } from 'naive-ui';
 import { h, onBeforeUnmount, onMounted } from 'vue';
@@ -25,13 +28,28 @@ function boton(texto: string, alPulsar: () => void): ReturnType<typeof h> {
 }
 
 function mostrarRecordatorio(a: AvisoAgenda): void {
-  if (vistos.has(a.id)) return;
-  vistos.add(a.id);
   const t = textos.agenda.avisos;
   const r = textos.agenda.recordatorios;
+  const motivo = a.motivo ? `\n${a.motivo}` : '';
+  if (a.previoMin !== undefined) {
+    const clave = `${a.id}:${a.previoMin}`;
+    if (vistos.has(clave)) return;
+    vistos.add(clave);
+    const tp = textos.p4.recordatorio;
+    notificacion.info({
+      title: `${tp.previoTitulo} · ${tp.falta(a.previoMin)}`,
+      content: `${a.titulo}${motivo}\n${rellenar(r.programadoPara, { fecha: fecha(a.programado) })}`,
+      closable: true,
+      duration: 15_000,
+      keepAliveOnHover: true,
+    });
+    return;
+  }
+  if (vistos.has(a.id)) return;
+  vistos.add(a.id);
   const n = notificacion.warning({
     title: a.perdido ? t.recordatorioPerdido : t.recordatorio,
-    content: `${a.titulo}\n${rellenar(r.programadoPara, { fecha: fecha(a.programado) })}`,
+    content: `${a.titulo}${motivo}\n${rellenar(r.programadoPara, { fecha: fecha(a.programado) })}`,
     meta: undefined,
     keepAliveOnHover: true,
     closable: true,
@@ -60,7 +78,7 @@ function mostrarRecordatorio(a: AvisoAgenda): void {
       ]),
     onClose: () => true,
   });
-  if (!a.perdido) reproducir('suave');
+  // Sin sonido aquí: el tono lo pone la ventana emergente de la alarma (proceso principal).
 }
 
 function mostrarReloj(a: AvisoReloj): void {

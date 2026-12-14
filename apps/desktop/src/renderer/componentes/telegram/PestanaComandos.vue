@@ -35,7 +35,12 @@ const ACCIONES: { clave: AccionRemota; orden: string }[] = [
   { clave: 'apagar', orden: '/apagar <servicio>' },
   { clave: 'reiniciar', orden: '/reiniciar <servicio>' },
   { clave: 'detener_proceso', orden: '/detener_proceso <id>' },
+  // P4b: crear, cambiar y borrar recordatorios (un solo interruptor para las tres órdenes).
+  { clave: 'agenda', orden: '/recordar · /editar_recordatorio · /borrar_recordatorio' },
 ];
+/** El texto de cada acción (la de la Agenda vive en los textos de P4). */
+const textoAccion = (clave: AccionRemota): string =>
+  clave === 'agenda' ? textos.p4.telegram.accionAgenda : t.acciones[clave];
 /** Igual que `MAX_ACCIONES_MINUTO` del núcleo (solo se muestra). */
 const MAX_ACCIONES_MINUTO = 5;
 
@@ -97,11 +102,11 @@ async function cambiar(a: AccionRemota, v: boolean): Promise<void> {
         <ul class="lista">
           <li v-for="a in ACCIONES" :key="a.clave" class="fila">
             <code class="orden">{{ a.orden }}</code>
-            <span class="texto">{{ t.acciones[a.clave] }}</span>
+            <span class="texto">{{ textoAccion(a.clave) }}</span>
             <NSwitch
               :value="seg.acciones[a.clave]"
               :disabled="ocupado || !seg.pin"
-              :aria-label="t.acciones[a.clave]"
+              :aria-label="textoAccion(a.clave)"
               :data-testid="`telegram-accion-${a.clave}`"
               @update:value="(v: boolean) => cambiar(a.clave, v)"
             />

@@ -203,6 +203,11 @@ export const useChat = defineStore('chat', () => {
     seleccion.value = seleccionVigente(seleccion.value, estado.value);
   }
 
+  /** P4b: busca en los títulos y en el texto guardado de las conversaciones. */
+  function buscar(consulta: string): ReturnType<ReturnType<typeof api>['chat']['buscar']> {
+    return api().chat.buscar(consulta);
+  }
+
   async function cargarLista(): Promise<void> {
     try {
       lista.value = await api().chat.conversaciones();
@@ -778,6 +783,7 @@ export const useChat = defineStore('chat', () => {
     admiteImagenes,
     cargarEstado,
     cargarLista,
+    buscar,
     elegirSeleccion,
     iniciar,
     detenerEscucha,

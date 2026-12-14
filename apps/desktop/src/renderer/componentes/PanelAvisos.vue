@@ -38,6 +38,9 @@ const filas = computed(() =>
 function textoBoton(a: Aviso): string {
   // Salud de un disco: abre la herramienta «Salud de discos»; no respalda por sí sola.
   if (a.tipo === 'salud-disco') return t.verSaludDiscos;
+  // P4b: commits nuevos en el remoto de un proyecto, y versión nueva de la propia app.
+  if (a.codigo === 'git.cambios_remotos') return textos.p4.avisos.verEnGit;
+  if (a.codigo === 'app.version_nueva') return textos.p4.avisos.verActualizacion;
   if (a.tipo !== 'version-nueva') return t.ver;
   return argsDeAviso(a.accion?.args)?.actualizar ? t.actualizar : t.verVersiones;
 }
@@ -153,7 +156,10 @@ function ver(a: Aviso): void {
           <NButton v-if="f.aviso.accion" size="small" ghost type="primary" @click="ver(f.aviso)">
             {{ textoBoton(f.aviso) }}
           </NButton>
-          <div v-if="f.aviso.tipo === 'github'" class="botones-github">
+          <div
+            v-if="f.aviso.tipo === 'github' && f.aviso.codigo !== 'git.cambios_remotos'"
+            class="botones-github"
+          >
             <NButton size="small" ghost type="primary" @click="abrirGithub(f.aviso)">
               {{ tgh.abrir }}
             </NButton>

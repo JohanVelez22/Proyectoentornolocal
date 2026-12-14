@@ -43,6 +43,7 @@ import SelectorSufijo from '../componentes/SelectorSufijo.vue';
 import SeccionApariencia from '../componentes/SeccionApariencia.vue';
 import SeccionArranque from '../componentes/SeccionArranque.vue';
 import SeccionAvisos from '../componentes/SeccionAvisos.vue';
+import SeccionP4 from '../componentes/SeccionP4.vue';
 import SeccionCaptura from '../componentes/SeccionCaptura.vue';
 import SeccionActualizaciones from '../componentes/SeccionActualizaciones.vue';
 import SeccionCli from '../componentes/SeccionCli.vue';
@@ -555,6 +556,7 @@ async function aplicarPath(activar: boolean): Promise<void> {
       <SeccionApariencia />
 
       <SeccionAvisos v-if="montadas >= 1" />
+      <SeccionP4 v-if="montadas >= 1" />
 
       <template v-if="montadas >= 2">
         <section id="ajustes-general" class="seccion-ajustes">

@@ -1,7 +1,9 @@
 import { defineStore } from 'pinia';
 import { computed, ref } from 'vue';
 import {
+  alternarTemaFavorito,
   IDS_TEMAS,
+  MAX_TEMAS_FAVORITOS,
   temaEfectivo,
   temaEsOscuro,
   temasOcultosValidos,
@@ -33,6 +35,8 @@ export const usePreferencias = defineStore('preferencias', () => {
   const temaSistemaOscuro = ref<IdTemaOscuro>('oscuro');
   /** Temas escondidos de la galería y de los menús (Personalizar lista). */
   const temasOcultos = ref<IdTema[]>([]);
+  /** P4b: temas marcados con la estrella en el selector rápido (arriba del menú, hasta 6). */
+  const temasFavoritos = ref<IdTema[]>([]);
   const acento = ref<string | null>(null);
   const asistenteVisto = ref(true);
   /** El asistente de primeros pasos ya se completó u omitió (true hasta leerlo: no se abre solo). */
@@ -56,6 +60,7 @@ export const usePreferencias = defineStore('preferencias', () => {
     temaSistemaClaro.value = p.temaSistemaClaro ?? 'claro';
     temaSistemaOscuro.value = p.temaSistemaOscuro ?? 'oscuro';
     temasOcultos.value = [...(p.temasOcultos ?? [])];
+    temasFavoritos.value = [...(p.temasFavoritos ?? [])];
     acento.value = p.acento;
     asistenteVisto.value = p.asistenteVisto;
     asistenteConfigVisto.value = p.asistenteConfigVisto !== false;
@@ -82,6 +87,7 @@ export const usePreferencias = defineStore('preferencias', () => {
       temaSistemaClaro: temaSistemaClaro.value,
       temaSistemaOscuro: temaSistemaOscuro.value,
       temasOcultos: [...temasOcultos.value],
+      temasFavoritos: [...temasFavoritos.value],
       idioma: idioma.value,
       acento: acento.value,
       asistenteVisto: asistenteVisto.value,
@@ -139,9 +145,18 @@ export const usePreferencias = defineStore('preferencias', () => {
     });
   }
 
+  /** Marca o desmarca un tema como favorito (con el tope lleno, marcar otro no cambia nada). */
+  function alternarFavorito(id: IdTema): Promise<void> {
+    return guardar({ temasFavoritos: alternarTemaFavorito(temasFavoritos.value, id) });
+  }
+  const favoritosLlenos = computed(() => temasFavoritos.value.length >= MAX_TEMAS_FAVORITOS);
+
   return {
     tema,
     temasOcultos,
+    temasFavoritos,
+    favoritosLlenos,
+    alternarFavorito,
     protegidos,
     temasVisibles,
     cambiarTemasOcultos,
