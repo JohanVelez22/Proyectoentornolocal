@@ -4,6 +4,36 @@ WolfCore Dev sigue [SemVer](https://semver.org/lang/es/): `MAYOR.MENOR.PARCHE`. 
 
 Para preparar una versión nueva: suba el número en los tres `package.json` (raíz, `apps/desktop` y `packages/core`), agregue su sección arriba de esta lista y corra las pruebas (`versionado.test.ts` exige que coincidan).
 
+## [0.2.4] - 2026-12-14
+
+### Novedades
+
+- Crear un proyecto en un equipo limpio: dice qué falta (PHP, Composer, la base de datos) y lo instala en orden con «Instalar lo que falta»; al final, un resumen de lo que quedó listo.
+- Los dominios pueden usar otra extensión además de .test (.local, .localhost y, con confirmación, otras), con sus avisos y HTTPS preparado dominio a dominio.
+- Cada proyecto muestra su base de datos (motor, servidor, tamaño y estado) con acciones para abrirla, respaldarla o crearla; en Bases de datos se ve a qué proyecto pertenece cada base.
+- Asistentes paso a paso, que se ponen en verde al completarse, para WSL, Personalizar terminal (Oh My Posh), Contenedores (Podman o Docker, con la primera máquina y un contenedor de prueba) y Windows Sandbox.
+- Windows Sandbox se puede activar y abrir desde Herramientas.
+- Sistema de diseño común: colores de botón según lo que hacen, avisos acordes a cada tema, menú lateral compacto, tarjetas de herramientas del mismo tamaño, bloques de comando legibles y una espera sin barras negras.
+- El menú lateral se pliega sin que los iconos cambien de sitio, con un botón nuevo en el borde y el atajo Ctrl+B.
+- Bases de datos ofrece la acción que falta (instalar o encender PHP, Adminer o el motor) en lugar de un «Abrir» gris, y dice con qué gestor se abre cada motor.
+- IA local muestra el disco de los modelos con total, libre y ocupado.
+- Correo muestra el logotipo de cada proveedor.
+- El icono de la bandeja es el mismo lobo de la app, con las líneas del color del estado.
+
+### Correcciones
+
+- Importar de XAMPP, Laragon y otros programas acepta dominios que no terminan en .test y no repite dominios del mismo lote.
+- Los proyectos de FlyEnv que no son PHP (Node, Java, Go, Python) ya no se importan como sitio PHP.
+- Migrar desde otro equipo con «usar este cambio para los demás» ya no rompe la vista previa.
+- Un .env existente se respeta: se usa su base de datos y solo se ajusta la URL si apunta a otro servidor local.
+- Editar PDF permite volver a editar un texto añadido; el chat deja subir para leer mientras responde; el diagrama de ramas de Git ya no corta la etiqueta HEAD.
+- Limpiar disco responde enseguida y no se queda pensando.
+- La tarjeta FTP explica bien el acceso desde la red local y su botón de compartir no se corta.
+
+### Seguridad
+
+- Symfony y otros proyectos con public/index.php se sirven siempre desde public/, aunque haya un index.php en la raíz: config/, var/ y el código fuente ya no quedan accesibles desde el navegador.
+
 ## [0.2.3] - 2026-12-10
 
 ### Novedades
