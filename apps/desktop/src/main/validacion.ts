@@ -488,6 +488,14 @@ export function textoAcotado(v: unknown, min: number, max: number, nombre = 'val
   return v;
 }
 
+/** Id de un reto guiado del Área de juego (P7): la forma fija del catálogo, p. ej. `sql-03`. */
+export function idRetoJuego(v: unknown): string {
+  if (typeof v !== 'string' || !/^[a-z]{2,10}-\d{2}$/.test(v)) {
+    throw new Error('Argumento no válido: id');
+  }
+  return v;
+}
+
 /** Puerto elegido por el usuario para un servicio propio. */
 export function puertoUsuario(v: unknown): number {
   return enteroEn(v, 1024, 65535, 'puerto');

@@ -333,6 +333,12 @@ function nucleoFalso() {
         'juegoDetener',
         'juegoGuardar',
         'juegoAbrir',
+        'juegoTablero',
+        'juegoRetoProbar',
+        'juegoRetoPista',
+        'juegoRetoSolucion',
+        'juegoSonido',
+        'juegoProgresoReiniciar',
         'pathEditorLeer',
         'pathEditorVistaPrevia',
         'pathEditorGuardar',
@@ -1640,6 +1646,12 @@ describe('registrarIpc', () => {
         'herramientas.juegoDetener',
         'herramientas.juegoGuardar',
         'herramientas.juegoAbrir',
+        'herramientas.juegoTablero',
+        'herramientas.juegoRetoProbar',
+        'herramientas.juegoRetoPista',
+        'herramientas.juegoRetoSolucion',
+        'herramientas.juegoSonido',
+        'herramientas.juegoProgresoReiniciar',
         'herramientas.optimizarPdf',
         'herramientas.conversionesDocumento',
         'herramientas.operarPdf',
@@ -3144,6 +3156,53 @@ describe('IPC de la Etapa B', () => {
     } finally {
       rmSync(carpeta, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
     }
+  });
+
+  it('los retos guiados solo aceptan un id del catálogo, código acotado y la confirmación del diálogo', async () => {
+    const { f, llamar } = montar();
+    for (const malo of [
+      null,
+      { id: '../js-01', codigo: 'x', version: null },
+      { id: 'js-1', codigo: 'x', version: null },
+      { id: 'js-01', codigo: 5, version: null },
+      { id: 'js-01', codigo: 'x'.repeat(256 * 1024 + 1), version: null },
+      { id: 'js-01', codigo: 'x', version: '../' + 'y'.repeat(60) },
+      { id: 'js-01', codigo: 'x' },
+    ]) {
+      expect((await llamar('herramientas.juegoRetoProbar', malo)).ok).toBe(false);
+    }
+    expect(f['juegoRetoProbar']).not.toHaveBeenCalled();
+    expect(
+      (
+        await llamar('herramientas.juegoRetoProbar', {
+          id: 'js-01',
+          codigo: 'console.log(1)',
+          version: null,
+          entradas: ['x'],
+          plazoSeg: 999,
+          lenguaje: 'bash',
+        })
+      ).ok,
+    ).toBe(true);
+    // Las pruebas, el plazo y el lenguaje salen del catálogo: de la ventana solo pasan estos tres.
+    expect(f['juegoRetoProbar']).toHaveBeenCalledWith({
+      id: 'js-01',
+      codigo: 'console.log(1)',
+      version: null,
+    });
+    for (const canal of ['herramientas.juegoRetoPista', 'herramientas.juegoRetoSolucion']) {
+      expect((await llamar(canal, 'JS-01')).ok).toBe(false);
+      expect((await llamar(canal, { id: 'js-01' })).ok).toBe(false);
+      expect((await llamar(canal, 'sql-08')).ok).toBe(true);
+    }
+    expect(f['juegoRetoSolucion']).toHaveBeenCalledWith('sql-08');
+    expect((await llamar('herramientas.juegoSonido', 'sí')).ok).toBe(false);
+    expect((await llamar('herramientas.juegoSonido', true)).ok).toBe(true);
+    // Sin `true` exacto llega `confirmado: false` y el núcleo se niega a borrar.
+    await llamar('herramientas.juegoProgresoReiniciar', 'true');
+    expect(f['juegoProgresoReiniciar']).toHaveBeenLastCalledWith({ confirmado: false });
+    await llamar('herramientas.juegoProgresoReiniciar', true);
+    expect(f['juegoProgresoReiniciar']).toHaveBeenLastCalledWith({ confirmado: true });
   });
 
   it('el conversor de documentos solo acepta rutas de diálogos y formatos de la lista', async () => {
