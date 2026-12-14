@@ -11,7 +11,13 @@ import { idioma, textos } from '../../i18n';
 import { destinoIa } from '../../rutas';
 import { useDictado } from '../../stores/dictado';
 import { abrirMicrofonoConNivel, reproducirWav } from '../../utilidades/audioVoz';
-import { esVozNube, idVozNeuronal, vozDelSistema } from '../../utilidades/colaLecturaNeuronal';
+import {
+  esVozNube,
+  idVozNeuronal,
+  idVozWindows,
+  vozDelSistema,
+  vozDeProveedor,
+} from '../../utilidades/colaLecturaNeuronal';
 import {
   ConversacionVoz,
   type EstadoHablar,
@@ -144,6 +150,42 @@ async function crearFabricaHablante(): Promise<() => Hablante> {
         respaldo: sistema,
       });
     };
+  }
+  // La voz de un proveedor de voz (P4a, Azure o ElevenLabs): mismas reglas que la anterior.
+  const deProveedor = vozDeProveedor(dictado.vozLectura);
+  if (deProveedor !== null) {
+    notaVoz.value = null;
+    const origen = props.origen;
+    const marcadores = tm.marcadoresLectura;
+    return () => {
+      if (props.sinNube()) return sistema();
+      return new HablanteNeuronal({
+        sintetizar: async (texto) =>
+          (await api().vocesNube.sintetizar({ ...deProveedor, texto, origen, marcadores })).wav,
+        reproducir: (wav) => reproducirWav(wav),
+        cancelarSintesis: () =>
+          void api()
+            .vocesNube.cancelar()
+            .catch(() => undefined),
+        respaldo: sistema,
+      });
+    };
+  }
+  // Una voz de Windows sin descarga (P4a): se sintetiza en este equipo.
+  const deWindows = idVozWindows(dictado.vozLectura);
+  if (deWindows !== null) {
+    notaVoz.value = null;
+    return () =>
+      new HablanteNeuronal({
+        sintetizar: async (texto) =>
+          (await api().vocesWindows.sintetizar({ voz: deWindows, texto })).wav,
+        reproducir: (wav) => reproducirWav(wav),
+        cancelarSintesis: () =>
+          void api()
+            .vocesWindows.cancelar()
+            .catch(() => undefined),
+        respaldo: sistema,
+      });
   }
   const vozId = idVozNeuronal(dictado.vozLectura);
   if (vozId !== null) {

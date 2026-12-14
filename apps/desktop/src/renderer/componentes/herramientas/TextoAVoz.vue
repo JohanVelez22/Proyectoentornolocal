@@ -1,16 +1,25 @@
 <script setup lang="ts">
 import type { EstadoVoz, PaqueteKokoroLocal, ResultadoVoz, VozLocal } from '@pel/core';
 import { NButton, NInput, NSlider, useMessage } from 'naive-ui';
+import type { SelectGroupOption, SelectOption } from 'naive-ui';
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
+import { useRouter } from 'vue-router';
 import { api } from '../../api';
 import { useAccion } from '../../composables/useAccion';
+import { useVoces } from '../../composables/useVoces';
 import { formatearDecimal, textos } from '../../i18n';
 import { reproducirWav, type Reproduccion } from '../../utilidades/audioVoz';
 import { nivelVoz } from '../../utilidades/calidad';
+import {
+  idVozWindows,
+  PREFIJO_NEURONAL,
+  vozDeProveedor,
+} from '../../utilidades/colaLecturaNeuronal';
 import { rellenar } from '../../utilidades/equipo';
 import { nombreIdioma } from '../../utilidades/nombresIdioma';
 import Desplegable from '../Desplegable.vue';
 import InsigniaCalidad from '../InsigniaCalidad.vue';
+import ListaVoces from '../voz/ListaVoces.vue';
 import MotorLocal from './MotorLocal.vue';
 
 /**
@@ -34,7 +43,8 @@ const estado = ref<EstadoVoz | null>(null);
 const texto = ref('');
 const velocidad = ref(1);
 const vozElegida = ref<string | null>(null);
-const ultimo = ref<ResultadoVoz | null>(null);
+/** El último audio generado (el de un proveedor no trae la duración). */
+const ultimo = ref<{ wav: Uint8Array; segundos?: number } | null>(null);
 const sonando = ref<Reproduccion | null>(null);
 /** Muestra ya generada de cada voz instalada (se hace al instalarla). */
 const muestras = new Map<string, ResultadoVoz>();
@@ -62,12 +72,62 @@ const datosVoz = (v: VozLocal): string =>
 
 const motorListo = computed(() => estado.value?.motor.instalado === true);
 const instaladas = computed(() => estado.value?.voces.filter((v) => v.instalado) ?? []);
-const opcionesVoz = computed(() =>
-  instaladas.value.map((v) => ({ label: etiqueta(v), value: v.id })),
+/**
+ * La lista única de voces (P4a): además de las naturales instaladas, aquí se puede generar audio
+ * con una voz de Windows (sin descarga) o con la de un proveedor de voz ya configurado.
+ */
+const todas = useVoces();
+const tg = textos.p4voz.grupos;
+const router = useRouter();
+const otrasVoces = computed(() =>
+  todas.filas.value.filter((v) => v.proveedor !== 'local' && v.falta === null),
 );
+const esLocal = (valor: string | null): boolean => valor !== null && !valor.includes(':');
+const opcionesVoz = computed(() => {
+  const lista: (SelectOption | SelectGroupOption)[] = instaladas.value.map((v) => ({
+    label: etiqueta(v),
+    value: v.id,
+  }));
+  for (const p of ['windows', 'azure', 'elevenlabs'] as const) {
+    const suyas = otrasVoces.value.filter((v) => v.proveedor === p);
+    if (suyas.length === 0) continue;
+    lista.push({
+      type: 'group',
+      label: p === 'windows' ? tg.windows : `${tg[p]} · ${textos.p4voz.lista.enNube}`,
+      key: `grupo-${p}`,
+      children: suyas.map((v) => ({
+        label:
+          v.idioma === '*' ? v.nombre : `${nombreIdioma(v.idioma, interfaz.value)} · ${v.nombre}`,
+        value: v.clave,
+      })),
+    } as SelectGroupOption);
+  }
+  return lista;
+});
+/** La voz elegida con la forma de la lista (`neuronal:…`, `windows:…`), para marcarla en ella. */
+const claveElegida = computed(() =>
+  vozElegida.value === null
+    ? null
+    : esLocal(vozElegida.value)
+      ? `${PREFIJO_NEURONAL}${vozElegida.value}`
+      : vozElegida.value,
+);
+async function usarVoz(clave: string): Promise<void> {
+  if (clave.startsWith(PREFIJO_NEURONAL)) await cargar();
+  vozElegida.value = clave.startsWith(PREFIJO_NEURONAL)
+    ? clave.slice(PREFIJO_NEURONAL.length)
+    : clave;
+}
+const seccionDescargas = ref<HTMLElement | null>(null);
+function irADescargas(): void {
+  seccionDescargas.value?.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
+}
+function irAProveedores(): void {
+  void router.push({ name: 'ia', params: { pestana: 'voz' } });
+}
 const puedeEscuchar = computed(
   () =>
-    motorListo.value &&
+    (motorListo.value || !esLocal(vozElegida.value)) &&
     vozElegida.value !== null &&
     texto.value.trim() !== '' &&
     texto.value.length <= MAX_TEXTO &&
@@ -112,9 +172,35 @@ async function cargar(): Promise<void> {
   const e = await ejecutar('estado', () => api().herramientas.vozEstado());
   if (!e) return;
   estado.value = e;
+  // La lista única comparte este estado: una voz recién instalada o quitada se ve en ella.
+  todas.estado.local = e;
   const ids = e.voces.filter((v) => v.instalado).map((v) => v.id);
+  if (vozElegida.value !== null && !esLocal(vozElegida.value)) return;
   if (vozElegida.value === null || !ids.includes(vozElegida.value))
     vozElegida.value = ids[0] ?? null;
+}
+
+/** Genera el audio con la voz elegida: natural local, de Windows o de un proveedor de voz. */
+async function sintetizarCon(voz: string): Promise<{ wav: Uint8Array; segundos?: number }> {
+  const deWindows = idVozWindows(voz);
+  if (deWindows !== null) {
+    return api().vocesWindows.sintetizar({
+      voz: deWindows,
+      texto: texto.value,
+      velocidad: velocidad.value,
+    });
+  }
+  const deProveedor = vozDeProveedor(voz);
+  if (deProveedor !== null) {
+    return api().vocesNube.sintetizar({
+      ...deProveedor,
+      texto: texto.value,
+      origen: 'prueba',
+      velocidad: velocidad.value,
+      marcadores: textos.multimedia.marcadoresLectura,
+    });
+  }
+  return api().herramientas.vozSintetizar(texto.value, voz, velocidad.value);
 }
 
 function detener(): void {
@@ -123,7 +209,7 @@ function detener(): void {
 }
 
 /** Reproduce un WAV (el último o una muestra) con Web Audio. */
-async function sonar(r: ResultadoVoz): Promise<void> {
+async function sonar(r: { wav: Uint8Array }): Promise<void> {
   detener();
   try {
     const rep = await reproducirWav(r.wav);
@@ -139,9 +225,7 @@ async function sonar(r: ResultadoVoz): Promise<void> {
 async function escuchar(): Promise<void> {
   if (!puedeEscuchar.value || vozElegida.value === null) return;
   const voz = vozElegida.value;
-  const r = await ejecutar('sintetizar', () =>
-    api().herramientas.vozSintetizar(texto.value, voz, velocidad.value),
-  );
+  const r = await ejecutar('sintetizar', () => sintetizarCon(voz));
   if (r) {
     ultimo.value = r;
     await sonar(r);
@@ -173,7 +257,12 @@ async function prepararMuestra(id: string): Promise<void> {
   }
 }
 
-const cancelar = (): void => void api().herramientas.vozCancelar();
+function cancelar(): void {
+  const voz = vozElegida.value;
+  if (idVozWindows(voz) !== null) void api().vocesWindows.cancelar();
+  else if (vozDeProveedor(voz) !== null) void api().vocesNube.cancelar();
+  else void api().herramientas.vozCancelar();
+}
 
 async function guardar(): Promise<void> {
   const r = ultimo.value;
@@ -249,7 +338,7 @@ onBeforeUnmount(() => {
   <div class="herr">
     <p class="herr-tenue">{{ t.ayuda }}</p>
 
-    <template v-if="motorListo">
+    <template v-if="motorListo || otrasVoces.length">
       <div class="herr-etiqueta">{{ t.voz }}</div>
       <Desplegable
         v-if="opcionesVoz.length"
@@ -301,7 +390,7 @@ onBeforeUnmount(() => {
           >{{ t.guardarWav }}</NButton
         >
       </div>
-      <p v-if="ultimo" class="herr-tenue">
+      <p v-if="ultimo && ultimo.segundos !== undefined" class="herr-tenue">
         {{ rellenar(t.duracion, { segundos: formatearDecimal(ultimo.segundos, 1) }) }}
       </p>
     </template>
@@ -320,7 +409,16 @@ onBeforeUnmount(() => {
       @quitar="quitarMotor"
     />
 
-    <h3 class="titulo">{{ t.vocesTitulo }}</h3>
+    <ListaVoces
+      class="todas"
+      con-usar
+      :elegida="claveElegida"
+      @usar="usarVoz"
+      @descargar="irADescargas"
+      @configurar="irAProveedores"
+    />
+
+    <h3 ref="seccionDescargas" class="titulo">{{ t.vocesTitulo }}</h3>
     <p class="herr-tenue">{{ t.vocesAyuda }}</p>
     <!-- El motivo de los «Instalar» desactivados, antes de la lista y no al final (F37). -->
     <p v-if="estado && !motorListo" class="aviso-local">{{ t.primeroPrograma }}</p>
@@ -426,6 +524,9 @@ onBeforeUnmount(() => {
   display: flex;
   flex-direction: column;
   gap: var(--wc-esp-1);
+}
+.todas {
+  margin-top: var(--wc-esp-6);
 }
 .lista-motores {
   display: flex;

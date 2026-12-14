@@ -6,9 +6,12 @@ import {
   ColaLectura,
   esVozNube,
   idVozNeuronal,
+  idVozWindows,
   trozosNeuronales,
   vozDelSistema,
+  vozDeProveedor,
   type DependenciasCola,
+  type ProveedorVozGuardado,
 } from '../utilidades/colaLecturaNeuronal';
 import {
   elegirVoz,
@@ -114,6 +117,42 @@ function depsNube(
         .catch(() => undefined),
   };
 }
+/** Una voz de Windows sin descarga (P4a): se sintetiza en este equipo, nada sale. */
+function depsWindows(voz: string): DependenciasCola {
+  return {
+    sintetizar: async (texto) => (await api().vocesWindows.sintetizar({ voz, texto })).wav,
+    reproducir: (wav) => reproducirWav(wav),
+    cancelarSintesis: () =>
+      void api()
+        .vocesWindows.cancelar()
+        .catch(() => undefined),
+  };
+}
+/** La voz de un proveedor de voz (P4a): el proceso principal pone la clave y comprueba el aviso. */
+function depsProveedorVoz(
+  proveedor: ProveedorVozGuardado,
+  voz: string,
+  origen: 'zenpas' | 'chat' | 'prueba',
+  marcadores: { ruta: string; clave: string } | undefined,
+): DependenciasCola {
+  return {
+    sintetizar: async (texto) =>
+      (
+        await api().vocesNube.sintetizar({
+          proveedor,
+          voz,
+          texto,
+          origen,
+          ...(marcadores ? { marcadores } : {}),
+        })
+      ).wav,
+    reproducir: (wav) => reproducirWav(wav),
+    cancelarSintesis: () =>
+      void api()
+        .vocesNube.cancelar()
+        .catch(() => undefined),
+  };
+}
 /** Para el historial de uso: la prueba de IA › Voz, Zen-Pas o el Chat. */
 const origenDe = (id: string): 'zenpas' | 'chat' | 'prueba' =>
   id === 'prueba-voz' ? 'prueba' : id.startsWith('lobo-') ? 'zenpas' : 'chat';
@@ -134,8 +173,21 @@ function leer(id: string, md: string, o: OpcionesLectura): boolean {
   const texto = textoParaLeer(md, o.etiquetaCodigo);
   const vozId = idVozNeuronal(o.voz);
   if (vozId !== null && texto !== '') return leerPorTrozos(id, texto, depsNeuronales(vozId), o);
-  const nube = esVozNube(o.voz);
-  if (nube && !o.sinNube && texto !== '') {
+  const deWindows = idVozWindows(o.voz);
+  if (deWindows !== null && texto !== '')
+    return leerPorTrozos(id, texto, depsWindows(deWindows), o);
+  const deProveedor = vozDeProveedor(o.voz);
+  const nube = esVozNube(o.voz) || deProveedor !== null;
+  if (deProveedor !== null && !o.sinNube && texto !== '') {
+    const deps = depsProveedorVoz(
+      deProveedor.proveedor,
+      deProveedor.voz,
+      origenDe(id),
+      o.marcadores,
+    );
+    return leerPorTrozos(id, texto, deps, o);
+  }
+  if (nube && deProveedor === null && !o.sinNube && texto !== '') {
     return leerPorTrozos(id, texto, depsNube(origenDe(id), o.marcadores), o);
   }
   if (!sintesisDisponible()) return false;
