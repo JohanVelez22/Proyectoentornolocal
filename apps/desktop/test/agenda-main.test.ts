@@ -37,6 +37,8 @@ describe('notificación del sistema de la Agenda y del Reloj', () => {
       a.recordatorio({
         id: 'x',
         recordatorioId: 'y',
+        motivo: '',
+        sonido: 'suave',
         titulo: 'Llamar',
         programado: 1,
         disparado: 2,
@@ -52,6 +54,8 @@ describe('notificación del sistema de la Agenda y del Reloj', () => {
     a.recordatorio({
       id: 'x',
       recordatorioId: 'y',
+      motivo: '',
+      sonido: 'suave',
       titulo: 'Viejo',
       programado: 1,
       disparado: 2,

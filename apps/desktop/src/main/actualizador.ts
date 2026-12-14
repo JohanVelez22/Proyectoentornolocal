@@ -54,6 +54,11 @@ export interface DepsActualizador {
   /** Respaldo del entorno antes de instalar; devuelve su ruta. Si lanza, no se instala. */
   respaldoPrevio(): Promise<string>;
   emitir(e: EstadoActualizador): void;
+  /**
+   * P4b: hay una versión nueva de la que todavía no se había avisado. Se llama UNA vez por versión
+   * (queda apuntada en `avisada`), no en cada arranque ni en cada «Buscar ahora».
+   */
+  avisarVersion?(version: string): void;
   ahora?(): Date;
 }
 
@@ -162,6 +167,16 @@ export class ServicioActualizador {
         this.fase = 'disponible';
         this.nueva = v.version;
         this.notas = v.notas === null ? null : enmascararSecretos(v.notas).slice(0, 4000);
+        if (this.d.avisarVersion && this.cfg.avisada !== v.version) {
+          // Primero se apunta: si el aviso falla, no se repite en cada arranque.
+          await this.d.guardar({ avisada: v.version });
+          this.cfg = { ...this.cfg, avisada: v.version };
+          try {
+            this.d.avisarVersion(v.version);
+          } catch {
+            // El aviso es un extra: la actualización se sigue ofreciendo en Ajustes.
+          }
+        }
       } else {
         this.fase = 'inactivo';
         this.nueva = null;

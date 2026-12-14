@@ -55,6 +55,10 @@ export type {
   ResultadoPowerShell7,
 };
 import type {
+  CambiosP4,
+  ConversacionHallada,
+  EstadoCorreoAvisos,
+  EstadoRemotos,
   ComprobacionSitio,
   ElementoPlan,
   RequisitoProyecto,
@@ -1197,6 +1201,9 @@ export interface CertificadoGuardado {
   clave: string;
 }
 
+/** P4b: el bloque `p4` de la configuración. */
+export type ConfigP4 = Config['p4'];
+
 export interface ApiEntorno {
   estadoGeneral(): Promise<EstadoGeneral>;
   /** Carpeta de datos del programa (solo lectura). */
@@ -1895,6 +1902,8 @@ export interface ApiEntorno {
     borrar(id: string, confirmado: boolean): Promise<void>;
     /** Borra todas las conversaciones; exige `confirmado: true`. */
     borrarTodo(confirmado: boolean): Promise<void>;
+    /** P4b: busca en los títulos y en el texto guardado (sin acentos ni mayúsculas). */
+    buscar(consulta: string): Promise<ConversacionHallada[]>;
     /**
      * Un mensaje. `id` lo elige la ventana (sirve para cancelar y reconocer los trozos). Sin la decisión
      * `secretos`, un texto con forma de clave no sale. Un proveedor que saca el texto del equipo exige
@@ -3469,6 +3478,8 @@ export interface ApiEntorno {
     posponer(pendienteId: string, minutos: number): Promise<void>;
     /** Cierra un aviso (o todos, sin id) sin posponerlo. */
     descartar(pendienteId?: string): Promise<void>;
+    /** P4b: «Otra hora»: el aviso vuelve a sonar en ese instante (futuro, como mucho a un año). */
+    aplazar(pendienteId: string, hasta: number): Promise<void>;
     crearNota(n: EntradaAgendaNota): Promise<Nota>;
     editarNota(id: string, n: EntradaAgendaNota): Promise<Nota>;
     borrarNota(id: string): Promise<void>;
@@ -3481,6 +3492,41 @@ export interface ApiEntorno {
     googleQuitar(): Promise<void>;
     googleRefrescar(): Promise<EstadoGoogle>;
     googleEventos(): Promise<EventoExterno[]>;
+  };
+  /**
+   * P4b: historial de Zen-Pas. Se guarda en el equipo (sin secretos; de los adjuntos, nada) salvo
+   * que «Guardar el historial» esté apagado en Ajustes.
+   */
+  zenpas: {
+    conversaciones(): Promise<ResumenConversacion[]>;
+    buscar(consulta: string): Promise<ConversacionHallada[]>;
+    obtener(id: string): Promise<Conversacion>;
+    /** Guarda una pregunta y su respuesta en la conversación `id` (o en una nueva con `null`). */
+    guardarTurno(
+      id: string | null,
+      pregunta: string,
+      respuesta: string,
+    ): Promise<{ id: string; titulo: string }>;
+    renombrar(id: string, titulo: string): Promise<Conversacion>;
+    /** Exige `confirmado: true` (el diálogo de confirmación). */
+    borrar(id: string, confirmado: boolean): Promise<void>;
+  };
+  /** P4b: ajustes de historial, cambios remotos de Git y avisos por correo. */
+  p4: {
+    leer(): Promise<ConfigP4>;
+    configurar(cambios: CambiosP4): Promise<ConfigP4>;
+  };
+  /** P4b: cambios remotos de los repositorios de los proyectos (git fetch periódico, sin credenciales nuevas). */
+  remotos: {
+    estado(): Promise<EstadoRemotos>;
+    /** «Comprobar ahora». */
+    revisar(): Promise<EstadoRemotos>;
+  };
+  /** P4b: avisos por correo con el SMTP propio. La clave nunca viaja a la ventana. */
+  avisosCorreo: {
+    estado(): Promise<EstadoCorreoAvisos>;
+    /** «Enviar prueba»: exige `confirmado: true`. */
+    probar(confirmado: boolean): Promise<ResultadoEnvio>;
   };
   /** Reloj (P10): alarmas persistentes, temporizadores y zonas; suenan desde el proceso principal. */
   reloj: {
@@ -4613,6 +4659,20 @@ export const RUTAS_IPC = [
   'agenda.borrarRecordatorio',
   'agenda.posponer',
   'agenda.descartar',
+  'chat.buscar',
+  'agenda.aplazar',
+  'zenpas.conversaciones',
+  'zenpas.buscar',
+  'zenpas.obtener',
+  'zenpas.guardarTurno',
+  'zenpas.renombrar',
+  'zenpas.borrar',
+  'p4.leer',
+  'p4.configurar',
+  'remotos.estado',
+  'remotos.revisar',
+  'avisosCorreo.estado',
+  'avisosCorreo.probar',
   'agenda.crearNota',
   'agenda.editarNota',
   'agenda.borrarNota',
@@ -4879,4 +4939,5 @@ export const EVENTOS_IPC = [
   'reloj:aviso',
   'reloj:cambio',
   'actualizador:estado',
+  'remotos:cambio',
 ] as const satisfies readonly (keyof EventosNucleo)[];

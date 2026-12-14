@@ -9,11 +9,14 @@
 import type { AvisoAgenda, AvisoReloj } from '@pel/core';
 import type { NotificacionNativa } from './notificaciones';
 import type { TextosMain } from './textos';
+import { textoPrevio, type TextosP4Main } from '../shared/textosP4';
 
 export interface DepsAvisosAgenda {
   soportada: () => boolean;
   crear: (o: { title: string; body: string; silent: boolean }) => NotificacionNativa;
   textos: () => TextosMain;
+  /** P4b: textos de los avisos previos («Falta 1 hora»). Sin ellos, el previo no se notifica. */
+  textosP4?: () => TextosP4Main;
   /** Clic en la notificación: trae la ventana al frente. */
   alClic: () => void;
 }
@@ -31,12 +34,12 @@ export class AvisosAgenda {
 
   constructor(private readonly d: DepsAvisosAgenda) {}
 
-  private mostrar(title: string, body: string): boolean {
+  private mostrar(title: string, body: string, silent = false): boolean {
     if (!this.d.soportada()) return false;
     let n: NotificacionNativa;
     try {
-      // `silent: false`: el sistema reproduce su sonido de notificación.
-      n = this.d.crear({ title, body, silent: false });
+      // Sin `silent`, el sistema reproduce su sonido de notificación.
+      n = this.d.crear({ title, body, silent });
     } catch (e) {
       console.error('No se pudo crear la notificación:', e instanceof Error ? e.name : e);
       return false;
@@ -51,11 +54,24 @@ export class AvisosAgenda {
     return true;
   }
 
-  recordatorio(a: AvisoAgenda): boolean {
+  /**
+   * Un recordatorio. Con `silencio` (P4b: la ventana de la alarma ya suena con el tono elegido) la
+   * notificación no añade el sonido del sistema. Un aviso previo dice cuánto falta; el motivo, si lo
+   * hay, va detrás del título.
+   */
+  recordatorio(a: AvisoAgenda, o: { silencio?: boolean } = {}): boolean {
     const t = this.d.textos();
+    const motivo = limpio(a.motivo ?? '', 300);
+    const cuerpo = motivo ? `${limpio(a.titulo)}\n${motivo}` : limpio(a.titulo);
+    if (a.previoMin !== undefined) {
+      const p = this.d.textosP4?.();
+      if (!p) return false;
+      return this.mostrar(`${p.previoTitulo} · ${textoPrevio(p, a.previoMin)}`, cuerpo);
+    }
     return this.mostrar(
       a.perdido ? t.recordatorioPerdidoTitulo : t.recordatorioTitulo,
-      limpio(a.titulo),
+      cuerpo,
+      o.silencio === true,
     );
   }
 

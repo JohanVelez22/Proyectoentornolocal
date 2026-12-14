@@ -347,6 +347,7 @@ const api: ApiEntorno = {
     renombrar: (id, titulo) => invocar('chat.renombrar', id, titulo),
     borrar: (id, confirmado) => invocar('chat.borrar', id, confirmado),
     borrarTodo: (confirmado) => invocar('chat.borrarTodo', confirmado),
+    buscar: (consulta) => invocar('chat.buscar', consulta),
     enviar: (peticion) => invocar('chat.enviar', peticion),
     cancelar: (id) => invocar('chat.cancelar', id),
     aceptarNube: (ids, confirmado) => invocar('chat.aceptarNube', ids, confirmado),
@@ -1143,6 +1144,7 @@ const api: ApiEntorno = {
     posponer: (id, minutos) => invocar('agenda.posponer', id, minutos),
     descartar: (id) =>
       id === undefined ? invocar('agenda.descartar') : invocar('agenda.descartar', id),
+    aplazar: (id, hasta) => invocar('agenda.aplazar', id, hasta),
     crearNota: (n) => invocar('agenda.crearNota', n),
     editarNota: (id, n) => invocar('agenda.editarNota', id, n),
     borrarNota: (id) => invocar('agenda.borrarNota', id),
@@ -1152,6 +1154,27 @@ const api: ApiEntorno = {
     googleQuitar: () => invocar('agenda.googleQuitar'),
     googleRefrescar: () => invocar('agenda.googleRefrescar'),
     googleEventos: () => invocar('agenda.googleEventos'),
+  },
+  zenpas: {
+    conversaciones: () => invocar('zenpas.conversaciones'),
+    buscar: (consulta) => invocar('zenpas.buscar', consulta),
+    obtener: (id) => invocar('zenpas.obtener', id),
+    guardarTurno: (id, pregunta, respuesta) =>
+      invocar('zenpas.guardarTurno', id, pregunta, respuesta),
+    renombrar: (id, titulo) => invocar('zenpas.renombrar', id, titulo),
+    borrar: (id, confirmado) => invocar('zenpas.borrar', id, confirmado),
+  },
+  p4: {
+    leer: () => invocar('p4.leer'),
+    configurar: (cambios) => invocar('p4.configurar', cambios),
+  },
+  remotos: {
+    estado: () => invocar('remotos.estado'),
+    revisar: () => invocar('remotos.revisar'),
+  },
+  avisosCorreo: {
+    estado: () => invocar('avisosCorreo.estado'),
+    probar: (confirmado) => invocar('avisosCorreo.probar', confirmado),
   },
   reloj: {
     estado: () => invocar('reloj.estado'),

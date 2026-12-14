@@ -25,6 +25,7 @@ import {
   datosPermitidos,
   esClaveCorta,
   type OpcionesBusqueda,
+  CorreoAvisos,
   ErrorWolf,
   urlBaseLocalIa,
   IDS_REVISION,
@@ -92,6 +93,8 @@ import { manualEmbebido } from './manualLobo';
 import { SECRETOS_NO_DISPONIBLES, type AlmacenSecretos } from './secretos';
 import { MANEJADORES_TERMINAL_REMOTA } from './terminalRemotaIpc';
 import { MANEJADORES_AGENDA } from './agendaIpc';
+import { MANEJADORES_P4 } from './p4Ipc';
+import { textosP4Main, type TextosP4Main } from '../shared/textosP4';
 import {
   CANAL_EVENTO,
   EVENTOS_IPC,
@@ -780,6 +783,10 @@ export interface OpcionesIpc {
   metricas?: ControlMetricas;
   /** Actualizador de la app (F3); sin él, sus canales responden con un error. */
   actualizador?: ServicioActualizador;
+  /** P4b: avisos por correo (sin él, uno apagado: pruebas). */
+  correoAvisos?: CorreoAvisos;
+  /** P4b: textos del proceso principal en el idioma de la interfaz. */
+  textosP4?: () => TextosP4Main;
   /** Telegram (G3t); sin él, sus canales responden con un error. */
   telegram?: ServicioTelegram;
   /** Captura de pantalla (D35); sin ella, la captura no está disponible. */
@@ -845,6 +852,9 @@ type Contexto = ApiSistema & {
   instalaciones: Map<string, AbortController>;
   /** Chat libre (G3c); se crea la primera vez que se usa. */
   chat: () => ServicioChat;
+  /** P4b: avisos por correo y textos del proceso principal. */
+  correoAvisos: () => CorreoAvisos;
+  textosP4: () => TextosP4Main;
   /** Mensajes del Chat en curso, por id, para poder detenerlos. */
   peticionesChat: Map<string, AbortController>;
   /** Dictado y lecturas en la nube en curso, por ventana. */
@@ -4095,6 +4105,7 @@ const TABLA: Record<RutaIpc, Manejador> = {
     ),
   ...MANEJADORES_TERMINAL_REMOTA,
   ...MANEJADORES_AGENDA,
+  ...MANEJADORES_P4,
   'miRed.lectura': (n) => n.miRed.lectura(),
   'miRed.conexion': (n) => n.miRed.conexion(),
   'miRed.ipPublica': (n, _s, confirmacion) => n.miRed.ipPublica(confirmado(confirmacion)),
@@ -4712,6 +4723,7 @@ export function registrarIpc(
   const contenedores = opciones.contenedores ?? new SeguimientosContenedores();
   const secretos = opciones.secretos ?? SECRETOS_NO_DISPONIBLES;
   let clienteHttp: ClienteHttp | null = opciones.clienteHttp ?? null;
+  let correoAvisos: CorreoAvisos | null = null;
   const servidorEjemplo = opciones.servidorEjemplo ?? new ServidorEjemplo();
   let laboratorioGit: LaboratorioGit | null = opciones.laboratorioGit ?? null;
   let lobo: AsistenteLobo | null = null;
@@ -4765,6 +4777,15 @@ export function registrarIpc(
     peticionesLobo,
     instalaciones,
     chat: () => (chat ??= nucleo.crearChat()),
+    correoAvisos: () =>
+      (correoAvisos ??=
+        opciones.correoAvisos ??
+        new CorreoAvisos({
+          config: async () => (await nucleo.config.leer()).p4.correo,
+          proveedor: (id) => nucleo.smtp.proveedor(id),
+          clave: (id) => secretos.leer(`smtp:${id}`),
+        })),
+    textosP4: opciones.textosP4 ?? (() => textosP4Main(null)),
     peticionesChat,
     voz,
   };

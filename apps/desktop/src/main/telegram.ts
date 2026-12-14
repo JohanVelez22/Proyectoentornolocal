@@ -18,11 +18,12 @@ import {
 } from '@pel/core';
 import { textoAviso } from '../shared/textosAvisos';
 import { textosCorreoTelegram, textosTelegram } from '../shared/textosTelegram';
+import { textosP4Main } from '../shared/textosP4';
 import type { AlmacenSecretos } from './secretos';
 
 export interface DepsTelegramMain {
   nucleo: Pick<Nucleo, 'rutas' | 'servicios' | 'eventos' | 'procesos' | 'smtp'> &
-    Partial<Pick<Nucleo, 'vozSintetizarWav'>>;
+    Partial<Pick<Nucleo, 'vozSintetizarWav' | 'agendaParaTelegram'>>;
   secretos: Pick<AlmacenSecretos, 'leer' | 'guardar' | 'borrar' | 'estado'>;
   /** El asistente (Zen-Pas): sus reglas, su guardia de secretos y su aviso de nube. */
   lobo: () => AsistenteLobo;
@@ -122,6 +123,10 @@ export function crearTelegram(d: DepsTelegramMain): ServicioTelegram {
     borrarToken: () => secretos.borrar('telegram'),
     estadoToken: () => secretos.estado('telegram'),
     textos: () => textosTelegram(d.idioma()),
+    // P4b: la Agenda por órdenes cerradas (/agenda, /recordar…). Crear, cambiar o borrar piden PIN.
+    ...(n.agendaParaTelegram
+      ? { agenda: n.agendaParaTelegram(), textosAgenda: () => textosP4Main(d.idioma()).agenda }
+      : {}),
     servicios: serviciosParaTelegram(n),
     preguntar: async (pregunta, o) => {
       // La clave del proveedor sale del almacén (nunca de Telegram) y no vuelve en ningún texto.
