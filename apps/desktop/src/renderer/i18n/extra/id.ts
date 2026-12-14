@@ -14,6 +14,7 @@ import { r11Id } from '../r11/id';
 import { p10Id } from '../p10/id';
 import { p2Id } from '../p2/id';
 import { p3Id } from '../p3/id';
+import { p6Id } from '../p6/id';
 import { q5bId } from '../q5b/id';
 import { telegramPantallaId } from '../telegramPantalla/id';
 
@@ -6918,6 +6919,7 @@ export const idExtra: TextosParciales = {
   p10: p10Id,
   p2: p2Id,
   p3: p3Id,
+  prepararIa: p6Id,
   telegramPantalla: telegramPantallaId,
   github: githubId.ui,
   primerosPasos: {
