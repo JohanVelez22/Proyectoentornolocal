@@ -37,6 +37,8 @@ export const usePreferencias = defineStore('preferencias', () => {
   const asistenteVisto = ref(true);
   /** El asistente de primeros pasos ya se completó u omitió (true hasta leerlo: no se abre solo). */
   const asistenteConfigVisto = ref(true);
+  /** «Preparar la IA local» ya se ofreció al abrir (true hasta leerlo: no se abre solo). */
+  const asistenteIaVisto = ref(true);
   /** Ya se avisó del costo de abrir un agente (se muestra una sola vez). */
   const avisoCostoAgentes = ref(false);
   /** Muestra las secciones avanzadas de la barra lateral (Contenedores). */
@@ -59,6 +61,7 @@ export const usePreferencias = defineStore('preferencias', () => {
     acento.value = p.acento;
     asistenteVisto.value = p.asistenteVisto;
     asistenteConfigVisto.value = p.asistenteConfigVisto !== false;
+    asistenteIaVisto.value = p.asistenteIaVisto !== false;
     avisoCostoAgentes.value = p.avisoCostoAgentes;
     seccionesAvanzadas.value = p.seccionesAvanzadas === true;
     animacionInicio.value = p.animacionInicio !== false;
@@ -86,6 +89,7 @@ export const usePreferencias = defineStore('preferencias', () => {
       acento: acento.value,
       asistenteVisto: asistenteVisto.value,
       asistenteConfigVisto: asistenteConfigVisto.value,
+      asistenteIaVisto: asistenteIaVisto.value,
       avisoCostoAgentes: avisoCostoAgentes.value,
       seccionesAvanzadas: seccionesAvanzadas.value,
       animacionInicio: animacionInicio.value,
@@ -152,6 +156,7 @@ export const usePreferencias = defineStore('preferencias', () => {
     acento,
     asistenteVisto,
     asistenteConfigVisto,
+    asistenteIaVisto,
     avisoCostoAgentes,
     seccionesAvanzadas,
     animacionInicio,
@@ -172,6 +177,7 @@ export const usePreferencias = defineStore('preferencias', () => {
     cambiarAcento: (a: string | null) => guardar({ acento: a }),
     marcarAsistenteVisto: () => guardar({ asistenteVisto: true }),
     marcarAsistenteConfigVisto: () => guardar({ asistenteConfigVisto: true }),
+    marcarAsistenteIaVisto: () => guardar({ asistenteIaVisto: true }),
     cambiarSeccionesAvanzadas: (v: boolean) => guardar({ seccionesAvanzadas: v }),
     cambiarAnimacionInicio: (v: boolean) => guardar({ animacionInicio: v }),
     cambiarAnimacionesForzadas: (v: boolean) => guardar({ animacionesForzadas: v }),

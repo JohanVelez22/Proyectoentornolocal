@@ -320,6 +320,11 @@ import type {
   EntradaExplorador,
   ExploradorLmStudioDatos,
   ExploradorOllamaDatos,
+  RecomendacionIa,
+  NivelEvaluado,
+  ModeloEvaluado,
+  IdNivelIa,
+  UsoRecomendacion,
   EstadoCatalogoOllama,
   ResumenEquipoExplorador,
   DetalleModelo,
@@ -813,6 +818,11 @@ export type {
   EntradaExplorador,
   ExploradorLmStudioDatos,
   ExploradorOllamaDatos,
+  RecomendacionIa,
+  NivelEvaluado,
+  ModeloEvaluado,
+  IdNivelIa,
+  UsoRecomendacion,
   EstadoCatalogoOllama,
   ResumenEquipoExplorador,
   DetalleModelo,
@@ -1990,6 +2000,11 @@ export interface ApiEntorno {
     bloqueEnv(): Promise<string>;
     /** Modelos sugeridos con capacidades, tamaño aproximado y memoria recomendada. */
     sugeridos(): Promise<SugerenciaModeloPublica[]>;
+    /**
+     * «Preparar la IA local» (P6): el equipo y qué modelos recomendados caben en él, por niveles.
+     * Solo lee; no descarga nada.
+     */
+    recomendacion(): Promise<RecomendacionIa>;
     /** Explorador de Ollama: catálogo completo con el veredicto de cada modelo para este equipo. */
     explorarOllama(): Promise<ExploradorOllamaDatos>;
     /** Vuelve a leer ollama.com/library; si falla lanza y sigue el catálogo anterior. */
@@ -4170,6 +4185,7 @@ export const RUTAS_IPC = [
   'ia.compatibilidad',
   'ia.bloqueEnv',
   'ia.sugeridos',
+  'ia.recomendacion',
   'ia.explorarOllama',
   'ia.actualizarCatalogo',
   'ia.explorarLmStudio',

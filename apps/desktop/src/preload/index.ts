@@ -377,6 +377,7 @@ const api: ApiEntorno = {
     compatibilidad: (nombres) => invocar('ia.compatibilidad', nombres),
     bloqueEnv: () => invocar('ia.bloqueEnv'),
     sugeridos: () => invocar('ia.sugeridos'),
+    recomendacion: () => invocar('ia.recomendacion'),
     explorarOllama: () => invocar('ia.explorarOllama'),
     actualizarCatalogo: () => invocar('ia.actualizarCatalogo'),
     explorarLmStudio: (consulta, autores) => invocar('ia.explorarLmStudio', consulta, autores),

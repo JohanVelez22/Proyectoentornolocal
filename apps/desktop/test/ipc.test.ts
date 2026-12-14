@@ -1078,6 +1078,7 @@ describe('registrarIpc', () => {
         'ia.infoDescarga',
         'ia.bloqueEnv',
         'ia.sugeridos',
+        'ia.recomendacion',
         'ia.explorarOllama',
         'ia.actualizarCatalogo',
         'ia.explorarLmStudio',

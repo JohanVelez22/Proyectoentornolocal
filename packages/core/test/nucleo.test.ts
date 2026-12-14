@@ -1537,6 +1537,7 @@ describe('Nucleo (Etapa B)', () => {
       acento: null,
       asistenteVisto: false,
       asistenteConfigVisto: false,
+      asistenteIaVisto: false,
       avisoCostoAgentes: false,
       seccionesAvanzadas: false,
       animacionInicio: true,
