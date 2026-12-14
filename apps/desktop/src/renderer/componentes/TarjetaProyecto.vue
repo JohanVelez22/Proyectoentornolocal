@@ -17,6 +17,7 @@ import {
   ChevronDown,
   Server,
   Terminal,
+  ShareOutline,
   TrashOutline,
   Warning,
 } from '@vicons/ionicons5';
@@ -99,6 +100,8 @@ const emit = defineEmits<{
   revisarReceta: [sitio: Sitio];
   verRegistros: [sitio: Sitio];
   guardarPlantilla: [sitio: Sitio];
+  /** Abrir «Exportar proyecto…» (un archivo .wolfcore). */
+  exportar: [sitio: Sitio];
   /** Abrir el gestor de variables del .env. */
   verEnv: [sitio: Sitio];
   /** Abrir el gestor de .env con variables propuestas ya cargadas (vista previa). */
@@ -148,6 +151,7 @@ const opciones: DropdownOption[] = [
   // Receta, ajustes y esquema de la base sin datos (nunca .env ni claves).
   { key: 'env', label: textos.env.accion, icon: icono(KeyOutline) },
   { key: 'plantilla', label: textos.plantillas.guardarComo, icon: icono(Albums) },
+  { key: 'exportar', label: textos.exportarProyecto.menu, icon: icono(ShareOutline) },
   // Copia de seguridad de este proyecto (y su base de WolfCore Dev) en el destino de las copias.
   { key: 'copiaNube', label: textos.copias.menuProyecto, icon: icono(CloudUploadOutline) },
   // Lleva a Agentes con el proyecto elegido: el agente se abre allí, con su diálogo.
@@ -167,6 +171,7 @@ function elegir(clave: string | number): void {
   else if (clave === 'registros') emit('verRegistros', props.sitio);
   else if (clave === 'env') emit('verEnv', props.sitio);
   else if (clave === 'plantilla') emit('guardarPlantilla', props.sitio);
+  else if (clave === 'exportar') emit('exportar', props.sitio);
   else if (clave === 'copiaNube') void copiaNube();
   else if (clave === 'agente')
     void router.push({ ...destinoIa('agentes'), query: { sitio: props.sitio.id } });

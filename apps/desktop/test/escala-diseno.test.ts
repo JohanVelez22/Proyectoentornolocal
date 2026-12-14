@@ -110,6 +110,9 @@ const MIGRADOS: string[] = [
   'componentes/DialogoRestaurarCopia.vue',
   // Ronda usuario: asistente de primeros pasos.
   'componentes/AsistentePrimerosPasos.vue',
+  // Exportar e importar un proyecto (.wolfcore): nacen con los tokens.
+  'componentes/DialogoExportarProyecto.vue',
+  'componentes/AsistenteImportarProyecto.vue',
 ];
 
 /**

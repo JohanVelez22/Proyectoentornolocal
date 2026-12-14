@@ -27,6 +27,9 @@ const NOMBRES: Readonly<Record<string, string>> = {
   rust: 'Rust',
   dotnet: '.NET',
   ruby: 'Ruby',
+  mysql: 'MySQL',
+  mariadb: 'MariaDB',
+  postgresql: 'PostgreSQL',
 };
 
 export const nombreRequisito = (servicio: string): string => NOMBRES[servicio] ?? servicio;
