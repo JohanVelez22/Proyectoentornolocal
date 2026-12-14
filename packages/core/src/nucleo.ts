@@ -7283,6 +7283,27 @@ export class Nucleo {
     return this.busquedas.rutaDeResultado(idBusqueda, idResultado);
   }
 
+  /**
+   * Un resultado de la búsqueda, archivo o CARPETA (P11a): para mostrarlo en el explorador, copiar
+   * su ruta o pasarlo a Comprimir. Igual que arriba, la ventana solo aporta los dos números.
+   */
+  elementoDeResultadoBusqueda(
+    idBusqueda: string,
+    idResultado: number,
+  ): Promise<{ ruta: string; esCarpeta: boolean }> {
+    return this.busquedas.elementoDeResultado(idBusqueda, idResultado);
+  }
+
+  /**
+   * Abre una terminal visible en la carpeta encontrada o, si el resultado es un archivo, en la
+   * carpeta que lo contiene. Usa la terminal predeterminada de Ajustes; no ejecuta ningún comando.
+   */
+  async abrirTerminalEnResultadoBusqueda(idBusqueda: string, idResultado: number): Promise<void> {
+    const e = await this.busquedas.elementoDeResultado(idBusqueda, idResultado);
+    const terminal = (await this.config.leer()).herramientas.terminal;
+    await this.plataforma.abrirTerminal(e.esCarpeta ? e.ruta : path.dirname(e.ruta), { terminal });
+  }
+
   /** Carpetas de datos de WolfCore: ni se buscan ni se comparan ni se abren en el editor. */
   private carpetasPropias(): string[] {
     return [...new Set([this.rutas.base, this.plataforma.carpetaDatos()])];

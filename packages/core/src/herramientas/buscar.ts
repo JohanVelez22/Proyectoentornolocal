@@ -679,6 +679,12 @@ const MAX_BUSQUEDAS_GUARDADAS = 6;
 const LOTE_RESULTADOS = 50;
 const ESPERA_LOTE_MS = 100;
 
+const caducado = (): ErrorWolf =>
+  new ErrorWolf(
+    'buscar.resultado_caducado',
+    'Ese resultado ya no está disponible: vuelva a buscar.',
+  );
+
 export interface LoteBusqueda {
   id: string;
   resultados: ResultadoBusqueda[];
@@ -749,34 +755,54 @@ export class Busquedas {
     for (const c of this.enCurso.values()) c.abort();
   }
 
-  /**
-   * Ruta absoluta del resultado `idResultado` de la búsqueda `idBusqueda`, solo si lo produjo el
-   * núcleo, no caducó, es un archivo normal (no una carpeta ni un enlace) y sigue existiendo.
-   */
-  async rutaDeResultado(idBusqueda: string, idResultado: number): Promise<string> {
+  /** El resultado guardado, o el error que corresponde si la búsqueda caducó o el número no es suyo. */
+  private guardado(
+    idBusqueda: string,
+    idResultado: number,
+  ): { archivo: string; esCarpeta: boolean } {
     const ahora = this.deps.ahora ?? Date.now;
     const g = this.guardadas.get(idBusqueda);
     if (!g || g.expira < ahora()) {
       this.guardadas.delete(idBusqueda);
-      throw new ErrorWolf(
-        'buscar.resultado_caducado',
-        'Ese resultado ya no está disponible: vuelva a buscar.',
-      );
+      throw caducado();
     }
     const r = g.resultados.get(idResultado);
-    if (!r || r.esCarpeta) {
+    if (!r) throw new ErrorWolf('buscar.resultado_invalido', 'Ese resultado no se puede abrir.');
+    return r;
+  }
+
+  /**
+   * Ruta absoluta del resultado `idResultado` de la búsqueda `idBusqueda`, solo si lo produjo el
+   * núcleo, no caducó, es un archivo normal (no una carpeta ni un enlace) y sigue existiendo. Es la
+   * vía del editor de código, que solo abre archivos.
+   */
+  async rutaDeResultado(idBusqueda: string, idResultado: number): Promise<string> {
+    const r = this.guardado(idBusqueda, idResultado);
+    if (r.esCarpeta) {
       throw new ErrorWolf('buscar.resultado_invalido', 'Ese resultado no se puede abrir.');
     }
+    return (await this.elementoDeResultado(idBusqueda, idResultado)).ruta;
+  }
+
+  /**
+   * El resultado tal como se encontró, sea un archivo o una CARPETA (P11a): para mostrarlo en el
+   * explorador, copiar su ruta, abrir una terminal o pasarlo a Comprimir. Mismas garantías que
+   * `rutaDeResultado`: lo produjo el núcleo, no caducó, sigue existiendo, sigue siendo lo mismo
+   * (archivo o carpeta) y no es un enlace.
+   */
+  async elementoDeResultado(
+    idBusqueda: string,
+    idResultado: number,
+  ): Promise<{ ruta: string; esCarpeta: boolean }> {
+    const r = this.guardado(idBusqueda, idResultado);
     try {
       const info = await lstat(r.archivo);
-      if (!info.isFile() || info.isSymbolicLink()) throw new Error('no es un archivo normal');
+      if (info.isSymbolicLink()) throw new Error('es un enlace');
+      if (r.esCarpeta ? !info.isDirectory() : !info.isFile()) throw new Error('ya no es lo mismo');
     } catch {
-      throw new ErrorWolf(
-        'buscar.resultado_caducado',
-        'Ese resultado ya no está disponible: vuelva a buscar.',
-      );
+      throw caducado();
     }
-    return r.archivo;
+    return { ruta: r.archivo, esCarpeta: r.esCarpeta };
   }
 
   private async correr(id: string, o: OpcionesBusqueda, control: AbortController): Promise<void> {
