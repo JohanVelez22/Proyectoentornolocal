@@ -58,6 +58,7 @@ import BarraVolver from './BarraVolver.vue';
 import { solicitudes } from '../composables/solicitudes';
 import AsistenteInicio from './AsistenteInicio.vue';
 import AsistentePrimerosPasos from './AsistentePrimerosPasos.vue';
+import DialogoPrepararIa from './DialogoPrepararIa.vue';
 import BotonDisco from './BotonDisco.vue';
 import BotonIcono from './BotonIcono.vue';
 import BotonPlegarMenu from './BotonPlegarMenu.vue';
@@ -80,6 +81,7 @@ import type { SeccionNav } from '../router';
 import { detenerEntorno, iniciarEntorno } from '../stores/entorno';
 import { resumenPastilla } from '../utilidades/pastilla';
 import { herramientaDeAviso } from '../utilidades/destinoAviso';
+import { ofrecerAlAbrir } from '../utilidades/primerArranqueIa';
 import { propsTeclado, type PropsEntradaMenu } from '../utilidades/menuTeclado';
 import {
   ANCHO_MENU,
@@ -364,22 +366,65 @@ function abrirAviso(a: Aviso): void {
 // instaladas ni sitios). Quien ya usaba la app no lo ve solo: queda marcado como visto (migración)
 // y, como antes, ve el recorrido si no lo vio y no tiene proyectos.
 let asistenteRevisado = false;
+/** Ya se decidió si se abre algún asistente de primer uso (para ofrecer después el de IA). */
+const primerUsoDecidido = ref(false);
 watch(
   () => [preferencias.cargado, servicios.cargado] as const,
   async ([prefs, entorno]) => {
     if (asistenteRevisado || !prefs || !entorno) return;
     asistenteRevisado = true;
-    if (!preferencias.asistenteConfigVisto) {
-      const enUso = await api()
-        .primerosPasos.enUso()
-        .catch(() => null);
-      if (enUso === false && sitios.lista.length === 0) {
-        solicitudes.primerosPasos = true;
-        return;
+    try {
+      if (!preferencias.asistenteConfigVisto) {
+        const enUso = await api()
+          .primerosPasos.enUso()
+          .catch(() => null);
+        if (enUso === false && sitios.lista.length === 0) {
+          solicitudes.primerosPasos = true;
+          return;
+        }
+        if (enUso === true) void preferencias.marcarAsistenteConfigVisto().catch(() => undefined);
       }
-      if (enUso === true) void preferencias.marcarAsistenteConfigVisto().catch(() => undefined);
+      if (!preferencias.asistenteVisto && sitios.lista.length === 0) solicitudes.asistente = true;
+    } finally {
+      primerUsoDecidido.value = true;
     }
-    if (!preferencias.asistenteVisto && sitios.lista.length === 0) solicitudes.asistente = true;
+  },
+  { immediate: true },
+);
+
+// «Preparar la IA local» (P6) se ofrece sola una vez, cuando ya no hay otro asistente abierto y
+// solo si no hay ningún modelo local: quien ya tiene modelos no la ve (queda marcada como vista).
+// Es opcional («Ahora no») y sigue en IA › Local.
+let ofertaIaRevisada = false;
+watch(
+  () =>
+    [
+      preferencias.cargado,
+      servicios.cargado,
+      primerUsoDecidido.value,
+      solicitudes.primerosPasos || solicitudes.asistente,
+    ] as const,
+  async ([prefs, entorno, decidido, otro]) => {
+    if (ofertaIaRevisada || !prefs || !entorno || !decidido) return;
+    if (preferencias.asistenteIaVisto) {
+      ofertaIaRevisada = true;
+      return;
+    }
+    if (otro) return;
+    ofertaIaRevisada = true;
+    const locales = await api()
+      .lobo.estado()
+      .then((e) => e.locales.length)
+      .catch(() => null);
+    const que = ofrecerAlAbrir({
+      visto: preferencias.asistenteIaVisto,
+      otroAsistenteAbierto: solicitudes.primerosPasos || solicitudes.asistente,
+      modelosLocales: locales,
+    });
+    if (que === 'ofrecer') solicitudes.prepararIa = true;
+    else if (que === 'marcar-visto') {
+      void preferencias.marcarAsistenteIaVisto().catch(() => undefined);
+    }
   },
   { immediate: true },
 );
@@ -642,6 +687,7 @@ onBeforeUnmount(() => {
     <PaletaComandos />
     <AsistenteInicio />
     <AsistentePrimerosPasos />
+    <DialogoPrepararIa />
     <SoltarArchivos />
     <!-- Lobo (F10): asistente flotante de solo lectura; se vuelve a montar al cambiar de idioma. -->
     <Lobo :key="idioma" />
