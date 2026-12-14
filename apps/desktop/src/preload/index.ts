@@ -1243,6 +1243,13 @@ const api: ApiEntorno = {
     cancelar: (id) => invocar('buscar.cancelar', id),
     prepararEditor: (idBusqueda, idResultado) =>
       invocar('buscar.prepararEditor', idBusqueda, idResultado),
+    mostrarEnCarpeta: (idBusqueda, idResultado) =>
+      invocar('buscar.mostrarEnCarpeta', idBusqueda, idResultado),
+    copiarRuta: (idBusqueda, idResultado) => invocar('buscar.copiarRuta', idBusqueda, idResultado),
+    abrirTerminal: (idBusqueda, idResultado) =>
+      invocar('buscar.abrirTerminal', idBusqueda, idResultado),
+    prepararArchivador: (idBusqueda, idResultado) =>
+      invocar('buscar.prepararArchivador', idBusqueda, idResultado),
   },
   mcp: {
     estado: () => invocar('mcp.estado'),

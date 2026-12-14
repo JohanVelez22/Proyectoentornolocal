@@ -806,6 +806,11 @@ export interface OpcionesIpc {
   exportarAyuda?: (p: PedidoExportarAyuda) => Promise<{ ruta: string } | null>;
   /** Exportar una guía de Herramientas a PDF o Word; sin él, la exportación no está disponible. */
   exportarGuia?: (p: PedidoExportarGuia) => Promise<{ ruta: string } | null>;
+  /**
+   * Muestra un archivo o una carpeta en el explorador del sistema, SELECCIONADO dentro de la carpeta
+   * que lo contiene (P11a). Solo lo llama este proceso, con una ruta que entregó el núcleo.
+   */
+  mostrarEnCarpeta?: (ruta: string) => void;
 }
 
 /** Lo que ve cada manejador además del núcleo: el sistema, las rutas elegidas y el emisor. */
@@ -836,6 +841,7 @@ type Contexto = ApiSistema & {
   arranqueSistema: ArranqueSistema;
   exportarAyuda: (p: PedidoExportarAyuda) => Promise<{ ruta: string } | null>;
   exportarGuia: (p: PedidoExportarGuia) => Promise<{ ruta: string } | null>;
+  mostrarEnCarpeta: (ruta: string) => void;
   alCambiarEditorSinGuardar: (sinGuardar: boolean) => void;
   /** Lobo (F10): asistente de solo lectura; se crea la primera vez que se usa. */
   lobo: () => AsistenteLobo;
@@ -956,6 +962,17 @@ async function opcionesBusqueda(
       : { incluirPesadas: booleano(o['incluirPesadas'], 'incluirPesadas') }),
   };
 }
+
+/** El resultado `idResultado` de la búsqueda `idBusqueda`, con los dos números ya validados. */
+const resultadoBusqueda = (
+  n: NucleoIpc,
+  idBusqueda: unknown,
+  idResultado: unknown,
+): Promise<{ ruta: string; esCarpeta: boolean }> =>
+  n.elementoDeResultadoBusqueda(
+    idCorto(idBusqueda, 'búsqueda', 64),
+    enteroPositivo(idResultado, 'resultado'),
+  );
 
 /** Ruta del .key junto al .crt elegido. */
 function rutaClave(destino: string): string {
@@ -4231,6 +4248,27 @@ const TABLA: Record<RutaIpc, Manejador> = {
       ),
       'editor',
     ) as string,
+  // P11a: las demás acciones de un resultado, que valen también para una CARPETA. La ventana solo
+  // manda los dos números; la ruta la pone el núcleo y aquí se usa sin devolverla salvo al preparar
+  // Comprimir o Descomprimir, donde queda registrada con su propósito propio (`comprimir`).
+  'buscar.mostrarEnCarpeta': async (n, s, idBusqueda, idResultado) => {
+    const e = await resultadoBusqueda(n, idBusqueda, idResultado);
+    s.mostrarEnCarpeta(e.ruta);
+  },
+  'buscar.copiarRuta': async (n, s, idBusqueda, idResultado) => {
+    const e = await resultadoBusqueda(n, idBusqueda, idResultado);
+    await s.copiar(e.ruta);
+  },
+  'buscar.abrirTerminal': (n, _s, idBusqueda, idResultado) =>
+    n.abrirTerminalEnResultadoBusqueda(
+      idCorto(idBusqueda, 'búsqueda', 64),
+      enteroPositivo(idResultado, 'resultado'),
+    ),
+  'buscar.prepararArchivador': async (n, s, idBusqueda, idResultado) => {
+    const e = await resultadoBusqueda(n, idBusqueda, idResultado);
+    s.elegidas.registrar(e.ruta, 'comprimir');
+    return e;
+  },
 
   // ---- Servidor MCP ----
   'mcp.estado': (n) => n.estadoMcp(),
@@ -4764,6 +4802,11 @@ export function registrarIpc(
     exportarGuia:
       opciones.exportarGuia ??
       (() => Promise.reject(new Error('La exportación de guías no está disponible.'))),
+    mostrarEnCarpeta:
+      opciones.mostrarEnCarpeta ??
+      (() => {
+        throw new Error('Mostrar en el explorador no está disponible.');
+      }),
     alCambiarEditorSinGuardar: opciones.alCambiarEditorSinGuardar ?? (() => undefined),
     lobo: () => (lobo ??= nucleo.crearLobo(manualEmbebido(), opciones.versionApp ?? '')),
     peticionesLobo,

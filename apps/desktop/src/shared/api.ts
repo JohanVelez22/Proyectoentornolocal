@@ -3709,6 +3709,23 @@ export interface ApiEntorno {
      * con el propósito «editor» y la devuelve para `abrirEnEditor`. Caduca a los 15 minutos.
      */
     prepararEditor(idBusqueda: string, idResultado: number): Promise<string>;
+    /**
+     * «Abrir ubicación» (P11a): muestra el resultado, archivo o CARPETA, en el explorador del
+     * sistema, seleccionado dentro de la carpeta que lo contiene.
+     */
+    mostrarEnCarpeta(idBusqueda: string, idResultado: number): Promise<void>;
+    /** Copia al portapapeles la ruta completa del resultado. */
+    copiarRuta(idBusqueda: string, idResultado: number): Promise<void>;
+    /** Abre una terminal en la carpeta encontrada o en la que contiene al archivo encontrado. */
+    abrirTerminal(idBusqueda: string, idResultado: number): Promise<void>;
+    /**
+     * Prepara pasar el resultado a Comprimir o a Descomprimir: el proceso principal registra su
+     * ruta (solo para esas dos herramientas) y la devuelve.
+     */
+    prepararArchivador(
+      idBusqueda: string,
+      idResultado: number,
+    ): Promise<{ ruta: string; esCarpeta: boolean }>;
   };
   mcp: {
     estado(): Promise<EstadoMcp>;
@@ -4696,6 +4713,10 @@ export const RUTAS_IPC = [
   'buscar.iniciar',
   'buscar.cancelar',
   'buscar.prepararEditor',
+  'buscar.mostrarEnCarpeta',
+  'buscar.copiarRuta',
+  'buscar.abrirTerminal',
+  'buscar.prepararArchivador',
   'mcp.estado',
   'mcp.iniciar',
   'mcp.detener',

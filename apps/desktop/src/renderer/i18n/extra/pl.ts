@@ -12,6 +12,7 @@ import { q11Pl } from '../q11/pl';
 import { qa022Pl } from '../qa022/pl';
 import { r11Pl } from '../r11/pl';
 import { p10Pl } from '../p10/pl';
+import { p11aPl } from '../p11a/pl';
 import { p2Pl } from '../p2/pl';
 import { p3Pl } from '../p3/pl';
 import { q5bPl } from '../q5b/pl';
@@ -7031,6 +7032,7 @@ export const plExtra: TextosParciales = {
   qa022: qa022Pl,
   r11: r11Pl,
   p10: p10Pl,
+  p11a: p11aPl,
   p2: p2Pl,
   p3: p3Pl,
   telegramPantalla: telegramPantallaPl,

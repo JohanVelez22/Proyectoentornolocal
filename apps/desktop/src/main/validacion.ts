@@ -657,7 +657,8 @@ export type PropositoRuta =
   | 'respaldoNube'
   | 'copias'
   | 'restaurarCopia'
-  | 'pdf';
+  | 'pdf'
+  | 'comprimir';
 
 /**
  * Rutas que el usuario eligió en los diálogos de esta sesión. Las rutas que leen o escriben

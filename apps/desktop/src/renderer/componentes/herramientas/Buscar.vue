@@ -7,6 +7,7 @@ import {
   NInputNumber,
   NRadioButton,
   NRadioGroup,
+  useMessage,
 } from 'naive-ui';
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue';
 import type {
@@ -18,15 +19,20 @@ import type {
 } from '../../../shared/api';
 import { api } from '../../api';
 import { abrirEnEditor } from '../../composables/abrirEnEditor';
+import { solicitudes } from '../../composables/solicitudes';
 import { useAccion } from '../../composables/useAccion';
 import { textos } from '../../i18n';
 import { useSitios } from '../../stores/sitios';
 import { traducirError } from '../../utilidades/errores';
 import Desplegable from '../Desplegable.vue';
 import EstadoVacio from '../EstadoVacio.vue';
-import { Search } from '@vicons/ionicons5';
+import MenuDesplegable from '../MenuDesplegable.vue';
+import { EllipsisHorizontal, Search } from '@vicons/ionicons5';
 
 const t = textos.herramientas.busqueda;
+/** Acciones de cada resultado (P11a): valen para archivos y para carpetas. */
+const ta = textos.p11a.buscar;
+const mensaje = useMessage();
 const { ejecutar, ocupado } = useAccion();
 const sitios = useSitios();
 
@@ -60,6 +66,8 @@ const verContenido = ref(PASO_VISTA);
 const elegido = ref<number | null>(null);
 
 let idActual: string | null = null;
+/** Se pidió cancelar antes de que llegara el id de la búsqueda: se cancela en cuanto llegue. */
+let cancelarAlLlegar = false;
 /** Eventos que llegan antes de que el invoke devuelva el id de la búsqueda. */
 let adelantados: { lote?: LoteBusqueda; fin?: FinBusqueda }[] = [];
 const bajas: (() => void)[] = [];
@@ -187,6 +195,7 @@ async function iniciar(): Promise<void> {
   errorBusqueda.value = null;
   adelantados = [];
   idActual = null;
+  cancelarAlLlegar = false;
   idMostrada.value = null;
   elegido.value = null;
   verNombres.value = PASO_VISTA;
@@ -206,10 +215,29 @@ async function iniciar(): Promise<void> {
   const guardados = adelantados;
   adelantados = [];
   for (const e of guardados) aplicar(e, id);
+  if (cancelarAlLlegar && idActual) await cancelar();
 }
 
 async function cancelar(): Promise<void> {
-  if (idActual) await ejecutar('cancelar', () => api().buscar.cancelar(idActual as string));
+  // El id aún no llegó (la búsqueda acaba de pedirse): se recuerda y se cancela al llegar.
+  if (!idActual) {
+    if (buscando.value) cancelarAlLlegar = true;
+    return;
+  }
+  cancelarAlLlegar = false;
+  const id = idActual;
+  await ejecutar('cancelar', () => api().buscar.cancelar(id));
+}
+
+/** Hay filtros que pueden estar dejando fuera lo que se busca. */
+const hayFiltros = computed(
+  () => separar(incluir.value).length > 0 || separar(excluir.value).length > 0,
+);
+
+function limpiarFiltros(): void {
+  incluir.value = '';
+  excluir.value = '';
+  void iniciar();
 }
 
 /** Se puede abrir en el editor: un archivo (no una carpeta) de la búsqueda que se muestra. */
@@ -224,6 +252,58 @@ async function abrirResultado(r: ResultadoBusqueda): Promise<void> {
   if (!id || r.esCarpeta) return;
   const ruta = await ejecutar('abrir', () => api().buscar.prepararEditor(id, r.id));
   if (ruta) abrirEnEditor(ruta);
+}
+
+/** «Abrir ubicación»: el explorador con el archivo o la CARPETA seleccionados. */
+async function abrirUbicacion(r: ResultadoBusqueda): Promise<void> {
+  const id = idMostrada.value;
+  if (id) await ejecutar('ubicacion', () => api().buscar.mostrarEnCarpeta(id, r.id));
+}
+
+/** Acción por omisión de un resultado: el archivo va al editor; la carpeta, al explorador. */
+function accionPrincipal(r: ResultadoBusqueda): void {
+  if (r.esCarpeta) void abrirUbicacion(r);
+  else void abrirResultado(r);
+}
+
+const ES_COMPRIMIDO = /\.(zip|7z|rar|tar|tgz|tbz2?|txz|tzst|tar\.(gz|bz2|xz|zst)|\d{3})$/i;
+
+type AccionExtra = 'ubicacion' | 'editor' | 'copiar' | 'terminal' | 'comprimir' | 'descomprimir';
+
+/** Lo que ofrece el menú «Más acciones» de un resultado. */
+function opcionesDe(r: ResultadoBusqueda): { key: AccionExtra; label: string }[] {
+  return [
+    ...(r.esCarpeta ? [] : [{ key: 'ubicacion' as const, label: ta.abrirUbicacion }]),
+    { key: 'copiar', label: ta.copiarRuta },
+    { key: 'terminal', label: ta.abrirTerminal },
+    { key: 'comprimir', label: ta.comprimir },
+    ...(!r.esCarpeta && ES_COMPRIMIDO.test(r.archivo)
+      ? [{ key: 'descomprimir' as const, label: ta.descomprimir }]
+      : []),
+  ];
+}
+
+async function alElegirAccion(accion: AccionExtra, r: ResultadoBusqueda): Promise<void> {
+  const id = idMostrada.value;
+  if (!id) return;
+  if (accion === 'ubicacion') await abrirUbicacion(r);
+  else if (accion === 'editor') await abrirResultado(r);
+  else if (accion === 'copiar') {
+    const hecho = await ejecutar('copiar', async () => {
+      await api().buscar.copiarRuta(id, r.id);
+      return true;
+    });
+    if (hecho) mensaje.success(ta.rutaCopiada);
+  } else if (accion === 'terminal') {
+    await ejecutar('terminal', () => api().buscar.abrirTerminal(id, r.id));
+  } else {
+    // Comprimir o Descomprimir: el proceso principal registra la ruta y la otra herramienta la toma.
+    const e = await ejecutar('archivador', () => api().buscar.prepararArchivador(id, r.id));
+    if (!e) return;
+    if (accion === 'comprimir') solicitudes.comprimir = [e.ruta];
+    else solicitudes.descomprimir = e.ruta;
+    solicitudes.herramienta = accion;
+  }
 }
 
 function elegirPorIndice(i: number): void {
@@ -260,9 +340,9 @@ function alTeclaLista(e: KeyboardEvent): void {
       break;
     case 'Enter': {
       const r = orden.value[indiceElegido.value];
-      if (r && sePuedeAbrir(r)) {
+      if (r && idMostrada.value !== null) {
         e.preventDefault();
-        void abrirResultado(r);
+        accionPrincipal(r);
       }
       break;
     }
@@ -381,7 +461,7 @@ function partes(r: ResultadoBusqueda): { antes: string; mid: string; despues: st
         t.coincidencias(resultados.length)
       }}</span>
     </div>
-    <p v-if="resultados.length" class="herr-tenue">{{ t.atajos }}</p>
+    <p v-if="resultados.length" class="herr-tenue">{{ ta.atajos }}</p>
 
     <p v-if="errorBusqueda" class="herr-error">{{ errorBusqueda }}</p>
     <template v-if="resumen">
@@ -393,6 +473,14 @@ function partes(r: ResultadoBusqueda): { antes: string; mid: string; despues: st
         :titulo="textos.estadosVacios.buscar.titulo"
         :texto="textos.estadosVacios.buscar.texto"
       />
+      <div
+        v-if="!resumen.cancelado && resumen.coincidencias === 0 && hayFiltros"
+        class="herr-fila"
+        data-testid="buscar-filtros-activos"
+      >
+        <span class="herr-tenue">{{ ta.filtrosActivos }}</span>
+        <NButton size="small" ghost @click="limpiarFiltros">{{ ta.buscarSinFiltros }}</NButton>
+      </div>
       <p v-else class="herr-ok">
         {{ t.coincidencias(resumen.coincidencias) }}
         {{ t.resumen(resumen.archivos, resumen.examinados) }}
@@ -423,21 +511,50 @@ function partes(r: ResultadoBusqueda): { antes: string; mid: string; despues: st
             :data-resultado="r.id"
             :class="['fila', { elegida: elegido === r.id }]"
             @click="elegido = r.id"
-            @dblclick="abrirResultado(r)"
+            @dblclick="accionPrincipal(r)"
           >
             <span class="nombre-res" :title="r.archivo">
               <span>{{ relativa(r.archivo) }}</span>
               <span v-if="r.esCarpeta" class="etiqueta-carpeta">{{ t.carpeta }}</span>
             </span>
-            <NButton
-              v-if="sePuedeAbrir(r)"
-              type="primary"
-              quaternary
-              size="tiny"
-              :aria-label="`${t.abrir}: ${relativa(r.archivo)}`"
-              @click.stop="abrirResultado(r)"
-              >{{ t.abrir }}</NButton
-            >
+            <span v-if="idMostrada !== null" class="acciones-res">
+              <NButton
+                v-if="r.esCarpeta"
+                type="primary"
+                ghost
+                size="tiny"
+                data-testid="buscar-abrir-ubicacion"
+                :aria-label="`${ta.abrirUbicacion}: ${relativa(r.archivo)}`"
+                @click.stop="abrirUbicacion(r)"
+                >{{ ta.abrirUbicacion }}</NButton
+              >
+              <NButton
+                v-else
+                type="primary"
+                ghost
+                size="tiny"
+                :aria-label="`${t.abrir}: ${relativa(r.archivo)}`"
+                @click.stop="abrirResultado(r)"
+                >{{ t.abrir }}</NButton
+              >
+              <MenuDesplegable
+                alinear-fin
+                trigger="click"
+                :options="opcionesDe(r)"
+                @select="(k: AccionExtra) => alElegirAccion(k, r)"
+              >
+                <NButton
+                  quaternary
+                  size="tiny"
+                  data-testid="buscar-mas-acciones"
+                  :aria-label="`${ta.mas}: ${relativa(r.archivo)}`"
+                  :title="ta.mas"
+                  @click.stop
+                >
+                  <template #icon><EllipsisHorizontal /></template>
+                </NButton>
+              </MenuDesplegable>
+            </span>
           </li>
         </ul>
         <NButton
@@ -489,15 +606,32 @@ function partes(r: ResultadoBusqueda): { antes: string; mid: string; despues: st
                   <code>{{ l }}</code>
                 </div>
               </div>
-              <NButton
-                v-if="sePuedeAbrir(r)"
-                type="primary"
-                quaternary
-                size="tiny"
-                :aria-label="`${t.abrir}: ${relativa(r.archivo)}, ${t.linea(r.linea ?? 0)}`"
-                @click.stop="abrirResultado(r)"
-                >{{ t.abrir }}</NButton
-              >
+              <span v-if="sePuedeAbrir(r)" class="acciones-res">
+                <NButton
+                  type="primary"
+                  ghost
+                  size="tiny"
+                  :aria-label="`${t.abrir}: ${relativa(r.archivo)}, ${t.linea(r.linea ?? 0)}`"
+                  @click.stop="abrirResultado(r)"
+                  >{{ t.abrir }}</NButton
+                >
+                <MenuDesplegable
+                  alinear-fin
+                  trigger="click"
+                  :options="opcionesDe(r)"
+                  @select="(k: AccionExtra) => alElegirAccion(k, r)"
+                >
+                  <NButton
+                    quaternary
+                    size="tiny"
+                    :aria-label="`${ta.mas}: ${relativa(r.archivo)}`"
+                    :title="ta.mas"
+                    @click.stop
+                  >
+                    <template #icon><EllipsisHorizontal /></template>
+                  </NButton>
+                </MenuDesplegable>
+              </span>
             </li>
           </template>
         </ul>
@@ -575,6 +709,12 @@ function partes(r: ResultadoBusqueda): { antes: string; mid: string; despues: st
   font-family: var(--fuente-mono);
   font-size: 12.5px;
   word-break: break-all;
+}
+.acciones-res {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--wc-esp-1);
 }
 .etiqueta-carpeta {
   flex: none;

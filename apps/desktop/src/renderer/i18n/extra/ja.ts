@@ -12,6 +12,7 @@ import { q11Ja } from '../q11/ja';
 import { qa022Ja } from '../qa022/ja';
 import { r11Ja } from '../r11/ja';
 import { p10Ja } from '../p10/ja';
+import { p11aJa } from '../p11a/ja';
 import { p2Ja } from '../p2/ja';
 import { p3Ja } from '../p3/ja';
 import { q5bJa } from '../q5b/ja';
@@ -6948,6 +6949,7 @@ export const jaExtra: TextosParciales = {
   qa022: qa022Ja,
   r11: r11Ja,
   p10: p10Ja,
+  p11a: p11aJa,
   p2: p2Ja,
   p3: p3Ja,
   telegramPantalla: telegramPantallaJa,
