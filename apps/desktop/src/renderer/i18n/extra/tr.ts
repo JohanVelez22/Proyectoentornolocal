@@ -12,6 +12,7 @@ import { q11Tr } from '../q11/tr';
 import { qa022Tr } from '../qa022/tr';
 import { r11Tr } from '../r11/tr';
 import { p10Tr } from '../p10/tr';
+import { p4Tr } from '../p4/tr';
 import { p2Tr } from '../p2/tr';
 import { q5bTr } from '../q5b/tr';
 import { telegramPantallaTr } from '../telegramPantalla/tr';
@@ -6879,6 +6880,7 @@ export const trExtra: TextosParciales = {
   qa022: qa022Tr,
   r11: r11Tr,
   p10: p10Tr,
+  p4: p4Tr,
   p2: p2Tr,
   telegramPantalla: telegramPantallaTr,
   github: githubTr.ui,

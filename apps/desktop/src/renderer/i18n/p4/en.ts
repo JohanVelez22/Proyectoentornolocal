@@ -1,0 +1,101 @@
+import type { TextosP4 } from './es';
+
+/** P4b (en). Misma forma que `es.ts`. */
+export const p4En: TextosP4 = {
+  alarma: {
+    titulo: 'Reminder',
+    mas: (n: number) => `+${n} more`,
+    silenciar: 'Mute',
+    cerrar: 'Close',
+    cerrarAyuda: 'Close the window (the reminder stays pending in the Agenda)',
+    nuevaHora: 'New time',
+    aplazar: 'Reschedule',
+    volver: 'Back',
+    hecho: 'Done',
+    posponer: (m: number) => `Snooze ${m} min`,
+    otraHora: 'Another time',
+    fallo: 'That could not be done. Try it from the Agenda.',
+    horaInvalida: 'Choose a future date and time.',
+  },
+  historial: {
+    titulo: 'Conversation history',
+    buscar: 'Search the history',
+    sinResultados: 'No conversation matches.',
+    borrarTitulo: 'Delete the conversation',
+    borrarTexto: (titulo: string) => `Delete “${titulo}”? This cannot be undone.`,
+    borrar: 'Delete',
+    cancelar: 'Cancel',
+  },
+  temas: {
+    marcar: 'Mark as favorite',
+    quitar: 'Remove from favorites',
+    lleno: 'You already have 6 favorites: remove one to mark another',
+  },
+  recordatorio: {
+    previoTitulo: 'Upcoming reminder',
+    falta: (min: number): string =>
+      min >= 1440 ? '1 day left' : min >= 60 ? '1 hour left' : '10 minutes left',
+    motivo: 'Reason',
+    motivoMarcador: 'What it is for (optional)',
+    avisosPrevios: 'Notify before',
+    antes: (min: number): string =>
+      min >= 1440 ? '1 day before' : min >= 60 ? '1 hour before' : '10 minutes before',
+    tono: 'Tone',
+    probarTono: 'Test',
+  },
+  avisos: {
+    verEnGit: 'View in Git',
+    verActualizacion: 'View the update',
+  },
+  telegram: {
+    accionAgenda: 'Create, change and delete Agenda reminders',
+  },
+  ajustes: {
+    titulo: 'History, repositories and email',
+    descripcion:
+      'What is kept from your conversations, whether remote changes in your repositories are watched, and whether important notices also arrive by email.',
+    historialTitulo: 'Conversation history',
+    historial: 'Save the Chat and Zen-Pas history',
+    historialAyuda:
+      'It is saved on this computer, without keys or attached files. When off, new conversations are forgotten when the app closes; saved ones stay until you delete them.',
+    remotosTitulo: 'Remote changes in repositories',
+    remotos: 'Notify about new commits on the remote',
+    remotosAyuda:
+      'Checks (git fetch) the projects that are a repository with a remote, using the credentials Git already has on this computer. It does not change your files.',
+    cada: 'Check every',
+    comprobar: 'Check now',
+    nunca: 'Not checked yet.',
+    ultima: (fecha: string) => `Last check: ${fecha}.`,
+    conCambios: (n: number) => `Projects with new commits: ${n}.`,
+    sinCambios: 'No new commits.',
+    correoTitulo: 'Email notifications',
+    correoAyuda:
+      'Optional. Emails you the new WolfCore Dev version, remote changes and reminders, using an SMTP provider from the Mail screen. The password stays encrypted in that provider.',
+    correo: 'Send notifications by email',
+    pausado: 'Paused after several failures in a row. Check the provider and send a test.',
+    sinProveedores: 'There are no SMTP providers yet. Add one on the Mail screen.',
+    abrirCorreo: 'Open Mail',
+    proveedor: 'SMTP provider',
+    faltaProveedor: 'Choose a provider',
+    sinClave: 'The chosen provider has no saved password. Save it on the Mail screen.',
+    faltaPara: 'Type and save the address that will receive the notifications.',
+    para: 'Send to',
+    paraMarcador: 'you@example.com',
+    paraInvalido: 'Type a valid email address.',
+    sinCambiosPara: 'There are no changes to save.',
+    guardar: 'Save',
+    guardado: 'Address saved.',
+    categorias: {
+      alarmas: 'Reminders and alarms',
+      version: 'New WolfCore Dev version',
+      repos: 'Remote changes in repositories',
+    },
+    probar: 'Send test',
+    probarTitulo: 'Send a test email',
+    probarTexto: (para: string) => `A test email will be sent to ${para} with the chosen provider.`,
+    probarEnviar: 'Send',
+    probarOk: (para: string) => `Test email sent to ${para}.`,
+    probarFallo: 'The test could not be sent',
+    errorGuardar: 'Could not save',
+  },
+};
