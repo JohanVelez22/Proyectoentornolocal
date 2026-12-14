@@ -5,6 +5,7 @@ import { agendaHi } from '../agenda/hi';
 import { editoresHi } from '../editores/hi';
 import { piezasTerminalHi } from '../piezasTerminal/hi';
 import { instalacionesHi } from '../instalaciones/hi';
+import { exportarProyectoHi } from '../exportarProyecto/hi';
 import { topologiaHi } from '../topologia/hi';
 import { q10Hi } from '../q10/hi';
 import { q8Hi } from '../q8/hi';
@@ -70,6 +71,7 @@ export const hiExtra: TextosParciales = {
       ...githubHi.codigos,
       ...piezasTerminalHi.codigos,
       ...instalacionesHi.codigos,
+      ...exportarProyectoHi.codigos,
       'contenedores.compose_proyecto_ajeno':
         'इस Compose प्रोजेक्ट के नाम वाले कंटेनर पहले से किसी दूसरे फ़ोल्डर से शुरू किए गए हैं। प्रोजेक्ट मिल न जाएँ, इसलिए कुछ नहीं बदला जाएगा।',
       'contenedores.compose_proveedor':
@@ -6585,6 +6587,7 @@ export const hiExtra: TextosParciales = {
   editorPdf: editoresHi.pdf,
   editorCodigoExt: editoresHi.codigo,
   instalaciones: instalacionesHi.ui,
+  exportarProyecto: exportarProyectoHi.ui,
   piezasTerminal: {
     ui: piezasTerminalHi.ui,
     piezas: piezasTerminalHi.piezas,

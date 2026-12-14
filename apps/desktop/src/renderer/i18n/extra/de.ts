@@ -5,6 +5,7 @@ import { agendaDe } from '../agenda/de';
 import { editoresDe } from '../editores/de';
 import { piezasTerminalDe } from '../piezasTerminal/de';
 import { instalacionesDe } from '../instalaciones/de';
+import { exportarProyectoDe } from '../exportarProyecto/de';
 import { topologiaDe } from '../topologia/de';
 import { q10De } from '../q10/de';
 import { q8De } from '../q8/de';
@@ -74,6 +75,7 @@ export const deExtra: TextosParciales = {
       ...githubDe.codigos,
       ...piezasTerminalDe.codigos,
       ...instalacionesDe.codigos,
+      ...exportarProyectoDe.codigos,
       'contenedores.compose_proyecto_ajeno':
         'Es gibt bereits Container mit dem Namen dieses Compose-Projekts, die aus einem anderen Ordner gestartet wurden. Es wird nichts angefasst, um Projekte nicht zu vermischen.',
       'contenedores.compose_proveedor':
@@ -7120,6 +7122,7 @@ export const deExtra: TextosParciales = {
   editorPdf: editoresDe.pdf,
   editorCodigoExt: editoresDe.codigo,
   instalaciones: instalacionesDe.ui,
+  exportarProyecto: exportarProyectoDe.ui,
   piezasTerminal: {
     ui: piezasTerminalDe.ui,
     piezas: piezasTerminalDe.piezas,

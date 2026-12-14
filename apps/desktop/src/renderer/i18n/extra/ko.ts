@@ -5,6 +5,7 @@ import { agendaKo } from '../agenda/ko';
 import { editoresKo } from '../editores/ko';
 import { piezasTerminalKo } from '../piezasTerminal/ko';
 import { instalacionesKo } from '../instalaciones/ko';
+import { exportarProyectoKo } from '../exportarProyecto/ko';
 import { topologiaKo } from '../topologia/ko';
 import { q10Ko } from '../q10/ko';
 import { q8Ko } from '../q8/ko';
@@ -68,6 +69,7 @@ export const koExtra: TextosParciales = {
       ...githubKo.codigos,
       ...piezasTerminalKo.codigos,
       ...instalacionesKo.codigos,
+      ...exportarProyectoKo.codigos,
       'contenedores.compose_proyecto_ajeno':
         '이 Compose 프로젝트와 이름이 같은 컨테이너가 다른 폴더에서 시작되어 있습니다. 프로젝트가 섞이지 않도록 아무것도 변경하지 않습니다.',
       'contenedores.compose_proveedor':
@@ -6720,6 +6722,7 @@ export const koExtra: TextosParciales = {
   editorPdf: editoresKo.pdf,
   editorCodigoExt: editoresKo.codigo,
   instalaciones: instalacionesKo.ui,
+  exportarProyecto: exportarProyectoKo.ui,
   piezasTerminal: {
     ui: piezasTerminalKo.ui,
     piezas: piezasTerminalKo.piezas,

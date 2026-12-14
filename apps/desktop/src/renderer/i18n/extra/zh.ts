@@ -5,6 +5,7 @@ import { agendaZh } from '../agenda/zh';
 import { editoresZh } from '../editores/zh';
 import { piezasTerminalZh } from '../piezasTerminal/zh';
 import { instalacionesZh } from '../instalaciones/zh';
+import { exportarProyectoZh } from '../exportarProyecto/zh';
 import { topologiaZh } from '../topologia/zh';
 import { q10Zh } from '../q10/zh';
 import { q8Zh } from '../q8/zh';
@@ -68,6 +69,7 @@ export const zhExtra: TextosParciales = {
       ...githubZh.codigos,
       ...piezasTerminalZh.codigos,
       ...instalacionesZh.codigos,
+      ...exportarProyectoZh.codigos,
       'contenedores.compose_proyecto_ajeno':
         '已有同名的 Compose 项目容器是从另一个文件夹启动的。为避免混淆项目，不会做任何操作。',
       'contenedores.compose_proveedor':
@@ -6307,6 +6309,7 @@ export const zhExtra: TextosParciales = {
   editorPdf: editoresZh.pdf,
   editorCodigoExt: editoresZh.codigo,
   instalaciones: instalacionesZh.ui,
+  exportarProyecto: exportarProyectoZh.ui,
   piezasTerminal: {
     ui: piezasTerminalZh.ui,
     piezas: piezasTerminalZh.piezas,

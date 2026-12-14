@@ -5,6 +5,7 @@ import { agendaId } from '../agenda/id';
 import { editoresId } from '../editores/id';
 import { piezasTerminalId } from '../piezasTerminal/id';
 import { instalacionesId } from '../instalaciones/id';
+import { exportarProyectoId } from '../exportarProyecto/id';
 import { topologiaId } from '../topologia/id';
 import { q10Id } from '../q10/id';
 import { q8Id } from '../q8/id';
@@ -71,6 +72,7 @@ export const idExtra: TextosParciales = {
       ...githubId.codigos,
       ...piezasTerminalId.codigos,
       ...instalacionesId.codigos,
+      ...exportarProyectoId.codigos,
       'contenedores.compose_proyecto_ajeno':
         'Sudah ada kontainer dengan nama proyek Compose ini yang dijalankan dari folder lain. Tidak ada yang diubah agar proyek tidak tercampur.',
       'contenedores.compose_proveedor':
@@ -6859,6 +6861,7 @@ export const idExtra: TextosParciales = {
   editorPdf: editoresId.pdf,
   editorCodigoExt: editoresId.codigo,
   instalaciones: instalacionesId.ui,
+  exportarProyecto: exportarProyectoId.ui,
   piezasTerminal: {
     ui: piezasTerminalId.ui,
     piezas: piezasTerminalId.piezas,

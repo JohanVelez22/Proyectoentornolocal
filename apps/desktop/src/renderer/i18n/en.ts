@@ -5,6 +5,7 @@ import { agendaEn } from './agenda/en';
 import { editoresEn } from './editores/en';
 import { piezasTerminalEn } from './piezasTerminal/en';
 import { instalacionesEn } from './instalaciones/en';
+import { exportarProyectoEn } from './exportarProyecto/en';
 import { topologiaEn } from './topologia/en';
 import { q10En } from './q10/en';
 import { q8En } from './q8/en';
@@ -128,6 +129,7 @@ export const en: Textos = {
       ...githubEn.codigos,
       ...piezasTerminalEn.codigos,
       ...instalacionesEn.codigos,
+      ...exportarProyectoEn.codigos,
       'sitios.servidor_web_invalido': 'Choose Nginx or Apache.',
       'sitios.servidor_web_tipo':
         "This kind of project can't be served by Apache: only PHP and static sites.",
@@ -12366,6 +12368,7 @@ export const en: Textos = {
   editorPdf: editoresEn.pdf,
   editorCodigoExt: editoresEn.codigo,
   instalaciones: instalacionesEn.ui,
+  exportarProyecto: exportarProyectoEn.ui,
   piezasTerminal: {
     ui: piezasTerminalEn.ui,
     piezas: piezasTerminalEn.piezas,

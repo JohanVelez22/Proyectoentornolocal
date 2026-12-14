@@ -5,6 +5,7 @@ import { agendaIt } from '../agenda/it';
 import { editoresIt } from '../editores/it';
 import { piezasTerminalIt } from '../piezasTerminal/it';
 import { instalacionesIt } from '../instalaciones/it';
+import { exportarProyectoIt } from '../exportarProyecto/it';
 import { topologiaIt } from '../topologia/it';
 import { q10It } from '../q10/it';
 import { q8It } from '../q8/it';
@@ -73,6 +74,7 @@ export const itExtra: TextosParciales = {
       ...githubIt.codigos,
       ...piezasTerminalIt.codigos,
       ...instalacionesIt.codigos,
+      ...exportarProyectoIt.codigos,
       'contenedores.compose_proyecto_ajeno':
         "Esistono già contenitori con il nome di questo progetto Compose avviati da un'altra cartella. Non viene toccato nulla, per non mescolare i progetti.",
       'contenedores.compose_proveedor':
@@ -6978,6 +6980,7 @@ export const itExtra: TextosParciales = {
   editorPdf: editoresIt.pdf,
   editorCodigoExt: editoresIt.codigo,
   instalaciones: instalacionesIt.ui,
+  exportarProyecto: exportarProyectoIt.ui,
   piezasTerminal: {
     ui: piezasTerminalIt.ui,
     piezas: piezasTerminalIt.piezas,

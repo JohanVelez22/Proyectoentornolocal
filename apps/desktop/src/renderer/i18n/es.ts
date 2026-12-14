@@ -3,6 +3,7 @@ import { agendaEs } from './agenda/es';
 import { editoresEs } from './editores/es';
 import { piezasTerminalEs } from './piezasTerminal/es';
 import { instalacionesEs } from './instalaciones/es';
+import { exportarProyectoEs } from './exportarProyecto/es';
 import { topologiaEs } from './topologia/es';
 import { q10Es } from './q10/es';
 import { q8Es } from './q8/es';
@@ -126,6 +127,7 @@ export const es = {
       ...githubEs.codigos,
       ...piezasTerminalEs.codigos,
       ...instalacionesEs.codigos,
+      ...exportarProyectoEs.codigos,
       'sitios.servidor_web_invalido': 'Elija Nginx o Apache.',
       'sitios.servidor_web_tipo':
         'Este tipo de proyecto no se puede servir con Apache: solo PHP y estáticos.',
@@ -12431,6 +12433,7 @@ export const es = {
   editorPdf: editoresEs.pdf,
   editorCodigoExt: editoresEs.codigo,
   instalaciones: instalacionesEs.ui,
+  exportarProyecto: exportarProyectoEs.ui,
   piezasTerminal: {
     ui: piezasTerminalEs.ui,
     piezas: piezasTerminalEs.piezas,

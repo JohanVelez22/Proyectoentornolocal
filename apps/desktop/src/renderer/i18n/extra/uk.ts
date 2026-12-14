@@ -5,6 +5,7 @@ import { agendaUk } from '../agenda/uk';
 import { editoresUk } from '../editores/uk';
 import { piezasTerminalUk } from '../piezasTerminal/uk';
 import { instalacionesUk } from '../instalaciones/uk';
+import { exportarProyectoUk } from '../exportarProyecto/uk';
 import { topologiaUk } from '../topologia/uk';
 import { q10Uk } from '../q10/uk';
 import { q8Uk } from '../q8/uk';
@@ -79,6 +80,7 @@ export const ukExtra: TextosParciales = {
       ...githubUk.codigos,
       ...piezasTerminalUk.codigos,
       ...instalacionesUk.codigos,
+      ...exportarProyectoUk.codigos,
       'contenedores.compose_proyecto_ajeno':
         'Уже є контейнери з назвою цього проєкту Compose, запущені з іншої папки. Нічого не змінюється, щоб не змішувати проєкти.',
       'contenedores.compose_proveedor':
@@ -6934,6 +6936,7 @@ export const ukExtra: TextosParciales = {
   editorPdf: editoresUk.pdf,
   editorCodigoExt: editoresUk.codigo,
   instalaciones: instalacionesUk.ui,
+  exportarProyecto: exportarProyectoUk.ui,
   piezasTerminal: {
     ui: piezasTerminalUk.ui,
     piezas: piezasTerminalUk.piezas,

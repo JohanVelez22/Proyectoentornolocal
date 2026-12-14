@@ -10,6 +10,7 @@ import { agendaFr } from './agenda/fr';
 import { editoresFr } from './editores/fr';
 import { piezasTerminalFr } from './piezasTerminal/fr';
 import { instalacionesFr } from './instalaciones/fr';
+import { exportarProyectoFr } from './exportarProyecto/fr';
 import { topologiaFr } from './topologia/fr';
 import { q10Fr } from './q10/fr';
 import { q8Fr } from './q8/fr';
@@ -133,6 +134,7 @@ export const fr: Textos = {
       ...githubFr.codigos,
       ...piezasTerminalFr.codigos,
       ...instalacionesFr.codigos,
+      ...exportarProyectoFr.codigos,
       'sitios.servidor_web_invalido': 'Choisissez Nginx ou Apache.',
       'sitios.servidor_web_tipo':
         'Ce type de projet ne peut pas être servi par Apache : seulement PHP et statique.',
@@ -12730,6 +12732,7 @@ export const fr: Textos = {
   editorPdf: editoresFr.pdf,
   editorCodigoExt: editoresFr.codigo,
   instalaciones: instalacionesFr.ui,
+  exportarProyecto: exportarProyectoFr.ui,
   piezasTerminal: {
     ui: piezasTerminalFr.ui,
     piezas: piezasTerminalFr.piezas,
