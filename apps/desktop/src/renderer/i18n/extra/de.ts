@@ -12,6 +12,7 @@ import { q11De } from '../q11/de';
 import { qa022De } from '../qa022/de';
 import { r11De } from '../r11/de';
 import { p10De } from '../p10/de';
+import { p4vozDe } from '../p4voz/de';
 import { p2De } from '../p2/de';
 import { q5bDe } from '../q5b/de';
 import { telegramPantallaDe } from '../telegramPantalla/de';
@@ -7174,6 +7175,7 @@ export const deExtra: TextosParciales = {
   qa022: qa022De,
   r11: r11De,
   p10: p10De,
+  p4voz: p4vozDe,
   p2: p2De,
   telegramPantalla: telegramPantallaDe,
   github: githubDe.ui,
