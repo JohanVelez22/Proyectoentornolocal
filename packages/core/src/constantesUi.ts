@@ -170,6 +170,21 @@ export function temasOcultosValidos(
   return [...new Set(ocultos)].filter((id) => !prot.has(id));
 }
 
+/** P4b: cuántos temas favoritos caben en el selector rápido. */
+export const MAX_TEMAS_FAVORITOS = 6;
+/** P4b: cada cuánto, como mínimo, se consultan los remotos de los repositorios (minutos). */
+export const MIN_MINUTOS_REMOTOS = 30;
+
+/**
+ * P4b: marca o desmarca un tema como favorito. Al llegar al tope no entra otro (la lista no
+ * cambia): la interfaz lo dice en vez de sacar uno a escondidas.
+ */
+export function alternarTemaFavorito(favoritos: readonly IdTema[], id: IdTema): IdTema[] {
+  const lista = [...new Set(favoritos)];
+  if (lista.includes(id)) return lista.filter((x) => x !== id);
+  return lista.length >= MAX_TEMAS_FAVORITOS ? lista : [...lista, id];
+}
+
 /** ¿El tema tiene base oscura? */
 export function temaEsOscuro(id: IdTema): boolean {
   return (TEMAS_OSCUROS as readonly string[]).includes(id);

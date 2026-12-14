@@ -16,6 +16,8 @@ export interface EstadoActualizador {
   omitida: string | null;
   buscarAlAbrir: boolean;
   ultimaComprobacion: string | null;
+  /** P4b: la última versión de la que ya se publicó el aviso (uno por versión). */
+  avisada?: string | null;
 }
 
 export interface ConfigActualizaciones {

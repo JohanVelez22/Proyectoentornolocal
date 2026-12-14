@@ -36,6 +36,7 @@ describe('Nucleo: actualizaciones (F3)', () => {
       buscarAlAbrir: true,
       omitida: null,
       ultimaComprobacion: null,
+      avisada: null,
     });
   });
 

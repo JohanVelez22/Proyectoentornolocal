@@ -120,7 +120,7 @@ describe('PIN: formato, hash y gestión desde la app', () => {
     await m.svc.quitarPin('99998888');
     const s = (await m.svc.estado()).seguridad;
     expect(s.pin).toBe(false);
-    expect(Object.values(s.acciones)).toEqual([false, false, false, false]);
+    expect(Object.values(s.acciones)).toEqual([false, false, false, false, false]);
   });
 
   it('cada cambio queda como evento de seguridad, sin el PIN', async () => {

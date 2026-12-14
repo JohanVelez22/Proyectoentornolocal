@@ -199,6 +199,7 @@ export * from './grabacion/tipos';
 export * from './telegram/cliente';
 export * from './telegram/eventos';
 export * from './telegram/ordenes';
+export * from './telegram/agendaOrdenes';
 export * from './telegram/seguridad';
 export * from './telegram/servicio';
 export * from './chat/almacen';
@@ -295,6 +296,8 @@ export * from './git/github';
 export * from './git/lectura';
 export * from './git/sesionGithub';
 export * from './git/avisosGithub';
+export * from './git/remotos';
+export * from './avisos/correoAvisos';
 export * from './git/publicarGithub';
 export * from './monitor/metricas';
 export * from './monitor/registros';
@@ -529,6 +532,7 @@ export { TerminalRemota, type DepsTerminalRemota } from './terminalRemota/servic
 export {
   Agenda,
   finalDeDireccion,
+  previoQueToca,
   type DepsAgenda,
   type EntradaEvento,
   type EntradaNota,
@@ -538,7 +542,9 @@ export {
 } from './agenda/servicio';
 export {
   AGENDA_VACIA,
+  APLAZAR_MAX_MS,
   AVISOS_POSPONER_MIN,
+  AVISOS_PREVIOS_MIN,
   GOOGLE_REFRESCO_MS,
   LIMITES_AGENDA,
   type AvisoAgenda,

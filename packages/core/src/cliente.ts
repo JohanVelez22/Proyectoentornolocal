@@ -50,6 +50,9 @@ export {
   temaEsOscuro,
   temasOcultosValidos,
   temasProtegidos,
+  alternarTemaFavorito,
+  MAX_TEMAS_FAVORITOS,
+  MIN_MINUTOS_REMOTOS,
   ARCHIVOS_SHELL,
   IDS_INTEGRACION,
   INTEGRACIONES,
@@ -115,7 +118,13 @@ export {
   MODOS_OCR,
   PATRONES_OCR,
 } from './herramientas/ocrTexto';
-export { AVISOS_POSPONER_MIN, GOOGLE_REFRESCO_MS, LIMITES_AGENDA } from './agenda/constantes';
+export {
+  APLAZAR_MAX_MS,
+  AVISOS_POSPONER_MIN,
+  AVISOS_PREVIOS_MIN,
+  GOOGLE_REFRESCO_MS,
+  LIMITES_AGENDA,
+} from './agenda/constantes';
 export { REPETICIONES, type Repeticion } from './agenda/fechas';
 export { LIMITES_RELOJ, SONIDOS_RELOJ, type SonidoReloj } from './reloj/constantes';
 export * from './sitios/sufijos';

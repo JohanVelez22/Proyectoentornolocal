@@ -106,6 +106,23 @@ export interface ResumenConversacion {
   mensajes: number;
 }
 
+/** Una conversación hallada por `buscar`: su resumen y, si coincidió un mensaje, el trozo. */
+export interface ConversacionHallada extends ResumenConversacion {
+  fragmento: string | null;
+}
+
+/** Texto que se busca en el historial y resultados que se devuelven, como máximo. */
+export const MAX_CONSULTA_HISTORIAL = 100;
+export const MAX_RESULTADOS_HISTORIAL = 50;
+const MARGEN_FRAGMENTO = 40;
+
+/** Minúsculas y sin tildes: «cancion» encuentra «Canción». */
+const plegar = (t: string): string =>
+  t
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase();
+
 interface AceptacionNube {
   proveedorId: string;
   huella: string;
@@ -159,6 +176,11 @@ export interface DepsAlmacenChat {
   archivo: string;
   ahora?: () => number;
   maxBytes?: number;
+  /**
+   * P4b: ¿se guarda el historial? Con `false` lo nuevo vive solo en memoria (la conversación sigue
+   * funcionando hasta cerrar la app) y nunca llega al disco, ni aunque después se vuelva a activar.
+   */
+  persistir?: () => Promise<boolean> | boolean;
 }
 
 const argumento = (campo: string): ErrorWolf =>
@@ -193,6 +215,9 @@ const recortar = (t: string, max: number): string =>
 export class AlmacenChat {
   private cola: Promise<unknown> = Promise.resolve();
   private datos: Datos | null = null;
+  /** P4b: lo creado con el historial apagado (conversaciones y mensajes): nunca se escribe. */
+  private readonly efimeras = new Set<string>();
+  private readonly mensajesEfimeros = new Set<string>();
 
   constructor(private readonly d: DepsAlmacenChat) {}
 
@@ -296,13 +321,38 @@ export class AlmacenChat {
       await mkdir(path.dirname(this.d.archivo), { recursive: true });
       await escribirAtomico(
         this.d.archivo,
-        Buffer.from(`${JSON.stringify({ version: 1, ...d })}\n`, 'utf8'),
+        Buffer.from(`${JSON.stringify({ version: 1, ...this.paraDisco(d) })}\n`, 'utf8'),
       );
     } catch {
       // El disco no coincide con la memoria: la próxima operación vuelve a leerlo.
       this.datos = null;
       throw new ErrorWolf('chat.no_guardado', 'No se pudo guardar el historial del Chat.');
     }
+  }
+
+  /** ¿Se guarda el historial? Si la preferencia no se puede leer, se guarda (lo de siempre). */
+  private async persiste(): Promise<boolean> {
+    if (!this.d.persistir) return true;
+    try {
+      return (await this.d.persistir()) !== false;
+    } catch {
+      return true;
+    }
+  }
+
+  /** Lo que va al disco: sin lo creado mientras el historial estaba apagado. */
+  private paraDisco(d: Datos): Datos {
+    if (this.efimeras.size === 0 && this.mensajesEfimeros.size === 0) return d;
+    return {
+      nube: d.nube,
+      conversaciones: d.conversaciones
+        .filter((c) => !this.efimeras.has(c.id))
+        .map((c) =>
+          c.mensajes.some((m) => this.mensajesEfimeros.has(m.id))
+            ? { ...c, mensajes: c.mensajes.filter((m) => !this.mensajesEfimeros.has(m.id)) }
+            : c,
+        ),
+    };
   }
 
   private serializar<T>(fn: () => Promise<T>): Promise<T> {
@@ -356,12 +406,56 @@ export class AlmacenChat {
     );
   }
 
+  /**
+   * P4b: conversaciones cuyo título o algún mensaje contiene `consulta` (sin distinguir mayúsculas
+   * ni tildes), la más reciente primero. Con la consulta vacía devuelve la lista entera.
+   */
+  async buscar(consulta: string): Promise<ConversacionHallada[]> {
+    const q = plegar(String(consulta ?? '').slice(0, MAX_CONSULTA_HISTORIAL)).trim();
+    return this.serializar(async () => {
+      const halladas: ConversacionHallada[] = [];
+      const todas = [...(await this.cargar()).conversaciones].sort(
+        (a, b) => b.actualizada - a.actualizada,
+      );
+      for (const c of todas) {
+        let fragmento: string | null = null;
+        let coincide = q === '' || plegar(c.titulo).includes(q);
+        if (q !== '') {
+          for (const m of c.mensajes) {
+            const i = plegar(m.texto).indexOf(q);
+            if (i < 0) continue;
+            coincide = true;
+            // El plegado conserva la longitud salvo en letras compuestas: el corte es aproximado.
+            const desde = Math.max(0, i - MARGEN_FRAGMENTO);
+            fragmento = `${desde > 0 ? '…' : ''}${m.texto
+              .slice(desde, i + q.length + MARGEN_FRAGMENTO)
+              .replace(/\s+/g, ' ')
+              .trim()}…`;
+            break;
+          }
+        }
+        if (!coincide) continue;
+        halladas.push({
+          id: c.id,
+          titulo: c.titulo,
+          creada: c.creada,
+          actualizada: c.actualizada,
+          mensajes: c.mensajes.length,
+          fragmento,
+        });
+        if (halladas.length >= MAX_RESULTADOS_HISTORIAL) break;
+      }
+      return halladas;
+    });
+  }
+
   async obtener(id: string): Promise<Conversacion> {
     comprobarId(id);
     return this.serializar(async () => this.copia(this.encontrar(await this.cargar(), id)));
   }
 
   async crear(): Promise<Conversacion> {
+    const persiste = await this.persiste();
     return this.mutar((d) => {
       const t = this.ahora();
       const c: Conversacion = {
@@ -373,12 +467,14 @@ export class AlmacenChat {
         mensajes: [],
       };
       d.conversaciones.push(c);
+      if (!persiste) this.efimeras.add(c.id);
       return this.copia(c);
     });
   }
 
   async agregarMensaje(id: string, m: NuevoMensaje): Promise<Conversacion> {
     comprobarId(id);
+    const persiste = await this.persiste();
     return this.mutar((d) => {
       const c = this.encontrar(d, id);
       const texto = recortar(quitarSecretos(String(m.texto ?? '')), MAX_TEXTO_MENSAJE);
@@ -408,6 +504,7 @@ export class AlmacenChat {
         ...(m.tokens ? { tokens: m.tokens } : {}),
       };
       c.mensajes.push(msg);
+      if (!persiste) this.mensajesEfimeros.add(msg.id);
       c.actualizada = this.ahora();
       // El título sale de la primera pregunta con texto y no se vuelve a tocar.
       if (c.tituloAuto && c.titulo === '' && m.rol === 'usuario')

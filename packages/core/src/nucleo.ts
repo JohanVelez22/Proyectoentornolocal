@@ -331,7 +331,9 @@ import {
   CambiosCapturaSchema,
   CambiosGrabacionSchema,
   CambiosPreferenciasUiSchema,
+  type CambiosP4,
   temasOcultosValidos,
+  MAX_TEMAS_FAVORITOS,
   motivoAtajoCaptura,
   IDS_SERVICIO_DATOS,
   TIPOS_CON_PHP,
@@ -713,6 +715,9 @@ import { UsoDisco } from './herramientas/usoDiscoServicio';
 import { MiRed, type DepsMiRed } from './miRed/servicio';
 import { TerminalRemota } from './terminalRemota/servicio';
 import { Agenda, type SecretoGoogle } from './agenda/servicio';
+import { instanteDeLocal, partesEnZona, zonaLocal, zonaValida } from './agenda/fechas';
+import type { AgendaTelegram } from './telegram/agendaOrdenes';
+import { VigilanteRemotos } from './git/remotos';
 import { Reloj } from './reloj/servicio';
 import { rutaAgenteSsh } from './plataforma/terminalRemota';
 import { Compartir } from './compartir/compartir';
@@ -4946,9 +4951,39 @@ export class Nucleo {
     }));
   }
 
+  /** P4b: ¿se guarda el historial de conversaciones? (Ajustes; por omisión, sí). */
+  private async guardaHistorial(): Promise<boolean> {
+    return (await this.config.leer()).p4.historial !== false;
+  }
+
+  private historialZenpasServ: AlmacenChat | null = null;
+  /**
+   * P4b: historial de Zen-Pas. Mismo almacén que el del Chat (texto sin secretos, de las imágenes
+   * solo cuántas, topes y escritura atómica) en su propio archivo.
+   */
+  get historialZenpas(): AlmacenChat {
+    return (this.historialZenpasServ ??= new AlmacenChat({
+      archivo: this.rutas.zenpas(),
+      persistir: () => this.guardaHistorial(),
+    }));
+  }
+
+  /** P4b: cambia los ajustes de historial, remotos de Git y avisos por correo. */
+  async configurarP4(cambios: CambiosP4): Promise<Config['p4']> {
+    await this.sitios.modificarConfig((c) => {
+      if (cambios.historial !== undefined) c.p4.historial = cambios.historial;
+      if (cambios.remotos) c.p4.remotos = { ...c.p4.remotos, ...cambios.remotos };
+      if (cambios.correo) c.p4.correo = { ...c.p4.correo, ...cambios.correo };
+    });
+    return (await this.config.leer()).p4;
+  }
+
   crearChat(): ServicioChat {
     return new ServicioChat({
-      almacen: new AlmacenChat({ archivo: this.rutas.chat() }),
+      almacen: new AlmacenChat({
+        archivo: this.rutas.chat(),
+        persistir: () => this.guardaHistorial(),
+      }),
       // P3b: el texto de los documentos adjuntos se extrae en el proceso de trabajo del conversor.
       documentos: new DocumentosChat(
         this.ejecutorConversor ? { ejecutor: this.ejecutorConversor } : {},
@@ -6653,6 +6688,11 @@ export class Nucleo {
       // Lo elegido y lo de «Seguir al sistema» nunca se esconde (ni lo piden de más ni se cambia
       // el tema a uno oculto): se descuenta de la lista aquí, no solo en la interfaz.
       nuevas.temasOcultos = temasOcultosValidos(nuevas.temasOcultos ?? [], nuevas);
+      // P4b: sin repetidos y con su tope, lo pida quien lo pida.
+      nuevas.temasFavoritos = [...new Set(nuevas.temasFavoritos ?? [])].slice(
+        0,
+        MAX_TEMAS_FAVORITOS,
+      );
       c.ui = nuevas;
       res = nuevas;
     });
@@ -7347,6 +7387,94 @@ export class Nucleo {
       ruta: this.rutas.reloj(),
       alAviso: (a) => this.eventos.emit('reloj:aviso', a),
       alCambio: () => this.eventos.emit('reloj:cambio', { en: Date.now() }),
+    }));
+  }
+
+  /**
+   * P4b: lo que el bot de Telegram puede hacer con la Agenda (recordatorios, por órdenes explícitas).
+   * Las horas se leen y se escriben en la zona del equipo, con el formato fijo `AAAA-MM-DD HH:MM`.
+   */
+  agendaParaTelegram(): AgendaTelegram {
+    const zona = (): string => {
+      const z = zonaLocal();
+      return zonaValida(z) ? z : 'UTC';
+    };
+    const dos = (n: number): string => String(n).padStart(2, '0');
+    const entrada = (e: { titulo: string; motivo: string; cuando: number }) => ({
+      titulo: e.titulo,
+      motivo: e.motivo,
+      cuando: e.cuando,
+      repetir: 'ninguna' as const,
+      proyectoId: null,
+    });
+    return {
+      recordatorios: async () => {
+        const ahora = Date.now();
+        return (await this.agenda.estado()).recordatorios
+          .map((r) => ({
+            id: r.id,
+            titulo: r.titulo,
+            motivo: r.motivo,
+            cuando:
+              r.aplazadoHasta !== null && (r.proximo === null || r.aplazadoHasta < r.proximo)
+                ? r.aplazadoHasta
+                : r.proximo,
+          }))
+          .filter((r): r is typeof r & { cuando: number } => r.cuando !== null && r.cuando > ahora)
+          .sort((a, b) => a.cuando - b.cuando);
+      },
+      crear: async (e) => {
+        await this.agenda.crearRecordatorio(entrada(e));
+      },
+      // Editar por Telegram cambia fecha, título y motivo; lo demás (repetición, avisos previos,
+      // tono y proyecto) se conserva.
+      editar: async (id, e) => {
+        const previo = (await this.agenda.estado()).recordatorios.find((r) => r.id === id);
+        await this.agenda.editarRecordatorio(id, {
+          ...entrada(e),
+          ...(previo
+            ? {
+                repetir: previo.repetir,
+                proyectoId: previo.proyectoId,
+                avisosPrevios: previo.avisosPrevios,
+                sonido: previo.sonido,
+              }
+            : {}),
+        });
+      },
+      borrar: (id) => this.agenda.borrarRecordatorio(id),
+      instante: (a, m, d, h, mi) => instanteDeLocal(a, m, d, h, mi, zona()),
+      fecha: (ms) => {
+        const x = partesEnZona(ms, zona());
+        return `${x.a}-${dos(x.m)}-${dos(x.d)} ${dos(x.h)}:${dos(x.mi)}`;
+      },
+      ahora: () => Date.now(),
+    };
+  }
+
+  private remotosServ?: VigilanteRemotos;
+  /**
+   * P4b: cambios remotos en los repositorios de los proyectos (`git fetch` periódico, que se puede
+   * apagar). Publica un aviso por novedad, con «Ver en Git» hacia el proyecto.
+   */
+  get remotos(): VigilanteRemotos {
+    return (this.remotosServ ??= new VigilanteRemotos({
+      archivo: this.rutas.remotosGit(),
+      repos: async () =>
+        (await this.sitios.listar()).map((s) => ({ id: s.id, nombre: s.nombre, ruta: s.carpeta })),
+      esRepositorio: (ruta) => existsSync(path.join(ruta, '.git')),
+      // Sin token: git usa lo que el equipo ya tiene y nunca pregunta (`entornoGit`).
+      leer: (ruta) => this.git.previaTraer(ruta),
+      config: async () => (await this.config.leer()).p4.remotos,
+      publicar: (a) =>
+        void this.avisos.publicar({
+          nivel: 'info',
+          tipo: 'github',
+          codigo: 'git.cambios_remotos',
+          datos: { fuente: `remoto:${a.sitioId}`, nombre: a.nombre, n: a.commits, rama: a.rama },
+          accion: { ruta: 'proyectos', foco: `sitio:${a.sitioId}` },
+        }),
+      alCambio: () => this.eventos.emit('remotos:cambio', { en: Date.now() }),
     }));
   }
 
@@ -9218,6 +9346,8 @@ export class Nucleo {
     // Los programadores de la Agenda y del Reloj se paran (lo pendiente sigue en disco).
     this.agendaServ?.detener();
     this.relojServ?.detener();
+    // Ni más consultas a los remotos de Git (P4b).
+    this.remotosServ?.detener();
     // Ni un inicio de sesión de GitHub a medias ni la consulta de avisos de GitHub (P5).
     this.sesionGh.cancelar();
     this.avisosGithub.detener();
