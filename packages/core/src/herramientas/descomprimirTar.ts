@@ -324,6 +324,8 @@ interface ElementoExtraido {
 async function recorrer(
   raiz: string,
   lim: LimitesDescomprimir,
+  /** Nombres (en minúsculas, con `/`) que el listado marcó como enlace o especial. */
+  noMover: ReadonlySet<string> = new Set(),
 ): Promise<{ elementos: ElementoExtraido[]; omitidos: number }> {
   const elementos: ElementoExtraido[] = [];
   let omitidos = 0;
@@ -334,6 +336,12 @@ async function recorrer(
       const relHijo = rel === '' ? nombre : `${rel}/${nombre}`;
       const st = await lstat(path.join(dir, nombre));
       if (st.isSymbolicLink() || (!st.isFile() && !st.isDirectory())) {
+        omitidos++;
+        continue;
+      }
+      // Un enlace duro llega como archivo normal: no se mueve lo que el listado marcó como enlace
+      // ni un archivo que comparte contenido con otro nombre.
+      if (st.isFile() && (st.nlink > 1 || noMover.has(relHijo.toLowerCase()))) {
         omitidos++;
         continue;
       }
@@ -471,7 +479,12 @@ export async function extraerTar(
     }
     if (r.codigo !== 0) throw errorDeTar(r.stderr, formato);
 
-    const { elementos, omitidos } = await recorrer(temporal, limites);
+    const noMover = new Set(
+      esc.entradas
+        .filter((e) => e.estado === 'enlace' || e.estado === 'especial')
+        .map((e) => e.nombre.replace(/\\/g, '/').replace(/\/+$/, '').toLowerCase()),
+    );
+    const { elementos, omitidos } = await recorrer(temporal, limites, noMover);
     resultado.omitidos = esc.omitidos > 0 ? Math.max(esc.omitidos, omitidos) : omitidos;
     const vistas = new Set<string>();
     /** Crea (o comprueba) cada carpeta del camino sin atravesar enlaces ni uniones. */
