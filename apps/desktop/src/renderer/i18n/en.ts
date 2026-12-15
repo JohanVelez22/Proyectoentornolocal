@@ -21,6 +21,7 @@ import { p2En } from './p2/en';
 import { p3En } from './p3/en';
 import { p6En } from './p6/en';
 import { p7En } from './p7/en';
+import { p11bEn } from './p11b/en';
 import { q5bEn } from './q5b/en';
 import { telegramPantallaEn } from './telegramPantalla/en';
 import { githubEn } from './github/en';
@@ -2016,7 +2017,7 @@ export const en: Textos = {
       bd: 'Listen on 127.0.0.1 only.',
       correo: 'Catches the emails your projects send, without them reaching the internet.',
       ia: 'Language models on your computer.',
-      complementos: 'Programs that go with your services: FTP, Composer and database admin tools.',
+      complementos: 'Programs that go with your services: FTP and database admin tools.',
     },
     puerto: 'Port',
     /** "Start all" with nothing to start. */
@@ -12463,6 +12464,7 @@ export const en: Textos = {
   p3: p3En,
   prepararIa: p6En,
   p7: p7En.ui,
+  p11b: p11bEn,
   telegramPantalla: telegramPantallaEn,
   github: githubEn.ui,
 };

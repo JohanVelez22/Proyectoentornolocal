@@ -21,6 +21,7 @@ import { p2Ja } from '../p2/ja';
 import { p3Ja } from '../p3/ja';
 import { p6Ja } from '../p6/ja';
 import { p7Ja } from '../p7/ja';
+import { p11bJa } from '../p11b/ja';
 import { q5bJa } from '../q5b/ja';
 import { telegramPantallaJa } from '../telegramPantalla/ja';
 
@@ -834,7 +835,7 @@ export const jaExtra: TextosParciales = {
       complementos: 'アドオン',
     },
     gruposAyuda: {
-      complementos: 'サービスに付属するプログラム：FTP、Composer、データベース管理ツール。',
+      complementos: 'サービスに付属するプログラム：FTP、データベース管理ツール。',
     },
   },
   bd: {
@@ -6967,6 +6968,7 @@ export const jaExtra: TextosParciales = {
   p3: p3Ja,
   prepararIa: p6Ja,
   p7: p7Ja.ui,
+  p11b: p11bJa,
   telegramPantalla: telegramPantallaJa,
   github: githubJa.ui,
   primerosPasos: {

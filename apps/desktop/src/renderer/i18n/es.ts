@@ -19,6 +19,7 @@ import { p2Es } from './p2/es';
 import { p3Es } from './p3/es';
 import { p6Es } from './p6/es';
 import { p7Es } from './p7/es';
+import { p11bEs } from './p11b/es';
 import { q5bEs } from './q5b/es';
 import { telegramPantallaEs } from './telegramPantalla/es';
 import { githubEs } from './github/es';
@@ -2036,8 +2037,7 @@ export const es = {
       bd: 'Escuchan solo en 127.0.0.1.',
       correo: 'Atrapa los correos que envían sus proyectos, sin que salgan a internet.',
       ia: 'Modelos de lenguaje en su equipo.',
-      complementos:
-        'Programas que acompañan a sus servicios: FTP, Composer y administradores de bases.',
+      complementos: 'Programas que acompañan a sus servicios: FTP y administradores de bases.',
     },
     puerto: 'Puerto',
     /** «Iniciar todo» sin nada que arrancar. */
@@ -12529,6 +12529,7 @@ export const es = {
   p3: p3Es,
   prepararIa: p6Es,
   p7: p7Es.ui,
+  p11b: p11bEs,
   telegramPantalla: telegramPantallaEs,
   github: githubEs.ui,
 };

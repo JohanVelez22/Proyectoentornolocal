@@ -21,6 +21,7 @@ import { p2Pl } from '../p2/pl';
 import { p3Pl } from '../p3/pl';
 import { p6Pl } from '../p6/pl';
 import { p7Pl } from '../p7/pl';
+import { p11bPl } from '../p11b/pl';
 import { q5bPl } from '../q5b/pl';
 import { telegramPantallaPl } from '../telegramPantalla/pl';
 
@@ -854,8 +855,7 @@ export const plExtra: TextosParciales = {
       complementos: 'Dodatki',
     },
     gruposAyuda: {
-      complementos:
-        'Programy towarzyszące usługom: FTP, Composer i narzędzia do zarządzania bazami danych.',
+      complementos: 'Programy towarzyszące usługom: FTP i narzędzia do zarządzania bazami danych.',
     },
   },
   bd: {
@@ -7050,6 +7050,7 @@ export const plExtra: TextosParciales = {
   p3: p3Pl,
   prepararIa: p6Pl,
   p7: p7Pl.ui,
+  p11b: p11bPl,
   telegramPantalla: telegramPantallaPl,
   github: githubPl.ui,
   primerosPasos: {

@@ -32,6 +32,7 @@ import {
   type TablaVersiones,
 } from './catalogo/tablaVersiones';
 import { huellaDe } from './catalogo/huellas';
+import { resumirHerramientas, type HerramientaInstalada } from './catalogo/herramientasInstaladas';
 import { aislarPlataforma } from './plataforma/aislada';
 import { exportarPerfil } from './perfiles/exportar';
 import { exportarProyecto, vistaExportarProyecto } from './proyectos/portable/exportar';
@@ -563,6 +564,11 @@ import {
   type ModoMejora,
 } from './herramientas/mejoraIa';
 import { rutaSistema32 } from './plataforma/raizSistema';
+import {
+  depsLenguajesSistemaReales,
+  DetectorLenguajesSistema,
+  type LenguajeSistema,
+} from './plataforma/lenguajesSistema';
 import {
   OhMyPosh,
   type AccionOhMyPosh,
@@ -3397,6 +3403,33 @@ export class Nucleo {
       predeterminada,
       ramaDe: (v) => ramaFija(servicio, v),
     });
+  }
+
+  /**
+   * Lenguajes y herramientas que no se encienden (Node.js, Python, Go, Composer…), con sus
+   * versiones instaladas y la que usan los proyectos nuevos. No consulta el catálogo en línea.
+   */
+  herramientasInstaladas(): Promise<HerramientaInstalada[]> {
+    return resumirHerramientas({
+      instaladas: async (servicio) => {
+        const carpetas = await this.instalador.instalados(servicio);
+        return Promise.all(carpetas.map((c) => this.instalador.versionInstalada(servicio, c)));
+      },
+      preferida: (servicio, instaladas) => this.versionPreferida(servicio, instaladas),
+    });
+  }
+
+  private detectorLenguajes?: DetectorLenguajesSistema;
+
+  /**
+   * Lenguajes y herramientas instalados en el equipo fuera de WolfCore Dev (Node.js, Python,
+   * Java…), con su ruta y su versión. Solo lectura y con caché; `refrescar` repite la búsqueda.
+   */
+  lenguajesDelSistema(refrescar = false): Promise<LenguajeSistema[]> {
+    this.detectorLenguajes ??= new DetectorLenguajesSistema(
+      depsLenguajesSistemaReales([this.rutas.base]),
+    );
+    return this.detectorLenguajes.detectar(refrescar);
   }
 
   /** Predeterminada de Node, Python, Composer, cloudflared o ngrok (o la más nueva instalada). */

@@ -21,6 +21,7 @@ import { p2Zh } from '../p2/zh';
 import { p3Zh } from '../p3/zh';
 import { p6Zh } from '../p6/zh';
 import { p7Zh } from '../p7/zh';
+import { p11bZh } from '../p11b/zh';
 import { q5bZh } from '../q5b/zh';
 import { telegramPantallaZh } from '../telegramPantalla/zh';
 
@@ -668,7 +669,7 @@ export const zhExtra: TextosParciales = {
       complementos: '附加组件',
     },
     gruposAyuda: {
-      complementos: '配合您的服务使用的程序：FTP、Composer 和数据库管理工具。',
+      complementos: '配合您的服务使用的程序：FTP 和数据库管理工具。',
     },
   },
   bd: {
@@ -6379,6 +6380,7 @@ export const zhExtra: TextosParciales = {
   p3: p3Zh,
   prepararIa: p6Zh,
   p7: p7Zh.ui,
+  p11b: p11bZh,
   telegramPantalla: telegramPantallaZh,
   github: githubZh.ui,
   primerosPasos: {

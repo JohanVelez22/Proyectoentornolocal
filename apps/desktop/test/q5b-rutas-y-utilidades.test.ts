@@ -118,7 +118,7 @@ describe('Agregar un servicio: solo lo que falta', () => {
       for (const s of TODOS_INSTALABLES) {
         expect(t.paraQue[s], `${id}:${s}`).toBeTruthy();
       }
-      expect(t.titulo, id).toBeTruthy();
+      expect(t.todoInstalado, id).toBeTruthy();
     }
   });
 });

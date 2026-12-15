@@ -2,6 +2,8 @@ import { defineStore } from 'pinia';
 import { computed, ref, shallowRef } from 'vue';
 import type {
   EstadoServicio,
+  HerramientaInstalada,
+  LenguajeSistema,
   IdServicioDatos,
   PendienteArranque,
   ProgresoInstalacion,
@@ -121,6 +123,21 @@ export const useServicios = defineStore('servicios', () => {
   const progreso = ref<Record<string, ProgresoInstalacion>>({});
   const instalados = ref<Record<string, string[]>>({});
   const cargado = ref(false);
+  /**
+   * Lenguajes y herramientas que no se encienden (Node.js, Python, Go, Composer…), con lo
+   * instalado y la versión activa. Null hasta la primera lectura; lo calcula el núcleo.
+   */
+  const herramientas = shallowRef<HerramientaInstalada[] | null>(null);
+  /** La última lectura falló: Servicios lo dice y ofrece reintentar. */
+  const errorHerramientas = ref(false);
+  let lecturaHerramientas: Promise<void> | null = null;
+  /**
+   * Lenguajes instalados en el equipo fuera de WolfCore Dev (los detecta el núcleo, solo lectura).
+   * Null hasta la primera respuesta; si la detección falla queda vacío: no es un error que
+   * resolver, solo no se muestra nada «del sistema».
+   */
+  const lenguajesSistema = shallowRef<LenguajeSistema[] | null>(null);
+  let lecturaSistema: Promise<void> | null = null;
   /** Preferencias leídas de la configuración (null hasta cargarlas). */
   /**
    * «Encender al iniciar» por servicio: los de datos (`mysql`), Nginx, Apache y cada rama de PHP
@@ -253,7 +270,10 @@ export const useServicios = defineStore('servicios', () => {
   function aplicarProgreso(p: ProgresoInstalacion): void {
     if (PROGRESO_AJENO.has(p.servicio)) return;
     progreso.value[claveProgreso(p)] = p;
-    if (p.fase === 'listo') void cargarInstalados(p.servicio).catch(() => undefined);
+    if (p.fase === 'listo') {
+      void cargarInstalados(p.servicio).catch(() => undefined);
+      void cargarHerramientas();
+    }
   }
 
   function progresoDe(servicio: string): ProgresoInstalacion[] {
@@ -270,6 +290,40 @@ export const useServicios = defineStore('servicios', () => {
     const v = await api().instalador.instalados(servicio);
     instalados.value[servicio] = v;
     return v;
+  }
+
+  /**
+   * Vuelve a leer los lenguajes y herramientas instalados. No lanza: un fallo queda en
+   * `errorHerramientas` y se conserva la última lista buena.
+   */
+  function cargarHerramientas(): Promise<void> {
+    if (lecturaHerramientas) return lecturaHerramientas;
+    lecturaHerramientas = (async () => {
+      try {
+        herramientas.value = await api().catalogo.herramientas();
+        errorHerramientas.value = false;
+      } catch {
+        errorHerramientas.value = true;
+      } finally {
+        lecturaHerramientas = null;
+      }
+    })();
+    return lecturaHerramientas;
+  }
+
+  /** Lee (con la caché del núcleo) qué lenguajes hay instalados en el sistema. No lanza. */
+  function cargarLenguajesSistema(refrescar = false): Promise<void> {
+    if (lecturaSistema) return lecturaSistema;
+    lecturaSistema = (async () => {
+      try {
+        lenguajesSistema.value = await api().catalogo.lenguajesSistema(refrescar);
+      } catch {
+        lenguajesSistema.value ??= [];
+      } finally {
+        lecturaSistema = null;
+      }
+    })();
+    return lecturaSistema;
   }
 
   /** Lee de la configuración el arranque automático de cada servicio y la red local del FTP. */
@@ -350,6 +404,11 @@ export const useServicios = defineStore('servicios', () => {
     progresoDe,
     olvidarProgreso,
     cargarInstalados,
+    herramientas,
+    errorHerramientas,
+    cargarHerramientas,
+    lenguajesSistema,
+    cargarLenguajesSistema,
     cargarPreferencias,
     recargarEstados,
     cambiarAutoIniciar,

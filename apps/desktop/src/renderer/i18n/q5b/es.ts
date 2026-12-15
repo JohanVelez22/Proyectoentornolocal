@@ -5,8 +5,6 @@
  */
 export const q5bEs = {
   agregar: {
-    titulo: 'Agregar un servicio',
-    descripcion: 'Aquí está lo que aún no tiene instalado. Elija una versión y pulse Instalar.',
     otraVersion: '¿Otra versión o cambiar la versión?',
     irVersiones: 'Ir a Versiones',
     todoInstalado: 'Ya tiene instalados todos los servicios disponibles.',

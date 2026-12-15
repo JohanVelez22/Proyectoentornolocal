@@ -24,7 +24,9 @@ const MIGRADOS: string[] = [
   // Vista «Diagrama» de Proyectos (ronda usuario): nace con los tokens.
   'componentes/DiagramaTopologia.vue',
   'componentes/ResumenProyectos.vue',
-  'componentes/SeccionAgregarServicio.vue',
+  'componentes/SeccionSinInstalar.vue',
+  'componentes/SeccionLenguajes.vue',
+  'componentes/CabeceraGrupo.vue',
   'componentes/FranjaEquipoIa.vue',
   'componentes/SeccionTopologiaSitio.vue',
   // Terminal remota (SSH y Telnet, ronda usuario): nace con los tokens.

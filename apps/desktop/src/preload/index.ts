@@ -516,6 +516,8 @@ const api: ApiEntorno = {
   catalogo: {
     versiones: (s, filtro) => invocar('catalogo.versiones', s, filtro),
     silenciar: (s, v) => invocar('catalogo.silenciar', s, v),
+    herramientas: () => invocar('catalogo.herramientas'),
+    lenguajesSistema: (refrescar) => invocar('catalogo.lenguajesSistema', refrescar),
   },
   instancias: {
     lista: (s) => invocar('instancias.lista', s),

@@ -21,6 +21,7 @@ import { p2Hi } from '../p2/hi';
 import { p3Hi } from '../p3/hi';
 import { p6Hi } from '../p6/hi';
 import { p7Hi } from '../p7/hi';
+import { p11bHi } from '../p11b/hi';
 import { q5bHi } from '../q5b/hi';
 import { telegramPantallaHi } from '../telegramPantalla/hi';
 
@@ -742,7 +743,7 @@ export const hiExtra: TextosParciales = {
       complementos: 'ऐड-ऑन',
     },
     gruposAyuda: {
-      complementos: 'आपकी सेवाओं के साथ चलने वाले प्रोग्राम: FTP, Composer और डेटाबेस प्रबंधन टूल।',
+      complementos: 'आपकी सेवाओं के साथ चलने वाले प्रोग्राम: FTP और डेटाबेस प्रबंधन टूल।',
     },
   },
   bd: {
@@ -6658,6 +6659,7 @@ export const hiExtra: TextosParciales = {
   p3: p3Hi,
   prepararIa: p6Hi,
   p7: p7Hi.ui,
+  p11b: p11bHi,
   telegramPantalla: telegramPantallaHi,
   github: githubHi.ui,
   primerosPasos: {

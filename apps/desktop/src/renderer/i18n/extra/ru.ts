@@ -21,6 +21,7 @@ import { p2Ru } from '../p2/ru';
 import { p3Ru } from '../p3/ru';
 import { p6Ru } from '../p6/ru';
 import { p7Ru } from '../p7/ru';
+import { p11bRu } from '../p11b/ru';
 import { q5bRu } from '../q5b/ru';
 import { telegramPantallaRu } from '../telegramPantalla/ru';
 
@@ -839,7 +840,7 @@ export const ruExtra: TextosParciales = {
     },
     gruposAyuda: {
       complementos:
-        'Программы, сопровождающие ваши службы: FTP, Composer и средства администрирования баз данных.',
+        'Программы, сопровождающие ваши службы: FTP и средства администрирования баз данных.',
     },
   },
   bd: {
@@ -7005,6 +7006,7 @@ export const ruExtra: TextosParciales = {
   p3: p3Ru,
   prepararIa: p6Ru,
   p7: p7Ru.ui,
+  p11b: p11bRu,
   telegramPantalla: telegramPantallaRu,
   github: githubRu.ui,
   primerosPasos: {

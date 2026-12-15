@@ -21,6 +21,7 @@ import { p2Id } from '../p2/id';
 import { p3Id } from '../p3/id';
 import { p6Id } from '../p6/id';
 import { p7Id } from '../p7/id';
+import { p11bId } from '../p11b/id';
 import { q5bId } from '../q5b/id';
 import { telegramPantallaId } from '../telegramPantalla/id';
 
@@ -805,8 +806,7 @@ export const idExtra: TextosParciales = {
       complementos: 'Pelengkap',
     },
     gruposAyuda: {
-      complementos:
-        'Program pendamping layanan Anda: FTP, Composer, dan alat pengelola basis data.',
+      complementos: 'Program pendamping layanan Anda: FTP dan alat pengelola basis data.',
     },
   },
   bd: {
@@ -6935,6 +6935,7 @@ export const idExtra: TextosParciales = {
   p3: p3Id,
   prepararIa: p6Id,
   p7: p7Id.ui,
+  p11b: p11bId,
   telegramPantalla: telegramPantallaId,
   github: githubId.ui,
   primerosPasos: {

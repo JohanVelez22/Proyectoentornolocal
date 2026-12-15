@@ -68,6 +68,7 @@ export * from './catalogo/limpieza';
 export * from './catalogo/vivo';
 export * from './catalogo/novedades';
 export * from './catalogo/tablaVersiones';
+export * from './catalogo/herramientasInstaladas';
 export {
   fuenteFirmaDe,
   huellaFuerte,
@@ -147,6 +148,11 @@ export * from './herramientas/terminal';
 export type { ResultadoAbrirEditor } from './herramientas/editor';
 export * from './herramientas/pathUsuario';
 export { rutaCsc } from './plataforma/lanzadorWin';
+export {
+  LENGUAJES_DETECTABLES,
+  type LenguajeDetectable,
+  type LenguajeSistema,
+} from './plataforma/lenguajesSistema';
 export { ejecutorPorDefecto } from './plataforma/win';
 export * from './herramientas/adminer';
 export * from './herramientas/phpmyadmin';

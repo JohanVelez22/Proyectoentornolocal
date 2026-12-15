@@ -26,6 +26,7 @@ import { p2Fr } from './p2/fr';
 import { p3Fr } from './p3/fr';
 import { p6Fr } from './p6/fr';
 import { p7Fr } from './p7/fr';
+import { p11bFr } from './p11b/fr';
 import { q5bFr } from './q5b/fr';
 import { telegramPantallaFr } from './telegramPantalla/fr';
 
@@ -2132,7 +2133,7 @@ export const fr: Textos = {
       correo: 'Capture les courriers envoyés par vos projets, sans qu’ils sortent sur Internet.',
       ia: 'Modèles de langage sur votre ordinateur.',
       complementos:
-        'Programmes qui accompagnent vos services : FTP, Composer et outils d’administration de bases de données.',
+        'Programmes qui accompagnent vos services : FTP et outils d’administration de bases de données.',
     },
     puerto: 'Port',
     /** « Tout démarrer » sans rien à démarrer. */
@@ -12830,6 +12831,7 @@ export const fr: Textos = {
   p3: p3Fr,
   prepararIa: p6Fr,
   p7: p7Fr.ui,
+  p11b: p11bFr,
   telegramPantalla: telegramPantallaFr,
   github: githubFr.ui,
 };

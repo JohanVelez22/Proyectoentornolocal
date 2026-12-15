@@ -1,13 +1,15 @@
 <script setup lang="ts">
 import { Play, Server, Stop } from '@vicons/ionicons5';
 import { NButton, NIcon, NSkeleton, NSpace, NTooltip } from 'naive-ui';
-import { computed, onMounted, ref } from 'vue';
+import { computed, onMounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import type { ServicioVersiones } from '../../shared/api';
 import { api } from '../api';
 import DialogoLimpiarVersiones from '../componentes/DialogoLimpiarVersiones.vue';
 import SubPestanas from '../componentes/SubPestanas.vue';
-import SeccionAgregarServicio from '../componentes/SeccionAgregarServicio.vue';
+import CabeceraGrupo from '../componentes/CabeceraGrupo.vue';
+import SeccionLenguajes from '../componentes/SeccionLenguajes.vue';
+import SeccionSinInstalar from '../componentes/SeccionSinInstalar.vue';
 import TarjetaHerramienta from '../componentes/TarjetaHerramienta.vue';
 import TarjetaServicio from '../componentes/TarjetaServicio.vue';
 import VersionesServicio from '../componentes/VersionesServicio.vue';
@@ -19,10 +21,12 @@ import { textos } from '../i18n';
 import { useServicios, type CategoriaUi, type GrupoServicios } from '../stores/servicios';
 import { useTuneles } from '../stores/tuneles';
 import { esServicioConVersiones, useVersiones } from '../stores/versiones';
+import { resumenServicios } from '../utilidades/gruposServicios';
 import { avisoIniciarTodo } from '../utilidades/iniciarTodo';
 import EnlaceManual from '../componentes/EnlaceManual.vue';
 
 const t = textos.servicios;
+const tp = textos.p11b;
 const servicios = useServicios();
 const tuneles = useTuneles();
 const { ejecutar, ocupado } = useAccion();
@@ -65,7 +69,10 @@ function claveGrupo(c: CategoriaUi): Exclude<CategoriaUi, 'herramientas'> | 'com
 const seccionInstalar = ref<HTMLElement | null>(null);
 const limpiando = ref(false);
 
-/** Grupos con algo que mostrar; Herramientas siempre está (Composer y Adminer). */
+/**
+ * Categorías del grupo «Servicios». Complementos siempre está (Adminer y phpMyAdmin); Composer
+ * no es un servicio: va con los lenguajes y herramientas, o en «Sin instalar» si falta.
+ */
 const grupos = computed<GrupoServicios[]>(() => {
   const res = [...servicios.grupos];
   if (!res.some((g) => g.categoria === 'herramientas')) {
@@ -73,6 +80,8 @@ const grupos = computed<GrupoServicios[]>(() => {
   }
   return res;
 });
+/** Contadores del grupo «Servicios»: cuántos hay, en marcha y con error. */
+const resumenGrupo = computed(() => resumenServicios(servicios.visibles));
 /** Hasta que se sabe qué hay instalado se pintan esqueletos, nunca tarjetas que luego desaparecen. */
 const listo = computed(() => servicios.cargado && servicios.instaladosListos);
 /** Sin ningún servicio (ni propio ni externo): el único caso con estado vacío. */
@@ -113,6 +122,13 @@ function irAInstalar(): void {
 
 onMounted(() => {
   void ejecutar('preferencias', () => servicios.cargarPreferencias());
+});
+// Al volver de Versiones (donde se instala y desinstala) se vuelve a leer qué lenguajes hay.
+watch(pestana, (p) => {
+  if (p === 'servicios') {
+    void servicios.cargarHerramientas?.();
+    void servicios.cargarLenguajesSistema?.();
+  }
 });
 </script>
 
@@ -193,74 +209,98 @@ onMounted(() => {
       </div>
     </div>
 
-    <EstadoVacio
-      v-if="sinNingunServicio"
-      marco
-      :icono="Server"
-      :titulo="textos.estadosVacios.serviciosVacio.titulo"
-      :texto="textos.estadosVacios.serviciosVacio.texto"
-    >
-      <NButton size="small" type="primary" @click="irAInstalar">
-        {{ textos.estadosVacios.serviciosVacio.accion }}
-      </NButton>
-    </EstadoVacio>
+    <!-- 1. Servicios: lo que queda en marcha (web, PHP, bases de datos, correo, IA). -->
+    <section class="grupo-pantalla" aria-labelledby="grupo-servicios" data-testid="grupo-servicios">
+      <CabeceraGrupo
+        id="grupo-servicios"
+        :titulo="tp.servicios.titulo"
+        :ayuda="resumenGrupo.conError ? tp.servicios.conErrorAyuda : tp.servicios.ayuda"
+        :contador="
+          listo && !sinNingunServicio
+            ? tp.servicios.enMarcha(resumenGrupo.enMarcha, resumenGrupo.total)
+            : undefined
+        "
+        :alerta="
+          listo && resumenGrupo.conError ? tp.servicios.conError(resumenGrupo.conError) : undefined
+        "
+      />
 
-    <!-- Solo hay motores externos: una franja guía hacia lo que falta (no un estado vacío). -->
-    <div v-if="soloExternos" class="franja" role="note">
-      <NIcon :size="18" aria-hidden="true"><Server /></NIcon>
-      <span class="franja-texto">{{ t.franjaExternos.texto }}</span>
-      <NButton size="small" type="primary" @click="irAInstalarWeb">
-        {{ t.franjaExternos.accion }}
-      </NButton>
-    </div>
+      <EstadoVacio
+        v-if="sinNingunServicio"
+        marco
+        :icono="Server"
+        :titulo="textos.estadosVacios.serviciosVacio.titulo"
+        :texto="textos.estadosVacios.serviciosVacio.texto"
+      >
+        <NButton size="small" type="primary" @click="irAInstalar">
+          {{ textos.estadosVacios.serviciosVacio.accion }}
+        </NButton>
+      </EstadoVacio>
 
-    <!-- Mientras llega la primera foto se reserva el espacio de las tarjetas (sin saltos). -->
-    <section v-if="!listo" class="grupo" aria-busy="true">
-      <NSkeleton text :width="120" class="esqueleto-titulo" />
-      <div class="wc-rejilla-tarjetas wc-rejilla-tarjetas--estrecha">
-        <NSkeleton v-for="n in 3" :key="n" :height="168" :sharp="false" class="esqueleto" />
+      <!-- Solo hay motores externos: una franja guía hacia lo que falta (no un estado vacío). -->
+      <div v-if="soloExternos" class="franja" role="note">
+        <NIcon :size="18" aria-hidden="true"><Server /></NIcon>
+        <span class="franja-texto">{{ t.franjaExternos.texto }}</span>
+        <NButton size="small" type="primary" @click="irAInstalarWeb">
+          {{ t.franjaExternos.accion }}
+        </NButton>
       </div>
+
+      <!-- Mientras llega la primera foto se reserva el espacio de las tarjetas (sin saltos). -->
+      <div v-if="!listo" class="categoria" aria-busy="true">
+        <NSkeleton text :width="120" class="esqueleto-titulo" />
+        <div class="wc-rejilla-tarjetas wc-rejilla-tarjetas--estrecha">
+          <NSkeleton v-for="n in 3" :key="n" :height="168" :sharp="false" class="esqueleto" />
+        </div>
+      </div>
+
+      <template v-else>
+        <div
+          v-for="g in grupos"
+          :key="g.categoria"
+          class="categoria"
+          role="group"
+          :aria-labelledby="`grupo-${g.categoria}`"
+        >
+          <header class="cabeza-grupo">
+            <h3 :id="`grupo-${g.categoria}`">{{ t.grupos[claveGrupo(g.categoria)] }}</h3>
+            <small>{{ t.gruposAyuda[claveGrupo(g.categoria)] }}</small>
+          </header>
+          <div class="wc-rejilla-tarjetas wc-rejilla-tarjetas--estrecha" aria-live="polite">
+            <TarjetaServicio v-for="s in g.servicios" :key="s.id" :servicio="s" />
+            <template v-if="g.categoria === 'herramientas'">
+              <TarjetaHerramienta herramienta="adminer" />
+              <TarjetaHerramienta herramienta="phpmyadmin" />
+            </template>
+          </div>
+        </div>
+        <!-- Motores que corren fuera de WolfCore Dev, en su propia franja. -->
+        <div
+          v-if="servicios.externos.length"
+          class="categoria externos"
+          role="group"
+          aria-labelledby="grupo-externos"
+        >
+          <header class="cabeza-grupo">
+            <h3 id="grupo-externos">{{ t.externos.titulo }}</h3>
+            <small>{{ t.externos.ayuda }}</small>
+          </header>
+          <div class="wc-rejilla-tarjetas wc-rejilla-tarjetas--estrecha" aria-live="polite">
+            <TarjetaServicio v-for="s in servicios.externos" :key="s.id" :servicio="s" />
+          </div>
+        </div>
+      </template>
     </section>
 
-    <template v-else>
-      <section
-        v-for="g in grupos"
-        :key="g.categoria"
-        class="grupo"
-        :aria-labelledby="`grupo-${g.categoria}`"
-      >
-        <header class="cabeza-grupo">
-          <h2 :id="`grupo-${g.categoria}`">{{ t.grupos[claveGrupo(g.categoria)] }}</h2>
-          <small>{{ t.gruposAyuda[claveGrupo(g.categoria)] }}</small>
-        </header>
-        <div class="wc-rejilla-tarjetas wc-rejilla-tarjetas--estrecha" aria-live="polite">
-          <TarjetaServicio v-for="s in g.servicios" :key="s.id" :servicio="s" />
-          <template v-if="g.categoria === 'herramientas'">
-            <TarjetaHerramienta herramienta="composer" />
-            <TarjetaHerramienta herramienta="adminer" />
-            <TarjetaHerramienta herramienta="phpmyadmin" />
-          </template>
-        </div>
-      </section>
-      <!-- Motores que corren fuera de WolfCore Dev, en su propia franja. -->
-      <section
-        v-if="servicios.externos.length"
-        class="grupo externos"
-        aria-labelledby="grupo-externos"
-      >
-        <header class="cabeza-grupo">
-          <h2 id="grupo-externos">{{ t.externos.titulo }}</h2>
-          <small>{{ t.externos.ayuda }}</small>
-        </header>
-        <div class="wc-rejilla-tarjetas wc-rejilla-tarjetas--estrecha" aria-live="polite">
-          <TarjetaServicio v-for="s in servicios.externos" :key="s.id" :servicio="s" />
-        </div>
-      </section>
-    </template>
+    <!-- 2. Lenguajes y herramientas instalados: sin iniciar ni detener, con acceso a Versiones. -->
+    <SeccionLenguajes class="grupo-pantalla">
+      <template #composer><TarjetaHerramienta herramienta="composer" /></template>
+    </SeccionLenguajes>
 
-    <section ref="seccionInstalar" class="instalar">
-      <SeccionAgregarServicio @versiones="irAVersiones" />
-    </section>
+    <!-- 3. Sin instalar: tarjetas compactas; «Instalar» lleva a la pantalla exacta. -->
+    <div ref="seccionInstalar" class="grupo-pantalla instalar">
+      <SeccionSinInstalar @versiones="irAVersiones" />
+    </div>
   </div>
 </template>
 
@@ -294,8 +334,14 @@ onMounted(() => {
     text-align: left;
   }
 }
-.grupo {
-  margin-bottom: var(--wc-esp-6);
+.grupo-pantalla {
+  margin-bottom: var(--wc-esp-8);
+}
+.categoria {
+  margin-bottom: var(--wc-esp-4);
+}
+.categoria:last-child {
+  margin-bottom: 0;
 }
 .cabeza-grupo {
   display: flex;
@@ -304,7 +350,7 @@ onMounted(() => {
   gap: var(--wc-esp-1) var(--wc-esp-2);
   margin-bottom: var(--wc-esp-2);
 }
-.cabeza-grupo h2 {
+.cabeza-grupo h3 {
   margin: 0;
   font-size: var(--wc-texto-xs);
   font-weight: 600;
@@ -340,14 +386,7 @@ onMounted(() => {
 .esqueleto-titulo {
   margin-bottom: var(--wc-esp-2);
 }
-.vacio {
-  margin-bottom: var(--wc-esp-3);
-  padding: var(--wc-esp-8) 0 var(--wc-esp-6);
-  border: 1px dashed color-mix(in srgb, var(--wc-borde-control) 70%, transparent);
-  border-radius: var(--wc-radio-lg);
-}
 .instalar {
-  margin-top: var(--wc-esp-6);
-  scroll-margin-top: 12px;
+  scroll-margin-top: var(--wc-esp-3);
 }
 </style>

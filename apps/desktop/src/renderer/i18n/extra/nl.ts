@@ -21,6 +21,7 @@ import { p2Nl } from '../p2/nl';
 import { p3Nl } from '../p3/nl';
 import { p6Nl } from '../p6/nl';
 import { p7Nl } from '../p7/nl';
+import { p11bNl } from '../p11b/nl';
 import { q5bNl } from '../q5b/nl';
 import { telegramPantallaNl } from '../telegramPantalla/nl';
 
@@ -856,8 +857,7 @@ export const nlExtra: TextosParciales = {
       complementos: 'Extra’s',
     },
     gruposAyuda: {
-      complementos:
-        'Programma’s die uw services aanvullen: FTP, Composer en beheertools voor databases.',
+      complementos: 'Programma’s die uw services aanvullen: FTP en beheertools voor databases.',
     },
   },
   bd: {
@@ -7108,6 +7108,7 @@ export const nlExtra: TextosParciales = {
   p3: p3Nl,
   prepararIa: p6Nl,
   p7: p7Nl.ui,
+  p11b: p11bNl,
   telegramPantalla: telegramPantallaNl,
   github: githubNl.ui,
   primerosPasos: {

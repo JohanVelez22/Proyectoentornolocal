@@ -38,7 +38,8 @@ vi.mock('../src/renderer/stores/servicios', async () => {
   const tienda = r(estadoServicios);
   return { useServicios: () => tienda };
 });
-vi.mock('../src/renderer/componentes/SeccionAgregarServicio.vue', vacio('SeccionAgregarServicio'));
+vi.mock('../src/renderer/componentes/SeccionSinInstalar.vue', vacio('SeccionSinInstalar'));
+vi.mock('../src/renderer/componentes/SeccionLenguajes.vue', vacio('SeccionLenguajes'));
 vi.mock('../src/renderer/componentes/VersionesServicio.vue', vacio('VersionesServicio'));
 vi.mock('../src/renderer/componentes/TarjetaServicio.vue', vacio('TarjetaServicio'));
 vi.mock('../src/renderer/vistas/Php.vue', vacio('Php'));

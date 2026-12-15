@@ -371,6 +371,8 @@ function nucleoFalso() {
         'abrirEditor',
         // Task 19
         'versionesServicio',
+        'herramientasInstaladas',
+        'lenguajesDelSistema',
         'silenciarVersiones',
         'desinstalarVersion',
         'listaInstancias',
@@ -1218,6 +1220,8 @@ describe('registrarIpc', () => {
         'limpiezaVersiones.recuperar',
         'catalogo.versiones',
         'catalogo.silenciar',
+        'catalogo.herramientas',
+        'catalogo.lenguajesSistema',
         'instancias.lista',
         'instancias.crear',
         'instancias.iniciar',
@@ -4429,6 +4433,8 @@ describe('IPC de versiones e instancias (Task 19)', () => {
     for (const r of [
       'catalogo.versiones',
       'catalogo.silenciar',
+      'catalogo.herramientas',
+      'catalogo.lenguajesSistema',
       'instalador.desinstalar',
       'instancias.lista',
       'instancias.crear',
@@ -4448,6 +4454,32 @@ describe('IPC de versiones e instancias (Task 19)', () => {
     ]) {
       expect(RUTAS_IPC).toContain(r);
     }
+  });
+
+  it('catalogo.herramientas no recibe argumentos del renderer y devuelve el resumen del núcleo', async () => {
+    const { llamar, n } = montar();
+    const resumen = [{ servicio: 'node', versiones: ['22.3.0'], activa: '22.3.0' }];
+    n['herramientasInstaladas']!.mockResolvedValue(resumen);
+    const r = await llamar('catalogo.herramientas', 'node', { rama: '22' });
+    expect(r.ok).toBe(true);
+    expect(r.valor).toEqual(resumen);
+    expect(n['herramientasInstaladas']).toHaveBeenCalledWith();
+  });
+
+  it('catalogo.lenguajesSistema solo admite un booleano (o nada) y no deja pasar rutas ni órdenes', async () => {
+    const { llamar, n } = montar();
+    const sistema = [
+      { servicio: 'node', ruta: 'C:/Program Files/nodejs/node.exe', version: '22.3.0' },
+    ];
+    n['lenguajesDelSistema']!.mockResolvedValue(sistema);
+    expect((await llamar('catalogo.lenguajesSistema')).valor).toEqual(sistema);
+    expect(n['lenguajesDelSistema']).toHaveBeenLastCalledWith(false);
+    expect((await llamar('catalogo.lenguajesSistema', true)).ok).toBe(true);
+    expect(n['lenguajesDelSistema']).toHaveBeenLastCalledWith(true);
+    for (const malo of ['C:/x/node.exe', 1, { refrescar: true }, ['--version']]) {
+      expect((await llamar('catalogo.lenguajesSistema', malo)).ok).toBe(false);
+    }
+    expect(n['lenguajesDelSistema']).toHaveBeenCalledTimes(2);
   });
 
   it('catalogo.versiones valida servicio y filtro (solo rama/todas/refrescar)', async () => {

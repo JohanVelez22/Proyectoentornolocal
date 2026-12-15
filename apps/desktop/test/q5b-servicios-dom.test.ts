@@ -4,17 +4,15 @@ import { createPinia, setActivePinia } from 'pinia';
 import { createApp, h, nextTick, type App, type Component } from 'vue';
 import { createMemoryHistory, createRouter } from 'vue-router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import SeccionAgregarServicio from '../src/renderer/componentes/SeccionAgregarServicio.vue';
 import TarjetaHerramienta from '../src/renderer/componentes/TarjetaHerramienta.vue';
 import { diccionarios } from '../src/renderer/i18n';
 import { useServicios } from '../src/renderer/stores/servicios';
 import { useSitios } from '../src/renderer/stores/sitios';
-import { TODOS_INSTALABLES } from '../src/renderer/utilidades/agregarServicio';
 import type { EstadoServicio, Sitio } from '../src/shared/api';
 
 /**
- * Q5b: «Agregar un servicio» (solo lo que falta, con para qué sirve, y el enlace a Versiones) y la
- * tarjeta de phpMyAdmin con «Abrir phpMyAdmin» (menú de proyectos con MySQL/MariaDB y sus motivos).
+ * Q5b: la tarjeta de phpMyAdmin con «Abrir phpMyAdmin» (menú de proyectos con MySQL/MariaDB y sus
+ * motivos). «Agregar un servicio» pasó a ser el grupo «Sin instalar» (servicios-p11b-dom.test.ts).
  */
 const t = diccionarios.es.q5b;
 const montados: { app: App; el: HTMLElement }[] = [];
@@ -59,73 +57,6 @@ function montar(
   montados.push({ app, el });
   return { el, router };
 }
-
-const filas = (el: HTMLElement): string[] =>
-  [...el.querySelectorAll('[data-foco^="instalar:"]')]
-    .map((f) => f.getAttribute('data-foco')!)
-    .filter((f) => f !== 'instalar:bd');
-
-describe('Servicios › Agregar un servicio', () => {
-  const apiInstalados = (instalados: Record<string, string[]>) => ({
-    instalador: {
-      instalados: vi.fn(async (s: string) => instalados[s] ?? []),
-      listarVersiones: vi.fn(async () => ({ versiones: [], origen: 'vivo', fecha: null })),
-    },
-  });
-
-  it('ofrece solo lo no instalado, cada uno con «para qué sirve», y no repite lo instalado', async () => {
-    const { el } = montar(
-      SeccionAgregarServicio,
-      {},
-      apiInstalados({ nginx: ['1.27.0'], php: ['8.3.1'], mysql: ['8.4.0'] }),
-    );
-    await esperar();
-    expect(el.querySelector('[data-testid="agregar-servicio"]')).not.toBeNull();
-    expect(el.textContent).toContain(t.agregar.titulo);
-    const ofrecidos = filas(el);
-    expect(ofrecidos).not.toContain('instalar:nginx');
-    expect(ofrecidos).not.toContain('instalar:php');
-    expect(ofrecidos).not.toContain('instalar:mysql');
-    expect(ofrecidos).toContain('instalar:apache');
-    expect(ofrecidos).toContain('instalar:mariadb');
-    expect(ofrecidos).toHaveLength(TODOS_INSTALABLES.length - 3);
-    // Cada fila trae su línea de para qué sirve (y no la lista de versiones ya instaladas).
-    const apache = el.querySelector('[data-foco="instalar:apache"]')!;
-    expect(apache.querySelector('[data-testid="fila-para-que"]')!.textContent).toBe(
-      t.agregar.paraQue.apache,
-    );
-    expect(apache.textContent).not.toContain(diccionarios.es.instalar.ninguno);
-  });
-
-  it('mantiene el foco «Bases de datos sin motor» y enlaza a Versiones', async () => {
-    const { el } = montar(SeccionAgregarServicio, {}, apiInstalados({}));
-    await esperar();
-    expect(el.querySelector('[data-foco="instalar:bd"]')).not.toBeNull();
-    const otra = el.querySelector('[data-testid="agregar-otra-version"]')!;
-    expect(otra.textContent).toContain(t.agregar.otraVersion);
-    expect(otra.textContent).toContain(t.agregar.irVersiones);
-  });
-
-  it('con todo instalado queda una sola línea (sin tarjeta ni filas)', async () => {
-    const todo = Object.fromEntries(TODOS_INSTALABLES.map((s) => [s, ['1.0']]));
-    const { el } = montar(SeccionAgregarServicio, {}, apiInstalados(todo));
-    await esperar();
-    const linea = el.querySelector('[data-testid="agregar-todo-instalado"]')!;
-    expect(linea.textContent).toContain(t.agregar.todoInstalado);
-    expect(linea.textContent).toContain(t.agregar.irVersiones);
-    expect(el.querySelector('[data-testid="agregar-servicio"]')).toBeNull();
-    expect(filas(el)).toHaveLength(0);
-  });
-
-  it('el enlace a Versiones avisa a la vista (emite «versiones»)', async () => {
-    const alVersiones = vi.fn();
-    const { el } = montar(SeccionAgregarServicio, { onVersiones: alVersiones }, apiInstalados({}));
-    await esperar();
-    const boton = el.querySelector('[data-testid="agregar-otra-version"] button') as HTMLElement;
-    boton.click();
-    expect(alVersiones).toHaveBeenCalledTimes(1);
-  });
-});
 
 describe('Servicios › tarjeta de phpMyAdmin', () => {
   const sitio = (id: string): Sitio =>
