@@ -1504,9 +1504,10 @@ export class Respaldos {
   }
 
   /**
-   * Como `restaurar`, pero como administrador y sin revisión previa: solo para un volcado que
-   * WolfCore Dev acaba de hacer de este mismo equipo (el traslado de bases entre versiones de un
-   * motor). Nunca para un archivo que elige la persona.
+   * Como `restaurar`, pero sin revisión previa: solo para un volcado que WolfCore Dev acaba de
+   * hacer de este mismo equipo (el traslado de bases entre versiones de un motor). Nunca para un
+   * archivo que elige la persona. En PostgreSQL lo ejecuta la cuenta limitada de la base (con las
+   * extensiones del volcado ya creadas por el administrador); en MySQL y MariaDB, el administrador.
    */
   async restaurarVolcadoPropio(
     objetivo: ObjetivoBd,
@@ -1643,11 +1644,29 @@ export class Respaldos {
       // Un respaldo que eligió la persona puede venir de un tercero: se revisa entero antes de
       // tocar nada y lo ejecuta una cuenta limitada a esta base, nunca el administrador.
       const bd = this.d.bd;
-      const limitado = !propio && !!bd.usuarioTemporal;
+      // El volcado propio de PostgreSQL (traslado entre versiones) tampoco lo ejecuta el
+      // administrador: la base pudo nacer de un respaldo ajeno, y al restaurar se evalúan sus
+      // funciones (índices con expresión, restricciones, vistas materializadas). Se restaura con
+      // la cuenta limitada; las extensiones, que son de este mismo servidor, las crea antes el
+      // administrador. En MySQL y MariaDB cargar un volcado no evalúa rutinas guardadas.
+      const propioLimitado =
+        propio &&
+        m === 'postgresql' &&
+        fuente.tipo === 'pgdump' &&
+        !!bd.usuarioTemporal &&
+        !!bd.crearExtension;
+      const limitado = (!propio || propioLimitado) && !!bd.usuarioTemporal;
       let filtro: OpcionesFiltro | undefined;
       let lista: string | undefined;
       const avisosPrevios: string[] = [];
       const extensiones: string[] = [];
+      if (propioLimitado) {
+        const l = await this.listaSinExtensiones(fuente, tmp);
+        lista = l.lista;
+        for (const nombre of new Set(l.extensiones)) {
+          if (nombre !== 'plpgsql') extensiones.push(nombre);
+        }
+      }
       if (!propio) {
         filtro =
           m !== 'postgresql'
@@ -1681,7 +1700,18 @@ export class Respaldos {
             ...(filtro ? { filtro } : {}),
           });
         }
-        for (const nombre of extensiones) await bd.crearExtension?.(base, nombre);
+        for (const nombre of extensiones) {
+          try {
+            await bd.crearExtension?.(base, nombre);
+          } catch (e) {
+            // En un volcado propio, una extensión que el servidor nuevo no tiene no impide
+            // restaurar el resto: se avisa, como haría la restauración de siempre.
+            if (!propio) throw e;
+            avisosPrevios.push(
+              `No se pudo activar la extensión ${nombre}: lo que dependa de ella puede faltar.`,
+            );
+          }
+        }
         const usuario = await bd.usuarioTemporal!(m, base, 'dueno');
         claves.push(usuario.clave);
         let r: ResultadoRestaurar;

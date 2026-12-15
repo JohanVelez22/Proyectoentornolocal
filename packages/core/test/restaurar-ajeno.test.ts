@@ -434,6 +434,46 @@ describe('Respaldos.restaurar: un respaldo elegido por la persona', () => {
   });
 });
 
+describe('Respaldos.restaurarVolcadoPropio en PostgreSQL', () => {
+  it('lo ejecuta la cuenta limitada, sin revisión, con todas sus extensiones creadas antes por el administrador', async () => {
+    const r = await armar().restaurarVolcadoPropio(
+      'postgresql',
+      archivo('t.dump', PGDMP),
+      'tienda',
+    );
+    // Sin revisión (es un volcado propio) y sin lista de permitidas: son las de este servidor.
+    expect(eventos).toEqual([
+      'crear:tienda',
+      'extension:pgcrypto',
+      'extension:file_fdw',
+      'abrir-cuenta:tienda',
+      'pg_restore',
+      'retirar-cuenta',
+    ]);
+    expect(r.advertencias).toEqual([]);
+    const l = lanzados[0]!;
+    expect(l.args.slice(l.args.indexOf('-U'), l.args.indexOf('-U') + 2)).toEqual([
+      '-U',
+      USUARIO_TMP,
+    ]);
+    // La clave del administrador no viaja a quien ejecuta el contenido del volcado.
+    expect(JSON.stringify(l.env)).not.toContain(CLAVE_ADMIN);
+    const lista = l.args[l.args.indexOf('-L') + 1]!;
+    expect(lista).toContain('TABLE public t');
+    expect(lista).not.toContain('EXTENSION');
+  });
+
+  it('sin cuenta limitada disponible sigue como antes, con el administrador', async () => {
+    await armar(false).restaurarVolcadoPropio('postgresql', archivo('t.dump', PGDMP), 'tienda');
+    const l = lanzados[0]!;
+    expect(l.args.slice(l.args.indexOf('-U'), l.args.indexOf('-U') + 2)).toEqual([
+      '-U',
+      'postgres',
+    ]);
+    expect(eventos).not.toContain('revisar');
+  });
+});
+
 /* ───────────── Cuenta dueña en MySQL / MariaDB ───────────── */
 
 describe('ClienteMysql: cuenta que restaura un respaldo ajeno', () => {
