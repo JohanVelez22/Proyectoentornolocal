@@ -15,6 +15,7 @@ import { mkdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { MIN_MINUTOS_REMOTOS } from '../constantesUi';
 import { escribirAtomico } from '../sitios/urlbase';
+import { textoAjeno } from './textoAjeno';
 
 /** Repositorios que se miran por vuelta, como mucho. */
 export const MAX_REPOS_REMOTOS = 40;
@@ -35,15 +36,6 @@ export interface CommitEntrante {
   asunto: string;
 }
 
-const texto = (v: unknown, max: number): string =>
-  typeof v === 'string'
-    ? v
-        // eslint-disable-next-line no-control-regex
-        .replace(/[\u0000-\u001f\u007f]+/g, ' ')
-        .trim()
-        .slice(0, max)
-    : '';
-
 /** Deja solo los commits bien formados, con sus textos acotados (vienen de un repositorio ajeno). */
 export function limpiarEntrantes(v: unknown): CommitEntrante[] {
   if (!Array.isArray(v)) return [];
@@ -54,9 +46,9 @@ export function limpiarEntrantes(v: unknown): CommitEntrante[] {
     res.push({
       id,
       corto: id.slice(0, 7),
-      autor: texto(c['autor'], 80),
-      fecha: texto(c['fecha'], 40),
-      asunto: texto(c['asunto'], 200),
+      autor: textoAjeno(c['autor'], 80),
+      fecha: textoAjeno(c['fecha'], 40),
+      asunto: textoAjeno(c['asunto'], 200),
     });
     if (res.length >= MAX_ENTRANTES_REMOTO) break;
   }
@@ -156,7 +148,7 @@ function repoGuardado(v: unknown): RepoRemoto | null {
   const n = Number(o['commits']);
   return {
     id,
-    nombre: texto(o['nombre'], 200),
+    nombre: textoAjeno(o['nombre'], 200),
     estado,
     commits: Number.isInteger(n) && n > 0 ? n : 0,
     rama,

@@ -174,10 +174,17 @@ export class ClienteWhatsApp {
 
   private async llamar(metodo: 'GET' | 'POST', ruta: string, cuerpo?: unknown): Promise<unknown> {
     const control = new AbortController();
-    const t = setTimeout(() => control.abort(), this.plazoMs);
-    let r: { status: number; json(): Promise<unknown> };
-    try {
-      r = await this.fetchImpl(`${HOST_WHATSAPP}/${this.version}/${ruta}`, {
+    let t: NodeJS.Timeout | undefined;
+    // El plazo cubre la petición entera, también la lectura del cuerpo: una respuesta que se queda
+    // a medias no deja la pantalla esperando.
+    const vencido = new Promise<never>((_, no) => {
+      t = setTimeout(() => {
+        control.abort();
+        no(new Error('plazo'));
+      }, this.plazoMs);
+    });
+    const pedir = async (): Promise<{ status: number; datos: unknown }> => {
+      const res = await this.fetchImpl(`${HOST_WHATSAPP}/${this.version}/${ruta}`, {
         method: metodo,
         headers: {
           Authorization: `Bearer ${this.token}`,
@@ -186,20 +193,21 @@ export class ClienteWhatsApp {
         ...(cuerpo === undefined ? {} : { body: JSON.stringify(cuerpo) }),
         signal: control.signal,
       });
+      // Sin cuerpo legible: cuenta el estado.
+      const datos = await res.json().catch(() => null);
+      return { status: res.status, datos };
+    };
+    let r: { status: number; datos: unknown };
+    try {
+      r = await Promise.race([pedir(), vencido]);
     } catch {
       // Sin el error original: puede traer la dirección o la cabecera.
       throw new ErrorWolf('whatsapp.sin_red', 'No se pudo conectar con Meta.');
     } finally {
       clearTimeout(t);
     }
-    let datos: unknown = null;
-    try {
-      datos = await r.json();
-    } catch {
-      // Sin cuerpo legible: cuenta el estado.
-    }
-    if (r.status < 200 || r.status >= 300) throw errorDeMeta(r.status, datos);
-    return datos;
+    if (r.status < 200 || r.status >= 300) throw errorDeMeta(r.status, r.datos);
+    return r.datos;
   }
 
   /** Datos del número de la empresa: sirve para comprobar el token y el identificador. */

@@ -16,6 +16,7 @@ import { ErrorWolf } from '../errores';
 import type { Ejecutor } from '../plataforma/tipos';
 import { escribirAtomico } from '../sitios/urlbase';
 import { interpretarRespuestaIncluida, urlGithubSegura } from './avisosGithub';
+import { textoAjeno } from './textoAjeno';
 
 export type TipoNovedadGithub = 'issue' | 'pr' | 'comentario';
 
@@ -135,15 +136,6 @@ interface RepoGuardado {
   avisados: string[];
 }
 
-const limpio = (v: unknown, max: number): string =>
-  typeof v === 'string'
-    ? v
-        // eslint-disable-next-line no-control-regex
-        .replace(/[\u0000-\u001f\u007f]+/g, ' ')
-        .trim()
-        .slice(0, max)
-    : '';
-
 const autorDe = (v: unknown): string => {
   const login = (v as { login?: unknown } | null)?.login;
   return typeof login === 'string' && AUTOR.test(login) ? login : '';
@@ -171,7 +163,7 @@ export function interpretarIssues(datos: unknown): Item[] {
       id: `${pr ? 'pr' : 'issue'}:${numero}`,
       tipo: pr ? 'pr' : 'issue',
       numero,
-      titulo: limpio(d['title'], 160),
+      titulo: textoAjeno(d['title'], 160),
       autor: autorDe(d['user']),
       fecha,
       url,
@@ -197,7 +189,7 @@ export function interpretarComentarios(datos: unknown): Item[] {
       tipo: 'comentario',
       numero: Number(m[1]),
       // El comienzo del comentario hace de título (una línea, sin formato).
-      titulo: limpio(d['body'], 160),
+      titulo: textoAjeno(d['body'], 160),
       autor: autorDe(d['user']),
       fecha,
       url,
@@ -220,7 +212,7 @@ function itemGuardado(v: unknown): Item | null {
       ? 'issue'
       : 'comentario';
   const autor = typeof o['autor'] === 'string' && AUTOR.test(o['autor']) ? o['autor'] : '';
-  return { id, tipo, numero, titulo: limpio(o['titulo'], 160), autor, fecha, url };
+  return { id, tipo, numero, titulo: textoAjeno(o['titulo'], 160), autor, fecha, url };
 }
 
 const ids = (v: unknown): string[] =>

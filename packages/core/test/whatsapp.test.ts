@@ -166,6 +166,14 @@ describe('cliente de WhatsApp Cloud API', () => {
     });
   });
 
+  it('el plazo cubre también la lectura del cuerpo: una respuesta a medias no deja esperando', async () => {
+    const c = new ClienteWhatsApp(TOKEN, {
+      plazoMs: 30,
+      fetch: async () => ({ status: 200, json: () => new Promise<unknown>(() => undefined) }),
+    });
+    await expect(c.numero(ID_NUMERO)).rejects.toMatchObject({ codigo: 'whatsapp.sin_red' });
+  }, 5_000);
+
   it('valida identificadores, teléfono, plantilla y versión antes de llamar', async () => {
     const c = new ClienteWhatsApp(TOKEN, {
       fetch: () => Promise.reject(new Error('no debe llamar')),
