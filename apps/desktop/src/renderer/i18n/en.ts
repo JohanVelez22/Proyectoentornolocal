@@ -24,6 +24,7 @@ import { p3En } from './p3/en';
 import { p6En } from './p6/en';
 import { p7En } from './p7/en';
 import { p11bEn } from './p11b/en';
+import { p11eEn } from './p11e/en';
 import { q5bEn } from './q5b/en';
 import { telegramPantallaEn } from './telegramPantalla/en';
 import { githubEn } from './github/en';
@@ -173,8 +174,6 @@ export const en: Textos = {
       'herramientas.juego_ocupado': 'A snippet is already running.',
       'herramientas.juego_no_lanza':
         'The interpreter could not be started. Check that the version is still installed.',
-      'herramientas.juego_archivo':
-        'That file cannot be opened or saved here (it must be a text .php, .js or .py file of up to 256 KiB).',
       'herramientas.voz_ruta_voz':
         'The folder where the voice is installed has characters the voice program does not support (for example, letters from another alphabet). Move the application data folder to a path without them.',
       'herramientas.transcripcion_ruta_modelo':
@@ -278,6 +277,7 @@ export const en: Textos = {
       'herramientas.descomprimir_destino': 'The destination folder is not valid (it is a file).',
       'herramientas.descomprimir_ocupado': 'An extraction is already in progress.',
       ...p11aEn.errores,
+      ...p11eEn.errores,
       'chat.argumento_invalido': 'Invalid argument: {campo}.',
       'chat.no_existe': 'That conversation no longer exists.',
       'chat.no_guardado':
@@ -5961,8 +5961,7 @@ export const en: Textos = {
       },
       areaJuego: {
         nombre: 'Code playground',
-        descripcion:
-          'Practice and try out PHP, JavaScript or Python with the versions installed on this computer.',
+        descripcion: p11eEn.juego.descripcion,
       },
       vozATexto: {
         nombre: 'Speech to text',
@@ -10485,7 +10484,7 @@ export const en: Textos = {
       bienvenida: 'Welcome',
       empezar: 'Start',
       servidor: 'Web server',
-      stack: 'Stack',
+      stack: 'Technology',
       https: 'HTTPS',
       sitio: 'First site',
     },
@@ -12472,6 +12471,7 @@ export const en: Textos = {
   prepararIa: p6En,
   p7: p7En.ui,
   p11b: p11bEn,
+  p11e: p11eEn,
   telegramPantalla: telegramPantallaEn,
   github: githubEn.ui,
 };

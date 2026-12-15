@@ -24,6 +24,7 @@ import { p3Ja } from '../p3/ja';
 import { p6Ja } from '../p6/ja';
 import { p7Ja } from '../p7/ja';
 import { p11bJa } from '../p11b/ja';
+import { p11eJa } from '../p11e/ja';
 import { q5bJa } from '../q5b/ja';
 import { telegramPantallaJa } from '../telegramPantalla/ja';
 
@@ -106,8 +107,6 @@ export const jaExtra: TextosParciales = {
       'herramientas.juego_ocupado': 'すでにスニペットを実行中です。',
       'herramientas.juego_no_lanza':
         'インタープリターを起動できませんでした。そのバージョンがまだインストールされているか確認してください。',
-      'herramientas.juego_archivo':
-        'このファイルはここでは開けず、保存もできません（256 KiB までの .php、.js、.py テキストファイルが必要です）。',
       'herramientas.voz_ruta_voz':
         '音声をインストールしたフォルダーのパスに、音声プログラムが扱えない文字（別の文字体系の文字など）が含まれています。アプリのデータフォルダーを、そのような文字のないパスに移してください。',
       'herramientas.transcripcion_ruta_modelo':
@@ -210,6 +209,7 @@ export const jaExtra: TextosParciales = {
       'herramientas.descomprimir_destino': '保存先フォルダが無効です（ファイルです）。',
       'herramientas.descomprimir_ocupado': '既に展開が進行中です。',
       ...p11aJa.errores,
+      ...p11eJa.errores,
       'chat.argumento_invalido': '無効な引数: {campo}。',
       'chat.no_existe': 'その会話はもう存在しません。',
       'chat.no_guardado':
@@ -2943,8 +2943,7 @@ export const jaExtra: TextosParciales = {
       },
       areaJuego: {
         nombre: 'コードの練習場',
-        descripcion:
-          'このコンピューターにインストール済みのバージョンで、PHP・JavaScript・Python を練習・試行できます。',
+        descripcion: p11eJa.juego.descripcion,
       },
       vozATexto: {
         nombre: '音声からテキスト',
@@ -6976,6 +6975,7 @@ export const jaExtra: TextosParciales = {
   prepararIa: p6Ja,
   p7: p7Ja.ui,
   p11b: p11bJa,
+  p11e: p11eJa,
   telegramPantalla: telegramPantallaJa,
   github: githubJa.ui,
   primerosPasos: {

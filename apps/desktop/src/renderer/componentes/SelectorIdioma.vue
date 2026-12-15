@@ -16,15 +16,17 @@ import { porcentajeTraducido } from '../utilidades/coberturaIdioma';
 import { formatoPorcentaje } from '../utilidades/metricas';
 import { rellenar } from '../utilidades/equipo';
 import { usePreferencias } from '../stores/preferencias';
+import Desplegable from './Desplegable.vue';
 import MenuDesplegable from './MenuDesplegable.vue';
 
 /**
- * Idioma de la interfaz (registro IDIOMAS): botón con menú (barra superior) o lista (Ajustes).
+ * Idioma de la interfaz (registro IDIOMAS): botón con menú (barra superior), lista (Ajustes) o
+ * desplegable (primeros pasos: el idioma ya viene del sistema, así que no ocupa la pantalla).
  * Cada idioma va con su nombre nativo; solo los seis de traducción parcial llevan además el aviso
  * «Traducción parcial» en el idioma activo y, al pasar el cursor, en el propio. (Ya no hay una
  * etiqueta para los que sí están completos.)
  */
-defineProps<{ compacto?: boolean }>();
+defineProps<{ compacto?: boolean; desplegable?: boolean }>();
 
 const t = textos.preferencias;
 const preferencias = usePreferencias();
@@ -64,6 +66,14 @@ const opciones = computed(() =>
   })),
 );
 
+/** Opciones del desplegable: nombre nativo y, en los parciales, el aviso en el idioma activo. */
+const opcionesSelect = computed(() =>
+  IDIOMAS.map((i) => ({
+    value: i.id,
+    label: avisoDe(i.id) ? `${i.nombreNativo} · ${avisoDe(i.id)}` : i.nombreNativo,
+  })),
+);
+
 async function elegir(i: Idioma): Promise<void> {
   if (i === idioma.value) return;
   try {
@@ -90,6 +100,14 @@ async function elegir(i: Idioma): Promise<void> {
       <span class="codigo">{{ idioma.toUpperCase() }}</span>
     </NButton>
   </MenuDesplegable>
+  <Desplegable
+    v-else-if="desplegable"
+    :value="idioma"
+    :options="opcionesSelect"
+    :aria-label="t.idioma"
+    data-testid="idioma-desplegable"
+    @update:value="(k: Idioma) => elegir(k)"
+  />
   <div v-else class="lista" role="radiogroup" :aria-label="t.idioma">
     <button
       v-for="i in IDIOMAS"

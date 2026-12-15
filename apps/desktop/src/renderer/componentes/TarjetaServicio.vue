@@ -504,7 +504,7 @@ function cambiarRedLocal(valor: boolean): void {
         >
       </TextoAmpliable>
       <NButton
-        ghost
+        text
         type="primary"
         size="small"
         class="ftp-compartir"
@@ -699,6 +699,7 @@ function cambiarRedLocal(valor: boolean): void {
 }
 .estado {
   flex: none;
+  order: -1;
 }
 /* Fila 2: Versiones, «⋯» y lo que corresponda, siempre en el mismo sitio y sin saltos de línea. */
 .acciones {
@@ -723,15 +724,17 @@ function cambiarRedLocal(valor: boolean): void {
   font-size: var(--wc-texto-md);
   font-weight: 600;
 }
+/* Estado siempre en el mismo sitio: bajo el nombre y a la izquierda, con la versión a continuación
+   (antes quedaba suelto a la derecha cuando no había versión). */
 .fila-estado {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-start;
   gap: var(--wc-esp-2);
   min-width: 0;
 }
 .version {
-  flex: 1 1 0;
+  flex: 0 1 auto;
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -842,15 +845,14 @@ function cambiarRedLocal(valor: boolean): void {
  * salta de línea en vez de cortarse con «…» (alemán, ruso).
  */
 .ftp-compartir {
-  align-self: stretch;
-  height: auto;
-  min-height: 28px;
+  align-self: flex-start;
+  max-width: 100%;
   margin-top: var(--wc-ritmo-par);
-  padding-block: var(--wc-esp-1);
 }
 .ftp-compartir :deep(.n-button__content) {
-  white-space: normal;
-  text-align: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .ayuda {
   margin: 0;

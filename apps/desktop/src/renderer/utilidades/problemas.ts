@@ -36,7 +36,9 @@ export function calcularProblemas(d: {
         clave: a.clave,
         texto: a.texto,
         // Un programa suelto ya abierto fuera de la app no es una avería: se informa sin alarma.
-        tipo: a.tipo === 'externo' ? ('info' as const) : ('error' as const),
+        // Tampoco un proceso suelto que quedó escuchando en un puerto (segunda pasada del 15 dic):
+        // no es un fallo de la persona ni le impide trabajar. El rojo queda para el conflicto real.
+        tipo: a.tipo === 'conflicto' ? ('error' as const) : ('info' as const),
         alerta: a,
       })),
     ...(d.errorPuertos

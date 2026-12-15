@@ -29,6 +29,7 @@ import { p3Pt } from './p3/pt';
 import { p6Pt } from './p6/pt';
 import { p7Pt } from './p7/pt';
 import { p11bPt } from './p11b/pt';
+import { p11ePt } from './p11e/pt';
 import { q5bPt } from './q5b/pt';
 import { telegramPantallaPt } from './telegramPantalla/pt';
 
@@ -179,8 +180,6 @@ export const pt: Textos = {
       'herramientas.juego_ocupado': 'Já há um fragmento em execução.',
       'herramientas.juego_no_lanza':
         'Não foi possível iniciar o interpretador. Verifique se a versão continua instalada.',
-      'herramientas.juego_archivo':
-        'Esse arquivo não pode ser aberto nem guardado aqui (deve ser texto .php, .js ou .py de até 256 KiB).',
       'herramientas.voz_ruta_voz':
         'A pasta onde a voz está instalada tem caracteres que o programa de voz não aceita (por exemplo, letras de outro alfabeto). Mude a pasta de dados do aplicativo para um caminho sem esses caracteres.',
       'herramientas.transcripcion_ruta_modelo':
@@ -282,6 +281,7 @@ export const pt: Textos = {
       'herramientas.descomprimir_destino': 'A pasta de destino não é válida (é um arquivo).',
       'herramientas.descomprimir_ocupado': 'Já há uma extração em andamento.',
       ...p11aPt.errores,
+      ...p11ePt.errores,
       'chat.argumento_invalido': 'Argumento inválido: {campo}.',
       'chat.no_existe': 'Essa conversa não existe mais.',
       'chat.no_guardado':
@@ -6013,8 +6013,7 @@ export const pt: Textos = {
       },
       areaJuego: {
         nombre: 'Área de testes de código',
-        descripcion:
-          'Pratique e teste PHP, JavaScript ou Python com as versões instaladas neste computador.',
+        descripcion: p11ePt.juego.descripcion,
       },
       vozATexto: {
         nombre: 'Voz para texto',
@@ -10546,7 +10545,7 @@ export const pt: Textos = {
       bienvenida: 'Boas-vindas',
       empezar: 'Início',
       servidor: 'Servidor web',
-      stack: 'Stack',
+      stack: 'Tecnologia',
       https: 'HTTPS',
       sitio: 'Primeiro site',
     },
@@ -12536,6 +12535,7 @@ export const pt: Textos = {
   prepararIa: p6Pt,
   p7: p7Pt.ui,
   p11b: p11bPt,
+  p11e: p11ePt,
   telegramPantalla: telegramPantallaPt,
   github: githubPt.ui,
 };

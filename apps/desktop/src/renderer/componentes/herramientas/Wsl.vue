@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { EstadoWslGuiado, RegistroPaso, TriEstado } from '@pel/core';
 import { ShieldCheckmarkOutline } from '@vicons/ionicons5';
-import { NAlert, NButton, NCheckbox, NIcon, NModal, NTag } from 'naive-ui';
+import { NAlert, NButton, NCheckbox, NIcon, NModal, NSpin, NTag } from 'naive-ui';
 import Desplegable from '../Desplegable.vue';
 import { computed, onMounted, ref } from 'vue';
 import { api } from '../../api';
@@ -287,8 +287,10 @@ async function abrir(nombre: string): Promise<void> {
 
     <div class="herr-fila">
       <NTag :type="tipoEtapa" data-testid="wsl-etapa">{{ etiquetaEtapa }}</NTag>
-      <span v-if="comprobando" class="herr-tenue" role="status" data-testid="wsl-comprobando">
-        {{ t.comprobando }}
+      <!-- La etiqueta ya dice «Comprobando…»: aquí va el giro, y el texto solo para el lector. -->
+      <span v-if="comprobando" class="wsl-espera" role="status" data-testid="wsl-comprobando">
+        <NSpin :size="14" aria-hidden="true" />
+        <span class="wc-solo-lector">{{ t.comprobando }}</span>
       </span>
     </div>
 
@@ -654,6 +656,10 @@ async function abrir(nombre: string): Promise<void> {
 <style scoped>
 .wsl {
   max-width: 720px;
+}
+.wsl-espera {
+  display: inline-flex;
+  align-items: center;
 }
 .wsl-bloque {
   display: flex;

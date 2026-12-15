@@ -24,6 +24,7 @@ import { p3De } from '../p3/de';
 import { p6De } from '../p6/de';
 import { p7De } from '../p7/de';
 import { p11bDe } from '../p11b/de';
+import { p11eDe } from '../p11e/de';
 import { q5bDe } from '../q5b/de';
 import { telegramPantallaDe } from '../telegramPantalla/de';
 
@@ -113,8 +114,6 @@ export const deExtra: TextosParciales = {
       'herramientas.juego_ocupado': 'Es läuft bereits ein Codeschnipsel.',
       'herramientas.juego_no_lanza':
         'Der Interpreter konnte nicht gestartet werden. Prüfen Sie, ob die Version noch installiert ist.',
-      'herramientas.juego_archivo':
-        'Diese Datei kann hier nicht geöffnet oder gespeichert werden (nötig ist eine Textdatei .php, .js oder .py bis 256 KiB).',
       'herramientas.voz_ruta_voz':
         'Der Ordner, in dem die Stimme installiert ist, enthält Zeichen, die das Sprachprogramm nicht unterstützt (zum Beispiel Buchstaben eines anderen Alphabets). Verlegen Sie den Datenordner der Anwendung in einen Pfad ohne diese Zeichen.',
       'herramientas.transcripcion_ruta_modelo':
@@ -224,6 +223,7 @@ export const deExtra: TextosParciales = {
       'herramientas.descomprimir_destino': 'Der Zielordner ist ungültig (es ist eine Datei).',
       'herramientas.descomprimir_ocupado': 'Es läuft bereits ein Entpackvorgang.',
       ...p11aDe.errores,
+      ...p11eDe.errores,
       'chat.argumento_invalido': 'Ungültiges Argument: {campo}.',
       'chat.no_existe': 'Diese Unterhaltung existiert nicht mehr.',
       'chat.no_guardado':
@@ -3056,8 +3056,7 @@ export const deExtra: TextosParciales = {
       },
       areaJuego: {
         nombre: 'Code-Spielwiese',
-        descripcion:
-          'Üben und testen Sie PHP, JavaScript oder Python mit den auf diesem Rechner installierten Versionen.',
+        descripcion: p11eDe.juego.descripcion,
       },
       vozATexto: {
         nombre: 'Sprache zu Text',
@@ -7204,6 +7203,7 @@ export const deExtra: TextosParciales = {
   prepararIa: p6De,
   p7: p7De.ui,
   p11b: p11bDe,
+  p11e: p11eDe,
   telegramPantalla: telegramPantallaDe,
   github: githubDe.ui,
   primerosPasos: {
@@ -7213,7 +7213,7 @@ export const deExtra: TextosParciales = {
       bienvenida: 'Willkommen',
       empezar: 'Start',
       servidor: 'Webserver',
-      stack: 'Stack',
+      stack: 'Technologie',
       https: 'HTTPS',
       sitio: 'Erste Website',
     },

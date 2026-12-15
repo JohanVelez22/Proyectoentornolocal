@@ -3,6 +3,8 @@ import { Checkmark, RefreshOutline } from '@vicons/ionicons5';
 import { NButton, NIcon, NSpin, NTag } from 'naive-ui';
 import { computed, onActivated, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { textos } from '../../i18n';
+import { useLobo } from '../../stores/lobo';
+import { prepararPregunta } from '../../utilidades/ayudaError';
 import {
   avance,
   bloqueadoPor,
@@ -74,6 +76,14 @@ const TIPO_ETIQUETA: Record<EstadoPaso, 'default' | 'info' | 'success' | 'error'
   reinicio: 'warning',
 };
 
+/** Deja escrita en Zen-Pas la pregunta sobre el paso que falló (sin claves ni nombre de usuario). */
+function pedirAyuda(p: PasoAsistente): void {
+  useLobo().borrador = prepararPregunta(textos.p11a.ayuda.pregunta, {
+    herramienta: `${props.titulo} · ${p.titulo}`,
+    error: p.queHacer ?? p.explicacion,
+  }).texto;
+}
+
 function motivoBloqueo(i: number): string | null {
   const j = bloqueadoPor(props.pasos, i);
   return j < 0 ? null : t.motivoBloqueado(j + 1, props.pasos[j]!.titulo);
@@ -82,13 +92,17 @@ function motivoBloqueo(i: number): string | null {
 /* ───────────── Anuncios de cambio de estado ───────────── */
 
 const anuncio = ref('');
+/** Pasos que quedaron hechos con el asistente abierto: solo esos animan su marca. */
+const recienHechos = ref(new Set<string>());
 watch(
   () => props.pasos.map((p) => `${p.id}=${p.estado}`),
   (ahora, antes) => {
     if (!antes || antes.length !== ahora.length) return;
     const cambios: string[] = [];
     props.pasos.forEach((p, i) => {
-      if (ahora[i] !== antes[i]) cambios.push(t.anuncio(i + 1, p.titulo, t.estados[p.estado]));
+      if (ahora[i] === antes[i]) return;
+      cambios.push(t.anuncio(i + 1, p.titulo, t.estados[p.estado]));
+      if (p.estado === 'hecho') recienHechos.value = new Set(recienHechos.value).add(p.id);
     });
     if (cambios.length === 0) return;
     const sig = actual.value;
@@ -162,7 +176,10 @@ onBeforeUnmount(() => {
         v-for="(p, i) in pasos"
         :key="p.id"
         class="paso"
-        :class="[`paso--${p.estado}`, { 'paso--actual': i === actual }]"
+        :class="[
+          `paso--${p.estado}`,
+          { 'paso--actual': i === actual, 'paso--recien': recienHechos.has(p.id) },
+        ]"
         :aria-current="i === actual ? 'step' : undefined"
         :data-paso="p.id"
         :data-estado="p.estado"
@@ -216,6 +233,10 @@ onBeforeUnmount(() => {
                   @click="emit('reintentar', p.id)"
                   >{{ textos.acciones.reintentar }}</NButton
                 >
+                <!-- Errores con ayuda (15 dic): la pregunta queda escrita en Zen-Pas, sin enviarla. -->
+                <NButton size="small" ghost :data-paso-ayuda="p.id" @click="pedirAyuda(p)">{{
+                  textos.p11a.ayuda.pedir
+                }}</NButton>
               </div>
             </div>
             <div class="paso-contenido" :data-paso-contenido="p.id">
@@ -287,7 +308,7 @@ onBeforeUnmount(() => {
 .asistente-barra span {
   display: block;
   height: 100%;
-  background: var(--texto-ok);
+  background: var(--wc-hecho);
   transition: width 0.25s ease;
 }
 .asistente-pasos {
@@ -317,7 +338,7 @@ onBeforeUnmount(() => {
   background: var(--wc-borde);
 }
 .paso--hecho:not(:last-child)::before {
-  background: var(--texto-ok);
+  background: var(--wc-hecho);
 }
 .paso-marca {
   display: flex;
@@ -338,10 +359,22 @@ onBeforeUnmount(() => {
   border-color: var(--acento);
   color: var(--wc-texto-principal);
 }
+/* Paso hecho: esmeralda de «bien hecho» (material.ts), con la marca y la etiqueta «Hecho». */
 .paso--hecho .paso-marca {
-  border-color: var(--texto-ok);
-  background: var(--texto-ok);
-  color: var(--wc-superficie-tarjeta);
+  border-color: var(--wc-hecho);
+  background: var(--wc-hecho);
+  color: var(--wc-sobre-hecho);
+}
+.paso--recien .paso-marca {
+  animation: paso-hecho calc(var(--wc-hecho-dur) * 2) ease-out;
+}
+@keyframes paso-hecho {
+  from {
+    box-shadow: 0 0 0 5px color-mix(in srgb, var(--wc-hecho) 30%, transparent);
+  }
+  to {
+    box-shadow: 0 0 0 0 transparent;
+  }
 }
 .paso--error .paso-marca {
   border-color: var(--texto-error);
@@ -449,6 +482,9 @@ onBeforeUnmount(() => {
 @media (prefers-reduced-motion: reduce) {
   .asistente-barra span {
     transition: none;
+  }
+  .paso--recien .paso-marca {
+    animation: none;
   }
 }
 </style>

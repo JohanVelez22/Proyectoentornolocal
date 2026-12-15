@@ -407,15 +407,18 @@ watch(
 .fila-estado {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-start;
   gap: var(--wc-esp-2);
   min-width: 0;
 }
-.estado {
+/* Como en TarjetaServicio: el estado va primero, bajo el nombre y a la izquierda. */
+.estado,
+.fila-estado > .n-skeleton {
   flex: none;
+  order: -1;
 }
 .version {
-  flex: 1 1 0;
+  flex: 0 1 auto;
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;

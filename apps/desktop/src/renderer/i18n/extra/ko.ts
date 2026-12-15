@@ -24,6 +24,7 @@ import { p3Ko } from '../p3/ko';
 import { p6Ko } from '../p6/ko';
 import { p7Ko } from '../p7/ko';
 import { p11bKo } from '../p11b/ko';
+import { p11eKo } from '../p11e/ko';
 import { q5bKo } from '../q5b/ko';
 import { telegramPantallaKo } from '../telegramPantalla/ko';
 
@@ -104,8 +105,6 @@ export const koExtra: TextosParciales = {
       'herramientas.juego_ocupado': '이미 실행 중인 스니펫이 있습니다.',
       'herramientas.juego_no_lanza':
         '인터프리터를 시작할 수 없습니다. 해당 버전이 아직 설치되어 있는지 확인하세요.',
-      'herramientas.juego_archivo':
-        '이 파일은 여기서 열거나 저장할 수 없습니다(256 KiB 이하의 .php, .js 또는 .py 텍스트 파일이어야 합니다).',
       'herramientas.voz_ruta_voz':
         '음성이 설치된 폴더 경로에 음성 프로그램이 지원하지 않는 문자(예: 다른 문자 체계의 글자)가 있습니다. 앱 데이터 폴더를 해당 문자가 없는 경로로 옮기세요.',
       'herramientas.transcripcion_ruta_modelo':
@@ -204,6 +203,7 @@ export const koExtra: TextosParciales = {
       'herramientas.descomprimir_destino': '대상 폴더가 올바르지 않습니다(파일입니다).',
       'herramientas.descomprimir_ocupado': '이미 압축 풀기가 진행 중입니다.',
       ...p11aKo.errores,
+      ...p11eKo.errores,
       'chat.argumento_invalido': '잘못된 인수: {campo}.',
       'chat.no_existe': '해당 대화는 더 이상 존재하지 않습니다.',
       'chat.no_guardado':
@@ -2854,8 +2854,7 @@ export const koExtra: TextosParciales = {
       },
       areaJuego: {
         nombre: '코드 연습장',
-        descripcion:
-          '이 컴퓨터에 설치된 버전으로 PHP, JavaScript 또는 Python을 연습하고 시험해 보세요.',
+        descripcion: p11eKo.juego.descripcion,
       },
       vozATexto: {
         nombre: '음성 텍스트 변환',
@@ -6803,6 +6802,7 @@ export const koExtra: TextosParciales = {
   prepararIa: p6Ko,
   p7: p7Ko.ui,
   p11b: p11bKo,
+  p11e: p11eKo,
   telegramPantalla: telegramPantallaKo,
   github: githubKo.ui,
   primerosPasos: {

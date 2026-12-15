@@ -619,7 +619,7 @@ onBeforeUnmount(() => {
 }
 /*
  * Todas las tarjetas del catálogo miden lo mismo (ronda del 11 dic, P2, §2.7): alto fijo, título
- * en una línea y descripción en dos exactas (con su hueco aunque ocupe una), así la rejilla queda
+ * en una o dos líneas y descripción en dos como mucho (con su hueco aunque ocupe una), así la rejilla queda
  * en filas limpias en los 16 idiomas. El texto entero queda en el title.
  */
 .tarjeta {
@@ -644,12 +644,17 @@ onBeforeUnmount(() => {
   gap: var(--wc-ritmo-linea);
   min-width: 0;
 }
+/* El nombre entero, en dos líneas si hace falta (segunda pasada del 15 dic): «Vista previa de
+   Markdown» o «Dígito de verificación del NIT» ya no se cortan con puntos suspensivos. */
 .texto strong {
+  display: -webkit-box;
   overflow: hidden;
+  overflow-wrap: break-word;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
   font-size: var(--wc-tipo-tarjeta);
   font-weight: 600;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  line-height: 1.3;
 }
 .texto span {
   color: var(--wc-texto-secundario);

@@ -24,6 +24,7 @@ import { p3Tr } from '../p3/tr';
 import { p6Tr } from '../p6/tr';
 import { p7Tr } from '../p7/tr';
 import { p11bTr } from '../p11b/tr';
+import { p11eTr } from '../p11e/tr';
 import { q5bTr } from '../q5b/tr';
 import { telegramPantallaTr } from '../telegramPantalla/tr';
 
@@ -108,8 +109,6 @@ export const trExtra: TextosParciales = {
       'herramientas.juego_ocupado': 'Zaten çalışan bir kod parçası var.',
       'herramientas.juego_no_lanza':
         'Yorumlayıcı başlatılamadı. Sürümün hâlâ kurulu olduğunu kontrol edin.',
-      'herramientas.juego_archivo':
-        "Bu dosya burada açılamaz veya kaydedilemez (en çok 256 KiB'lık .php, .js veya .py metin dosyası olmalı).",
       'herramientas.voz_ruta_voz':
         'Sesin kurulu olduğu klasörün yolunda ses programının desteklemediği karakterler var (örneğin başka bir alfabenin harfleri). Uygulamanın veri klasörünü bu karakterler olmayan bir yola taşıyın.',
       'herramientas.transcripcion_ruta_modelo':
@@ -207,6 +206,7 @@ export const trExtra: TextosParciales = {
       'herramientas.descomprimir_destino': 'Hedef klasör geçerli değil (bir dosya).',
       'herramientas.descomprimir_ocupado': 'Zaten bir çıkarma işlemi sürüyor.',
       ...p11aTr.errores,
+      ...p11eTr.errores,
       'chat.argumento_invalido': 'Geçersiz bağımsız değişken: {campo}.',
       'chat.no_existe': 'Bu konuşma artık yok.',
       'chat.no_guardado':
@@ -2899,8 +2899,7 @@ export const trExtra: TextosParciales = {
       },
       areaJuego: {
         nombre: 'Kod oyun alanı',
-        descripcion:
-          "Bu bilgisayarda kurulu sürümlerle PHP, JavaScript veya Python'u deneyin ve pratik yapın.",
+        descripcion: p11eTr.juego.descripcion,
       },
       vozATexto: {
         nombre: 'Sesten metne',
@@ -6910,6 +6909,7 @@ export const trExtra: TextosParciales = {
   prepararIa: p6Tr,
   p7: p7Tr.ui,
   p11b: p11bTr,
+  p11e: p11eTr,
   telegramPantalla: telegramPantallaTr,
   github: githubTr.ui,
   primerosPasos: {
@@ -6919,7 +6919,7 @@ export const trExtra: TextosParciales = {
       bienvenida: 'Hoş geldiniz',
       empezar: 'Başla',
       servidor: 'Web sunucusu',
-      stack: 'Yığın',
+      stack: 'Teknoloji',
       https: 'HTTPS',
       sitio: 'İlk site',
     },

@@ -125,7 +125,12 @@ describe('el almacén reproduce el cálculo que tenía PanelRendimiento (D54d)',
     ] as never;
     const p = useProblemas();
     expect(p.lista.length).toBeGreaterThan(0);
-    expect(p.lista.every((x) => x.tipo === 'error')).toBe(true);
+    // Convención cambiada el 15 dic (segunda pasada): el rojo queda para el conflicto real (el
+    // puerto de un servicio ocupado por otro programa); un proceso suelto solo se informa.
+    expect(p.lista.map((x) => [x.alerta?.tipo, x.tipo])).toEqual(
+      p.lista.map((x) => [x.alerta?.tipo, x.alerta?.tipo === 'conflicto' ? 'error' : 'info']),
+    );
+    expect(p.lista.some((x) => x.tipo === 'error')).toBe(true);
     expect(p.lista.map((x) => x.clave)).toEqual(
       p.alertas.filter((a) => a.tipo !== 'ramAlta').map((a) => a.clave),
     );

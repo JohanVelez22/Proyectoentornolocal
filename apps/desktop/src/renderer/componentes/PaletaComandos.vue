@@ -532,15 +532,14 @@ onBeforeUnmount(() => window.removeEventListener('keydown', atajo));
   /* Arriba, como en los editores: no salta al cambiar la cantidad de resultados. */
   align-self: flex-start;
   margin: 12vh auto 0;
-  padding: 10px;
-  border-radius: 14px;
-  background: var(--paleta-fondo, #fff);
+  padding: var(--wc-esp-3);
+  /* Capa de cristal (material.ts): superficie elevada del tema, filo de luz y sombra amplia. */
+  border: 1px solid var(--wc-popup-borde);
+  border-radius: var(--wc-radio-lg);
+  background: var(--wc-superficie-elevada);
   box-shadow:
-    0 24px 60px rgba(0, 0, 0, 0.28),
-    0 0 0 1px rgba(128, 128, 128, 0.18);
-}
-:global([data-tema='oscuro']) .paleta {
-  --paleta-fondo: #1c1d24;
+    inset 0 1px 0 var(--wc-cristal-filo),
+    var(--wc-cristal-sombra-modal);
 }
 .lista {
   list-style: none;

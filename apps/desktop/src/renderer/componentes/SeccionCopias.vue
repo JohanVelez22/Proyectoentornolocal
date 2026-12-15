@@ -12,6 +12,7 @@ import { haceTiempo, incluidos, tamanoCopia, textoDestino, tonoCopias } from '..
 import { lineasFaltantes } from '../utilidades/faltantes';
 import AsistenteCopias from './AsistenteCopias.vue';
 import DialogoRestaurarCopia from './DialogoRestaurarCopia.vue';
+import EstadoHecho from './comun/EstadoHecho.vue';
 import EstadoPunto from './EstadoPunto.vue';
 import TituloSeccion from './TituloSeccion.vue';
 
@@ -171,7 +172,10 @@ const fecha = (iso: string): string =>
     <NCard size="small" class="tarjeta">
       <template #header><TituloSeccion :icono="CloudUploadOutline" :texto="t.titulo" /></template>
       <template #header-extra>
+        <!-- Bien hecho (15 dic): solo con la última copia correcta y completa, esmeralda con marca. -->
+        <EstadoHecho v-if="tono === 'ok'" hecho :texto="t.estados[tono]" />
         <EstadoPunto
+          v-else
           :estado="estadoPunto"
           :etiqueta="tono === 'incompleta' ? tr.incompleta : t.estados[tono]"
         />

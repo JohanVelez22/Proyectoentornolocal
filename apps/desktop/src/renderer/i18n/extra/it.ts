@@ -24,6 +24,7 @@ import { p3It } from '../p3/it';
 import { p6It } from '../p6/it';
 import { p7It } from '../p7/it';
 import { p11bIt } from '../p11b/it';
+import { p11eIt } from '../p11e/it';
 import { q5bIt } from '../q5b/it';
 import { telegramPantallaIt } from '../telegramPantalla/it';
 
@@ -109,8 +110,6 @@ export const itExtra: TextosParciales = {
       'herramientas.juego_ocupado': 'C’è già un frammento in esecuzione.',
       'herramientas.juego_no_lanza':
         'Impossibile avviare l’interprete. Verifichi che la versione sia ancora installata.',
-      'herramientas.juego_archivo':
-        'Questo file non può essere aperto né salvato qui (deve essere un testo .php, .js o .py fino a 256 KiB).',
       'herramientas.voz_ruta_voz':
         "La cartella in cui è installata la voce contiene caratteri che il programma vocale non supporta (ad esempio lettere di un altro alfabeto). Sposta la cartella dei dati dell'applicazione in un percorso senza questi caratteri.",
       'herramientas.transcripcion_ruta_modelo':
@@ -216,6 +215,7 @@ export const itExtra: TextosParciales = {
       'herramientas.descomprimir_destino': 'La cartella di destinazione non è valida (è un file).',
       'herramientas.descomprimir_ocupado': 'È già in corso un’estrazione.',
       ...p11aIt.errores,
+      ...p11eIt.errores,
       'chat.argumento_invalido': 'Argomento non valido: {campo}.',
       'chat.no_existe': 'Quella conversazione non esiste più.',
       'chat.no_guardado':
@@ -2973,8 +2973,7 @@ export const itExtra: TextosParciales = {
       },
       areaJuego: {
         nombre: 'Area di prova del codice',
-        descripcion:
-          'Eserciti e provi PHP, JavaScript o Python con le versioni installate su questo computer.',
+        descripcion: p11eIt.juego.descripcion,
       },
       vozATexto: {
         nombre: 'Da voce a testo',
@@ -7062,6 +7061,7 @@ export const itExtra: TextosParciales = {
   prepararIa: p6It,
   p7: p7It.ui,
   p11b: p11bIt,
+  p11e: p11eIt,
   telegramPantalla: telegramPantallaIt,
   github: githubIt.ui,
   primerosPasos: {
@@ -7071,7 +7071,7 @@ export const itExtra: TextosParciales = {
       bienvenida: 'Benvenuto',
       empezar: 'Inizio',
       servidor: 'Server web',
-      stack: 'Stack',
+      stack: 'Tecnologia',
       https: 'HTTPS',
       sitio: 'Primo sito',
     },

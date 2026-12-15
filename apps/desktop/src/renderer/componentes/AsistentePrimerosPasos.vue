@@ -49,6 +49,7 @@ import { mensajeDeError } from '../utilidades/errores';
 import { formatoBytes } from '../utilidades/metricas';
 import type { PlanIaAuto } from '../utilidades/primerArranqueIa';
 import AsistenteImportar from './AsistenteImportar.vue';
+import EstadoHecho from './comun/EstadoHecho.vue';
 import AsistenteImportarPerfil from './AsistenteImportarPerfil.vue';
 import LogoTecnologia from './LogoTecnologia.vue';
 import OpcionIaLocal from './OpcionIaLocal.vue';
@@ -963,27 +964,37 @@ const tituloPaso = computed(() => {
           {{ actual < PASOS.length ? t.pasoDe(actual + 1, PASOS.length) : t.titulo }}
         </p>
         <h2 id="pp-titulo" tabindex="-1" data-titulo-paso>{{ tituloPaso }}</h2>
-        <p v-if="PASOS[actual] && hecho(PASOS[actual]!)" class="ya-hecho" data-ya-hecho>
-          <NIcon :size="16"><Checkmark /></NIcon>{{ t.yaHecho }}
-        </p>
+        <EstadoHecho
+          v-if="PASOS[actual] && hecho(PASOS[actual]!)"
+          hecho
+          :texto="t.yaHecho"
+          class="ya-hecho"
+          data-ya-hecho
+        />
 
         <!-- 0 · Bienvenida -->
         <section v-if="PASOS[actual] === 'bienvenida'" data-paso="bienvenida" class="paso">
           <p class="texto">{{ t.bienvenida.texto }}</p>
           <div class="preferencias">
-            <div class="campo">
-              <span class="etiqueta-campo">{{ t.bienvenida.idioma }}</span>
-              <SelectorIdioma />
-            </div>
-            <div class="campo">
-              <span class="etiqueta-campo">{{ t.bienvenida.tema }}</span>
-              <SelectorTema etiquetado />
-            </div>
-            <!-- P5: una sola pregunta, con una línea por perfil; se aplica al elegir. -->
-            <div class="campo" data-perfil-uso>
+            <!--
+              Segunda pasada del 15 dic: lo principal es el perfil, entero y sin desplazarse. El
+              idioma (ya viene del sistema) y el tema quedan debajo, juntos y en un desplegable;
+              antes 22 casillas de idioma llenaban la pantalla.
+            -->
+            <div class="campo campo--principal" data-perfil-uso>
               <span class="etiqueta-campo">{{ textos.p5.pregunta }}</span>
               <SelectorPerfilUso />
               <span class="nota">{{ textos.p5.notaAsistente }}</span>
+            </div>
+            <div class="par-campos">
+              <div class="campo" data-campo-idioma>
+                <span class="etiqueta-campo">{{ t.bienvenida.idioma }}</span>
+                <SelectorIdioma desplegable />
+              </div>
+              <div class="campo">
+                <span class="etiqueta-campo">{{ t.bienvenida.tema }}</span>
+                <SelectorTema etiquetado />
+              </div>
             </div>
           </div>
           <p class="nota">{{ t.bienvenida.nota }}</p>
@@ -1209,10 +1220,14 @@ const tituloPaso = computed(() => {
         <!-- 4 · Dominios y HTTPS -->
         <section v-else-if="PASOS[actual] === 'https'" data-paso="https" class="paso">
           <p class="texto">{{ t.https.texto }}</p>
-          <p class="estado-ca" :class="{ ok: caInstalada }" data-estado-ca>
-            <span class="punto" aria-hidden="true" />
-            {{ caInstalada ? t.https.instalada : t.https.noInstalada }}
-          </p>
+          <EstadoHecho
+            :hecho="caInstalada"
+            :texto="t.https.instalada"
+            :pendiente="t.https.noInstalada"
+            class="estado-ca"
+            :class="{ ok: caInstalada }"
+            data-estado-ca
+          />
           <div v-if="!caInstalada" class="casillas">
             <NCheckbox v-model:checked="confiarFirefox">{{ t.https.firefox }}</NCheckbox>
             <NCheckbox v-model:checked="confiarNode">{{ t.https.node }}</NCheckbox>
@@ -1553,9 +1568,14 @@ const tituloPaso = computed(() => {
   /* El texto sobre el acento de cada tema (blanco no contrasta con los acentos claros). */
   color: var(--sobre-acento);
 }
+/* Paso ya resuelto: esmeralda de «bien hecho» (material.ts), con la marca en vez del número. */
 .hecho .circulo {
-  border-color: var(--acento);
-  color: var(--acento);
+  border-color: var(--wc-hecho);
+  background: var(--wc-hecho);
+  color: var(--wc-sobre-hecho);
+  transition:
+    background-color var(--wc-hecho-dur) ease,
+    border-color var(--wc-hecho-dur) ease;
 }
 .cerrar {
   display: inline-flex;
@@ -1615,17 +1635,32 @@ h2 {
   color: var(--wc-texto-secundario);
 }
 .ya-hecho {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--wc-esp-1);
+  align-self: flex-start;
   margin: 0 0 var(--wc-esp-2);
-  font-size: var(--wc-texto-sm);
-  color: var(--wc-calidad-alta);
 }
 .preferencias {
   display: flex;
   flex-direction: column;
+  gap: var(--wc-esp-6);
+}
+.par-campos {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
   gap: var(--wc-esp-4);
+}
+.par-campos > .campo:first-child {
+  flex: 0 1 260px;
+  min-width: 200px;
+}
+.campo--principal > .etiqueta-campo {
+  font-size: var(--wc-texto-lg);
+}
+/* Cuatro perfiles en dos columnas iguales (la regla `.perfiles` de los chips de Stack no aplica). */
+.campo--principal > :deep(.perfiles) {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--wc-esp-3);
 }
 .campo,
 .carpeta,
@@ -1904,21 +1939,7 @@ h2 {
   color: var(--wc-calidad-baja);
 }
 .estado-ca {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--wc-esp-2);
-  margin: 0;
-  font-size: var(--wc-texto-md);
-  font-weight: 600;
-}
-.estado-ca .punto {
-  width: 10px;
-  height: 10px;
-  border-radius: var(--wc-radio-completo);
-  background: var(--wc-texto-secundario);
-}
-.estado-ca.ok .punto {
-  background: var(--wc-calidad-alta);
+  align-self: flex-start;
 }
 .casillas {
   display: flex;

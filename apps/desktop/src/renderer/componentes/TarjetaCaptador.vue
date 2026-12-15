@@ -37,17 +37,18 @@ const estado = computed(() => (props.captador.encendido ? 'encendido' : 'apagado
       ></span>
       <div class="titulo">
         <strong class="nombre" :title="captador.nombre">{{ captador.nombre }}</strong>
+        <!-- Como en Servicios: el estado va bajo el nombre (antes lo recortaba: «Papercu…»). -->
         <span class="etiquetas">
+          <EstadoPunto
+            class="estado"
+            :estado="captador.instalado ? estado : 'apagado'"
+            :etiqueta="captador.instalado ? undefined : t.captador.noInstalado"
+          />
           <NTag v-if="captador.opcional" size="small" :bordered="false">{{
             t.captador.opcional
           }}</NTag>
         </span>
       </div>
-      <EstadoPunto
-        class="estado"
-        :estado="captador.instalado ? estado : 'apagado'"
-        :etiqueta="captador.instalado ? undefined : t.captador.noInstalado"
-      />
     </header>
 
     <NAlert v-if="captador.avisoMantenimiento" type="warning" class="aviso">
@@ -208,8 +209,9 @@ const estado = computed(() => (props.captador.encendido ? 'encendido' : 'apagado
   gap: var(--wc-esp-1);
   margin: auto 0 0;
   font-size: var(--wc-texto-xs);
-  font-weight: 500;
-  color: var(--texto-ok);
+  font-weight: 600;
+  /* Bien hecho (15 dic): el captador que recibe el correo, en esmeralda con su marca y su texto. */
+  color: var(--wc-hecho);
 }
 .elegido + .botones {
   margin-top: 0;

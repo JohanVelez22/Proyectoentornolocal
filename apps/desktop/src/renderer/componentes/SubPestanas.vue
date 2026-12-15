@@ -47,7 +47,11 @@ const valor = defineModel<string>({ required: true });
 .sub-pestanas :deep(.n-tabs-bar) {
   display: none;
 }
+/*
+ * El subrayado es un fondo de 2 px, no una sombra interior: con anchos fraccionarios (53,7 px) la
+ * sombra dejaba además una raya vertical a la derecha de la pestaña activa.
+ */
 .sub-pestanas :deep(.n-tabs-tab--active) {
-  box-shadow: inset 0 -2px 0 var(--acento);
+  background: linear-gradient(var(--acento), var(--acento)) left bottom / 100% 2px no-repeat;
 }
 </style>

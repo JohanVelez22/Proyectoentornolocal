@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Cube, Refresh } from '@vicons/ionicons5';
+import ErrorConAyuda from '../componentes/comun/ErrorConAyuda.vue';
 import EstadoVacio from '../componentes/EstadoVacio.vue';
 import {
   NAlert,
@@ -196,16 +197,15 @@ function registros(c: Contenedor): void {
     />
 
     <!-- La detección falló (no es «no hay motor»): sin esto la pantalla quedaba en blanco. -->
-    <NAlert
+    <ErrorConAyuda
       v-else-if="!cargando && tienda.motores === null"
-      type="error"
-      :title="t.errorDetectar"
+      :mensaje="t.errorDetectar"
+      :herramienta="textos.nav.contenedores"
+      reintentar
+      :reintentando="ocupado('refrescar')"
       data-testid="contenedores-error-detectar"
-    >
-      <NButton size="small" ghost :loading="ocupado('refrescar')" @click="refrescar">{{
-        textos.acciones.reintentar
-      }}</NButton>
-    </NAlert>
+      @reintentar="refrescar"
+    />
 
     <!-- Podman en marcha: su máquina, con apagar (ronda usuario). -->
     <PanelMaquinaPodman

@@ -1,6 +1,7 @@
 import type { IdTema } from '@pel/core';
 import type { GlobalThemeOverrides } from 'naive-ui';
 import { SUPERFICIES } from '../shared/superficies';
+import { materialDe, variablesMaterial } from './material';
 import { popupDe, popupsNaive, variablesPopup } from './popups';
 import { resolverTema, type TemaResuelto } from './temas';
 import { contraste, fundir, mezclar, textoSobre } from './utilidades/colores';
@@ -337,8 +338,16 @@ export function degradadoCss(r: TemaResuelto): string {
   return `linear-gradient(135deg, ${a} 0%, ${b} 50%, ${c} 100%)`;
 }
 
-/** Variables CSS del tema activo (las aplica App.vue en `<html>`), también las del editor. */
-export function variablesDe(r: TemaResuelto, cristal = false): Record<string, string> {
+/**
+ * Variables CSS del tema activo (las aplica App.vue en `<html>`), también las del editor.
+ * `cristal`: superficies translúcidas (solo WolfCore). `material`: el efecto de cristal está
+ * efectivo en este equipo (preferencia, soporte y sin «reducir transparencia»), en cualquier tema.
+ */
+export function variablesDe(
+  r: TemaResuelto,
+  cristal = false,
+  material = cristal,
+): Record<string, string> {
   const v: Record<string, string> = {
     '--wc-superficie-pagina': r.pagina,
     '--wc-superficie-lateral': r.lateral,
@@ -363,6 +372,9 @@ export function variablesDe(r: TemaResuelto, cristal = false): Record<string, st
     '--wc-seleccion': r.seleccion,
     '--wc-fondo-degradado': degradadoCss(r),
     ...variablesPopup(popupDe(r, cristal && admiteCristal(r.id))),
+    // Material de las capas flotantes y verde de «bien hecho»; `material` = el efecto está efectivo
+    // (también en los temas sin superficies translúcidas, donde solo difumina el velo).
+    ...variablesMaterial(materialDe(r, material)),
   };
   for (const [k, c] of Object.entries(r.editor)) v[`--wc-ed-${k}`] = c;
   return v;

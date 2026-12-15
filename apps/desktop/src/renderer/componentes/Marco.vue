@@ -427,7 +427,9 @@ watch(
       otroAsistenteAbierto: solicitudes.primerosPasos || solicitudes.asistente,
       modelosLocales: locales,
     });
-    if (que === 'ofrecer') solicitudes.prepararIa = true;
+    // Segunda pasada del 15 dic: no se abre otra guía encima de quien acaba de cerrar una; Inicio
+    // enseña una invitación discreta y la guía sigue en IA › Modelos locales.
+    if (que === 'ofrecer') solicitudes.ofertaIa = true;
     else if (que === 'marcar-visto') {
       void preferencias.marcarAsistenteIaVisto().catch(() => undefined);
     }
@@ -704,10 +706,32 @@ onBeforeUnmount(() => {
 .marco {
   height: 100vh;
 }
+/*
+ * Marco flotante (segunda pasada del 15 dic): el menú lateral y la cabecera son dos piezas de
+ * cristal con esquinas continuas y un filo de luz, separadas del borde de la ventana; el contenido
+ * ocupa todo el alto y pasa por debajo de la cabecera al desplazarse. El desenfoque de la cabecera
+ * va en su `::before` (una capa trasera sin texto); el lateral no lo lleva: bajo él solo está el
+ * fondo fijo.
+ */
+.marco > :deep(.n-layout-scroll-container) > .n-layout-sider {
+  box-sizing: border-box;
+  height: calc(100vh - 2 * var(--wc-marco-margen));
+  margin: var(--wc-marco-margen) 0 var(--wc-marco-margen) var(--wc-marco-margen);
+  border: 1px solid var(--wc-borde-suave);
+  border-radius: var(--wc-radio-lg);
+  box-shadow:
+    inset 0 1px 0 var(--wc-cristal-filo),
+    var(--wc-cristal-sombra);
+  overflow: hidden;
+}
+/* El filete derecho de Naive sobra: la pieza ya tiene su borde entero. */
+.marco :deep(.n-layout-sider__border) {
+  display: none;
+}
 .lateral-columna {
   display: flex;
   flex-direction: column;
-  height: 100vh;
+  height: calc(100vh - 2 * var(--wc-marco-margen) - 2px);
   overflow: hidden;
 }
 /* El menú largo se desplaza por dentro con la barra a la vista; Ajustes y Ayuda quedan fijas abajo. */
@@ -869,11 +893,37 @@ onBeforeUnmount(() => {
  * controles necesiten más.
  */
 .cabecera {
-  height: 60px;
-  padding: 0 var(--wc-esp-6);
+  position: absolute !important;
+  top: var(--wc-marco-margen);
+  right: var(--wc-esp-3);
+  left: var(--wc-esp-3);
+  /* Naive le da `width: 100%`: con `left`, la pieza se salía de la ventana por la derecha. */
+  width: auto;
+  z-index: 6;
+  box-sizing: border-box;
+  height: var(--wc-cabecera-alto);
+  padding: 0 var(--wc-esp-3);
+  border: 1px solid var(--wc-borde-suave);
+  border-radius: var(--wc-radio-lg);
+  background: transparent !important;
+  box-shadow:
+    inset 0 1px 0 var(--wc-cristal-filo),
+    var(--wc-cristal-sombra);
+  isolation: isolate;
   container-type: inline-size;
   /* La barra arrastra la ventana; el buscador y los controles no (ver más abajo). */
   -webkit-app-region: drag;
+}
+/* El fondo (y su desenfoque) en una capa trasera sin texto: el de la cabecera queda nítido. */
+.cabecera::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--wc-cabecera-fondo);
+  -webkit-backdrop-filter: var(--wc-cabecera-desenfoque);
+  backdrop-filter: var(--wc-cabecera-desenfoque);
 }
 .fila-cabecera {
   display: grid;
@@ -1102,14 +1152,24 @@ onBeforeUnmount(() => {
   color: #fca5a5;
 }
 .contenido {
-  height: calc(100vh - 60px);
+  height: 100vh;
+}
+/* La barra de desplazamiento empieza bajo la cabecera, y a lo que se llega con el teclado o con un
+   enlace tampoco queda tapado por ella. */
+.contenido > :deep(.n-scrollbar-rail--vertical) {
+  top: var(--wc-cabecera-hueco) !important;
+}
+.contenido > :deep(.n-scrollbar > .n-scrollbar-container),
+.contenido :deep(.n-layout-scroll-container) {
+  scroll-padding-top: var(--wc-cabecera-hueco);
 }
 :deep(.contenido-interno) {
   /*
    * Abajo se reserva el hueco de Lobo (56 px más su margen, fijo en la esquina): así, con el final
    * de la pantalla a la vista, ningún botón queda debajo de él (G1).
    */
-  padding: var(--wc-esp-1) var(--wc-esp-6) calc(var(--wc-esp-8) + var(--wc-hueco-lobo));
+  padding: calc(var(--wc-cabecera-hueco) + var(--wc-esp-4)) var(--wc-esp-6)
+    calc(var(--wc-esp-8) + var(--wc-hueco-lobo));
   max-width: var(--wc-ancho-vista);
 }
 .vista-enter-active {

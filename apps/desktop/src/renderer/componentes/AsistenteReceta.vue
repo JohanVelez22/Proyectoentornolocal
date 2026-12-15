@@ -18,6 +18,7 @@ import {
   type SelectOption,
 } from 'naive-ui';
 import Desplegable from './Desplegable.vue';
+import EstadoHecho from './comun/EstadoHecho.vue';
 import SelectorSufijo from './SelectorSufijo.vue';
 import { conSufijo, problemaDominio, sufijoDe, sufijoPideConfirmacion } from '@pel/core';
 import { computed, ref, watch } from 'vue';
@@ -727,7 +728,13 @@ function alCambiarVisible(v: boolean): void {
           @omitir="omitir"
         />
       </ol>
-      <p v-if="estado.estado === 'lista'" class="final ok">{{ t.listo }}</p>
+      <EstadoHecho
+        v-if="estado.estado === 'lista'"
+        hecho
+        :texto="t.listo"
+        variante="linea"
+        class="final ok"
+      />
       <p v-else-if="estado.estado === 'error' && fallido" class="final mal">
         {{ t.fallo(etiquetaPaso(fallido)) }}
       </p>
@@ -928,7 +935,7 @@ function alCambiarVisible(v: boolean): void {
   font-size: 13px;
 }
 .final.ok {
-  color: var(--texto-ok);
+  align-self: flex-start;
 }
 .final.mal {
   color: var(--texto-error);

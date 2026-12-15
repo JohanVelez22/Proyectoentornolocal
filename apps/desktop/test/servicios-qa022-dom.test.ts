@@ -108,20 +108,18 @@ describe('Servicios sin nada instalado (R-01)', () => {
     expect(el.textContent).not.toContain(es.acciones.iniciarTodo);
   });
 
-  it('con servicios instalados vuelven las acciones; «Detener todo» apagado lleva su motivo', async () => {
+  // Convención cambiada el 15 dic (segunda pasada): un botón que no puede hacer nada ya no se
+  // pinta apagado con su motivo en un tooltip; simplemente no está. Sin nada encendido no hay
+  // «Detener todo», y si tampoco hay nada que encender, una línea lo dice.
+  it('con servicios instalados vuelven las acciones; «Detener todo» solo si hay algo encendido', async () => {
     Object.assign(estadoServicios, {
       nadaInstalado: false,
       grupos: [{ categoria: 'web', servicios: [] }],
     });
     const el = await montar(Servicios);
     expect(el.querySelector('[data-testid="acciones-servicios"]')).not.toBeNull();
-    const detener = el.querySelector('[data-testid="detener-todo"]') as HTMLButtonElement;
-    expect(detener.disabled).toBe(true);
-    // El motivo sale en un tooltip al pasar por encima.
-    detener.parentElement!.dispatchEvent(new MouseEvent('mouseenter', { bubbles: true }));
-    await vi.waitFor(() =>
-      expect(document.body.textContent).toContain(es.qa022.servicios.nadaEncendido),
-    );
+    expect(el.querySelector('[data-testid="detener-todo"]')).toBeNull();
+    expect(el.querySelector('button:disabled')).toBeNull();
     Object.assign(estadoServicios, { nadaInstalado: true, grupos: [] });
   });
 });
