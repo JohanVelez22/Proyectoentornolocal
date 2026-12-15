@@ -126,6 +126,17 @@ export const p11dPl: TextosP11d = {
     desvincularTexto:
       'Usunąć token i całą konfigurację WhatsApp z tego komputera? W Mecie nic się nie zmieni.',
   },
+  ia: {
+    avisoGratis:
+      'Darmowe plany mają limity, które często się zmieniają, a niektórzy dostawcy wykorzystują przesyłane treści do ulepszania swoich modeli. Nie wysyłaj przez darmowy plan kluczy, danych osobowych ani prywatnego kodu. Zawsze używaj własnego klucza: usługi rozdające cudze klucze nie są godne zaufania i nie są tu oferowane.',
+    entrena: 'Darmowy plan może wykorzystywać przesyłane treści do ulepszania modeli.',
+    freeTexto:
+      'Program o otwartym kodzie (FreeLLMAPI) instalowany na Twoim komputerze; łączy pod jednym adresem darmowe plany kilku dostawców. Dodajesz własne klucze; nie używa cudzych. Jako klucz wklej ujednolicony klucz pokazany przez program.',
+    freeAviso:
+      'Przeznaczony do prywatnych testów: każdy dostawca zachowuje swoje limity i warunki wykorzystania danych. Aby odpowiadał, musi działać na Twoim komputerze.',
+    freeRepositorio: 'Zobacz repozytorium i sposób instalacji',
+    enSuEquipo: 'Na Twoim komputerze',
+  },
   codigos: {
     'whatsapp.argumento_invalido': 'Nieprawidłowa wartość: {campo}. Sprawdź ją i spróbuj ponownie.',
     'whatsapp.token_invalido':

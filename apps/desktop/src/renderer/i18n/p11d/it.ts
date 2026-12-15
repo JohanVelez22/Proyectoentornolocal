@@ -124,6 +124,17 @@ export const p11dIt: TextosP11d = {
     desvincularTexto:
       'Eliminare il token e tutta la configurazione di WhatsApp da questo computer? In Meta non cambia nulla.',
   },
+  ia: {
+    avisoGratis:
+      'Le offerte gratuite hanno limiti che cambiano spesso, e alcuni fornitori usano ciò che lei invia per migliorare i propri modelli. Non invii chiavi, dati personali né codice privato tramite un’offerta gratuita. Usi sempre la sua chiave: i servizi che distribuiscono chiavi di altre persone non sono affidabili e qui non vengono proposti.',
+    entrena: 'L’offerta gratuita può usare ciò che lei invia per migliorare i modelli.',
+    freeTexto:
+      'Programma open source (FreeLLMAPI) da installare sul suo computer; riunisce in un unico indirizzo le offerte gratuite di più fornitori. Lei aggiunge le sue chiavi; non usa quelle di nessun altro. Come chiave, incolli la chiave unificata mostrata dal programma.',
+    freeAviso:
+      'Pensato per prove personali: ogni fornitore mantiene i propri limiti e le proprie condizioni sull’uso dei dati. Deve essere in esecuzione sul suo computer per rispondere.',
+    freeRepositorio: 'Vedi il repository e come installarlo',
+    enSuEquipo: 'Sul suo computer',
+  },
   codigos: {
     'whatsapp.argumento_invalido': 'Valore non valido: {campo}. Lo controlli e riprovi.',
     'whatsapp.token_invalido':

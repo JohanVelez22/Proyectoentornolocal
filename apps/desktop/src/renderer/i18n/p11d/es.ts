@@ -125,6 +125,17 @@ export const p11dEs = {
     desvincularTexto:
       '¿Borrar el token y toda la configuración de WhatsApp de este equipo? En Meta no cambia nada.',
   },
+  ia: {
+    avisoGratis:
+      'Lo gratuito tiene límites que cambian a menudo, y algunos proveedores usan lo que usted envía para mejorar sus modelos. No envíe claves, datos personales ni código privado por una capa gratuita. Use siempre su propia clave: los servicios que reparten claves de otras personas no son de fiar y aquí no se ofrecen.',
+    entrena: 'Su capa gratuita puede usar lo que usted envía para mejorar sus modelos.',
+    freeTexto:
+      'Programa de código abierto (FreeLLMAPI) que se instala en su equipo y reúne en una sola dirección las capas gratuitas de varios proveedores. Usted añade sus propias claves; no usa claves de nadie más. Como clave, pegue la clave unificada que el programa le muestra.',
+    freeAviso:
+      'Pensado para pruebas personales: cada proveedor mantiene sus límites y sus condiciones de uso de datos. Debe estar en marcha en su equipo para que responda.',
+    freeRepositorio: 'Ver el repositorio y cómo instalarlo',
+    enSuEquipo: 'En su equipo',
+  },
   codigos: {
     'whatsapp.argumento_invalido': 'Dato no válido: {campo}. Revíselo y vuelva a intentarlo.',
     'whatsapp.token_invalido':

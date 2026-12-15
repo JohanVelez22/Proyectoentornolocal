@@ -84,6 +84,20 @@ export const PRESETS_COMPATIBLES: readonly PresetCompatible[] = [
     gratis: true,
   },
   {
+    // P11: capa gratuita con su propia clave; dirección de su documentación oficial.
+    nombre: 'SambaNova',
+    urlBase: 'https://api.sambanova.ai/v1',
+    documentacion: 'https://docs.sambanova.ai/',
+    gratis: true,
+  },
+  {
+    // P11: la clave de prueba de Cohere es gratuita (con límites); API de compatibilidad con OpenAI.
+    nombre: 'Cohere',
+    urlBase: 'https://api.cohere.ai/compatibility/v1',
+    documentacion: 'https://docs.cohere.com/docs/compatibility-api',
+    gratis: true,
+  },
+  {
     nombre: 'DeepSeek',
     urlBase: 'https://api.deepseek.com/v1',
     documentacion: 'https://api-docs.deepseek.com/',
@@ -149,6 +163,12 @@ export interface GuiaNubeProveedor {
   verificado: string;
   /** Sin pagar nada: «gratis»; con créditos o cuota limitada: «creditos». */
   tipo: 'gratis' | 'creditos';
+  /**
+   * P11: su capa gratuita puede usar lo que se envía para mejorar sus modelos (Google lo dice en
+   * las condiciones de la capa gratuita de Gemini; en OpenRouter depende del proveedor que sirve
+   * cada modelo «:free»). Se avisa en su tarjeta.
+   */
+  entrena?: boolean;
 }
 
 export const GUIAS_NUBE: readonly GuiaNubeProveedor[] = [
@@ -159,6 +179,7 @@ export const GUIAS_NUBE: readonly GuiaNubeProveedor[] = [
     modelo: 'gemini-flash-latest',
     verificado: '2026-12-03',
     tipo: 'gratis',
+    entrena: true,
   },
   {
     id: 'groq',
@@ -175,6 +196,7 @@ export const GUIAS_NUBE: readonly GuiaNubeProveedor[] = [
     modelo: 'meta-llama/llama-3.3-70b-instruct:free',
     verificado: '2026-12-03',
     tipo: 'gratis',
+    entrena: true,
   },
   {
     id: 'mistral',
@@ -217,6 +239,19 @@ export const GUIAS_NUBE: readonly GuiaNubeProveedor[] = [
     tipo: 'creditos',
   },
 ];
+
+/**
+ * «Free LLM API» (P11): FreeLLMAPI, un enrutador de código abierto (MIT) que la persona instala en
+ * su equipo y que reúne en una dirección las capas gratuitas de varios proveedores con las claves
+ * PROPIAS de cada quien (no reparte claves ajenas). Dirección, puerto y modelo `auto` son los de su
+ * README, comprobados el día indicado; se usa 127.0.0.1 (equivale a su `localhost`).
+ */
+export const FREE_LLM_API = {
+  preset: 'FreeLLMAPI',
+  modelo: 'auto',
+  repositorio: 'https://github.com/tashfeenahmed/freellmapi',
+  verificado: '2026-12-14',
+} as const;
 
 /** Dirección base de una guía (la de su plantilla). */
 export function urlBaseDeGuia(g: GuiaNubeProveedor): string {

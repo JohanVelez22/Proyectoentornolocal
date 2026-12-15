@@ -125,6 +125,17 @@ export const p11dPt: TextosP11d = {
     desvincularTexto:
       'Apagar o token e toda a configuração do WhatsApp deste computador? Na Meta nada muda.',
   },
+  ia: {
+    avisoGratis:
+      'O que é gratuito tem limites que mudam com frequência, e alguns provedores usam o que você envia para melhorar seus modelos. Não envie chaves, dados pessoais nem código privado por uma camada gratuita. Use sempre a sua própria chave: serviços que distribuem chaves de outras pessoas não são confiáveis e não são oferecidos aqui.',
+    entrena: 'A camada gratuita pode usar o que você envia para melhorar seus modelos.',
+    freeTexto:
+      'Programa de código aberto (FreeLLMAPI) que você instala no seu computador e que reúne em um único endereço as camadas gratuitas de vários provedores. Você adiciona as suas próprias chaves; ele não usa chaves de mais ninguém. Como chave, cole a chave unificada que o programa mostra.',
+    freeAviso:
+      'Pensado para testes pessoais: cada provedor mantém seus limites e suas condições de uso de dados. Precisa estar em execução no seu computador para responder.',
+    freeRepositorio: 'Ver o repositório e como instalar',
+    enSuEquipo: 'No seu computador',
+  },
   codigos: {
     'whatsapp.argumento_invalido': 'Dado inválido: {campo}. Revise e tente de novo.',
     'whatsapp.token_invalido':

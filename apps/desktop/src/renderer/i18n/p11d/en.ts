@@ -123,6 +123,17 @@ export const p11dEn: TextosP11d = {
     desvincularTexto:
       'Delete the token and all WhatsApp settings from this computer? Nothing changes at Meta.',
   },
+  ia: {
+    avisoGratis:
+      'Free tiers have limits that change often, and some providers use what you send to improve their models. Do not send keys, personal data or private code through a free tier. Always use your own key: services that hand out other people’s keys cannot be trusted and are not offered here.',
+    entrena: 'Its free tier may use what you send to improve its models.',
+    freeTexto:
+      'Open-source program (FreeLLMAPI) that you install on your computer; it gathers the free tiers of several providers under a single address. You add your own keys; it uses nobody else’s. As the key, paste the unified key the program shows you.',
+    freeAviso:
+      'Meant for personal testing: each provider keeps its own limits and data-use terms. It must be running on your computer to answer.',
+    freeRepositorio: 'See the repository and how to install it',
+    enSuEquipo: 'On your computer',
+  },
   codigos: {
     'whatsapp.argumento_invalido': 'Invalid value: {campo}. Check it and try again.',
     'whatsapp.token_invalido':

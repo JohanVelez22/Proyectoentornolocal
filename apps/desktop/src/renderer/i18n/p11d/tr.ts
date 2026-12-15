@@ -121,6 +121,17 @@ export const p11dTr: TextosP11d = {
     desvincularTexto:
       'Belirteç ve tüm WhatsApp ayarları bu bilgisayardan silinsin mi? Meta tarafında hiçbir şey değişmez.',
   },
+  ia: {
+    avisoGratis:
+      'Ücretsiz katmanların sık sık değişen sınırları vardır ve bazı sağlayıcılar gönderdiklerinizi modellerini geliştirmek için kullanır. Ücretsiz bir katman üzerinden anahtar, kişisel veri veya özel kod göndermeyin. Her zaman kendi anahtarınızı kullanın: başkalarının anahtarlarını dağıtan hizmetler güvenilir değildir ve burada sunulmaz.',
+    entrena: 'Ücretsiz katmanı, gönderdiklerinizi modellerini geliştirmek için kullanabilir.',
+    freeTexto:
+      'Bilgisayarınıza kurduğunuz açık kaynaklı bir program (FreeLLMAPI); birkaç sağlayıcının ücretsiz katmanlarını tek adreste toplar. Kendi anahtarlarınızı eklersiniz; başkasının anahtarını kullanmaz. Anahtar olarak programın gösterdiği birleşik anahtarı yapıştırın.',
+    freeAviso:
+      'Kişisel denemeler içindir: her sağlayıcı kendi sınırlarını ve veri kullanım koşullarını korur. Yanıt vermesi için bilgisayarınızda çalışıyor olması gerekir.',
+    freeRepositorio: 'Depoyu ve nasıl kurulacağını gör',
+    enSuEquipo: 'Bilgisayarınızda',
+  },
   codigos: {
     'whatsapp.argumento_invalido': 'Geçersiz değer: {campo}. Denetleyip yeniden deneyin.',
     'whatsapp.token_invalido':

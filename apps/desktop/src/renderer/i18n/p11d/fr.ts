@@ -125,6 +125,17 @@ export const p11dFr: TextosP11d = {
     desvincularTexto:
       'Supprimer le jeton et toute la configuration WhatsApp de cet ordinateur ? Rien ne change chez Meta.',
   },
+  ia: {
+    avisoGratis:
+      'Les offres gratuites ont des limites qui changent souvent, et certains fournisseurs utilisent ce que vous envoyez pour améliorer leurs modèles. N’envoyez ni clés, ni données personnelles, ni code privé par une offre gratuite. Utilisez toujours votre propre clé : les services qui distribuent les clés d’autres personnes ne sont pas fiables et ne sont pas proposés ici.',
+    entrena: 'Son offre gratuite peut utiliser ce que vous envoyez pour améliorer ses modèles.',
+    freeTexto:
+      'Programme open source (FreeLLMAPI) à installer sur votre ordinateur ; il réunit sous une seule adresse les offres gratuites de plusieurs fournisseurs. Vous ajoutez vos propres clés ; il n’utilise celles de personne d’autre. Comme clé, collez la clé unifiée que le programme affiche.',
+    freeAviso:
+      'Prévu pour des essais personnels : chaque fournisseur garde ses limites et ses conditions d’utilisation des données. Il doit être en marche sur votre ordinateur pour répondre.',
+    freeRepositorio: 'Voir le dépôt et comment l’installer',
+    enSuEquipo: 'Sur votre ordinateur',
+  },
   codigos: {
     'whatsapp.argumento_invalido': 'Valeur non valide : {campo}. Vérifiez-la et réessayez.',
     'whatsapp.token_invalido':

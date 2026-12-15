@@ -107,6 +107,17 @@ export const p11dZh: TextosP11d = {
     desvincular: '移除 WhatsApp',
     desvincularTexto: '要从这台电脑删除令牌和全部 WhatsApp 配置吗？Meta 那边不会有任何变化。',
   },
+  ia: {
+    avisoGratis:
+      '免费额度有限制且经常变化，部分提供商会用您发送的内容改进其模型。请勿通过免费额度发送密钥、个人数据或私有代码。请始终使用您自己的密钥：分发他人密钥的服务不可信，这里也不提供。',
+    entrena: '其免费额度可能会用您发送的内容改进模型。',
+    freeTexto:
+      '开源程序（FreeLLMAPI），安装在您的电脑上，把多家提供商的免费额度汇集到一个地址。您添加自己的密钥；不使用任何其他人的密钥。密钥处请粘贴该程序显示的统一密钥。',
+    freeAviso:
+      '适合个人试用：每家提供商仍有各自的限制和数据使用条款。它必须在您的电脑上运行才能响应。',
+    freeRepositorio: '查看仓库和安装方法',
+    enSuEquipo: '在您的电脑上',
+  },
   codigos: {
     'whatsapp.argumento_invalido': '数据无效：{campo}。请检查后重试。',
     'whatsapp.token_invalido': '这段文字不像 Meta 访问令牌。请从应用面板完整复制，不要带空格。',

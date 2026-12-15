@@ -127,6 +127,17 @@ export const p11dNl: TextosP11d = {
     desvincularTexto:
       'Het token en alle WhatsApp-instellingen van deze computer verwijderen? Bij Meta verandert niets.',
   },
+  ia: {
+    avisoGratis:
+      'Gratis lagen hebben limieten die vaak veranderen, en sommige aanbieders gebruiken wat u verstuurt om hun modellen te verbeteren. Verstuur geen sleutels, persoonsgegevens of privécode via een gratis laag. Gebruik altijd uw eigen sleutel: diensten die sleutels van anderen uitdelen zijn niet te vertrouwen en worden hier niet aangeboden.',
+    entrena: 'De gratis laag kan wat u verstuurt gebruiken om de modellen te verbeteren.',
+    freeTexto:
+      'Opensourceprogramma (FreeLLMAPI) dat u op uw computer installeert en dat de gratis lagen van meerdere aanbieders onder één adres samenbrengt. U voegt uw eigen sleutels toe; het gebruikt geen sleutels van anderen. Plak als sleutel de gecombineerde sleutel die het programma toont.',
+    freeAviso:
+      'Bedoeld voor persoonlijke tests: elke aanbieder houdt zijn eigen limieten en voorwaarden voor gegevensgebruik. Het moet op uw computer draaien om te antwoorden.',
+    freeRepositorio: 'Repository en installatie bekijken',
+    enSuEquipo: 'Op uw computer',
+  },
   codigos: {
     'whatsapp.argumento_invalido':
       'Ongeldige waarde: {campo}. Controleer deze en probeer het opnieuw.',

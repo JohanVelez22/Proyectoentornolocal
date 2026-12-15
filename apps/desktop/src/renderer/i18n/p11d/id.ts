@@ -122,6 +122,17 @@ export const p11dId: TextosP11d = {
     desvincularTexto:
       'Hapus token dan semua pengaturan WhatsApp dari komputer ini? Di Meta tidak ada yang berubah.',
   },
+  ia: {
+    avisoGratis:
+      'Paket gratis memiliki batas yang sering berubah, dan beberapa penyedia memakai apa yang Anda kirim untuk meningkatkan model mereka. Jangan kirim kunci, data pribadi, atau kode privat lewat paket gratis. Selalu gunakan kunci Anda sendiri: layanan yang membagikan kunci orang lain tidak dapat dipercaya dan tidak ditawarkan di sini.',
+    entrena: 'Paket gratisnya dapat memakai apa yang Anda kirim untuk meningkatkan modelnya.',
+    freeTexto:
+      'Program sumber terbuka (FreeLLMAPI) yang dipasang di komputer Anda dan menyatukan paket gratis beberapa penyedia dalam satu alamat. Anda menambahkan kunci Anda sendiri; tidak memakai kunci orang lain. Sebagai kunci, tempel kunci terpadu yang ditampilkan program.',
+    freeAviso:
+      'Ditujukan untuk percobaan pribadi: setiap penyedia tetap memiliki batas dan ketentuan penggunaan datanya. Program harus berjalan di komputer Anda agar dapat menjawab.',
+    freeRepositorio: 'Lihat repositori dan cara memasangnya',
+    enSuEquipo: 'Di komputer Anda',
+  },
   codigos: {
     'whatsapp.argumento_invalido': 'Nilai tidak valid: {campo}. Periksa lalu coba lagi.',
     'whatsapp.token_invalido':

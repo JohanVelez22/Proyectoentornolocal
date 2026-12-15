@@ -126,6 +126,17 @@ export const p11dDe: TextosP11d = {
     desvincularTexto:
       'Das Token und alle WhatsApp-Einstellungen von diesem Computer löschen? Bei Meta ändert sich nichts.',
   },
+  ia: {
+    avisoGratis:
+      'Kostenlose Angebote haben Limits, die sich oft ändern, und manche Anbieter verwenden, was Sie senden, um ihre Modelle zu verbessern. Senden Sie über ein kostenloses Angebot keine Schlüssel, personenbezogenen Daten oder privaten Code. Verwenden Sie immer Ihren eigenen Schlüssel: Dienste, die Schlüssel anderer Personen verteilen, sind nicht vertrauenswürdig und werden hier nicht angeboten.',
+    entrena: 'Das kostenlose Angebot kann verwenden, was Sie senden, um die Modelle zu verbessern.',
+    freeTexto:
+      'Open-Source-Programm (FreeLLMAPI), das Sie auf Ihrem Computer installieren; es bündelt die kostenlosen Angebote mehrerer Anbieter unter einer Adresse. Sie tragen Ihre eigenen Schlüssel ein; fremde Schlüssel werden nicht verwendet. Fügen Sie als Schlüssel den einheitlichen Schlüssel ein, den das Programm anzeigt.',
+    freeAviso:
+      'Für persönliche Tests gedacht: Jeder Anbieter behält seine Limits und seine Bedingungen zur Datennutzung. Es muss auf Ihrem Computer laufen, damit es antwortet.',
+    freeRepositorio: 'Repository und Installation ansehen',
+    enSuEquipo: 'Auf Ihrem Computer',
+  },
   codigos: {
     'whatsapp.argumento_invalido':
       'Ungültiger Wert: {campo}. Prüfen Sie ihn und versuchen Sie es erneut.',
