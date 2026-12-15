@@ -198,19 +198,22 @@ function reconectar(): void {
             <NInput size="small" :value="direccion" readonly class="ruta" />
           </NFormItem>
         </div>
-        <NFormItem :label="p.sinPreguntar">
-          <div class="campo">
-            <NSwitch
-              :value="sinPreguntar"
-              :disabled="!estado"
-              :loading="ocupado('mcp-sin-preguntar')"
-              :aria-label="p.sinPreguntar"
-              data-prueba="mcp-sin-preguntar"
-              @update:value="cambiarSinPreguntar"
-            />
+        <!-- Fila de opción común de Ajustes: nombre y ayuda a la izquierda, interruptor a la derecha
+             (antes el interruptor quedaba suelto en el centro de la tarjeta). -->
+        <div class="fila-opcion sin-preguntar">
+          <span>
+            <span class="nombre">{{ p.sinPreguntar }}</span>
             <small class="ayuda">{{ p.sinPreguntarAyuda }}</small>
-          </div>
-        </NFormItem>
+          </span>
+          <NSwitch
+            :value="sinPreguntar"
+            :disabled="!estado"
+            :loading="ocupado('mcp-sin-preguntar')"
+            :aria-label="p.sinPreguntar"
+            data-prueba="mcp-sin-preguntar"
+            @update:value="cambiarSinPreguntar"
+          />
+        </div>
         <NFormItem class="separado" :show-label="false">
           <div class="campo">
             <div class="botones">
@@ -258,6 +261,10 @@ function reconectar(): void {
 }
 .fila-estado {
   width: 100%;
+}
+/* Separada de la rejilla de puerto y dirección que tiene encima. */
+.sin-preguntar {
+  margin-top: var(--wc-esp-4);
 }
 .ruta :deep(input) {
   font-family: var(--fuente-mono);

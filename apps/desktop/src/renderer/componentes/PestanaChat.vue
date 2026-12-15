@@ -756,13 +756,15 @@ const donde = computed(() => chat.uso.usando);
 }
 .vacio {
   margin: auto;
+  /* No se encoge: en ventanas bajas se recortaba el icono por arriba; ahora se desplaza. */
+  flex: none;
   max-width: 560px;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: var(--wc-esp-2);
   text-align: center;
-  padding: var(--wc-esp-6) var(--wc-esp-4);
+  padding: var(--wc-esp-4);
 }
 .vacio h2 {
   margin: var(--wc-esp-2) 0 0;
@@ -777,6 +779,7 @@ const donde = computed(() => chat.uso.usando);
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  flex: none;
   width: 64px;
   height: 64px;
   border-radius: var(--wc-radio-lg);

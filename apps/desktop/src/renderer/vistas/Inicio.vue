@@ -270,11 +270,14 @@ function abrir(url: string): void {
     <!-- Descripción a la izquierda y la acción principal a la derecha, como Proyectos y Doctor. -->
     <div class="wc-cabecera-vista">
       <p class="wc-descripcion-vista">{{ t.bienvenida }} <EnlaceManual /></p>
-      <!-- Con el equipo vacío el foco es la guía: aquí el botón pasa a contorno (un solo relleno). -->
+      <!--
+        Con el equipo vacío el foco es la guía, que tiene justo debajo su botón relleno: aquí el
+        botón queda en texto neutro (antes, en contorno del mismo color, competía con él).
+      -->
       <NButton
         size="small"
-        type="primary"
-        :ghost="sitios.lista.length === 0"
+        :type="sitios.lista.length === 0 ? 'default' : 'primary'"
+        :quaternary="sitios.lista.length === 0"
         class="nuevo-proyecto"
         @click="nuevoProyecto"
       >
@@ -480,6 +483,8 @@ function abrir(url: string): void {
 .tiles {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
+  /* Todas las filas del mismo alto: un mosaico con dos líneas de texto no descuadra a su fila. */
+  grid-auto-rows: 1fr;
   gap: var(--wc-esp-3);
   margin-bottom: var(--wc-esp-4);
 }
