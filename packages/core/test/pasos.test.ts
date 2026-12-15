@@ -2325,7 +2325,7 @@ describe('plantilla importada: sin scripts de terceros', () => {
     // Código de un tercero: tampoco dependencias por git ni el «git» que diga su `.npmrc`.
     expect(a.llamadas[0]!.args).toContain('--allow-git=none');
     const git = a.llamadas[0]!.args.find((x) => x.startsWith('--git='))!;
-    expect(git).toBe(`--git=${join(a.nodeDir, 'git-no-disponible.exe')}`);
+    expect(git).toBe(`--git=${join(a.nodeDir, 'git-no-disponible')}`);
     expect(existsSync(git.slice('--git='.length))).toBe(false);
   });
 
