@@ -16,6 +16,7 @@ import { p10Pl } from '../p10/pl';
 import { p4vozPl } from '../p4voz/pl';
 import { p4Pl } from '../p4/pl';
 import { p5Pl } from '../p5/pl';
+import { p11cPl } from '../p11c/pl';
 import { p2Pl } from '../p2/pl';
 import { p3Pl } from '../p3/pl';
 import { q5bPl } from '../q5b/pl';
@@ -85,6 +86,7 @@ export const plExtra: TextosParciales = {
       ...piezasTerminalPl.codigos,
       ...instalacionesPl.codigos,
       ...exportarProyectoPl.codigos,
+      ...p11cPl.codigos,
       'contenedores.compose_proyecto_ajeno':
         'Istnieją już kontenery o nazwie tego projektu Compose uruchomione z innego folderu. Nic nie jest zmieniane, aby nie mieszać projektów.',
       'contenedores.compose_proveedor':
@@ -7040,6 +7042,7 @@ export const plExtra: TextosParciales = {
   p4voz: p4vozPl,
   p4: p4Pl,
   p5: p5Pl,
+  p11c: p11cPl.ui,
   p2: p2Pl,
   p3: p3Pl,
   telegramPantalla: telegramPantallaPl,

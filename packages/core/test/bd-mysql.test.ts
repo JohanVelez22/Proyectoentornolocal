@@ -71,6 +71,8 @@ describe('my.ini', () => {
         'port=3306',
         'bind-address=127.0.0.1',
         'character-set-server=utf8mb4',
+        'local-infile=0',
+        'secure-file-priv=NULL',
         'mysqlx=OFF',
         '',
       ].join('\n'),
@@ -80,6 +82,22 @@ describe('my.ini', () => {
     const t = contenidoIni('mariadb', 'C:\\x\\data', 3307);
     expect(t).toContain('port=3307');
     expect(t).not.toContain('mysqlx');
+  });
+  it('el SQL no lee ni escribe archivos del equipo: sin LOCAL INFILE y con secure-file-priv', () => {
+    const mysql = contenidoIni('mysql', 'C:\\x\\data', 3306);
+    expect(mysql).toContain('local-infile=0\n');
+    expect(mysql).toContain('secure-file-priv=NULL\n');
+    // MariaDB no admite NULL: queda limitada a una carpeta propia y vacía.
+    const maria = contenidoIni(
+      'mariadb',
+      'C:\\x\\data',
+      3307,
+      undefined,
+      'C:\\x\\etc\\sin-archivos',
+    );
+    expect(maria).toContain('local-infile=0\n');
+    expect(maria).toContain('secure-file-priv="C:/x/etc/sin-archivos"\n');
+    expect(maria).not.toContain('secure-file-priv=NULL');
   });
 });
 

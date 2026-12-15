@@ -16,6 +16,7 @@ import { p10It } from '../p10/it';
 import { p4vozIt } from '../p4voz/it';
 import { p4It } from '../p4/it';
 import { p5It } from '../p5/it';
+import { p11cIt } from '../p11c/it';
 import { p2It } from '../p2/it';
 import { p3It } from '../p3/it';
 import { q5bIt } from '../q5b/it';
@@ -79,6 +80,7 @@ export const itExtra: TextosParciales = {
       ...piezasTerminalIt.codigos,
       ...instalacionesIt.codigos,
       ...exportarProyectoIt.codigos,
+      ...p11cIt.codigos,
       'contenedores.compose_proyecto_ajeno':
         "Esistono già contenitori con il nome di questo progetto Compose avviati da un'altra cartella. Non viene toccato nulla, per non mescolare i progetti.",
       'contenedores.compose_proveedor':
@@ -7043,6 +7045,7 @@ export const itExtra: TextosParciales = {
   p4voz: p4vozIt,
   p4: p4It,
   p5: p5It,
+  p11c: p11cIt.ui,
   p2: p2It,
   p3: p3It,
   telegramPantalla: telegramPantallaIt,

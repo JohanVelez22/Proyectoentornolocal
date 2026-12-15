@@ -352,10 +352,23 @@ export class BasesDeDatos {
   async usuarioTemporal(
     objetivo: ObjetivoBd,
     base: string,
-    privilegios: 'todos' | 'datos' | 'lectura' | 'escritura' = 'todos',
+    /**
+     * `dueno`: para restaurar un respaldo ajeno. En PostgreSQL es el mismo rol temporal dueño de
+     * la base; en MySQL y MariaDB, la cuenta por base que queda como DEFINER de lo que el respaldo
+     * crea (se conserva bloqueada al retirar, no se borra).
+     */
+    privilegios: 'todos' | 'datos' | 'lectura' | 'escritura' | 'dueno' = 'todos',
   ): Promise<{ usuario: string; clave: string; retirar: () => Promise<void> }> {
     const motor = motorDe(objetivo);
     if (motor === 'mongodb') throw new Error('MongoDB no usa usuarios temporales de SQL.');
+    if (motor !== 'postgresql' && privilegios === 'dueno') {
+      const r = await this.conMysql(objetivo, (c) => c.abrirDuenoObjetos(base));
+      return {
+        usuario: r.usuario,
+        clave: r.clave,
+        retirar: () => this.conMysql(objetivo, (c) => c.cerrarDuenoObjetos(base, r.rutinas)),
+      };
+    }
     if (motor === 'postgresql') {
       if (privilegios === 'lectura' || privilegios === 'escritura') {
         throw new Error('PostgreSQL no usa roles temporales de lectura: ver abrirConsulta.');
@@ -366,7 +379,9 @@ export class BasesDeDatos {
         retirar: () => this.conPostgres((c) => c.retirarRolTemporal(r.usuario, base), objetivo),
       };
     }
-    const r = await this.conMysql(objetivo, (c) => c.crearUsuarioTemporal(base, privilegios));
+    const r = await this.conMysql(objetivo, (c) =>
+      c.crearUsuarioTemporal(base, privilegios as Exclude<typeof privilegios, 'dueno'>),
+    );
     return {
       ...r,
       retirar: () => this.conMysql(objetivo, (c) => c.borrarUsuarioTemporal(r.usuario)),

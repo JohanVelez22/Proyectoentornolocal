@@ -1735,7 +1735,7 @@ export class Nucleo {
         respaldar: async (id, base, carpeta) =>
           (await respaldosRef.respaldar(id as ObjetivoBd, base, carpeta)).archivo,
         restaurar: async (id, archivo, base) =>
-          (await respaldosRef.restaurar(id as ObjetivoBd, archivo, base)).advertencias,
+          (await respaldosRef.restaurarVolcadoPropio(id as ObjetivoBd, archivo, base)).advertencias,
       },
       avisar: (a) => avisos.publicar(a),
       ftp,

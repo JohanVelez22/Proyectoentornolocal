@@ -95,6 +95,8 @@ estrict` que abría la entrada (se quita de `entrada`). */
 let dir: string;
 let rutas: Rutas;
 let lanzados: Lanzado[];
+/** Lecturas previas de un pg_dump antes de restaurarlo (sin conexión al servidor). */
+let revisiones: { cmd: string; args: string[] }[];
 let ejecutados: { cmd: string; args: string[]; env?: Record<string, string> }[];
 let creadas: { motor: MotorBd; base: string }[];
 let conTablas: boolean;
@@ -148,6 +150,11 @@ function armar(extra: Partial<DepsRespaldos> = {}): Respaldos {
     return { codigo: 0, stdout: '', stderr: '' };
   };
   const lanzar: Lanzador = async (cmd, args, opts) => {
+    // Revisión previa de un pg_dump (`pg_restore -f - archivo`): no ejecuta nada en el servidor.
+    if (args[0] === '-f' && args[1] === '-') {
+      revisiones.push({ cmd, args });
+      return { codigo: 0 };
+    }
     let entrada = opts?.entrada
       ? (await leerTodo(opts.entrada as Readable)).toString('utf8')
       : null;
@@ -246,6 +253,7 @@ beforeEach(async () => {
   exes();
   documentos = path.join(dir, 'Documentos');
   lanzados = [];
+  revisiones = [];
   ejecutados = [];
   creadas = [];
   conTablas = false;

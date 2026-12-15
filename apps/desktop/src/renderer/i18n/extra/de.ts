@@ -16,6 +16,7 @@ import { p10De } from '../p10/de';
 import { p4vozDe } from '../p4voz/de';
 import { p4De } from '../p4/de';
 import { p5De } from '../p5/de';
+import { p11cDe } from '../p11c/de';
 import { p2De } from '../p2/de';
 import { p3De } from '../p3/de';
 import { q5bDe } from '../q5b/de';
@@ -80,6 +81,7 @@ export const deExtra: TextosParciales = {
       ...piezasTerminalDe.codigos,
       ...instalacionesDe.codigos,
       ...exportarProyectoDe.codigos,
+      ...p11cDe.codigos,
       'contenedores.compose_proyecto_ajeno':
         'Es gibt bereits Container mit dem Namen dieses Compose-Projekts, die aus einem anderen Ordner gestartet wurden. Es wird nichts angefasst, um Projekte nicht zu vermischen.',
       'contenedores.compose_proveedor':
@@ -7186,6 +7188,7 @@ export const deExtra: TextosParciales = {
   p4voz: p4vozDe,
   p4: p4De,
   p5: p5De,
+  p11c: p11cDe.ui,
   p2: p2De,
   p3: p3De,
   telegramPantalla: telegramPantallaDe,

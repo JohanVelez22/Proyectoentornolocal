@@ -16,6 +16,7 @@ import { p10Ru } from '../p10/ru';
 import { p4vozRu } from '../p4voz/ru';
 import { p4Ru } from '../p4/ru';
 import { p5Ru } from '../p5/ru';
+import { p11cRu } from '../p11c/ru';
 import { p2Ru } from '../p2/ru';
 import { p3Ru } from '../p3/ru';
 import { q5bRu } from '../q5b/ru';
@@ -85,6 +86,7 @@ export const ruExtra: TextosParciales = {
       ...piezasTerminalRu.codigos,
       ...instalacionesRu.codigos,
       ...exportarProyectoRu.codigos,
+      ...p11cRu.codigos,
       'contenedores.compose_proyecto_ajeno':
         'Уже есть контейнеры с именем этого проекта Compose, запущенные из другой папки. Ничего не изменяется, чтобы не смешивать проекты.',
       'contenedores.compose_proveedor':
@@ -6995,6 +6997,7 @@ export const ruExtra: TextosParciales = {
   p4voz: p4vozRu,
   p4: p4Ru,
   p5: p5Ru,
+  p11c: p11cRu.ui,
   p2: p2Ru,
   p3: p3Ru,
   telegramPantalla: telegramPantallaRu,

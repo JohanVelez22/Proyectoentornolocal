@@ -22,6 +22,8 @@ export function contenidoIni(
   datadir: string,
   puerto: number,
   lentas?: { segundos: number; archivo: string },
+  /** MariaDB: carpeta propia y vacía a la que queda limitado el SQL que toca archivos. */
+  carpetaArchivos?: string,
 ): string {
   const lineas = [
     '[mysqld]',
@@ -29,7 +31,13 @@ export function contenidoIni(
     `port=${puerto}`,
     'bind-address=127.0.0.1',
     'character-set-server=utf8mb4',
+    // El SQL no lee ni escribe archivos del equipo (LOAD DATA, INTO OUTFILE, LOAD_FILE): un
+    // entorno de desarrollo no lo necesita y un volcado ajeno no debe poder usarlo.
+    'local-infile=0',
   ];
+  // MySQL admite NULL (nada); MariaDB solo una carpeta, así que se le da una propia y vacía.
+  if (v === 'mysql') lineas.push('secure-file-priv=NULL');
+  else if (carpetaArchivos) lineas.push(`secure-file-priv="${adelante(carpetaArchivos)}"`);
   if (v === 'mysql') lineas.push('mysqlx=OFF');
   // Consultas lentas (D45b): solo si el usuario las activó; el archivo va en la carpeta de registros.
   if (lentas) {
@@ -62,7 +70,12 @@ async function escribirIni(c: CtxServicio, v: VarianteMysql): Promise<string> {
     // Lleva SQL con sus literales: solo el usuario la lee (también si la creó el arranque).
     await c.restringir?.(carpeta, { carpeta: true }).catch(() => false);
   }
-  await writeFile(ini, contenidoIni(v, c.datos, c.puerto, lentas), 'utf8');
+  let carpetaArchivos: string | undefined;
+  if (v === 'mariadb') {
+    carpetaArchivos = path.join(path.dirname(ini), 'sin-archivos');
+    await mkdir(carpetaArchivos, { recursive: true });
+  }
+  await writeFile(ini, contenidoIni(v, c.datos, c.puerto, lentas, carpetaArchivos), 'utf8');
   return ini;
 }
 

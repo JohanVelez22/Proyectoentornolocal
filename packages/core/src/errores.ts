@@ -739,6 +739,7 @@ export const PARAMETROS_ERROR = {
   'plantillas.motor_distinto': [],
   'bd.sql_no_permitido': ['sentencia'],
   'bd.extension_no_permitida': ['nombre'],
+  'bd.respaldo_peligroso': ['motivo'],
   'bd.esquema_fallo': [],
   'bd.datos_no_permitidos': [],
   'bd.datos_fallo': [],

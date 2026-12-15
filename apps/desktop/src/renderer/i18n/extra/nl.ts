@@ -16,6 +16,7 @@ import { p10Nl } from '../p10/nl';
 import { p4vozNl } from '../p4voz/nl';
 import { p4Nl } from '../p4/nl';
 import { p5Nl } from '../p5/nl';
+import { p11cNl } from '../p11c/nl';
 import { p2Nl } from '../p2/nl';
 import { p3Nl } from '../p3/nl';
 import { q5bNl } from '../q5b/nl';
@@ -80,6 +81,7 @@ export const nlExtra: TextosParciales = {
       ...piezasTerminalNl.codigos,
       ...instalacionesNl.codigos,
       ...exportarProyectoNl.codigos,
+      ...p11cNl.codigos,
       'contenedores.compose_proyecto_ajeno':
         'Er zijn al containers met de naam van dit Compose-project die vanuit een andere map zijn gestart. Er wordt niets aangeraakt, om projecten niet te mengen.',
       'contenedores.compose_proveedor':
@@ -7098,6 +7100,7 @@ export const nlExtra: TextosParciales = {
   p4voz: p4vozNl,
   p4: p4Nl,
   p5: p5Nl,
+  p11c: p11cNl.ui,
   p2: p2Nl,
   p3: p3Nl,
   telegramPantalla: telegramPantallaNl,

@@ -21,6 +21,7 @@ import { p10Pt } from './p10/pt';
 import { p4vozPt } from './p4voz/pt';
 import { p4Pt } from './p4/pt';
 import { p5Pt } from './p5/pt';
+import { p11cPt } from './p11c/pt';
 import { p2Pt } from './p2/pt';
 import { p3Pt } from './p3/pt';
 import { q5bPt } from './q5b/pt';
@@ -138,6 +139,7 @@ export const pt: Textos = {
       ...piezasTerminalPt.codigos,
       ...instalacionesPt.codigos,
       ...exportarProyectoPt.codigos,
+      ...p11cPt.codigos,
       'sitios.servidor_web_invalido': 'Escolha Nginx ou Apache.',
       'sitios.servidor_web_tipo':
         'Este tipo de projeto não pode ser servido pelo Apache: só PHP e estáticos.',
@@ -12517,6 +12519,7 @@ export const pt: Textos = {
   p4voz: p4vozPt,
   p4: p4Pt,
   p5: p5Pt,
+  p11c: p11cPt.ui,
   p2: p2Pt,
   p3: p3Pt,
   telegramPantalla: telegramPantallaPt,

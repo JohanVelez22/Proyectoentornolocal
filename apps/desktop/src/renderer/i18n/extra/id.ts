@@ -16,6 +16,7 @@ import { p10Id } from '../p10/id';
 import { p4vozId } from '../p4voz/id';
 import { p4Id } from '../p4/id';
 import { p5Id } from '../p5/id';
+import { p11cId } from '../p11c/id';
 import { p2Id } from '../p2/id';
 import { p3Id } from '../p3/id';
 import { q5bId } from '../q5b/id';
@@ -77,6 +78,7 @@ export const idExtra: TextosParciales = {
       ...piezasTerminalId.codigos,
       ...instalacionesId.codigos,
       ...exportarProyectoId.codigos,
+      ...p11cId.codigos,
       'contenedores.compose_proyecto_ajeno':
         'Sudah ada kontainer dengan nama proyek Compose ini yang dijalankan dari folder lain. Tidak ada yang diubah agar proyek tidak tercampur.',
       'contenedores.compose_proveedor':
@@ -6925,6 +6927,7 @@ export const idExtra: TextosParciales = {
   p4voz: p4vozId,
   p4: p4Id,
   p5: p5Id,
+  p11c: p11cId.ui,
   p2: p2Id,
   p3: p3Id,
   telegramPantalla: telegramPantallaId,

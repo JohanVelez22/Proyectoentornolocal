@@ -16,6 +16,7 @@ import { p10En } from './p10/en';
 import { p4vozEn } from './p4voz/en';
 import { p4En } from './p4/en';
 import { p5En } from './p5/en';
+import { p11cEn } from './p11c/en';
 import { p2En } from './p2/en';
 import { p3En } from './p3/en';
 import { q5bEn } from './q5b/en';
@@ -134,6 +135,7 @@ export const en: Textos = {
       ...piezasTerminalEn.codigos,
       ...instalacionesEn.codigos,
       ...exportarProyectoEn.codigos,
+      ...p11cEn.codigos,
       'sitios.servidor_web_invalido': 'Choose Nginx or Apache.',
       'sitios.servidor_web_tipo':
         "This kind of project can't be served by Apache: only PHP and static sites.",
@@ -12453,6 +12455,7 @@ export const en: Textos = {
   p4voz: p4vozEn,
   p4: p4En,
   p5: p5En,
+  p11c: p11cEn.ui,
   p2: p2En,
   p3: p3En,
   telegramPantalla: telegramPantallaEn,
