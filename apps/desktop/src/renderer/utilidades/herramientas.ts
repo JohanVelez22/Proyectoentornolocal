@@ -122,12 +122,35 @@ function lineaColumna(s: string, pos: number): { linea: number; columna: number 
   return { linea, columna: pos - (antes.lastIndexOf('\n') + 1) + 1 };
 }
 
+/** `JSON.rawJSON` y el texto original de cada valor: aún no están en los tipos de TypeScript. */
+const JSON_CRUDO = JSON as unknown as {
+  rawJSON?: (texto: string) => unknown;
+  isRawJSON?: (v: unknown) => boolean;
+};
+
+/** Número guardado con su texto original (ver `conservarNumero`). */
+const esNumeroCrudo = (v: unknown): boolean => JSON_CRUDO.isRawJSON?.(v) === true;
+
+/**
+ * Los números salen como se escribieron: `JSON.parse` convertía 9007199254740993 en …992 y `1.10`
+ * en `1.1`, y un formateador no debe cambiar los datos. El que no sobrevive a la conversión se
+ * guarda con su texto original.
+ */
+function conservarNumero(_clave: string, v: unknown, contexto?: { source?: string }): unknown {
+  const origen = contexto?.source;
+  if (typeof v !== 'number' || typeof origen !== 'string' || !JSON_CRUDO.rawJSON) return v;
+  return String(v) === origen ? v : JSON_CRUDO.rawJSON(origen);
+}
+
 function leerJson(
-  texto: string,
+  pegado: string,
 ): { ok: true; valor: unknown } | Extract<ResultadoJson, { ok: false }> {
+  // El BOM de un archivo copiado entero no se ve y no es un error de sintaxis.
+  const texto = pegado.replace(/^\uFEFF/, '');
   if (!texto.trim()) return { ok: false, error: t.jsonVacio };
   try {
-    return { ok: true, valor: JSON.parse(texto) as unknown };
+    const reviver = conservarNumero as (clave: string, v: unknown) => unknown;
+    return { ok: true, valor: JSON.parse(texto, reviver) as unknown };
   } catch {
     const pos = posicionErrorJson(texto) ?? 0;
     const { linea, columna } = lineaColumna(texto, pos);
@@ -175,14 +198,14 @@ export function arbolJson(valor: unknown, max = 2000): NodoArbol[] {
     return nodos;
   };
   const nodo = (clave: string, v: unknown, ruta: string): NodoArbol => {
-    if (v !== null && typeof v === 'object') {
+    if (v !== null && typeof v === 'object' && !esNumeroCrudo(v)) {
       const n = Array.isArray(v) ? v.length : Object.keys(v).length;
       const etiqueta = Array.isArray(v) ? `${clave} [${n}]` : `${clave} {${n}}`;
       return { key: ruta, label: etiqueta, children: hijos(v, ruta) };
     }
     return { key: ruta, label: `${clave}: ${corto(v)}` };
   };
-  if (valor !== null && typeof valor === 'object') return hijos(valor, '');
+  if (valor !== null && typeof valor === 'object' && !esNumeroCrudo(valor)) return hijos(valor, '');
   return [{ key: '/', label: corto(valor) }];
 }
 
@@ -394,6 +417,13 @@ export function zonaValida(zona: string): boolean {
 
 const dos = (n: number | undefined): string => String(n ?? 0).padStart(2, '0');
 
+/** `Date.UTC` sin su trampa: para él un año de 0 a 99 es 1900 + año («0050» salía como 1950). */
+function utcDe(a: number, mes: number, d: number, h: number, mi: number, s: number): number {
+  const f = new Date(Date.UTC(2000, mes, d, h, mi, s));
+  f.setUTCFullYear(a);
+  return f.getTime();
+}
+
 /** `AAAA-MM-DD HH:mm:ss` en la zona dada. */
 export function formatearEnZona(ms: number, zona: string): string {
   const p = partesEnZona(ms, zona);
@@ -403,7 +433,7 @@ export function formatearEnZona(ms: number, zona: string): string {
 /** Minutos respecto de UTC en ese instante (incluye el horario de verano). */
 export function desplazamientoZona(ms: number, zona: string): number {
   const p = partesEnZona(ms, zona);
-  const comoUtc = Date.UTC(
+  const comoUtc = utcDe(
     p['year'] ?? 1970,
     (p['month'] ?? 1) - 1,
     p['day'] ?? 1,
@@ -425,7 +455,7 @@ export function fechaEnZonaAMs(texto: string, zona: string): number | null {
   const m = /^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})(?::(\d{2}))?$/.exec(texto.trim());
   if (!m) return null;
   const [a, me, d, h, mi, s] = m.slice(1).map((x) => Number(x ?? 0)) as number[];
-  const supuesto = Date.UTC(a ?? 0, (me ?? 1) - 1, d ?? 1, h ?? 0, mi ?? 0, s ?? 0);
+  const supuesto = utcDe(a ?? 0, (me ?? 1) - 1, d ?? 1, h ?? 0, mi ?? 0, s ?? 0);
   const real = new Date(supuesto);
   if (
     real.getUTCMonth() !== (me ?? 1) - 1 ||
@@ -538,7 +568,12 @@ export interface JwtDecodificado {
 
 /** Decodifica sin verificar la firma (no hay clave): solo para leer el contenido. */
 export function decodificarJwt(token: string, ahora = Date.now()): JwtDecodificado {
-  const partes = token.trim().split('.');
+  // Pegado de la cabecera `Authorization` o de un JSON: sin «Bearer» ni comillas alrededor.
+  const limpio = token
+    .trim()
+    .replace(/^(?:authorization\s*:\s*)?bearer\s+/i, '')
+    .replace(/^["']|["']$/g, '');
+  const partes = limpio.trim().split('.');
   if (partes.length !== 3) throw new Error(t.jwtPartes);
   const leer = (p: string, error: string): unknown => {
     try {

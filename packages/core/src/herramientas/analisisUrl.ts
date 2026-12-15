@@ -381,6 +381,13 @@ export function taparClaveUrl(url: string): string {
 }
 
 const TIENE_ESQUEMA = /^[a-z][a-z0-9+.-]*:\/\//i;
+/**
+ * Enlaces que no llevan `//` y no son direcciones web. Sin esto «mailto:ana@ejemplo.com» se leía
+ * como `https://mailto:ana@ejemplo.com/` y se avisaba de una contraseña que no existe.
+ * Un nombre de equipo con puerto (`data:8080`) sigue siendo una dirección.
+ */
+const ESQUEMA_NO_WEB =
+  /^(?:mailto|tel|sms|callto|data|javascript|about|blob|urn|magnet|geo):(?!\d+(?:[/?#]|$))/i;
 
 /** Explica una URL pegada. Sin esquema se asume `https://` (y se avisa). */
 export function analizarUrl(texto: string): ResultadoUrl {
@@ -388,6 +395,7 @@ export function analizarUrl(texto: string): ResultadoUrl {
   if (t === '') return { ok: false, motivo: 'vacia' };
   if (t.length > MAX_URL_ANALISIS) return { ok: false, motivo: 'demasiado_larga' };
   const asumido = !TIENE_ESQUEMA.test(t);
+  if (asumido && ESQUEMA_NO_WEB.test(t)) return { ok: false, motivo: 'invalida' };
   // Un espacio (o cualquier blanco) antes de la ruta no cabe en un nombre de host: es una frase,
   // no una dirección. El `URL` de algunos motores lo codifica en el host en lugar de rechazarlo.
   const autoridad = (asumido ? t : t.slice(t.indexOf('://') + 3)).split(/[/?#]/, 1)[0] ?? '';

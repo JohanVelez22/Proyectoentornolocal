@@ -37,7 +37,6 @@ export const BASE_SIN_MOTIVO: Record<string, number> = {
   'componentes/DialogoPlantillaCarpeta.vue': 1,
   'componentes/DialogoProveedorIa.vue': 1,
   'componentes/DialogoProveedorSmtp.vue': 1,
-  'componentes/DialogoQr.vue': 1,
   'componentes/DialogoRegistroSql.vue': 3,
   'componentes/DialogoRenombrarPlantilla.vue': 1,
   'componentes/DialogoRespaldar.vue': 2,

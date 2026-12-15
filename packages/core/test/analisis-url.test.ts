@@ -211,6 +211,31 @@ describe('parámetros de consulta', () => {
   });
 });
 
+describe('enlaces que no son direcciones web', () => {
+  it('un mailto: o un tel: no se disfraza de https con usuario y contraseña', () => {
+    // Antes «mailto:ana@ejemplo.com» salía como https://mailto:ana@ejemplo.com/ y avisaba de
+    // «credenciales en la URL».
+    for (const t of [
+      'mailto:ana@ejemplo.com',
+      'MAILTO:ana@ejemplo.com?subject=x',
+      'tel:+573001234567',
+      'sms:+57300',
+      'data:text/plain,hola',
+      'urn:isbn:0451450523',
+    ]) {
+      expect(analizarUrl(t)).toEqual({ ok: false, motivo: 'invalida' });
+    }
+  });
+
+  it('un nombre con puerto o con usuario sigue entrando sin esquema', () => {
+    expect(ok('localhost:3000').puerto).toBe(3000);
+    expect(ok('data:8080/api').puerto).toBe(8080);
+    expect(ok('ejemplo.com:8080/a').puerto).toBe(8080);
+    expect(ok('ana:clave@ejemplo.com').tieneClave).toBe(true);
+    expect(ok('mailto.ejemplo.com').host.ascii).toBe('mailto.ejemplo.com');
+  });
+});
+
 describe('taparClaveUrl', () => {
   it('tapa la contraseña y deja el resto', () => {
     const r = ok('https://ana:p%40ss%3Aw@ejemplo.com:8443/a?x=1#f');
