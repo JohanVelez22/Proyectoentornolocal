@@ -1793,7 +1793,7 @@ export class Nucleo {
         listarBases: async (id): Promise<string[]> =>
           (await bd.listar(id as ObjetivoBd)).map((b: BaseListada) => b.nombre),
         respaldar: async (id, base, carpeta) =>
-          (await respaldosRef.respaldar(id as ObjetivoBd, base, carpeta)).archivo,
+          (await respaldosRef.respaldarEntera(id as ObjetivoBd, base, carpeta)).archivo,
         restaurar: async (id, archivo, base) =>
           (await respaldosRef.restaurarVolcadoPropio(id as ObjetivoBd, archivo, base)).advertencias,
       },

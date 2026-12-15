@@ -1092,9 +1092,9 @@ describe('sitio-crear', () => {
 describe('comando', () => {
   it('lanza el comando como arreglo, sin shell, en la carpeta del proyecto', async () => {
     const a = await armar();
-    await correr(a, 'comando', { comando: ['git', 'status', '--short'] });
+    await correr(a, 'comando', { comando: ['./bin/herramienta', 'status', '--short'] });
     const l = a.llamadas[0]!;
-    expect([l.cmd, ...l.args]).toEqual(['git', 'status', '--short']);
+    expect([l.cmd, ...l.args]).toEqual(['./bin/herramienta', 'status', '--short']);
     expect(l.opts.cwd).toBe(a.carpeta);
     expect(l.opts).not.toHaveProperty('shell');
   });

@@ -1291,6 +1291,16 @@ describe('respaldar', () => {
     sinClaves(l);
   });
 
+  it('respaldarEntera (cambio de versión de un motor): también los eventos programados', async () => {
+    await armar().respaldarEntera('mysql', 'tienda', path.join(dir, 'entera'));
+    expect(lanzados[0]!.args).toEqual(
+      expect.arrayContaining(['--routines', '--triggers', '--events']),
+    );
+    // Un respaldo corriente sigue sin llevarlos.
+    await armar().respaldar('mysql', 'tienda', path.join(dir, 'corriente'));
+    expect(lanzados[1]!.args).not.toContain('--events');
+  });
+
   it('soloEsquema: mysqldump --no-data y pg_dump --schema-only; sin la opción nunca', async () => {
     // El volcado falso solo trae filas (la centinela) si no se le pidió solo estructura.
     respuestaLanzar = (l) => {

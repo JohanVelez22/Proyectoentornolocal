@@ -897,6 +897,22 @@ describe('Git en un proyecto que no es de confianza', () => {
       'lfs.https://x.test/r.git/info/lfs.access',
     ],
     [
+      'una rama que sigue a un remoto sin dirección (sería una carpeta del proyecto)',
+      { 'branch.main.remote': 'carpeta' },
+      'branch.main.remote',
+    ],
+    [
+      'un remoto sin dirección',
+      { 'remote.carpeta.fetch': '+refs/heads/*:refs/remotes/carpeta/*' },
+      'remote.carpeta.fetch',
+    ],
+    ['una rama que sigue a otra local se admite', { 'branch.x.remote': '.' }, null],
+    [
+      'una rama que sigue a una dirección de red se admite',
+      { 'branch.x.remote': 'https://github.com/otro/repo.git' },
+      null,
+    ],
+    [
       'una rama que sigue a otro equipo de la red',
       { 'branch.main.remote': '//equipo/r' },
       'branch.main.remote',

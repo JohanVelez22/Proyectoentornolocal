@@ -2713,6 +2713,19 @@ export class Respaldos {
     return r.respaldarComo(m, base, carpetaDestino, base, opciones.soloEsquema === true, opciones);
   }
 
+  /**
+   * El volcado que acompaña a un cambio de versión de un motor (la copia previa a actualizar y el
+   * traslado a una instancia nueva): la base entera, también los eventos programados de MySQL y
+   * MariaDB, que un respaldo corriente no lleva.
+   */
+  async respaldarEntera(
+    objetivo: ObjetivoBd,
+    base: string,
+    carpetaDestino: string,
+  ): Promise<{ archivo: string }> {
+    return this.respaldar(objetivo, base, carpetaDestino, { eventos: true });
+  }
+
   /** Respalda `base` en `<carpeta>\<prefijo>-<AAAAMMDD-HHmm>.dump|.sql`. */
   private async respaldarComo(
     m: MotorSql,

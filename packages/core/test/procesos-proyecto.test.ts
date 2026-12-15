@@ -815,7 +815,7 @@ describe('D11: proceso de un proyecto Deno con su runtime', () => {
 
   it('un proyecto de Kotlin con Java y Kotlin instalados lleva KOTLIN_HOME y JAVA_HOME', async () => {
     const a = await armar({
-      procesos: [proceso({ id: 'app', comando: ['kotlinc', 'Main.kt'] })],
+      procesos: [proceso({ id: 'app', comando: ['./bin/app', 'Main.kt'] })],
     });
     const kotlin = a.rutas.bin('kotlin', '2.4.21');
     const java = a.rutas.bin('java', '21.0.13.1');
