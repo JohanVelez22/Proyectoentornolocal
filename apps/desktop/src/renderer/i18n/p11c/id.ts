@@ -9,6 +9,8 @@ export const p11cId: TextosP11c = {
       'Repositori ini membawa konfigurasinya sendiri ({clave}) yang dapat menjalankan program di komputer ini. Jika Anda memercayainya, centang “Saya memercayai repositori ini” pada proyek.',
     'sitios.carpeta_no_apta':
       'Folder memuat karakter ({caracter}) yang tidak diterima server web dalam sebuah jalur. Gunakan folder tanpa $ " ; { }.',
+    'proyectos.programa_no_encontrado':
+      'Program "{nombre}" tidak ditemukan di PATH. Pasang program itu atau tulis jalur lengkapnya di perintah.',
   },
   ui: {
     mcp: {

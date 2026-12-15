@@ -11,6 +11,8 @@ export const p11cEs = {
       'El repositorio trae configuración propia ({clave}) que puede ejecutar programas en este equipo. Si confía en él, marque «Confío en este repositorio» en el proyecto.',
     'sitios.carpeta_no_apta':
       'La carpeta tiene un carácter ({caracter}) que los servidores web no admiten en una ruta. Use una carpeta sin $ " ; { }.',
+    'proyectos.programa_no_encontrado':
+      'No se encontró el programa «{nombre}» en el PATH. Instálelo o escriba su ruta completa en el comando.',
   },
   ui: {
     mcp: {

@@ -9,6 +9,8 @@ export const p11cIt: TextosP11c = {
       'Il repository porta una configurazione propria ({clave}) che può eseguire programmi su questo computer. Se si fida, selezioni «Mi fido di questo repository» nel progetto.',
     'sitios.carpeta_no_apta':
       'La cartella contiene un carattere ({caracter}) che i server web non accettano in un percorso. Usi una cartella senza $ " ; { }.',
+    'proyectos.programa_no_encontrado':
+      'Il programma «{nombre}» non è stato trovato nel PATH. Lo installi o scriva il percorso completo nel comando.',
   },
   ui: {
     mcp: {

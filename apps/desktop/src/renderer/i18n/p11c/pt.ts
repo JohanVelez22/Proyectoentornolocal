@@ -9,6 +9,8 @@ export const p11cPt: TextosP11c = {
       'O repositório traz configuração própria ({clave}) que pode executar programas neste computador. Se confiar nele, marque «Confio neste repositório» no projeto.',
     'sitios.carpeta_no_apta':
       'A pasta tem um caractere ({caracter}) que os servidores web não aceitam em um caminho. Use uma pasta sem $ " ; { }.',
+    'proyectos.programa_no_encontrado':
+      'O programa "{nombre}" não foi encontrado no PATH. Instale-o ou escreva o caminho completo no comando.',
   },
   ui: {
     mcp: {

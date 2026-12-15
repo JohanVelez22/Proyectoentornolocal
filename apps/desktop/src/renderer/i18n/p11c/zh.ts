@@ -9,6 +9,8 @@ export const p11cZh: TextosP11c = {
       '该仓库带有自己的配置（{clave}），它可以在此计算机上运行程序。如果您信任它，请在项目中勾选“我信任此仓库”。',
     'sitios.carpeta_no_apta':
       '该文件夹包含 Web 服务器不允许出现在路径中的字符（{caracter}）。请使用不含 $ " ; { } 的文件夹。',
+    'proyectos.programa_no_encontrado':
+      '在 PATH 中找不到程序“{nombre}”。请安装它，或在命令中写出完整路径。',
   },
   ui: {
     mcp: {

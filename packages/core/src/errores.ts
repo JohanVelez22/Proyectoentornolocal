@@ -610,6 +610,7 @@ export const PARAMETROS_ERROR = {
   // proyectos
   'proyectos.no_existe': [],
   'proyectos.no_confiado': [],
+  'proyectos.programa_no_encontrado': ['nombre'],
   'sandbox.no_disponible': [],
   'sandbox.confirmacion_requerida': [],
   'sandbox.cambio': [],

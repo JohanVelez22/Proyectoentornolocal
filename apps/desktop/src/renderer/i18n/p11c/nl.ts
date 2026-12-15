@@ -9,6 +9,8 @@ export const p11cNl: TextosP11c = {
       'De repository bevat een eigen configuratie ({clave}) die op deze computer programma’s kan uitvoeren. Als u die vertrouwt, vink dan bij het project ‘Ik vertrouw deze repository’ aan.',
     'sitios.carpeta_no_apta':
       'De map bevat een teken ({caracter}) dat webservers niet in een pad accepteren. Gebruik een map zonder $ " ; { }.',
+    'proyectos.programa_no_encontrado':
+      'Het programma "{nombre}" is niet gevonden in het PATH. Installeer het of geef in de opdracht het volledige pad op.',
   },
   ui: {
     mcp: {

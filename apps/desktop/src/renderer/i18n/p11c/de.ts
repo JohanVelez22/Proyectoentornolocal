@@ -9,6 +9,8 @@ export const p11cDe: TextosP11c = {
       'Das Repository bringt eine eigene Konfiguration mit ({clave}), die auf diesem Computer Programme ausführen kann. Wenn Sie ihm vertrauen, aktivieren Sie im Projekt „Ich vertraue diesem Repository“.',
     'sitios.carpeta_no_apta':
       'Der Ordner enthält ein Zeichen ({caracter}), das Webserver in einem Pfad nicht akzeptieren. Verwenden Sie einen Ordner ohne $ " ; { }.',
+    'proyectos.programa_no_encontrado':
+      'Das Programm „{nombre}“ wurde im PATH nicht gefunden. Installieren Sie es oder geben Sie im Befehl den vollständigen Pfad an.',
   },
   ui: {
     mcp: {

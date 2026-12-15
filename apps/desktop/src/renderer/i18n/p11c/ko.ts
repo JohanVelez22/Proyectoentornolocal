@@ -9,6 +9,8 @@ export const p11cKo: TextosP11c = {
       '이 저장소에는 이 컴퓨터에서 프로그램을 실행할 수 있는 자체 설정({clave})이 들어 있습니다. 신뢰한다면 프로젝트에서 “이 저장소를 신뢰합니다”를 선택하십시오.',
     'sitios.carpeta_no_apta':
       '폴더에 웹 서버가 경로에서 허용하지 않는 문자({caracter})가 있습니다. $ " ; { } 가 없는 폴더를 사용하십시오.',
+    'proyectos.programa_no_encontrado':
+      'PATH에서 프로그램 "{nombre}"을(를) 찾을 수 없습니다. 설치하거나 명령에 전체 경로를 입력하십시오.',
   },
   ui: {
     mcp: {

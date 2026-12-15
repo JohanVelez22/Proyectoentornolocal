@@ -9,6 +9,8 @@ export const p11cEn: TextosP11c = {
       'The repository carries its own configuration ({clave}) that can run programs on this computer. If you trust it, tick “I trust this repository” on the project.',
     'sitios.carpeta_no_apta':
       'The folder has a character ({caracter}) that web servers do not accept in a path. Use a folder without $ " ; { }.',
+    'proyectos.programa_no_encontrado':
+      'The program "{nombre}" was not found on the PATH. Install it or write its full path in the command.',
   },
   ui: {
     mcp: {

@@ -9,6 +9,8 @@ export const p11cFr: TextosP11c = {
       'Le dépôt apporte sa propre configuration ({clave}), qui peut exécuter des programmes sur cet ordinateur. Si vous lui faites confiance, cochez « Je fais confiance à ce dépôt » dans le projet.',
     'sitios.carpeta_no_apta':
       'Le dossier contient un caractère ({caracter}) que les serveurs web n’acceptent pas dans un chemin. Utilisez un dossier sans $ " ; { }.',
+    'proyectos.programa_no_encontrado':
+      'Le programme « {nombre} » est introuvable dans le PATH. Installez-le ou indiquez son chemin complet dans la commande.',
   },
   ui: {
     mcp: {

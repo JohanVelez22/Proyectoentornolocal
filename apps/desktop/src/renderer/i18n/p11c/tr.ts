@@ -9,6 +9,8 @@ export const p11cTr: TextosP11c = {
       'Depo, bu bilgisayarda program çalıştırabilen kendi yapılandırmasını ({clave}) getiriyor. Ona güveniyorsanız projede “Bu depoya güveniyorum” seçeneğini işaretleyin.',
     'sitios.carpeta_no_apta':
       'Klasörde, web sunucularının bir yolda kabul etmediği bir karakter ({caracter}) var. $ " ; { } içermeyen bir klasör kullanın.',
+    'proyectos.programa_no_encontrado':
+      '"{nombre}" programı PATH içinde bulunamadı. Programı kurun veya komutta tam yolunu yazın.',
   },
   ui: {
     mcp: {
