@@ -65,3 +65,16 @@ describe('urlRendererDev', () => {
     expect(directos).toEqual([]);
   });
 });
+
+describe('páginas propias de captura y grabadora', () => {
+  it('cada ventana acepta solo su index.html exacto (con su consulta), no el de otra', async () => {
+    const { crearUrlPropia } = await import('../src/main/urlPropia');
+    const captura = crearUrlPropia({ pagina: 'file:///C:/app/renderer/captura/index.html' });
+    const grabadora = crearUrlPropia({ pagina: 'file:///C:/app/renderer/grabadora/index.html' });
+    expect(captura('file:///C:/app/renderer/captura/index.html')).toBe(true);
+    expect(grabadora('file:///C:/app/renderer/grabadora/index.html?rol=indicador')).toBe(true);
+    expect(captura('file:///C:/app/renderer/index.html')).toBe(false);
+    expect(grabadora('file:///C:/app/renderer/captura/index.html')).toBe(false);
+    expect(captura('https://otra.test/captura/index.html')).toBe(false);
+  });
+});

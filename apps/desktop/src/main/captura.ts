@@ -638,17 +638,27 @@ export interface IpcCapturaLike {
  * Canales de la ventana de captura. Solo responden a la página de esa ventana (`esVentana`): ni la
  * ventana principal ni otra página pueden usarlos.
  */
-export function registrarIpcCaptura(ipc: IpcCapturaLike, servicio: ServicioCaptura): void {
+export function registrarIpcCaptura(
+  ipc: IpcCapturaLike,
+  servicio: ServicioCaptura,
+  /** ¿La dirección del marco es una página de la app? (La misma regla que la ventana principal.) */
+  urlPropia?: (url: unknown) => boolean,
+): void {
   const solo =
     <A extends unknown[], R>(fn: (...a: A) => R) =>
     (e: unknown, ...a: unknown[]): R => {
-      const ev = e as { sender?: { mainFrame?: unknown }; senderFrame?: unknown } | null;
+      const ev = e as {
+        sender?: { mainFrame?: unknown };
+        senderFrame?: { url?: unknown } | null;
+      } | null;
       const emisor = ev?.sender;
-      // Debe ser la página de la ventana de captura y su marco principal (no un iframe).
+      // Debe ser la página de la ventana de captura, su marco principal (no un iframe) y estar
+      // mostrando una página de la app.
       if (
         !servicio.esVentana(emisor) ||
         ev?.senderFrame === undefined ||
-        ev.senderFrame !== emisor?.mainFrame
+        ev.senderFrame !== emisor?.mainFrame ||
+        (urlPropia !== undefined && !urlPropia(ev.senderFrame?.url))
       ) {
         throw new Error('Origen no permitido');
       }

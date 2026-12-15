@@ -1157,11 +1157,24 @@ export interface IpcGrabacionLike {
  * (indicador, ayudante de micrófonos o vista previa) y a su marco principal; la ventana principal
  * y cualquier otra página no pueden usarlos.
  */
-export function registrarIpcGrabadora(ipc: IpcGrabacionLike, servicio: ServicioGrabacion): void {
+export function registrarIpcGrabadora(
+  ipc: IpcGrabacionLike,
+  servicio: ServicioGrabacion,
+  /** ¿La dirección del marco es una página de la app? (La misma regla que la ventana principal.) */
+  urlPropia?: (url: unknown) => boolean,
+): void {
   const marcoPrincipal = (e: unknown): unknown => {
-    const ev = e as { sender?: { mainFrame?: unknown }; senderFrame?: unknown } | null;
+    const ev = e as {
+      sender?: { mainFrame?: unknown };
+      senderFrame?: { url?: unknown } | null;
+    } | null;
     const emisor = ev?.sender;
-    if (!emisor || ev?.senderFrame === undefined || ev.senderFrame !== emisor.mainFrame) {
+    if (
+      !emisor ||
+      ev?.senderFrame === undefined ||
+      ev.senderFrame !== emisor.mainFrame ||
+      (urlPropia !== undefined && !urlPropia(ev.senderFrame?.url))
+    ) {
       throw new Error('Origen no permitido');
     }
     return emisor;
