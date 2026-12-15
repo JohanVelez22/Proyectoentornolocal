@@ -1,11 +1,12 @@
 <script setup lang="ts">
-import { EllipsisHorizontal, Warning } from '@vicons/ionicons5';
+import { EllipsisHorizontal, InformationCircleOutline, Warning } from '@vicons/ionicons5';
 import { NButton, NIcon, useDialog } from 'naive-ui';
 import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { useFinalizarProceso } from '../composables/useFinalizarProceso';
 import { solicitudes } from '../composables/solicitudes';
 import { textos } from '../i18n';
+import { rellenar } from '../utilidades/equipo';
 import { useMetricas } from '../stores/metricas';
 import { useProblemas } from '../stores/problemas';
 import { agruparAvisos } from '../utilidades/avisosInicio';
@@ -31,7 +32,18 @@ function verPuertos(): void {
 }
 
 const desplegado = ref(false);
-const grupo = computed(() => agruparAvisos(problemas.lista, desplegado.value));
+/**
+ * Sin nada que impida trabajar es un aviso neutro y compacto (una fila y «Ver los N»); con un
+ * conflicto real conserva el rojo y las dos filas (segunda pasada del 15 dic).
+ */
+const grupo = computed(() =>
+  agruparAvisos(problemas.lista, desplegado.value, problemas.hayError ? undefined : 1),
+);
+const titulo = computed(() =>
+  problemas.hayError
+    ? t.alertas.grupo(grupo.value.total)
+    : rellenar(textos.p11e.inicio.avisos, { n: grupo.value.total }),
+);
 /** «Finalizar proceso» ya no es un botón rojo suelto: queda en un menú secundario. */
 const opcionesFila = [{ label: t.alertas.finalizar, key: 'finalizar' }];
 
@@ -59,11 +71,13 @@ function finalizar(a: AlertaPanel): void {
     v-if="problemas.total"
     class="problemas"
     :class="{ 'con-error': problemas.hayError }"
-    :aria-label="t.alertas.grupo(grupo.total)"
+    :aria-label="titulo"
   >
     <header class="problemas-cabeza">
-      <NIcon :size="18" aria-hidden="true"><Warning /></NIcon>
-      <h3>{{ t.alertas.grupo(grupo.total) }}</h3>
+      <NIcon :size="18" aria-hidden="true"
+        ><Warning v-if="problemas.hayError" /><InformationCircleOutline v-else
+      /></NIcon>
+      <h3>{{ titulo }}</h3>
       <NButton
         v-if="grupo.plegable"
         size="small"
@@ -107,13 +121,19 @@ function finalizar(a: AlertaPanel): void {
 .problemas {
   margin-bottom: var(--wc-esp-4);
   padding: var(--wc-esp-2) var(--wc-esp-4);
+  border: 1px solid var(--wc-borde-suave);
   border-radius: var(--wc-radio-md);
-  border-left: 3px solid var(--acento);
-  background: rgba(var(--acento-rgb), 0.08);
+  background: var(--wc-superficie-tarjeta);
+}
+.problemas-cabeza > .n-icon {
+  color: var(--wc-texto-secundario);
 }
 .problemas.con-error {
-  border-left-color: var(--texto-error);
-  background: rgba(220, 38, 38, 0.08);
+  border-color: color-mix(in srgb, var(--texto-error) 45%, transparent);
+  background: color-mix(in srgb, var(--texto-error) 7%, var(--wc-superficie-tarjeta));
+}
+.problemas.con-error .problemas-cabeza > .n-icon {
+  color: var(--texto-error);
 }
 .problemas-cabeza {
   display: flex;

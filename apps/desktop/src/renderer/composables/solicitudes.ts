@@ -48,6 +48,8 @@ export const solicitudes = reactive({
   primerosPasos: false,
   /** Mostrar «Preparar la IA local» (P6): sola en el primer arranque o desde IA › Local. */
   prepararIa: false,
+  /** Invitación discreta a la IA local en Inicio (en vez de abrir la guía sola tras los primeros pasos). */
+  ofertaIa: false,
   /** Abrir "Agregar proyecto" en Proyectos directamente en la pestaña de carpeta. */
   agregarCarpeta: false,
   /** Mostrar la paleta de comandos. */

@@ -4,6 +4,7 @@ import {
   CloudDone,
   CloudOffline,
   CloudUploadOutline,
+  Close,
   Copy,
   Globe,
   MailUnread,
@@ -17,6 +18,7 @@ import {
 import { NAlert, NButton, NCard, NIcon, NSpace, NTag } from 'naive-ui';
 import { computed, onBeforeUnmount, onMounted, ref, watch, type Component } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
+import GuiaEntorno from '../componentes/GuiaEntorno.vue';
 import InicioPaneles from '../componentes/InicioPaneles.vue';
 import { api } from '../api';
 import BloqueProblemas from '../componentes/BloqueProblemas.vue';
@@ -33,6 +35,7 @@ import { destinoIa } from '../rutas';
 import { destinoTunel } from '../utilidades/foco';
 import { useHosts } from '../stores/hosts';
 import { useIa } from '../stores/ia';
+import { usePreferencias } from '../stores/preferencias';
 import { useServicios } from '../stores/servicios';
 import { useSitios } from '../stores/sitios';
 import { useTuneles } from '../stores/tuneles';
@@ -56,6 +59,17 @@ const { ejecutar } = useAccion();
 const ia = useIa();
 const correo = useNoLeidos();
 const ti = textos.inicioExtra;
+
+/**
+ * IA local (segunda pasada del 15 dic): tras los primeros pasos ya no se abre sola otra guía
+ * encima; queda una invitación discreta aquí, que se puede seguir o descartar.
+ */
+const preferencias = usePreferencias();
+const invitaIa = computed(() => solicitudes.ofertaIa && !preferencias.asistenteIaVisto);
+function descartarIa(): void {
+  solicitudes.ofertaIa = false;
+  void preferencias.marcarAsistenteIaVisto().catch(() => undefined);
+}
 
 // Copias de seguridad (G3d): una línea con la última copia que abre su tarjeta en Ajustes.
 const copias = useCopias();
@@ -254,7 +268,14 @@ function abrir(url: string): void {
     <!-- Descripción a la izquierda y la acción principal a la derecha, como Proyectos y Doctor. -->
     <div class="wc-cabecera-vista">
       <p class="wc-descripcion-vista">{{ t.bienvenida }} <EnlaceManual /></p>
-      <NButton size="small" type="primary" class="nuevo-proyecto" @click="nuevoProyecto">
+      <!-- Con el equipo vacío el foco es la guía: aquí el botón pasa a contorno (un solo relleno). -->
+      <NButton
+        size="small"
+        type="primary"
+        :ghost="sitios.lista.length === 0"
+        class="nuevo-proyecto"
+        @click="nuevoProyecto"
+      >
         <template #icon
           ><NIcon><Add /></NIcon
         ></template>
@@ -263,12 +284,7 @@ function abrir(url: string): void {
     </div>
 
     <!-- Estado vacío: sin proyectos, el asistente de primeros pasos prepara el entorno. -->
-    <div v-if="sitios.lista.length === 0" class="primera-vez" data-primera-vez>
-      <span>{{ textos.primerosPasos.reabrir.vacio }}</span>
-      <NButton size="small" ghost @click="solicitudes.primerosPasos = true">
-        {{ textos.primerosPasos.reabrir.vacioBoton }}
-      </NButton>
-    </div>
+    <GuiaEntorno v-if="sitios.lista.length === 0" />
 
     <section class="tiles">
       <component
@@ -288,11 +304,15 @@ function abrir(url: string): void {
         <span class="tile-icono"
           ><NIcon :size="18"><component :is="tile.icono" /></NIcon
         ></span>
-        <span class="tile-valor">
-          {{ tile.valor }}
-          <small v-if="tile.detalle">{{ tile.detalle }}</small>
+        <span class="tile-cuerpo">
+          <span class="tile-etiqueta">{{ tile.etiqueta }}</span>
+          <span v-if="typeof tile.valor === 'number'" class="tile-valor">
+            {{ tile.valor }}
+            <small v-if="tile.detalle">{{ tile.detalle }}</small>
+          </span>
+          <!-- Sin dato no hay cifra que mostrar: se dice qué falta, sin la raya grande de antes. -->
+          <span v-else class="tile-falta">{{ tile.detalle || tile.valor }}</span>
         </span>
-        <span class="tile-etiqueta">{{ tile.etiqueta }}</span>
       </component>
     </section>
 
@@ -310,6 +330,26 @@ function abrir(url: string): void {
       /></NIcon>
       <span>{{ lineaCopias }}</span>
     </button>
+
+    <div v-if="invitaIa" class="invita-ia" data-testid="inicio-invita-ia">
+      <NIcon :size="16" aria-hidden="true"><Sparkles /></NIcon>
+      <span>{{ textos.p11e.inicio.iaInvitacion }}</span>
+      <NButton size="tiny" type="primary" ghost @click="solicitudes.prepararIa = true">
+        {{ textos.prepararIa.titulo }}
+      </NButton>
+      <NButton
+        size="tiny"
+        quaternary
+        circle
+        :aria-label="textos.prepararIa.ahoraNo"
+        :title="textos.prepararIa.ahoraNo"
+        @click="descartarIa"
+      >
+        <template #icon
+          ><NIcon><Close /></NIcon
+        ></template>
+      </NButton>
+    </div>
 
     <NAlert v-if="hosts.duplicadosFuera.length" type="info" class="aviso-hosts" :show-icon="true">
       {{ t.hosts.duplicados }}
@@ -388,17 +428,20 @@ function abrir(url: string): void {
   flex: none;
 }
 /* Línea de las copias de seguridad: discreta, bajo los mosaicos; abre su tarjeta de Ajustes. */
-.primera-vez {
+.invita-ia {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--wc-esp-3);
+  gap: var(--wc-esp-2);
   margin: 0 0 var(--wc-esp-4);
-  padding: var(--wc-esp-3) var(--wc-esp-4);
-  border: 1px solid var(--wc-borde);
-  border-radius: var(--wc-radio-md);
-  background: var(--wc-superficie-tarjeta);
-  font-size: var(--wc-texto-md);
+  font-size: var(--wc-texto-sm);
+  color: var(--wc-texto-secundario);
+}
+.invita-ia > .n-icon {
+  flex: none;
+  color: var(--acento);
+}
+.invita-ia > span {
+  min-width: 0;
 }
 .linea-copias {
   display: inline-flex;
@@ -438,11 +481,12 @@ function abrir(url: string): void {
   gap: var(--wc-esp-3);
   margin-bottom: var(--wc-esp-4);
 }
+/* Mosaicos compactos (segunda pasada del 15 dic): icono, etiqueta y cifra en una fila baja. */
 .tile {
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--wc-esp-2);
+  align-items: center;
+  gap: var(--wc-esp-3);
+  padding: var(--wc-esp-3) var(--wc-esp-4);
   color: inherit;
   font: inherit;
   text-align: left;
@@ -455,8 +499,20 @@ function abrir(url: string): void {
   outline-offset: 2px;
 }
 /* Todos los iconos con el tinte del acento (revisión de diseño): el verde y el ámbar son solo para un estado real. */
+.tile-cuerpo {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.tile-falta {
+  font-size: var(--wc-texto-sm);
+  font-weight: 500;
+  line-height: 1.35;
+}
 .tile-icono {
   display: grid;
+  flex: none;
   place-items: center;
   width: 32px;
   height: 32px;
@@ -476,9 +532,9 @@ function abrir(url: string): void {
   align-items: baseline;
   flex-wrap: wrap;
   column-gap: var(--wc-esp-1);
-  font-size: var(--wc-texto-2xl);
+  font-size: var(--wc-texto-xl);
   font-weight: 650;
-  line-height: 1.1;
+  line-height: 1.2;
   letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
 }
@@ -489,8 +545,8 @@ function abrir(url: string): void {
   letter-spacing: 0;
 }
 .tile-etiqueta {
-  font-size: var(--wc-texto-sm);
-  opacity: 0.76;
+  font-size: var(--wc-texto-xs);
+  color: var(--wc-texto-secundario);
 }
 .aviso-hosts {
   margin-bottom: var(--wc-esp-4);

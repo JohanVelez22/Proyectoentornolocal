@@ -1111,7 +1111,19 @@ const html = (s: string): string => renderizarRespuestaLobo(s);
  * ratón o enfocarlo recupera su color. Sin animación si se pide reducir el movimiento.
  */
 .lobo {
-  transition: opacity var(--transicion) ease;
+  transition:
+    opacity var(--transicion) ease,
+    transform 160ms ease;
+  transform-origin: bottom right;
+}
+/*
+ * Plegado (segunda pasada del 15 dic): sobre contenido, además de aclararse, se encoge hacia la
+ * esquina y deja libre casi todo lo que tapaba (el dato de «Disco» en Inicio). Al pasar el ratón,
+ * enfocarlo o abrir su panel vuelve a su tamaño.
+ */
+.lobo.apartado:not(:hover):not(:focus-within):not(:has(.panel)),
+.lobo.tapa {
+  transform: translate(14px, 14px) scale(0.6);
 }
 .lobo.apartado {
   opacity: 0.4;
@@ -1577,6 +1589,12 @@ const html = (s: string): string => renderizarRespuestaLobo(s);
   }
   .lobito.rebote {
     animation: none;
+  }
+}
+/* El plegado de Lobo sobre contenido, sin animación si se pide reducir el movimiento. */
+@media (prefers-reduced-motion: reduce) {
+  .lobo {
+    transition: none;
   }
 }
 </style>

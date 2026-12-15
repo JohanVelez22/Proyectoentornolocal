@@ -392,7 +392,11 @@ describe('Asistente de primeros pasos: fuente, textos y reaperturas', () => {
     expect(fuente('componentes', 'PaletaComandos.vue')).toContain(
       'solicitudes.primerosPasos = true',
     );
-    expect(fuente('vistas', 'Inicio.vue')).toContain('solicitudes.primerosPasos = true');
+    // El estado vacío de Inicio es ahora la guía «Prepare su entorno» (segunda pasada del 15 dic).
+    expect(fuente('vistas', 'Inicio.vue')).toContain(
+      '<GuiaEntorno v-if="sitios.lista.length === 0"',
+    );
+    expect(fuente('componentes', 'GuiaEntorno.vue')).toContain('solicitudes.primerosPasos = true');
     const marco = fuente('componentes', 'Marco.vue');
     expect(marco).toContain('<AsistentePrimerosPasos />');
     expect(marco).toContain('primerosPasos.enUso()');
