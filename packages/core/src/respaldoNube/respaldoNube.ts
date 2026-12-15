@@ -5,7 +5,11 @@ import { ErrorWolf } from '../errores';
 import { LlaveFrase, validarFrase } from '../perfiles/cifrado';
 import { sha256Archivo } from '../perfiles/exportar';
 import { EXTENSION_PERFIL } from '../perfiles/manifiesto';
-import type { OpcionesExportarPerfil, ResultadoExportarPerfil } from '../perfiles/tipos';
+import type {
+  AvisoPerfil,
+  OpcionesExportarPerfil,
+  ResultadoExportarPerfil,
+} from '../perfiles/tipos';
 import { resolverReal } from '../plataforma/rutaReal';
 
 /**
@@ -70,6 +74,11 @@ export interface ResultadoRespaldoNube {
   copias: number;
   /** Copias viejas que se borraron al rotar. */
   borradas: number;
+  /**
+   * Lo que se pidió y no se pudo incluir (una base que falló, la CA que no existe). Con avisos, la
+   * copia está incompleta y no se borra ninguna anterior.
+   */
+  avisos: AvisoPerfil[];
 }
 
 export type MotivoCarpetaNube =
@@ -204,7 +213,7 @@ export async function crearRespaldoNube(
   let parcial: string | null = null;
   try {
     // El perfil de dentro lleva su propia cifra para bases y CA, con la misma frase.
-    await d.exportar({
+    const { avisos } = await d.exportar({
       destino: perfil,
       bases: Boolean(o.bases),
       ca: Boolean(o.ca),
@@ -265,7 +274,10 @@ export async function crearRespaldoNube(
       )
       .sort(masNuevoPrimero);
     let borradas = 0;
-    for (const viejo of lista.slice(conservar)) {
+    // Una copia a la que le falta algo de lo pedido no desplaza a las anteriores, que pueden ser
+    // las únicas completas.
+    const completa = avisos.length === 0;
+    for (const viejo of completa ? lista.slice(conservar) : []) {
       if (viejo.nombre === nombre) continue;
       const ruta = path.join(carpeta, viejo.nombre);
       const info = await lstat(ruta).catch(() => null);
@@ -275,7 +287,13 @@ export async function crearRespaldoNube(
         () => undefined,
       );
     }
-    return { archivo: destino, bytes, copias: Math.min(lista.length, conservar), borradas };
+    return {
+      archivo: destino,
+      bytes,
+      copias: completa ? Math.min(lista.length, conservar) : lista.length,
+      borradas,
+      avisos,
+    };
   } finally {
     if (parcial) await quitar(parcial);
     await quitar(trabajo);
