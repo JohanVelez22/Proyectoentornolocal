@@ -727,6 +727,21 @@ describe('Git en un proyecto que no es de confianza', () => {
     `core.hooksPath=${devNull}`,
     '-c',
     'safe.bareRepository=explicit',
+    // Sin entrar en submódulos (su configuración no se revisa) ni mantenimiento automático.
+    '-c',
+    'submodule.recurse=false',
+    '-c',
+    'fetch.recurseSubmodules=false',
+    '-c',
+    'push.recurseSubmodules=no',
+    '-c',
+    'diff.ignoreSubmodules=all',
+    '-c',
+    'status.submoduleSummary=false',
+    '-c',
+    'gc.auto=0',
+    '-c',
+    'maintenance.auto=false',
   ];
   const config = (pares: Record<string, string>): string =>
     Object.entries(pares)
@@ -748,6 +763,13 @@ describe('Git en un proyecto que no es de confianza', () => {
     // husky: se admite porque sin confianza los hooks van siempre apagados.
     'core.hookspath': '.husky/_',
     'lfs.repositoryformatversion': '0',
+    'lfs.url': 'https://github.com/dueno/repo.git/info/lfs',
+    'lfs.https://github.com/dueno/repo.git/info/lfs.access': 'basic',
+    'remote.otro.url': 'git@github.com:dueno/repo.git',
+    'gc.auto': '0',
+    'pull.rebase': 'true',
+    'color.ui': 'auto',
+    'gui.wmstate': 'normal',
   };
 
   function armar(
@@ -823,6 +845,56 @@ describe('Git en un proyecto que no es de confianza', () => {
     ['otro árbol de trabajo', { 'core.worktree': 'C:/otro' }, 'core.worktree'],
     ['la firma de commits', { 'gpg.program': 'x.exe' }, 'gpg.program'],
     ['la actualización de un submódulo', { 'submodule.x.update': '!x.exe' }, 'submodule.x.update'],
+    // Claves exactas, no secciones enteras: lo que nombra un programa dentro de una sección
+    // conocida tampoco pasa.
+    ['una extensión de git-lfs', { 'lfs.extension.x.clean': 'x.exe' }, 'lfs.extension.x.clean'],
+    [
+      'un agente de transferencia de git-lfs',
+      { 'lfs.customtransfer.x.path': 'x.exe' },
+      'lfs.customtransfer.x.path',
+    ],
+    [
+      'el agente de transferencia elegido',
+      { 'lfs.standalonetransferagent': 'x' },
+      'lfs.standalonetransferagent',
+    ],
+    ['otro almacén de git-lfs', { 'lfs.storage': 'C:/otro' }, 'lfs.storage'],
+    ['un programa del mantenimiento', { 'gc.recentObjectsHook': 'x.exe' }, 'gc.recentObjectsHook'],
+    ['una estrategia de merge', { 'pull.twohead': 'x' }, 'pull.twohead'],
+    ['un controlador de merge por defecto', { 'merge.default': 'x' }, 'merge.default'],
+    ['una herramienta de merge', { 'merge.tool': 'x' }, 'merge.tool'],
+    ['un archivo de orden de diff', { 'diff.orderFile': 'C:/x' }, 'diff.orderFile'],
+    ['el navegador de la ayuda', { 'help.browser': 'x' }, 'help.browser'],
+    ['una plantilla de repositorio', { 'init.templateDir': 'C:/x' }, 'init.templateDir'],
+    [
+      'recorrer submódulos al traer',
+      { 'fetch.recurseSubmodules': 'true' },
+      'fetch.recurseSubmodules',
+    ],
+    ['recorrer submódulos', { 'submodule.recurse': 'true' }, 'submodule.recurse'],
+    ['un paquete de otro origen', { 'fetch.bundleURI': 'https://x.test/b' }, 'fetch.bundleURI'],
+    [
+      'un remoto en otro equipo de la red',
+      { 'remote.origin.url': '//equipo/r' },
+      'remote.origin.url',
+    ],
+    ['un remoto que es un archivo', { 'remote.origin.url': 'file:///C:/x' }, 'remote.origin.url'],
+    [
+      'un remoto que es una carpeta',
+      { 'remote.origin.url': 'C:\\otro\\repo' },
+      'remote.origin.url',
+    ],
+    ['git-lfs hacia un archivo', { 'lfs.url': 'file:///C:/x' }, 'lfs.url'],
+    [
+      'otro modo de identificarse ante git-lfs',
+      { 'lfs.https://x.test/r.git/info/lfs.access': 'negotiate' },
+      'lfs.https://x.test/r.git/info/lfs.access',
+    ],
+    [
+      'un submódulo en otro equipo de la red',
+      { 'submodule.x.url': '//equipo/r' },
+      'submodule.x.url',
+    ],
   ])('%s', async (_nombre, extra, clave) => {
     const { git, llamadas } = armar(false, { ...NORMAL, ...extra });
     if (clave === null) {
