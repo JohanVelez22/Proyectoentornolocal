@@ -1,5 +1,6 @@
 import { execFile, spawnSync } from 'node:child_process';
 import {
+  appendFileSync,
   existsSync,
   mkdirSync,
   mkdtempSync,
@@ -293,6 +294,79 @@ describe.skipIf(!hayGit)('git real en un proyecto que no es de confianza', () =>
       await expect(sinConfianza().commitPreparado(web, 'x')).rejects.toMatchObject({
         codigo: 'git.config_no_confiable',
         datos: { clave: 'submodule' },
+      });
+    },
+    PLAZO,
+  );
+
+  it(
+    'una configuración enorme, que no se puede leer entera: git no se ejecuta',
+    async () => {
+      await nuevaBase();
+      const raiz = await repo('raiz');
+      writeFileSync(path.join(raiz, 'r.txt'), 'uno\n');
+      await real(raiz, 'add', '.');
+      await real(raiz, 'commit', '-q', '-m', 'uno');
+      await real(raiz, 'config', 'filter.q.clean', dejaMarca());
+      mkdirSync(path.join(raiz, '.git', 'info'), { recursive: true });
+      writeFileSync(path.join(raiz, '.git', 'info', 'attributes'), 'r.txt filter=q\n');
+      appendFileSync(
+        path.join(raiz, '.git', 'config'),
+        '[branch "r"]\n' + `\tdescription = ${'x'.repeat(1000)}\n`.repeat(20_000),
+      );
+      tocar(path.join(raiz, 'r.txt'), 'dos\n');
+
+      const git = sinConfianza();
+      // Dos veces: un intento fallido no cuenta como revisado.
+      for (let i = 0; i < 2; i++) {
+        await expect(git.estado(raiz)).rejects.toMatchObject({
+          codigo: 'git.config_no_confiable',
+        });
+      }
+      expect(existsSync(marca), 'con la protección').toBe(false);
+
+      await real(raiz, 'status', '--porcelain');
+      expect(existsSync(marca), 'control').toBe(true);
+    },
+    PLAZO,
+  );
+
+  it.each(['remotes', 'branches'])(
+    'un remoto en el formato antiguo (%s), que no sale en la configuración: git no se ejecuta',
+    async (carpeta) => {
+      await nuevaBase();
+      const raiz = await repo('raiz');
+      const otro = await repo('otro');
+      writeFileSync(path.join(otro, 'o.txt'), 'otro\n');
+      await real(otro, 'add', '.');
+      await real(otro, 'commit', '-q', '-m', 'otro');
+      const dir = path.join(raiz, '.git', carpeta);
+      mkdirSync(dir, { recursive: true });
+      // La carpeta vacía la crean las versiones antiguas de git: no impide nada.
+      await expect(sinConfianza().estado(raiz)).resolves.toBeDefined();
+      writeFileSync(
+        path.join(dir, 'viejo'),
+        carpeta === 'remotes' ? `URL: ${posix(otro)}\n` : `${posix(otro)}#main\n`,
+      );
+      await expect(sinConfianza().previaTraer(raiz)).rejects.toMatchObject({
+        codigo: 'git.config_no_confiable',
+        datos: { clave: carpeta },
+      });
+      // Control: git a secas sí lo obedece.
+      await real(raiz, 'fetch', '-q', 'viejo');
+      expect(existsSync(path.join(raiz, '.git', 'FETCH_HEAD'))).toBe(true);
+    },
+    PLAZO,
+  );
+
+  it(
+    'una carpeta sin repositorio sigue diciendo lo suyo',
+    async () => {
+      await nuevaBase();
+      const suelta = path.join(base, 'suelta');
+      mkdirSync(suelta);
+      await expect(sinConfianza().estado(suelta)).rejects.not.toMatchObject({
+        codigo: 'git.config_no_confiable',
       });
     },
     PLAZO,

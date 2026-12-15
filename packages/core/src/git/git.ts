@@ -318,6 +318,14 @@ export function claveConfigNoConfiable(salida: string): string | null {
     ) {
       return clave;
     }
+    // El remoto de una rama es el nombre de uno de los de arriba (o «.»), o una dirección de red.
+    if (
+      /^branch\..+\.(?:remote|pushremote)$/.test(normal) &&
+      !/^(?:\.|[A-Za-z0-9_][\w.-]*)$/.test(valor) &&
+      (valor.includes('::') || !DIRECCION_REMOTA.test(valor))
+    ) {
+      return clave;
+    }
     // git-lfs solo con usuario y clave: ningún otro modo de identificarse ante ese servidor.
     if (/^lfs\..+\.access$/.test(normal) && !/^(?:basic|none)$/i.test(valor)) return clave;
   }
@@ -347,6 +355,15 @@ const ARGS_SIN_SUBMODULOS = [
   'maintenance.auto=false',
 ] as const;
 const VIDA_REVISION_MS = 3000;
+/** Código con el que git termina cuando se niega a trabajar (`fatal: …`), en cualquier idioma. */
+const GIT_SE_NIEGA = 128;
+
+const configNoConfiable = (clave: string): ErrorWolf =>
+  new ErrorWolf(
+    'git.config_no_confiable',
+    `El repositorio trae configuración propia (${clave}) que puede ejecutar programas en este equipo. Si confía en él, marque «Confío en este repositorio» en el proyecto.`,
+    { clave: clave.slice(0, 80) },
+  );
 
 /** Plazo por defecto de un clon. */
 export const PLAZO_CLON_MS = 30 * 60_000;
@@ -560,25 +577,49 @@ export class Git {
     const ahora = Date.now();
     const vista = this.revisadas.get(clave);
     if (vista !== undefined && ahora - vista < VIDA_REVISION_MS) return estrictos;
-    const r = await this.exec(
-      this.rutaGit(),
-      [...estrictos, 'config', '--local', '--no-includes', '--list', '-z'],
-      { cwd: carpeta, timeoutMs: 10_000, env: this.entornoGit() },
-    );
-    // Sin repositorio (o sin configuración que leer) no hay nada que revisar: git dirá lo suyo.
-    if (r.codigo === 0) {
-      const mala = claveConfigNoConfiable(r.stdout);
-      if (mala !== null) {
-        throw new ErrorWolf(
-          'git.config_no_confiable',
-          `El repositorio trae configuración propia (${mala}) que puede ejecutar programas en este equipo. Si confía en él, marque «Confío en este repositorio» en el proyecto.`,
-          { clave: mala.slice(0, 80) },
-        );
-      }
+    const leer = (args: string[]): Promise<{ codigo: number; stdout: string }> =>
+      this.exec(this.rutaGit(), [...estrictos, ...args], {
+        cwd: carpeta,
+        timeoutMs: 10_000,
+        env: this.entornoGit(),
+      });
+    const r = await leer(['config', '--local', '--no-includes', '--list', '-z']);
+    const mala = r.codigo === 0 ? claveConfigNoConfiable(r.stdout) : null;
+    if (mala !== null) throw configNoConfiable(mala);
+    const comun = await leer(['rev-parse', '--git-common-dir']);
+    if (r.codigo !== 0) {
+      // Solo hay una razón para seguir sin haber leído la configuración: que git se niegue a
+      // trabajar en la carpeta (128: no hay repositorio, no es de este usuario…), porque entonces
+      // se negará también a la orden y dirá lo suyo. Una salida demasiado grande, un plazo agotado
+      // o cualquier otro fallo es una revisión sin hacer: no se ejecuta nada ni se da por revisada.
+      if (r.codigo === GIT_SE_NIEGA && comun.codigo === GIT_SE_NIEGA) return estrictos;
+      throw configNoConfiable('config');
     }
+    const antiguo = await this.remotosAntiguos(carpeta, comun);
+    if (antiguo !== null) throw configNoConfiable(antiguo);
     this.revisadas.set(clave, ahora);
     if (this.revisadas.size > 200) this.revisadas.clear();
     return estrictos;
+  }
+
+  /**
+   * Carpeta del repositorio con remotos en el formato antiguo (`remotes/` o `branches/`), que git
+   * obedece y no salen en `git config`, o null. Ante la duda, la carpeta que no se pudo mirar.
+   */
+  private async remotosAntiguos(
+    carpeta: string,
+    comun: { codigo: number; stdout: string },
+  ): Promise<string | null> {
+    const dir = comun.stdout.replace(/\r?\n$/, '');
+    if (comun.codigo !== 0 || dir === '') return 'config';
+    for (const nombre of ['remotes', 'branches']) {
+      try {
+        if ((await readdir(path.resolve(carpeta, dir, nombre))).length > 0) return nombre;
+      } catch (e) {
+        if ((e as NodeJS.ErrnoException).code !== 'ENOENT') return nombre;
+      }
+    }
+    return null;
   }
 
   /** ¿La carpeta es de un proyecto en el que la persona confía? (Sin la dependencia, sí.) */

@@ -783,6 +783,7 @@ describe('Git en un proyecto que no es de confianza', () => {
       exec: ejecutorFalso(
         {
           'config --local': { stdout: config(local) },
+          'rev-parse --git-common-dir': { stdout: '.git\n' },
           'status --porcelain=v2': { stdout: statusV2({}) },
         },
         llamadas,
@@ -804,7 +805,12 @@ describe('Git en un proyecto que no es de confianza', () => {
       '-z',
     ]);
     for (const l of llamadas) expect(l.args.slice(0, ESTRICTOS.length)).toEqual(ESTRICTOS);
-    expect(llamadas.map((l) => subcomando(l.args))).toEqual(['config', 'status', 'remote']);
+    expect(llamadas.map((l) => subcomando(l.args))).toEqual([
+      'config',
+      'rev-parse',
+      'status',
+      'remote',
+    ]);
   });
 
   it.each([
@@ -891,6 +897,16 @@ describe('Git en un proyecto que no es de confianza', () => {
       'lfs.https://x.test/r.git/info/lfs.access',
     ],
     [
+      'una rama que sigue a otro equipo de la red',
+      { 'branch.main.remote': '//equipo/r' },
+      'branch.main.remote',
+    ],
+    [
+      'una rama que publica en una carpeta',
+      { 'branch.x.pushRemote': '../r' },
+      'branch.x.pushRemote',
+    ],
+    [
       'un submódulo en otro equipo de la red',
       { 'submodule.x.url': '//equipo/r' },
       'submodule.x.url',
@@ -926,6 +942,37 @@ describe('Git en un proyecto que no es de confianza', () => {
         ),
       }).versionado('C:\\p'),
     ).toBeNull();
+  });
+
+  it.each([
+    ['la revisión se corta (plazo o salida demasiado grande)', 1, 0],
+    ['la revisión se corta y la comprobación también', 1, 1],
+    ['git se niega a leerla pero sí trabaja en la carpeta', 128, 0],
+    ['git se niega a leerla y la comprobación se corta', 128, 1],
+  ])('%s: no se ejecuta nada ni se da por revisado', async (_n, deConfig, deCarpeta) => {
+    const llamadas: Llamada[] = [];
+    const git = new Git({
+      ...sinRutas,
+      confianza: () => false,
+      exec: ejecutorFalso(
+        {
+          'config --local': { codigo: deConfig },
+          'rev-parse --git-common-dir': { codigo: deCarpeta, stdout: '.git\n' },
+        },
+        llamadas,
+      ),
+    });
+    for (let i = 0; i < 2; i++) {
+      await expect(git.estado('C:\\p')).rejects.toMatchObject({
+        codigo: 'git.config_no_confiable',
+      });
+    }
+    expect(llamadas.map((l) => subcomando(l.args))).toEqual([
+      'config',
+      'rev-parse',
+      'config',
+      'rev-parse',
+    ]);
   });
 
   it('en un proyecto de confianza git obedece su configuración: ni se lee ni se apagan los hooks', async () => {
