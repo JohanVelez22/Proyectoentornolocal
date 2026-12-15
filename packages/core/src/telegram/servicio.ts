@@ -303,6 +303,12 @@ export interface DepsServicioTelegram {
 
 /** Avisos por hora y espera entre dos del mismo tipo y origen. */
 export const MAX_AVISOS_HORA = 20;
+/**
+ * De los avisos de una hora, los que como mucho pueden venir de fuera (la actividad de GitHub, que
+ * depende de terceros): el resto del cupo queda para las alarmas y los avisos del propio equipo.
+ */
+export const MAX_AVISOS_HORA_AJENOS = 12;
+const TIPOS_AJENOS: ReadonlySet<string> = new Set(['github']);
 export const ESPERA_AVISO_MISMO_MS = 60_000;
 const MAX_CLAVES_AVISO = 200;
 export const MAX_PENDIENTES = 5;
@@ -487,6 +493,8 @@ export class ServicioTelegram {
   private preguntaEnCurso: AbortController | null = null;
   private readonly ultimoAviso = new Map<string, number>();
   private enviadosHora: number[] = [];
+  /** De `enviadosHora`, los de actividad ajena (GitHub). */
+  private ajenosHora: number[] = [];
   private acuses: number[] = [];
   private avisosOmitidos = 0;
   protected readonly tareas = new Set<Promise<unknown>>();
@@ -1760,7 +1768,8 @@ export class ServicioTelegram {
 
   /**
    * Reenvía un aviso de la app al chat aprobado si su tipo está marcado. Con límite de frecuencia:
-   * uno por minuto del mismo tipo y origen y 20 por hora; lo que sobra se cuenta y se resume.
+   * uno por minuto del mismo tipo y origen y 20 por hora (de ellos, 12 como mucho de actividad
+   * ajena); lo que sobra se cuenta y se resume.
    * El texto es el mismo (ya saneado) de la campana, además pasado por el filtro de secretos.
    */
   async avisar(a: Aviso): Promise<boolean> {
@@ -1772,7 +1781,13 @@ export class ServicioTelegram {
     const previo = this.ultimoAviso.get(clave);
     if (previo !== undefined && ahora - previo < ESPERA_AVISO_MISMO_MS) return false;
     this.enviadosHora = this.enviadosHora.filter((x) => ahora - x < 3_600_000);
-    if (this.enviadosHora.length >= MAX_AVISOS_HORA) {
+    this.ajenosHora = this.ajenosHora.filter((x) => ahora - x < 3_600_000);
+    const ajeno = TIPOS_AJENOS.has(a.tipo);
+    // Lo que viene de fuera tiene su propio tope: no deja sin cupo a los avisos del equipo.
+    if (
+      this.enviadosHora.length >= MAX_AVISOS_HORA ||
+      (ajeno && this.ajenosHora.length >= MAX_AVISOS_HORA_AJENOS)
+    ) {
       this.avisosOmitidos += 1;
       return false;
     }
@@ -1783,6 +1798,7 @@ export class ServicioTelegram {
       if (primera !== undefined) this.ultimoAviso.delete(primera);
     }
     this.enviadosHora.push(ahora);
+    if (ajeno) this.ajenosHora.push(ahora);
     const tx = this.d.textoAviso(a);
     const resumen =
       this.avisosOmitidos > 0
