@@ -59,10 +59,19 @@ jobs:
         if: runner.os == 'Windows'
         run: npm run humo -w @pel/desktop -- --out
       - name: Empaquetar (sin instalador)
+        if: runner.os != 'Windows'
         run: npm run dist:dir -w @pel/desktop
+      - name: Empaquetar con instalador (solo Windows)
+        if: runner.os == 'Windows'
+        run: npm run dist:win -w @pel/desktop
       - name: Comprobar el empaquetado de koffi (solo Windows)
         if: runner.os == 'Windows'
         run: node apps/desktop/scripts/comprobar-koffi.mjs
       - name: Prueba de humo del empaquetado (solo Windows)
         if: runner.os == 'Windows'
         run: npm run humo -w @pel/desktop
+      # El ejecutor es un Windows recién creado: instalar, abrir, desinstalar y actualizar desde la
+      # última versión pública.
+      - name: Prueba del instalador (solo Windows)
+        if: runner.os == 'Windows'
+        run: node apps/desktop/scripts/probar-instalador.mjs

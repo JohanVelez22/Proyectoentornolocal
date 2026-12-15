@@ -157,7 +157,8 @@ try {
     exe = (await import('electron')).default;
     argsApp = [...comunes, `--remote-debugging-port=${puerto}`, '--wolfcore-humo', '.'];
   } else {
-    exe = buscarEjecutable();
+    // `--exe <ruta>`: la app ya instalada (ver probar-instalador.mjs).
+    exe = opcion('--exe') ?? buscarEjecutable();
     registro(`Arrancando ${exe} (datos aislados en ${datos})`);
     argsApp = [...comunes, `--remote-debugging-port=${puerto}`, '--wolfcore-humo'];
     cwd = path.dirname(exe);
