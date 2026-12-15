@@ -22,6 +22,7 @@ import { p3Id } from '../p3/id';
 import { p6Id } from '../p6/id';
 import { p7Id } from '../p7/id';
 import { p11bId } from '../p11b/id';
+import { p11eId } from '../p11e/id';
 import { q5bId } from '../q5b/id';
 import { telegramPantallaId } from '../telegramPantalla/id';
 
@@ -104,8 +105,6 @@ export const idExtra: TextosParciales = {
       'herramientas.juego_ocupado': 'Sudah ada cuplikan yang berjalan.',
       'herramientas.juego_no_lanza':
         'Interpreter tidak dapat dimulai. Periksa apakah versinya masih terpasang.',
-      'herramientas.juego_archivo':
-        'Berkas itu tidak dapat dibuka atau disimpan di sini (harus berkas teks .php, .js, atau .py maksimal 256 KiB).',
       'herramientas.voz_ruta_voz':
         'Folder tempat suara terpasang memiliki karakter yang tidak didukung program suara (misalnya huruf dari alfabet lain). Pindahkan folder data aplikasi ke lokasi tanpa karakter tersebut.',
       'herramientas.transcripcion_ruta_modelo':
@@ -209,6 +208,7 @@ export const idExtra: TextosParciales = {
       'herramientas.descomprimir_destino': 'Folder tujuan tidak valid (itu sebuah file).',
       'herramientas.descomprimir_ocupado': 'Sudah ada ekstraksi yang berjalan.',
       ...p11aId.errores,
+      ...p11eId.errores,
       'chat.argumento_invalido': 'Argumen tidak valid: {campo}.',
       'chat.no_existe': 'Percakapan itu sudah tidak ada.',
       'chat.no_guardado':
@@ -2902,8 +2902,7 @@ export const idExtra: TextosParciales = {
       },
       areaJuego: {
         nombre: 'Area latihan kode',
-        descripcion:
-          'Berlatih dan coba PHP, JavaScript, atau Python dengan versi yang terpasang di komputer ini.',
+        descripcion: p11eId.juego.descripcion,
       },
       vozATexto: {
         nombre: 'Suara ke teks',
@@ -6936,6 +6935,7 @@ export const idExtra: TextosParciales = {
   prepararIa: p6Id,
   p7: p7Id.ui,
   p11b: p11bId,
+  p11e: p11eId,
   telegramPantalla: telegramPantallaId,
   github: githubId.ui,
   primerosPasos: {

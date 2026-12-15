@@ -22,6 +22,7 @@ import { p3Ru } from '../p3/ru';
 import { p6Ru } from '../p6/ru';
 import { p7Ru } from '../p7/ru';
 import { p11bRu } from '../p11b/ru';
+import { p11eRu } from '../p11e/ru';
 import { q5bRu } from '../q5b/ru';
 import { telegramPantallaRu } from '../telegramPantalla/ru';
 
@@ -112,8 +113,6 @@ export const ruExtra: TextosParciales = {
       'herramientas.juego_ocupado': 'Фрагмент уже выполняется.',
       'herramientas.juego_no_lanza':
         'Не удалось запустить интерпретатор. Проверьте, что версия по-прежнему установлена.',
-      'herramientas.juego_archivo':
-        'Этот файл нельзя открыть или сохранить здесь (нужен текстовый файл .php, .js или .py размером до 256 КиБ).',
       'herramientas.voz_ruta_voz':
         'В пути к папке с голосом есть символы, которые программа озвучивания не поддерживает (например, буквы другого алфавита). Перенесите папку данных приложения в путь без таких символов.',
       'herramientas.transcripcion_ruta_modelo':
@@ -212,6 +211,7 @@ export const ruExtra: TextosParciales = {
       'herramientas.descomprimir_destino': 'Папка назначения недопустима (это файл).',
       'herramientas.descomprimir_ocupado': 'Распаковка уже выполняется.',
       ...p11aRu.errores,
+      ...p11eRu.errores,
       'chat.argumento_invalido': 'Недопустимый аргумент: {campo}.',
       'chat.no_existe': 'Этого разговора больше нет.',
       'chat.no_guardado':
@@ -2928,8 +2928,7 @@ export const ruExtra: TextosParciales = {
       },
       areaJuego: {
         nombre: 'Песочница для кода',
-        descripcion:
-          'Тренируйтесь и пробуйте PHP, JavaScript или Python на версиях, установленных на этом компьютере.',
+        descripcion: p11eRu.juego.descripcion,
       },
       vozATexto: {
         nombre: 'Речь в текст',
@@ -7007,6 +7006,7 @@ export const ruExtra: TextosParciales = {
   prepararIa: p6Ru,
   p7: p7Ru.ui,
   p11b: p11bRu,
+  p11e: p11eRu,
   telegramPantalla: telegramPantallaRu,
   github: githubRu.ui,
   primerosPasos: {

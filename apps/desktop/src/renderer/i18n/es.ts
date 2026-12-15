@@ -20,6 +20,7 @@ import { p3Es } from './p3/es';
 import { p6Es } from './p6/es';
 import { p7Es } from './p7/es';
 import { p11bEs } from './p11b/es';
+import { p11eEs } from './p11e/es';
 import { q5bEs } from './q5b/es';
 import { telegramPantallaEs } from './telegramPantalla/es';
 import { githubEs } from './github/es';
@@ -169,8 +170,6 @@ export const es = {
       'herramientas.juego_ocupado': 'Ya hay un fragmento en ejecución.',
       'herramientas.juego_no_lanza':
         'No se pudo iniciar el intérprete. Revise que la versión siga instalada.',
-      'herramientas.juego_archivo':
-        'Ese archivo no se puede abrir ni guardar aquí (debe ser texto .php, .js o .py de hasta 256 KiB).',
       'herramientas.voz_ruta_voz':
         'La carpeta donde está instalada la voz tiene caracteres que el programa de voz no admite (por ejemplo, letras de otro alfabeto). Cambie la carpeta de datos de la aplicación a una ruta sin esos caracteres.',
       'herramientas.transcripcion_ruta_modelo':
@@ -274,6 +273,7 @@ export const es = {
       'herramientas.descomprimir_destino': 'La carpeta de destino no es válida (es un archivo).',
       'herramientas.descomprimir_ocupado': 'Ya hay una extracción en curso.',
       ...p11aEs.errores,
+      ...p11eEs.errores,
       'chat.argumento_invalido': 'Argumento no válido: {campo}.',
       'chat.no_existe': 'Esa conversación ya no existe.',
       'chat.no_guardado':
@@ -6007,8 +6007,7 @@ export const es = {
       },
       areaJuego: {
         nombre: 'Área de juego de código',
-        descripcion:
-          'Practique y pruebe PHP, JavaScript o Python con las versiones instaladas en este equipo.',
+        descripcion: p11eEs.juego.descripcion,
       },
       vozATexto: {
         nombre: 'Voz a texto',
@@ -12530,6 +12529,7 @@ export const es = {
   prepararIa: p6Es,
   p7: p7Es.ui,
   p11b: p11bEs,
+  p11e: p11eEs,
   telegramPantalla: telegramPantallaEs,
   github: githubEs.ui,
 };

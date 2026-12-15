@@ -27,6 +27,7 @@ import { p3Fr } from './p3/fr';
 import { p6Fr } from './p6/fr';
 import { p7Fr } from './p7/fr';
 import { p11bFr } from './p11b/fr';
+import { p11eFr } from './p11e/fr';
 import { q5bFr } from './q5b/fr';
 import { telegramPantallaFr } from './telegramPantalla/fr';
 
@@ -179,8 +180,6 @@ export const fr: Textos = {
       'herramientas.juego_ocupado': 'Un extrait est déjà en cours d’exécution.',
       'herramientas.juego_no_lanza':
         'Impossible de démarrer l’interpréteur. Vérifiez que la version est toujours installée.',
-      'herramientas.juego_archivo':
-        'Ce fichier ne peut pas être ouvert ni enregistré ici (il doit être un fichier texte .php, .js ou .py d’au plus 256 Kio).',
       'herramientas.voz_ruta_voz':
         "Le dossier où la voix est installée contient des caractères que le programme de voix ne gère pas (par exemple, des lettres d'un autre alphabet). Déplacez le dossier de données de l'application vers un chemin sans ces caractères.",
       'herramientas.transcripcion_ruta_modelo':
@@ -288,6 +287,7 @@ export const fr: Textos = {
         'Le dossier de destination n’est pas valide (c’est un fichier).',
       'herramientas.descomprimir_ocupado': 'Une extraction est déjà en cours.',
       ...p11aFr.errores,
+      ...p11eFr.errores,
       'chat.argumento_invalido': 'Argument non valide : {campo}.',
       'chat.no_existe': 'Cette conversation n’existe plus.',
       'chat.no_guardado':
@@ -6162,8 +6162,7 @@ export const fr: Textos = {
       },
       areaJuego: {
         nombre: 'Bac à sable de code',
-        descripcion:
-          'Exercez-vous et testez PHP, JavaScript ou Python avec les versions installées sur cet ordinateur.',
+        descripcion: p11eFr.juego.descripcion,
       },
       vozATexto: {
         nombre: 'Voix en texte',
@@ -12832,6 +12831,7 @@ export const fr: Textos = {
   prepararIa: p6Fr,
   p7: p7Fr.ui,
   p11b: p11bFr,
+  p11e: p11eFr,
   telegramPantalla: telegramPantallaFr,
   github: githubFr.ui,
 };

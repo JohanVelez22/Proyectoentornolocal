@@ -22,6 +22,7 @@ import { p3Hi } from '../p3/hi';
 import { p6Hi } from '../p6/hi';
 import { p7Hi } from '../p7/hi';
 import { p11bHi } from '../p11b/hi';
+import { p11eHi } from '../p11e/hi';
 import { q5bHi } from '../q5b/hi';
 import { telegramPantallaHi } from '../telegramPantalla/hi';
 
@@ -100,8 +101,6 @@ export const hiExtra: TextosParciales = {
       'herramientas.juego_sin_runtime': '{lenguaje} इंस्टॉल नहीं है। इसे संस्करण (Versions) से इंस्टॉल करें।',
       'herramientas.juego_ocupado': 'एक स्निपेट पहले से चल रहा है।',
       'herramientas.juego_no_lanza': 'इंटरप्रेटर शुरू नहीं हो सका। जाँचें कि यह संस्करण अभी भी इंस्टॉल है।',
-      'herramientas.juego_archivo':
-        'यह फ़ाइल यहाँ खोली या सहेजी नहीं जा सकती (यह 256 KiB तक की .php, .js या .py टेक्स्ट फ़ाइल होनी चाहिए)।',
       'herramientas.voz_ruta_voz':
         'जिस फ़ोल्डर में आवाज़ इंस्टॉल है, उसके पथ में ऐसे अक्षर हैं जिन्हें आवाज़ वाला प्रोग्राम नहीं समझता (जैसे किसी दूसरी लिपि के अक्षर)। ऐप के डेटा फ़ोल्डर को ऐसे अक्षरों के बिना किसी पथ पर ले जाएँ।',
       'herramientas.transcripcion_ruta_modelo':
@@ -194,6 +193,7 @@ export const hiExtra: TextosParciales = {
       'herramientas.descomprimir_destino': 'गंतव्य फ़ोल्डर मान्य नहीं है (यह एक फ़ाइल है)।',
       'herramientas.descomprimir_ocupado': 'एक निकासी पहले से चल रही है।',
       ...p11aHi.errores,
+      ...p11eHi.errores,
       'chat.argumento_invalido': 'अमान्य तर्क: {campo}।',
       'chat.no_existe': 'वह बातचीत अब मौजूद नहीं है।',
       'chat.no_guardado': 'चैट का इतिहास सहेजा नहीं जा सका। डिस्क की जगह और डेटा फ़ोल्डर की अनुमतियाँ जाँचें।',
@@ -2778,7 +2778,7 @@ export const hiExtra: TextosParciales = {
       },
       areaJuego: {
         nombre: 'कोड प्लेग्राउंड',
-        descripcion: 'इस कंप्यूटर पर इंस्टॉल संस्करणों से PHP, JavaScript या Python का अभ्यास और परीक्षण करें।',
+        descripcion: p11eHi.juego.descripcion,
       },
       vozATexto: {
         nombre: 'आवाज़ से पाठ',
@@ -6660,6 +6660,7 @@ export const hiExtra: TextosParciales = {
   prepararIa: p6Hi,
   p7: p7Hi.ui,
   p11b: p11bHi,
+  p11e: p11eHi,
   telegramPantalla: telegramPantallaHi,
   github: githubHi.ui,
   primerosPasos: {

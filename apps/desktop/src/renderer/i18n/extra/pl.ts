@@ -22,6 +22,7 @@ import { p3Pl } from '../p3/pl';
 import { p6Pl } from '../p6/pl';
 import { p7Pl } from '../p7/pl';
 import { p11bPl } from '../p11b/pl';
+import { p11ePl } from '../p11e/pl';
 import { q5bPl } from '../q5b/pl';
 import { telegramPantallaPl } from '../telegramPantalla/pl';
 
@@ -112,8 +113,6 @@ export const plExtra: TextosParciales = {
       'herramientas.juego_ocupado': 'Fragment jest już uruchomiony.',
       'herramientas.juego_no_lanza':
         'Nie udało się uruchomić interpretera. Sprawdź, czy wersja jest nadal zainstalowana.',
-      'herramientas.juego_archivo':
-        'Tego pliku nie można tu otworzyć ani zapisać (musi to być plik tekstowy .php, .js lub .py do 256 KiB).',
       'herramientas.voz_ruta_voz':
         'Ścieżka folderu, w którym zainstalowano głos, zawiera znaki nieobsługiwane przez program głosowy (na przykład litery innego alfabetu). Przenieś folder danych aplikacji do ścieżki bez takich znaków.',
       'herramientas.transcripcion_ruta_modelo':
@@ -216,6 +215,7 @@ export const plExtra: TextosParciales = {
       'herramientas.descomprimir_destino': 'Folder docelowy jest nieprawidłowy (to plik).',
       'herramientas.descomprimir_ocupado': 'Rozpakowywanie już trwa.',
       ...p11aPl.errores,
+      ...p11ePl.errores,
       'chat.argumento_invalido': 'Nieprawidłowy argument: {campo}.',
       'chat.no_existe': 'Ta rozmowa już nie istnieje.',
       'chat.no_guardado':
@@ -2961,8 +2961,7 @@ export const plExtra: TextosParciales = {
       },
       areaJuego: {
         nombre: 'Plac zabaw dla kodu',
-        descripcion:
-          'Ćwicz i testuj PHP, JavaScript lub Pythona na wersjach zainstalowanych na tym komputerze.',
+        descripcion: p11ePl.juego.descripcion,
       },
       vozATexto: {
         nombre: 'Mowa na tekst',
@@ -7051,6 +7050,7 @@ export const plExtra: TextosParciales = {
   prepararIa: p6Pl,
   p7: p7Pl.ui,
   p11b: p11bPl,
+  p11e: p11ePl,
   telegramPantalla: telegramPantallaPl,
   github: githubPl.ui,
   primerosPasos: {

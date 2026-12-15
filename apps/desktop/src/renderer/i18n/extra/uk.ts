@@ -22,6 +22,7 @@ import { p3Uk } from '../p3/uk';
 import { p6Uk } from '../p6/uk';
 import { p7Uk } from '../p7/uk';
 import { p11bUk } from '../p11b/uk';
+import { p11eUk } from '../p11e/uk';
 import { q5bUk } from '../q5b/uk';
 import { telegramPantallaUk } from '../telegramPantalla/uk';
 
@@ -112,8 +113,6 @@ export const ukExtra: TextosParciales = {
       'herramientas.juego_ocupado': 'Фрагмент уже виконується.',
       'herramientas.juego_no_lanza':
         'Не вдалося запустити інтерпретатор. Перевірте, чи версія все ще встановлена.',
-      'herramientas.juego_archivo':
-        'Цей файл не можна відкрити чи зберегти тут (потрібен текстовий файл .php, .js або .py розміром до 256 КіБ).',
       'herramientas.voz_ruta_voz':
         'У шляху до папки з голосом є символи, які програма озвучування не підтримує (наприклад, літери іншого алфавіту). Перенесіть папку даних застосунку в шлях без таких символів.',
       'herramientas.transcripcion_ruta_modelo':
@@ -211,6 +210,7 @@ export const ukExtra: TextosParciales = {
       'herramientas.descomprimir_destino': 'Папка призначення недійсна (це файл).',
       'herramientas.descomprimir_ocupado': 'Розпакування вже виконується.',
       ...p11aUk.errores,
+      ...p11eUk.errores,
       'chat.argumento_invalido': 'Недійсний аргумент: {campo}.',
       'chat.no_existe': 'Цієї розмови більше не існує.',
       'chat.no_guardado':
@@ -2927,8 +2927,7 @@ export const ukExtra: TextosParciales = {
       },
       areaJuego: {
         nombre: 'Пісочниця для коду',
-        descripcion:
-          'Тренуйтеся та пробуйте PHP, JavaScript або Python на версіях, встановлених на цьому комп’ютері.',
+        descripcion: p11eUk.juego.descripcion,
       },
       vozATexto: {
         nombre: 'Мовлення в текст',
@@ -7010,6 +7009,7 @@ export const ukExtra: TextosParciales = {
   prepararIa: p6Uk,
   p7: p7Uk.ui,
   p11b: p11bUk,
+  p11e: p11eUk,
   telegramPantalla: telegramPantallaUk,
   github: githubUk.ui,
   primerosPasos: {

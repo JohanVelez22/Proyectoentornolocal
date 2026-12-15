@@ -22,6 +22,7 @@ import { p3Zh } from '../p3/zh';
 import { p6Zh } from '../p6/zh';
 import { p7Zh } from '../p7/zh';
 import { p11bZh } from '../p11b/zh';
+import { p11eZh } from '../p11e/zh';
 import { q5bZh } from '../q5b/zh';
 import { telegramPantallaZh } from '../telegramPantalla/zh';
 
@@ -96,8 +97,6 @@ export const zhExtra: TextosParciales = {
       'herramientas.juego_sin_runtime': '未安装 {lenguaje}。请在“版本”中安装。',
       'herramientas.juego_ocupado': '已有一个代码片段正在运行。',
       'herramientas.juego_no_lanza': '无法启动解释器。请检查该版本是否仍已安装。',
-      'herramientas.juego_archivo':
-        '此处无法打开或保存该文件（必须是不超过 256 KiB 的 .php、.js 或 .py 文本文件）。',
       'herramientas.voz_ruta_voz':
         '语音所在文件夹的路径包含语音程序不支持的字符（例如其他文字的字母）。请把应用数据文件夹移到不含这些字符的路径。',
       'herramientas.transcripcion_ruta_modelo':
@@ -183,6 +182,7 @@ export const zhExtra: TextosParciales = {
       'herramientas.descomprimir_destino': '目标文件夹无效（它是一个文件）。',
       'herramientas.descomprimir_ocupado': '已有一个解压正在进行。',
       ...p11aZh.errores,
+      ...p11eZh.errores,
       'chat.argumento_invalido': '参数无效：{campo}。',
       'chat.no_existe': '该对话已不存在。',
       'chat.no_guardado': '无法保存聊天记录。请检查磁盘空间和数据文件夹的权限。',
@@ -2637,7 +2637,7 @@ export const zhExtra: TextosParciales = {
       },
       areaJuego: {
         nombre: '代码练习区',
-        descripcion: '用这台电脑上已安装的版本练习和试验 PHP、JavaScript 或 Python。',
+        descripcion: p11eZh.juego.descripcion,
       },
       vozATexto: {
         nombre: '语音转文字',
@@ -6381,6 +6381,7 @@ export const zhExtra: TextosParciales = {
   prepararIa: p6Zh,
   p7: p7Zh.ui,
   p11b: p11bZh,
+  p11e: p11eZh,
   telegramPantalla: telegramPantallaZh,
   github: githubZh.ui,
   primerosPasos: {

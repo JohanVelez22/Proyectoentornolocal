@@ -22,6 +22,7 @@ import { p3Nl } from '../p3/nl';
 import { p6Nl } from '../p6/nl';
 import { p7Nl } from '../p7/nl';
 import { p11bNl } from '../p11b/nl';
+import { p11eNl } from '../p11e/nl';
 import { q5bNl } from '../q5b/nl';
 import { telegramPantallaNl } from '../telegramPantalla/nl';
 
@@ -109,8 +110,6 @@ export const nlExtra: TextosParciales = {
       'herramientas.juego_ocupado': 'Er wordt al een fragment uitgevoerd.',
       'herramientas.juego_no_lanza':
         'De interpreter kon niet worden gestart. Controleer of de versie nog is geïnstalleerd.',
-      'herramientas.juego_archivo':
-        'Dit bestand kan hier niet worden geopend of opgeslagen (het moet een tekstbestand .php, .js of .py van maximaal 256 KiB zijn).',
       'herramientas.voz_ruta_voz':
         'De map waarin de stem is geïnstalleerd bevat tekens die het stemprogramma niet ondersteunt (bijvoorbeeld letters uit een ander alfabet). Verplaats de gegevensmap van de app naar een pad zonder die tekens.',
       'herramientas.transcripcion_ruta_modelo':
@@ -214,6 +213,7 @@ export const nlExtra: TextosParciales = {
       'herramientas.descomprimir_destino': 'De doelmap is ongeldig (het is een bestand).',
       'herramientas.descomprimir_ocupado': 'Er loopt al een uitpakbewerking.',
       ...p11aNl.errores,
+      ...p11eNl.errores,
       'chat.argumento_invalido': 'Ongeldig argument: {campo}.',
       'chat.no_existe': 'Dat gesprek bestaat niet meer.',
       'chat.no_guardado':
@@ -2998,8 +2998,7 @@ export const nlExtra: TextosParciales = {
       },
       areaJuego: {
         nombre: 'Code-speeltuin',
-        descripcion:
-          'Oefen en probeer PHP, JavaScript of Python uit met de versies die op deze computer staan.',
+        descripcion: p11eNl.juego.descripcion,
       },
       vozATexto: {
         nombre: 'Spraak naar tekst',
@@ -7109,6 +7108,7 @@ export const nlExtra: TextosParciales = {
   prepararIa: p6Nl,
   p7: p7Nl.ui,
   p11b: p11bNl,
+  p11e: p11eNl,
   telegramPantalla: telegramPantallaNl,
   github: githubNl.ui,
   primerosPasos: {
