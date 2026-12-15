@@ -144,6 +144,7 @@ export interface DepsAgentes {
   nodePropio(): Promise<string | null>;
   /** Prefijo de `npm install -g` de WolfCore Dev (dentro de su carpeta de datos). */
   carpetaAgentes(): string;
+  /** `token()` devuelve '' cuando el servidor MCP está apagado: no se entrega ninguno. */
   mcp: { url(): Promise<string>; token(): Promise<string> };
   /** Carpeta del sitio (sale del id; `proyectos.no_existe` si no está). */
   sitio(id: string): Promise<{ carpeta: string }>;
@@ -531,7 +532,9 @@ export class Agentes {
     // Si lo corre Node (un script), ese Node debe cumplir lo que exige el agente.
     if (l.previos.length > 0) await this.exigirNode(def, l.cmd);
     // Solo a los agentes que lo leen por variable (la entrada registrada la nombra).
-    if (def.soportaMcp) env[VARIABLE_TOKEN_MCP] = await this.d.mcp.token();
+    // Con el servidor MCP apagado no hay token que entregar.
+    const tokenMcp = def.soportaMcp ? await this.d.mcp.token() : '';
+    if (tokenMcp) env[VARIABLE_TOKEN_MCP] = tokenMcp;
     await this.d.plataforma.abrirTerminal(carpeta, { env, comando: [l.cmd, ...l.previos] });
   }
 

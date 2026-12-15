@@ -1,5 +1,6 @@
 import type { Aviso, IdiomaUi } from '@pel/core';
 import { AVISOS_POR_TIPO_NUEVOS } from './textosAvisosNuevos';
+import { AVISOS_P11C } from './textosAvisosP11c';
 
 /**
  * Textos de los avisos (centro de avisos y notificación nativa). Se arman solo con el código del
@@ -4099,6 +4100,11 @@ export function textoAviso(
   a: Pick<Aviso, 'tipo' | 'codigo' | 'datos'>,
 ): TextoAviso {
   const dic: Diccionario = DICCIONARIOS[idioma ?? 'es'];
+  // Avisos de los refuerzos de seguridad: tabla propia en los 16 idiomas (en inglés en los demás).
+  const propio = (AVISOS_P11C[idioma ?? 'es'] ?? AVISOS_P11C['en'])?.[a.codigo];
+  if (propio) {
+    return { ...propio, cuerpo: propio.cuerpo.replace('{n}', limpio(a.datos['n'], '?')) };
+  }
   // Un aviso sin texto en ese idioma sale en inglés (los idiomas que no son es, en, pt ni fr pueden ir incompletos).
   const plantilla = dic.porCodigo[a.codigo] ?? EN.porCodigo[a.codigo];
   if (plantilla) return plantilla(a.datos);

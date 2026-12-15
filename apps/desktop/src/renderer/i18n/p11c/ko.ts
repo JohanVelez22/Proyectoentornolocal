@@ -8,5 +8,14 @@ export const p11cKo: TextosP11c = {
     'git.config_no_confiable':
       '이 저장소에는 이 컴퓨터에서 프로그램을 실행할 수 있는 자체 설정({clave})이 들어 있습니다. 신뢰한다면 프로젝트에서 “이 저장소를 신뢰합니다”를 선택하십시오.',
   },
-  ui: {},
+  ui: {
+    mcp: {
+      copiarAyuda:
+        'Claude Code에 서버를 등록하는 명령을 복사합니다. 토큰은 들어 있지 않습니다. 에이전트는 WolfCore Dev에서 열 때 토큰을 받습니다.',
+      tokenCambia:
+        '토큰은 서버가 시작될 때마다 바뀝니다. 이전에 연 에이전트는 더 이상 연결되지 않습니다. WolfCore Dev에서 다시 열거나 다시 연결하십시오.',
+      reconectar: '어시스턴트 다시 연결',
+      regenerado: '토큰을 다시 생성했습니다. WolfCore Dev에서 에이전트를 다시 여십시오.',
+    },
+  },
 };

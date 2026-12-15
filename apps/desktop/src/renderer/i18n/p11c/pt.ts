@@ -8,5 +8,14 @@ export const p11cPt: TextosP11c = {
     'git.config_no_confiable':
       'O repositório traz configuração própria ({clave}) que pode executar programas neste computador. Se confiar nele, marque «Confio neste repositório» no projeto.',
   },
-  ui: {},
+  ui: {
+    mcp: {
+      copiarAyuda:
+        'Copia o comando para registrar o servidor no Claude Code. Não leva o token: o agente o recebe ao ser aberto pelo WolfCore Dev.',
+      tokenCambia:
+        'O token muda sempre que o servidor inicia. Um agente aberto antes deixa de conectar: abra-o de novo pelo WolfCore Dev ou reconecte-o.',
+      reconectar: 'Reconectar assistentes',
+      regenerado: 'Token regenerado. Abra seus agentes de novo pelo WolfCore Dev.',
+    },
+  },
 };

@@ -8,5 +8,14 @@ export const p11cZh: TextosP11c = {
     'git.config_no_confiable':
       '该仓库带有自己的配置（{clave}），它可以在此计算机上运行程序。如果您信任它，请在项目中勾选“我信任此仓库”。',
   },
-  ui: {},
+  ui: {
+    mcp: {
+      copiarAyuda:
+        '复制在 Claude Code 中注册服务器的命令。其中不含令牌：从 WolfCore Dev 打开智能体时，它会收到令牌。',
+      tokenCambia:
+        '每次服务器启动时令牌都会更换。之前打开的智能体将无法连接：请从 WolfCore Dev 重新打开或重新连接。',
+      reconectar: '重新连接助手',
+      regenerado: '令牌已重新生成。请从 WolfCore Dev 重新打开您的智能体。',
+    },
+  },
 };

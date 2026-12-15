@@ -10,7 +10,16 @@ export const p11cEs = {
     'git.config_no_confiable':
       'El repositorio trae configuración propia ({clave}) que puede ejecutar programas en este equipo. Si confía en él, marque «Confío en este repositorio» en el proyecto.',
   },
-  ui: {},
+  ui: {
+    mcp: {
+      copiarAyuda:
+        'Copia la orden para registrar el servidor en Claude Code. No lleva el token: el agente lo recibe al abrirlo desde WolfCore Dev.',
+      tokenCambia:
+        'El token cambia cada vez que el servidor arranca. Un agente abierto antes deja de conectar: vuelva a abrirlo desde WolfCore Dev o reconéctelo.',
+      reconectar: 'Reconectar asistentes',
+      regenerado: 'Token regenerado. Vuelva a abrir sus agentes desde WolfCore Dev.',
+    },
+  },
 };
 
 type Forma<T> = { [K in keyof T]: T[K] extends string ? string : Forma<T[K]> };

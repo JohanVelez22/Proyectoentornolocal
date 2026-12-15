@@ -8,5 +8,15 @@ export const p11cTr: TextosP11c = {
     'git.config_no_confiable':
       'Depo, bu bilgisayarda program çalıştırabilen kendi yapılandırmasını ({clave}) getiriyor. Ona güveniyorsanız projede “Bu depoya güveniyorum” seçeneğini işaretleyin.',
   },
-  ui: {},
+  ui: {
+    mcp: {
+      copiarAyuda:
+        'Sunucuyu Claude Code’a kaydeden komutu kopyalar. Belirteci içermez: aracı, WolfCore Dev üzerinden açtığınızda belirteci alır.',
+      tokenCambia:
+        'Belirteç, sunucu her başladığında değişir. Daha önce açılmış bir aracı bağlanamaz: onu WolfCore Dev üzerinden yeniden açın veya yeniden bağlayın.',
+      reconectar: 'Asistanları yeniden bağla',
+      regenerado:
+        'Belirteç yeniden oluşturuldu. Aracılarınızı WolfCore Dev üzerinden yeniden açın.',
+    },
+  },
 };

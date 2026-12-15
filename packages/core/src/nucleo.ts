@@ -1550,6 +1550,19 @@ export class Nucleo {
     this.mcp = new ServidorMcp({
       operaciones: this.operacionesMcp(),
       token: () => this.tokenMcp(),
+      renovarToken: async () => {
+        await this.guardarTokenMcpNuevo();
+        return this.tokenMcp();
+      },
+      // Un agente con el token de un arranque anterior: aviso visible con el camino para reconectar.
+      alRechazarToken: () =>
+        this.avisos.publicar({
+          nivel: 'aviso',
+          tipo: 'doctor',
+          codigo: 'avisos.mcp_token_anterior',
+          datos: { fuente: 'mcp' },
+          accion: { ruta: 'ajustes', foco: 'mcp' },
+        }),
       puerto: async () => (await this.config.leer()).mcp.puerto,
       emitirConfirmacion: (s) => this.eventos.emit('mcp:confirmar', s),
       emitirCierre: (c) => this.eventos.emit('mcp:confirmacion-cerrada', c),
@@ -2340,7 +2353,7 @@ export class Nucleo {
           return v ? runtimes.rutaBin('node', v) : null;
         },
         carpetaAgentes: () => rutas.herramientas('agentes'),
-        mcp: { url: () => nucleoRef.mcp.url(), token: () => nucleoRef.tokenMcp() },
+        mcp: { url: () => nucleoRef.mcp.url(), token: () => nucleoRef.tokenMcpParaAgente() },
         sitio: async (id) => {
           const s = (await sitios.listar()).find((x) => x.id === id);
           if (!s) throw new ErrorWolf('proyectos.no_existe', `No existe el proyecto ${id}`);
@@ -5933,11 +5946,23 @@ export class Nucleo {
    * instante. No se devuelve: la ventana lo copia con configuracionMcp.
    */
   async regenerarTokenMcp(): Promise<void> {
+    await this.guardarTokenMcpNuevo();
+    await this.mcp.recargarToken();
+  }
+
+  private async guardarTokenMcpNuevo(): Promise<void> {
     await this.almacenCredenciales.guardar('mcp', {
       usuario: 'mcp',
       clave: randomBytes(32).toString('base64url'),
     });
-    await this.mcp.recargarToken();
+  }
+
+  /**
+   * Token para el entorno de un agente que abre la persona. Con el servidor MCP apagado no se
+   * entrega ninguno: el puerto no es de WolfCore Dev y cualquier programa podría estar escuchando.
+   */
+  async tokenMcpParaAgente(): Promise<string> {
+    return this.mcp.estado().activo ? this.tokenMcp() : '';
   }
 
   /** Solo los ids de servicio conocidos (uno desconocido no debe llegar a PHP como versión). */

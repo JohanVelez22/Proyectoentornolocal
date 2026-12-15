@@ -65,6 +65,8 @@ async function montar(
       | Promise<{ codigo: number; stdout?: string; stderr?: string }>
       | { codigo: number; stdout?: string; stderr?: string };
     sinNode?: boolean;
+    /** El servidor MCP está apagado: no hay token que entregar. */
+    mcpApagado?: boolean;
   } = {},
 ): Promise<Montaje> {
   const inicio = await carpetaTemporal('pel-ag-inicio-');
@@ -92,7 +94,7 @@ async function montar(
     exec: exec as unknown as Ejecutor,
     nodePropio: async () => (o.sinNode ? null : dirNode),
     carpetaAgentes: () => prefijo,
-    mcp: { url: async () => URL_MCP, token: async () => TOKEN_MCP },
+    mcp: { url: async () => URL_MCP, token: async () => (o.mcpApagado ? '' : TOKEN_MCP) },
     sitio: async (id) => {
       if (id !== 'tienda') throw new Error('no existe');
       return { carpeta: proyecto };
@@ -358,6 +360,13 @@ describe('Agentes: abrir en un proyecto', () => {
     expect(readdirSync(m.inicio)).toEqual([]);
     expect(readdirSync(m.proyecto)).toEqual([]);
     expect(m.exec).not.toHaveBeenCalled();
+  });
+
+  it('con el servidor MCP apagado el agente se abre sin la variable del token', async () => {
+    const m = await montar({ mcpApagado: true });
+    m.plat.ejecutables.set('claude', '/bin/claude');
+    await m.agentes.abrir('claude-code', 'tienda');
+    expect(m.plat.terminales[0]!.env).toEqual({});
   });
 
   it('sin proveedor solo lleva el token; con uno que el agente no admite, falla', async () => {

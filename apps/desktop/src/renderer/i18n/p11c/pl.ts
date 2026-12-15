@@ -8,5 +8,14 @@ export const p11cPl: TextosP11c = {
     'git.config_no_confiable':
       'Repozytorium zawiera własną konfigurację ({clave}), która może uruchamiać programy na tym komputerze. Jeśli Pan/Pani mu ufa, proszę zaznaczyć w projekcie „Ufam temu repozytorium”.',
   },
-  ui: {},
+  ui: {
+    mcp: {
+      copiarAyuda:
+        'Kopiuje polecenie rejestrujące serwer w Claude Code. Nie zawiera tokenu: agent otrzymuje go po otwarciu z WolfCore Dev.',
+      tokenCambia:
+        'Token zmienia się przy każdym uruchomieniu serwera. Agent otwarty wcześniej przestaje się łączyć: proszę otworzyć go ponownie z WolfCore Dev lub połączyć na nowo.',
+      reconectar: 'Połącz asystentów ponownie',
+      regenerado: 'Token wygenerowany ponownie. Proszę ponownie otworzyć agentów z WolfCore Dev.',
+    },
+  },
 };

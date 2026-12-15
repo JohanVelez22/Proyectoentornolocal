@@ -8,5 +8,14 @@ export const p11cId: TextosP11c = {
     'git.config_no_confiable':
       'Repositori ini membawa konfigurasinya sendiri ({clave}) yang dapat menjalankan program di komputer ini. Jika Anda memercayainya, centang “Saya memercayai repositori ini” pada proyek.',
   },
-  ui: {},
+  ui: {
+    mcp: {
+      copiarAyuda:
+        'Menyalin perintah untuk mendaftarkan server di Claude Code. Perintah ini tidak memuat token: agen menerimanya saat Anda membukanya dari WolfCore Dev.',
+      tokenCambia:
+        'Token berubah setiap kali server dimulai. Agen yang dibuka sebelumnya tidak lagi terhubung: buka kembali dari WolfCore Dev atau hubungkan ulang.',
+      reconectar: 'Hubungkan ulang asisten',
+      regenerado: 'Token dibuat ulang. Buka kembali agen Anda dari WolfCore Dev.',
+    },
+  },
 };
