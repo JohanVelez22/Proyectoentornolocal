@@ -65,6 +65,7 @@ import {
   MAX_BYTES_PLANTILLAS,
   type ServicioTelegram,
   type LimitesDescomprimir,
+  FORMATOS_COMPRESION,
   LENGUAJES_JUEGO,
   LIMITES_JUEGO,
   type AmbitoPath,
@@ -822,6 +823,11 @@ export interface OpcionesIpc {
   exportarAyuda?: (p: PedidoExportarAyuda) => Promise<{ ruta: string } | null>;
   /** Exportar una guía de Herramientas a PDF o Word; sin él, la exportación no está disponible. */
   exportarGuia?: (p: PedidoExportarGuia) => Promise<{ ruta: string } | null>;
+  /**
+   * Muestra un archivo o una carpeta en el explorador del sistema, SELECCIONADO dentro de la carpeta
+   * que lo contiene (P11a). Solo lo llama este proceso, con una ruta que entregó el núcleo.
+   */
+  mostrarEnCarpeta?: (ruta: string) => void;
 }
 
 /** Lo que ve cada manejador además del núcleo: el sistema, las rutas elegidas y el emisor. */
@@ -852,6 +858,7 @@ type Contexto = ApiSistema & {
   arranqueSistema: ArranqueSistema;
   exportarAyuda: (p: PedidoExportarAyuda) => Promise<{ ruta: string } | null>;
   exportarGuia: (p: PedidoExportarGuia) => Promise<{ ruta: string } | null>;
+  mostrarEnCarpeta: (ruta: string) => void;
   alCambiarEditorSinGuardar: (sinGuardar: boolean) => void;
   /** Lobo (F10): asistente de solo lectura; se crea la primera vez que se usa. */
   lobo: () => AsistenteLobo;
@@ -975,6 +982,17 @@ async function opcionesBusqueda(
       : { incluirPesadas: booleano(o['incluirPesadas'], 'incluirPesadas') }),
   };
 }
+
+/** El resultado `idResultado` de la búsqueda `idBusqueda`, con los dos números ya validados. */
+const resultadoBusqueda = (
+  n: NucleoIpc,
+  idBusqueda: unknown,
+  idResultado: unknown,
+): Promise<{ ruta: string; esCarpeta: boolean }> =>
+  n.elementoDeResultadoBusqueda(
+    idCorto(idBusqueda, 'búsqueda', 64),
+    enteroPositivo(idResultado, 'resultado'),
+  );
 
 /** Ruta del .key junto al .crt elegido. */
 function rutaClave(destino: string): string {
@@ -3944,21 +3962,68 @@ const TABLA: Record<RutaIpc, Manejador> = {
   // acotan en el núcleo; escribir y pisar exigen un `true` exacto.
   'herramientas.descomprimirListar': (n, s, archivo, destino, limites) =>
     n.descomprimirListar(
-      s.elegidas.exigirAlguno(archivo, 'archivo', ['abrir', 'info']),
+      s.elegidas.exigirAlguno(archivo, 'archivo', ORIGEN_ARCHIVADOR),
       destino === null ? null : s.elegidas.exigir(destino, 'carpeta', 'abrir'),
       limitesDescomprimir(limites),
     ),
   'herramientas.descomprimirExtraer': (n, s, archivo, destino, opciones) => {
     const o = objetoPlano<Record<string, unknown>>(opciones, 'opciones');
     return n.descomprimirExtraer({
-      archivo: s.elegidas.exigirAlguno(archivo, 'archivo', ['abrir', 'info']),
+      archivo: s.elegidas.exigirAlguno(archivo, 'archivo', ORIGEN_ARCHIVADOR),
       destino: destino === null ? null : s.elegidas.exigir(destino, 'carpeta', 'abrir'),
       confirmado: confirmado(o['confirmado']),
       ...(o['sobrescribir'] === undefined ? {} : { sobrescribir: o['sobrescribir'] === true }),
+      ...(o['conflictos'] === undefined
+        ? {}
+        : { conflictos: unoDe(o['conflictos'], POLITICAS_CONFLICTO, 'conflictos') }),
+      ...contrasenaArchivador(o['contrasena']),
+      ...(o['seleccion'] === undefined
+        ? {}
+        : { seleccion: listaTextos(o['seleccion'], 5000, 1024, 'selección') }),
       ...(limitesDescomprimir(o['limites']) ? { limites: limitesDescomprimir(o['limites'])! } : {}),
     });
   },
   'herramientas.descomprimirCancelar': (n) => n.descomprimirCancelar(),
+  // Probar la integridad (P11a): solo lee; mismas reglas de origen que listar.
+  'herramientas.descomprimirProbar': (n, s, archivo, opciones) => {
+    const o =
+      opciones === undefined || opciones === null
+        ? {}
+        : objetoPlano<Record<string, unknown>>(opciones, 'opciones');
+    return n.descomprimirProbar({
+      archivo: s.elegidas.exigirAlguno(archivo, 'archivo', ORIGEN_ARCHIVADOR),
+      ...contrasenaArchivador(o['contrasena']),
+      ...(limitesDescomprimir(o['limites']) ? { limites: limitesDescomprimir(o['limites'])! } : {}),
+    });
+  },
+  // Comprimir (P11a): los orígenes salen de un diálogo, de soltarlos en la ventana o de un
+  // resultado de Buscar (solo se LEEN); el destino, siempre de «Guardar como». El formato es de una
+  // lista cerrada, el nivel y el tamaño de parte son enteros acotados y la contraseña es un texto
+  // acotado que solo se entrega al núcleo: aquí no se guarda ni se escribe en ningún registro.
+  'herramientas.comprimirFormatos': (n) => n.comprimirFormatos(),
+  'herramientas.comprimir': (n, s, origenes, destino, opciones) => {
+    const o = objetoPlano<Record<string, unknown>>(opciones, 'opciones');
+    return n.comprimir({
+      origenes: listaTextos(origenes, 200, 1024, 'orígenes').map((r) => {
+        if (!ORIGEN_ARCHIVADOR.some((p) => s.elegidas.tiene(r, p))) {
+          throw new Error('Elija los archivos o carpetas desde el diálogo');
+        }
+        return r;
+      }),
+      destino: s.elegidas.exigir(destino, 'archivo', 'guardar'),
+      formato: unoDe(o['formato'], FORMATOS_COMPRESION, 'formato'),
+      confirmado: confirmado(o['confirmado']),
+      ...(o['nivel'] === undefined ? {} : { nivel: enteroEn(o['nivel'], 0, 9, 'nivel') }),
+      ...contrasenaArchivador(o['contrasena']),
+      ...(o['partes'] === undefined || o['partes'] === 0
+        ? {}
+        : { partes: enteroEn(o['partes'], 64 * 1024, Number.MAX_SAFE_INTEGER, 'partes') }),
+      ...(o['excluir'] === undefined
+        ? {}
+        : { excluir: listaTextos(o['excluir'], 50, 200, 'exclusiones') }),
+    });
+  },
+  'herramientas.comprimirCancelar': (n) => n.comprimirCancelar(),
   // Área de juego (G2e): el código y la entrada son texto libre acotado (el núcleo vuelve a validar
   // todo); el lenguaje es de una lista cerrada. El archivo de abrir sale de un diálogo y el de
   // guardar de «Guardar como».
@@ -4372,6 +4437,27 @@ const TABLA: Record<RutaIpc, Manejador> = {
       ),
       'editor',
     ) as string,
+  // P11a: las demás acciones de un resultado, que valen también para una CARPETA. La ventana solo
+  // manda los dos números; la ruta la pone el núcleo y aquí se usa sin devolverla salvo al preparar
+  // Comprimir o Descomprimir, donde queda registrada con su propósito propio (`comprimir`).
+  'buscar.mostrarEnCarpeta': async (n, s, idBusqueda, idResultado) => {
+    const e = await resultadoBusqueda(n, idBusqueda, idResultado);
+    s.mostrarEnCarpeta(e.ruta);
+  },
+  'buscar.copiarRuta': async (n, s, idBusqueda, idResultado) => {
+    const e = await resultadoBusqueda(n, idBusqueda, idResultado);
+    await s.copiar(e.ruta);
+  },
+  'buscar.abrirTerminal': (n, _s, idBusqueda, idResultado) =>
+    n.abrirTerminalEnResultadoBusqueda(
+      idCorto(idBusqueda, 'búsqueda', 64),
+      enteroPositivo(idResultado, 'resultado'),
+    ),
+  'buscar.prepararArchivador': async (n, s, idBusqueda, idResultado) => {
+    const e = await resultadoBusqueda(n, idBusqueda, idResultado);
+    s.elegidas.registrar(e.ruta, 'comprimir');
+    return e;
+  },
 
   // ---- Servidor MCP ----
   'mcp.estado': (n) => n.estadoMcp(),
@@ -4728,6 +4814,20 @@ function opcionesPath(v: unknown): OpcionesGuardarPath {
   };
 }
 
+/** De dónde puede salir lo que Comprimir y Descomprimir LEEN: diálogo, soltado o resultado de Buscar. */
+const ORIGEN_ARCHIVADOR = ['abrir', 'info', 'comprimir'] as const;
+const POLITICAS_CONFLICTO = ['preguntar', 'sobrescribir', 'renombrar', 'omitir'] as const;
+
+/**
+ * Contraseña de un archivo comprimido: texto de 1 a 256 caracteres. El mensaje de error NUNCA
+ * incluye el valor, y aquí no se guarda: va directa al núcleo.
+ */
+function contrasenaArchivador(v: unknown): { contrasena?: string } {
+  if (v === undefined || v === null || v === '') return {};
+  if (typeof v !== 'string' || v.length > 256) throw new Error('Argumento no válido: contraseña');
+  return { contrasena: v };
+}
+
 /** Topes de «Descomprimir» elegidos en la ventana: enteros positivos; el núcleo los acota. */
 function limitesDescomprimir(v: unknown): Partial<LimitesDescomprimir> | undefined {
   if (v === undefined || v === null) return undefined;
@@ -4906,6 +5006,11 @@ export function registrarIpc(
     exportarGuia:
       opciones.exportarGuia ??
       (() => Promise.reject(new Error('La exportación de guías no está disponible.'))),
+    mostrarEnCarpeta:
+      opciones.mostrarEnCarpeta ??
+      (() => {
+        throw new Error('Mostrar en el explorador no está disponible.');
+      }),
     alCambiarEditorSinGuardar: opciones.alCambiarEditorSinGuardar ?? (() => undefined),
     lobo: () => (lobo ??= nucleo.crearLobo(manualEmbebido(), opciones.versionApp ?? '')),
     peticionesLobo,

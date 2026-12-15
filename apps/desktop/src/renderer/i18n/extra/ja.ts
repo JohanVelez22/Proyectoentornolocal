@@ -16,6 +16,7 @@ import { p10Ja } from '../p10/ja';
 import { p4vozJa } from '../p4voz/ja';
 import { p4Ja } from '../p4/ja';
 import { p5Ja } from '../p5/ja';
+import { p11aJa } from '../p11a/ja';
 import { p2Ja } from '../p2/ja';
 import { p3Ja } from '../p3/ja';
 import { p6Ja } from '../p6/ja';
@@ -201,6 +202,7 @@ export const jaExtra: TextosParciales = {
         'フォルダになる場所にファイルがあります（またはその逆）: {nombre}。',
       'herramientas.descomprimir_destino': '保存先フォルダが無効です（ファイルです）。',
       'herramientas.descomprimir_ocupado': '既に展開が進行中です。',
+      ...p11aJa.errores,
       'chat.argumento_invalido': '無効な引数: {campo}。',
       'chat.no_existe': 'その会話はもう存在しません。',
       'chat.no_guardado':
@@ -6958,6 +6960,7 @@ export const jaExtra: TextosParciales = {
   p4voz: p4vozJa,
   p4: p4Ja,
   p5: p5Ja,
+  p11a: p11aJa,
   p2: p2Ja,
   p3: p3Ja,
   prepararIa: p6Ja,

@@ -22,6 +22,10 @@ export const solicitudes = reactive({
   archivoInfo: null as InfoRuta | null,
   /** El `File` de ese archivo (sin proxy), para dibujar su miniatura si es una imagen. */
   archivoFile: null as object | null,
+  /** Archivos o carpetas que Comprimir debe cargar al abrirse (los pide Buscar, P11a); ya registrados. */
+  comprimir: null as string[] | null,
+  /** Archivo comprimido que Descomprimir debe abrir al llegar (lo pide Buscar, P11a); ya registrado. */
+  descomprimir: null as string | null,
   /** Carpeta que Uso del disco debe analizar al abrirse (la pide Info de archivo, D55). */
   carpetaDisco: null as string | null,
   /** Operación de PDF que el conversor debe abrir al llegar (la pide el Editor de PDF, P7). */

@@ -1031,6 +1031,12 @@ const api: ApiEntorno = {
     descomprimirExtraer: (archivo, destino, opciones) =>
       invocar('herramientas.descomprimirExtraer', archivo, destino, opciones),
     descomprimirCancelar: () => invocar('herramientas.descomprimirCancelar'),
+    descomprimirProbar: (archivo, opciones) =>
+      invocar('herramientas.descomprimirProbar', archivo, opciones),
+    comprimirFormatos: () => invocar('herramientas.comprimirFormatos'),
+    comprimir: (origenes, destino, opciones) =>
+      invocar('herramientas.comprimir', origenes, destino, opciones),
+    comprimirCancelar: () => invocar('herramientas.comprimirCancelar'),
     juegoEstado: () => invocar('herramientas.juegoEstado'),
     juegoEjecutar: (pedido) => invocar('herramientas.juegoEjecutar', pedido),
     juegoDetener: () => invocar('herramientas.juegoDetener'),
@@ -1297,6 +1303,13 @@ const api: ApiEntorno = {
     cancelar: (id) => invocar('buscar.cancelar', id),
     prepararEditor: (idBusqueda, idResultado) =>
       invocar('buscar.prepararEditor', idBusqueda, idResultado),
+    mostrarEnCarpeta: (idBusqueda, idResultado) =>
+      invocar('buscar.mostrarEnCarpeta', idBusqueda, idResultado),
+    copiarRuta: (idBusqueda, idResultado) => invocar('buscar.copiarRuta', idBusqueda, idResultado),
+    abrirTerminal: (idBusqueda, idResultado) =>
+      invocar('buscar.abrirTerminal', idBusqueda, idResultado),
+    prepararArchivador: (idBusqueda, idResultado) =>
+      invocar('buscar.prepararArchivador', idBusqueda, idResultado),
   },
   mcp: {
     estado: () => invocar('mcp.estado'),

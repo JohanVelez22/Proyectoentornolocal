@@ -16,6 +16,7 @@ import { p10Ru } from '../p10/ru';
 import { p4vozRu } from '../p4voz/ru';
 import { p4Ru } from '../p4/ru';
 import { p5Ru } from '../p5/ru';
+import { p11aRu } from '../p11a/ru';
 import { p2Ru } from '../p2/ru';
 import { p3Ru } from '../p3/ru';
 import { p6Ru } from '../p6/ru';
@@ -207,6 +208,7 @@ export const ruExtra: TextosParciales = {
         'Там, где должна быть папка, лежит файл (или наоборот): {nombre}.',
       'herramientas.descomprimir_destino': 'Папка назначения недопустима (это файл).',
       'herramientas.descomprimir_ocupado': 'Распаковка уже выполняется.',
+      ...p11aRu.errores,
       'chat.argumento_invalido': 'Недопустимый аргумент: {campo}.',
       'chat.no_existe': 'Этого разговора больше нет.',
       'chat.no_guardado':
@@ -6996,6 +6998,7 @@ export const ruExtra: TextosParciales = {
   p4voz: p4vozRu,
   p4: p4Ru,
   p5: p5Ru,
+  p11a: p11aRu,
   p2: p2Ru,
   p3: p3Ru,
   prepararIa: p6Ru,

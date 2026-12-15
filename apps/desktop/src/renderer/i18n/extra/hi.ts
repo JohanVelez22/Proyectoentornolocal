@@ -16,6 +16,7 @@ import { p10Hi } from '../p10/hi';
 import { p4vozHi } from '../p4voz/hi';
 import { p4Hi } from '../p4/hi';
 import { p5Hi } from '../p5/hi';
+import { p11aHi } from '../p11a/hi';
 import { p2Hi } from '../p2/hi';
 import { p3Hi } from '../p3/hi';
 import { p6Hi } from '../p6/hi';
@@ -189,6 +190,7 @@ export const hiExtra: TextosParciales = {
       'herramientas.descomprimir_conflicto': 'जहाँ फ़ोल्डर जाना है वहाँ फ़ाइल है (या उलटा): {nombre}।',
       'herramientas.descomprimir_destino': 'गंतव्य फ़ोल्डर मान्य नहीं है (यह एक फ़ाइल है)।',
       'herramientas.descomprimir_ocupado': 'एक निकासी पहले से चल रही है।',
+      ...p11aHi.errores,
       'chat.argumento_invalido': 'अमान्य तर्क: {campo}।',
       'chat.no_existe': 'वह बातचीत अब मौजूद नहीं है।',
       'chat.no_guardado': 'चैट का इतिहास सहेजा नहीं जा सका। डिस्क की जगह और डेटा फ़ोल्डर की अनुमतियाँ जाँचें।',
@@ -6649,6 +6651,7 @@ export const hiExtra: TextosParciales = {
   p4voz: p4vozHi,
   p4: p4Hi,
   p5: p5Hi,
+  p11a: p11aHi,
   p2: p2Hi,
   p3: p3Hi,
   prepararIa: p6Hi,

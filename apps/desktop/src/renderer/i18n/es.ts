@@ -14,6 +14,7 @@ import { p10Es } from './p10/es';
 import { p4vozEs } from './p4voz/es';
 import { p4Es } from './p4/es';
 import { p5Es } from './p5/es';
+import { p11aEs } from './p11a/es';
 import { p2Es } from './p2/es';
 import { p3Es } from './p3/es';
 import { p6Es } from './p6/es';
@@ -269,6 +270,7 @@ export const es = {
         'Hay un archivo donde iría una carpeta (o al revés): {nombre}.',
       'herramientas.descomprimir_destino': 'La carpeta de destino no es válida (es un archivo).',
       'herramientas.descomprimir_ocupado': 'Ya hay una extracción en curso.',
+      ...p11aEs.errores,
       'chat.argumento_invalido': 'Argumento no válido: {campo}.',
       'chat.no_existe': 'Esa conversación ya no existe.',
       'chat.no_guardado':
@@ -12520,6 +12522,7 @@ export const es = {
   p4voz: p4vozEs,
   p4: p4Es,
   p5: p5Es,
+  p11a: p11aEs,
   p2: p2Es,
   p3: p3Es,
   prepararIa: p6Es,

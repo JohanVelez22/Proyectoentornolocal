@@ -896,6 +896,9 @@ if (errorCarpetaDatos !== null) {
             },
             p,
           ),
+        // «Abrir ubicación» de un resultado de Buscar (P11a): el explorador con el elemento
+        // seleccionado. La ruta la entrega el núcleo; la ventana nunca aporta una.
+        mostrarEnCarpeta: (ruta) => shell.showItemInFolder(ruta),
         // Exportar una guía de Herramientas (HTTP, túneles, Git) con la misma maquinaria que la Ayuda.
         exportarGuia: (p) =>
           exportarGuia(

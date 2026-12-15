@@ -16,6 +16,7 @@ import { p10Tr } from '../p10/tr';
 import { p4vozTr } from '../p4voz/tr';
 import { p4Tr } from '../p4/tr';
 import { p5Tr } from '../p5/tr';
+import { p11aTr } from '../p11a/tr';
 import { p2Tr } from '../p2/tr';
 import { p3Tr } from '../p3/tr';
 import { p6Tr } from '../p6/tr';
@@ -198,6 +199,7 @@ export const trExtra: TextosParciales = {
         'Klasör olacak yerde dosya var (veya tersi): {nombre}.',
       'herramientas.descomprimir_destino': 'Hedef klasör geçerli değil (bir dosya).',
       'herramientas.descomprimir_ocupado': 'Zaten bir çıkarma işlemi sürüyor.',
+      ...p11aTr.errores,
       'chat.argumento_invalido': 'Geçersiz bağımsız değişken: {campo}.',
       'chat.no_existe': 'Bu konuşma artık yok.',
       'chat.no_guardado':
@@ -6892,6 +6894,7 @@ export const trExtra: TextosParciales = {
   p4voz: p4vozTr,
   p4: p4Tr,
   p5: p5Tr,
+  p11a: p11aTr,
   p2: p2Tr,
   p3: p3Tr,
   prepararIa: p6Tr,

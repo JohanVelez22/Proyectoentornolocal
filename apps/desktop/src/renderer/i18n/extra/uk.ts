@@ -16,6 +16,7 @@ import { p10Uk } from '../p10/uk';
 import { p4vozUk } from '../p4voz/uk';
 import { p4Uk } from '../p4/uk';
 import { p5Uk } from '../p5/uk';
+import { p11aUk } from '../p11a/uk';
 import { p2Uk } from '../p2/uk';
 import { p3Uk } from '../p3/uk';
 import { p6Uk } from '../p6/uk';
@@ -206,6 +207,7 @@ export const ukExtra: TextosParciales = {
         'Там, де має бути папка, лежить файл (або навпаки): {nombre}.',
       'herramientas.descomprimir_destino': 'Папка призначення недійсна (це файл).',
       'herramientas.descomprimir_ocupado': 'Розпакування вже виконується.',
+      ...p11aUk.errores,
       'chat.argumento_invalido': 'Недійсний аргумент: {campo}.',
       'chat.no_existe': 'Цієї розмови більше не існує.',
       'chat.no_guardado':
@@ -7000,6 +7002,7 @@ export const ukExtra: TextosParciales = {
   p4voz: p4vozUk,
   p4: p4Uk,
   p5: p5Uk,
+  p11a: p11aUk,
   p2: p2Uk,
   p3: p3Uk,
   prepararIa: p6Uk,

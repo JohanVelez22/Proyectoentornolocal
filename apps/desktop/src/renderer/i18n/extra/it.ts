@@ -16,6 +16,7 @@ import { p10It } from '../p10/it';
 import { p4vozIt } from '../p4voz/it';
 import { p4It } from '../p4/it';
 import { p5It } from '../p5/it';
+import { p11aIt } from '../p11a/it';
 import { p2It } from '../p2/it';
 import { p3It } from '../p3/it';
 import { p6It } from '../p6/it';
@@ -207,6 +208,7 @@ export const itExtra: TextosParciales = {
         'C’è un file dove andrebbe una cartella (o viceversa): {nombre}.',
       'herramientas.descomprimir_destino': 'La cartella di destinazione non è valida (è un file).',
       'herramientas.descomprimir_ocupado': 'È già in corso un’estrazione.',
+      ...p11aIt.errores,
       'chat.argumento_invalido': 'Argomento non valido: {campo}.',
       'chat.no_existe': 'Quella conversazione non esiste più.',
       'chat.no_guardado':
@@ -7044,6 +7046,7 @@ export const itExtra: TextosParciales = {
   p4voz: p4vozIt,
   p4: p4It,
   p5: p5It,
+  p11a: p11aIt,
   p2: p2It,
   p3: p3It,
   prepararIa: p6It,

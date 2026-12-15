@@ -309,6 +309,18 @@ export const PARAMETROS_ERROR = {
   'herramientas.descomprimir_conflicto': ['nombre'],
   'herramientas.descomprimir_destino': [],
   'herramientas.descomprimir_ocupado': [],
+  // Comprimir y Descomprimir completos (P11a)
+  'herramientas.descomprimir_contrasena': [],
+  'herramientas.descomprimir_falta_contrasena': [],
+  'herramientas.descomprimir_partes': ['nombre'],
+  'herramientas.descomprimir_seleccion': [],
+  'herramientas.comprimir_formato': ['formato'],
+  'herramientas.comprimir_sin_confirmar': [],
+  'herramientas.comprimir_invalido': [],
+  'herramientas.comprimir_contrasena_formato': [],
+  'herramientas.comprimir_partes': ['maximo'],
+  'herramientas.comprimir_fallo': ['detalle'],
+  'herramientas.comprimir_ocupado': [],
   // área de juego de código (G2e)
   'herramientas.juego_invalido': ['campo'],
   'herramientas.juego_sin_runtime': ['lenguaje'],

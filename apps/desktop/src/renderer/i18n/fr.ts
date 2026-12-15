@@ -21,6 +21,7 @@ import { p10Fr } from './p10/fr';
 import { p4vozFr } from './p4voz/fr';
 import { p4Fr } from './p4/fr';
 import { p5Fr } from './p5/fr';
+import { p11aFr } from './p11a/fr';
 import { p2Fr } from './p2/fr';
 import { p3Fr } from './p3/fr';
 import { p6Fr } from './p6/fr';
@@ -283,6 +284,7 @@ export const fr: Textos = {
       'herramientas.descomprimir_destino':
         'Le dossier de destination n’est pas valide (c’est un fichier).',
       'herramientas.descomprimir_ocupado': 'Une extraction est déjà en cours.',
+      ...p11aFr.errores,
       'chat.argumento_invalido': 'Argument non valide : {campo}.',
       'chat.no_existe': 'Cette conversation n’existe plus.',
       'chat.no_guardado':
@@ -12821,6 +12823,7 @@ export const fr: Textos = {
   p4voz: p4vozFr,
   p4: p4Fr,
   p5: p5Fr,
+  p11a: p11aFr,
   p2: p2Fr,
   p3: p3Fr,
   prepararIa: p6Fr,

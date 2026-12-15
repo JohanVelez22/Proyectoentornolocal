@@ -16,6 +16,7 @@ import { p10Nl } from '../p10/nl';
 import { p4vozNl } from '../p4voz/nl';
 import { p4Nl } from '../p4/nl';
 import { p5Nl } from '../p5/nl';
+import { p11aNl } from '../p11a/nl';
 import { p2Nl } from '../p2/nl';
 import { p3Nl } from '../p3/nl';
 import { p6Nl } from '../p6/nl';
@@ -209,6 +210,7 @@ export const nlExtra: TextosParciales = {
         'Op de plek van een map staat een bestand (of andersom): {nombre}.',
       'herramientas.descomprimir_destino': 'De doelmap is ongeldig (het is een bestand).',
       'herramientas.descomprimir_ocupado': 'Er loopt al een uitpakbewerking.',
+      ...p11aNl.errores,
       'chat.argumento_invalido': 'Ongeldig argument: {campo}.',
       'chat.no_existe': 'Dat gesprek bestaat niet meer.',
       'chat.no_guardado':
@@ -7099,6 +7101,7 @@ export const nlExtra: TextosParciales = {
   p4voz: p4vozNl,
   p4: p4Nl,
   p5: p5Nl,
+  p11a: p11aNl,
   p2: p2Nl,
   p3: p3Nl,
   prepararIa: p6Nl,

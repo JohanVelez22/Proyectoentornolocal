@@ -16,6 +16,7 @@ import { p10Ko } from '../p10/ko';
 import { p4vozKo } from '../p4voz/ko';
 import { p4Ko } from '../p4/ko';
 import { p5Ko } from '../p5/ko';
+import { p11aKo } from '../p11a/ko';
 import { p2Ko } from '../p2/ko';
 import { p3Ko } from '../p3/ko';
 import { p6Ko } from '../p6/ko';
@@ -195,6 +196,7 @@ export const koExtra: TextosParciales = {
         '폴더가 들어갈 자리에 파일이 있습니다(또는 반대): {nombre}.',
       'herramientas.descomprimir_destino': '대상 폴더가 올바르지 않습니다(파일입니다).',
       'herramientas.descomprimir_ocupado': '이미 압축 풀기가 진행 중입니다.',
+      ...p11aKo.errores,
       'chat.argumento_invalido': '잘못된 인수: {campo}.',
       'chat.no_existe': '해당 대화는 더 이상 존재하지 않습니다.',
       'chat.no_guardado':
@@ -6785,6 +6787,7 @@ export const koExtra: TextosParciales = {
   p4voz: p4vozKo,
   p4: p4Ko,
   p5: p5Ko,
+  p11a: p11aKo,
   p2: p2Ko,
   p3: p3Ko,
   prepararIa: p6Ko,

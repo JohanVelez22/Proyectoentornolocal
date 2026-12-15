@@ -12,7 +12,7 @@ import {
   rm,
   rmdir,
 } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { devNull, tmpdir } from 'node:os';
 import path from 'node:path';
 import { ErrorWolf } from '../errores';
 import type { Ejecutor } from '../plataforma/tipos';
@@ -23,8 +23,12 @@ import {
   errorDeBloqueos,
   errorDemasiado,
   existe,
+  filtroSeleccion,
   invalido,
+  nombreLibreEn,
   peligroso,
+  politicaDe,
+  seleccionar,
   revisarNombre,
   rutaEn,
   type EntradaArchivo,
@@ -34,7 +38,9 @@ import {
   type ListaArchivo,
   type OpcionesExtraccion,
   type OpcionesLista,
+  type OpcionesPrueba,
   type ProgresoDescompresion,
+  type ResultadoPrueba,
   type ResultadoDescompresion,
 } from './descomprimir';
 
@@ -61,6 +67,7 @@ const POR_EXTENSION: readonly [RegExp, FormatoArchivo][] = [
   [/\.(tar\.gz|tgz)$/i, 'tgz'],
   [/\.(tar\.bz2|tbz2|tbz)$/i, 'tbz2'],
   [/\.(tar\.xz|txz)$/i, 'txz'],
+  [/\.(tar\.zst|tzst)$/i, 'tzst'],
   [/\.tar$/i, 'tar'],
   [/\.7z$/i, '7z'],
   [/\.rar$/i, 'rar'],
@@ -85,6 +92,7 @@ const NOMBRE: Record<Exclude<FormatoArchivo, 'zip'>, string> = {
   tgz: 'tar.gz',
   tbz2: 'tar.bz2',
   txz: 'tar.xz',
+  tzst: 'tar.zst',
 };
 
 export interface DepsTar {
@@ -155,10 +163,11 @@ async function carpetaVacia(): Promise<string> {
 }
 
 async function comprobarBz2(c: Contexto, cwd: string): Promise<void> {
-  if (c.formato !== 'tbz2') return;
-  // Un tar sin bz2lib lanza un `bzip2` externo buscado por el PATH: no se usa.
+  if (c.formato !== 'tbz2' && c.formato !== 'tzst') return;
+  // Un tar sin bz2lib (o sin libzstd) lanza un `bzip2` o `zstd` externo buscado por el PATH: no se usa.
   const v = await c.exec(c.rutaTar, ['--version'], { timeoutMs: PLAZO_TAR_MS, cwd });
-  if (v.codigo !== 0 || !v.stdout.includes('bz2lib/')) throw noAdmitido(NOMBRE.tbz2);
+  const biblioteca = c.formato === 'tbz2' ? 'bz2lib/' : 'libzstd/';
+  if (v.codigo !== 0 || !v.stdout.includes(biblioteca)) throw noAdmitido(NOMBRE[c.formato]);
 }
 
 /** Lista con tar y valida cada entrada; no escribe nada. */
@@ -301,6 +310,7 @@ export async function listarTar(
     carpetas: esc.carpetas,
     bytes: esc.bytes,
     omitidos: esc.omitidos,
+    cifradas: 0,
     bloqueos: [...esc.bloqueos],
     ...(esc.primerProblema ? { primerProblema: esc.primerProblema } : {}),
     conflictos: conflictos.slice(0, 200),
@@ -372,9 +382,24 @@ export async function extraerTar(
   }
   const limites = acotarLimites(o.limites);
   const c = await contexto(o.archivo, formato, deps);
-  const esc = await escanearTar(o.archivo, c, limites);
-  const bloqueo = errorDeBloqueos(esc, limites);
+  const completo = await escanearTar(o.archivo, c, limites);
+  const bloqueo = errorDeBloqueos(completo, limites);
   if (bloqueo) throw bloqueo;
+  // La revisión de seguridad es del archivo ENTERO; los totales y lo que se mueve, de lo elegido.
+  // `tar -tf` escribe los nombres en la página de códigos de Windows y aquí llegan con los
+  // caracteres no ASCII estropeados; lo extraído se lee del disco con su nombre real. Para que la
+  // selección (hecha sobre el listado) case con lo extraído, se comparan sin esos caracteres.
+  const suave = (n: string): string => n.replace(/[^\x20-\x7e]+/g, '?');
+  const enSeleccion = filtroSeleccion(o.seleccion?.map(suave));
+  const elegida = (n: string): boolean => enSeleccion(suave(n));
+  const esc = seleccionar(completo, elegida);
+  if (o.seleccion !== undefined && esc.archivos + esc.carpetas === 0) {
+    throw new ErrorWolf(
+      'herramientas.descomprimir_seleccion',
+      'No hay nada seleccionado para extraer.',
+    );
+  }
+  const politica = politicaDe(o);
 
   // Destino: una carpeta existente (con lo que se pisaría) o una NUEVA junto al archivo.
   let raiz: string;
@@ -389,8 +414,9 @@ export async function extraerTar(
       );
     }
     if (estado === 'carpeta') {
-      const pisados = await conflictosEn(raiz, esc);
-      if (pisados.length > 0 && o.sobrescribir !== true) {
+      const pisados =
+        politica === 'renombrar' || politica === 'omitir' ? [] : await conflictosEn(raiz, esc);
+      if (pisados.length > 0 && politica !== 'sobrescribir') {
         throw new ErrorWolf(
           'herramientas.descomprimir_pisa',
           'Hay archivos que ya existen y se pisarían: falta la confirmación para sobrescribir.',
@@ -402,7 +428,7 @@ export async function extraerTar(
       raizCreada = true;
     }
   } else {
-    const { dir, name } = path.parse(o.archivo);
+    const { dir, name } = path.parse(o.nombreBase ?? o.archivo);
     // «paquete.tar.gz» → carpeta «paquete», no «paquete.tar».
     const base = path.join(dir, (name || 'extraido').replace(/\.tar$/i, ''));
     raiz = base;
@@ -440,6 +466,8 @@ export async function extraerTar(
     bytes: 0,
     omitidos: 0,
     sobrescritos: 0,
+    renombrados: 0,
+    saltados: 0,
     cancelado: false,
   };
   const progreso = (actual: string): void => {
@@ -516,6 +544,7 @@ export async function extraerTar(
         resultado.cancelado = true;
         break;
       }
+      if (!elegida(e.rel)) continue;
       if (e.carpeta) {
         await asegurarCarpeta(e.rel);
         resultado.carpetas++;
@@ -524,7 +553,7 @@ export async function extraerTar(
       const partes = e.rel.split('/');
       const nombreArchivo = partes.pop()!;
       const carpeta = await asegurarCarpeta(partes.join('/'));
-      const final = path.join(carpeta, nombreArchivo);
+      let final = path.join(carpeta, nombreArchivo);
       // Defensa final: la ruta RESUELTA debe quedar dentro del destino (no basta con el nombre).
       // Se compara en la misma forma en que se construyó (`raiz`, no `raizReal`): con un atajo en
       // el camino (macOS: /var → /private/var; Windows: nombres cortos 8.3 como RUNNER~1) mezclar
@@ -538,7 +567,16 @@ export async function extraerTar(
       ) {
         throw peligroso(e.rel);
       }
-      const previo = await existe(final);
+      let previo = await existe(final);
+      if (previo !== 'nada' && politica === 'omitir') {
+        resultado.saltados++;
+        continue;
+      }
+      if (previo !== 'nada' && politica === 'renombrar') {
+        final = await nombreLibreEn(carpeta, nombreArchivo);
+        previo = 'nada';
+        resultado.renombrados++;
+      }
       if (previo === 'carpeta') {
         throw new ErrorWolf(
           'herramientas.descomprimir_conflicto',
@@ -546,7 +584,7 @@ export async function extraerTar(
           { nombre: e.rel.slice(0, 120) },
         );
       }
-      if (previo === 'archivo' && o.sobrescribir !== true) {
+      if (previo === 'archivo' && politica !== 'sobrescribir') {
         throw new ErrorWolf(
           'herramientas.descomprimir_pisa',
           'Hay archivos que ya existen y no se pisan.',
@@ -586,4 +624,52 @@ export async function extraerTar(
   await rm(temporal, { recursive: true, force: true }).catch(() => undefined);
   for (const { anterior } of pisados) await rm(anterior, { force: true }).catch(() => undefined);
   return resultado;
+}
+
+/**
+ * Prueba la integridad de un 7z, RAR o tar sin escribir nada: tras la misma revisión que al listar
+ * (rutas y topes), `tar` LEE el archivo entero (descomprime cada entrada) y manda el resultado al
+ * dispositivo nulo. Si algo está dañado, tar lo dice y sale con error.
+ */
+export async function probarTar(
+  o: OpcionesPrueba,
+  formato: Exclude<FormatoArchivo, 'zip'>,
+  deps: DepsTar = {},
+): Promise<ResultadoPrueba> {
+  const limites = acotarLimites(o.limites);
+  const c = await contexto(o.archivo, formato, deps);
+  const esc = await escanearTar(o.archivo, c, limites);
+  const bloqueo = errorDeBloqueos(esc, limites);
+  if (bloqueo) throw bloqueo;
+  const aviso = (hechos: number): void =>
+    o.alProgreso?.({
+      archivosHechos: hechos,
+      archivosTotal: esc.archivos,
+      bytesHechos: hechos === 0 ? 0 : esc.bytes,
+      bytesTotal: esc.bytes,
+      actual: '',
+    });
+  const cwd = await carpetaVacia();
+  try {
+    aviso(0);
+    await comprobarBz2(c, cwd);
+    const r = await c.exec(c.rutaTar, ['-cf', devNull, `@${o.archivo}`], {
+      timeoutMs: PLAZO_TAR_MS,
+      cwd,
+      ...(o.senal ? { senal: o.senal } : {}),
+    });
+    const base = { archivos: esc.archivos, bytes: esc.bytes, fallos: [], fallosTotal: 0 };
+    if (o.senal?.aborted)
+      return { ...base, correcto: false, archivos: 0, bytes: 0, cancelado: true };
+    if (r.codigo !== 0) {
+      const error = errorDeTar(r.stderr, formato);
+      // Cifrado o formato no admitido se dicen como tales; lo demás es «el archivo está dañado».
+      if (error.codigo !== 'herramientas.descomprimir_invalido') throw error;
+      return { ...base, correcto: false, archivos: 0, bytes: 0, fallosTotal: 1, cancelado: false };
+    }
+    aviso(esc.archivos);
+    return { ...base, correcto: true, cancelado: false };
+  } finally {
+    await rm(cwd, { recursive: true, force: true }).catch(() => undefined);
+  }
 }

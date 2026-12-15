@@ -247,6 +247,10 @@ import type {
   HashesArchivo,
   ResultadoPdf,
   ResultadoZip,
+  FormatoCompresion,
+  ResultadoComprimir,
+  PoliticaConflictos,
+  ResultadoPrueba,
   AmbitoPath,
   EstadoPath,
   FilaPath,
@@ -261,6 +265,7 @@ import type {
   FragmentoAbierto,
   LenguajeJuego,
   ProgresoDescompresion,
+  ProgresoCompresion,
   ResultadoDescompresion,
   Conversion,
   ConversionOfrecida,
@@ -754,6 +759,10 @@ export type {
   HashesArchivo,
   ResultadoPdf,
   ResultadoZip,
+  FormatoCompresion,
+  ResultadoComprimir,
+  PoliticaConflictos,
+  ResultadoPrueba,
   AmbitoPath,
   EstadoPath,
   FilaPath,
@@ -768,6 +777,7 @@ export type {
   FragmentoAbierto,
   LenguajeJuego,
   ProgresoDescompresion,
+  ProgresoCompresion,
   ResultadoDescompresion,
   Conversion,
   ConversionOfrecida,
@@ -3244,9 +3254,44 @@ export interface ApiEntorno {
       opciones: {
         confirmado: boolean;
         sobrescribir?: boolean;
+        /** Qué hacer con los nombres que ya existen (por omisión, preguntar). */
+        conflictos?: PoliticaConflictos;
+        /** Contraseña del ZIP: viaja una vez, no se guarda ni se registra. */
+        contrasena?: string;
+        /** Nombres del listado que se quieren extraer (una carpeta trae su contenido). */
+        seleccion?: string[];
         limites?: Partial<LimitesDescomprimir>;
       },
     ): Promise<ResultadoDescompresion>;
+    /**
+     * Prueba la integridad del archivo sin escribir nada (P11a). Comparte turno y evento de
+     * progreso con la extracción.
+     */
+    descomprimirProbar(
+      archivo: string,
+      opciones?: { contrasena?: string; limites?: Partial<LimitesDescomprimir> },
+    ): Promise<ResultadoPrueba>;
+    /** Formatos que este equipo puede crear (P11a). */
+    comprimirFormatos(): Promise<Record<FormatoCompresion, boolean>>;
+    /**
+     * Comprime (P11a) a un archivo nuevo elegido con «Guardar como»; los orígenes salen de un
+     * diálogo, de soltarlos o de un resultado de Buscar. `confirmado` debe ser exactamente `true`.
+     * El avance llega por el evento `comprimir:progreso`. Una a la vez.
+     */
+    comprimir(
+      origenes: string[],
+      destino: string,
+      opciones: {
+        formato: FormatoCompresion;
+        confirmado: boolean;
+        nivel?: number;
+        contrasena?: string;
+        partes?: number;
+        excluir?: string[];
+      },
+    ): Promise<ResultadoComprimir>;
+    /** Cancela la compresión en curso; `false` si no había ninguna. */
+    comprimirCancelar(): Promise<boolean>;
     /** Cancela la extracción en curso; `false` si no había ninguna. */
     descomprimirCancelar(): Promise<boolean>;
     /** Área de juego de código (G2e): lenguajes con sus versiones instaladas y si hay uno en marcha. */
@@ -3868,6 +3913,23 @@ export interface ApiEntorno {
      * con el propósito «editor» y la devuelve para `abrirEnEditor`. Caduca a los 15 minutos.
      */
     prepararEditor(idBusqueda: string, idResultado: number): Promise<string>;
+    /**
+     * «Abrir ubicación» (P11a): muestra el resultado, archivo o CARPETA, en el explorador del
+     * sistema, seleccionado dentro de la carpeta que lo contiene.
+     */
+    mostrarEnCarpeta(idBusqueda: string, idResultado: number): Promise<void>;
+    /** Copia al portapapeles la ruta completa del resultado. */
+    copiarRuta(idBusqueda: string, idResultado: number): Promise<void>;
+    /** Abre una terminal en la carpeta encontrada o en la que contiene al archivo encontrado. */
+    abrirTerminal(idBusqueda: string, idResultado: number): Promise<void>;
+    /**
+     * Prepara pasar el resultado a Comprimir o a Descomprimir: el proceso principal registra su
+     * ruta (solo para esas dos herramientas) y la devuelve.
+     */
+    prepararArchivador(
+      idBusqueda: string,
+      idResultado: number,
+    ): Promise<{ ruta: string; esCarpeta: boolean }>;
   };
   mcp: {
     estado(): Promise<EstadoMcp>;
@@ -4696,6 +4758,10 @@ export const RUTAS_IPC = [
   'herramientas.descomprimirListar',
   'herramientas.descomprimirExtraer',
   'herramientas.descomprimirCancelar',
+  'herramientas.descomprimirProbar',
+  'herramientas.comprimirFormatos',
+  'herramientas.comprimir',
+  'herramientas.comprimirCancelar',
   'herramientas.juegoEstado',
   'herramientas.juegoEjecutar',
   'herramientas.juegoDetener',
@@ -4888,6 +4954,10 @@ export const RUTAS_IPC = [
   'buscar.iniciar',
   'buscar.cancelar',
   'buscar.prepararEditor',
+  'buscar.mostrarEnCarpeta',
+  'buscar.copiarRuta',
+  'buscar.abrirTerminal',
+  'buscar.prepararArchivador',
   'mcp.estado',
   'mcp.iniciar',
   'mcp.detener',
@@ -5064,6 +5134,7 @@ export const EVENTOS_IPC = [
   'limpieza:progreso',
   'limpieza:analisis',
   'descomprimir:progreso',
+  'comprimir:progreso',
   'voz:progreso',
   'red:escaneo',
   'red:velocidad',

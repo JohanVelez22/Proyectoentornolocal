@@ -16,6 +16,7 @@ import { p10En } from './p10/en';
 import { p4vozEn } from './p4voz/en';
 import { p4En } from './p4/en';
 import { p5En } from './p5/en';
+import { p11aEn } from './p11a/en';
 import { p2En } from './p2/en';
 import { p3En } from './p3/en';
 import { p6En } from './p6/en';
@@ -269,6 +270,7 @@ export const en: Textos = {
         'There is a file where a folder would go (or the other way round): {nombre}.',
       'herramientas.descomprimir_destino': 'The destination folder is not valid (it is a file).',
       'herramientas.descomprimir_ocupado': 'An extraction is already in progress.',
+      ...p11aEn.errores,
       'chat.argumento_invalido': 'Invalid argument: {campo}.',
       'chat.no_existe': 'That conversation no longer exists.',
       'chat.no_guardado':
@@ -12454,6 +12456,7 @@ export const en: Textos = {
   p4voz: p4vozEn,
   p4: p4En,
   p5: p5En,
+  p11a: p11aEn,
   p2: p2En,
   p3: p3En,
   prepararIa: p6En,

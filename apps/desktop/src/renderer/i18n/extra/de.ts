@@ -16,6 +16,7 @@ import { p10De } from '../p10/de';
 import { p4vozDe } from '../p4voz/de';
 import { p4De } from '../p4/de';
 import { p5De } from '../p5/de';
+import { p11aDe } from '../p11a/de';
 import { p2De } from '../p2/de';
 import { p3De } from '../p3/de';
 import { p6De } from '../p6/de';
@@ -215,6 +216,7 @@ export const deExtra: TextosParciales = {
         'Dort, wo ein Ordner hin soll, liegt eine Datei (oder umgekehrt): {nombre}.',
       'herramientas.descomprimir_destino': 'Der Zielordner ist ungültig (es ist eine Datei).',
       'herramientas.descomprimir_ocupado': 'Es läuft bereits ein Entpackvorgang.',
+      ...p11aDe.errores,
       'chat.argumento_invalido': 'Ungültiges Argument: {campo}.',
       'chat.no_existe': 'Diese Unterhaltung existiert nicht mehr.',
       'chat.no_guardado':
@@ -7187,6 +7189,7 @@ export const deExtra: TextosParciales = {
   p4voz: p4vozDe,
   p4: p4De,
   p5: p5De,
+  p11a: p11aDe,
   p2: p2De,
   p3: p3De,
   prepararIa: p6De,

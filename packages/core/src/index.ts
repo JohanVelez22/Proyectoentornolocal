@@ -458,6 +458,7 @@ export { PAISES_REGION, paisRegion, type PaisRegion } from './region/paises';
 export * from './herramientas/infoArchivo';
 export * from './herramientas/pdf';
 export * from './herramientas/zip';
+export * from './herramientas/comprimir';
 export * from './herramientas/descomprimir';
 export * from './herramientas/descomprimirTar';
 export * from './herramientas/descomprimirArchivos';

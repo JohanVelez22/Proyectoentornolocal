@@ -668,7 +668,8 @@ export type PropositoRuta =
   | 'copias'
   | 'restaurarCopia'
   | 'pdf'
-  | 'proyectoPortable';
+  | 'proyectoPortable'
+  | 'comprimir';
 
 /**
  * Rutas que el usuario eligió en los diálogos de esta sesión. Las rutas que leen o escriben

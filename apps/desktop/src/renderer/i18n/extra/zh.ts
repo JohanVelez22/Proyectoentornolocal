@@ -16,6 +16,7 @@ import { p10Zh } from '../p10/zh';
 import { p4vozZh } from '../p4voz/zh';
 import { p4Zh } from '../p4/zh';
 import { p5Zh } from '../p5/zh';
+import { p11aZh } from '../p11a/zh';
 import { p2Zh } from '../p2/zh';
 import { p3Zh } from '../p3/zh';
 import { p6Zh } from '../p6/zh';
@@ -178,6 +179,7 @@ export const zhExtra: TextosParciales = {
       'herramientas.descomprimir_conflicto': '应放文件夹的位置已有文件（或相反）：{nombre}。',
       'herramientas.descomprimir_destino': '目标文件夹无效（它是一个文件）。',
       'herramientas.descomprimir_ocupado': '已有一个解压正在进行。',
+      ...p11aZh.errores,
       'chat.argumento_invalido': '参数无效：{campo}。',
       'chat.no_existe': '该对话已不存在。',
       'chat.no_guardado': '无法保存聊天记录。请检查磁盘空间和数据文件夹的权限。',
@@ -6370,6 +6372,7 @@ export const zhExtra: TextosParciales = {
   p4voz: p4vozZh,
   p4: p4Zh,
   p5: p5Zh,
+  p11a: p11aZh,
   p2: p2Zh,
   p3: p3Zh,
   prepararIa: p6Zh,

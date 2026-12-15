@@ -16,6 +16,7 @@ import { p10Id } from '../p10/id';
 import { p4vozId } from '../p4voz/id';
 import { p4Id } from '../p4/id';
 import { p5Id } from '../p5/id';
+import { p11aId } from '../p11a/id';
 import { p2Id } from '../p2/id';
 import { p3Id } from '../p3/id';
 import { p6Id } from '../p6/id';
@@ -204,6 +205,7 @@ export const idExtra: TextosParciales = {
         'Ada file di tempat yang seharusnya folder (atau sebaliknya): {nombre}.',
       'herramientas.descomprimir_destino': 'Folder tujuan tidak valid (itu sebuah file).',
       'herramientas.descomprimir_ocupado': 'Sudah ada ekstraksi yang berjalan.',
+      ...p11aId.errores,
       'chat.argumento_invalido': 'Argumen tidak valid: {campo}.',
       'chat.no_existe': 'Percakapan itu sudah tidak ada.',
       'chat.no_guardado':
@@ -6926,6 +6928,7 @@ export const idExtra: TextosParciales = {
   p4voz: p4vozId,
   p4: p4Id,
   p5: p5Id,
+  p11a: p11aId,
   p2: p2Id,
   p3: p3Id,
   prepararIa: p6Id,

@@ -18,6 +18,7 @@ import type { ResumenPeticionInspector } from './inspector/captura';
 import type { ProgresoUsoDisco } from './herramientas/usoDisco';
 import type { AvanceAnalisisLimpieza, ProgresoLimpiezaDisco } from './sistema/limpiezaDisco';
 import type { ProgresoDescompresion } from './herramientas/descomprimir';
+import type { ProgresoCompresion } from './herramientas/comprimir';
 import type { ProgresoEscaneoRed, ProgresoVelocidad } from './miRed/servicio';
 import type { DatosTerminal, EstadoTerminal } from './terminalRemota/tipos';
 import type { ResumenDump } from './depuracion/receptor';
@@ -183,6 +184,8 @@ export type EventosNucleo = {
   'limpieza:analisis': AvanceAnalisisLimpieza;
   /** Avance de la extracción de «Descomprimir» en curso (archivos y bytes hechos). */
   'descomprimir:progreso': ProgresoDescompresion;
+  /** Avance de «Comprimir» en curso (bytes leídos de verdad y archivos hechos). */
+  'comprimir:progreso': ProgresoCompresion;
   /** Avance (0 a 100) de la transcripción de voz a texto en curso (G2d). */
   'voz:progreso': { porcentaje: number };
   /** Avance del escaneo de «Mi red» (equipos revisados de los que se harán). */

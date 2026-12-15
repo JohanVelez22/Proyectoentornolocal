@@ -16,6 +16,7 @@ import { p10Pl } from '../p10/pl';
 import { p4vozPl } from '../p4voz/pl';
 import { p4Pl } from '../p4/pl';
 import { p5Pl } from '../p5/pl';
+import { p11aPl } from '../p11a/pl';
 import { p2Pl } from '../p2/pl';
 import { p3Pl } from '../p3/pl';
 import { p6Pl } from '../p6/pl';
@@ -211,6 +212,7 @@ export const plExtra: TextosParciales = {
         'Tam, gdzie miał być folder, jest plik (lub odwrotnie): {nombre}.',
       'herramientas.descomprimir_destino': 'Folder docelowy jest nieprawidłowy (to plik).',
       'herramientas.descomprimir_ocupado': 'Rozpakowywanie już trwa.',
+      ...p11aPl.errores,
       'chat.argumento_invalido': 'Nieprawidłowy argument: {campo}.',
       'chat.no_existe': 'Ta rozmowa już nie istnieje.',
       'chat.no_guardado':
@@ -7041,6 +7043,7 @@ export const plExtra: TextosParciales = {
   p4voz: p4vozPl,
   p4: p4Pl,
   p5: p5Pl,
+  p11a: p11aPl,
   p2: p2Pl,
   p3: p3Pl,
   prepararIa: p6Pl,
