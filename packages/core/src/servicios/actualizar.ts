@@ -15,6 +15,21 @@ export interface OperacionesRespaldo {
   respaldar(id: IdInstancia, base: string, carpeta: string): Promise<string>;
   /** Restaura `archivo` en la base `base` (vacía) de la instancia; devuelve sus advertencias. */
   restaurar(id: IdInstancia, archivo: string, base: string): Promise<string[] | void>;
+  /**
+   * Traslado a otra instancia: lo que el volcado no lleva (usuarios de la base) y la lista de sus
+   * objetos, leído del origen encendido. Es opaco: solo se le devuelve a `completar`.
+   */
+  inventario?(id: IdInstancia, base: string): Promise<unknown>;
+  /**
+   * Tras restaurar `base` en `id`: compara con el inventario, vuelve a crear lo que falte y copia
+   * los usuarios. `recreados`: objetos que el volcado no trajo y ya están otra vez.
+   */
+  completar?(
+    id: IdInstancia,
+    base: string,
+    inventario: unknown,
+    origen: IdInstancia,
+  ): Promise<{ avisos: string[]; recreados: number }>;
 }
 
 /** Motores con volcado lógico (`Respaldos`); el resto solo tiene la copia en frío. */

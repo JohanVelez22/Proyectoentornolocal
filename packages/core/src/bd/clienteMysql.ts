@@ -1,5 +1,12 @@
 import { randomBytes } from 'node:crypto';
 import { createConnection } from 'mysql2/promise';
+import {
+  completarMysql,
+  inventarioMysql,
+  type InventarioMysql,
+  type NombresTraslado,
+  type ResultadoCompletar,
+} from './traslado';
 import { nombreDuenoMysql } from './sqlPermitido';
 import { nombreTemporal, NOMBRE_TEMPORAL, temporalVencido } from './temporales';
 import { ErrorWolf } from '../errores';
@@ -692,6 +699,22 @@ export class ClienteMysql {
       await this.filas('SET GLOBAL log_bin_trust_function_creators = 0').catch(() => undefined);
     }
     if (fallo) throw traducir(fallo, `bloquear la cuenta que restauró ${base}`);
+  }
+
+  /** Inventario de `base` antes de trasladarla a otra instancia (ver `traslado.ts`). */
+  async inventarioTraslado(base: string, motor: 'mysql' | 'mariadb'): Promise<InventarioMysql> {
+    validarNombreBd(base);
+    return inventarioMysql((sql, params) => this.filas(sql, params), base, motor);
+  }
+
+  /** Tras restaurar `base` en esta instancia: recrea lo que falte y copia sus usuarios. */
+  async completarTraslado(
+    base: string,
+    inv: InventarioMysql,
+    nombres: NombresTraslado,
+  ): Promise<ResultadoCompletar> {
+    validarNombreBd(base);
+    return completarMysql((sql, params) => this.filas(sql, params), base, inv, nombres);
   }
 
   /** Versión del servidor (p. ej. "8.4.3" o "11.4.4-MariaDB"); es una consulta de solo lectura. */
