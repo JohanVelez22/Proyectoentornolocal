@@ -143,8 +143,10 @@ function conservarNumero(_clave: string, v: unknown, contexto?: { source?: strin
 }
 
 function leerJson(
-  texto: string,
+  pegado: string,
 ): { ok: true; valor: unknown } | Extract<ResultadoJson, { ok: false }> {
+  // El BOM de un archivo copiado entero no se ve y no es un error de sintaxis.
+  const texto = pegado.replace(/^\uFEFF/, '');
   if (!texto.trim()) return { ok: false, error: t.jsonVacio };
   try {
     const reviver = conservarNumero as (clave: string, v: unknown) => unknown;
@@ -566,7 +568,12 @@ export interface JwtDecodificado {
 
 /** Decodifica sin verificar la firma (no hay clave): solo para leer el contenido. */
 export function decodificarJwt(token: string, ahora = Date.now()): JwtDecodificado {
-  const partes = token.trim().split('.');
+  // Pegado de la cabecera `Authorization` o de un JSON: sin «Bearer» ni comillas alrededor.
+  const limpio = token
+    .trim()
+    .replace(/^(?:authorization\s*:\s*)?bearer\s+/i, '')
+    .replace(/^["']|["']$/g, '');
+  const partes = limpio.trim().split('.');
   if (partes.length !== 3) throw new Error(t.jwtPartes);
   const leer = (p: string, error: string): unknown => {
     try {
