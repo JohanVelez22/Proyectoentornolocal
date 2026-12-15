@@ -147,6 +147,8 @@ export interface DepsMcp {
   alRechazarToken?: () => void;
   /** Tope de conexiones abiertas a la vez (64 por defecto). */
   maxConexiones?: number;
+  /** Reloj (solo para pruebas). */
+  ahora?: () => number;
 }
 
 /** Plazos del servidor HTTP: una conexión que no termina de enviar su solicitud no se queda. */
@@ -186,6 +188,9 @@ const RUTA = '/mcp';
 const LIMITE_CUERPO_BYTES = 1024 * 1024;
 const PLAZO_CONFIRMACION_MS = 45_000;
 const MAX_CONFIRMACIONES_PENDIENTES = 10;
+/** Respaldos que un asistente puede pedir seguidos, y en cuánto tiempo (no llenan el disco). */
+export const MAX_RESPALDOS_MCP = 6;
+export const VENTANA_RESPALDOS_MCP_MS = 10 * 60_000;
 export const LINEAS_REGISTRO_POR_DEFECTO = 200;
 export const MAX_LINEAS_REGISTRO = 2000;
 
@@ -398,6 +403,8 @@ export class ServidorMcp {
   private puertoActual: number | null = null;
   private huellaToken: Buffer | null = null;
   private ultimoAvisoToken = 0;
+  /** Cuándo se pidió cada respaldo reciente por MCP (para el tope por tiempo). */
+  private respaldosRecientes: number[] = [];
   private readonly sockets = new Set<Socket>();
   private readonly pendientes = new Map<string, Pendiente>();
 
@@ -637,6 +644,20 @@ export class ServidorMcp {
       console.error('Error al atender una solicitud MCP:', mensajeDe(e));
       responder(res, 500, 'Error interno del servidor MCP.');
     }
+  }
+
+  /** Tope de respaldos pedidos por MCP en un rato: pasado, se rechaza sin tocar nada. */
+  private contarRespaldo(): void {
+    const ahora = (this.d.ahora ?? Date.now)();
+    this.respaldosRecientes = this.respaldosRecientes.filter(
+      (t) => ahora - t < VENTANA_RESPALDOS_MCP_MS,
+    );
+    if (this.respaldosRecientes.length >= MAX_RESPALDOS_MCP) {
+      throw new Error(
+        `Ya se pidieron ${MAX_RESPALDOS_MCP} respaldos en los últimos ${Math.round(VENTANA_RESPALDOS_MCP_MS / 60_000)} minutos: espere antes de pedir otro o hágalo desde WolfCore Dev.`,
+      );
+    }
+    this.respaldosRecientes.push(ahora);
   }
 
   /* ───────────── Confirmaciones ───────────── */
@@ -893,7 +914,10 @@ export class ServidorMcp {
         annotations: cambio,
       },
       ({ motor: m, base, instancia: i }) =>
-        ejecutar(() => ops.respaldarBase(objetivoBd(m, i), base)),
+        ejecutar(() => {
+          this.contarRespaldo();
+          return ops.respaldarBase(objetivoBd(m, i), base);
+        }),
     );
     mcp.registerTool(
       'restaurar_base',

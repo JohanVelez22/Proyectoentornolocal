@@ -8,7 +8,9 @@ import { afterEach, describe, expect, it, vi, type Mock } from 'vitest';
 import {
   AVISO_DATOS_NO_CONFIABLES,
   HERRAMIENTAS_MCP,
+  MAX_RESPALDOS_MCP,
   ServidorMcp,
+  VENTANA_RESPALDOS_MCP_MS,
   type CierreConfirmacion,
   type OperacionesMcp,
   type SolicitudConfirmacion,
@@ -137,7 +139,7 @@ interface Montaje {
 }
 
 async function montar(
-  o: { ops?: OperacionesMcp; plazoConfirmacionMs?: number } = {},
+  o: { ops?: OperacionesMcp; plazoConfirmacionMs?: number; ahora?: () => number } = {},
 ): Promise<Montaje> {
   const ops = o.ops ?? operacionesFalsas();
   const confirmaciones: SolicitudConfirmacion[] = [];
@@ -150,6 +152,7 @@ async function montar(
     emitirConfirmacion: (s) => confirmaciones.push(s),
     emitirCierre: (c) => cierres.push(c),
     ...(o.plazoConfirmacionMs !== undefined ? { plazoConfirmacionMs: o.plazoConfirmacionMs } : {}),
+    ...(o.ahora ? { ahora: o.ahora } : {}),
   });
   servidores.push(servidor);
   await servidor.iniciar();
@@ -609,6 +612,23 @@ describe('ServidorMcp: herramientas', () => {
     expect(m.ops.crearBase).toHaveBeenCalledWith('mysql', 'nueva');
     await c.callTool({ name: 'iniciar_servicio', arguments: { id: 'php-8.4' } });
     expect(m.ops.iniciarServicio).toHaveBeenCalledWith('php-8.4');
+  });
+
+  it('los respaldos pedidos por un asistente tienen tope por tiempo', async () => {
+    let reloj = 1_000_000;
+    const m = await montar({ ahora: () => reloj });
+    const c = await conectar(m.url);
+    const pedir = () =>
+      c.callTool({ name: 'respaldar_base', arguments: { motor: 'mysql', base: 'tienda' } });
+    for (let i = 0; i < MAX_RESPALDOS_MCP; i++) expect((await pedir()).isError).toBeFalsy();
+    const pasado = await pedir();
+    expect(pasado.isError).toBe(true);
+    expect(textoDe(pasado)).toMatch(/respaldos/);
+    expect(m.ops.respaldarBase).toHaveBeenCalledTimes(MAX_RESPALDOS_MCP);
+    // Pasado el rato, vuelve a poder.
+    reloj += VENTANA_RESPALDOS_MCP_MS + 1;
+    expect((await pedir()).isError).toBeFalsy();
+    expect(m.ops.respaldarBase).toHaveBeenCalledTimes(MAX_RESPALDOS_MCP + 1);
   });
 
   it('argumentos inválidos dan un error de herramienta', async () => {
