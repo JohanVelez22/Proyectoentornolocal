@@ -14,6 +14,7 @@ import { r11De } from '../r11/de';
 import { p10De } from '../p10/de';
 import { p2De } from '../p2/de';
 import { p3De } from '../p3/de';
+import { p7De } from '../p7/de';
 import { q5bDe } from '../q5b/de';
 import { telegramPantallaDe } from '../telegramPantalla/de';
 
@@ -71,6 +72,7 @@ export const deExtra: TextosParciales = {
     codigos: {
       ...terminalRemotaDe.codigos,
       ...agendaDe.codigos,
+      ...p7De.codigos,
       ...editoresDe.codigos,
       ...githubDe.codigos,
       ...piezasTerminalDe.codigos,
@@ -7179,6 +7181,7 @@ export const deExtra: TextosParciales = {
   p10: p10De,
   p2: p2De,
   p3: p3De,
+  p7: p7De.ui,
   telegramPantalla: telegramPantallaDe,
   github: githubDe.ui,
   primerosPasos: {

@@ -14,6 +14,7 @@ import { r11Ru } from '../r11/ru';
 import { p10Ru } from '../p10/ru';
 import { p2Ru } from '../p2/ru';
 import { p3Ru } from '../p3/ru';
+import { p7Ru } from '../p7/ru';
 import { q5bRu } from '../q5b/ru';
 import { telegramPantallaRu } from '../telegramPantalla/ru';
 
@@ -76,6 +77,7 @@ export const ruExtra: TextosParciales = {
     codigos: {
       ...terminalRemotaRu.codigos,
       ...agendaRu.codigos,
+      ...p7Ru.codigos,
       ...editoresRu.codigos,
       ...githubRu.codigos,
       ...piezasTerminalRu.codigos,
@@ -6988,6 +6990,7 @@ export const ruExtra: TextosParciales = {
   p10: p10Ru,
   p2: p2Ru,
   p3: p3Ru,
+  p7: p7Ru.ui,
   telegramPantalla: telegramPantallaRu,
   github: githubRu.ui,
   primerosPasos: {

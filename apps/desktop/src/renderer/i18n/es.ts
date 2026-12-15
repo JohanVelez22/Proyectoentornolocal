@@ -12,6 +12,7 @@ import { r11Es } from './r11/es';
 import { p10Es } from './p10/es';
 import { p2Es } from './p2/es';
 import { p3Es } from './p3/es';
+import { p7Es } from './p7/es';
 import { q5bEs } from './q5b/es';
 import { telegramPantallaEs } from './telegramPantalla/es';
 import { githubEs } from './github/es';
@@ -123,6 +124,7 @@ export const es = {
     codigos: {
       ...terminalRemotaEs.codigos,
       ...agendaEs.codigos,
+      ...p7Es.codigos,
       ...editoresEs.codigos,
       ...githubEs.codigos,
       ...piezasTerminalEs.codigos,
@@ -12512,6 +12514,7 @@ export const es = {
   p10: p10Es,
   p2: p2Es,
   p3: p3Es,
+  p7: p7Es.ui,
   telegramPantalla: telegramPantallaEs,
   github: githubEs.ui,
 };

@@ -14,6 +14,7 @@ import { r11Hi } from '../r11/hi';
 import { p10Hi } from '../p10/hi';
 import { p2Hi } from '../p2/hi';
 import { p3Hi } from '../p3/hi';
+import { p7Hi } from '../p7/hi';
 import { q5bHi } from '../q5b/hi';
 import { telegramPantallaHi } from '../telegramPantalla/hi';
 
@@ -67,6 +68,7 @@ export const hiExtra: TextosParciales = {
     codigos: {
       ...terminalRemotaHi.codigos,
       ...agendaHi.codigos,
+      ...p7Hi.codigos,
       ...editoresHi.codigos,
       ...githubHi.codigos,
       ...piezasTerminalHi.codigos,
@@ -6641,6 +6643,7 @@ export const hiExtra: TextosParciales = {
   p10: p10Hi,
   p2: p2Hi,
   p3: p3Hi,
+  p7: p7Hi.ui,
   telegramPantalla: telegramPantallaHi,
   github: githubHi.ui,
   primerosPasos: {

@@ -19,6 +19,7 @@ import { r11Pt } from './r11/pt';
 import { p10Pt } from './p10/pt';
 import { p2Pt } from './p2/pt';
 import { p3Pt } from './p3/pt';
+import { p7Pt } from './p7/pt';
 import { q5bPt } from './q5b/pt';
 import { telegramPantallaPt } from './telegramPantalla/pt';
 
@@ -129,6 +130,7 @@ export const pt: Textos = {
     codigos: {
       ...terminalRemotaPt.codigos,
       ...agendaPt.codigos,
+      ...p7Pt.codigos,
       ...editoresPt.codigos,
       ...githubPt.codigos,
       ...piezasTerminalPt.codigos,
@@ -12510,6 +12512,7 @@ export const pt: Textos = {
   p10: p10Pt,
   p2: p2Pt,
   p3: p3Pt,
+  p7: p7Pt.ui,
   telegramPantalla: telegramPantallaPt,
   github: githubPt.ui,
 };

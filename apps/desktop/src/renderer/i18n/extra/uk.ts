@@ -14,6 +14,7 @@ import { r11Uk } from '../r11/uk';
 import { p10Uk } from '../p10/uk';
 import { p2Uk } from '../p2/uk';
 import { p3Uk } from '../p3/uk';
+import { p7Uk } from '../p7/uk';
 import { q5bUk } from '../q5b/uk';
 import { telegramPantallaUk } from '../telegramPantalla/uk';
 
@@ -76,6 +77,7 @@ export const ukExtra: TextosParciales = {
     codigos: {
       ...terminalRemotaUk.codigos,
       ...agendaUk.codigos,
+      ...p7Uk.codigos,
       ...editoresUk.codigos,
       ...githubUk.codigos,
       ...piezasTerminalUk.codigos,
@@ -6992,6 +6994,7 @@ export const ukExtra: TextosParciales = {
   p10: p10Uk,
   p2: p2Uk,
   p3: p3Uk,
+  p7: p7Uk.ui,
   telegramPantalla: telegramPantallaUk,
   github: githubUk.ui,
   primerosPasos: {
