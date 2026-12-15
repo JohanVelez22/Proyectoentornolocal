@@ -611,9 +611,12 @@ export class Git {
     return [...pre, orden, ...extra.filter((x) => !resto.includes(x)), ...resto];
   }
 
-  /** ¿El índice del repositorio tiene submódulos? Ante la duda, sí. Solo lee el índice. */
+  /**
+   * ¿El índice del repositorio tiene submódulos? Ante la duda, sí. Solo lee el índice, y entero:
+   * la carpeta del proyecto puede ser una subcarpeta del repositorio.
+   */
   private async tieneSubmodulos(carpeta: string, pre: readonly string[]): Promise<boolean> {
-    const r = await this.exec(this.rutaGit(), [...pre, 'ls-files', '--stage', '-z'], {
+    const r = await this.exec(this.rutaGit(), [...pre, 'ls-files', '--stage', '-z', '--', ':/'], {
       cwd: carpeta,
       timeoutMs: 30_000,
       env: this.entornoGit(),

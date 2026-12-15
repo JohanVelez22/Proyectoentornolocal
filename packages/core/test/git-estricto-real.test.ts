@@ -282,6 +282,23 @@ describe.skipIf(!hayGit)('git real en un proyecto que no es de confianza', () =>
   );
 
   it(
+    'el proyecto es una subcarpeta: los submódulos del resto del repositorio también cuentan',
+    async () => {
+      await nuevaBase();
+      const { raiz } = await conSubmodulo();
+      const web = path.join(raiz, 'web');
+      mkdirSync(web);
+      writeFileSync(path.join(web, 'w.txt'), 'web\n');
+      await real(raiz, 'add', 'web/w.txt');
+      await expect(sinConfianza().commitPreparado(web, 'x')).rejects.toMatchObject({
+        codigo: 'git.config_no_confiable',
+        datos: { clave: 'submodule' },
+      });
+    },
+    PLAZO,
+  );
+
+  it(
     'sin submódulos y con una configuración normal, todo sigue funcionando',
     async () => {
       await nuevaBase();
