@@ -999,6 +999,12 @@ const api: ApiEntorno = {
     descomprimirExtraer: (archivo, destino, opciones) =>
       invocar('herramientas.descomprimirExtraer', archivo, destino, opciones),
     descomprimirCancelar: () => invocar('herramientas.descomprimirCancelar'),
+    descomprimirProbar: (archivo, opciones) =>
+      invocar('herramientas.descomprimirProbar', archivo, opciones),
+    comprimirFormatos: () => invocar('herramientas.comprimirFormatos'),
+    comprimir: (origenes, destino, opciones) =>
+      invocar('herramientas.comprimir', origenes, destino, opciones),
+    comprimirCancelar: () => invocar('herramientas.comprimirCancelar'),
     juegoEstado: () => invocar('herramientas.juegoEstado'),
     juegoEjecutar: (pedido) => invocar('herramientas.juegoEjecutar', pedido),
     juegoDetener: () => invocar('herramientas.juegoDetener'),
