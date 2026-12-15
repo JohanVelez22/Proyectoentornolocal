@@ -40,7 +40,7 @@ import { Notificador } from './notificaciones';
 import { AvisosAgenda } from './avisosAgenda';
 import { GestorAlarmas, registrarIpcAlarma } from './ventanaAlarma';
 import { crearVentanaAlarma } from './ventanaAlarmaElectron';
-import { mensajeCorreoAlarma, mensajeCorreoAviso } from './correoP4';
+import { avisoCorreoPausado, mensajeCorreoAlarma, mensajeCorreoAviso } from './correoP4';
 import { textosP4Main } from '../shared/textosP4';
 import { textoAviso } from '../shared/textosAvisos';
 import {
@@ -679,7 +679,8 @@ if (errorCarpetaDatos !== null) {
       config: async () => (await n.config.leer()).p4.correo,
       proveedor: (id) => n.smtp.proveedor(id),
       clave: (id) => secretos.leer(`smtp:${id}`),
-      alPausar: () => console.error('Avisos por correo: en pausa tras varios fallos seguidos.'),
+      // La pausa se dice en la campana, con «Reintentar» y con cuánto dura.
+      alPausar: (hasta) => void n.avisos.publicar(avisoCorreoPausado(hasta, Date.now())),
     });
     n.eventos.on('aviso:nuevo', (a) => {
       const m = mensajeCorreoAviso(a, textoAviso(idioma, a), textosP4Main(idioma));

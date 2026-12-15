@@ -1529,6 +1529,7 @@ describe('registrarIpc', () => {
         'remotos.abrirNovedad',
         'avisosCorreo.estado',
         'avisosCorreo.probar',
+        'avisosCorreo.reintentar',
         'agenda.crearNota',
         'agenda.editarNota',
         'agenda.borrarNota',

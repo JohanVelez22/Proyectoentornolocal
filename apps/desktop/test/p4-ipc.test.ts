@@ -223,7 +223,11 @@ describe('IPC de los ajustes de P4 y de los avisos por correo', () => {
     expect(enviados[0]!.para).toBe('destino@example.com');
     expect(enviados[0]!.mensaje.asunto).toBe('Prueba de avisos de WolfCore Dev');
     expect(JSON.stringify(r)).not.toContain('clave-secreta');
-    expect(await ruta('avisosCorreo.estado')(n, s)).toEqual({ enviadosHoy: 1, pausado: false });
+    expect(await ruta('avisosCorreo.estado')(n, s)).toEqual({
+      enviadosHoy: 1,
+      pausado: false,
+      pausadoHasta: null,
+    });
   });
 
   it('la dirección se valida igual en la ventana', () => {

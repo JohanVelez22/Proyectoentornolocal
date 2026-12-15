@@ -3,7 +3,14 @@
  * sin SMTP): el envío lo hace `CorreoAvisos` del núcleo, que además quita cualquier cosa con forma
  * de clave, limita cuántos salen al día y se pausa si el servidor falla varias veces seguidas.
  */
-import type { Aviso, AvisoAgenda, CategoriaCorreo, IdiomaUi, MensajeCorreo } from '@pel/core';
+import type {
+  Aviso,
+  AvisoAgenda,
+  CategoriaCorreo,
+  EntradaAviso,
+  IdiomaUi,
+  MensajeCorreo,
+} from '@pel/core';
 import type { TextoAviso } from '../shared/textosAvisos';
 import { textoPrevio, type TextosP4Main } from '../shared/textosP4';
 
@@ -12,6 +19,26 @@ export const CATEGORIA_DE_CODIGO: Readonly<Record<string, CategoriaCorreo>> = {
   'git.cambios_remotos': 'repos',
   'app.version_nueva': 'version',
 };
+
+/** Código del aviso de la campana que dice que los correos quedaron en pausa. */
+export const AVISO_CORREO_PAUSADO = 'avisos.correo_pausado';
+
+/**
+ * El aviso de la campana cuando los correos se pausan por fallos seguidos: dice cuánto dura la
+ * pausa y ofrece «Reintentar». Cada pausa es un aviso distinto (la fuente lleva su caducidad).
+ */
+export function avisoCorreoPausado(hasta: number, ahora: number): EntradaAviso {
+  return {
+    nivel: 'aviso',
+    tipo: 'doctor',
+    codigo: AVISO_CORREO_PAUSADO,
+    datos: {
+      n: Math.max(1, Math.round((hasta - ahora) / 3_600_000)),
+      fuente: `correo-pausado:${hasta}`,
+    },
+    accion: { ruta: 'ajustes', foco: 'funciones' },
+  };
+}
 
 /** El correo de un aviso de la campana, o null si ese aviso no sale por correo. */
 export function mensajeCorreoAviso(

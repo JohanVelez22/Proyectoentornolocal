@@ -5,9 +5,11 @@
  * registros: la entrega quien llama, sacada del almacén cifrado, solo en el momento de enviar.
  *
  * Reglas: un correo lleva un asunto y un texto cortos, sin rutas ni secretos; como mucho
- * `MAX_CORREOS_DIA` al día y, tras `MAX_FALLOS_SEGUIDOS` fallos seguidos, se pausa hasta que la
- * persona cambie la configuración o envíe una prueba que salga bien. «Enviar prueba» exige
- * `confirmado === true`.
+ * `MAX_CORREOS_DIA` al día y, tras `MAX_FALLOS_SEGUIDOS` fallos seguidos, se pausa. La pausa
+ * caduca sola (`PAUSA_CORREO_MS`, y el doble cada vez que el primer intento tras ella vuelve a
+ * fallar, hasta `PAUSA_CORREO_MAX_MS`) y también se levanta si la persona pulsa «Reintentar»,
+ * cambia la configuración o envía una prueba que sale bien. Cada pausa se avisa (`alPausar`).
+ * «Enviar prueba» exige `confirmado === true`.
  */
 import { quitarSecretos } from '../chat/guardia';
 import { ErrorWolf } from '../errores';
@@ -23,6 +25,10 @@ export const MAX_CORREOS_DIA = 20;
 export const MAX_FALLOS_SEGUIDOS = 3;
 /** De los correos del día, los que como mucho pueden ser de algo que no sea una alarma. */
 export const MAX_CORREOS_DIA_NO_ALARMAS = 12;
+/** Lo que dura la primera pausa; después se vuelve a intentar sin que nadie haga nada. */
+export const PAUSA_CORREO_MS = 60 * 60_000;
+/** Tope de una pausa (un servidor caído días enteros se reintenta al menos una vez al día). */
+export const PAUSA_CORREO_MAX_MS = 24 * 60 * 60_000;
 const DIA_MS = 86_400_000;
 const MAX_ASUNTO = 150;
 const MAX_TEXTO = 1000;
@@ -47,6 +53,8 @@ export interface EstadoCorreoAvisos {
   enviadosHoy: number;
   /** Pausado tras varios fallos seguidos. */
   pausado: boolean;
+  /** Cuándo caduca la pausa y se vuelve a intentar (ISO); null si no está pausado. */
+  pausadoHasta: string | null;
 }
 
 export interface DepsCorreoAvisos {
@@ -63,8 +71,8 @@ export interface DepsCorreoAvisos {
     mensaje: MensajeCorreo,
     o?: OpcionesProbarEnvio,
   ) => Promise<ResultadoEnvio>;
-  /** Se pausó por fallos seguidos (la app lo cuenta en la campana). */
-  alPausar?: () => void;
+  /** Se pausó por fallos seguidos, hasta ese momento (ms): la app lo cuenta en la campana. */
+  alPausar?: (hasta: number) => void;
   ahora?: () => number;
 }
 
@@ -94,7 +102,10 @@ export class CorreoAvisos {
   /** De esos, los que no fueron de una alarma. */
   private otros: number[] = [];
   private fallos = 0;
-  private pausado = false;
+  /** Momento (ms) en que caduca la pausa; null si no hay pausa. */
+  private pausadoHasta: number | null = null;
+  /** Lo que durará la próxima pausa: crece si tras una pausa el servidor sigue fallando. */
+  private pausaMs = PAUSA_CORREO_MS;
 
   constructor(private readonly d: DepsCorreoAvisos) {}
 
@@ -132,14 +143,33 @@ export class CorreoAvisos {
     }
   }
 
-  estado(): EstadoCorreoAvisos {
-    return { enviadosHoy: this.recientes().length, pausado: this.pausado };
+  /**
+   * ¿Sigue la pausa? Al caducar se levanta sola, pero con los fallos a uno del tope: si el primer
+   * intento vuelve a fallar, se pausa otra vez (y más tiempo) en vez de gastar tres envíos.
+   */
+  private enPausa(): boolean {
+    if (this.pausadoHasta === null) return false;
+    if (this.ahora() < this.pausadoHasta) return true;
+    this.pausadoHasta = null;
+    this.fallos = MAX_FALLOS_SEGUIDOS - 1;
+    return false;
   }
 
-  /** La persona cambió la configuración: se vuelve a intentar. */
+  estado(): EstadoCorreoAvisos {
+    const pausado = this.enPausa();
+    return {
+      enviadosHoy: this.recientes().length,
+      pausado,
+      pausadoHasta:
+        pausado && this.pausadoHasta !== null ? new Date(this.pausadoHasta).toISOString() : null,
+    };
+  }
+
+  /** «Reintentar», o la persona cambió la configuración: se vuelve a intentar desde cero. */
   reanudar(): void {
     this.fallos = 0;
-    this.pausado = false;
+    this.pausadoHasta = null;
+    this.pausaMs = PAUSA_CORREO_MS;
   }
 
   /** `hueco`: el apartado con `reservar`; si no se llega a enviar, se devuelve. */
@@ -186,7 +216,7 @@ export class CorreoAvisos {
     }
     if (!c.activo || c[categoria] !== true) return 'apagado';
     if (c.proveedorId === null || !destinatarioValido(c.para)) return 'sin_configurar';
-    if (this.pausado) return 'pausado';
+    if (this.enPausa()) return 'pausado';
     // Lo que no es una alarma tiene su propio tope: no deja a las alarmas sin cupo.
     const hueco = this.reservar(categoria === 'alarmas');
     if (hueco === null) return 'limite';
@@ -198,13 +228,16 @@ export class CorreoAvisos {
     }
     if (ok) {
       this.fallos = 0;
+      this.pausaMs = PAUSA_CORREO_MS;
       return 'enviado';
     }
     this.fallos += 1;
-    if (this.fallos >= MAX_FALLOS_SEGUIDOS && !this.pausado) {
-      this.pausado = true;
+    if (this.fallos >= MAX_FALLOS_SEGUIDOS && this.pausadoHasta === null) {
+      const hasta = this.ahora() + this.pausaMs;
+      this.pausadoHasta = hasta;
+      this.pausaMs = Math.min(PAUSA_CORREO_MAX_MS, this.pausaMs * 2);
       try {
-        this.d.alPausar?.();
+        this.d.alPausar?.(hasta);
       } catch {
         // Un oyente que falla no cambia el resultado.
       }

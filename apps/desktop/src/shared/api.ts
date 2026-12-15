@@ -3735,6 +3735,8 @@ export interface ApiEntorno {
     estado(): Promise<EstadoCorreoAvisos>;
     /** «Enviar prueba»: exige `confirmado: true`. */
     probar(confirmado: boolean): Promise<ResultadoEnvio>;
+    /** «Reintentar» del aviso de pausa: levanta la pausa por fallos seguidos. */
+    reintentar(): Promise<EstadoCorreoAvisos>;
   };
   /** Reloj (P10): alarmas persistentes, temporizadores y zonas; suenan desde el proceso principal. */
   reloj: {
@@ -4961,6 +4963,7 @@ export const RUTAS_IPC = [
   'remotos.abrirNovedad',
   'avisosCorreo.estado',
   'avisosCorreo.probar',
+  'avisosCorreo.reintentar',
   'agenda.crearNota',
   'agenda.editarNota',
   'agenda.borrarNota',

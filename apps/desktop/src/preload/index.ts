@@ -1236,6 +1236,7 @@ const api: ApiEntorno = {
   avisosCorreo: {
     estado: () => invocar('avisosCorreo.estado'),
     probar: (confirmado) => invocar('avisosCorreo.probar', confirmado),
+    reintentar: () => invocar('avisosCorreo.reintentar'),
   },
   reloj: {
     estado: () => invocar('reloj.estado'),

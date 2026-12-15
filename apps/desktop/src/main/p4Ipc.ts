@@ -173,6 +173,11 @@ export const MANEJADORES_P4 = {
   },
   // ---- Avisos por correo ----
   'avisosCorreo.estado': (_n, s) => s.correoAvisos().estado(),
+  /** «Reintentar» del aviso de pausa: los correos vuelven a salir sin esperar a que caduque. */
+  'avisosCorreo.reintentar': (_n, s) => {
+    s.correoAvisos().reanudar();
+    return s.correoAvisos().estado();
+  },
   /** «Enviar prueba»: exige la confirmación del diálogo. Devuelve si salió o el código del fallo. */
   'avisosCorreo.probar': async (_n, s, confirmado) => {
     confirmadoChat(confirmado);

@@ -4,6 +4,8 @@ import {
   MAX_CORREOS_DIA,
   MAX_CORREOS_DIA_NO_ALARMAS,
   MAX_FALLOS_SEGUIDOS,
+  PAUSA_CORREO_MAX_MS,
+  PAUSA_CORREO_MS,
   type ConfigCorreoAvisos,
   type DepsCorreoAvisos,
 } from '../src/avisos/correoAvisos';
@@ -79,7 +81,7 @@ describe('avisos por correo', () => {
     const m = montar();
     expect(await m.correo.avisar('alarmas', MENSAJE)).toBe('enviado');
     expect(m.enviados).toEqual([{ para: 'destino@example.com', clave: CLAVE, mensaje: MENSAJE }]);
-    expect(m.correo.estado()).toEqual({ enviadosHoy: 1, pausado: false });
+    expect(m.correo.estado()).toEqual({ enviadosHoy: 1, pausado: false, pausadoHasta: null });
   });
 
   it('cada categoría se puede apagar por separado', async () => {
@@ -181,6 +183,45 @@ describe('avisos por correo', () => {
     m.resultado.valor = { ok: true, idMensaje: '<2@x>' };
     expect(await m.correo.probar(true, MENSAJE)).toEqual({ ok: true, idMensaje: '<2@x>' });
     expect(m.correo.estado().pausado).toBe(false);
+    expect(await m.correo.avisar('alarmas', MENSAJE)).toBe('enviado');
+  });
+
+  it('la pausa caduca sola: tras ella se intenta una vez y, si vuelve a fallar, dura el doble (N8)', async () => {
+    const hasta: number[] = [];
+    const m = montar({ alPausar: (h) => void hasta.push(h) });
+    m.resultado.valor = { ok: false, codigo: 'correo.auth' };
+    for (let i = 0; i < MAX_FALLOS_SEGUIDOS; i++) await m.correo.avisar('alarmas', MENSAJE);
+    // El aviso de la pausa dice hasta cuándo.
+    expect(hasta).toEqual([m.reloj.t + PAUSA_CORREO_MS]);
+    expect(m.correo.estado().pausadoHasta).toBe(new Date(hasta[0]!).toISOString());
+    m.reloj.t += PAUSA_CORREO_MS - 1;
+    expect(await m.correo.avisar('alarmas', MENSAJE)).toBe('pausado');
+    // Caducó: un solo intento; como falla, otra pausa (más larga) y otro aviso.
+    m.reloj.t += 1;
+    expect(m.correo.estado()).toMatchObject({ pausado: false, pausadoHasta: null });
+    expect(await m.correo.avisar('alarmas', MENSAJE)).toBe('fallo');
+    expect(hasta).toEqual([hasta[0], m.reloj.t + 2 * PAUSA_CORREO_MS]);
+    expect(await m.correo.avisar('alarmas', MENSAJE)).toBe('pausado');
+    // Nunca pasa del tope.
+    for (let i = 0; i < 10; i++) {
+      m.reloj.t = hasta[hasta.length - 1]!;
+      await m.correo.avisar('alarmas', MENSAJE);
+    }
+    expect(hasta[hasta.length - 1]! - m.reloj.t).toBe(PAUSA_CORREO_MAX_MS);
+    // El servidor volvió: al caducar la pausa el correo sale y todo vuelve a empezar.
+    m.reloj.t = hasta[hasta.length - 1]!;
+    m.resultado.valor = { ok: true, idMensaje: '<3@x>' };
+    expect(await m.correo.avisar('alarmas', MENSAJE)).toBe('enviado');
+    expect(m.correo.estado().pausado).toBe(false);
+  });
+
+  it('«Reintentar» levanta la pausa sin esperar a que caduque (N8)', async () => {
+    const m = montar();
+    m.resultado.valor = { ok: false, codigo: 'correo.auth' };
+    for (let i = 0; i < MAX_FALLOS_SEGUIDOS; i++) await m.correo.avisar('alarmas', MENSAJE);
+    expect(m.correo.estado().pausado).toBe(true);
+    m.correo.reanudar();
+    m.resultado.valor = { ok: true, idMensaje: '<4@x>' };
     expect(await m.correo.avisar('alarmas', MENSAJE)).toBe('enviado');
   });
 
