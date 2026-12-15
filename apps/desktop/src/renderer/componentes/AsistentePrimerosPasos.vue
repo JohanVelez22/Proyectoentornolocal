@@ -976,19 +976,25 @@ const tituloPaso = computed(() => {
         <section v-if="PASOS[actual] === 'bienvenida'" data-paso="bienvenida" class="paso">
           <p class="texto">{{ t.bienvenida.texto }}</p>
           <div class="preferencias">
-            <div class="campo">
-              <span class="etiqueta-campo">{{ t.bienvenida.idioma }}</span>
-              <SelectorIdioma />
-            </div>
-            <div class="campo">
-              <span class="etiqueta-campo">{{ t.bienvenida.tema }}</span>
-              <SelectorTema etiquetado />
-            </div>
-            <!-- P5: una sola pregunta, con una línea por perfil; se aplica al elegir. -->
-            <div class="campo" data-perfil-uso>
+            <!--
+              Segunda pasada del 15 dic: lo principal es el perfil, entero y sin desplazarse. El
+              idioma (ya viene del sistema) y el tema quedan debajo, juntos y en un desplegable;
+              antes 22 casillas de idioma llenaban la pantalla.
+            -->
+            <div class="campo campo--principal" data-perfil-uso>
               <span class="etiqueta-campo">{{ textos.p5.pregunta }}</span>
               <SelectorPerfilUso />
               <span class="nota">{{ textos.p5.notaAsistente }}</span>
+            </div>
+            <div class="par-campos">
+              <div class="campo" data-campo-idioma>
+                <span class="etiqueta-campo">{{ t.bienvenida.idioma }}</span>
+                <SelectorIdioma desplegable />
+              </div>
+              <div class="campo">
+                <span class="etiqueta-campo">{{ t.bienvenida.tema }}</span>
+                <SelectorTema etiquetado />
+              </div>
             </div>
           </div>
           <p class="nota">{{ t.bienvenida.nota }}</p>
@@ -1635,7 +1641,26 @@ h2 {
 .preferencias {
   display: flex;
   flex-direction: column;
+  gap: var(--wc-esp-6);
+}
+.par-campos {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
   gap: var(--wc-esp-4);
+}
+.par-campos > .campo:first-child {
+  flex: 0 1 260px;
+  min-width: 200px;
+}
+.campo--principal > .etiqueta-campo {
+  font-size: var(--wc-texto-lg);
+}
+/* Cuatro perfiles en dos columnas iguales (la regla `.perfiles` de los chips de Stack no aplica). */
+.campo--principal > :deep(.perfiles) {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--wc-esp-3);
 }
 .campo,
 .carpeta,
