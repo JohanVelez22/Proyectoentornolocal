@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { CloudOutline, DownloadOutline, PlayOutline } from '@vicons/ionicons5';
-import { NButton, NCheckbox, NIcon, NProgress, NSelect, NSpin, NTag } from 'naive-ui';
+import { NButton, NCheckbox, NIcon, NProgress, NSpin, NTag } from 'naive-ui';
 import { computed, onMounted, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import type { IdNivelIa, ModeloEvaluado, NivelEvaluado, RecomendacionIa } from '../../shared/api';
@@ -34,6 +34,7 @@ import FranjaEquipoIa from './FranjaEquipoIa.vue';
 import ProgresoInstalacion from './ProgresoInstalacion.vue';
 import AsistentePasos from './comun/AsistentePasos.vue';
 import BotonConMotivo from './comun/BotonConMotivo.vue';
+import Desplegable from './Desplegable.vue';
 
 /**
  * «Preparar la IA local» (ronda del 11 dic, P6): instalar Ollama, encenderlo, elegir los modelos
@@ -755,7 +756,7 @@ function reintentar(id: string): void {
         <div class="guia-campos">
           <label class="guia-campo">
             <span class="guia-etiqueta">{{ t.asignar.zenpas }}</span>
-            <NSelect
+            <Desplegable
               v-model:value="paraZenpas"
               :options="aOpciones(paraChat)"
               :placeholder="t.asignar.ninguno"
@@ -764,7 +765,7 @@ function reintentar(id: string): void {
           </label>
           <label class="guia-campo">
             <span class="guia-etiqueta">{{ t.asignar.chat }}</span>
-            <NSelect
+            <Desplegable
               v-model:value="paraElChat"
               :options="aOpciones(paraChat)"
               :placeholder="t.asignar.ninguno"
@@ -773,7 +774,7 @@ function reintentar(id: string): void {
           </label>
           <label class="guia-campo">
             <span class="guia-etiqueta">{{ t.asignar.incrustaciones }}</span>
-            <NSelect
+            <Desplegable
               v-model:value="paraIncrustaciones"
               :options="aOpciones(opcionesIncrustaciones)"
               :placeholder="t.asignar.ninguno"
