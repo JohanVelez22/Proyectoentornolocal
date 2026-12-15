@@ -4,6 +4,8 @@ import {
   ColorPaletteOutline,
   ContrastOutline,
   MoonOutline,
+  Star,
+  StarOutline,
   SunnyOutline,
 } from '@vicons/ionicons5';
 import { temaEsOscuro, type IdTema } from '@pel/core';
@@ -19,6 +21,7 @@ import { nombreTema } from '../utilidades/nombreTema';
 /**
  * Cambio rápido de tema en la barra superior: seguir al sistema, el tema claro o el oscuro que el
  * usuario eligió para cada modo, y «Más temas…», que abre la galería de Ajustes › Apariencia.
+ * P4b: cada tema lleva una estrella; los marcados (hasta 6) quedan arriba y se cambian con un clic.
  */
 /**
  * `compacto` se conserva por compatibilidad con la barra superior (siempre es el botón).
@@ -37,19 +40,68 @@ const icono = (k: TemaUi): Component =>
   k === 'sistema' ? ContrastOutline : temaEsOscuro(k) ? MoonOutline : SunnyOutline;
 const iconoDe = (k: TemaUi) => () => h(NIcon, null, { default: () => h(icono(k)) });
 
+const tf = textos.p4.temas;
+
+async function alternarFavorito(id: IdTema): Promise<void> {
+  try {
+    await preferencias.alternarFavorito(id);
+  } catch (e) {
+    notification.error({ title: t.errorGuardar, content: mensajeDeError(e), duration: 6000 });
+  }
+}
+
+/** Nombre del tema con su estrella: marcarla no cambia de tema ni cierra el menú. */
+function etiquetaConEstrella(id: IdTema) {
+  return () => {
+    const marcado = preferencias.temasFavoritos.includes(id);
+    const lleno = !marcado && preferencias.favoritosLlenos;
+    const rotulo = marcado ? tf.quitar : lleno ? tf.lleno : tf.marcar;
+    const alternar = (e: Event): void => {
+      e.stopPropagation();
+      e.preventDefault();
+      if (!lleno) void alternarFavorito(id);
+    };
+    return h('span', { style: 'display:flex;align-items:center;gap:var(--wc-esp-3);width:100%' }, [
+      h('span', { style: 'flex:1' }, nombreTema(id)),
+      h(
+        'span',
+        {
+          role: 'button',
+          tabindex: 0,
+          'aria-pressed': marcado,
+          'aria-disabled': lleno,
+          'aria-label': `${rotulo}: ${nombreTema(id)}`,
+          title: rotulo,
+          'data-testid': `tema-favorito-${id}`,
+          style: `display:inline-flex;padding:var(--wc-esp-1);border-radius:var(--wc-radio-sm);cursor:${lleno ? 'default' : 'pointer'};opacity:${lleno ? 0.4 : 1};color:${marcado ? 'var(--acento)' : 'inherit'}`,
+          onClick: alternar,
+          onKeydown: (e: KeyboardEvent) => {
+            if (e.key === 'Enter' || e.key === ' ') alternar(e);
+          },
+        },
+        [h(NIcon, { size: 16 }, { default: () => h(marcado ? Star : StarOutline) })],
+      ),
+    ]);
+  };
+}
+
 const opciones = computed(() => {
   const claro: IdTema = preferencias.temaSistemaClaro;
   const oscuro: IdTema = preferencias.temaSistemaOscuro;
   const fijo = preferencias.tema;
-  const lista = [
-    { key: 'sistema', label: textos.temasUi.modoSistema, icon: iconoDe('sistema') },
-    { key: claro, label: nombreTema(claro), icon: iconoDe(claro) },
-    { key: oscuro, label: nombreTema(oscuro), icon: iconoDe(oscuro) },
-  ];
+  // En el asistente de primeros pasos el menú es el de siempre (sin estrellas).
+  const etiqueta = (id: IdTema) => (props.etiquetado ? nombreTema(id) : etiquetaConEstrella(id));
+  const tema = (id: IdTema) => ({ key: id as string, label: etiqueta(id), icon: iconoDe(id) });
+  // Los favoritos van arriba, en el orden en que se marcaron; después, los demás sin repetir.
+  const favoritos: IdTema[] = props.etiquetado ? [] : [...preferencias.temasFavoritos];
+  const resto: IdTema[] = [claro, oscuro];
   // Un tema fijo que no es ninguno de los dos también se ve (marcado) en la lista.
-  if (fijo !== 'sistema' && fijo !== claro && fijo !== oscuro) {
-    lista.push({ key: fijo, label: nombreTema(fijo), icon: iconoDe(fijo) });
-  }
+  if (fijo !== 'sistema') resto.push(fijo);
+  const ids = [...new Set<IdTema>([...favoritos, ...resto])];
+  const lista: Record<string, unknown>[] = [
+    { key: 'sistema', label: textos.temasUi.modoSistema, icon: iconoDe('sistema') },
+    ...ids.map(tema),
+  ];
   if (props.etiquetado) return lista;
   return [
     ...lista,

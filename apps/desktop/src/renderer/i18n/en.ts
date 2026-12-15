@@ -13,6 +13,7 @@ import { qa022En } from './qa022/en';
 import { r11En } from './r11/en';
 import { p10En } from './p10/en';
 import { p4vozEn } from './p4voz/en';
+import { p4En } from './p4/en';
 import { p2En } from './p2/en';
 import { p3En } from './p3/en';
 import { q5bEn } from './q5b/en';
@@ -12446,6 +12447,7 @@ export const en: Textos = {
   r11: r11En,
   p10: p10En,
   p4voz: p4vozEn,
+  p4: p4En,
   p2: p2En,
   p3: p3En,
   telegramPantalla: telegramPantallaEn,

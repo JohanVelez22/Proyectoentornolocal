@@ -10,7 +10,9 @@
 import { existsSync } from 'node:fs';
 import { readFile, stat } from 'node:fs/promises';
 import {
+  APLAZAR_MAX_MS,
   AVISOS_POSPONER_MIN,
+  AVISOS_PREVIOS_MIN,
   ErrorWolf,
   LIMITES_AGENDA,
   LIMITES_RELOJ,
@@ -74,6 +76,16 @@ function entradaEvento(v: unknown): unknown {
   };
 }
 
+function avisosPrevios(v: unknown): number[] {
+  if (v === undefined) return [];
+  if (!Array.isArray(v) || v.length > AVISOS_PREVIOS_MIN.length) throw invalido('avisos previos');
+  return v.map((m) => {
+    if (typeof m !== 'number' || !(AVISOS_PREVIOS_MIN as readonly number[]).includes(m))
+      throw invalido('avisos previos');
+    return m;
+  });
+}
+
 function entradaRecordatorio(v: unknown): unknown {
   const o = objeto(v, 'recordatorio');
   return {
@@ -81,6 +93,10 @@ function entradaRecordatorio(v: unknown): unknown {
     cuando: entero(o['cuando'], 0, INSTANTE_MAX, 'fecha'),
     repetir: texto(o['repetir'], 10, 'repetición'),
     proyectoId: proyecto(o['proyectoId']),
+    // P4b: el motivo, los avisos previos (de la lista cerrada) y el tono.
+    motivo: texto(o['motivo'] ?? '', LIMITES_AGENDA.motivo, 'motivo'),
+    avisosPrevios: avisosPrevios(o['avisosPrevios']),
+    sonido: texto(o['sonido'] ?? 'suave', 20, 'sonido'),
   };
 }
 
@@ -150,6 +166,11 @@ export const MANEJADORES_AGENDA = {
     const m = entero(minutos, 1, LIMITES_RELOJ.posponerMin, 'minutos');
     if (!(AVISOS_POSPONER_MIN as readonly number[]).includes(m)) throw invalido('minutos');
     return n.agenda.posponer(id(i), m);
+  },
+  // «Otra hora» de la ventana de la alarma (P4b): un instante futuro, como mucho a un año.
+  'agenda.aplazar': (n, _s, i, hasta) => {
+    const ahora = Date.now();
+    return n.agenda.aplazar(id(i), entero(hasta, ahora + 1, ahora + APLAZAR_MAX_MS, 'hora'));
   },
   'agenda.descartar': (n, _s, i) => n.agenda.descartar(i === undefined ? undefined : id(i)),
   'agenda.crearNota': (n, _s, x) => n.agenda.crearNota(entradaNota(x)),

@@ -33,7 +33,12 @@ import type { EstadoLocales, LocalDetectado } from '../lobo/localesIa';
 import { MAX_BYTES_IMAGEN, MAX_IMAGENES_CHAT, MAX_TEXTO_CHAT } from './limites';
 import type { DocumentoChat } from './limitesDocumentos';
 import { validarImagenes } from './imagenes';
-import { AlmacenChat, type Conversacion, type ResumenConversacion } from './almacen';
+import {
+  AlmacenChat,
+  type Conversacion,
+  type ConversacionHallada,
+  type ResumenConversacion,
+} from './almacen';
 import { buscarSecretos, quitarSecretos, type HallazgoSecreto } from './guardia';
 import { clasificarPreguntaChat, REGLA_SISTEMA_CHAT } from './reglaChat';
 import {
@@ -386,6 +391,10 @@ export class ServicioChat {
 
   conversaciones(): Promise<ResumenConversacion[]> {
     return this.d.almacen.listar();
+  }
+  /** P4b: busca en los títulos y en el texto de las conversaciones guardadas. */
+  buscar(consulta: string): Promise<ConversacionHallada[]> {
+    return this.d.almacen.buscar(consulta);
   }
   obtener(id: string): Promise<Conversacion> {
     return this.d.almacen.obtener(id);

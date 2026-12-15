@@ -19,6 +19,7 @@ import {
   type Tray,
 } from 'electron';
 import {
+  CorreoAvisos,
   ejecutorPorDefecto,
   ErrorWolf,
   Nucleo,
@@ -36,6 +37,10 @@ import {
 import type { ApiSistema } from '../shared/api';
 import { Notificador } from './notificaciones';
 import { AvisosAgenda } from './avisosAgenda';
+import { GestorAlarmas, registrarIpcAlarma } from './ventanaAlarma';
+import { crearVentanaAlarma } from './ventanaAlarmaElectron';
+import { mensajeCorreoAlarma, mensajeCorreoAviso } from './correoP4';
+import { textosP4Main } from '../shared/textosP4';
 import { textoAviso } from '../shared/textosAvisos';
 import {
   actualizarEstadoBandeja,
@@ -657,6 +662,19 @@ if (errorCarpetaDatos !== null) {
       },
     });
     n.eventos.on('aviso:nuevo', (a) => void notificador.mostrar(a, textoAviso(idioma, a)));
+    // Avisos por correo (P4b): apagados por omisión; con el SMTP propio de Correo y su clave del
+    // almacén cifrado (nunca en la configuración ni en los registros). Solo la versión nueva de la
+    // app, los cambios remotos de los repositorios y las alarmas.
+    const correoAvisos = new CorreoAvisos({
+      config: async () => (await n.config.leer()).p4.correo,
+      proveedor: (id) => n.smtp.proveedor(id),
+      clave: (id) => secretos.leer(`smtp:${id}`),
+      alPausar: () => console.error('Avisos por correo: en pausa tras varios fallos seguidos.'),
+    });
+    n.eventos.on('aviso:nuevo', (a) => {
+      const m = mensajeCorreoAviso(a, textoAviso(idioma, a), textosP4Main(idioma));
+      if (m) void correoAvisos.avisar(m.categoria, m.mensaje).catch(() => undefined);
+    });
     // Telegram (G3t): otro canal de salida de los mismos avisos (solo con chat aprobado y tipo marcado).
     let loboTelegram: AsistenteLobo | null = null;
     const tg = crearTelegram({
@@ -693,13 +711,48 @@ if (errorCarpetaDatos !== null) {
       soportada: () => Notification.isSupported(),
       crear: (o) => new Notification(o),
       textos: () => textosMain(idioma),
+      textosP4: () => textosP4Main(idioma),
       alClic: mostrarVentana,
     });
-    n.eventos.on('agenda:aviso', (a) => void avisosAgenda.recordatorio(a));
+    // Ventana emergente de la alarma (P4b): propia de la app y siempre encima; sale también con la
+    // ventana principal cerrada a la bandeja. Suena con el tono elegido, así que la notificación del
+    // sistema de ese mismo aviso va en silencio.
+    const ventanaAlarma = crearVentanaAlarma({
+      carpetaPreload: join(__dirname, '../preload'),
+      carpetaRenderer: join(__dirname, '../renderer'),
+      alCerrar: () => gestorAlarmas.alCerrarVentana(),
+    });
+    const gestorAlarmas: GestorAlarmas = new GestorAlarmas({
+      ventana: ventanaAlarma,
+      agenda: {
+        posponer: (id, minutos) => n.agenda.posponer(id, minutos),
+        aplazar: (id, hasta) => n.agenda.aplazar(id, hasta),
+        descartar: (id) => n.agenda.descartar(id),
+        pendientes: async () => (await n.agenda.estado()).pendientes.map((x) => x.id),
+      },
+      idioma: () => idioma ?? 'es',
+      abrirAgenda: mostrarVentana,
+    });
+    registrarIpcAlarma(ipcMain, gestorAlarmas, (emisor) => ventanaAlarma.esDe(emisor));
+    n.eventos.on('agenda:aviso', (a) => {
+      let enVentana = false;
+      try {
+        enVentana = gestorAlarmas.sonar(a);
+      } catch (e) {
+        console.error('Ventana de la alarma:', e instanceof Error ? e.name : e);
+      }
+      avisosAgenda.recordatorio(a, { silencio: enVentana });
+      const m = mensajeCorreoAlarma(a, textosP4Main(idioma), idioma);
+      if (m) void correoAvisos.avisar('alarmas', m).catch(() => undefined);
+    });
+    // Lo que se atiende en la Agenda de la ventana principal también sale de la ventana emergente.
+    n.eventos.on('agenda:cambio', () => void gestorAlarmas.sincronizar());
     n.eventos.on('reloj:aviso', (a) => void avisosAgenda.reloj(a));
     void n
       .iniciarAgenda()
       .catch((e: unknown) => console.error('Agenda:', e instanceof Error ? e.name : e));
+    // Cambios remotos de los repositorios (P4b): git fetch cada 30 minutos como poco; se apaga en Ajustes.
+    n.remotos.iniciar();
     void tg
       .iniciar()
       .catch((e: unknown) => console.error('Telegram:', e instanceof Error ? e.name : e));
@@ -786,6 +839,15 @@ if (errorCarpetaDatos !== null) {
       guardar: (c) => n.guardarActualizaciones(c),
       respaldoPrevio: () => n.respaldoPreActualizacion(app.getVersion()),
       emitir: (e) => n.eventos.emit('actualizador:estado', e),
+      // P4b: aviso en la campana (y notificación del sistema) una sola vez por versión.
+      avisarVersion: (version) =>
+        void n.avisos.publicar({
+          nivel: 'info',
+          tipo: 'version-nueva',
+          codigo: 'app.version_nueva',
+          datos: { fuente: 'app', version },
+          accion: { ruta: 'ajustes', foco: 'actualizaciones' },
+        }),
     });
     void actualizador
       .iniciar()
@@ -813,6 +875,8 @@ if (errorCarpetaDatos !== null) {
         telegram: tg,
         metricas,
         actualizador,
+        correoAvisos,
+        textosP4: () => textosP4Main(idioma),
         captura: servicioCaptura,
         grabacion: servicioGrabacion,
         idiomaSistema: () => app.getLocale(),

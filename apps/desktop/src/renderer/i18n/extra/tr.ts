@@ -13,6 +13,7 @@ import { qa022Tr } from '../qa022/tr';
 import { r11Tr } from '../r11/tr';
 import { p10Tr } from '../p10/tr';
 import { p4vozTr } from '../p4voz/tr';
+import { p4Tr } from '../p4/tr';
 import { p2Tr } from '../p2/tr';
 import { p3Tr } from '../p3/tr';
 import { q5bTr } from '../q5b/tr';
@@ -6884,6 +6885,7 @@ export const trExtra: TextosParciales = {
   r11: r11Tr,
   p10: p10Tr,
   p4voz: p4vozTr,
+  p4: p4Tr,
   p2: p2Tr,
   p3: p3Tr,
   telegramPantalla: telegramPantallaTr,

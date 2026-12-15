@@ -23,4 +23,6 @@ export interface ConfigActualizaciones {
   /** La única versión que no avisa sola (sí en «Buscar ahora»). */
   omitida: string | null;
   ultimaComprobacion: string | null;
+  /** P4b: la última versión de la que ya se publicó el aviso (uno por versión). */
+  avisada?: string | null;
 }

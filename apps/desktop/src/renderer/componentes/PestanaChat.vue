@@ -337,6 +337,7 @@ const donde = computed(() => chat.uso.usando);
         :conversaciones="chat.lista"
         :actual-id="chat.actual?.id ?? null"
         :deshabilitado="chat.enCurso"
+        :buscar="chat.buscar"
         @abrir="(id) => chat.abrir(id)"
         @nueva="chat.nueva()"
         @renombrar="(id, titulo) => chat.renombrar(id, titulo)"

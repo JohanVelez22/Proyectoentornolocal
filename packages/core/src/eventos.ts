@@ -209,6 +209,8 @@ export type EventosNucleo = {
   'agenda:aviso': AvisoAgenda;
   /** Cambió la agenda (eventos, recordatorios, notas o la vista de Google): la ventana recarga. */
   'agenda:cambio': { en: number };
+  /** P4b: terminó una vuelta por los remotos de los repositorios (la interfaz vuelve a leer). */
+  'remotos:cambio': { en: number };
   /** Sonó una alarma o terminó un temporizador del Reloj (P10). */
   'reloj:aviso': AvisoReloj;
   /** Cambiaron las alarmas, las zonas o los temporizadores del Reloj. */

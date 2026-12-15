@@ -13,6 +13,7 @@ import { qa022Nl } from '../qa022/nl';
 import { r11Nl } from '../r11/nl';
 import { p10Nl } from '../p10/nl';
 import { p4vozNl } from '../p4voz/nl';
+import { p4Nl } from '../p4/nl';
 import { p2Nl } from '../p2/nl';
 import { p3Nl } from '../p3/nl';
 import { q5bNl } from '../q5b/nl';
@@ -7091,6 +7092,7 @@ export const nlExtra: TextosParciales = {
   r11: r11Nl,
   p10: p10Nl,
   p4voz: p4vozNl,
+  p4: p4Nl,
   p2: p2Nl,
   p3: p3Nl,
   telegramPantalla: telegramPantallaNl,

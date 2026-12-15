@@ -42,7 +42,13 @@ function estado(extra: Partial<EstadoTelegram> = {}): EstadoTelegram {
     vozRespuesta: null,
     seguridad: {
       pin: false,
-      acciones: { encender: false, apagar: false, reiniciar: false, detener_proceso: false },
+      acciones: {
+        encender: false,
+        apagar: false,
+        reiniciar: false,
+        detener_proceso: false,
+        agenda: false,
+      },
       restantes: 5,
       bloqueadoHasta: null,
       proximoBloqueoMin: 15,

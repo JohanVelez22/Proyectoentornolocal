@@ -1533,6 +1533,7 @@ describe('Nucleo (Etapa B)', () => {
       temaSistemaClaro: 'claro',
       temaSistemaOscuro: 'oscuro',
       temasOcultos: [],
+      temasFavoritos: [],
       idioma: null,
       acento: null,
       asistenteVisto: false,

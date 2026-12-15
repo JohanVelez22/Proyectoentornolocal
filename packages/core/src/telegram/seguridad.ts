@@ -28,7 +28,14 @@ import { destinatarioValido, ID_PROVEEDOR_SMTP } from '../correo/proveedores';
 import { ErrorWolf } from '../errores';
 
 /** Acciones remotas que cambian algo: exigen PIN y cada una se activa por separado. */
-export const ACCIONES_REMOTAS = ['encender', 'apagar', 'reiniciar', 'detener_proceso'] as const;
+export const ACCIONES_REMOTAS = [
+  'encender',
+  'apagar',
+  'reiniciar',
+  'detener_proceso',
+  // P4b: crear, editar y borrar recordatorios de la Agenda (apagada por omisión, como las demás).
+  'agenda',
+] as const;
 export type AccionRemota = (typeof ACCIONES_REMOTAS)[number];
 
 export const PIN_MIN = 6;

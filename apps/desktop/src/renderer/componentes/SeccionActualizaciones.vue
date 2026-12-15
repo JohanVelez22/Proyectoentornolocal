@@ -28,7 +28,7 @@ const alDia = computed(
 </script>
 
 <template>
-  <section id="ajustes-actualizaciones" class="seccion-ajustes">
+  <section id="ajustes-actualizaciones" class="seccion-ajustes" data-foco="actualizaciones">
     <NCard size="small" class="tarjeta">
       <template #header><TituloSeccion :icono="CloudDownloadOutline" :texto="t.titulo" /></template>
       <p class="ayuda-tarjeta">{{ a.descripcion }}</p>

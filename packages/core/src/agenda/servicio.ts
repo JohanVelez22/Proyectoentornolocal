@@ -17,10 +17,13 @@ import { escribirAtomico } from '../sitios/urlbase';
 import { proximaOcurrencia, REPETICIONES, sinBom, zonaLocal, zonaValida } from './fechas';
 import { bajarIcal, validarUrlGoogleIcal, type FetchIcal } from './google';
 import { analizarIcs, generarIcs } from './ics';
+import { SONIDOS_RELOJ } from '../reloj/constantes';
 import {
   AGENDA_VACIA,
+  APLAZAR_MAX_MS,
   ArchivoAgendaSchema,
   AVISOS_POSPONER_MIN,
+  AVISOS_PREVIOS_MIN,
   GOOGLE_REFRESCO_MS,
   LIMITES_AGENDA,
   type ArchivoAgenda,
@@ -83,6 +86,14 @@ const EntradaRecordatorio = z.object({
   cuando: instante,
   repetir: z.enum(REPETICIONES),
   proyectoId: idProyecto,
+  // P4b: opcionales (quien no los manda obtiene lo de siempre).
+  motivo: z.string().trim().max(LIMITES_AGENDA.motivo).default(''),
+  avisosPrevios: z
+    .array(z.number().int())
+    .max(AVISOS_PREVIOS_MIN.length * 2)
+    .default([])
+    .transform((l) => AVISOS_PREVIOS_MIN.filter((m) => l.includes(m))),
+  sonido: z.enum(SONIDOS_RELOJ).default('suave'),
 });
 export type EntradaRecordatorio = z.infer<typeof EntradaRecordatorio>;
 
@@ -98,7 +109,7 @@ const EntradaNota = z.object({
 export type EntradaNota = z.infer<typeof EntradaNota>;
 
 function leerEntrada<T>(
-  esquema: z.ZodType<T>,
+  esquema: z.ZodType<T, unknown>,
   v: unknown,
   codigo: 'agenda.evento_invalido' | 'agenda.recordatorio_invalido' | 'agenda.nota_invalida',
 ): T {
@@ -108,6 +119,21 @@ function leerEntrada<T>(
 }
 
 const idNuevo = (): string => randomBytes(8).toString('hex');
+
+/**
+ * P4b: el aviso previo que toca dar ahora (minutos de antelación), o null. Toca cuando ya se entró
+ * en su ventana (`proximo - minutos`), el recordatorio aún no venció y ese aviso no se dio. De
+ * varios pendientes vale el más cercano a la hora.
+ */
+export function previoQueToca(
+  r: Pick<Recordatorio, 'proximo' | 'avisosPrevios' | 'previosDados'>,
+  ahora: number,
+): number | null {
+  if (r.proximo === null || r.proximo <= ahora) return null;
+  const falta = r.proximo - ahora;
+  const tocan = r.avisosPrevios.filter((m) => !r.previosDados.includes(m) && falta <= m * 60_000);
+  return tocan.length === 0 ? null : Math.min(...tocan);
+}
 
 export interface ResultadoImportacion {
   importados: number;
@@ -252,7 +278,8 @@ export class Agenda {
       const vence = actual.recordatorios.some(
         (r) =>
           (r.proximo !== null && r.proximo <= ahora) ||
-          (r.aplazadoHasta !== null && r.aplazadoHasta <= ahora),
+          (r.aplazadoHasta !== null && r.aplazadoHasta <= ahora) ||
+          previoQueToca(r, ahora) !== null,
       );
       const avisos = vence ? await this.mutar((a) => this.dispararVencidos(a, alIniciar)) : [];
       for (const av of avisos) {
@@ -284,6 +311,8 @@ export class Agenda {
         programado,
         disparado: ahora,
         perdido,
+        motivo: r.motivo,
+        sonido: r.sonido,
       };
       // Un mismo recordatorio no acumula avisos: queda el más reciente.
       if (previo >= 0) a.pendientes.splice(previo, 1);
@@ -296,6 +325,8 @@ export class Agenda {
         programado,
         disparado: ahora,
         perdido,
+        motivo: r.motivo,
+        sonido: r.sonido,
       });
     };
     a.recordatorios = a.recordatorios.map((r) => {
@@ -306,7 +337,34 @@ export class Agenda {
       }
       if (r.proximo !== null && r.proximo <= ahora) {
         sonar(r, r.proximo);
-        nuevo = { ...nuevo, proximo: proximaOcurrencia(r.cuando, r.repetir, r.zona, ahora) };
+        // El disparo siguiente empieza con sus avisos previos sin dar.
+        nuevo = {
+          ...nuevo,
+          proximo: proximaOcurrencia(r.cuando, r.repetir, r.zona, ahora),
+          previosDados: [],
+        };
+      }
+      // P4b: aviso previo. Si se juntaron varios (la app estuvo cerrada), se da uno solo, el más
+      // cercano a la hora, y los anteriores quedan como dados.
+      const previo = previoQueToca(nuevo, ahora);
+      if (previo !== null && nuevo.proximo !== null) {
+        avisos.push({
+          id: idNuevo(),
+          recordatorioId: r.id,
+          titulo: r.titulo,
+          programado: nuevo.proximo,
+          disparado: ahora,
+          perdido: false,
+          motivo: r.motivo,
+          sonido: r.sonido,
+          previoMin: previo,
+        });
+        nuevo = {
+          ...nuevo,
+          previosDados: nuevo.avisosPrevios.filter(
+            (m) => m >= previo || nuevo.previosDados.includes(m),
+          ),
+        };
       }
       return nuevo;
     });
@@ -407,6 +465,11 @@ export class Agenda {
       aplazadoHasta: null,
       proyectoId: entrada.proyectoId,
       creado: previo?.creado ?? ahora,
+      motivo: entrada.motivo,
+      avisosPrevios: [...entrada.avisosPrevios],
+      // Un aviso previo cuya hora ya pasó al crear o editar no suena con retraso: se da por dado.
+      previosDados: entrada.avisosPrevios.filter((m) => proximo - m * 60_000 <= ahora),
+      sonido: entrada.sonido,
     };
   }
 
@@ -460,6 +523,26 @@ export class Agenda {
       const r = a.recordatorios[i];
       // Si el recordatorio ya se borró no hay nada que posponer: el aviso solo se cierra.
       if (r) a.recordatorios[i] = { ...r, aplazadoHasta: this.ahora() + minutos * 60_000 };
+    });
+    this.cambio();
+  }
+
+  /**
+   * P4b: «Aplazar a otra hora»: el aviso vuelve a sonar en el instante dado (futuro y, como mucho,
+   * a un año), sin tocar la repetición.
+   */
+  async aplazar(pendienteId: string, hasta: number): Promise<void> {
+    const ahora = this.ahora();
+    if (!Number.isInteger(hasta) || hasta <= ahora || hasta > ahora + APLAZAR_MAX_MS) {
+      throw new ErrorWolf('agenda.recordatorio_invalido', 'La hora elegida no es válida.');
+    }
+    await this.mutar((a) => {
+      const p = a.pendientes.find((x) => x.id === pendienteId);
+      if (!p) throw noExiste();
+      a.pendientes = a.pendientes.filter((x) => x.id !== pendienteId);
+      const i = a.recordatorios.findIndex((x) => x.id === p.recordatorioId);
+      const r = a.recordatorios[i];
+      if (r) a.recordatorios[i] = { ...r, aplazadoHasta: hasta };
     });
     this.cambio();
   }

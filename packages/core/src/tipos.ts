@@ -1,6 +1,14 @@
 import { z } from 'zod';
 import { ConfigTerminalRemotaSchema } from './terminalRemota/tipos';
-import { IDIOMAS_UI, IDS_TEMAS, TEMAS_BASE, TEMAS_CLAROS, TEMAS_OSCUROS } from './constantesUi';
+import {
+  IDIOMAS_UI,
+  IDS_TEMAS,
+  MAX_TEMAS_FAVORITOS,
+  MIN_MINUTOS_REMOTOS,
+  TEMAS_BASE,
+  TEMAS_CLAROS,
+  TEMAS_OSCUROS,
+} from './constantesUi';
 import { TIPOS_AVISO, type TipoAviso } from './avisos/tipos';
 import { ID_PROVEEDOR_SMTP, ListaProveedoresSmtpSchema } from './correo/proveedores';
 import { TunelSitioSchema } from './tuneles/proveedor';
@@ -553,6 +561,9 @@ export {
   temaEsOscuro,
   temasOcultosValidos,
   temasProtegidos,
+  alternarTemaFavorito,
+  MAX_TEMAS_FAVORITOS,
+  MIN_MINUTOS_REMOTOS,
   type IdiomaUi,
   type IdTema,
   type IdTemaClaro,
@@ -585,6 +596,15 @@ export const PreferenciasUiSchema = z
       .transform((l) =>
         [...new Set(l)].filter((id) => !(TEMAS_BASE as readonly string[]).includes(id)),
       ),
+    /**
+     * P4b: temas favoritos del selector rápido (la estrella): hasta `MAX_TEMAS_FAVORITOS`, en el
+     * orden en que se marcaron. Se cambia a uno con un clic, sin pasar por Apariencia.
+     */
+    temasFavoritos: z
+      .array(z.enum(IDS_TEMAS))
+      .default([])
+      .catch([])
+      .transform((l) => [...new Set(l)].slice(0, MAX_TEMAS_FAVORITOS)),
     /** null = aún no se eligió: la ventana lo detecta con el idioma del sistema la primera vez. */
     idioma: z.enum(IDIOMAS_UI).nullable().default(null).catch(null),
     /**
@@ -634,6 +654,7 @@ export const CambiosPreferenciasUiSchema = z.strictObject({
   temaSistemaClaro: z.enum(TEMAS_CLAROS).optional(),
   temaSistemaOscuro: z.enum(TEMAS_OSCUROS).optional(),
   temasOcultos: z.array(z.enum(IDS_TEMAS)).optional(),
+  temasFavoritos: z.array(z.enum(IDS_TEMAS)).max(MAX_TEMAS_FAVORITOS).optional(),
   idioma: z.enum(IDIOMAS_UI).optional(),
   acento: z.string().regex(ACENTO_UI).nullable().optional(),
   asistenteVisto: z.boolean().optional(),
@@ -982,6 +1003,8 @@ export const ConfigSchema = z.object({
       buscarAlAbrir: z.boolean().default(true),
       omitida: z.string().max(40).nullable().default(null).catch(null),
       ultimaComprobacion: z.string().max(40).nullable().default(null).catch(null),
+      // P4b: la última versión de la que ya se avisó (un aviso por versión, no en cada arranque).
+      avisada: z.string().max(40).nullable().default(null).catch(null),
     })
     .prefault({}),
   /**
@@ -1177,6 +1200,40 @@ export const ConfigSchema = z.object({
         .prefault({}),
     })
     .prefault({}),
+  /**
+   * P4b: historial de conversaciones, cambios remotos de los repositorios y avisos por correo.
+   * Sin secretos: la clave del SMTP vive cifrada en el almacén (`smtp:<proveedor>`).
+   */
+  p4: z
+    .object({
+      /** ¿Se guardan en disco las conversaciones del Chat y de Zen-Pas? */
+      historial: z.boolean().default(true).catch(true),
+      remotos: z
+        .object({
+          activo: z.boolean().default(true).catch(true),
+          /** Cada cuántos minutos se hace `git fetch` (30 como mínimo). */
+          minutos: z
+            .number()
+            .int()
+            .min(MIN_MINUTOS_REMOTOS)
+            .max(24 * 60)
+            .default(MIN_MINUTOS_REMOTOS)
+            .catch(MIN_MINUTOS_REMOTOS),
+        })
+        .prefault({}),
+      correo: z
+        .object({
+          activo: z.boolean().default(false).catch(false),
+          /** Uno de los proveedores SMTP del usuario (Correo › Proveedores). */
+          proveedorId: z.string().max(64).nullable().default(null).catch(null),
+          para: z.string().max(254).default('').catch(''),
+          alarmas: z.boolean().default(true).catch(true),
+          version: z.boolean().default(true).catch(true),
+          repos: z.boolean().default(true).catch(true),
+        })
+        .prefault({}),
+    })
+    .prefault({}),
   /** GitHub (P5): avisos de actividad (PR, comentarios, issues, revisiones); apagados por omisión. */
   github: z
     .object({
@@ -1245,6 +1302,20 @@ export const ConfigSchema = z.object({
   terminalRemota: ConfigTerminalRemotaSchema.catch(() => ConfigTerminalRemotaSchema.parse({})),
 });
 export type Config = z.infer<typeof ConfigSchema>;
+
+/** P4b: lo que se puede cambiar de `Config.p4` (cada parte, solo lo que se manda). */
+export interface CambiosP4 {
+  historial?: boolean;
+  remotos?: { activo?: boolean; minutos?: number };
+  correo?: {
+    activo?: boolean;
+    proveedorId?: string | null;
+    para?: string;
+    alarmas?: boolean;
+    version?: boolean;
+    repos?: boolean;
+  };
+}
 
 /** Puerto al que Nginx envía un sitio FastAPI o Node: `puertoProxy` o el de `procesoDelProxy`. */
 export function puertoDelProxy(s: Pick<Sitio, 'puertoProxy' | 'procesos'>): number | null {

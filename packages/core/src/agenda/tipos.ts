@@ -5,8 +5,20 @@
 import { z } from 'zod';
 import { LIMITES_AGENDA } from './constantes';
 import { REPETICIONES } from './fechas';
+import { SONIDOS_RELOJ, type SonidoReloj } from '../reloj/constantes';
 
-export { AVISOS_POSPONER_MIN, GOOGLE_REFRESCO_MS, LIMITES_AGENDA } from './constantes';
+export {
+  APLAZAR_MAX_MS,
+  AVISOS_POSPONER_MIN,
+  AVISOS_PREVIOS_MIN,
+  GOOGLE_REFRESCO_MS,
+  LIMITES_AGENDA,
+} from './constantes';
+
+/** P4b: motivo, avisos previos y tono. Un archivo anterior no los trae: valen lo de siempre. */
+const motivo = z.string().max(LIMITES_AGENDA.motivo).default('');
+const sonido = z.enum(SONIDOS_RELOJ).default('suave').catch('suave');
+const minutosPrevios = z.array(z.number().int().min(1).max(10_080)).max(8).default([]).catch([]);
 
 const id = z.string().regex(/^[a-f0-9]{16,32}$/);
 const instante = z.number().int().min(0).max(8_640_000_000_000_000);
@@ -42,6 +54,14 @@ export const RecordatorioSchema = z.object({
   aplazadoHasta: instante.nullable(),
   proyectoId: z.string().min(1).max(128).nullable(),
   creado: instante,
+  /** P4b: por qué (se lee en la ventana de la alarma, debajo del título). */
+  motivo,
+  /** P4b: minutos de antelación con los que se avisa antes (`AVISOS_PREVIOS_MIN`). */
+  avisosPrevios: minutosPrevios,
+  /** P4b: avisos previos ya dados para el disparo `proximo` (se vacía cuando este cambia). */
+  previosDados: minutosPrevios,
+  /** P4b: tono con el que suena. */
+  sonido,
 });
 export type Recordatorio = z.infer<typeof RecordatorioSchema>;
 
@@ -56,6 +76,8 @@ export const PendienteSchema = z.object({
   disparado: instante,
   /** Sonó mientras la aplicación estaba cerrada. */
   perdido: z.boolean(),
+  motivo,
+  sonido,
 });
 export type Pendiente = z.infer<typeof PendienteSchema>;
 
@@ -136,4 +158,13 @@ export interface AvisoAgenda {
   programado: number;
   disparado: number;
   perdido: boolean;
+  /** P4b: el motivo del recordatorio ('' si no tiene). */
+  motivo: string;
+  /** P4b: el tono elegido. */
+  sonido: SonidoReloj;
+  /**
+   * P4b: con valor, es un aviso PREVIO (faltan esos minutos para `programado`): solo informa, no
+   * deja nada pendiente ni abre la ventana de la alarma.
+   */
+  previoMin?: number;
 }

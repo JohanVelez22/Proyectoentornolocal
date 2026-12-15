@@ -67,6 +67,44 @@ function avisosGithub(
   };
 }
 
+/**
+ * P4b: commits nuevos en el remoto de un proyecto (`git.cambios_remotos`) y versión nueva de la
+ * propia app (`app.version_nueva`). Plantillas con `{nombre}`, `{n}`, `{rama}` y `{version}`.
+ */
+function avisosP4(t: {
+  remotoTitulo: string;
+  remotoUno: string;
+  remotoVarios: string;
+  versionTitulo: string;
+  versionCuerpo: string;
+}): Record<string, Plantilla> {
+  const poner = (base: string, v: Record<string, string>): string =>
+    Object.entries(v).reduce((r, [k, x]) => r.split(`{${k}}`).join(x), base);
+  return {
+    'git.cambios_remotos': (d) => {
+      const rama = String(d['rama'] ?? '');
+      const v = {
+        nombre: limpio(d['nombre'], 'Git'),
+        n: /^\d{1,6}$/.test(String(d['n'] ?? '')) ? String(d['n']) : '',
+        rama: /^[\w./-]{1,100}$/.test(rama) ? rama : 'origin',
+      };
+      return {
+        titulo: poner(t.remotoTitulo, v),
+        cuerpo: poner(esUno(d['n']) ? t.remotoUno : t.remotoVarios, v),
+      };
+    },
+    'app.version_nueva': (d) => {
+      const version = /^\d{1,6}\.\d{1,6}\.\d{1,6}$/.test(String(d['version'] ?? ''))
+        ? String(d['version'])
+        : '';
+      return {
+        titulo: poner(t.versionTitulo, { version }).replace(/\s+/g, ' ').trim(),
+        cuerpo: t.versionCuerpo,
+      };
+    },
+  };
+}
+
 interface Diccionario {
   porCodigo: Record<string, Plantilla>;
   porTipo: Record<Aviso['tipo'], TextoAviso>;
@@ -74,6 +112,13 @@ interface Diccionario {
 
 const ES: Diccionario = {
   porCodigo: {
+    ...avisosP4({
+      remotoTitulo: 'Commits nuevos en {nombre}',
+      remotoUno: '1 commit nuevo en {rama}.',
+      remotoVarios: '{n} commits nuevos en {rama}.',
+      versionTitulo: 'WolfCore Dev {version} disponible',
+      versionCuerpo: 'Puede instalarla desde Ajustes › Actualizaciones.',
+    }),
     ...avisosGithub([
       'Novedades en un pull request',
       'Novedades en un issue',
@@ -317,6 +362,13 @@ const ES: Diccionario = {
 
 const EN: Diccionario = {
   porCodigo: {
+    ...avisosP4({
+      remotoTitulo: 'New commits in {nombre}',
+      remotoUno: '1 new commit on {rama}.',
+      remotoVarios: '{n} new commits on {rama}.',
+      versionTitulo: 'WolfCore Dev {version} is available',
+      versionCuerpo: 'You can install it from Settings › Updates.',
+    }),
     ...avisosGithub([
       'News on a pull request',
       'News on an issue',
@@ -547,6 +599,13 @@ const EN: Diccionario = {
 
 const PT: Diccionario = {
   porCodigo: {
+    ...avisosP4({
+      remotoTitulo: 'Commits novos em {nombre}',
+      remotoUno: '1 commit novo em {rama}.',
+      remotoVarios: '{n} commits novos em {rama}.',
+      versionTitulo: 'WolfCore Dev {version} disponível',
+      versionCuerpo: 'Pode instalá-la em Ajustes › Atualizações.',
+    }),
     ...avisosGithub([
       'Novidades em um pull request',
       'Novidades em um issue',
@@ -790,6 +849,13 @@ const PT: Diccionario = {
 
 const FR: Diccionario = {
   porCodigo: {
+    ...avisosP4({
+      remotoTitulo: 'Nouveaux commits dans {nombre}',
+      remotoUno: '1 nouveau commit sur {rama}.',
+      remotoVarios: '{n} nouveaux commits sur {rama}.',
+      versionTitulo: 'WolfCore Dev {version} est disponible',
+      versionCuerpo: 'Vous pouvez l’installer depuis Réglages › Mises à jour.',
+    }),
     ...avisosGithub([
       'Nouveautés sur une pull request',
       'Nouveautés sur une issue',
@@ -1034,6 +1100,13 @@ const FR: Diccionario = {
 
 const DE: Diccionario = {
   porCodigo: {
+    ...avisosP4({
+      remotoTitulo: 'Neue Commits in {nombre}',
+      remotoUno: '1 neuer Commit auf {rama}.',
+      remotoVarios: '{n} neue Commits auf {rama}.',
+      versionTitulo: 'WolfCore Dev {version} ist verfügbar',
+      versionCuerpo: 'Sie können sie unter Einstellungen › Updates installieren.',
+    }),
     ...avisosGithub([
       'Neuigkeiten zu einem Pull Request',
       'Neuigkeiten zu einem Issue',
@@ -1279,6 +1352,13 @@ const DE: Diccionario = {
 
 const IT: Diccionario = {
   porCodigo: {
+    ...avisosP4({
+      remotoTitulo: 'Nuovi commit in {nombre}',
+      remotoUno: '1 nuovo commit su {rama}.',
+      remotoVarios: '{n} nuovi commit su {rama}.',
+      versionTitulo: 'WolfCore Dev {version} è disponibile',
+      versionCuerpo: 'Può installarla da Impostazioni › Aggiornamenti.',
+    }),
     ...avisosGithub([
       'Novità su una pull request',
       'Novità su una issue',
@@ -1520,6 +1600,13 @@ const IT: Diccionario = {
 
 const RU: Diccionario = {
   porCodigo: {
+    ...avisosP4({
+      remotoTitulo: 'Новые коммиты в {nombre}',
+      remotoUno: 'Новых коммитов в {rama}: 1.',
+      remotoVarios: 'Новых коммитов в {rama}: {n}.',
+      versionTitulo: 'Доступна версия WolfCore Dev {version}',
+      versionCuerpo: 'Её можно установить в разделе «Настройки › Обновления».',
+    }),
     ...avisosGithub([
       'Новости по pull request',
       'Новости по issue',
@@ -1758,6 +1845,13 @@ const RU: Diccionario = {
 
 const ZH: Diccionario = {
   porCodigo: {
+    ...avisosP4({
+      remotoTitulo: '{nombre} 有新提交',
+      remotoUno: '{rama} 上有 1 个新提交。',
+      remotoVarios: '{rama} 上有 {n} 个新提交。',
+      versionTitulo: 'WolfCore Dev {version} 可用',
+      versionCuerpo: '可在“设置 › 更新”中安装。',
+    }),
     ...avisosGithub([
       'Pull request 有新动态',
       'Issue 有新动态',
@@ -1990,6 +2084,13 @@ const ZH: Diccionario = {
 
 const JA: Diccionario = {
   porCodigo: {
+    ...avisosP4({
+      remotoTitulo: '{nombre} に新しいコミット',
+      remotoUno: '{rama} に新しいコミットが 1 件あります。',
+      remotoVarios: '{rama} に新しいコミットが {n} 件あります。',
+      versionTitulo: 'WolfCore Dev {version} を利用できます',
+      versionCuerpo: '「設定 › 更新」からインストールできます。',
+    }),
     ...avisosGithub([
       'pull request の新着情報',
       'issue の新着情報',
@@ -2228,6 +2329,13 @@ const JA: Diccionario = {
 
 const KO: Diccionario = {
   porCodigo: {
+    ...avisosP4({
+      remotoTitulo: '{nombre}에 새 커밋',
+      remotoUno: '{rama}에 새 커밋 1개가 있습니다.',
+      remotoVarios: '{rama}에 새 커밋 {n}개가 있습니다.',
+      versionTitulo: 'WolfCore Dev {version} 사용 가능',
+      versionCuerpo: '설정 › 업데이트에서 설치할 수 있습니다.',
+    }),
     ...avisosGithub([
       'pull request 새 소식',
       'issue 새 소식',
@@ -2464,6 +2572,13 @@ const KO: Diccionario = {
 
 const HI: Diccionario = {
   porCodigo: {
+    ...avisosP4({
+      remotoTitulo: '{nombre} में नए कमिट',
+      remotoUno: '{rama} पर 1 नया कमिट।',
+      remotoVarios: '{rama} पर {n} नए कमिट।',
+      versionTitulo: 'WolfCore Dev {version} उपलब्ध है',
+      versionCuerpo: 'इसे सेटिंग्स › अपडेट से इंस्टॉल किया जा सकता है।',
+    }),
     ...avisosGithub([
       'pull request पर नई जानकारी',
       'issue पर नई जानकारी',
@@ -2699,6 +2814,13 @@ const HI: Diccionario = {
 
 const TR: Diccionario = {
   porCodigo: {
+    ...avisosP4({
+      remotoTitulo: '{nombre} içinde yeni commit’ler',
+      remotoUno: '{rama} üzerinde 1 yeni commit.',
+      remotoVarios: '{rama} üzerinde {n} yeni commit.',
+      versionTitulo: 'WolfCore Dev {version} kullanılabilir',
+      versionCuerpo: 'Ayarlar › Güncellemeler bölümünden kurabilirsiniz.',
+    }),
     ...avisosGithub([
       'Bir pull request’te gelişme var',
       'Bir issue’da gelişme var',
@@ -2938,6 +3060,13 @@ const TR: Diccionario = {
 
 const ID: Diccionario = {
   porCodigo: {
+    ...avisosP4({
+      remotoTitulo: 'Commit baru di {nombre}',
+      remotoUno: '1 commit baru di {rama}.',
+      remotoVarios: '{n} commit baru di {rama}.',
+      versionTitulo: 'WolfCore Dev {version} tersedia',
+      versionCuerpo: 'Anda dapat memasangnya dari Pengaturan › Pembaruan.',
+    }),
     ...avisosGithub([
       'Kabar terbaru pada pull request',
       'Kabar terbaru pada issue',
@@ -3176,6 +3305,13 @@ const ID: Diccionario = {
 
 const PL: Diccionario = {
   porCodigo: {
+    ...avisosP4({
+      remotoTitulo: 'Nowe commity w {nombre}',
+      remotoUno: 'Nowe commity w {rama}: 1.',
+      remotoVarios: 'Nowe commity w {rama}: {n}.',
+      versionTitulo: 'Dostępna jest wersja WolfCore Dev {version}',
+      versionCuerpo: 'Można ją zainstalować w Ustawieniach › Aktualizacje.',
+    }),
     ...avisosGithub([
       'Nowości w pull requeście',
       'Nowości w issue',
@@ -3414,6 +3550,13 @@ const PL: Diccionario = {
 
 const NL: Diccionario = {
   porCodigo: {
+    ...avisosP4({
+      remotoTitulo: 'Nieuwe commits in {nombre}',
+      remotoUno: '1 nieuwe commit op {rama}.',
+      remotoVarios: '{n} nieuwe commits op {rama}.',
+      versionTitulo: 'WolfCore Dev {version} is beschikbaar',
+      versionCuerpo: 'U kunt deze installeren via Instellingen › Updates.',
+    }),
     ...avisosGithub([
       'Nieuws over een pull request',
       'Nieuws over een issue',
@@ -3655,6 +3798,13 @@ const NL: Diccionario = {
 
 const UK: Diccionario = {
   porCodigo: {
+    ...avisosP4({
+      remotoTitulo: 'Нові коміти в {nombre}',
+      remotoUno: 'Нових комітів у {rama}: 1.',
+      remotoVarios: 'Нових комітів у {rama}: {n}.',
+      versionTitulo: 'Доступна версія WolfCore Dev {version}',
+      versionCuerpo: 'Її можна встановити в розділі «Налаштування › Оновлення».',
+    }),
     ...avisosGithub([
       'Новини щодо pull request',
       'Новини щодо issue',

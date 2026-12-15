@@ -20,6 +20,16 @@
  *
  * Los botones «Sí»/«No» (id aleatorio de un solo uso, 60 s) quedan para el aviso de la nube.
  */
+import {
+  analizarBorrar,
+  analizarEditar,
+  analizarRecordar,
+  lineaRecordatorio,
+  MAX_RECORDATORIOS_CHAT,
+  resolverRecordatorio,
+  type AgendaTelegram,
+  type TextosAgendaTelegram,
+} from './agendaOrdenes';
 import type { BotonTelegram } from './cliente';
 import type { EventoTelegram } from './eventos';
 import type { AccionRemota, ResultadoPin } from './seguridad';
@@ -165,7 +175,13 @@ export interface DepsOrdenes {
   ahoraPared?: () => number;
   idAleatorio: () => string;
   seguridad?: SeguridadOrdenes;
+  /** P4b: la Agenda (sin ella, sus órdenes no existen). */
+  agenda?: AgendaTelegram;
+  textosAgenda?: () => TextosAgendaTelegram;
 }
+
+/** P4b: órdenes de la Agenda (la primera es una consulta; las demás, acciones con PIN). */
+const ORDENES_AGENDA = ['agenda', 'recordar', 'editar_recordatorio', 'borrar_recordatorio'];
 
 interface Confirmacion {
   chatId: number;
@@ -182,6 +198,8 @@ interface PeticionPin {
   nombre: string;
   expira: number;
   eventoId: string | null;
+  /** P4b: lo que hace una acción de la Agenda tras el PIN; devuelve lo que se contesta. */
+  agenda?: () => Promise<string>;
 }
 
 const ACCIONES: Record<string, AccionRemota> = {
@@ -377,11 +395,19 @@ export class Ordenes {
       await this.pedirAccion(accion, argumento, chatId, eventoId);
       return true;
     }
+    if (ORDENES_AGENDA.includes(nombre) && this.d.agenda && this.d.textosAgenda) {
+      await this.ordenAgenda(nombre, argumento, chatId, eventoId);
+      return true;
+    }
     switch (nombre) {
       case 'start':
       case 'ayuda':
       case 'help':
-        await this.d.puente.enviar(t.ayuda);
+        await this.d.puente.enviar(
+          this.d.agenda && this.d.textosAgenda
+            ? `${t.ayuda}\n\n${this.d.textosAgenda().ayuda}`
+            : t.ayuda,
+        );
         return true;
       case 'estado':
         await this.estado();
@@ -503,6 +529,143 @@ export class Ordenes {
     if (this.acciones.length >= MAX_ACCIONES_MINUTO) return false;
     this.acciones.push(t);
     return true;
+  }
+
+  /**
+   * P4b: ¿se puede pedir esta acción ahora? (activada en la app, con PIN, sin bloqueo y dentro del
+   * cupo por minuto). Si no, contesta el motivo.
+   */
+  private async puedeAccion(accion: AccionRemota): Promise<boolean> {
+    const t = this.d.textos();
+    const seg = this.d.seguridad;
+    if (!seg || !seg.accionPermitida(accion)) {
+      await this.d.puente.enviar(poner(t.accionDesactivada, { orden: accion }));
+      return false;
+    }
+    if (!seg.tienePin()) {
+      await this.d.puente.enviar(t.sinPin);
+      return false;
+    }
+    const hasta = seg.bloqueadoHasta();
+    if (hasta !== null) {
+      await this.d.puente.enviar(poner(t.bloqueado, { minutos: this.minutosHasta(hasta) }));
+      return false;
+    }
+    if (!this.cabeAccion()) {
+      await this.d.puente.enviar(t.demasiadasAcciones);
+      return false;
+    }
+    return true;
+  }
+
+  /**
+   * P4b: `/agenda` (consulta) y las tres acciones de recordatorios. El argumento se analiza con un
+   * formato fijo; lo que no encaja se rechaza con el formato esperado, sin interpretarlo.
+   */
+  private async ordenAgenda(
+    nombre: string,
+    argumento: string,
+    chatId: number,
+    eventoId: string | null,
+  ): Promise<void> {
+    const ag = this.d.agenda!;
+    const ta = this.d.textosAgenda!();
+    const t = this.d.textos();
+    const enviar = (texto: string): Promise<number | null> => this.d.puente.enviar(texto);
+    if (nombre === 'agenda') {
+      try {
+        const lista = (await ag.recordatorios()).slice(0, MAX_RECORDATORIOS_CHAT);
+        await enviar(
+          lista.length === 0
+            ? ta.agendaVacia
+            : `${ta.agendaTitulo}\n${lista.map((r) => lineaRecordatorio(r, ag)).join('\n')}`,
+        );
+      } catch {
+        await enviar(plantilla(t.accionFallo, ''));
+      }
+      return;
+    }
+    if (!(await this.puedeAccion('agenda'))) return;
+    let pregunta: string;
+    let titulo: string;
+    let ejecutar: () => Promise<string>;
+    const conDatos = (base: string, tit: string, cuando: number | null): string =>
+      poner(base, {
+        titulo: sinControles(tit).replace(/\s+/g, ' ').trim().slice(0, 48),
+        fecha: cuando === null ? '' : ag.fecha(cuando),
+      });
+    try {
+      if (nombre === 'recordar') {
+        const a = analizarRecordar(argumento, ag);
+        if (!a.ok) {
+          await enviar(a.motivo === 'pasada' ? ta.fechaPasada : ta.formatoRecordar);
+          return;
+        }
+        titulo = a.valor.titulo;
+        pregunta = conDatos(ta.confirmarCrear, titulo, a.valor.cuando);
+        ejecutar = async () => {
+          await ag.crear(a.valor);
+          return ta.creado;
+        };
+      } else if (nombre === 'editar_recordatorio') {
+        const a = analizarEditar(argumento, ag);
+        if (!a.ok) {
+          await enviar(a.motivo === 'pasada' ? ta.fechaPasada : ta.formatoEditar);
+          return;
+        }
+        const r = resolverRecordatorio(await ag.recordatorios(), a.valor.codigo);
+        if (!r) {
+          await enviar(poner(ta.noExiste, { codigo: a.valor.codigo }));
+          return;
+        }
+        const { cuando, texto, codigo } = a.valor;
+        titulo = texto?.titulo ?? r.titulo;
+        pregunta = conDatos(ta.confirmarEditar, titulo, cuando);
+        ejecutar = async () => {
+          // Se vuelve a buscar al ejecutar: pudo borrarse mientras se esperaba el PIN.
+          const vigente = resolverRecordatorio(await ag.recordatorios(), r.id);
+          if (!vigente) return poner(ta.noExiste, { codigo });
+          await ag.editar(vigente.id, {
+            titulo: texto?.titulo ?? vigente.titulo,
+            motivo: texto ? texto.motivo : vigente.motivo,
+            cuando,
+          });
+          return ta.editado;
+        };
+      } else {
+        const codigo = analizarBorrar(argumento);
+        if (codigo === null) {
+          await enviar(ta.formatoBorrar);
+          return;
+        }
+        const r = resolverRecordatorio(await ag.recordatorios(), codigo);
+        if (!r) {
+          await enviar(poner(ta.noExiste, { codigo }));
+          return;
+        }
+        titulo = r.titulo;
+        pregunta = conDatos(ta.confirmarBorrar, titulo, r.cuando);
+        ejecutar = async () => {
+          const vigente = resolverRecordatorio(await ag.recordatorios(), r.id);
+          if (!vigente) return poner(ta.noExiste, { codigo });
+          await ag.borrar(vigente.id);
+          return ta.borrado;
+        };
+      }
+    } catch {
+      await enviar(plantilla(t.accionFallo, ''));
+      return;
+    }
+    this.peticion = {
+      chatId,
+      accion: 'agenda',
+      id: '',
+      nombre: titulo,
+      expira: this.d.ahora() + CADUCIDAD_PIN_MS,
+      eventoId,
+      agenda: ejecutar,
+    };
+    await enviar(poner(t.pedirPin, { pregunta }));
   }
 
   /** Una acción: activada, con PIN, sin bloqueo, con argumento permitido. Entonces pide el PIN. */
@@ -648,6 +811,14 @@ export class Ordenes {
     const s = this.d.servicios;
     if (!this.d.seguridad?.accionPermitida(p.accion)) {
       await this.d.puente.enviar(poner(t.accionDesactivada, { orden: p.accion }));
+      return;
+    }
+    if (p.agenda) {
+      try {
+        await this.d.puente.enviar(await p.agenda());
+      } catch {
+        await this.d.puente.enviar(plantilla(t.accionFallo, p.nombre));
+      }
       return;
     }
     try {

@@ -38,6 +38,7 @@ import {
   type ResultadoEventoTelegram,
   type TipoEventoTelegram,
 } from './eventos';
+import type { AgendaTelegram, TextosAgendaTelegram } from './agendaOrdenes';
 import { Ordenes, pareceUnPin, type ServiciosTelegram, type TextosOrdenes } from './ordenes';
 import {
   SeguridadTelegram,
@@ -247,6 +248,9 @@ export interface DepsServicioTelegram {
   textos(): TextosTelegram;
   /** Lista, enciende y apaga servicios (lista cerrada; nada más). */
   servicios: ServiciosTelegram;
+  /** P4b: recordatorios de la Agenda por órdenes explícitas (con PIN las que cambian algo). */
+  agenda?: AgendaTelegram;
+  textosAgenda?: () => TextosAgendaTelegram;
   /**
    * Pregunta al asistente con SUS reglas y su guardia de secretos. Con un proveedor en la nube y
    * `confirmadoNube` distinto de true lanza `lobo.nube_sin_confirmar`.
@@ -511,6 +515,7 @@ export class ServicioTelegram {
     this.ordenes = new Ordenes({
       servicios: d.servicios,
       textos: () => d.textos(),
+      ...(d.agenda && d.textosAgenda ? { agenda: d.agenda, textosAgenda: d.textosAgenda } : {}),
       ahora: () => this.monotono(),
       ahoraPared: () => this.ahora(),
       idAleatorio: () => this.idAleatorio(),

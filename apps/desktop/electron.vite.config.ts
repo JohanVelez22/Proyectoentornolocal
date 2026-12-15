@@ -45,6 +45,8 @@ export default defineConfig({
           captura: resolve(__dirname, 'src/preload/captura.ts'),
           // Y el de las ventanas de la grabadora de pantalla (G2g).
           grabadora: resolve(__dirname, 'src/preload/grabadora.ts'),
+          // Y el de la ventana emergente de la alarma (P4b).
+          alarma: resolve(__dirname, 'src/preload/alarma.ts'),
         },
         output: { format: 'cjs', entryFileNames: '[name].cjs' },
       },
@@ -63,6 +65,8 @@ export default defineConfig({
           presentacion: resolve(__dirname, 'src/renderer/presentacion/index.html'),
           // Y la de las ventanas de la grabadora (indicador flotante y vista previa, G2g).
           grabadora: resolve(__dirname, 'src/renderer/grabadora/index.html'),
+          // Y la ventana emergente de la alarma (P4b).
+          alarma: resolve(__dirname, 'src/renderer/alarma/index.html'),
         },
       },
     },

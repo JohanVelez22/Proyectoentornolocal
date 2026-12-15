@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { COLORES_PANEL_TEMA } from '../utilidades/coloresPanel';
-import { AttachOutline, CreateOutline } from '@vicons/ionicons5';
+import { AttachOutline, CreateOutline, TimeOutline } from '@vicons/ionicons5';
 import {
   ACEPTA_DOCUMENTOS_CHAT,
   MAX_BYTES_ARCHIVO_IMAGEN,
@@ -38,6 +38,7 @@ import {
 } from '../utilidades/arrastreLobo';
 import { OJOS_LOBO, crearSeguidorOjos, type SeguidorOjos } from '../utilidades/ojosLobo';
 import SelectorModeloIa from './SelectorModeloIa.vue';
+import HistorialZenpas from './HistorialZenpas.vue';
 import LoboCabeza from './LoboCabeza.vue';
 import MiniaturasImagen from './MiniaturasImagen.vue';
 import BotonDictado from './BotonDictado.vue';
@@ -549,11 +550,25 @@ watch(
     });
   },
 );
-/** «Nueva conversación»: corta la respuesta en curso, olvida el historial y deja la caja lista. */
+/** P4b: el historial guardado se ve en el propio panel, en lugar de la conversación. */
+const verHistorial = ref(false);
+
+/** «Nueva conversación»: corta la respuesta en curso, deja la pantalla vacía y la caja lista. */
 function nuevaConversacion(): void {
   if (lectura.estado.leyendo?.startsWith('lobo-')) lectura.parar();
+  verHistorial.value = false;
   lobo.limpiar();
   void nextTick(() => entrada.value?.focus());
+}
+
+/** Se retomó una conversación guardada: vuelve la conversación, al final, con la caja lista. */
+function alAbrirGuardada(): void {
+  if (lectura.estado.leyendo?.startsWith('lobo-')) lectura.parar();
+  verHistorial.value = false;
+  void nextTick(() => {
+    void desplazamiento.seguir({ forzar: true });
+    entrada.value?.focus();
+  });
 }
 
 /**
@@ -787,6 +802,18 @@ const html = (s: string): string => renderizarRespuestaLobo(s);
           <button
             type="button"
             class="nueva"
+            :class="{ activa: verHistorial }"
+            data-testid="lobo-historial"
+            :aria-pressed="verHistorial"
+            :aria-label="textos.p4.historial.titulo"
+            :title="textos.p4.historial.titulo"
+            @click="verHistorial = !verHistorial"
+          >
+            <NIcon :component="TimeOutline" :size="18" />
+          </button>
+          <button
+            type="button"
+            class="nueva"
             data-testid="lobo-nueva"
             :disabled="lobo.mensajes.length === 0"
             :aria-label="t.nuevaConversacion"
@@ -807,7 +834,12 @@ const html = (s: string): string => renderizarRespuestaLobo(s);
         </header>
         <p id="lobo-solo-lectura" class="nota">{{ t.soloLectura }}</p>
 
-        <div class="zona-pegada">
+        <HistorialZenpas
+          v-if="verHistorial"
+          @abierta="alAbrirGuardada"
+          @nueva="nuevaConversacion"
+        />
+        <div v-show="!verHistorial" class="zona-pegada">
           <div
             ref="lista"
             class="mensajes"
@@ -1260,6 +1292,9 @@ const html = (s: string): string => renderizarRespuestaLobo(s);
 .nueva:disabled {
   opacity: 0.4;
   cursor: default;
+}
+.nueva.activa {
+  background: rgba(var(--acento-rgb), 0.18);
 }
 .nueva:not(:disabled):hover,
 .cerrar:hover {

@@ -18,6 +18,7 @@ import { qa022Pt } from './qa022/pt';
 import { r11Pt } from './r11/pt';
 import { p10Pt } from './p10/pt';
 import { p4vozPt } from './p4voz/pt';
+import { p4Pt } from './p4/pt';
 import { p2Pt } from './p2/pt';
 import { p3Pt } from './p3/pt';
 import { q5bPt } from './q5b/pt';
@@ -12510,6 +12511,7 @@ export const pt: Textos = {
   r11: r11Pt,
   p10: p10Pt,
   p4voz: p4vozPt,
+  p4: p4Pt,
   p2: p2Pt,
   p3: p3Pt,
   telegramPantalla: telegramPantallaPt,
