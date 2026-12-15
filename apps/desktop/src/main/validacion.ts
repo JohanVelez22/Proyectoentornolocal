@@ -113,6 +113,13 @@ import {
   type EjecutorPruebas,
   MAX_BYTES_DOCUMENTO,
   MAX_DOCUMENTOS_CHAT,
+  NOMBRE_BASE_PORTABLE,
+  ORIGENES_ARCHIVOS,
+  nombreCarpetaValido,
+  type OpcionesExportarProyecto,
+  type OpcionesImportarProyecto,
+  type OrigenArchivos,
+  type PedidoVistaExportar,
 } from '@pel/core';
 
 /** Terminal elegida: un id conocido; `undefined` o null = la predeterminada. */
@@ -660,7 +667,8 @@ export type PropositoRuta =
   | 'respaldoNube'
   | 'copias'
   | 'restaurarCopia'
-  | 'pdf';
+  | 'pdf'
+  | 'proyectoPortable';
 
 /**
  * Rutas que el usuario eligió en los diálogos de esta sesión. Las rutas que leen o escriben
@@ -2580,6 +2588,113 @@ export function validarExportarPerfil(v: unknown, elegidas: RutasElegidas): Opci
     ca: booleano(o['ca'], 'ca'),
     frase,
   };
+}
+
+/* ───────────── Exportar e importar UN proyecto (.wolfcore) ───────────── */
+
+const CASILLAS_EXPORTAR_PROYECTO = ['base', 'archivos', 'env'] as const;
+
+function pedidoExportarProyecto(o: Record<string, unknown>): PedidoVistaExportar {
+  return {
+    sitioId: idCorto(o['sitioId'], 'sitio'),
+    base: booleano(o['base'], 'base'),
+    archivos: booleano(o['archivos'], 'archivos'),
+    env: booleano(o['env'], 'env'),
+  };
+}
+
+/** La contraseña de un `.wolfcore`: texto acotado o nada. Nunca se guarda ni se registra. */
+function claveProyecto(v: unknown): string | null {
+  return v === null || v === undefined ? null : textoAcotado(v, 1, FRASE_PERFIL_MAX, 'clave');
+}
+
+export function validarVistaExportarProyecto(v: unknown): PedidoVistaExportar {
+  const o = objetoPlano<Record<string, unknown>>(v, 'exportar');
+  soloClaves(o, ['sitioId', ...CASILLAS_EXPORTAR_PROYECTO], 'exportar');
+  return pedidoExportarProyecto(o);
+}
+
+/** El destino solo vale si salió del diálogo de guardar de esta sesión. */
+export function validarExportarProyecto(
+  v: unknown,
+  elegidas: RutasElegidas,
+): OpcionesExportarProyecto {
+  const o = objetoPlano<Record<string, unknown>>(v, 'exportar');
+  soloClaves(o, ['sitioId', ...CASILLAS_EXPORTAR_PROYECTO, 'destino', 'clave'], 'exportar');
+  const destino = elegidas.exigir(o['destino'], 'archivo', 'guardar');
+  if (!/\.wolfcore$/i.test(destino)) throw new Error('Argumento no válido: destino');
+  return { ...pedidoExportarProyecto(o), destino, clave: claveProyecto(o['clave']) };
+}
+
+/** Un `.wolfcore` elegido en su diálogo o soltado en Proyectos (nunca una ruta escrita). */
+export function validarArchivoProyecto(v: unknown, elegidas: RutasElegidas): string {
+  return elegidas.exigir(v, 'archivo', 'proyectoPortable');
+}
+
+/**
+ * Importar un proyecto: el archivo y la carpeta salen de diálogos, `confirmado` es `true` y cada
+ * opción es de su tipo. El dominio, el nombre de carpeta y el de la base los vuelve a validar el
+ * núcleo (aquí solo se acotan).
+ */
+export function validarImportarProyecto(
+  archivo: unknown,
+  opciones: unknown,
+  elegidas: RutasElegidas,
+): { archivo: string; opciones: OpcionesImportarProyecto } {
+  const ruta = validarArchivoProyecto(archivo, elegidas);
+  const o = objetoPlano<Record<string, unknown>>(opciones, 'importar');
+  soloClaves(
+    o,
+    [
+      'origen',
+      'carpeta',
+      'nombreCarpeta',
+      'dominio',
+      'dominioPublico',
+      'restaurarBase',
+      'nombreBase',
+      'usarEnv',
+      'clave',
+      'instalarComposer',
+      'instalarNpm',
+      'confirmado',
+    ],
+    'importar',
+  );
+  if (o['confirmado'] !== true) throw new Error('Argumento no válido: confirmado');
+  const origen = o['origen'];
+  if (typeof origen !== 'string' || !(ORIGENES_ARCHIVOS as readonly string[]).includes(origen)) {
+    throw new Error('Argumento no válido: origen');
+  }
+  const carpeta = elegidas.exigir(o['carpeta'], 'carpeta');
+  const res: OpcionesImportarProyecto = {
+    origen: origen as OrigenArchivos,
+    carpeta,
+    dominio: textoAcotado(o['dominio'], 1, 253, 'dominio'),
+    restaurarBase: booleano(o['restaurarBase'], 'restaurarBase'),
+    usarEnv: booleano(o['usarEnv'], 'usarEnv'),
+    clave: claveProyecto(o['clave']),
+    instalarComposer: booleano(o['instalarComposer'], 'instalarComposer'),
+    instalarNpm: booleano(o['instalarNpm'], 'instalarNpm'),
+    confirmado: true,
+  };
+  if (origen !== 'carpeta') {
+    if (!nombreCarpetaValido(o['nombreCarpeta'])) {
+      throw new Error('Argumento no válido: nombreCarpeta');
+    }
+    res.nombreCarpeta = o['nombreCarpeta'];
+  } else if (o['nombreCarpeta'] !== undefined) {
+    throw new Error('Argumento no válido: nombreCarpeta');
+  }
+  if (o['dominioPublico'] !== undefined) {
+    res.dominioPublico = booleano(o['dominioPublico'], 'dominioPublico');
+  }
+  if (o['nombreBase'] !== undefined) {
+    const nombre = textoAcotado(o['nombreBase'], 1, 64, 'nombreBase');
+    if (!NOMBRE_BASE_PORTABLE.test(nombre)) throw new Error('Argumento no válido: nombreBase');
+    res.nombreBase = nombre;
+  }
+  return { archivo: ruta, opciones: res };
 }
 
 /** Las carpetas de la reasignación de rutas: cada una sale de un diálogo; ids y topes acotados. */

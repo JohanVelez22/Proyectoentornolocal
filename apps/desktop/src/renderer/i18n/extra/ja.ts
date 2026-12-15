@@ -5,6 +5,7 @@ import { agendaJa } from '../agenda/ja';
 import { editoresJa } from '../editores/ja';
 import { piezasTerminalJa } from '../piezasTerminal/ja';
 import { instalacionesJa } from '../instalaciones/ja';
+import { exportarProyectoJa } from '../exportarProyecto/ja';
 import { topologiaJa } from '../topologia/ja';
 import { q10Ja } from '../q10/ja';
 import { q8Ja } from '../q8/ja';
@@ -72,6 +73,7 @@ export const jaExtra: TextosParciales = {
       ...githubJa.codigos,
       ...piezasTerminalJa.codigos,
       ...instalacionesJa.codigos,
+      ...exportarProyectoJa.codigos,
       'contenedores.compose_proyecto_ajeno':
         'このComposeプロジェクトと同じ名前のコンテナーが、別のフォルダーから起動されています。プロジェクトが混ざらないよう、何も変更しません。',
       'contenedores.compose_proveedor':
@@ -6898,6 +6900,7 @@ export const jaExtra: TextosParciales = {
   editorPdf: editoresJa.pdf,
   editorCodigoExt: editoresJa.codigo,
   instalaciones: instalacionesJa.ui,
+  exportarProyecto: exportarProyectoJa.ui,
   piezasTerminal: {
     ui: piezasTerminalJa.ui,
     piezas: piezasTerminalJa.piezas,

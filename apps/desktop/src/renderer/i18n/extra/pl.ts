@@ -5,6 +5,7 @@ import { agendaPl } from '../agenda/pl';
 import { editoresPl } from '../editores/pl';
 import { piezasTerminalPl } from '../piezasTerminal/pl';
 import { instalacionesPl } from '../instalaciones/pl';
+import { exportarProyectoPl } from '../exportarProyecto/pl';
 import { topologiaPl } from '../topologia/pl';
 import { q10Pl } from '../q10/pl';
 import { q8Pl } from '../q8/pl';
@@ -82,6 +83,7 @@ export const plExtra: TextosParciales = {
       ...githubPl.codigos,
       ...piezasTerminalPl.codigos,
       ...instalacionesPl.codigos,
+      ...exportarProyectoPl.codigos,
       'contenedores.compose_proyecto_ajeno':
         'Istnieją już kontenery o nazwie tego projektu Compose uruchomione z innego folderu. Nic nie jest zmieniane, aby nie mieszać projektów.',
       'contenedores.compose_proveedor':
@@ -6980,6 +6982,7 @@ export const plExtra: TextosParciales = {
   editorPdf: editoresPl.pdf,
   editorCodigoExt: editoresPl.codigo,
   instalaciones: instalacionesPl.ui,
+  exportarProyecto: exportarProyectoPl.ui,
   piezasTerminal: {
     ui: piezasTerminalPl.ui,
     piezas: piezasTerminalPl.piezas,

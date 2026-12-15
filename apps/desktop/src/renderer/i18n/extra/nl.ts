@@ -5,6 +5,7 @@ import { agendaNl } from '../agenda/nl';
 import { editoresNl } from '../editores/nl';
 import { piezasTerminalNl } from '../piezasTerminal/nl';
 import { instalacionesNl } from '../instalaciones/nl';
+import { exportarProyectoNl } from '../exportarProyecto/nl';
 import { topologiaNl } from '../topologia/nl';
 import { q10Nl } from '../q10/nl';
 import { q8Nl } from '../q8/nl';
@@ -77,6 +78,7 @@ export const nlExtra: TextosParciales = {
       ...githubNl.codigos,
       ...piezasTerminalNl.codigos,
       ...instalacionesNl.codigos,
+      ...exportarProyectoNl.codigos,
       'contenedores.compose_proyecto_ajeno':
         'Er zijn al containers met de naam van dit Compose-project die vanuit een andere map zijn gestart. Er wordt niets aangeraakt, om projecten niet te mengen.',
       'contenedores.compose_proveedor':
@@ -7037,6 +7039,7 @@ export const nlExtra: TextosParciales = {
   editorPdf: editoresNl.pdf,
   editorCodigoExt: editoresNl.codigo,
   instalaciones: instalacionesNl.ui,
+  exportarProyecto: exportarProyectoNl.ui,
   piezasTerminal: {
     ui: piezasTerminalNl.ui,
     piezas: piezasTerminalNl.piezas,

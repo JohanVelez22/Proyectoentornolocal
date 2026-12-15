@@ -5,6 +5,7 @@ import { agendaTr } from '../agenda/tr';
 import { editoresTr } from '../editores/tr';
 import { piezasTerminalTr } from '../piezasTerminal/tr';
 import { instalacionesTr } from '../instalaciones/tr';
+import { exportarProyectoTr } from '../exportarProyecto/tr';
 import { topologiaTr } from '../topologia/tr';
 import { q10Tr } from '../q10/tr';
 import { q8Tr } from '../q8/tr';
@@ -75,6 +76,7 @@ export const trExtra: TextosParciales = {
       ...githubTr.codigos,
       ...piezasTerminalTr.codigos,
       ...instalacionesTr.codigos,
+      ...exportarProyectoTr.codigos,
       'contenedores.compose_proyecto_ajeno':
         'Bu Compose projesinin adını taşıyan kapsayıcılar zaten başka bir klasörden başlatılmış. Projeler karışmasın diye hiçbir şeye dokunulmaz.',
       'contenedores.compose_proveedor':
@@ -6832,6 +6834,7 @@ export const trExtra: TextosParciales = {
   editorPdf: editoresTr.pdf,
   editorCodigoExt: editoresTr.codigo,
   instalaciones: instalacionesTr.ui,
+  exportarProyecto: exportarProyectoTr.ui,
   piezasTerminal: {
     ui: piezasTerminalTr.ui,
     piezas: piezasTerminalTr.piezas,

@@ -1,10 +1,19 @@
 <script setup lang="ts">
-import { Add, Albums, DownloadOutline, FolderOpen, Search } from '@vicons/ionicons5';
+import {
+  Add,
+  Albums,
+  ArchiveOutline,
+  DownloadOutline,
+  FolderOpen,
+  Search,
+} from '@vicons/ionicons5';
 import { NButton, NIcon, NInput } from 'naive-ui';
 import { computed, onMounted, ref, watch } from 'vue';
 import type { ResultadoAplicar, Sitio } from '../../shared/api';
 import AgregarProyecto from '../componentes/AgregarProyecto.vue';
 import AsistenteImportar from '../componentes/AsistenteImportar.vue';
+import AsistenteImportarProyecto from '../componentes/AsistenteImportarProyecto.vue';
+import DialogoExportarProyecto from '../componentes/DialogoExportarProyecto.vue';
 import AsistenteNuevoProyecto from '../componentes/AsistenteNuevoProyecto.vue';
 import AsistenteReceta from '../componentes/AsistenteReceta.vue';
 import AvisoHosts from '../componentes/AvisoHosts.vue';
@@ -33,11 +42,17 @@ import {
   type ObjetivoForm,
 } from '../utilidades/sitios';
 import type { ObjetivoAsistente } from '../utilidades/proyectos';
+import { esArchivoProyecto } from '../utilidades/proyectoPortable';
+import { api } from '../api';
+import { abrirInfoArchivo } from '../composables/abrirInfoArchivo';
+import { llevaArchivos } from '../utilidades/soltarGlobal';
 import { useRoute, useRouter } from 'vue-router';
 import EnlaceManual from '../componentes/EnlaceManual.vue';
 
 const t = textos.sitios;
 const tp = textos.proyectos;
+/** Asistente «Importar proyecto WolfCore». */
+const tw = textos.exportarProyecto.importar;
 const sitios = useSitios();
 const proyectos = useProyectos();
 const servicios = useServicios();
@@ -73,6 +88,42 @@ const asistente = ref<ObjetivoAsistente | null>(null);
 const registros = ref<Sitio | null>(null);
 /** Proyecto que se guarda como plantilla (null: el diálogo está cerrado). */
 const plantillaDe = ref<Sitio | null>(null);
+/** Proyecto que se exporta a un `.wolfcore` (null: el diálogo está cerrado). */
+const exportando = ref<Sitio | null>(null);
+/** Asistente «Importar proyecto WolfCore» y, si se soltó un archivo, su ruta ya registrada. */
+const importandoProyecto = ref(false);
+const archivoSoltado = ref<string | null>(null);
+
+function importarProyecto(): void {
+  archivoSoltado.value = null;
+  importandoProyecto.value = true;
+}
+
+/**
+ * Proyectos es zona de arrastre propia: soltar un `.wolfcore` abre el asistente con ese archivo y
+ * cualquier otra cosa abre «Info de archivo», como en el resto de la ventana. La ruta la saca el
+ * preload del propio `File` y la valida y registra el proceso principal; aquí no se lee nada.
+ */
+function alArrastrar(e: DragEvent): void {
+  if (!llevaArchivos(e.dataTransfer)) return;
+  e.preventDefault();
+  if (e.dataTransfer) e.dataTransfer.dropEffect = 'copy';
+}
+async function alSoltar(e: DragEvent): Promise<void> {
+  const f = e.dataTransfer?.files?.[0];
+  if (!f) return;
+  e.preventDefault();
+  if (!esArchivoProyecto(f.name)) {
+    await ejecutar('soltar-info', () => abrirInfoArchivo(f));
+    return;
+  }
+  if (importandoProyecto.value) return;
+  const ruta = await ejecutar('soltarProyecto', () => api().proyectoPortable.soltado(f));
+  if (!ruta) return;
+  archivoSoltado.value = ruta;
+  importandoProyecto.value = true;
+}
+
 /** Proyecto cuyo .env se está viendo (null: el gestor está cerrado). */
 const envDe = ref<Sitio | null>(null);
 /** Variables propuestas (Reverb) que el gestor de .env carga y enseña en su vista previa. */
@@ -186,7 +237,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="proyectos">
+  <div class="proyectos" data-zona-arrastre @dragover="alArrastrar" @drop="alSoltar">
     <div class="wc-cabecera-vista">
       <p class="wc-descripcion-vista">{{ tp.descripcion }} <EnlaceManual /></p>
       <div class="wc-acciones-vista acciones-barra">
@@ -207,6 +258,18 @@ onMounted(() => {
             ><NIcon><DownloadOutline /></NIcon
           ></template>
           {{ textos.importar.boton }}
+        </NButton>
+        <NButton
+          size="small"
+          ghost
+          :title="tw.soltar"
+          data-importar-wolfcore
+          @click="importarProyecto"
+        >
+          <template #icon
+            ><NIcon><ArchiveOutline /></NIcon
+          ></template>
+          {{ tw.boton }}
         </NButton>
         <NButton v-if="sitios.lista.length" size="small" ghost @click="nuevo">
           <template #icon
@@ -266,6 +329,7 @@ onMounted(() => {
             @revisar-receta="revisarReceta"
             @ver-registros="(x: Sitio) => (registros = x)"
             @guardar-plantilla="(x: Sitio) => (plantillaDe = x)"
+            @exportar="(x: Sitio) => (exportando = x)"
             @ver-env="(x: Sitio) => ((propuestaEnv = null), (envDe = x))"
             @proponer-env="
               (x: Sitio, v: Record<string, string>) => ((propuestaEnv = v), (envDe = x))
@@ -287,6 +351,13 @@ onMounted(() => {
     <AsistenteNuevoProyecto :show="creandoProyecto" @cerrar="creandoProyecto = false" />
     <AsistenteImportar :show="importando" @cerrar="importando = false" />
     <DialogoGuardarPlantilla :sitio="plantillaDe" @cerrar="plantillaDe = null" />
+    <DialogoExportarProyecto :sitio="exportando" @cerrar="exportando = null" />
+    <AsistenteImportarProyecto
+      :show="importandoProyecto"
+      :archivo-inicial="archivoSoltado"
+      @cerrar="importandoProyecto = false"
+      @aplicado="alAplicar"
+    />
     <EditorEnv
       :sitio="envDe"
       :propuesta="propuestaEnv"

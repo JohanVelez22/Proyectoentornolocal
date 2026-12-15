@@ -10,6 +10,7 @@ import { agendaPt } from './agenda/pt';
 import { editoresPt } from './editores/pt';
 import { piezasTerminalPt } from './piezasTerminal/pt';
 import { instalacionesPt } from './instalaciones/pt';
+import { exportarProyectoPt } from './exportarProyecto/pt';
 import { topologiaPt } from './topologia/pt';
 import { q10Pt } from './q10/pt';
 import { q8Pt } from './q8/pt';
@@ -135,6 +136,7 @@ export const pt: Textos = {
       ...githubPt.codigos,
       ...piezasTerminalPt.codigos,
       ...instalacionesPt.codigos,
+      ...exportarProyectoPt.codigos,
       'sitios.servidor_web_invalido': 'Escolha Nginx ou Apache.',
       'sitios.servidor_web_tipo':
         'Este tipo de projeto não pode ser servido pelo Apache: só PHP e estáticos.',
@@ -12434,6 +12436,7 @@ export const pt: Textos = {
   editorPdf: editoresPt.pdf,
   editorCodigoExt: editoresPt.codigo,
   instalaciones: instalacionesPt.ui,
+  exportarProyecto: exportarProyectoPt.ui,
   piezasTerminal: {
     ui: piezasTerminalPt.ui,
     piezas: piezasTerminalPt.piezas,

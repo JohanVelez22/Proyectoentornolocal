@@ -25,6 +25,26 @@ import type {
   VisibilidadAsciinema,
 } from '@pel/core';
 import type {
+  OpcionesExportarProyecto,
+  OpcionesImportarProyecto,
+  PedidoVistaExportar,
+  ResultadoExportarProyecto,
+  ResultadoImportarProyecto,
+  VistaExportarProyecto,
+  VistaImportarProyecto,
+} from '@pel/core';
+export type {
+  ManifiestoProyecto,
+  OpcionesExportarProyecto,
+  OpcionesImportarProyecto,
+  PedidoVistaExportar,
+  ResultadoExportarProyecto,
+  ResultadoImportarProyecto,
+  VistaExportarProyecto,
+  VistaImportarProyecto,
+  PasoResultado,
+} from '@pel/core';
+import type {
   AccionWinget,
   ComandoAppWinget,
   EstadoAppWinget,
@@ -1243,6 +1263,24 @@ export interface ApiEntorno {
    * sesión en ninguna nube: WolfCore Dev solo escribe un archivo cifrado en la carpeta. La frase
    * viaja en la llamada y nunca se guarda; los archivos se piden por nombre, no por ruta.
    */
+  proyectoPortable: {
+    /** Qué entraría en el `.wolfcore` con esas casillas y cuánto pesaría (no escribe nada). */
+    vistaExportar(p: PedidoVistaExportar): Promise<VistaExportarProyecto>;
+    /** Diálogo de guardar (nombre sugerido por el dominio): la ruta queda registrada para exportar. */
+    elegirDestino(sitioId: string): Promise<string | null>;
+    /** `destino` sale de `elegirDestino`. La contraseña viaja en la llamada y nunca se guarda. */
+    exportar(o: OpcionesExportarProyecto): Promise<ResultadoExportarProyecto>;
+    /** Diálogo de abrir un `.wolfcore`. */
+    elegirArchivo(): Promise<string | null>;
+    /** Un `.wolfcore` soltado en Proyectos: la ruta la saca el preload del propio `File`. */
+    soltado(archivo: unknown): Promise<string | null>;
+    /** Lee y valida el archivo (de `elegirArchivo` o `soltado`); propone dominio y carpeta. */
+    vistaImportar(archivo: string): Promise<VistaImportarProyecto>;
+    /** Lo que el proyecto necesita en este equipo y qué falta. */
+    requisitos(archivo: string): Promise<RequisitoProyecto[]>;
+    /** `carpeta` sale de `sistema.elegirCarpeta`. Exige `confirmado: true`. */
+    importar(archivo: string, o: OpcionesImportarProyecto): Promise<ResultadoImportarProyecto>;
+  };
   respaldoNube: {
     config(): Promise<{ carpeta: string | null; conservar: number }>;
     /** Carpetas típicas que existen en el equipo: solo sugerencias. */
@@ -4076,6 +4114,14 @@ export const RUTAS_IPC = [
   'perfiles.instantaneas',
   'perfiles.quitarCaAnterior',
   'perfiles.instantanea',
+  'proyectoPortable.vistaExportar',
+  'proyectoPortable.elegirDestino',
+  'proyectoPortable.exportar',
+  'proyectoPortable.elegirArchivo',
+  'proyectoPortable.soltado',
+  'proyectoPortable.vistaImportar',
+  'proyectoPortable.requisitos',
+  'proyectoPortable.importar',
   'respaldoNube.config',
   'respaldoNube.elegirCarpeta',
   'respaldoNube.sugerencias',
@@ -4970,6 +5016,7 @@ export const EVENTOS_IPC = [
   'instalacion:progreso',
   'herramienta:progreso',
   'perfil:progreso',
+  'portable:progreso',
   'hosts:estado',
   'bd:progreso',
   'ia:progreso',

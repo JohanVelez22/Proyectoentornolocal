@@ -5,6 +5,7 @@ import { agendaRu } from '../agenda/ru';
 import { editoresRu } from '../editores/ru';
 import { piezasTerminalRu } from '../piezasTerminal/ru';
 import { instalacionesRu } from '../instalaciones/ru';
+import { exportarProyectoRu } from '../exportarProyecto/ru';
 import { topologiaRu } from '../topologia/ru';
 import { q10Ru } from '../q10/ru';
 import { q8Ru } from '../q8/ru';
@@ -82,6 +83,7 @@ export const ruExtra: TextosParciales = {
       ...githubRu.codigos,
       ...piezasTerminalRu.codigos,
       ...instalacionesRu.codigos,
+      ...exportarProyectoRu.codigos,
       'contenedores.compose_proyecto_ajeno':
         'Уже есть контейнеры с именем этого проекта Compose, запущенные из другой папки. Ничего не изменяется, чтобы не смешивать проекты.',
       'contenedores.compose_proveedor':
@@ -6935,6 +6937,7 @@ export const ruExtra: TextosParciales = {
   editorPdf: editoresRu.pdf,
   editorCodigoExt: editoresRu.codigo,
   instalaciones: instalacionesRu.ui,
+  exportarProyecto: exportarProyectoRu.ui,
   piezasTerminal: {
     ui: piezasTerminalRu.ui,
     piezas: piezasTerminalRu.piezas,

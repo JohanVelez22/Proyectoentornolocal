@@ -5,7 +5,7 @@
  * reintenta sola, sin repetir las que ya quedaron.
  */
 import { onBeforeUnmount, ref, watch } from 'vue';
-import type { ProgresoInstalacion, TipoGenerador } from '../../shared/api';
+import type { ProgresoInstalacion, RequisitoProyecto, TipoGenerador } from '../../shared/api';
 import { api, plano } from '../api';
 import { useServicios } from '../stores/servicios';
 import { mensajeDeError } from '../utilidades/errores';
@@ -22,7 +22,15 @@ export interface ConsultaRequisitos {
   starterKit?: 'ninguno' | 'react' | 'vue' | 'livewire';
 }
 
-export function useRequisitosProyecto(consulta: () => ConsultaRequisitos | null) {
+/**
+ * `leer`: de dónde salen los requisitos. Por omisión, los del tipo de «Nuevo proyecto»; el asistente
+ * de importar un `.wolfcore` pasa el suyo (los del proyecto del archivo).
+ */
+export function useRequisitosProyecto<Q = ConsultaRequisitos>(
+  consulta: () => Q | null,
+  leer: (q: Q) => Promise<RequisitoProyecto[]> = (q) =>
+    api().proyectos.requisitos(plano(q as unknown as ConsultaRequisitos)),
+) {
   const servicios = useServicios();
   const filas = ref<FilaRequisito[]>([]);
   const cargando = ref(false);
@@ -40,7 +48,7 @@ export function useRequisitosProyecto(consulta: () => ConsultaRequisitos | null)
     cargando.value = true;
     error.value = null;
     try {
-      const r = await api().proyectos.requisitos(plano(q));
+      const r = await leer(q);
       if (n === turno) filas.value = r.map(aFila);
     } catch (e) {
       if (n === turno) {
