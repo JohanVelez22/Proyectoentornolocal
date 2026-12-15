@@ -413,6 +413,7 @@ import type {
   RespaldoDatos,
   ResultadoNuevaRama,
   HerramientaInstalada,
+  LenguajeSistema,
   ServicioVersiones,
   TablaVersiones,
   TipoRespaldoDatos,
@@ -965,6 +966,7 @@ export type {
   RespaldoDatos,
   ResultadoNuevaRama,
   HerramientaInstalada,
+  LenguajeSistema,
   ServicioVersiones,
   TablaVersiones,
   TipoRespaldoDatos,
@@ -1539,6 +1541,11 @@ export interface ApiEntorno {
     silenciar(servicio: ServicioVersiones, silenciar: boolean): Promise<string[]>;
     /** Lenguajes y herramientas que no se encienden, con lo instalado y la versión activa (sin red). */
     herramientas(): Promise<HerramientaInstalada[]>;
+    /**
+     * Lenguajes instalados en el equipo fuera de WolfCore Dev, con ruta y versión (null si no
+     * respondió). Solo lectura y con caché; `refrescar` repite la búsqueda.
+     */
+    lenguajesSistema(refrescar?: boolean): Promise<LenguajeSistema[]>;
   };
   instancias: {
     lista(servicio?: IdServicioDatos): Promise<EstadoInstancia[]>;
@@ -4294,6 +4301,7 @@ export const RUTAS_IPC = [
   'catalogo.versiones',
   'catalogo.silenciar',
   'catalogo.herramientas',
+  'catalogo.lenguajesSistema',
   'instancias.lista',
   'instancias.crear',
   'instancias.iniciar',

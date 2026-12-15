@@ -532,6 +532,11 @@ import {
 } from './herramientas/mejoraIa';
 import { rutaSistema32 } from './plataforma/raizSistema';
 import {
+  depsLenguajesSistemaReales,
+  DetectorLenguajesSistema,
+  type LenguajeSistema,
+} from './plataforma/lenguajesSistema';
+import {
   OhMyPosh,
   type AccionOhMyPosh,
   type EstadoOhMyPosh,
@@ -3366,6 +3371,19 @@ export class Nucleo {
       },
       preferida: (servicio, instaladas) => this.versionPreferida(servicio, instaladas),
     });
+  }
+
+  private detectorLenguajes?: DetectorLenguajesSistema;
+
+  /**
+   * Lenguajes y herramientas instalados en el equipo fuera de WolfCore Dev (Node.js, Python,
+   * Java…), con su ruta y su versión. Solo lectura y con caché; `refrescar` repite la búsqueda.
+   */
+  lenguajesDelSistema(refrescar = false): Promise<LenguajeSistema[]> {
+    this.detectorLenguajes ??= new DetectorLenguajesSistema(
+      depsLenguajesSistemaReales([this.rutas.base]),
+    );
+    return this.detectorLenguajes.detectar(refrescar);
   }
 
   /** Predeterminada de Node, Python, Composer, cloudflared o ngrok (o la más nueva instalada). */

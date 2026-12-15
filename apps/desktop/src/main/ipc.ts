@@ -2807,6 +2807,9 @@ const TABLA: Record<RutaIpc, Manejador> = {
     n.versionesServicio(servicioVersiones(servicio), filtroVersiones(filtro)),
   // Servicios (P11b): lenguajes y herramientas instalados; solo lectura y sin argumentos.
   'catalogo.herramientas': (n) => n.herramientasInstaladas(),
+  // Lenguajes del sistema (fuera de WolfCore Dev): solo lectura; el único argumento es un booleano.
+  'catalogo.lenguajesSistema': (n, _s, refrescar) =>
+    n.lenguajesDelSistema(refrescar === undefined ? false : booleano(refrescar, 'refrescar')),
   'catalogo.silenciar': (n, _s, servicio, silenciar) =>
     n.silenciarVersiones(servicioVersiones(servicio), booleano(silenciar, 'silenciar')),
   'instancias.lista': (n, _s, servicio) =>
