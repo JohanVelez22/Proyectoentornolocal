@@ -40,7 +40,7 @@ watch(
   },
 );
 
-const ORDEN = ['proyecto', 'motor', 'base', 'archivo', 'sobrescribir', 'nombre', 'pid'];
+const ORDEN = ['proyecto', 'servicio', 'motor', 'base', 'archivo', 'sobrescribir', 'nombre', 'pid'];
 
 function texto(v: unknown): string {
   if (typeof v === 'boolean') return v ? t.si : t.no;
@@ -61,7 +61,9 @@ const campos = computed(() => {
     const ib = ORDEN.indexOf(b);
     return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib) || a.localeCompare(b);
   });
-  return claves.map((k) => ({ clave: k, etiqueta: t.campos[k] ?? k, valor: texto(datos[k]) }));
+  const etiqueta = (k: string): string =>
+    t.campos[k] ?? (k === 'servicio' ? textos.p11c.mcp.campoServicio : k);
+  return claves.map((k) => ({ clave: k, etiqueta: etiqueta(k), valor: texto(datos[k]) }));
 });
 const pasos = computed(() => {
   const p = (solicitud.value?.datos as { pasos?: unknown } | undefined)?.pasos;

@@ -5236,6 +5236,7 @@ export const jaExtra: TextosParciales = {
     },
   },
   perfiles: {
+    avisos: { instancia_no_incluida: p11cJa.ui.respaldo.instanciaNoIncluida },
     asistente: {
       versiones: {
         sustituida: (v) => `カタログにはなくなったため、代わりに ${v} をインストールします。`,

@@ -5309,6 +5309,7 @@ export const itExtra: TextosParciales = {
     },
   },
   perfiles: {
+    avisos: { instancia_no_incluida: p11cIt.ui.respaldo.instanciaNoIncluida },
     asistente: {
       versiones: {
         sustituida: (v) => `Non è più nel catalogo: verrà installata ${v} al suo posto.`,

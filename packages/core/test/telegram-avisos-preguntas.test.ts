@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ErrorWolf } from '../src/errores';
-import { MAX_AVISOS_HORA } from '../src/telegram/servicio';
+import { MAX_AVISOS_HORA, MAX_AVISOS_HORA_AJENOS } from '../src/telegram/servicio';
 import { hasta, TOKEN_PRUEBA } from './telegram-falso';
 import {
   avisoFalso,
@@ -77,6 +77,34 @@ describe('avisos hacia Telegram', () => {
       true,
     );
     expect(ultimo(m).texto).toBe('OMITIDOS 3\n\nT:avisos.servicio_caido\nC:Nuevo');
+    await m.svc.detener();
+  });
+
+  it('la actividad ajena de GitHub no agota el cupo: queda sitio para los avisos propios (N11)', async () => {
+    const m = montar();
+    await vinculado(m);
+    await m.svc.configurar({ avisos: { github: true, 'servicio-caido': true } });
+    const deGithub = (i: number) =>
+      avisoFalso({ tipo: 'github', datos: { fuente: `repo${i}`, nombre: `R${i}` } });
+    // Mucha actividad de fuera en la misma hora: pasa solo su parte del cupo.
+    let enviados = 0;
+    for (let i = 0; i < MAX_AVISOS_HORA + 10; i++) if (await m.svc.avisar(deGithub(i))) enviados++;
+    expect(enviados).toBe(MAX_AVISOS_HORA_AJENOS);
+    expect(MAX_AVISOS_HORA_AJENOS).toBeLessThan(MAX_AVISOS_HORA);
+    // Los avisos del propio equipo siguen llegando, hasta el tope general.
+    const propios = MAX_AVISOS_HORA - MAX_AVISOS_HORA_AJENOS;
+    for (let i = 0; i < propios; i++) {
+      expect(
+        await m.svc.avisar(avisoFalso({ datos: { fuente: `s${i}`, nombre: `S${i}` } })),
+        `propio ${i}`,
+      ).toBe(true);
+    }
+    expect(await m.svc.avisar(avisoFalso({ datos: { fuente: 'otro', nombre: 'Otro' } }))).toBe(
+      false,
+    );
+    // Pasada la hora, lo ajeno vuelve a tener su parte.
+    m.reloj.t += 3_600_001;
+    expect(await m.svc.avisar(deGithub(999))).toBe(true);
     await m.svc.detener();
   });
 

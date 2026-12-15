@@ -18,6 +18,8 @@ export const PARAMETROS_ERROR = {
   'git.no_encontrado': [],
   'git.gh_no_encontrado': [],
   'git.config_no_confiable': ['clave'],
+  // Texto propio de `git.config_no_confiable` cuando `clave` es `submodule`: lo elige la interfaz.
+  'git.submodulos_no_confiable': [],
   'git.plazo': ['minutos'],
   'git.token_invalido': [],
   'git.url_con_credenciales': [],

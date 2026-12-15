@@ -5187,6 +5187,7 @@ export const trExtra: TextosParciales = {
     },
   },
   perfiles: {
+    avisos: { instancia_no_incluida: p11cTr.ui.respaldo.instanciaNoIncluida },
     asistente: {
       versiones: { sustituida: (v) => `Artık katalogda yok: yerine ${v} yüklenecek.` },
       resultado: { sustituida: (v) => `Profildeki sürüm yerine ${v} yüklendi.` },

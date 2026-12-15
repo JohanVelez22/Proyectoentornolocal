@@ -58,6 +58,7 @@ async function cargar(): Promise<void> {
     const [e, c] = await Promise.all([api().mcp.estado(), api().config.leer()]);
     errorCarga.value = null;
     aplicar(e, c.mcp.puerto);
+    sinPreguntar.value = c.mcp.sinPreguntar === true;
   } catch (e) {
     errorCarga.value = t.errorCargar(mensajeDeError(e));
   } finally {
@@ -86,6 +87,13 @@ async function cambiarActivo(valor: boolean): Promise<void> {
     },
     { exito: valor ? t.activado : t.detenido },
   );
+}
+
+/** «Permitir sin preguntar»: apagado por omisión; el interruptor refleja lo que quedó guardado. */
+const sinPreguntar = ref(false);
+async function cambiarSinPreguntar(valor: boolean): Promise<void> {
+  const r = await ejecutar('mcp-sin-preguntar', () => api().mcp.permitirSinPreguntar(valor));
+  if (r !== undefined && r !== null) sinPreguntar.value = r === true;
 }
 
 async function guardarPuerto(): Promise<void> {
@@ -190,6 +198,19 @@ function reconectar(): void {
             <NInput size="small" :value="direccion" readonly class="ruta" />
           </NFormItem>
         </div>
+        <NFormItem :label="p.sinPreguntar">
+          <div class="campo">
+            <NSwitch
+              :value="sinPreguntar"
+              :disabled="!estado"
+              :loading="ocupado('mcp-sin-preguntar')"
+              :aria-label="p.sinPreguntar"
+              data-prueba="mcp-sin-preguntar"
+              @update:value="cambiarSinPreguntar"
+            />
+            <small class="ayuda">{{ p.sinPreguntarAyuda }}</small>
+          </div>
+        </NFormItem>
         <NFormItem class="separado" :show-label="false">
           <div class="campo">
             <div class="botones">
@@ -218,8 +239,8 @@ function reconectar(): void {
                 {{ p.reconectar }}
               </NButton>
             </div>
-            <small class="ayuda">{{ p.copiarAyuda }}</small>
-            <small class="ayuda">{{ p.tokenCambia }}</small>
+            <small class="ayuda">{{ p.copiarAyudaPuente }}</small>
+            <small class="ayuda">{{ p.tokenCambiaPuente }}</small>
           </div>
         </NFormItem>
       </NForm>

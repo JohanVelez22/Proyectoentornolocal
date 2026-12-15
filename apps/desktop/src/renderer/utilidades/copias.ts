@@ -17,11 +17,15 @@ export function haceTiempo(iso: string, locale: string, ahora = Date.now()): str
 }
 
 /** Tono del punto de estado de la tarjeta y de la línea de Inicio. */
-export function tonoCopias(e: EstadoCopias | null): 'ok' | 'error' | 'sin' | 'curso' | 'nunca' {
+export function tonoCopias(
+  e: EstadoCopias | null,
+): 'ok' | 'error' | 'sin' | 'curso' | 'nunca' | 'incompleta' {
   if (!e || !e.config.destino) return 'sin';
   if (e.enCurso) return 'curso';
   if (!e.ultima) return 'nunca';
-  return e.ultima.ok ? 'ok' : 'error';
+  if (!e.ultima.ok) return 'error';
+  // Se hizo, pero le falta algo de lo pedido: nunca se muestra como correcta.
+  return e.ultima.faltantes.length > 0 ? 'incompleta' : 'ok';
 }
 
 /** Problema de la contraseña escrita (o null si vale). */

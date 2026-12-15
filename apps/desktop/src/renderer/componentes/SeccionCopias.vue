@@ -1,14 +1,15 @@
 <script setup lang="ts">
 import { CloudUploadOutline, LockClosed } from '@vicons/ionicons5';
-import { NButton, NCard, NIcon, NSkeleton, NTag, useDialog, useMessage } from 'naive-ui';
+import { NAlert, NButton, NCard, NIcon, NSkeleton, NTag, useDialog, useMessage } from 'naive-ui';
 import { computed, onMounted, ref, watch } from 'vue';
 import type { ItemCopia, ResultadoCopia } from '../../shared/api';
 import { api } from '../api';
 import { mensajeDeError, useAccion } from '../composables/useAccion';
 import { useContrasenaCopias } from '../composables/useContrasenaCopias';
-import { formatearFecha, localeIntl, textos } from '../i18n';
+import { formatearFecha, idioma, localeIntl, textos } from '../i18n';
 import { useCopias } from '../stores/copias';
 import { haceTiempo, incluidos, tamanoCopia, textoDestino, tonoCopias } from '../utilidades/copias';
+import { lineasFaltantes } from '../utilidades/faltantes';
 import AsistenteCopias from './AsistenteCopias.vue';
 import DialogoRestaurarCopia from './DialogoRestaurarCopia.vue';
 import EstadoPunto from './EstadoPunto.vue';
@@ -45,7 +46,14 @@ const estadoPunto = computed<'encendido' | 'apagado' | 'error' | 'iniciando' | '
         ? 'iniciando'
         : tono.value === 'nunca'
           ? 'aviso'
-          : 'apagado',
+          : tono.value === 'incompleta'
+            ? 'aviso'
+            : 'apagado',
+);
+/** Qué le faltó a la última copia, por qué y cómo resolverlo (también si la hizo el programador). */
+const tr = textos.p11c.respaldo;
+const lineas = computed(() =>
+  lineasFaltantes(e.value?.ultima?.ok ? e.value.ultima.faltantes : [], idioma.value, tr.mas),
 );
 
 const nombres = computed<Record<string, string>>(() => ({ ...t.servicios }));
@@ -76,6 +84,7 @@ const textoUltima = computed(() => {
 const textoResultado = computed(() => {
   const u = e.value?.ultima;
   if (!u) return null;
+  if (u.ok && u.faltantes.length) return tr.incompleta;
   return u.ok ? t.correcta : t.fallida(mensajeDeError({ message: u.codigo, codigo: u.codigo }));
 });
 const textoProxima = computed(() => {
@@ -114,8 +123,9 @@ function abrirAsistente(paso: number): void {
 }
 
 function avisarHecha(r: ResultadoCopia): void {
-  message.success(t.hecha(r.copias));
-  if (r.omitidos.length) message.warning(t.omitidos(r.omitidos.length), { duration: 6000 });
+  // Con algo sin incluir no hay mensaje de éxito: el recuadro de la sección dice qué faltó.
+  if (r.faltantes.length) message.warning(tr.tituloCopia, { duration: 6000 });
+  else message.success(t.hecha(r.copias));
   if (r.soloNube > 0) message.warning(t.soloNube(r.soloNube), { duration: 10000 });
 }
 
@@ -161,7 +171,10 @@ const fecha = (iso: string): string =>
     <NCard size="small" class="tarjeta">
       <template #header><TituloSeccion :icono="CloudUploadOutline" :texto="t.titulo" /></template>
       <template #header-extra>
-        <EstadoPunto :estado="estadoPunto" :etiqueta="t.estados[tono]" />
+        <EstadoPunto
+          :estado="estadoPunto"
+          :etiqueta="tono === 'incompleta' ? tr.incompleta : t.estados[tono]"
+        />
       </template>
       <p class="ayuda-tarjeta">{{ t.descripcion }}</p>
       <NSkeleton v-if="!e" text :repeat="3" />
@@ -179,7 +192,11 @@ const fecha = (iso: string): string =>
             <span class="rotulo">{{ t.ultima }}</span>
             <span class="valor">
               {{ textoUltima }}
-              <small v-if="textoResultado" class="ayuda" :class="e?.ultima?.ok ? 'ok' : 'error'">
+              <small
+                v-if="textoResultado"
+                class="ayuda"
+                :class="!e?.ultima?.ok ? 'error' : lineas.length ? '' : 'ok'"
+              >
                 {{ textoResultado }}
               </small>
             </span>
@@ -189,6 +206,17 @@ const fecha = (iso: string): string =>
             <span class="valor">{{ textoProxima }}</span>
           </div>
         </div>
+        <NAlert
+          v-if="lineas.length"
+          type="warning"
+          :title="tr.tituloCopia"
+          data-testid="copias-incompleta"
+        >
+          <p class="falta">{{ tr.intro }}</p>
+          <ul class="faltan">
+            <li v-for="(l, i) in lineas" :key="i">{{ l }}</li>
+          </ul>
+        </NAlert>
         <div class="acciones">
           <NButton
             size="small"
@@ -264,6 +292,9 @@ const fecha = (iso: string): string =>
                   ></template>
                   {{ t.cifradaEtiqueta }}
                 </NTag>
+                <NTag v-if="x.incompleta" size="small" :bordered="false" type="warning">
+                  {{ tr.incompleta }}
+                </NTag>
                 <NTag v-if="!x.propia" size="small" :bordered="false" type="warning">
                   {{ t.deOtroEquipo }}
                 </NTag>
@@ -282,6 +313,13 @@ const fecha = (iso: string): string =>
 </template>
 
 <style scoped>
+.falta {
+  margin: 0 0 var(--wc-esp-2);
+}
+.faltan {
+  margin: 0;
+  padding-inline-start: var(--wc-esp-4);
+}
 /* Tarjeta, descripción, subtítulos, ayuda y botones: sistema común de Ajustes (Ajustes.vue). */
 .vacio {
   display: flex;

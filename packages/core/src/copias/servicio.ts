@@ -5,7 +5,7 @@ import path from 'node:path';
 import type { EntradaAviso } from '../avisos/avisos';
 import { ErrorWolf } from '../errores';
 import { LARGO_MINIMO_FRASE, LlaveFrase } from '../perfiles/cifrado';
-import type { VolcadosBase } from '../perfiles/tipos';
+import type { InventarioBases, VolcadosBase } from '../perfiles/tipos';
 import { comprobarCarpetaNube } from '../respaldoNube/respaldoNube';
 import {
   escribirCopia,
@@ -15,6 +15,12 @@ import {
   type EntradaArchivo,
 } from './archivo';
 import { crearAlmacen, type Almacen } from './destinos';
+import {
+  datosAvisoFaltantes,
+  leerFaltantes,
+  MAX_FALTANTES,
+  type FaltanteRespaldo,
+} from './faltantes';
 import { itemsDeNombres, leerNombre, nombreCopia, sello, sobrantes } from './nombres';
 import { copiaPendiente, HORA_VALIDA, proximaFranja } from './programa';
 import { recopilarProyecto } from './recopilar';
@@ -64,6 +70,8 @@ export interface DepsCopias {
   sitios(): Promise<{ id: string; nombre: string; carpeta: string }[]>;
   /** Bases (no del sistema) de las instancias de WolfCore Dev encendidas. */
   basesParaExportar(): Promise<{ instancia: string; base: string }[]>;
+  /** Lo mismo, más las instancias de las que ahora no se puede volcar nada (apagadas o sin respuesta). */
+  inventarioBases?(): Promise<InventarioBases>;
   /** Base del proyecto en una instancia de WolfCore Dev encendida (o null). */
   baseDeProyecto(sitioId: string): Promise<{ instancia: string; base: string } | null>;
   volcarBase(instancia: string, base: string, carpeta: string): Promise<VolcadosBase>;
@@ -219,6 +227,7 @@ export class ServicioCopias {
                 typeof u['codigo'] === 'string' && /^[a-z_]+\.[a-z0-9_]+$/.test(u['codigo'])
                   ? u['codigo']
                   : null,
+              faltantes: leerFaltantes(u['faltantes']),
             }
           : null;
       return {
@@ -452,11 +461,11 @@ export class ServicioCopias {
       const contrasena = await this.contrasena(c, o.contrasena);
       const almacen = await this.almacen(c.destino);
       dir = await this.trabajo();
-      const { entradas, proyectos, bases, config, omitidos, soloNube } = await this.reunir(
-        c,
-        o,
-        dir,
-      );
+      const { entradas, proyectos, bases, config, omitidos, faltantes, soloNube } =
+        await this.reunir(c, o, dir);
+      // Una copia a la que le falta algo de lo pedido lo lleva en el nombre y no cuenta como
+      // correcta.
+      const incompleta = faltantes.length > 0;
       if (entradas.length === 0) {
         throw new ErrorWolf('copias.nada_que_copiar', 'No hay nada que copiar con lo elegido.');
       }
@@ -469,6 +478,7 @@ export class ServicioCopias {
         alcance,
         contrasena !== null,
         new Set(existentes.map((x) => x.nombre)),
+        incompleta,
       );
       const zip = path.join(dir, 'copia.zip');
       await escribirCopia(zip, entradas, {
@@ -523,15 +533,27 @@ export class ServicioCopias {
           nombre,
           bytes,
           codigo: null,
+          faltantes: faltantes.slice(0, MAX_FALTANTES),
         };
-        e.ultimaCorrecta = fecha.toISOString();
+        if (!incompleta) e.ultimaCorrecta = fecha.toISOString();
       });
+      if (incompleta) {
+        // Qué faltó y por qué: la ventana lo detalla y dice cómo resolverlo.
+        this.d.avisar({
+          nivel: 'aviso',
+          tipo: 'copia-seguridad',
+          codigo: 'avisos.copia_incompleta',
+          datos: { ...datosAvisoFaltantes(faltantes), fuente: `copia:${nombre}` },
+          accion: { ruta: 'ajustes', foco: 'copias' },
+        });
+      }
       return {
         nombre,
         bytes,
-        copias: Math.min(propias - borradas, c.conservar),
+        copias: propias - borradas,
         borradas,
         omitidos,
+        faltantes,
         soloNube,
       };
     } catch (e) {
@@ -545,6 +567,7 @@ export class ServicioCopias {
           nombre: null,
           bytes: null,
           codigo,
+          faltantes: [],
         };
       }).catch(() => undefined);
       // Solo el código y el origen: nunca rutas, nombres de bases ni el texto del error.
@@ -576,6 +599,7 @@ export class ServicioCopias {
     bases: BaseManifiesto[];
     config: boolean;
     omitidos: string[];
+    faltantes: FaltanteRespaldo[];
     soloNube: number;
   }> {
     const limites = this.d.limites ?? LIMITES;
@@ -583,6 +607,7 @@ export class ServicioCopias {
     const proyectos: ProyectoManifiesto[] = [];
     const bases: BaseManifiesto[] = [];
     const omitidos: string[] = [];
+    const faltantes: FaltanteRespaldo[] = [];
     let soloNube = 0;
     const completa = !o.sitioId && !o.base;
     const evitar = [this.d.rutas.base];
@@ -621,6 +646,7 @@ export class ServicioCopias {
           if (o.sitioId || (e instanceof ErrorWolf && e.codigo === 'copias.demasiado_grande'))
             throw e;
           omitidos.push(`proyecto:${s.id}`);
+          faltantes.push({ motivo: 'proyecto_ilegible', proyecto: s.id });
         }
       }
     }
@@ -632,7 +658,23 @@ export class ServicioCopias {
       const b = await this.d.baseDeProyecto(o.sitioId).catch(() => null);
       if (b) paraVolcar = [b];
     } else if (completa && c.incluir.bases) {
-      paraVolcar = await this.d.basesParaExportar().catch(() => []);
+      // Lo que no se puede volcar (instancia apagada, lista que no llega) se apunta: no se calla.
+      try {
+        const inventario = this.d.inventarioBases
+          ? await this.d.inventarioBases()
+          : { bases: await this.d.basesParaExportar(), sinVolcar: [] };
+        paraVolcar = inventario.bases;
+        for (const s of inventario.sinVolcar) {
+          omitidos.push(`instancia:${s.instancia}`);
+          faltantes.push({
+            motivo: s.motivo === 'sin_lista' ? 'sin_lista' : 'instancia_apagada',
+            instancia: s.instancia,
+          });
+        }
+      } catch {
+        omitidos.push('bases');
+        faltantes.push({ motivo: 'inventario_fallo' });
+      }
     }
     let n = 0;
     for (const b of paraVolcar) {
@@ -651,6 +693,7 @@ export class ServicioCopias {
       } catch (e) {
         if (o.base) throw e;
         omitidos.push(`base:${b.instancia}/${b.base}`);
+        faltantes.push({ motivo: 'volcado_fallo', instancia: b.instancia, base: b.base });
       }
     }
 
@@ -664,9 +707,10 @@ export class ServicioCopias {
         config = true;
       } catch {
         omitidos.push('config');
+        faltantes.push({ motivo: 'config_fallo' });
       }
     }
-    return { entradas, proyectos, bases, config, omitidos, soloNube };
+    return { entradas, proyectos, bases, config, omitidos, faltantes, soloNube };
   }
 
   /* ───────────── Restaurar ───────────── */

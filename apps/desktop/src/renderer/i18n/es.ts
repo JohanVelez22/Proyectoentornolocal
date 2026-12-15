@@ -11385,6 +11385,7 @@ export const es = {
     avisos: {
       ca_reemplazada:
         'La CA anterior de este equipo sigue en el almacén de confianza del sistema y ya no se usa. Puede quitarla desde aquí.',
+      instancia_no_incluida: p11cEs.ui.respaldo.instanciaNoIncluida,
       base_no_incluida: 'No se incluyó la base {base} ({instancia}).',
       sin_ca: 'No hay una CA en este equipo: el perfil va sin ella.',
       ca_no_importada: 'La CA del perfil no se importó: se usa la de este equipo o una nueva.',

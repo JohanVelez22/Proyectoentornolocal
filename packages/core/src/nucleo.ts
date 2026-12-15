@@ -112,6 +112,7 @@ import {
 import { calcularUsos } from './catalogo/usoVersiones';
 import type {
   DepsPerfiles,
+  InventarioBases,
   OpcionesExportarPerfil,
   OpcionesImportarPerfil,
   ResultadoExportarPerfil,
@@ -1200,6 +1201,9 @@ export interface VistaSandbox {
   limiteSegundos: number;
 }
 
+/** Aviso de arranque: la carpeta de datos tiene un carácter que los servidores web no admiten. */
+export const AVISO_DATOS_NO_APTA = 'avisos.datos_no_apta';
+
 export class Nucleo {
   private temporizador: ReturnType<typeof setInterval> | null = null;
   private sondeando = false;
@@ -1583,6 +1587,8 @@ export class Nucleo {
         await this.guardarTokenMcpNuevo();
         return this.tokenMcp();
       },
+      comandoWolf: () => this.comandoWolf(),
+      permitirSinPreguntar: async () => (await this.config.leer()).mcp.sinPreguntar === true,
       // Un agente con el token de un arranque anterior: aviso visible con el camino para reconectar.
       alRechazarToken: () =>
         this.avisos.publicar({
@@ -2742,9 +2748,20 @@ export class Nucleo {
     // certificados): con un carácter que ahí no es texto, esos servidores no arrancan.
     const noApto = caracterNoAptoParaConfig(rutas.base);
     if (noApto !== null) {
-      nucleo.avisosPendientes.push(
-        `La carpeta de datos tiene un carácter (${noApto}) que Nginx y Apache no admiten en una ruta, y pueden no arrancar. Elija una carpeta de datos sin $ " ; { }.`,
-      );
+      // Va al centro de avisos con su código: la interfaz lo muestra en el idioma de la persona.
+      // Mientras siga sin leer no se repite en cada arranque.
+      const pendiente = nucleo.avisos
+        .lista()
+        .some((a) => a.codigo === AVISO_DATOS_NO_APTA && !a.leido);
+      if (!pendiente) {
+        nucleo.avisos.publicar({
+          nivel: 'aviso',
+          tipo: 'doctor',
+          codigo: AVISO_DATOS_NO_APTA,
+          datos: { caracter: noApto, fuente: 'datos-no-apta' },
+          accion: { ruta: 'ajustes' },
+        });
+      }
     }
     if ((await leerConfig()).mcp.activo) {
       // Un puerto ocupado no impide el arranque: queda como aviso.
@@ -8121,6 +8138,18 @@ export class Nucleo {
     });
   }
 
+  /**
+   * Ajuste «Permitir sin preguntar» del MCP: con él, los asistentes apagan servicios, cierran
+   * túneles y traen cambios sin la confirmación en la ventana. Solo vale `true` o `false` exactos.
+   */
+  async permitirMcpSinPreguntar(valor: boolean): Promise<boolean> {
+    if (typeof valor !== 'boolean') throw new Error('Argumento no válido: valor');
+    await this.sitios.modificarConfig((c) => {
+      c.mcp.sinPreguntar = valor;
+    });
+    return valor;
+  }
+
   /** Cambia el puerto del MCP (1024–65535); si estaba en marcha, lo reinicia en el nuevo. */
   async cambiarPuertoMcp(puerto: number): Promise<EstadoMcp> {
     if (!Number.isInteger(puerto) || puerto < 1024 || puerto > 65535) {
@@ -8138,7 +8167,10 @@ export class Nucleo {
     return this.mcp.estado();
   }
 
-  /** JSON para "Copiar configuración para Claude Code" (lleva el token: solo al portapapeles). */
+  /**
+   * JSON para «Copiar configuración para Claude Code»: el registro por `wolf mcp` (sin token) y,
+   * como alternativa, el de HTTP con la variable del token. Nunca lleva el token.
+   */
   configuracionMcp(): Promise<string> {
     return this.mcp.configuracionClaude();
   }
@@ -8540,6 +8572,27 @@ export class Nucleo {
       }
       return false;
     };
+    // Qué bases se pueden volcar ahora y de qué instancias no: una apagada o que no entrega su
+    // lista tiene bases que no entran en la copia, y quien la pide tiene que saberlo.
+    const inventarioBases = async (): Promise<InventarioBases> => {
+      const res: InventarioBases = { bases: [], sinVolcar: [] };
+      for (const m of motores) {
+        for (const i of await this.servicios.datos.listaInstancias(m)) {
+          if (i.estado !== 'encendido') {
+            res.sinVolcar.push({ instancia: i.id, motivo: 'apagada' });
+            continue;
+          }
+          try {
+            for (const b of await this.bd.listar(i.id)) {
+              res.bases.push({ instancia: i.id, base: b.nombre });
+            }
+          } catch {
+            res.sinVolcar.push({ instancia: i.id, motivo: 'sin_lista' });
+          }
+        }
+      }
+      return res;
+    };
     return {
       rutas: this.rutas,
       leerConfig: () => this.config.leer(),
@@ -8572,18 +8625,8 @@ export class Nucleo {
       // actualización que el usuario lance mientras tanto sí (la opción es de esta llamada).
       instalarVersion: (v) => this.instalador.instalar(v, { sinInstantaneaEntorno: true }),
       puertoLibre: (p) => puertoLibreAhora(p),
-      basesParaExportar: async () => {
-        const res: { instancia: string; base: string }[] = [];
-        for (const m of motores) {
-          for (const i of await this.servicios.datos.listaInstancias(m)) {
-            if (i.estado !== 'encendido') continue;
-            for (const b of await this.bd.listar(i.id).catch(() => [])) {
-              res.push({ instancia: i.id, base: b.nombre });
-            }
-          }
-        }
-        return res;
-      },
+      basesParaExportar: async () => (await inventarioBases()).bases,
+      inventarioBases,
       volcarBase: (instancia, base, carpeta) =>
         this.respaldos.volcarParaPerfil(instancia as IdInstancia, base, carpeta),
       prepararInstancia: crearPreparadorInstancias({
@@ -8854,7 +8897,11 @@ export class Nucleo {
   /* ───────────── Respaldo cifrado en una carpeta sincronizada (F9) ───────────── */
 
   private depsRespaldoNube(): DepsRespaldoNube {
-    return { rutas: this.rutas, exportar: (o) => this.exportarPerfil(o) };
+    return {
+      rutas: this.rutas,
+      exportar: (o) => this.exportarPerfil(o),
+      avisar: (a) => void this.avisos.publicar(a),
+    };
   }
 
   /** La carpeta elegida y cuántas copias se conservan (nunca la frase). */
@@ -9052,6 +9099,12 @@ export class Nucleo {
           carpeta: s.carpeta,
         })),
       basesParaExportar: () => this.depsPerfiles().basesParaExportar(),
+      inventarioBases: async () => {
+        const d = this.depsPerfiles();
+        return d.inventarioBases
+          ? d.inventarioBases()
+          : { bases: await d.basesParaExportar(), sinVolcar: [] };
+      },
       baseDeProyecto: (sitioId) => this.baseCopiaDeProyecto(sitioId),
       volcarBase: (instancia, base, carpeta) =>
         this.depsPerfiles().volcarBase(instancia, base, carpeta),

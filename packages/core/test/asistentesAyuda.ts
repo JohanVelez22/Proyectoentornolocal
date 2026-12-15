@@ -1,6 +1,6 @@
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { Asistentes, type IdAsistente } from '../src/asistentes/asistentes';
+import { Asistentes, type IdAsistente, type ModoConexion } from '../src/asistentes/asistentes';
 import { IDS_AGENTE } from '../src/agentes/idsAgente';
 import { PlataformaFalsa } from '../src/plataforma/falsa';
 import { carpetaTemporal } from './temporales';
@@ -66,7 +66,10 @@ export async function aplicar(
   m: Montaje,
   id: IdAsistente,
   accion: 'conectar' | 'quitar' = 'conectar',
+  // Estas pruebas miran el formato de la entrada por HTTP (la alternativa); el modo por omisión,
+  // el puente `wolf mcp`, tiene las suyas. Cursor y Claude Desktop solo admiten el puente.
+  modo: ModoConexion | undefined = id === 'cursor' || id === 'claude-desktop' ? undefined : 'http',
 ) {
-  const v = await m.as.vistaPrevia(id, accion);
-  return m.as.aplicar(id, accion, v.huella, true);
+  const v = await m.as.vistaPrevia(id, accion, modo);
+  return m.as.aplicar(id, accion, v.huella, true, modo);
 }

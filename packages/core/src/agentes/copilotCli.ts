@@ -39,5 +39,7 @@ export const COPILOT_CLI: DefAgente = {
     // Todas las herramientas del servidor (lo que pone `copilot mcp add` por defecto).
     tools: ['*'],
   }),
+  // Puente por stdio: el agente lanza `wolf mcp`; sin token ni variable.
+  entradaMcpPuente: (command) => ({ type: 'local', command, args: ['mcp'], tools: ['*'] }),
   variablesClave: () => null,
 };

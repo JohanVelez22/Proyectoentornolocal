@@ -21,6 +21,8 @@ export const CODEX: DefAgente = {
   archivoConfig: (inicio) => path.join(inicio, '.codex', 'config.toml'),
   carpetasConocidas: () => [],
   entradaMcp: (url) => ({ url, bearer_token_env_var: VARIABLE_TOKEN_MCP }),
+  // Puente por stdio: el agente lanza `wolf mcp`; sin token ni variable.
+  entradaMcpPuente: (command) => ({ command, args: ['mcp'] }),
   variablesClave: (p, clave) => {
     // El proveedor por defecto de Codex es el de OpenAI; los compatibles, por su URL base.
     if (p.tipo === 'openai') {

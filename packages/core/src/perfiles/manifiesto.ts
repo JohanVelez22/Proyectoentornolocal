@@ -536,6 +536,8 @@ export function configImportada(bruta: Record<string, unknown>): Config {
   const c = r.success ? r.data : ConfigSchema.parse({});
   c.ftp.redLocal = false;
   c.mcp.activo = false;
+  // Qué pueden hacer los asistentes sin preguntar lo decide quien usa este equipo.
+  c.mcp.sinPreguntar = false;
   c.depuracion.activa = false;
   // A dónde y cuándo se copian los proyectos y las bases lo decide quien usa este equipo: un
   // perfil no trae destino de copias, ni programación, ni carpeta de respaldo, ni la CLI activa.

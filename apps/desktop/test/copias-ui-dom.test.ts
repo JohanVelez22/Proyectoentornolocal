@@ -47,7 +47,15 @@ beforeEach(() => {
       estado: vi.fn(async () => actual),
       lista: vi.fn(async () => lista),
       sugerencias: vi.fn(async () => []),
-      hacer: vi.fn(async () => ({ nombre: 'x', bytes: 1, copias: 1, borradas: 0, omitidos: [] })),
+      hacer: vi.fn(async () => ({
+        nombre: 'x',
+        bytes: 1,
+        copias: 1,
+        borradas: 0,
+        omitidos: [],
+        faltantes: [],
+        soloNube: 0,
+      })),
     },
     on: vi.fn(() => () => undefined),
   };
@@ -99,6 +107,7 @@ describe('tarjeta de copias de seguridad', () => {
         creada: '2026-12-01T10:00:00.000Z',
         alcance: 'completa',
         cifrada: true,
+        incompleta: false,
         propia: true,
       },
       {
@@ -107,6 +116,7 @@ describe('tarjeta de copias de seguridad', () => {
         creada: '2026-11-30T10:00:00.000Z',
         alcance: 'proyecto',
         cifrada: false,
+        incompleta: false,
         propia: false,
       },
     ];
@@ -139,6 +149,7 @@ describe('tarjeta de copias de seguridad', () => {
           nombre: null,
           bytes: null,
           codigo: 'copias.s3_credenciales',
+          faltantes: [],
         },
         proxima: '2026-12-02T03:00:00.000Z',
       }),

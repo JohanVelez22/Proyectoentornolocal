@@ -75,6 +75,12 @@ export interface DefAgente {
   carpetasConocidas(inicio: string): string[];
   /** Entrada `wolfcore` (con el token por variable, nunca escrito). */
   entradaMcp(url: string): ValorEntradaMcp;
+  /**
+   * Entrada `wolfcore` por el puente `wolf mcp` (stdio): el agente lanza el cliente `wolf` y no
+   * hay token ni variable; la conexión sigue valiendo tras reiniciar WolfCore Dev. Sin esto, el
+   * agente solo se conecta por HTTP.
+   */
+  entradaMcpPuente?(comandoWolf: string): ValorEntradaMcp;
   /** Variables con la clave del proveedor para ese agente; null si no lo admite. */
   variablesClave(p: ConfigProveedorIa, clave: string): Record<string, string> | null;
 }

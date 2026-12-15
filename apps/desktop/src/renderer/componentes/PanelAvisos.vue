@@ -35,7 +35,11 @@ const filas = computed(() =>
  * Texto del botón: "Actualizar" en un aviso de versión nueva con huella fuerte (abre el diálogo
  * de actualización, nunca actualiza solo); "Ver versiones" si no hay atajo; "Ver" en el resto.
  */
+/** El aviso de que los correos quedaron en pausa: su botón reintenta, no navega. */
+const CORREO_PAUSADO = 'avisos.correo_pausado';
+
 function textoBoton(a: Aviso): string {
+  if (a.codigo === CORREO_PAUSADO) return textos.p11c.correo.reintentar;
   // Salud de un disco: abre la herramienta «Salud de discos»; no respalda por sí sola.
   if (a.tipo === 'salud-disco') return t.verSaludDiscos;
   // P4b: commits nuevos en el remoto de un proyecto, y versión nueva de la propia app.
@@ -91,6 +95,13 @@ function marcarGithub(a: Aviso): void {
 
 function ver(a: Aviso): void {
   void avisos.marcarLeidos([a.id]).catch(() => undefined);
+  if (a.codigo === CORREO_PAUSADO) {
+    api()
+      .avisosCorreo.reintentar()
+      .then(() => mensaje.success(textos.p11c.correo.reanudado))
+      .catch((e: unknown) => mensaje.error(mensajeDeError(e)));
+    return;
+  }
   emit('abrir', a);
 }
 </script>

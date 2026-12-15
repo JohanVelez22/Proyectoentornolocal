@@ -26,6 +26,8 @@ export const HERMES: DefAgente = {
     url,
     headers: { Authorization: `Bearer \${${VARIABLE_TOKEN_MCP}}` },
   }),
+  // Puente por stdio: el agente lanza `wolf mcp`; sin token ni variable.
+  entradaMcpPuente: (command) => ({ command, args: ['mcp'] }),
   variablesClave: (p, clave): Record<string, string> | null => {
     switch (p.tipo) {
       case 'hermes':

@@ -11672,6 +11672,7 @@ export const fr: Textos = {
     avisos: {
       ca_reemplazada:
         "L'ancienne CA de cet ordinateur est toujours dans le magasin de confiance du système et n'est plus utilisée. Vous pouvez la retirer d'ici.",
+      instancia_no_incluida: p11cFr.ui.respaldo.instanciaNoIncluida,
       base_no_incluida: "La base {base} ({instancia}) n'a pas été incluse.",
       sin_ca: "Il n'y a pas de CA sur cet ordinateur : le profil part sans elle.",
       ca_no_importada:

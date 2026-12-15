@@ -7,6 +7,7 @@ import { api } from '../api';
 import { mensajeDeError } from '../composables/useAccion';
 import { formatearFecha, textos } from '../i18n';
 import ConexionGithub from './ConexionGithub.vue';
+import ConfiarProyecto from './ConfiarProyecto.vue';
 
 /**
  * Novedades del remoto de un proyecto (P11), dentro del panel de su repositorio: los commits que
@@ -114,6 +115,12 @@ const marcar = (ids: string[] | null): Promise<void> =>
         <NAlert v-else-if="repo.estado === 'error'" type="warning" :show-icon="true">{{
           t.errorRemoto
         }}</NAlert>
+        <ConfiarProyecto
+          v-else-if="repo.estado === 'no_confiado'"
+          :sitio-id="sitio.id"
+          :texto="textos.p11c.confianza.remotoApagado"
+          @confiado="cargar(true)"
+        />
         <p v-else-if="repo.estado === 'sin_remoto'" class="nota">{{ t.sinRemoto }}</p>
         <p v-else-if="repo.estado === 'al_dia'" class="nota al-dia">{{ t.commitsNinguno }}</p>
         <template v-else>

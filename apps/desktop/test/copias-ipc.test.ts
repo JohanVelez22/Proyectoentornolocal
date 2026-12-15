@@ -218,9 +218,21 @@ describe('utilidades de la interfaz de copias', () => {
       nombre: null,
       bytes: null,
       codigo: 'copias.s3_red',
+      faltantes: [] as { motivo: 'instancia_apagada'; instancia: string }[],
     };
     expect(tonoCopias({ ...base, ultima })).toBe('error');
     expect(tonoCopias({ ...base, ultima: { ...ultima, ok: true } })).toBe('ok');
+    // N10: una copia a la que le faltó algo nunca se muestra como correcta.
+    expect(
+      tonoCopias({
+        ...base,
+        ultima: {
+          ...ultima,
+          ok: true,
+          faltantes: [{ motivo: 'instancia_apagada', instancia: 'mysql@8.4' }],
+        },
+      }),
+    ).toBe('incompleta');
     expect(textoDestino(base.config.destino, { dropbox: 'Dropbox' })).toBe('Dropbox · D:\\Dropbox');
     expect(
       textoDestino(

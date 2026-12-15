@@ -5,6 +5,8 @@
  * redirecciones). La respuesta se valida: tiene que ser una IP y nada más. No se guarda.
  */
 
+import { textoAcotado } from './cuerpo';
+
 /** Servicio oficial. Solo las pruebas lo cambian (por un servidor falso local). */
 export const URL_IP_PUBLICA = 'https://api.ipify.org?format=json';
 export const PLAZO_IP_PUBLICA_MS = 5_000;
@@ -61,6 +63,11 @@ export async function consultarIpPublica(
     redirect: 'error',
     headers: { accept: 'application/json' },
   });
-  if (!r.ok) return null;
-  return ipDeRespuesta(await r.text());
+  if (!r.ok) {
+    await r.body?.cancel().catch(() => undefined);
+    return null;
+  }
+  // Se lee con tope: una respuesta que no cabe no es de este servicio, y no se descarga entera.
+  const texto = await textoAcotado(r, MAX_RESPUESTA);
+  return texto === null ? null : ipDeRespuesta(texto);
 }

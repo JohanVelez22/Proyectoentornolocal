@@ -1030,6 +1030,11 @@ export const ConfigSchema = z.object({
     .object({
       activo: z.boolean().default(false),
       puerto: z.number().int().min(1024).max(65535).default(7790),
+      /**
+       * «Permitir sin preguntar»: los asistentes apagan servicios, cierran túneles y traen cambios
+       * sin la confirmación en la ventana. Apagado por omisión.
+       */
+      sinPreguntar: z.boolean().default(false),
     })
     .prefault({}),
   /**

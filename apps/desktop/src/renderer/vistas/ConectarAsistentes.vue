@@ -8,7 +8,7 @@ import {
 import { NAlert, NButton, NIcon, NModal, NSkeleton, NSpin, NTag, useMessage } from 'naive-ui';
 import { computed, nextTick, onMounted, ref } from 'vue';
 import { useRoute } from 'vue-router';
-import type { EstadoAsistente, VistaPreviaAsistente } from '../../shared/api';
+import type { EstadoAsistente, ModoConexion, VistaPreviaAsistente } from '../../shared/api';
 import { useAccion } from '../composables/useAccion';
 import { textos } from '../i18n';
 import { useAsistentes } from '../stores/asistentes';
@@ -18,6 +18,7 @@ import { useAsistentes } from '../stores/asistentes';
  * una vista previa con las líneas que cambian y la confirmación del diálogo.
  */
 const t = textos.asistentes;
+const tm = textos.p11c.mcp;
 const asistentes = useAsistentes();
 const message = useMessage();
 const route = useRoute();
@@ -46,6 +47,8 @@ onMounted(() => {
 interface Pedido {
   asistente: EstadoAsistente;
   accion: 'conectar' | 'quitar';
+  /** Modo pedido; sin él rige el de por omisión (el puente `wolf mcp` si se puede). */
+  modo?: ModoConexion;
   vista: VistaPreviaAsistente | null;
 }
 const pedido = ref<Pedido | null>(null);
@@ -58,9 +61,13 @@ const titulo = computed(() => {
     : t.tituloQuitar(p.asistente.nombre);
 });
 
-async function pedir(a: EstadoAsistente, accion: 'conectar' | 'quitar'): Promise<void> {
-  pedido.value = { asistente: a, accion, vista: null };
-  const vista = await ejecutar(`vista:${a.id}`, () => asistentes.vistaPrevia(a.id, accion));
+async function pedir(
+  a: EstadoAsistente,
+  accion: 'conectar' | 'quitar',
+  modo?: ModoConexion,
+): Promise<void> {
+  pedido.value = { asistente: a, accion, ...(modo ? { modo } : {}), vista: null };
+  const vista = await ejecutar(`vista:${a.id}`, () => asistentes.vistaPrevia(a.id, accion, modo));
   if (!pedido.value || pedido.value.asistente.id !== a.id) return;
   if (!vista) pedido.value = null;
   else pedido.value = { ...pedido.value, vista };
@@ -74,7 +81,7 @@ function confirmar(): void {
   const { id, nombre } = p.asistente;
   const huella = p.vista.huella;
   void ejecutar(`aplicar:${id}`, async () => {
-    const r = await asistentes.aplicar(id, p.accion, huella, true);
+    const r = await asistentes.aplicar(id, p.accion, huella, true, p.modo);
     if (!r.cambiado) message.info(t.hSinCambios);
     else message.success(p.accion === 'conectar' ? t.hConectado(nombre) : t.hQuitado(nombre));
     if (r.respaldo) message.info(t.hCopia(r.respaldo), { duration: 8000 });
@@ -120,6 +127,8 @@ const notaFila = (a: EstadoAsistente): string | null => {
   if (a.motivo === 'solo_servidores_locales') return t.motivoLocales;
   if (a.motivo === 'app_grafica') return t.motivoAppGrafica;
   if (a.motivo === 'sin_cli') return t.motivoSinCli;
+  // Registro de antes (HTTP): el token cambia en cada arranque y hay que reconectarlo.
+  if (a.estado === 'conectado' && a.antiguo) return tm.antiguo;
   return null;
 };
 const puedeConectar = (a: EstadoAsistente): boolean =>
@@ -155,7 +164,7 @@ const claseLinea = (tipo: 'igual' | 'mas' | 'menos' | 'omitido'): string =>
       <template #icon
         ><NIcon><InformationCircleOutline /></NIcon
       ></template>
-      {{ t.notaVariable }}
+      {{ tm.notaModo }}
     </NAlert>
 
     <div v-if="!asistentes.cargado" class="lista">
@@ -199,6 +208,33 @@ const claseLinea = (tipo: 'igual' | 'mas' | 'menos' | 'omitido'): string =>
             @click="pedir(a, 'quitar')"
           >
             {{ t.quitar }}
+          </NButton>
+          <!-- Registro antiguo por HTTP: se cambia al puente con su vista previa. -->
+          <NButton
+            v-if="a.estado === 'conectado' && a.antiguo"
+            size="small"
+            ghost
+            type="primary"
+            data-prueba="cambiar-puente"
+            :loading="ocupado(`aplicar:${a.id}`)"
+            @click="pedir(a, 'conectar', 'puente')"
+          >
+            {{ tm.cambiarPuente }}
+          </NButton>
+          <!-- HTTP sigue como alternativa cuando lo normal es el puente. -->
+          <NButton
+            v-if="
+              a.estado === 'instalado' &&
+              a.modos[0] === 'puente' &&
+              a.modos.includes('http') &&
+              puedeConectar(a)
+            "
+            size="small"
+            ghost
+            data-prueba="conectar-http"
+            @click="pedir(a, 'conectar', 'http')"
+          >
+            {{ tm.conectarHttp }}
           </NButton>
           <NButton
             size="small"
@@ -281,7 +317,7 @@ const claseLinea = (tipo: 'igual' | 'mas' | 'menos' | 'omitido'): string =>
         </NAlert>
         <p class="tenue">{{ t.copiaPrevia }}</p>
         <p v-if="pedido.accion === 'conectar'" class="tenue">
-          {{ pedido.asistente.puente ? t.notaPuente : t.notaVariable }}
+          {{ pedido.vista.variable === null ? t.notaPuente : t.notaVariable }}
         </p>
       </template>
     </NModal>

@@ -4763,6 +4763,7 @@ export const zhExtra: TextosParciales = {
     },
   },
   perfiles: {
+    avisos: { instancia_no_incluida: p11cZh.ui.respaldo.instanciaNoIncluida },
     asistente: {
       versiones: { sustituida: (v) => `该版本已不在目录中：将改为安装 ${v}。` },
       resultado: { sustituida: (v) => `已安装 ${v}，以代替配置文件中的版本。` },

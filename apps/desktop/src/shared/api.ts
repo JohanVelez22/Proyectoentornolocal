@@ -432,6 +432,7 @@ import type {
   IdAgente,
   OrigenAgente,
   AccionAsistente,
+  ModoConexion,
   EstadoAsistente,
   IdAsistente,
   ResultadoAplicarAsistente,
@@ -467,6 +468,7 @@ import type {
   SugerenciaNube,
   ItemRespaldoNube,
   ResultadoRespaldoNube,
+  FaltanteRespaldo,
   ConfigCopias,
   DestinoCopias,
   EstadoCopias,
@@ -699,6 +701,7 @@ export type {
   IdAgente,
   OrigenAgente,
   AccionAsistente,
+  ModoConexion,
   EstadoAsistente,
   IdAsistente,
   ResultadoAplicarAsistente,
@@ -939,6 +942,7 @@ export type {
   SugerenciaNube,
   ItemRespaldoNube,
   ResultadoRespaldoNube,
+  FaltanteRespaldo,
   ConfigCopias,
   DestinoCopias,
   EstadoCopias,
@@ -2685,17 +2689,25 @@ export interface ApiEntorno {
    */
   asistentes: {
     estado(): Promise<EstadoAsistente[]>;
-    /** Lo que cambiaría (solo lectura). */
-    vistaPrevia(id: IdAsistente, accion: AccionAsistente): Promise<VistaPreviaAsistente>;
+    /**
+     * Lo que cambiaría (solo lectura). `modo`: `puente` (`wolf mcp`, sin token; el de por omisión
+     * si el cliente `wolf` está instalado) o `http` (token por variable).
+     */
+    vistaPrevia(
+      id: IdAsistente,
+      accion: AccionAsistente,
+      modo?: ModoConexion,
+    ): Promise<VistaPreviaAsistente>;
     /** Escribe lo que mostró la vista previa (`huella`); `confirmado` sale del diálogo. */
     aplicar(
       id: IdAsistente,
       accion: AccionAsistente,
       huella: string,
       confirmado: true,
+      modo?: ModoConexion,
     ): Promise<ResultadoAplicarAsistente>;
     /** Copia al portapapeles el fragmento de configuración (sin el token). */
-    copiarConfiguracion(id: IdAsistente): Promise<void>;
+    copiarConfiguracion(id: IdAsistente, modo?: ModoConexion): Promise<void>;
     /** Abre la carpeta de configuración del cliente (lista blanca, solo al pulsar). */
     abrirCarpeta(id: IdAsistente): Promise<void>;
   };
@@ -3733,6 +3745,8 @@ export interface ApiEntorno {
     estado(): Promise<EstadoCorreoAvisos>;
     /** «Enviar prueba»: exige `confirmado: true`. */
     probar(confirmado: boolean): Promise<ResultadoEnvio>;
+    /** «Reintentar» del aviso de pausa: levanta la pausa por fallos seguidos. */
+    reintentar(): Promise<EstadoCorreoAvisos>;
   };
   /** Reloj (P10): alarmas persistentes, temporizadores y zonas; suenan desde el proceso principal. */
   reloj: {
@@ -3986,6 +4000,11 @@ export interface ApiEntorno {
     configuracion(): Promise<void>;
     /** Token nuevo: el anterior deja de valer al instante. */
     regenerarToken(): Promise<void>;
+    /**
+     * Ajuste «Permitir sin preguntar» (apagado por omisión): con él, los asistentes apagan
+     * servicios, cierran túneles y traen cambios sin la confirmación en la ventana.
+     */
+    permitirSinPreguntar(valor: boolean): Promise<boolean>;
     /**
      * Respuesta al diálogo de `mcp:confirmar` (los `datos` se muestran como texto plano). false si
      * la confirmación ya no estaba pendiente.
@@ -4959,6 +4978,7 @@ export const RUTAS_IPC = [
   'remotos.abrirNovedad',
   'avisosCorreo.estado',
   'avisosCorreo.probar',
+  'avisosCorreo.reintentar',
   'agenda.crearNota',
   'agenda.editarNota',
   'agenda.borrarNota',
@@ -5043,6 +5063,7 @@ export const RUTAS_IPC = [
   'mcp.cambiarPuerto',
   'mcp.configuracion',
   'mcp.regenerarToken',
+  'mcp.permitirSinPreguntar',
   'mcp.responderConfirmacion',
   'sistema.guardarArchivo',
   'sistema.elegirArchivos',

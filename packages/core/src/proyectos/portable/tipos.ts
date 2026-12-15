@@ -65,6 +65,11 @@ export interface VistaExportarProyecto {
     excluidos: number;
     /** La carpeta `.git` viaja (no hay remoto del que volver a clonar). */
     repositorio: boolean;
+    /**
+     * Plantillas del `.env` (`.env.example` y similares) que viajan entre los archivos tal cual,
+     * sin cifrar: la ventana avisa para que se revisen. Rutas relativas, unas pocas como mucho.
+     */
+    plantillasEnv: string[];
   };
   env: { existe: boolean; ejemplo: 'archivo' | 'claves' | 'ninguno' };
   /** Tamaño aproximado (sin comprimir) con las casillas pedidas. */

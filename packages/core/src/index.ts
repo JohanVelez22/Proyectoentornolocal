@@ -23,6 +23,7 @@ export * from './actualizador/tipos';
 export * from './respaldoNube/carpetas';
 export * from './respaldoNube/respaldoNube';
 export * from './copias/tipos';
+export * from './copias/faltantes';
 export {
   ServicioCopias,
   validarContrasena,

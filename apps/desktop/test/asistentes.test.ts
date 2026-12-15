@@ -94,9 +94,22 @@ describe('IPC de «Conectar asistentes»', () => {
   it('pasa al núcleo solo ids, acción, huella y la confirmación exacta', async () => {
     const { asistentes, llamar } = montar();
     expect((await llamar('asistentes.vistaPrevia', 'cursor', 'quitar')).ok).toBe(true);
-    expect(asistentes.vistaPrevia).toHaveBeenCalledWith('cursor', 'quitar');
+    expect(asistentes.vistaPrevia).toHaveBeenCalledWith('cursor', 'quitar', undefined);
     expect((await llamar('asistentes.aplicar', 'codex', 'conectar', HUELLA, true)).ok).toBe(true);
-    expect(asistentes.aplicar).toHaveBeenCalledWith('codex', 'conectar', HUELLA, true);
+    expect(asistentes.aplicar).toHaveBeenCalledWith('codex', 'conectar', HUELLA, true, undefined);
+    // M4: el modo viaja tal cual si es uno de los dos conocidos; otro valor no llega al núcleo.
+    expect((await llamar('asistentes.vistaPrevia', 'codex', 'conectar', 'puente')).ok).toBe(true);
+    expect(asistentes.vistaPrevia).toHaveBeenLastCalledWith('codex', 'conectar', 'puente');
+    expect((await llamar('asistentes.aplicar', 'codex', 'conectar', HUELLA, true, 'http')).ok).toBe(
+      true,
+    );
+    expect(asistentes.aplicar).toHaveBeenLastCalledWith('codex', 'conectar', HUELLA, true, 'http');
+    const antes = asistentes.vistaPrevia.mock.calls.length;
+    for (const malo of ['stdio', 7, {}, 'HTTP']) {
+      expect((await llamar('asistentes.vistaPrevia', 'codex', 'conectar', malo)).ok).toBe(false);
+      expect((await llamar('asistentes.copiarConfiguracion', 'codex', malo)).ok).toBe(false);
+    }
+    expect(asistentes.vistaPrevia.mock.calls.length).toBe(antes);
   });
 
   it('copiar manda el fragmento al portapapeles desde el proceso principal', async () => {

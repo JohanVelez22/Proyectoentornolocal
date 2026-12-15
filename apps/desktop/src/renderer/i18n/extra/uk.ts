@@ -5254,6 +5254,7 @@ export const ukExtra: TextosParciales = {
     },
   },
   perfiles: {
+    avisos: { instancia_no_incluida: p11cUk.ui.respaldo.instanciaNoIncluida },
     asistente: {
       versiones: {
         sustituida: (v: string) => `Її більше немає в каталозі: замість неї буде встановлено ${v}.`,

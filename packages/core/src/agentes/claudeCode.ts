@@ -30,6 +30,8 @@ export const CLAUDE_CODE: DefAgente = {
     url,
     headers: { Authorization: `Bearer \${${VARIABLE_TOKEN_MCP}}` },
   }),
+  // Puente por stdio: el agente lanza `wolf mcp`; sin token ni variable.
+  entradaMcpPuente: (command) => ({ type: 'stdio', command, args: ['mcp'] }),
   variablesClave: (p, clave) => {
     if (p.tipo !== 'anthropic') return null;
     const env: Record<string, string> = { ANTHROPIC_API_KEY: clave };

@@ -56,6 +56,23 @@ export type LineaVista =
   | { clave: 'datos' | 'base' | 'baseCifrada' | 'repositorio' | 'envCifrado' | 'envEjemplo' }
   | { clave: 'archivos'; total: number };
 
+/**
+ * Avisos de lo que viaja sin cifrar entre los archivos y conviene revisar antes de compartir el
+ * `.wolfcore`: el historial de git (cuando la carpeta `.git` entra) y las plantillas del `.env`.
+ */
+export function avisosArchivosExportar(
+  v: VistaExportarProyecto,
+  t: { avisoHistorial: string; avisoPlantillaEnv: string },
+): string[] {
+  const res: string[] = [];
+  if (v.archivos.repositorio) res.push(t.avisoHistorial);
+  const plantillas = v.archivos.plantillasEnv;
+  if (plantillas.length > 0) {
+    res.push(t.avisoPlantillaEnv.split('{archivos}').join(plantillas.join(', ')));
+  }
+  return res;
+}
+
 export function lineasVista(
   v: VistaExportarProyecto,
   c: CasillasExportar,

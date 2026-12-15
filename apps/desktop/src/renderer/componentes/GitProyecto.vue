@@ -33,6 +33,7 @@ import { solicitudes } from '../composables/solicitudes';
 import { textos } from '../i18n';
 import { useProyectos } from '../stores/proyectos';
 import { etiquetaPaso, pasosSugeridos, urlWebRemoto } from '../utilidades/proyectos';
+import ConfiarProyecto from './ConfiarProyecto.vue';
 import DialogoCommitIa from './DialogoCommitIa.vue';
 import PublicarGithub from './PublicarGithub.vue';
 import RepositorioProyecto, { type PestanaRepositorio } from './RepositorioProyecto.vue';
@@ -273,6 +274,15 @@ function abrirRemoto(): void {
       {{ tp.boton }}
     </NButton>
 
+    <!-- En un proyecto no confiado git no ejecuta hooks ni filtros: se dice, con cómo cambiarlo. -->
+    <ConfiarProyecto
+      v-if="!sitio.confiado"
+      class="fila-confianza"
+      :sitio-id="sitio.id"
+      :texto="textos.p11c.confianza.gitApagado"
+      @confiado="cargar"
+    />
+
     <DialogoCommitIa v-model:show="commitIa" :sitio="sitio" @hecho="cargar" />
     <RepositorioProyecto
       v-model:show="verRepositorio"
@@ -428,6 +438,9 @@ function abrirRemoto(): void {
 .dato.aviso {
   color: var(--texto-aviso);
   opacity: 1;
+}
+.fila-confianza {
+  flex-basis: 100%;
 }
 .espacio {
   flex: 1;

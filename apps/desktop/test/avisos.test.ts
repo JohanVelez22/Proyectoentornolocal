@@ -427,6 +427,7 @@ describe('avisos de los refuerzos de seguridad (16 idiomas)', () => {
     'avisos.config_restaurada',
     'avisos.config_sitios_apartados',
     'avisos.config_reiniciada',
+    'avisos.correo_pausado',
   ];
 
   it('cada aviso tiene título y cuerpo propios en cada idioma, sin marcas sin rellenar', () => {

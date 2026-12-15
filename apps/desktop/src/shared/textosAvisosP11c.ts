@@ -10,6 +10,27 @@ export interface TextoAvisoP11c {
 
 export const AVISOS_P11C: Record<string, Record<string, TextoAvisoP11c>> = {
   es: {
+    'avisos.datos_no_apta': {
+      titulo: 'La carpeta de datos no es apta para los servidores web',
+      cuerpo:
+        'Su ruta tiene un carácter ({caracter}) que Nginx y Apache no admiten, y pueden no arrancar. Elija una carpeta de datos sin $ " ; { }.',
+    },
+    'avisos.correo_pausado': {
+      titulo: 'Los avisos por correo están en pausa',
+      cuerpo:
+        'El servidor de correo falló varias veces seguidas y no se envía nada durante unas {n} h; después se vuelve a intentar solo. Revise el proveedor en Correo, o pulse «Reintentar» para enviar ya el próximo aviso.',
+      accion: 'Reintentar',
+    },
+    'avisos.copia_incompleta': {
+      titulo: 'La copia de seguridad quedó incompleta',
+      cuerpo: 'Faltan {n}: {lista}. Las copias completas anteriores se conservan. {motivo}',
+      accion: 'Ver',
+    },
+    'avisos.respaldo_incompleto': {
+      titulo: 'El respaldo en la nube quedó incompleto',
+      cuerpo: 'Faltan {n}: {lista}. Las copias completas anteriores se conservan. {motivo}',
+      accion: 'Ver',
+    },
     'avisos.mcp_token_anterior': {
       titulo: 'Un agente usó un token anterior del servidor MCP',
       cuerpo:
@@ -33,6 +54,27 @@ export const AVISOS_P11C: Record<string, Record<string, TextoAvisoP11c>> = {
     },
   },
   en: {
+    'avisos.datos_no_apta': {
+      titulo: 'The data folder is not suitable for the web servers',
+      cuerpo:
+        'Its path has a character ({caracter}) that Nginx and Apache do not accept, so they may fail to start. Choose a data folder without $ " ; { }.',
+    },
+    'avisos.correo_pausado': {
+      titulo: 'Email notices are paused',
+      cuerpo:
+        'The mail server failed several times in a row, so nothing is sent for about {n} h; after that it retries on its own. Check the provider under Mail, or press “Retry” to send the next notice right away.',
+      accion: 'Retry',
+    },
+    'avisos.copia_incompleta': {
+      titulo: 'The backup is incomplete',
+      cuerpo: 'Missing {n}: {lista}. Earlier complete backups were kept. {motivo}',
+      accion: 'View',
+    },
+    'avisos.respaldo_incompleto': {
+      titulo: 'The cloud backup is incomplete',
+      cuerpo: 'Missing {n}: {lista}. Earlier complete backups were kept. {motivo}',
+      accion: 'View',
+    },
     'avisos.mcp_token_anterior': {
       titulo: 'An agent used an earlier MCP server token',
       cuerpo:
@@ -56,6 +98,27 @@ export const AVISOS_P11C: Record<string, Record<string, TextoAvisoP11c>> = {
     },
   },
   pt: {
+    'avisos.datos_no_apta': {
+      titulo: 'A pasta de dados não é adequada para os servidores web',
+      cuerpo:
+        'O caminho tem um caractere ({caracter}) que o Nginx e o Apache não aceitam, e eles podem não iniciar. Escolha uma pasta de dados sem $ " ; { }.',
+    },
+    'avisos.correo_pausado': {
+      titulo: 'Os avisos por e-mail estão em pausa',
+      cuerpo:
+        'O servidor de e-mail falhou várias vezes seguidas e nada é enviado durante cerca de {n} h; depois tenta de novo sozinho. Verifique o provedor em E-mail ou pressione “Tentar de novo” para enviar já o próximo aviso.',
+      accion: 'Tentar de novo',
+    },
+    'avisos.copia_incompleta': {
+      titulo: 'A cópia de segurança ficou incompleta',
+      cuerpo: 'Faltam {n}: {lista}. As cópias completas anteriores foram mantidas. {motivo}',
+      accion: 'Ver',
+    },
+    'avisos.respaldo_incompleto': {
+      titulo: 'O backup na nuvem ficou incompleto',
+      cuerpo: 'Faltam {n}: {lista}. As cópias completas anteriores foram mantidas. {motivo}',
+      accion: 'Ver',
+    },
     'avisos.mcp_token_anterior': {
       titulo: 'Um agente usou um token anterior do servidor MCP',
       cuerpo:
@@ -79,6 +142,29 @@ export const AVISOS_P11C: Record<string, Record<string, TextoAvisoP11c>> = {
     },
   },
   fr: {
+    'avisos.datos_no_apta': {
+      titulo: 'Le dossier de données ne convient pas aux serveurs web',
+      cuerpo:
+        'Son chemin contient un caractère ({caracter}) que Nginx et Apache n’acceptent pas ; ils peuvent ne pas démarrer. Choisissez un dossier de données sans $ " ; { }.',
+    },
+    'avisos.correo_pausado': {
+      titulo: 'Les avis par e-mail sont en pause',
+      cuerpo:
+        'Le serveur de messagerie a échoué plusieurs fois de suite et rien n’est envoyé pendant environ {n} h ; ensuite, un nouvel essai se fait tout seul. Vérifiez le fournisseur dans Courrier, ou appuyez sur « Réessayer » pour envoyer le prochain avis tout de suite.',
+      accion: 'Réessayer',
+    },
+    'avisos.copia_incompleta': {
+      titulo: 'La copie de sécurité est incomplète',
+      cuerpo:
+        'Éléments manquants ({n}) : {lista}. Les copies complètes précédentes sont conservées. {motivo}',
+      accion: 'Voir',
+    },
+    'avisos.respaldo_incompleto': {
+      titulo: 'La sauvegarde dans le cloud est incomplète',
+      cuerpo:
+        'Éléments manquants ({n}) : {lista}. Les copies complètes précédentes sont conservées. {motivo}',
+      accion: 'Voir',
+    },
     'avisos.mcp_token_anterior': {
       titulo: 'Un agent a utilisé un ancien jeton du serveur MCP',
       cuerpo:
@@ -102,6 +188,27 @@ export const AVISOS_P11C: Record<string, Record<string, TextoAvisoP11c>> = {
     },
   },
   de: {
+    'avisos.datos_no_apta': {
+      titulo: 'Der Datenordner eignet sich nicht für die Webserver',
+      cuerpo:
+        'Sein Pfad enthält ein Zeichen ({caracter}), das Nginx und Apache nicht akzeptieren; sie starten möglicherweise nicht. Wählen Sie einen Datenordner ohne $ " ; { }.',
+    },
+    'avisos.correo_pausado': {
+      titulo: 'E-Mail-Benachrichtigungen sind pausiert',
+      cuerpo:
+        'Der Mailserver ist mehrmals hintereinander fehlgeschlagen; etwa {n} Std. lang wird nichts gesendet, danach erfolgt automatisch ein neuer Versuch. Prüfen Sie den Anbieter unter E-Mail oder drücken Sie „Erneut versuchen“, um die nächste Benachrichtigung sofort zu senden.',
+      accion: 'Erneut versuchen',
+    },
+    'avisos.copia_incompleta': {
+      titulo: 'Die Sicherung ist unvollständig',
+      cuerpo: 'Es fehlen {n}: {lista}. Frühere vollständige Sicherungen bleiben erhalten. {motivo}',
+      accion: 'Anzeigen',
+    },
+    'avisos.respaldo_incompleto': {
+      titulo: 'Die Cloud-Sicherung ist unvollständig',
+      cuerpo: 'Es fehlen {n}: {lista}. Frühere vollständige Sicherungen bleiben erhalten. {motivo}',
+      accion: 'Anzeigen',
+    },
     'avisos.mcp_token_anterior': {
       titulo: 'Ein Agent hat ein früheres Token des MCP-Servers verwendet',
       cuerpo:
@@ -125,6 +232,27 @@ export const AVISOS_P11C: Record<string, Record<string, TextoAvisoP11c>> = {
     },
   },
   it: {
+    'avisos.datos_no_apta': {
+      titulo: 'La cartella dei dati non è adatta ai server web',
+      cuerpo:
+        'Il percorso contiene un carattere ({caracter}) che Nginx e Apache non accettano e potrebbero non avviarsi. Scegliete una cartella dei dati senza $ " ; { }.',
+    },
+    'avisos.correo_pausado': {
+      titulo: 'Gli avvisi via e-mail sono in pausa',
+      cuerpo:
+        'Il server di posta ha fallito più volte di seguito e per circa {n} h non viene inviato nulla; poi riprova da solo. Controllate il provider in Posta oppure premete «Riprova» per inviare subito il prossimo avviso.',
+      accion: 'Riprova',
+    },
+    'avisos.copia_incompleta': {
+      titulo: 'La copia di sicurezza è incompleta',
+      cuerpo: 'Mancano {n}: {lista}. Le copie complete precedenti sono state conservate. {motivo}',
+      accion: 'Vedi',
+    },
+    'avisos.respaldo_incompleto': {
+      titulo: 'Il backup nel cloud è incompleto',
+      cuerpo: 'Mancano {n}: {lista}. Le copie complete precedenti sono state conservate. {motivo}',
+      accion: 'Vedi',
+    },
     'avisos.mcp_token_anterior': {
       titulo: 'Un agente ha usato un token precedente del server MCP',
       cuerpo:
@@ -148,6 +276,27 @@ export const AVISOS_P11C: Record<string, Record<string, TextoAvisoP11c>> = {
     },
   },
   ru: {
+    'avisos.datos_no_apta': {
+      titulo: 'Папка данных не подходит для веб-серверов',
+      cuerpo:
+        'В её пути есть символ ({caracter}), который не принимают Nginx и Apache, и они могут не запуститься. Выберите папку данных без $ " ; { }.',
+    },
+    'avisos.correo_pausado': {
+      titulo: 'Уведомления по почте приостановлены',
+      cuerpo:
+        'Почтовый сервер несколько раз подряд ответил ошибкой, поэтому примерно {n} ч ничего не отправляется; затем попытка повторится автоматически. Проверьте провайдера в разделе «Почта» или нажмите «Повторить», чтобы отправить следующее уведомление сразу.',
+      accion: 'Повторить',
+    },
+    'avisos.copia_incompleta': {
+      titulo: 'Резервная копия неполная',
+      cuerpo: 'Не вошло ({n}): {lista}. Прежние полные копии сохранены. {motivo}',
+      accion: 'Открыть',
+    },
+    'avisos.respaldo_incompleto': {
+      titulo: 'Облачная резервная копия неполная',
+      cuerpo: 'Не вошло ({n}): {lista}. Прежние полные копии сохранены. {motivo}',
+      accion: 'Открыть',
+    },
     'avisos.mcp_token_anterior': {
       titulo: 'Агент использовал прежний токен сервера MCP',
       cuerpo:
@@ -171,6 +320,27 @@ export const AVISOS_P11C: Record<string, Record<string, TextoAvisoP11c>> = {
     },
   },
   zh: {
+    'avisos.datos_no_apta': {
+      titulo: '数据文件夹不适用于 Web 服务器',
+      cuerpo:
+        '其路径包含 Nginx 和 Apache 不接受的字符（{caracter}），它们可能无法启动。请选择不含 $ " ; { } 的数据文件夹。',
+    },
+    'avisos.correo_pausado': {
+      titulo: '邮件通知已暂停',
+      cuerpo:
+        '邮件服务器连续多次失败，约 {n} 小时内不会发送任何邮件；之后会自动重试。请在“邮件”中检查提供商，或按“重试”立即发送下一条通知。',
+      accion: '重试',
+    },
+    'avisos.copia_incompleta': {
+      titulo: '备份不完整',
+      cuerpo: '缺少 {n} 项：{lista}。之前的完整备份已保留。{motivo}',
+      accion: '查看',
+    },
+    'avisos.respaldo_incompleto': {
+      titulo: '云端备份不完整',
+      cuerpo: '缺少 {n} 项：{lista}。之前的完整备份已保留。{motivo}',
+      accion: '查看',
+    },
     'avisos.mcp_token_anterior': {
       titulo: '有智能体使用了 MCP 服务器的旧令牌',
       cuerpo:
@@ -194,6 +364,27 @@ export const AVISOS_P11C: Record<string, Record<string, TextoAvisoP11c>> = {
     },
   },
   ja: {
+    'avisos.datos_no_apta': {
+      titulo: 'データフォルダーは Web サーバーに適していません',
+      cuerpo:
+        'パスに Nginx と Apache が受け付けない文字（{caracter}）が含まれており、起動できない可能性があります。$ " ; { } を含まないデータフォルダーを選んでください。',
+    },
+    'avisos.correo_pausado': {
+      titulo: 'メール通知は一時停止中です',
+      cuerpo:
+        'メールサーバーが連続して失敗したため、約 {n} 時間は何も送信されません。その後は自動的に再試行します。「メール」でプロバイダーを確認するか、「再試行」を押して次の通知からすぐに送信してください。',
+      accion: '再試行',
+    },
+    'avisos.copia_incompleta': {
+      titulo: 'バックアップが不完全です',
+      cuerpo: '不足 {n} 件：{lista}。以前の完全なバックアップは残っています。{motivo}',
+      accion: '表示',
+    },
+    'avisos.respaldo_incompleto': {
+      titulo: 'クラウドのバックアップが不完全です',
+      cuerpo: '不足 {n} 件：{lista}。以前の完全なバックアップは残っています。{motivo}',
+      accion: '表示',
+    },
     'avisos.mcp_token_anterior': {
       titulo: 'エージェントが MCP サーバーの以前のトークンを使いました',
       cuerpo:
@@ -217,6 +408,27 @@ export const AVISOS_P11C: Record<string, Record<string, TextoAvisoP11c>> = {
     },
   },
   ko: {
+    'avisos.datos_no_apta': {
+      titulo: '데이터 폴더가 웹 서버에 적합하지 않습니다',
+      cuerpo:
+        '경로에 Nginx와 Apache가 허용하지 않는 문자({caracter})가 있어 시작되지 않을 수 있습니다. $ " ; { } 가 없는 데이터 폴더를 선택하세요.',
+    },
+    'avisos.correo_pausado': {
+      titulo: '이메일 알림이 일시 중지되었습니다',
+      cuerpo:
+        '메일 서버가 여러 번 연속으로 실패하여 약 {n}시간 동안 아무것도 전송되지 않으며, 이후 자동으로 다시 시도합니다. 메일에서 제공자를 확인하거나 “다시 시도”를 눌러 다음 알림을 바로 보내세요.',
+      accion: '다시 시도',
+    },
+    'avisos.copia_incompleta': {
+      titulo: '백업이 불완전합니다',
+      cuerpo: '누락 {n}건: {lista}. 이전의 완전한 백업은 보존됩니다. {motivo}',
+      accion: '보기',
+    },
+    'avisos.respaldo_incompleto': {
+      titulo: '클라우드 백업이 불완전합니다',
+      cuerpo: '누락 {n}건: {lista}. 이전의 완전한 백업은 보존됩니다. {motivo}',
+      accion: '보기',
+    },
     'avisos.mcp_token_anterior': {
       titulo: '에이전트가 MCP 서버의 이전 토큰을 사용했습니다',
       cuerpo:
@@ -240,6 +452,27 @@ export const AVISOS_P11C: Record<string, Record<string, TextoAvisoP11c>> = {
     },
   },
   hi: {
+    'avisos.datos_no_apta': {
+      titulo: 'डेटा फ़ोल्डर वेब सर्वर के लिए उपयुक्त नहीं है',
+      cuerpo:
+        'इसके पथ में एक ऐसा वर्ण ({caracter}) है जिसे Nginx और Apache स्वीकार नहीं करते, और वे शुरू नहीं हो सकते। $ " ; { } के बिना वाला डेटा फ़ोल्डर चुनें।',
+    },
+    'avisos.correo_pausado': {
+      titulo: 'ईमेल सूचनाएँ रुकी हुई हैं',
+      cuerpo:
+        'मेल सर्वर लगातार कई बार विफल हुआ, इसलिए लगभग {n} घंटे तक कुछ नहीं भेजा जाएगा; उसके बाद अपने आप दोबारा कोशिश होगी। मेल में प्रदाता जाँचें, या अगली सूचना तुरंत भेजने के लिए “फिर कोशिश करें” दबाएँ।',
+      accion: 'फिर कोशिश करें',
+    },
+    'avisos.copia_incompleta': {
+      titulo: 'बैकअप अधूरा रहा',
+      cuerpo: '{n} चीज़ें छूटीं: {lista}। पहले के पूरे बैकअप सुरक्षित हैं। {motivo}',
+      accion: 'देखें',
+    },
+    'avisos.respaldo_incompleto': {
+      titulo: 'क्लाउड बैकअप अधूरा रहा',
+      cuerpo: '{n} चीज़ें छूटीं: {lista}। पहले के पूरे बैकअप सुरक्षित हैं। {motivo}',
+      accion: 'देखें',
+    },
     'avisos.mcp_token_anterior': {
       titulo: 'एक एजेंट ने MCP सर्वर का पुराना टोकन इस्तेमाल किया',
       cuerpo:
@@ -263,6 +496,27 @@ export const AVISOS_P11C: Record<string, Record<string, TextoAvisoP11c>> = {
     },
   },
   tr: {
+    'avisos.datos_no_apta': {
+      titulo: 'Veri klasörü web sunucuları için uygun değil',
+      cuerpo:
+        'Yolunda Nginx ve Apache’nin kabul etmediği bir karakter ({caracter}) var ve başlamayabilirler. $ " ; { } içermeyen bir veri klasörü seçin.',
+    },
+    'avisos.correo_pausado': {
+      titulo: 'E-posta bildirimleri duraklatıldı',
+      cuerpo:
+        'Posta sunucusu art arda birkaç kez başarısız oldu ve yaklaşık {n} saat boyunca hiçbir şey gönderilmeyecek; sonrasında kendiliğinden yeniden denenir. Posta bölümünde sağlayıcıyı kontrol edin veya sonraki bildirimi hemen göndermek için “Yeniden dene”ye basın.',
+      accion: 'Yeniden dene',
+    },
+    'avisos.copia_incompleta': {
+      titulo: 'Yedek eksik kaldı',
+      cuerpo: 'Eksik {n}: {lista}. Önceki tam yedekler korunuyor. {motivo}',
+      accion: 'Göster',
+    },
+    'avisos.respaldo_incompleto': {
+      titulo: 'Bulut yedeği eksik kaldı',
+      cuerpo: 'Eksik {n}: {lista}. Önceki tam yedekler korunuyor. {motivo}',
+      accion: 'Göster',
+    },
     'avisos.mcp_token_anterior': {
       titulo: 'Bir aracı MCP sunucusunun önceki belirtecini kullandı',
       cuerpo:
@@ -286,6 +540,27 @@ export const AVISOS_P11C: Record<string, Record<string, TextoAvisoP11c>> = {
     },
   },
   id: {
+    'avisos.datos_no_apta': {
+      titulo: 'Folder data tidak cocok untuk server web',
+      cuerpo:
+        'Jalurnya memuat karakter ({caracter}) yang tidak diterima Nginx dan Apache, sehingga keduanya mungkin tidak dapat dimulai. Pilih folder data tanpa $ " ; { }.',
+    },
+    'avisos.correo_pausado': {
+      titulo: 'Pemberitahuan email dijeda',
+      cuerpo:
+        'Server email gagal beberapa kali berturut-turut sehingga tidak ada yang dikirim selama sekitar {n} jam; setelah itu akan dicoba lagi secara otomatis. Periksa penyedia di Email, atau tekan “Coba lagi” untuk langsung mengirim pemberitahuan berikutnya.',
+      accion: 'Coba lagi',
+    },
+    'avisos.copia_incompleta': {
+      titulo: 'Cadangan tidak lengkap',
+      cuerpo: 'Kurang {n}: {lista}. Cadangan lengkap sebelumnya tetap disimpan. {motivo}',
+      accion: 'Lihat',
+    },
+    'avisos.respaldo_incompleto': {
+      titulo: 'Cadangan awan tidak lengkap',
+      cuerpo: 'Kurang {n}: {lista}. Cadangan lengkap sebelumnya tetap disimpan. {motivo}',
+      accion: 'Lihat',
+    },
     'avisos.mcp_token_anterior': {
       titulo: 'Sebuah agen memakai token lama server MCP',
       cuerpo:
@@ -309,6 +584,27 @@ export const AVISOS_P11C: Record<string, Record<string, TextoAvisoP11c>> = {
     },
   },
   pl: {
+    'avisos.datos_no_apta': {
+      titulo: 'Folder danych nie nadaje się dla serwerów WWW',
+      cuerpo:
+        'Jego ścieżka zawiera znak ({caracter}), którego Nginx i Apache nie akceptują, więc mogą się nie uruchomić. Wybierz folder danych bez $ " ; { }.',
+    },
+    'avisos.correo_pausado': {
+      titulo: 'Powiadomienia e-mail są wstrzymane',
+      cuerpo:
+        'Serwer poczty zawiódł kilka razy z rzędu i przez około {n} godz. nic nie jest wysyłane; potem próba zostanie ponowiona automatycznie. Sprawdź dostawcę w sekcji Poczta lub naciśnij „Ponów”, aby od razu wysłać następne powiadomienie.',
+      accion: 'Ponów',
+    },
+    'avisos.copia_incompleta': {
+      titulo: 'Kopia zapasowa jest niepełna',
+      cuerpo: 'Brakuje {n}: {lista}. Wcześniejsze pełne kopie zostały zachowane. {motivo}',
+      accion: 'Pokaż',
+    },
+    'avisos.respaldo_incompleto': {
+      titulo: 'Kopia w chmurze jest niepełna',
+      cuerpo: 'Brakuje {n}: {lista}. Wcześniejsze pełne kopie zostały zachowane. {motivo}',
+      accion: 'Pokaż',
+    },
     'avisos.mcp_token_anterior': {
       titulo: 'Agent użył wcześniejszego tokenu serwera MCP',
       cuerpo:
@@ -332,6 +628,27 @@ export const AVISOS_P11C: Record<string, Record<string, TextoAvisoP11c>> = {
     },
   },
   nl: {
+    'avisos.datos_no_apta': {
+      titulo: 'De gegevensmap is niet geschikt voor de webservers',
+      cuerpo:
+        'Het pad bevat een teken ({caracter}) dat Nginx en Apache niet accepteren, waardoor ze mogelijk niet starten. Kies een gegevensmap zonder $ " ; { }.',
+    },
+    'avisos.correo_pausado': {
+      titulo: 'E-mailmeldingen zijn gepauzeerd',
+      cuerpo:
+        'De mailserver is meerdere keren achter elkaar mislukt en er wordt ongeveer {n} uur niets verzonden; daarna wordt het vanzelf opnieuw geprobeerd. Controleer de provider onder E-mail of druk op ‘Opnieuw proberen’ om de volgende melding meteen te verzenden.',
+      accion: 'Opnieuw proberen',
+    },
+    'avisos.copia_incompleta': {
+      titulo: 'De back-up is onvolledig',
+      cuerpo: 'Ontbreekt ({n}): {lista}. Eerdere volledige back-ups zijn bewaard. {motivo}',
+      accion: 'Bekijken',
+    },
+    'avisos.respaldo_incompleto': {
+      titulo: 'De cloudback-up is onvolledig',
+      cuerpo: 'Ontbreekt ({n}): {lista}. Eerdere volledige back-ups zijn bewaard. {motivo}',
+      accion: 'Bekijken',
+    },
     'avisos.mcp_token_anterior': {
       titulo: 'Een agent gebruikte een eerder token van de MCP-server',
       cuerpo:
@@ -355,6 +672,27 @@ export const AVISOS_P11C: Record<string, Record<string, TextoAvisoP11c>> = {
     },
   },
   uk: {
+    'avisos.datos_no_apta': {
+      titulo: 'Папка даних не підходить для вебсерверів',
+      cuerpo:
+        'У її шляху є символ ({caracter}), який не приймають Nginx і Apache, тож вони можуть не запуститися. Виберіть папку даних без $ " ; { }.',
+    },
+    'avisos.correo_pausado': {
+      titulo: 'Сповіщення поштою призупинено',
+      cuerpo:
+        'Поштовий сервер кілька разів поспіль відповів помилкою, тому приблизно {n} год нічого не надсилається; потім спроба повториться автоматично. Перевірте провайдера в розділі «Пошта» або натисніть «Повторити», щоб надіслати наступне сповіщення одразу.',
+      accion: 'Повторити',
+    },
+    'avisos.copia_incompleta': {
+      titulo: 'Резервна копія неповна',
+      cuerpo: 'Не увійшло ({n}): {lista}. Попередні повні копії збережено. {motivo}',
+      accion: 'Відкрити',
+    },
+    'avisos.respaldo_incompleto': {
+      titulo: 'Хмарна резервна копія неповна',
+      cuerpo: 'Не увійшло ({n}): {lista}. Попередні повні копії збережено. {motivo}',
+      accion: 'Відкрити',
+    },
     'avisos.mcp_token_anterior': {
       titulo: 'Агент використав попередній токен сервера MCP',
       cuerpo:
@@ -376,5 +714,253 @@ export const AVISOS_P11C: Record<string, Record<string, TextoAvisoP11c>> = {
       cuerpo:
         'Файл конфігурації не вдалося прочитати, а справної копії не було. Його збережено окремо в папці даних, і WolfCore Dev запустився з початковими значеннями: проєкти не відображаються, але їхні папки й бази даних не зачеплено.',
     },
+  },
+};
+
+export const MOTIVOS_FALTANTE_P11C: Record<string, Record<string, string>> = {
+  es: {
+    config_fallo:
+      'La configuración de WolfCore Dev no se pudo exportar. Repita la copia; si vuelve a pasar, revise Registros.',
+    proyecto_ilegible:
+      'La carpeta del proyecto {nombre} no se pudo leer. Compruebe que existe y que tiene permiso de lectura, y repita la copia.',
+    sin_ca:
+      'No hay una CA en este equipo. Genérela en Ajustes › HTTPS o desmarque la casilla de la CA.',
+    inventario_fallo:
+      'No se pudo consultar qué bases hay. Compruebe en Servicios que los motores de bases de datos responden y repita la copia.',
+    volcado_fallo:
+      'La base {nombre} no se pudo volcar. Ábrala en Bases de datos para comprobar que responde, revise el espacio libre en disco y repita la copia.',
+    sin_lista:
+      '{nombre} no entregó la lista de sus bases. Reinicie el servicio en Servicios y repita la copia.',
+    instancia_apagada:
+      'Las bases de {nombre} no entraron porque la instancia está apagada. Enciéndala en Servicios y repita la copia.',
+  },
+  en: {
+    config_fallo:
+      'The WolfCore Dev configuration could not be exported. Run the backup again; if it happens again, check Logs.',
+    proyecto_ilegible:
+      'The folder of project {nombre} could not be read. Check that it exists and that you have read permission, and run the backup again.',
+    sin_ca:
+      'There is no CA on this computer. Create it under Settings › HTTPS or untick the CA box.',
+    inventario_fallo:
+      'The list of databases could not be read. Check under Services that the database engines respond and run the backup again.',
+    volcado_fallo:
+      'The database {nombre} could not be dumped. Open it under Databases to check that it responds, check the free disk space and run the backup again.',
+    sin_lista:
+      '{nombre} did not return its list of databases. Restart the service under Services and run the backup again.',
+    instancia_apagada:
+      'The databases of {nombre} were left out because the instance is stopped. Start it under Services and run the backup again.',
+  },
+  pt: {
+    config_fallo:
+      'A configuração do WolfCore Dev não pôde ser exportada. Repita a cópia; se acontecer de novo, consulte Registros.',
+    proyecto_ilegible:
+      'A pasta do projeto {nombre} não pôde ser lida. Verifique se ela existe e se há permissão de leitura, e repita a cópia.',
+    sin_ca: 'Não há uma CA neste computador. Gere-a em Ajustes › HTTPS ou desmarque a caixa da CA.',
+    inventario_fallo:
+      'Não foi possível consultar quais bases existem. Verifique em Serviços se os motores de banco de dados respondem e repita a cópia.',
+    volcado_fallo:
+      'A base {nombre} não pôde ser exportada. Abra-a em Bancos de dados para verificar se responde, confira o espaço livre em disco e repita a cópia.',
+    sin_lista:
+      '{nombre} não entregou a lista das suas bases. Reinicie o serviço em Serviços e repita a cópia.',
+    instancia_apagada:
+      'As bases de {nombre} não entraram porque a instância está desligada. Ligue-a em Serviços e repita a cópia.',
+  },
+  fr: {
+    config_fallo:
+      'La configuration de WolfCore Dev n’a pas pu être exportée. Relancez la copie ; si cela se reproduit, consultez les Journaux.',
+    proyecto_ilegible:
+      'Le dossier du projet {nombre} n’a pas pu être lu. Vérifiez qu’il existe et que vous avez le droit de lecture, puis relancez la copie.',
+    sin_ca:
+      'Il n’y a pas d’autorité de certification sur cet ordinateur. Créez-la dans Réglages › HTTPS ou décochez la case de la CA.',
+    inventario_fallo:
+      'Impossible de savoir quelles bases existent. Vérifiez dans Services que les moteurs de bases de données répondent et relancez la copie.',
+    volcado_fallo:
+      'La base {nombre} n’a pas pu être exportée. Ouvrez-la dans Bases de données pour vérifier qu’elle répond, vérifiez l’espace disque libre et relancez la copie.',
+    sin_lista:
+      '{nombre} n’a pas renvoyé la liste de ses bases. Redémarrez le service dans Services et relancez la copie.',
+    instancia_apagada:
+      'Les bases de {nombre} n’ont pas été incluses car l’instance est arrêtée. Démarrez-la dans Services et relancez la copie.',
+  },
+  de: {
+    config_fallo:
+      'Die Konfiguration von WolfCore Dev konnte nicht exportiert werden. Wiederholen Sie die Sicherung; tritt es erneut auf, sehen Sie in den Protokollen nach.',
+    proyecto_ilegible:
+      'Der Ordner des Projekts {nombre} konnte nicht gelesen werden. Prüfen Sie, ob er existiert und Sie Leserechte haben, und wiederholen Sie die Sicherung.',
+    sin_ca:
+      'Auf diesem Computer gibt es keine CA. Erstellen Sie sie unter Einstellungen › HTTPS oder deaktivieren Sie das CA-Kästchen.',
+    inventario_fallo:
+      'Es konnte nicht ermittelt werden, welche Datenbanken vorhanden sind. Prüfen Sie unter Dienste, ob die Datenbankserver antworten, und wiederholen Sie die Sicherung.',
+    volcado_fallo:
+      'Die Datenbank {nombre} konnte nicht exportiert werden. Öffnen Sie sie unter Datenbanken, um zu prüfen, ob sie antwortet, prüfen Sie den freien Speicherplatz und wiederholen Sie die Sicherung.',
+    sin_lista:
+      '{nombre} hat die Liste seiner Datenbanken nicht geliefert. Starten Sie den Dienst unter Dienste neu und wiederholen Sie die Sicherung.',
+    instancia_apagada:
+      'Die Datenbanken von {nombre} fehlen, weil die Instanz gestoppt ist. Starten Sie sie unter Dienste und wiederholen Sie die Sicherung.',
+  },
+  it: {
+    config_fallo:
+      'Non è stato possibile esportare la configurazione di WolfCore Dev. Ripetete la copia; se succede di nuovo, controllate i Registri.',
+    proyecto_ilegible:
+      'Non è stato possibile leggere la cartella del progetto {nombre}. Verificate che esista e di avere il permesso di lettura, poi ripetete la copia.',
+    sin_ca:
+      'Su questo computer non c’è una CA. Createla in Impostazioni › HTTPS o deselezionate la casella della CA.',
+    inventario_fallo:
+      'Non è stato possibile sapere quali database esistono. Verificate in Servizi che i motori di database rispondano e ripetete la copia.',
+    volcado_fallo:
+      'Non è stato possibile esportare il database {nombre}. Apritelo in Database per verificare che risponda, controllate lo spazio libero su disco e ripetete la copia.',
+    sin_lista:
+      '{nombre} non ha fornito l’elenco dei suoi database. Riavviate il servizio in Servizi e ripetete la copia.',
+    instancia_apagada:
+      'I database di {nombre} non sono entrati perché l’istanza è spenta. Avviatela in Servizi e ripetete la copia.',
+  },
+  ru: {
+    config_fallo:
+      'Не удалось экспортировать конфигурацию WolfCore Dev. Повторите копирование; если ошибка повторится, проверьте журналы.',
+    proyecto_ilegible:
+      'Не удалось прочитать папку проекта {nombre}. Проверьте, что она существует и доступна для чтения, и повторите копирование.',
+    sin_ca:
+      'На этом компьютере нет центра сертификации. Создайте его в разделе «Настройки › HTTPS» или снимите флажок ЦС.',
+    inventario_fallo:
+      'Не удалось узнать, какие базы существуют. Проверьте в разделе «Службы», что серверы баз данных отвечают, и повторите копирование.',
+    volcado_fallo:
+      'Не удалось выгрузить базу {nombre}. Откройте её в разделе «Базы данных», чтобы проверить, что она отвечает, проверьте свободное место на диске и повторите копирование.',
+    sin_lista:
+      '{nombre} не вернул список своих баз. Перезапустите службу в разделе «Службы» и повторите копирование.',
+    instancia_apagada:
+      'Базы {nombre} не вошли, потому что экземпляр остановлен. Запустите его в разделе «Службы» и повторите копирование.',
+  },
+  zh: {
+    config_fallo: '无法导出 WolfCore Dev 的配置。请重新备份；如果再次发生，请查看日志。',
+    proyecto_ilegible: '无法读取项目 {nombre} 的文件夹。请确认它存在且有读取权限，然后重新备份。',
+    sin_ca: '此电脑上没有 CA。请在“设置 › HTTPS”中生成，或取消勾选 CA 选项。',
+    inventario_fallo: '无法查询有哪些数据库。请在“服务”中确认数据库引擎有响应，然后重新备份。',
+    volcado_fallo:
+      '无法导出数据库 {nombre}。请在“数据库”中打开它以确认其有响应，检查磁盘可用空间，然后重新备份。',
+    sin_lista: '{nombre} 未返回其数据库列表。请在“服务”中重启该服务，然后重新备份。',
+    instancia_apagada:
+      '{nombre} 的数据库未包含在内，因为该实例已停止。请在“服务”中启动它，然后重新备份。',
+  },
+  ja: {
+    config_fallo:
+      'WolfCore Dev の設定をエクスポートできませんでした。もう一度バックアップし、再発する場合はログを確認してください。',
+    proyecto_ilegible:
+      'プロジェクト {nombre} のフォルダーを読み取れませんでした。フォルダーが存在し、読み取り権限があることを確認してから、もう一度バックアップしてください。',
+    sin_ca:
+      'このコンピューターには CA がありません。「設定 › HTTPS」で作成するか、CA のチェックを外してください。',
+    inventario_fallo:
+      'どのデータベースがあるか確認できませんでした。「サービス」でデータベースエンジンの応答を確認してから、もう一度バックアップしてください。',
+    volcado_fallo:
+      'データベース {nombre} をダンプできませんでした。「データベース」で開いて応答を確認し、ディスクの空き容量を確かめてから、もう一度バックアップしてください。',
+    sin_lista:
+      '{nombre} がデータベースの一覧を返しませんでした。「サービス」で再起動してから、もう一度バックアップしてください。',
+    instancia_apagada:
+      '{nombre} のデータベースは、インスタンスが停止しているため含まれていません。「サービス」で起動してから、もう一度バックアップしてください。',
+  },
+  ko: {
+    config_fallo:
+      'WolfCore Dev 구성을 내보낼 수 없습니다. 백업을 다시 실행하고, 다시 발생하면 로그를 확인하세요.',
+    proyecto_ilegible:
+      '프로젝트 {nombre}의 폴더를 읽을 수 없습니다. 폴더가 있고 읽기 권한이 있는지 확인한 뒤 백업을 다시 실행하세요.',
+    sin_ca: '이 컴퓨터에 CA가 없습니다. 설정 › HTTPS에서 생성하거나 CA 확인란을 해제하세요.',
+    inventario_fallo:
+      '어떤 데이터베이스가 있는지 확인할 수 없습니다. 서비스에서 데이터베이스 엔진이 응답하는지 확인한 뒤 백업을 다시 실행하세요.',
+    volcado_fallo:
+      '데이터베이스 {nombre}을(를) 덤프할 수 없습니다. 데이터베이스에서 열어 응답하는지 확인하고 디스크 여유 공간을 확인한 뒤 백업을 다시 실행하세요.',
+    sin_lista:
+      '{nombre}이(가) 데이터베이스 목록을 반환하지 않았습니다. 서비스에서 다시 시작한 뒤 백업을 다시 실행하세요.',
+    instancia_apagada:
+      '{nombre}의 데이터베이스는 인스턴스가 꺼져 있어 포함되지 않았습니다. 서비스에서 켠 뒤 백업을 다시 실행하세요.',
+  },
+  hi: {
+    config_fallo:
+      'WolfCore Dev का कॉन्फ़िगरेशन निर्यात नहीं हो सका। बैकअप दोबारा चलाएँ; फिर ऐसा हो तो लॉग देखें।',
+    proyecto_ilegible:
+      'प्रोजेक्ट {nombre} का फ़ोल्डर पढ़ा नहीं जा सका। जाँचें कि वह मौजूद है और पढ़ने की अनुमति है, फिर बैकअप दोबारा चलाएँ।',
+    sin_ca: 'इस कंप्यूटर पर कोई CA नहीं है। सेटिंग्स › HTTPS में इसे बनाएँ या CA का बॉक्स अनचेक करें।',
+    inventario_fallo:
+      'यह पता नहीं चल सका कि कौन-से डेटाबेस हैं। सेवाओं में जाँचें कि डेटाबेस इंजन जवाब दे रहे हैं और बैकअप दोबारा चलाएँ।',
+    volcado_fallo:
+      'डेटाबेस {nombre} का डंप नहीं बन सका। डेटाबेस में इसे खोलकर जाँचें कि यह जवाब देता है, डिस्क की खाली जगह देखें और बैकअप दोबारा चलाएँ।',
+    sin_lista: '{nombre} ने अपने डेटाबेस की सूची नहीं दी। सेवाओं में सेवा को पुनः आरंभ करें और बैकअप दोबारा चलाएँ।',
+    instancia_apagada:
+      '{nombre} के डेटाबेस शामिल नहीं हुए क्योंकि इंस्टेंस बंद है। सेवाओं में इसे चालू करें और बैकअप दोबारा चलाएँ।',
+  },
+  tr: {
+    config_fallo:
+      'WolfCore Dev yapılandırması dışa aktarılamadı. Yedeği yeniden alın; tekrar olursa Günlükler bölümüne bakın.',
+    proyecto_ilegible:
+      '{nombre} projesinin klasörü okunamadı. Var olduğunu ve okuma izninizin bulunduğunu kontrol edin, ardından yedeği yeniden alın.',
+    sin_ca:
+      'Bu bilgisayarda bir CA yok. Ayarlar › HTTPS bölümünde oluşturun veya CA kutusunun işaretini kaldırın.',
+    inventario_fallo:
+      'Hangi veritabanlarının olduğu sorgulanamadı. Hizmetler bölümünde veritabanı motorlarının yanıt verdiğini kontrol edin ve yedeği yeniden alın.',
+    volcado_fallo:
+      '{nombre} veritabanının dökümü alınamadı. Yanıt verdiğini görmek için Veritabanları bölümünde açın, boş disk alanını kontrol edin ve yedeği yeniden alın.',
+    sin_lista:
+      '{nombre} veritabanı listesini vermedi. Hizmetler bölümünde hizmeti yeniden başlatın ve yedeği yeniden alın.',
+    instancia_apagada:
+      '{nombre} veritabanları, örnek kapalı olduğu için dahil edilmedi. Hizmetler bölümünde başlatın ve yedeği yeniden alın.',
+  },
+  id: {
+    config_fallo:
+      'Konfigurasi WolfCore Dev tidak dapat diekspor. Ulangi pencadangan; jika terjadi lagi, periksa Log.',
+    proyecto_ilegible:
+      'Folder proyek {nombre} tidak dapat dibaca. Pastikan folder ada dan Anda memiliki izin baca, lalu ulangi pencadangan.',
+    sin_ca: 'Tidak ada CA di komputer ini. Buat di Pengaturan › HTTPS atau hapus centang kotak CA.',
+    inventario_fallo:
+      'Tidak dapat mengetahui basis data apa saja yang ada. Periksa di Layanan apakah mesin basis data merespons, lalu ulangi pencadangan.',
+    volcado_fallo:
+      'Basis data {nombre} tidak dapat di-dump. Buka di Basis Data untuk memastikan ia merespons, periksa ruang kosong disk, lalu ulangi pencadangan.',
+    sin_lista:
+      '{nombre} tidak memberikan daftar basis datanya. Mulai ulang layanan di Layanan lalu ulangi pencadangan.',
+    instancia_apagada:
+      'Basis data {nombre} tidak ikut karena instansnya mati. Nyalakan di Layanan lalu ulangi pencadangan.',
+  },
+  pl: {
+    config_fallo:
+      'Nie udało się wyeksportować konfiguracji WolfCore Dev. Powtórz kopię; jeśli to się powtórzy, sprawdź Dzienniki.',
+    proyecto_ilegible:
+      'Nie udało się odczytać folderu projektu {nombre}. Sprawdź, czy istnieje i czy masz prawo odczytu, i powtórz kopię.',
+    sin_ca: 'Na tym komputerze nie ma CA. Utwórz je w Ustawieniach › HTTPS lub odznacz pole CA.',
+    inventario_fallo:
+      'Nie udało się ustalić, jakie bazy istnieją. Sprawdź w Usługach, czy silniki baz danych odpowiadają, i powtórz kopię.',
+    volcado_fallo:
+      'Nie udało się zrzucić bazy {nombre}. Otwórz ją w Bazach danych, aby sprawdzić, czy odpowiada, sprawdź wolne miejsce na dysku i powtórz kopię.',
+    sin_lista:
+      '{nombre} nie zwróciła listy swoich baz. Uruchom usługę ponownie w Usługach i powtórz kopię.',
+    instancia_apagada:
+      'Bazy {nombre} nie zostały uwzględnione, ponieważ instancja jest wyłączona. Uruchom ją w Usługach i powtórz kopię.',
+  },
+  nl: {
+    config_fallo:
+      'De configuratie van WolfCore Dev kon niet worden geëxporteerd. Maak de back-up opnieuw; gebeurt het weer, bekijk dan de Logboeken.',
+    proyecto_ilegible:
+      'De map van project {nombre} kon niet worden gelezen. Controleer of deze bestaat en of u leesrechten hebt, en maak de back-up opnieuw.',
+    sin_ca:
+      'Er is geen CA op deze computer. Maak er een aan onder Instellingen › HTTPS of vink het CA-vakje uit.',
+    inventario_fallo:
+      'Er kon niet worden nagegaan welke databases er zijn. Controleer onder Services of de database-engines reageren en maak de back-up opnieuw.',
+    volcado_fallo:
+      'De database {nombre} kon niet worden gedumpt. Open deze onder Databases om te controleren of ze reageert, controleer de vrije schijfruimte en maak de back-up opnieuw.',
+    sin_lista:
+      '{nombre} gaf de lijst met databases niet terug. Herstart de service onder Services en maak de back-up opnieuw.',
+    instancia_apagada:
+      'De databases van {nombre} ontbreken omdat de instantie uit staat. Start deze onder Services en maak de back-up opnieuw.',
+  },
+  uk: {
+    config_fallo:
+      'Не вдалося експортувати конфігурацію WolfCore Dev. Повторіть копіювання; якщо помилка повториться, перегляньте журнали.',
+    proyecto_ilegible:
+      'Не вдалося прочитати папку проєкту {nombre}. Перевірте, що вона існує і доступна для читання, і повторіть копіювання.',
+    sin_ca:
+      'На цьому комп’ютері немає центру сертифікації. Створіть його в розділі «Налаштування › HTTPS» або зніміть прапорець ЦС.',
+    inventario_fallo:
+      'Не вдалося дізнатися, які бази існують. Перевірте в розділі «Служби», що сервери баз даних відповідають, і повторіть копіювання.',
+    volcado_fallo:
+      'Не вдалося вивантажити базу {nombre}. Відкрийте її в розділі «Бази даних», щоб перевірити, що вона відповідає, перевірте вільне місце на диску і повторіть копіювання.',
+    sin_lista:
+      '{nombre} не повернув список своїх баз. Перезапустіть службу в розділі «Служби» і повторіть копіювання.',
+    instancia_apagada:
+      'Бази {nombre} не увійшли, бо екземпляр зупинено. Запустіть його в розділі «Служби» і повторіть копіювання.',
   },
 };

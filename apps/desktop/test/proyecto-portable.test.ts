@@ -2,7 +2,9 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import type { VistaExportarProyecto, VistaImportarProyecto } from '../src/shared/api';
+import { p11cEs } from '../src/renderer/i18n/p11c/es';
 import {
+  avisosArchivosExportar,
   balanceImportar,
   bloqueoArchivos,
   bloqueoDominio,
@@ -29,7 +31,7 @@ function vistaExportar(extra: Partial<VistaExportarProyecto> = {}): VistaExporta
     proyecto: {} as VistaExportarProyecto['proyecto'],
     base: { motor: 'mysql', version: '8.4', nombre: 'tienda', disponible: true, tamanoBytes: 10 },
     git: { remoto: 'https://github.com/yo/tienda.git', rama: 'main' },
-    archivos: { total: 7, bytes: 100, excluidos: 3, repositorio: false },
+    archivos: { total: 7, bytes: 100, excluidos: 3, repositorio: false, plantillasEnv: [] },
     env: { existe: true, ejemplo: 'archivo' },
     bytesEstimados: 110,
     ...extra,
@@ -77,11 +79,49 @@ describe('exportar un proyecto: lógica del diálogo', () => {
       'envCifrado',
     ]);
     const conGit = vistaExportar({
-      archivos: { total: 9, bytes: 1, excluidos: 0, repositorio: true },
+      archivos: { total: 9, bytes: 1, excluidos: 0, repositorio: true, plantillasEnv: [] },
     });
     expect(
       lineasVista(conGit, { archivos: true, base: false, env: false }, false).map((l) => l.clave),
     ).toContain('repositorio');
+  });
+});
+
+describe('exportar: avisos de lo que viaja sin cifrar (N5)', () => {
+  const t = p11cEs.ui.portable;
+
+  it('avisa del historial de git cuando la carpeta .git entra', () => {
+    const conGit = vistaExportar({
+      archivos: { total: 9, bytes: 1, excluidos: 0, repositorio: true, plantillasEnv: [] },
+    });
+    expect(avisosArchivosExportar(conGit, t)).toEqual([t.avisoHistorial]);
+    expect(t.avisoHistorial).toMatch(/historial completo de git/);
+    expect(avisosArchivosExportar(vistaExportar(), t)).toEqual([]);
+  });
+
+  it('avisa de las plantillas del .env que viajan tal cual, nombrándolas', () => {
+    const v = vistaExportar({
+      archivos: {
+        total: 9,
+        bytes: 1,
+        excluidos: 0,
+        repositorio: false,
+        plantillasEnv: ['.env.example', 'docker/.env.sample'],
+      },
+    });
+    const avisos = avisosArchivosExportar(v, t);
+    expect(avisos).toHaveLength(1);
+    expect(avisos[0]).toContain('.env.example, docker/.env.sample');
+    expect(avisos[0]).toMatch(/sin cifrar/);
+    expect(avisos[0]).not.toContain('{archivos}');
+  });
+
+  it('el diálogo los muestra como advertencia mientras «Archivos» esté marcado', () => {
+    const d = fuente('componentes', 'DialogoExportarProyecto.vue');
+    expect(d).toMatch(
+      /<NAlert\s+v-if="casillas\.archivos && avisosArchivos\.length"\s+type="warning"\s+data-aviso-archivos/,
+    );
+    expect(d).toContain('avisosArchivosExportar(vista.value, tp)');
   });
 });
 

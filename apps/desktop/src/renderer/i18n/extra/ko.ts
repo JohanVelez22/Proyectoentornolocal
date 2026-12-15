@@ -5103,6 +5103,7 @@ export const koExtra: TextosParciales = {
     },
   },
   perfiles: {
+    avisos: { instancia_no_incluida: p11cKo.ui.respaldo.instanciaNoIncluida },
     asistente: {
       versiones: { sustituida: (v) => `카탈로그에 더 이상 없으므로 대신 ${v}을(를) 설치합니다.` },
       resultado: { sustituida: (v) => `프로필의 버전 대신 ${v}을(를) 설치했습니다.` },
