@@ -31,7 +31,8 @@ export interface MotorActualizacion {
   /** Descarga y verifica (sha512) la versión encontrada por `comprobar`. */
   descargar(progreso: (porcentaje: number) => void): Promise<void>;
   /** Cierra la app y ejecuta el instalador. Solo se llama tras la confirmación y el respaldo. */
-  instalar(): void;
+  /** Puede rechazar (p. ej. el instalador ya no es el verificado): entonces no se instala nada. */
+  instalar(): void | Promise<void>;
 }
 
 export interface DepsActualizador {
@@ -243,7 +244,15 @@ export class ServicioActualizador {
         'No se pudo hacer el respaldo previo: no se instaló nada.',
       );
     }
-    this.d.motor.instalar();
+    try {
+      await this.d.motor.instalar();
+    } catch (e) {
+      // Lo descargado ya no vale: hay que volver a comprobar y descargar.
+      this.fase = 'error';
+      this.error = codigoDeFallo(e);
+      this.publicar();
+      throw e;
+    }
   }
 
   private exigirClave(): void {
