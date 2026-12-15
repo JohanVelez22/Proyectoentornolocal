@@ -14,13 +14,19 @@ export function pasoNpmCi(d: DepsPasos): ImplementacionPaso {
     const node = nodeExe(d, h);
     if (!hayLock) ctx.linea('No hay package-lock.json: se usa npm install.');
     // Código de un tercero (plantilla importada): sin los scripts de instalación.
-    const extra = ctx.paso.args?.sinScripts === true ? ['--ignore-scripts'] : [];
+    // Tampoco dependencias que se bajan con git, ni el programa «git» que diga el `.npmrc` del
+    // paquete: lo que se escribe en la línea de órdenes manda sobre ese archivo.
+    const sinScripts = ctx.paso.args?.sinScripts === true;
+    const extra = sinScripts ? ['--ignore-scripts'] : [];
+    const sinGit = sinScripts
+      ? ['--allow-git=none', `--git=${path.join(path.dirname(node), 'git-no-disponible.exe')}`]
+      : [];
     await lanzar(
       ctx,
       d,
       h,
       node,
-      [cliNpm(d, h, 'npm'), sub, ...extra],
+      [cliNpm(d, h, 'npm'), sub, ...extra, ...sinGit],
       `npm ${sub}${extra.length ? ` ${extra.join(' ')}` : ''}`,
     );
   };
