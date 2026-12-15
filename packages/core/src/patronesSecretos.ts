@@ -8,6 +8,12 @@ export const PATRONES_SECRETOS: readonly (readonly [RegExp, string])[] = [
   [/(:\/\/)[^\s/@:]+:[^\s/@]*@/g, '$1***@'],
   // password=…, PASSWORD=…, DB_PASSWORD=…, --password=…
   [/(password\s*=\s*)("[^"]*"|'[^']*'|\S+)/gi, '$1***'],
+  // Clave → valor entre comillas, con `=>` o `:` (lo que imprime `dump()` de un array de PHP, un
+  // JSON o un array de configuración): "password" => "…", 'DB_PASSWORD' => '…', "api_key": "…"
+  [
+    /((["'])[\w.-]*(?:password|passwd|pwd|secret|token|api[_-]?key|private[_-]?key|access[_-]?key|credential)[\w.-]*\2\s*(?:=>|:)\s*)(?:"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*')/gi,
+    '$1***',
+  ],
   // Valores de banderas de línea de órdenes: --token X, --authtoken=X, --api-key X, --secret X (también con prefijo: --ngrok-authtoken)
   [
     /((?<![\w-])--(?:[a-z0-9]+[-_])*(?:auth[-_]?token|token|api[-_]?key|secret|password|passwd|authkey)(?:=|[ \t]+(?!-)))("[^"]*"|'[^']*'|\S+)/gi,
@@ -26,6 +32,13 @@ export const PATRONES_SECRETOS: readonly (readonly [RegExp, string])[] = [
   [/\bxai-[A-Za-z0-9_-]{8,}/g, 'xai-***'],
   [/\bpplx-[A-Za-z0-9_-]{8,}/g, 'pplx-***'],
   [/\bhf_[A-Za-z0-9_-]{8,}/g, 'hf_***'],
+  // Claves de Stripe (secretas y restringidas) y el secreto de sus webhooks
+  [/\b([sr]k_(?:live|test)_)[A-Za-z0-9]{8,}/g, '$1***'],
+  [/\bwhsec_[A-Za-z0-9]{8,}/g, 'whsec_***'],
+  // Tokens de Slack (xoxb-, xoxp-, xoxa-, xoxr-, xoxs-)
+  [/\b(xox[abprs])-[A-Za-z0-9-]{8,}/g, '$1-***'],
+  // JWT sueltos (cabecera.cuerpo.firma, las dos primeras partes son JSON en base64url)
+  [/\beyJ[A-Za-z0-9_-]{6,}\.eyJ[A-Za-z0-9_-]{6,}\.[A-Za-z0-9_-]{6,}/g, 'eyJ***'],
   // Token de un bot de Telegram (123456789:AA…), también dentro de una URL `…/bot<token>/método`
   [/(bot)?\d{5,15}:[A-Za-z0-9_-]{30,60}(?![A-Za-z0-9_-])/g, '$1***'],
   // Cabeceras de autenticación
