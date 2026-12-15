@@ -19,7 +19,7 @@ export function pasoNpmCi(d: DepsPasos): ImplementacionPaso {
     const sinScripts = ctx.paso.args?.sinScripts === true;
     const extra = sinScripts ? ['--ignore-scripts'] : [];
     const sinGit = sinScripts
-      ? ['--allow-git=none', `--git=${path.join(path.dirname(node), 'git-no-disponible.exe')}`]
+      ? ['--allow-git=none', `--git=${path.join(path.dirname(node), 'git-no-disponible')}`]
       : [];
     await lanzar(
       ctx,

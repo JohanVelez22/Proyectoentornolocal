@@ -187,8 +187,10 @@ describe('mysql, mariadb y postgresql', () => {
     await expect(b.borrar('mysql', 'tienda', 'otra')).rejects.toThrow(/escriba su nombre/);
     expect(sql).toEqual([]);
     await b.borrar('mysql', 'tienda', 'tienda');
-    expect(sql.at(-2)!.sql).toBe('DROP DATABASE `tienda`');
-    expect(sql.at(-1)!.sql).toMatch(/^DROP USER IF EXISTS/);
+    // La base y, después, su cuenta limitada en las dos direcciones locales.
+    expect(sql.at(-3)!.sql).toBe('DROP DATABASE `tienda`');
+    expect(sql.at(-2)!.sql).toMatch(/^DROP USER IF EXISTS .*localhost/);
+    expect(sql.at(-1)!.sql).toMatch(/^DROP USER IF EXISTS .*127\.0\.0\.1/);
     await b.borrar('postgresql', 'tienda', 'tienda');
     expect(sql.at(-1)!.sql).toBe('DROP DATABASE "tienda"');
   });

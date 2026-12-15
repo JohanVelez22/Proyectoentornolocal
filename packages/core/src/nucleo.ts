@@ -7811,6 +7811,7 @@ export class Nucleo {
       repos: async () =>
         (await this.sitios.listar()).map((s) => ({ id: s.id, nombre: s.nombre, ruta: s.carpeta })),
       esRepositorio: (ruta) => existsSync(path.join(ruta, '.git')),
+      deConfianza: (ruta) => this.git.esDeConfianza(ruta),
       // Sin token: git usa lo que el equipo ya tiene y nunca pregunta (`entornoGit`).
       leer: (ruta) => this.git.previaTraer(ruta),
       config: async () => (await this.config.leer()).p4.remotos,

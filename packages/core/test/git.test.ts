@@ -727,6 +727,21 @@ describe('Git en un proyecto que no es de confianza', () => {
     `core.hooksPath=${devNull}`,
     '-c',
     'safe.bareRepository=explicit',
+    // Sin entrar en submódulos (su configuración no se revisa) ni mantenimiento automático.
+    '-c',
+    'submodule.recurse=false',
+    '-c',
+    'fetch.recurseSubmodules=false',
+    '-c',
+    'push.recurseSubmodules=no',
+    '-c',
+    'diff.ignoreSubmodules=all',
+    '-c',
+    'status.submoduleSummary=false',
+    '-c',
+    'gc.auto=0',
+    '-c',
+    'maintenance.auto=false',
   ];
   const config = (pares: Record<string, string>): string =>
     Object.entries(pares)
@@ -748,6 +763,13 @@ describe('Git en un proyecto que no es de confianza', () => {
     // husky: se admite porque sin confianza los hooks van siempre apagados.
     'core.hookspath': '.husky/_',
     'lfs.repositoryformatversion': '0',
+    'lfs.url': 'https://github.com/dueno/repo.git/info/lfs',
+    'lfs.https://github.com/dueno/repo.git/info/lfs.access': 'basic',
+    'remote.otro.url': 'git@github.com:dueno/repo.git',
+    'gc.auto': '0',
+    'pull.rebase': 'true',
+    'color.ui': 'auto',
+    'gui.wmstate': 'normal',
   };
 
   function armar(
@@ -761,6 +783,7 @@ describe('Git en un proyecto que no es de confianza', () => {
       exec: ejecutorFalso(
         {
           'config --local': { stdout: config(local) },
+          'rev-parse --git-common-dir': { stdout: '.git\n' },
           'status --porcelain=v2': { stdout: statusV2({}) },
         },
         llamadas,
@@ -782,7 +805,12 @@ describe('Git en un proyecto que no es de confianza', () => {
       '-z',
     ]);
     for (const l of llamadas) expect(l.args.slice(0, ESTRICTOS.length)).toEqual(ESTRICTOS);
-    expect(llamadas.map((l) => subcomando(l.args))).toEqual(['config', 'status', 'remote']);
+    expect(llamadas.map((l) => subcomando(l.args))).toEqual([
+      'config',
+      'rev-parse',
+      'status',
+      'remote',
+    ]);
   });
 
   it.each([
@@ -823,6 +851,66 @@ describe('Git en un proyecto que no es de confianza', () => {
     ['otro árbol de trabajo', { 'core.worktree': 'C:/otro' }, 'core.worktree'],
     ['la firma de commits', { 'gpg.program': 'x.exe' }, 'gpg.program'],
     ['la actualización de un submódulo', { 'submodule.x.update': '!x.exe' }, 'submodule.x.update'],
+    // Claves exactas, no secciones enteras: lo que nombra un programa dentro de una sección
+    // conocida tampoco pasa.
+    ['una extensión de git-lfs', { 'lfs.extension.x.clean': 'x.exe' }, 'lfs.extension.x.clean'],
+    [
+      'un agente de transferencia de git-lfs',
+      { 'lfs.customtransfer.x.path': 'x.exe' },
+      'lfs.customtransfer.x.path',
+    ],
+    [
+      'el agente de transferencia elegido',
+      { 'lfs.standalonetransferagent': 'x' },
+      'lfs.standalonetransferagent',
+    ],
+    ['otro almacén de git-lfs', { 'lfs.storage': 'C:/otro' }, 'lfs.storage'],
+    ['un programa del mantenimiento', { 'gc.recentObjectsHook': 'x.exe' }, 'gc.recentObjectsHook'],
+    ['una estrategia de merge', { 'pull.twohead': 'x' }, 'pull.twohead'],
+    ['un controlador de merge por defecto', { 'merge.default': 'x' }, 'merge.default'],
+    ['una herramienta de merge', { 'merge.tool': 'x' }, 'merge.tool'],
+    ['un archivo de orden de diff', { 'diff.orderFile': 'C:/x' }, 'diff.orderFile'],
+    ['el navegador de la ayuda', { 'help.browser': 'x' }, 'help.browser'],
+    ['una plantilla de repositorio', { 'init.templateDir': 'C:/x' }, 'init.templateDir'],
+    [
+      'recorrer submódulos al traer',
+      { 'fetch.recurseSubmodules': 'true' },
+      'fetch.recurseSubmodules',
+    ],
+    ['recorrer submódulos', { 'submodule.recurse': 'true' }, 'submodule.recurse'],
+    ['un paquete de otro origen', { 'fetch.bundleURI': 'https://x.test/b' }, 'fetch.bundleURI'],
+    [
+      'un remoto en otro equipo de la red',
+      { 'remote.origin.url': '//equipo/r' },
+      'remote.origin.url',
+    ],
+    ['un remoto que es un archivo', { 'remote.origin.url': 'file:///C:/x' }, 'remote.origin.url'],
+    [
+      'un remoto que es una carpeta',
+      { 'remote.origin.url': 'C:\\otro\\repo' },
+      'remote.origin.url',
+    ],
+    ['git-lfs hacia un archivo', { 'lfs.url': 'file:///C:/x' }, 'lfs.url'],
+    [
+      'otro modo de identificarse ante git-lfs',
+      { 'lfs.https://x.test/r.git/info/lfs.access': 'negotiate' },
+      'lfs.https://x.test/r.git/info/lfs.access',
+    ],
+    [
+      'una rama que sigue a otro equipo de la red',
+      { 'branch.main.remote': '//equipo/r' },
+      'branch.main.remote',
+    ],
+    [
+      'una rama que publica en una carpeta',
+      { 'branch.x.pushRemote': '../r' },
+      'branch.x.pushRemote',
+    ],
+    [
+      'un submódulo en otro equipo de la red',
+      { 'submodule.x.url': '//equipo/r' },
+      'submodule.x.url',
+    ],
   ])('%s', async (_nombre, extra, clave) => {
     const { git, llamadas } = armar(false, { ...NORMAL, ...extra });
     if (clave === null) {
@@ -854,6 +942,37 @@ describe('Git en un proyecto que no es de confianza', () => {
         ),
       }).versionado('C:\\p'),
     ).toBeNull();
+  });
+
+  it.each([
+    ['la revisión se corta (plazo o salida demasiado grande)', 1, 0],
+    ['la revisión se corta y la comprobación también', 1, 1],
+    ['git se niega a leerla pero sí trabaja en la carpeta', 128, 0],
+    ['git se niega a leerla y la comprobación se corta', 128, 1],
+  ])('%s: no se ejecuta nada ni se da por revisado', async (_n, deConfig, deCarpeta) => {
+    const llamadas: Llamada[] = [];
+    const git = new Git({
+      ...sinRutas,
+      confianza: () => false,
+      exec: ejecutorFalso(
+        {
+          'config --local': { codigo: deConfig },
+          'rev-parse --git-common-dir': { codigo: deCarpeta, stdout: '.git\n' },
+        },
+        llamadas,
+      ),
+    });
+    for (let i = 0; i < 2; i++) {
+      await expect(git.estado('C:\\p')).rejects.toMatchObject({
+        codigo: 'git.config_no_confiable',
+      });
+    }
+    expect(llamadas.map((l) => subcomando(l.args))).toEqual([
+      'config',
+      'rev-parse',
+      'config',
+      'rev-parse',
+    ]);
   });
 
   it('en un proyecto de confianza git obedece su configuración: ni se lee ni se apagan los hooks', async () => {

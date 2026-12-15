@@ -344,7 +344,7 @@ export class PublicadorGithub {
   ): Promise<{ codigo: number; stdout: string; stderr: string }> {
     return this.exec(
       this.rutaGit(),
-      ['-c', 'core.quotepath=false', ...(await this.git.argsSeguros(carpeta)), ...args],
+      ['-c', 'core.quotepath=false', ...(await this.git.ordenSegura(carpeta, args))],
       {
         cwd: carpeta,
         timeoutMs: o.timeoutMs ?? 60_000,
