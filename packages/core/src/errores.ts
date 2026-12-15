@@ -625,6 +625,7 @@ export const PARAMETROS_ERROR = {
   'proyectos.paso_no_omitible': [],
   'proyectos.paso_generar_no_omitible': [],
   'proyectos.sin_venv': [],
+  'sitios.carpeta_no_apta': ['caracter'],
   'sitios.subdominio_invalido': ['campo', 'valor'],
   'sitios.dominio_invalido': ['dominio'],
   'sitios.dominio_publico_sin_confirmar': ['dominio'],

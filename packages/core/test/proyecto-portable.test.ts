@@ -665,6 +665,10 @@ describe('importar un proyecto', () => {
     expect(await prueba({ dominio: 'tienda.com' })).toBe('sitios.dominio_publico_sin_confirmar');
     expect(await prueba({ nombreCarpeta: '../fuera' })).toBe('portable.carpeta_invalida');
     expect(await prueba({ carpeta: 'relativa' })).toBe('portable.carpeta_invalida');
+    // Una carpeta que no se puede escribir tal cual en la configuración del servidor web.
+    expect(await prueba({ carpeta: path.join(path.resolve('.'), 'a$host') })).toBe(
+      'sitios.carpeta_no_apta',
+    );
     expect(await prueba({ carpeta: '\\\\servidor\\recurso' })).toBe('portable.carpeta_invalida');
     expect(await prueba({ carpeta: 'C:\\Windows', nombreCarpeta: 'System32' })).toBe(
       'portable.carpeta_invalida',

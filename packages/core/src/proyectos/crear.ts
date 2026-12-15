@@ -4,6 +4,7 @@ import path from 'node:path';
 import { motorDe, type ObjetivoBd } from '../bd/basesDeDatos';
 import { validarNombreBd } from '../bd/clienteMysql';
 import { ErrorWolf } from '../errores';
+import { exigirRutaAptaParaConfig } from '../rutaConfig';
 import type { Rutas } from '../rutas';
 import { TIPOS_CON_PHP, TIPOS_PROXY, type Sitio } from '../tipos';
 import type { PasoReceta } from './config';
@@ -237,6 +238,7 @@ export async function validarCarpetaNueva(
   const malo = (): ErrorWolf =>
     new ErrorWolf('proyectos.carpeta_invalida', 'La carpeta del proyecto no es válida.');
   if (typeof carpeta !== 'string' || carpeta === '' || /[\0]/.test(carpeta)) throw malo();
+  exigirRutaAptaParaConfig(carpeta);
   if (!path.isAbsolute(carpeta)) throw malo();
   if (carpeta.split(/[\\/]+/).includes('..')) throw malo();
   // Rutas de red y prefijos \\?\ o \\.\: no se crean proyectos ahí.

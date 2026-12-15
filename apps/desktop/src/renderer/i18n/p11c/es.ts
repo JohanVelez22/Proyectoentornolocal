@@ -9,6 +9,8 @@ export const p11cEs = {
       'El respaldo trae instrucciones que un respaldo no necesita y que pueden leer o escribir archivos o ejecutar programas en este equipo ({motivo}). No se restauró nada.',
     'git.config_no_confiable':
       'El repositorio trae configuración propia ({clave}) que puede ejecutar programas en este equipo. Si confía en él, marque «Confío en este repositorio» en el proyecto.',
+    'sitios.carpeta_no_apta':
+      'La carpeta tiene un carácter ({caracter}) que los servidores web no admiten en una ruta. Use una carpeta sin $ " ; { }.',
   },
   ui: {
     mcp: {

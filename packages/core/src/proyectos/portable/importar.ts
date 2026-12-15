@@ -14,6 +14,7 @@ import path from 'node:path';
 import { HOST_LOCAL_BD, instanciaDeBase } from '../../bd/relacionProyectos';
 import { DISPOSITIVO_WINDOWS } from '../../copias/archivo';
 import { ErrorWolf } from '../../errores';
+import { exigirRutaAptaParaConfig } from '../../rutaConfig';
 import { validarUrlGit } from '../../git/git';
 import { esRutaLocalAbsoluta, esRutaProtegida } from '../../importar/comun';
 import { enmascararSecretos } from '../../patronesSecretos';
@@ -276,6 +277,8 @@ export async function importarProyecto(
     throw new ErrorWolf('portable.carpeta_invalida', 'El nombre de la carpeta no es válido.');
   }
   const carpeta = nueva ? path.join(o.carpeta, o.nombreCarpeta!) : path.resolve(o.carpeta);
+  // Antes de escribir nada: la carpeta va a la configuración del servidor web.
+  exigirRutaAptaParaConfig(carpeta);
   if ((d.rutaProtegida ?? esRutaProtegida)(carpeta)) {
     throw new ErrorWolf('portable.carpeta_invalida', 'Esa carpeta es del sistema: elija otra.');
   }

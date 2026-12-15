@@ -7,6 +7,8 @@ export const p11cZh: TextosP11c = {
       '该备份包含备份并不需要的指令，这些指令可以在此计算机上读写文件或运行程序（{motivo}）。未恢复任何内容。',
     'git.config_no_confiable':
       '该仓库带有自己的配置（{clave}），它可以在此计算机上运行程序。如果您信任它，请在项目中勾选“我信任此仓库”。',
+    'sitios.carpeta_no_apta':
+      '该文件夹包含 Web 服务器不允许出现在路径中的字符（{caracter}）。请使用不含 $ " ; { } 的文件夹。',
   },
   ui: {
     mcp: {

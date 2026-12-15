@@ -7,6 +7,8 @@ export const p11cPl: TextosP11c = {
       'Kopia zapasowa zawiera instrukcje, których kopia nie potrzebuje, a które mogą odczytywać lub zapisywać pliki albo uruchamiać programy na tym komputerze ({motivo}). Niczego nie przywrócono.',
     'git.config_no_confiable':
       'Repozytorium zawiera własną konfigurację ({clave}), która może uruchamiać programy na tym komputerze. Jeśli Pan/Pani mu ufa, proszę zaznaczyć w projekcie „Ufam temu repozytorium”.',
+    'sitios.carpeta_no_apta':
+      'Folder zawiera znak ({caracter}), którego serwery WWW nie akceptują w ścieżce. Proszę użyć folderu bez $ " ; { }.',
   },
   ui: {
     mcp: {

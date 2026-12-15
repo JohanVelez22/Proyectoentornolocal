@@ -1727,6 +1727,14 @@ describe('importarPerfil en otro equipo: se reasigna, se marca y se sigue', () =
             tipo: 'estatico',
           },
           { id: 'malo2', nombre: 'M', dominio: 'malo2.test', carpeta: '/etc', tipo: 'estatico' },
+          {
+            // Una carpeta que no se puede escribir tal cual en la configuración del servidor web.
+            id: 'malo3',
+            nombre: 'M',
+            dominio: 'malo3.test',
+            carpeta: path.join(path.dirname(destino.base), 'proyectos', 'app$host'),
+            tipo: 'estatico',
+          },
         ],
       },
     );
@@ -1734,6 +1742,7 @@ describe('importarPerfil en otro equipo: se reasigna, se marca y se sigue', () =
     expect(r.sitios.map((s) => [s.id, s.estado, s.motivos[0]])).toEqual([
       ['malo', 'omitido', 'ruta_protegida'],
       ['malo2', 'omitido', 'ruta_protegida'],
+      ['malo3', 'omitido', 'ruta_protegida'],
     ]);
   });
 

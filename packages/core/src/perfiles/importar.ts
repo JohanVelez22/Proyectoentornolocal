@@ -26,6 +26,7 @@ import { huellaDeFila } from '../catalogo/tablaVersiones';
 import { huellaSha1, huellaSha256, restriccionesDeCa } from '../https/ca';
 import type { HuellaFila } from '../catalogo/tablaVersiones';
 import { ErrorWolf, esErrorWolf } from '../errores';
+import { esRutaAptaParaConfig } from '../rutaConfig';
 import { esRutaLocalAbsoluta, esRutaProtegida } from '../importar/comun';
 import { enmascararSecretos } from '../patronesSecretos';
 import { idSitioSeguro } from '../tuneles/proveedor';
@@ -447,6 +448,8 @@ async function planificar(
     else if (
       !esRutaLocalAbsoluta(s.carpeta) ||
       !restoSeguro(s.carpeta) ||
+      // Una carpeta que no se puede escribir tal cual en la configuración del servidor web.
+      !esRutaAptaParaConfig(s.carpeta) ||
       // Nunca la carpeta de datos (ni una que la contenga o esté dentro).
       [s.carpeta, real].some((c) => dentroDe(d.rutas.base, c) || dentroDe(c, d.rutas.base)) ||
       // Lo que no eligió el usuario en un diálogo (lo del perfil, también tras cambiar el prefijo)

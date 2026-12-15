@@ -254,6 +254,7 @@ import { parsearInstancia } from './servicios/instancias';
 import { Agentes } from './agentes/agentes';
 import { Asistentes } from './asistentes/asistentes';
 import { ErrorWolf } from './errores';
+import { caracterNoAptoParaConfig } from './rutaConfig';
 import { Contenedores } from './contenedores/contenedores';
 import { ServidorMcp, type EstadoMcp, type OperacionesMcp } from './mcp/servidor';
 import { asegurarArchivosDepuracion, rutasDepuracion } from './depuracion/prepend';
@@ -2688,6 +2689,14 @@ export class Nucleo {
     // Apagada (o sin servidor): ningún `cli.json` de una sesión anterior se queda con un token vivo.
     if (!nucleo.cli.estado().activo)
       await rm(rutas.cliJson(), { force: true }).catch(() => undefined);
+    // La carpeta de datos se escribe en la configuración de Nginx y Apache (registros, temporales,
+    // certificados): con un carácter que ahí no es texto, esos servidores no arrancan.
+    const noApto = caracterNoAptoParaConfig(rutas.base);
+    if (noApto !== null) {
+      nucleo.avisosPendientes.push(
+        `La carpeta de datos tiene un carácter (${noApto}) que Nginx y Apache no admiten en una ruta, y pueden no arrancar. Elija una carpeta de datos sin $ " ; { }.`,
+      );
+    }
     if ((await leerConfig()).mcp.activo) {
       // Un puerto ocupado no impide el arranque: queda como aviso.
       await nucleo.mcp.iniciar().catch((e: unknown) => {
