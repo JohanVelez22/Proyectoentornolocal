@@ -304,3 +304,43 @@ describe('cambios remotos de los repositorios', () => {
     expect(a.revisando).toBe(false);
   });
 });
+
+describe('proyectos que no son de confianza', () => {
+  it('no se consulta su remoto por cuenta propia, y el estado lo dice', async () => {
+    const confiados = new Set(['/p/tienda']);
+    const tras: string[] = [];
+    const m = montar({
+      deConfianza: (ruta) => confiados.has(ruta),
+      trasRepo: (r) => {
+        tras.push(r.id);
+        return Promise.resolve();
+      },
+    });
+    m.repos.push({ id: 'ajeno', nombre: 'Ajeno', ruta: '/p/ajeno' });
+    m.lecturas['/p/ajeno'] = lectura({ destino: H2 });
+    const e = await m.v.revisar();
+    expect(m.leidos).toEqual(['/p/tienda']);
+    expect(tras).toEqual(['tienda']);
+    expect(e.repos.find((r) => r.id === 'ajeno')).toMatchObject({
+      estado: 'no_confiado',
+      commits: 0,
+      rama: null,
+    });
+    expect(m.avisos.map((a) => a.sitioId)).toEqual(['tienda']);
+    // Tampoco al pedir uno solo; y el estado guardado se vuelve a leer igual.
+    expect(await m.v.revisarUno('ajeno')).toMatchObject({ estado: 'no_confiado' });
+    expect(m.leidos).toEqual(['/p/tienda']);
+    expect((await m.v.estado()).repos.find((r) => r.id === 'ajeno')?.estado).toBe('no_confiado');
+    // Al confiar, se consulta en la siguiente vuelta.
+    confiados.add('/p/ajeno');
+    await m.v.revisar();
+    expect(m.leidos).toContain('/p/ajeno');
+  });
+
+  it('si no se puede saber si es de confianza, no se consulta', async () => {
+    const m = montar({ deConfianza: () => Promise.reject(new Error('sin config')) });
+    const e = await m.v.revisar();
+    expect(m.leidos).toEqual([]);
+    expect(e.repos[0]).toMatchObject({ estado: 'no_confiado' });
+  });
+});

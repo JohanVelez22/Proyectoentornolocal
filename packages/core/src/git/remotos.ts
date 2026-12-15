@@ -75,7 +75,8 @@ export interface LecturaRemoto {
   entrantes?: readonly unknown[];
 }
 
-export type EstadoRepoRemoto = 'al_dia' | 'cambios' | 'sin_remoto' | 'error';
+/** `no_confiado`: el proyecto no es de confianza y no se consulta su remoto por cuenta propia. */
+export type EstadoRepoRemoto = 'al_dia' | 'cambios' | 'sin_remoto' | 'error' | 'no_confiado';
 
 export interface RepoRemoto {
   id: string;
@@ -113,6 +114,11 @@ export interface DepsVigilanteRemotos {
   repos(): Promise<RepoVigilado[]>;
   /** ¿La carpeta es la raíz de un repositorio de git? */
   esRepositorio(ruta: string): boolean;
+  /**
+   * ¿La carpeta es de un proyecto en el que la persona confía? En los demás no se lanza git por
+   * cuenta propia: quedan como `no_confiado`. Sin esta dependencia, todos cuentan como de confianza.
+   */
+  deConfianza?: (ruta: string) => boolean | Promise<boolean>;
   /** `git fetch` + lectura de la rama seguida. Lanza si el remoto no responde o pide sesión. */
   leer(ruta: string): Promise<LecturaRemoto>;
   config(): Promise<{ activo: boolean; minutos: number }>;
@@ -136,7 +142,13 @@ interface Guardado {
   repos: RepoRemoto[];
 }
 
-const ESTADOS: readonly EstadoRepoRemoto[] = ['al_dia', 'cambios', 'sin_remoto', 'error'];
+const ESTADOS: readonly EstadoRepoRemoto[] = [
+  'al_dia',
+  'cambios',
+  'sin_remoto',
+  'error',
+  'no_confiado',
+];
 
 function repoGuardado(v: unknown): RepoRemoto | null {
   if (v === null || typeof v !== 'object' || Array.isArray(v)) return null;
@@ -292,6 +304,14 @@ export class VigilanteRemotos {
   private async mirar(r: RepoVigilado): Promise<{ repo: RepoRemoto; destino: string | null }> {
     const base = { id: r.id, nombre: r.nombre, entrantes: [], revisado: this.ahora() };
     let l: LecturaRemoto;
+    try {
+      // Ante la duda (no se pudo saber), como si no fuera de confianza.
+      if (this.d.deConfianza && !(await this.d.deConfianza(r.ruta))) {
+        return { repo: { ...base, estado: 'no_confiado', commits: 0, rama: null }, destino: null };
+      }
+    } catch {
+      return { repo: { ...base, estado: 'no_confiado', commits: 0, rama: null }, destino: null };
+    }
     try {
       l = await this.d.leer(r.ruta);
     } catch {
