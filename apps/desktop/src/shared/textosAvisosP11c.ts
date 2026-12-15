@@ -10,6 +10,11 @@ export interface TextoAvisoP11c {
 
 export const AVISOS_P11C: Record<string, Record<string, TextoAvisoP11c>> = {
   es: {
+    'avisos.datos_no_apta': {
+      titulo: 'La carpeta de datos no es apta para los servidores web',
+      cuerpo:
+        'Su ruta tiene un carácter ({caracter}) que Nginx y Apache no admiten, y pueden no arrancar. Elija una carpeta de datos sin $ " ; { }.',
+    },
     'avisos.correo_pausado': {
       titulo: 'Los avisos por correo están en pausa',
       cuerpo:
@@ -49,6 +54,11 @@ export const AVISOS_P11C: Record<string, Record<string, TextoAvisoP11c>> = {
     },
   },
   en: {
+    'avisos.datos_no_apta': {
+      titulo: 'The data folder is not suitable for the web servers',
+      cuerpo:
+        'Its path has a character ({caracter}) that Nginx and Apache do not accept, so they may fail to start. Choose a data folder without $ " ; { }.',
+    },
     'avisos.correo_pausado': {
       titulo: 'Email notices are paused',
       cuerpo:
@@ -88,6 +98,11 @@ export const AVISOS_P11C: Record<string, Record<string, TextoAvisoP11c>> = {
     },
   },
   pt: {
+    'avisos.datos_no_apta': {
+      titulo: 'A pasta de dados não é adequada para os servidores web',
+      cuerpo:
+        'O caminho tem um caractere ({caracter}) que o Nginx e o Apache não aceitam, e eles podem não iniciar. Escolha uma pasta de dados sem $ " ; { }.',
+    },
     'avisos.correo_pausado': {
       titulo: 'Os avisos por e-mail estão em pausa',
       cuerpo:
@@ -127,6 +142,11 @@ export const AVISOS_P11C: Record<string, Record<string, TextoAvisoP11c>> = {
     },
   },
   fr: {
+    'avisos.datos_no_apta': {
+      titulo: 'Le dossier de données ne convient pas aux serveurs web',
+      cuerpo:
+        'Son chemin contient un caractère ({caracter}) que Nginx et Apache n’acceptent pas ; ils peuvent ne pas démarrer. Choisissez un dossier de données sans $ " ; { }.',
+    },
     'avisos.correo_pausado': {
       titulo: 'Les avis par e-mail sont en pause',
       cuerpo:
@@ -168,6 +188,11 @@ export const AVISOS_P11C: Record<string, Record<string, TextoAvisoP11c>> = {
     },
   },
   de: {
+    'avisos.datos_no_apta': {
+      titulo: 'Der Datenordner eignet sich nicht für die Webserver',
+      cuerpo:
+        'Sein Pfad enthält ein Zeichen ({caracter}), das Nginx und Apache nicht akzeptieren; sie starten möglicherweise nicht. Wählen Sie einen Datenordner ohne $ " ; { }.',
+    },
     'avisos.correo_pausado': {
       titulo: 'E-Mail-Benachrichtigungen sind pausiert',
       cuerpo:
@@ -207,6 +232,11 @@ export const AVISOS_P11C: Record<string, Record<string, TextoAvisoP11c>> = {
     },
   },
   it: {
+    'avisos.datos_no_apta': {
+      titulo: 'La cartella dei dati non è adatta ai server web',
+      cuerpo:
+        'Il percorso contiene un carattere ({caracter}) che Nginx e Apache non accettano e potrebbero non avviarsi. Scegliete una cartella dei dati senza $ " ; { }.',
+    },
     'avisos.correo_pausado': {
       titulo: 'Gli avvisi via e-mail sono in pausa',
       cuerpo:
@@ -246,6 +276,11 @@ export const AVISOS_P11C: Record<string, Record<string, TextoAvisoP11c>> = {
     },
   },
   ru: {
+    'avisos.datos_no_apta': {
+      titulo: 'Папка данных не подходит для веб-серверов',
+      cuerpo:
+        'В её пути есть символ ({caracter}), который не принимают Nginx и Apache, и они могут не запуститься. Выберите папку данных без $ " ; { }.',
+    },
     'avisos.correo_pausado': {
       titulo: 'Уведомления по почте приостановлены',
       cuerpo:
@@ -285,6 +320,11 @@ export const AVISOS_P11C: Record<string, Record<string, TextoAvisoP11c>> = {
     },
   },
   zh: {
+    'avisos.datos_no_apta': {
+      titulo: '数据文件夹不适用于 Web 服务器',
+      cuerpo:
+        '其路径包含 Nginx 和 Apache 不接受的字符（{caracter}），它们可能无法启动。请选择不含 $ " ; { } 的数据文件夹。',
+    },
     'avisos.correo_pausado': {
       titulo: '邮件通知已暂停',
       cuerpo:
@@ -324,6 +364,11 @@ export const AVISOS_P11C: Record<string, Record<string, TextoAvisoP11c>> = {
     },
   },
   ja: {
+    'avisos.datos_no_apta': {
+      titulo: 'データフォルダーは Web サーバーに適していません',
+      cuerpo:
+        'パスに Nginx と Apache が受け付けない文字（{caracter}）が含まれており、起動できない可能性があります。$ " ; { } を含まないデータフォルダーを選んでください。',
+    },
     'avisos.correo_pausado': {
       titulo: 'メール通知は一時停止中です',
       cuerpo:
@@ -363,6 +408,11 @@ export const AVISOS_P11C: Record<string, Record<string, TextoAvisoP11c>> = {
     },
   },
   ko: {
+    'avisos.datos_no_apta': {
+      titulo: '데이터 폴더가 웹 서버에 적합하지 않습니다',
+      cuerpo:
+        '경로에 Nginx와 Apache가 허용하지 않는 문자({caracter})가 있어 시작되지 않을 수 있습니다. $ " ; { } 가 없는 데이터 폴더를 선택하세요.',
+    },
     'avisos.correo_pausado': {
       titulo: '이메일 알림이 일시 중지되었습니다',
       cuerpo:
@@ -402,6 +452,11 @@ export const AVISOS_P11C: Record<string, Record<string, TextoAvisoP11c>> = {
     },
   },
   hi: {
+    'avisos.datos_no_apta': {
+      titulo: 'डेटा फ़ोल्डर वेब सर्वर के लिए उपयुक्त नहीं है',
+      cuerpo:
+        'इसके पथ में एक ऐसा वर्ण ({caracter}) है जिसे Nginx और Apache स्वीकार नहीं करते, और वे शुरू नहीं हो सकते। $ " ; { } के बिना वाला डेटा फ़ोल्डर चुनें।',
+    },
     'avisos.correo_pausado': {
       titulo: 'ईमेल सूचनाएँ रुकी हुई हैं',
       cuerpo:
@@ -441,6 +496,11 @@ export const AVISOS_P11C: Record<string, Record<string, TextoAvisoP11c>> = {
     },
   },
   tr: {
+    'avisos.datos_no_apta': {
+      titulo: 'Veri klasörü web sunucuları için uygun değil',
+      cuerpo:
+        'Yolunda Nginx ve Apache’nin kabul etmediği bir karakter ({caracter}) var ve başlamayabilirler. $ " ; { } içermeyen bir veri klasörü seçin.',
+    },
     'avisos.correo_pausado': {
       titulo: 'E-posta bildirimleri duraklatıldı',
       cuerpo:
@@ -480,6 +540,11 @@ export const AVISOS_P11C: Record<string, Record<string, TextoAvisoP11c>> = {
     },
   },
   id: {
+    'avisos.datos_no_apta': {
+      titulo: 'Folder data tidak cocok untuk server web',
+      cuerpo:
+        'Jalurnya memuat karakter ({caracter}) yang tidak diterima Nginx dan Apache, sehingga keduanya mungkin tidak dapat dimulai. Pilih folder data tanpa $ " ; { }.',
+    },
     'avisos.correo_pausado': {
       titulo: 'Pemberitahuan email dijeda',
       cuerpo:
@@ -519,6 +584,11 @@ export const AVISOS_P11C: Record<string, Record<string, TextoAvisoP11c>> = {
     },
   },
   pl: {
+    'avisos.datos_no_apta': {
+      titulo: 'Folder danych nie nadaje się dla serwerów WWW',
+      cuerpo:
+        'Jego ścieżka zawiera znak ({caracter}), którego Nginx i Apache nie akceptują, więc mogą się nie uruchomić. Wybierz folder danych bez $ " ; { }.',
+    },
     'avisos.correo_pausado': {
       titulo: 'Powiadomienia e-mail są wstrzymane',
       cuerpo:
@@ -558,6 +628,11 @@ export const AVISOS_P11C: Record<string, Record<string, TextoAvisoP11c>> = {
     },
   },
   nl: {
+    'avisos.datos_no_apta': {
+      titulo: 'De gegevensmap is niet geschikt voor de webservers',
+      cuerpo:
+        'Het pad bevat een teken ({caracter}) dat Nginx en Apache niet accepteren, waardoor ze mogelijk niet starten. Kies een gegevensmap zonder $ " ; { }.',
+    },
     'avisos.correo_pausado': {
       titulo: 'E-mailmeldingen zijn gepauzeerd',
       cuerpo:
@@ -597,6 +672,11 @@ export const AVISOS_P11C: Record<string, Record<string, TextoAvisoP11c>> = {
     },
   },
   uk: {
+    'avisos.datos_no_apta': {
+      titulo: 'Папка даних не підходить для вебсерверів',
+      cuerpo:
+        'У її шляху є символ ({caracter}), який не приймають Nginx і Apache, тож вони можуть не запуститися. Виберіть папку даних без $ " ; { }.',
+    },
     'avisos.correo_pausado': {
       titulo: 'Сповіщення поштою призупинено',
       cuerpo:

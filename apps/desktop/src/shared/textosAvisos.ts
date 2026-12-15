@@ -4217,6 +4217,8 @@ export function textoAviso(
         .replace('{n}', limpio(a.datos['n'], '?'))
         .replace('{lista}', limpio(a.datos['lista'], '—'))
         .replace('{motivo}', motivo)
+        // Con función: el carácter puede ser `$`, que en un reemplazo de texto es especial.
+        .replace('{caracter}', () => limpio(a.datos['caracter'], '?'))
         .trim(),
     };
   }

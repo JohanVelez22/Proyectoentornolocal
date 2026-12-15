@@ -1200,6 +1200,9 @@ export interface VistaSandbox {
   limiteSegundos: number;
 }
 
+/** Aviso de arranque: la carpeta de datos tiene un carácter que los servidores web no admiten. */
+export const AVISO_DATOS_NO_APTA = 'avisos.datos_no_apta';
+
 export class Nucleo {
   private temporizador: ReturnType<typeof setInterval> | null = null;
   private sondeando = false;
@@ -2738,9 +2741,20 @@ export class Nucleo {
     // certificados): con un carácter que ahí no es texto, esos servidores no arrancan.
     const noApto = caracterNoAptoParaConfig(rutas.base);
     if (noApto !== null) {
-      nucleo.avisosPendientes.push(
-        `La carpeta de datos tiene un carácter (${noApto}) que Nginx y Apache no admiten en una ruta, y pueden no arrancar. Elija una carpeta de datos sin $ " ; { }.`,
-      );
+      // Va al centro de avisos con su código: la interfaz lo muestra en el idioma de la persona.
+      // Mientras siga sin leer no se repite en cada arranque.
+      const pendiente = nucleo.avisos
+        .lista()
+        .some((a) => a.codigo === AVISO_DATOS_NO_APTA && !a.leido);
+      if (!pendiente) {
+        nucleo.avisos.publicar({
+          nivel: 'aviso',
+          tipo: 'doctor',
+          codigo: AVISO_DATOS_NO_APTA,
+          datos: { caracter: noApto, fuente: 'datos-no-apta' },
+          accion: { ruta: 'ajustes' },
+        });
+      }
     }
     if ((await leerConfig()).mcp.activo) {
       // Un puerto ocupado no impide el arranque: queda como aviso.
