@@ -415,6 +415,13 @@ export function zonaValida(zona: string): boolean {
 
 const dos = (n: number | undefined): string => String(n ?? 0).padStart(2, '0');
 
+/** `Date.UTC` sin su trampa: para él un año de 0 a 99 es 1900 + año («0050» salía como 1950). */
+function utcDe(a: number, mes: number, d: number, h: number, mi: number, s: number): number {
+  const f = new Date(Date.UTC(2000, mes, d, h, mi, s));
+  f.setUTCFullYear(a);
+  return f.getTime();
+}
+
 /** `AAAA-MM-DD HH:mm:ss` en la zona dada. */
 export function formatearEnZona(ms: number, zona: string): string {
   const p = partesEnZona(ms, zona);
@@ -424,7 +431,7 @@ export function formatearEnZona(ms: number, zona: string): string {
 /** Minutos respecto de UTC en ese instante (incluye el horario de verano). */
 export function desplazamientoZona(ms: number, zona: string): number {
   const p = partesEnZona(ms, zona);
-  const comoUtc = Date.UTC(
+  const comoUtc = utcDe(
     p['year'] ?? 1970,
     (p['month'] ?? 1) - 1,
     p['day'] ?? 1,
@@ -446,7 +453,7 @@ export function fechaEnZonaAMs(texto: string, zona: string): number | null {
   const m = /^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})(?::(\d{2}))?$/.exec(texto.trim());
   if (!m) return null;
   const [a, me, d, h, mi, s] = m.slice(1).map((x) => Number(x ?? 0)) as number[];
-  const supuesto = Date.UTC(a ?? 0, (me ?? 1) - 1, d ?? 1, h ?? 0, mi ?? 0, s ?? 0);
+  const supuesto = utcDe(a ?? 0, (me ?? 1) - 1, d ?? 1, h ?? 0, mi ?? 0, s ?? 0);
   const real = new Date(supuesto);
   if (
     real.getUTCMonth() !== (me ?? 1) - 1 ||
