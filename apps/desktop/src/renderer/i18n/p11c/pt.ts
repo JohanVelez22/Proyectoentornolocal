@@ -27,10 +27,19 @@ export const p11cPt: TextosP11c = {
         'As bases de {instancia} não foram incluídas: a instância está desligada ou não responde.',
     },
     mcp: {
-      copiarAyuda:
-        'Copia o comando para registrar o servidor no Claude Code. Não leva o token: o agente o recebe ao ser aberto pelo WolfCore Dev.',
-      tokenCambia:
-        'O token muda sempre que o servidor inicia. Um agente aberto antes deixa de conectar: abra-o de novo pelo WolfCore Dev ou reconecte-o.',
+      sinPreguntar: 'Permitir sem perguntar',
+      sinPreguntarAyuda:
+        'Desligado, o WolfCore Dev pede sua confirmação sempre que um assistente quer desligar um serviço, fechar um túnel ou trazer alterações do git. Ative apenas se confiar nos assistentes conectados. Apagar, restaurar, publicar e executar receitas sempre pedem confirmação.',
+      campoServicio: 'Serviço',
+      notaModo:
+        'Por padrão, cada assistente se conecta pelo “wolf mcp”: o arquivo dele só leva o comando que o inicia, sem token, e a conexão continua valendo mesmo que o WolfCore Dev reinicie. Um conectado por HTTP só funciona se for aberto pelo WolfCore Dev (IA › Agentes).',
+      antiguo: 'Conectado por HTTP: deixa de valer sempre que o WolfCore Dev reinicia.',
+      cambiarPuente: 'Mudar para wolf mcp',
+      conectarHttp: 'Conectar por HTTP',
+      copiarAyudaPuente:
+        'Copia o comando que registra o servidor no Claude Code pelo “wolf mcp”: não leva token e continua valendo mesmo que o WolfCore Dev reinicie. Inclui a alternativa por HTTP: o comando dela vale no PowerShell e no bash; no cmd use o bloco JSON.',
+      tokenCambiaPuente:
+        'O token muda sempre que o servidor inicia. Os assistentes conectados pelo “wolf mcp” não são afetados; um conectado por HTTP deixa de conectar: mude-o em Conectar assistentes.',
       reconectar: 'Reconectar assistentes',
       regenerado: 'Token regenerado. Abra seus agentes de novo pelo WolfCore Dev.',
     },

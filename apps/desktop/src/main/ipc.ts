@@ -121,6 +121,7 @@ import {
   carpetaExistente,
   idAsistente,
   accionAsistente,
+  modoAsistente,
   huellaAsistente,
   claveIa,
   claveSmtp,
@@ -2680,17 +2681,19 @@ const TABLA: Record<RutaIpc, Manejador> = {
     n.agentes.commitPreparado(idSitioAgente(sitioId), mensajeCommit(mensaje)),
   // ---- Conectar asistentes: ids y huellas; las rutas salen de una lista cerrada en el núcleo ----
   'asistentes.estado': (n) => n.asistentes.estado(),
-  'asistentes.vistaPrevia': (n, _s, id, accion) =>
-    n.asistentes.vistaPrevia(idAsistente(id), accionAsistente(accion)),
-  'asistentes.aplicar': (n, _s, id, accion, huella, confirmado) =>
+  // `modo` (opcional): `puente` (`wolf mcp`, el de por omisión) o `http`.
+  'asistentes.vistaPrevia': (n, _s, id, accion, modo) =>
+    n.asistentes.vistaPrevia(idAsistente(id), accionAsistente(accion), modoAsistente(modo)),
+  'asistentes.aplicar': (n, _s, id, accion, huella, confirmado, modo) =>
     n.asistentes.aplicar(
       idAsistente(id),
       accionAsistente(accion),
       huellaAsistente(huella),
       confirmadoAgente(confirmado),
+      modoAsistente(modo),
     ),
-  'asistentes.copiarConfiguracion': async (n, s, id) => {
-    await s.copiar(await n.asistentes.configuracion(idAsistente(id)));
+  'asistentes.copiarConfiguracion': async (n, s, id, modo) => {
+    await s.copiar(await n.asistentes.configuracion(idAsistente(id), modoAsistente(modo)));
   },
   'asistentes.abrirCarpeta': async (n, s, id) =>
     s.abrirCarpeta(await carpetaExistente(await n.asistentes.carpetaConfig(idAsistente(id)))),
@@ -4542,6 +4545,8 @@ const TABLA: Record<RutaIpc, Manejador> = {
     await s.copiar(await n.configuracionMcp());
   },
   'mcp.regenerarToken': (n) => n.regenerarTokenMcp(),
+  // «Permitir sin preguntar»: solo un booleano exacto cambia el ajuste.
+  'mcp.permitirSinPreguntar': (n, _s, valor) => n.permitirMcpSinPreguntar(booleano(valor, 'valor')),
   'mcp.responderConfirmacion': (n, _s, id, aprobado) =>
     n.responderConfirmacionMcp(idCorto(id, 'confirmación', 64), booleano(aprobado, 'aprobado')),
 

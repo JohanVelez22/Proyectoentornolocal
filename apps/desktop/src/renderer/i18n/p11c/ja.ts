@@ -27,10 +27,19 @@ export const p11cJa: TextosP11c = {
         '{instancia} のデータベースは含まれていません。インスタンスが停止しているか応答しません。',
     },
     mcp: {
-      copiarAyuda:
-        'Claude Code にサーバーを登録するコマンドをコピーします。トークンは含まれません。エージェントは WolfCore Dev から開いたときにトークンを受け取ります。',
-      tokenCambia:
-        'トークンはサーバーを起動するたびに変わります。以前に開いたエージェントは接続できなくなります。WolfCore Dev から開き直すか、再接続してください。',
+      sinPreguntar: '確認なしで許可',
+      sinPreguntarAyuda:
+        'オフの場合、アシスタントがサービスの停止、トンネルの終了、git の変更の取得を行おうとするたびに WolfCore Dev が確認を求めます。接続しているアシスタントを信頼できる場合にのみオンにしてください。削除、復元、公開、レシピの実行は常に確認が必要です。',
+      campoServicio: 'サービス',
+      notaModo:
+        '既定では、各アシスタントは「wolf mcp」経由で接続します。ファイルには起動コマンドだけが書かれ、トークンは含まれず、WolfCore Dev を再起動しても接続は有効なままです。HTTP で接続したものは、WolfCore Dev（AI › エージェント）から開いた場合にのみ動作します。',
+      antiguo: 'HTTP で接続中：WolfCore Dev を再起動するたびに無効になります。',
+      cambiarPuente: 'wolf mcp に切り替え',
+      conectarHttp: 'HTTP で接続',
+      copiarAyudaPuente:
+        '「wolf mcp」経由で Claude Code にサーバーを登録するコマンドをコピーします。トークンは含まれず、WolfCore Dev を再起動しても有効です。HTTP の代替手段も含まれます。そのコマンドは PowerShell と bash で使えます。cmd では JSON ブロックを使ってください。',
+      tokenCambiaPuente:
+        'トークンはサーバーを起動するたびに変わります。「wolf mcp」経由のアシスタントには影響しません。HTTP で接続したものは接続できなくなるため、「アシスタントを接続」で切り替えてください。',
       reconectar: 'アシスタントを再接続',
       regenerado: 'トークンを再生成しました。WolfCore Dev からエージェントを開き直してください。',
     },

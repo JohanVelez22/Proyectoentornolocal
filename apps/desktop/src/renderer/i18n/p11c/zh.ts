@@ -26,10 +26,19 @@ export const p11cZh: TextosP11c = {
       instanciaNoIncluida: '未包含 {instancia} 的数据库：该实例已停止或无响应。',
     },
     mcp: {
-      copiarAyuda:
-        '复制在 Claude Code 中注册服务器的命令。其中不含令牌：从 WolfCore Dev 打开智能体时，它会收到令牌。',
-      tokenCambia:
-        '每次服务器启动时令牌都会更换。之前打开的智能体将无法连接：请从 WolfCore Dev 重新打开或重新连接。',
+      sinPreguntar: '无需询问即允许',
+      sinPreguntarAyuda:
+        '关闭时，每当助手要停止服务、关闭隧道或拉取 git 更改，WolfCore Dev 都会请您确认。仅在信任已连接的助手时才开启。删除、还原、发布和运行配方始终需要确认。',
+      campoServicio: '服务',
+      notaModo:
+        '默认情况下，每个助手通过“wolf mcp”连接：其文件只包含启动命令，不含令牌，WolfCore Dev 重启后连接仍然有效。通过 HTTP 连接的助手只有从 WolfCore Dev（AI › 代理）打开时才能工作。',
+      antiguo: '通过 HTTP 连接：WolfCore Dev 每次重启后都会失效。',
+      cambiarPuente: '切换到 wolf mcp',
+      conectarHttp: '通过 HTTP 连接',
+      copiarAyudaPuente:
+        '复制通过“wolf mcp”在 Claude Code 中注册服务器的命令：不含令牌，WolfCore Dev 重启后仍然有效。其中包含 HTTP 备选方式：其命令适用于 PowerShell 和 bash；在 cmd 中请使用 JSON 块。',
+      tokenCambiaPuente:
+        '令牌在服务器每次启动时都会更改。通过“wolf mcp”连接的助手不受影响；通过 HTTP 连接的助手将无法连接：请在“连接助手”中切换。',
       reconectar: '重新连接助手',
       regenerado: '令牌已重新生成。请从 WolfCore Dev 重新打开您的智能体。',
     },

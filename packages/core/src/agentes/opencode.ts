@@ -35,6 +35,8 @@ export const OPENCODE: DefAgente = {
     oauth: false,
     headers: { Authorization: `Bearer {env:${VARIABLE_TOKEN_MCP}}` },
   }),
+  // Puente por stdio: el agente lanza `wolf mcp`; sin token ni variable.
+  entradaMcpPuente: (command) => ({ type: 'local', command: [command, 'mcp'], enabled: true }),
   variablesClave: (p, clave) => {
     // Sus proveedores propios leen las variables estándar de cada fabricante.
     if (p.tipo === 'anthropic') {

@@ -28,10 +28,20 @@ export const p11cPl: TextosP11c = {
         'Bazy {instancia} nie zostały uwzględnione: instancja jest wyłączona lub nie odpowiada.',
     },
     mcp: {
-      copiarAyuda:
-        'Kopiuje polecenie rejestrujące serwer w Claude Code. Nie zawiera tokenu: agent otrzymuje go po otwarciu z WolfCore Dev.',
-      tokenCambia:
-        'Token zmienia się przy każdym uruchomieniu serwera. Agent otwarty wcześniej przestaje się łączyć: proszę otworzyć go ponownie z WolfCore Dev lub połączyć na nowo.',
+      sinPreguntar: 'Zezwalaj bez pytania',
+      sinPreguntarAyuda:
+        'Gdy wyłączone, WolfCore Dev prosi o potwierdzenie za każdym razem, gdy asystent chce zatrzymać usługę, zamknąć tunel lub pobrać zmiany z git. Włącz tylko wtedy, gdy ufasz połączonym asystentom. Usuwanie, przywracanie, publikowanie i uruchamianie receptur zawsze wymagają potwierdzenia.',
+      campoServicio: 'Usługa',
+      notaModo:
+        'Domyślnie każdy asystent łączy się przez „wolf mcp”: jego plik zawiera tylko polecenie uruchamiające, bez tokenu, a połączenie pozostaje ważne po ponownym uruchomieniu WolfCore Dev. Asystent połączony przez HTTP działa tylko wtedy, gdy zostanie otwarty z WolfCore Dev (AI › Agenci).',
+      antiguo:
+        'Połączony przez HTTP: przestaje działać po każdym ponownym uruchomieniu WolfCore Dev.',
+      cambiarPuente: 'Przełącz na wolf mcp',
+      conectarHttp: 'Połącz przez HTTP',
+      copiarAyudaPuente:
+        'Kopiuje polecenie rejestrujące serwer w Claude Code przez „wolf mcp”: nie zawiera tokenu i pozostaje ważne po ponownym uruchomieniu WolfCore Dev. Zawiera alternatywę HTTP: jej polecenie działa w PowerShell i bash; w cmd użyj bloku JSON.',
+      tokenCambiaPuente:
+        'Token zmienia się przy każdym uruchomieniu serwera. Asystentów połączonych przez „wolf mcp” to nie dotyczy; połączony przez HTTP przestaje się łączyć: przełącz go w sekcji Połącz asystentów.',
       reconectar: 'Połącz asystentów ponownie',
       regenerado: 'Token wygenerowany ponownie. Proszę ponownie otworzyć agentów z WolfCore Dev.',
     },

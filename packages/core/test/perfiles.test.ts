@@ -2356,7 +2356,7 @@ describe('configuración importada: fusión real con la del equipo', () => {
     await importar(archivo, d);
     const cfg = await d.leerConfig();
     expect(cfg.https.puerto).toBe(8443);
-    expect(cfg.mcp).toEqual({ activo: false, puerto: 7800 });
+    expect(cfg.mcp).toEqual({ activo: false, puerto: 7800, sinPreguntar: false });
     expect(cfg.ftp.puerto).toBe(2200);
     expect(cfg.depuracion.puerto).toBe(9913);
     expect(cfg.correo.puertoSmtp).toBe(2525);

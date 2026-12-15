@@ -27,10 +27,19 @@ export const p11cId: TextosP11c = {
         'Basis data {instancia} tidak disertakan: instans mati atau tidak merespons.',
     },
     mcp: {
-      copiarAyuda:
-        'Menyalin perintah untuk mendaftarkan server di Claude Code. Perintah ini tidak memuat token: agen menerimanya saat Anda membukanya dari WolfCore Dev.',
-      tokenCambia:
-        'Token berubah setiap kali server dimulai. Agen yang dibuka sebelumnya tidak lagi terhubung: buka kembali dari WolfCore Dev atau hubungkan ulang.',
+      sinPreguntar: 'Izinkan tanpa bertanya',
+      sinPreguntarAyuda:
+        'Saat mati, WolfCore Dev meminta konfirmasi Anda setiap kali asisten ingin menghentikan layanan, menutup terowongan, atau menarik perubahan git. Aktifkan hanya jika Anda memercayai asisten yang terhubung. Menghapus, memulihkan, memublikasikan, dan menjalankan resep selalu meminta konfirmasi.',
+      campoServicio: 'Layanan',
+      notaModo:
+        'Secara bawaan, setiap asisten terhubung melalui “wolf mcp”: berkasnya hanya berisi perintah untuk menjalankannya, tanpa token, dan koneksi tetap berlaku walaupun WolfCore Dev dimulai ulang. Asisten yang terhubung lewat HTTP hanya berfungsi jika dibuka dari WolfCore Dev (AI › Agen).',
+      antiguo: 'Terhubung lewat HTTP: berhenti berfungsi setiap kali WolfCore Dev dimulai ulang.',
+      cambiarPuente: 'Beralih ke wolf mcp',
+      conectarHttp: 'Hubungkan lewat HTTP',
+      copiarAyudaPuente:
+        'Menyalin perintah yang mendaftarkan server di Claude Code melalui “wolf mcp”: tanpa token dan tetap berlaku walaupun WolfCore Dev dimulai ulang. Termasuk alternatif HTTP: perintahnya berlaku di PowerShell dan bash; di cmd gunakan blok JSON.',
+      tokenCambiaPuente:
+        'Token berubah setiap kali server dimulai. Asisten yang terhubung melalui “wolf mcp” tidak terpengaruh; yang terhubung lewat HTTP berhenti terhubung: ubah di Hubungkan asisten.',
       reconectar: 'Hubungkan ulang asisten',
       regenerado: 'Token dibuat ulang. Buka kembali agen Anda dari WolfCore Dev.',
     },

@@ -4,6 +4,7 @@ import type {
   AccionAsistente,
   EstadoAsistente,
   IdAsistente,
+  ModoConexion,
   ResultadoAplicarAsistente,
   VistaPreviaAsistente,
 } from '../../shared/api';
@@ -28,17 +29,22 @@ export const useAsistentes = defineStore('asistentes', () => {
     }
   }
 
-  const vistaPrevia = (id: IdAsistente, accion: AccionAsistente): Promise<VistaPreviaAsistente> =>
-    api().asistentes.vistaPrevia(id, accion);
+  /** `modo`: sin él, el de por omisión (el puente `wolf mcp` si se puede). */
+  const vistaPrevia = (
+    id: IdAsistente,
+    accion: AccionAsistente,
+    modo?: ModoConexion,
+  ): Promise<VistaPreviaAsistente> => api().asistentes.vistaPrevia(id, accion, modo);
 
   async function aplicar(
     id: IdAsistente,
     accion: AccionAsistente,
     huella: string,
     confirmado: true,
+    modo?: ModoConexion,
   ): Promise<ResultadoAplicarAsistente> {
     try {
-      return await api().asistentes.aplicar(id, accion, huella, confirmado);
+      return await api().asistentes.aplicar(id, accion, huella, confirmado, modo);
     } finally {
       await cargar().catch(() => undefined);
     }

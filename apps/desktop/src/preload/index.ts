@@ -740,10 +740,10 @@ const api: ApiEntorno = {
   },
   asistentes: {
     estado: () => invocar('asistentes.estado'),
-    vistaPrevia: (id, accion) => invocar('asistentes.vistaPrevia', id, accion),
-    aplicar: (id, accion, huella, confirmado) =>
-      invocar('asistentes.aplicar', id, accion, huella, confirmado),
-    copiarConfiguracion: (id) => invocar('asistentes.copiarConfiguracion', id),
+    vistaPrevia: (id, accion, modo) => invocar('asistentes.vistaPrevia', id, accion, modo),
+    aplicar: (id, accion, huella, confirmado, modo) =>
+      invocar('asistentes.aplicar', id, accion, huella, confirmado, modo),
+    copiarConfiguracion: (id, modo) => invocar('asistentes.copiarConfiguracion', id, modo),
     abrirCarpeta: (id) => invocar('asistentes.abrirCarpeta', id),
   },
   php: {
@@ -1341,6 +1341,7 @@ const api: ApiEntorno = {
     cambiarPuerto: (puerto) => invocar('mcp.cambiarPuerto', puerto),
     configuracion: () => invocar('mcp.configuracion'),
     regenerarToken: () => invocar('mcp.regenerarToken'),
+    permitirSinPreguntar: (valor) => invocar('mcp.permitirSinPreguntar', valor),
     responderConfirmacion: (id, aprobado) => invocar('mcp.responderConfirmacion', id, aprobado),
   },
   on: (nombre, fn) => bus.on(nombre, fn as (dato: never) => void),

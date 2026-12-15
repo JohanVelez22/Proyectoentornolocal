@@ -1583,6 +1583,8 @@ export class Nucleo {
         await this.guardarTokenMcpNuevo();
         return this.tokenMcp();
       },
+      comandoWolf: () => this.comandoWolf(),
+      permitirSinPreguntar: async () => (await this.config.leer()).mcp.sinPreguntar === true,
       // Un agente con el token de un arranque anterior: aviso visible con el camino para reconectar.
       alRechazarToken: () =>
         this.avisos.publicar({
@@ -8114,6 +8116,18 @@ export class Nucleo {
     });
   }
 
+  /**
+   * Ajuste «Permitir sin preguntar» del MCP: con él, los asistentes apagan servicios, cierran
+   * túneles y traen cambios sin la confirmación en la ventana. Solo vale `true` o `false` exactos.
+   */
+  async permitirMcpSinPreguntar(valor: boolean): Promise<boolean> {
+    if (typeof valor !== 'boolean') throw new Error('Argumento no válido: valor');
+    await this.sitios.modificarConfig((c) => {
+      c.mcp.sinPreguntar = valor;
+    });
+    return valor;
+  }
+
   /** Cambia el puerto del MCP (1024–65535); si estaba en marcha, lo reinicia en el nuevo. */
   async cambiarPuertoMcp(puerto: number): Promise<EstadoMcp> {
     if (!Number.isInteger(puerto) || puerto < 1024 || puerto > 65535) {
@@ -8131,7 +8145,10 @@ export class Nucleo {
     return this.mcp.estado();
   }
 
-  /** JSON para "Copiar configuración para Claude Code" (lleva el token: solo al portapapeles). */
+  /**
+   * JSON para «Copiar configuración para Claude Code»: el registro por `wolf mcp` (sin token) y,
+   * como alternativa, el de HTTP con la variable del token. Nunca lleva el token.
+   */
   configuracionMcp(): Promise<string> {
     return this.mcp.configuracionClaude();
   }

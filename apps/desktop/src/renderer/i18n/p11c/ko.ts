@@ -27,10 +27,19 @@ export const p11cKo: TextosP11c = {
         '{instancia}의 데이터베이스가 포함되지 않았습니다. 인스턴스가 꺼져 있거나 응답하지 않습니다.',
     },
     mcp: {
-      copiarAyuda:
-        'Claude Code에 서버를 등록하는 명령을 복사합니다. 토큰은 들어 있지 않습니다. 에이전트는 WolfCore Dev에서 열 때 토큰을 받습니다.',
-      tokenCambia:
-        '토큰은 서버가 시작될 때마다 바뀝니다. 이전에 연 에이전트는 더 이상 연결되지 않습니다. WolfCore Dev에서 다시 열거나 다시 연결하십시오.',
+      sinPreguntar: '묻지 않고 허용',
+      sinPreguntarAyuda:
+        '꺼져 있으면 어시스턴트가 서비스를 중지하거나 터널을 닫거나 git 변경 사항을 가져오려 할 때마다 WolfCore Dev가 확인을 요청합니다. 연결된 어시스턴트를 신뢰할 때만 켜세요. 삭제, 복원, 게시, 레시피 실행은 항상 확인을 요청합니다.',
+      campoServicio: '서비스',
+      notaModo:
+        '기본적으로 각 어시스턴트는 “wolf mcp”로 연결됩니다. 파일에는 실행 명령만 있고 토큰은 없으며, WolfCore Dev를 다시 시작해도 연결이 유지됩니다. HTTP로 연결한 것은 WolfCore Dev(AI › 에이전트)에서 열 때만 작동합니다.',
+      antiguo: 'HTTP로 연결됨: WolfCore Dev를 다시 시작할 때마다 작동이 멈춥니다.',
+      cambiarPuente: 'wolf mcp로 전환',
+      conectarHttp: 'HTTP로 연결',
+      copiarAyudaPuente:
+        '“wolf mcp”로 Claude Code에 서버를 등록하는 명령을 복사합니다. 토큰이 없으며 WolfCore Dev를 다시 시작해도 유효합니다. HTTP 대안도 포함됩니다. 해당 명령은 PowerShell과 bash에서 작동하며, cmd에서는 JSON 블록을 사용하세요.',
+      tokenCambiaPuente:
+        '토큰은 서버가 시작될 때마다 바뀝니다. “wolf mcp”로 연결한 어시스턴트는 영향을 받지 않으며, HTTP로 연결한 것은 연결이 끊깁니다. 어시스턴트 연결에서 전환하세요.',
       reconectar: '어시스턴트 다시 연결',
       regenerado: '토큰을 다시 생성했습니다. WolfCore Dev에서 에이전트를 다시 여십시오.',
     },

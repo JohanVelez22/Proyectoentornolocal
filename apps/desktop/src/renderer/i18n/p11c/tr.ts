@@ -27,10 +27,19 @@ export const p11cTr: TextosP11c = {
         '{instancia} veritabanları dahil edilmedi: örnek kapalı veya yanıt vermiyor.',
     },
     mcp: {
-      copiarAyuda:
-        'Sunucuyu Claude Code’a kaydeden komutu kopyalar. Belirteci içermez: aracı, WolfCore Dev üzerinden açtığınızda belirteci alır.',
-      tokenCambia:
-        'Belirteç, sunucu her başladığında değişir. Daha önce açılmış bir aracı bağlanamaz: onu WolfCore Dev üzerinden yeniden açın veya yeniden bağlayın.',
+      sinPreguntar: 'Sormadan izin ver',
+      sinPreguntarAyuda:
+        'Kapalıyken, bir asistan bir hizmeti durdurmak, bir tüneli kapatmak veya git değişikliklerini çekmek istediğinde WolfCore Dev her seferinde onayınızı ister. Yalnızca bağlı asistanlara güveniyorsanız açın. Silme, geri yükleme, yayımlama ve tarif çalıştırma her zaman onay ister.',
+      campoServicio: 'Hizmet',
+      notaModo:
+        'Varsayılan olarak her asistan “wolf mcp” üzerinden bağlanır: dosyasında yalnızca onu başlatan komut bulunur, belirteç yoktur ve WolfCore Dev yeniden başlasa bile bağlantı geçerli kalır. HTTP ile bağlanan bir asistan yalnızca WolfCore Dev üzerinden (YZ › Aracılar) açıldığında çalışır.',
+      antiguo: 'HTTP ile bağlı: WolfCore Dev her yeniden başladığında çalışmayı bırakır.',
+      cambiarPuente: 'wolf mcp’ye geç',
+      conectarHttp: 'HTTP ile bağla',
+      copiarAyudaPuente:
+        'Sunucuyu “wolf mcp” üzerinden Claude Code’a kaydeden komutu kopyalar: belirteç içermez ve WolfCore Dev yeniden başlasa bile geçerli kalır. HTTP alternatifini de içerir: komutu PowerShell ve bash’te çalışır; cmd’de JSON bloğunu kullanın.',
+      tokenCambiaPuente:
+        'Belirteç, sunucu her başladığında değişir. “wolf mcp” ile bağlı asistanlar etkilenmez; HTTP ile bağlı olan bağlanamaz hale gelir: Asistanları bağla bölümünden değiştirin.',
       reconectar: 'Asistanları yeniden bağla',
       regenerado:
         'Belirteç yeniden oluşturuldu. Aracılarınızı WolfCore Dev üzerinden yeniden açın.',

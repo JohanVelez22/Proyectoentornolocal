@@ -28,10 +28,19 @@ export const p11cNl: TextosP11c = {
         'De databases van {instancia} zijn niet opgenomen: de instantie staat uit of reageert niet.',
     },
     mcp: {
-      copiarAyuda:
-        'Kopieert de opdracht waarmee de server in Claude Code wordt geregistreerd. Het token staat er niet in: de agent krijgt het wanneer u hem vanuit WolfCore Dev opent.',
-      tokenCambia:
-        'Het token verandert telkens wanneer de server start. Een eerder geopende agent maakt geen verbinding meer: open hem opnieuw vanuit WolfCore Dev of verbind hem opnieuw.',
+      sinPreguntar: 'Toestaan zonder te vragen',
+      sinPreguntarAyuda:
+        'Uitgeschakeld vraagt WolfCore Dev om bevestiging telkens wanneer een assistent een service wil stoppen, een tunnel wil sluiten of git-wijzigingen wil ophalen. Schakel dit alleen in als u de verbonden assistenten vertrouwt. Verwijderen, herstellen, publiceren en recepten uitvoeren vragen altijd om bevestiging.',
+      campoServicio: 'Service',
+      notaModo:
+        'Standaard maakt elke assistent verbinding via ‘wolf mcp’: het bestand bevat alleen de opdracht waarmee die wordt gestart, zonder token, en de verbinding blijft geldig als WolfCore Dev opnieuw start. Een assistent die via HTTP is verbonden, werkt alleen als die vanuit WolfCore Dev wordt geopend (AI › Agents).',
+      antiguo: 'Verbonden via HTTP: werkt niet meer telkens wanneer WolfCore Dev opnieuw start.',
+      cambiarPuente: 'Overschakelen naar wolf mcp',
+      conectarHttp: 'Verbinden via HTTP',
+      copiarAyudaPuente:
+        'Kopieert de opdracht die de server via ‘wolf mcp’ in Claude Code registreert: zonder token en geldig, ook als WolfCore Dev opnieuw start. Bevat het HTTP-alternatief: die opdracht werkt in PowerShell en bash; gebruik in cmd het JSON-blok.',
+      tokenCambiaPuente:
+        'Het token verandert telkens wanneer de server start. Assistenten die via ‘wolf mcp’ zijn verbonden merken daar niets van; een via HTTP verbonden assistent verliest de verbinding: schakel die om onder Assistenten verbinden.',
       reconectar: 'Assistenten opnieuw verbinden',
       regenerado: 'Token opnieuw gegenereerd. Open uw agents opnieuw vanuit WolfCore Dev.',
     },

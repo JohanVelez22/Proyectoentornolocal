@@ -51,6 +51,14 @@ export const IDS_ASISTENTE: readonly IdAsistente[] = [
 
 export type AccionAsistente = 'conectar' | 'quitar';
 /**
+ * Cómo se conecta un asistente. `puente`: lanza `wolf mcp` (stdio), sin token ni variable; la
+ * conexión sobrevive a un reinicio de WolfCore Dev y es el modo por omisión. `http`: va directo
+ * al servidor con el token por la variable `WOLFCORE_MCP_TOKEN`; el token cambia en cada arranque,
+ * así que solo funciona en los agentes abiertos desde WolfCore Dev.
+ */
+export const MODOS_CONEXION = ['puente', 'http'] as const;
+export type ModoConexion = (typeof MODOS_CONEXION)[number];
+/**
  * «conectado» solo dice que la entrada está en su configuración, no que funcione: el token existe
  * únicamente en los procesos que abre WolfCore Dev. «ilegible»: su configuración no se pudo leer.
  */
@@ -89,6 +97,15 @@ export interface EstadoAsistente {
    * token ni variable; funciona con WolfCore Dev abierto, lo abra quien lo abra.
    */
   puente: boolean;
+  /** Modos en los que se puede conectar ahora (el primero es el que se usa por omisión). */
+  modos: ModoConexion[];
+  /** Modo de la entrada que ya tiene escrita; null si no está conectado. */
+  modo: ModoConexion | null;
+  /**
+   * Su entrada es de las de antes (HTTP con el token por variable) y ya se puede cambiar al
+   * puente: la pantalla ofrece el cambio con un botón.
+   */
+  antiguo: boolean;
   /**
    * Hay su configuración pero el programa no se detectó (ni Agentes ni el PATH lo ven): se puede
    * conectar, pero la pantalla dice «configuración encontrada; programa no detectado».
@@ -174,9 +191,11 @@ interface DefAsistente {
    * lo ajeno no se altere al escribir.
    */
   huellaSoloEntrada?: boolean;
-  /** null: no se puede conectar todavía (o, con `puente`, falta el cliente `wolf`). */
-  entrada(url: string, ctx: ContextoEntrada): ValorEntradaMcp | null;
-  /** Se conecta por el puente `wolf mcp`: nunca lleva token ni variable. */
+  /** Entrada por HTTP (token por variable); ausente en los que solo admiten el puente. */
+  entradaHttp?(url: string): ValorEntradaMcp;
+  /** Entrada por el puente `wolf mcp`; null si falta el cliente `wolf`. Ausente: solo HTTP. */
+  entradaPuente?(ctx: ContextoEntrada): ValorEntradaMcp | null;
+  /** Solo se conecta por el puente `wolf mcp` (su archivo no admite otra cosa). */
   puente?: boolean;
   /** Presente: «Conectar» queda desactivado por ese motivo. */
   motivo?: MotivoIncompatible;
@@ -189,7 +208,15 @@ function deAgente(
   carpeta: (inicio: string) => string,
 ): Pick<
   DefAsistente,
-  'agente' | 'formato' | 'seccion' | 'seccionAlterna' | 'archivo' | 'extras' | 'entrada' | 'carpeta'
+  | 'agente'
+  | 'formato'
+  | 'seccion'
+  | 'seccionAlterna'
+  | 'archivo'
+  | 'extras'
+  | 'entradaHttp'
+  | 'entradaPuente'
+  | 'carpeta'
 > {
   const def = AGENTES[id];
   return {
@@ -201,7 +228,13 @@ function deAgente(
     ...(def.archivosConfigExtra
       ? { extras: (p: DepsAsistentes['plataforma']) => def.archivosConfigExtra!(p.carpetaInicio()) }
       : {}),
-    entrada: (url) => def.entradaMcp(url),
+    entradaHttp: (url) => def.entradaMcp(url),
+    ...(def.entradaMcpPuente
+      ? {
+          entradaPuente: (ctx: ContextoEntrada) =>
+            ctx.comandoWolf === null ? null : def.entradaMcpPuente!(ctx.comandoWolf),
+        }
+      : {}),
     carpeta: (p) => carpeta(p.carpetaInicio()),
   };
 }
@@ -257,7 +290,7 @@ const DEFS: Record<IdAsistente, DefAsistente> = {
     carpeta: (p) => path.join(p.carpetaInicio(), '.cursor'),
     // Puente `wolf mcp` por stdio: Cursor lanza el comando y el token lo pone WolfCore Dev, así que
     // no hay variable ni cabecera y funciona aunque Cursor se abra por fuera.
-    entrada: (_url, ctx) => entradaPuente(ctx),
+    entradaPuente: (ctx) => entradaPuente(ctx),
     puente: true,
     ejecutables: ['cursor'],
   },
@@ -271,10 +304,34 @@ const DEFS: Record<IdAsistente, DefAsistente> = {
     raiz: (p) => p.carpetaConfigApps(),
     // Su archivo solo admite servidores locales (`command`): el puente `wolf mcp` lo es y toma el
     // token de la app, así que no se escribe ninguno.
-    entrada: (_url, ctx) => entradaPuente(ctx),
+    entradaPuente: (ctx) => entradaPuente(ctx),
     puente: true,
   },
 };
+
+/** Modos en los que ese cliente se puede conectar ahora; el primero es el de por omisión. */
+function modosDe(def: DefAsistente, ctx: ContextoEntrada): ModoConexion[] {
+  const modos: ModoConexion[] = [];
+  if (def.entradaPuente && def.entradaPuente(ctx) !== null) modos.push('puente');
+  if (def.entradaHttp) modos.push('http');
+  return modos;
+}
+
+/** La entrada de un modo, o null si ese cliente no se puede conectar así ahora. */
+function entradaDe(
+  def: DefAsistente,
+  modo: ModoConexion,
+  url: string,
+  ctx: ContextoEntrada,
+): ValorEntradaMcp | null {
+  if (modo === 'puente') return def.entradaPuente?.(ctx) ?? null;
+  return def.entradaHttp?.(url) ?? null;
+}
+
+/** Modo de una entrada ya escrita: la del puente lleva un comando; la de HTTP, una dirección. */
+function modoDeEntrada(valor: unknown): ModoConexion {
+  return valor !== null && typeof valor === 'object' && 'command' in valor ? 'puente' : 'http';
+}
 
 async function infoLstat(ruta: string) {
   return lstat(ruta).catch((e: NodeJS.ErrnoException) =>
@@ -391,19 +448,24 @@ export class Asistentes {
    * `opencode.jsonc`) con una entrada `wolfcore`. Si no hay ninguna, el principal. Solo el
    * principal puede dejar el estado «ilegible»: un alterno que no se entiende no cuenta.
    */
-  private async localizar(
-    def: DefAsistente,
-  ): Promise<{ archivo: string; conectado: boolean; ilegible?: MotivoIlegible }> {
+  private async localizar(def: DefAsistente): Promise<{
+    archivo: string;
+    conectado: boolean;
+    modo?: ModoConexion;
+    ilegible?: MotivoIlegible;
+  }> {
     const p = this.d.plataforma;
     const principal = def.archivo(p);
     let ilegible: MotivoIlegible | undefined;
     for (const ruta of [principal, ...(def.extras?.(p) ?? [])]) {
       try {
         const obj = interpretarConfig(def.formato, await leerConfigAgente(ruta), ruta);
-        const esta =
-          entradaMcp(obj, def.seccion) !== undefined ||
-          (def.seccionAlterna !== undefined && entradaMcp(obj, def.seccionAlterna) !== undefined);
-        if (esta) return { archivo: ruta, conectado: true };
+        const valor =
+          entradaMcp(obj, def.seccion) ??
+          (def.seccionAlterna !== undefined ? entradaMcp(obj, def.seccionAlterna) : undefined);
+        if (valor !== undefined) {
+          return { archivo: ruta, conectado: true, modo: modoDeEntrada(valor) };
+        }
       } catch (e) {
         if (ruta === principal) ilegible = motivoIlegible(e);
       }
@@ -426,10 +488,15 @@ export class Asistentes {
             : loc.ilegible
               ? 'ilegible'
               : 'instalado';
-        // Con el puente, sin el cliente `wolf` es compatible pero no conectable todavía.
-        const sinCli = def.puente === true && def.entrada('', ctx) === null;
-        const compatible = def.puente === true || def.entrada('', ctx) !== null;
+        const modos = modosDe(def, ctx);
+        // Los que solo admiten el puente, sin el cliente `wolf` son compatibles pero no
+        // conectables todavía.
+        const sinCli = def.puente === true && modos.length === 0;
+        const compatible = def.puente === true || modos.length > 0;
         const motivo = sinCli ? 'sin_cli' : def.motivo;
+        const modo = loc.conectado ? (loc.modo ?? 'http') : null;
+        // Lo que rige para lo que se muestra: la entrada que ya tiene o la que se le escribiría.
+        const vigente = modo ?? modos[0] ?? (def.puente === true ? 'puente' : 'http');
         return {
           id,
           nombre: def.nombre,
@@ -440,8 +507,11 @@ export class Asistentes {
           ...(estado === 'ilegible' && loc.ilegible ? { motivoIlegible: loc.ilegible } : {}),
           archivoConfig: loc.archivo,
           formato: def.formato,
-          variable: compatible && def.puente !== true ? VARIABLE_TOKEN_MCP : null,
-          puente: def.puente === true,
+          variable: compatible && vigente === 'http' ? VARIABLE_TOKEN_MCP : null,
+          puente: vigente === 'puente',
+          modos,
+          modo,
+          antiguo: modo === 'http' && modos[0] === 'puente',
           ...(soloConfiguracion ? { soloConfiguracion: true } : {}),
         };
       }),
@@ -458,12 +528,14 @@ export class Asistentes {
   }
 
   /** Lo común de la vista previa y de aplicar: el texto nuevo, calculado en memoria. */
-  private async calcular(id: string, accion: AccionAsistente) {
+  private async calcular(id: string, accion: AccionAsistente, pedido?: ModoConexion) {
     const def = this.def(id);
     const url = await this.d.mcp.url();
     const ctx = await this.contexto();
-    const valor = def.entrada(url, ctx);
-    if (accion === 'conectar' && valor === null && def.puente === true) {
+    // Sin pedir un modo se usa el de por omisión: el puente si se puede, y si no HTTP.
+    const modo = pedido ?? modosDe(def, ctx)[0] ?? (def.entradaHttp ? 'http' : 'puente');
+    const valor = entradaDe(def, modo, url, ctx);
+    if (accion === 'conectar' && valor === null && modo === 'puente' && def.entradaPuente) {
       throw new ErrorWolf(
         'asistentes.cli_inactiva',
         `Para conectar ${def.nombre} hace falta el cliente wolf: agréguelo al PATH desde Ajustes.`,
@@ -503,11 +575,30 @@ export class Asistentes {
     const token = await this.d.mcp.token();
     const oculto = (t: string): string => (token.length >= 8 ? t.split(token).join('***') : t);
     const perdidos = comentarios(antes).filter((c) => !comentarios(nuevo).includes(c));
-    return { def, ctx, archivo, crudo, antes, nuevo, oculto, perdidos, token, calculo, opciones };
+    return {
+      def,
+      ctx,
+      modo,
+      valor,
+      archivo,
+      crudo,
+      antes,
+      nuevo,
+      oculto,
+      perdidos,
+      token,
+      calculo,
+      opciones,
+    };
   }
 
-  async vistaPrevia(id: IdAsistente, accion: AccionAsistente): Promise<VistaPrevia> {
-    const c = await this.calcular(id, accion);
+  /** `modo`: cómo conectar (por omisión, el puente si el cliente `wolf` está instalado). */
+  async vistaPrevia(
+    id: IdAsistente,
+    accion: AccionAsistente,
+    modo?: ModoConexion,
+  ): Promise<VistaPrevia> {
+    const c = await this.calcular(id, accion, modo);
     const avisos: AvisoVistaPrevia[] = [];
     if (c.perdidos.length > 0) avisos.push('comentarios_perdidos');
     // YAML se reserializa entero: unos finales de línea mezclados quedarían todos iguales.
@@ -523,8 +614,7 @@ export class Asistentes {
         l.tipo === 'omitido' ? l : { ...l, texto: enmascararLinea(l.texto) },
       ),
       avisos,
-      variable:
-        c.def.puente === true || c.def.entrada('x', c.ctx) === null ? null : VARIABLE_TOKEN_MCP,
+      variable: accion === 'conectar' && c.modo === 'http' ? VARIABLE_TOKEN_MCP : null,
       huella: c.calculo.huella,
     };
   }
@@ -535,6 +625,7 @@ export class Asistentes {
     accion: AccionAsistente,
     huella: string,
     confirmado: true,
+    modo?: ModoConexion,
   ): Promise<ResultadoAplicarAsistente> {
     if (confirmado !== true) {
       throw new ErrorWolf(
@@ -542,7 +633,7 @@ export class Asistentes {
         'Confirme la acción en el diálogo antes de continuar.',
       );
     }
-    const c = await this.calcular(id, accion);
+    const c = await this.calcular(id, accion, modo);
     if (c.calculo.huella !== huella) {
       throw new ErrorWolf(
         'asistentes.vista_desfasada',
@@ -550,10 +641,7 @@ export class Asistentes {
       );
     }
     const secreto = c.token.length >= 8 && c.antes.includes(c.token) ? c.token : undefined;
-    const valor =
-      accion === 'conectar'
-        ? (c.def.entrada(await this.d.mcp.url(), c.ctx) ?? undefined)
-        : undefined;
+    const valor = accion === 'conectar' ? (c.valor ?? undefined) : undefined;
     const raiz = c.def.raiz ? c.def.raiz(this.d.plataforma) : this.d.plataforma.carpetaInicio();
     const r = await editarConfigAgente(
       c.archivo,
@@ -579,10 +667,12 @@ export class Asistentes {
   }
 
   /** Fragmento para copiar a mano: lleva la variable del token, nunca el token. */
-  async configuracion(id: IdAsistente): Promise<string> {
+  async configuracion(id: IdAsistente, pedido?: ModoConexion): Promise<string> {
     const def = this.def(id);
-    const valor = def.entrada(await this.d.mcp.url(), await this.contexto());
-    if (valor === null && def.puente === true) {
+    const ctx = await this.contexto();
+    const modo = pedido ?? modosDe(def, ctx)[0] ?? (def.entradaHttp ? 'http' : 'puente');
+    const valor = entradaDe(def, modo, await this.d.mcp.url(), ctx);
+    if (valor === null && modo === 'puente' && def.entradaPuente) {
       throw new ErrorWolf(
         'asistentes.cli_inactiva',
         `Para conectar ${def.nombre} hace falta el cliente wolf: agréguelo al PATH desde Ajustes.`,

@@ -356,7 +356,7 @@ describe('Asistentes: confirmación, vista previa y token', () => {
     const m = await montar();
     m.instalados.add('gemini-cli');
     escribir(m.ruta('gemini-cli'), '{\n  "mcpServers": {}\n}\n');
-    const v = await m.as.vistaPrevia('gemini-cli', 'conectar');
+    const v = await m.as.vistaPrevia('gemini-cli', 'conectar', 'http');
     expect(v.lineas.some((l) => l.tipo === 'mas' && l.texto.includes('wolfcore'))).toBe(true);
     expect(v.lineas.some((l) => l.tipo === 'menos')).toBe(true);
     expect(JSON.stringify(v)).not.toContain(TOKEN);
@@ -417,10 +417,10 @@ describe('Asistentes: confirmación, vista previa y token', () => {
 describe('Asistentes: copiar configuración y carpeta', () => {
   it('JSON y TOML sin el token, con la variable', async () => {
     const m = await montar();
-    const cursor = await m.as.configuracion('gemini-cli');
+    const cursor = await m.as.configuracion('gemini-cli', 'http');
     expect(JSON.parse(cursor)).toHaveProperty('mcpServers.wolfcore.httpUrl', URL_MCP);
     expect(cursor).toContain('WOLFCORE_MCP_TOKEN');
-    const codex = await m.as.configuracion('codex');
+    const codex = await m.as.configuracion('codex', 'http');
     expect(codex).toContain('[mcp_servers.wolfcore]');
     for (const id of IDS_ASISTENTE) {
       expect(await m.as.configuracion(id)).not.toContain(TOKEN);
@@ -446,7 +446,7 @@ describe('Asistentes: copiar configuración y carpeta', () => {
 describe('Asistentes: el servidor MCP solo escucha en 127.0.0.1', () => {
   it('la URL que se escribe es local y el servidor fija esa dirección', async () => {
     const m = await montar();
-    expect(await m.as.configuracion('gemini-cli')).toContain('http://127.0.0.1:');
+    expect(await m.as.configuracion('gemini-cli', 'http')).toContain('http://127.0.0.1:');
     const fuente = readFileSync(path.join(__dirname, '..', 'src', 'mcp', 'servidor.ts'), 'utf8');
     expect(fuente).toContain("const DIRECCION = '127.0.0.1'");
     expect(fuente).toMatch(/servidor\.listen\(puerto, DIRECCION/);

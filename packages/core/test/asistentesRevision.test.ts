@@ -179,7 +179,7 @@ describe('TOML: la tabla wolfcore se reemplaza en su sitio', () => {
     expect(t).toContain('theme = "dark"');
     expect(t.endsWith('\n[tui]\ntheme = "dark"\n')).toBe(true);
     expect(t).toContain(`url = "${URL_MCP}"`);
-    const v = await m.as.vistaPrevia('codex', 'conectar');
+    const v = await m.as.vistaPrevia('codex', 'conectar', 'http');
     expect(v.sinCambios).toBe(true);
   });
 

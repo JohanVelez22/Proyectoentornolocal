@@ -28,10 +28,19 @@ export const p11cFr: TextosP11c = {
         'Les bases de {instancia} n’ont pas été incluses : l’instance est arrêtée ou ne répond pas.',
     },
     mcp: {
-      copiarAyuda:
-        'Copie la commande qui enregistre le serveur dans Claude Code. Elle ne contient pas le jeton : l’agent le reçoit lorsque vous l’ouvrez depuis WolfCore Dev.',
-      tokenCambia:
-        'Le jeton change à chaque démarrage du serveur. Un agent ouvert auparavant ne se connecte plus : rouvrez-le depuis WolfCore Dev ou reconnectez-le.',
+      sinPreguntar: 'Autoriser sans demander',
+      sinPreguntarAyuda:
+        'Désactivé, WolfCore Dev vous demande confirmation chaque fois qu’un assistant veut arrêter un service, fermer un tunnel ou récupérer des modifications git. Activez-le uniquement si vous faites confiance aux assistants connectés. Supprimer, restaurer, publier et exécuter des recettes demandent toujours une confirmation.',
+      campoServicio: 'Service',
+      notaModo:
+        'Par défaut, chaque assistant se connecte via « wolf mcp » : son fichier ne contient que la commande qui le lance, sans jeton, et la connexion reste valable même si WolfCore Dev redémarre. Un assistant connecté en HTTP ne fonctionne que s’il est ouvert depuis WolfCore Dev (IA › Agents).',
+      antiguo: 'Connecté en HTTP : cesse de fonctionner à chaque redémarrage de WolfCore Dev.',
+      cambiarPuente: 'Passer à wolf mcp',
+      conectarHttp: 'Connecter en HTTP',
+      copiarAyudaPuente:
+        'Copie la commande qui enregistre le serveur dans Claude Code via « wolf mcp » : elle ne contient pas de jeton et reste valable même si WolfCore Dev redémarre. Elle inclut l’alternative HTTP : sa commande fonctionne dans PowerShell et bash ; dans cmd, utilisez le bloc JSON.',
+      tokenCambiaPuente:
+        'Le jeton change à chaque démarrage du serveur. Les assistants connectés via « wolf mcp » ne sont pas affectés ; un assistant connecté en HTTP cesse de se connecter : changez-le dans Connecter des assistants.',
       reconectar: 'Reconnecter les assistants',
       regenerado: 'Jeton régénéré. Rouvrez vos agents depuis WolfCore Dev.',
     },

@@ -52,6 +52,7 @@ import {
   type IdAgente,
   type IdAsistente,
   type AccionAsistente,
+  type ModoConexion,
   ID_PROVEEDOR_IA,
   ID_PROVEEDOR_SMTP,
   esIdVozWindows,
@@ -1301,6 +1302,13 @@ export function idAsistente(v: unknown): IdAsistente {
 
 export function accionAsistente(v: unknown): AccionAsistente {
   if (v !== 'conectar' && v !== 'quitar') throw new Error('Argumento no válido: accion');
+  return v;
+}
+
+/** Modo de conexión pedido; sin él rige el de por omisión (el puente `wolf mcp` si se puede). */
+export function modoAsistente(v: unknown): ModoConexion | undefined {
+  if (v === undefined || v === null) return undefined;
+  if (v !== 'puente' && v !== 'http') throw new Error('Argumento no válido: modo');
   return v;
 }
 

@@ -95,6 +95,8 @@ export interface DatosConfirmacion {
   pid?: number;
   nombre?: string;
   proyecto?: string;
+  /** detener_servicio: el servicio que se apaga. */
+  servicio?: string;
   pasos?: string[];
   /** limpiar_dumps: cuántos volcados se borran. */
   cantidad?: number;
@@ -123,6 +125,26 @@ export interface EstadoMcp {
   url: string | null;
 }
 
+/** Variable de entorno de la que un agente toma el token cuando se conecta por HTTP. */
+const VARIABLE_TOKEN = 'WOLFCORE_MCP_TOKEN';
+
+/**
+ * `claude mcp add` por HTTP. La cabecera va entre comillas simples: así PowerShell y bash la pasan
+ * tal cual y es Claude Code quien lee la variable al conectar. Con comillas dobles el shell la
+ * sustituiría antes (vacía, o con el token, que quedaría guardado).
+ */
+function comandoClaudeHttp(url: string): string {
+  return `claude mcp add --transport http --scope user wolfcore ${url} --header 'Authorization: Bearer \${${VARIABLE_TOKEN}}'`;
+}
+
+/**
+ * La ruta del cliente `wolf` para pegar en un shell: comillas dobles (valen en cmd, PowerShell y
+ * bash) salvo que traiga un carácter que alguno sustituiría dentro de ellas; entonces, simples.
+ */
+function entreComillas(ruta: string): string {
+  return /[$`%"!]/.test(ruta) ? `'${ruta.replaceAll("'", "''")}'` : `"${ruta}"`;
+}
+
 export interface DepsMcp {
   operaciones: OperacionesMcp;
   /** Token Bearer (se genera y guarda la primera vez). Nunca se registra ni se emite. */
@@ -141,6 +163,13 @@ export interface DepsMcp {
    */
   renovarToken?: () => Promise<string>;
   /**
+   * Ajuste «Permitir sin preguntar» (apagado por omisión): con él, las herramientas de
+   * `HERRAMIENTAS_CON_PERMISO` no piden confirmación. Si no se puede leer, se pregunta.
+   */
+  permitirSinPreguntar?: () => Promise<boolean>;
+  /** Ruta del cliente `wolf` instalado (null si no está): la usa el registro por `wolf mcp`. */
+  comandoWolf?: () => Promise<string | null>;
+  /**
    * Llegó una solicitud con un token que no vale (p. ej. el de un arranque anterior). Se llama
    * como mucho una vez cada diez minutos y sin ningún dato de la solicitud.
    */
@@ -157,6 +186,17 @@ const PLAZO_SOLICITUD_MS = 30_000;
 const PLAZO_INACTIVA_MS = 5_000;
 const MAX_CONEXIONES = 64;
 const PAUSA_AVISO_TOKEN_MS = 10 * 60_000;
+
+/**
+ * Herramientas que interrumpen algo en marcha o cambian el código del proyecto: piden confirmación
+ * en la ventana salvo que la persona active «Permitir sin preguntar». Las demás que confirman
+ * (borrar, restaurar, publicar, ejecutar) lo hacen siempre.
+ */
+export const HERRAMIENTAS_CON_PERMISO = [
+  'detener_servicio',
+  'cerrar_tunel',
+  'traer_cambios',
+] as const;
 
 export const HERRAMIENTAS_MCP = [
   'estado_general',
@@ -504,30 +544,39 @@ export class ServidorMcp {
   }
 
   /**
-   * Configuración para Claude Code (JSON): el comando `claude mcp add` y el bloque para
-   * `.mcp.json`. Nombra la variable `WOLFCORE_MCP_TOKEN`, nunca el token: lo recibe el agente al
-   * abrirlo desde WolfCore Dev, y así no queda escrito en el portapapeles ni en ningún archivo.
+   * Configuración para Claude Code (JSON). Por omisión, el puente `wolf mcp` (stdio): ni token ni
+   * variable, y la conexión sigue valiendo tras reiniciar WolfCore Dev. La alternativa por HTTP
+   * nombra la variable `WOLFCORE_MCP_TOKEN`, nunca el token, y su comando va con comillas simples
+   * para que PowerShell y bash no sustituyan la variable antes de que llegue a `claude`; en cmd las
+   * comillas simples no valen, así que ahí se usa el bloque `mcpJson` de la alternativa.
    */
   async configuracionClaude(): Promise<string> {
-    const puerto = this.puertoActual ?? (await this.d.puerto());
-    const url = `http://${DIRECCION}:${puerto}${RUTA}`;
-    const cabecera = 'Authorization: Bearer ${WOLFCORE_MCP_TOKEN}';
-    return JSON.stringify(
-      {
-        comando: `claude mcp add --transport http wolfcore ${url} --header "${cabecera}"`,
-        mcpJson: {
-          mcpServers: {
-            wolfcore: {
-              type: 'http',
-              url,
-              headers: { Authorization: 'Bearer ${WOLFCORE_MCP_TOKEN}' },
-            },
+    const url = await this.url();
+    const http = {
+      comandoPowershellBash: comandoClaudeHttp(url),
+      mcpJson: {
+        mcpServers: {
+          wolfcore: {
+            type: 'http',
+            url,
+            headers: { Authorization: `Bearer \${${VARIABLE_TOKEN}}` },
           },
         },
       },
-      null,
-      2,
-    );
+    };
+    const wolf = (await this.d.comandoWolf?.().catch(() => null)) ?? null;
+    // Sin el cliente `wolf` instalado solo queda HTTP.
+    const principal =
+      wolf === null
+        ? { comando: http.comandoPowershellBash, mcpJson: http.mcpJson }
+        : {
+            comando: `claude mcp add --scope user wolfcore -- ${entreComillas(wolf)} mcp`,
+            mcpJson: {
+              mcpServers: { wolfcore: { type: 'stdio', command: wolf, args: ['mcp'] } },
+            },
+            alternativaHttp: http,
+          };
+    return JSON.stringify(principal, null, 2);
   }
 
   /** URL del servidor (`http://127.0.0.1:<puerto>/mcp`), en marcha o según la configuración. */
@@ -543,9 +592,7 @@ export class ServidorMcp {
   async configuracionPara(agente: 'claude-code' | 'codex' | 'hermes'): Promise<string> {
     const url = await this.url();
     const v = 'WOLFCORE_MCP_TOKEN';
-    if (agente === 'claude-code') {
-      return `claude mcp add --transport http --scope user wolfcore ${url} --header "Authorization: Bearer \${${v}}"`;
-    }
+    if (agente === 'claude-code') return comandoClaudeHttp(url);
     if (agente === 'codex') {
       return `[mcp_servers.wolfcore]\nurl = "${url}"\nbearer_token_env_var = "${v}"\n`;
     }
@@ -681,6 +728,22 @@ export class ServidorMcp {
       );
     }
     return accion();
+  }
+
+  /**
+   * Como `confirmarYEjecutar`, pero la persona puede haber activado «Permitir sin preguntar»
+   * para estas herramientas. Ante la duda (ajuste ilegible) se pregunta.
+   */
+  private async confirmarSalvoPermiso(
+    herramienta: (typeof HERRAMIENTAS_CON_PERMISO)[number],
+    resumen: string,
+    datos: DatosConfirmacion,
+    signal: AbortSignal,
+    accion: () => Promise<unknown>,
+  ): Promise<unknown> {
+    const permitido = (await this.d.permitirSinPreguntar?.().catch(() => false)) === true;
+    if (permitido) return accion();
+    return this.confirmarYEjecutar(herramienta, resumen, datos, signal, accion);
   }
 
   private pedirConfirmacion(
@@ -881,11 +944,21 @@ export class ServidorMcp {
     mcp.registerTool(
       'detener_servicio',
       {
-        description: 'Apaga un servicio (p. ej. nginx, mysql, php-8.4).',
+        description:
+          'Apaga un servicio (p. ej. nginx, mysql, php-8.4). Pide confirmación en la ventana de WolfCore Dev, salvo que el usuario haya activado «Permitir sin preguntar».',
         inputSchema: { id: idServicio },
         annotations: cambio,
       },
-      ({ id }) => ejecutar(() => ops.detenerServicio(id)),
+      ({ id }, extra) =>
+        ejecutar(() =>
+          this.confirmarSalvoPermiso(
+            'detener_servicio',
+            `Apagar el servicio ${limpiar(id)}: los proyectos que lo usan dejarán de responder hasta que vuelva a encenderse.`,
+            { servicio: limpiar(id) },
+            senal(extra),
+            () => ops.detenerServicio(id),
+          ),
+        ),
     );
     mcp.registerTool(
       'listar_bases',
@@ -1001,11 +1074,21 @@ export class ServidorMcp {
     mcp.registerTool(
       'cerrar_tunel',
       {
-        description: 'Cierra el túnel de un proyecto.',
+        description:
+          'Cierra el túnel de un proyecto. Pide confirmación en la ventana de WolfCore Dev, salvo que el usuario haya activado «Permitir sin preguntar».',
         inputSchema: { sitioId },
         annotations: cambio,
       },
-      ({ sitioId: id }) => ejecutar(() => ops.cerrarTunel(id)),
+      ({ sitioId: id }, extra) =>
+        ejecutar(() =>
+          this.confirmarSalvoPermiso(
+            'cerrar_tunel',
+            `Cerrar el túnel de ${limpiar(id)}: su enlace dejará de funcionar para quien lo esté usando.`,
+            { proyecto: limpiar(id) },
+            senal(extra),
+            () => ops.cerrarTunel(id),
+          ),
+        ),
     );
     mcp.registerTool(
       'ejecutar_receta',
@@ -1042,12 +1125,21 @@ export class ServidorMcp {
       'traer_cambios',
       {
         description:
-          'git fetch y avance rápido del repositorio del proyecto; con cambios locales o ramas divergidas no toca nada.',
+          'git fetch y avance rápido del repositorio del proyecto; con cambios locales o ramas divergidas no toca nada. Pide confirmación en la ventana de WolfCore Dev, salvo que el usuario haya activado «Permitir sin preguntar».',
         inputSchema: { sitioId },
         annotations: { ...cambio, openWorldHint: true },
       },
-      ({ sitioId: id }) =>
-        ejecutar(() => disponible(ops.traerCambios, 'traer_cambios').call(ops, id)),
+      ({ sitioId: id }, extra) =>
+        ejecutar(async () => {
+          const traer = disponible(ops.traerCambios, 'traer_cambios');
+          return this.confirmarSalvoPermiso(
+            'traer_cambios',
+            `Traer los cambios del remoto a ${limpiar(id)}: se conecta al servidor de git y, si se puede avanzar sin conflictos, los archivos del proyecto cambian.`,
+            { proyecto: limpiar(id) },
+            senal(extra),
+            () => traer.call(ops, id),
+          );
+        }),
     );
     mcp.registerTool(
       'leer_registro',

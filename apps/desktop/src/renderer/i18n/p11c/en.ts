@@ -28,10 +28,19 @@ export const p11cEn: TextosP11c = {
         'The databases of {instancia} were not included: the instance is stopped or not responding.',
     },
     mcp: {
-      copiarAyuda:
-        'Copies the command that registers the server in Claude Code. It does not carry the token: the agent receives it when you open it from WolfCore Dev.',
-      tokenCambia:
-        'The token changes every time the server starts. An agent opened earlier stops connecting: open it again from WolfCore Dev or reconnect it.',
+      sinPreguntar: 'Allow without asking',
+      sinPreguntarAyuda:
+        'When off, WolfCore Dev asks you to confirm every time an assistant wants to stop a service, close a tunnel or pull git changes. Turn it on only if you trust the assistants you have connected. Deleting, restoring, publishing and running recipes always ask for confirmation.',
+      campoServicio: 'Service',
+      notaModo:
+        'By default each assistant connects through “wolf mcp”: its file only holds the command that launches it, with no token, and the connection stays valid when WolfCore Dev restarts. One connected over HTTP only works when opened from WolfCore Dev (AI › Agents).',
+      antiguo: 'Connected over HTTP: it stops working every time WolfCore Dev restarts.',
+      cambiarPuente: 'Switch to wolf mcp',
+      conectarHttp: 'Connect over HTTP',
+      copiarAyudaPuente:
+        'Copies the command that registers the server in Claude Code through “wolf mcp”: it carries no token and stays valid when WolfCore Dev restarts. It includes the HTTP alternative: its command works in PowerShell and bash; in cmd use the JSON block.',
+      tokenCambiaPuente:
+        'The token changes every time the server starts. Assistants connected through “wolf mcp” are not affected; one connected over HTTP stops connecting: switch it under Connect assistants.',
       reconectar: 'Reconnect assistants',
       regenerado: 'Token regenerated. Open your agents again from WolfCore Dev.',
     },

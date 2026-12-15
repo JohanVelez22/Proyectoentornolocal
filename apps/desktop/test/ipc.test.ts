@@ -1728,6 +1728,7 @@ describe('registrarIpc', () => {
         'mcp.cambiarPuerto',
         'mcp.configuracion',
         'mcp.regenerarToken',
+        'mcp.permitirSinPreguntar',
         'mcp.responderConfirmacion',
         'agentes.estado',
         'agentes.version',
