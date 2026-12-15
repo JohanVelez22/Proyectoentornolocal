@@ -18,8 +18,13 @@ const PASOS = ['servidor', 'stack', 'https', 'sitio'] as const;
 const t = textos.primerosPasos;
 const tg = textos.p11e.inicio;
 
-const estado = ref<EstadoPrimerosPasos | null>(null);
+/** `hechos`: estado ya conocido (pruebas y muestras); sin él se pregunta al núcleo. */
+const props = defineProps<{ hechos?: EstadoPrimerosPasos['hechos'] }>();
+const estado = ref<Pick<EstadoPrimerosPasos, 'hechos'> | null>(
+  props.hechos ? { hechos: props.hechos } : null,
+);
 async function cargar(): Promise<void> {
+  if (props.hechos) return;
   estado.value = await api()
     .primerosPasos.estado()
     .catch(() => null);
@@ -33,9 +38,9 @@ watch(
   },
 );
 
-const hechos = computed(() => PASOS.map((p) => estado.value?.hechos[p] === true));
-const cuantos = computed(() => hechos.value.filter(Boolean).length);
-const siguiente = computed(() => hechos.value.indexOf(false));
+const listos = computed(() => PASOS.map((p) => estado.value?.hechos[p] === true));
+const cuantos = computed(() => listos.value.filter(Boolean).length);
+const siguiente = computed(() => listos.value.indexOf(false));
 const avance = computed(() =>
   rellenar(cuantos.value === PASOS.length ? tg.todoListo : tg.avance, {
     n: cuantos.value,
@@ -72,16 +77,16 @@ const avance = computed(() =>
       <li
         v-for="(p, i) in PASOS"
         :key="p"
-        :class="{ hecho: hechos[i], siguiente: i === siguiente }"
+        :class="{ hecho: listos[i], siguiente: i === siguiente }"
         :data-guia-paso="p"
-        :data-hecho="hechos[i] ? 'si' : 'no'"
+        :data-hecho="listos[i] ? 'si' : 'no'"
       >
         <span class="guia-marca" aria-hidden="true">
-          <NIcon v-if="hechos[i]" :size="14"><Checkmark /></NIcon>
+          <NIcon v-if="listos[i]" :size="14"><Checkmark /></NIcon>
           <template v-else>{{ i + 1 }}</template>
         </span>
         <span class="guia-nombre">{{ t.etiquetas[p] }}</span>
-        <span v-if="hechos[i]" class="wc-solo-lector">{{ t.hecho }}</span>
+        <span v-if="listos[i]" class="wc-solo-lector">{{ t.hecho }}</span>
       </li>
     </ol>
   </section>

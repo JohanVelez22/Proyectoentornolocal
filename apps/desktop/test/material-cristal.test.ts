@@ -202,3 +202,29 @@ describe('material de cristal: el halo del fondo no baja el contraste', () => {
     },
   );
 });
+
+describe('cabecera de cristal: el texto se lee con cualquier cosa por debajo', () => {
+  const opacidad =
+    Number(
+      /--wc-cabecera-fondo: color-mix\(in srgb, var\(--wc-superficie-elevada\) (\d+)%/.exec(
+        css,
+      )![1],
+    ) / 100;
+
+  it('la cabecera tapa al menos el 80 % de lo que pasa por debajo', () => {
+    expect(opacidad).toBeGreaterThanOrEqual(0.8);
+  });
+
+  // Peor caso: bajo la cabecera pasa un bloque del color del propio texto o del acento.
+  it.each(IDS_TEMAS as readonly IdTema[])('%s: título y texto secundario ≥ 4,5:1', (id) => {
+    const r = resolverTema(id, null);
+    for (const debajo of [r.texto, r.primario, r.pagina, r.tarjeta]) {
+      if (!debajo.startsWith('#') || !r.elevada.startsWith('#')) continue;
+      const fondo = fundir(debajo, 1 - opacidad, r.elevada);
+      for (const c of [r.texto, r.textoSecundario]) {
+        if (!c.startsWith('#')) continue;
+        expect(contraste(c, fondo), `${c} sobre ${fondo}`).toBeGreaterThanOrEqual(AA);
+      }
+    }
+  });
+});
