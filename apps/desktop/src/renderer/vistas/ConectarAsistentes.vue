@@ -223,11 +223,15 @@ const claseLinea = (tipo: 'igual' | 'mas' | 'menos' | 'omitido'): string =>
           </NButton>
           <!-- HTTP sigue como alternativa cuando lo normal es el puente. -->
           <NButton
-            v-if="a.estado === 'instalado' && a.modos[0] === 'puente' && a.modos.includes('http')"
+            v-if="
+              a.estado === 'instalado' &&
+              a.modos[0] === 'puente' &&
+              a.modos.includes('http') &&
+              puedeConectar(a)
+            "
             size="small"
-            quaternary
+            ghost
             data-prueba="conectar-http"
-            :disabled="!puedeConectar(a)"
             @click="pedir(a, 'conectar', 'http')"
           >
             {{ tm.conectarHttp }}

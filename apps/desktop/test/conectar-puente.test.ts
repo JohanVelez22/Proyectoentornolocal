@@ -27,12 +27,12 @@ describe('Conectar asistentes: el puente es lo normal (M4)', () => {
 
   it('HTTP queda como alternativa, sin ser la acción principal de la fila', () => {
     const boton =
-      /<NButton\s+v-if="a\.estado === 'instalado' && a\.modos\[0\] === 'puente'[\s\S]*?<\/NButton>/.exec(
+      /<NButton\s+v-if="\s*a\.estado === 'instalado' &&\s+a\.modos\[0\] === 'puente'[\s\S]*?<\/NButton>/.exec(
         vista,
       )?.[0];
     expect(boton).toBeTruthy();
     expect(boton).toContain("@click=\"pedir(a, 'conectar', 'http')\"");
-    expect(boton).toContain('quaternary');
+    expect(boton).toMatch(/\n\s+ghost\n/);
     expect(boton).not.toContain('type="primary"');
   });
 
