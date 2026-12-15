@@ -40,3 +40,24 @@ export function crearUrlPropia(o: {
     }
   };
 }
+
+/**
+ * Servidor de desarrollo del renderer (`ELECTRON_RENDERER_URL`, lo fija electron-vite), o
+ * `undefined`. La app instalada nunca lo obedece: carga siempre sus propias páginas, diga lo que
+ * diga el entorno con que se lanzó. En desarrollo solo vale un http(s) de este mismo equipo.
+ */
+export function urlRendererDev(
+  empaquetada: boolean,
+  entorno: Record<string, string | undefined> = process.env,
+): string | undefined {
+  if (empaquetada) return undefined;
+  const valor = entorno['ELECTRON_RENDERER_URL'];
+  if (!valor) return undefined;
+  try {
+    const u = new URL(valor);
+    const local = ['localhost', '127.0.0.1', '[::1]'].includes(u.hostname);
+    return local && (u.protocol === 'http:' || u.protocol === 'https:') ? valor : undefined;
+  } catch {
+    return undefined;
+  }
+}

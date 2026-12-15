@@ -89,7 +89,7 @@ import { imprimirHtmlAPdf, imprimirHtmlAPdfConOpciones } from './conversorPdf';
 import { crearEjecutorUtilityProcess } from './conversorProceso';
 import { crearEjecutorOcrUtilityProcess } from './ocrProceso';
 import { instalarPermisosPrincipal } from './permisosPrincipal';
-import { crearUrlPropia } from './urlPropia';
+import { crearUrlPropia, urlRendererDev } from './urlPropia';
 import { crearEjecutorDiffUtilityProcess } from './diffProceso';
 import { carpetaDeHumo, esModoHumo } from './carpetaHumo';
 import {
@@ -286,7 +286,7 @@ function mostrarVentana(): void {
 /** La página exacta de la app (o el origen de Vite en desarrollo): ni otro `file://` ni otro sitio. */
 const urlPropia = crearUrlPropia({
   pagina: pathToFileURL(join(__dirname, '../renderer/index.html')).href,
-  dev: process.env['ELECTRON_RENDERER_URL'],
+  dev: urlRendererDev(app.isPackaged),
 });
 
 /** `rutas` son las del Nucleo ya creado: si la migración volvió a la carpeta vieja, es esa. */
@@ -371,7 +371,7 @@ function crearVentana(rutas: Rutas, alLista: () => void): BrowserWindow {
     if (!urlPropia(url)) e.preventDefault();
   });
 
-  const dev = process.env['ELECTRON_RENDERER_URL'];
+  const dev = urlRendererDev(app.isPackaged);
   if (dev) void v.loadURL(dev);
   else void v.loadFile(join(__dirname, '../renderer/index.html'));
   return v;

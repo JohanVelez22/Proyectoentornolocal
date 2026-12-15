@@ -3,7 +3,8 @@
  * crea desde el proceso principal, así que aparece también con la ventana principal cerrada a la
  * bandeja. Sin Node en la página, sin red y sin permisos; solo habla por sus canales propios.
  */
-import { BrowserWindow, screen } from 'electron';
+import { app, BrowserWindow, screen } from 'electron';
+import { urlRendererDev } from './urlPropia';
 import { join } from 'node:path';
 import { denegarPermisos } from './captura';
 import { opcionesVentanaBase } from './iconoApp';
@@ -69,7 +70,7 @@ export function crearVentanaAlarma(o: {
         o.alCerrar();
       }
     });
-    const dev = process.env['ELECTRON_RENDERER_URL'];
+    const dev = urlRendererDev(app.isPackaged);
     if (dev) void w.loadURL(`${dev}/alarma/index.html`);
     else void w.loadFile(join(o.carpetaRenderer, 'alarma', 'index.html'));
     return w;
