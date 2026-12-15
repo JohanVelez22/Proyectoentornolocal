@@ -338,6 +338,12 @@ function abrirAviso(a: Aviso): void {
     return;
   }
   const ruta = a.accion?.ruta;
+  // Novedades de un repositorio (commits del remoto o actividad de GitHub): además de llevar a
+  // la tarjeta del proyecto, se abre su panel del repositorio en «Novedades».
+  const sitio = /^sitio:(.{1,128})$/.exec(a.accion?.foco ?? '')?.[1];
+  if ((a.codigo === 'git.cambios_remotos' || a.codigo === 'git.novedades_github') && sitio) {
+    solicitudes.verNovedades = sitio;
+  }
   // Versión nueva: Servicios → Versiones del servicio y, si el aviso lo ofrece, el diálogo de
   // actualización (que es el único que actualiza).
   if (ruta === 'servicios.versiones') {

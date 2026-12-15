@@ -105,6 +105,28 @@ function avisosP4(t: {
   };
 }
 
+/**
+ * P11: novedades de GitHub del repositorio de un proyecto (`git.novedades_github`): issues, pull
+ * requests y comentarios nuevos. Plantillas con `{nombre}`, `{n}` y `{repo}`.
+ */
+function avisosP11(t: { titulo: string; uno: string; varios: string }): Record<string, Plantilla> {
+  const poner = (base: string, v: Record<string, string>): string =>
+    Object.entries(v).reduce((r, [k, x]) => r.split(`{${k}}`).join(x), base);
+  return {
+    'git.novedades_github': (d) => {
+      const v = {
+        nombre: limpio(d['nombre'], 'GitHub'),
+        n: /^\d{1,6}$/.test(String(d['n'] ?? '')) ? String(d['n']) : '',
+        repo: repoGh(d['repo']),
+      };
+      return {
+        titulo: poner(t.titulo, v),
+        cuerpo: poner(esUno(d['n']) ? t.uno : t.varios, v),
+      };
+    },
+  };
+}
+
 interface Diccionario {
   porCodigo: Record<string, Plantilla>;
   porTipo: Record<Aviso['tipo'], TextoAviso>;
@@ -112,6 +134,11 @@ interface Diccionario {
 
 const ES: Diccionario = {
   porCodigo: {
+    ...avisosP11({
+      titulo: 'Novedades en GitHub de {nombre}',
+      uno: '1 novedad en {repo}: issues, pull requests o comentarios.',
+      varios: '{n} novedades en {repo}: issues, pull requests o comentarios.',
+    }),
     ...avisosP4({
       remotoTitulo: 'Commits nuevos en {nombre}',
       remotoUno: '1 commit nuevo en {rama}.',
@@ -362,6 +389,11 @@ const ES: Diccionario = {
 
 const EN: Diccionario = {
   porCodigo: {
+    ...avisosP11({
+      titulo: 'GitHub activity in {nombre}',
+      uno: '1 new item in {repo}: issues, pull requests or comments.',
+      varios: '{n} new items in {repo}: issues, pull requests or comments.',
+    }),
     ...avisosP4({
       remotoTitulo: 'New commits in {nombre}',
       remotoUno: '1 new commit on {rama}.',
@@ -599,6 +631,11 @@ const EN: Diccionario = {
 
 const PT: Diccionario = {
   porCodigo: {
+    ...avisosP11({
+      titulo: 'Novidades no GitHub de {nombre}',
+      uno: '1 novidade em {repo}: issues, pull requests ou comentários.',
+      varios: '{n} novidades em {repo}: issues, pull requests ou comentários.',
+    }),
     ...avisosP4({
       remotoTitulo: 'Commits novos em {nombre}',
       remotoUno: '1 commit novo em {rama}.',
@@ -849,6 +886,11 @@ const PT: Diccionario = {
 
 const FR: Diccionario = {
   porCodigo: {
+    ...avisosP11({
+      titulo: 'Nouveautés GitHub de {nombre}',
+      uno: '1 nouveauté dans {repo} : issues, pull requests ou commentaires.',
+      varios: '{n} nouveautés dans {repo} : issues, pull requests ou commentaires.',
+    }),
     ...avisosP4({
       remotoTitulo: 'Nouveaux commits dans {nombre}',
       remotoUno: '1 nouveau commit sur {rama}.',
@@ -1100,6 +1142,11 @@ const FR: Diccionario = {
 
 const DE: Diccionario = {
   porCodigo: {
+    ...avisosP11({
+      titulo: 'Neues auf GitHub in {nombre}',
+      uno: '1 Neuigkeit in {repo}: Issues, Pull Requests oder Kommentare.',
+      varios: '{n} Neuigkeiten in {repo}: Issues, Pull Requests oder Kommentare.',
+    }),
     ...avisosP4({
       remotoTitulo: 'Neue Commits in {nombre}',
       remotoUno: '1 neuer Commit auf {rama}.',
@@ -1352,6 +1399,11 @@ const DE: Diccionario = {
 
 const IT: Diccionario = {
   porCodigo: {
+    ...avisosP11({
+      titulo: 'Novità su GitHub di {nombre}',
+      uno: '1 novità in {repo}: issue, pull request o commenti.',
+      varios: '{n} novità in {repo}: issue, pull request o commenti.',
+    }),
     ...avisosP4({
       remotoTitulo: 'Nuovi commit in {nombre}',
       remotoUno: '1 nuovo commit su {rama}.',
@@ -1600,6 +1652,11 @@ const IT: Diccionario = {
 
 const RU: Diccionario = {
   porCodigo: {
+    ...avisosP11({
+      titulo: 'Новое на GitHub в {nombre}',
+      uno: 'Новое в {repo}: 1 (issues, pull requests или комментарии).',
+      varios: 'Новое в {repo}: {n} (issues, pull requests или комментарии).',
+    }),
     ...avisosP4({
       remotoTitulo: 'Новые коммиты в {nombre}',
       remotoUno: 'Новых коммитов в {rama}: 1.',
@@ -1845,6 +1902,11 @@ const RU: Diccionario = {
 
 const ZH: Diccionario = {
   porCodigo: {
+    ...avisosP11({
+      titulo: '{nombre} 的 GitHub 动态',
+      uno: '{repo} 有 1 条新动态：议题、拉取请求或评论。',
+      varios: '{repo} 有 {n} 条新动态：议题、拉取请求或评论。',
+    }),
     ...avisosP4({
       remotoTitulo: '{nombre} 有新提交',
       remotoUno: '{rama} 上有 1 个新提交。',
@@ -2084,6 +2146,11 @@ const ZH: Diccionario = {
 
 const JA: Diccionario = {
   porCodigo: {
+    ...avisosP11({
+      titulo: '{nombre} の GitHub の新着',
+      uno: '{repo} に新着 1 件: Issue、プルリクエスト、コメント。',
+      varios: '{repo} に新着 {n} 件: Issue、プルリクエスト、コメント。',
+    }),
     ...avisosP4({
       remotoTitulo: '{nombre} に新しいコミット',
       remotoUno: '{rama} に新しいコミットが 1 件あります。',
@@ -2329,6 +2396,11 @@ const JA: Diccionario = {
 
 const KO: Diccionario = {
   porCodigo: {
+    ...avisosP11({
+      titulo: '{nombre}의 GitHub 새 소식',
+      uno: '{repo}에 새 소식 1건: 이슈, 풀 리퀘스트 또는 댓글.',
+      varios: '{repo}에 새 소식 {n}건: 이슈, 풀 리퀘스트 또는 댓글.',
+    }),
     ...avisosP4({
       remotoTitulo: '{nombre}에 새 커밋',
       remotoUno: '{rama}에 새 커밋 1개가 있습니다.',
@@ -2572,6 +2644,11 @@ const KO: Diccionario = {
 
 const HI: Diccionario = {
   porCodigo: {
+    ...avisosP11({
+      titulo: '{nombre} में GitHub की नई गतिविधि',
+      uno: '{repo} में 1 नई गतिविधि: issues, pull requests या टिप्पणियाँ।',
+      varios: '{repo} में {n} नई गतिविधियाँ: issues, pull requests या टिप्पणियाँ।',
+    }),
     ...avisosP4({
       remotoTitulo: '{nombre} में नए कमिट',
       remotoUno: '{rama} पर 1 नया कमिट।',
@@ -2814,6 +2891,11 @@ const HI: Diccionario = {
 
 const TR: Diccionario = {
   porCodigo: {
+    ...avisosP11({
+      titulo: '{nombre} için GitHub yenilikleri',
+      uno: '{repo} içinde 1 yenilik: issue, pull request veya yorum.',
+      varios: '{repo} içinde {n} yenilik: issue, pull request veya yorum.',
+    }),
     ...avisosP4({
       remotoTitulo: '{nombre} içinde yeni commit’ler',
       remotoUno: '{rama} üzerinde 1 yeni commit.',
@@ -3060,6 +3142,11 @@ const TR: Diccionario = {
 
 const ID: Diccionario = {
   porCodigo: {
+    ...avisosP11({
+      titulo: 'Kabar baru GitHub di {nombre}',
+      uno: '1 kabar baru di {repo}: issue, pull request, atau komentar.',
+      varios: '{n} kabar baru di {repo}: issue, pull request, atau komentar.',
+    }),
     ...avisosP4({
       remotoTitulo: 'Commit baru di {nombre}',
       remotoUno: '1 commit baru di {rama}.',
@@ -3305,6 +3392,11 @@ const ID: Diccionario = {
 
 const PL: Diccionario = {
   porCodigo: {
+    ...avisosP11({
+      titulo: 'Nowości z GitHuba w {nombre}',
+      uno: 'Nowości w {repo}: 1 (zgłoszenia, pull requesty lub komentarze).',
+      varios: 'Nowości w {repo}: {n} (zgłoszenia, pull requesty lub komentarze).',
+    }),
     ...avisosP4({
       remotoTitulo: 'Nowe commity w {nombre}',
       remotoUno: 'Nowe commity w {rama}: 1.',
@@ -3550,6 +3642,11 @@ const PL: Diccionario = {
 
 const NL: Diccionario = {
   porCodigo: {
+    ...avisosP11({
+      titulo: 'Nieuws op GitHub in {nombre}',
+      uno: '1 nieuw item in {repo}: issues, pull requests of reacties.',
+      varios: '{n} nieuwe items in {repo}: issues, pull requests of reacties.',
+    }),
     ...avisosP4({
       remotoTitulo: 'Nieuwe commits in {nombre}',
       remotoUno: '1 nieuwe commit op {rama}.',
@@ -3798,6 +3895,11 @@ const NL: Diccionario = {
 
 const UK: Diccionario = {
   porCodigo: {
+    ...avisosP11({
+      titulo: 'Нове на GitHub у {nombre}',
+      uno: 'Нове в {repo}: 1 (issues, pull requests або коментарі).',
+      varios: 'Нове в {repo}: {n} (issues, pull requests або коментарі).',
+    }),
     ...avisosP4({
       remotoTitulo: 'Нові коміти в {nombre}',
       remotoUno: 'Нових комітів у {rama}: 1.',

@@ -61,6 +61,8 @@ function montar(o: { historial?: boolean } = {}) {
     },
   });
   const configurados: unknown[] = [];
+  const novedades: unknown[][] = [];
+  const abiertas: string[] = [];
   const n = {
     historialZenpas,
     config: { leer: () => Promise.resolve({ p4: cfg }) },
@@ -76,13 +78,27 @@ function montar(o: { historial?: boolean } = {}) {
       estado: () => Promise.resolve({ repos: [] }),
       revisar: () => Promise.resolve({ repos: [], revisando: false }),
     },
+    novedadesRemoto: (id: string, actualizar: boolean) => {
+      novedades.push(['leer', id, actualizar]);
+      return Promise.resolve({ repo: null, github: { estado: 'pendiente' } });
+    },
+    marcarNovedadesLeidas: (id: string, ids: string[] | null) => {
+      novedades.push(['leidas', id, ids]);
+      return Promise.resolve();
+    },
+    urlNovedadGithub: (_id: string, novedad: string) =>
+      Promise.resolve(`https://github.com/acme/tienda/issues/${novedad.split(':')[1]}`),
   } as unknown as Nucleo;
   const s: ContextoP4 = {
     chat: () => ({ buscar: (q) => Promise.resolve([{ q } as never]) }),
     correoAvisos: () => correo,
     textosP4: () => textosP4Main('es'),
+    abrirUrl: (url) => {
+      abiertas.push(url);
+      return Promise.resolve();
+    },
   };
-  return { n, s, enviados, configurados, archivo, cfg };
+  return { n, s, enviados, configurados, archivo, cfg, novedades, abiertas };
 }
 
 const ruta = <K extends keyof typeof MANEJADORES_P4>(k: K) =>
@@ -384,5 +400,55 @@ describe('aviso de versión nueva de la app: una vez por versión (P4b)', () => 
     await s.iniciar();
     await s.comprobar();
     expect(m.avisadas).toEqual([]);
+  });
+});
+
+describe('IPC de las novedades del remoto (P11)', () => {
+  it('lee, actualiza y marca como leídas con argumentos validados', async () => {
+    const { n, s, novedades } = montar();
+    await ruta('remotos.novedades')(n, s, 'tienda');
+    await ruta('remotos.novedades')(n, s, 'tienda', true);
+    await ruta('remotos.marcarLeidas')(n, s, 'tienda', ['issue:3', 'coment:99']);
+    await ruta('remotos.marcarLeidas')(n, s, 'tienda', null);
+    expect(novedades).toEqual([
+      ['leer', 'tienda', false],
+      ['leer', 'tienda', true],
+      ['leidas', 'tienda', ['issue:3', 'coment:99']],
+      ['leidas', 'tienda', null],
+    ]);
+    for (const malo of [['../x'], ['issue:abc'], [], 'issue:1', [7], undefined]) {
+      expect(() => ruta('remotos.marcarLeidas')(n, s, 'tienda', malo)).toThrow(/no válido/);
+    }
+    expect(() => ruta('remotos.novedades')(n, s, '', false)).toThrow(/no válido/);
+    expect(() => ruta('remotos.novedades')(n, s, 'tienda', 'sí')).toThrow(/no válido/);
+  });
+
+  it('«Abrir» solo abre la dirección que da el núcleo y marca la novedad como leída', async () => {
+    const { n, s, novedades, abiertas } = montar();
+    await ruta('remotos.abrirNovedad')(n, s, 'tienda', 'issue:3');
+    expect(abiertas).toEqual(['https://github.com/acme/tienda/issues/3']);
+    expect(novedades).toEqual([['leidas', 'tienda', ['issue:3']]]);
+    await expect(
+      ruta('remotos.abrirNovedad')(n, s, 'tienda', 'https://malo.example') as Promise<unknown>,
+    ).rejects.toThrow(/no válido/);
+    expect(abiertas).toHaveLength(1);
+  });
+
+  it('el aviso de novedades de GitHub tiene texto en los 16 idiomas, sin rutas', () => {
+    expect(CODIGOS_AVISO).toContain('git.novedades_github');
+    for (const idioma of COMPLETOS) {
+      const t = textoAviso(
+        idioma as never,
+        {
+          tipo: 'github',
+          codigo: 'git.novedades_github',
+          datos: { nombre: 'Tienda', n: 3, repo: 'acme/tienda' },
+        } as never,
+      );
+      expect(t.titulo, idioma).toContain('Tienda');
+      expect(t.cuerpo, idioma).toContain('acme/tienda');
+      expect(t.cuerpo, idioma).toContain('3');
+      expect(`${t.titulo}${t.cuerpo}`, idioma).not.toMatch(/[{}]/);
+    }
   });
 });

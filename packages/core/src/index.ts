@@ -318,6 +318,7 @@ export * from './git/lectura';
 export * from './git/sesionGithub';
 export * from './git/avisosGithub';
 export * from './git/remotos';
+export * from './git/novedadesGithub';
 export * from './avisos/correoAvisos';
 export * from './git/publicarGithub';
 export * from './monitor/metricas';

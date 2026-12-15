@@ -36,6 +36,8 @@ export const solicitudes = reactive({
   nuevoProyecto: false,
   /** Proyecto en el que "Traer cambios" debe correr (con sus pasos sugeridos). */
   traerCambios: null as string | null,
+  /** Proyecto cuyo panel del repositorio debe abrirse en «Novedades» (lo pide «Ver en Git»). */
+  verNovedades: null as string | null,
   /** Mostrar el asistente de primer uso (el recorrido de 7 pasos). */
   asistente: false,
   /** Mostrar el asistente de primeros pasos (el que prepara el entorno). */

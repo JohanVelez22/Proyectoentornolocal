@@ -227,6 +227,11 @@ export class Rutas {
     return path.join(this.base, 'run', 'remotos-git.json');
   }
 
+  /** P11: novedades de GitHub de cada repositorio (sin secretos): run/novedades-github.json. */
+  novedadesGithub(): string {
+    return path.join(this.base, 'run', 'novedades-github.json');
+  }
+
   /** Agenda (P10): eventos, recordatorios y notas, sin secretos: etc/agenda.json. */
   agenda(): string {
     return path.join(this.base, 'etc', 'agenda.json');

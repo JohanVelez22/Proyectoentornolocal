@@ -79,6 +79,8 @@ import type {
   ConversacionHallada,
   EstadoCorreoAvisos,
   EstadoRemotos,
+  EstadoNovedadesGithub,
+  RepoRemoto,
   ComprobacionSitio,
   ElementoPlan,
   RequisitoProyecto,
@@ -3621,6 +3623,15 @@ export interface ApiEntorno {
     estado(): Promise<EstadoRemotos>;
     /** «Comprobar ahora». */
     revisar(): Promise<EstadoRemotos>;
+    /**
+     * P11: novedades del remoto de un proyecto: commits entrantes y, con GitHub conectado, issues,
+     * pull requests y comentarios nuevos. Con `actualizar` consulta ahora (solo lectura).
+     */
+    novedades(sitioId: string, actualizar?: boolean): Promise<NovedadesRemoto>;
+    /** Marca novedades de GitHub como leídas en este equipo (todas con `null`). */
+    marcarLeidas(sitioId: string, ids: string[] | null): Promise<void>;
+    /** Abre una novedad en el navegador (solo https://github.com) y la marca como leída. */
+    abrirNovedad(sitioId: string, id: string): Promise<void>;
   };
   /** P4b: avisos por correo con el SMTP propio. La clave nunca viaja a la ventana. */
   avisosCorreo: {
@@ -4796,6 +4807,9 @@ export const RUTAS_IPC = [
   'p4.configurar',
   'remotos.estado',
   'remotos.revisar',
+  'remotos.novedades',
+  'remotos.marcarLeidas',
+  'remotos.abrirNovedad',
   'avisosCorreo.estado',
   'avisosCorreo.probar',
   'agenda.crearNota',
@@ -5069,3 +5083,11 @@ export const EVENTOS_IPC = [
   'actualizador:estado',
   'remotos:cambio',
 ] as const satisfies readonly (keyof EventosNucleo)[];
+
+/** P11: lo que muestra el panel «Novedades» del repositorio de un proyecto. */
+export interface NovedadesRemoto {
+  /** Lo último que vio el vigilante de remotos (commits entrantes), o null si aún no lo miró. */
+  repo: RepoRemoto | null;
+  /** Issues, pull requests y comentarios del repositorio de GitHub (solo lectura). */
+  github: EstadoNovedadesGithub;
+}

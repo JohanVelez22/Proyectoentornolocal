@@ -743,7 +743,8 @@ import { TerminalRemota } from './terminalRemota/servicio';
 import { Agenda, type SecretoGoogle } from './agenda/servicio';
 import { instanteDeLocal, partesEnZona, zonaLocal, zonaValida } from './agenda/fechas';
 import type { AgendaTelegram } from './telegram/agendaOrdenes';
-import { VigilanteRemotos } from './git/remotos';
+import { VigilanteRemotos, type RepoRemoto } from './git/remotos';
+import { NovedadesGithub, type EstadoNovedadesGithub } from './git/novedadesGithub';
 import { Reloj } from './reloj/servicio';
 import { rutaAgenteSsh } from './plataforma/terminalRemota';
 import { Compartir } from './compartir/compartir';
@@ -1023,6 +1024,8 @@ interface ModulosNucleo {
   publicadorGithub: PublicadorGithub;
   sesionGh: SesionDispositivoGh;
   avisosGithub: SondeoAvisosGithub;
+  /** El ejecutor de órdenes con el que se armó todo (para los servicios que nacen después). */
+  exec: Ejecutor;
   vigilante: VigilanteProyectos;
   metricas: Metricas;
   registros: Registros;
@@ -1276,6 +1279,7 @@ export class Nucleo {
   readonly sesionGh: SesionDispositivoGh;
   /** Avisos de actividad de GitHub (P5): apagados por omisión. */
   readonly avisosGithub: SondeoAvisosGithub;
+  private readonly exec: Ejecutor;
   readonly vigilante: VigilanteProyectos;
   readonly metricas: Metricas;
   readonly registros: Registros;
@@ -1399,6 +1403,7 @@ export class Nucleo {
     this.publicadorGithub = m.publicadorGithub;
     this.sesionGh = m.sesionGh;
     this.avisosGithub = m.avisosGithub;
+    this.exec = m.exec;
     this.vigilante = m.vigilante;
     this.metricas = m.metricas;
     this.liberadorMemoria = new LiberadorMemoria({
@@ -2426,6 +2431,7 @@ export class Nucleo {
         estadoSesion: () => github.estadoSesion(),
         alCambiar: (e) => eventos.emit('github:sesion', e),
       }),
+      exec,
       avisosGithub: new SondeoAvisosGithub({
         exec,
         rutaGh: () => git.buscar('gh'),
@@ -7525,8 +7531,77 @@ export class Nucleo {
           datos: { fuente: `remoto:${a.sitioId}`, nombre: a.nombre, n: a.commits, rama: a.rama },
           accion: { ruta: 'proyectos', foco: `sitio:${a.sitioId}` },
         }),
+      trasRepo: async (r) => {
+        const remoto = (await this.git.estado(r.ruta)).remoto;
+        await this.novedadesGithub.consultar({ id: r.id, nombre: r.nombre }, remoto);
+      },
       alCambio: () => this.eventos.emit('remotos:cambio', { en: Date.now() }),
     }));
+  }
+
+  private novedadesGithubServ?: NovedadesGithub;
+  /**
+   * P11: issues, pull requests y comentarios nuevos del repositorio de GitHub de cada proyecto
+   * (solo lectura, con la sesión de gh). Un aviso por tanda, salvo que ya estén encendidos los
+   * avisos de actividad de GitHub (P5), que avisarían de lo mismo.
+   */
+  get novedadesGithub(): NovedadesGithub {
+    return (this.novedadesGithubServ ??= new NovedadesGithub({
+      archivo: this.rutas.novedadesGithub(),
+      exec: this.exec,
+      rutaGh: () => this.git.buscar('gh'),
+      sesion: () => this.github.estadoSesion(),
+      publicar: (a) => {
+        if (this.avisosGithub.estado().activo) return;
+        void this.avisos.publicar({
+          nivel: 'info',
+          tipo: 'github',
+          codigo: 'git.novedades_github',
+          datos: { fuente: `novedades:${a.sitioId}`, nombre: a.nombre, n: a.n, repo: a.repo },
+          accion: { ruta: 'proyectos', foco: `sitio:${a.sitioId}` },
+        });
+      },
+    }));
+  }
+
+  /**
+   * Novedades del remoto de un proyecto para su panel: commits entrantes (lo último que vio el
+   * vigilante) y, si el remoto es de GitHub y hay sesión, issues, pull requests y comentarios.
+   * Con `actualizar` se mira ahora (un `git fetch` y, como mucho una vez por minuto, GitHub).
+   */
+  async novedadesRemoto(
+    sitioId: string,
+    actualizar = false,
+  ): Promise<{ repo: RepoRemoto | null; github: EstadoNovedadesGithub }> {
+    const sitio = await this.sitioPorId(sitioId);
+    const remoto = (await this.git.estado(sitio.carpeta)).remoto;
+    if (!actualizar) {
+      return {
+        repo: await this.remotos.repo(sitioId),
+        github: await this.novedadesGithub.estado(sitioId, remoto),
+      };
+    }
+    // El vigilante ya consulta GitHub al mirar el repositorio (`trasRepo`); aquí se repite con
+    // `forzar` (espera de un minuto) y sin aviso: la persona lo está viendo.
+    const repo = await this.remotos.revisarUno(sitioId);
+    const github = await this.novedadesGithub.consultar(
+      { id: sitio.id, nombre: sitio.nombre },
+      remoto,
+      { forzar: true, avisar: false },
+    );
+    return { repo, github };
+  }
+
+  /** Marca novedades de GitHub como leídas (todas con `null`). Solo se guarda en este equipo. */
+  async marcarNovedadesLeidas(sitioId: string, ids: readonly string[] | null): Promise<void> {
+    await this.sitioPorId(sitioId);
+    await this.novedadesGithub.marcarLeidas(sitioId, ids);
+    this.eventos.emit('remotos:cambio', { en: Date.now() });
+  }
+
+  /** Dirección de una novedad de GitHub guardada (solo `https://github.com/...`). */
+  urlNovedadGithub(sitioId: string, id: string): Promise<string> {
+    return this.novedadesGithub.url(sitioId, id);
   }
 
   /** Arranca los programadores de la Agenda y del Reloj (una vez, al abrir la app). */

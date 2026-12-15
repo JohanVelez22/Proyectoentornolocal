@@ -16,6 +16,7 @@ import { p10Zh } from '../p10/zh';
 import { p4vozZh } from '../p4voz/zh';
 import { p4Zh } from '../p4/zh';
 import { p5Zh } from '../p5/zh';
+import { p11dZh } from '../p11d/zh';
 import { p2Zh } from '../p2/zh';
 import { p3Zh } from '../p3/zh';
 import { q5bZh } from '../q5b/zh';
@@ -6369,6 +6370,7 @@ export const zhExtra: TextosParciales = {
   p4voz: p4vozZh,
   p4: p4Zh,
   p5: p5Zh,
+  p11d: p11dZh,
   p2: p2Zh,
   p3: p3Zh,
   telegramPantalla: telegramPantallaZh,

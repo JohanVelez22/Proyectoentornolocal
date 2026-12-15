@@ -16,6 +16,7 @@ import { p10De } from '../p10/de';
 import { p4vozDe } from '../p4voz/de';
 import { p4De } from '../p4/de';
 import { p5De } from '../p5/de';
+import { p11dDe } from '../p11d/de';
 import { p2De } from '../p2/de';
 import { p3De } from '../p3/de';
 import { q5bDe } from '../q5b/de';
@@ -7186,6 +7187,7 @@ export const deExtra: TextosParciales = {
   p4voz: p4vozDe,
   p4: p4De,
   p5: p5De,
+  p11d: p11dDe,
   p2: p2De,
   p3: p3De,
   telegramPantalla: telegramPantallaDe,

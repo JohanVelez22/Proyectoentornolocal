@@ -244,6 +244,7 @@ describe('estructura de Ajustes', () => {
       'SeccionPerfiles',
       'SeccionPerfilUso',
       'SeccionCopias',
+      'SeccionP4',
     ].map((s) => fuente('componentes', `${s}.vue`)),
   ].join('\n');
 
@@ -288,12 +289,14 @@ describe('estructura de Ajustes', () => {
         perfiles: { pantalla: { titulo: string } };
         p5: { titulo: string };
         copias: { titulo: string };
+        p11d: { git: { ajustesIndice: string } };
       };
       const etiquetas = [
         x.preferencias.titulo,
         x.p5.titulo,
         x.ajustes.avisos.titulo,
         x.ajustes.telegram.titulo,
+        x.p11d.git.ajustesIndice,
         x.ajustes.general,
         x.ajustes.arranque.titulo,
         x.ajustes.servicios,

@@ -1203,6 +1203,9 @@ const api: ApiEntorno = {
   remotos: {
     estado: () => invocar('remotos.estado'),
     revisar: () => invocar('remotos.revisar'),
+    novedades: (sitioId, actualizar) => invocar('remotos.novedades', sitioId, actualizar ?? false),
+    marcarLeidas: (sitioId, ids) => invocar('remotos.marcarLeidas', sitioId, ids),
+    abrirNovedad: (sitioId, id) => invocar('remotos.abrirNovedad', sitioId, id),
   },
   avisosCorreo: {
     estado: () => invocar('avisosCorreo.estado'),
