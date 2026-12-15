@@ -2153,11 +2153,17 @@ const TABLA: Record<RutaIpc, Manejador> = {
         'Confirme que quiere importar las plantillas de proveedor.',
       );
     }
+    const antes = new Set((await n.ia.proveedores()).map((p) => p.id));
     await n.ia.importarPlantillas(
       textoLibre(texto, 1, MAX_TEXTO_PLANTILLAS, 'texto'),
       true,
       nombres === undefined ? undefined : nombresPlantillas(nombres),
     );
+    // Igual que al guardar un proveedor nuevo: una clave que quedó guardada sin proveedor nunca
+    // pasa a uno importado con el mismo id (su dirección no la eligió quien guardó esa clave).
+    for (const p of await n.ia.proveedores()) {
+      if (!antes.has(p.id) && s.secretos.hay(`ia:${p.id}`)) await s.secretos.borrar(`ia:${p.id}`);
+    }
     return proveedoresPublicos(n, s);
   },
   // D2b: las plantillas como ARCHIVO .json. La ruta la elige el diálogo nativo de este proceso y
