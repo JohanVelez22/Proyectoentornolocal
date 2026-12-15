@@ -18,6 +18,7 @@ import { p4Tr } from '../p4/tr';
 import { p5Tr } from '../p5/tr';
 import { p2Tr } from '../p2/tr';
 import { p3Tr } from '../p3/tr';
+import { p6Tr } from '../p6/tr';
 import { q5bTr } from '../q5b/tr';
 import { telegramPantallaTr } from '../telegramPantalla/tr';
 
@@ -6893,6 +6894,7 @@ export const trExtra: TextosParciales = {
   p5: p5Tr,
   p2: p2Tr,
   p3: p3Tr,
+  prepararIa: p6Tr,
   telegramPantalla: telegramPantallaTr,
   github: githubTr.ui,
   primerosPasos: {

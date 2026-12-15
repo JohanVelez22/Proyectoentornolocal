@@ -18,6 +18,7 @@ import { p4Ru } from '../p4/ru';
 import { p5Ru } from '../p5/ru';
 import { p2Ru } from '../p2/ru';
 import { p3Ru } from '../p3/ru';
+import { p6Ru } from '../p6/ru';
 import { q5bRu } from '../q5b/ru';
 import { telegramPantallaRu } from '../telegramPantalla/ru';
 
@@ -6997,6 +6998,7 @@ export const ruExtra: TextosParciales = {
   p5: p5Ru,
   p2: p2Ru,
   p3: p3Ru,
+  prepararIa: p6Ru,
   telegramPantalla: telegramPantallaRu,
   github: githubRu.ui,
   primerosPasos: {

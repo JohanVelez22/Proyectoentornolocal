@@ -186,3 +186,11 @@ export function etiquetarCompatibilidad(c: CompatibilidadModelo): Compatibilidad
     detalle: null,
   };
 }
+
+/**
+ * Es un modelo de incrustaciones (no conversa): por el nombre («embed») o por su familia conocida,
+ * que `bge-m3` no lo lleva en el nombre y no debe ofrecerse para el Chat ni para Zen-Pas.
+ */
+export function esModeloEmbeddings(nombre: string): boolean {
+  return /embed/i.test(nombre) || capacidadesDe(nombre).includes('embeddings');
+}

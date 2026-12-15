@@ -2036,6 +2036,8 @@ const TABLA: Record<RutaIpc, Manejador> = {
   'ia.espacioUsado': (n) => n.espacioIa(),
   'ia.bloqueEnv': (n) => n.bloqueEnvIa(),
   'ia.sugeridos': (n) => n.modelosSugeridos(),
+  // «Preparar la IA local» (P6): solo lee el equipo y el manifiesto; no lleva argumentos.
+  'ia.recomendacion': (n) => n.recomendacionIa(),
   // Explorador de modelos: catálogo de Ollama (incluido o actualizado desde ollama.com), búsqueda
   // de GGUF en Hugging Face y descarga con `lms get` (sin shell). Los nombres se validan aquí y
   // el núcleo vuelve a validarlos.

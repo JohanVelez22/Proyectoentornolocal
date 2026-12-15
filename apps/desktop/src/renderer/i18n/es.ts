@@ -16,6 +16,7 @@ import { p4Es } from './p4/es';
 import { p5Es } from './p5/es';
 import { p2Es } from './p2/es';
 import { p3Es } from './p3/es';
+import { p6Es } from './p6/es';
 import { q5bEs } from './q5b/es';
 import { telegramPantallaEs } from './telegramPantalla/es';
 import { githubEs } from './github/es';
@@ -12521,6 +12522,7 @@ export const es = {
   p5: p5Es,
   p2: p2Es,
   p3: p3Es,
+  prepararIa: p6Es,
   telegramPantalla: telegramPantallaEs,
   github: githubEs.ui,
 };

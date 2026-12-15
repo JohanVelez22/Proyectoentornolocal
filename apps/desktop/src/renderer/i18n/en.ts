@@ -18,6 +18,7 @@ import { p4En } from './p4/en';
 import { p5En } from './p5/en';
 import { p2En } from './p2/en';
 import { p3En } from './p3/en';
+import { p6En } from './p6/en';
 import { q5bEn } from './q5b/en';
 import { telegramPantallaEn } from './telegramPantalla/en';
 import { githubEn } from './github/en';
@@ -12455,6 +12456,7 @@ export const en: Textos = {
   p5: p5En,
   p2: p2En,
   p3: p3En,
+  prepararIa: p6En,
   telegramPantalla: telegramPantallaEn,
   github: githubEn.ui,
 };

@@ -1,3 +1,4 @@
+import { esModeloEmbeddings } from '../equipo/etiquetasModelo';
 import type { FetchIa } from '../ia/http';
 
 /**
@@ -29,7 +30,7 @@ export const PUERTO_LMSTUDIO = 1234;
 const PLAZO_MS = 1500;
 const ESPERA_REINTENTO_MS = 600;
 const NOMBRE_VALIDO = /^[a-z0-9][a-z0-9._:/-]{0,127}$/i;
-const esEmbedding = (n: string): boolean => /embed/i.test(n);
+const esEmbedding = esModeloEmbeddings;
 
 async function leerJson(f: FetchIa, url: string): Promise<unknown | null> {
   try {

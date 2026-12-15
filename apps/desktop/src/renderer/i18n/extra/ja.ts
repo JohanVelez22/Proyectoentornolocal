@@ -18,6 +18,7 @@ import { p4Ja } from '../p4/ja';
 import { p5Ja } from '../p5/ja';
 import { p2Ja } from '../p2/ja';
 import { p3Ja } from '../p3/ja';
+import { p6Ja } from '../p6/ja';
 import { q5bJa } from '../q5b/ja';
 import { telegramPantallaJa } from '../telegramPantalla/ja';
 
@@ -6959,6 +6960,7 @@ export const jaExtra: TextosParciales = {
   p5: p5Ja,
   p2: p2Ja,
   p3: p3Ja,
+  prepararIa: p6Ja,
   telegramPantalla: telegramPantallaJa,
   github: githubJa.ui,
   primerosPasos: {

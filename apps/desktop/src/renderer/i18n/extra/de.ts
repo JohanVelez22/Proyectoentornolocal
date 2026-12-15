@@ -18,6 +18,7 @@ import { p4De } from '../p4/de';
 import { p5De } from '../p5/de';
 import { p2De } from '../p2/de';
 import { p3De } from '../p3/de';
+import { p6De } from '../p6/de';
 import { q5bDe } from '../q5b/de';
 import { telegramPantallaDe } from '../telegramPantalla/de';
 
@@ -7188,6 +7189,7 @@ export const deExtra: TextosParciales = {
   p5: p5De,
   p2: p2De,
   p3: p3De,
+  prepararIa: p6De,
   telegramPantalla: telegramPantallaDe,
   github: githubDe.ui,
   primerosPasos: {

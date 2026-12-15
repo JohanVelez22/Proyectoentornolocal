@@ -61,6 +61,7 @@ import TarjetaProveedorIa from '../componentes/TarjetaProveedorIa.vue';
 import InsigniaCalidad from '../componentes/InsigniaCalidad.vue';
 import SeccionLmStudio from '../componentes/SeccionLmStudio.vue';
 import { nivelPesoModelo } from '../utilidades/calidad';
+import { solicitudes } from '../composables/solicitudes';
 import { formatearFecha, textos } from '../i18n';
 import { destinoInstalar, destinoServicio } from '../utilidades/foco';
 import { destinoIa, MOTORES_LOCALES, PESTANAS_IA, type MotorLocal, type PestanaIa } from '../rutas';
@@ -597,6 +598,21 @@ const filasConexion = computed(() => [
 
       <!-- Común a los dos motores: lo que da su equipo y cuál conviene. -->
       <FranjaEquipoIa v-if="equipoLocal" :equipo="equipoLocal" />
+      <!-- P6: la guía que instala Ollama, recomienda modelos para este equipo y los deja listos. -->
+      <div class="preparar-ia wc-callout" role="note" data-testid="ia-preparar">
+        <span>{{ textos.prepararIa.abrirDetalle }}</span>
+        <div class="preparar-ia-fila">
+          <NButton
+            type="primary"
+            ghost
+            size="small"
+            data-testid="ia-preparar-abrir"
+            @click="solicitudes.prepararIa = true"
+          >
+            {{ textos.prepararIa.abrir }}
+          </NButton>
+        </div>
+      </div>
       <div class="cual-uso" role="note" data-testid="ia-cual-uso">
         <strong>{{ tq.cualUso }}</strong>
         <span>{{ tq.cualUsoOllama }}</span>
@@ -981,6 +997,17 @@ const filasConexion = computed(() => [
   margin: var(--wc-esp-3) 0;
   font-size: var(--wc-texto-sm);
   color: var(--wc-texto-secundario);
+}
+.preparar-ia {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--wc-esp-2) var(--wc-esp-4);
+  margin: var(--wc-esp-3) 0 0;
+}
+.preparar-ia-fila {
+  display: flex;
 }
 .cual-uso strong {
   color: var(--wc-texto-principal);

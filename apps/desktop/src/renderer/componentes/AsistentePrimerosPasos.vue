@@ -42,13 +42,17 @@ import type { ProgresoInstalacion, TipoGenerador } from '../../shared/api';
 import { api, plano, type ErrorIpc } from '../api';
 import { solicitudes } from '../composables/solicitudes';
 import { textos } from '../i18n';
+import { useIaAuto } from '../stores/iaAuto';
 import { usePreferencias } from '../stores/preferencias';
 import { useSitios } from '../stores/sitios';
 import { mensajeDeError } from '../utilidades/errores';
 import { formatoBytes } from '../utilidades/metricas';
+import type { PlanIaAuto } from '../utilidades/primerArranqueIa';
 import AsistenteImportar from './AsistenteImportar.vue';
 import AsistenteImportarPerfil from './AsistenteImportarPerfil.vue';
 import LogoTecnologia from './LogoTecnologia.vue';
+import OpcionIaLocal from './OpcionIaLocal.vue';
+import ProgresoIaAuto from './ProgresoIaAuto.vue';
 import SelectorIdioma from './SelectorIdioma.vue';
 import SelectorTema from './SelectorTema.vue';
 import SelectorPerfilUso from './SelectorPerfilUso.vue';
@@ -58,6 +62,13 @@ const router = useRouter();
 const dialog = useDialog();
 const preferencias = usePreferencias();
 const sitios = useSitios();
+/**
+ * «Preparar la IA local» (P6): va marcada por omisión en el paso del stack y, al llegar al final,
+ * se instala Ollama, se descarga el modelo más liviano que sirve y se asigna, sin más preguntas.
+ */
+const iaAuto = useIaAuto();
+const iaMarcada = ref(true);
+const planIa = ref<PlanIaAuto | null>(null);
 
 /** Pasos del indicador (el resumen final va aparte, sin número). */
 const PASOS = ['bienvenida', 'empezar', 'servidor', 'stack', 'https', 'sitio'] as const;
@@ -138,6 +149,9 @@ watch(
       cambios.value = [];
       reiniciarSitio();
       cola.value = [];
+      iaMarcada.value = true;
+      planIa.value = null;
+      iaAuto.reiniciar();
       bajaProgreso ??= api().on('instalacion:progreso', alProgreso);
       void cargarEstado().then(() => {
         servidorWeb.value = estado.value?.servidorWeb ?? 'nginx';
@@ -186,7 +200,12 @@ function irA(n: number): void {
   confirmandoSalir.value = false;
   // La lista de progreso es del paso que instaló: el siguiente empieza limpio.
   cola.value = [];
-  if (n === FINAL) void comprobar();
+  if (n === FINAL) {
+    void comprobar();
+    if (iaMarcada.value && planIa.value && iaAuto.fase === 'inactivo') {
+      void iaAuto.empezar(planIa.value);
+    }
+  }
   if (PASOS[n] === 'stack') void cargarPlanStack();
   if (PASOS[n] === 'servidor') void cargarPlanServidor();
   if (PASOS[n] === 'sitio') void cargarPlanSitio();
@@ -1178,6 +1197,13 @@ const tituloPaso = computed(() => {
           <p v-if="planStack && !cola.length" class="nota" data-total>
             {{ totalDe(elegidosStack) }}
           </p>
+          <div v-show="!cola.length">
+            <OpcionIaLocal
+              v-model:marcada="iaMarcada"
+              :deshabilitada="instalando"
+              @plan="planIa = $event"
+            />
+          </div>
         </section>
 
         <!-- 4 · Dominios y HTTPS -->
@@ -1324,6 +1350,7 @@ const tituloPaso = computed(() => {
             </template>
           </template>
           <p v-else class="nota">{{ t.final.sinSitio }}</p>
+          <ProgresoIaAuto />
           <h3 class="subtitulo">{{ t.final.cambios }}</h3>
           <ul v-if="cambios.length" class="cambios" data-cambios>
             <li v-for="c in cambios" :key="c">{{ c }}</li>

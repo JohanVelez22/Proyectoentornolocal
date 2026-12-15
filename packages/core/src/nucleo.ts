@@ -189,6 +189,7 @@ import {
   sugerenciasPublicas,
   type SugerenciaModeloPublica,
 } from './ia/sugerenciasOllama';
+import { MANIFIESTO_IA, recomendarIa, type RecomendacionIa } from './ia/recomendacionesIa';
 import { bloqueEnvIa, limpiarRespaldosEnv } from './ia/envIa';
 import { GestorIa } from './ia/gestorIa';
 import { AlmacenUsoIa, type FiltroUsoIa, type ResumenUsoIa } from './ia/usoIa';
@@ -5290,6 +5291,25 @@ export class Nucleo {
   /** Modelos sugeridos con capacidades, tamaño aproximado y memoria recomendada (sin red). */
   modelosSugeridos(): SugerenciaModeloPublica[] {
     return sugerenciasPublicas();
+  }
+
+  /**
+   * Primer arranque de la IA local (P6): el equipo y qué modelos del manifiesto caben en él. Solo
+   * lee (equipo, disco libre y lo ya descargado, si Ollama responde): no descarga nada.
+   */
+  async recomendacionIa(): Promise<RecomendacionIa> {
+    const [equipo, libreBytes, instalados] = await Promise.all([
+      this.infoEquipo(),
+      this.ollama.libreModelos(),
+      this.modelosIa()
+        .then((l) => l.map((m) => m.nombre))
+        .catch(() => []),
+    ]);
+    return recomendarIa(MANIFIESTO_IA, equipo, {
+      libreBytes,
+      carpetaModelos: this.ollama.carpetaModelos(),
+      instalados,
+    });
   }
 
   // ---- Explorador de modelos (IA › Local: Ollama y LM Studio) ----

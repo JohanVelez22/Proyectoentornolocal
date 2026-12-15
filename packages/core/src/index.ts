@@ -156,6 +156,7 @@ export * from './ftp/servidorFtp';
 export * from './ftp/sistemaArchivos';
 export * from './ia/ollama';
 export * from './ia/sugerenciasOllama';
+export * from './ia/recomendacionesIa';
 export type {
   CuantizacionModelo,
   EntradaExplorador,

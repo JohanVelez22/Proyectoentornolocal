@@ -630,6 +630,11 @@ export const PreferenciasUiSchema = z
      * usaba la app no lo ve solo al actualizar.
      */
     asistenteConfigVisto: z.boolean().default(false).catch(false),
+    /**
+     * «Preparar la IA local» (P6) ya se ofreció al abrir: se hizo, se dijo «Ahora no» o ya había
+     * modelos. No se vuelve a abrir solo; sigue en IA › Local.
+     */
+    asistenteIaVisto: z.boolean().default(false).catch(false),
     /** Ya se mostró el aviso de costo al abrir un agente por primera vez. */
     avisoCostoAgentes: z.boolean().default(false).catch(false),
     /** Muestra en la barra lateral las secciones avanzadas (hoy, Contenedores). */
@@ -689,6 +694,7 @@ export const CambiosPreferenciasUiSchema = z.strictObject({
   acento: z.string().regex(ACENTO_UI).nullable().optional(),
   asistenteVisto: z.boolean().optional(),
   asistenteConfigVisto: z.boolean().optional(),
+  asistenteIaVisto: z.boolean().optional(),
   avisoCostoAgentes: z.boolean().optional(),
   seccionesAvanzadas: z.boolean().optional(),
   animacionInicio: z.boolean().optional(),

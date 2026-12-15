@@ -19,7 +19,7 @@ import {
 } from '../chat/documentos';
 import { quitarSecretos } from '../chat/guardia';
 import { MAX_DOCUMENTOS_CHAT, PRESUPUESTO_DOCUMENTOS_LOBO } from '../chat/limitesDocumentos';
-import { tieneVision } from '../equipo/etiquetasModelo';
+import { esModeloEmbeddings, tieneVision } from '../equipo/etiquetasModelo';
 import { ErrorWolf } from '../errores';
 import { errorIa } from '../ia/errores';
 import type { FetchIa } from '../ia/http';
@@ -215,7 +215,7 @@ export interface EstadoLobo {
 
 /** El modelo local a usar: el primero sugerido que esté instalado y, si no, cualquiera que no sea de embeddings. */
 export function elegirModeloLocal(instalados: readonly string[]): string | null {
-  const chat = instalados.filter((m) => !/embed/i.test(m));
+  const chat = instalados.filter((m) => !esModeloEmbeddings(m));
   for (const s of SUGERIDOS) {
     const hallado = chat.find((m) => m === s || m.startsWith(`${s}:`));
     if (hallado) return hallado;
@@ -308,7 +308,7 @@ export class AsistenteLobo {
         motor: 'ollama' as const,
         puerto,
         modelo,
-        embedding: /embed/i.test(modelo),
+        embedding: esModeloEmbeddings(modelo),
       })),
       ollama: 'encendido',
       lmstudio: 'apagado',
