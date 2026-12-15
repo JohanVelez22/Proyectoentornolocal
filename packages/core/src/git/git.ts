@@ -296,6 +296,9 @@ const NO_TOCAN_ARBOL = new Set([
 
 /** Primera clave de `git config --local --list -z` que no es inofensiva, o null. */
 export function claveConfigNoConfiable(salida: string): string | null {
+  /** Remotos con dirección, y los que se nombran con la clave que lo hace. */
+  const conDireccion = new Set<string>(['.']);
+  const nombrados: [nombre: string, clave: string][] = [];
   for (const entrada of salida.split('\0')) {
     if (!entrada) continue;
     const corte = entrada.indexOf('\n');
@@ -328,8 +331,15 @@ export function claveConfigNoConfiable(salida: string): string | null {
     }
     // git-lfs solo con usuario y clave: ningún otro modo de identificarse ante ese servidor.
     if (/^lfs\..+\.access$/.test(normal) && !/^(?:basic|none)$/i.test(valor)) return clave;
+    const remoto = /^remote\.(.+)\.([a-z]+)$/s.exec(normal);
+    if (remoto?.[2] === 'url') conDireccion.add(remoto[1]!);
+    else if (remoto) nombrados.push([remoto[1]!, clave]);
+    else if (/^branch\..+\.(?:remote|pushremote)$/.test(normal) && !DIRECCION_REMOTA.test(valor)) {
+      nombrados.push([valor, clave]);
+    }
   }
-  return null;
+  // Un remoto sin dirección sería, para git, la carpeta de ese nombre dentro del proyecto.
+  return nombrados.find(([nombre]) => !conDireccion.has(nombre))?.[1] ?? null;
 }
 
 /** Lo que siempre se le quita a git: ni monitor de archivos configurable ni el transporte `ext`. */
