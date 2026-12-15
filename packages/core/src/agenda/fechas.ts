@@ -161,7 +161,9 @@ export function proximaOcurrencia(
   if (repetir === 'ninguna') return inicio > despuesDe ? inicio : null;
   if (inicio > despuesDe) return inicio;
   const dias = (despuesDe - inicio) / DIA_MS;
-  const unidad = repetir === 'diaria' ? 1 : repetir === 'semanal' ? 7 : 28;
+  // El mes se cuenta LARGO (31 días): así el estimado nunca pasa de la ocurrencia que toca. Con 28,
+  // una serie mensual de tres años o más empezaba ya en el futuro y se saltaba meses.
+  const unidad = repetir === 'diaria' ? 1 : repetir === 'semanal' ? 7 : 31;
   // Un punto de partida un poco antes del estimado; después se avanza de uno en uno.
   let k = Math.max(0, Math.floor(dias / unidad) - 2);
   for (let i = 0; i < MAX_BUSQUEDA; i++, k++) {
