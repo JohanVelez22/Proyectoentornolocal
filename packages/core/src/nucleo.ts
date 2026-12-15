@@ -9,6 +9,7 @@ import {
   AlmacenCredenciales,
   migrarCredenciales,
   retirarCredencialesMinio,
+  type RecuperacionConfig,
 } from './almacen';
 import {
   BasesDeDatos,
@@ -1620,7 +1621,11 @@ export class Nucleo {
       completarPlataforma(plataforma, new PlataformaWindows(o.ejecutor ?? ejecutorPorDefecto)),
     );
     const eventos = new Eventos<EventosNucleo>();
-    const almacen = new Almacen(rutas);
+    // Una recuperación de config.json se avisa siempre: las de antes de existir el centro de
+    // avisos esperan en esta lista.
+    const recuperaciones: RecuperacionConfig[] = [];
+    let avisarRecuperacion = (r: RecuperacionConfig): void => void recuperaciones.push(r);
+    const almacen = new Almacen(rutas, { alRecuperar: (r) => avisarRecuperacion(r) });
     const leerConfig = () => almacen.leer();
     // Bus interno del supervisor: sus eventos crudos (php-8.4-0, tunel-x) nunca llegan a la UI.
     const internos = new Eventos<EventosNucleo>();
@@ -1651,6 +1656,15 @@ export class Nucleo {
       emitir: (a) => eventos.emit('aviso:nuevo', a),
     });
     avisos.fijarConfig((await leerConfig()).avisos);
+    avisarRecuperacion = (r) =>
+      void avisos.publicar({
+        nivel: r.tipo === 'sitios_apartados' ? 'aviso' : 'error',
+        tipo: 'doctor',
+        codigo: `avisos.config_${r.tipo}`,
+        datos: { fuente: 'config', ...(r.tipo === 'sitios_apartados' ? { n: r.n } : {}) },
+        accion: { ruta: 'proyectos' },
+      });
+    for (const r of recuperaciones.splice(0)) avisarRecuperacion(r);
 
     // sitios y servicios se referencian entre sí: se resuelven de forma perezosa.
     // eslint-disable-next-line prefer-const
@@ -1827,6 +1841,7 @@ export class Nucleo {
     });
     await migrarCredenciales(rutas, almacen, credenciales);
     await credenciales.preparar();
+    await almacen.preparar();
     await retirarCredencialesMinio(credenciales).catch(() => undefined);
     // Servicios de datos a instancias (`mysql` → `mysql@8.4`) antes de readoptar los procesos.
     let avisoInstancias: string | null = null;
