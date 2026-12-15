@@ -278,6 +278,7 @@ export const fr: Textos = {
       'herramientas.descomprimir_destino':
         'Le dossier de destination n’est pas valide (c’est un fichier).',
       'herramientas.descomprimir_ocupado': 'Une extraction est déjà en cours.',
+      ...p11aFr.errores,
       'chat.argumento_invalido': 'Argument non valide : {campo}.',
       'chat.no_existe': 'Cette conversation n’existe plus.',
       'chat.no_guardado':

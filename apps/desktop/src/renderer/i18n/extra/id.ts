@@ -199,6 +199,7 @@ export const idExtra: TextosParciales = {
         'Ada file di tempat yang seharusnya folder (atau sebaliknya): {nombre}.',
       'herramientas.descomprimir_destino': 'Folder tujuan tidak valid (itu sebuah file).',
       'herramientas.descomprimir_ocupado': 'Sudah ada ekstraksi yang berjalan.',
+      ...p11aId.errores,
       'chat.argumento_invalido': 'Argumen tidak valid: {campo}.',
       'chat.no_existe': 'Percakapan itu sudah tidak ada.',
       'chat.no_guardado':

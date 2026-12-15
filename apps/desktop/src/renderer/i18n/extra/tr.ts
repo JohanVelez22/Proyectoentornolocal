@@ -193,6 +193,7 @@ export const trExtra: TextosParciales = {
         'Klasör olacak yerde dosya var (veya tersi): {nombre}.',
       'herramientas.descomprimir_destino': 'Hedef klasör geçerli değil (bir dosya).',
       'herramientas.descomprimir_ocupado': 'Zaten bir çıkarma işlemi sürüyor.',
+      ...p11aTr.errores,
       'chat.argumento_invalido': 'Geçersiz bağımsız değişken: {campo}.',
       'chat.no_existe': 'Bu konuşma artık yok.',
       'chat.no_guardado':

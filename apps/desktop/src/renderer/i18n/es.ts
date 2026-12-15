@@ -264,6 +264,7 @@ export const es = {
         'Hay un archivo donde iría una carpeta (o al revés): {nombre}.',
       'herramientas.descomprimir_destino': 'La carpeta de destino no es válida (es un archivo).',
       'herramientas.descomprimir_ocupado': 'Ya hay una extracción en curso.',
+      ...p11aEs.errores,
       'chat.argumento_invalido': 'Argumento no válido: {campo}.',
       'chat.no_existe': 'Esa conversación ya no existe.',
       'chat.no_guardado':

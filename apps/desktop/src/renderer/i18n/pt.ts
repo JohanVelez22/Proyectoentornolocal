@@ -268,6 +268,7 @@ export const pt: Textos = {
         'Há um arquivo onde iria uma pasta (ou o contrário): {nombre}.',
       'herramientas.descomprimir_destino': 'A pasta de destino não é válida (é um arquivo).',
       'herramientas.descomprimir_ocupado': 'Já há uma extração em andamento.',
+      ...p11aPt.errores,
       'chat.argumento_invalido': 'Argumento inválido: {campo}.',
       'chat.no_existe': 'Essa conversa não existe mais.',
       'chat.no_guardado':

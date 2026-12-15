@@ -206,6 +206,7 @@ export const plExtra: TextosParciales = {
         'Tam, gdzie miał być folder, jest plik (lub odwrotnie): {nombre}.',
       'herramientas.descomprimir_destino': 'Folder docelowy jest nieprawidłowy (to plik).',
       'herramientas.descomprimir_ocupado': 'Rozpakowywanie już trwa.',
+      ...p11aPl.errores,
       'chat.argumento_invalido': 'Nieprawidłowy argument: {campo}.',
       'chat.no_existe': 'Ta rozmowa już nie istnieje.',
       'chat.no_guardado':

@@ -264,6 +264,7 @@ export const en: Textos = {
         'There is a file where a folder would go (or the other way round): {nombre}.',
       'herramientas.descomprimir_destino': 'The destination folder is not valid (it is a file).',
       'herramientas.descomprimir_ocupado': 'An extraction is already in progress.',
+      ...p11aEn.errores,
       'chat.argumento_invalido': 'Invalid argument: {campo}.',
       'chat.no_existe': 'That conversation no longer exists.',
       'chat.no_guardado':

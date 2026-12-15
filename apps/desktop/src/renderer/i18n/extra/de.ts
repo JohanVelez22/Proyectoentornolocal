@@ -210,6 +210,7 @@ export const deExtra: TextosParciales = {
         'Dort, wo ein Ordner hin soll, liegt eine Datei (oder umgekehrt): {nombre}.',
       'herramientas.descomprimir_destino': 'Der Zielordner ist ungültig (es ist eine Datei).',
       'herramientas.descomprimir_ocupado': 'Es läuft bereits ein Entpackvorgang.',
+      ...p11aDe.errores,
       'chat.argumento_invalido': 'Ungültiges Argument: {campo}.',
       'chat.no_existe': 'Diese Unterhaltung existiert nicht mehr.',
       'chat.no_guardado':

@@ -202,6 +202,7 @@ export const ruExtra: TextosParciales = {
         'Там, где должна быть папка, лежит файл (или наоборот): {nombre}.',
       'herramientas.descomprimir_destino': 'Папка назначения недопустима (это файл).',
       'herramientas.descomprimir_ocupado': 'Распаковка уже выполняется.',
+      ...p11aRu.errores,
       'chat.argumento_invalido': 'Недопустимый аргумент: {campo}.',
       'chat.no_existe': 'Этого разговора больше нет.',
       'chat.no_guardado':

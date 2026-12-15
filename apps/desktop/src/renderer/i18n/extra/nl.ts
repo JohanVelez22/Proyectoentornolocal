@@ -204,6 +204,7 @@ export const nlExtra: TextosParciales = {
         'Op de plek van een map staat een bestand (of andersom): {nombre}.',
       'herramientas.descomprimir_destino': 'De doelmap is ongeldig (het is een bestand).',
       'herramientas.descomprimir_ocupado': 'Er loopt al een uitpakbewerking.',
+      ...p11aNl.errores,
       'chat.argumento_invalido': 'Ongeldig argument: {campo}.',
       'chat.no_existe': 'Dat gesprek bestaat niet meer.',
       'chat.no_guardado':

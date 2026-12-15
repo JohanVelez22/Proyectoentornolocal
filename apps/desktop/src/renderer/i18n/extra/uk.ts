@@ -201,6 +201,7 @@ export const ukExtra: TextosParciales = {
         'Там, де має бути папка, лежить файл (або навпаки): {nombre}.',
       'herramientas.descomprimir_destino': 'Папка призначення недійсна (це файл).',
       'herramientas.descomprimir_ocupado': 'Розпакування вже виконується.',
+      ...p11aUk.errores,
       'chat.argumento_invalido': 'Недійсний аргумент: {campo}.',
       'chat.no_existe': 'Цієї розмови більше не існує.',
       'chat.no_guardado':

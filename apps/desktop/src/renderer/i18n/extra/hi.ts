@@ -184,6 +184,7 @@ export const hiExtra: TextosParciales = {
       'herramientas.descomprimir_conflicto': 'जहाँ फ़ोल्डर जाना है वहाँ फ़ाइल है (या उलटा): {nombre}।',
       'herramientas.descomprimir_destino': 'गंतव्य फ़ोल्डर मान्य नहीं है (यह एक फ़ाइल है)।',
       'herramientas.descomprimir_ocupado': 'एक निकासी पहले से चल रही है।',
+      ...p11aHi.errores,
       'chat.argumento_invalido': 'अमान्य तर्क: {campo}।',
       'chat.no_existe': 'वह बातचीत अब मौजूद नहीं है।',
       'chat.no_guardado': 'चैट का इतिहास सहेजा नहीं जा सका। डिस्क की जगह और डेटा फ़ोल्डर की अनुमतियाँ जाँचें।',

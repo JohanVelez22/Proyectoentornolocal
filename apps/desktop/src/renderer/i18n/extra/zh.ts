@@ -173,6 +173,7 @@ export const zhExtra: TextosParciales = {
       'herramientas.descomprimir_conflicto': '应放文件夹的位置已有文件（或相反）：{nombre}。',
       'herramientas.descomprimir_destino': '目标文件夹无效（它是一个文件）。',
       'herramientas.descomprimir_ocupado': '已有一个解压正在进行。',
+      ...p11aZh.errores,
       'chat.argumento_invalido': '参数无效：{campo}。',
       'chat.no_existe': '该对话已不存在。',
       'chat.no_guardado': '无法保存聊天记录。请检查磁盘空间和数据文件夹的权限。',

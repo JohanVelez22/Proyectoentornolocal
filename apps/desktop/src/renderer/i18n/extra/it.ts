@@ -202,6 +202,7 @@ export const itExtra: TextosParciales = {
         'C’è un file dove andrebbe una cartella (o viceversa): {nombre}.',
       'herramientas.descomprimir_destino': 'La cartella di destinazione non è valida (è un file).',
       'herramientas.descomprimir_ocupado': 'È già in corso un’estrazione.',
+      ...p11aIt.errores,
       'chat.argumento_invalido': 'Argomento non valido: {campo}.',
       'chat.no_existe': 'Quella conversazione non esiste più.',
       'chat.no_guardado':

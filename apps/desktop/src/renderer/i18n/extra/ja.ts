@@ -196,6 +196,7 @@ export const jaExtra: TextosParciales = {
         'フォルダになる場所にファイルがあります（またはその逆）: {nombre}。',
       'herramientas.descomprimir_destino': '保存先フォルダが無効です（ファイルです）。',
       'herramientas.descomprimir_ocupado': '既に展開が進行中です。',
+      ...p11aJa.errores,
       'chat.argumento_invalido': '無効な引数: {campo}。',
       'chat.no_existe': 'その会話はもう存在しません。',
       'chat.no_guardado':

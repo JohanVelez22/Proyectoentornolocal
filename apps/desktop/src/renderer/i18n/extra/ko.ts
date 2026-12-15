@@ -190,6 +190,7 @@ export const koExtra: TextosParciales = {
         '폴더가 들어갈 자리에 파일이 있습니다(또는 반대): {nombre}.',
       'herramientas.descomprimir_destino': '대상 폴더가 올바르지 않습니다(파일입니다).',
       'herramientas.descomprimir_ocupado': '이미 압축 풀기가 진행 중입니다.',
+      ...p11aKo.errores,
       'chat.argumento_invalido': '잘못된 인수: {campo}.',
       'chat.no_existe': '해당 대화는 더 이상 존재하지 않습니다.',
       'chat.no_guardado':
