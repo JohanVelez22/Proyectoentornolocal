@@ -18,7 +18,11 @@ import type { Plantillas } from '../plantillas';
 import type { ContextoPaso } from '../pasos';
 import { sanear } from '../recetas';
 import { nombreEjecutable } from '../../plataforma/sistema';
-import { buscarEjecutableWindows } from '../../plataforma/win';
+import {
+  buscarEjecutableEnPath,
+  nombreProgramaEnPath,
+  separadorDelPath,
+} from '../../plataforma/buscar';
 
 /** Lo que necesitan los pasos reales. Todo se inyecta para poder probarlos sin procesos reales. */
 export interface DepsPasos {
@@ -453,19 +457,25 @@ export async function resolverPrograma(
       const carpetas = [carpeta, o.cwd ?? carpeta].map((c) => path.resolve(c));
       const propias = carpetas.map((c) => c.toLowerCase());
       const clave = Object.keys(h.env).find((k) => k.toLowerCase() === 'path') ?? 'Path';
-      const sinProyecto = (h.env[clave] ?? '')
-        .split(';')
+      const valorPath = h.env[clave] ?? '';
+      const separador = separadorDelPath(valorPath);
+      const sinProyecto = valorPath
+        .split(separador)
         .filter((dir) => {
           const limpia = dir.trim().replace(/^"|"$/g, '');
           return limpia === '' || !propias.includes(path.resolve(limpia).toLowerCase());
         })
-        .join(';');
-      const cmd = buscarEjecutableWindows(programa!, {
+        .join(separador);
+      const cmd = buscarEjecutableEnPath(programa!, {
         entorno: { [clave]: sinProyecto },
         existe: existePrograma,
       });
       if (cmd) return { cmd, args: resto };
-      if (carpetas.some((c) => existePrograma(path.join(c, nombreEjecutable(programa!))))) {
+      if (
+        carpetas.some((c) =>
+          existePrograma(path.join(c, nombreProgramaEnPath(programa!, valorPath))),
+        )
+      ) {
         throw new ErrorWolf(
           'proyectos.programa_no_encontrado',
           `No se encontró el programa «${programa!}» en el PATH. Instálelo o escriba su ruta completa.`,

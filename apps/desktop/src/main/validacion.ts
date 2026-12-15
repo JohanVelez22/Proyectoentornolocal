@@ -786,13 +786,14 @@ export class RutasElegidas {
     const t = texto(v, 'carpeta');
     if (this.tiene(t)) return t;
     const k = this.clave(t);
+    const sep = this.plataforma === 'win32' ? '\\' : '/';
     // Nunca la raíz de una unidad (`D:\`) ni la del sistema (`/`): solo un ancestro con nombre.
     const conNombre = k
       .replace(/^[a-z]:/i, '')
-      .split('\\')
+      .split(sep)
       .some((x) => x !== '');
     for (const [ruta, p] of this.rutas) {
-      if (conNombre && p.has('abrir') && ruta.startsWith(`${k}\\`)) return t;
+      if (conNombre && p.has('abrir') && ruta.startsWith(`${k}${sep}`)) return t;
     }
     return this.exigir(v, 'carpeta');
   }

@@ -326,53 +326,74 @@ describe('D47: Maven y Gradle sin shell', () => {
       /Ruby instalado/,
     );
   });
-  it('resolverPrograma: un nombre a secas sale del PATH con su ruta completa, nunca de la carpeta del proyecto', async () => {
-    const rutas = new Rutas(await temp());
-    const d = { runtimes: new Runtimes(rutas) };
-    const proyecto = 'C:\\proy';
-    const sub = 'C:\\proy\\servidor';
-    const instalado = 'C:\\Herramientas\\caddy\\caddy.exe';
-    const con = (Path: string): Herramientas => ({ env: { Path }, versiones: {} });
-    const hay = new Set([
-      path.win32.join(proyecto, 'caddy.exe'),
-      path.win32.join(sub, 'otro.exe'),
-      instalado,
-    ]);
-    const existe = (r: string): boolean => hay.has(r);
-    // Hay un caddy.exe en el proyecto y otro instalado: vale el instalado, aunque la carpeta del
-    // proyecto esté antes en el PATH.
-    const r = await resolverPrograma(
-      ['caddy', 'run'],
-      proyecto,
-      d,
-      con(`.;${proyecto};C:\\Herramientas\\caddy;C:\\Windows\\System32`),
-      { existe },
-    );
-    expect(r).toEqual({ cmd: instalado, args: ['run'] });
-    // Solo está el del proyecto: no se lanza por su nombre a secas.
-    const sinInstalar = con(`.;${proyecto};C:\\Windows\\System32`);
-    await expect(
-      resolverPrograma(['caddy', 'run'], proyecto, d, sinInstalar, { existe }),
-    ).rejects.toMatchObject({
-      codigo: 'proyectos.programa_no_encontrado',
-      datos: { nombre: 'caddy' },
-    });
-    // Tampoco el que está en la carpeta de trabajo del proceso.
-    await expect(
-      resolverPrograma(['otro'], proyecto, d, sinInstalar, { existe, cwd: sub }),
-    ).rejects.toMatchObject({ codigo: 'proyectos.programa_no_encontrado' });
-    // Con ruta explícita se respeta lo escrito.
-    expect(
-      await resolverPrograma(['./caddy.exe', 'run'], proyecto, d, sinInstalar, { existe }),
-    ).toEqual({ cmd: './caddy.exe', args: ['run'] });
-    // Si no está en ningún sitio, el nombre pasa tal cual (el sistema dirá que no existe).
-    expect(await resolverPrograma(['git', 'status'], proyecto, d, sinInstalar, { existe })).toEqual(
-      {
+  it.skipIf(process.platform !== 'win32')(
+    'resolverPrograma: un nombre a secas sale del PATH con su ruta completa, nunca de la carpeta del proyecto',
+    async () => {
+      const rutas = new Rutas(await temp());
+      const d = { runtimes: new Runtimes(rutas) };
+      const proyecto = 'C:\\proy';
+      const sub = 'C:\\proy\\servidor';
+      const instalado = 'C:\\Herramientas\\caddy\\caddy.exe';
+      const con = (Path: string): Herramientas => ({ env: { Path }, versiones: {} });
+      const hay = new Set([
+        path.win32.join(proyecto, 'caddy.exe'),
+        path.win32.join(sub, 'otro.exe'),
+        instalado,
+      ]);
+      const existe = (r: string): boolean => hay.has(r);
+      // Hay un caddy.exe en el proyecto y otro instalado: vale el instalado, aunque la carpeta del
+      // proyecto esté antes en el PATH.
+      const r = await resolverPrograma(
+        ['caddy', 'run'],
+        proyecto,
+        d,
+        con(`.;${proyecto};C:\\Herramientas\\caddy;C:\\Windows\\System32`),
+        { existe },
+      );
+      expect(r).toEqual({ cmd: instalado, args: ['run'] });
+      // Solo está el del proyecto: no se lanza por su nombre a secas.
+      const sinInstalar = con(`.;${proyecto};C:\\Windows\\System32`);
+      await expect(
+        resolverPrograma(['caddy', 'run'], proyecto, d, sinInstalar, { existe }),
+      ).rejects.toMatchObject({
+        codigo: 'proyectos.programa_no_encontrado',
+        datos: { nombre: 'caddy' },
+      });
+      // Tampoco el que está en la carpeta de trabajo del proceso.
+      await expect(
+        resolverPrograma(['otro'], proyecto, d, sinInstalar, { existe, cwd: sub }),
+      ).rejects.toMatchObject({ codigo: 'proyectos.programa_no_encontrado' });
+      // Con ruta explícita se respeta lo escrito.
+      expect(
+        await resolverPrograma(['./caddy.exe', 'run'], proyecto, d, sinInstalar, { existe }),
+      ).toEqual({ cmd: './caddy.exe', args: ['run'] });
+      // Si no está en ningún sitio, el nombre pasa tal cual (el sistema dirá que no existe).
+      expect(
+        await resolverPrograma(['git', 'status'], proyecto, d, sinInstalar, { existe }),
+      ).toEqual({
         cmd: 'git',
         args: ['status'],
-      },
-    );
-  });
+      });
+    },
+  );
+
+  it.skipIf(process.platform === 'win32')(
+    'resolverPrograma en Linux y macOS: sale del PATH con su ruta completa, nunca del proyecto',
+    async () => {
+      const d = { runtimes: new Runtimes(new Rutas(await temp())) };
+      const con = (PATH: string): Herramientas => ({ env: { PATH }, versiones: {} });
+      const hay = new Set(['/proy/caddy', '/opt/caddy/caddy']);
+      const existe = (r: string): boolean => hay.has(r);
+      await expect(
+        resolverPrograma(['caddy', 'run'], '/proy', d, con('.:/proy:/opt/caddy:/usr/bin'), {
+          existe,
+        }),
+      ).resolves.toEqual({ cmd: '/opt/caddy/caddy', args: ['run'] });
+      await expect(
+        resolverPrograma(['caddy', 'run'], '/proy', d, con('.:/proy:/usr/bin'), { existe }),
+      ).rejects.toMatchObject({ codigo: 'proyectos.programa_no_encontrado' });
+    },
+  );
 
   it('resolverPrograma lleva `go` al go.exe del runtime del proyecto (D39)', async () => {
     // Sin esto `go run .` salía como «go» a secas y el lanzador rechazaba el proceso (go.exe).

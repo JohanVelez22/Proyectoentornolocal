@@ -28,7 +28,7 @@ import type { Ejecutor, Lanzador } from '../plataforma/tipos';
 import { ejecutorPorDefecto } from '../plataforma/win';
 import { enmascararSecretos } from '../patronesSecretos';
 import { sanear } from '../proyectos/recetas';
-import { buscarEjecutableWindows } from '../plataforma/win';
+import { buscarEjecutableEnPath } from '../plataforma/buscar';
 import { carpetaGitUsuario } from '../plataforma/winget';
 
 /** Lo preparado para el próximo commit, listo para describir con una IA. */
@@ -525,7 +525,7 @@ export class Git {
    * PATH de este proceso sea el de antes.
    */
   buscar(nombre: 'git' | 'gh'): string | null {
-    return buscarEjecutableWindows(nombre, {
+    return buscarEjecutableEnPath(nombre, {
       entorno: this.entorno,
       existe: this.existe,
       extras: rutasConocidas(nombre, this.entorno),
