@@ -20,6 +20,7 @@ import { p11aIt } from '../p11a/it';
 import { p2It } from '../p2/it';
 import { p3It } from '../p3/it';
 import { p6It } from '../p6/it';
+import { p7It } from '../p7/it';
 import { q5bIt } from '../q5b/it';
 import { telegramPantallaIt } from '../telegramPantalla/it';
 
@@ -76,6 +77,7 @@ export const itExtra: TextosParciales = {
     codigos: {
       ...terminalRemotaIt.codigos,
       ...agendaIt.codigos,
+      ...p7It.codigos,
       ...editoresIt.codigos,
       ...githubIt.codigos,
       ...piezasTerminalIt.codigos,
@@ -7050,6 +7052,7 @@ export const itExtra: TextosParciales = {
   p2: p2It,
   p3: p3It,
   prepararIa: p6It,
+  p7: p7It.ui,
   telegramPantalla: telegramPantallaIt,
   github: githubIt.ui,
   primerosPasos: {

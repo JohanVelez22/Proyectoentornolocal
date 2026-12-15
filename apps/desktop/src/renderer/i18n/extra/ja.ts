@@ -20,6 +20,7 @@ import { p11aJa } from '../p11a/ja';
 import { p2Ja } from '../p2/ja';
 import { p3Ja } from '../p3/ja';
 import { p6Ja } from '../p6/ja';
+import { p7Ja } from '../p7/ja';
 import { q5bJa } from '../q5b/ja';
 import { telegramPantallaJa } from '../telegramPantalla/ja';
 
@@ -72,6 +73,7 @@ export const jaExtra: TextosParciales = {
     codigos: {
       ...terminalRemotaJa.codigos,
       ...agendaJa.codigos,
+      ...p7Ja.codigos,
       ...editoresJa.codigos,
       ...githubJa.codigos,
       ...piezasTerminalJa.codigos,
@@ -6964,6 +6966,7 @@ export const jaExtra: TextosParciales = {
   p2: p2Ja,
   p3: p3Ja,
   prepararIa: p6Ja,
+  p7: p7Ja.ui,
   telegramPantalla: telegramPantallaJa,
   github: githubJa.ui,
   primerosPasos: {

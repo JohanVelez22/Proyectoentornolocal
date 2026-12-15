@@ -89,6 +89,12 @@ const MIGRADOS: string[] = [
   'componentes/SeccionActualizaciones.vue',
   'componentes/SeccionAcercaDe.vue',
   'componentes/herramientas/AreaJuego.vue',
+  // Retos guiados del Área de juego (P7): nacen con los tokens.
+  'componentes/herramientas/RetosGuiados.vue',
+  'componentes/herramientas/juego/EditorReto.vue',
+  'componentes/herramientas/juego/MapaRetos.vue',
+  'componentes/herramientas/juego/InsigniasJuego.vue',
+  'componentes/herramientas/juego/RafagaPixeles.vue',
   // D2b: tarjeta «Disco» de Rendimiento.
   'componentes/TarjetaActividadDisco.vue',
   // G3b: inspector de peticiones y su tarjeta en Túneles.

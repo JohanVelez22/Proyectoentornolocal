@@ -20,6 +20,7 @@ import { p11aZh } from '../p11a/zh';
 import { p2Zh } from '../p2/zh';
 import { p3Zh } from '../p3/zh';
 import { p6Zh } from '../p6/zh';
+import { p7Zh } from '../p7/zh';
 import { q5bZh } from '../q5b/zh';
 import { telegramPantallaZh } from '../telegramPantalla/zh';
 
@@ -71,6 +72,7 @@ export const zhExtra: TextosParciales = {
     codigos: {
       ...terminalRemotaZh.codigos,
       ...agendaZh.codigos,
+      ...p7Zh.codigos,
       ...editoresZh.codigos,
       ...githubZh.codigos,
       ...piezasTerminalZh.codigos,
@@ -6376,6 +6378,7 @@ export const zhExtra: TextosParciales = {
   p2: p2Zh,
   p3: p3Zh,
   prepararIa: p6Zh,
+  p7: p7Zh.ui,
   telegramPantalla: telegramPantallaZh,
   github: githubZh.ui,
   primerosPasos: {

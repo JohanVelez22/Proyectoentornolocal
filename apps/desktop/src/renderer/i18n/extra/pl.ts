@@ -20,6 +20,7 @@ import { p11aPl } from '../p11a/pl';
 import { p2Pl } from '../p2/pl';
 import { p3Pl } from '../p3/pl';
 import { p6Pl } from '../p6/pl';
+import { p7Pl } from '../p7/pl';
 import { q5bPl } from '../q5b/pl';
 import { telegramPantallaPl } from '../telegramPantalla/pl';
 
@@ -82,6 +83,7 @@ export const plExtra: TextosParciales = {
     codigos: {
       ...terminalRemotaPl.codigos,
       ...agendaPl.codigos,
+      ...p7Pl.codigos,
       ...editoresPl.codigos,
       ...githubPl.codigos,
       ...piezasTerminalPl.codigos,
@@ -7047,6 +7049,7 @@ export const plExtra: TextosParciales = {
   p2: p2Pl,
   p3: p3Pl,
   prepararIa: p6Pl,
+  p7: p7Pl.ui,
   telegramPantalla: telegramPantallaPl,
   github: githubPl.ui,
   primerosPasos: {

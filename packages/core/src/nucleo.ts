@@ -545,6 +545,10 @@ import {
   type LenguajeJuego,
   type ResultadoJuego,
 } from './herramientas/areaJuego';
+import { AlmacenProgresoJuego, type TableroJuego } from './herramientas/progresoJuego';
+import { RetosGuiados, type IntentoReto } from './herramientas/retosGuiados';
+import { catalogoRetos, type TextoReto } from './herramientas/retosJuego';
+import { buscarBashJuego } from './plataforma/bashJuego';
 import {
   abrirFragmento,
   guardarFragmento,
@@ -7272,8 +7276,17 @@ export class Nucleo {
 
   private areaJuegoServ?: AreaJuego;
 
-  /** Área de juego de código (G2e): intérpretes del catálogo por ruta absoluta, uno a la vez. */
+  /**
+   * Área de juego de código (G2e, P7): intérpretes del catálogo por ruta absoluta, uno a la vez.
+   * SQL usa el SQLite que trae Python (en memoria); Bash, el del sistema (en Windows, el de Git).
+   */
   private areaJuego(): AreaJuego {
+    const BASH = 'sistema';
+    const runtimeDe = (l: LenguajeJuego): TipoRuntime => {
+      if (l === 'javascript') return 'node';
+      if (l === 'sql') return 'python';
+      return l as TipoRuntime;
+    };
     this.areaJuegoServ ??= new AreaJuego({
       versiones: async (l: LenguajeJuego) => {
         if (l === 'php') {
@@ -7282,17 +7295,74 @@ export class Nucleo {
             .reverse();
           return { versiones: ramas, predeterminada: await this.composer.phpPorDefecto() };
         }
-        const tipo = l === 'javascript' ? 'node' : 'python';
+        if (l === 'bash') {
+          return buscarBashJuego() === null
+            ? { versiones: [], predeterminada: null }
+            : { versiones: [BASH], predeterminada: BASH };
+        }
+        const tipo = runtimeDe(l);
         const versiones = await this.runtimes.instalados(tipo);
         return { versiones, predeterminada: await this.versionPreferida(tipo, versiones) };
       },
       exe: (l: LenguajeJuego, version: string) => {
         if (l === 'php') return path.join(this.rutas.bin('php', version), nombreEjecutable('php'));
-        const tipo = l === 'javascript' ? 'node' : 'python';
+        if (l === 'bash') {
+          const bash = buscarBashJuego();
+          if (bash === null) {
+            throw new ErrorWolf('herramientas.juego_sin_runtime', 'Bash no está instalado.', {
+              lenguaje: l,
+            });
+          }
+          return bash.exe;
+        }
+        const tipo = runtimeDe(l);
         return path.join(this.rutas.bin(tipo, version), ejecutableDe(tipo)!);
       },
+      rutas: (l: LenguajeJuego) => (l === 'bash' ? (buscarBashJuego()?.rutas ?? []) : []),
     });
     return this.areaJuegoServ;
+  }
+
+  private retosGuiadosServ?: RetosGuiados;
+
+  /** Retos guiados (P7): catálogo de la aplicación y progreso en `etc/juego-progreso.json`. */
+  private retosGuiados(): RetosGuiados {
+    this.retosGuiadosServ ??= new RetosGuiados({
+      area: this.areaJuego(),
+      almacen: new AlmacenProgresoJuego({ ruta: this.rutas.juegoProgreso() }),
+      catalogo: catalogoRetos,
+    });
+    return this.retosGuiadosServ;
+  }
+
+  /** Mapa de retos por lenguaje con el progreso (sin soluciones ni pruebas ocultas). */
+  juegoTablero(): Promise<TableroJuego> {
+    return this.retosGuiados().tablero();
+  }
+
+  /** Comprueba el código de un reto con todas sus pruebas y anota el intento. */
+  juegoRetoProbar(pedido: unknown): Promise<IntentoReto> {
+    return this.retosGuiados().probar(pedido);
+  }
+
+  /** Entrega la siguiente pista del reto (queda anotada). */
+  juegoRetoPista(id: unknown): Promise<{ pista: TextoReto | null; tablero: TableroJuego }> {
+    return this.retosGuiados().pista(id);
+  }
+
+  /** Entrega la solución, solo después de intentarlo. */
+  juegoRetoSolucion(id: unknown): Promise<{ solucion: string; tablero: TableroJuego }> {
+    return this.retosGuiados().solucion(id);
+  }
+
+  /** Sonido al superar un reto (apagado por omisión). */
+  juegoSonido(activo: unknown): Promise<TableroJuego> {
+    return this.retosGuiados().sonido(activo);
+  }
+
+  /** Borra el progreso de los retos; exige `confirmado`. */
+  juegoProgresoReiniciar(o: { confirmado: unknown }): Promise<TableroJuego> {
+    return this.retosGuiados().reiniciar(o);
   }
 
   /** Lenguajes del área de juego con las versiones instaladas y la predeterminada de cada uno. */

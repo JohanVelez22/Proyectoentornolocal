@@ -264,6 +264,9 @@ import type {
   ResultadoJuego,
   FragmentoAbierto,
   LenguajeJuego,
+  TableroJuego,
+  IntentoReto,
+  TextoReto,
   ProgresoDescompresion,
   ProgresoCompresion,
   ResultadoDescompresion,
@@ -776,6 +779,9 @@ export type {
   ResultadoJuego,
   FragmentoAbierto,
   LenguajeJuego,
+  TableroJuego,
+  IntentoReto,
+  TextoReto,
   ProgresoDescompresion,
   ProgresoCompresion,
   ResultadoDescompresion,
@@ -3315,8 +3321,24 @@ export interface ApiEntorno {
       codigo: string,
       lenguaje: LenguajeJuego,
     ): Promise<{ archivo: string; bytes: number }>;
-    /** Lee un fragmento de un archivo elegido con `sistema.elegirArchivo` (.php, .js, .mjs, .cjs, .py). */
+    /** Lee un fragmento de un archivo elegido con `sistema.elegirArchivo` (.php, .js, .py, .sql, .go, .java, .sh). */
     juegoAbrir(ruta: string): Promise<FragmentoAbierto>;
+    /** Retos guiados (P7): mapa por lenguaje con el progreso; sin soluciones ni pruebas ocultas. */
+    juegoTablero(): Promise<TableroJuego>;
+    /** Ejecuta el código con todas las pruebas del reto (mismos límites que `juegoEjecutar`) y anota el intento. */
+    juegoRetoProbar(pedido: {
+      id: string;
+      codigo: string;
+      version: string | null;
+    }): Promise<IntentoReto>;
+    /** Entrega la siguiente pista del reto (queda anotada y resta puntos); null si no quedan. */
+    juegoRetoPista(id: string): Promise<{ pista: TextoReto | null; tablero: TableroJuego }>;
+    /** Entrega la solución; el núcleo la niega hasta que se haya intentado. */
+    juegoRetoSolucion(id: string): Promise<{ solucion: string; tablero: TableroJuego }>;
+    /** Sonido al superar un reto (apagado por omisión). */
+    juegoSonido(activo: boolean): Promise<TableroJuego>;
+    /** Borra puntos, rachas e insignias. `confirmado` sale del diálogo de confirmación. */
+    juegoProgresoReiniciar(confirmado: boolean): Promise<TableroJuego>;
     /**
      * Optimiza un PDF en un hilo aparte; solo escribe el archivo nuevo si pesa menos
      * (`mejoro: false` y `archivo: null` si no).
@@ -4767,6 +4789,12 @@ export const RUTAS_IPC = [
   'herramientas.juegoDetener',
   'herramientas.juegoGuardar',
   'herramientas.juegoAbrir',
+  'herramientas.juegoTablero',
+  'herramientas.juegoRetoProbar',
+  'herramientas.juegoRetoPista',
+  'herramientas.juegoRetoSolucion',
+  'herramientas.juegoSonido',
+  'herramientas.juegoProgresoReiniciar',
   'herramientas.optimizarPdf',
   'herramientas.conversionesDocumento',
   'herramientas.operarPdf',

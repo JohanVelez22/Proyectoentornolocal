@@ -135,7 +135,7 @@ describe('validarPedidoJuego', () => {
   it('rechaza lenguajes, versiones, NUL y tamaños que no valen', () => {
     for (const malo of [
       pedido({ lenguaje: 'ruby' }),
-      pedido({ lenguaje: 'bash' }),
+      pedido({ lenguaje: 'cobol' }),
       pedido({ version: '../../x' }),
       pedido({ version: 5 }),
       pedido({ codigo: 'a\0b' }),
@@ -420,6 +420,10 @@ describe('AreaJuego (con proceso falso)', () => {
         { lenguaje: 'php', versiones: [], predeterminada: null },
         { lenguaje: 'javascript', versiones: ['3.13'], predeterminada: '3.13' },
         { lenguaje: 'python', versiones: ['3.13'], predeterminada: '3.13' },
+        { lenguaje: 'sql', versiones: ['3.13'], predeterminada: '3.13' },
+        { lenguaje: 'go', versiones: ['3.13'], predeterminada: '3.13' },
+        { lenguaje: 'java', versiones: ['3.13'], predeterminada: '3.13' },
+        { lenguaje: 'bash', versiones: ['3.13'], predeterminada: '3.13' },
       ],
     });
   });

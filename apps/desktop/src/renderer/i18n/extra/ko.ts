@@ -20,6 +20,7 @@ import { p11aKo } from '../p11a/ko';
 import { p2Ko } from '../p2/ko';
 import { p3Ko } from '../p3/ko';
 import { p6Ko } from '../p6/ko';
+import { p7Ko } from '../p7/ko';
 import { q5bKo } from '../q5b/ko';
 import { telegramPantallaKo } from '../telegramPantalla/ko';
 
@@ -71,6 +72,7 @@ export const koExtra: TextosParciales = {
     codigos: {
       ...terminalRemotaKo.codigos,
       ...agendaKo.codigos,
+      ...p7Ko.codigos,
       ...editoresKo.codigos,
       ...githubKo.codigos,
       ...piezasTerminalKo.codigos,
@@ -6791,6 +6793,7 @@ export const koExtra: TextosParciales = {
   p2: p2Ko,
   p3: p3Ko,
   prepararIa: p6Ko,
+  p7: p7Ko.ui,
   telegramPantalla: telegramPantallaKo,
   github: githubKo.ui,
   primerosPasos: {

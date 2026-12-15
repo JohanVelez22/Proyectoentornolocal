@@ -273,6 +273,7 @@ import {
   servicioInstalable,
   texto,
   textoAcotado,
+  idRetoJuego,
   textoLibre,
   MAX_TEXTO_PLANTILLAS,
   nombresPlantillas,
@@ -4063,6 +4064,27 @@ const TABLA: Record<RutaIpc, Manejador> = {
     );
   },
   'herramientas.juegoAbrir': (n, s, ruta) => n.juegoAbrir(s.elegidas.exigir(ruta, 'archivo')),
+  // Retos guiados (P7): el reto se nombra por su id del catálogo (forma fija) y el código es texto
+  // acotado; las pruebas, el plazo y el lenguaje los pone el núcleo, nunca la ventana.
+  'herramientas.juegoTablero': (n) => n.juegoTablero(),
+  'herramientas.juegoRetoProbar': (n, _s, pedido) => {
+    const o = objetoPlano<Record<string, unknown>>(pedido, 'pedido');
+    const codigo = o['codigo'];
+    if (typeof codigo !== 'string' || codigo.length > LIMITES_JUEGO.codigoMax) {
+      throw new Error('Argumento no válido: codigo');
+    }
+    return n.juegoRetoProbar({
+      id: idRetoJuego(o['id']),
+      codigo,
+      version: o['version'] === null ? null : textoAcotado(o['version'], 1, 40, 'version'),
+    });
+  },
+  'herramientas.juegoRetoPista': (n, _s, id) => n.juegoRetoPista(idRetoJuego(id)),
+  'herramientas.juegoRetoSolucion': (n, _s, id) => n.juegoRetoSolucion(idRetoJuego(id)),
+  'herramientas.juegoSonido': (n, _s, activo) => n.juegoSonido(booleano(activo, 'activo')),
+  // Borrar el progreso: `confirmado` viene del diálogo; sin `true` el núcleo no borra nada.
+  'herramientas.juegoProgresoReiniciar': (n, _s, confirmado) =>
+    n.juegoProgresoReiniciar({ confirmado: confirmado === true }),
   // Conversor de documentos (D34): el origen sale de un diálogo "Abrir", el destino de uno "Guardar"
   // y el formato es de una lista fija. El núcleo no pisa nada y fuerza la extensión del formato.
   'herramientas.conversionesDocumento': (n) => n.conversionesDocumento(),

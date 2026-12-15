@@ -1043,6 +1043,13 @@ const api: ApiEntorno = {
     juegoGuardar: (destino, codigo, lenguaje) =>
       invocar('herramientas.juegoGuardar', destino, codigo, lenguaje),
     juegoAbrir: (ruta) => invocar('herramientas.juegoAbrir', ruta),
+    juegoTablero: () => invocar('herramientas.juegoTablero'),
+    juegoRetoProbar: (pedido) => invocar('herramientas.juegoRetoProbar', pedido),
+    juegoRetoPista: (id) => invocar('herramientas.juegoRetoPista', id),
+    juegoRetoSolucion: (id) => invocar('herramientas.juegoRetoSolucion', id),
+    juegoSonido: (activo) => invocar('herramientas.juegoSonido', activo),
+    juegoProgresoReiniciar: (confirmado) =>
+      invocar('herramientas.juegoProgresoReiniciar', confirmado),
     optimizarPdf: (origen, destino) => invocar('herramientas.optimizarPdf', origen, destino),
     conversionesDocumento: () => invocar('herramientas.conversionesDocumento'),
     operarPdf: (operacion) => invocar('herramientas.operarPdf', operacion),

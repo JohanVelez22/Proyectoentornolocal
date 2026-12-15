@@ -20,6 +20,7 @@ import { p11aNl } from '../p11a/nl';
 import { p2Nl } from '../p2/nl';
 import { p3Nl } from '../p3/nl';
 import { p6Nl } from '../p6/nl';
+import { p7Nl } from '../p7/nl';
 import { q5bNl } from '../q5b/nl';
 import { telegramPantallaNl } from '../telegramPantalla/nl';
 
@@ -77,6 +78,7 @@ export const nlExtra: TextosParciales = {
     codigos: {
       ...terminalRemotaNl.codigos,
       ...agendaNl.codigos,
+      ...p7Nl.codigos,
       ...editoresNl.codigos,
       ...githubNl.codigos,
       ...piezasTerminalNl.codigos,
@@ -7105,6 +7107,7 @@ export const nlExtra: TextosParciales = {
   p2: p2Nl,
   p3: p3Nl,
   prepararIa: p6Nl,
+  p7: p7Nl.ui,
   telegramPantalla: telegramPantallaNl,
   github: githubNl.ui,
   primerosPasos: {

@@ -20,6 +20,7 @@ import { p11aTr } from '../p11a/tr';
 import { p2Tr } from '../p2/tr';
 import { p3Tr } from '../p3/tr';
 import { p6Tr } from '../p6/tr';
+import { p7Tr } from '../p7/tr';
 import { q5bTr } from '../q5b/tr';
 import { telegramPantallaTr } from '../telegramPantalla/tr';
 
@@ -75,6 +76,7 @@ export const trExtra: TextosParciales = {
     codigos: {
       ...terminalRemotaTr.codigos,
       ...agendaTr.codigos,
+      ...p7Tr.codigos,
       ...editoresTr.codigos,
       ...githubTr.codigos,
       ...piezasTerminalTr.codigos,
@@ -6898,6 +6900,7 @@ export const trExtra: TextosParciales = {
   p2: p2Tr,
   p3: p3Tr,
   prepararIa: p6Tr,
+  p7: p7Tr.ui,
   telegramPantalla: telegramPantallaTr,
   github: githubTr.ui,
   primerosPasos: {
