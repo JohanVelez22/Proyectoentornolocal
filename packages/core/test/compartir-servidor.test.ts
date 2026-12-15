@@ -15,7 +15,12 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { crearDetectorSensible } from '../src/herramientas/archivoSensible';
 import { detectorCompartir, firmaCoincide } from '../src/compartir/contenido';
 import { execFileSync } from 'node:child_process';
-import { ServidorCompartir, type AccesoCompartido } from '../src/compartir/servidor';
+import {
+  ESPERA_CLAVE_MS,
+  MAX_FALLOS_CLAVE,
+  ServidorCompartir,
+  type AccesoCompartido,
+} from '../src/compartir/servidor';
 
 const TOKEN = 'Tok3n_de-prueba_0123456789abc';
 let base: string;
@@ -72,6 +77,7 @@ async function iniciar(
     proveedor: 'cloudflare-rapido' | 'ngrok' | null;
     plazoMs: number;
     autenticacion: { usuario: string; clave: string };
+    ahora: () => number;
   }> = {},
 ): Promise<ServidorCompartir> {
   const s = await ServidorCompartir.iniciar({
@@ -84,6 +90,7 @@ async function iniciar(
     ...(o.proveedor !== undefined ? { proveedor: o.proveedor } : {}),
     ...(o.plazoMs ? { plazoMs: o.plazoMs } : {}),
     ...(o.autenticacion ? { autenticacion: o.autenticacion } : {}),
+    ...(o.ahora ? { ahora: o.ahora } : {}),
   });
   servidores.push(s);
   return s;
@@ -608,6 +615,40 @@ describe('G1 (d): usuario y contraseña opcionales (Basic)', () => {
       { Authorization: 'Basic' },
     ]) {
       expect((await pedir(s.puerto, `/${TOKEN}/a.txt`, { cabeceras })).codigo).toBe(401);
+    }
+  });
+
+  it('tras varias claves equivocadas seguidas la dirección espera, aunque luego acierte', async () => {
+    let reloj = 1_000_000;
+    const s = await iniciar({ autenticacion: AUTH, ahora: () => reloj });
+    const ruta = `/${TOKEN}/a.txt`;
+    // Pedir sin credenciales (lo primero que hace un navegador) no cuenta como intento.
+    for (let i = 0; i < MAX_FALLOS_CLAVE + 5; i++) {
+      expect((await pedir(s.puerto, ruta)).codigo).toBe(401);
+    }
+    for (let i = 0; i < MAX_FALLOS_CLAVE; i++) {
+      const r = await pedir(s.puerto, ruta, { cabeceras: basic('ana', `mala-${i}`) });
+      expect(r.codigo).toBe(401);
+    }
+    const buena = { cabeceras: basic(AUTH.usuario, AUTH.clave) };
+    const enEspera = await pedir(s.puerto, ruta, buena);
+    expect(enEspera.codigo).toBe(429);
+    expect(Number(enEspera.cabeceras['retry-after'])).toBeGreaterThan(0);
+    expect(enEspera.cuerpo.length).toBe(0);
+    // Pasada la espera, vuelve a tener sus intentos.
+    reloj += ESPERA_CLAVE_MS + 1;
+    expect((await pedir(s.puerto, ruta, buena)).codigo).toBe(200);
+  });
+
+  it('acertar la clave pone a cero los intentos de esa dirección', async () => {
+    const s = await iniciar({ autenticacion: AUTH });
+    const ruta = `/${TOKEN}/a.txt`;
+    for (let vuelta = 0; vuelta < 3; vuelta++) {
+      for (let i = 0; i < MAX_FALLOS_CLAVE - 1; i++) {
+        await pedir(s.puerto, ruta, { cabeceras: basic('ana', 'mala') });
+      }
+      const r = await pedir(s.puerto, ruta, { cabeceras: basic(AUTH.usuario, AUTH.clave) });
+      expect(r.codigo).toBe(200);
     }
   });
 
