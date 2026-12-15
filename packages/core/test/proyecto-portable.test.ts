@@ -467,6 +467,9 @@ describe('exportar un proyecto', () => {
     expect(nada.archivos.total).toBe(7);
     expect(nada.archivos.excluidos).toBeGreaterThanOrEqual(5);
     expect(nada.env).toEqual({ existe: true, ejemplo: 'archivo' });
+    // N5: la plantilla del .env viaja tal cual entre los archivos, y la vista lo dice.
+    expect(nada.archivos.plantillasEnv).toEqual(['.env.example']);
+    expect(nada.archivos.repositorio).toBe(false);
     expect(nada.base).toMatchObject({ disponible: true, tamanoBytes: 4096 });
     expect(todo.bytesEstimados).toBeGreaterThan(nada.bytesEstimados + 4096);
     expect(d.volcarBase).not.toHaveBeenCalled();

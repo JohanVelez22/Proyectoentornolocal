@@ -15,6 +15,12 @@ export const p11cId: TextosP11c = {
       'Program "{nombre}" tidak ditemukan di PATH. Pasang program itu atau tulis jalur lengkapnya di perintah.',
   },
   ui: {
+    portable: {
+      avisoHistorial:
+        'Seluruh riwayat git ikut serta: semua yang pernah di-commit, termasuk yang kemudian dihapus. Periksa bahwa commit lama tidak memuat kunci sebelum membagikan berkas.',
+      avisoPlantillaEnv:
+        '{archivos} ikut serta apa adanya, tanpa enkripsi: pastikan hanya berisi nilai contoh dan tidak ada kunci asli.',
+    },
     confianza: {
       gitApagado: 'Proyek belum dipercaya: hook dan filter git repositori ini dimatikan.',
       remotoApagado:

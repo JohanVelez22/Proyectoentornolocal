@@ -12,7 +12,7 @@ import { cifrarConFrase, LlaveFrase, validarFrase } from '../../perfiles/cifrado
 import { sha256Archivo } from '../../perfiles/exportar';
 import { sufijoDe } from '../../sitios/sufijos';
 import { usaApache, type Sitio } from '../../tipos';
-import { ejemploDeProyecto, leerArchivoEnv } from './envPortable';
+import { ejemploDeProyecto, leerArchivoEnv, NOMBRES_EJEMPLO_ENV } from './envPortable';
 import {
   docrootDeTipo,
   EXTENSION_PROYECTO,
@@ -193,6 +193,9 @@ const BYTES_MANIFIESTO = 2048;
  * Vista previa de la exportación: qué entra con esas casillas y cuánto pesaría (sin comprimir).
  * Solo lee; no escribe ni vuelca nada.
  */
+/** Cuántas plantillas del `.env` se nombran en la vista previa. */
+const MAX_PLANTILLAS_ENV = 5;
+
 export async function vistaExportarProyecto(
   d: DepsExportarProyecto,
   p: PedidoVistaExportar,
@@ -227,6 +230,11 @@ export async function vistaExportarProyecto(
       bytes: recogido.bytes,
       excluidos: recogido.excluidos,
       repositorio,
+      plantillasEnv: recogido.archivos
+        .map((a) => a.rel)
+        .filter((rel) => NOMBRES_EJEMPLO_ENV.includes(rel.slice(rel.lastIndexOf('/') + 1)))
+        .filter((rel) => !rel.startsWith('.git/'))
+        .slice(0, MAX_PLANTILLAS_ENV),
     },
     env: { existe: env !== null, ejemplo: ejemplo?.origen ?? 'ninguno' },
     bytesEstimados: bytes,

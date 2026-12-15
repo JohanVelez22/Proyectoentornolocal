@@ -17,6 +17,12 @@ export const p11cEs = {
       'No se encontró el programa «{nombre}» en el PATH. Instálelo o escriba su ruta completa en el comando.',
   },
   ui: {
+    portable: {
+      avisoHistorial:
+        'Viaja el historial completo de git: todo lo que alguna vez se confirmó, también lo que se borró después. Revise que no haya claves en commits antiguos antes de compartir el archivo.',
+      avisoPlantillaEnv:
+        '{archivos} viaja tal cual, sin cifrar: compruebe que solo tenga valores de ejemplo y ninguna clave real.',
+    },
     confianza: {
       gitApagado:
         'Proyecto no confiado: los hooks y filtros de git de este repositorio están apagados.',

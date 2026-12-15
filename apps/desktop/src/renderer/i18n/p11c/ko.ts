@@ -15,6 +15,12 @@ export const p11cKo: TextosP11c = {
       'PATH에서 프로그램 "{nombre}"을(를) 찾을 수 없습니다. 설치하거나 명령에 전체 경로를 입력하십시오.',
   },
   ui: {
+    portable: {
+      avisoHistorial:
+        'git 기록 전체가 함께 내보내집니다. 커밋된 적이 있는 모든 내용이며 나중에 삭제한 것도 포함됩니다. 파일을 공유하기 전에 오래된 커밋에 키가 없는지 확인하세요.',
+      avisoPlantillaEnv:
+        '{archivos}은(는) 암호화 없이 그대로 내보내집니다. 예시 값만 있고 실제 키가 없는지 확인하세요.',
+    },
     confianza: {
       gitApagado: '신뢰하지 않는 프로젝트: 이 저장소의 git 훅과 필터가 꺼져 있습니다.',
       remotoApagado:

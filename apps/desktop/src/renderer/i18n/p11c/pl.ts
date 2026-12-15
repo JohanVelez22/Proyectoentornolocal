@@ -15,6 +15,12 @@ export const p11cPl: TextosP11c = {
       'Nie znaleziono programu „{nombre}” w zmiennej PATH. Proszę go zainstalować lub podać w poleceniu pełną ścieżkę.',
   },
   ui: {
+    portable: {
+      avisoHistorial:
+        'Eksportowana jest cała historia git: wszystko, co kiedykolwiek zatwierdzono, także to, co później usunięto. Przed udostępnieniem pliku sprawdź, czy w starych commitach nie ma kluczy.',
+      avisoPlantillaEnv:
+        '{archivos} jest eksportowany bez zmian i bez szyfrowania: upewnij się, że zawiera tylko przykładowe wartości i żadnych prawdziwych kluczy.',
+    },
     confianza: {
       gitApagado: 'Projekt niezaufany: hooki i filtry git tego repozytorium są wyłączone.',
       remotoApagado:

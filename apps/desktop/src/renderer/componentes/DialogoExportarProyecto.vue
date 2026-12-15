@@ -7,6 +7,7 @@ import { textos } from '../i18n';
 import { mensajeDeError } from '../utilidades/errores';
 import { formatoBytes } from '../utilidades/metricas';
 import {
+  avisosArchivosExportar,
   casillasIniciales,
   casillasPosibles,
   lineasVista,
@@ -25,6 +26,7 @@ const props = defineProps<{ sitio: Sitio | null }>();
 const emit = defineEmits<{ cerrar: [] }>();
 
 const t = textos.exportarProyecto.exportar;
+const tp = textos.p11c.portable;
 
 const casillas = reactive({ base: false, archivos: true, env: false });
 const vista = ref<VistaExportarProyecto | null>(null);
@@ -93,6 +95,8 @@ function marcar(cual: 'base' | 'archivos' | 'env', v: boolean): void {
 
 const pideClave = computed(() => pideClaveExportar(casillas));
 const problemaClave = computed(() => problemaClaveExportar(casillas, clave.value, repetida.value));
+/** Lo que viaja sin cifrar entre los archivos: historial de git y plantillas del `.env`. */
+const avisosArchivos = computed(() => (vista.value ? avisosArchivosExportar(vista.value, tp) : []));
 const lineas = computed(() =>
   vista.value ? lineasVista(vista.value, casillas, pideClave.value && clave.value !== '') : [],
 );
@@ -192,6 +196,14 @@ function cerrar(): void {
                 }}
               </p>
               <p v-if="vista.archivos.repositorio" class="ayuda">{{ t.gitConRepositorio }}</p>
+              <!-- Lo que viaja sin cifrar y conviene revisar antes de compartir el archivo. -->
+              <NAlert
+                v-if="casillas.archivos && avisosArchivos.length"
+                type="warning"
+                data-aviso-archivos
+              >
+                <p v-for="a in avisosArchivos" :key="a" class="linea-aviso">{{ a }}</p>
+              </NAlert>
               <p v-else-if="vista.git?.remoto" class="ayuda">
                 {{ t.gitSinRepositorio(vista.git.remoto, vista.git.rama ?? '—') }}
               </p>
@@ -345,6 +357,12 @@ function cerrar(): void {
   display: flex;
   flex-direction: column;
   gap: var(--wc-esp-1);
+}
+.linea-aviso {
+  margin: 0;
+}
+.linea-aviso + .linea-aviso {
+  margin-top: var(--esp-1, 4px);
 }
 .opcion .ayuda {
   padding-left: var(--wc-esp-6);

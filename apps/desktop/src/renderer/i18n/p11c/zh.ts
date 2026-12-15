@@ -15,6 +15,11 @@ export const p11cZh: TextosP11c = {
       '在 PATH 中找不到程序“{nombre}”。请安装它，或在命令中写出完整路径。',
   },
   ui: {
+    portable: {
+      avisoHistorial:
+        '完整的 git 历史会一并导出：所有提交过的内容，包括之后删除的内容。分享文件前，请检查旧提交中没有密钥。',
+      avisoPlantillaEnv: '{archivos} 会原样导出，不加密：请确认其中只有示例值，没有真实密钥。',
+    },
     confianza: {
       gitApagado: '未信任的项目：此仓库的 git 钩子和过滤器已关闭。',
       remotoApagado: '未信任的项目：WolfCore Dev 不会自行查询其远程仓库，因此这里不会显示更新。',

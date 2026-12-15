@@ -15,6 +15,12 @@ export const p11cPt: TextosP11c = {
       'O programa "{nombre}" não foi encontrado no PATH. Instale-o ou escreva o caminho completo no comando.',
   },
   ui: {
+    portable: {
+      avisoHistorial:
+        'O histórico completo do git viaja junto: tudo o que já foi confirmado, inclusive o que foi apagado depois. Verifique se não há chaves em commits antigos antes de compartilhar o arquivo.',
+      avisoPlantillaEnv:
+        '{archivos} viaja como está, sem criptografia: confira se contém apenas valores de exemplo e nenhuma chave real.',
+    },
     confianza: {
       gitApagado:
         'Projeto não confiável: os hooks e filtros de git deste repositório estão desligados.',

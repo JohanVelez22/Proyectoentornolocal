@@ -15,6 +15,12 @@ export const p11cDe: TextosP11c = {
       'Das Programm „{nombre}“ wurde im PATH nicht gefunden. Installieren Sie es oder geben Sie im Befehl den vollständigen Pfad an.',
   },
   ui: {
+    portable: {
+      avisoHistorial:
+        'Der vollständige Git-Verlauf wird mitgegeben: alles, was jemals committet wurde, auch später Gelöschtes. Prüfen Sie vor dem Weitergeben der Datei, dass alte Commits keine Schlüssel enthalten.',
+      avisoPlantillaEnv:
+        '{archivos} wird unverändert und unverschlüsselt mitgegeben: Prüfen Sie, dass nur Beispielwerte und keine echten Schlüssel enthalten sind.',
+    },
     confianza: {
       gitApagado:
         'Nicht vertrauenswürdiges Projekt: Die Git-Hooks und -Filter dieses Repositorys sind ausgeschaltet.',

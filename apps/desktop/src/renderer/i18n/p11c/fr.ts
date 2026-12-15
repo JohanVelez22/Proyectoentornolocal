@@ -15,6 +15,12 @@ export const p11cFr: TextosP11c = {
       'Le programme « {nombre} » est introuvable dans le PATH. Installez-le ou indiquez son chemin complet dans la commande.',
   },
   ui: {
+    portable: {
+      avisoHistorial:
+        'L’historique git complet est inclus : tout ce qui a été validé un jour, y compris ce qui a été supprimé ensuite. Vérifiez qu’aucune clé ne figure dans d’anciens commits avant de partager le fichier.',
+      avisoPlantillaEnv:
+        '{archivos} est inclus tel quel, sans chiffrement : vérifiez qu’il ne contient que des valeurs d’exemple et aucune clé réelle.',
+    },
     confianza: {
       gitApagado: 'Projet non approuvé : les hooks et filtres git de ce dépôt sont désactivés.',
       remotoApagado:

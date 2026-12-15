@@ -15,6 +15,12 @@ export const p11cIt: TextosP11c = {
       'Il programma «{nombre}» non è stato trovato nel PATH. Lo installi o scriva il percorso completo nel comando.',
   },
   ui: {
+    portable: {
+      avisoHistorial:
+        'Viaggia l’intera cronologia git: tutto ciò che è stato registrato, anche ciò che è stato eliminato in seguito. Verificate che nei vecchi commit non ci siano chiavi prima di condividere il file.',
+      avisoPlantillaEnv:
+        '{archivos} viaggia così com’è, senza cifratura: verificate che contenga solo valori di esempio e nessuna chiave reale.',
+    },
     confianza: {
       gitApagado:
         'Progetto non attendibile: gli hook e i filtri git di questo repository sono disattivati.',

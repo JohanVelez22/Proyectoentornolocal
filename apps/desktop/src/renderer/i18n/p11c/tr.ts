@@ -15,6 +15,12 @@ export const p11cTr: TextosP11c = {
       '"{nombre}" programı PATH içinde bulunamadı. Programı kurun veya komutta tam yolunu yazın.',
   },
   ui: {
+    portable: {
+      avisoHistorial:
+        'Git geçmişinin tamamı dahil edilir: bugüne kadar işlenen her şey, sonradan silinenler de. Dosyayı paylaşmadan önce eski işlemelerde anahtar olmadığını kontrol edin.',
+      avisoPlantillaEnv:
+        '{archivos} şifrelenmeden olduğu gibi dahil edilir: yalnızca örnek değerler içerdiğini ve gerçek anahtar bulunmadığını kontrol edin.',
+    },
     confianza: {
       gitApagado: 'Güvenilmeyen proje: bu deponun git kancaları ve filtreleri kapalı.',
       remotoApagado:

@@ -15,6 +15,12 @@ export const p11cEn: TextosP11c = {
       'The program "{nombre}" was not found on the PATH. Install it or write its full path in the command.',
   },
   ui: {
+    portable: {
+      avisoHistorial:
+        'The full git history travels: everything that was ever committed, including what was deleted later. Check that old commits hold no keys before sharing the file.',
+      avisoPlantillaEnv:
+        '{archivos} travels as is, unencrypted: make sure it only holds example values and no real keys.',
+    },
     confianza: {
       gitApagado: 'Untrusted project: this repository’s git hooks and filters are turned off.',
       remotoApagado:

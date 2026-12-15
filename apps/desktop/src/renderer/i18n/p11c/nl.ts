@@ -15,6 +15,12 @@ export const p11cNl: TextosP11c = {
       'Het programma "{nombre}" is niet gevonden in het PATH. Installeer het of geef in de opdracht het volledige pad op.',
   },
   ui: {
+    portable: {
+      avisoHistorial:
+        'De volledige git-geschiedenis gaat mee: alles wat ooit is gecommit, ook wat later is verwijderd. Controleer of oude commits geen sleutels bevatten voordat u het bestand deelt.',
+      avisoPlantillaEnv:
+        '{archivos} gaat ongewijzigd en onversleuteld mee: controleer of het alleen voorbeeldwaarden bevat en geen echte sleutels.',
+    },
     confianza: {
       gitApagado:
         'Niet-vertrouwd project: de git-hooks en -filters van deze repository zijn uitgeschakeld.',
