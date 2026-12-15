@@ -18,6 +18,7 @@ import {
   type DesktopCapturerSource,
   type Session,
 } from 'electron';
+import { urlRendererDev } from './urlPropia';
 import type { EstadoGrabacion, IdiomaUi, Nucleo } from '@pel/core';
 import {
   CANALES_GRABADORA,
@@ -157,7 +158,7 @@ export function crearDepsGrabacionElectron(o: OpcionesGrabacionElectron): DepsGr
         if (!v.isDestroyed()) v.destroy();
       },
     });
-    const dev = process.env['ELECTRON_RENDERER_URL'];
+    const dev = urlRendererDev(app.isPackaged);
     if (dev) void v.loadURL(`${dev}/grabadora/index.html?rol=${rol}`);
     else void v.loadFile(join(o.carpetaRenderer, 'grabadora', 'index.html'), { query: { rol } });
     const id = v.webContents.id;

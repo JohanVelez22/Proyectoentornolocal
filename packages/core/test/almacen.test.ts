@@ -184,6 +184,88 @@ describe('Almacen', () => {
     const corrupto = archivos.find((f) => f.startsWith('config.corrupto'))!;
     expect(await readFile(join(rutas.config(), '..', corrupto), 'utf8')).toBe('{no es json');
   });
+  it('un sitio con datos no válidos se aparta solo: el resto de la configuración se carga y se avisa una vez', async () => {
+    const bueno = { id: 'a', nombre: 'A', dominio: 'a.test', carpeta: 'C:/a', tipo: 'estatico' };
+    const malo = {
+      id: 'b',
+      nombre: 'B',
+      dominio: 'b.test',
+      carpeta: 'C:/b',
+      tipo: 'tipo-del-futuro',
+    };
+    await writeFile(
+      rutas.config(),
+      JSON.stringify({ sitios: [bueno, malo], servicios: { nginx: { puerto: 8080 } } }),
+    );
+    const avisos: unknown[] = [];
+    const a = new Almacen(rutas, { alRecuperar: (r) => avisos.push(r) });
+    const c = await a.leer();
+    expect(c.sitios.map((s) => s.id)).toEqual(['a']);
+    expect(c.servicios.nginx.puerto).toBe(8080);
+    await a.leer();
+    expect(avisos).toEqual([{ tipo: 'sitios_apartados', n: 1 }]);
+    const dir = join(rutas.config(), '..');
+    const archivos = await readdir(dir);
+    expect(archivos.some((f) => f.startsWith('config.corrupto'))).toBe(false);
+    const apartado = archivos.find((f) => /^config\.sitios-apartados-[0-9a-f]+\.json$/.test(f))!;
+    expect(JSON.parse(await readFile(join(dir, apartado), 'utf8'))).toEqual([malo]);
+    // config.json no se toca al leer; al guardar, el apartado ya no va.
+    expect(JSON.parse(await readFile(rutas.config(), 'utf8')).sitios).toHaveLength(2);
+    await a.guardar(c);
+    expect(
+      JSON.parse(await readFile(rutas.config(), 'utf8')).sitios.map((s: { id: string }) => s.id),
+    ).toEqual(['a']);
+  });
+  it('un config.json dañado vuelve a la última configuración buena (config.json.bak) y avisa', async () => {
+    const avisos: unknown[] = [];
+    const a = new Almacen(rutas, { alRecuperar: (r) => avisos.push(r) });
+    const c = await a.leer();
+    c.servicios.nginx.puerto = 8081;
+    await a.guardar(c);
+    c.servicios.nginx.puerto = 8082;
+    await a.guardar(c);
+    // La copia es el archivo anterior al último guardado.
+    expect(JSON.parse(await readFile(`${rutas.config()}.bak`, 'utf8')).servicios.nginx.puerto).toBe(
+      8081,
+    );
+    await writeFile(rutas.config(), '');
+    // Dos lecturas a la vez: ninguna falla y las dos ven lo recuperado.
+    const [x, y] = await Promise.all([a.leer(), a.leer()]);
+    expect(x.servicios.nginx.puerto).toBe(8081);
+    expect(y.servicios.nginx.puerto).toBe(8081);
+    expect(x).not.toBe(y);
+    expect(avisos).toEqual([{ tipo: 'restaurada' }]);
+    const archivos = await readdir(join(rutas.config(), '..'));
+    expect(archivos.filter((f) => f.startsWith('config.corrupto'))).toHaveLength(1);
+    expect(JSON.parse(await readFile(rutas.config(), 'utf8')).servicios.nginx.puerto).toBe(8081);
+    // Un archivo dañado nunca pasa a ser la copia buena.
+    await writeFile(rutas.config(), '{roto');
+    await a.guardar(x).catch(() => undefined);
+    expect(JSON.parse(await readFile(`${rutas.config()}.bak`, 'utf8')).servicios.nginx.puerto).toBe(
+      8081,
+    );
+  });
+  it('dañado y sin copia buena: valores por defecto, con aviso; uno demasiado grande no se lee', async () => {
+    const avisos: unknown[] = [];
+    const a = new Almacen(rutas, { alRecuperar: (r) => avisos.push(r) });
+    await writeFile(rutas.config(), '{no es json');
+    expect((await a.leer()).sitios).toEqual([]);
+    expect(avisos).toEqual([{ tipo: 'reiniciada' }]);
+    await writeFile(rutas.config(), `{"x":"${'a'.repeat(17 * 1024 * 1024)}"}`);
+    expect((await a.leer()).servicios.nginx.puerto).toBe(80);
+    expect(avisos).toEqual([{ tipo: 'reiniciada' }, { tipo: 'reiniciada' }]);
+  });
+  it('guardar no deja temporales, y preparar barre los de una escritura cortada', async () => {
+    const a = new Almacen(rutas);
+    await a.guardar(await a.leer());
+    await a.guardar(await a.leer());
+    const dir = join(rutas.config(), '..');
+    expect((await readdir(dir)).filter((f) => f.endsWith('.tmp'))).toEqual([]);
+    await writeFile(join(dir, 'config.json.tmp'), 'x');
+    await writeFile(join(dir, '.config-123-abcdef.tmp'), 'x');
+    await a.preparar();
+    expect((await readdir(dir)).filter((f) => f.endsWith('.tmp'))).toEqual([]);
+  });
   it('archivo parcial se completa con valores por defecto', async () => {
     await writeFile(rutas.config(), JSON.stringify({ version: 1 }));
     const c = await new Almacen(rutas).leer();

@@ -241,6 +241,12 @@ const sha256DeArchivo = async (ruta: string): Promise<string> => {
   return hash.digest('hex');
 };
 
+const huellaDeArchivo = async (ruta: string, algoritmo: string): Promise<string> => {
+  const hash = createHash(algoritmo);
+  for await (const trozo of createReadStream(ruta)) hash.update(trozo as Buffer);
+  return hash.digest('hex');
+};
+
 /** Rechaza versiones que no vienen del catálogo oficial o que escaparían de bin/<servicio>. */
 export function validarVersion(v: VersionDisponible, clave: string): void {
   if (ejecutableDe(v.servicio) === undefined) {
@@ -664,10 +670,15 @@ export class Instalador {
       renombrarConReintentos(de, a, renombrarUna, INTENTOS_RENOMBRAR);
     try {
       await mkdir(tmp, { recursive: true });
-      const hash = await this.descargar(v, archivo, huella?.algoritmo ?? 'sha256', o.senal);
+      await this.descargar(v, archivo, huella?.algoritmo ?? 'sha256', o.senal);
       this.emitir(v, 'verificando', 100);
-      // Sin huella (confirmado por el usuario) no hay con qué comparar; con MD5 se compara igual.
-      if (huella && hash !== huella.valor.toLowerCase()) {
+      // La huella se calcula sobre el archivo ya cerrado, que es lo que se va a extraer (no sobre
+      // lo que pasó por la red). Sin huella (confirmado por el usuario) no hay con qué comparar;
+      // con MD5 se compara igual.
+      if (
+        huella &&
+        (await huellaDeArchivo(archivo, huella.algoritmo)) !== huella.valor.toLowerCase()
+      ) {
         throw new ErrorWolf('catalogo.huella_no_coincide', MSG_HASH);
       }
       if (firma && fuenteFirma) {

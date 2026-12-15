@@ -23,6 +23,7 @@ import type {
 import { api, plano } from '../api';
 import { useRequisitosProyecto } from '../composables/requisitosProyecto';
 import { textos } from '../i18n';
+import { rellenar } from '../utilidades/equipo';
 import { mensajeDeError } from '../utilidades/errores';
 import { formatoBytes } from '../utilidades/metricas';
 import {
@@ -543,6 +544,9 @@ function abrirSitio(): void {
           <p v-if="resultado.copiaEnv" class="ayuda">
             {{ t.resumen.copiaEnv(resultado.copiaEnv) }}
           </p>
+          <NAlert v-if="resultado.marcaOrigen?.sinMarcar" type="warning" data-aviso-origen>
+            {{ rellenar(textos.p11a.origen.sinMarca, { n: resultado.marcaOrigen.sinMarcar }) }}
+          </NAlert>
         </section>
         <section class="grupo">
           <h4 class="titulo">{{ t.resumen.falta }}</h4>

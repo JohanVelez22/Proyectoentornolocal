@@ -199,7 +199,7 @@ function montar(clave: string = PAR.publica) {
       descargar: (p) => motor.descargar(p),
       instalar: () => {
         orden.push('instalar');
-        motor.instalar();
+        return motor.instalar();
       },
     },
     versionActual: () => VERSION_ACTUAL,

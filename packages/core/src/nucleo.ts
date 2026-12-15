@@ -9,6 +9,7 @@ import {
   AlmacenCredenciales,
   migrarCredenciales,
   retirarCredencialesMinio,
+  type RecuperacionConfig,
 } from './almacen';
 import {
   BasesDeDatos,
@@ -150,7 +151,7 @@ import { ServidorFtp } from './ftp/servidorFtp';
 import { GestorHosts } from './hosts/hosts';
 import { GestorHttps, type EstadoHttps, type ResultadoCA } from './https/certificados';
 import { ConfianzaCa, type EstadoConfianza, type ResultadoFirefox } from './https/confianza';
-import { sitioPublicable } from './sitios/confianza';
+import { carpetaDeConfianza, sitioPublicable } from './sitios/confianza';
 import { AccesoBd, type HerramientaBd } from './herramientas/accesoBd';
 import { Adminer } from './herramientas/adminer';
 import { PhpMyAdmin } from './herramientas/phpmyadmin';
@@ -256,6 +257,7 @@ import { parsearInstancia } from './servicios/instancias';
 import { Agentes } from './agentes/agentes';
 import { Asistentes } from './asistentes/asistentes';
 import { ErrorWolf } from './errores';
+import { caracterNoAptoParaConfig } from './rutaConfig';
 import { Contenedores } from './contenedores/contenedores';
 import { ServidorMcp, type EstadoMcp, type OperacionesMcp } from './mcp/servidor';
 import { asegurarArchivosDepuracion, rutasDepuracion } from './depuracion/prepend';
@@ -764,7 +766,8 @@ import { TerminalRemota } from './terminalRemota/servicio';
 import { Agenda, type SecretoGoogle } from './agenda/servicio';
 import { instanteDeLocal, partesEnZona, zonaLocal, zonaValida } from './agenda/fechas';
 import type { AgendaTelegram } from './telegram/agendaOrdenes';
-import { VigilanteRemotos } from './git/remotos';
+import { VigilanteRemotos, type RepoRemoto } from './git/remotos';
+import { NovedadesGithub, type EstadoNovedadesGithub } from './git/novedadesGithub';
 import { Reloj } from './reloj/servicio';
 import { rutaAgenteSsh } from './plataforma/terminalRemota';
 import { Compartir } from './compartir/compartir';
@@ -1044,6 +1047,8 @@ interface ModulosNucleo {
   publicadorGithub: PublicadorGithub;
   sesionGh: SesionDispositivoGh;
   avisosGithub: SondeoAvisosGithub;
+  /** El ejecutor de órdenes con el que se armó todo (para los servicios que nacen después). */
+  exec: Ejecutor;
   vigilante: VigilanteProyectos;
   metricas: Metricas;
   registros: Registros;
@@ -1297,6 +1302,7 @@ export class Nucleo {
   readonly sesionGh: SesionDispositivoGh;
   /** Avisos de actividad de GitHub (P5): apagados por omisión. */
   readonly avisosGithub: SondeoAvisosGithub;
+  private readonly exec: Ejecutor;
   readonly vigilante: VigilanteProyectos;
   readonly metricas: Metricas;
   readonly registros: Registros;
@@ -1420,6 +1426,7 @@ export class Nucleo {
     this.publicadorGithub = m.publicadorGithub;
     this.sesionGh = m.sesionGh;
     this.avisosGithub = m.avisosGithub;
+    this.exec = m.exec;
     this.vigilante = m.vigilante;
     this.metricas = m.metricas;
     this.liberadorMemoria = new LiberadorMemoria({
@@ -1571,6 +1578,19 @@ export class Nucleo {
     this.mcp = new ServidorMcp({
       operaciones: this.operacionesMcp(),
       token: () => this.tokenMcp(),
+      renovarToken: async () => {
+        await this.guardarTokenMcpNuevo();
+        return this.tokenMcp();
+      },
+      // Un agente con el token de un arranque anterior: aviso visible con el camino para reconectar.
+      alRechazarToken: () =>
+        this.avisos.publicar({
+          nivel: 'aviso',
+          tipo: 'doctor',
+          codigo: 'avisos.mcp_token_anterior',
+          datos: { fuente: 'mcp' },
+          accion: { ruta: 'ajustes', foco: 'mcp' },
+        }),
       puerto: async () => (await this.config.leer()).mcp.puerto,
       emitirConfirmacion: (s) => this.eventos.emit('mcp:confirmar', s),
       emitirCierre: (c) => this.eventos.emit('mcp:confirmacion-cerrada', c),
@@ -1627,7 +1647,11 @@ export class Nucleo {
       completarPlataforma(plataforma, new PlataformaWindows(o.ejecutor ?? ejecutorPorDefecto)),
     );
     const eventos = new Eventos<EventosNucleo>();
-    const almacen = new Almacen(rutas);
+    // Una recuperación de config.json se avisa siempre: las de antes de existir el centro de
+    // avisos esperan en esta lista.
+    const recuperaciones: RecuperacionConfig[] = [];
+    let avisarRecuperacion = (r: RecuperacionConfig): void => void recuperaciones.push(r);
+    const almacen = new Almacen(rutas, { alRecuperar: (r) => avisarRecuperacion(r) });
     const leerConfig = () => almacen.leer();
     // Bus interno del supervisor: sus eventos crudos (php-8.4-0, tunel-x) nunca llegan a la UI.
     const internos = new Eventos<EventosNucleo>();
@@ -1658,6 +1682,15 @@ export class Nucleo {
       emitir: (a) => eventos.emit('aviso:nuevo', a),
     });
     avisos.fijarConfig((await leerConfig()).avisos);
+    avisarRecuperacion = (r) =>
+      void avisos.publicar({
+        nivel: r.tipo === 'sitios_apartados' ? 'aviso' : 'error',
+        tipo: 'doctor',
+        codigo: `avisos.config_${r.tipo}`,
+        datos: { fuente: 'config', ...(r.tipo === 'sitios_apartados' ? { n: r.n } : {}) },
+        accion: { ruta: 'proyectos' },
+      });
+    for (const r of recuperaciones.splice(0)) avisarRecuperacion(r);
 
     // sitios y servicios se referencian entre sí: se resuelven de forma perezosa.
     // eslint-disable-next-line prefer-const
@@ -1756,7 +1789,7 @@ export class Nucleo {
         respaldar: async (id, base, carpeta) =>
           (await respaldosRef.respaldar(id as ObjetivoBd, base, carpeta)).archivo,
         restaurar: async (id, archivo, base) =>
-          (await respaldosRef.restaurar(id as ObjetivoBd, archivo, base)).advertencias,
+          (await respaldosRef.restaurarVolcadoPropio(id as ObjetivoBd, archivo, base)).advertencias,
       },
       avisar: (a) => avisos.publicar(a),
       ftp,
@@ -1834,6 +1867,7 @@ export class Nucleo {
     });
     await migrarCredenciales(rutas, almacen, credenciales);
     await credenciales.preparar();
+    await almacen.preparar();
     await retirarCredencialesMinio(credenciales).catch(() => undefined);
     // Servicios de datos a instancias (`mysql` → `mysql@8.4`) antes de readoptar los procesos.
     let avisoInstancias: string | null = null;
@@ -2198,7 +2232,14 @@ export class Nucleo {
       sanoSitio: (id) => pools.sanoSitio(id),
       aplicar: () => sitios.aplicar(),
     });
-    const git = o.git ?? new Git({ exec, lanzar });
+    const git =
+      o.git ??
+      new Git({
+        exec,
+        lanzar,
+        // Git solo obedece la configuración y los hooks del repositorio de un proyecto confiado.
+        confianza: async (carpeta) => carpetaDeConfianza((await leerConfig()).sitios, carpeta),
+      });
     const github = o.github ?? new GitHub({ exec });
     const usoIa = new AlmacenUsoIa({ archivo: rutas.usoIa() });
     const gestorIa = new GestorIa({
@@ -2354,7 +2395,7 @@ export class Nucleo {
           return v ? runtimes.rutaBin('node', v) : null;
         },
         carpetaAgentes: () => rutas.herramientas('agentes'),
-        mcp: { url: () => nucleoRef.mcp.url(), token: () => nucleoRef.tokenMcp() },
+        mcp: { url: () => nucleoRef.mcp.url(), token: () => nucleoRef.tokenMcpParaAgente() },
         sitio: async (id) => {
           const s = (await sitios.listar()).find((x) => x.id === id);
           if (!s) throw new ErrorWolf('proyectos.no_existe', `No existe el proyecto ${id}`);
@@ -2447,6 +2488,7 @@ export class Nucleo {
         estadoSesion: () => github.estadoSesion(),
         alCambiar: (e) => eventos.emit('github:sesion', e),
       }),
+      exec,
       avisosGithub: new SondeoAvisosGithub({
         exec,
         rutaGh: () => git.buscar('gh'),
@@ -2689,6 +2731,14 @@ export class Nucleo {
     // Apagada (o sin servidor): ningún `cli.json` de una sesión anterior se queda con un token vivo.
     if (!nucleo.cli.estado().activo)
       await rm(rutas.cliJson(), { force: true }).catch(() => undefined);
+    // La carpeta de datos se escribe en la configuración de Nginx y Apache (registros, temporales,
+    // certificados): con un carácter que ahí no es texto, esos servidores no arrancan.
+    const noApto = caracterNoAptoParaConfig(rutas.base);
+    if (noApto !== null) {
+      nucleo.avisosPendientes.push(
+        `La carpeta de datos tiene un carácter (${noApto}) que Nginx y Apache no admiten en una ruta, y pueden no arrancar. Elija una carpeta de datos sin $ " ; { }.`,
+      );
+    }
     if ((await leerConfig()).mcp.activo) {
       // Un puerto ocupado no impide el arranque: queda como aviso.
       await nucleo.mcp.iniciar().catch((e: unknown) => {
@@ -5993,11 +6043,23 @@ export class Nucleo {
    * instante. No se devuelve: la ventana lo copia con configuracionMcp.
    */
   async regenerarTokenMcp(): Promise<void> {
+    await this.guardarTokenMcpNuevo();
+    await this.mcp.recargarToken();
+  }
+
+  private async guardarTokenMcpNuevo(): Promise<void> {
     await this.almacenCredenciales.guardar('mcp', {
       usuario: 'mcp',
       clave: randomBytes(32).toString('base64url'),
     });
-    await this.mcp.recargarToken();
+  }
+
+  /**
+   * Token para el entorno de un agente que abre la persona. Con el servidor MCP apagado no se
+   * entrega ninguno: el puerto no es de WolfCore Dev y cualquier programa podría estar escuchando.
+   */
+  async tokenMcpParaAgente(): Promise<string> {
+    return this.mcp.estado().activo ? this.tokenMcp() : '';
   }
 
   /** Solo los ids de servicio conocidos (uno desconocido no debe llegar a PHP como versión). */
@@ -7352,6 +7414,7 @@ export class Nucleo {
         return path.join(this.rutas.bin(tipo, version), ejecutableDe(tipo)!);
       },
       rutas: (l: LenguajeJuego) => (l === 'bash' ? (buscarBashJuego()?.rutas ?? []) : []),
+      carpetaCache: this.rutas.juegoCache(),
     });
     return this.areaJuegoServ;
   }
@@ -7756,8 +7819,77 @@ export class Nucleo {
           datos: { fuente: `remoto:${a.sitioId}`, nombre: a.nombre, n: a.commits, rama: a.rama },
           accion: { ruta: 'proyectos', foco: `sitio:${a.sitioId}` },
         }),
+      trasRepo: async (r) => {
+        const remoto = (await this.git.estado(r.ruta)).remoto;
+        await this.novedadesGithub.consultar({ id: r.id, nombre: r.nombre }, remoto);
+      },
       alCambio: () => this.eventos.emit('remotos:cambio', { en: Date.now() }),
     }));
+  }
+
+  private novedadesGithubServ?: NovedadesGithub;
+  /**
+   * P11: issues, pull requests y comentarios nuevos del repositorio de GitHub de cada proyecto
+   * (solo lectura, con la sesión de gh). Un aviso por tanda, salvo que ya estén encendidos los
+   * avisos de actividad de GitHub (P5), que avisarían de lo mismo.
+   */
+  get novedadesGithub(): NovedadesGithub {
+    return (this.novedadesGithubServ ??= new NovedadesGithub({
+      archivo: this.rutas.novedadesGithub(),
+      exec: this.exec,
+      rutaGh: () => this.git.buscar('gh'),
+      sesion: () => this.github.estadoSesion(),
+      publicar: (a) => {
+        if (this.avisosGithub.estado().activo) return;
+        void this.avisos.publicar({
+          nivel: 'info',
+          tipo: 'github',
+          codigo: 'git.novedades_github',
+          datos: { fuente: `novedades:${a.sitioId}`, nombre: a.nombre, n: a.n, repo: a.repo },
+          accion: { ruta: 'proyectos', foco: `sitio:${a.sitioId}` },
+        });
+      },
+    }));
+  }
+
+  /**
+   * Novedades del remoto de un proyecto para su panel: commits entrantes (lo último que vio el
+   * vigilante) y, si el remoto es de GitHub y hay sesión, issues, pull requests y comentarios.
+   * Con `actualizar` se mira ahora (un `git fetch` y, como mucho una vez por minuto, GitHub).
+   */
+  async novedadesRemoto(
+    sitioId: string,
+    actualizar = false,
+  ): Promise<{ repo: RepoRemoto | null; github: EstadoNovedadesGithub }> {
+    const sitio = await this.sitioPorId(sitioId);
+    const remoto = (await this.git.estado(sitio.carpeta)).remoto;
+    if (!actualizar) {
+      return {
+        repo: await this.remotos.repo(sitioId),
+        github: await this.novedadesGithub.estado(sitioId, remoto),
+      };
+    }
+    // El vigilante ya consulta GitHub al mirar el repositorio (`trasRepo`); aquí se repite con
+    // `forzar` (espera de un minuto) y sin aviso: la persona lo está viendo.
+    const repo = await this.remotos.revisarUno(sitioId);
+    const github = await this.novedadesGithub.consultar(
+      { id: sitio.id, nombre: sitio.nombre },
+      remoto,
+      { forzar: true, avisar: false },
+    );
+    return { repo, github };
+  }
+
+  /** Marca novedades de GitHub como leídas (todas con `null`). Solo se guarda en este equipo. */
+  async marcarNovedadesLeidas(sitioId: string, ids: readonly string[] | null): Promise<void> {
+    await this.sitioPorId(sitioId);
+    await this.novedadesGithub.marcarLeidas(sitioId, ids);
+    this.eventos.emit('remotos:cambio', { en: Date.now() });
+  }
+
+  /** Dirección de una novedad de GitHub guardada (solo `https://github.com/...`). */
+  urlNovedadGithub(sitioId: string, id: string): Promise<string> {
+    return this.novedadesGithub.url(sitioId, id);
   }
 
   /** Arranca los programadores de la Agenda y del Reloj (una vez, al abrir la app). */

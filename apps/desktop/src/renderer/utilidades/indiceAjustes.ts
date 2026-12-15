@@ -10,6 +10,7 @@ export const SECCIONES_AJUSTES = [
   'perfilUso',
   'avisos',
   'telegram',
+  'funciones',
   'general',
   'arranque',
   'servicios',

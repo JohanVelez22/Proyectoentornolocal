@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   CorreoAvisos,
   MAX_CORREOS_DIA,
+  MAX_CORREOS_DIA_NO_ALARMAS,
   MAX_FALLOS_SEGUIDOS,
   type ConfigCorreoAvisos,
   type DepsCorreoAvisos,
@@ -127,6 +128,44 @@ describe('avisos por correo', () => {
     expect(m.enviados).toHaveLength(MAX_CORREOS_DIA);
     m.reloj.t += 24 * 3_600_000 + 1;
     expect(await m.correo.avisar('alarmas', MENSAJE)).toBe('enviado');
+  });
+
+  it('muchos envíos pedidos a la vez no pasan del cupo del día', async () => {
+    const m = montar();
+    const avisos = await Promise.all(
+      Array.from({ length: MAX_CORREOS_DIA * 3 }, () => m.correo.avisar('alarmas', MENSAJE)),
+    );
+    expect(avisos.filter((r) => r === 'enviado')).toHaveLength(MAX_CORREOS_DIA);
+    expect(m.enviados).toHaveLength(MAX_CORREOS_DIA);
+    const otro = montar();
+    const pruebas = await Promise.allSettled(
+      Array.from({ length: MAX_CORREOS_DIA * 3 }, () => otro.correo.probar(true, MENSAJE)),
+    );
+    expect(pruebas.filter((r) => r.status === 'fulfilled')).toHaveLength(MAX_CORREOS_DIA);
+    expect(otro.enviados).toHaveLength(MAX_CORREOS_DIA);
+  });
+
+  it('lo que no es una alarma tiene su tope y deja cupo para las alarmas', async () => {
+    const m = montar();
+    for (let i = 0; i < MAX_CORREOS_DIA; i++) {
+      await m.correo.avisar(i % 2 === 0 ? 'repos' : 'version', MENSAJE);
+    }
+    expect(m.enviados).toHaveLength(MAX_CORREOS_DIA_NO_ALARMAS);
+    expect(await m.correo.avisar('repos', MENSAJE)).toBe('limite');
+    expect(await m.correo.avisar('alarmas', MENSAJE)).toBe('enviado');
+  });
+
+  it('un envío que no llega a salir (sin clave) no gasta cupo', async () => {
+    const m = montar();
+    m.clave.valor = null;
+    for (let i = 0; i < MAX_CORREOS_DIA + 5; i++) await m.correo.avisar('repos', MENSAJE);
+    await expect(m.correo.probar(true, MENSAJE)).rejects.toMatchObject({
+      codigo: 'correo.sin_clave',
+    });
+    expect(m.correo.estado().enviadosHoy).toBe(0);
+    m.clave.valor = CLAVE;
+    m.correo.reanudar();
+    expect(await m.correo.avisar('repos', MENSAJE)).toBe('enviado');
   });
 
   it(`tras ${MAX_FALLOS_SEGUIDOS} fallos seguidos se pausa y avisa una vez; una prueba buena lo reanuda`, async () => {

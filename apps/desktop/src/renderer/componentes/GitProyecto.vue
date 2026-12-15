@@ -5,6 +5,7 @@ import {
   GitBranch,
   GitNetwork,
   LogoGithub,
+  NotificationsOutline,
   Sparkles,
 } from '@vicons/ionicons5';
 import {
@@ -18,7 +19,7 @@ import {
   NTooltip,
   useMessage,
 } from 'naive-ui';
-import { computed, onMounted, ref, watch } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import type {
   EstadoGit,
   PasoReceta as DefPaso,
@@ -34,7 +35,7 @@ import { useProyectos } from '../stores/proyectos';
 import { etiquetaPaso, pasosSugeridos, urlWebRemoto } from '../utilidades/proyectos';
 import DialogoCommitIa from './DialogoCommitIa.vue';
 import PublicarGithub from './PublicarGithub.vue';
-import RepositorioProyecto from './RepositorioProyecto.vue';
+import RepositorioProyecto, { type PestanaRepositorio } from './RepositorioProyecto.vue';
 import PasoReceta from './PasoReceta.vue';
 
 /** Rama, cambios locales, "Traer cambios" (con los pasos sugeridos) y el enlace al remoto. */
@@ -53,6 +54,31 @@ const estado = ref<EstadoGit | null>(null);
 /** La carpeta no es un repositorio: se sugiere publicarla en GitHub. */
 const sinRepositorio = ref(false);
 const verRepositorio = ref(false);
+/** Pestaña con la que se abre el panel del repositorio. */
+const pestanaRepo = ref<PestanaRepositorio>('grafo');
+/** Novedades del remoto sin atender: commits entrantes más lo no leído de GitHub (P11). */
+const novedades = ref(0);
+const tn = textos.p11d.git;
+
+function abrirRepositorio(p: PestanaRepositorio): void {
+  pestanaRepo.value = p;
+  verRepositorio.value = true;
+}
+
+/** Solo lee lo que ya vio el vigilante: no consulta el remoto ni GitHub. */
+async function cargarNovedades(): Promise<void> {
+  try {
+    const n = await api().remotos.novedades(props.sitio.id);
+    novedades.value = (n.repo?.commits ?? 0) + n.github.sinLeer;
+  } catch {
+    novedades.value = 0;
+  }
+}
+let bajaRemotos: (() => void) | null = null;
+onMounted(() => {
+  bajaRemotos = api().on('remotos:cambio', () => void cargarNovedades());
+});
+onBeforeUnmount(() => bajaRemotos?.());
 const publicar = ref(false);
 /** Vista previa de «Traer cambios» (null mientras se consulta el remoto). */
 const previa = ref<PreviaTraer | null>(null);
@@ -69,6 +95,7 @@ async function cargar(): Promise<void> {
   try {
     estado.value = await api().git.estado(props.sitio.id);
     sinRepositorio.value = false;
+    void cargarNovedades();
   } catch (e) {
     // La carpeta no es un repositorio de Git (o git no está): solo se sugiere publicarla.
     estado.value = null;
@@ -101,6 +128,10 @@ async function confirmarTraer(): Promise<void> {
   const r = await ejecutar('traer', () => api().git.traerCambios(props.sitio.id, destino));
   verPrevia.value = false;
   await cargar();
+  // El panel de novedades deja de ofrecer lo que ya se trajo.
+  void api()
+    .remotos.novedades(props.sitio.id, true)
+    .catch(() => undefined);
   if (!r) return;
   if (!r.actualizado) {
     message.info(t.alDia);
@@ -121,6 +152,17 @@ watch(
     if (id !== props.sitio.id) return;
     solicitudes.traerCambios = null;
     if (!ocupado('traer')) void traer();
+  },
+  { immediate: true },
+);
+
+// «Ver en Git» de un aviso: abre el panel del repositorio de este proyecto en «Novedades».
+watch(
+  [() => solicitudes.verNovedades, estado],
+  ([id, e]) => {
+    if (id !== props.sitio.id || !e) return;
+    solicitudes.verNovedades = null;
+    abrirRepositorio('novedades');
   },
   { immediate: true },
 );
@@ -192,7 +234,7 @@ function abrirRemoto(): void {
 
     <NTooltip>
       <template #trigger>
-        <NButton size="tiny" ghost data-testid="ver-repositorio" @click="verRepositorio = true">
+        <NButton size="tiny" ghost data-testid="ver-repositorio" @click="abrirRepositorio('grafo')">
           <template #icon
             ><NIcon><GitNetwork /></NIcon
           ></template>
@@ -200,6 +242,23 @@ function abrirRemoto(): void {
         </NButton>
       </template>
       {{ tr.botonAyuda }}
+    </NTooltip>
+    <NTooltip v-if="estado.remoto">
+      <template #trigger>
+        <NButton
+          size="tiny"
+          ghost
+          :type="novedades > 0 ? 'primary' : 'default'"
+          data-testid="ver-novedades"
+          @click="abrirRepositorio('novedades')"
+        >
+          <template #icon
+            ><NIcon><NotificationsOutline /></NIcon
+          ></template>
+          {{ novedades > 0 ? tn.boton(novedades) : tn.pestana }}
+        </NButton>
+      </template>
+      {{ tn.botonAyuda }}
     </NTooltip>
     <NButton
       v-if="!estado.remoto"
@@ -215,7 +274,12 @@ function abrirRemoto(): void {
     </NButton>
 
     <DialogoCommitIa v-model:show="commitIa" :sitio="sitio" @hecho="cargar" />
-    <RepositorioProyecto v-model:show="verRepositorio" :sitio="sitio" />
+    <RepositorioProyecto
+      v-model:show="verRepositorio"
+      :sitio="sitio"
+      :inicio="pestanaRepo"
+      @traer="traer"
+    />
 
     <NModal
       v-model:show="verPrevia"

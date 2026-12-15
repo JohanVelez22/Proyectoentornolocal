@@ -1,5 +1,6 @@
 import {
   existsSync,
+  linkSync,
   mkdirSync,
   mkdtempSync,
   readFileSync,
@@ -35,6 +36,8 @@ afterEach(() => {
 interface Miembro {
   nombre: string;
   tipo?: '-' | 'd' | 'l' | 'h';
+  /** Un enlace duro que el programa sí deja en disco: como otro nombre de ok.txt o como copia. */
+  duroExtraido?: 'enlazado' | 'copia';
   datos?: string;
 }
 
@@ -79,8 +82,12 @@ function tarFalso(
       for (const m of miembros) {
         const ruta = path.join(destino, ...m.nombre.split('/'));
         if (m.tipo === 'd') mkdirSync(ruta, { recursive: true });
-        else if (m.tipo === 'l' || m.tipo === 'h') continue;
-        else {
+        else if (m.tipo === 'l' || (m.tipo === 'h' && !m.duroExtraido)) continue;
+        else if (m.tipo === 'h' && m.duroExtraido === 'enlazado') {
+          // Como el tar real: el enlace duro queda como otro nombre del mismo contenido.
+          mkdirSync(path.dirname(ruta), { recursive: true });
+          linkSync(path.join(destino, 'ok.txt'), ruta);
+        } else {
           mkdirSync(path.dirname(ruta), { recursive: true });
           writeFileSync(ruta, m.datos ?? '');
         }
@@ -224,6 +231,24 @@ describe('listarArchivoComprimido con tar', () => {
       (await listarArchivoComprimido(f, { limites: { bytes: 50 } }, { exec: grande.exec, rutaTar }))
         .bloqueos,
     ).toContain('bytes');
+  });
+
+  it('un enlace con el mismo nombre que un archivo cuenta como nombre repetido', async () => {
+    const f = archivoFalso('a.tar');
+    for (const miembros of [
+      [
+        { nombre: 'a.txt', datos: 'x' },
+        { nombre: 'A.txt', tipo: 'h' as const },
+      ],
+      [
+        { nombre: 'a.txt', tipo: 'h' as const },
+        { nombre: 'a.txt', datos: 'x' },
+      ],
+    ]) {
+      const { exec } = tarFalso(miembros);
+      const lista = await listarArchivoComprimido(f, {}, { exec, rutaTar });
+      expect(lista.bloqueos).toContain('duplicada');
+    }
   });
 
   it('falla cerrado si el listado detallado no coincide con los nombres', async () => {
@@ -402,6 +427,26 @@ describe('extraerArchivoComprimido con tar', () => {
     expect(existsSync(destino)).toBe(false);
   });
 
+  it('un enlace duro que el programa sí extrae tampoco llega al destino', async () => {
+    const f = archivoFalso('a.tar');
+    for (const duroExtraido of ['enlazado', 'copia'] as const) {
+      const destino = path.join(dir, `salida-${duroExtraido}`);
+      const { exec } = tarFalso([
+        { nombre: 'ok.txt', datos: 'x' },
+        { nombre: 'otro.txt', datos: 'y' },
+        { nombre: 'sub/duro.txt', tipo: 'h', datos: 'z', duroExtraido },
+      ]);
+      const r = await extraerArchivoComprimido(
+        { archivo: f, destino, confirmado: true },
+        { exec, rutaTar },
+      );
+      // Con enlace real, el otro nombre del mismo contenido (ok.txt) tampoco se mueve.
+      expect(arbol(destino).filter((n) => n.includes('duro'))).toEqual([]);
+      expect(arbol(destino)).toContain('otro.txt');
+      expect(r.omitidos).toBeGreaterThanOrEqual(1);
+    }
+  });
+
   it('un enlace que apunta fuera nunca se crea en el destino y una bomba de proporción se rechaza', async () => {
     const f = archivoFalso('a.tar');
     const destino = path.join(dir, 'salida');
@@ -431,6 +476,38 @@ describe('extraerArchivoComprimido con tar', () => {
       ),
     ).toBe('herramientas.descomprimir_demasiado');
     expect(existsSync(path.join(dir, 'b'))).toBe(false);
+  });
+
+  it('lo que el listado marcó como enlace duro no llega al destino aunque tar lo deje como archivo', async () => {
+    const f = archivoFalso('a.tar');
+    const destino = path.join(dir, 'salida');
+    const base = tarFalso([
+      { nombre: 'sub', tipo: 'd' },
+      { nombre: 'sub/original.txt', datos: 'contenido' },
+      { nombre: 'sub/Copia.txt', tipo: 'h' },
+      { nombre: 'otro.txt', datos: 'x' },
+    ]);
+    // Como hace el tar real: el enlace duro queda en el disco como un archivo normal más.
+    const exec: Ejecutor = async (c, a, o) => {
+      const r = await base.exec(c, a, o);
+      if (a[0] === '-xf') {
+        linkSync(path.join(o!.cwd!, 'sub', 'original.txt'), path.join(o!.cwd!, 'sub', 'copia.txt'));
+      }
+      return r;
+    };
+    const lista = await listarArchivoComprimido(f, {}, { exec, rutaTar });
+    expect(lista.archivos).toBe(2);
+    expect(lista.omitidos).toBe(1);
+    const r = await extraerArchivoComprimido(
+      { archivo: f, destino, confirmado: true },
+      { exec, rutaTar },
+    );
+    // El original legítimo (que ahora tiene dos enlaces) sí se extrae; el enlace, no.
+    expect(arbol(destino)).toEqual(['otro.txt', 'sub/', 'sub/original.txt']);
+    expect(readFileSync(path.join(destino, 'sub', 'original.txt'), 'utf8')).toBe('contenido');
+    expect(r.archivos).toBe(lista.archivos);
+    expect(r.omitidos).toBe(1);
+    expect(sinTemporales(destino)).toEqual([]);
   });
 
   it('un fallo de tar al extraer limpia todo y traduce el motivo', async () => {

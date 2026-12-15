@@ -253,6 +253,11 @@ describe('proyecto portátil: piezas puras', () => {
     expect(archivoAceptado('.env', true)).toBe(false);
     expect(archivoAceptado('.git/HEAD', true)).toBe(true);
     expect(archivoAceptado('.git/objects/ab/cdef', true)).toBe(true);
+    // Nada que mande a git a leer objetos a otra ruta.
+    expect(archivoAceptado('.git/objects/info/alternates', true)).toBe(false);
+    expect(archivoAceptado('.git/objects/info/http-alternates', true)).toBe(false);
+    expect(archivoAceptado('.git/objects/INFO/alternates', true)).toBe(false);
+    expect(archivoAceptado('.git/objects/pack/pack-0a1b.pack', true)).toBe(true);
     expect(archivoAceptado('.git/HEAD', false)).toBe(false);
     for (const malo of [
       '.git/config',
@@ -621,6 +626,57 @@ describe('importar un proyecto', () => {
     expect(await readdir(path.join(datos, 'tmp'))).toEqual([]);
   });
 
+  it.runIf(process.platform === 'win32')(
+    'los archivos de un paquete marcado como llegado de internet conservan esa marca',
+    async () => {
+      const archivo = await exportarTodo();
+      writeFileSync(
+        `${archivo}:Zone.Identifier`,
+        '[ZoneTransfer]\r\nZoneId=3\r\nHostUrl=https://ejemplo.test/x?token=SECRETO\r\n',
+      );
+      const r = await importarProyecto(depsImportar().d, archivo, opciones());
+      const php = path.join(destinoProyecto(), 'app', 'Modelos', 'Año.php');
+      expect(readFileSync(`${php}:Zone.Identifier`, 'utf8')).toBe('[ZoneTransfer]\r\nZoneId=3\r\n');
+      expect(r.marcaOrigen).toMatchObject({ zona: 3, sinMarcar: 0 });
+      expect(r.marcaOrigen!.marcados).toBeGreaterThan(0);
+    },
+  );
+
+  it('sin marca en el paquete no se marca nada; si el destino no la admite, se importa y se avisa', async () => {
+    const archivo = await exportarTodo();
+    const marcados: string[] = [];
+    const limpio = await importarProyecto(
+      depsImportar({
+        marcarOrigen: async (ruta) => {
+          marcados.push(ruta);
+          return true;
+        },
+      }).d,
+      archivo,
+      opciones({ nombreCarpeta: 'sin marca', dominio: 'sinmarca.test', restaurarBase: false }),
+    );
+    expect(marcados).toEqual([]);
+    expect(limpio.marcaOrigen).toBeUndefined();
+
+    const r = await importarProyecto(
+      depsImportar({
+        zonaOrigen: async () => 4,
+        marcarOrigen: async () => {
+          throw Object.assign(new Error('sin flujos alternativos'), { code: 'EINVAL' });
+        },
+      }).d,
+      archivo,
+      opciones(),
+    );
+    expect(
+      readFileSync(path.join(destinoProyecto(), 'app', 'Modelos', 'Año.php'), 'utf8'),
+    ).toContain('acentos');
+    expect(r.pasos[0]).toEqual({ paso: 'archivos', estado: 'listo' });
+    expect(r.marcaOrigen).toMatchObject({ zona: 4, marcados: 0 });
+    expect(r.marcaOrigen!.sinMarcar).toBeGreaterThan(0);
+    expect(r.marcaOrigen!.aviso).toMatch(/no admite/);
+  });
+
   it('una contraseña equivocada no escribe nada en el destino', async () => {
     const archivo = await exportarTodo();
     const x = depsImportar();
@@ -665,6 +721,10 @@ describe('importar un proyecto', () => {
     expect(await prueba({ dominio: 'tienda.com' })).toBe('sitios.dominio_publico_sin_confirmar');
     expect(await prueba({ nombreCarpeta: '../fuera' })).toBe('portable.carpeta_invalida');
     expect(await prueba({ carpeta: 'relativa' })).toBe('portable.carpeta_invalida');
+    // Una carpeta que no se puede escribir tal cual en la configuración del servidor web.
+    expect(await prueba({ carpeta: path.join(path.resolve('.'), 'a$host') })).toBe(
+      'sitios.carpeta_no_apta',
+    );
     expect(await prueba({ carpeta: '\\\\servidor\\recurso' })).toBe('portable.carpeta_invalida');
     expect(await prueba({ carpeta: 'C:\\Windows', nombreCarpeta: 'System32' })).toBe(
       'portable.carpeta_invalida',

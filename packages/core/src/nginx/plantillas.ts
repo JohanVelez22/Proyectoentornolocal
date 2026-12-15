@@ -1,5 +1,6 @@
 import { necesitaPoolPropio, nombreUpstreamSitio } from '../php/poolSitio';
 import { puertoDelProxy, raizDeSitio, TIPOS_CON_PHP, usaApache, type Sitio } from '../tipos';
+import { exigirRutaAptaParaConfig } from '../rutaConfig';
 import { nombresServidor } from '../sitios/subdominios';
 
 export interface OpcionesVhost {
@@ -24,11 +25,17 @@ function redireccion(puertoHttps: number): string {
   );
 }
 
+/** Nombre del upstream de una rama de PHP (`8.4` → `php84`): solo dígitos, venga lo que venga. */
 export function nombreUpstream(version: string): string {
-  return `php${version.replace('.', '')}`;
+  return `php${version.replace(/[^0-9]/g, '')}`;
 }
 
 const barras = (ruta: string): string => ruta.replace(/\\/g, '/');
+/** Una ruta que va entre comillas en el vhost: nunca con `$`, comillas, `;`, llaves ni saltos. */
+const rutaApta = (ruta: string): string => {
+  exigirRutaAptaParaConfig(ruta);
+  return ruta;
+};
 
 /** Niega archivos y carpetas ocultos (.env, .git…) salvo .well-known. */
 const OCULTOS = 'location ~* /\\.(?!well-known) { deny all; }';
@@ -269,7 +276,8 @@ export function generarVhost(s: Sitio, o: OpcionesVhost): string {
   const hosts = [`server_name ${nombresServidor(s).join(' ')};`];
   const resto = [
     'charset utf-8;',
-    `root "${barras(raizDeSitio(s))}";`,
+    `root "${barras(rutaApta(raizDeSitio(s)))}";`,
+
     `access_log "${barras(o.rutasLogs.acceso)}";`,
     `error_log "${barras(o.rutasLogs.error)}";`,
   ];

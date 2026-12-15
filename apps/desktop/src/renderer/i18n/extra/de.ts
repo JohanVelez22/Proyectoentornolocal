@@ -17,6 +17,8 @@ import { p4vozDe } from '../p4voz/de';
 import { p4De } from '../p4/de';
 import { p5De } from '../p5/de';
 import { p11aDe } from '../p11a/de';
+import { p11dDe } from '../p11d/de';
+import { p11cDe } from '../p11c/de';
 import { p2De } from '../p2/de';
 import { p3De } from '../p3/de';
 import { p6De } from '../p6/de';
@@ -83,9 +85,11 @@ export const deExtra: TextosParciales = {
       ...p7De.codigos,
       ...editoresDe.codigos,
       ...githubDe.codigos,
+      ...p11dDe.codigos,
       ...piezasTerminalDe.codigos,
       ...instalacionesDe.codigos,
       ...exportarProyectoDe.codigos,
+      ...p11cDe.codigos,
       'contenedores.compose_proyecto_ajeno':
         'Es gibt bereits Container mit dem Namen dieses Compose-Projekts, die aus einem anderen Ordner gestartet wurden. Es wird nichts angefasst, um Projekte nicht zu vermischen.',
       'contenedores.compose_proveedor':
@@ -7191,6 +7195,8 @@ export const deExtra: TextosParciales = {
   p4: p4De,
   p5: p5De,
   p11a: p11aDe,
+  p11d: p11dDe,
+  p11c: p11cDe.ui,
   p2: p2De,
   p3: p3De,
   prepararIa: p6De,

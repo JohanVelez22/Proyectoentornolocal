@@ -112,6 +112,10 @@ export const p11aPt: TextosP11a = {
     nombresTar:
       'Em 7z, RAR e tar, as letras acentuadas podem aparecer erradas nesta lista; ao extrair, os nomes saem corretos.',
   },
+  origen: {
+    sinMarca:
+      'Este arquivo estava marcado como baixado da internet, mas a pasta de destino não aceita essa marca (acontece em unidades FAT, exFAT ou de rede): {n} arquivos ficaram sem ela e o Windows não avisará ao abri-los. Verifique-os antes de abri-los ou executá-los.',
+  },
   errores: {
     'herramientas.descomprimir_contrasena': 'A senha não está correta.',
     'herramientas.descomprimir_falta_contrasena':

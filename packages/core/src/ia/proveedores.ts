@@ -112,6 +112,20 @@ export const PRESETS_COMPATIBLES: readonly PresetCompatible[] = [
     gratis: true,
   },
   {
+    // P11: capa gratuita con su propia clave; dirección de su documentación oficial.
+    nombre: 'SambaNova',
+    urlBase: 'https://api.sambanova.ai/v1',
+    documentacion: 'https://docs.sambanova.ai/',
+    gratis: true,
+  },
+  {
+    // P11: la clave de prueba de Cohere es gratuita (con límites); API de compatibilidad con OpenAI.
+    nombre: 'Cohere',
+    urlBase: 'https://api.cohere.ai/compatibility/v1',
+    documentacion: 'https://docs.cohere.com/docs/compatibility-api',
+    gratis: true,
+  },
+  {
     nombre: 'DeepSeek',
     urlBase: 'https://api.deepseek.com/v1',
     documentacion: 'https://api-docs.deepseek.com/',

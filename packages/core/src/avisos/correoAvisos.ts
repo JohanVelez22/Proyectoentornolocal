@@ -21,6 +21,8 @@ import { destinatarioValido, type ProveedorSmtp } from '../correo/proveedores';
 
 export const MAX_CORREOS_DIA = 20;
 export const MAX_FALLOS_SEGUIDOS = 3;
+/** De los correos del día, los que como mucho pueden ser de algo que no sea una alarma. */
+export const MAX_CORREOS_DIA_NO_ALARMAS = 12;
 const DIA_MS = 86_400_000;
 const MAX_ASUNTO = 150;
 const MAX_TEXTO = 1000;
@@ -89,6 +91,8 @@ function variasLineas(t: string, max: number): string {
 
 export class CorreoAvisos {
   private envios: number[] = [];
+  /** De esos, los que no fueron de una alarma. */
+  private otros: number[] = [];
   private fallos = 0;
   private pausado = false;
 
@@ -104,6 +108,30 @@ export class CorreoAvisos {
     return this.envios;
   }
 
+  /**
+   * Aparta un hueco del cupo del día, o null si no queda. Se comprueba y se anota de una vez (sin
+   * esperas en medio): varios envíos pedidos a la vez no pasan todos por el mismo hueco.
+   */
+  private reservar(soloAlarmas: boolean): number | null {
+    const t = this.ahora();
+    if (this.recientes().length >= MAX_CORREOS_DIA) return null;
+    if (!soloAlarmas) {
+      this.otros = this.otros.filter((x) => t - x < DIA_MS);
+      if (this.otros.length >= MAX_CORREOS_DIA_NO_ALARMAS) return null;
+      this.otros.push(t);
+    }
+    this.envios.push(t);
+    return t;
+  }
+
+  /** Devuelve un hueco apartado que al final no se usó (no se llegó a enviar nada). */
+  private liberar(hueco: number): void {
+    for (const lista of [this.envios, this.otros]) {
+      const i = lista.lastIndexOf(hueco);
+      if (i >= 0) lista.splice(i, 1);
+    }
+  }
+
   estado(): EstadoCorreoAvisos {
     return { enviadosHoy: this.recientes().length, pausado: this.pausado };
   }
@@ -114,20 +142,34 @@ export class CorreoAvisos {
     this.pausado = false;
   }
 
-  private async mandar(c: ConfigCorreoAvisos, m: MensajeCorreo): Promise<ResultadoEnvio> {
-    if (c.proveedorId === null || !destinatarioValido(c.para)) {
-      throw new ErrorWolf('correo.destinatario_invalido', 'Falta el proveedor o el destinatario.');
-    }
-    const p = await this.d.proveedor(c.proveedorId);
-    const clave = await this.d.clave(c.proveedorId);
-    if (clave === null || clave === '') {
-      throw new ErrorWolf('correo.sin_clave', 'El proveedor de correo no tiene clave guardada.');
+  /** `hueco`: el apartado con `reservar`; si no se llega a enviar, se devuelve. */
+  private async mandar(
+    c: ConfigCorreoAvisos,
+    m: MensajeCorreo,
+    hueco: number,
+  ): Promise<ResultadoEnvio> {
+    let p: ProveedorSmtp;
+    let clave: string | null;
+    try {
+      if (c.proveedorId === null || !destinatarioValido(c.para)) {
+        throw new ErrorWolf(
+          'correo.destinatario_invalido',
+          'Falta el proveedor o el destinatario.',
+        );
+      }
+      p = await this.d.proveedor(c.proveedorId);
+      clave = await this.d.clave(c.proveedorId);
+      if (clave === null || clave === '') {
+        throw new ErrorWolf('correo.sin_clave', 'El proveedor de correo no tiene clave guardada.');
+      }
+    } catch (e) {
+      this.liberar(hueco);
+      throw e;
     }
     const mensaje: MensajeCorreo = {
       asunto: unaLinea(m.asunto, MAX_ASUNTO),
       texto: variasLineas(m.texto, MAX_TEXTO),
     };
-    this.envios.push(this.ahora());
     return (this.d.enviar ?? enviarCorreo)(p, clave, c.para, mensaje);
   }
 
@@ -145,10 +187,12 @@ export class CorreoAvisos {
     if (!c.activo || c[categoria] !== true) return 'apagado';
     if (c.proveedorId === null || !destinatarioValido(c.para)) return 'sin_configurar';
     if (this.pausado) return 'pausado';
-    if (this.recientes().length >= MAX_CORREOS_DIA) return 'limite';
+    // Lo que no es una alarma tiene su propio tope: no deja a las alarmas sin cupo.
+    const hueco = this.reservar(categoria === 'alarmas');
+    if (hueco === null) return 'limite';
     let ok = false;
     try {
-      ok = (await this.mandar(c, m)).ok;
+      ok = (await this.mandar(c, m, hueco)).ok;
     } catch {
       ok = false;
     }
@@ -179,12 +223,20 @@ export class CorreoAvisos {
         'Confirme la acción en el diálogo antes de continuar.',
       );
     }
-    if (this.recientes().length >= MAX_CORREOS_DIA) {
+    const hueco = this.reservar(true);
+    if (hueco === null) {
       throw new ErrorWolf('correo.limite', 'Se alcanzó el máximo de correos por día.', {
         segundos: Math.ceil((DIA_MS - (this.ahora() - (this.envios[0] ?? this.ahora()))) / 1000),
       });
     }
-    const r = await this.mandar(await this.d.config(), m);
+    let c: ConfigCorreoAvisos;
+    try {
+      c = await this.d.config();
+    } catch (e) {
+      this.liberar(hueco);
+      throw e;
+    }
+    const r = await this.mandar(c, m, hueco);
     if (r.ok) this.reanudar();
     return r;
   }

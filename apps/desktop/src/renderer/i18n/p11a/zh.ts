@@ -108,6 +108,10 @@ export const p11aZh: TextosP11a = {
     nombresTar:
       '对于 7z、RAR 和 tar，带重音符号等的字符在此列表中可能显示异常；解压后的名称是正确的。',
   },
+  origen: {
+    sinMarca:
+      '此文件带有“从互联网下载”的标记，但目标文件夹不支持该标记（FAT、exFAT 或网络驱动器会出现这种情况）：有 {n} 个文件没有带上该标记，打开时 Windows 不会发出警告。请在打开或运行前先检查这些文件。',
+  },
   errores: {
     'herramientas.descomprimir_contrasena': '密码不正确。',
     'herramientas.descomprimir_falta_contrasena': '压缩包受密码保护：请输入密码以继续。',

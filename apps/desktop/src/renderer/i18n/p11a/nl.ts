@@ -113,6 +113,10 @@ export const p11aNl: TextosP11a = {
     nombresTar:
       'Bij 7z, RAR en tar kunnen letters met accenten in deze lijst verkeerd worden weergegeven; na het uitpakken kloppen de namen.',
   },
+  origen: {
+    sinMarca:
+      'Dit bestand was gemarkeerd als gedownload van internet, maar de doelmap ondersteunt die markering niet (dat gebeurt bij FAT-, exFAT- of netwerkschijven): {n} bestanden hebben de markering niet gekregen en Windows waarschuwt niet bij het openen. Controleer ze voordat u ze opent of uitvoert.',
+  },
   errores: {
     'herramientas.descomprimir_contrasena': 'Het wachtwoord is niet juist.',
     'herramientas.descomprimir_falta_contrasena':

@@ -14,11 +14,13 @@ import path from 'node:path';
 import { HOST_LOCAL_BD, instanciaDeBase } from '../../bd/relacionProyectos';
 import { DISPOSITIVO_WINDOWS } from '../../copias/archivo';
 import { ErrorWolf } from '../../errores';
+import { exigirRutaAptaParaConfig } from '../../rutaConfig';
 import { validarUrlGit } from '../../git/git';
 import { esRutaLocalAbsoluta, esRutaProtegida } from '../../importar/comun';
 import { enmascararSecretos } from '../../patronesSecretos';
 import { descifrarConFrase, LlaveFrase } from '../../perfiles/cifrado';
 import type { VolcadosBase } from '../../perfiles/tipos';
+import { leerZonaOrigen, PropagadorOrigen } from '../../plataforma/marcaOrigen';
 import {
   mensajeProblemaDominio,
   problemaDominio,
@@ -276,6 +278,8 @@ export async function importarProyecto(
     throw new ErrorWolf('portable.carpeta_invalida', 'El nombre de la carpeta no es válido.');
   }
   const carpeta = nueva ? path.join(o.carpeta, o.nombreCarpeta!) : path.resolve(o.carpeta);
+  // Antes de escribir nada: la carpeta va a la configuración del servidor web.
+  exigirRutaAptaParaConfig(carpeta);
   if ((d.rutaProtegida ?? esRutaProtegida)(carpeta)) {
     throw new ErrorWolf('portable.carpeta_invalida', 'Esa carpeta es del sistema: elija otra.');
   }
@@ -363,6 +367,11 @@ export async function importarProyecto(
   const llave = pideClave ? new LlaveFrase(o.clave!) : null;
   const pasos: PasoResultado[] = [];
   const pendientes: ResultadoImportarProyecto['pendientes'] = [{ codigo: 'confiar' }];
+  // Un paquete marcado como llegado de internet deja esa marca en los archivos del proyecto.
+  const marca = new PropagadorOrigen(
+    await (d.zonaOrigen ?? ((a: string) => leerZonaOrigen(a)))(archivo),
+    d.marcarOrigen,
+  );
   let copiaEnv: string | null = null;
   let envClaro: Buffer | null = null;
   try {
@@ -418,7 +427,7 @@ export async function importarProyecto(
           await extraerPaquete(
             archivo,
             m,
-            { dirArchivos: parcial, dirFijas: stage, fijas: [] },
+            { dirArchivos: parcial, dirFijas: stage, fijas: [], marca },
             limites,
           );
         } else {
@@ -623,6 +632,7 @@ export async function importarProyecto(
     const unicos = pendientes.filter(
       (x, i) => pendientes.findIndex((y) => y.codigo === x.codigo) === i,
     );
+    const marcaOrigen = marca.resumen();
     return {
       sitioId: sitio?.id ?? null,
       dominio,
@@ -631,6 +641,7 @@ export async function importarProyecto(
       pendientes: unicos,
       copiaEnv,
       aplicar,
+      ...(marcaOrigen ? { marcaOrigen } : {}),
     };
   } finally {
     envClaro?.fill(0);

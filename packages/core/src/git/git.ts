@@ -1,6 +1,7 @@
 import { existsSync } from 'node:fs';
 import { ErrorWolf } from '../errores';
 import { lstat, mkdir, open, readdir, rm, stat } from 'node:fs/promises';
+import { devNull } from 'node:os';
 import path from 'node:path';
 import {
   diffDeArchivoNuevo,
@@ -173,7 +174,66 @@ export interface DepsGit {
   existe?: (ruta: string) => boolean;
   /** Plazo máximo de un clon (30 min por defecto); al vencer se corta como una cancelación. */
   plazoClonMs?: number;
+  /**
+   * ¿La carpeta es de un proyecto en el que la persona confía? En uno de confianza git obedece su
+   * propia configuración (hooks, filtros como git-lfs…), como en una terminal. En los demás corre
+   * sin hooks y solo si la configuración del repositorio no nombra programas (`argsSeguros`).
+   * Sin esta dependencia (pruebas, usos sin proyectos) toda carpeta cuenta como de confianza.
+   */
+  confianza?: (carpeta: string) => boolean | Promise<boolean>;
 }
+
+/**
+ * Claves de `.git/config` que no ejecutan nada ni desvían a git hacia otro programa: lo único que
+ * puede traer el repositorio de un proyecto que no es de confianza. `core.hookspath` y
+ * `core.fsmonitor` se admiten porque en ese modo siempre se pisan desde la línea de órdenes.
+ */
+const CONFIG_INOFENSIVA = new RegExp(
+  '^(?:' +
+    [
+      'core\\.(?:repositoryformatversion|filemode|bare|logallrefupdates|symlinks|ignorecase|autocrlf|eol|safecrlf|precomposeunicode|longpaths|quotepath|protectntfs|protecthfs|hookspath|fsmonitor|untrackedcache|splitindex|commitgraph|multipackindex|sparsecheckout|sparsecheckoutcone|compression|preloadindex|fscache|abbrev|bigfilethreshold|checkstat|trustctime|whitespace)',
+      'remote\\..+\\.(?:url|fetch|push|tagopt|prune|promisor|partialclonefilter|skipdefaultupdate|mirror)',
+      'branch\\..+\\.(?:remote|merge|rebase|pushremote|description|vscode-merge-base|github-pr-owner-number)',
+      'user\\.(?:name|email)',
+      'extensions\\.(?:objectformat|partialclone)',
+      'submodule\\..+\\.(?:url|active)',
+      '(?:pull|push|fetch|rebase|init|color|advice|gc|pack|index|feature|status|column|help|gui|gitflow|lfs|maintenance|log|tag|branch|merge|diff)\\.[a-z0-9-]+',
+      'lfs\\..+',
+    ].join('|') +
+    ')$',
+);
+
+/** Claves de dos tramos que sí nombran un programa aunque su sección sea de las inofensivas. */
+const CONFIG_CON_PROGRAMA =
+  /^(?:diff\.external|merge\.tool|diff\.tool|diff\.guitool|merge\.guitool)$/;
+
+/** Primera clave de `git config --local --list -z` que no es inofensiva, o null. */
+export function claveConfigNoConfiable(salida: string): string | null {
+  for (const entrada of salida.split('\0')) {
+    if (!entrada) continue;
+    const corte = entrada.indexOf('\n');
+    const clave = corte === -1 ? entrada : entrada.slice(0, corte);
+    const valor = corte === -1 ? '' : entrada.slice(corte + 1);
+    // Sección y variable en minúsculas; la subsección (el nombre del remoto) como venga.
+    const partes = clave.split('.');
+    const normal =
+      partes.length < 2
+        ? clave.toLowerCase()
+        : [partes[0]!.toLowerCase(), ...partes.slice(1, -1), partes.at(-1)!.toLowerCase()].join(
+            '.',
+          );
+    if (!CONFIG_INOFENSIVA.test(normal) || CONFIG_CON_PROGRAMA.test(normal)) return clave;
+    // Un remoto solo es una dirección: ni otro transporte (`x::…`) ni algo que parezca una opción.
+    if (/^remote\..+\.url$/.test(normal) && (valor.includes('::') || valor.startsWith('-'))) {
+      return clave;
+    }
+  }
+  return null;
+}
+
+/** Lo que siempre se le quita a git: ni monitor de archivos configurable ni el transporte `ext`. */
+const ARGS_BASE = ['-c', 'core.fsmonitor=false', '-c', 'protocol.ext.allow=never'] as const;
+const VIDA_REVISION_MS = 3000;
 
 /** Plazo por defecto de un clon. */
 export const PLAZO_CLON_MS = 30 * 60_000;
@@ -316,8 +376,12 @@ export class Git {
   private readonly entorno: NodeJS.ProcessEnv;
   private readonly existe: (ruta: string) => boolean;
   private readonly plazoClonMs: number;
+  private readonly confianza: ((carpeta: string) => boolean | Promise<boolean>) | undefined;
+  /** Carpetas no confiadas cuya configuración ya se revisó hace un instante. */
+  private readonly revisadas = new Map<string, number>();
 
   constructor(d: DepsGit = {}) {
+    this.confianza = d.confianza;
     this.plazoClonMs = d.plazoClonMs ?? PLAZO_CLON_MS;
     this.exec = d.exec ?? ejecutorPorDefecto;
     this.lanzar = d.lanzar ?? lanzadorPorDefecto;
@@ -351,8 +415,56 @@ export class Git {
     return m?.[1] ? [m[1]] : [];
   }
 
+  /**
+   * Ruta completa de git. Sin git instalado no se lanza nada: un nombre a secas lo resolvería el
+   * sistema, y lo buscaría también en la carpeta del proyecto.
+   */
   private rutaGit(): string {
-    return this.buscar('git') ?? 'git';
+    const ruta = this.buscar('git');
+    if (!ruta) throw new ErrorWolf('git.no_encontrado', 'No se encontró git: instálelo primero');
+    return ruta;
+  }
+
+  /**
+   * Opciones `-c` con las que git corre sobre la carpeta de un proyecto.
+   *
+   * Siempre: sin monitor de archivos configurable y sin el transporte `ext`. En un proyecto que no
+   * es de confianza, además: sin hooks, sin tratar una carpeta suelta como repositorio y solo si
+   * `.git/config` trae claves inofensivas; si nombra programas (filtros, controladores de diff,
+   * órdenes de ssh, ayudantes de credenciales, inclusiones…) no se ejecuta nada y se pide confiar.
+   */
+  async argsSeguros(carpeta: string): Promise<string[]> {
+    if (!this.confianza || (await this.confianza(carpeta))) return [...ARGS_BASE];
+    const estrictos = [
+      ...ARGS_BASE,
+      '-c',
+      `core.hooksPath=${devNull}`,
+      '-c',
+      'safe.bareRepository=explicit',
+    ];
+    const clave = path.resolve(carpeta);
+    const ahora = Date.now();
+    const vista = this.revisadas.get(clave);
+    if (vista !== undefined && ahora - vista < VIDA_REVISION_MS) return estrictos;
+    const r = await this.exec(
+      this.rutaGit(),
+      [...estrictos, 'config', '--local', '--no-includes', '--list', '-z'],
+      { cwd: carpeta, timeoutMs: 10_000, env: this.entornoGit() },
+    );
+    // Sin repositorio (o sin configuración que leer) no hay nada que revisar: git dirá lo suyo.
+    if (r.codigo === 0) {
+      const mala = claveConfigNoConfiable(r.stdout);
+      if (mala !== null) {
+        throw new ErrorWolf(
+          'git.config_no_confiable',
+          `El repositorio trae configuración propia (${mala}) que puede ejecutar programas en este equipo. Si confía en él, marque «Confío en este repositorio» en el proyecto.`,
+          { clave: mala.slice(0, 80) },
+        );
+      }
+    }
+    this.revisadas.set(clave, ahora);
+    if (this.revisadas.size > 200) this.revisadas.clear();
+    return estrictos;
   }
 
   /**
@@ -371,10 +483,17 @@ export class Git {
       if (padre === dir) return false;
       dir = padre;
     }
-    const r = await this.exec(this.rutaGit(), ['ls-files', '-z', '--', archivo], {
-      cwd: carpeta,
-      timeoutMs: 10_000,
-    });
+    let r: { codigo: number; stdout: string };
+    try {
+      r = await this.exec(
+        this.rutaGit(),
+        [...(await this.argsSeguros(carpeta)), 'ls-files', '-z', '--', archivo],
+        { cwd: carpeta, timeoutMs: 10_000, env: this.entornoGit() },
+      );
+    } catch {
+      // Sin git, o con un repositorio en el que no se confía: no se sabe.
+      return null;
+    }
     if (r.codigo !== 0) return null;
     return r.stdout.split('\0').some((l) => l === archivo);
   }
@@ -449,7 +568,14 @@ export class Git {
     let args: string[];
     let env: Record<string, string>;
     if (tipo === 'gh') {
-      cmd = this.buscar('gh') ?? 'gh';
+      const gh = this.buscar('gh');
+      if (!gh) {
+        throw new ErrorWolf(
+          'git.gh_no_encontrado',
+          'No se encontró gh (GitHub CLI): instálelo o use una URL https://',
+        );
+      }
+      cmd = gh;
       args = ['repo', 'clone', url, absoluto, '--', '--progress'];
       env = { ...this.entornoGit(), GH_PROMPT_DISABLED: '1', GH_NO_UPDATE_NOTIFIER: '1' };
       if (token) {
@@ -563,7 +689,10 @@ export class Git {
     o: { token?: string; timeoutMs?: number; quotepath?: false } = {},
   ): Promise<{ codigo: number; stdout: string; stderr: string }> {
     // Sin comillas ni escapes en rutas con tildes (para leer la lista de archivos de diff).
-    const pre = o.quotepath === false ? ['-c', 'core.quotepath=false'] : [];
+    const pre = [
+      ...(await this.argsSeguros(carpeta)),
+      ...(o.quotepath === false ? ['-c', 'core.quotepath=false'] : []),
+    ];
     return this.exec(this.rutaGit(), [...pre, ...args], {
       cwd: carpeta,
       timeoutMs: o.timeoutMs ?? 30_000,
@@ -697,14 +826,14 @@ export class Git {
   // ---- Lectura del repositorio (P5): nada de esto cambia el árbol, el índice ni las ramas ----
 
   /** git de solo lectura: sin fsmonitor (no se ejecuta nada configurado) y rutas sin escapar. */
-  private lectura(
+  private async lectura(
     carpeta: string,
     args: string[],
     o: { timeoutMs?: number } = {},
   ): Promise<{ codigo: number; stdout: string; stderr: string }> {
     return this.exec(
       this.rutaGit(),
-      ['-c', 'core.quotepath=false', '-c', 'core.fsmonitor=false', ...args],
+      ['-c', 'core.quotepath=false', ...(await this.argsSeguros(carpeta)), ...args],
       { cwd: carpeta, timeoutMs: o.timeoutMs ?? 30_000, env: this.entornoGit() },
     );
   }
@@ -1028,12 +1157,16 @@ export class Git {
         detalle: resumen(q.stderr),
       });
     }
-    const r = await this.exec(this.rutaGit(), ['commit', '--file=-', '--cleanup=strip'], {
-      cwd: carpeta,
-      timeoutMs: 120_000,
-      env: this.entornoGit(),
-      entrada: mensaje,
-    });
+    const r = await this.exec(
+      this.rutaGit(),
+      [...(await this.argsSeguros(carpeta)), 'commit', '--file=-', '--cleanup=strip'],
+      {
+        cwd: carpeta,
+        timeoutMs: 120_000,
+        env: this.entornoGit(),
+        entrada: mensaje,
+      },
+    );
     if (r.codigo !== 0) {
       throw new ErrorWolf('git.commit_fallo', 'No se pudo hacer el commit.', {
         detalle: resumen(`${r.stderr}\n${r.stdout}`),

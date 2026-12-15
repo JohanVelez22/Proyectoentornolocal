@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Copy, ExtensionPuzzleOutline, Key } from '@vicons/ionicons5';
+import { Copy, ExtensionPuzzleOutline, Key, LinkOutline } from '@vicons/ionicons5';
 import TituloSeccion from './TituloSeccion.vue';
 import {
   NButton,
@@ -15,14 +15,18 @@ import {
   useMessage,
 } from 'naive-ui';
 import { computed, onMounted, ref } from 'vue';
+import { useRouter } from 'vue-router';
 import type { EstadoMcp } from '../../shared/api';
 import { api } from '../api';
 import { mensajeDeError, useAccion } from '../composables/useAccion';
 import { textos } from '../i18n';
+import { destinoIa } from '../rutas';
 import EstadoPunto from './EstadoPunto.vue';
 
 /** Ajustes del servidor MCP. El token nunca llega a la interfaz: solo se copia o se regenera. */
 const t = textos.mcp;
+const p = textos.p11c.mcp;
+const router = useRouter();
 const { ejecutar, ocupado } = useAccion();
 const dialog = useDialog();
 const message = useMessage();
@@ -111,14 +115,19 @@ function regenerar(): void {
         await api().mcp.regenerarToken();
         return true;
       });
-      if (ok) message.success(t.regenerado);
+      if (ok) message.success(p.regenerado);
     },
   });
+}
+
+/** El token cambió (arranque o regeneración): «Conectar asistentes» vuelve a dejar cada uno listo. */
+function reconectar(): void {
+  void router.push(destinoIa('conectar'));
 }
 </script>
 
 <template>
-  <section id="ajustes-mcp" class="seccion-ajustes">
+  <section id="ajustes-mcp" class="seccion-ajustes" data-foco="mcp">
     <NCard size="small" class="tarjeta">
       <template #header
         ><TituloSeccion :icono="ExtensionPuzzleOutline" :texto="t.titulo"
@@ -202,8 +211,15 @@ function regenerar(): void {
                 ></template>
                 {{ t.regenerar }}
               </NButton>
+              <NButton size="small" ghost @click="reconectar">
+                <template #icon
+                  ><NIcon><LinkOutline /></NIcon
+                ></template>
+                {{ p.reconectar }}
+              </NButton>
             </div>
-            <small class="ayuda">{{ t.copiarConfigAyuda }}</small>
+            <small class="ayuda">{{ p.copiarAyuda }}</small>
+            <small class="ayuda">{{ p.tokenCambia }}</small>
           </div>
         </NFormItem>
       </NForm>

@@ -22,6 +22,8 @@ import { p4vozPt } from './p4voz/pt';
 import { p4Pt } from './p4/pt';
 import { p5Pt } from './p5/pt';
 import { p11aPt } from './p11a/pt';
+import { p11dPt } from './p11d/pt';
+import { p11cPt } from './p11c/pt';
 import { p2Pt } from './p2/pt';
 import { p3Pt } from './p3/pt';
 import { p6Pt } from './p6/pt';
@@ -58,7 +60,7 @@ export const pt: Textos = {
     depuracion: 'Depuração',
     registros: 'Registros',
     ajustes: 'Configurações',
-    telegram: 'Telegram',
+    telegram: 'Controle remoto',
     contraer: 'Recolher menu',
     expandir: 'Expandir menu',
   },
@@ -141,9 +143,11 @@ export const pt: Textos = {
       ...p7Pt.codigos,
       ...editoresPt.codigos,
       ...githubPt.codigos,
+      ...p11dPt.codigos,
       ...piezasTerminalPt.codigos,
       ...instalacionesPt.codigos,
       ...exportarProyectoPt.codigos,
+      ...p11cPt.codigos,
       'sitios.servidor_web_invalido': 'Escolha Nginx ou Apache.',
       'sitios.servidor_web_tipo':
         'Este tipo de projeto não pode ser servido pelo Apache: só PHP e estáticos.',
@@ -12523,6 +12527,8 @@ export const pt: Textos = {
   p4: p4Pt,
   p5: p5Pt,
   p11a: p11aPt,
+  p11d: p11dPt,
+  p11c: p11cPt.ui,
   p2: p2Pt,
   p3: p3Pt,
   prepararIa: p6Pt,

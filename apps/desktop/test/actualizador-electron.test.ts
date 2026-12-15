@@ -512,9 +512,29 @@ describe('crearMotorElectron: descargar con firma Ed25519', () => {
 });
 
 describe('crearMotorElectron: instalar', () => {
-  it('llama a quitAndInstall en silencio (sin asistente) y reabriendo la app', () => {
+  it('llama a quitAndInstall en silencio (sin asistente) y reabriendo la app', async () => {
     const a = falso();
-    motor(a).instalar();
-    expect(a.llamadas).toEqual(['instalar:[true,true]']);
+    const m = motor(a);
+    await m.comprobar();
+    await m.descargar(() => undefined);
+    await m.instalar();
+    expect(a.llamadas).toEqual(['comprobar', 'descargar', 'instalar:[true,true]']);
+  });
+
+  it('si el instalador cambió después de verificarlo, no se ejecuta y se borra', async () => {
+    const a = falso();
+    const m = motor(a);
+    await m.comprobar();
+    await m.descargar(() => undefined);
+    writeFileSync(a.descargado, 'otro programa con el mismo nombre');
+    await expect(m.instalar()).rejects.toMatchObject({ codigo: 'actualizador.firma_invalida' });
+    expect(a.llamadas.some((l) => l.startsWith('instalar'))).toBe(false);
+    expect(existsSync(a.descargado)).toBe(false);
+    // Y sin nada verificado tampoco se instala.
+    await expect(m.instalar()).rejects.toMatchObject({ codigo: 'actualizador.firma_invalida' });
+    await expect(motor(falso()).instalar()).rejects.toMatchObject({
+      codigo: 'actualizador.firma_invalida',
+    });
+    expect(a.llamadas.some((l) => l.startsWith('instalar'))).toBe(false);
   });
 });

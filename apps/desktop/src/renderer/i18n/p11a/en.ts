@@ -112,6 +112,10 @@ export const p11aEn: TextosP11a = {
     nombresTar:
       'In 7z, RAR and tar, accented letters may look wrong in this list; the names come out right when extracted.',
   },
+  origen: {
+    sinMarca:
+      'This file was marked as downloaded from the internet, but the destination folder does not support that mark (this happens on FAT, exFAT or network drives): {n} files were left without it and Windows will not warn you when you open them. Check them before opening or running them.',
+  },
   errores: {
     'herramientas.descomprimir_contrasena': 'The password is not correct.',
     'herramientas.descomprimir_falta_contrasena':

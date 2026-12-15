@@ -7,6 +7,7 @@ import { pipeline } from 'node:stream/promises';
 import yauzl from 'yauzl';
 import { ErrorWolf } from '../../errores';
 import { entradaPeligrosa } from '../../perfiles/manifiesto';
+import type { PropagadorOrigen } from '../../plataforma/marcaOrigen';
 import {
   entradasDeclaradas,
   esEntradaFija,
@@ -111,6 +112,11 @@ const esGit = (tramo: string): boolean => /^\.git$/i.test(tramo) || /^git~\d+$/i
 /** Dentro de `.git` solo viajan datos del repositorio: nunca `config`, `hooks/` ni submódulos. */
 const GIT_PERMITIDO =
   /^\.git\/(?:HEAD|ORIG_HEAD|index|packed-refs|description|info\/exclude|(?:objects|refs|logs)\/[A-Za-z0-9._/-]+)$/;
+/**
+ * De `objects/` viajan los objetos y los paquetes, no `objects/info/`: eso (p. ej. la lista de almacenes
+ * alternativos) haría que git fuera a leer a otra ruta, que puede ser de otro equipo.
+ */
+const GIT_OBJETOS_INFO = /^\.git\/objects\/info(?:\/|$)/i;
 
 /**
  * ¿Se extrae este archivo del proyecto? (`rel` con `/`, ya comprobado que no es peligroso).
@@ -125,6 +131,7 @@ export function archivoAceptado(rel: string, repositorio: boolean): boolean {
   const conGit = tramos.findIndex(esGit);
   if (conGit < 0) return true;
   if (conGit !== 0 || tramos[0] !== '.git' || !repositorio) return false;
+  if (GIT_OBJETOS_INFO.test(rel)) return false;
   return GIT_PERMITIDO.test(rel) && !tramos.slice(1).some(esGit);
 }
 
@@ -245,6 +252,11 @@ export interface OpcionesExtraer {
   /** Carpeta donde van las entradas fijas pedidas (volcados, `.env`). */
   dirFijas: string;
   fijas: readonly EntradaFija[];
+  /**
+   * Marca de origen del `.wolfcore` (si venía marcado como llegado de internet): se pone en cada
+   * archivo del proyecto. Las entradas fijas van a la carpeta temporal de la app y no la llevan.
+   */
+  marca?: PropagadorOrigen;
 }
 
 export interface Extraido {
@@ -339,6 +351,7 @@ export async function extraerPaquete(
       if (m.huellas[nombre] !== h.digest('hex')) throw danado('algo no coincide con su huella');
       fijas.set(nombre, destino);
     } else {
+      await o.marca?.marcar(destino);
       archivos++;
     }
   });

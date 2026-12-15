@@ -3,7 +3,13 @@ import { NButton, NTag } from 'naive-ui';
 import { api } from '../api';
 import { useAccion } from '../composables/useAccion';
 import { formatearFecha, textos } from '../i18n';
-import { GUIAS_NUBE, urlBaseDeGuia, type GuiaNubeProveedor } from '../utilidades/ia';
+import {
+  FREE_LLM_API,
+  GUIAS_NUBE,
+  PRESETS_COMPATIBLES,
+  urlBaseDeGuia,
+  type GuiaNubeProveedor,
+} from '../utilidades/ia';
 import Callout from './Callout.vue';
 
 /**
@@ -14,15 +20,25 @@ import Callout from './Callout.vue';
  */
 const emit = defineEmits<{ plantilla: [nombre: string] }>();
 const t = textos.exploradorIa.nube;
+const tf = textos.p11d.ia;
 const { ejecutar } = useAccion();
 
 const abrir = (g: GuiaNubeProveedor): void => {
   void ejecutar(`guia-${g.id}`, () => api().sistema.abrirUrl(g.claveUrl));
 };
+
+/** «Free LLM API» (P11): la dirección sale de su plantilla, como en las demás tarjetas. */
+const urlFree = PRESETS_COMPATIBLES.find((p) => p.nombre === FREE_LLM_API.preset)?.urlBase ?? '';
+const abrirFree = (): void => {
+  void ejecutar('guia-free-llm-api', () => api().sistema.abrirUrl(FREE_LLM_API.repositorio));
+};
 </script>
 
 <template>
   <div class="guias-gratis" data-testid="guias-nube-gratis">
+    <Callout nivel="aviso" class="aviso-gratis" data-testid="guias-aviso-gratis">{{
+      tf.avisoGratis
+    }}</Callout>
     <div class="guias-rejilla">
       <article
         v-for="g in GUIAS_NUBE"
@@ -55,6 +71,9 @@ const abrir = (g: GuiaNubeProveedor): void => {
           data-testid="guia-cuenta"
           >{{ t.cuenta }}</Callout
         >
+        <small v-if="g.entrena" class="entrena" :data-testid="`guia-${g.id}-entrena`">{{
+          tf.entrena
+        }}</small>
         <small class="tenue">{{
           t.verificado(formatearFecha(`${g.verificado}T12:00:00`, { dateStyle: 'medium' }))
         }}</small>
@@ -72,6 +91,43 @@ const abrir = (g: GuiaNubeProveedor): void => {
           }}</a>
         </div>
       </article>
+
+      <!-- P11: «Free LLM API», el enrutador local que reúne las capas gratuitas con claves propias. -->
+      <article class="guia-tarjeta guia-free wc-tarjeta-tema" data-testid="guia-free-llm-api">
+        <header class="cab">
+          <h4>Free LLM API</h4>
+          <NTag size="small" round :bordered="false" type="info">{{ tf.enSuEquipo }}</NTag>
+        </header>
+        <p class="limites">{{ tf.freeTexto }}</p>
+        <dl class="datos">
+          <dt>{{ t.urlBase }}</dt>
+          <dd class="mono" data-testid="guia-free-url">{{ urlFree }}</dd>
+          <dt>{{ t.modelo }}</dt>
+          <dd class="mono">{{ FREE_LLM_API.modelo }}</dd>
+        </dl>
+        <small class="entrena">{{ tf.freeAviso }}</small>
+        <small class="tenue">{{
+          t.verificado(
+            formatearFecha(`${FREE_LLM_API.verificado}T12:00:00`, { dateStyle: 'medium' }),
+          )
+        }}</small>
+        <div class="acciones">
+          <NButton
+            size="small"
+            ghost
+            data-testid="guia-free-llm-api-plantilla"
+            @click="emit('plantilla', FREE_LLM_API.preset)"
+          >
+            {{ textos.ia.guia.plantilla }}
+          </NButton>
+          <a
+            :href="FREE_LLM_API.repositorio"
+            data-testid="guia-free-llm-api-repositorio"
+            @click.prevent="abrirFree"
+            >{{ tf.freeRepositorio }}</a
+          >
+        </div>
+      </article>
     </div>
   </div>
 </template>
@@ -80,6 +136,16 @@ const abrir = (g: GuiaNubeProveedor): void => {
 .guias-gratis {
   /* Contenedor: las columnas dependen del ancho REAL (con o sin barra lateral), no de la ventana. */
   container-type: inline-size;
+}
+.aviso-gratis {
+  margin: 0 0 var(--wc-esp-3);
+}
+/* «Free LLM API» explica más que las demás: ocupa el ancho de dos tarjetas (o la fila entera). */
+.guia-free {
+  grid-column: span 2;
+}
+.entrena {
+  color: var(--texto-aviso);
 }
 .guias-rejilla {
   display: grid;
@@ -94,6 +160,9 @@ const abrir = (g: GuiaNubeProveedor): void => {
 @container (max-width: 560px) {
   .guias-rejilla {
     grid-template-columns: minmax(0, 1fr);
+  }
+  .guia-free {
+    grid-column: auto;
   }
 }
 .guia-tarjeta {

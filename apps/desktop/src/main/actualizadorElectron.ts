@@ -271,7 +271,7 @@ function leerFirmado(
 async function verificarDescargados(
   descargados: unknown,
   entradas: { url: string; sha512: string }[],
-): Promise<void> {
+): Promise<{ ruta: string; sha512: string }[]> {
   const rutas = Array.isArray(descargados)
     ? descargados.filter((x): x is string => typeof x === 'string')
     : [];
@@ -286,6 +286,10 @@ async function verificarDescargados(
     }
   }
   if (!bien) throw firmaInvalida();
+  return rutas.map((ruta) => ({
+    ruta,
+    sha512: entradas.find((e) => nombreDe(e.url) === path.basename(ruta))!.sha512,
+  }));
 }
 
 /**
@@ -318,6 +322,8 @@ export function crearMotorElectron(
 
   /** Lo que `comprobar` encontró (lo que electron-updater va a usar): contra esto se comprueba lo firmado. */
   let ultima: { version: string; tag: unknown; datos: DatosPublicados } | null = null;
+  /** Lo descargado y verificado, con el sha512 firmado: se vuelve a comprobar justo antes de instalar. */
+  let verificados: { ruta: string; sha512: string }[] = [];
 
   return {
     async comprobar(): Promise<VersionPublicada | null> {
@@ -362,9 +368,23 @@ export function crearMotorElectron(
       } finally {
         actualizador.off('download-progress', oyente);
       }
-      await verificarDescargados(descargados, firmados.files);
+      verificados = await verificarDescargados(descargados, firmados.files);
     },
-    instalar(): void {
+    async instalar(): Promise<void> {
+      // Entre la descarga y este momento pudo pasar mucho tiempo: el instalador que se va a
+      // ejecutar tiene que seguir siendo, byte a byte, el firmado. Si no, se borra y no se instala.
+      const pendientes = verificados;
+      let bien = pendientes.length > 0;
+      for (const v of pendientes) {
+        if ((await sha512DeArchivo(v.ruta).catch(() => '')) !== v.sha512) {
+          bien = false;
+          await rm(v.ruta, { force: true }).catch(() => undefined);
+        }
+      }
+      if (!bien) {
+        verificados = [];
+        throw firmaInvalida();
+      }
       // Instalación silenciosa (sin el asistente de NSIS ni sus páginas «Siguiente >») y la app se
       // vuelve a abrir sola al terminar. Windows puede pedir permiso de administrador (UAC).
       actualizador.quitAndInstall(true, true);

@@ -3,6 +3,7 @@ import { lstat, mkdtemp, open, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { ErrorWolf } from '../errores';
+import { leerZonaOrigen, type ZonaOrigen } from '../plataforma/marcaOrigen';
 import {
   acotarLimites,
   errorDemasiado,
@@ -35,6 +36,9 @@ import {
  * Archivos en partes (P11a): `nombre.zip.001`, `.002`… (lo que escribe Comprimir, igual que 7-Zip)
  * se unen en un temporal propio, que se borra al terminar, y se abre el archivo unido. La suma de
  * las partes no puede pasar del tope de bytes.
+ *
+ * La marca de origen (zona 3 o 4) se lee SIEMPRE de lo que eligió la persona: del archivo o, si
+ * viene en partes, de las partes originales (la `.001` y las demás); el temporal unido no la trae.
  */
 
 const ES_PARTE = /\.(\d{3})$/;
@@ -80,10 +84,10 @@ async function conArchivo<T>(
   archivo: string,
   limites: Partial<LimitesDescomprimir> | undefined,
   senal: AbortSignal | undefined,
-  fn: (real: string, base: string | null) => Promise<T>,
+  fn: (real: string, base: string | null, originales: string[]) => Promise<T>,
 ): Promise<T> {
   const base = archivoDePartes(archivo);
-  if (base === null) return fn(archivo, null);
+  if (base === null) return fn(archivo, null, [archivo]);
   const partes = await partesDe(base, acotarLimites(limites));
   const carpeta = await mkdtemp(path.join(tmpdir(), 'wolfcore-partes-'));
   try {
@@ -99,10 +103,24 @@ async function conArchivo<T>(
     } finally {
       await salida.close();
     }
-    return await fn(unido, base);
+    return await fn(unido, base, partes);
   } finally {
     await rm(carpeta, { recursive: true, force: true }).catch(() => undefined);
   }
+}
+
+/**
+ * La zona de origen de lo que eligió la persona: la del archivo o, en partes, la más estricta de
+ * las partes (basta con que una venga marcada; la `.001` es la primera que se mira).
+ */
+async function zonaDe(originales: string[]): Promise<ZonaOrigen | null> {
+  let zona: ZonaOrigen | null = null;
+  for (const archivo of originales) {
+    const z = await leerZonaOrigen(archivo);
+    if (z === 4) return 4;
+    zona ??= z;
+  }
+  return zona;
 }
 
 /** La extensión que decide el motor (`.tar.gz` entera, no solo `.gz`). */
@@ -132,9 +150,15 @@ export function extraerArchivoComprimido(
   o: OpcionesExtraccion,
   deps: DepsTar = {},
 ): Promise<ResultadoDescompresion> {
-  return conArchivo(o.archivo, o.limites, o.senal, (real, base) => {
+  return conArchivo(o.archivo, o.limites, o.senal, async (real, base, originales) => {
     const formato = formatoDeArchivo(real);
-    const opciones = { ...o, archivo: real, ...(base === null ? {} : { nombreBase: base }) };
+    const zonaOrigen = o.zonaOrigen !== undefined ? o.zonaOrigen : await zonaDe(originales);
+    const opciones = {
+      ...o,
+      archivo: real,
+      zonaOrigen,
+      ...(base === null ? {} : { nombreBase: base }),
+    };
     return esFormatoTar(formato) ? extraerTar(opciones, formato, deps) : extraerArchivo(opciones);
   });
 }

@@ -16,13 +16,14 @@ import {
   type Nucleo,
 } from '@pel/core';
 import type { TextosP4Main } from '../shared/textosP4';
-import { confirmadoChat, idConversacionChat, textoChat } from './validacion';
+import { confirmadoChat, idConversacionChat, idCorto, textoChat } from './validacion';
 
 /** Lo que usan estas rutas del contexto del IPC. */
 export interface ContextoP4 {
   chat: () => { buscar(consulta: string): Promise<ConversacionHallada[]> };
   correoAvisos: () => CorreoAvisos;
   textosP4: () => TextosP4Main;
+  abrirUrl: (url: string) => Promise<void>;
 }
 
 type Manejador = (n: Nucleo, s: ContextoP4, ...args: unknown[]) => unknown;
@@ -45,6 +46,18 @@ function objeto(v: unknown, nombre: string, claves: readonly string[]): Record<s
 function booleano(v: unknown, nombre: string): boolean {
   if (typeof v !== 'boolean') throw invalido(nombre);
   return v;
+}
+
+const ID_NOVEDAD = /^(?:issue|pr|coment):\d{1,20}$/;
+function idNovedad(v: unknown): string {
+  if (typeof v !== 'string' || !ID_NOVEDAD.test(v)) throw invalido('novedad');
+  return v;
+}
+/** `null` (todas) o una lista corta de ids de novedades. */
+function idsNovedades(v: unknown): string[] | null {
+  if (v === null) return null;
+  if (!Array.isArray(v) || v.length === 0 || v.length > 200) throw invalido('novedades');
+  return v.map(idNovedad);
 }
 
 const consulta = (v: unknown): string => textoChat(v, MAX_CONSULTA_HISTORIAL, 'consulta');
@@ -145,6 +158,19 @@ export const MANEJADORES_P4 = {
   // ---- Cambios remotos de los repositorios ----
   'remotos.estado': (n) => n.remotos.estado(),
   'remotos.revisar': (n) => n.remotos.revisar(),
+  // ---- Novedades del remoto de un proyecto (P11): commits entrantes y, con GitHub conectado,
+  // issues, pull requests y comentarios. Solo lectura. ----
+  'remotos.novedades': (n, _s, sitioId, actualizar) =>
+    n.novedadesRemoto(idCorto(sitioId, 'sitio'), booleano(actualizar ?? false, 'actualizar')),
+  'remotos.marcarLeidas': (n, _s, sitioId, ids) =>
+    n.marcarNovedadesLeidas(idCorto(sitioId, 'sitio'), idsNovedades(ids)),
+  /** Abre la novedad en el navegador: el núcleo solo devuelve direcciones de https://github.com. */
+  'remotos.abrirNovedad': async (n, s, sitioId, id) => {
+    const sitio = idCorto(sitioId, 'sitio');
+    const novedad = idNovedad(id);
+    await s.abrirUrl(await n.urlNovedadGithub(sitio, novedad));
+    await n.marcarNovedadesLeidas(sitio, [novedad]);
+  },
   // ---- Avisos por correo ----
   'avisosCorreo.estado': (_n, s) => s.correoAvisos().estado(),
   /** «Enviar prueba»: exige la confirmación del diálogo. Devuelve si salió o el código del fallo. */

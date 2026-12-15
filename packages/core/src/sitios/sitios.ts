@@ -5,6 +5,7 @@ import type { Almacen } from '../almacen';
 import type { Instalador } from '../catalogo/instalador';
 import type { Eventos, EventosNucleo } from '../eventos';
 import { ErrorWolf } from '../errores';
+import { exigirRutaAptaParaConfig } from '../rutaConfig';
 import type { GestorHttps } from '../https/certificados';
 import type { GestorHosts } from '../hosts/hosts';
 import { revisarVhost, type ContextoVhost, type ModoVhost } from '../nginx/editor';
@@ -163,6 +164,9 @@ export class GestorSitios {
         );
       }
     }
+    // La carpeta se escribe en la configuración del servidor web: solo rutas aptas (una que ya
+    // estaba guardada no impide editar otros campos; la plantilla la rechaza al generar).
+    if (!previo || previo.carpeta !== datos.carpeta) exigirRutaAptaParaConfig(datos.carpeta);
     if (datos.alias.includes(datos.dominio)) {
       throw new Error(`El alias ${datos.dominio} es igual al dominio del sitio`);
     }

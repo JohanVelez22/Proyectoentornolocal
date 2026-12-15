@@ -186,6 +186,11 @@ export class Rutas {
     return path.join(this.base, 'etc', 'telegram.json');
   }
 
+  /** Configuración de los avisos por WhatsApp (P11), sin el token: etc/whatsapp.json. */
+  whatsapp(): string {
+    return path.join(this.base, 'etc', 'whatsapp.json');
+  }
+
   /** Registro local de lo recibido y enviado por Telegram (sin el token): run/telegram-registro.json. */
   telegramRegistro(): string {
     return path.join(this.base, 'run', 'telegram-registro.json');
@@ -230,6 +235,19 @@ export class Rutas {
   /** Retos guiados del Área de juego (P7): puntos, rachas e insignias: etc/juego-progreso.json. */
   juegoProgreso(): string {
     return path.join(this.base, 'etc', 'juego-progreso.json');
+  }
+
+  /**
+   * Caché de compilación del Área de juego (Go): cache/juego. Aparte de la de los proyectos
+   * (cache/go) para que un fragmento de prueba no toque lo que usan ellos; tiene tope de tamaño.
+   */
+  juegoCache(): string {
+    return path.join(this.base, 'cache', 'juego');
+  }
+
+  /** P11: novedades de GitHub de cada repositorio (sin secretos): run/novedades-github.json. */
+  novedadesGithub(): string {
+    return path.join(this.base, 'run', 'novedades-github.json');
   }
 
   /** Agenda (P10): eventos, recordatorios y notas, sin secretos: etc/agenda.json. */

@@ -41,6 +41,7 @@ export interface CifradoSeguro {
 export type IdSecreto =
   | 'github'
   | 'telegram'
+  | 'whatsapp'
   | 'omniroute'
   | 'agenda:google'
   | `asciinema:${string}`
@@ -106,6 +107,7 @@ function archivoDe(id: IdSecreto): string {
   if (id === 'github') return 'github.bin';
   if (id === 'omniroute') return 'omniroute.bin';
   if (id === 'telegram') return 'telegram.bin';
+  if (id === 'whatsapp') return 'whatsapp.bin';
   if (id === 'agenda:google') return 'agenda-google.bin';
   if (typeof id === 'string' && id.startsWith('asciinema:') && ID_HOST_SSH.test(id.slice(10))) {
     return `asciinema-${id.slice(10)}.bin`;

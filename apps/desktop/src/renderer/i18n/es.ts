@@ -15,6 +15,8 @@ import { p4vozEs } from './p4voz/es';
 import { p4Es } from './p4/es';
 import { p5Es } from './p5/es';
 import { p11aEs } from './p11a/es';
+import { p11dEs } from './p11d/es';
+import { p11cEs } from './p11c/es';
 import { p2Es } from './p2/es';
 import { p3Es } from './p3/es';
 import { p6Es } from './p6/es';
@@ -53,7 +55,7 @@ export const es = {
     depuracion: 'Depuración',
     registros: 'Registros',
     ajustes: 'Ajustes',
-    telegram: 'Telegram',
+    telegram: 'Control remoto',
     contraer: 'Contraer menú',
     expandir: 'Expandir menú',
   },
@@ -135,9 +137,11 @@ export const es = {
       ...p7Es.codigos,
       ...editoresEs.codigos,
       ...githubEs.codigos,
+      ...p11dEs.codigos,
       ...piezasTerminalEs.codigos,
       ...instalacionesEs.codigos,
       ...exportarProyectoEs.codigos,
+      ...p11cEs.codigos,
       'sitios.servidor_web_invalido': 'Elija Nginx o Apache.',
       'sitios.servidor_web_tipo':
         'Este tipo de proyecto no se puede servir con Apache: solo PHP y estáticos.',
@@ -12524,6 +12528,8 @@ export const es = {
   p4: p4Es,
   p5: p5Es,
   p11a: p11aEs,
+  p11d: p11dEs,
+  p11c: p11cEs.ui,
   p2: p2Es,
   p3: p3Es,
   prepararIa: p6Es,

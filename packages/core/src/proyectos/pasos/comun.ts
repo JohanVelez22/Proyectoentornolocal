@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs';
 import path from 'node:path';
 import type { BasesDeDatos, DatosConexion, MotorBd, ObjetivoBd } from '../../bd/basesDeDatos';
 import { validarNombreBd } from '../../bd/clienteMysql';
@@ -17,6 +18,7 @@ import type { Plantillas } from '../plantillas';
 import type { ContextoPaso } from '../pasos';
 import { sanear } from '../recetas';
 import { nombreEjecutable } from '../../plataforma/sistema';
+import { buscarEjecutableWindows } from '../../plataforma/win';
 
 /** Lo que necesitan los pasos reales. Todo se inyecta para poder probarlos sin procesos reales. */
 export interface DepsPasos {
@@ -329,6 +331,12 @@ export async function resolverPrograma(
   carpeta: string,
   d: Pick<DepsPasos, 'runtimes'>,
   h: Herramientas,
+  o: {
+    /** Carpeta de trabajo del proceso, si no es la del proyecto. */
+    cwd?: string;
+    /** Solo para pruebas: ¿existe ese archivo? */
+    existe?: (ruta: string) => boolean;
+  } = {},
 ): Promise<{ cmd: string; args: string[] }> {
   const [programa, ...resto] = comando;
   if (/\.(cmd|bat)$/i.test(programa!)) {
@@ -434,8 +442,38 @@ export async function resolverPrograma(
         ? lanzamientoMaven(raiz, java, carpeta, resto)
         : lanzamientoGradle(raiz, java, resto);
     }
-    default:
+    default: {
+      // Con ruta (`./bin/x`, `C:\\x\\y.exe`) es una elección explícita y se respeta. Un nombre a
+      // secas se busca en las carpetas absolutas del PATH del proyecto (menos la propia carpeta
+      // del proyecto) y se lanza con su ruta completa: así nunca gana el programa de ese nombre
+      // que haya en el proyecto. Si no está en el PATH y en el proyecto hay uno con ese nombre,
+      // no se lanza: para usar el del proyecto hay que escribir su ruta.
+      if (/[\\/]/.test(programa!)) return { cmd: programa!, args: resto };
+      const existePrograma = o.existe ?? existsSync;
+      const carpetas = [carpeta, o.cwd ?? carpeta].map((c) => path.resolve(c));
+      const propias = carpetas.map((c) => c.toLowerCase());
+      const clave = Object.keys(h.env).find((k) => k.toLowerCase() === 'path') ?? 'Path';
+      const sinProyecto = (h.env[clave] ?? '')
+        .split(';')
+        .filter((dir) => {
+          const limpia = dir.trim().replace(/^"|"$/g, '');
+          return limpia === '' || !propias.includes(path.resolve(limpia).toLowerCase());
+        })
+        .join(';');
+      const cmd = buscarEjecutableWindows(programa!, {
+        entorno: { [clave]: sinProyecto },
+        existe: existePrograma,
+      });
+      if (cmd) return { cmd, args: resto };
+      if (carpetas.some((c) => existePrograma(path.join(c, nombreEjecutable(programa!))))) {
+        throw new ErrorWolf(
+          'proyectos.programa_no_encontrado',
+          `No se encontró el programa «${programa!}» en el PATH. Instálelo o escriba su ruta completa.`,
+          { nombre: programa!.slice(0, 80) },
+        );
+      }
       return { cmd: programa!, args: resto };
+    }
   }
 }
 

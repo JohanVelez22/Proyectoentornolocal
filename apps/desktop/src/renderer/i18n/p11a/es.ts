@@ -114,6 +114,10 @@ export const p11aEs = {
     nombresTar:
       'En 7z, RAR y tar, las letras con tilde pueden verse mal en esta lista; al extraer, los nombres salen bien.',
   },
+  origen: {
+    sinMarca:
+      'Este archivo venía marcado como descargado de internet, pero la carpeta de destino no admite esa marca (ocurre en unidades FAT, exFAT o de red): {n} archivos quedaron sin ella y Windows no avisará al abrirlos. Revíselos antes de abrirlos o ejecutarlos.',
+  },
   errores: {
     'herramientas.descomprimir_contrasena': 'La contraseña no es correcta.',
     'herramientas.descomprimir_falta_contrasena':

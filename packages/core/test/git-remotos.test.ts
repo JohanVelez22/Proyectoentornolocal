@@ -40,6 +40,11 @@ const lectura = (o: Partial<LecturaRemoto> = {}): LecturaRemoto => ({
   ...o,
 });
 
+const resto = (m: Montaje): { entrantes: never[]; revisado: number } => ({
+  entrantes: [],
+  revisado: m.reloj.t,
+});
+
 function montar(extra: Partial<DepsVigilanteRemotos> = {}): Montaje {
   const m: Montaje = {
     avisos: [],
@@ -93,6 +98,17 @@ describe('cambios remotos de los repositorios', () => {
     expect(JSON.parse(readFileSync(path.join(dir, 'remotos-git.json'), 'utf8'))).toEqual({
       ultima: m.reloj.t,
       vistos: { tienda: H1 },
+      repos: [
+        {
+          id: 'tienda',
+          nombre: 'Tienda',
+          estado: 'cambios',
+          commits: 3,
+          rama: 'origin/main',
+          entrantes: [],
+          revisado: m.reloj.t,
+        },
+      ],
     });
     const otra = montar();
     await otra.v.revisar();
@@ -110,8 +126,15 @@ describe('cambios remotos de los repositorios', () => {
     const e = await m.v.revisar();
     expect(m.leidos).toEqual(['/p/tienda', '/p/local']);
     expect(e.repos).toEqual([
-      { id: 'tienda', nombre: 'Tienda', estado: 'cambios', commits: 3, rama: 'origin/main' },
-      { id: 'local', nombre: 'Local', estado: 'sin_remoto', commits: 0, rama: null },
+      {
+        id: 'tienda',
+        nombre: 'Tienda',
+        estado: 'cambios',
+        commits: 3,
+        rama: 'origin/main',
+        ...resto(m),
+      },
+      { id: 'local', nombre: 'Local', estado: 'sin_remoto', commits: 0, rama: null, ...resto(m) },
     ]);
     expect(m.avisos).toHaveLength(1);
   });
@@ -127,6 +150,7 @@ describe('cambios remotos de los repositorios', () => {
       estado: 'error',
       commits: 0,
       rama: null,
+      ...resto(m),
     });
     expect(JSON.stringify(e)).not.toContain('secreto');
     expect(m.avisos).toHaveLength(1);
@@ -171,7 +195,14 @@ describe('cambios remotos de los repositorios', () => {
     m.repos = [{ id: 'otro', nombre: 'Otro', ruta: '/p/otro' }];
     const e = await m.v.revisar();
     expect(e.repos).toEqual([
-      { id: 'otro', nombre: 'Otro', estado: 'al_dia', commits: 0, rama: 'origin/main' },
+      {
+        id: 'otro',
+        nombre: 'Otro',
+        estado: 'al_dia',
+        commits: 0,
+        rama: 'origin/main',
+        ...resto(m),
+      },
     ]);
     expect(m.avisos).toHaveLength(1);
     const g = JSON.parse(readFileSync(path.join(carpeta, 'run', 'remotos-git.json'), 'utf8'));
@@ -188,6 +219,81 @@ describe('cambios remotos de los repositorios', () => {
     const otra = montar();
     await otra.v.revisar();
     expect(otra.avisos).toHaveLength(1);
+  });
+
+  it('guarda los commits entrantes (autor, fecha y mensaje) limpios y acotados para el panel', async () => {
+    const m = montar();
+    m.lecturas['/p/tienda'] = lectura({
+      atras: 2,
+      entrantes: [
+        {
+          id: H2,
+          corto: 'x',
+          autor: 'Ana\nPérez',
+          fecha: '2026-12-10T10:00:00Z',
+          asunto: 'a'.repeat(500),
+        },
+        { id: 'no-es-un-hash', autor: 'X', fecha: '', asunto: 'malo' },
+        null,
+      ],
+    });
+    const e = await m.v.revisar();
+    expect(e.repos[0]!.entrantes).toEqual([
+      {
+        id: H2,
+        corto: H2.slice(0, 7),
+        autor: 'Ana Pérez',
+        fecha: '2026-12-10T10:00:00Z',
+        asunto: 'a'.repeat(200),
+      },
+    ]);
+    // Tras reiniciar se sigue viendo, sin volver a consultar.
+    const otra = montar();
+    expect((await otra.v.repo('tienda'))?.entrantes).toHaveLength(1);
+    expect(otra.leidos).toEqual([]);
+  });
+
+  it('«revisarUno» mira un solo repositorio sin avisar y deja anotado lo visto', async () => {
+    const m = montar();
+    m.repos.push({ id: 'otro', nombre: 'Otro', ruta: '/p/otro' });
+    const r = await m.v.revisarUno('tienda');
+    expect(r).toMatchObject({ id: 'tienda', estado: 'cambios', commits: 3 });
+    expect(m.leidos).toEqual(['/p/tienda']);
+    expect(m.avisos).toEqual([]);
+    // La vuelta siguiente no avisa de lo que ya se vio en el panel.
+    await m.v.revisar();
+    expect(m.avisos).toEqual([]);
+    // Tras traer los cambios, el panel queda al día.
+    m.lecturas['/p/tienda'] = lectura({ atras: 0, estado: 'al_dia' });
+    expect(await m.v.revisarUno('tienda')).toMatchObject({
+      estado: 'al_dia',
+      commits: 0,
+      entrantes: [],
+    });
+    expect(await m.v.revisarUno('no-existe')).toBeNull();
+  });
+
+  it('un reloj que retrocede no deja el vigilante parado', async () => {
+    const m = montar();
+    await m.v.revisar();
+    m.reloj.t -= 5 * 24 * 60 * MIN;
+    await m.v.tic();
+    expect(m.leidos).toHaveLength(2);
+  });
+
+  it('«trasRepo» se llama con cada repositorio con remoto y su fallo no corta la vuelta', async () => {
+    const vistos: string[] = [];
+    const m = montar({
+      trasRepo: (r) => {
+        vistos.push(r.id);
+        return Promise.reject(new Error('sin red'));
+      },
+    });
+    m.repos.push({ id: 'local', nombre: 'Local', ruta: '/p/local' });
+    m.lecturas['/p/local'] = lectura({ estado: 'sin_upstream', upstream: null, atras: 0 });
+    const e = await m.v.revisar();
+    expect(vistos).toEqual(['tienda']);
+    expect(e.repos).toHaveLength(2);
   });
 
   it('dos «Comprobar ahora» seguidos comparten la misma vuelta', async () => {

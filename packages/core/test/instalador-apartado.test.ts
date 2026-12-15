@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { existsSync } from 'node:fs';
+import { existsSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { mkdir, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
@@ -146,6 +146,34 @@ describe('Instalador: parche de PHP al lado (carpetaApartada)', () => {
     expect(await leerActual()).toBe('ACTUAL');
     expect(existsSync(rutas.parchePhp('8.3', '8.3.20'))).toBe(false);
     expect(await readdir(rutas.tmp())).toEqual([]);
+  });
+
+  it('la huella se comprueba sobre el archivo que se va a extraer, no sobre lo que llegó por la red', async () => {
+    await sembrarActual();
+    const inst = new Instalador(rutas, eventos, fetchDe(zipNuevo));
+    // Otro programa cambia el archivo descargado justo antes de la verificación.
+    const otro = Buffer.concat([zipNuevo, Buffer.from('añadido')]);
+    let cambiados = 0;
+    const off = eventos.on('instalacion:progreso', (p) => {
+      if (p.fase !== 'verificando') return;
+      for (const n of readdirSync(rutas.tmp(), { recursive: true })) {
+        const ruta = path.join(rutas.tmp(), String(n));
+        if (statSync(ruta).isFile() && statSync(ruta).size === zipNuevo.length) {
+          writeFileSync(ruta, otro);
+          cambiados++;
+        }
+      }
+    });
+    try {
+      await expect(
+        inst.instalar(vPhp(zipNuevo), { carpetaApartada: rutas.parchePhp('8.3', '8.3.20') }),
+      ).rejects.toMatchObject({ codigo: 'catalogo.huella_no_coincide' });
+    } finally {
+      off();
+    }
+    expect(cambiados).toBe(1);
+    expect(await leerActual()).toBe('ACTUAL');
+    expect(existsSync(rutas.parchePhp('8.3', '8.3.20'))).toBe(false);
   });
 
   it('zip truncado con huella correcta del original: no instala nada', async () => {

@@ -585,6 +585,25 @@ describe('canales de la ventana de captura', () => {
     expect([...c.keys()].sort()).toEqual(Object.values(CANALES_CAPTURA).sort());
   });
 
+  it('con la regla de la ventana principal, el marco tiene que mostrar una página de la app', async () => {
+    const p = armar();
+    const m = new Map<string, (e: unknown, ...a: unknown[]) => unknown>();
+    registrarIpcCaptura(
+      { handle: (c, f) => void m.set(c, f) },
+      p.servicio,
+      (url) => typeof url === 'string' && url.startsWith('file:///app/'),
+    );
+    await p.servicio.iniciar('region');
+    const emisor = p.ventanas[0]!.emisor as { mainFrame: { url?: string } };
+    const evento = { sender: emisor, senderFrame: emisor.mainFrame };
+    emisor.mainFrame.url = 'https://otra.test/pagina';
+    expect(() => m.get(CANALES_CAPTURA.datos)!(evento)).toThrow(/Origen no permitido/);
+    delete emisor.mainFrame.url;
+    expect(() => m.get(CANALES_CAPTURA.datos)!(evento)).toThrow(/Origen no permitido/);
+    emisor.mainFrame.url = 'file:///app/index.html#/captura';
+    expect(m.get(CANALES_CAPTURA.datos)!(evento)).toMatchObject({ modo: 'region' });
+  });
+
   it('solo responden a la página de la ventana de captura', async () => {
     const p = armar();
     const c = canales(p);

@@ -17,6 +17,8 @@ import { p4vozHi } from '../p4voz/hi';
 import { p4Hi } from '../p4/hi';
 import { p5Hi } from '../p5/hi';
 import { p11aHi } from '../p11a/hi';
+import { p11dHi } from '../p11d/hi';
+import { p11cHi } from '../p11c/hi';
 import { p2Hi } from '../p2/hi';
 import { p3Hi } from '../p3/hi';
 import { p6Hi } from '../p6/hi';
@@ -79,9 +81,11 @@ export const hiExtra: TextosParciales = {
       ...p7Hi.codigos,
       ...editoresHi.codigos,
       ...githubHi.codigos,
+      ...p11dHi.codigos,
       ...piezasTerminalHi.codigos,
       ...instalacionesHi.codigos,
       ...exportarProyectoHi.codigos,
+      ...p11cHi.codigos,
       'contenedores.compose_proyecto_ajeno':
         'इस Compose प्रोजेक्ट के नाम वाले कंटेनर पहले से किसी दूसरे फ़ोल्डर से शुरू किए गए हैं। प्रोजेक्ट मिल न जाएँ, इसलिए कुछ नहीं बदला जाएगा।',
       'contenedores.compose_proveedor':
@@ -6655,6 +6659,8 @@ export const hiExtra: TextosParciales = {
   p4: p4Hi,
   p5: p5Hi,
   p11a: p11aHi,
+  p11d: p11dHi,
+  p11c: p11cHi.ui,
   p2: p2Hi,
   p3: p3Hi,
   prepararIa: p6Hi,

@@ -135,7 +135,28 @@ export interface DepsMcp {
   /** Plazo para que la ventana responda (45 s por defecto). */
   plazoConfirmacionMs?: number;
   version?: string;
+  /**
+   * Genera, guarda y devuelve un token nuevo. Con él, cada arranque del servidor estrena token: el
+   * de una sesión anterior deja de valer aunque siga escrito o en memoria en otro programa.
+   */
+  renovarToken?: () => Promise<string>;
+  /**
+   * Llegó una solicitud con un token que no vale (p. ej. el de un arranque anterior). Se llama
+   * como mucho una vez cada diez minutos y sin ningún dato de la solicitud.
+   */
+  alRechazarToken?: () => void;
+  /** Tope de conexiones abiertas a la vez (64 por defecto). */
+  maxConexiones?: number;
+  /** Reloj (solo para pruebas). */
+  ahora?: () => number;
 }
+
+/** Plazos del servidor HTTP: una conexión que no termina de enviar su solicitud no se queda. */
+const PLAZO_CABECERAS_MS = 10_000;
+const PLAZO_SOLICITUD_MS = 30_000;
+const PLAZO_INACTIVA_MS = 5_000;
+const MAX_CONEXIONES = 64;
+const PAUSA_AVISO_TOKEN_MS = 10 * 60_000;
 
 export const HERRAMIENTAS_MCP = [
   'estado_general',
@@ -167,6 +188,9 @@ const RUTA = '/mcp';
 const LIMITE_CUERPO_BYTES = 1024 * 1024;
 const PLAZO_CONFIRMACION_MS = 45_000;
 const MAX_CONFIRMACIONES_PENDIENTES = 10;
+/** Respaldos que un asistente puede pedir seguidos, y en cuánto tiempo (no llenan el disco). */
+export const MAX_RESPALDOS_MCP = 6;
+export const VENTANA_RESPALDOS_MCP_MS = 10 * 60_000;
 export const LINEAS_REGISTRO_POR_DEFECTO = 200;
 export const MAX_LINEAS_REGISTRO = 2000;
 
@@ -378,6 +402,9 @@ export class ServidorMcp {
   private arrancando: Promise<void> | null = null;
   private puertoActual: number | null = null;
   private huellaToken: Buffer | null = null;
+  private ultimoAvisoToken = 0;
+  /** Cuándo se pidió cada respaldo reciente por MCP (para el tope por tiempo). */
+  private respaldosRecientes: number[] = [];
   private readonly sockets = new Set<Socket>();
   private readonly pendientes = new Map<string, Pendiente>();
 
@@ -403,11 +430,12 @@ export class ServidorMcp {
   }
 
   private async arrancar(): Promise<void> {
-    const token = await this.d.token();
-    if (token.length < 32)
-      throw new ErrorWolf('mcp.token_invalido', 'El token del servidor MCP no es válido.');
     const puerto = await this.d.puerto();
     const servidor = http.createServer((req, res) => void this.atender(req, res));
+    servidor.headersTimeout = PLAZO_CABECERAS_MS;
+    servidor.requestTimeout = PLAZO_SOLICITUD_MS;
+    servidor.keepAliveTimeout = PLAZO_INACTIVA_MS;
+    servidor.maxConnections = this.d.maxConexiones ?? MAX_CONEXIONES;
     servidor.on('connection', (s: Socket) => {
       this.sockets.add(s);
       s.on('close', () => this.sockets.delete(s));
@@ -431,6 +459,16 @@ export class ServidorMcp {
       });
     });
     servidor.on('error', (e) => console.error('Error en el servidor MCP:', e.message));
+    // El token se estrena con el puerto ya propio: si no se pudo escuchar, el anterior no cambia.
+    let token: string;
+    try {
+      token = this.d.renovarToken ? await this.d.renovarToken() : await this.d.token();
+      if (token.length < 32)
+        throw new ErrorWolf('mcp.token_invalido', 'El token del servidor MCP no es válido.');
+    } catch (e) {
+      await new Promise<void>((r) => servidor.close(() => r()));
+      throw e;
+    }
     this.huellaToken = huella(token);
     this.puertoActual = (servidor.address() as AddressInfo).port;
     this.http = servidor;
@@ -467,19 +505,23 @@ export class ServidorMcp {
 
   /**
    * Configuración para Claude Code (JSON): el comando `claude mcp add` y el bloque para
-   * `.mcp.json`. Lleva el token: solo para copiar al portapapeles, nunca para registros.
+   * `.mcp.json`. Nombra la variable `WOLFCORE_MCP_TOKEN`, nunca el token: lo recibe el agente al
+   * abrirlo desde WolfCore Dev, y así no queda escrito en el portapapeles ni en ningún archivo.
    */
   async configuracionClaude(): Promise<string> {
-    const token = await this.d.token();
     const puerto = this.puertoActual ?? (await this.d.puerto());
     const url = `http://${DIRECCION}:${puerto}${RUTA}`;
-    const cabecera = `Authorization: Bearer ${token}`;
+    const cabecera = 'Authorization: Bearer ${WOLFCORE_MCP_TOKEN}';
     return JSON.stringify(
       {
         comando: `claude mcp add --transport http wolfcore ${url} --header "${cabecera}"`,
         mcpJson: {
           mcpServers: {
-            wolfcore: { type: 'http', url, headers: { Authorization: `Bearer ${token}` } },
+            wolfcore: {
+              type: 'http',
+              url,
+              headers: { Authorization: 'Bearer ${WOLFCORE_MCP_TOKEN}' },
+            },
           },
         },
       },
@@ -536,6 +578,19 @@ export class ServidorMcp {
     return timingSafeEqual(huella(m[1]!), esperado);
   }
 
+  /** Un token con forma de token que ya no vale: se avisa a la persona (sin datos, y espaciado). */
+  private avisarTokenRechazado(cabecera: string | undefined): void {
+    if (!this.d.alRechazarToken || !/^Bearer \S{32,}$/.test(cabecera ?? '')) return;
+    const ahora = Date.now();
+    if (this.ultimoAvisoToken !== 0 && ahora - this.ultimoAvisoToken < PAUSA_AVISO_TOKEN_MS) return;
+    this.ultimoAvisoToken = ahora;
+    try {
+      this.d.alRechazarToken();
+    } catch {
+      // Un fallo al avisar no cambia la respuesta.
+    }
+  }
+
   private async atender(req: http.IncomingMessage, res: http.ServerResponse): Promise<void> {
     try {
       if (!this.hostValido(req.headers.host)) {
@@ -551,6 +606,7 @@ export class ServidorMcp {
         return;
       }
       if (!this.tokenValido(req.headers.authorization)) {
+        this.avisarTokenRechazado(req.headers.authorization);
         responder(res, 401, 'Falta el token o no es válido.', {
           'WWW-Authenticate': 'Bearer realm="wolfcore"',
         });
@@ -588,6 +644,20 @@ export class ServidorMcp {
       console.error('Error al atender una solicitud MCP:', mensajeDe(e));
       responder(res, 500, 'Error interno del servidor MCP.');
     }
+  }
+
+  /** Tope de respaldos pedidos por MCP en un rato: pasado, se rechaza sin tocar nada. */
+  private contarRespaldo(): void {
+    const ahora = (this.d.ahora ?? Date.now)();
+    this.respaldosRecientes = this.respaldosRecientes.filter(
+      (t) => ahora - t < VENTANA_RESPALDOS_MCP_MS,
+    );
+    if (this.respaldosRecientes.length >= MAX_RESPALDOS_MCP) {
+      throw new Error(
+        `Ya se pidieron ${MAX_RESPALDOS_MCP} respaldos en los últimos ${Math.round(VENTANA_RESPALDOS_MCP_MS / 60_000)} minutos: espere antes de pedir otro o hágalo desde WolfCore Dev.`,
+      );
+    }
+    this.respaldosRecientes.push(ahora);
   }
 
   /* ───────────── Confirmaciones ───────────── */
@@ -844,7 +914,10 @@ export class ServidorMcp {
         annotations: cambio,
       },
       ({ motor: m, base, instancia: i }) =>
-        ejecutar(() => ops.respaldarBase(objetivoBd(m, i), base)),
+        ejecutar(() => {
+          this.contarRespaldo();
+          return ops.respaldarBase(objetivoBd(m, i), base);
+        }),
     );
     mcp.registerTool(
       'restaurar_base',

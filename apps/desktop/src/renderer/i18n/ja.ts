@@ -30,7 +30,7 @@ export const ja: TextosParciales = {
     depuracion: 'デバッグ',
     registros: 'ログ',
     ajustes: '設定',
-    telegram: 'Telegram',
+    telegram: 'リモート操作',
     contraer: 'メニューを折りたたむ',
     expandir: 'メニューを展開する',
   },

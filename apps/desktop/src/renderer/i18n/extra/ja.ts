@@ -17,6 +17,8 @@ import { p4vozJa } from '../p4voz/ja';
 import { p4Ja } from '../p4/ja';
 import { p5Ja } from '../p5/ja';
 import { p11aJa } from '../p11a/ja';
+import { p11dJa } from '../p11d/ja';
+import { p11cJa } from '../p11c/ja';
 import { p2Ja } from '../p2/ja';
 import { p3Ja } from '../p3/ja';
 import { p6Ja } from '../p6/ja';
@@ -78,9 +80,11 @@ export const jaExtra: TextosParciales = {
       ...p7Ja.codigos,
       ...editoresJa.codigos,
       ...githubJa.codigos,
+      ...p11dJa.codigos,
       ...piezasTerminalJa.codigos,
       ...instalacionesJa.codigos,
       ...exportarProyectoJa.codigos,
+      ...p11cJa.codigos,
       'contenedores.compose_proyecto_ajeno':
         'このComposeプロジェクトと同じ名前のコンテナーが、別のフォルダーから起動されています。プロジェクトが混ざらないよう、何も変更しません。',
       'contenedores.compose_proveedor':
@@ -6963,6 +6967,8 @@ export const jaExtra: TextosParciales = {
   p4: p4Ja,
   p5: p5Ja,
   p11a: p11aJa,
+  p11d: p11dJa,
+  p11c: p11cJa.ui,
   p2: p2Ja,
   p3: p3Ja,
   prepararIa: p6Ja,
