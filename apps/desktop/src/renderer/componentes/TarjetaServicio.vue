@@ -39,7 +39,7 @@ import { nombreServicio } from '../utilidades/nombreServicio';
 import { esServicioDatos, puertoAlternativo, useServicios } from '../stores/servicios';
 import LogoTecnologia from './LogoTecnologia.vue';
 import EstadoPunto from './EstadoPunto.vue';
-import TextoAmpliable from './TextoAmpliable.vue';
+import DetallesAmpliables from './DetallesAmpliables.vue';
 import { formatearTamano } from '../utilidades/bd';
 import { destinoVersion } from '../utilidades/foco';
 import { estadoServicio } from '../utilidades/estadosTarjeta';
@@ -483,40 +483,46 @@ function cambiarRedLocal(valor: boolean): void {
       <span>{{ t.autoIniciar }}</span>
     </label>
 
-    <!-- El FTP a la red local: plano, como el resto de la tarjeta; la ayuda larga se recorta y se despliega. -->
-    <div v-if="esFtp" class="opcion-bloque" data-testid="ftp-avanzadas">
-      <label class="opcion">
-        <NSwitch
-          size="small"
-          :value="servicios.redLocalFtp ?? false"
-          :loading="ocupado('redLocal')"
-          :disabled="servicios.redLocalFtp === null"
-          :aria-label="t.ftp.redLocal"
-          @update:value="cambiarRedLocal"
-        />
-        <span>{{ t.ftp.redLocal }}</span>
-      </label>
-      <TextoAmpliable testid="ftp-ayuda">
-        <!-- El texto describe el estado REAL del interruptor (antes decía «Apagado…» con él encendido). -->
-        <small class="ayuda" data-testid="ftp-red-estado"
-          >{{ servicios.redLocalFtp ? textos.p2.ftp.redLocalSi : textos.p2.ftp.redLocalNo }}
-          {{ textos.p2.ftp.porProyecto }} {{ t.ftp.compartir.ayuda }}</small
+    <!--
+      FTP: red local y compartir van recogidos (la tarjeta ya no estira toda su fila). El resumen dice
+      el estado REAL de la red local sin desplegar nada; el interruptor del servidor sigue en el pie.
+    -->
+    <DetallesAmpliables
+      v-if="esFtp"
+      testid="ftp-avanzadas"
+      :titulo="textos.lan.etiqueta"
+      :resumen="servicios.redLocalFtp ? textos.p2.ftp.redLocalSi : textos.p2.ftp.redLocalNo"
+    >
+      <div class="opcion-bloque">
+        <label class="opcion">
+          <NSwitch
+            size="small"
+            :value="servicios.redLocalFtp ?? false"
+            :loading="ocupado('redLocal')"
+            :disabled="servicios.redLocalFtp === null"
+            :aria-label="t.ftp.redLocal"
+            @update:value="cambiarRedLocal"
+          />
+          <span>{{ t.ftp.redLocal }}</span>
+        </label>
+        <small class="ayuda" data-testid="ftp-ayuda"
+          >{{ textos.p2.ftp.porProyecto }} {{ t.ftp.compartir.ayuda }}</small
         >
-      </TextoAmpliable>
-      <NButton
-        text
-        type="primary"
-        size="small"
-        class="ftp-compartir"
-        data-testid="ftp-compartir"
-        @click="irACompartir"
-      >
-        <template #icon
-          ><NIcon><ShareSocialOutline /></NIcon
-        ></template>
-        {{ t.ftp.compartir.enlace }}
-      </NButton>
-    </div>
+        <NButton
+          text
+          type="primary"
+          size="small"
+          class="ftp-compartir"
+          data-testid="ftp-compartir"
+          @click="irACompartir"
+        >
+          <template #icon
+            ><NIcon><ShareSocialOutline /></NIcon
+          ></template>
+          {{ t.ftp.compartir.enlace }}
+        </NButton>
+      </div>
+    </DetallesAmpliables>
 
     <footer class="pie">
       <span v-if="externo" class="externo">{{ t.externo }}</span>
@@ -838,7 +844,7 @@ function cambiarRedLocal(valor: boolean): void {
 .opcion-bloque {
   display: flex;
   flex-direction: column;
-  gap: var(--wc-esp-1);
+  gap: var(--wc-esp-2);
 }
 /*
  * «Compartir carpeta o archivo…» ocupa el ancho de la tarjeta, como el resto de bloques, y su texto
@@ -847,7 +853,6 @@ function cambiarRedLocal(valor: boolean): void {
 .ftp-compartir {
   align-self: flex-start;
   max-width: 100%;
-  margin-top: var(--wc-ritmo-par);
 }
 .ftp-compartir :deep(.n-button__content) {
   overflow: hidden;
