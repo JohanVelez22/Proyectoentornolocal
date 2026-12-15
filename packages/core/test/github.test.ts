@@ -6,6 +6,8 @@ import type { Ejecutor } from '../src/plataforma/tipos';
 const TOKEN = 'ghp_TokenDePruebaMuySecreto1234567890';
 
 const GH = path.win32.join('C:\\Program Files\\GitHub CLI', 'gh.exe');
+/** Un PATH de Windows sin gh: en cualquier sistema se busca como en Windows. */
+const PATH_WINDOWS = 'C:\\Windows';
 const WINGET = 'C:\\L\\Microsoft\\WindowsApps\\winget.exe';
 
 /** Salida de `gh api --paginate --slurp /user/repos…`: un arreglo por página. */
@@ -75,7 +77,7 @@ function crear(o: {
 }): GitHub {
   const llamadas = o.llamadas ?? [];
   return new GitHub({
-    entorno: { Path: '' },
+    entorno: { Path: PATH_WINDOWS },
     existe: (r) => o.gh !== false && r === GH,
     exec:
       o.exec ??
@@ -236,7 +238,7 @@ describe('GitHub.instalarGh e iniciarSesionGh', () => {
   it('cerrarSesion corre gh auth logout de github.com con la cuenta activa, sin preguntas', async () => {
     const llamadas: Llamada[] = [];
     const gh = new GitHub({
-      entorno: { Path: '' },
+      entorno: { Path: PATH_WINDOWS },
       existe: (r) => r === GH,
       exec: async (cmd, args, opts) => {
         llamadas.push({ cmd, args, env: opts?.env });
@@ -258,7 +260,7 @@ describe('GitHub.instalarGh e iniciarSesionGh', () => {
   });
 
   it('cerrarSesion sin gh instalado avisa', async () => {
-    const gh = new GitHub({ entorno: { Path: '' }, existe: () => false });
+    const gh = new GitHub({ entorno: { Path: PATH_WINDOWS }, existe: () => false });
     await expect(gh.cerrarSesion()).rejects.toThrow(/GitHub CLI/);
   });
 });

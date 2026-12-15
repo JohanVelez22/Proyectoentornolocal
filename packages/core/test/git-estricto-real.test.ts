@@ -261,8 +261,9 @@ describe.skipIf(!hayGit)('git real en un proyecto que no es de confianza', () =>
       writeFileSync(path.join(raiz, 'r.txt'), 'raiz\n');
       await real(raiz, 'add', '.');
       await real(raiz, 'commit', '-q', '-m', 'uno');
-      // git-lfs lanza la extensión directamente (sin consola): un solo programa con su argumento.
-      await real(raiz, 'config', 'lfs.extension.marca.clean', `touch '${posix(marca)}'`);
+      // git-lfs lanza la extensión directamente (sin consola): un solo programa con su argumento,
+      // sin comillas, que en Linux y macOS formarían parte del nombre.
+      await real(raiz, 'config', 'lfs.extension.marca.clean', `touch ${posix(marca)}`);
       await real(raiz, 'config', 'lfs.extension.marca.smudge', 'cat');
       await real(raiz, 'config', 'lfs.extension.marca.priority', '0');
       writeFileSync(path.join(raiz, 'dato.bin'), 'binario\n');
