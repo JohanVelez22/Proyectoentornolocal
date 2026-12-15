@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import { Download } from '@vicons/ionicons5';
-import { NButton, NIcon, NInput, useMessage } from 'naive-ui';
+import { NButton, NIcon, NInput } from 'naive-ui';
 import Desplegable from '../Desplegable.vue';
 import QRCode from 'qrcode';
 import { computed, onMounted, ref, watch } from 'vue';
 import { api } from '../../api';
+import { useGuardarQr } from '../../composables/useGuardarQr';
 import { textos } from '../../i18n';
 import { useSitios } from '../../stores/sitios';
 import { useTuneles } from '../../stores/tuneles';
@@ -13,7 +14,7 @@ import { conEj } from '../../utilidades/ejemplo';
 const t = textos.herramientas.qr;
 const tuneles = useTuneles();
 const sitios = useSitios();
-const message = useMessage();
+const { guardarQr, guardandoQr } = useGuardarQr();
 
 const texto = ref('');
 const marcador = computed(() => conEj('https://mi-sitio.test'));
@@ -55,18 +56,7 @@ watch(
   { immediate: true },
 );
 
-/**
- * No hay ruta del núcleo para escribir bytes elegidos por la interfaz: se usa la descarga del
- * navegador, que en Electron abre el diálogo "Guardar como".
- */
-function descargar(): void {
-  if (!imagen.value) return;
-  const a = document.createElement('a');
-  a.href = imagen.value;
-  a.download = 'qr.png';
-  a.click();
-  message.success(t.descargado);
-}
+const descargar = (): Promise<unknown> => guardarQr(imagen.value, 'qr.png');
 
 onMounted(async () => {
   try {
@@ -104,7 +94,7 @@ onMounted(async () => {
     <p v-if="error" class="herr-error">{{ error }}</p>
     <div v-if="imagen" class="qr">
       <img :src="imagen" :alt="texto" width="240" height="240" />
-      <NButton type="primary" @click="descargar">
+      <NButton type="primary" :loading="guardandoQr()" @click="descargar">
         <template #icon
           ><NIcon><Download /></NIcon
         ></template>
