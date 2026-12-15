@@ -6951,7 +6951,7 @@ export const idExtra: TextosParciales = {
       bienvenida: 'Selamat datang',
       empezar: 'Mulai',
       servidor: 'Server web',
-      stack: 'Stack',
+      stack: 'Teknologi',
       https: 'HTTPS',
       sitio: 'Situs pertama',
     },

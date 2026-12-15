@@ -211,6 +211,11 @@ describe('cabecera de cristal: el texto se lee con cualquier cosa por debajo', (
       )![1],
     ) / 100;
 
+  it('la cabecera no hereda el ancho del 100 % de Naive (con `left` se salía por la derecha)', () => {
+    const marco = readFileSync(join(RENDERER, 'componentes', 'Marco.vue'), 'utf8');
+    expect(marco).toMatch(/\n\.cabecera \{[^}]*\n {2}width: auto;/);
+  });
+
   it('la cabecera tapa al menos el 80 % de lo que pasa por debajo', () => {
     expect(opacidad).toBeGreaterThanOrEqual(0.8);
   });

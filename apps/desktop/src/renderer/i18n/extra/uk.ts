@@ -7025,7 +7025,7 @@ export const ukExtra: TextosParciales = {
       bienvenida: 'Вітання',
       empezar: 'Старт',
       servidor: 'Вебсервер',
-      stack: 'Набір',
+      stack: 'Технологія',
       https: 'HTTPS',
       sitio: 'Перший сайт',
     },

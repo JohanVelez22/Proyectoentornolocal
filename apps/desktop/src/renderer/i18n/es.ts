@@ -10537,7 +10537,7 @@ export const es = {
       bienvenida: 'Bienvenida',
       empezar: 'Empezar',
       servidor: 'Servidor web',
-      stack: 'Stack',
+      stack: 'Tecnología',
       https: 'HTTPS',
       sitio: 'Primer sitio',
     },

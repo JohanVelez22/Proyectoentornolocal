@@ -7070,7 +7070,7 @@ export const itExtra: TextosParciales = {
       bienvenida: 'Benvenuto',
       empezar: 'Inizio',
       servidor: 'Server web',
-      stack: 'Stack',
+      stack: 'Tecnologia',
       https: 'HTTPS',
       sitio: 'Primo sito',
     },

@@ -10545,7 +10545,7 @@ export const pt: Textos = {
       bienvenida: 'Boas-vindas',
       empezar: 'Início',
       servidor: 'Servidor web',
-      stack: 'Stack',
+      stack: 'Tecnologia',
       https: 'HTTPS',
       sitio: 'Primeiro site',
     },

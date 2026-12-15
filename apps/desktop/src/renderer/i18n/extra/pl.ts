@@ -7066,7 +7066,7 @@ export const plExtra: TextosParciales = {
       bienvenida: 'Witamy',
       empezar: 'Start',
       servidor: 'Serwer WWW',
-      stack: 'Zestaw',
+      stack: 'Technologia',
       https: 'HTTPS',
       sitio: 'Pierwsza strona',
     },

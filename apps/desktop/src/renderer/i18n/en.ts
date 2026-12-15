@@ -10484,7 +10484,7 @@ export const en: Textos = {
       bienvenida: 'Welcome',
       empezar: 'Start',
       servidor: 'Web server',
-      stack: 'Stack',
+      stack: 'Technology',
       https: 'HTTPS',
       sitio: 'First site',
     },

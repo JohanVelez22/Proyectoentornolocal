@@ -7022,7 +7022,7 @@ export const ruExtra: TextosParciales = {
       bienvenida: 'Привет',
       empezar: 'Старт',
       servidor: 'Веб-сервер',
-      stack: 'Набор',
+      stack: 'Технология',
       https: 'HTTPS',
       sitio: 'Первый сайт',
     },

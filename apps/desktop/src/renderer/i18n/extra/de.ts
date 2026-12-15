@@ -7212,7 +7212,7 @@ export const deExtra: TextosParciales = {
       bienvenida: 'Willkommen',
       empezar: 'Start',
       servidor: 'Webserver',
-      stack: 'Stack',
+      stack: 'Technologie',
       https: 'HTTPS',
       sitio: 'Erste Website',
     },

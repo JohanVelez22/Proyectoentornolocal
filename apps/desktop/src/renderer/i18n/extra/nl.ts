@@ -7124,7 +7124,7 @@ export const nlExtra: TextosParciales = {
       bienvenida: 'Welkom',
       empezar: 'Start',
       servidor: 'Webserver',
-      stack: 'Stack',
+      stack: 'Technologie',
       https: 'HTTPS',
       sitio: 'Eerste site',
     },

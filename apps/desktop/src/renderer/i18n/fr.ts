@@ -10799,7 +10799,7 @@ export const fr: Textos = {
       bienvenida: 'Bienvenue',
       empezar: 'Départ',
       servidor: 'Serveur web',
-      stack: 'Stack',
+      stack: 'Technologie',
       https: 'HTTPS',
       sitio: 'Premier site',
     },

@@ -6918,7 +6918,7 @@ export const trExtra: TextosParciales = {
       bienvenida: 'Hoş geldiniz',
       empezar: 'Başla',
       servidor: 'Web sunucusu',
-      stack: 'Yığın',
+      stack: 'Teknoloji',
       https: 'HTTPS',
       sitio: 'İlk site',
     },

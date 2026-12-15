@@ -897,6 +897,8 @@ onBeforeUnmount(() => {
   top: var(--wc-marco-margen);
   right: var(--wc-esp-3);
   left: var(--wc-esp-3);
+  /* Naive le da `width: 100%`: con `left`, la pieza se salía de la ventana por la derecha. */
+  width: auto;
   z-index: 6;
   box-sizing: border-box;
   height: var(--wc-cabecera-alto);

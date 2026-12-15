@@ -6676,7 +6676,7 @@ export const hiExtra: TextosParciales = {
       bienvenida: 'स्वागत',
       empezar: 'शुरुआत',
       servidor: 'वेब सर्वर',
-      stack: 'स्टैक',
+      stack: 'तकनीक',
       https: 'HTTPS',
       sitio: 'पहली साइट',
     },
