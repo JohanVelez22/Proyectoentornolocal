@@ -1,4 +1,5 @@
 import type { VolcadosBase } from '../../perfiles/tipos';
+import type { MarcadorOrigen, ResumenMarcaOrigen, ZonaOrigen } from '../../plataforma/marcaOrigen';
 import type { Sitio } from '../../tipos';
 import type { RequisitoProyecto } from '../requisitos';
 import type { LimitesProyecto, ManifiestoProyecto } from './manifiesto';
@@ -207,6 +208,11 @@ export interface ResultadoImportarProyecto {
   copiaEnv: string | null;
   /** Resultado de aplicar el sitio (hosts, Nginx), tal como lo da el núcleo. */
   aplicar: unknown;
+  /**
+   * Solo si el `.wolfcore` venía marcado como llegado de internet: cuántos archivos del proyecto
+   * conservan la marca y cuántos no (con un aviso) porque la carpeta de destino no la admite.
+   */
+  marcaOrigen?: ResumenMarcaOrigen;
 }
 
 export interface InstanciaLocal {
@@ -253,6 +259,10 @@ export interface DepsImportarProyecto {
   instalarDependencias(sitio: Sitio, cual: 'composer' | 'npm'): Promise<void>;
   progreso?: (p: { fase: FaseImportarProyecto }) => void;
   limites?: LimitesProyecto;
+  /** Solo pruebas: la zona de origen del archivo (por omisión, la de su `Zone.Identifier`). */
+  zonaOrigen?: (archivo: string) => Promise<ZonaOrigen | null>;
+  /** Solo pruebas: cómo se escribe la marca de origen en cada archivo. */
+  marcarOrigen?: MarcadorOrigen;
   /** ¿Es una carpeta del sistema o del perfil? Por omisión `esRutaProtegida`; lo cambian las pruebas. */
   rutaProtegida?: (ruta: string) => boolean;
 }

@@ -7,6 +7,7 @@ import { pipeline } from 'node:stream/promises';
 import yauzl from 'yauzl';
 import { ErrorWolf } from '../../errores';
 import { entradaPeligrosa } from '../../perfiles/manifiesto';
+import type { PropagadorOrigen } from '../../plataforma/marcaOrigen';
 import {
   entradasDeclaradas,
   esEntradaFija,
@@ -245,6 +246,11 @@ export interface OpcionesExtraer {
   /** Carpeta donde van las entradas fijas pedidas (volcados, `.env`). */
   dirFijas: string;
   fijas: readonly EntradaFija[];
+  /**
+   * Marca de origen del `.wolfcore` (si venía marcado como llegado de internet): se pone en cada
+   * archivo del proyecto. Las entradas fijas van a la carpeta temporal de la app y no la llevan.
+   */
+  marca?: PropagadorOrigen;
 }
 
 export interface Extraido {
@@ -339,6 +345,7 @@ export async function extraerPaquete(
       if (m.huellas[nombre] !== h.digest('hex')) throw danado('algo no coincide con su huella');
       fijas.set(nombre, destino);
     } else {
+      await o.marca?.marcar(destino);
       archivos++;
     }
   });

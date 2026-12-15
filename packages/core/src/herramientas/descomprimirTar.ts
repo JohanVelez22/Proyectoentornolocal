@@ -28,6 +28,7 @@ import {
   nombreLibreEn,
   peligroso,
   politicaDe,
+  propagadorDe,
   seleccionar,
   revisarNombre,
   rutaEn,
@@ -58,6 +59,8 @@ import {
  *    comprobar con `lstat` (enlaces, uniones, rutas, topes con los bytes REALES) y solo entonces
  *    se MUEVE al destino. Nada se pisa sin `sobrescribir === true`; si algo falla, se deshace.
  * 4. Cifrados: no se admiten. Si este tar no entiende el formato, se dice con claridad.
+ * 5. La marca de origen del archivo comprimido (zona 3 o 4) se pone en cada archivo antes de
+ *    moverlo al destino, igual que en el ZIP.
  */
 
 const PLAZO_TAR_MS = 10 * 60 * 1000;
@@ -530,6 +533,7 @@ export async function extraerTar(
     }
     if (r.codigo !== 0) throw errorDeTar(r.stderr, formato);
 
+    const marca = await propagadorDe(o);
     const { elementos, omitidos } = await recorrer(temporal, limites, omitidosDelListado(completo));
     resultado.omitidos = esc.omitidos > 0 ? Math.max(esc.omitidos, omitidos) : omitidos;
     const vistas = new Set<string>();
@@ -623,6 +627,8 @@ export async function extraerTar(
         );
       }
       const origen = rutaEn(temporal, e.rel);
+      // La marca se pone ANTES de mover: el archivo nunca está en su sitio sin ella.
+      await marca.marcar(origen);
       if (previo === 'archivo') {
         const anterior = `${final}.${randomBytes(4).toString('hex')}.anterior`;
         await rename(final, anterior);
@@ -648,6 +654,8 @@ export async function extraerTar(
       progreso(e.rel);
     }
     progreso('');
+    const resumen = marca.resumen();
+    if (resumen) resultado.marcaOrigen = resumen;
   } catch (e) {
     await limpiar();
     throw e;

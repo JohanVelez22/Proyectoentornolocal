@@ -306,6 +306,45 @@ describe('Descomprimir: contraseña, selección, probar y conflictos (P11a)', ()
     expect(m.sistema.abrirCarpeta).toHaveBeenCalledWith('C:\\p\\a');
   });
 
+  it('si lo extraído quedó sin la marca de origen del archivo, el resultado lo avisa', async () => {
+    const hecho = {
+      destino: 'E:\\usb\\a',
+      archivos: 2,
+      carpetas: 1,
+      bytes: 30,
+      omitidos: 0,
+      sobrescritos: 0,
+      renombrados: 0,
+      saltados: 0,
+      cancelado: false,
+    };
+    const extraer = vi.fn(async () => ({
+      ...hecho,
+      marcaOrigen: { zona: 3, marcados: 0, sinMarcar: 2, aviso: 'texto del núcleo' },
+    }));
+    solicitudes.descomprimir = 'C:\\p\\a.zip';
+    const m = montar(Descomprimir, api(LISTA, { descomprimirExtraer: extraer }));
+    await m.esperar();
+    await m.pulsar('descomprimir-extraer');
+    const aviso = m.q('aviso-origen')!;
+    expect(aviso.textContent).toContain(textos.p11a.origen.sinMarca.split('{n}')[0]!.slice(0, 40));
+    expect(aviso.textContent).toContain('2');
+    expect(aviso.textContent).not.toContain('{n}');
+
+    // Con todo marcado (o sin marca en el original) no hay aviso.
+    document.body.replaceChildren();
+    const marcado = vi.fn(async () => ({
+      ...hecho,
+      marcaOrigen: { zona: 3, marcados: 2, sinMarcar: 0 },
+    }));
+    solicitudes.descomprimir = 'C:\\p\\a.zip';
+    const m2 = montar(Descomprimir, api(LISTA, { descomprimirExtraer: marcado }));
+    await m2.esperar();
+    await m2.pulsar('descomprimir-extraer');
+    expect(m2.q('resultado-descomprimir')).not.toBeNull();
+    expect(m2.q('aviso-origen')).toBeNull();
+  });
+
   it('con nombres en conflicto hay que decidir: «preguntar» no extrae y sobrescribir pide confirmación', async () => {
     const h = api({ ...LISTA, conflictos: ['b.txt'], conflictosTotal: 1 });
     solicitudes.descomprimir = 'C:\\p\\a.zip';

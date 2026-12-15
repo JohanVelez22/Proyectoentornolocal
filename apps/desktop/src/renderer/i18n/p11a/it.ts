@@ -112,6 +112,10 @@ export const p11aIt: TextosP11a = {
     nombresTar:
       'Con 7z, RAR e tar le lettere accentate possono apparire errate in questo elenco; all’estrazione i nomi sono corretti.',
   },
+  origen: {
+    sinMarca:
+      'Questo file era contrassegnato come scaricato da Internet, ma la cartella di destinazione non supporta tale contrassegno (succede con unità FAT, exFAT o di rete): {n} file ne sono rimasti privi e Windows non avviserà all’apertura. Li controlli prima di aprirli o eseguirli.',
+  },
   errores: {
     'herramientas.descomprimir_contrasena': 'La password non è corretta.',
     'herramientas.descomprimir_falta_contrasena':

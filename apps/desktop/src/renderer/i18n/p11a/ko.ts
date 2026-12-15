@@ -112,6 +112,10 @@ export const p11aKo: TextosP11a = {
     nombresTar:
       '7z, RAR, tar에서는 이 목록에 악센트 문자 등이 깨져 보일 수 있습니다. 풀면 이름이 올바르게 나옵니다.',
   },
+  origen: {
+    sinMarca:
+      '이 파일에는 인터넷에서 내려받았다는 표시가 있었지만 대상 폴더가 그 표시를 지원하지 않습니다(FAT, exFAT 또는 네트워크 드라이브에서 발생). 파일 {n}개에 표시가 남지 않았으며 Windows가 열 때 경고하지 않습니다. 열거나 실행하기 전에 확인하십시오.',
+  },
   errores: {
     'herramientas.descomprimir_contrasena': '암호가 올바르지 않습니다.',
     'herramientas.descomprimir_falta_contrasena':

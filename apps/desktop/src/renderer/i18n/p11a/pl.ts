@@ -112,6 +112,10 @@ export const p11aPl: TextosP11a = {
     nombresTar:
       'W archiwach 7z, RAR i tar litery ze znakami diakrytycznymi mogą wyglądać na tej liście niepoprawnie; po rozpakowaniu nazwy są prawidłowe.',
   },
+  origen: {
+    sinMarca:
+      'Ten plik był oznaczony jako pobrany z internetu, ale folder docelowy nie obsługuje tego oznaczenia (tak bywa na dyskach FAT, exFAT lub sieciowych): {n} plików zostało bez niego i system Windows nie ostrzeże przy ich otwieraniu. Proszę je sprawdzić przed otwarciem lub uruchomieniem.',
+  },
   errores: {
     'herramientas.descomprimir_contrasena': 'Hasło jest nieprawidłowe.',
     'herramientas.descomprimir_falta_contrasena':

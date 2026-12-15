@@ -112,6 +112,10 @@ export const p11aTr: TextosP11a = {
     nombresTar:
       '7z, RAR ve tar’da aksanlı harfler bu listede bozuk görünebilir; ayıklandığında adlar doğru çıkar.',
   },
+  origen: {
+    sinMarca:
+      'Bu dosya internetten indirilmiş olarak işaretlenmişti, ancak hedef klasör bu işareti desteklemiyor (FAT, exFAT veya ağ sürücülerinde olur): {n} dosya işaretsiz kaldı ve Windows bunları açarken uyarmayacak. Açmadan veya çalıştırmadan önce kontrol edin.',
+  },
   errores: {
     'herramientas.descomprimir_contrasena': 'Parola doğru değil.',
     'herramientas.descomprimir_falta_contrasena':

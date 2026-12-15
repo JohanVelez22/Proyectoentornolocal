@@ -19,6 +19,13 @@ import { crc32, createInflateRaw } from 'node:zlib';
 import yauzl from 'yauzl';
 import { ErrorWolf } from '../errores';
 import {
+  leerZonaOrigen,
+  PropagadorOrigen,
+  type MarcadorOrigen,
+  type ResumenMarcaOrigen,
+  type ZonaOrigen,
+} from '../plataforma/marcaOrigen';
+import {
   contrasenaIncorrecta,
   descifradorAes,
   descifradorZipCrypto,
@@ -47,6 +54,10 @@ import {
  *   contraseña se puede ver el contenido, pero no extraer ni probar.
  * - Se puede extraer solo una SELECCIÓN, probar la integridad sin escribir nada y elegir qué hacer
  *   con los nombres que ya existen: preguntar (por omisión), sobrescribir, renombrar u omitir.
+ * - Marca de origen: si el archivo comprimido está marcado como llegado de internet (zona 3 o 4 de
+ *   `Zone.Identifier`), cada archivo extraído sale con la misma zona, para que Windows y Office lo
+ *   sigan tratando con cautela. Solo viaja la zona, nunca las direcciones de la marca original. Si
+ *   el destino no admite la marca, la extracción termina igual y el resultado lo avisa.
  * - Cancelable, con progreso.
  */
 
@@ -714,6 +725,14 @@ export interface OpcionesExtraccion {
    */
   nombreBase?: string;
   limites?: Partial<LimitesDescomprimir>;
+  /**
+   * Zona de origen que se lleva a lo extraído. Sin darla se lee de `archivo`; `null` es «ninguna».
+   * La da el punto de entrada cuando `archivo` es un temporal (partes unidas): la marca está en
+   * las partes originales, no en él.
+   */
+  zonaOrigen?: ZonaOrigen | null;
+  /** Solo pruebas: cómo se escribe la marca en cada archivo. */
+  marcarOrigen?: MarcadorOrigen;
   senal?: AbortSignal;
   alProgreso?: (p: ProgresoDescompresion) => void;
   /** Solo pruebas: se llama justo después del análisis, antes de leer el archivo para extraer. */
@@ -733,6 +752,17 @@ export interface ResultadoDescompresion {
   /** Archivos que ya existían y se dejaron como estaban. */
   saltados: number;
   cancelado: boolean;
+  /**
+   * Solo si el archivo comprimido venía marcado como llegado de internet: cuántos archivos
+   * extraídos conservan la marca y cuántos no (con un aviso) porque el destino no la admite.
+   */
+  marcaOrigen?: ResumenMarcaOrigen;
+}
+
+/** El propagador de la marca de origen de una extracción (la zona dada o la del propio archivo). */
+export async function propagadorDe(o: OpcionesExtraccion): Promise<PropagadorOrigen> {
+  const zona = o.zonaOrigen !== undefined ? o.zonaOrigen : await leerZonaOrigen(o.archivo);
+  return new PropagadorOrigen(zona, o.marcarOrigen);
 }
 
 /** Resultado de probar la integridad: no se escribe nada en el disco. */
@@ -971,7 +1001,9 @@ async function extraerDesde(
 
   await o.despuesDelAnalisis?.();
   const zip = await origen.abrir();
+  let marca: PropagadorOrigen;
   try {
+    marca = await propagadorDe(o);
     raizReal = await realpath(raiz);
     progreso('');
     const vistos = new Set<string>();
@@ -1090,6 +1122,8 @@ async function extraerDesde(
         if (delArchivo !== x.tam || (!sinCrc && crc !== e.crc32)) {
           throw x.cifrada ? contrasenaIncorrecta() : invalido();
         }
+        // La marca se pone ANTES de publicar: el archivo nunca está en su sitio sin ella.
+        await marca.marcar(parcial);
         if (previo === 'archivo') {
           const anterior = `${final}.${randomBytes(4).toString('hex')}.anterior`;
           await rename(final, anterior);
@@ -1150,6 +1184,8 @@ async function extraerDesde(
   zip.close();
   // Terminó bien (o se canceló a petición): los originales apartados ya no hacen falta.
   for (const { anterior } of pisados) await rm(anterior, { force: true }).catch(() => undefined);
+  const resumen = marca.resumen();
+  if (resumen) resultado.marcaOrigen = resumen;
   return resultado;
 }
 

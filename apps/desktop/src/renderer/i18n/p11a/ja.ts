@@ -113,6 +113,10 @@ export const p11aJa: TextosP11a = {
     nombresTar:
       '7z、RAR、tar では、この一覧でアクセント付き文字などが正しく表示されないことがあります。展開後の名前は正しくなります。',
   },
+  origen: {
+    sinMarca:
+      'このファイルにはインターネットからダウンロードされたことを示すマークが付いていましたが、展開先のフォルダーはそのマークに対応していません（FAT、exFAT、ネットワーク ドライブなど）。{n} 件のファイルにはマークが付かず、開くときに Windows は警告しません。開いたり実行したりする前に確認してください。',
+  },
   errores: {
     'herramientas.descomprimir_contrasena': 'パスワードが正しくありません。',
     'herramientas.descomprimir_falta_contrasena':
