@@ -82,12 +82,16 @@ const raiz = ref<HTMLElement | null>(null);
 const ancho = ref(Math.max(0, window.innerWidth - 326));
 const modo = computed(() => modoIndice(ancho.value));
 const activa = ref<SeccionAjustes | null>(null);
-/** Cada etiqueta es el título de su tarjeta (así índice y tarjeta nunca se desmienten). */
+/**
+ * Cada etiqueta es el título de su tarjeta (así índice y tarjeta nunca se desmienten); la de
+ * «Historial, repositorios y correo» usa su forma corta, que cabe en la columna del índice.
+ */
 const etiquetas = computed<Record<SeccionAjustes, string>>(() => ({
   apariencia: textos.preferencias.titulo,
   perfilUso: textos.p5.titulo,
   avisos: t.avisos.titulo,
   telegram: t.telegram.titulo,
+  funciones: textos.p11d.git.ajustesIndice,
   general: t.general,
   arranque: t.arranque.titulo,
   servicios: t.servicios,

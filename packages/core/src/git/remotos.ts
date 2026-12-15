@@ -22,6 +22,46 @@ export const MAX_REPOS_REMOTOS = 40;
 const TICK_MS = 60_000;
 const HASH = /^[0-9a-f]{40}(?:[0-9a-f]{24})?$/;
 const RAMA = /^[\w./-]{1,200}$/;
+/** Commits entrantes que se guardan de cada repositorio para el panel de novedades. */
+export const MAX_ENTRANTES_REMOTO = 30;
+
+/** Un commit del remoto que aún no está aquí (lo que muestra el panel de novedades). */
+export interface CommitEntrante {
+  id: string;
+  corto: string;
+  autor: string;
+  /** Fecha ISO del commit. */
+  fecha: string;
+  asunto: string;
+}
+
+const texto = (v: unknown, max: number): string =>
+  typeof v === 'string'
+    ? v
+        // eslint-disable-next-line no-control-regex
+        .replace(/[\u0000-\u001f\u007f]+/g, ' ')
+        .trim()
+        .slice(0, max)
+    : '';
+
+/** Deja solo los commits bien formados, con sus textos acotados (vienen de un repositorio ajeno). */
+export function limpiarEntrantes(v: unknown): CommitEntrante[] {
+  if (!Array.isArray(v)) return [];
+  const res: CommitEntrante[] = [];
+  for (const c of v as Record<string, unknown>[]) {
+    const id = typeof c?.['id'] === 'string' ? c['id'] : '';
+    if (!HASH.test(id)) continue;
+    res.push({
+      id,
+      corto: id.slice(0, 7),
+      autor: texto(c['autor'], 80),
+      fecha: texto(c['fecha'], 40),
+      asunto: texto(c['asunto'], 200),
+    });
+    if (res.length >= MAX_ENTRANTES_REMOTO) break;
+  }
+  return res;
+}
 
 export interface RepoVigilado {
   /** Id del proyecto. */
@@ -39,6 +79,8 @@ export interface LecturaRemoto {
   atras: number;
   /** Hash del remoto que se vio. */
   destino: string | null;
+  /** Los commits entrantes (los más nuevos primero), si se leyeron. */
+  entrantes?: readonly unknown[];
 }
 
 export type EstadoRepoRemoto = 'al_dia' | 'cambios' | 'sin_remoto' | 'error';
@@ -49,6 +91,10 @@ export interface RepoRemoto {
   estado: EstadoRepoRemoto;
   commits: number;
   rama: string | null;
+  /** Los commits entrantes, los más nuevos primero (como mucho `MAX_ENTRANTES_REMOTO`). */
+  entrantes: CommitEntrante[];
+  /** Cuándo se miró este repositorio por última vez (ms). */
+  revisado: number;
 }
 
 export interface EstadoRemotos {
@@ -79,6 +125,11 @@ export interface DepsVigilanteRemotos {
   leer(ruta: string): Promise<LecturaRemoto>;
   config(): Promise<{ activo: boolean; minutos: number }>;
   publicar(a: AvisoRemoto): void;
+  /**
+   * Tras mirar un repositorio con remoto: lo aprovecha quien mira además sus novedades de GitHub
+   * (issues, pull requests y comentarios). Si falla, la vuelta sigue.
+   */
+  trasRepo?: (r: RepoVigilado) => Promise<void>;
   /** Cambió el estado (la interfaz lo vuelve a pedir). */
   alCambio?: () => void;
   ahora?: () => number;
@@ -89,13 +140,37 @@ interface Guardado {
   ultima: number | null;
   /** id del proyecto → último hash remoto del que ya se avisó. */
   vistos: Record<string, string>;
+  /** Lo que se vio en la última vuelta: el panel de novedades lo muestra también tras reiniciar. */
+  repos: RepoRemoto[];
+}
+
+const ESTADOS: readonly EstadoRepoRemoto[] = ['al_dia', 'cambios', 'sin_remoto', 'error'];
+
+function repoGuardado(v: unknown): RepoRemoto | null {
+  if (v === null || typeof v !== 'object' || Array.isArray(v)) return null;
+  const o = v as Record<string, unknown>;
+  const id = typeof o['id'] === 'string' && o['id'].length <= 128 ? o['id'] : '';
+  const estado = ESTADOS.find((e) => e === o['estado']);
+  if (!id || !estado) return null;
+  const rama = typeof o['rama'] === 'string' && RAMA.test(o['rama']) ? o['rama'] : null;
+  const n = Number(o['commits']);
+  return {
+    id,
+    nombre: texto(o['nombre'], 200),
+    estado,
+    commits: Number.isInteger(n) && n > 0 ? n : 0,
+    rama,
+    entrantes: limpiarEntrantes(o['entrantes']),
+    revisado:
+      typeof o['revisado'] === 'number' && Number.isFinite(o['revisado']) ? o['revisado'] : 0,
+  };
 }
 
 export class VigilanteRemotos {
   private guardado: Guardado | null = null;
   private parar: (() => void) | null = null;
   private enCurso: Promise<EstadoRemotos> | null = null;
-  private repos: RepoRemoto[] = [];
+  private enCursoUno = new Map<string, Promise<RepoRemoto | null>>();
   private cfg = { activo: true, minutos: MIN_MINUTOS_REMOTOS };
 
   constructor(private readonly d: DepsVigilanteRemotos) {}
@@ -106,7 +181,7 @@ export class VigilanteRemotos {
 
   private async cargar(): Promise<Guardado> {
     if (this.guardado) return this.guardado;
-    const g: Guardado = { ultima: null, vistos: {} };
+    const g: Guardado = { ultima: null, vistos: {}, repos: [] };
     try {
       const o = JSON.parse(await readFile(this.d.archivo, 'utf8')) as Record<string, unknown>;
       if (typeof o['ultima'] === 'number' && Number.isFinite(o['ultima'])) g.ultima = o['ultima'];
@@ -114,6 +189,12 @@ export class VigilanteRemotos {
       if (v !== null && typeof v === 'object' && !Array.isArray(v)) {
         for (const [k, h] of Object.entries(v).slice(0, 500)) {
           if (k.length <= 128 && typeof h === 'string' && HASH.test(h)) g.vistos[k] = h;
+        }
+      }
+      if (Array.isArray(o['repos'])) {
+        for (const r of o['repos'].slice(0, MAX_REPOS_REMOTOS)) {
+          const limpio = repoGuardado(r);
+          if (limpio) g.repos.push(limpio);
         }
       }
     } catch {
@@ -163,7 +244,9 @@ export class VigilanteRemotos {
     const c = await this.leerConfig();
     if (!c.activo) return;
     const g = await this.cargar();
-    if (g.ultima !== null && this.ahora() - g.ultima < c.minutos * 60_000) return;
+    // Un reloj que retrocedió (la última vuelta «en el futuro») no deja el vigilante parado.
+    const pasado = g.ultima === null ? Infinity : this.ahora() - g.ultima;
+    if (pasado >= 0 && pasado < c.minutos * 60_000) return;
     await this.revisar();
   }
 
@@ -175,7 +258,70 @@ export class VigilanteRemotos {
       minutos: c.minutos,
       ultima: g.ultima,
       revisando: this.enCurso !== null,
-      repos: this.repos,
+      repos: g.repos,
+    };
+  }
+
+  /** Lo último que se vio del repositorio de un proyecto, o null si aún no se miró. */
+  async repo(id: string): Promise<RepoRemoto | null> {
+    return (await this.cargar()).repos.find((r) => r.id === id) ?? null;
+  }
+
+  /**
+   * Mira ahora un solo repositorio (lo pide el panel de novedades y «Traer cambios» al terminar).
+   * No publica aviso: la persona ya lo está viendo; lo visto queda anotado para no avisar después.
+   */
+  revisarUno(id: string): Promise<RepoRemoto | null> {
+    let p = this.enCursoUno.get(id);
+    if (!p) {
+      p = this.uno(id).finally(() => {
+        this.enCursoUno.delete(id);
+        this.d.alCambio?.();
+      });
+      this.enCursoUno.set(id, p);
+    }
+    return p;
+  }
+
+  private async uno(id: string): Promise<RepoRemoto | null> {
+    const g = await this.cargar();
+    const r = (await this.d.repos()).find((x) => x.id === id);
+    if (!r || !this.d.esRepositorio(r.ruta)) return null;
+    const { repo, destino } = await this.mirar(r);
+    if (repo.commits > 0 && destino !== null) g.vistos[r.id] = destino;
+    const i = g.repos.findIndex((x) => x.id === id);
+    if (i >= 0) g.repos[i] = repo;
+    else g.repos.push(repo);
+    await this.guardar(g).catch(() => undefined);
+    return repo;
+  }
+
+  /** `git fetch` de un repositorio y lo que se ve en su rama seguida. Nunca lanza. */
+  private async mirar(r: RepoVigilado): Promise<{ repo: RepoRemoto; destino: string | null }> {
+    const base = { id: r.id, nombre: r.nombre, entrantes: [], revisado: this.ahora() };
+    let l: LecturaRemoto;
+    try {
+      l = await this.d.leer(r.ruta);
+    } catch {
+      // Sin el mensaje: puede traer la dirección del remoto.
+      return { repo: { ...base, estado: 'error', commits: 0, rama: null }, destino: null };
+    }
+    const rama = l.upstream !== null && RAMA.test(l.upstream) ? l.upstream : null;
+    if (rama === null) {
+      return { repo: { ...base, estado: 'sin_remoto', commits: 0, rama: null }, destino: null };
+    }
+    const commits = Number.isInteger(l.atras) && l.atras > 0 ? l.atras : 0;
+    const destino = l.destino !== null && HASH.test(l.destino) ? l.destino : null;
+    if (this.d.trasRepo) await this.d.trasRepo(r).catch(() => undefined);
+    return {
+      repo: {
+        ...base,
+        estado: commits > 0 ? 'cambios' : 'al_dia',
+        commits,
+        rama,
+        entrantes: commits > 0 ? limpiarEntrantes(l.entrantes) : [],
+      },
+      destino,
     };
   }
 
@@ -194,25 +340,11 @@ export class VigilanteRemotos {
     const repos: RepoRemoto[] = [];
     for (const r of lista) {
       if (!this.d.esRepositorio(r.ruta)) continue;
-      const base = { id: r.id, nombre: r.nombre };
-      let l: LecturaRemoto;
-      try {
-        l = await this.d.leer(r.ruta);
-      } catch {
-        // Sin el mensaje: puede traer la dirección del remoto.
-        repos.push({ ...base, estado: 'error', commits: 0, rama: null });
-        continue;
-      }
-      const rama = l.upstream !== null && RAMA.test(l.upstream) ? l.upstream : null;
-      if (rama === null) {
-        repos.push({ ...base, estado: 'sin_remoto', commits: 0, rama: null });
-        continue;
-      }
-      const commits = Number.isInteger(l.atras) && l.atras > 0 ? l.atras : 0;
-      repos.push({ ...base, estado: commits > 0 ? 'cambios' : 'al_dia', commits, rama });
-      const destino = l.destino !== null && HASH.test(l.destino) ? l.destino : null;
+      const { repo, destino } = await this.mirar(r);
+      repos.push(repo);
+      const { commits, rama } = repo;
       // Un aviso por novedad: el mismo hash remoto no vuelve a avisar.
-      if (commits > 0 && destino !== null && g.vistos[r.id] !== destino) {
+      if (commits > 0 && rama !== null && destino !== null && g.vistos[r.id] !== destino) {
         g.vistos[r.id] = destino;
         try {
           this.d.publicar({ sitioId: r.id, nombre: r.nombre, commits, rama });
@@ -225,7 +357,7 @@ export class VigilanteRemotos {
     const vivos = new Set(lista.map((r) => r.id));
     for (const k of Object.keys(g.vistos)) if (!vivos.has(k)) delete g.vistos[k];
     g.ultima = this.ahora();
-    this.repos = repos;
+    g.repos = repos;
     await this.guardar(g).catch(() => undefined);
     return { ...(await this.estado()), revisando: false };
   }

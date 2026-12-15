@@ -17,6 +17,7 @@ import { p4vozNl } from '../p4voz/nl';
 import { p4Nl } from '../p4/nl';
 import { p5Nl } from '../p5/nl';
 import { p11aNl } from '../p11a/nl';
+import { p11dNl } from '../p11d/nl';
 import { p2Nl } from '../p2/nl';
 import { p3Nl } from '../p3/nl';
 import { p6Nl } from '../p6/nl';
@@ -82,6 +83,7 @@ export const nlExtra: TextosParciales = {
       ...p7Nl.codigos,
       ...editoresNl.codigos,
       ...githubNl.codigos,
+      ...p11dNl.codigos,
       ...piezasTerminalNl.codigos,
       ...instalacionesNl.codigos,
       ...exportarProyectoNl.codigos,
@@ -7104,6 +7106,7 @@ export const nlExtra: TextosParciales = {
   p4: p4Nl,
   p5: p5Nl,
   p11a: p11aNl,
+  p11d: p11dNl,
   p2: p2Nl,
   p3: p3Nl,
   prepararIa: p6Nl,

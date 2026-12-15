@@ -30,7 +30,7 @@ export const ko: TextosParciales = {
     depuracion: '디버깅',
     registros: '로그',
     ajustes: '설정',
-    telegram: 'Telegram',
+    telegram: '원격 제어',
     contraer: '메뉴 접기',
     expandir: '메뉴 펼치기',
   },

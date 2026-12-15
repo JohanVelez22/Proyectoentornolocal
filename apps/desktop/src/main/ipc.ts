@@ -64,6 +64,7 @@ import {
   MAX_TEXTO_CHAT,
   MAX_BYTES_PLANTILLAS,
   type ServicioTelegram,
+  type ServicioWhatsApp,
   type LimitesDescomprimir,
   FORMATOS_COMPRESION,
   LENGUAJES_JUEGO,
@@ -96,6 +97,7 @@ import { SECRETOS_NO_DISPONIBLES, type AlmacenSecretos } from './secretos';
 import { MANEJADORES_TERMINAL_REMOTA } from './terminalRemotaIpc';
 import { MANEJADORES_AGENDA } from './agendaIpc';
 import { MANEJADORES_P4 } from './p4Ipc';
+import { MANEJADORES_WHATSAPP } from './whatsappIpc';
 import { textosP4Main, type TextosP4Main } from '../shared/textosP4';
 import {
   CANAL_EVENTO,
@@ -800,6 +802,8 @@ export interface OpcionesIpc {
   textosP4?: () => TextosP4Main;
   /** Telegram (G3t); sin él, sus canales responden con un error. */
   telegram?: ServicioTelegram;
+  /** P11: avisos por WhatsApp (API oficial de Meta). */
+  whatsapp?: ServicioWhatsApp;
   /** Captura de pantalla (D35); sin ella, la captura no está disponible. */
   captura?: CapturaIpc;
   /** Grabación de pantalla (G2g); sin ella, no se puede grabar. */
@@ -846,6 +850,7 @@ type Contexto = ApiSistema & {
   actualizador: () => ServicioActualizador;
   /** Telegram (G3t); lanza si no está disponible (pruebas). */
   telegram: () => ServicioTelegram;
+  whatsapp: () => ServicioWhatsApp;
   captura: CapturaIpc;
   grabacion: GrabacionIpc;
   seguimientos: Seguimientos;
@@ -4328,6 +4333,7 @@ const TABLA: Record<RutaIpc, Manejador> = {
   ...MANEJADORES_TERMINAL_REMOTA,
   ...MANEJADORES_AGENDA,
   ...MANEJADORES_P4,
+  ...MANEJADORES_WHATSAPP,
   'miRed.lectura': (n) => n.miRed.lectura(),
   'miRed.conexion': (n) => n.miRed.conexion(),
   'miRed.ipPublica': (n, _s, confirmacion) => n.miRed.ipPublica(confirmado(confirmacion)),
@@ -5052,6 +5058,12 @@ export function registrarIpc(
           clave: (id) => secretos.leer(`smtp:${id}`),
         })),
     textosP4: opciones.textosP4 ?? (() => textosP4Main(null)),
+    whatsapp: () => {
+      if (!opciones.whatsapp) {
+        throw new ErrorWolf('whatsapp.incompleto', 'WhatsApp no está disponible.');
+      }
+      return opciones.whatsapp;
+    },
     peticionesChat,
     voz,
   };

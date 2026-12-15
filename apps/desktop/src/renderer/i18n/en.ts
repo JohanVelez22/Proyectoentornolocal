@@ -17,6 +17,7 @@ import { p4vozEn } from './p4voz/en';
 import { p4En } from './p4/en';
 import { p5En } from './p5/en';
 import { p11aEn } from './p11a/en';
+import { p11dEn } from './p11d/en';
 import { p2En } from './p2/en';
 import { p3En } from './p3/en';
 import { p6En } from './p6/en';
@@ -53,7 +54,7 @@ export const en: Textos = {
     depuracion: 'Debugging',
     registros: 'Logs',
     ajustes: 'Settings',
-    telegram: 'Telegram',
+    telegram: 'Remote control',
     contraer: 'Collapse menu',
     expandir: 'Expand menu',
   },
@@ -136,6 +137,7 @@ export const en: Textos = {
       ...p7En.codigos,
       ...editoresEn.codigos,
       ...githubEn.codigos,
+      ...p11dEn.codigos,
       ...piezasTerminalEn.codigos,
       ...instalacionesEn.codigos,
       ...exportarProyectoEn.codigos,
@@ -12460,6 +12462,7 @@ export const en: Textos = {
   p4: p4En,
   p5: p5En,
   p11a: p11aEn,
+  p11d: p11dEn,
   p2: p2En,
   p3: p3En,
   prepararIa: p6En,

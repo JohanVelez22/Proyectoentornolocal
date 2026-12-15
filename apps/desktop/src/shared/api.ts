@@ -79,6 +79,8 @@ import type {
   ConversacionHallada,
   EstadoCorreoAvisos,
   EstadoRemotos,
+  EstadoNovedadesGithub,
+  RepoRemoto,
   ComprobacionSitio,
   ElementoPlan,
   RequisitoProyecto,
@@ -92,6 +94,8 @@ import type {
   AccionRemota,
   EventoTelegram,
   EstadoTelegram,
+  EstadoWhatsApp,
+  CambiosWhatsApp,
   TipoAviso,
   AvisoCurl,
   EstadoLaboratorio,
@@ -3714,6 +3718,15 @@ export interface ApiEntorno {
     estado(): Promise<EstadoRemotos>;
     /** «Comprobar ahora». */
     revisar(): Promise<EstadoRemotos>;
+    /**
+     * P11: novedades del remoto de un proyecto: commits entrantes y, con GitHub conectado, issues,
+     * pull requests y comentarios nuevos. Con `actualizar` consulta ahora (solo lectura).
+     */
+    novedades(sitioId: string, actualizar?: boolean): Promise<NovedadesRemoto>;
+    /** Marca novedades de GitHub como leídas en este equipo (todas con `null`). */
+    marcarLeidas(sitioId: string, ids: string[] | null): Promise<void>;
+    /** Abre una novedad en el navegador (solo https://github.com) y la marca como leída. */
+    abrirNovedad(sitioId: string, id: string): Promise<void>;
   };
   /** P4b: avisos por correo con el SMTP propio. La clave nunca viaja a la ventana. */
   avisosCorreo: {
@@ -4104,6 +4117,28 @@ export interface ApiEntorno {
    * Telegram (G3t): avisos y órdenes desde UN chat privado aprobado. El token se pega una vez, se
    * guarda cifrado y no vuelve nunca a la ventana (solo sus cuatro últimos caracteres).
    */
+  /**
+   * P11: avisos por WhatsApp con la API oficial de Meta (WhatsApp Cloud API). El token nunca
+   * vuelve a la ventana: solo si existe y sus cuatro últimos caracteres.
+   */
+  whatsapp: {
+    estado(): Promise<EstadoWhatsApp>;
+    configurar(cambios: CambiosWhatsApp): Promise<EstadoWhatsApp>;
+    /** Comprueba el token con Meta (lee el número) y solo entonces lo guarda cifrado. */
+    guardarToken(token: string): Promise<EstadoWhatsApp>;
+    /** Borra el token y apaga los avisos: exige `confirmado: true`. */
+    borrarToken(confirmado: boolean): Promise<EstadoWhatsApp>;
+    /** Vuelve a leer el número y el estado de la plantilla de avisos. */
+    comprobar(): Promise<EstadoWhatsApp>;
+    /** Mensaje de prueba real al número de destino: exige `confirmado: true`. */
+    probarEnvio(
+      cual: 'meta' | 'avisos',
+      ejemplo: { titulo: string; cuerpo: string },
+      confirmado: boolean,
+    ): Promise<EstadoWhatsApp>;
+    /** Borra el token y toda la configuración: exige `confirmado: true`. */
+    desvincular(confirmado: boolean): Promise<EstadoWhatsApp>;
+  };
   telegram: {
     estado(): Promise<EstadoTelegram>;
     /** Valida el formato y `getMe`; solo entonces lo guarda cifrado y empieza a escuchar. */
@@ -4919,6 +4954,9 @@ export const RUTAS_IPC = [
   'p4.configurar',
   'remotos.estado',
   'remotos.revisar',
+  'remotos.novedades',
+  'remotos.marcarLeidas',
+  'remotos.abrirNovedad',
   'avisosCorreo.estado',
   'avisosCorreo.probar',
   'agenda.crearNota',
@@ -5047,6 +5085,13 @@ export const RUTAS_IPC = [
   'avisos.marcarLeidos',
   'avisos.limpiar',
   'avisos.configurar',
+  'whatsapp.estado',
+  'whatsapp.configurar',
+  'whatsapp.guardarToken',
+  'whatsapp.borrarToken',
+  'whatsapp.comprobar',
+  'whatsapp.probarEnvio',
+  'whatsapp.desvincular',
   'telegram.estado',
   'telegram.guardarToken',
   'telegram.borrarToken',
@@ -5197,3 +5242,11 @@ export const EVENTOS_IPC = [
   'actualizador:estado',
   'remotos:cambio',
 ] as const satisfies readonly (keyof EventosNucleo)[];
+
+/** P11: lo que muestra el panel «Novedades» del repositorio de un proyecto. */
+export interface NovedadesRemoto {
+  /** Lo último que vio el vigilante de remotos (commits entrantes), o null si aún no lo miró. */
+  repo: RepoRemoto | null;
+  /** Issues, pull requests y comentarios del repositorio de GitHub (solo lectura). */
+  github: EstadoNovedadesGithub;
+}

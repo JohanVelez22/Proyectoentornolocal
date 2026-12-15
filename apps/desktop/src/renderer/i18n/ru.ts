@@ -34,7 +34,7 @@ export const ru: TextosParciales = {
     depuracion: 'Отладка',
     registros: 'Журналы',
     ajustes: 'Настройки',
-    telegram: 'Telegram',
+    telegram: 'Удалённое управление',
     contraer: 'Свернуть меню',
     expandir: 'Развернуть меню',
   },

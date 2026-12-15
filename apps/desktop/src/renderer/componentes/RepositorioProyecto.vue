@@ -1,3 +1,8 @@
+<script lang="ts">
+/** Pestañas del panel del repositorio de un proyecto. */
+export type PestanaRepositorio = 'grafo' | 'cambios' | 'novedades';
+</script>
+
 <script setup lang="ts">
 import { GitBranch, Refresh } from '@vicons/ionicons5';
 import { NAlert, NButton, NIcon, NModal, NSpin, NTabPane, NTabs, NTag } from 'naive-ui';
@@ -19,17 +24,25 @@ import {
   HALO_CABEZA,
   MARGEN_GRAFO,
 } from '../utilidades/grafoGit';
+import NovedadesRemoto from './NovedadesRemoto.vue';
 import VistaDiff from './VistaDiff.vue';
 
 /**
  * Repositorio de un proyecto (P5), solo lectura: diagrama de ramas (commits de todas las ramas,
- * fusiones, HEAD y ramas remotas) y cambios del árbol de trabajo con su diff. No cambia nada.
+ * fusiones, HEAD y ramas remotas), cambios del árbol de trabajo con su diff y novedades del remoto
+ * (P11: commits entrantes y, con GitHub conectado, issues, pull requests y comentarios). No cambia
+ * nada: «Traer cambios» lo pide a quien abrió el panel.
  */
-const props = defineProps<{ sitio: Sitio }>();
+const props = defineProps<{
+  sitio: Sitio;
+  /** Pestaña con la que se abre (un aviso de «Ver en Git» abre «Novedades»). */
+  inicio?: PestanaRepositorio;
+}>();
+const emit = defineEmits<{ traer: [] }>();
 const visible = defineModel<boolean>('show', { required: true });
 
 const t = textos.github.repositorio;
-const pestana = ref<'grafo' | 'cambios'>('grafo');
+const pestana = ref<PestanaRepositorio>('grafo');
 const cargando = ref(false);
 const error = ref<string | null>(null);
 const grafo = ref<GrafoRepositorio | null>(null);
@@ -60,8 +73,16 @@ async function cargar(): Promise<void> {
 }
 
 watch(visible, (v) => {
-  if (v) void cargar();
+  if (!v) return;
+  if (props.inicio) pestana.value = props.inicio;
+  void cargar();
 });
+
+/** «Traer cambios» desde Novedades: se cierra el panel y lo hace la tarjeta, con su vista previa. */
+function traer(): void {
+  visible.value = false;
+  emit('traer');
+}
 
 const nombre = computed(() => props.sitio.nombre || props.sitio.dominio);
 
@@ -336,6 +357,9 @@ async function verDiff(c: CambioArchivo): Promise<void> {
             </template>
           </div>
         </div>
+      </NTabPane>
+      <NTabPane name="novedades" :tab="textos.p11d.git.pestana">
+        <NovedadesRemoto v-if="visible && pestana === 'novedades'" :sitio="sitio" @traer="traer" />
       </NTabPane>
     </NTabs>
   </NModal>

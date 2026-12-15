@@ -17,6 +17,7 @@ import { p4vozRu } from '../p4voz/ru';
 import { p4Ru } from '../p4/ru';
 import { p5Ru } from '../p5/ru';
 import { p11aRu } from '../p11a/ru';
+import { p11dRu } from '../p11d/ru';
 import { p2Ru } from '../p2/ru';
 import { p3Ru } from '../p3/ru';
 import { p6Ru } from '../p6/ru';
@@ -87,6 +88,7 @@ export const ruExtra: TextosParciales = {
       ...p7Ru.codigos,
       ...editoresRu.codigos,
       ...githubRu.codigos,
+      ...p11dRu.codigos,
       ...piezasTerminalRu.codigos,
       ...instalacionesRu.codigos,
       ...exportarProyectoRu.codigos,
@@ -7002,6 +7004,7 @@ export const ruExtra: TextosParciales = {
   p4: p4Ru,
   p5: p5Ru,
   p11a: p11aRu,
+  p11d: p11dRu,
   p2: p2Ru,
   p3: p3Ru,
   prepararIa: p6Ru,

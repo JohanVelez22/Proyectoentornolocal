@@ -103,7 +103,8 @@ const comandos = computed<Comando[]>(() => {
       icono: ICONOS_NAV[k],
       titulo: textos.nav[k],
       detalle: oculto ? t5.ocultoEnPerfil : undefined,
-      claves: k,
+      // «Control remoto» (P11) se sigue encontrando por el nombre de sus dos canales.
+      claves: k === 'telegram' ? 'telegram whatsapp remoto remote bot' : k,
       ejecutar: () => ir(k),
     });
     if (oculto) {

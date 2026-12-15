@@ -22,6 +22,12 @@ export type PestanaIa = (typeof PESTANAS_IA)[number];
 export const MOTORES_LOCALES = ['ollama', 'lmstudio'] as const;
 export type MotorLocal = (typeof MOTORES_LOCALES)[number];
 
+/**
+ * Control remoto (P11): la pantalla conserva la ruta y el nombre `telegram` (accesos, perfiles de uso
+ * y favoritos guardados siguen valiendo); WhatsApp vive en `/telegram/whatsapp`.
+ */
+export const CANAL_WHATSAPP = 'whatsapp';
+
 /** Pestañas de la pantalla Telegram (la ruta `/telegram/:pestana?`). */
 export const PESTANAS_TELEGRAM = [
   'conexion',
@@ -60,9 +66,9 @@ export const PANTALLAS: readonly PantallaRuta[] = [
     seccion: 'ia',
   },
   { path: '/tuneles', name: 'tuneles', seccion: 'tuneles' },
-  // Telegram (P9a): conexión, conversación, modelo y eventos del bot; sin pestaña, la primera.
+  // Control remoto (P9a, P11): las pestañas del bot de Telegram y `whatsapp`; sin pestaña, la primera.
   {
-    path: `/telegram/:pestana(${PESTANAS_TELEGRAM.join('|')})?`,
+    path: `/telegram/:pestana(${[...PESTANAS_TELEGRAM, CANAL_WHATSAPP].join('|')})?`,
     name: 'telegram',
     seccion: 'telegram',
   },

@@ -31,6 +31,7 @@ import {
   type PreferenciasUi,
   type Rutas,
   type ServicioTelegram,
+  type ServicioWhatsApp,
   type TemaUi,
   temaEsOscuro,
 } from '@pel/core';
@@ -67,6 +68,7 @@ import { ControlMetricas, registrarIpc } from './ipc';
 import { AlmacenSecretos } from './secretos';
 import { crearClaveOmniRoute } from './claveOmniRoute';
 import { crearTelegram } from './telegram';
+import { crearWhatsApp } from './whatsapp';
 import { manualEmbebido } from './manualLobo';
 import { crearOrdenes, ordenDeArgs } from './ordenes';
 import { cerrarNucleoTrasTelegram } from './cierre';
@@ -123,6 +125,7 @@ let editorSinGuardar = false;
 let idioma: IdiomaUi | null = null;
 /** Telegram (G3t): se apaga limpio al cerrar la app. */
 let telegram: ServicioTelegram | null = null;
+let whatsapp: ServicioWhatsApp | null = null;
 let accionesBandeja: AccionesBandeja | null = null;
 /** Captura de pantalla (D35): su atajo global se libera al cerrar. */
 let captura: ServicioCaptura | null = null;
@@ -686,6 +689,10 @@ if (errorCarpetaDatos !== null) {
     });
     telegram = tg;
     n.eventos.on('aviso:nuevo', (a) => void tg.avisar(a).catch(() => undefined));
+    // WhatsApp (P11): los mismos avisos por la API oficial de Meta, apagado hasta configurarlo.
+    const wa = crearWhatsApp({ nucleo: n, secretos, idioma: () => idioma });
+    whatsapp = wa;
+    n.eventos.on('aviso:nuevo', (a) => void wa.avisar(a).catch(() => undefined));
     // Copias de seguridad (G3d): claves de S3 y contraseña recordada en el almacén de secretos
     // (copias:<id>); el programador vive en la app (temporizador unref) y se para al cerrar.
     n.fijarSecretosCopias(() => ({
@@ -873,6 +880,7 @@ if (errorCarpetaDatos !== null) {
       {
         secretos,
         telegram: tg,
+        ...(whatsapp ? { whatsapp } : {}),
         metricas,
         actualizador,
         correoAvisos,

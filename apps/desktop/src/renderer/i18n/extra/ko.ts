@@ -17,6 +17,7 @@ import { p4vozKo } from '../p4voz/ko';
 import { p4Ko } from '../p4/ko';
 import { p5Ko } from '../p5/ko';
 import { p11aKo } from '../p11a/ko';
+import { p11dKo } from '../p11d/ko';
 import { p2Ko } from '../p2/ko';
 import { p3Ko } from '../p3/ko';
 import { p6Ko } from '../p6/ko';
@@ -76,6 +77,7 @@ export const koExtra: TextosParciales = {
       ...p7Ko.codigos,
       ...editoresKo.codigos,
       ...githubKo.codigos,
+      ...p11dKo.codigos,
       ...piezasTerminalKo.codigos,
       ...instalacionesKo.codigos,
       ...exportarProyectoKo.codigos,
@@ -6791,6 +6793,7 @@ export const koExtra: TextosParciales = {
   p4: p4Ko,
   p5: p5Ko,
   p11a: p11aKo,
+  p11d: p11dKo,
   p2: p2Ko,
   p3: p3Ko,
   prepararIa: p6Ko,

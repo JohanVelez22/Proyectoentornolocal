@@ -1,0 +1,123 @@
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import type { EstadoWhatsApp, FetchWhatsApp, Nucleo } from '@pel/core';
+import { crearWhatsApp } from '../src/main/whatsapp';
+import {
+  MANEJADORES_WHATSAPP,
+  cambiosWhatsApp,
+  type ContextoWhatsApp,
+} from '../src/main/whatsappIpc';
+
+/**
+ * P11: rutas IPC de los avisos por WhatsApp. Sin red y sin mensajes reales: `fetch` es un doble y
+ * el almacén de secretos vive en memoria.
+ */
+
+const TOKEN = `EAA${'z'.repeat(60)}`;
+let carpeta = '';
+beforeEach(() => {
+  carpeta = mkdtempSync(path.join(os.tmpdir(), 'wa-ipc-'));
+});
+afterEach(() => rmSync(carpeta, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }));
+
+function montar() {
+  const secretos = new Map<string, string>();
+  const enviados: unknown[] = [];
+  const fetchDoble: FetchWhatsApp = (url, init) => {
+    if (init.method === 'POST') enviados.push(JSON.parse(init.body!));
+    return Promise.resolve({
+      status: 200,
+      json: () =>
+        Promise.resolve({ display_phone_number: '+1 555 010 0000', verified_name: 'Empresa' }),
+    });
+  };
+  const archivo = path.join(carpeta, 'etc', 'whatsapp.json');
+  const servicio = crearWhatsApp({
+    nucleo: { rutas: { whatsapp: () => archivo } } as never,
+    secretos: {
+      leer: (id: string) => Promise.resolve(secretos.get(id) ?? null),
+      guardar: (id: string, v: string) => Promise.resolve(void secretos.set(id, v)),
+      borrar: (id: string) => Promise.resolve(void secretos.delete(id)),
+      estado: (id: string) =>
+        Promise.resolve({
+          configurada: secretos.has(id),
+          final: secretos.get(id)?.slice(-4) ?? null,
+        }),
+    } as never,
+    idioma: () => 'es',
+    fetch: fetchDoble,
+  });
+  const s: ContextoWhatsApp = { whatsapp: () => servicio };
+  const n = {} as Nucleo;
+  const ruta = <K extends keyof typeof MANEJADORES_WHATSAPP>(k: K, ...a: unknown[]) =>
+    (MANEJADORES_WHATSAPP[k] as (n: Nucleo, s: ContextoWhatsApp, ...a: unknown[]) => unknown)(
+      n,
+      s,
+      ...a,
+    ) as Promise<EstadoWhatsApp>;
+  return { ruta, secretos, enviados, archivo };
+}
+
+describe('IPC de WhatsApp (P11)', () => {
+  it('guarda el token en el almacén (clave `whatsapp`) y nunca lo devuelve ni lo escribe en la configuración', async () => {
+    const { ruta, secretos, archivo } = montar();
+    await ruta('whatsapp.configurar', { idNumero: '106540352242922', destino: '+57 300 123 4567' });
+    const e = await ruta('whatsapp.guardarToken', TOKEN);
+    expect(secretos.get('whatsapp')).toBe(TOKEN);
+    expect(e.token).toEqual({ configurada: true, final: 'zzzz' });
+    expect(JSON.stringify(e)).not.toContain(TOKEN);
+    expect(readFileSync(archivo, 'utf8')).not.toContain(TOKEN);
+    expect(JSON.stringify(await ruta('whatsapp.estado'))).not.toContain(TOKEN);
+  });
+
+  it('la prueba y borrar exigen confirmado === true; con él se envía al número vinculado', async () => {
+    const { ruta, enviados, secretos } = montar();
+    await ruta('whatsapp.configurar', { idNumero: '106540352242922', destino: '573001234567' });
+    await ruta('whatsapp.guardarToken', TOKEN);
+    const ej = { titulo: 'Prueba', cuerpo: 'Funciona' };
+    for (const malo of [undefined, false, 'true', 1]) {
+      await expect(ruta('whatsapp.probarEnvio', 'meta', ej, malo)).rejects.toMatchObject({
+        codigo: 'whatsapp.sin_confirmar',
+      });
+      await expect(ruta('whatsapp.borrarToken', malo)).rejects.toMatchObject({
+        codigo: 'whatsapp.sin_confirmar',
+      });
+      await expect(ruta('whatsapp.desvincular', malo)).rejects.toMatchObject({
+        codigo: 'whatsapp.sin_confirmar',
+      });
+    }
+    expect(enviados).toEqual([]);
+    await ruta('whatsapp.probarEnvio', 'meta', ej, true);
+    expect(enviados).toHaveLength(1);
+    expect(enviados[0]).toMatchObject({ to: '573001234567', template: { name: 'hello_world' } });
+    await ruta('whatsapp.borrarToken', true);
+    expect(secretos.has('whatsapp')).toBe(false);
+  });
+
+  it('rechaza claves desconocidas, tipos raros y textos fuera de límite', () => {
+    const { ruta } = montar();
+    for (const malo of [
+      null,
+      [],
+      { token: TOKEN },
+      { activo: 'sí' },
+      { idNumero: 7 },
+      { destino: 'x'.repeat(41) },
+      { plantilla: { nombre: 'a', idioma: 'es', extra: 1 } },
+      { plantilla: 'hello_world' },
+      { avisos: { github: 'sí' } },
+      { version: 'v25.0-más-largo' },
+    ]) {
+      expect(() => cambiosWhatsApp(malo), JSON.stringify(malo)).toThrow(/no válido/);
+    }
+    expect(() => ruta('whatsapp.guardarToken', 'x'.repeat(1201))).toThrow(/no válido/);
+    expect(() => ruta('whatsapp.probarEnvio', 'otra', { titulo: 'a', cuerpo: 'b' }, true)).toThrow(
+      /no válido/,
+    );
+    expect(() => ruta('whatsapp.probarEnvio', 'meta', { titulo: '', cuerpo: 'b' }, true)).toThrow(
+      /no válido/,
+    );
+  });
+});

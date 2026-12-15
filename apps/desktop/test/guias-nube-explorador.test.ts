@@ -6,6 +6,7 @@ import { PRESETS_COMPATIBLES as PRESETS_NUCLEO } from '../../../packages/core/sr
 import GuiasNubeGratis from '../src/renderer/componentes/GuiasNubeGratis.vue';
 import { diccionarios } from '../src/renderer/i18n';
 import {
+  FREE_LLM_API,
   GUIAS_NUBE,
   PRESETS_COMPATIBLES,
   urlBaseDeGuia,
@@ -101,7 +102,8 @@ describe('guías de la nube', () => {
     montados.push({ app, el });
     await nextTick();
     const tarjetas = el.querySelectorAll('.guia-tarjeta');
-    expect(tarjetas).toHaveLength(8);
+    // Las ocho de la nube y «Free LLM API» (P11), con la misma forma.
+    expect(tarjetas).toHaveLength(9);
     for (const t of tarjetas) {
       expect(t.classList.contains('wc-tarjeta-tema')).toBe(true);
       expect(t.querySelector('h4')).not.toBeNull();
@@ -119,6 +121,53 @@ describe('guías de la nube', () => {
     expect(elegidas).toEqual(['Groq']);
     (el.querySelector('[data-testid="guia-openrouter-clave"]') as HTMLAnchorElement).click();
     expect(abrirUrl).toHaveBeenCalledWith('https://openrouter.ai/settings/keys');
+
+    // P11: «Free LLM API» rellena su plantilla y avisa; lo gratuito lleva su advertencia.
+    const free = el.querySelector('[data-testid="guia-free-llm-api"]')!;
+    expect(free.querySelector('h4')!.textContent).toBe('Free LLM API');
+    expect(free.querySelector('[data-testid="guia-free-url"]')!.textContent).toBe(
+      'http://127.0.0.1:3001/v1',
+    );
+    expect(free.textContent).toContain('auto');
+    expect(free.textContent).toContain('sus propias claves');
+    (free.querySelector('[data-testid="guia-free-llm-api-plantilla"]') as HTMLElement).click();
+    expect(elegidas).toEqual(['Groq', 'FreeLLMAPI']);
+    (free.querySelector('[data-testid="guia-free-llm-api-repositorio"]') as HTMLElement).click();
+    expect(abrirUrl).toHaveBeenCalledWith('https://github.com/tashfeenahmed/freellmapi');
+    const aviso = el.querySelector('[data-testid="guias-aviso-gratis"]')!.textContent!;
+    expect(aviso).toContain('límites');
+    expect(aviso).toContain('mejorar sus modelos');
+    expect(aviso).toContain('su propia clave');
+    expect(el.querySelector('[data-testid="guia-gemini-entrena"]')).not.toBeNull();
+    expect(el.querySelector('[data-testid="guia-openrouter-entrena"]')).not.toBeNull();
+    expect(el.querySelector('[data-testid="guia-groq-entrena"]')).toBeNull();
+  });
+
+  it('«Free LLM API» (P11): plantilla local con claves propias; SambaNova y Cohere con su dirección oficial', () => {
+    const url = (lista: typeof PRESETS_COMPATIBLES, n: string): string | undefined =>
+      lista.find((p) => p.nombre === n)?.urlBase;
+    for (const lista of [PRESETS_COMPATIBLES, PRESETS_NUCLEO]) {
+      expect(url(lista, FREE_LLM_API.preset)).toBe('http://127.0.0.1:3001/v1');
+      expect(url(lista, 'SambaNova')).toBe('https://api.sambanova.ai/v1');
+      expect(url(lista, 'Cohere')).toBe('https://api.cohere.ai/compatibility/v1');
+    }
+    expect(PRESETS_COMPATIBLES).toEqual(PRESETS_NUCLEO);
+    expect(FREE_LLM_API.modelo).toBe('auto');
+    expect(FREE_LLM_API.repositorio).toMatch(/^https:\/\/github\.com\//);
+    for (const p of PRESETS_COMPATIBLES) expect(urlBaseValida(p.urlBase), p.nombre).toBe(true);
+  });
+
+  it('los textos de «Free LLM API» y sus avisos están en los 16 idiomas', () => {
+    const base = Object.keys(
+      (diccionarios['es'] as unknown as { p11d: { ia: Record<string, string> } }).p11d.ia,
+    );
+    expect(base).toHaveLength(6);
+    for (const [id, d] of Object.entries(diccionarios)) {
+      const ia = (d as unknown as { p11d: { ia: Record<string, string> } }).p11d.ia;
+      expect(Object.keys(ia), id).toEqual(base);
+      for (const [k, v] of Object.entries(ia)) expect(v.trim(), `${id}.${k}`).not.toBe('');
+      expect(ia['freeTexto'], id).toContain('FreeLLMAPI');
+    }
   });
 });
 
