@@ -4,35 +4,72 @@ WolfCore Dev sigue [SemVer](https://semver.org/lang/es/): `MAYOR.MENOR.PARCHE`. 
 
 Para preparar una versión nueva: suba el número en los tres `package.json` (raíz, `apps/desktop` y `packages/core`), agregue su sección arriba de esta lista y corra las pruebas (`versionado.test.ts` exige que coincidan).
 
-## [0.2.4] - 2026-12-14
+## [0.3.0] - 2026-12-15
 
 ### Novedades
 
-- Crear un proyecto en un equipo limpio: dice qué falta (PHP, Composer, la base de datos) y lo instala en orden con «Instalar lo que falta»; al final, un resumen de lo que quedó listo.
-- Los dominios pueden usar otra extensión además de .test (.local, .localhost y, con confirmación, otras), con sus avisos y HTTPS preparado dominio a dominio.
-- Cada proyecto muestra su base de datos (motor, servidor, tamaño y estado) con acciones para abrirla, respaldarla o crearla; en Bases de datos se ve a qué proyecto pertenece cada base.
-- Asistentes paso a paso, que se ponen en verde al completarse, para WSL, Personalizar terminal (Oh My Posh), Contenedores (Podman o Docker, con la primera máquina y un contenedor de prueba) y Windows Sandbox.
-- Windows Sandbox se puede activar y abrir desde Herramientas.
-- Sistema de diseño común: colores de botón según lo que hacen, avisos acordes a cada tema, menú lateral compacto, tarjetas de herramientas del mismo tamaño, bloques de comando legibles y una espera sin barras negras.
-- El menú lateral se pliega sin que los iconos cambien de sitio, con un botón nuevo en el borde y el atajo Ctrl+B.
-- Bases de datos ofrece la acción que falta (instalar o encender PHP, Adminer o el motor) en lugar de un «Abrir» gris, y dice con qué gestor se abre cada motor.
-- IA local muestra el disco de los modelos con total, libre y ocupado.
-- Correo muestra el logotipo de cada proveedor.
-- El icono de la bandeja es el mismo lobo de la app, con las líneas del color del estado.
+**Más fácil de empezar**
+
+- Aspecto nuevo: menú y cabecera de cristal, tarjetas alineadas y avisos en tono neutro; el rojo queda solo para los problemas de verdad. Si prefiere menos efectos, respeta «reducir transparencia» y «reducir movimiento» de Windows.
+- Inicio guía a quien empieza: «Prepare su entorno» muestra cuatro pasos con su avance, y cada paso terminado se pone en verde esmeralda.
+- Usted elige cuánto ver: Novato, Intermedio, Experto o Personalizado, herramienta por herramienta. Se cambia cuando quiera en Ajustes › Perfil de uso.
+- Cuando algo falla, los mensajes nuevos dicen qué pasó y qué puede hacer, con «Pedir ayuda a Zen-Pas». La pregunta se abre escrita y con las claves ocultas para que usted la revise; no se envía sola.
+- Crear un proyecto en un equipo limpio: dice qué falta (PHP, Composer, la base de datos) y lo instala en orden con «Instalar lo que falta».
+- Asistentes paso a paso para WSL, Personalizar terminal, Contenedores y Windows Sandbox.
+
+**Proyectos y Git**
+
+- Exporte un proyecto a un archivo .wolfcore e impórtelo en otro equipo, con un aviso de todo lo que viaja dentro.
+- Git muestra las novedades del repositorio remoto: cambios nuevos con «Traer cambios» y, con GitHub conectado, solicitudes, incidencias y comentarios.
+- Cada proyecto muestra su base de datos, con acciones para abrirla, respaldarla o crearla.
+- Los dominios pueden usar otra extensión además de .test (.local, .localhost y otras con confirmación), con HTTPS.
+
+**Servicios y bases de datos**
+
+- Servicios separa lo que está en marcha, los lenguajes y herramientas instalados (también Node.js, Python y otros que ya tuviera en Windows) y una sección «Sin instalar».
+- Al pasar sus bases a otra versión de MySQL, MariaDB o PostgreSQL viajan también sus usuarios, con su clave de siempre, y los eventos programados. Si algo no se pudo copiar, se dice qué y cómo recuperarlo. La versión anterior queda intacta.
+
+**Inteligencia artificial y voz**
+
+- IA local lista sin configurarla: «Preparar la IA local» elige el modelo adecuado para su equipo y lo instala con su permiso.
+- Guía para usar modelos gratuitos con Free LLM API, y plantillas de SambaNova y Cohere, con avisos de límites y de uso de datos.
+- Texto a voz usa las voces de Windows sin descargar nada, voces locales de hindi y chino y, con su cuenta, Azure AI Speech y ElevenLabs.
+- Claude Code, Codex y otros asistentes se conectan sin claves que caduquen. Antes de detener un servicio, cerrar un túnel o traer cambios de Git, le preguntan a usted.
+
+**Control remoto y avisos**
+
+- «Control remoto» reúne Telegram y WhatsApp. WhatsApp envía avisos con la API oficial de Meta, con una guía paso a paso.
+- Los recordatorios tienen motivo, avisos previos, tono y «aplazar», y se pueden manejar desde Telegram con un PIN.
+
+**Herramientas**
+
+- Comprimir y Descomprimir, rehechas: más formatos, contraseña, partes, comprobación del archivo y tres pasos claros.
+- Área de juego: ejecuta también SQL, Go, Java y Bash, y trae 44 retos guiados con pistas e insignias.
+- Buscar ofrece «Abrir ubicación» en cada resultado, también en las carpetas.
+- Historial con buscador en el Chat y en Zen-Pas, y temas favoritos.
+- El menú lateral se pliega con un botón en el borde o con Ctrl+B.
 
 ### Correcciones
 
-- Importar de XAMPP, Laragon y otros programas acepta dominios que no terminan en .test y no repite dominios del mismo lote.
-- Los proyectos de FlyEnv que no son PHP (Node, Java, Go, Python) ya no se importan como sitio PHP.
-- Migrar desde otro equipo con «usar este cambio para los demás» ya no rompe la vista previa.
+- JSON conserva los números tal como se escribieron al dar formato.
+- Guardar un código QR solo anuncia «guardado» cuando el archivo existe.
+- El Cliente HTTP ya no muestra la respuesta de una petición que cerró.
+- Los recordatorios mensuales antiguos no se saltan meses, y Hora mundial acierta el día de cada ciudad.
+- Las copias de seguridad incompletas dicen qué faltó y cómo resolverlo, y no reemplazan a las completas.
+- Si los avisos por correo se pausan por fallos seguidos, se lo dice y deja reintentar.
+- Un dato dañado en la configuración ya no hace perder el resto de sus ajustes.
+- Importar de XAMPP, Laragon, FlyEnv y otros programas respeta los dominios que no terminan en .test y no confunde proyectos de Node, Java, Go o Python con sitios PHP.
 - Un .env existente se respeta: se usa su base de datos y solo se ajusta la URL si apunta a otro servidor local.
-- Editar PDF permite volver a editar un texto añadido; el chat deja subir para leer mientras responde; el diagrama de ramas de Git ya no corta la etiqueta HEAD.
 - Limpiar disco responde enseguida y no se queda pensando.
-- La tarjeta FTP explica bien el acceso desde la red local y su botón de compartir no se corta.
 
 ### Seguridad
 
-- Symfony y otros proyectos con public/index.php se sirven siempre desde public/, aunque haya un index.php en la raíz: config/, var/ y el código fuente ya no quedan accesibles desde el navegador.
+- Los proyectos ajenos no ejecutan nada por su cuenta: Git y los comandos trabajan con límites hasta que usted pulsa «Confiar en este proyecto».
+- Restaurar un respaldo usa una cuenta limitada y revisa antes su contenido.
+- El instalador de una actualización se comprueba otra vez justo antes de ejecutarse.
+- Los archivos descomprimidos conservan la marca de descarga de internet y no pueden salirse de la carpeta elegida.
+- Los registros y los mensajes ocultan más tipos de clave.
+- Symfony y otros proyectos con public/index.php se sirven siempre desde public/: la configuración y el código fuente no quedan a la vista.
 
 ## [0.2.3] - 2026-12-10
 
