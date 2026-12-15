@@ -337,6 +337,27 @@ describe('store de versiones', () => {
     expect(api.instancias.iniciar).toHaveBeenCalledWith('mysql@8.0');
   });
 
+  it('crear la instancia de una rama nueva deja el diálogo abierto para mostrar su resultado', async () => {
+    const api = apiFalsa(tablaMysql);
+    (api.servicios.nuevaRama as ReturnType<typeof vi.fn>).mockResolvedValueOnce({
+      id: 'mysql@9.1',
+      restauradas: ['tienda'],
+      fallidas: [{ base: 'blog', motivo: 'no se pudo volcar' }],
+      advertencias: ['El usuario «app»@«%» no existe en el origen.'],
+    });
+    const v = useVersiones();
+    v.elegirServicio('mysql');
+    await v.cargar();
+    v.abrirNuevaRama('8.4.14');
+    expect(v.dialogo?.tipo).toBe('nuevaRama');
+    const r = await v.confirmarNuevaRama(null, false);
+    expect(r.advertencias).toHaveLength(1);
+    // Sigue abierto: `DialogoActualizar` pinta ahí lo copiado, lo que falló y los avisos.
+    expect(v.dialogo?.tipo).toBe('nuevaRama');
+    v.cerrarDialogo();
+    expect(v.dialogo).toBeNull();
+  });
+
   it('predeterminada única: datos por instancia, el resto por versión', async () => {
     const api = apiFalsa(tablaNginx);
     const v = useVersiones();
