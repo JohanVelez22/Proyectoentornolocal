@@ -1,5 +1,5 @@
 import http from 'node:http';
-import { mkdir, readFile, stat, utimes, writeFile } from 'node:fs/promises';
+import { mkdir, readdir, readFile, stat, utimes, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
@@ -251,6 +251,9 @@ describe('ReceptorDumps', () => {
     expect(path.dirname(vistos[0]!.ruta)).toBe(path.dirname(archivo));
     expect(vistos[0]!.contenido).toBe('');
     expect((await tokenDe(base)).token).toMatch(/^[0-9a-f]{64}$/);
+    // El temporal tiene un nombre que no se puede adivinar y no queda al terminar.
+    expect(path.basename(vistos[0]!.ruta)).toMatch(/\.\d+-[0-9a-f]{12}\.tmp$/);
+    expect((await readdir(path.dirname(archivo))).filter((n) => n.endsWith('.tmp'))).toEqual([]);
   });
 
   it('si no se puede restringir el archivo, el receptor arranca igual', async () => {
