@@ -11,6 +11,7 @@ import { useCopias } from '../stores/copias';
 import { haceTiempo, incluidos, tamanoCopia, textoDestino, tonoCopias } from '../utilidades/copias';
 import AsistenteCopias from './AsistenteCopias.vue';
 import DialogoRestaurarCopia from './DialogoRestaurarCopia.vue';
+import EstadoHecho from './comun/EstadoHecho.vue';
 import EstadoPunto from './EstadoPunto.vue';
 import TituloSeccion from './TituloSeccion.vue';
 
@@ -161,7 +162,9 @@ const fecha = (iso: string): string =>
     <NCard size="small" class="tarjeta">
       <template #header><TituloSeccion :icono="CloudUploadOutline" :texto="t.titulo" /></template>
       <template #header-extra>
-        <EstadoPunto :estado="estadoPunto" :etiqueta="t.estados[tono]" />
+        <!-- Bien hecho (15 dic): con la última copia correcta, esmeralda con marca y texto. -->
+        <EstadoHecho v-if="tono === 'ok'" hecho :texto="t.estados[tono]" />
+        <EstadoPunto v-else :estado="estadoPunto" :etiqueta="t.estados[tono]" />
       </template>
       <p class="ayuda-tarjeta">{{ t.descripcion }}</p>
       <NSkeleton v-if="!e" text :repeat="3" />

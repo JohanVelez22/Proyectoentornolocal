@@ -36,6 +36,7 @@ import {
   type TerminalDisponible,
 } from '../../shared/api';
 import { api } from '../api';
+import EstadoHecho from '../componentes/comun/EstadoHecho.vue';
 import EstadoPunto from '../componentes/EstadoPunto.vue';
 import IndiceAjustes from '../componentes/IndiceAjustes.vue';
 import TituloSeccion from '../componentes/TituloSeccion.vue';
@@ -679,11 +680,14 @@ async function aplicarPath(activar: boolean): Promise<void> {
                   <div class="fila-estado">
                     <span v-if="errores.ca && !ca" class="ayuda error">{{ errores.ca }}</span>
                     <NSkeleton v-else-if="!ca" text :width="140" />
-                    <EstadoPunto
-                      v-else
-                      :estado="ca.caInstalada ? 'encendido' : 'apagado'"
-                      :etiqueta="ca.caInstalada ? th.instalada : th.noInstalada"
+                    <!-- Bien hecho (15 dic): la autoridad instalada se ve en esmeralda, con marca y texto. -->
+                    <EstadoHecho
+                      v-else-if="ca.caInstalada"
+                      hecho
+                      :texto="th.instalada"
+                      data-testid="https-ca-hecho"
                     />
+                    <EstadoPunto v-else estado="apagado" :etiqueta="th.noInstalada" />
                     <div class="botones">
                       <NButton
                         v-if="!ca?.caInstalada"
@@ -830,11 +834,8 @@ async function aplicarPath(activar: boolean): Promise<void> {
                   <div class="fila-estado">
                     <span v-if="errores.path" class="ayuda error">{{ errores.path }}</span>
                     <NSkeleton v-else-if="enPath === null" text :width="140" />
-                    <EstadoPunto
-                      v-else
-                      :estado="enPath ? 'encendido' : 'apagado'"
-                      :etiqueta="enPath ? tt.pathActivo : tt.pathInactivo"
-                    />
+                    <EstadoHecho v-else-if="enPath" hecho :texto="tt.pathActivo" />
+                    <EstadoPunto v-else estado="apagado" :etiqueta="tt.pathInactivo" />
                     <!-- Los dos botones juntos a la derecha (antes uno quedaba suelto en el centro). -->
                     <div class="botones">
                       <NButton

@@ -130,3 +130,5 @@ export { REPETICIONES, type Repeticion } from './agenda/fechas';
 export { LIMITES_RELOJ, SONIDOS_RELOJ, type SonidoReloj } from './reloj/constantes';
 export * from './sitios/sufijos';
 export * from './perfilUso/perfilUso';
+// Errores con ayuda (ronda del 15 dic): la pregunta que se deja escrita para Zen-Pas sale sin claves.
+export { enmascararSecretos } from './patronesSecretos';

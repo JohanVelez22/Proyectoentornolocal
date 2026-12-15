@@ -7,6 +7,7 @@ import { api } from '../api';
 import { useAccion, mensajeDeError } from '../composables/useAccion';
 import { textos } from '../i18n';
 import DialogoEnvSmtp from './DialogoEnvSmtp.vue';
+import EstadoHecho from './comun/EstadoHecho.vue';
 import EstadoVacio from './EstadoVacio.vue';
 import DialogoProveedorSmtp from './DialogoProveedorSmtp.vue';
 import LogoTecnologia from './LogoTecnologia.vue';
@@ -291,11 +292,13 @@ const estadoClave = (p: ProveedorSmtpPublico): string =>
             {{ t.tarjeta.confirmarRed }}
           </NButton>
         </div>
-        <p
-          v-if="resultados[p.id]"
-          :class="['resultado', resultados[p.id]!.ok ? 'ok' : 'mal']"
-          :role="resultados[p.id]!.ok ? 'status' : 'alert'"
-        >
+        <!-- Bien hecho (15 dic): la prueba correcta, en esmeralda con marca y texto. -->
+        <EstadoHecho
+          :hecho="resultados[p.id]?.ok === true"
+          :texto="resultados[p.id]?.texto"
+          variante="linea"
+        />
+        <p v-if="resultados[p.id] && !resultados[p.id]!.ok" class="resultado mal" role="alert">
           {{ resultados[p.id]!.texto }}
         </p>
       </article>
@@ -389,9 +392,6 @@ const estadoClave = (p: ProveedorSmtpPublico): string =>
 .resultado {
   margin: 0;
   font-size: 12.5px;
-}
-.resultado.ok {
-  color: var(--texto-ok);
 }
 .resultado.mal {
   color: var(--texto-error);

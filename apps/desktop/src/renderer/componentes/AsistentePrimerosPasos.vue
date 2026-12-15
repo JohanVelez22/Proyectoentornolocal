@@ -49,6 +49,7 @@ import { mensajeDeError } from '../utilidades/errores';
 import { formatoBytes } from '../utilidades/metricas';
 import type { PlanIaAuto } from '../utilidades/primerArranqueIa';
 import AsistenteImportar from './AsistenteImportar.vue';
+import EstadoHecho from './comun/EstadoHecho.vue';
 import AsistenteImportarPerfil from './AsistenteImportarPerfil.vue';
 import LogoTecnologia from './LogoTecnologia.vue';
 import OpcionIaLocal from './OpcionIaLocal.vue';
@@ -963,9 +964,13 @@ const tituloPaso = computed(() => {
           {{ actual < PASOS.length ? t.pasoDe(actual + 1, PASOS.length) : t.titulo }}
         </p>
         <h2 id="pp-titulo" tabindex="-1" data-titulo-paso>{{ tituloPaso }}</h2>
-        <p v-if="PASOS[actual] && hecho(PASOS[actual]!)" class="ya-hecho" data-ya-hecho>
-          <NIcon :size="16"><Checkmark /></NIcon>{{ t.yaHecho }}
-        </p>
+        <EstadoHecho
+          v-if="PASOS[actual] && hecho(PASOS[actual]!)"
+          hecho
+          :texto="t.yaHecho"
+          class="ya-hecho"
+          data-ya-hecho
+        />
 
         <!-- 0 · Bienvenida -->
         <section v-if="PASOS[actual] === 'bienvenida'" data-paso="bienvenida" class="paso">
@@ -1209,10 +1214,14 @@ const tituloPaso = computed(() => {
         <!-- 4 · Dominios y HTTPS -->
         <section v-else-if="PASOS[actual] === 'https'" data-paso="https" class="paso">
           <p class="texto">{{ t.https.texto }}</p>
-          <p class="estado-ca" :class="{ ok: caInstalada }" data-estado-ca>
-            <span class="punto" aria-hidden="true" />
-            {{ caInstalada ? t.https.instalada : t.https.noInstalada }}
-          </p>
+          <EstadoHecho
+            :hecho="caInstalada"
+            :texto="t.https.instalada"
+            :pendiente="t.https.noInstalada"
+            class="estado-ca"
+            :class="{ ok: caInstalada }"
+            data-estado-ca
+          />
           <div v-if="!caInstalada" class="casillas">
             <NCheckbox v-model:checked="confiarFirefox">{{ t.https.firefox }}</NCheckbox>
             <NCheckbox v-model:checked="confiarNode">{{ t.https.node }}</NCheckbox>
@@ -1553,9 +1562,14 @@ const tituloPaso = computed(() => {
   /* El texto sobre el acento de cada tema (blanco no contrasta con los acentos claros). */
   color: var(--sobre-acento);
 }
+/* Paso ya resuelto: esmeralda de «bien hecho» (material.ts), con la marca en vez del número. */
 .hecho .circulo {
-  border-color: var(--acento);
-  color: var(--acento);
+  border-color: var(--wc-hecho);
+  background: var(--wc-hecho);
+  color: var(--wc-sobre-hecho);
+  transition:
+    background-color var(--wc-hecho-dur) ease,
+    border-color var(--wc-hecho-dur) ease;
 }
 .cerrar {
   display: inline-flex;
@@ -1615,12 +1629,8 @@ h2 {
   color: var(--wc-texto-secundario);
 }
 .ya-hecho {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--wc-esp-1);
+  align-self: flex-start;
   margin: 0 0 var(--wc-esp-2);
-  font-size: var(--wc-texto-sm);
-  color: var(--wc-calidad-alta);
 }
 .preferencias {
   display: flex;
@@ -1904,21 +1914,7 @@ h2 {
   color: var(--wc-calidad-baja);
 }
 .estado-ca {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--wc-esp-2);
-  margin: 0;
-  font-size: var(--wc-texto-md);
-  font-weight: 600;
-}
-.estado-ca .punto {
-  width: 10px;
-  height: 10px;
-  border-radius: var(--wc-radio-completo);
-  background: var(--wc-texto-secundario);
-}
-.estado-ca.ok .punto {
-  background: var(--wc-calidad-alta);
+  align-self: flex-start;
 }
 .casillas {
   display: flex;

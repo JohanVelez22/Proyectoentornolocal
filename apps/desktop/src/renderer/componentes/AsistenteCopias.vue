@@ -21,6 +21,7 @@ import { textos } from '../i18n';
 import { useCopias } from '../stores/copias';
 import { MIN_CONTRASENA, problemaContrasena } from '../utilidades/copias';
 import Desplegable from './Desplegable.vue';
+import EstadoHecho from './comun/EstadoHecho.vue';
 
 /**
  * Asistente de las copias de seguridad (G3d): Destino → Qué incluir → Cuándo y cifrado. La
@@ -404,7 +405,7 @@ const opcionesDia = computed<SelectOption[]>(() =>
         >
           {{ t.probar }}
         </NButton>
-        <small v-if="probado" class="ayuda ok">{{ t.probarOk }}</small>
+        <EstadoHecho :hecho="probado" :texto="t.probarOk" variante="linea" />
       </div>
       <p class="ayuda nota">{{ ta.oauth }}</p>
     </section>
@@ -456,7 +457,7 @@ const opcionesDia = computed<SelectOption[]>(() =>
         <NSwitch v-model:value="cifrar" :aria-label="t.cifrar" />
       </label>
       <template v-if="cifrar">
-        <p v-if="recordada" class="ayuda ok">{{ t.contrasenaGuardada }}</p>
+        <EstadoHecho v-if="recordada" hecho :texto="t.contrasenaGuardada" variante="linea" />
         <template v-else>
           <div class="dos">
             <NInput

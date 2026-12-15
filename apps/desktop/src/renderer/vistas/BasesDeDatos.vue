@@ -46,6 +46,7 @@ import type {
   RefTabla,
 } from '../../shared/api';
 import { api } from '../api';
+import ErrorConAyuda from '../componentes/comun/ErrorConAyuda.vue';
 import DialogoConexion from '../componentes/DialogoConexion.vue';
 import SeccionPlegable from '../componentes/SeccionPlegable.vue';
 import DialogoConsultasLentas from '../componentes/DialogoConsultasLentas.vue';
@@ -762,13 +763,15 @@ const textoSinMotor = computed(() =>
           </NButton>
         </div>
 
-        <div v-if="errorBases" class="error-lista" role="alert">
-          <NIcon :size="16"><Warning /></NIcon>
-          <div>
-            <strong>{{ t.errorLista }}</strong>
-            <span>{{ errorBases }}</span>
-          </div>
-        </div>
+        <!-- Errores con ayuda (15 dic): reintentar primero y, si no basta, Zen-Pas con la pregunta. -->
+        <ErrorConAyuda
+          v-if="errorBases"
+          :titulo="t.errorLista"
+          :mensaje="errorBases"
+          :herramienta="textos.nav.basesDeDatos"
+          reintentar
+          @reintentar="cargarBases"
+        />
         <NSkeleton v-else-if="!bases" text :repeat="3" />
         <EstadoVacio
           v-else-if="!bases.length"
@@ -1225,24 +1228,6 @@ const textoSinMotor = computed(() =>
 .franja-gestor p {
   flex: 1 1 280px;
   margin: 0;
-}
-.error-lista {
-  display: flex;
-  gap: 8px;
-  padding: 10px;
-  border-radius: 8px;
-  background: rgba(220, 38, 38, 0.08);
-  font-size: 12.5px;
-}
-.error-lista .n-icon {
-  color: var(--texto-error);
-  flex: none;
-  margin-top: 1px;
-}
-.error-lista div {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
 }
 .advertencia {
   display: flex;
