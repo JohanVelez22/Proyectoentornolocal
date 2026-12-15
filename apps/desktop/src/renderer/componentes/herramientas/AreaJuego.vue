@@ -17,6 +17,7 @@ import type { EstadoJuego, LenguajeJuego, ResultadoJuego } from '../../../shared
 import { api } from '../../api';
 import Desplegable from '../Desplegable.vue';
 import RetosCodigo from './RetosCodigo.vue';
+import RetosGuiados from './RetosGuiados.vue';
 import { useAccion } from '../../composables/useAccion';
 import { formatearDecimal, textos } from '../../i18n';
 import { router } from '../../router';
@@ -29,28 +30,34 @@ import {
   type IdEjemplo,
 } from '../../utilidades/ejemplosJuego';
 import { rellenar } from '../../utilidades/equipo';
+import { destinoInstalar, NOMBRES_EDITOR } from '../../utilidades/retosGuiados';
 
 /**
- * Área de juego de código (G2e). El fragmento se ejecuta en ESTE equipo, con los permisos del
+ * Área de juego de código (G2e; P7 añade SQL, Go, Java y Bash, y los retos guiados). El fragmento se ejecuta en ESTE equipo, con los permisos del
  * usuario (no es un sandbox: el aviso va siempre visible). Todo lo que importa para la seguridad
  * lo decide el núcleo: intérprete del catálogo por ruta absoluta, carpeta temporal propia, entorno
  * mínimo, plazo, tope de salida y una ejecución a la vez. Aquí solo se pide y se muestra.
  */
 const t = textos.herramientas.areaJuego;
 const tq = textos.qa022.areaJuego;
-/** Editor (ejecutar código) o retos de aprendizaje (ronda de usuario). */
-const modo = ref<'editor' | 'retos'>('editor');
+const tp = textos.p7;
+/** Editor libre, retos guiados con pruebas (P7) o el repaso rápido de preguntas (ronda de usuario). */
+const modo = ref<'editor' | 'guiados' | 'repaso'>('editor');
 const te = textos.editorCodigo;
 const dialogo = useDialog();
 const { ejecutar: accion, ocupado } = useAccion();
 
-const NOMBRES: Record<LenguajeJuego, string> = {
-  php: 'PHP',
-  javascript: 'JavaScript (Node)',
-  python: 'Python',
-};
+const NOMBRES = NOMBRES_EDITOR;
 const LENGUAJES = Object.keys(NOMBRES) as LenguajeJuego[];
-const EXTENSION: Record<LenguajeJuego, string> = { php: 'php', javascript: 'js', python: 'py' };
+const EXTENSION: Record<LenguajeJuego, string> = {
+  php: 'php',
+  javascript: 'js',
+  python: 'py',
+  sql: 'sql',
+  go: 'go',
+  java: 'java',
+  bash: 'sh',
+};
 /** Lo que el núcleo deja escribir por pantalla: se muestra tal cual y el aviso dice que se recortó. */
 const TOPE_SALIDA = '1 MiB';
 
@@ -78,7 +85,27 @@ const instalado = computed(() =>
 );
 const versiones = computed(() => instalado.value?.versiones ?? []);
 const sinRuntime = computed(() => estado.value !== null && versiones.value.length === 0);
-const opcionesLenguaje = LENGUAJES.map((l) => ({ label: NOMBRES[l], value: l }));
+/** Los que faltan siguen en la lista, marcados: al elegirlos se ofrece instalarlos. */
+const opcionesLenguaje = computed(() =>
+  LENGUAJES.map((l) => {
+    const falta =
+      estado.value !== null &&
+      (estado.value.lenguajes.find((x) => x.lenguaje === l)?.versiones.length ?? 0) === 0;
+    return { label: falta ? `${NOMBRES[l]} · ${tp.mapa.sinInstalar}` : NOMBRES[l], value: l };
+  }),
+);
+/** Pantalla exacta donde se instala el lenguaje elegido (null: no se instala desde aquí). */
+const destino = computed(() => destinoInstalar(lenguaje.value));
+const textoFalta = computed(() =>
+  lenguaje.value === 'bash'
+    ? tp.editor.faltaBash
+    : lenguaje.value === 'sql'
+      ? tp.editor.faltaSql
+      : rellenar(t.sinRuntime, { lenguaje: NOMBRES[lenguaje.value] }),
+);
+const ayudaLenguaje = computed(() =>
+  lenguaje.value === 'sql' ? tp.editor.sqlAyuda : lenguaje.value === 'go' ? tp.editor.goAyuda : '',
+);
 const opcionesVersion = computed(() =>
   versiones.value.map((v) => ({
     label: v === instalado.value?.predeterminada ? rellenar(t.predeterminada, { version: v }) : v,
@@ -229,7 +256,9 @@ async function abrir(): Promise<void> {
   await poner(f.codigo, f.lenguaje);
 }
 
-const irAVersiones = (): void => void router.push({ name: 'servicios.versiones' });
+const irAInstalar = (): void => {
+  if (destino.value) void router.push(destino.value);
+};
 
 const fin = computed(() => {
   const r = resultado.value;
@@ -280,8 +309,9 @@ onBeforeUnmount(() => {
   <div class="herr juego">
     <p class="herr-tenue">{{ t.ayuda }}</p>
     <NRadioGroup v-model:value="modo" size="small" :aria-label="t.modos" data-testid="juego-modo">
-      <NRadioButton value="editor">{{ t.modoEditor }}</NRadioButton>
-      <NRadioButton value="retos">{{ t.modoRetos }}</NRadioButton>
+      <NRadioButton value="editor">{{ tp.modos.editor }}</NRadioButton>
+      <NRadioButton value="guiados">{{ tp.modos.guiados }}</NRadioButton>
+      <NRadioButton value="repaso">{{ tp.modos.repaso }}</NRadioButton>
     </NRadioGroup>
 
     <!-- El editor sigue montado (v-show) para no perder el código al ir a los retos y volver. -->
@@ -346,10 +376,21 @@ onBeforeUnmount(() => {
 
       <NAlert v-if="sinRuntime" type="info" data-testid="sin-runtime">
         <div class="herr-fila">
-          <span>{{ rellenar(t.sinRuntime, { lenguaje: NOMBRES[lenguaje] }) }}</span>
-          <NButton size="small" type="primary" @click="irAVersiones">{{ t.irVersiones }}</NButton>
+          <span>{{ textoFalta }}</span>
+          <NButton
+            v-if="destino"
+            size="small"
+            type="success"
+            ghost
+            data-testid="instalar-runtime"
+            @click="irAInstalar"
+            >{{ tp.editor.instalar }}</NButton
+          >
         </div>
       </NAlert>
+      <p v-else-if="ayudaLenguaje" class="herr-tenue" data-testid="ayuda-lenguaje">
+        {{ ayudaLenguaje }}
+      </p>
 
       <div ref="host" class="cm-host" data-testid="editor-juego"></div>
 
@@ -404,6 +445,9 @@ onBeforeUnmount(() => {
           <code>{{ segundos(resultado.duracionMs) }}</code>
           <span class="herr-tenue">{{ NOMBRES[resultado.lenguaje] }} {{ resultado.version }}</span>
         </p>
+        <NAlert v-if="resultado.compilacion" type="error" data-testid="fallo-compilacion">{{
+          tp.editor.compilacion
+        }}</NAlert>
         <NAlert v-if="fin" type="warning">{{ fin }}</NAlert>
         <div class="salidas">
           <div class="salida">
@@ -425,7 +469,8 @@ onBeforeUnmount(() => {
 
       <p class="herr-tenue">{{ t.nota }}</p>
     </div>
-    <RetosCodigo v-if="modo === 'retos'" />
+    <RetosGuiados v-if="modo === 'guiados'" />
+    <RetosCodigo v-if="modo === 'repaso'" />
   </div>
 </template>
 
@@ -479,7 +524,7 @@ onBeforeUnmount(() => {
 .cm-host {
   height: min(36vh, 340px);
   min-height: 200px;
-  border: 1px solid rgba(128, 128, 128, 0.3);
+  border: 1px solid var(--wc-borde);
   border-radius: var(--wc-radio-md);
   overflow: hidden;
   margin: var(--wc-esp-2) 0;
@@ -500,6 +545,9 @@ onBeforeUnmount(() => {
   margin-bottom: var(--wc-esp-2);
 }
 .resultado {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wc-esp-2);
   margin: var(--wc-esp-3) 0;
 }
 .resumen {
@@ -508,7 +556,7 @@ onBeforeUnmount(() => {
   align-items: center;
   gap: var(--wc-esp-2) var(--wc-esp-3);
   font-size: var(--wc-texto-sm);
-  margin: 0 0 var(--wc-esp-2);
+  margin: 0;
 }
 .salidas {
   display: grid;
