@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { NButton, NCheckbox, NInput, NInputNumber, NSwitch, NTabPane, NTabs } from 'naive-ui';
-import { computed, ref } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { mensajeDeError } from '../../composables/useAccion';
 import { solicitudes } from '../../composables/solicitudes';
 import { useCopiar } from '../../composables/useHerramienta';
@@ -39,34 +39,58 @@ const verificacion = ref<boolean | null>(null);
 const ocupadoBcrypt = ref(false);
 const errorHash = ref<string | null>(null);
 
+/**
+ * Lo que se ve es siempre el resultado del texto escrito: al cambiarlo se retiran los hashes y el
+ * veredicto anteriores (si no, se copiaba el hash de otro texto), y un cálculo que termina después
+ * del cambio se descarta.
+ */
+let turnoHash = 0;
+watch(textoHash, () => {
+  turnoHash++;
+  hashes.value = [];
+  bcrypt.value = '';
+  verificacion.value = null;
+  errorHash.value = null;
+});
+watch(bcryptVerificar, () => {
+  turnoHash++;
+  verificacion.value = null;
+});
+
 async function calcularHashes(): Promise<void> {
+  const mio = turnoHash;
   const v = textoHash.value;
-  hashes.value = await Promise.all(
+  const r = await Promise.all(
     (['MD5', 'SHA-1', 'SHA-256'] as const).map(
       async (a) => [a, await hashTexto(a, v)] as [string, string],
     ),
   );
+  if (mio === turnoHash) hashes.value = r;
 }
 
 async function calcularBcrypt(): Promise<void> {
+  const mio = turnoHash;
   errorHash.value = null;
   ocupadoBcrypt.value = true;
   try {
-    bcrypt.value = await bcryptHash(textoHash.value, coste.value);
+    const r = await bcryptHash(textoHash.value, coste.value);
+    if (mio === turnoHash) bcrypt.value = r;
   } catch (e) {
-    errorHash.value = mensajeDeError(e);
+    if (mio === turnoHash) errorHash.value = mensajeDeError(e);
   } finally {
     ocupadoBcrypt.value = false;
   }
 }
 
 async function verificarBcrypt(): Promise<void> {
+  const mio = turnoHash;
   errorHash.value = null;
   ocupadoBcrypt.value = true;
   try {
-    verificacion.value = await bcryptComparar(textoHash.value, bcryptVerificar.value.trim());
+    const r = await bcryptComparar(textoHash.value, bcryptVerificar.value.trim());
+    if (mio === turnoHash) verificacion.value = r;
   } catch (e) {
-    errorHash.value = mensajeDeError(e);
+    if (mio === turnoHash) errorHash.value = mensajeDeError(e);
   } finally {
     ocupadoBcrypt.value = false;
   }

@@ -5,8 +5,7 @@ import { api } from '../../../api';
 import { useAccion } from '../../../composables/useAccion';
 import { localeIntl, textos } from '../../../i18n';
 import { rellenar } from '../../../utilidades/equipo';
-import { desfaseRespectoLocal, textoDesfase } from '../../../utilidades/reloj';
-import { inicioDelDia } from '../../../utilidades/agenda';
+import { desfaseRespectoLocal, diaRespectoLocal, textoDesfase } from '../../../utilidades/reloj';
 import { useReloj } from '../../../stores/agenda';
 import Desplegable from '../../Desplegable.vue';
 
@@ -45,17 +44,8 @@ const fmt = (z: string | undefined, o: Intl.DateTimeFormatOptions): string =>
   );
 
 function relativoDia(z: string): string {
-  const aqui = fmt(undefined, { year: 'numeric', month: 'numeric', day: 'numeric' });
-  const alli = fmt(z, { year: 'numeric', month: 'numeric', day: 'numeric' });
-  if (aqui === alli) return t.hoy;
-  const f = (n: number): string =>
-    new Intl.DateTimeFormat(localeIntl.value, {
-      timeZone: z,
-      year: 'numeric',
-      month: 'numeric',
-      day: 'numeric',
-    }).format(inicioDelDia(ahora.value) + n * 86_400_000 + 43_200_000);
-  return alli === f(1) ? t.manana : t.ayer;
+  const d = diaRespectoLocal(ahora.value, z);
+  return d === 0 ? t.hoy : d > 0 ? t.manana : t.ayer;
 }
 
 function etiquetaDesfase(z: string): string {
