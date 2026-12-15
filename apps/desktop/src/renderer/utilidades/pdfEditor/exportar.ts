@@ -463,6 +463,33 @@ async function armar(lib: PdfLib, entrada: EntradaExportar): Promise<SalidaExpor
     salida.push(page);
   }
 
+  const usadas = lista.filter((p) => p.fuente === 0).length;
+  // Si se quitó alguna página el formulario no sobrevive (se copia a un documento nuevo, abajo):
+  // lo escrito se deja dibujado en la página; si no, el campo salía vacío y se decía «Guardado».
+  if (usadas < originales.length && doc.catalog.has(lib.PDFName.of('AcroForm'))) {
+    const form = doc.getForm();
+    try {
+      form.flatten();
+    } catch {
+      try {
+        form.updateFieldAppearances();
+      } catch {
+        if (Object.keys(estado.campos).length > 0) avisos.add('campos');
+      }
+    }
+  }
+
+  // Al volver a colgar las páginas de la raíz se pierde lo que heredaban de un nodo intermedio
+  // del árbol (tamaño, giro, recursos): se fija en cada página antes de moverla.
+  for (const page of originales) {
+    for (const clave of ['Resources', 'MediaBox', 'CropBox', 'Rotate']) {
+      const nombre = lib.PDFName.of(clave);
+      if (page.node.has(nombre)) continue;
+      const heredado = page.node.getInheritableAttribute(nombre);
+      if (heredado) page.node.set(nombre, heredado);
+    }
+  }
+
   // Reordenar y quitar: las páginas de la fuente 0 que no se usan se sacan del árbol y las
   // copiadas se agregan; el resultado queda en el orden pedido.
   for (let i = doc.getPageCount() - 1; i >= 0; i--) doc.removePage(i);
@@ -472,7 +499,6 @@ async function armar(lib: PdfLib, entrada: EntradaExportar): Promise<SalidaExpor
   // objetos, también los que ya no cuelgan del árbol): si se quitó alguna, se copia lo que queda a
   // un documento nuevo, que arrastra solo lo que esas páginas usan. Sin borrados se conserva el
   // original entero (formulario, marcadores, metadatos).
-  const usadas = lista.filter((p) => p.fuente === 0).length;
   let final = doc;
   if (usadas < originales.length) {
     final = await lib.PDFDocument.create();
