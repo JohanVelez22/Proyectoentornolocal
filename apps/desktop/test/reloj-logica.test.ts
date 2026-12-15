@@ -4,6 +4,7 @@ import {
   corriendo,
   cronometroNuevo,
   desfaseRespectoLocal,
+  diaRespectoLocal,
   duracionDe,
   extremos,
   faltaTexto,
@@ -130,6 +131,18 @@ describe('zonas', () => {
     const bogota = desfaseRespectoLocal(ahora, 'America/Bogota');
     const tokio = desfaseRespectoLocal(ahora, 'Asia/Tokyo');
     expect(tokio - bogota).toBe(14 * 60); // Tokio UTC+9, Bogotá UTC-5
+  });
+
+  it('día de una zona respecto de otra: ayer, hoy o mañana', () => {
+    const tarde = Date.UTC(2026, 0, 10, 20, 0, 0); // 15:00 en Bogotá, 05:00 del 11 en Tokio
+    expect(diaRespectoLocal(tarde, 'Asia/Tokyo', 'America/Bogota')).toBe(1);
+    expect(diaRespectoLocal(tarde, 'America/Bogota', 'Asia/Tokyo')).toBe(-1);
+    expect(diaRespectoLocal(tarde, 'Europe/Madrid', 'America/Bogota')).toBe(0);
+    expect(diaRespectoLocal(tarde, 'UTC', 'UTC')).toBe(0);
+    // Cambio de mes y de año, y la zona más adelantada (UTC+14) contra la más atrasada.
+    expect(diaRespectoLocal(Date.UTC(2026, 11, 31, 20), 'Asia/Tokyo', 'America/Bogota')).toBe(1);
+    expect(diaRespectoLocal(Date.UTC(2026, 2, 1, 2), 'America/Bogota', 'UTC')).toBe(-1);
+    expect(diaRespectoLocal(tarde, 'Pacific/Kiritimati', 'Pacific/Pago_Pago')).toBe(1);
   });
 
   it('texto del desfase', () => {

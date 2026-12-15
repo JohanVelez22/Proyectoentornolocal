@@ -108,32 +108,45 @@ export function duracionDe(horas: number, minutos: number, segundos: number): nu
   return Number.isFinite(ms) && ms >= 1000 && ms <= 24 * 3_600_000 ? Math.round(ms) : null;
 }
 
+/** La hora de pared de `zona` en ese instante, como minutos (sirve para restar dos zonas). */
+function minutosDePared(ms: number, zona: string): number {
+  const p = new Intl.DateTimeFormat('en-US', {
+    timeZone: zona,
+    hourCycle: 'h23',
+    year: 'numeric',
+    month: 'numeric',
+    day: 'numeric',
+    hour: 'numeric',
+    minute: 'numeric',
+  }).formatToParts(new Date(ms));
+  const v: Record<string, number> = {};
+  for (const x of p) if (x.type !== 'literal') v[x.type] = Number(x.value);
+  return (
+    Date.UTC(
+      v['year'] ?? 0,
+      (v['month'] ?? 1) - 1,
+      v['day'] ?? 1,
+      (v['hour'] ?? 0) % 24,
+      v['minute'] ?? 0,
+    ) / 60_000
+  );
+}
+
+const zonaDelEquipo = (): string => Intl.DateTimeFormat().resolvedOptions().timeZone;
+
 /** Desfase de una zona respecto de la de este equipo en minutos (positivo: va por delante). */
 export function desfaseRespectoLocal(ms: number, zona: string): number {
-  const en = (z: string): number => {
-    const p = new Intl.DateTimeFormat('en-US', {
-      timeZone: z,
-      hourCycle: 'h23',
-      year: 'numeric',
-      month: 'numeric',
-      day: 'numeric',
-      hour: 'numeric',
-      minute: 'numeric',
-    }).formatToParts(new Date(ms));
-    const v: Record<string, number> = {};
-    for (const x of p) if (x.type !== 'literal') v[x.type] = Number(x.value);
-    return (
-      Date.UTC(
-        v['year'] ?? 0,
-        (v['month'] ?? 1) - 1,
-        v['day'] ?? 1,
-        (v['hour'] ?? 0) % 24,
-        v['minute'] ?? 0,
-      ) / 60_000
-    );
-  };
-  const local = Intl.DateTimeFormat().resolvedOptions().timeZone;
-  return Math.round(en(zona) - en(local));
+  return Math.round(minutosDePared(ms, zona) - minutosDePared(ms, zonaDelEquipo()));
+}
+
+/**
+ * Día de calendario de `zona` respecto del de este equipo en ese instante: -1 es ayer, 0 hoy y
+ * 1 mañana. Se comparan las dos fechas de pared (antes se formateaba «mañana a mediodía de aquí»
+ * en la otra zona, y con Tokio desde Bogotá salía «ayer»).
+ */
+export function diaRespectoLocal(ms: number, zona: string, local = zonaDelEquipo()): -1 | 0 | 1 {
+  const dia = (z: string): number => Math.floor(minutosDePared(ms, z) / 1440);
+  return Math.sign(dia(zona) - dia(local)) as -1 | 0 | 1;
 }
 
 /** `+2 h`, `-5 h 30 min`… */
