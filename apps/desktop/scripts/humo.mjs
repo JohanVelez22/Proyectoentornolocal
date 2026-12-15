@@ -113,7 +113,12 @@ delete env.ELECTRON_RENDERER_URL;
 delete env.ELECTRON_RUN_AS_NODE;
 // La CLI `wolf` (D31) viene apagada por defecto: se enciende en la carpeta de datos de prueba para
 // comprobar el servidor de órdenes y el cliente contra esta instancia (nunca contra la real).
-writeFileSync(path.join(datos, 'config.json'), JSON.stringify({ cli: { activo: true } }));
+// Con un config.json ya escrito la app cree que es de un usuario anterior y empieza en Experto (P5);
+// el perfil se fija al de una instalación nueva, que es lo que esta prueba representa.
+writeFileSync(
+  path.join(datos, 'config.json'),
+  JSON.stringify({ cli: { activo: true }, ui: { perfilUso: 'intermedio' } }),
+);
 const comunes = process.platform === 'linux' ? ['--no-sandbox', '--disable-gpu'] : [];
 
 const fallos = [];

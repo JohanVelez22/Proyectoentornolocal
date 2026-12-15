@@ -6,7 +6,6 @@ import {
   NInput,
   NInputNumber,
   NProgress,
-  NSelect,
   NStep,
   NSteps,
   type SelectOption,
@@ -18,6 +17,7 @@ import type {
   ResultadoComprimir,
   ResultadoPdf,
 } from '../../../shared/api';
+import Desplegable from '../Desplegable.vue';
 import { api } from '../../api';
 import { solicitudes } from '../../composables/solicitudes';
 import { mensajeDeError, useAccion } from '../../composables/useAccion';
@@ -326,7 +326,7 @@ async function optimizar(): Promise<void> {
         <div class="campos">
           <label class="campo">
             <span class="etiqueta">{{ tp.formato }}</span>
-            <NSelect
+            <Desplegable
               v-model:value="formato"
               :options="opcionesFormato"
               data-testid="comprimir-formato"
@@ -334,11 +334,11 @@ async function optimizar(): Promise<void> {
           </label>
           <label class="campo">
             <span class="etiqueta">{{ tp.nivel }}</span>
-            <NSelect v-model:value="nivel" :options="opcionesNivel" />
+            <Desplegable v-model:value="nivel" :options="opcionesNivel" />
           </label>
           <label class="campo">
             <span class="etiqueta">{{ tp.partes }}</span>
-            <NSelect v-model:value="partes" :options="opcionesPartes" />
+            <Desplegable v-model:value="partes" :options="opcionesPartes" />
           </label>
           <label v-if="partes === OTRO" class="campo">
             <span class="etiqueta">{{ tp.tamParte }}</span>

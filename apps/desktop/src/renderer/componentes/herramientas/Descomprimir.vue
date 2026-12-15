@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import Desplegable from '../Desplegable.vue';
 import { useSoltarEnCajon } from '../../composables/useSoltarEnCajon';
 import { nombreDeRuta } from '@pel/core';
 import {
@@ -8,7 +9,6 @@ import {
   NInput,
   NInputNumber,
   NProgress,
-  NSelect,
   NStep,
   NSteps,
   type SelectOption,
@@ -444,7 +444,7 @@ const MOTIVO: Record<string, string> = {
         </p>
         <label class="campo politica">
           <span class="etiqueta">{{ td.conflictos }}</span>
-          <NSelect
+          <Desplegable
             v-model:value="politica"
             :options="opcionesPolitica"
             size="small"

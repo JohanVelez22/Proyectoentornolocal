@@ -61,7 +61,7 @@ function montar(componente: Component, herramientas: Record<string, unknown>) {
     elegirCarpeta: vi.fn(async () => 'C:\\p\\destino'),
     elegirArchivo: vi.fn(async () => 'C:\\p\\a.zip'),
     elegirArchivos: vi.fn(async () => ['C:\\p\\uno.txt']),
-    guardarArchivo: vi.fn(async (..._a: string[]) => 'C:\\p\\salida.zip'),
+    guardarArchivo: vi.fn<(...a: string[]) => Promise<string>>(async () => 'C:\\p\\salida.zip'),
     abrirCarpeta: vi.fn(async () => undefined),
   };
   (window as unknown as { entorno: unknown }).entorno = {
