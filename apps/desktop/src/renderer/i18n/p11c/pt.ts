@@ -3,6 +3,8 @@ import type { TextosP11c } from './es';
 /** Refuerzos de seguridad (pt). Misma forma que `es.ts`. */
 export const p11cPt: TextosP11c = {
   codigos: {
+    'git.submodulos_no_confiable':
+      'O repositório tem submódulos, que trazem configuração própria e podem executar programas neste computador. Esta operação não é executada em um projeto não confiável: se conhecer a origem, use “Confiar neste projeto”.',
     'bd.respaldo_peligroso':
       'O backup traz instruções de que um backup não precisa e que podem ler ou gravar arquivos ou executar programas neste computador ({motivo}). Nada foi restaurado.',
     'git.config_no_confiable':
@@ -13,6 +15,17 @@ export const p11cPt: TextosP11c = {
       'O programa "{nombre}" não foi encontrado no PATH. Instale-o ou escreva o caminho completo no comando.',
   },
   ui: {
+    confianza: {
+      gitApagado:
+        'Projeto não confiável: os hooks e filtros de git deste repositório estão desligados.',
+      remotoApagado:
+        'Projeto não confiável: o WolfCore Dev não consulta o remoto por conta própria, por isso não aparecem novidades aqui.',
+      confiar: 'Confiar neste projeto',
+      titulo: 'Confiar neste projeto?',
+      texto:
+        'Ao confiar, o git executará os hooks e filtros que este repositório define, e o WolfCore Dev poderá consultar o remoto e executar a receita. Faça isso apenas se conhecer a origem do código.',
+      hecho: 'Projeto marcado como confiável.',
+    },
     correo: {
       reintentar: 'Tentar de novo',
       reanudado: 'Avisos por e-mail retomados: o próximo aviso será enviado.',

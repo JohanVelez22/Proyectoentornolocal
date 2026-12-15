@@ -3,6 +3,8 @@ import type { TextosP11c } from './es';
 /** Refuerzos de seguridad (fr). Misma forma que `es.ts`. */
 export const p11cFr: TextosP11c = {
   codigos: {
+    'git.submodulos_no_confiable':
+      'Le dépôt contient des sous-modules, qui apportent leur propre configuration et peuvent exécuter des programmes sur cet ordinateur. Cette opération ne s’exécute pas dans un projet non approuvé : si vous en connaissez l’origine, utilisez « Approuver ce projet ».',
     'bd.respaldo_peligroso':
       'La sauvegarde contient des instructions dont une sauvegarde n’a pas besoin et qui peuvent lire ou écrire des fichiers ou exécuter des programmes sur cet ordinateur ({motivo}). Rien n’a été restauré.',
     'git.config_no_confiable':
@@ -13,6 +15,16 @@ export const p11cFr: TextosP11c = {
       'Le programme « {nombre} » est introuvable dans le PATH. Installez-le ou indiquez son chemin complet dans la commande.',
   },
   ui: {
+    confianza: {
+      gitApagado: 'Projet non approuvé : les hooks et filtres git de ce dépôt sont désactivés.',
+      remotoApagado:
+        'Projet non approuvé : WolfCore Dev ne consulte pas son dépôt distant de lui-même, aucune nouveauté n’apparaît donc ici.',
+      confiar: 'Approuver ce projet',
+      titulo: 'Approuver ce projet ?',
+      texto:
+        'Une fois approuvé, git exécutera les hooks et filtres définis par ce dépôt, et WolfCore Dev pourra consulter son dépôt distant et exécuter sa recette. Ne le faites que si vous connaissez l’origine du code.',
+      hecho: 'Projet marqué comme approuvé.',
+    },
     correo: {
       reintentar: 'Réessayer',
       reanudado: 'Avis par e-mail repris : le prochain avis sera envoyé.',

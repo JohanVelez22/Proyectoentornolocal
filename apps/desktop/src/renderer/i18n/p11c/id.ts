@@ -3,6 +3,8 @@ import type { TextosP11c } from './es';
 /** Refuerzos de seguridad (id). Misma forma que `es.ts`. */
 export const p11cId: TextosP11c = {
   codigos: {
+    'git.submodulos_no_confiable':
+      'Repositori ini memiliki submodul, yang membawa konfigurasinya sendiri dan dapat menjalankan program di komputer ini. Operasi ini tidak dijalankan pada proyek yang belum dipercaya: jika Anda mengetahui asalnya, gunakan “Percayai proyek ini”.',
     'bd.respaldo_peligroso':
       'Cadangan ini berisi instruksi yang tidak diperlukan sebuah cadangan dan yang dapat membaca atau menulis berkas atau menjalankan program di komputer ini ({motivo}). Tidak ada yang dipulihkan.',
     'git.config_no_confiable':
@@ -13,6 +15,16 @@ export const p11cId: TextosP11c = {
       'Program "{nombre}" tidak ditemukan di PATH. Pasang program itu atau tulis jalur lengkapnya di perintah.',
   },
   ui: {
+    confianza: {
+      gitApagado: 'Proyek belum dipercaya: hook dan filter git repositori ini dimatikan.',
+      remotoApagado:
+        'Proyek belum dipercaya: WolfCore Dev tidak memeriksa remote-nya sendiri, jadi tidak ada kabar baru di sini.',
+      confiar: 'Percayai proyek ini',
+      titulo: 'Percayai proyek ini?',
+      texto:
+        'Setelah dipercaya, git akan menjalankan hook dan filter yang ditentukan repositori ini, dan WolfCore Dev dapat memeriksa remote serta menjalankan resepnya. Lakukan hanya jika Anda mengetahui asal kodenya.',
+      hecho: 'Proyek ditandai sebagai tepercaya.',
+    },
     correo: {
       reintentar: 'Coba lagi',
       reanudado: 'Pemberitahuan email dilanjutkan: pemberitahuan berikutnya akan dikirim.',

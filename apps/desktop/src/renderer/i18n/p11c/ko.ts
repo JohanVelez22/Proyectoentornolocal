@@ -3,6 +3,8 @@ import type { TextosP11c } from './es';
 /** Refuerzos de seguridad (ko). Misma forma que `es.ts`. */
 export const p11cKo: TextosP11c = {
   codigos: {
+    'git.submodulos_no_confiable':
+      '이 저장소에는 서브모듈이 있으며, 서브모듈은 자체 구성을 가져와 이 컴퓨터에서 프로그램을 실행할 수 있습니다. 이 작업은 신뢰하지 않는 프로젝트에서는 실행되지 않습니다. 출처를 알고 있다면 “이 프로젝트 신뢰”를 사용하세요.',
     'bd.respaldo_peligroso':
       '이 백업에는 백업에 필요하지 않으며 이 컴퓨터에서 파일을 읽거나 쓰거나 프로그램을 실행할 수 있는 명령이 들어 있습니다({motivo}). 아무것도 복원되지 않았습니다.',
     'git.config_no_confiable':
@@ -13,6 +15,16 @@ export const p11cKo: TextosP11c = {
       'PATH에서 프로그램 "{nombre}"을(를) 찾을 수 없습니다. 설치하거나 명령에 전체 경로를 입력하십시오.',
   },
   ui: {
+    confianza: {
+      gitApagado: '신뢰하지 않는 프로젝트: 이 저장소의 git 훅과 필터가 꺼져 있습니다.',
+      remotoApagado:
+        '신뢰하지 않는 프로젝트: WolfCore Dev가 원격 저장소를 스스로 확인하지 않으므로 여기에 새 소식이 나타나지 않습니다.',
+      confiar: '이 프로젝트 신뢰',
+      titulo: '이 프로젝트를 신뢰하시겠습니까?',
+      texto:
+        '신뢰하면 git이 이 저장소가 정의한 훅과 필터를 실행하고, WolfCore Dev가 원격 저장소를 확인하고 레시피를 실행할 수 있습니다. 코드의 출처를 알고 있을 때만 진행하세요.',
+      hecho: '프로젝트를 신뢰함으로 표시했습니다.',
+    },
     correo: {
       reintentar: '다시 시도',
       reanudado: '이메일 알림을 재개했습니다. 다음 알림부터 전송됩니다.',

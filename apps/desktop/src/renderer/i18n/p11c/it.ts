@@ -3,6 +3,8 @@ import type { TextosP11c } from './es';
 /** Refuerzos de seguridad (it). Misma forma que `es.ts`. */
 export const p11cIt: TextosP11c = {
   codigos: {
+    'git.submodulos_no_confiable':
+      'Il repository contiene sottomoduli, che portano una propria configurazione e possono eseguire programmi su questo computer. Questa operazione non viene eseguita in un progetto non attendibile: se ne conoscete l’origine, usate «Considera attendibile questo progetto».',
     'bd.respaldo_peligroso':
       'Il backup contiene istruzioni di cui un backup non ha bisogno e che possono leggere o scrivere file o eseguire programmi su questo computer ({motivo}). Non è stato ripristinato nulla.',
     'git.config_no_confiable':
@@ -13,6 +15,17 @@ export const p11cIt: TextosP11c = {
       'Il programma «{nombre}» non è stato trovato nel PATH. Lo installi o scriva il percorso completo nel comando.',
   },
   ui: {
+    confianza: {
+      gitApagado:
+        'Progetto non attendibile: gli hook e i filtri git di questo repository sono disattivati.',
+      remotoApagado:
+        'Progetto non attendibile: WolfCore Dev non consulta il remoto di propria iniziativa, quindi qui non compaiono novità.',
+      confiar: 'Considera attendibile questo progetto',
+      titulo: 'Considerare attendibile questo progetto?',
+      texto:
+        'Se lo considerate attendibile, git eseguirà gli hook e i filtri definiti da questo repository e WolfCore Dev potrà consultare il remoto ed eseguire la ricetta. Fatelo solo se conoscete l’origine del codice.',
+      hecho: 'Progetto contrassegnato come attendibile.',
+    },
     correo: {
       reintentar: 'Riprova',
       reanudado: 'Avvisi via e-mail ripresi: il prossimo avviso verrà inviato.',

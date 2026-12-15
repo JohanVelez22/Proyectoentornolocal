@@ -3,6 +3,8 @@ import type { TextosP11c } from './es';
 /** Refuerzos de seguridad (pl). Misma forma que `es.ts`. */
 export const p11cPl: TextosP11c = {
   codigos: {
+    'git.submodulos_no_confiable':
+      'Repozytorium zawiera submoduły, które wnoszą własną konfigurację i mogą uruchamiać programy na tym komputerze. Ta operacja nie jest wykonywana w niezaufanym projekcie: jeśli znasz jego pochodzenie, użyj „Zaufaj temu projektowi”.',
     'bd.respaldo_peligroso':
       'Kopia zapasowa zawiera instrukcje, których kopia nie potrzebuje, a które mogą odczytywać lub zapisywać pliki albo uruchamiać programy na tym komputerze ({motivo}). Niczego nie przywrócono.',
     'git.config_no_confiable':
@@ -13,6 +15,16 @@ export const p11cPl: TextosP11c = {
       'Nie znaleziono programu „{nombre}” w zmiennej PATH. Proszę go zainstalować lub podać w poleceniu pełną ścieżkę.',
   },
   ui: {
+    confianza: {
+      gitApagado: 'Projekt niezaufany: hooki i filtry git tego repozytorium są wyłączone.',
+      remotoApagado:
+        'Projekt niezaufany: WolfCore Dev nie sprawdza samodzielnie jego zdalnego repozytorium, więc nie pojawiają się tu nowości.',
+      confiar: 'Zaufaj temu projektowi',
+      titulo: 'Zaufać temu projektowi?',
+      texto:
+        'Po zaufaniu git będzie uruchamiał hooki i filtry zdefiniowane przez to repozytorium, a WolfCore Dev będzie mógł sprawdzać zdalne repozytorium i uruchamiać recepturę. Zrób to tylko wtedy, gdy znasz pochodzenie kodu.',
+      hecho: 'Projekt oznaczono jako zaufany.',
+    },
     correo: {
       reintentar: 'Ponów',
       reanudado: 'Wznowiono powiadomienia e-mail: następne powiadomienie zostanie wysłane.',

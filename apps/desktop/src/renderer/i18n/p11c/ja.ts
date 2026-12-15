@@ -3,6 +3,8 @@ import type { TextosP11c } from './es';
 /** Refuerzos de seguridad (ja). Misma forma que `es.ts`. */
 export const p11cJa: TextosP11c = {
   codigos: {
+    'git.submodulos_no_confiable':
+      'このリポジトリにはサブモジュールがあり、独自の設定を持ち込み、このコンピューターでプログラムを実行する可能性があります。この操作は信頼されていないプロジェクトでは実行されません。出所が分かっている場合は「このプロジェクトを信頼する」を使ってください。',
     'bd.respaldo_peligroso':
       'このバックアップには、バックアップに不要で、このコンピューター上のファイルの読み書きやプログラムの実行ができる命令が含まれています（{motivo}）。何も復元されませんでした。',
     'git.config_no_confiable':
@@ -13,6 +15,17 @@ export const p11cJa: TextosP11c = {
       'PATH にプログラム「{nombre}」が見つかりません。インストールするか、コマンドに完全なパスを指定してください。',
   },
   ui: {
+    confianza: {
+      gitApagado:
+        '信頼されていないプロジェクト：このリポジトリの git フックとフィルターは無効です。',
+      remotoApagado:
+        '信頼されていないプロジェクト：WolfCore Dev は自動ではリモートを確認しないため、ここに更新は表示されません。',
+      confiar: 'このプロジェクトを信頼する',
+      titulo: 'このプロジェクトを信頼しますか？',
+      texto:
+        '信頼すると、git はこのリポジトリが定義するフックとフィルターを実行し、WolfCore Dev はリモートの確認やレシピの実行ができるようになります。コードの出所が分かっている場合にのみ行ってください。',
+      hecho: 'プロジェクトを信頼済みにしました。',
+    },
     correo: {
       reintentar: '再試行',
       reanudado: 'メール通知を再開しました。次の通知から送信されます。',

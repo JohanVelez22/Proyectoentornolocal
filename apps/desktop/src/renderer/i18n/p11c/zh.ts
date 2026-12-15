@@ -3,6 +3,8 @@ import type { TextosP11c } from './es';
 /** Refuerzos de seguridad (zh). Misma forma que `es.ts`. */
 export const p11cZh: TextosP11c = {
   codigos: {
+    'git.submodulos_no_confiable':
+      '该仓库包含子模块，它们带有自己的配置，可能在此计算机上运行程序。此操作不会在未信任的项目中执行：如果您了解其来源，请使用“信任此项目”。',
     'bd.respaldo_peligroso':
       '该备份包含备份并不需要的指令，这些指令可以在此计算机上读写文件或运行程序（{motivo}）。未恢复任何内容。',
     'git.config_no_confiable':
@@ -13,6 +15,15 @@ export const p11cZh: TextosP11c = {
       '在 PATH 中找不到程序“{nombre}”。请安装它，或在命令中写出完整路径。',
   },
   ui: {
+    confianza: {
+      gitApagado: '未信任的项目：此仓库的 git 钩子和过滤器已关闭。',
+      remotoApagado: '未信任的项目：WolfCore Dev 不会自行查询其远程仓库，因此这里不会显示更新。',
+      confiar: '信任此项目',
+      titulo: '信任此项目？',
+      texto:
+        '信任后，git 将运行此仓库定义的钩子和过滤器，WolfCore Dev 也可以查询其远程仓库并运行其配方。仅在您了解代码来源时才这样做。',
+      hecho: '项目已标记为受信任。',
+    },
     correo: {
       reintentar: '重试',
       reanudado: '邮件通知已恢复：下一条通知将会发送。',

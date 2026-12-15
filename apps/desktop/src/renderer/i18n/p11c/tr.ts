@@ -3,6 +3,8 @@ import type { TextosP11c } from './es';
 /** Refuerzos de seguridad (tr). Misma forma que `es.ts`. */
 export const p11cTr: TextosP11c = {
   codigos: {
+    'git.submodulos_no_confiable':
+      'Depoda, kendi yapılandırmasını getiren ve bu bilgisayarda program çalıştırabilen alt modüller var. Bu işlem güvenilmeyen bir projede çalıştırılmaz: kaynağını biliyorsanız “Bu projeye güven” seçeneğini kullanın.',
     'bd.respaldo_peligroso':
       'Yedek, bir yedeğin ihtiyaç duymadığı ve bu bilgisayarda dosya okuyup yazabilen veya program çalıştırabilen yönergeler içeriyor ({motivo}). Hiçbir şey geri yüklenmedi.',
     'git.config_no_confiable':
@@ -13,6 +15,16 @@ export const p11cTr: TextosP11c = {
       '"{nombre}" programı PATH içinde bulunamadı. Programı kurun veya komutta tam yolunu yazın.',
   },
   ui: {
+    confianza: {
+      gitApagado: 'Güvenilmeyen proje: bu deponun git kancaları ve filtreleri kapalı.',
+      remotoApagado:
+        'Güvenilmeyen proje: WolfCore Dev uzak depoyu kendiliğinden sorgulamaz, bu yüzden burada yenilik görünmez.',
+      confiar: 'Bu projeye güven',
+      titulo: 'Bu projeye güvenilsin mi?',
+      texto:
+        'Güvendiğinizde git bu deponun tanımladığı kancaları ve filtreleri çalıştırır; WolfCore Dev de uzak depoyu sorgulayabilir ve tarifini çalıştırabilir. Bunu yalnızca kodun kaynağını biliyorsanız yapın.',
+      hecho: 'Proje güvenilir olarak işaretlendi.',
+    },
     correo: {
       reintentar: 'Yeniden dene',
       reanudado: 'E-posta bildirimleri sürdürüldü: sonraki bildirim gönderilecek.',

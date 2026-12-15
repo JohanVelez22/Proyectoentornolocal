@@ -3,6 +3,8 @@ import type { TextosP11c } from './es';
 /** Refuerzos de seguridad (de). Misma forma que `es.ts`. */
 export const p11cDe: TextosP11c = {
   codigos: {
+    'git.submodulos_no_confiable':
+      'Das Repository enthält Submodule, die eine eigene Konfiguration mitbringen und Programme auf diesem Computer ausführen können. Dieser Vorgang wird in einem nicht vertrauenswürdigen Projekt nicht ausgeführt: Wenn Sie die Herkunft kennen, verwenden Sie „Diesem Projekt vertrauen“.',
     'bd.respaldo_peligroso':
       'Die Sicherung enthält Anweisungen, die eine Sicherung nicht braucht und die auf diesem Computer Dateien lesen oder schreiben oder Programme ausführen können ({motivo}). Es wurde nichts wiederhergestellt.',
     'git.config_no_confiable':
@@ -13,6 +15,17 @@ export const p11cDe: TextosP11c = {
       'Das Programm „{nombre}“ wurde im PATH nicht gefunden. Installieren Sie es oder geben Sie im Befehl den vollständigen Pfad an.',
   },
   ui: {
+    confianza: {
+      gitApagado:
+        'Nicht vertrauenswürdiges Projekt: Die Git-Hooks und -Filter dieses Repositorys sind ausgeschaltet.',
+      remotoApagado:
+        'Nicht vertrauenswürdiges Projekt: WolfCore Dev fragt das Remote nicht von sich aus ab, daher erscheinen hier keine Neuigkeiten.',
+      confiar: 'Diesem Projekt vertrauen',
+      titulo: 'Diesem Projekt vertrauen?',
+      texto:
+        'Wenn Sie vertrauen, führt Git die Hooks und Filter aus, die dieses Repository definiert, und WolfCore Dev kann das Remote abfragen und das Rezept ausführen. Tun Sie dies nur, wenn Sie die Herkunft des Codes kennen.',
+      hecho: 'Projekt als vertrauenswürdig markiert.',
+    },
     correo: {
       reintentar: 'Erneut versuchen',
       reanudado:

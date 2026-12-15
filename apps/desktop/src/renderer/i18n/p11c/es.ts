@@ -5,6 +5,8 @@
  */
 export const p11cEs = {
   codigos: {
+    'git.submodulos_no_confiable':
+      'El repositorio tiene submódulos, que traen su propia configuración y pueden ejecutar programas en este equipo. Esta operación no se ejecuta en un proyecto no confiado: si conoce su origen, use «Confiar en este proyecto».',
     'bd.respaldo_peligroso':
       'El respaldo trae instrucciones que un respaldo no necesita y que pueden leer o escribir archivos o ejecutar programas en este equipo ({motivo}). No se restauró nada.',
     'git.config_no_confiable':
@@ -15,6 +17,17 @@ export const p11cEs = {
       'No se encontró el programa «{nombre}» en el PATH. Instálelo o escriba su ruta completa en el comando.',
   },
   ui: {
+    confianza: {
+      gitApagado:
+        'Proyecto no confiado: los hooks y filtros de git de este repositorio están apagados.',
+      remotoApagado:
+        'Proyecto no confiado: WolfCore Dev no consulta su remoto por cuenta propia, así que aquí no aparecen novedades.',
+      confiar: 'Confiar en este proyecto',
+      titulo: '¿Confiar en este proyecto?',
+      texto:
+        'Al confiar, git ejecutará los hooks y filtros que define este repositorio, y WolfCore Dev podrá consultar su remoto y ejecutar su receta. Hágalo solo si conoce el origen del código.',
+      hecho: 'Proyecto marcado como de confianza.',
+    },
     correo: {
       reintentar: 'Reintentar',
       reanudado: 'Avisos por correo reanudados: el próximo aviso se enviará.',

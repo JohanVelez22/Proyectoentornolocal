@@ -32,10 +32,22 @@ export function traducirError(e: ErrorIpc, t: Textos = textos): string {
     : texto;
 }
 
+/**
+ * Un mismo código puede necesitar otro texto según sus datos: el repositorio con submódulos de un
+ * proyecto no confiado no trae una clave de configuración que nombrar, sino submódulos.
+ */
+function codigoDeTexto(e: ErrorIpc): string | undefined {
+  if (e.codigo === 'git.config_no_confiable' && e.datos?.['clave'] === 'submodule') {
+    return 'git.submodulos_no_confiable';
+  }
+  return e.codigo;
+}
+
 function traducirErrorBase(e: ErrorIpc, t: Textos): string {
   const codigos = t.errores.codigos as Record<string, string | undefined>;
+  const codigo = codigoDeTexto(e);
   const plantilla =
-    e.codigo !== undefined && Object.hasOwn(codigos, e.codigo) ? codigos[e.codigo] : undefined;
+    codigo !== undefined && Object.hasOwn(codigos, codigo) ? codigos[codigo] : undefined;
   if (plantilla) {
     const detalles = t.errores.detalles as Record<string, string | undefined>;
     // `{cantidad|regla|reglas}`: el número con su sustantivo en singular o plural (nunca «regla(s)»).
