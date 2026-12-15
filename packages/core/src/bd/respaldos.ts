@@ -144,6 +144,8 @@ export interface DepsRespaldos {
   reloj?: () => Date;
   /** Por defecto %SystemRoot%\System32\tar.exe (bsdtar de Windows, no el de Git). */
   rutaTar?: string;
+  /** Tope de lo que declara un archivo comprimido antes de extraerlo (por defecto 64 GiB; pruebas). */
+  maxBytesExtraer?: number;
   /** Tope del volcado de datos de un programa ajeno (por defecto 4 GiB; pruebas). */
   maxBytesDatosAjenos?: number;
   /** Vigilancia del volcado del origen (por omisión cada 2 s, corte a los 120 s sin avance). */
@@ -158,6 +160,10 @@ export interface DepsRespaldos {
 
 export const MENSAJE_DESCOMPRIMA = 'Descomprima el archivo y elija el .sql o .dump que contiene';
 export const MENSAJE_VARIOS = 'Hay varios respaldos dentro; descomprima y elija uno';
+export const MENSAJE_COMPRIMIDO_GRANDE =
+  'El archivo comprimido es demasiado grande para extraerlo aquí: descomprímalo y elija el .sql o .dump';
+const MAX_BYTES_EXTRAER = 64 * 1024 * 1024 * 1024;
+const MAX_ENTRADAS_EXTRAER = 50_000;
 
 const SISTEMA: Record<MotorSql, string[]> = {
   mysql: ['mysql', 'information_schema', 'performance_schema', 'sys'],
@@ -1808,6 +1814,9 @@ export class Respaldos {
   /** Extrae con el tar.exe de Windows en tmp/ y elige el único .sql/.dump de adentro. */
   private async extraer(archivo: string, tmp: string, nivel: number): Promise<Fuente> {
     if (nivel > 0) throw new Error(MENSAJE_DESCOMPRIMA);
+    // Antes de extraer se lista: un archivo que declara más de lo razonable (o demasiadas
+    // entradas) no se descomprime en la carpeta de datos, donde están las bases.
+    await this.revisarComprimido(archivo);
     const destino = path.join(tmp, 'extraido');
     await mkdir(destino, { recursive: true });
     let codigo: number;
@@ -1833,6 +1842,29 @@ export class Respaldos {
     }
     if (candidatos.length > 1) throw new Error(MENSAJE_VARIOS);
     return this.preparar(candidatos[0]!, tmp, nivel + 1);
+  }
+
+  /** Lista el comprimido (`tar -tvf`) y exige que quepa en los topes de tamaño y de entradas. */
+  private async revisarComprimido(archivo: string): Promise<void> {
+    let r: { codigo: number; stdout: string };
+    try {
+      r = await this.d.exec(this.tar(), ['-tvf', archivo], { timeoutMs: 10 * 60 * 1000 });
+    } catch {
+      throw new Error(MENSAJE_DESCOMPRIMA);
+    }
+    if (r.codigo !== 0) throw new Error(MENSAJE_DESCOMPRIMA);
+    const tope = this.d.maxBytesExtraer ?? MAX_BYTES_EXTRAER;
+    let entradas = 0;
+    let bytes = 0;
+    for (const linea of r.stdout.split(/\r?\n/)) {
+      if (linea.trim() === '') continue;
+      entradas++;
+      // permisos, enlaces, dueño, grupo, tamaño, fecha (3 campos) y nombre.
+      const m = /^\S+\s+\d+\s+\S+\s+\S+\s+(\d+)\s/.exec(linea);
+      if (m) bytes += Number(m[1]);
+      if (entradas > MAX_ENTRADAS_EXTRAER || bytes > tope)
+        throw new Error(MENSAJE_COMPRIMIDO_GRANDE);
+    }
   }
 
   /** Un respaldo de un motor no se restaura en el otro. */
