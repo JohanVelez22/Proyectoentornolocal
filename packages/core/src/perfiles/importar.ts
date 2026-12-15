@@ -433,7 +433,8 @@ async function planificar(
   );
   const sitios: PlanSitio[] = [...omitidosAntes];
   const vistos = new Set<string>();
-  const otros = (actual?.sitios ?? []).filter((s) => !validos.some((v) => v.sitio.id === s.id));
+  /** Dominios (con subdominios) de los sitios del perfil ya aceptados en esta pasada. */
+  const dominiosAceptados = new Set<string>();
   for (let i = 0; i < reasignados.length; i++) {
     const s = reasignados[i]!;
     const motivos = [...validos[i]!.motivos];
@@ -460,11 +461,18 @@ async function planificar(
     } else if (
       // En las dos direcciones también con los subdominios concretos (G3c): uno de otro sitio ya
       // tiene su línea en hosts, y uno del perfil (si viajara) no puede quitarle el nombre a otro.
-      dominiosHostsSitio(s).some((dom) => otros.some((x) => dominiosHostsSitio(x).includes(dom)))
+      // Cuenta todo sitio de este equipo salvo el que este mismo reemplaza (su mismo id), y los
+      // del propio perfil ya aceptados: dos sitios nunca quedan con el mismo nombre.
+      dominiosHostsSitio(s).some(
+        (dom) =>
+          dominiosAceptados.has(dom) ||
+          (actual?.sitios ?? []).some((x) => x.id !== s.id && dominiosHostsSitio(x).includes(dom)),
+      )
     ) {
       omitido = 'dominio_en_uso';
     }
     vistos.add(s.id);
+    if (!omitido) for (const dom of dominiosHostsSitio(s)) dominiosAceptados.add(dom);
     let existe = false;
     if (!omitido) {
       const info = await stat(s.carpeta).catch(() => null);
