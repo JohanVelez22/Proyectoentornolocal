@@ -335,7 +335,8 @@ describe('M1: preparar toma el cerrojo de PHP', () => {
       m.llamadas.push('instalar-termina');
     });
     const p = m.actual.preparar('8.3');
-    await new Promise((r) => setTimeout(r, 20));
+    // Se espera al suceso, no a un reloj: con el equipo cargado 20 ms no bastan.
+    await vi.waitFor(() => expect(m.llamadas).toEqual(['instalar-empieza']), { timeout: 15_000 });
     const c = m.actual.cambiar('8.3', { confirmado: true });
     await new Promise((r) => setTimeout(r, 40));
     expect(m.llamadas).toEqual(['instalar-empieza']);
