@@ -101,6 +101,10 @@ export function buscarCoincidencias(
       errorMotor: motor,
     };
   }
+  // Con `u` o `v` el motor lee caracteres enteros: tras una coincidencia vacía se salta el emoji
+  // completo. Avanzar una sola unidad dejaba el índice a mitad del par, el motor volvía atrás y
+  // la misma posición se repetía hasta el tope.
+  const porCaracter = /[uv]/.test(re.flags);
   const coincidencias: Coincidencia[] = [];
   let m: RegExpExecArray | null;
   while ((m = re.exec(texto)) !== null) {
@@ -112,7 +116,10 @@ export function buscarCoincidencias(
       grupos: m.slice(1),
       nombrados: { ...(m.groups ?? {}) },
     });
-    if (m[0] === '') re.lastIndex++;
+    if (m[0] === '') {
+      const c = porCaracter ? (texto.codePointAt(re.lastIndex) ?? 0) : 0;
+      re.lastIndex += c > 0xffff ? 2 : 1;
+    }
     if (re.lastIndex > texto.length) break;
   }
   return { coincidencias, truncado: false };
