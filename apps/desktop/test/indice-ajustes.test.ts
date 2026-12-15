@@ -242,6 +242,7 @@ describe('estructura de Ajustes', () => {
       'SeccionCaptura',
       'SeccionMcp',
       'SeccionPerfiles',
+      'SeccionPerfilUso',
       'SeccionCopias',
     ].map((s) => fuente('componentes', `${s}.vue`)),
   ].join('\n');
@@ -285,10 +286,12 @@ describe('estructura de Ajustes', () => {
         mcp: { titulo: string };
         actualizaciones: { titulo: string };
         perfiles: { pantalla: { titulo: string } };
+        p5: { titulo: string };
         copias: { titulo: string };
       };
       const etiquetas = [
         x.preferencias.titulo,
+        x.p5.titulo,
         x.ajustes.avisos.titulo,
         x.ajustes.telegram.titulo,
         x.ajustes.general,

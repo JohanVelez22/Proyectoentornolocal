@@ -1544,6 +1544,10 @@ describe('Nucleo (Etapa B)', () => {
       animacionesForzadas: false,
       efectoCristal: true,
       versionesAntiguas: false,
+      perfilUso: 'intermedio',
+      perfilUsoBase: 'intermedio',
+      modulosOcultos: [],
+      herramientasOcultas: [],
     });
     expect(await n.guardarPreferenciasUi({ avisoCostoAgentes: true })).toMatchObject({
       avisoCostoAgentes: true,

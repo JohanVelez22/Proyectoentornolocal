@@ -15,6 +15,7 @@ import { r11Ko } from '../r11/ko';
 import { p10Ko } from '../p10/ko';
 import { p4vozKo } from '../p4voz/ko';
 import { p4Ko } from '../p4/ko';
+import { p5Ko } from '../p5/ko';
 import { p2Ko } from '../p2/ko';
 import { p3Ko } from '../p3/ko';
 import { q5bKo } from '../q5b/ko';
@@ -6782,6 +6783,7 @@ export const koExtra: TextosParciales = {
   p10: p10Ko,
   p4voz: p4vozKo,
   p4: p4Ko,
+  p5: p5Ko,
   p2: p2Ko,
   p3: p3Ko,
   telegramPantalla: telegramPantallaKo,

@@ -16,16 +16,17 @@ export const GRUPOS_NAV = [
 
 export type GrupoNav = (typeof GRUPOS_NAV)[number]['grupo'];
 
-/** Pantallas que la barra lateral solo muestra con «Mostrar secciones avanzadas». */
-export const SECCIONES_AVANZADAS: readonly SeccionNav[] = ['contenedores'];
-
-/** Grupos de la barra lateral según el ajuste de secciones avanzadas (sin grupos vacíos). */
-export function gruposVisibles(avanzadas: boolean): { grupo: GrupoNav; secciones: SeccionNav[] }[] {
+/**
+ * Grupos de la barra lateral con el perfil de uso (P5): solo las secciones de `visibles`
+ * (`modulosVisibles(perfil, ajustes)` del núcleo), en el orden de siempre y sin grupos vacíos.
+ * Ocultar una sección solo la quita de aquí: su ruta sigue y la paleta (Ctrl+K) llega a ella.
+ */
+export function gruposVisibles(
+  visibles: readonly string[],
+): { grupo: GrupoNav; secciones: SeccionNav[] }[] {
   return GRUPOS_NAV.map((g) => ({
     grupo: g.grupo,
-    secciones: (g.secciones as readonly SeccionNav[]).filter(
-      (s) => avanzadas || !SECCIONES_AVANZADAS.includes(s),
-    ),
+    secciones: (g.secciones as readonly SeccionNav[]).filter((s) => visibles.includes(s)),
   })).filter((g) => g.secciones.length > 0);
 }
 

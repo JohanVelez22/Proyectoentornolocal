@@ -51,6 +51,7 @@ import AsistenteImportarPerfil from './AsistenteImportarPerfil.vue';
 import LogoTecnologia from './LogoTecnologia.vue';
 import SelectorIdioma from './SelectorIdioma.vue';
 import SelectorTema from './SelectorTema.vue';
+import SelectorPerfilUso from './SelectorPerfilUso.vue';
 
 const t = textos.primerosPasos;
 const router = useRouter();
@@ -958,6 +959,12 @@ const tituloPaso = computed(() => {
             <div class="campo">
               <span class="etiqueta-campo">{{ t.bienvenida.tema }}</span>
               <SelectorTema etiquetado />
+            </div>
+            <!-- P5: una sola pregunta, con una línea por perfil; se aplica al elegir. -->
+            <div class="campo" data-perfil-uso>
+              <span class="etiqueta-campo">{{ textos.p5.pregunta }}</span>
+              <SelectorPerfilUso />
+              <span class="nota">{{ textos.p5.notaAsistente }}</span>
             </div>
           </div>
           <p class="nota">{{ t.bienvenida.nota }}</p>

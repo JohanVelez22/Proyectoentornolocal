@@ -27,14 +27,6 @@ const tp = textos.p6.apariencia;
 const preferencias = usePreferencias();
 const notification = useNotification();
 
-async function cambiarAvanzadas(v: boolean): Promise<void> {
-  try {
-    await preferencias.cambiarSeccionesAvanzadas(v);
-  } catch (e) {
-    notification.error({ title: t.errorGuardar, content: mensajeDeError(e), duration: 6000 });
-  }
-}
-
 async function cambiarForzadas(v: boolean): Promise<void> {
   try {
     await preferencias.cambiarAnimacionesForzadas(v);
@@ -148,17 +140,6 @@ async function elegirAcento(color: string | null): Promise<void> {
             aria-labelledby="etiqueta-cristal"
             data-efecto-cristal-interruptor
             @update:value="cambiarCristal"
-          />
-        </div>
-        <div class="fila-opcion">
-          <div>
-            <span id="etiqueta-avanzadas" class="nombre">{{ t.avanzadas }}</span>
-            <small class="ayuda">{{ t.avanzadasAyuda }}</small>
-          </div>
-          <NSwitch
-            :value="preferencias.seccionesAvanzadas"
-            aria-labelledby="etiqueta-avanzadas"
-            @update:value="cambiarAvanzadas"
           />
         </div>
         <div class="fila-opcion">

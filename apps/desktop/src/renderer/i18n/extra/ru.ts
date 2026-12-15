@@ -15,6 +15,7 @@ import { r11Ru } from '../r11/ru';
 import { p10Ru } from '../p10/ru';
 import { p4vozRu } from '../p4voz/ru';
 import { p4Ru } from '../p4/ru';
+import { p5Ru } from '../p5/ru';
 import { p2Ru } from '../p2/ru';
 import { p3Ru } from '../p3/ru';
 import { q5bRu } from '../q5b/ru';
@@ -6993,6 +6994,7 @@ export const ruExtra: TextosParciales = {
   p10: p10Ru,
   p4voz: p4vozRu,
   p4: p4Ru,
+  p5: p5Ru,
   p2: p2Ru,
   p3: p3Ru,
   telegramPantalla: telegramPantallaRu,

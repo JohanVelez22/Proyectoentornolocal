@@ -2,6 +2,7 @@ import { randomBytes } from 'node:crypto';
 import { mkdir, open, readdir, readFile, rename, rm, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { renombrarConReintentos } from './https/confianza';
+import { PERFIL_HEREDADO } from './perfilUso/perfilUso';
 import type { Rutas } from './rutas';
 import {
   ArchivoCredencialesSchema,
@@ -54,6 +55,22 @@ export function heredarAsistenteConfig(crudo: unknown): unknown {
   return { ...c, ui: { ...(uiObj ?? {}), asistenteConfigVisto: true } };
 }
 
+/**
+ * Migración de los perfiles de uso (P5): una configuración que ya existe y no trae
+ * `ui.perfilUso` es de alguien que usaba la app antes de los perfiles; empieza en Experto para que
+ * no le desaparezca nada del menú ni de Herramientas. Una instalación nueva no tiene archivo y
+ * recibe el perfil por omisión del esquema (Intermedio).
+ */
+export function heredarPerfilUso(crudo: unknown): unknown {
+  if (!crudo || typeof crudo !== 'object' || Array.isArray(crudo)) return crudo;
+  const c = crudo as Record<string, unknown>;
+  const ui = c['ui'];
+  const uiObj =
+    ui && typeof ui === 'object' && !Array.isArray(ui) ? (ui as Record<string, unknown>) : null;
+  if (uiObj && 'perfilUso' in uiObj) return crudo;
+  return { ...c, ui: { ...(uiObj ?? {}), perfilUso: PERFIL_HEREDADO } };
+}
+
 export class Almacen {
   constructor(private readonly rutas: Rutas) {}
 
@@ -68,7 +85,9 @@ export class Almacen {
     }
     try {
       return ConfigSchema.parse(
-        heredarAsistenteConfig(heredarPuertoSmtp(JSON.parse(texto.replace(/^\uFEFF/, '')))),
+        heredarPerfilUso(
+          heredarAsistenteConfig(heredarPuertoSmtp(JSON.parse(texto.replace(/^\uFEFF/, '')))),
+        ),
       );
     } catch {
       const fecha = new Date().toISOString().replace(/[:.]/g, '-');

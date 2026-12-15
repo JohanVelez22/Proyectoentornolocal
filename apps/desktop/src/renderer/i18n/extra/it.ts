@@ -15,6 +15,7 @@ import { r11It } from '../r11/it';
 import { p10It } from '../p10/it';
 import { p4vozIt } from '../p4voz/it';
 import { p4It } from '../p4/it';
+import { p5It } from '../p5/it';
 import { p2It } from '../p2/it';
 import { p3It } from '../p3/it';
 import { q5bIt } from '../q5b/it';
@@ -7041,6 +7042,7 @@ export const itExtra: TextosParciales = {
   p10: p10It,
   p4voz: p4vozIt,
   p4: p4It,
+  p5: p5It,
   p2: p2It,
   p3: p3It,
   telegramPantalla: telegramPantallaIt,

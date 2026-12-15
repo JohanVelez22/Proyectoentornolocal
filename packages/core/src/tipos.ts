@@ -9,6 +9,16 @@ import {
   TEMAS_CLAROS,
   TEMAS_OSCUROS,
 } from './constantesUi';
+import {
+  FORMA_ID_HERRAMIENTA,
+  MAX_HERRAMIENTAS_OCULTAS,
+  MODULOS_OPCIONALES,
+  PERFILES_BASE,
+  PERFILES_USO,
+  PERFIL_POR_OMISION,
+  herramientasOcultasValidas,
+  modulosOcultosValidos,
+} from './perfilUso/perfilUso';
 import { TIPOS_AVISO, type TipoAviso } from './avisos/tipos';
 import { ID_PROVEEDOR_SMTP, ListaProveedoresSmtpSchema } from './correo/proveedores';
 import { TunelSitioSchema } from './tuneles/proveedor';
@@ -644,6 +654,26 @@ export const PreferenciasUiSchema = z
      * Apagado por omisión: lo antiguo no recibe parches de seguridad.
      */
     versionesAntiguas: z.boolean().default(false).catch(false),
+    /**
+     * Perfil de uso (P5): qué módulos del menú y qué tarjetas de Herramientas se ven. Una
+     * instalación nueva empieza en Intermedio; una configuración anterior sin el campo recibe
+     * Experto (`heredarPerfilUso`): a quien ya usaba la app no le desaparece nada.
+     */
+    perfilUso: z.enum(PERFILES_USO).default(PERFIL_POR_OMISION).catch(PERFIL_POR_OMISION),
+    /** Perfil fijo del que partió Personalizado («Restablecer» vuelve a él). */
+    perfilUsoBase: z.enum(PERFILES_BASE).default('intermedio').catch('intermedio'),
+    /** Personalizado: módulos opcionales que no se ven en el menú (los esenciales no entran). */
+    modulosOcultos: z
+      .array(z.string())
+      .default([])
+      .catch([])
+      .transform((l) => modulosOcultosValidos(l)),
+    /** Personalizado: tarjetas de Herramientas que no se ven (ids con forma de tarjeta). */
+    herramientasOcultas: z
+      .array(z.string())
+      .default([])
+      .catch([])
+      .transform((l) => herramientasOcultasValidas(l)),
   })
   .prefault({});
 export type PreferenciasUi = z.infer<typeof PreferenciasUiSchema>;
@@ -665,6 +695,13 @@ export const CambiosPreferenciasUiSchema = z.strictObject({
   animacionesForzadas: z.boolean().optional(),
   efectoCristal: z.boolean().optional(),
   versionesAntiguas: z.boolean().optional(),
+  perfilUso: z.enum(PERFILES_USO).optional(),
+  perfilUsoBase: z.enum(PERFILES_BASE).optional(),
+  modulosOcultos: z.array(z.enum(MODULOS_OPCIONALES)).max(MODULOS_OPCIONALES.length).optional(),
+  herramientasOcultas: z
+    .array(z.string().regex(FORMA_ID_HERRAMIENTA))
+    .max(MAX_HERRAMIENTAS_OCULTAS)
+    .optional(),
 });
 export type CambiosPreferenciasUi = z.infer<typeof CambiosPreferenciasUiSchema>;
 

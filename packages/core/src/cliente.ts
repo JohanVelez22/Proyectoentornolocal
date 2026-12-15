@@ -129,3 +129,4 @@ export {
 export { REPETICIONES, type Repeticion } from './agenda/fechas';
 export { LIMITES_RELOJ, SONIDOS_RELOJ, type SonidoReloj } from './reloj/constantes';
 export * from './sitios/sufijos';
+export * from './perfilUso/perfilUso';

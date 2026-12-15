@@ -98,6 +98,11 @@ describe('Almacen', () => {
       versionesAntiguas: false,
       temasOcultos: [],
       temasFavoritos: [],
+      // Un config que ya existía sin perfil de uso es de un usuario anterior: Experto (P5).
+      perfilUso: 'experto',
+      perfilUsoBase: 'intermedio',
+      modulosOcultos: [],
+      herramientasOcultas: [],
     });
     const archivos = await readdir(join(rutas.config(), '..'));
     expect(archivos.some((f) => f.startsWith('config.corrupto'))).toBe(false);
@@ -128,6 +133,11 @@ describe('Almacen', () => {
       versionesAntiguas: false,
       temasOcultos: [],
       temasFavoritos: [],
+      // Un config que ya existía sin perfil de uso es de un usuario anterior: Experto (P5).
+      perfilUso: 'experto',
+      perfilUsoBase: 'intermedio',
+      modulosOcultos: [],
+      herramientasOcultas: [],
     });
     await writeFile(rutas.config(), JSON.stringify({ ui: 'texto', https: { puerto: 8443 } }));
     const d = await new Almacen(rutas).leer();

@@ -1,5 +1,6 @@
 // @vitest-environment happy-dom
 import { NDialogProvider, NMessageProvider, NNotificationProvider } from 'naive-ui';
+import { createPinia } from 'pinia';
 import { createApp, h, nextTick, type App } from 'vue';
 import { createMemoryHistory, createRouter } from 'vue-router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -135,6 +136,8 @@ async function montar(): Promise<void> {
         ),
       ),
   });
+  // Herramientas lee el perfil de uso (P5): sin preferencias cargadas vale Experto (todo a la vista).
+  app.use(createPinia());
   app.use(router);
   app.mount(el);
   montados.push({ app, el });

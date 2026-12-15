@@ -20,6 +20,7 @@ import { r11Fr } from './r11/fr';
 import { p10Fr } from './p10/fr';
 import { p4vozFr } from './p4voz/fr';
 import { p4Fr } from './p4/fr';
+import { p5Fr } from './p5/fr';
 import { p2Fr } from './p2/fr';
 import { p3Fr } from './p3/fr';
 import { q5bFr } from './q5b/fr';
@@ -12818,6 +12819,7 @@ export const fr: Textos = {
   p10: p10Fr,
   p4voz: p4vozFr,
   p4: p4Fr,
+  p5: p5Fr,
   p2: p2Fr,
   p3: p3Fr,
   telegramPantalla: telegramPantallaFr,

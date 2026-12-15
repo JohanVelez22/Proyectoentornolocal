@@ -6,6 +6,7 @@ import {
   ChevronBack,
   ChevronForward,
   Construct,
+  EyeOutline,
   HelpCircleOutline,
   LogoGithub,
   Search,
@@ -38,7 +39,7 @@ import { useSitios } from '../stores/sitios';
 import { useWorkspaces } from '../stores/workspaces';
 import { accionPrincipal } from '../utilidades/workspaces';
 import { ICONOS_NAV } from '../utilidades/iconosNav';
-import { CLAVES_TECNICAS } from '../utilidades/herramientasSecciones';
+import { CLAVES_TECNICAS, resolverHerramienta } from '../utilidades/herramientasSecciones';
 import {
   agruparComandos,
   comandoNuevoProyecto,
@@ -83,17 +84,39 @@ function irA(destino: RouteLocationRaw): void {
   void router.push(destino);
 }
 
+/**
+ * Perfil de uso (P5): la paleta llega también a lo que el perfil oculta. Cada módulo o herramienta
+ * oculto se marca «Oculto en su perfil» y lleva al lado la orden que lo vuelve a mostrar.
+ */
+const t5 = textos.p5;
+function mostrarEnPerfil(tipo: 'modulo' | 'herramienta', id: string): void {
+  void ejecutar(`perfil-${tipo}-${id}`, () => preferencias.cambiarVisibilidad(tipo, id, true));
+}
+
 const comandos = computed<Comando[]>(() => {
   const r: Comando[] = [];
   for (const k of SECCIONES_NAV) {
+    const oculto = !preferencias.moduloVisible(k);
     r.push({
       id: `ir-${k}`,
       grupo: 'navegacion',
       icono: ICONOS_NAV[k],
       titulo: textos.nav[k],
+      detalle: oculto ? t5.ocultoEnPerfil : undefined,
       claves: k,
       ejecutar: () => ir(k),
     });
+    if (oculto) {
+      r.push({
+        id: `mostrar-modulo-${k}`,
+        grupo: 'navegacion',
+        icono: EyeOutline,
+        titulo: t5.mostrarEnMenu(textos.nav[k]),
+        detalle: t5.ocultoEnPerfil,
+        claves: `${k} show mostrar perfil profile`,
+        ejecutar: () => mostrarEnPerfil('modulo', k),
+      });
+    }
   }
   // PHP y Agentes ya no tienen entrada en la barra lateral: la paleta sigue llevando a ellos.
   for (const a of ACCESOS_NAV) {
@@ -231,12 +254,16 @@ const comandos = computed<Comando[]>(() => {
   }
   // H-16: las palabras de tarea («unir», «firmar», «grabar») y las técnicas («md5») también la encuentran.
   const claves = textos.qa022.palabrasClave as Record<string, string | undefined>;
+  const tarjetasOcultas = new Set<string>();
   for (const [k, h] of Object.entries(textos.herramientas.lista)) {
+    const tarjeta = resolverHerramienta(k)?.tarjeta ?? k;
+    const oculta = !preferencias.herramientaVisible(tarjeta);
+    if (oculta) tarjetasOcultas.add(tarjeta);
     r.push({
       id: `herramienta-${k}`,
       grupo: 'herramientas',
       titulo: t.abrirHerramienta(h.nombre),
-      detalle: h.descripcion,
+      detalle: oculta ? `${t5.ocultoEnPerfil} · ${h.descripcion}` : h.descripcion,
       claves: `${claves[k] ?? ''} ${CLAVES_TECNICAS[k] ?? ''}`,
       ejecutar: () => {
         solicitudes.herramienta = k;
@@ -244,6 +271,32 @@ const comandos = computed<Comando[]>(() => {
       },
     });
   }
+  // Una orden «Mostrar … en Herramientas» por tarjeta oculta (no por cada pestaña suya).
+  const nombresTarjeta = textos.herramientas.tarjetas as Record<
+    string,
+    { nombre: string } | undefined
+  >;
+  const nombresLista = textos.herramientas.lista as Record<string, { nombre: string } | undefined>;
+  for (const tarjeta of tarjetasOcultas) {
+    const nombre = nombresTarjeta[tarjeta]?.nombre ?? nombresLista[tarjeta]?.nombre ?? tarjeta;
+    r.push({
+      id: `mostrar-herramienta-${tarjeta}`,
+      grupo: 'herramientas',
+      icono: EyeOutline,
+      titulo: t5.mostrarEnHerramientas(nombre),
+      detalle: t5.ocultoEnPerfil,
+      claves: `${claves[tarjeta] ?? ''} ${CLAVES_TECNICAS[tarjeta] ?? ''} show mostrar perfil profile`,
+      ejecutar: () => mostrarEnPerfil('herramienta', tarjeta),
+    });
+  }
+  r.push({
+    id: 'perfil-uso',
+    grupo: 'general',
+    titulo: t5.titulo,
+    detalle: t5.perfiles[preferencias.perfilUso].nombre,
+    claves: 'perfil profile novato intermedio experto personalizado beginner expert custom modulos',
+    ejecutar: () => irA({ name: 'ajustes', query: { foco: 'perfilUso' } }),
+  });
   const agregar = (): void => {
     solicitudes.agregarProyecto = true;
     ir('proyectos');

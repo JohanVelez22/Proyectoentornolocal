@@ -50,6 +50,7 @@ import SeccionCli from '../componentes/SeccionCli.vue';
 import SeccionMcp from '../componentes/SeccionMcp.vue';
 import SeccionAcercaDe from '../componentes/SeccionAcercaDe.vue';
 import SeccionPerfiles from '../componentes/SeccionPerfiles.vue';
+import SeccionPerfilUso from '../componentes/SeccionPerfilUso.vue';
 import SeccionCopias from '../componentes/SeccionCopias.vue';
 import { mensajeDeError, useAccion } from '../composables/useAccion';
 import { solicitudes } from '../composables/solicitudes';
@@ -84,6 +85,7 @@ const activa = ref<SeccionAjustes | null>(null);
 /** Cada etiqueta es el título de su tarjeta (así índice y tarjeta nunca se desmienten). */
 const etiquetas = computed<Record<SeccionAjustes, string>>(() => ({
   apariencia: textos.preferencias.titulo,
+  perfilUso: textos.p5.titulo,
   avisos: t.avisos.titulo,
   telegram: t.telegram.titulo,
   general: t.general,
@@ -555,8 +557,11 @@ async function aplicarPath(activar: boolean): Promise<void> {
 
       <SeccionApariencia />
 
-      <SeccionAvisos v-if="montadas >= 1" />
-      <SeccionP4 v-if="montadas >= 1" />
+      <template v-if="montadas >= 1">
+        <SeccionPerfilUso />
+        <SeccionAvisos />
+        <SeccionP4 />
+      </template>
 
       <template v-if="montadas >= 2">
         <section id="ajustes-general" class="seccion-ajustes">

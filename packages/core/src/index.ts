@@ -271,6 +271,7 @@ export * from './php/xdebug';
 export * from './php/xdebugRama';
 export * from './sitios/subdominios';
 export * from './sitios/sufijos';
+export * from './perfilUso/perfilUso';
 export * from './servicios/bajoDemanda';
 export * from './patronesSecretos';
 export {

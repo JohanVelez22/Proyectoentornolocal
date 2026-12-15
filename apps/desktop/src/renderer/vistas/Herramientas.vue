@@ -24,6 +24,7 @@ import {
   List,
   LockClosed,
   Mic,
+  OptionsOutline,
   QrCode,
   Scan,
   Search,
@@ -40,11 +41,24 @@ import {
   VolumeHigh,
   Wifi,
 } from '@vicons/ionicons5';
-import { NDrawer, NDrawerContent, NEmpty, NIcon, NInput, NTab, NTabs, useDialog } from 'naive-ui';
+import {
+  NButton,
+  NDrawer,
+  NDrawerContent,
+  NEmpty,
+  NIcon,
+  NInput,
+  NModal,
+  NTab,
+  NTabs,
+  useDialog,
+} from 'naive-ui';
 import { computed, defineAsyncComponent, onBeforeUnmount, ref, watch, type Component } from 'vue';
 import { onBeforeRouteLeave, useRouter } from 'vue-router';
 import { origenNavegacion, volverAlOrigen } from '../composables/origenNavegacion';
+import CasillasPerfilUso from '../componentes/CasillasPerfilUso.vue';
 import IlustracionVacia from '../componentes/IlustracionVacia.vue';
+import { usePreferencias } from '../stores/preferencias';
 import { solicitudes } from '../composables/solicitudes';
 import { useFoco } from '../composables/useFoco';
 import { textos } from '../i18n';
@@ -52,6 +66,7 @@ import {
   anchoCajon,
   coincideBusqueda,
   SECCIONES_HERRAMIENTAS,
+  TARJETAS,
   TARJETAS_POR_SECCION,
   pajarTarjeta,
   pestanasDe,
@@ -219,13 +234,39 @@ const pajar = (tarjeta: string): string =>
     textos.qa022.palabrasClave as Record<string, string | undefined>,
   );
 
-/** Secciones con las tarjetas que coinciden con la búsqueda (las vacías no se muestran). */
+/**
+ * Perfil de uso (P5): cada perfil deja a la vista unas tarjetas. Las ocultas no se pierden: el
+ * buscador de esta pantalla las encuentra (en un grupo aparte que lo dice), la paleta también, y
+ * «Mostrar u ocultar herramientas» abre las casillas.
+ */
+const preferencias = usePreferencias();
+const t5 = textos.p5;
+const eligiendoTarjetas = ref(false);
+const ocultas = computed(() => TARJETAS.filter((c) => !preferencias.herramientaVisible(c)));
+
+/**
+ * Secciones con las tarjetas visibles que coinciden con la búsqueda (las vacías no se muestran).
+ * Al buscar se añade al final el grupo «Oculto en su perfil» con las ocultas que coinciden.
+ */
 const secciones = computed(() => {
   const q = busqueda.value.trim();
-  return SECCIONES_HERRAMIENTAS.map((id) => ({
-    id,
-    tarjetas: TARJETAS_POR_SECCION[id].filter((c) => !q || coincideBusqueda(pajar(c), q)),
-  })).filter((s) => s.tarjetas.length > 0);
+  const coincide = (c: string): boolean => !q || coincideBusqueda(pajar(c), q);
+  const grupos: { id: string; titulo: string; tarjetas: readonly string[] }[] =
+    SECCIONES_HERRAMIENTAS.map((id) => ({
+      id,
+      titulo: t.secciones[id],
+      tarjetas: TARJETAS_POR_SECCION[id].filter(
+        (c) => preferencias.herramientaVisible(c) && coincide(c),
+      ),
+    }));
+  if (q) {
+    grupos.push({
+      id: 'ocultas',
+      titulo: t5.ocultoEnPerfil,
+      tarjetas: ocultas.value.filter(coincide),
+    });
+  }
+  return grupos.filter((s) => s.tarjetas.length > 0);
 });
 
 function abrir(tarjeta: string, dentro?: string): void {
@@ -402,11 +443,19 @@ onBeforeUnmount(() => {
 <template>
   <div class="herramientas">
     <p class="wc-descripcion-vista">{{ t.descripcion }} <EnlaceManual /></p>
-    <NInput v-model:value="busqueda" clearable :placeholder="t.buscar" class="buscador">
-      <template #prefix
-        ><NIcon><Search /></NIcon
-      ></template>
-    </NInput>
+    <div class="barra-herramientas">
+      <NInput v-model:value="busqueda" clearable :placeholder="t.buscar" class="buscador">
+        <template #prefix
+          ><NIcon><Search /></NIcon
+        ></template>
+      </NInput>
+      <NButton ghost data-mostrar-ocultar @click="eligiendoTarjetas = true">
+        <template #icon
+          ><NIcon><OptionsOutline /></NIcon
+        ></template>
+        {{ t5.mostrarOcultar }}
+      </NButton>
+    </div>
 
     <template v-if="secciones.length">
       <section
@@ -415,7 +464,7 @@ onBeforeUnmount(() => {
         class="seccion"
         :aria-labelledby="`herr-seccion-${s.id}`"
       >
-        <h2 :id="`herr-seccion-${s.id}`">{{ t.secciones[s.id] }}</h2>
+        <h2 :id="`herr-seccion-${s.id}`">{{ s.titulo }}</h2>
         <div class="wc-rejilla-tarjetas wc-rejilla-tarjetas--estrecha">
           <button
             v-for="c in s.tarjetas"
@@ -442,6 +491,19 @@ onBeforeUnmount(() => {
     <NEmpty v-else :description="t.sinResultados" class="vacio">
       <template #icon><IlustracionVacia :icono="Search" pequena /></template>
     </NEmpty>
+    <p v-if="ocultas.length && !busqueda.trim()" class="nota-ocultas" data-ocultas-en-perfil>
+      {{ t5.ocultasEnPerfil(ocultas.length) }}
+    </p>
+
+    <NModal
+      v-model:show="eligiendoTarjetas"
+      preset="card"
+      :title="t5.mostrarOcultar"
+      :style="{ width: '720px', maxWidth: 'calc(100vw - 32px)' }"
+      :auto-focus="false"
+    >
+      <CasillasPerfilUso solo="herramientas" />
+    </NModal>
 
     <NDrawer
       v-model:show="visible"
@@ -496,9 +558,21 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
-.buscador {
-  max-width: 420px;
+.barra-herramientas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--wc-esp-3);
   margin-bottom: 18px;
+}
+.buscador {
+  flex: 1 1 240px;
+  max-width: 420px;
+}
+.nota-ocultas {
+  margin: 0;
+  color: var(--wc-texto-secundario);
+  font-size: var(--wc-texto-sm);
 }
 .seccion {
   margin-bottom: 22px;

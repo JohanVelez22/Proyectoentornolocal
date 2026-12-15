@@ -15,6 +15,7 @@ import { r11Hi } from '../r11/hi';
 import { p10Hi } from '../p10/hi';
 import { p4vozHi } from '../p4voz/hi';
 import { p4Hi } from '../p4/hi';
+import { p5Hi } from '../p5/hi';
 import { p2Hi } from '../p2/hi';
 import { p3Hi } from '../p3/hi';
 import { q5bHi } from '../q5b/hi';
@@ -6646,6 +6647,7 @@ export const hiExtra: TextosParciales = {
   p10: p10Hi,
   p4voz: p4vozHi,
   p4: p4Hi,
+  p5: p5Hi,
   p2: p2Hi,
   p3: p3Hi,
   telegramPantalla: telegramPantallaHi,
