@@ -25,8 +25,9 @@ function redireccion(puertoHttps: number): string {
   );
 }
 
+/** Nombre del upstream de una rama de PHP (`8.4` → `php84`): solo dígitos, venga lo que venga. */
 export function nombreUpstream(version: string): string {
-  return `php${version.replace('.', '')}`;
+  return `php${version.replace(/[^0-9]/g, '')}`;
 }
 
 const barras = (ruta: string): string => ruta.replace(/\\/g, '/');

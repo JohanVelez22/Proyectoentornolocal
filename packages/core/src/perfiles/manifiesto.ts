@@ -261,6 +261,7 @@ export interface SitioImportado {
 }
 
 const ID_SITIO = /^[A-Za-z0-9][A-Za-z0-9_-]{0,80}$/;
+const RAMA_PHP = /^\d{1,2}\.\d{1,2}$/;
 
 /**
  * Sitio que llega de un perfil: siempre **importado**, nunca propio. Se valida con el esquema y se
@@ -275,6 +276,8 @@ export function sitioImportado(bruto: unknown): SitioImportado {
   if (!r.success) return { sitio: null, motivos: ['sitio_invalido'] };
   const s: Sitio = { ...r.data };
   if (!ID_SITIO.test(s.id)) return { sitio: null, motivos: ['sitio_invalido'] };
+  // La rama de PHP va tal cual a la configuración del servidor web: solo `8.4`, `7.4`…
+  if (s.php !== null && !RAMA_PHP.test(s.php)) return { sitio: null, motivos: ['sitio_invalido'] };
   s.dominio = s.dominio.trim().toLowerCase();
   s.alias = s.alias.map((a) => a.trim().toLowerCase());
   // Cualquier extensión local (`.test`, `.localhost`, `.local`…). Una pública (`.com`, `.dev`)
@@ -534,6 +537,12 @@ export function configImportada(bruta: Record<string, unknown>): Config {
   c.ftp.redLocal = false;
   c.mcp.activo = false;
   c.depuracion.activa = false;
+  // A dónde y cuándo se copian los proyectos y las bases lo decide quien usa este equipo: un
+  // perfil no trae destino de copias, ni programación, ni carpeta de respaldo, ni la CLI activa.
+  c.copias.destino = null;
+  c.copias.frecuencia = 'manual';
+  c.respaldoNube.carpeta = null;
+  c.cli.activo = false;
   for (const id of IDS_SERVICIO_DATOS) {
     const d = c.servicios.datos[id];
     delete d.instancias;
