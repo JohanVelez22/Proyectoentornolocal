@@ -28,6 +28,7 @@ import {
   nombreLibreEn,
   peligroso,
   politicaDe,
+  propagadorDe,
   seleccionar,
   revisarNombre,
   rutaEn,
@@ -58,6 +59,8 @@ import {
  *    comprobar con `lstat` (enlaces, uniones, rutas, topes con los bytes REALES) y solo entonces
  *    se MUEVE al destino. Nada se pisa sin `sobrescribir === true`; si algo falla, se deshace.
  * 4. Cifrados: no se admiten. Si este tar no entiende el formato, se dice con claridad.
+ * 5. La marca de origen del archivo comprimido (zona 3 o 4) se pone en cada archivo antes de
+ *    moverlo al destino, igual que en el ZIP.
  */
 
 const PLAZO_TAR_MS = 10 * 60 * 1000;
@@ -201,6 +204,7 @@ async function escanearTar(
     };
     const vistos = new Set<string>();
     const carpetasVistas = new Set<string>();
+    const enlacesVistos = new Set<string>();
     for (let i = 0; i < lista.length; i++) {
       if (r.entradas.length >= lim.entradas) {
         r.bloqueos.add('entradas');
@@ -236,17 +240,26 @@ async function escanearTar(
         estado: 'ok',
       };
       r.entradas.push(x);
-      if (tipo === 'l' || tipo === 'h') {
-        x.estado = 'enlace';
-        r.omitidos++;
-        continue;
-      }
-      if (tipo !== '-' && tipo !== 'd') {
-        x.estado = 'especial';
-        r.omitidos++;
-        continue;
-      }
       const clave = x.nombre.normalize('NFC').toLowerCase();
+      if (tipo === 'l' || tipo === 'h' || (tipo !== '-' && tipo !== 'd')) {
+        // Un enlace con el nombre de un archivo del mismo paquete es un nombre repetido.
+        if (vistos.has(clave) || carpetasVistas.has(clave)) {
+          x.estado = 'duplicada';
+          r.bloqueos.add('duplicada');
+          r.primerProblema ??= x.nombre.slice(0, 120);
+          continue;
+        }
+        enlacesVistos.add(clave);
+        x.estado = tipo === 'l' || tipo === 'h' ? 'enlace' : 'especial';
+        r.omitidos++;
+        continue;
+      }
+      if (enlacesVistos.has(clave)) {
+        x.estado = 'duplicada';
+        r.bloqueos.add('duplicada');
+        r.primerProblema ??= x.nombre.slice(0, 120);
+        continue;
+      }
       if (carpeta) {
         if (vistos.has(clave)) {
           x.estado = 'duplicada';
@@ -327,13 +340,37 @@ interface ElementoExtraido {
 }
 
 /**
+ * `tar -tf` escribe los nombres en la página de códigos de Windows y aquí llegan con los caracteres
+ * no ASCII estropeados; lo extraído se lee del disco con su nombre real. Para casar el listado con
+ * lo extraído se comparan sin esos caracteres.
+ */
+const suave = (n: string): string => n.replace(/[^\x20-\x7e]+/g, '?');
+
+/** La forma en que se compara un nombre del listado con uno del disco. */
+const claveDisco = (n: string): string => suave(n.normalize('NFC')).toLowerCase();
+
+/**
+ * Los nombres que el listado dio por omitidos (enlaces de cualquier tipo y archivos especiales):
+ * no se publican aunque en el disco parezcan archivos normales. El listado manda.
+ */
+function omitidosDelListado(esc: Escaneo): (rel: string) => boolean {
+  const claves = new Set<string>();
+  for (const x of esc.entradas) {
+    if (x.estado === 'enlace' || x.estado === 'especial') claves.add(claveDisco(x.nombre));
+  }
+  return (rel) => claves.has(claveDisco(rel));
+}
+
+/**
  * Recorre lo que tar dejó en la carpeta temporal SIN seguir enlaces: lo que sea un enlace, una
- * unión o algo que no sea archivo ni carpeta se omite (se cuenta); los topes se vuelven a exigir
- * con los bytes REALES, no con los declarados.
+ * unión o algo que no sea archivo ni carpeta se omite (se cuenta), igual que lo que el listado
+ * marcó como omitido (`descartar`), sea lo que sea en el disco; los topes se vuelven a exigir con
+ * los bytes REALES, no con los declarados.
  */
 async function recorrer(
   raiz: string,
   lim: LimitesDescomprimir,
+  descartar: (rel: string) => boolean,
 ): Promise<{ elementos: ElementoExtraido[]; omitidos: number }> {
   const elementos: ElementoExtraido[] = [];
   let omitidos = 0;
@@ -343,7 +380,7 @@ async function recorrer(
     for (const nombre of await readdir(dir)) {
       const relHijo = rel === '' ? nombre : `${rel}/${nombre}`;
       const st = await lstat(path.join(dir, nombre));
-      if (st.isSymbolicLink() || (!st.isFile() && !st.isDirectory())) {
+      if (st.isSymbolicLink() || (!st.isFile() && !st.isDirectory()) || descartar(relHijo)) {
         omitidos++;
         continue;
       }
@@ -386,10 +423,7 @@ export async function extraerTar(
   const bloqueo = errorDeBloqueos(completo, limites);
   if (bloqueo) throw bloqueo;
   // La revisión de seguridad es del archivo ENTERO; los totales y lo que se mueve, de lo elegido.
-  // `tar -tf` escribe los nombres en la página de códigos de Windows y aquí llegan con los
-  // caracteres no ASCII estropeados; lo extraído se lee del disco con su nombre real. Para que la
-  // selección (hecha sobre el listado) case con lo extraído, se comparan sin esos caracteres.
-  const suave = (n: string): string => n.replace(/[^\x20-\x7e]+/g, '?');
+  // La selección (hecha sobre el listado) se compara con lo extraído en su forma `suave`.
   const enSeleccion = filtroSeleccion(o.seleccion?.map(suave));
   const elegida = (n: string): boolean => enSeleccion(suave(n));
   const esc = seleccionar(completo, elegida);
@@ -499,7 +533,8 @@ export async function extraerTar(
     }
     if (r.codigo !== 0) throw errorDeTar(r.stderr, formato);
 
-    const { elementos, omitidos } = await recorrer(temporal, limites);
+    const marca = await propagadorDe(o);
+    const { elementos, omitidos } = await recorrer(temporal, limites, omitidosDelListado(completo));
     resultado.omitidos = esc.omitidos > 0 ? Math.max(esc.omitidos, omitidos) : omitidos;
     const vistas = new Set<string>();
     /** Crea (o comprueba) cada carpeta del camino sin atravesar enlaces ni uniones. */
@@ -592,6 +627,8 @@ export async function extraerTar(
         );
       }
       const origen = rutaEn(temporal, e.rel);
+      // La marca se pone ANTES de mover: el archivo nunca está en su sitio sin ella.
+      await marca.marcar(origen);
       if (previo === 'archivo') {
         const anterior = `${final}.${randomBytes(4).toString('hex')}.anterior`;
         await rename(final, anterior);
@@ -617,6 +654,8 @@ export async function extraerTar(
       progreso(e.rel);
     }
     progreso('');
+    const resumen = marca.resumen();
+    if (resumen) resultado.marcaOrigen = resumen;
   } catch (e) {
     await limpiar();
     throw e;

@@ -549,6 +549,9 @@ const MOTIVO: Record<string, string> = {
       <span v-if="resultado.saltados" class="herr-tenue">{{
         rellenar(td.saltados, { n: resultado.saltados })
       }}</span>
+      <NAlert v-if="resultado.marcaOrigen?.sinMarcar" type="warning" data-testid="aviso-origen">
+        {{ rellenar(textos.p11a.origen.sinMarca, { n: resultado.marcaOrigen.sinMarcar }) }}
+      </NAlert>
       <div class="herr-fila">
         <NButton type="primary" ghost size="small" @click="abrirCarpeta">{{
           td.abrirCarpeta

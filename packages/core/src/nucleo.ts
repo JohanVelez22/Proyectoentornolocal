@@ -7352,6 +7352,7 @@ export class Nucleo {
         return path.join(this.rutas.bin(tipo, version), ejecutableDe(tipo)!);
       },
       rutas: (l: LenguajeJuego) => (l === 'bash' ? (buscarBashJuego()?.rutas ?? []) : []),
+      carpetaCache: this.rutas.juegoCache(),
     });
     return this.areaJuegoServ;
   }

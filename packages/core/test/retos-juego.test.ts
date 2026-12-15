@@ -1,5 +1,5 @@
 import { EventEmitter } from 'node:events';
-import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
@@ -12,6 +12,7 @@ import {
   LIMITES_JUEGO,
   validarPedidoLote,
   variablesJuego,
+  type DepsAreaJuego,
   type LenguajeJuego,
 } from '../src/herramientas/areaJuego';
 import { ARCHIVO_MOTOR_SQL, MOTOR_SQL_PYTHON } from '../src/herramientas/motorSqlJuego';
@@ -23,6 +24,7 @@ import {
   type RetoJuego,
 } from '../src/herramientas/retosJuego';
 import { buscarBashJuego } from '../src/plataforma/bashJuego';
+import { Rutas } from '../src/rutas';
 import type { HijoJuego, LanzarJuego } from '../src/plataforma/lanzarJuego';
 
 let base: string;
@@ -266,7 +268,10 @@ interface Lanzado {
   archivos: string[];
 }
 
-function areaFalsa(responder: (l: Lanzado, entrada: string) => { out?: string; codigo?: number }) {
+function areaFalsa(
+  responder: (l: Lanzado, entrada: string) => { out?: string; codigo?: number },
+  extra: Partial<DepsAreaJuego> = {},
+) {
   const lanzados: Lanzado[] = [];
   const lanzar: LanzarJuego = (exe, args, o) => {
     const h = new HijoFalso();
@@ -296,6 +301,7 @@ function areaFalsa(responder: (l: Lanzado, entrada: string) => { out?: string; c
     entornoBase: { SystemRoot: 'C:\\Windows', WOLFCORE_TOKEN: 'secreto' },
     lanzar,
     matar: () => undefined,
+    ...extra,
   });
   return { area, lanzados };
 }
@@ -353,8 +359,79 @@ describe('ejecutarLote (con proceso falso)', () => {
     expect(lanzados[1]!.exe).toBe(path.join(lanzados[0]!.cwd, BINARIO_GO));
     expect(lanzados[1]!.args).toEqual([]);
     expect(lanzados[0]!.env['GOPROXY']).toBe('off');
-    expect(existsSync(lanzados[0]!.env['GOCACHE']!)).toBe(true);
+    expect(path.isAbsolute(lanzados[0]!.env['GOCACHE']!)).toBe(true);
     expect(r.corridas).toHaveLength(2);
+  });
+
+  const loteGo = {
+    lenguaje: 'go',
+    version: null,
+    codigo: 'package main',
+    entradas: ['1'],
+    plazoSeg: 5,
+  };
+  const dentroDe = (raiz: string, ruta: string): boolean =>
+    !path.relative(raiz, ruta).startsWith('..') && !path.isAbsolute(path.relative(raiz, ruta));
+
+  it('Go: la caché vive en la carpeta de datos de la app, no en la temporal compartida', async () => {
+    const rutas = new Rutas(path.join(base, 'datos'));
+    expect(dentroDe(rutas.base, rutas.juegoCache())).toBe(true);
+    const { area, lanzados } = areaFalsa((l) => (l.args[0] === 'build' ? {} : { out: 'ok' }), {
+      carpetaCache: rutas.juegoCache(),
+    });
+    await area.ejecutarLote(loteGo);
+    for (const k of ['GOCACHE', 'GOPATH']) {
+      expect(dentroDe(rutas.juegoCache(), lanzados[0]!.env[k]!)).toBe(true);
+      expect(existsSync(lanzados[0]!.env[k]!)).toBe(true);
+    }
+    expect(existsSync(path.join(base, 'wolfcore-juego-cache'))).toBe(false);
+  });
+
+  it('Go: sin carpeta de caché dada, la caché va dentro de la carpeta de la ejecución y se borra con ella', async () => {
+    const { area, lanzados } = areaFalsa((l) => (l.args[0] === 'build' ? {} : { out: 'ok' }));
+    await area.ejecutarLote(loteGo);
+    expect(dentroDe(lanzados[0]!.cwd, lanzados[0]!.env['GOCACHE']!)).toBe(true);
+    expect(existsSync(lanzados[0]!.cwd)).toBe(false);
+    expect(existsSync(path.join(base, 'wolfcore-juego-cache'))).toBe(false);
+  });
+
+  it('Go: la caché que pasa del tope se vacía antes de compilar y la que no, se conserva', async () => {
+    const cache = path.join(base, 'datos', 'cache', 'juego');
+    const viejo = path.join(cache, 'go', 'build', 'ab', 'objeto');
+    mkdirSync(path.dirname(viejo), { recursive: true });
+    writeFileSync(viejo, 'x'.repeat(600));
+    const reloj = { t: 1_000_000 };
+    const montar = (tope: number) =>
+      areaFalsa((l) => (l.args[0] === 'build' ? {} : { out: 'ok' }), {
+        carpetaCache: cache,
+        cacheMaxBytes: tope,
+        ahora: () => reloj.t,
+      });
+    await montar(1000).area.ejecutarLote(loteGo);
+    expect(existsSync(viejo)).toBe(true);
+    const { area, lanzados } = montar(500);
+    await area.ejecutarLote(loteGo);
+    expect(existsSync(viejo)).toBe(false);
+    // La carpeta sigue lista para esta compilación.
+    expect(existsSync(lanzados[0]!.env['GOCACHE']!)).toBe(true);
+    // No se mide en cada ejecución: hasta pasado el intervalo no se vuelve a mirar.
+    writeFileSync(path.join(cache, 'go', 'build', 'grande'), 'x'.repeat(600));
+    await area.ejecutarLote(loteGo);
+    expect(existsSync(path.join(cache, 'go', 'build', 'grande'))).toBe(true);
+    reloj.t += LIMITES_JUEGO.cacheRevisarMs + 1;
+    await area.ejecutarLote(loteGo);
+    expect(existsSync(path.join(cache, 'go', 'build', 'grande'))).toBe(false);
+  });
+
+  it('Go: la caché de versiones anteriores que quedó en la carpeta temporal se retira', async () => {
+    const antigua = path.join(base, 'wolfcore-juego-cache', 'go', 'build');
+    mkdirSync(antigua, { recursive: true });
+    writeFileSync(path.join(antigua, 'objeto'), 'x');
+    const { area } = areaFalsa((l) => (l.args[0] === 'build' ? {} : { out: 'ok' }), {
+      carpetaCache: path.join(base, 'datos', 'cache', 'juego'),
+    });
+    await area.ejecutarLote(loteGo);
+    expect(existsSync(path.join(base, 'wolfcore-juego-cache'))).toBe(false);
   });
 
   it('Go: si no compila no ejecuta nada y devuelve lo que dijo el compilador', async () => {

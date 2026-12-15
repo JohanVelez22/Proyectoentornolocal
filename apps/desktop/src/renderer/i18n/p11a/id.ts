@@ -113,6 +113,10 @@ export const p11aId: TextosP11a = {
     nombresTar:
       'Pada 7z, RAR, dan tar, huruf beraksen mungkin tampak salah di daftar ini; saat diekstrak, namanya benar.',
   },
+  origen: {
+    sinMarca:
+      'Berkas ini ditandai sebagai unduhan dari internet, tetapi folder tujuan tidak mendukung tanda tersebut (terjadi pada drive FAT, exFAT, atau jaringan): {n} berkas tidak mendapat tanda itu dan Windows tidak akan memperingatkan saat berkas dibuka. Periksa dahulu sebelum membuka atau menjalankannya.',
+  },
   errores: {
     'herramientas.descomprimir_contrasena': 'Kata sandi tidak benar.',
     'herramientas.descomprimir_falta_contrasena':

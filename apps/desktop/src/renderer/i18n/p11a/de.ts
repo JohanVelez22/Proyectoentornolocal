@@ -113,6 +113,10 @@ export const p11aDe: TextosP11a = {
     nombresTar:
       'Bei 7z, RAR und tar können Buchstaben mit Akzent in dieser Liste falsch aussehen; beim Entpacken stimmen die Namen.',
   },
+  origen: {
+    sinMarca:
+      'Diese Datei war als aus dem Internet heruntergeladen markiert, aber der Zielordner unterstützt diese Markierung nicht (das kommt bei FAT-, exFAT- oder Netzlaufwerken vor): {n} Dateien haben sie nicht erhalten, und Windows warnt beim Öffnen nicht. Prüfen Sie sie, bevor Sie sie öffnen oder ausführen.',
+  },
   errores: {
     'herramientas.descomprimir_contrasena': 'Das Kennwort ist nicht korrekt.',
     'herramientas.descomprimir_falta_contrasena':

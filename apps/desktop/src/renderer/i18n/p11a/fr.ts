@@ -113,6 +113,10 @@ export const p11aFr: TextosP11a = {
     nombresTar:
       'Pour 7z, RAR et tar, les lettres accentuées peuvent s’afficher mal dans cette liste ; à l’extraction, les noms sont corrects.',
   },
+  origen: {
+    sinMarca:
+      'Ce fichier était marqué comme téléchargé depuis Internet, mais le dossier de destination n’accepte pas cette marque (c’est le cas des lecteurs FAT, exFAT ou réseau) : {n} fichiers sont restés sans elle et Windows n’avertira pas à leur ouverture. Vérifiez-les avant de les ouvrir ou de les exécuter.',
+  },
   errores: {
     'herramientas.descomprimir_contrasena': 'Le mot de passe est incorrect.',
     'herramientas.descomprimir_falta_contrasena':

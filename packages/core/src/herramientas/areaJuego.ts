@@ -1,4 +1,4 @@
-import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { lstat, mkdir, mkdtemp, readdir, rm, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { StringDecoder } from 'node:string_decoder';
@@ -67,6 +67,10 @@ export const LIMITES_JUEGO = {
   loteMax: 12,
   salidaLoteMax: 64 * 1024,
   plazoLoteMaxSeg: 20,
+  /** Caché de compilación (Go): por encima de estos bytes se vacía entera antes de compilar. */
+  cacheMaxBytes: 1024 * 1024 * 1024,
+  /** Cada cuánto se vuelve a medir la caché (medirla recorre miles de archivos). */
+  cacheRevisarMs: 60 * 60 * 1000,
 } as const;
 
 /** Extensión del archivo de cada lenguaje (también la de «Guardar como»). */
@@ -141,6 +145,51 @@ export function variablesJuego(lenguaje: LenguajeJuego, cache: string): Record<s
     GOTELEMETRY: 'off',
     CGO_ENABLED: '0',
   };
+}
+
+/** Nombre que tuvo la caché en la carpeta temporal del sistema: ya no se usa y se retira. */
+const CACHE_ANTIGUA = 'wolfcore-juego-cache';
+
+/**
+ * Retira la caché que versiones anteriores dejaron en la carpeta temporal. Solo si es una carpeta
+ * de verdad (no un enlace) y, donde el sistema lo dice, del mismo usuario; si no, se deja estar.
+ */
+async function retirarCacheAntigua(ruta: string): Promise<void> {
+  try {
+    const st = await lstat(ruta);
+    if (!st.isDirectory() || st.isSymbolicLink()) return;
+    const yo = process.getuid?.();
+    if (yo !== undefined && st.uid !== yo) return;
+    await rm(ruta, { recursive: true, force: true, maxRetries: 3, retryDelay: 100 });
+  } catch {
+    // No estaba o no se puede tocar: no es asunto de esta ejecución.
+  }
+}
+
+/** ¿Lo que hay bajo `raiz` suma más de `tope` bytes? Sin seguir enlaces; corta en cuanto lo pasa. */
+async function pasaDe(raiz: string, tope: number): Promise<boolean> {
+  let bytes = 0;
+  const pendientes = [raiz];
+  while (pendientes.length > 0) {
+    const dir = pendientes.pop()!;
+    let nombres: string[];
+    try {
+      nombres = await readdir(dir);
+    } catch {
+      continue;
+    }
+    for (const n of nombres) {
+      const ruta = path.join(dir, n);
+      const st = await lstat(ruta).catch(() => null);
+      if (st === null) continue;
+      if (st.isDirectory()) pendientes.push(ruta);
+      else if (st.isFile()) {
+        bytes += st.size;
+        if (bytes > tope) return true;
+      }
+    }
+  }
+  return false;
 }
 
 /** Solo estas variables del proceso se copian (las pide Windows para arrancar cualquier programa). */
@@ -254,6 +303,14 @@ export interface DepsAreaJuego {
   rutas?(l: LenguajeJuego, version: string): string[];
   /** Carpeta donde se crean las temporales (por omisión la del sistema). */
   carpetaBase?: string;
+  /**
+   * Carpeta PROPIA del usuario para la caché de compilación (Go), que se conserva entre
+   * ejecuciones: la de datos de la app. Sin ella, la caché va dentro de la carpeta de cada
+   * ejecución y se borra al terminar (nunca en una carpeta de nombre fijo de la temporal).
+   */
+  carpetaCache?: string;
+  /** Tope de la caché (por omisión `LIMITES_JUEGO.cacheMaxBytes`). */
+  cacheMaxBytes?: number;
   /** Entorno del que se copian las pocas variables de arranque (por omisión `process.env`). */
   entornoBase?: NodeJS.ProcessEnv;
   lanzar?: LanzarJuego;
@@ -556,9 +613,10 @@ export class AreaJuego {
       if (lenguaje === 'sql') {
         await writeFile(path.join(carpeta, ARCHIVO_MOTOR_SQL), MOTOR_SQL_PYTHON, 'utf8');
       }
-      const variables = variablesJuego(lenguaje, path.join(base, 'wolfcore-juego-cache'));
+      const variables =
+        lenguaje === 'go' ? variablesJuego(lenguaje, await this.prepararCache(base, carpeta)) : {};
       for (const k of ['GOCACHE', 'GOPATH']) {
-        if (variables[k] !== undefined) await mkdir(variables[k], { recursive: true });
+        if (variables[k] !== undefined) await mkdir(variables[k], { recursive: true, mode: 0o700 });
       }
       const env = entornoJuego(this.deps.entornoBase ?? process.env, path.dirname(exe), carpeta, {
         rutas: this.deps.rutas?.(lenguaje, version) ?? [],
@@ -576,6 +634,36 @@ export class AreaJuego {
         );
       }
     }
+  }
+
+  private cacheRevisada: number | null = null;
+  private antiguaRetirada = false;
+
+  /**
+   * Dónde va la caché de compilación de esta ejecución. La persistente es la carpeta dada (la de
+   * datos de la app, solo del usuario) y tiene tope: si lo pasa se vacía entera, que para el
+   * compilador solo significa compilar de nuevo. Se mide como mucho una vez por intervalo y nunca
+   * con una compilación en marcha (hay una ejecución a la vez).
+   */
+  private async prepararCache(base: string, carpeta: string): Promise<string> {
+    if (!this.antiguaRetirada) {
+      this.antiguaRetirada = true;
+      await retirarCacheAntigua(path.join(base, CACHE_ANTIGUA));
+    }
+    const cache = this.deps.carpetaCache;
+    if (cache === undefined) return path.join(carpeta, 'cache');
+    const ahora = (this.deps.ahora ?? Date.now)();
+    if (this.cacheRevisada === null || ahora - this.cacheRevisada >= LIMITES_JUEGO.cacheRevisarMs) {
+      this.cacheRevisada = ahora;
+      const tope = this.deps.cacheMaxBytes ?? LIMITES_JUEGO.cacheMaxBytes;
+      if (await pasaDe(cache, tope)) {
+        await rm(cache, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }).catch(
+          () => undefined,
+        );
+      }
+    }
+    await mkdir(cache, { recursive: true, mode: 0o700 });
+    return cache;
   }
 
   private correr(c: Preparado, p: Paso): Promise<SalidaPaso> {
