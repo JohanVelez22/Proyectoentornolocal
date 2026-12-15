@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Play, Server, Stop } from '@vicons/ionicons5';
+import { CheckmarkCircleOutline, Play, Server, Stop } from '@vicons/ionicons5';
 import { NButton, NIcon, NSkeleton, NSpace, NTooltip } from 'naive-ui';
 import { computed, onMounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
@@ -163,10 +163,16 @@ watch(pestana, (p) => {
         class="acciones wc-acciones-vista"
         data-testid="acciones-servicios"
       >
-        <NSpace size="small" justify="end">
+        <!--
+          Segunda pasada del 15 dic: cada botón solo aparece si puede hacer algo (antes quedaban
+          los dos apagados sobre tres líneas de explicación). Sin nada que encender, una línea lo
+          dice y el detalle queda al pasar por encima o al enfocarla.
+        -->
+        <NSpace v-if="servicios.resumen.porArrancar || algunoEncendido" size="small" justify="end">
           <NButton
+            v-if="servicios.resumen.porArrancar"
             size="small"
-            :disabled="!servicios.resumen.porArrancar || ocupado('detenerTodo')"
+            :disabled="ocupado('detenerTodo')"
             :loading="ocupado('iniciarTodo')"
             type="primary"
             @click="iniciarTodo"
@@ -176,36 +182,32 @@ watch(pestana, (p) => {
             ></template>
             {{ textos.acciones.iniciarTodo }}
           </NButton>
-          <!-- Apagado, dice por qué al pasar por encima (como los demás botones con motivo). -->
-          <NTooltip :disabled="algunoEncendido">
-            <template #trigger>
-              <span class="envoltura-motivo">
-                <NButton
-                  size="small"
-                  type="error"
-                  ghost
-                  :disabled="!algunoEncendido || ocupado('iniciarTodo')"
-                  :loading="ocupado('detenerTodo')"
-                  data-testid="detener-todo"
-                  @click="detenerTodo"
-                >
-                  <template #icon
-                    ><NIcon><Stop /></NIcon
-                  ></template>
-                  {{ textos.acciones.detenerTodo }}
-                </NButton>
-              </span>
-            </template>
-            {{ textos.qa022.servicios.nadaEncendido }}
-          </NTooltip>
+          <NButton
+            v-if="algunoEncendido"
+            size="small"
+            type="error"
+            ghost
+            :disabled="ocupado('iniciarTodo')"
+            :loading="ocupado('detenerTodo')"
+            data-testid="detener-todo"
+            @click="detenerTodo"
+          >
+            <template #icon
+              ><NIcon><Stop /></NIcon
+            ></template>
+            {{ textos.acciones.detenerTodo }}
+          </NButton>
         </NSpace>
-        <!-- El motivo va debajo del botón desactivado, a la vista (no en un title). -->
-        <span
-          v-if="avisoIniciarTodo(servicios.resumen.porArrancar)"
-          class="aviso-nada"
-          role="status"
-          >{{ t.sinParaEncenderTodo }}</span
-        >
+        <NTooltip v-if="avisoIniciarTodo(servicios.resumen.porArrancar)" :width="320">
+          <template #trigger>
+            <span class="aviso-nada" role="status" tabindex="0">
+              <NIcon :size="14" aria-hidden="true"><CheckmarkCircleOutline /></NIcon>
+              {{ textos.p11e.servicios.nadaPendiente }}
+              <span class="wc-solo-lector">{{ t.sinParaEncenderTodo }}</span>
+            </span>
+          </template>
+          {{ t.sinParaEncenderTodo }}
+        </NTooltip>
       </div>
     </div>
 
@@ -216,8 +218,8 @@ watch(pestana, (p) => {
         :titulo="tp.servicios.titulo"
         :ayuda="resumenGrupo.conError ? tp.servicios.conErrorAyuda : tp.servicios.ayuda"
         :contador="
-          listo && !sinNingunServicio
-            ? tp.servicios.enMarcha(resumenGrupo.enMarcha, resumenGrupo.total)
+          listo && servicios.resumen.propios > 0
+            ? tp.servicios.enMarcha(servicios.resumen.encendidos, servicios.resumen.propios)
             : undefined
         "
         :alerta="
@@ -320,18 +322,22 @@ watch(pestana, (p) => {
   display: inline-flex;
 }
 .aviso-nada {
-  max-width: 420px;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--wc-esp-1);
+  border-radius: var(--wc-radio-sm);
   font-size: var(--wc-texto-sm);
-  opacity: 0.75;
-  text-align: right;
+  color: var(--wc-texto-secundario);
+  white-space: nowrap;
+}
+.aviso-nada:focus-visible {
+  outline: 2px solid var(--acento);
+  outline-offset: 2px;
 }
 /* Con poco ancho las acciones bajan bajo la descripción: todo a la izquierda, como el resto de la cabecera. */
 @media (max-width: 1100px) {
   .acciones {
     align-items: flex-start;
-  }
-  .aviso-nada {
-    text-align: left;
   }
 }
 .grupo-pantalla {

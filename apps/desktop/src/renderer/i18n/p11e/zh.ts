@@ -19,6 +19,15 @@ export const p11eZh: typeof p11eEs = {
     descripcion:
       '用这台电脑上已安装的环境练习和试验 PHP、JavaScript、Python、SQL、Go、Java 和 Bash。',
   },
+  inicio: {
+    avisos: '本机提示（{n}）',
+    avance: '已完成 {n}/{m} 步',
+    todoListo: '全部就绪：{n}/{m} 步',
+    iaInvitacion: '本地 AI（可选）：Zen-Pas 可以在您的电脑上离线回答。',
+  },
+  servicios: {
+    nadaPendiente: '没有需要启动的服务',
+  },
   errores: {
     'herramientas.juego_archivo':
       '此处无法打开或保存该文件（必须是不超过 256 KiB 的 .php、.js、.py、.sql、.go、.java 或 .sh 文本文件）。',

@@ -22,6 +22,15 @@ export const p11eEs = {
     descripcion:
       'Practique y pruebe PHP, JavaScript, Python, SQL, Go, Java y Bash con lo instalado en este equipo.',
   },
+  inicio: {
+    avisos: 'Avisos del equipo ({n})',
+    avance: '{n} de {m} pasos listos',
+    todoListo: 'Todo listo: {n} de {m} pasos',
+    iaInvitacion: 'IA local (opcional): Zen-Pas puede responder desde su equipo, sin internet.',
+  },
+  servicios: {
+    nadaPendiente: 'Nada pendiente de encender',
+  },
   errores: {
     'herramientas.juego_archivo':
       'Ese archivo no se puede abrir ni guardar aquí (debe ser texto .php, .js, .py, .sql, .go, .java o .sh de hasta 256 KiB).',

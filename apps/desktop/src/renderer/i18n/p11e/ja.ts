@@ -19,6 +19,16 @@ export const p11eJa: typeof p11eEs = {
     descripcion:
       'このコンピューターにインストール済みの環境で、PHP・JavaScript・Python・SQL・Go・Java・Bash を練習・試行できます。',
   },
+  inicio: {
+    avisos: 'このコンピューターのお知らせ（{n}）',
+    avance: '{m} 件中 {n} 件のステップが完了',
+    todoListo: '準備完了：{m} 件中 {n} 件',
+    iaInvitacion:
+      'ローカル AI（任意）：Zen-Pas はインターネットなしでこのコンピューターから回答できます。',
+  },
+  servicios: {
+    nadaPendiente: '起動待ちのものはありません',
+  },
   errores: {
     'herramientas.juego_archivo':
       'このファイルはここでは開けず、保存もできません（256 KiB までの .php、.js、.py、.sql、.go、.java、.sh テキストファイルが必要です）。',

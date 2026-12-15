@@ -19,6 +19,15 @@ export const p11eId: typeof p11eEs = {
     descripcion:
       'Berlatih dan coba PHP, JavaScript, Python, SQL, Go, Java, dan Bash dengan yang terpasang di komputer ini.',
   },
+  inicio: {
+    avisos: 'Pemberitahuan komputer ini ({n})',
+    avance: '{n} dari {m} langkah selesai',
+    todoListo: 'Semua siap: {n} dari {m} langkah',
+    iaInvitacion: 'AI lokal (opsional): Zen-Pas dapat menjawab dari komputer Anda, tanpa internet.',
+  },
+  servicios: {
+    nadaPendiente: 'Tidak ada yang perlu dinyalakan',
+  },
   errores: {
     'herramientas.juego_archivo':
       'Berkas itu tidak dapat dibuka atau disimpan di sini (harus berkas teks .php, .js, .py, .sql, .go, .java, atau .sh maksimal 256 KiB).',

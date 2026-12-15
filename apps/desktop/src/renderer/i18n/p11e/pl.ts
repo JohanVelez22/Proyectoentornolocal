@@ -19,6 +19,16 @@ export const p11ePl: typeof p11eEs = {
     descripcion:
       'Ćwicz i testuj PHP, JavaScript, Pythona, SQL, Go, Javę i Basha na tym, co jest zainstalowane na tym komputerze.',
   },
+  inicio: {
+    avisos: 'Powiadomienia tego komputera ({n})',
+    avance: 'Ukończono kroków: {n} z {m}',
+    todoListo: 'Wszystko gotowe: {n} z {m} kroków',
+    iaInvitacion:
+      'Lokalna SI (opcjonalnie): Zen-Pas może odpowiadać z Państwa komputera, bez internetu.',
+  },
+  servicios: {
+    nadaPendiente: 'Nie ma nic do uruchomienia',
+  },
   errores: {
     'herramientas.juego_archivo':
       'Tego pliku nie można tu otworzyć ani zapisać (musi to być plik tekstowy .php, .js, .py, .sql, .go, .java lub .sh do 256 KiB).',

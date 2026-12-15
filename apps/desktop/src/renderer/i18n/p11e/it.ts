@@ -19,6 +19,16 @@ export const p11eIt: typeof p11eEs = {
     descripcion:
       'Eserciti e provi PHP, JavaScript, Python, SQL, Go, Java e Bash con ciò che è installato su questo computer.',
   },
+  inicio: {
+    avisos: 'Avvisi del computer ({n})',
+    avance: '{n} di {m} passaggi completati',
+    todoListo: 'Tutto pronto: {n} di {m} passaggi',
+    iaInvitacion:
+      'IA locale (facoltativa): Zen-Pas può rispondere dal suo computer, senza internet.',
+  },
+  servicios: {
+    nadaPendiente: 'Niente da avviare',
+  },
   errores: {
     'herramientas.juego_archivo':
       'Questo file non può essere aperto né salvato qui (deve essere un testo .php, .js, .py, .sql, .go, .java o .sh fino a 256 KiB).',

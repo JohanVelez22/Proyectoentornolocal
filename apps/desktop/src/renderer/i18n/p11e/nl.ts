@@ -19,6 +19,16 @@ export const p11eNl: typeof p11eEs = {
     descripcion:
       'Oefen en probeer PHP, JavaScript, Python, SQL, Go, Java en Bash uit met wat op deze computer staat.',
   },
+  inicio: {
+    avisos: 'Meldingen van deze computer ({n})',
+    avance: '{n} van {m} stappen klaar',
+    todoListo: 'Alles klaar: {n} van {m} stappen',
+    iaInvitacion:
+      'Lokale AI (optioneel): Zen-Pas kan vanaf uw computer antwoorden, zonder internet.',
+  },
+  servicios: {
+    nadaPendiente: 'Niets om te starten',
+  },
   errores: {
     'herramientas.juego_archivo':
       'Dit bestand kan hier niet worden geopend of opgeslagen (het moet een tekstbestand .php, .js, .py, .sql, .go, .java of .sh van maximaal 256 KiB zijn).',

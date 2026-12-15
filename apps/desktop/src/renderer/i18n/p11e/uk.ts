@@ -19,6 +19,16 @@ export const p11eUk: typeof p11eEs = {
     descripcion:
       'Тренуйтеся та пробуйте PHP, JavaScript, Python, SQL, Go, Java і Bash на тому, що встановлено на цьому комп’ютері.',
   },
+  inicio: {
+    avisos: 'Сповіщення комп’ютера ({n})',
+    avance: 'Готово кроків: {n} із {m}',
+    todoListo: 'Усе готово: {n} із {m} кроків',
+    iaInvitacion:
+      'Локальний ШІ (необов’язково): Zen-Pas може відповідати з вашого комп’ютера, без інтернету.',
+  },
+  servicios: {
+    nadaPendiente: 'Немає чого запускати',
+  },
   errores: {
     'herramientas.juego_archivo':
       'Цей файл не можна відкрити чи зберегти тут (потрібен текстовий файл .php, .js, .py, .sql, .go, .java або .sh розміром до 256 КіБ).',
