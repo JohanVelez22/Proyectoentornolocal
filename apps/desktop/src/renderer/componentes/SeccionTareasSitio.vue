@@ -510,24 +510,29 @@ async function abrirRegistro(v: VistaTarea): Promise<void> {
 </template>
 
 <style scoped>
+/* Misma fila que Pruebas, PHP o Subdominios: sin relleno propio (antes era 16 px más alta). */
 .tareas {
-  padding: 8px 0;
+  font-size: var(--wc-texto-sm);
 }
 .cabeza {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: var(--wc-esp-2) var(--wc-esp-3);
+  min-height: calc(var(--wc-esp-6) + var(--wc-esp-1));
 }
 .etiqueta {
-  font-size: 13px;
+  font-size: var(--wc-texto-sm);
   font-weight: 600;
 }
 .tenue {
-  font-size: 12.5px;
-  opacity: 0.76;
+  color: var(--wc-texto-secundario);
+}
+.desplegar {
+  font-size: var(--wc-texto-xs);
 }
 .chevron {
+  margin-left: var(--wc-esp-1);
   transition: transform 0.15s ease;
 }
 .chevron.girado {

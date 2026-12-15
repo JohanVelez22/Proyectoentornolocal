@@ -50,9 +50,10 @@ async function confiar(): Promise<void> {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--esp-2, 8px);
+  gap: var(--wc-esp-2) var(--wc-esp-3);
   margin: 0;
-  font-size: 12px;
+  font-size: var(--wc-texto-xs);
+  line-height: var(--wc-interlineado);
   color: var(--texto-aviso);
 }
 .texto {
@@ -62,7 +63,7 @@ async function confiar(): Promise<void> {
 .confirmar {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: var(--wc-esp-1);
   max-width: 340px;
 }
 </style>

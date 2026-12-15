@@ -134,7 +134,9 @@ async function copiar(): Promise<void> {
 .cuerpo {
   display: flex;
   min-width: 0;
-  white-space: nowrap;
+  /* `pre` y no `nowrap`: el texto va partido en dos cajas y, con `nowrap`, el espacio con que
+     termina la primera se perdía («API de pedidos» se leía «APIde pedidos»). */
+  white-space: pre;
   border-radius: 4px;
 }
 .cuerpo:focus-visible {
