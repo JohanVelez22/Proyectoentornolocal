@@ -83,6 +83,7 @@ function copiar(texto: string): void {
       :captadores="captadores"
       :ocupado="ocupado"
       :error="errorLista"
+      @reintentar="recargar"
       @usar="usar"
       @apagar="apagar"
       @abrir="abrir"

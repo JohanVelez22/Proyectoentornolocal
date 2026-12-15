@@ -1,5 +1,11 @@
 <script setup lang="ts">
-import { CheckmarkCircle, CloudDownloadOutline, Open, Power } from '@vicons/ionicons5';
+import {
+  CheckmarkCircle,
+  CloudDownloadOutline,
+  EllipseOutline,
+  Open,
+  Power,
+} from '@vicons/ionicons5';
 import { NAlert, NButton, NIcon, NTag } from 'naive-ui';
 import { computed } from 'vue';
 import type { EstadoCaptador } from '../../shared/api';
@@ -74,8 +80,20 @@ const estado = computed(() => (props.captador.encendido ? 'encendido' : 'apagado
       «Recibe el correo…» entero y ENCIMA de los botones (ronda usuario): así «Instalar» queda al pie
       y a la misma altura que en las demás tarjetas, sin que el aviso lo empuje (F03: sin cortar).
     -->
-    <p v-if="captador.elegido" class="elegido" data-testid="captador-elegido">
-      <NIcon :size="14" aria-hidden="true"><CheckmarkCircle /></NIcon>
+    <!--
+      El verde y la marca solo cuando está ENCENDIDO (de verdad recibe el correo). Elegido pero
+      apagado o sin instalar, la misma línea va en gris con un círculo vacío: aún no recibe nada.
+    -->
+    <p
+      v-if="captador.elegido"
+      class="elegido"
+      :class="{ activo: captador.encendido }"
+      data-testid="captador-elegido"
+      :data-activo="captador.encendido ? 'si' : 'no'"
+    >
+      <NIcon :size="14" aria-hidden="true"
+        ><CheckmarkCircle v-if="captador.encendido" /><EllipseOutline v-else
+      /></NIcon>
       {{ t.captador.elegido }}
     </p>
     <footer class="botones">
@@ -210,7 +228,10 @@ const estado = computed(() => (props.captador.encendido ? 'encendido' : 'apagado
   margin: auto 0 0;
   font-size: var(--wc-texto-xs);
   font-weight: 600;
-  /* Bien hecho (15 dic): el captador que recibe el correo, en esmeralda con su marca y su texto. */
+  color: var(--wc-texto-secundario);
+}
+/* Bien hecho (15 dic): el captador que YA recibe el correo, en esmeralda con su marca y su texto. */
+.elegido.activo {
   color: var(--wc-hecho);
 }
 .elegido + .botones {

@@ -3,6 +3,7 @@ import { NSkeleton } from 'naive-ui';
 import type { EstadoCaptador, IdCaptador } from '../../shared/api';
 import { textos } from '../i18n';
 import AvisoPlegable from './AvisoPlegable.vue';
+import ErrorConAyuda from './comun/ErrorConAyuda.vue';
 import TarjetaCaptador from './TarjetaCaptador.vue';
 
 defineProps<{
@@ -17,6 +18,8 @@ const emit = defineEmits<{
   apagar: [id: IdCaptador];
   abrir: [captador: EstadoCaptador];
   instalar: [id: IdCaptador];
+  /** Volver a leer la lista tras un error. */
+  reintentar: [];
 }>();
 
 const t = textos.correo;
@@ -25,7 +28,15 @@ const t = textos.correo;
 <template>
   <section class="captadores" :aria-label="t.seccionCaptadores">
     <h3 class="titulo">{{ t.seccionCaptadores }}</h3>
-    <p v-if="error" class="error" role="alert">{{ t.errorLista }}: {{ error }}</p>
+    <!-- Error con salida (15 dic): reintentar y, si no basta, la pregunta ya escrita para Zen-Pas. -->
+    <ErrorConAyuda
+      v-if="error"
+      :titulo="t.errorLista"
+      :mensaje="error"
+      :herramienta="textos.nav.correo"
+      reintentar
+      @reintentar="emit('reintentar')"
+    />
     <NSkeleton v-else-if="captadores === null" height="120px" class="esqueleto" />
     <div v-else class="wc-rejilla-tarjetas wc-rejilla-tarjetas--estrecha">
       <TarjetaCaptador
@@ -60,11 +71,6 @@ const t = textos.correo;
 }
 .esqueleto {
   border-radius: var(--wc-radio-lg);
-}
-.error {
-  margin: 0;
-  color: var(--texto-error);
-  font-size: 13px;
 }
 .nota {
   margin: 0 0 6px;
