@@ -37,17 +37,18 @@ const estado = computed(() => (props.captador.encendido ? 'encendido' : 'apagado
       ></span>
       <div class="titulo">
         <strong class="nombre" :title="captador.nombre">{{ captador.nombre }}</strong>
+        <!-- Como en Servicios: el estado va bajo el nombre (antes lo recortaba: «Papercu…»). -->
         <span class="etiquetas">
+          <EstadoPunto
+            class="estado"
+            :estado="captador.instalado ? estado : 'apagado'"
+            :etiqueta="captador.instalado ? undefined : t.captador.noInstalado"
+          />
           <NTag v-if="captador.opcional" size="small" :bordered="false">{{
             t.captador.opcional
           }}</NTag>
         </span>
       </div>
-      <EstadoPunto
-        class="estado"
-        :estado="captador.instalado ? estado : 'apagado'"
-        :etiqueta="captador.instalado ? undefined : t.captador.noInstalado"
-      />
     </header>
 
     <NAlert v-if="captador.avisoMantenimiento" type="warning" class="aviso">

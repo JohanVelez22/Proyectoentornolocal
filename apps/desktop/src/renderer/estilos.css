@@ -173,7 +173,7 @@
   --wc-nav-dur: 200ms;
   --wc-nav-curva: cubic-bezier(0.4, 0, 0.2, 1);
   /* Tarjeta del catálogo de Herramientas: todas del mismo alto, en los 16 idiomas. */
-  --wc-alto-tarjeta-herr: 112px;
+  --wc-alto-tarjeta-herr: 124px;
   /* Fila de ajuste (título + descripción a la izquierda, control a la derecha). */
   --wc-fila-ajuste-min: 52px;
   /* Ítem de los menús emergentes de acciones (disco, «⋯»): lista limpia con icono. */
@@ -695,7 +695,7 @@ p.wc-descripcion-vista:not(.wc-cabecera-vista *) {
  * desplaza por debajo, difuminado. Con el efecto apagado o «reducir transparencia» es sólida.
  */
 :root[data-material='cristal'] {
-  --wc-cabecera-fondo: color-mix(in srgb, var(--wc-superficie-elevada) 80%, transparent);
+  --wc-cabecera-fondo: color-mix(in srgb, var(--wc-superficie-elevada) 88%, transparent);
   --wc-cabecera-desenfoque: blur(18px) saturate(160%);
 }
 @media (prefers-reduced-transparency: reduce) {

@@ -102,6 +102,7 @@ function ver(a: Aviso): void {
       <section
         v-if="problemas.total"
         class="problemas"
+        :class="{ 'con-error': problemas.hayError }"
         :aria-label="textos.panel.alertas.grupo(problemas.total)"
       >
         <h3>
@@ -195,10 +196,15 @@ function ver(a: Aviso): void {
 .problemas {
   margin-bottom: 12px;
   padding: 8px 12px;
-  border-radius: 8px;
-  border-left: 3px solid #dc2626;
-  background: rgba(220, 38, 38, 0.08);
+  border: 1px solid var(--wc-borde-suave);
+  border-radius: var(--wc-radio-md);
+  background: var(--wc-superficie-tarjeta);
   font-size: 13px;
+}
+/* Como en Inicio: el rojo solo cuando algo impide trabajar (segunda pasada del 15 dic). */
+.problemas.con-error {
+  border-color: color-mix(in srgb, var(--texto-error) 45%, transparent);
+  background: color-mix(in srgb, var(--texto-error) 7%, var(--wc-superficie-tarjeta));
 }
 .problemas h3 {
   display: flex;
