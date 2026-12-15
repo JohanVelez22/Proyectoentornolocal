@@ -96,9 +96,12 @@ function objeto(v: unknown, nombre: string): Record<string, unknown> {
   return v as Record<string, unknown>;
 }
 
-/** Ruta de un archivo elegido en un diálogo de esta sesión (para abrir o el que se guardó). */
+/**
+ * Ruta de una grabación de esta sesión: la que se eligió para reproducir o la que se acaba de
+ * guardar. Una ruta elegida para otra cosa (abrir o guardar otro archivo) no vale aquí.
+ */
 function rutaElegida(s: ContextoTerminalRemota, v: unknown): string {
-  return s.elegidas.exigirAlguno(v, 'archivo', ['abrir', 'guardar']);
+  return s.elegidas.exigir(v, 'archivo', 'cast');
 }
 
 /** Host guardado de la configuración (sin secretos), sin su id. */
@@ -298,13 +301,13 @@ export const MANEJADORES_TERMINAL_REMOTA = {
     if (!destino) return null;
     const r = await n.terminalRemota.guardarGrabacion(sesion, destino);
     // La ruta final (puede ser «nombre (1).cast») sirve luego para reproducirla o subirla.
-    s.elegidas.registrar(r.ruta, 'guardar');
+    s.elegidas.registrar(r.ruta, 'cast');
     return r;
   },
   'terminalRemota.descartarGrabacion': (n, _s, id) =>
     n.terminalRemota.descartarGrabacion(idSesion(id)),
   'terminalRemota.elegirCast': async (_n, s) =>
-    s.elegidas.registrar(await s.elegirArchivo(['cast'])),
+    s.elegidas.registrar(await s.elegirArchivo(['cast']), 'cast'),
   'terminalRemota.abrirCast': (n, s, ruta) => n.terminalRemota.abrirCast(rutaElegida(s, ruta)),
   'terminalRemota.revisarCast': (n, s, ruta) => n.terminalRemota.revisarCast(rutaElegida(s, ruta)),
   'terminalRemota.servidorAsciinema': (n) => n.terminalRemota.servidorAsciinema(),

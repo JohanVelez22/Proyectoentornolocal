@@ -177,3 +177,32 @@ describe('requisitos de Nuevo proyecto (solo tipo, plantilla y starter kit)', ()
     }
   });
 });
+
+describe('rutas: red y mayúsculas (refuerzos)', () => {
+  it('carpetaExistente no toca una ruta de red, salvo la elegida en un diálogo', async () => {
+    const { carpetaExistente } = await import('../src/main/validacion');
+    for (const r of ['\\\\equipo\\recurso', '//equipo/recurso', '\\\\?\\C:\\Windows']) {
+      await expect(carpetaExistente(r)).rejects.toThrow('La ruta no es una carpeta');
+    }
+    // Con `red: true` se consulta (aquí no existe: el mismo error, pero tras mirar).
+    await expect(
+      carpetaExistente('\\\\127.0.0.1\\no-existe-wolfcore\\x', { red: true }),
+    ).rejects.toThrow('La ruta no es una carpeta');
+    expect(await carpetaExistente(process.cwd())).toBe(process.cwd());
+  });
+
+  it('RutasElegidas: fuera de Windows las mayúsculas distinguen; en Windows no', async () => {
+    const { RutasElegidas } = await import('../src/main/validacion');
+    const linux = new RutasElegidas('linux');
+    linux.registrar('/home/u/Datos');
+    expect(linux.tiene('/home/u/Datos')).toBe(true);
+    expect(linux.tiene('/home/u/Datos/')).toBe(true);
+    expect(linux.tiene('/home/u/datos')).toBe(false);
+    const mac = new RutasElegidas('darwin');
+    mac.registrar('/Users/u/Datos');
+    expect(mac.tiene('/Users/u/DATOS')).toBe(false);
+    const win = new RutasElegidas('win32');
+    win.registrar('C:\\Users\\U\\Datos');
+    expect(win.tiene('c:/users/u/datos/')).toBe(true);
+  });
+});

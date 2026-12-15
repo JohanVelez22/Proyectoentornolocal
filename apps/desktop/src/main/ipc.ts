@@ -1842,7 +1842,7 @@ const TABLA: Record<RutaIpc, Manejador> = {
       b,
       carpeta === undefined
         ? undefined
-        : await carpetaExistente(s.elegidas.exigir(carpeta, 'carpeta')),
+        : await carpetaExistente(s.elegidas.exigir(carpeta, 'carpeta'), { red: true }),
     );
   },
   'bd.importar': (n, _s, motor, origen, destino, opciones) => {
@@ -3206,12 +3206,12 @@ const TABLA: Record<RutaIpc, Manejador> = {
   // «Mi plantilla» desde una carpeta: la ruta tiene que salir del diálogo «Elegir carpeta».
   'plantillas.vistaPreviaCarpeta': async (n, s, carpeta, opciones) =>
     n.plantillas.vistaPreviaCarpeta(
-      await carpetaExistente(s.elegidas.exigir(carpeta, 'carpeta')),
+      await carpetaExistente(s.elegidas.exigir(carpeta, 'carpeta'), { red: true }),
       opcionesPlantilla(opciones, false),
     ),
   'plantillas.guardarCarpeta': async (n, s, carpeta, opciones) =>
     n.plantillas.guardarDesdeCarpeta(
-      await carpetaExistente(s.elegidas.exigir(carpeta, 'carpeta')),
+      await carpetaExistente(s.elegidas.exigir(carpeta, 'carpeta'), { red: true }),
       opcionesPlantilla(opciones, true),
     ),
   'plantillas.renombrar': (n, _s, id, nombre) =>

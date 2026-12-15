@@ -458,9 +458,15 @@ export function urlAbrible(v: unknown): string {
   return urlHttp(v);
 }
 
-/** Devuelve la ruta absoluta si existe y es una carpeta. */
-export async function carpetaExistente(v: unknown): Promise<string> {
-  const ruta = resolve(texto(v, 'ruta'));
+/**
+ * Devuelve la ruta absoluta si existe y es una carpeta. Una ruta de red (`\\equipo\recurso`) no se
+ * toca siquiera (consultarla ya abre una sesión con ese equipo), salvo con `red: true`, que es
+ * solo para una carpeta que la persona eligió en un diálogo del sistema.
+ */
+export async function carpetaExistente(v: unknown, o: { red?: boolean } = {}): Promise<string> {
+  const cruda = texto(v, 'ruta');
+  if (o.red !== true && /^[\\/]{2}/.test(cruda)) throw new Error('La ruta no es una carpeta');
+  const ruta = resolve(cruda);
   try {
     if ((await stat(ruta)).isDirectory()) return ruta;
   } catch {
@@ -660,6 +666,8 @@ export function ramaPhp(v: unknown): string | null {
 export type PropositoRuta =
   | 'abrir'
   | 'guardar'
+  /** Una grabación de terminal (`.cast`) elegida para reproducir o recién guardada. */
+  | 'cast'
   | 'editor'
   | 'compartir'
   | 'recibir'
@@ -679,9 +687,17 @@ export class RutasElegidas {
   /** Clave de la ruta → para qué se eligió: leer (diálogo de abrir) o escribir (guardar como). */
   private readonly rutas = new Map<string, Set<PropositoRuta>>();
 
-  /** Misma ruta aunque cambien mayúsculas, separadores o la barra final (Windows). */
+  /** `plataforma`: solo para pruebas (por defecto, la del proceso). */
+  constructor(private readonly plataforma: NodeJS.Platform = process.platform) {}
+
+  /**
+   * Misma ruta aunque cambie la barra final y, solo en Windows (donde no distinguen), las
+   * mayúsculas y los separadores. En Linux y macOS `Datos` y `datos` son carpetas distintas.
+   */
   private clave(ruta: string): string {
-    return resolve(ruta).replace(/\//g, '\\').replace(/\\+$/, '').toLowerCase();
+    const r = resolve(ruta);
+    if (this.plataforma !== 'win32') return r.length > 1 ? r.replace(/[\\/]+$/, '') || r : r;
+    return r.replace(/\//g, '\\').replace(/\\+$/, '').toLowerCase();
   }
 
   registrar(ruta: string | null, proposito: PropositoRuta = 'abrir'): string | null {
