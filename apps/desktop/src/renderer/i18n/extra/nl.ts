@@ -78,6 +78,7 @@ export const nlExtra: TextosParciales = {
       ...agendaNl.codigos,
       ...editoresNl.codigos,
       ...githubNl.codigos,
+      ...p11dNl.codigos,
       ...piezasTerminalNl.codigos,
       ...instalacionesNl.codigos,
       ...exportarProyectoNl.codigos,

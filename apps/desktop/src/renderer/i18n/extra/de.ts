@@ -78,6 +78,7 @@ export const deExtra: TextosParciales = {
       ...agendaDe.codigos,
       ...editoresDe.codigos,
       ...githubDe.codigos,
+      ...p11dDe.codigos,
       ...piezasTerminalDe.codigos,
       ...instalacionesDe.codigos,
       ...exportarProyectoDe.codigos,

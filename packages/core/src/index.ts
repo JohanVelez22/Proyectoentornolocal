@@ -202,6 +202,8 @@ export * from './telegram/ordenes';
 export * from './telegram/agendaOrdenes';
 export * from './telegram/seguridad';
 export * from './telegram/servicio';
+export * from './whatsapp/cliente';
+export * from './whatsapp/servicio';
 export * from './chat/almacen';
 export * from './chat/guardia';
 export * from './chat/limites';

@@ -73,6 +73,7 @@ export const jaExtra: TextosParciales = {
       ...agendaJa.codigos,
       ...editoresJa.codigos,
       ...githubJa.codigos,
+      ...p11dJa.codigos,
       ...piezasTerminalJa.codigos,
       ...instalacionesJa.codigos,
       ...exportarProyectoJa.codigos,

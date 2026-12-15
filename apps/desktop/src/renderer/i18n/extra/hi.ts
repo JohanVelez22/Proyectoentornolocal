@@ -74,6 +74,7 @@ export const hiExtra: TextosParciales = {
       ...agendaHi.codigos,
       ...editoresHi.codigos,
       ...githubHi.codigos,
+      ...p11dHi.codigos,
       ...piezasTerminalHi.codigos,
       ...instalacionesHi.codigos,
       ...exportarProyectoHi.codigos,

@@ -186,6 +186,11 @@ export class Rutas {
     return path.join(this.base, 'etc', 'telegram.json');
   }
 
+  /** Configuración de los avisos por WhatsApp (P11), sin el token: etc/whatsapp.json. */
+  whatsapp(): string {
+    return path.join(this.base, 'etc', 'whatsapp.json');
+  }
+
   /** Registro local de lo recibido y enviado por Telegram (sin el token): run/telegram-registro.json. */
   telegramRegistro(): string {
     return path.join(this.base, 'run', 'telegram-registro.json');

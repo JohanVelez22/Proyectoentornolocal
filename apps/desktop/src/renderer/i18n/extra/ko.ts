@@ -72,6 +72,7 @@ export const koExtra: TextosParciales = {
       ...agendaKo.codigos,
       ...editoresKo.codigos,
       ...githubKo.codigos,
+      ...p11dKo.codigos,
       ...piezasTerminalKo.codigos,
       ...instalacionesKo.codigos,
       ...exportarProyectoKo.codigos,

@@ -615,6 +615,16 @@ const api: ApiEntorno = {
     limpiar: () => invocar('avisos.limpiar'),
     configurar: (cambios) => invocar('avisos.configurar', cambios),
   },
+  whatsapp: {
+    estado: () => invocar('whatsapp.estado'),
+    configurar: (cambios) => invocar('whatsapp.configurar', cambios),
+    guardarToken: (token) => invocar('whatsapp.guardarToken', token),
+    borrarToken: (confirmado) => invocar('whatsapp.borrarToken', confirmado),
+    comprobar: () => invocar('whatsapp.comprobar'),
+    probarEnvio: (cual, ejemplo, confirmado) =>
+      invocar('whatsapp.probarEnvio', cual, ejemplo, confirmado),
+    desvincular: (confirmado) => invocar('whatsapp.desvincular', confirmado),
+  },
   telegram: {
     estado: () => invocar('telegram.estado'),
     guardarToken: (token) => invocar('telegram.guardarToken', token),

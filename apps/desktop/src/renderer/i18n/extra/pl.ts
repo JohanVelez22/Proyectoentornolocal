@@ -83,6 +83,7 @@ export const plExtra: TextosParciales = {
       ...agendaPl.codigos,
       ...editoresPl.codigos,
       ...githubPl.codigos,
+      ...p11dPl.codigos,
       ...piezasTerminalPl.codigos,
       ...instalacionesPl.codigos,
       ...exportarProyectoPl.codigos,

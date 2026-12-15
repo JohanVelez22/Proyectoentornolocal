@@ -83,6 +83,7 @@ export const ruExtra: TextosParciales = {
       ...agendaRu.codigos,
       ...editoresRu.codigos,
       ...githubRu.codigos,
+      ...p11dRu.codigos,
       ...piezasTerminalRu.codigos,
       ...instalacionesRu.codigos,
       ...exportarProyectoRu.codigos,

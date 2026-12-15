@@ -72,6 +72,7 @@ export const zhExtra: TextosParciales = {
       ...agendaZh.codigos,
       ...editoresZh.codigos,
       ...githubZh.codigos,
+      ...p11dZh.codigos,
       ...piezasTerminalZh.codigos,
       ...instalacionesZh.codigos,
       ...exportarProyectoZh.codigos,

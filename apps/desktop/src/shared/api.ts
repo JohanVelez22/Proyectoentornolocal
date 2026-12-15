@@ -94,6 +94,8 @@ import type {
   AccionRemota,
   EventoTelegram,
   EstadoTelegram,
+  EstadoWhatsApp,
+  CambiosWhatsApp,
   TipoAviso,
   AvisoCurl,
   EstadoLaboratorio,
@@ -4005,6 +4007,28 @@ export interface ApiEntorno {
    * Telegram (G3t): avisos y órdenes desde UN chat privado aprobado. El token se pega una vez, se
    * guarda cifrado y no vuelve nunca a la ventana (solo sus cuatro últimos caracteres).
    */
+  /**
+   * P11: avisos por WhatsApp con la API oficial de Meta (WhatsApp Cloud API). El token nunca
+   * vuelve a la ventana: solo si existe y sus cuatro últimos caracteres.
+   */
+  whatsapp: {
+    estado(): Promise<EstadoWhatsApp>;
+    configurar(cambios: CambiosWhatsApp): Promise<EstadoWhatsApp>;
+    /** Comprueba el token con Meta (lee el número) y solo entonces lo guarda cifrado. */
+    guardarToken(token: string): Promise<EstadoWhatsApp>;
+    /** Borra el token y apaga los avisos: exige `confirmado: true`. */
+    borrarToken(confirmado: boolean): Promise<EstadoWhatsApp>;
+    /** Vuelve a leer el número y el estado de la plantilla de avisos. */
+    comprobar(): Promise<EstadoWhatsApp>;
+    /** Mensaje de prueba real al número de destino: exige `confirmado: true`. */
+    probarEnvio(
+      cual: 'meta' | 'avisos',
+      ejemplo: { titulo: string; cuerpo: string },
+      confirmado: boolean,
+    ): Promise<EstadoWhatsApp>;
+    /** Borra el token y toda la configuración: exige `confirmado: true`. */
+    desvincular(confirmado: boolean): Promise<EstadoWhatsApp>;
+  };
   telegram: {
     estado(): Promise<EstadoTelegram>;
     /** Valida el formato y `getMe`; solo entonces lo guarda cifrado y empieza a escuchar. */
@@ -4934,6 +4958,13 @@ export const RUTAS_IPC = [
   'avisos.marcarLeidos',
   'avisos.limpiar',
   'avisos.configurar',
+  'whatsapp.estado',
+  'whatsapp.configurar',
+  'whatsapp.guardarToken',
+  'whatsapp.borrarToken',
+  'whatsapp.comprobar',
+  'whatsapp.probarEnvio',
+  'whatsapp.desvincular',
   'telegram.estado',
   'telegram.guardarToken',
   'telegram.borrarToken',

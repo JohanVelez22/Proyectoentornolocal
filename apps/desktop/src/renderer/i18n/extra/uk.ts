@@ -83,6 +83,7 @@ export const ukExtra: TextosParciales = {
       ...agendaUk.codigos,
       ...editoresUk.codigos,
       ...githubUk.codigos,
+      ...p11dUk.codigos,
       ...piezasTerminalUk.codigos,
       ...instalacionesUk.codigos,
       ...exportarProyectoUk.codigos,

@@ -54,7 +54,8 @@ describe('pantalla Telegram: ruta y navegación', () => {
       'seguridad',
     ]);
     expect(GRUPOS_NAV.flatMap((g) => g.secciones)).toContain('telegram');
-    expect(diccionarios['es'].nav.telegram).toBe('Telegram');
+    // P11: el elemento de la navegación pasa a ser «Control remoto» (Telegram y WhatsApp dentro).
+    expect(diccionarios['es'].nav.telegram).toBe('Control remoto');
   });
 
   it('el indicador llega en un solo clic: ruta con pestaña explícita y foco, y la vista lo aplica', () => {
@@ -201,9 +202,11 @@ describe('textos de la pantalla Telegram en los 16 idiomas', () => {
         expect(marcas(v), `${id}.${k}`).toEqual(marcas(base[k]!));
       }
       expect(
-        (diccionarios as unknown as Record<string, { nav: { telegram: string } }>)[id]!.nav
-          .telegram,
-      ).toBe('Telegram');
+        (diccionarios as unknown as Record<string, { nav: { telegram: string } }>)[
+          id
+        ]!.nav.telegram.trim(),
+        id,
+      ).not.toBe('');
     }
   });
 

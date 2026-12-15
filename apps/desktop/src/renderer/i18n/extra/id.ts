@@ -75,6 +75,7 @@ export const idExtra: TextosParciales = {
       ...agendaId.codigos,
       ...editoresId.codigos,
       ...githubId.codigos,
+      ...p11dId.codigos,
       ...piezasTerminalId.codigos,
       ...instalacionesId.codigos,
       ...exportarProyectoId.codigos,

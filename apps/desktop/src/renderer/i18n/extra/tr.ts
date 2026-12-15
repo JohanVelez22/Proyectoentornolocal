@@ -76,6 +76,7 @@ export const trExtra: TextosParciales = {
       ...agendaTr.codigos,
       ...editoresTr.codigos,
       ...githubTr.codigos,
+      ...p11dTr.codigos,
       ...piezasTerminalTr.codigos,
       ...instalacionesTr.codigos,
       ...exportarProyectoTr.codigos,
