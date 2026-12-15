@@ -5,6 +5,8 @@
  * plazo y todo se puede cancelar.
  */
 
+import { cuerpoAcotado } from './cuerpo';
+
 /** Servidor oficial. Solo las pruebas lo cambian (por un servidor falso local). */
 export const BASE_VELOCIDAD = 'https://speed.cloudflare.com';
 
@@ -93,6 +95,15 @@ const SIN_DATOS: RequestInit = {
   redirect: 'error',
 };
 
+/**
+ * Las respuestas de la latencia y de la subida no llevan datos que interesen: se leen con tope y,
+ * si el servidor manda de más, se corta ahí (no gasta datos ni memoria de la persona).
+ */
+export const MAX_RESPUESTA_VACIA = 64 * 1024;
+async function descartarRespuesta(resp: Response): Promise<void> {
+  await cuerpoAcotado(resp, MAX_RESPUESTA_VACIA);
+}
+
 export async function medirVelocidad(o: OpcionesVelocidad = {}): Promise<ResultadoVelocidad> {
   const base = (o.base ?? BASE_VELOCIDAD).replace(/\/+$/, '');
   const pedir = o.fetch ?? fetch;
@@ -122,7 +133,7 @@ export async function medirVelocidad(o: OpcionesVelocidad = {}): Promise<Resulta
         ...SIN_DATOS,
         signal: con(PLAZO_LATENCIA_MS),
       });
-      await resp.arrayBuffer();
+      await descartarRespuesta(resp);
       if (!resp.ok) throw new Error(`El servidor de la prueba respondió ${resp.status}`);
       if (i > 0) {
         const ms = ahora() - t0;
@@ -205,7 +216,7 @@ export async function medirVelocidad(o: OpcionesVelocidad = {}): Promise<Resulta
           body: n === trozo.byteLength ? trozo : trozo.subarray(0, n),
           signal: senal,
         });
-        await resp.arrayBuffer();
+        await descartarRespuesta(resp);
         if (!resp.ok) throw new Error(`El servidor de la prueba respondió ${resp.status}`);
         r.bytesSubidos += n;
         o.alMuestra?.({
