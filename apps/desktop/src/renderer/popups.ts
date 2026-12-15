@@ -16,6 +16,7 @@
  */
 import type { GlobalThemeOverrides } from 'naive-ui';
 import type { TemaResuelto } from './temas';
+import { materialDe } from './material';
 import { FONDO_CRISTAL } from './temas';
 import { asegurar, contraste, fundir, rgba } from './utilidades/colores';
 
@@ -56,6 +57,7 @@ export function popupDe(r: TemaResuelto, cristal: boolean): TokensPopup {
   const tinte = (c: string): string =>
     wolfcore ? fundir(r.primario, r.oscuro ? 0.06 : 0.04, c) : c;
   const conCristal = cristal && wolfcore;
+  const material = materialDe(r, false);
   const base = conCristal ? tinte(r.oscuro ? '#1e202c' : '#ffffff') : tinte(r.flotante);
   const fondo = conCristal ? rgba(base, ALFA_POPUP_CRISTAL) : base;
   const borde = conCristal && r.oscuro ? 'rgba(255, 255, 255, 0.12)' : r.borde;
@@ -91,7 +93,8 @@ export function popupDe(r: TemaResuelto, cristal: boolean): TokensPopup {
     seleccion,
     seleccionHover,
     textoSeleccion,
-    sombra: r.oscuro ? '0 8px 24px rgba(0, 0, 0, 0.4)' : '0 8px 24px rgba(31, 38, 80, 0.16)',
+    // Material de cristal: filo de luz arriba, por dentro, y dos sombras suaves (material.ts).
+    sombra: `inset 0 1px 0 ${material.filo}, ${material.sombraFlotante}`,
     cristal: conCristal,
   };
 }

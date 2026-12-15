@@ -49,11 +49,16 @@ describe('.wc-tarjeta-tema: estilo', () => {
     );
   });
 
-  it('el desenfoque solo va con el cristal', () => {
-    const sin = css.replace(/:root\[data-cristal='si'\] \.wc-tarjeta-tema \{[^}]*\}/, '');
-    const tras = sin.slice(sin.indexOf('.wc-tarjeta-tema {'));
+  // Convención del 15 dic: las tarjetas son contenido y van por decenas en una rejilla, así que ya no
+  // llevan `backdrop-filter` ni con el cristal (antes sí). El desenfoque del material vive solo en
+  // el velo de diálogos y cajones (prueba material-cristal).
+  it('las tarjetas no llevan desenfoque, tampoco con el cristal (casi sólidas)', () => {
+    const tras = css.slice(css.indexOf('.wc-tarjeta-tema {'));
     expect(tras).not.toMatch(/backdrop-filter:\s*var\(--wc-tarjeta/);
-    expect(css).toMatch(/:root\[data-cristal='si'\] \.wc-tarjeta-tema \{[^}]*backdrop-filter/);
+    expect(css).not.toContain('--wc-tarjeta-desenfoque');
+    const cristal = /:root\[data-cristal='si'\] \.wc-tarjeta-tema \{([^}]*)\}/.exec(css);
+    expect(cristal?.[1]).toContain('var(--wc-superficie-tarjeta) 82%');
+    expect(cristal?.[1]).not.toContain('backdrop-filter');
   });
 });
 

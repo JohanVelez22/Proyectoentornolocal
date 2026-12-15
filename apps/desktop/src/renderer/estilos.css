@@ -107,7 +107,6 @@
   /* Tope de todas las anteriores: la prueba comprueba el contraste con este valor. */
   --wc-tarjeta-tinte-max: 0.08;
   --wc-tarjeta-brillo: rgba(255, 255, 255, 0.75);
-  --wc-tarjeta-desenfoque: blur(14px) saturate(150%);
   /* Relleno único de las tarjetas con tema y separación única de sus rejillas (revisión de diseño, 3 dic). */
   --wc-tarjeta-pad: var(--wc-esp-4);
   --wc-rejilla-hueco: var(--wc-esp-3);
@@ -183,6 +182,36 @@
    */
   --wc-esqueleto-base: color-mix(in srgb, var(--wc-texto-principal) 6%, transparent);
   --wc-esqueleto-brillo: color-mix(in srgb, var(--wc-texto-principal) 11%, transparent);
+  /*
+   * Material de cristal (ronda del 15 dic): lo que distingue a una capa que flota (menú lateral,
+   * cabecera, diálogos, cajones, menús, paleta Ctrl+K y avisos). Los valores de cada tema los
+   * calcula `materialDe` (material.ts) y App.vue los pone en <html>; estos son los de WolfCore
+   * claro, de respaldo. Se aplican más abajo («Capas de cristal»), nunca pantalla por pantalla.
+   *  - filo: la arista superior atrapa la luz (una línea de 1 px por dentro);
+   *  - sombra: una de contacto y otra amplia y suave; la de diálogos y cajones es mayor;
+   *  - velo: el color que cubre la aplicación detrás de un diálogo, y su desenfoque (la única capa
+   *    con `backdrop-filter`; `none` con el efecto apagado o con «reducir transparencia»).
+   */
+  --wc-cristal-filo: rgba(255, 255, 255, 0.85);
+  --wc-cristal-sombra: 0 1px 2px rgba(20, 24, 40, 0.06), 0 10px 28px -6px rgba(20, 24, 40, 0.18);
+  --wc-cristal-sombra-modal:
+    0 2px 4px rgba(20, 24, 40, 0.05), 0 24px 64px -12px rgba(20, 24, 40, 0.28);
+  --wc-velo: rgba(24, 28, 48, 0.4);
+  --wc-velo-desenfoque: none;
+  /* Luz ambiental del fondo con cristal: dos halos del acento, tan tenues que el texto no lo nota. */
+  --wc-cristal-halo-a: 0.07;
+  --wc-cristal-halo-b: 0.05;
+  /*
+   * Estado «bien hecho» (EstadoHecho.vue y `.wc-hecho`): verde esmeralda para lo que quedó
+   * configurado correctamente. Siempre con icono y texto, nunca solo el color. El texto llega a
+   * 4,5:1 sobre la tarjeta, la superficie elevada y su propio tinte en los 31 temas (prueba
+   * material-cristal). `--wc-hecho-dur` es la transición breve al pasar a hecho.
+   */
+  --wc-hecho: #047857;
+  --wc-hecho-fondo: #e8f1f0;
+  --wc-hecho-borde: #99c7bb;
+  --wc-sobre-hecho: #fcfcfd;
+  --wc-hecho-dur: 220ms;
 }
 :root[data-tema='oscuro'] {
   --wc-superficie-pagina: #14151a;
@@ -199,6 +228,19 @@
   --wc-calidad-baja: #f87171;
   --wc-calidad-media: #fb923c;
   --wc-calidad-alta: #4ade80;
+}
+/* Material de cristal y «bien hecho» en el tema oscuro (respaldo; ver `materialDe`). */
+:root[data-tema='oscuro'] {
+  --wc-cristal-filo: rgba(255, 255, 255, 0.1);
+  --wc-cristal-sombra: 0 1px 2px rgba(0, 0, 0, 0.4), 0 10px 28px -6px rgba(0, 0, 0, 0.55);
+  --wc-cristal-sombra-modal: 0 2px 4px rgba(0, 0, 0, 0.4), 0 24px 64px -12px rgba(0, 0, 0, 0.7);
+  --wc-velo: rgba(4, 5, 10, 0.6);
+  --wc-cristal-halo-a: 0.1;
+  --wc-cristal-halo-b: 0.07;
+  --wc-hecho: #34d399;
+  --wc-hecho-fondo: #1f3634;
+  --wc-hecho-borde: #256552;
+  --wc-sobre-hecho: #1b1c23;
 }
 :root:is(:lang(hi), :lang(th)) {
   --wc-interlineado: 1.7;
@@ -273,24 +315,49 @@ body {
 }
 
 /*
- * Efecto de cristal (G1b): fondo con degradado suave y superficies translúcidas sobre él, como el
- * cristal líquido de Apple. Solo con data-cristal='si' (App.vue lo pone si la preferencia está
- * activa, el equipo soporta backdrop-filter y no pide menos transparencia); sin él, todo es sólido.
- * Las paradas del degradado están en FONDO_CRISTAL (tema.ts); el texto conserva AA sobre cada una
- * (prueba contraste-tokens).
+ * Efecto de cristal (G1b, rehecho como material el 15 dic): fondo con degradado suave y dos halos
+ * tenues del acento, y superficies translúcidas sobre él. Solo con data-cristal='si' (App.vue lo
+ * pone en los temas WolfCore si la preferencia está activa, el equipo soporta backdrop-filter y no
+ * pide menos transparencia); sin él, todo es sólido. Las paradas del degradado están en
+ * FONDO_CRISTAL (tema.ts) y los halos en `--wc-cristal-halo-*`; el texto conserva AA sobre cada
+ * parada también con el halo encima (pruebas contraste-tokens y material-cristal).
  *
  * Nitidez: las superficies NO llevan `backdrop-filter`. Chromium pone cada elemento con ese filtro
  * en una capa propia y transparente, y en una capa así el texto pierde el suavizado ClearType de
  * Windows (pasa a gris): toda la interfaz se veía borrosa, más con escala alta. Detrás de la barra
- * lateral, la cabecera y las tarjetas solo está el degradado fijo del fondo, así que difuminarlo no
- * cambiaba nada a la vista; la translucidez y el degradado se conservan. Medido en una captura: el
- * texto de una tarjeta pasó de 10 % a 37 % de píxeles con subpíxel de color (el de ClearType).
+ * lateral, la cabecera y las tarjetas solo está el fondo fijo, así que difuminarlo no cambiaba nada
+ * a la vista; la translucidez se conserva. El único `backdrop-filter` del material está en el velo
+ * de diálogos y cajones (más abajo), que no lleva texto.
  */
 :root[data-cristal='si'] body {
-  background: linear-gradient(135deg, #f8f9fc 0%, #f4f6fc 50%, #f7f5fc 100%) fixed;
+  background:
+    radial-gradient(
+      70vw 60vh at 0% 0%,
+      rgba(var(--acento-rgb), var(--wc-cristal-halo-a)),
+      transparent 70%
+    ),
+    radial-gradient(
+      60vw 70vh at 100% 100%,
+      rgba(var(--acento-rgb), var(--wc-cristal-halo-b)),
+      transparent 70%
+    ),
+    linear-gradient(135deg, #f8f9fc 0%, #f4f6fc 50%, #f7f5fc 100%);
+  background-attachment: fixed;
 }
 :root[data-cristal='si'][data-tema='oscuro'] body {
-  background: linear-gradient(135deg, #0f1016 0%, #14162a 50%, #1a1530 100%) fixed;
+  background:
+    radial-gradient(
+      70vw 60vh at 0% 0%,
+      rgba(var(--acento-rgb), var(--wc-cristal-halo-a)),
+      transparent 70%
+    ),
+    radial-gradient(
+      60vw 70vh at 100% 100%,
+      rgba(var(--acento-rgb), var(--wc-cristal-halo-b)),
+      transparent 70%
+    ),
+    linear-gradient(135deg, #0f1016 0%, #14162a 50%, #1a1530 100%);
+  background-attachment: fixed;
 }
 :root[data-cristal='si'] .n-card:not(.n-modal) {
   box-shadow: 0 4px 18px rgba(31, 38, 80, 0.08);
@@ -532,10 +599,157 @@ p.wc-descripcion-vista:not(.wc-cabecera-vista *) {
 :root[data-tema='oscuro'] .n-drawer {
   border-left: 1px solid var(--wc-borde);
 }
-/* Diálogos y cajones flotan sobre el velo con una sombra suave en ambos temas. */
+
+/*
+ * Capas de cristal (ronda del 15 dic): el material de `material.ts` aplicado a todo lo que flota,
+ * en los 31 temas. Reglas del material:
+ *  - el filo de luz va por dentro, arriba (en el cajón, en el canto por donde entra);
+ *  - la profundidad la dan dos sombras suaves, nunca un borde grueso;
+ *  - radios de la escala: 14 px en diálogos, cajones y avisos grandes; 10 px en menús y mensajes;
+ *  - el desenfoque está SOLO en el velo (una capa a la vez, sin texto): lo de detrás se difumina y
+ *    el diálogo, opaco, conserva el texto nítido. Nunca en tarjetas ni en filas de una lista.
+ * Con el efecto apagado, con «reducir transparencia» o sin soporte, `--wc-velo-desenfoque` vale
+ * `none` y el velo es más opaco: superficies sólidas.
+ */
+.n-modal-mask,
+.n-drawer-mask {
+  background-color: var(--wc-velo);
+  -webkit-backdrop-filter: var(--wc-velo-desenfoque);
+  backdrop-filter: var(--wc-velo-desenfoque);
+}
+/*
+ * Un diálogo más alto que la ventana ya no se pega al borde de arriba ni al de abajo: el área que
+ * se desplaza guarda un margen, y el diálogo conserva sus esquinas a la vista.
+ */
+.n-modal-scroll-content {
+  box-sizing: border-box;
+  padding-block: var(--wc-esp-6);
+}
 .n-card.n-modal,
 .n-dialog.n-modal {
-  box-shadow: var(--wc-sombra-2);
+  border-radius: var(--wc-radio-lg);
+  box-shadow:
+    inset 0 1px 0 var(--wc-cristal-filo),
+    var(--wc-cristal-sombra-modal);
+}
+.n-drawer {
+  box-shadow:
+    inset 1px 0 0 var(--wc-cristal-filo),
+    var(--wc-cristal-sombra-modal);
+}
+/* Mensajes y notificaciones: la misma familia que los menús (fondo y borde del popup del tema). */
+.n-message {
+  border: 1px solid var(--wc-popup-borde);
+  border-radius: var(--wc-radio-md);
+  box-shadow:
+    inset 0 1px 0 var(--wc-cristal-filo),
+    var(--wc-cristal-sombra);
+}
+.n-notification {
+  border: 1px solid var(--wc-popup-borde);
+  border-radius: var(--wc-radio-lg);
+  box-shadow:
+    inset 0 1px 0 var(--wc-cristal-filo),
+    var(--wc-cristal-sombra);
+}
+/*
+ * Superficie flotante propia (paleta Ctrl+K, panel de Zen-Pas, paneles que no son de Naive): la
+ * clase reúne fondo, borde, filo, sombra y radio del material. `--baja` es la sombra de un menú.
+ */
+.wc-cristal {
+  border: 1px solid var(--wc-popup-borde);
+  border-radius: var(--wc-radio-lg);
+  background: var(--wc-superficie-elevada);
+  box-shadow:
+    inset 0 1px 0 var(--wc-cristal-filo),
+    var(--wc-cristal-sombra-modal);
+}
+.wc-cristal.wc-cristal--baja {
+  box-shadow:
+    inset 0 1px 0 var(--wc-cristal-filo),
+    var(--wc-cristal-sombra);
+}
+/*
+ * Menú lateral y cabecera con cristal (temas WolfCore): ya son translúcidos sobre el fondo
+ * (`temaDe`); aquí el brillo que baja desde arriba en el lateral y el filo de la cabecera. Detrás
+ * solo está el fondo fijo, así que no llevan desenfoque.
+ */
+:root[data-cristal='si'] .n-layout-sider {
+  background-image: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--wc-cristal-filo) 45%, transparent) 0,
+    transparent 180px
+  );
+  box-shadow: inset -1px 0 0 color-mix(in srgb, var(--wc-cristal-filo) 60%, transparent);
+}
+:root[data-cristal='si'] .n-layout-header {
+  box-shadow:
+    inset 0 1px 0 var(--wc-cristal-filo),
+    0 1px 0 var(--wc-borde-suave);
+}
+/* Texto solo para el lector de pantalla (lo visible ya lo dice un icono o una etiqueta vecina). */
+.wc-solo-lector {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/*
+ * Bloque «bien hecho» (ronda del 15 dic): una tarjeta, una fila o un paso que la persona ya dejó
+ * configurado toma el borde y el tinte esmeralda con una transición breve. El color nunca va solo:
+ * dentro lleva la marca y el texto (EstadoHecho.vue). El fondo es sólido (no depende de lo de
+ * detrás), así que el texto principal y el secundario siguen en AA (prueba material-cristal).
+ */
+.wc-hecho {
+  border-color: var(--wc-hecho-borde) !important;
+  background-color: var(--wc-hecho-fondo) !important;
+  background-image: none !important;
+  transition:
+    border-color var(--wc-hecho-dur) ease,
+    background-color var(--wc-hecho-dur) ease;
+}
+/* La marca redonda de un paso hecho (asistentes): relleno esmeralda con la marca encima. */
+.wc-hecho-marca {
+  border-color: var(--wc-hecho) !important;
+  background: var(--wc-hecho) !important;
+  color: var(--wc-sobre-hecho) !important;
+  transition:
+    background-color var(--wc-hecho-dur) ease,
+    border-color var(--wc-hecho-dur) ease;
+}
+@media (prefers-reduced-motion: reduce) {
+  .wc-hecho,
+  .wc-hecho-marca {
+    transition: none;
+  }
+}
+/* Sin transparencia ni movimiento si el sistema lo pide (además de lo que ya decide App.vue). */
+@media (prefers-reduced-transparency: reduce) {
+  .n-modal-mask,
+  .n-drawer-mask {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .n-modal-mask,
+  .n-drawer-mask,
+  .n-modal,
+  .n-drawer,
+  .n-popover-shared,
+  .n-dropdown-menu,
+  .n-base-select-menu,
+  .n-message,
+  .n-notification {
+    animation-duration: 1ms !important;
+    transition-duration: 1ms !important;
+  }
 }
 
 /*
@@ -619,8 +833,9 @@ html.cambiando-tema *::after {
  * Contraste (prueba tarjeta-tema): el tinte nunca pasa de `--wc-tarjeta-tinte-max` de opacidad,
  * así que el texto principal y el secundario conservan AA (4,5:1) sobre la tarjeta de los 31
  * temas, también con el tinte al máximo (hover) y con el cristal encima del fondo.
- * `backdrop-filter`: solo con el cristal activo (`data-cristal='si'`); el desenfoque es un solo
- * valor (`--wc-tarjeta-desenfoque`) que se puede poner en `none` si el texto pierde nitidez.
+ * Sin `backdrop-filter` (15 dic): las tarjetas son contenido, van por decenas en una rejilla y
+ * detrás solo tienen el fondo fijo; con el cristal son casi sólidas (82 %) para que el texto se lea
+ * igual. El desenfoque del material vive solo en el velo de diálogos y cajones.
  */
 :root[data-tema='oscuro'] {
   --wc-tarjeta-brillo: rgba(255, 255, 255, 0.08);
@@ -671,8 +886,6 @@ html.cambiando-tema *::after {
 }
 :root[data-cristal='si'] .wc-tarjeta-tema {
   background-color: color-mix(in srgb, var(--wc-superficie-tarjeta) 82%, transparent);
-  -webkit-backdrop-filter: var(--wc-tarjeta-desenfoque);
-  backdrop-filter: var(--wc-tarjeta-desenfoque);
 }
 /*
  * Rejilla de tarjetas (`.wc-rejilla-tarjetas`): UNA sola separación (`--wc-rejilla-hueco`, 12 px) y

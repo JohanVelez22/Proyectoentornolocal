@@ -80,6 +80,13 @@ const cristal = computed(
     admiteCristal(temaId.value) &&
     cristalEfectivo(preferencias.efectoCristal, soportaDifuminado, reducirTransparencia.value),
 );
+/**
+ * El material de cristal está efectivo (en cualquier tema): el velo de diálogos y cajones difumina
+ * lo de detrás. Apagado en Ajustes, sin soporte o con «reducir transparencia», todo es sólido.
+ */
+const material = computed(() =>
+  cristalEfectivo(preferencias.efectoCristal, soportaDifuminado, reducirTransparencia.value),
+);
 const ajustesTema = computed(() => temaDe(temaId.value, preferencias.acento, cristal.value));
 const LOCALES_NAIVE = {
   es: [esAR, dateEsAR],
@@ -158,7 +165,8 @@ watchEffect(() => {
   const p = r.primario;
   const n = Number.parseInt(p.slice(1), 16);
   const raiz = document.documentElement.style;
-  for (const [k, v] of Object.entries(variablesDe(r, cristal.value))) raiz.setProperty(k, v);
+  for (const [k, v] of Object.entries(variablesDe(r, cristal.value, material.value)))
+    raiz.setProperty(k, v);
   raiz.setProperty('--acento', p);
   raiz.setProperty('--acento-rgb', `${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}`);
   raiz.setProperty('--sobre-acento', r.sobrePrimario);
@@ -169,6 +177,7 @@ watchEffect(() => {
   d['tema'] = oscuro.value ? 'oscuro' : 'claro';
   d['temaId'] = r.id;
   d['cristal'] = cristal.value ? 'si' : 'no';
+  d['material'] = material.value ? 'cristal' : 'solido';
   d['degradado'] = r.degradado ? 'si' : 'no';
 });
 </script>
