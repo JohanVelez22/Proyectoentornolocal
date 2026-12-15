@@ -148,4 +148,27 @@ export const p6Tr: TextosP6 = {
     hecho: (modelo: string, segundos: string) => `${modelo} ${segundos} sn içinde yanıt verdi`,
     fallo: 'Model yanıt vermedi. Ollama’nın hâlâ açık olduğunu kontrol edip yeniden deneyin.',
   },
+  auto: {
+    opcion: 'Yerel yapay zekâyı hazırlayın',
+    detalle: (modelo: string, tam: string) =>
+      `Bitirdiğinizde Ollama kurulur ve ${modelo} indirilir (${tam}). Zen-Pas ve Sohbet, internete hiçbir şey göndermeden bilgisayarınızdan yanıt verir.`,
+    detalleYa: (modelo: string) =>
+      `${modelo} zaten sizde var: bitirdiğinizde hiçbir şey indirilmeden Zen-Pas ve Sohbet’e atanır.`,
+    cambiar:
+      'İşareti şimdi kaldırabilir veya modeli daha sonra YZ › Yerel modeller bölümünden değiştirebilirsiniz.',
+    titulo: 'Yerel yapay zekâ',
+    fases: {
+      instalar: 'Ollama kuruluyor…',
+      iniciar: 'Ollama başlatılıyor…',
+      descargar: 'Model indiriliyor…',
+      asignar: 'Model atanıyor…',
+    },
+    lista: (modelo: string) => `Yerel yapay zekâ hazır: Zen-Pas ve Sohbet ${modelo} kullanıyor.`,
+    cancelar: 'İptal',
+    cancelada: 'Yerel yapay zekâ hazırlığı iptal edildi. İndirilenler korunur.',
+    reintentar: 'Yeniden dene',
+    despues: 'Bunu daha sonra YZ › Yerel modeller bölümünden de yapabilirsiniz.',
+    sigue:
+      'Bu pencereyi kapatabilirsiniz: hazırlık sürer ve ilerleme YZ › Yerel modeller bölümünde görünür.',
+  },
 };

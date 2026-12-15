@@ -146,4 +146,26 @@ export const p6Ko: TextosP6 = {
     hecho: (modelo: string, segundos: string) => `${modelo}이(가) ${segundos}초 만에 답변했습니다`,
     fallo: '모델이 답변하지 않았습니다. Ollama가 아직 켜져 있는지 확인하고 다시 시도하십시오.',
   },
+  auto: {
+    opcion: '로컬 AI 준비하기',
+    detalle: (modelo: string, tam: string) =>
+      `마치면 Ollama를 설치하고 ${modelo}을(를) 내려받습니다(${tam}). Zen-Pas와 채팅은 인터넷으로 아무것도 보내지 않고 이 컴퓨터에서 답변합니다.`,
+    detalleYa: (modelo: string) =>
+      `${modelo}이(가) 이미 있습니다. 마치면 아무것도 내려받지 않고 Zen-Pas와 채팅에 지정합니다.`,
+    cambiar: '지금 선택을 해제하거나, 나중에 AI › 로컬 모델에서 모델을 바꿀 수 있습니다.',
+    titulo: '로컬 AI',
+    fases: {
+      instalar: 'Ollama 설치 중…',
+      iniciar: 'Ollama 시작 중…',
+      descargar: '모델 내려받는 중…',
+      asignar: '모델 지정 중…',
+    },
+    lista: (modelo: string) =>
+      `로컬 AI가 준비되었습니다. Zen-Pas와 채팅이 ${modelo}을(를) 사용합니다.`,
+    cancelar: '취소',
+    cancelada: '로컬 AI 준비가 취소되었습니다. 이미 내려받은 것은 그대로 유지됩니다.',
+    reintentar: '다시 시도',
+    despues: '나중에 AI › 로컬 모델에서도 할 수 있습니다.',
+    sigue: '이 창을 닫아도 됩니다. 준비는 계속되며 진행 상황은 AI › 로컬 모델에서 볼 수 있습니다.',
+  },
 };

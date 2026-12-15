@@ -157,6 +157,28 @@ export const p6Es = {
     hecho: (modelo: string, segundos: string) => `${modelo} respondió en ${segundos} s`,
     fallo: 'El modelo no respondió. Compruebe que Ollama sigue encendido y vuelva a intentarlo.',
   },
+  auto: {
+    opcion: 'Preparar la IA local',
+    detalle: (modelo: string, tam: string) =>
+      `Al terminar se instala Ollama y se descarga ${modelo} (${tam}). Zen-Pas y el Chat responderán desde su equipo, sin enviar nada a internet.`,
+    detalleYa: (modelo: string) =>
+      `Ya tiene ${modelo}: al terminar se asigna a Zen-Pas y al Chat, sin descargar nada.`,
+    cambiar: 'Puede desmarcarla ahora, o cambiar el modelo después en IA › Modelos locales.',
+    titulo: 'IA local',
+    fases: {
+      instalar: 'Instalando Ollama…',
+      iniciar: 'Iniciando Ollama…',
+      descargar: 'Descargando el modelo…',
+      asignar: 'Asignando el modelo…',
+    },
+    lista: (modelo: string) => `La IA local está lista: Zen-Pas y el Chat usan ${modelo}.`,
+    cancelar: 'Cancelar',
+    cancelada: 'Se canceló la preparación de la IA local. Lo ya descargado se conserva.',
+    reintentar: 'Reintentar',
+    despues: 'También puede hacerlo después en IA › Modelos locales.',
+    sigue:
+      'Puede cerrar esta ventana: la preparación continúa y el avance se ve en IA › Modelos locales.',
+  },
 };
 
 export type TextosP6 = typeof p6Es;

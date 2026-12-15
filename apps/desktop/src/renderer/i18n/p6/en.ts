@@ -148,4 +148,26 @@ export const p6En: TextosP6 = {
     hecho: (modelo: string, segundos: string) => `${modelo} answered in ${segundos} s`,
     fallo: 'The model did not answer. Check that Ollama is still running and try again.',
   },
+  auto: {
+    opcion: 'Set up local AI',
+    detalle: (modelo: string, tam: string) =>
+      `When you finish, Ollama is installed and ${modelo} is downloaded (${tam}). Zen-Pas and Chat will answer from your computer, without sending anything to the internet.`,
+    detalleYa: (modelo: string) =>
+      `You already have ${modelo}: when you finish it is assigned to Zen-Pas and Chat, with nothing to download.`,
+    cambiar: 'You can untick it now, or change the model later in AI › Local models.',
+    titulo: 'Local AI',
+    fases: {
+      instalar: 'Installing Ollama…',
+      iniciar: 'Starting Ollama…',
+      descargar: 'Downloading the model…',
+      asignar: 'Assigning the model…',
+    },
+    lista: (modelo: string) => `Local AI is ready: Zen-Pas and Chat use ${modelo}.`,
+    cancelar: 'Cancel',
+    cancelada: 'Local AI setup was cancelled. What was already downloaded is kept.',
+    reintentar: 'Try again',
+    despues: 'You can also do it later in AI › Local models.',
+    sigue:
+      'You can close this window: setup continues and its progress is shown in AI › Local models.',
+  },
 };

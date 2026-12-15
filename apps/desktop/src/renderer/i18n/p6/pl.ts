@@ -154,4 +154,26 @@ export const p6Pl: TextosP6 = {
     fallo:
       'Model nie odpowiedział. Proszę sprawdzić, czy Ollama nadal jest włączona, i spróbować ponownie.',
   },
+  auto: {
+    opcion: 'Przygotuj lokalną AI',
+    detalle: (modelo: string, tam: string) =>
+      `Na koniec zostanie zainstalowana Ollama i pobrany model ${modelo} (${tam}). Zen-Pas i Czat będą odpowiadać z Państwa komputera, nie wysyłając niczego do internetu.`,
+    detalleYa: (modelo: string) =>
+      `Model ${modelo} jest już pobrany: na koniec zostanie przypisany do Zen-Pas i Czatu, bez pobierania czegokolwiek.`,
+    cambiar: 'Można ją teraz odznaczyć albo zmienić model później w AI › Modele lokalne.',
+    titulo: 'Lokalna AI',
+    fases: {
+      instalar: 'Instalowanie Ollamy…',
+      iniciar: 'Uruchamianie Ollamy…',
+      descargar: 'Pobieranie modelu…',
+      asignar: 'Przypisywanie modelu…',
+    },
+    lista: (modelo: string) => `Lokalna AI jest gotowa: Zen-Pas i Czat używają modelu ${modelo}.`,
+    cancelar: 'Anuluj',
+    cancelada:
+      'Przygotowanie lokalnej AI zostało anulowane. To, co już pobrano, zostaje zachowane.',
+    reintentar: 'Spróbuj ponownie',
+    despues: 'Można to też zrobić później w AI › Modele lokalne.',
+    sigue: 'Można zamknąć to okno: przygotowanie trwa dalej, a postęp widać w AI › Modele lokalne.',
+  },
 };

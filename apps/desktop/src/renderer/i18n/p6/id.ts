@@ -149,4 +149,27 @@ export const p6Id: TextosP6 = {
     hecho: (modelo: string, segundos: string) => `${modelo} menjawab dalam ${segundos} dtk`,
     fallo: 'Model tidak menjawab. Pastikan Ollama masih menyala dan coba lagi.',
   },
+  auto: {
+    opcion: 'Siapkan AI lokal',
+    detalle: (modelo: string, tam: string) =>
+      `Setelah selesai, Ollama dipasang dan ${modelo} diunduh (${tam}). Zen-Pas dan Chat akan menjawab dari komputer Anda, tanpa mengirim apa pun ke internet.`,
+    detalleYa: (modelo: string) =>
+      `Anda sudah memiliki ${modelo}: setelah selesai, model itu ditetapkan ke Zen-Pas dan Chat tanpa mengunduh apa pun.`,
+    cambiar:
+      'Anda dapat menghapus centangnya sekarang, atau mengganti model nanti di AI › Model lokal.',
+    titulo: 'AI lokal',
+    fases: {
+      instalar: 'Memasang Ollama…',
+      iniciar: 'Menjalankan Ollama…',
+      descargar: 'Mengunduh model…',
+      asignar: 'Menetapkan model…',
+    },
+    lista: (modelo: string) => `AI lokal sudah siap: Zen-Pas dan Chat menggunakan ${modelo}.`,
+    cancelar: 'Batal',
+    cancelada: 'Penyiapan AI lokal dibatalkan. Yang sudah diunduh tetap disimpan.',
+    reintentar: 'Coba lagi',
+    despues: 'Anda juga dapat melakukannya nanti di AI › Model lokal.',
+    sigue:
+      'Anda dapat menutup jendela ini: penyiapan tetap berjalan dan kemajuannya terlihat di AI › Model lokal.',
+  },
 };

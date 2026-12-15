@@ -154,4 +154,27 @@ export const p6Nl: TextosP6 = {
     fallo:
       'Het model heeft niet geantwoord. Controleer of Ollama nog aan staat en probeer het opnieuw.',
   },
+  auto: {
+    opcion: 'Lokale AI voorbereiden',
+    detalle: (modelo: string, tam: string) =>
+      `Na afloop wordt Ollama geïnstalleerd en ${modelo} gedownload (${tam}). Zen-Pas en de Chat antwoorden dan vanaf uw computer, zonder iets naar internet te sturen.`,
+    detalleYa: (modelo: string) =>
+      `U hebt ${modelo} al: na afloop wordt het toegewezen aan Zen-Pas en de Chat, zonder iets te downloaden.`,
+    cambiar: 'U kunt de optie nu uitvinken, of het model later wijzigen in AI › Lokale modellen.',
+    titulo: 'Lokale AI',
+    fases: {
+      instalar: 'Ollama wordt geïnstalleerd…',
+      iniciar: 'Ollama wordt gestart…',
+      descargar: 'Het model wordt gedownload…',
+      asignar: 'Het model wordt toegewezen…',
+    },
+    lista: (modelo: string) => `De lokale AI is klaar: Zen-Pas en de Chat gebruiken ${modelo}.`,
+    cancelar: 'Annuleren',
+    cancelada:
+      'De voorbereiding van de lokale AI is geannuleerd. Wat al is gedownload, blijft bewaard.',
+    reintentar: 'Opnieuw proberen',
+    despues: 'U kunt dit ook later doen in AI › Lokale modellen.',
+    sigue:
+      'U kunt dit venster sluiten: de voorbereiding gaat door en de voortgang is te zien in AI › Lokale modellen.',
+  },
 };

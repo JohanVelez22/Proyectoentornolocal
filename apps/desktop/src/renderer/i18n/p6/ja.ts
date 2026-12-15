@@ -150,4 +150,28 @@ export const p6Ja: TextosP6 = {
     fallo:
       'モデルが応答しませんでした。Ollama がまだ起動しているか確認して、もう一度お試しください。',
   },
+  auto: {
+    opcion: 'ローカル AI を準備する',
+    detalle: (modelo: string, tam: string) =>
+      `完了時に Ollama をインストールし、${modelo} をダウンロードします (${tam})。Zen-Pas とチャットは、インターネットに何も送信せずにお使いのコンピューターから応答します。`,
+    detalleYa: (modelo: string) =>
+      `${modelo} はすでにあります。完了時に、何もダウンロードせずに Zen-Pas とチャットに割り当てます。`,
+    cambiar:
+      '今チェックを外すことも、後から AI › ローカルモデル でモデルを変更することもできます。',
+    titulo: 'ローカル AI',
+    fases: {
+      instalar: 'Ollama をインストールしています…',
+      iniciar: 'Ollama を起動しています…',
+      descargar: 'モデルをダウンロードしています…',
+      asignar: 'モデルを割り当てています…',
+    },
+    lista: (modelo: string) =>
+      `ローカル AI の準備ができました。Zen-Pas とチャットは ${modelo} を使用します。`,
+    cancelar: 'キャンセル',
+    cancelada: 'ローカル AI の準備をキャンセルしました。ダウンロード済みの分は保持されます。',
+    reintentar: '再試行',
+    despues: '後から AI › ローカルモデル で行うこともできます。',
+    sigue:
+      'このウィンドウは閉じてかまいません。準備は続行され、進行状況は AI › ローカルモデル で確認できます。',
+  },
 };

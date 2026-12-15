@@ -151,4 +151,27 @@ export const p6It: TextosP6 = {
     hecho: (modelo: string, segundos: string) => `${modelo} ha risposto in ${segundos} s`,
     fallo: 'Il modello non ha risposto. Controlli che Ollama sia ancora acceso e riprovi.',
   },
+  auto: {
+    opcion: 'Preparare l’IA locale',
+    detalle: (modelo: string, tam: string) =>
+      `Al termine viene installato Ollama e scaricato ${modelo} (${tam}). Zen-Pas e la Chat risponderanno dal Suo computer, senza inviare nulla a internet.`,
+    detalleYa: (modelo: string) =>
+      `Ha già ${modelo}: al termine viene assegnato a Zen-Pas e alla Chat, senza scaricare nulla.`,
+    cambiar: 'Può deselezionarla ora, oppure cambiare modello in seguito in IA › Modelli locali.',
+    titulo: 'IA locale',
+    fases: {
+      instalar: 'Installazione di Ollama…',
+      iniciar: 'Avvio di Ollama…',
+      descargar: 'Download del modello…',
+      asignar: 'Assegnazione del modello…',
+    },
+    lista: (modelo: string) => `L’IA locale è pronta: Zen-Pas e la Chat usano ${modelo}.`,
+    cancelar: 'Annulla',
+    cancelada:
+      'La preparazione dell’IA locale è stata annullata. Ciò che è già stato scaricato viene conservato.',
+    reintentar: 'Riprova',
+    despues: 'Può farlo anche in seguito in IA › Modelli locali.',
+    sigue:
+      'Può chiudere questa finestra: la preparazione continua e l’avanzamento è visibile in IA › Modelli locali.',
+  },
 };

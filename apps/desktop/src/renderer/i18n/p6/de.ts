@@ -157,4 +157,29 @@ export const p6De: TextosP6 = {
     fallo:
       'Das Modell hat nicht geantwortet. Prüfen Sie, ob Ollama noch läuft, und versuchen Sie es erneut.',
   },
+  auto: {
+    opcion: 'Lokale KI einrichten',
+    detalle: (modelo: string, tam: string) =>
+      `Zum Abschluss wird Ollama installiert und ${modelo} heruntergeladen (${tam}). Zen-Pas und der Chat antworten dann von Ihrem Computer aus, ohne etwas ins Internet zu senden.`,
+    detalleYa: (modelo: string) =>
+      `Sie haben ${modelo} bereits: Zum Abschluss wird es Zen-Pas und dem Chat zugewiesen, ohne etwas herunterzuladen.`,
+    cambiar:
+      'Sie können die Option jetzt abwählen oder das Modell später unter KI › Lokale Modelle ändern.',
+    titulo: 'Lokale KI',
+    fases: {
+      instalar: 'Ollama wird installiert…',
+      iniciar: 'Ollama wird gestartet…',
+      descargar: 'Das Modell wird heruntergeladen…',
+      asignar: 'Das Modell wird zugewiesen…',
+    },
+    lista: (modelo: string) =>
+      `Die lokale KI ist bereit: Zen-Pas und der Chat verwenden ${modelo}.`,
+    cancelar: 'Abbrechen',
+    cancelada:
+      'Die Einrichtung der lokalen KI wurde abgebrochen. Bereits Heruntergeladenes bleibt erhalten.',
+    reintentar: 'Erneut versuchen',
+    despues: 'Sie können das auch später unter KI › Lokale Modelle erledigen.',
+    sigue:
+      'Sie können dieses Fenster schließen: Die Einrichtung läuft weiter, und der Fortschritt ist unter KI › Lokale Modelle zu sehen.',
+  },
 };

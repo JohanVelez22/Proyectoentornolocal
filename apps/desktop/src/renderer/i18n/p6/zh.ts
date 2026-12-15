@@ -134,4 +134,25 @@ export const p6Zh: TextosP6 = {
     hecho: (modelo: string, segundos: string) => `${modelo} 在 ${segundos} 秒内作答`,
     fallo: '模型没有作答。请确认 Ollama 仍在运行后重试。',
   },
+  auto: {
+    opcion: '准备本地 AI',
+    detalle: (modelo: string, tam: string) =>
+      `完成时会安装 Ollama 并下载 ${modelo}（${tam}）。Zen-Pas 和聊天将直接在您的电脑上作答，不向互联网发送任何内容。`,
+    detalleYa: (modelo: string) =>
+      `您已有 ${modelo}：完成时会将它分配给 Zen-Pas 和聊天，无需下载。`,
+    cambiar: '您现在可以取消勾选，也可以之后在 AI › 本地模型 中更换模型。',
+    titulo: '本地 AI',
+    fases: {
+      instalar: '正在安装 Ollama…',
+      iniciar: '正在启动 Ollama…',
+      descargar: '正在下载模型…',
+      asignar: '正在分配模型…',
+    },
+    lista: (modelo: string) => `本地 AI 已就绪：Zen-Pas 和聊天使用 ${modelo}。`,
+    cancelar: '取消',
+    cancelada: '已取消准备本地 AI。已下载的部分会保留。',
+    reintentar: '重试',
+    despues: '您也可以之后在 AI › 本地模型 中进行。',
+    sigue: '您可以关闭此窗口：准备会继续进行，进度可在 AI › 本地模型 中查看。',
+  },
 };
