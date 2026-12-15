@@ -330,6 +330,14 @@ const CAMBIO_BASE: Record<'pg' | 'mysql', RegExp> = {
 };
 /** `\c` / `\connect` de psql al principio de la línea. */
 const CONECTAR_PSQL = /^\s*\\c(?:onnect)?(?:\s|$)/;
+/**
+ * Errores de psql que trae cualquier volcado de texto hecho en otro equipo y no pierden nada: el
+ * dueño de allí no existe aquí (todo queda a nombre del dueño de la base) y el comentario de una
+ * extensión solo lo puede poner su dueño. No son avisos para la persona.
+ */
+const RUIDO_PSQL_AJENO =
+  /ERROR:\s+(?:role "[^"]*" does not exist|no existe el rol «[^»]*»|must be owner of extension \S+|debe ser dueño de la extensión \S+)\s*$/;
+
 /** Líneas \restrict / \unrestrict propias del archivo (pg_dump 17.6+). */
 const RESTRICT = /^\s*\\(?:un)?restrict\b/;
 /** Solo se mira el principio de cada línea (un INSERT puede medir megas). */
@@ -1114,7 +1122,7 @@ export class FiltroCambioDeBase extends Transform {
     if (this.tipo === 'pg' && todasLimpias && RESTRICT.test(sinBom)) {
       // \restrict / \unrestrict del archivo: fuera (manda el nuestro). Si la línea no empieza
       // en SQL normal, pasa como está: psql, restringido con nuestra clave, la rechaza.
-      this.alOmitir(mostrar(), 'psql');
+      // Sin aviso: las pone el propio pg_dump en todo volcado de texto y quitarlas no pierde nada.
       this.saltarLinea = true;
       this.quitarLinea = true;
       return true;
@@ -2016,8 +2024,12 @@ export class Respaldos {
           ((await this.psqlRestringe(exe))
             ? { claveRestrict: randomBytes(16).toString('hex') }
             : { estricto: true });
-        s = this.salida(operacion, motor, base, claves, (l) =>
-          /\b(ERROR|FATAL|WARNING|ADVERTENCIA):/.test(l),
+        s = this.salida(
+          operacion,
+          motor,
+          base,
+          claves,
+          (l) => /\b(ERROR|FATAL|WARNING|ADVERTENCIA):/.test(l) && !RUIDO_PSQL_AJENO.test(l),
         );
         entrada = this.flujoSql(fuente, 'pg', s, total, filtro);
         correcto = (c) => c === 0;

@@ -578,14 +578,9 @@ CREATE MATERIALIZED VIEW public.resumen AS SELECT public.anotar('materializada')
             [fc, 'ajena_fc'],
           ] as const) {
             const r = await d.respaldos.restaurar('postgresql', archivo, base);
-            // El de texto avisa de lo que no trae consigo (el otro usuario y los comentarios de las
-            // extensiones) y de sus propias líneas de restricción de psql; el comprimido, de nada.
-            const ruido =
-              /\\(un)?restrict |role "otro_dueno" does not exist|must be owner of extension/;
-            expect(
-              r.advertencias.filter((x) => archivo === fc || !ruido.test(x)),
-              base,
-            ).toEqual([]);
+            // Ni las líneas de restricción de psql, ni el otro usuario, ni los comentarios de las
+            // extensiones son avisos para la persona: no se pierde nada.
+            expect(r.advertencias, base).toEqual([]);
             expect(await huellaPg(d, base), base).toEqual(antes);
           }
         },

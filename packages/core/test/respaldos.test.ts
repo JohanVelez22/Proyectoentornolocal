@@ -714,8 +714,9 @@ describe('restaurar', () => {
       '\\unrestrict ABC123\n';
     const r = await armar().restaurar('postgresql', fixture('p.sql', sql), 'tienda');
     expect(lanzados[0]!.entrada).toBe(`SET standard_conforming_strings = on;\n${insert}`);
-    expect(r.advertencias.join('\n')).toContain('\\unrestrict ABC123');
-    expect(r.advertencias.join('\n')).not.toContain('INSERT');
+    // Las líneas \\restrict del propio pg_dump se quitan sin aviso: las trae todo volcado de
+    // texto corriente y avisar de ellas asustaba sin motivo (antes se exigía el aviso).
+    expect(r.advertencias).toEqual([]);
   });
 
   it("PG con \\restrict: COMMENT 'ruta C:\\' y luego un COPY con \\N se reconoce", async () => {
@@ -759,7 +760,8 @@ describe('restaurar', () => {
     expect(l.restrict).toMatch(/^[0-9a-f]{32}$/);
     expect(l.restrict).not.toBe('abc123');
     expect(l.entrada).toBe('CREATE TABLE t (a int);\n');
-    expect(r.advertencias.join('\n')).toContain('\\unrestrict abc123');
+    // Se quitan sin aviso (antes se exigía): las trae todo volcado de texto de pg_dump.
+    expect(r.advertencias).toEqual([]);
     expect(
       ejecutados.some((e) => path.basename(e.cmd) === 'psql.exe' && e.args.includes('--version')),
     ).toBe(true);
