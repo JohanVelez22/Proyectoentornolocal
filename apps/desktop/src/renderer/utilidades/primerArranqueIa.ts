@@ -1,4 +1,4 @@
-import type { ModeloEvaluado, NivelEvaluado, RecomendacionIa } from '../../shared/api';
+import type { IdNivelIa, ModeloEvaluado, NivelEvaluado, RecomendacionIa } from '../../shared/api';
 import type { EstadoPaso } from './asistentePasos';
 
 /**
@@ -241,4 +241,41 @@ export function ofrecerAlAbrir(e: {
   if (e.visto || e.otroAsistenteAbierto) return 'nada';
   if (e.modelosLocales === null) return 'nada';
   return e.modelosLocales > 0 ? 'marcar-visto' : 'ofrecer';
+}
+
+/* ───────────── Preparación automática (asistente de primeros pasos) ───────────── */
+
+/** Lo que se instala sin más preguntas al terminar los primeros pasos. */
+export interface PlanIaAuto {
+  nivel: IdNivelIa;
+  /** Con qué conversan Zen-Pas y el Chat. */
+  chat: ModeloEvaluado;
+  /** Con qué se busca en documentos (null si el nivel no trae ninguno que quepa). */
+  incrustaciones: ModeloEvaluado | null;
+  /** Lo que falta por descargar, en orden (primero el de conversar). */
+  pendientes: ModeloEvaluado[];
+  espacio: EspacioSeleccion;
+}
+export type MotivoSinPlanIa = 'insuficiente' | 'desconocido' | 'sinDisco';
+
+/**
+ * El plan más liviano que sirve en este equipo: el primer nivel que cabe (van de menor a mayor),
+ * con su modelo principal para conversar y el de incrustaciones. Sin nivel que quepa o sin disco
+ * no hay plan, y se dice por qué.
+ */
+export function planAutomatico(
+  r: RecomendacionIa,
+): { plan: PlanIaAuto; motivo: null } | { plan: null; motivo: MotivoSinPlanIa } {
+  const n = r.niveles.find((x) => x.cabe);
+  const chat = n?.modelos.find((m) => m.uso === 'chat' && !m.alternativa && m.cabe);
+  if (!n || !chat) {
+    return { plan: null, motivo: r.motivo === 'desconocido' ? 'desconocido' : 'insuficiente' };
+  }
+  const incrustaciones = n.modelos.find((m) => m.uso === 'incrustaciones' && m.cabe) ?? null;
+  const pendientes = [chat, ...(incrustaciones ? [incrustaciones] : [])].filter(
+    (m) => !m.instalado,
+  );
+  const espacio = espacioDe(r, pendientes);
+  if (espacio.cabe === false) return { plan: null, motivo: 'sinDisco' };
+  return { plan: { nivel: n.id, chat, incrustaciones, pendientes, espacio }, motivo: null };
 }
