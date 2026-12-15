@@ -1,0 +1,187 @@
+<script setup lang="ts">
+/**
+ * Servicios › «Lenguajes y herramientas»: lo instalado que no es un proceso (Node.js, Python, Go,
+ * Java, Bun, cloudflared…). Cada tarjeta dice la versión activa y lleva a su pestaña de Versiones
+ * para cambiarla; no hay iniciar ni detener porque no se encienden. Los datos los da el núcleo
+ * (`catalogo.herramientas`), los mismos que usa Versiones. Un hueco con el nombre del servicio
+ * (`#composer`) cambia su tarjeta por la que ponga la vista.
+ */
+import { CodeSlashOutline } from '@vicons/ionicons5';
+import { NButton, NSkeleton } from 'naive-ui';
+import { computed, onMounted } from 'vue';
+import { useRouter } from 'vue-router';
+import type { ServicioVersiones } from '../../shared/api';
+import { textos as tx } from '../i18n';
+import { useServicios } from '../stores/servicios';
+import { herramientasInstaladas } from '../utilidades/gruposServicios';
+import CabeceraGrupo from './CabeceraGrupo.vue';
+import EstadoPunto from './EstadoPunto.vue';
+import EstadoVacio from './EstadoVacio.vue';
+import LogoTecnologia from './LogoTecnologia.vue';
+
+const t = tx.p11b.lenguajes;
+const servicios = useServicios();
+const router = useRouter();
+
+const instaladas = computed(() => herramientasInstaladas(servicios.herramientas));
+const cargando = computed(() => servicios.herramientas === null && !servicios.errorHerramientas);
+
+function irAVersiones(servicio: ServicioVersiones): void {
+  void router.push({ name: 'servicios.versiones', params: { servicio } });
+}
+function reintentar(): void {
+  void servicios.cargarHerramientas();
+}
+
+onMounted(() => {
+  void servicios.cargarHerramientas();
+});
+</script>
+
+<template>
+  <section class="lenguajes" aria-labelledby="grupo-lenguajes" data-testid="grupo-lenguajes">
+    <CabeceraGrupo
+      id="grupo-lenguajes"
+      :titulo="t.titulo"
+      :ayuda="t.ayuda"
+      :contador="cargando ? undefined : t.contador(instaladas.length)"
+    />
+
+    <!-- No se pudo leer: una línea que lo dice y la acción para resolverlo. -->
+    <p v-if="servicios.errorHerramientas" class="error" role="alert" data-testid="lenguajes-error">
+      <span>{{ t.errorCarga }}</span>
+      <NButton size="small" type="primary" ghost @click="reintentar">
+        {{ tx.acciones.reintentar }}
+      </NButton>
+    </p>
+
+    <div
+      v-if="cargando"
+      class="wc-rejilla-tarjetas wc-rejilla-tarjetas--estrecha"
+      aria-busy="true"
+      data-testid="lenguajes-cargando"
+    >
+      <NSkeleton v-for="n in 2" :key="n" :height="148" :sharp="false" class="esqueleto" />
+    </div>
+
+    <div
+      v-else-if="instaladas.length"
+      class="wc-rejilla-tarjetas wc-rejilla-tarjetas--estrecha"
+      aria-live="polite"
+    >
+      <template v-for="h in instaladas" :key="h.servicio">
+        <!-- Con tarjeta propia (Composer: actualizar y PHP por defecto), la pone la vista. -->
+        <slot v-if="$slots[h.servicio]" :name="h.servicio" />
+        <article
+          v-else
+          class="tarjeta wc-tarjeta-tema wc-tarjeta-tema--fija"
+          :data-foco="`lenguaje:${h.servicio}`"
+          data-testid="tarjeta-lenguaje"
+        >
+          <header class="cabeza">
+            <span class="wc-icono-tarjeta"><LogoTecnologia :id="h.servicio" :tamano="20" /></span>
+            <div class="titulo">
+              <h3 :title="tx.versiones.servicios[h.servicio]">
+                {{ tx.versiones.servicios[h.servicio] }}
+              </h3>
+              <EstadoPunto estado="encendido" :etiqueta="t.listo" />
+            </div>
+          </header>
+          <dl class="datos">
+            <dt>{{ t.versionActiva }}</dt>
+            <dd data-testid="version-activa">{{ h.activa ?? h.versiones.at(-1) }}</dd>
+          </dl>
+          <p class="nota">
+            {{ h.versiones.length > 1 ? t.instaladas(h.versiones.length) : t.versionActivaAyuda }}
+          </p>
+          <footer class="pie">
+            <NButton size="small" ghost @click="irAVersiones(h.servicio)">
+              {{ t.cambiar }}
+            </NButton>
+          </footer>
+        </article>
+      </template>
+    </div>
+
+    <EstadoVacio
+      v-else-if="!servicios.errorHerramientas"
+      pequena
+      marco
+      :icono="CodeSlashOutline"
+      :titulo="t.vacioTitulo"
+      :texto="t.vacioTexto"
+      data-testid="lenguajes-vacio"
+    />
+  </section>
+</template>
+
+<style scoped>
+.error {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--wc-esp-2) var(--wc-esp-3);
+  margin: 0 0 var(--wc-esp-3);
+  font-size: var(--wc-texto-sm);
+  color: var(--texto-error);
+}
+.esqueleto {
+  border-radius: var(--wc-radio-lg);
+}
+.tarjeta {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wc-esp-3);
+  /* Instalado y listo: borde en el verde de «todo bien» del tema. */
+  border-color: color-mix(in srgb, var(--wc-etiqueta-ok) 40%, transparent);
+}
+.cabeza {
+  display: flex;
+  align-items: center;
+  gap: var(--wc-esp-3);
+}
+.titulo {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: var(--wc-esp-1);
+  min-width: 0;
+}
+.titulo h3 {
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--wc-texto-md);
+  font-weight: 600;
+}
+.datos {
+  margin: 0;
+}
+.datos dt {
+  font-size: var(--wc-texto-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  opacity: 0.72;
+}
+.datos dd {
+  margin: var(--wc-esp-1) 0 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--fuente-mono);
+  font-size: var(--wc-texto-sm);
+}
+.nota {
+  margin: 0;
+  font-size: var(--wc-texto-xs);
+  color: var(--wc-texto-secundario);
+}
+.pie {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  min-height: 28px;
+  margin-top: auto;
+}
+</style>

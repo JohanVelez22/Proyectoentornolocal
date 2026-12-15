@@ -2,6 +2,7 @@ import { defineStore } from 'pinia';
 import { computed, ref, shallowRef } from 'vue';
 import type {
   EstadoServicio,
+  HerramientaInstalada,
   IdServicioDatos,
   PendienteArranque,
   ProgresoInstalacion,
@@ -121,6 +122,14 @@ export const useServicios = defineStore('servicios', () => {
   const progreso = ref<Record<string, ProgresoInstalacion>>({});
   const instalados = ref<Record<string, string[]>>({});
   const cargado = ref(false);
+  /**
+   * Lenguajes y herramientas que no se encienden (Node.js, Python, Go, Composer…), con lo
+   * instalado y la versión activa. Null hasta la primera lectura; lo calcula el núcleo.
+   */
+  const herramientas = shallowRef<HerramientaInstalada[] | null>(null);
+  /** La última lectura falló: Servicios lo dice y ofrece reintentar. */
+  const errorHerramientas = ref(false);
+  let lecturaHerramientas: Promise<void> | null = null;
   /** Preferencias leídas de la configuración (null hasta cargarlas). */
   /**
    * «Encender al iniciar» por servicio: los de datos (`mysql`), Nginx, Apache y cada rama de PHP
@@ -253,7 +262,10 @@ export const useServicios = defineStore('servicios', () => {
   function aplicarProgreso(p: ProgresoInstalacion): void {
     if (PROGRESO_AJENO.has(p.servicio)) return;
     progreso.value[claveProgreso(p)] = p;
-    if (p.fase === 'listo') void cargarInstalados(p.servicio).catch(() => undefined);
+    if (p.fase === 'listo') {
+      void cargarInstalados(p.servicio).catch(() => undefined);
+      void cargarHerramientas();
+    }
   }
 
   function progresoDe(servicio: string): ProgresoInstalacion[] {
@@ -270,6 +282,25 @@ export const useServicios = defineStore('servicios', () => {
     const v = await api().instalador.instalados(servicio);
     instalados.value[servicio] = v;
     return v;
+  }
+
+  /**
+   * Vuelve a leer los lenguajes y herramientas instalados. No lanza: un fallo queda en
+   * `errorHerramientas` y se conserva la última lista buena.
+   */
+  function cargarHerramientas(): Promise<void> {
+    if (lecturaHerramientas) return lecturaHerramientas;
+    lecturaHerramientas = (async () => {
+      try {
+        herramientas.value = await api().catalogo.herramientas();
+        errorHerramientas.value = false;
+      } catch {
+        errorHerramientas.value = true;
+      } finally {
+        lecturaHerramientas = null;
+      }
+    })();
+    return lecturaHerramientas;
   }
 
   /** Lee de la configuración el arranque automático de cada servicio y la red local del FTP. */
@@ -350,6 +381,9 @@ export const useServicios = defineStore('servicios', () => {
     progresoDe,
     olvidarProgreso,
     cargarInstalados,
+    herramientas,
+    errorHerramientas,
+    cargarHerramientas,
     cargarPreferencias,
     recargarEstados,
     cambiarAutoIniciar,

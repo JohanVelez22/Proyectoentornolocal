@@ -14,6 +14,7 @@ import { r11Ko } from '../r11/ko';
 import { p10Ko } from '../p10/ko';
 import { p2Ko } from '../p2/ko';
 import { p3Ko } from '../p3/ko';
+import { p11bKo } from '../p11b/ko';
 import { q5bKo } from '../q5b/ko';
 import { telegramPantallaKo } from '../telegramPantalla/ko';
 
@@ -782,7 +783,7 @@ export const koExtra: TextosParciales = {
       complementos: '부가 기능',
     },
     gruposAyuda: {
-      complementos: '서비스와 함께 쓰는 프로그램: FTP, Composer, 데이터베이스 관리 도구.',
+      complementos: '서비스와 함께 쓰는 프로그램: FTP, 데이터베이스 관리 도구.',
     },
   },
   bd: {
@@ -6777,6 +6778,7 @@ export const koExtra: TextosParciales = {
   p10: p10Ko,
   p2: p2Ko,
   p3: p3Ko,
+  p11b: p11bKo,
   telegramPantalla: telegramPantallaKo,
   github: githubKo.ui,
   primerosPasos: {

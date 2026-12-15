@@ -14,6 +14,7 @@ import { r11Tr } from '../r11/tr';
 import { p10Tr } from '../p10/tr';
 import { p2Tr } from '../p2/tr';
 import { p3Tr } from '../p3/tr';
+import { p11bTr } from '../p11b/tr';
 import { q5bTr } from '../q5b/tr';
 import { telegramPantallaTr } from '../telegramPantalla/tr';
 
@@ -788,7 +789,7 @@ export const trExtra: TextosParciales = {
     },
     gruposAyuda: {
       complementos:
-        'Hizmetlerinizle birlikte çalışan programlar: FTP, Composer ve veritabanı yönetim araçları.',
+        'Hizmetlerinizle birlikte çalışan programlar: FTP ve veritabanı yönetim araçları.',
     },
   },
   bd: {
@@ -6884,6 +6885,7 @@ export const trExtra: TextosParciales = {
   p10: p10Tr,
   p2: p2Tr,
   p3: p3Tr,
+  p11b: p11bTr,
   telegramPantalla: telegramPantallaTr,
   github: githubTr.ui,
   primerosPasos: {

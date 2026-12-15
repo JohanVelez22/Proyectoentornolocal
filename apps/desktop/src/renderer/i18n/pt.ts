@@ -19,6 +19,7 @@ import { r11Pt } from './r11/pt';
 import { p10Pt } from './p10/pt';
 import { p2Pt } from './p2/pt';
 import { p3Pt } from './p3/pt';
+import { p11bPt } from './p11b/pt';
 import { q5bPt } from './q5b/pt';
 import { telegramPantallaPt } from './telegramPantalla/pt';
 
@@ -2027,7 +2028,7 @@ export const pt: Textos = {
       correo: 'Captura os e-mails que os seus projetos enviam, sem que saiam para a internet.',
       ia: 'Modelos de linguagem no seu computador.',
       complementos:
-        'Programas que acompanham os serviços: FTP, Composer e administradores de bases de dados.',
+        'Programas que acompanham os serviços: FTP e administradores de bases de dados.',
     },
     puerto: 'Porta',
     /** «Iniciar tudo» sem nada para iniciar. */
@@ -12510,6 +12511,7 @@ export const pt: Textos = {
   p10: p10Pt,
   p2: p2Pt,
   p3: p3Pt,
+  p11b: p11bPt,
   telegramPantalla: telegramPantallaPt,
   github: githubPt.ui,
 };

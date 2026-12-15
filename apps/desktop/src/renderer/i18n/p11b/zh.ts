@@ -1,0 +1,51 @@
+import type { TextosP11b } from './es';
+
+/** P11b (zh). Misma forma que `es.ts`. */
+export const p11bZh: TextosP11b = {
+  servicios: {
+    titulo: '服务',
+    ayuda: '持续运行的程序：Web 服务器、PHP、数据库和邮件。',
+    enMarcha: (n: number, total: number) => `运行中：${n} / ${total}`,
+    conError: (n: number) => `有问题：${n}`,
+    conErrorAyuda: '每张有问题的卡片都会说明情况，并提供解决或重试的按钮。',
+  },
+  lenguajes: {
+    titulo: '语言和工具',
+    ayuda: '无需启动或停止：安装后即可使用，您的项目会自动使用它们。',
+    contador: (n: number) => `已安装：${n}`,
+    vacioTitulo: '尚未安装任何语言',
+    vacioTexto: '如果您的项目使用 Node.js、Python、Go 或其他语言，请在“未安装”中安装。',
+    listo: '可以使用',
+    versionActiva: '当前版本',
+    versionActivaAyuda: '新项目使用的版本。',
+    instaladas: (n: number) => `已安装版本：${n}`,
+    cambiar: '更改版本',
+    errorCarga: '无法读取已安装的语言和工具。',
+  },
+  sinInstalar: {
+    titulo: '未安装',
+    ayuda: '需要时可以添加的内容。“安装”会带您选择版本。',
+    contador: (n: number) => `可用：${n}`,
+    lenguajes: '语言和工具',
+    instalando: (porcentaje: number) => `正在安装… ${porcentaje}%`,
+    fallo: '安装未完成。',
+    dialogo: (nombre: string) => `安装 ${nombre}`,
+    paraQue: {
+      node: '运行 JavaScript 项目：Vite、React、Vue、Next 及其工具。',
+      python: '运行 Python 项目，例如 Django、Flask 或 FastAPI。',
+      java: '运行 Java 项目，例如 Spring Boot。Maven 和 Gradle 需要它。',
+      dotnet: '运行并编译 .NET 项目，例如 ASP.NET Core。',
+      go: '编译并运行用 Go 编写的项目。',
+      rust: '使用 cargo 和 rustup 编译 Rust 项目。',
+      bun: 'Node.js 的快速替代品，用于运行和安装 JavaScript 包。',
+      deno: '无需配置即可运行 JavaScript 和 TypeScript。',
+      zig: '编译 Zig 项目；也可用作 C 编译器。',
+      kotlin: '编译 Kotlin 项目。需要 Java。',
+      dart: '运行并编译 Dart 项目。',
+      ruby: '运行 Ruby 项目，例如 Rails 或 Jekyll。',
+      maven: '构建带有 pom.xml 文件的 Java 项目。',
+      gradle: '构建使用 Gradle 的 Java 和 Kotlin 项目。',
+      composer: '安装项目所需的 PHP 包（Laravel、Symfony 等）。需要 PHP。',
+    },
+  },
+};
