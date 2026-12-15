@@ -157,12 +157,20 @@ const marcar = (ids: string[] | null): Promise<void> =>
           <ConexionGithub @cambio="cargar(true)" />
         </template>
         <template v-else>
-          <NAlert v-if="github.estado === 'error'" type="warning" :show-icon="true">{{
-            t.githubError
-          }}</NAlert>
-          <NAlert v-else-if="github.estado === 'limite'" type="info" :show-icon="true">{{
-            t.githubLimite
-          }}</NAlert>
+          <NAlert
+            v-if="github.estado === 'error'"
+            type="warning"
+            class="aviso-lista"
+            :show-icon="true"
+            >{{ t.githubError }}</NAlert
+          >
+          <NAlert
+            v-else-if="github.estado === 'limite'"
+            type="info"
+            class="aviso-lista"
+            :show-icon="true"
+            >{{ t.githubLimite }}</NAlert
+          >
           <p v-if="!github.novedades.length && github.estado !== 'error'" class="nota">
             {{ t.githubNinguna }}
           </p>
@@ -179,7 +187,7 @@ const marcar = (ids: string[] | null): Promise<void> =>
               <span class="texto" :title="n.titulo">{{ n.titulo }}</span>
               <span class="meta">{{ n.autor }}</span>
               <time class="meta" :datetime="n.fecha">{{ fecha(n.fecha) }}</time>
-              <NButton v-if="!n.leido" size="tiny" quaternary @click="marcar([n.id])">
+              <NButton v-if="!n.leido" size="tiny" ghost @click="marcar([n.id])">
                 {{ t.marcarLeido }}
               </NButton>
               <NButton size="tiny" type="primary" ghost @click="abrir(n.id)">
@@ -195,6 +203,10 @@ const marcar = (ids: string[] | null): Promise<void> =>
 </template>
 
 <style scoped>
+/* El aviso de GitHub no se pega a la lista que tiene debajo. */
+.aviso-lista {
+  margin-bottom: var(--wc-esp-2);
+}
 .novedades {
   display: flex;
   flex-direction: column;
