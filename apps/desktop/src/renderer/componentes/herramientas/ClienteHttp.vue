@@ -83,6 +83,8 @@ const avisos = ref<AvisoCurl[]>([]);
 const importando = ref(false);
 const textoCurl = ref('');
 let idEnvio = '';
+/** Cambia al abrir otra petición: la respuesta de un envío anterior que llegue tarde se descarta. */
+let turnoEnvio = 0;
 
 async function cargar(): Promise<void> {
   try {
@@ -97,6 +99,7 @@ function tomarPrecargada(): void {
   const p = solicitudes.peticionHttp;
   if (!p) return;
   solicitudes.peticionHttp = null;
+  soltarEnvio();
   borrador.value = sinReferencias({ ...vacia(), ...plano(p) });
   respuesta.value = null;
   error.value = null;
@@ -127,21 +130,34 @@ const opcionesMetodo = METODOS_HTTP.map((m) => ({ label: m, value: m }));
 
 async function enviar(): Promise<void> {
   if (enviando.value || !borrador.value.url.trim()) return;
+  const mio = ++turnoEnvio;
   enviando.value = true;
   error.value = null;
   respuesta.value = null;
   idEnvio = Math.random().toString(36).slice(2);
   try {
-    respuesta.value = await api().clienteHttp.enviar(plano(borrador.value), {
+    const r = await api().clienteHttp.enviar(plano(borrador.value), {
       entornoId: estado.value.entornoActivo,
       idEnvio,
     });
+    if (mio === turnoEnvio) respuesta.value = r;
   } catch (e) {
-    error.value = mensajeDeError(e);
+    if (mio === turnoEnvio) error.value = mensajeDeError(e);
   } finally {
-    enviando.value = false;
+    if (mio === turnoEnvio) enviando.value = false;
     void cargar();
   }
+}
+
+/**
+ * Se abre otra petición con un envío en curso: se cancela y su respuesta ya no se muestra (si no,
+ * la respuesta de la anterior aparecía bajo la nueva, y esta no se podía enviar hasta entonces).
+ */
+function soltarEnvio(): void {
+  if (!enviando.value) return;
+  turnoEnvio++;
+  enviando.value = false;
+  cancelar();
 }
 
 /** Intro en la URL envía (Ctrl+Intro, en cualquier campo, sigue enviando por la vista). */
@@ -187,6 +203,7 @@ function elegirMas(clave: string): void {
 }
 
 function nueva(): void {
+  soltarEnvio();
   borrador.value = vacia();
   respuesta.value = null;
   error.value = null;
@@ -210,6 +227,7 @@ async function copiarCurl(): Promise<void> {
 async function importar(): Promise<void> {
   try {
     const r = await api().clienteHttp.importarCurl(textoCurl.value);
+    soltarEnvio();
     borrador.value = r.peticion;
     avisos.value = r.avisos;
     importando.value = false;
@@ -229,6 +247,7 @@ function aviso(a: AvisoCurl): string {
 }
 
 function abrir(p: PeticionHttp, delHistorial = false): void {
+  soltarEnvio();
   borrador.value = delHistorial ? desdeHistorial(plano(p)) : plano(p);
   respuesta.value = null;
   error.value = null;
