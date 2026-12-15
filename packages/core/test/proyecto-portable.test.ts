@@ -253,6 +253,11 @@ describe('proyecto portátil: piezas puras', () => {
     expect(archivoAceptado('.env', true)).toBe(false);
     expect(archivoAceptado('.git/HEAD', true)).toBe(true);
     expect(archivoAceptado('.git/objects/ab/cdef', true)).toBe(true);
+    // Nada que mande a git a leer objetos a otra ruta.
+    expect(archivoAceptado('.git/objects/info/alternates', true)).toBe(false);
+    expect(archivoAceptado('.git/objects/info/http-alternates', true)).toBe(false);
+    expect(archivoAceptado('.git/objects/INFO/alternates', true)).toBe(false);
+    expect(archivoAceptado('.git/objects/pack/pack-0a1b.pack', true)).toBe(true);
     expect(archivoAceptado('.git/HEAD', false)).toBe(false);
     for (const malo of [
       '.git/config',
