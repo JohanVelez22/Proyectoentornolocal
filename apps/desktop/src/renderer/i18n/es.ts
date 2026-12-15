@@ -10599,7 +10599,7 @@ export const es = {
       instalar: (nombre: string) => `Instalar ${nombre}`,
     },
     stack: {
-      titulo: 'Elija su stack',
+      titulo: 'Elija su tecnología',
       texto: 'Un perfil marca lo habitual. Puede cambiar cualquier casilla.',
       perfiles: {
         php: 'PHP / Laravel',

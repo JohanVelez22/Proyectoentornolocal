@@ -7277,7 +7277,7 @@ export const deExtra: TextosParciales = {
       instalar: (nombre: string) => `${nombre} installieren`,
     },
     stack: {
-      titulo: 'Wählen Sie Ihren Stack',
+      titulo: 'Wählen Sie Ihre Technologie',
       texto: 'Ein Profil wählt die üblichen Optionen aus. Sie können jedes Kästchen ändern.',
       perfiles: {
         php: 'PHP / Laravel',

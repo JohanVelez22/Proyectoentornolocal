@@ -7130,7 +7130,7 @@ export const plExtra: TextosParciales = {
       instalar: (nombre: string) => `Zainstaluj ${nombre}`,
     },
     stack: {
-      titulo: 'Wybierz zestaw',
+      titulo: 'Wybierz technologię',
       texto: 'Profil zaznacza typowe opcje. Każde pole możesz zmienić.',
       perfiles: {
         php: 'PHP / Laravel',

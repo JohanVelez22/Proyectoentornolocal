@@ -7013,7 +7013,7 @@ export const idExtra: TextosParciales = {
       instalar: (nombre: string) => `Pasang ${nombre}`,
     },
     stack: {
-      titulo: 'Pilih stack Anda',
+      titulo: 'Pilih teknologi Anda',
       texto: 'Profil mencentang pilihan yang umum. Anda bisa mengubah kotak mana pun.',
       perfiles: {
         php: 'PHP / Laravel',

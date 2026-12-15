@@ -7135,7 +7135,7 @@ export const itExtra: TextosParciales = {
       instalar: (nombre: string) => `Installa ${nombre}`,
     },
     stack: {
-      titulo: 'Scelga il suo stack',
+      titulo: 'Scelga la sua tecnologia',
       texto: 'Un profilo seleziona le opzioni più comuni. Può cambiare ogni casella.',
       perfiles: {
         php: 'PHP / Laravel',

@@ -10607,7 +10607,7 @@ export const pt: Textos = {
       instalar: (nombre: string) => `Instalar ${nombre}`,
     },
     stack: {
-      titulo: 'Escolha sua stack',
+      titulo: 'Escolha sua tecnologia',
       texto: 'Um perfil marca as opções habituais. Você pode alterar qualquer caixa.',
       perfiles: {
         php: 'PHP / Laravel',
