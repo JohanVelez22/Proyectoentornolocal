@@ -31,6 +31,15 @@
   --wc-ancho-ajustes: 1100px;
   /* Hueco que se deja abajo para Lobo (56 px de alto más su margen): ningún botón queda debajo. */
   --wc-hueco-lobo: 56px;
+  /*
+   * Marco flotante: margen de las piezas con el borde de la ventana, alto de la cabecera y lo que
+   * esta ocupa sobre el contenido (margen + alto + un respiro), que es desde donde empieza a verse.
+   */
+  --wc-marco-margen: 8px;
+  --wc-cabecera-alto: 52px;
+  --wc-cabecera-hueco: 64px;
+  --wc-cabecera-fondo: var(--wc-superficie-elevada);
+  --wc-cabecera-desenfoque: none;
   /* Alto de la tarjeta de proyecto plegada (F7); lo repite `ALTO_TARJETA_PLEGADA`. */
   --wc-alto-tarjeta-plegada: 72px;
   --wc-texto-xs: 12px;
@@ -680,12 +689,20 @@ p.wc-descripcion-vista:not(.wc-cabecera-vista *) {
     color-mix(in srgb, var(--wc-cristal-filo) 45%, transparent) 0,
     transparent 180px
   );
-  box-shadow: inset -1px 0 0 color-mix(in srgb, var(--wc-cristal-filo) 60%, transparent);
 }
-:root[data-cristal='si'] .n-layout-header {
-  box-shadow:
-    inset 0 1px 0 var(--wc-cristal-filo),
-    0 1px 0 var(--wc-borde-suave);
+/*
+ * Cabecera de cristal (cualquier tema con el material activo): deja pasar el contenido que se
+ * desplaza por debajo, difuminado. Con el efecto apagado o «reducir transparencia» es sólida.
+ */
+:root[data-material='cristal'] {
+  --wc-cabecera-fondo: color-mix(in srgb, var(--wc-superficie-elevada) 80%, transparent);
+  --wc-cabecera-desenfoque: blur(18px) saturate(160%);
+}
+@media (prefers-reduced-transparency: reduce) {
+  :root[data-material='cristal'] {
+    --wc-cabecera-fondo: var(--wc-superficie-elevada);
+    --wc-cabecera-desenfoque: none;
+  }
 }
 /* Texto solo para el lector de pantalla (lo visible ya lo dice un icono o una etiqueta vecina). */
 .wc-solo-lector {

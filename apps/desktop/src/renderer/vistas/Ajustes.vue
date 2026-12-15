@@ -59,6 +59,7 @@ import { textos } from '../i18n';
 import {
   idDeSeccion,
   lineaConPestanas,
+  HUECO_CABECERA_PX,
   LINEA_SECCION_PX,
   modoIndice,
   observarSecciones,
@@ -152,7 +153,10 @@ function observar(): void {
     },
     undefined,
     undefined,
-    () => (modo.value === 'pestanas' ? lineaConPestanas(altoPestanas.value) : LINEA_SECCION_PX),
+    // El contenido pasa bajo la cabecera flotante: la línea se cuenta desde su borde inferior.
+    () =>
+      HUECO_CABECERA_PX +
+      (modo.value === 'pestanas' ? lineaConPestanas(altoPestanas.value) : LINEA_SECCION_PX),
   );
 }
 
@@ -916,7 +920,7 @@ async function aplicarPath(activar: boolean): Promise<void> {
 }
 .columna-indice {
   position: sticky;
-  top: var(--wc-esp-4);
+  top: calc(var(--wc-cabecera-hueco) + var(--wc-esp-4));
   align-self: start;
   min-width: 0;
 }
@@ -926,7 +930,7 @@ async function aplicarPath(activar: boolean): Promise<void> {
 }
 .barra-pestanas {
   position: sticky;
-  top: 0;
+  top: var(--wc-cabecera-hueco);
   z-index: 5;
   padding-top: var(--wc-esp-1);
 }

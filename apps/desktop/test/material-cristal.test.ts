@@ -141,12 +141,19 @@ describe('material de cristal: dónde hay desenfoque', () => {
     );
   });
 
-  it('ningún .vue añade backdrop-filter (salvo la vista previa del terminal, que lo enseña)', () => {
-    const PERMITIDOS = ['AparienciaTerminal.vue'];
+  it('ningún .vue añade backdrop-filter, salvo la capa trasera de la cabecera y la vista previa del terminal', () => {
+    // Marco.vue: el desenfoque va en `.cabecera::before`, una capa sin texto (segunda pasada).
+    const PERMITIDOS = ['AparienciaTerminal.vue', 'Marco.vue'];
+    const marco = readFileSync(join(RENDERER, 'componentes', 'Marco.vue'), 'utf8');
+    expect(marco.match(/backdrop-filter\s*:/g)).toHaveLength(2);
+    expect(marco).toMatch(
+      /\.cabecera::before \{[^}]*backdrop-filter: var\(--wc-cabecera-desenfoque\)/,
+    );
+    expect(css).toContain('--wc-cabecera-desenfoque: none;');
     const con = archivos(RENDERER, '.vue')
       .filter((f) => /backdrop-filter\s*:/.test(readFileSync(f, 'utf8')))
       .map((f) => f.split(/[\\/]/).pop()!);
-    expect(con).toEqual(PERMITIDOS);
+    expect(con.sort()).toEqual(PERMITIDOS);
   });
 
   it('las capas flotantes sin movimiento si el sistema lo pide', () => {

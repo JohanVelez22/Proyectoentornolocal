@@ -104,6 +104,8 @@ export const lineaConPestanas = (alto: number): number =>
  * cabecera, y al elegir «General» quedaba resaltada «Avisos» (F24).
  */
 export const LINEA_SECCION_PX = 64;
+/** Lo que la cabecera flotante ocupa sobre el contenido (`--wc-cabecera-hueco` de estilos.css). */
+export const HUECO_CABECERA_PX = 64;
 
 /**
  * Observa las secciones y llama a `alCambiar` con la que corresponde (solo cuando cambia).

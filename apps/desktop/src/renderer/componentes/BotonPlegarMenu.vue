@@ -58,7 +58,7 @@ const foco = ref(false);
   position: absolute;
   /* Centrado sobre el borde del menú y a la altura del logotipo. */
   top: 20px;
-  left: calc(var(--wc-nav-ancho) - 12px);
+  left: calc(var(--wc-nav-ancho) + var(--wc-marco-margen) - 12px);
   z-index: 2;
   display: grid;
   place-items: center;
@@ -81,7 +81,7 @@ const foco = ref(false);
     border-color var(--transicion) ease;
 }
 .plegar-menu.plegado {
-  left: calc(var(--wc-nav-plegado) - 12px);
+  left: calc(var(--wc-nav-plegado) + var(--wc-marco-margen) - 12px);
 }
 .plegar-menu.visible,
 .plegar-menu:focus-visible {
