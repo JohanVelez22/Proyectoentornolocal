@@ -160,7 +160,7 @@ export class Almacen {
     let crudo: unknown;
     try {
       crudo = heredarPerfilUso(
-        heredarAsistenteConfig(heredarPuertoSmtp(JSON.parse(texto.replace(/^﻿/, '')))),
+        heredarAsistenteConfig(heredarPuertoSmtp(JSON.parse(texto.replace(/^\uFEFF/, '')))),
       );
     } catch {
       return null;
