@@ -1,5 +1,4 @@
 import path from 'node:path';
-import { nombreEjecutable } from './sistema';
 import { buscarEjecutableWindows } from './win';
 
 /**
@@ -14,13 +13,6 @@ export const separadorDelPath = (
   valor: string,
   sistema: NodeJS.Platform = process.platform,
 ): string => (pathDeWindows(valor, sistema) ? ';' : ':');
-
-/** Nombre de archivo de un programa en el sistema de ese PATH: `caddy.exe` o `caddy`. */
-export const nombreProgramaEnPath = (
-  nombre: string,
-  valor: string,
-  sistema: NodeJS.Platform = process.platform,
-): string => (pathDeWindows(valor, sistema) ? nombreEjecutable(nombre) : nombre);
 
 /**
  * Ruta completa de un programa: primero las carpetas del PATH y luego `extras`; null si no está.

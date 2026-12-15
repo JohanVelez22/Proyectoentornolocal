@@ -367,12 +367,12 @@ describe('D47: Maven y Gradle sin shell', () => {
       expect(
         await resolverPrograma(['./caddy.exe', 'run'], proyecto, d, sinInstalar, { existe }),
       ).toEqual({ cmd: './caddy.exe', args: ['run'] });
-      // Si no está en ningún sitio, el nombre pasa tal cual (el sistema dirá que no existe).
-      expect(
-        await resolverPrograma(['git', 'status'], proyecto, d, sinInstalar, { existe }),
-      ).toEqual({
-        cmd: 'git',
-        args: ['status'],
+      // Si no está en ningún sitio tampoco pasa tal cual: el sistema lo buscaría en el proyecto.
+      await expect(
+        resolverPrograma(['git', 'status'], proyecto, d, sinInstalar, { existe }),
+      ).rejects.toMatchObject({
+        codigo: 'proyectos.programa_no_encontrado',
+        datos: { nombre: 'git' },
       });
     },
   );

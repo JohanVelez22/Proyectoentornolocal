@@ -1,9 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  buscarEjecutableEnPath,
-  nombreProgramaEnPath,
-  separadorDelPath,
-} from '../src/plataforma/buscar';
+import { buscarEjecutableEnPath, separadorDelPath } from '../src/plataforma/buscar';
 
 const hay =
   (...rutas: string[]) =>
@@ -18,7 +14,6 @@ describe('buscar un programa en el PATH de cada sistema', () => {
     );
     expect(buscarEjecutableEnPath('git', { entorno, existe: () => false }, sistema)).toBeNull();
     expect(separadorDelPath(entorno.PATH, sistema)).toBe(':');
-    expect(nombreProgramaEnPath('caddy', entorno.PATH, sistema)).toBe('caddy');
   });
 
   it('linux: las entradas relativas o vacías no cuentan, aunque el programa esté', () => {
@@ -51,6 +46,5 @@ describe('buscar un programa en el PATH de cada sistema', () => {
       buscarEjecutableEnPath('git', { entorno, existe: hay('C:\\Git\\cmd\\git.exe') }, 'win32'),
     ).toBe('C:\\Git\\cmd\\git.exe');
     expect(separadorDelPath(entorno.Path, 'win32')).toBe(';');
-    expect(nombreProgramaEnPath('caddy', entorno.Path, 'win32')).toBe('caddy.exe');
   });
 });
