@@ -7,6 +7,8 @@ export const p11cEs = {
   codigos: {
     'bd.respaldo_peligroso':
       'El respaldo trae instrucciones que un respaldo no necesita y que pueden leer o escribir archivos o ejecutar programas en este equipo ({motivo}). No se restauró nada.',
+    'git.config_no_confiable':
+      'El repositorio trae configuración propia ({clave}) que puede ejecutar programas en este equipo. Si confía en él, marque «Confío en este repositorio» en el proyecto.',
   },
   ui: {},
 };

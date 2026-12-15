@@ -5,6 +5,8 @@ export const p11cEn: TextosP11c = {
   codigos: {
     'bd.respaldo_peligroso':
       'The backup contains instructions that a backup does not need and that can read or write files or run programs on this computer ({motivo}). Nothing was restored.',
+    'git.config_no_confiable':
+      'The repository carries its own configuration ({clave}) that can run programs on this computer. If you trust it, tick “I trust this repository” on the project.',
   },
   ui: {},
 };

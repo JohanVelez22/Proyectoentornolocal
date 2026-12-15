@@ -149,7 +149,7 @@ import { ServidorFtp } from './ftp/servidorFtp';
 import { GestorHosts } from './hosts/hosts';
 import { GestorHttps, type EstadoHttps, type ResultadoCA } from './https/certificados';
 import { ConfianzaCa, type EstadoConfianza, type ResultadoFirefox } from './https/confianza';
-import { sitioPublicable } from './sitios/confianza';
+import { carpetaDeConfianza, sitioPublicable } from './sitios/confianza';
 import { AccesoBd, type HerramientaBd } from './herramientas/accesoBd';
 import { Adminer } from './herramientas/adminer';
 import { PhpMyAdmin } from './herramientas/phpmyadmin';
@@ -2177,7 +2177,14 @@ export class Nucleo {
       sanoSitio: (id) => pools.sanoSitio(id),
       aplicar: () => sitios.aplicar(),
     });
-    const git = o.git ?? new Git({ exec, lanzar });
+    const git =
+      o.git ??
+      new Git({
+        exec,
+        lanzar,
+        // Git solo obedece la configuración y los hooks del repositorio de un proyecto confiado.
+        confianza: async (carpeta) => carpetaDeConfianza((await leerConfig()).sitios, carpeta),
+      });
     const github = o.github ?? new GitHub({ exec });
     const usoIa = new AlmacenUsoIa({ archivo: rutas.usoIa() });
     const gestorIa = new GestorIa({

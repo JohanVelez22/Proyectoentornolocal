@@ -330,18 +330,21 @@ export class PublicadorGithub {
       d.urlRemoto ?? ((dueno, nombre) => `https://github.com/${dueno}/${nombre}.git`);
   }
 
+  /** Ruta completa de git; sin git instalado no se lanza nada (nunca el nombre a secas). */
   private rutaGit(): string {
-    return this.git.buscar('git') ?? 'git';
+    const ruta = this.git.buscar('git');
+    if (!ruta) throw new ErrorWolf('git.no_encontrado', 'No se encontró git: instálelo primero');
+    return ruta;
   }
 
-  private correrGit(
+  private async correrGit(
     carpeta: string,
     args: string[],
     o: { entrada?: string; env?: Record<string, string>; timeoutMs?: number } = {},
   ): Promise<{ codigo: number; stdout: string; stderr: string }> {
     return this.exec(
       this.rutaGit(),
-      ['-c', 'core.quotepath=false', '-c', 'core.fsmonitor=false', ...args],
+      ['-c', 'core.quotepath=false', ...(await this.git.argsSeguros(carpeta)), ...args],
       {
         cwd: carpeta,
         timeoutMs: o.timeoutMs ?? 60_000,

@@ -17,6 +17,7 @@ export const PARAMETROS_ERROR = {
   'git.destino_es_archivo': [],
   'git.no_encontrado': [],
   'git.gh_no_encontrado': [],
+  'git.config_no_confiable': ['clave'],
   'git.plazo': ['minutos'],
   'git.token_invalido': [],
   'git.url_con_credenciales': [],

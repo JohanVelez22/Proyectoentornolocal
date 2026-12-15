@@ -159,7 +159,9 @@ function crear(o: { existe?: 'no' | 'vacio' | 'lleno'; fallarPush?: boolean; rem
     return ejecutorPorDefecto(cmd, args, opts);
   };
   const git = new Git({ exec });
-  vi.spyOn(git, 'buscar').mockImplementation((n) => (n === 'gh' ? GH : null));
+  // gh es falso; git es el del equipo, por su ruta completa (nunca se lanza por el nombre a secas).
+  const gitReal = new Git().buscar('git');
+  vi.spyOn(git, 'buscar').mockImplementation((n) => (n === 'gh' ? GH : gitReal));
   const p = new PublicadorGithub({
     exec,
     git,
