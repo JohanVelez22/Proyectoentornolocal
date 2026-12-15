@@ -54,6 +54,9 @@ import {
   type AccionAsistente,
   ID_PROVEEDOR_IA,
   ID_PROVEEDOR_SMTP,
+  esIdVozWindows,
+  IDIOMA_MUESTRA_VOZ,
+  muestraPruebaVoz,
   destinatarioValido,
   IDS_CAPTADOR,
   ID_WORKSPACE,
@@ -3443,6 +3446,136 @@ export function peticionLecturaNube(v: unknown): {
     throw argumentoVoz('origen');
   }
   return { texto, origen, ...(marcadores ? { marcadores } : {}) };
+}
+
+// ---- Proveedores de voz en la nube y voces de Windows (P4a) ----
+
+/** `azure` o `elevenlabs`: lista cerrada (va en el id del secreto y decide el host). */
+export function proveedorVozNubeIpc(v: unknown): 'azure' | 'elevenlabs' {
+  if (v !== 'azure' && v !== 'elevenlabs') throw argumentoVoz('proveedor');
+  return v;
+}
+
+/** `vocesNube.guardar`: `null` (quitar) o `{ region? }`; el núcleo valida la región. */
+export function configVozNubeIpc(v: unknown): { region?: string } | null {
+  if (v === null) return null;
+  let o: Record<string, unknown>;
+  try {
+    o = objetoPlano<Record<string, unknown>>(v, 'config');
+  } catch {
+    throw argumentoVoz('config');
+  }
+  for (const k of Object.keys(o)) if (k !== 'region') throw argumentoVoz('config');
+  const region = o['region'];
+  if (region === undefined) return {};
+  if (typeof region !== 'string' || region.length > 40) throw argumentoVoz('region');
+  return { region };
+}
+
+const VELOCIDAD_VOZ_MIN = 0.5;
+const VELOCIDAD_VOZ_MAX = 2;
+
+function velocidadVoz(v: unknown): number {
+  if (
+    typeof v !== 'number' ||
+    !Number.isFinite(v) ||
+    v < VELOCIDAD_VOZ_MIN ||
+    v > VELOCIDAD_VOZ_MAX
+  ) {
+    throw argumentoVoz('velocidad');
+  }
+  return v;
+}
+
+/** La frase de muestra del idioma pedido (`es`, `es-CO`…); el idioma tiene que tener buena forma. */
+function textoMuestraVoz(v: unknown): string {
+  if (typeof v !== 'string' || !IDIOMA_MUESTRA_VOZ.test(v)) throw argumentoVoz('muestra');
+  return muestraPruebaVoz(v);
+}
+
+/** `vocesNube.sintetizar`: un trozo de texto, el proveedor, su voz y quién lo lee. */
+export function peticionVozNube(v: unknown): {
+  proveedor: 'azure' | 'elevenlabs';
+  voz: string;
+  texto: string;
+  origen: 'zenpas' | 'chat' | 'prueba';
+  velocidad?: number;
+  marcadores?: { ruta: string; clave: string };
+} {
+  let o: Record<string, unknown>;
+  try {
+    o = objetoPlano<Record<string, unknown>>(v, 'peticion');
+  } catch {
+    throw argumentoVoz('peticion');
+  }
+  for (const k of Object.keys(o)) {
+    if (
+      !['proveedor', 'voz', 'texto', 'muestra', 'origen', 'velocidad', 'marcadores'].includes(k)
+    ) {
+      throw argumentoVoz('peticion');
+    }
+  }
+  const proveedor = proveedorVozNubeIpc(o['proveedor']);
+  const voz = o['voz'];
+  // Forma general (el núcleo aplica la exacta de cada proveedor): sin barras, puntos ni espacios.
+  if (typeof voz !== 'string' || !/^[A-Za-z0-9][A-Za-z0-9:-]{1,79}$/.test(voz)) {
+    throw argumentoVoz('voz');
+  }
+  const origen = o['origen'];
+  if (origen !== 'zenpas' && origen !== 'chat' && origen !== 'prueba') {
+    throw argumentoVoz('origen');
+  }
+  // «Escuchar»: la frase de muestra del idioma de la voz (solo como prueba), en vez de un texto.
+  if (o['muestra'] !== undefined && (o['texto'] !== undefined || origen !== 'prueba')) {
+    throw argumentoVoz('muestra');
+  }
+  const texto = o['muestra'] !== undefined ? textoMuestraVoz(o['muestra']) : o['texto'];
+  if (typeof texto !== 'string' || texto.trim() === '' || texto.length > MAX_TEXTO_LECTURA_IPC) {
+    throw argumentoVoz('texto');
+  }
+  const marcadores = o['marcadores'] === undefined ? undefined : marcadoresLectura(o['marcadores']);
+  const velocidad = o['velocidad'] === undefined ? undefined : velocidadVoz(o['velocidad']);
+  return {
+    proveedor,
+    voz,
+    texto,
+    origen,
+    ...(velocidad !== undefined ? { velocidad } : {}),
+    ...(marcadores ? { marcadores } : {}),
+  };
+}
+
+/** Tope del texto de una síntesis con una voz de Windows (el del núcleo). */
+const MAX_TEXTO_VOZ_WINDOWS_IPC = 5000;
+
+/** `vocesWindows.sintetizar`: la voz (`sapi:…` u `onecore:…`), el texto y la velocidad. */
+export function peticionVozWindows(v: unknown): { voz: string; texto: string; velocidad: number } {
+  let o: Record<string, unknown>;
+  try {
+    o = objetoPlano<Record<string, unknown>>(v, 'peticion');
+  } catch {
+    throw argumentoVoz('peticion');
+  }
+  for (const k of Object.keys(o)) {
+    if (k !== 'voz' && k !== 'texto' && k !== 'muestra' && k !== 'velocidad') {
+      throw argumentoVoz('peticion');
+    }
+  }
+  if (!esIdVozWindows(o['voz'])) throw argumentoVoz('voz');
+  if (o['muestra'] !== undefined && o['texto'] !== undefined) throw argumentoVoz('muestra');
+  const texto = o['muestra'] !== undefined ? textoMuestraVoz(o['muestra']) : o['texto'];
+  if (
+    typeof texto !== 'string' ||
+    texto.trim() === '' ||
+    texto.length > MAX_TEXTO_VOZ_WINDOWS_IPC
+  ) {
+    throw argumentoVoz('texto');
+  }
+  return {
+    voz: o['voz'],
+    texto,
+    velocidad: o['velocidad'] === undefined ? 1 : velocidadVoz(o['velocidad']),
+  };
 }
 
 // ---- Chat libre (G3c) ----

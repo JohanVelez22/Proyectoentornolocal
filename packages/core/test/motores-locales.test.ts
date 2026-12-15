@@ -236,10 +236,17 @@ describe('MotoresLocales', () => {
         id: 'kokoro-multi-lang-v1_0',
         instalado: false,
         bytes: 349_886_476,
-        voces: 14,
+        voces: 22,
       }),
     ]);
-    expect(e.kokoro[0]!.idiomas).toEqual(expect.arrayContaining(['es_ES', 'en_US', 'pt_BR']));
+    expect(e.kokoro[0]!.idiomas).toEqual(
+      expect.arrayContaining(['es_ES', 'en_US', 'pt_BR', 'hi_IN', 'zh_CN']),
+    );
+    // P4a: la recomendada de cada idioma y los idiomas sin voz local, para la lista única.
+    expect(
+      e.voces.filter((v) => v.recomendada && v.idioma.startsWith('es')).map((v) => v.id),
+    ).toEqual(['kokoro-es-dora']);
+    expect(e.sinVozLocal).toEqual({ tr: 'licencia', ja: 'motor', ko: 'ninguna', id: 'licencia' });
     // Kokoro va primero en la lista y cuenta como calidad alta.
     expect(e.voces[0]).toMatchObject({
       tipo: 'kokoro',

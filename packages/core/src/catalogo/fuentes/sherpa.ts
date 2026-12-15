@@ -28,8 +28,18 @@ import type { FuenteVersiones } from './tipos';
  * `--kokoro-model`, `--kokoro-voices`, `--kokoro-tokens`, `--kokoro-data-dir`, `--kokoro-lang` y
  * `--kokoro-length-scale`; con `--kokoro-lang` y sin léxico fonetiza con su espeak-ng), así que no
  * hace falta subir de versión. Suena bastante más natural que Piper; cada voz de la lista es un
- * hablante (`--sid`) del mismo paquete. Solo se ofrecen los idiomas que espeak-ng fonetiza Y cuyo
- * texto cabe en la página ANSI (sin hindi, chino ni japonés). Fixture `sherpa-kokoro.json`.
+ * hablante (`--sid`) del mismo paquete. Fixture `sherpa-kokoro.json` (los `sid` salen de la tabla
+ * `id2speaker` de `scripts/kokoro/v1.0/generate_voices_bin.py` de la v1.13.8).
+ *  - HINDI (P4a): espeak-ng lo fonetiza (`--kokoro-lang=hi`, el mismo camino que usa Kokoro-82M), y el
+ *    texto llega en UTF-8 (`argumentoUtf8`).
+ *  - CHINO MANDARÍN (P4a): el programa separa los ideogramas (U+4E00–U+9FFF) y los busca en un
+ *    léxico; sin `--kokoro-lexicon` se los salta y no suena nada. Por eso esas voces llevan
+ *    `lexico` (`lexicon-us-en.txt,lexicon-zh.txt`, del propio paquete) y `reglas` (las `.fst` de
+ *    fechas y números), y NO llevan `--kokoro-lang`.
+ *  - JAPONÉS: NO se ofrece. Los hablantes existen (`jf_alpha` 37 … `jm_kumo` 41), pero la v1.13.8 no
+ *    trae fonetizador de japonés: manda los kanji (que caen en U+4E00–U+9FFF) al léxico chino, donde
+ *    no están o se leen en mandarín, y solo el kana pasa por espeak-ng. El resultado no es japonés.
+ *  - COREANO e INDONESIO: Kokoro v1.0 no trae hablantes de esos idiomas.
  *
  * LICENCIAS: cada voz de Piper lleva la de su ficha (`MODEL_CARD` de `rhasspy/piper-voices`); Kokoro-82M es
  * Apache-2.0. Los `espeak-ng-data` que trae cada paquete son archivos de datos de espeak-ng (GPL-3.0) que el
@@ -39,8 +49,21 @@ import type { FuenteVersiones } from './tipos';
  * estándar), que Windows le entrega en la página ANSI; `vozSherpa.ts` le hace llegar los bytes UTF-8
  * exactos (ver `argumentoUtf8`), así que el ruso, el ucraniano y el polaco ya suenan: sus voces CC0
  * (denis, dmitri, ukrainian_tts, gosia, darkman y mc_speech; licencia comprobada en cada MODEL_CARD
- * de `rhasspy/piper-voices`) están en el catálogo. Ninguna voz de turco, hindi, indonesio ni chino
- * tiene una licencia que permita redistribuirla.
+ * de `rhasspy/piper-voices`) están en el catálogo.
+ *
+ * P4a, idiomas que faltaban (licencias leídas el 10-dic-2026 en cada MODEL_CARD):
+ *  - zh_CN-chaowen-medium: CC0 → SE OFRECE. No usa espeak-ng: trae `lexicon.txt` y las reglas
+ *    `phone.fst`, `date.fst` y `number.fst` (`lexico: true`; ver `scripts/piper/generate.sh.in`).
+ *  - zh_CN-xiao_ya-medium: «Non-commercial use» (BZNSYP) → fuera. zh_CN-huayan-medium: licencia
+ *    «Unknown» y GitHub no publica `digest` de ese archivo → fuera.
+ *  - tr_TR-dfki-medium: CC-BY-NC-SA-4.0 → fuera. tr_TR-fahrettin y tr_TR-fettah siguen en la release,
+ *    pero `rhasspy/piper-voices` las retiró y ya no tienen ficha (sin licencia comprobable) → fuera.
+ *  - hi_IN-pratham y hi_IN-priyamvada: CC-BY-NC-SA-4.0 → fuera; hi_IN-rohan: licencia propia de
+ *    IndicTTS (un PDF, no un SPDX que permita redistribuir sin más) → fuera. El hindi va por Kokoro.
+ *  - id_ID-news_tts-medium: la ficha solo dice «See URL» y enlaza un corpus de malabar → fuera.
+ *  - Coreano: no hay voz de Piper.
+ * Así que NO hay voz local de turco, japonés, coreano ni indonesio (`IDIOMAS_SIN_VOZ_LOCAL`): la
+ * interfaz lo dice y ofrece las voces de Windows o un proveedor (Azure AI Speech, ElevenLabs).
  *
  * RETIRADAS: las de licencia solo no comercial (en_US-ryan-high, en_US-hfc_female-medium,
  * en_GB-alan-medium) y la AGPL (fr_FR-tom-medium) ya no se ofrecen (`retirada`); una copia ya
@@ -81,6 +104,11 @@ export interface VozSherpa {
   noComercial?: boolean;
   /** Solo cuando la ficha o el nombre de la voz lo dejan claro. */
   genero?: GeneroVoz;
+  /**
+   * No fonetiza con espeak-ng: el paquete trae `lexicon.txt` y las reglas `phone.fst`, `date.fst` y
+   * `number.fst` (las voces chinas de Piper).
+   */
+  lexico?: true;
   /**
    * Retirada del catálogo (ya no se ofrece ni se instala): `no-comercial` (licencia solo para uso
    * no comercial) o `agpl`. Una copia ya instalada sigue funcionando, con un aviso en la interfaz.
@@ -466,7 +494,21 @@ export const VOCES_SHERPA: readonly VozSherpa[] = [
     sha256: '6252744660fb9d2e4c93589b88d8d738df5003b0c651e52ed1202539aed77649',
     licencia: 'CC0',
   },
+  {
+    id: 'zh_CN-chaowen-medium',
+    idioma: 'zh_CN',
+    nombre: 'Chaowen',
+    calidad: 'medium',
+    bytes: 60_443_846,
+    sha256: '1b69bdcf10bb6331c7f8a7591940febeb175c6bb86caa3802d96531f8e4ad211',
+    licencia: 'CC0',
+    lexico: true,
+  },
 ];
+
+/** Archivos, dentro de la carpeta de una voz de Piper con léxico, que el programa necesita. */
+export const LEXICO_PIPER = 'lexicon.txt';
+export const REGLAS_PIPER: readonly string[] = ['phone.fst', 'date.fst', 'number.fst'];
 
 /** Paquete de Kokoro (varias voces en un solo archivo). */
 export interface PaqueteKokoro {
@@ -494,12 +536,19 @@ export interface VozKokoro {
   nombre: string;
   /** Número del hablante dentro de `voices.bin`. */
   sid: number;
-  /** Valor de `--kokoro-lang` (voz de espeak-ng). */
-  lang: string;
+  /** Valor de `--kokoro-lang` (voz de espeak-ng). Sin él, la voz lleva `lexico`. */
+  lang?: string;
+  /** Archivos de léxico del paquete para `--kokoro-lexicon` (el chino no pasa por espeak-ng). */
+  lexico?: readonly string[];
+  /** Reglas (`.fst`) del paquete para `--tts-rule-fsts`: fechas, números y teléfonos. */
+  reglas?: readonly string[];
   genero: GeneroVoz;
 }
 
 const K = 'kokoro-multi-lang-v1_0';
+/** Léxicos y reglas del paquete para el chino (los de la orden de ejemplo de la documentación). */
+const LEXICO_KOKORO_ZH: readonly string[] = ['lexicon-us-en.txt', 'lexicon-zh.txt'];
+const REGLAS_KOKORO_ZH: readonly string[] = ['phone-zh.fst', 'date-zh.fst', 'number-zh.fst'];
 /** Licencia del modelo Kokoro-82M (los datos de `espeak-ng` que trae son GPL-3.0, ver arriba). */
 export const LICENCIA_KOKORO = 'Apache-2.0';
 export const VOCES_KOKORO: readonly VozKokoro[] = [
@@ -629,7 +678,97 @@ export const VOCES_KOKORO: readonly VozKokoro[] = [
     lang: 'pt-br',
     genero: 'm',
   },
+  // Hindi: `hf_alpha`, `hf_beta`, `hm_omega` y `hm_psi` de Kokoro-82M.
+  {
+    id: 'kokoro-hi-alpha',
+    paquete: K,
+    idioma: 'hi_IN',
+    nombre: 'Alpha',
+    sid: 31,
+    lang: 'hi',
+    genero: 'f',
+  },
+  {
+    id: 'kokoro-hi-beta',
+    paquete: K,
+    idioma: 'hi_IN',
+    nombre: 'Beta',
+    sid: 32,
+    lang: 'hi',
+    genero: 'f',
+  },
+  {
+    id: 'kokoro-hi-omega',
+    paquete: K,
+    idioma: 'hi_IN',
+    nombre: 'Omega',
+    sid: 33,
+    lang: 'hi',
+    genero: 'm',
+  },
+  {
+    id: 'kokoro-hi-psi',
+    paquete: K,
+    idioma: 'hi_IN',
+    nombre: 'Psi',
+    sid: 34,
+    lang: 'hi',
+    genero: 'm',
+  },
+  // Chino mandarín: `zf_xiaoxiao`, `zf_xiaoyi`, `zm_yunxi` y `zm_yunjian`, con el léxico del paquete.
+  {
+    id: 'kokoro-zh-xiaoxiao',
+    paquete: K,
+    idioma: 'zh_CN',
+    nombre: 'Xiaoxiao',
+    sid: 47,
+    lexico: LEXICO_KOKORO_ZH,
+    reglas: REGLAS_KOKORO_ZH,
+    genero: 'f',
+  },
+  {
+    id: 'kokoro-zh-xiaoyi',
+    paquete: K,
+    idioma: 'zh_CN',
+    nombre: 'Xiaoyi',
+    sid: 48,
+    lexico: LEXICO_KOKORO_ZH,
+    reglas: REGLAS_KOKORO_ZH,
+    genero: 'f',
+  },
+  {
+    id: 'kokoro-zh-yunxi',
+    paquete: K,
+    idioma: 'zh_CN',
+    nombre: 'Yunxi',
+    sid: 50,
+    lexico: LEXICO_KOKORO_ZH,
+    reglas: REGLAS_KOKORO_ZH,
+    genero: 'm',
+  },
+  {
+    id: 'kokoro-zh-yunjian',
+    paquete: K,
+    idioma: 'zh_CN',
+    nombre: 'Yunjian',
+    sid: 49,
+    lexico: LEXICO_KOKORO_ZH,
+    reglas: REGLAS_KOKORO_ZH,
+    genero: 'm',
+  },
 ];
+
+/**
+ * Idiomas de la app SIN voz local que se pueda ofrecer, y por qué: `licencia` (las que hay son de
+ * uso no comercial o no tienen licencia comprobable), `motor` (el programa no fonetiza ese idioma)
+ * o `ninguna` (no existe voz). La interfaz lo dice y propone las voces de Windows o un proveedor.
+ */
+export const IDIOMAS_SIN_VOZ_LOCAL: Readonly<Record<string, 'licencia' | 'motor' | 'ninguna'>> = {
+  tr: 'licencia',
+  ja: 'motor',
+  ko: 'ninguna',
+  id: 'licencia',
+};
 
 /** ¿Es un paquete de Kokoro (y no una voz de Piper)? */
 export const esPaqueteKokoro = (id: string): boolean => id.startsWith('kokoro-');
@@ -650,6 +789,10 @@ export interface VozDisponible {
   /** Solo Kokoro: hablante y `--kokoro-lang`. */
   sid?: number;
   lang?: string;
+  /** Archivos de léxico (nombres dentro de la carpeta de la voz) en vez de espeak-ng, o además. */
+  lexico?: readonly string[];
+  /** Reglas `.fst` (nombres dentro de la carpeta de la voz). */
+  reglas?: readonly string[];
   /** Nivel con que se muestra: «Natural» (Kokoro), «Alta», «Media» o «Básica». */
   nivel: NivelVoz;
   licencia: string;
@@ -681,7 +824,9 @@ export const VOCES_DISPONIBLES: readonly VozDisponible[] = [
     motor: 'kokoro',
     paquete: v.paquete,
     sid: v.sid,
-    lang: v.lang,
+    ...(v.lang ? { lang: v.lang } : {}),
+    ...(v.lexico ? { lexico: v.lexico } : {}),
+    ...(v.reglas ? { reglas: v.reglas } : {}),
     nivel: 'natural',
     licencia: LICENCIA_KOKORO,
     noComercial: false,
@@ -699,9 +844,32 @@ export const VOCES_DISPONIBLES: readonly VozDisponible[] = [
     licencia: v.licencia,
     noComercial: v.noComercial === true,
     ...(v.genero ? { genero: v.genero } : {}),
+    ...(v.lexico ? { lexico: [LEXICO_PIPER], reglas: REGLAS_PIPER } : {}),
     retirada: v.retirada !== undefined,
   })),
 ];
+
+const ORDEN_NIVEL: Readonly<Record<NivelVoz, number>> = {
+  natural: 0,
+  alta: 1,
+  media: 2,
+  basica: 3,
+};
+
+/**
+ * La voz local «Recomendada» de cada idioma (`es`, `en`, `zh`…): la más natural que se ofrece
+ * (Kokoro antes que Piper y, en Piper, la de más calidad); a igualdad, la primera de la lista.
+ */
+export const VOCES_RECOMENDADAS: Readonly<Record<string, string>> = (() => {
+  const mejor: Record<string, VozDisponible> = {};
+  for (const v of VOCES_DISPONIBLES) {
+    if (v.retirada) continue;
+    const base = v.idioma.split('_')[0]!;
+    const previa = mejor[base];
+    if (!previa || ORDEN_NIVEL[v.nivel] < ORDEN_NIVEL[previa.nivel]) mejor[base] = v;
+  }
+  return Object.fromEntries(Object.entries(mejor).map(([k, v]) => [k, v.id]));
+})();
 
 /** Ids de los paquetes del catálogo de voces (cada voz de Piper y cada paquete de Kokoro). */
 export const PAQUETES_VOZ: readonly string[] = [

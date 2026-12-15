@@ -70,6 +70,8 @@ export const MUESTRAS_VOZ: Record<string, string> = {
     'Ciao, sono una voce neurale che funziona sul tuo computer, senza inviare nulla su internet.',
   nl_NL:
     'Hallo, ik ben een neurale stem die op uw computer draait, zonder iets naar internet te sturen.',
+  hi_IN: 'नमस्ते, मैं एक न्यूरल आवाज़ हूँ जो आपके कंप्यूटर पर चलती है और इंटरनेट पर कुछ नहीं भेजती।',
+  zh_CN: '您好，我是在您的电脑上运行的神经网络语音，不会向互联网发送任何内容。',
 };
 
 export interface ArchivosVoz {
@@ -79,8 +81,12 @@ export interface ArchivosVoz {
   voces?: string;
   /** Ruta absoluta de `tokens.txt` de la misma voz. */
   tokens: string;
-  /** Ruta absoluta de la carpeta `espeak-ng-data` de la misma voz. */
-  datosEspeak: string;
+  /** Ruta absoluta de la carpeta `espeak-ng-data` de la misma voz (las de Piper con léxico no la traen). */
+  datosEspeak?: string;
+  /** Rutas absolutas de los léxicos de la voz (chino: los ideogramas no pasan por espeak-ng). */
+  lexico?: string[];
+  /** Rutas absolutas de las reglas `.fst` de la voz (fechas, números). */
+  reglas?: string[];
 }
 
 export interface DependenciasVoz {
@@ -302,21 +308,35 @@ export class TextoAVoz {
       throw new ErrorWolf('herramientas.voz_no_instalada', 'Esa voz no está instalada.');
     }
     const kokoro = voz.motor === 'kokoro';
+    // Con léxico (chino): los archivos que pide la voz del catálogo tienen que estar todos.
+    const lexico = voz.lexico ? (archivos.lexico ?? []) : [];
+    const reglas = voz.reglas ? (archivos.reglas ?? []) : [];
     if (
-      kokoro &&
-      (typeof archivos.voces !== 'string' ||
-        !Number.isInteger(voz.sid) ||
-        voz.sid! < 0 ||
-        voz.sid! > 1000 ||
-        !/^[a-z]{2}(?:-[a-z]{2})?$/.test(voz.lang ?? ''))
+      lexico.length !== (voz.lexico?.length ?? 0) ||
+      reglas.length !== (voz.reglas?.length ?? 0)
     ) {
       throw fallo();
     }
+    if (
+      kokoro &&
+      (typeof archivos.voces !== 'string' ||
+        typeof archivos.datosEspeak !== 'string' ||
+        !Number.isInteger(voz.sid) ||
+        voz.sid! < 0 ||
+        voz.sid! > 1000 ||
+        (voz.lang === undefined ? lexico.length === 0 : !/^[a-z]{2}(?:-[a-z]{2})?$/.test(voz.lang)))
+    ) {
+      throw fallo();
+    }
+    // Piper: o fonetiza con espeak-ng o trae su léxico.
+    if (!kokoro && typeof archivos.datosEspeak !== 'string' && lexico.length === 0) throw fallo();
     const rutas = [
       archivos.modelo,
       archivos.tokens,
-      archivos.datosEspeak,
+      ...(typeof archivos.datosEspeak === 'string' ? [archivos.datosEspeak] : []),
       ...(kokoro ? [archivos.voces!] : []),
+      ...lexico,
+      ...reglas,
     ];
     if (!rutas.every((r) => path.isAbsolute(r)) || (await this.d.integridadVoz(voz.id)) !== 'ok') {
       throw fallo();
@@ -324,7 +344,8 @@ export class TextoAVoz {
     // El programa abre estas rutas con la página de códigos ANSI: una carpeta con letras que no
     // tiene no se encontraría. Se dice claro en vez de fallar sin explicación.
     const cabe = this.d.rutaAnsi ?? ((r: string) => rutaRepresentableEnAnsi(r, pagina));
-    if (!rutas.every((r) => cabe(r))) {
+    // Los léxicos y las reglas van en una lista separada por comas: una coma en la ruta la partiría.
+    if (!rutas.every((r) => cabe(r)) || [...lexico, ...reglas].some((r) => r.includes(','))) {
       throw new ErrorWolf(
         'herramientas.voz_ruta_voz',
         'La carpeta de la voz tiene caracteres que el programa de voz no admite.',
@@ -345,17 +366,21 @@ export class TextoAVoz {
               `--kokoro-model=${archivos.modelo}`,
               `--kokoro-voices=${archivos.voces!}`,
               `--kokoro-tokens=${archivos.tokens}`,
-              `--kokoro-data-dir=${archivos.datosEspeak}`,
-              `--kokoro-lang=${voz.lang!}`,
+              `--kokoro-data-dir=${archivos.datosEspeak!}`,
+              ...(voz.lang ? [`--kokoro-lang=${voz.lang}`] : []),
+              ...(lexico.length > 0 ? [`--kokoro-lexicon=${lexico.join(',')}`] : []),
               `--kokoro-length-scale=${escala}`,
               `--sid=${voz.sid!}`,
             ]
           : [
               `--vits-model=${archivos.modelo}`,
               `--vits-tokens=${archivos.tokens}`,
-              `--vits-data-dir=${archivos.datosEspeak}`,
+              ...(lexico.length > 0
+                ? [`--vits-lexicon=${lexico[0]!}`]
+                : [`--vits-data-dir=${archivos.datosEspeak!}`]),
               `--vits-length-scale=${escala}`,
             ]),
+        ...(reglas.length > 0 ? [`--tts-rule-fsts=${reglas.join(',')}`] : []),
         `--num-threads=${hilos}`,
         `--output-filename=${salida}`,
         // Los bytes UTF-8 del texto (ver arriba); con una página de dos bytes, el texto ya filtrado.

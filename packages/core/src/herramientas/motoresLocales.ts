@@ -9,6 +9,8 @@ import {
 import { IDIOMAS_OCR } from '../catalogo/fuentes/ocr';
 import {
   claveVozSherpa,
+  IDIOMAS_SIN_VOZ_LOCAL,
+  VOCES_RECOMENDADAS,
   esPaqueteKokoro,
   PAQUETES_KOKORO,
   PAQUETES_VOZ,
@@ -94,6 +96,8 @@ export interface VozLocal extends PaqueteLocal {
   genero: GeneroVoz | null;
   /** Retirada del catálogo: solo aparece si ya está instalada (sigue funcionando, con aviso). */
   retirada: boolean;
+  /** La voz local más natural de su idioma (P4a): lleva la insignia «Recomendada». */
+  recomendada?: boolean;
 }
 /** Paquete de Kokoro: un solo archivo con varias voces e idiomas. */
 export interface PaqueteKokoroLocal extends PaqueteLocal {
@@ -106,6 +110,11 @@ export interface EstadoVoz {
   /** Todas las voces (Kokoro primero). `instalado` = su paquete está instalado. */
   voces: VozLocal[];
   kokoro: PaqueteKokoroLocal[];
+  /**
+   * Idiomas de la app sin voz local que se pueda ofrecer y por qué (P4a): las que hay no tienen
+   * licencia válida, el programa no fonetiza ese idioma o no existe ninguna.
+   */
+  sinVozLocal?: Record<string, 'licencia' | 'motor' | 'ninguna'>;
 }
 /** Un modelo de whisper.cpp, con para qué sirve y lo que cuesta. */
 export interface ModeloTranscripcionLocal extends PaqueteLocal {
@@ -196,18 +205,27 @@ export class MotoresLocales {
         );
         if (!paquete || !clave) return null;
         const carpeta = d.rutas.bin('vocessherpa', clave);
+        // Léxicos y reglas de la voz (chino): nombres FIJOS del catálogo, dentro de su carpeta.
+        const voz = VOCES_DISPONIBLES.find((v) => v.id === id);
+        const extra = {
+          ...(voz?.lexico ? { lexico: voz.lexico.map((n) => path.join(carpeta, n)) } : {}),
+          ...(voz?.reglas ? { reglas: voz.reglas.map((n) => path.join(carpeta, n)) } : {}),
+        };
         if (esPaqueteKokoro(paquete)) {
           return {
             modelo: path.join(carpeta, 'model.onnx'),
             voces: path.join(carpeta, 'voices.bin'),
             tokens: path.join(carpeta, 'tokens.txt'),
             datosEspeak: path.join(carpeta, 'espeak-ng-data'),
+            ...extra,
           };
         }
         return {
           modelo: path.join(carpeta, `${paquete}.onnx`),
           tokens: path.join(carpeta, 'tokens.txt'),
-          datosEspeak: path.join(carpeta, 'espeak-ng-data'),
+          // Las de Piper con léxico no traen `espeak-ng-data`.
+          ...(voz?.lexico ? {} : { datosEspeak: path.join(carpeta, 'espeak-ng-data') }),
+          ...extra,
         };
       },
       integridadVoz: async (id) => {
@@ -423,8 +441,10 @@ export class MotoresLocales {
           noComercial: v.noComercial,
           genero: v.genero ?? null,
           retirada: v.retirada,
+          recomendada: VOCES_RECOMENDADAS[v.idioma.split('_')[0]!] === v.id,
         };
       }),
+      sinVozLocal: { ...IDIOMAS_SIN_VOZ_LOCAL },
       kokoro: PAQUETES_KOKORO.map((k) => {
         const p = paquetes.get(k.id);
         const suyas = VOCES_DISPONIBLES.filter((v) => v.paquete === k.id);

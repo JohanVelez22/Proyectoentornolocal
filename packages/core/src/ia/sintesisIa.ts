@@ -79,7 +79,7 @@ export interface PeticionSintesisIa {
   uso?: OpcionesUsoIa;
 }
 
-async function leerBytesAcotado(r: Response, max: number): Promise<Uint8Array | null> {
+export async function leerBytesAcotado(r: Response, max: number): Promise<Uint8Array | null> {
   if (!r.body) return new Uint8Array(0);
   const lector = r.body.getReader();
   const trozos: Uint8Array[] = [];

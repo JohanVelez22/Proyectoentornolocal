@@ -19,20 +19,26 @@ import { api } from '../api';
 import { solicitudes } from '../composables/solicitudes';
 import { useAccion } from '../composables/useAccion';
 import { useLectura } from '../composables/useLectura';
+import { useVoces } from '../composables/useVoces';
 import { idioma, textos } from '../i18n';
 import { useDictado } from '../stores/dictado';
 import {
   esVozNube,
   idVozNeuronal,
+  idVozWindows,
   PREFIJO_NEURONAL,
   VOZ_NUBE,
+  vozDeProveedor,
 } from '../utilidades/colaLecturaNeuronal';
 import { vocesDelIdioma } from '../utilidades/lecturaVoz';
+import { vozListaParaUsar, type FilaVoz } from '../utilidades/listaVoces';
 import { nombreIdioma } from '../utilidades/nombresIdioma';
 import { useIa } from '../stores/ia';
 import Desplegable from './Desplegable.vue';
 import DialogoProveedorIa from './DialogoProveedorIa.vue';
+import ListaVoces from './voz/ListaVoces.vue';
 import SeccionLecturaNube from './voz/SeccionLecturaNube.vue';
+import SeccionProveedoresVoz from './voz/SeccionProveedoresVoz.vue';
 
 /**
  * IA › Voz (G4): cómo se dicta (whisper.cpp local, un proveedor con transcripción o nada) y cómo se
@@ -231,6 +237,29 @@ function abrirVozATexto(): void {
 
 const voces = computed(() => vocesDelIdioma(lectura.estado.voces, idioma.value));
 const tv = textos.vocesTts;
+/** La lista única de voces (P4a): las de Windows sin descarga y las de los proveedores de voz. */
+const todas = useVoces();
+const tg = textos.p4voz.grupos;
+/** Voces de Windows o de un proveedor que ya suenan: las del idioma de la app y la elegida. */
+function grupoDe(proveedor: FilaVoz['proveedor']): SelectOption[] {
+  const base = idioma.value.split('-')[0]!;
+  return todas.filas.value
+    .filter(
+      (v) =>
+        v.proveedor === proveedor &&
+        v.falta === null &&
+        (v.base === base || v.base === '*' || v.clave === dictado.vozLectura),
+    )
+    .map((v) => ({
+      label: v.idioma === '*' ? v.nombre : `${v.nombre} (${v.idioma})`,
+      value: v.clave,
+    }));
+}
+/** Las voces naturales se descargan en Texto a voz; un proveedor se configura aquí abajo. */
+const seccionProveedores = ref<HTMLElement | null>(null);
+function irAProveedores(): void {
+  seccionProveedores.value?.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
+}
 /** Voces neuronales instaladas: las del idioma de la app primero, luego por nivel (natural antes). */
 const neuronales = computed(() => {
   const base = idioma.value.split('-')[0]!;
@@ -280,6 +309,17 @@ const opcionesVoz = computed(() => {
       })),
     } as SelectGroupOption);
   }
+  for (const p of ['windows', 'azure', 'elevenlabs'] as const) {
+    const suyas = grupoDe(p);
+    if (suyas.length > 0) {
+      lista.push({
+        type: 'group',
+        label: p === 'windows' ? tg.windows : `${tg[p]} · ${t.nube}`,
+        key: `grupo-${p}`,
+        children: suyas,
+      } as SelectGroupOption);
+    }
+  }
   if (sistema.length > 0) {
     lista.push({
       type: 'group',
@@ -296,6 +336,10 @@ const vozElegida = computed({
     // Una voz neuronal que ya no está instalada, o la de un proveedor que ya no se puede usar, se
     // ve como «Automática» (al leer se usa la del sistema).
     if (esVozNube(v)) return dictado.lecturaNube?.disponible ? v : '';
+    // Una voz de Windows o de un proveedor de voz que ya no puede sonar: «Automática».
+    if (idVozWindows(v) !== null || vozDeProveedor(v) !== null) {
+      return vozListaParaUsar(todas.filas.value, v) ? v : '';
+    }
     return v.startsWith(PREFIJO_NEURONAL) &&
       !neuronales.value.some((n) => `${PREFIJO_NEURONAL}${n.id}` === v)
       ? ''
@@ -310,7 +354,14 @@ function abrirTextoAVoz(): void {
   solicitudes.herramienta = 'textoAVoz';
   void router.push({ name: 'herramientas' });
 }
-const puedeLeer = computed(() => lectura.disponible || neuronales.value.length > 0);
+const puedeLeer = computed(
+  () => lectura.disponible || neuronales.value.length > 0 || todas.estado.windows.length > 0,
+);
+/** «Usar» en la lista: la voz queda elegida (una natural recién instalada se vuelve a cargar). */
+async function usarVoz(clave: string): Promise<void> {
+  if (clave.startsWith(PREFIJO_NEURONAL)) await lectura.cargarNeuronales();
+  vozElegida.value = clave;
+}
 const probando = computed(() => lectura.estado.leyendo === 'prueba-voz');
 function probar(): void {
   if (probando.value) {
@@ -502,6 +553,16 @@ function probar(): void {
         </p>
       </template>
       <p v-else class="tenue">{{ t.sinSintesis }}</p>
+      <ListaVoces
+        con-usar
+        :elegida="vozElegida"
+        @usar="usarVoz"
+        @descargar="abrirTextoAVoz"
+        @configurar="irAProveedores"
+      />
+      <div ref="seccionProveedores">
+        <SeccionProveedoresVoz />
+      </div>
       <SeccionLecturaNube ref="seccionNube" @agregar="agregarProveedor('lectura')" />
     </article>
     <DialogoProveedorIa v-model:show="dialogoProveedor" :proveedor="null" />

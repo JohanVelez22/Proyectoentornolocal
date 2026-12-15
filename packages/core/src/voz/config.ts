@@ -54,3 +54,31 @@ export const ConfigLecturaNubeSchema = z
   })
   .prefault({});
 export type ConfigLecturaNube = z.output<typeof ConfigLecturaNubeSchema>;
+
+/** Proveedores de voz en la nube (P4a): solo sus API oficiales. */
+export const PROVEEDORES_VOZ_NUBE = ['azure', 'elevenlabs'] as const;
+export type ProveedorVozNube = (typeof PROVEEDORES_VOZ_NUBE)[number];
+/** Región de un recurso de Azure AI Speech (`eastus`, `westeurope`, `brazilsouth`…): forma parte del host. */
+export const REGION_AZURE = /^[a-z][a-z0-9]{2,29}$/;
+
+/**
+ * Proveedores de voz en la nube, en `config.json` → `vocesNube`. Por omisión no hay ninguno. Sin
+ * claves (viven cifradas en el almacén del proceso principal): solo la región de Azure y la huella
+ * (proveedor|host) del aviso aceptado de que el texto sale del equipo.
+ */
+export const ConfigVocesNubeSchema = z
+  .object({
+    azure: z
+      .object({
+        region: z.string().regex(REGION_AZURE).nullable().default(null).catch(null),
+        aceptada: z.string().max(120).nullable().default(null).catch(null),
+      })
+      .prefault({}),
+    elevenlabs: z
+      .object({
+        aceptada: z.string().max(120).nullable().default(null).catch(null),
+      })
+      .prefault({}),
+  })
+  .prefault({});
+export type ConfigVocesNube = z.output<typeof ConfigVocesNubeSchema>;

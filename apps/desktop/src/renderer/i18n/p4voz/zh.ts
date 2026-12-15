@@ -1,0 +1,85 @@
+import type { TextosP4Voz } from './es';
+
+/** P4a (zh). Misma forma que `es.ts`. */
+export const p4vozZh: TextosP4Voz = {
+  lista: {
+    titulo: '所有语音',
+    intro:
+      '一个列表汇总本机的语音，以及在您配置提供商后可用的云端语音。可按提供商、语言或音频生成位置筛选。',
+    filtroProveedor: '提供商',
+    filtroIdioma: '语言',
+    filtroOrigen: '生成位置',
+    todosProveedores: '所有提供商',
+    todosIdiomas: '所有语言',
+    origenTodos: '本机和云端',
+    origenLocal: '仅本机',
+    origenNube: '仅云端',
+    proveedores: {
+      local: '自然语音（Kokoro 和 Piper）',
+      windows: 'Windows 语音',
+      azure: 'Azure AI Speech',
+      elevenlabs: 'ElevenLabs',
+    },
+    recomendada: '推荐',
+    recomendadaAyuda: '该语言目前最自然的语音。',
+    variosIdiomas: '多种语言',
+    generos: { f: '女声', m: '男声' },
+    enEquipo: '本机',
+    enNube: '云端',
+    enNubeAyuda: '朗读的文本会离开本机并发送给提供商。',
+    escuchar: '试听',
+    detener: '停止',
+    usar: '使用',
+    enUso: '使用中',
+    falta: { programa: '缺少语音程序', descarga: '尚未下载', configurar: '尚未配置 {proveedor}' },
+    descargar: '下载',
+    instalarPrograma: '安装程序',
+    configurar: '配置',
+    vacia: '没有符合这些筛选条件的语音。',
+    mostrarMas: '再显示 {n} 个',
+    actualizar: '刷新',
+    errorNube: '无法获取 {proveedor} 的语音：{motivo}',
+    noSuena: '无法播放音频。',
+    sinVozLocal: {
+      licencia:
+        '没有{idioma}的本地语音：现有语音的许可证不允许商业使用。请使用 Windows 语音或语音提供商。',
+      motor:
+        '没有{idioma}的本地语音：语音程序目前还不能正确发音。请使用 Windows 语音或语音提供商。',
+      ninguna: '目前还没有可以提供的{idioma}本地语音。请使用 Windows 语音或语音提供商。',
+    },
+    windowsNota:
+      'Windows 语音已在本机上：无需下载，也不会有任何内容离开本机。讲述人的自然语音不会显示，因为 Windows 不向其他应用提供它们。',
+  },
+  proveedores: {
+    titulo: '语音提供商',
+    intro: '它们是可选的。如果一个都不配置，所有内容都用本机的语音朗读。',
+    azureAyuda: '请使用您的 Azure AI Speech 资源的区域和密钥（例如 eastus 区域）。',
+    elevenAyuda: '请使用您的 ElevenLabs 账户的 API 密钥。',
+    region: '区域',
+    clave: '密钥',
+    claveNueva: '在此粘贴密钥',
+    claveGuardada: '已加密保存。输入另一个密钥即可更换。',
+    aviso:
+      '使用 {proveedor} 的语音时，朗读的文本会发送到 {destino}。路径和看起来像密钥的内容不会发送。您的账户可能会产生费用。',
+    acepto: '我了解文本会离开本机',
+    guardar: '保存',
+    quitar: '移除',
+    confirmarQuitar: '要移除 {proveedor} 并从本机删除其密钥吗？',
+    guardado: '{proveedor} 已保存。',
+    quitado: '{proveedor} 已连同其密钥一起移除。',
+    estado: {
+      listo: '可以使用',
+      sinRegion: '缺少区域',
+      sinClave: '缺少密钥',
+      sinAceptar: '尚未接受提示',
+      sinConfigurar: '未配置',
+    },
+    motivo: {
+      region: '请输入您的资源所在的区域。',
+      regionForma: '区域使用小写字母且不含空格，例如 eastus。',
+      clave: '请粘贴密钥。',
+      aviso: '请勾选提示的复选框。',
+    },
+  },
+  grupos: { windows: 'Windows 语音', azure: 'Azure AI Speech', elevenlabs: 'ElevenLabs' },
+};

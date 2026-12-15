@@ -35,7 +35,8 @@ export interface CifradoSeguro {
  * persona pidió recordarla) o `asciinema:<16 hex>` (install-id con el que se sube a un servidor de
  * asciinema; uno por servidor, el hex sale del origen) u `omniroute` (clave que WolfCore Dev genera
  * para el OmniRoute que arranca: la exige con `REQUIRE_API_KEY=true`) o `agenda:google` (dirección
- * secreta en formato iCal de Google Calendar, P10: quien la tiene lee el calendario).
+ * secreta en formato iCal de Google Calendar, P10: quien la tiene lee el calendario) o
+ * `voz:<azure|elevenlabs>` (clave de un proveedor de voz en la nube, P4a).
  */
 export type IdSecreto =
   | 'github'
@@ -45,6 +46,7 @@ export type IdSecreto =
   | `asciinema:${string}`
   | `ssh:${string}`
   | `ia:${string}`
+  | `voz:${'azure' | 'elevenlabs'}`
   | `bd:${string}`
   | `smtp:${string}`
   | `tunel:${string}`
@@ -114,6 +116,8 @@ function archivoDe(id: IdSecreto): string {
   if (typeof id === 'string' && id.startsWith('ia:') && ID_PROVEEDOR_IA.test(id.slice(3))) {
     return `ia-${id.slice(3)}.bin`;
   }
+  if (id === 'voz:azure') return 'voz-azure.bin';
+  if (id === 'voz:elevenlabs') return 'voz-elevenlabs.bin';
   if (typeof id === 'string' && id.startsWith('bd:') && ID_SITIO_BD.test(id.slice(3))) {
     return `bd-${id.slice(3)}.bin`;
   }

@@ -170,6 +170,88 @@ describe('TextoAVoz', () => {
     expect(raro.llamadas).toHaveLength(0);
   });
 
+  it('P4a: el hindi de Kokoro va por espeak-ng; el chino, con el léxico y las reglas de su paquete y sin --kokoro-lang', async () => {
+    const hindi = VOCES_DISPONIBLES.find((x) => x.id === 'kokoro-hi-alpha')!;
+    const chino = VOCES_DISPONIBLES.find((x) => x.id === 'kokoro-zh-xiaoxiao')!;
+    const base4 = {
+      modelo: path.join(datos, 'model.onnx'),
+      voces: path.join(datos, 'voices.bin'),
+      tokens: path.join(datos, 'tokens.txt'),
+      datosEspeak: path.join(datos, 'espeak-ng-data'),
+    };
+    const h = crear(sherpaOk(1), { voces: [hindi], archivosVoz: async () => base4 });
+    await h.v.sintetizar({ texto: 'नमस्ते दुनिया', voz: hindi.id, velocidad: 1 });
+    expect(h.llamadas[0]!.args).toContain('--kokoro-lang=hi');
+    expect(h.llamadas[0]!.args).toContain('--sid=31');
+    expect(h.llamadas[0]!.args.some((a) => a.startsWith('--kokoro-lexicon='))).toBe(false);
+    expect(h.llamadas[0]!.args.at(-1)).toBe(argumentoUtf8('नमस्ते दुनिया', 1252));
+
+    const lexico = ['lexicon-us-en.txt', 'lexicon-zh.txt'].map((n) => path.join(datos, n));
+    const reglas = ['phone-zh.fst', 'date-zh.fst', 'number-zh.fst'].map((n) => path.join(datos, n));
+    const z = crear(sherpaOk(1), {
+      voces: [chino],
+      archivosVoz: async () => ({ ...base4, lexico, reglas }),
+    });
+    await z.v.sintetizar({ texto: '你好，世界', voz: chino.id, velocidad: 1 });
+    expect(z.llamadas[0]!.args).toEqual([
+      `--kokoro-model=${base4.modelo}`,
+      `--kokoro-voices=${base4.voces}`,
+      `--kokoro-tokens=${base4.tokens}`,
+      `--kokoro-data-dir=${base4.datosEspeak}`,
+      `--kokoro-lexicon=${lexico.join(',')}`,
+      '--kokoro-length-scale=1.000',
+      '--sid=47',
+      `--tts-rule-fsts=${reglas.join(',')}`,
+      '--num-threads=2',
+      '--output-filename=salida.wav',
+      argumentoUtf8('你好，世界', 1252),
+    ]);
+    // Sin el léxico (paquete incompleto) no se lanza nada: sonaría en blanco.
+    const sinLexico = crear(sherpaOk(), { voces: [chino], archivosVoz: async () => base4 });
+    await expect(
+      sinLexico.v.sintetizar({ texto: '你好', voz: chino.id, velocidad: 1 }),
+    ).rejects.toMatchObject({ codigo: 'herramientas.voz_fallo' });
+    expect(sinLexico.llamadas).toHaveLength(0);
+  });
+
+  it('P4a: la voz china de Piper usa su lexicon.txt y sus reglas en vez de espeak-ng', async () => {
+    const chaowen = VOCES_DISPONIBLES.find((x) => x.id === 'zh_CN-chaowen-medium')!;
+    expect(chaowen.lexico).toEqual(['lexicon.txt']);
+    const archivos = {
+      modelo: path.join(datos, 'zh_CN-chaowen-medium.onnx'),
+      tokens: path.join(datos, 'tokens.txt'),
+      lexico: [path.join(datos, 'lexicon.txt')],
+      reglas: ['phone.fst', 'date.fst', 'number.fst'].map((n) => path.join(datos, n)),
+    };
+    const { v, llamadas } = crear(sherpaOk(1), {
+      voces: [chaowen],
+      archivosVoz: async () => archivos,
+    });
+    await v.sintetizar({ texto: '经济不断增长', voz: chaowen.id, velocidad: 1 });
+    expect(llamadas[0]!.args).toEqual([
+      `--vits-model=${archivos.modelo}`,
+      `--vits-tokens=${archivos.tokens}`,
+      `--vits-lexicon=${archivos.lexico[0]}`,
+      '--vits-length-scale=1.000',
+      `--tts-rule-fsts=${archivos.reglas.join(',')}`,
+      '--num-threads=2',
+      '--output-filename=salida.wav',
+      argumentoUtf8('经济不断增长', 1252),
+    ]);
+    // Una coma en la carpeta partiría la lista de reglas: se dice claro y no se lanza.
+    const conComa = crear(sherpaOk(), {
+      voces: [chaowen],
+      archivosVoz: async () => ({
+        ...archivos,
+        reglas: [path.join(datos, 'a,b', 'phone.fst'), archivos.reglas[1]!, archivos.reglas[2]!],
+      }),
+    });
+    await expect(
+      conComa.v.sintetizar({ texto: '你好', voz: chaowen.id, velocidad: 1 }),
+    ).rejects.toMatchObject({ codigo: 'herramientas.voz_ruta_voz' });
+    expect(conComa.llamadas).toHaveLength(0);
+  });
+
   it('el texto no puede colarse como una opción y llega al programa en UTF-8 (también cirílico y polaco)', async () => {
     const { v, llamadas } = crear(sherpaOk());
     await v.sintetizar({ texto: '--vits-model=C:\\x.onnx hola', voz: VOZ.id, velocidad: 1 });

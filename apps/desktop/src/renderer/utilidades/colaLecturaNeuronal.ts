@@ -28,9 +28,47 @@ export const VOZ_NUBE = 'nube:';
 
 export const esVozNube = (valor: string | null | undefined): boolean => valor === VOZ_NUBE;
 
-/** El nombre de una voz del sistema guardado (ni neuronal ni de proveedor), o null. */
+/** Prefijo de una voz de Windows sin descarga (`windows:sapi:Microsoft Sabina Desktop`), P4a. */
+export const PREFIJO_WINDOWS = 'windows:';
+/** Prefijos de las voces de un proveedor de voz (P4a): `azure:es-CO-GonzaloNeural`, `eleven:<id>`. */
+export const PREFIJOS_PROVEEDOR_VOZ = { azure: 'azure:', elevenlabs: 'eleven:' } as const;
+export type ProveedorVozGuardado = keyof typeof PREFIJOS_PROVEEDOR_VOZ;
+
+/** Id de la voz de Windows (`sapi:…` u `onecore:…`) de un valor guardado, o null. */
+export const idVozWindows = (valor: string | null | undefined): string | null =>
+  typeof valor === 'string' &&
+  valor.startsWith(PREFIJO_WINDOWS) &&
+  valor.length > PREFIJO_WINDOWS.length
+    ? valor.slice(PREFIJO_WINDOWS.length)
+    : null;
+
+/** Proveedor y voz de un valor guardado (`azure:…`, `eleven:…`), o null si no es de un proveedor. */
+export function vozDeProveedor(
+  valor: string | null | undefined,
+): { proveedor: ProveedorVozGuardado; voz: string } | null {
+  if (typeof valor !== 'string') return null;
+  for (const proveedor of Object.keys(PREFIJOS_PROVEEDOR_VOZ) as ProveedorVozGuardado[]) {
+    const prefijo = PREFIJOS_PROVEEDOR_VOZ[proveedor];
+    if (valor.startsWith(prefijo) && valor.length > prefijo.length) {
+      return { proveedor, voz: valor.slice(prefijo.length) };
+    }
+  }
+  return null;
+}
+
+/** El texto sale del equipo con esta voz (la de un proveedor de IA o la de un proveedor de voz). */
+export const vozSaleDelEquipo = (valor: string | null | undefined): boolean =>
+  esVozNube(valor) || vozDeProveedor(valor) !== null;
+
+/** El nombre de una voz del sistema guardado (ni neuronal, ni de Windows, ni de proveedor), o null. */
 export const vozDelSistema = (valor: string | null | undefined): string | null =>
-  typeof valor !== 'string' || esVozNeuronal(valor) || esVozNube(valor) ? null : valor;
+  typeof valor !== 'string' ||
+  esVozNeuronal(valor) ||
+  esVozNube(valor) ||
+  idVozWindows(valor) !== null ||
+  vozDeProveedor(valor) !== null
+    ? null
+    : valor;
 
 /** Tope de la primera frase (corta para que arranque enseguida) y de los trozos siguientes. */
 export const MAX_PRIMER_TROZO = 200;

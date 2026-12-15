@@ -1155,6 +1155,16 @@ describe('registrarIpc', () => {
         'lecturaNube.guardar',
         'lecturaNube.sintetizar',
         'lecturaNube.cancelar',
+        'vocesNube.estado',
+        'vocesNube.guardar',
+        'vocesNube.guardarClave',
+        'vocesNube.borrarClave',
+        'vocesNube.voces',
+        'vocesNube.sintetizar',
+        'vocesNube.cancelar',
+        'vocesWindows.listar',
+        'vocesWindows.sintetizar',
+        'vocesWindows.cancelar',
         'mailpit.noLeidos',
         'correo.captadores',
         'correo.elegir',
@@ -5398,6 +5408,240 @@ describe('IPC de la lectura en voz alta con un proveedor', () => {
       expect(r.error?.codigo, JSON.stringify(malo)).toBe('voz.argumento_invalido');
     }
     expect(lecturaNube.sintetizar).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('IPC de los proveedores de voz (Azure, ElevenLabs) y de las voces de Windows (P4a)', () => {
+  // Clave claramente falsa; nunca debe salir del proceso principal.
+  const CLAVE = 'azure-falsa-CENTINELA-voz-0000000000wxyz';
+
+  function montar(error?: Error) {
+    const { ipcMain, canales } = ipcFalso();
+    const { nucleo, crudo } = nucleoFalso();
+    const vocesNube = {
+      estado: vi.fn(async (hay: (p: string) => boolean) => ({
+        azure: hay('azure'),
+        elevenlabs: hay('elevenlabs'),
+      })),
+      guardar: vi.fn(async () => ({})),
+      voces: vi.fn(async (_p: string, o: { clave: string | null }) => {
+        if (error) throw error;
+        return [{ id: 'es-CO-GonzaloNeural', conClave: o.clave !== null }];
+      }),
+      sintetizar: vi.fn(async (_p: unknown, o: { clave: string | null }) => {
+        if (error) throw error;
+        return new Uint8Array([82, 73, 70, 70, o.clave ? 1 : 0]);
+      }),
+    };
+    const vocesWindows = {
+      listar: vi.fn(async () => [{ id: 'sapi:Microsoft Sabina Desktop' }]),
+      sintetizar: vi.fn(async () => ({
+        wav: new Uint8Array([1]),
+        segundos: 1,
+        frecuenciaHz: 16000,
+      })),
+      cancelar: vi.fn(),
+    };
+    Object.assign(crudo as unknown as Record<string, unknown>, { vocesNube, vocesWindows });
+    const guardadas = new Map<string, string>([['voz:azure', CLAVE]]);
+    const secretos = {
+      leer: vi.fn(async (id: string) => guardadas.get(id) ?? null),
+      hay: vi.fn((id: string) => guardadas.has(id)),
+      guardar: vi.fn(async (id: string, v: string) => void guardadas.set(id, v)),
+      borrar: vi.fn(async (id: string) => void guardadas.delete(id)),
+    };
+    registrarIpc(nucleo, ipcMain, ventanaFalsa().ventana, sistema, () => true, undefined, {
+      secretos: secretos as never,
+    });
+    const llamar = async (ruta: string, ...args: unknown[]) =>
+      (await canales.get(`entorno:${ruta}`)!({}, ...args)) as {
+        ok: boolean;
+        valor?: unknown;
+        error?: { mensaje: string; codigo?: string };
+      };
+    return { llamar, vocesNube, vocesWindows, secretos, guardadas };
+  }
+
+  it('la clave se guarda cifrada con su id, la lee solo el proceso principal y nunca vuelve', async () => {
+    const { llamar, vocesNube, secretos, guardadas } = montar();
+    const e = await llamar('vocesNube.estado');
+    expect(e.valor).toEqual({ azure: true, elevenlabs: false });
+    const g = await llamar('vocesNube.guardarClave', 'elevenlabs', `  ${CLAVE}-11  `);
+    expect(g.ok).toBe(true);
+    expect(g.valor).toBeUndefined();
+    expect(secretos.guardar).toHaveBeenCalledWith('voz:elevenlabs', `${CLAVE}-11`);
+    const v = await llamar('vocesNube.voces', 'azure');
+    expect(v.valor).toEqual([{ id: 'es-CO-GonzaloNeural', conClave: true }]);
+    expect(secretos.leer).toHaveBeenCalledWith('voz:azure');
+    const r = await llamar('vocesNube.sintetizar', {
+      proveedor: 'azure',
+      voz: 'es-CO-GonzaloNeural',
+      texto: 'Hola',
+      origen: 'chat',
+      velocidad: 1.2,
+      marcadores: { ruta: 'una ruta', clave: 'una clave' },
+    });
+    expect(r.ok).toBe(true);
+    expect(vocesNube.sintetizar).toHaveBeenCalledWith(
+      { proveedor: 'azure', voz: 'es-CO-GonzaloNeural', texto: 'Hola', velocidad: 1.2 },
+      expect.objectContaining({
+        origen: 'chat',
+        clave: CLAVE,
+        marcadores: { ruta: 'una ruta', clave: 'una clave' },
+      }),
+    );
+    for (const x of [e, g, v, r]) expect(JSON.stringify(x)).not.toContain(CLAVE);
+    // Borrar la clave y quitar el proveedor (que también la borra, y antes que la configuración).
+    await llamar('vocesNube.borrarClave', 'elevenlabs');
+    expect(guardadas.has('voz:elevenlabs')).toBe(false);
+    await llamar('vocesNube.guardar', 'azure', null);
+    expect(secretos.borrar).toHaveBeenLastCalledWith('voz:azure');
+    expect(vocesNube.guardar).toHaveBeenLastCalledWith('azure', null, { confirmadoNube: false });
+  });
+
+  it('el aviso solo vale con true y lo que no tiene buena forma no llega al núcleo ni al almacén', async () => {
+    const { llamar, vocesNube, vocesWindows, secretos } = montar();
+    await llamar('vocesNube.guardar', 'azure', { region: 'eastus' }, 'true');
+    expect(vocesNube.guardar).toHaveBeenLastCalledWith(
+      'azure',
+      { region: 'eastus' },
+      { confirmadoNube: false },
+    );
+    await llamar('vocesNube.guardar', 'azure', { region: 'eastus' }, true);
+    expect(vocesNube.guardar).toHaveBeenLastCalledWith(
+      'azure',
+      { region: 'eastus' },
+      { confirmadoNube: true },
+    );
+    const p = { proveedor: 'azure', voz: 'es-CO-GonzaloNeural', texto: 'Hola', origen: 'chat' };
+    const malas: [string, unknown[]][] = [
+      ['vocesNube.guardar', ['google', { region: 'eastus' }, true]],
+      ['vocesNube.guardar', ['azure', { region: 'eastus', clave: CLAVE }, true]],
+      ['vocesNube.guardar', ['azure', { region: 7 }, true]],
+      ['vocesNube.guardar', ['azure', 'eastus', true]],
+      ['vocesNube.guardarClave', ['ia:openai', CLAVE]],
+      ['vocesNube.borrarClave', ['../github']],
+      ['vocesNube.voces', ['otro']],
+      ['vocesNube.sintetizar', [{ ...p, proveedor: 'edge' }]],
+      ['vocesNube.sintetizar', [{ ...p, voz: '../v1' }]],
+      ['vocesNube.sintetizar', [{ ...p, voz: 'es-CO Gonzalo' }]],
+      ['vocesNube.sintetizar', [{ ...p, texto: '' }]],
+      ['vocesNube.sintetizar', [{ ...p, texto: 'a'.repeat(5000) }]],
+      ['vocesNube.sintetizar', [{ ...p, origen: 'telegram' }]],
+      ['vocesNube.sintetizar', [{ ...p, velocidad: 9 }]],
+      ['vocesNube.sintetizar', [{ ...p, clave: CLAVE }]],
+      ['vocesNube.sintetizar', [{ ...p, marcadores: { ruta: 'C:\\x', clave: 'una clave' } }]],
+      ['vocesWindows.sintetizar', [{ voz: 'Microsoft Sabina', texto: 'Hola' }]],
+      ['vocesWindows.sintetizar', [{ voz: "sapi:x'; calc", texto: 'Hola' }]],
+      ['vocesWindows.sintetizar', [{ voz: 'onecore:..\\x', texto: 'Hola' }]],
+      ['vocesWindows.sintetizar', [{ voz: 'sapi:Microsoft Sabina Desktop', texto: '' }]],
+      [
+        'vocesWindows.sintetizar',
+        [{ voz: 'sapi:Microsoft Sabina Desktop', texto: 'a'.repeat(5001) }],
+      ],
+      [
+        'vocesWindows.sintetizar',
+        [{ voz: 'sapi:Microsoft Sabina Desktop', texto: 'a', velocidad: 3 }],
+      ],
+      [
+        'vocesWindows.sintetizar',
+        [{ voz: 'sapi:Microsoft Sabina Desktop', texto: 'a', archivo: 'C:\\x.wav' }],
+      ],
+    ];
+    for (const [ruta, args] of malas) {
+      const r = await llamar(ruta, ...args);
+      expect(r.error?.codigo, `${ruta} ${JSON.stringify(args)}`).toBe('voz.argumento_invalido');
+    }
+    // Una clave con espacios dentro no se guarda.
+    const mala = await llamar('vocesNube.guardarClave', 'azure', 'con espacio dentro');
+    expect(mala.error?.codigo).toBe('ia.clave_mal_formada');
+    expect(vocesNube.guardar).toHaveBeenCalledTimes(2);
+    expect(vocesNube.sintetizar).not.toHaveBeenCalled();
+    expect(vocesNube.voces).not.toHaveBeenCalled();
+    expect(vocesWindows.sintetizar).not.toHaveBeenCalled();
+    expect(secretos.guardar).not.toHaveBeenCalled();
+    expect(secretos.borrar).not.toHaveBeenCalled();
+  });
+
+  it('un error del proveedor sale sin la clave', async () => {
+    const { llamar } = montar(new ErrorWolf('ia.respuesta_rara', `respuesta rara ${CLAVE}`));
+    for (const r of [
+      await llamar('vocesNube.voces', 'azure'),
+      await llamar('vocesNube.sintetizar', {
+        proveedor: 'azure',
+        voz: 'es-CO-GonzaloNeural',
+        texto: 'Hola',
+        origen: 'zenpas',
+      }),
+    ]) {
+      expect(r.ok).toBe(false);
+      expect(r.error?.codigo).toBe('ia.respuesta_rara');
+      expect(JSON.stringify(r)).not.toContain(CLAVE);
+    }
+  });
+
+  it('las voces de Windows se listan y leen sin pasar por el almacén de claves', async () => {
+    const { llamar, vocesWindows, secretos } = montar();
+    expect((await llamar('vocesWindows.listar')).valor).toEqual([
+      { id: 'sapi:Microsoft Sabina Desktop' },
+    ]);
+    const r = await llamar('vocesWindows.sintetizar', {
+      voz: 'onecore:MSTTS_V110_esMX_RaulM',
+      texto: 'Hola',
+    });
+    expect(r.ok).toBe(true);
+    expect(vocesWindows.sintetizar).toHaveBeenCalledWith({
+      voz: 'onecore:MSTTS_V110_esMX_RaulM',
+      texto: 'Hola',
+      velocidad: 1,
+    });
+    await llamar('vocesWindows.cancelar');
+    expect(vocesWindows.cancelar).toHaveBeenCalledTimes(1);
+    expect(secretos.leer).not.toHaveBeenCalled();
+  });
+
+  it('«Escuchar»: la muestra va en el idioma de la voz y solo como prueba', async () => {
+    const { llamar, vocesNube, vocesWindows } = montar();
+    await llamar('vocesWindows.sintetizar', {
+      voz: 'sapi:Microsoft Sabina Desktop',
+      muestra: 'es-MX',
+    });
+    expect(vocesWindows.sintetizar).toHaveBeenLastCalledWith({
+      voz: 'sapi:Microsoft Sabina Desktop',
+      texto: 'Hola, esta es una prueba de mi voz. Así sonarán las respuestas.',
+      velocidad: 1,
+    });
+    const p = { proveedor: 'azure', voz: 'tr-TR-EmelNeural', origen: 'prueba' };
+    await llamar('vocesNube.sintetizar', { ...p, muestra: 'tr-TR' });
+    expect(vocesNube.sintetizar).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        texto: 'Merhaba, bu sesimin bir denemesi. Yanıtlar böyle duyulacak.',
+      }),
+      expect.objectContaining({ origen: 'prueba' }),
+    );
+    // Un idioma sin muestra propia suena en inglés; uno con mala forma no pasa.
+    await llamar('vocesNube.sintetizar', { ...p, muestra: 'sv-SE' });
+    expect(vocesNube.sintetizar).toHaveBeenLastCalledWith(
+      expect.objectContaining({ texto: expect.stringContaining('this is a test of my voice') }),
+      expect.anything(),
+    );
+    for (const mala of [
+      { ...p, muestra: '../x' },
+      { ...p, muestra: 'es', texto: 'Hola' },
+      { ...p, muestra: 'es', origen: 'chat' },
+      { ...p, muestra: 7 },
+    ]) {
+      const r = await llamar('vocesNube.sintetizar', mala);
+      expect(r.error?.codigo, JSON.stringify(mala)).toBe('voz.argumento_invalido');
+    }
+    const r = await llamar('vocesWindows.sintetizar', {
+      voz: 'sapi:Microsoft Sabina Desktop',
+      muestra: 'es',
+      texto: 'Hola',
+    });
+    expect(r.error?.codigo).toBe('voz.argumento_invalido');
+    expect(vocesNube.sintetizar).toHaveBeenCalledTimes(2);
+    expect(vocesWindows.sintetizar).toHaveBeenCalledTimes(1);
   });
 });
 

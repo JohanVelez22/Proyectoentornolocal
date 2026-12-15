@@ -22,6 +22,8 @@ import {
   URL_SHERPA_X64,
   PAQUETES_KOKORO,
   VERSION_SHERPA,
+  IDIOMAS_SIN_VOZ_LOCAL,
+  VOCES_RECOMENDADAS,
   VOCES_DISPONIBLES,
   VOCES_KOKORO,
   VOCES_SHERPA,
@@ -154,8 +156,35 @@ describe('huellas fijadas = huellas oficiales (fixtures)', () => {
     for (const v of VOCES_KOKORO) {
       expect(sids, v.id).toContain(v.sid);
       expect(PAQUETES_KOKORO.some((p) => p.id === v.paquete)).toBe(true);
-      // Solo idiomas que espeak-ng fonetiza y que tienen frase de muestra.
-      expect(['es', 'en-us', 'en-gb', 'fr', 'it', 'pt-br']).toContain(v.lang);
+      // Solo idiomas que espeak-ng fonetiza y que tienen frase de muestra; el chino va con léxico.
+      if (v.lexico) {
+        expect(v.lang, v.id).toBeUndefined();
+        expect(v.idioma, v.id).toBe('zh_CN');
+        expect(v.lexico, v.id).toEqual(['lexicon-us-en.txt', 'lexicon-zh.txt']);
+        expect(v.reglas, v.id).toEqual(['phone-zh.fst', 'date-zh.fst', 'number-zh.fst']);
+      } else {
+        expect(['es', 'en-us', 'en-gb', 'fr', 'it', 'pt-br', 'hi']).toContain(v.lang);
+      }
+    }
+    // P4a: hindi y chino con los sid de la tabla oficial; el japonés existe pero no se ofrece.
+    const sidDe = (id: string): number | undefined => VOCES_KOKORO.find((v) => v.id === id)?.sid;
+    expect(sidDe('kokoro-hi-alpha')).toBe(f.hablantes['hf_alpha']);
+    expect(sidDe('kokoro-hi-beta')).toBe(f.hablantes['hf_beta']);
+    expect(sidDe('kokoro-hi-omega')).toBe(f.hablantes['hm_omega']);
+    expect(sidDe('kokoro-hi-psi')).toBe(f.hablantes['hm_psi']);
+    expect(sidDe('kokoro-zh-xiaoxiao')).toBe(f.hablantes['zf_xiaoxiao']);
+    expect(sidDe('kokoro-zh-xiaoyi')).toBe(f.hablantes['zf_xiaoyi']);
+    expect(sidDe('kokoro-zh-yunxi')).toBe(f.hablantes['zm_yunxi']);
+    expect(sidDe('kokoro-zh-yunjian')).toBe(f.hablantes['zm_yunjian']);
+    expect(VOCES_DISPONIBLES.some((v) => v.idioma.startsWith('ja'))).toBe(false);
+    expect(IDIOMAS_SIN_VOZ_LOCAL).toEqual({
+      tr: 'licencia',
+      ja: 'motor',
+      ko: 'ninguna',
+      id: 'licencia',
+    });
+    for (const base of Object.keys(IDIOMAS_SIN_VOZ_LOCAL)) {
+      expect(VOCES_DISPONIBLES.some((v) => v.idioma.startsWith(`${base}_`))).toBe(false);
     }
     // Cada idioma de la lista de voces tiene su frase de muestra; los ids no se repiten.
     for (const v of VOCES_DISPONIBLES) expect(MUESTRAS_VOZ[v.idioma], v.id).toBeTruthy();
@@ -329,6 +358,30 @@ describe('entradas del catálogo', () => {
     expect(
       VOCES_SHERPA.filter((v) => v.idioma === 'nl_NL').every((v) => v.licencia === 'CC0'),
     ).toBe(true);
+    // P4a: la china de Piper es CC0 y va con léxico; ninguna descartada (NC, sin ficha) se cuela.
+    expect(VOCES_SHERPA.find((v) => v.id === 'zh_CN-chaowen-medium')).toMatchObject({
+      licencia: 'CC0',
+      lexico: true,
+    });
+    const descartadas = json<{ descartadas: Record<string, unknown> }>('sherpa-voces.json');
+    for (const id of Object.keys(descartadas.descartadas).filter((k) => k !== 'nota')) {
+      expect(
+        VOCES_SHERPA.some((v) => v.id === id),
+        id,
+      ).toBe(false);
+    }
+    expect(Object.keys(descartadas.descartadas)).toContain('tr_TR-dfki-medium');
+    // La «Recomendada» de cada idioma es la más natural que se ofrece (Kokoro donde lo hay).
+    expect(VOCES_RECOMENDADAS['es']).toBe('kokoro-es-dora');
+    expect(VOCES_RECOMENDADAS['hi']).toBe('kokoro-hi-alpha');
+    expect(VOCES_RECOMENDADAS['zh']).toBe('kokoro-zh-xiaoxiao');
+    expect(VOCES_RECOMENDADAS['de']).toBe(
+      VOCES_SHERPA.find((v) => v.idioma === 'de_DE' && v.calidad === 'high' && !v.retirada)?.id ??
+        VOCES_SHERPA.find((v) => v.idioma === 'de_DE' && !v.retirada)!.id,
+    );
+    for (const id of Object.values(VOCES_RECOMENDADAS)) {
+      expect(VOCES_DISPONIBLES.find((v) => v.id === id)?.retirada, id).toBe(false);
+    }
   });
 
   it('los ejecutables de cada servicio y las voces de Piper en diez variantes de idioma y Kokoro por su voices.bin', () => {
@@ -354,6 +407,7 @@ describe('entradas del catálogo', () => {
       'ru_RU',
       'uk_UA',
       'pl_PL',
+      'zh_CN',
     ];
     expect(new Set(VOCES_SHERPA.map((v) => v.idioma))).toEqual(new Set(idiomas));
     // Al menos una voz de calidad media o alta por idioma.
