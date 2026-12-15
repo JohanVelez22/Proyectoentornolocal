@@ -1266,6 +1266,48 @@ describe('importarPerfil: todo lo que llega es importado', () => {
     });
   });
 
+  it('un sitio del perfil no se queda con el dominio de otro sitio de este equipo ni de otro del perfil', async () => {
+    const cfg = JSON.parse(await readFile(origen.config(), 'utf8')) as {
+      sitios: { id: string; dominio: string; carpeta: string; alias: string[] }[];
+    };
+    const tienda = cfg.sitios.find((s) => s.id === 'tienda')!;
+    const blog = cfg.sitios.find((s) => s.id === 'blog')!;
+    // «tienda» se omitirá por su carpeta; «blog» pide el dominio que aquí ya tiene «tienda».
+    tienda.carpeta = 'C:\\Windows\\System32\\x';
+    blog.dominio = 'local.test';
+    blog.alias = [];
+    cfg.sitios.push({ ...blog, id: 'blog2', carpeta: `${blog.carpeta}-2` } as never);
+    await escribir(origen.config(), JSON.stringify(cfg));
+    const archivo = await exportar();
+    await escribir(
+      destino.config(),
+      JSON.stringify(
+        ConfigSchema.parse({
+          sitios: [
+            SitioSchema.parse({
+              nombre: 'Mi tienda',
+              tipo: 'estatico',
+              id: 'tienda',
+              dominio: 'local.test',
+              carpeta: path.join(dir, 'mi-tienda'),
+            }),
+          ],
+        }),
+      ),
+    );
+    const r = await importar(archivo, deps(destino));
+    const estado = (id: string) => r.sitios.find((s) => s.id === id);
+    expect(estado('tienda')).toMatchObject({ estado: 'omitido' });
+    expect(estado('blog')).toMatchObject({ estado: 'omitido', motivos: ['dominio_en_uso'] });
+    expect(estado('blog2')).toMatchObject({ estado: 'omitido', motivos: ['dominio_en_uso'] });
+    const final = JSON.parse(await readFile(destino.config(), 'utf8')) as {
+      sitios: { id: string; dominio: string }[];
+    };
+    expect(final.sitios.filter((s) => s.dominio === 'local.test').map((s) => s.id)).toEqual([
+      'tienda',
+    ]);
+  });
+
   it('un manifiesto que trae tareas se rechaza (las tareas no viajan)', async () => {
     const { ManifiestoPerfilSchema } = await import('../src/perfiles/manifiesto');
     const r = ManifiestoPerfilSchema.shape.tareas.safeParse([{ id: 'x' }]);
@@ -1727,6 +1769,14 @@ describe('importarPerfil en otro equipo: se reasigna, se marca y se sigue', () =
             tipo: 'estatico',
           },
           { id: 'malo2', nombre: 'M', dominio: 'malo2.test', carpeta: '/etc', tipo: 'estatico' },
+          {
+            // Una carpeta que no se puede escribir tal cual en la configuración del servidor web.
+            id: 'malo3',
+            nombre: 'M',
+            dominio: 'malo3.test',
+            carpeta: path.join(path.dirname(destino.base), 'proyectos', 'app$host'),
+            tipo: 'estatico',
+          },
         ],
       },
     );
@@ -1734,6 +1784,7 @@ describe('importarPerfil en otro equipo: se reasigna, se marca y se sigue', () =
     expect(r.sitios.map((s) => [s.id, s.estado, s.motivos[0]])).toEqual([
       ['malo', 'omitido', 'ruta_protegida'],
       ['malo2', 'omitido', 'ruta_protegida'],
+      ['malo3', 'omitido', 'ruta_protegida'],
     ]);
   });
 

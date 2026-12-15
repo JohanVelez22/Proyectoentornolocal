@@ -410,12 +410,13 @@ export class UrlBase {
         lineaOriginal,
         sitio: { carpeta: s.carpeta, urlBaseVar: nombre, tipo: s.tipo, php: s.php },
       };
-      await writeFile(estado, JSON.stringify(previo, null, 2), 'utf8');
+      await escribirAtomico(estado, Buffer.from(JSON.stringify(previo, null, 2), 'utf8'));
     }
     const nuevo = Buffer.from(ponerVariableEnv(original, nombre, url), 'latin1');
     await this.escribir(env, nuevo);
     previo.hashAplicado = sha(nuevo);
-    await writeFile(estado, JSON.stringify(previo, null, 2), 'utf8');
+    // Entero o nada: un estado truncado dejaría el .env sin poder volver a su URL original.
+    await escribirAtomico(estado, Buffer.from(JSON.stringify(previo, null, 2), 'utf8'));
     return this.limpiarCache(datosDe(previo, s)!);
   }
 

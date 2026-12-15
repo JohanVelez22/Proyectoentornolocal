@@ -18,6 +18,7 @@ import { p4Zh } from '../p4/zh';
 import { p5Zh } from '../p5/zh';
 import { p11aZh } from '../p11a/zh';
 import { p11dZh } from '../p11d/zh';
+import { p11cZh } from '../p11c/zh';
 import { p2Zh } from '../p2/zh';
 import { p3Zh } from '../p3/zh';
 import { p6Zh } from '../p6/zh';
@@ -81,6 +82,7 @@ export const zhExtra: TextosParciales = {
       ...piezasTerminalZh.codigos,
       ...instalacionesZh.codigos,
       ...exportarProyectoZh.codigos,
+      ...p11cZh.codigos,
       'contenedores.compose_proyecto_ajeno':
         '已有同名的 Compose 项目容器是从另一个文件夹启动的。为避免混淆项目，不会做任何操作。',
       'contenedores.compose_proveedor':
@@ -6379,6 +6381,7 @@ export const zhExtra: TextosParciales = {
   p5: p5Zh,
   p11a: p11aZh,
   p11d: p11dZh,
+  p11c: p11cZh.ui,
   p2: p2Zh,
   p3: p3Zh,
   prepararIa: p6Zh,

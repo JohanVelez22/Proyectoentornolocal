@@ -91,7 +91,7 @@ import { imprimirHtmlAPdf, imprimirHtmlAPdfConOpciones } from './conversorPdf';
 import { crearEjecutorUtilityProcess } from './conversorProceso';
 import { crearEjecutorOcrUtilityProcess } from './ocrProceso';
 import { instalarPermisosPrincipal } from './permisosPrincipal';
-import { crearUrlPropia } from './urlPropia';
+import { crearUrlPropia, urlRendererDev } from './urlPropia';
 import { crearEjecutorDiffUtilityProcess } from './diffProceso';
 import { carpetaDeHumo, esModoHumo } from './carpetaHumo';
 import {
@@ -289,8 +289,15 @@ function mostrarVentana(): void {
 /** La página exacta de la app (o el origen de Vite en desarrollo): ni otro `file://` ni otro sitio. */
 const urlPropia = crearUrlPropia({
   pagina: pathToFileURL(join(__dirname, '../renderer/index.html')).href,
-  dev: process.env['ELECTRON_RENDERER_URL'],
+  dev: urlRendererDev(app.isPackaged),
 });
+
+/** La misma regla para las ventanas con página propia (captura y grabadora): su `index.html` exacto. */
+const urlDePagina = (carpeta: 'captura' | 'grabadora'): ((url: unknown) => boolean) =>
+  crearUrlPropia({
+    pagina: pathToFileURL(join(__dirname, '../renderer', carpeta, 'index.html')).href,
+    dev: urlRendererDev(app.isPackaged),
+  });
 
 /** `rutas` son las del Nucleo ya creado: si la migración volvió a la carpeta vieja, es esa. */
 function crearVentana(rutas: Rutas, alLista: () => void): BrowserWindow {
@@ -374,7 +381,7 @@ function crearVentana(rutas: Rutas, alLista: () => void): BrowserWindow {
     if (!urlPropia(url)) e.preventDefault();
   });
 
-  const dev = process.env['ELECTRON_RENDERER_URL'];
+  const dev = urlRendererDev(app.isPackaged);
   if (dev) void v.loadURL(dev);
   else void v.loadFile(join(__dirname, '../renderer/index.html'));
   return v;
@@ -791,7 +798,7 @@ if (errorCarpetaDatos !== null) {
       alElegirArea: (area) => servicioGrabacion.fijarArea(area),
     });
     captura = servicioCaptura;
-    registrarIpcCaptura(ipcMain, servicioCaptura);
+    registrarIpcCaptura(ipcMain, servicioCaptura, urlDePagina('captura'));
     // Grabación de pantalla (G2g): nada graba al arrancar; el atajo para detener solo se registra
     // mientras se graba y una grabación que quedó sin guardar se ofrece para recuperarla.
     const depsGrabacion = crearDepsGrabacionElectron({
@@ -810,7 +817,7 @@ if (errorCarpetaDatos !== null) {
     const servicioGrabacion: ServicioGrabacion = new ServicioGrabacion(depsGrabacion);
     grabacion = servicioGrabacion;
     depsGrabacion.instalarSesion();
-    registrarIpcGrabadora(ipcMain, servicioGrabacion);
+    registrarIpcGrabadora(ipcMain, servicioGrabacion, urlDePagina('grabadora'));
     void servicioGrabacion
       .recuperar()
       .catch((e: unknown) => console.error('Grabación de pantalla:', e));

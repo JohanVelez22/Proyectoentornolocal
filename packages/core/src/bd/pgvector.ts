@@ -229,6 +229,9 @@ export class InstaladorPgvector {
       const lineas = [
         '@chcp 65001 >nul',
         '@echo off',
+        // La carpeta de trabajo se fija aquí dentro (entre comillas): cmd recibe solo el nombre
+        // del script, así una carpeta de datos con `&`, `^` o paréntesis no parte la línea.
+        `cd /d "${lit(codigo)}" || exit /b 1`,
         `call "${lit(vcvars)}" || exit /b 1`,
         `set "PGROOT=${lit(pg)}"`,
         'nmake /F Makefile.win || exit /b 1',
@@ -239,8 +242,8 @@ export class InstaladorPgvector {
       await writeFile(script, lineas.join('\r\n'), 'utf8');
       // PostgreSQL mantiene abierto vector.dll si ya lo cargó: se detiene durante la copia.
       detenido = await this.d.detenerPostgres();
-      const r = await this.lanzar(interpreteComandos(), ['/d', '/c', script], {
-        cwd: codigo,
+      const r = await this.lanzar(interpreteComandos(), ['/d', '/c', path.basename(script)], {
+        cwd: path.dirname(script),
         alLinea: (l) => {
           if (l.trim() === MARCA_INSTALAR) {
             enCopia = true;

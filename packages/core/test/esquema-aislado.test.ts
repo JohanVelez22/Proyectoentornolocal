@@ -47,8 +47,16 @@ const MALAS_PG: [string, string][] = [
   ['DO', 'DO $$ BEGIN PERFORM pg_sleep(1); END $$;'],
   ['SET ROLE', 'SET ROLE postgres;'],
   ['SET SESSION AUTHORIZATION', 'SET SESSION AUTHORIZATION postgres;'],
+  ['SET SESSION ROLE', 'SET SESSION ROLE postgres;'],
+  ['SET LOCAL ROLE', 'SET LOCAL ROLE postgres;'],
+  ['SET LOCAL SESSION AUTHORIZATION', 'SET LOCAL SESSION AUTHORIZATION postgres;'],
   ['meta-comando', '\\! calc.exe'],
   ['LANGUAGE C', "CREATE FUNCTION f() RETURNS int AS '/x.so', 'f' LANGUAGE C;"],
+  ['LANGUAGE entre comillas', "CREATE FUNCTION f() RETURNS int AS '/x.so', 'f' LANGUAGE 'c';"],
+  [
+    'LANGUAGE entre comillas dobles',
+    'CREATE FUNCTION f() RETURNS int AS $$ x $$ LANGUAGE "plpython3u";',
+  ],
   [
     'lo_export',
     "CREATE FUNCTION f() RETURNS void AS $$ SELECT lo_export(1, '/x') $$ LANGUAGE sql;",

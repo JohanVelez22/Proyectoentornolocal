@@ -18,6 +18,7 @@ import { p4Ko } from '../p4/ko';
 import { p5Ko } from '../p5/ko';
 import { p11aKo } from '../p11a/ko';
 import { p11dKo } from '../p11d/ko';
+import { p11cKo } from '../p11c/ko';
 import { p2Ko } from '../p2/ko';
 import { p3Ko } from '../p3/ko';
 import { p6Ko } from '../p6/ko';
@@ -81,6 +82,7 @@ export const koExtra: TextosParciales = {
       ...piezasTerminalKo.codigos,
       ...instalacionesKo.codigos,
       ...exportarProyectoKo.codigos,
+      ...p11cKo.codigos,
       'contenedores.compose_proyecto_ajeno':
         '이 Compose 프로젝트와 이름이 같은 컨테이너가 다른 폴더에서 시작되어 있습니다. 프로젝트가 섞이지 않도록 아무것도 변경하지 않습니다.',
       'contenedores.compose_proveedor':
@@ -6794,6 +6796,7 @@ export const koExtra: TextosParciales = {
   p5: p5Ko,
   p11a: p11aKo,
   p11d: p11dKo,
+  p11c: p11cKo.ui,
   p2: p2Ko,
   p3: p3Ko,
   prepararIa: p6Ko,

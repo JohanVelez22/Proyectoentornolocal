@@ -112,6 +112,11 @@ const esGit = (tramo: string): boolean => /^\.git$/i.test(tramo) || /^git~\d+$/i
 /** Dentro de `.git` solo viajan datos del repositorio: nunca `config`, `hooks/` ni submódulos. */
 const GIT_PERMITIDO =
   /^\.git\/(?:HEAD|ORIG_HEAD|index|packed-refs|description|info\/exclude|(?:objects|refs|logs)\/[A-Za-z0-9._/-]+)$/;
+/**
+ * De `objects/` viajan los objetos y los paquetes, no `objects/info/`: eso (p. ej. la lista de almacenes
+ * alternativos) haría que git fuera a leer a otra ruta, que puede ser de otro equipo.
+ */
+const GIT_OBJETOS_INFO = /^\.git\/objects\/info(?:\/|$)/i;
 
 /**
  * ¿Se extrae este archivo del proyecto? (`rel` con `/`, ya comprobado que no es peligroso).
@@ -126,6 +131,7 @@ export function archivoAceptado(rel: string, repositorio: boolean): boolean {
   const conGit = tramos.findIndex(esGit);
   if (conGit < 0) return true;
   if (conGit !== 0 || tramos[0] !== '.git' || !repositorio) return false;
+  if (GIT_OBJETOS_INFO.test(rel)) return false;
   return GIT_PERMITIDO.test(rel) && !tramos.slice(1).some(esGit);
 }
 

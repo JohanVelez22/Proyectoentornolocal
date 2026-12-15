@@ -1,6 +1,7 @@
 import { opcionesVentanaBase } from './iconoApp';
 import { join } from 'node:path';
 import {
+  app,
   BrowserWindow,
   ClipboardItem,
   Notification,
@@ -12,6 +13,7 @@ import {
   systemPreferences,
   type DesktopCapturerSource,
 } from 'electron';
+import { urlRendererDev } from './urlPropia';
 import type { IdiomaUi, Nucleo } from '@pel/core';
 import type { ImagenCaptura, ModoCaptura, VentanaCapturable } from '../shared/captura';
 import {
@@ -192,7 +194,7 @@ export function crearDepsElectron(o: OpcionesCapturaElectron): Omit<DepsCaptura,
           if (!v.isDestroyed()) v.destroy();
         },
       });
-      const dev = process.env['ELECTRON_RENDERER_URL'];
+      const dev = urlRendererDev(app.isPackaged);
       if (dev) void v.loadURL(`${dev}/captura/index.html`);
       else void v.loadFile(join(o.carpetaRenderer, 'captura', 'index.html'));
       const id = v.webContents.id;

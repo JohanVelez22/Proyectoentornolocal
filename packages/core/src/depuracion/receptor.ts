@@ -205,16 +205,22 @@ export class ReceptorDumps {
     const real = (servidor.address() as AddressInfo).port;
     try {
       await mkdir(path.dirname(archivo), { recursive: true });
-      const tmp = `${archivo}.${process.pid}.tmp`;
-      // Vacío y restringido primero; el token se escribe después (el rename conserva la ACL).
-      await writeFile(tmp, '', { mode: 0o600 });
-      if (this.d.restringir && !(await this.d.restringir(tmp).catch(() => false))) {
-        console.warn('No se pudo restringir el archivo del token de dumps al usuario actual.');
+      const tmp = `${archivo}.${process.pid}-${randomBytes(6).toString('hex')}.tmp`;
+      try {
+        // Nuevo (nunca uno que ya exista con ese nombre), vacío y restringido primero; el token
+        // se escribe después (el rename conserva la ACL).
+        await writeFile(tmp, '', { mode: 0o600, flag: 'wx' });
+        if (this.d.restringir && !(await this.d.restringir(tmp).catch(() => false))) {
+          console.warn('No se pudo restringir el archivo del token de dumps al usuario actual.');
+        }
+        await writeFile(tmp, JSON.stringify({ puerto: real, token, pid: process.pid }), {
+          mode: 0o600,
+        });
+        await rename(tmp, archivo);
+      } catch (e) {
+        await rm(tmp, { force: true }).catch(() => undefined);
+        throw e;
       }
-      await writeFile(tmp, JSON.stringify({ puerto: real, token, pid: process.pid }), {
-        mode: 0o600,
-      });
-      await rename(tmp, archivo);
     } catch (e) {
       servidor.close();
       throw e;

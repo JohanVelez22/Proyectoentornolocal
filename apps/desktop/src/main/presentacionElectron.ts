@@ -1,6 +1,7 @@
 import { opcionesVentanaBase } from './iconoApp';
 import { join } from 'node:path';
-import { BrowserWindow } from 'electron';
+import { app, BrowserWindow } from 'electron';
+import { urlRendererDev } from './urlPropia';
 import { denegarPermisos } from './captura';
 import {
   TITULO_SALTAR,
@@ -30,7 +31,7 @@ export function crearVentanaPresentacion(o: {
   const consulta: Record<string, string> = {};
   if (o.reducida) consulta['reducida'] = '1';
   if (o.forzada) consulta['forzada'] = '1';
-  const dev = process.env['ELECTRON_RENDERER_URL'];
+  const dev = urlRendererDev(app.isPackaged);
   if (dev) {
     const q = new URLSearchParams(consulta).toString();
     void v.loadURL(`${dev}/presentacion/index.html${q ? `?${q}` : ''}`);

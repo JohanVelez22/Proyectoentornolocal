@@ -187,6 +187,9 @@ const fabricaReal: FabricaConexion = async (c) =>
   })) as unknown as ConexionBaja;
 
 /** Administración básica de bases en MySQL o MariaDB. */
+/** La cuenta dueña existe para las dos formas en que el servidor nombra una conexión local. */
+const HOSTS_DUENO = ['localhost', '127.0.0.1'] as const;
+
 const PERMISOS_TEMPORAL = {
   todos: 'ALL PRIVILEGES',
   datos: 'INSERT',
@@ -610,9 +613,85 @@ export class ClienteMysql {
   /** Borra la cuenta bloqueada `wolf_dueno_*` de una base que ya no existe (si la había). */
   async borrarDuenoObjetos(base: string): Promise<void> {
     id(base);
-    await this.filas("DROP USER IF EXISTS ?@'localhost'", [nombreDuenoMysql(base)]).catch(
-      () => undefined,
-    );
+    for (const host of HOSTS_DUENO) {
+      await this.filas(`DROP USER IF EXISTS ?@'${host}'`, [nombreDuenoMysql(base)]).catch(
+        () => undefined,
+      );
+    }
+  }
+
+  /**
+   * Abre la cuenta dueña de los objetos de `base` para restaurar con ella un respaldo ajeno: una
+   * clave nueva de un solo uso y permisos solo sobre `base`.* (nunca FILE ni SUPER, que son
+   * globales). Lo que el respaldo cree queda a su nombre, así que la cuenta se conserva; al
+   * terminar, `cerrarDuenoObjetos` la deja bloqueada.
+   *
+   * `rutinas`: con el registro binario activo el servidor no deja crear disparadores ni funciones
+   * a quien no es administrador; se permite mientras dura la restauración y se vuelve a dejar
+   * como estaba al cerrar.
+   */
+  async abrirDuenoObjetos(
+    base: string,
+  ): Promise<{ usuario: string; clave: string; rutinas: boolean }> {
+    id(base);
+    noSistema(base, 'crear');
+    const usuario = nombreDuenoMysql(base);
+    const escapado = '`' + base.replace(/_/g, '\\_') + '`';
+    const clave = randomBytes(24).toString('hex');
+    try {
+      for (const host of HOSTS_DUENO) {
+        await this.filas(`CREATE USER IF NOT EXISTS ?@'${host}' IDENTIFIED BY ?`, [usuario, clave]);
+        try {
+          await this.filas(`ALTER USER ?@'${host}' IDENTIFIED BY ? ACCOUNT UNLOCK`, [
+            usuario,
+            clave,
+          ]);
+        } catch {
+          // Servidores sin ACCOUNT LOCK.
+          await this.filas(`ALTER USER ?@'${host}' IDENTIFIED BY ?`, [usuario, clave]);
+        }
+        await this.filas(`GRANT ALL PRIVILEGES ON ${escapado}.* TO ?@'${host}'`, [usuario]);
+      }
+    } catch (e) {
+      await this.cerrarDuenoObjetos(base, false).catch(() => undefined);
+      throw traducir(e, `preparar la cuenta que restaura ${base}`);
+    }
+    let rutinas = false;
+    try {
+      const [f] = await this.filas(
+        'SELECT @@global.log_bin AS b, @@global.log_bin_trust_function_creators AS t',
+      );
+      if (Number(f?.b) === 1 && Number(f?.t) === 0) {
+        await this.filas('SET GLOBAL log_bin_trust_function_creators = 1');
+        rutinas = true;
+      }
+    } catch {
+      // Sin registro binario (o sin esa variable) no hace falta.
+    }
+    return { usuario, clave, rutinas };
+  }
+
+  /** Deja bloqueada y con una clave que nadie conoce la cuenta que abrió `abrirDuenoObjetos`. */
+  async cerrarDuenoObjetos(base: string, rutinas: boolean): Promise<void> {
+    id(base);
+    const usuario = nombreDuenoMysql(base);
+    let fallo: unknown = null;
+    for (const host of HOSTS_DUENO) {
+      const clave = randomBytes(24).toString('hex');
+      try {
+        await this.filas(`ALTER USER ?@'${host}' IDENTIFIED BY ? ACCOUNT LOCK`, [usuario, clave]);
+      } catch {
+        await this.filas(`ALTER USER ?@'${host}' IDENTIFIED BY ?`, [usuario, clave]).catch(
+          (e: unknown) => {
+            fallo ??= e;
+          },
+        );
+      }
+    }
+    if (rutinas) {
+      await this.filas('SET GLOBAL log_bin_trust_function_creators = 0').catch(() => undefined);
+    }
+    if (fallo) throw traducir(fallo, `bloquear la cuenta que restauró ${base}`);
   }
 
   /** Versión del servidor (p. ej. "8.4.3" o "11.4.4-MariaDB"); es una consulta de solo lectura. */

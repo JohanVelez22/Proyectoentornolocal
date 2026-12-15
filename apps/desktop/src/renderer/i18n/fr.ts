@@ -23,6 +23,7 @@ import { p4Fr } from './p4/fr';
 import { p5Fr } from './p5/fr';
 import { p11aFr } from './p11a/fr';
 import { p11dFr } from './p11d/fr';
+import { p11cFr } from './p11c/fr';
 import { p2Fr } from './p2/fr';
 import { p3Fr } from './p3/fr';
 import { p6Fr } from './p6/fr';
@@ -146,6 +147,7 @@ export const fr: Textos = {
       ...piezasTerminalFr.codigos,
       ...instalacionesFr.codigos,
       ...exportarProyectoFr.codigos,
+      ...p11cFr.codigos,
       'sitios.servidor_web_invalido': 'Choisissez Nginx ou Apache.',
       'sitios.servidor_web_tipo':
         'Ce type de projet ne peut pas être servi par Apache : seulement PHP et statique.',
@@ -12830,6 +12832,7 @@ export const fr: Textos = {
   p5: p5Fr,
   p11a: p11aFr,
   p11d: p11dFr,
+  p11c: p11cFr.ui,
   p2: p2Fr,
   p3: p3Fr,
   prepararIa: p6Fr,

@@ -9,6 +9,7 @@ import {
   AlmacenCredenciales,
   migrarCredenciales,
   retirarCredencialesMinio,
+  type RecuperacionConfig,
 } from './almacen';
 import {
   BasesDeDatos,
@@ -150,7 +151,7 @@ import { ServidorFtp } from './ftp/servidorFtp';
 import { GestorHosts } from './hosts/hosts';
 import { GestorHttps, type EstadoHttps, type ResultadoCA } from './https/certificados';
 import { ConfianzaCa, type EstadoConfianza, type ResultadoFirefox } from './https/confianza';
-import { sitioPublicable } from './sitios/confianza';
+import { carpetaDeConfianza, sitioPublicable } from './sitios/confianza';
 import { AccesoBd, type HerramientaBd } from './herramientas/accesoBd';
 import { Adminer } from './herramientas/adminer';
 import { PhpMyAdmin } from './herramientas/phpmyadmin';
@@ -256,6 +257,7 @@ import { parsearInstancia } from './servicios/instancias';
 import { Agentes } from './agentes/agentes';
 import { Asistentes } from './asistentes/asistentes';
 import { ErrorWolf } from './errores';
+import { caracterNoAptoParaConfig } from './rutaConfig';
 import { Contenedores } from './contenedores/contenedores';
 import { ServidorMcp, type EstadoMcp, type OperacionesMcp } from './mcp/servidor';
 import { asegurarArchivosDepuracion, rutasDepuracion } from './depuracion/prepend';
@@ -1576,6 +1578,19 @@ export class Nucleo {
     this.mcp = new ServidorMcp({
       operaciones: this.operacionesMcp(),
       token: () => this.tokenMcp(),
+      renovarToken: async () => {
+        await this.guardarTokenMcpNuevo();
+        return this.tokenMcp();
+      },
+      // Un agente con el token de un arranque anterior: aviso visible con el camino para reconectar.
+      alRechazarToken: () =>
+        this.avisos.publicar({
+          nivel: 'aviso',
+          tipo: 'doctor',
+          codigo: 'avisos.mcp_token_anterior',
+          datos: { fuente: 'mcp' },
+          accion: { ruta: 'ajustes', foco: 'mcp' },
+        }),
       puerto: async () => (await this.config.leer()).mcp.puerto,
       emitirConfirmacion: (s) => this.eventos.emit('mcp:confirmar', s),
       emitirCierre: (c) => this.eventos.emit('mcp:confirmacion-cerrada', c),
@@ -1632,7 +1647,11 @@ export class Nucleo {
       completarPlataforma(plataforma, new PlataformaWindows(o.ejecutor ?? ejecutorPorDefecto)),
     );
     const eventos = new Eventos<EventosNucleo>();
-    const almacen = new Almacen(rutas);
+    // Una recuperación de config.json se avisa siempre: las de antes de existir el centro de
+    // avisos esperan en esta lista.
+    const recuperaciones: RecuperacionConfig[] = [];
+    let avisarRecuperacion = (r: RecuperacionConfig): void => void recuperaciones.push(r);
+    const almacen = new Almacen(rutas, { alRecuperar: (r) => avisarRecuperacion(r) });
     const leerConfig = () => almacen.leer();
     // Bus interno del supervisor: sus eventos crudos (php-8.4-0, tunel-x) nunca llegan a la UI.
     const internos = new Eventos<EventosNucleo>();
@@ -1663,6 +1682,15 @@ export class Nucleo {
       emitir: (a) => eventos.emit('aviso:nuevo', a),
     });
     avisos.fijarConfig((await leerConfig()).avisos);
+    avisarRecuperacion = (r) =>
+      void avisos.publicar({
+        nivel: r.tipo === 'sitios_apartados' ? 'aviso' : 'error',
+        tipo: 'doctor',
+        codigo: `avisos.config_${r.tipo}`,
+        datos: { fuente: 'config', ...(r.tipo === 'sitios_apartados' ? { n: r.n } : {}) },
+        accion: { ruta: 'proyectos' },
+      });
+    for (const r of recuperaciones.splice(0)) avisarRecuperacion(r);
 
     // sitios y servicios se referencian entre sí: se resuelven de forma perezosa.
     // eslint-disable-next-line prefer-const
@@ -1761,7 +1789,7 @@ export class Nucleo {
         respaldar: async (id, base, carpeta) =>
           (await respaldosRef.respaldar(id as ObjetivoBd, base, carpeta)).archivo,
         restaurar: async (id, archivo, base) =>
-          (await respaldosRef.restaurar(id as ObjetivoBd, archivo, base)).advertencias,
+          (await respaldosRef.restaurarVolcadoPropio(id as ObjetivoBd, archivo, base)).advertencias,
       },
       avisar: (a) => avisos.publicar(a),
       ftp,
@@ -1839,6 +1867,7 @@ export class Nucleo {
     });
     await migrarCredenciales(rutas, almacen, credenciales);
     await credenciales.preparar();
+    await almacen.preparar();
     await retirarCredencialesMinio(credenciales).catch(() => undefined);
     // Servicios de datos a instancias (`mysql` → `mysql@8.4`) antes de readoptar los procesos.
     let avisoInstancias: string | null = null;
@@ -2203,7 +2232,14 @@ export class Nucleo {
       sanoSitio: (id) => pools.sanoSitio(id),
       aplicar: () => sitios.aplicar(),
     });
-    const git = o.git ?? new Git({ exec, lanzar });
+    const git =
+      o.git ??
+      new Git({
+        exec,
+        lanzar,
+        // Git solo obedece la configuración y los hooks del repositorio de un proyecto confiado.
+        confianza: async (carpeta) => carpetaDeConfianza((await leerConfig()).sitios, carpeta),
+      });
     const github = o.github ?? new GitHub({ exec });
     const usoIa = new AlmacenUsoIa({ archivo: rutas.usoIa() });
     const gestorIa = new GestorIa({
@@ -2359,7 +2395,7 @@ export class Nucleo {
           return v ? runtimes.rutaBin('node', v) : null;
         },
         carpetaAgentes: () => rutas.herramientas('agentes'),
-        mcp: { url: () => nucleoRef.mcp.url(), token: () => nucleoRef.tokenMcp() },
+        mcp: { url: () => nucleoRef.mcp.url(), token: () => nucleoRef.tokenMcpParaAgente() },
         sitio: async (id) => {
           const s = (await sitios.listar()).find((x) => x.id === id);
           if (!s) throw new ErrorWolf('proyectos.no_existe', `No existe el proyecto ${id}`);
@@ -2695,6 +2731,14 @@ export class Nucleo {
     // Apagada (o sin servidor): ningún `cli.json` de una sesión anterior se queda con un token vivo.
     if (!nucleo.cli.estado().activo)
       await rm(rutas.cliJson(), { force: true }).catch(() => undefined);
+    // La carpeta de datos se escribe en la configuración de Nginx y Apache (registros, temporales,
+    // certificados): con un carácter que ahí no es texto, esos servidores no arrancan.
+    const noApto = caracterNoAptoParaConfig(rutas.base);
+    if (noApto !== null) {
+      nucleo.avisosPendientes.push(
+        `La carpeta de datos tiene un carácter (${noApto}) que Nginx y Apache no admiten en una ruta, y pueden no arrancar. Elija una carpeta de datos sin $ " ; { }.`,
+      );
+    }
     if ((await leerConfig()).mcp.activo) {
       // Un puerto ocupado no impide el arranque: queda como aviso.
       await nucleo.mcp.iniciar().catch((e: unknown) => {
@@ -5999,11 +6043,23 @@ export class Nucleo {
    * instante. No se devuelve: la ventana lo copia con configuracionMcp.
    */
   async regenerarTokenMcp(): Promise<void> {
+    await this.guardarTokenMcpNuevo();
+    await this.mcp.recargarToken();
+  }
+
+  private async guardarTokenMcpNuevo(): Promise<void> {
     await this.almacenCredenciales.guardar('mcp', {
       usuario: 'mcp',
       clave: randomBytes(32).toString('base64url'),
     });
-    await this.mcp.recargarToken();
+  }
+
+  /**
+   * Token para el entorno de un agente que abre la persona. Con el servidor MCP apagado no se
+   * entrega ninguno: el puerto no es de WolfCore Dev y cualquier programa podría estar escuchando.
+   */
+  async tokenMcpParaAgente(): Promise<string> {
+    return this.mcp.estado().activo ? this.tokenMcp() : '';
   }
 
   /** Solo los ids de servicio conocidos (uno desconocido no debe llegar a PHP como versión). */

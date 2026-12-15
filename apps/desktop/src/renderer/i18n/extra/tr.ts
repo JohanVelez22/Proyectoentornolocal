@@ -18,6 +18,7 @@ import { p4Tr } from '../p4/tr';
 import { p5Tr } from '../p5/tr';
 import { p11aTr } from '../p11a/tr';
 import { p11dTr } from '../p11d/tr';
+import { p11cTr } from '../p11c/tr';
 import { p2Tr } from '../p2/tr';
 import { p3Tr } from '../p3/tr';
 import { p6Tr } from '../p6/tr';
@@ -85,6 +86,7 @@ export const trExtra: TextosParciales = {
       ...piezasTerminalTr.codigos,
       ...instalacionesTr.codigos,
       ...exportarProyectoTr.codigos,
+      ...p11cTr.codigos,
       'contenedores.compose_proyecto_ajeno':
         'Bu Compose projesinin adını taşıyan kapsayıcılar zaten başka bir klasörden başlatılmış. Projeler karışmasın diye hiçbir şeye dokunulmaz.',
       'contenedores.compose_proveedor':
@@ -6901,6 +6903,7 @@ export const trExtra: TextosParciales = {
   p5: p5Tr,
   p11a: p11aTr,
   p11d: p11dTr,
+  p11c: p11cTr.ui,
   p2: p2Tr,
   p3: p3Tr,
   prepararIa: p6Tr,

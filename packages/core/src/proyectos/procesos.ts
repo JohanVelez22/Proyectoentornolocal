@@ -749,7 +749,7 @@ export class ProcesosProyecto {
     }
     const avisos = entorno.avisos.map((a) => sanear(a));
     this.avisos.set(id, avisos);
-    const { cmd, args } = await resolverPrograma(p.comando, carpeta, this.d, entorno);
+    const { cmd, args } = await resolverPrograma(p.comando, carpeta, this.d, entorno, { cwd });
     // Una ruta relativa con carpetas (bin\server.exe) es relativa a la carpeta del proceso.
     const comando =
       /[\\/]/.test(cmd) && !path.isAbsolute(cmd) ? path.resolve(cwd, conSeparadores(cmd)) : cmd;

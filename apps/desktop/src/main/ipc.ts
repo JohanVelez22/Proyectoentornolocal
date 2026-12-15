@@ -273,6 +273,7 @@ import {
   servicioDelCatalogo,
   filtroVersiones,
   servicioInstalable,
+  acotado,
   texto,
   textoAcotado,
   idRetoJuego,
@@ -328,6 +329,12 @@ import {
   documentoIpc,
   idsDocumentosChat,
 } from './validacion';
+
+/** Topes de lo que la ventana puede mandar por los canales sin forma fija (ver `acotado`). */
+const TOPE_ID = { caracteres: 300, valores: 4, niveles: 1 } as const;
+const TOPE_DATOS_MEDIANOS = { caracteres: 2 * 1024 * 1024 } as const;
+const TOPE_PETICION_HTTP = { caracteres: 32 * 1024 * 1024 } as const;
+const TOPE_TEXTO_GRANDE = { caracteres: 32 * 1024 * 1024, valores: 1, niveles: 0 } as const;
 
 type MotorBdIpc = ReturnType<typeof motorBd>;
 
@@ -1866,7 +1873,7 @@ const TABLA: Record<RutaIpc, Manejador> = {
       b,
       carpeta === undefined
         ? undefined
-        : await carpetaExistente(s.elegidas.exigir(carpeta, 'carpeta')),
+        : await carpetaExistente(s.elegidas.exigir(carpeta, 'carpeta'), { red: true }),
     );
   },
   'bd.importar': (n, _s, motor, origen, destino, opciones) => {
@@ -2179,11 +2186,17 @@ const TABLA: Record<RutaIpc, Manejador> = {
         'Confirme que quiere importar las plantillas de proveedor.',
       );
     }
+    const antes = new Set((await n.ia.proveedores()).map((p) => p.id));
     await n.ia.importarPlantillas(
       textoLibre(texto, 1, MAX_TEXTO_PLANTILLAS, 'texto'),
       true,
       nombres === undefined ? undefined : nombresPlantillas(nombres),
     );
+    // Igual que al guardar un proveedor nuevo: una clave que quedó guardada sin proveedor nunca
+    // pasa a uno importado con el mismo id (su dirección no la eligió quien guardó esa clave).
+    for (const p of await n.ia.proveedores()) {
+      if (!antes.has(p.id) && s.secretos.hay(`ia:${p.id}`)) await s.secretos.borrar(`ia:${p.id}`);
+    }
     return proveedoresPublicos(n, s);
   },
   // D2b: las plantillas como ARCHIVO .json. La ruta la elige el diálogo nativo de este proceso y
@@ -3093,7 +3106,7 @@ const TABLA: Record<RutaIpc, Manejador> = {
     await s.abrirVariablesEntorno?.();
   },
   'sistema.abrirCarpeta': async (_n, s, ruta) => s.abrirCarpeta(await carpetaExistente(ruta)),
-  'sistema.copiar': (_n, s, t) => s.copiar(texto(t, 'texto')),
+  'sistema.copiar': (_n, s, t) => s.copiar(acotado(texto(t, 'texto'), 'texto', TOPE_TEXTO_GRANDE)),
   'sistema.version': (_n, s) => s.version(),
   'sistema.abrirEditor': async (n, _s, sitioId, editor) =>
     n.abrirEditor(await sitioExistente(n, sitioId), idEditor(editor)),
@@ -3231,12 +3244,12 @@ const TABLA: Record<RutaIpc, Manejador> = {
   // «Mi plantilla» desde una carpeta: la ruta tiene que salir del diálogo «Elegir carpeta».
   'plantillas.vistaPreviaCarpeta': async (n, s, carpeta, opciones) =>
     n.plantillas.vistaPreviaCarpeta(
-      await carpetaExistente(s.elegidas.exigir(carpeta, 'carpeta')),
+      await carpetaExistente(s.elegidas.exigir(carpeta, 'carpeta'), { red: true }),
       opcionesPlantilla(opciones, false),
     ),
   'plantillas.guardarCarpeta': async (n, s, carpeta, opciones) =>
     n.plantillas.guardarDesdeCarpeta(
-      await carpetaExistente(s.elegidas.exigir(carpeta, 'carpeta')),
+      await carpetaExistente(s.elegidas.exigir(carpeta, 'carpeta'), { red: true }),
       opcionesPlantilla(opciones, true),
     ),
   'plantillas.renombrar': (n, _s, id, nombre) =>
@@ -3498,7 +3511,10 @@ const TABLA: Record<RutaIpc, Manejador> = {
       bytesAcotados(datos, LIMITES_IMAGEN.bytesSalida, 'imagen'),
     ),
   'herramientas.guardarSvg': (n, s, destino, svg) =>
-    n.guardarSvg(s.elegidas.exigir(destino, 'archivo', 'guardar'), texto(svg, 'svg')),
+    n.guardarSvg(
+      s.elegidas.exigir(destino, 'archivo', 'guardar'),
+      acotado(texto(svg, 'svg'), 'svg', TOPE_TEXTO_GRANDE),
+    ),
   // Mejora con IA (IMG): el programa lo lanza el núcleo (ruta absoluta, argumentos fijos, tope de
   // tiempo); aquí solo se validan los argumentos. Instalar nunca confirma «sin huella».
   'herramientas.mejoraEstado': (n) => n.mejoraEstado(),
@@ -4138,26 +4154,49 @@ const TABLA: Record<RutaIpc, Manejador> = {
   'clienteHttp.estado': (_n, s) => s.clienteHttp().estado(),
   'clienteHttp.enviar': (_n, s, p, o) => {
     const op = o === undefined ? {} : objetoPlano<Record<string, unknown>>(o, 'opciones');
-    return s.clienteHttp().enviar(p, { entornoId: op['entornoId'], idEnvio: op['idEnvio'] });
+    return s.clienteHttp().enviar(acotado(p, 'petición', TOPE_PETICION_HTTP), {
+      entornoId: acotado(op['entornoId'], 'entorno', TOPE_ID),
+      idEnvio: acotado(op['idEnvio'], 'envío', TOPE_ID),
+    });
   },
-  'clienteHttp.cancelar': (_n, s, id) => s.clienteHttp().cancelar(id),
-  'clienteHttp.guardarPeticion': (_n, s, p) => s.clienteHttp().guardarPeticion(p),
-  'clienteHttp.borrarPeticion': (_n, s, id) => s.clienteHttp().borrarPeticion(id),
-  'clienteHttp.guardarEntorno': (_n, s, e) => s.clienteHttp().guardarEntorno(e),
-  'clienteHttp.borrarEntorno': (_n, s, id) => s.clienteHttp().borrarEntorno(id),
-  'clienteHttp.activarEntorno': (_n, s, id) => s.clienteHttp().activarEntorno(id),
+  'clienteHttp.cancelar': (_n, s, id) => s.clienteHttp().cancelar(acotado(id, 'id', TOPE_ID)),
+  'clienteHttp.guardarPeticion': (_n, s, p) =>
+    s.clienteHttp().guardarPeticion(acotado(p, 'petición', TOPE_PETICION_HTTP)),
+  'clienteHttp.borrarPeticion': (_n, s, id) =>
+    s.clienteHttp().borrarPeticion(acotado(id, 'id', TOPE_ID)),
+  'clienteHttp.guardarEntorno': (_n, s, e) =>
+    s.clienteHttp().guardarEntorno(acotado(e, 'entorno', TOPE_DATOS_MEDIANOS)),
+  'clienteHttp.borrarEntorno': (_n, s, id) =>
+    s.clienteHttp().borrarEntorno(acotado(id, 'id', TOPE_ID)),
+  'clienteHttp.activarEntorno': (_n, s, id) =>
+    s.clienteHttp().activarEntorno(acotado(id, 'id', TOPE_ID)),
   'clienteHttp.limpiarHistorial': (_n, s) => s.clienteHttp().limpiarHistorial(),
-  'clienteHttp.revelar': (_n, s, ref) => s.clienteHttp().revelar(ref),
-  'clienteHttp.copiarComoCurl': (_n, s, p, e, i) => s.clienteHttp().copiarComoCurl(p, e ?? null, i),
-  'clienteHttp.importarCurl': (_n, s, t) => s.clienteHttp().importarCurl(t),
+  'clienteHttp.revelar': (_n, s, ref) =>
+    s.clienteHttp().revelar(acotado(ref, 'referencia', TOPE_DATOS_MEDIANOS)),
+  'clienteHttp.copiarComoCurl': (_n, s, p, e, i) =>
+    s
+      .clienteHttp()
+      .copiarComoCurl(
+        acotado(p, 'petición', TOPE_PETICION_HTTP),
+        acotado(e ?? null, 'entorno', TOPE_ID),
+        acotado(i, 'opciones', TOPE_DATOS_MEDIANOS),
+      ),
+  'clienteHttp.importarCurl': (_n, s, t) =>
+    s.clienteHttp().importarCurl(acotado(t, 'curl', TOPE_PETICION_HTTP)),
   // ---- Servidor de ejemplo de la guía HTTP (D49): solo 127.0.0.1, arranca con «Probar». ----
   'ejemploHttp.iniciar': async (_n, s) => ({ puerto: await s.servidorEjemplo.iniciar() }),
   'ejemploHttp.detener': (_n, s) => s.servidorEjemplo.detener(),
   // ---- Laboratorio de Git (D50): el núcleo valida cada orden contra una lista cerrada. ----
   'laboratorioGit.estado': (_n, s) => s.laboratorioGit().estado(),
-  'laboratorioGit.ejecutar': (_n, s, orden) => s.laboratorioGit().ejecutar(orden),
+  'laboratorioGit.ejecutar': (_n, s, orden) =>
+    s.laboratorioGit().ejecutar(acotado(orden, 'orden', TOPE_DATOS_MEDIANOS)),
   'laboratorioGit.escribirArchivo': (_n, s, id, contenido) =>
-    s.laboratorioGit().escribirArchivo(id, contenido),
+    s
+      .laboratorioGit()
+      .escribirArchivo(
+        acotado(id, 'archivo', TOPE_ID),
+        acotado(contenido, 'contenido', TOPE_DATOS_MEDIANOS),
+      ),
   'laboratorioGit.reiniciar': (_n, s) => s.laboratorioGit().reiniciar(),
   'memoria.estimar': (n) => n.estimarMemoria(),
   // Profundo exige la confirmación exactamente `true` (pide el UAC); los demás niveles, solo el clic.
@@ -4407,7 +4446,8 @@ const TABLA: Record<RutaIpc, Manejador> = {
     n.inspector.revelar(idCorto(id, 'petición', 64), enteroEn(indice, 0, 10_000, 'cabecera')),
   'inspector.curl': (n, _s, id, incluir) =>
     n.inspector.curl(idCorto(id, 'petición', 64), booleano(incluir, 'incluirSecretos')),
-  'inspector.respuesta': (n, _s, r) => n.inspector.configurarRespuesta(r),
+  'inspector.respuesta': (n, _s, r) =>
+    n.inspector.configurarRespuesta(acotado(r, 'respuesta', TOPE_DATOS_MEDIANOS)),
   'inspector.revelarParametro': (n, _s, id, indice) =>
     n.inspector.revelarParametro(
       idCorto(id, 'petición', 64),

@@ -5,6 +5,7 @@ import {
   readFileSync,
   readdirSync,
   rmSync,
+  statSync,
   writeFileSync,
 } from 'node:fs';
 import os from 'node:os';
@@ -53,11 +54,14 @@ beforeEach(() => {
 });
 afterEach(() => rmSync(base, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }));
 
+/** Permisos del init-file mientras el servidor lo lee. */
+let modoInit: number | undefined;
 const ejecutorFalso =
   (codigo = 0, stderr = ''): Ejecutor =>
   async (cmd, args, opts) => {
     const init = args.find((a) => a.startsWith('--init-file='));
     const sql = init ? readFileSync(init.slice('--init-file='.length), 'utf8') : undefined;
+    if (init) modoInit = statSync(init.slice('--init-file='.length)).mode & 0o777;
     llamadas.push({ cmd, args, sql, entrada: opts?.entrada, env: opts?.env });
     return { codigo, stdout: '', stderr };
   };
@@ -71,6 +75,8 @@ describe('my.ini', () => {
         'port=3306',
         'bind-address=127.0.0.1',
         'character-set-server=utf8mb4',
+        'local-infile=0',
+        'secure-file-priv=NULL',
         'mysqlx=OFF',
         '',
       ].join('\n'),
@@ -80,6 +86,22 @@ describe('my.ini', () => {
     const t = contenidoIni('mariadb', 'C:\\x\\data', 3307);
     expect(t).toContain('port=3307');
     expect(t).not.toContain('mysqlx');
+  });
+  it('el SQL no lee ni escribe archivos del equipo: sin LOCAL INFILE y con secure-file-priv', () => {
+    const mysql = contenidoIni('mysql', 'C:\\x\\data', 3306);
+    expect(mysql).toContain('local-infile=0\n');
+    expect(mysql).toContain('secure-file-priv=NULL\n');
+    // MariaDB no admite NULL: queda limitada a una carpeta propia y vacía.
+    const maria = contenidoIni(
+      'mariadb',
+      'C:\\x\\data',
+      3307,
+      undefined,
+      'C:\\x\\etc\\sin-archivos',
+    );
+    expect(maria).toContain('local-infile=0\n');
+    expect(maria).toContain('secure-file-priv="C:/x/etc/sin-archivos"\n');
+    expect(maria).not.toContain('secure-file-priv=NULL');
   });
 });
 
@@ -113,6 +135,15 @@ describe('defMysql', () => {
     const tmp = path.join(base, 'tmp');
     expect(existsSync(tmp) ? readdirSync(tmp) : []).toEqual([]);
   });
+
+  // En Windows no hay bits de permiso: ahí el archivo vive en la carpeta de datos del usuario.
+  it.skipIf(process.platform === 'win32')(
+    'MySQL: el init-file con la clave de root es solo para el usuario (0600)',
+    async () => {
+      await defMysql('mysql').inicializar(ctx('mysql', ejecutorFalso()));
+      expect(modoInit).toBe(0o600);
+    },
+  );
 
   it('MariaDB: install-db sin clave y clave por entrada estándar', async () => {
     const c = ctx('mariadb', ejecutorFalso());

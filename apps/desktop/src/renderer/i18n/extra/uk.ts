@@ -18,6 +18,7 @@ import { p4Uk } from '../p4/uk';
 import { p5Uk } from '../p5/uk';
 import { p11aUk } from '../p11a/uk';
 import { p11dUk } from '../p11d/uk';
+import { p11cUk } from '../p11c/uk';
 import { p2Uk } from '../p2/uk';
 import { p3Uk } from '../p3/uk';
 import { p6Uk } from '../p6/uk';
@@ -92,6 +93,7 @@ export const ukExtra: TextosParciales = {
       ...piezasTerminalUk.codigos,
       ...instalacionesUk.codigos,
       ...exportarProyectoUk.codigos,
+      ...p11cUk.codigos,
       'contenedores.compose_proyecto_ajeno':
         'Уже є контейнери з назвою цього проєкту Compose, запущені з іншої папки. Нічого не змінюється, щоб не змішувати проєкти.',
       'contenedores.compose_proveedor':
@@ -7008,6 +7010,7 @@ export const ukExtra: TextosParciales = {
   p5: p5Uk,
   p11a: p11aUk,
   p11d: p11dUk,
+  p11c: p11cUk.ui,
   p2: p2Uk,
   p3: p3Uk,
   prepararIa: p6Uk,

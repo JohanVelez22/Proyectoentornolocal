@@ -255,6 +255,42 @@ describe('crearRespaldoNube (F9): cifrado, verificación y rotación', () => {
     expect(archivosNube()).toHaveLength(1);
   });
 
+  it('una copia a la que le falta algo de lo pedido lo dice y no borra las anteriores', async () => {
+    for (let i = 0; i < 2; i++) {
+      ahora = new Date(2026, 10, 29, 10, 0, i);
+      await crear({ carpeta: nube, frase: FRASE, bases: true });
+    }
+    const antes = archivosNube();
+    const incompleto: DepsRespaldoNube = {
+      ...deps,
+      exportar: async (o) => {
+        writeFileSync(o.destino, 'perfil sin la base');
+        return {
+          archivo: o.destino,
+          bytes: 10,
+          avisos: [{ codigo: 'base_no_incluida', datos: { base: 'tienda' } }],
+        };
+      },
+    };
+    ahora = new Date(2026, 10, 29, 10, 0, 10);
+    const r = await crearRespaldoNube(incompleto, {
+      equipo: EQ,
+      carpeta: nube,
+      frase: FRASE,
+      bases: true,
+      conservar: 1,
+    });
+    expect(r.avisos).toEqual([{ codigo: 'base_no_incluida', datos: { base: 'tienda' } }]);
+    expect(r.borradas).toBe(0);
+    expect(r.copias).toBe(3);
+    for (const n of antes) expect(archivosNube()).toContain(n);
+    // Una completa sí rota, y dice que no le falta nada.
+    ahora = new Date(2026, 10, 29, 10, 0, 20);
+    const buena = await crear({ carpeta: nube, frase: FRASE, bases: true, conservar: 1 });
+    expect(buena.avisos).toEqual([]);
+    expect(archivosNube()).toHaveLength(1);
+  });
+
   it('si la verificación falla no deja el archivo ni borra copias viejas', async () => {
     await crear({ carpeta: nube, frase: FRASE });
     const antes = archivosNube();

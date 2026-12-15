@@ -109,6 +109,11 @@ export interface OpcionesRecepcion {
 
 /** Un cuerpo rechazado de hasta 64 KB se lee y descarta (el navegador ve la respuesta); más, se corta. */
 const MAX_DESCARTE = 64 * 1024;
+/** Claves equivocadas seguidas desde una dirección antes de hacerla esperar. */
+export const MAX_FALLOS_CLAVE = 10;
+/** Cuánto espera esa dirección. */
+export const ESPERA_CLAVE_MS = 15 * 60_000;
+const MAX_DIRECCIONES_CON_FALLOS = 1000;
 
 /** Espacio libre (para quien no es administrador) y total del disco de la carpeta. */
 async function espacioLibreDe(dir: string): Promise<{ libre: number; total: number }> {
@@ -177,16 +182,53 @@ export class ServidorCompartir {
     const ahora = o.ahora ?? Date.now;
     type Vacia = (codigo: number, ruta: string | null, extra?: Record<string, string>) => void;
 
-    /** Usuario y contraseña (si se pidieron): las dos partes siempre, en tiempo constante. */
+    /** Claves equivocadas por dirección: tras varias seguidas, esa dirección espera un rato. */
+    const fallos = new Map<string, { n: number; hasta: number }>();
+    /** La dirección que se bloqueó en la petición en curso (para responder 429 y no 401). */
+    const bloqueadas = new WeakSet<http.IncomingMessage>();
+
+    /**
+     * Usuario y contraseña (si se pidieron): las dos partes siempre, en tiempo constante. Una
+     * petición sin credenciales (la primera del navegador) no cuenta como intento; una con
+     * credenciales equivocadas sí, y al llegar al tope la dirección queda en espera aunque luego
+     * acierte.
+     */
     const autorizado = (req: http.IncomingMessage): boolean => {
       if (!o.autenticacion) return true;
+      const ip = ipDe(req, o.proveedor ?? null);
+      const t = ahora();
+      const previo = fallos.get(ip);
+      const actual = previo && previo.hasta > 0 && previo.hasta <= t ? undefined : previo;
+      const bloqueada = actual !== undefined && actual.hasta > t;
       const c = credencialesBasic(req.headers.authorization);
       const okUsuario = igualTiempoConstante(c?.usuario ?? '', o.autenticacion.usuario);
       const okClave = igualTiempoConstante(c?.clave ?? '', o.autenticacion.clave);
-      return c !== null && okUsuario && okClave;
+      const bien = c !== null && okUsuario && okClave;
+      if (bloqueada) {
+        bloqueadas.add(req);
+        return false;
+      }
+      if (bien) {
+        fallos.delete(ip);
+        return true;
+      }
+      if (req.headers.authorization !== undefined) {
+        const n = (actual?.n ?? 0) + 1;
+        fallos.delete(ip);
+        fallos.set(ip, { n, hasta: n >= MAX_FALLOS_CLAVE ? t + ESPERA_CLAVE_MS : 0 });
+        // Tope del mapa: se olvidan las direcciones más viejas.
+        while (fallos.size > MAX_DIRECCIONES_CON_FALLOS) {
+          const vieja = fallos.keys().next().value;
+          if (vieja === undefined) break;
+          fallos.delete(vieja);
+        }
+      }
+      return false;
     };
-    const pedirClave = (vacia: Vacia): void =>
-      vacia(401, '/', { 'WWW-Authenticate': 'Basic realm="WolfCore Dev", charset="UTF-8"' });
+    const pedirClave = (vacia: Vacia, req?: http.IncomingMessage): void =>
+      req && bloqueadas.has(req)
+        ? vacia(429, '/', { 'Retry-After': String(Math.ceil(ESPERA_CLAVE_MS / 1000)) })
+        : vacia(401, '/', { 'WWW-Authenticate': 'Basic realm="WolfCore Dev", charset="UTF-8"' });
 
     // Recepción: lo recibido, lo reservado por subidas en curso y esas subidas (para limpiar al cerrar).
     const cuenta = { recibido: 0, reservado: 0, archivos: 0, enCurso: 0 };
@@ -209,7 +251,9 @@ export class ServidorCompartir {
         else if (conCuerpo) res.once('finish', () => req.destroy());
         vacia(codigo, ruta, { ...extra, Connection: 'close' });
       };
-      if (!autorizado(req)) return pedirClave((c, ruta, extra) => rechazar(c, ruta ?? '/', extra));
+      if (!autorizado(req)) {
+        return pedirClave((c, ruta, extra) => rechazar(c, ruta ?? '/', extra), req);
+      }
       if (resto === '') return rechazar(302, '/', { Location: `/${o.token}/` });
       const restante = (): number => Math.max(0, r.maxTotal - cuenta.recibido - cuenta.reservado);
       const archivosRestantes = (): number =>
@@ -371,7 +415,7 @@ export class ServidorCompartir {
       // aunque quien lo creó aún no lo haya cerrado (p. ej. el equipo estuvo suspendido).
       if (o.expira !== undefined && ahora() >= o.expira) {
         // Con contraseña, primero la contraseña: sin ella no se sabe ni que el enlace venció.
-        if (!autorizado(req)) return pedirClave(vacia);
+        if (!autorizado(req)) return pedirClave(vacia, req);
         return vacia(410, '/', o.recepcion ? { Connection: 'close' } : {});
       }
       if (o.recepcion) return recibir(req, res, metodo, resto, vacia, o.recepcion);
@@ -379,7 +423,7 @@ export class ServidorCompartir {
       if (metodo !== 'GET' && metodo !== 'HEAD') {
         return vacia(405, '/', { Allow: 'GET, HEAD' });
       }
-      if (!autorizado(req)) return pedirClave(vacia);
+      if (!autorizado(req)) return pedirClave(vacia, req);
       if (resto === '') return vacia(302, '/', { Location: `/${o.token}/` });
 
       const pedida = leerRutaPedida(resto);

@@ -177,3 +177,71 @@ describe('requisitos de Nuevo proyecto (solo tipo, plantilla y starter kit)', ()
     }
   });
 });
+
+describe('rutas: red y mayúsculas (refuerzos)', () => {
+  it('carpetaExistente no toca una ruta de red, salvo la elegida en un diálogo', async () => {
+    const { carpetaExistente } = await import('../src/main/validacion');
+    for (const r of ['\\\\equipo\\recurso', '//equipo/recurso', '\\\\?\\C:\\Windows']) {
+      await expect(carpetaExistente(r)).rejects.toThrow('La ruta no es una carpeta');
+    }
+    // Con `red: true` se consulta (aquí no existe: el mismo error, pero tras mirar).
+    await expect(
+      carpetaExistente('\\\\127.0.0.1\\no-existe-wolfcore\\x', { red: true }),
+    ).rejects.toThrow('La ruta no es una carpeta');
+    expect(await carpetaExistente(process.cwd())).toBe(process.cwd());
+  });
+
+  it('RutasElegidas: fuera de Windows las mayúsculas distinguen; en Windows no', async () => {
+    const { RutasElegidas } = await import('../src/main/validacion');
+    const linux = new RutasElegidas('linux');
+    linux.registrar('/home/u/Datos');
+    expect(linux.tiene('/home/u/Datos')).toBe(true);
+    expect(linux.tiene('/home/u/Datos/')).toBe(true);
+    expect(linux.tiene('/home/u/datos')).toBe(false);
+    const mac = new RutasElegidas('darwin');
+    mac.registrar('/Users/u/Datos');
+    expect(mac.tiene('/Users/u/DATOS')).toBe(false);
+    const win = new RutasElegidas('win32');
+    win.registrar('C:\\Users\\U\\Datos');
+    expect(win.tiene('c:/users/u/datos/')).toBe(true);
+  });
+});
+
+describe('acotado: tope de tamaño y forma de datos en la frontera', () => {
+  it('deja pasar datos normales y devuelve el mismo valor', async () => {
+    const { acotado } = await import('../src/main/validacion');
+    const v = { url: 'http://x.test', cabeceras: [{ nombre: 'a', valor: 'b' }], n: 1, nulo: null };
+    expect(acotado(v, 'petición', { caracteres: 1000 })).toBe(v);
+    expect(acotado(undefined, 'id', { caracteres: 10 })).toBeUndefined();
+    expect(acotado('hola', 'id', { caracteres: 4, valores: 1, niveles: 0 })).toBe('hola');
+  });
+
+  it('rechaza lo desmedido: texto, número de valores y anidación', async () => {
+    const { acotado } = await import('../src/main/validacion');
+    const mal = /Argumento no válido: dato/;
+    expect(() => acotado('x'.repeat(11), 'dato', { caracteres: 10 })).toThrow(mal);
+    expect(() =>
+      acotado({ a: 'x'.repeat(6), b: 'y'.repeat(6) }, 'dato', { caracteres: 10 }),
+    ).toThrow(mal);
+    expect(() => acotado({ ['k'.repeat(20)]: 1 }, 'dato', { caracteres: 10 })).toThrow(mal);
+    expect(() => acotado(new Array(100).fill(0), 'dato', { caracteres: 10, valores: 50 })).toThrow(
+      mal,
+    );
+    let hondo: unknown = 1;
+    for (let i = 0; i < 40; i++) hondo = [hondo];
+    expect(() => acotado(hondo, 'dato', { caracteres: 10 })).toThrow(mal);
+    const ciclo: Record<string, unknown> = {};
+    ciclo['yo'] = ciclo;
+    expect(() => acotado(ciclo, 'dato', { caracteres: 1000 })).toThrow(mal);
+    expect(() => acotado({ a: 1 }, 'dato', { caracteres: 10, valores: 1, niveles: 0 })).toThrow(
+      mal,
+    );
+  });
+
+  it('rechaza lo que no son datos: funciones, clases, fechas, mapas', async () => {
+    const { acotado } = await import('../src/main/validacion');
+    for (const v of [() => 1, new Date(), new Map(), Symbol('x'), 10n, { a: new (class A {})() }]) {
+      expect(() => acotado(v, 'dato', { caracteres: 1000 })).toThrow(/Argumento no válido/);
+    }
+  });
+});

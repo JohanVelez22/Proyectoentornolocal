@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto';
+import { existsSync } from 'node:fs';
 import { mkdir, readdir, readFile, rm, stat, symlink, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -2321,6 +2322,11 @@ describe('plantilla importada: sin scripts de terceros', () => {
     await escribir(a.carpeta, 'package.json', '{}');
     await correr(a, 'npm-ci', { sinScripts: true });
     expect(a.llamadas[0]!.args).toContain('--ignore-scripts');
+    // Código de un tercero: tampoco dependencias por git ni el «git» que diga su `.npmrc`.
+    expect(a.llamadas[0]!.args).toContain('--allow-git=none');
+    const git = a.llamadas[0]!.args.find((x) => x.startsWith('--git='))!;
+    expect(git).toBe(`--git=${join(a.nodeDir, 'git-no-disponible.exe')}`);
+    expect(existsSync(git.slice('--git='.length))).toBe(false);
   });
 
   it('pip solo con ruedas y un requirements.txt simple; pyproject.toml y opciones se rechazan', async () => {

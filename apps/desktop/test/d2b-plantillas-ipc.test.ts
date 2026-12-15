@@ -24,7 +24,9 @@ const carpeta = (): string => {
   return d;
 };
 
-function montar(o: { guardar?: string | null; abrir?: string | null } = {}) {
+function montar(
+  o: { guardar?: string | null; abrir?: string | null; secretos?: Map<string, string> } = {},
+) {
   let config: Config = ConfigSchema.parse({
     ia: {
       proveedores: [
@@ -56,10 +58,22 @@ function montar(o: { guardar?: string | null; abrir?: string | null } = {}) {
   } as unknown as NucleoIpc;
   const guardarArchivo = vi.fn(async () => o.guardar ?? null);
   const elegirArchivo = vi.fn(async () => o.abrir ?? null);
-  registrarIpc(nucleo, ipcMain, { isDestroyed: () => false, webContents: { send: vi.fn() } }, {
-    guardarArchivo,
-    elegirArchivo,
-  } as never);
+  const guardados = o.secretos ?? new Map<string, string>();
+  const secretos = {
+    hay: (id: string) => guardados.has(id),
+    leer: async (id: string) => guardados.get(id) ?? null,
+    borrar: async (id: string) => void guardados.delete(id),
+    estado: async (id: string) => (guardados.has(id) ? 'guardada' : 'sin-clave'),
+  };
+  registrarIpc(
+    nucleo,
+    ipcMain,
+    { isDestroyed: () => false, webContents: { send: vi.fn() } },
+    { guardarArchivo, elegirArchivo } as never,
+    undefined,
+    undefined,
+    { secretos: secretos as never },
+  );
   const llamar = (c: string, ...a: unknown[]) =>
     canales.get(`entorno:${c}`)!({}, ...a) as Promise<{
       ok: boolean;
@@ -183,5 +197,30 @@ describe('IPC de plantillas como archivo (D2b)', () => {
     expect(() => nombresPlantillas([1])).toThrow();
     expect(() => nombresPlantillas(Array.from({ length: 51 }, () => 'a'))).toThrow();
     expect(nombresPlantillas(['a', 'b'])).toEqual(['a', 'b']);
+  });
+
+  it('un proveedor importado no hereda una clave que quedó guardada con su mismo id', async () => {
+    const secretos = new Map([
+      ['ia:mio', CLAVE],
+      ['ia:openai', CLAVE],
+      ['ia:otro', CLAVE],
+    ]);
+    const m = montar({ secretos });
+    const texto = JSON.stringify({
+      formato: 'wolfcore-plantillas-proveedor',
+      version: 1,
+      plantillas: [
+        { tipo: 'compatible', nombre: 'OpenAI', urlBase: 'https://b.test/v1', modelo: null },
+      ],
+    });
+    const r = await m.llamar('ia.plantillasImportar', texto, true);
+    expect(r.ok).toBe(true);
+    expect(m.config().ia.proveedores.map((p) => p.id)).toEqual(['mio', 'openai']);
+    // La clave sin proveedor del id nuevo se borra; la del proveedor que ya existía y las demás no.
+    expect([...secretos.keys()]).toEqual(['ia:mio', 'ia:otro']);
+    const publicos = r.valor as { id: string; clave: string }[];
+    expect(publicos.find((p) => p.id === 'openai')!.clave).toBe('sin-clave');
+    expect(publicos.find((p) => p.id === 'mio')!.clave).toBe('guardada');
+    expect(JSON.stringify(r)).not.toContain(CLAVE);
   });
 });

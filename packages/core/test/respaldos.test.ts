@@ -14,6 +14,8 @@ import { detectarFormato } from '../src/bd/formato';
 import {
   encadenar,
   mariadbConSandbox,
+  MENSAJE_COMPRIMIDO_GRANDE,
+  MENSAJE_DESCOMPRIMA,
   psqlConRestrict,
   Respaldos,
   type DepsRespaldos,
@@ -95,6 +97,8 @@ estrict` que abría la entrada (se quita de `entrada`). */
 let dir: string;
 let rutas: Rutas;
 let lanzados: Lanzado[];
+/** Lecturas previas de un pg_dump antes de restaurarlo (sin conexión al servidor). */
+let revisiones: { cmd: string; args: string[] }[];
 let ejecutados: { cmd: string; args: string[]; env?: Record<string, string> }[];
 let creadas: { motor: MotorBd; base: string }[];
 let conTablas: boolean;
@@ -103,6 +107,8 @@ let duenoLocal: string | null;
 let fallaObjetos = false;
 let respuestaLanzar: (l: Lanzado) => { codigo: number; lineas?: string[] };
 let respuestaTar: (args: string[]) => { codigo: number };
+/** Lo que lista `tar -tvf` antes de extraer (por defecto, un archivo pequeño). */
+let listaTar: { codigo: number; stdout: string };
 let documentos: string;
 let consultasOrigen: string[];
 let consultasLocal: string[];
@@ -133,8 +139,10 @@ function armar(extra: Partial<DepsRespaldos> = {}): Respaldos {
   eventos.on('bd:progreso', (p) => progreso.push(p));
   const exec: Ejecutor = async (cmd, args, opts) => {
     ejecutados.push({ cmd, args, env: opts?.env });
-    if (cmd.toLowerCase().endsWith('tar.exe'))
+    if (cmd.toLowerCase().endsWith('tar.exe')) {
+      if (args[0] === '-tvf') return { ...listaTar, stderr: '' };
       return { ...respuestaTar(args), stdout: '', stderr: 'tar: error' };
+    }
     if (args.includes('--version')) {
       const b = path.basename(cmd);
       const salida =
@@ -148,6 +156,11 @@ function armar(extra: Partial<DepsRespaldos> = {}): Respaldos {
     return { codigo: 0, stdout: '', stderr: '' };
   };
   const lanzar: Lanzador = async (cmd, args, opts) => {
+    // Revisión previa de un pg_dump (`pg_restore -f - archivo`): no ejecuta nada en el servidor.
+    if (args[0] === '-f' && args[1] === '-') {
+      revisiones.push({ cmd, args });
+      return { codigo: 0 };
+    }
     let entrada = opts?.entrada
       ? (await leerTodo(opts.entrada as Readable)).toString('utf8')
       : null;
@@ -246,6 +259,7 @@ beforeEach(async () => {
   exes();
   documentos = path.join(dir, 'Documentos');
   lanzados = [];
+  revisiones = [];
   ejecutados = [];
   creadas = [];
   conTablas = false;
@@ -256,6 +270,7 @@ beforeEach(async () => {
     return { codigo: 0 };
   };
   respuestaTar = () => ({ codigo: 0 });
+  listaTar = { codigo: 0, stdout: '-rw-r--r--  0 0      0        1234 Dec 14 10:00 a.sql\n' };
   consultasOrigen = [];
   consultasLocal = [];
   orden = [];
@@ -1085,6 +1100,27 @@ describe('restaurar', () => {
     expect(readFileSync(archivo)).toEqual(gzipSync(PGDMP));
   });
 
+  it('un comprimido que declara más de lo permitido, o demasiadas entradas, no se extrae', async () => {
+    const archivo = fixture('bomba.zip', Buffer.from('PK\x03\x04', 'latin1'));
+    const linea = (bytes: number, nombre: string): string =>
+      `-rw-r--r--  0 0      0  ${bytes} Dec 14 10:00 ${nombre}\n`;
+    listaTar = { codigo: 0, stdout: linea(600, 'a.sql') + linea(600, 'b.bin') };
+    await expect(
+      armar({ maxBytesExtraer: 1000 }).restaurar('postgresql', archivo, 'diamantes'),
+    ).rejects.toThrow(MENSAJE_COMPRIMIDO_GRANDE);
+    listaTar = { codigo: 0, stdout: linea(0, 'x').repeat(50_001) };
+    await expect(armar().restaurar('postgresql', archivo, 'diamantes')).rejects.toThrow(
+      MENSAJE_COMPRIMIDO_GRANDE,
+    );
+    // Si no se puede listar, tampoco se extrae.
+    listaTar = { codigo: 1, stdout: '' };
+    await expect(armar().restaurar('postgresql', archivo, 'diamantes')).rejects.toThrow(
+      MENSAJE_DESCOMPRIMA,
+    );
+    expect(ejecutados.some((e) => e.cmd === TAR && e.args[0] === '-xf')).toBe(false);
+    expect(lanzados).toEqual([]);
+  });
+
   it('un .zip/.rar se extrae con el tar de System32 y se elige el único respaldo', async () => {
     respuestaTar = (args) => {
       const destino = args[args.indexOf('-C') + 1]!;
@@ -1095,7 +1131,9 @@ describe('restaurar', () => {
     };
     const archivo = fixture('Diamantes.rar', Buffer.from('Rar!\x1a\x07\x01\x00', 'latin1'));
     await armar().restaurar('postgresql', archivo, 'diamantes');
-    const tar = ejecutados.find((e) => e.cmd === TAR)!;
+    // Primero se lista; después se extrae.
+    expect(ejecutados.filter((e) => e.cmd === TAR).map((e) => e.args[0])).toEqual(['-tvf', '-xf']);
+    const tar = ejecutados.find((e) => e.cmd === TAR && e.args[0] === '-xf')!;
     expect(tar.args.slice(0, 2)).toEqual(['-xf', archivo]);
     expect(tar.args[2]).toBe('-C');
     expect(tar.args[3]!.startsWith(rutas.tmp())).toBe(true);

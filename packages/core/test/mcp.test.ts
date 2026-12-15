@@ -8,7 +8,9 @@ import { afterEach, describe, expect, it, vi, type Mock } from 'vitest';
 import {
   AVISO_DATOS_NO_CONFIABLES,
   HERRAMIENTAS_MCP,
+  MAX_RESPALDOS_MCP,
   ServidorMcp,
+  VENTANA_RESPALDOS_MCP_MS,
   type CierreConfirmacion,
   type OperacionesMcp,
   type SolicitudConfirmacion,
@@ -137,7 +139,7 @@ interface Montaje {
 }
 
 async function montar(
-  o: { ops?: OperacionesMcp; plazoConfirmacionMs?: number } = {},
+  o: { ops?: OperacionesMcp; plazoConfirmacionMs?: number; ahora?: () => number } = {},
 ): Promise<Montaje> {
   const ops = o.ops ?? operacionesFalsas();
   const confirmaciones: SolicitudConfirmacion[] = [];
@@ -150,6 +152,7 @@ async function montar(
     emitirConfirmacion: (s) => confirmaciones.push(s),
     emitirCierre: (c) => cierres.push(c),
     ...(o.plazoConfirmacionMs !== undefined ? { plazoConfirmacionMs: o.plazoConfirmacionMs } : {}),
+    ...(o.ahora ? { ahora: o.ahora } : {}),
   });
   servidores.push(servidor);
   await servidor.iniciar();
@@ -453,20 +456,115 @@ describe('ServidorMcp: ciclo de vida', () => {
     );
   });
 
-  it('configuracionClaude da el comando y el .mcp.json', async () => {
+  it('configuracionClaude da el comando y el .mcp.json con la variable del token, nunca el token', async () => {
     const m = await montar();
     const c = JSON.parse(await m.servidor.configuracionClaude()) as {
       comando: string;
       mcpJson: { mcpServers: { wolfcore: { type: string; url: string; headers: object } } };
     };
     expect(c.comando).toBe(
-      `claude mcp add --transport http wolfcore http://127.0.0.1:${m.puerto}/mcp --header "Authorization: Bearer ${TOKEN}"`,
+      `claude mcp add --transport http wolfcore http://127.0.0.1:${m.puerto}/mcp --header "Authorization: Bearer \${WOLFCORE_MCP_TOKEN}"`,
     );
     expect(c.mcpJson.mcpServers.wolfcore).toEqual({
       type: 'http',
       url: `http://127.0.0.1:${m.puerto}/mcp`,
-      headers: { Authorization: `Bearer ${TOKEN}` },
+      headers: { Authorization: 'Bearer ${WOLFCORE_MCP_TOKEN}' },
     });
+    expect(await m.servidor.configuracionClaude()).not.toContain(TOKEN);
+  });
+
+  it('cada arranque estrena token: el anterior deja de valer y se avisa una sola vez', async () => {
+    const tokens: string[] = [];
+    let avisos = 0;
+    const servidor = new ServidorMcp({
+      operaciones: operacionesFalsas(),
+      token: async () => tokens.at(-1) ?? '',
+      renovarToken: async () => {
+        tokens.push(`${'t'.repeat(40)}${tokens.length}`);
+        return tokens.at(-1)!;
+      },
+      alRechazarToken: () => avisos++,
+      puerto: async () => 0,
+      emitirConfirmacion: () => undefined,
+    });
+    servidores.push(servidor);
+    await servidor.iniciar();
+    const p1 = servidor.estado().puerto!;
+    const pedir = (puerto: number, token: string) =>
+      postCrudo(puerto, { Host: `127.0.0.1:${puerto}`, Authorization: `Bearer ${token}` });
+    expect((await pedir(p1, tokens[0]!)).codigo).toBe(200);
+    expect(avisos).toBe(0);
+    await servidor.detener();
+    await servidor.iniciar();
+    const p2 = servidor.estado().puerto!;
+    expect(tokens).toHaveLength(2);
+    expect((await pedir(p2, tokens[1]!)).codigo).toBe(200);
+    // El token del arranque anterior ya no abre nada, y la persona se entera.
+    expect((await pedir(p2, tokens[0]!)).codigo).toBe(401);
+    expect(avisos).toBe(1);
+    expect((await pedir(p2, tokens[0]!)).codigo).toBe(401);
+    expect(avisos).toBe(1);
+    // Sin token, o con algo que no tiene forma de token, no hay aviso.
+    expect((await postCrudo(p2, { Host: `127.0.0.1:${p2}` })).codigo).toBe(401);
+    expect(avisos).toBe(1);
+  });
+
+  it('si el puerto está ocupado el token no cambia', async () => {
+    const ocupante = net.createServer();
+    await new Promise<void>((r) => ocupante.listen(0, '127.0.0.1', r));
+    let renovados = 0;
+    const servidor = new ServidorMcp({
+      operaciones: operacionesFalsas(),
+      token: async () => TOKEN,
+      renovarToken: async () => {
+        renovados++;
+        return TOKEN;
+      },
+      puerto: async () => (ocupante.address() as net.AddressInfo).port,
+      emitirConfirmacion: () => undefined,
+    });
+    servidores.push(servidor);
+    try {
+      await expect(servidor.iniciar()).rejects.toThrow(/ya está en uso/);
+      expect(renovados).toBe(0);
+    } finally {
+      await new Promise<void>((r) => ocupante.close(() => r()));
+    }
+  });
+
+  it('no acepta más conexiones abiertas a la vez que su tope', async () => {
+    const servidor = new ServidorMcp({
+      operaciones: operacionesFalsas(),
+      token: async () => TOKEN,
+      puerto: async () => 0,
+      emitirConfirmacion: () => undefined,
+      maxConexiones: 2,
+    });
+    servidores.push(servidor);
+    await servidor.iniciar();
+    const puerto = servidor.estado().puerto!;
+    const abrir = (): Promise<{ s: net.Socket; cerrada: Promise<boolean> }> =>
+      new Promise((resolve, reject) => {
+        const s = net.connect(puerto, '127.0.0.1');
+        const cerrada = new Promise<boolean>((r) => {
+          s.once('close', () => r(true));
+          setTimeout(() => r(false), 1500).unref();
+        });
+        s.once('error', () => undefined);
+        s.once('connect', () => resolve({ s, cerrada }));
+        setTimeout(() => reject(new Error('sin conexión')), 5000).unref();
+      });
+    const a = await abrir();
+    const b = await abrir();
+    const c = await abrir();
+    try {
+      // La tercera se cierra sola; las dos primeras siguen abiertas.
+      expect(await c.cerrada).toBe(true);
+      expect(a.s.destroyed).toBe(false);
+      expect(b.s.destroyed).toBe(false);
+    } finally {
+      for (const x of [a, b, c]) x.s.destroy();
+    }
   });
 });
 
@@ -514,6 +612,23 @@ describe('ServidorMcp: herramientas', () => {
     expect(m.ops.crearBase).toHaveBeenCalledWith('mysql', 'nueva');
     await c.callTool({ name: 'iniciar_servicio', arguments: { id: 'php-8.4' } });
     expect(m.ops.iniciarServicio).toHaveBeenCalledWith('php-8.4');
+  });
+
+  it('los respaldos pedidos por un asistente tienen tope por tiempo', async () => {
+    let reloj = 1_000_000;
+    const m = await montar({ ahora: () => reloj });
+    const c = await conectar(m.url);
+    const pedir = () =>
+      c.callTool({ name: 'respaldar_base', arguments: { motor: 'mysql', base: 'tienda' } });
+    for (let i = 0; i < MAX_RESPALDOS_MCP; i++) expect((await pedir()).isError).toBeFalsy();
+    const pasado = await pedir();
+    expect(pasado.isError).toBe(true);
+    expect(textoDe(pasado)).toMatch(/respaldos/);
+    expect(m.ops.respaldarBase).toHaveBeenCalledTimes(MAX_RESPALDOS_MCP);
+    // Pasado el rato, vuelve a poder.
+    reloj += VENTANA_RESPALDOS_MCP_MS + 1;
+    expect((await pedir()).isError).toBeFalsy();
+    expect(m.ops.respaldarBase).toHaveBeenCalledTimes(MAX_RESPALDOS_MCP + 1);
   });
 
   it('argumentos inválidos dan un error de herramienta', async () => {
@@ -1280,7 +1395,10 @@ describe('Nucleo: servidor MCP', () => {
       expect(n.estadoMcp().activo).toBe(false);
       const solicitudes: SolicitudConfirmacion[] = [];
       n.eventos.on('mcp:confirmar', (s) => solicitudes.push(s));
+      // Con el servidor apagado, a un agente no se le entrega ningún token.
+      expect(await n.tokenMcpParaAgente()).toBe('');
       expect(await n.iniciarMcp()).toMatchObject({ activo: true, puerto });
+      expect(await n.tokenMcpParaAgente()).toBe(await n.tokenMcp());
 
       const cred = JSON.parse(await readFile(path.join(base, 'etc', 'credenciales.json'), 'utf8'));
       const token = cred.mcp.clave as string;
@@ -1288,7 +1406,9 @@ describe('Nucleo: servidor MCP', () => {
       const config = await readFile(path.join(base, 'config.json'), 'utf8');
       expect(config).not.toContain(token);
       expect(JSON.parse(config).mcp).toEqual({ activo: true, puerto });
-      expect(await n.configuracionMcp()).toContain(token);
+      // «Copiar configuración» nombra la variable: el token no va al portapapeles.
+      expect(await n.configuracionMcp()).not.toContain(token);
+      expect(await n.configuracionMcp()).toContain('${WOLFCORE_MCP_TOKEN}');
 
       const c = await conectar(`http://127.0.0.1:${puerto}/mcp`, token);
       const r = await c.callTool({ name: 'listar_proyectos', arguments: {} });
@@ -1319,6 +1439,7 @@ describe('Nucleo: servidor MCP', () => {
       const token2 = cred2.mcp.clave as string;
       expect(token2).not.toBe(token);
       expect(Buffer.from(token2, 'base64url').length).toBeGreaterThanOrEqual(32);
+      expect(n.avisos.lista().some((x) => x.codigo === 'avisos.mcp_token_anterior')).toBe(false);
       const viejo = await postCrudo(puerto, {
         Host: `127.0.0.1:${puerto}`,
         Authorization: `Bearer ${token}`,
@@ -1326,7 +1447,29 @@ describe('Nucleo: servidor MCP', () => {
       expect(viejo.codigo).toBe(401);
       const c2 = await conectar(`http://127.0.0.1:${puerto}/mcp`, token2);
       expect((await c2.callTool({ name: 'listar_proyectos', arguments: {} })).isError).toBeFalsy();
-      expect(await n.configuracionMcp()).toContain(token2);
+      expect(await n.configuracionMcp()).not.toContain(token2);
+
+      // Apagar y volver a encender estrena token: el anterior ya no vale y queda un aviso visible.
+      await n.detenerMcp();
+      await n.iniciarMcp();
+      const token3 = (
+        JSON.parse(await readFile(path.join(base, 'etc', 'credenciales.json'), 'utf8')) as {
+          mcp: { clave: string };
+        }
+      ).mcp.clave;
+      expect(token3).not.toBe(token2);
+      const anterior = await postCrudo(puerto, {
+        Host: `127.0.0.1:${puerto}`,
+        Authorization: `Bearer ${token2}`,
+      });
+      expect(anterior.codigo).toBe(401);
+      expect(n.avisos.lista().find((a) => a.codigo === 'avisos.mcp_token_anterior')).toMatchObject({
+        nivel: 'aviso',
+        accion: { ruta: 'ajustes', foco: 'mcp' },
+      });
+      expect(JSON.stringify(n.avisos.lista())).not.toContain(token2);
+      const c3 = await conectar(`http://127.0.0.1:${puerto}/mcp`, token3);
+      expect((await c3.callTool({ name: 'listar_proyectos', arguments: {} })).isError).toBeFalsy();
 
       await n.detenerMcp();
       expect(n.estadoMcp().activo).toBe(false);

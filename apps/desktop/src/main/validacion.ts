@@ -198,6 +198,48 @@ export function texto(v: unknown, nombre = 'valor'): string {
   return v;
 }
 
+/** Topes de `acotado`: caracteres de texto en total, valores en total y niveles de anidación. */
+export interface TopesValor {
+  caracteres: number;
+  valores?: number;
+  niveles?: number;
+}
+
+/**
+ * Deja pasar un valor de la ventana (texto, número, lista u objeto plano) solo si cabe en los
+ * topes: el detalle de la forma lo revisa después quien lo usa, pero un valor desmedido o con una
+ * forma que no es de datos (funciones, clases, anidación sin fin) no llega a entrar.
+ */
+export function acotado<T = unknown>(v: T, nombre: string, topes: TopesValor): T {
+  const maxValores = topes.valores ?? 50_000;
+  const maxNiveles = topes.niveles ?? 24;
+  let caracteres = 0;
+  let valores = 0;
+  const mal = (): Error => new Error(`Argumento no válido: ${nombre}`);
+  const sumar = (n: number): void => {
+    caracteres += n;
+    if (caracteres > topes.caracteres) throw mal();
+  };
+  const mirar = (x: unknown, nivel: number): void => {
+    if (++valores > maxValores || nivel > maxNiveles) throw mal();
+    if (x === null || x === undefined || typeof x === 'boolean' || typeof x === 'number') return;
+    if (typeof x === 'string') return sumar(x.length);
+    if (typeof x !== 'object') throw mal();
+    if (Array.isArray(x)) {
+      for (const y of x) mirar(y, nivel + 1);
+      return;
+    }
+    const proto = Object.getPrototypeOf(x) as unknown;
+    if (proto !== Object.prototype && proto !== null) throw mal();
+    for (const [k, y] of Object.entries(x)) {
+      sumar(k.length);
+      mirar(y, nivel + 1);
+    }
+  };
+  mirar(v, 0);
+  return v;
+}
+
 /** Id de un workspace: minúsculas, dígitos, guion y guion bajo (el mismo patrón que el núcleo). */
 export function idWorkspace(v: unknown): string {
   if (typeof v !== 'string' || !ID_WORKSPACE.test(v)) {
@@ -458,9 +500,15 @@ export function urlAbrible(v: unknown): string {
   return urlHttp(v);
 }
 
-/** Devuelve la ruta absoluta si existe y es una carpeta. */
-export async function carpetaExistente(v: unknown): Promise<string> {
-  const ruta = resolve(texto(v, 'ruta'));
+/**
+ * Devuelve la ruta absoluta si existe y es una carpeta. Una ruta de red (`\\equipo\recurso`) no se
+ * toca siquiera (consultarla ya abre una sesión con ese equipo), salvo con `red: true`, que es
+ * solo para una carpeta que la persona eligió en un diálogo del sistema.
+ */
+export async function carpetaExistente(v: unknown, o: { red?: boolean } = {}): Promise<string> {
+  const cruda = texto(v, 'ruta');
+  if (o.red !== true && /^[\\/]{2}/.test(cruda)) throw new Error('La ruta no es una carpeta');
+  const ruta = resolve(cruda);
   try {
     if ((await stat(ruta)).isDirectory()) return ruta;
   } catch {
@@ -668,6 +716,8 @@ export function ramaPhp(v: unknown): string | null {
 export type PropositoRuta =
   | 'abrir'
   | 'guardar'
+  /** Una grabación de terminal (`.cast`) elegida para reproducir o recién guardada. */
+  | 'cast'
   | 'editor'
   | 'compartir'
   | 'recibir'
@@ -688,9 +738,17 @@ export class RutasElegidas {
   /** Clave de la ruta → para qué se eligió: leer (diálogo de abrir) o escribir (guardar como). */
   private readonly rutas = new Map<string, Set<PropositoRuta>>();
 
-  /** Misma ruta aunque cambien mayúsculas, separadores o la barra final (Windows). */
+  /** `plataforma`: solo para pruebas (por defecto, la del proceso). */
+  constructor(private readonly plataforma: NodeJS.Platform = process.platform) {}
+
+  /**
+   * Misma ruta aunque cambie la barra final y, solo en Windows (donde no distinguen), las
+   * mayúsculas y los separadores. En Linux y macOS `Datos` y `datos` son carpetas distintas.
+   */
   private clave(ruta: string): string {
-    return resolve(ruta).replace(/\//g, '\\').replace(/\\+$/, '').toLowerCase();
+    const r = resolve(ruta);
+    if (this.plataforma !== 'win32') return r.length > 1 ? r.replace(/[\\/]+$/, '') || r : r;
+    return r.replace(/\//g, '\\').replace(/\\+$/, '').toLowerCase();
   }
 
   registrar(ruta: string | null, proposito: PropositoRuta = 'abrir'): string | null {

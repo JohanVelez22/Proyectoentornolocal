@@ -51,7 +51,9 @@ describe('InstaladorPgvector', () => {
     scripts.push(ultimo);
     orden.push('compilar');
     if (espera) await espera;
-    const bat = ultimo.endsWith('.cmd') ? await readFile(ultimo, 'utf8') : undefined;
+    const bat = ultimo.endsWith('.cmd')
+      ? await readFile(path.resolve(opts?.cwd ?? '.', ultimo), 'utf8')
+      : undefined;
     llamadas.push({ cmd, args, cwd: opts?.cwd, bat });
     for (const l of lineas) opts?.alLinea?.(l, 'stdout');
     return { codigo };
@@ -189,11 +191,15 @@ describe('InstaladorPgvector', () => {
     expect(instalados).toEqual(['pgvector-src']);
     const c = llamadas.find((l) => l.cmd.toLowerCase().includes('cmd'))!;
     expect(c.args.slice(0, 2)).toEqual(['/d', '/c']);
-    expect(c.cwd).toBe(rutas.bin('pgvector-src', '0.8.7'));
+    // cmd recibe solo el nombre del script (sin ruta): una carpeta de datos con `&`, `^` o
+    // paréntesis no parte la línea. La carpeta del código se fija dentro del script.
+    expect(c.args[2]).toMatch(/^pgvector-[0-9a-f-]+\.cmd$/);
+    expect(c.cwd).toBe(rutas.tmp());
     const pg = path.join(rutas.bin('postgresql', '17.5'), 'pgsql');
     expect(c.bat!.split(/\r?\n/).filter(Boolean)).toEqual([
       '@chcp 65001 >nul',
       '@echo off',
+      `cd /d "${rutas.bin('pgvector-src', '0.8.7')}" || exit /b 1`,
       `call "${VCVARS}" || exit /b 1`,
       `set "PGROOT=${pg}"`,
       'nmake /F Makefile.win || exit /b 1',

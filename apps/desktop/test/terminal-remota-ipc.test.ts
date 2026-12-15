@@ -147,6 +147,20 @@ describe('IPC de la terminal remota', () => {
     await M['terminalRemota.abrirCast'](n, s, 'C:\\grabaciones\\demo (1).cast');
     expect(tr.abrirCast).toHaveBeenCalled();
     expect(() => M['terminalRemota.abrirCast'](n, s, 'C:\\otra\\x.cast')).toThrow(/diálogo/);
+    // Una ruta elegida para otra cosa (abrir o guardar otro archivo) no vale como grabación.
+    s.elegidas.registrar('C:\\docs\\clave.pem', 'abrir');
+    s.elegidas.registrar('C:\\docs\\informe.txt', 'guardar');
+    for (const ajena of ['C:\\docs\\clave.pem', 'C:\\docs\\informe.txt']) {
+      expect(() => M['terminalRemota.abrirCast'](n, s, ajena)).toThrow(/diálogo/);
+      expect(() => M['terminalRemota.revisarCast'](n, s, ajena)).toThrow(/diálogo/);
+      await expect(
+        M['terminalRemota.subirAsciinema'](n, s, ajena, { visibilidad: 'unlisted' }, true),
+      ).rejects.toThrow(/diálogo/);
+    }
+    // La que se elige en el diálogo de grabaciones, sí.
+    (s.elegirArchivo as ReturnType<typeof vi.fn>).mockResolvedValueOnce('C:\\g\\otra.cast');
+    await M['terminalRemota.elegirCast'](n, s);
+    await M['terminalRemota.abrirCast'](n, s, 'C:\\g\\otra.cast');
     (s.guardarArchivo as ReturnType<typeof vi.fn>).mockResolvedValueOnce(null);
     expect(await M['terminalRemota.guardarGrabacion'](n, s, ID_SESION, 'x.cast')).toBeNull();
   });

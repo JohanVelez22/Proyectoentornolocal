@@ -1,6 +1,7 @@
 import { nombreUpstream } from '../nginx/plantillas';
 import { necesitaPoolPropio, nombreUpstreamSitio } from '../php/poolSitio';
 import { nombresServidor } from '../sitios/subdominios';
+import { exigirRutaAptaParaConfig } from '../rutaConfig';
 import { raizDeSitio, TIPOS_CON_PHP, usaApache, type Sitio } from '../tipos';
 
 /**
@@ -65,8 +66,8 @@ const barras = (ruta: string): string => ruta.replace(/\\/g, '/').replace(/\/+$/
 
 /** Ruta para una directiva entre comillas: nada de comillas, saltos ni caracteres de control. */
 function ruta(r: string): string {
-  // eslint-disable-next-line no-control-regex
-  if (/["\x00-\x1f\x7f]/.test(r)) throw new Error(`Ruta no válida para Apache: ${r}`);
+  // Tampoco `$` (Apache expande `${VAR}`), `;` ni llaves: la misma regla que en Nginx.
+  exigirRutaAptaParaConfig(r);
   return barras(r);
 }
 

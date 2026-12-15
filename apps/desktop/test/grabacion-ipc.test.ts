@@ -168,6 +168,28 @@ describe('canales de las ventanas de la grabadora (G2g)', () => {
     expect([...m.keys()].sort()).toEqual(esperados);
   });
 
+  it('con la regla de la ventana principal, el marco tiene que mostrar una página de la app', () => {
+    const m = new Map<string, (e: unknown, ...a: unknown[]) => unknown>();
+    const servicio = {
+      esGrabadora: () => true,
+      esVistaPrevia: () => true,
+      preparacion: vi.fn(() => ({ fase: 'preparando' })),
+    } as unknown as ServicioGrabacion;
+    registrarIpcGrabadora(
+      { handle: (c, f) => void m.set(c, f) },
+      servicio,
+      (url) => typeof url === 'string' && url.startsWith('file:///app/'),
+    );
+    const evento = (url?: string): unknown => {
+      const mainFrame = url === undefined ? {} : { url };
+      return { sender: { mainFrame }, senderFrame: mainFrame };
+    };
+    const preparar = m.get(CANALES_GRABADORA.preparar)!;
+    expect(() => preparar(evento('https://otra.test/'))).toThrow(/Origen no permitido/);
+    expect(() => preparar(evento())).toThrow(/Origen no permitido/);
+    expect(preparar(evento('file:///app/index.html#/grabadora'))).toEqual({ fase: 'preparando' });
+  });
+
   it('el indicador solo responde a su página y a su marco principal', () => {
     const { m, servicio } = canalesGrabadora({ grab: true });
     expect(m.get(CANALES_GRABADORA.preparar)!(marco())).toEqual({ fase: 'preparando' });

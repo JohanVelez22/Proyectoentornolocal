@@ -253,6 +253,11 @@ describe('proyecto portátil: piezas puras', () => {
     expect(archivoAceptado('.env', true)).toBe(false);
     expect(archivoAceptado('.git/HEAD', true)).toBe(true);
     expect(archivoAceptado('.git/objects/ab/cdef', true)).toBe(true);
+    // Nada que mande a git a leer objetos a otra ruta.
+    expect(archivoAceptado('.git/objects/info/alternates', true)).toBe(false);
+    expect(archivoAceptado('.git/objects/info/http-alternates', true)).toBe(false);
+    expect(archivoAceptado('.git/objects/INFO/alternates', true)).toBe(false);
+    expect(archivoAceptado('.git/objects/pack/pack-0a1b.pack', true)).toBe(true);
     expect(archivoAceptado('.git/HEAD', false)).toBe(false);
     for (const malo of [
       '.git/config',
@@ -716,6 +721,10 @@ describe('importar un proyecto', () => {
     expect(await prueba({ dominio: 'tienda.com' })).toBe('sitios.dominio_publico_sin_confirmar');
     expect(await prueba({ nombreCarpeta: '../fuera' })).toBe('portable.carpeta_invalida');
     expect(await prueba({ carpeta: 'relativa' })).toBe('portable.carpeta_invalida');
+    // Una carpeta que no se puede escribir tal cual en la configuración del servidor web.
+    expect(await prueba({ carpeta: path.join(path.resolve('.'), 'a$host') })).toBe(
+      'sitios.carpeta_no_apta',
+    );
     expect(await prueba({ carpeta: '\\\\servidor\\recurso' })).toBe('portable.carpeta_invalida');
     expect(await prueba({ carpeta: 'C:\\Windows', nombreCarpeta: 'System32' })).toBe(
       'portable.carpeta_invalida',
