@@ -232,6 +232,14 @@ export class Rutas {
     return path.join(this.base, 'etc', 'juego-progreso.json');
   }
 
+  /**
+   * Caché de compilación del Área de juego (Go): cache/juego. Aparte de la de los proyectos
+   * (cache/go) para que un fragmento de prueba no toque lo que usan ellos; tiene tope de tamaño.
+   */
+  juegoCache(): string {
+    return path.join(this.base, 'cache', 'juego');
+  }
+
   /** Agenda (P10): eventos, recordatorios y notas, sin secretos: etc/agenda.json. */
   agenda(): string {
     return path.join(this.base, 'etc', 'agenda.json');
