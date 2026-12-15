@@ -1,5 +1,6 @@
 import { spawn } from 'node:child_process';
 import {
+  chmodSync,
   existsSync,
   mkdirSync,
   mkdtempSync,
@@ -449,6 +450,37 @@ describe('limpiarBom', () => {
     expect(readFileSync(`${a}.bak-bom.1`, 'utf8')).toBe('otra copia vieja');
     expect(readFileSync(`${a}.bak-bom.2`).equals(original)).toBe(true);
     expect(readFileSync(a, 'utf8')).toBe('x');
+  });
+
+  it('un BOM repetido se quita entero de una vez', async () => {
+    const original = Buffer.concat([BOM, BOM, Buffer.from('<?php')]);
+    const a = escribir('doble.php', original);
+    const [r] = await limpiarBom([a], { simular: false });
+    expect(readFileSync(a, 'utf8')).toBe('<?php');
+    expect(readFileSync(r!.copia!).equals(original)).toBe(true);
+    // Antes quedaba el segundo BOM y había que analizar y limpiar otra vez.
+    expect((await limpiarBom([a], { simular: true }))[0]?.teniaBom).toBe(false);
+  });
+
+  it('si no se puede escribir (solo lectura) no deja una copia suelta y lo explica', async () => {
+    const original = Buffer.concat([BOM, Buffer.from('x')]);
+    const a = escribir('fijo.php', original);
+    chmodSync(a, 0o444);
+    try {
+      const [r] = await limpiarBom([a], { simular: false });
+      // En Windows un archivo de solo lectura no se puede reemplazar; en Linux y macOS sí.
+      if (!r?.error) {
+        expect(readFileSync(a, 'utf8')).toBe('x');
+        return;
+      }
+      expect(readFileSync(a).equals(original)).toBe(true);
+      expect(r.copia).toBeUndefined();
+      expect(readdirSync(base)).toEqual(['fijo.php']);
+      expect(r.error).toMatch(/solo lectura/);
+      expect(r.error).not.toMatch(/tmp-bom|EPERM|rename/);
+    } finally {
+      chmodSync(a, 0o666);
+    }
   });
 
   it('omite binarios, carpetas excluidas, archivos grandes y las propias copias', async () => {

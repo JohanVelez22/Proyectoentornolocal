@@ -133,12 +133,29 @@ async function escribirAtomico(archivo: string, datos: Buffer): Promise<void> {
   }
 }
 
-const mensaje = (e: unknown): string => (e instanceof Error ? e.message : String(e));
+/**
+ * Motivo en palabras: el texto del sistema («EPERM … rename '….tmp-bom'») no le dice nada a quien
+ * solo eligió un archivo. Lo habitual es un archivo de solo lectura o abierto en otro programa.
+ */
+function motivo(e: unknown): string {
+  const codigo = (e as NodeJS.ErrnoException | null)?.code;
+  if (codigo === 'EPERM' || codigo === 'EACCES' || codigo === 'EBUSY') {
+    return 'el archivo es de solo lectura o está abierto en otro programa. No se modificó.';
+  }
+  return e instanceof Error ? e.message : String(e);
+}
+
+/** Cuántos bytes ocupan los BOM del principio (a veces viene repetido). */
+function bytesDeBom(datos: Buffer): number {
+  let n = 0;
+  while (datos.length >= n + 3 && datos.subarray(n, n + 3).equals(BOM)) n += 3;
+  return n;
+}
 
 /**
  * Detecta (y en modo real quita) el BOM UTF-8 de los archivos de texto de `rutas` (archivos o
  * carpetas absolutos, elegidos en un diálogo). Antes de escribir guarda una copia `.bak-bom`;
- * solo se quitan los 3 bytes del BOM, el resto queda idéntico byte a byte.
+ * solo se quitan los bytes del BOM (todos, si viene repetido), el resto queda idéntico byte a byte.
  */
 export async function limpiarBom(rutas: string[], o: OpcionesBom): Promise<ResultadoBom[]> {
   if (!Array.isArray(rutas) || rutas.length === 0)
@@ -169,7 +186,8 @@ export async function limpiarBom(rutas: string[], o: OpcionesBom): Promise<Resul
       continue;
     }
     if (datos.length > tope || datos.subarray(0, BYTES_SONDEO).includes(0)) continue;
-    const teniaBom = datos.length >= 3 && datos.subarray(0, 3).equals(BOM);
+    const sobran = bytesDeBom(datos);
+    const teniaBom = sobran > 0;
     if (!teniaBom || o.simular) {
       res.push({ archivo, teniaBom });
       continue;
@@ -177,15 +195,12 @@ export async function limpiarBom(rutas: string[], o: OpcionesBom): Promise<Resul
     let copia: string | undefined;
     try {
       copia = await crearCopia(archivo);
-      await escribirAtomico(archivo, datos.subarray(3));
+      await escribirAtomico(archivo, datos.subarray(sobran));
       res.push({ archivo, teniaBom, copia });
     } catch (e) {
-      res.push({
-        archivo,
-        teniaBom,
-        ...(copia ? { copia } : {}),
-        error: `No se pudo quitar el BOM: ${mensaje(e)}`,
-      });
+      // El original sigue intacto (se escribe aparte y se renombra): la copia no hace falta.
+      if (copia) await rm(copia, { force: true }).catch(() => undefined);
+      res.push({ archivo, teniaBom, error: `No se pudo quitar el BOM: ${motivo(e)}` });
     }
   }
   return res;
