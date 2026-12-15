@@ -6299,8 +6299,13 @@ export const en: Textos = {
       enZona: 'In the chosen zone',
       desplazamiento: 'Offset',
       relativo: 'Relative',
-      detectado: (unidad: 's' | 'ms') =>
-        unidad === 's' ? 'Read as seconds' : 'Read as milliseconds',
+      detectado: (unidad: 's' | 'ms' | 'us' | 'ns'): string =>
+        ({
+          s: 'Read as seconds',
+          ms: 'Read as milliseconds',
+          us: 'Read as microseconds',
+          ns: 'Read as nanoseconds',
+        })[unidad],
       timestampInvalido: 'Enter digits only (a sign is allowed).',
       fechaInvalida: 'Use the YYYY-MM-DD HH:mm[:ss] format with a real date.',
       zonaInvalida: 'Unknown time zone.',

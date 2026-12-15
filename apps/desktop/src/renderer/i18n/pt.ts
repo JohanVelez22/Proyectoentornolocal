@@ -6354,8 +6354,13 @@ export const pt: Textos = {
       enZona: 'No fuso escolhido',
       desplazamiento: 'Deslocamento',
       relativo: 'Relativo',
-      detectado: (unidad: 's' | 'ms'): string =>
-        unidad === 's' ? 'Lido em segundos' : 'Lido em milissegundos',
+      detectado: (unidad: 's' | 'ms' | 'us' | 'ns'): string =>
+        ({
+          s: 'Lido em segundos',
+          ms: 'Lido em milissegundos',
+          us: 'Lido em microssegundos',
+          ns: 'Lido em nanossegundos',
+        })[unidad],
       timestampInvalido: 'Digite somente algarismos (pode ter sinal).',
       fechaInvalida: 'Use o formato AAAA-MM-DD HH:mm[:ss] com uma data real.',
       zonaInvalida: 'Fuso horário desconhecido.',

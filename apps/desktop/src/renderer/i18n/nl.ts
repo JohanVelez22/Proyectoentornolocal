@@ -3743,8 +3743,13 @@ export const nl: TextosParciales = {
       enZona: 'In de gekozen tijdzone',
       desplazamiento: 'Verschil (offset)',
       relativo: 'Relatief',
-      detectado: (unidad: 's' | 'ms'): string =>
-        unidad === 's' ? 'Gelezen in seconden' : 'Gelezen in milliseconden',
+      detectado: (unidad: 's' | 'ms' | 'us' | 'ns'): string =>
+        ({
+          s: 'Gelezen in seconden',
+          ms: 'Gelezen in milliseconden',
+          us: 'Gelezen in microseconden',
+          ns: 'Gelezen in nanoseconden',
+        })[unidad],
       timestampInvalido: 'Voer alleen cijfers in (een teken is toegestaan).',
       fechaInvalida: 'Gebruik de notatie JJJJ-MM-DD HH:mm[:ss] met een bestaande datum.',
       zonaInvalida: 'Onbekende tijdzone.',

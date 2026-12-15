@@ -6523,8 +6523,13 @@ export const fr: Textos = {
       enZona: 'Dans le fuseau choisi',
       desplazamiento: 'Décalage',
       relativo: 'Relatif',
-      detectado: (unidad: 's' | 'ms'): string =>
-        unidad === 's' ? 'Lu en secondes' : 'Lu en millisecondes',
+      detectado: (unidad: 's' | 'ms' | 'us' | 'ns'): string =>
+        ({
+          s: 'Lu en secondes',
+          ms: 'Lu en millisecondes',
+          us: 'Lu en microsecondes',
+          ns: 'Lu en nanosecondes',
+        })[unidad],
       timestampInvalido: 'Saisissez uniquement des chiffres (un signe est permis).',
       fechaInvalida: 'Utilisez le format AAAA-MM-JJ HH:mm[:ss] avec une vraie date.',
       zonaInvalida: 'Fuseau horaire inconnu.',

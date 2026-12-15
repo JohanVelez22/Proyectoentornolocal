@@ -3677,8 +3677,13 @@ export const id: TextosParciales = {
       enZona: 'Di zona waktu terpilih',
       desplazamiento: 'Offset',
       relativo: 'Relatif',
-      detectado: (unidad: 's' | 'ms'): string =>
-        unidad === 's' ? 'Dibaca dalam detik' : 'Dibaca dalam milidetik',
+      detectado: (unidad: 's' | 'ms' | 'us' | 'ns'): string =>
+        ({
+          s: 'Dibaca dalam detik',
+          ms: 'Dibaca dalam milidetik',
+          us: 'Dibaca dalam mikrodetik',
+          ns: 'Dibaca dalam nanodetik',
+        })[unidad],
       timestampInvalido: 'Masukkan angka saja (boleh diawali tanda).',
       fechaInvalida: 'Gunakan format YYYY-MM-DD HH:mm[:ss] dengan tanggal yang valid.',
       zonaInvalida: 'Zona waktu tidak dikenal.',

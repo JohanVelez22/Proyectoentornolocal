@@ -3680,8 +3680,13 @@ export const uk: TextosParciales = {
       enZona: 'В обраному поясі',
       desplazamiento: 'Зміщення',
       relativo: 'Відносно',
-      detectado: (unidad: 's' | 'ms'): string =>
-        unidad === 's' ? 'Прочитано в секундах' : 'Прочитано в мілісекундах',
+      detectado: (unidad: 's' | 'ms' | 'us' | 'ns'): string =>
+        ({
+          s: 'Прочитано в секундах',
+          ms: 'Прочитано в мілісекундах',
+          us: 'Прочитано в мікросекундах',
+          ns: 'Прочитано в наносекундах',
+        })[unidad],
       timestampInvalido: 'Введіть лише цифри (можна зі знаком).',
       fechaInvalida: 'Використовуйте формат РРРР-ММ-ДД ГГ:хв[:сс] із реальною датою.',
       zonaInvalida: 'Невідомий часовий пояс.',

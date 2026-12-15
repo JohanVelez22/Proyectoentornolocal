@@ -3344,7 +3344,8 @@ export const zh: TextosParciales = {
       enZona: '所选时区时间',
       desplazamiento: '时差偏移',
       relativo: '相对时间',
-      detectado: (unidad: 's' | 'ms'): string => (unidad === 's' ? '按秒解析' : '按毫秒解析'),
+      detectado: (unidad: 's' | 'ms' | 'us' | 'ns'): string =>
+        ({ s: '按秒解析', ms: '按毫秒解析', us: '按微秒解析', ns: '按纳秒解析' })[unidad],
       timestampInvalido: '请仅输入数字（可带正负号）。',
       fechaInvalida: '请使用 YYYY-MM-DD HH:mm[:ss] 格式并输入有效日期。',
       zonaInvalida: '未知时区。',

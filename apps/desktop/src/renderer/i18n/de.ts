@@ -3775,8 +3775,13 @@ export const de: TextosParciales = {
       enZona: 'In gewählter Zeitzone',
       desplazamiento: 'Versatz',
       relativo: 'Relativ',
-      detectado: (unidad: 's' | 'ms'): string =>
-        unidad === 's' ? 'Als Sekunden gelesen' : 'Als Millisekunden gelesen',
+      detectado: (unidad: 's' | 'ms' | 'us' | 'ns'): string =>
+        ({
+          s: 'Als Sekunden gelesen',
+          ms: 'Als Millisekunden gelesen',
+          us: 'Als Mikrosekunden gelesen',
+          ns: 'Als Nanosekunden gelesen',
+        })[unidad],
       timestampInvalido: 'Geben Sie nur Ziffern ein (Vorzeichen erlaubt).',
       fechaInvalida: 'Verwenden Sie das Format JJJJ-MM-TT HH:mm[:ss] mit einem gültigen Datum.',
       zonaInvalida: 'Unbekannte Zeitzone.',

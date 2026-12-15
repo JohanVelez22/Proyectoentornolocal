@@ -6349,8 +6349,13 @@ export const es = {
       enZona: 'En la zona elegida',
       desplazamiento: 'Desplazamiento',
       relativo: 'Relativo',
-      detectado: (unidad: 's' | 'ms'): string =>
-        unidad === 's' ? 'Leído en segundos' : 'Leído en milisegundos',
+      detectado: (unidad: 's' | 'ms' | 'us' | 'ns'): string =>
+        ({
+          s: 'Leído en segundos',
+          ms: 'Leído en milisegundos',
+          us: 'Leído en microsegundos',
+          ns: 'Leído en nanosegundos',
+        })[unidad],
       timestampInvalido: 'Escriba solo cifras (puede llevar signo).',
       fechaInvalida: 'Use el formato AAAA-MM-DD HH:mm[:ss] con una fecha real.',
       zonaInvalida: 'Zona horaria desconocida.',

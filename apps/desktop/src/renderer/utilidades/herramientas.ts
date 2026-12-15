@@ -368,14 +368,31 @@ export function compararTextos(a: string, b: string, timeout = 3000): ResultadoD
 
 // ---------------------------------------------------------------- Tiempo
 
-/** Segundos si tiene hasta 11 cifras; milisegundos si tiene más. */
-export function interpretarTimestamp(texto: string): { ms: number; unidad: 's' | 'ms' } | null {
+export type UnidadTimestamp = 's' | 'ms' | 'us' | 'ns';
+
+/**
+ * La unidad se deduce del tamaño: segundos hasta 11 cifras, milisegundos hasta 14, microsegundos
+ * hasta 17 (Python, PostgreSQL) y nanosegundos de ahí en adelante (Go, InfluxDB). Con cualquier
+ * fecha de 1973 en adelante no hay duda posible. Lo que sobra del milisegundo se descarta.
+ */
+export function interpretarTimestamp(
+  texto: string,
+): { ms: number; unidad: UnidadTimestamp } | null {
   const s = texto.trim();
-  if (!/^-?\d{1,16}$/.test(s)) return null;
-  const n = Number(s);
-  const r =
-    Math.abs(n) >= 1e11 ? { ms: n, unidad: 'ms' as const } : { ms: n * 1000, unidad: 's' as const };
-  return Math.abs(r.ms) <= 8.64e15 ? r : null;
+  if (!/^-?\d{1,19}$/.test(s)) return null;
+  const n = BigInt(s);
+  const abs = n < 0n ? -n : n;
+  const unidad: UnidadTimestamp =
+    abs < 100_000_000_000n ? 's' : abs < 10n ** 14n ? 'ms' : abs < 10n ** 17n ? 'us' : 'ns';
+  let ms: number;
+  if (unidad === 's') ms = Number(n) * 1000;
+  else if (unidad === 'ms') ms = Number(n);
+  else {
+    const divisor = unidad === 'us' ? 1000n : 1_000_000n;
+    // BigInt trunca hacia cero: con un instante negativo se baja uno para redondear al pasado.
+    ms = Number(n / divisor) - (n < 0n && n % divisor !== 0n ? 1 : 0);
+  }
+  return Math.abs(ms) <= 8.64e15 ? { ms, unidad } : null;
 }
 
 const formateadores = new Map<string, Intl.DateTimeFormat>();

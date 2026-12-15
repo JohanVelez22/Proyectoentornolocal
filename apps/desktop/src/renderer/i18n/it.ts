@@ -3711,8 +3711,13 @@ export const it: TextosParciales = {
       enZona: 'Nel fuso selezionato',
       desplazamiento: 'Scostamento',
       relativo: 'Relativo',
-      detectado: (unidad: 's' | 'ms'): string =>
-        unidad === 's' ? 'Letto in secondi' : 'Letto in millisecondi',
+      detectado: (unidad: 's' | 'ms' | 'us' | 'ns'): string =>
+        ({
+          s: 'Letto in secondi',
+          ms: 'Letto in millisecondi',
+          us: 'Letto in microsecondi',
+          ns: 'Letto in nanosecondi',
+        })[unidad],
       timestampInvalido: 'Inserisca solo cifre (può includere il segno).',
       fechaInvalida: 'Usi il formato AAAA-MM-GG HH:mm[:ss] con una data reale.',
       zonaInvalida: 'Fuso orario sconosciuto.',

@@ -3673,8 +3673,13 @@ export const ja: TextosParciales = {
       enZona: '選択したタイムゾーン',
       desplazamiento: 'オフセット',
       relativo: '相対表示',
-      detectado: (unidad: 's' | 'ms'): string =>
-        unidad === 's' ? '秒として読み取りました' : 'ミリ秒として読み取りました',
+      detectado: (unidad: 's' | 'ms' | 'us' | 'ns'): string =>
+        ({
+          s: '秒として読み取りました',
+          ms: 'ミリ秒として読み取りました',
+          us: 'マイクロ秒として読み取りました',
+          ns: 'ナノ秒として読み取りました',
+        })[unidad],
       timestampInvalido: '数字のみ入力してください（符号可）。',
       fechaInvalida: '実在する日時を YYYY-MM-DD HH:mm[:ss] 形式で入力してください。',
       zonaInvalida: '不明なタイムゾーンです。',

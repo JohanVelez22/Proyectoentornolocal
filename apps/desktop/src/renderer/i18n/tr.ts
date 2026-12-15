@@ -3627,8 +3627,13 @@ export const tr: TextosParciales = {
       enZona: 'Seçilen saat diliminde',
       desplazamiento: 'Fark',
       relativo: 'Göreli',
-      detectado: (unidad: 's' | 'ms'): string =>
-        unidad === 's' ? 'Saniye olarak okundu' : 'Milisaniye olarak okundu',
+      detectado: (unidad: 's' | 'ms' | 'us' | 'ns'): string =>
+        ({
+          s: 'Saniye olarak okundu',
+          ms: 'Milisaniye olarak okundu',
+          us: 'Mikrosaniye olarak okundu',
+          ns: 'Nanosaniye olarak okundu',
+        })[unidad],
       timestampInvalido: 'Yalnızca rakam yazın (işaret olabilir).',
       fechaInvalida: 'Gerçek bir tarihle YYYY-AA-GG SS:dd[:sn] biçimini kullanın.',
       zonaInvalida: 'Bilinmeyen saat dilimi.',

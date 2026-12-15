@@ -3756,8 +3756,13 @@ export const pl: TextosParciales = {
       enZona: 'W wybranej strefie',
       desplazamiento: 'Przesunięcie',
       relativo: 'Względnie',
-      detectado: (unidad: 's' | 'ms'): string =>
-        unidad === 's' ? 'Odczytano w sekundach' : 'Odczytano w milisekundach',
+      detectado: (unidad: 's' | 'ms' | 'us' | 'ns'): string =>
+        ({
+          s: 'Odczytano w sekundach',
+          ms: 'Odczytano w milisekundach',
+          us: 'Odczytano w mikrosekundach',
+          ns: 'Odczytano w nanosekundach',
+        })[unidad],
       timestampInvalido: 'Proszę wpisać same cyfry (może mieć znak minus).',
       fechaInvalida: 'Proszę użyć formatu RRRR-MM-DD HH:mm[:ss] z prawdziwą datą.',
       zonaInvalida: 'Nieznana strefa czasowa.',

@@ -3563,8 +3563,13 @@ export const hi: TextosParciales = {
       enZona: 'चुने गए समय क्षेत्र में',
       desplazamiento: 'ऑफ़सेट',
       relativo: 'सापेक्ष',
-      detectado: (unidad: 's' | 'ms'): string =>
-        unidad === 's' ? 'सेकंड में पढ़ा गया' : 'मिलीसेकंड में पढ़ा गया',
+      detectado: (unidad: 's' | 'ms' | 'us' | 'ns'): string =>
+        ({
+          s: 'सेकंड में पढ़ा गया',
+          ms: 'मिलीसेकंड में पढ़ा गया',
+          us: 'माइक्रोसेकंड में पढ़ा गया',
+          ns: 'नैनोसेकंड में पढ़ा गया',
+        })[unidad],
       timestampInvalido: 'केवल अंक दर्ज करें (चिह्न लगा सकते हैं)।',
       fechaInvalida: 'वास्तविक तिथि के साथ YYYY-MM-DD HH:mm[:ss] फ़ॉर्मेट का उपयोग करें।',
       zonaInvalida: 'अज्ञात समय क्षेत्र।',

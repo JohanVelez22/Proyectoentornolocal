@@ -3638,8 +3638,13 @@ export const ko: TextosParciales = {
       enZona: '선택한 시간대 기준',
       desplazamiento: '오프셋',
       relativo: '상대 시간',
-      detectado: (unidad: 's' | 'ms'): string =>
-        unidad === 's' ? '초 단위로 인식됨' : '밀리초 단위로 인식됨',
+      detectado: (unidad: 's' | 'ms' | 'us' | 'ns'): string =>
+        ({
+          s: '초 단위로 인식됨',
+          ms: '밀리초 단위로 인식됨',
+          us: '마이크로초 단위로 인식됨',
+          ns: '나노초 단위로 인식됨',
+        })[unidad],
       timestampInvalido: '숫자만 입력하십시오(부호 포함 가능).',
       fechaInvalida: '유효한 날짜로 YYYY-MM-DD HH:mm[:ss] 형식을 사용하십시오.',
       zonaInvalida: '알 수 없는 시간대입니다.',
