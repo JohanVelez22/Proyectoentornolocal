@@ -15,7 +15,7 @@ import {
   resumenServicios,
   totalSinInstalar,
 } from '../src/renderer/utilidades/gruposServicios';
-import type { HerramientaInstalada } from '../src/shared/api';
+import type { HerramientaInstalada, LenguajeSistema } from '../src/shared/api';
 
 /**
  * P11b: Servicios en tres grupos. Aquí, los dos nuevos: «Lenguajes y herramientas» (lo instalado
@@ -59,6 +59,7 @@ async function montar(
   opciones: {
     instalados?: Record<string, string[]>;
     herramientas?: () => Promise<HerramientaInstalada[]>;
+    sistema?: () => Promise<LenguajeSistema[]>;
     props?: Record<string, unknown>;
     ranuras?: Record<string, () => unknown>;
     preparar?: () => void;
@@ -71,7 +72,7 @@ async function montar(
       instalados: vi.fn(async (s: string) => opciones.instalados?.[s] ?? []),
       listarVersiones: vi.fn(async () => ({ versiones: [], origen: 'vivo', fecha: null })),
     },
-    catalogo: { herramientas },
+    catalogo: { herramientas, lenguajesSistema: vi.fn(opciones.sistema ?? (async () => [])) },
   };
   const router = createRouter({
     history: createMemoryHistory(),
@@ -217,6 +218,102 @@ describe('Servicios › Lenguajes y herramientas', () => {
     expect(el.querySelector('[data-testid="tarjeta-composer"]')).not.toBeNull();
     expect(el.querySelector('[data-foco="lenguaje:composer"]')).toBeNull();
     expect(el.querySelector('[data-foco="lenguaje:go"]')).not.toBeNull();
+  });
+});
+
+describe('Servicios › lenguajes instalados en el sistema', () => {
+  const NODE_SISTEMA: LenguajeSistema = {
+    servicio: 'node',
+    ruta: 'C:\\Program Files\\nodejs\\node.exe',
+    version: '18.20.3',
+  };
+  const PYTHON_SISTEMA: LenguajeSistema = {
+    servicio: 'python',
+    ruta: 'C:\\Python312\\python.exe',
+    version: null,
+  };
+
+  it('agrupa lo gestionado y lo del sistema en una sola tarjeta por lenguaje', () => {
+    const tarjetas = herramientasInstaladas(RESUMEN, [NODE_SISTEMA, PYTHON_SISTEMA]);
+    expect(tarjetas.map((x) => x.servicio)).toEqual(['node', 'python', 'go']);
+    expect(tarjetas[0]!.sistema).toEqual(NODE_SISTEMA);
+    expect(tarjetas[0]!.versiones).toHaveLength(2);
+    expect(tarjetas[1]!.versiones).toEqual([]);
+    expect(tarjetas[2]!.sistema).toBeNull();
+  });
+
+  it('un lenguaje que está en el sistema no sale en «Sin instalar»', () => {
+    const todo = Object.fromEntries(TODOS_INSTALABLES.map((s) => [s, ['1.0']]));
+    const sin = gruposSinInstalar(todo, RESUMEN, new Set(), [PYTHON_SISTEMA]);
+    expect(sin).toEqual([{ clave: 'lenguajes', servicios: ['composer', 'bun'] }]);
+  });
+
+  it('solo en el sistema: etiqueta, versión, ruta y «Instalar versión gestionada» como secundaria', async () => {
+    const { el, router } = await montar(SeccionLenguajes, {
+      sistema: async () => [
+        PYTHON_SISTEMA,
+        { ...NODE_SISTEMA, servicio: 'ruby', version: '3.3.2' },
+      ],
+    });
+    const ruby = el.querySelector('[data-foco="lenguaje:ruby"]')!;
+    expect(ruby.textContent).toContain(t.lenguajes.enSistema);
+    expect(ruby.querySelector('[data-testid="version-sistema"]')!.textContent!.trim()).toBe(
+      '3.3.2',
+    );
+    expect(ruby.querySelector('[data-testid="ruta-sistema"]')!.textContent!.trim()).toBe(
+      NODE_SISTEMA.ruta,
+    );
+    expect(ruby.querySelector('[data-testid="version-activa"]')).toBeNull();
+    expect(ruby.textContent).toContain(t.lenguajes.notaSistema);
+    expect(ruby.textContent).not.toContain(t.lenguajes.cambiar);
+    // Si no respondió, se dice: «versión desconocida».
+    const python = el.querySelector('[data-foco="lenguaje:python"]')!;
+    expect(python.querySelector('[data-testid="version-sistema"]')!.textContent!.trim()).toBe(
+      t.lenguajes.versionDesconocida,
+    );
+    // Cuenta con los gestionados: node y go gestionados, python y ruby del sistema.
+    expect(el.querySelector('[data-testid="contador-grupo"]')!.textContent).toBe(
+      t.lenguajes.contador(4),
+    );
+    const gestionada = ruby.querySelector('[data-testid="instalar-gestionada"]') as HTMLElement;
+    expect(gestionada.textContent).toContain(t.lenguajes.instalarGestionada);
+    expect(gestionada.className).toContain('n-button--ghost');
+    gestionada.click();
+    await esperar();
+    expect(router.currentRoute.value.name).toBe('servicios.versiones');
+    expect(router.currentRoute.value.params['servicio']).toBe('ruby');
+  });
+
+  it('gestionado y del sistema: una sola tarjeta con las dos versiones', async () => {
+    const { el } = await montar(SeccionLenguajes, { sistema: async () => [NODE_SISTEMA] });
+    const tarjetas = el.querySelectorAll('[data-foco="lenguaje:node"]');
+    expect(tarjetas).toHaveLength(1);
+    const node = tarjetas[0]!;
+    expect(node.querySelector('[data-testid="version-activa"]')!.textContent).toBe('20.11.0');
+    expect(node.querySelector('[data-testid="version-sistema"]')!.textContent!.trim()).toBe(
+      '18.20.3',
+    );
+    expect(node.textContent).toContain(t.lenguajes.listo);
+    expect(node.textContent).toContain(t.lenguajes.cambiar);
+    expect(node.querySelector('[data-testid="instalar-gestionada"]')).toBeNull();
+  });
+
+  it('si la detección falla, la pantalla sigue con lo gestionado y «Sin instalar» no se queda cargando', async () => {
+    const falla = async (): Promise<LenguajeSistema[]> => {
+      throw new Error('sin permiso');
+    };
+    const { el } = await montar(SeccionLenguajes, { sistema: falla });
+    expect(el.querySelectorAll('[data-testid="tarjeta-lenguaje"]')).toHaveLength(2);
+    expect(el.querySelector('[data-testid="lenguajes-error"]')).toBeNull();
+    const sin = await montar(SeccionSinInstalar, { sistema: falla });
+    expect(sin.el.querySelector('[data-testid="sin-instalar-cargando"]')).toBeNull();
+    expect(sin.el.querySelector('[data-foco="instalar:python"]')).not.toBeNull();
+  });
+
+  it('«Sin instalar» no ofrece el lenguaje que ya está en el sistema', async () => {
+    const { el } = await montar(SeccionSinInstalar, { sistema: async () => [PYTHON_SISTEMA] });
+    expect(el.querySelector('[data-foco="instalar:python"]')).toBeNull();
+    expect(el.querySelector('[data-foco="instalar:bun"]')).not.toBeNull();
   });
 });
 

@@ -23,6 +23,13 @@ export const p11bKo: TextosP11b = {
     instaladas: (n: number) => `설치된 버전: ${n}`,
     cambiar: '버전 변경',
     errorCarga: '어떤 언어와 도구가 설치되어 있는지 읽을 수 없습니다.',
+    enSistema: '시스템에 설치됨',
+    versionSistema: '시스템 버전',
+    versionDesconocida: '버전을 알 수 없음',
+    ruta: '경로',
+    instalarGestionada: '관리형 버전 설치',
+    notaSistema:
+      'WolfCore Dev는 감지만 하며 설치하거나 변경하지 않습니다. 관리형 버전은 시스템 버전과 함께 사용됩니다.',
   },
   sinInstalar: {
     titulo: '설치되지 않음',

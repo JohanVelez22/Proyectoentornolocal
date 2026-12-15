@@ -21,6 +21,12 @@ export const p11bZh: TextosP11b = {
     instaladas: (n: number) => `已安装版本：${n}`,
     cambiar: '更改版本',
     errorCarga: '无法读取已安装的语言和工具。',
+    enSistema: '已安装在系统中',
+    versionSistema: '系统版本',
+    versionDesconocida: '版本未知',
+    ruta: '路径',
+    instalarGestionada: '安装托管版本',
+    notaSistema: 'WolfCore Dev 只会检测它，不会安装或更改它。托管版本与系统版本并存。',
   },
   sinInstalar: {
     titulo: '未安装',

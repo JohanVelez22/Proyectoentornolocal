@@ -24,6 +24,13 @@ export const p11bNl: TextosP11b = {
     instaladas: (n: number) => `Geïnstalleerde versies: ${n}`,
     cambiar: 'Versie wijzigen',
     errorCarga: 'Kan niet lezen welke talen en hulpmiddelen zijn geïnstalleerd.',
+    enSistema: 'Op het systeem geïnstalleerd',
+    versionSistema: 'Systeemversie',
+    versionDesconocida: 'onbekende versie',
+    ruta: 'Pad',
+    instalarGestionada: 'Beheerde versie installeren',
+    notaSistema:
+      'WolfCore Dev detecteert het, maar installeert of wijzigt het niet. Een beheerde versie bestaat naast die van het systeem.',
   },
   sinInstalar: {
     titulo: 'Niet geïnstalleerd',

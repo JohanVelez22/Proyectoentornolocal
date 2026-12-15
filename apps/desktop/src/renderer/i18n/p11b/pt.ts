@@ -24,6 +24,13 @@ export const p11bPt: TextosP11b = {
     instaladas: (n: number) => `Versões instaladas: ${n}`,
     cambiar: 'Mudar versão',
     errorCarga: 'Não foi possível ler quais linguagens e ferramentas estão instaladas.',
+    enSistema: 'Instalado no sistema',
+    versionSistema: 'Versão do sistema',
+    versionDesconocida: 'versão desconhecida',
+    ruta: 'Caminho',
+    instalarGestionada: 'Instalar versão gerenciada',
+    notaSistema:
+      'O WolfCore Dev o detecta, mas não o instala nem o altera. Uma versão gerenciada convive com a do sistema.',
   },
   sinInstalar: {
     titulo: 'Não instalados',

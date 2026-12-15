@@ -3,7 +3,7 @@
  * Servicios › «Sin instalar»: todo lo que falta, en tarjetas compactas con una línea de para qué
  * sirve y un «Instalar» que lleva a la pantalla exacta (la pestaña Versiones de ese servicio o
  * lenguaje). Apache y mongosh no tienen pestaña de Versiones: se instalan en un diálogo con el
- * mismo selector de siempre. Lo ya instalado no se repite aquí.
+ * mismo selector de siempre. Lo ya instalado no se repite aquí, tampoco lo que está en el sistema.
  */
 import { CloudDownloadOutline } from '@vicons/ionicons5';
 import { NButton, NIcon, NModal, NSkeleton } from 'naive-ui';
@@ -26,11 +26,15 @@ const t = tx.p11b.sinInstalar;
 const servicios = useServicios();
 const router = useRouter();
 
-/** Listo cuando se sabe qué servicios hay; los lenguajes se suman al llegar (o al fallar). */
+/**
+ * Listo cuando se sabe qué servicios hay, qué lenguajes gestiona la app (o que falló la lectura)
+ * y cuáles están en el sistema: así no asoma un lenguaje que luego resulta estar instalado.
+ */
 const listo = computed(
   () =>
     instaladosCargados(servicios.instalados) &&
-    (servicios.herramientas !== null || servicios.errorHerramientas),
+    (servicios.herramientas !== null || servicios.errorHerramientas) &&
+    servicios.lenguajesSistema !== null,
 );
 const candidatos = computed<string[]>(() => [
   ...TODOS_INSTALABLES,
@@ -44,7 +48,12 @@ const enCurso = computed(
     ),
 );
 const grupos = computed(() =>
-  gruposSinInstalar(servicios.instalados, servicios.herramientas, enCurso.value),
+  gruposSinInstalar(
+    servicios.instalados,
+    servicios.herramientas,
+    enCurso.value,
+    servicios.lenguajesSistema,
+  ),
 );
 const total = computed(() => totalSinInstalar(grupos.value));
 
@@ -84,6 +93,7 @@ onMounted(() => {
     }
   }
   void servicios.cargarHerramientas();
+  void servicios.cargarLenguajesSistema();
 });
 </script>
 

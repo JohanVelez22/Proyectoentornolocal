@@ -3,6 +3,7 @@ import { computed, ref, shallowRef } from 'vue';
 import type {
   EstadoServicio,
   HerramientaInstalada,
+  LenguajeSistema,
   IdServicioDatos,
   PendienteArranque,
   ProgresoInstalacion,
@@ -130,6 +131,13 @@ export const useServicios = defineStore('servicios', () => {
   /** La última lectura falló: Servicios lo dice y ofrece reintentar. */
   const errorHerramientas = ref(false);
   let lecturaHerramientas: Promise<void> | null = null;
+  /**
+   * Lenguajes instalados en el equipo fuera de WolfCore Dev (los detecta el núcleo, solo lectura).
+   * Null hasta la primera respuesta; si la detección falla queda vacío: no es un error que
+   * resolver, solo no se muestra nada «del sistema».
+   */
+  const lenguajesSistema = shallowRef<LenguajeSistema[] | null>(null);
+  let lecturaSistema: Promise<void> | null = null;
   /** Preferencias leídas de la configuración (null hasta cargarlas). */
   /**
    * «Encender al iniciar» por servicio: los de datos (`mysql`), Nginx, Apache y cada rama de PHP
@@ -303,6 +311,21 @@ export const useServicios = defineStore('servicios', () => {
     return lecturaHerramientas;
   }
 
+  /** Lee (con la caché del núcleo) qué lenguajes hay instalados en el sistema. No lanza. */
+  function cargarLenguajesSistema(refrescar = false): Promise<void> {
+    if (lecturaSistema) return lecturaSistema;
+    lecturaSistema = (async () => {
+      try {
+        lenguajesSistema.value = await api().catalogo.lenguajesSistema(refrescar);
+      } catch {
+        lenguajesSistema.value ??= [];
+      } finally {
+        lecturaSistema = null;
+      }
+    })();
+    return lecturaSistema;
+  }
+
   /** Lee de la configuración el arranque automático de cada servicio y la red local del FTP. */
   async function cargarPreferencias(): Promise<void> {
     const c = await api().config.leer();
@@ -384,6 +407,8 @@ export const useServicios = defineStore('servicios', () => {
     herramientas,
     errorHerramientas,
     cargarHerramientas,
+    lenguajesSistema,
+    cargarLenguajesSistema,
     cargarPreferencias,
     recargarEstados,
     cambiarAutoIniciar,

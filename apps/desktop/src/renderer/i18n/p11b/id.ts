@@ -24,6 +24,13 @@ export const p11bId: TextosP11b = {
     instaladas: (n: number) => `Versi terpasang: ${n}`,
     cambiar: 'Ganti versi',
     errorCarga: 'Tidak dapat membaca bahasa dan alat apa saja yang terpasang.',
+    enSistema: 'Terpasang di sistem',
+    versionSistema: 'Versi sistem',
+    versionDesconocida: 'versi tidak diketahui',
+    ruta: 'Lokasi',
+    instalarGestionada: 'Pasang versi terkelola',
+    notaSistema:
+      'WolfCore Dev mendeteksinya, tetapi tidak memasang atau mengubahnya. Versi terkelola berjalan berdampingan dengan versi sistem.',
   },
   sinInstalar: {
     titulo: 'Belum terpasang',

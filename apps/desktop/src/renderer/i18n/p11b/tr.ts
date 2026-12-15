@@ -24,6 +24,13 @@ export const p11bTr: TextosP11b = {
     instaladas: (n: number) => `Kurulu sürümler: ${n}`,
     cambiar: 'Sürümü değiştir',
     errorCarga: 'Hangi dillerin ve araçların kurulu olduğu okunamadı.',
+    enSistema: 'Sistemde kurulu',
+    versionSistema: 'Sistem sürümü',
+    versionDesconocida: 'bilinmeyen sürüm',
+    ruta: 'Yol',
+    instalarGestionada: 'Yönetilen sürümü kur',
+    notaSistema:
+      'WolfCore Dev bunu algılar ama kurmaz veya değiştirmez. Yönetilen sürüm, sistemdekiyle yan yana durur.',
   },
   sinInstalar: {
     titulo: 'Kurulu değil',

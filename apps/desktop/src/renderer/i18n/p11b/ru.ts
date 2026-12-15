@@ -24,6 +24,13 @@ export const p11bRu: TextosP11b = {
     instaladas: (n: number) => `Установленные версии: ${n}`,
     cambiar: 'Сменить версию',
     errorCarga: 'Не удалось прочитать, какие языки и инструменты установлены.',
+    enSistema: 'Установлено в системе',
+    versionSistema: 'Системная версия',
+    versionDesconocida: 'версия неизвестна',
+    ruta: 'Путь',
+    instalarGestionada: 'Установить управляемую версию',
+    notaSistema:
+      'WolfCore Dev обнаруживает его, но не устанавливает и не изменяет. Управляемая версия существует рядом с системной.',
   },
   sinInstalar: {
     titulo: 'Не установлено',

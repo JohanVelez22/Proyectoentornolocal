@@ -4,10 +4,15 @@
  * Java, Bun, cloudflared…). Cada tarjeta dice la versión activa y lleva a su pestaña de Versiones
  * para cambiarla; no hay iniciar ni detener porque no se encienden. Los datos los da el núcleo
  * (`catalogo.herramientas`), los mismos que usa Versiones. Un hueco con el nombre del servicio
- * (`#composer`) cambia su tarjeta por la que ponga la vista.
+ * (`#composer`) cambia su tarjeta gestionada por la que ponga la vista.
+ *
+ * Lo instalado en el sistema por fuera de WolfCore Dev (`catalogo.lenguajesSistema`) también
+ * sale: «Instalado en el sistema», con su versión y su ruta, y la opción de instalar además una
+ * versión gestionada. La app nunca cambia la del sistema. Si hay gestionada y del sistema, una
+ * sola tarjeta muestra las dos.
  */
-import { CodeSlashOutline } from '@vicons/ionicons5';
-import { NButton, NSkeleton } from 'naive-ui';
+import { CloudDownloadOutline, CodeSlashOutline } from '@vicons/ionicons5';
+import { NButton, NIcon, NSkeleton } from 'naive-ui';
 import { computed, onMounted } from 'vue';
 import { useRouter } from 'vue-router';
 import type { ServicioVersiones } from '../../shared/api';
@@ -23,7 +28,9 @@ const t = tx.p11b.lenguajes;
 const servicios = useServicios();
 const router = useRouter();
 
-const instaladas = computed(() => herramientasInstaladas(servicios.herramientas));
+const instaladas = computed(() =>
+  herramientasInstaladas(servicios.herramientas, servicios.lenguajesSistema),
+);
 const cargando = computed(() => servicios.herramientas === null && !servicios.errorHerramientas);
 
 function irAVersiones(servicio: ServicioVersiones): void {
@@ -35,6 +42,7 @@ function reintentar(): void {
 
 onMounted(() => {
   void servicios.cargarHerramientas();
+  void servicios.cargarLenguajesSistema();
 });
 </script>
 
@@ -71,7 +79,7 @@ onMounted(() => {
     >
       <template v-for="h in instaladas" :key="h.servicio">
         <!-- Con tarjeta propia (Composer: actualizar y PHP por defecto), la pone la vista. -->
-        <slot v-if="$slots[h.servicio]" :name="h.servicio" />
+        <slot v-if="h.versiones.length && $slots[h.servicio]" :name="h.servicio" />
         <article
           v-else
           class="tarjeta wc-tarjeta-tema wc-tarjeta-tema--fija"
@@ -84,19 +92,61 @@ onMounted(() => {
               <h3 :title="tx.versiones.servicios[h.servicio]">
                 {{ tx.versiones.servicios[h.servicio] }}
               </h3>
-              <EstadoPunto estado="encendido" :etiqueta="t.listo" />
+              <EstadoPunto
+                estado="encendido"
+                :etiqueta="h.versiones.length ? t.listo : t.enSistema"
+              />
             </div>
           </header>
           <dl class="datos">
-            <dt>{{ t.versionActiva }}</dt>
-            <dd data-testid="version-activa">{{ h.activa ?? h.versiones.at(-1) }}</dd>
+            <div v-if="h.versiones.length">
+              <dt>{{ t.versionActiva }}</dt>
+              <dd data-testid="version-activa">{{ h.activa ?? h.versiones.at(-1) }}</dd>
+            </div>
+            <template v-if="h.sistema">
+              <div>
+                <dt>{{ t.versionSistema }}</dt>
+                <dd
+                  data-testid="version-sistema"
+                  :class="{ desconocida: h.sistema.version === null }"
+                >
+                  {{ h.sistema.version ?? t.versionDesconocida }}
+                </dd>
+              </div>
+              <div>
+                <dt>{{ t.ruta }}</dt>
+                <dd class="ruta" data-testid="ruta-sistema" :title="h.sistema.ruta">
+                  {{ h.sistema.ruta }}
+                </dd>
+              </div>
+            </template>
           </dl>
           <p class="nota">
-            {{ h.versiones.length > 1 ? t.instaladas(h.versiones.length) : t.versionActivaAyuda }}
+            {{
+              !h.versiones.length
+                ? t.notaSistema
+                : h.versiones.length > 1
+                  ? t.instaladas(h.versiones.length)
+                  : t.versionActivaAyuda
+            }}
           </p>
           <footer class="pie">
-            <NButton size="small" ghost @click="irAVersiones(h.servicio)">
+            <NButton v-if="h.versiones.length" size="small" ghost @click="irAVersiones(h.servicio)">
               {{ t.cambiar }}
+            </NButton>
+            <!-- Solo en el sistema: acción secundaria (verde sin relleno), nunca cambia lo del sistema. -->
+            <NButton
+              v-else
+              size="small"
+              type="success"
+              ghost
+              data-testid="instalar-gestionada"
+              @click="irAVersiones(h.servicio)"
+            >
+              <template #icon
+                ><NIcon><CloudDownloadOutline /></NIcon
+              ></template>
+              {{ t.instalarGestionada }}
             </NButton>
           </footer>
         </article>
@@ -156,6 +206,9 @@ onMounted(() => {
   font-weight: 600;
 }
 .datos {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--wc-esp-2);
   margin: 0;
 }
 .datos dt {
@@ -171,6 +224,14 @@ onMounted(() => {
   white-space: nowrap;
   font-family: var(--fuente-mono);
   font-size: var(--wc-texto-sm);
+}
+.datos dd.desconocida {
+  font-family: inherit;
+  color: var(--wc-texto-secundario);
+}
+/* La ruta se recorta por el principio visible: completa en `title`. */
+.datos dd.ruta {
+  font-size: var(--wc-texto-xs);
 }
 .nota {
   margin: 0;

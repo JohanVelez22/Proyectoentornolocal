@@ -125,7 +125,10 @@ onMounted(() => {
 });
 // Al volver de Versiones (donde se instala y desinstala) se vuelve a leer qué lenguajes hay.
 watch(pestana, (p) => {
-  if (p === 'servicios') void servicios.cargarHerramientas?.();
+  if (p === 'servicios') {
+    void servicios.cargarHerramientas?.();
+    void servicios.cargarLenguajesSistema?.();
+  }
 });
 </script>
 

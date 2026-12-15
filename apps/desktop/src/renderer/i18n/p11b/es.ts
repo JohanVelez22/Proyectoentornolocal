@@ -27,6 +27,13 @@ export const p11bEs = {
     instaladas: (n: number) => `Versiones instaladas: ${n}`,
     cambiar: 'Cambiar versión',
     errorCarga: 'No se pudo leer qué lenguajes y herramientas hay instalados.',
+    enSistema: 'Instalado en el sistema',
+    versionSistema: 'Versión del sistema',
+    versionDesconocida: 'versión desconocida',
+    ruta: 'Ruta',
+    instalarGestionada: 'Instalar versión gestionada',
+    notaSistema:
+      'WolfCore Dev lo detecta, pero no lo instala ni lo cambia. Una versión gestionada convive con la del sistema.',
   },
   sinInstalar: {
     titulo: 'Sin instalar',

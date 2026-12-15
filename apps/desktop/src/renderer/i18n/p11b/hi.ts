@@ -24,6 +24,13 @@ export const p11bHi: TextosP11b = {
     instaladas: (n: number) => `इंस्टॉल संस्करण: ${n}`,
     cambiar: 'संस्करण बदलें',
     errorCarga: 'यह पढ़ा नहीं जा सका कि कौन-सी भाषाएँ और टूल इंस्टॉल हैं।',
+    enSistema: 'सिस्टम में इंस्टॉल है',
+    versionSistema: 'सिस्टम संस्करण',
+    versionDesconocida: 'अज्ञात संस्करण',
+    ruta: 'पथ',
+    instalarGestionada: 'प्रबंधित संस्करण इंस्टॉल करें',
+    notaSistema:
+      'WolfCore Dev इसे पहचानता है, पर इसे इंस्टॉल या बदलता नहीं है। प्रबंधित संस्करण सिस्टम वाले के साथ-साथ रहता है।',
   },
   sinInstalar: {
     titulo: 'इंस्टॉल नहीं',

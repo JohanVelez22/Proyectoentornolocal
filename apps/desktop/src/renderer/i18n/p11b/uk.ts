@@ -24,6 +24,13 @@ export const p11bUk: TextosP11b = {
     instaladas: (n: number) => `Встановлені версії: ${n}`,
     cambiar: 'Змінити версію',
     errorCarga: 'Не вдалося прочитати, які мови та інструменти встановлено.',
+    enSistema: 'Встановлено в системі',
+    versionSistema: 'Системна версія',
+    versionDesconocida: 'версія невідома',
+    ruta: 'Шлях',
+    instalarGestionada: 'Встановити керовану версію',
+    notaSistema:
+      'WolfCore Dev виявляє його, але не встановлює і не змінює. Керована версія існує поруч із системною.',
   },
   sinInstalar: {
     titulo: 'Не встановлено',

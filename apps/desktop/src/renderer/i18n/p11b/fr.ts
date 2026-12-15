@@ -24,6 +24,13 @@ export const p11bFr: TextosP11b = {
     instaladas: (n: number) => `Versions installées : ${n}`,
     cambiar: 'Changer de version',
     errorCarga: 'Impossible de lire quels langages et outils sont installés.',
+    enSistema: 'Installé sur le système',
+    versionSistema: 'Version du système',
+    versionDesconocida: 'version inconnue',
+    ruta: 'Chemin',
+    instalarGestionada: 'Installer une version gérée',
+    notaSistema:
+      'WolfCore Dev le détecte, mais ne l’installe ni ne le modifie. Une version gérée cohabite avec celle du système.',
   },
   sinInstalar: {
     titulo: 'Non installés',

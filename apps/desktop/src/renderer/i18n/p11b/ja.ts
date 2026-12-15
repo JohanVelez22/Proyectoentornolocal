@@ -23,6 +23,13 @@ export const p11bJa: TextosP11b = {
     instaladas: (n: number) => `インストール済みバージョン: ${n}`,
     cambiar: 'バージョンを変更',
     errorCarga: 'インストール済みの言語とツールを読み取れませんでした。',
+    enSistema: 'システムにインストール済み',
+    versionSistema: 'システムのバージョン',
+    versionDesconocida: 'バージョン不明',
+    ruta: 'パス',
+    instalarGestionada: '管理対象バージョンをインストール',
+    notaSistema:
+      'WolfCore Dev は検出するだけで、インストールも変更もしません。管理対象バージョンはシステムのものと共存します。',
   },
   sinInstalar: {
     titulo: '未インストール',

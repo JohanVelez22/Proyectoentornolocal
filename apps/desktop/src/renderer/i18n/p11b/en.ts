@@ -24,6 +24,13 @@ export const p11bEn: TextosP11b = {
     instaladas: (n: number) => `Installed versions: ${n}`,
     cambiar: 'Change version',
     errorCarga: 'Could not read which languages and tools are installed.',
+    enSistema: 'Installed on the system',
+    versionSistema: 'System version',
+    versionDesconocida: 'unknown version',
+    ruta: 'Path',
+    instalarGestionada: 'Install managed version',
+    notaSistema:
+      'WolfCore Dev detects it but does not install or change it. A managed version lives alongside the system one.',
   },
   sinInstalar: {
     titulo: 'Not installed',

@@ -3,9 +3,6 @@ import type { TextosQ5b } from './es';
 /** Ronda Q5b (de): Agregar un servicio, phpMyAdmin e IA › Local. Misma forma que `es.ts`. */
 export const q5bDe: TextosQ5b = {
   agregar: {
-    titulo: 'Dienst hinzufügen',
-    descripcion:
-      'Hier steht, was Sie noch nicht installiert haben. Wählen Sie eine Version und klicken Sie auf Installieren.',
     otraVersion: 'Eine andere Version oder die Version wechseln?',
     irVersiones: 'Zu Versionen',
     todoInstalado: 'Sie haben bereits alle verfügbaren Dienste installiert.',
