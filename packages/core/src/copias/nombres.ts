@@ -1,13 +1,15 @@
 import { ALCANCES_COPIA, type AlcanceCopia, type ItemCopia } from './tipos';
 
 /**
- * Nombres de las copias: `wolfcore-copia-AAAAMMDD-HHMMSS-<equipo>-<alcance>[-n].<zip|wolfcopia>`.
+ * Nombres de las copias: `wolfcore-copia-AAAAMMDD-HHMMSS-<equipo>-<alcance>[-parcial][-n].<zip|wolfcopia>`.
+ * `parcial` marca la copia a la que le faltó algo de lo pedido: se lista como incompleta y rota
+ * aparte de las completas.
  * Solo se listan, restauran y rotan archivos con este nombre exacto: nada más de la carpeta o del
  * bucket se toca. `equipo` son 8 hexadecimales al azar de ESTE equipo (nunca su nombre): la
  * rotación solo borra las propias.
  */
 export const PATRON_COPIA =
-  /^wolfcore-copia-(\d{8})-(\d{6})-([0-9a-f]{8})-(completa|proyecto|base)(?:-(\d{1,3}))?\.(zip|wolfcopia)$/;
+  /^wolfcore-copia-(\d{8})-(\d{6})-([0-9a-f]{8})-(completa|proyecto|base)(-parcial)?(?:-(\d{1,3}))?\.(zip|wolfcopia)$/;
 
 export const EXTENSION_CIFRADA = '.wolfcopia';
 export const EXTENSION_ZIP = '.zip';
@@ -28,10 +30,11 @@ export function nombreCopia(
   alcance: AlcanceCopia,
   cifrada: boolean,
   existentes: ReadonlySet<string> = new Set(),
+  incompleta = false,
 ): string {
   if (!/^[0-9a-f]{8}$/.test(equipo)) throw new Error('equipo no válido');
   if (!ALCANCES_COPIA.includes(alcance)) throw new Error('alcance no válido');
-  const base = `wolfcore-copia-${sello(fecha)}-${equipo}-${alcance}`;
+  const base = `wolfcore-copia-${sello(fecha)}-${equipo}-${alcance}${incompleta ? '-parcial' : ''}`;
   const ext = cifrada ? EXTENSION_CIFRADA : EXTENSION_ZIP;
   let nombre = `${base}${ext}`;
   for (let n = 2; existentes.has(nombre) && n < 1000; n++) nombre = `${base}-${n}${ext}`;
@@ -44,6 +47,8 @@ export interface NombreLeido {
   equipo: string;
   alcance: AlcanceCopia;
   cifrada: boolean;
+  /** Le faltó algo de lo que se pidió. */
+  incompleta: boolean;
   /** AAAAMMDDHHMMSS y sufijo, para ordenar. */
   orden: [string, number];
 }
@@ -67,8 +72,9 @@ export function leerNombre(nombre: string): NombreLeido | null {
     fecha,
     equipo: m[3]!,
     alcance: m[4] as AlcanceCopia,
-    cifrada: m[6] === 'wolfcopia',
-    orden: [`${d}${h}`, Number(m[5] ?? 1)],
+    cifrada: m[7] === 'wolfcopia',
+    incompleta: m[5] !== undefined,
+    orden: [`${d}${h}`, Number(m[6] ?? 1)],
   };
 }
 
@@ -90,6 +96,7 @@ export function itemsDeNombres(
     creada: n.fecha.toISOString(),
     alcance: n.alcance,
     cifrada: n.cifrada,
+    incompleta: n.incompleta,
     propia: equipo !== null && n.equipo === equipo,
   }));
 }
@@ -97,6 +104,10 @@ export function itemsDeNombres(
 /**
  * Las copias que sobran al conservar `conservar`: solo las de este equipo y de ese alcance, con
  * fecha no posterior a la recién hecha, nunca la recién hecha. La más nueva primero; se devuelven las que se borran.
+ *
+ * Una copia incompleta no desplaza a ninguna completa, que puede ser la única con todo: solo rota
+ * entre las incompletas. Una completa conserva las completas pedidas y deja atrás las incompletas
+ * anteriores.
  */
 export function sobrantes(
   nombres: readonly string[],
@@ -116,8 +127,11 @@ export function sobrantes(
         n.fecha.getTime() <= limite,
     )
     .sort(masNuevaPrimero);
-  return propias
-    .slice(Math.max(1, o.conservar))
-    .map((n) => n.nombre)
-    .filter((n) => n !== o.recien);
+  const conservar = Math.max(1, o.conservar);
+  const completas = propias.filter((n) => !n.incompleta);
+  const incompletas = propias.filter((n) => n.incompleta);
+  const sobran = recien?.incompleta
+    ? incompletas.slice(conservar)
+    : [...completas.slice(conservar), ...incompletas];
+  return sobran.map((n) => n.nombre).filter((n) => n !== o.recien);
 }

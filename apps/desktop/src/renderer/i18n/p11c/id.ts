@@ -13,6 +13,19 @@ export const p11cId: TextosP11c = {
       'Program "{nombre}" tidak ditemukan di PATH. Pasang program itu atau tulis jalur lengkapnya di perintah.',
   },
   ui: {
+    correo: {
+      reintentar: 'Coba lagi',
+      reanudado: 'Pemberitahuan email dilanjutkan: pemberitahuan berikutnya akan dikirim.',
+    },
+    respaldo: {
+      incompleta: 'Tidak lengkap',
+      tituloNube: 'Cadangan tersimpan, tetapi tidak lengkap',
+      tituloCopia: 'Cadangan terakhir tidak lengkap',
+      intro: 'Tidak semua yang diminta ikut masuk. Cadangan lengkap sebelumnya tidak dihapus.',
+      mas: 'Dan {n} lainnya.',
+      instanciaNoIncluida:
+        'Basis data {instancia} tidak disertakan: instans mati atau tidak merespons.',
+    },
     mcp: {
       copiarAyuda:
         'Menyalin perintah untuk mendaftarkan server di Claude Code. Perintah ini tidak memuat token: agen menerimanya saat Anda membukanya dari WolfCore Dev.',

@@ -1,6 +1,6 @@
 import type { Aviso, IdiomaUi } from '@pel/core';
 import { AVISOS_POR_TIPO_NUEVOS } from './textosAvisosNuevos';
-import { AVISOS_P11C } from './textosAvisosP11c';
+import { AVISOS_P11C, MOTIVOS_FALTANTE_P11C } from './textosAvisosP11c';
 
 /**
  * Textos de los avisos (centro de avisos y notificación nativa). Se arman solo con el código del
@@ -4205,7 +4205,20 @@ export function textoAviso(
   // Avisos de los refuerzos de seguridad: tabla propia en los 16 idiomas (en inglés en los demás).
   const propio = (AVISOS_P11C[idioma ?? 'es'] ?? AVISOS_P11C['en'])?.[a.codigo];
   if (propio) {
-    return { ...propio, cuerpo: propio.cuerpo.replace('{n}', limpio(a.datos['n'], '?')) };
+    // Copia incompleta: el motivo de lo primero que faltó, con el consejo para resolverlo.
+    const motivos = MOTIVOS_FALTANTE_P11C[idioma ?? 'es'] ?? MOTIVOS_FALTANTE_P11C['en'];
+    const motivo = (motivos?.[String(a.datos['motivo'] ?? '')] ?? '').replace(
+      '{nombre}',
+      limpio(a.datos['primero'], ''),
+    );
+    return {
+      ...propio,
+      cuerpo: propio.cuerpo
+        .replace('{n}', limpio(a.datos['n'], '?'))
+        .replace('{lista}', limpio(a.datos['lista'], '—'))
+        .replace('{motivo}', motivo)
+        .trim(),
+    };
   }
   // Un aviso sin texto en ese idioma sale en inglés (los idiomas que no son es, en, pt ni fr pueden ir incompletos).
   const plantilla = dic.porCodigo[a.codigo] ?? EN.porCodigo[a.codigo];

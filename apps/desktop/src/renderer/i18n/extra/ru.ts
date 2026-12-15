@@ -5257,6 +5257,7 @@ export const ruExtra: TextosParciales = {
     },
   },
   perfiles: {
+    avisos: { instancia_no_incluida: p11cRu.ui.respaldo.instanciaNoIncluida },
     asistente: {
       versiones: {
         sustituida: (v: string) => `Её больше нет в каталоге: вместо неё будет установлена ${v}.`,

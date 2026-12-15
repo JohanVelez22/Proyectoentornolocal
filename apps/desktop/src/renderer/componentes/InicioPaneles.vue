@@ -76,6 +76,8 @@ const lineaCopias = computed(() => {
       return tc.ok(haceTiempo(e.ultima!.fecha, localeIntl.value));
     case 'error':
       return tc.error(haceTiempo(e.ultima!.fecha, localeIntl.value));
+    case 'incompleta':
+      return textos.p11c.respaldo.tituloCopia;
     case 'curso':
       return tc.curso;
     case 'nunca':

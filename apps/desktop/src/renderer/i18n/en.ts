@@ -11332,6 +11332,7 @@ export const en: Textos = {
     avisos: {
       ca_reemplazada:
         "This computer's previous CA is still in the system trust store and is no longer used. You can remove it from here.",
+      instancia_no_incluida: p11cEn.ui.respaldo.instanciaNoIncluida,
       base_no_incluida: 'The database {base} ({instancia}) was not included.',
       sin_ca: 'There is no CA on this computer: the profile goes without it.',
       ca_no_importada:

@@ -12,7 +12,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { ErrorWolf } from '../src/errores';
-import type { OpcionesExportarPerfil } from '../src/perfiles/tipos';
+import type { AvisoPerfil, OpcionesExportarPerfil } from '../src/perfiles/tipos';
 import { sugerirCarpetasNube } from '../src/respaldoNube/carpetas';
 import {
   comprobarCarpetaNube,
@@ -289,6 +289,80 @@ describe('crearRespaldoNube (F9): cifrado, verificación y rotación', () => {
     const buena = await crear({ carpeta: nube, frase: FRASE, bases: true, conservar: 1 });
     expect(buena.avisos).toEqual([]);
     expect(archivosNube()).toHaveLength(1);
+  });
+
+  it('la copia incompleta se ve incompleta en la lista, dice qué falta y por qué, y avisa (N10)', async () => {
+    const publicados: { codigo: string; nivel: string; datos: Record<string, unknown> }[] = [];
+    const incompleto: DepsRespaldoNube = {
+      ...deps,
+      avisar: (a) => publicados.push(a),
+      exportar: async (o) => {
+        writeFileSync(o.destino, 'perfil sin dos bases');
+        const avisos: AvisoPerfil[] = [
+          { codigo: 'base_no_incluida', datos: { base: 'tienda', instancia: 'mysql@8.4' } },
+          {
+            codigo: 'instancia_no_incluida',
+            datos: { instancia: 'postgresql@17', motivo: 'apagada' },
+          },
+        ];
+        return { archivo: o.destino, bytes: 10, avisos };
+      },
+    };
+    const r = await crearRespaldoNube(incompleto, {
+      equipo: EQ,
+      carpeta: nube,
+      frase: FRASE,
+      bases: true,
+    });
+    expect(r.faltantes).toEqual([
+      { motivo: 'volcado_fallo', instancia: 'mysql@8.4', base: 'tienda' },
+      { motivo: 'instancia_apagada', instancia: 'postgresql@17' },
+    ]);
+    // Al volver a abrir la ventana sigue viéndose incompleta: lo dice el nombre del archivo.
+    expect((await listarRespaldosNube(nube)).map((x) => x.incompleta)).toEqual([true]);
+    expect(publicados).toHaveLength(1);
+    expect(publicados[0]).toMatchObject({
+      codigo: 'avisos.respaldo_incompleto',
+      nivel: 'aviso',
+      datos: { n: 2, lista: 'tienda (mysql@8.4), postgresql@17', motivo: 'volcado_fallo' },
+    });
+    // Se abre y se restaura como cualquier otra.
+    await expect(verificarRespaldoNube(deps, r.archivo, FRASE)).resolves.toBeTruthy();
+    // Una completa no avisa y no se marca.
+    ahora = new Date(2026, 10, 29, 11, 0, 0);
+    const buena = await crearRespaldoNube(
+      { ...deps, avisar: (a) => publicados.push(a) },
+      { equipo: EQ, carpeta: nube, frase: FRASE },
+    );
+    expect(publicados).toHaveLength(1);
+    expect(buena.faltantes).toEqual([]);
+    expect((await listarRespaldosNube(nube)).map((x) => x.incompleta)).toEqual([false]);
+  });
+
+  it('las incompletas rotan solo entre ellas: nunca crecen sin tope ni borran una completa (N10)', async () => {
+    await crear({ carpeta: nube, frase: FRASE });
+    const completa = archivosNube();
+    const incompleto: DepsRespaldoNube = {
+      ...deps,
+      exportar: async (o) => {
+        writeFileSync(o.destino, 'perfil sin CA');
+        return { archivo: o.destino, bytes: 10, avisos: [{ codigo: 'sin_ca' }] };
+      },
+    };
+    for (let i = 1; i <= 4; i++) {
+      ahora = new Date(2026, 10, 29, 10, i, 0);
+      await crearRespaldoNube(incompleto, {
+        equipo: EQ,
+        carpeta: nube,
+        frase: FRASE,
+        ca: true,
+        conservar: 2,
+      });
+    }
+    const quedan = archivosNube();
+    expect(quedan).toContain(completa[0]);
+    expect(quedan.filter((n) => n.includes('-parcial'))).toHaveLength(2);
+    expect(quedan).toHaveLength(3);
   });
 
   it('si la verificación falla no deja el archivo ni borra copias viejas', async () => {

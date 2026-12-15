@@ -11393,6 +11393,7 @@ export const pt: Textos = {
     avisos: {
       ca_reemplazada:
         'A CA anterior deste computador continua no repositório de confiança do sistema e já não é usada. Você pode removê-la daqui.',
+      instancia_no_incluida: p11cPt.ui.respaldo.instanciaNoIncluida,
       base_no_incluida: 'O banco {base} ({instancia}) não foi incluído.',
       sin_ca: 'Não há uma CA neste computador: o perfil vai sem ela.',
       ca_no_importada: 'A CA do perfil não foi importada: usa-se a deste computador ou uma nova.',

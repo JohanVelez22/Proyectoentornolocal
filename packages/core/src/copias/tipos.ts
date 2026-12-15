@@ -4,6 +4,8 @@
  * secretos del proceso principal, cifradas con el mecanismo del sistema.
  */
 
+import type { FaltanteRespaldo } from './faltantes';
+
 /** Servicios de nube con una carpeta sincronizada en el equipo (más «otra carpeta»). */
 export const SERVICIOS_CARPETA = ['onedrive', 'google-drive', 'dropbox', 'otra'] as const;
 export type ServicioCarpeta = (typeof SERVICIOS_CARPETA)[number];
@@ -74,6 +76,11 @@ export interface ResultadoUltimaCopia {
   bytes: number | null;
   /** Código del catálogo de errores si falló. */
   codigo: string | null;
+  /**
+   * Lo que se pidió y no entró, con su motivo. Con alguno, la copia se hizo pero está incompleta:
+   * no cuenta como correcta.
+   */
+  faltantes: FaltanteRespaldo[];
 }
 
 /** Lo que ve la interfaz: sin rutas de trabajo, sin claves y sin la contraseña. */
@@ -100,6 +107,8 @@ export interface ItemCopia {
   creada: string;
   alcance: AlcanceCopia;
   cifrada: boolean;
+  /** Le faltó algo de lo que se pidió (lo dice su nombre). */
+  incompleta: boolean;
   /** La hizo este equipo (las de otros se listan pero no se rotan). */
   propia: boolean;
 }
@@ -190,6 +199,8 @@ export interface ResultadoCopia {
   borradas: number;
   /** Lo que no entró (base con el servicio apagado, carpeta que no existe…). */
   omitidos: string[];
+  /** Lo mismo, con el motivo de cada cosa que falta: lo que la ventana explica. */
+  faltantes: FaltanteRespaldo[];
   /** Archivos «solo en la nube» (OneDrive a petición) que no se copiaron. */
   soloNube: number;
 }

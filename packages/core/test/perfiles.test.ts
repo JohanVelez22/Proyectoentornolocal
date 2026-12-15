@@ -687,6 +687,32 @@ describe('exportarPerfil: nunca lleva secretos ni estado de este equipo', () => 
       false,
     );
   });
+
+  it('una instancia apagada o que no entrega sus bases se avisa: no se calla (N10)', async () => {
+    const d = deps(origen, {
+      inventarioBases: async () => ({
+        bases: [],
+        sinVolcar: [
+          { instancia: 'mysql@8.4', motivo: 'apagada' },
+          { instancia: 'postgresql@17', motivo: 'sin_lista' },
+        ],
+      }),
+    });
+    const r = await exportarPerfil(d, {
+      destino: path.join(dir, 'c.wolfperfil'),
+      bases: true,
+      certificados: false,
+      ca: false,
+      frase: FRASE,
+    });
+    expect(r.avisos).toEqual([
+      { codigo: 'instancia_no_incluida', datos: { instancia: 'mysql@8.4', motivo: 'apagada' } },
+      {
+        codigo: 'instancia_no_incluida',
+        datos: { instancia: 'postgresql@17', motivo: 'sin_lista' },
+      },
+    ]);
+  });
 });
 
 /* ───────────── Cifrado de la CA ───────────── */

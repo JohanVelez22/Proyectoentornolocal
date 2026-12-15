@@ -15,6 +15,19 @@ export const p11cEs = {
       'No se encontró el programa «{nombre}» en el PATH. Instálelo o escriba su ruta completa en el comando.',
   },
   ui: {
+    correo: {
+      reintentar: 'Reintentar',
+      reanudado: 'Avisos por correo reanudados: el próximo aviso se enviará.',
+    },
+    respaldo: {
+      incompleta: 'Incompleta',
+      tituloNube: 'El respaldo se guardó, pero está incompleto',
+      tituloCopia: 'La última copia está incompleta',
+      intro: 'No entró todo lo que se pidió. Las copias completas anteriores no se borraron.',
+      mas: 'Y {n} más.',
+      instanciaNoIncluida:
+        'No se incluyeron las bases de {instancia}: la instancia está apagada o no responde.',
+    },
     mcp: {
       copiarAyuda:
         'Copia la orden para registrar el servidor en Claude Code. No lleva el token: el agente lo recibe al abrirlo desde WolfCore Dev.',

@@ -13,6 +13,19 @@ export const p11cTr: TextosP11c = {
       '"{nombre}" programı PATH içinde bulunamadı. Programı kurun veya komutta tam yolunu yazın.',
   },
   ui: {
+    correo: {
+      reintentar: 'Yeniden dene',
+      reanudado: 'E-posta bildirimleri sürdürüldü: sonraki bildirim gönderilecek.',
+    },
+    respaldo: {
+      incompleta: 'Eksik',
+      tituloNube: 'Yedek kaydedildi ancak eksik',
+      tituloCopia: 'Son yedek eksik',
+      intro: 'İstenenlerin tamamı dahil edilemedi. Önceki tam yedekler silinmedi.',
+      mas: 'Ve {n} tane daha.',
+      instanciaNoIncluida:
+        '{instancia} veritabanları dahil edilmedi: örnek kapalı veya yanıt vermiyor.',
+    },
     mcp: {
       copiarAyuda:
         'Sunucuyu Claude Code’a kaydeden komutu kopyalar. Belirteci içermez: aracı, WolfCore Dev üzerinden açtığınızda belirteci alır.',

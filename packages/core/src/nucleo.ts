@@ -111,6 +111,7 @@ import {
 import { calcularUsos } from './catalogo/usoVersiones';
 import type {
   DepsPerfiles,
+  InventarioBases,
   OpcionesExportarPerfil,
   OpcionesImportarPerfil,
   ResultadoExportarPerfil,
@@ -8532,6 +8533,27 @@ export class Nucleo {
       }
       return false;
     };
+    // Qué bases se pueden volcar ahora y de qué instancias no: una apagada o que no entrega su
+    // lista tiene bases que no entran en la copia, y quien la pide tiene que saberlo.
+    const inventarioBases = async (): Promise<InventarioBases> => {
+      const res: InventarioBases = { bases: [], sinVolcar: [] };
+      for (const m of motores) {
+        for (const i of await this.servicios.datos.listaInstancias(m)) {
+          if (i.estado !== 'encendido') {
+            res.sinVolcar.push({ instancia: i.id, motivo: 'apagada' });
+            continue;
+          }
+          try {
+            for (const b of await this.bd.listar(i.id)) {
+              res.bases.push({ instancia: i.id, base: b.nombre });
+            }
+          } catch {
+            res.sinVolcar.push({ instancia: i.id, motivo: 'sin_lista' });
+          }
+        }
+      }
+      return res;
+    };
     return {
       rutas: this.rutas,
       leerConfig: () => this.config.leer(),
@@ -8564,18 +8586,8 @@ export class Nucleo {
       // actualización que el usuario lance mientras tanto sí (la opción es de esta llamada).
       instalarVersion: (v) => this.instalador.instalar(v, { sinInstantaneaEntorno: true }),
       puertoLibre: (p) => puertoLibreAhora(p),
-      basesParaExportar: async () => {
-        const res: { instancia: string; base: string }[] = [];
-        for (const m of motores) {
-          for (const i of await this.servicios.datos.listaInstancias(m)) {
-            if (i.estado !== 'encendido') continue;
-            for (const b of await this.bd.listar(i.id).catch(() => [])) {
-              res.push({ instancia: i.id, base: b.nombre });
-            }
-          }
-        }
-        return res;
-      },
+      basesParaExportar: async () => (await inventarioBases()).bases,
+      inventarioBases,
       volcarBase: (instancia, base, carpeta) =>
         this.respaldos.volcarParaPerfil(instancia as IdInstancia, base, carpeta),
       prepararInstancia: crearPreparadorInstancias({
@@ -8846,7 +8858,11 @@ export class Nucleo {
   /* ───────────── Respaldo cifrado en una carpeta sincronizada (F9) ───────────── */
 
   private depsRespaldoNube(): DepsRespaldoNube {
-    return { rutas: this.rutas, exportar: (o) => this.exportarPerfil(o) };
+    return {
+      rutas: this.rutas,
+      exportar: (o) => this.exportarPerfil(o),
+      avisar: (a) => void this.avisos.publicar(a),
+    };
   }
 
   /** La carpeta elegida y cuántas copias se conservan (nunca la frase). */
@@ -9044,6 +9060,12 @@ export class Nucleo {
           carpeta: s.carpeta,
         })),
       basesParaExportar: () => this.depsPerfiles().basesParaExportar(),
+      inventarioBases: async () => {
+        const d = this.depsPerfiles();
+        return d.inventarioBases
+          ? d.inventarioBases()
+          : { bases: await d.basesParaExportar(), sinVolcar: [] };
+      },
       baseDeProyecto: (sitioId) => this.baseCopiaDeProyecto(sitioId),
       volcarBase: (instancia, base, carpeta) =>
         this.depsPerfiles().volcarBase(instancia, base, carpeta),

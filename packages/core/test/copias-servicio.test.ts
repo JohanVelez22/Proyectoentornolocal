@@ -725,6 +725,72 @@ describe('rotación, cerrojo y avisos', () => {
     ).toEqual([]);
   });
 
+  it('una copia a la que le faltan bases lo dice, no cuenta como correcta y no rota las completas (N10)', async () => {
+    config.conservar = 1;
+    const s = new ServicioCopias(deps);
+    await s.hacerCopia({ origen: 'manual' });
+    const completa = copiasEnNube();
+    const correcta = (await s.estado()).ultimaCorrecta;
+    // La instancia de PostgreSQL está apagada y el volcado de una base de MySQL falla.
+    deps.inventarioBases = async () => ({
+      bases: [
+        { instancia: 'mysql@8.4', base: 'tienda' },
+        { instancia: 'mysql@8.4', base: 'blog' },
+      ],
+      sinVolcar: [{ instancia: 'postgresql@17', motivo: 'apagada' }],
+    });
+    const volcar = deps.volcarBase;
+    deps.volcarBase = async (instancia, base, carpeta) => {
+      if (base === 'blog') throw new Error('tabla dañada en C:\\ruta\\secreta');
+      return volcar(instancia, base, carpeta);
+    };
+    for (let h = 11; h <= 13; h++) {
+      ahora = new Date(2026, 11, 1, h, 0, 0);
+      const r = await s.hacerCopia({ origen: 'programada' });
+      expect(r.faltantes).toEqual([
+        { motivo: 'instancia_apagada', instancia: 'postgresql@17' },
+        { motivo: 'volcado_fallo', instancia: 'mysql@8.4', base: 'blog' },
+      ]);
+    }
+    // La completa sigue ahí; de las incompletas queda solo la última (conservar = 1).
+    const quedan = copiasEnNube();
+    expect(quedan).toContain(completa[0]);
+    expect(quedan.filter((n) => n.includes('-parcial'))).toEqual([
+      'wolfcore-copia-20261201-130000-abcdef12-completa-parcial.zip',
+    ]);
+    const lista = await s.listar();
+    expect(lista.map((x) => x.incompleta)).toEqual([true, false]);
+    // El estado guarda qué faltó (también tras reabrir) y la última correcta no avanza.
+    const e = await new ServicioCopias(deps).estado();
+    expect(e.ultima?.faltantes).toHaveLength(2);
+    expect(e.ultimaCorrecta).toBe(correcta);
+    // Aviso en la campana: cuántas, cuáles y el motivo; sin rutas ni el texto del error.
+    const incompletas = avisos.filter((a) => a.codigo === 'avisos.copia_incompleta');
+    expect(incompletas).toHaveLength(3);
+    expect(incompletas[0]).toMatchObject({
+      nivel: 'aviso',
+      datos: { n: 2, lista: 'postgresql@17, blog (mysql@8.4)', motivo: 'instancia_apagada' },
+      accion: { ruta: 'ajustes', foco: 'copias' },
+    });
+    expect(JSON.stringify(avisos)).not.toContain('secreta');
+    // Una completa posterior deja atrás las incompletas.
+    delete deps.inventarioBases;
+    deps.volcarBase = volcar;
+    ahora = new Date(2026, 11, 1, 14, 0, 0);
+    const buena = await s.hacerCopia({ origen: 'manual' });
+    expect(buena.faltantes).toEqual([]);
+    expect(copiasEnNube()).toEqual(['wolfcore-copia-20261201-140000-abcdef12-completa.zip']);
+  });
+
+  it('si no se puede saber qué bases hay, la copia queda incompleta en vez de salir sin bases (N10)', async () => {
+    deps.basesParaExportar = async () => {
+      throw new Error('sin conexión');
+    };
+    const r = await new ServicioCopias(deps).hacerCopia({ origen: 'manual' });
+    expect(r.faltantes).toEqual([{ motivo: 'inventario_fallo' }]);
+    expect(r.nombre).toContain('-parcial');
+  });
+
   it('una copia propia con fecha posterior a la recién hecha no cuenta para rotar', () => {
     const recien = `wolfcore-copia-20261201-100000-${EQ}-completa.zip`;
     const nombres = [

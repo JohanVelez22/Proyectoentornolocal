@@ -13,6 +13,18 @@ export const p11cZh: TextosP11c = {
       '在 PATH 中找不到程序“{nombre}”。请安装它，或在命令中写出完整路径。',
   },
   ui: {
+    correo: {
+      reintentar: '重试',
+      reanudado: '邮件通知已恢复：下一条通知将会发送。',
+    },
+    respaldo: {
+      incompleta: '不完整',
+      tituloNube: '备份已保存，但不完整',
+      tituloCopia: '最近一次备份不完整',
+      intro: '并非所有请求的内容都已包含。之前的完整备份未被删除。',
+      mas: '还有 {n} 项。',
+      instanciaNoIncluida: '未包含 {instancia} 的数据库：该实例已停止或无响应。',
+    },
     mcp: {
       copiarAyuda:
         '复制在 Claude Code 中注册服务器的命令。其中不含令牌：从 WolfCore Dev 打开智能体时，它会收到令牌。',

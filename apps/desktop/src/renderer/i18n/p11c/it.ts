@@ -13,6 +13,20 @@ export const p11cIt: TextosP11c = {
       'Il programma «{nombre}» non è stato trovato nel PATH. Lo installi o scriva il percorso completo nel comando.',
   },
   ui: {
+    correo: {
+      reintentar: 'Riprova',
+      reanudado: 'Avvisi via e-mail ripresi: il prossimo avviso verrà inviato.',
+    },
+    respaldo: {
+      incompleta: 'Incompleta',
+      tituloNube: 'Il backup è stato salvato, ma è incompleto',
+      tituloCopia: 'L’ultima copia è incompleta',
+      intro:
+        'Non è entrato tutto ciò che era stato richiesto. Le copie complete precedenti non sono state eliminate.',
+      mas: 'E altri {n}.',
+      instanciaNoIncluida:
+        'I database di {instancia} non sono stati inclusi: l’istanza è spenta o non risponde.',
+    },
     mcp: {
       copiarAyuda:
         'Copia il comando che registra il server in Claude Code. Non contiene il token: l’agente lo riceve quando lo apre da WolfCore Dev.',

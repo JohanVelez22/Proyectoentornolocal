@@ -13,6 +13,21 @@ export const p11cDe: TextosP11c = {
       'Das Programm „{nombre}“ wurde im PATH nicht gefunden. Installieren Sie es oder geben Sie im Befehl den vollständigen Pfad an.',
   },
   ui: {
+    correo: {
+      reintentar: 'Erneut versuchen',
+      reanudado:
+        'E-Mail-Benachrichtigungen fortgesetzt: Die nächste Benachrichtigung wird gesendet.',
+    },
+    respaldo: {
+      incompleta: 'Unvollständig',
+      tituloNube: 'Die Sicherung wurde gespeichert, ist aber unvollständig',
+      tituloCopia: 'Die letzte Sicherung ist unvollständig',
+      intro:
+        'Nicht alles Angeforderte wurde aufgenommen. Frühere vollständige Sicherungen wurden nicht gelöscht.',
+      mas: 'Und {n} weitere.',
+      instanciaNoIncluida:
+        'Die Datenbanken von {instancia} wurden nicht aufgenommen: Die Instanz ist gestoppt oder antwortet nicht.',
+    },
     mcp: {
       copiarAyuda:
         'Kopiert den Befehl, der den Server in Claude Code registriert. Er enthält das Token nicht: Der Agent erhält es, wenn Sie ihn aus WolfCore Dev öffnen.',

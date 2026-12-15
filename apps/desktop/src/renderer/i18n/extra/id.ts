@@ -5205,6 +5205,7 @@ export const idExtra: TextosParciales = {
     },
   },
   perfiles: {
+    avisos: { instancia_no_incluida: p11cId.ui.respaldo.instanciaNoIncluida },
     asistente: {
       versiones: {
         sustituida: (v) => `Tidak ada lagi di katalog: ${v} akan dipasang sebagai gantinya.`,

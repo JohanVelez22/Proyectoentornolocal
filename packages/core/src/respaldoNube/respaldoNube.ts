@@ -1,6 +1,8 @@
 import { randomBytes } from 'node:crypto';
 import { lstat, mkdir, readdir, rename, rm, stat } from 'node:fs/promises';
 import path from 'node:path';
+import type { EntradaAviso } from '../avisos/avisos';
+import { datosAvisoFaltantes, faltantesDeAvisos, type FaltanteRespaldo } from '../copias/faltantes';
 import { ErrorWolf } from '../errores';
 import { LlaveFrase, validarFrase } from '../perfiles/cifrado';
 import { sha256Archivo } from '../perfiles/exportar';
@@ -23,13 +25,15 @@ import { resolverReal } from '../plataforma/rutaReal';
  */
 export const EXTENSION_NUBE = '.wolfnube';
 /**
- * `wolfcore-respaldo-AAAAMMDD-HHMMSS[-equipo][-n].wolfnube`: solo estos nombres se listan. `equipo`
+ * `wolfcore-respaldo-AAAAMMDD-HHMMSS[-equipo][-parcial][-n].wolfnube`: solo estos nombres se
+ * listan. `parcial` marca la copia a la que le faltó algo de lo pedido: se ve como incompleta
+ * también al volver a abrir la ventana, y rota aparte de las completas. `equipo`
  * son 8 hexadecimales de un id al azar que guarda la configuración de ESTE equipo (nunca el
  * nombre del equipo ni del usuario): la rotación solo borra los suyos, así que dos equipos que
  * comparten la carpeta no se borran copias el uno al otro.
  */
 const PATRON_NUBE =
-  /^wolfcore-respaldo-(\d{8})-(\d{6})(?:-([0-9a-f]{8}))?(?:-(\d{1,3}))?\.wolfnube$/;
+  /^wolfcore-respaldo-(\d{8})-(\d{6})(?:-([0-9a-f]{8}))?(-parcial)?(?:-(\d{1,3}))?\.wolfnube$/;
 /** Una copia con fecha de más de un día en el futuro no entra en la rotación (reloj mal puesto). */
 const MARGEN_FUTURO_MS = 24 * 60 * 60 * 1000;
 const PREFIJO_TMP = 'respaldo-nube-';
@@ -42,6 +46,8 @@ export interface DepsRespaldoNube {
   rutas: { base: string; tmp(): string };
   /** `Nucleo.exportarPerfil`. */
   exportar(o: OpcionesExportarPerfil): Promise<ResultadoExportarPerfil>;
+  /** Centro de avisos: una copia incompleta también se dice ahí. */
+  avisar?: (a: EntradaAviso) => void;
   reloj?: () => Date;
 }
 
@@ -65,6 +71,8 @@ export interface ItemRespaldoNube {
   bytes: number;
   /** ISO, de la fecha del nombre (hora local del equipo que lo hizo). */
   creado: string;
+  /** Le faltó algo de lo que se pidió (lo dice su nombre). */
+  incompleta: boolean;
 }
 
 export interface ResultadoRespaldoNube {
@@ -79,6 +87,8 @@ export interface ResultadoRespaldoNube {
    * copia está incompleta y no se borra ninguna anterior.
    */
   avisos: AvisoPerfil[];
+  /** Lo mismo, con el motivo de cada cosa que falta: lo que la ventana explica. */
+  faltantes: FaltanteRespaldo[];
 }
 
 export type MotivoCarpetaNube =
@@ -131,10 +141,18 @@ interface NombreNube {
   orden: [string, number];
   /** Etiqueta del equipo que lo hizo (null si no lleva). */
   equipo: string | null;
+  parcial: boolean;
 }
 const leerNombre = (nombre: string): NombreNube | null => {
   const m = PATRON_NUBE.exec(nombre);
-  return m ? { nombre, orden: [`${m[1]}${m[2]}`, Number(m[4] ?? 1)], equipo: m[3] ?? null } : null;
+  return m
+    ? {
+        nombre,
+        orden: [`${m[1]}${m[2]}`, Number(m[5] ?? 1)],
+        equipo: m[3] ?? null,
+        parcial: m[4] !== undefined,
+      }
+    : null;
 };
 const masNuevoPrimero = (a: NombreNube, b: NombreNube): number =>
   a.orden[0] === b.orden[0] ? b.orden[1] - a.orden[1] : a.orden[0] < b.orden[0] ? 1 : -1;
@@ -165,7 +183,13 @@ export async function listarRespaldosNube(carpeta: string): Promise<ItemRespaldo
     const archivo = path.join(carpeta, n.nombre);
     const info = await lstat(archivo).catch(() => null);
     if (!info?.isFile()) continue;
-    r.push({ nombre: n.nombre, archivo, bytes: info.size, creado: isoDeNombre(n.nombre) });
+    r.push({
+      nombre: n.nombre,
+      archivo,
+      bytes: info.size,
+      creado: isoDeNombre(n.nombre),
+      incompleta: n.parcial,
+    });
   }
   return r;
 }
@@ -221,9 +245,11 @@ export async function crearRespaldoNube(
       frase: o.bases || o.ca ? frase : null,
     });
     const huella = await sha256Archivo(perfil);
+    // Una copia a la que le falta algo de lo pedido lo lleva en el nombre.
+    const completa = avisos.length === 0;
 
     const ahora = d.reloj?.() ?? new Date();
-    const base = `wolfcore-respaldo-${sello(ahora)}-${o.equipo}`;
+    const base = `wolfcore-respaldo-${sello(ahora)}-${o.equipo}${completa ? '' : '-parcial'}`;
     const existentes = new Set(await readdir(carpeta).catch(() => [] as string[]));
     let nombre = `${base}${EXTENSION_NUBE}`;
     for (let n = 2; existentes.has(nombre) && n < 1000; n++) {
@@ -274,10 +300,13 @@ export async function crearRespaldoNube(
       )
       .sort(masNuevoPrimero);
     let borradas = 0;
-    // Una copia a la que le falta algo de lo pedido no desplaza a las anteriores, que pueden ser
-    // las únicas completas.
-    const completa = avisos.length === 0;
-    for (const viejo of completa ? lista.slice(conservar) : []) {
+    // Una copia incompleta no desplaza a ninguna completa, que puede ser la única con todo: solo
+    // rota entre las incompletas. Una completa conserva las completas pedidas y deja atrás las
+    // incompletas anteriores, que ya no aportan nada.
+    const sobran = completa
+      ? [...lista.filter((n) => !n.parcial).slice(conservar), ...lista.filter((n) => n.parcial)]
+      : lista.filter((n) => n.parcial).slice(conservar);
+    for (const viejo of sobran) {
       if (viejo.nombre === nombre) continue;
       const ruta = path.join(carpeta, viejo.nombre);
       const info = await lstat(ruta).catch(() => null);
@@ -287,12 +316,27 @@ export async function crearRespaldoNube(
         () => undefined,
       );
     }
+    const faltantes = faltantesDeAvisos(avisos);
+    if (!completa) {
+      try {
+        d.avisar?.({
+          nivel: 'aviso',
+          tipo: 'copia-seguridad',
+          codigo: 'avisos.respaldo_incompleto',
+          datos: { ...datosAvisoFaltantes(faltantes), fuente: `nube:${nombre}` },
+          accion: { ruta: 'ajustes', foco: 'perfiles' },
+        });
+      } catch {
+        // el aviso es un extra: la copia ya está hecha
+      }
+    }
     return {
       archivo: destino,
       bytes,
-      copias: completa ? Math.min(lista.length, conservar) : lista.length,
+      copias: lista.length - borradas,
       borradas,
       avisos,
+      faltantes,
     };
   } finally {
     if (parcial) await quitar(parcial);

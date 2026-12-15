@@ -13,6 +13,20 @@ export const p11cFr: TextosP11c = {
       'Le programme « {nombre} » est introuvable dans le PATH. Installez-le ou indiquez son chemin complet dans la commande.',
   },
   ui: {
+    correo: {
+      reintentar: 'Réessayer',
+      reanudado: 'Avis par e-mail repris : le prochain avis sera envoyé.',
+    },
+    respaldo: {
+      incompleta: 'Incomplète',
+      tituloNube: 'La sauvegarde a été enregistrée, mais elle est incomplète',
+      tituloCopia: 'La dernière copie est incomplète',
+      intro:
+        'Tout ce qui était demandé n’a pas été inclus. Les copies complètes précédentes n’ont pas été supprimées.',
+      mas: 'Et {n} de plus.',
+      instanciaNoIncluida:
+        'Les bases de {instancia} n’ont pas été incluses : l’instance est arrêtée ou ne répond pas.',
+    },
     mcp: {
       copiarAyuda:
         'Copie la commande qui enregistre le serveur dans Claude Code. Elle ne contient pas le jeton : l’agent le reçoit lorsque vous l’ouvrez depuis WolfCore Dev.',

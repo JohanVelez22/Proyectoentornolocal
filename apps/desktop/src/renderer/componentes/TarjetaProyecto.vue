@@ -200,7 +200,9 @@ async function copiaNube(): Promise<void> {
     ),
   );
   if (!r) return;
-  message.success(textos.copias.menuHecha(nombre.value));
+  // Con algo sin incluir no hay mensaje de éxito: Ajustes › Copias dice qué faltó.
+  if (r.faltantes.length) message.warning(textos.p11c.respaldo.tituloCopia, { duration: 8000 });
+  else message.success(textos.copias.menuHecha(nombre.value));
   if (r.soloNube > 0) message.warning(textos.copias.soloNube(r.soloNube), { duration: 10000 });
 }
 

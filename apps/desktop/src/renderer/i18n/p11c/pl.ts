@@ -13,6 +13,20 @@ export const p11cPl: TextosP11c = {
       'Nie znaleziono programu „{nombre}” w zmiennej PATH. Proszę go zainstalować lub podać w poleceniu pełną ścieżkę.',
   },
   ui: {
+    correo: {
+      reintentar: 'Ponów',
+      reanudado: 'Wznowiono powiadomienia e-mail: następne powiadomienie zostanie wysłane.',
+    },
+    respaldo: {
+      incompleta: 'Niepełna',
+      tituloNube: 'Kopia została zapisana, ale jest niepełna',
+      tituloCopia: 'Ostatnia kopia jest niepełna',
+      intro:
+        'Nie wszystko, o co poproszono, zostało uwzględnione. Wcześniejsze pełne kopie nie zostały usunięte.',
+      mas: 'I jeszcze {n}.',
+      instanciaNoIncluida:
+        'Bazy {instancia} nie zostały uwzględnione: instancja jest wyłączona lub nie odpowiada.',
+    },
     mcp: {
       copiarAyuda:
         'Kopiuje polecenie rejestrujące serwer w Claude Code. Nie zawiera tokenu: agent otrzymuje go po otwarciu z WolfCore Dev.',

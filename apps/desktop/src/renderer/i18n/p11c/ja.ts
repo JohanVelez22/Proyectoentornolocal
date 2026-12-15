@@ -13,6 +13,19 @@ export const p11cJa: TextosP11c = {
       'PATH にプログラム「{nombre}」が見つかりません。インストールするか、コマンドに完全なパスを指定してください。',
   },
   ui: {
+    correo: {
+      reintentar: '再試行',
+      reanudado: 'メール通知を再開しました。次の通知から送信されます。',
+    },
+    respaldo: {
+      incompleta: '不完全',
+      tituloNube: 'バックアップは保存されましたが、不完全です',
+      tituloCopia: '最新のバックアップは不完全です',
+      intro: '要求した内容の一部が含まれていません。以前の完全なバックアップは削除されていません。',
+      mas: 'ほか {n} 件。',
+      instanciaNoIncluida:
+        '{instancia} のデータベースは含まれていません。インスタンスが停止しているか応答しません。',
+    },
     mcp: {
       copiarAyuda:
         'Claude Code にサーバーを登録するコマンドをコピーします。トークンは含まれません。エージェントは WolfCore Dev から開いたときにトークンを受け取ります。',

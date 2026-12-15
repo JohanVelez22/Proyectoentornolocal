@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import { NAlert, NButton, NCheckbox, NInput, NInputNumber, NTag } from 'naive-ui';
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
-import type { ItemRespaldoNube, SugerenciaNube } from '../../shared/api';
+import type { FaltanteRespaldo, ItemRespaldoNube, SugerenciaNube } from '../../shared/api';
 import { api } from '../api';
 import { useAccion } from '../composables/useAccion';
-import { textos } from '../i18n';
+import { idioma, textos } from '../i18n';
+import { lineasFaltantes } from '../utilidades/faltantes';
 import { MIN_FRASE, tamanoLegible } from '../utilidades/perfiles';
 import AsistenteImportarPerfil from './AsistenteImportarPerfil.vue';
 
@@ -27,6 +28,10 @@ const ca = ref(false);
 const frase = ref('');
 const fraseRepetida = ref('');
 const hecho = ref<number | null>(null);
+/** Lo que faltó en el respaldo recién hecho: con algo aquí, nunca se muestra como correcto. */
+const faltantes = ref<FaltanteRespaldo[]>([]);
+const tr = textos.p11c.respaldo;
+const lineas = computed(() => lineasFaltantes(faltantes.value, idioma.value, tr.mas));
 const verificado = ref<string | null>(null);
 const archivoRestaurar = ref<string | null>(null);
 
@@ -69,6 +74,7 @@ async function usarCarpeta(ruta: string | null): Promise<void> {
   if (!c) return;
   carpeta.value = c.carpeta;
   hecho.value = null;
+  faltantes.value = [];
   await refrescar();
 }
 async function elegirCarpeta(): Promise<void> {
@@ -89,6 +95,7 @@ async function respaldar(): Promise<void> {
   // La frase se borra apenas termina, salga bien o mal.
   limpiarFrase();
   hecho.value = r ? r.copias : null;
+  faltantes.value = r ? r.faltantes : [];
   verificado.value = null;
   await refrescar();
 }
@@ -196,7 +203,18 @@ const fecha = (iso: string): string => new Date(iso).toLocaleString();
         >{{ t.respaldar }}</NButton
       >
     </div>
-    <NAlert v-if="hecho !== null" type="success">{{ t.hecho(hecho) }}</NAlert>
+    <NAlert
+      v-if="hecho !== null && lineas.length"
+      type="warning"
+      :title="tr.tituloNube"
+      data-prueba="respaldo-incompleto"
+    >
+      <p class="falta">{{ tr.intro }}</p>
+      <ul class="faltan">
+        <li v-for="(l, i) in lineas" :key="i">{{ l }}</li>
+      </ul>
+    </NAlert>
+    <NAlert v-else-if="hecho !== null" type="success">{{ t.hecho(hecho) }}</NAlert>
 
     <h4 class="subtitulo2">{{ t.listaTitulo }}</h4>
     <p v-if="!lista.length" class="ayuda">{{ t.vacia }}</p>
@@ -206,6 +224,9 @@ const fecha = (iso: string): string => new Date(iso).toLocaleString();
         <li v-for="r in lista" :key="r.nombre">
           <strong>{{ fecha(r.creado) }}</strong>
           <span class="ayuda">{{ tamanoLegible(r.bytes) }}</span>
+          <NTag v-if="r.incompleta" size="small" type="warning" :bordered="false">{{
+            tr.incompleta
+          }}</NTag>
           <NTag v-if="verificado === r.nombre" size="small" type="success" :bordered="false">{{
             t.verificado
           }}</NTag>
@@ -261,6 +282,13 @@ const fecha = (iso: string): string => new Date(iso).toLocaleString();
   gap: var(--wc-esp-2);
   max-width: 420px;
   margin: var(--wc-esp-3) 0;
+}
+.falta {
+  margin: 0 0 var(--wc-esp-2);
+}
+.faltan {
+  margin: 0;
+  padding-inline-start: var(--wc-esp-4);
 }
 .subtitulo2 {
   margin: var(--wc-esp-4) 0 var(--wc-esp-1);
