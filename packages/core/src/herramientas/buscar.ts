@@ -262,13 +262,13 @@ function globARegex(patron: string): RegExp {
   return new RegExp(`^${r}$`, 'i');
 }
 
-interface Patron {
+export interface Patron {
   re: RegExp;
   /** Con "/" se compara contra la ruta relativa (o su final); si no, contra el nombre. */
   conRuta: boolean;
 }
 
-function compilarPatrones(lista: string[]): Patron[] {
+export function compilarPatrones(lista: string[]): Patron[] {
   if (lista.length > MAX_PATRONES) {
     throw new ErrorWolf('buscar.consulta_invalida', 'Hay demasiados patrones.');
   }
@@ -289,7 +289,7 @@ function compilarPatrones(lista: string[]): Patron[] {
     });
 }
 
-function coincidePatron(patrones: Patron[], nombre: string, relativa: string): boolean {
+export function coincidePatron(patrones: Patron[], nombre: string, relativa: string): boolean {
   return patrones.some((p) => {
     if (!p.conRuta) return p.re.test(nombre);
     if (p.re.test(relativa)) return true;

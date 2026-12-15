@@ -672,6 +672,13 @@ import {
 import { optimizarPdf, type ResultadoPdf } from './herramientas/pdf';
 import type { EjecutorTrabajo } from './conversor/protocolo';
 import { comprimirZip, type ResultadoZip } from './herramientas/zip';
+import {
+  comprimir,
+  formatosCompresion,
+  type FormatoCompresion,
+  type OpcionesComprimir,
+  type ResultadoComprimir,
+} from './herramientas/comprimir';
 import type { EjecutorOcr, OpcionesLecturaOcr, ResultadoOcr } from './herramientas/ocr';
 import {
   MotoresLocales,
@@ -684,12 +691,15 @@ import type { ResultadoVoz } from './herramientas/vozSherpa';
 import { guardarSalidaLocal } from './herramientas/guardarSalidaLocal';
 import {
   type LimitesDescomprimir,
+  type PoliticaConflictos,
+  type ResultadoPrueba,
   type ListaArchivo,
   type ResultadoDescompresion,
 } from './herramientas/descomprimir';
 import {
   extraerArchivoComprimido,
   listarArchivoComprimido,
+  probarArchivoComprimido,
 } from './herramientas/descomprimirArchivos';
 import {
   CONVERSIONES,
@@ -7039,6 +7049,9 @@ export class Nucleo {
     destino: string | null;
     confirmado: boolean;
     sobrescribir?: boolean;
+    conflictos?: PoliticaConflictos;
+    contrasena?: string;
+    seleccion?: string[];
     limites?: Partial<LimitesDescomprimir>;
   }): Promise<ResultadoDescompresion> {
     if (this.descompresionEnCurso) {
@@ -7063,6 +7076,80 @@ export class Nucleo {
     } finally {
       this.descompresionEnCurso = null;
     }
+  }
+
+  /**
+   * Prueba la integridad de un archivo comprimido sin escribir nada (P11a); comparte el turno y el
+   * evento de progreso con la extracción. La contraseña solo se usa en memoria.
+   */
+  async descomprimirProbar(o: {
+    archivo: string;
+    contrasena?: string;
+    limites?: Partial<LimitesDescomprimir>;
+  }): Promise<ResultadoPrueba> {
+    if (this.descompresionEnCurso) {
+      throw new ErrorWolf('herramientas.descomprimir_ocupado', 'Ya hay una extracción en curso.');
+    }
+    const ctl = new AbortController();
+    this.descompresionEnCurso = ctl;
+    let ultimoAviso = 0;
+    try {
+      return await probarArchivoComprimido({
+        ...o,
+        senal: ctl.signal,
+        alProgreso: (p) => {
+          const ahora = Date.now();
+          if (p.actual !== '' && ahora - ultimoAviso < 120) return;
+          ultimoAviso = ahora;
+          this.eventos.emit('descomprimir:progreso', p);
+        },
+      });
+    } finally {
+      this.descompresionEnCurso = null;
+    }
+  }
+
+  /** Formatos que este equipo puede CREAR (P11a): los de `tar.exe` dependen de lo que traiga. */
+  comprimirFormatos(): Promise<Record<FormatoCompresion, boolean>> {
+    return formatosCompresion();
+  }
+
+  private compresionEnCurso: AbortController | null = null;
+
+  /**
+   * Comprime a un archivo nuevo (P11a) con progreso por `comprimir:progreso`; una a la vez.
+   * `confirmado` debe ser exactamente `true`. La contraseña no se guarda ni se registra.
+   */
+  async comprimir(
+    o: Omit<OpcionesComprimir, 'senal' | 'alProgreso' | 'antesDeAbrir' | 'limites'>,
+  ): Promise<ResultadoComprimir> {
+    if (this.compresionEnCurso) {
+      throw new ErrorWolf('herramientas.comprimir_ocupado', 'Ya hay una compresión en curso.');
+    }
+    const ctl = new AbortController();
+    this.compresionEnCurso = ctl;
+    let ultimoAviso = 0;
+    try {
+      return await comprimir({
+        ...o,
+        senal: ctl.signal,
+        alProgreso: (p) => {
+          const ahora = Date.now();
+          if (p.actual !== '' && ahora - ultimoAviso < 120) return;
+          ultimoAviso = ahora;
+          this.eventos.emit('comprimir:progreso', p);
+        },
+      });
+    } finally {
+      this.compresionEnCurso = null;
+    }
+  }
+
+  /** Cancela la compresión en curso; `false` si no había ninguna. */
+  comprimirCancelar(): boolean {
+    if (!this.compresionEnCurso) return false;
+    this.compresionEnCurso.abort();
+    return true;
   }
 
   /** Cancela la extracción en curso; `false` si no había ninguna. */
@@ -9228,6 +9315,8 @@ export class Nucleo {
     this.cerrado = true;
     // Buscar y el diff de carpetas leen disco y, en el diff, hay un proceso de trabajo: se cortan.
     this.busquedasEnCurso?.cancelarTodas();
+    this.compresionEnCurso?.abort();
+    this.descompresionEnCurso?.abort();
     this.diffCarpetasServ?.cancelar();
     this.usoDiscoServ?.cancelar();
     // Un fragmento del área de juego en marcha no sobrevive a la app.

@@ -13,11 +13,17 @@ import {
   type FileHandle,
 } from 'node:fs/promises';
 import path from 'node:path';
-import { Readable, Transform } from 'node:stream';
+import { Readable, Transform, Writable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
-import { crc32 } from 'node:zlib';
+import { crc32, createInflateRaw } from 'node:zlib';
 import yauzl from 'yauzl';
 import { ErrorWolf } from '../errores';
+import {
+  contrasenaIncorrecta,
+  descifradorAes,
+  descifradorZipCrypto,
+  type FuerzaAes,
+} from './cifradoZip';
 
 /**
  * Descomprimir un `.zip` (G2h). El archivo es un dato AJENO y no confiable: se revisa entero antes
@@ -36,7 +42,11 @@ import { ErrorWolf } from '../errores';
  *   se vuelven a contar entradas, bytes declarados y proporción por si cambió en el sitio.
  * - Si se pisa un archivo, el original se aparta en un `.anterior` aleatorio: si la extracción
  *   falla vuelve a su sitio, y si termina bien se borra.
- * - Cifrado: ni yauzl ni JSZip descifran; un zip con contraseña se rechaza con una explicación.
+ * - Cifrado (P11a): las entradas con contraseña (AES de WinZip o el ZipCrypto antiguo) se leen en
+ *   bruto del archivo y se descifran aquí (`cifradoZip`); la contraseña solo vive en memoria. Sin
+ *   contraseña se puede ver el contenido, pero no extraer ni probar.
+ * - Se puede extraer solo una SELECCIÓN, probar la integridad sin escribir nada y elegir qué hacer
+ *   con los nombres que ya existen: preguntar (por omisión), sobrescribir, renombrar u omitir.
  * - Cancelable, con progreso.
  */
 
@@ -137,7 +147,7 @@ export function revisarNombre(
 
 // ---- Formato ----
 
-const NECESITAN_7ZIP = /\.(7z|rar|tar|tgz|gz|bz2|xz|tbz2|txz|lzma|cab|iso)$/i;
+const NECESITAN_7ZIP = /\.(7z|rar|tar|tgz|gz|bz2|xz|zst|tbz2|txz|tzst|lzma|cab|iso)$/i;
 
 /** ¿Hace falta 7-Zip para este archivo? (por la extensión; no se abre nada). */
 export const necesita7zip = (archivo: string): boolean => NECESITAN_7ZIP.test(archivo);
@@ -153,7 +163,10 @@ export const invalido = (e?: unknown): ErrorWolf =>
 // ---- Análisis ----
 
 /** Formatos que sabe abrir la herramienta: ZIP por dentro y el resto con el tar de Windows. */
-export type FormatoArchivo = 'zip' | '7z' | 'rar' | 'tar' | 'tgz' | 'tbz2' | 'txz';
+export type FormatoArchivo = 'zip' | '7z' | 'rar' | 'tar' | 'tgz' | 'tbz2' | 'txz' | 'tzst';
+
+/** Qué hacer con un archivo que ya existe en el destino. */
+export type PoliticaConflictos = 'preguntar' | 'sobrescribir' | 'renombrar' | 'omitir';
 
 export type EstadoEntrada =
   'ok' | 'enlace' | 'especial' | 'cifrada' | 'metodo' | 'ruta' | 'duplicada';
@@ -169,6 +182,8 @@ export interface EntradaArchivo {
   carpeta: boolean;
   estado: EstadoEntrada;
   razon?: RazonRuta;
+  /** Entrada protegida con contraseña (se puede extraer si se da la contraseña). */
+  cifrada?: boolean;
 }
 
 export interface ListaArchivo {
@@ -186,6 +201,8 @@ export interface ListaArchivo {
   bytes: number;
   /** Enlaces simbólicos y archivos especiales que NO se crean. */
   omitidos: number;
+  /** Entradas protegidas con contraseña: para extraer o probar hay que darla. */
+  cifradas: number;
   /** Motivos por los que no se puede extraer; vacío si se puede. */
   bloqueos: Bloqueo[];
   /** Nombre del primer problema de ruta (para mostrarlo). */
@@ -211,6 +228,8 @@ export interface Escaneo {
   carpetas: number;
   bytes: number;
   omitidos: number;
+  /** Entradas con contraseña que este lector sabe descifrar (0 en los formatos de tar). */
+  cifradas?: number;
   bloqueos: Set<Bloqueo>;
   primerProblema?: string;
 }
@@ -223,6 +242,10 @@ interface OrigenZip {
   tamArchivo: number;
   /** Un lector nuevo sobre el mismo descriptor (con `zip.close()` no se cierra el archivo). */
   abrir(): Promise<yauzl.ZipFile>;
+  /** `largo` bytes desde `pos`, del mismo descriptor. */
+  leer(pos: number, largo: number): Promise<Buffer>;
+  /** Los bytes [inicio, fin) tal como están en el archivo (para las entradas cifradas). */
+  flujo(inicio: number, fin: number): Readable;
   cerrar(): Promise<void>;
 }
 
@@ -292,6 +315,12 @@ async function abrirOrigen(archivo: string): Promise<OrigenZip> {
           );
         });
       },
+      leer: async (pos, largo) => {
+        const buf = Buffer.alloc(largo);
+        const { bytesRead } = await m.read(buf, 0, largo, pos);
+        return buf.subarray(0, bytesRead);
+      },
+      flujo: (inicio, fin) => flujoDe(m, inicio, fin),
       cerrar: () => m.close().catch(() => undefined),
     };
   } catch (e) {
@@ -361,11 +390,116 @@ function clasificar(e: yauzl.Entry): EntradaArchivo {
   if (anfitrion === 3 && modo !== 0 && (modo & S_IFMT) !== S_IFREG && (modo & S_IFMT) !== S_IFDIR) {
     return { ...dato, estado: 'especial' };
   }
-  if ((e.generalPurposeBitFlag & 1) !== 0 || e.compressionMethod === 99) {
-    return { ...dato, estado: 'cifrada' };
+  const cifrada = (e.generalPurposeBitFlag & 1) !== 0 || e.compressionMethod === 99;
+  // Bit 6: «cifrado fuerte» de PKWARE (certificados), que aquí no se descifra.
+  if ((e.generalPurposeBitFlag & 0x40) !== 0) return { ...dato, estado: 'cifrada' };
+  let metodo = e.compressionMethod;
+  if (metodo === 99) {
+    const aes = extraAes(e);
+    if (!aes) return { ...dato, estado: 'metodo' };
+    metodo = aes.metodo;
   }
-  if (e.compressionMethod !== 0 && e.compressionMethod !== 8) return { ...dato, estado: 'metodo' };
-  return { ...dato, estado: 'ok' };
+  if (metodo !== 0 && metodo !== 8) return { ...dato, estado: 'metodo' };
+  return cifrada ? { ...dato, estado: 'ok', cifrada: true } : { ...dato, estado: 'ok' };
+}
+
+/** Campo extra 0x9901 de una entrada AES de WinZip: versión (1 o 2), fuerza y método real. */
+function extraAes(e: yauzl.Entry): { version: number; fuerza: FuerzaAes; metodo: number } | null {
+  const campos = (e.extraFields ?? []) as { id: number; data: Buffer }[];
+  const c = campos.find((x) => x.id === 0x9901);
+  if (!c || c.data.length < 7) return null;
+  const version = c.data.readUInt16LE(0);
+  const fuerza = c.data.readUInt8(4);
+  if ((version !== 1 && version !== 2) || (fuerza !== 1 && fuerza !== 2 && fuerza !== 3)) {
+    return null;
+  }
+  return { version, fuerza, metodo: c.data.readUInt16LE(5) };
+}
+
+const faltaContrasena = (): ErrorWolf =>
+  new ErrorWolf(
+    'herramientas.descomprimir_falta_contrasena',
+    'El archivo está protegido con contraseña: escríbala para continuar.',
+  );
+
+/**
+ * Las etapas que entregan el contenido en claro y descomprimido de una entrada. Las normales las
+ * abre yauzl; las cifradas se leen en bruto (cabecera local incluida) y se descifran aquí.
+ * `sinCrc`: las entradas AE-2 no guardan CRC (las protege su código de autenticación).
+ */
+async function etapasDeEntrada(
+  origen: OrigenZip,
+  zip: yauzl.ZipFile,
+  e: yauzl.Entry,
+  cifrada: boolean,
+  contrasena: string | undefined,
+): Promise<{ etapas: (Readable | Transform)[]; sinCrc: boolean }> {
+  if (!cifrada) {
+    const lectura = await new Promise<Readable>((res, rej) => {
+      zip.openReadStream(e, (err, s) => (err || !s ? rej(invalido(err)) : res(s as Readable)));
+    });
+    return { etapas: [lectura], sinCrc: false };
+  }
+  if (contrasena === undefined || contrasena === '') throw faltaContrasena();
+  const local = await origen.leer(e.relativeOffsetOfLocalHeader, 30);
+  if (local.length < 30 || local.readUInt32LE(0) !== 0x04034b50) throw invalido();
+  const inicio =
+    e.relativeOffsetOfLocalHeader + 30 + local.readUInt16LE(26) + local.readUInt16LE(28);
+  const fin = inicio + e.compressedSize;
+  if (fin > origen.tamArchivo) throw invalido();
+  const etapas: (Readable | Transform)[] = [origen.flujo(inicio, fin)];
+  let metodo = e.compressionMethod;
+  let sinCrc = false;
+  if (metodo === 99) {
+    const aes = extraAes(e);
+    if (!aes) throw invalido();
+    etapas.push(descifradorAes(contrasena, aes.fuerza));
+    metodo = aes.metodo;
+    sinCrc = aes.version === 2;
+  } else {
+    // Byte de comprobación: el alto del CRC o, con descriptor de datos (bit 3), el de la hora.
+    const comprobacion =
+      (e.generalPurposeBitFlag & 0x8) !== 0
+        ? (e.lastModFileTime >>> 8) & 0xff
+        : (e.crc32 >>> 24) & 0xff;
+    etapas.push(descifradorZipCrypto(contrasena, comprobacion));
+  }
+  if (metodo === 8) etapas.push(createInflateRaw());
+  return { etapas, sinCrc };
+}
+
+/** ¿Está `nombre` en la selección? Vale el propio nombre o cualquiera de sus carpetas. */
+export function filtroSeleccion(seleccion: readonly string[] | undefined): (n: string) => boolean {
+  if (seleccion === undefined) return () => true;
+  const elegidos = new Set(seleccion.map((x) => x.replace(/\\/g, '/').replace(/\/+$/, '')));
+  return (nombre) => {
+    if (elegidos.has(nombre)) return true;
+    let corte = nombre.lastIndexOf('/');
+    while (corte > 0) {
+      if (elegidos.has(nombre.slice(0, corte))) return true;
+      corte = nombre.lastIndexOf('/', corte - 1);
+    }
+    return false;
+  };
+}
+
+/** `n.txt` → `n (1).txt`, `n (2).txt`… el primero que no exista en `carpeta`. */
+export async function nombreLibreEn(carpeta: string, nombre: string): Promise<string> {
+  const { name, ext } = path.parse(nombre);
+  for (let n = 1; n <= 1000; n++) {
+    const candidato = path.join(carpeta, `${name} (${n})${ext}`);
+    if ((await existe(candidato)) === 'nada') return candidato;
+  }
+  throw new ErrorWolf('herramientas.salida_ocupada', 'No se encontró un nombre libre.');
+}
+
+/** La política pedida; «sobrescribir» solo vale con el `true` exacto de la confirmación. */
+export function politicaDe(o: {
+  conflictos?: PoliticaConflictos;
+  sobrescribir?: boolean;
+}): PoliticaConflictos {
+  if (o.conflictos === 'renombrar' || o.conflictos === 'omitir') return o.conflictos;
+  return o.sobrescribir === true ? 'sobrescribir' : 'preguntar';
 }
 
 /** Lee el directorio central entero (sin descomprimir nada) y junta lo que impide extraer. */
@@ -379,6 +513,7 @@ async function escanear(origen: OrigenZip, lim: LimitesDescomprimir): Promise<Es
     carpetas: 0,
     bytes: 0,
     omitidos: 0,
+    cifradas: 0,
     bloqueos: new Set(),
   };
   const vistos = new Set<string>();
@@ -435,6 +570,7 @@ async function escanear(origen: OrigenZip, lim: LimitesDescomprimir): Promise<Es
       vistos.add(clave);
       r.archivos++;
       r.bytes += x.tam;
+      if (x.cifrada) r.cifradas = (r.cifradas ?? 0) + 1;
       if (x.tam > lim.umbralProporcion && x.tam / Math.max(1, x.comprimido) > lim.proporcion) {
         r.bloqueos.add('proporcion');
       }
@@ -534,6 +670,7 @@ export async function listarArchivo(archivo: string, o: OpcionesLista = {}): Pro
     carpetas: esc.carpetas,
     bytes: esc.bytes,
     omitidos: esc.omitidos,
+    cifradas: esc.cifradas ?? 0,
     bloqueos: [...esc.bloqueos],
     ...(esc.primerProblema ? { primerProblema: esc.primerProblema } : {}),
     conflictos: conflictos.slice(0, 200),
@@ -561,6 +698,21 @@ export interface OpcionesExtraccion {
   confirmado: boolean;
   /** Debe ser exactamente `true` para pisar archivos que ya existen. */
   sobrescribir?: boolean;
+  /**
+   * Qué hacer con los archivos que ya existen: `preguntar` (por omisión: no se extrae y se dice
+   * cuáles son), `sobrescribir` (además exige `sobrescribir === true`), `renombrar` (el nuevo sale
+   * como `nombre (1).ext`) u `omitir` (se deja el que había).
+   */
+  conflictos?: PoliticaConflictos;
+  /** Contraseña del archivo (solo ZIP). Nunca se registra ni se guarda. */
+  contrasena?: string;
+  /** Extraer solo estas entradas (rutas del listado; una carpeta trae todo lo que contiene). */
+  seleccion?: string[];
+  /**
+   * Con un archivo en partes ya unido en un temporal: la ruta «lógica» junto a la que se crea la
+   * carpeta nueva (si no, saldría junto al temporal).
+   */
+  nombreBase?: string;
   limites?: Partial<LimitesDescomprimir>;
   senal?: AbortSignal;
   alProgreso?: (p: ProgresoDescompresion) => void;
@@ -576,7 +728,30 @@ export interface ResultadoDescompresion {
   /** Enlaces y archivos especiales que no se crearon. */
   omitidos: number;
   sobrescritos: number;
+  /** Archivos que ya existían y salieron con otro nombre (`nombre (1).ext`). */
+  renombrados: number;
+  /** Archivos que ya existían y se dejaron como estaban. */
+  saltados: number;
   cancelado: boolean;
+}
+
+/** Resultado de probar la integridad: no se escribe nada en el disco. */
+export interface ResultadoPrueba {
+  correcto: boolean;
+  archivos: number;
+  bytes: number;
+  /** Entradas que no se pudieron leer bien (hasta 50). */
+  fallos: string[];
+  fallosTotal: number;
+  cancelado: boolean;
+}
+
+export interface OpcionesPrueba {
+  archivo: string;
+  contrasena?: string;
+  limites?: Partial<LimitesDescomprimir>;
+  senal?: AbortSignal;
+  alProgreso?: (p: ProgresoDescompresion) => void;
 }
 
 export const peligroso = (nombre: string): ErrorWolf =>
@@ -660,9 +835,23 @@ async function extraerDesde(
   origen: OrigenZip,
 ): Promise<ResultadoDescompresion> {
   const limites = acotarLimites(o.limites);
-  const esc = await escanear(origen, limites);
-  const bloqueo = errorDeBloqueos(esc, limites);
+  const completo = await escanear(origen, limites);
+  const bloqueo = errorDeBloqueos(completo, limites);
   if (bloqueo) throw bloqueo;
+  // Solo lo elegido cuenta para los totales, los conflictos y lo que se escribe; la revisión de
+  // seguridad de arriba es siempre del archivo ENTERO.
+  const elegida = filtroSeleccion(o.seleccion);
+  const esc = seleccionar(completo, elegida);
+  if (o.seleccion !== undefined && esc.archivos + esc.carpetas === 0) {
+    throw new ErrorWolf(
+      'herramientas.descomprimir_seleccion',
+      'No hay nada seleccionado para extraer.',
+    );
+  }
+  if ((esc.cifradas ?? 0) > 0 && (o.contrasena === undefined || o.contrasena === '')) {
+    throw faltaContrasena();
+  }
+  const politica = politicaDe(o);
 
   // Destino: una carpeta existente (con lo que se pisaría) o una NUEVA junto al archivo.
   const creadas: string[] = [];
@@ -681,8 +870,10 @@ async function extraerDesde(
       );
     }
     if (estado === 'carpeta') {
-      const pisados = await conflictosEn(raiz, esc);
-      if (pisados.length > 0 && o.sobrescribir !== true) {
+      // Con «renombrar» u «omitir» nada se pisa: no hace falta saber qué existe de antemano.
+      const pisados =
+        politica === 'renombrar' || politica === 'omitir' ? [] : await conflictosEn(raiz, esc);
+      if (pisados.length > 0 && politica !== 'sobrescribir') {
         throw new ErrorWolf(
           'herramientas.descomprimir_pisa',
           'Hay archivos que ya existen y se pisarían: falta la confirmación para sobrescribir.',
@@ -694,7 +885,7 @@ async function extraerDesde(
       raizCreada = true;
     }
   } else {
-    const { dir, name } = path.parse(o.archivo);
+    const { dir, name } = path.parse(o.nombreBase ?? o.archivo);
     const base = path.join(dir, name || 'extraido');
     raiz = base;
     for (let n = 0; ; n++) {
@@ -727,6 +918,8 @@ async function extraerDesde(
     bytes: 0,
     omitidos: 0,
     sobrescritos: 0,
+    renombrados: 0,
+    saltados: 0,
     cancelado: false,
   };
   const progreso = (actual: string): void =>
@@ -804,12 +997,14 @@ async function extraerDesde(
       if (x.estado !== 'ok') throw peligroso(x.nombre);
       const clave = x.nombre.normalize('NFC').toLowerCase();
       if (x.carpeta) {
+        if (!elegida(x.nombre)) continue;
         await asegurarCarpeta(x.nombre);
         resultado.carpetas++;
         continue;
       }
       if (vistos.has(clave)) throw peligroso(x.nombre);
       vistos.add(clave);
+      if (!elegida(x.nombre)) continue;
       declarados += x.tam;
       if (declarados > limites.bytes) throw errorDemasiado('bytes', limites);
       if (
@@ -824,8 +1019,17 @@ async function extraerDesde(
       const partes = x.nombre.split('/');
       const nombreArchivo = partes.pop()!;
       const carpeta = await asegurarCarpeta(partes.join('/'));
-      const final = path.join(carpeta, nombreArchivo);
-      const previo = await existe(final);
+      let final = path.join(carpeta, nombreArchivo);
+      let previo = await existe(final);
+      if (previo !== 'nada' && politica === 'omitir') {
+        resultado.saltados++;
+        continue;
+      }
+      if (previo !== 'nada' && politica === 'renombrar') {
+        final = await nombreLibreEn(carpeta, nombreArchivo);
+        previo = 'nada';
+        resultado.renombrados++;
+      }
       if (previo === 'carpeta') {
         throw new ErrorWolf(
           'herramientas.descomprimir_conflicto',
@@ -835,7 +1039,7 @@ async function extraerDesde(
           },
         );
       }
-      if (previo === 'archivo' && o.sobrescribir !== true) {
+      if (previo === 'archivo' && politica !== 'sobrescribir') {
         throw new ErrorWolf(
           'herramientas.descomprimir_pisa',
           'Hay archivos que ya existen y no se pisan.',
@@ -850,9 +1054,13 @@ async function extraerDesde(
         carpeta,
         `${nombreArchivo}.${randomBytes(4).toString('hex')}.parcial`,
       );
-      const lectura = await new Promise<NodeJS.ReadableStream>((res, rej) => {
-        zip.openReadStream(e, (err, s) => (err || !s ? rej(invalido(err)) : res(s)));
-      });
+      const { etapas, sinCrc } = await etapasDeEntrada(
+        origen,
+        zip,
+        e,
+        x.cifrada === true,
+        o.contrasena,
+      );
       const handle = await open(parcial, 'wx');
       let delArchivo = 0;
       let crc = 0;
@@ -872,9 +1080,16 @@ async function extraerDesde(
       });
       try {
         const salida = handle.createWriteStream();
-        if (o.senal) await pipeline(lectura, contar, salida, { signal: o.senal });
-        else await pipeline(lectura, contar, salida);
-        if (delArchivo !== x.tam || crc !== e.crc32) throw invalido();
+        const cadena = [...etapas, contar, salida] as unknown as [
+          Readable,
+          ...Transform[],
+          Writable,
+        ];
+        if (o.senal) await pipeline(cadena, { signal: o.senal });
+        else await pipeline(cadena);
+        if (delArchivo !== x.tam || (!sinCrc && crc !== e.crc32)) {
+          throw x.cifrada ? contrasenaIncorrecta() : invalido();
+        }
         if (previo === 'archivo') {
           const anterior = `${final}.${randomBytes(4).toString('hex')}.anterior`;
           await rename(final, anterior);
@@ -915,6 +1130,10 @@ async function extraerDesde(
           resultado.cancelado = true;
           break;
         }
+        // Con la contraseña equivocada, lo descifrado es ruido: el fallo de zlib es ese, no otro.
+        if (x.cifrada && !(err instanceof ErrorWolf) && errorDeContenido(err)) {
+          throw contrasenaIncorrecta();
+        }
         throw errorDeContenido(err) ?? err;
       }
       await handle.close().catch(() => undefined);
@@ -932,4 +1151,129 @@ async function extraerDesde(
   // Terminó bien (o se canceló a petición): los originales apartados ya no hacen falta.
   for (const { anterior } of pisados) await rm(anterior, { force: true }).catch(() => undefined);
   return resultado;
+}
+
+/** El escaneo reducido a lo elegido (las mismas entradas si no hay selección). */
+export function seleccionar(esc: Escaneo, elegida: (nombre: string) => boolean): Escaneo {
+  const entradas = esc.entradas.filter((x) => x.estado !== 'ok' || elegida(x.nombre));
+  const archivos = entradas.filter((x) => x.estado === 'ok' && !x.carpeta);
+  return {
+    ...esc,
+    entradas,
+    archivos: archivos.length,
+    carpetas: entradas.filter((x) => x.estado === 'ok' && x.carpeta).length,
+    bytes: archivos.reduce((s, x) => s + x.tam, 0),
+    ...(esc.cifradas === undefined
+      ? {}
+      : { cifradas: archivos.filter((x) => x.cifrada === true).length }),
+  };
+}
+
+const MAX_FALLOS = 50;
+
+/**
+ * Prueba la integridad de un ZIP: lee, descifra y descomprime cada entrada y comprueba su tamaño y
+ * su CRC, sin escribir nada en el disco. Valen los mismos topes que al extraer (con los bytes
+ * REALES), así que probar una bomba tampoco llena la memoria ni tarda sin fin.
+ */
+export async function probarArchivo(o: OpcionesPrueba): Promise<ResultadoPrueba> {
+  if (necesita7zip(o.archivo)) {
+    throw new ErrorWolf(
+      'herramientas.descomprimir_necesita_7zip',
+      'Este formato necesita 7-Zip instalado.',
+    );
+  }
+  const limites = acotarLimites(o.limites);
+  const origen = await abrirOrigen(o.archivo);
+  const r: ResultadoPrueba = {
+    correcto: true,
+    archivos: 0,
+    bytes: 0,
+    fallos: [],
+    fallosTotal: 0,
+    cancelado: false,
+  };
+  try {
+    const esc = await escanear(origen, limites);
+    const bloqueo = errorDeBloqueos(esc, limites);
+    if (bloqueo) throw bloqueo;
+    if ((esc.cifradas ?? 0) > 0 && (o.contrasena === undefined || o.contrasena === '')) {
+      throw faltaContrasena();
+    }
+    const progreso = (actual: string): void =>
+      o.alProgreso?.({
+        archivosHechos: r.archivos + r.fallosTotal,
+        archivosTotal: esc.archivos,
+        bytesHechos: r.bytes,
+        bytesTotal: esc.bytes,
+        actual,
+      });
+    const zip = await origen.abrir();
+    try {
+      progreso('');
+      for (;;) {
+        if (o.senal?.aborted) {
+          r.cancelado = true;
+          break;
+        }
+        const e = await siguiente(zip);
+        if (e === null) break;
+        const x = clasificar(e);
+        if (x.estado !== 'ok' || x.carpeta) continue;
+        let delArchivo = 0;
+        let crc = 0;
+        const contar = new Writable({
+          write(trozo: Buffer, _c, cb) {
+            delArchivo += trozo.length;
+            r.bytes += trozo.length;
+            crc = crc32(trozo, crc);
+            if (delArchivo > x.tam || r.bytes > limites.bytes) {
+              cb(errorDemasiado('bytes', limites));
+              return;
+            }
+            progreso(x.nombre);
+            cb();
+          },
+        });
+        try {
+          const { etapas, sinCrc } = await etapasDeEntrada(
+            origen,
+            zip,
+            e,
+            x.cifrada === true,
+            o.contrasena,
+          );
+          const cadena = [...etapas, contar] as unknown as [Readable, ...Transform[], Writable];
+          if (o.senal) await pipeline(cadena, { signal: o.senal });
+          else await pipeline(cadena);
+          if (delArchivo !== x.tam || (!sinCrc && crc !== e.crc32)) throw invalido();
+          r.archivos++;
+        } catch (err) {
+          if (o.senal?.aborted) {
+            r.cancelado = true;
+            break;
+          }
+          const wolf = err instanceof ErrorWolf ? err : null;
+          // La contraseña equivocada o un tope superado no son «un archivo dañado»: cortan la prueba.
+          if (
+            wolf &&
+            (wolf.codigo === 'herramientas.descomprimir_contrasena' ||
+              wolf.codigo === 'herramientas.descomprimir_falta_contrasena' ||
+              wolf.codigo === 'herramientas.descomprimir_demasiado')
+          ) {
+            throw wolf;
+          }
+          r.correcto = false;
+          r.fallosTotal++;
+          if (r.fallos.length < MAX_FALLOS) r.fallos.push(x.nombre.slice(0, 200));
+        }
+      }
+      progreso('');
+    } finally {
+      zip.close();
+    }
+    return r;
+  } finally {
+    await origen.cerrar();
+  }
 }

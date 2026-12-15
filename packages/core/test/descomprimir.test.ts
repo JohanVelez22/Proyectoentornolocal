@@ -144,9 +144,12 @@ describe('listarArchivo', () => {
       { nombre: 'secreta.txt', datos: 'x', flags: 1 },
     ]);
     const l = await listarArchivo(zip);
-    expect(l.entradas.map((e) => e.estado)).toEqual(['ruta', 'ok', 'duplicada', 'cifrada']);
+    // P11a: una entrada con contraseña ya no bloquea (se puede dar la contraseña): se marca.
+    expect(l.entradas.map((e) => e.estado)).toEqual(['ruta', 'ok', 'duplicada', 'ok']);
+    expect(l.entradas[3]?.cifrada).toBe(true);
+    expect(l.cifradas).toBe(1);
     expect(l.entradas[0]?.razon).toBe('subida');
-    expect([...l.bloqueos].sort()).toEqual(['cifrada', 'duplicada', 'ruta']);
+    expect([...l.bloqueos].sort()).toEqual(['duplicada', 'ruta']);
   });
 
   it('un archivo que no es un zip es un error del catalogo, no una excepcion generica', async () => {
@@ -273,10 +276,10 @@ describe('extraerArchivo', () => {
     expect(arbol(r.destino)).toEqual(['real.txt']);
   });
 
-  it('un archivo cifrado se rechaza con un motivo claro', async () => {
+  it('un archivo cifrado, sin contraseña, se rechaza con un motivo claro', async () => {
     const zip = hacerZip('c.zip', [{ nombre: 'a.txt', datos: 'x', flags: 1 }]);
     expect(await codigoDe(extraerArchivo({ archivo: zip, ...ABRIR }))).toBe(
-      'herramientas.descomprimir_cifrado',
+      'herramientas.descomprimir_falta_contrasena',
     );
     expect(arbol(dir)).toEqual(['c.zip']);
   });
