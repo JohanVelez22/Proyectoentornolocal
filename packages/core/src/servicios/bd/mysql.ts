@@ -1,5 +1,5 @@
 import { existsSync } from 'node:fs';
-import { mkdir, rm, writeFile } from 'node:fs/promises';
+import { mkdir, open, rm, writeFile } from 'node:fs/promises';
 import { randomUUID } from 'node:crypto';
 import path from 'node:path';
 import type { DefProceso } from '../../procesos/supervisor';
@@ -119,7 +119,14 @@ export function defMysql(v: VarianteMysql): DefServicio {
         // init-file durante --initialize, cuando el usuario root ya existe.
         const sql = path.join(c.rutas.tmp(), `init-${randomUUID()}.sql`);
         try {
-          await writeFile(sql, sqlRoot(clave), 'utf8');
+          // Lleva la clave de root: se crea nuevo y solo para el usuario (0600), nunca con los
+          // permisos por defecto de la carpeta temporal.
+          const f = await open(sql, 'wx', 0o600);
+          try {
+            await f.writeFile(sqlRoot(clave), 'utf8');
+          } finally {
+            await f.close();
+          }
           const r = await c.exec(exe(c, servidor), [
             `--defaults-file=${ini}`,
             '--initialize-insecure',
