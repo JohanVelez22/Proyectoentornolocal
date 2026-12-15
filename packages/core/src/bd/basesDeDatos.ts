@@ -28,6 +28,7 @@ import {
   type ResultadoCrearBasePg,
 } from './clientePostgres';
 import { bloqueEnv, type DatosConexion, type MotorBd } from './env';
+import type { InventarioTraslado, NombresTraslado, ResultadoCompletar } from './traslado';
 import {
   leerEsquemaMysql,
   leerEsquemaPostgres,
@@ -522,6 +523,39 @@ export class BasesDeDatos {
   async entregarBase(objetivo: ObjetivoBd, base: string, usuario: string): Promise<void> {
     if (motorDe(objetivo) !== 'postgresql') return;
     await this.conPostgres((c) => c.entregarBase(base, usuario), objetivo);
+  }
+
+  /**
+   * Antes de trasladar `base` a otra instancia (cambio de versión): sus objetos y sus usuarios,
+   * con la huella de la clave, nunca la clave. Solo para pasárselo a `completarTraslado`.
+   */
+  async inventarioTraslado(objetivo: ObjetivoBd, base: string): Promise<InventarioTraslado | null> {
+    const motor = motorDe(objetivo);
+    if (motor === 'mongodb') return null;
+    if (motor === 'postgresql') {
+      return this.conPostgres((c) => c.inventarioTraslado(base), objetivo);
+    }
+    return this.conMysql(objetivo, (c) => c.inventarioTraslado(base, motor));
+  }
+
+  /**
+   * Tras restaurar `base` en `objetivo`: compara con el inventario del origen, vuelve a crear lo
+   * que el volcado no trajo y copia los usuarios de la base. Devuelve avisos para la persona.
+   */
+  async completarTraslado(
+    objetivo: ObjetivoBd,
+    base: string,
+    inventario: InventarioTraslado,
+    nombres: NombresTraslado,
+  ): Promise<ResultadoCompletar> {
+    const motor = motorDe(objetivo);
+    if (inventario.motor === 'postgresql') {
+      if (motor !== 'postgresql') throw new Error('El inventario es de otro motor.');
+      return this.conPostgres((c) => c.completarTraslado(base, inventario, nombres), objetivo);
+    }
+    if (motor !== 'mysql' && motor !== 'mariadb')
+      throw new Error('El inventario es de otro motor.');
+    return this.conMysql(objetivo, (c) => c.completarTraslado(base, inventario, nombres));
   }
 
   /** Deja la base vacía: vuelta atrás de una restauración de esquema fallida. */

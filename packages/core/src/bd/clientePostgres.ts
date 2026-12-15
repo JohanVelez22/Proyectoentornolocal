@@ -1,6 +1,14 @@
 import { randomBytes } from 'node:crypto';
 import pg from 'pg';
 import {
+  completarPg,
+  inventarioPg,
+  type ConexionesPg,
+  type InventarioPg,
+  type NombresTraslado,
+  type ResultadoCompletar,
+} from './traslado';
+import {
   hashScramSha256,
   nombreTemporal,
   NOMBRE_TEMPORAL,
@@ -515,7 +523,12 @@ export class ClientePostgres {
    * usuario propio del proyecto, que no es superusuario ni tiene roles `pg_*`: así el proyecto
    * puede usar las tablas que trajo la plantilla.
    */
-  async entregarBase(base: string, usuario: string): Promise<void> {
+  async entregarBase(
+    base: string,
+    usuario: string,
+    /** `aislar: false`: no cierra la base a los demás (un traslado conserva cómo estaba). */
+    o: { aislar?: boolean } = {},
+  ): Promise<void> {
     validarNombrePg(base);
     if (ROLES_RESERVADOS.includes(usuario) || /^pg_/i.test(usuario)) {
       throw errorUsuarioPrivilegiado(usuario);
@@ -524,11 +537,45 @@ export class ClientePostgres {
     const rol = id(usuario);
     const hay = await this.filas('SELECT 1 AS n FROM pg_roles WHERE rolname = $1', [dueno]);
     await this.filas(`ALTER DATABASE ${id(base)} OWNER TO ${rol}`);
-    await this.aislarBase(base, usuario);
+    if (o.aislar !== false) await this.aislarBase(base, usuario);
     if (hay.length === 0) return;
     await this.enBase(base, async (q) => {
       await q.query(`REASSIGN OWNED BY ${id(dueno)} TO ${rol}`);
     });
+  }
+
+  /** Inventario de `base` antes de trasladarla a otra instancia (ver `traslado.ts`). */
+  async inventarioTraslado(base: string): Promise<InventarioPg> {
+    validarNombrePg(base);
+    return inventarioPg(this.conexionesTraslado(base), base);
+  }
+
+  /** Tras restaurar `base` en esta instancia: compara con el inventario y la devuelve a su dueño. */
+  async completarTraslado(
+    base: string,
+    inv: InventarioPg,
+    nombres: NombresTraslado,
+  ): Promise<ResultadoCompletar> {
+    validarNombrePg(base);
+    return completarPg(
+      {
+        ...this.conexionesTraslado(base),
+        entregar: (usuario, aislar) => this.entregarBase(base, usuario, { aislar }),
+      },
+      base,
+      inv,
+      nombres,
+    );
+  }
+
+  private conexionesTraslado(base: string): ConexionesPg {
+    return {
+      admin: (sql, params) => this.filas(sql, params),
+      enBase: (fn) =>
+        this.enBase(base, (q) =>
+          fn(async (sql, params) => (await q.query(sql, params)).rows as Record<string, unknown>[]),
+        ),
+    };
   }
 
   /**

@@ -232,6 +232,7 @@ export class Servicios {
       ...(d.existePid ? { existePid: d.existePid } : {}),
       ...(d.instalarVersion ? { instalarVersion: d.instalarVersion } : {}),
       ...(d.respaldo ? { respaldo: d.respaldo } : {}),
+      ...(d.leerSitios ? { leerSitios: d.leerSitios } : {}),
       ...(d.fsCopia ? { fsCopia: d.fsCopia } : {}),
       ...(d.reloj ? { reloj: d.reloj } : {}),
       ...(d.plazoSaludMs !== undefined ? { plazoSaludMs: d.plazoSaludMs } : {}),
