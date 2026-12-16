@@ -160,7 +160,7 @@ export function analizarCron(entrada: string): ResultadoCron {
   if (limpio.startsWith('@')) {
     const clave = limpio.toLowerCase();
     if (clave === '@reboot') return { ok: false, error: { codigo: 'reboot' } };
-    const traducido = ATAJOS[clave];
+    const traducido = Object.hasOwn(ATAJOS, clave) ? ATAJOS[clave] : undefined;
     if (!traducido) return { ok: false, error: { codigo: 'valor', texto: limpio } };
     atajo = clave;
     expresion = traducido;
@@ -226,6 +226,27 @@ export function resumirCron(cron: CronAnalizado): ResumenCron {
     if (elMes !== null) return { tipo: 'anual', mes: elMes, dia: d, hora: h, minuto: m };
   }
   return { tipo: 'general' };
+}
+
+/**
+ * Lo que la frase del resumen callaría y conviene decir aparte:
+ * - «cada N minutos/horas» con un N que no divide a 60 (o a 24): cron no cuenta de corrido, vuelve
+ *   a empezar en cada hora (o día). Un paso de 45 en el minuto son los minutos 0 y 45, no «cada 45 minutos».
+ * - un día 29, 30 o 31 de cada mes: los meses que no lo tienen se saltan.
+ */
+export type NotaCron =
+  | { tipo: 'reinicioHora'; minutos: number[] }
+  | { tipo: 'reinicioDia'; horas: number[]; minuto: number }
+  | { tipo: 'mesesSinDia'; dia: number };
+
+export function notasCron(cron: CronAnalizado): NotaCron[] {
+  const r = resumirCron(cron);
+  if (r.tipo === 'cadaNMinutos' && 60 % r.n !== 0)
+    return [{ tipo: 'reinicioHora', minutos: [...cron.campos.minuto.valores] }];
+  if (r.tipo === 'cadaNHoras' && 24 % r.n !== 0)
+    return [{ tipo: 'reinicioDia', horas: [...cron.campos.hora.valores], minuto: r.minuto }];
+  if (r.tipo === 'mensual' && r.dia >= 29) return [{ tipo: 'mesesSinDia', dia: r.dia }];
+  return [];
 }
 
 /**

@@ -268,7 +268,10 @@ const DE_ENTIDAD: Readonly<Record<string, string>> = {
  * que no es ASCII pasa a su número (`é` → `&#233;`), para archivos sin UTF-8.
  */
 export function codificarHtml(texto: string, todo = false): string {
-  const basico = texto.replace(/[&<>"']/g, (c) => A_ENTIDAD[c] ?? c);
+  const basico = texto.replace(
+    /[&<>"']/g,
+    (c) => (Object.hasOwn(A_ENTIDAD, c) ? A_ENTIDAD[c] : undefined) ?? c,
+  );
   return todo ? basico.replace(/[^\p{ASCII}]/gu, (c) => `&#${c.codePointAt(0) ?? 0};`) : basico;
 }
 
@@ -285,7 +288,8 @@ export function decodificarHtml(texto: string): HtmlDecodificado {
     /&(?:#(\d{1,7})|#[xX]([0-9a-fA-F]{1,6})|([A-Za-z][A-Za-z0-9]{1,31}));/g,
     (todo, dec?: string, hex?: string, nombreEntidad?: string) => {
       if (nombreEntidad !== undefined) {
-        const c = DE_ENTIDAD[nombreEntidad];
+        // Object.hasOwn: «&constructor;» no debe leer lo que la tabla hereda de Object.
+        const c = Object.hasOwn(DE_ENTIDAD, nombreEntidad) ? DE_ENTIDAD[nombreEntidad] : undefined;
         if (c === undefined) desconocidas.add(todo);
         return c ?? todo;
       }

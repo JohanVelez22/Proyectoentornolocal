@@ -147,6 +147,22 @@ describe('texto: entidades HTML', () => {
     );
   });
 
+  it('un nombre que coincide con algo heredado de Object no es una entidad', () => {
+    for (const nombre of [
+      'constructor',
+      'toString',
+      'valueOf',
+      'hasOwnProperty',
+      'isPrototypeOf',
+    ]) {
+      expect(decodificarHtml(`&${nombre};`), nombre).toEqual({
+        salida: `&${nombre};`,
+        desconocidas: [`&${nombre};`],
+      });
+    }
+    expect(decodificarHtml('&__proto__;').salida).toBe('&__proto__;');
+  });
+
   it('ida y vuelta devuelve el texto original', () => {
     const original = `<p class="a">1 < 2 && 'x' > "y" — año</p>`;
     expect(decodificarHtml(codificarHtml(original)).salida).toBe(original);

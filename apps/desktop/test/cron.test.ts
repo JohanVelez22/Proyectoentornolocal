@@ -6,6 +6,7 @@ import {
   EJEMPLOS_CRON,
   lineasLaravel,
   metodoLaravel,
+  notasCron,
   proximasEjecuciones,
   resumirCron,
   type CronAnalizado,
@@ -249,5 +250,52 @@ describe('cron: armar con opciones', () => {
     for (const cada of [1, 2, 30, 59]) {
       expect(analizarCron(armarCron({ tipo: 'minutos', cada })).ok).toBe(true);
     }
+  });
+});
+
+describe('cron: notas que evitan una frase engañosa', () => {
+  it('«cada N minutos» con N que no divide a 60: la cuenta vuelve a empezar en cada hora', () => {
+    expect(notasCron(cron('*/45 * * * *'))).toEqual([{ tipo: 'reinicioHora', minutos: [0, 45] }]);
+    expect(notasCron(cron('*/7 * * * *'))).toEqual([
+      { tipo: 'reinicioHora', minutos: [0, 7, 14, 21, 28, 35, 42, 49, 56] },
+    ]);
+    for (const n of [1, 2, 3, 4, 5, 6, 10, 12, 15, 20, 30]) {
+      expect(notasCron(cron(`*/${n} * * * *`)), String(n)).toEqual([]);
+    }
+  });
+
+  it('«cada N horas» con N que no divide a 24: la cuenta vuelve a empezar cada día', () => {
+    expect(notasCron(cron('0 */5 * * *'))).toEqual([
+      { tipo: 'reinicioDia', horas: [0, 5, 10, 15, 20], minuto: 0 },
+    ]);
+    expect(notasCron(cron('30 */7 * * *'))).toEqual([
+      { tipo: 'reinicioDia', horas: [0, 7, 14, 21], minuto: 30 },
+    ]);
+    for (const n of [2, 3, 4, 6, 8, 12]) {
+      expect(notasCron(cron(`0 */${n} * * *`)), String(n)).toEqual([]);
+    }
+  });
+
+  it('mensual con día 29, 30 o 31: los meses sin ese día se saltan', () => {
+    for (const dia of [29, 30, 31]) {
+      expect(notasCron(cron(`0 9 ${dia} * *`)), String(dia)).toEqual([
+        { tipo: 'mesesSinDia', dia },
+      ]);
+    }
+    expect(notasCron(cron('0 9 28 * *'))).toEqual([]);
+    expect(notasCron(cron('0 9 1 * *'))).toEqual([]);
+  });
+
+  it('lo que arman las opciones guiadas lleva la misma nota', () => {
+    expect(notasCron(cron(armarCron({ tipo: 'minutos', cada: 45 })))).toEqual([
+      { tipo: 'reinicioHora', minutos: [0, 45] },
+    ]);
+    expect(notasCron(cron(armarCron({ tipo: 'horas', cada: 5, minuto: 0 })))[0]?.tipo).toBe(
+      'reinicioDia',
+    );
+    expect(notasCron(cron(armarCron({ tipo: 'mensual', dia: 31, hora: 8, minuto: 0 })))).toEqual([
+      { tipo: 'mesesSinDia', dia: 31 },
+    ]);
+    expect(notasCron(cron('0 8 * * 1'))).toEqual([]);
   });
 });

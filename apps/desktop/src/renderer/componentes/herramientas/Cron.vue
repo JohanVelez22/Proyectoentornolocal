@@ -13,6 +13,7 @@ import {
   horaTexto,
   lineasLaravel,
   MAX_LARGO_CRON,
+  notasCron,
   proximasEjecuciones,
   resumirCron,
   zonaLocal,
@@ -100,6 +101,15 @@ function fraseResumen(c: CronAnalizado): string {
     default:
       return t.resumen.general;
   }
+}
+
+function frasesNotas(c: CronAnalizado): string[] {
+  return notasCron(c).map((n) => {
+    if (n.tipo === 'reinicioHora') return t.notas.reinicioHora(enLista(n.minutos.map(String)));
+    if (n.tipo === 'reinicioDia')
+      return t.notas.reinicioDia(enLista(n.horas.map((h) => horaTexto(h, n.minuto))));
+    return t.notas.mesesSinDia(n.dia);
+  });
 }
 
 function fraseError(e: ErrorCron): string {
@@ -327,6 +337,15 @@ watch(
             <p class="resumen" aria-live="polite" data-testid="cron-resumen">
               {{ fraseResumen(cron) }}
             </p>
+            <p
+              v-for="nota in frasesNotas(cron)"
+              :key="nota"
+              class="nota"
+              role="note"
+              data-testid="cron-nota"
+            >
+              {{ nota }}
+            </p>
             <dl class="tabla" data-testid="cron-campos">
               <template v-for="c in campos" :key="c.id">
                 <dt>
@@ -499,6 +518,14 @@ watch(
   margin: 0;
   font-size: var(--wc-texto-lg);
   font-weight: 600;
+}
+.nota {
+  margin: 0;
+  padding: var(--wc-esp-2) var(--wc-esp-3);
+  border: 1px solid var(--wc-borde);
+  border-left: 3px solid var(--wc-etiqueta-aviso);
+  border-radius: var(--wc-radio-sm);
+  font-size: var(--wc-texto-sm);
 }
 .tabla {
   display: grid;

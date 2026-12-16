@@ -27,6 +27,14 @@ const es = {
     anual: (fecha: string, hora: string) => `Una vez al año: el ${fecha} a las ${hora}.`,
     general: 'Se ejecuta en cada minuto que cumple todas las condiciones de la tabla.',
   },
+  notas: {
+    reinicioHora: (minutos: string) =>
+      `La cuenta vuelve a empezar en cada hora: se ejecuta en los minutos ${minutos}.`,
+    reinicioDia: (horas: string) =>
+      `La cuenta vuelve a empezar cada día: se ejecuta a las ${horas}.`,
+    mesesSinDia: (dia: number) =>
+      `Los meses que no tienen día ${dia} se saltan: en ellos no se ejecuta.`,
+  },
   campos: {
     minuto: 'Minuto',
     hora: 'Hora',
@@ -107,6 +115,11 @@ const en: TextosCron = {
     anual: (fecha, hora) => `Once a year: on ${fecha} at ${hora}.`,
     general: 'It runs on every minute that meets all the conditions in the table.',
   },
+  notas: {
+    reinicioHora: (minutos) => `The count starts again every hour: it runs at minutes ${minutos}.`,
+    reinicioDia: (horas) => `The count starts again every day: it runs at ${horas}.`,
+    mesesSinDia: (dia) => `Months that have no day ${dia} are skipped: it does not run in them.`,
+  },
   campos: {
     minuto: 'Minute',
     hora: 'Hour',
@@ -183,6 +196,13 @@ const fr: TextosCron = {
     mensual: (dia, hora) => `Le ${dia} de chaque mois à ${hora}.`,
     anual: (fecha, hora) => `Une fois par an : le ${fecha} à ${hora}.`,
     general: 'Elle s’exécute à chaque minute qui remplit toutes les conditions du tableau.',
+  },
+  notas: {
+    reinicioHora: (minutos) =>
+      `Le compte repart à chaque heure : elle s’exécute aux minutes ${minutos}.`,
+    reinicioDia: (horas) => `Le compte repart chaque jour : elle s’exécute à ${horas}.`,
+    mesesSinDia: (dia) =>
+      `Les mois qui n’ont pas de jour ${dia} sont sautés : elle ne s’y exécute pas.`,
   },
   campos: {
     minuto: 'Minute',
@@ -263,6 +283,12 @@ const pt: TextosCron = {
     anual: (fecha, hora) => `Uma vez por ano: em ${fecha} às ${hora}.`,
     general: 'É executada em cada minuto que cumpre todas as condições da tabela.',
   },
+  notas: {
+    reinicioHora: (minutos) =>
+      `A contagem recomeça a cada hora: é executada nos minutos ${minutos}.`,
+    reinicioDia: (horas) => `A contagem recomeça a cada dia: é executada às ${horas}.`,
+    mesesSinDia: (dia) => `Os meses que não têm dia ${dia} são pulados: neles não é executada.`,
+  },
   campos: {
     minuto: 'Minuto',
     hora: 'Hora',
@@ -339,6 +365,13 @@ const de: TextosCron = {
     mensual: (dia, hora) => `Am ${dia}. jedes Monats um ${hora}.`,
     anual: (fecha, hora) => `Einmal im Jahr: am ${fecha} um ${hora}.`,
     general: 'Er läuft in jeder Minute, die alle Bedingungen der Tabelle erfüllt.',
+  },
+  notas: {
+    reinicioHora: (minutos) =>
+      `Die Zählung beginnt jede Stunde neu: Er läuft in den Minuten ${minutos}.`,
+    reinicioDia: (horas) => `Die Zählung beginnt jeden Tag neu: Er läuft um ${horas}.`,
+    mesesSinDia: (dia) =>
+      `Monate ohne den Tag ${dia} werden übersprungen: In ihnen läuft er nicht.`,
   },
   campos: {
     minuto: 'Minute',
@@ -418,6 +451,11 @@ const hi: TextosCron = {
     anual: (fecha, hora) => `साल में एक बार: ${fecha} को ${hora} बजे।`,
     general: 'यह हर उस मिनट में चलता है जो तालिका की सभी शर्तें पूरी करता है।',
   },
+  notas: {
+    reinicioHora: (minutos) => `गिनती हर घंटे फिर से शुरू होती है: यह इन मिनटों पर चलता है: ${minutos}।`,
+    reinicioDia: (horas) => `गिनती हर दिन फिर से शुरू होती है: यह इन समयों पर चलता है: ${horas}।`,
+    mesesSinDia: (dia) => `जिन महीनों में ${dia} तारीख़ नहीं होती, वे छोड़ दिए जाते हैं: उनमें यह नहीं चलता।`,
+  },
   campos: {
     minuto: 'मिनट',
     hora: 'घंटा',
@@ -493,6 +531,13 @@ const id: TextosCron = {
     mensual: (dia, hora) => `Tanggal ${dia} setiap bulan pukul ${hora}.`,
     anual: (fecha, hora) => `Setahun sekali: ${fecha} pukul ${hora}.`,
     general: 'Dijalankan pada setiap menit yang memenuhi semua syarat di tabel.',
+  },
+  notas: {
+    reinicioHora: (minutos) =>
+      `Hitungan dimulai lagi setiap jam: dijalankan pada menit ${minutos}.`,
+    reinicioDia: (horas) => `Hitungan dimulai lagi setiap hari: dijalankan pada pukul ${horas}.`,
+    mesesSinDia: (dia) =>
+      `Bulan yang tidak memiliki tanggal ${dia} dilewati: pada bulan itu tidak dijalankan.`,
   },
   campos: {
     minuto: 'Menit',
@@ -571,6 +616,13 @@ const it: TextosCron = {
     anual: (fecha, hora) => `Una volta all’anno: il ${fecha} alle ${hora}.`,
     general: 'Viene eseguita in ogni minuto che soddisfa tutte le condizioni della tabella.',
   },
+  notas: {
+    reinicioHora: (minutos) =>
+      `Il conteggio riparte a ogni ora: viene eseguita ai minuti ${minutos}.`,
+    reinicioDia: (horas) => `Il conteggio riparte ogni giorno: viene eseguita alle ${horas}.`,
+    mesesSinDia: (dia) =>
+      `I mesi che non hanno il giorno ${dia} vengono saltati: in quei mesi non viene eseguita.`,
+  },
   campos: {
     minuto: 'Minuto',
     hora: 'Ora',
@@ -647,6 +699,11 @@ const ja: TextosCron = {
     mensual: (dia, hora) => `毎月 ${dia} 日の ${hora}。`,
     anual: (fecha, hora) => `年に 1 回：${fecha} の ${hora}。`,
     general: '表のすべての条件を満たす分ごとに実行されます。',
+  },
+  notas: {
+    reinicioHora: (minutos) => `数え直しは毎時行われます。実行されるのは次の分です: ${minutos}。`,
+    reinicioDia: (horas) => `数え直しは毎日行われます。実行されるのは次の時刻です: ${horas}。`,
+    mesesSinDia: (dia) => `${dia} 日がない月は飛ばされ、その月は実行されません。`,
   },
   campos: {
     minuto: '分',
@@ -726,6 +783,11 @@ const ko: TextosCron = {
     anual: (fecha, hora) => `1년에 한 번: ${fecha} ${hora}.`,
     general: '표의 모든 조건을 만족하는 분마다 실행됩니다.',
   },
+  notas: {
+    reinicioHora: (minutos) => `매시간 처음부터 다시 셉니다. 실행되는 분: ${minutos}.`,
+    reinicioDia: (horas) => `매일 처음부터 다시 셉니다. 실행되는 시각: ${horas}.`,
+    mesesSinDia: (dia) => `${dia}일이 없는 달은 건너뜁니다. 그 달에는 실행되지 않습니다.`,
+  },
   campos: {
     minuto: '분',
     hora: '시',
@@ -800,6 +862,13 @@ const nl: TextosCron = {
     mensual: (dia, hora) => `Op dag ${dia} van elke maand om ${hora}.`,
     anual: (fecha, hora) => `Eén keer per jaar: op ${fecha} om ${hora}.`,
     general: 'Hij wordt uitgevoerd in elke minuut die aan alle voorwaarden in de tabel voldoet.',
+  },
+  notas: {
+    reinicioHora: (minutos) =>
+      `De telling begint elk uur opnieuw: hij wordt uitgevoerd op de minuten ${minutos}.`,
+    reinicioDia: (horas) => `De telling begint elke dag opnieuw: hij wordt uitgevoerd om ${horas}.`,
+    mesesSinDia: (dia) =>
+      `Maanden zonder dag ${dia} worden overgeslagen: dan wordt hij niet uitgevoerd.`,
   },
   campos: {
     minuto: 'Minuut',
@@ -879,6 +948,13 @@ const pl: TextosCron = {
     anual: (fecha, hora) => `Raz w roku: ${fecha} o ${hora}.`,
     general: 'Uruchamia się w każdej minucie, która spełnia wszystkie warunki z tabeli.',
   },
+  notas: {
+    reinicioHora: (minutos) =>
+      `Liczenie zaczyna się od nowa co godzinę: uruchamia się w minutach ${minutos}.`,
+    reinicioDia: (horas) => `Liczenie zaczyna się od nowa każdego dnia: uruchamia się o ${horas}.`,
+    mesesSinDia: (dia) =>
+      `Miesiące, które nie mają dnia ${dia}, są pomijane: wtedy się nie uruchamia.`,
+  },
   campos: {
     minuto: 'Minuta',
     hora: 'Godzina',
@@ -956,6 +1032,13 @@ const ru: TextosCron = {
     anual: (fecha, hora) => `Раз в год: ${fecha} в ${hora}.`,
     general: 'Выполняется в каждую минуту, которая подходит под все условия таблицы.',
   },
+  notas: {
+    reinicioHora: (minutos) =>
+      `Отсчёт начинается заново каждый час: выполняется в минуты ${minutos}.`,
+    reinicioDia: (horas) => `Отсчёт начинается заново каждый день: выполняется в ${horas}.`,
+    mesesSinDia: (dia) =>
+      `Месяцы, в которых нет ${dia}-го числа, пропускаются: в них задача не выполняется.`,
+  },
   campos: {
     minuto: 'Минута',
     hora: 'Час',
@@ -1032,6 +1115,11 @@ const tr: TextosCron = {
     mensual: (dia, hora) => `Her ayın ${dia}. günü saat ${hora}.`,
     anual: (fecha, hora) => `Yılda bir kez: ${fecha}, saat ${hora}.`,
     general: 'Tablodaki tüm koşulları sağlayan her dakikada çalışır.',
+  },
+  notas: {
+    reinicioHora: (minutos) => `Sayım her saat yeniden başlar: şu dakikalarda çalışır: ${minutos}.`,
+    reinicioDia: (horas) => `Sayım her gün yeniden başlar: şu saatlerde çalışır: ${horas}.`,
+    mesesSinDia: (dia) => `${dia}. günü olmayan aylar atlanır: o aylarda çalışmaz.`,
   },
   campos: {
     minuto: 'Dakika',
@@ -1111,6 +1199,13 @@ const uk: TextosCron = {
     anual: (fecha, hora) => `Раз на рік: ${fecha} о ${hora}.`,
     general: 'Виконується кожної хвилини, яка відповідає всім умовам таблиці.',
   },
+  notas: {
+    reinicioHora: (minutos) =>
+      `Відлік починається заново щогодини: виконується у хвилини ${minutos}.`,
+    reinicioDia: (horas) => `Відлік починається заново щодня: виконується о ${horas}.`,
+    mesesSinDia: (dia) =>
+      `Місяці, у яких немає ${dia}-го числа, пропускаються: у них завдання не виконується.`,
+  },
   campos: {
     minuto: 'Хвилина',
     hora: 'Година',
@@ -1186,6 +1281,11 @@ const zh: TextosCron = {
     mensual: (dia, hora) => `每月 ${dia} 日 ${hora}。`,
     anual: (fecha, hora) => `每年一次：${fecha} ${hora}。`,
     general: '在满足表中全部条件的每一分钟执行。',
+  },
+  notas: {
+    reinicioHora: (minutos) => `每小时重新计数：在这些分钟执行：${minutos}。`,
+    reinicioDia: (horas) => `每天重新计数：在这些时刻执行：${horas}。`,
+    mesesSinDia: (dia) => `没有 ${dia} 日的月份会被跳过：那些月份不执行。`,
   },
   campos: {
     minuto: '分钟',

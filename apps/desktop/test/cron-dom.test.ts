@@ -155,4 +155,56 @@ describe('Cron (DOM)', () => {
       'Month: 13 is out of range (it goes from 1 to 12).',
     );
   });
+
+  it('avisa cuando «cada N» no es lo que parece y cuando el día no existe en todos los meses', async () => {
+    const { el } = await montar();
+    await escribir(el, '*/45 * * * *');
+    expect(todos(el, 'cron-nota').map((n) => n.textContent)).toEqual([
+      'La cuenta vuelve a empezar en cada hora: se ejecuta en los minutos 0 y 45.',
+    ]);
+    await escribir(el, '0 */5 * * *');
+    expect(todos(el, 'cron-nota').map((n) => n.textContent)).toEqual([
+      'La cuenta vuelve a empezar cada día: se ejecuta a las 00:00, 05:00, 10:00, 15:00 y 20:00.',
+    ]);
+    await escribir(el, '0 9 31 * *');
+    expect(todos(el, 'cron-nota').map((n) => n.textContent)).toEqual([
+      'Los meses que no tienen día 31 se saltan: en ellos no se ejecuta.',
+    ]);
+    await escribir(el, '*/15 * * * *');
+    expect(todos(el, 'cron-nota')).toEqual([]);
+  });
+
+  it('la nota sale también al armar la expresión con las opciones', async () => {
+    const { el } = await montar();
+    // Se elige «Un día de cada mes» como lo haría el desplegable: con su aviso de cambio.
+    type Instancia = {
+      type: { __name?: string };
+      parent: Instancia | null;
+      emit: (evento: string, valor: string) => void;
+    };
+    let instancia = (porId(el, 'cron-tipo') as unknown as { __vueParentComponent: Instancia })
+      .__vueParentComponent as Instancia | null;
+    while (instancia && instancia.type.__name !== 'Desplegable') instancia = instancia.parent;
+    instancia!.emit('update:value', 'mensual');
+    await nextTick();
+    await nextTick();
+    const dia = porId(el, 'cron-dia')!.querySelector('input')!;
+    dia.value = '31';
+    dia.dispatchEvent(new Event('input', { bubbles: true }));
+    dia.dispatchEvent(new Event('change', { bubbles: true }));
+    dia.dispatchEvent(new FocusEvent('blur'));
+    await nextTick();
+    await nextTick();
+    expect(el.querySelector<HTMLInputElement>('#cron-expresion')!.value).toMatch(/ 31 \* \*$/);
+    expect(porId(el, 'cron-nota')!.textContent).toContain('día 31');
+  });
+
+  it('las notas cambian de idioma', async () => {
+    cambiarIdioma('en');
+    const { el } = await montar();
+    await escribir(el, '*/45 * * * *');
+    expect(porId(el, 'cron-nota')!.textContent).toBe(
+      'The count starts again every hour: it runs at minutes 0 and 45.',
+    );
+  });
 });
