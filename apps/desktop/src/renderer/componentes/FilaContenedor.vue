@@ -76,6 +76,9 @@ const botones = computed<Boton[]>(() => [
     <td class="nombre">
       <strong>{{ contenedor.nombre || contenedor.id }}</strong>
       <code class="id">{{ contenedor.id.slice(0, 12) }}</code>
+      <span v-if="contenedor.proyectoCompose" class="compose"
+        >{{ t.columnas.compose }}: {{ contenedor.proyectoCompose }}</span
+      >
     </td>
     <td class="imagen">{{ contenedor.imagen }}</td>
     <td>
@@ -108,9 +111,8 @@ const botones = computed<Boton[]>(() => [
         {{ t.abrir }}
       </NButton>
     </td>
-    <td>{{ contenedor.proyectoCompose ?? '' }}</td>
     <td>
-      <NSpace size="small" :wrap="false">
+      <NSpace :size="4" :wrap="false">
         <template v-for="b in botones" :key="b.clave">
           <NTooltip v-if="b.visible">
             <template #trigger>
@@ -180,14 +182,19 @@ tr.elegido td {
 }
 .nombre strong {
   display: block;
-  word-break: break-all;
+  min-width: 96px;
+  overflow-wrap: anywhere;
 }
-.id {
+.id,
+.compose {
+  display: block;
   font-size: var(--wc-texto-xs);
   opacity: 0.76;
 }
+/* Parte primero en los guiones y la barra; dentro de una palabra, solo si no cabe entera. */
 .imagen {
-  word-break: break-all;
+  min-width: 96px;
+  overflow-wrap: anywhere;
 }
 .detalle {
   font-size: var(--wc-texto-xs);
@@ -195,7 +202,6 @@ tr.elegido td {
   margin-top: var(--wc-esp-1);
 }
 .uso {
-  white-space: nowrap;
   font-size: var(--wc-texto-xs);
 }
 .puertos code {

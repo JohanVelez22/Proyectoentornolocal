@@ -231,10 +231,16 @@ try {
     if (await ventana.$('[data-primeros-pasos]')) {
       falla('«Lo haré más tarde» no cerró el asistente de primeros pasos.');
     }
-    const visto = await ventana
-      .evaluate(() => window.entorno.preferencias.leer())
-      .then((p) => p.asistenteConfigVisto)
-      .catch(() => null);
+    // La ventana se cierra al instante y el guardado va en cola detrás de otras escrituras de la
+    // configuración: en un equipo lento tarda más que el cierre. Se espera al dato, con un tope.
+    let visto = null;
+    for (let i = 0; i < 40 && visto !== true; i++) {
+      visto = await ventana
+        .evaluate(() => window.entorno.preferencias.leer())
+        .then((p) => p.asistenteConfigVisto)
+        .catch(() => null);
+      if (visto !== true) await ventana.waitForTimeout(500);
+    }
     if (visto !== true) falla('Omitir el asistente de primeros pasos no lo dejó como visto.');
     else
       registro('ok   asistente de primeros pasos: se abrió solo y «Lo haré más tarde» lo omitió');

@@ -30,7 +30,7 @@ const nombreArchivo = (a: string): string => nombreDeRuta(a) || a;
       @keydown.enter="emit('elegir', e.huella)"
     >
       <div class="fila">
-        <NTag size="small" :bordered="false" type="error">{{ e.tipo }}</NTag>
+        <NTag size="small" :bordered="false" type="error" :title="e.tipo">{{ e.tipo }}</NTag>
         <span class="veces">{{ t.veces(e.veces) }}</span>
         <span class="fecha">{{
           formatearFecha(e.ultima, { dateStyle: 'short', timeStyle: 'short' })
@@ -59,24 +59,38 @@ const nombreArchivo = (a: string): string => nombreDeRuta(a) || a;
   gap: 4px;
 }
 li {
-  padding: 6px 8px;
+  padding: 8px;
   border-radius: 6px;
   cursor: pointer;
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 4px;
 }
 li:hover,
 li:focus-visible {
   background: rgba(128, 128, 128, 0.1);
 }
 li.elegido {
-  background: rgba(64, 128, 255, 0.14);
+  background: color-mix(in srgb, var(--acento) 14%, transparent);
 }
 .fila {
   display: flex;
   align-items: center;
-  gap: 8px;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+}
+/* El tipo puede ser muy largo (una clase con su espacio de nombres): se recorta él, no la fila. */
+.fila :deep(.n-tag) {
+  max-width: 100%;
+  min-width: 0;
+}
+.fila :deep(.n-tag__content) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.veces,
+.fecha {
+  white-space: nowrap;
 }
 .veces {
   font-size: 12px;

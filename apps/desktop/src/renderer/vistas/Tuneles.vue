@@ -156,7 +156,7 @@ const columnas: DataTableColumns<Fila> = [
   {
     key: 'sitio',
     title: t.columnas.sitio,
-    minWidth: 180,
+    minWidth: 170,
     render: (f) =>
       h('div', { class: 'celda-sitio' }, [
         h('strong', null, f.nombre),
@@ -167,14 +167,15 @@ const columnas: DataTableColumns<Fila> = [
   {
     key: 'estado',
     title: t.columnas.estado,
-    width: 130,
+    width: 112,
     render: (f) => h(EstadoPunto, { estado: f.estado }),
   },
   {
     key: 'url',
     title: t.columnas.url,
-    minWidth: 260,
-    ellipsis: { tooltip: true },
+    // El enlace y, sobre todo, el motivo de un fallo se leen enteros: bajan de línea, no se cortan.
+    className: 'celda-url',
+    minWidth: 170,
     render: (f) => {
       if (f.estado === 'activo' && f.url) {
         const url = f.url;
@@ -209,7 +210,7 @@ const columnas: DataTableColumns<Fila> = [
   {
     key: 'acciones',
     title: t.columnas.acciones,
-    width: 168,
+    width: 160,
     align: 'right',
     render: (f) => {
       const url = f.url;
@@ -337,6 +338,7 @@ const columnas: DataTableColumns<Fila> = [
       :row-key="claveFila"
       :row-props="propsFila"
       :bordered="false"
+      table-layout="fixed"
       size="small"
       class="tabla"
     />
@@ -363,6 +365,9 @@ const columnas: DataTableColumns<Fila> = [
   overflow: hidden;
   border: 1px solid var(--wc-borde);
 }
+.tabla :deep(.celda-url) {
+  overflow-wrap: anywhere;
+}
 .tabla :deep(.celda-sitio) {
   display: flex;
   flex-direction: column;
@@ -386,7 +391,7 @@ const columnas: DataTableColumns<Fila> = [
 }
 .tabla :deep(.carpeta) {
   display: block;
-  max-width: 320px;
+  max-width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;

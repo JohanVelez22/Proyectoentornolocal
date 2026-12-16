@@ -498,6 +498,10 @@ async function anadirYProbar(): Promise<void> {
 .guia p {
   margin: 0;
 }
+/* El párrafo y el recuadro que lo sigue no van pegados. */
+.guia .introduccion > p {
+  margin-bottom: var(--wc-esp-3);
+}
 .guia h3 {
   font-size: var(--wc-texto-lg);
 }

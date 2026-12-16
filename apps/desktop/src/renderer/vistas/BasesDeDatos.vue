@@ -1047,9 +1047,9 @@ const textoSinMotor = computed(() =>
 .pestana {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   /* Aire a los lados: el logo de una pestaña no se pega al punto de estado de la anterior. */
-  padding: 0 var(--wc-esp-1);
+  padding: 0 var(--wc-esp-2);
 }
 .principales {
   display: flex;

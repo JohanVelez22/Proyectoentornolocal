@@ -245,7 +245,6 @@ function registros(c: Contenedor): void {
                 <th>{{ t.columnas.estado }}</th>
                 <th>{{ t.columnaUso }}</th>
                 <th>{{ t.columnas.puertos }}</th>
-                <th>{{ t.columnas.compose }}</th>
                 <th>{{ t.columnas.acciones }}</th>
               </tr>
             </thead>
