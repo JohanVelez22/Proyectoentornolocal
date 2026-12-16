@@ -20,7 +20,7 @@ set "PATH=$env:PATH"
 set "WOLFCORE_PRUEBA_BIN=$env:WOLFCORE_PRUEBA_BIN"
 set "WOLFCORE_PRUEBA_BIN_DESECHABLE=1"
 call npx vitest run bd-servidores-reales nueva-rama-real -t PostgreSQL > "$registro" 2>&1
-echo %errorlevel%> "$fin.tmp"
+> "$fin.tmp" echo %errorlevel%
 move /y "$fin.tmp" "$fin" > nul
 "@ | Set-Content -Path $guion -Encoding ascii
 
