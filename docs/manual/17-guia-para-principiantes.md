@@ -8,7 +8,7 @@ Puede volver a esta guía cuando quiera: en **Ayuda** pulse **Guía para princip
 
 ## Antes de empezar: instalar WolfCore Dev
 
-WolfCore Dev funciona en Windows 10 y 11 de 64 bits. El instalador se llama `WolfCore Dev Setup <versión>.exe`.
+WolfCore Dev funciona en Windows 10 y 11 de 64 bits. El instalador se llama `WolfCore-Dev-Setup-<versión>.exe`.
 
 ### El aviso azul de Windows (SmartScreen)
 
@@ -26,7 +26,7 @@ La huella SHA-256 es un texto largo de letras y números que cambia por completo
 2. Escriba esta orden, cambiando la ruta por la de su descarga, y pulse `Enter`:
 
    ```
-   Get-FileHash "$env:USERPROFILE\Downloads\WolfCore Dev Setup 0.3.0.exe" -Algorithm SHA256
+   Get-FileHash "$env:USERPROFILE\Downloads\WolfCore-Dev-Setup-0.3.0.exe" -Algorithm SHA256
    ```
 
 3. Compare el texto de la columna `Hash` con la huella `sha256` que aparece junto al archivo en la página de versiones del proyecto. No importa si las letras están en mayúsculas o en minúsculas.

@@ -105,7 +105,7 @@ La aplicación también tiene tema claro:
 
 WolfCore Dev funciona en **Windows 10 u 11 de 64 bits**. Por ahora no hay versión para macOS ni Linux.
 
-1. Ejecute el instalador `WolfCore Dev Setup <versión>.exe`. La instalación es por usuario y puede elegir la carpeta.
+1. Ejecute el instalador `WolfCore-Dev-Setup-<versión>.exe`. La instalación es por usuario y puede elegir la carpeta.
 2. El instalador no está firmado: si Windows SmartScreen muestra un aviso, elija **Más información** y luego **Ejecutar de todas formas** (solo si lo descargó de una fuente oficial del proyecto).
 3. Abra WolfCore Dev desde el menú Inicio. La primera vez hay un recorrido de bienvenida y un asistente que prepara el entorno.
 

@@ -227,6 +227,32 @@ describe('resumenAnonimo y textoResumen', () => {
   });
 });
 
+describe('rutas con espacios y fuera de la carpeta personal', () => {
+  it.each([
+    [
+      'No se abrió C:\\Users\\Ana Pérez\\Mis clientes\\Acme Norte\\a.php: no existe',
+      'No se abrió [ruta]: no existe',
+    ],
+    ['Carpeta «C:\\Users\\Ana Pérez» sin permiso', 'Carpeta «[ruta]» sin permiso'],
+    ['Falta D:\\Clientes\\Acme Norte\\web\\.env', 'Falta [ruta]'],
+    ['Falta /home/ana/Mis clientes/acme/.env', 'Falta [ruta]'],
+  ])('%s', (entra, sale) => {
+    expect(anonimizar(entra)).toBe(sale);
+    expect(anonimizar(sale)).toBe(sale);
+  });
+
+  it('las del sistema se conservan: ayudan y no dicen nada de la persona', () => {
+    const t = 'Falló C:\\Windows\\System32\\curl.exe';
+    expect(anonimizar(t)).toBe(t);
+  });
+
+  it('un texto larguísimo lleno de barras no bloquea', () => {
+    const inicio = performance.now();
+    anonimizar('C:\\Users\\' + 'a b/'.repeat(20_000) + '"');
+    expect(performance.now() - inicio).toBeLessThan(2000);
+  });
+});
+
 describe('textoReporte', () => {
   const R = { hacia: 'Qué hacía', esperaba: 'Qué esperaba', paso: 'Qué pasó', sinRespuesta: '—' };
 

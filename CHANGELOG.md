@@ -15,6 +15,8 @@ Para preparar una versión nueva: suba el número en los tres `package.json` (ra
 - Usted elige cuánto ver: Novato, Intermedio, Experto o Personalizado, herramienta por herramienta. Se cambia cuando quiera en Ajustes › Perfil de uso.
 - Cuando algo falla, los mensajes nuevos dicen qué pasó y qué puede hacer, con «Pedir ayuda a Zen-Pas». La pregunta se abre escrita y con las claves ocultas para que usted la revise; no se envía sola.
 - Crear un proyecto en un equipo limpio: dice qué falta (PHP, Composer, la base de datos) y lo instala en orden con «Instalar lo que falta».
+- «Reportar un problema» guiado desde Ayuda, Doctor, Ajustes y los avisos de error: tres preguntas y un resumen técnico que usted ve entero antes de copiarlo. Quita claves, rutas, nombres de proyecto, dominios, IP y correos, y no envía nada por su cuenta.
+- Guía para principiantes reescrita paso a paso, con acceso desde Inicio y Ayuda. Explica el aviso azul de Windows y cómo comprobar el instalador.
 - Asistentes paso a paso para WSL, Personalizar terminal, Contenedores y Windows Sandbox.
 
 **Proyectos y Git**

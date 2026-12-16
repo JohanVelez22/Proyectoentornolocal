@@ -49,8 +49,12 @@ const escapar = (s: string): string => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 /** Límites de palabra que valen también con letras acentuadas y otros alfabetos. */
 const ANTES = '(?<![\\p{L}\\p{N}_])';
 const DESPUES = '(?![\\p{L}\\p{N}_])';
-/** Resto de una ruta: hasta un espacio, una comilla o un carácter que no va en rutas. */
-const RESTO_RUTA = '[^\\s"\'<>|*?]*';
+/**
+ * Resto de una ruta. Una carpeta puede llevar espacios (`Ana Pérez`, `Mis clientes`): mientras siga
+ * otra barra, es parte de la ruta. El último tramo acaba en un espacio, una comilla o un carácter
+ * que no va en rutas. Puede tapar alguna palabra de más; nunca deja media ruta a la vista.
+ */
+const RESTO_RUTA = '(?:[^\\\\/\\r\\n"\'<>|*?:]{1,120}[\\\\/]+)*[^\\s"\'<>|*?:]*';
 
 /** Una carpeta conocida, con `\` o `/` indistintos, y todo lo que cuelga de ella. */
 function patronCarpeta(carpeta: string): RegExp | null {
@@ -62,8 +66,18 @@ function patronCarpeta(carpeta: string): RegExp | null {
   return new RegExp(`${inicio}${partes.map(escapar).join('[\\\\/]+')}${RESTO_RUTA}`, 'giu');
 }
 
-/** Rutas personales genéricas de Windows, macOS y Linux (aunque el usuario no sea el conocido). */
+/**
+ * Rutas personales genéricas de Windows, macOS y Linux (aunque el usuario no sea el conocido). En
+ * Windows, cualquier ruta con unidad menos las del sistema, los programas y la de la app: `D:\Clientes\…` dice
+ * tanto como la carpeta personal.
+ */
 const RUTAS_PERSONALES: readonly RegExp[] = [
+  // La carpeta personal sin nada detrás, con nombre y apellido: «C:\Users\Ana Pérez».
+  /\b[A-Za-z]:[\\/]+(?:[Uu]sers|[Uu]suarios|Documents and Settings)[\\/]+[\p{L}\p{N}._-]+(?: \p{Lu}[\p{L}\p{N}._-]*)+(?![\\/\p{L}\p{N}])/gu,
+  new RegExp(
+    `\\b[A-Za-z]:[\\\\/]+(?!(?:Windows|Program Files(?: \\(x86\\))?|ProgramData|WolfCore)(?:[\\\\/]|\\b))${RESTO_RUTA}`,
+    'gi',
+  ),
   new RegExp(
     `\\b[A-Za-z]:[\\\\/]+(?:Users|Usuarios|Documents and Settings)[\\\\/]+${RESTO_RUTA}`,
     'gi',

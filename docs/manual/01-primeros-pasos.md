@@ -14,7 +14,7 @@ Este capítulo explica los requisitos del equipo, cómo instalar y abrir **WolfC
 
 ### 1. Instalar y abrir WolfCore Dev
 
-1. Descargue el instalador `WolfCore Dev Setup <versión>.exe` de la página oficial de versiones del proyecto.
+1. Descargue el instalador `WolfCore-Dev-Setup-<versión>.exe` de la página oficial de versiones del proyecto.
 2. Compruebe su huella SHA-256 (apartado siguiente). Es un minuto y le asegura que el archivo es el que se publicó.
 3. Ejecute el instalador. Si Windows muestra el aviso azul de SmartScreen, lea antes el apartado «El aviso de Windows SmartScreen».
 4. Elija la carpeta de instalación del programa y complete el asistente.
@@ -28,7 +28,7 @@ La huella SHA-256 es un texto largo de letras y números que cambia por completo
 2. Escriba esta orden, cambiando la ruta por la de su descarga, y pulse `Enter`:
 
    ```
-   Get-FileHash "$env:USERPROFILE\Downloads\WolfCore Dev Setup 0.3.0.exe" -Algorithm SHA256
+   Get-FileHash "$env:USERPROFILE\Downloads\WolfCore-Dev-Setup-0.3.0.exe" -Algorithm SHA256
    ```
 
 3. Compare el texto de la columna `Hash` con la huella `sha256` que aparece junto al archivo en la página de versiones. Las mayúsculas y minúsculas no importan.
