@@ -121,6 +121,14 @@ export const PARAMETROS_ERROR = {
   'bd.usuario_privilegiado': ['usuario'],
   'bd.rol_sin_login': ['usuario'],
   'bd.usuario_en_uso': ['usuario'],
+  // apuntar el .env de un proyecto a la instancia nueva tras un cambio de versión
+  'bd.env_sin_confirmar': [],
+  'bd.env_cambio': [],
+  'bd.env_enlace': [],
+  'bd.env_no_aplicable': [],
+  'bd.env_no_confiado': [],
+  'bd.env_instancias': [],
+  'bd.env_base_no_copiada': ['base', 'destino'],
   // túneles, hosts y HTTPS
   'tuneles.sitio_no_encontrado': [],
   'tuneles.sitio_no_confiable': ['dominio'],

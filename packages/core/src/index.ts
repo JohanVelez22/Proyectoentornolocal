@@ -144,6 +144,7 @@ export type {
 } from './bd/esquema';
 export * from './bd/avisosTraslado';
 export * from './bd/baseProyecto';
+export * from './bd/envTraslado';
 export * from './bd/relacionProyectos';
 export * from './herramientas/composer';
 export * from './herramientas/terminal';
