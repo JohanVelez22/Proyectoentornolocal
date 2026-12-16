@@ -71,6 +71,18 @@ export async function cargarPdf(
     await tarea.destroy().catch(() => undefined);
     throw mapearError(e);
   }
+  // Un PDF con restricciones pero sin contraseña para abrirlo (extractos, formularios oficiales)
+  // se abre sin preguntar, y después no se puede guardar: se dice ahora y no al final del trabajo.
+  let protegido = false;
+  try {
+    protegido = (await doc.getPermissions()) !== null;
+  } catch {
+    // Si no se puede saber, se sigue: el guardado lo dirá.
+  }
+  if (protegido) {
+    await tarea.destroy().catch(() => undefined);
+    throw new ErrorEditorPdf('pdfeditor.cifrado', 'The PDF is protected.');
+  }
   if (doc.numPages < 1) {
     await tarea.destroy().catch(() => undefined);
     throw new ErrorEditorPdf('pdfeditor.corrupto', 'The PDF has no pages.');
