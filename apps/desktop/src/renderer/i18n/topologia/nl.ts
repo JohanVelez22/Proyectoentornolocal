@@ -46,7 +46,7 @@ export const topologiaNl: TextosTopologia = {
   seccionAyuda: 'Het pad van dit project: webserver, runtime en de gebruikte services.',
   resumen: {
     todos: 'Alle services draaien',
-    algunos: (n: number, m: number) => `${n} van ${m} draaien`,
+    algunos: (n: number, m: number) => `${n} van ${m} services draaien`,
     ninguno: 'Alles gestopt',
   },
   servicios: 'Services',

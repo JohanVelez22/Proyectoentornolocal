@@ -46,7 +46,7 @@ export const topologiaPl: TextosTopologia = {
   seccionAyuda: 'Ścieżka tego projektu: serwer WWW, środowisko uruchomieniowe i używane usługi.',
   resumen: {
     todos: 'Wszystkie usługi działają',
-    algunos: (n: number, m: number) => `Działa ${n} z ${m}`,
+    algunos: (n: number, m: number) => `Działające usługi: ${n} z ${m}`,
     ninguno: 'Wszystko zatrzymane',
   },
   servicios: 'Usługi',

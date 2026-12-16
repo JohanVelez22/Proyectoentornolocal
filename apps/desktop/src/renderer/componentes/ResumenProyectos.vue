@@ -5,7 +5,7 @@
  * punto por servicio y el selector de «PHP por defecto». El diagrama de cada sitio está en su
  * tarjeta (sección «Diagrama»). Los datos salen de `derivarTopologia`, los mismos de ese diagrama.
  */
-import { Warning } from '@vicons/ionicons5';
+import { InformationCircleOutline, Warning } from '@vicons/ionicons5';
 import { NButton, NIcon, useThemeVars } from 'naive-ui';
 import { computed, onMounted } from 'vue';
 import { useRouter } from 'vue-router';
@@ -17,6 +17,7 @@ import { useProblemas } from '../stores/problemas';
 import { useServicios } from '../stores/servicios';
 import { useSitios } from '../stores/sitios';
 import { useTopologia } from '../stores/topologia';
+import { rellenar } from '../utilidades/equipo';
 import { destinoServicio } from '../utilidades/foco';
 import {
   derivarTopologia,
@@ -90,6 +91,9 @@ const otrosProblemas = computed(
     ).length,
 );
 
+/** Rojo solo si algo impide trabajar, igual que el bloque de Inicio; lo demás es un aviso neutro. */
+const grave = computed(() => datos.value.atencion.length > 0 || problemas.hayError);
+
 /* ───── PHP por defecto (el mismo ajuste que Ajustes › Herramientas) ───── */
 const hayPhp = computed(() => datos.value.runtimes.some((n) => n.logo === 'php'));
 const opcionesPhp = computed(() => [
@@ -116,15 +120,20 @@ const colores = computed(() => ({
     <div
       v-if="datos.atencion.length || otrosProblemas"
       class="atencion"
+      :class="{ neutra: !grave }"
       role="status"
       data-testid="topologia-atencion"
     >
-      <NIcon class="atencion-icono" aria-hidden="true"><Warning /></NIcon>
-      <strong>{{ t.atencion }}</strong>
+      <NIcon class="atencion-icono" aria-hidden="true"
+        ><Warning v-if="grave" /><InformationCircleOutline v-else
+      /></NIcon>
+      <strong>{{
+        grave ? t.atencion : rellenar(textos.p11e.inicio.avisos, { n: otrosProblemas })
+      }}</strong>
       <span v-if="datos.atencion.length" class="atencion-nombres">
         {{ datos.atencion.map((n) => titulo(n)).join(', ') }}
       </span>
-      <span v-else class="atencion-nombres">{{ t.problemas(otrosProblemas) }}</span>
+      <span v-else-if="grave" class="atencion-nombres">{{ t.problemas(otrosProblemas) }}</span>
       <span class="espacio" />
       <template v-for="n in datos.atencion.slice(0, 3)" :key="n.id">
         <NButton type="primary" size="tiny" ghost data-accion="registro" @click="abrirRegistro(n)">
@@ -204,6 +213,13 @@ const colores = computed(() => ({
 }
 .atencion-icono {
   color: var(--topo-error);
+}
+.atencion.neutra {
+  border-color: var(--wc-borde-suave);
+  background: var(--wc-superficie-tarjeta);
+}
+.atencion.neutra .atencion-icono {
+  color: var(--wc-texto-secundario);
 }
 .atencion-nombres {
   color: var(--wc-texto-principal);

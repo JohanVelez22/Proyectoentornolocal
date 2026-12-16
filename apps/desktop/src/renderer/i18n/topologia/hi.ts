@@ -46,7 +46,7 @@ export const topologiaHi: TextosTopologia = {
   seccionAyuda: 'इस प्रोजेक्ट का रास्ता: वेब सर्वर, रनटाइम और इसकी सेवाएँ।',
   resumen: {
     todos: 'सभी सेवाएँ चालू हैं',
-    algunos: (n: number, m: number) => `${m} में से ${n} चालू हैं`,
+    algunos: (n: number, m: number) => `${m} में से ${n} सेवाएँ चालू हैं`,
     ninguno: 'सब कुछ बंद है',
   },
   servicios: 'सेवाएँ',

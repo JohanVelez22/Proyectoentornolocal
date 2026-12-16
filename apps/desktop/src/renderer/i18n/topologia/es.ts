@@ -49,7 +49,7 @@ export const topologiaEs = {
   seccionAyuda: 'El camino de este proyecto: servidor web, runtime y servicios que usa.',
   resumen: {
     todos: 'Todos los servicios encendidos',
-    algunos: (n: number, m: number) => `${n} de ${m} encendidos`,
+    algunos: (n: number, m: number) => `${n} de ${m} servicios encendidos`,
     ninguno: 'Todo apagado',
   },
   servicios: 'Servicios',

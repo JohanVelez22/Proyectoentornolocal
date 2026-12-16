@@ -46,7 +46,7 @@ export const topologiaRu: TextosTopologia = {
   seccionAyuda: 'Путь этого проекта: веб-сервер, среда выполнения и используемые сервисы.',
   resumen: {
     todos: 'Все службы запущены',
-    algunos: (n: number, m: number) => `Запущено ${n} из ${m}`,
+    algunos: (n: number, m: number) => `Запущено служб: ${n} из ${m}`,
     ninguno: 'Всё остановлено',
   },
   servicios: 'Службы',

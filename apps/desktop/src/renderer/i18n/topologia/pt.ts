@@ -47,7 +47,7 @@ export const topologiaPt: TextosTopologia = {
   seccionAyuda: 'O caminho deste projeto: servidor web, runtime e os serviços que usa.',
   resumen: {
     todos: 'Todos os serviços ligados',
-    algunos: (n: number, m: number) => `${n} de ${m} ligados`,
+    algunos: (n: number, m: number) => `${n} de ${m} serviços ligados`,
     ninguno: 'Tudo desligado',
   },
   servicios: 'Serviços',

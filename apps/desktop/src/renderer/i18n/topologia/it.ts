@@ -47,7 +47,7 @@ export const topologiaIt: TextosTopologia = {
   seccionAyuda: 'Il percorso di questo progetto: server web, runtime e servizi che usa.',
   resumen: {
     todos: 'Tutti i servizi sono attivi',
-    algunos: (n: number, m: number) => `${n} di ${m} attivi`,
+    algunos: (n: number, m: number) => `${n} servizi attivi su ${m}`,
     ninguno: 'Tutto spento',
   },
   servicios: 'Servizi',

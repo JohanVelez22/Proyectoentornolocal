@@ -46,7 +46,7 @@ export const topologiaKo: TextosTopologia = {
   seccionAyuda: '이 프로젝트의 경로: 웹 서버, 런타임, 사용하는 서비스.',
   resumen: {
     todos: '모든 서비스 실행 중',
-    algunos: (n: number, m: number) => `${m}개 중 ${n}개 실행 중`,
+    algunos: (n: number, m: number) => `서비스 ${m}개 중 ${n}개 실행 중`,
     ninguno: '모두 중지됨',
   },
   servicios: '서비스',

@@ -47,7 +47,7 @@ export const topologiaUk: TextosTopologia = {
     'Шлях цього проєкту: вебсервер, середовище виконання та сервіси, які він використовує.',
   resumen: {
     todos: 'Усі служби запущені',
-    algunos: (n: number, m: number) => `Запущено ${n} із ${m}`,
+    algunos: (n: number, m: number) => `Запущено служб: ${n} із ${m}`,
     ninguno: 'Усе зупинено',
   },
   servicios: 'Служби',

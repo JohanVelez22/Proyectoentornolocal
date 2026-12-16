@@ -46,7 +46,7 @@ export const topologiaJa: TextosTopologia = {
   seccionAyuda: 'このプロジェクトの経路：Web サーバー、ランタイム、使用するサービス。',
   resumen: {
     todos: 'すべてのサービスが稼働中',
-    algunos: (n: number, m: number) => `${m} 件中 ${n} 件が稼働中`,
+    algunos: (n: number, m: number) => `サービス ${m} 件中 ${n} 件が稼働中`,
     ninguno: 'すべて停止中',
   },
   servicios: 'サービス',

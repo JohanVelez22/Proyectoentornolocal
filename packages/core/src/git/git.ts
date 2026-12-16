@@ -371,7 +371,7 @@ const GIT_SE_NIEGA = 128;
 const configNoConfiable = (clave: string): ErrorWolf =>
   new ErrorWolf(
     'git.config_no_confiable',
-    `El repositorio trae configuración propia (${clave}) que puede ejecutar programas en este equipo. Si confía en él, marque «Confío en este repositorio» en el proyecto.`,
+    `El repositorio trae configuración propia (${clave}) que puede ejecutar programas en este equipo. Si confía en él, use «Confiar en este proyecto» en su ficha.`,
     { clave: clave.slice(0, 80) },
   );
 
@@ -655,7 +655,7 @@ export class Git {
     if (!NO_TOCAN_ARBOL.has(orden) && (await this.tieneSubmodulos(carpeta, pre))) {
       throw new ErrorWolf(
         'git.config_no_confiable',
-        'El repositorio tiene submódulos, que traen su propia configuración y pueden ejecutar programas en este equipo. Si confía en él, marque «Confío en este repositorio» en el proyecto.',
+        'El repositorio tiene submódulos, que traen su propia configuración y pueden ejecutar programas en este equipo. Si confía en él, use «Confiar en este proyecto» en su ficha.',
         { clave: 'submodule' },
       );
     }

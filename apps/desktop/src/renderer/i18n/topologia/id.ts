@@ -46,7 +46,7 @@ export const topologiaId: TextosTopologia = {
   seccionAyuda: 'Jalur proyek ini: server web, runtime, dan layanan yang dipakai.',
   resumen: {
     todos: 'Semua layanan berjalan',
-    algunos: (n: number, m: number) => `${n} dari ${m} berjalan`,
+    algunos: (n: number, m: number) => `${n} dari ${m} layanan berjalan`,
     ninguno: 'Semuanya berhenti',
   },
   servicios: 'Layanan',
