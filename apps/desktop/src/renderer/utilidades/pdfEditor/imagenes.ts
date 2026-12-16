@@ -176,12 +176,30 @@ export function deBase64(s: string): Uint8Array {
   return b;
 }
 
-/** Tamaño inicial (puntos) de una imagen al colocarla: cabe en `maximo` conservando la proporción. */
+/**
+ * Tamaño inicial (puntos) de una imagen al colocarla: cabe en `maximo` conservando la proporción.
+ * El mínimo también la conserva (una firma muy alargada no se «engorda» por un lado).
+ */
 export function tamanoInicial(
   ancho: number,
   alto: number,
   maximo: number,
 ): { ancho: number; alto: number } {
-  const e = Math.min(1, maximo / Math.max(ancho, alto));
-  return { ancho: Math.max(8, ancho * e), alto: Math.max(8, alto * e) };
+  if (!(ancho > 0) || !(alto > 0)) return { ancho: maximo, alto: maximo };
+  const e = Math.max(Math.min(1, maximo / Math.max(ancho, alto)), 8 / Math.min(ancho, alto));
+  return { ancho: ancho * e, alto: alto * e };
+}
+
+/**
+ * Ancho y alto (px) de un PNG, leídos de su cabecera (`IHDR`); `null` si no es un PNG. Las firmas
+ * guardadas solo traen los bytes: de aquí sale su proporción real.
+ */
+export function dimensionesPng(b: Uint8Array): { ancho: number; alto: number } | null {
+  if (formatoPorFirma(b) !== 'png' || b.length < 24) return null;
+  // Tras la firma (8) va el primer bloque: longitud (4), «IHDR» (4), ancho (4) y alto (4).
+  if (b[12] !== 0x49 || b[13] !== 0x48 || b[14] !== 0x44 || b[15] !== 0x52) return null;
+  const v = new DataView(b.buffer, b.byteOffset, b.byteLength);
+  const ancho = v.getUint32(16);
+  const alto = v.getUint32(20);
+  return ancho > 0 && alto > 0 ? { ancho, alto } : null;
 }

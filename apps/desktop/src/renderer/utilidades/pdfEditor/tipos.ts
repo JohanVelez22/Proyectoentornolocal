@@ -47,6 +47,13 @@ export interface AnotacionImagen extends AnotacionBase {
   formato: 'png' | 'jpg';
   /** Dirección para pintarla en la ventana (blob:); no se guarda en el PDF. */
   url: string;
+  /**
+   * Giro de la imagen dentro de su caja (grados, sentido horario), en el plano base. Compensa el
+   * giro que la página tenía al colocarla: en una página que la persona giró, la firma queda
+   * derecha tal como la ve, no tumbada. Sin él, 0. Con 90 o 270 la caja tiene la proporción
+   * inversa a la de la imagen.
+   */
+  rotacion?: Giro;
 }
 
 export interface AnotacionResaltado extends AnotacionBase {

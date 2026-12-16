@@ -1,6 +1,6 @@
 import type { Caja } from './geometria';
 import { idNuevo } from './paginas';
-import type { Anotacion, AnotacionImagen, Herramienta, IdSello } from './tipos';
+import type { Anotacion, AnotacionImagen, Giro, Herramienta, IdSello } from './tipos';
 import { SELLOS } from './tipos';
 
 /** Valores con los que se crean las anotaciones nuevas (los cambia la barra de propiedades). */
@@ -102,6 +102,7 @@ export function crearImagen(
   img: { datos: Uint8Array; formato: 'png' | 'jpg'; url: string },
   ancho: number,
   alto: number,
+  rotacion: Giro = 0,
 ): AnotacionImagen {
   return {
     id: idNuevo('a'),
@@ -114,6 +115,7 @@ export function crearImagen(
     datos: img.datos,
     formato: img.formato,
     url: img.url,
+    ...(rotacion === 0 ? {} : { rotacion }),
   };
 }
 
