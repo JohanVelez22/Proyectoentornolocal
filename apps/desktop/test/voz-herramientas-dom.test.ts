@@ -258,6 +258,52 @@ describe('Texto a voz', () => {
   });
 });
 
+describe('Texto a voz: al salir de la herramienta', () => {
+  it('la muestra de una voz que aún se estaba generando no suena después de salir', async () => {
+    const contextos = vi.fn();
+    vi.stubGlobal(
+      'AudioContext',
+      class {
+        constructor() {
+          contextos();
+        }
+        decodeAudioData() {
+          return Promise.resolve({});
+        }
+        createBufferSource() {
+          return { connect: () => undefined, start: () => undefined, stop: () => undefined };
+        }
+        close() {
+          return Promise.resolve();
+        }
+      },
+    );
+    let terminar: (v: unknown) => void = () => undefined;
+    const herramientas = {
+      vozEstado: vi.fn(async () =>
+        estadoVoz({ instalado: true, version: '1.13.8' }, ['es_ES-davefx-medium']),
+      ),
+      vozSintetizar: vi.fn(() => new Promise((r) => (terminar = r))),
+      vozCancelar: vi.fn(async () => undefined),
+    };
+    const { el } = await montar(TextoAVoz, herramientas);
+    const probar = [...el.querySelectorAll('[data-testid="voz-piper"] button')].find((b) =>
+      (b.textContent ?? '').includes('Probar'),
+    ) as HTMLButtonElement;
+    expect(probar).toBeTruthy();
+    probar.click();
+    await esperar();
+    expect(herramientas.vozSintetizar).toHaveBeenCalledTimes(1);
+    const { app, el: raiz } = montados.pop()!;
+    app.unmount();
+    raiz.remove();
+    terminar({ wav: new Uint8Array(44), segundos: 1 });
+    await esperar();
+    // Antes sonaba en la pantalla siguiente, sin botón para pararla.
+    expect(contextos).not.toHaveBeenCalled();
+  });
+});
+
 const estadoStt = (motor: Record<string, unknown>, modelos: string[] = []) => ({
   motor: {
     instalado: false,
@@ -451,5 +497,33 @@ describe('Voz a texto', () => {
     await esperar();
     expect(pistas[0]!.stop).toHaveBeenCalledTimes(1);
     expect(el.querySelector('[data-testid="stt-indicador"]')).toBeNull();
+  });
+
+  it('la transcripción de un audio no aparece bajo otro que se eligió mientras tanto', async () => {
+    let terminar: (v: unknown) => void = () => undefined;
+    const herramientas = {
+      transcripcionEstado: vi.fn(async () =>
+        estadoStt({ instalado: true, version: '1.9.2' }, ['tiny']),
+      ),
+      transcribirArchivo: vi.fn(() => new Promise((r) => (terminar = r))),
+    };
+    const { el, sistema } = await montar(VozATexto, herramientas);
+    const elegir = (): HTMLButtonElement =>
+      el.querySelector('[data-testid="zona-stt"] button') as HTMLButtonElement;
+    sistema.elegirArchivo.mockResolvedValueOnce('C:\\audios\\uno.wav' as never);
+    elegir().click();
+    await esperar();
+    (el.querySelector('[data-testid="stt-transcribir"]') as HTMLButtonElement).click();
+    await esperar();
+    expect(herramientas.transcribirArchivo).toHaveBeenCalledTimes(1);
+    sistema.elegirArchivo.mockResolvedValueOnce('C:\\audios\\dos.wav' as never);
+    elegir().click();
+    await esperar();
+    expect(el.textContent).toContain('dos.wav');
+    terminar({ texto: 'texto del audio uno', segmentos: [], idioma: 'es', segundos: 1 });
+    await esperar();
+    // Antes «Guardar .srt» exportaba los subtítulos del audio uno con el nombre del dos.
+    expect(el.textContent).not.toContain('texto del audio uno');
+    expect(el.querySelector('textarea')?.value ?? '').not.toContain('texto del audio uno');
   });
 });
