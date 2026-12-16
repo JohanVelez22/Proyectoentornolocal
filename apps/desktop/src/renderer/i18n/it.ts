@@ -4,6 +4,7 @@
  * non si traducono. Tono formale e neutro (Lei), mai «tu»; fuori da Git sempre «versione».
  */
 import type { TextosParciales } from './es';
+import { p12It } from './p12/it';
 
 const plural = (n: number, uno: string, molti: string): string => `${n} ${n === 1 ? uno : molti}`;
 
@@ -210,8 +211,7 @@ export const it: TextosParciales = {
         'Il .env di questo progetto è un collegamento oppure si trova fuori dalla sua cartella. Non è stato modificato: cambi la porta a mano.',
       'bd.env_no_aplicable':
         'Il .env di questo progetto non può essere modificato automaticamente. Cambi la porta a mano.',
-      'bd.env_no_confiado':
-        'Selezioni "Mi fido di questo repository" nel progetto perché WolfCore Dev possa modificarne il .env, oppure cambi la porta a mano.',
+      'bd.env_no_confiado': p12It.codigos['bd.env_no_confiado'],
       'bd.env_instancias': 'Le istanze indicate non sono due istanze diverse dello stesso motore.',
       'bd.env_base_no_copiada':
         'Il database {base} non si trova su {destino}. Il .env non è stato modificato.',
@@ -368,7 +368,7 @@ export const it: TextosParciales = {
         'Impossibile programmare o annullare il riavvio. Lo esegua dal menu Start di Windows.',
       'sandbox.confirmacion_requerida':
         "L'apertura in Windows Sandbox va confermata nella finestra di WolfCore Dev. Non è stato aperto nulla.",
-      'proyectos.no_confiado': 'Selezioni "Mi fido di questo repository" per eseguire la ricetta.',
+      'proyectos.no_confiado': p12It.codigos['proyectos.no_confiado'],
       'proyectos.receta_en_curso': 'È già in corso una ricetta per questo progetto.',
       'proyectos.paso_no_omitible': 'Il passaggio "Creare il sito" non può essere omesso.',
       'workspaces.no_existe': 'Questo workspace non esiste.',
@@ -387,10 +387,8 @@ export const it: TextosParciales = {
         "L'attività non è valida: controlli il nome, la pianificazione e il comando.",
       'tareas.no_existe': 'Questa attività non esiste più.',
       'tareas.sin_confirmar': "Confermi il comando dell'attività per poterla eseguire.",
-      'tareas.sitio_no_confiado':
-        'Selezioni «Mi fido di questo repository» nel progetto per eseguire le sue attività.',
-      'tareas.receta_cambio':
-        'La ricetta del progetto è cambiata da quando ha accordato la fiducia: la controlli e selezioni nuovamente «Mi fido di questo repository».',
+      'tareas.sitio_no_confiado': p12It.codigos['tareas.sitio_no_confiado'],
+      'tareas.receta_cambio': p12It.codigos['tareas.receta_cambio'],
       'tareas.aislado':
         'Questa è una cartella di dati di test (WOLFCORE_DATOS): consenta le attività pianificate per eseguirle.',
       'tareas.carpeta': "La cartella del progetto non esiste: l'attività non può essere eseguita.",
@@ -1098,10 +1096,8 @@ export const it: TextosParciales = {
     motivo: {
       aislado:
         'Questa è una cartella dati di prova (WOLFCORE_DATOS): non viene eseguita finché non consente le attività in questa sessione.',
-      no_confiado:
-        "Il progetto non è contrassegnato come attendibile: selezioni «Mi fido di questo repository» per consentirne l'esecuzione.",
-      receta_cambio:
-        "La ricetta del progetto è cambiata da quando l'ha contrassegnato come attendibile: la controlli e selezioni nuovamente «Mi fido di questo repository».",
+      no_confiado: p12It.confianza.tareaNoConfiado,
+      receta_cambio: p12It.codigos['tareas.receta_cambio'],
       sin_confirmar:
         'È necessario confermare il comando: non verrà eseguito finché non lo esamina e lo conferma.',
       comando_invalido: 'Il comando non è consentito (solo php, node, npm run e python).',
@@ -3132,7 +3128,7 @@ export const it: TextosParciales = {
       semilla: 'Carica dati di prova (--seed)',
       sinMotor:
         'Nessun database: scelga un motore in Servizi per crearlo o ripristinare un backup.',
-      confio: 'Mi fido di questo repository: esegui i suoi passaggi di installazione',
+      confio: p12It.confianza.casilla,
       confioAyuda:
         'I passaggi eseguono programmi del progetto (composer, npm, pip, migrazioni) sul Suo computer. Lo selezioni solo se conosce il codice.',
       montar: 'Configura progetto',
@@ -3173,8 +3169,7 @@ export const it: TextosParciales = {
       preparar: 'Prepara…',
       ejecutar: 'Esegui',
       verPreparacion: 'Visualizza preparazione',
-      sinConfianza:
-        'Riveda la ricetta e selezioni "Mi fido di questo repository" nella procedura guidata per poterla eseguire.',
+      sinConfianza: p12It.confianza.asistente,
       runtimes: 'Avvisi sulle versioni',
       verRegistros: 'Visualizza registri',
       abrirAgente: 'Apri un agente IA',
@@ -5039,8 +5034,7 @@ export const it: TextosParciales = {
       titulo: 'Confermi l’importazione',
       sitios: (n: number) =>
         `${n === 1 ? `Verrà collegato ${n} sito` : `Verranno collegati ${n} siti`} nella cartella attuale. Nessun file viene spostato, copiato o modificato.`,
-      sinConfianza:
-        'Nessun sito importato esegue ricette finché non seleziona «Mi fido di questo repository».',
+      sinConfianza: p12It.confianza.importados,
       hosts:
         'Verranno aggiornati Nginx e il file hosts (Windows potrebbe richiedere i privilegi di amministratore).',
       basesNuevas: (nombres: string) => `Verranno copiati i database: ${nombres}.`,

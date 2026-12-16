@@ -1,4 +1,5 @@
 import type { TextosP11c } from './es';
+import { p12Pl } from '../p12/pl';
 
 /** Refuerzos de seguridad (pl). Misma forma que `es.ts`. */
 export const p11cPl: TextosP11c = {
@@ -7,8 +8,7 @@ export const p11cPl: TextosP11c = {
       'Repozytorium zawiera submoduły, które wnoszą własną konfigurację i mogą uruchamiać programy na tym komputerze. Ta operacja nie jest wykonywana w niezaufanym projekcie: jeśli znasz jego pochodzenie, użyj „Zaufaj temu projektowi”.',
     'bd.respaldo_peligroso':
       'Kopia zapasowa zawiera instrukcje, których kopia nie potrzebuje, a które mogą odczytywać lub zapisywać pliki albo uruchamiać programy na tym komputerze ({motivo}). Niczego nie przywrócono.',
-    'git.config_no_confiable':
-      'Repozytorium zawiera własną konfigurację ({clave}), która może uruchamiać programy na tym komputerze. Jeśli Pan/Pani mu ufa, proszę zaznaczyć w projekcie „Ufam temu repozytorium”.',
+    'git.config_no_confiable': p12Pl.codigos['git.config_no_confiable'],
     'sitios.carpeta_no_apta':
       'Folder zawiera znak ({caracter}), którego serwery WWW nie akceptują w ścieżce. Proszę użyć folderu bez $ " ; { }.',
     'proyectos.programa_no_encontrado':

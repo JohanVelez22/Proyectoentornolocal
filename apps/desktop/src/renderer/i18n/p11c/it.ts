@@ -1,4 +1,5 @@
 import type { TextosP11c } from './es';
+import { p12It } from '../p12/it';
 
 /** Refuerzos de seguridad (it). Misma forma que `es.ts`. */
 export const p11cIt: TextosP11c = {
@@ -7,8 +8,7 @@ export const p11cIt: TextosP11c = {
       'Il repository contiene sottomoduli, che portano una propria configurazione e possono eseguire programmi su questo computer. Questa operazione non viene eseguita in un progetto non attendibile: se ne conoscete l’origine, usate «Considera attendibile questo progetto».',
     'bd.respaldo_peligroso':
       'Il backup contiene istruzioni di cui un backup non ha bisogno e che possono leggere o scrivere file o eseguire programmi su questo computer ({motivo}). Non è stato ripristinato nulla.',
-    'git.config_no_confiable':
-      'Il repository porta una configurazione propria ({clave}) che può eseguire programmi su questo computer. Se si fida, selezioni «Mi fido di questo repository» nel progetto.',
+    'git.config_no_confiable': p12It.codigos['git.config_no_confiable'],
     'sitios.carpeta_no_apta':
       'La cartella contiene un carattere ({caracter}) che i server web non accettano in un percorso. Usi una cartella senza $ " ; { }.',
     'proyectos.programa_no_encontrado':

@@ -29,6 +29,7 @@ import { p11eUk } from '../p11e/uk';
 import { reporteUk } from '../reporte/uk';
 import { q5bUk } from '../q5b/uk';
 import { telegramPantallaUk } from '../telegramPantalla/uk';
+import { p12Uk } from '../p12/uk';
 
 const pr = new Intl.PluralRules('uk');
 /** Plural con el número delante, según la regla del idioma (uno / pocos / muchos). */
@@ -534,8 +535,7 @@ export const ukExtra: TextosParciales = {
         '{nombre} не вдалося запустити. Перевірте розділ «Служби» та журнали служби.',
       'tuneles.binario_alterado':
         'Встановлений файл {nombre} більше не збігається з перевіреним під час встановлення, тому його не буде використано. Встановіть його знову в розділі «Служби».',
-      'tuneles.sitio_no_confiable':
-        'Сайту {dominio} ще не довіряють: позначте «Я довіряю цьому репозиторію» в проєкті, перш ніж його публікувати.',
+      'tuneles.sitio_no_confiable': p12Uk.codigos['tuneles.sitio_no_confiable'],
       'clientehttp.peticion_invalida': 'Недопустимі дані в запиті: {campo}.',
       'clientehttp.variable_sin_definir': 'Змінну «{nombre}» не визначено в активному середовищі.',
       'clientehttp.secreto_faltante':
@@ -678,8 +678,7 @@ export const ukExtra: TextosParciales = {
       'disco.entrada_invalida': 'Цієї папки вже немає або вона змінилася: виконайте аналіз знову.',
       'disco.fallo': 'Аналіз завершився помилкою.',
       'reverb.no_laravel': 'Reverb доступний лише в проєктах Laravel.',
-      'reverb.no_confiado':
-        'Позначте «Я довіряю цьому репозиторію» в проєкті, щоб увімкнути Reverb.',
+      'reverb.no_confiado': p12Uk.codigos['reverb.no_confiado'],
       'reverb.sin_paquete':
         'Відсутній пакет laravel/reverb: встановіть його командою composer require laravel/reverb.',
       'reverb.sin_confirmar': 'Підтвердьте, що хочете увімкнути Reverb.',
@@ -950,8 +949,7 @@ export const ukExtra: TextosParciales = {
       'Не вдалося прив’язати цей тунель до закриття WolfCore Dev: якщо застосунок аварійно завершиться, він може залишитися відкритим. Під час наступного запуску його буде закрито автоматично.',
     ngrokAyuda:
       'Установіть ngrok у розділі «Служби» (офіційне завантаження з перевіреною контрольною сумою SHA-256) або скористайтеся тим, що вже є на цьому комп’ютері. Authtoken також зберігається там, у блоці «Підключення облікового запису ngrok». Глобальна конфігурація ngrok не змінюється.',
-    sinConfianza:
-      'Цьому проєкту не довіряють: позначте «Я довіряю цьому репозиторію», щоб його можна було опублікувати.',
+    sinConfianza: p12Uk.confianza.tunel,
   },
   tuneles: {
     compartido: {
@@ -2012,8 +2010,7 @@ export const ukExtra: TextosParciales = {
     },
     promptWsl: {
       titulo: 'У WSL (Linux усередині Windows)',
-      intro:
-        'Установіть Oh My Zsh або Oh My Bash у дистрибутиві WSL і виберіть тему. У ваш .zshrc або .bashrc записується лише позначений блок — з попереднім переглядом, копією з датою та «Скасувати».',
+      intro: p12Uk.wsl.intro,
       sinWsl: 'WSL на цьому комп’ютері ще не готовий: спершу підготуйте його інструментом «WSL».',
       sinDistros: 'У WSL ще не встановлено жодного дистрибутива.',
       distro: 'Дистрибутив',
@@ -6708,7 +6705,7 @@ export const ukExtra: TextosParciales = {
     scripts: 'Що виконується (package.json)',
     codigoRepo: 'Виконується код із репозиторію: тести й усе, що вони завантажують.',
     corepack: 'Першого разу corepack може завантажити менеджер пакетів проєкту.',
-    noConfiado: 'Позначте на картці «Я довіряю цьому репозиторію», щоб запускати тести.',
+    noConfiado: p12Uk.confianza.pruebas,
     etiqueta: 'Тести',
     sinEjecutar: 'Не запускалися',
     sinPruebas: 'Не знайдено',
@@ -7280,4 +7277,6 @@ export const ukExtra: TextosParciales = {
     cancelar: 'Скасувати',
     preguntaDocumento: 'Стисло перекажіть цей документ.',
   },
+
+  p12: p12Uk,
 };

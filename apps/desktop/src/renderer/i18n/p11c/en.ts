@@ -1,4 +1,5 @@
 import type { TextosP11c } from './es';
+import { p12En } from '../p12/en';
 
 /** Refuerzos de seguridad (en). Misma forma que `es.ts`. */
 export const p11cEn: TextosP11c = {
@@ -7,8 +8,7 @@ export const p11cEn: TextosP11c = {
       'The repository has submodules, which bring their own configuration and can run programs on this computer. This operation does not run in an untrusted project: if you know where it comes from, use “Trust this project”.',
     'bd.respaldo_peligroso':
       'The backup contains instructions that a backup does not need and that can read or write files or run programs on this computer ({motivo}). Nothing was restored.',
-    'git.config_no_confiable':
-      'The repository carries its own configuration ({clave}) that can run programs on this computer. If you trust it, tick “I trust this repository” on the project.',
+    'git.config_no_confiable': p12En.codigos['git.config_no_confiable'],
     'sitios.carpeta_no_apta':
       'The folder has a character ({caracter}) that web servers do not accept in a path. Use a folder without $ " ; { }.',
     'proyectos.programa_no_encontrado':

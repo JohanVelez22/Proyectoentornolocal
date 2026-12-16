@@ -4,6 +4,7 @@
  * WolfCore Dev не перекладаються. Звертання на «Ви»; поза Git завжди «версія», не «гілка».
  */
 import type { TextosParciales } from './es';
+import { p12Uk } from './p12/uk';
 
 const prUk = new Intl.PluralRules('uk');
 const plural = (n: number, one: string, few: string, many: string): string => {
@@ -209,8 +210,7 @@ export const uk: TextosParciales = {
         'Файл .env цього проєкту є посиланням або розташований поза його папкою. Його не змінено: змініть порт вручну.',
       'bd.env_no_aplicable':
         'Файл .env цього проєкту не можна змінити автоматично. Змініть порт вручну.',
-      'bd.env_no_confiado':
-        'Позначте в проєкті "Я довіряю цьому репозиторію", щоб WolfCore Dev міг змінити його .env, або змініть порт вручну.',
+      'bd.env_no_confiado': p12Uk.codigos['bd.env_no_confiado'],
       'bd.env_instancias': 'Указані екземпляри не є двома різними екземплярами однієї СКБД.',
       'bd.env_base_no_copiada': 'Бази {base} немає в {destino}. Файл .env не змінено.',
       'bd.usuario_en_uso':
@@ -363,7 +363,7 @@ export const uk: TextosParciales = {
         'Не вдалося запланувати або скасувати перезавантаження. Зробіть це через меню «Пуск» Windows.',
       'sandbox.confirmacion_requerida':
         'Відкриття в пісочниці Windows потрібно підтвердити у вікні WolfCore Dev. Нічого не відкрито.',
-      'proyectos.no_confiado': 'Позначте "Я довіряю цьому репозиторію", щоб виконати рецепт.',
+      'proyectos.no_confiado': p12Uk.codigos['proyectos.no_confiado'],
       'proyectos.receta_en_curso': 'Для цього проєкту вже виконується рецепт.',
       'proyectos.paso_no_omitible': 'Крок "Створити сайт" не можна пропустити.',
       'workspaces.no_existe': 'Цього workspace не існує.',
@@ -381,10 +381,8 @@ export const uk: TextosParciales = {
       'tareas.invalida': 'Завдання недійсне: перевірте назву, розклад і команду.',
       'tareas.no_existe': 'Це завдання вже не існує.',
       'tareas.sin_confirmar': 'Підтвердьте команду завдання, щоб мати змогу його виконати.',
-      'tareas.sitio_no_confiado':
-        'Позначте «Я довіряю цьому репозиторію» у проєкті, щоб виконувати його завдання.',
-      'tareas.receta_cambio':
-        'Рецепт проєкту змінився відтоді, як ви йому довірили: перевірте його й знову позначте «Я довіряю цьому репозиторію».',
+      'tareas.sitio_no_confiado': p12Uk.codigos['tareas.sitio_no_confiado'],
+      'tareas.receta_cambio': p12Uk.codigos['tareas.receta_cambio'],
       'tareas.aislado':
         'Це тестова папка даних (WOLFCORE_DATOS): дозвольте заплановані завдання, щоб їх виконувати.',
       'tareas.carpeta': 'Папка проєкту не існує: завдання неможливо виконати.',
@@ -1053,10 +1051,8 @@ export const uk: TextosParciales = {
     motivo: {
       aislado:
         'Це тестова папка даних (WOLFCORE_DATOS): завдання не запускається, доки Ви не дозволите завдання в цій сесії.',
-      no_confiado:
-        'Проєкт не позначено як довірений: позначте «Я довіряю цьому репозиторію», щоб завдання запускалося.',
-      receta_cambio:
-        'Рецепт проєкту змінився відтоді, як Ви йому довірили: перегляньте його та знову позначте «Я довіряю цьому репозиторію».',
+      no_confiado: p12Uk.confianza.tareaNoConfiado,
+      receta_cambio: p12Uk.codigos['tareas.receta_cambio'],
       sin_confirmar:
         'Потрібно підтвердити команду: завдання не запускається, доки Ви не перевірите та не підтвердите її.',
       comando_invalido: 'Команда не дозволена (лише php, node, npm run та python).',
@@ -3091,7 +3087,7 @@ export const uk: TextosParciales = {
       semilla: 'Завантажити тестові дані (--seed)',
       sinMotor:
         'Немає бази даних: оберіть рушій у розділі «Служби», щоб створити її або відновити з резервної копії.',
-      confio: 'Я довіряю цьому репозиторію: виконати його кроки встановлення',
+      confio: p12Uk.confianza.casilla,
       confioAyuda:
         'Кроки запускають програми проєкту (composer, npm, pip, міграції) на вашому комп’ютері. Позначайте лише якщо знаєте цей код.',
       montar: 'Розгорнути проєкт',
@@ -3132,8 +3128,7 @@ export const uk: TextosParciales = {
       preparar: 'Підготувати…',
       ejecutar: 'Виконати',
       verPreparacion: 'Переглянути підготовку',
-      sinConfianza:
-        'Перегляньте рецепт і позначте «Я довіряю цьому репозиторію» в майстрі, щоб виконати його.',
+      sinConfianza: p12Uk.confianza.asistente,
       runtimes: 'Сповіщення про версії',
       verRegistros: 'Переглянути журнали',
       abrirAgente: 'Відкрити ШІ-агента',
@@ -5004,8 +4999,7 @@ export const uk: TextosParciales = {
       titulo: 'Підтвердьте імпорт',
       sitios: (n: number) =>
         `Буде прив’язано ${plural(n, 'сайт', 'сайти', 'сайтів')} у поточній папці. Жоден файл не переміщується, не копіюється і не змінюється.`,
-      sinConfianza:
-        'Жоден імпортований сайт не запускає рецепти, доки Ви не позначите «Довіряю цьому репозиторію».',
+      sinConfianza: p12Uk.confianza.importados,
       hosts: 'Буде оновлено Nginx і файл hosts (Windows може запросити права адміністратора).',
       basesNuevas: (nombres: string) => `Буде скопійовано бази: ${nombres}.`,
       basesReemplazo: (nombres: string) =>

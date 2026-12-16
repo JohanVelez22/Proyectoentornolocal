@@ -35,6 +35,8 @@ export interface SesionVista {
   huella: HuellaServidor | null;
   huellaAnterior: string | null;
   grabando: boolean;
+  /** Telnet: lo escrito lo muestra esta terminal porque el servidor no hace eco (RFC 857). */
+  ecoLocal: boolean;
   grabacionLlena: boolean;
   /** Hay una grabación detenida sin guardar ni descartar. */
   grabacionPendiente: boolean;
@@ -104,6 +106,7 @@ function aplicarEstado(e: EstadoTerminal): void {
   const grababa = s.grabando;
   s.fase = e.fase;
   s.grabando = e.grabando;
+  s.ecoLocal = e.ecoLocal === true;
   if (e.grabacionLlena) {
     s.grabacionLlena = true;
     s.grabacionPendiente = true;
@@ -284,6 +287,7 @@ export async function abrirSesion(
     huella: null,
     huellaAnterior: null,
     grabando: false,
+    ecoLocal: false,
     grabacionLlena: false,
     grabacionPendiente: false,
     conexion: { ...conexion, columnas: x.term.cols, filas: x.term.rows },
@@ -325,6 +329,7 @@ export async function reconectar(
   s.error = null;
   s.huella = null;
   s.huellaAnterior = null;
+  s.ecoLocal = false;
   s.grabacionPendiente = false;
   s.grabacionLlena = false;
   x.term.write('\r\n');

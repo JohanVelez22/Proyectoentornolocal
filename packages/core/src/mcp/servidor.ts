@@ -1163,7 +1163,7 @@ export class ServidorMcp {
       'ejecutar_receta',
       {
         description:
-          'Ejecuta la receta de puesta en marcha de un proyecto (solo si está marcado como "Confío en este repositorio"). Pide confirmación en la ventana de WolfCore Dev.',
+          'Ejecuta la receta de puesta en marcha de un proyecto (solo si en WolfCore Dev se usó «Confiar en este proyecto» con él). Pide confirmación en la ventana de WolfCore Dev.',
         inputSchema: { sitioId },
         annotations: cambio,
       },

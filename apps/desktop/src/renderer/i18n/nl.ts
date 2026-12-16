@@ -4,6 +4,7 @@
  * WolfCore Dev worden niet vertaald. Formele aanspreekvorm (u); buiten Git altijd 'versie'.
  */
 import type { TextosParciales } from './es';
+import { p12Nl } from './p12/nl';
 
 const plural = (n: number, een: string, meerdere: string): string =>
   `${n} ${n === 1 ? een : meerdere}`;
@@ -209,8 +210,7 @@ export const nl: TextosParciales = {
         'De .env van dit project is een koppeling of staat buiten de projectmap. Het bestand is niet gewijzigd: wijzig de poort handmatig.',
       'bd.env_no_aplicable':
         'De .env van dit project kan niet automatisch worden gewijzigd. Wijzig de poort handmatig.',
-      'bd.env_no_confiado':
-        'Vink in het project "Ik vertrouw deze repository" aan zodat WolfCore Dev de .env kan wijzigen, of wijzig de poort handmatig.',
+      'bd.env_no_confiado': p12Nl.codigos['bd.env_no_confiado'],
       'bd.env_instancias':
         'De opgegeven instanties zijn geen twee verschillende instanties van dezelfde engine.',
       'bd.env_base_no_copiada':
@@ -368,8 +368,7 @@ export const nl: TextosParciales = {
         'De herstart kon niet worden gepland of geannuleerd. Doe dit via het Startmenu van Windows.',
       'sandbox.confirmacion_requerida':
         'Openen in Windows Sandbox moet in het venster van WolfCore Dev worden bevestigd. Er is niets geopend.',
-      'proyectos.no_confiado':
-        'Vink "Ik vertrouw deze repository" aan om het recept uit te voeren.',
+      'proyectos.no_confiado': p12Nl.codigos['proyectos.no_confiado'],
       'proyectos.receta_en_curso': 'Er wordt al een recept uitgevoerd voor dit project.',
       'proyectos.paso_no_omitible': 'De stap "Site aanmaken" kan niet worden overgeslagen.',
       'workspaces.no_existe': 'Die workspace bestaat niet.',
@@ -387,10 +386,8 @@ export const nl: TextosParciales = {
       'tareas.invalida': 'De taak is ongeldig: controleer de naam, het schema en de opdracht.',
       'tareas.no_existe': 'Die taak bestaat niet meer.',
       'tareas.sin_confirmar': 'Bevestig de opdracht van de taak om deze te kunnen uitvoeren.',
-      'tareas.sitio_no_confiado':
-        'Vink "Ik vertrouw deze repository" aan in het project om de taken uit te voeren.',
-      'tareas.receta_cambio':
-        'Het recept van het project is gewijzigd sinds u het vertrouwde: bekijk het opnieuw en vink "Ik vertrouw deze repository" nogmaals aan.',
+      'tareas.sitio_no_confiado': p12Nl.codigos['tareas.sitio_no_confiado'],
+      'tareas.receta_cambio': p12Nl.codigos['tareas.receta_cambio'],
       'tareas.aislado':
         'Dit is een map met testgegevens (WOLFCORE_DATOS): sta geplande taken toe om ze uit te voeren.',
       'tareas.carpeta': 'De projectmap bestaat niet: de taak kan niet worden uitgevoerd.',
@@ -1108,10 +1105,8 @@ export const nl: TextosParciales = {
     motivo: {
       aislado:
         'Dit is een testgegevensmap (WOLFCORE_DATOS): de taak wordt niet uitgevoerd totdat u taken in deze sessie toestaat.',
-      no_confiado:
-        'Het project is niet als vertrouwd gemarkeerd: schakel "Ik vertrouw deze repository" in om het uit te voeren.',
-      receta_cambio:
-        'Het recept van het project is gewijzigd sinds u het vertrouwde: bekijk het opnieuw en schakel "Ik vertrouw deze repository" weer in.',
+      no_confiado: p12Nl.confianza.tareaNoConfiado,
+      receta_cambio: p12Nl.codigos['tareas.receta_cambio'],
       sin_confirmar:
         'De opdracht moet nog worden bevestigd: deze wordt pas uitgevoerd nadat u deze hebt gecontroleerd en bevestigd.',
       comando_invalido: 'De opdracht is niet toegestaan (alleen php, node, npm run en python).',
@@ -3155,7 +3150,7 @@ export const nl: TextosParciales = {
       semilla: 'Testgegevens laden (--seed)',
       sinMotor:
         'Geen database: kies een database-engine bij Diensten om er een aan te maken of een back-up te herstellen.',
-      confio: 'Ik vertrouw deze repository: de installatiestappen uitvoeren',
+      confio: p12Nl.confianza.casilla,
       confioAyuda:
         "De stappen voeren programma's van het project (composer, npm, pip, migraties) uit op uw apparaat. Vink dit alleen aan als u de code kent.",
       montar: 'Project opzetten',
@@ -3196,8 +3191,7 @@ export const nl: TextosParciales = {
       preparar: 'Voorbereiden…',
       ejecutar: 'Uitvoeren',
       verPreparacion: 'Voorbereiding bekijken',
-      sinConfianza:
-        'Controleer het recept en vink "Ik vertrouw deze repository" aan in de assistent om het te kunnen uitvoeren.',
+      sinConfianza: p12Nl.confianza.asistente,
       runtimes: 'Versiemeldingen',
       verRegistros: 'Logboeken bekijken',
       abrirAgente: 'Een AI-agent openen',
@@ -5090,8 +5084,7 @@ export const nl: TextosParciales = {
       titulo: 'Import bevestigen',
       sitios: (n: number) =>
         `Er worden ${plural(n, 'site', 'sites')} gekoppeld in hun huidige map. Er wordt geen enkel bestand verplaatst, gekopieerd of gewijzigd.`,
-      sinConfianza:
-        'Geen enkele geïmporteerde site voert recepten uit totdat u «Ik vertrouw deze repository» aanvinkt.',
+      sinConfianza: p12Nl.confianza.importados,
       hosts:
         'Nginx en het hosts-bestand worden bijgewerkt (Windows kan om beheerdersrechten vragen).',
       basesNuevas: (nombres: string) => `Deze databases worden gekopieerd: ${nombres}.`,

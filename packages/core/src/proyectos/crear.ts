@@ -95,7 +95,7 @@ export interface DepsCrearProyecto {
     sitioId: string,
     ajustes: { phpIni: Record<string, string>; reglasNginx: string | null },
   ) => Promise<string[]>;
-  /** Quita "Confío en este repositorio" de un sitio (plantillas importadas). */
+  /** Quita «Confiar en este proyecto» de un sitio (plantillas importadas). */
   quitarConfianza?: (sitioId: string) => Promise<unknown>;
   /** Extensiones de PHP activas en una rama (para avisar de las que pide la plantilla). */
   extensionesActivas?: (rama: string) => Promise<string[]>;

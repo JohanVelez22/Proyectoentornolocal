@@ -2555,7 +2555,7 @@ export interface ApiEntorno {
     configGuardar(sitioId: string, config: ConfigProyecto): Promise<void>;
     /** Receta que correría la carpeta (wolfcore.yml o la de por defecto) y su detección. */
     recetaPorDefecto(carpeta: string): Promise<RecetaPropuesta>;
-    /** Exige "Confío en este repositorio"; el avance llega por `receta:progreso`. */
+    /** Exige «Confiar en este proyecto»; el avance llega por `receta:progreso`. */
     ejecutarReceta(sitioId: string, opciones?: OpcionesRecetaIpc): Promise<ResultadoReceta>;
     /** Marca el paso como omitido y sigue con el siguiente. */
     omitirPaso(sitioId: string, pasoId: string): Promise<ResultadoReceta>;

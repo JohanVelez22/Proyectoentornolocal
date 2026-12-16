@@ -5,6 +5,7 @@
  * immer „Version“ statt „Zweig“.
  */
 import type { TextosParciales } from './es';
+import { p12De } from './p12/de';
 
 const plural = (n: number, eins: string, mehrere: string): string =>
   `${n} ${n === 1 ? eins : mehrere}`;
@@ -216,8 +217,7 @@ export const de: TextosParciales = {
         'Die .env dieses Projekts ist eine Verknüpfung oder liegt außerhalb seines Ordners. Sie wurde nicht verändert: Ändern Sie den Port von Hand.',
       'bd.env_no_aplicable':
         'Die .env dieses Projekts kann nicht automatisch geändert werden. Ändern Sie den Port von Hand.',
-      'bd.env_no_confiado':
-        'Aktivieren Sie im Projekt "Ich vertraue diesem Repository", damit WolfCore Dev seine .env ändern kann, oder ändern Sie den Port von Hand.',
+      'bd.env_no_confiado': p12De.codigos['bd.env_no_confiado'],
       'bd.env_instancias':
         'Die angegebenen Instanzen sind keine zwei verschiedenen Instanzen derselben Engine.',
       'bd.env_base_no_copiada':
@@ -383,8 +383,7 @@ export const de: TextosParciales = {
         'Der Neustart konnte weder geplant noch abgebrochen werden. Nutzen Sie dafür das Startmenü von Windows.',
       'sandbox.confirmacion_requerida':
         'Das Öffnen in der Windows-Sandbox muss im Fenster von WolfCore Dev bestätigt werden. Es wurde nichts geöffnet.',
-      'proyectos.no_confiado':
-        'Aktivieren Sie "Ich vertraue diesem Repository", um das Rezept auszuführen.',
+      'proyectos.no_confiado': p12De.codigos['proyectos.no_confiado'],
       'proyectos.receta_en_curso': 'Für dieses Projekt wird bereits ein Rezept ausgeführt.',
       'proyectos.paso_no_omitible':
         'Der Schritt "Website erstellen" kann nicht übersprungen werden.',
@@ -403,10 +402,8 @@ export const de: TextosParciales = {
       'tareas.invalida': 'Die Aufgabe ist ungültig: Prüfen Sie Name, Zeitplan und Befehl.',
       'tareas.no_existe': 'Diese Aufgabe existiert nicht mehr.',
       'tareas.sin_confirmar': 'Bestätigen Sie den Befehl der Aufgabe, um sie ausführen zu können.',
-      'tareas.sitio_no_confiado':
-        'Aktivieren Sie im Projekt „Ich vertraue diesem Repository“, um dessen Aufgaben auszuführen.',
-      'tareas.receta_cambio':
-        'Das Rezept des Projekts hat sich geändert, seit Sie ihm vertraut haben: Prüfen Sie es und aktivieren Sie „Ich vertraue diesem Repository“ erneut.',
+      'tareas.sitio_no_confiado': p12De.codigos['tareas.sitio_no_confiado'],
+      'tareas.receta_cambio': p12De.codigos['tareas.receta_cambio'],
       'tareas.aislado':
         'Dies ist ein Testdaten-Ordner (WOLFCORE_DATOS): Erlauben Sie geplante Aufgaben, um sie auszuführen.',
       'tareas.carpeta':
@@ -1132,10 +1129,8 @@ export const de: TextosParciales = {
     motivo: {
       aislado:
         'Dies ist ein Testdatenordner (WOLFCORE_DATOS): Aufgaben laufen erst, wenn Sie sie für diese Sitzung zulassen.',
-      no_confiado:
-        'Das Projekt ist nicht als vertrauenswürdig markiert: Aktivieren Sie „Ich vertraue diesem Repository“.',
-      receta_cambio:
-        'Das Projektrezept hat sich seit Ihrem Vertrauen geändert: Prüfen Sie es und markieren Sie „Ich vertraue diesem Repository“ erneut.',
+      no_confiado: p12De.confianza.tareaNoConfiado,
+      receta_cambio: p12De.codigos['tareas.receta_cambio'],
       sin_confirmar:
         'Der Befehl wurde noch nicht bestätigt: Er läuft erst nach Prüfung und Bestätigung.',
       comando_invalido: 'Der Befehl ist nicht zulässig (nur php, node, npm run und python).',
@@ -3189,7 +3184,7 @@ export const de: TextosParciales = {
       semilla: 'Testdaten laden (--seed)',
       sinMotor:
         'Keine Datenbank: Wählen Sie unter Dienste eine Engine zum Erstellen oder Wiederherstellen.',
-      confio: 'Ich vertraue diesem Repository: Installationsschritte ausführen',
+      confio: p12De.confianza.casilla,
       confioAyuda:
         'Die Schritte führen Programme des Projekts (composer, npm, pip, Migrationen) auf Ihrem Computer aus. Nur aktivieren, wenn Sie den Code kennen.',
       montar: 'Projekt einrichten',
@@ -3230,8 +3225,7 @@ export const de: TextosParciales = {
       preparar: 'Vorbereiten…',
       ejecutar: 'Ausführen',
       verPreparacion: 'Einrichtung anzeigen',
-      sinConfianza:
-        'Prüfen Sie das Rezept und markieren Sie im Assistenten „Ich vertraue diesem Repository“, um es auszuführen.',
+      sinConfianza: p12De.confianza.asistente,
       runtimes: 'Versionshinweise',
       verRegistros: 'Protokolle anzeigen',
       abrirAgente: 'KI-Agent öffnen',
@@ -5121,8 +5115,7 @@ export const de: TextosParciales = {
       titulo: 'Import bestätigen',
       sitios: (n: number) =>
         `${n} ${n === 1 ? 'Website wird' : 'Websites werden'} im aktuellen Ordner verknüpft. Es werden keine Dateien verschoben, kopiert oder geändert.`,
-      sinConfianza:
-        'Keine importierte Website führt Rezepte aus, bis Sie „Ich vertraue diesem Repository“ aktivieren.',
+      sinConfianza: p12De.confianza.importados,
       hosts:
         'Nginx und die hosts-Datei werden aktualisiert (Windows fragt möglicherweise nach Administratorrechten).',
       basesNuevas: (nombres: string) => `Folgende Datenbanken werden kopiert: ${nombres}.`,

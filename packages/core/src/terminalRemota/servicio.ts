@@ -86,6 +86,8 @@ interface Sesion {
   filas: number;
   conexion: Conexion | null;
   decodificador: TextDecoder;
+  /** Telnet: ¿el eco lo hace esta terminal? (null en SSH, donde siempre es del servidor). */
+  ecoLocal: boolean | null;
   pendiente: string;
   temporizador: NodeJS.Timeout | null;
   grabador: GrabadorCast | null;
@@ -253,6 +255,7 @@ export class TerminalRemota {
       fase: s.fase,
       protocolo: s.protocolo,
       grabando: s.grabador !== null,
+      ...(s.ecoLocal === null ? {} : { ecoLocal: s.ecoLocal }),
       ...extra,
     });
   }
@@ -269,7 +272,20 @@ export class TerminalRemota {
   private recibir(s: Sesion, b: Buffer): void {
     const texto = s.decodificador.decode(b, { stream: true });
     if (!texto) return;
-    if (s.grabador) {
+    this.mostrar(s, texto, true);
+  }
+
+  /**
+   * Eco local de Telnet: se pinta como salida, pero es lo que la persona ESCRIBIÓ. Solo entra en
+   * una grabación si pidió grabar también su entrada (una contraseña tecleada en un servidor que
+   * no oculta el eco se vería en la pantalla, pero no queda guardada sin ese permiso).
+   */
+  private eco(s: Sesion, texto: string): void {
+    this.mostrar(s, texto, s.grabador?.conEntrada === true);
+  }
+
+  private mostrar(s: Sesion, texto: string, grabar: boolean): void {
+    if (grabar && s.grabador) {
       s.grabador.salida(texto);
       if (s.grabador.llena) this.detenerPorTope(s);
     }
@@ -410,6 +426,7 @@ export class TerminalRemota {
       filas,
       conexion: null,
       decodificador: new TextDecoder('utf-8'),
+      ecoLocal: protocolo === 'telnet' ? true : null,
       pendiente: '',
       temporizador: null,
       grabador: null,
@@ -467,6 +484,11 @@ export class TerminalRemota {
           this.resolverEsperas(s, true);
         },
         alDatos: (b) => this.recibir(s, b),
+        alEco: (texto) => this.eco(s, texto),
+        alCambiarEco: (local) => {
+          s.ecoLocal = local;
+          if (s.fase !== 'cerrado') this.emitir(s);
+        },
         alCerrar: (e) => alCerrar(e ? errorDeConexion(e) : undefined),
       });
       return { id };

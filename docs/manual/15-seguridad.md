@@ -14,7 +14,7 @@ Este capítulo resume cómo **WolfCore Dev** protege sus credenciales, proyectos
    - Al usar **Abrir en Adminer** o **phpMyAdmin** desde un proyecto, el acceso autenticado usa un token de un solo uso canjeado en el servidor (la contraseña nunca pasa por la URL).
    - El token del **Servidor MCP** (`WOLFCORE_MCP_TOKEN`) nunca se escribe en los archivos de configuración de los agentes; solo se inyecta en la terminal abierta desde WolfCore Dev.
 3. **Confianza explícita antes de ejecutar código de terceros:**
-   - Un proyecto clonado, importado o creado desde una plantilla importada nace **sin confianza**. Ninguna receta, proceso ni tarea programada corre hasta que usted marque **Confío en este repositorio**.
+   - Un proyecto clonado, importado o creado desde una plantilla importada nace **sin confianza**. Ninguna receta, proceso ni tarea programada corre hasta que usted use **Confiar en este proyecto**.
    - Si `wolfcore.yml` cambia después de haber confiado, el proyecto vuelve a pedir revisión antes de correr recetas o tareas.
 4. **Protección reforzada para sitios con «datos reales»:**
    - Un sitio marcado con **datos reales** queda **bloqueado** para compartirse en **Red local** y para usar **Expose** (cuyo inspector es visible en la red local).

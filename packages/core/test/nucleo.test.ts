@@ -1719,7 +1719,7 @@ describe('Nucleo (Etapa B)', () => {
       },
     ];
     await expect(n.crearSitioProyecto(datos({ confiado: false }), receta)).rejects.toThrow(
-      /Confío/,
+      /Confiar en este proyecto/,
     );
     const { sitio } = await n.crearSitioProyecto(
       datos({ confiado: true, tipo: 'fastapi' }),

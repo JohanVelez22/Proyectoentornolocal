@@ -34,6 +34,7 @@ import { p11eFr } from './p11e/fr';
 import { reporteFr } from './reporte/fr';
 import { q5bFr } from './q5b/fr';
 import { telegramPantallaFr } from './telegramPantalla/fr';
+import { p12Fr } from './p12/fr';
 
 const plural = (n: number, uno: string, varios: string): string =>
   `${n} ${Math.abs(n) < 2 ? uno : varios}`;
@@ -630,8 +631,7 @@ export const fr: Textos = {
         'Le .env de ce projet est un lien ou se trouve hors de son dossier. Il n’a pas été modifié : changez le port à la main.',
       'bd.env_no_aplicable':
         'Le .env de ce projet ne peut pas être modifié automatiquement. Changez le port à la main.',
-      'bd.env_no_confiado':
-        'Cochez "Je fais confiance à ce dépôt" dans le projet pour que WolfCore Dev puisse modifier son .env, ou changez le port à la main.',
+      'bd.env_no_confiado': p12Fr.codigos['bd.env_no_confiado'],
       'bd.env_instancias':
         'Les instances indiquées ne sont pas deux instances différentes du même moteur.',
       'bd.env_base_no_copiada':
@@ -644,8 +644,7 @@ export const fr: Textos = {
         'L’utilisateur {usuario} existe déjà avec un autre mot de passe. Utilisez son mot de passe actuel : il n’est pas changé pour ne pas couper l’accès d’autres projets.',
       'bd.mongosh_faltante': 'mongosh manque : installez-le depuis Services pour gérer MongoDB.',
       'tuneles.sitio_no_encontrado': 'Le projet est introuvable.',
-      'tuneles.sitio_no_confiable':
-        '{dominio} n’est pas encore de confiance : cochez « Je fais confiance à ce dépôt » dans le projet avant de le publier.',
+      'tuneles.sitio_no_confiable': p12Fr.codigos['tuneles.sitio_no_confiable'],
       'tuneles.confirmacion_requerida':
         'Publier {dominio} sur Internet doit être confirmé dans WolfCore Dev.',
       'tuneles.confirmacion_obsoleta':
@@ -940,7 +939,7 @@ export const fr: Textos = {
         'Impossible de programmer ou d’annuler le redémarrage. Faites-le depuis le menu Démarrer de Windows.',
       'sandbox.confirmacion_requerida':
         'L’ouverture dans Windows Sandbox doit être confirmée dans la fenêtre de WolfCore Dev. Rien n’a été ouvert.',
-      'proyectos.no_confiado': 'Cochez "Je fais confiance à ce dépôt" pour exécuter la recette.',
+      'proyectos.no_confiado': p12Fr.codigos['proyectos.no_confiado'],
       'proyectos.receta_en_curso': 'Une recette est déjà en cours pour ce projet.',
       'proyectos.paso_no_omitible': 'L’étape "Créer le site" ne peut pas être ignorée.',
       'workspaces.no_existe': 'Ce workspace n’existe pas.',
@@ -952,8 +951,7 @@ export const fr: Textos = {
       'workspaces.base_no_responde':
         '{elemento} n’a pas démarré car la base de données de ce projet ne répond pas.',
       'reverb.no_laravel': 'Reverb n’est disponible que dans les projets Laravel.',
-      'reverb.no_confiado':
-        'Cochez « Je fais confiance à ce dépôt » sur le projet pour activer Reverb.',
+      'reverb.no_confiado': p12Fr.codigos['reverb.no_confiado'],
       'reverb.sin_paquete':
         'Le paquet laravel/reverb est absent : installez-le avec composer require laravel/reverb.',
       'reverb.sin_confirmar': 'Confirmez que vous voulez activer Reverb.',
@@ -966,10 +964,8 @@ export const fr: Textos = {
         'La tâche n’est pas valide : vérifiez son nom, son horaire et sa commande.',
       'tareas.no_existe': 'Cette tâche n’existe plus.',
       'tareas.sin_confirmar': 'Confirmez la commande de la tâche pour pouvoir l’exécuter.',
-      'tareas.sitio_no_confiado':
-        'Cochez « Je fais confiance à ce dépôt » sur le projet pour exécuter ses tâches.',
-      'tareas.receta_cambio':
-        'La recette du projet a changé depuis que vous lui avez fait confiance : vérifiez-la et cochez de nouveau « Je fais confiance à ce dépôt ».',
+      'tareas.sitio_no_confiado': p12Fr.codigos['tareas.sitio_no_confiado'],
+      'tareas.receta_cambio': p12Fr.codigos['tareas.receta_cambio'],
       'tareas.aislado':
         'Ceci est un dossier de données de test (WOLFCORE_DATOS) : autorisez les tâches planifiées pour les exécuter.',
       'tareas.carpeta': 'Le dossier du projet n’existe pas : la tâche ne peut pas s’exécuter.',
@@ -1895,10 +1891,8 @@ export const fr: Textos = {
     motivo: {
       aislado:
         'C’est un dossier de données de test (WOLFCORE_DATOS) : elle ne s’exécute pas tant que vous n’autorisez pas les tâches pour cette session.',
-      no_confiado:
-        'Le projet n’est pas marqué comme de confiance : cochez « Je fais confiance à ce dépôt » pour qu’elle s’exécute.',
-      receta_cambio:
-        'La recette du projet a changé depuis que vous lui avez fait confiance : vérifiez-la et cochez de nouveau « Je fais confiance à ce dépôt ».',
+      no_confiado: p12Fr.confianza.tareaNoConfiado,
+      receta_cambio: p12Fr.codigos['tareas.receta_cambio'],
       sin_confirmar:
         'Sa commande doit être confirmée : elle ne s’exécute pas tant que vous ne l’avez pas vérifiée et confirmée.',
       comando_invalido: 'Sa commande n’est pas autorisée (seulement php, node, npm run et python).',
@@ -2856,8 +2850,7 @@ export const fr: Textos = {
     error: 'Le tunnel a échoué',
     sinNginx: 'Allumez d’abord Nginx',
     sinCloudflared: 'Installez cloudflared dans Services',
-    sinConfianza:
-      'Ce projet n’est pas de confiance : cochez « Je fais confiance à ce dépôt » pour pouvoir le publier.',
+    sinConfianza: p12Fr.confianza.tunel,
     abrirUrl: 'Ouvrir le lien public',
     copiarUrl: 'Copier le lien public',
     verQr: 'Afficher le code QR du lien',
@@ -3337,7 +3330,7 @@ export const fr: Textos = {
     scripts: 'Ce qui s’exécute (package.json)',
     codigoRepo: 'Du code du dépôt s’exécute : les tests et tout ce qu’ils chargent.',
     corepack: 'La première fois, corepack peut télécharger le gestionnaire du projet.',
-    noConfiado: 'Cochez « J’ai confiance dans ce dépôt » sur la carte pour lancer ses tests.',
+    noConfiado: p12Fr.confianza.pruebas,
     etiqueta: 'Tests',
     sinEjecutar: 'Jamais exécutés',
     sinPruebas: 'Aucun trouvé',
@@ -4624,7 +4617,7 @@ export const fr: Textos = {
       semilla: 'Charger des données de test (--seed)',
       sinMotor:
         'Pas de base de données : choisissez un moteur dans Services pour la créer ou restaurer une sauvegarde.',
-      confio: 'Je fais confiance à ce dépôt : exécuter ses étapes d’installation',
+      confio: p12Fr.confianza.casilla,
       confioAyuda:
         'Les étapes exécutent des programmes du projet (composer, npm, pip, migrations) sur votre ordinateur. Ne cochez que si vous connaissez le code.',
       montar: 'Monter le projet',
@@ -4666,8 +4659,7 @@ export const fr: Textos = {
       preparar: 'Préparer…',
       ejecutar: 'Exécuter',
       verPreparacion: 'Voir la préparation',
-      sinConfianza:
-        'Examinez la recette et cochez "Je fais confiance à ce dépôt" dans l’assistant pour pouvoir l’exécuter.',
+      sinConfianza: p12Fr.confianza.asistente,
       runtimes: 'Avis de versions',
       verRegistros: 'Voir les journaux',
       verEnBases: 'Voir dans Bases de données',
@@ -5635,8 +5627,7 @@ export const fr: Textos = {
     },
     promptWsl: {
       titulo: 'Dans WSL (Linux dans Windows)',
-      intro:
-        'Installez Oh My Zsh ou Oh My Bash dans une distribution WSL et choisissez son thème. Seul un bloc balisé est écrit dans votre .zshrc ou .bashrc, avec aperçu, copie datée et « Annuler ».',
+      intro: p12Fr.wsl.intro,
       sinWsl:
         'WSL n’est pas encore prêt sur cet ordinateur : préparez-le d’abord avec l’outil « WSL ».',
       sinDistros: 'WSL n’a encore aucune distribution installée.',
@@ -10486,8 +10477,7 @@ export const fr: Textos = {
       titulo: "Confirmez l'importation",
       sitios: (n: number) =>
         `${n} ${n === 1 ? 'site sera lié' : 'sites seront liés'} dans son dossier actuel. Aucun fichier n'est déplacé, copié ni modifié.`,
-      sinConfianza:
-        "Aucun site importé n'exécute de recette tant que vous n'avez pas coché « Je fais confiance à ce dépôt ».",
+      sinConfianza: p12Fr.confianza.importados,
       hosts:
         "Nginx et le fichier hosts seront mis à jour (Windows peut demander l'autorisation administrateur).",
       basesNuevas: (nombres: string) => `Ces bases seront copiées : ${nombres}.`,
@@ -12868,4 +12858,6 @@ export const fr: Textos = {
   reporte: reporteFr,
   telegramPantalla: telegramPantallaFr,
   github: githubFr.ui,
+
+  p12: p12Fr,
 };

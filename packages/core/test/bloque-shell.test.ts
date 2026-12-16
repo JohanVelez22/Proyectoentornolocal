@@ -124,3 +124,41 @@ describe('temaDeBloqueShell', () => {
     expect(temaDeBloqueShell(null, 'ohmyzsh')).toBeNull();
   });
 });
+
+describe('líneas escritas a mano dentro de las marcas', () => {
+  const conExtra = [
+    'export ZSH="$HOME/.oh-my-zsh"',
+    '# >>> WolfCore Dev: Oh My Zsh (no editar a mano) >>>',
+    'ZSH_THEME="agnoster"',
+    'export EDITOR=nano',
+    '# <<< WolfCore Dev: Oh My Zsh <<<',
+    'source $ZSH/oh-my-zsh.sh',
+    '',
+  ].join('\n');
+
+  it('al quitar el bloque se conservan, en su sitio', () => {
+    expect(calcularShell(conExtra, 'ohmyzsh', null, '.zshrc').texto).toBe(
+      ['export ZSH="$HOME/.oh-my-zsh"', 'export EDITOR=nano', 'source $ZSH/oh-my-zsh.sh', ''].join(
+        '\n',
+      ),
+    );
+  });
+
+  it('al cambiar de tema salen del bloque (detrás) y el bloque queda limpio', () => {
+    const r = calcularShell(conExtra, 'ohmyzsh', 'ys', '.zshrc');
+    expect(r.texto).toBe(
+      [
+        'export ZSH="$HOME/.oh-my-zsh"',
+        '# >>> WolfCore Dev: Oh My Zsh (no editar a mano) >>>',
+        'ZSH_THEME="ys"',
+        '# <<< WolfCore Dev: Oh My Zsh <<<',
+        'export EDITOR=nano',
+        'source $ZSH/oh-my-zsh.sh',
+        '',
+      ].join('\n'),
+    );
+    expect(temaDeBloqueShell(r.texto, 'ohmyzsh')).toBe('ys');
+    // Y repetirlo no cambia nada más.
+    expect(calcularShell(r.texto, 'ohmyzsh', 'ys', '.zshrc').accion).toBe('sin_cambios');
+  });
+});

@@ -29,6 +29,7 @@ import { p11eJa } from '../p11e/ja';
 import { reporteJa } from '../reporte/ja';
 import { q5bJa } from '../q5b/ja';
 import { telegramPantallaJa } from '../telegramPantalla/ja';
+import { p12Ja } from '../p12/ja';
 
 /**
  * Claves añadidas después de la traducción inicial (D47 en adelante), en este idioma. Se fusionan
@@ -542,8 +543,7 @@ export const jaExtra: TextosParciales = {
         '{nombre} を起動できませんでした。サービスとそのログを確認してください。',
       'tuneles.binario_alterado':
         'インストール済みの {nombre} のファイルは、インストール時に検証したものと異なるため、使用されません。「サービス」から再インストールしてください。',
-      'tuneles.sitio_no_confiable':
-        '{dominio} はまだ信頼されていません。公開する前に、プロジェクトで「このリポジトリを信頼する」にチェックを入れてください。',
+      'tuneles.sitio_no_confiable': p12Ja.codigos['tuneles.sitio_no_confiable'],
       'clientehttp.peticion_invalida': 'リクエストのデータが無効です: {campo}。',
       'clientehttp.variable_sin_definir': '変数「{nombre}」は、現在の環境で定義されていません。',
       'clientehttp.secreto_faltante':
@@ -688,8 +688,7 @@ export const jaExtra: TextosParciales = {
         'そのフォルダーはもう存在しないか、変更されています。もう一度分析してください。',
       'disco.fallo': '分析に失敗しました。',
       'reverb.no_laravel': 'Reverb は Laravel プロジェクトでのみ利用できます。',
-      'reverb.no_confiado':
-        'Reverb を有効にするには、プロジェクトで「このリポジトリを信頼する」にチェックを入れてください。',
+      'reverb.no_confiado': p12Ja.codigos['reverb.no_confiado'],
       'reverb.sin_paquete':
         'laravel/reverb パッケージがありません。composer require laravel/reverb でインストールしてください。',
       'reverb.sin_confirmar': 'Reverb を有効にすることを確認してください。',
@@ -974,8 +973,7 @@ export const jaExtra: TextosParciales = {
       'このトンネルを WolfCore Dev の終了に連動させることができませんでした。アプリが異常終了すると開いたままになる場合があります。次にアプリを起動したときに自動的に閉じられます。',
     ngrokAyuda:
       'ngrok は「サービス」からインストールするか（公式ダウンロード、SHA-256 を検証済み）、このコンピューターに既にあるものをお使いください。authtoken も同じ場所の「ngrok アカウントを接続する」で保存します。ngrok のグローバル設定には手を加えません。',
-    sinConfianza:
-      'このプロジェクトは信頼されていません。公開するには「このリポジトリを信頼する」にチェックを入れてください。',
+    sinConfianza: p12Ja.confianza.tunel,
   },
   tuneles: {
     compartido: {
@@ -2019,8 +2017,7 @@ export const jaExtra: TextosParciales = {
     },
     promptWsl: {
       titulo: 'WSL で（Windows 内の Linux）',
-      intro:
-        'WSL ディストリビューション内に Oh My Zsh または Oh My Bash をインストールし、テーマを選びます。.zshrc または .bashrc に書き込むのは目印付きのブロックだけで、プレビュー、日付付きバックアップ、「元に戻す」があります。',
+      intro: p12Ja.wsl.intro,
       sinWsl:
         'このパソコンでは WSL の準備がまだできていません。先に「WSL」ツールで準備してください。',
       sinDistros: 'WSL にはまだディストリビューションがインストールされていません。',
@@ -6682,7 +6679,7 @@ export const jaExtra: TextosParciales = {
     codigoRepo: 'リポジトリのコードが実行されます（テストと、それが読み込むもの）。',
     corepack:
       '初回は corepack がプロジェクトのパッケージマネージャーをダウンロードすることがあります。',
-    noConfiado: 'テストを実行するには、カードで「このリポジトリを信頼する」をオンにしてください。',
+    noConfiado: p12Ja.confianza.pruebas,
     etiqueta: 'テスト',
     sinEjecutar: '未実行',
     sinPruebas: '見つかりません',
@@ -7247,4 +7244,6 @@ export const jaExtra: TextosParciales = {
     cancelar: 'キャンセル',
     preguntaDocumento: 'このドキュメントを要約してください。',
   },
+
+  p12: p12Ja,
 };

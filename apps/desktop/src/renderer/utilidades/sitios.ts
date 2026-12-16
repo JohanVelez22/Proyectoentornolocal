@@ -365,7 +365,7 @@ export function sitioVacio(): DatosSitio {
 
 /**
  * Copia para "Duplicar": mismo proyecto y ajustes, dominio nuevo y sin alias (chocarían). La
- * copia no hereda "Confío en este repositorio" (hay que marcarlo de nuevo) ni los procesos
+ * copia no hereda «Confiar en este proyecto» (hay que marcarlo de nuevo) ni los procesos
  * (sus puertos chocarían con los del original).
  */
 export function datosParaDuplicar(sitio: Sitio, existentes: readonly Sitio[]): DatosSitio {

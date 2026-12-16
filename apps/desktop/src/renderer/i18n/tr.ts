@@ -4,6 +4,7 @@
  * çevrilmez. Resmî 'siz' dili; Git dışında 'dal' yerine her zaman 'sürüm' kullanılır.
  */
 import type { TextosParciales } from './es';
+import { p12Tr } from './p12/tr';
 
 const plural = (n: number, tekil: string, cogul: string): string =>
   `${n} ${n === 1 ? tekil : cogul}`;
@@ -207,8 +208,7 @@ export const tr: TextosParciales = {
         'Bu projenin .env dosyası bir bağlantı veya proje klasörünün dışında. Değiştirilmedi: bağlantı noktasını elle değiştirin.',
       'bd.env_no_aplicable':
         'Bu projenin .env dosyası otomatik olarak değiştirilemiyor. Bağlantı noktasını elle değiştirin.',
-      'bd.env_no_confiado':
-        'WolfCore Dev’in .env dosyasını değiştirebilmesi için projede "Bu depoya güveniyorum" seçeneğini işaretleyin veya bağlantı noktasını elle değiştirin.',
+      'bd.env_no_confiado': p12Tr.codigos['bd.env_no_confiado'],
       'bd.env_instancias':
         'Belirtilen örnekler aynı veritabanı sisteminin iki farklı örneği değil.',
       'bd.env_base_no_copiada':
@@ -358,8 +358,7 @@ export const tr: TextosParciales = {
         'Yeniden başlatma zamanlanamadı veya iptal edilemedi. Bunu Windows Başlat menüsünden yapın.',
       'sandbox.confirmacion_requerida':
         "Windows Korumalı Alan'da açmak için WolfCore Dev penceresinde onay gerekir. Hiçbir şey açılmadı.",
-      'proyectos.no_confiado':
-        'Reçeteyi çalıştırmak için "Bu depoya güveniyorum" seçeneğini işaretleyin.',
+      'proyectos.no_confiado': p12Tr.codigos['proyectos.no_confiado'],
       'proyectos.receta_en_curso': 'Bu proje için zaten devam eden bir reçete var.',
       'proyectos.paso_no_omitible': '"Siteyi oluştur" adımı atlanamaz.',
       'workspaces.no_existe': 'Bu çalışma alanı mevcut değil.',
@@ -377,10 +376,8 @@ export const tr: TextosParciales = {
       'tareas.invalida': 'Görev geçersiz: adı, zamanlamayı ve komutu kontrol edin.',
       'tareas.no_existe': 'Bu görev artık mevcut değil.',
       'tareas.sin_confirmar': 'Çalıştırabilmek için görevin komutunu onaylayın.',
-      'tareas.sitio_no_confiado':
-        'Görevlerini çalıştırmak için projede «Bu depoya güveniyorum» seçeneğini işaretleyin.',
-      'tareas.receta_cambio':
-        'Proje reçetesi güvendiğinizden beri değişti: inceleyip «Bu depoya güveniyorum» seçeneğini yeniden işaretleyin.',
+      'tareas.sitio_no_confiado': p12Tr.codigos['tareas.sitio_no_confiado'],
+      'tareas.receta_cambio': p12Tr.codigos['tareas.receta_cambio'],
       'tareas.aislado':
         'Bu bir test veri klasörüdür (WOLFCORE_DATOS): çalıştırmak için zamanlanmış görevlere izin verin.',
       'tareas.carpeta': 'Proje klasörü mevcut değil: görev çalıştırılamaz.',
@@ -1047,10 +1044,8 @@ export const tr: TextosParciales = {
     motivo: {
       aislado:
         'Bu bir test veri klasörüdür (WOLFCORE_DATOS): bu oturumda görevlere izin vermeden çalışmaz.',
-      no_confiado:
-        'Proje güvenilir olarak işaretlenmemiş: çalışması için «Bu depoya güveniyorum» seçeneğini işaretleyin.',
-      receta_cambio:
-        'Proje reçetesi güvendiğinizden beri değişti: inceleyip «Bu depoya güveniyorum» seçeneğini yeniden işaretleyin.',
+      no_confiado: p12Tr.confianza.tareaNoConfiado,
+      receta_cambio: p12Tr.codigos['tareas.receta_cambio'],
       sin_confirmar: 'Komutu henüz onaylanmadı: inceleyip onaylayana kadar çalışmaz.',
       comando_invalido: 'Komutuna izin verilmiyor (yalnızca php, node, npm run ve python).',
       cron_invalida: 'Zamanlaması geçerli bir cron ifadesi değil.',
@@ -3060,7 +3055,7 @@ export const tr: TextosParciales = {
       semilla: 'Test verileri yükle (--seed)',
       sinMotor:
         'Veritabanı yok: oluşturmak veya yedek geri yüklemek için Hizmetler bölümünden bir motor seçin.',
-      confio: 'Bu depoya güveniyorum: kurulum adımlarını çalıştır',
+      confio: p12Tr.confianza.casilla,
       confioAyuda:
         'Adımlar bilgisayarınızda proje programlarını (composer, npm, pip, geçişler) çalıştırır. Yalnızca kodu tanıyorsanız işaretleyin.',
       montar: 'Projeyi kur',
@@ -3100,8 +3095,7 @@ export const tr: TextosParciales = {
       preparar: 'Hazırla…',
       ejecutar: 'Çalıştır',
       verPreparacion: 'Hazırlığı gör',
-      sinConfianza:
-        'Çalıştırmak için sihirbazda reçeteyi inceleyin ve "Bu depoya güveniyorum" seçeneğini işaretleyin.',
+      sinConfianza: p12Tr.confianza.asistente,
       runtimes: 'Sürüm bildirimleri',
       verRegistros: 'Kayıtları gör',
       abrirAgente: 'Yapay zekâ ajanı aç',
@@ -4941,8 +4935,7 @@ export const tr: TextosParciales = {
       titulo: 'İçe aktarmayı onaylayın',
       sitios: (n: number) =>
         `${n} site mevcut klasöründe bağlanacaktır. Hiçbir dosya taşınmaz, kopyalanmaz veya değiştirilmez.`,
-      sinConfianza:
-        'İçe aktarılan hiçbir site siz «Bu depoya güveniyorum» seçeneğini işaretleyene kadar tarif çalıştırmaz.',
+      sinConfianza: p12Tr.confianza.importados,
       hosts: 'Nginx ve hosts dosyası güncellenecektir (Windows yönetici izni isteyebilir).',
       basesNuevas: (nombres: string) => `Kopyalanacak veritabanları: ${nombres}.`,
       basesReemplazo: (nombres: string) =>

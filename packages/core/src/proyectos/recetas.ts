@@ -20,7 +20,8 @@ import type { RegistroPasos, SecretosReceta } from './pasos';
 import { nombreEjecutable } from '../plataforma/sistema';
 import { enmascararSecretos } from '../patronesSecretos';
 
-export const MENSAJE_NO_CONFIADO = 'Marque "Confío en este repositorio" para ejecutar la receta';
+export const MENSAJE_NO_CONFIADO =
+  'Use «Confiar en este proyecto» en la tarjeta del proyecto para ejecutar la receta';
 export const MENSAJE_EN_CURSO = 'Ya hay una receta en curso para este proyecto';
 const MENSAJE_INTERRUMPIDA = 'Se interrumpió al cerrar el programa';
 

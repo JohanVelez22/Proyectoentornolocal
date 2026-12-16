@@ -296,6 +296,15 @@ function cerrar(): void {
       data-testid="tr-aviso-telnet-sesion"
     >
       {{ t.avisoTelnet }}
+      <!-- Eco local (RFC 857): se dice mientras dura, porque entonces una contraseña se vería. -->
+      <p
+        v-if="sesion.fase === 'conectado' && sesion.ecoLocal"
+        class="eco-local"
+        role="status"
+        data-testid="tr-eco-local"
+      >
+        {{ textos.p12.telnet.ecoLocal }}
+      </p>
     </NAlert>
 
     <NAlert
@@ -487,6 +496,9 @@ function cerrar(): void {
   align-items: center;
   flex-wrap: wrap;
   gap: var(--wc-esp-2);
+}
+.eco-local {
+  margin: var(--wc-esp-2) 0 0;
 }
 .destino {
   font-size: var(--wc-texto-xs);

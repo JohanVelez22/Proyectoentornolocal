@@ -4,6 +4,7 @@
  * WolfCore Dev nie są tłumaczone. Ton formalny i neutralny; poza Git zawsze „wersja”.
  */
 import type { TextosParciales } from './es';
+import { p12Pl } from './p12/pl';
 
 const prPl = new Intl.PluralRules('pl');
 const plural = (n: number, one: string, few: string, many: string): string => {
@@ -216,8 +217,7 @@ export const pl: TextosParciales = {
         'Plik .env tego projektu jest dowiązaniem albo znajduje się poza jego folderem. Nie został zmieniony: port należy zmienić ręcznie.',
       'bd.env_no_aplicable':
         'Pliku .env tego projektu nie można zmienić automatycznie. Port należy zmienić ręcznie.',
-      'bd.env_no_confiado':
-        'Należy zaznaczyć w projekcie opcję „Ufam temu repozytorium”, aby WolfCore Dev mógł zmienić jego plik .env, albo zmienić port ręcznie.',
+      'bd.env_no_confiado': p12Pl.codigos['bd.env_no_confiado'],
       'bd.env_instancias':
         'Wskazane instancje nie są dwiema różnymi instancjami tego samego silnika.',
       'bd.env_base_no_copiada': 'Bazy {base} nie ma w {destino}. Plik .env nie został zmieniony.',
@@ -376,8 +376,7 @@ export const pl: TextosParciales = {
         'Nie udało się zaplanować ani anulować ponownego uruchomienia. Zrób to z menu Start systemu Windows.',
       'sandbox.confirmacion_requerida':
         'Otwarcie w piaskownicy systemu Windows trzeba potwierdzić w oknie WolfCore Dev. Nic nie zostało otwarte.',
-      'proyectos.no_confiado':
-        'Aby uruchomić przepis, należy zaznaczyć opcję „Ufam temu repozytorium”.',
+      'proyectos.no_confiado': p12Pl.codigos['proyectos.no_confiado'],
       'proyectos.receta_en_curso': 'Dla tego projektu trwa już wykonywanie przepisu.',
       'proyectos.paso_no_omitible': 'Kroku „Utwórz stronę” nie można pominąć.',
       'workspaces.no_existe': 'Taka przestrzeń robocza nie istnieje.',
@@ -397,10 +396,8 @@ export const pl: TextosParciales = {
         'Zadanie jest nieprawidłowe: należy sprawdzić nazwę, harmonogram i polecenie.',
       'tareas.no_existe': 'To zadanie już nie istnieje.',
       'tareas.sin_confirmar': 'Aby uruchomić zadanie, należy potwierdzić jego polecenie.',
-      'tareas.sitio_no_confiado':
-        'Aby uruchamiać zadania projektu, należy zaznaczyć w nim opcję „Ufam temu repozytorium”.',
-      'tareas.receta_cambio':
-        'Przepis projektu zmienił się od czasu nadania zaufania: należy go przejrzeć i ponownie zaznaczyć „Ufam temu repozytorium”.',
+      'tareas.sitio_no_confiado': p12Pl.codigos['tareas.sitio_no_confiado'],
+      'tareas.receta_cambio': p12Pl.codigos['tareas.receta_cambio'],
       'tareas.aislado':
         'To jest testowy folder danych (WOLFCORE_DATOS): aby uruchamiać zaplanowane zadania, należy na nie zezwolić.',
       'tareas.carpeta': 'Folder projektu nie istnieje: nie można uruchomić zadania.',
@@ -1108,10 +1105,8 @@ export const pl: TextosParciales = {
     motivo: {
       aislado:
         'To jest testowy folder danych (WOLFCORE_DATOS): zadania nie działają do czasu zezwolenia na nie w tej sesji.',
-      no_confiado:
-        'Projekt nie jest oznaczony jako zaufany: należy zaznaczyć opcję „Ufam temu repozytorium”, aby uruchomić zadanie.',
-      receta_cambio:
-        'Konfiguracja projektu zmieniła się od czasu udzielenia zaufania: proszę ją przejrzeć i ponownie zaznaczyć „Ufam temu repozytorium”.',
+      no_confiado: p12Pl.confianza.tareaNoConfiado,
+      receta_cambio: p12Pl.codigos['tareas.receta_cambio'],
       sin_confirmar:
         'Polecenie wymaga potwierdzenia: nie zostanie uruchomione do czasu jego sprawdzenia i potwierdzenia.',
       comando_invalido:
@@ -3160,7 +3155,7 @@ export const pl: TextosParciales = {
       semilla: 'Załaduj dane testowe (--seed)',
       sinMotor:
         'Brak bazy danych: należy wybrać silnik w sekcji Usługi, aby ją utworzyć lub przywrócić kopię zapasową.',
-      confio: 'Ufam temu repozytorium: uruchom kroki instalacji',
+      confio: p12Pl.confianza.casilla,
       confioAyuda:
         'Kroki uruchamiają programy projektu (composer, npm, pip, migracje) na tym komputerze. Należy zaznaczyć tylko w przypadku znajomości kodu.',
       montar: 'Skonfiguruj projekt',
@@ -3201,8 +3196,7 @@ export const pl: TextosParciales = {
       preparar: 'Przygotuj…',
       ejecutar: 'Uruchom',
       verPreparacion: 'Pokaż przygotowanie',
-      sinConfianza:
-        'Należy przejrzeć recepturę i zaznaczyć „Ufam temu repozytorium” w kreatorze, aby móc ją uruchomić.',
+      sinConfianza: p12Pl.confianza.asistente,
       runtimes: 'Powiadomienia o wersjach',
       verRegistros: 'Pokaż logi',
       abrirAgente: 'Otwórz agenta AI',
@@ -5099,8 +5093,7 @@ export const pl: TextosParciales = {
       titulo: 'Potwierdź import',
       sitios: (n: number) =>
         `${plural(n, 'Zostanie powiązana', 'Zostaną powiązane', 'Zostanie powiązanych')} ${n} ${plural(n, 'strona', 'strony', 'stron')} w bieżącym folderze. Żadne pliki nie są przenoszone, kopiowane ani modyfikowane.`,
-      sinConfianza:
-        'Żadna zaimportowana strona nie uruchamia receptur, dopóki nie zostanie zaznaczona opcja „Ufam temu repozytorium”.',
+      sinConfianza: p12Pl.confianza.importados,
       hosts:
         'Zostaną zaktualizowane Nginx oraz plik hosts (Windows może poprosić o uprawnienia administratora).',
       basesNuevas: (nombres: string) => `Zostaną skopiowane bazy danych: ${nombres}.`,

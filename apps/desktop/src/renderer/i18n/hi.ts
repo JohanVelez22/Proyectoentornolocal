@@ -4,6 +4,7 @@
  * अनुवाद न करें। औपचारिक 'आप' शैली; Git के बाहर 'शाखा' नहीं, 'संस्करण' लिखें।
  */
 import type { TextosParciales } from './es';
+import { p12Hi } from './p12/hi';
 
 const plural = (n: number, ek: string, anek: string): string => `${n} ${n === 1 ? ek : anek}`;
 
@@ -201,8 +202,7 @@ export const hi: TextosParciales = {
       'bd.env_enlace':
         'इस प्रोजेक्ट की .env एक लिंक है या इसके फ़ोल्डर के बाहर है। इसे नहीं बदला गया: पोर्ट हाथ से बदलें।',
       'bd.env_no_aplicable': 'इस प्रोजेक्ट की .env अपने आप नहीं बदली जा सकती। पोर्ट हाथ से बदलें।',
-      'bd.env_no_confiado':
-        'प्रोजेक्ट में "मैं इस रिपॉज़िटरी पर भरोसा करता हूँ" पर निशान लगाएँ ताकि WolfCore Dev इसकी .env बदल सके, या पोर्ट हाथ से बदलें।',
+      'bd.env_no_confiado': p12Hi.codigos['bd.env_no_confiado'],
       'bd.env_instancias': 'दिए गए इंस्टेंस एक ही डेटाबेस इंजन के दो अलग इंस्टेंस नहीं हैं।',
       'bd.env_base_no_copiada': 'डेटाबेस {base} {destino} में नहीं है। .env नहीं बदली गई।',
       'bd.usuario_en_uso':
@@ -343,7 +343,7 @@ export const hi: TextosParciales = {
         'पुनः प्रारंभ को न तो शेड्यूल किया जा सका और न ही रद्द। इसे Windows के Start मेनू से करें।',
       'sandbox.confirmacion_requerida':
         'Windows Sandbox में खोलने की पुष्टि WolfCore Dev की विंडो में करनी होगी। कुछ भी नहीं खोला गया।',
-      'proyectos.no_confiado': 'रेसिपी चलाने के लिए "मैं इस रिपॉज़िटरी पर भरोसा करता हूँ" पर निशान लगाएँ।',
+      'proyectos.no_confiado': p12Hi.codigos['proyectos.no_confiado'],
       'proyectos.receta_en_curso': 'इस प्रोजेक्ट के लिए पहले से एक रेसिपी चल रही है।',
       'proyectos.paso_no_omitible': '"साइट बनाएँ" चरण को छोड़ा नहीं जा सकता।',
       'workspaces.no_existe': 'वह वर्कस्पेस मौजूद नहीं है।',
@@ -359,10 +359,8 @@ export const hi: TextosParciales = {
       'tareas.invalida': 'कार्य अमान्य है: नाम, समय-सारिणी और कमांड जाँचें।',
       'tareas.no_existe': 'वह कार्य अब मौजूद नहीं है।',
       'tareas.sin_confirmar': 'कार्य चलाने के लिए उसके कमांड की पुष्टि करें।',
-      'tareas.sitio_no_confiado':
-        'इसके कार्य चलाने के लिए प्रोजेक्ट में «मैं इस रिपॉज़िटरी पर भरोसा करता हूँ» पर निशान लगाएँ।',
-      'tareas.receta_cambio':
-        'आपके भरोसा करने के बाद प्रोजेक्ट की रेसिपी बदल गई है: इसकी समीक्षा करें और «मैं इस रिपॉज़िटरी पर भरोसा करता हूँ» पर फिर से निशान लगाएँ।',
+      'tareas.sitio_no_confiado': p12Hi.codigos['tareas.sitio_no_confiado'],
+      'tareas.receta_cambio': p12Hi.codigos['tareas.receta_cambio'],
       'tareas.aislado':
         'यह एक परीक्षण डेटा फ़ोल्डर (WOLFCORE_DATOS) है: निर्धारित कार्यों को चलाने के लिए अनुमति दें।',
       'tareas.carpeta': 'प्रोजेक्ट फ़ोल्डर मौजूद नहीं है: कार्य नहीं चलाया जा सकता।',
@@ -1002,10 +1000,8 @@ export const hi: TextosParciales = {
     motivo: {
       aislado:
         'यह एक परीक्षण डेटा फ़ोल्डर (WOLFCORE_DATOS) है: जब तक आप इस सत्र में कार्यों की अनुमति नहीं देते, यह नहीं चलेगा।',
-      no_confiado:
-        'प्रोजेक्ट विश्वसनीय के रूप में चिह्नित नहीं है: इसे चलाने के लिए “मुझे इस रिपॉजिटरी पर भरोसा है” चुनें।',
-      receta_cambio:
-        'आपके भरोसा करने के बाद से प्रोजेक्ट की रेसिपी बदल गई है: उसकी समीक्षा करें और फिर से “मुझे इस रिपॉजिटरी पर भरोसा है” चुनें।',
+      no_confiado: p12Hi.confianza.tareaNoConfiado,
+      receta_cambio: p12Hi.codigos['tareas.receta_cambio'],
       sin_confirmar: 'इसके कमांड की पुष्टि बाकी है: जब तक आप इसकी समीक्षा और पुष्टि नहीं करते, यह नहीं चलेगा।',
       comando_invalido: 'इसका कमांड अनुमत नहीं है (केवल php, node, npm run और python)।',
       cron_invalida: 'इसका समय मान्य cron एक्सप्रेशन नहीं है।',
@@ -3001,7 +2997,7 @@ export const hi: TextosParciales = {
       sobrescribir: 'यदि डेटाबेस में पहले से टेबल हैं तो उन्हें ओवरराइट करें',
       semilla: 'परीक्षण डेटा लोड करें (--seed)',
       sinMotor: 'कोई डेटाबेस नहीं: डेटाबेस बनाने या बैकअप पुनर्स्थापित करने के लिए सेवाएँ में एक इंजन चुनें।',
-      confio: 'मुझे इस रिपॉजिटरी पर भरोसा है: इसके इंस्टॉलेशन चरण चलाएं',
+      confio: p12Hi.confianza.casilla,
       confioAyuda:
         'ये चरण आपके कंप्यूटर पर प्रोजेक्ट के प्रोग्राम (composer, npm, pip, माइग्रेशन) चलाते हैं। इसे तभी चुनें जब आप कोड को जानते हों।',
       montar: 'प्रोजेक्ट सेटअप करें',
@@ -3040,7 +3036,7 @@ export const hi: TextosParciales = {
       preparar: 'तैयार करें…',
       ejecutar: 'चलाएं',
       verPreparacion: 'तैयारी देखें',
-      sinConfianza: 'इसे चलाने के लिए असिस्टेंट में रेसिपी की समीक्षा करें और "मुझे इस रिपॉजिटरी पर भरोसा है" चुनें।',
+      sinConfianza: p12Hi.confianza.asistente,
       runtimes: 'संस्करण सूचनाएं',
       verRegistros: 'लॉग देखें',
       abrirAgente: 'AI एजेंट खोलें',
@@ -4871,8 +4867,7 @@ export const hi: TextosParciales = {
       titulo: 'आयात की पुष्टि करें',
       sitios: (n: number) =>
         `${n} ${n === 1 ? 'साइट' : 'साइटें'} उनके वर्तमान फ़ोल्डर में लिंक की जाएंगी। कोई भी फ़ाइल स्थानांतरित, कॉपी या संशोधित नहीं की जाती है।`,
-      sinConfianza:
-        'कोई भी आयातित साइट तब तक रेसिपी नहीं चलाती जब तक आप «इस रिपॉजिटरी पर भरोसा करें» चिह्नित नहीं करते।',
+      sinConfianza: p12Hi.confianza.importados,
       hosts: 'Nginx और hosts फ़ाइल अपडेट की जाएंगी (Windows एडमिनिस्ट्रेटर अनुमति मांग सकता है)।',
       basesNuevas: (nombres: string) => `ये डेटाबेस कॉपी किए जाएंगे: ${nombres}।`,
       basesReemplazo: (nombres: string) =>

@@ -7,6 +7,7 @@ import { api } from '../api';
 import { useAccion } from '../composables/useAccion';
 import { localeIntl, textos } from '../i18n';
 import { comandoATexto, duracionCorta } from '../utilidades/tareas';
+import ConfiarProyecto from './ConfiarProyecto.vue';
 import Desplegable from './Desplegable.vue';
 
 /**
@@ -77,6 +78,13 @@ async function cargar(): Promise<void> {
 watch(abierto, (v) => {
   if (v) void cargar();
 });
+// Confiar desde otra sección de la tarjeta (Git, Tareas, Pruebas): esta no se queda con el aviso viejo.
+watch(
+  () => props.sitio.confiado,
+  () => {
+    if (abierto.value) void cargar();
+  },
+);
 
 async function bajarAlFinal(): Promise<void> {
   await nextTick();
@@ -209,9 +217,20 @@ function cancelar(): void {
             ? `${t.codigoRepo} ${t.corepack}`
             : t.codigoRepo
         }}</small>
-        <small v-if="!estado.confiado" class="mal" role="note" data-testid="pruebas-no-confiado">{{
-          t.noConfiado
-        }}</small>
+        <!-- No confiado: se dice y el botón «Confiar en este proyecto» está aquí mismo. -->
+        <ConfiarProyecto
+          v-if="!estado.confiado && !sitio.pendiente"
+          :sitio-id="sitio.id"
+          :texto="t.noConfiado"
+          @confiado="cargar"
+        />
+        <small
+          v-else-if="!estado.confiado"
+          class="mal"
+          role="note"
+          data-testid="pruebas-no-confiado"
+          >{{ t.noConfiado }}</small
+        >
 
         <div class="acciones">
           <NButton

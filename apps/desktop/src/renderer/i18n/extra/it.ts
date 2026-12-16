@@ -29,6 +29,7 @@ import { p11eIt } from '../p11e/it';
 import { reporteIt } from '../reporte/it';
 import { q5bIt } from '../q5b/it';
 import { telegramPantallaIt } from '../telegramPantalla/it';
+import { p12It } from '../p12/it';
 
 /**
  * Claves añadidas después de la traducción inicial (D47 en adelante), en este idioma. Se fusionan
@@ -543,8 +544,7 @@ export const itExtra: TextosParciales = {
         '{nombre} non è riuscito ad avviarsi. Controlli Servizi e i relativi log.',
       'tuneles.binario_alterado':
         'Il file di {nombre} installato non è più quello verificato durante l’installazione, quindi non verrà usato. Lo reinstalli da Servizi.',
-      'tuneles.sitio_no_confiable':
-        '{dominio} non è ancora attendibile: nel progetto selezioni «Mi fido di questo repository» prima di pubblicarlo.',
+      'tuneles.sitio_no_confiable': p12It.codigos['tuneles.sitio_no_confiable'],
       'clientehttp.peticion_invalida': 'Dati non validi nella richiesta: {campo}.',
       'clientehttp.variable_sin_definir':
         "La variabile «{nombre}» non è definita nell'ambiente attivo.",
@@ -691,8 +691,7 @@ export const itExtra: TextosParciales = {
       'disco.entrada_invalida': 'Quella cartella non esiste più o è cambiata: analizzi di nuovo.',
       'disco.fallo': "L'analisi non è riuscita.",
       'reverb.no_laravel': 'Reverb è disponibile solo nei progetti Laravel.',
-      'reverb.no_confiado':
-        'Selezioni «Mi fido di questo repository» nel progetto per attivare Reverb.',
+      'reverb.no_confiado': p12It.codigos['reverb.no_confiado'],
       'reverb.sin_paquete':
         'Manca il pacchetto laravel/reverb: lo installi con composer require laravel/reverb.',
       'reverb.sin_confirmar': 'Confermi di voler attivare Reverb.',
@@ -985,8 +984,7 @@ export const itExtra: TextosParciales = {
       "Non è stato possibile vincolare questo tunnel alla chiusura di WolfCore Dev: se l'applicazione si blocca, potrebbe restare aperto. Alla riapertura verrà chiuso automaticamente.",
     ngrokAyuda:
       'Installi ngrok da Servizi (download ufficiale con impronta SHA-256 verificata) oppure usi quello già presente su questo computer. L’authtoken si salva anche lì, in «Collegare il suo account ngrok». La sua configurazione globale non viene modificata.',
-    sinConfianza:
-      'Questo progetto non è attendibile: selezioni «Mi fido di questo repository» per poterlo pubblicare.',
+    sinConfianza: p12It.confianza.tunel,
   },
   tuneles: {
     compartido: {
@@ -2048,8 +2046,7 @@ export const itExtra: TextosParciales = {
     },
     promptWsl: {
       titulo: 'In WSL (Linux dentro Windows)',
-      intro:
-        'Installi Oh My Zsh o Oh My Bash in una distribuzione WSL e scelga il tema. Nel suo .zshrc o .bashrc viene scritto solo un blocco contrassegnato, con anteprima, copia con data e «Annulla».',
+      intro: p12It.wsl.intro,
       sinWsl:
         'WSL non è ancora pronto su questo computer: lo prepari prima con lo strumento «WSL».',
       sinDistros: 'WSL non ha ancora nessuna distribuzione installata.',
@@ -6762,7 +6759,7 @@ export const itExtra: TextosParciales = {
     scripts: 'Cosa viene eseguito (package.json)',
     codigoRepo: 'Viene eseguito codice del repository: i test e ciò che caricano.',
     corepack: 'La prima volta corepack può scaricare il gestore del progetto.',
-    noConfiado: 'Seleziona «Mi fido di questo repository» nella scheda per eseguire i test.',
+    noConfiado: p12It.confianza.pruebas,
     etiqueta: 'Test',
     sinEjecutar: 'Mai eseguiti',
     sinPruebas: 'Nessuno trovato',
@@ -7331,4 +7328,6 @@ export const itExtra: TextosParciales = {
     cancelar: 'Annulla',
     preguntaDocumento: 'Riassuma questo documento.',
   },
+
+  p12: p12It,
 };

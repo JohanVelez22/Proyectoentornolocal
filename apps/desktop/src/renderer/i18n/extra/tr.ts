@@ -29,6 +29,7 @@ import { p11eTr } from '../p11e/tr';
 import { reporteTr } from '../reporte/tr';
 import { q5bTr } from '../q5b/tr';
 import { telegramPantallaTr } from '../telegramPantalla/tr';
+import { p12Tr } from '../p12/tr';
 
 const plural = (n: number, tekil: string, cogul: string): string =>
   `${n} ${n === 1 ? tekil : cogul}`;
@@ -518,8 +519,7 @@ export const trExtra: TextosParciales = {
         '{nombre} başlatılamadı. Hizmetler bölümünü ve günlüklerini kontrol edin.',
       'tuneles.binario_alterado':
         'Yüklü {nombre} dosyası, kurulum sırasında doğrulanan dosyayla aynı olmadığından kullanılmayacak. Hizmetler bölümünden yeniden yükleyin.',
-      'tuneles.sitio_no_confiable':
-        '{dominio} henüz güvenilir değil: yayınlamadan önce projede «Bu depoya güveniyorum» seçeneğini işaretleyin.',
+      'tuneles.sitio_no_confiable': p12Tr.codigos['tuneles.sitio_no_confiable'],
       'clientehttp.peticion_invalida': 'İstekte geçersiz veri: {campo}.',
       'clientehttp.variable_sin_definir': '“{nombre}” değişkeni etkin ortamda tanımlı değil.',
       'clientehttp.secreto_faltante':
@@ -658,8 +658,7 @@ export const trExtra: TextosParciales = {
       'disco.entrada_invalida': 'Bu klasör artık yok veya değişti: yeniden çözümleyin.',
       'disco.fallo': 'Çözümleme başarısız oldu.',
       'reverb.no_laravel': 'Reverb yalnızca Laravel projelerinde kullanılabilir.',
-      'reverb.no_confiado':
-        "Reverb'i açmak için projede “Bu depoya güveniyorum” seçeneğini işaretleyin.",
+      'reverb.no_confiado': p12Tr.codigos['reverb.no_confiado'],
       'reverb.sin_paquete':
         'laravel/reverb paketi eksik: composer require laravel/reverb ile yükleyin.',
       'reverb.sin_confirmar': "Reverb'i açmak istediğinizi onaylayın.",
@@ -936,8 +935,7 @@ export const trExtra: TextosParciales = {
       'Bu tünel WolfCore Dev kapanışına bağlanamadı: uygulama çökerse açık kalabilir. Uygulama bir sonraki açılışta tüneli kendiliğinden kapatır.',
     ngrokAyuda:
       'ngrok’u Hizmetler bölümünden kurun (doğrulanmış SHA-256 sağlama toplamıyla resmî indirme) ya da bu bilgisayarda zaten bulunanı kullanın. Authtoken da orada, «ngrok hesabınızı bağlayın» bölümünde kaydedilir. ngrok’un genel yapılandırmasına dokunulmaz.',
-    sinConfianza:
-      'Bu projeye güvenilmiyor: yayınlayabilmek için «Bu depoya güveniyorum» seçeneğini işaretleyin.',
+    sinConfianza: p12Tr.confianza.tunel,
   },
   tuneles: {
     compartido: {
@@ -1980,8 +1978,7 @@ export const trExtra: TextosParciales = {
     },
     promptWsl: {
       titulo: 'WSL’de (Windows içinde Linux)',
-      intro:
-        'Bir WSL dağıtımının içine Oh My Zsh veya Oh My Bash kurun ve temasını seçin. .zshrc veya .bashrc dosyanıza yalnızca işaretli bir blok yazılır; önizleme, tarihli kopya ve “Geri al” ile.',
+      intro: p12Tr.wsl.intro,
       sinWsl: 'WSL bu bilgisayarda henüz hazır değil: önce “WSL” aracıyla hazırlayın.',
       sinDistros: 'WSL’de henüz kurulu bir dağıtım yok.',
       distro: 'Dağıtım',
@@ -6614,7 +6611,7 @@ export const trExtra: TextosParciales = {
     scripts: 'Çalıştırılan (package.json)',
     codigoRepo: 'Depodaki kod çalıştırılır: testler ve yükledikleri her şey.',
     corepack: 'İlk seferde corepack projenin paket yöneticisini indirebilir.',
-    noConfiado: 'Testleri çalıştırmak için kartta “Bu depoya güveniyorum”u işaretleyin.',
+    noConfiado: p12Tr.confianza.pruebas,
     etiqueta: 'Testler',
     sinEjecutar: 'Çalıştırılmadı',
     sinPruebas: 'Bulunamadı',
@@ -7178,4 +7175,6 @@ export const trExtra: TextosParciales = {
     cancelar: 'İptal',
     preguntaDocumento: 'Bu belgeyi özetleyin.',
   },
+
+  p12: p12Tr,
 };

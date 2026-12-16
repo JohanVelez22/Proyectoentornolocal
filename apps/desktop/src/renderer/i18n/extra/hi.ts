@@ -29,6 +29,7 @@ import { p11eHi } from '../p11e/hi';
 import { reporteHi } from '../reporte/hi';
 import { q5bHi } from '../q5b/hi';
 import { telegramPantallaHi } from '../telegramPantalla/hi';
+import { p12Hi } from '../p12/hi';
 
 const plural = (n: number, ek: string, anek: string): string => `${n} ${n === 1 ? ek : anek}`;
 
@@ -480,8 +481,7 @@ export const hiExtra: TextosParciales = {
       'servicios.no_encendio': '{nombre} शुरू नहीं हो सका। सेवाएँ और उसके लॉग देखें।',
       'tuneles.binario_alterado':
         'इंस्टॉल की गई {nombre} फ़ाइल अब वह नहीं है जिसे इंस्टॉल करते समय जाँचा गया था, इसलिए उसका उपयोग नहीं किया जाएगा। कृपया उसे सेवाएँ से दोबारा इंस्टॉल करें।',
-      'tuneles.sitio_no_confiable':
-        '{dominio} पर अभी तक भरोसा नहीं किया गया है: प्रकाशित करने से पहले प्रोजेक्ट में «मैं इस रिपॉज़िटरी पर भरोसा करता हूँ» चुनें।',
+      'tuneles.sitio_no_confiable': p12Hi.codigos['tuneles.sitio_no_confiable'],
       'clientehttp.peticion_invalida': 'अनुरोध में अमान्य डेटा: {campo}।',
       'clientehttp.variable_sin_definir': 'वेरिएबल “{nombre}” सक्रिय परिवेश में परिभाषित नहीं है।',
       'clientehttp.secreto_faltante':
@@ -615,7 +615,7 @@ export const hiExtra: TextosParciales = {
       'disco.entrada_invalida': 'यह फ़ोल्डर अब मौजूद नहीं है या बदल गया है: फिर से विश्लेषण करें।',
       'disco.fallo': 'विश्लेषण विफल रहा।',
       'reverb.no_laravel': 'Reverb केवल Laravel प्रोजेक्ट्स में उपलब्ध है।',
-      'reverb.no_confiado': 'Reverb चालू करने के लिए प्रोजेक्ट में “मैं इस रिपॉज़िटरी पर भरोसा करता हूँ” चुनें।',
+      'reverb.no_confiado': p12Hi.codigos['reverb.no_confiado'],
       'reverb.sin_paquete':
         'laravel/reverb पैकेज गायब है: composer require laravel/reverb से उसे इंस्टॉल करें।',
       'reverb.sin_confirmar': 'पुष्टि करें कि आप Reverb चालू करना चाहते हैं।',
@@ -878,8 +878,7 @@ export const hiExtra: TextosParciales = {
       'यह टनल WolfCore Dev के बंद होने से नहीं जोड़ी जा सकी: ऐप क्रैश हो जाए तो यह खुली रह सकती है। ऐप दोबारा खुलने पर यह अपने आप बंद हो जाएगी।',
     ngrokAyuda:
       'ngrok को सेवाएँ से इंस्टॉल करें (आधिकारिक डाउनलोड, सत्यापित SHA-256 चेकसम के साथ) या इस कंप्यूटर पर पहले से मौजूद ngrok का उपयोग करें। authtoken भी वहीं, «अपना ngrok खाता जोड़ें» में सहेजा जाता है। इसकी वैश्विक कॉन्फ़िगरेशन में कोई बदलाव नहीं किया जाता।',
-    sinConfianza:
-      'इस प्रोजेक्ट पर भरोसा नहीं किया गया है: इसे प्रकाशित करने के लिए «मैं इस रिपॉज़िटरी पर भरोसा करता हूँ» चुनें।',
+    sinConfianza: p12Hi.confianza.tunel,
   },
   tuneles: {
     compartido: {
@@ -1890,8 +1889,7 @@ export const hiExtra: TextosParciales = {
     },
     promptWsl: {
       titulo: 'WSL में (Windows के अंदर Linux)',
-      intro:
-        'WSL डिस्ट्रीब्यूशन के अंदर Oh My Zsh या Oh My Bash इंस्टॉल करें और उसकी थीम चुनें। आपकी .zshrc या .bashrc में केवल एक चिह्नित ब्लॉक लिखा जाता है, पूर्वावलोकन, तारीख वाली कॉपी और «पूर्ववत करें» के साथ।',
+      intro: p12Hi.wsl.intro,
       sinWsl: 'इस कंप्यूटर पर WSL अभी तैयार नहीं है: पहले «WSL» टूल से इसे तैयार करें।',
       sinDistros: 'WSL में अभी कोई डिस्ट्रीब्यूशन इंस्टॉल नहीं है।',
       distro: 'डिस्ट्रीब्यूशन',
@@ -6385,7 +6383,7 @@ export const hiExtra: TextosParciales = {
     scripts: 'क्या चलता है (package.json)',
     codigoRepo: 'रिपॉज़िटरी का कोड चलता है: टेस्ट और जो कुछ वे लोड करते हैं।',
     corepack: 'पहली बार corepack प्रोजेक्ट का पैकेज मैनेजर डाउनलोड कर सकता है।',
-    noConfiado: 'टेस्ट चलाने के लिए कार्ड पर “मुझे इस रिपॉज़िटरी पर भरोसा है” चुनें।',
+    noConfiado: p12Hi.confianza.pruebas,
     etiqueta: 'टेस्ट',
     sinEjecutar: 'अभी नहीं चलाए गए',
     sinPruebas: 'कोई नहीं मिला',
@@ -6933,4 +6931,6 @@ export const hiExtra: TextosParciales = {
     cancelar: 'रद्द करें',
     preguntaDocumento: 'इस दस्तावेज़ का सारांश दें।',
   },
+
+  p12: p12Hi,
 };

@@ -4,6 +4,7 @@
  * WolfCore Dev は翻訳しません。です・ます調；Git 以外では「ブランチ」ではなく「バージョン」を使用。
  */
 import type { TextosParciales } from './es';
+import { p12Ja } from './p12/ja';
 
 const plural = (n: number, texto: string): string => `${n}${texto}`;
 
@@ -211,8 +212,7 @@ export const ja: TextosParciales = {
         'このプロジェクトの .env はリンクであるか、プロジェクトのフォルダーの外にあります。変更していません。ポートは手動で変更してください。',
       'bd.env_no_aplicable':
         'このプロジェクトの .env は自動では変更できません。ポートは手動で変更してください。',
-      'bd.env_no_confiado':
-        'WolfCore Dev が .env を変更できるよう、プロジェクトで「このリポジトリを信頼する」にチェックを入れるか、ポートを手動で変更してください。',
+      'bd.env_no_confiado': p12Ja.codigos['bd.env_no_confiado'],
       'bd.env_instancias':
         '指定されたインスタンスは、同じデータベースエンジンの異なる 2 つのインスタンスではありません。',
       'bd.env_base_no_copiada':
@@ -370,8 +370,7 @@ export const ja: TextosParciales = {
         '再起動の予約も取り消しもできませんでした。Windows のスタート メニューから行ってください。',
       'sandbox.confirmacion_requerida':
         'Windows サンドボックスで開くには WolfCore Dev のウィンドウで確認が必要です。何も開いていません。',
-      'proyectos.no_confiado':
-        'レシピを実行するには「このリポジトリを信頼する」にチェックを入れてください。',
+      'proyectos.no_confiado': p12Ja.codigos['proyectos.no_confiado'],
       'proyectos.receta_en_curso': 'このプロジェクトではすでにレシピが実行中です。',
       'proyectos.paso_no_omitible': '「サイトを作成」ステップはスキップできません。',
       'workspaces.no_existe': 'このワークスペースは存在しません。',
@@ -389,10 +388,8 @@ export const ja: TextosParciales = {
       'tareas.invalida': 'タスクが無効です。名前、スケジュール、コマンドを確認してください。',
       'tareas.no_existe': 'このタスクはすでに存在しません。',
       'tareas.sin_confirmar': 'タスクを実行するにはコマンドを確認してください。',
-      'tareas.sitio_no_confiado':
-        'タスクを実行するにはプロジェクトで「このリポジトリを信頼する」にチェックを入れてください。',
-      'tareas.receta_cambio':
-        '信頼した後にプロジェクトのレシピが変更されました。内容を確認し、「このリポジトリを信頼する」に再度チェックを入れてください。',
+      'tareas.sitio_no_confiado': p12Ja.codigos['tareas.sitio_no_confiado'],
+      'tareas.receta_cambio': p12Ja.codigos['tareas.receta_cambio'],
       'tareas.aislado':
         'テスト用データフォルダー（WOLFCORE_DATOS）を使用しています。実行するにはスケジュールタスクを許可してください。',
       'tareas.carpeta': 'プロジェクトフォルダーが存在しないため、タスクを実行できません。',
@@ -1096,10 +1093,8 @@ export const ja: TextosParciales = {
     motivo: {
       aislado:
         'テスト用データフォルダー（WOLFCORE_DATOS）のため、このセッションでタスクを許可するまで実行されません。',
-      no_confiado:
-        'このプロジェクトは信頼済みではありません。実行するには「このリポジトリを信頼する」を有効にしてください。',
-      receta_cambio:
-        '信頼後にプロジェクトのレシピが変更されました。内容を確認し、「このリポジトリを信頼する」を再度有効にしてください。',
+      no_confiado: p12Ja.confianza.tareaNoConfiado,
+      receta_cambio: p12Ja.codigos['tareas.receta_cambio'],
       sin_confirmar: 'コマンドの確認が未完了です。確認して確定するまで実行されません。',
       comando_invalido:
         '許可されていないコマンドです（php、node、npm run、python のみ使用できます）。',
@@ -3107,7 +3102,7 @@ export const ja: TextosParciales = {
       semilla: 'テストデータを投入 (--seed)',
       sinMotor:
         'データベースなし: 作成や復元を行うには「サービス」でエンジンをインストールしてください。',
-      confio: 'このリポジトリを信頼してセットアップ手順を実行する',
+      confio: p12Ja.confianza.casilla,
       confioAyuda:
         'プロジェクトのプログラム (composer、npm、pip、マイグレーション) をこのPCで実行します。コードを理解している場合のみチェックしてください。',
       montar: 'セットアップ開始',
@@ -3147,8 +3142,7 @@ export const ja: TextosParciales = {
       preparar: 'セットアップ…',
       ejecutar: '実行',
       verPreparacion: 'セットアップを表示',
-      sinConfianza:
-        '実行するにはウィザードでレシピを確認し「このリポジトリを信頼する」にチェックを入れてください。',
+      sinConfianza: p12Ja.confianza.asistente,
       runtimes: 'バージョン通知',
       verRegistros: 'ログを見る',
       abrirAgente: 'AI エージェントを開く',
@@ -4978,8 +4972,7 @@ export const ja: TextosParciales = {
       titulo: 'インポートの確認',
       sitios: (n: number) =>
         `${n} 件のサイトを現在のフォルダのまま関連付けます。ファイルの移動・コピー・変更は行いません。`,
-      sinConfianza:
-        '「このリポジトリを信頼する」にチェックするまで、インポートしたサイトでレシピは実行されません。',
+      sinConfianza: p12Ja.confianza.importados,
       hosts: 'Nginx と hosts ファイルを更新します（Windows が管理者権限を求める場合があります）。',
       basesNuevas: (nombres: string) => `次のデータベースをコピーします: ${nombres}。`,
       basesReemplazo: (nombres: string) =>

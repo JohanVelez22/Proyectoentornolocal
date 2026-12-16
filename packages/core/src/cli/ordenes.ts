@@ -301,7 +301,7 @@ const estado: Orden<'estado'> = async (ops) => {
 
 /**
  * Vincula una carpeta como sitio con lo mismo que la interfaz exige (el gestor de sitios valida
- * dominio, PHP y carpeta). Nace sin "Confío en este repositorio" y sin procesos: lo que ejecuta
+ * dominio, PHP y carpeta). Nace sin «Confiar en este proyecto» y sin procesos: lo que ejecuta
  * una receta lo confía el usuario en la interfaz.
  */
 const vincular: Orden<'vincular'> = async (ops, a) => {

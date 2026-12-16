@@ -5,6 +5,11 @@
  * Negociación mínima de opciones (RFC 854/855): se acepta que el servidor haga ECHO y SGA, se
  * ofrece SGA y el tamaño de la ventana (NAWS, RFC 1073) y se rechaza todo lo demás. Cada opción
  * se contesta una sola vez por estado para no entrar en bucles de negociación.
+ *
+ * Eco (RFC 857): por omisión ningún lado hace eco por la red, así que lo que se escribe lo muestra
+ * la propia terminal (eco local). Si el servidor anuncia WILL ECHO, el eco pasa a ser suyo y el
+ * local se apaga: es como un servidor oculta una contraseña (asume el eco y no la devuelve). Con
+ * WONT ECHO vuelve el eco local. Nunca se ofrece hacer eco hacia el servidor (DO ECHO → WONT).
  */
 import { connect, type Socket } from 'node:net';
 
@@ -148,6 +153,63 @@ export class NegociadorTelnet {
   }
 }
 
+const ESC = 27;
+const DEL = 127;
+const BS = 8;
+const CR = 13;
+const LF = 10;
+
+/**
+ * Eco local: qué hay que pintar de lo que la persona escribe cuando el servidor no hace eco.
+ * Texto tal cual; Intro baja de línea; Retroceso borra solo lo que este eco pintó en la línea
+ * (nunca texto del servidor); las teclas de control y las secuencias de escape (flechas, F1…,
+ * pegado entre corchetes) no se pintan. Pura: no sabe de sockets.
+ */
+export class EcoLocalTelnet {
+  /** Caracteres que el eco lleva pintados en la línea actual (lo que Retroceso puede borrar). */
+  private pintados = 0;
+  private escape: 'no' | 'inicio' | 'csi' | 'ss3' = 'no';
+  private trasCr = false;
+
+  /** El servidor escribió algo: lo que haya en la línea ya no es (solo) del eco. */
+  reiniciar(): void {
+    this.pintados = 0;
+  }
+
+  de(texto: string): string {
+    let salida = '';
+    for (const ch of texto) {
+      const c = ch.codePointAt(0)!;
+      const eraCr = this.trasCr;
+      this.trasCr = false;
+      if (this.escape === 'inicio') {
+        this.escape = ch === '[' ? 'csi' : ch === 'O' ? 'ss3' : 'no';
+      } else if (this.escape === 'csi') {
+        // Parámetros e intermedios (0x20–0x3F) hasta el byte final (0x40–0x7E).
+        if (c < 0x20 || c > 0x3f) this.escape = 'no';
+      } else if (this.escape === 'ss3') {
+        this.escape = 'no';
+      } else if (c === ESC) {
+        this.escape = 'inicio';
+      } else if (c === CR || c === LF) {
+        // CR LF es un solo Intro.
+        if (!(c === LF && eraCr)) salida += '\r\n';
+        this.trasCr = c === CR;
+        this.pintados = 0;
+      } else if (c === DEL || c === BS) {
+        if (this.pintados > 0) {
+          this.pintados--;
+          salida += '\b \b';
+        }
+      } else if (c >= 0x20 && !(c >= 0x80 && c <= 0x9f)) {
+        salida += ch;
+        this.pintados++;
+      }
+    }
+    return salida;
+  }
+}
+
 /**
  * Prepara lo que escribe la persona: los 0xFF van duplicados (IAC IAC) y un Intro suelto (CR)
  * viaja como CR LF, el fin de línea de Telnet.
@@ -178,12 +240,21 @@ export interface OpcionesTelnet {
   plazoMs: number;
   alConectar(): void;
   alDatos(b: Buffer): void;
+  /**
+   * Eco local (RFC 857): texto que hay que pintar porque el servidor no hace eco. No viene del
+   * servidor: quien lo recibe decide si lo guarda (una grabación no debe llevarlo sin permiso).
+   */
+  alEco?(texto: string): void;
+  /** El eco cambió de lado: `true` si ahora lo hace la terminal, `false` si lo asumió el servidor. */
+  alCambiarEco?(local: boolean): void;
   /** Se llama una sola vez: sin error al cerrarse normal, con el error si falló. */
   alCerrar(error?: Error): void;
 }
 
 export function conectarTelnet(o: OpcionesTelnet): ConexionTelnet {
   const neg = new NegociadorTelnet(o.columnas, o.filas);
+  const eco = new EcoLocalTelnet();
+  let ecoLocal = true;
   let cerrado = false;
   let conectado = false;
   const socket: Socket = connect({ host: o.host, port: o.puerto });
@@ -209,14 +280,28 @@ export function conectarTelnet(o: OpcionesTelnet): ConexionTelnet {
   socket.on('data', (trozo: Buffer) => {
     const { datos, respuesta } = neg.recibir(trozo);
     if (respuesta.length) socket.write(respuesta);
-    if (datos.length) o.alDatos(datos);
+    if (datos.length) {
+      eco.reiniciar();
+      o.alDatos(datos);
+    }
+    if (ecoLocal === neg.ecoRemoto) {
+      ecoLocal = !neg.ecoRemoto;
+      eco.reiniciar();
+      o.alCambiarEco?.(ecoLocal);
+    }
   });
   socket.on('error', (e) => terminar(e));
   socket.on('close', () => terminar());
 
   return {
     escribir(texto) {
-      if (!cerrado && conectado) socket.write(escaparSalida(texto));
+      if (cerrado || !conectado) return;
+      // Solo si el servidor NO asumió el eco: con WILL ECHO vigente no se pinta nada de lo escrito.
+      if (!neg.ecoRemoto) {
+        const visible = eco.de(texto);
+        if (visible) o.alEco?.(visible);
+      }
+      socket.write(escaparSalida(texto));
     },
     redimensionar(columnas, filas) {
       const b = neg.redimensionar(columnas, filas);

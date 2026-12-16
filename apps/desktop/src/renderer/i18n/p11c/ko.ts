@@ -1,4 +1,5 @@
 import type { TextosP11c } from './es';
+import { p12Ko } from '../p12/ko';
 
 /** Refuerzos de seguridad (ko). Misma forma que `es.ts`. */
 export const p11cKo: TextosP11c = {
@@ -7,8 +8,7 @@ export const p11cKo: TextosP11c = {
       '이 저장소에는 서브모듈이 있으며, 서브모듈은 자체 구성을 가져와 이 컴퓨터에서 프로그램을 실행할 수 있습니다. 이 작업은 신뢰하지 않는 프로젝트에서는 실행되지 않습니다. 출처를 알고 있다면 “이 프로젝트 신뢰”를 사용하세요.',
     'bd.respaldo_peligroso':
       '이 백업에는 백업에 필요하지 않으며 이 컴퓨터에서 파일을 읽거나 쓰거나 프로그램을 실행할 수 있는 명령이 들어 있습니다({motivo}). 아무것도 복원되지 않았습니다.',
-    'git.config_no_confiable':
-      '이 저장소에는 이 컴퓨터에서 프로그램을 실행할 수 있는 자체 설정({clave})이 들어 있습니다. 신뢰한다면 프로젝트에서 “이 저장소를 신뢰합니다”를 선택하십시오.',
+    'git.config_no_confiable': p12Ko.codigos['git.config_no_confiable'],
     'sitios.carpeta_no_apta':
       '폴더에 웹 서버가 경로에서 허용하지 않는 문자({caracter})가 있습니다. $ " ; { } 가 없는 폴더를 사용하십시오.',
     'proyectos.programa_no_encontrado':

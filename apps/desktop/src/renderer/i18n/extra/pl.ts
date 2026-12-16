@@ -29,6 +29,7 @@ import { p11ePl } from '../p11e/pl';
 import { reportePl } from '../reporte/pl';
 import { q5bPl } from '../q5b/pl';
 import { telegramPantallaPl } from '../telegramPantalla/pl';
+import { p12Pl } from '../p12/pl';
 
 const pr = new Intl.PluralRules('pl');
 /** Plural con el número delante, según la regla del idioma (uno / pocos / muchos). */
@@ -548,8 +549,7 @@ export const plExtra: TextosParciales = {
         'Nie udało się uruchomić: {nombre}. Należy sprawdzić Usługi i ich dzienniki.',
       'tuneles.binario_alterado':
         'Zainstalowany plik {nombre} nie jest już tym, który zweryfikowano podczas instalacji, dlatego nie zostanie użyty. Należy zainstalować go ponownie w sekcji Usługi.',
-      'tuneles.sitio_no_confiable':
-        'Strona {dominio} nie jest jeszcze zaufana: przed publikacją należy zaznaczyć w projekcie „Ufam temu repozytorium”.',
+      'tuneles.sitio_no_confiable': p12Pl.codigos['tuneles.sitio_no_confiable'],
       'clientehttp.peticion_invalida': 'Nieprawidłowe dane w żądaniu: {campo}.',
       'clientehttp.variable_sin_definir':
         'Zmienna „{nombre}” nie jest zdefiniowana w aktywnym środowisku.',
@@ -692,8 +692,7 @@ export const plExtra: TextosParciales = {
       'disco.entrada_invalida': 'Tego folderu już nie ma lub się zmienił: przeanalizuj ponownie.',
       'disco.fallo': 'Analiza nie powiodła się.',
       'reverb.no_laravel': 'Reverb jest dostępny tylko w projektach Laravel.',
-      'reverb.no_confiado':
-        'Należy zaznaczyć w projekcie „Ufam temu repozytorium”, aby włączyć Reverb.',
+      'reverb.no_confiado': p12Pl.codigos['reverb.no_confiado'],
       'reverb.sin_paquete':
         'Brakuje pakietu laravel/reverb: należy zainstalować go poleceniem composer require laravel/reverb.',
       'reverb.sin_confirmar': 'Należy potwierdzić włączenie Reverb.',
@@ -972,8 +971,7 @@ export const plExtra: TextosParciales = {
       'Nie udało się powiązać tego tunelu z zamknięciem WolfCore Dev: jeśli aplikacja ulegnie awarii, tunel może pozostać otwarty. Przy następnym uruchomieniu zostanie zamknięty automatycznie.',
     ngrokAyuda:
       'Należy zainstalować ngrok w sekcji Usługi (oficjalne pobranie z zweryfikowaną sumą SHA-256) albo użyć programu już obecnego na tym komputerze. Authtoken zapisuje się tam również, w sekcji „Połączenie konta ngrok”. Globalna konfiguracja ngrok nie jest zmieniana.',
-    sinConfianza:
-      'Ten projekt nie jest zaufany: należy zaznaczyć „Ufam temu repozytorium”, aby móc go opublikować.',
+    sinConfianza: p12Pl.confianza.tunel,
   },
   tuneles: {
     compartido: {
@@ -2036,8 +2034,7 @@ export const plExtra: TextosParciales = {
     },
     promptWsl: {
       titulo: 'W WSL (Linux wewnątrz Windows)',
-      intro:
-        'Zainstaluj Oh My Zsh lub Oh My Bash w dystrybucji WSL i wybierz motyw. Do Twojego .zshrc lub .bashrc trafia tylko oznaczony blok — z podglądem, kopią z datą i „Cofnij”.',
+      intro: p12Pl.wsl.intro,
       sinWsl:
         'WSL nie jest jeszcze gotowy na tym komputerze: najpierw przygotuj go narzędziem „WSL”.',
       sinDistros: 'W WSL nie zainstalowano jeszcze żadnej dystrybucji.',
@@ -6756,7 +6753,7 @@ export const plExtra: TextosParciales = {
     scripts: 'Co jest uruchamiane (package.json)',
     codigoRepo: 'Uruchamiany jest kod z repozytorium: testy i wszystko, co ładują.',
     corepack: 'Za pierwszym razem corepack może pobrać menedżer pakietów projektu.',
-    noConfiado: 'Zaznacz na karcie „Ufam temu repozytorium”, aby uruchomić testy.',
+    noConfiado: p12Pl.confianza.pruebas,
     etiqueta: 'Testy',
     sinEjecutar: 'Nie uruchomiono',
     sinPruebas: 'Nie znaleziono',
@@ -7327,4 +7324,6 @@ export const plExtra: TextosParciales = {
     cancelar: 'Anuluj',
     preguntaDocumento: 'Podsumuj ten dokument.',
   },
+
+  p12: p12Pl,
 };

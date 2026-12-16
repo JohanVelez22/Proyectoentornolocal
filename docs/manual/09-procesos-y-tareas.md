@@ -8,7 +8,7 @@ Muchos proyectos necesitan procesos en segundo plano (`npm run dev`, `php artisa
 
 ### 1. Agregar y encender procesos supervisados
 
-1. Abra **Proyectos** y despliegue la sección de **Procesos** en la tarjeta del proyecto (asegúrese de haber marcado **Confío en este repositorio**).
+1. Abra **Proyectos** y despliegue la sección de **Procesos** en la tarjeta del proyecto (asegúrese de haber usado **Confiar en este proyecto**).
 2. Pulse el botón para añadir un proceso (o edite uno detectado desde `wolfcore.yml`).
 3. Configure:
    - **Nombre:** una etiqueta corta (por ejemplo, `Vite` o `Colas`).
@@ -31,7 +31,7 @@ Si su proyecto usa Laravel Reverb para WebSockets:
 
 ### 3. Crear y controlar tareas programadas (cron)
 
-Las tareas programadas corren **solo mientras WolfCore Dev está abierto**, únicamente en proyectos con **Confío en este repositorio** marcado y con el comando confirmado:
+Las tareas programadas corren **solo mientras WolfCore Dev está abierto**, únicamente en proyectos en los que usted confió con **Confiar en este proyecto** y con el comando confirmado:
 
 1. En la tarjeta del proyecto, despliegue la sección de **Tareas programadas** (si el proyecto trae propuestas en `wolfcore.yml`, también puede adoptarlas desde allí).
 2. Pulse **Nueva tarea** (o el botón **+**) y complete:
@@ -48,14 +48,14 @@ Las tareas programadas corren **solo mientras WolfCore Dev está abierto**, úni
 
 Quiere correr un proyecto Laravel (`mi-tienda.test`) con Vite en vivo y el planificador ejecutándose cada minuto:
 
-1. En la tarjeta de `mi-tienda`, marque **Confío en este repositorio**.
+1. En la tarjeta de `mi-tienda`, use **Confiar en este proyecto**.
 2. En **Procesos**, añada `Vite` con comando `npm run dev` y encienda su interruptor.
 3. En **Tareas programadas**, cree `Schedule` con horario `* * * * *` (cada minuto) y comando `php artisan schedule:run`, confirme el comando y pulse **Ejecutar ahora** para verificar que termina con código `0`.
 
 ## Si algo falla
 
 - **Una tarea programada aparece bloqueada y no corre:** revise el motivo en el aviso de la campana o en la sección de tareas:
-  - El proyecto no tiene marcado **Confío en este repositorio**.
+  - No se usó **Confiar en este proyecto** con el proyecto (el aviso de la tarea trae el botón).
   - La receta (`wolfcore.yml`) cambió después de confiar: revísela y vuelva a confirmar la confianza.
   - Está usando una carpeta de datos de prueba (`WOLFCORE_DATOS`): pulse el botón para permitir tareas en modo aislado si realmente desea probarlas allí.
 - **«El comando no está permitido» al crear una tarea:** use `php`, `node`, `npm run` o `python` apuntando a un archivo dentro del proyecto (por ejemplo, `php artisan schedule:run`), sin `-r`, `-e` o `-c`.

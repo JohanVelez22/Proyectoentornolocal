@@ -85,6 +85,20 @@ function ubicar(
 }
 
 /**
+ * Lo que alguien escribió a mano ENTRE las marcas (todo lo que no sea la asignación del tema ni una
+ * línea en blanco). El bloque es de WolfCore Dev, pero esas líneas no: al quitarlo o reescribirlo
+ * se conservan, fuera del bloque y en el mismo sitio, en vez de borrarse con él.
+ */
+function ajenas(
+  lineas: string[],
+  donde: { ini: number; fin: number },
+  programa: ProgramaShell,
+): string[] {
+  const propia = new RegExp(`^\\s*${CONF[programa].variable}=`);
+  return lineas.slice(donde.ini + 1, donde.fin).filter((l) => l.trim() !== '' && !propia.test(l));
+}
+
+/**
  * Pone (con `tema`) o quita (con `null`) el bloque. Sin el archivo, con CRLF o sin la línea que
  * carga el framework no se escribe nada (`agentes.config_ilegible`).
  */
@@ -101,12 +115,17 @@ export function calcularShell(
   const donde = ubicar(lineas, programa, archivo);
   if (tema === null) {
     if (donde === null) return { texto: actual, accion: 'sin_cambios' };
-    lineas.splice(donde.ini, donde.fin - donde.ini + 1);
+    lineas.splice(donde.ini, donde.fin - donde.ini + 1, ...ajenas(lineas, donde, programa));
     return { texto: bom + lineas.join('\n'), accion: 'quitar' };
   }
   const bloque = bloqueShell(programa, tema).replace(/\n$/, '').split('\n');
   if (donde !== null) {
-    lineas.splice(donde.ini, donde.fin - donde.ini + 1, ...bloque);
+    lineas.splice(
+      donde.ini,
+      donde.fin - donde.ini + 1,
+      ...bloque,
+      ...ajenas(lineas, donde, programa),
+    );
     const texto = bom + lineas.join('\n');
     return { texto, accion: texto === actual ? 'sin_cambios' : 'reemplazar' };
   }

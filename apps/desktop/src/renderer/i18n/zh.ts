@@ -4,6 +4,7 @@
  * 正式中性语气；除 Git 外一律使用“版本”而非“分支”。
  */
 import type { TextosParciales } from './es';
+import { p12Zh } from './p12/zh';
 
 const plural = (n: number, texto: string): string => `${n} ${texto}`;
 
@@ -190,8 +191,7 @@ export const zh: TextosParciales = {
       'bd.env_cambio': '显示预览之后 .env 已发生变化。请重新查看更改并再次确认。',
       'bd.env_enlace': '此项目的 .env 是一个链接或位于项目文件夹之外。未作修改：请手动更改端口。',
       'bd.env_no_aplicable': '此项目的 .env 无法自动更改。请手动更改端口。',
-      'bd.env_no_confiado':
-        '请在项目中勾选“我信任此仓库”，以便 WolfCore Dev 更改其 .env，或手动更改端口。',
+      'bd.env_no_confiado': p12Zh.codigos['bd.env_no_confiado'],
       'bd.env_instancias': '所给的实例不是同一数据库引擎的两个不同实例。',
       'bd.env_base_no_copiada': '数据库 {base} 不在 {destino} 上。.env 未被更改。',
       'bd.usuario_en_uso':
@@ -315,7 +315,7 @@ export const zh: TextosParciales = {
       'sandbox.reinicio_fallo': '无法安排或取消重启。请通过 Windows 的“开始”菜单进行。',
       'sandbox.confirmacion_requerida':
         '在 Windows 沙盒中打开需要在 WolfCore Dev 窗口中确认。未打开任何内容。',
-      'proyectos.no_confiado': '请勾选“我信任此仓库”后再执行安装方案。',
+      'proyectos.no_confiado': p12Zh.codigos['proyectos.no_confiado'],
       'proyectos.receta_en_curso': '此项目已有安装方案正在执行。',
       'proyectos.paso_no_omitible': '无法跳过“创建站点”步骤。',
       'workspaces.no_existe': '该工作区不存在。',
@@ -330,8 +330,8 @@ export const zh: TextosParciales = {
       'tareas.invalida': '任务无效：请检查名称、计划时间和命令。',
       'tareas.no_existe': '该任务已不存在。',
       'tareas.sin_confirmar': '请先确认任务命令后再执行。',
-      'tareas.sitio_no_confiado': '请在项目中勾选“我信任此仓库”以运行其定时任务。',
-      'tareas.receta_cambio': '自您信任后项目安装方案已变更：请检查并重新勾选“我信任此仓库”。',
+      'tareas.sitio_no_confiado': p12Zh.codigos['tareas.sitio_no_confiado'],
+      'tareas.receta_cambio': p12Zh.codigos['tareas.receta_cambio'],
       'tareas.aislado': '当前为测试数据文件夹（WOLFCORE_DATOS）：需先允许定时任务才能运行。',
       'tareas.carpeta': '项目文件夹不存在：无法运行任务。',
       'tareas.en_curso': '该任务正在运行。',
@@ -888,8 +888,8 @@ export const zh: TextosParciales = {
     },
     motivo: {
       aislado: '当前为测试数据文件夹（WOLFCORE_DATOS）：需在本次会话中允许任务后才会运行。',
-      no_confiado: '该项目尚未标记为受信任：请勾选“我信任此仓库”以允许运行。',
-      receta_cambio: '自您信任该项目以来，项目配置配方已更改：请检查并重新勾选“我信任此仓库”。',
+      no_confiado: p12Zh.confianza.tareaNoConfiado,
+      receta_cambio: p12Zh.codigos['tareas.receta_cambio'],
       sin_confirmar: '尚未确认该命令：检查并确认后才会执行。',
       comando_invalido: '不允许使用该命令（仅支持 php、node、npm run 和 python）。',
       cron_invalida: '计划时间不是有效的 cron 表达式。',
@@ -2798,7 +2798,7 @@ export const zh: TextosParciales = {
       sobrescribir: '如果数据库已有数据表则覆盖',
       semilla: '加载测试数据 (--seed)',
       sinMotor: '无数据库引擎：请在“服务”中选择一个引擎以创建数据库或恢复备份。',
-      confio: '我信任此仓库：执行其安装步骤',
+      confio: p12Zh.confianza.casilla,
       confioAyuda:
         '这些步骤会在您的计算机上运行项目命令（composer、npm、pip、迁移）。仅在您了解代码时勾选。',
       montar: '配置项目',
@@ -2835,7 +2835,7 @@ export const zh: TextosParciales = {
       preparar: '配置…',
       ejecutar: '执行',
       verPreparacion: '查看配置',
-      sinConfianza: '请在向导中检查方案并勾选“我信任此仓库”后再执行。',
+      sinConfianza: p12Zh.confianza.asistente,
       runtimes: '版本通知',
       verRegistros: '查看日志',
       abrirAgente: '打开 AI 智能体',
@@ -4588,7 +4588,7 @@ export const zh: TextosParciales = {
     confirmar: {
       titulo: '确认导入',
       sitios: (n: number) => `将就地关联 ${n} 个站点。不会移动、复制或修改任何文件。`,
-      sinConfianza: '在您勾选“我信任此仓库”之前，导入的站点不会自动执行任何安装方案。',
+      sinConfianza: p12Zh.confianza.importados,
       hosts: '将更新 Nginx 和 hosts 文件（Windows 可能会请求管理员权限）。',
       basesNuevas: (nombres: string) => `将复制以下数据库：${nombres}。`,
       basesReemplazo: (nombres: string) =>

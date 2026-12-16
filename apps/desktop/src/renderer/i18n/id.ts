@@ -4,6 +4,7 @@
  * WolfCore Dev tidak diterjemahkan. Nada formal dan netral; di luar Git selalu 'versi'.
  */
 import type { TextosParciales } from './es';
+import { p12Id } from './p12/id';
 
 const plural = (n: number, texto: string): string => `${n} ${texto}`;
 
@@ -205,8 +206,7 @@ export const id: TextosParciales = {
         'Berkas .env proyek ini berupa tautan atau berada di luar foldernya. Berkas tidak diubah: ubah port secara manual.',
       'bd.env_no_aplicable':
         'Berkas .env proyek ini tidak dapat diubah secara otomatis. Ubah port secara manual.',
-      'bd.env_no_confiado':
-        'Centang "Saya memercayai repositori ini" pada proyek agar WolfCore Dev dapat mengubah .env-nya, atau ubah port secara manual.',
+      'bd.env_no_confiado': p12Id.codigos['bd.env_no_confiado'],
       'bd.env_instancias':
         'Instans yang diberikan bukan dua instans berbeda dari mesin basis data yang sama.',
       'bd.env_base_no_copiada':
@@ -360,7 +360,7 @@ export const id: TextosParciales = {
         'Mulai ulang tidak dapat dijadwalkan atau dibatalkan. Lakukan dari menu Start Windows.',
       'sandbox.confirmacion_requerida':
         'Membuka di Windows Sandbox harus dikonfirmasi di jendela WolfCore Dev. Tidak ada yang dibuka.',
-      'proyectos.no_confiado': 'Centang "Saya memercayai repositori ini" untuk menjalankan resep.',
+      'proyectos.no_confiado': p12Id.codigos['proyectos.no_confiado'],
       'proyectos.receta_en_curso': 'Sudah ada resep yang sedang berjalan untuk proyek ini.',
       'proyectos.paso_no_omitible': 'Langkah "Buat situs" tidak dapat dilewati.',
       'workspaces.no_existe': 'Workspace tersebut tidak ada.',
@@ -378,10 +378,8 @@ export const id: TextosParciales = {
       'tareas.invalida': 'Tugas tidak valid: periksa nama, jadwal, dan perintahnya.',
       'tareas.no_existe': 'Tugas tersebut sudah tidak ada.',
       'tareas.sin_confirmar': 'Konfirmasi perintah tugas agar dapat dijalankan.',
-      'tareas.sitio_no_confiado':
-        'Centang «Saya memercayai repositori ini» pada proyek untuk menjalankan tugasnya.',
-      'tareas.receta_cambio':
-        'Resep proyek berubah sejak Anda memercayainya: tinjau kembali lalu centang ulang «Saya memercayai repositori ini».',
+      'tareas.sitio_no_confiado': p12Id.codigos['tareas.sitio_no_confiado'],
+      'tareas.receta_cambio': p12Id.codigos['tareas.receta_cambio'],
       'tareas.aislado':
         'Ini adalah folder data uji coba (WOLFCORE_DATOS): izinkan tugas terjadwal agar dapat dijalankan.',
       'tareas.carpeta': 'Folder proyek tidak ada: tugas tidak dapat dijalankan.',
@@ -1064,10 +1062,8 @@ export const id: TextosParciales = {
     motivo: {
       aislado:
         'Ini adalah folder data uji (WOLFCORE_DATOS): tidak berjalan hingga Anda mengizinkan tugas pada sesi ini.',
-      no_confiado:
-        'Proyek tidak ditandai sebagai tepercaya: centang "Saya memercayai repositori ini" agar dapat berjalan.',
-      receta_cambio:
-        'Resep proyek berubah sejak Anda memercayainya: tinjau kembali lalu centang ulang "Saya memercayai repositori ini".',
+      no_confiado: p12Id.confianza.tareaNoConfiado,
+      receta_cambio: p12Id.codigos['tareas.receta_cambio'],
       sin_confirmar:
         'Perintahnya belum dikonfirmasi: tidak dijalankan hingga Anda meninjau dan mengonfirmasinya.',
       comando_invalido: 'Perintahnya tidak diizinkan (hanya php, node, npm run, dan python).',
@@ -3100,7 +3096,7 @@ export const id: TextosParciales = {
       semilla: 'Muat data uji (--seed)',
       sinMotor:
         'Tanpa basis data: pilih mesin di Layanan untuk membuatnya atau memulihkan cadangan.',
-      confio: 'Saya mempercayai repositori ini: jalankan langkah instalasinya',
+      confio: p12Id.confianza.casilla,
       confioAyuda:
         'Langkah-langkah ini menjalankan program proyek (composer, npm, pip, migrasi) di perangkat Anda. Centang hanya jika Anda mengenal kodenya.',
       montar: 'Siapkan proyek',
@@ -3140,8 +3136,7 @@ export const id: TextosParciales = {
       preparar: 'Siapkan…',
       ejecutar: 'Jalankan',
       verPreparacion: 'Lihat persiapan',
-      sinConfianza:
-        'Tinjau resep dan centang "Saya mempercayai repositori ini" di asisten agar dapat menjalankannya.',
+      sinConfianza: p12Id.confianza.asistente,
       runtimes: 'Pemberitahuan versi',
       verRegistros: 'Lihat log',
       abrirAgente: 'Buka agen AI',
@@ -5007,8 +5002,7 @@ export const id: TextosParciales = {
       titulo: 'Konfirmasi impor',
       sitios: (n: number) =>
         `${n} situs akan ditautkan di foldernya saat ini. Tidak ada file yang dipindahkan, disalin, atau diubah.`,
-      sinConfianza:
-        'Tidak ada situs impor yang menjalankan resep hingga Anda mencentang «Saya memercayai repositori ini».',
+      sinConfianza: p12Id.confianza.importados,
       hosts: 'Nginx dan file hosts akan diperbarui (Windows mungkin meminta izin administrator).',
       basesNuevas: (nombres: string) => `Basis data yang akan disalin: ${nombres}.`,
       basesReemplazo: (nombres: string) =>

@@ -711,9 +711,10 @@ function errorDeBloqueo(motivo: MotivoTarea): ErrorWolf {
 const MENSAJES_BLOQUEO = {
   aislado:
     'Esta es una carpeta de datos de prueba (WOLFCORE_DATOS): permita las tareas programadas para ejecutarlas.',
-  no_confiado: 'Marque "Confío en este repositorio" en el proyecto para ejecutar sus tareas.',
+  no_confiado:
+    'Use «Confiar en este proyecto» en la tarjeta del proyecto para ejecutar sus tareas.',
   receta_cambio:
-    'La receta del proyecto cambió desde que confió en él: revísela y vuelva a marcar "Confío en este repositorio".',
+    'La receta del proyecto cambió desde que confió en él: revísela y vuelva a usar «Confiar en este proyecto».',
   sin_confirmar: 'Confirme el comando de la tarea para poder ejecutarla.',
   carpeta: 'La carpeta del proyecto no existe.',
 } as const;

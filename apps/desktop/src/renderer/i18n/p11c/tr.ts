@@ -1,4 +1,5 @@
 import type { TextosP11c } from './es';
+import { p12Tr } from '../p12/tr';
 
 /** Refuerzos de seguridad (tr). Misma forma que `es.ts`. */
 export const p11cTr: TextosP11c = {
@@ -7,8 +8,7 @@ export const p11cTr: TextosP11c = {
       'Depoda, kendi yapılandırmasını getiren ve bu bilgisayarda program çalıştırabilen alt modüller var. Bu işlem güvenilmeyen bir projede çalıştırılmaz: kaynağını biliyorsanız “Bu projeye güven” seçeneğini kullanın.',
     'bd.respaldo_peligroso':
       'Yedek, bir yedeğin ihtiyaç duymadığı ve bu bilgisayarda dosya okuyup yazabilen veya program çalıştırabilen yönergeler içeriyor ({motivo}). Hiçbir şey geri yüklenmedi.',
-    'git.config_no_confiable':
-      'Depo, bu bilgisayarda program çalıştırabilen kendi yapılandırmasını ({clave}) getiriyor. Ona güveniyorsanız projede “Bu depoya güveniyorum” seçeneğini işaretleyin.',
+    'git.config_no_confiable': p12Tr.codigos['git.config_no_confiable'],
     'sitios.carpeta_no_apta':
       'Klasörde, web sunucularının bir yolda kabul etmediği bir karakter ({caracter}) var. $ " ; { } içermeyen bir klasör kullanın.',
     'proyectos.programa_no_encontrado':

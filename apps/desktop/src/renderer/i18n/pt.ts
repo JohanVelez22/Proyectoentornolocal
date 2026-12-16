@@ -34,6 +34,7 @@ import { p11ePt } from './p11e/pt';
 import { reportePt } from './reporte/pt';
 import { q5bPt } from './q5b/pt';
 import { telegramPantallaPt } from './telegramPantalla/pt';
+import { p12Pt } from './p12/pt';
 
 const plural = (n: number, uno: string, varios: string): string => `${n} ${n === 1 ? uno : varios}`;
 
@@ -596,8 +597,7 @@ export const pt: Textos = {
         'O .env deste projeto é um link ou está fora da pasta dele. Não foi modificado: mude a porta manualmente.',
       'bd.env_no_aplicable':
         'O .env deste projeto não pode ser alterado automaticamente. Mude a porta manualmente.',
-      'bd.env_no_confiado':
-        'Marque "Confio neste repositório" no projeto para que o WolfCore Dev possa alterar o .env, ou mude a porta manualmente.',
+      'bd.env_no_confiado': p12Pt.codigos['bd.env_no_confiado'],
       'bd.env_instancias':
         'As instâncias indicadas não são duas instâncias diferentes do mesmo motor.',
       'bd.env_base_no_copiada':
@@ -610,8 +610,7 @@ export const pt: Textos = {
         'O usuário {usuario} já existe com outra senha. Use a senha atual dele: ela não é alterada para não deixar outros projetos sem conexão.',
       'bd.mongosh_faltante': 'Falta o mongosh: instale-o em Serviços para administrar o MongoDB.',
       'tuneles.sitio_no_encontrado': 'O projeto não foi encontrado.',
-      'tuneles.sitio_no_confiable':
-        '{dominio} ainda não é confiável: marque «Confio neste repositório» no projeto antes de publicá-lo.',
+      'tuneles.sitio_no_confiable': p12Pt.codigos['tuneles.sitio_no_confiable'],
       'tuneles.confirmacion_requerida':
         'Publicar {dominio} na internet exige confirmação no WolfCore Dev.',
       'tuneles.confirmacion_obsoleta':
@@ -898,7 +897,7 @@ export const pt: Textos = {
         'Não foi possível agendar nem cancelar a reinicialização. Faça isso pelo menu Iniciar do Windows.',
       'sandbox.confirmacion_requerida':
         'Abrir no Windows Sandbox exige confirmação na janela do WolfCore Dev. Nada foi aberto.',
-      'proyectos.no_confiado': 'Marque "Confio neste repositório" para executar a receita.',
+      'proyectos.no_confiado': p12Pt.codigos['proyectos.no_confiado'],
       'proyectos.receta_en_curso': 'Já há uma receita em andamento para este projeto.',
       'proyectos.paso_no_omitible': 'A etapa "Criar o site" não pode ser pulada.',
       'workspaces.no_existe': 'Esse workspace não existe.',
@@ -910,7 +909,7 @@ export const pt: Textos = {
       'workspaces.base_no_responde':
         '{elemento} não foi iniciado porque o banco de dados desse projeto não responde.',
       'reverb.no_laravel': 'O Reverb só está disponível em projetos Laravel.',
-      'reverb.no_confiado': 'Marque «Confio neste repositório» no projeto para ligar o Reverb.',
+      'reverb.no_confiado': p12Pt.codigos['reverb.no_confiado'],
       'reverb.sin_paquete':
         'Falta o pacote laravel/reverb: instale-o com composer require laravel/reverb.',
       'reverb.sin_confirmar': 'Confirme que quer ligar o Reverb.',
@@ -922,10 +921,8 @@ export const pt: Textos = {
       'tareas.invalida': 'A tarefa não é válida: revise o nome, o horário e o comando.',
       'tareas.no_existe': 'Essa tarefa já não existe.',
       'tareas.sin_confirmar': 'Confirme o comando da tarefa para poder executá-la.',
-      'tareas.sitio_no_confiado':
-        'Marque «Confio neste repositório» no projeto para executar as suas tarefas.',
-      'tareas.receta_cambio':
-        'A receita do projeto mudou desde que você confiou nele: revise-a e marque «Confio neste repositório» de novo.',
+      'tareas.sitio_no_confiado': p12Pt.codigos['tareas.sitio_no_confiado'],
+      'tareas.receta_cambio': p12Pt.codigos['tareas.receta_cambio'],
       'tareas.aislado':
         'Esta é uma pasta de dados de teste (WOLFCORE_DATOS): permita as tarefas agendadas para executá-las.',
       'tareas.carpeta': 'A pasta do projeto não existe: a tarefa não pode ser executada.',
@@ -1806,10 +1803,8 @@ export const pt: Textos = {
     motivo: {
       aislado:
         'É uma pasta de dados de teste (WOLFCORE_DATOS): não corre até permitir as tarefas nesta sessão.',
-      no_confiado:
-        'O projeto não está marcado como confiável: marque «Confio neste repositório» para que corra.',
-      receta_cambio:
-        'A receita do projeto mudou desde que você confiou nele: revise-a e marque «Confio neste repositório» de novo.',
+      no_confiado: p12Pt.confianza.tareaNoConfiado,
+      receta_cambio: p12Pt.codigos['tareas.receta_cambio'],
       sin_confirmar: 'Falta confirmar o comando: não é executada até que o reveja e confirme.',
       comando_invalido: 'O comando não é permitido (só php, node, npm run e python).',
       cron_invalida: 'O horário não é uma expressão cron válida.',
@@ -2755,8 +2750,7 @@ export const pt: Textos = {
     error: 'O túnel falhou',
     sinNginx: 'Ligue o Nginx primeiro',
     sinCloudflared: 'Instale o cloudflared em Serviços',
-    sinConfianza:
-      'Este projeto não é confiável: marque «Confio neste repositório» para poder publicá-lo.',
+    sinConfianza: p12Pt.confianza.tunel,
     abrirUrl: 'Abrir o link público',
     copiarUrl: 'Copiar o link público',
     verQr: 'Mostrar o código QR do link',
@@ -3226,7 +3220,7 @@ export const pt: Textos = {
     scripts: 'O que é executado (package.json)',
     codigoRepo: 'É executado código do repositório: os testes e o que eles carregarem.',
     corepack: 'Na primeira vez, o corepack pode baixar o gerenciador do projeto.',
-    noConfiado: 'Marque «Confio neste repositório» no cartão para executar os testes.',
+    noConfiado: p12Pt.confianza.pruebas,
     etiqueta: 'Testes',
     sinEjecutar: 'Não executados',
     sinPruebas: 'Nenhum encontrado',
@@ -4500,7 +4494,7 @@ export const pt: Textos = {
       semilla: 'Carregar dados de teste (--seed)',
       sinMotor:
         'Sem banco de dados: escolha um mecanismo em Serviços para criá-lo ou restaurar um backup.',
-      confio: 'Confio neste repositório: executar as etapas de instalação dele',
+      confio: p12Pt.confianza.casilla,
       confioAyuda:
         'As etapas executam programas do projeto (composer, npm, pip, migrações) no seu computador. Marque somente se você conhece o código.',
       montar: 'Montar projeto',
@@ -4541,8 +4535,7 @@ export const pt: Textos = {
       preparar: 'Preparar…',
       ejecutar: 'Executar',
       verPreparacion: 'Ver preparação',
-      sinConfianza:
-        'Revise a receita e marque "Confio neste repositório" no assistente para poder executá-la.',
+      sinConfianza: p12Pt.confianza.asistente,
       runtimes: 'Avisos de versões',
       verRegistros: 'Ver registros',
       verEnBases: 'Ver em Bancos de dados',
@@ -5492,8 +5485,7 @@ export const pt: Textos = {
     },
     promptWsl: {
       titulo: 'No WSL (Linux dentro do Windows)',
-      intro:
-        'Instale o Oh My Zsh ou o Oh My Bash dentro de uma distribuição do WSL e escolha o tema. Só é gravado um bloco marcado no seu .zshrc ou .bashrc, com pré-visualização, cópia com data e «Desfazer».',
+      intro: p12Pt.wsl.intro,
       sinWsl:
         'O WSL ainda não está pronto neste computador: prepare-o primeiro com a ferramenta «WSL».',
       sinDistros: 'O WSL ainda não tem nenhuma distribuição instalada.',
@@ -10238,8 +10230,7 @@ export const pt: Textos = {
       titulo: 'Confirme a importação',
       sitios: (n: number) =>
         `${n} ${n === 1 ? 'site será vinculado' : 'sites serão vinculados'} na pasta atual. Nenhum arquivo é movido, copiado ou modificado.`,
-      sinConfianza:
-        'Nenhum site importado executa receitas até que você marque “Confio neste repositório”.',
+      sinConfianza: p12Pt.confianza.importados,
       hosts:
         'O Nginx e o arquivo hosts serão atualizados (o Windows pode pedir permissão de administrador).',
       basesNuevas: (nombres: string) => `Estes bancos serão copiados: ${nombres}.`,
@@ -12565,4 +12556,6 @@ export const pt: Textos = {
   reporte: reportePt,
   telegramPantalla: telegramPantallaPt,
   github: githubPt.ui,
+
+  p12: p12Pt,
 };

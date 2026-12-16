@@ -30,6 +30,7 @@ import { reporteEn } from './reporte/en';
 import { q5bEn } from './q5b/en';
 import { telegramPantallaEn } from './telegramPantalla/en';
 import { githubEn } from './github/en';
+import { p12En } from './p12/en';
 
 const plural = (n: number, one: string, many: string): string => `${n} ${n === 1 ? one : many}`;
 
@@ -592,8 +593,7 @@ export const en: Textos = {
         "This project's .env is a link or is outside its folder. It was not modified: change the port by hand.",
       'bd.env_no_aplicable':
         "This project's .env cannot be changed automatically. Change the port by hand.",
-      'bd.env_no_confiado':
-        'Check "I trust this repository" in the project so WolfCore Dev can change its .env, or change the port by hand.',
+      'bd.env_no_confiado': p12En.codigos['bd.env_no_confiado'],
       'bd.env_instancias':
         'The instances given are not two different instances of the same engine.',
       'bd.env_base_no_copiada':
@@ -606,8 +606,7 @@ export const en: Textos = {
         'User {usuario} already exists with another password. Use its current password: it is not changed so other projects keep connecting.',
       'bd.mongosh_faltante': 'mongosh is missing: install it from Services to manage MongoDB.',
       'tuneles.sitio_no_encontrado': 'The project was not found.',
-      'tuneles.sitio_no_confiable':
-        '{dominio} is not trusted yet: tick “I trust this repository” in the project before publishing it.',
+      'tuneles.sitio_no_confiable': p12En.codigos['tuneles.sitio_no_confiable'],
       'tuneles.confirmacion_requerida':
         'Publishing {dominio} on the internet must be confirmed in WolfCore Dev.',
       'tuneles.confirmacion_obsoleta':
@@ -886,7 +885,7 @@ export const en: Textos = {
         'The restart could not be scheduled or cancelled. Do it from the Windows Start menu.',
       'sandbox.confirmacion_requerida':
         'Opening in Windows Sandbox must be confirmed in the WolfCore Dev window. Nothing was opened.',
-      'proyectos.no_confiado': 'Check "I trust this repository" to run the recipe.',
+      'proyectos.no_confiado': p12En.codigos['proyectos.no_confiado'],
       'proyectos.receta_en_curso': 'A recipe is already running for this project.',
       'proyectos.paso_no_omitible': 'The "Create the site" step cannot be skipped.',
       'workspaces.no_existe': 'That workspace does not exist.',
@@ -898,7 +897,7 @@ export const en: Textos = {
       'workspaces.base_no_responde':
         '{elemento} was not started because that project’s database is not responding.',
       'reverb.no_laravel': 'Reverb is only available in Laravel projects.',
-      'reverb.no_confiado': 'Tick “I trust this repository” on the project to turn Reverb on.',
+      'reverb.no_confiado': p12En.codigos['reverb.no_confiado'],
       'reverb.sin_paquete':
         'The laravel/reverb package is missing: install it with composer require laravel/reverb.',
       'reverb.sin_confirmar': 'Confirm that you want to turn Reverb on.',
@@ -910,9 +909,8 @@ export const en: Textos = {
       'tareas.invalida': 'The task is not valid: check its name, schedule and command.',
       'tareas.no_existe': 'That task no longer exists.',
       'tareas.sin_confirmar': 'Confirm the task’s command before it can run.',
-      'tareas.sitio_no_confiado': 'Tick “I trust this repository” on the project to run its tasks.',
-      'tareas.receta_cambio':
-        'The project recipe changed since you trusted it: review it and tick “I trust this repository” again.',
+      'tareas.sitio_no_confiado': p12En.codigos['tareas.sitio_no_confiado'],
+      'tareas.receta_cambio': p12En.codigos['tareas.receta_cambio'],
       'tareas.aislado':
         'This is a test data folder (WOLFCORE_DATOS): allow scheduled tasks to run them.',
       'tareas.carpeta': 'The project folder does not exist: the task cannot run.',
@@ -1786,10 +1784,8 @@ export const en: Textos = {
     motivo: {
       aislado:
         'This is a test data folder (WOLFCORE_DATOS): it does not run until you allow tasks for this session.',
-      no_confiado:
-        'The project is not marked as trusted: tick “I trust this repository” for it to run.',
-      receta_cambio:
-        'The project recipe changed since you trusted it: review it and tick “I trust this repository” again.',
+      no_confiado: p12En.confianza.tareaNoConfiado,
+      receta_cambio: p12En.codigos['tareas.receta_cambio'],
       sin_confirmar:
         'Its command needs confirming: it does not run until you review and confirm it.',
       comando_invalido: 'Its command is not allowed (only php, node, npm run and python).',
@@ -2727,8 +2723,7 @@ export const en: Textos = {
     error: 'The tunnel failed',
     sinNginx: 'Start Nginx first',
     sinCloudflared: 'Install cloudflared in Services',
-    sinConfianza:
-      'This project is not trusted: tick “I trust this repository” to be able to publish it.',
+    sinConfianza: p12En.confianza.tunel,
     abrirUrl: 'Open the public link',
     copiarUrl: 'Copy the public link',
     verQr: 'Show the QR code of the link',
@@ -3200,7 +3195,7 @@ export const en: Textos = {
     scripts: 'What runs (package.json)',
     codigoRepo: 'This runs code from the repository: the tests and whatever they load.',
     corepack: "The first time, corepack may download the project's package manager.",
-    noConfiado: 'Check “I trust this repository” on the card to run its tests.',
+    noConfiado: p12En.confianza.pruebas,
     etiqueta: 'Tests',
     sinEjecutar: 'Not run yet',
     sinPruebas: 'None found',
@@ -4461,7 +4456,7 @@ export const en: Textos = {
       sobrescribir: 'Overwrite the database if it already has tables',
       semilla: 'Load test data (--seed)',
       sinMotor: 'No database: choose an engine in Services to create one or restore a backup.',
-      confio: 'I trust this repository: run its install steps',
+      confio: p12En.confianza.casilla,
       confioAyuda:
         "The steps run the project's programs (composer, npm, pip, migrations) on your computer. Only check this if you know the code.",
       montar: 'Set up project',
@@ -4501,8 +4496,7 @@ export const en: Textos = {
       preparar: 'Set up…',
       ejecutar: 'Run',
       verPreparacion: 'View setup',
-      sinConfianza:
-        'Review the recipe and check "I trust this repository" in the wizard to be able to run it.',
+      sinConfianza: p12En.confianza.asistente,
       runtimes: 'Version warnings',
       verRegistros: 'View logs',
       verEnBases: 'View in Databases',
@@ -5450,8 +5444,7 @@ export const en: Textos = {
     },
     promptWsl: {
       titulo: 'In WSL (Linux inside Windows)',
-      intro:
-        'Install Oh My Zsh or Oh My Bash inside a WSL distribution and pick its theme. Only a marked block is written to your .zshrc or .bashrc, with a preview, a dated copy and “Undo”.',
+      intro: p12En.wsl.intro,
       sinWsl: 'WSL is not ready on this computer yet: set it up first with the “WSL” tool.',
       sinDistros: 'WSL has no distribution installed yet.',
       distro: 'Distribution',
@@ -10180,7 +10173,7 @@ export const en: Textos = {
       titulo: 'Confirm the import',
       sitios: (n: number) =>
         `${n} ${n === 1 ? 'site' : 'sites'} will be linked in their current folder. No file is moved, copied or modified.`,
-      sinConfianza: 'No imported site runs recipes until you tick “I trust this repository”.',
+      sinConfianza: p12En.confianza.importados,
       hosts:
         'Nginx and the hosts file will be updated (Windows may ask for administrator permission).',
       basesNuevas: (nombres: string) => `These databases will be copied: ${nombres}.`,
@@ -12503,4 +12496,6 @@ export const en: Textos = {
   reporte: reporteEn,
   telegramPantalla: telegramPantallaEn,
   github: githubEn.ui,
+
+  p12: p12En,
 };

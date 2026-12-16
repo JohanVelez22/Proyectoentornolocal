@@ -1,4 +1,5 @@
 import type { TextosP11c } from './es';
+import { p12De } from '../p12/de';
 
 /** Refuerzos de seguridad (de). Misma forma que `es.ts`. */
 export const p11cDe: TextosP11c = {
@@ -7,8 +8,7 @@ export const p11cDe: TextosP11c = {
       'Das Repository enthält Submodule, die eine eigene Konfiguration mitbringen und Programme auf diesem Computer ausführen können. Dieser Vorgang wird in einem nicht vertrauenswürdigen Projekt nicht ausgeführt: Wenn Sie die Herkunft kennen, verwenden Sie „Diesem Projekt vertrauen“.',
     'bd.respaldo_peligroso':
       'Die Sicherung enthält Anweisungen, die eine Sicherung nicht braucht und die auf diesem Computer Dateien lesen oder schreiben oder Programme ausführen können ({motivo}). Es wurde nichts wiederhergestellt.',
-    'git.config_no_confiable':
-      'Das Repository bringt eine eigene Konfiguration mit ({clave}), die auf diesem Computer Programme ausführen kann. Wenn Sie ihm vertrauen, aktivieren Sie im Projekt „Ich vertraue diesem Repository“.',
+    'git.config_no_confiable': p12De.codigos['git.config_no_confiable'],
     'sitios.carpeta_no_apta':
       'Der Ordner enthält ein Zeichen ({caracter}), das Webserver in einem Pfad nicht akzeptieren. Verwenden Sie einen Ordner ohne $ " ; { }.',
     'proyectos.programa_no_encontrado':

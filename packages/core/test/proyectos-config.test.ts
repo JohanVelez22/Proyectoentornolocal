@@ -299,7 +299,7 @@ describe('wolfcore.yml', () => {
     await escribirConfigProyecto(d, completa);
     const texto = await readFile(join(d, 'wolfcore.yml'), 'utf8');
     expect(texto.startsWith('# ')).toBe(true);
-    expect(texto).toContain('Confío en este repositorio');
+    expect(texto).toContain('«Confiar en este proyecto»');
     expect(texto).toMatch(/^php: "8\.10"$/m);
     expect(await leerConfigProyecto(d)).toEqual(completa);
     expect(completa.procesos[0]!.cwd).toBe('raiz');

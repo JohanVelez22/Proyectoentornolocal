@@ -6,9 +6,9 @@ import { nombreArchivoDeRuta } from '../plataforma/sistema';
 /** Largo máximo del comando que se muestra por paso al confirmar (el diálogo corta a 120). */
 export const MAX_COMANDO_RESUMEN = 110;
 
-/** Aviso que encabeza el resumen si la receta no es la que había al marcar "Confío…". */
+/** Aviso que encabeza el resumen si la receta no es la que había al usar «Confiar en este proyecto». */
 export const AVISO_RECETA_CAMBIADA =
-  'AVISO: la receta cambió desde que se marcó "Confío en este repositorio"';
+  'AVISO: la receta cambió desde que se usó «Confiar en este proyecto»';
 
 const texto = (v: unknown): string | null => (typeof v === 'string' && v.trim() ? v : null);
 

@@ -587,7 +587,7 @@ export class Tuneles {
     if (!sitioPublicable(sitio)) {
       throw new ErrorWolf(
         'tuneles.sitio_no_confiable',
-        `${sitio.dominio}: no es de confianza (marque «Confío en este repositorio») y no se publica.`,
+        `${sitio.dominio}: no es de confianza (use «Confiar en este proyecto» en su tarjeta) y no se publica.`,
         { dominio: sitio.dominio },
       );
     }

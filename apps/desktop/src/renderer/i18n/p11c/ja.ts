@@ -1,4 +1,5 @@
 import type { TextosP11c } from './es';
+import { p12Ja } from '../p12/ja';
 
 /** Refuerzos de seguridad (ja). Misma forma que `es.ts`. */
 export const p11cJa: TextosP11c = {
@@ -7,8 +8,7 @@ export const p11cJa: TextosP11c = {
       'このリポジトリにはサブモジュールがあり、独自の設定を持ち込み、このコンピューターでプログラムを実行する可能性があります。この操作は信頼されていないプロジェクトでは実行されません。出所が分かっている場合は「このプロジェクトを信頼する」を使ってください。',
     'bd.respaldo_peligroso':
       'このバックアップには、バックアップに不要で、このコンピューター上のファイルの読み書きやプログラムの実行ができる命令が含まれています（{motivo}）。何も復元されませんでした。',
-    'git.config_no_confiable':
-      'このリポジトリには、このコンピューター上でプログラムを実行できる独自の設定（{clave}）が含まれています。信頼する場合は、プロジェクトで「このリポジトリを信頼する」にチェックを入れてください。',
+    'git.config_no_confiable': p12Ja.codigos['git.config_no_confiable'],
     'sitios.carpeta_no_apta':
       'フォルダーに、Web サーバーがパスで受け付けない文字（{caracter}）が含まれています。$ " ; { } を含まないフォルダーを使用してください。',
     'proyectos.programa_no_encontrado':
