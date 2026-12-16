@@ -562,6 +562,10 @@ import type {
   InterfazConexion,
   ResultadoIpPublica,
   ResultadoDns,
+  ClavePublicaSsh,
+  EstadoClavesSsh,
+  ResultadoCrearClaveSsh,
+  MotivoClaveSsh,
   EstadoSpf,
   EstadoDmarc,
   TipoDns,
@@ -649,6 +653,10 @@ export type {
   InterfazConexion,
   ResultadoIpPublica,
   ResultadoDns,
+  ClavePublicaSsh,
+  EstadoClavesSsh,
+  ResultadoCrearClaveSsh,
+  MotivoClaveSsh,
   EstadoSpf,
   EstadoDmarc,
   TipoDns,
@@ -1533,6 +1541,22 @@ export interface ApiEntorno {
    * carpetas, con la red apagada salvo que se pida. Desde Herramientas, vacío o con una carpeta
    * elegida en el diálogo. Activar la característica pide un UAC y solo tras confirmarlo.
    */
+  /**
+   * Claves SSH (P8). Solo viajan claves PÚBLICAS: la privada nunca se lee ni llega a la interfaz.
+   */
+  clavesSsh: {
+    /** Las claves públicas de la carpeta `.ssh` del usuario. Solo consulta. */
+    estado(): Promise<EstadoClavesSsh>;
+    /**
+     * Crea una clave ed25519. Nunca sobrescribe (`motivo: 'existe'`). La frase, si la hay, no
+     * pasa por ninguna línea de órdenes ni se guarda.
+     */
+    crear(peticion: {
+      nombre: string;
+      comentario: string;
+      frase: string;
+    }): Promise<ResultadoCrearClaveSsh>;
+  };
   sandbox: {
     disponibilidad(): Promise<DisponibilidadSandbox>;
     /** Estado para el asistente (sin administrador), con el reinicio programado si lo hay. */
@@ -5059,6 +5083,8 @@ export const RUTAS_IPC = [
   'miRed.abrirRecurso',
   'miRed.medirVelocidad',
   'miRed.cancelarVelocidad',
+  'clavesSsh.estado',
+  'clavesSsh.crear',
   'compartir.elegir',
   'compartir.vista',
   'compartir.estado',

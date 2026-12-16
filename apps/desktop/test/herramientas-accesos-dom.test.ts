@@ -48,6 +48,7 @@ vi.mock('../src/renderer/componentes/herramientas/Conversor.vue', doble('Convers
 vi.mock('../src/renderer/componentes/herramientas/Cripto.vue', doble('Cripto'));
 vi.mock('../src/renderer/componentes/herramientas/Colores.vue', doble('Colores'));
 vi.mock('../src/renderer/componentes/herramientas/Dns.vue', doble('Dns'));
+vi.mock('../src/renderer/componentes/herramientas/ClavesSsh.vue', doble('ClavesSsh'));
 vi.mock('../src/renderer/componentes/herramientas/TextoFormato.vue', doble('TextoFormato'));
 vi.mock('../src/renderer/componentes/herramientas/TextoLineas.vue', doble('TextoLineas'));
 vi.mock('../src/renderer/componentes/herramientas/EntidadesHtml.vue', doble('EntidadesHtml'));

@@ -7,6 +7,7 @@
 import { textosColores } from './colores';
 import { textosCron } from './cron';
 import { textosDns } from './dns';
+import { textosClavesSsh } from './clavesSsh';
 import { textosTexto } from './texto';
 
 export type IdiomaP8 = keyof typeof textosCron;
@@ -18,6 +19,7 @@ export function textosP8(i: IdiomaP8) {
       colores: textosColores[i].tarjeta,
       ...textosTexto[i].lista,
       dns: textosDns[i].tarjeta,
+      clavesSsh: textosClavesSsh[i].tarjeta,
     },
     tarjetas: { texto: textosTexto[i].tarjeta },
     pestanas: { ...textosTexto[i].pestanas, ...textosDns[i].pestanas },
@@ -26,10 +28,12 @@ export function textosP8(i: IdiomaP8) {
       colores: textosColores[i].claves,
       ...textosTexto[i].claves,
       dns: textosDns[i].claves,
+      clavesSsh: textosClavesSsh[i].claves,
     },
     cron: textosCron[i],
     colores: textosColores[i],
     texto: textosTexto[i],
     dns: textosDns[i],
+    clavesSsh: textosClavesSsh[i],
   };
 }

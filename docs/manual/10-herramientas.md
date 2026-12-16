@@ -15,7 +15,7 @@ La pantalla **Herramientas** reúne utilidades diarias pensadas para desarrollad
 
 ### Catálogo completo por sección
 
-Hay **46 tarjetas** repartidas en las 5 secciones (las tarjetas **Comparar**, **Texto**, **Mi red**, **QR** y **Guías** reúnen varias herramientas en pestañas). Cada sección se lista en el orden en que aparece en pantalla.
+Hay **47 tarjetas** repartidas en las 5 secciones (las tarjetas **Comparar**, **Texto**, **Mi red**, **QR** y **Guías** reúnen varias herramientas en pestañas). Cada sección se lista en el orden en que aparece en pantalla.
 
 #### Código
 
@@ -92,6 +92,7 @@ Hay **46 tarjetas** repartidas en las 5 secciones (las tarjetas **Comparar**, **
   - **Generar:** crea una contraseña segura (longitud de 4 a 256 y mayúsculas, minúsculas, números y símbolos a elegir), con **Copiar** y la medida de su fortaleza debajo.
   - **Fortaleza:** mide una contraseña escrita, localmente, sin enviarla ni guardarla.
 - **Cripto:** calcula hashes, codifica/decodifica Base64 y URL, genera UUID y contraseñas seguras e inspecciona tokens JWT localmente (sin verificar su firma).
+- **Claves SSH:** muestra sus claves públicas, crea una clave ed25519 nueva sin sobrescribir ninguna y explica cómo llevarla a GitHub (detalle en «Claves SSH (Seguridad)», más abajo).
 - **Entorno del sistema:** muestra el PATH, versiones detectadas y variables de entorno (enmascarando las que parecen secretas).
 
 #### Archivos y medios
@@ -312,6 +313,18 @@ Reúne en una sola tarjeta las utilidades de texto. **Lista ↔ comas** y **NIT*
 - **HTML:** **Codificar** cambia `&`, `<`, `>` y las comillas por sus entidades para poder mostrar código en una página; con la casilla también pasa tildes y símbolos a su número (`ñ` → `&#241;`), para archivos que no son UTF-8. **Decodificar** hace lo contrario con las entidades numéricas (`&#233;`, `&#xE9;`) y con las de nombre más habituales (`&amp;`, `&nbsp;`, `&copy;`, `&eacute;`, `&ntilde;`…). Si encuentra una entidad de nombre que no conoce, la deja igual y le dice cuál es: no reconoce las más de dos mil que existen.
 - **Bases:** escriba un entero y diga en qué base está escrito. Un prefijo (`0x`, `0b`, `0o`) manda sobre la base elegida, y se admiten espacios y guiones bajos como separadores (`1111 0000`, `1_000_000`). Verá el número en las cuatro bases (el binario, en grupos de cuatro) con un botón para copiar cada una y cuántos bits ocupa. No pierde precisión con números enormes. Solo enteros: no convierte decimales con coma ni muestra el complemento a dos de los negativos.
 - **Límite:** un texto de más de 1 MB no se procesa aquí y se avisa; para archivos grandes use el **Editor de código**.
+
+### Claves SSH (Seguridad)
+
+Una clave SSH le deja entrar a GitHub o a un servidor sin escribir la contraseña. Tiene dos partes: la **pública**, que se comparte, y la **privada**, que nunca debe salir de su equipo. Esta herramienta solo lee y muestra claves públicas: la privada no se abre, no se muestra y no se envía a ningún sitio.
+
+- **Sus claves públicas:** lista los archivos `.pub` de su carpeta `.ssh` (la ruta aparece arriba), con el tipo, la etiqueta, la huella `SHA256` y **Copiar clave pública**. Si junto a una pública no está su privada, lo dice. **Actualizar** vuelve a leer la carpeta.
+- **Crear una clave nueva:** crea una clave **ed25519**. Elija el **Nombre del archivo** (propone `id_ed25519` o el primero libre) y, si quiere, una **Etiqueta** (por ejemplo, su correo) y una **Frase de contraseña** (8 caracteres o más, escrita dos veces).
+  - **Nunca sobrescribe:** si ya existe una clave con ese nombre, no toca nada y le pide otro nombre.
+  - **La frase:** protege la clave privada si alguien la copia. Se la pedirán cada vez que use la clave; no se guarda en ningún sitio y no se puede recuperar.
+  - **Quién la crea:** sin frase, el `ssh-keygen` de Windows (el de `System32\OpenSSH`, nunca otro). Con frase la crea WolfCore Dev por dentro, porque `ssh-keygen` solo acepta la frase escrita en la línea de órdenes, donde otros programas del equipo podrían verla. Si su Windows no trae `ssh-keygen`, la crea siempre WolfCore Dev.
+- **Cómo usarla en GitHub:** los cuatro pasos, con la dirección de la página de GitHub y la orden `ssh -T git@github.com` listas para copiar. Si su clave no se llama `id_ed25519`, indíquela con `ssh -i` o en su archivo `config`.
+- **Qué no hace:** no borra ni cambia claves, no edita `config` ni `known_hosts`, no añade la clave a `ssh-agent` ni la sube a GitHub por usted.
 
 ## Ejemplo
 

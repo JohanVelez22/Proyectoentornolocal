@@ -496,6 +496,11 @@ export interface CapacidadesPlataforma {
   abrirWindowsSandbox(archivoWsb: string): Promise<void>;
   /** Carpetas que Windows Sandbox nunca mapea (perfil del usuario, sus carpetas y las del sistema). */
   carpetasVetadasSandbox(): CarpetasVetadasSandbox;
+  /**
+   * Generador de claves SSH del sistema (P8): su ruta ABSOLUTA bajo la carpeta de Windows
+   * (`System32\OpenSSH`), o null si no está instalado. Solo consulta; nunca se busca en el PATH.
+   */
+  generadorClavesSsh(): string | null;
   /** ¿Se ejecuta con permisos de administrador? Solo consulta; nunca pide elevación. */
   esAdministrador(): Promise<boolean>;
   /**

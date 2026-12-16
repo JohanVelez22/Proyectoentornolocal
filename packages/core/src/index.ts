@@ -354,6 +354,7 @@ export * from './miRed/servicio';
 export * from './miRed/rfc1918';
 export * from './miRed/validacion';
 export * from './miRed/dns';
+export * from './clavesSsh/clavesSsh';
 export * from './miRed/fabricante';
 export { PLAN_VELOCIDAD, BASE_VELOCIDAD, medirVelocidad } from './miRed/velocidad';
 export type { FaseVelocidad, ResultadoVelocidad } from './miRed/velocidad';

@@ -20,6 +20,7 @@ import {
   GitCompare,
   Image,
   InformationCircle,
+  FingerPrint,
   Key,
   Link,
   List,
@@ -132,6 +133,7 @@ const componentes: Record<Clave, Component> = {
   compartir: defineAsyncComponent(() => import('../componentes/herramientas/Compartir.vue')),
   miRed: defineAsyncComponent(() => import('../componentes/herramientas/MiRed.vue')),
   dns: defineAsyncComponent(() => import('../componentes/herramientas/Dns.vue')),
+  clavesSsh: defineAsyncComponent(() => import('../componentes/herramientas/ClavesSsh.vue')),
   terminalRemota: defineAsyncComponent(
     () => import('../componentes/herramientas/TerminalRemota.vue'),
   ),
@@ -180,6 +182,7 @@ const iconos: Record<string, Component> = {
   bom: Brush,
   certificados: ShieldCheckmark,
   cripto: Key,
+  clavesSsh: FingerPrint,
   markdown: DocumentText,
   entorno: Desktop,
   infoArchivo: InformationCircle,

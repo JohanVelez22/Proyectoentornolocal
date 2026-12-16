@@ -48,7 +48,7 @@ describe('Herramientas por secciones (D38a)', () => {
         'terminalRemota',
         'guias',
       ],
-      seguridad: ['contrasenas', 'cripto', 'entorno'],
+      seguridad: ['contrasenas', 'cripto', 'clavesSsh', 'entorno'],
       archivos: [
         'editorPdf',
         'imagenes',

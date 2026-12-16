@@ -135,6 +135,10 @@ const api: ApiEntorno = {
       invocar('pruebas.ejecutar', sitioId, ejecutor, comando, huella, confirmado),
     cancelar: (sitioId) => invocar('pruebas.cancelar', sitioId),
   },
+  clavesSsh: {
+    estado: () => invocar('clavesSsh.estado'),
+    crear: (peticion) => invocar('clavesSsh.crear', peticion),
+  },
   sandbox: {
     disponibilidad: () => invocar('sandbox.disponibilidad'),
     estadoGuiado: () => invocar('sandbox.estadoGuiado'),

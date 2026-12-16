@@ -1565,6 +1565,8 @@ describe('registrarIpc', () => {
         'miRed.abrirRecurso',
         'miRed.medirVelocidad',
         'miRed.cancelarVelocidad',
+        'clavesSsh.estado',
+        'clavesSsh.crear',
         'compartir.elegir',
         'compartir.vista',
         'compartir.estado',

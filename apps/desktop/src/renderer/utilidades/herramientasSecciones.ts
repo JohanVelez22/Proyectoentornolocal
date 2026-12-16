@@ -60,7 +60,7 @@ export const TARJETAS_POR_SECCION: Record<SeccionHerramientas, readonly string[]
     'terminalRemota',
     'guias',
   ],
-  seguridad: ['contrasenas', 'cripto', 'entorno'],
+  seguridad: ['contrasenas', 'cripto', 'clavesSsh', 'entorno'],
   archivos: [
     'editorPdf',
     'imagenes',
@@ -161,6 +161,7 @@ export const CLAVES_TECNICAS: Readonly<Record<string, string>> = {
   entidadesHtml: 'html entities escape unescape amp nbsp lt gt',
   basesNumericas: 'hex bin oct dec binary 0x 0b bits',
   dns: 'dns a aaaa cname mx txt ns spf dmarc nslookup dig',
+  clavesSsh: 'ssh ed25519 ssh-keygen github id_ed25519 pub git',
 };
 
 /** Minúsculas y sin tildes: «Túneles» y «tuneles» son lo mismo. */
