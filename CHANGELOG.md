@@ -49,6 +49,10 @@ Para preparar una versión nueva: suba el número en los tres `package.json` (ra
 
 - Comprimir y Descomprimir, rehechas: más formatos, contraseña, partes, comprobación del archivo y tres pasos claros.
 - Área de juego: ejecuta también SQL, Go, Java y Bash, y trae 44 retos guiados con pistas e insignias.
+- Herramientas nuevas para el código: Cron (explica un horario, lo arma y muestra sus próximas ejecuciones), Colores (formatos, contraste y paleta), SQL (ordenar una consulta y crear datos de prueba) y Texto (mayúsculas y estilos, contar, ordenar líneas, HTML y bases numéricas).
+- «.htaccess → Nginx» convierte las reglas de un proyecto que venía de Apache y señala, con el motivo, las que debe revisar usted.
+- Claves SSH: vea sus claves públicas, cree una nueva sin sobrescribir ninguna y siga los pasos para usarla en GitHub.
+- Mi red consulta los registros DNS de un dominio y revisa su SPF y DMARC.
 - Buscar ofrece «Abrir ubicación» en cada resultado, también en las carpetas.
 - WSL: «Volver al aspecto anterior» devuelve el tema que tenía la terminal sin tocar lo que usted haya escrito en su archivo.
 - Historial con buscador en el Chat y en Zen-Pas, y temas favoritos.
@@ -78,7 +82,7 @@ Para preparar una versión nueva: suba el número en los tres `package.json` (ra
 - Un dato dañado en la configuración ya no hace perder el resto de sus ajustes.
 - Importar de XAMPP, Laragon, FlyEnv y otros programas respeta los dominios que no terminan en .test y no confunde proyectos de Node, Java, Go o Python con sitios PHP.
 - Un .env existente se respeta: se usa su base de datos y solo se ajusta la URL si apunta a otro servidor local.
-- MySQL y MariaDB usan una carpeta temporal propia: limpiar los temporales de Windows ya no puede interrumpir una consulta.
+- MySQL y MariaDB usan una carpeta temporal propia: arrancar otro servidor o limpiar los temporales de Windows ya no puede interrumpir una consulta.
 - El Doctor explica qué pasa, qué significa y cómo arreglarlo antes de mostrar los botones.
 - Los mensajes sobre proyectos sin confianza nombran el botón real, «Confiar en este proyecto», y el botón está también en Pruebas, Tareas y la fila del `.env`.
 - Limpiar disco responde enseguida y no se queda pensando.
