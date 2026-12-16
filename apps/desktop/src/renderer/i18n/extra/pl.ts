@@ -12,6 +12,7 @@ import { q8Pl } from '../q8/pl';
 import { q11Pl } from '../q11/pl';
 import { qa022Pl } from '../qa022/pl';
 import { r11Pl } from '../r11/pl';
+import { textosP8 } from '../p8';
 import { trasladoPl } from '../traslado/pl';
 import { p10Pl } from '../p10/pl';
 import { p4vozPl } from '../p4voz/pl';
@@ -41,6 +42,8 @@ const plural = (n: number, one: string, few: string, many: string): string => {
  * sobre el diccionario principal al cargar (ver `i18n/index.ts`); lo que falte sale en inglés.
  * Las claves pendientes las lista `node scripts/i18n-faltantes.mjs`.
  */
+const p8Pl = textosP8('pl');
+
 export const plExtra: TextosParciales = {
   clienteHttpUi: {
     regionIdioma: 'Język według kraju (Accept-Language)',
@@ -2950,6 +2953,7 @@ export const plExtra: TextosParciales = {
         'Dowolny użytkownik serwera mógłby go zmienić: lepiej nie nadawać zapisu grupie „inni”.',
     },
     lista: {
+      ...p8Pl.lista,
       terminalRemota: terminalRemotaPl.lista,
       agenda: agendaPl.lista.agenda,
       reloj: agendaPl.lista.reloj,
@@ -3085,6 +3089,7 @@ export const plExtra: TextosParciales = {
       sistema: 'System',
     },
     tarjetas: {
+      ...p8Pl.tarjetas,
       clienteHttp: {
         nombre: 'Klient HTTP',
         descripcion:
@@ -3104,6 +3109,7 @@ export const plExtra: TextosParciales = {
       },
     },
     pestanas: {
+      ...p8Pl.pestanas,
       diff: 'Teksty',
       diffCarpetas: 'Foldery',
       qr: 'QR',
@@ -7044,8 +7050,9 @@ export const plExtra: TextosParciales = {
   q10: q10Pl,
   q8: q8Pl,
   q11: q11Pl,
-  qa022: qa022Pl,
+  qa022: { ...qa022Pl, palabrasClave: { ...qa022Pl.palabrasClave, ...p8Pl.palabrasClave } },
   r11: r11Pl,
+  p8: p8Pl,
   traslado: trasladoPl,
   p10: p10Pl,
   p4voz: p4vozPl,

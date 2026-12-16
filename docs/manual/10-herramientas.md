@@ -15,7 +15,7 @@ La pantalla **Herramientas** reúne utilidades diarias pensadas para desarrollad
 
 ### Catálogo completo por sección
 
-Hay **39 tarjetas** repartidas en las 5 secciones (las tarjetas **Comparar**, **QR** y **Guías** reúnen varias herramientas en pestañas). Cada sección se lista en el orden en que aparece en pantalla.
+Hay **46 tarjetas** repartidas en las 5 secciones (las tarjetas **Comparar**, **QR** y **Guías** reúnen varias herramientas en pestañas). Cada sección se lista en el orden en que aparece en pantalla.
 
 #### Código
 
@@ -33,6 +33,7 @@ Hay **39 tarjetas** repartidas en las 5 secciones (las tarjetas **Comparar**, **
 - **Expresiones regulares:** probador con coincidencias resaltadas, grupos de captura, banderas y **Referencia rápida**.
 - **JSON:** formatea, valida (indicando línea y columna de error), minifica y muestra el árbol interactivo.
 - **Vista previa de Markdown:** escribe Markdown y ve la vista renderizada al lado (el HTML crudo se muestra como texto y las imágenes no se cargan).
+- **Cron:** explica una expresión cron en palabras sencillas, la arma con opciones guiadas y muestra sus próximas 5 ejecuciones y la línea para Laravel. Detalle en «Cron (Código)», más abajo.
 - **Área de juego:** tiene dos modos. **Editor** ejecuta un fragmento de PHP, JavaScript (Node) o Python en este equipo con el intérprete que tenga instalado (no es un entorno aislado: el aviso lo recuerda). **Retos** son preguntas cortas de **PHP**, **JavaScript**, **Python**, **SQL** y **Git** (16 por lenguaje, en niveles **Fácil**, **Medio** y **Difícil**): **¿Qué imprime?**, **Complete el hueco**, **¿En qué línea está el error?** y **Elija la orden correcta**, con opción múltiple. Tras cada respuesta se marca en verde la correcta (y en rojo la elegida si falló) y aparece la explicación; cada acierto suma 10, 20 o 30 puntos según el nivel y alarga la **Racha**, que vuelve a cero al fallar. El **Récord** (mejores puntos y racha) se guarda solo en este equipo. Los retos no ejecutan nada ni usan internet; las explicaciones están en español y en inglés (en los demás idiomas, en inglés).
 - **Dígito de verificación del NIT:** escriba un NIT de Colombia (con o sin puntos, comas o espacios) y verá su dígito de verificación (DV) según la fórmula de la DIAN (pesos 3, 7, 13, 17, 19, 23, 29, 37, 41, 43, 47, 53, 59, 67 y 71 de derecha a izquierda, módulo 11) y el NIT completo formateado (`800.197.268-4`), con botones para copiarlo con o sin puntos. Si escribe el NIT con guion y dígito, comprueba si ese dígito es el correcto; **Ver el cálculo** muestra la suma y el residuo. La **cédula no tiene dígito de verificación**: el DV solo existe para el NIT, aunque una persona natural use su cédula como NIT. Todo se calcula en el equipo, sin consultar el RUT.
 - **Lista ↔ comas:** pegue una columna de Excel (una por línea) y obtendrá los valores separados por comas, listos para una consulta SQL o una celda; si pega un texto separado por comas, punto y coma o tabuladores (una fila de Excel), lo vuelve una lista, uno por línea. La dirección se detecta sola (**Invertir dirección** la fuerza y **Dirección automática** la devuelve) e **Intercambiar** pasa el resultado arriba para convertirlo de vuelta. Se quitan los retornos de carro (`\r`) que añade Excel; con varias filas y columnas, cada celda es un elemento. Opciones: separador de salida (coma, coma y espacio, punto y coma, tabulador o salto de línea), comillas (**Automáticas**, ninguna, simples o dobles), **Escapar comillas internas** (`O'Brien` → `'O''Brien'`), **Quitar duplicados**, **Quitar vacíos**, **Recortar espacios**, **Ordenar** y **Envolver en IN ( … ) para SQL**. Con **Automáticas**, en modo SQL se ponen comillas simples salvo que todos los elementos sean números (un código con ceros a la izquierda, como `007`, no cuenta como número). Muestra cuántos elementos hay (y cuántos duplicados o vacíos se quitaron) y **Copiar resultado**. También convierte de vuelta su propio resultado (`IN ('a', 'b')` → lista). Todo ocurre en el equipo, sin conexión.
@@ -244,6 +245,18 @@ Windows Sandbox ya se abre desde WolfCore Dev, pero no está en Herramientas: es
 
 - **Requisitos:** Windows 10/11 **Pro, Enterprise o Education** (no Home), virtualización activada en el BIOS o UEFI y la característica «Windows Sandbox» **activada con permisos de administrador y un reinicio**. WolfCore Dev no la activa por usted; en Windows Home la tarjeta explica que no está disponible.
 - **Qué hace:** genera un archivo `.wsb` con la carpeta del proyecto en **solo lectura**, sin red (salvo que usted la permita), sin GPU virtual, sin portapapeles compartido ni impresoras, y lo abre tras mostrarle el archivo exacto. Al cerrar la ventana de Sandbox todo lo que hubo dentro se descarta.
+
+### Cron (Código)
+
+Sirve para entender o escribir el horario de una tarea que se repite (el `crontab` de un servidor o el programador de Laravel) sin salir de la app. Todo se calcula en su equipo.
+
+- **Expresión cron:** escriba o pegue cinco campos separados por espacios: minuto, hora, día del mes, mes y día de la semana. Admite `*`, listas (`1,15`), rangos (`1-5`), pasos (`*/5`), nombres en inglés (`JAN`, `MON`) y los atajos `@hourly`, `@daily`, `@weekly`, `@monthly` y `@yearly`.
+- **Qué significa:** una frase («Todos los días a las 13:00.») y una tabla con lo que dice cada campo. Si pone a la vez día del mes y día de la semana, avisa de que cron ejecuta la tarea cuando se cumple cualquiera de los dos.
+- **Próximas 5 ejecuciones:** en la hora de su equipo (se indica la zona). Tiene en cuenta el cambio de horario: el día en que cambia la hora queda marcado, la hora que ese día no existe no aparece y la que se repite sale dos veces. Si la fecha no existe (un 31 de febrero), lo dice en vez de dejar la lista vacía.
+- **Ejemplos comunes:** ocho expresiones corrientes con su significado; un clic carga la que elija.
+- **Armar con opciones:** elija cómo se repite (cada cierto número de minutos u horas, todos los días, algunos días de la semana o un día de cada mes) y complete la hora: la expresión se escribe sola.
+- **Para el programador de Laravel:** la línea lista para `routes/console.php`. Siempre sale la forma `->cron('…')` y, cuando existe, el método directo (`->dailyAt('13:00')`, `->everyFiveMinutes()`…). Cambie `inspire` por su comando.
+- **Lo que no admite:** segundos (un sexto campo) ni la sintaxis de Quartz (`?`, `L`, `W`, `#`); `@reboot` no tiene horario que calcular. En esos casos el mensaje dice qué campo falla y por qué.
 
 ## Ejemplo
 

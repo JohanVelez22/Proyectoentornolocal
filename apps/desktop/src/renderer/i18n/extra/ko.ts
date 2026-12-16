@@ -12,6 +12,7 @@ import { q8Ko } from '../q8/ko';
 import { q11Ko } from '../q11/ko';
 import { qa022Ko } from '../qa022/ko';
 import { r11Ko } from '../r11/ko';
+import { textosP8 } from '../p8';
 import { trasladoKo } from '../traslado/ko';
 import { p10Ko } from '../p10/ko';
 import { p4vozKo } from '../p4voz/ko';
@@ -34,6 +35,8 @@ import { telegramPantallaKo } from '../telegramPantalla/ko';
  * sobre el diccionario principal al cargar (ver `i18n/index.ts`); lo que falte sale en inglés.
  * Las claves pendientes las lista `node scripts/i18n-faltantes.mjs`.
  */
+const p8Ko = textosP8('ko');
+
 export const koExtra: TextosParciales = {
   clienteHttpUi: {
     regionIdioma: '국가별 언어(Accept-Language)',
@@ -2842,6 +2845,7 @@ export const koExtra: TextosParciales = {
         '서버의 모든 사용자가 수정할 수 있습니다. 「기타 사용자」에게 쓰기 권한을 주지 마십시오.',
     },
     lista: {
+      ...p8Ko.lista,
       terminalRemota: terminalRemotaKo.lista,
       agenda: agendaKo.lista.agenda,
       reloj: agendaKo.lista.reloj,
@@ -2972,6 +2976,7 @@ export const koExtra: TextosParciales = {
       sistema: '시스템',
     },
     tarjetas: {
+      ...p8Ko.tarjetas,
       clienteHttp: {
         nombre: 'HTTP 클라이언트',
         descripcion: 'API 테스트 및 웹훅 수신: 요청, 컬렉션, 기록, 검사기.',
@@ -2987,6 +2992,7 @@ export const koExtra: TextosParciales = {
       },
     },
     pestanas: {
+      ...p8Ko.pestanas,
       diff: '텍스트',
       diffCarpetas: '폴더',
       qr: 'QR',
@@ -6789,8 +6795,9 @@ export const koExtra: TextosParciales = {
   q10: q10Ko,
   q8: q8Ko,
   q11: q11Ko,
-  qa022: qa022Ko,
+  qa022: { ...qa022Ko, palabrasClave: { ...qa022Ko.palabrasClave, ...p8Ko.palabrasClave } },
   r11: r11Ko,
+  p8: p8Ko,
   traslado: trasladoKo,
   p10: p10Ko,
   p4voz: p4vozKo,

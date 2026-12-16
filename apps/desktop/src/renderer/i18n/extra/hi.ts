@@ -12,6 +12,7 @@ import { q8Hi } from '../q8/hi';
 import { q11Hi } from '../q11/hi';
 import { qa022Hi } from '../qa022/hi';
 import { r11Hi } from '../r11/hi';
+import { textosP8 } from '../p8';
 import { trasladoHi } from '../traslado/hi';
 import { p10Hi } from '../p10/hi';
 import { p4vozHi } from '../p4voz/hi';
@@ -36,6 +37,8 @@ const plural = (n: number, ek: string, anek: string): string => `${n} ${n === 1 
  * sobre el diccionario principal al cargar (ver `i18n/index.ts`); lo que falte sale en inglés.
  * Las claves pendientes las lista `node scripts/i18n-faltantes.mjs`.
  */
+const p8Hi = textosP8('hi');
+
 export const hiExtra: TextosParciales = {
   clienteHttpUi: {
     regionIdioma: 'देश के अनुसार भाषा (Accept-Language)',
@@ -2767,6 +2770,7 @@ export const hiExtra: TextosParciales = {
       avisoOtros: 'सर्वर का कोई भी उपयोगकर्ता इसे बदल सकता है: «अन्य» को लिखने की अनुमति देने से बचें।',
     },
     lista: {
+      ...p8Hi.lista,
       terminalRemota: terminalRemotaHi.lista,
       agenda: agendaHi.lista.agenda,
       reloj: agendaHi.lista.reloj,
@@ -2894,6 +2898,7 @@ export const hiExtra: TextosParciales = {
       sistema: 'सिस्टम',
     },
     tarjetas: {
+      ...p8Hi.tarjetas,
       clienteHttp: {
         nombre: 'HTTP क्लाइंट',
         descripcion: 'API का परीक्षण करें और वेबहुक प्राप्त करें: अनुरोध, संग्रह, इतिहास और इंस्पेक्टर।',
@@ -2906,6 +2911,7 @@ export const hiExtra: TextosParciales = {
       },
     },
     pestanas: {
+      ...p8Hi.pestanas,
       diff: 'पाठ',
       diffCarpetas: 'फ़ोल्डर',
       qr: 'QR',
@@ -6654,8 +6660,9 @@ export const hiExtra: TextosParciales = {
   q10: q10Hi,
   q8: q8Hi,
   q11: q11Hi,
-  qa022: qa022Hi,
+  qa022: { ...qa022Hi, palabrasClave: { ...qa022Hi.palabrasClave, ...p8Hi.palabrasClave } },
   r11: r11Hi,
+  p8: p8Hi,
   traslado: trasladoHi,
   p10: p10Hi,
   p4voz: p4vozHi,

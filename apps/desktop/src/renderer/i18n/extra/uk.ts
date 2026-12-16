@@ -12,6 +12,7 @@ import { q8Uk } from '../q8/uk';
 import { q11Uk } from '../q11/uk';
 import { qa022Uk } from '../qa022/uk';
 import { r11Uk } from '../r11/uk';
+import { textosP8 } from '../p8';
 import { trasladoUk } from '../traslado/uk';
 import { p10Uk } from '../p10/uk';
 import { p4vozUk } from '../p4voz/uk';
@@ -41,6 +42,8 @@ const plural = (n: number, one: string, few: string, many: string): string => {
  * sobre el diccionario principal al cargar (ver `i18n/index.ts`); lo que falte sale en inglés.
  * Las claves pendientes las lista `node scripts/i18n-faltantes.mjs`.
  */
+const p8Uk = textosP8('uk');
+
 export const ukExtra: TextosParciales = {
   clienteHttpUi: {
     regionIdioma: 'Мова за країною (Accept-Language)',
@@ -2916,6 +2919,7 @@ export const ukExtra: TextosParciales = {
         'Будь-який користувач сервера зможе його змінити: не надавайте право запису групі «інші».',
     },
     lista: {
+      ...p8Uk.lista,
       terminalRemota: terminalRemotaUk.lista,
       agenda: agendaUk.lista.agenda,
       reloj: agendaUk.lista.reloj,
@@ -3053,6 +3057,7 @@ export const ukExtra: TextosParciales = {
       sistema: 'Система',
     },
     tarjetas: {
+      ...p8Uk.tarjetas,
       clienteHttp: {
         nombre: 'HTTP-клієнт',
         descripcion:
@@ -3072,6 +3077,7 @@ export const ukExtra: TextosParciales = {
       },
     },
     pestanas: {
+      ...p8Uk.pestanas,
       diff: 'Тексти',
       diffCarpetas: 'Папки',
       qr: 'QR',
@@ -7003,8 +7009,9 @@ export const ukExtra: TextosParciales = {
   q10: q10Uk,
   q8: q8Uk,
   q11: q11Uk,
-  qa022: qa022Uk,
+  qa022: { ...qa022Uk, palabrasClave: { ...qa022Uk.palabrasClave, ...p8Uk.palabrasClave } },
   r11: r11Uk,
+  p8: p8Uk,
   traslado: trasladoUk,
   p10: p10Uk,
   p4voz: p4vozUk,

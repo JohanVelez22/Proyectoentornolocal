@@ -12,6 +12,7 @@ import { q8Ru } from '../q8/ru';
 import { q11Ru } from '../q11/ru';
 import { qa022Ru } from '../qa022/ru';
 import { r11Ru } from '../r11/ru';
+import { textosP8 } from '../p8';
 import { trasladoRu } from '../traslado/ru';
 import { p10Ru } from '../p10/ru';
 import { p4vozRu } from '../p4voz/ru';
@@ -41,6 +42,8 @@ const plural = (n: number, one: string, few: string, many: string): string => {
  * sobre el diccionario principal al cargar (ver `i18n/index.ts`); lo que falte sale en inglés.
  * Las claves pendientes las lista `node scripts/i18n-faltantes.mjs`.
  */
+const p8Ru = textosP8('ru');
+
 export const ruExtra: TextosParciales = {
   clienteHttpUi: {
     regionIdioma: 'Язык по стране (Accept-Language)',
@@ -2917,6 +2920,7 @@ export const ruExtra: TextosParciales = {
         'Любой пользователь сервера сможет его изменить: не давайте право записи группе «остальные».',
     },
     lista: {
+      ...p8Ru.lista,
       terminalRemota: terminalRemotaRu.lista,
       agenda: agendaRu.lista.agenda,
       reloj: agendaRu.lista.reloj,
@@ -3053,6 +3057,7 @@ export const ruExtra: TextosParciales = {
       sistema: 'Система',
     },
     tarjetas: {
+      ...p8Ru.tarjetas,
       clienteHttp: {
         nombre: 'HTTP-клиент',
         descripcion: 'Тестирование API и приём вебхуков: запросы, коллекции, история и инспектор.',
@@ -3072,6 +3077,7 @@ export const ruExtra: TextosParciales = {
       },
     },
     pestanas: {
+      ...p8Ru.pestanas,
       diff: 'Тексты',
       diffCarpetas: 'Папки',
       qr: 'QR',
@@ -7000,8 +7006,9 @@ export const ruExtra: TextosParciales = {
   q10: q10Ru,
   q8: q8Ru,
   q11: q11Ru,
-  qa022: qa022Ru,
+  qa022: { ...qa022Ru, palabrasClave: { ...qa022Ru.palabrasClave, ...p8Ru.palabrasClave } },
   r11: r11Ru,
+  p8: p8Ru,
   traslado: trasladoRu,
   p10: p10Ru,
   p4voz: p4vozRu,

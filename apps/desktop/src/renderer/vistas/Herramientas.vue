@@ -37,6 +37,7 @@ import {
   ShareSocial,
   Terminal,
   Text,
+  Timer,
   TrashBin,
   VolumeHigh,
   Wifi,
@@ -144,6 +145,7 @@ const componentes: Record<Clave, Component> = {
   edicionWindows: defineAsyncComponent(
     () => import('../componentes/herramientas/EdicionWindows.vue'),
   ),
+  cron: defineAsyncComponent(() => import('../componentes/herramientas/Cron.vue')),
 };
 
 /** Icono de cada tarjeta (las unificadas, `comparar` y `guias`, tienen el suyo). */
@@ -193,6 +195,7 @@ const iconos: Record<string, Component> = {
   guias: Book,
   editor: Create,
   editorPdf: Pencil,
+  cron: Timer,
 };
 
 /** Nombre y descripción de una tarjeta: las unificadas tienen los suyos; el resto, los de su herramienta. */

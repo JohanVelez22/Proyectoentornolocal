@@ -12,6 +12,7 @@ import { q8Nl } from '../q8/nl';
 import { q11Nl } from '../q11/nl';
 import { qa022Nl } from '../qa022/nl';
 import { r11Nl } from '../r11/nl';
+import { textosP8 } from '../p8';
 import { trasladoNl } from '../traslado/nl';
 import { p10Nl } from '../p10/nl';
 import { p4vozNl } from '../p4voz/nl';
@@ -36,6 +37,8 @@ import { telegramPantallaNl } from '../telegramPantalla/nl';
  */
 const plural = (n: number, een: string, meerdere: string): string =>
   `${n} ${n === 1 ? een : meerdere}`;
+
+const p8Nl = textosP8('nl');
 
 export const nlExtra: TextosParciales = {
   clienteHttpUi: {
@@ -2987,6 +2990,7 @@ export const nlExtra: TextosParciales = {
         'Elke gebruiker op de server kan het wijzigen: geef «anderen» liever geen schrijfrechten.',
     },
     lista: {
+      ...p8Nl.lista,
       terminalRemota: terminalRemotaNl.lista,
       agenda: agendaNl.lista.agenda,
       reloj: agendaNl.lista.reloj,
@@ -3124,6 +3128,7 @@ export const nlExtra: TextosParciales = {
       sistema: 'Systeem',
     },
     tarjetas: {
+      ...p8Nl.tarjetas,
       clienteHttp: {
         nombre: 'HTTP-client',
         descripcion:
@@ -3143,6 +3148,7 @@ export const nlExtra: TextosParciales = {
       },
     },
     pestanas: {
+      ...p8Nl.pestanas,
       diff: 'Teksten',
       diffCarpetas: 'Mappen',
       qr: 'QR',
@@ -7102,8 +7108,9 @@ export const nlExtra: TextosParciales = {
   q10: q10Nl,
   q8: q8Nl,
   q11: q11Nl,
-  qa022: qa022Nl,
+  qa022: { ...qa022Nl, palabrasClave: { ...qa022Nl.palabrasClave, ...p8Nl.palabrasClave } },
   r11: r11Nl,
+  p8: p8Nl,
   traslado: trasladoNl,
   p10: p10Nl,
   p4voz: p4vozNl,

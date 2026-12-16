@@ -12,6 +12,7 @@ import { q8Tr } from '../q8/tr';
 import { q11Tr } from '../q11/tr';
 import { qa022Tr } from '../qa022/tr';
 import { r11Tr } from '../r11/tr';
+import { textosP8 } from '../p8';
 import { trasladoTr } from '../traslado/tr';
 import { p10Tr } from '../p10/tr';
 import { p4vozTr } from '../p4voz/tr';
@@ -37,6 +38,8 @@ const plural = (n: number, tekil: string, cogul: string): string =>
  * sobre el diccionario principal al cargar (ver `i18n/index.ts`); lo que falte sale en inglés.
  * Las claves pendientes las lista `node scripts/i18n-faltantes.mjs`.
  */
+const p8Tr = textosP8('tr');
+
 export const trExtra: TextosParciales = {
   clienteHttpUi: {
     regionIdioma: 'Ülkeye göre dil (Accept-Language)',
@@ -2884,6 +2887,7 @@ export const trExtra: TextosParciales = {
         'Sunucudaki herhangi bir kullanıcı bunu değiştirebilir: «diğerleri» için yazma izni vermekten kaçının.',
     },
     lista: {
+      ...p8Tr.lista,
       terminalRemota: terminalRemotaTr.lista,
       agenda: agendaTr.lista.agenda,
       reloj: agendaTr.lista.reloj,
@@ -3023,6 +3027,7 @@ export const trExtra: TextosParciales = {
       sistema: 'Sistem',
     },
     tarjetas: {
+      ...p8Tr.tarjetas,
       clienteHttp: {
         nombre: 'HTTP istemcisi',
         descripcion:
@@ -3040,6 +3045,7 @@ export const trExtra: TextosParciales = {
       },
     },
     pestanas: {
+      ...p8Tr.pestanas,
       diff: 'Metinler',
       diffCarpetas: 'Klasörler',
       qr: 'QR',
@@ -6896,8 +6902,9 @@ export const trExtra: TextosParciales = {
   q10: q10Tr,
   q8: q8Tr,
   q11: q11Tr,
-  qa022: qa022Tr,
+  qa022: { ...qa022Tr, palabrasClave: { ...qa022Tr.palabrasClave, ...p8Tr.palabrasClave } },
   r11: r11Tr,
+  p8: p8Tr,
   traslado: trasladoTr,
   p10: p10Tr,
   p4voz: p4vozTr,

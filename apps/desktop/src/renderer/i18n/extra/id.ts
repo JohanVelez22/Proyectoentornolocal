@@ -12,6 +12,7 @@ import { q8Id } from '../q8/id';
 import { q11Id } from '../q11/id';
 import { qa022Id } from '../qa022/id';
 import { r11Id } from '../r11/id';
+import { textosP8 } from '../p8';
 import { trasladoId } from '../traslado/id';
 import { p10Id } from '../p10/id';
 import { p4vozId } from '../p4voz/id';
@@ -36,6 +37,8 @@ const plural = (n: number, texto: string): string => `${n} ${texto}`;
  * sobre el diccionario principal al cargar (ver `i18n/index.ts`); lo que falte sale en inglés.
  * Las claves pendientes las lista `node scripts/i18n-faltantes.mjs`.
  */
+const p8Id = textosP8('id');
+
 export const idExtra: TextosParciales = {
   clienteHttpUi: {
     regionIdioma: 'Bahasa menurut negara (Accept-Language)',
@@ -2891,6 +2894,7 @@ export const idExtra: TextosParciales = {
         'Pengguna mana pun di server dapat mengubahnya: hindari memberi izin tulis kepada «lainnya».',
     },
     lista: {
+      ...p8Id.lista,
       terminalRemota: terminalRemotaId.lista,
       agenda: agendaId.lista.agenda,
       reloj: agendaId.lista.reloj,
@@ -3028,6 +3032,7 @@ export const idExtra: TextosParciales = {
       sistema: 'Sistem',
     },
     tarjetas: {
+      ...p8Id.tarjetas,
       clienteHttp: {
         nombre: 'Klien HTTP',
         descripcion: 'Uji API dan terima webhook: permintaan, koleksi, riwayat, dan inspektur.',
@@ -3046,6 +3051,7 @@ export const idExtra: TextosParciales = {
       },
     },
     pestanas: {
+      ...p8Id.pestanas,
       diff: 'Teks',
       diffCarpetas: 'Folder',
       qr: 'QR',
@@ -6929,8 +6935,9 @@ export const idExtra: TextosParciales = {
   q10: q10Id,
   q8: q8Id,
   q11: q11Id,
-  qa022: qa022Id,
+  qa022: { ...qa022Id, palabrasClave: { ...qa022Id.palabrasClave, ...p8Id.palabrasClave } },
   r11: r11Id,
+  p8: p8Id,
   traslado: trasladoId,
   p10: p10Id,
   p4voz: p4vozId,
