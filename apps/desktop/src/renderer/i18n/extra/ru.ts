@@ -28,6 +28,7 @@ import { p11bRu } from '../p11b/ru';
 import { p11eRu } from '../p11e/ru';
 import { q5bRu } from '../q5b/ru';
 import { telegramPantallaRu } from '../telegramPantalla/ru';
+import { p12Ru } from '../p12/ru';
 
 const pr = new Intl.PluralRules('ru');
 /** Plural con el número delante, según la regla del idioma (uno / pocos / muchos). */
@@ -535,8 +536,7 @@ export const ruExtra: TextosParciales = {
         '{nombre} не удалось запустить. Проверьте раздел «Службы» и журналы службы.',
       'tuneles.binario_alterado':
         'Установленный файл {nombre} больше не совпадает с проверенным при установке, поэтому он не будет использован. Установите его заново в разделе Службы.',
-      'tuneles.sitio_no_confiable':
-        'Сайту {dominio} ещё нет доверия: отметьте «Я доверяю этому репозиторию» в проекте, прежде чем публиковать его.',
+      'tuneles.sitio_no_confiable': p12Ru.codigos['tuneles.sitio_no_confiable'],
       'clientehttp.peticion_invalida': 'Недопустимые данные в запросе: {campo}.',
       'clientehttp.variable_sin_definir':
         'Переменная «{nombre}» не определена в активном окружении.',
@@ -681,8 +681,7 @@ export const ruExtra: TextosParciales = {
       'disco.entrada_invalida': 'Этой папки больше нет или она изменилась: выполните анализ снова.',
       'disco.fallo': 'Анализ завершился ошибкой.',
       'reverb.no_laravel': 'Reverb доступен только в проектах Laravel.',
-      'reverb.no_confiado':
-        'Отметьте «Я доверяю этому репозиторию» в проекте, чтобы включить Reverb.',
+      'reverb.no_confiado': p12Ru.codigos['reverb.no_confiado'],
       'reverb.sin_paquete':
         'Отсутствует пакет laravel/reverb: установите его командой composer require laravel/reverb.',
       'reverb.sin_confirmar': 'Подтвердите, что хотите включить Reverb.',
@@ -956,8 +955,7 @@ export const ruExtra: TextosParciales = {
       'Не удалось привязать этот туннель к закрытию WolfCore Dev: при аварийном завершении приложения он может остаться открытым. При следующем запуске он закроется автоматически.',
     ngrokAyuda:
       'Установите ngrok в разделе «Службы» (официальная загрузка с проверенной контрольной суммой SHA-256) или используйте тот, что уже есть на этом компьютере. Authtoken также сохраняется там, в блоке «Подключение учётной записи ngrok». Глобальная конфигурация ngrok не затрагивается.',
-    sinConfianza:
-      'Этому проекту не доверяют: отметьте «Я доверяю этому репозиторию», чтобы его можно было опубликовать.',
+    sinConfianza: p12Ru.confianza.tunel,
   },
   tuneles: {
     compartido: {
@@ -2012,8 +2010,7 @@ export const ruExtra: TextosParciales = {
     },
     promptWsl: {
       titulo: 'В WSL (Linux внутри Windows)',
-      intro:
-        'Установите Oh My Zsh или Oh My Bash в дистрибутиве WSL и выберите тему. В ваш .zshrc или .bashrc записывается только помеченный блок — с предпросмотром, копией с датой и кнопкой «Отменить».',
+      intro: p12Ru.wsl.intro,
       sinWsl: 'WSL на этом компьютере ещё не готов: сначала подготовьте его инструментом «WSL».',
       sinDistros: 'В WSL ещё не установлено ни одного дистрибутива.',
       distro: 'Дистрибутив',
@@ -6708,7 +6705,7 @@ export const ruExtra: TextosParciales = {
     scripts: 'Что выполняется (package.json)',
     codigoRepo: 'Выполняется код из репозитория: тесты и всё, что они загружают.',
     corepack: 'В первый раз corepack может скачать менеджер пакетов проекта.',
-    noConfiado: 'Отметьте на карточке «Я доверяю этому репозиторию», чтобы запускать тесты.',
+    noConfiado: p12Ru.confianza.pruebas,
     etiqueta: 'Тесты',
     sinEjecutar: 'Не запускались',
     sinPruebas: 'Не найдены',
@@ -7275,4 +7272,6 @@ export const ruExtra: TextosParciales = {
     cancelar: 'Отмена',
     preguntaDocumento: 'Кратко изложите этот документ.',
   },
+
+  p12: p12Ru,
 };

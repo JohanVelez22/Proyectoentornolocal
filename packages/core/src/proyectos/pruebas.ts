@@ -233,7 +233,7 @@ export interface EstadoPruebas {
   ejecutores: EjecutorDetectado[];
   ultimo: ResultadoPruebas | null;
   /**
-   * El usuario marcó «Confío en este repositorio» (y el proyecto no está pendiente): sin eso las
+   * El usuario marcó «Confiar en este proyecto» (y el proyecto no está pendiente): sin eso las
    * pruebas no corren, como las tareas y los procesos (`proyectos.no_confiado`).
    */
   confiado: boolean;

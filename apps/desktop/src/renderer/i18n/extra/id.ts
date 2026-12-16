@@ -28,6 +28,7 @@ import { p11bId } from '../p11b/id';
 import { p11eId } from '../p11e/id';
 import { q5bId } from '../q5b/id';
 import { telegramPantallaId } from '../telegramPantalla/id';
+import { p12Id } from '../p12/id';
 
 const plural = (n: number, texto: string): string => `${n} ${texto}`;
 
@@ -528,8 +529,7 @@ export const idExtra: TextosParciales = {
       'servicios.no_encendio': '{nombre} gagal dijalankan. Periksa Layanan dan lognya.',
       'tuneles.binario_alterado':
         'Berkas {nombre} yang terpasang tidak lagi sama dengan yang diverifikasi saat pemasangan, sehingga tidak akan digunakan. Silakan pasang ulang melalui Layanan.',
-      'tuneles.sitio_no_confiable':
-        '{dominio} belum dipercaya: centang «Saya percaya repositori ini» di proyek sebelum memublikasikannya.',
+      'tuneles.sitio_no_confiable': p12Id.codigos['tuneles.sitio_no_confiable'],
       'clientehttp.peticion_invalida': 'Data tidak valid dalam permintaan: {campo}.',
       'clientehttp.variable_sin_definir':
         'Variabel “{nombre}” tidak didefinisikan di lingkungan aktif.',
@@ -668,8 +668,7 @@ export const idExtra: TextosParciales = {
       'disco.entrada_invalida': 'Folder itu sudah tidak ada atau berubah: analisis ulang.',
       'disco.fallo': 'Analisis gagal.',
       'reverb.no_laravel': 'Reverb hanya tersedia di proyek Laravel.',
-      'reverb.no_confiado':
-        'Centang “Saya percaya repositori ini” pada proyek untuk menyalakan Reverb.',
+      'reverb.no_confiado': p12Id.codigos['reverb.no_confiado'],
       'reverb.sin_paquete':
         'Paket laravel/reverb tidak ada: pasang dengan composer require laravel/reverb.',
       'reverb.sin_confirmar': 'Konfirmasikan bahwa Anda ingin menyalakan Reverb.',
@@ -943,8 +942,7 @@ export const idExtra: TextosParciales = {
       'Terowongan ini tidak dapat diikat ke penutupan WolfCore Dev: jika aplikasi mogok, terowongan bisa tetap terbuka. Terowongan akan ditutup otomatis saat aplikasi dibuka lagi.',
     ngrokAyuda:
       'Pasang ngrok dari Layanan (unduhan resmi dengan checksum SHA-256 yang telah diverifikasi) atau gunakan ngrok yang sudah ada di komputer ini. Authtoken juga disimpan di sana, pada «Hubungkan akun ngrok Anda». Konfigurasi globalnya tidak diubah.',
-    sinConfianza:
-      'Proyek ini tidak dipercaya: centang «Saya percaya repositori ini» agar dapat dipublikasikan.',
+    sinConfianza: p12Id.confianza.tunel,
   },
   tuneles: {
     compartido: {
@@ -1983,8 +1981,7 @@ export const idExtra: TextosParciales = {
     },
     promptWsl: {
       titulo: 'Di WSL (Linux di dalam Windows)',
-      intro:
-        'Instal Oh My Zsh atau Oh My Bash di dalam distribusi WSL dan pilih temanya. Hanya blok bertanda yang ditulis ke .zshrc atau .bashrc Anda, dengan pratinjau, salinan bertanggal, dan “Urungkan”.',
+      intro: p12Id.wsl.intro,
       sinWsl: 'WSL belum siap di komputer ini: siapkan dulu dengan alat “WSL”.',
       sinDistros: 'WSL belum memiliki distribusi yang terpasang.',
       distro: 'Distribusi',
@@ -6643,7 +6640,7 @@ export const idExtra: TextosParciales = {
     scripts: 'Yang dijalankan (package.json)',
     codigoRepo: 'Kode dari repositori dijalankan: pengujian dan apa pun yang dimuatnya.',
     corepack: 'Pertama kali, corepack dapat mengunduh pengelola paket proyek.',
-    noConfiado: 'Centang “Saya memercayai repositori ini” di kartu untuk menjalankan pengujiannya.',
+    noConfiado: p12Id.confianza.pruebas,
     etiqueta: 'Pengujian',
     sinEjecutar: 'Belum dijalankan',
     sinPruebas: 'Tidak ditemukan',
@@ -7202,4 +7199,6 @@ export const idExtra: TextosParciales = {
     cancelar: 'Batal',
     preguntaDocumento: 'Ringkas dokumen ini.',
   },
+
+  p12: p12Id,
 };

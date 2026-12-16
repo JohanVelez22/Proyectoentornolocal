@@ -245,7 +245,7 @@ describe('M3 y B5: pruebas', () => {
   const conCarpeta = (o: Partial<Sitio> = {}): Sitio =>
     sitio({ carpeta, tipo: 'laravel', servidorWeb: undefined, ...o });
 
-  it('sin «Confío en este repositorio» (o de un perfil pendiente) no corre', async () => {
+  it('sin «Confiar en este proyecto» (o de un perfil pendiente) no corre', async () => {
     escribir('vendor/bin/phpunit');
     const h = huellaPruebas(['php', 'vendor/bin/phpunit']);
     for (const s of [

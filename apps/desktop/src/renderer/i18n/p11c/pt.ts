@@ -1,4 +1,5 @@
 import type { TextosP11c } from './es';
+import { p12Pt } from '../p12/pt';
 
 /** Refuerzos de seguridad (pt). Misma forma que `es.ts`. */
 export const p11cPt: TextosP11c = {
@@ -7,8 +8,7 @@ export const p11cPt: TextosP11c = {
       'O repositório tem submódulos, que trazem configuração própria e podem executar programas neste computador. Esta operação não é executada em um projeto não confiável: se conhecer a origem, use “Confiar neste projeto”.',
     'bd.respaldo_peligroso':
       'O backup traz instruções de que um backup não precisa e que podem ler ou gravar arquivos ou executar programas neste computador ({motivo}). Nada foi restaurado.',
-    'git.config_no_confiable':
-      'O repositório traz configuração própria ({clave}) que pode executar programas neste computador. Se confiar nele, marque «Confio neste repositório» no projeto.',
+    'git.config_no_confiable': p12Pt.codigos['git.config_no_confiable'],
     'sitios.carpeta_no_apta':
       'A pasta tem um caractere ({caracter}) que os servidores web não aceitam em um caminho. Use uma pasta sem $ " ; { }.',
     'proyectos.programa_no_encontrado':

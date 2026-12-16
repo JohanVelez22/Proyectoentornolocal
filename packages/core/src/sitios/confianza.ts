@@ -3,7 +3,7 @@ import type { Sitio } from '../tipos';
 
 /**
  * ¿Se puede publicar este sitio (túnel)? Un sitio que llegó de un perfil importado (D26) no es de
- * confianza hasta que el usuario marca «Confío en este repositorio», y uno con la carpeta
+ * confianza hasta que el usuario marca «Confiar en este proyecto», y uno con la carpeta
  * pendiente todavía no existe en este equipo: ninguno de los dos se expone a internet.
  * Misma regla que usa `ProcesosProyecto` para no correr comandos de un sitio ajeno.
  */
@@ -15,7 +15,7 @@ export function sitioPublicable(s: Pick<Sitio, 'origen' | 'confiado' | 'pendient
 /**
  * ¿`carpeta` pertenece a un proyecto en el que la persona confía? Manda el proyecto más cercano
  * (el de carpeta más larga que la contiene). Una carpeta que no es de ningún proyecto, o la de uno
- * sin «Confío en este repositorio» o con la carpeta pendiente, no es de confianza: git corre en
+ * sin «Confiar en este proyecto» o con la carpeta pendiente, no es de confianza: git corre en
  * ella sin hooks y sin obedecer programas que nombre su configuración.
  */
 export function carpetaDeConfianza(

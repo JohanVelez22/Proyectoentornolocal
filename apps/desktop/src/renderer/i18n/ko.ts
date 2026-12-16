@@ -4,6 +4,7 @@
  * 번역하지 않습니다. 격식체(합니다체) 사용; Git 외에는 '브랜치' 대신 '버전'을 사용합니다.
  */
 import type { TextosParciales } from './es';
+import { p12Ko } from './p12/ko';
 
 const plural = (n: number, texto: string): string => `${n}${texto}`;
 
@@ -207,8 +208,7 @@ export const ko: TextosParciales = {
         '이 프로젝트의 .env는 링크이거나 프로젝트 폴더 밖에 있습니다. 수정하지 않았습니다. 포트를 직접 변경하십시오.',
       'bd.env_no_aplicable':
         '이 프로젝트의 .env는 자동으로 변경할 수 없습니다. 포트를 직접 변경하십시오.',
-      'bd.env_no_confiado':
-        'WolfCore Dev가 .env를 변경할 수 있도록 프로젝트에서 "이 저장소를 신뢰합니다"를 선택하거나 포트를 직접 변경하십시오.',
+      'bd.env_no_confiado': p12Ko.codigos['bd.env_no_confiado'],
       'bd.env_instancias':
         '지정한 인스턴스가 같은 데이터베이스 엔진의 서로 다른 두 인스턴스가 아닙니다.',
       'bd.env_base_no_copiada':
@@ -363,7 +363,7 @@ export const ko: TextosParciales = {
         '다시 시작을 예약하거나 취소할 수 없었습니다. Windows 시작 메뉴에서 직접 하세요.',
       'sandbox.confirmacion_requerida':
         'Windows 샌드박스에서 열려면 WolfCore Dev 창에서 확인해야 합니다. 아무것도 열지 않았습니다.',
-      'proyectos.no_confiado': '레시피를 실행하려면 "이 저장소를 신뢰합니다"를 선택하십시오.',
+      'proyectos.no_confiado': p12Ko.codigos['proyectos.no_confiado'],
       'proyectos.receta_en_curso': '이 프로젝트에 대해 이미 실행 중인 레시피가 있습니다.',
       'proyectos.paso_no_omitible': '"사이트 생성" 단계는 건너뛸 수 없습니다.',
       'workspaces.no_existe': '해당 워크스페이스가 존재하지 않습니다.',
@@ -381,10 +381,8 @@ export const ko: TextosParciales = {
       'tareas.invalida': '작업이 올바르지 않습니다. 이름, 일정 및 명령을 확인하십시오.',
       'tareas.no_existe': '해당 작업은 더 이상 존재하지 않습니다.',
       'tareas.sin_confirmar': '작업을 실행하려면 작업 명령을 확인하십시오.',
-      'tareas.sitio_no_confiado':
-        '작업을 실행하려면 프로젝트에서 "이 저장소를 신뢰합니다"를 선택하십시오.',
-      'tareas.receta_cambio':
-        '신뢰 표시 이후 프로젝트 레시피가 변경되었습니다. 내용을 검토한 후 "이 저장소를 신뢰합니다"를 다시 선택하십시오.',
+      'tareas.sitio_no_confiado': p12Ko.codigos['tareas.sitio_no_confiado'],
+      'tareas.receta_cambio': p12Ko.codigos['tareas.receta_cambio'],
       'tareas.aislado':
         '테스트 데이터 폴더(WOLFCORE_DATOS)입니다. 예약 작업을 실행하려면 예약 작업을 허용하십시오.',
       'tareas.carpeta': '프로젝트 폴더가 존재하지 않아 작업을 실행할 수 없습니다.',
@@ -1054,10 +1052,8 @@ export const ko: TextosParciales = {
     },
     motivo: {
       aislado: '테스트 데이터 폴더(WOLFCORE_DATOS)입니다. 이 세션에서 작업을 허용해야 실행됩니다.',
-      no_confiado:
-        '프로젝트가 신뢰됨으로 표시되지 않았습니다. 실행하려면 "이 저장소를 신뢰합니다"를 선택하십시오.',
-      receta_cambio:
-        '프로젝트를 신뢰한 이후 레시피가 변경되었습니다. 내용을 검토한 후 "이 저장소를 신뢰합니다"를 다시 선택하십시오.',
+      no_confiado: p12Ko.confianza.tareaNoConfiado,
+      receta_cambio: p12Ko.codigos['tareas.receta_cambio'],
       sin_confirmar: '명령 확인이 필요합니다. 검토하고 확인해야 실행됩니다.',
       comando_invalido: '허용되지 않는 명령입니다(php, node, npm run, python만 허용됩니다).',
       cron_invalida: '일정이 유효한 cron 표현식이 아닙니다.',
@@ -3067,7 +3063,7 @@ export const ko: TextosParciales = {
       semilla: '테스트 데이터 불러오기 (--seed)',
       sinMotor:
         '데이터베이스가 없습니다. 데이터베이스를 생성하거나 백업을 복원하려면 서비스에서 엔진을 선택하십시오.',
-      confio: '이 저장소를 신뢰합니다: 설치 단계 실행 허용',
+      confio: p12Ko.confianza.casilla,
       confioAyuda:
         '설치 단계는 컴퓨터에서 프로젝트의 프로그램(composer, npm, pip, 마이그레이션)을 실행합니다. 코드를 신뢰할 수 있는 경우에만 체크하십시오.',
       montar: '프로젝트 구성',
@@ -3107,8 +3103,7 @@ export const ko: TextosParciales = {
       preparar: '준비…',
       ejecutar: '실행',
       verPreparacion: '준비 과정 보기',
-      sinConfianza:
-        '실행하려면 마법사에서 레시피를 검토하고 "이 저장소를 신뢰합니다"를 체크하십시오.',
+      sinConfianza: p12Ko.confianza.asistente,
       runtimes: '버전 알림',
       verRegistros: '로그 보기',
       abrirAgente: 'AI 에이전트 열기',
@@ -4951,8 +4946,7 @@ export const ko: TextosParciales = {
       titulo: '가져오기 확인',
       sitios: (n: number) =>
         `현재 폴더의 사이트 ${n}개를 연결합니다. 어떤 파일도 이동, 복사 또는 수정하지 않습니다.`,
-      sinConfianza:
-        '가져온 사이트는 사용자가 "이 저장소를 신뢰합니다"를 선택하기 전까지 레시피를 실행하지 않습니다.',
+      sinConfianza: p12Ko.confianza.importados,
       hosts: 'Nginx와 hosts 파일이 업데이트됩니다(Windows에서 관리자 권한을 요청할 수 있습니다).',
       basesNuevas: (nombres: string) => `복사할 데이터베이스: ${nombres}.`,
       basesReemplazo: (nombres: string) =>

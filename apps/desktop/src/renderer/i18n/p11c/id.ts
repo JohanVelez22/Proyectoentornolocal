@@ -1,4 +1,5 @@
 import type { TextosP11c } from './es';
+import { p12Id } from '../p12/id';
 
 /** Refuerzos de seguridad (id). Misma forma que `es.ts`. */
 export const p11cId: TextosP11c = {
@@ -7,8 +8,7 @@ export const p11cId: TextosP11c = {
       'Repositori ini memiliki submodul, yang membawa konfigurasinya sendiri dan dapat menjalankan program di komputer ini. Operasi ini tidak dijalankan pada proyek yang belum dipercaya: jika Anda mengetahui asalnya, gunakan “Percayai proyek ini”.',
     'bd.respaldo_peligroso':
       'Cadangan ini berisi instruksi yang tidak diperlukan sebuah cadangan dan yang dapat membaca atau menulis berkas atau menjalankan program di komputer ini ({motivo}). Tidak ada yang dipulihkan.',
-    'git.config_no_confiable':
-      'Repositori ini membawa konfigurasinya sendiri ({clave}) yang dapat menjalankan program di komputer ini. Jika Anda memercayainya, centang “Saya memercayai repositori ini” pada proyek.',
+    'git.config_no_confiable': p12Id.codigos['git.config_no_confiable'],
     'sitios.carpeta_no_apta':
       'Folder memuat karakter ({caracter}) yang tidak diterima server web dalam sebuah jalur. Gunakan folder tanpa $ " ; { }.',
     'proyectos.programa_no_encontrado':

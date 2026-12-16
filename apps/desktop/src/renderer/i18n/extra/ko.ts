@@ -28,6 +28,7 @@ import { p11bKo } from '../p11b/ko';
 import { p11eKo } from '../p11e/ko';
 import { q5bKo } from '../q5b/ko';
 import { telegramPantallaKo } from '../telegramPantalla/ko';
+import { p12Ko } from '../p12/ko';
 
 /**
  * Claves añadidas después de la traducción inicial (D47 en adelante), en este idioma. Se fusionan
@@ -517,8 +518,7 @@ export const koExtra: TextosParciales = {
         '{nombre}을(를) 시작하지 못했습니다. 서비스와 해당 로그를 확인하십시오.',
       'tuneles.binario_alterado':
         '설치된 {nombre} 파일이 설치 시 검증된 파일과 달라 사용되지 않습니다. 서비스 메뉴에서 다시 설치하십시오.',
-      'tuneles.sitio_no_confiable':
-        '{dominio}은(는) 아직 신뢰할 수 없습니다. 게시하기 전에 프로젝트에서 "이 저장소를 신뢰합니다"를 선택하십시오.',
+      'tuneles.sitio_no_confiable': p12Ko.codigos['tuneles.sitio_no_confiable'],
       'clientehttp.peticion_invalida': '요청의 데이터가 올바르지 않습니다: {campo}.',
       'clientehttp.variable_sin_definir':
         '변수 "{nombre}"이(가) 현재 환경에 정의되어 있지 않습니다.',
@@ -657,7 +657,7 @@ export const koExtra: TextosParciales = {
         '해당 폴더가 더 이상 존재하지 않거나 변경되었습니다. 다시 분석하십시오.',
       'disco.fallo': '분석에 실패했습니다.',
       'reverb.no_laravel': 'Reverb는 Laravel 프로젝트에서만 사용할 수 있습니다.',
-      'reverb.no_confiado': 'Reverb를 켜려면 프로젝트에서 "이 저장소를 신뢰합니다"를 선택하십시오.',
+      'reverb.no_confiado': p12Ko.codigos['reverb.no_confiado'],
       'reverb.sin_paquete':
         'laravel/reverb 패키지가 없습니다. composer require laravel/reverb로 설치하십시오.',
       'reverb.sin_confirmar': 'Reverb를 켜려는 것이 맞는지 확인하십시오.',
@@ -930,8 +930,7 @@ export const koExtra: TextosParciales = {
       '이 터널을 WolfCore Dev 종료와 연동하지 못했습니다. 앱이 비정상 종료되면 열린 채로 남을 수 있습니다. 앱을 다시 열면 자동으로 닫힙니다.',
     ngrokAyuda:
       'ngrok은 서비스에서 설치하거나(공식 다운로드, SHA-256 체크섬 검증 완료) 이 컴퓨터에 이미 있는 것을 사용하십시오. authtoken도 같은 곳의 「ngrok 계정 연결」에서 저장합니다. ngrok의 전역 설정은 변경하지 않습니다.',
-    sinConfianza:
-      '이 프로젝트는 신뢰되지 않았습니다. 게시하려면 "이 저장소를 신뢰합니다"를 선택하십시오.',
+    sinConfianza: p12Ko.confianza.tunel,
   },
   tuneles: {
     compartido: {
@@ -1949,8 +1948,7 @@ export const koExtra: TextosParciales = {
     },
     promptWsl: {
       titulo: 'WSL에서(Windows 안의 Linux)',
-      intro:
-        'WSL 배포판 안에 Oh My Zsh 또는 Oh My Bash를 설치하고 테마를 고르세요. .zshrc 또는 .bashrc에는 표시된 블록만 기록되며 미리보기, 날짜가 있는 백업, "실행 취소"가 제공됩니다.',
+      intro: p12Ko.wsl.intro,
       sinWsl: '이 컴퓨터에서는 WSL이 아직 준비되지 않았습니다. 먼저 "WSL" 도구로 준비하세요.',
       sinDistros: 'WSL에 아직 설치된 배포판이 없습니다.',
       distro: '배포판',
@@ -6516,7 +6514,7 @@ export const koExtra: TextosParciales = {
     scripts: '실행되는 내용 (package.json)',
     codigoRepo: '저장소의 코드가 실행됩니다: 테스트와 테스트가 불러오는 모든 것.',
     corepack: '처음에는 corepack이 프로젝트의 패키지 관리자를 내려받을 수 있습니다.',
-    noConfiado: '테스트를 실행하려면 카드에서 “이 저장소를 신뢰함”을 선택하세요.',
+    noConfiado: p12Ko.confianza.pruebas,
     etiqueta: '테스트',
     sinEjecutar: '실행 안 함',
     sinPruebas: '찾을 수 없음',
@@ -7062,4 +7060,6 @@ export const koExtra: TextosParciales = {
     cancelar: '취소',
     preguntaDocumento: '이 문서를 요약해 주세요.',
   },
+
+  p12: p12Ko,
 };

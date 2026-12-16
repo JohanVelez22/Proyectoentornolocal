@@ -1,4 +1,5 @@
 import type { TextosP11c } from './es';
+import { p12Fr } from '../p12/fr';
 
 /** Refuerzos de seguridad (fr). Misma forma que `es.ts`. */
 export const p11cFr: TextosP11c = {
@@ -7,8 +8,7 @@ export const p11cFr: TextosP11c = {
       'Le dépôt contient des sous-modules, qui apportent leur propre configuration et peuvent exécuter des programmes sur cet ordinateur. Cette opération ne s’exécute pas dans un projet non approuvé : si vous en connaissez l’origine, utilisez « Approuver ce projet ».',
     'bd.respaldo_peligroso':
       'La sauvegarde contient des instructions dont une sauvegarde n’a pas besoin et qui peuvent lire ou écrire des fichiers ou exécuter des programmes sur cet ordinateur ({motivo}). Rien n’a été restauré.',
-    'git.config_no_confiable':
-      'Le dépôt apporte sa propre configuration ({clave}), qui peut exécuter des programmes sur cet ordinateur. Si vous lui faites confiance, cochez « Je fais confiance à ce dépôt » dans le projet.',
+    'git.config_no_confiable': p12Fr.codigos['git.config_no_confiable'],
     'sitios.carpeta_no_apta':
       'Le dossier contient un caractère ({caracter}) que les serveurs web n’acceptent pas dans un chemin. Utilisez un dossier sans $ " ; { }.',
     'proyectos.programa_no_encontrado':

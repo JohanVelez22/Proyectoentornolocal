@@ -28,6 +28,7 @@ import { p11bNl } from '../p11b/nl';
 import { p11eNl } from '../p11e/nl';
 import { q5bNl } from '../q5b/nl';
 import { telegramPantallaNl } from '../telegramPantalla/nl';
+import { p12Nl } from '../p12/nl';
 
 /**
  * Claves añadidas después de la traducción inicial (D47 en adelante), en este idioma. Se fusionan
@@ -552,8 +553,7 @@ export const nlExtra: TextosParciales = {
         '{nombre} kon niet worden gestart. Controleer Diensten en de bijbehorende logboeken.',
       'tuneles.binario_alterado':
         'Het geïnstalleerde bestand van {nombre} is niet meer het bestand dat bij de installatie is gecontroleerd en wordt daarom niet gebruikt. Installeer het opnieuw via Diensten.',
-      'tuneles.sitio_no_confiable':
-        '{dominio} wordt nog niet vertrouwd: vink in het project "Ik vertrouw deze repository" aan voordat u het publiceert.',
+      'tuneles.sitio_no_confiable': p12Nl.codigos['tuneles.sitio_no_confiable'],
       'clientehttp.peticion_invalida': 'Ongeldige gegevens in het verzoek: {campo}.',
       'clientehttp.variable_sin_definir':
         'De variabele "{nombre}" is niet gedefinieerd in de actieve omgeving.',
@@ -699,8 +699,7 @@ export const nlExtra: TextosParciales = {
       'disco.entrada_invalida': 'Die map bestaat niet meer of is gewijzigd: analyseer opnieuw.',
       'disco.fallo': 'De analyse is mislukt.',
       'reverb.no_laravel': 'Reverb is alleen beschikbaar in Laravel-projecten.',
-      'reverb.no_confiado':
-        'Vink in het project "Ik vertrouw deze repository" aan om Reverb in te schakelen.',
+      'reverb.no_confiado': p12Nl.codigos['reverb.no_confiado'],
       'reverb.sin_paquete':
         'Het pakket laravel/reverb ontbreekt: installeer het met composer require laravel/reverb.',
       'reverb.sin_confirmar': 'Bevestig dat u Reverb wilt inschakelen.',
@@ -994,8 +993,7 @@ export const nlExtra: TextosParciales = {
       'Deze tunnel kon niet aan het afsluiten van WolfCore Dev worden gekoppeld: als de app crasht, kan hij open blijven. Bij de volgende start wordt hij automatisch gesloten.',
     ngrokAyuda:
       'Installeer ngrok via Diensten (officiële download met geverifieerde SHA-256-controlesom) of gebruik de versie die al op deze computer staat. Het authtoken wordt daar ook opgeslagen, onder „Uw ngrok-account koppelen”. De globale configuratie van ngrok blijft ongewijzigd.',
-    sinConfianza:
-      'Dit project wordt niet vertrouwd: vink "Ik vertrouw deze repository" aan om het te kunnen publiceren.',
+    sinConfianza: p12Nl.confianza.tunel,
   },
   tuneles: {
     compartido: {
@@ -2065,8 +2063,7 @@ export const nlExtra: TextosParciales = {
     },
     promptWsl: {
       titulo: 'In WSL (Linux binnen Windows)',
-      intro:
-        'Installeer Oh My Zsh of Oh My Bash in een WSL-distributie en kies het thema. Alleen een gemarkeerd blok wordt naar uw .zshrc of .bashrc geschreven, met voorbeeld, gedateerde kopie en “Ongedaan maken”.',
+      intro: p12Nl.wsl.intro,
       sinWsl:
         'WSL is nog niet klaar op deze computer: bereid het eerst voor met het hulpprogramma “WSL”.',
       sinDistros: 'WSL heeft nog geen geïnstalleerde distributie.',
@@ -6812,7 +6809,7 @@ export const nlExtra: TextosParciales = {
     scripts: 'Wat er wordt uitgevoerd (package.json)',
     codigoRepo: 'Er wordt code uit de repository uitgevoerd: de tests en alles wat ze laden.',
     corepack: 'De eerste keer kan corepack de pakketbeheerder van het project downloaden.',
-    noConfiado: 'Vink „Ik vertrouw deze repository” aan op de kaart om de tests uit te voeren.',
+    noConfiado: p12Nl.confianza.pruebas,
     etiqueta: 'Tests',
     sinEjecutar: 'Nog niet uitgevoerd',
     sinPruebas: 'Geen gevonden',
@@ -7381,4 +7378,6 @@ export const nlExtra: TextosParciales = {
     cancelar: 'Annuleren',
     preguntaDocumento: 'Vat dit document samen.',
   },
+
+  p12: p12Nl,
 };

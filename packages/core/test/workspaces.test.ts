@@ -171,7 +171,7 @@ describe('workspaces: iniciar', () => {
   it('conserva el código de un ErrorWolf (p. ej. un proceso sin confianza)', async () => {
     puerto.falla.set(
       k(uvicorn),
-      new ErrorWolf('proyectos.no_confiado', 'Marque "Confío en este repositorio"'),
+      new ErrorWolf('proyectos.no_confiado', 'Use «Confiar en este proyecto»'),
     );
     await ws.guardar(w('a', [pg, uvicorn]));
     const r = await ws.iniciar('a');

@@ -4,6 +4,7 @@
  * WolfCore Dev не переводятся. Обращение на «вы»; вне Git всегда «версия», не «ветка».
  */
 import type { TextosParciales } from './es';
+import { p12Ru } from './p12/ru';
 
 const prRu = new Intl.PluralRules('ru');
 const plural = (n: number, one: string, few: string, many: string): string => {
@@ -211,8 +212,7 @@ export const ru: TextosParciales = {
         'Файл .env этого проекта является ссылкой или находится вне его папки. Он не изменён: измените порт вручную.',
       'bd.env_no_aplicable':
         'Файл .env этого проекта нельзя изменить автоматически. Измените порт вручную.',
-      'bd.env_no_confiado':
-        'Отметьте в проекте «Я доверяю этому репозиторию», чтобы WolfCore Dev мог изменить его .env, или измените порт вручную.',
+      'bd.env_no_confiado': p12Ru.codigos['bd.env_no_confiado'],
       'bd.env_instancias':
         'Указанные экземпляры не являются двумя разными экземплярами одной СУБД.',
       'bd.env_base_no_copiada': 'Базы {base} нет в {destino}. Файл .env не изменён.',
@@ -367,7 +367,7 @@ export const ru: TextosParciales = {
         'Не удалось запланировать или отменить перезагрузку. Сделайте это через меню «Пуск» Windows.',
       'sandbox.confirmacion_requerida':
         'Открытие в песочнице Windows нужно подтвердить в окне WolfCore Dev. Ничего не открыто.',
-      'proyectos.no_confiado': 'Отметьте «Я доверяю этому репозиторию», чтобы выполнить рецепт.',
+      'proyectos.no_confiado': p12Ru.codigos['proyectos.no_confiado'],
       'proyectos.receta_en_curso': 'Для этого проекта уже выполняется рецепт.',
       'proyectos.paso_no_omitible': 'Шаг «Создать сайт» нельзя пропустить.',
       'workspaces.no_existe': 'Такого workspace не существует.',
@@ -385,10 +385,8 @@ export const ru: TextosParciales = {
       'tareas.invalida': 'Задача недопустима: проверьте имя, расписание и команду.',
       'tareas.no_existe': 'Эта задача больше не существует.',
       'tareas.sin_confirmar': 'Подтвердите команду задачи, чтобы её можно было выполнять.',
-      'tareas.sitio_no_confiado':
-        'Отметьте «Я доверяю этому репозиторию» в проекте для выполнения его задач.',
-      'tareas.receta_cambio':
-        'Рецепт проекта изменился после вашего подтверждения доверия: проверьте его и снова отметьте «Я доверяю этому репозиторию».',
+      'tareas.sitio_no_confiado': p12Ru.codigos['tareas.sitio_no_confiado'],
+      'tareas.receta_cambio': p12Ru.codigos['tareas.receta_cambio'],
       'tareas.aislado':
         'Это тестовая папка данных (WOLFCORE_DATOS): разрешите запланированные задачи для их запуска.',
       'tareas.carpeta': 'Папка проекта не существует: задача не может быть выполнена.',
@@ -1067,10 +1065,8 @@ export const ru: TextosParciales = {
     motivo: {
       aislado:
         'Это тестовая папка данных (WOLFCORE_DATOS): задача не запустится, пока вы не разрешите задачи в этой сессии.',
-      no_confiado:
-        'Проект не отмечен как доверенный: установите флажок «Я доверяю этому репозиторию», чтобы задача запускалась.',
-      receta_cambio:
-        'Конфигурация проекта изменилась с момента подтверждения доверия: проверьте её и снова отметьте «Я доверяю этому репозиторию».',
+      no_confiado: p12Ru.confianza.tareaNoConfiado,
+      receta_cambio: p12Ru.codigos['tareas.receta_cambio'],
       sin_confirmar:
         'Команда не подтверждена: задача не запустится, пока вы её не проверите и не подтвердите.',
       comando_invalido: 'Команда не разрешена (допускаются только php, node, npm run и python).',
@@ -3098,7 +3094,7 @@ export const ru: TextosParciales = {
       semilla: 'Загрузить тестовые данные (--seed)',
       sinMotor:
         'Нет базы данных: выберите СУБД в разделе Службы, чтобы создать или восстановить копию.',
-      confio: 'Я доверяю этому репозиторию: выполнить шаги установки',
+      confio: p12Ru.confianza.casilla,
       confioAyuda:
         'Шаги запускают программы проекта (composer, npm, pip, миграции) на вашем компьютере. Отмечайте только если знаете код.',
       montar: 'Развернуть проект',
@@ -3139,8 +3135,7 @@ export const ru: TextosParciales = {
       preparar: 'Подготовить…',
       ejecutar: 'Выполнить',
       verPreparacion: 'Показать подготовку',
-      sinConfianza:
-        'Проверьте рецепт и отметьте «Я доверяю этому репозиторию» в мастере, чтобы выполнить его.',
+      sinConfianza: p12Ru.confianza.asistente,
       runtimes: 'Уведомления о версиях',
       verRegistros: 'Показать журналы',
       abrirAgente: 'Открыть ИИ-агента',
@@ -5008,8 +5003,7 @@ export const ru: TextosParciales = {
       titulo: 'Подтвердите импорт',
       sitios: (n: number) =>
         `Будет привязано ${plural(n, 'сайт', 'сайта', 'сайтов')} в текущей папке. Файлы не перемещаются, не копируются и не изменяются.`,
-      sinConfianza:
-        'Ни один импортированный сайт не запускает рецепты, пока вы не отметите «Я доверяю этому репозиторию».',
+      sinConfianza: p12Ru.confianza.importados,
       hosts: 'Будут обновлены Nginx и файл hosts (Windows может запросить права администратора).',
       basesNuevas: (nombres: string) => `Будут скопированы базы: ${nombres}.`,
       basesReemplazo: (nombres: string) =>

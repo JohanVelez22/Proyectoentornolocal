@@ -1,4 +1,5 @@
 import type { TextosP11c } from './es';
+import { p12Zh } from '../p12/zh';
 
 /** Refuerzos de seguridad (zh). Misma forma que `es.ts`. */
 export const p11cZh: TextosP11c = {
@@ -7,8 +8,7 @@ export const p11cZh: TextosP11c = {
       '该仓库包含子模块，它们带有自己的配置，可能在此计算机上运行程序。此操作不会在未信任的项目中执行：如果您了解其来源，请使用“信任此项目”。',
     'bd.respaldo_peligroso':
       '该备份包含备份并不需要的指令，这些指令可以在此计算机上读写文件或运行程序（{motivo}）。未恢复任何内容。',
-    'git.config_no_confiable':
-      '该仓库带有自己的配置（{clave}），它可以在此计算机上运行程序。如果您信任它，请在项目中勾选“我信任此仓库”。',
+    'git.config_no_confiable': p12Zh.codigos['git.config_no_confiable'],
     'sitios.carpeta_no_apta':
       '该文件夹包含 Web 服务器不允许出现在路径中的字符（{caracter}）。请使用不含 $ " ; { } 的文件夹。',
     'proyectos.programa_no_encontrado':

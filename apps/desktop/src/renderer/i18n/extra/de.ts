@@ -28,6 +28,7 @@ import { p11bDe } from '../p11b/de';
 import { p11eDe } from '../p11e/de';
 import { q5bDe } from '../q5b/de';
 import { telegramPantallaDe } from '../telegramPantalla/de';
+import { p12De } from '../p12/de';
 
 /**
  * Claves añadidas después de la traducción inicial (D47 en adelante), en este idioma. Se fusionan
@@ -570,8 +571,7 @@ export const deExtra: TextosParciales = {
         '{nombre} konnte nicht gestartet werden. Prüfen Sie Dienste und die zugehörigen Protokolle.',
       'tuneles.binario_alterado':
         'Die installierte Datei von {nombre} ist nicht mehr die bei der Installation geprüfte und wird daher nicht verwendet. Installieren Sie sie unter Dienste erneut.',
-      'tuneles.sitio_no_confiable':
-        '{dominio} ist noch nicht vertrauenswürdig: Aktivieren Sie im Projekt „Ich vertraue diesem Repository“, bevor Sie es veröffentlichen.',
+      'tuneles.sitio_no_confiable': p12De.codigos['tuneles.sitio_no_confiable'],
       'clientehttp.peticion_invalida': 'Ungültige Daten in der Anfrage: {campo}.',
       'clientehttp.variable_sin_definir':
         'Die Variable „{nombre}“ ist in der aktiven Umgebung nicht definiert.',
@@ -727,8 +727,7 @@ export const deExtra: TextosParciales = {
         'Dieser Ordner existiert nicht mehr oder hat sich geändert: Analysieren Sie erneut.',
       'disco.fallo': 'Die Analyse ist fehlgeschlagen.',
       'reverb.no_laravel': 'Reverb ist nur in Laravel-Projekten verfügbar.',
-      'reverb.no_confiado':
-        'Aktivieren Sie im Projekt „Ich vertraue diesem Repository“, um Reverb einzuschalten.',
+      'reverb.no_confiado': p12De.codigos['reverb.no_confiado'],
       'reverb.sin_paquete':
         'Das Paket laravel/reverb fehlt: Installieren Sie es mit composer require laravel/reverb.',
       'reverb.sin_confirmar': 'Bestätigen Sie, dass Sie Reverb einschalten möchten.',
@@ -1027,8 +1026,7 @@ export const deExtra: TextosParciales = {
       'Dieser Tunnel konnte nicht an das Beenden von WolfCore Dev gekoppelt werden: Stürzt die App ab, kann er offen bleiben. Beim nächsten Start wird er automatisch geschlossen.',
     ngrokAyuda:
       'Installieren Sie ngrok unter Dienste (offizieller Download mit geprüfter SHA-256-Prüfsumme) oder verwenden Sie das bereits auf diesem Computer vorhandene. Der Authtoken wird dort ebenfalls gespeichert, unter „Ihr ngrok-Konto verbinden“. Die globale Konfiguration von ngrok wird nicht angetastet.',
-    sinConfianza:
-      'Diesem Projekt wird nicht vertraut: Aktivieren Sie „Ich vertraue diesem Repository“, um es veröffentlichen zu können.',
+    sinConfianza: p12De.confianza.tunel,
   },
   tuneles: {
     compartido: {
@@ -2110,8 +2108,7 @@ export const deExtra: TextosParciales = {
     },
     promptWsl: {
       titulo: 'In WSL (Linux unter Windows)',
-      intro:
-        'Installieren Sie Oh My Zsh oder Oh My Bash in einer WSL-Distribution und wählen Sie das Design. Es wird nur ein markierter Block in Ihre .zshrc oder .bashrc geschrieben, mit Vorschau, datierter Kopie und „Rückgängig“.',
+      intro: p12De.wsl.intro,
       sinWsl:
         'WSL ist auf diesem Computer noch nicht bereit: Richten Sie es zuerst mit dem Werkzeug „WSL“ ein.',
       sinDistros: 'In WSL ist noch keine Distribution installiert.',
@@ -6896,8 +6893,7 @@ export const deExtra: TextosParciales = {
     scripts: 'Was ausgeführt wird (package.json)',
     codigoRepo: 'Es wird Code aus dem Repository ausgeführt: die Tests und alles, was sie laden.',
     corepack: 'Beim ersten Mal kann corepack den Paketmanager des Projekts herunterladen.',
-    noConfiado:
-      'Aktivieren Sie auf der Karte „Ich vertraue diesem Repository“, um die Tests auszuführen.',
+    noConfiado: p12De.confianza.pruebas,
     etiqueta: 'Tests',
     sinEjecutar: 'Noch nicht ausgeführt',
     sinPruebas: 'Keine gefunden',
@@ -7469,4 +7465,6 @@ export const deExtra: TextosParciales = {
     cancelar: 'Abbrechen',
     preguntaDocumento: 'Fassen Sie dieses Dokument zusammen.',
   },
+
+  p12: p12De,
 };

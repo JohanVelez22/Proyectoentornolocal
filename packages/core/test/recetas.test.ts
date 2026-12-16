@@ -233,9 +233,11 @@ describe('EjecutorRecetas', () => {
   it('exige que el repositorio sea de confianza', async () => {
     const m = await montar({ sitio: sitio({ confiado: false }) });
     await expect(m.ejecutor.ejecutar(m.s.id, {})).rejects.toThrow(
-      'Marque "Confío en este repositorio" para ejecutar la receta',
+      'Use «Confiar en este proyecto» en la tarjeta del proyecto para ejecutar la receta',
     );
-    expect(MENSAJE_NO_CONFIADO).toBe('Marque "Confío en este repositorio" para ejecutar la receta');
+    expect(MENSAJE_NO_CONFIADO).toBe(
+      'Use «Confiar en este proyecto» en la tarjeta del proyecto para ejecutar la receta',
+    );
     expect(m.orden).toEqual([]);
     await expect(m.ejecutor.omitir(m.s.id, 'uno')).rejects.toThrow(MENSAJE_NO_CONFIADO);
   });

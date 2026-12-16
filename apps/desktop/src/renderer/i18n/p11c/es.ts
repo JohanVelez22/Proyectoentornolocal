@@ -1,3 +1,4 @@
+import { p12Es } from '../p12/es';
 /**
  * Textos de la ronda de refuerzos de seguridad (es, forma de referencia): errores con código
  * (`codigos`) y avisos de la interfaz (`ui`). Cada idioma tiene su archivo hermano con la misma
@@ -9,8 +10,7 @@ export const p11cEs = {
       'El repositorio tiene submódulos, que traen su propia configuración y pueden ejecutar programas en este equipo. Esta operación no se ejecuta en un proyecto no confiado: si conoce su origen, use «Confiar en este proyecto».',
     'bd.respaldo_peligroso':
       'El respaldo trae instrucciones que un respaldo no necesita y que pueden leer o escribir archivos o ejecutar programas en este equipo ({motivo}). No se restauró nada.',
-    'git.config_no_confiable':
-      'El repositorio trae configuración propia ({clave}) que puede ejecutar programas en este equipo. Si confía en él, marque «Confío en este repositorio» en el proyecto.',
+    'git.config_no_confiable': p12Es.codigos['git.config_no_confiable'],
     'sitios.carpeta_no_apta':
       'La carpeta tiene un carácter ({caracter}) que los servidores web no admiten en una ruta. Use una carpeta sin $ " ; { }.',
     'proyectos.programa_no_encontrado':

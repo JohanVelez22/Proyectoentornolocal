@@ -28,6 +28,7 @@ import { p11bZh } from '../p11b/zh';
 import { p11eZh } from '../p11e/zh';
 import { q5bZh } from '../q5b/zh';
 import { telegramPantallaZh } from '../telegramPantalla/zh';
+import { p12Zh } from '../p12/zh';
 
 /**
  * Claves añadidas después de la traducción inicial (D47 en adelante), en este idioma. Se fusionan
@@ -434,8 +435,7 @@ export const zhExtra: TextosParciales = {
       'servicios.no_encendio': '{nombre} 未能启动。请查看“服务”及其日志。',
       'tuneles.binario_alterado':
         '已安装的 {nombre} 文件与安装时验证的文件不一致，因此不会使用。请在“服务”中重新安装。',
-      'tuneles.sitio_no_confiable':
-        '{dominio} 尚未受信任：发布前，请先在项目中勾选“我信任此仓库”。',
+      'tuneles.sitio_no_confiable': p12Zh.codigos['tuneles.sitio_no_confiable'],
       'clientehttp.peticion_invalida': '请求中的数据无效：{campo}。',
       'clientehttp.variable_sin_definir': '变量“{nombre}”未在当前环境中定义。',
       'clientehttp.secreto_faltante': '缺少已保存的机密值：请重新输入，并保存请求或环境。',
@@ -551,7 +551,7 @@ export const zhExtra: TextosParciales = {
       'disco.entrada_invalida': '该文件夹已不存在或已更改：请重新分析。',
       'disco.fallo': '分析失败。',
       'reverb.no_laravel': 'Reverb 仅适用于 Laravel 项目。',
-      'reverb.no_confiado': '请在项目中勾选“我信任此仓库”，才能启用 Reverb。',
+      'reverb.no_confiado': p12Zh.codigos['reverb.no_confiado'],
       'reverb.sin_paquete': '缺少 laravel/reverb 包：请使用 composer require laravel/reverb 安装。',
       'reverb.sin_confirmar': '请确认您要启用 Reverb。',
       'reverb.sin_activar': '请先在项目中启用 Reverb。',
@@ -803,7 +803,7 @@ export const zhExtra: TextosParciales = {
       '无法将此隧道与 WolfCore Dev 的关闭绑定：如果应用崩溃，隧道可能保持开启。下次启动应用时会自动关闭。',
     ngrokAyuda:
       '请在“服务”中安装 ngrok（官方下载，已验证 SHA-256 校验值），或使用这台电脑上已有的 ngrok。authtoken 也在那里的“连接您的 ngrok 账户”中保存。不会改动 ngrok 的全局配置。',
-    sinConfianza: '此项目不受信任：请勾选“我信任此仓库”才能发布。',
+    sinConfianza: p12Zh.confianza.tunel,
   },
   tuneles: {
     compartido: {
@@ -1785,8 +1785,7 @@ export const zhExtra: TextosParciales = {
     },
     promptWsl: {
       titulo: '在 WSL 中（Windows 内的 Linux）',
-      intro:
-        '在 WSL 发行版中安装 Oh My Zsh 或 Oh My Bash 并选择主题。只会在您的 .zshrc 或 .bashrc 中写入一个带标记的块，并提供预览、带日期的备份和“撤销”。',
+      intro: p12Zh.wsl.intro,
       sinWsl: '此电脑上的 WSL 尚未就绪：请先用“WSL”工具进行准备。',
       sinDistros: 'WSL 中尚未安装任何发行版。',
       distro: '发行版',
@@ -6112,7 +6111,7 @@ export const zhExtra: TextosParciales = {
     scripts: '实际运行的内容 (package.json)',
     codigoRepo: '会运行仓库中的代码：测试及其加载的所有内容。',
     corepack: '首次运行时，corepack 可能会下载项目的包管理器。',
-    noConfiado: '请在卡片上勾选“我信任此仓库”后再运行测试。',
+    noConfiado: p12Zh.confianza.pruebas,
     etiqueta: '测试',
     sinEjecutar: '尚未运行',
     sinPruebas: '未找到',
@@ -6642,4 +6641,6 @@ export const zhExtra: TextosParciales = {
     cancelar: '取消',
     preguntaDocumento: '请总结这份文档。',
   },
+
+  p12: p12Zh,
 };

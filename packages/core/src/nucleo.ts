@@ -912,7 +912,7 @@ export type EstadoProcesoPublico = Omit<EstadoProcesoProyecto, 'log'>;
 export interface ResumenReceta {
   proyecto: string;
   pasos: string[];
-  /** La receta no es la que había al marcar "Confío en este repositorio" (o no hay huella). */
+  /** La receta no es la que había al marcar «Confiar en este proyecto» (o no hay huella). */
   cambio: boolean;
 }
 
@@ -6495,7 +6495,7 @@ export class Nucleo {
 
   /**
    * Lo que correría la receta del proyecto, paso a paso con su comando real (acotado), y si
-   * cambió desde que se marcó "Confío en este repositorio".
+   * cambió desde que se marcó «Confiar en este proyecto».
    */
   async resumenReceta(sitioId: string): Promise<ResumenReceta> {
     const { proyecto, pasos, cambio } = await this.resumenRecetaInterno(sitioId);
@@ -8376,14 +8376,14 @@ export class Nucleo {
   /**
    * Proyecto nuevo del asistente: crea el sitio con lo que trae el paso `sitio-crear` de su receta
    * (tipo, PHP, dominio, HTTPS y procesos con puerto libre), así un FastAPI o Node nace con su
-   * proxy y su puerto. Exige "Confío en este repositorio". Después se ejecuta la receta.
+   * proxy y su puerto. Exige «Confiar en este proyecto». Después se ejecuta la receta.
    */
   async crearSitioProyecto(
     datos: Omit<Sitio, 'id'>,
     receta: readonly PasoReceta[],
   ): Promise<{ sitio: Sitio; aplicar: ResultadoAplicar }> {
     if (datos.confiado !== true) {
-      throw new Error('Marque "Confío en este repositorio" para montar el proyecto.');
+      throw new Error('Use «Confiar en este proyecto» en la tarjeta del proyecto para montarlo.');
     }
     if (!this.depsPasos) throw new Error('Los pasos de receta no están disponibles.');
     const args = receta.find((p) => p.tipo === 'sitio-crear')?.args ?? {};
@@ -9414,7 +9414,7 @@ export class Nucleo {
       // Nunca se vincula la carpeta de datos de WolfCore Dev ni una que la contenga.
       prohibidas: [this.rutas.base],
       sitios: () => this.sitios.listar(),
-      // Sin "Confío en este repositorio" y sin aplicar: Nginx y hosts se ponen al día una vez al final.
+      // Sin «Confiar en este proyecto» y sin aplicar: Nginx y hosts se ponen al día una vez al final.
       guardarSitio: async (datos) => {
         let resto: Omit<Sitio, 'id'> = { ...datos, confiado: false, recetaConfiada: null };
         delete resto.ftp;
@@ -9507,7 +9507,7 @@ export class Nucleo {
   }
 
   /**
-   * "Confío en este repositorio" otra vez: marca el sitio como confiado y toma la huella de la
+   * «Confiar en este proyecto» otra vez: marca el sitio como confiado y toma la huella de la
    * receta actual, en un solo guardado con los datos frescos del sitio.
    */
   async confiarReceta(sitioId: string): Promise<{ sitio: Sitio; aplicar: ResultadoAplicar }> {

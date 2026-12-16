@@ -293,7 +293,7 @@ export const SitioSchema = z.object({
     })
     .nullable()
     .optional(),
-  /** "Confío en este repositorio": sin esto no se ejecuta su receta. */
+  /** «Confiar en este proyecto»: sin esto no se ejecuta su receta. */
   confiado: z.boolean().default(false),
   /**
    * Huella (SHA-256) de la receta efectiva cuando se marcó "Confío…"; la fija el núcleo (nunca la
@@ -389,7 +389,7 @@ export const SitioSchema = z.object({
   pendiente: z.enum(['carpeta']).nullable().optional(),
   /**
    * `perfil`: el sitio llegó de un perfil de otro equipo (D26). Sus procesos no arrancan hasta que
-   * el usuario marque "Confío en este repositorio".
+   * el usuario marque «Confiar en este proyecto».
    */
   origen: z.enum(['perfil']).optional(),
 });

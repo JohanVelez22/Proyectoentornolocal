@@ -7,6 +7,7 @@ import { api } from '../api';
 import { useAccion } from '../composables/useAccion';
 import { localeIntl, textos } from '../i18n';
 import { comandoATexto, duracionCorta } from '../utilidades/tareas';
+import ConfiarProyecto from './ConfiarProyecto.vue';
 import Desplegable from './Desplegable.vue';
 
 /**
@@ -209,9 +210,20 @@ function cancelar(): void {
             ? `${t.codigoRepo} ${t.corepack}`
             : t.codigoRepo
         }}</small>
-        <small v-if="!estado.confiado" class="mal" role="note" data-testid="pruebas-no-confiado">{{
-          t.noConfiado
-        }}</small>
+        <!-- No confiado: se dice y el botón «Confiar en este proyecto» está aquí mismo. -->
+        <ConfiarProyecto
+          v-if="!estado.confiado && !sitio.pendiente"
+          :sitio-id="sitio.id"
+          :texto="t.noConfiado"
+          @confiado="cargar"
+        />
+        <small
+          v-else-if="!estado.confiado"
+          class="mal"
+          role="note"
+          data-testid="pruebas-no-confiado"
+          >{{ t.noConfiado }}</small
+        >
 
         <div class="acciones">
           <NButton

@@ -31,6 +31,7 @@ import {
   tipoEstadoEjecucion,
   type ModoTarea,
 } from '../utilidades/tareas';
+import ConfiarProyecto from './ConfiarProyecto.vue';
 import DialogoTarea from './DialogoTarea.vue';
 
 /**
@@ -404,7 +405,15 @@ async function abrirRegistro(v: VistaTarea): Promise<void> {
                 {{ t.yml.guardarEn }}
               </NButton>
             </div>
-            <NAlert v-if="v.bloqueo" type="warning" class="bloqueo">
+            <!-- No confiado: el botón «Confiar en este proyecto» va junto al aviso. -->
+            <ConfiarProyecto
+              v-if="v.bloqueo === 'no_confiado' && !sitio.pendiente"
+              class="bloqueo"
+              :sitio-id="sitio.id"
+              :texto="motivoTexto(v.bloqueo)"
+              @confiado="recargar"
+            />
+            <NAlert v-else-if="v.bloqueo" type="warning" class="bloqueo">
               {{ motivoTexto(v.bloqueo) }}
               <NButton
                 v-if="v.bloqueo === 'sin_confirmar'"

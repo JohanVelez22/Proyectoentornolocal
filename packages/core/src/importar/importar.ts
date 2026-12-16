@@ -164,7 +164,7 @@ function validarOrigen(o: OrigenBdImportar): void {
 /**
  * Importa lo que el usuario tiene en Laragon, XAMPP o Herd:
  * - **Sitios**: se vinculan en su lugar (nunca se mueve, copia ni modifica una carpeta) y quedan
- *   sin "Confío en este repositorio": nada de lo que traen se ejecuta solo.
+ *   sin «Confiar en este proyecto»: nada de lo que traen se ejecuta solo.
  * - **Bases**: se vuelcan del servidor de origen que enciende el usuario (nunca se arranca ni se
  *   detiene un programa ajeno) y se restauran con `Respaldos.importarAjeno` (estructura revisada,
  *   datos filtrados, usuario limitado, todo o nada). Una base que ya existe no se toca salvo que

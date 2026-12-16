@@ -27,6 +27,7 @@ import { p11eEs } from './p11e/es';
 import { q5bEs } from './q5b/es';
 import { telegramPantallaEs } from './telegramPantalla/es';
 import { githubEs } from './github/es';
+import { p12Es } from './p12/es';
 /** Todos los textos visibles de la interfaz. Nada en español va escrito directo en los componentes. */
 
 const plural = (n: number, uno: string, varios: string): string => `${n} ${n === 1 ? uno : varios}`;
@@ -595,8 +596,7 @@ export const es = {
         'El .env de este proyecto es un enlace o está fuera de su carpeta. No se modificó: cambie el puerto a mano.',
       'bd.env_no_aplicable':
         'El .env de este proyecto no se puede cambiar automáticamente. Cambie el puerto a mano.',
-      'bd.env_no_confiado':
-        'Marque «Confío en este repositorio» en el proyecto para que WolfCore Dev pueda cambiar su .env, o cambie el puerto a mano.',
+      'bd.env_no_confiado': p12Es.codigos['bd.env_no_confiado'],
       'bd.env_instancias':
         'Las instancias indicadas no son dos instancias distintas del mismo motor.',
       'bd.env_base_no_copiada': 'La base {base} no está en {destino}. El .env no se cambió.',
@@ -608,8 +608,7 @@ export const es = {
         'El usuario {usuario} ya existe con otra clave. Use su clave actual: no se cambia para no dejar sin conexión a otros proyectos.',
       'bd.mongosh_faltante': 'Falta mongosh: instálelo desde Servicios para administrar MongoDB.',
       'tuneles.sitio_no_encontrado': 'No se encontró el proyecto.',
-      'tuneles.sitio_no_confiable':
-        '{dominio} no es de confianza todavía: marque «Confío en este repositorio» en el proyecto antes de publicarlo.',
+      'tuneles.sitio_no_confiable': p12Es.codigos['tuneles.sitio_no_confiable'],
       'tuneles.confirmacion_requerida':
         'Publicar {dominio} en internet exige confirmarlo en WolfCore Dev.',
       'tuneles.confirmacion_obsoleta':
@@ -894,7 +893,7 @@ export const es = {
         'No se pudo programar ni cancelar el reinicio. Hágalo desde el menú Inicio de Windows.',
       'sandbox.confirmacion_requerida':
         'Abrir en Windows Sandbox exige confirmarlo en la ventana de WolfCore Dev. No se abrió nada.',
-      'proyectos.no_confiado': 'Marque "Confío en este repositorio" para ejecutar la receta.',
+      'proyectos.no_confiado': p12Es.codigos['proyectos.no_confiado'],
       'proyectos.receta_en_curso': 'Ya hay una receta en curso para este proyecto.',
       'proyectos.paso_no_omitible': 'El paso "Crear el sitio" no se puede omitir.',
       'workspaces.no_existe': 'No existe ese grupo de arranque (workspace).',
@@ -906,8 +905,7 @@ export const es = {
       'workspaces.base_no_responde':
         '{elemento} no se inició porque la base de datos de ese proyecto no responde.',
       'reverb.no_laravel': 'Reverb solo está disponible en proyectos Laravel.',
-      'reverb.no_confiado':
-        'Marque «Confío en este repositorio» en el proyecto para encender Reverb.',
+      'reverb.no_confiado': p12Es.codigos['reverb.no_confiado'],
       'reverb.sin_paquete':
         'Falta el paquete laravel/reverb: instálelo con composer require laravel/reverb.',
       'reverb.sin_confirmar': 'Confirme que quiere encender Reverb.',
@@ -919,10 +917,8 @@ export const es = {
       'tareas.invalida': 'La tarea no es válida: revise el nombre, el horario y el comando.',
       'tareas.no_existe': 'Esa tarea ya no existe.',
       'tareas.sin_confirmar': 'Confirme el comando de la tarea para poder ejecutarla.',
-      'tareas.sitio_no_confiado':
-        'Marque «Confío en este repositorio» en el proyecto para ejecutar sus tareas.',
-      'tareas.receta_cambio':
-        'La receta del proyecto cambió desde que confió en él: revísela y vuelva a marcar «Confío en este repositorio».',
+      'tareas.sitio_no_confiado': p12Es.codigos['tareas.sitio_no_confiado'],
+      'tareas.receta_cambio': p12Es.codigos['tareas.receta_cambio'],
       'tareas.aislado':
         'Esta es una carpeta de datos de prueba (WOLFCORE_DATOS): permita las tareas programadas para ejecutarlas.',
       'tareas.carpeta': 'No existe la carpeta del proyecto: la tarea no se puede ejecutar.',
@@ -1804,10 +1800,8 @@ export const es = {
     motivo: {
       aislado:
         'Es una carpeta de datos de prueba (WOLFCORE_DATOS): no corre hasta que permita las tareas en esta sesión.',
-      no_confiado:
-        'El proyecto no está marcado como de confianza: marque «Confío en este repositorio» para que corra.',
-      receta_cambio:
-        'La receta del proyecto cambió desde que confió en él: revísela y vuelva a marcar «Confío en este repositorio».',
+      no_confiado: p12Es.confianza.tareaNoConfiado,
+      receta_cambio: p12Es.codigos['tareas.receta_cambio'],
       sin_confirmar: 'Falta confirmar su comando: no se ejecuta hasta que lo revise y lo confirme.',
       comando_invalido: 'Su comando no está permitido (solo php, node, npm run y python).',
       cron_invalida: 'Su horario no es una expresión cron válida.',
@@ -2753,8 +2747,7 @@ export const es = {
     error: 'El túnel falló',
     sinNginx: 'Encienda Nginx primero',
     sinCloudflared: 'Instale cloudflared en Servicios',
-    sinConfianza:
-      'Este proyecto no es de confianza: marque «Confío en este repositorio» para poder publicarlo.',
+    sinConfianza: p12Es.confianza.tunel,
     abrirUrl: 'Abrir el enlace público',
     copiarUrl: 'Copiar el enlace público',
     verQr: 'Mostrar el código QR del enlace',
@@ -3226,7 +3219,7 @@ export const es = {
     scripts: 'Lo que ejecuta (package.json)',
     codigoRepo: 'Se ejecuta código del repositorio: las pruebas y lo que ellas carguen.',
     corepack: 'La primera vez, corepack puede descargar el gestor del proyecto.',
-    noConfiado: 'Marque «Confío en este repositorio» en la tarjeta para ejecutar sus pruebas.',
+    noConfiado: p12Es.confianza.pruebas,
     etiqueta: 'Pruebas',
     sinEjecutar: 'Sin ejecutar',
     sinPruebas: 'No se encontraron',
@@ -4495,7 +4488,7 @@ export const es = {
       semilla: 'Cargar datos de prueba (--seed)',
       sinMotor:
         'Sin base de datos: elija un motor en Servicios para crearla o restaurar un respaldo.',
-      confio: 'Confío en este repositorio: ejecutar sus pasos de instalación',
+      confio: p12Es.confianza.casilla,
       confioAyuda:
         'Los pasos ejecutan programas del proyecto (composer, npm, pip, migraciones) en su equipo. Márquelo solo si conoce el código.',
       montar: 'Montar proyecto',
@@ -4535,8 +4528,7 @@ export const es = {
       preparar: 'Preparar…',
       ejecutar: 'Ejecutar',
       verPreparacion: 'Ver preparación',
-      sinConfianza:
-        'Revise la receta y marque "Confío en este repositorio" en el asistente para poder ejecutarla.',
+      sinConfianza: p12Es.confianza.asistente,
       runtimes: 'Avisos de versiones',
       verRegistros: 'Ver registros',
       verEnBases: 'Ver en Bases de datos',
@@ -5487,8 +5479,7 @@ export const es = {
     },
     promptWsl: {
       titulo: 'En WSL (Linux dentro de Windows)',
-      intro:
-        'Instale Oh My Zsh u Oh My Bash dentro de una distribución de WSL y elija su tema. Solo se escribe un bloque marcado en su .zshrc o .bashrc, con vista previa, copia con fecha y «Deshacer».',
+      intro: p12Es.wsl.intro,
       sinWsl:
         'WSL todavía no está listo en este equipo: prepárelo primero con la herramienta «WSL».',
       sinDistros: 'WSL no tiene ninguna distribución instalada todavía.',
@@ -10229,8 +10220,7 @@ export const es = {
       titulo: 'Confirme la importación',
       sitios: (n: number) =>
         `Se vincularán ${n} ${n === 1 ? 'sitio' : 'sitios'} en su carpeta actual. No se mueve, copia ni modifica ningún archivo.`,
-      sinConfianza:
-        'Ningún sitio importado ejecuta recetas hasta que usted marque «Confío en este repositorio».',
+      sinConfianza: p12Es.confianza.importados,
       hosts:
         'Se actualizarán Nginx y el archivo hosts (Windows puede pedir permiso de administrador).',
       basesNuevas: (nombres: string) => `Se copiarán las bases: ${nombres}.`,
@@ -12560,6 +12550,8 @@ export const es = {
   p11e: p11eEs,
   telegramPantalla: telegramPantallaEs,
   github: githubEs.ui,
+
+  p12: p12Es,
 };
 
 export type Textos = typeof es;
