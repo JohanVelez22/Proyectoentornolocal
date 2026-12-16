@@ -62,6 +62,9 @@ Para preparar una versión nueva: suba el número en los tres `package.json` (ra
 - Guardar un código QR solo anuncia «guardado» cuando el archivo existe.
 - El Cliente HTTP ya no muestra la respuesta de una petición que cerró.
 - El Editor de código y el Editor de PDF ya no dan por guardado lo que escribe mientras guardan, y borrar una página de un PDF no vacía el formulario rellenado.
+- Editor de PDF: la firma y las imágenes ya no se deforman, tampoco en páginas giradas. «Reemplazar» avisa si otro programa cambió el archivo desde que lo abrió, y le deja guardar una copia, volver a cargarlo o reemplazarlo.
+- Compartir en la red local y los códigos QR ya no ofrecen la dirección de una VPN. Si el equipo está en varias redes, usted elige, y conectar una VPN no corta lo que comparte.
+- Contenedores, Túneles y Depuración muestran todas sus acciones y los mensajes completos también en una ventana estrecha.
 - Reanudar una subida por FTP conserva lo que ya se había enviado.
 - La Terminal remota no pierde la grabación si se cae la conexión.
 - Imagen a texto y Voz a texto nunca muestran el resultado de un archivo anterior, y cancelar ya no aparece como un error.

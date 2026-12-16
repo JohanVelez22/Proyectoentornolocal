@@ -8053,11 +8053,6 @@ export class Nucleo {
   private compartirFtpServ?: CompartirFtp;
 
   /**
-   * Compartir en la red local por FTP (ronda usuario): un FTP propio de esta sesión, aparte del de
-   * los sitios, con los mismos vetos que el enlace, usuario y contraseña aleatorios y vencimiento.
-   * Escucha en 127.0.0.1 y en la IP de la red local solo mientras está activo. Sin cortafuegos.
-   */
-  /**
    * Las direcciones de este equipo en las que puede entrar un teléfono de la misma red, con la
    * real primero (Wi-Fi o Ethernet con puerta de enlace) y sin las de VPN ni máquinas virtuales.
    */
@@ -8073,6 +8068,11 @@ export class Nucleo {
       : this.redes.listar();
   }
 
+  /**
+   * Compartir en la red local por FTP (ronda usuario): un FTP propio de esta sesión, aparte del de
+   * los sitios, con los mismos vetos que el enlace, usuario y contraseña aleatorios y vencimiento.
+   * Escucha en 127.0.0.1 y en la IP de la red local solo mientras está activo. Sin cortafuegos.
+   */
   get compartirFtp(): CompartirFtp {
     return (this.compartirFtpServ ??= new CompartirFtp({
       validar: (ruta) => this.compartir.validar(ruta),
