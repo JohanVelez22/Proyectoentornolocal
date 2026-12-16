@@ -1,4 +1,4 @@
-import type { ProgresoLimpiezaDisco, ResumenCategoria } from '@pel/core';
+import type { ProgresoLimpiezaDisco, ResultadoLimpiezaDisco, ResumenCategoria } from '@pel/core';
 
 /** Lo que se espera procesar: los archivos y bytes del análisis, de las categorías marcadas. */
 export interface TotalLimpieza {
@@ -29,3 +29,18 @@ export function porcentajeAnalisis(hechas: number, total: number): number {
   if (!(total > 0)) return 0;
   return Math.max(0, Math.min(100, Math.floor((hechas / total) * 100)));
 }
+
+/**
+ * La limpieza que está corriendo, fuera del componente: la pantalla se destruye al salir de la
+ * herramienta, pero el núcleo sigue borrando. Al volver se recupera el avance, «Detener» y, cuando
+ * acaba, el resultado (`pendiente`: acabó sin nadie mirando y aún no se mostró).
+ */
+export const sesionLimpieza: {
+  enMarcha: {
+    promesa: Promise<ResultadoLimpiezaDisco | null | undefined>;
+    resumen: ResumenCategoria[];
+    marcas: Record<string, boolean>;
+    esperado: TotalLimpieza;
+  } | null;
+  pendiente: ResultadoLimpiezaDisco | null;
+} = { enMarcha: null, pendiente: null };
