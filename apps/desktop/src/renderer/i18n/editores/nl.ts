@@ -17,6 +17,8 @@ export const editoresNl: TextosEditores = {
     'pdfeditor.salida_invalida': 'Het resultaat is geen geldige PDF: er is niets opgeslagen.',
     'pdfeditor.sin_confirmar':
       'Het vervangen van de originele PDF vereist bevestiging: kies «Opslaan als» voor een nieuw bestand.',
+    'pdfeditor.archivo_cambiado':
+      'De pdf is buiten de editor gewijzigd sinds het openen. Sla een kopie op, laad het bestand opnieuw of bevestig het vervangen.',
     'pdfeditor.lectura_fallo': 'De PDF kon niet worden gelezen ({codigo}).',
     'pdfeditor.copia_fallo':
       'De reservekopie kon niet worden gemaakt ({codigo}); er is niets opgeslagen.',

@@ -26,6 +26,8 @@ export const editoresUk: TextosEditores = {
     'pdfeditor.salida_invalida': 'Результат не є дійсним PDF: нічого не збережено.',
     'pdfeditor.sin_confirmar':
       'Заміна вихідного PDF потребує підтвердження: виберіть «Зберегти як», щоб створити новий файл.',
+    'pdfeditor.archivo_cambiado':
+      'PDF змінився поза редактором відтоді, як його відкрили. Збережіть копію, завантажте його знову або підтвердьте заміну.',
     'pdfeditor.lectura_fallo': 'Не вдалося прочитати PDF ({codigo}).',
     'pdfeditor.copia_fallo': 'Не вдалося створити резервну копію ({codigo}); нічого не збережено.',
     'pdfeditor.escritura_fallo': 'Не вдалося зберегти PDF ({codigo}). Вихідний файл не змінено.',

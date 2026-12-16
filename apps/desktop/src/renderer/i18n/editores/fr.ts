@@ -17,6 +17,8 @@ export const editoresFr: TextosEditores = {
     'pdfeditor.salida_invalida': "Le résultat n'est pas un PDF valide : rien n'a été enregistré.",
     'pdfeditor.sin_confirmar':
       "Remplacer le PDF d'origine nécessite une confirmation : choisissez «Enregistrer sous» pour créer un nouveau fichier.",
+    'pdfeditor.archivo_cambiado':
+      "Le PDF a changé en dehors de l'éditeur depuis son ouverture. Enregistrez une copie, rechargez-le ou confirmez son remplacement.",
     'pdfeditor.lectura_fallo': 'Impossible de lire le PDF ({codigo}).',
     'pdfeditor.copia_fallo':
       "Impossible de créer la copie préalable ({codigo}) ; rien n'a été enregistré.",

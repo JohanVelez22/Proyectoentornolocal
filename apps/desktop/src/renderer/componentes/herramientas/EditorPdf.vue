@@ -48,7 +48,7 @@ import {
   watch,
   type Component,
 } from 'vue';
-import type { PdfAbierto } from '../../../shared/api';
+import type { HuellaArchivo, PdfAbierto } from '../../../shared/api';
 import { api } from '../../api';
 import { router } from '../../router';
 import { useAccion } from '../../composables/useAccion';
@@ -127,6 +127,11 @@ interface Fuente {
   nombre: string;
   /** Ruta real del PDF abierto (solo la fuente 0 la tiene para «Reemplazar el original»). */
   ruta: string | null;
+  /**
+   * Lo que tenía el archivo al leerlo (o tras el último reemplazo): con esto el proceso principal
+   * sabe si otro programa lo cambió antes de «Reemplazar». `null` si ya no se sabe.
+   */
+  huella: HuellaArchivo | null;
   cargado: PdfCargado;
 }
 
@@ -160,6 +165,8 @@ const avisoCaracteres = ref(false);
 /** Algún campo del formulario no se pudo rellenar al guardar. */
 const avisoCampos = ref(false);
 const panelReemplazar = ref(false);
+/** Otro programa cambió el PDF desde que se abrió: se pregunta qué hacer antes de tocar nada. */
+const panelCambiado = ref(false);
 const insercion = ref<{ fuente: number; nombre: string; paginas: number } | null>(null);
 const rangoInsercion = ref('');
 const visor = ref<HTMLElement | null>(null);
@@ -338,7 +345,13 @@ async function cargarFuente(pdf: PdfAbierto, indice: number): Promise<Fuente | n
   try {
     const m = await pdfjsModulo();
     const cargado = await cargarPdf(m, pdf.bytes, { maxPaginas: LIMITES_EDITOR_PDF.paginas });
-    return { bytes: pdf.bytes, nombre: pdf.nombre, ruta: indice === 0 ? pdf.ruta : null, cargado };
+    return {
+      bytes: pdf.bytes,
+      nombre: pdf.nombre,
+      ruta: indice === 0 ? pdf.ruta : null,
+      huella: indice === 0 ? pdf.huella : null,
+      cargado,
+    };
   } catch (e) {
     notificar(e);
     return null;
@@ -360,6 +373,7 @@ async function cerrarTodo(): Promise<void> {
   avisoCaracteres.value = false;
   avisoCampos.value = false;
   panelReemplazar.value = false;
+  panelCambiado.value = false;
   insercion.value = null;
 }
 
@@ -659,17 +673,55 @@ function extraer(): Promise<void> {
   return guardarComo(idsActivos.value, t.sufijoExtraido);
 }
 
-async function reemplazarOriginal(): Promise<void> {
-  const ruta = fuentes.value[0]?.ruta;
+/**
+ * Reemplaza el PDF que se abrió. El proceso principal compara antes el archivo con lo que se abrió
+ * (su huella): si otro programa lo cambió, lo movió o lo borró, no toca nada y aquí se pregunta
+ * (guardar una copia, volver a cargar o reemplazar a sabiendas, que es `aSabiendas`).
+ */
+async function reemplazarOriginal(aSabiendas = false): Promise<void> {
+  const original = fuentes.value[0];
+  const ruta = original?.ruta;
   const armado = estado.value;
-  if (!ruta || !armado) return;
+  if (!original || !ruta || !armado) return;
+  const huella = original.huella;
+  if (!huella) {
+    // No se sabe cómo quedó el archivo tras el último guardado: se trata como cambiado.
+    panelReemplazar.value = false;
+    panelCambiado.value = true;
+    return;
+  }
   const salida = await ejecutar('armar', () => armar(armado));
   if (!salida) return;
-  const r = await ejecutar('guardar', () => api().editorPdf.reemplazar(ruta, salida.bytes, true));
+  const r = await ejecutar('guardar', () =>
+    api().editorPdf.reemplazar(ruta, salida.bytes, true, {
+      huella,
+      ...(aSabiendas ? { sobrescribirCambiado: true as const } : {}),
+    }),
+  );
   panelReemplazar.value = false;
   if (!r) return;
+  if (r.estado === 'cambiado') {
+    panelCambiado.value = true;
+    return;
+  }
+  panelCambiado.value = false;
+  // Lo escrito es ahora «lo que se abrió»: el siguiente reemplazo compara con esto.
+  original.huella = r.huella;
   aviso.value = r.copia ? `${t.guardado(r.ruta)} ${t.copiaPrevia(r.copia)}` : t.guardado(r.ruta);
   baseGuardada.value = armado;
+}
+
+/** Del aviso de cambio: lo más seguro, guardar lo editado en otro archivo. */
+async function guardarCopiaPorCambio(): Promise<void> {
+  panelCambiado.value = false;
+  await guardarComo();
+}
+
+/** Del aviso de cambio: traer lo que hay ahora en el disco (lo editado aquí se descarta). */
+async function recargarPorCambio(): Promise<void> {
+  const ruta = fuentes.value[0]?.ruta;
+  panelCambiado.value = false;
+  if (ruta) await abrirRuta(ruta);
 }
 
 /* ───── Teclado ───── */
@@ -906,11 +958,55 @@ const textoAvisosPdf = computed(() => {
             type="warning"
             size="small"
             :loading="ocupado('guardar') || ocupado('armar')"
-            @click="reemplazarOriginal"
+            @click="reemplazarOriginal()"
           >
             {{ t.reemplazarBoton }}
           </NButton>
           <NButton size="small" ghost @click="panelReemplazar = false">{{ t.cancelar }}</NButton>
+        </div>
+      </section>
+
+      <!-- Otro programa cambió el archivo desde que se abrió: nada se ha tocado todavía. -->
+      <section
+        v-if="panelCambiado"
+        class="panel"
+        role="alertdialog"
+        :aria-label="tr.cambiadoTitulo"
+        data-testid="pdf-cambiado"
+      >
+        <strong>{{ tr.cambiadoTitulo }}</strong>
+        <p>{{ tr.cambiadoTexto(nombre) }}</p>
+        <p class="herr-tenue">{{ tr.cambiadoOpciones }}</p>
+        <div class="herr-fila">
+          <NButton
+            type="primary"
+            size="small"
+            :loading="ocupado('elegirGuardar')"
+            data-testid="pdf-cambiado-copia"
+            @click="guardarCopiaPorCambio"
+          >
+            {{ tr.cambiadoCopia }}
+          </NButton>
+          <NButton
+            size="small"
+            ghost
+            :loading="ocupado('abrir')"
+            data-testid="pdf-cambiado-recargar"
+            @click="recargarPorCambio"
+          >
+            {{ tr.cambiadoRecargar }}
+          </NButton>
+          <NButton
+            type="error"
+            size="small"
+            ghost
+            :loading="ocupado('guardar') || ocupado('armar')"
+            data-testid="pdf-cambiado-reemplazar"
+            @click="reemplazarOriginal(true)"
+          >
+            {{ tr.cambiadoReemplazar }}
+          </NButton>
+          <NButton size="small" ghost @click="panelCambiado = false">{{ t.cancelar }}</NButton>
         </div>
       </section>
 

@@ -7,6 +7,22 @@ export const r11Pl: TextosR11 = {
     editarTexto: 'Edytuj tekst',
     editarTextoAyuda:
       'Pisanie w wybranym tekście lub notatce (także dwukrotnym kliknięciem lub Enter)',
+    cambiadoTitulo: 'Plik PDF zmienił się poza edytorem',
+    cambiadoTexto: (nombre: string) =>
+      `Inny program zmienił, przeniósł lub usunął plik ${nombre} od chwili, gdy został tu otwarty. Nic jeszcze nie zapisano: jeśli zastąpisz go teraz, ta zmiana przepadnie.`,
+    cambiadoOpciones:
+      'Najbezpieczniej jest zapisać swoją pracę jako kopię. „Wczytaj ponownie” pobiera to, co jest teraz na dysku, i odrzuca to, co zostało tu zmienione. „Zastąp mimo to” najpierw zapisuje kopię tego, co jest teraz na dysku.',
+    cambiadoCopia: 'Zapisz jako kopię…',
+    cambiadoRecargar: 'Wczytaj ponownie',
+    cambiadoReemplazar: 'Zastąp mimo to',
+  },
+  redes: {
+    tipos: { wifi: 'Wi-Fi', ethernet: 'Kabel', otro: 'Inna sieć' },
+    recomendada: 'zalecana',
+    sinSalida: 'bez dostępu do internetu',
+    elegir: 'Ten komputer jest w kilku sieciach. Wybierz tę, w której jest także telefon.',
+    consejo:
+      'Telefon musi być w tej samej sieci Wi-Fi co ten komputer (nie na danych komórkowych ani w sieci dla gości). Adresy sieci VPN nie są proponowane: telefon nie może się z nimi połączyć.',
   },
   disco: {
     progreso: (hechas: number, total: number) => `Sprawdzono kategorii: ${hechas} z ${total}`,

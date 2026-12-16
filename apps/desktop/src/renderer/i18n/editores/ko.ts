@@ -17,6 +17,8 @@ export const editoresKo: TextosEditores = {
     'pdfeditor.salida_invalida': '결과가 올바른 PDF가 아닙니다. 아무것도 저장되지 않았습니다.',
     'pdfeditor.sin_confirmar':
       '원본 PDF를 바꾸려면 확인이 필요합니다. 새 파일로 저장하려면 「다른 이름으로 저장」을 선택하세요.',
+    'pdfeditor.archivo_cambiado':
+      'PDF가 열린 뒤에 편집기 밖에서 변경되었습니다. 사본을 저장하거나, 다시 불러오거나, 바꾸기를 확인하세요.',
     'pdfeditor.lectura_fallo': 'PDF를 읽을 수 없습니다({codigo}).',
     'pdfeditor.copia_fallo':
       '백업 사본을 만들 수 없습니다({codigo}). 아무것도 저장되지 않았습니다.',

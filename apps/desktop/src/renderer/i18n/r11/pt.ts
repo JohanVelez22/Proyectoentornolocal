@@ -8,6 +8,22 @@ export const r11Pt: TextosR11 = {
     editarTexto: 'Editar texto',
     editarTextoAyuda:
       'Escrever no texto ou na nota selecionados (também com duplo clique ou Enter)',
+    cambiadoTitulo: 'O PDF foi alterado fora do editor',
+    cambiadoTexto: (nombre: string) =>
+      `Outro programa alterou, moveu ou apagou ${nombre} desde que você o abriu aqui. Nada foi salvo ainda: se você o substituir agora, essa alteração será perdida.`,
+    cambiadoOpciones:
+      'O mais seguro é salvar seu trabalho como uma cópia. «Recarregar» traz o que está agora no disco e descarta o que você editou aqui. «Substituir mesmo assim» salva antes uma cópia do que está agora no disco.',
+    cambiadoCopia: 'Salvar como cópia…',
+    cambiadoRecargar: 'Recarregar',
+    cambiadoReemplazar: 'Substituir mesmo assim',
+  },
+  redes: {
+    tipos: { wifi: 'Wi-Fi', ethernet: 'Cabo', otro: 'Outra rede' },
+    recomendada: 'recomendada',
+    sinSalida: 'sem acesso à internet',
+    elegir: 'Este computador está em várias redes. Escolha aquela em que o telefone também está.',
+    consejo:
+      'O telefone deve estar na mesma rede Wi-Fi que este computador (não em dados móveis nem na rede de convidados). Os endereços de uma VPN não são oferecidos: o telefone não os alcança.',
   },
   disco: {
     progreso: (hechas: number, total: number) => `${hechas} de ${total} categorias verificadas`,

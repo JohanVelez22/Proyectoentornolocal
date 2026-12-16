@@ -1088,6 +1088,7 @@ describe('registrarIpc', () => {
         'ftp.url',
         'ftp.redLocal',
         'lan.estado',
+        'lan.redes',
         'lan.activar',
         'lan.desactivar',
         'lan.comandoFirewall',

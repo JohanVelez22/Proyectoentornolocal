@@ -6,6 +6,22 @@ export const r11Zh: TextosR11 = {
     pistaEditar: '双击、按 Enter，或单击已选中的内容即可编辑文字',
     editarTexto: '编辑文字',
     editarTextoAyuda: '在所选文字或批注中输入（也可双击或按 Enter）',
+    cambiadoTitulo: 'PDF 已在编辑器之外被更改',
+    cambiadoTexto: (nombre: string) =>
+      `自您在此处打开后，其他程序更改、移动或删除了 ${nombre}。目前尚未保存任何内容：如果现在替换，该更改将会丢失。`,
+    cambiadoOpciones:
+      '最稳妥的做法是把您的工作另存为副本。“重新加载”会读取磁盘上现在的内容，并放弃您在此处的编辑。“仍然替换”会先保存磁盘上现有内容的副本。',
+    cambiadoCopia: '另存为副本…',
+    cambiadoRecargar: '重新加载',
+    cambiadoReemplazar: '仍然替换',
+  },
+  redes: {
+    tipos: { wifi: 'Wi-Fi', ethernet: '有线', otro: '其他网络' },
+    recomendada: '推荐',
+    sinSalida: '无法访问互联网',
+    elegir: '这台电脑连接了多个网络。请选择手机也在其中的那个网络。',
+    consejo:
+      '手机必须与这台电脑连接同一个 Wi-Fi 网络（不能使用移动数据或访客网络）。不会提供 VPN 的地址：手机无法访问它们。',
   },
   disco: {
     progreso: (hechas: number, total: number) => `已检查 ${hechas}/${total} 个类别`,

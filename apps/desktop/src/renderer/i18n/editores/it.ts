@@ -17,6 +17,8 @@ export const editoresIt: TextosEditores = {
     'pdfeditor.salida_invalida': 'Il risultato non è un PDF valido: non è stato salvato nulla.',
     'pdfeditor.sin_confirmar':
       'Sostituire il PDF originale richiede una conferma: scelga «Salva con nome» per creare un nuovo file.',
+    'pdfeditor.archivo_cambiado':
+      "Il PDF è cambiato fuori dall'editor da quando è stato aperto. Salvi una copia, lo ricarichi o confermi la sostituzione.",
     'pdfeditor.lectura_fallo': 'Impossibile leggere il PDF ({codigo}).',
     'pdfeditor.copia_fallo':
       'Impossibile creare la copia preliminare ({codigo}); non è stato salvato nulla.',

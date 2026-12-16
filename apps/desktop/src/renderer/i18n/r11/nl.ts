@@ -6,6 +6,22 @@ export const r11Nl: TextosR11 = {
     pistaEditar: 'Dubbelklik, Enter of één klik als de tekst al is gekozen om de tekst te bewerken',
     editarTexto: 'Tekst bewerken',
     editarTextoAyuda: 'In de gekozen tekst of notitie typen (ook met dubbelklik of Enter)',
+    cambiadoTitulo: 'De pdf is buiten de editor gewijzigd',
+    cambiadoTexto: (nombre: string) =>
+      `Een ander programma heeft ${nombre} gewijzigd, verplaatst of verwijderd sinds u het hier opende. Er is nog niets opgeslagen: als u het nu vervangt, gaat die wijziging verloren.`,
+    cambiadoOpciones:
+      'Het veiligst is uw werk als kopie op te slaan. «Opnieuw laden» haalt op wat nu op de schijf staat en gooit weg wat u hier hebt bewerkt. «Toch vervangen» bewaart eerst een kopie van wat nu op de schijf staat.',
+    cambiadoCopia: 'Opslaan als kopie…',
+    cambiadoRecargar: 'Opnieuw laden',
+    cambiadoReemplazar: 'Toch vervangen',
+  },
+  redes: {
+    tipos: { wifi: 'Wifi', ethernet: 'Kabel', otro: 'Ander netwerk' },
+    recomendada: 'aanbevolen',
+    sinSalida: 'geen internettoegang',
+    elegir: 'Deze computer zit op meerdere netwerken. Kies het netwerk waarop ook de telefoon zit.',
+    consejo:
+      'De telefoon moet op hetzelfde wifi-netwerk zitten als deze computer (niet op mobiele data of het gastnetwerk). Adressen van een VPN worden niet aangeboden: de telefoon kan ze niet bereiken.',
   },
   disco: {
     progreso: (hechas: number, total: number) => `${hechas} van ${total} categorieën gecontroleerd`,

@@ -15,6 +15,8 @@ export const editoresZh: TextosEditores = {
     'pdfeditor.no_es_pdf': '该文件不是 PDF。',
     'pdfeditor.salida_invalida': '生成的结果不是有效的 PDF：未保存任何内容。',
     'pdfeditor.sin_confirmar': '替换原始 PDF 需要确认：请选择「另存为」以创建新文件。',
+    'pdfeditor.archivo_cambiado':
+      'PDF 自打开后已在编辑器之外被更改。请保存副本、重新加载，或确认替换。',
     'pdfeditor.lectura_fallo': '无法读取该 PDF（{codigo}）。',
     'pdfeditor.copia_fallo': '无法创建备份副本（{codigo}）；未保存任何内容。',
     'pdfeditor.escritura_fallo': '无法保存该 PDF（{codigo}）。原始文件未被改动。',

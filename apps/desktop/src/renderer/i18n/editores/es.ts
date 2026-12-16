@@ -21,6 +21,8 @@ export const editoresEs = {
     'pdfeditor.salida_invalida': 'El resultado no es un PDF válido: no se guardó nada.',
     'pdfeditor.sin_confirmar':
       'Reemplazar el PDF original exige confirmarlo: elija «Guardar como» para un archivo nuevo.',
+    'pdfeditor.archivo_cambiado':
+      'El PDF cambió fuera del editor desde que se abrió. Guarde una copia, vuelva a cargarlo o confirme reemplazarlo.',
     'pdfeditor.lectura_fallo': 'No se pudo leer el PDF ({codigo}).',
     'pdfeditor.copia_fallo': 'No se pudo hacer la copia previa ({codigo}); no se guardó nada.',
     'pdfeditor.escritura_fallo': 'No se pudo guardar el PDF ({codigo}). El original no se tocó.',

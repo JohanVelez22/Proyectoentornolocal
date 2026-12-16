@@ -17,6 +17,8 @@ export const editoresId: TextosEditores = {
     'pdfeditor.salida_invalida': 'Hasilnya bukan PDF yang valid: tidak ada yang disimpan.',
     'pdfeditor.sin_confirmar':
       'Mengganti PDF asli memerlukan konfirmasi: pilih «Simpan sebagai» untuk berkas baru.',
+    'pdfeditor.archivo_cambiado':
+      'PDF berubah di luar editor sejak dibuka. Simpan salinan, muat ulang, atau konfirmasikan penggantiannya.',
     'pdfeditor.lectura_fallo': 'PDF tidak dapat dibaca ({codigo}).',
     'pdfeditor.copia_fallo':
       'Salinan cadangan tidak dapat dibuat ({codigo}); tidak ada yang disimpan.',

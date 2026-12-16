@@ -8,6 +8,23 @@ export const r11De: TextosR11 = {
     editarTexto: 'Text bearbeiten',
     editarTextoAyuda:
       'Im ausgewählten Text oder in der ausgewählten Notiz schreiben (auch per Doppelklick oder Eingabetaste)',
+    cambiadoTitulo: 'Die PDF wurde außerhalb des Editors geändert',
+    cambiadoTexto: (nombre: string) =>
+      `Ein anderes Programm hat ${nombre} geändert, verschoben oder gelöscht, seit Sie die Datei hier geöffnet haben. Es wurde noch nichts gespeichert: Wenn Sie sie jetzt ersetzen, geht diese Änderung verloren.`,
+    cambiadoOpciones:
+      'Am sichersten speichern Sie Ihre Arbeit als Kopie. „Neu laden“ übernimmt, was jetzt auf dem Datenträger liegt, und verwirft, was Sie hier bearbeitet haben. „Trotzdem ersetzen“ speichert vorher eine Kopie dessen, was jetzt auf dem Datenträger liegt.',
+    cambiadoCopia: 'Als Kopie speichern…',
+    cambiadoRecargar: 'Neu laden',
+    cambiadoReemplazar: 'Trotzdem ersetzen',
+  },
+  redes: {
+    tipos: { wifi: 'WLAN', ethernet: 'Kabel', otro: 'Anderes Netzwerk' },
+    recomendada: 'empfohlen',
+    sinSalida: 'kein Internetzugang',
+    elegir:
+      'Dieser Computer ist mit mehreren Netzwerken verbunden. Wählen Sie das Netzwerk, in dem sich auch das Telefon befindet.',
+    consejo:
+      'Das Telefon muss im selben WLAN wie dieser Computer sein (nicht über mobile Daten und nicht im Gastnetz). VPN-Adressen werden nicht angeboten: Das Telefon kann sie nicht erreichen.',
   },
   disco: {
     progreso: (hechas: number, total: number) => `${hechas} von ${total} Kategorien geprüft`,

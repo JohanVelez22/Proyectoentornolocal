@@ -344,6 +344,7 @@ const api: ApiEntorno = {
   },
   lan: {
     estado: () => invocar('lan.estado'),
+    redes: () => invocar('lan.redes'),
     activar: (id, confirmacion) => invocar('lan.activar', id, confirmacion),
     desactivar: (id) => invocar('lan.desactivar', id),
     comandoFirewall: (puerto, para) => invocar('lan.comandoFirewall', puerto, para),
@@ -1137,8 +1138,8 @@ const api: ApiEntorno = {
     leerParaInsertar: (ruta) => invocar('editorPdf.leerParaInsertar', ruta),
     elegirGuardar: (nombre) => invocar('editorPdf.elegirGuardar', nombre),
     guardar: (destino, datos, opciones) => invocar('editorPdf.guardar', destino, datos, opciones),
-    reemplazar: (ruta, datos, confirmado) =>
-      invocar('editorPdf.reemplazar', ruta, datos, confirmado),
+    reemplazar: (ruta, datos, confirmado, opciones) =>
+      invocar('editorPdf.reemplazar', ruta, datos, confirmado, opciones),
     firmas: () => invocar('editorPdf.firmas'),
     guardarFirma: (nombre, png) => invocar('editorPdf.guardarFirma', nombre, png),
     borrarFirma: (id) => invocar('editorPdf.borrarFirma', id),
@@ -1282,8 +1283,8 @@ const api: ApiEntorno = {
   compartirFtp: {
     estado: () => invocar('compartirFtp.estado'),
     accesos: () => invocar('compartirFtp.accesos'),
-    iniciar: (ruta, duracion, confirmado, subir) =>
-      invocar('compartirFtp.iniciar', ruta, duracion, confirmado, subir),
+    iniciar: (ruta, duracion, confirmado, subir, ip) =>
+      invocar('compartirFtp.iniciar', ruta, duracion, confirmado, subir, ip),
     detener: () => invocar('compartirFtp.detener'),
   },
   inspector: {
