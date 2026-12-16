@@ -26,6 +26,7 @@ import { p6Ru } from '../p6/ru';
 import { p7Ru } from '../p7/ru';
 import { p11bRu } from '../p11b/ru';
 import { p11eRu } from '../p11e/ru';
+import { reporteRu } from '../reporte/ru';
 import { q5bRu } from '../q5b/ru';
 import { telegramPantallaRu } from '../telegramPantalla/ru';
 
@@ -7016,6 +7017,7 @@ export const ruExtra: TextosParciales = {
   p7: p7Ru.ui,
   p11b: p11bRu,
   p11e: p11eRu,
+  reporte: reporteRu,
   telegramPantalla: telegramPantallaRu,
   github: githubRu.ui,
   primerosPasos: {

@@ -570,6 +570,7 @@ import type {
   ProgresoEscaneoRed,
   ProgresoVelocidad,
   EstadoActualizador,
+  ResumenTecnico,
   EstadoLobo,
   EstadoDictado,
   ConfigDictado,
@@ -2803,6 +2804,13 @@ export interface ApiEntorno {
     abrirPagina(): Promise<void>;
     /** «Reportar un problema o pedir una función»: abre las incidencias del repositorio público (URL fija). */
     reportarProblema(): Promise<void>;
+  };
+  /**
+   * «Reportar un problema»: el resumen técnico que la persona ve y copia. Llega ya sin secretos,
+   * nombre de usuario, rutas, proyectos, dominios, IP ni correos. No recibe parámetros ni envía nada.
+   */
+  reporte: {
+    resumen(): Promise<ResumenTecnico>;
   };
   /** Editor del vhost de Nginx de un sitio (el renderer manda el id y el texto, nunca rutas). */
   nginx: {
@@ -5203,6 +5211,7 @@ export const RUTAS_IPC = [
   'actualizador.configurar',
   'actualizador.abrirPagina',
   'actualizador.reportarProblema',
+  'reporte.resumen',
 ] as const;
 /** Lo que manda el asistente de nuevo proyecto: la carpeta es la padre (de un diálogo). */
 export type PedidoProyectoIpc = Omit<PedidoProyecto, 'carpeta'> & { carpetaPadre: string };

@@ -89,6 +89,13 @@ const avance = computed(() =>
         <span v-if="listos[i]" class="wc-solo-lector">{{ t.hecho }}</span>
       </li>
     </ol>
+    <p class="guia-leer">
+      {{ textos.reporte.guia.inicio }}
+      <!-- Ruta interna de la Ayuda (el router va por `#`): un enlace normal, sin depender del router. -->
+      <a href="#/ayuda/17-guia-para-principiantes" data-testid="guia-principiantes">{{
+        textos.reporte.guia.inicioEnlace
+      }}</a>
+    </p>
   </section>
 </template>
 
@@ -194,6 +201,18 @@ const avance = computed(() =>
   border-color: var(--wc-hecho);
   background: var(--wc-hecho);
   color: var(--wc-sobre-hecho);
+}
+.guia-leer {
+  margin: 0;
+  color: var(--wc-texto-secundario);
+  font-size: var(--wc-texto-sm);
+}
+.guia-leer a {
+  color: var(--texto-enlace);
+}
+.guia-leer a:focus-visible {
+  outline: 2px solid var(--acento);
+  outline-offset: 2px;
 }
 @media (max-width: 1080px) {
   .guia-pasos {

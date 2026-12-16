@@ -2,6 +2,7 @@
 import { CloudDownloadOutline } from '@vicons/ionicons5';
 import { NAlert, NButton, NCard, NSwitch } from 'naive-ui';
 import { computed } from 'vue';
+import { solicitudes } from '../composables/solicitudes';
 import { textos } from '../i18n';
 import { useActualizador } from '../stores/actualizador';
 import TituloSeccion from './TituloSeccion.vue';
@@ -67,7 +68,8 @@ const alDia = computed(
         <NButton v-if="sinClave" type="primary" ghost @click="act.abrirPagina()">{{
           a.abrirPagina
         }}</NButton>
-        <NButton ghost :disabled="act.ocupado !== null" @click="act.reportarProblema()">{{
+        <!-- Abre el reporte guiado (qué hacía, qué esperaba, qué pasó); nada se envía solo. -->
+        <NButton ghost data-testid="ajustes-reportar" @click="solicitudes.reporte = { paso: '' }">{{
           a.reportar
         }}</NButton>
       </div>

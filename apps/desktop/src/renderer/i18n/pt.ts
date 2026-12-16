@@ -31,6 +31,7 @@ import { p6Pt } from './p6/pt';
 import { p7Pt } from './p7/pt';
 import { p11bPt } from './p11b/pt';
 import { p11ePt } from './p11e/pt';
+import { reportePt } from './reporte/pt';
 import { q5bPt } from './q5b/pt';
 import { telegramPantallaPt } from './telegramPantalla/pt';
 
@@ -12558,6 +12559,7 @@ export const pt: Textos = {
   p7: p7Pt.ui,
   p11b: p11bPt,
   p11e: p11ePt,
+  reporte: reportePt,
   telegramPantalla: telegramPantallaPt,
   github: githubPt.ui,
 };

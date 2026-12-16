@@ -1,0 +1,56 @@
+/** Textos de «Reportar un problema» (zh); la forma de referencia es `reporte/es.ts`. */
+import type { reporteEs } from './es';
+
+export const reporteZh: typeof reporteEs = {
+  boton: '报告问题',
+  esteError: '报告此问题',
+  titulo: '报告问题',
+  intro:
+    '请用您自己的话告诉我们发生了什么。这里不会发送任何内容：您复制文本，然后粘贴到 GitHub 的问题报告页面。',
+  publico: '报告是公开的：任何人都可以阅读。请不要填写密码、密钥或您客户的数据。',
+  cuenta: '发布报告需要 GitHub 账号（免费）。',
+  hacia: '您当时在做什么？',
+  haciaEjemplo: '例如：我在“服务”中启动 MySQL。',
+  esperaba: '您期望发生什么？',
+  esperabaEjemplo: '例如：MySQL 保持开启。',
+  paso: '实际发生了什么？',
+  pasoEjemplo: '例如：出现了错误提示，服务仍然关闭。',
+  incluir: '包含技术摘要（推荐）',
+  incluirAyuda:
+    '其中有 WolfCore Dev 的版本、您系统的版本、您的服务和最近的错误。其中没有您的用户名、路径、项目、域名、IP 地址和电子邮件。',
+  vista: '以下就是将被复制的全部内容',
+  vistaAyuda: '复制前请先阅读。看起来属于隐私的内容已被替换为 [ruta] 或 [correo] 之类的标记。',
+  preparando: '正在准备技术摘要…',
+  sinResumen: '无法准备技术摘要。您可以不带摘要复制报告。',
+  copiarAbrir: '复制并打开 GitHub',
+  soloCopiar: '仅复制',
+  copiado: '文本已复制',
+  copiadoPegar: '请粘贴到打开的页面中（Ctrl+V），并在那里发布。',
+  faltaTexto: '请至少写下发生了什么。',
+  encabezados: {
+    hacia: '我当时在做什么',
+    esperaba: '我期望什么',
+    paso: '发生了什么',
+    sinRespuesta: '（未填写）',
+  },
+  resumen: {
+    titulo: '技术摘要',
+    sistema: '系统',
+    servicios: '服务',
+    sinVersion: '无版本',
+    encendido: '已开启',
+    apagado: '已关闭',
+    iniciando: '正在启动',
+    error: '有错误',
+    externo: '外部',
+    errores: '本次会话最近的错误',
+    sinErrores: '无',
+    sinCodigo: '无代码',
+  },
+  errorEn: '{herramienta}：{error}',
+  guia: {
+    boton: '新手指南',
+    inicio: '想一步一步阅读吗？',
+    inicioEnlace: '打开新手指南',
+  },
+};

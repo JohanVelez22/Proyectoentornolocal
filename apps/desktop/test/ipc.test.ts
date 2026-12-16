@@ -1080,6 +1080,7 @@ describe('registrarIpc', () => {
         'actualizador.olvidarOmitida',
         'actualizador.omitir',
         'actualizador.reportarProblema',
+        'reporte.resumen',
         'ftp.activar',
         'ftp.desactivar',
         'ftp.regenerarClave',

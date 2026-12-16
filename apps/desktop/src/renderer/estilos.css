@@ -427,6 +427,13 @@ body {
 p.wc-descripcion-vista:not(.wc-cabecera-vista *) {
   margin-bottom: var(--wc-esp-4);
 }
+/* Acciones de un aviso de error (notificación): «Pedir ayuda a Zen-Pas» y «Reportar este problema». */
+.wc-acciones-aviso {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--wc-esp-3);
+}
 .wc-acciones-vista {
   display: flex;
   flex-wrap: wrap;

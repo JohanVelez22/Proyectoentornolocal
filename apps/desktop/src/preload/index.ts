@@ -781,6 +781,9 @@ const api: ApiEntorno = {
     abrirPagina: () => invocar('actualizador.abrirPagina'),
     reportarProblema: () => invocar('actualizador.reportarProblema'),
   },
+  reporte: {
+    resumen: () => invocar('reporte.resumen'),
+  },
   git: {
     disponible: () => invocar('git.disponible'),
     clonar: (url, destino) => invocar('git.clonar', url, destino),

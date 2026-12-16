@@ -26,6 +26,7 @@ import { p6Tr } from '../p6/tr';
 import { p7Tr } from '../p7/tr';
 import { p11bTr } from '../p11b/tr';
 import { p11eTr } from '../p11e/tr';
+import { reporteTr } from '../reporte/tr';
 import { q5bTr } from '../q5b/tr';
 import { telegramPantallaTr } from '../telegramPantalla/tr';
 
@@ -6912,6 +6913,7 @@ export const trExtra: TextosParciales = {
   p7: p7Tr.ui,
   p11b: p11bTr,
   p11e: p11eTr,
+  reporte: reporteTr,
   telegramPantalla: telegramPantallaTr,
   github: githubTr.ui,
   primerosPasos: {

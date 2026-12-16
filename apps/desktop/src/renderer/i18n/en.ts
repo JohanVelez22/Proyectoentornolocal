@@ -26,6 +26,7 @@ import { p6En } from './p6/en';
 import { p7En } from './p7/en';
 import { p11bEn } from './p11b/en';
 import { p11eEn } from './p11e/en';
+import { reporteEn } from './reporte/en';
 import { q5bEn } from './q5b/en';
 import { telegramPantallaEn } from './telegramPantalla/en';
 import { githubEn } from './github/en';
@@ -12494,6 +12495,7 @@ export const en: Textos = {
   p7: p7En.ui,
   p11b: p11bEn,
   p11e: p11eEn,
+  reporte: reporteEn,
   telegramPantalla: telegramPantallaEn,
   github: githubEn.ui,
 };

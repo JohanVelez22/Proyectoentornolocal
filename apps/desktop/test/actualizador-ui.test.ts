@@ -201,7 +201,9 @@ describe('componentes del actualizador (estructura)', () => {
 
   it('Ajustes ofrece reportar un problema también sin clave de publicación', () => {
     const s = leer('componentes/SeccionActualizaciones.vue');
-    expect(s).toContain('act.reportarProblema()');
+    // Ya no abre GitHub directamente: abre el reporte guiado, que es quien copia y abre la página.
+    expect(s).toContain("solicitudes.reporte = { paso: '' }");
+    expect(s).not.toContain('act.reportarProblema()');
     expect(s).toContain('a.reportar');
   });
 
