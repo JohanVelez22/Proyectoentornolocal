@@ -1990,6 +1990,23 @@ export function opcionesNuevaRama(
   return res;
 }
 
+/**
+ * `{confirmado: true, huella}` de `servicios.aplicarEnvTraslado`: solo `true` exacto confirma, y la
+ * huella es la de la vista previa (sha256 en hexadecimal).
+ */
+export function opcionesEnvTraslado(v: unknown): { confirmado: true; huella: string } {
+  const sinConfirmar = (): ErrorWolf =>
+    new ErrorWolf('bd.env_sin_confirmar', 'Confirme el cambio del .env antes de escribirlo.');
+  if (v === undefined || v === null) throw sinConfirmar();
+  const o = objetoPlano<Record<string, unknown>>(v, 'opciones');
+  soloClaves(o, ['confirmado', 'huella'], 'opciones');
+  if (o['confirmado'] !== true) throw sinConfirmar();
+  if (typeof o['huella'] !== 'string' || !/^[0-9a-f]{64}$/.test(o['huella'])) {
+    throw new Error('Argumento no válido: huella');
+  }
+  return { confirmado: true, huella: o['huella'] };
+}
+
 /** Resolver el bloqueo: confirmación escrita y, opcionalmente, el sello del respaldo a devolver. */
 export function opcionesDesbloquear(v: unknown): {
   confirmacion: string;

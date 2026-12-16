@@ -387,6 +387,8 @@ function nucleoFalso() {
         'planActualizar',
         'actualizarServicio',
         'nuevaRamaServicio',
+        'planEnvTraslado',
+        'aplicarEnvTraslado',
         'predeterminarVersion',
         'respaldosDeDatos',
         'borrarRespaldoDatos',
@@ -4583,6 +4585,55 @@ describe('IPC de versiones e instancias (Task 19)', () => {
       copiarDesde: 'mysql@8.4',
     });
     expect(otro.ok).toBe(false);
+  });
+
+  it('apuntar el .env tras un cambio de versión: solo ids, `confirmado: true` exacto y la huella', async () => {
+    const { llamar, n } = montar();
+    const huella = 'a'.repeat(64);
+    expect((await llamar('servicios.planEnvTraslado', 'tienda', 'mysql@8.0', 'mysql@8.4')).ok).toBe(
+      true,
+    );
+    expect(n['planEnvTraslado']).toHaveBeenLastCalledWith('tienda', 'mysql@8.0', 'mysql@8.4');
+    // Ni rutas ni ids mal formados: la carpeta la resuelve el núcleo a partir del id.
+    for (const [sitio, origen, destino] of [
+      ['C:\\proyectos\\tienda', 'mysql@8.0', 'mysql@8.4'],
+      ['../tienda', 'mysql@8.0', 'mysql@8.4'],
+      ['tienda', 'mysql', 'mysql@8.4'],
+      ['tienda', 'mysql@8.0', 'mysql@../x'],
+      ['tienda', 'mysql@8.0', 3307],
+    ]) {
+      expect((await llamar('servicios.planEnvTraslado', sitio, origen, destino)).ok).toBe(false);
+    }
+    expect(n['planEnvTraslado']).toHaveBeenCalledTimes(1);
+
+    const aplicar = (o: unknown) =>
+      llamar('servicios.aplicarEnvTraslado', 'tienda', 'mysql@8.0', 'mysql@8.4', o);
+    for (const o of [
+      undefined,
+      null,
+      {},
+      { huella },
+      { confirmado: 'true', huella },
+      { confirmado: 1, huella },
+      { confirmado: false, huella },
+    ]) {
+      const r = await aplicar(o);
+      expect(r.ok).toBe(false);
+      expect(r.error?.codigo).toBe('bd.env_sin_confirmar');
+    }
+    for (const o of [
+      { confirmado: true },
+      { confirmado: true, huella: 'corta' },
+      { confirmado: true, huella, carpeta: 'C:\\otra' },
+    ]) {
+      expect((await aplicar(o)).ok).toBe(false);
+    }
+    expect(n['aplicarEnvTraslado']).not.toHaveBeenCalled();
+    expect((await aplicar({ confirmado: true, huella })).ok).toBe(true);
+    expect(n['aplicarEnvTraslado']).toHaveBeenCalledWith('tienda', 'mysql@8.0', 'mysql@8.4', {
+      confirmado: true,
+      huella,
+    });
   });
 
   it('borrar una copia de datos exige `true` exacto y ids (nunca una ruta)', async () => {
