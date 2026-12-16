@@ -466,6 +466,16 @@ try {
       );
     } else ok(`el registro quedó en ${escrito} con el comando y el argumento de la app`);
   }
+  // Claude Code no comprueba servidores en una carpeta que nadie marcó como de confianza: en un
+  // equipo real eso lo contesta la persona al abrirlo. Aquí, solo en el perfil de esta prueba.
+  if (escrito) {
+    const c = JSON.parse(fs.readFileSync(escrito, 'utf8'));
+    c.projects ??= {};
+    for (const ruta of [trabajo, trabajo.replaceAll('\\', '/')]) {
+      c.projects[ruta] = { ...c.projects[ruta], hasTrustDialogAccepted: true };
+    }
+    fs.writeFileSync(escrito, JSON.stringify(c, null, 2));
+  }
   const lista = correr('claude mcp list', rutaClaude, ['mcp', 'list'], envCliente, trabajo);
   const enLista = estadoEnListaClaude(lista.salida);
   if (enLista.estado === 'conectado') {
