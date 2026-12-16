@@ -714,11 +714,19 @@ async function iniciarMysql(
   const datos = path.join(raiz, nombre, 'datos');
   const ini = path.join(raiz, nombre, 'my.ini');
   await mkdir(path.join(raiz, nombre, 'sin-archivos'), { recursive: true });
+  await mkdir(path.join(raiz, nombre, 'temporales'), { recursive: true });
   const puerto = await puertoLibre();
   // Igual que la aplicación (servicios/bd/mysql.ts).
   await writeFile(
     ini,
-    contenidoIni(v, datos, puerto, undefined, path.join(raiz, nombre, 'sin-archivos')),
+    contenidoIni(
+      v,
+      datos,
+      puerto,
+      undefined,
+      path.join(raiz, nombre, 'sin-archivos'),
+      path.join(raiz, nombre, 'temporales'),
+    ),
     'utf8',
   );
   const sqlRoot = [

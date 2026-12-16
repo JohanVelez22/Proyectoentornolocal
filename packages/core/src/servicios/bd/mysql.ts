@@ -24,6 +24,11 @@ export function contenidoIni(
   lentas?: { segundos: number; archivo: string },
   /** MariaDB: carpeta propia y vacía a la que queda limitado el SQL que toca archivos. */
   carpetaArchivos?: string,
+  /**
+   * Carpeta temporal propia del servidor. Sin ella usa la del sistema (%TEMP%), que cualquier
+   * limpieza del equipo puede vaciar mientras una consulta tiene allí sus tablas temporales.
+   */
+  carpetaTemporal?: string,
 ): string {
   const lineas = [
     '[mysqld]',
@@ -39,6 +44,7 @@ export function contenidoIni(
   if (v === 'mysql') lineas.push('secure-file-priv=NULL');
   else if (carpetaArchivos) lineas.push(`secure-file-priv="${adelante(carpetaArchivos)}"`);
   if (v === 'mysql') lineas.push('mysqlx=OFF');
+  if (carpetaTemporal) lineas.push(`tmpdir="${adelante(carpetaTemporal)}"`);
   // Consultas lentas (D45b): solo si el usuario las activó; el archivo va en la carpeta de registros.
   if (lentas) {
     lineas.push(
@@ -75,7 +81,14 @@ async function escribirIni(c: CtxServicio, v: VarianteMysql): Promise<string> {
     carpetaArchivos = path.join(path.dirname(ini), 'sin-archivos');
     await mkdir(carpetaArchivos, { recursive: true });
   }
-  await writeFile(ini, contenidoIni(v, c.datos, c.puerto, lentas, carpetaArchivos), 'utf8');
+  // Junto a su my.ini: una por versión. El servidor no la crea y sin ella no arranca.
+  const carpetaTemporal = path.join(path.dirname(ini), 'temporales');
+  await mkdir(carpetaTemporal, { recursive: true });
+  await writeFile(
+    ini,
+    contenidoIni(v, c.datos, c.puerto, lentas, carpetaArchivos, carpetaTemporal),
+    'utf8',
+  );
   return ini;
 }
 

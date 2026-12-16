@@ -78,6 +78,7 @@ Para preparar una versión nueva: suba el número en los tres `package.json` (ra
 - Un dato dañado en la configuración ya no hace perder el resto de sus ajustes.
 - Importar de XAMPP, Laragon, FlyEnv y otros programas respeta los dominios que no terminan en .test y no confunde proyectos de Node, Java, Go o Python con sitios PHP.
 - Un .env existente se respeta: se usa su base de datos y solo se ajusta la URL si apunta a otro servidor local.
+- MySQL y MariaDB usan una carpeta temporal propia: limpiar los temporales de Windows ya no puede interrumpir una consulta.
 - El Doctor explica qué pasa, qué significa y cómo arreglarlo antes de mostrar los botones.
 - Los mensajes sobre proyectos sin confianza nombran el botón real, «Confiar en este proyecto», y el botón está también en Pruebas, Tareas y la fila del `.env`.
 - Limpiar disco responde enseguida y no se queda pensando.

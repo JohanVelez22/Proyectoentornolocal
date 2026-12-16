@@ -96,7 +96,7 @@ export const BASE_SIN_MOTIVO: Record<string, number> = {
   'componentes/PublicarGithub.vue': 1,
   'componentes/RegistrosProyecto.vue': 1,
   'componentes/RequisitosProyecto.vue': 1,
-  'componentes/SeccionActualizaciones.vue': 2,
+  'componentes/SeccionActualizaciones.vue': 1,
   'componentes/SeccionPgvector.vue': 1,
   'componentes/SeccionPhpSitio.vue': 1,
   'componentes/SeccionPruebasSitio.vue': 1,

@@ -120,6 +120,18 @@ describe('defMysql', () => {
     expect(DEFINICIONES.map((d) => d.id)).toEqual(expect.arrayContaining(['mysql', 'mariadb']));
   });
 
+  it.each(['mysql', 'mariadb'] as const)(
+    '%s: carpeta temporal propia, creada antes de arrancar (no la del sistema)',
+    async (v) => {
+      const c = ctx(v, ejecutorFalso());
+      const p = await defMysql(v).proceso(c);
+      const ini = (p.args?.[0] ?? '').replace('--defaults-file=', '');
+      const carpeta = /^tmpdir="(.+)"$/m.exec(readFileSync(ini, 'utf8'))?.[1];
+      expect(carpeta).toBe(path.join(path.dirname(ini), 'temporales').replaceAll('\\', '/'));
+      expect(existsSync(carpeta!)).toBe(true);
+    },
+  );
+
   it('MySQL: initialize-insecure con init-file temporal que se borra', async () => {
     const c = ctx('mysql', ejecutorFalso());
     await defMysql('mysql').inicializar(c);

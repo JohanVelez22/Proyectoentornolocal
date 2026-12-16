@@ -163,7 +163,7 @@ onMounted(() => {
     <div class="wc-cabecera-vista">
       <p class="wc-descripcion-vista">{{ t.descripcion }}</p>
       <div class="acciones-cabecera">
-        <NButton v-if="volver" size="small" quaternary @click="volverAlOrigen(router)">
+        <NButton v-if="volver" size="small" ghost @click="volverAlOrigen(router)">
           <template #icon
             ><NIcon><ArrowBack /></NIcon
           ></template>

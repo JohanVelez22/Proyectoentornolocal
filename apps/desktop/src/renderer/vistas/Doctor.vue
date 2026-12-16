@@ -233,11 +233,7 @@ const firefoxActivos = computed(() => conf.value?.firefox.some((p) => p.activo) 
       <p class="wc-descripcion-vista">{{ t.descripcion }} <EnlaceManual /></p>
       <div class="wc-acciones-vista">
         <!-- Si el Doctor no lo resuelve: el reporte guiado (no envía nada, solo copia y abre). -->
-        <NButton
-          quaternary
-          data-testid="doctor-reportar"
-          @click="solicitudes.reporte = { paso: '' }"
-        >
+        <NButton ghost data-testid="doctor-reportar" @click="solicitudes.reporte = { paso: '' }">
           {{ textos.reporte.boton }}
         </NButton>
         <NButton
