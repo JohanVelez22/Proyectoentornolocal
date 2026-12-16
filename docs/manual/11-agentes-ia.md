@@ -32,6 +32,12 @@ La pantalla **IA** reúne en pestañas (**Agentes**, **Chat**, **Nube**, **Model
 4. Pulse **Probar conexión** (gratis: lista modelos y mide latencia; permite filtrar modelos gratuitos) o **Probar un mensaje** (pide confirmación previa porque consume tokens).
 5. Pulse **Usar en un proyecto** para escribir el bloque `.env` del proveedor (`OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `GEMINI_API_KEY`, `AI_MODEL`, etc.) con vista previa enmascarada, copia previa y protección de `.gitignore`.
 
+**Guías rápidas de la nube.** Encima de la lista hay una tarjeta por proveedor con el enlace oficial para crear la clave, su dirección, un modelo para empezar y sus límites. Se revisaron en la documentación oficial de cada uno el 16 de diciembre de 2026; los planes cambian a menudo y la página del proveedor manda:
+
+- **Gratis:** Google Gemini (AI Studio, sin facturación; su capa gratuita usa lo enviado para mejorar sus productos), Groq, OpenRouter (modelo `openrouter/free`: 20 peticiones por minuto y 50 al día), Cloudflare Workers AI (10 000 neuronas al día) y NVIDIA (acceso de prueba con su programa de desarrolladores).
+- **Con créditos o de pago:** Cerebras (5 USD de prueba durante 30 días, tras añadir un método de pago), Hugging Face (las cuentas gratuitas compran créditos; las PRO incluyen 2 USD al mes) y Mistral (su API ya no tiene uso gratuito: prepago o plan Pro o Team).
+- **Free LLM API** (FreeLLMAPI) y **OmniRoute** se instalan en su equipo y usan las claves que usted añade.
+
 ### 4. Usar IA local con Ollama (`IA → Modelos locales`)
 
 1. Instale **Ollama** desde **Servicios** y enciéndalo (corre solo en `127.0.0.1:11434`, con modelos en `data/ollama/actual/models`).

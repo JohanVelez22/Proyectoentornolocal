@@ -55,20 +55,20 @@ export const PRESETS_COMPATIBLES: readonly PresetCompatible[] = [
   {
     nombre: 'Mistral',
     urlBase: 'https://api.mistral.ai/v1',
+    // 16-dic-2026: su API ya no tiene uso gratuito (hace falta prepago o un plan Pro o Team).
     documentacion: 'https://docs.mistral.ai/api/',
-    gratis: true,
   },
   {
     nombre: 'Google Gemini',
     urlBase: 'https://generativelanguage.googleapis.com/v1beta/openai/',
-    documentacion: 'https://ai.google.dev/gemini-api/docs/openai',
+    documentacion: 'https://aistudio.google.com/docs/openai',
     gratis: true,
   },
   {
     nombre: 'Cerebras',
     urlBase: 'https://api.cerebras.ai/v1',
+    // 16-dic-2026: da 5 USD de crédito de prueba (30 días) tras añadir un método de pago.
     documentacion: 'https://inference-docs.cerebras.ai/resources/openai',
-    gratis: true,
   },
   {
     nombre: 'Hugging Face',
@@ -84,14 +84,16 @@ export const PRESETS_COMPATIBLES: readonly PresetCompatible[] = [
     gratis: true,
   },
   {
-    // P11: capa gratuita con su propia clave; dirección de su documentación oficial.
+    // P11: capa gratuita (sin método de pago enlazado) con su propia clave; dirección de su
+    // documentación oficial (docs.sambanova.ai/docs/en/get-started/api-keys-urls, 16-dic-2026).
     nombre: 'SambaNova',
     urlBase: 'https://api.sambanova.ai/v1',
     documentacion: 'https://docs.sambanova.ai/',
     gratis: true,
   },
   {
-    // P11: la clave de prueba de Cohere es gratuita (con límites); API de compatibilidad con OpenAI.
+    // P11: la clave de prueba de Cohere es gratuita (20 peticiones por minuto y 1000 llamadas al
+    // mes, según docs.cohere.com/docs/rate-limits el 16-dic-2026); API de compatibilidad con OpenAI.
     nombre: 'Cohere',
     urlBase: 'https://api.cohere.ai/compatibility/v1',
     documentacion: 'https://docs.cohere.com/docs/compatibility-api',
@@ -159,9 +161,12 @@ export interface GuiaNubeProveedor {
   claveUrl: string;
   /** Modelo gratuito (o de prueba) recomendado para empezar. */
   modelo: string;
-  /** Día (AAAA-MM-DD) en que se confirmó la dirección en la documentación oficial. */
+  /**
+   * Día (AAAA-MM-DD) en que se confirmaron en la documentación oficial la dirección, la página de
+   * la clave y que el modelo recomendado sigue publicado y sin retirada anunciada.
+   */
   verificado: string;
-  /** Sin pagar nada: «gratis»; con créditos o cuota limitada: «creditos». */
+  /** Sin pagar nada: «gratis»; de pago, con créditos de prueba o prepago: «creditos». */
   tipo: 'gratis' | 'creditos';
   /**
    * P11: su capa gratuita puede usar lo que se envía para mejorar sus modelos (Google lo dice en
@@ -176,8 +181,9 @@ export const GUIAS_NUBE: readonly GuiaNubeProveedor[] = [
     id: 'gemini',
     preset: 'Google Gemini',
     claveUrl: 'https://aistudio.google.com/apikey',
+    // Alias oficial: Google lo cambia de versión avisando dos semanas antes.
     modelo: 'gemini-flash-latest',
-    verificado: '2026-12-03',
+    verificado: '2026-12-16',
     tipo: 'gratis',
     entrena: true,
   },
@@ -185,16 +191,19 @@ export const GUIAS_NUBE: readonly GuiaNubeProveedor[] = [
     id: 'groq',
     preset: 'Groq',
     claveUrl: 'https://console.groq.com/keys',
-    modelo: 'llama-3.3-70b-versatile',
-    verificado: '2026-12-03',
+    // Groq retiró llama-3.3-70b-versatile el 16-ago-2026 y recomienda este en su lugar.
+    modelo: 'openai/gpt-oss-120b',
+    verificado: '2026-12-16',
     tipo: 'gratis',
   },
   {
     id: 'openrouter',
     preset: 'OpenRouter',
     claveUrl: 'https://openrouter.ai/settings/keys',
-    modelo: 'meta-llama/llama-3.3-70b-instruct:free',
-    verificado: '2026-12-03',
+    // Los modelos «:free» cambian a menudo (el de Llama 3.3 70B ya no existe): este enrutador
+    // oficial elige uno gratuito que esté disponible.
+    modelo: 'openrouter/free',
+    verificado: '2026-12-16',
     tipo: 'gratis',
     entrena: true,
   },
@@ -202,41 +211,48 @@ export const GUIAS_NUBE: readonly GuiaNubeProveedor[] = [
     id: 'mistral',
     preset: 'Mistral',
     claveUrl: 'https://console.mistral.ai/api-keys',
+    // Alias oficial (hoy Mistral Small 4). Su API ya no tiene uso gratuito: prepago o plan de pago.
     modelo: 'mistral-small-latest',
-    verificado: '2026-12-03',
-    tipo: 'gratis',
+    verificado: '2026-12-16',
+    tipo: 'creditos',
   },
   {
     id: 'cerebras',
     preset: 'Cerebras',
     claveUrl: 'https://cloud.cerebras.ai/',
+    // 5 USD de crédito de prueba (30 días) tras añadir un método de pago verificado.
     modelo: 'gpt-oss-120b',
-    verificado: '2026-12-03',
-    tipo: 'gratis',
+    verificado: '2026-12-16',
+    tipo: 'creditos',
   },
   {
     id: 'huggingface',
     preset: 'Hugging Face',
-    claveUrl: 'https://huggingface.co/settings/tokens/new?tokenType=fineGrained',
+    // El enlace de su documentación ya marca el permiso «Make calls to Inference Providers».
+    claveUrl:
+      'https://huggingface.co/settings/tokens/new?ownUserPermissions=inference.serverless.write&tokenType=fineGrained',
     modelo: 'deepseek-ai/DeepSeek-V4.1-Flash',
-    verificado: '2026-12-03',
+    verificado: '2026-12-16',
     tipo: 'creditos',
   },
   {
     id: 'cloudflare',
     preset: 'Cloudflare Workers AI',
-    claveUrl: 'https://dash.cloudflare.com/profile/api-tokens',
+    // Página de Workers AI del panel («Use REST API»): da el token y el identificador de la cuenta.
+    claveUrl: 'https://dash.cloudflare.com/?to=/:account/ai/workers-ai',
     modelo: '@cf/meta/llama-3.3-70b-instruct-fp8-fast',
-    verificado: '2026-12-03',
+    verificado: '2026-12-16',
     tipo: 'gratis',
   },
   {
     id: 'nvidia',
     preset: 'NVIDIA',
-    claveUrl: 'https://build.nvidia.com/settings/api-keys',
+    // Su guía oficial pide la clave con «Get API Key» en la página de un modelo; el acceso de
+    // prueba es gratuito para los miembros de su programa de desarrolladores.
+    claveUrl: 'https://build.nvidia.com/meta/llama-3_3-70b-instruct',
     modelo: 'meta/llama-3.3-70b-instruct',
-    verificado: '2026-12-03',
-    tipo: 'creditos',
+    verificado: '2026-12-16',
+    tipo: 'gratis',
   },
 ];
 
@@ -250,7 +266,7 @@ export const FREE_LLM_API = {
   preset: 'FreeLLMAPI',
   modelo: 'auto',
   repositorio: 'https://github.com/tashfeenahmed/freellmapi',
-  verificado: '2026-12-14',
+  verificado: '2026-12-16',
 } as const;
 
 /** Dirección base de una guía (la de su plantilla). */

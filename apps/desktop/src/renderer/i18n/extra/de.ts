@@ -1137,19 +1137,19 @@ export const deExtra: TextosParciales = {
       cuandoFilas: {
         gemini:
           'Sie kostenlos und ohne Karte mit den Modellen von Google (AI Studio) starten möchten.',
-        groq: 'Sie einen kostenlosen Tarif ohne Karte für offene Modelle wie Llama 3.3 70B möchten.',
+        groq: 'Sie einen kostenlosen Tarif für offene Modelle wie gpt-oss-120b möchten.',
         openrouter:
           'Sie viele Modelle verschiedener Firmen mit einem Konto und einem Schlüssel ausprobieren möchten; die mit «:free» kosten nichts.',
         mistral:
-          'Sie die Modelle von Mistral möchten und eine leichte Nutzung genügt (der kostenlose Tarif hat niedrige Limits).',
+          'Sie die Modelle von Mistral möchten und bereit sind zu zahlen: Die API ist nicht mehr kostenlos nutzbar.',
         cerebras:
-          'Sie eine kostenlose Stufe für ein großes offenes Modell wie gpt-oss-120b möchten.',
+          'Sie ein großes offenes Modell wie gpt-oss-120b mit 5 USD Guthaben ausprobieren möchten; eine Zahlungsmethode wird verlangt.',
         huggingface:
           'Sie Hugging Face schon nutzen und dessen Modelle gegen Nutzungsgebühr oder mit den Monatsguthaben eines PRO-Kontos möchten.',
         cloudflare:
           'Sie ein kostenloses Tageskontingent (10.000 Neuronen pro Tag) ohne Vorauszahlung möchten.',
         nvidia:
-          'Sie schon ein NVIDIA-Konto haben oder dessen Modelle möchten; Sie starten mit Testguthaben.',
+          'Sie schon ein NVIDIA-Konto haben oder dessen Modelle möchten; der Zugang für Tests ist kostenlos.',
         omniroute:
           'Sie mehrere Anbieter oder Gratis-Kontingente nutzen und eine einzige lokale Adresse für alle möchten.',
         local:
@@ -6985,19 +6985,19 @@ export const deExtra: TextosParciales = {
       limites: {
         gemini:
           'Kostenlose Stufe in AI Studio, ohne Karte, mit Limits pro Minute und Tag, je nach Modell.',
-        groq: 'Kostenloser Plan, ohne Karte, mit Limits pro Minute und Tag für jedes Modell.',
+        groq: 'Kostenloser Plan mit Limits pro Minute und Tag für jedes Modell; aktuelle Werte stehen in Ihrer Konsole.',
         openrouter:
-          'Modelle mit „:free“: 20 Anfragen pro Minute und 50 pro Tag (1000 pro Tag, wenn Sie mindestens 10 Guthaben kaufen).',
+          'Kostenlose Modelle („openrouter/free“ wählt eines für Sie aus): 20 Anfragen pro Minute und 50 pro Tag (1000 pro Tag, wenn Sie mindestens 10 Guthaben kaufen).',
         mistral:
-          'Kostenloser Plan mit niedrigen Nutzungslimits; aktuelle Werte stehen in Ihrer Konsole.',
+          'Die API ist nicht mehr kostenlos nutzbar: Der Schlüssel funktioniert nur mit Prepaid-Guthaben oder einem Pro- oder Team-Plan.',
         cerebras:
-          'Kostenlose Stufe mit Limits für Anfragen und Tokens; aktuelle Werte stehen in Ihrem Dashboard.',
+          '5 USD Testguthaben, das nach 30 Tagen verfällt; vorher muss eine verifizierte Zahlungsmethode hinterlegt werden.',
         huggingface:
-          'Nutzungsabhängige Bezahlung; PRO- und Team-Konten enthalten monatliches Guthaben.',
+          'Nutzungsabhängige Bezahlung: Kostenlose Konten kaufen Guthaben; PRO- und Team-Konten enthalten 2 USD pro Monat.',
         cloudflare:
           '10.000 kostenlose Neurons pro Tag (Rücksetzung um 00:00 UTC); manche Modelle erfordern eine Zahlungsmethode.',
         nvidia:
-          'Testguthaben für Entwickler und ein Anfragelimit pro Minute; das aktuelle steht auf build.nvidia.com.',
+          'Kostenloser Zugang für Tests und Prototypen mit dem NVIDIA Developer Program; aktuelle Limits stehen auf build.nvidia.com.',
       },
     },
     explorador: {

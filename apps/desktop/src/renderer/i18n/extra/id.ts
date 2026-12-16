@@ -1045,17 +1045,17 @@ export const idExtra: TextosParciales = {
       cuandoLocalNombre: 'Model lokal',
       cuandoFilas: {
         gemini: 'Anda ingin mulai gratis, tanpa kartu, dengan model Google (AI Studio).',
-        groq: 'Anda ingin paket gratis tanpa kartu untuk model terbuka seperti Llama 3.3 70B.',
+        groq: 'Anda ingin paket gratis untuk model terbuka seperti gpt-oss-120b.',
         openrouter:
           'Anda ingin mencoba banyak model dari berbagai perusahaan dengan satu akun dan satu kunci; yang bertanda «:free» tidak berbayar.',
         mistral:
-          'Anda ingin model Mistral dan pemakaian ringan sudah cukup (paket gratis berbatas rendah).',
-        cerebras: 'Anda ingin tingkat gratis untuk model terbuka besar seperti gpt-oss-120b.',
+          'Anda ingin model Mistral dan bersedia membayar: API-nya tidak lagi bisa dipakai gratis.',
+        cerebras:
+          'Anda ingin mencoba model terbuka besar seperti gpt-oss-120b dengan kredit 5 USD; metode pembayaran diminta.',
         huggingface:
           'Anda sudah memakai Hugging Face dan ingin modelnya, dengan bayar per pemakaian atau kredit bulanan akun PRO.',
         cloudflare: 'Anda ingin kuota harian gratis (10.000 neuron per hari) tanpa bayar di awal.',
-        nvidia:
-          'Anda sudah punya akun NVIDIA atau ingin modelnya; Anda mulai dengan kredit uji coba.',
+        nvidia: 'Anda sudah punya akun NVIDIA atau ingin modelnya; akses untuk uji coba gratis.',
         omniroute:
           'Anda memakai beberapa penyedia atau kuota gratis dan ingin satu alamat lokal untuk semuanya.',
         local:
@@ -6730,17 +6730,19 @@ export const idExtra: TextosParciales = {
       limites: {
         gemini:
           'Tingkat gratis di AI Studio, tanpa kartu, dengan batas per menit dan per hari yang berbeda tiap model.',
-        groq: 'Paket gratis, tanpa kartu, dengan batas per menit dan per hari untuk setiap model.',
+        groq: 'Paket gratis dengan batas per menit dan per hari untuk setiap model; lihat batas terbaru di konsol Anda.',
         openrouter:
-          'Model dengan “:free”: 20 permintaan per menit dan 50 per hari (1000 per hari jika membeli minimal 10 kredit).',
-        mistral: 'Paket gratis dengan batas penggunaan rendah; lihat batas terbaru di konsol Anda.',
+          'Model gratis (“openrouter/free” memilihkan satu untuk Anda): 20 permintaan per menit dan 50 per hari (1000 per hari jika membeli minimal 10 kredit).',
+        mistral:
+          'API-nya tidak lagi bisa dipakai gratis: kunci hanya berfungsi dengan kredit prabayar atau paket Pro atau Team.',
         cerebras:
-          'Tingkat gratis dengan batas permintaan dan token; lihat batas terbaru di dasbor Anda.',
-        huggingface: 'Bayar sesuai pemakaian; akun PRO dan tim menyertakan kredit bulanan.',
+          'Kredit percobaan 5 USD yang kedaluwarsa setelah 30 hari; sebelumnya Anda harus menambahkan metode pembayaran terverifikasi.',
+        huggingface:
+          'Bayar sesuai pemakaian: akun gratis membeli kredit; akun PRO dan tim menyertakan 2 USD per bulan.',
         cloudflare:
           '10.000 neuron gratis per hari (diatur ulang pukul 00:00 UTC); beberapa model memerlukan metode pembayaran.',
         nvidia:
-          'Kredit percobaan untuk pengembang dan batas permintaan per menit; lihat batas terbaru di build.nvidia.com.',
+          'Akses gratis untuk uji coba dan prototipe dengan NVIDIA Developer Program; lihat batas terbaru di build.nvidia.com.',
       },
     },
     explorador: {

@@ -3830,18 +3830,18 @@ export const pt: Textos = {
       cuandoLocalNombre: 'Modelos locais',
       cuandoFilas: {
         gemini: 'você quer começar de graça, sem cartão, com os modelos do Google (AI Studio).',
-        groq: 'você quer um plano gratuito sem cartão para modelos abertos como o Llama 3.3 70B.',
+        groq: 'você quer um plano gratuito para modelos abertos como o gpt-oss-120b.',
         openrouter:
           'você quer testar muitos modelos de empresas diferentes com uma só conta e uma só chave; os marcados «:free» não custam nada.',
-        mistral:
-          'você quer os modelos da Mistral e um uso leve basta (o plano gratuito tem limites baixos).',
-        cerebras: 'você quer uma camada gratuita para um modelo aberto grande como o gpt-oss-120b.',
+        mistral: 'você quer os modelos da Mistral e aceita pagar: a API não tem mais uso gratuito.',
+        cerebras:
+          'você quer testar um modelo aberto grande como o gpt-oss-120b com 5 USD de crédito; pede uma forma de pagamento.',
         huggingface:
           'você já usa o Hugging Face e quer os modelos dele, pagando por uso ou com os créditos mensais de uma conta PRO.',
         cloudflare:
           'você quer uma cota diária gratuita (10 000 neurônios por dia) sem pagar de início.',
         nvidia:
-          'você já tem conta na NVIDIA ou quer os modelos dela; começa com créditos de teste.',
+          'você já tem conta na NVIDIA ou quer os modelos dela; o acesso para testes é gratuito.',
         omniroute:
           'você usa vários provedores ou cotas gratuitas e quer um só endereço local para todos.',
         local:
@@ -12318,17 +12318,19 @@ export const pt: Textos = {
       limites: {
         gemini:
           'Camada gratuita no AI Studio, sem cartão, com limites por minuto e por dia que variam conforme o modelo.',
-        groq: 'Plano gratuito, sem cartão, com limites por minuto e por dia para cada modelo.',
+        groq: 'Plano gratuito com limites por minuto e por dia para cada modelo; consulte os atuais no seu console.',
         openrouter:
-          'Modelos com «:free»: 20 requisições por minuto e 50 por dia (1000 por dia se comprar pelo menos 10 créditos).',
-        mistral: 'Plano gratuito com limites de uso baixos; consulte os atuais no seu console.',
+          'Modelos gratuitos («openrouter/free» escolhe um para você): 20 requisições por minuto e 50 por dia (1000 por dia se comprar pelo menos 10 créditos).',
+        mistral:
+          'A API não tem mais uso gratuito: a chave só responde com créditos pré-pagos ou com um plano Pro ou Team.',
         cerebras:
-          'Camada gratuita com limites de requisições e de tokens; consulte os atuais no seu painel.',
-        huggingface: 'Pago por uso; as contas PRO e de equipe incluem créditos mensais.',
+          '5 USD de crédito de teste que expiram em 30 dias; antes é preciso adicionar uma forma de pagamento verificada.',
+        huggingface:
+          'Pago por uso: as contas gratuitas compram créditos; as PRO e de equipe incluem 2 USD por mês.',
         cloudflare:
           '10 000 neurônios grátis por dia (reiniciam às 00:00 UTC); alguns modelos exigem uma forma de pagamento.',
         nvidia:
-          'Créditos de teste para desenvolvedores e limite de requisições por minuto; consulte o atual em build.nvidia.com.',
+          'Acesso gratuito para testes e protótipos com o Programa de Desenvolvedores da NVIDIA; consulte os limites atuais em build.nvidia.com.',
       },
     },
     explorador: {

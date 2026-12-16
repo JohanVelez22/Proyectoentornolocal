@@ -83,20 +83,20 @@ export const PRESETS_COMPATIBLES: readonly PresetCompatible[] = [
   {
     nombre: 'Mistral',
     urlBase: 'https://api.mistral.ai/v1',
+    // 16-dic-2026: su API ya no tiene uso gratuito (hace falta prepago o un plan Pro o Team).
     documentacion: 'https://docs.mistral.ai/api/',
-    gratis: true,
   },
   {
     nombre: 'Google Gemini',
     urlBase: 'https://generativelanguage.googleapis.com/v1beta/openai/',
-    documentacion: 'https://ai.google.dev/gemini-api/docs/openai',
+    documentacion: 'https://aistudio.google.com/docs/openai',
     gratis: true,
   },
   {
     nombre: 'Cerebras',
     urlBase: 'https://api.cerebras.ai/v1',
+    // 16-dic-2026: da 5 USD de crédito de prueba (30 días) tras añadir un método de pago.
     documentacion: 'https://inference-docs.cerebras.ai/resources/openai',
-    gratis: true,
   },
   {
     nombre: 'Hugging Face',
@@ -112,14 +112,16 @@ export const PRESETS_COMPATIBLES: readonly PresetCompatible[] = [
     gratis: true,
   },
   {
-    // P11: capa gratuita con su propia clave; dirección de su documentación oficial.
+    // P11: capa gratuita (sin método de pago enlazado) con su propia clave; dirección de su
+    // documentación oficial (docs.sambanova.ai/docs/en/get-started/api-keys-urls, 16-dic-2026).
     nombre: 'SambaNova',
     urlBase: 'https://api.sambanova.ai/v1',
     documentacion: 'https://docs.sambanova.ai/',
     gratis: true,
   },
   {
-    // P11: la clave de prueba de Cohere es gratuita (con límites); API de compatibilidad con OpenAI.
+    // P11: la clave de prueba de Cohere es gratuita (20 peticiones por minuto y 1000 llamadas al
+    // mes, según docs.cohere.com/docs/rate-limits el 16-dic-2026); API de compatibilidad con OpenAI.
     nombre: 'Cohere',
     urlBase: 'https://api.cohere.ai/compatibility/v1',
     documentacion: 'https://docs.cohere.com/docs/compatibility-api',
