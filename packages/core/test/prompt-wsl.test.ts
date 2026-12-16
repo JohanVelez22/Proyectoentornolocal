@@ -141,8 +141,8 @@ describe('estado y detalle', () => {
     const v = await svc.vistaTema('Ubuntu', 'johan', 'ohmyzsh', 'agnoster');
     await svc.aplicarTema('Ubuntu', 'johan', 'ohmyzsh', 'agnoster', v.huellaBase, v.huella, true);
     const u = (await svc.detalle('Ubuntu')).usuarios[0]!;
-    expect(u.zshrc).toEqual({ existe: true, tema: 'agnoster' });
-    expect(u.bashrc).toEqual({ existe: false, tema: null });
+    expect(u.zshrc).toEqual({ existe: true, tema: 'agnoster', anterior: { tema: null } });
+    expect(u.bashrc).toEqual({ existe: false, tema: null, anterior: null });
   });
 
   it('distribución fuera de la lista (o interna, o con otro texto): wsl.distro_invalida', async () => {
@@ -513,5 +513,65 @@ describe('tema en ~/.zshrc con el patrón de archivos ajenos', () => {
     const v = await svc.vistaTema('Ubuntu', 'johan', 'ohmybash', 'agnoster');
     expect(v.ruta).toBe(path.join(home(), '.bashrc'));
     expect(v.despues).toContain('OSH_THEME="agnoster"');
+  });
+
+  // «Volver al aspecto anterior»: la pantalla sabe SI hay a qué volver y a qué (para ofrecer el
+  // botón solo entonces y decirlo antes de escribir); lo que restaura es solo el bloque marcado.
+  it('aspecto anterior: nada antes de aplicar; después, el de antes (sin tema o el tema previo)', async () => {
+    const zshrc = async () => (await svc.detalle('Ubuntu')).usuarios[0]!.zshrc;
+    expect((await zshrc()).anterior).toBeNull();
+    const a = await svc.vistaTema('Ubuntu', 'johan', 'ohmyzsh', 'ys');
+    await svc.aplicarTema('Ubuntu', 'johan', 'ohmyzsh', 'ys', a.huellaBase, a.huella, true);
+    expect(await zshrc()).toMatchObject({ tema: 'ys', anterior: { tema: null } });
+    const b = await svc.vistaTema('Ubuntu', 'johan', 'ohmyzsh', 'agnoster');
+    await svc.aplicarTema('Ubuntu', 'johan', 'ohmyzsh', 'agnoster', b.huellaBase, b.huella, true);
+    expect(await zshrc()).toMatchObject({ tema: 'agnoster', anterior: { tema: 'ys' } });
+    const d = await svc.deshacerVista('Ubuntu', 'johan', 'ohmyzsh');
+    expect(d.temaAnterior).toBe('ys');
+  });
+
+  it('volver al aspecto anterior deja el archivo EXACTAMENTE como estaba antes de aplicar', async () => {
+    const original = await readFile(path.join(home(), '.zshrc'), 'utf8');
+    const v = await svc.vistaTema('Ubuntu', 'johan', 'ohmyzsh', 'agnoster');
+    await svc.aplicarTema('Ubuntu', 'johan', 'ohmyzsh', 'agnoster', v.huellaBase, v.huella, true);
+    const d = await svc.deshacerVista('Ubuntu', 'johan', 'ohmyzsh');
+    expect(d.temaAnterior).toBeNull();
+    expect(d.despues).toBe(original);
+    const r = await svc.deshacer('Ubuntu', 'johan', 'ohmyzsh', d.huellaBase, d.huella, true);
+    expect(r).toMatchObject({ cambiado: true, modo: 'restaurado' });
+    expect(await readFile(v.ruta, 'utf8')).toBe(original);
+    // Solo wsl.exe con comandos constantes (usuario, modo y chmod): nada más se ejecutó.
+    for (const [exe, args] of ejecutar.mock.calls) {
+      expect(exe).toBe(WSL_EXE);
+      expect(args.slice(0, 5)).toEqual(['-d', 'Ubuntu', '--exec', 'sh', '-c']);
+      expect(args[5]).toMatch(
+        /^(id -un|stat -c %a ~\/\.zshrc|chmod 600 ~\/\.zshrc|id -un; for .*)$/,
+      );
+    }
+  });
+
+  it('lo que la persona escribió después (fuera y DENTRO de las marcas) no se pierde al volver', async () => {
+    const v = await svc.vistaTema('Ubuntu', 'johan', 'ohmyzsh', 'agnoster');
+    await svc.aplicarTema('Ubuntu', 'johan', 'ohmyzsh', 'agnoster', v.huellaBase, v.huella, true);
+    const editado = (await readFile(v.ruta, 'utf8'))
+      .replace('ZSH_THEME="agnoster"\n', 'ZSH_THEME="agnoster"\nexport EDITOR=nano\n')
+      .concat('alias gs="git status"\n');
+    await writeFile(v.ruta, editado);
+    const d = await svc.deshacerVista('Ubuntu', 'johan', 'ohmyzsh');
+    await svc.deshacer('Ubuntu', 'johan', 'ohmyzsh', d.huellaBase, d.huella, true);
+    const final = await readFile(v.ruta, 'utf8');
+    expect(final).not.toContain('WolfCore Dev');
+    expect(final).not.toContain('agnoster');
+    expect(final).toBe(
+      `${ZSHRC.replace('source $ZSH', 'export EDITOR=nano\nsource $ZSH')}alias gs="git status"\n`,
+    );
+  });
+
+  it('si el aspecto anterior ya es el de ahora, no se ofrece volver', async () => {
+    const v = await svc.vistaTema('Ubuntu', 'johan', 'ohmyzsh', 'ys');
+    await svc.aplicarTema('Ubuntu', 'johan', 'ohmyzsh', 'ys', v.huellaBase, v.huella, true);
+    // La persona quita el bloque a mano: el archivo ya está como antes de aplicar.
+    await writeFile(v.ruta, ZSHRC);
+    expect((await svc.detalle('Ubuntu')).usuarios[0]!.zshrc.anterior).toBeNull();
   });
 });

@@ -7,7 +7,8 @@ import type {
   VistaDeshacerWsl,
   VistaTemaWsl,
 } from '@pel/core';
-import { NAlert, NButton, NRadioButton, NRadioGroup, NTag, useDialog } from 'naive-ui';
+import { ArrowUndoOutline } from '@vicons/ionicons5';
+import { NAlert, NButton, NIcon, NRadioButton, NRadioGroup, NTag, useDialog } from 'naive-ui';
 import { computed, h, onMounted, ref, watch } from 'vue';
 import { api } from '../../api';
 import { useAccion } from '../../composables/useAccion';
@@ -21,11 +22,14 @@ import BloqueComando from '../comun/BloqueComando.vue';
  * Oh My Zsh / Oh My Bash dentro de WSL (G2t). Detecta la distribución, su shell y lo que ya hay;
  * enseña el comando OFICIAL exacto y, solo con la confirmación explícita, lo ejecuta dentro de la
  * distribución elegida (sin administrador). El tema se escribe en un bloque marcado de ~/.zshrc o
- * ~/.bashrc con vista previa, copia con fecha y «Deshacer». La ventana solo manda nombres: el
- * núcleo vuelve a comprobar distribución, usuario y tema, y el comando que se ejecuta es constante.
+ * ~/.bashrc con vista previa y copia con fecha. «Volver al aspecto anterior» solo sale cuando hay
+ * a qué volver (lo dice el núcleo) y solo cambia ese bloque: lo que la persona escribió después se
+ * conserva. La ventana solo manda nombres: el núcleo vuelve a comprobar distribución, usuario y
+ * tema, y el comando que se ejecuta es constante.
  */
 const t = textos.herramientas.promptWsl;
 const ta = textos.herramientas.archivoAjeno;
+const tv = textos.p12.wsl;
 const dialog = useDialog();
 const { ejecutar, ocupado } = useAccion();
 
@@ -40,6 +44,8 @@ const detalle = ref<DetallePromptWsl | null>(null);
 const comando = ref<ComandoInstalarWsl | null>(null);
 const temas = ref<string[]>([]);
 const resultado = ref<string | null>(null);
+/** Tras aplicar un tema se recuerda, junto al resultado, cómo volver atrás. */
+const pistaVolver = ref(false);
 const panel = ref<{
   modo: 'poner' | 'quitar' | 'deshacer';
   tema: string | null;
@@ -54,6 +60,12 @@ const temaEnUso = computed(() =>
   programa.value === 'ohmyzsh'
     ? (actual.value?.zshrc.tema ?? null)
     : (actual.value?.bashrc.tema ?? null),
+);
+/** A qué se puede volver (null: nada que deshacer); lo calcula el núcleo con la última copia. */
+const anterior = computed(() =>
+  programa.value === 'ohmyzsh'
+    ? (actual.value?.zshrc.anterior ?? null)
+    : (actual.value?.bashrc.anterior ?? null),
 );
 const requisitos = computed(() =>
   programa.value === 'ohmyzsh' ? ['zsh', 'git'] : ['bash', 'git'],
@@ -134,12 +146,14 @@ onMounted(async () => {
 watch(distro, () => {
   panel.value = null;
   resultado.value = null;
+  pistaVolver.value = false;
   propuesto = false;
   void cargarDetalle();
 });
 watch([programa, usuario], () => {
   panel.value = null;
   resultado.value = null;
+  pistaVolver.value = false;
   void cargarProgramaYTemas();
 });
 
@@ -189,6 +203,7 @@ async function verTema(tema: string | null): Promise<void> {
   const p = programa.value;
   if (!d || !u) return;
   resultado.value = null;
+  pistaVolver.value = false;
   const v = await ejecutar('wsl-vista', () => api().herramientas.promptWslVistaTema(d, u, p, tema));
   if (v) panel.value = { modo: tema === null ? 'quitar' : 'poner', tema, vista: v };
 }
@@ -198,6 +213,7 @@ async function verDeshacer(): Promise<void> {
   const u = usuario.value;
   if (!d || !u) return;
   resultado.value = null;
+  pistaVolver.value = false;
   const v = await ejecutar('wsl-vista', () =>
     api().herramientas.promptWslDeshacerVista(d, u, programa.value),
   );
@@ -218,7 +234,8 @@ async function escribir(): Promise<void> {
   );
   if (!r) return;
   resultado.value =
-    pn.modo === 'deshacer' ? ta.hechoDeshacer : r.respaldo ? ta.hechoCopia(r.respaldo) : ta.hecho;
+    pn.modo === 'deshacer' ? tv.volverHecho : r.respaldo ? ta.hechoCopia(r.respaldo) : ta.hecho;
+  pistaVolver.value = pn.modo !== 'deshacer' && r.cambiado;
   panel.value = null;
   await cargarDetalle();
 }
@@ -228,15 +245,17 @@ function abrirTerminal(): void {
   if (d) void ejecutar('wsl-terminal', () => api().herramientas.wslAbrir(d));
 }
 
-function copiaDe(v: VistaTemaWsl | VistaDeshacerWsl): string {
-  return 'copia' in v ? v.copia : '';
+/** Qué va a pasar al volver: el tema que regresa o, sin tema anterior, que se quita el de WolfCore. */
+function textoVolver(v: VistaTemaWsl | VistaDeshacerWsl): string {
+  const tema = 'temaAnterior' in v ? v.temaAnterior : null;
+  return tema ? tv.volverTema.replace('{tema}', tema) : tv.volverSinTema;
 }
 </script>
 
 <template>
   <section class="wsl" aria-labelledby="prompt-wsl-titulo" data-testid="prompt-wsl">
     <h3 id="prompt-wsl-titulo" class="titulo">{{ t.titulo }}</h3>
-    <p class="herr-tenue">{{ t.intro }}</p>
+    <p class="herr-tenue">{{ tv.intro }}</p>
 
     <p v-if="estado && estado.estado === 'no-disponible'" class="herr-tenue" data-testid="wsl-sin">
       {{ t.sinWsl }}
@@ -334,7 +353,20 @@ function copiaDe(v: VistaTemaWsl | VistaDeshacerWsl): string {
               />
               <p class="herr-tenue">{{ t.temaAyuda }}</p>
             </template>
-            <div class="herr-fila">
+            <div v-if="anterior || temaEnUso" class="herr-fila">
+              <!-- Solo cuando hay a qué volver: antes «Deshacer» salía siempre y no decía qué deshacía. -->
+              <NButton
+                v-if="anterior"
+                ghost
+                :loading="ocupado('wsl-vista')"
+                data-testid="wsl-volver"
+                @click="verDeshacer"
+              >
+                <template #icon
+                  ><NIcon><ArrowUndoOutline /></NIcon
+                ></template>
+                {{ tv.volver }}
+              </NButton>
               <NButton
                 v-if="temaEnUso"
                 type="error"
@@ -345,21 +377,13 @@ function copiaDe(v: VistaTemaWsl | VistaDeshacerWsl): string {
               >
                 {{ t.quitar }}
               </NButton>
-              <NButton
-                ghost
-                :loading="ocupado('wsl-vista')"
-                data-testid="wsl-deshacer"
-                @click="verDeshacer"
-              >
-                {{ ta.deshacer }}
-              </NButton>
             </div>
           </template>
 
           <div v-if="panel" class="panel" data-testid="wsl-panel">
             <div class="herr-etiqueta">{{ ta.vistaPrevia }}</div>
-            <NAlert v-if="panel.modo === 'deshacer'" type="warning">
-              {{ ta.deshacerAviso(copiaDe(panel.vista)) }}
+            <NAlert v-if="panel.modo === 'deshacer'" type="info" data-testid="wsl-volver-aviso">
+              {{ textoVolver(panel.vista) }} {{ tv.volverConserva }}
             </NAlert>
             <p v-if="!panel.vista.cambia" class="herr-tenue">{{ ta.sinCambios }}</p>
             <VistaDiff v-else :lineas="panel.vista.diff" :ruta="panel.vista.ruta" />
@@ -371,7 +395,7 @@ function copiaDe(v: VistaTemaWsl | VistaDeshacerWsl): string {
                 data-testid="wsl-escribir"
                 @click="escribir"
               >
-                {{ panel.modo === 'deshacer' ? ta.volverCopia : ta.escribir }}
+                {{ panel.modo === 'deshacer' ? tv.volver : ta.escribir }}
               </NButton>
               <NButton @click="panel = null">{{ textos.acciones.cancelar }}</NButton>
             </div>
@@ -382,6 +406,9 @@ function copiaDe(v: VistaTemaWsl | VistaDeshacerWsl): string {
       <div v-if="resultado" class="resultado">
         <p class="herr-ok" role="status" data-testid="wsl-resultado">{{ resultado }}</p>
         <p class="herr-tenue">{{ ta.nuevaTerminal }}</p>
+        <p v-if="pistaVolver && anterior" class="herr-tenue" data-testid="wsl-volver-pista">
+          {{ tv.volverPista }}
+        </p>
       </div>
 
       <div class="herr-fila">

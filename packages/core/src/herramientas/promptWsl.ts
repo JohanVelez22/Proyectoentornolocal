@@ -157,10 +157,20 @@ export interface EstadoPromptWsl {
   distros: DistroPrompt[];
 }
 
+/**
+ * A qué vuelve «Volver al aspecto anterior»: el tema del bloque de WolfCore Dev que había antes del
+ * último cambio (`tema` null: no había bloque, es decir, el aspecto propio de la persona).
+ */
+export interface AspectoAnteriorWsl {
+  tema: string | null;
+}
+
 export interface ArchivoRcWsl {
   existe: boolean;
   /** Tema que puso WolfCore en el bloque (null: sin bloque). */
   tema: string | null;
+  /** null: no hay a qué volver (nunca se cambió aquí, o el archivo ya está como antes). */
+  anterior: AspectoAnteriorWsl | null;
 }
 
 export interface UsuarioWsl {
@@ -207,6 +217,8 @@ export interface VistaTemaWsl extends VistaAjena {
 
 export interface VistaDeshacerWsl extends VistaTemaWsl {
   copia: string;
+  /** Tema al que se vuelve (null: se quita el bloque y queda el aspecto propio de la persona). */
+  temaAnterior: string | null;
 }
 
 export interface DepsPromptWsl {
@@ -361,14 +373,24 @@ export class PromptWsl {
     return path.join(this.d.raiz(distro), 'home', usuario);
   }
 
-  private async leerRc(
-    home: string,
-    archivo: string,
-  ): Promise<ArchivoRcWsl & { texto: string | null }> {
-    const texto = await leerPerfil(path.join(home, archivo), { raizSinEnlaces: home }).catch(
-      () => null,
-    );
-    return { existe: texto !== null, tema: null, texto };
+  /**
+   * Estado de un rc: si existe, el tema del bloque y a qué se puede volver. Lo anterior sale de la
+   * última copia con fecha (la que se guarda justo antes de cada cambio hecho aquí): solo se mira
+   * su bloque marcado, nunca se copia el archivo entero. Solo lectura.
+   */
+  private async leerRc(home: string, programa: ProgramaShell): Promise<ArchivoRcWsl> {
+    const ruta = path.join(home, PROGRAMA[programa].rc);
+    const texto = await leerPerfil(ruta, { raizSinEnlaces: home }).catch(() => null);
+    const tema = temaDeBloqueShell(texto, programa);
+    let anterior: AspectoAnteriorWsl | null = null;
+    if (texto !== null) {
+      const copia = await ultimaCopiaAjena(ruta, { raizSinEnlaces: home }).catch(() => null);
+      if (copia) {
+        const previo = temaDeBloqueShell(copia.texto, programa);
+        if (previo !== tema) anterior = { tema: previo };
+      }
+    }
+    return { existe: texto !== null, tema, anterior };
   }
 
   /** Shell de inicio de sesión de cada usuario (`/etc/passwd`, solo lectura, con tope de tamaño). */
@@ -401,15 +423,13 @@ export class PromptWsl {
     const usuarios: UsuarioWsl[] = [];
     for (const u of await this.nombresUsuario(distro.nombre)) {
       const home = this.carpetaUsuario(distro.nombre, u);
-      const zsh = await this.leerRc(home, PROGRAMA.ohmyzsh.rc);
-      const bash = await this.leerRc(home, PROGRAMA.ohmybash.rc);
       usuarios.push({
         nombre: u,
         shell: shells.get(u) ?? null,
         ohMyZsh: await esDirectorio(path.join(home, PROGRAMA.ohmyzsh.carpeta)),
         ohMyBash: await esDirectorio(path.join(home, PROGRAMA.ohmybash.carpeta)),
-        zshrc: { existe: zsh.existe, tema: temaDeBloqueShell(zsh.texto, 'ohmyzsh') },
-        bashrc: { existe: bash.existe, tema: temaDeBloqueShell(bash.texto, 'ohmybash') },
+        zshrc: await this.leerRc(home, 'ohmyzsh'),
+        bashrc: await this.leerRc(home, 'ohmybash'),
       });
     }
     return {
@@ -554,7 +574,7 @@ export class PromptWsl {
   }
 
   /**
-   * «Deshacer»: solo el BLOQUE de WolfCore. Con el tema que traía la última copia (null: sin
+   * «Volver al aspecto anterior» (deshacer): solo el BLOQUE de WolfCore. Con el tema que traía la última copia (null: sin
    * bloque) se vuelve a calcular sobre el archivo tal como está ahora, así lo que se haya cambiado
    * fuera después se conserva.
    */
@@ -613,7 +633,14 @@ export class PromptWsl {
     const o = await this.objetivo(nombre, usuario, programa);
     const { nombre: copia, texto } = await ultimaCopiaAjena(o.ruta, this.opciones(o.home));
     const v = await vistaAjena(o.ruta, this.calcularDeshacer(o, texto), this.opciones(o.home));
-    return { ...v, distro: o.distro, usuario: o.usuario, programa: o.programa, copia };
+    return {
+      ...v,
+      distro: o.distro,
+      usuario: o.usuario,
+      programa: o.programa,
+      copia,
+      temaAnterior: temaDeBloqueShell(texto, o.programa),
+    };
   }
 
   async deshacer(
