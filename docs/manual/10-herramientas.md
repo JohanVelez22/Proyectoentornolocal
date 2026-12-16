@@ -15,7 +15,7 @@ La pantalla **Herramientas** reúne utilidades diarias pensadas para desarrollad
 
 ### Catálogo completo por sección
 
-Hay **46 tarjetas** repartidas en las 5 secciones (las tarjetas **Comparar**, **QR** y **Guías** reúnen varias herramientas en pestañas). Cada sección se lista en el orden en que aparece en pantalla.
+Hay **47 tarjetas** repartidas en las 5 secciones (las tarjetas **Comparar**, **QR** y **Guías** reúnen varias herramientas en pestañas). Cada sección se lista en el orden en que aparece en pantalla.
 
 #### Código
 
@@ -34,6 +34,7 @@ Hay **46 tarjetas** repartidas en las 5 secciones (las tarjetas **Comparar**, **
 - **JSON:** formatea, valida (indicando línea y columna de error), minifica y muestra el árbol interactivo.
 - **Vista previa de Markdown:** escribe Markdown y ve la vista renderizada al lado (el HTML crudo se muestra como texto y las imágenes no se cargan).
 - **Cron:** explica una expresión cron en palabras sencillas, la arma con opciones guiadas y muestra sus próximas 5 ejecuciones y la línea para Laravel. Detalle en «Cron (Código)», más abajo.
+- **Colores:** pasa un color entre HEX, RGB, HSL y OKLCH, mide el contraste WCAG entre texto y fondo con una muestra real, propone el color accesible más cercano y arma una paleta. Detalle en «Colores (Código)», más abajo.
 - **Área de juego:** tiene dos modos. **Editor** ejecuta un fragmento de PHP, JavaScript (Node) o Python en este equipo con el intérprete que tenga instalado (no es un entorno aislado: el aviso lo recuerda). **Retos** son preguntas cortas de **PHP**, **JavaScript**, **Python**, **SQL** y **Git** (16 por lenguaje, en niveles **Fácil**, **Medio** y **Difícil**): **¿Qué imprime?**, **Complete el hueco**, **¿En qué línea está el error?** y **Elija la orden correcta**, con opción múltiple. Tras cada respuesta se marca en verde la correcta (y en rojo la elegida si falló) y aparece la explicación; cada acierto suma 10, 20 o 30 puntos según el nivel y alarga la **Racha**, que vuelve a cero al fallar. El **Récord** (mejores puntos y racha) se guarda solo en este equipo. Los retos no ejecutan nada ni usan internet; las explicaciones están en español y en inglés (en los demás idiomas, en inglés).
 - **Dígito de verificación del NIT:** escriba un NIT de Colombia (con o sin puntos, comas o espacios) y verá su dígito de verificación (DV) según la fórmula de la DIAN (pesos 3, 7, 13, 17, 19, 23, 29, 37, 41, 43, 47, 53, 59, 67 y 71 de derecha a izquierda, módulo 11) y el NIT completo formateado (`800.197.268-4`), con botones para copiarlo con o sin puntos. Si escribe el NIT con guion y dígito, comprueba si ese dígito es el correcto; **Ver el cálculo** muestra la suma y el residuo. La **cédula no tiene dígito de verificación**: el DV solo existe para el NIT, aunque una persona natural use su cédula como NIT. Todo se calcula en el equipo, sin consultar el RUT.
 - **Lista ↔ comas:** pegue una columna de Excel (una por línea) y obtendrá los valores separados por comas, listos para una consulta SQL o una celda; si pega un texto separado por comas, punto y coma o tabuladores (una fila de Excel), lo vuelve una lista, uno por línea. La dirección se detecta sola (**Invertir dirección** la fuerza y **Dirección automática** la devuelve) e **Intercambiar** pasa el resultado arriba para convertirlo de vuelta. Se quitan los retornos de carro (`\r`) que añade Excel; con varias filas y columnas, cada celda es un elemento. Opciones: separador de salida (coma, coma y espacio, punto y coma, tabulador o salto de línea), comillas (**Automáticas**, ninguna, simples o dobles), **Escapar comillas internas** (`O'Brien` → `'O''Brien'`), **Quitar duplicados**, **Quitar vacíos**, **Recortar espacios**, **Ordenar** y **Envolver en IN ( … ) para SQL**. Con **Automáticas**, en modo SQL se ponen comillas simples salvo que todos los elementos sean números (un código con ceros a la izquierda, como `007`, no cuenta como número). Muestra cuántos elementos hay (y cuántos duplicados o vacíos se quitaron) y **Copiar resultado**. También convierte de vuelta su propio resultado (`IN ('a', 'b')` → lista). Todo ocurre en el equipo, sin conexión.
@@ -257,6 +258,18 @@ Sirve para entender o escribir el horario de una tarea que se repite (el `cronta
 - **Armar con opciones:** elija cómo se repite (cada cierto número de minutos u horas, todos los días, algunos días de la semana o un día de cada mes) y complete la hora: la expresión se escribe sola.
 - **Para el programador de Laravel:** la línea lista para `routes/console.php`. Siempre sale la forma `->cron('…')` y, cuando existe, el método directo (`->dailyAt('13:00')`, `->everyFiveMinutes()`…). Cambie `inspire` por su comando.
 - **Lo que no admite:** segundos (un sexto campo) ni la sintaxis de Quartz (`?`, `L`, `W`, `#`); `@reboot` no tiene horario que calcular. En esos casos el mensaje dice qué campo falla y por qué.
+
+### Colores (Código)
+
+Para el trabajo diario con colores de una web: convertirlos, comprobar que el texto se lee y sacar tonos que combinen. Todo se calcula en su equipo. Al abrirla trae un ejemplo (azul sobre blanco) para que vea enseguida cómo funciona.
+
+- **Color del texto** y **Color del fondo:** escriba cada uno en cualquiera de los cuatro formatos (`#2563EB`, `rgb(37, 99, 235)`, `hsl(221, 83%, 53%)` u `oklch(55% 0.21 263)`) o use el cuadro de color de la izquierda. Debajo salen los cuatro formatos, cada uno con su botón de copiar. **Intercambiar texto y fondo** les da la vuelta.
+- **Tomar de la pantalla:** el cuentagotas toma el color de cualquier punto de la pantalla (`Esc` cancela). El botón solo aparece si el sistema lo permite.
+- **Contraste:** la razón entre los dos colores (de 1:1 a 21:1) y si cumple los cuatro niveles de WCAG: AA y AAA, para texto normal y para texto grande. Cada nivel dice **Cumple** o **No cumple** con palabras, no solo con color, y el número no se redondea a favor (4,49 no cumple 4,5).
+- **Así se ve:** un título, un párrafo y un botón pintados con sus dos colores, para juzgarlo con sus propios ojos.
+- **Sugerencia:** si no cumple AA (o cumple AA y no AAA), propone el color más parecido que sí cumple: mismo tono, solo cambia la luminosidad lo mínimo. **Usar este color** lo aplica. Con algunos fondos (un gris medio) ningún color llega a AAA, y entonces lo dice.
+- **Paleta del color del texto:** una escala de nueve tonos de claro a oscuro y las combinaciones complementaria, análogas y tríada. Un clic en una muestra copia su código.
+- **Qué debe saber:** la transparencia (`rgba`, `#RRGGBBAA`) no se tiene en cuenta y se avisa; un OKLCH que la pantalla no puede mostrar se cambia por el más parecido y también se avisa. No reconoce nombres de color como `red`.
 
 ## Ejemplo
 

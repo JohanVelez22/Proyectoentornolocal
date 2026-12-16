@@ -41,6 +41,7 @@ export const TARJETAS_POR_SECCION: Record<SeccionHerramientas, readonly string[]
     'json',
     'markdown',
     'cron',
+    'colores',
     'areaJuego',
     'analizadorUrl',
     'nit',
@@ -151,6 +152,7 @@ export const CLAVES_TECNICAS: Readonly<Record<string, string>> = {
   wsl: 'linux ubuntu',
   windowsSandbox: 'sandbox wsb vm maquina virtual desechable aislado',
   cron: 'crontab cronjob laravel schedule scheduler',
+  colores: 'hex rgb hsl oklch wcag aa aaa css eyedropper',
 };
 
 /** Minúsculas y sin tildes: «Túneles» y «tuneles» son lo mismo. */
@@ -232,6 +234,7 @@ export const HERRAMIENTAS_ANCHAS: readonly string[] = [
   'entorno',
   'agenda',
   'cron',
+  'colores',
 ];
 
 export type AnchoCajon = 'pequeno' | 'mediano' | 'grande';

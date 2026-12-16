@@ -33,6 +33,7 @@ describe('Herramientas por secciones (D38a)', () => {
         'json',
         'markdown',
         'cron',
+        'colores',
         'areaJuego',
         'analizadorUrl',
         'nit',

@@ -13,6 +13,7 @@ import {
   Cube,
   DocumentAttach,
   CodeSlash,
+  ColorPalette,
   Desktop,
   Globe,
   DocumentText,
@@ -146,6 +147,7 @@ const componentes: Record<Clave, Component> = {
     () => import('../componentes/herramientas/EdicionWindows.vue'),
   ),
   cron: defineAsyncComponent(() => import('../componentes/herramientas/Cron.vue')),
+  colores: defineAsyncComponent(() => import('../componentes/herramientas/Colores.vue')),
 };
 
 /** Icono de cada tarjeta (las unificadas, `comparar` y `guias`, tienen el suyo). */
@@ -196,6 +198,7 @@ const iconos: Record<string, Component> = {
   editor: Create,
   editorPdf: Pencil,
   cron: Timer,
+  colores: ColorPalette,
 };
 
 /** Nombre y descripción de una tarjeta: las unificadas tienen los suyos; el resto, los de su herramienta. */
