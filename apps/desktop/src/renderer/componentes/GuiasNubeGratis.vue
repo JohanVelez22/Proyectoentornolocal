@@ -13,7 +13,7 @@ import {
 import Callout from './Callout.vue';
 
 /**
- * Guías rápidas de los proveedores en la nube con capa gratuita: una tarjeta idéntica por
+ * Guías rápidas de los proveedores en la nube (primero los gratuitos): una tarjeta idéntica por
  * proveedor con el enlace oficial para crear la clave, su dirección compatible con OpenAI, el
  * modelo recomendado, sus límites en una línea y el botón que rellena el formulario. Todo el texto
  * se muestra como texto plano; el enlace se abre en el navegador externo.
@@ -22,6 +22,8 @@ const emit = defineEmits<{ plantilla: [nombre: string] }>();
 const t = textos.exploradorIa.nube;
 const tf = textos.p11d.ia;
 const { ejecutar } = useAccion();
+
+const TONO = { gratis: 'success', creditos: 'info', pago: 'default' } as const;
 
 const abrir = (g: GuiaNubeProveedor): void => {
   void ejecutar(`guia-${g.id}`, () => api().sistema.abrirUrl(g.claveUrl));
@@ -48,13 +50,8 @@ const abrirFree = (): void => {
       >
         <header class="cab">
           <h4>{{ g.preset }}</h4>
-          <NTag
-            size="small"
-            round
-            :bordered="false"
-            :type="g.tipo === 'gratis' ? 'success' : 'info'"
-          >
-            {{ g.tipo === 'gratis' ? t.gratis : t.creditos }}
+          <NTag size="small" round :bordered="false" :type="TONO[g.tipo]">
+            {{ t[g.tipo] }}
           </NTag>
         </header>
         <p class="limites">{{ t.limites[g.id as keyof typeof t.limites] }}</p>

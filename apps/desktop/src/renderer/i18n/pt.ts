@@ -12310,6 +12310,7 @@ export const pt: Textos = {
     nube: {
       gratis: 'Grátis',
       creditos: 'Com créditos',
+      pago: 'Pago',
       urlBase: 'Endereço',
       modelo: 'Modelo',
       crearClave: 'Criar a chave',

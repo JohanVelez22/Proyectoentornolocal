@@ -6892,6 +6892,7 @@ export const nlExtra: TextosParciales = {
     nube: {
       gratis: 'Gratis',
       creditos: 'Met tegoed',
+      pago: 'Betaald',
       urlBase: 'Adres',
       modelo: 'Model',
       crearClave: 'Sleutel aanmaken',

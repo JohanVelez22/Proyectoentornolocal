@@ -166,8 +166,8 @@ export interface GuiaNubeProveedor {
    * la clave y que el modelo recomendado sigue publicado y sin retirada anunciada.
    */
   verificado: string;
-  /** Sin pagar nada: «gratis»; de pago, con créditos de prueba o prepago: «creditos». */
-  tipo: 'gratis' | 'creditos';
+  /** Sin pagar nada: «gratis»; con un crédito de prueba: «creditos»; hay que pagar: «pago». */
+  tipo: 'gratis' | 'creditos' | 'pago';
   /**
    * P11: su capa gratuita puede usar lo que se envía para mejorar sus modelos (Google lo dice en
    * las condiciones de la capa gratuita de Gemini; en OpenRouter depende del proveedor que sirve
@@ -208,34 +208,6 @@ export const GUIAS_NUBE: readonly GuiaNubeProveedor[] = [
     entrena: true,
   },
   {
-    id: 'mistral',
-    preset: 'Mistral',
-    claveUrl: 'https://console.mistral.ai/api-keys',
-    // Alias oficial (hoy Mistral Small 4). Su API ya no tiene uso gratuito: prepago o plan de pago.
-    modelo: 'mistral-small-latest',
-    verificado: '2026-12-16',
-    tipo: 'creditos',
-  },
-  {
-    id: 'cerebras',
-    preset: 'Cerebras',
-    claveUrl: 'https://cloud.cerebras.ai/',
-    // 5 USD de crédito de prueba (30 días) tras añadir un método de pago verificado.
-    modelo: 'gpt-oss-120b',
-    verificado: '2026-12-16',
-    tipo: 'creditos',
-  },
-  {
-    id: 'huggingface',
-    preset: 'Hugging Face',
-    // El enlace de su documentación ya marca el permiso «Make calls to Inference Providers».
-    claveUrl:
-      'https://huggingface.co/settings/tokens/new?ownUserPermissions=inference.serverless.write&tokenType=fineGrained',
-    modelo: 'deepseek-ai/DeepSeek-V4.1-Flash',
-    verificado: '2026-12-16',
-    tipo: 'creditos',
-  },
-  {
     id: 'cloudflare',
     preset: 'Cloudflare Workers AI',
     // Página de Workers AI del panel («Use REST API»): da el token y el identificador de la cuenta.
@@ -253,6 +225,34 @@ export const GUIAS_NUBE: readonly GuiaNubeProveedor[] = [
     modelo: 'meta/llama-3.3-70b-instruct',
     verificado: '2026-12-16',
     tipo: 'gratis',
+  },
+  {
+    id: 'cerebras',
+    preset: 'Cerebras',
+    claveUrl: 'https://cloud.cerebras.ai/',
+    // 5 USD de crédito de prueba (30 días) tras añadir un método de pago verificado.
+    modelo: 'gpt-oss-120b',
+    verificado: '2026-12-16',
+    tipo: 'creditos',
+  },
+  {
+    id: 'mistral',
+    preset: 'Mistral',
+    claveUrl: 'https://console.mistral.ai/api-keys',
+    // Alias oficial (hoy Mistral Small 4). Su API ya no tiene uso gratuito: prepago o plan de pago.
+    modelo: 'mistral-small-latest',
+    verificado: '2026-12-16',
+    tipo: 'pago',
+  },
+  {
+    id: 'huggingface',
+    preset: 'Hugging Face',
+    // El enlace de su documentación ya marca el permiso «Make calls to Inference Providers».
+    claveUrl:
+      'https://huggingface.co/settings/tokens/new?ownUserPermissions=inference.serverless.write&tokenType=fineGrained',
+    modelo: 'deepseek-ai/DeepSeek-V4.1-Flash',
+    verificado: '2026-12-16',
+    tipo: 'pago',
   },
 ];
 

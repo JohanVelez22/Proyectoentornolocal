@@ -6722,6 +6722,7 @@ export const idExtra: TextosParciales = {
     nube: {
       gratis: 'Gratis',
       creditos: 'Dengan kredit',
+      pago: 'Berbayar',
       urlBase: 'Alamat',
       modelo: 'Model',
       crearClave: 'Buat kunci',

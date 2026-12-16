@@ -6184,6 +6184,7 @@ export const zhExtra: TextosParciales = {
     nube: {
       gratis: '免费',
       creditos: '含额度',
+      pago: '付费',
       urlBase: '地址',
       modelo: '模型',
       crearClave: '创建密钥',

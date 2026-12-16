@@ -6692,6 +6692,7 @@ export const trExtra: TextosParciales = {
     nube: {
       gratis: 'Ücretsiz',
       creditos: 'Kredili',
+      pago: 'Ücretli',
       urlBase: 'Adres',
       modelo: 'Model',
       crearClave: 'Anahtar oluştur',

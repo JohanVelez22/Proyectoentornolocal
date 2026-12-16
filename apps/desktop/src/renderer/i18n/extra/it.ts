@@ -6840,6 +6840,7 @@ export const itExtra: TextosParciales = {
     nube: {
       gratis: 'Gratis',
       creditos: 'Con crediti',
+      pago: 'A pagamento',
       urlBase: 'Indirizzo',
       modelo: 'Modello',
       crearClave: 'Crea la chiave',

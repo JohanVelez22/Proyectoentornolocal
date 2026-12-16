@@ -34,6 +34,7 @@ Para preparar una versión nueva: suba el número en los tres `package.json` (ra
 
 - IA local lista sin configurarla: «Preparar la IA local» elige el modelo adecuado para su equipo y lo instala con su permiso.
 - Guía para usar modelos gratuitos con Free LLM API, y plantillas de SambaNova y Cohere, con avisos de límites y de uso de datos.
+- Guías de IA en la nube comprobadas el 16 de diciembre de 2026: cada proveedor dice si es gratis, da un crédito de prueba o es de pago. Los modelos retirados de Groq y OpenRouter se cambiaron por otros vigentes.
 - Texto a voz usa las voces de Windows sin descargar nada, voces locales de hindi y chino y, con su cuenta, Azure AI Speech y ElevenLabs.
 - Claude Code, Codex y otros asistentes se conectan sin claves que caduquen. Antes de detener un servicio, cerrar un túnel o traer cambios de Git, le preguntan a usted.
 

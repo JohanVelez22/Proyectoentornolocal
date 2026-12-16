@@ -6834,6 +6834,7 @@ export const plExtra: TextosParciales = {
     nube: {
       gratis: 'Za darmo',
       creditos: 'Z kredytami',
+      pago: 'Płatne',
       urlBase: 'Adres',
       modelo: 'Model',
       crearClave: 'Utwórz klucz',

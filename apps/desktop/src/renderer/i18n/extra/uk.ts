@@ -6786,6 +6786,7 @@ export const ukExtra: TextosParciales = {
     nube: {
       gratis: 'Безкоштовно',
       creditos: 'З кредитами',
+      pago: 'Платно',
       urlBase: 'Адреса',
       modelo: 'Модель',
       crearClave: 'Створити ключ',

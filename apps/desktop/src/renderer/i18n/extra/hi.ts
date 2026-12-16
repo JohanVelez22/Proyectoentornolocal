@@ -6457,6 +6457,7 @@ export const hiExtra: TextosParciales = {
     nube: {
       gratis: 'निःशुल्क',
       creditos: 'क्रेडिट के साथ',
+      pago: 'सशुल्क',
       urlBase: 'पता',
       modelo: 'मॉडल',
       crearClave: 'कुंजी बनाएं',

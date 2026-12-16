@@ -37,12 +37,16 @@ describe('guías de la nube', () => {
       'gemini',
       'groq',
       'openrouter',
-      'mistral',
-      'cerebras',
-      'huggingface',
       'cloudflare',
       'nvidia',
+      'cerebras',
+      'mistral',
+      'huggingface',
     ]);
+    // Primero las gratuitas, después las de prueba y al final las de pago.
+    const orden = ['gratis', 'creditos', 'pago'];
+    const pos = GUIAS_NUBE.map((g) => orden.indexOf(g.tipo));
+    expect(pos).toEqual([...pos].sort());
     for (const g of GUIAS_NUBE) {
       const p = PRESETS_COMPATIBLES.find((x) => x.nombre === g.preset);
       expect(p, g.preset).toBeDefined();
@@ -76,9 +80,9 @@ describe('guías de la nube', () => {
     expect(g('gemini').modelo).toBe('gemini-flash-latest');
     expect(g('mistral').modelo).toBe('mistral-small-latest');
     // Mistral ya no da uso gratuito de la API y Cerebras da crédito de prueba con método de pago.
-    expect(g('mistral').tipo).toBe('creditos');
+    expect(g('mistral').tipo).toBe('pago');
     expect(g('cerebras').tipo).toBe('creditos');
-    expect(g('huggingface').tipo).toBe('creditos');
+    expect(g('huggingface').tipo).toBe('pago');
     expect(g('nvidia').tipo).toBe('gratis');
     expect(g('huggingface').claveUrl).toBe(
       'https://huggingface.co/settings/tokens/new?ownUserPermissions=inference.serverless.write&tokenType=fineGrained',

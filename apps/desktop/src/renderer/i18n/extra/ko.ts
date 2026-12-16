@@ -6591,6 +6591,7 @@ export const koExtra: TextosParciales = {
     nube: {
       gratis: '무료',
       creditos: '크레딧 포함',
+      pago: '유료',
       urlBase: '주소',
       modelo: '모델',
       crearClave: '키 만들기',

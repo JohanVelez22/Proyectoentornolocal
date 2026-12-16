@@ -6787,6 +6787,7 @@ export const ruExtra: TextosParciales = {
     nube: {
       gratis: 'Бесплатно',
       creditos: 'С кредитами',
+      pago: 'Платно',
       urlBase: 'Адрес',
       modelo: 'Модель',
       crearClave: 'Создать ключ',

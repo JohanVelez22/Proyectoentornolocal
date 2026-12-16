@@ -12252,6 +12252,7 @@ export const en: Textos = {
     nube: {
       gratis: 'Free',
       creditos: 'With credits',
+      pago: 'Paid',
       urlBase: 'Address',
       modelo: 'Model',
       crearClave: 'Create the key',

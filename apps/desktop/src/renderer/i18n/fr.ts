@@ -12609,6 +12609,7 @@ export const fr: Textos = {
     nube: {
       gratis: 'Gratuit',
       creditos: 'Avec crédits',
+      pago: 'Payant',
       urlBase: 'Adresse',
       modelo: 'Modèle',
       crearClave: 'Créer la clé',

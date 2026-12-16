@@ -6760,6 +6760,7 @@ export const jaExtra: TextosParciales = {
     nube: {
       gratis: '無料',
       creditos: 'クレジット付き',
+      pago: '有料',
       urlBase: 'アドレス',
       modelo: 'モデル',
       crearClave: 'キーを作成',

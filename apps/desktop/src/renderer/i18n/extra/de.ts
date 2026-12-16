@@ -6976,6 +6976,7 @@ export const deExtra: TextosParciales = {
     nube: {
       gratis: 'Kostenlos',
       creditos: 'Mit Guthaben',
+      pago: 'Kostenpflichtig',
       urlBase: 'Adresse',
       modelo: 'Modell',
       crearClave: 'Schlüssel erstellen',

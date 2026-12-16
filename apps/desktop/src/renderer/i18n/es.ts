@@ -12312,6 +12312,7 @@ export const es = {
     nube: {
       gratis: 'Gratis',
       creditos: 'Con créditos',
+      pago: 'De pago',
       urlBase: 'Dirección',
       modelo: 'Modelo',
       crearClave: 'Crear la clave',
