@@ -78,6 +78,13 @@ async function cargar(): Promise<void> {
 watch(abierto, (v) => {
   if (v) void cargar();
 });
+// Confiar desde otra sección de la tarjeta (Git, Tareas, Pruebas): esta no se queda con el aviso viejo.
+watch(
+  () => props.sitio.confiado,
+  () => {
+    if (abierto.value) void cargar();
+  },
+);
 
 async function bajarAlFinal(): Promise<void> {
   await nextTick();

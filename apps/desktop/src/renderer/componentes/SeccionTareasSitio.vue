@@ -79,6 +79,13 @@ async function recargar(): Promise<void> {
 watch(abierto, (v) => {
   if (v) void recargar();
 });
+// Confiar desde otra sección de la tarjeta (Git, Tareas, Pruebas): esta no se queda con el aviso viejo.
+watch(
+  () => props.sitio.confiado,
+  () => {
+    if (abierto.value) void recargar();
+  },
+);
 
 // Una ejecución terminó (programada o a mano): se vuelve a leer el estado y la próxima.
 let baja: (() => void) | null = null;
