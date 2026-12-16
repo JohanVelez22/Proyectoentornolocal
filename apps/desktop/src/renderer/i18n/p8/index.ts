@@ -6,16 +6,26 @@
  */
 import { textosColores } from './colores';
 import { textosCron } from './cron';
+import { textosTexto } from './texto';
 
 export type IdiomaP8 = keyof typeof textosCron;
 
 export function textosP8(i: IdiomaP8) {
   return {
-    lista: { cron: textosCron[i].tarjeta, colores: textosColores[i].tarjeta },
-    tarjetas: {},
-    pestanas: {},
-    palabrasClave: { cron: textosCron[i].claves, colores: textosColores[i].claves },
+    lista: {
+      cron: textosCron[i].tarjeta,
+      colores: textosColores[i].tarjeta,
+      ...textosTexto[i].lista,
+    },
+    tarjetas: { texto: textosTexto[i].tarjeta },
+    pestanas: { ...textosTexto[i].pestanas },
+    palabrasClave: {
+      cron: textosCron[i].claves,
+      colores: textosColores[i].claves,
+      ...textosTexto[i].claves,
+    },
     cron: textosCron[i],
     colores: textosColores[i],
+    texto: textosTexto[i],
   };
 }

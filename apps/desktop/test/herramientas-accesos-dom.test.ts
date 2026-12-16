@@ -47,6 +47,10 @@ vi.mock('../src/renderer/componentes/herramientas/Contrasenas.vue', doble('Contr
 vi.mock('../src/renderer/componentes/herramientas/Conversor.vue', doble('Conversor'));
 vi.mock('../src/renderer/componentes/herramientas/Cripto.vue', doble('Cripto'));
 vi.mock('../src/renderer/componentes/herramientas/Colores.vue', doble('Colores'));
+vi.mock('../src/renderer/componentes/herramientas/TextoFormato.vue', doble('TextoFormato'));
+vi.mock('../src/renderer/componentes/herramientas/TextoLineas.vue', doble('TextoLineas'));
+vi.mock('../src/renderer/componentes/herramientas/EntidadesHtml.vue', doble('EntidadesHtml'));
+vi.mock('../src/renderer/componentes/herramientas/BasesNumericas.vue', doble('BasesNumericas'));
 vi.mock('../src/renderer/componentes/herramientas/Cron.vue', doble('Cron'));
 vi.mock('../src/renderer/componentes/herramientas/Descomprimir.vue', doble('Descomprimir'));
 vi.mock('../src/renderer/componentes/herramientas/Diff.vue', doble('Diff'));

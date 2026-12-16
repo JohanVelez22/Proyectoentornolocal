@@ -22,6 +22,8 @@ export const PESTANAS_TARJETA = {
   clienteHttp: ['clienteHttp', 'inspectorHttp'],
   qr: ['qr', 'qrWifi'],
   guias: ['guiaHttp', 'guiaTuneles', 'guiaGit'],
+  // P8: todo lo de texto en una tarjeta; `listaComas` y `nit` conservan su id y abren su pestaña.
+  texto: ['texto', 'lineasTexto', 'entidadesHtml', 'basesNumericas', 'listaComas', 'nit'],
 } as const;
 export type TarjetaConPestanas = keyof typeof PESTANAS_TARJETA;
 
@@ -43,9 +45,8 @@ export const TARJETAS_POR_SECCION: Record<SeccionHerramientas, readonly string[]
     'cron',
     'colores',
     'areaJuego',
+    'texto',
     'analizadorUrl',
-    'nit',
-    'listaComas',
   ],
   red: [
     'clienteHttp',
@@ -153,6 +154,10 @@ export const CLAVES_TECNICAS: Readonly<Record<string, string>> = {
   windowsSandbox: 'sandbox wsb vm maquina virtual desechable aislado',
   cron: 'crontab cronjob laravel schedule scheduler',
   colores: 'hex rgb hsl oklch wcag aa aaa css eyedropper',
+  texto: 'camelcase pascalcase snake_case kebab-case slug uppercase lowercase utf-8 bytes',
+  lineasTexto: 'sort uniq dedupe',
+  entidadesHtml: 'html entities escape unescape amp nbsp lt gt',
+  basesNumericas: 'hex bin oct dec binary 0x 0b bits',
 };
 
 /** Minúsculas y sin tildes: «Túneles» y «tuneles» son lo mismo. */

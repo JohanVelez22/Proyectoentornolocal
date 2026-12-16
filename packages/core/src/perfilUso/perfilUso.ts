@@ -73,8 +73,6 @@ export const NIVEL_HERRAMIENTA: Readonly<Record<string, Exclude<PerfilBase, 'nov
   cripto: 'intermedio',
   chmod: 'intermedio',
   cron: 'intermedio',
-  nit: 'experto',
-  listaComas: 'experto',
   websocket: 'experto',
   terminalRemota: 'experto',
   entorno: 'experto',

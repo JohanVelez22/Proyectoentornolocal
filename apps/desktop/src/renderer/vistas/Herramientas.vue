@@ -27,6 +27,7 @@ import {
   Mic,
   OptionsOutline,
   QrCode,
+  Reader,
   Scan,
   Search,
   ShieldCheckmark,
@@ -112,6 +113,14 @@ const componentes: Record<Clave, Component> = {
     () => import('../componentes/herramientas/AnalizadorUrl.vue'),
   ),
   descomprimir: defineAsyncComponent(() => import('../componentes/herramientas/Descomprimir.vue')),
+  texto: defineAsyncComponent(() => import('../componentes/herramientas/TextoFormato.vue')),
+  lineasTexto: defineAsyncComponent(() => import('../componentes/herramientas/TextoLineas.vue')),
+  entidadesHtml: defineAsyncComponent(
+    () => import('../componentes/herramientas/EntidadesHtml.vue'),
+  ),
+  basesNumericas: defineAsyncComponent(
+    () => import('../componentes/herramientas/BasesNumericas.vue'),
+  ),
   nit: defineAsyncComponent(() => import('../componentes/herramientas/Nit.vue')),
   listaComas: defineAsyncComponent(() => import('../componentes/herramientas/ListaComas.vue')),
   conversor: defineAsyncComponent(() => import('../componentes/herramientas/Conversor.vue')),
@@ -199,6 +208,7 @@ const iconos: Record<string, Component> = {
   editorPdf: Pencil,
   cron: Timer,
   colores: ColorPalette,
+  texto: Reader,
 };
 
 /** Nombre y descripción de una tarjeta: las unificadas tienen los suyos; el resto, los de su herramienta. */

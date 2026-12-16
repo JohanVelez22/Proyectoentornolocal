@@ -35,9 +35,8 @@ describe('Herramientas por secciones (D38a)', () => {
         'cron',
         'colores',
         'areaJuego',
+        'texto',
         'analizadorUrl',
-        'nit',
-        'listaComas',
       ],
       red: [
         'clienteHttp',
@@ -106,6 +105,21 @@ describe('Herramientas por secciones (D38a)', () => {
     expect(PESTANAS_TARJETA.comparar).toEqual(['diff', 'diffCarpetas']);
     expect(PESTANAS_TARJETA.qr).toEqual(['qr', 'qrWifi']);
     expect(PESTANAS_TARJETA.guias).toEqual(['guiaHttp', 'guiaTuneles', 'guiaGit']);
+    expect(PESTANAS_TARJETA.texto).toEqual([
+      'texto',
+      'lineasTexto',
+      'entidadesHtml',
+      'basesNumericas',
+      'listaComas',
+      'nit',
+    ]);
+    // P8: los ids de siempre siguen abriendo su herramienta, ahora como pestaña de Texto.
+    expect(resolverHerramienta('nit')).toEqual({ tarjeta: 'texto', herramienta: 'nit' });
+    expect(resolverHerramienta('listaComas')).toEqual({
+      tarjeta: 'texto',
+      herramienta: 'listaComas',
+    });
+    expect(resolverHerramienta('texto')).toEqual({ tarjeta: 'texto', herramienta: 'texto' });
     expect(pestanasDe('puertos')).toEqual([]);
   });
 
