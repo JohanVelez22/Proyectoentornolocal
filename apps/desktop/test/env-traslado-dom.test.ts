@@ -207,6 +207,26 @@ describe('EnvTrasladoProyecto: apuntar un proyecto a la instancia nueva', () => 
     },
   );
 
+  it('un proyecto sin confianza se puede confiar ahí mismo, y entonces muestra los cambios', async () => {
+    const sin: PlanEnvTraslado = { ...PLAN, motivo: 'no_confiado', cambios: [], huella: null };
+    const s = servicios();
+    s.planEnvTraslado.mockResolvedValueOnce(sin);
+    await montar(EnvTrasladoProyecto, { proyecto: PROYECTO }, s);
+    const confiar = vi.fn(async () => true);
+    (window as unknown as { entorno: Record<string, unknown> }).entorno['proyectos'] = { confiar };
+    porId('env-traslado-apuntar')!.click();
+    await esperar();
+    porId('confiar-proyecto')!.click();
+    await esperar();
+    expect(confiar).not.toHaveBeenCalled();
+    porId('confiar-aceptar')!.click();
+    await esperar();
+    expect(confiar).toHaveBeenCalledWith('tienda');
+    expect(porId('env-traslado-manual')).toBeNull();
+    expect(porId('env-traslado-previa')).not.toBeNull();
+    expect(s.aplicarEnvTraslado).not.toHaveBeenCalled();
+  });
+
   it('si el .env cambió mientras tanto, el fallo se muestra con salida y hay que volver a ver los cambios', async () => {
     const s = servicios();
     s.aplicarEnvTraslado.mockRejectedValueOnce(

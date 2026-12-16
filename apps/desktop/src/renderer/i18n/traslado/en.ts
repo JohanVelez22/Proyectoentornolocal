@@ -94,7 +94,7 @@ export const trasladoEn: TextosTraslado = {
       'To make it use {destino}, open {archivo} and set the database port to {puertoDestino} (for example: {ejemplo}). The database name, the user and the password are the same.',
     motivos: {
       no_confiado:
-        'The project is not marked as trusted, so WolfCore Dev does not modify its files. Check "I trust this repository" in the project and try again, or make the change by hand.',
+        'The project is not marked as trusted, so WolfCore Dev does not modify its files. Trust it to make the change from here, or make it by hand.',
       wp_config:
         'This project keeps its connection in wp-config.php, a file WolfCore Dev does not modify.',
       sin_env: 'This project has no .env file.',

@@ -94,7 +94,7 @@ export const trasladoJa: TextosTraslado = {
       '{destino} を使うようにするには、{archivo} を開き、データベースのポートを {puertoDestino} にしてください（例: {ejemplo}）。データベース名、ユーザー、パスワードは同じです。',
     motivos: {
       no_confiado:
-        'このプロジェクトは信頼済みになっていないため、WolfCore Dev はそのファイルを変更しません。プロジェクトで「このリポジトリを信頼する」にチェックを入れて再試行するか、手動で変更してください。',
+        'このプロジェクトは信頼済みになっていないため、WolfCore Dev はそのファイルを変更しません。ここから変更するにはこのプロジェクトを信頼するか、手動で変更してください。',
       wp_config:
         'このプロジェクトは接続情報を wp-config.php に保存しています。WolfCore Dev はこのファイルを変更しません。',
       sin_env: 'このプロジェクトには .env ファイルがありません。',

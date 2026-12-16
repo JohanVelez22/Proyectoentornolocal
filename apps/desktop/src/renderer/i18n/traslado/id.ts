@@ -94,7 +94,7 @@ export const trasladoId: TextosTraslado = {
       'Agar memakai {destino}, buka {archivo} dan atur port basis data ke {puertoDestino} (misalnya: {ejemplo}). Nama basis data, pengguna, dan kata sandinya tetap sama.',
     motivos: {
       no_confiado:
-        'Proyek ini tidak ditandai sebagai tepercaya, sehingga WolfCore Dev tidak mengubah berkas-berkasnya. Centang "Saya memercayai repositori ini" pada proyek lalu coba lagi, atau lakukan perubahan secara manual.',
+        'Proyek ini tidak ditandai sebagai tepercaya, sehingga WolfCore Dev tidak mengubah berkas-berkasnya. Percayai proyek ini untuk melakukan perubahan dari sini, atau lakukan secara manual.',
       wp_config:
         'Proyek ini menyimpan koneksinya di wp-config.php, berkas yang tidak diubah oleh WolfCore Dev.',
       sin_env: 'Proyek ini tidak memiliki berkas .env.',

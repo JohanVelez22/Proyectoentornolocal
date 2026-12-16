@@ -94,7 +94,7 @@ export const trasladoPt: TextosTraslado = {
       'Para que use {destino}, abra {archivo} e deixe a porta do banco de dados em {puertoDestino} (por exemplo: {ejemplo}). O nome do banco, o usuário e a senha são os mesmos.',
     motivos: {
       no_confiado:
-        'O projeto não está marcado como confiável, por isso o WolfCore Dev não modifica seus arquivos. Marque "Confio neste repositório" no projeto e tente de novo, ou faça a alteração manualmente.',
+        'O projeto não está marcado como confiável, por isso o WolfCore Dev não modifica seus arquivos. Confie nele para fazer a alteração daqui, ou faça-a manualmente.',
       wp_config:
         'Este projeto guarda a conexão em wp-config.php, um arquivo que o WolfCore Dev não modifica.',
       sin_env: 'Este projeto não tem um arquivo .env.',

@@ -94,7 +94,7 @@ export const trasladoKo: TextosTraslado = {
       '{destino}을(를) 사용하게 하려면 {archivo}을(를) 열고 데이터베이스 포트를 {puertoDestino}(으)로 설정하십시오(예: {ejemplo}). 데이터베이스 이름, 사용자, 암호는 그대로입니다.',
     motivos: {
       no_confiado:
-        '프로젝트가 신뢰할 수 있는 것으로 표시되어 있지 않아 WolfCore Dev가 파일을 수정하지 않습니다. 프로젝트에서 "이 저장소를 신뢰합니다"를 선택한 뒤 다시 시도하거나 직접 변경하십시오.',
+        '프로젝트가 신뢰할 수 있는 것으로 표시되어 있지 않아 WolfCore Dev가 파일을 수정하지 않습니다. 여기에서 변경하려면 이 프로젝트를 신뢰하도록 설정하거나 직접 변경하십시오.',
       wp_config:
         '이 프로젝트는 연결 정보를 wp-config.php에 보관하며, WolfCore Dev는 이 파일을 수정하지 않습니다.',
       sin_env: '이 프로젝트에는 .env 파일이 없습니다.',

@@ -94,7 +94,7 @@ export const trasladoIt: TextosTraslado = {
       'Perché usi {destino}, apra {archivo} e imposti la porta del database su {puertoDestino} (per esempio: {ejemplo}). Il nome del database, l’utente e la password sono gli stessi.',
     motivos: {
       no_confiado:
-        'Il progetto non è contrassegnato come attendibile, quindi WolfCore Dev non modifica i suoi file. Selezioni "Mi fido di questo repository" nel progetto e riprovi, oppure faccia la modifica a mano.',
+        'Il progetto non è contrassegnato come attendibile, quindi WolfCore Dev non modifica i suoi file. Lo autorizzi come attendibile per fare la modifica da qui, oppure la faccia a mano.',
       wp_config:
         'Questo progetto conserva la connessione in wp-config.php, un file che WolfCore Dev non modifica.',
       sin_env: 'Questo progetto non ha un file .env.',

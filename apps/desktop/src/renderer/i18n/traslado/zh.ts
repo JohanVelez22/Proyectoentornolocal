@@ -93,7 +93,7 @@ export const trasladoZh: TextosTraslado = {
       '要让它使用 {destino}，请打开 {archivo} 并把数据库端口设为 {puertoDestino}（例如：{ejemplo}）。数据库名、用户和密码保持不变。',
     motivos: {
       no_confiado:
-        '该项目未标记为受信任，因此 WolfCore Dev 不会修改其文件。请在项目中勾选“我信任此仓库”后重试，或手动进行更改。',
+        '该项目未标记为受信任，因此 WolfCore Dev 不会修改其文件。要在此处进行更改，请先信任此项目，或手动更改。',
       wp_config: '此项目把连接信息保存在 wp-config.php 中，WolfCore Dev 不会修改该文件。',
       sin_env: '此项目没有 .env 文件。',
       env_local:

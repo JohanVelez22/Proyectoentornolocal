@@ -95,7 +95,7 @@ export const trasladoFr: TextosTraslado = {
       'Pour qu’il utilise {destino}, ouvrez {archivo} et réglez le port de la base de données sur {puertoDestino} (par exemple : {ejemplo}). Le nom de la base, l’utilisateur et le mot de passe sont les mêmes.',
     motivos: {
       no_confiado:
-        'Le projet n’est pas marqué comme étant de confiance, donc WolfCore Dev ne modifie pas ses fichiers. Cochez "Je fais confiance à ce dépôt" dans le projet et réessayez, ou faites la modification à la main.',
+        'Le projet n’est pas marqué comme étant de confiance, donc WolfCore Dev ne modifie pas ses fichiers. Faites-lui confiance pour effectuer la modification d’ici, ou faites-la à la main.',
       wp_config:
         'Ce projet conserve sa connexion dans wp-config.php, un fichier que WolfCore Dev ne modifie pas.',
       sin_env: 'Ce projet n’a pas de fichier .env.',

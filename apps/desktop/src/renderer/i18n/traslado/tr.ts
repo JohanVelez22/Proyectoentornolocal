@@ -95,7 +95,7 @@ export const trasladoTr: TextosTraslado = {
       '{destino} örneğini kullanması için {archivo} dosyasını açın ve veritabanı bağlantı noktasını {puertoDestino} yapın (örneğin: {ejemplo}). Veritabanı adı, kullanıcı ve parola aynıdır.',
     motivos: {
       no_confiado:
-        'Proje güvenilir olarak işaretlenmemiş, bu nedenle WolfCore Dev dosyalarını değiştirmez. Projede "Bu depoya güveniyorum" seçeneğini işaretleyip yeniden deneyin veya değişikliği elle yapın.',
+        'Proje güvenilir olarak işaretlenmemiş, bu nedenle WolfCore Dev dosyalarını değiştirmez. Değişikliği buradan yapmak için projeye güvenin veya elle yapın.',
       wp_config:
         'Bu proje bağlantısını wp-config.php dosyasında tutuyor; WolfCore Dev bu dosyayı değiştirmez.',
       sin_env: 'Bu projenin .env dosyası yok.',

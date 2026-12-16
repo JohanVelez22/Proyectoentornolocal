@@ -94,7 +94,7 @@ export const trasladoPl: TextosTraslado = {
       'Aby korzystał z {destino}, należy otworzyć {archivo} i ustawić port bazy danych na {puertoDestino} (na przykład: {ejemplo}). Nazwa bazy, użytkownik i hasło pozostają te same.',
     motivos: {
       no_confiado:
-        'Projekt nie jest oznaczony jako zaufany, dlatego WolfCore Dev nie zmienia jego plików. Należy zaznaczyć w projekcie opcję „Ufam temu repozytorium” i spróbować ponownie albo wprowadzić zmianę ręcznie.',
+        'Projekt nie jest oznaczony jako zaufany, dlatego WolfCore Dev nie zmienia jego plików. Aby wprowadzić zmianę stąd, należy mu zaufać; można też zrobić to ręcznie.',
       wp_config:
         'Ten projekt przechowuje połączenie w pliku wp-config.php, którego WolfCore Dev nie zmienia.',
       sin_env: 'Ten projekt nie ma pliku .env.',

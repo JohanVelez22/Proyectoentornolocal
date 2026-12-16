@@ -8,6 +8,7 @@ import { localeIntl, textos } from '../i18n';
 import { rellenar, textoMotivoEnv } from '../utilidades/avisosTraslado';
 import { mensajeDeError } from '../utilidades/errores';
 import { contar } from '../utilidades/plurales';
+import ConfiarProyecto from './ConfiarProyecto.vue';
 import ErrorConAyuda from './comun/ErrorConAyuda.vue';
 import EstadoHecho from './comun/EstadoHecho.vue';
 
@@ -126,8 +127,16 @@ function cancelar(): void {
     />
 
     <div v-if="plan && manual" class="manual" data-testid="env-traslado-manual">
-      <strong class="manual-titulo">{{ t.manualTitulo }}</strong>
-      <p class="parrafo">{{ manual.motivo }}</p>
+      <strong v-if="plan.motivo !== 'no_confiado'" class="manual-titulo">{{
+        t.manualTitulo
+      }}</strong>
+      <ConfiarProyecto
+        v-if="plan.motivo === 'no_confiado'"
+        :sitio-id="proyecto.sitioId"
+        :texto="manual.motivo"
+        @confiado="verCambios"
+      />
+      <p v-else class="parrafo">{{ manual.motivo }}</p>
       <p class="parrafo">{{ manual.pasos }}</p>
     </div>
 
@@ -141,13 +150,17 @@ function cancelar(): void {
             {{ rellenar(t.linea, { n: c.linea }) }} · <code>{{ c.variable }}</code>
           </span>
           <span class="cambio-valores">
-            <span class="etiqueta">{{ t.antes }}</span>
-            <code class="valor valor-antes" data-testid="env-traslado-antes">{{ c.antes }}</code>
-            <NIcon :size="14" aria-hidden="true"><ArrowForward /></NIcon>
-            <span class="etiqueta">{{ t.despues }}</span>
-            <code class="valor valor-despues" data-testid="env-traslado-despues">{{
-              c.despues
-            }}</code>
+            <span class="cambio-valor">
+              <span class="etiqueta">{{ t.antes }}</span>
+              <code class="valor valor-antes" data-testid="env-traslado-antes">{{ c.antes }}</code>
+            </span>
+            <span class="cambio-valor">
+              <NIcon :size="14" aria-hidden="true"><ArrowForward /></NIcon>
+              <span class="etiqueta">{{ t.despues }}</span>
+              <code class="valor valor-despues" data-testid="env-traslado-despues">{{
+                c.despues
+              }}</code>
+            </span>
           </span>
         </li>
       </ul>
@@ -266,6 +279,13 @@ function cancelar(): void {
 .cambio-valores {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
+  gap: var(--wc-esp-2);
+  min-width: 0;
+}
+/* La etiqueta y su valor bajan juntos de renglón. */
+.cambio-valor {
+  display: inline-flex;
   align-items: center;
   gap: var(--wc-esp-2);
   min-width: 0;

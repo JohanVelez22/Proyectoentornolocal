@@ -94,7 +94,7 @@ export const trasladoDe: TextosTraslado = {
       'Damit es {destino} verwendet, öffnen Sie {archivo} und setzen Sie den Datenbank-Port auf {puertoDestino} (zum Beispiel: {ejemplo}). Datenbankname, Benutzer und Passwort bleiben gleich.',
     motivos: {
       no_confiado:
-        'Das Projekt ist nicht als vertrauenswürdig markiert, daher ändert WolfCore Dev seine Dateien nicht. Aktivieren Sie im Projekt "Ich vertraue diesem Repository" und versuchen Sie es erneut, oder nehmen Sie die Änderung von Hand vor.',
+        'Das Projekt ist nicht als vertrauenswürdig markiert, daher ändert WolfCore Dev seine Dateien nicht. Vertrauen Sie ihm, um die Änderung von hier aus vorzunehmen, oder nehmen Sie sie von Hand vor.',
       wp_config:
         'Dieses Projekt speichert seine Verbindung in wp-config.php, einer Datei, die WolfCore Dev nicht ändert.',
       sin_env: 'Dieses Projekt hat keine .env-Datei.',

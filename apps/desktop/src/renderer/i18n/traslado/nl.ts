@@ -94,7 +94,7 @@ export const trasladoNl: TextosTraslado = {
       'Om het {destino} te laten gebruiken opent u {archivo} en stelt u de databasepoort in op {puertoDestino} (bijvoorbeeld: {ejemplo}). De databasenaam, de gebruiker en het wachtwoord blijven hetzelfde.',
     motivos: {
       no_confiado:
-        'Het project is niet als vertrouwd gemarkeerd, dus WolfCore Dev wijzigt de bestanden ervan niet. Vink in het project "Ik vertrouw deze repository" aan en probeer het opnieuw, of voer de wijziging handmatig door.',
+        'Het project is niet als vertrouwd gemarkeerd, dus WolfCore Dev wijzigt de bestanden ervan niet. Vertrouw het om de wijziging hier door te voeren, of doe het handmatig.',
       wp_config:
         'Dit project bewaart de verbinding in wp-config.php, een bestand dat WolfCore Dev niet wijzigt.',
       sin_env: 'Dit project heeft geen .env-bestand.',

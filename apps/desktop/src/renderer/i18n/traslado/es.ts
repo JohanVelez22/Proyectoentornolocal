@@ -109,7 +109,7 @@ export const trasladoEs = {
       'Para que use {destino}, abra {archivo} y deje el puerto de la base de datos en {puertoDestino} (por ejemplo: {ejemplo}). El nombre de la base, el usuario y la clave son los mismos.',
     motivos: {
       no_confiado:
-        'El proyecto no está marcado como de confianza, así que WolfCore Dev no modifica sus archivos. Marque «Confío en este repositorio» en el proyecto y vuelva a intentarlo, o haga el cambio a mano.',
+        'El proyecto no está marcado como de confianza, así que WolfCore Dev no modifica sus archivos. Confíe en él para hacer el cambio desde aquí, o hágalo a mano.',
       wp_config:
         'Este proyecto guarda su conexión en wp-config.php, un archivo que WolfCore Dev no modifica.',
       sin_env: 'Este proyecto no tiene un archivo .env.',
