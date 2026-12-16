@@ -23,6 +23,8 @@ export const PESTANAS_TARJETA = {
   qr: ['qr', 'qrWifi'],
   guias: ['guiaHttp', 'guiaTuneles', 'guiaGit'],
   // P8: todo lo de texto en una tarjeta; `listaComas` y `nit` conservan su id y abren su pestaña.
+  // P8: la consulta DNS vive junto a Mi red.
+  miRed: ['miRed', 'dns'],
   texto: ['texto', 'lineasTexto', 'entidadesHtml', 'basesNumericas', 'listaComas', 'nit'],
 } as const;
 export type TarjetaConPestanas = keyof typeof PESTANAS_TARJETA;
@@ -158,6 +160,7 @@ export const CLAVES_TECNICAS: Readonly<Record<string, string>> = {
   lineasTexto: 'sort uniq dedupe',
   entidadesHtml: 'html entities escape unescape amp nbsp lt gt',
   basesNumericas: 'hex bin oct dec binary 0x 0b bits',
+  dns: 'dns a aaaa cname mx txt ns spf dmarc nslookup dig',
 };
 
 /** Minúsculas y sin tildes: «Túneles» y «tuneles» son lo mismo. */
@@ -227,6 +230,7 @@ export const HERRAMIENTAS_ANCHAS: readonly string[] = [
   'usoDisco',
   'compartir',
   'miRed',
+  'dns',
   'terminalRemota',
   'guiaTuneles',
   'guiaHttp',

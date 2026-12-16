@@ -15,7 +15,7 @@ La pantalla **Herramientas** reúne utilidades diarias pensadas para desarrollad
 
 ### Catálogo completo por sección
 
-Hay **46 tarjetas** repartidas en las 5 secciones (las tarjetas **Comparar**, **Texto**, **QR** y **Guías** reúnen varias herramientas en pestañas). Cada sección se lista en el orden en que aparece en pantalla.
+Hay **46 tarjetas** repartidas en las 5 secciones (las tarjetas **Comparar**, **Texto**, **Mi red**, **QR** y **Guías** reúnen varias herramientas en pestañas). Cada sección se lista en el orden en que aparece en pantalla.
 
 #### Código
 
@@ -53,6 +53,7 @@ Hay **46 tarjetas** repartidas en las 5 secciones (las tarjetas **Comparar**, **
   - **Entornos:** variables como `{{base}}` o `{{token}}`; las marcadas como **Secreta** se guardan cifradas. Elija el **Entorno** activo arriba.
 
   Los secretos (tokens, contraseñas, claves de API) se guardan cifrados en el equipo: la colección, el historial y los entornos solo guardan una referencia. Los sitios `.test` de WolfCore Dev se validan con su propia CA.
+
 - **Puertos y procesos:** lista qué proceso escucha en cada puerto con su PID y direcciones, permite filtrar y finalizar procesos (con confirmación: debe escribir el nombre del proceso; bloquea procesos del sistema y a WolfCore Dev).
 - **Cliente WebSocket:** conecta a un servidor `ws://` o `wss://`, envía mensajes y muestra el historial (los últimos 500).
 - **Certificados:** emite certificados locales firmados con la CA de WolfCore Dev para cualquier dominio o IP que necesite en pruebas. El `.crt` se guarda donde elija y la clave `.key` junto a él.
@@ -73,6 +74,10 @@ Hay **46 tarjetas** repartidas en las 5 secciones (las tarjetas **Comparar**, **
   - Como destino valen las mismas carpetas que para compartir: no la carpeta de usuario entera, AppData, la carpeta de datos de WolfCore Dev, carpetas del sistema ni carpetas con claves (`.git`, `.ssh`…).
 
   Se rechazan `.env*`, claves, `.git`, `.ssh`, datos de programas, archivos con secretos, la carpeta de datos de WolfCore Dev, la raíz de una unidad y la carpeta de usuario entera. Los archivos de texto o de tipo desconocido de más de 8 MB no se comparten, porque no se pueden revisar por completo. Un archivo comprimido (`.zip`, `.7z`, `.gz`) se comparte tal cual, sin revisar su interior: si dentro hay un `.env` o claves, se publican. Solo hay una compartición por enlace a la vez y el FTP nunca se comparte por túnel; para la red local, el modo **Red local por FTP** abre un FTP propio, sin cifrar, con usuario y contraseña de la sesión y el mismo vencimiento. Ver también [07 · Túneles y compartir](07-tuneles-y-compartir.md).
+
+- **Mi red** (2 pestañas; detalle en «Mi red y equipos de la red (Red)», más abajo):
+  - **Mi red:** cómo sale su equipo a la red, las carpetas que comparte, los equipos de su red local y una prueba de velocidad.
+  - **DNS:** los registros de un dominio (A, AAAA, CNAME, MX, TXT y NS) y una revisión sencilla de su SPF y su DMARC.
 - **Terminal remota (SSH y Telnet):** se conecta a un servidor por SSH (o por Telnet) como con PuTTY, en pestañas, con la huella del servidor verificada, grabación `.cast` y un reproductor. Ver [Terminal remota (Red)](#terminal-remota-ssh-y-telnet-red).
 - **Guías** (3 pestañas):
   - **HTTP:** referencia buscable (**Buscar por número, nombre o texto**) con dos vistas, **Métodos** y **Códigos de estado** (con filtro por **Familia**: 1xx a 5xx). Cada entrada explica sus **Causas comunes** y **Cómo solucionarlo**, y trae un **Ejemplo** que puede copiar (**Copiar el ejemplo**) o abrir en el **Cliente HTTP** con el botón **Probar**; no se envía nada hasta que usted pulse **Enviar**. Los ejemplos apuntan a un servidor de ejemplo que WolfCore Dev levanta solo en `127.0.0.1` (accesible únicamente desde su equipo) mientras usa la guía o el cliente, y que se apaga al salir o tras 10 minutos sin uso.
@@ -106,8 +111,8 @@ Hay **46 tarjetas** repartidas en las 5 secciones (las tarjetas **Comparar**, **
   - **Resolución de salida:** **Original**, **4K (2160p)**, **1440p**, **1080p**, **720p** o **480p**. Se escala manteniendo la proporción y nunca por encima del origen, salvo que active **Agrandar si el origen es más pequeño**.
   - **Cuadros por segundo** (15, 24, 30 o 60) y **Calidad**: la tasa de bits sale de la calidad y del tamaño de salida, y la pestaña muestra el **tamaño estimado por minuto** antes de empezar.
   - **Formato:** **WebM** (VP9/Opus) siempre; **MP4** (H.264/AAC) cuando el motor de la aplicación lo codifica (en Windows sí, sin ffmpeg ni descargas). Si no está disponible, la opción aparece desactivada.
-  - **Audio del sistema** (*solo Windows*), **Micrófono** y **Cámara web superpuesta** (la cámara predeterminada, en la esquina y el tamaño que elija; el sistema puede pedir permiso y solo se enciende mientras graba).
-  - **Cuenta atrás**, **Ocultar WolfCore de la grabación** (*Windows y macOS*), atajo para detener y topes de duración y tamaño.
+  - **Audio del sistema** (_solo Windows_), **Micrófono** y **Cámara web superpuesta** (la cámara predeterminada, en la esquina y el tamaño que elija; el sistema puede pedir permiso y solo se enciende mientras graba).
+  - **Cuenta atrás**, **Ocultar WolfCore de la grabación** (_Windows y macOS_), atajo para detener y topes de duración y tamaño.
   - Antes de empezar se pide **confirmación** con el resumen de lo que se graba. Mientras graba puede **Pausar**/**Reanudar** (el tiempo no cuenta las pausas) y **Detener**. Nada se sube a ningún servicio.
   - Al terminar, la **vista previa** permite **Guardar como…**, y en **Recortar y exportar**: marcar **Inicio** y **Fin** con el reproductor y **Recortar** (el tramo se vuelve a grabar, tarda lo que dura y reemplaza la grabación sin guardar) o **Exportar GIF…** (5, 10 o 15 cuadros por segundo, 320 a 800 px de ancho, hasta 30 s, sin sonido; se codifica sin bloquear la ventana).
   - Resaltar clics y mostrar teclas no está disponible: fuera de la aplicación el sistema no deja leerlos de forma fiable. Como nota al final, la pestaña recuerda la grabadora que trae su sistema (Recortes en Windows, `Cmd + Shift + 5` en macOS, la del escritorio en Linux).
@@ -115,7 +120,7 @@ Hay **46 tarjetas** repartidas en las 5 secciones (las tarjetas **Comparar**, **
 #### Sistema
 
 - **Limpieza de disco:** pulse **Analizar** para ver cuánto ocupan categorías seguras (**Archivos temporales** con más de 24 h, cachés de **Chrome**, **Edge**, **Brave** y **Firefox** **solo con el navegador cerrado**, **Descargas en caché de WolfCore Dev**, **Registros de WolfCore Dev** de más de 30 días y, opcionalmente, **Prefetch de Windows** como administrador), marque las que quiera y pulse **Limpiar lo marcado**; solo se borra lo que usted confirme. Los temporales y cachés se borran definitivamente (se regeneran solos); los registros y descargas de WolfCore Dev van a la papelera del sistema. Nunca toca proyectos, bases de datos, respaldos ni `.env`.
-- **Tiempo:** convierte entre *timestamps* (segundos o milisegundos) y fechas con zonas horarias e ISO 8601.
+- **Tiempo:** convierte entre _timestamps_ (segundos o milisegundos) y fechas con zonas horarias e ISO 8601.
 
 [CAPTURA: Panel lateral abierto con la herramienta Cliente HTTP probando un endpoint local en https://mi-tienda.test/api/demo]
 
@@ -184,20 +189,41 @@ Instala el prompt de Oh My Posh y lo conecta a su perfil de PowerShell.
 - **La tabla** trae dirección IP, nombre, MAC, fabricante y estado, y marca **Este equipo** y la **Puerta de enlace**. El estado es **En línea** (respondió al ping) o **Visto en la tabla ARP** (habló con él hace poco pero no contestó: puede estar apagado). El botón de copiar deja la IP en el portapapeles.
 - **El nombre** sale del DNS inverso y, si no hay, de NetBIOS (UDP 137) y de mDNS (UDP 5353): una consulta de nombre a cada equipo encontrado, sin instalar nada. El fabricante sale de una tabla pequeña incluida en la aplicación (no se descarga nada); las direcciones aleatorias de los teléfonos salen sin fabricante.
 
+#### DNS de un dominio (pestaña DNS)
+
+La segunda pestaña de **Mi red** responde a «¿a dónde apunta este dominio?» y «¿está bien puesto el correo?» sin abrir una consola.
+
+1. Escriba el dominio en **Dominio** (por ejemplo `example.com`) y pulse **Consultar** o `Intro`. Si pega una dirección web o un correo, se queda solo con el dominio. **Cargar un ejemplo** consulta `example.com`.
+2. Arriba verá el dominio consultado y **a qué servidores se preguntó**: son los servidores DNS que ya usa su equipo (los de su router o su proveedor), los mismos a los que pregunta al abrir cualquier página. No se usa ningún servicio aparte y no se guarda nada.
+3. **Registros** lista los seis tipos, cada uno con su explicación: **A** (dirección IPv4) y **AAAA** (IPv6) con su TTL en segundos, **CNAME** (alias), **MX** (servidores de correo, ordenados por prioridad: el menor recibe primero), **TXT** (verificaciones y SPF) y **NS** (servidores de nombres). Un tipo sin datos dice **Sin registros**; si el servidor no contestó a ese tipo, **El servidor no respondió**. Cada valor tiene su botón de copiar y **Copiar todo** se lleva la lista entera.
+4. **Correo: SPF y DMARC** dice con palabras (**Bien**, **Revisar**, **Problema** o **Sin datos**) cómo está la protección contra la suplantación:
+   - **SPF** (un TXT que empieza por `v=spf1`): si falta, si hay más de uno (no es válido) y cómo termina: `-all` rechaza el correo que no venga de la lista (lo recomendado), `~all` lo marca como sospechoso, `?all` no decide y `+all` deja enviar a cualquiera.
+   - **DMARC** (el TXT de `_dmarc.` delante del dominio): si falta y qué política pide: `none` solo vigila, `quarantine` manda a no deseado y `reject` rechaza. También dice si pide informes (`rua`).
+
+Qué debe saber:
+
+- Es una revisión **sencilla**: lee los registros y explica lo que dicen. No sigue los `include` ni los `redirect` del SPF, no cuenta sus consultas, no comprueba DKIM (hace falta conocer el selector) y no prueba el envío real de correo.
+- Solo acepta **nombres de dominio**: una dirección IP, un texto con espacios o símbolos, o un nombre sin punto (`localhost`) se rechazan antes de preguntar nada. Los dominios con tildes o eñes se convierten solos a su forma internacional (`xn--…`).
+- Cada consulta tiene un plazo de 3 segundos y el conjunto, de 8: si su red no deja salir las consultas DNS verá **Ningún servidor DNS respondió a tiempo**.
+- Si el dominio no existe, lo dice y no lista nada. Un dominio recién creado o cambiado puede tardar en verse: su servidor DNS guarda las respuestas el tiempo que marca el TTL.
+- No hay consulta de **WHOIS** (quién registró el dominio): quedó fuera de esta versión.
+
 ### Terminal remota: SSH y Telnet (Red)
 
 **Herramientas → Red → Terminal remota (SSH y Telnet)** abre una terminal contra un servidor, al estilo de PuTTY. La conexión la hace WolfCore Dev (no hace falta tener PuTTY ni OpenSSH instalados) y nunca abre una consola de su propio equipo.
 
 **Conectar**
+
 1. En **Nueva conexión** elija **SSH** o **Telnet**, escriba el **Servidor** (un nombre como `servidor.ejemplo.com` o una IP, IPv4 o IPv6) y el **Puerto** (22 para SSH y 23 para Telnet por omisión, de 1 a 65535).
 2. Con SSH escriba el **Usuario** y elija la **Autenticación**:
    - **Contraseña:** se usa para esa conexión y se olvida. Si guardó el servidor, puede marcar **Recordar la contraseña en este equipo (cifrada)**: se guarda cifrada con el almacén del sistema, nunca en la configuración ni en los registros, y **Olvidar la contraseña** la borra.
    - **Clave privada:** pulse **Elegir…** y escoja el archivo (ed25519, ECDSA o RSA, en formato OpenSSH, PEM o PuTTY `.ppk`). Si la clave tiene **frase de paso**, se le pide al conectar en un cuadro aparte y **no se guarda**.
    - **Agente SSH:** usa las claves cargadas en el servicio **OpenSSH Authentication Agent** de Windows o en **Pageant** (PuTTY).
-   **Mantener viva la conexión (keep-alive)** envía una señal cada 15 segundos para que un cortafuegos no la corte.
+     **Mantener viva la conexión (keep-alive)** envía una señal cada 15 segundos para que un cortafuegos no la corte.
 3. Pulse **Conectar**. Cada conexión abre una **pestaña**; puede tener varias a la vez (hasta 12) y cerrarlas con la **×** o con **Cerrar sesión**.
 
 **La huella del servidor (obligatoria)**
+
 - La **primera vez** que se conecta a un servidor SSH aparece **Primera conexión con este servidor** con su **Huella SHA256** y el tipo de clave. Compárela con la que le dé quien administra el servidor (por ejemplo, con `ssh-keygen -lf` en el servidor) y pulse **Confiar y conectar** o **No confiar**. Hasta que no responda, no se envía ninguna credencial. La huella confirmada se guarda en un archivo propio de WolfCore Dev (no toca su `~/.ssh/known_hosts`).
 - Si **la huella cambia**, la conexión **se bloquea antes de autenticarse** y aparece **La huella del servidor CAMBIÓ: conexión bloqueada** con la huella guardada y la nueva. Puede ser una reinstalación del servidor, pero también un ataque (alguien haciéndose pasar por él). Solo si quien lo administra le confirma el cambio, pulse **Borrar la huella antigua**, confírmelo y **Reconecte**: se le pedirá confirmar la nueva.
 
@@ -212,6 +238,7 @@ Instala el prompt de Oh My Posh y lo conecta a su perfil de PowerShell.
 **Reproductor:** en la pestaña **Reproductor**, **Abrir .cast…** abre una grabación (asciicast v1, v2 o v3, también las hechas con asciinema) con **Reproducir/Pausa**, la barra de **Progreso** para saltar a cualquier punto, **Velocidad** de 0,5× a 4× y **Saltar silencios largos** (las pausas de más de 2 segundos se acortan a 2). Tras guardar una grabación, **Reproducir** la abre aquí directamente.
 
 **Subir a asciinema.org (opcional):** solo al pulsar **Subir a asciinema…** y tras un diálogo que muestra el **Título**, la **Visibilidad** (**No listada** por omisión: solo la ve quien tenga el enlace; también **Privada** o **Pública**) y el **Servidor** (asciinema.org o uno propio con `https`). El diálogo avisa de que la grabación **se publica fuera de este equipo**, y antes revisa el archivo con los mismos patrones de secretos que usa WolfCore Dev en los registros: si encuentra posibles secretos (o teclas grabadas), lo dice. Tras subirla, verá el enlace con **Copiar enlace** y **Abrir**. Nada se sube nunca solo.
+
 - WolfCore Dev se identifica ante asciinema con un **identificador de instalación** que crea la primera vez y guarda cifrado; nunca aparece en registros ni en pantalla. Sin vincularlo, la grabación se sube de forma anónima y el servidor puede borrarla pasado un tiempo. Para guardarla en su cuenta pulse **Vincular con mi cuenta**: se abre en su navegador la página de asciinema donde inicia sesión y asocia este equipo.
 
 Pendiente para más adelante: transferencia de archivos (SFTP) y reenvío de puertos.

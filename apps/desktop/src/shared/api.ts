@@ -561,6 +561,12 @@ import type {
   DireccionConPrefijo,
   InterfazConexion,
   ResultadoIpPublica,
+  ResultadoDns,
+  EstadoSpf,
+  EstadoDmarc,
+  TipoDns,
+  RespuestaTipoDns,
+  RegistroDns,
   CarpetaCompartida,
   ResultadoDejarDeCompartir,
   ResultadoEscaneoRed,
@@ -642,6 +648,12 @@ export type {
   DireccionConPrefijo,
   InterfazConexion,
   ResultadoIpPublica,
+  ResultadoDns,
+  EstadoSpf,
+  EstadoDmarc,
+  TipoDns,
+  RespuestaTipoDns,
+  RegistroDns,
   CarpetaCompartida,
   ResultadoDejarDeCompartir,
   ResultadoEscaneoRed,
@@ -3816,6 +3828,11 @@ export interface ApiEntorno {
      */
     ipPublica(confirmado: true): Promise<ResultadoIpPublica>;
     /**
+     * Registros DNS de un dominio (A, AAAA, CNAME, MX, TXT, NS) y revisión de SPF y DMARC. El
+     * dominio se valida en el proceso principal; se pregunta a los servidores DNS del equipo.
+     */
+    dns(dominio: string): Promise<ResultadoDns>;
+    /**
      * Escaneo por ping de la red del adaptador activo (solo privada, máximo un /24, nunca en una
      * red pública de Windows). `confirmado` solo vale `true` tras el diálogo; avance por `red:escaneo`.
      */
@@ -5034,6 +5051,7 @@ export const RUTAS_IPC = [
   'miRed.lectura',
   'miRed.conexion',
   'miRed.ipPublica',
+  'miRed.dns',
   'miRed.escanear',
   'miRed.cancelarEscaneo',
   'miRed.ping',

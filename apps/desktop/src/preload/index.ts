@@ -1262,6 +1262,7 @@ const api: ApiEntorno = {
     lectura: () => invocar('miRed.lectura'),
     conexion: () => invocar('miRed.conexion'),
     ipPublica: (confirmado) => invocar('miRed.ipPublica', confirmado),
+    dns: (dominio) => invocar('miRed.dns', dominio),
     escanear: (confirmado) => invocar('miRed.escanear', confirmado),
     cancelarEscaneo: () => invocar('miRed.cancelarEscaneo'),
     ping: (ip) => invocar('miRed.ping', ip),

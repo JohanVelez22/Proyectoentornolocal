@@ -131,6 +131,7 @@ const componentes: Record<Clave, Component> = {
   usoDisco: defineAsyncComponent(() => import('../componentes/herramientas/UsoDisco.vue')),
   compartir: defineAsyncComponent(() => import('../componentes/herramientas/Compartir.vue')),
   miRed: defineAsyncComponent(() => import('../componentes/herramientas/MiRed.vue')),
+  dns: defineAsyncComponent(() => import('../componentes/herramientas/Dns.vue')),
   terminalRemota: defineAsyncComponent(
     () => import('../componentes/herramientas/TerminalRemota.vue'),
   ),

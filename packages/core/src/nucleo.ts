@@ -853,6 +853,7 @@ export interface OpcionesNucleo {
     | 'nombreEquipo'
     | 'reloj'
     | 'ipPublica'
+    | 'dns'
   >;
   /** Solo pruebas: IP «de la red local» y puertos del FTP de Compartir (ronda usuario). */
   compartirFtp?: { ipLocal?: () => string | null; puertos?: readonly number[] };
@@ -997,6 +998,7 @@ interface ModulosNucleo {
     | 'nombreEquipo'
     | 'reloj'
     | 'ipPublica'
+    | 'dns'
   >;
   /** Solo pruebas: IP «de la red local» y puertos del FTP de Compartir (ronda usuario). */
   compartirFtp?: { ipLocal?: () => string | null; puertos?: readonly number[] };
@@ -1280,6 +1282,7 @@ export class Nucleo {
         | 'nombreEquipo'
         | 'reloj'
         | 'ipPublica'
+        | 'dns'
       >
     | undefined;
   /** Puerto de Ollama según la configuración (ClienteOllama lo lee de forma síncrona). */

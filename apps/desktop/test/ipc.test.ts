@@ -1557,6 +1557,7 @@ describe('registrarIpc', () => {
         'miRed.lectura',
         'miRed.conexion',
         'miRed.ipPublica',
+        'miRed.dns',
         'miRed.escanear',
         'miRed.cancelarEscaneo',
         'miRed.ping',

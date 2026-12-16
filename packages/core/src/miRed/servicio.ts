@@ -5,6 +5,7 @@ import type { PerfilRed } from '../plataforma/firewallWin';
 import type { AdaptadorRed, CarpetaCompartida, RecursoRed, VecinoRed } from '../plataforma/redWin';
 import type { PlataformaCompleta } from '../plataforma/tipos';
 import type { InterfazConexion } from '../plataforma/conexionRed';
+import { consultarDns, type CrearResolvedorDns, type ResultadoDns } from './dns';
 import { consultarIpPublica, type ConsultaIpPublica } from './ipPublica';
 import { escanearRango, PLAZO_PING_ESCANEO_MS, type RelojEscaneo } from './escaneo';
 import { fabricantePorMac } from './fabricante';
@@ -172,6 +173,8 @@ export interface DepsMiRed {
   reloj?: RelojEscaneo;
   /** Por defecto, `consultarIpPublica` contra api.ipify.org; las pruebas ponen una falsa. */
   ipPublica?: ConsultaIpPublica;
+  /** Por defecto, el resolvedor de Node con los servidores DNS del equipo; las pruebas, uno falso. */
+  dns?: CrearResolvedorDns;
 }
 
 const sinConfirmar = (): ErrorWolf =>
@@ -237,6 +240,7 @@ export class MiRed {
   private quitando = false;
   private readonly pings = new Set<AbortController>();
   private consultaIp: AbortController | null = null;
+  private consultaDns = false;
 
   constructor(private readonly deps: DepsMiRed) {}
 
@@ -732,6 +736,23 @@ export class MiRed {
       );
     } finally {
       this.consultaIp = null;
+    }
+  }
+
+  // ---- Consulta DNS ----
+
+  /**
+   * Registros DNS de un dominio y revisión de SPF y DMARC (P8). El dominio se valida aquí, antes
+   * de preguntar nada; solo se pregunta a los servidores DNS del equipo, con plazo y sin consola.
+   * Una consulta a la vez. Nada se guarda.
+   */
+  async dns(dominio: unknown): Promise<ResultadoDns> {
+    if (this.consultaDns) throw ocupado();
+    this.consultaDns = true;
+    try {
+      return await consultarDns(dominio, this.deps.dns ? { crear: this.deps.dns } : {});
+    } finally {
+      this.consultaDns = false;
     }
   }
 

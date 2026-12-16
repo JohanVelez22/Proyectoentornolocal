@@ -105,6 +105,11 @@ describe('Herramientas por secciones (D38a)', () => {
     expect(PESTANAS_TARJETA.comparar).toEqual(['diff', 'diffCarpetas']);
     expect(PESTANAS_TARJETA.qr).toEqual(['qr', 'qrWifi']);
     expect(PESTANAS_TARJETA.guias).toEqual(['guiaHttp', 'guiaTuneles', 'guiaGit']);
+    // P8: la consulta DNS es una pestaña de Mi red; la tarjeta sigue abriendo Mi red.
+    expect(PESTANAS_TARJETA.miRed).toEqual(['miRed', 'dns']);
+    expect(resolverHerramienta('miRed')).toEqual({ tarjeta: 'miRed', herramienta: 'miRed' });
+    expect(resolverHerramienta('dns')).toEqual({ tarjeta: 'miRed', herramienta: 'dns' });
+    expect(anchoCajon('dns')).toBe(anchoCajon('miRed'));
     expect(PESTANAS_TARJETA.texto).toEqual([
       'texto',
       'lineasTexto',

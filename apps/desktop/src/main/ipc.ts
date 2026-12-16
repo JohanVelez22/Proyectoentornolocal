@@ -4395,6 +4395,8 @@ const TABLA: Record<RutaIpc, Manejador> = {
   'miRed.lectura': (n) => n.miRed.lectura(),
   'miRed.conexion': (n) => n.miRed.conexion(),
   'miRed.ipPublica': (n, _s, confirmacion) => n.miRed.ipPublica(confirmado(confirmacion)),
+  // El núcleo valida el dominio de forma estricta antes de preguntar nada (P8).
+  'miRed.dns': (n, _s, dominio) => n.miRed.dns(textoAcotado(dominio, 1, 260, 'dominio')),
   'miRed.escanear': (n, _s, confirmacion) => n.miRed.escanear(confirmado(confirmacion)),
   'miRed.cancelarEscaneo': (n) => n.miRed.cancelarEscaneo(),
   'miRed.ping': (n, _s, ip) => n.miRed.ping(textoAcotado(ip, 7, 15, 'ip')),
