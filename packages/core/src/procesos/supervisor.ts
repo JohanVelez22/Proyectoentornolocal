@@ -70,6 +70,12 @@ export interface DefProceso {
   /** Puerto que se muestra en el estado (`puertos`) sin usarse como sonda de salud. */
   puertoInformativo?: number;
   /**
+   * Cuánto puede tardar en responder en su puerto, vivo, antes de darlo por fallido y cerrarlo (15 s
+   * si no se dice). Una base de datos puede necesitar más: cerrarla a la fuerza mientras se recupera
+   * de un apagón la deja empezando de cero cada vez.
+   */
+  limiteArranqueMs?: number;
+  /**
    * Filtra las líneas del log antes de que su cola pase a `mensaje` (errores de arranque, MCP,
    * CLI, estado): PostgreSQL oculta ahí el SQL de las consultas lentas. Cada llamada empieza de
    * cero, «dentro de una sentencia» (la cola puede empezar a mitad de una).
@@ -852,7 +858,10 @@ export class Supervisor {
           entrada.estado = 'iniciando';
           entrada.encendidoDesde = null;
           entrada.inicio = ahora;
-        } else if (entrada.estado === 'iniciando' && ahora - entrada.inicio >= LIMITE_ARRANQUE_MS) {
+        } else if (
+          entrada.estado === 'iniciando' &&
+          ahora - entrada.inicio >= (entrada.def.limiteArranqueMs ?? LIMITE_ARRANQUE_MS)
+        ) {
           // Se mata el árbol para no dejar un proceso huérfano sin seguimiento.
           entrada.detenido = true;
           entrada.pid = null;

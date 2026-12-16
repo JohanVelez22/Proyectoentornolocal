@@ -244,6 +244,21 @@ describe('Supervisor', () => {
     await s.cerrar();
   });
 
+  it('una base de datos lenta no se cierra a los 15 s: tiene su propio plazo', async () => {
+    sondaOk = false;
+    const s = crear();
+    await s.iniciar({ ...def(), limiteArranqueMs: 120_000 });
+    await vi.advanceTimersByTimeAsync(60_000);
+    expect(s.estado('nginx')).toBe('iniciando');
+    sondaOk = true;
+    await vi.advanceTimersByTimeAsync(3000);
+    expect(s.estado('nginx')).toBe('encendido');
+    sondaOk = false;
+    await vi.advanceTimersByTimeAsync(125_000);
+    expect(s.estado('nginx')).toBe('error');
+    await s.cerrar();
+  });
+
   it('una muerte inesperada reinicia con espera de 1 s', async () => {
     const s = crear();
     await s.iniciar(def());

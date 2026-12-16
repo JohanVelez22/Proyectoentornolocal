@@ -224,6 +224,11 @@ const pausa = (ms: number): Promise<void> => new Promise((r) => setTimeout(r, ms
 const ESPERA_APAGADO_MS = 10_000;
 /** Los dueños de puertos en conflicto se reutilizan durante este tiempo. */
 export const CACHE_CONFLICTOS_MS = 15_000;
+/**
+ * Plazo de arranque de una base de datos: con un disco lento o recuperándose de un apagón tarda más
+ * que un servicio corriente. Si el proceso muere, el error sale al momento, sin esperar este plazo.
+ */
+export const LIMITE_ARRANQUE_BD_MS = 120_000;
 /** Reintentos de borrado: en Windows un antivirus o un explorador puede retener archivos. */
 const OPCIONES_BORRADO = { recursive: true, force: true, maxRetries: 10, retryDelay: 200 };
 
@@ -883,6 +888,7 @@ export class ServiciosDatos {
       ...proceso,
       id: inst.proceso,
       nombre: this.nombreDe(def, inst),
+      ...(def.categoria === 'bd' ? { limiteArranqueMs: LIMITE_ARRANQUE_BD_MS } : {}),
       // Con varias instancias cada una escribe su propio registro.
       ...(inst.implicita ? {} : { log: this.d.rutas.logs(`${def.id}-${inst.clave}.log`) }),
     });
@@ -1571,7 +1577,10 @@ export class ServiciosDatos {
    * que conteste una consulta mínima (listar sus bases) en MySQL, MariaDB y PostgreSQL.
    */
   private async esperarSalud(inst: InstanciaResuelta, consulta = false): Promise<void> {
-    const limite = Date.now() + (this.d.plazoSaludMs ?? 60_000);
+    const esBd = this.def(inst.servicio)?.categoria === 'bd';
+    // Algo más que el supervisor: así el motivo que se muestra es el suyo, con el registro.
+    const plazo = this.d.plazoSaludMs ?? (esBd ? LIMITE_ARRANQUE_BD_MS + 10_000 : 60_000);
+    const limite = Date.now() + plazo;
     let ultimo = 'El servicio no respondió a tiempo.';
     for (;;) {
       const e = this.d.supervisor.estado(inst.proceso);
