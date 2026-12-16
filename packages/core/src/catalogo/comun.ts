@@ -14,11 +14,15 @@ export const HOSTS_PERMITIDOS: readonly string[] = [
   // Destinos de las redirecciones de las descargas de GitHub Releases.
   'release-assets.githubusercontent.com',
   'objects.githubusercontent.com',
+  // Código fuente de pgvector: `github.com/…/archive/refs/tags/…` redirige aquí (ver RUTAS_ACOTADAS).
+  'codeload.github.com',
   'windows.php.net',
   'downloads.php.net',
   'dev.mysql.com',
   'cdn.mysql.com',
   'archive.mariadb.org',
+  // Servidor de MariaDB al que redirige `archive.mariadb.org` (visto el 15 dic 2026).
+  'hasky.mariadb.org',
   'get.enterprisedb.com',
   'fastdl.mongodb.org',
   'downloads.mongodb.com',
@@ -73,6 +77,7 @@ export const HOSTS_INDICE: readonly string[] = [
   // MariaDB: REST de versiones y sumas del archivo.
   'downloads.mariadb.org',
   'archive.mariadb.org',
+  'hasky.mariadb.org',
   // PostgreSQL: versions.json y sondeo `HEAD` de los binarios de EDB.
   'www.postgresql.org',
   'get.enterprisedb.com',
@@ -103,6 +108,8 @@ export const RUTAS_ACOTADAS: Readonly<Record<string, readonly string[]>> = {
   // ngrok: solo su archivo de descargas y sus zips (el host es de Equinox, que sirve a otras apps).
   'dl.equinox.io': ['/ngrok/ngrok-v3/stable/archive'],
   'bin.equinox.io': ['/a/'],
+  // GitHub sirve aquí el código de cualquier repositorio: solo el de pgvector, por etiqueta.
+  'codeload.github.com': ['/pgvector/pgvector/zip/refs/tags/'],
   // Datos de idioma de Tesseract (paquetes `@tesseract.js-data/*`, SHA-512 del registro fijado).
   'registry.npmjs.org': ['/@tesseract.js-data/'],
   // Solo el repositorio de modelos de whisper.cpp, por revisión (`resolve/<commit>/…`) y no por rama.

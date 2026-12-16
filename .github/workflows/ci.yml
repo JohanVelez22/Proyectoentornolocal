@@ -75,3 +75,34 @@ jobs:
       - name: Prueba del instalador (solo Windows)
         if: runner.os == 'Windows'
         run: node apps/desktop/scripts/probar-instalador.mjs
+
+  # Respaldos y cambio de versión contra servidores de verdad (MySQL, MariaDB y PostgreSQL), en el
+  # ejecutor y no en el equipo de nadie. Los binarios salen de los sitios oficiales y se comprueban
+  # con su SHA-256. MariaDB lleva dos versiones: el traslado va de una a la otra.
+  bases:
+    name: bases de datos reales (windows-latest)
+    runs-on: windows-latest
+    timeout-minutes: 45
+    env:
+      WOLFCORE_PRUEBA_BIN: ${{ github.workspace }}\..\bin-prueba
+      WOLFCORE_PRUEBA_BIN_DESECHABLE: '1'
+      WOLFCORE_PRUEBA_DESCARGAS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Descargas oficiales del catálogo
+        run: npx vitest run descargas-oficiales
+        working-directory: packages/core
+      - name: Preparar los servidores
+        run: node packages/core/scripts/preparar-bd-prueba.mjs
+      - name: Respaldos y cambio de versión (MySQL y MariaDB)
+        run: npx vitest run bd-servidores-reales nueva-rama-real -t "MySQL|MariaDB"
+        working-directory: packages/core
+      - name: Respaldos y cambio de versión (PostgreSQL)
+        if: always()
+        shell: pwsh
+        run: ./packages/core/scripts/probar-pg-sin-admin.ps1

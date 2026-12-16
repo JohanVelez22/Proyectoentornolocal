@@ -33,6 +33,7 @@ describe('hosts y huellas', () => {
         'cdn.mysql.com',
         'downloads.mariadb.org',
         'archive.mariadb.org',
+        'hasky.mariadb.org',
         'www.postgresql.org',
         'get.enterprisedb.com',
         'downloads.mongodb.org',

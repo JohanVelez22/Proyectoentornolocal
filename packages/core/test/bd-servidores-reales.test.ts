@@ -971,7 +971,7 @@ function suiteMysql(v: 'mysql' | 'mariadb'): void {
     const cuentas = (i: Instancia, usuario: string): Promise<Record<string, unknown>[]> =>
       conMy(i, undefined, (q) =>
         q(
-          `SELECT Host AS host, ${v === 'mysql' ? 'account_locked' : "IF(JSON_VALUE(Priv, '$.account_locked') = 'true', 'Y', 'N')"} AS bloqueada
+          `SELECT Host AS host, ${v === 'mysql' ? 'account_locked' : "IF(JSON_VALUE(Priv, '$.account_locked') IN ('1', 'true'), 'Y', 'N')"} AS bloqueada
            FROM ${v === 'mysql' ? 'mysql.user' : 'mysql.global_priv'} WHERE User = '${usuario}' ORDER BY 1`,
         ),
       );
