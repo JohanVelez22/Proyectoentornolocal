@@ -186,12 +186,19 @@ export async function aclEsDelUsuarioPorSid(
 
 /* ───────── Implementaciones reales (solo las usa `wolf.ts`) ───────── */
 
-function ejecutar(cmd: string, args: string[], tiempoMs = 20_000): Promise<string | null> {
+/**
+ * El entorno sin `PSModulePath`: abierto desde PowerShell 7, Windows PowerShell 5 heredaría los
+ * módulos del 7 y `Get-Acl` fallaría (copia de `entornoWindowsPowerShell` del núcleo).
+ */
+export const sinModulosDePowerShell7 = (entorno: NodeJS.ProcessEnv): NodeJS.ProcessEnv =>
+  Object.fromEntries(Object.entries(entorno).filter(([k]) => k.toLowerCase() !== 'psmodulepath'));
+
+export function ejecutar(cmd: string, args: string[], tiempoMs = 20_000): Promise<string | null> {
   return new Promise((resolve) => {
     try {
-      execFile(cmd, args, { timeout: tiempoMs, windowsHide: true, encoding: 'utf8' }, (e, out) => {
-        resolve(e ? null : out);
-      });
+      const env = sinModulosDePowerShell7(process.env);
+      const opciones = { timeout: tiempoMs, windowsHide: true, encoding: 'utf8', env } as const;
+      execFile(cmd, args, opciones, (e, out) => resolve(e ? null : out));
     } catch {
       resolve(null);
     }

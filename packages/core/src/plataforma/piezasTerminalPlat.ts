@@ -1,4 +1,5 @@
 import { execFile, spawn } from 'node:child_process';
+import { entornoWindowsPowerShell } from './entornoPowerShell';
 import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { crearLectorProgreso, type AvanceHerramienta } from '../herramientas/lectorProgreso';
@@ -117,7 +118,13 @@ export const ejecutarCorto: EjecutarCorto = (archivo, args, plazoMs) =>
     execFile(
       archivo,
       args,
-      { windowsHide: true, timeout: plazoMs, maxBuffer: 1024 * 1024, encoding: 'utf8' },
+      {
+        windowsHide: true,
+        timeout: plazoMs,
+        maxBuffer: 1024 * 1024,
+        encoding: 'utf8',
+        env: entornoWindowsPowerShell(archivo, process.env) ?? process.env,
+      },
       (e, salida, errores) => {
         const codigo = e ? (typeof e.code === 'number' ? e.code : 1) : 0;
         resolver({

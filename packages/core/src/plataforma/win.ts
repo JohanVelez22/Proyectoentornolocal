@@ -9,6 +9,7 @@ import { open, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import { arch, homedir, tmpdir, userInfo } from 'node:os';
 import path from 'node:path';
 import { scriptInstalarMsi, validarMsi } from './msiElevadoWin';
+import { entornoWindowsPowerShell } from './entornoPowerShell';
 import { literalPowerShell } from './literalPowerShell';
 import {
   DETALLE_SALIDA_FINALIZAR,
@@ -252,6 +253,11 @@ import type {
 
 export const ejecutorPorDefecto: Ejecutor = (cmd, args, opts) =>
   new Promise((resolve) => {
+    const propio =
+      opts?.env || opts?.quitarEntorno
+        ? entornoDelHijo(process.env, { env: opts.env, quitarEntorno: opts.quitarEntorno })
+        : undefined;
+    const env = entornoWindowsPowerShell(cmd, propio ?? process.env) ?? propio;
     const hijo = execFile(
       cmd,
       args,
@@ -262,14 +268,7 @@ export const ejecutorPorDefecto: Ejecutor = (cmd, args, opts) =>
         cwd: opts?.cwd,
         maxBuffer: 16 * 1024 * 1024,
         ...(opts?.senal ? { signal: opts.senal } : {}),
-        ...(opts?.env || opts?.quitarEntorno
-          ? {
-              env: entornoDelHijo(process.env, {
-                env: opts.env,
-                quitarEntorno: opts.quitarEntorno,
-              }),
-            }
-          : {}),
+        ...(env ? { env } : {}),
       },
       (err, stdout, stderr) => {
         const code = (err as { code?: unknown } | null)?.code;
