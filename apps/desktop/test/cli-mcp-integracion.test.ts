@@ -3,7 +3,7 @@ import net from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
 import { Nucleo, PlataformaFalsa } from '@pel/core';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { leerArchivoCliSeguro, type DepsLectura } from '../src/cli/archivoCli';
 import { SALIDA, ejecutarCli, type DepsCli } from '../src/cli/cliente';
 import { enviarMcpReal } from '../src/cli/puenteMcp';
@@ -32,7 +32,7 @@ function puertoLibre(): Promise<number> {
   });
 }
 
-async function montar(mcpEncendido: boolean) {
+async function montar(mcpEncendido: boolean, entradaPropia?: () => AsyncGenerator<string>) {
   const dir = await mkdtemp(path.join(os.tmpdir(), 'pel-wolf-mcp-int-'));
   dirs.push(dir);
   const base = path.join(dir, 'datos');
@@ -85,7 +85,7 @@ async function montar(mcpEncendido: boolean) {
     tty: false,
     preguntar: async () => null,
     pausaMs: 1,
-    mcp: { entrada: entrada(), enviar: enviarMcpReal },
+    mcp: { entrada: (entradaPropia ?? entrada)(), enviar: enviarMcpReal },
   };
   return { n, base, out, err, deps };
 }
@@ -124,5 +124,38 @@ describe('wolf mcp contra la app real (F3)', () => {
     expect(respuestas.map((r) => r.id).sort()).toEqual([1, 2]);
     expect(respuestas[0]?.error.message).toMatch(/MCP/);
     expect(respuestas[1]?.error.message).toMatch(/MCP/);
+  });
+
+  it('cancelar una llamada a mitad de la confirmación la cierra en la ventana y no ejecuta nada', async () => {
+    const llamada = {
+      jsonrpc: '2.0',
+      id: 5,
+      method: 'tools/call',
+      params: { name: 'borrar_base', arguments: { motor: 'mysql', nombre: 'tienda' } },
+    };
+    let pedidas: { id: string; herramienta: string }[] = [];
+    const m = await montar(true, async function* () {
+      yield `${JSON.stringify(llamada)}\n`;
+      // El asistente cancela cuando la ventana ya está preguntando.
+      await vi.waitFor(() => expect(pedidas).toHaveLength(1), { timeout: 10_000 });
+      yield `${JSON.stringify({
+        jsonrpc: '2.0',
+        method: 'notifications/cancelled',
+        params: { requestId: 5, reason: 'el usuario canceló' },
+      })}\n`;
+    });
+    const cierres: { id: string; motivo: string }[] = [];
+    const lista: { id: string; herramienta: string }[] = [];
+    pedidas = lista;
+    m.n.eventos.on('mcp:confirmar', (s) => lista.push(s));
+    m.n.eventos.on('mcp:confirmacion-cerrada', (c) => cierres.push(c));
+    const borrar = vi.spyOn(m.n, 'borrarBase').mockResolvedValue(undefined as never);
+    expect(await ejecutarCli(['mcp'], m.deps)).toBe(SALIDA.BIEN);
+    await vi.waitFor(() => expect(cierres).toEqual([{ id: lista[0]!.id, motivo: 'cancelada' }]));
+    expect(lista[0]!.herramienta).toBe('borrar_base');
+    // Aprobar después ya no vale, y la llamada cancelada no recibe respuesta.
+    expect(m.n.responderConfirmacionMcp(lista[0]!.id, true)).toBe(false);
+    expect(borrar).not.toHaveBeenCalled();
+    expect(m.out).toEqual([]);
   });
 });

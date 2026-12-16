@@ -266,7 +266,44 @@ const idServicio = z
     'El id del servicio no es válido (p. ej. nginx, mysql, php-8.4).',
   );
 
-const mensajeDe = (e: unknown): string => (e instanceof Error ? e.message : String(e));
+/** Texto de un error que sale por MCP como mucho (el resto se corta con «…»). */
+const MAX_ERROR_MCP = 2000;
+// eslint-disable-next-line no-control-regex -- se quitan justamente los caracteres de control.
+const CONTROLES_G = /[\u0000-\u001f\u007f]+/g;
+
+/**
+ * Texto de un fallo para el asistente o el registro: secretos enmascarados (un error suelto de un
+ * proceso puede traer su línea de órdenes), en una línea y acotado.
+ */
+const mensajeDe = (e: unknown): string => {
+  const crudo = e instanceof Error ? e.message : String(e);
+  const t = enmascararSecretos(crudo).replace(CONTROLES_G, ' ').trim();
+  return t.length > MAX_ERROR_MCP ? `${t.slice(0, MAX_ERROR_MCP - 1)}…` : t;
+};
+
+/** Claves que no salen nunca por MCP con un texto o un objeto dentro, las traiga quien las traiga. */
+const CLAVE_SECRETA_MCP = /token|secret|passw|contrase|credencial|apikey|api_key/i;
+const MAX_PROFUNDIDAD_MCP = 12;
+
+/**
+ * Red de seguridad de todo lo que devuelve una herramienta: cada texto pasa por
+ * `enmascararSecretos` (sin recortarlo) y ninguna clave con nombre de secreto sale con su valor.
+ * Lo que cada herramienta arma ya viene sin secretos; esto cubre lo que escribe la persona en un
+ * proyecto (una nota, el comando de un proceso, reglas de Nginx) y cualquier campo futuro.
+ */
+export function sinSecretosMcp(v: unknown, nivel = 0): unknown {
+  if (typeof v === 'string') return enmascararSecretos(v);
+  if (v === null || typeof v === 'number' || typeof v === 'boolean') return v;
+  if (typeof v !== 'object' || nivel >= MAX_PROFUNDIDAD_MCP) return null;
+  if (Array.isArray(v)) return v.map((x) => sinSecretosMcp(x, nivel + 1));
+  const salida: Record<string, unknown> = {};
+  for (const [k, x] of Object.entries(v as Record<string, unknown>)) {
+    if (x === undefined || typeof x === 'function') continue;
+    if (CLAVE_SECRETA_MCP.test(k) && (typeof x === 'string' || typeof x === 'object')) continue;
+    salida[k] = sinSecretosMcp(x, nivel + 1);
+  }
+  return salida;
+}
 
 /* ───────────── Depuración (dumps y errores): entradas y salidas acotadas ───────────── */
 
@@ -359,10 +396,18 @@ const PROHIBIDOS =
 const PROHIBIDOS_G = new RegExp(PROHIBIDOS.source, 'g');
 const NOMBRE_PROCESO = /^[\w .-]{1,260}$/;
 const MAX_PASOS_RESUMEN = 50;
+/** Largo de cada paso de una receta en la confirmación (el comando real, para leerlo entero). */
+const MAX_PASO_RESUMEN = 500;
+const ID_PROYECTO = /^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/;
 
-/** Texto de terceros (p. ej. de wolfcore.yml) apto para el diálogo: una línea, acotada. */
-const limpiar = (t: string, max = 120): string =>
-  t.replace(PROHIBIDOS_G, ' ').replace(/\s+/g, ' ').trim().slice(0, max);
+/**
+ * Texto de terceros (p. ej. de wolfcore.yml) apto para el diálogo: una línea, acotada. Si no cabe,
+ * termina en «…»: quien confirma ve que falta texto, nunca un corte en silencio.
+ */
+const limpiar = (t: string, max = 120): string => {
+  const l = t.replace(PROHIBIDOS_G, ' ').replace(/\s+/g, ' ').trim();
+  return l.length > max ? `${l.slice(0, max - 1)}…` : l;
+};
 
 /** Nombre de base válido para el motor (los mismos patrones que el resto del núcleo). */
 function validarNombreBase(m: MotorBd, nombre: string): void {
@@ -861,6 +906,29 @@ export class ServidorMcp {
     };
   }
 
+  /**
+   * El proyecto que nombra el asistente, tal como lo conoce WolfCore Dev. Uno que no existe no
+   * llega a la ventana: el `sitioId` es texto del asistente y nunca se muestra sin comprobar.
+   */
+  private async proyectoParaConfirmar(id: string): Promise<{ id: string; nombre: string }> {
+    const lista = ID_PROYECTO.test(id) ? await this.d.operaciones.listarProyectos() : [];
+    const s = Array.isArray(lista)
+      ? (lista as unknown[]).find(
+          (x): x is Record<string, unknown> =>
+            typeof x === 'object' && x !== null && (x as Record<string, unknown>)['id'] === id,
+        )
+      : undefined;
+    if (!s) {
+      throw new ErrorWolf('cli.sitio_no_encontrado', 'Ese proyecto no existe.', {
+        sitio: limpiar(id, 80),
+      });
+    }
+    const dominio = typeof s['dominio'] === 'string' ? limpiar(s['dominio'], 200) : '';
+    const nombre = typeof s['nombre'] === 'string' ? limpiar(s['nombre']) : '';
+    const visible = [nombre, dominio].filter((x, i, a) => x && a.indexOf(x) === i).join(' · ');
+    return { id, nombre: visible ? `${visible} (${id})` : id };
+  }
+
   /** Ruta real del respaldo, solo si es un archivo dentro de la carpeta de respaldos. */
   private async rutaRespaldo(archivo: string): Promise<string> {
     const carpeta = await realpath(await this.d.operaciones.carpetaRespaldos()).catch(() => {
@@ -894,8 +962,8 @@ export class ServidorMcp {
     const mcp = new McpServer({ name: 'wolfcore', version: this.d.version ?? '0.1.0' });
     const ejecutar = async (fn: () => Promise<unknown>): Promise<CallToolResult> => {
       try {
-        const r = await fn();
-        return { content: [{ type: 'text', text: JSON.stringify(r ?? { ok: true }, null, 2) }] };
+        const r = sinSecretosMcp((await fn()) ?? { ok: true });
+        return { content: [{ type: 'text', text: JSON.stringify(r, null, 2) }] };
       } catch (e) {
         return { isError: true, content: [{ type: 'text', text: mensajeDe(e) }] };
       }
@@ -1080,15 +1148,16 @@ export class ServidorMcp {
         annotations: cambio,
       },
       ({ sitioId: id }, extra) =>
-        ejecutar(() =>
-          this.confirmarSalvoPermiso(
+        ejecutar(async () => {
+          const p = await this.proyectoParaConfirmar(id);
+          return this.confirmarSalvoPermiso(
             'cerrar_tunel',
-            `Cerrar el túnel de ${limpiar(id)}: su enlace dejará de funcionar para quien lo esté usando.`,
-            { proyecto: limpiar(id) },
+            `Cerrar el túnel de ${p.nombre}: su enlace dejará de funcionar para quien lo esté usando.`,
+            { proyecto: p.id },
             senal(extra),
             () => ops.cerrarTunel(id),
-          ),
-        ),
+          );
+        }),
     );
     mcp.registerTool(
       'ejecutar_receta',
@@ -1105,7 +1174,9 @@ export class ServidorMcp {
           const r = await preparar.call(ops, id);
           const proyecto = limpiar(r.proyecto) || limpiar(id);
           const aviso = r.aviso ? limpiar(r.aviso) : '';
-          const visibles = r.pasos.slice(0, MAX_PASOS_RESUMEN).map((p) => limpiar(p));
+          const visibles = r.pasos
+            .slice(0, MAX_PASOS_RESUMEN)
+            .map((p) => limpiar(p, MAX_PASO_RESUMEN));
           const omitidos = r.pasos.length - visibles.length;
           const pasos = [
             ...(aviso ? [aviso] : []),
@@ -1132,10 +1203,11 @@ export class ServidorMcp {
       ({ sitioId: id }, extra) =>
         ejecutar(async () => {
           const traer = disponible(ops.traerCambios, 'traer_cambios');
+          const p = await this.proyectoParaConfirmar(id);
           return this.confirmarSalvoPermiso(
             'traer_cambios',
-            `Traer los cambios del remoto a ${limpiar(id)}: se conecta al servidor de git y, si se puede avanzar sin conflictos, los archivos del proyecto cambian.`,
-            { proyecto: limpiar(id) },
+            `Traer los cambios del remoto a ${p.nombre}: se conecta al servidor de git y, si se puede avanzar sin conflictos, los archivos del proyecto cambian.`,
+            { proyecto: p.id },
             senal(extra),
             () => traer.call(ops, id),
           );

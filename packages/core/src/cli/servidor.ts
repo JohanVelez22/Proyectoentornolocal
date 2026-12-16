@@ -93,9 +93,14 @@ export interface DepsServidorCli {
   /**
    * Puente de `wolf mcp`: recibe un mensaje JSON-RPC y lo entrega al servidor MCP local, que
    * responde con su estado y cuerpo. El token del MCP lo pone quien implementa esto (el núcleo):
-   * el cliente de la CLI nunca lo ve. `null` si el MCP está apagado.
+   * el cliente de la CLI nunca lo ve. `null` si el MCP está apagado. `senal` se aborta si el
+   * cliente corta la conexión o vence el plazo: quien implementa esto corta entonces su llamada al
+   * MCP, que cancela la confirmación que estuviera esperando (la acción ya no se ejecuta).
    */
-  puenteMcp?: (cuerpo: string) => Promise<{ estado: number; cuerpo: string } | null>;
+  puenteMcp?: (
+    cuerpo: string,
+    senal: AbortSignal,
+  ) => Promise<{ estado: number; cuerpo: string } | null>;
   /** Para pruebas: plazo de una llamada del puente. */
   plazoMcpMs?: number;
 }
@@ -399,16 +404,29 @@ export class ServidorCli {
     }
     this.mcpEnCurso++;
     let temporizador: ReturnType<typeof setTimeout> | undefined;
+    // El cliente (`wolf mcp`) se fue antes de la respuesta: el asistente se cerró o canceló la
+    // llamada. Se corta hacia el MCP para que la confirmación pendiente se cancele.
+    const corte = new AbortController();
+    const alCerrar = (): void => {
+      if (!res.writableEnded) corte.abort();
+    };
+    res.on('close', alCerrar);
     try {
-      const llamada = puente(cuerpo);
+      const llamada = puente(cuerpo, corte.signal);
       llamada.catch(() => undefined);
       const r = await Promise.race([
         llamada,
         new Promise<'plazo'>((resolve) => {
           temporizador = setTimeout(() => resolve('plazo'), this.d.plazoMcpMs ?? PLAZO_MCP_MS);
         }),
+        new Promise<'corte'>((resolve) => {
+          corte.signal.addEventListener('abort', () => resolve('corte'), { once: true });
+        }),
       ]);
+      // Ya no hay a quién contestar.
+      if (r === 'corte') return;
       if (r === 'plazo') {
+        corte.abort();
         responder(res, 504, respuestaError('cli.plazo'));
         return;
       }
@@ -433,6 +451,7 @@ export class ServidorCli {
       responder(res, 502, respuestaError('cli.interno'));
     } finally {
       clearTimeout(temporizador);
+      res.off('close', alCerrar);
       this.mcpEnCurso--;
     }
   }

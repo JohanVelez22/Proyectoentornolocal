@@ -64,7 +64,11 @@ describe('wolf mcp: puente stdio', () => {
   it('reenvía la línea tal cual con el puerto y el token, y escribe la respuesta en una línea', async () => {
     const { d, out, enviar } = montar();
     expect(await ejecutarCli(['mcp'], d)).toBe(SALIDA.BIEN);
-    expect(enviar).toHaveBeenCalledWith({ puerto: 4321, token: TOKEN_CLI }, INIT);
+    expect(enviar).toHaveBeenCalledWith(
+      { puerto: 4321, token: TOKEN_CLI },
+      INIT,
+      expect.any(AbortSignal),
+    );
     expect(out).toEqual(['{"jsonrpc":"2.0","id":1,"result":{"ok":true}}']);
   });
 
@@ -123,7 +127,7 @@ describe('wolf mcp: puente stdio', () => {
     const lote = `[${INIT},${NOTIF}]`;
     const { d, enviar } = montar({ entrada: entradaDe(`${lote}\n`) });
     await ejecutarCli(['mcp'], d);
-    expect(enviar).toHaveBeenCalledWith(expect.anything(), lote);
+    expect(enviar).toHaveBeenCalledWith(expect.anything(), lote, expect.any(AbortSignal));
   });
 
   it('varias líneas en un mismo trozo y una línea partida entre trozos', async () => {
@@ -231,6 +235,69 @@ describe('wolf mcp: puente stdio', () => {
     await ejecutarCli(['mcp'], d);
     for (const l of out) expect(JSON.parse(l)).toMatchObject({ jsonrpc: '2.0' });
     expect([...out, ...err].join('\n')).not.toContain(TOKEN_CLI);
+  });
+
+  describe('cancelación de una llamada (notifications/cancelled)', () => {
+    const LLAMADA =
+      '{"jsonrpc":"2.0","id":7,"method":"tools/call","params":{"name":"borrar_base"}}';
+    const cancelar = (id: unknown): string =>
+      JSON.stringify({
+        jsonrpc: '2.0',
+        method: 'notifications/cancelled',
+        params: { requestId: id },
+      });
+
+    /** Una entrada que deja pasar un rato entre líneas (la llamada ya está en vuelo). */
+    async function* conPausas(...lineas: string[]): AsyncGenerator<string> {
+      for (const l of lineas) {
+        yield `${l}\n`;
+        await new Promise((r) => setTimeout(r, 40));
+      }
+    }
+
+    /** Un servidor que no contesta hasta que le cortan la conexión (como una confirmación abierta). */
+    function servidorQueEspera() {
+      const senales: AbortSignal[] = [];
+      const cuerpos: string[] = [];
+      const enviar: EnviarMcp = (_a, cuerpo, senal) =>
+        new Promise<RespuestaMcp>((resolve, reject) => {
+          cuerpos.push(cuerpo);
+          if (!senal) return;
+          senales.push(senal);
+          const t = setTimeout(
+            () => resolve({ estado: 200, cuerpo: '{"jsonrpc":"2.0","id":7,"result":{}}' }),
+            400,
+          );
+          senal.addEventListener('abort', () => {
+            clearTimeout(t);
+            reject(new ErrorEnvioMcp('no-responde'));
+          });
+        });
+      return { enviar, senales, cuerpos };
+    }
+
+    it('corta la conexión de esa llamada, no reenvía la cancelación y no escribe respuesta', async () => {
+      const s = servidorQueEspera();
+      const { d, out } = montar({ entrada: conPausas(LLAMADA, cancelar(7)), enviar: s.enviar });
+      expect(await ejecutarCli(['mcp'], d)).toBe(SALIDA.BIEN);
+      expect(s.senales).toHaveLength(1);
+      expect(s.senales[0]!.aborted).toBe(true);
+      expect(s.cuerpos).toEqual([LLAMADA]);
+      expect(out).toEqual([]);
+    });
+
+    it('cancelar otro id (o el mismo número como texto) no toca la llamada en vuelo', async () => {
+      const s = servidorQueEspera();
+      const { d, out } = montar({
+        entrada: conPausas(LLAMADA, cancelar(8), cancelar('7'), cancelar(null)),
+        enviar: s.enviar,
+      });
+      expect(await ejecutarCli(['mcp'], d)).toBe(SALIDA.BIEN);
+      expect(s.senales[0]!.aborted).toBe(false);
+      // Las que traen un id se atienden aquí; una sin id válido sigue su camino al servidor.
+      expect(s.cuerpos).toEqual([LLAMADA, cancelar(null)]);
+      expect(respuestas(out).some((r) => r.id === 7)).toBe(true);
+    });
   });
 
   it('espera a lo que está en vuelo cuando se cierra la entrada', async () => {

@@ -100,7 +100,7 @@ describe('POST /mcp del servidor de órdenes (puente de wolf mcp)', () => {
     expect(r.estado).toBe(200);
     expect(r.texto).toBe('{"jsonrpc":"2.0","id":1,"result":{}}');
     expect(r.tipo).toContain('application/json');
-    expect(puente).toHaveBeenCalledWith(PING);
+    expect(puente).toHaveBeenCalledWith(PING, expect.any(AbortSignal));
   });
 
   it('una notificación (202 sin cuerpo) pasa como 202 vacío', async () => {

@@ -27,10 +27,14 @@ export interface RespuestaMcp {
   cuerpo: string;
 }
 
-/** Entrega un mensaje a la app. Lanza `ErrorEnvioMcp` si no hay conexión o el acceso se rechaza. */
+/**
+ * Entrega un mensaje a la app. Lanza `ErrorEnvioMcp` si no hay conexión o el acceso se rechaza.
+ * Si `senal` se aborta, corta la conexión: la app cancela lo que esa llamada tuviera pendiente.
+ */
 export type EnviarMcp = (
   acceso: { puerto: number; token: string },
   cuerpo: string,
+  senal?: AbortSignal,
 ) => Promise<RespuestaMcp>;
 
 export class ErrorEnvioMcp extends Error {
@@ -109,6 +113,19 @@ function idsDePeticiones(v: unknown): (string | number)[] {
   return ids;
 }
 
+/** Clave de un `id` de JSON-RPC: `1` y `"1"` son peticiones distintas. */
+const claveDeId = (id: string | number): string => `${typeof id}:${id}`;
+
+/** El `requestId` de un `notifications/cancelled`, o null si el mensaje es otra cosa. */
+function idCancelado(linea: string): string | number | null {
+  if (!linea.includes('notifications/cancelled')) return null;
+  const v = safeParse(linea);
+  if (!esObjeto(v) || v['method'] !== 'notifications/cancelled' || 'id' in v) return null;
+  const p = v['params'];
+  const id = esObjeto(p) ? p['requestId'] : undefined;
+  return typeof id === 'string' || typeof id === 'number' ? id : null;
+}
+
 const textoDeFallo = (T: TextosCli, motivo: 'ausente' | 'inseguro' | 'ilegible' | 'proceso') =>
   motivo === 'ausente' ? T.appCerrada : motivo === 'proceso' ? T.archivoViejo : T.archivoInseguro;
 
@@ -123,6 +140,14 @@ export async function ejecutarPuenteMcp(d: DepsPuenteMcp, o: OpcionesPuente): Pr
   const falloDe = (ids: (string | number)[], texto: string): void => {
     for (const id of ids) error(id, -32000, texto);
   };
+
+  /**
+   * Peticiones en curso por su `id`. El servidor MCP de la app no guarda sesiones (cada mensaje es
+   * una solicitud HTTP aparte), así que un `notifications/cancelled` reenviado no cancelaría nada:
+   * se cancela aquí, cortando la conexión de esa petición. La app lo ve como una solicitud
+   * cancelada y la confirmación que esperaba en la ventana se cierra sin ejecutar la acción.
+   */
+  const enCurso = new Map<string, AbortController>();
 
   const atender = async (linea: string): Promise<void> => {
     let v: unknown;
@@ -144,10 +169,19 @@ export async function ejecutarPuenteMcp(d: DepsPuenteMcp, o: OpcionesPuente): Pr
       return;
     }
     if (esIdioma(lectura.archivo.version.idioma)) idioma = lectura.archivo.version.idioma;
+    const corte = new AbortController();
+    const claves = ids.map(claveDeId);
+    for (const c of claves) enCurso.set(c, corte);
     let r: RespuestaMcp;
     try {
-      r = await d.enviar({ puerto: lectura.archivo.puerto, token: lectura.archivo.token }, linea);
+      r = await d.enviar(
+        { puerto: lectura.archivo.puerto, token: lectura.archivo.token },
+        linea,
+        corte.signal,
+      );
     } catch (e) {
+      // Cancelada por el cliente: según el protocolo, esa petición ya no espera respuesta.
+      if (corte.signal.aborted) return;
       falloDe(
         ids,
         e instanceof ErrorEnvioMcp && e.tipo === 'no-autorizado'
@@ -155,7 +189,10 @@ export async function ejecutarPuenteMcp(d: DepsPuenteMcp, o: OpcionesPuente): Pr
           : T().noResponde,
       );
       return;
+    } finally {
+      for (const c of claves) if (enCurso.get(c) === corte) enCurso.delete(c);
     }
+    if (corte.signal.aborted) return;
     if (r.estado === 401 || r.estado === 403) {
       falloDe(ids, T().noAutorizado);
       return;
@@ -194,7 +231,13 @@ export async function ejecutarPuenteMcp(d: DepsPuenteMcp, o: OpcionesPuente): Pr
 
   for await (const t of lineasDe(d.entrada)) {
     if (o.senal?.aborted) break;
-    if ('demasiada' in t) error(null, -32600, T().mcpMuyGrande);
+    if ('demasiada' in t) {
+      error(null, -32600, T().mcpMuyGrande);
+      continue;
+    }
+    // La cancelación se atiende ya, sin esperar turno detrás de lo que está en vuelo.
+    const cancelado = idCancelado(t.linea);
+    if (cancelado !== null) enCurso.get(claveDeId(cancelado))?.abort();
     else await lanzar(t.linea);
   }
   await Promise.all(enVuelo);
@@ -210,7 +253,7 @@ function safeParse(t: string): unknown {
 }
 
 /** Entrega real: `POST /mcp` en 127.0.0.1 con el token de la CLI (nunca el del MCP). */
-export const enviarMcpReal: EnviarMcp = (acceso, cuerpo) =>
+export const enviarMcpReal: EnviarMcp = (acceso, cuerpo, senal) =>
   new Promise((resolve, reject) => {
     const req = http.request(
       {
@@ -225,6 +268,7 @@ export const enviarMcpReal: EnviarMcp = (acceso, cuerpo) =>
           'content-length': Buffer.byteLength(cuerpo),
         },
         timeout: PLAZO_MCP_MS,
+        ...(senal ? { signal: senal } : {}),
       },
       (res) => {
         const partes: string[] = [];

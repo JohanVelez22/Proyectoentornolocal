@@ -1624,7 +1624,7 @@ export class Nucleo {
         app: this.opcionesCli.version,
         idioma: (await this.config.leer()).ui.idioma,
       }),
-      puenteMcp: (cuerpo) => this.reenviarMcp(cuerpo),
+      puenteMcp: (cuerpo, senal) => this.reenviarMcp(cuerpo, senal),
     });
   }
 
@@ -6015,9 +6015,14 @@ export class Nucleo {
   /**
    * Puente de `wolf mcp`: entrega un mensaje JSON-RPC al servidor MCP local (127.0.0.1) con el
    * token puesto aquí. El cliente de la CLI nunca ve el token ni lo escribe en ningún archivo. Con
-   * el MCP apagado devuelve null.
+   * el MCP apagado devuelve null. Si `senal` se aborta (el cliente de `wolf mcp` se fue), la llamada
+   * se corta: el servidor MCP lo ve como una solicitud cancelada y no ejecuta lo que esperaba
+   * confirmación.
    */
-  async reenviarMcp(cuerpo: string): Promise<{ estado: number; cuerpo: string } | null> {
+  async reenviarMcp(
+    cuerpo: string,
+    senal?: AbortSignal,
+  ): Promise<{ estado: number; cuerpo: string } | null> {
     const estado = this.mcp.estado();
     if (!estado.activo || estado.url === null) return null;
     const r = await fetch(estado.url, {
@@ -6028,7 +6033,9 @@ export class Nucleo {
         authorization: `Bearer ${await this.tokenMcp()}`,
       },
       body: cuerpo,
-      signal: AbortSignal.timeout(110_000),
+      signal: senal
+        ? AbortSignal.any([AbortSignal.timeout(110_000), senal])
+        : AbortSignal.timeout(110_000),
     });
     // Con tope: un MCP que responde sin fin no agota la memoria de la app.
     const largo = Number(r.headers.get('content-length') ?? '0');
