@@ -142,6 +142,7 @@ export type {
   ClaveEntranteEsquema,
   RefTabla,
 } from './bd/esquema';
+export * from './bd/avisosTraslado';
 export * from './bd/baseProyecto';
 export * from './bd/relacionProyectos';
 export * from './herramientas/composer';

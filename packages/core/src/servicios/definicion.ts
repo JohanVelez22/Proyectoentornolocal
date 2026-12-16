@@ -6,6 +6,7 @@ import { existsSync } from 'node:fs';
 import { mkdir, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import type { AlmacenCredenciales } from '../almacen';
+import { avisoHerramienta, type AvisoTraslado } from '../bd/avisosTraslado';
 import { HOST_LOCAL_BD, leerBaseDeclarada } from '../bd/relacionProyectos';
 import type { Ejecutor, Plataforma } from '../plataforma/tipos';
 import { pidExiste } from '../plataforma/win';
@@ -247,12 +248,33 @@ export interface PlanActualizar {
   volcados: boolean;
 }
 
+/**
+ * Un proyecto que usaba una base trasladada y sigue conectado a la instancia de origen. La
+ * interfaz ofrece apuntarlo a la nueva (`Nucleo.planEnvTraslado` / `aplicarEnvTraslado`).
+ */
+export interface ProyectoEnOrigen {
+  sitioId: string;
+  nombre: string;
+  base: string;
+  origen: IdInstancia;
+  puertoOrigen: number;
+  destino: IdInstancia;
+  puertoDestino: number;
+  /** De dónde sale su base: solo el `.env` se puede cambiar desde aquí. */
+  archivo: '.env' | 'wp-config.php';
+}
+
 /** Resultado de `nuevaRama`: qué bases se copiaron y cuáles no. */
 export interface ResultadoNuevaRama {
   id: IdInstancia;
   restauradas: string[];
   fallidas: { base: string; motivo: string }[];
+  /** Los avisos en español, uno por línea (registro, CLI). Lo mismo que `avisos[].texto`. */
   advertencias: string[];
+  /** Los avisos como dato: la interfaz los escribe en su idioma. */
+  avisos: AvisoTraslado[];
+  /** Proyectos cuya base se copió bien y siguen apuntando al origen. */
+  proyectos: ProyectoEnOrigen[];
 }
 
 /** Una instancia que "Iniciar todo" enciende. */
@@ -319,7 +341,7 @@ export interface DepsServiciosDatos {
   /** Volcados lógicos para actualizar y para copiar a una rama nueva. */
   respaldo?: OperacionesRespaldo;
   /** Proyectos (para decir cuáles siguen conectados a la instancia de origen tras un traslado). */
-  leerSitios?: () => Promise<{ nombre: string; carpeta: string }[]>;
+  leerSitios?: () => Promise<{ id: string; nombre: string; carpeta: string }[]>;
   /** Copia en frío (para pruebas). */
   fsCopia?: FsCopia;
   reloj?: () => Date;
@@ -2030,7 +2052,20 @@ export class ServiciosDatos {
         o.confirmarSinHuella ? { confirmarSinHuella: true } : {},
       );
       const id = await this.crearSinCola(servicio, version);
-      const res: ResultadoNuevaRama = { id, restauradas: [], fallidas: [], advertencias: [] };
+      const res: ResultadoNuevaRama = {
+        id,
+        restauradas: [],
+        fallidas: [],
+        advertencias: [],
+        avisos: [],
+        proyectos: [],
+      };
+      // Un aviso se guarda dos veces: como dato y como la línea en español de siempre.
+      const avisar = (a: AvisoTraslado, prefijo = true): void => {
+        const texto = prefijo ? `${a.base}: ${a.texto}` : a.texto;
+        res.avisos.push({ ...a, texto });
+        res.advertencias.push(texto);
+      };
       if (o.copiarDesde === undefined) return res;
       const cfg = await this.d.leerConfig();
       const insts = await this.resolver(def, cfg);
@@ -2066,7 +2101,9 @@ export class ServiciosDatos {
       const comprobadas = new Set<string>();
       for (const v of volcados) {
         try {
-          let avisos = [...((await r.restaurar(id, v.archivo, v.base)) ?? [])];
+          // Lo que dijo la herramienta al restaurar (mysql, pg_restore): texto suyo, tal cual.
+          let deHerramienta = [...((await r.restaurar(id, v.archivo, v.base)) ?? [])];
+          const avisos: AvisoTraslado[] = [];
           res.restauradas.push(v.base);
           if (r.completar) {
             const inv = inventarios.get(v.base);
@@ -2078,15 +2115,22 @@ export class ServiciosDatos {
               comprobadas.add(v.base);
               // Lo que se volvió a crear ya no falta: su error de sintaxis del volcado sobra.
               let sobran = hecho.recreados;
-              avisos = avisos.filter((a) => !(sobran > 0 && /^ERROR 1064 \(/.test(a) && sobran--));
+              deHerramienta = deHerramienta.filter(
+                (a) => !(sobran > 0 && /^ERROR 1064 \(/.test(a) && sobran--),
+              );
               avisos.push(...hecho.avisos);
             } else {
-              avisos.push(
-                `No se pudo comprobar que la base llegó completa ni copiar sus usuarios a ${id}. Compare sus tablas, vistas y rutinas con las de ${origen.id}, que no se tocó, y cree en ${id} el usuario que use el proyecto.`,
-              );
+              avisos.push({
+                codigo: 'traslado.sin_comprobar',
+                base: v.base,
+                origen: origen.id,
+                destino: id,
+                texto: `No se pudo comprobar que la base llegó completa ni copiar sus usuarios a ${id}. Compare sus tablas, vistas y rutinas con las de ${origen.id}, que no se tocó, y cree en ${id} el usuario que use el proyecto.`,
+              });
             }
           }
-          for (const a of avisos) res.advertencias.push(`${v.base}: ${a}`);
+          for (const a of deHerramienta) avisar(avisoHerramienta(v.base, a));
+          for (const a of avisos) avisar(a);
         } catch (e) {
           res.fallidas.push({ base: v.base, motivo: mensajeDe(e).slice(0, 300) });
           continue;
@@ -2097,12 +2141,18 @@ export class ServiciosDatos {
           servicio !== 'postgresql' &&
           (await conDefiner(v.archivo).catch(() => false))
         ) {
-          res.advertencias.push(
-            `${v.base}: tiene vistas, rutinas o triggers con DEFINER; los usuarios no se copian a ${id}: créelos o cambie el DEFINER.`,
-          );
+          avisar({
+            codigo: 'traslado.con_definer',
+            base: v.base,
+            destino: id,
+            texto: `tiene vistas, rutinas o triggers con DEFINER; los usuarios no se copian a ${id}: créelos o cambie el DEFINER.`,
+          });
         }
       }
-      await this.avisarProyectosDelOrigen(res, origen, nueva).catch(() => undefined);
+      for (const p of await this.proyectosDelOrigen(res, origen, nueva).catch(() => [])) {
+        res.proyectos.push(p.proyecto);
+        avisar(p.aviso, false);
+      }
       return res;
     });
   }
@@ -2111,13 +2161,14 @@ export class ServiciosDatos {
    * Los proyectos no se cambian de instancia solos: el que usaba una base trasladada sigue
    * conectado al origen (que queda intacto) hasta que se le cambie el puerto. Se dice cuál.
    */
-  private async avisarProyectosDelOrigen(
+  private async proyectosDelOrigen(
     res: ResultadoNuevaRama,
     origen: InstanciaResuelta,
     nueva: InstanciaResuelta,
-  ): Promise<void> {
+  ): Promise<{ proyecto: ProyectoEnOrigen; aviso: AvisoTraslado }[]> {
+    const lista: { proyecto: ProyectoEnOrigen; aviso: AvisoTraslado }[] = [];
     if (res.restauradas.length === 0 || origen.puerto === nueva.puerto || !this.d.leerSitios)
-      return;
+      return lista;
     const familia = origen.servicio === 'postgresql' ? ['postgresql'] : ['mysql', 'mariadb'];
     for (const s of await this.d.leerSitios()) {
       const b = await leerBaseDeclarada(s.carpeta).catch(() => null);
@@ -2125,9 +2176,24 @@ export class ServiciosDatos {
       if (b.host && !HOST_LOCAL_BD.test(b.host)) continue;
       const enOrigen = b.puerto === null ? origen.predeterminada : b.puerto === origen.puerto;
       if (!enOrigen) continue;
-      res.advertencias.push(
-        `El proyecto ${s.nombre} sigue conectado a ${origen.id} (puerto ${origen.puerto}), que no se tocó. Para que use ${nueva.id}, cambie el puerto de su base de datos a ${nueva.puerto} en su ${b.origen}: el nombre de la base, el usuario y la clave son los mismos.`,
-      );
+      const comun = {
+        base: b.nombre,
+        origen: origen.id,
+        puertoOrigen: origen.puerto,
+        destino: nueva.id,
+        puertoDestino: nueva.puerto,
+        archivo: b.origen,
+      };
+      lista.push({
+        proyecto: { sitioId: s.id, nombre: s.nombre, ...comun },
+        aviso: {
+          codigo: 'traslado.proyecto_en_origen',
+          proyecto: s.nombre,
+          ...comun,
+          texto: `El proyecto ${s.nombre} sigue conectado a ${origen.id} (puerto ${origen.puerto}), que no se tocó. Para que use ${nueva.id}, cambie el puerto de su base de datos a ${nueva.puerto} en su ${b.origen}: el nombre de la base, el usuario y la clave son los mismos.`,
+        },
+      });
     }
+    return lista;
   }
 }

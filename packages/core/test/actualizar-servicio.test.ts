@@ -178,7 +178,7 @@ function crear(): Servicios {
 
 /** Lo que el traslado añade a los volcados (inventario y comprobación) y los proyectos. */
 let extraRespaldo: Partial<OperacionesRespaldo> = {};
-let sitiosDePrueba: { nombre: string; carpeta: string }[] = [];
+let sitiosDePrueba: { id: string; nombre: string; carpeta: string }[] = [];
 
 beforeEach(async () => {
   extraRespaldo = {};
@@ -420,6 +420,8 @@ describe('rama nueva', () => {
       restauradas: ['tienda', 'blog'],
       fallidas: [],
       advertencias: [],
+      avisos: [],
+      proyectos: [],
     });
     expect(cfg.servicios.datos.mysql.instancias?.['8.4']).toEqual({
       version: '8.4.13',
@@ -453,6 +455,14 @@ describe('rama nueva', () => {
     expect(r.fallidas).toEqual([{ base: 'blog', motivo: 'no se pudo restaurar blog' }]);
     expect(r.advertencias).toEqual([expect.stringContaining('tienda')]);
     expect(r.advertencias[0]).toContain('DEFINER');
+    expect(r.avisos).toEqual([
+      {
+        codigo: 'traslado.con_definer',
+        base: 'tienda',
+        destino: 'mysql@8.0',
+        texto: r.advertencias[0],
+      },
+    ]);
     // Se intentaron las dos.
     expect(eventos.filter((x) => x.startsWith('restaurar:'))).toHaveLength(2);
   });
@@ -473,7 +483,20 @@ describe('rama nueva: lo que el volcado no lleva', () => {
       completar: async (id, b, inv, origen) => {
         llamadas.push(`completar:${id}:${b}:${JSON.stringify(inv)}:${origen}`);
         return b === 'tienda'
-          ? { avisos: ['se creó de nuevo el disparador t'], recreados: 1 }
+          ? {
+              avisos: [
+                {
+                  codigo: 'traslado.recreados',
+                  base: b,
+                  objetos: [{ tipo: 'disparador', nombre: 't' }],
+                  total: 1,
+                  origen,
+                  destino: id,
+                  texto: 'se creó de nuevo el disparador t',
+                },
+              ],
+              recreados: 1,
+            }
           : { avisos: [], recreados: 0 };
       },
     };
@@ -492,6 +515,20 @@ describe('rama nueva: lo que el volcado no lleva', () => {
       'tienda: ERROR 1062 (23000) at line 20: x',
       'tienda: se creó de nuevo el disparador t',
     ]);
+    // Lo de la herramienta va tal cual; lo propio, con su código. El texto es el mismo de arriba.
+    expect(r.avisos).toEqual([
+      {
+        codigo: 'traslado.herramienta',
+        base: 'tienda',
+        detalle: 'ERROR 1062 (23000) at line 20: x',
+        texto: 'tienda: ERROR 1062 (23000) at line 20: x',
+      },
+      expect.objectContaining({
+        codigo: 'traslado.recreados',
+        base: 'tienda',
+        texto: 'tienda: se creó de nuevo el disparador t',
+      }),
+    ]);
   });
 
   it('si no se puede comprobar, lo dice y conserva el aviso general', async () => {
@@ -507,6 +544,15 @@ describe('rama nueva: lo que el volcado no lleva', () => {
     expect(r.restauradas).toEqual(['tienda', 'blog']);
     expect(r.advertencias).toHaveLength(2);
     expect(r.advertencias[0]).toMatch(/^tienda: No se pudo comprobar .*mysql@8\.4/);
+    expect(r.avisos.map((a) => a.codigo)).toEqual([
+      'traslado.sin_comprobar',
+      'traslado.sin_comprobar',
+    ]);
+    expect(r.avisos[0]).toMatchObject({
+      base: 'tienda',
+      origen: 'mysql@8.4',
+      destino: 'mysql@8.0',
+    });
   });
 
   it('dice qué proyecto sigue conectado al origen y a qué puerto cambiarlo', async () => {
@@ -523,8 +569,8 @@ describe('rama nueva: lo que el volcado no lleva', () => {
       'DB_CONNECTION=mysql\nDB_HOST=127.0.0.1\nDB_PORT=3999\nDB_DATABASE=tienda\nDB_USERNAME=u\nDB_PASSWORD=x\n',
     );
     sitiosDePrueba = [
-      { nombre: 'Tienda', carpeta },
-      { nombre: 'Otro', carpeta: otra },
+      { id: 'tienda', nombre: 'Tienda', carpeta },
+      { id: 'otro', nombre: 'Otro', carpeta: otra },
     ];
     const s = crear();
     await preparar(s);
@@ -538,6 +584,24 @@ describe('rama nueva: lo que el volcado no lleva', () => {
       ),
     ]);
     expect(JSON.stringify(r)).not.toContain('SecretoDelEnv');
+    // El mismo proyecto, como dato: la interfaz ofrece apuntarlo a la instancia nueva.
+    const datos = {
+      base: 'tienda',
+      origen: 'mysql@8.4',
+      puertoOrigen: 3306,
+      destino: 'mysql@8.0',
+      puertoDestino: puerto,
+      archivo: '.env',
+    };
+    expect(r.proyectos).toEqual([{ sitioId: 'tienda', nombre: 'Tienda', ...datos }]);
+    expect(r.avisos).toEqual([
+      {
+        codigo: 'traslado.proyecto_en_origen',
+        proyecto: 'Tienda',
+        ...datos,
+        texto: r.advertencias[0],
+      },
+    ]);
   });
 });
 
