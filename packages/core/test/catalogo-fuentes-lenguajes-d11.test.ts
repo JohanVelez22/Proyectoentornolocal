@@ -83,6 +83,8 @@ describe('D11: hosts', () => {
       'storage.googleapis.com',
       'dl.equinox.io',
       'bin.equinox.io',
+      // Código de pgvector.
+      'codeload.github.com',
       // Imagen a texto, texto a voz y voz a texto (G2d).
       'registry.npmjs.org',
       'huggingface.co',
