@@ -249,7 +249,9 @@ describe('Imagen a texto: lo nuevo', () => {
     const m = await montar();
     await m.pulsar('Elegir imagen');
     let terminar: (v: unknown) => void = () => undefined;
-    m.herramientas.ocrReconocer.mockImplementationOnce(() => new Promise((r) => (terminar = r)));
+    m.herramientas.ocrReconocer.mockImplementationOnce(
+      () => new Promise((r) => (terminar = r as (v: unknown) => void)),
+    );
     await m.pulsar('Leer texto');
     // Llega otra imagen (soltada, pegada o elegida) antes de que termine la lectura.
     m.dejarPendiente({ bytes: PNG, ancho: 1, alto: 1 });

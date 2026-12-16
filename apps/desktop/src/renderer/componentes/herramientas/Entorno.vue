@@ -55,6 +55,13 @@ async function cargarEquipo(forzar: boolean): Promise<void> {
   if (r) equipo.value = r;
 }
 
+/** El valor de una variable visible (las enmascaradas no se copian: no se tiene su valor). */
+function copiarValor(valor: string): void {
+  void ejecutar('copiarValor', () => api().sistema.copiar(valor), {
+    exito: textos.acciones.copiado,
+  });
+}
+
 /** Texto plano para un ticket de soporte: sin números de serie ni identificadores únicos. */
 function copiarResumen(): void {
   if (!equipo.value) return;
@@ -156,7 +163,22 @@ onMounted(async () => {
                   {{ t.enmascarada }}
                 </NTooltip>
               </dd>
-              <dd v-else>{{ v.valor }}</dd>
+              <dd v-else class="valor">
+                <span>{{ v.valor }}</span>
+                <NButton
+                  v-if="v.valor"
+                  quaternary
+                  size="tiny"
+                  :title="textos.acciones.copiar"
+                  :aria-label="`${textos.acciones.copiar}: ${v.nombre}`"
+                  data-testid="var-copiar"
+                  @click="copiarValor(v.valor)"
+                >
+                  <template #icon>
+                    <NIcon><Copy /></NIcon>
+                  </template>
+                </NButton>
+              </dd>
             </template>
           </dl>
         </NCollapseItem>
@@ -189,6 +211,15 @@ onMounted(async () => {
 }
 .variables dt {
   font-family: var(--fuente-mono);
+  word-break: break-all;
+}
+.valor {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--wc-esp-1);
+}
+.valor span {
+  min-width: 0;
   word-break: break-all;
 }
 .oculto {

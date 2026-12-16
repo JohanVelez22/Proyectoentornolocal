@@ -2441,7 +2441,6 @@ export const ko: TextosParciales = {
   },
   dialogoQr: {
     descargar: 'PNG 다운로드',
-    descargado: 'QR이 저장되었습니다',
     largo: '텍스트가 너무 길어 QR 코드를 생성할 수 없습니다.',
     generando: 'QR 코드를 생성하는 중…',
   },
@@ -3575,7 +3574,6 @@ export const ko: TextosParciales = {
       descargar: 'PNG 다운로드',
       vacio: '코드를 생성할 내용을 입력하십시오.',
       largo: '텍스트가 너무 길어 QR 코드로 생성할 수 없습니다.',
-      descargado: '다운로드를 시작했습니다.',
     },
     json: {
       entrada: 'JSON',
@@ -3588,6 +3586,7 @@ export const ko: TextosParciales = {
       mas: (n: number) => `… 외 ${n}개`,
     },
     regex: {
+      recortado: '텍스트의 처음 200,000자만 검사합니다.',
       patron: '패턴',
       banderas: '플래그',
       texto: '테스트 텍스트',
@@ -3671,6 +3670,7 @@ export const ko: TextosParciales = {
       vacio: '사용 중인 포트가 없거나 포트 정보를 읽을 수 없습니다.',
     },
     bom: {
+      ocupado: '파일이 읽기 전용이거나 다른 프로그램에서 열려 있습니다. 변경하지 않았습니다.',
       explicacion:
         '먼저 BOM이 포함된 파일을 표시하며, 제거 시 각 파일의 .bak-bom 사본을 저장합니다. node_modules, vendor, .git 및 바이너리 파일은 제외됩니다.',
       elegirArchivos: '파일 선택',
@@ -3725,6 +3725,8 @@ export const ko: TextosParciales = {
       numeros: '0-9',
       simbolos: '기호',
       jwt: 'JWT 디코딩',
+      jwtVence: (fecha: string) => '만료: ' + fecha,
+      jwtEmitido: (fecha: string) => '발급: ' + fecha,
       jwtToken: '토큰',
       cabecera: '헤더',
       carga: '페이로드',
@@ -3735,6 +3737,7 @@ export const ko: TextosParciales = {
       salida: '결과',
     },
     markdown: {
+      copiarHtml: 'HTML 복사',
       entrada: 'Markdown',
       vista: '미리 보기',
       ejemplo:
@@ -3838,7 +3841,6 @@ export const ko: TextosParciales = {
       vacio: '코드를 보려면 정보를 입력하십시오.',
       alt: 'Wi-Fi 네트워크 연결용 QR 코드',
       descargar: 'PNG 다운로드',
-      descargado: 'QR 코드를 저장했습니다',
       largo: '데이터가 너무 길어 QR 코드로 생성할 수 없습니다.',
     },
     imagenes: {

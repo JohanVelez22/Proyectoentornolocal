@@ -4,7 +4,7 @@ import { computed, ref, watch } from 'vue';
 import { mensajeDeError } from '../../composables/useAccion';
 import { solicitudes } from '../../composables/solicitudes';
 import { useCopiar } from '../../composables/useHerramienta';
-import { textos } from '../../i18n';
+import { formatearFecha, textos } from '../../i18n';
 import {
   aBase64,
   bcryptComparar,
@@ -135,6 +135,7 @@ nuevaContrasena();
 
 // JWT
 const token = ref('');
+const FECHA_JWT = { dateStyle: 'medium', timeStyle: 'medium' } as const;
 const jwt = computed<{ ok: JwtDecodificado } | { error: string } | null>(() => {
   if (!token.value.trim()) return null;
   try {
@@ -294,6 +295,13 @@ const json = (v: unknown): string => JSON.stringify(v, null, 2);
           <p class="aviso" role="note">{{ jwt.ok.aviso }}</p>
           <p v-if="jwt.ok.vencido !== null" :class="jwt.ok.vencido ? 'herr-error' : 'herr-ok'">
             {{ jwt.ok.vencido ? t.vencido : t.vigente }}
+          </p>
+          <!-- exp e iat vienen en segundos desde 1970: se enseñan también como fecha. -->
+          <p v-if="jwt.ok.vence !== null" class="herr-tenue" data-testid="jwt-vence">
+            {{ t.jwtVence(formatearFecha(jwt.ok.vence, FECHA_JWT)) }}
+          </p>
+          <p v-if="jwt.ok.emitido !== null" class="herr-tenue" data-testid="jwt-emitido">
+            {{ t.jwtEmitido(formatearFecha(jwt.ok.emitido, FECHA_JWT)) }}
           </p>
           <div class="herr-etiqueta">{{ t.cabecera }}</div>
           <pre class="herr-salida">{{ json(jwt.ok.cabecera) }}</pre>

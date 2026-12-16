@@ -2499,7 +2499,6 @@ export const it: TextosParciales = {
   },
   dialogoQr: {
     descargar: 'Scarica PNG',
-    descargado: 'QR salvato',
     largo: 'Il testo è troppo lungo per un codice QR.',
     generando: 'Generazione del codice QR…',
   },
@@ -3647,7 +3646,6 @@ export const it: TextosParciales = {
       descargar: 'Scarica PNG',
       vacio: 'Inserisca qualcosa per generare il codice.',
       largo: 'Il testo è troppo lungo per un codice QR.',
-      descargado: 'Download avviato.',
     },
     json: {
       entrada: 'JSON',
@@ -3660,6 +3658,7 @@ export const it: TextosParciales = {
       mas: (n: number) => `… altri ${n}`,
     },
     regex: {
+      recortado: 'Vengono provati solo i primi 200.000 caratteri del testo.',
       patron: 'Pattern',
       banderas: 'Flag',
       texto: 'Testo di prova',
@@ -3745,6 +3744,8 @@ export const it: TextosParciales = {
       vacio: 'Nessuna porta in uso o impossibile leggerle.',
     },
     bom: {
+      ocupado:
+        'Il file è di sola lettura o è aperto in un altro programma. Non è stato modificato.',
       explicacion:
         'Prima viene mostrato quali file contengono BOM; durante la pulizia viene salvata una copia .bak-bom di ciascuno. Vengono ignorati node_modules, vendor, .git e i file binari.',
       elegirArchivos: 'Seleziona file',
@@ -3799,6 +3800,8 @@ export const it: TextosParciales = {
       numeros: '0-9',
       simbolos: 'Simboli',
       jwt: 'Decodifica JWT',
+      jwtVence: (fecha: string) => 'Scade: ' + fecha,
+      jwtEmitido: (fecha: string) => 'Emesso: ' + fecha,
       jwtToken: 'Token',
       cabecera: 'Intestazione',
       carga: 'Payload',
@@ -3809,6 +3812,7 @@ export const it: TextosParciales = {
       salida: 'Risultato',
     },
     markdown: {
+      copiarHtml: 'Copia HTML',
       entrada: 'Markdown',
       vista: 'Anteprima',
       ejemplo:
@@ -3912,7 +3916,6 @@ export const it: TextosParciales = {
       vacio: 'Compili i dati per visualizzare il codice.',
       alt: 'Codice QR per connettersi alla rete Wi-Fi',
       descargar: 'Scarica PNG',
-      descargado: 'QR salvato',
       largo: 'I dati sono troppo lunghi per un codice QR.',
     },
     imagenes: {

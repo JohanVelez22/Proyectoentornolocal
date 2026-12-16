@@ -2456,7 +2456,6 @@ export const uk: TextosParciales = {
   },
   dialogoQr: {
     descargar: 'Завантажити PNG',
-    descargado: 'QR збережено',
     largo: 'Текст занадто довгий для QR-коду.',
     generando: 'Генерація QR-коду…',
   },
@@ -3614,7 +3613,6 @@ export const uk: TextosParciales = {
       descargar: 'Завантажити PNG',
       vacio: 'Введіть щось, щоб створити код.',
       largo: 'Текст занадто довгий для QR-коду.',
-      descargado: 'Завантаження розпочато.',
     },
     json: {
       entrada: 'JSON',
@@ -3627,6 +3625,7 @@ export const uk: TextosParciales = {
       mas: (n: number) => `… ще ${n}`,
     },
     regex: {
+      recortado: 'Перевіряються лише перші 200 000 символів тексту.',
       patron: 'Шаблон',
       banderas: 'Прапорці',
       texto: 'Тестовий текст',
@@ -3713,6 +3712,7 @@ export const uk: TextosParciales = {
       vacio: 'Немає зайнятих портів або не вдалося їх прочитати.',
     },
     bom: {
+      ocupado: 'Файл доступний лише для читання або відкритий в іншій програмі. Його не змінено.',
       explicacion:
         'Спочатку показуються файли з BOM; під час очищення для кожного створюється копія .bak-bom. node_modules, vendor, .git та двійкові файли пропускаються.',
       elegirArchivos: 'Обрати файли',
@@ -3769,6 +3769,8 @@ export const uk: TextosParciales = {
       numeros: '0-9',
       simbolos: 'Символи',
       jwt: 'Декодувати JWT',
+      jwtVence: (fecha: string) => 'Спливає: ' + fecha,
+      jwtEmitido: (fecha: string) => 'Видано: ' + fecha,
       jwtToken: 'Токен',
       cabecera: 'Заголовок',
       carga: 'Корисне навантаження',
@@ -3778,6 +3780,7 @@ export const uk: TextosParciales = {
       salida: 'Результат',
     },
     markdown: {
+      copiarHtml: 'Копіювати HTML',
       entrada: 'Markdown',
       vista: 'Попередній перегляд',
       ejemplo:
@@ -3881,7 +3884,6 @@ export const uk: TextosParciales = {
       vacio: 'Заповніть дані, щоб побачити код.',
       alt: 'QR-код для підключення до мережі Wi-Fi',
       descargar: 'Завантажити PNG',
-      descargado: 'QR-код збережено',
       largo: 'Дані занадто довгі для QR-коду.',
     },
     imagenes: {

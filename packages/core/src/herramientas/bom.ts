@@ -11,6 +11,8 @@ export interface ResultadoBom {
   copia?: string;
   /** Motivo por el que no se pudo limpiar (el resto de archivos sigue). */
   error?: string;
+  /** El fallo fue por estar abierto en otro programa o ser de solo lectura (la interfaz lo traduce). */
+  ocupado?: true;
 }
 
 export interface OpcionesBom {
@@ -137,9 +139,13 @@ async function escribirAtomico(archivo: string, datos: Buffer): Promise<void> {
  * Motivo en palabras: el texto del sistema («EPERM … rename '….tmp-bom'») no le dice nada a quien
  * solo eligió un archivo. Lo habitual es un archivo de solo lectura o abierto en otro programa.
  */
-function motivo(e: unknown): string {
+function estaOcupado(e: unknown): boolean {
   const codigo = (e as NodeJS.ErrnoException | null)?.code;
-  if (codigo === 'EPERM' || codigo === 'EACCES' || codigo === 'EBUSY') {
+  return codigo === 'EPERM' || codigo === 'EACCES' || codigo === 'EBUSY';
+}
+
+function motivo(e: unknown): string {
+  if (estaOcupado(e)) {
     return 'el archivo es de solo lectura o está abierto en otro programa. No se modificó.';
   }
   return e instanceof Error ? e.message : String(e);
@@ -170,7 +176,7 @@ export async function limpiarBom(rutas: string[], o: OpcionesBom): Promise<Resul
     try {
       await lstat(r);
     } catch {
-      throw new Error(`La ruta no existe: ${r}`);
+      throw new ErrorWolf('info.no_existe', `La ruta no existe: ${r}`);
     }
   }
   const tope = o.tamanoMaximo ?? TAMANO_MAXIMO_BOM;
@@ -200,7 +206,12 @@ export async function limpiarBom(rutas: string[], o: OpcionesBom): Promise<Resul
     } catch (e) {
       // El original sigue intacto (se escribe aparte y se renombra): la copia no hace falta.
       if (copia) await rm(copia, { force: true }).catch(() => undefined);
-      res.push({ archivo, teniaBom, error: `No se pudo quitar el BOM: ${motivo(e)}` });
+      res.push({
+        archivo,
+        teniaBom,
+        error: `No se pudo quitar el BOM: ${motivo(e)}`,
+        ...(estaOcupado(e) ? { ocupado: true as const } : {}),
+      });
     }
   }
   return res;

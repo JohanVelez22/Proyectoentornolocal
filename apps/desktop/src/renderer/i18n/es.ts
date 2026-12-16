@@ -3545,7 +3545,6 @@ export const es = {
   },
   dialogoQr: {
     descargar: 'Descargar PNG',
-    descargado: 'QR guardado',
     largo: 'El texto es demasiado largo para un QR.',
     generando: 'Generando el código QR…',
   },
@@ -6285,7 +6284,6 @@ export const es = {
       descargar: 'Descargar PNG',
       vacio: 'Escriba algo para generar el código.',
       largo: 'El texto es demasiado largo para un QR.',
-      descargado: 'Descarga iniciada.',
     },
     json: {
       entrada: 'JSON',
@@ -6298,6 +6296,7 @@ export const es = {
       mas: (n: number) => `… ${n} más`,
     },
     regex: {
+      recortado: 'Solo se prueban los primeros 200 000 caracteres del texto.',
       patron: 'Patrón',
       banderas: 'Banderas',
       texto: 'Texto de prueba',
@@ -6382,6 +6381,7 @@ export const es = {
       vacio: 'No hay puertos en uso o no se pudieron leer.',
     },
     bom: {
+      ocupado: 'El archivo es de solo lectura o está abierto en otro programa. No se modificó.',
       explicacionResumen: 'Muestra qué archivos tienen BOM y guarda una copia antes de limpiar',
       explicacion:
         'Primero se muestra qué archivos tienen BOM; al limpiar se guarda una copia .bak-bom de cada uno. Se omiten node_modules, vendor, .git y binarios.',
@@ -6450,6 +6450,8 @@ export const es = {
       numeros: '0-9',
       simbolos: 'Símbolos',
       jwt: 'Decodificar JWT',
+      jwtVence: (fecha: string) => 'Vence: ' + fecha,
+      jwtEmitido: (fecha: string) => 'Emitido: ' + fecha,
       jwtToken: 'Token',
       cabecera: 'Cabecera',
       carga: 'Carga',
@@ -6460,6 +6462,7 @@ export const es = {
       salida: 'Resultado',
     },
     markdown: {
+      copiarHtml: 'Copiar HTML',
       entrada: 'Markdown',
       vista: 'Vista previa',
       ejemplo:
@@ -7591,7 +7594,6 @@ export const es = {
       vacio: 'Complete los datos para ver el código.',
       alt: 'Código QR para conectarse a la red Wi-Fi',
       descargar: 'Descargar PNG',
-      descargado: 'QR guardado',
       largo: 'Los datos son demasiado largos para un QR.',
     },
     imagenes: {

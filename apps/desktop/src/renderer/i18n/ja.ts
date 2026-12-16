@@ -2481,7 +2481,6 @@ export const ja: TextosParciales = {
   },
   dialogoQr: {
     descargar: 'PNG をダウンロード',
-    descargado: 'QRコードを保存しました',
     largo: 'テキストが長すぎてQRコードにできません。',
     generando: 'QRコードを生成中…',
   },
@@ -3610,7 +3609,6 @@ export const ja: TextosParciales = {
       descargar: 'PNG をダウンロード',
       vacio: 'コードを生成するテキストを入力してください。',
       largo: 'テキストが長すぎてQRコードにできません。',
-      descargado: 'ダウンロードを開始しました。',
     },
     json: {
       entrada: 'JSON',
@@ -3623,6 +3621,7 @@ export const ja: TextosParciales = {
       mas: (n: number) => `… ほか ${n} 件`,
     },
     regex: {
+      recortado: 'テキストの先頭 200,000 文字だけを検査します。',
       patron: 'パターン',
       banderas: 'フラグ',
       texto: 'テスト文字列',
@@ -3706,6 +3705,7 @@ export const ja: TextosParciales = {
       vacio: '使用中のポートがないか読み取れませんでした。',
     },
     bom: {
+      ocupado: 'ファイルは読み取り専用か、ほかのプログラムで開かれています。変更していません。',
       explicacion:
         '最初に BOM を含むファイルを表示します。除去時には各ファイルの .bak-bom バックアップを作成します。node_modules、vendor、.git、バイナリは除外されます。',
       elegirArchivos: 'ファイルを選択',
@@ -3761,6 +3761,8 @@ export const ja: TextosParciales = {
       numeros: '0-9',
       simbolos: '記号',
       jwt: 'JWT デコード',
+      jwtVence: (fecha: string) => '有効期限: ' + fecha,
+      jwtEmitido: (fecha: string) => '発行: ' + fecha,
       jwtToken: 'トークン',
       cabecera: 'ヘッダー',
       carga: 'ペイロード',
@@ -3770,6 +3772,7 @@ export const ja: TextosParciales = {
       salida: '結果',
     },
     markdown: {
+      copiarHtml: 'HTML をコピー',
       entrada: 'Markdown',
       vista: 'プレビュー',
       ejemplo:
@@ -3871,7 +3874,6 @@ export const ja: TextosParciales = {
       vacio: 'コードを表示するには情報を入力してください。',
       alt: 'Wi-Fi ネットワーク接続用QRコード',
       descargar: 'PNG をダウンロード',
-      descargado: 'QRコードを保存しました',
       largo: 'データが長すぎてQRコードにできません。',
     },
     imagenes: {

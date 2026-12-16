@@ -1,12 +1,14 @@
 <script setup lang="ts">
-import { NInput } from 'naive-ui';
+import { NButton, NInput } from 'naive-ui';
 import { computed, ref } from 'vue';
 import { api } from '../../api';
+import { useCopiar } from '../../composables/useHerramienta';
 import { textos } from '../../i18n';
 import { renderizarMarkdown } from '../../utilidades/herramientas';
 
 const t = textos.herramientas.markdown;
 const texto = ref(t.ejemplo);
+const copiar = useCopiar();
 
 /** Sanitizado: markdown-it con html:false (el HTML crudo sale escapado) y enlaces filtrados. */
 const html = computed(() => renderizarMarkdown(texto.value));
@@ -29,7 +31,9 @@ function alPulsar(e: MouseEvent): void {
     <p class="herr-tenue">{{ t.seguro }}</p>
     <div class="herr-columnas">
       <div class="columna">
-        <div class="herr-etiqueta">{{ t.entrada }}</div>
+        <div class="cabecera-vista">
+          <div class="herr-etiqueta">{{ t.entrada }}</div>
+        </div>
         <NInput
           v-model:value="texto"
           type="textarea"
@@ -38,7 +42,13 @@ function alPulsar(e: MouseEvent): void {
         />
       </div>
       <div class="columna">
-        <div class="herr-etiqueta">{{ t.vista }}</div>
+        <div class="cabecera-vista">
+          <div class="herr-etiqueta">{{ t.vista }}</div>
+          <!-- El mismo HTML saneado que se ve: listo para pegar en una página o un correo. -->
+          <NButton size="tiny" ghost :disabled="!html" :title="t.copiarHtml" @click="copiar(html)">
+            {{ t.copiarHtml }}
+          </NButton>
+        </div>
         <!-- eslint-disable-next-line vue/no-v-html -- salida de renderizarMarkdown (sanitizada) -->
         <article class="vista" @click="alPulsar" v-html="html"></article>
       </div>
@@ -52,6 +62,18 @@ function alPulsar(e: MouseEvent): void {
   display: flex;
   flex-direction: column;
   min-width: 0;
+}
+.cabecera-vista {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--wc-esp-2);
+  /* Las dos columnas con la cabecera del mismo alto (el botón pequeño mide 22 px). */
+  min-height: 22px;
+  margin-bottom: var(--wc-esp-1);
+}
+.cabecera-vista .herr-etiqueta {
+  margin-bottom: 0;
 }
 .vista {
   flex: 1 1 auto;

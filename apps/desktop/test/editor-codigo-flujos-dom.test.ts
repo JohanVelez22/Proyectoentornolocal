@@ -154,7 +154,9 @@ describe('Editor de código: flujos sin salida', { timeout: 30_000 }, () => {
     await esperar(2);
     boton(el, t.confirmarGuardar.boton).click();
     await esperar(2);
-    expect(guardar.mock.calls[0]?.[1]).toMatchObject({ contenido: 'uno dos' });
+    expect((guardar.mock.calls[0] as unknown[] | undefined)?.[1]).toMatchObject({
+      contenido: 'uno dos',
+    });
     teclear(' tres');
     terminar({ estado: 'guardado', huella: HUELLA, copia: 'C:\\copias\\viejo.php' });
     await esperar();

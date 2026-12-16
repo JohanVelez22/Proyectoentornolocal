@@ -2378,7 +2378,6 @@ export const hi: TextosParciales = {
   },
   dialogoQr: {
     descargar: 'PNG डाउनलोड करें',
-    descargado: 'QR सहेजा गया',
     largo: 'QR के लिए टेक्स्ट बहुत लंबा है।',
     generando: 'QR कोड जनरेट किया जा रहा है…',
   },
@@ -3500,7 +3499,6 @@ export const hi: TextosParciales = {
       descargar: 'PNG डाउनलोड करें',
       vacio: 'कोड बनाने के लिए कुछ लिखें।',
       largo: 'QR के लिए टेक्स्ट बहुत लंबा है।',
-      descargado: 'डाउनलोड शुरू हो गया।',
     },
     json: {
       entrada: 'JSON',
@@ -3513,6 +3511,7 @@ export const hi: TextosParciales = {
       mas: (n: number) => `… ${n} और`,
     },
     regex: {
+      recortado: 'पाठ के केवल पहले 2,00,000 वर्ण जाँचे जाते हैं।',
       patron: 'पैटर्न',
       banderas: 'फ़्लैग',
       texto: 'परीक्षण टेक्स्ट',
@@ -3596,6 +3595,7 @@ export const hi: TextosParciales = {
       vacio: 'कोई पोर्ट उपयोग में नहीं है या उन्हें पढ़ा नहीं जा सका।',
     },
     bom: {
+      ocupado: 'फ़ाइल केवल-पठन है या किसी अन्य प्रोग्राम में खुली है। इसे बदला नहीं गया।',
       explicacion:
         'पहले यह दिखाया जाता है कि किन फ़ाइलों में BOM है; हटाते समय हर फ़ाइल की .bak-bom प्रति सहेजी जाती है। node_modules, vendor, .git और बाइनरी फ़ाइलें छोड़ दी जाती हैं।',
       elegirArchivos: 'फ़ाइलें चुनें',
@@ -3651,6 +3651,8 @@ export const hi: TextosParciales = {
       numeros: '0-9',
       simbolos: 'प्रतीक',
       jwt: 'JWT डिकोड करें',
+      jwtVence: (fecha: string) => 'समाप्ति: ' + fecha,
+      jwtEmitido: (fecha: string) => 'जारी: ' + fecha,
       jwtToken: 'टोकन',
       cabecera: 'हेडर',
       carga: 'पेलोड',
@@ -3661,6 +3663,7 @@ export const hi: TextosParciales = {
       salida: 'परिणाम',
     },
     markdown: {
+      copiarHtml: 'HTML कॉपी करें',
       entrada: 'Markdown',
       vista: 'पूर्वावलोकन',
       ejemplo:
@@ -3763,7 +3766,6 @@ export const hi: TextosParciales = {
       vacio: 'कोड देखने के लिए विवरण भरें।',
       alt: 'Wi-Fi नेटवर्क से जुड़ने का QR कोड',
       descargar: 'PNG डाउनलोड करें',
-      descargado: 'QR सहेजा गया',
       largo: 'QR के लिए डेटा बहुत लंबा है।',
     },
     imagenes: {

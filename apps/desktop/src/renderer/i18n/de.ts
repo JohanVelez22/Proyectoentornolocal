@@ -2545,7 +2545,6 @@ export const de: TextosParciales = {
   },
   dialogoQr: {
     descargar: 'PNG herunterladen',
-    descargado: 'QR-Code gespeichert',
     largo: 'Der Text ist zu lang für einen QR-Code.',
     generando: 'QR-Code wird erzeugt…',
   },
@@ -3711,7 +3710,6 @@ export const de: TextosParciales = {
       descargar: 'PNG herunterladen',
       vacio: 'Geben Sie etwas ein, um den Code zu erzeugen.',
       largo: 'Der Text ist zu lang für einen QR-Code.',
-      descargado: 'Download gestartet.',
     },
     json: {
       entrada: 'JSON',
@@ -3724,6 +3722,7 @@ export const de: TextosParciales = {
       mas: (n: number) => `… ${n} weitere`,
     },
     regex: {
+      recortado: 'Es werden nur die ersten 200.000 Zeichen des Textes geprüft.',
       patron: 'Muster',
       banderas: 'Flags',
       texto: 'Testtext',
@@ -3808,6 +3807,8 @@ export const de: TextosParciales = {
       vacio: 'Keine Ports belegt oder sie konnten nicht gelesen werden.',
     },
     bom: {
+      ocupado:
+        'Die Datei ist schreibgeschützt oder in einem anderen Programm geöffnet. Sie wurde nicht geändert.',
       explicacion:
         'Zuerst werden alle Dateien mit BOM angezeigt; beim Bereinigen wird jeweils eine .bak-bom-Sicherung erstellt. node_modules, vendor, .git und Binärdateien werden übersprungen.',
       elegirArchivos: 'Dateien wählen',
@@ -3863,6 +3864,8 @@ export const de: TextosParciales = {
       numeros: '0-9',
       simbolos: 'Symbole',
       jwt: 'JWT dekodieren',
+      jwtVence: (fecha: string) => 'Läuft ab: ' + fecha,
+      jwtEmitido: (fecha: string) => 'Ausgestellt: ' + fecha,
       jwtToken: 'Token',
       cabecera: 'Header',
       carga: 'Payload',
@@ -3873,6 +3876,7 @@ export const de: TextosParciales = {
       salida: 'Ergebnis',
     },
     markdown: {
+      copiarHtml: 'HTML kopieren',
       entrada: 'Markdown',
       vista: 'Vorschau',
       ejemplo:
@@ -3976,7 +3980,6 @@ export const de: TextosParciales = {
       vacio: 'Füllen Sie die Daten aus, um den Code zu sehen.',
       alt: 'QR-Code zur Verbindung mit dem WLAN',
       descargar: 'PNG herunterladen',
-      descargado: 'QR-Code gespeichert',
       largo: 'Die Daten sind zu lang für einen QR-Code.',
     },
     imagenes: {

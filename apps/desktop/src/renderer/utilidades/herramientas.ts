@@ -581,6 +581,9 @@ export interface JwtDecodificado {
   aviso: string;
   /** null si la carga no trae `exp`. */
   vencido: boolean | null;
+  /** `exp` e `iat` como fecha (milisegundos), para mostrarlas legibles; null si no vienen. */
+  vence: number | null;
+  emitido: number | null;
 }
 
 /** Decodifica sin verificar la firma (no hay clave): solo para leer el contenido. */
@@ -602,6 +605,9 @@ export function decodificarJwt(token: string, ahora = Date.now()): JwtDecodifica
   const cabecera = leer(partes[0] ?? '', t.jwtCabecera);
   const carga = leer(partes[1] ?? '', t.jwtCarga);
   const exp = (carga as { exp?: unknown } | null)?.exp;
+  // Segundos desde 1970, como manda el estándar; un número que no da una fecha válida no se muestra.
+  const fecha = (v: unknown): number | null =>
+    typeof v === 'number' && Number.isFinite(v) && Math.abs(v * 1000) <= 8.64e15 ? v * 1000 : null;
   return {
     cabecera,
     carga,
@@ -609,6 +615,8 @@ export function decodificarJwt(token: string, ahora = Date.now()): JwtDecodifica
     firmaVerificada: false,
     aviso: textos.herramientas.cripto.firmaNoVerificada,
     vencido: typeof exp === 'number' ? exp * 1000 < ahora : null,
+    vence: fecha(exp),
+    emitido: fecha((carga as { iat?: unknown } | null)?.iat),
   };
 }
 
