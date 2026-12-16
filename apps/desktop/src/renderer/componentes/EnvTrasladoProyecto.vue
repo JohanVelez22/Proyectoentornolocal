@@ -153,7 +153,7 @@ function cancelar(): void {
       </ul>
       <p class="parrafo nota">{{ t.nota }}</p>
       <div class="acciones">
-        <NButton size="small" quaternary :disabled="escribiendo" @click="cancelar">
+        <NButton v-if="!escribiendo" size="small" ghost @click="cancelar">
           {{ textos.acciones.cancelar }}
         </NButton>
         <NButton
@@ -172,12 +172,7 @@ function cancelar(): void {
     <div v-if="hecho" class="hecho" data-testid="env-traslado-hecho">
       <EstadoHecho hecho variante="linea" :texto="textoHecho" />
       <p v-if="hecho.respaldo" class="parrafo nota">{{ t.copiaGuardada }}</p>
-      <NAlert
-        v-if="hecho.cacheLaravel"
-        type="warning"
-        :show-icon="false"
-        data-testid="env-traslado-cache"
-      >
+      <NAlert v-if="hecho.cacheLaravel" type="warning" data-testid="env-traslado-cache">
         <p class="parrafo">{{ t.cacheLaravel }}</p>
         <code class="comando">{{ COMANDO_CACHE }}</code>
       </NAlert>

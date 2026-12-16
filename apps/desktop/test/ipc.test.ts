@@ -1236,6 +1236,8 @@ describe('registrarIpc', () => {
         'servicios.planActualizar',
         'servicios.actualizar',
         'servicios.nuevaRama',
+        'servicios.planEnvTraslado',
+        'servicios.aplicarEnvTraslado',
         'servicios.predeterminada',
         'servicios.respaldosDatos',
         'servicios.borrarRespaldoDatos',
