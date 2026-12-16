@@ -38,6 +38,13 @@ const resultado = reactive({
   ruta: null as string | null,
 });
 const contrasena = reactive({ visible: false, valor: '' });
+/** Frase de paso de la clave privada al reconectar; `clave` es la contraseña ya escrita, si la hubo. */
+const frase = reactive({
+  visible: false,
+  valor: '',
+  error: null as string | null,
+  clave: undefined as string | undefined,
+});
 
 let observador: ResizeObserver | null = null;
 
@@ -162,7 +169,7 @@ function borrarHuella(): void {
   });
 }
 
-async function volverAConectar(clave?: string): Promise<void> {
+async function volverAConectar(clave?: string, fraseDePaso?: string): Promise<void> {
   const s = sesion.value;
   if (!s) return;
   error.value = null;
@@ -176,10 +183,32 @@ async function volverAConectar(clave?: string): Promise<void> {
     }
   }
   try {
-    await reconectar(props.clave, { contrasena: clave ?? null, usarGuardada: s.usarGuardada });
+    await reconectar(props.clave, {
+      contrasena: clave ?? null,
+      ...(fraseDePaso === undefined ? {} : { frase: fraseDePaso }),
+      usarGuardada: s.usarGuardada,
+    });
   } catch (e) {
+    // La frase de paso de la clave privada nunca se guarda: se pide también al reconectar.
+    const codigo = (e as { codigo?: string } | null)?.codigo;
+    if (codigo === 'ssh.frase_requerida' || codigo === 'ssh.frase_incorrecta') {
+      frase.valor = '';
+      frase.error = codigo === 'ssh.frase_incorrecta' ? mensajeDeError(e) : null;
+      frase.clave = clave;
+      frase.visible = true;
+      return;
+    }
     error.value = mensajeDeError(e);
   }
+}
+
+function enviarFrase(): void {
+  const v = frase.valor;
+  const clave = frase.clave;
+  frase.visible = false;
+  frase.valor = '';
+  frase.clave = undefined;
+  if (v) void volverAConectar(clave, v);
 }
 
 function enviarContrasena(): void {
@@ -249,6 +278,8 @@ function cerrar(): void {
         size="small"
         ghost
         data-testid="tr-reconectar"
+        :disabled="sesion.grabacionPendiente"
+        :title="sesion.grabacionPendiente ? t.grabacionPendiente : undefined"
         @click="volverAConectar()"
       >
         {{ t.reconectar }}
@@ -404,6 +435,39 @@ function cerrar(): void {
         <div class="herr-fila fin">
           <NButton @click="contrasena.visible = false">{{ t.cancelar }}</NButton>
           <NButton type="primary" :disabled="!contrasena.valor" @click="enviarContrasena">
+            {{ t.conectar }}
+          </NButton>
+        </div>
+      </template>
+    </NModal>
+
+    <NModal
+      v-model:show="frase.visible"
+      preset="card"
+      style="width: min(520px, 92vw)"
+      :title="t.fraseTitulo"
+    >
+      <p>{{ t.fraseTexto }}</p>
+      <NInput
+        v-model:value="frase.valor"
+        type="password"
+        show-password-on="click"
+        :placeholder="t.frase"
+        :input-props="{ autocomplete: 'off' }"
+        data-testid="tr-frase-reconectar"
+        @keyup.enter="enviarFrase"
+      />
+      <p v-if="frase.error" class="herr-error">{{ frase.error }}</p>
+      <template #footer>
+        <div class="herr-fila fin">
+          <NButton @click="frase.visible = false">{{ t.cancelar }}</NButton>
+          <NButton
+            type="primary"
+            :disabled="!frase.valor"
+            :title="frase.valor ? undefined : t.frase"
+            data-testid="tr-frase-reconectar-enviar"
+            @click="enviarFrase"
+          >
             {{ t.conectar }}
           </NButton>
         </div>

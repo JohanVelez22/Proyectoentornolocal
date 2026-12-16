@@ -503,7 +503,12 @@ export class CompartirFtp {
     const { nombre, neutralizado } = neutralizar(saneado);
     const restante = sub.maxTotal - sub.recibido - sub.reservado;
     if (restante <= 0 || sub.archivos + sub.enCurso >= MAX_ARCHIVOS_RECIBIDOS) {
-      throw errorFs('Se llegó al tope de lo que se puede recibir', 552);
+      // Si lo que falta está solo reservado por subidas en marcha, no es el tope: hay que esperar.
+      const soloReservado =
+        sub.maxTotal - sub.recibido > 0 && sub.archivos < MAX_ARCHIVOS_RECIBIDOS && sub.enCurso > 0;
+      throw soloReservado
+        ? errorFs('Hay otra subida en curso: espere a que termine y vuelva a intentarlo', 450)
+        : errorFs('Se llegó al tope de lo que se puede recibir', 552);
     }
     if (sub.enCurso >= MAX_SUBIDAS_A_LA_VEZ) throw errorFs('Demasiadas subidas a la vez', 450);
     const tope = Math.min(sub.maxArchivo, restante);

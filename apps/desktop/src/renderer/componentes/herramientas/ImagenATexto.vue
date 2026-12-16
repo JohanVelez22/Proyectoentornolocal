@@ -186,7 +186,11 @@ async function dibujar(
   }
 }
 
+/** Cambia con cada imagen: lo que termine de leerse de una anterior ya no se muestra. */
+let turnoImagen = 0;
+
 async function mostrar(i: Imagen): Promise<void> {
+  turnoImagen += 1;
   imagen.value = i;
   resultado.value = null;
   preparada.value = null;
@@ -321,12 +325,16 @@ async function leer(): Promise<void> {
   const i = imagen.value;
   if (!i || !puedeLeer.value) return;
   resultado.value = null;
+  const mio = turnoImagen;
   const p = { ...prefs.value };
   // La imagen procesada se prepara una vez por imagen (y otra si cambia a modo código).
   if (p.preprocesar && (!preparada.value || (p.modo === 'codigo' && !preparada.value.gris))) {
     preparando.value = true;
     try {
-      preparada.value = await prepararImagenOcr(i.bytes, i.tipo, i, p.modo === 'codigo');
+      const lista = await prepararImagenOcr(i.bytes, i.tipo, i, p.modo === 'codigo');
+      // Llegó otra imagen mientras se preparaba esta: no se guarda como si fuera la suya.
+      if (mio !== turnoImagen) return;
+      preparada.value = lista;
     } finally {
       preparando.value = false;
     }
@@ -346,7 +354,7 @@ async function leer(): Promise<void> {
   const r = await ejecutar('leer', () =>
     api().herramientas.ocrReconocer(i.bytes, idiomas, opciones),
   );
-  if (!r) return;
+  if (!r || mio !== turnoImagen) return;
   resultado.value = r;
   texto.value = r.texto;
   agregarHistorialOcr({

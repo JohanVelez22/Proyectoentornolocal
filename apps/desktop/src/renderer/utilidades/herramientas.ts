@@ -368,14 +368,31 @@ export function compararTextos(a: string, b: string, timeout = 3000): ResultadoD
 
 // ---------------------------------------------------------------- Tiempo
 
-/** Segundos si tiene hasta 11 cifras; milisegundos si tiene más. */
-export function interpretarTimestamp(texto: string): { ms: number; unidad: 's' | 'ms' } | null {
+export type UnidadTimestamp = 's' | 'ms' | 'us' | 'ns';
+
+/**
+ * La unidad se deduce del tamaño: segundos hasta 11 cifras, milisegundos hasta 14, microsegundos
+ * hasta 17 (Python, PostgreSQL) y nanosegundos de ahí en adelante (Go, InfluxDB). Con cualquier
+ * fecha de 1973 en adelante no hay duda posible. Lo que sobra del milisegundo se descarta.
+ */
+export function interpretarTimestamp(
+  texto: string,
+): { ms: number; unidad: UnidadTimestamp } | null {
   const s = texto.trim();
-  if (!/^-?\d{1,16}$/.test(s)) return null;
-  const n = Number(s);
-  const r =
-    Math.abs(n) >= 1e11 ? { ms: n, unidad: 'ms' as const } : { ms: n * 1000, unidad: 's' as const };
-  return Math.abs(r.ms) <= 8.64e15 ? r : null;
+  if (!/^-?\d{1,19}$/.test(s)) return null;
+  const n = BigInt(s);
+  const abs = n < 0n ? -n : n;
+  const unidad: UnidadTimestamp =
+    abs < 100_000_000_000n ? 's' : abs < 10n ** 14n ? 'ms' : abs < 10n ** 17n ? 'us' : 'ns';
+  let ms: number;
+  if (unidad === 's') ms = Number(n) * 1000;
+  else if (unidad === 'ms') ms = Number(n);
+  else {
+    const divisor = unidad === 'us' ? 1000n : 1_000_000n;
+    // BigInt trunca hacia cero: con un instante negativo se baja uno para redondear al pasado.
+    ms = Number(n / divisor) - (n < 0n && n % divisor !== 0n ? 1 : 0);
+  }
+  return Math.abs(ms) <= 8.64e15 ? { ms, unidad } : null;
 }
 
 const formateadores = new Map<string, Intl.DateTimeFormat>();
@@ -564,6 +581,9 @@ export interface JwtDecodificado {
   aviso: string;
   /** null si la carga no trae `exp`. */
   vencido: boolean | null;
+  /** `exp` e `iat` como fecha (milisegundos), para mostrarlas legibles; null si no vienen. */
+  vence: number | null;
+  emitido: number | null;
 }
 
 /** Decodifica sin verificar la firma (no hay clave): solo para leer el contenido. */
@@ -585,6 +605,9 @@ export function decodificarJwt(token: string, ahora = Date.now()): JwtDecodifica
   const cabecera = leer(partes[0] ?? '', t.jwtCabecera);
   const carga = leer(partes[1] ?? '', t.jwtCarga);
   const exp = (carga as { exp?: unknown } | null)?.exp;
+  // Segundos desde 1970, como manda el estándar; un número que no da una fecha válida no se muestra.
+  const fecha = (v: unknown): number | null =>
+    typeof v === 'number' && Number.isFinite(v) && Math.abs(v * 1000) <= 8.64e15 ? v * 1000 : null;
   return {
     cabecera,
     carga,
@@ -592,6 +615,8 @@ export function decodificarJwt(token: string, ahora = Date.now()): JwtDecodifica
     firmaVerificada: false,
     aviso: textos.herramientas.cripto.firmaNoVerificada,
     vencido: typeof exp === 'number' ? exp * 1000 < ahora : null,
+    vence: fecha(exp),
+    emitido: fecha((carga as { iat?: unknown } | null)?.iat),
   };
 }
 

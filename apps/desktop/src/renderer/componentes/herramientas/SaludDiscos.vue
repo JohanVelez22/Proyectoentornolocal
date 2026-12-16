@@ -106,6 +106,8 @@ function cargarFormato(): void {
 }
 
 async function cargar(): Promise<void> {
+  // La lectura de administrador va primero en el núcleo: esta llegaría después y la pisaría.
+  if (ocupado('discosAdmin')) return;
   cargarFormato();
   const r = await ejecutar('discos', () => api().herramientas.saludDiscos());
   if (r) resultado.value = r;
@@ -134,6 +136,7 @@ onMounted(() => void cargar());
         ghost
         size="small"
         :loading="ocupado('discos')"
+        :disabled="ocupado('discosAdmin')"
         data-testid="discos-actualizar"
         @click="cargar"
       >

@@ -3512,7 +3512,6 @@ export const en: Textos = {
   },
   dialogoQr: {
     descargar: 'Download PNG',
-    descargado: 'QR saved',
     largo: 'The text is too long for a QR code.',
     generando: 'Generating the QR code…',
   },
@@ -6235,7 +6234,6 @@ export const en: Textos = {
       descargar: 'Download PNG',
       vacio: 'Type something to generate the code.',
       largo: 'The text is too long for a QR code.',
-      descargado: 'Download started.',
     },
     json: {
       entrada: 'JSON',
@@ -6248,6 +6246,7 @@ export const en: Textos = {
       mas: (n: number) => `… ${n} more`,
     },
     regex: {
+      recortado: 'Only the first 200,000 characters of the text are tested.',
       patron: 'Pattern',
       banderas: 'Flags',
       texto: 'Test text',
@@ -6299,8 +6298,13 @@ export const en: Textos = {
       enZona: 'In the chosen zone',
       desplazamiento: 'Offset',
       relativo: 'Relative',
-      detectado: (unidad: 's' | 'ms') =>
-        unidad === 's' ? 'Read as seconds' : 'Read as milliseconds',
+      detectado: (unidad: 's' | 'ms' | 'us' | 'ns'): string =>
+        ({
+          s: 'Read as seconds',
+          ms: 'Read as milliseconds',
+          us: 'Read as microseconds',
+          ns: 'Read as nanoseconds',
+        })[unidad],
       timestampInvalido: 'Enter digits only (a sign is allowed).',
       fechaInvalida: 'Use the YYYY-MM-DD HH:mm[:ss] format with a real date.',
       zonaInvalida: 'Unknown time zone.',
@@ -6327,6 +6331,7 @@ export const en: Textos = {
       vacio: 'No ports in use, or they could not be read.',
     },
     bom: {
+      ocupado: 'The file is read-only or open in another program. It was not changed.',
       explicacionResumen: 'Shows which files have a BOM and keeps a copy before cleaning',
       explicacion:
         'First it shows which files have a BOM; cleaning saves a .bak-bom copy of each one. node_modules, vendor, .git and binaries are skipped.',
@@ -6395,6 +6400,8 @@ export const en: Textos = {
       numeros: '0-9',
       simbolos: 'Symbols',
       jwt: 'Decode JWT',
+      jwtVence: (fecha: string) => 'Expires: ' + fecha,
+      jwtEmitido: (fecha: string) => 'Issued: ' + fecha,
       jwtToken: 'Token',
       cabecera: 'Header',
       carga: 'Payload',
@@ -6405,6 +6412,7 @@ export const en: Textos = {
       salida: 'Result',
     },
     markdown: {
+      copiarHtml: 'Copy HTML',
       entrada: 'Markdown',
       vista: 'Preview',
       ejemplo:
@@ -7539,7 +7547,6 @@ export const en: Textos = {
       vacio: 'Fill in the details to see the code.',
       alt: 'QR code to join the Wi-Fi network',
       descargar: 'Download PNG',
-      descargado: 'QR saved',
       largo: 'The data is too long for a QR code.',
     },
     imagenes: {

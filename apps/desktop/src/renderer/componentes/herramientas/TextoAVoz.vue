@@ -208,11 +208,22 @@ function detener(): void {
   sonando.value = null;
 }
 
+/** Al salir de la herramienta nada vuelve a sonar (una muestra que se estaba generando, p. ej.). */
+let montado = true;
+/** Solo suena lo último que se pidió: dos pedidos seguidos no se superponen. */
+let turnoSonido = 0;
+
 /** Reproduce un WAV (el último o una muestra) con Web Audio. */
 async function sonar(r: { wav: Uint8Array }): Promise<void> {
+  if (!montado) return;
   detener();
+  const mio = (turnoSonido += 1);
   try {
     const rep = await reproducirWav(r.wav);
+    if (!montado || mio !== turnoSonido) {
+      rep.detener();
+      return;
+    }
     sonando.value = rep;
     void rep.terminado.then(() => {
       if (sonando.value === rep) sonando.value = null;
@@ -225,7 +236,9 @@ async function sonar(r: { wav: Uint8Array }): Promise<void> {
 async function escuchar(): Promise<void> {
   if (!puedeEscuchar.value || vozElegida.value === null) return;
   const voz = vozElegida.value;
+  vozEnCurso = voz;
   const r = await ejecutar('sintetizar', () => sintetizarCon(voz));
+  vozEnCurso = null;
   if (r) {
     ultimo.value = r;
     await sonar(r);
@@ -257,8 +270,11 @@ async function prepararMuestra(id: string): Promise<void> {
   }
 }
 
+/** La voz con la que se está sintetizando: cancelar va a ESE motor aunque ya se eligiera otra. */
+let vozEnCurso: string | null = null;
+
 function cancelar(): void {
-  const voz = vozElegida.value;
+  const voz = vozEnCurso ?? vozElegida.value;
   if (idVozWindows(voz) !== null) void api().vocesWindows.cancelar();
   else if (vozDeProveedor(voz) !== null) void api().vocesNube.cancelar();
   else void api().herramientas.vozCancelar();
@@ -329,6 +345,7 @@ const quitarKokoro = (p: PaqueteKokoroLocal): Promise<void> =>
 
 onMounted(() => void cargar());
 onBeforeUnmount(() => {
+  montado = false;
   detener();
   if (ocupado('sintetizar')) cancelar();
 });

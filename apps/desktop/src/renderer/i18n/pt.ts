@@ -3545,7 +3545,6 @@ export const pt: Textos = {
   },
   dialogoQr: {
     descargar: 'Baixar PNG',
-    descargado: 'QR guardado',
     largo: 'O texto é longo demais para um QR.',
     generando: 'Gerando o código QR…',
   },
@@ -6290,7 +6289,6 @@ export const pt: Textos = {
       descargar: 'Baixar PNG',
       vacio: 'Digite algo para gerar o código.',
       largo: 'O texto é longo demais para um QR.',
-      descargado: 'Download iniciado.',
     },
     json: {
       entrada: 'JSON',
@@ -6303,6 +6301,7 @@ export const pt: Textos = {
       mas: (n: number) => `… ${n} mais`,
     },
     regex: {
+      recortado: 'Só são testados os primeiros 200 000 caracteres do texto.',
       patron: 'Padrão',
       banderas: 'Flags',
       texto: 'Texto de teste',
@@ -6354,8 +6353,13 @@ export const pt: Textos = {
       enZona: 'No fuso escolhido',
       desplazamiento: 'Deslocamento',
       relativo: 'Relativo',
-      detectado: (unidad: 's' | 'ms'): string =>
-        unidad === 's' ? 'Lido em segundos' : 'Lido em milissegundos',
+      detectado: (unidad: 's' | 'ms' | 'us' | 'ns'): string =>
+        ({
+          s: 'Lido em segundos',
+          ms: 'Lido em milissegundos',
+          us: 'Lido em microssegundos',
+          ns: 'Lido em nanossegundos',
+        })[unidad],
       timestampInvalido: 'Digite somente algarismos (pode ter sinal).',
       fechaInvalida: 'Use o formato AAAA-MM-DD HH:mm[:ss] com uma data real.',
       zonaInvalida: 'Fuso horário desconhecido.',
@@ -6382,6 +6386,7 @@ export const pt: Textos = {
       vacio: 'Não há portas em uso ou não foi possível lê-las.',
     },
     bom: {
+      ocupado: 'O arquivo é somente leitura ou está aberto em outro programa. Não foi modificado.',
       explicacionResumen: 'Mostra que ficheiros têm BOM e guarda uma cópia antes de limpar',
       explicacion:
         'Primeiro é mostrado quais arquivos têm BOM; ao limpar, é salva uma cópia .bak-bom de cada um. node_modules, vendor, .git e binários são ignorados.',
@@ -6450,6 +6455,8 @@ export const pt: Textos = {
       numeros: '0-9',
       simbolos: 'Símbolos',
       jwt: 'Decodificar JWT',
+      jwtVence: (fecha: string) => 'Expira: ' + fecha,
+      jwtEmitido: (fecha: string) => 'Emitido: ' + fecha,
       jwtToken: 'Token',
       cabecera: 'Cabeçalho',
       carga: 'Payload',
@@ -6460,6 +6467,7 @@ export const pt: Textos = {
       salida: 'Resultado',
     },
     markdown: {
+      copiarHtml: 'Copiar HTML',
       entrada: 'Markdown',
       vista: 'Pré-visualização',
       ejemplo:
@@ -7592,7 +7600,6 @@ export const pt: Textos = {
       vacio: 'Preencha os dados para ver o código.',
       alt: 'Código QR para conectar à rede Wi-Fi',
       descargar: 'Baixar PNG',
-      descargado: 'QR salvo',
       largo: 'Os dados são longos demais para um QR.',
     },
     imagenes: {

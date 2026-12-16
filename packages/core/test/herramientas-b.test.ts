@@ -406,6 +406,10 @@ describe('limpiarBom', () => {
     await expect(limpiarBom([path.join(base, 'no-existe.php')], { simular: true })).rejects.toThrow(
       /no existe/,
     );
+    // Con código del catálogo: la ventana lo muestra en su idioma.
+    await expect(
+      limpiarBom([path.join(base, 'no-existe.php')], { simular: true }),
+    ).rejects.toMatchObject({ codigo: 'info.no_existe' });
   });
 
   it('en modo simular lista sin escribir nada', async () => {
@@ -477,6 +481,8 @@ describe('limpiarBom', () => {
       expect(r.copia).toBeUndefined();
       expect(readdirSync(base)).toEqual(['fijo.php']);
       expect(r.error).toMatch(/solo lectura/);
+      // La interfaz traduce este motivo: llega marcado, no solo como texto en español.
+      expect(r.ocupado).toBe(true);
       expect(r.error).not.toMatch(/tmp-bom|EPERM|rename/);
     } finally {
       chmodSync(a, 0o666);

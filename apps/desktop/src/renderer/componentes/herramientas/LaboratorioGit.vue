@@ -133,6 +133,9 @@ function reiniciar(): Promise<void> {
     vistoPaso.value = 0;
     salidasPaso.value = {};
     grafosPaso.value = {};
+    // El aviso de un paso fallido y lo elegido eran del intento anterior.
+    eleccion.value = null;
+    fallo.value = false;
     cargarTexto();
     message.success(t.reiniciado);
   });

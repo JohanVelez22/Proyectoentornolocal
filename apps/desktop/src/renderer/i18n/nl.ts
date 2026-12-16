@@ -2514,7 +2514,6 @@ export const nl: TextosParciales = {
   },
   dialogoQr: {
     descargar: 'PNG downloaden',
-    descargado: 'QR opgeslagen',
     largo: 'De tekst is te lang voor een QR-code.',
     generando: 'QR-code genereren…',
   },
@@ -3680,7 +3679,6 @@ export const nl: TextosParciales = {
       descargar: 'PNG downloaden',
       vacio: 'Voer iets in om de code te genereren.',
       largo: 'De tekst is te lang voor een QR-code.',
-      descargado: 'Download gestart.',
     },
     json: {
       entrada: 'JSON',
@@ -3693,6 +3691,7 @@ export const nl: TextosParciales = {
       mas: (n: number) => `… nog ${n}`,
     },
     regex: {
+      recortado: 'Alleen de eerste 200.000 tekens van de tekst worden getest.',
       patron: 'Patroon',
       banderas: 'Vlaggen',
       texto: 'Testtekst',
@@ -3743,8 +3742,13 @@ export const nl: TextosParciales = {
       enZona: 'In de gekozen tijdzone',
       desplazamiento: 'Verschil (offset)',
       relativo: 'Relatief',
-      detectado: (unidad: 's' | 'ms'): string =>
-        unidad === 's' ? 'Gelezen in seconden' : 'Gelezen in milliseconden',
+      detectado: (unidad: 's' | 'ms' | 'us' | 'ns'): string =>
+        ({
+          s: 'Gelezen in seconden',
+          ms: 'Gelezen in milliseconden',
+          us: 'Gelezen in microseconden',
+          ns: 'Gelezen in nanoseconden',
+        })[unidad],
       timestampInvalido: 'Voer alleen cijfers in (een teken is toegestaan).',
       fechaInvalida: 'Gebruik de notatie JJJJ-MM-DD HH:mm[:ss] met een bestaande datum.',
       zonaInvalida: 'Onbekende tijdzone.',
@@ -3772,6 +3776,8 @@ export const nl: TextosParciales = {
       vacio: 'Geen poorten in gebruik of ze konden niet worden uitgelezen.',
     },
     bom: {
+      ocupado:
+        'Het bestand is alleen-lezen of geopend in een ander programma. Het is niet gewijzigd.',
       explicacion:
         'Eerst wordt getoond welke bestanden een BOM hebben; bij het opschonen wordt van elk bestand een .bak-bom-kopie opgeslagen. node_modules, vendor, .git en binaire bestanden worden overgeslagen.',
       elegirArchivos: 'Bestanden kiezen',
@@ -3828,6 +3834,8 @@ export const nl: TextosParciales = {
       numeros: '0-9',
       simbolos: 'Symbolen',
       jwt: 'JWT decoderen',
+      jwtVence: (fecha: string) => 'Verloopt: ' + fecha,
+      jwtEmitido: (fecha: string) => 'Uitgegeven: ' + fecha,
       jwtToken: 'Token',
       cabecera: 'Header',
       carga: 'Payload',
@@ -3838,6 +3846,7 @@ export const nl: TextosParciales = {
       salida: 'Resultaat',
     },
     markdown: {
+      copiarHtml: 'HTML kopiëren',
       entrada: 'Markdown',
       vista: 'Voorbeeld',
       ejemplo:
@@ -3941,7 +3950,6 @@ export const nl: TextosParciales = {
       vacio: 'Vul de gegevens in om de code te bekijken.',
       alt: 'QR-code om verbinding te maken met het Wi-Fi-netwerk',
       descargar: 'PNG downloaden',
-      descargado: 'QR-code opgeslagen',
       largo: 'De gegevens zijn te lang voor een QR-code.',
     },
     imagenes: {

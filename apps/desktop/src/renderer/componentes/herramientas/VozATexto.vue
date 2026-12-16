@@ -217,7 +217,8 @@ async function transcribir(): Promise<void> {
       : api().herramientas.transcribirGrabacion(f.wav, m, idioma.value),
   );
   progreso.value = null;
-  if (r) {
+  // Si mientras tanto se eligió otro audio, este texto no es el suyo: no se muestra bajo su nombre.
+  if (r && fuente.value === f) {
     resultado.value = r;
     texto.value = r.texto;
   }

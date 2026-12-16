@@ -3652,7 +3652,6 @@ export const fr: Textos = {
   },
   dialogoQr: {
     descargar: 'Télécharger le PNG',
-    descargado: 'QR enregistré',
     largo: 'Le texte est trop long pour un QR.',
     generando: 'Génération du code QR…',
   },
@@ -6458,7 +6457,6 @@ export const fr: Textos = {
       descargar: 'Télécharger le PNG',
       vacio: 'Saisissez quelque chose pour générer le code.',
       largo: 'Le texte est trop long pour un QR.',
-      descargado: 'Téléchargement lancé.',
     },
     json: {
       entrada: 'JSON',
@@ -6471,6 +6469,7 @@ export const fr: Textos = {
       mas: (n: number) => `… ${n} de plus`,
     },
     regex: {
+      recortado: 'Seuls les 200 000 premiers caractères du texte sont testés.',
       patron: 'Motif',
       banderas: 'Drapeaux',
       texto: 'Texte de test',
@@ -6523,8 +6522,13 @@ export const fr: Textos = {
       enZona: 'Dans le fuseau choisi',
       desplazamiento: 'Décalage',
       relativo: 'Relatif',
-      detectado: (unidad: 's' | 'ms'): string =>
-        unidad === 's' ? 'Lu en secondes' : 'Lu en millisecondes',
+      detectado: (unidad: 's' | 'ms' | 'us' | 'ns'): string =>
+        ({
+          s: 'Lu en secondes',
+          ms: 'Lu en millisecondes',
+          us: 'Lu en microsecondes',
+          ns: 'Lu en nanosecondes',
+        })[unidad],
       timestampInvalido: 'Saisissez uniquement des chiffres (un signe est permis).',
       fechaInvalida: 'Utilisez le format AAAA-MM-JJ HH:mm[:ss] avec une vraie date.',
       zonaInvalida: 'Fuseau horaire inconnu.',
@@ -6551,6 +6555,8 @@ export const fr: Textos = {
       vacio: 'Aucun port utilisé, ou ils n’ont pas pu être lus.',
     },
     bom: {
+      ocupado:
+        'Le fichier est en lecture seule ou ouvert dans un autre programme. Il n’a pas été modifié.',
       explicacionResumen: 'Montre quels fichiers ont un BOM et garde une copie avant de nettoyer',
       explicacion:
         'On commence par afficher quels fichiers ont un BOM ; au nettoyage, une copie .bak-bom de chacun est enregistrée. node_modules, vendor, .git et les binaires sont ignorés.',
@@ -6619,6 +6625,8 @@ export const fr: Textos = {
       numeros: '0-9',
       simbolos: 'Symboles',
       jwt: 'Décoder un JWT',
+      jwtVence: (fecha: string) => 'Expire le : ' + fecha,
+      jwtEmitido: (fecha: string) => 'Émis le : ' + fecha,
       jwtToken: 'Jeton',
       cabecera: 'En-tête',
       carga: 'Contenu (payload)',
@@ -6629,6 +6637,7 @@ export const fr: Textos = {
       salida: 'Résultat',
     },
     markdown: {
+      copiarHtml: 'Copier le HTML',
       entrada: 'Markdown',
       vista: 'Aperçu',
       ejemplo:
@@ -7791,7 +7800,6 @@ export const fr: Textos = {
       vacio: 'Remplissez les champs pour voir le code.',
       alt: 'Code QR pour se connecter au réseau Wi-Fi',
       descargar: 'Télécharger le PNG',
-      descargado: 'QR enregistré',
       largo: 'Les données sont trop longues pour un code QR.',
     },
     imagenes: {

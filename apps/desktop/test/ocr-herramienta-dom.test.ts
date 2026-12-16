@@ -245,6 +245,39 @@ describe('Imagen a texto: lo nuevo', () => {
     expect(m.el.querySelector('[data-testid="ocr-historial"]')).toBeNull();
   });
 
+  it('el texto de una imagen no aparece bajo otra que se abrió mientras se leía', async () => {
+    const m = await montar();
+    await m.pulsar('Elegir imagen');
+    let terminar: (v: unknown) => void = () => undefined;
+    m.herramientas.ocrReconocer.mockImplementationOnce(
+      () => new Promise((r) => (terminar = r as (v: unknown) => void)),
+    );
+    await m.pulsar('Leer texto');
+    // Llega otra imagen (soltada, pegada o elegida) antes de que termine la lectura.
+    m.dejarPendiente({ bytes: PNG, ancho: 1, alto: 1 });
+    m.herramientas.ocrReconocer.mockImplementationOnce(() => new Promise(() => undefined));
+    m.oyentes.get('captura:imagen-ocr')!();
+    await esperar();
+    expect(m.el.textContent).toContain('Captura de pantalla');
+    terminar(structuredClone(resultado));
+    await esperar();
+    await esperar();
+    // Antes salía el texto de la primera imagen bajo la miniatura de la segunda.
+    const area = m.el.querySelector<HTMLTextAreaElement>('textarea');
+    expect(area?.value ?? '').not.toContain('XK7Q-9M2P');
+    expect(m.el.querySelectorAll('[data-testid="ocr-historial"] li').length).toBe(0);
+  });
+
+  it('cancelar la lectura no se presenta como un error', async () => {
+    const m = await montar();
+    await m.pulsar('Elegir imagen');
+    m.herramientas.ocrReconocer.mockRejectedValueOnce({ codigo: 'herramientas.ocr_cancelada' });
+    await m.pulsar('Leer texto');
+    // Antes salía la notificación roja de error con «Pedir ayuda a Zen-Pas».
+    expect(document.querySelector('[data-testid="pedir-ayuda-zenpas"]')).toBeNull();
+    expect(document.body.textContent).toContain('Lectura cancelada.');
+  });
+
   it('el atajo global de «capturar y leer» no se registra hasta activarlo', async () => {
     const m = await montar();
     expect(m.captura.guardarConfig).not.toHaveBeenCalled();

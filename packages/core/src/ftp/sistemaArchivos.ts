@@ -237,7 +237,13 @@ export class SistemaArchivosEncerrado extends BaseFileSystem {
       this.exigirEscritura();
       const { disco, virtual } = await this.ubicar(nombre);
       if (virtual.segmentos.length === 0) throw errorFs(ACCESO_DENEGADO);
-      const stream = createWriteStream(disco, { flags: append ? 'a+' : 'w+', start });
+      // Reanudar (REST + STOR) escribe desde `start` SIN vaciar el archivo: con `w+` lo ya subido
+      // quedaba como ceros y el cliente daba la subida por buena.
+      const reanuda = !append && start !== undefined && start > 0;
+      const stream = createWriteStream(disco, {
+        flags: append ? 'a+' : reanuda ? 'r+' : 'w+',
+        start,
+      });
       stream.once('error', (e) => {
         e.message = traducir(e).message; // sin rutas locales en la respuesta 550/551
       });

@@ -8,6 +8,16 @@ import { mensajeDeError } from '../utilidades/errores';
 
 export { mensajeDeError };
 
+/** Códigos que significan «lo canceló la persona», no «algo falló». */
+const CANCELADOS = new Set([
+  'herramientas.ocr_cancelada',
+  'herramientas.transcripcion_cancelada',
+  'herramientas.voz_cancelada',
+  'herramientas.mejora_cancelada',
+  'conversor.cancelado',
+  'diff.cancelado',
+]);
+
 interface OpcionesAccion {
   /** Mensaje breve si sale bien. */
   exito?: string;
@@ -50,6 +60,12 @@ export function useAccion() {
     } catch (e) {
       // Detenido a propósito mientras arrancaba: es una parada normal, no un error.
       if ((e as { codigo?: unknown } | null)?.codigo === 'detenido-al-iniciar') return undefined;
+      // Cancelado por quien lo pidió («Cancelar» en una lectura, una transcripción…): se dice en
+      // una línea, no como un error con «Pedir ayuda».
+      if (CANCELADOS.has(String((e as { codigo?: unknown } | null)?.codigo))) {
+        message.info(mensajeDeError(e));
+        return undefined;
+      }
       const mensaje = mensajeDeError(e);
       const titulo = opciones.tituloError ?? textos.errores.titulo;
       const aviso = notification.error({

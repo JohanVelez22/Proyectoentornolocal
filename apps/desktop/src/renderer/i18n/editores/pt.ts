@@ -56,6 +56,8 @@ export const editoresPt: TextosEditores = {
     copiaPrevia: (ruta: string) => `Cópia prévia: ${ruta}`,
     sufijoEditado: '-editado',
     sufijoExtraido: '-paginas',
+    avisoCampos:
+      'Alguns campos do formulário não puderam ser preenchidos e ficaram como estavam. Confira o PDF salvo.',
     avisoCaracteres:
       'Alguns caracteres não podem ser escritos com a fonte padrão do PDF e foram trocados por «?».',
     miniaturas: 'Páginas',

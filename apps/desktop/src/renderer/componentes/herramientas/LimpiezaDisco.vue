@@ -15,6 +15,7 @@ import { formatoBytes } from '../../utilidades/metricas';
 import {
   porcentajeAnalisis,
   porcentajeLimpieza,
+  sesionLimpieza,
   totalDeMarcadas,
 } from '../../utilidades/progresoLimpieza';
 import IlustracionVacia from '../IlustracionVacia.vue';
@@ -44,7 +45,10 @@ const truncado = computed(() => categorias.value.some((c) => c.truncado));
 /** Avance de la limpieza en curso (evento `limpieza:progreso`) y lo que se esperaba procesar. */
 const avance = ref<ProgresoLimpiezaDisco | null>(null);
 const esperado = ref({ archivos: 0, bytes: 0 });
-const limpiando = computed(() => ocupado('disco-limpiar'));
+/** Se volvió a la herramienta con una limpieza que seguía corriendo. */
+const retomada = ref(false);
+let montado = true;
+const limpiando = computed(() => ocupado('disco-limpiar') || retomada.value);
 const porcentaje = computed(() => porcentajeLimpieza(avance.value, esperado.value));
 let bajaAvance: (() => void) | null = null;
 let bajaAnalisis: (() => void) | null = null;
@@ -78,8 +82,10 @@ onMounted(() => {
     if (limpiando.value) avance.value = p;
   });
   bajaAnalisis = api().on('limpieza:analisis', recibirAnalisis);
+  void retomar();
 });
 onBeforeUnmount(() => {
+  montado = false;
   bajaAvance?.();
   bajaAnalisis?.();
 });
@@ -92,6 +98,8 @@ function reiniciar(): void {
 }
 
 async function analizar(): Promise<void> {
+  // Con una limpieza en marcha el núcleo lo rechaza, y reiniciar quitaría el avance y «Detener».
+  if (limpiando.value) return;
   reiniciar();
   parciales.value = [];
   enCurso.clear();
@@ -113,7 +121,24 @@ async function limpiar(): Promise<void> {
   if (ids.length === 0) return;
   esperado.value = totalDeMarcadas(marcadas.value);
   avance.value = null;
-  const r = await ejecutar('disco-limpiar', () => api().limpiezaDisco.limpiar(ids, true));
+  const promesa = ejecutar('disco-limpiar', () => api().limpiezaDisco.limpiar(ids, true));
+  sesionLimpieza.enMarcha = {
+    promesa,
+    resumen: resumen.value ?? [],
+    marcas: { ...marcas },
+    esperado: esperado.value,
+  };
+  const r = await promesa;
+  sesionLimpieza.enMarcha = null;
+  if (!montado) {
+    // Se salió de la herramienta: el resultado se enseña al volver.
+    sesionLimpieza.pendiente = r ?? null;
+    return;
+  }
+  mostrarFinal(r ?? null);
+}
+
+function mostrarFinal(r: ResultadoLimpiezaDisco | null): void {
   avance.value = null;
   if (r) {
     resultado.value = r;
@@ -122,6 +147,25 @@ async function limpiar(): Promise<void> {
     // Un análisis caducado o una categoría protegida: lo que se ve ya no vale.
     reiniciar();
   }
+}
+
+/** Al volver a la herramienta: la limpieza que sigue corriendo o el resultado que quedó sin ver. */
+async function retomar(): Promise<void> {
+  const s = sesionLimpieza.enMarcha;
+  if (!s) {
+    if (sesionLimpieza.pendiente) resultado.value = sesionLimpieza.pendiente;
+    sesionLimpieza.pendiente = null;
+    return;
+  }
+  resumen.value = s.resumen;
+  for (const [k, v] of Object.entries(s.marcas)) marcas[k] = v;
+  esperado.value = s.esperado;
+  retomada.value = true;
+  const r = await s.promesa;
+  retomada.value = false;
+  sesionLimpieza.pendiente = null;
+  if (montado) mostrarFinal(r ?? null);
+  else sesionLimpieza.pendiente = r ?? null;
 }
 
 function cancelar(): Promise<unknown> {
@@ -194,7 +238,13 @@ const motivos = computed(() =>
 
     <template v-else>
       <div class="acciones">
-        <NButton type="primary" size="small" :loading="ocupado('disco-analizar')" @click="analizar">
+        <NButton
+          type="primary"
+          size="small"
+          :loading="ocupado('disco-analizar')"
+          :disabled="limpiando"
+          @click="analizar"
+        >
           {{ ocupado('disco-analizar') ? t.analizando : t.analizar }}
         </NButton>
         <NButton v-if="ocupado('disco-analizar')" size="small" ghost @click="cancelar">

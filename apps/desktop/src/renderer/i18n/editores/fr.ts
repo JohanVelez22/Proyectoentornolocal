@@ -59,6 +59,8 @@ export const editoresFr: TextosEditores = {
     copiaPrevia: (ruta: string) => `Copie préalable : ${ruta}`,
     sufijoEditado: '-modifie',
     sufijoExtraido: '-pages',
+    avisoCampos:
+      'Certains champs du formulaire n’ont pas pu être remplis et sont restés tels quels. Vérifiez le PDF enregistré.',
     avisoCaracteres:
       'Certains caractères ne peuvent pas être écrits avec la police standard du PDF et ont été remplacés par «?».',
     miniaturas: 'Pages',

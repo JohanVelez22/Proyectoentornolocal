@@ -58,6 +58,8 @@ export const editoresIt: TextosEditores = {
     copiaPrevia: (ruta: string) => `Copia preliminare: ${ruta}`,
     sufijoEditado: '-modificato',
     sufijoExtraido: '-pagine',
+    avisoCampos:
+      'Alcuni campi del modulo non sono stati compilati e sono rimasti com’erano. Controlli il PDF salvato.',
     avisoCaracteres:
       'Alcuni caratteri non possono essere scritti con il carattere standard del PDF e sono stati sostituiti con «?».',
     miniaturas: 'Pagine',

@@ -2467,7 +2467,6 @@ export const id: TextosParciales = {
   },
   dialogoQr: {
     descargar: 'Unduh PNG',
-    descargado: 'QR tersimpan',
     largo: 'Teks terlalu panjang untuk kode QR.',
     generando: 'Membuat kode QR…',
   },
@@ -3613,7 +3612,6 @@ export const id: TextosParciales = {
       descargar: 'Unduh PNG',
       vacio: 'Tulis sesuatu untuk membuat kode.',
       largo: 'Teks terlalu panjang untuk kode QR.',
-      descargado: 'Unduhan dimulai.',
     },
     json: {
       entrada: 'JSON',
@@ -3626,6 +3624,7 @@ export const id: TextosParciales = {
       mas: (n: number) => `… ${n} lainnya`,
     },
     regex: {
+      recortado: 'Hanya 200.000 karakter pertama dari teks yang diuji.',
       patron: 'Pola',
       banderas: 'Flag',
       texto: 'Teks uji',
@@ -3677,8 +3676,13 @@ export const id: TextosParciales = {
       enZona: 'Di zona waktu terpilih',
       desplazamiento: 'Offset',
       relativo: 'Relatif',
-      detectado: (unidad: 's' | 'ms'): string =>
-        unidad === 's' ? 'Dibaca dalam detik' : 'Dibaca dalam milidetik',
+      detectado: (unidad: 's' | 'ms' | 'us' | 'ns'): string =>
+        ({
+          s: 'Dibaca dalam detik',
+          ms: 'Dibaca dalam milidetik',
+          us: 'Dibaca dalam mikrodetik',
+          ns: 'Dibaca dalam nanodetik',
+        })[unidad],
       timestampInvalido: 'Masukkan angka saja (boleh diawali tanda).',
       fechaInvalida: 'Gunakan format YYYY-MM-DD HH:mm[:ss] dengan tanggal yang valid.',
       zonaInvalida: 'Zona waktu tidak dikenal.',
@@ -3705,6 +3709,7 @@ export const id: TextosParciales = {
       vacio: 'Tidak ada port yang digunakan atau tidak dapat dibaca.',
     },
     bom: {
+      ocupado: 'Berkas hanya-baca atau sedang dibuka di program lain. Berkas tidak diubah.',
       explicacion:
         'Pertama ditampilkan file mana saja yang memiliki BOM; saat dibersihkan, salinan cadangan .bak-bom disimpan untuk masing-masing file. node_modules, vendor, .git, dan file biner dilewati.',
       elegirArchivos: 'Pilih file',
@@ -3760,6 +3765,8 @@ export const id: TextosParciales = {
       numeros: '0-9',
       simbolos: 'Simbol',
       jwt: 'Dekode JWT',
+      jwtVence: (fecha: string) => 'Kedaluwarsa: ' + fecha,
+      jwtEmitido: (fecha: string) => 'Diterbitkan: ' + fecha,
       jwtToken: 'Token',
       cabecera: 'Header',
       carga: 'Payload',
@@ -3770,6 +3777,7 @@ export const id: TextosParciales = {
       salida: 'Hasil',
     },
     markdown: {
+      copiarHtml: 'Salin HTML',
       entrada: 'Markdown',
       vista: 'Pratinjau',
       ejemplo:
@@ -3873,7 +3881,6 @@ export const id: TextosParciales = {
       vacio: 'Lengkapi data untuk melihat kode.',
       alt: 'Kode QR untuk terhubung ke jaringan Wi-Fi',
       descargar: 'Unduh PNG',
-      descargado: 'QR disimpan',
       largo: 'Data terlalu panjang untuk kode QR.',
     },
     imagenes: {

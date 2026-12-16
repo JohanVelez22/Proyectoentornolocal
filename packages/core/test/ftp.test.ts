@@ -229,6 +229,24 @@ describe('ServidorFtp', () => {
     if (e2) expect(e2.message).not.toContain(base);
   });
 
+  it('reanudar una subida (REST + STOR) conserva lo que ya había llegado', async () => {
+    // Antes se abría con `w+`, que vacía el archivo: los primeros bytes quedaban como ceros.
+    writeFileSync(path.join(sitio, 'copia.bin'), 'AAAAA');
+    const fs = new SistemaArchivosEncerrado({}, { root: sitio, soloLectura: () => false });
+    const { stream } = await fs.write('copia.bin', { start: 5 });
+    await new Promise<void>((resolve, reject) => {
+      stream.once('error', reject);
+      stream.end('BBB', () => resolve());
+    });
+    await new Promise((r) => setTimeout(r, 50));
+    expect(readFileSync(path.join(sitio, 'copia.bin'), 'utf8')).toBe('AAAAABBB');
+    // Sin reanudar, la subida sigue reemplazando el archivo entero.
+    const otra = await fs.write('copia.bin');
+    await new Promise<void>((resolve) => otra.stream.end('Z', () => resolve()));
+    await new Promise((r) => setTimeout(r, 50));
+    expect(readFileSync(path.join(sitio, 'copia.bin'), 'utf8')).toBe('Z');
+  });
+
   it('PORT y EPRT (modo activo) se rechazan', async () => {
     const c = await conClave();
     await expect(c.send('PORT 127,0,0,1,200,10')).rejects.toThrow(/502/);

@@ -241,6 +241,8 @@ export class Compartir {
   private inicio: { control: AbortController; hecho: Promise<void> } | null = null;
   /** Generación de la recepción en curso o de la última (lo que llega tarde se anota igual). */
   private sesionRecepcion: number | null = null;
+  /** La subcarpeta «Recibidos…» de la sesión activa: si queda vacía al cerrar, se quita. */
+  private subcarpetaRecepcion: string | null = null;
 
   constructor(private readonly d: DepsCompartir) {}
 
@@ -382,6 +384,7 @@ export class Compartir {
       servidor.fijarExpira(expira);
       this.vigilar(gen, expira);
       this.sesionRecepcion = topes ? gen : null;
+      this.subcarpetaRecepcion = subcarpeta;
       this.fijar({
         fase: 'activa',
         ruta: subcarpeta ?? o.ruta,
@@ -508,6 +511,10 @@ export class Compartir {
     this.fijar({ ...INACTIVA, fin, recepcion: this.estadoActual.recepcion });
     // El servidor se cierra siempre, aunque el túnel no responda al cerrarse.
     await Promise.allSettled([tunel?.cerrar(), servidor?.cerrar()]);
+    // Sin nada recibido no se deja una carpeta vacía (rmdir falla si tiene algo, y ahí se queda).
+    const subcarpeta = this.subcarpetaRecepcion;
+    this.subcarpetaRecepcion = null;
+    if (subcarpeta) await rmdir(subcarpeta).catch(() => undefined);
     // Un inicio en curso termina de cerrar lo suyo (túnel y servidor a medio abrir) antes de volver:
     // así un `iniciar` inmediato no se encuentra el túnel anterior todavía ocupado.
     if (inicio) {

@@ -235,7 +235,8 @@ async function verificar(): Promise<void> {
       esquema.value === 'hmac-sha256' ? cabeceraFirma.value.trim() : undefined,
     ),
   );
-  if (r) firma.value = r;
+  // Si mientras tanto se eligió otra petición, el veredicto no es de la que se está viendo.
+  if (r && detalle.value?.id === d.id) firma.value = r;
 }
 const textoFirma = computed(() => {
   const f = firma.value;
@@ -264,7 +265,7 @@ async function reenviar(): Promise<void> {
   const r = await ejecutar('reenviar', () =>
     api().inspector.reenviar(d.id, urlReenvio.value.trim(), incluirSensibles.value),
   );
-  if (r) reenvio.value = r;
+  if (r && detalle.value?.id === d.id) reenvio.value = r;
 }
 
 // ---- Respuesta configurable ----

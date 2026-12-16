@@ -2437,7 +2437,6 @@ export const tr: TextosParciales = {
   },
   dialogoQr: {
     descargar: 'PNG indir',
-    descargado: 'QR kaydedildi',
     largo: 'Metin bir QR kodu için çok uzun.',
     generando: 'QR kodu oluşturuluyor…',
   },
@@ -3564,7 +3563,6 @@ export const tr: TextosParciales = {
       descargar: 'PNG indir',
       vacio: 'Kod oluşturmak için bir şey yazın.',
       largo: 'Metin bir QR kodu için çok uzun.',
-      descargado: 'İndirme başlatıldı.',
     },
     json: {
       entrada: 'JSON',
@@ -3577,6 +3575,7 @@ export const tr: TextosParciales = {
       mas: (n: number) => `… ${n} tane daha`,
     },
     regex: {
+      recortado: 'Metnin yalnızca ilk 200.000 karakteri sınanır.',
       patron: 'Desen',
       banderas: 'Bayraklar',
       texto: 'Test metni',
@@ -3627,8 +3626,13 @@ export const tr: TextosParciales = {
       enZona: 'Seçilen saat diliminde',
       desplazamiento: 'Fark',
       relativo: 'Göreli',
-      detectado: (unidad: 's' | 'ms'): string =>
-        unidad === 's' ? 'Saniye olarak okundu' : 'Milisaniye olarak okundu',
+      detectado: (unidad: 's' | 'ms' | 'us' | 'ns'): string =>
+        ({
+          s: 'Saniye olarak okundu',
+          ms: 'Milisaniye olarak okundu',
+          us: 'Mikrosaniye olarak okundu',
+          ns: 'Nanosaniye olarak okundu',
+        })[unidad],
       timestampInvalido: 'Yalnızca rakam yazın (işaret olabilir).',
       fechaInvalida: 'Gerçek bir tarihle YYYY-AA-GG SS:dd[:sn] biçimini kullanın.',
       zonaInvalida: 'Bilinmeyen saat dilimi.',
@@ -3655,6 +3659,7 @@ export const tr: TextosParciales = {
       vacio: 'Kullanımda bağlantı noktası yok veya okunamadı.',
     },
     bom: {
+      ocupado: 'Dosya salt okunur veya başka bir programda açık. Değiştirilmedi.',
       explicacion:
         'Önce BOM içeren dosyalar gösterilir; temizlerken her birinin .bak-bom yedeği kaydedilir. node_modules, vendor, .git ve ikili dosyalar atlanır.',
       elegirArchivos: 'Dosyaları seç',
@@ -3709,6 +3714,8 @@ export const tr: TextosParciales = {
       numeros: '0-9',
       simbolos: 'Simgeler',
       jwt: 'JWT çöz',
+      jwtVence: (fecha: string) => 'Bitiş: ' + fecha,
+      jwtEmitido: (fecha: string) => 'Veriliş: ' + fecha,
       jwtToken: 'Belirteç',
       cabecera: 'Başlık',
       carga: 'Yük',
@@ -3719,6 +3726,7 @@ export const tr: TextosParciales = {
       salida: 'Sonuç',
     },
     markdown: {
+      copiarHtml: 'HTML’yi kopyala',
       entrada: 'Markdown',
       vista: 'Önizleme',
       ejemplo:
@@ -3822,7 +3830,6 @@ export const tr: TextosParciales = {
       vacio: 'Kodu görmek için bilgileri doldurun.',
       alt: 'Wi-Fi ağına bağlanmak için QR kodu',
       descargar: 'PNG indir',
-      descargado: 'QR kaydedildi',
       largo: 'Veriler bir QR kodu için çok uzun.',
     },
     imagenes: {

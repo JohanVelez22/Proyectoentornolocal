@@ -3,7 +3,7 @@ import { readFile, rm } from 'node:fs/promises';
 import net from 'node:net';
 import { puertosLibres } from './puertosLibres';
 import path from 'node:path';
-import { Readable, Writable } from 'node:stream';
+import { PassThrough, Readable, Writable } from 'node:stream';
 import { Client } from 'basic-ftp';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { Compartir } from '../src/compartir/compartir';
@@ -332,6 +332,34 @@ describe('FTP de Compartir: permitir subir', () => {
     await new Promise((r) => setTimeout(r, 600));
     expect(ftp.estado()).toMatchObject({ fase: 'inactiva', fin: 'tope' });
     expect(ftp.estado().recepcion?.archivos).toBe(1);
+  });
+
+  it('una segunda subida a la vez dice que espere, no que «se llegó al tope»', async () => {
+    // Cada subida reserva su tope: con los dos topes iguales la primera lo reserva todo. El
+    // servidor FTP solo sabe responder 550, así que al menos el mensaje dice qué hacer.
+    const e = await iniciar({ subir: { maxArchivoMb: 1, maxTotalMb: 1 } });
+    const a = await conectar(e);
+    const b = await conectar(e);
+    const lenta = new PassThrough();
+    lenta.write(Buffer.alloc(10, 1));
+    const primera = a.uploadFrom(lenta, `${e.carpetaSubida}/a.bin`);
+    try {
+      await new Promise((r) => setTimeout(r, 400));
+      const error = await b
+        .uploadFrom(Readable.from([Buffer.alloc(10, 2)]), `${e.carpetaSubida}/b.bin`)
+        .then(() => '')
+        .catch((x: Error) => x.message);
+      expect(error).toContain('otra subida en curso');
+      expect(error).not.toContain('Se llegó al tope');
+    } finally {
+      lenta.end();
+      await primera;
+    }
+    await new Promise((r) => setTimeout(r, 300));
+    // Terminada la primera, la segunda cabe.
+    await b.uploadFrom(Readable.from([Buffer.alloc(10, 2)]), `${e.carpetaSubida}/b.bin`);
+    await new Promise((r) => setTimeout(r, 300));
+    expect(ftp.estado().recepcion?.archivos).toBe(2);
   });
 
   it('sin nada recibido, la subcarpeta se quita al dejar de compartir', async () => {

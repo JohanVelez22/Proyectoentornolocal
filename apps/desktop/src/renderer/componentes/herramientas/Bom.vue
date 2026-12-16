@@ -10,6 +10,9 @@ import { textos } from '../../i18n';
 const t = textos.herramientas.bom;
 const { ejecutar, ocupado } = useAccion();
 
+/** El motivo más habitual (archivo abierto o de solo lectura) se dice en el idioma de la interfaz. */
+const motivo = (r: ResultadoBom): string => (r.ocupado ? t.ocupado : (r.error ?? ''));
+
 const rutas = ref<string[]>([]);
 const analisis = ref<ResultadoBom[] | null>(null);
 const limpieza = ref<ResultadoBom[] | null>(null);
@@ -91,7 +94,7 @@ const limpiados = computed(() => limpieza.value?.filter((r) => r.teniaBom && !r.
       <ul class="lista">
         <li v-for="r in conBom" :key="r.archivo">{{ r.archivo }}</li>
         <li v-for="r in conError" :key="`e-${r.archivo}`" class="herr-error">
-          {{ r.archivo }} — {{ r.error }}
+          {{ r.archivo }} — {{ motivo(r) }}
         </li>
       </ul>
     </template>
@@ -105,7 +108,7 @@ const limpiados = computed(() => limpieza.value?.filter((r) => r.teniaBom && !r.
           :class="{ 'herr-error': r.error }"
         >
           {{ r.archivo }}
-          <template v-if="r.error"> — {{ r.error }}</template>
+          <template v-if="r.error"> — {{ motivo(r) }}</template>
           <span v-else-if="r.copia" class="herr-tenue"> ({{ t.copia }}: {{ r.copia }})</span>
         </li>
       </ul>

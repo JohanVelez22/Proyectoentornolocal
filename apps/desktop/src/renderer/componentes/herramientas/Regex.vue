@@ -97,6 +97,8 @@ const segmentos = computed(() =>
         class="herr-mono"
         :autosize="{ minRows: 5, maxRows: 12 }"
       />
+      <!-- Lo que pase del tope no se prueba: se dice, para que no parezca que «no coincide». -->
+      <p v-if="texto.length > MAX_TEXTO" class="herr-aviso" role="status">{{ t.recortado }}</p>
     </div>
 
     <p v-if="error" class="herr-error" role="alert" :title="errorMotor ?? undefined">{{ error }}</p>

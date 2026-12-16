@@ -100,7 +100,13 @@ function cerrar(): void {
 
 function enviar(): void {
   if (!ws || estado.value !== 'conectado' || !mensaje.value) return;
-  ws.send(mensaje.value);
+  try {
+    ws.send(mensaje.value);
+  } catch (e) {
+    // La conexión se cerró justo ahora o el mensaje no cabe: se dice y lo escrito se conserva.
+    anotar('error', `${t.error}: ${(e as Error).message || ''}`.replace(/: $/, ''));
+    return;
+  }
   anotar('enviado', mensaje.value);
   mensaje.value = '';
 }

@@ -2209,7 +2209,6 @@ export const zh: TextosParciales = {
   },
   dialogoQr: {
     descargar: '下载 PNG',
-    descargado: '二维码已保存',
     largo: '内容过长，无法生成二维码。',
     generando: '正在生成二维码…',
   },
@@ -3282,7 +3281,6 @@ export const zh: TextosParciales = {
       descargar: '下载 PNG',
       vacio: '请输入内容以生成二维码。',
       largo: '文本过长，无法生成二维码。',
-      descargado: '已开始下载。',
     },
     json: {
       entrada: 'JSON',
@@ -3295,6 +3293,7 @@ export const zh: TextosParciales = {
       mas: (n: number) => `… 还有 ${n} 项`,
     },
     regex: {
+      recortado: '仅测试文本的前 200,000 个字符。',
       patron: '正则表达式',
       banderas: '标志',
       texto: '测试文本',
@@ -3344,7 +3343,8 @@ export const zh: TextosParciales = {
       enZona: '所选时区时间',
       desplazamiento: '时差偏移',
       relativo: '相对时间',
-      detectado: (unidad: 's' | 'ms'): string => (unidad === 's' ? '按秒解析' : '按毫秒解析'),
+      detectado: (unidad: 's' | 'ms' | 'us' | 'ns'): string =>
+        ({ s: '按秒解析', ms: '按毫秒解析', us: '按微秒解析', ns: '按纳秒解析' })[unidad],
       timestampInvalido: '请仅输入数字（可带正负号）。',
       fechaInvalida: '请使用 YYYY-MM-DD HH:mm[:ss] 格式并输入有效日期。',
       zonaInvalida: '未知时区。',
@@ -3371,6 +3371,7 @@ export const zh: TextosParciales = {
       vacio: '没有正在使用的端口，或无法读取端口信息。',
     },
     bom: {
+      ocupado: '文件为只读或已在其他程序中打开，未作修改。',
       explicacion:
         '先检测哪些文件包含 BOM；清理时会为每个文件保留 .bak-bom 备份。默认跳过 node_modules、vendor、.git 及二进制文件。',
       elegirArchivos: '选择文件',
@@ -3425,6 +3426,8 @@ export const zh: TextosParciales = {
       numeros: '0-9',
       simbolos: '符号',
       jwt: '解码 JWT',
+      jwtVence: (fecha: string) => '到期时间：' + fecha,
+      jwtEmitido: (fecha: string) => '签发时间：' + fecha,
       jwtToken: '令牌',
       cabecera: '头部',
       carga: '载荷',
@@ -3434,6 +3437,7 @@ export const zh: TextosParciales = {
       salida: '结果',
     },
     markdown: {
+      copiarHtml: '复制 HTML',
       entrada: 'Markdown',
       vista: '预览',
       ejemplo:
@@ -3534,7 +3538,6 @@ export const zh: TextosParciales = {
       vacio: '请填写信息以生成二维码。',
       alt: '用于连接 Wi-Fi 网络的二维码',
       descargar: '下载 PNG',
-      descargado: '二维码已保存',
       largo: '数据过长，无法生成二维码。',
     },
     imagenes: {

@@ -53,6 +53,7 @@ export const editoresHi: TextosEditores = {
     copiaPrevia: (ruta: string) => `बैकअप प्रति: ${ruta}`,
     sufijoEditado: '-संपादित',
     sufijoExtraido: '-पृष्ठ',
+    avisoCampos: 'फ़ॉर्म के कुछ फ़ील्ड भरे नहीं जा सके और वे पहले जैसे ही रहे। सहेजी गई PDF जाँच लें।',
     avisoCaracteres: 'कुछ वर्ण PDF के मानक फ़ॉन्ट में नहीं लिखे जा सकते थे, इसलिए उन्हें «?» से बदल दिया गया।',
     miniaturas: 'पृष्ठ',
     visor: 'दस्तावेज़ दृश्य',

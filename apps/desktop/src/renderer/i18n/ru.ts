@@ -2465,7 +2465,6 @@ export const ru: TextosParciales = {
   },
   dialogoQr: {
     descargar: 'Скачать PNG',
-    descargado: 'QR-код сохранён',
     largo: 'Текст слишком длинный для QR-кода.',
     generando: 'Создание QR-кода…',
   },
@@ -3615,7 +3614,6 @@ export const ru: TextosParciales = {
       descargar: 'Скачать PNG',
       vacio: 'Введите текст, чтобы создать код.',
       largo: 'Текст слишком длинный для QR-кода.',
-      descargado: 'Загрузка начата.',
     },
     json: {
       entrada: 'JSON',
@@ -3628,6 +3626,7 @@ export const ru: TextosParciales = {
       mas: (n: number) => `… ещё ${n}`,
     },
     regex: {
+      recortado: 'Проверяются только первые 200 000 символов текста.',
       patron: 'Шаблон',
       banderas: 'Флаги',
       texto: 'Проверочный текст',
@@ -3682,8 +3681,13 @@ export const ru: TextosParciales = {
       enZona: 'В выбранном поясе',
       desplazamiento: 'Смещение',
       relativo: 'Относительно',
-      detectado: (unidad: 's' | 'ms'): string =>
-        unidad === 's' ? 'Распознано в секундах' : 'Распознано в миллисекундах',
+      detectado: (unidad: 's' | 'ms' | 'us' | 'ns'): string =>
+        ({
+          s: 'Распознано в секундах',
+          ms: 'Распознано в миллисекундах',
+          us: 'Распознано в микросекундах',
+          ns: 'Распознано в наносекундах',
+        })[unidad],
       timestampInvalido: 'Введите только цифры (допускается знак).',
       fechaInvalida: 'Используйте формат ГГГГ-ММ-ДД ЧЧ:мм[:сс] с корректной датой.',
       zonaInvalida: 'Неизвестный часовой пояс.',
@@ -3710,6 +3714,7 @@ export const ru: TextosParciales = {
       vacio: 'Нет занятых портов или не удалось их прочитать.',
     },
     bom: {
+      ocupado: 'Файл доступен только для чтения или открыт в другой программе. Он не был изменён.',
       explicacion:
         'Сначала показывается, в каких файлах есть BOM; при очистке для каждого сохраняется резервная копия .bak-bom. Каталоги node_modules, vendor, .git и двоичные файлы пропускаются.',
       elegirArchivos: 'Выбрать файлы',
@@ -3766,6 +3771,8 @@ export const ru: TextosParciales = {
       numeros: '0-9',
       simbolos: 'Символы',
       jwt: 'Декодировать JWT',
+      jwtVence: (fecha: string) => 'Истекает: ' + fecha,
+      jwtEmitido: (fecha: string) => 'Выпущен: ' + fecha,
       jwtToken: 'Токен',
       cabecera: 'Заголовок',
       carga: 'Полезная нагрузка',
@@ -3776,6 +3783,7 @@ export const ru: TextosParciales = {
       salida: 'Результат',
     },
     markdown: {
+      copiarHtml: 'Копировать HTML',
       entrada: 'Markdown',
       vista: 'Предпросмотр',
       ejemplo:
@@ -3879,7 +3887,6 @@ export const ru: TextosParciales = {
       vacio: 'Заполните данные, чтобы увидеть код.',
       alt: 'QR-код для подключения к сети Wi-Fi',
       descargar: 'Скачать PNG',
-      descargado: 'QR-код сохранён',
       largo: 'Данные слишком длинные для QR-кода.',
     },
     imagenes: {

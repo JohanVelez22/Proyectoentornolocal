@@ -67,6 +67,21 @@ describe('Mi red: la interfaz', () => {
     expect(VUE).toMatch(/PLAN_VELOCIDAD\.bajadaMb/);
   });
 
+  it('al leer la red o escanear de nuevo se cierra el panel de carpetas y se borran los ping de la lista anterior', () => {
+    // El núcleo olvida los equipos y recursos al volver a leer: los botones «Abrir» del panel
+    // que seguía a la vista daban «Ese recurso no está en la lista del equipo».
+    const cuerpo = (nombre: string): string =>
+      /async function NOMBRE\(\): Promise<void> \{[\s\S]*?\n\}/.exec(
+        VUE.replace(`async function ${nombre}(`, 'async function NOMBRE('),
+      )![0];
+    for (const f of ['leerRed', 'escanear']) {
+      expect(cuerpo(f), f).toMatch(/olvidarListaAnterior\(\)/);
+    }
+    expect(VUE).toMatch(
+      /function olvidarListaAnterior\(\): void \{\s*equipoAbierto\.value = null;\s*pings\.value = \{\};/,
+    );
+  });
+
   it('sin permiso de exploración (red pública, VPN…) los botones por equipo también se desactivan', () => {
     // Buscar, ping, ver carpetas y abrir: cuatro botones con la misma condición.
     expect(VUE.match(/:disabled="!escaneo\?\.permitido"/g)).toHaveLength(4);

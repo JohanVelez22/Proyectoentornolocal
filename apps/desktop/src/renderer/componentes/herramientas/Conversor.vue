@@ -72,8 +72,10 @@ async function cargar(): Promise<void> {
   const r = await ejecutar('listar', () => api().herramientas.conversionesDocumento());
   if (r) estado.value = r;
 }
+/** La primera lectura de la lista: quien elige un archivo antes de que llegue, la espera. */
+let listaPedida: Promise<void> = Promise.resolve();
 onMounted(() => {
-  void cargar();
+  listaPedida = cargar();
   // El Editor de PDF (P7) pide abrir de una vez «Unir» o «Dividir».
   const pedida = solicitudes.pdfOperacion;
   if (pedida) {
@@ -90,6 +92,9 @@ async function elegir(): Promise<void> {
   de.value = null;
   a.value = null;
   tipoNoSoportado.value = false;
+  // Sin la lista aún, todo saldría como «no hay conversiones para ese tipo».
+  await listaPedida;
+  if (origen.value !== ruta) return;
   const f = formatoDeRuta(ruta);
   const posibles = f ? destinosDe(todas.value, f) : [];
   if (!f || posibles.length === 0) {

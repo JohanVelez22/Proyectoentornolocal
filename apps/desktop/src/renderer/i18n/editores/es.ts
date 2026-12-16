@@ -60,6 +60,8 @@ export const editoresEs = {
     copiaPrevia: (ruta: string) => `Copia previa: ${ruta}`,
     sufijoEditado: '-editado',
     sufijoExtraido: '-paginas',
+    avisoCampos:
+      'Algunos campos del formulario no se pudieron rellenar y quedaron como estaban. Revise el PDF guardado.',
     avisoCaracteres:
       'Algunos caracteres no se pueden escribir con la letra estándar del PDF y se cambiaron por «?».',
     miniaturas: 'Páginas',

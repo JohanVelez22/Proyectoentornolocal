@@ -134,5 +134,6 @@ export function comandoChmod(p: PermisosChmod, archivo = 'archivo'): string {
   const seguro = /^[\p{L}\p{N}._/@%+=:,-]+$/u.test(nombre)
     ? nombre
     : `'${nombre.replace(/'/g, `'\\''`)}'`;
-  return `chmod ${aOctal(p)} ${seguro}`;
+  // Un nombre que empieza por guion se leería como una opción: «--» cierra las opciones.
+  return `chmod ${aOctal(p)} ${nombre.startsWith('-') ? '-- ' : ''}${seguro}`;
 }

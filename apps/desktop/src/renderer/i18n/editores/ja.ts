@@ -60,6 +60,8 @@ export const editoresJa: TextosEditores = {
     copiaPrevia: (ruta: string) => `バックアップコピー: ${ruta}`,
     sufijoEditado: '-編集済み',
     sufijoExtraido: '-ページ',
+    avisoCampos:
+      'フォームの一部の欄は入力できず、元のままになっています。保存した PDF を確認してください。',
     avisoCaracteres: 'PDF の標準フォントでは書き込めない文字があったため、「?」に置き換えました。',
     miniaturas: 'ページ',
     visor: 'ドキュメントビュー',

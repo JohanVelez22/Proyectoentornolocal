@@ -57,6 +57,8 @@ export const editoresTr: TextosEditores = {
     copiaPrevia: (ruta: string) => `Yedek kopya: ${ruta}`,
     sufijoEditado: '-duzenlendi',
     sufijoExtraido: '-sayfalar',
+    avisoCampos:
+      'Formdaki bazı alanlar doldurulamadı ve olduğu gibi bırakıldı. Kaydedilen PDF dosyasını kontrol edin.',
     avisoCaracteres:
       'Bazı karakterler PDF’nin standart yazı tipiyle yazılamadı ve «?» ile değiştirildi.',
     miniaturas: 'Sayfalar',

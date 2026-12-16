@@ -58,6 +58,7 @@ export const editoresKo: TextosEditores = {
     copiaPrevia: (ruta: string) => `백업 사본: ${ruta}`,
     sufijoEditado: '-편집됨',
     sufijoExtraido: '-페이지',
+    avisoCampos: '양식의 일부 필드는 채울 수 없어 그대로 두었습니다. 저장된 PDF를 확인하십시오.',
     avisoCaracteres: '일부 문자는 PDF의 표준 글꼴로 쓸 수 없어 「?」로 바뀌었습니다.',
     miniaturas: '페이지',
     visor: '문서 보기',
