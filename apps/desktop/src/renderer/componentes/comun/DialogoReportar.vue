@@ -86,7 +86,8 @@ async function copiar(abrir: boolean): Promise<void> {
     :title="t.titulo"
     size="small"
     :bordered="false"
-    :style="{ width: '640px', maxWidth: 'calc(100vw - 32px)' }"
+    :style="{ width: '640px', maxWidth: 'calc(100vw - 32px)', maxHeight: 'calc(100vh - 32px)' }"
+    content-style="overflow-y: auto; min-height: 0"
     data-testid="dialogo-reportar"
     @update:show="(v: boolean) => !v && cerrar()"
   >
