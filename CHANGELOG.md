@@ -4,7 +4,7 @@ WolfCore Dev sigue [SemVer](https://semver.org/lang/es/): `MAYOR.MENOR.PARCHE`. 
 
 Para preparar una versión nueva: suba el número en los tres `package.json` (raíz, `apps/desktop` y `packages/core`), agregue su sección arriba de esta lista y corra las pruebas (`versionado.test.ts` exige que coincidan).
 
-## [0.3.0] - 2026-12-15
+## [0.3.0] - 2026-12-16
 
 ### Novedades
 
@@ -28,6 +28,7 @@ Para preparar una versión nueva: suba el número en los tres `package.json` (ra
 
 - Servicios separa lo que está en marcha, los lenguajes y herramientas instalados (también Node.js, Python y otros que ya tuviera en Windows) y una sección «Sin instalar».
 - Al pasar sus bases a otra versión de MySQL, MariaDB o PostgreSQL viajan también sus usuarios, con su clave de siempre, y los eventos programados. Si algo no se pudo copiar, se dice qué y cómo recuperarlo. La versión anterior queda intacta.
+- Después de ese cambio, los proyectos que sigan en la versión anterior aparecen en una lista con un botón para apuntarlos a la nueva: muestra qué líneas del archivo `.env` cambian, guarda una copia y solo escribe cuando usted confirma. Los avisos salen en los 16 idiomas.
 
 **Inteligencia artificial y voz**
 
