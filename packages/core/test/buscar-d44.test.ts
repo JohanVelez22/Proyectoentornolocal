@@ -18,7 +18,7 @@ beforeEach(async () => {
   raiz = await realpath(await mkdtemp(path.join(tmpdir(), 'wolf-buscar44-')));
 });
 afterEach(async () => {
-  await rm(raiz, { recursive: true, force: true });
+  await rm(raiz, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
 });
 
 const escribir = async (rel: string, contenido: string | Buffer): Promise<void> => {
@@ -164,7 +164,7 @@ describe('Buscar (D44): qué se ignora', () => {
       const { res } = await correr({ modo: 'contenido' });
       expect(res.map(rel)).toEqual(['real/dato.txt']);
     } finally {
-      await rm(fuera, { recursive: true, force: true });
+      await rm(fuera, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
     }
   });
 

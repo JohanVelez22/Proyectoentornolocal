@@ -1,9 +1,12 @@
 <script setup lang="ts">
 import { Copy, Search } from '@vicons/ionicons5';
 import { NButton, NEmpty, NIcon, NInput, NTag } from 'naive-ui';
-import { computed, defineAsyncComponent, ref } from 'vue';
+import { computed, defineAsyncComponent, toRef } from 'vue';
+import { estadoGuia } from '../../composables/estadoGuias';
 import { useCopiar } from '../../composables/useHerramienta';
 import { idioma, textos } from '../../i18n';
+import IlustracionVacia from '../IlustracionVacia.vue';
+import BotonExportarGuia from './BotonExportarGuia.vue';
 import {
   contenidoGit,
   filtrarTemasGit,
@@ -11,15 +14,34 @@ import {
   textoEn,
   type GrupoGit,
 } from '../../utilidades/guias';
+import { markdownGit } from '../../utilidades/guiasExportar';
 
 /** Guía de Git y GitHub (D50): contenido estático empaquetado y un laboratorio para practicar. */
 const LaboratorioGit = defineAsyncComponent(() => import('./LaboratorioGit.vue'));
+const SimuladorGit = defineAsyncComponent(() => import('./SimuladorGit.vue'));
 const t = textos.guias.git;
 const copiar = useCopiar();
 
-const modo = ref<'guia' | 'laboratorio'>('guia');
-const consulta = ref('');
-const grupo = ref<GrupoGit | null>(null);
+// Estado que sobrevive al desmontarse la guía (G2c).
+const estado = estadoGuia('git', {
+  modo: 'guia' as 'guia' | 'laboratorio' | 'simulador',
+  consulta: '',
+  grupo: null as GrupoGit | null,
+});
+const modo = toRef(estado, 'modo');
+const consulta = toRef(estado, 'consulta');
+const grupo = toRef(estado, 'grupo');
+
+/** El documento lleva todos los temas, no solo los que deja ver la búsqueda. */
+const componerExportacion = (): string =>
+  markdownGit(idioma.value, {
+    titulo: textos.guias.exportar.tituloGit,
+    grupos: t.grupos,
+    ejemplo: t.ejemplo,
+    errores: t.errores,
+    peligroso: t.peligroso,
+    avisoGithub: t.avisoGithub,
+  });
 
 const temas = computed(() =>
   filtrarTemasGit(contenidoGit.temas, idioma.value, consulta.value, grupo.value),
@@ -28,6 +50,7 @@ const temas = computed(() =>
 
 <template>
   <div class="herr">
+    <BotonExportarGuia v-if="modo === 'guia'" guia="git" :componer="componerExportacion" />
     <div class="herr-fila" role="group">
       <NButton
         size="small"
@@ -49,9 +72,20 @@ const temas = computed(() =>
       >
         {{ t.verLaboratorio }}
       </NButton>
+      <NButton
+        size="small"
+        :type="modo === 'simulador' ? 'primary' : 'default'"
+        :secondary="modo === 'simulador'"
+        :aria-pressed="modo === 'simulador'"
+        data-testid="git-modo-simulador"
+        @click="modo = 'simulador'"
+      >
+        {{ t.verSimulador }}
+      </NButton>
     </div>
 
-    <LaboratorioGit v-if="modo === 'laboratorio'" />
+    <SimuladorGit v-if="modo === 'simulador'" />
+    <LaboratorioGit v-else-if="modo === 'laboratorio'" />
 
     <template v-else>
       <NInput v-model:value="consulta" clearable :placeholder="t.buscar" :aria-label="t.buscar">
@@ -95,7 +129,7 @@ const temas = computed(() =>
           <NTag v-if="x.grupo === 'github'" size="small" :bordered="false">GitHub</NTag>
           <span class="resumen">{{ textoEn(x, idioma).texto.resumen }}</span>
         </summary>
-        <div class="cuerpo">
+        <div class="cuerpo wc-articulo">
           <p v-if="!textoEn(x, idioma).traducido" class="herr-tenue">{{ t.sinTraduccion }}</p>
           <p v-if="x.grupo === 'github'" class="herr-tenue">{{ t.avisoGithub }}</p>
           <p>{{ textoEn(x, idioma).texto.explicacion }}</p>
@@ -119,13 +153,15 @@ const temas = computed(() =>
           <ul>
             <li v-for="(e, i) in textoEn(x, idioma).texto.erroresComunes" :key="i">{{ e }}</li>
           </ul>
-          <NButton v-if="x.grupo !== 'github'" size="small" secondary @click="modo = 'laboratorio'">
+          <NButton v-if="x.grupo !== 'github'" size="small" ghost @click="modo = 'laboratorio'">
             {{ t.irLaboratorio }}
           </NButton>
         </div>
       </details>
 
-      <NEmpty v-if="temas.length === 0" :description="t.vacio" />
+      <NEmpty v-if="temas.length === 0" :description="t.vacio">
+        <template #icon><IlustracionVacia :icono="Search" pequena /></template>
+      </NEmpty>
     </template>
   </div>
 </template>
@@ -157,13 +193,11 @@ const temas = computed(() =>
 }
 .resumen {
   flex-basis: 100%;
-  font-size: 12.5px;
-  opacity: 0.76;
+  font-size: var(--wc-tipo-secundario);
+  color: var(--wc-texto-secundario);
 }
 .cuerpo {
   padding-bottom: 12px;
-  font-size: 13.5px;
-  line-height: 1.5;
   word-break: break-word;
 }
 .cuerpo ul {
@@ -178,10 +212,12 @@ const temas = computed(() =>
   margin: 0;
   padding: 10px 44px 10px 12px;
   overflow: auto;
-  border-radius: 8px;
-  background: rgba(128, 128, 128, 0.12);
+  border: 1px solid var(--wc-codigo-borde);
+  border-radius: var(--wc-radio-md);
+  background: var(--wc-codigo-fondo);
   font-family: var(--fuente-mono);
-  font-size: 12.5px;
+  font-size: var(--wc-tipo-codigo);
+  line-height: 1.55;
 }
 .copiar {
   position: absolute;

@@ -2,13 +2,8 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { createMemoryHistory, createRouter, type RouteRecordRaw } from 'vue-router';
 import { describe, expect, it } from 'vitest';
-import {
-  ACCESOS_NAV,
-  GRUPOS_NAV,
-  SECCIONES_AVANZADAS,
-  SECCIONES_NAV,
-  gruposVisibles,
-} from '../src/renderer/navegacion';
+import { ACCESOS_NAV, GRUPOS_NAV, SECCIONES_NAV, gruposVisibles } from '../src/renderer/navegacion';
+import { modulosVisibles } from '@pel/core';
 import { PANTALLAS, REDIRECCIONES, RUTA_DESCONOCIDA } from '../src/renderer/rutas';
 import { diccionarios } from '../src/renderer/i18n';
 
@@ -107,8 +102,14 @@ describe('pantallas que siguen siendo rutas', () => {
 });
 
 describe('barra lateral (D38a)', () => {
-  it('por defecto tiene 11 entradas: Contenedores, PHP y Agentes no están', () => {
-    const visibles = gruposVisibles(false).flatMap((g) => g.secciones);
+  const SIN_CAMBIOS = { modulosOcultos: [] };
+  const conPerfil = (p: Parameters<typeof modulosVisibles>[0], ocultos: string[] = []) =>
+    gruposVisibles(modulosVisibles(p, { modulosOcultos: ocultos })).flatMap((g) => g.secciones);
+
+  it('Intermedio tiene 12 entradas (con Telegram): Contenedores, PHP y Agentes no están', () => {
+    const visibles = gruposVisibles(modulosVisibles('intermedio', SIN_CAMBIOS)).flatMap(
+      (g) => g.secciones,
+    );
     expect(visibles).toEqual([
       'inicio',
       'proyectos',
@@ -117,19 +118,49 @@ describe('barra lateral (D38a)', () => {
       'correo',
       'ia',
       'tuneles',
+      'telegram',
       'herramientas',
       'depuracion',
       'doctor',
       'registros',
     ]);
-    expect(visibles).toHaveLength(11);
+    expect(visibles).toHaveLength(12);
   });
 
-  it('con «Mostrar secciones avanzadas» aparece Contenedores', () => {
-    const visibles = gruposVisibles(true).flatMap((g) => g.secciones);
+  it('Experto ve las 13, con Contenedores', () => {
+    const visibles = conPerfil('experto');
     expect(visibles).toContain('contenedores');
-    expect(visibles).toHaveLength(12);
-    expect(SECCIONES_AVANZADAS).toEqual(['contenedores']);
+    expect(visibles).toHaveLength(13);
+  });
+
+  it('Novato ve lo esencial más Correo e IA, en el orden de siempre y sin grupos vacíos', () => {
+    expect(conPerfil('novato')).toEqual([
+      'inicio',
+      'proyectos',
+      'servicios',
+      'basesDeDatos',
+      'correo',
+      'ia',
+      'herramientas',
+      'doctor',
+    ]);
+    const grupos = gruposVisibles(['inicio']);
+    expect(grupos).toEqual([{ grupo: 'trabajo', secciones: ['inicio'] }]);
+  });
+
+  it('Personalizado oculta lo marcado, pero nunca lo esencial', () => {
+    const v = conPerfil('personalizado', ['correo', 'servicios', 'herramientas']);
+    expect(v).not.toContain('correo');
+    expect(v).toContain('servicios');
+    expect(v).toContain('herramientas');
+    expect(v).toContain('contenedores');
+  });
+
+  it('todo módulo del perfil es una sección del menú, y todo el menú está clasificado', () => {
+    const delMenu = new Set<string>(SECCIONES_NAV);
+    const todos = modulosVisibles('experto', SIN_CAMBIOS);
+    for (const m of todos) expect(delMenu.has(m), m).toBe(true);
+    expect([...todos].sort()).toEqual([...SECCIONES_NAV].sort());
   });
 
   it('la paleta sigue llegando a Contenedores, PHP y Agentes', () => {
@@ -152,9 +183,16 @@ describe('barra lateral (D38a)', () => {
 
   it('el Marco arma la barra con el ajuste y la paleta suma los accesos', () => {
     expect(fuente('componentes', 'Marco.vue')).toContain(
-      'gruposVisibles(preferencias.seccionesAvanzadas)',
+      'gruposVisibles(preferencias.modulosVisibles)',
     );
     expect(fuente('componentes', 'PaletaComandos.vue')).toContain('ACCESOS_NAV');
+  });
+
+  it('Ayuda queda debajo de Ajustes en la barra lateral', () => {
+    const marco = fuente('componentes', 'Marco.vue');
+    expect(marco.indexOf("item('ajustes')")).toBeGreaterThan(0);
+    expect(marco.indexOf("item('ayuda')")).toBeGreaterThan(marco.indexOf("item('ajustes')"));
+    expect(SECCIONES_NAV.slice(-2)).toEqual(['ajustes', 'ayuda']);
   });
 
   it('los textos de las pestañas de IA existen en los 4 idiomas', () => {

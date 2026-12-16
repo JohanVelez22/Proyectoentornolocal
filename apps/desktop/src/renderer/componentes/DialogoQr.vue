@@ -1,15 +1,16 @@
 <script setup lang="ts">
 import { Download } from '@vicons/ionicons5';
-import { NButton, NIcon, NModal, useMessage } from 'naive-ui';
+import { NButton, NIcon, NModal } from 'naive-ui';
 import QRCode from 'qrcode';
 import { ref, watch } from 'vue';
+import { useGuardarQr } from '../composables/useGuardarQr';
 import { textos } from '../i18n';
 
 const props = defineProps<{ show: boolean; texto: string; titulo: string; aviso?: string }>();
 const emit = defineEmits<{ 'update:show': [valor: boolean] }>();
 
 const t = textos.dialogoQr;
-const message = useMessage();
+const { guardarQr, guardandoQr } = useGuardarQr();
 const imagen = ref<string | null>(null);
 const error = ref<string | null>(null);
 
@@ -41,15 +42,7 @@ watch(
   { immediate: true },
 );
 
-/** Descarga del navegador: en Electron abre el diálogo "Guardar como". */
-function descargar(): void {
-  if (!imagen.value) return;
-  const a = document.createElement('a');
-  a.href = imagen.value;
-  a.download = 'qr.png';
-  a.click();
-  message.success(t.descargado);
-}
+const descargar = (): Promise<unknown> => guardarQr(imagen.value, 'qr.png');
 </script>
 
 <template>
@@ -70,7 +63,13 @@ function descargar(): void {
     </div>
     <template #footer>
       <div class="pie">
-        <NButton :disabled="!imagen" @click="descargar">
+        <NButton
+          ghost
+          type="success"
+          :disabled="!imagen"
+          :loading="guardandoQr()"
+          @click="descargar"
+        >
           <template #icon
             ><NIcon><Download /></NIcon
           ></template>

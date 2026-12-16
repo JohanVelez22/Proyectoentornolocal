@@ -1,0 +1,166 @@
+import type { TextosP7 } from './es';
+
+/** P7 (zh). Misma forma que `es.ts`. */
+export const p7Zh: TextosP7 = {
+  codigos: {
+    'herramientas.juego_solucion_bloqueada': '尝试 {intentos} 次后才会显示答案。您可以先请求提示。',
+    'herramientas.juego_sin_confirmar': '删除进度前请先确认：此操作无法撤销。',
+  },
+  ui: {
+    modos: {
+      editor: '自由编辑器',
+      guiados: '引导挑战',
+      repaso: '快速复习',
+    },
+    editor: {
+      sqlAyuda:
+        'SQL 在内存中的临时 SQLite 数据库上运行，绝不会触及您的真实数据库。如需数据表，请在“标准输入”中创建。',
+      goAyuda: 'Go 在运行前需要编译：第一次可能耗时较长。',
+      compilacion: '程序未能编译。编译器的输出如下：',
+      instalar: '安装',
+      faltaSql: 'SQL 使用 Python 自带的 SQLite。请安装 Python 后使用。',
+      faltaBash:
+        'Bash 不由 WolfCore Dev 安装：它随 Git for Windows (git-scm.com) 提供。请安装后重新打开此工具。',
+    },
+    intro:
+      '请编写一个读取输入并输出答案的程序。它会在本机上用挑战的每个测试运行，并将输出与预期结果比较。',
+    marcador: {
+      aria: '您的进度',
+      puntos: '积分',
+      racha: '连续天数',
+      mejor: '最佳：{n}',
+      retos: '已完成的挑战',
+      de: '{a} / {b}',
+      insignias: '徽章',
+      faltan: '距离“{rango}”还差 {n} 分',
+      rangoMaximo: '已达到最高等级',
+    },
+    rangos: ['学徒', '实践者', '胜任', '进阶', '大师'],
+    sonido: '完成挑战时播放声音',
+    reiniciar: {
+      boton: '删除进度',
+      titulo: '要删除全部进度吗？',
+      texto: '积分、连续记录、徽章和已完成的挑战都会被删除。此操作无法撤销。',
+      confirmar: '删除进度',
+      cancelar: '取消',
+      hecho: '进度已删除。',
+      motivo: '目前没有可删除的进度。',
+    },
+    mapa: {
+      lenguajes: '语言',
+      aria: '{lenguaje} 挑战',
+      niveles: {
+        n1: '基础',
+        n2: '中级',
+        n3: '高级',
+      },
+      estados: {
+        superado: '已完成',
+        abierto: '可用',
+        bloqueado: '未解锁',
+      },
+      nodo: '挑战 {n}：{titulo}。{estado}',
+      sinInstalar: '未安装',
+    },
+    reto: {
+      cabecera: '挑战 {n} · {nivel}',
+      puntos: '{n} 分',
+      enIngles: '此题目尚未翻译成您的语言：将以英文显示。',
+      ejemplos: '示例',
+      datos: '示例数据',
+      entrada: '输入',
+      esperado: '预期输出',
+      obtenido: '您的输出',
+      sinSalida: '（无）',
+      editorAria: '挑战代码',
+      comprobar: '检查',
+      comprobando: '正在检查…',
+      detener: '停止',
+      restablecer: '重置代码',
+      pista: '请求提示（{n} / {total}）',
+      sinPistas: '您已看过此挑战的全部提示。',
+      pistaTitulo: '提示 {n}',
+      pistaCoste: '每条提示会扣除该挑战 20% 的积分。',
+      verSolucion: '查看答案',
+      solucion: '答案',
+      solucionMotivo: '尝试 {n} 次后可用。',
+      solucionCoste: '如果在完成之前查看答案，该挑战只能获得 10% 的积分。',
+      usarSolucion: '复制到编辑器',
+      vacio: '请先编写代码再检查。',
+      instaleMotivo: '请安装 {lenguaje} 以检查此挑战。',
+      atajo: 'Ctrl+Enter 检查',
+      siguiente: '下一个挑战',
+      bloqueado: '完成前面的任一挑战即可解锁此项。',
+    },
+    resultado: {
+      resumen: '通过 {a} / {b} 个测试',
+      superado: '挑战完成',
+      ganados: '+{n} 分',
+      yaSuperado: '您之前已完成此挑战：不会再次获得积分。',
+      compilacion: '程序未能编译',
+      detenido: '检查已停止。不计入尝试次数。',
+      prueba: '测试 {n}',
+      oculta: '隐藏',
+      estados: {
+        pasa: '正确',
+        falla: '输出不同',
+        error: '以错误结束',
+        plazo: '超时',
+        detenido: '已停止',
+        sin_ejecutar: '未运行',
+      },
+      error: '错误',
+      ocultaAyuda: '隐藏测试不显示其数据：请检查题目中的边界情况。',
+      nuevaInsignia: '新徽章：{nombre}',
+      subeRango: '新等级：{nombre}',
+    },
+    insignias: {
+      titulo: '徽章',
+      obtenida: '已获得',
+      pendiente: '未获得',
+      lista: {
+        primerReto: {
+          nombre: '第一步',
+          como: '完成您的第一个挑战。',
+        },
+        sinPistas: {
+          nombre: '独立完成',
+          como: '不请求提示完成 5 个挑战。',
+        },
+        alPrimero: {
+          nombre: '一次通过',
+          como: '首次尝试即完成 3 个挑战。',
+        },
+        dificil: {
+          nombre: '高难挑战',
+          como: '不查看答案完成一个高级挑战。',
+        },
+        poliglota: {
+          nombre: '多语言',
+          como: '用 3 种不同的语言完成挑战。',
+        },
+        lenguajeCompleto: {
+          nombre: '完整地图',
+          como: '完成某一语言的全部挑战。',
+        },
+        racha3: {
+          nombre: '持之以恒',
+          como: '连续 3 天完成挑战。',
+        },
+        racha7: {
+          nombre: '完整一周',
+          como: '连续 7 天完成挑战。',
+        },
+        puntos100: {
+          nombre: '100 分',
+          como: '达到 100 分。',
+        },
+        puntos300: {
+          nombre: '300 分',
+          como: '达到 300 分。',
+        },
+      },
+    },
+    cargando: '正在加载挑战…',
+  },
+};

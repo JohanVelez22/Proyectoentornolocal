@@ -2,10 +2,6 @@
  * Lo que corre dentro del Worker de Herramientas (regex y MD5). Separado para que el Worker no
  * arrastre markdown-it, diff ni bcryptjs.
  */
-import { textos } from '../i18n';
-
-const t = textos.herramientas.errores;
-
 export interface Coincidencia {
   indice: number;
   fin: number;
@@ -17,7 +13,70 @@ export interface Coincidencia {
 export interface ResultadoRegex {
   coincidencias: Coincidencia[];
   truncado: boolean;
-  error?: string;
+  /**
+   * Tipo de fallo. El Worker NO conoce el idioma de la interfaz (allí siempre vale `es`): devuelve
+   * solo el tipo y el mensaje del motor, y el hilo de la interfaz arma el texto con `textoErrorRegex`.
+   */
+  error?: 'banderas' | 'regex';
+  /** Mensaje original del motor (en inglés) si `error` es `regex`; también va al `title` del campo. */
+  errorMotor?: string;
+}
+
+type ClavesRegex =
+  | 'corchete'
+  | 'parentesis'
+  | 'parentesisSobra'
+  | 'nadaQueRepetir'
+  | 'barraAlFinal'
+  | 'rangoInvertido'
+  | 'cuantificador'
+  | 'grupo'
+  | 'escape';
+
+/** Reconocimiento de los mensajes más comunes del motor regex (V8), por orden de especificidad. */
+const MENSAJES_MOTOR: [RegExp, ClavesRegex][] = [
+  [/Unterminated character class/i, 'corchete'],
+  [/Unterminated group/i, 'parentesis'],
+  [/Unmatched '?\)'?/i, 'parentesisSobra'],
+  [/Nothing to repeat/i, 'nadaQueRepetir'],
+  [/\\ at end of pattern/i, 'barraAlFinal'],
+  [/Range out of order/i, 'rangoInvertido'],
+  [/Incomplete quantifier|numbers out of order|Lone quantifier/i, 'cuantificador'],
+  [/Invalid group|Invalid capture group name|Invalid named/i, 'grupo'],
+  [/Invalid escape|Invalid Unicode escape|Invalid property name|Invalid class escape/i, 'escape'],
+];
+
+/**
+ * Traduce el mensaje del motor de expresiones regulares a una frase corta en el idioma de la
+ * interfaz. Devuelve `null` si no lo reconoce (la interfaz dice solo «Expresión no válida.»).
+ */
+export function detalleRegex(
+  mensajeMotor: string,
+  detalles: Record<string, string>,
+): string | null {
+  const sinPrefijo = mensajeMotor.replace(/^Invalid regular expression: \/.*\/[a-z]*:? ?/s, '');
+  for (const [re, clave] of MENSAJES_MOTOR) {
+    if (re.test(sinPrefijo)) return detalles[clave] ?? null;
+  }
+  return null;
+}
+
+/**
+ * Texto del error de un resultado de regex en el idioma de la interfaz. `errores` es
+ * `textos.herramientas.errores` (se lee al llamar, así sigue el idioma activo).
+ */
+export function textoErrorRegex(
+  r: Pick<ResultadoRegex, 'error' | 'errorMotor'>,
+  errores: {
+    banderas: string;
+    regex: (detalle: string | null) => string;
+    regexDetalle: Record<string, string>;
+  },
+): string | null {
+  if (r.error === 'banderas') return errores.banderas;
+  if (r.error === 'regex')
+    return errores.regex(detalleRegex(r.errorMotor ?? '', errores.regexDetalle));
+  return null;
 }
 
 /** Todas las coincidencias (hasta `max`). Corre dentro del Worker: un patrón malo no congela. */
@@ -28,14 +87,24 @@ export function buscarCoincidencias(
   max = 1000,
 ): ResultadoRegex {
   if (!/^[dgimsuyv]*$/.test(banderas) || new Set(banderas).size !== banderas.length) {
-    return { coincidencias: [], truncado: false, error: t.banderas };
+    return { coincidencias: [], truncado: false, error: 'banderas' };
   }
   let re: RegExp;
   try {
     re = new RegExp(patron, `${banderas.replace('g', '')}g`);
   } catch (e) {
-    return { coincidencias: [], truncado: false, error: t.regex((e as Error).message) };
+    const motor = (e as Error).message;
+    return {
+      coincidencias: [],
+      truncado: false,
+      error: 'regex',
+      errorMotor: motor,
+    };
   }
+  // Con `u` o `v` el motor lee caracteres enteros: tras una coincidencia vacía se salta el emoji
+  // completo. Avanzar una sola unidad dejaba el índice a mitad del par, el motor volvía atrás y
+  // la misma posición se repetía hasta el tope.
+  const porCaracter = /[uv]/.test(re.flags);
   const coincidencias: Coincidencia[] = [];
   let m: RegExpExecArray | null;
   while ((m = re.exec(texto)) !== null) {
@@ -47,7 +116,10 @@ export function buscarCoincidencias(
       grupos: m.slice(1),
       nombrados: { ...(m.groups ?? {}) },
     });
-    if (m[0] === '') re.lastIndex++;
+    if (m[0] === '') {
+      const c = porCaracter ? (texto.codePointAt(re.lastIndex) ?? 0) : 0;
+      re.lastIndex += c > 0xffff ? 2 : 1;
+    }
     if (re.lastIndex > texto.length) break;
   }
   return { coincidencias, truncado: false };

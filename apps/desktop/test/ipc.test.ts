@@ -12,6 +12,7 @@ import {
 } from '../src/main/ipc';
 import { ErrorWolf, PUERTO_ADMINER as PUERTO_ADMINER_NUCLEO } from '@pel/core';
 import { CANAL_EVENTO, PUERTO_ADMINER, RUTAS_IPC } from '../src/shared/api';
+import { urlGithubSegura } from '@pel/core';
 
 type Manejador = (evento: unknown, ...args: unknown[]) => unknown;
 
@@ -129,6 +130,14 @@ function nucleoFalso() {
       vistaPrevia: vi.fn(async () => ({ archivos: 0, bytes: 0, excluidos: [], totalExcluidos: 0 })),
       guardar: vi.fn(async () => ({ id: 'tienda-a1b2c3' })),
       borrar: vi.fn(async () => undefined),
+      vistaPreviaCarpeta: vi.fn(async () => ({
+        archivos: 0,
+        bytes: 0,
+        excluidos: [],
+        totalExcluidos: 0,
+      })),
+      guardarDesdeCarpeta: vi.fn(async () => ({ id: 'mi-plantilla-a1b2c3' })),
+      renombrar: vi.fn(async () => ({ id: 'tienda-a1b2c3' })),
     },
     instantaneas: {
       lista: vi.fn(async () => []),
@@ -193,6 +202,7 @@ function nucleoFalso() {
         'importarBase',
         'vistaPreviaImportar',
         'importarDeOtros',
+        'serviciosDeSitios',
         'cancelarImportacion',
         'estadoPgvector',
         'instalarBuildTools',
@@ -247,7 +257,20 @@ function nucleoFalso() {
         'traerCambios',
         'reposGithub',
         'instalarGh',
-        'iniciarSesionGh',
+        'previaTraer',
+        'grafoGit',
+        'cambiosGit',
+        'diffGit',
+        'estadoSesionGh',
+        'iniciarSesionDispositivo',
+        'cancelarSesionDispositivo',
+        'cerrarSesionGh',
+        'analizarPublicacion',
+        'publicarEnGithub',
+        'estadoAvisosGithub',
+        'configurarAvisosGithub',
+        'marcarAvisoGithubLeido',
+        'urlAvisoGithub',
         'runtimesInstalados',
         'runtimesProyecto',
         'iniciarProceso',
@@ -266,10 +289,65 @@ function nucleoFalso() {
         'carpetaRegistro',
         'puertosEnUso',
         'finalizarProceso',
+        'finalizarProcesoElevado',
         'limpiarBom',
         'leerImagen',
         'guardarImagen',
+        'tamanoRedimensionado',
+        'guardarImagenJunto',
+        'guardarImagenConvertida',
+        'guardarSvg',
+        'mejoraEstado',
+        'ocrEstado',
+        'ocrInstalarIdioma',
+        'ocrQuitarIdioma',
+        'ocrReconocer',
+        'ocrCancelar',
+        'vozEstado',
+        'vozInstalarMotor',
+        'vozQuitarMotor',
+        'vozInstalarVoz',
+        'vozQuitarVoz',
+        'vozSintetizar',
+        'vozCancelar',
+        'transcripcionEstado',
+        'transcripcionInstalarMotor',
+        'transcripcionQuitarMotor',
+        'transcripcionInstalarModelo',
+        'transcripcionQuitarModelo',
+        'transcribirArchivo',
+        'transcribirGrabacion',
+        'transcripcionCancelar',
+        'motoresCancelarInstalacion',
+        'guardarSalidaVoz',
+        'mejoraInstalar',
+        'mejoraEjecutar',
+        'mejoraCancelar',
+        'mejoraEstimar',
         'comprimirZip',
+        'descomprimirListar',
+        'descomprimirExtraer',
+        'descomprimirCancelar',
+        'descomprimirProbar',
+        'comprimirFormatos',
+        'comprimir',
+        'comprimirCancelar',
+        'juegoEstado',
+        'juegoEjecutar',
+        'juegoDetener',
+        'juegoGuardar',
+        'juegoAbrir',
+        'juegoTablero',
+        'juegoRetoProbar',
+        'juegoRetoPista',
+        'juegoRetoSolucion',
+        'juegoSonido',
+        'juegoProgresoReiniciar',
+        'pathEditorLeer',
+        'pathEditorVistaPrevia',
+        'pathEditorGuardar',
+        'pathEditorUltimoRespaldo',
+        'pathEditorDeshacer',
         'optimizarPdf',
         'conversionesDocumento',
         'convertirDocumento',
@@ -288,10 +366,13 @@ function nucleoFalso() {
         'crearSitioProyecto',
         'crearProyecto',
         'huellaWordpress',
+        'requisitosProyecto',
         'confiarReceta',
         'abrirEditor',
         // Task 19
         'versionesServicio',
+        'herramientasInstaladas',
+        'lenguajesDelSistema',
         'silenciarVersiones',
         'desinstalarVersion',
         'listaInstancias',
@@ -390,6 +471,32 @@ describe('registrarIpc', () => {
     });
   });
 
+  it('G5c: sandbox.abrir valida red, huella y las dos confirmaciones antes de llegar al núcleo', async () => {
+    const { ipcMain, canales } = ipcFalso();
+    const { nucleo, crudo } = nucleoFalso();
+    const abrir = vi.fn(async () => undefined);
+    Object.assign(crudo, { abrirEnSandbox: abrir });
+    registrarIpc(nucleo, ipcMain, ventanaFalsa().ventana, sistema);
+    const llamar = (...a: unknown[]) => canales.get('entorno:sandbox.abrir')!({}, ...a);
+    const H = 'a'.repeat(64);
+    for (const args of [
+      ['mi-app', 'si', H, true, false],
+      ['mi-app', undefined, H, true, false],
+      ['../x', false, H, true, false],
+    ]) {
+      expect(await llamar(...args), JSON.stringify(args)).toMatchObject({ ok: false });
+    }
+    expect(abrir).not.toHaveBeenCalled();
+    // Lo que no es `true` exacto llega como false y una huella mal formada llega vacía (B3): el
+    // núcleo lo rechaza (sandbox-windows.test).
+    for (const c of [false, 'true', 1, undefined]) {
+      await llamar('mi-app', false, 'NO-HEX', c, c);
+      expect(abrir).toHaveBeenLastCalledWith('mi-app', false, '', false, false);
+    }
+    expect(await llamar('mi-app', true, H, true, true)).toEqual({ ok: true, valor: undefined });
+    expect(abrir).toHaveBeenLastCalledWith('mi-app', true, H, true, true);
+  });
+
   it('solo registra los canales de la lista blanca', () => {
     const { ipcMain, canales } = ipcFalso();
     registrarIpc(nucleoFalso().nucleo, ipcMain, ventanaFalsa().ventana, sistema);
@@ -430,6 +537,9 @@ describe('registrarIpc', () => {
       [CANAL_EVENTO, { nombre: 'servicio:estado', dato: { id: 'nginx' } }],
     ]);
     expect([...oyentes.keys()].sort()).toEqual([
+      'actualizador:estado',
+      'agenda:aviso',
+      'agenda:cambio',
       'aviso:abrir',
       'aviso:inicio',
       'aviso:nuevo',
@@ -437,27 +547,56 @@ describe('registrarIpc', () => {
       'busqueda:fin',
       'busqueda:resultado',
       'captura:imagen',
+      'captura:imagen-ocr',
+      'chat:flujo',
       'compartir:acceso',
       'compartir:estado',
+      'compartirFtp:acceso',
+      'compartirFtp:estado',
+      'comprimir:progreso',
       'contenedor:lineas',
+      'copias:estado',
+      'descomprimir:progreso',
       'disco:progreso',
       'dump:nuevo',
       'git:progreso',
+      'github:avisos',
+      'github:publicar',
+      'github:sesion',
+      'grabacion:estado',
+      'herramienta:progreso',
       'hosts:estado',
       'ia:progreso',
+      'inspector:estado',
+      'inspector:peticion',
       'instalacion:progreso',
+      'limpieza:analisis',
+      'limpieza:progreso',
+      'lobo:flujo',
       'mcp:confirmacion-cerrada',
       'mcp:confirmar',
       'metricas:muestra',
       'perfil:progreso',
+      'podman:maquina',
+      'portable:progreso',
       'proyectos:sugerencias',
+      'pruebas:evento',
       'receta:progreso',
+      'red:escaneo',
+      'red:velocidad',
       'registro:lineas',
+      'reloj:aviso',
+      'reloj:cambio',
+      'remotos:cambio',
       'servicio:estado',
       'sitio:cambio',
       'tarea:terminada',
+      'telegram:estado',
+      'terminal:datos',
+      'terminal:estado',
       'tunel:autorizacion',
       'tunel:estado',
+      'voz:progreso',
     ]);
   });
 
@@ -530,6 +669,23 @@ describe('registrarIpc', () => {
     expect(canales.has('entorno:config.guardar')).toBe(false);
   });
 
+  it('instalador.instalar acepta ngrok y sigue rechazando servicios que no se instalan desde el catálogo', async () => {
+    const { ipcMain, canales } = ipcFalso();
+    const { nucleo, crudo } = nucleoFalso();
+    registrarIpc(nucleo, ipcMain, ventanaFalsa().ventana, sistema);
+    const ok = (await canales.get('entorno:instalador.instalar')!(
+      {},
+      { servicio: 'ngrok', version: '1.28.0' },
+    )) as { ok: boolean };
+    expect(ok.ok).toBe(true);
+    expect(crudo.buscarVersion).toHaveBeenCalledWith('ngrok', '1.28.0');
+    const mal = (await canales.get('entorno:instalador.instalar')!(
+      {},
+      { servicio: 'ngrok-falso', version: '1.28.0' },
+    )) as { ok: boolean };
+    expect(mal.ok).toBe(false);
+  });
+
   it('instalador.instalar re-resuelve la versión en el catálogo e ignora url/sha del renderer', async () => {
     const { ipcMain, canales } = ipcFalso();
     const { nucleo, crudo } = nucleoFalso();
@@ -545,6 +701,8 @@ describe('registrarIpc', () => {
         url: 'https://nginx.org/download/nginx-1.28.0.zip',
         sha256: 'a'.repeat(64),
       }),
+      // La señal para «Cancelar» (asistente de primeros pasos); nada más del renderer.
+      { senal: expect.any(AbortSignal) },
     );
     for (const malo of [
       { servicio: 'nginx', version: '9.9.9' },
@@ -565,7 +723,7 @@ describe('registrarIpc', () => {
     );
     expect(crudo.instalador.instalar).toHaveBeenLastCalledWith(
       expect.objectContaining({ version: '1.28.0' }),
-      { confirmarSinHuella: true },
+      { confirmarSinHuella: true, senal: expect.any(AbortSignal) },
     );
   });
 
@@ -707,6 +865,40 @@ describe('registrarIpc', () => {
         'perfiles.instantaneas',
         'perfiles.quitarCaAnterior',
         'perfiles.instantanea',
+        'proyectoPortable.vistaExportar',
+        'proyectoPortable.elegirDestino',
+        'proyectoPortable.exportar',
+        'proyectoPortable.elegirArchivo',
+        'proyectoPortable.soltado',
+        'proyectoPortable.vistaImportar',
+        'proyectoPortable.requisitos',
+        'proyectoPortable.importar',
+        'respaldoNube.config',
+        'respaldoNube.elegirCarpeta',
+        'respaldoNube.sugerencias',
+        'respaldoNube.guardar',
+        'respaldoNube.lista',
+        'respaldoNube.respaldar',
+        'respaldoNube.verificar',
+        'respaldoNube.preparar',
+        'respaldoNube.descartar',
+        'copias.estado',
+        'copias.sugerencias',
+        'copias.elegirCarpeta',
+        'copias.guardar',
+        'copias.guardarClavesS3',
+        'copias.borrarClavesS3',
+        'copias.recordarContrasena',
+        'copias.olvidarContrasena',
+        'copias.probar',
+        'copias.hacer',
+        'copias.hacerProyecto',
+        'copias.hacerBase',
+        'copias.lista',
+        'copias.preparar',
+        'copias.elegirCarpetaRestaurar',
+        'copias.restaurar',
+        'copias.descartar',
         'avisoInicio',
         'sitios.listar',
         'sitios.guardar',
@@ -715,8 +907,28 @@ describe('registrarIpc', () => {
         'sitios.phpSitio',
         'sitios.guardarPhpIni',
         'sitios.xdebug',
+        'sitios.subdominiosPrevia',
+        'sitios.subdominios',
+        'sitios.alAbrir',
+        'sitios.bajoDemanda',
+        'sitios.servidorWeb',
+        'sitios.cambiarServidorWeb',
+        'pruebas.estado',
+        'pruebas.ejecutar',
+        'pruebas.cancelar',
+        'sandbox.disponibilidad',
+        'sandbox.vistaPrevia',
+        'sandbox.abrir',
+        'sandbox.estadoGuiado',
+        'sandbox.activar',
+        'sandbox.reiniciar',
+        'sandbox.cancelarReinicio',
+        'sandbox.vistaPreviaCarpeta',
+        'sandbox.abrirCarpeta',
         'sitios.launchJsonVista',
         'sitios.launchJson',
+        'sitios.sufijo',
+        'sitios.cambiarSufijo',
         'nginx.vista',
         'nginx.aplicar',
         'nginx.historial',
@@ -742,14 +954,26 @@ describe('registrarIpc', () => {
         'workspaces.borrar',
         'workspaces.iniciar',
         'workspaces.detener',
+        'ayuda.exportar',
+        'guias.exportar',
+        'arranque.resumen',
+        'arranque.autoIniciarServicio',
+        'arranque.autoIniciarProceso',
+        'arranque.fijarGrupo',
+        'arranque.sistema',
+        'arranque.fijarSistema',
+        'arranque.fijarAbrirEnBandeja',
         'servicios.estados',
         'servicios.iniciar',
         'servicios.detener',
         'servicios.iniciarTodo',
+        'servicios.porArrancar',
         'servicios.detenerTodo',
         'servicios.cambiarPuerto',
         'servicios.borrarDatos',
         'servicios.autoIniciar',
+        'servicios.comprobarPuertoWeb',
+        'servicios.cambiarPuertosWeb',
         'bd.listar',
         'bd.crear',
         'bd.borrar',
@@ -764,7 +988,12 @@ describe('registrarIpc', () => {
         'bd.lentasCambiar',
         'bd.lentasLeer',
         'bd.lentasLiteral',
+        'bd.registroEstado',
+        'bd.registroCambiar',
+        'bd.registroLeer',
+        'bd.registroBorrar',
         'bd.esquema',
+        'bd.exportarDiagrama',
         'bd.carpetaRespaldos',
         'bd.tieneTablas',
         'bd.formato',
@@ -788,10 +1017,16 @@ describe('registrarIpc', () => {
         'pgvector.instalarBuildTools',
         'pgvector.compilarEInstalar',
         'pgvector.activar',
+        'pgvector.estadoBases',
+        'pgvector.plantillaEstado',
+        'pgvector.activarEnBases',
+        'pgvector.plantilla',
         'https.estado',
         'https.instalarCA',
         'https.quitarCA',
         'https.cambiarPuerto',
+        'https.ampliarCa',
+        'https.dominiosFueraDeCa',
         'composer.version',
         'composer.instalar',
         'composer.actualizar',
@@ -801,6 +1036,11 @@ describe('registrarIpc', () => {
         'terminal.cambiarPorDefecto',
         'path.estado',
         'path.cambiar',
+        'path.leer',
+        'path.vistaPrevia',
+        'path.guardar',
+        'path.ultimoRespaldo',
+        'path.deshacer',
         'cli.estado',
         'clienteHttp.activarEntorno',
         'clienteHttp.borrarEntorno',
@@ -825,9 +1065,19 @@ describe('registrarIpc', () => {
         'adminer.disponibilidad',
         'adminer.url',
         'adminer.proyecto',
+        'adminer.relacion',
         'phpmyadmin.instalar',
         'phpmyadmin.disponibilidad',
         'accesoBd.abrir',
+        'actualizador.abrirPagina',
+        'actualizador.comprobar',
+        'actualizador.configurar',
+        'actualizador.descargar',
+        'actualizador.estado',
+        'actualizador.instalar',
+        'actualizador.olvidarOmitida',
+        'actualizador.omitir',
+        'actualizador.reportarProblema',
         'ftp.activar',
         'ftp.desactivar',
         'ftp.regenerarClave',
@@ -844,15 +1094,40 @@ describe('registrarIpc', () => {
         'ia.modelos',
         'ia.descargar',
         'ia.cancelar',
+        'ia.compatibilidad',
         'ia.borrar',
         'ia.probar',
         'ia.espacioUsado',
         'ia.infoDescarga',
         'ia.bloqueEnv',
         'ia.sugeridos',
+        'ia.recomendacion',
+        'ia.explorarOllama',
+        'ia.actualizarCatalogo',
+        'ia.explorarLmStudio',
+        'ia.lmStudioDescargar',
+        'ia.lmStudioCancelar',
+        'ia.lmStudioEstado',
+        'ia.lmStudioProveedor',
+        'ia.lmStudioIniciarServidor',
+        'ia.lmStudioAbrir',
+        'ia.localesIa',
+        'ia.cambiarPuertoLocalIa',
+        'ia.autoIniciarLocalIa',
+        'ia.instalarOmniRoute',
+        'ia.detectarOmniRoute',
+        'ia.iniciarOmniRoute',
+        'ia.detenerOmniRoute',
+        'ia.terminalOmniRoute',
+        'ia.usarClaveOmniRoute',
         'ia.proveedores',
         'ia.guardarProveedor',
         'ia.borrarProveedor',
+        'ia.plantillasExportar',
+        'ia.plantillasVistaPrevia',
+        'ia.plantillasImportar',
+        'ia.plantillasExportarArchivo',
+        'ia.plantillasAbrirArchivo',
         'ia.guardarClave',
         'ia.borrarClave',
         'ia.estadoClave',
@@ -861,6 +1136,59 @@ describe('registrarIpc', () => {
         'ia.probarMensaje',
         'ia.previsualizarEnv',
         'ia.escribirEnv',
+        'ia.reglasVistaPrevia',
+        'ia.reglasEscribir',
+        'ia.reglasEstado',
+        'ia.reglasLeer',
+        'ia.reglasEdicionVistaPrevia',
+        'ia.reglasEdicionEscribir',
+        'ia.salud',
+        'ia.usoResumen',
+        'ia.usoExportar',
+        'ia.usoBorrar',
+        'ia.combos',
+        'ia.guardarCombo',
+        'ia.borrarCombo',
+        'ia.comboVistaPrevia',
+        'ia.comboProbar',
+        'ia.comboAplicar',
+        'lobo.estado',
+        'lobo.preguntar',
+        'lobo.cancelar',
+        'lobo.calentar',
+        'chat.estado',
+        'chat.revisar',
+        'chat.extraerDocumento',
+        'chat.guardarCodigo',
+        'chat.olvidarDocumento',
+        'chat.conversaciones',
+        'chat.obtener',
+        'chat.renombrar',
+        'chat.borrar',
+        'chat.borrarTodo',
+        'chat.enviar',
+        'chat.cancelar',
+        'chat.aceptarNube',
+        'chat.revocarNube',
+        'chat.exportar',
+        'dictado.estado',
+        'dictado.guardar',
+        'dictado.transcribir',
+        'dictado.cancelar',
+        'lecturaNube.estado',
+        'lecturaNube.guardar',
+        'lecturaNube.sintetizar',
+        'lecturaNube.cancelar',
+        'vocesNube.estado',
+        'vocesNube.guardar',
+        'vocesNube.guardarClave',
+        'vocesNube.borrarClave',
+        'vocesNube.voces',
+        'vocesNube.sintetizar',
+        'vocesNube.cancelar',
+        'vocesWindows.listar',
+        'vocesWindows.sintetizar',
+        'vocesWindows.cancelar',
         'mailpit.noLeidos',
         'correo.captadores',
         'correo.elegir',
@@ -878,12 +1206,22 @@ describe('registrarIpc', () => {
         'instalador.instalar',
         'instalador.instalados',
         'instalador.desinstalar',
+        'instalador.cancelar',
+        'primerosPasos.estado',
+        'primerosPasos.enUso',
+        'primerosPasos.plan',
+        'primerosPasos.carpeta',
+        'primerosPasos.prepararCarpeta',
+        'primerosPasos.deshacerSitio',
+        'primerosPasos.comprobarSitio',
         'limpiezaVersiones.sinUso',
         'limpiezaVersiones.limpiar',
         'limpiezaVersiones.papelera',
         'limpiezaVersiones.recuperar',
         'catalogo.versiones',
         'catalogo.silenciar',
+        'catalogo.herramientas',
+        'catalogo.lenguajesSistema',
         'instancias.lista',
         'instancias.crear',
         'instancias.iniciar',
@@ -923,6 +1261,8 @@ describe('registrarIpc', () => {
         'sistema.elegirArchivo',
         'sistema.abrirUrl',
         'sistema.abrirGrabadora',
+        'sistema.abrirActivacionWindows',
+        'sistema.abrirVariablesEntorno',
         'sistema.abrirCarpeta',
         'sistema.copiar',
         'sistema.version',
@@ -936,6 +1276,39 @@ describe('registrarIpc', () => {
         'avisos.marcarLeidos',
         'avisos.limpiar',
         'avisos.configurar',
+        'whatsapp.estado',
+        'whatsapp.configurar',
+        'whatsapp.guardarToken',
+        'whatsapp.borrarToken',
+        'whatsapp.comprobar',
+        'whatsapp.probarEnvio',
+        'whatsapp.desvincular',
+        'telegram.estado',
+        'telegram.guardarToken',
+        'telegram.borrarToken',
+        'telegram.probar',
+        'telegram.probarEnvio',
+        'telegram.quitarWebhook',
+        'telegram.activar',
+        'telegram.aprobarChat',
+        'telegram.rechazarPendiente',
+        'telegram.desvincular',
+        'telegram.configurar',
+        'telegram.registro',
+        'telegram.borrarRegistro',
+        'telegram.eventos',
+        'telegram.borrarEventos',
+        'telegram.exportarEventos',
+        'telegram.crearPin',
+        'telegram.cambiarPin',
+        'telegram.quitarPin',
+        'telegram.restablecerPin',
+        'telegram.configurarAcciones',
+        'telegram.solicitarVinculoCorreo',
+        'telegram.confirmarVinculoCorreo',
+        'telegram.quitarCorreo',
+        'telegram.solicitarCodigoCorreoActual',
+        'telegram.solicitarRestablecer',
         'doctor.revisar',
         'doctor.reparar',
         'doctor.ultimo',
@@ -954,6 +1327,7 @@ describe('registrarIpc', () => {
         'env.vistaPrevia',
         'env.guardar',
         'env.copias',
+        'env.propuestaRedis',
         'env.restaurarCopia',
         'env.usarUsuarioPropio',
         'errores.lista',
@@ -964,6 +1338,23 @@ describe('registrarIpc', () => {
         'contenedores.accion',
         'contenedores.seguir',
         'contenedores.dejar',
+        'contenedores.imagenes',
+        'contenedores.volumenes',
+        'contenedores.uso',
+        'contenedores.eliminar',
+        'contenedores.quitarImagen',
+        'contenedores.composeProyectos',
+        'contenedores.composeEstado',
+        'contenedores.composeAccion',
+        'contenedores.composeSeguir',
+        'contenedores.composeDejar',
+        'contenedores.maquinaEstado',
+        'contenedores.maquinaPreparar',
+        'contenedores.maquinaEncender',
+        'contenedores.maquinaApagar',
+        'contenedores.maquinaCancelar',
+        'contenedores.pruebaHecha',
+        'contenedores.probar',
         'proyectos.detectar',
         'proyectos.configLeer',
         'proyectos.configGuardar',
@@ -975,15 +1366,23 @@ describe('registrarIpc', () => {
         'proyectos.resumenReceta',
         'proyectos.crearSitio',
         'proyectos.crear',
+        'proyectos.requisitos',
         'proyectos.huellaWordpress',
         'proyectos.confiar',
         'plantillas.lista',
         'plantillas.vistaPrevia',
         'plantillas.guardar',
         'plantillas.borrar',
+        'plantillas.vistaPreviaCarpeta',
+        'plantillas.guardarCarpeta',
+        'plantillas.renombrar',
         'importar.vistaPrevia',
+        'infoArchivo.carpeta',
+        'infoArchivo.hashes',
+        'infoArchivo.registrar',
         'importar.ejecutar',
         'importar.cancelar',
+        'topologia.servicios',
         'git.disponible',
         'git.clonar',
         'git.estado',
@@ -993,7 +1392,21 @@ describe('registrarIpc', () => {
         'github.borrarToken',
         'github.hayToken',
         'github.instalarGh',
-        'github.iniciarSesionGh',
+        'github.estadoSesion',
+        'github.iniciarSesion',
+        'github.cancelarSesion',
+        'github.cerrarSesion',
+        'github.abrirDispositivo',
+        'github.analizarPublicacion',
+        'github.publicar',
+        'github.estadoAvisos',
+        'github.configurarAvisos',
+        'github.abrirAviso',
+        'github.marcarAvisoLeido',
+        'git.previaTraer',
+        'git.grafo',
+        'git.cambios',
+        'git.diff',
         'runtimes.instalados',
         'runtimes.proyecto',
         'procesos.iniciar',
@@ -1016,13 +1429,20 @@ describe('registrarIpc', () => {
         'registros.leerFinal',
         'registros.abrirCarpeta',
         'herramientas.puertos',
+        'herramientas.saludDiscos',
+        'herramientas.saludDiscosAdmin',
         'herramientas.finalizarProceso',
+        'herramientas.finalizarProcesoElevado',
         'herramientas.limpiarBom',
         'buscar.iniciar',
         'buscar.cancelar',
         'buscar.prepararEditor',
-        'memoria.plan',
-        'memoria.aplicar',
+        'buscar.mostrarEnCarpeta',
+        'buscar.copiarRuta',
+        'buscar.abrirTerminal',
+        'buscar.prepararArchivador',
+        'memoria.estimar',
+        'memoria.liberar',
         'limpiezaDisco.analizar',
         'limpiezaDisco.limpiar',
         'limpiezaDisco.cancelar',
@@ -1030,6 +1450,22 @@ describe('registrarIpc', () => {
         'editorCodigo.elegir',
         'editorCodigo.abrir',
         'editorCodigo.guardar',
+        'editorCodigo.abrirReciente',
+        'editorCodigo.elegirGuardar',
+        'editorCodigo.guardarComo',
+        'editorCodigo.soltado',
+        'editorCodigo.recientes',
+        'editorCodigo.olvidarReciente',
+        'editorPdf.elegir',
+        'editorPdf.soltado',
+        'editorPdf.abrir',
+        'editorPdf.leerParaInsertar',
+        'editorPdf.elegirGuardar',
+        'editorPdf.guardar',
+        'editorPdf.reemplazar',
+        'editorPdf.firmas',
+        'editorPdf.guardarFirma',
+        'editorPdf.borrarFirma',
         'editorCodigo.avisarCambios',
         'diffCarpetas.comparar',
         'diffCarpetas.cancelar',
@@ -1040,23 +1476,251 @@ describe('registrarIpc', () => {
         'discoUso.analizarUnidad',
         'discoUso.cancelar',
         'discoUso.abrirCarpeta',
+        'miRed.carpetas',
+        'miRed.dejarDeCompartir',
+        'terminalRemota.hosts',
+        'terminalRemota.guardarHost',
+        'terminalRemota.borrarHost',
+        'terminalRemota.sesionesPutty',
+        'terminalRemota.elegirClave',
+        'terminalRemota.conectar',
+        'terminalRemota.hayContrasena',
+        'terminalRemota.olvidarContrasena',
+        'terminalRemota.escribir',
+        'terminalRemota.redimensionar',
+        'terminalRemota.cerrar',
+        'terminalRemota.confirmarHuella',
+        'terminalRemota.huellas',
+        'terminalRemota.olvidarHuella',
+        'terminalRemota.iniciarGrabacion',
+        'terminalRemota.detenerGrabacion',
+        'terminalRemota.guardarGrabacion',
+        'terminalRemota.descartarGrabacion',
+        'terminalRemota.elegirCast',
+        'terminalRemota.abrirCast',
+        'terminalRemota.revisarCast',
+        'terminalRemota.servidorAsciinema',
+        'terminalRemota.guardarServidorAsciinema',
+        'terminalRemota.subirAsciinema',
+        'terminalRemota.vincularAsciinema',
+        'agenda.estado',
+        'agenda.crearEvento',
+        'agenda.editarEvento',
+        'agenda.borrarEvento',
+        'agenda.crearRecordatorio',
+        'agenda.editarRecordatorio',
+        'agenda.borrarRecordatorio',
+        'agenda.posponer',
+        'agenda.descartar',
+        'chat.buscar',
+        'agenda.aplazar',
+        'zenpas.conversaciones',
+        'zenpas.buscar',
+        'zenpas.obtener',
+        'zenpas.guardarTurno',
+        'zenpas.renombrar',
+        'zenpas.borrar',
+        'p4.leer',
+        'p4.configurar',
+        'remotos.estado',
+        'remotos.revisar',
+        'remotos.novedades',
+        'remotos.marcarLeidas',
+        'remotos.abrirNovedad',
+        'avisosCorreo.estado',
+        'avisosCorreo.probar',
+        'avisosCorreo.reintentar',
+        'agenda.crearNota',
+        'agenda.editarNota',
+        'agenda.borrarNota',
+        'agenda.exportarIcs',
+        'agenda.importarIcs',
+        'agenda.googleConfigurar',
+        'agenda.googleQuitar',
+        'agenda.googleRefrescar',
+        'agenda.googleEventos',
+        'reloj.estado',
+        'reloj.crearAlarma',
+        'reloj.editarAlarma',
+        'reloj.borrarAlarma',
+        'reloj.posponerAlarma',
+        'reloj.guardarZonas',
+        'reloj.crearTemporizador',
+        'reloj.pausarTemporizador',
+        'reloj.reanudarTemporizador',
+        'reloj.reiniciarTemporizador',
+        'reloj.borrarTemporizador',
+        'miRed.lectura',
+        'miRed.conexion',
+        'miRed.ipPublica',
+        'miRed.escanear',
+        'miRed.cancelarEscaneo',
+        'miRed.ping',
+        'miRed.carpetasDeEquipo',
+        'miRed.abrirRecurso',
+        'miRed.medirVelocidad',
+        'miRed.cancelarVelocidad',
         'compartir.elegir',
         'compartir.vista',
         'compartir.estado',
         'compartir.accesos',
         'compartir.iniciar',
         'compartir.detener',
+        'compartirFtp.estado',
+        'compartirFtp.accesos',
+        'compartirFtp.iniciar',
+        'compartirFtp.detener',
+        'inspector.estado',
+        'inspector.iniciar',
+        'inspector.detener',
+        'inspector.limpiar',
+        'inspector.lista',
+        'inspector.detalle',
+        'inspector.revelar',
+        'inspector.revelarParametro',
+        'inspector.curl',
+        'inspector.respuesta',
+        'inspector.reenviar',
+        'inspector.firma',
+        'inspector.exportar',
+        'inspector.abrirTunel',
+        'inspector.cerrarTunel',
         'captura.leer',
         'captura.guardarConfig',
         'captura.iniciar',
         'captura.tomarPendiente',
+        'grabacion.leer',
+        'grabacion.guardarConfig',
+        'grabacion.fuentes',
+        'grabacion.elegirArea',
+        'grabacion.microfonos',
+        'grabacion.iniciar',
+        'grabacion.ordenar',
+        'grabacion.guardar',
+        'grabacion.copiarRuta',
+        'grabacion.abrirCarpeta',
+        'grabacion.verVistaPrevia',
+        'grabacion.descartar',
         'herramientas.emitirCertificado',
         'herramientas.entorno',
+        'herramientas.equipo',
+        'herramientas.eventosDisco',
+        'herramientas.formatoUnidades',
         'herramientas.leerImagen',
         'herramientas.guardarImagen',
+        'herramientas.tamanoRedimensionado',
+        'herramientas.guardarImagenJunto',
+        'herramientas.guardarImagenConvertida',
+        'herramientas.guardarSvg',
+        'herramientas.mejoraEstado',
+        'herramientas.edicionCambiarAPro',
+        'herramientas.edicionPuntoRestauracion',
+        'herramientas.edicionProteccion',
+        'herramientas.edicionAbrirProteccion',
+        'herramientas.edicionWindows',
+        'herramientas.wslAbrirCaracteristicas',
+        'herramientas.wslCancelarReinicio',
+        'herramientas.wslDistrosOfrecidas',
+        'herramientas.wslEstado',
+        'herramientas.wslGuiadoEstado',
+        'herramientas.wslInstalar',
+        'herramientas.wslReiniciar',
+        'herramientas.wslAbrir',
+        'herramientas.ohMyPoshEstado',
+        'herramientas.ohMyPoshInstalar',
+        'herramientas.ohMyPoshInstalarFuente',
+        'herramientas.ohMyPoshVista',
+        'herramientas.ohMyPoshTemas',
+        'herramientas.ohMyPoshTemaVista',
+        'herramientas.ohMyPoshInstalarTemas',
+        'herramientas.ohMyPoshAbrirTerminal',
+        'herramientas.terminalPiezasEstado',
+        'herramientas.terminalPiezasComando',
+        'herramientas.terminalPiezasInstalar',
+        'herramientas.terminalPiezasAbrirInstalacion',
+        'herramientas.terminalPiezasProbar',
+        'herramientas.terminalPiezasVista',
+        'herramientas.terminalPiezasAplicar',
+        'herramientas.appWingetComando',
+        'herramientas.appWingetEstado',
+        'herramientas.appWingetInstalar',
+        'herramientas.pwsh7Estado',
+        'herramientas.pwsh7Instalar',
+        'herramientas.aparienciaTerminalEstado',
+        'herramientas.aparienciaTerminalVista',
+        'herramientas.aparienciaTerminalAplicar',
+        'herramientas.aparienciaTerminalDeshacerVista',
+        'herramientas.aparienciaTerminalDeshacer',
+        'herramientas.fuenteTerminalesEstado',
+        'herramientas.fuenteTerminalesVista',
+        'herramientas.fuenteTerminalesAplicar',
+        'herramientas.fuenteTerminalesDeshacerVista',
+        'herramientas.fuenteTerminalesDeshacer',
+        'herramientas.promptWslEstado',
+        'herramientas.promptWslDetalle',
+        'herramientas.promptWslComando',
+        'herramientas.promptWslInstalar',
+        'herramientas.promptWslTemas',
+        'herramientas.promptWslVistaTema',
+        'herramientas.promptWslAplicarTema',
+        'herramientas.promptWslDeshacerVista',
+        'herramientas.promptWslDeshacer',
+        'herramientas.fuentesNerdEstado',
+        'herramientas.fuentesNerdInstalar',
+        'herramientas.fuentesNerdQuitar',
+        'herramientas.ohMyPoshAplicar',
+        'herramientas.ohMyPoshCorregirPolitica',
+        'herramientas.ocrEstado',
+        'herramientas.ocrInstalarIdioma',
+        'herramientas.ocrQuitarIdioma',
+        'herramientas.ocrReconocer',
+        'herramientas.ocrCancelar',
+        'herramientas.vozEstado',
+        'herramientas.vozInstalarMotor',
+        'herramientas.vozQuitarMotor',
+        'herramientas.vozInstalarVoz',
+        'herramientas.vozQuitarVoz',
+        'herramientas.vozSintetizar',
+        'herramientas.vozCancelar',
+        'herramientas.transcripcionEstado',
+        'herramientas.transcripcionInstalarMotor',
+        'herramientas.transcripcionQuitarMotor',
+        'herramientas.transcripcionInstalarModelo',
+        'herramientas.transcripcionQuitarModelo',
+        'herramientas.transcribirArchivo',
+        'herramientas.transcribirGrabacion',
+        'herramientas.transcripcionCancelar',
+        'herramientas.motoresCancelarInstalacion',
+        'herramientas.guardarSalidaVoz',
+        'herramientas.mejoraInstalar',
+        'herramientas.mejoraEjecutar',
+        'herramientas.mejoraCancelar',
+        'herramientas.mejoraEstimar',
         'herramientas.comprimirZip',
+        'herramientas.descomprimirListar',
+        'herramientas.descomprimirExtraer',
+        'herramientas.descomprimirCancelar',
+        'herramientas.descomprimirProbar',
+        'herramientas.comprimirFormatos',
+        'herramientas.comprimir',
+        'herramientas.comprimirCancelar',
+        'herramientas.juegoEstado',
+        'herramientas.juegoEjecutar',
+        'herramientas.juegoDetener',
+        'herramientas.juegoGuardar',
+        'herramientas.juegoAbrir',
+        'herramientas.juegoTablero',
+        'herramientas.juegoRetoProbar',
+        'herramientas.juegoRetoPista',
+        'herramientas.juegoRetoSolucion',
+        'herramientas.juegoSonido',
+        'herramientas.juegoProgresoReiniciar',
         'herramientas.optimizarPdf',
         'herramientas.conversionesDocumento',
+        'herramientas.operarPdf',
+        'herramientas.libreOfficeInstalar',
+        'herramientas.libreOfficeQuitar',
+        'herramientas.cancelarConversion',
         'herramientas.convertirDocumento',
         'mcp.estado',
         'mcp.iniciar',
@@ -1064,17 +1728,26 @@ describe('registrarIpc', () => {
         'mcp.cambiarPuerto',
         'mcp.configuracion',
         'mcp.regenerarToken',
+        'mcp.permitirSinPreguntar',
         'mcp.responderConfirmacion',
         'agentes.estado',
         'agentes.version',
         'agentes.instalar',
-        'agentes.registrarMcp',
-        'agentes.quitarMcp',
+        'agentes.appsGui',
         'agentes.abrir',
         'git.sugerirCommit',
         'git.commitPreparado',
+        'asistentes.estado',
+        'asistentes.vistaPrevia',
+        'asistentes.aplicar',
+        'asistentes.copiarConfiguracion',
+        'asistentes.abrirCarpeta',
         'php.iniLeer',
         'php.iniValores',
+        'php.parcheCambiar',
+        'php.parchePlan',
+        'php.parchePreparar',
+        'php.parcheVolver',
         'php.iniConValores',
         'php.iniDiff',
         'php.iniGuardar',
@@ -1083,6 +1756,9 @@ describe('registrarIpc', () => {
         'php.extensiones',
         'php.extensionActivar',
         'php.extensionInstalar',
+        'php.xdebug',
+        'php.xdebugCambiar',
+        'php.xdebugCopiarLaunch',
       ].sort(),
     );
   });
@@ -1099,6 +1775,24 @@ describe('registrarIpc', () => {
         ['servicios.borrarDatos', ['../etc', 'x']],
         ['servicios.autoIniciar', ['ftp', true]],
         ['servicios.autoIniciar', ['mysql', 'true']],
+        ['servicios.autoIniciar', ['php-8.4; calc', true]],
+        ['servicios.cambiarPuertosWeb', ['nginx', { http: 22 }]],
+        ['servicios.cambiarPuertosWeb', ['nginx', { https: 70000 }]],
+        ['servicios.cambiarPuertosWeb', ['mysql', { http: 8080 }]],
+        ['servicios.comprobarPuertoWeb', ['otro', 8080]],
+        ['servicios.comprobarPuertoWeb', ['nginx-http', 1023]],
+        ['arranque.fijarGrupo', ['../x']],
+        ['ayuda.exportar', [{ tipo: 'capitulo', id: '../x' }, 'pdf']],
+        ['ayuda.exportar', [{ tipo: 'completo' }, 'exe']],
+        ['ayuda.exportar', ['completo', 'pdf']],
+        ['guias.exportar', ['cualquiera', '# Guía', 'pdf']],
+        ['guias.exportar', ['http', '', 'pdf']],
+        ['guias.exportar', ['http', '# Guía', 'exe']],
+        ['guias.exportar', ['http', 42, 'pdf']],
+        ['guias.exportar', ['../x', '# Guía', 'docx']],
+        ['arranque.autoIniciarServicio', ['ftp', true]],
+        ['arranque.autoIniciarProceso', ['demo', 'dev', 'si']],
+        ['arranque.fijarSistema', ['si']],
         ['bd.listar', ['oracle']],
         ['bd.crear', ['postgresql', 'Mayusculas']],
         ['bd.crear', ['mysql', 'a;DROP']],
@@ -1128,6 +1822,15 @@ describe('registrarIpc', () => {
           ['mysql', { host: 'h', puerto: 3306, usuario: 'u', clave: 'c', base: 'b' }, 'x y'],
         ],
         ['pgvector.activar', ['Ventas']],
+        ['pgvector.estadoBases', ['mysql']],
+        ['pgvector.plantillaEstado', ['mongodb']],
+        ['pgvector.activarEnBases', ['mysql', { bases: ['a'], confirmado: true }]],
+        ['pgvector.activarEnBases', ['postgresql', { bases: ['Ventas'], confirmado: true }]],
+        ['pgvector.activarEnBases', ['postgresql', { bases: 'a', confirmado: true }]],
+        ['pgvector.activarEnBases', ['postgresql', { bases: ['a'], confirmado: true, otra: 1 }]],
+        ['pgvector.activarEnBases', ['postgresql', { bases: ['a"; DROP'], confirmado: true }]],
+        ['pgvector.plantilla', ['postgresql', { activar: 'si', confirmado: true }]],
+        ['pgvector.plantilla', ['postgresql', { activar: true, extra: 1 }]],
         ['https.cambiarPuerto', [80]],
         ['https.cambiarPuerto', ['443']],
         ['composer.cambiarPhpPorDefecto', ['8']],
@@ -1150,6 +1853,13 @@ describe('registrarIpc', () => {
         ['ia.descargar', ['../x']],
         ['ia.infoDescarga', ['../x']],
         ['ia.cancelar', ['']],
+        ['ia.explorarLmStudio', ['x', ['a b']]],
+        ['ia.explorarLmStudio', [1]],
+        ['ia.lmStudioDescargar', ['../x', 'Q4_K_M', 1]],
+        ['ia.lmStudioDescargar', ['a/b; calc', 'Q4_K_M', 1]],
+        ['ia.lmStudioDescargar', ['a/b', 'Q4 K', 1]],
+        ['ia.lmStudioDescargar', ['a/b', 'Q4_K_M', -5]],
+        ['ia.lmStudioCancelar', ['-x/y', 'Q4_K_M']],
         ['ia.borrar', [{}]],
         ['ia.probar', ['llama3.2', '']],
         ['ia.probar', ['llama3.2', 'a\u0000b']],
@@ -1159,7 +1869,7 @@ describe('registrarIpc', () => {
         expect(r.ok, `${ruta} ${JSON.stringify(args)}`).toBe(false);
       }
     } finally {
-      rmSync(carpeta, { recursive: true, force: true });
+      rmSync(carpeta, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
     }
     for (const m of [
       'cambiarPuertoServicio',
@@ -1245,7 +1955,7 @@ describe('registrarIpc', () => {
         (await llamar('instalador.instalar', { servicio: 'mysql', version: '1.28.0' })).ok,
       ).toBe(true);
     } finally {
-      rmSync(carpeta, { recursive: true, force: true });
+      rmSync(carpeta, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
     }
   });
 
@@ -1391,7 +2101,7 @@ describe('registrarIpc', () => {
       };
       expect(numero.error).not.toHaveProperty('datos');
     } finally {
-      rmSync(carpeta, { recursive: true, force: true });
+      rmSync(carpeta, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
     }
   });
 
@@ -1488,7 +2198,7 @@ describe('constantes compartidas', () => {
       rmSync(archivo);
       expect((await llamar('bd.formato', archivo)).error?.mensaje).toBe('El archivo no existe');
     } finally {
-      rmSync(carpeta, { recursive: true, force: true });
+      rmSync(carpeta, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
     }
   });
 });
@@ -1502,7 +2212,8 @@ describe('IPC de la Etapa B', () => {
     return d;
   };
   afterEach(() => {
-    for (const d of temporales.splice(0)) rmSync(d, { recursive: true, force: true });
+    for (const d of temporales.splice(0))
+      rmSync(d, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
   });
 
   function secretosFalsos(token: string | null = TOKEN) {
@@ -1639,6 +2350,10 @@ describe('IPC de la Etapa B', () => {
         ['herramientas.finalizarProceso', [1.5, 'x']],
         ['herramientas.finalizarProceso', [1234, '']],
         ['herramientas.finalizarProceso', [1234, 'node.exe', { forzar: 'si' }]],
+        ['herramientas.finalizarProcesoElevado', [8276.5, 'php-cgi', { confirmado: true }]],
+        ['herramientas.finalizarProcesoElevado', [8276, 'php-cgi']],
+        ['herramientas.finalizarProcesoElevado', [8276, '', { confirmado: true }]],
+        ['herramientas.finalizarProcesoElevado', [8276, 'php-cgi', { creado: 'x'.repeat(41) }]],
         ['herramientas.limpiarBom', [[path.join(carpeta, 'a.php')], true]],
         ['herramientas.limpiarBom', [[], true]],
         ['herramientas.limpiarBom', [['x'], 'true']],
@@ -1681,6 +2396,7 @@ describe('IPC de la Etapa B', () => {
         'leerRegistro',
         'carpetaRegistro',
         'finalizarProceso',
+        'finalizarProcesoElevado',
         'limpiarBom',
         'emitirCertificadoLibre',
         'cambiarPuertoMcp',
@@ -1689,7 +2405,7 @@ describe('IPC de la Etapa B', () => {
         expect(f[m], m).not.toHaveBeenCalled();
       }
     } finally {
-      rmSync(carpeta, { recursive: true, force: true });
+      rmSync(carpeta, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
     }
   });
 
@@ -1722,6 +2438,24 @@ describe('IPC de la Etapa B', () => {
         forzar: true,
         creado: '133000000000000000',
       });
+      // P6b: solo PID, nombre, hora y confirmado === true exacto; nada de rutas desde la interfaz.
+      await llamar('herramientas.finalizarProcesoElevado', 8276, 'php-cgi.exe', {
+        creado: '134403994551408920',
+        confirmado: 'true',
+        ruta: 'C:\\otro\\php-cgi.exe',
+      });
+      expect(f['finalizarProcesoElevado']).toHaveBeenLastCalledWith(8276, 'php-cgi.exe', {
+        creado: '134403994551408920',
+        confirmado: false,
+      });
+      await llamar('herramientas.finalizarProcesoElevado', 8276, 'php-cgi.exe', {
+        creado: null,
+        confirmado: true,
+      });
+      expect(f['finalizarProcesoElevado']).toHaveBeenLastCalledWith(8276, 'php-cgi.exe', {
+        creado: null,
+        confirmado: true,
+      });
       await llamar('mcp.responderConfirmacion', 'c1', false);
       expect(f['responderConfirmacionMcp']).toHaveBeenCalledWith('c1', false);
       await llamar('vigilar.cambiarCarpeta', null);
@@ -1733,7 +2467,7 @@ describe('IPC de la Etapa B', () => {
         expect((await llamar('instalador.instalados', servicio)).ok, servicio).toBe(true);
       }
     } finally {
-      rmSync(carpeta, { recursive: true, force: true });
+      rmSync(carpeta, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
     }
   });
 
@@ -1756,8 +2490,67 @@ describe('IPC de la Etapa B', () => {
         receta: [expect.objectContaining({ args: { archivo: path.resolve(archivo) } })],
       });
     } finally {
-      rmSync(carpeta, { recursive: true, force: true });
+      rmSync(carpeta, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
     }
+  });
+
+  it('P5: repositorio y GitHub validan argumentos; la página de dispositivo y los avisos usan direcciones fijas o guardadas', async () => {
+    const { f, crudo, llamar, secretos } = montar();
+    const H = 'a'.repeat(40);
+    // Solo lectura: id, ruta y zona validados antes de llegar al núcleo.
+    expect((await llamar('git.diff', 's1', 'src/a.ts', 'sinPreparar')).ok).toBe(true);
+    expect(f['diffGit']).toHaveBeenCalledWith('s1', 'src/a.ts', 'sinPreparar');
+    for (const [ruta, args] of [
+      ['git.diff', ['s1', 'a', 'otra']],
+      ['git.diff', ['s1', '', 'preparado']],
+      ['git.diff', ['s1', 'a\u0000b', 'preparado']],
+      ['git.traerCambios', ['s1', 'no-es-hash']],
+      ['git.traerCambios', ['s1', 'A'.repeat(40)]],
+      ['github.publicar', ['s1', { nombre: 'x', visibilidad: 'secreto', archivos: [] }]],
+      ['github.publicar', ['s1', { nombre: 'x', visibilidad: 'privado', archivos: 'todo' }]],
+      ['github.configurarAvisos', ['si']],
+      ['github.abrirAviso', ['no-existe']],
+    ] as [string, unknown[]][]) {
+      expect((await llamar(ruta, ...args)).ok, `${ruta} ${JSON.stringify(args)}`).toBe(false);
+    }
+    expect((await llamar('git.traerCambios', 's1', H)).ok).toBe(true);
+    expect(f['traerCambios']).toHaveBeenLastCalledWith('s1', TOKEN, H);
+    // La página de dispositivo es fija: no acepta argumentos de la ventana.
+    sistema.abrirUrl.mockClear();
+    await llamar('github.abrirDispositivo', 'https://evil.example/');
+    expect(sistema.abrirUrl).toHaveBeenCalledWith('https://github.com/login/device');
+    // Publicar: con sesión de gh no se manda el token guardado.
+    f['disponibilidadGit']!.mockResolvedValueOnce({ git: 'g', gh: 'h', ghSesion: true });
+    const o = { nombre: 'web', visibilidad: 'privado', archivos: ['a'], gitignore: null };
+    await llamar('github.publicar', 's1', o);
+    expect(f['publicarEnGithub']).toHaveBeenLastCalledWith('s1', { ...o, confirmarPublico: false });
+    void secretos;
+    // Avisos de GitHub: el enlace y el hilo salen del aviso guardado, no de la ventana.
+    const aviso = {
+      id: 'av1',
+      tipo: 'github',
+      datos: { url: 'https://github.com/o/r/pull/1', hilo: '77' },
+    };
+    const falso = {
+      id: 'av2',
+      tipo: 'github',
+      datos: { url: 'https://evil.example/x', hilo: '1' },
+    };
+    const marcar = vi.fn();
+    (crudo as unknown as { avisos: unknown }).avisos = {
+      lista: () => [aviso, falso, { id: 'av3', tipo: 'doctor', datos: {} }],
+      marcarLeidos: marcar,
+    };
+    f['urlAvisoGithub']!.mockImplementation((u: string) => urlGithubSegura(u));
+    sistema.abrirUrl.mockClear();
+    expect((await llamar('github.abrirAviso', 'av1')).ok).toBe(true);
+    expect(sistema.abrirUrl).toHaveBeenCalledWith('https://github.com/o/r/pull/1');
+    expect((await llamar('github.abrirAviso', 'av2')).ok).toBe(false);
+    expect((await llamar('github.abrirAviso', 'av3')).ok).toBe(false);
+    expect(sistema.abrirUrl).toHaveBeenCalledTimes(1);
+    expect((await llamar('github.marcarAvisoLeido', 'av1')).ok).toBe(true);
+    expect(f['marcarAvisoGithubLeido']).toHaveBeenCalledWith('77');
+    expect(marcar).toHaveBeenCalledWith(['av1']);
   });
 
   it('el token de GitHub nunca aparece en un resultado ni en un error', async () => {
@@ -1877,7 +2670,7 @@ describe('IPC de la Etapa B', () => {
       const otra = await llamar('herramientas.emitirCertificado', ['mi.test'], crt);
       expect(otra.error?.mensaje).toMatch(/Ya existe/);
     } finally {
-      rmSync(carpeta, { recursive: true, force: true });
+      rmSync(carpeta, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
     }
   });
 
@@ -1891,8 +2684,298 @@ describe('IPC de la Etapa B', () => {
       expect((await llamar('herramientas.limpiarBom', [a], true)).ok).toBe(true);
       expect(f['limpiarBom']).toHaveBeenCalledWith([a], true);
     } finally {
-      rmSync(carpeta, { recursive: true, force: true });
+      rmSync(carpeta, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
     }
+  });
+
+  it('Convertir formato: el original y la carpeta de salida solo salen de diálogos', async () => {
+    const { f, llamar } = montar();
+    const carpeta = mkdtempSync(path.join(os.tmpdir(), 'pel-ipcconv-'));
+    const imagen = path.join(carpeta, 'a.png');
+    const salida = path.join(carpeta, 'salida');
+    const datos = new Uint8Array([1]);
+    try {
+      expect((await llamar('herramientas.guardarImagenConvertida', imagen, null, datos)).ok).toBe(
+        false,
+      );
+      sistema.elegirArchivos.mockResolvedValueOnce([imagen]);
+      await llamar('sistema.elegirArchivos');
+      // Junto al original (carpeta null): vale.
+      expect((await llamar('herramientas.guardarImagenConvertida', imagen, null, datos)).ok).toBe(
+        true,
+      );
+      expect(f['guardarImagenConvertida']).toHaveBeenCalledWith(imagen, null, expect.anything());
+      // Una carpeta que no salió de un diálogo, o bytes que no lo son: ni se llama al núcleo.
+      expect((await llamar('herramientas.guardarImagenConvertida', imagen, salida, datos)).ok).toBe(
+        false,
+      );
+      expect((await llamar('herramientas.guardarImagenConvertida', imagen, null, 'texto')).ok).toBe(
+        false,
+      );
+      expect(f['guardarImagenConvertida']).toHaveBeenCalledTimes(1);
+      sistema.elegirCarpeta.mockResolvedValueOnce(salida);
+      await llamar('sistema.elegirCarpeta');
+      expect((await llamar('herramientas.guardarImagenConvertida', imagen, salida, datos)).ok).toBe(
+        true,
+      );
+      expect(f['guardarImagenConvertida']).toHaveBeenLastCalledWith(
+        imagen,
+        salida,
+        expect.anything(),
+      );
+    } finally {
+      rmSync(carpeta, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
+    }
+  });
+
+  it('IMG: la copia con sufijo y el SVG solo salen de rutas de diálogos y con argumentos válidos', async () => {
+    const { f, llamar } = montar();
+    const carpeta = mkdtempSync(path.join(os.tmpdir(), 'pel-ipcimg-'));
+    const imagen = path.join(carpeta, 'a.png');
+    const destinoSvg = path.join(carpeta, 'a.svg');
+    try {
+      // Sin diálogo previo ninguna ruta sirve.
+      expect(
+        (await llamar('herramientas.guardarImagenJunto', imagen, '-redim', new Uint8Array([1]))).ok,
+      ).toBe(false);
+      expect((await llamar('herramientas.guardarSvg', destinoSvg, '<svg />')).ok).toBe(false);
+      sistema.elegirArchivos.mockResolvedValueOnce([imagen]);
+      await llamar('sistema.elegirArchivos');
+      sistema.guardarArchivo.mockResolvedValueOnce(destinoSvg);
+      await llamar('sistema.guardarArchivo', 'a.svg');
+      expect(
+        (await llamar('herramientas.guardarImagenJunto', imagen, '-redim', new Uint8Array([1]))).ok,
+      ).toBe(true);
+      expect(f['guardarImagenJunto']).toHaveBeenCalledWith(imagen, '-redim', expect.anything());
+      // Sufijo o bytes no válidos: ni se llama al núcleo.
+      for (const [suf, datos] of [
+        ['', new Uint8Array([1])],
+        ['x'.repeat(25), new Uint8Array([1])],
+        [5, new Uint8Array([1])],
+        ['-r', 'texto'],
+        ['-r', new Uint8Array(0)],
+      ] as const) {
+        expect((await llamar('herramientas.guardarImagenJunto', imagen, suf, datos)).ok).toBe(
+          false,
+        );
+      }
+      expect(f['guardarImagenJunto']).toHaveBeenCalledTimes(1);
+      // El SVG: el destino debe ser una ruta de «guardar» y el texto, una cadena.
+      expect((await llamar('herramientas.guardarSvg', destinoSvg, '<svg />')).ok).toBe(true);
+      expect((await llamar('herramientas.guardarSvg', imagen, '<svg />')).ok).toBe(false);
+      expect((await llamar('herramientas.guardarSvg', destinoSvg, 5)).ok).toBe(false);
+      expect(f['guardarSvg']).toHaveBeenCalledTimes(1);
+      // El cálculo del tamaño solo acepta objetos.
+      expect(
+        (
+          await llamar(
+            'herramientas.tamanoRedimensionado',
+            { ancho: 2, alto: 2 },
+            { tipo: 'porcentaje', porcentaje: 50 },
+          )
+        ).ok,
+      ).toBe(true);
+      expect((await llamar('herramientas.tamanoRedimensionado', 5, null)).ok).toBe(false);
+      // B4: los números se validan en el proceso principal, antes del núcleo.
+      const buena = { tipo: 'pixeles', ancho: 10, mantener: true };
+      for (const [o, m] of [
+        [{ ancho: 0, alto: 2 }, buena],
+        [{ ancho: 2, alto: 99999 }, buena],
+        [{ ancho: 2.5, alto: 2 }, buena],
+        [{ ancho: '2', alto: 2 }, buena],
+        [
+          { ancho: 2, alto: 2 },
+          { tipo: 'pixeles', ancho: 0, mantener: true },
+        ],
+        [
+          { ancho: 2, alto: 2 },
+          { tipo: 'pixeles', alto: '5', mantener: true },
+        ],
+        [
+          { ancho: 2, alto: 2 },
+          { tipo: 'pixeles', ancho: 99999, mantener: true },
+        ],
+      ] as const) {
+        expect((await llamar('herramientas.tamanoRedimensionado', o, m)).ok).toBe(false);
+      }
+      expect(f['tamanoRedimensionado']).toHaveBeenCalledTimes(1);
+    } finally {
+      rmSync(carpeta, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
+    }
+  });
+
+  it('IMG: la mejora con IA valida factor, modo y bytes antes de llegar al núcleo', async () => {
+    const { f, llamar } = montar();
+    const ok = new Uint8Array([1, 2, 3]);
+    expect((await llamar('herramientas.mejoraEjecutar', ok, 4, 'foto')).ok).toBe(true);
+    expect(f['mejoraEjecutar']).toHaveBeenCalledWith({ bytes: ok, factor: 4, modo: 'foto' });
+    for (const [bytes, factor, modo] of [
+      [ok, 3, 'foto'],
+      [ok, '4', 'foto'],
+      [ok, 2, 'rostros'],
+      [new Uint8Array(0), 2, 'foto'],
+      ['texto', 2, 'foto'],
+      [new Uint8Array(31 * 1024 * 1024), 2, 'foto'],
+    ] as const) {
+      expect((await llamar('herramientas.mejoraEjecutar', bytes, factor, modo)).ok).toBe(false);
+    }
+    expect(f['mejoraEjecutar']).toHaveBeenCalledTimes(1);
+    expect((await llamar('herramientas.mejoraEstimar', 100, 50, 2)).ok).toBe(true);
+    expect((await llamar('herramientas.mejoraEstimar', 0, 50, 2)).ok).toBe(false);
+    expect((await llamar('herramientas.mejoraEstimar', 100, 50, 8)).ok).toBe(false);
+    expect((await llamar('herramientas.mejoraInstalar')).ok).toBe(true);
+    // Instalar y cancelar no aceptan argumentos que cambien lo que hacen.
+    expect(f['mejoraInstalar']).toHaveBeenCalledWith();
+    expect((await llamar('herramientas.mejoraCancelar')).ok).toBe(true);
+  });
+
+  it('G2d: imagen a texto, texto a voz y voz a texto validan argumentos y exigen un true exacto', async () => {
+    const { f, llamar } = montar();
+    // Instalar y quitar: solo con `true` (el diálogo ya mostró el tamaño).
+    const confirmaciones: [string, string, unknown[]][] = [
+      ['herramientas.ocrInstalarIdioma', 'ocrInstalarIdioma', ['spa']],
+      ['herramientas.ocrQuitarIdioma', 'ocrQuitarIdioma', ['spa']],
+      ['herramientas.vozInstalarMotor', 'vozInstalarMotor', []],
+      ['herramientas.vozQuitarMotor', 'vozQuitarMotor', []],
+      ['herramientas.vozInstalarVoz', 'vozInstalarVoz', ['es_ES-davefx-medium']],
+      ['herramientas.vozQuitarVoz', 'vozQuitarVoz', ['es_ES-davefx-medium']],
+      ['herramientas.transcripcionInstalarMotor', 'transcripcionInstalarMotor', []],
+      ['herramientas.transcripcionQuitarMotor', 'transcripcionQuitarMotor', []],
+      ['herramientas.transcripcionInstalarModelo', 'transcripcionInstalarModelo', ['tiny']],
+      ['herramientas.transcripcionQuitarModelo', 'transcripcionQuitarModelo', ['tiny']],
+    ];
+    for (const [canal, metodo, args] of confirmaciones) {
+      for (const malo of [false, undefined, 'true', 1, null]) {
+        expect((await llamar(canal, ...args, malo)).ok, `${canal} ${String(malo)}`).toBe(false);
+      }
+      expect(f[metodo]).not.toHaveBeenCalled();
+      expect((await llamar(canal, ...args, true)).ok, canal).toBe(true);
+      expect(f[metodo]).toHaveBeenCalledWith(...args, true);
+    }
+    // Un idioma o un modelo con forma de otra cosa no llega al núcleo.
+    for (const malo of ['', 'es', 'espa', '../x', 5, null]) {
+      expect((await llamar('herramientas.ocrInstalarIdioma', malo, true)).ok).toBe(false);
+    }
+    expect(f['ocrInstalarIdioma']).toHaveBeenCalledTimes(1);
+
+    // Imagen a texto: bytes con tope y de uno a tres idiomas de tres letras.
+    const png = new Uint8Array([1, 2, 3]);
+    expect((await llamar('herramientas.ocrReconocer', png, ['spa', 'eng'])).ok).toBe(true);
+    expect(f['ocrReconocer']).toHaveBeenCalledWith(png, ['spa', 'eng'], {});
+    // Las opciones: solo claves conocidas y con su tipo (modo, patrón, lista blanca…).
+    expect(
+      (
+        await llamar('herramientas.ocrReconocer', png, ['eng'], {
+          modo: 'codigo',
+          listaBlanca: 'A-Z0-9-',
+          patron: 'digitos',
+          corregir: true,
+          procesada: png,
+        })
+      ).ok,
+    ).toBe(true);
+    for (const malas of [{ modo: 'x' }, { otra: 1 }, { procesada: 'no' }, 'texto']) {
+      expect((await llamar('herramientas.ocrReconocer', png, ['eng'], malas)).ok).toBe(false);
+    }
+    for (const [bytes, idiomas] of [
+      [new Uint8Array(0), ['spa']],
+      [new Uint8Array(31 * 1024 * 1024), ['spa']],
+      ['texto', ['spa']],
+      [png, []],
+      [png, ['spa', 'eng', 'fra', 'deu']],
+      [png, 'spa'],
+      [png, ['spanish']],
+    ] as const) {
+      expect((await llamar('herramientas.ocrReconocer', bytes, idiomas)).ok).toBe(false);
+    }
+    expect(f['ocrReconocer']).toHaveBeenCalledTimes(2);
+
+    // Texto a voz: el texto es libre pero acotado; la velocidad, un número entre 0,5 y 2.
+    expect(
+      (await llamar('herramientas.vozSintetizar', 'Hola\nmundo', 'es_ES-davefx-medium', 1.5)).ok,
+    ).toBe(true);
+    expect(f['vozSintetizar']).toHaveBeenCalledWith({
+      texto: 'Hola\nmundo',
+      voz: 'es_ES-davefx-medium',
+      velocidad: 1.5,
+    });
+    expect(
+      (await llamar('herramientas.vozSintetizar', 'x', 'es_ES-davefx-medium', 1, true)).ok,
+    ).toBe(true);
+    for (const [texto, voz, velocidad] of [
+      [5, 'a', 1],
+      ['x'.repeat(30_000), 'a', 1],
+      ['x', '', 1],
+      ['x', 'a', 0.1],
+      ['x', 'a', 3],
+      ['x', 'a', '1'],
+      ['x', 'a', Infinity],
+      ['x', 'a', NaN],
+    ] as const) {
+      expect((await llamar('herramientas.vozSintetizar', texto, voz, velocidad)).ok).toBe(false);
+    }
+    expect(f['vozSintetizar']).toHaveBeenCalledTimes(2);
+
+    // Voz a texto: el audio sale de un diálogo; el idioma, de una lista cerrada.
+    const carpeta = mkdtempSync(path.join(os.tmpdir(), 'pel-ipcg2d-'));
+    const audio = path.join(carpeta, 'nota.wav');
+    try {
+      expect((await llamar('herramientas.transcribirArchivo', audio, 'tiny', 'es')).ok).toBe(false);
+      sistema.elegirArchivo.mockResolvedValueOnce(audio);
+      await llamar('sistema.elegirArchivo');
+      expect((await llamar('herramientas.transcribirArchivo', audio, 'tiny', 'es')).ok).toBe(true);
+      expect(f['transcribirArchivo']).toHaveBeenCalledWith(audio, { modelo: 'tiny', idioma: 'es' });
+      for (const idioma of ['xx', '--help', 'es; calc', '', 5]) {
+        expect((await llamar('herramientas.transcribirArchivo', audio, 'tiny', idioma)).ok).toBe(
+          false,
+        );
+      }
+      expect((await llamar('herramientas.transcribirArchivo', audio, '', 'es')).ok).toBe(false);
+      expect(f['transcribirArchivo']).toHaveBeenCalledTimes(1);
+      const wav = new Uint8Array([1, 2, 3]);
+      expect((await llamar('herramientas.transcribirGrabacion', wav, 'base', 'auto')).ok).toBe(
+        true,
+      );
+      expect(f['transcribirGrabacion']).toHaveBeenCalledWith(wav, {
+        modelo: 'base',
+        idioma: 'auto',
+      });
+      for (const malo of [new Uint8Array(0), new Uint8Array(121 * 1024 * 1024), 'x', null]) {
+        expect((await llamar('herramientas.transcribirGrabacion', malo, 'base', 'es')).ok).toBe(
+          false,
+        );
+      }
+
+      // Guardar: el destino sale de «Guardar como»; el tipo es de una lista cerrada.
+      const destino = path.join(carpeta, 'texto.txt');
+      expect((await llamar('herramientas.guardarSalidaVoz', destino, 'hola', 'txt')).ok).toBe(
+        false,
+      );
+      sistema.guardarArchivo.mockResolvedValueOnce(destino);
+      await llamar('sistema.guardarArchivo', 'texto.txt');
+      expect((await llamar('herramientas.guardarSalidaVoz', audio, 'hola', 'txt')).ok).toBe(false);
+      expect((await llamar('herramientas.guardarSalidaVoz', destino, 'hola', 'exe')).ok).toBe(
+        false,
+      );
+      expect((await llamar('herramientas.guardarSalidaVoz', destino, '', 'txt')).ok).toBe(false);
+      expect((await llamar('herramientas.guardarSalidaVoz', destino, 'hola', 'txt')).ok).toBe(true);
+      expect(f['guardarSalidaVoz']).toHaveBeenCalledWith(destino, 'hola', 'txt');
+      expect((await llamar('herramientas.guardarSalidaVoz', destino, 'hola', 'wav')).ok).toBe(
+        false,
+      );
+    } finally {
+      rmSync(carpeta, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
+    }
+    // Cancelar no lleva argumentos.
+    for (const c of [
+      'ocrCancelar',
+      'vozCancelar',
+      'transcripcionCancelar',
+      'motoresCancelarInstalacion',
+    ]) {
+      expect((await llamar(`herramientas.${c}`)).ok).toBe(true);
+    }
+    expect(f['ocrCancelar']).toHaveBeenCalledWith();
   });
 
   it('imágenes, ZIP y PDF solo aceptan rutas de diálogos, con el propósito correcto', async () => {
@@ -1947,8 +3030,243 @@ describe('IPC de la Etapa B', () => {
       expect((await llamar('herramientas.optimizarPdf', pdf, destino)).ok).toBe(false);
       expect(f['optimizarPdf']).not.toHaveBeenCalled();
     } finally {
-      rmSync(carpeta, { recursive: true, force: true });
+      rmSync(carpeta, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
     }
+  });
+
+  it('descomprimir: la carpeta DESTINO exige un diálogo (soltar o info no vale); el archivo de origen sí puede ser info (M2)', async () => {
+    const { f, llamar } = montar();
+    const carpeta = mkdtempSync(path.join(os.tmpdir(), 'pel-ipc-descm2-'));
+    const zip = path.join(carpeta, 'a.zip');
+    try {
+      writeFileSync(zip, 'x');
+      // Solo «info» (como al soltar en la ventana): el archivo vale, la carpeta destino no.
+      (f as Record<string, unknown>)['infoRuta'] = vi.fn(async (r: string) => ({ ruta: r }));
+      expect((await llamar('infoArchivo.registrar', zip)).ok).toBe(true);
+      expect((await llamar('infoArchivo.registrar', carpeta)).ok).toBe(true);
+      expect((await llamar('herramientas.descomprimirListar', zip, null)).ok).toBe(true);
+      expect((await llamar('herramientas.descomprimirListar', zip, carpeta)).ok).toBe(false);
+      expect(
+        (await llamar('herramientas.descomprimirExtraer', zip, carpeta, { confirmado: true })).ok,
+      ).toBe(false);
+      expect(f['descomprimirExtraer']).not.toHaveBeenCalled();
+      // Con el diálogo de carpeta, sí.
+      sistema.elegirCarpeta.mockResolvedValueOnce(carpeta);
+      await llamar('sistema.elegirCarpeta');
+      expect((await llamar('herramientas.descomprimirListar', zip, carpeta)).ok).toBe(true);
+      expect(
+        (await llamar('herramientas.descomprimirExtraer', zip, carpeta, { confirmado: true })).ok,
+      ).toBe(true);
+    } finally {
+      rmSync(carpeta, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
+    }
+  });
+
+  it('path.deshacer exige el respaldo mostrado ({id, sha256}) y no llama al núcleo sin él (M1)', async () => {
+    const { f, llamar } = montar();
+    const id = 'path-sistema-2026-11-30T12-00-00-000Z.txt';
+    const sha256 = 'a'.repeat(64);
+    for (const o of [
+      { confirmado: true, base: 'x' },
+      { confirmado: true, base: 'x', id, sha256: 'corta' },
+      { confirmado: true, base: 'x', id: '../otro.txt', sha256 },
+      { confirmado: true, base: 'x', id: 'otro-archivo.txt', sha256 },
+      { confirmado: true, base: 'x', id: 7, sha256 },
+    ]) {
+      expect((await llamar('path.deshacer', 'sistema', o)).ok).toBe(false);
+    }
+    expect(f['pathEditorDeshacer']).not.toHaveBeenCalled();
+    const bueno = { confirmado: true, confirmadoSistema: true, base: 'x', id, sha256 };
+    expect((await llamar('path.deshacer', 'sistema', bueno)).ok).toBe(true);
+    expect(f['pathEditorDeshacer']).toHaveBeenCalledWith('sistema', bueno);
+  });
+
+  it('descomprimir solo acepta archivos y carpetas de diálogos y exige un true exacto para extraer', async () => {
+    const { f, llamar } = montar();
+    const carpeta = mkdtempSync(path.join(os.tmpdir(), 'pel-ipc-desc-'));
+    const zip = path.join(carpeta, 'a.zip');
+    try {
+      // Sin diálogo, ni el archivo ni la carpeta sirven.
+      expect((await llamar('herramientas.descomprimirListar', zip, null)).ok).toBe(false);
+      expect(
+        (await llamar('herramientas.descomprimirExtraer', zip, null, { confirmado: true })).ok,
+      ).toBe(false);
+      sistema.elegirArchivo.mockResolvedValueOnce(zip);
+      await llamar('sistema.elegirArchivo');
+      sistema.elegirCarpeta.mockResolvedValueOnce(carpeta);
+      await llamar('sistema.elegirCarpeta');
+      expect((await llamar('herramientas.descomprimirListar', zip, null)).ok).toBe(true);
+      expect((await llamar('herramientas.descomprimirListar', zip, carpeta)).ok).toBe(true);
+      // Una carpeta inventada no vale.
+      expect(
+        (await llamar('herramientas.descomprimirListar', zip, path.join(carpeta, 'otra'))).ok,
+      ).toBe(false);
+      // Extraer: confirmado debe ser exactamente true.
+      for (const malo of [undefined, false, 1, 'true']) {
+        expect(
+          (await llamar('herramientas.descomprimirExtraer', zip, null, { confirmado: malo })).ok,
+        ).toBe(false);
+      }
+      expect(f['descomprimirExtraer']).not.toHaveBeenCalled();
+      expect(
+        (
+          await llamar('herramientas.descomprimirExtraer', zip, carpeta, {
+            confirmado: true,
+            sobrescribir: 1,
+            limites: { bytes: 5 },
+          })
+        ).ok,
+      ).toBe(true);
+      // `sobrescribir` solo vale si es true exacto; los topes son enteros positivos.
+      expect(f['descomprimirExtraer']).toHaveBeenCalledWith({
+        archivo: zip,
+        destino: carpeta,
+        confirmado: true,
+        sobrescribir: false,
+        limites: { bytes: 5 },
+      });
+      expect((await llamar('herramientas.descomprimirListar', zip, null, { bytes: -1 })).ok).toBe(
+        false,
+      );
+    } finally {
+      rmSync(carpeta, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
+    }
+  });
+
+  it('el editor del PATH acota el ámbito y las entradas y exige true exacto para guardar y deshacer', async () => {
+    const { f, llamar } = montar();
+    expect((await llamar('path.leer', 'usuario')).ok).toBe(true);
+    expect((await llamar('path.leer', 'sistema')).ok).toBe(true);
+    expect((await llamar('path.leer', 'otro')).ok).toBe(false);
+    expect((await llamar('path.vistaPrevia', 'usuario', ['C:\\a'])).ok).toBe(true);
+    expect((await llamar('path.vistaPrevia', 'usuario', 'C:\\a')).ok).toBe(false);
+    expect((await llamar('path.vistaPrevia', 'usuario', ['a\u0000b'])).ok).toBe(false);
+    expect((await llamar('path.vistaPrevia', 'usuario', [''])).ok).toBe(false);
+    const base = 'C:\\a';
+    for (const malo of [undefined, false, 1, 'true']) {
+      expect(
+        (await llamar('path.guardar', 'usuario', ['C:\\a'], { confirmado: malo, base })).ok,
+      ).toBe(false);
+      expect((await llamar('path.deshacer', 'usuario', { confirmado: malo, base })).ok).toBe(false);
+    }
+    expect(f['pathEditorGuardar']).not.toHaveBeenCalled();
+    expect(f['pathEditorDeshacer']).not.toHaveBeenCalled();
+    // El «sí» del sistema solo vale como true exacto.
+    expect(
+      (
+        await llamar('path.guardar', 'sistema', ['C:\\a'], {
+          confirmado: true,
+          confirmadoSistema: 1,
+          base,
+        })
+      ).ok,
+    ).toBe(true);
+    expect(f['pathEditorGuardar']).toHaveBeenCalledWith('sistema', ['C:\\a'], {
+      confirmado: true,
+      confirmadoSistema: false,
+      base,
+    });
+  });
+
+  it('el área de juego acota el pedido, no deja pasar campos ajenos y exige diálogos para abrir y guardar', async () => {
+    const { f, llamar } = montar();
+    const carpeta = mkdtempSync(path.join(os.tmpdir(), 'pel-ipc-juego-'));
+    const archivo = path.join(carpeta, 'a.py');
+    try {
+      for (const malo of [
+        null,
+        { lenguaje: 'ruby', version: null, codigo: 'x' },
+        { lenguaje: 'python', version: null, codigo: 5 },
+        { lenguaje: 'python', version: null, codigo: 'x'.repeat(256 * 1024 + 1) },
+        { lenguaje: 'python', version: '../x/' + 'y'.repeat(60), codigo: 'x' },
+        { lenguaje: 'python', version: null, codigo: 'x', entrada: 7 },
+        { lenguaje: 'python', version: null, codigo: 'x', plazoSeg: 61 },
+        { lenguaje: 'python', version: null, codigo: 'x', plazoSeg: 'diez' },
+      ]) {
+        expect((await llamar('herramientas.juegoEjecutar', malo)).ok).toBe(false);
+      }
+      expect(f['juegoEjecutar']).not.toHaveBeenCalled();
+      expect(
+        (
+          await llamar('herramientas.juegoEjecutar', {
+            lenguaje: 'python',
+            version: '3.13.1',
+            codigo: 'print(1)',
+            plazoSeg: 5,
+            exe: '/malo/programa',
+            args: ['--x'],
+          })
+        ).ok,
+      ).toBe(true);
+      // Solo pasan los campos conocidos: nunca una ruta ni argumentos del usuario.
+      expect(f['juegoEjecutar']).toHaveBeenCalledWith({
+        lenguaje: 'python',
+        version: '3.13.1',
+        codigo: 'print(1)',
+        entrada: '',
+        plazoSeg: 5,
+      });
+      // Abrir y guardar solo con rutas de un diálogo.
+      expect((await llamar('herramientas.juegoAbrir', archivo)).ok).toBe(false);
+      expect((await llamar('herramientas.juegoGuardar', archivo, 'x', 'python')).ok).toBe(false);
+      sistema.elegirArchivo.mockResolvedValueOnce(archivo);
+      await llamar('sistema.elegirArchivo');
+      expect((await llamar('herramientas.juegoAbrir', archivo)).ok).toBe(true);
+      sistema.guardarArchivo.mockResolvedValueOnce(archivo);
+      await llamar('sistema.guardarArchivo');
+      expect((await llamar('herramientas.juegoGuardar', archivo, 'x', 'ruby')).ok).toBe(false);
+      expect((await llamar('herramientas.juegoGuardar', archivo, 'x', 'python')).ok).toBe(true);
+      expect(f['juegoGuardar']).toHaveBeenCalledWith(archivo, 'x', 'python');
+    } finally {
+      rmSync(carpeta, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
+    }
+  });
+
+  it('los retos guiados solo aceptan un id del catálogo, código acotado y la confirmación del diálogo', async () => {
+    const { f, llamar } = montar();
+    for (const malo of [
+      null,
+      { id: '../js-01', codigo: 'x', version: null },
+      { id: 'js-1', codigo: 'x', version: null },
+      { id: 'js-01', codigo: 5, version: null },
+      { id: 'js-01', codigo: 'x'.repeat(256 * 1024 + 1), version: null },
+      { id: 'js-01', codigo: 'x', version: '../' + 'y'.repeat(60) },
+      { id: 'js-01', codigo: 'x' },
+    ]) {
+      expect((await llamar('herramientas.juegoRetoProbar', malo)).ok).toBe(false);
+    }
+    expect(f['juegoRetoProbar']).not.toHaveBeenCalled();
+    expect(
+      (
+        await llamar('herramientas.juegoRetoProbar', {
+          id: 'js-01',
+          codigo: 'console.log(1)',
+          version: null,
+          entradas: ['x'],
+          plazoSeg: 999,
+          lenguaje: 'bash',
+        })
+      ).ok,
+    ).toBe(true);
+    // Las pruebas, el plazo y el lenguaje salen del catálogo: de la ventana solo pasan estos tres.
+    expect(f['juegoRetoProbar']).toHaveBeenCalledWith({
+      id: 'js-01',
+      codigo: 'console.log(1)',
+      version: null,
+    });
+    for (const canal of ['herramientas.juegoRetoPista', 'herramientas.juegoRetoSolucion']) {
+      expect((await llamar(canal, 'JS-01')).ok).toBe(false);
+      expect((await llamar(canal, { id: 'js-01' })).ok).toBe(false);
+      expect((await llamar(canal, 'sql-08')).ok).toBe(true);
+    }
+    expect(f['juegoRetoSolucion']).toHaveBeenCalledWith('sql-08');
+    expect((await llamar('herramientas.juegoSonido', 'sí')).ok).toBe(false);
+    expect((await llamar('herramientas.juegoSonido', true)).ok).toBe(true);
+    // Sin `true` exacto llega `confirmado: false` y el núcleo se niega a borrar.
+    await llamar('herramientas.juegoProgresoReiniciar', 'true');
+    expect(f['juegoProgresoReiniciar']).toHaveBeenLastCalledWith({ confirmado: false });
+    await llamar('herramientas.juegoProgresoReiniciar', true);
+    expect(f['juegoProgresoReiniciar']).toHaveBeenLastCalledWith({ confirmado: true });
   });
 
   it('el conversor de documentos solo acepta rutas de diálogos y formatos de la lista', async () => {
@@ -1984,7 +3302,7 @@ describe('IPC de la Etapa B', () => {
       expect(f['convertirDocumento']).toHaveBeenCalledWith(origen, 'md', destino);
       expect((await llamar('herramientas.conversionesDocumento')).ok).toBe(true);
     } finally {
-      rmSync(carpeta, { recursive: true, force: true });
+      rmSync(carpeta, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
     }
   });
 
@@ -2268,6 +3586,56 @@ describe('IPC de la Etapa B', () => {
     expect(pl['borrar']).toHaveBeenCalledWith('tienda-a1b2c3');
   });
 
+  it('plantillas desde carpeta: la carpeta sale del diálogo, las opciones se validan y renombrar solo recibe un id y un nombre', async () => {
+    const { crudo, llamar } = montar();
+    const pl = (crudo as unknown as { plantillas: Record<string, Mock> }).plantillas;
+    const carpeta = mkdtempSync(path.join(os.tmpdir(), 'pel-ipc-pl-'));
+    const otra = mkdtempSync(path.join(os.tmpdir(), 'pel-ipc-pl-'));
+    try {
+      const opciones = { nombre: 'Mi plantilla', conArchivos: true, excluirExtra: ['uploads'] };
+      // Una ruta que no salió de «Elegir carpeta» no sirve (ni siquiera una carpeta real).
+      expect((await llamar('plantillas.guardarCarpeta', carpeta, opciones)).ok).toBe(false);
+      expect((await llamar('plantillas.vistaPreviaCarpeta', carpeta, {})).ok).toBe(false);
+      expect(pl['guardarDesdeCarpeta']).not.toHaveBeenCalled();
+      sistema.elegirCarpeta.mockResolvedValueOnce(carpeta);
+      await llamar('sistema.elegirCarpeta');
+      expect((await llamar('plantillas.guardarCarpeta', otra, opciones)).ok).toBe(false);
+      expect((await llamar('plantillas.guardarCarpeta', carpeta, opciones)).ok).toBe(true);
+      expect(pl['guardarDesdeCarpeta']).toHaveBeenCalledWith(carpeta, { ...opciones, incluir: [] });
+      expect(
+        (await llamar('plantillas.vistaPreviaCarpeta', carpeta, { excluirExtra: ['x'] })).ok,
+      ).toBe(true);
+      expect(pl['vistaPreviaCarpeta']).toHaveBeenCalledWith(carpeta, {
+        nombre: '',
+        conArchivos: false,
+        excluirExtra: ['x'],
+        incluir: [],
+      });
+      for (const malo of [
+        { ...opciones, nombre: '' },
+        { ...opciones, nombre: 'x'.repeat(61) },
+        { ...opciones, ruta: 'C:\\' },
+        { ...opciones, excluirExtra: 'uploads' },
+      ]) {
+        expect((await llamar('plantillas.guardarCarpeta', carpeta, malo)).ok).toBe(false);
+      }
+      expect(pl['guardarDesdeCarpeta']).toHaveBeenCalledTimes(1);
+
+      for (const id of ['../x', 'a/b', 'A', '', 7, 'C:\\x']) {
+        expect((await llamar('plantillas.renombrar', id, 'Otro')).ok, String(id)).toBe(false);
+      }
+      for (const nombre of ['', 7, 'x'.repeat(61)]) {
+        expect((await llamar('plantillas.renombrar', 'tienda-a1b2c3', nombre)).ok).toBe(false);
+      }
+      expect(pl['renombrar']).not.toHaveBeenCalled();
+      expect((await llamar('plantillas.renombrar', 'tienda-a1b2c3', 'Tienda nueva')).ok).toBe(true);
+      expect(pl['renombrar']).toHaveBeenCalledWith('tienda-a1b2c3', 'Tienda nueva');
+    } finally {
+      rmSync(carpeta, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
+      rmSync(otra, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
+    }
+  });
+
   it('importar.*: ids de sitios (nunca rutas), origen siempre local y la clave nunca vuelve en un error', async () => {
     const { crudo, llamar } = montar();
     const f = crudo as unknown as Record<string, Mock>;
@@ -2323,6 +3691,21 @@ describe('IPC de la Etapa B', () => {
     });
     expect(r.ok).toBe(false);
     expect(JSON.stringify(r)).not.toContain(clave);
+  });
+
+  it('proyectos.requisitos valida el pedido y llega al núcleo', async () => {
+    const { f, llamar } = montar();
+    expect((await llamar('proyectos.requisitos', { tipo: 'laravel', starterKit: 'vue' })).ok).toBe(
+      true,
+    );
+    expect(f['requisitosProyecto']).toHaveBeenLastCalledWith({
+      tipo: 'laravel',
+      starterKit: 'vue',
+    });
+    for (const malo of [undefined, { tipo: 'x' }, { tipo: 'laravel', carpeta: 'C:/' }]) {
+      expect((await llamar('proyectos.requisitos', malo)).ok).toBe(false);
+    }
+    expect(f['requisitosProyecto']).toHaveBeenCalledTimes(1);
   });
 
   it('proyectos.huellaWordpress valida la versión y llega al núcleo', async () => {
@@ -2520,7 +3903,7 @@ describe('IPC de la Etapa B', () => {
       ['auditoriaClaves.auditar', ['mysql', 'tienda', { ...sel, extra: 'x' }]],
       ['auditoriaClaves.auditar', ['mysql', 'tienda', { ...sel, tabla: '' }]],
       ['auditoriaClaves.auditar', ['mysql', 'tienda', { ...sel, tabla: 'x'.repeat(129) }]],
-      ['auditoriaClaves.auditar', ['mysql', 'tienda', { ...sel, tabla: 'a b' }]],
+      ['auditoriaClaves.auditar', ['mysql', 'tienda', { ...sel, tabla: 'a\0b' }]],
       ['auditoriaClaves.auditar', ['mysql', 'tienda', 'usuarios']],
       ['auditoriaClaves.vistaPrevia', ['mysql', 'tienda', sel, '']],
       ['auditoriaClaves.vistaPrevia', ['mysql', 'tienda', sel, 'ana', 'si']],
@@ -2747,7 +4130,7 @@ describe('IPC de IA en la nube', () => {
         error?: { mensaje: string; codigo?: string; datos?: Record<string, unknown> };
       };
     const ia = (crudo as unknown as { ia: Record<string, Mock> }).ia;
-    return { llamar, ia, secretos };
+    return { llamar, ia, secretos, crudo: crudo as unknown as Record<string, unknown> };
   }
 
   const PROVEEDOR = { id: 'openai', tipo: 'openai', nombre: 'OpenAI', urlBase: null, modelo: null };
@@ -2857,6 +4240,47 @@ describe('IPC de IA en la nube', () => {
     salidas.push(await llamar('ia.borrarClave', 'openai', { limpiarRespaldos: true }));
     expect(JSON.stringify(salidas)).not.toContain(CLAVE);
     expect(JSON.stringify(salidas)).not.toContain('CENTINELA');
+  });
+
+  it('OmniRoute: la clave que generó WolfCore Dev pasa al proveedor sin salir del proceso', async () => {
+    const CLAVE_OMNI = 'sk-wolfcore-CENTINELAomni0123456789abcdefghijklmnop';
+    const secretos = secretosIa(null);
+    secretos.guardadas.set('omniroute', CLAVE_OMNI);
+    const { llamar, ia, crudo } = montarIa(secretos);
+    const OMNI = {
+      id: 'omniroute',
+      tipo: 'compatible',
+      nombre: 'OmniRoute',
+      urlBase: 'http://127.0.0.1:20128/v1',
+      modelo: null,
+    };
+    const detectar = vi.fn(async () => ({
+      claveWolfCore: true,
+      urlBase: 'http://127.0.0.1:20128/v1',
+    }));
+    crudo['detectarOmniRoute'] = detectar;
+    ia['proveedor']!.mockResolvedValue(OMNI);
+    const r = await llamar('ia.usarClaveOmniRoute', 'omniroute');
+    expect(r).toEqual({ ok: true, valor: { configurada: true, final: 'mnop' } });
+    expect(secretos.guardar).toHaveBeenCalledWith('ia:omniroute', CLAVE_OMNI);
+    expect(JSON.stringify(r)).not.toContain('CENTINELA');
+
+    // Otro proveedor (otra URL) nunca recibe esa clave.
+    secretos.guardar.mockClear();
+    ia['proveedor']!.mockResolvedValueOnce({ ...OMNI, urlBase: 'https://api.example.com/v1' });
+    const otro = await llamar('ia.usarClaveOmniRoute', 'omniroute');
+    expect(otro.error?.codigo).toBe('ia.argumento_invalido');
+    // Un OmniRoute que no arrancó WolfCore Dev no exige esa clave: no se copia.
+    detectar.mockResolvedValueOnce({
+      claveWolfCore: false,
+      urlBase: 'http://127.0.0.1:20128/v1',
+    });
+    const ajeno = await llamar('ia.usarClaveOmniRoute', 'omniroute');
+    expect(ajeno.error?.codigo).toBe('ia.omniroute_no_gestionado');
+    const malo = await llamar('ia.usarClaveOmniRoute', '../x');
+    expect(malo.error?.codigo).toBe('ia.argumento_invalido');
+    expect(secretos.guardar).not.toHaveBeenCalled();
+    expect(JSON.stringify([otro, ajeno, malo])).not.toContain('CENTINELA');
   });
 
   it('la clave va del IPC al almacén; el renderer solo ve {configurada, final}', async () => {
@@ -3021,6 +4445,8 @@ describe('IPC de versiones e instancias (Task 19)', () => {
     for (const r of [
       'catalogo.versiones',
       'catalogo.silenciar',
+      'catalogo.herramientas',
+      'catalogo.lenguajesSistema',
       'instalador.desinstalar',
       'instancias.lista',
       'instancias.crear',
@@ -3042,6 +4468,32 @@ describe('IPC de versiones e instancias (Task 19)', () => {
     }
   });
 
+  it('catalogo.herramientas no recibe argumentos del renderer y devuelve el resumen del núcleo', async () => {
+    const { llamar, n } = montar();
+    const resumen = [{ servicio: 'node', versiones: ['22.3.0'], activa: '22.3.0' }];
+    n['herramientasInstaladas']!.mockResolvedValue(resumen);
+    const r = await llamar('catalogo.herramientas', 'node', { rama: '22' });
+    expect(r.ok).toBe(true);
+    expect(r.valor).toEqual(resumen);
+    expect(n['herramientasInstaladas']).toHaveBeenCalledWith();
+  });
+
+  it('catalogo.lenguajesSistema solo admite un booleano (o nada) y no deja pasar rutas ni órdenes', async () => {
+    const { llamar, n } = montar();
+    const sistema = [
+      { servicio: 'node', ruta: 'C:/Program Files/nodejs/node.exe', version: '22.3.0' },
+    ];
+    n['lenguajesDelSistema']!.mockResolvedValue(sistema);
+    expect((await llamar('catalogo.lenguajesSistema')).valor).toEqual(sistema);
+    expect(n['lenguajesDelSistema']).toHaveBeenLastCalledWith(false);
+    expect((await llamar('catalogo.lenguajesSistema', true)).ok).toBe(true);
+    expect(n['lenguajesDelSistema']).toHaveBeenLastCalledWith(true);
+    for (const malo of ['C:/x/node.exe', 1, { refrescar: true }, ['--version']]) {
+      expect((await llamar('catalogo.lenguajesSistema', malo)).ok).toBe(false);
+    }
+    expect(n['lenguajesDelSistema']).toHaveBeenCalledTimes(2);
+  });
+
   it('catalogo.versiones valida servicio y filtro (solo rama/todas/refrescar)', async () => {
     const { llamar, n } = montar();
     expect((await llamar('catalogo.versiones', 'mysql', { rama: '8.4', todas: true })).ok).toBe(
@@ -3053,10 +4505,14 @@ describe('IPC de versiones e instancias (Task 19)', () => {
       ['../php'],
       ['mysql', { url: 'https://x' }],
       ['mysql', { rama: '../8' }],
+      ['mysql', { sinSoporte: 'si' }],
     ]) {
       expect((await llamar('catalogo.versiones', ...malo)).ok).toBe(false);
     }
     expect(n['versionesServicio']).toHaveBeenCalledTimes(1);
+    // «Versiones antiguas» (G5a): sin soporte, sin previews.
+    expect((await llamar('catalogo.versiones', 'php', { sinSoporte: true })).ok).toBe(true);
+    expect(n['versionesServicio']).toHaveBeenLastCalledWith('php', { sinSoporte: true });
   });
 
   it('instalador.instalar: fuera del catálogo falla; sin confirmar sin huella no se confirma', async () => {
@@ -3069,7 +4525,8 @@ describe('IPC de versiones e instancias (Task 19)', () => {
     inst.mockRejectedValueOnce(new ErrorWolf('catalogo.sin_huella', 'sin huella'));
     const sin = await llamar('instalador.instalar', { servicio: 'mysql', version: '1.28.0' });
     expect(sin.error?.codigo).toBe('catalogo.sin_huella');
-    expect(inst.mock.lastCall).toHaveLength(1);
+    // Sin `confirmarSinHuella`: solo la señal de cancelar.
+    expect(inst.mock.lastCall?.[1]).toEqual({ senal: expect.any(AbortSignal) });
     // Solo `true` exacto confirma.
     for (const c of ['true', 1, {}]) {
       const r = await llamar('instalador.instalar', {
@@ -3982,5 +5439,664 @@ describe('D38c: «Datos de conexión» no lleva secretos; la clave sale solo por
     }
     expect(f['bloqueEnvBd']).toHaveBeenCalledTimes(1);
     expect(f['bloqueEnvSitio']).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('IPC de la lectura en voz alta con un proveedor', () => {
+  // Clave claramente falsa; nunca debe salir del proceso principal.
+  const CLAVE = 'sk-falso-CENTINELA-lectura-000000000wxyz';
+
+  function montar(error?: Error) {
+    const { ipcMain, canales } = ipcFalso();
+    const { nucleo, crudo } = nucleoFalso();
+    const lecturaNube = {
+      estado: vi.fn(async (hay: (id: string) => boolean) => ({ conClave: hay('ia:openai') })),
+      guardar: vi.fn(async (c: unknown) => c),
+      sintetizar: vi.fn(
+        async (_texto: string, o: { clave(id: string): Promise<string | null> }) => {
+          const k = await o.clave('openai');
+          if (error) throw error;
+          return new Uint8Array([82, 73, 70, 70, k ? 1 : 0]);
+        },
+      ),
+    };
+    (crudo as unknown as Record<string, unknown>)['lecturaNube'] = lecturaNube;
+    const secretos = {
+      leer: vi.fn(async (id: string) => (id === 'ia:openai' ? CLAVE : null)),
+      hay: vi.fn((id: string) => id === 'ia:openai'),
+    };
+    registrarIpc(nucleo, ipcMain, ventanaFalsa().ventana, sistema, () => true, undefined, {
+      secretos: secretos as never,
+    });
+    const llamar = async (ruta: string, ...args: unknown[]) =>
+      (await canales.get(`entorno:${ruta}`)!({}, ...args)) as {
+        ok: boolean;
+        valor?: unknown;
+        error?: { mensaje: string; codigo?: string };
+      };
+    return { llamar, lecturaNube, secretos };
+  }
+
+  it('la clave la lee el proceso principal del almacén y no vuelve a la ventana', async () => {
+    const { llamar, lecturaNube, secretos } = montar();
+    const r = await llamar('lecturaNube.sintetizar', { texto: 'Hola', origen: 'chat' });
+    expect(r.ok).toBe(true);
+    expect(secretos.leer).toHaveBeenCalledWith('ia:openai');
+    expect(lecturaNube.sintetizar).toHaveBeenCalledWith(
+      'Hola',
+      expect.objectContaining({ origen: 'chat' }),
+    );
+    expect(JSON.stringify(r)).not.toContain(CLAVE);
+    expect((await llamar('lecturaNube.estado')).ok).toBe(true);
+  });
+
+  it('un error del proveedor sale sin la clave', async () => {
+    const { llamar } = montar(new ErrorWolf('ia.respuesta_rara', `respuesta rara ${CLAVE}`));
+    const r = await llamar('lecturaNube.sintetizar', { texto: 'Hola', origen: 'zenpas' });
+    expect(r.ok).toBe(false);
+    expect(JSON.stringify(r)).not.toContain(CLAVE);
+  });
+
+  it('el aviso de la nube solo vale con true; argumentos de más o fuera de lista no llegan al núcleo', async () => {
+    const { llamar, lecturaNube } = montar();
+    await llamar('lecturaNube.guardar', { proveedorId: 'openai' }, 'true');
+    expect(lecturaNube.guardar).toHaveBeenLastCalledWith(
+      { proveedorId: 'openai' },
+      { confirmadoNube: false },
+    );
+    await llamar('lecturaNube.guardar', { proveedorId: 'openai', voz: 'nova' }, true);
+    expect(lecturaNube.guardar).toHaveBeenLastCalledWith(
+      { proveedorId: 'openai', voz: 'nova' },
+      { confirmadoNube: true },
+    );
+    const malas: [string, unknown[]][] = [
+      ['lecturaNube.guardar', [{ proveedorId: 'openai', clave: CLAVE }, true]],
+      ['lecturaNube.guardar', [{ modelo: 7 }]],
+      ['lecturaNube.sintetizar', [{ texto: '', origen: 'chat' }]],
+      ['lecturaNube.sintetizar', [{ texto: 'a'.repeat(5000), origen: 'chat' }]],
+      ['lecturaNube.sintetizar', [{ texto: 'hola', origen: 'telegram' }]],
+      ['lecturaNube.sintetizar', [{ texto: 'hola', origen: 'chat', clave: CLAVE }]],
+    ];
+    for (const [ruta, args] of malas) {
+      const r = await llamar(ruta, ...args);
+      expect(r.error?.codigo, `${ruta} ${JSON.stringify(args)}`).toBe('voz.argumento_invalido');
+    }
+    expect(lecturaNube.guardar).toHaveBeenCalledTimes(2);
+    expect(lecturaNube.sintetizar).not.toHaveBeenCalled();
+  });
+
+  it('los marcadores hablados llegan al núcleo; uno que parece una ruta no se acepta', async () => {
+    const { llamar, lecturaNube } = montar();
+    const marcadores = { ruta: 'una ruta', clave: 'una clave' };
+    expect(
+      (await llamar('lecturaNube.sintetizar', { texto: 'Hola', origen: 'chat', marcadores })).ok,
+    ).toBe(true);
+    expect(lecturaNube.sintetizar).toHaveBeenCalledWith(
+      'Hola',
+      expect.objectContaining({ marcadores }),
+    );
+    for (const malo of [
+      { ruta: 'C:\\x', clave: 'una clave' },
+      { ruta: 'una ruta', clave: 'x'.repeat(41) },
+      { ruta: 'una ruta', clave: 'una clave', otra: 'x' },
+      'una ruta',
+    ]) {
+      const r = await llamar('lecturaNube.sintetizar', {
+        texto: 'Hola',
+        origen: 'chat',
+        marcadores: malo,
+      });
+      expect(r.error?.codigo, JSON.stringify(malo)).toBe('voz.argumento_invalido');
+    }
+    expect(lecturaNube.sintetizar).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('IPC de los proveedores de voz (Azure, ElevenLabs) y de las voces de Windows (P4a)', () => {
+  // Clave claramente falsa; nunca debe salir del proceso principal.
+  const CLAVE = 'azure-falsa-CENTINELA-voz-0000000000wxyz';
+
+  function montar(error?: Error) {
+    const { ipcMain, canales } = ipcFalso();
+    const { nucleo, crudo } = nucleoFalso();
+    const vocesNube = {
+      estado: vi.fn(async (hay: (p: string) => boolean) => ({
+        azure: hay('azure'),
+        elevenlabs: hay('elevenlabs'),
+      })),
+      guardar: vi.fn(async () => ({})),
+      voces: vi.fn(async (_p: string, o: { clave: string | null }) => {
+        if (error) throw error;
+        return [{ id: 'es-CO-GonzaloNeural', conClave: o.clave !== null }];
+      }),
+      sintetizar: vi.fn(async (_p: unknown, o: { clave: string | null }) => {
+        if (error) throw error;
+        return new Uint8Array([82, 73, 70, 70, o.clave ? 1 : 0]);
+      }),
+    };
+    const vocesWindows = {
+      listar: vi.fn(async () => [{ id: 'sapi:Microsoft Sabina Desktop' }]),
+      sintetizar: vi.fn(async () => ({
+        wav: new Uint8Array([1]),
+        segundos: 1,
+        frecuenciaHz: 16000,
+      })),
+      cancelar: vi.fn(),
+    };
+    Object.assign(crudo as unknown as Record<string, unknown>, { vocesNube, vocesWindows });
+    const guardadas = new Map<string, string>([['voz:azure', CLAVE]]);
+    const secretos = {
+      leer: vi.fn(async (id: string) => guardadas.get(id) ?? null),
+      hay: vi.fn((id: string) => guardadas.has(id)),
+      guardar: vi.fn(async (id: string, v: string) => void guardadas.set(id, v)),
+      borrar: vi.fn(async (id: string) => void guardadas.delete(id)),
+    };
+    registrarIpc(nucleo, ipcMain, ventanaFalsa().ventana, sistema, () => true, undefined, {
+      secretos: secretos as never,
+    });
+    const llamar = async (ruta: string, ...args: unknown[]) =>
+      (await canales.get(`entorno:${ruta}`)!({}, ...args)) as {
+        ok: boolean;
+        valor?: unknown;
+        error?: { mensaje: string; codigo?: string };
+      };
+    return { llamar, vocesNube, vocesWindows, secretos, guardadas };
+  }
+
+  it('la clave se guarda cifrada con su id, la lee solo el proceso principal y nunca vuelve', async () => {
+    const { llamar, vocesNube, secretos, guardadas } = montar();
+    const e = await llamar('vocesNube.estado');
+    expect(e.valor).toEqual({ azure: true, elevenlabs: false });
+    const g = await llamar('vocesNube.guardarClave', 'elevenlabs', `  ${CLAVE}-11  `);
+    expect(g.ok).toBe(true);
+    expect(g.valor).toBeUndefined();
+    expect(secretos.guardar).toHaveBeenCalledWith('voz:elevenlabs', `${CLAVE}-11`);
+    const v = await llamar('vocesNube.voces', 'azure');
+    expect(v.valor).toEqual([{ id: 'es-CO-GonzaloNeural', conClave: true }]);
+    expect(secretos.leer).toHaveBeenCalledWith('voz:azure');
+    const r = await llamar('vocesNube.sintetizar', {
+      proveedor: 'azure',
+      voz: 'es-CO-GonzaloNeural',
+      texto: 'Hola',
+      origen: 'chat',
+      velocidad: 1.2,
+      marcadores: { ruta: 'una ruta', clave: 'una clave' },
+    });
+    expect(r.ok).toBe(true);
+    expect(vocesNube.sintetizar).toHaveBeenCalledWith(
+      { proveedor: 'azure', voz: 'es-CO-GonzaloNeural', texto: 'Hola', velocidad: 1.2 },
+      expect.objectContaining({
+        origen: 'chat',
+        clave: CLAVE,
+        marcadores: { ruta: 'una ruta', clave: 'una clave' },
+      }),
+    );
+    for (const x of [e, g, v, r]) expect(JSON.stringify(x)).not.toContain(CLAVE);
+    // Borrar la clave y quitar el proveedor (que también la borra, y antes que la configuración).
+    await llamar('vocesNube.borrarClave', 'elevenlabs');
+    expect(guardadas.has('voz:elevenlabs')).toBe(false);
+    await llamar('vocesNube.guardar', 'azure', null);
+    expect(secretos.borrar).toHaveBeenLastCalledWith('voz:azure');
+    expect(vocesNube.guardar).toHaveBeenLastCalledWith('azure', null, { confirmadoNube: false });
+  });
+
+  it('el aviso solo vale con true y lo que no tiene buena forma no llega al núcleo ni al almacén', async () => {
+    const { llamar, vocesNube, vocesWindows, secretos } = montar();
+    await llamar('vocesNube.guardar', 'azure', { region: 'eastus' }, 'true');
+    expect(vocesNube.guardar).toHaveBeenLastCalledWith(
+      'azure',
+      { region: 'eastus' },
+      { confirmadoNube: false },
+    );
+    await llamar('vocesNube.guardar', 'azure', { region: 'eastus' }, true);
+    expect(vocesNube.guardar).toHaveBeenLastCalledWith(
+      'azure',
+      { region: 'eastus' },
+      { confirmadoNube: true },
+    );
+    const p = { proveedor: 'azure', voz: 'es-CO-GonzaloNeural', texto: 'Hola', origen: 'chat' };
+    const malas: [string, unknown[]][] = [
+      ['vocesNube.guardar', ['google', { region: 'eastus' }, true]],
+      ['vocesNube.guardar', ['azure', { region: 'eastus', clave: CLAVE }, true]],
+      ['vocesNube.guardar', ['azure', { region: 7 }, true]],
+      ['vocesNube.guardar', ['azure', 'eastus', true]],
+      ['vocesNube.guardarClave', ['ia:openai', CLAVE]],
+      ['vocesNube.borrarClave', ['../github']],
+      ['vocesNube.voces', ['otro']],
+      ['vocesNube.sintetizar', [{ ...p, proveedor: 'edge' }]],
+      ['vocesNube.sintetizar', [{ ...p, voz: '../v1' }]],
+      ['vocesNube.sintetizar', [{ ...p, voz: 'es-CO Gonzalo' }]],
+      ['vocesNube.sintetizar', [{ ...p, texto: '' }]],
+      ['vocesNube.sintetizar', [{ ...p, texto: 'a'.repeat(5000) }]],
+      ['vocesNube.sintetizar', [{ ...p, origen: 'telegram' }]],
+      ['vocesNube.sintetizar', [{ ...p, velocidad: 9 }]],
+      ['vocesNube.sintetizar', [{ ...p, clave: CLAVE }]],
+      ['vocesNube.sintetizar', [{ ...p, marcadores: { ruta: 'C:\\x', clave: 'una clave' } }]],
+      ['vocesWindows.sintetizar', [{ voz: 'Microsoft Sabina', texto: 'Hola' }]],
+      ['vocesWindows.sintetizar', [{ voz: "sapi:x'; calc", texto: 'Hola' }]],
+      ['vocesWindows.sintetizar', [{ voz: 'onecore:..\\x', texto: 'Hola' }]],
+      ['vocesWindows.sintetizar', [{ voz: 'sapi:Microsoft Sabina Desktop', texto: '' }]],
+      [
+        'vocesWindows.sintetizar',
+        [{ voz: 'sapi:Microsoft Sabina Desktop', texto: 'a'.repeat(5001) }],
+      ],
+      [
+        'vocesWindows.sintetizar',
+        [{ voz: 'sapi:Microsoft Sabina Desktop', texto: 'a', velocidad: 3 }],
+      ],
+      [
+        'vocesWindows.sintetizar',
+        [{ voz: 'sapi:Microsoft Sabina Desktop', texto: 'a', archivo: 'C:\\x.wav' }],
+      ],
+    ];
+    for (const [ruta, args] of malas) {
+      const r = await llamar(ruta, ...args);
+      expect(r.error?.codigo, `${ruta} ${JSON.stringify(args)}`).toBe('voz.argumento_invalido');
+    }
+    // Una clave con espacios dentro no se guarda.
+    const mala = await llamar('vocesNube.guardarClave', 'azure', 'con espacio dentro');
+    expect(mala.error?.codigo).toBe('ia.clave_mal_formada');
+    expect(vocesNube.guardar).toHaveBeenCalledTimes(2);
+    expect(vocesNube.sintetizar).not.toHaveBeenCalled();
+    expect(vocesNube.voces).not.toHaveBeenCalled();
+    expect(vocesWindows.sintetizar).not.toHaveBeenCalled();
+    expect(secretos.guardar).not.toHaveBeenCalled();
+    expect(secretos.borrar).not.toHaveBeenCalled();
+  });
+
+  it('un error del proveedor sale sin la clave', async () => {
+    const { llamar } = montar(new ErrorWolf('ia.respuesta_rara', `respuesta rara ${CLAVE}`));
+    for (const r of [
+      await llamar('vocesNube.voces', 'azure'),
+      await llamar('vocesNube.sintetizar', {
+        proveedor: 'azure',
+        voz: 'es-CO-GonzaloNeural',
+        texto: 'Hola',
+        origen: 'zenpas',
+      }),
+    ]) {
+      expect(r.ok).toBe(false);
+      expect(r.error?.codigo).toBe('ia.respuesta_rara');
+      expect(JSON.stringify(r)).not.toContain(CLAVE);
+    }
+  });
+
+  it('las voces de Windows se listan y leen sin pasar por el almacén de claves', async () => {
+    const { llamar, vocesWindows, secretos } = montar();
+    expect((await llamar('vocesWindows.listar')).valor).toEqual([
+      { id: 'sapi:Microsoft Sabina Desktop' },
+    ]);
+    const r = await llamar('vocesWindows.sintetizar', {
+      voz: 'onecore:MSTTS_V110_esMX_RaulM',
+      texto: 'Hola',
+    });
+    expect(r.ok).toBe(true);
+    expect(vocesWindows.sintetizar).toHaveBeenCalledWith({
+      voz: 'onecore:MSTTS_V110_esMX_RaulM',
+      texto: 'Hola',
+      velocidad: 1,
+    });
+    await llamar('vocesWindows.cancelar');
+    expect(vocesWindows.cancelar).toHaveBeenCalledTimes(1);
+    expect(secretos.leer).not.toHaveBeenCalled();
+  });
+
+  it('«Escuchar»: la muestra va en el idioma de la voz y solo como prueba', async () => {
+    const { llamar, vocesNube, vocesWindows } = montar();
+    await llamar('vocesWindows.sintetizar', {
+      voz: 'sapi:Microsoft Sabina Desktop',
+      muestra: 'es-MX',
+    });
+    expect(vocesWindows.sintetizar).toHaveBeenLastCalledWith({
+      voz: 'sapi:Microsoft Sabina Desktop',
+      texto: 'Hola, esta es una prueba de mi voz. Así sonarán las respuestas.',
+      velocidad: 1,
+    });
+    const p = { proveedor: 'azure', voz: 'tr-TR-EmelNeural', origen: 'prueba' };
+    await llamar('vocesNube.sintetizar', { ...p, muestra: 'tr-TR' });
+    expect(vocesNube.sintetizar).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        texto: 'Merhaba, bu sesimin bir denemesi. Yanıtlar böyle duyulacak.',
+      }),
+      expect.objectContaining({ origen: 'prueba' }),
+    );
+    // Un idioma sin muestra propia suena en inglés; uno con mala forma no pasa.
+    await llamar('vocesNube.sintetizar', { ...p, muestra: 'sv-SE' });
+    expect(vocesNube.sintetizar).toHaveBeenLastCalledWith(
+      expect.objectContaining({ texto: expect.stringContaining('this is a test of my voice') }),
+      expect.anything(),
+    );
+    for (const mala of [
+      { ...p, muestra: '../x' },
+      { ...p, muestra: 'es', texto: 'Hola' },
+      { ...p, muestra: 'es', origen: 'chat' },
+      { ...p, muestra: 7 },
+    ]) {
+      const r = await llamar('vocesNube.sintetizar', mala);
+      expect(r.error?.codigo, JSON.stringify(mala)).toBe('voz.argumento_invalido');
+    }
+    const r = await llamar('vocesWindows.sintetizar', {
+      voz: 'sapi:Microsoft Sabina Desktop',
+      muestra: 'es',
+      texto: 'Hola',
+    });
+    expect(r.error?.codigo).toBe('voz.argumento_invalido');
+    expect(vocesNube.sintetizar).toHaveBeenCalledTimes(2);
+    expect(vocesWindows.sintetizar).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('IPC de la voz: cada ventana cancela solo lo suyo y al cerrarse se corta todo', () => {
+  function emisor() {
+    let destruido: (() => void) | null = null;
+    return {
+      ev: {
+        sender: { once: (_e: string, fn: () => void) => void (destruido = fn) },
+      },
+      destruir: () => destruido?.(),
+    };
+  }
+
+  function montar() {
+    const { ipcMain, canales } = ipcFalso();
+    const { nucleo, crudo } = nucleoFalso();
+    const senales: AbortSignal[] = [];
+    const esperarAborto = (s: AbortSignal | undefined) =>
+      new Promise((_r, rechazar) => {
+        senales.push(s!);
+        s!.addEventListener('abort', () => rechazar(new ErrorWolf('ia.cancelado', 'cancelado')));
+      });
+    const lecturaNube = {
+      estado: vi.fn(),
+      guardar: vi.fn(),
+      sintetizar: vi.fn(async (_t: string, o: { senal?: AbortSignal }) => esperarAborto(o.senal)),
+    };
+    const dictado = {
+      estado: vi.fn(),
+      guardar: vi.fn(),
+      transcribir: vi.fn(async (_a: unknown, o: { senal?: AbortSignal }) => esperarAborto(o.senal)),
+    };
+    (crudo as unknown as Record<string, unknown>)['lecturaNube'] = lecturaNube;
+    (crudo as unknown as Record<string, unknown>)['dictado'] = dictado;
+    const baja = registrarIpc(nucleo, ipcMain, ventanaFalsa().ventana, sistema);
+    const llamar = (ev: unknown, ruta: string, ...args: unknown[]) =>
+      canales.get(`entorno:${ruta}`)!(ev, ...args) as Promise<{ ok: boolean }>;
+    const leer = (ev: unknown) =>
+      llamar(ev, 'lecturaNube.sintetizar', { texto: 'Hola', origen: 'chat' });
+    const dictar = (ev: unknown) =>
+      llamar(ev, 'dictado.transcribir', {
+        audio: new Uint8Array(wavMinimo()),
+        origen: 'chat',
+        idioma: 'es',
+      });
+    return { llamar, leer, dictar, senales, baja };
+  }
+
+  /** WAV de 16 bits mono, lo justo para pasar la validación del canal. */
+  function wavMinimo(): Uint8Array {
+    const datos = 3200;
+    const b = Buffer.alloc(44 + datos);
+    b.write('RIFF', 0, 'latin1');
+    b.writeUInt32LE(36 + datos, 4);
+    b.write('WAVE', 8, 'latin1');
+    b.write('fmt ', 12, 'latin1');
+    b.writeUInt32LE(16, 16);
+    b.writeUInt16LE(1, 20);
+    b.writeUInt16LE(1, 22);
+    b.writeUInt32LE(16000, 24);
+    b.writeUInt32LE(32000, 28);
+    b.writeUInt16LE(2, 32);
+    b.writeUInt16LE(16, 34);
+    b.write('data', 36, 'latin1');
+    b.writeUInt32LE(datos, 40);
+    return new Uint8Array(b);
+  }
+
+  it('«cancelar» de otra ventana no corta la lectura de esta; una nueva de la misma, sí', async () => {
+    const { llamar, leer, senales } = montar();
+    const a = emisor();
+    const b = emisor();
+    const lecturaA = leer(a.ev);
+    await vi.waitFor(() => expect(senales).toHaveLength(1));
+    await llamar(b.ev, 'lecturaNube.cancelar');
+    expect(senales[0]!.aborted).toBe(false);
+    const lecturaB = leer(b.ev);
+    await vi.waitFor(() => expect(senales).toHaveLength(2));
+    expect(senales[0]!.aborted).toBe(false);
+    const lecturaA2 = leer(a.ev);
+    await vi.waitFor(() => expect(senales).toHaveLength(3));
+    expect(senales[0]!.aborted).toBe(true);
+    expect(senales[1]!.aborted).toBe(false);
+    expect((await lecturaA).ok).toBe(false);
+    await llamar(a.ev, 'lecturaNube.cancelar');
+    expect(senales[2]!.aborted).toBe(true);
+    expect(senales[1]!.aborted).toBe(false);
+    await llamar(b.ev, 'lecturaNube.cancelar');
+    await Promise.all([lecturaB, lecturaA2]);
+  });
+
+  it('al destruirse la ventana se cortan su lectura y su dictado', async () => {
+    const { leer, dictar, senales } = montar();
+    const a = emisor();
+    const otra = emisor();
+    const l = leer(a.ev);
+    const d = dictar(a.ev);
+    const lo = leer(otra.ev);
+    await vi.waitFor(() => expect(senales).toHaveLength(3));
+    a.destruir();
+    expect(senales[0]!.aborted).toBe(true);
+    expect(senales[1]!.aborted).toBe(true);
+    expect(senales[2]!.aborted).toBe(false);
+    await Promise.all([l, d]);
+    otra.destruir();
+    await lo;
+  });
+
+  it('al cerrar el IPC se cortan la lectura en la nube y el dictado en curso', async () => {
+    const { leer, dictar, senales, baja } = montar();
+    const a = emisor();
+    const l = leer(a.ev);
+    const d = dictar(a.ev);
+    await vi.waitFor(() => expect(senales).toHaveLength(2));
+    baja();
+    expect(senales.every((s) => s.aborted)).toBe(true);
+    expect((await l).ok).toBe(false);
+    expect((await d).ok).toBe(false);
+  });
+});
+
+describe('IPC de exportar e importar un proyecto (.wolfcore)', () => {
+  const CLAVE = 'contraseña larga de prueba';
+
+  function montar(conCifrado = true) {
+    const { ipcMain, canales } = ipcFalso();
+    const { nucleo, crudo } = nucleoFalso();
+    const metodos = {
+      vistaExportarProyecto: vi.fn(async () => ({ bytesEstimados: 1 })),
+      exportarProyecto: vi.fn(async () => ({ archivo: 'x', bytes: 1 })),
+      vistaImportarProyecto: vi.fn(async () => ({ dominio: 'tienda.test' })),
+      requisitosImportarProyecto: vi.fn(async () => []),
+      importarProyecto: vi.fn(
+        async (
+          ...args: [string, unknown, ((sitioId: string, clave: string) => Promise<void>)?]
+        ) => ({ sitioId: args.length > 0 ? 'nuevo' : '' }),
+      ),
+    };
+    Object.assign(crudo, metodos);
+    crudo.sitios.listar.mockResolvedValue([{ id: 's1', dominio: 'Tienda.test' }] as never);
+    const secretos = {
+      guardar: vi.fn(async () => undefined),
+      disponible: vi.fn(() => conCifrado),
+    };
+    registrarIpc(nucleo, ipcMain, ventanaFalsa().ventana, sistema, () => true, undefined, {
+      secretos: secretos as never,
+    });
+    const llamar = async (ruta: string, ...a: unknown[]) =>
+      (await canales.get(`entorno:${ruta}`)!({}, ...a)) as {
+        ok: boolean;
+        valor?: unknown;
+        error?: { mensaje: string; codigo?: string };
+      };
+    return { ...metodos, secretos, llamar };
+  }
+
+  const carpeta = path.join(os.tmpdir(), 'pel ipc portátil ñ');
+  const archivo = path.join(carpeta, 'tienda.wolfcore');
+  const pedido = { sitioId: 's1', base: true, archivos: true, env: false };
+
+  it('la vista previa valida el pedido y exportar exige el destino del diálogo de guardar', async () => {
+    const m = montar();
+    for (const malo of [null, {}, { ...pedido, base: 'si' }, { ...pedido, destino: archivo }]) {
+      expect((await m.llamar('proyectoPortable.vistaExportar', malo)).ok).toBe(false);
+    }
+    expect((await m.llamar('proyectoPortable.vistaExportar', pedido)).ok).toBe(true);
+    expect(m.vistaExportarProyecto).toHaveBeenCalledTimes(1);
+    expect(m.vistaExportarProyecto).toHaveBeenCalledWith(pedido);
+
+    // Una ruta que no salió del diálogo no se acepta.
+    const sinDialogo = await m.llamar('proyectoPortable.exportar', {
+      ...pedido,
+      destino: archivo,
+      clave: null,
+    });
+    expect(sinDialogo.ok).toBe(false);
+    // El diálogo propone el nombre a partir del dominio del proyecto, que debe existir.
+    expect((await m.llamar('proyectoPortable.elegirDestino', 'otro')).ok).toBe(false);
+    sistema.guardarArchivo.mockResolvedValueOnce(archivo);
+    expect((await m.llamar('proyectoPortable.elegirDestino', 's1')).valor).toBe(archivo);
+    expect(sistema.guardarArchivo).toHaveBeenLastCalledWith('tienda.test.wolfcore', ['wolfcore']);
+    for (const malo of [
+      { ...pedido, archivos: undefined, destino: archivo, clave: null },
+      { ...pedido, destino: archivo, clave: 5 },
+      { ...pedido, destino: archivo, clave: null, extra: 1 },
+    ]) {
+      expect((await m.llamar('proyectoPortable.exportar', malo)).ok).toBe(false);
+    }
+    expect(m.exportarProyecto).not.toHaveBeenCalled();
+    const bien = { ...pedido, env: true, destino: archivo, clave: CLAVE };
+    expect((await m.llamar('proyectoPortable.exportar', bien)).ok).toBe(true);
+    expect(m.exportarProyecto).toHaveBeenCalledWith(bien);
+    // Un destino elegido para guardar no sirve como archivo que importar.
+    expect((await m.llamar('proyectoPortable.vistaImportar', archivo)).ok).toBe(false);
+  });
+
+  it('la contraseña nunca vuelve en un error', async () => {
+    const m = montar();
+    sistema.guardarArchivo.mockResolvedValueOnce(archivo);
+    await m.llamar('proyectoPortable.elegirDestino', 's1');
+    m.exportarProyecto.mockRejectedValueOnce(new Error(`falló con ${CLAVE} en el mensaje`));
+    const r = await m.llamar('proyectoPortable.exportar', {
+      ...pedido,
+      env: true,
+      destino: archivo,
+      clave: CLAVE,
+    });
+    expect(r.ok).toBe(false);
+    expect(JSON.stringify(r)).not.toContain(CLAVE);
+  });
+
+  it('el archivo que se importa solo sale de su diálogo o de soltarlo, y debe ser .wolfcore', async () => {
+    const m = montar();
+    expect((await m.llamar('proyectoPortable.vistaImportar', archivo)).ok).toBe(false);
+    expect((await m.llamar('proyectoPortable.requisitos', archivo)).ok).toBe(false);
+    for (const malo of [
+      'relativo.wolfcore',
+      path.join(carpeta, 'otro.zip'),
+      `${carpeta}${path.sep}..${path.sep}x.wolfcore`,
+      '\\\\servidor\\recurso\\x.wolfcore',
+      5,
+      '',
+    ]) {
+      expect((await m.llamar('proyectoPortable.soltado', malo)).ok, String(malo)).toBe(false);
+    }
+    expect((await m.llamar('proyectoPortable.soltado', archivo)).valor).toBe(archivo);
+    expect((await m.llamar('proyectoPortable.vistaImportar', archivo)).ok).toBe(true);
+    expect((await m.llamar('proyectoPortable.requisitos', archivo)).ok).toBe(true);
+    expect(m.vistaImportarProyecto).toHaveBeenCalledWith(archivo);
+    // Un archivo elegido con el diálogo general no vale: solo el de proyectos.
+    const otro = path.join(carpeta, 'otro.wolfcore');
+    sistema.elegirArchivo.mockResolvedValueOnce(otro);
+    await m.llamar('sistema.elegirArchivo');
+    expect((await m.llamar('proyectoPortable.vistaImportar', otro)).ok).toBe(false);
+    sistema.elegirArchivo.mockResolvedValueOnce(otro);
+    expect((await m.llamar('proyectoPortable.elegirArchivo')).valor).toBe(otro);
+    expect(sistema.elegirArchivo).toHaveBeenLastCalledWith(['wolfcore']);
+    expect((await m.llamar('proyectoPortable.vistaImportar', otro)).ok).toBe(true);
+  });
+
+  it('importar exige confirmado, carpeta de un diálogo y opciones de su tipo', async () => {
+    const m = montar();
+    await m.llamar('proyectoPortable.soltado', archivo);
+    const o = {
+      origen: 'paquete',
+      carpeta,
+      nombreCarpeta: 'tienda niño',
+      dominio: 'tienda.test',
+      restaurarBase: true,
+      usarEnv: true,
+      clave: CLAVE,
+      instalarComposer: false,
+      instalarNpm: false,
+      confirmado: true,
+    };
+    // La carpeta todavía no salió de un diálogo.
+    expect((await m.llamar('proyectoPortable.importar', archivo, o)).ok).toBe(false);
+    sistema.elegirCarpeta.mockResolvedValueOnce(carpeta);
+    await m.llamar('sistema.elegirCarpeta');
+    for (const malo of [
+      { ...o, confirmado: 'true' },
+      { ...o, confirmado: undefined },
+      { ...o, origen: 'red' },
+      { ...o, nombreCarpeta: '../fuera' },
+      { ...o, nombreCarpeta: 'a\\b' },
+      { ...o, nombreCarpeta: undefined },
+      { ...o, origen: 'carpeta' },
+      { ...o, dominio: '' },
+      { ...o, restaurarBase: 1 },
+      { ...o, nombreBase: 'mala; DROP' },
+      { ...o, instalarComposer: 'si' },
+      { ...o, clave: 7 },
+      { ...o, guardarClave: 'x' },
+      { ...o, carpeta: path.join(carpeta, 'otra') },
+    ]) {
+      const r = await m.llamar('proyectoPortable.importar', archivo, malo);
+      expect(r.ok, JSON.stringify(malo)).toBe(false);
+    }
+    const otroArchivo = path.join(carpeta, 'x.wolfcore');
+    expect((await m.llamar('proyectoPortable.importar', otroArchivo, o)).ok).toBe(false);
+    expect(m.importarProyecto).not.toHaveBeenCalled();
+
+    expect(await m.llamar('proyectoPortable.importar', archivo, o)).toEqual({
+      ok: true,
+      valor: { sitioId: 'nuevo' },
+    });
+    expect(m.importarProyecto).toHaveBeenCalledWith(archivo, o, expect.any(Function));
+    // La clave del usuario de la base se guarda en el almacén del proceso principal.
+    await m.importarProyecto.mock.calls[0]![2]!('nuevo', 'clave-bd');
+    expect(m.secretos.guardar).toHaveBeenCalledWith('bd:nuevo', 'clave-bd');
+
+    m.importarProyecto.mockRejectedValueOnce(new Error(`mal: ${CLAVE}`));
+    const r = await m.llamar('proyectoPortable.importar', archivo, o);
+    expect(JSON.stringify(r)).not.toContain(CLAVE);
+  });
+
+  it('sin cifrado del sistema no se ofrece dónde guardar la clave de la base', async () => {
+    const m = montar(false);
+    await m.llamar('proyectoPortable.soltado', archivo);
+    sistema.elegirCarpeta.mockResolvedValueOnce(carpeta);
+    await m.llamar('sistema.elegirCarpeta');
+    const o = {
+      origen: 'carpeta',
+      carpeta,
+      dominio: 'tienda.test',
+      restaurarBase: false,
+      usarEnv: false,
+      clave: null,
+      instalarComposer: false,
+      instalarNpm: false,
+      confirmado: true,
+    };
+    expect((await m.llamar('proyectoPortable.importar', archivo, o)).ok).toBe(true);
+    expect(m.importarProyecto).toHaveBeenCalledWith(archivo, o, undefined);
   });
 });

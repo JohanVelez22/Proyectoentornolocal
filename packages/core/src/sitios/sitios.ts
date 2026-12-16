@@ -4,7 +4,8 @@ import path from 'node:path';
 import type { Almacen } from '../almacen';
 import type { Instalador } from '../catalogo/instalador';
 import type { Eventos, EventosNucleo } from '../eventos';
-import { DOMINIO_VALIDO } from '../hosts/bloque';
+import { ErrorWolf } from '../errores';
+import { exigirRutaAptaParaConfig } from '../rutaConfig';
 import type { GestorHttps } from '../https/certificados';
 import type { GestorHosts } from '../hosts/hosts';
 import { revisarVhost, type ContextoVhost, type ModoVhost } from '../nginx/editor';
@@ -13,10 +14,26 @@ import { nombreUpstreamSitio } from '../php/poolSitio';
 import { puertosPhp } from '../nginx/principal';
 import type { Rutas } from '../rutas';
 import type { ServicioNginx, UpstreamPhp } from '../servicios/nginx';
-import { SitioSchema, TIPOS_CON_PHP, TIPOS_PROXY, type Config, type Sitio } from '../tipos';
+import {
+  SitioSchema,
+  TIPOS_CON_PHP,
+  TIPOS_PROXY,
+  usaApache,
+  type Config,
+  type Sitio,
+} from '../tipos';
+import {
+  dominiosHostsDe,
+  dominiosHostsSitio,
+  nombresServidor,
+  subdominiosCompletos,
+} from './subdominios';
+import { mensajeProblemaDominio, problemaDominio } from './sufijos';
 
 export type ResultadoAplicar = {
   nginx: { ok: boolean; salida: string };
+  /** Apache (G5b): solo si hay algo que decir (falló o se reinició). */
+  apache?: { ok: boolean; salida: string };
   hosts: { ok: boolean; motivo?: string; comandoManual?: string };
   /**
    * Sitios con HTTPS pedido cuyo vhost salió solo en HTTP (puerto ocupado o sin autoridad de
@@ -41,11 +58,13 @@ export interface DepsSitios {
   eventos: Pick<Eventos<EventosNucleo>, 'emit'>;
   /** Sin esto, ningún sitio sale con HTTPS. */
   https?: Pick<GestorHttps, 'caCreada' | 'puertoUsable' | 'asegurarCertificado'> &
-    Partial<Pick<GestorHttps, 'ocupantePuerto'>>;
+    Partial<Pick<GestorHttps, 'ocupantePuerto' | 'cubre'>>;
   /** Reglas propias o vhost manual guardados que ya no pasan la revisión (se descartan). */
   avisarVhost?: (a: { sitio: string; modo: ModoVhost; motivo: string }) => void;
   /** Sitios que tenían HTTPS en su vhost y lo pierden al aplicar (el aviso nunca debe faltar). */
   avisarHttpsQuitado?: (a: { sitios: string[]; puerto: number; ocupadoPor: string }) => void;
+  /** Apache interno (G5b): reescribe su configuración (y lo reinicia si está encendido). */
+  apache?: { aplicar(): Promise<{ ok: boolean; salida: string }> };
   /** Puertos de los servicios internos que un vhost no puede usar de destino (sin los del sitio). */
   puertosInternos?: (cfg: Config, sitioId: string) => number[] | Promise<number[]>;
 }
@@ -98,8 +117,8 @@ export function upstreamsPara(
 
 const slug = (dominio: string): string =>
   dominio
-    .replace(/\.test$/, '')
     .toLowerCase()
+    .replace(/\.[a-z0-9-]+$/, '')
     .normalize('NFD')
     .replace(/\p{Diacritic}/gu, '')
     .replace(/[^a-z0-9]+/g, '-')
@@ -130,19 +149,24 @@ export class GestorSitios {
   }
 
   private async validar(datos: Omit<Sitio, 'id'>, otros: Sitio[], previo?: Sitio): Promise<void> {
-    if (!datos.dominio.endsWith('.test') || datos.dominio === '.test') {
-      throw new Error('El dominio debe terminar en .test');
-    }
-    if (datos.alias.some((a) => !a.endsWith('.test') || a === '.test')) {
-      throw new Error('El dominio debe terminar en .test');
-    }
+    // Cualquier extensión válida (RFC 1123): `.test` por defecto; las públicas (`.com`, `.dev`…)
+    // solo si el usuario confirmó que tapan el sitio real en este equipo (`dominioPublico`).
+    const confirmado = datos.dominioPublico === true;
     for (const d of [datos.dominio, ...datos.alias]) {
-      if (!DOMINIO_VALIDO.test(d)) {
-        throw new Error(
-          `Dominio inválido: ${d}. Use solo letras, números, guiones y puntos (sin tildes ni espacios).`,
+      const p = problemaDominio(d, { publicoConfirmado: confirmado });
+      if (p) {
+        throw new ErrorWolf(
+          p === 'confirmar_publico'
+            ? 'sitios.dominio_publico_sin_confirmar'
+            : 'sitios.dominio_invalido',
+          mensajeProblemaDominio(p, d),
+          { dominio: d },
         );
       }
     }
+    // La carpeta se escribe en la configuración del servidor web: solo rutas aptas (una que ya
+    // estaba guardada no impide editar otros campos; la plantilla la rechaza al generar).
+    if (!previo || previo.carpeta !== datos.carpeta) exigirRutaAptaParaConfig(datos.carpeta);
     if (datos.alias.includes(datos.dominio)) {
       throw new Error(`El alias ${datos.dominio} es igual al dominio del sitio`);
     }
@@ -150,6 +174,10 @@ export class GestorSitios {
     if (repetido) throw new Error(`El alias ${repetido} está repetido`);
     for (const p of [datos.dominio, ...datos.alias]) {
       if (otros.some((o) => o.dominio === p || o.alias.includes(p))) {
+        throw new Error(`Ya existe un sitio con el dominio ${p}`);
+      }
+      // Un subdominio concreto de otro sitio (G3c) ya tiene su línea en hosts y su vhost.
+      if (otros.some((o) => subdominiosCompletos(o).includes(p))) {
         throw new Error(`Ya existe un sitio con el dominio ${p}`);
       }
     }
@@ -295,17 +323,27 @@ export class GestorSitios {
     o: {
       /** Corre tras aplicar Nginx y ANTES de hosts (p. ej. volver a encender Nginx). */
       trasNginx?: (nginx: ResultadoAplicar['nginx']) => Promise<ResultadoAplicar['nginx']>;
+      /** Cambia la configuración dentro de la cola, justo antes de aplicar (lanza = nada cambia). */
+      cambio?: (c: Config) => void;
     } = {},
   ): Promise<ResultadoAplicar> {
-    const aplicado = await this.serializar(() => this.aplicarSinCola());
-    const { httpsPendiente, sitios } = aplicado;
+    const aplicado = await this.serializar(async () => {
+      // Un cambio de la configuración que debe ir en la misma cola que el aplicar (B7).
+      if (o.cambio) {
+        const cfg = await this.d.almacen.leer();
+        o.cambio(cfg);
+        await this.d.almacen.guardar(cfg);
+      }
+      return this.aplicarSinCola();
+    });
+    const { httpsPendiente, sitios, apache } = aplicado;
     // Los sitios ya están aplicados: la interfaz se entera sin esperar al UAC.
     this.d.eventos.emit('sitio:cambio', sitios);
     // Lo que no debe esperar a un UAC (encender Nginx) va antes de hosts.
     const nginx = o.trasNginx ? await o.trasNginx(aplicado.nginx) : aplicado.nginx;
     // Los hosts se sincronizan aunque nginx falle: una entrada sin vhost es inofensiva
     // y evita pedir otra vez permiso de administrador (UAC) más adelante.
-    const dominios = [...new Set(sitios.flatMap((s) => [s.dominio, ...s.alias]))].sort();
+    const dominios = [...dominiosHostsDe(sitios)].sort();
     let r: Awaited<ReturnType<DepsSitios['hosts']['sincronizar']>>;
     try {
       r = await this.d.hosts.sincronizar(dominios);
@@ -322,13 +360,13 @@ export class GestorSitios {
         if (
           s.https &&
           !httpsPendiente.includes(s.id) &&
-          [s.dominio, ...s.alias].some((d) => pendientes.has(d))
+          dominiosHostsSitio(s).some((d) => pendientes.has(d))
         ) {
           httpsPendiente.push(s.id);
         }
       }
     }
-    return { nginx, hosts, httpsPendiente };
+    return { nginx, hosts, httpsPendiente, ...(apache ? { apache } : {}) };
   }
 
   /**
@@ -429,7 +467,11 @@ export class GestorSitios {
     let https: { puerto: number; crt: string; key: string } | undefined;
     let httpsPendiente = false;
     if (s.https) {
-      if (usable && this.d.https) {
+      // Otra extensión (`tienda.local`) que la CA aún no cubre: el navegador rechazaría el
+      // certificado; queda en HTTP hasta que el usuario amplíe la CA (`ampliarCaParaSitios`).
+      const cubierto =
+        !usable || !this.d.https?.cubre || (await this.d.https.cubre(nombresServidor(s)));
+      if (usable && this.d.https && cubierto) {
         https = { puerto: cfg.https.puerto, ...(await this.d.https.asegurarCertificado(s)) };
       } else {
         httpsPendiente = true;
@@ -439,14 +481,18 @@ export class GestorSitios {
       acceso: this.d.rutas.logs('sitios', `${s.id}.access.log`),
       error: this.d.rutas.logs('sitios', `${s.id}.error.log`),
     };
+    // Sin Apache instalado no se genera el proxy hacia él: el sitio sigue servido por Nginx (B3).
+    const conApache =
+      usaApache(s) && (await this.d.instalador.instalados('apache').catch(() => [])).length > 0;
     const generado = generarVhost(s, {
       ...(https ? { https } : {}),
       puertoNginx: cfg.servicios.nginx.puerto,
+      ...(conApache ? { puertoApache: cfg.servicios.apache.puerto } : {}),
       rutasLogs: logs,
     });
     const contexto: ContextoVhost = {
       carpeta: s.carpeta,
-      dominios: [s.dominio, ...s.alias],
+      dominios: nombresServidor(s),
       puertoHttp: cfg.servicios.nginx.puerto,
       puertoHttps: cfg.https.puerto,
       puertosInternos: (await this.d.puertosInternos?.(cfg, s.id)) ?? [],
@@ -581,6 +627,7 @@ export class GestorSitios {
 
   private async aplicarSinCola(): Promise<{
     nginx: ResultadoAplicar['nginx'];
+    apache?: ResultadoAplicar['apache'];
     httpsPendiente: string[];
     sitios: Sitio[];
   }> {
@@ -657,6 +704,13 @@ No se pudo restaurar la configuración anterior: ${e instanceof Error ? e.messag
 
     if (nginx.ok) await this.avisarPerdidaHttps(cfg, pierdeHttps);
 
-    return { nginx, httpsPendiente, sitios: cfg.sitios };
+    // Apache va detrás de Nginx: con los vhosts ya aplicados se pone al día su configuración.
+    let apache: ResultadoAplicar['apache'];
+    if (nginx.ok && this.d.apache) {
+      const r = await this.d.apache.aplicar();
+      if (!r.ok || r.salida) apache = r;
+    }
+
+    return { nginx, httpsPendiente, sitios: cfg.sitios, ...(apache ? { apache } : {}) };
   }
 }

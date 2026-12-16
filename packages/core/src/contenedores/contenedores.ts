@@ -3,11 +3,41 @@ import path from 'node:path';
 import { ErrorWolf } from '../errores';
 import { sanear } from '../proyectos/recetas';
 import type { CapacidadesPlataforma, Ejecutor, Lanzador } from '../plataforma/tipos';
+import {
+  ACCIONES_COMPOSE,
+  buscarArchivoCompose,
+  interpretarConfigCompose,
+  huellaCompose,
+  mismaCarpetaCompose,
+  nombreProyectoCompose,
+  RE_HUELLA_COMPOSE,
+  validarNombreProyectoCompose,
+  type AccionCompose,
+  type AvisoCompose,
+  type RevisionCompose,
+} from './compose';
+import { MaquinaPodman, type ProgresoMaquinaPodman } from './maquinaPodman';
+import { IMAGEN_PRUEBA } from './imagenPrueba';
+import {
+  entradasJson,
+  enlacesWeb,
+  esIdImagen,
+  esReferenciaImagen,
+  interpretarImagenes,
+  interpretarUso,
+  interpretarVolumenes,
+  marcarUsoImagenes,
+  type Imagen,
+  type UsoContenedor,
+  type Volumen,
+} from './recursos';
 
 /**
- * Contenedores Docker y Podman (mínimo de la Etapa C): detectar el motor, listar, iniciar,
- * detener, reiniciar y seguir los registros. Nunca crea, borra ni descarga contenedores,
- * imágenes o volúmenes, ni toca compose.
+ * Contenedores Docker y Podman (Etapa C y G3a): detectar el motor, listar contenedores, imágenes
+ * y volúmenes, iniciar, detener, reiniciar, seguir los registros, quitar un contenedor detenido o
+ * una imagen sin uso (siempre con `confirmado === true`) y, por proyecto, `compose up -d` y
+ * `compose down` (sin `-v`: jamás se borra un volumen). Nunca hay `run`, `exec`, `--privileged`,
+ * el socket del motor montado, `--force` ni `system prune`.
  *
  * Todo pasa por la CLI del motor, sin shell: el ejecutable sale primero de su carpeta de
  * instalación conocida (la de la plataforma) y solo si no está, del PATH (riesgo aceptado y
@@ -40,6 +70,12 @@ export interface Contenedor {
   puertos: string[];
   /** Proyecto de compose (etiqueta `com.docker.compose.project` o la de podman-compose). */
   proyectoCompose: string | null;
+  /** Servicio dentro del proyecto de compose, si lo dice la etiqueta. */
+  servicioCompose: string | null;
+  /** Carpeta desde la que se levantó el proyecto de compose (etiqueta `working_dir`). */
+  carpetaCompose: string | null;
+  /** Direcciones `http(s)://localhost:puerto` de los puertos publicados que parecen páginas. */
+  enlaces: string[];
   /** Código de salida si se detuvo y el motor lo dice. */
   codigoSalida: number | null;
 }
@@ -63,10 +99,52 @@ export const ACCIONES_CONTENEDOR: readonly AccionContenedor[] = ['iniciar', 'det
 /** Lote de líneas de registro de un contenedor (`contenedor:lineas`). */
 export interface LineasContenedor {
   motor: MotorContenedores;
+  /** Id del contenedor, o nombre del proyecto de compose si `compose` es true. */
   id: string;
+  compose?: true;
   lineas: string[];
   /** El seguimiento terminó (el contenedor se detuvo o el motor cortó). */
   fin?: boolean;
+}
+
+/** Un servicio de compose y su estado según los contenedores del proyecto. */
+export interface ServicioCompose {
+  nombre: string;
+  estado: 'corriendo' | 'detenido' | 'sin_crear';
+  /** Contenedores del servicio en marcha / en total. */
+  enMarcha: number;
+  total: number;
+}
+
+export interface EstadoCompose {
+  motor: MotorContenedores;
+  proyectoId: string;
+  /** Nombre de proyecto de compose (el que se pasa con `-p`). */
+  nombre: string;
+  archivo: string;
+  carpeta: string;
+  avisos: AvisoCompose[];
+  /**
+   * Huella (sha256) del archivo y de la lista de avisos tal como se ven aquí; la confirmación la
+   * devuelve y se compara antes de ejecutar. Vacía si no se pudo leer el archivo.
+   */
+  huella: string;
+  /** Algún servicio declara `provider`: no se levanta ni se baja (ejecutaría un programa del proyecto). */
+  proveedor: boolean;
+  /** ¿Responde `compose version`? Si no, falta el complemento (Docker) o un proveedor (Podman). */
+  composeDisponible: boolean;
+  /** Servicios del archivo; vacío si el archivo no se pudo leer (ver `error`). */
+  servicios: ServicioCompose[];
+  /** Por qué no se pudieron leer los servicios (salida del propio compose, acotada). */
+  error: string | null;
+}
+
+/** Un proyecto de WolfCore con archivo de compose en su carpeta. */
+export interface ProyectoCompose {
+  id: string;
+  nombre: string;
+  carpeta: string;
+  archivo: string;
 }
 
 export interface DetenidoInesperado {
@@ -89,8 +167,14 @@ export interface DepsContenedores {
   entorno?: NodeJS.ProcessEnv;
   /** Emite un lote de líneas de registro (el núcleo lo publica como `contenedor:lineas`). */
   emitir: (d: LineasContenedor) => void;
+  /** Avance de crear, encender o apagar la máquina de Podman (`podman:maquina`). */
+  emitirMaquina?: (p: ProgresoMaquinaPodman) => void;
   /** Un contenedor que estaba en marcha apareció detenido sin que se lo pidiéramos. */
   alDetenido?: (d: DetenidoInesperado) => void;
+  /** Proyectos de WolfCore (id, nombre y carpeta) para compose; sin esto no hay compose. */
+  proyectos?: () => Promise<{ id: string; nombre: string; carpeta: string }[]>;
+  /** Plazos de compose (ms); por defecto los de siempre. Para pruebas. */
+  plazosCompose?: { leerMs?: number; upMs?: number; downMs?: number };
   /** Cada cuánto se juntan las líneas antes de emitirlas (por defecto 200 ms). */
   intervaloLineasMs?: number;
   ahora?: () => number;
@@ -187,25 +271,55 @@ function puertosDe(v: unknown): string[] {
 
 const ETIQUETAS_COMPOSE = ['com.docker.compose.project', 'io.podman.compose.project'];
 
-function proyectoDe(v: unknown): string | null {
+const ETIQUETAS_SERVICIO = ['com.docker.compose.service', 'io.podman.compose.service'];
+
+const ETIQUETA_CARPETA = 'com.docker.compose.project.working_dir';
+
+/**
+ * Valor de una etiqueta que es una ruta: sin recortes ni enmascarado (la comparación con la carpeta
+ * del proyecto tiene que ser exacta). En el texto "k=v,k2=v2" de Docker una ruta puede llevar comas:
+ * el valor llega hasta la siguiente etiqueta.
+ */
+function etiquetaRuta(v: unknown, clave: string): string | null {
+  let crudo = '';
   if (typeof v === 'string') {
-    // Docker: "k=v,k2=v2" (algunos valores llevan comas: solo se buscan las claves conocidas).
+    const marca = `,${clave}=`;
+    const i = `,${v}`.indexOf(marca);
+    if (i < 0) return null;
+    const resto = v.slice(i + marca.length - 1);
+    const sig = /,[A-Za-z0-9_./-]+=/.exec(resto);
+    crudo = sig ? resto.slice(0, sig.index) : resto;
+  } else if (typeof v === 'object' && v !== null) {
+    const x = (v as Record<string, unknown>)[clave];
+    crudo = typeof x === 'string' ? x : '';
+  }
+  const t = sinControl(crudo).trim().slice(0, 500);
+  return t === '' ? null : t;
+}
+
+/** Valor de la primera etiqueta conocida (Docker: texto "k=v,k2=v2"; Podman: objeto). */
+function etiquetaDe(v: unknown, claves: string[]): string | null {
+  if (typeof v === 'string') {
+    // Algunos valores llevan comas: solo se buscan las claves conocidas.
     for (const par of v.split(',')) {
       const i = par.indexOf('=');
-      if (i > 0 && ETIQUETAS_COMPOSE.includes(par.slice(0, i))) {
+      if (i > 0 && claves.includes(par.slice(0, i))) {
         return textoCorto(par.slice(i + 1), 100) || null;
       }
     }
     return null;
   }
   if (typeof v === 'object' && v !== null) {
-    for (const k of ETIQUETAS_COMPOSE) {
+    for (const k of claves) {
       const t = textoCorto((v as Record<string, unknown>)[k], 100);
       if (t) return t;
     }
   }
   return null;
 }
+
+const proyectoDe = (v: unknown): string | null => etiquetaDe(v, ETIQUETAS_COMPOSE);
+const servicioDe = (v: unknown): string | null => etiquetaDe(v, ETIQUETAS_SERVICIO);
 
 function codigoSalidaDe(o: Record<string, unknown>, estado: EstadoContenedor): number | null {
   if (estado !== 'detenido') return null;
@@ -221,14 +335,18 @@ function contenedorDe(x: unknown): Contenedor | null {
   if (typeof idCrudo !== 'string' || !RE_ID.test(idCrudo)) return null;
   const nombres = Array.isArray(o['Names']) ? o['Names'][0] : o['Names'];
   const estado = estadoDe(o['State']);
+  const puertos = puertosDe(o['Ports']);
   return {
     id: idCrudo,
     nombre: textoCorto(typeof nombres === 'string' ? nombres.replace(/^\//, '') : '', 128),
     imagen: textoCorto(o['Image']),
     estado,
     detalle: textoCorto(o['Status'], 100),
-    puertos: puertosDe(o['Ports']),
+    puertos,
     proyectoCompose: proyectoDe(o['Labels']),
+    servicioCompose: servicioDe(o['Labels']),
+    carpetaCompose: etiquetaRuta(o['Labels'], ETIQUETA_CARPETA),
+    enlaces: estado === 'corriendo' ? enlacesWeb(puertos) : [],
     codigoSalida: codigoSalidaDe(o, estado),
   };
 }
@@ -238,25 +356,7 @@ function contenedorDe(x: unknown): Contenedor | null {
  * entrada dañada o con un id inválido se descarta sin perder las demás.
  */
 export function interpretarPs(salida: string): Contenedor[] {
-  const t = salida.trim();
-  let crudos: unknown[] = [];
-  if (t.startsWith('[')) {
-    try {
-      const v = JSON.parse(t) as unknown;
-      if (Array.isArray(v)) crudos = v;
-    } catch {
-      crudos = [];
-    }
-  } else {
-    for (const linea of t.split(/\r?\n/)) {
-      if (!linea.trim().startsWith('{')) continue;
-      try {
-        crudos.push(JSON.parse(linea) as unknown);
-      } catch {
-        // línea dañada: se ignora
-      }
-    }
-  }
+  const crudos = entradasJson(salida);
   const res: Contenedor[] = [];
   for (const c of crudos) {
     const v = contenedorDe(c);
@@ -310,6 +410,17 @@ const PLAZO_DETECTAR_MS = 10_000;
 const PLAZO_LISTA_MS = 20_000;
 /** `stop` espera hasta 10 s a que el proceso salga antes de matarlo; se deja margen. */
 const PLAZO_ACCION_MS = 60_000;
+/** Una muestra de `stats --no-stream` tarda un par de segundos. */
+const PLAZO_USO_MS = 20_000;
+/** `compose config` solo lee y resuelve el archivo. */
+const PLAZO_COMPOSE_LEER_MS = 30_000;
+/** `compose up` puede descargar imágenes y construir. */
+const PLAZO_COMPOSE_UP_MS = 10 * 60_000;
+const PLAZO_COMPOSE_DOWN_MS = 3 * 60_000;
+/** Tras abortar, cuánto se espera a que cierren los hilos de salida antes de darlo por terminado. */
+const GRACIA_LANZAMIENTO_MS = 5_000;
+/** Id de un proyecto de WolfCore. */
+const RE_ID_PROYECTO = /^[A-Za-z0-9][A-Za-z0-9_.-]{0,99}$/;
 /** Una detección vale este tiempo antes de repetirse. */
 const VIGENCIA_DETECCION_MS = 30_000;
 /** Seguimientos de registros simultáneos (de toda la app). */
@@ -320,6 +431,16 @@ const MAX_DURACION_REGISTRO_MS = 2 * 60 * 60_000;
 const MAX_LINEAS_PENDIENTES = 1000;
 /** Ventana en la que una detención pedida desde WolfCore Dev no cuenta como inesperada. */
 const VENTANA_PROPIA_MS = 2 * 60_000;
+
+/** La primera vez descarga la imagen (unos KB) y arranca el contenedor. */
+const PLAZO_PRUEBA_MS = 5 * 60_000;
+const MAX_LINEAS_PRUEBA = 12;
+
+export interface ResultadoPruebaContenedor {
+  imagen: string;
+  /** Primeras líneas de lo que dijo el contenedor (saneadas). */
+  lineas: string[];
+}
 
 const ARGS_ACCION: Record<AccionContenedor, string> = {
   iniciar: 'start',
@@ -337,7 +458,19 @@ export class Contenedores {
   private readonly registros = new Map<string, { refs: number; cortar: () => void }>();
   private temporizador: ReturnType<typeof setInterval> | null = null;
 
-  constructor(private readonly d: DepsContenedores) {}
+  /** Máquina de Podman (Windows y macOS): estado, crear, encender y apagar. */
+  readonly maquina: MaquinaPodman;
+
+  constructor(private readonly d: DepsContenedores) {
+    this.maquina = new MaquinaPodman({
+      exec: d.exec,
+      lanzar: d.lanzar,
+      ubicar: async () => (await this.ubicar('podman'))?.ruta ?? null,
+      entorno: () => this.entornoLocal('podman').env,
+      ...(d.emitirMaquina ? { emitir: d.emitirMaquina } : {}),
+      invalidar: () => this.deteccion.delete('podman'),
+    });
+  }
 
   private get ahora(): number {
     return this.d.ahora ? this.d.ahora() : Date.now();
@@ -359,7 +492,7 @@ export class Contenedores {
 
   /**
    * Entorno del hijo: sin host, contexto ni conexión por variable (una variable vacía es lo mismo
-   * que no tenerla para las dos CLI). El destino se fija con `-H`/`--connection` en cada llamada.
+   * que no tenerla para las dos CLI) y sin las variables COMPOSE_* que cambian qué hace compose. El destino se fija con `-H`/`--connection` en cada llamada.
    * `hostLocal` es el DOCKER_HOST del usuario si apunta a este equipo; `remoto`, si había una
    * variable de este motor apuntando a otro.
    */
@@ -374,6 +507,17 @@ export class Contenedores {
       DOCKER_CONTEXT: '',
       CONTAINER_HOST: '',
       CONTAINER_CONNECTION: '',
+      // Compose: nada de lo que el usuario dejó en su entorno cambia el archivo, el nombre del
+      // proyecto, los perfiles ni qué se borra (el archivo y `-p` van siempre en la línea de
+      // comandos). DOCKER_CONFIG se deja como está: es donde el usuario tiene su inicio de
+      // sesión en el registro (credenciales) y vaciarlo rompería las descargas privadas.
+      COMPOSE_FILE: '',
+      COMPOSE_PROJECT_NAME: '',
+      COMPOSE_PROFILES: '',
+      COMPOSE_ENV_FILES: '',
+      COMPOSE_REMOVE_ORPHANS: '',
+      COMPOSE_IGNORE_ORPHANS: '',
+      COMPOSE_PATH_SEPARATOR: '',
     };
     const variable = (motor === 'docker' ? e['DOCKER_HOST'] : e['CONTAINER_HOST']) ?? '';
     const local = variable !== '' && motor === 'docker' && esUriLocal(variable, 'docker');
@@ -575,6 +719,436 @@ export class Contenedores {
     }
   }
 
+  /** Ejecuta la CLI del motor con el destino fijado; nunca lanza por un código de salida. */
+  private correr(
+    inv: Invocacion,
+    args: string[],
+    timeoutMs: number,
+    cwd?: string,
+  ): ReturnType<Ejecutor> {
+    return this.d.exec(inv.cmd, [...inv.previos, ...args], {
+      timeoutMs,
+      env: inv.env,
+      ...(cwd ? { cwd } : {}),
+    });
+  }
+
+  /**
+   * Como `correr`, pero con el lanzador: al vencer el plazo se aborta la señal y el lanzador mata
+   * el proceso y todo su árbol (`taskkill /PID /T /F` en Windows, el grupo en los demás sistemas).
+   * Con el ejecutor solo moriría la CLI de docker y compose seguiría con sus hijos. Nunca lanza por
+   * un código de salida ni por no poder lanzar: devuelve el fallo como `stderr`.
+   */
+  private async correrConPlazo(
+    inv: Invocacion,
+    args: string[],
+    timeoutMs: number,
+    cwd: string,
+  ): Promise<{ codigo: number; stdout: string; stderr: string }> {
+    const control = new AbortController();
+    const ultimas: string[] = [];
+    let vencido = false;
+    const tope = setTimeout(() => {
+      vencido = true;
+      control.abort();
+    }, timeoutMs);
+    tope.unref?.();
+    let codigo = 1;
+    let fallo = '';
+    try {
+      const res = await this.d.lanzar(inv.cmd, [...inv.previos, ...args], {
+        cwd,
+        env: inv.env,
+        senal: control.signal,
+        matarGrupo: true,
+        graciaMs: GRACIA_LANZAMIENTO_MS,
+        alLinea: (l) => {
+          const t = limpiarLineaRegistro(l).trim();
+          if (t === '') return;
+          ultimas.push(t);
+          if (ultimas.length > 3) ultimas.shift();
+        },
+      });
+      codigo = res.codigo;
+    } catch (e) {
+      fallo = e instanceof Error ? e.message : String(e);
+    } finally {
+      clearTimeout(tope);
+    }
+    if (vencido) {
+      return {
+        codigo: 1,
+        stdout: '',
+        stderr: `Se agotó el plazo (${Math.round(timeoutMs / 1000)} s) y se detuvo el proceso.`,
+      };
+    }
+    return { codigo, stdout: '', stderr: fallo || ultimas.join(' | ') };
+  }
+
+  private fallo(r: { stderr: string; stdout: string }, que: string): ErrorWolf {
+    return new ErrorWolf('contenedores.accion_fallo', `No se pudo ${que}.`, {
+      detalle: textoCorto(r.stderr || r.stdout, 190),
+    });
+  }
+
+  /* ───────────── Imágenes y volúmenes (G3a) ───────────── */
+
+  /** Imágenes del motor; marca las que algún contenedor (también detenido) está usando. */
+  async imagenes(motorCrudo: MotorContenedores): Promise<Imagen[]> {
+    const motor = exigirMotor(motorCrudo);
+    const inv = await this.invocacion(motor);
+    const formato = motor === 'docker' ? ['--format', '{{json .}}'] : ['--format', 'json'];
+    const r = await this.correr(inv, ['images', ...formato], PLAZO_LISTA_MS);
+    if (r.codigo !== 0) {
+      this.deteccion.delete(motor);
+      throw new ErrorWolf('contenedores.no_responde', `${motor} no responde.`, { motor });
+    }
+    const contenedores = await this.lista(motor);
+    return marcarUsoImagenes(
+      interpretarImagenes(r.stdout),
+      contenedores.map((c) => c.imagen),
+    );
+  }
+
+  /** Volúmenes del motor. Solo lista: WolfCore Dev no borra volúmenes. */
+  async volumenes(motorCrudo: MotorContenedores): Promise<Volumen[]> {
+    const motor = exigirMotor(motorCrudo);
+    const inv = await this.invocacion(motor);
+    const formato = motor === 'docker' ? ['--format', '{{json .}}'] : ['--format', 'json'];
+    const r = await this.correr(inv, ['volume', 'ls', ...formato], PLAZO_LISTA_MS);
+    if (r.codigo !== 0) {
+      this.deteccion.delete(motor);
+      throw new ErrorWolf('contenedores.no_responde', `${motor} no responde.`, { motor });
+    }
+    return interpretarVolumenes(r.stdout);
+  }
+
+  /**
+   * CPU y memoria de los contenedores en marcha (una muestra, `stats --no-stream`). Cuesta un par
+   * de segundos: la pantalla lo pide cada tanto, no con cada refresco de la lista. Un fallo da una
+   * lista vacía (la pantalla muestra "—").
+   */
+  async uso(motorCrudo: MotorContenedores): Promise<UsoContenedor[]> {
+    const motor = exigirMotor(motorCrudo);
+    const inv = await this.invocacion(motor);
+    const lista = await this.lista(motor);
+    if (!lista.some((c) => c.estado === 'corriendo')) return [];
+    const formato = motor === 'docker' ? ['--format', '{{json .}}'] : ['--format', 'json'];
+    const r = await this.correr(inv, ['stats', '--no-stream', ...formato], PLAZO_USO_MS);
+    if (r.codigo !== 0) return [];
+    return interpretarUso(r.stdout, (id) => {
+      if (id.length < 6) return null;
+      return lista.find((c) => c.id.startsWith(id) || id.startsWith(c.id))?.id ?? null;
+    });
+  }
+
+  /**
+   * Borra un contenedor DETENIDO (`rm <id>`: sin `-f`, sin `-v`: los volúmenes quedan). Exige
+   * `confirmado === true` aquí, y comprueba el estado de ahora mismo, no el de la última lista.
+   */
+  async eliminar(motorCrudo: MotorContenedores, idCrudo: string, confirmado: true): Promise<void> {
+    const motor = exigirMotor(motorCrudo);
+    const id = validarIdContenedor(idCrudo);
+    if (confirmado !== true) {
+      throw new ErrorWolf('contenedores.sin_confirmar', 'Falta confirmar la acción.');
+    }
+    const inv = await this.invocacion(motor);
+    const actual = (await this.lista(motor)).find((c) => c.id === id || c.nombre === id);
+    if (!actual) throw new ErrorWolf('contenedores.no_existe', 'El contenedor no existe.');
+    if (actual.estado !== 'detenido') {
+      throw new ErrorWolf('contenedores.no_detenido', 'Solo se borra un contenedor detenido.');
+    }
+    const r = await this.correr(inv, ['rm', actual.id], PLAZO_ACCION_MS);
+    if (r.codigo !== 0) throw this.fallo(r, 'borrar el contenedor');
+    await this.lista(motor).catch(() => undefined);
+  }
+
+  /**
+   * Quita una imagen sin uso (`image rm <referencia o id>`, nunca con `--force`: si el motor ve
+   * que alguien la usa, se niega). Exige `confirmado === true` aquí.
+   */
+  async quitarImagen(
+    motorCrudo: MotorContenedores,
+    objetivo: string,
+    confirmado: true,
+  ): Promise<void> {
+    const motor = exigirMotor(motorCrudo);
+    if (!esReferenciaImagen(objetivo) && !esIdImagen(objetivo)) {
+      throw new ErrorWolf('contenedores.argumento_invalido', 'Imagen no válida.', {
+        campo: 'imagen',
+      });
+    }
+    if (confirmado !== true) {
+      throw new ErrorWolf('contenedores.sin_confirmar', 'Falta confirmar la acción.');
+    }
+    const inv = await this.invocacion(motor);
+    const imagenes = await this.imagenes(motor);
+    const fila = imagenes.find((i) => i.referencia === objetivo || i.id === objetivo);
+    if (!fila) throw new ErrorWolf('contenedores.no_existe', 'La imagen no existe.');
+    if (imagenes.some((i) => i.id === fila.id && i.enUso) || fila.enUso) {
+      throw new ErrorWolf('contenedores.imagen_en_uso', 'La imagen está en uso.');
+    }
+    const r = await this.correr(inv, ['image', 'rm', objetivo], PLAZO_ACCION_MS);
+    if (r.codigo !== 0) throw this.fallo(r, 'quitar la imagen');
+  }
+
+  /* ───────────── Contenedor de prueba (P3, asistente) ───────────── */
+
+  /**
+   * ¿Ya corrió aquí el contenedor de prueba? Se mira si su imagen está en el motor (la prueba la
+   * deja descargada). Solo lee; sin motor o sin respuesta es `false`, nunca un error.
+   */
+  async pruebaHecha(motorCrudo: MotorContenedores): Promise<boolean> {
+    const motor = exigirMotor(motorCrudo);
+    try {
+      const inv = await this.invocacion(motor);
+      const r = await this.correr(
+        inv,
+        ['image', 'inspect', '--format', '{{.Id}}', IMAGEN_PRUEBA[motor]],
+        PLAZO_LISTA_MS,
+      );
+      return r.codigo === 0 && r.stdout.trim() !== '';
+    } catch {
+      return false;
+    }
+  }
+
+  /**
+   * Ejecuta el contenedor de prueba oficial del motor (`run --rm <imagen fija>`): descarga una
+   * imagen diminuta, saluda y se borra solo. Exige `confirmado === true`. Devuelve las primeras
+   * líneas de su saludo.
+   */
+  async probar(
+    motorCrudo: MotorContenedores,
+    confirmado: unknown,
+  ): Promise<ResultadoPruebaContenedor> {
+    const motor = exigirMotor(motorCrudo);
+    if (confirmado !== true) {
+      throw new ErrorWolf('contenedores.sin_confirmar', 'Falta confirmar la acción.');
+    }
+    const inv = await this.invocacion(motor);
+    const r = await this.correr(inv, ['run', '--rm', IMAGEN_PRUEBA[motor]], PLAZO_PRUEBA_MS);
+    if (r.codigo !== 0) throw this.fallo(r, 'ejecutar el contenedor de prueba');
+    const lineas = r.stdout
+      .split(/\r?\n/)
+      .map((l) => textoCorto(l))
+      .filter((l) => l !== '')
+      .slice(0, MAX_LINEAS_PRUEBA);
+    return { imagen: IMAGEN_PRUEBA[motor], lineas };
+  }
+
+  /* ───────────── Compose por proyecto (G3a) ───────────── */
+
+  private async sitiosCompose(): Promise<{ id: string; nombre: string; carpeta: string }[]> {
+    return this.d.proyectos ? this.d.proyectos() : [];
+  }
+
+  /** Proyectos de WolfCore que tienen un archivo de compose válido en su carpeta. */
+  async proyectosCompose(): Promise<ProyectoCompose[]> {
+    const res: ProyectoCompose[] = [];
+    for (const p of await this.sitiosCompose()) {
+      if (typeof p.carpeta !== 'string') continue;
+      const f = await buscarArchivoCompose(p.carpeta);
+      if (f) res.push({ id: p.id, nombre: p.nombre, carpeta: f.carpeta, archivo: f.archivo });
+    }
+    return res;
+  }
+
+  private async resolverCompose(proyectoCrudo: unknown): Promise<{
+    id: string;
+    carpeta: string;
+    archivo: string;
+    nombre: string;
+    sha256: string;
+  }> {
+    if (typeof proyectoCrudo !== 'string' || !RE_ID_PROYECTO.test(proyectoCrudo)) {
+      throw new ErrorWolf('contenedores.argumento_invalido', 'Proyecto no válido.', {
+        campo: 'proyecto',
+      });
+    }
+    const p = (await this.sitiosCompose()).find((x) => x.id === proyectoCrudo);
+    const f = p && typeof p.carpeta === 'string' ? await buscarArchivoCompose(p.carpeta) : null;
+    if (!p || !f) {
+      throw new ErrorWolf(
+        'contenedores.sin_archivo_compose',
+        'El proyecto no tiene un archivo de compose.',
+      );
+    }
+    return {
+      id: p.id,
+      carpeta: f.carpeta,
+      archivo: f.archivo,
+      sha256: f.sha256,
+      nombre: validarNombreProyectoCompose(nombreProyectoCompose(f.carpeta)),
+    };
+  }
+
+  /** Argumentos de compose: el archivo y la carpeta por ruta absoluta y el nombre validado. */
+  private argsCompose(
+    r: { carpeta: string; archivo: string; nombre: string },
+    ...resto: string[]
+  ): string[] {
+    return ['compose', '-f', r.archivo, '--project-directory', r.carpeta, '-p', r.nombre, ...resto];
+  }
+
+  private async composeDisponible(inv: Invocacion): Promise<boolean> {
+    const r = await this.correr(inv, ['compose', 'version'], PLAZO_DETECTAR_MS);
+    return r.codigo === 0;
+  }
+
+  /**
+   * `compose config --format json` con el mismo destino, entorno y carpeta que `up` y `down`:
+   * resuelve interpolación, .env, include y extends, y es lo que se revisa antes de actuar.
+   */
+  private async configCompose(
+    inv: Invocacion,
+    r: { carpeta: string; archivo: string; nombre: string },
+  ): Promise<{ revision: RevisionCompose } | { error: string }> {
+    const cfg = await this.correr(
+      inv,
+      this.argsCompose(r, 'config', '--format', 'json'),
+      this.d.plazosCompose?.leerMs ?? PLAZO_COMPOSE_LEER_MS,
+      r.carpeta,
+    );
+    if (cfg.codigo !== 0) {
+      return {
+        error: textoCorto(cfg.stderr || cfg.stdout, 300) || 'Compose no pudo leer el archivo.',
+      };
+    }
+    const revision = interpretarConfigCompose(cfg.stdout, r.carpeta);
+    if (!revision) return { error: 'Compose devolvió una salida que no se pudo interpretar.' };
+    return { revision };
+  }
+
+  /** Servicios del archivo y cuáles tienen contenedores (en marcha o detenidos). */
+  async estadoCompose(motorCrudo: MotorContenedores, proyecto: string): Promise<EstadoCompose> {
+    const motor = exigirMotor(motorCrudo);
+    const r = await this.resolverCompose(proyecto);
+    const inv = await this.invocacion(motor);
+    const base: EstadoCompose = {
+      motor,
+      proyectoId: r.id,
+      nombre: r.nombre,
+      archivo: r.archivo,
+      carpeta: r.carpeta,
+      avisos: [],
+      huella: '',
+      proveedor: false,
+      composeDisponible: await this.composeDisponible(inv),
+      servicios: [],
+      error: null,
+    };
+    if (!base.composeDisponible) return base;
+    const cfg = await this.configCompose(inv, r);
+    if ('error' in cfg) return { ...base, error: cfg.error };
+    base.proveedor = cfg.revision.proveedores.length > 0;
+    base.avisos = cfg.revision.avisos;
+    base.huella = huellaCompose(r.sha256, cfg.revision.avisos);
+    const delProyecto = (await this.lista(motor)).filter(
+      (c) => c.proyectoCompose === r.nombre && mismaCarpetaCompose(c.carpetaCompose, r.carpeta),
+    );
+    base.servicios = cfg.revision.servicios.map((nombre) => {
+      const cs = delProyecto.filter((c) => c.servicioCompose === nombre);
+      const enMarcha = cs.filter((c) => c.estado === 'corriendo').length;
+      return {
+        nombre,
+        estado: enMarcha > 0 ? 'corriendo' : cs.length > 0 ? 'detenido' : 'sin_crear',
+        enMarcha,
+        total: cs.length,
+      };
+    });
+    return base;
+  }
+
+  /**
+   * `up -d` o `down` del proyecto. `down` NUNCA lleva `-v` ni `--rmi`: los volúmenes y las imágenes
+   * quedan. Exige `confirmado === true` aquí.
+   */
+  async accionCompose(
+    motorCrudo: MotorContenedores,
+    proyecto: string,
+    accion: AccionCompose,
+    confirmado: true,
+    huella: string,
+  ): Promise<void> {
+    const motor = exigirMotor(motorCrudo);
+    if (!ACCIONES_COMPOSE.includes(accion)) {
+      throw new ErrorWolf('contenedores.argumento_invalido', 'Acción no válida.', {
+        campo: 'accion',
+      });
+    }
+    if (confirmado !== true) {
+      throw new ErrorWolf('contenedores.sin_confirmar', 'Falta confirmar la acción.');
+    }
+    if (typeof huella !== 'string' || !RE_HUELLA_COMPOSE.test(huella)) {
+      throw new ErrorWolf('contenedores.argumento_invalido', 'Huella no válida.', {
+        campo: 'huella',
+      });
+    }
+    const r = await this.resolverCompose(proyecto);
+    const inv = await this.invocacion(motor);
+    if (!(await this.composeDisponible(inv))) {
+      throw new ErrorWolf('contenedores.sin_compose', `${motor} compose no está disponible.`, {
+        motor,
+      });
+    }
+    const cfg = await this.configCompose(inv, r);
+    if ('error' in cfg) {
+      throw new ErrorWolf(
+        'contenedores.accion_fallo',
+        'No se pudo revisar el archivo de compose.',
+        {
+          detalle: cfg.error,
+        },
+      );
+    }
+    if (cfg.revision.proveedores.length > 0) {
+      throw new ErrorWolf(
+        'contenedores.compose_proveedor',
+        'El archivo declara un proveedor (provider) que ejecutaría un programa en este equipo.',
+      );
+    }
+    // Lo que se va a ejecutar tiene que ser lo que el usuario vio al confirmar.
+    if (huellaCompose(r.sha256, cfg.revision.avisos) !== huella) {
+      throw new ErrorWolf(
+        'asistentes.vista_desfasada',
+        'El archivo cambió después de mostrarse. Revíselo de nuevo.',
+      );
+    }
+    // Un proyecto con ese nombre levantado desde otra carpeta no se toca: no es de este archivo.
+    const ajenos = (await this.lista(motor)).filter(
+      (c) => c.proyectoCompose === r.nombre && !mismaCarpetaCompose(c.carpetaCompose, r.carpeta),
+    );
+    if (ajenos.length > 0) {
+      throw new ErrorWolf(
+        'contenedores.compose_proyecto_ajeno',
+        'Hay contenedores con el nombre de este proyecto levantados desde otra carpeta.',
+      );
+    }
+    if (accion === 'bajar') {
+      // Detenerlos desde aquí no es una caída inesperada.
+      for (const c of this.ultimo.get(motor)?.values() ?? []) {
+        if (c.proyectoCompose === r.nombre) this.propias.set(`${motor}:${c.id}`, this.ahora);
+      }
+    }
+    const args = accion === 'levantar' ? ['up', '-d'] : ['down'];
+    const plazos = this.d.plazosCompose;
+    const res = await this.correrConPlazo(
+      inv,
+      this.argsCompose(r, ...args),
+      accion === 'levantar'
+        ? (plazos?.upMs ?? PLAZO_COMPOSE_UP_MS)
+        : (plazos?.downMs ?? PLAZO_COMPOSE_DOWN_MS),
+      r.carpeta,
+    );
+    await this.lista(motor).catch(() => undefined);
+    if (res.codigo !== 0) {
+      throw this.fallo(res, accion === 'levantar' ? 'levantar el proyecto' : 'bajar el proyecto');
+    }
+  }
+
+  /* ───────────── Registros ───────────── */
+
   /** Cuántos registros se están siguiendo. */
   siguiendo(): number {
     return this.registros.size;
@@ -587,26 +1161,39 @@ export class Contenedores {
   async seguirLogs(motorCrudo: MotorContenedores, idCrudo: string): Promise<() => void> {
     const motor = exigirMotor(motorCrudo);
     const id = validarIdContenedor(idCrudo);
-    const clave = `${motor}:${id}`;
+    return this.seguir(motor, id, false, async () => {
+      await this.exigirExistente(motor, id);
+      return ['logs', '-f', '--tail', '500', id];
+    });
+  }
+
+  /** Registros de todos los servicios de un proyecto de compose (`logs -f --tail 200`). */
+  async seguirLogsCompose(motorCrudo: MotorContenedores, proyecto: string): Promise<() => void> {
+    const motor = exigirMotor(motorCrudo);
+    const r = await this.resolverCompose(proyecto);
+    return this.seguir(motor, r.id, true, async () =>
+      this.argsCompose(r, 'logs', '-f', '--tail', '200', '--no-color'),
+    );
+  }
+
+  private async seguir(
+    motor: MotorContenedores,
+    id: string,
+    compose: boolean,
+    argumentos: () => Promise<string[]>,
+  ): Promise<() => void> {
+    const clave = `${motor}:${compose ? 'compose' : 'contenedor'}:${id}`;
+    const demasiados = (): ErrorWolf =>
+      new ErrorWolf('contenedores.demasiados_registros', 'Hay demasiados registros abiertos.', {
+        maximo: MAX_REGISTROS_CONTENEDORES,
+      });
     if (this.registros.has(clave)) return this.tomar(clave);
-    if (this.registros.size >= MAX_REGISTROS_CONTENEDORES) {
-      throw new ErrorWolf(
-        'contenedores.demasiados_registros',
-        'Hay demasiados registros abiertos.',
-        { maximo: MAX_REGISTROS_CONTENEDORES },
-      );
-    }
+    if (this.registros.size >= MAX_REGISTROS_CONTENEDORES) throw demasiados();
     const inv = await this.invocacion(motor);
-    await this.exigirExistente(motor, id);
+    const args = await argumentos();
     // Otra llamada pudo empezar mientras se esperaba.
     if (this.registros.has(clave)) return this.tomar(clave);
-    if (this.registros.size >= MAX_REGISTROS_CONTENEDORES) {
-      throw new ErrorWolf(
-        'contenedores.demasiados_registros',
-        'Hay demasiados registros abiertos.',
-        { maximo: MAX_REGISTROS_CONTENEDORES },
-      );
-    }
+    if (this.registros.size >= MAX_REGISTROS_CONTENEDORES) throw demasiados();
 
     const control = new AbortController();
     let pendientes: string[] = [];
@@ -616,7 +1203,13 @@ export class Contenedores {
       const lineas = pendientes;
       pendientes = [];
       try {
-        this.d.emitir({ motor, id, lineas, ...(fin ? { fin: true } : {}) });
+        this.d.emitir({
+          motor,
+          id,
+          ...(compose ? { compose: true as const } : {}),
+          lineas,
+          ...(fin ? { fin: true } : {}),
+        });
       } catch (e) {
         console.error('Error al emitir líneas de un contenedor:', e);
       }
@@ -637,7 +1230,7 @@ export class Contenedores {
     entrada.cortar = dejar;
     this.registros.set(clave, entrada);
     this.d
-      .lanzar(inv.cmd, [...inv.previos, 'logs', '-f', '--tail', '500', id], {
+      .lanzar(inv.cmd, [...inv.previos, ...args], {
         env: inv.env,
         senal: control.signal,
         alLinea: (l) => {
@@ -696,6 +1289,7 @@ export class Contenedores {
 
   /** Corta todos los registros y la vigilancia (al cerrar la app). */
   cerrar(): void {
+    this.maquina.cerrar();
     if (this.temporizador) clearInterval(this.temporizador);
     this.temporizador = null;
     for (const e of [...this.registros.values()]) e.cortar();

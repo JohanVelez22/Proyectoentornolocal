@@ -9,6 +9,8 @@ import { lanzadorPorDefecto } from '../plataforma/lanzar';
 import type { Ejecutor, Lanzador } from '../plataforma/tipos';
 import type { Rutas } from '../rutas';
 import type { ProgresoInstalacion } from '../tipos';
+import { rutaWinget } from '../plataforma/winget';
+import { ARGS_WINGET_BUILDTOOLS } from '../acuerdosWinget';
 import { interpreteComandos, rutaVcvars64, rutaVswhere } from '../plataforma/win';
 
 export interface DepsPgvector {
@@ -22,6 +24,8 @@ export interface DepsPgvector {
   versionPostgres: () => Promise<string | null>;
   /** Inyectable para pruebas. */
   existe?: (ruta: string) => boolean;
+  /** Variables de entorno (por defecto, las del proceso): LOCALAPPDATA ubica winget. */
+  entorno?: NodeJS.ProcessEnv;
   /** Por defecto %ProgramFiles(x86)%. */
   programFilesX86?: string;
   /** Detiene PostgreSQL de forma limpia; devuelve si estaba en marcha. */
@@ -155,26 +159,18 @@ export class InstaladorPgvector {
     const ev = (f: ProgresoInstalacion['fase'], p: number, m?: string): void =>
       this.emitir(version, f, p, m, 'buildtools');
     ev('compilando', 0, 'Instalando las herramientas de compilación…');
+    const winget = rutaWinget(this.d.entorno ?? process.env, this.d.existe);
+    if (!winget) {
+      ev('error', 0, 'winget no está disponible en este equipo.');
+      return { ok: false, motivo: 'winget-ausente' };
+    }
     let codigo: number;
     try {
-      ({ codigo } = await this.lanzar(
-        'winget',
-        [
-          'install',
-          '--id',
-          'Microsoft.VisualStudio.2022.BuildTools',
-          '-e',
-          '--accept-package-agreements',
-          '--accept-source-agreements',
-          '--override',
-          '--quiet --wait --add Microsoft.VisualStudio.Workload.VCTools --includeRecommended',
-        ],
-        {
-          alLinea: (l) => {
-            if (util(l) && this.permitir()) ev('compilando', 0, l);
-          },
+      ({ codigo } = await this.lanzar(winget, [...ARGS_WINGET_BUILDTOOLS], {
+        alLinea: (l) => {
+          if (util(l) && this.permitir()) ev('compilando', 0, l);
         },
-      ));
+      }));
     } catch (e) {
       if ((e as { code?: unknown } | null)?.code === 'ENOENT') {
         ev('error', 0, 'winget no está disponible en este equipo.');
@@ -233,6 +229,9 @@ export class InstaladorPgvector {
       const lineas = [
         '@chcp 65001 >nul',
         '@echo off',
+        // La carpeta de trabajo se fija aquí dentro (entre comillas): cmd recibe solo el nombre
+        // del script, así una carpeta de datos con `&`, `^` o paréntesis no parte la línea.
+        `cd /d "${lit(codigo)}" || exit /b 1`,
         `call "${lit(vcvars)}" || exit /b 1`,
         `set "PGROOT=${lit(pg)}"`,
         'nmake /F Makefile.win || exit /b 1',
@@ -243,8 +242,8 @@ export class InstaladorPgvector {
       await writeFile(script, lineas.join('\r\n'), 'utf8');
       // PostgreSQL mantiene abierto vector.dll si ya lo cargó: se detiene durante la copia.
       detenido = await this.d.detenerPostgres();
-      const r = await this.lanzar(interpreteComandos(), ['/d', '/c', script], {
-        cwd: codigo,
+      const r = await this.lanzar(interpreteComandos(), ['/d', '/c', path.basename(script)], {
+        cwd: path.dirname(script),
         alLinea: (l) => {
           if (l.trim() === MARCA_INSTALAR) {
             enCopia = true;

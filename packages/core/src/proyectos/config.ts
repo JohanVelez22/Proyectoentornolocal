@@ -45,6 +45,7 @@ export const TIPOS_PASO = [
   'composer-requerir',
   'restaurar-plantilla-archivos',
   'restaurar-esquema-plantilla',
+  'generar-con-comando',
 ] as const;
 export type TipoPaso = (typeof TIPOS_PASO)[number];
 
@@ -62,6 +63,8 @@ export const PASOS_SOLO_GENERADOR: readonly TipoPaso[] = [
   'composer-requerir',
   'restaurar-plantilla-archivos',
   'restaurar-esquema-plantilla',
+  // Solo el id de una plantilla oficial y el índice de su comando: nunca un comando libre.
+  'generar-con-comando',
 ];
 
 export const PasoRecetaSchema = z.object({
@@ -173,7 +176,7 @@ const CABECERA = [
   ' Puede editarse a mano y guardarse en el repositorio. Campos:',
   '   version   formato de este archivo (siempre 1).',
   '   tipo      laravel, codeigniter3, codeigniter4, wordpress, fastapi, node, rails, springboot,',
-  '             aspnet, estatico, proxy o personalizado.',
+  '             aspnet, go, rust, bun, deno, estatico, proxy o personalizado.',
   '   dominio   dominio local del sitio; termina en .test.',
   '   php, node, python',
   '             versión que pide el proyecto ("8.4", "22", "3.12"); null = la que detecte.',

@@ -1,3 +1,5 @@
+import { nombreDeRuta } from '@pel/core';
+import { localeIntl } from '../i18n';
 import type {
   EstadoServicio,
   FormatoRespaldo,
@@ -66,7 +68,7 @@ const EXTENSIONES = /(\.(sql|dump|backup|bak|pgdump|psql|gz|zip|rar|7z|tar|tgz|b
  * `C:\…\Backup-08-10-2026.sql` → `backup_08_10_2026`. Siempre cumple la regla del motor.
  */
 export function nombreDesdeArchivo(ruta: string, motor: MotorBd): string {
-  const archivo = ruta.split(/[\\/]/).pop() ?? '';
+  const archivo = nombreDeRuta(ruta);
   let n = archivo
     .replace(EXTENSIONES, '')
     .normalize('NFD')
@@ -113,7 +115,11 @@ export function formatearTamano(bytes: number): string {
     v /= 1024;
     i++;
   }
-  const texto = i === 0 || v >= 100 ? String(Math.round(v)) : v.toFixed(1).replace('.', ',');
+  // Separador decimal del idioma de la interfaz (antes siempre coma, también en inglés).
+  const texto =
+    i === 0 || v >= 100
+      ? String(Math.round(v))
+      : v.toLocaleString(localeIntl.value, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
   return `${texto} ${unidades[i]}`;
 }
 

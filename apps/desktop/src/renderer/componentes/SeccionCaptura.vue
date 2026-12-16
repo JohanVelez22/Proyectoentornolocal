@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import { Camera } from '@vicons/ionicons5';
+import { CameraOutline } from '@vicons/ionicons5';
+import TituloSeccion from './TituloSeccion.vue';
 import {
   NButton,
   NCard,
-  NIcon,
   NRadioButton,
   NRadioGroup,
   NSkeleton,
@@ -89,97 +89,69 @@ onBeforeUnmount(() => window.removeEventListener('keydown', alPulsar, true));
 </script>
 
 <template>
-  <NCard size="small" class="tarjeta">
-    <template #header>
-      <span class="titulo-tarjeta">
-        <NIcon :size="16"><Camera /></NIcon>
-        {{ t.titulo }}
-      </span>
-    </template>
-    <p class="ayuda texto">{{ t.descripcion }}</p>
-    <span v-if="errorCarga && !estado" class="ayuda error">{{ errorCarga }}</span>
-    <NSkeleton v-else-if="!estado" text :width="200" />
-    <template v-else>
-      <div class="fila">
-        <span class="etiqueta">{{ t.activar }}</span>
-        <NSwitch
-          :value="estado.config.atajo !== null"
-          :aria-label="t.activar"
-          :disabled="!estado.sistema.disponible"
-          @update:value="alternar"
-        />
-      </div>
-      <small class="ayuda">{{ t.activarAyuda }}</small>
-      <div v-if="estado.config.atajo !== null" class="fila">
-        <span class="etiqueta">{{ t.atajo }}</span>
-        <span class="atajo">
-          <kbd>{{ grabando ? t.grabando : estado.config.atajo }}</kbd>
-          <NButton size="small" secondary @click="grabando = !grabando">
-            {{ t.grabar }}
-          </NButton>
-        </span>
-      </div>
-      <small v-if="grabando" class="ayuda">{{ t.grabandoAyuda }}</small>
-      <div class="fila">
-        <span class="etiqueta">{{ t.formato }}</span>
-        <NRadioGroup
-          :value="estado.config.formato"
-          size="small"
-          @update:value="(f: FormatoCaptura) => void guardar({ formato: f })"
-        >
-          <NRadioButton value="png">PNG</NRadioButton>
-          <NRadioButton value="jpg">JPG</NRadioButton>
-        </NRadioGroup>
-      </div>
-      <p v-if="aviso" class="ayuda error" role="alert">{{ aviso }}</p>
-      <small v-if="estado.sistema.permiso !== 'no_aplica'" class="ayuda">{{ t.sinPermiso }}</small>
-    </template>
-  </NCard>
+  <section id="ajustes-captura" class="seccion-ajustes" data-foco="captura">
+    <NCard size="small" class="tarjeta">
+      <template #header><TituloSeccion :icono="CameraOutline" :texto="t.titulo" /></template>
+      <p class="ayuda-tarjeta">{{ t.descripcion }}</p>
+      <span v-if="errorCarga && !estado" class="ayuda error">{{ errorCarga }}</span>
+      <NSkeleton v-else-if="!estado" text :width="200" />
+      <template v-else>
+        <div class="fila-opcion">
+          <span class="nombre">{{ t.activar }}</span>
+          <NSwitch
+            :value="estado.config.atajo !== null"
+            :aria-label="t.activar"
+            :disabled="!estado.sistema.disponible"
+            @update:value="alternar"
+          />
+        </div>
+        <small class="ayuda">{{ t.activarAyuda }}</small>
+        <div v-if="estado.config.atajo !== null" class="fila-opcion">
+          <span class="nombre">{{ t.atajo }}</span>
+          <span class="atajo">
+            <kbd>{{ grabando ? t.grabando : estado.config.atajo }}</kbd>
+            <NButton size="small" ghost @click="grabando = !grabando">
+              {{ t.grabar }}
+            </NButton>
+          </span>
+        </div>
+        <small v-if="grabando" class="ayuda">{{ t.grabandoAyuda }}</small>
+        <div class="fila-opcion">
+          <span class="nombre">{{ t.formato }}</span>
+          <NRadioGroup
+            :value="estado.config.formato"
+            size="small"
+            @update:value="(f: FormatoCaptura) => void guardar({ formato: f })"
+          >
+            <NRadioButton value="png">PNG</NRadioButton>
+            <NRadioButton value="jpg">JPG</NRadioButton>
+          </NRadioGroup>
+        </div>
+        <p v-if="aviso" class="ayuda error" role="alert">{{ aviso }}</p>
+        <small v-if="estado.sistema.permiso !== 'no_aplica'" class="ayuda">{{
+          t.sinPermiso
+        }}</small>
+      </template>
+    </NCard>
+  </section>
 </template>
 
 <style scoped>
-.tarjeta {
-  border-radius: 12px;
-  margin-bottom: 14px;
-  max-width: 760px;
-}
-.titulo-tarjeta {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-}
-.texto {
-  display: block;
-  margin: 0 0 12px;
-}
-.fila {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  min-height: 34px;
-  width: 100%;
-  margin-top: 6px;
-}
-.ayuda {
-  display: block;
-  font-size: 12px;
-  opacity: 0.72;
-}
-.ayuda.error {
-  color: var(--texto-error);
-  opacity: 1;
+/* Tarjeta, ayuda y filas de opción: sistema común de Ajustes (Ajustes.vue). */
+.fila-opcion + .ayuda {
+  margin-top: calc(var(--wc-esp-2) * -1);
+  padding-bottom: var(--wc-esp-2);
 }
 .atajo {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--wc-esp-2);
 }
 kbd {
-  padding: 2px 8px;
-  border-radius: 6px;
-  border: 1px solid rgba(128, 128, 128, 0.4);
-  background: rgba(128, 128, 128, 0.12);
-  font: 12px var(--fuente-mono);
+  padding: 2px var(--wc-esp-2);
+  border-radius: var(--wc-radio-sm);
+  border: 1px solid var(--wc-borde);
+  background: var(--wc-superficie-hundida);
+  font: var(--wc-texto-xs) var(--fuente-mono);
 }
 </style>

@@ -6,46 +6,179 @@ import {
   NMessageProvider,
   NNotificationProvider,
   darkTheme,
+  dateDeDE,
   dateEnUS,
   dateEsAR,
   dateFrFR,
+  dateHiIN,
+  dateIdID,
+  dateItIT,
+  dateJaJP,
+  dateKoKR,
+  dateNlNL,
+  datePlPL,
   datePtBR,
+  dateRuRU,
+  dateTrTR,
+  dateUkUA,
+  dateZhCN,
+  dateViVN,
+  dateThTH,
+  dateSvSE,
+  dateCsCZ,
+  dateRoRO,
+  dateElGR,
+  deDE,
   enUS,
   esAR,
   frFR,
+  hiIN,
+  idID,
+  itIT,
+  jaJP,
+  koKR,
+  nlNL,
+  plPL,
   ptBR,
+  ruRU,
+  trTR,
+  ukUA,
   useOsTheme,
+  viVN,
+  thTH,
+  svSE,
+  csCZ,
+  roRO,
+  elGR,
+  zhCN,
 } from 'naive-ui';
-import { computed, watchEffect } from 'vue';
+import { computed, onBeforeUnmount, onMounted, provide, ref, watch, watchEffect } from 'vue';
 import Marco from './componentes/Marco.vue';
-import { idioma } from './i18n';
-import { esOscuro, usePreferencias } from './stores/preferencias';
-import { mezclar, primarioDe, temaDe, textoSobre } from './tema';
+import { idioma, textos } from './i18n';
+import { usePreferencias } from './stores/preferencias';
+import { traducirBotonesCerrar, vigilarBotonesCerrar } from './utilidades/etiquetaCerrar';
+import { TEMA_LOGO } from './utilidades/logosTecnologia';
+import { admiteCristal, cristalEfectivo, mezclar, resolverTema, temaDe, variablesDe } from './tema';
 
 const preferencias = usePreferencias();
 const osTheme = useOsTheme();
-const oscuro = computed(() => esOscuro(preferencias.tema, osTheme.value === 'dark'));
-const ajustesTema = computed(() => temaDe(oscuro.value, preferencias.acento));
+/** Tema que se pinta: el elegido o, con «Seguir al sistema», el del modo actual del sistema. */
+const temaId = computed(() => preferencias.temaActivo(osTheme.value === 'dark'));
+const resuelto = computed(() => resolverTema(temaId.value, preferencias.acento));
+const oscuro = computed(() => resuelto.value.oscuro);
+// Los logos de tecnologías calculan su color contra los fondos del tema activo.
+provide(TEMA_LOGO, resuelto);
+/** El equipo sabe difuminar el fondo y no pide menos transparencia (se vigila en vivo). */
+const soportaDifuminado =
+  typeof CSS !== 'undefined' && CSS.supports('backdrop-filter', 'blur(1px)');
+const consultaTransparencia =
+  typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-transparency: reduce)') : null;
+const reducirTransparencia = ref(consultaTransparencia?.matches === true);
+consultaTransparencia?.addEventListener('change', (e) => (reducirTransparencia.value = e.matches));
+const cristal = computed(
+  () =>
+    admiteCristal(temaId.value) &&
+    cristalEfectivo(preferencias.efectoCristal, soportaDifuminado, reducirTransparencia.value),
+);
+/**
+ * El material de cristal está efectivo (en cualquier tema): el velo de diálogos y cajones difumina
+ * lo de detrás. Apagado en Ajustes, sin soporte o con «reducir transparencia», todo es sólido.
+ */
+const material = computed(() =>
+  cristalEfectivo(preferencias.efectoCristal, soportaDifuminado, reducirTransparencia.value),
+);
+const ajustesTema = computed(() => temaDe(temaId.value, preferencias.acento, cristal.value));
 const LOCALES_NAIVE = {
   es: [esAR, dateEsAR],
   en: [enUS, dateEnUS],
   pt: [ptBR, datePtBR],
   fr: [frFR, dateFrFR],
+  de: [deDE, dateDeDE],
+  it: [itIT, dateItIT],
+  ru: [ruRU, dateRuRU],
+  zh: [zhCN, dateZhCN],
+  ja: [jaJP, dateJaJP],
+  ko: [koKR, dateKoKR],
+  hi: [hiIN, dateHiIN],
+  tr: [trTR, dateTrTR],
+  id: [idID, dateIdID],
+  pl: [plPL, datePlPL],
+  nl: [nlNL, dateNlNL],
+  uk: [ukUA, dateUkUA],
+  vi: [viVN, dateViVN],
+  th: [thTH, dateThTH],
+  sv: [svSE, dateSvSE],
+  cs: [csCZ, dateCsCZ],
+  ro: [roRO, dateRoRO],
+  el: [elGR, dateElGR],
 } as const;
-const locale = computed(() => LOCALES_NAIVE[idioma.value][0]);
+/**
+ * El texto por defecto de Naive («Ingrese datos por favor») es un calco que aparece en cada campo
+ * sin marcador propio: se anula. Los campos que lo necesitan llevan un ejemplo (`conEj`); el
+ * marcador de las listas va en el idioma de la interfaz.
+ */
+const locale = computed(() => {
+  const base = LOCALES_NAIVE[idioma.value][0];
+  return {
+    ...base,
+    Input: { ...base.Input, placeholder: '' },
+    InputNumber: { ...base.InputNumber, placeholder: '' },
+    Select: { ...base.Select, placeholder: textos.acciones.elegirOpcion },
+  };
+});
 const dateLocale = computed(() => LOCALES_NAIVE[idioma.value][1]);
 
-// El acento también llega a los estilos propios (bordes, fondos suaves, el logo).
+/** La ✕ de cajones, modales y avisos dice «Cerrar» en el idioma de la interfaz (QA 0.2.2, H-21). */
+let dejarDeVigilarCerrar: (() => void) | null = null;
+onMounted(() => {
+  dejarDeVigilarCerrar = vigilarBotonesCerrar(() => textos.acciones.cerrar);
+});
+onBeforeUnmount(() => dejarDeVigilarCerrar?.());
+watch(idioma, () => traducirBotonesCerrar(document.body, textos.acciones.cerrar), {
+  flush: 'post',
+});
+
+/**
+ * Cambio de tema sin desfases (ronda usuario: «algunas letras se demoran en cambiar de color»):
+ * los componentes de Naive animan su color 0,3 s y los estilos propios cambian al instante, así que
+ * unas letras llegaban tarde. Mientras se aplica el tema, `html.cambiando-tema` apaga TODAS las
+ * transiciones y todo cambia en el mismo fotograma; dos fotogramas después vuelven.
+ */
+let finCambioTema = 0;
+watch(
+  [temaId, () => preferencias.acento, cristal],
+  () => {
+    const html = document.documentElement;
+    html.classList.add('cambiando-tema');
+    cancelAnimationFrame(finCambioTema);
+    finCambioTema = requestAnimationFrame(() => {
+      finCambioTema = requestAnimationFrame(() => html.classList.remove('cambiando-tema'));
+    });
+  },
+  { flush: 'pre' },
+);
+
+// El tema y el acento también llegan a los estilos propios (superficies, textos de estado, bordes,
+// el editor de código y el logo) por variables CSS en <html>: cambiar de tema no recarga nada.
 watchEffect(() => {
-  const p = primarioDe(preferencias.acento, oscuro.value);
+  const r = resuelto.value;
+  const p = r.primario;
   const n = Number.parseInt(p.slice(1), 16);
   const raiz = document.documentElement.style;
+  for (const [k, v] of Object.entries(variablesDe(r, cristal.value, material.value)))
+    raiz.setProperty(k, v);
   raiz.setProperty('--acento', p);
   raiz.setProperty('--acento-rgb', `${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}`);
-  raiz.setProperty('--sobre-acento', textoSobre(p));
+  raiz.setProperty('--sobre-acento', r.sobrePrimario);
   raiz.setProperty('--acento-claro', mezclar(p, 0.15));
   raiz.setProperty('--acento-oscuro', mezclar(p, -0.2));
-  document.documentElement.dataset['tema'] = oscuro.value ? 'oscuro' : 'claro';
+  const d = document.documentElement.dataset;
+  // data-tema es la base (claro/oscuro): los estilos que solo distinguen eso siguen igual.
+  d['tema'] = oscuro.value ? 'oscuro' : 'claro';
+  d['temaId'] = r.id;
+  d['cristal'] = cristal.value ? 'si' : 'no';
+  d['material'] = material.value ? 'cristal' : 'solido';
+  d['degradado'] = r.degradado ? 'si' : 'no';
 });
 </script>
 

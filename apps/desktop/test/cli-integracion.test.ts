@@ -13,7 +13,9 @@ afterEach(async () => {
   for (const n of nucleos.splice(0))
     await n.cerrar({ detenerServicios: false }).catch(() => undefined);
   for (const d of dirs.splice(0))
-    await rm(d, { recursive: true, force: true }).catch(() => undefined);
+    await rm(d, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }).catch(
+      () => undefined,
+    );
 });
 
 async function montar(confirmar?: () => Promise<boolean>) {

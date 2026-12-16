@@ -1,4 +1,4 @@
-import { randomBytes } from 'node:crypto';
+import { createHash, randomBytes } from 'node:crypto';
 import { chmod, copyFile, lstat, mkdir, readdir, readFile, rm } from 'node:fs/promises';
 import path from 'node:path';
 import { valorEnv, type EstiloEnv } from '../bd/env';
@@ -6,6 +6,7 @@ import { ErrorWolf } from '../errores';
 import { escribirAtomico } from '../sitios/urlbase';
 import { enmascararClave, errorIa } from './errores';
 import {
+  ID_AGENTE_COMBO,
   TIPOS_CON_CLAVE,
   URL_BASE_POR_DEFECTO,
   urlBaseDe,
@@ -102,6 +103,24 @@ export function bloqueEnvIaEnmascarado(
   return armar(variables(c, marcador, modelo), estilo, enmascararClave(clave));
 }
 
+/**
+ * Bloque `.env` de un combo: el del proveedor SIN ninguna variable de clave (`*_API_KEY`) y con el
+ * agente (`AI_AGENT`). Las claves no se escriben aquí: viven en el almacén de secretos.
+ */
+export function bloqueEnvCombo(
+  c: ConfigProveedorIa,
+  modelo: string | undefined,
+  agente: string | null,
+  estilo: EstiloEnv = 'dotenv',
+): string {
+  const vars = variables(c, '', modelo).filter(([n]) => !esVariableClave(n));
+  if (agente !== null) {
+    if (!ID_AGENTE_COMBO.test(agente)) throw errorIa('ia.combo_invalido');
+    vars.push(['AI_AGENT', agente]);
+  }
+  return armar(vars, estilo);
+}
+
 const escapar = (t: string): string => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 /** Valor sin comillas de una línea `CLAVE=valor` (para comparar con el del bloque). */
@@ -110,6 +129,35 @@ function valorDeLinea(linea: string): string {
   const q = v[0];
   if ((q === '"' || q === "'") && v.lastIndexOf(q) > 0) return v.slice(1, v.lastIndexOf(q));
   return v.replace(/\s+#.*$/, '');
+}
+
+/** ¿El bloque de WolfCore Dev del .env trae alguna variable `*_API_KEY` con valor? */
+export function bloqueIaTieneClave(actual: string): boolean {
+  let dentro = false;
+  for (const l of actual.split(/\r?\n/)) {
+    const t = l.trim();
+    if (!dentro && t.startsWith('# >>> WolfCore Dev IA')) dentro = true;
+    else if (dentro && t.startsWith('# <<< WolfCore Dev IA')) dentro = false;
+    else if (dentro && /^(?:export[ \t]+)?[A-Z0-9_]*_API_KEY[ \t]*=[ \t]*\S/.test(t)) return true;
+  }
+  return false;
+}
+
+/**
+ * Lo que escribiría un combo sobre el texto actual del .env (`null` = no existe): conflictos, si
+ * quitaría una clave y la huella de todo ello (bloque, conflictos, clave y texto final). La usan
+ * la vista previa y, sobre su propia lectura, `escribirEnvIa` (`huellaEsperada`).
+ */
+export function huellaEnvCombo(
+  actual: string | null,
+  bloque: string,
+): { huella: string; conflictos: string[]; quitaClave: boolean } {
+  const r = aplicarBloqueEnvIa(actual ?? '', bloque, { reemplazarAjenas: true });
+  const quitaClave = bloqueIaTieneClave(actual ?? '');
+  const huella = createHash('sha256')
+    .update(JSON.stringify({ bloque, conflictos: r.conflictos, quitaClave, texto: r.texto }))
+    .digest('hex');
+  return { huella, conflictos: r.conflictos, quitaClave };
 }
 
 export interface ResultadoBloqueEnvIa {
@@ -194,7 +242,7 @@ function sello(f: Date): string {
 }
 
 /** Lee un archivo de texto del proyecto; null si no existe. Se niega a seguir enlaces. */
-async function leerArchivoProyecto(ruta: string): Promise<string | null> {
+export async function leerArchivoProyecto(ruta: string): Promise<string | null> {
   let info;
   try {
     info = await lstat(ruta);
@@ -305,6 +353,11 @@ export interface OpcionesEscribirEnvIa {
   versionado: (carpeta: string) => Promise<boolean | null>;
   /** Confirmación aparte para escribir en un .env que git ya sigue. */
   aceptarVersionado?: boolean;
+  /**
+   * Huella de la vista previa de un combo (`huellaEnvCombo`). Se comprueba sobre la lectura del
+   * .env que hace esta misma función, justo antes de escribir: si cambió, `ia.combo_cambio`.
+   */
+  huellaEsperada?: string;
 }
 
 /**
@@ -332,6 +385,12 @@ export async function escribirEnvIa(
   }
   const destino = path.join(carpeta, '.env');
   const actual = await leerArchivoProyecto(destino);
+  if (
+    o.huellaEsperada !== undefined &&
+    huellaEnvCombo(actual, bloque).huella !== o.huellaEsperada
+  ) {
+    throw errorIa('ia.combo_cambio');
+  }
   const r = aplicarBloqueEnvIa(actual ?? '', bloque, {
     reemplazarAjenas: o.reemplazarAjenas === true,
   });

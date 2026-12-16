@@ -110,7 +110,7 @@ beforeEach(() => {
 });
 afterEach(async () => {
   await Promise.all(cerrar.splice(0).map((c) => c()));
-  rmSync(carpeta, { recursive: true, force: true });
+  rmSync(carpeta, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
 });
 
 /** Todo lo que el cliente dejó escrito en su carpeta, como un solo texto. */

@@ -1,6 +1,6 @@
 import { createHash, randomBytes } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
-import { copyFile, mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
+import { chmod, copyFile, mkdir, readFile, rename, rm, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import type { Ejecutor } from '../plataforma/tipos';
 import type { Rutas } from '../rutas';
@@ -147,7 +147,15 @@ export async function escribirAtomico(
   const renombrar = o.renombrar ?? rename;
   const tmp = `${destino}.pel-tmp-${randomBytes(4).toString('hex')}`;
   try {
-    await writeFile(tmp, datos);
+    // El archivo nuevo conserva los permisos del que reemplaza (p. ej. 0600 en una configuración
+    // con claves). Solo si el dueño puede escribirlo: un original de solo lectura (en Windows, el
+    // único bit que existe) no se copia, así el temporal sigue siendo escribible y renombrable.
+    const modo = await stat(destino).then(
+      (i) => ((i.mode & 0o200) !== 0 ? i.mode & 0o777 : undefined),
+      () => undefined,
+    );
+    await writeFile(tmp, datos, modo === undefined ? undefined : { mode: modo });
+    if (modo !== undefined) await chmod(tmp, modo);
     for (let i = 0; ; i++) {
       try {
         await renombrar(tmp, destino);
@@ -402,12 +410,13 @@ export class UrlBase {
         lineaOriginal,
         sitio: { carpeta: s.carpeta, urlBaseVar: nombre, tipo: s.tipo, php: s.php },
       };
-      await writeFile(estado, JSON.stringify(previo, null, 2), 'utf8');
+      await escribirAtomico(estado, Buffer.from(JSON.stringify(previo, null, 2), 'utf8'));
     }
     const nuevo = Buffer.from(ponerVariableEnv(original, nombre, url), 'latin1');
     await this.escribir(env, nuevo);
     previo.hashAplicado = sha(nuevo);
-    await writeFile(estado, JSON.stringify(previo, null, 2), 'utf8');
+    // Entero o nada: un estado truncado dejaría el .env sin poder volver a su URL original.
+    await escribirAtomico(estado, Buffer.from(JSON.stringify(previo, null, 2), 'utf8'));
     return this.limpiarCache(datosDe(previo, s)!);
   }
 

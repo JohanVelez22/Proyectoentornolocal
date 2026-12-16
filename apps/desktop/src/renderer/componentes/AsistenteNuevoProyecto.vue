@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { conEj } from '../utilidades/ejemplo';
 import { FolderOpen } from '@vicons/ionicons5';
 import {
   NAlert,
@@ -8,12 +9,14 @@ import {
   NInput,
   NModal,
   NProgress,
+  NSpin,
   NSteps,
   NStep,
   useDialog,
   useMessage,
 } from 'naive-ui';
 import { computed, nextTick, reactive, ref, watch } from 'vue';
+import type { TerminalDisponible } from '../../shared/api';
 import { useRouter } from 'vue-router';
 import type {
   Plantilla,
@@ -37,6 +40,9 @@ import {
   formularioInicial,
   infoDe,
   nombreBaseDe,
+  nombreValido,
+  normalizarNombre,
+  motorDeObjetivo,
   opcionesBase,
   ordenarRamas,
   ramasPython,
@@ -46,13 +52,21 @@ import {
   type AccionError,
   type FormProyecto,
 } from '../utilidades/nuevoProyecto';
+import { REGLA_NOMBRE } from '../utilidades/bd';
 import { avanceReceta, etiquetaPaso, pasoConError } from '../utilidades/proyectos';
 import { urlLocal } from '../utilidades/sitios';
 import Desplegable from './Desplegable.vue';
+import SelectorSufijo from './SelectorSufijo.vue';
+import DialogoPlantillaCarpeta from './DialogoPlantillaCarpeta.vue';
+import DialogoRenombrarPlantilla from './DialogoRenombrarPlantilla.vue';
 import ListaPlantillas from './ListaPlantillas.vue';
 import PasoReceta from './PasoReceta.vue';
 import PasoTipoProyecto from './PasoTipoProyecto.vue';
 import ResumenNuevoProyecto from './ResumenNuevoProyecto.vue';
+import RequisitosProyecto from './RequisitosProyecto.vue';
+import { useRequisitosProyecto } from '../composables/requisitosProyecto';
+import { nombreRequisito, seInstalara, todoListo } from '../utilidades/requisitosProyecto';
+import type { BloqueoSitio, ComprobacionSitio } from '@pel/core';
 
 /**
  * Asistente "Nuevo proyecto": tipo → datos → resumen, y después el avance de la receta. La carpeta
@@ -77,7 +91,14 @@ type Fase = 'asistente' | 'creando' | 'fin';
 const paso = ref<Paso>(0);
 const fase = ref<Fase>('asistente');
 const form = reactive<FormProyecto>(formularioInicial('laravel'));
+// La extensión por defecto de Ajustes (`.test` si no se eligió otra).
+void api()
+  .sitios.sufijo()
+  .then((s) => (form.sufijo = s))
+  .catch(() => undefined);
 const baseEditada = ref(false);
+/** La persona marcó o desmarcó «Crear una base»: deja de ajustarse sola a lo instalado. */
+const conBaseTocada = ref(false);
 
 /* ───── Versiones y bases disponibles ───── */
 
@@ -89,7 +110,7 @@ const bases = computed(() =>
   opcionesBase(
     form.tipo,
     form.pgvector && form.tipo === 'fastapi',
-    servicios.lista,
+    servicios.visibles,
     form.plantilla,
   ),
 );
@@ -102,6 +123,70 @@ const opcionesBd = computed(() =>
 const baseElegida = computed(() => bases.value.find((b) => b.value === form.objetivoBd) ?? null);
 const info = computed(() => infoDe(form));
 
+/* ───── Runtime del comando oficial (G2e): Node, Go, .NET o Ruby tienen que estar instalados ───── */
+
+const runtimeFalta = computed(() => {
+  const r = info.value.runtime;
+  if (!r || form.plantilla) return null;
+  // Python ya se comprueba con su selector de versión.
+  if (r === 'python') return null;
+  const lista = servicios.instalados[r];
+  return lista !== undefined && lista.length === 0 ? (info.value.nombreRuntime ?? r) : null;
+});
+watch(
+  () => info.value.runtime,
+  (r) => {
+    if (r && r !== 'python') void servicios.cargarInstalados(r).catch(() => undefined);
+  },
+  { immediate: true },
+);
+
+/* ───── Requisitos: lo que el tipo necesita (servidor web, PHP, Composer, Node…) y qué falta ───── */
+
+/**
+ * Se leen desde el paso «Datos» (no con cada clic del primer paso: consultan el catálogo). En un
+ * equipo limpio lo que falta se instala en el resumen con «Instalar lo que falta», antes de crear.
+ */
+const requisitos = useRequisitosProyecto(() =>
+  props.show && fase.value === 'asistente' && paso.value >= 1
+    ? {
+        tipo: form.tipo,
+        ...(form.plantilla ? { plantilla: form.plantilla.id } : {}),
+        ...(form.tipo === 'laravel' && !form.plantilla ? { starterKit: form.starterKit } : {}),
+      }
+    : null,
+);
+const filasRequisitos = requisitos.filas;
+/** Falta pero se instalará en el resumen: no impide pasar del paso «Datos». */
+const seInstalaraLuego = (servicio: string): boolean =>
+  seInstalara(filasRequisitos.value, servicio);
+/** Crear solo con todo instalado (si se pudo comprobar: el núcleo lo vuelve a comprobar). */
+const requisitosPendientes = computed(
+  () =>
+    requisitos.cargando.value ||
+    requisitos.instalando.value ||
+    (filasRequisitos.value.length > 0 && !todoListo(filasRequisitos.value)),
+);
+
+/* ───── Terminal al terminar (G2e): las detectadas, con la predeterminada de Ajustes ───── */
+
+const terminales = ref<TerminalDisponible[]>([]);
+const abrirTerminalAlFinal = ref(false);
+/** Se abre una sola vez por proyecto (el watch del final corre más de una vez). */
+let terminalAbierta = false;
+const terminalElegida = ref<string | null>(null);
+const opcionesTerminal = computed(() =>
+  terminales.value.map((x) => ({ value: x.id, label: x.nombre })),
+);
+async function cargarTerminales(): Promise<void> {
+  const r = await ejecutar('terminales', () => api().terminal.disponibles());
+  if (!r) return;
+  terminales.value = r.disponibles;
+  // La predeterminada de Ajustes, si sigue instalada; si no, la primera detectada.
+  terminalElegida.value =
+    r.disponibles.find((x) => x.id === r.porDefecto)?.id ?? r.disponibles[0]?.id ?? null;
+}
+
 /** Valores por defecto que dependen de lo instalado: solo se llenan si falta el dato. */
 function completarPorDefecto(): void {
   if (info.value.usaPhp && (!form.php || !ramasPhp.value.includes(form.php))) {
@@ -113,35 +198,19 @@ function completarPorDefecto(): void {
   if (info.value.usaBase && !bases.value.some((b) => b.value === form.objetivoBd)) {
     form.objetivoBd = baseSugerida(bases.value, info.value.motor);
   }
-  if (!baseEditada.value) form.nombreBase = nombreBaseDe(form.nombre.trim());
+  // Sin ningún motor instalado por WolfCore Dev, la base queda en «Ninguna» (y no en un MySQL externo).
+  if (info.value.usaBase && !conBaseTocada.value && !form.plantilla) {
+    form.conBase = form.objetivoBd !== null;
+  }
+  if (!baseEditada.value) form.nombreBase = nombreBaseDe(normalizarNombre(form.nombre));
 }
 watch([ramasPhp, ramasPy, bases, () => form.nombre], completarPorDefecto);
 
-watch(
-  () => props.show,
-  (v) => {
-    if (!v) return;
-    Object.assign(form, formularioInicial('laravel'));
-    baseEditada.value = false;
-    paso.value = 0;
-    fase.value = 'asistente';
-    errorCreacion.value = null;
-    resultado.value = null;
-    resultadoReceta.value = null;
-    huella.value = null;
-    confirmada.value = false;
-    void ejecutar('versiones', () =>
-      Promise.all([servicios.cargarInstalados('php'), servicios.cargarInstalados('python')]),
-    ).then(completarPorDefecto);
-    void cargarPlantillas();
-  },
-  { immediate: true },
-);
-
 function elegirTipo(tipo: TipoGenerador): void {
-  const { nombre, carpetaPadre } = form;
-  Object.assign(form, formularioInicial(tipo), { nombre, carpetaPadre });
+  const { nombre, carpetaPadre, sufijo, dominioPublico } = form;
+  Object.assign(form, formularioInicial(tipo), { nombre, carpetaPadre, sufijo, dominioPublico });
   baseEditada.value = false;
+  conBaseTocada.value = false;
   completarPorDefecto();
 }
 
@@ -157,11 +226,16 @@ async function cargarPlantillas(): Promise<void> {
 }
 
 function elegirPlantilla(pl: Plantilla): void {
-  const { nombre, carpetaPadre } = form;
-  Object.assign(form, formularioDePlantilla(pl), { nombre, carpetaPadre });
+  const { nombre, carpetaPadre, sufijo, dominioPublico } = form;
+  Object.assign(form, formularioDePlantilla(pl), { nombre, carpetaPadre, sufijo, dominioPublico });
   baseEditada.value = false;
+  conBaseTocada.value = false;
   completarPorDefecto();
 }
+
+/** «Crear desde una carpeta» y cambiar el nombre de una plantilla propia (G1d). */
+const dialogoCarpeta = ref(false);
+const aRenombrar = ref<Plantilla | null>(null);
 
 function borrarPlantilla(pl: Plantilla): void {
   const tl = textos.plantillas.lista;
@@ -201,10 +275,81 @@ async function elegirCarpeta(): Promise<void> {
 /* ───── Validación ───── */
 
 /** Los datos se validan sin la casilla de WordPress: esa se pide en el resumen. */
-const errorDatos = computed(() =>
-  validarPedido({ ...form, confirmarHuellaDebil: true }, t.errores),
+const textoFaltaRuntime = computed(() =>
+  runtimeFalta.value && !(info.value.runtime && seInstalaraLuego(info.value.runtime))
+    ? t.faltaRuntime(runtimeFalta.value)
+    : null,
 );
-const errorTotal = computed(() => validarPedido(form, t.errores));
+/**
+ * PHP o Python sin instalar no frenan el paso «Datos» si el resumen los puede instalar: hasta
+ * entonces se valida con un marcador y, una vez instalados, el formulario toma la versión real.
+ */
+const formParaValidar = computed<FormProyecto>(() => ({
+  ...form,
+  php: form.php ?? (info.value.usaPhp && seInstalaraLuego('php') ? 'pendiente' : null),
+  python: form.python ?? (info.value.usaPython && seInstalaraLuego('python') ? 'pendiente' : null),
+}));
+const errorDatos = computed(
+  () =>
+    validarPedido(
+      { ...formParaValidar.value, confirmarHuellaDebil: true },
+      t.errores,
+      textos.p10.dominio.problemas,
+    ) ?? textoFaltaRuntime.value,
+);
+/** Errores junto al campo que los causa (F45): el nombre del proyecto y el de la base, cada uno aparte. */
+const nombreNormalizado = computed(() => normalizarNombre(form.nombre));
+const errorNombre = computed(() =>
+  form.nombre.trim() && !nombreValido(nombreNormalizado.value) ? t.errores.nombreInvalido : null,
+);
+const nombreSeNormaliza = computed(
+  () =>
+    form.nombre.trim() !== '' &&
+    !errorNombre.value &&
+    nombreNormalizado.value !== form.nombre.trim(),
+);
+const errorBase = computed(() => {
+  if (!info.value.usaBase || !form.conBase || !form.objetivoBd) return null;
+  const regla = REGLA_NOMBRE[motorDeObjetivo(form.objetivoBd)];
+  return regla && !regla.test(form.nombreBase) ? t.errores.baseInvalida : null;
+});
+/** Lo que queda para el pie del paso: lo que no tiene un campo propio. */
+const errorGeneral = computed(() =>
+  errorDatos.value === t.errores.nombreInvalido || errorDatos.value === t.errores.baseInvalida
+    ? null
+    : errorDatos.value,
+);
+
+/**
+ * Sin PHP, Python o el runtime de la plantilla (Node, Go, Rust…): lleva a Servicios › Versiones de
+ * ese mismo servicio, donde se instala desde el catálogo con su huella oficial (F46).
+ */
+function irAVersiones(servicio: string): void {
+  emit('cerrar');
+  void router.push({ name: 'servicios.versiones', params: { servicio } });
+}
+
+const errorTotal = computed(
+  () =>
+    validarPedido(formParaValidar.value, t.errores, textos.p10.dominio.problemas) ??
+    textoFaltaRuntime.value ??
+    (requisitosPendientes.value ? t.requisitos.faltanAntes : null),
+);
+
+async function instalarRequisitos(): Promise<void> {
+  errorCreacion.value = null;
+  await requisitos.instalarFalta();
+  await instalarRequisitosFin();
+}
+
+/** Con lo nuevo instalado se eligen las versiones (PHP, Python) que faltaban en el formulario. */
+async function instalarRequisitosFin(): Promise<void> {
+  await Promise.all([
+    servicios.cargarInstalados('php'),
+    servicios.cargarInstalados('python'),
+  ]).catch(() => undefined);
+  completarPorDefecto();
+}
 const sinMotores = computed(() => info.value.usaBase && form.conBase && bases.value.length === 0);
 
 /* ───── Huella débil de WordPress ───── */
@@ -256,6 +401,33 @@ interface ErrorCreacion {
 }
 const errorCreacion = ref<ErrorCreacion | null>(null);
 
+// Va aquí, después de los refs que usa: con `immediate` corre al montar y, declarado antes,
+// lanzaba «Cannot access 'errorCreacion' before initialization».
+watch(
+  () => props.show,
+  (v) => {
+    if (!v) return;
+    Object.assign(form, formularioInicial('laravel'));
+    baseEditada.value = false;
+    conBaseTocada.value = false;
+    paso.value = 0;
+    fase.value = 'asistente';
+    errorCreacion.value = null;
+    resultado.value = null;
+    resultadoReceta.value = null;
+    terminalAbierta = false;
+    huella.value = null;
+    confirmada.value = false;
+    void ejecutar('versiones', () =>
+      Promise.all([servicios.cargarInstalados('php'), servicios.cargarInstalados('python')]),
+    ).then(completarPorDefecto);
+    abrirTerminalAlFinal.value = false;
+    void cargarPlantillas();
+    void cargarTerminales();
+  },
+  { immediate: true },
+);
+
 /** El proyecto que se está creando: el exacto al terminar, el primero nuevo mientras corre. */
 const sitioActivo = computed(
   () => sitioId.value ?? sitioNuevo(recetasAntes, Object.keys(proyectos.recetas)),
@@ -267,6 +439,20 @@ const corriendo = computed(
 const avance = computed(() => (estado.value ? avanceReceta(estado.value) : 0));
 const pasoFallido = computed(() => (estado.value ? pasoConError(estado.value) : undefined));
 const exito = computed(() => resultadoReceta.value?.estado === 'lista');
+
+// Al terminar bien, si se pidió, se abre la terminal elegida en la carpeta del proyecto nuevo.
+watch(
+  () => [exito.value, fase.value] as const,
+  ([ok, f]) => {
+    if (f !== 'fin' || !ok || !abrirTerminalAlFinal.value || terminalAbierta) return;
+    const id = sitioId.value;
+    if (!id) return;
+    terminalAbierta = true;
+    void ejecutar('terminal', () =>
+      api().terminal.abrir(id, (terminalElegida.value ?? null) as never),
+    );
+  },
+);
 
 function errorDe(e: unknown): ErrorCreacion {
   return {
@@ -349,6 +535,11 @@ async function hacerAccion(a: AccionError): Promise<void> {
       emit('cerrar');
       void router.push({ name: 'servicios' });
       return;
+    case 'requisitos':
+      paso.value = 2;
+      errorCreacion.value = null;
+      await requisitos.cargar();
+      return;
     case 'confirmarHuella':
       paso.value = 2;
       errorCreacion.value = null;
@@ -362,6 +553,66 @@ async function hacerAccion(a: AccionError): Promise<void> {
 /* ───── Al terminar ───── */
 
 const nginx = computed(() => servicios.porId['nginx']);
+
+/**
+ * Al terminar bien se comprueba que el sitio abre de verdad (servidor web y PHP encendidos,
+ * puertos libres, autoridad local): «Proyecto listo en https://x.test» solo si no hay nada que lo
+ * impida; si lo hay, se dice qué y se ofrece encenderlo.
+ */
+const comprobacion = ref<ComprobacionSitio | null>(null);
+const comprobando = ref(false);
+const encendiendo = ref<string | null>(null);
+const tf = textos.primerosPasos.final;
+
+async function comprobarSitio(): Promise<void> {
+  const id = sitioId.value;
+  if (!id) return;
+  comprobando.value = true;
+  try {
+    comprobacion.value = await api().primerosPasos.comprobarSitio(id);
+  } catch {
+    comprobacion.value = null;
+  } finally {
+    comprobando.value = false;
+  }
+}
+watch(
+  () => [exito.value, fase.value] as const,
+  ([ok, f]) => {
+    if (f === 'fin' && ok && !comprobacion.value && !comprobando.value) void comprobarSitio();
+    if (f !== 'fin') comprobacion.value = null;
+  },
+);
+
+const textoBloqueo = (b: BloqueoSitio): string => {
+  switch (b.tipo) {
+    case 'servicio_apagado':
+      return tf.bloqueos.servicio(nombreServicio(b.servicio));
+    case 'puerto':
+      return tf.bloqueos.puerto(b.puerto, b.programa);
+    case 'ca':
+      return tf.bloqueos.ca;
+    case 'no_responde':
+      return tf.bloqueos.noResponde(b.puerto);
+  }
+};
+const nombreServicio = (s: string): string =>
+  s.startsWith('php-') ? `PHP ${s.slice(4)}` : nombreRequisito(s);
+
+async function encender(servicio: string): Promise<void> {
+  encendiendo.value = servicio;
+  try {
+    await ejecutar('encender', () => api().servicios.iniciar(servicio));
+  } finally {
+    encendiendo.value = null;
+  }
+  await comprobarSitio();
+}
+
+function abrirCarpeta(): void {
+  const s = resultado.value?.sitio;
+  if (s) void ejecutar('carpeta-proyecto', () => api().sistema.abrirCarpeta(s.carpeta));
+}
 
 function abrirEditor(): void {
   const id = sitioId.value;
@@ -425,6 +676,18 @@ const titulosPaso = computed(() => [t.pasos.tipo, t.pasos.datos, t.pasos.resumen
           :elegida="form.plantilla?.id ?? null"
           @elegir="elegirPlantilla"
           @borrar="borrarPlantilla"
+          @renombrar="(pl) => (aRenombrar = pl)"
+          @desde-carpeta="dialogoCarpeta = true"
+        />
+        <DialogoPlantillaCarpeta
+          :show="dialogoCarpeta"
+          @cerrar="dialogoCarpeta = false"
+          @guardada="cargarPlantillas"
+        />
+        <DialogoRenombrarPlantilla
+          :plantilla="aRenombrar"
+          @cerrar="aRenombrar = null"
+          @hecha="cargarPlantillas"
         />
       </section>
 
@@ -435,13 +698,35 @@ const titulosPaso = computed(() => [t.pasos.tipo, t.pasos.datos, t.pasos.resumen
             v-model:value="form.nombre"
             size="small"
             class="mono"
-            :placeholder="t.campos.nombrePlaceholder"
-            :input-props="{ spellcheck: false, autocomplete: 'off' }"
+            :placeholder="conEj(t.campos.nombrePlaceholder)"
+            :status="errorNombre ? 'error' : undefined"
+            :input-props="{
+              spellcheck: false,
+              autocomplete: 'off',
+              'aria-invalid': errorNombre !== null,
+            }"
           />
+          <small v-if="errorNombre" class="nota error" role="alert" data-error-nombre>{{
+            errorNombre
+          }}</small>
+          <small v-else-if="nombreSeNormaliza" class="nota" role="status" data-nombre-normalizado>{{
+            t.campos.nombreNormalizado(nombreNormalizado)
+          }}</small>
           <small class="nota">{{
-            t.campos.nombreAyuda(`${form.nombre.trim() || t.campos.nombrePlaceholder}.test`)
+            t.campos.nombreAyuda(
+              `${nombreNormalizado || t.campos.nombrePlaceholder}.${form.sufijo || 'test'}`,
+            )
           }}</small>
         </label>
+
+        <div class="campo">
+          <span>{{ textos.p10.dominio.etiqueta }}</span>
+          <SelectorSufijo
+            v-model="form.sufijo"
+            v-model:confirmado="form.dominioPublico"
+            :dominio="`${nombreNormalizado || t.campos.nombrePlaceholder}.${form.sufijo || 'test'}`"
+          />
+        </div>
 
         <div class="campo">
           <span>{{ t.campos.carpeta }}</span>
@@ -449,7 +734,7 @@ const titulosPaso = computed(() => [t.pasos.tipo, t.pasos.datos, t.pasos.resumen
             <code class="ruta" :title="form.carpetaPadre ?? ''">{{
               form.carpetaPadre ?? '—'
             }}</code>
-            <NButton size="small" secondary :loading="ocupado('carpeta')" @click="elegirCarpeta">
+            <NButton size="small" ghost :loading="ocupado('carpeta')" @click="elegirCarpeta">
               <template #icon
                 ><NIcon><FolderOpen /></NIcon
               ></template>
@@ -468,7 +753,15 @@ const titulosPaso = computed(() => [t.pasos.tipo, t.pasos.datos, t.pasos.resumen
             :options="opcionesPhp"
             :aria-label="t.campos.php"
           />
-          <small v-else class="nota error">{{ t.campos.sinInstalada }}</small>
+          <small v-else-if="seInstalaraLuego('php')" class="nota" data-php-se-instalara>{{
+            t.requisitos.seInstalaraEnResumen('PHP')
+          }}</small>
+          <small v-else class="nota error">
+            {{ t.campos.sinInstalada }}
+            <NButton text type="primary" size="tiny" data-ir-versiones @click="irAVersiones('php')">
+              {{ t.campos.irAVersiones }}
+            </NButton>
+          </small>
         </div>
         <div v-if="info.usaPython" class="campo">
           <span>{{ t.campos.python }}</span>
@@ -479,7 +772,21 @@ const titulosPaso = computed(() => [t.pasos.tipo, t.pasos.datos, t.pasos.resumen
             :options="opcionesPy"
             :aria-label="t.campos.python"
           />
-          <small v-else class="nota error">{{ t.campos.sinInstalada }}</small>
+          <small v-else-if="seInstalaraLuego('python')" class="nota" data-python-se-instalara>{{
+            t.requisitos.seInstalaraEnResumen('Python')
+          }}</small>
+          <small v-else class="nota error">
+            {{ t.campos.sinInstalada }}
+            <NButton
+              text
+              type="primary"
+              size="tiny"
+              data-ir-versiones
+              @click="irAVersiones('python')"
+            >
+              {{ t.campos.irAVersiones }}
+            </NButton>
+          </small>
         </div>
 
         <template v-if="form.tipo === 'laravel' && !form.plantilla">
@@ -505,11 +812,11 @@ const titulosPaso = computed(() => [t.pasos.tipo, t.pasos.datos, t.pasos.resumen
         >
 
         <template v-if="info.usaBase">
-          <NCheckbox v-model:checked="form.conBase">{{ t.campos.conBase }}</NCheckbox>
+          <NCheckbox v-model:checked="form.conBase" @update:checked="conBaseTocada = true">{{
+            t.campos.conBase
+          }}</NCheckbox>
           <template v-if="form.conBase">
-            <NAlert v-if="sinMotores" type="warning" :bordered="false">{{
-              t.campos.sinMotores
-            }}</NAlert>
+            <NAlert v-if="sinMotores" type="warning">{{ t.campos.sinMotores }}</NAlert>
             <template v-else>
               <div class="campo">
                 <span>{{ t.campos.instancia }}</span>
@@ -530,9 +837,17 @@ const titulosPaso = computed(() => [t.pasos.tipo, t.pasos.datos, t.pasos.resumen
                   v-model:value="form.nombreBase"
                   size="small"
                   class="mono"
-                  :input-props="{ spellcheck: false, autocomplete: 'off' }"
+                  :status="errorBase ? 'error' : undefined"
+                  :input-props="{
+                    spellcheck: false,
+                    autocomplete: 'off',
+                    'aria-invalid': errorBase !== null,
+                  }"
                   @input="baseEditada = true"
                 />
+                <small v-if="errorBase" class="nota error" role="alert" data-error-base>{{
+                  errorBase
+                }}</small>
               </label>
             </template>
             <NCheckbox v-if="form.tipo === 'fastapi'" v-model:checked="form.pgvector">{{
@@ -541,19 +856,62 @@ const titulosPaso = computed(() => [t.pasos.tipo, t.pasos.datos, t.pasos.resumen
           </template>
         </template>
 
-        <p v-if="errorDatos && form.nombre" class="nota error" role="status">{{ errorDatos }}</p>
+        <p
+          v-if="runtimeFalta && info.runtime && seInstalaraLuego(info.runtime)"
+          class="nota"
+          role="status"
+          data-runtime-se-instalara
+        >
+          {{ t.requisitos.seInstalaraEnResumen(runtimeFalta) }}
+        </p>
+        <p v-else-if="runtimeFalta" class="nota error" role="status" data-falta-runtime>
+          {{ t.faltaRuntime(runtimeFalta) }}
+          <NButton
+            v-if="info.runtime"
+            text
+            type="primary"
+            size="tiny"
+            data-ir-versiones
+            @click="irAVersiones(info.runtime)"
+          >
+            {{ t.campos.irAVersiones }}
+          </NButton>
+        </p>
+        <p v-if="errorGeneral && form.nombre && !runtimeFalta" class="nota error" role="status">
+          {{ errorGeneral }}
+        </p>
       </section>
 
       <section v-else class="seccion">
+        <RequisitosProyecto
+          :filas="filasRequisitos"
+          :cargando="requisitos.cargando.value"
+          :error="requisitos.error.value"
+          :instalando="requisitos.instalando.value"
+          @instalar="instalarRequisitos"
+          @reintentar="(f) => void requisitos.reintentar(f).then(instalarRequisitosFin)"
+          @comprobar="requisitos.cargar"
+          @versiones="irAVersiones"
+        />
         <ResumenNuevoProyecto
           v-model:confirmada="confirmada"
           :form="form"
           :huella="huella"
           :leyendo-huella="leyendoHuella"
         />
+        <div v-if="terminales.length" class="campo terminal-final" data-terminal-final>
+          <NCheckbox v-model:checked="abrirTerminalAlFinal">{{ t.terminal.abrir }}</NCheckbox>
+          <Desplegable
+            v-if="abrirTerminalAlFinal"
+            v-model:value="terminalElegida"
+            size="small"
+            :options="opcionesTerminal"
+            :aria-label="t.terminal.cual"
+          />
+        </div>
       </section>
 
-      <NAlert v-if="errorCreacion" type="error" :bordered="false" class="error-creacion">
+      <NAlert v-if="errorCreacion" type="error" class="error-creacion">
         <p>{{ errorCreacion.mensaje }}</p>
         <NButton
           v-if="errorCreacion.accion"
@@ -591,11 +949,11 @@ const titulosPaso = computed(() => [t.pasos.tipo, t.pasos.datos, t.pasos.resumen
         />
       </ol>
       <template v-if="fase === 'fin'">
-        <NAlert v-if="!exito && pasoFallido" type="error" :bordered="false" class="error-creacion">
+        <NAlert v-if="!exito && pasoFallido" type="error" class="error-creacion">
           <p>{{ t.progreso.fallo(etiquetaPaso(pasoFallido)) }}</p>
           <p>{{ quedo }}</p>
         </NAlert>
-        <NAlert v-if="errorCreacion" type="error" :bordered="false" class="error-creacion">
+        <NAlert v-if="errorCreacion" type="error" class="error-creacion">
           <p>{{ errorCreacion.mensaje }}</p>
           <NButton
             v-if="errorCreacion.accion === 'reintentarPaso' || errorCreacion.accion === 'servicios'"
@@ -606,10 +964,42 @@ const titulosPaso = computed(() => [t.pasos.tipo, t.pasos.datos, t.pasos.resumen
             {{ t.acciones[errorCreacion.accion] }}
           </NButton>
         </NAlert>
-        <NAlert v-if="resultado?.sinUsuarioPropio" type="warning" :bordered="false">
+        <div v-if="exito" class="final" data-final-proyecto aria-live="polite">
+          <p v-if="comprobando" class="nota"><NSpin :size="12" /> {{ tf.comprobando }}</p>
+          <NAlert
+            v-else-if="comprobacion && comprobacion.bloqueos.length === 0"
+            type="success"
+            data-proyecto-listo
+          >
+            {{ t.final.listoEn(comprobacion.url) }}
+          </NAlert>
+          <NAlert v-else-if="comprobacion" type="warning" data-bloqueos>
+            <p>{{ tf.bloqueado }}</p>
+            <div
+              v-for="b in comprobacion.bloqueos"
+              :key="b.tipo + ('servicio' in b ? b.servicio : '') + ('puerto' in b ? b.puerto : '')"
+              class="bloqueo"
+              :data-bloqueo="b.tipo"
+            >
+              <span>{{ textoBloqueo(b) }}</span>
+              <NButton
+                v-if="b.tipo === 'servicio_apagado'"
+                size="tiny"
+                ghost
+                :loading="encendiendo === b.servicio"
+                @click="encender(b.servicio)"
+                >{{ tf.encender }}</NButton
+              >
+            </div>
+            <NButton size="tiny" text type="primary" @click="comprobarSitio">{{
+              tf.comprobar
+            }}</NButton>
+          </NAlert>
+        </div>
+        <NAlert v-if="resultado?.sinUsuarioPropio" type="warning" class="aviso-resultado">
           {{ t.progreso.sinUsuarioPropio }}
         </NAlert>
-        <NAlert v-if="resultado?.avisos.length" type="warning" :bordered="false">
+        <NAlert v-if="resultado?.avisos.length" type="warning" class="aviso-resultado">
           <strong>{{ t.progreso.avisos }}</strong>
           <p v-for="(a, i) in resultado.avisos" :key="i">{{ a }}</p>
         </NAlert>
@@ -642,10 +1032,13 @@ const titulosPaso = computed(() => [t.pasos.tipo, t.pasos.datos, t.pasos.resumen
         <template v-else>
           <NButton @click="emit('cerrar')">{{ t.botones.cerrar }}</NButton>
           <template v-if="resultado">
-            <NButton secondary :loading="ocupado('sitio')" @click="verSitio">{{
+            <NButton type="primary" ghost data-abrir-carpeta @click="abrirCarpeta">{{
+              t.final.abrirCarpeta
+            }}</NButton>
+            <NButton ghost :loading="ocupado('sitio')" @click="verSitio">{{
               t.botones.verSitio
             }}</NButton>
-            <NButton secondary :loading="ocupado('editor')" @click="abrirEditor">{{
+            <NButton type="primary" ghost :loading="ocupado('editor')" @click="abrirEditor">{{
               t.botones.abrirEditor
             }}</NButton>
             <NButton type="primary" @click="verProyecto">{{ t.botones.verProyecto }}</NButton>
@@ -705,6 +1098,18 @@ const titulosPaso = computed(() => [t.pasos.tipo, t.pasos.datos, t.pasos.resumen
   padding: 4px 8px;
   border-radius: 6px;
   background: rgba(128, 128, 128, 0.08);
+}
+.aviso-resultado,
+.final {
+  margin-top: var(--wc-esp-3);
+}
+.bloqueo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0 0 var(--wc-ritmo-par);
+  font-size: var(--wc-texto-sm);
 }
 .error-creacion {
   margin-top: 12px;

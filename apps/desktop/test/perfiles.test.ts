@@ -326,10 +326,10 @@ describe('perfiles (D27): textos de la vista previa', () => {
     expect(v({ disponible: false })).toBe('pendienteFuera');
   });
 
-  it('tamaños y parámetros', () => {
-    expect(tamanoLegible(512 * 1024)).toBe('0.5 MB');
+  it('tamaños (con el separador decimal del idioma: coma en español) y parámetros', () => {
+    expect(tamanoLegible(512 * 1024)).toBe('0,5 MB');
     expect(tamanoLegible(40 * 1024 * 1024)).toBe('40 MB');
-    expect(tamanoLegible(3 * 1024 * 1024 * 1024)).toBe('3.0 GB');
+    expect(tamanoLegible(3 * 1024 * 1024 * 1024)).toBe('3,0 GB');
     expect(rellenar('base {base} ({instancia})', { base: 'a' })).toBe('base a ({instancia})');
   });
 });
@@ -416,6 +416,37 @@ describe('perfiles (D27): validación en el proceso principal', () => {
     ).toThrow(/diálogo/);
   });
 
+  it('«Usar este cambio para los demás»: el prefijo nuevo puede ser la carpeta PADRE de una elegida', () => {
+    // Antes: prefijoDesdeElegida deducía `…\proyectos` de `…\proyectos\tienda` y la vista previa
+    // fallaba con «Elija la carpeta desde el diálogo» (el padre nunca pasó por un diálogo).
+    const e = new RutasElegidas();
+    e.registrar(leido);
+    const sitio = path.join(carpeta, 'proyectos', 'tienda');
+    e.registrar(sitio);
+    const padre = path.join(carpeta, 'proyectos');
+    expect(
+      validarVistaPreviaPerfil(
+        leido,
+        {
+          rutas: { tienda: sitio },
+          prefijos: [{ viejo: 'C:\\Users\\viejo\\proyectos', nuevo: padre }],
+        },
+        e,
+      ).prefijos,
+    ).toEqual([{ viejo: 'C:\\Users\\viejo\\proyectos', nuevo: padre }]);
+    // Ni una carpeta hermana, ni una que solo empieza igual, ni la raíz.
+    for (const nuevo of [
+      path.join(carpeta, 'otros'),
+      path.join(carpeta, 'proyectos', 'tiend'),
+      `${padre}2`,
+      path.parse(carpeta).root,
+    ]) {
+      expect(() =>
+        validarVistaPreviaPerfil(leido, { rutas: {}, prefijos: [{ viejo: 'C:\\x', nuevo }] }, e),
+      ).toThrow(/diálogo/);
+    }
+  });
+
   it('vista previa: ids y topes razonables', () => {
     const e = new RutasElegidas();
     e.registrar(leido);
@@ -471,7 +502,7 @@ describe('perfiles (D27): validación en el proceso principal', () => {
   });
 
   it('cleanup', () => {
-    rmSync(carpeta, { recursive: true, force: true });
+    rmSync(carpeta, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
   });
 });
 
@@ -624,7 +655,7 @@ describe('perfiles (D27): rutas IPC', () => {
       expect(a).toBe(archivo);
       expect(o.frase).toBe(FRASE);
     } finally {
-      rmSync(dir, { recursive: true, force: true });
+      rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
     }
   });
 

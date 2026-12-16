@@ -1,5 +1,6 @@
 import { createHash, randomBytes } from 'node:crypto';
 import { createWriteStream, existsSync } from 'node:fs';
+import { dominiosHostsSitio } from '../sitios/subdominios';
 import {
   cp,
   lstat,
@@ -25,6 +26,7 @@ import { huellaDeFila } from '../catalogo/tablaVersiones';
 import { huellaSha1, huellaSha256, restriccionesDeCa } from '../https/ca';
 import type { HuellaFila } from '../catalogo/tablaVersiones';
 import { ErrorWolf, esErrorWolf } from '../errores';
+import { esRutaAptaParaConfig } from '../rutaConfig';
 import { esRutaLocalAbsoluta, esRutaProtegida } from '../importar/comun';
 import { enmascararSecretos } from '../patronesSecretos';
 import { idSitioSeguro } from '../tuneles/proveedor';
@@ -431,7 +433,8 @@ async function planificar(
   );
   const sitios: PlanSitio[] = [...omitidosAntes];
   const vistos = new Set<string>();
-  const otros = (actual?.sitios ?? []).filter((s) => !validos.some((v) => v.sitio.id === s.id));
+  /** Dominios (con subdominios) de los sitios del perfil ya aceptados en esta pasada. */
+  const dominiosAceptados = new Set<string>();
   for (let i = 0; i < reasignados.length; i++) {
     const s = reasignados[i]!;
     const motivos = [...validos[i]!.motivos];
@@ -446,6 +449,8 @@ async function planificar(
     else if (
       !esRutaLocalAbsoluta(s.carpeta) ||
       !restoSeguro(s.carpeta) ||
+      // Una carpeta que no se puede escribir tal cual en la configuración del servidor web.
+      !esRutaAptaParaConfig(s.carpeta) ||
       // Nunca la carpeta de datos (ni una que la contenga o esté dentro).
       [s.carpeta, real].some((c) => dentroDe(d.rutas.base, c) || dentroDe(c, d.rutas.base)) ||
       // Lo que no eligió el usuario en un diálogo (lo del perfil, también tras cambiar el prefijo)
@@ -454,13 +459,20 @@ async function planificar(
     ) {
       omitido = 'ruta_protegida';
     } else if (
-      [s.dominio, ...s.alias].some((dom) =>
-        otros.some((x) => x.dominio === dom || x.alias.includes(dom)),
+      // En las dos direcciones también con los subdominios concretos (G3c): uno de otro sitio ya
+      // tiene su línea en hosts, y uno del perfil (si viajara) no puede quitarle el nombre a otro.
+      // Cuenta todo sitio de este equipo salvo el que este mismo reemplaza (su mismo id), y los
+      // del propio perfil ya aceptados: dos sitios nunca quedan con el mismo nombre.
+      dominiosHostsSitio(s).some(
+        (dom) =>
+          dominiosAceptados.has(dom) ||
+          (actual?.sitios ?? []).some((x) => x.id !== s.id && dominiosHostsSitio(x).includes(dom)),
       )
     ) {
       omitido = 'dominio_en_uso';
     }
     vistos.add(s.id);
+    if (!omitido) for (const dom of dominiosHostsSitio(s)) dominiosAceptados.add(dom);
     let existe = false;
     if (!omitido) {
       const info = await stat(s.carpeta).catch(() => null);

@@ -10,7 +10,9 @@ import type {
   Plantilla,
   TipoGenerador,
 } from '../../shared/api';
+import { normalizarSufijo, sufijoPideConfirmacion, sufijoValido } from '@pel/core';
 import type { Textos } from '../i18n';
+import { p10Es, type TextosP10 } from '../i18n/p10/es';
 import { REGLA_NOMBRE } from './bd';
 import type { PasoConEstado } from './proyectos';
 
@@ -28,6 +30,12 @@ export interface InfoTipo {
   motor: MotorBd | null;
   /** Archivo donde queda la conexión a la base (para el resumen). */
   archivoEnv: string | null;
+  /** Dónde se muestra en el primer paso: Frontend, Backend o Estático (G2e). */
+  categoria: 'frontend' | 'backend' | 'estatico';
+  /** Runtime del catálogo que ejecuta su comando oficial (solo las plantillas con comando). */
+  runtime?: 'node' | 'python' | 'go' | 'rust' | 'dotnet' | 'ruby';
+  /** Nombre del runtime para el aviso de «falta instalarlo». */
+  nombreRuntime?: string;
 }
 
 /** Mismos tipos y orden que `TIPOS_GENERADOR` del núcleo (una prueba lo comprueba). */
@@ -39,6 +47,7 @@ export const TIPOS_PROYECTO: readonly InfoTipo[] = [
     usaBase: true,
     motor: 'mysql',
     archivoEnv: '.env',
+    categoria: 'backend',
   },
   {
     id: 'codeigniter4',
@@ -47,6 +56,7 @@ export const TIPOS_PROYECTO: readonly InfoTipo[] = [
     usaBase: true,
     motor: 'mysql',
     archivoEnv: '.env',
+    categoria: 'backend',
   },
   {
     id: 'codeigniter3',
@@ -55,6 +65,7 @@ export const TIPOS_PROYECTO: readonly InfoTipo[] = [
     usaBase: true,
     motor: 'mysql',
     archivoEnv: 'application/config/database.php',
+    categoria: 'backend',
   },
   {
     id: 'symfony',
@@ -63,6 +74,7 @@ export const TIPOS_PROYECTO: readonly InfoTipo[] = [
     usaBase: true,
     motor: 'mysql',
     archivoEnv: '.env.local',
+    categoria: 'backend',
   },
   {
     id: 'fastapi',
@@ -71,6 +83,7 @@ export const TIPOS_PROYECTO: readonly InfoTipo[] = [
     usaBase: true,
     motor: 'postgresql',
     archivoEnv: '.env',
+    categoria: 'backend',
   },
   {
     id: 'wordpress',
@@ -79,6 +92,7 @@ export const TIPOS_PROYECTO: readonly InfoTipo[] = [
     usaBase: true,
     motor: 'mysql',
     archivoEnv: 'wp-config.php',
+    categoria: 'backend',
   },
   {
     id: 'estatico',
@@ -87,6 +101,193 @@ export const TIPOS_PROYECTO: readonly InfoTipo[] = [
     usaBase: false,
     motor: null,
     archivoEnv: null,
+    categoria: 'estatico',
+  },
+  {
+    id: 'react',
+    usaPhp: false,
+    usaPython: false,
+    usaBase: false,
+    motor: null,
+    archivoEnv: null,
+    categoria: 'frontend',
+    runtime: 'node',
+    nombreRuntime: 'Node',
+  },
+  {
+    id: 'vue',
+    usaPhp: false,
+    usaPython: false,
+    usaBase: false,
+    motor: null,
+    archivoEnv: null,
+    categoria: 'frontend',
+    runtime: 'node',
+    nombreRuntime: 'Node',
+  },
+  {
+    id: 'svelte',
+    usaPhp: false,
+    usaPython: false,
+    usaBase: false,
+    motor: null,
+    archivoEnv: null,
+    categoria: 'frontend',
+    runtime: 'node',
+    nombreRuntime: 'Node',
+  },
+  {
+    id: 'angular',
+    usaPhp: false,
+    usaPython: false,
+    usaBase: false,
+    motor: null,
+    archivoEnv: null,
+    categoria: 'frontend',
+    runtime: 'node',
+    nombreRuntime: 'Node',
+  },
+  {
+    id: 'astro',
+    usaPhp: false,
+    usaPython: false,
+    usaBase: false,
+    motor: null,
+    archivoEnv: null,
+    categoria: 'frontend',
+    runtime: 'node',
+    nombreRuntime: 'Node',
+  },
+  {
+    id: 'next',
+    usaPhp: false,
+    usaPython: false,
+    usaBase: false,
+    motor: null,
+    archivoEnv: null,
+    categoria: 'frontend',
+    runtime: 'node',
+    nombreRuntime: 'Node',
+  },
+  {
+    id: 'nuxt',
+    usaPhp: false,
+    usaPython: false,
+    usaBase: false,
+    motor: null,
+    archivoEnv: null,
+    categoria: 'frontend',
+    runtime: 'node',
+    nombreRuntime: 'Node',
+  },
+  {
+    id: 'express',
+    usaPhp: false,
+    usaPython: false,
+    usaBase: false,
+    motor: null,
+    archivoEnv: null,
+    categoria: 'backend',
+    runtime: 'node',
+    nombreRuntime: 'Node',
+  },
+  {
+    id: 'nest',
+    usaPhp: false,
+    usaPython: false,
+    usaBase: false,
+    motor: null,
+    archivoEnv: null,
+    categoria: 'backend',
+    runtime: 'node',
+    nombreRuntime: 'Node',
+  },
+  {
+    id: 'django',
+    usaPhp: false,
+    usaPython: true,
+    usaBase: false,
+    motor: null,
+    archivoEnv: null,
+    categoria: 'backend',
+    runtime: 'python',
+    nombreRuntime: 'Python',
+  },
+  {
+    id: 'flask',
+    usaPhp: false,
+    usaPython: true,
+    usaBase: false,
+    motor: null,
+    archivoEnv: null,
+    categoria: 'backend',
+    runtime: 'python',
+    nombreRuntime: 'Python',
+  },
+  {
+    id: 'go',
+    usaPhp: false,
+    usaPython: false,
+    usaBase: false,
+    motor: null,
+    archivoEnv: null,
+    categoria: 'backend',
+    runtime: 'go',
+    nombreRuntime: 'Go',
+  },
+  {
+    id: 'rust',
+    usaPhp: false,
+    usaPython: false,
+    usaBase: false,
+    motor: null,
+    archivoEnv: null,
+    categoria: 'backend',
+    runtime: 'rust',
+    nombreRuntime: 'Rust',
+  },
+  {
+    id: 'dotnet',
+    usaPhp: false,
+    usaPython: false,
+    usaBase: false,
+    motor: null,
+    archivoEnv: null,
+    categoria: 'backend',
+    runtime: 'dotnet',
+    nombreRuntime: '.NET',
+  },
+  {
+    id: 'rails',
+    usaPhp: false,
+    usaPython: false,
+    usaBase: false,
+    motor: null,
+    archivoEnv: null,
+    categoria: 'backend',
+    runtime: 'ruby',
+    nombreRuntime: 'Ruby',
+  },
+  // Sin descargas (asistente de primeros pasos): una página PHP y un servidor Node mínimo.
+  {
+    id: 'php',
+    usaPhp: true,
+    usaPython: false,
+    usaBase: false,
+    motor: null,
+    archivoEnv: null,
+    categoria: 'backend',
+  },
+  {
+    id: 'node',
+    usaPhp: false,
+    usaPython: false,
+    usaBase: false,
+    motor: null,
+    archivoEnv: null,
+    categoria: 'backend',
+    runtime: 'node',
+    nombreRuntime: 'Node',
   },
 ];
 
@@ -95,7 +296,9 @@ export const infoTipo = (tipo: TipoGenerador): InfoTipo =>
 
 /** Tipo de generador que corresponde al tipo de sitio de una plantilla (el núcleo lo ignora). */
 export const tipoGeneradorDe = (tipoSitio: string): TipoGenerador =>
-  TIPOS_PROYECTO.find((x) => x.id === tipoSitio)?.id ?? 'estatico';
+  // `php` y `node` son los generadores sin descargas del asistente, no tipos de sitio.
+  TIPOS_PROYECTO.find((x) => x.id === tipoSitio && !INICIALES.includes(x.id))?.id ?? 'estatico';
+const INICIALES: readonly TipoGenerador[] = ['php', 'node'];
 
 /**
  * Lo que una plantilla permite elegir: PHP si lo traía, Python si es FastAPI y una base solo si
@@ -109,6 +312,7 @@ export function infoDePlantilla(pl: Plantilla): InfoTipo {
     usaBase: pl.motorBase !== null,
     motor: pl.motorBase,
     archivoEnv: pl.tipo === 'wordpress' ? null : '.env',
+    categoria: 'backend',
   };
 }
 
@@ -130,7 +334,15 @@ export interface FormProyecto {
   confirmarHuellaDebil: boolean;
   /** Plantilla propia de la que se crea (null: un generador). */
   plantilla: Plantilla | null;
+  /** Extensión del dominio sin punto (`test`, `local`…); la de Ajustes por defecto. */
+  sufijo: string;
+  /** El usuario confirmó una extensión pública (`.com`, `.dev`): tapa el sitio real. */
+  dominioPublico: boolean;
 }
+
+/** Dominio del proyecto nuevo: `<nombre>.<extensión>`. */
+export const dominioDelForm = (f: Pick<FormProyecto, 'nombre' | 'sufijo'>): string =>
+  `${normalizarNombre(f.nombre)}.${normalizarSufijo(f.sufijo) || 'test'}`;
 
 /** ¿Se va a descargar WordPress (y hay que confirmar su huella débil)? */
 export const descargaWordpress = (f: Pick<FormProyecto, 'tipo' | 'plantilla'>): boolean =>
@@ -161,6 +373,8 @@ export function formularioInicial(tipo: TipoGenerador): FormProyecto {
     symfonyWebapp: false,
     pgvector: false,
     confirmarHuellaDebil: false,
+    sufijo: 'test',
+    dominioPublico: false,
     plantilla: null,
   };
 }
@@ -178,6 +392,20 @@ export function formularioDePlantilla(pl: Plantilla): FormProyecto {
 /** Mismo patrón que `NOMBRE_PROYECTO` y las reglas de `validarNombreProyecto` del núcleo. */
 const NOMBRE = /^[a-z0-9][a-z0-9-]{0,39}$/;
 const RESERVADOS = /^(con|prn|aux|nul|com[1-9]|lpt[1-9])$/;
+
+/**
+ * Lo que se escribe como nombre se normaliza a lo que el núcleo acepta: sin tildes ni eñes, en
+ * minúsculas y con un guion entre cada grupo de letras y números («Mi Tienda ñandú» → «mi-tienda-nandu»).
+ * Se muestra el resultado real antes de crear (F45).
+ */
+export function normalizarNombre(texto: string): string {
+  return texto
+    .normalize('NFD')
+    .replace(/\p{M}/gu, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+}
 
 export const nombreValido = (n: string): boolean =>
   NOMBRE.test(n) && !n.endsWith('-') && !n.includes('--') && !RESERVADOS.test(n);
@@ -206,9 +434,10 @@ export function motorDistinto(f: FormProyecto): boolean {
 export function validarPedido(
   f: FormProyecto,
   t: Textos['nuevoProyecto']['errores'],
+  td: TextosP10['dominio']['problemas'] = p10Es.dominio.problemas,
 ): string | null {
-  const nombre = f.nombre.trim();
-  if (!nombre) return t.nombreVacio;
+  if (!f.nombre.trim()) return t.nombreVacio;
+  const nombre = normalizarNombre(f.nombre);
   if (!nombreValido(nombre)) return t.nombreInvalido;
   if (!f.carpetaPadre) return t.sinCarpeta;
   const info = infoDe(f);
@@ -228,6 +457,10 @@ export function validarPedido(
     if (!REGLA_NOMBRE[motor]?.test(f.nombreBase)) return t.baseInvalida;
   }
   if (generadorDe(f) === 'wordpress' && !f.confirmarHuellaDebil) return t.huellaDebil;
+  if (!sufijoValido(f.sufijo)) return td.etiqueta;
+  if (sufijoPideConfirmacion(f.sufijo) && !f.dominioPublico) {
+    return td.confirmarPublico(dominioDelForm(f));
+  }
   return null;
 }
 
@@ -252,11 +485,17 @@ export function aPedido(f: FormProyecto): PedidoProyectoIpc {
   }
   return {
     tipo: f.tipo,
-    nombre: f.nombre.trim(),
+    nombre: normalizarNombre(f.nombre),
     carpetaPadre: f.carpetaPadre ?? '',
     ...(f.plantilla ? { plantilla: f.plantilla.id } : {}),
     ...(info.usaPhp && f.php ? { php: f.php } : {}),
     ...(info.usaPython && f.python ? { python: f.python } : {}),
+    ...(normalizarSufijo(f.sufijo) && normalizarSufijo(f.sufijo) !== 'test'
+      ? { sufijo: normalizarSufijo(f.sufijo) }
+      : {}),
+    ...(f.dominioPublico && sufijoPideConfirmacion(f.sufijo)
+      ? { dominioPublico: true as const }
+      : {}),
     base,
     opciones,
   };
@@ -269,18 +508,18 @@ export interface LineaResumen {
 
 /** Carpeta final del proyecto: la padre (sin barra final) más el nombre. */
 export const carpetaFinal = (f: Pick<FormProyecto, 'carpetaPadre' | 'nombre'>): string =>
-  `${(f.carpetaPadre ?? '').replace(/[\\/]+$/, '')}\\${f.nombre.trim()}`;
+  `${(f.carpetaPadre ?? '').replace(/[\\/]+$/, '')}\\${normalizarNombre(f.nombre)}`;
 
 /** Lo que se va a crear, en el orden en que se muestra. */
 export function resumen(f: FormProyecto): LineaResumen[] {
   const info = infoDe(f);
-  const n = f.nombre.trim();
+  const n = normalizarNombre(f.nombre);
   const r: LineaResumen[] = [
     { clave: 'tipo', valor: f.tipo },
     { clave: 'carpeta', valor: carpetaFinal(f) },
     { clave: 'sitio', valor: n },
-    { clave: 'dominio', valor: `${n}.test` },
-    { clave: 'https', valor: `https://${n}.test` },
+    { clave: 'dominio', valor: dominioDelForm(f) },
+    { clave: 'https', valor: `https://${dominioDelForm(f)}` },
   ];
   if (info.usaPhp && f.php) r.push({ clave: 'php', valor: f.php });
   if (info.usaPython && f.python) r.push({ clave: 'python', valor: f.python });
@@ -297,6 +536,7 @@ export type AccionError =
   | 'cambiarNombre'
   | 'reintentarPaso'
   | 'servicios'
+  | 'requisitos'
   | 'confirmarHuella';
 
 const ACCIONES: Record<string, AccionError> = {
@@ -307,9 +547,12 @@ const ACCIONES: Record<string, AccionError> = {
   'proyectos.nombre_invalido': 'cambiarNombre',
   'proyectos.dominio_existe': 'cambiarNombre',
   'proyectos.paso_base_no_omitible': 'reintentarPaso',
-  'proyectos.sin_php': 'servicios',
+  // Falta algo que el resumen puede instalar en un paso (equipo limpio).
+  'proyectos.sin_php': 'requisitos',
+  'proyectos.sin_composer': 'requisitos',
+  'runtimes.falta_runtime': 'requisitos',
   'proyectos.php_no_instalado': 'servicios',
-  'proyectos.sin_python': 'servicios',
+  'proyectos.sin_python': 'requisitos',
   'proyectos.python_no_instalado': 'servicios',
   'catalogo.huella_debil': 'confirmarHuella',
 };
@@ -336,6 +579,8 @@ export interface OpcionBase {
   motor: MotorBd;
   apagada: boolean;
   predeterminada: boolean;
+  /** Un servidor que corre por fuera de WolfCore Dev (no instalado por la app): no se propone solo. */
+  externo?: boolean;
 }
 
 const MOTORES_SQL: readonly MotorBd[] = ['mysql', 'mariadb', 'postgresql'];
@@ -348,7 +593,8 @@ const MOTORES_SQL: readonly MotorBd[] = ['mysql', 'mariadb', 'postgresql'];
 export function opcionesBase(
   tipo: TipoGenerador,
   pgvector: boolean,
-  servicios: readonly Pick<EstadoServicio, 'id' | 'nombre' | 'instancias'>[],
+  servicios: readonly (Pick<EstadoServicio, 'id' | 'nombre' | 'instancias'> &
+    Partial<Pick<EstadoServicio, 'estado'>>)[],
   plantilla: Pick<Plantilla, 'motorBase'> | null = null,
 ): OpcionBase[] {
   if (plantilla ? plantilla.motorBase === null : !infoTipo(tipo).usaBase) return [];
@@ -377,19 +623,31 @@ export function opcionesBase(
         });
       }
     } else {
-      r.push({ value: motor, label: s.nombre, motor, apagada: false, predeterminada: true });
+      r.push({
+        value: motor,
+        label: s.nombre,
+        motor,
+        apagada: false,
+        predeterminada: true,
+        ...(s.estado === 'externo' ? { externo: true } : {}),
+      });
     }
   }
   return r;
 }
 
-/** Elige la primera instancia predeterminada (o la primera) de la lista. */
+/**
+ * Elige la primera instancia predeterminada (o la primera) de la lista. Un servidor externo (que
+ * corre fuera de WolfCore Dev) no se propone solo: sin ninguno propio devuelve null, que el
+ * asistente toma como «Ninguna» (F46).
+ */
 export function baseSugerida(
   opciones: readonly OpcionBase[],
   motor: MotorBd | null,
 ): string | null {
-  const delMotor = opciones.filter((o) => o.motor === motor);
-  return (delMotor.find((o) => o.predeterminada) ?? delMotor[0] ?? opciones[0])?.value ?? null;
+  const propias = opciones.filter((o) => o.externo !== true);
+  const delMotor = propias.filter((o) => o.motor === motor);
+  return (delMotor.find((o) => o.predeterminada) ?? delMotor[0] ?? propias[0])?.value ?? null;
 }
 
 const numeros = (v: string): number[] => v.split('.').map((x) => Number.parseInt(x, 10) || 0);

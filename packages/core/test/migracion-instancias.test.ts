@@ -1,5 +1,5 @@
 import { existsSync, readdirSync } from 'node:fs';
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { copyFile, mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { Almacen, AlmacenCredenciales } from '../src/almacen';
@@ -388,6 +388,46 @@ describe('migrarInstancias (Review Focus 7: los datos nunca se pierden)', () => 
     expect(d.renombrados).toEqual([]);
     // Al siguiente arranque se vuelve a intentar.
     expect((await migrarInstancias(deps())).migradas).toHaveLength(3);
+  });
+
+  it('si la vuelta atrás tampoco puede, lo dice y no deja un archivo a medias (N12)', async () => {
+    const real = new AlmacenCredenciales(rutas);
+    const credenciales: DepsMigracionInstancias['credenciales'] = {
+      todas: () => real.todas(),
+      proteger: (r) => real.proteger(r),
+      importar: async (x) => {
+        await real.importar(x);
+        // Otro proceso deja config.json distinto mientras tanto: hay algo que restaurar.
+        await writeFile(rutas.config(), '{"version":1,"a-medio-cambiar":true}\n');
+        throw new Error('disco lleno');
+      },
+    };
+    const intentos: string[] = [];
+    const d = deps({
+      credenciales,
+      // La copia de vuelta se corta a la mitad en config.json.
+      copiar: async (origen, destino) => {
+        intentos.push(path.basename(origen));
+        if (path.basename(origen) === 'config.json') {
+          await writeFile(destino, '{"version":1,"sitios":[');
+          throw new Error('sin espacio');
+        }
+        await copyFile(origen, destino);
+      },
+    });
+    const error = await migrarInstancias(d).catch((e: unknown) => e as Error);
+    expect(error).toBeInstanceOf(Error);
+    const mensaje = (error as Error).message;
+    // No promete lo que no hizo, y dice qué quedó sin restaurar y dónde está la copia.
+    expect(mensaje).not.toMatch(/se dejó todo como estaba/);
+    expect(mensaje).toMatch(/tampoco se pudo restaurar config\.json/);
+    expect(mensaje).toContain('etc/respaldos/pre-instancias-20261123-100000');
+    expect(intentos).toContain('config.json');
+    // El archivo no quedó cortado: sigue entero (con lo que tenía) y sin temporales al lado.
+    expect(JSON.parse(await readFile(rutas.config(), 'utf8'))).toMatchObject({ version: 1 });
+    expect(existsSync(`${rutas.config()}.restaurando.tmp`)).toBe(false);
+    // Las credenciales sí volvieron.
+    expect(mensaje).not.toContain('credenciales.json');
   });
 
   it('un corte entre escribir config.json y renombrar el registro se repara en el siguiente arranque', async () => {

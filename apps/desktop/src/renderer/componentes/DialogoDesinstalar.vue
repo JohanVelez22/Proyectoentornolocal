@@ -2,8 +2,10 @@
 import { NAlert, NButton, NCheckbox, NInput, NModal } from 'naive-ui';
 import { computed, ref, watch } from 'vue';
 import { useAccion } from '../composables/useAccion';
+import { useCronometroSegun } from '../composables/useCronometro';
 import { textos } from '../i18n';
 import { useVersiones, type FilaVersion } from '../stores/versiones';
+import ProgresoInstalacion, { type FaseDesinstalar } from './ProgresoInstalacion.vue';
 
 /**
  * Desinstala solo el binario de una versión. En un servicio de datos los datos quedan por
@@ -22,6 +24,9 @@ const mostrar = defineModel<boolean>('show', { required: true });
 const t = textos.versiones.dialogoDesinstalar;
 const versiones = useVersiones();
 const { ejecutar, ocupado } = useAccion();
+const segundos = useCronometroSegun(() => ocupado('desinstalar'));
+/** El núcleo no informa de avance: la fase es el paso real en que va esta función. */
+const fase = ref<FaseDesinstalar>('quitando');
 
 const borrarDatos = ref(false);
 const escrito = ref('');
@@ -40,8 +45,12 @@ async function desinstalar(): Promise<void> {
   const ok = await ejecutar(
     'desinstalar',
     async () => {
+      fase.value = 'quitando';
       await versiones.desinstalar(props.fila);
-      if (borrarDatos.value && id.value) await versiones.borrarDatos(id.value, escrito.value);
+      if (borrarDatos.value && id.value) {
+        fase.value = 'limpiando';
+        await versiones.borrarDatos(id.value, escrito.value);
+      }
       return true;
     },
     { exito: t.hecho(`${props.nombre} ${props.fila.version}`) },
@@ -64,13 +73,13 @@ async function desinstalar(): Promise<void> {
     <p class="texto">{{ t.binario }}</p>
     <template v-if="datos && id">
       <p class="texto">{{ t.instancia(id) }}</p>
-      <NAlert v-if="fila.predeterminada" type="warning" :bordered="false" class="alerta">
+      <NAlert v-if="fila.predeterminada" type="warning" class="alerta">
         {{ t.predeterminada(id) }}
       </NAlert>
       <p class="texto">{{ t.datosQuedan }}</p>
       <NCheckbox v-model:checked="borrarDatos" class="casilla">{{ t.borrarDatos }}</NCheckbox>
       <template v-if="borrarDatos">
-        <NAlert type="error" :bordered="false" class="alerta">{{ t.borrarAviso(id) }}</NAlert>
+        <NAlert type="error" class="alerta">{{ t.borrarAviso(id) }}</NAlert>
         <NInput
           v-model:value="escrito"
           size="small"
@@ -81,7 +90,15 @@ async function desinstalar(): Promise<void> {
       </template>
     </template>
     <p v-else-if="datos" class="texto">{{ t.datosQuedan }}</p>
-    <NAlert v-if="unica" type="warning" :bordered="false" class="alerta">{{ t.unica }}</NAlert>
+    <NAlert v-if="unica" type="warning" class="alerta">{{ t.unica }}</NAlert>
+    <ProgresoInstalacion
+      v-if="ocupado('desinstalar')"
+      tipo="desinstalar"
+      :fase="fase"
+      :segundos="segundos"
+      class="avance"
+      testid="desinstalar-progreso"
+    />
     <template #footer>
       <div class="pie">
         <NButton size="small" :disabled="ocupado('desinstalar')" @click="mostrar = false">
@@ -114,6 +131,9 @@ async function desinstalar(): Promise<void> {
 }
 .confirmacion {
   margin-top: 8px;
+}
+.avance {
+  margin-top: 12px;
 }
 .pie {
   display: flex;

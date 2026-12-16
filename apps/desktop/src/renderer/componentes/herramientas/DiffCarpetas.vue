@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { NAlert, NButton } from 'naive-ui';
+import { NButton } from 'naive-ui';
+import AvisoPlegable from '../AvisoPlegable.vue';
 import { BYTES_TEXTO_DIFF } from '@pel/core';
 import { computed, nextTick, onBeforeUnmount, ref } from 'vue';
 import type {
@@ -218,14 +219,14 @@ onBeforeUnmount(() => {
 
 <template>
   <div ref="raiz" class="herr">
-    <NAlert type="info" :show-icon="false">{{ t.explicacion }}</NAlert>
+    <AvisoPlegable :titulo="t.explicacionResumen">{{ t.explicacion }}</AvisoPlegable>
 
     <div class="herr-columnas">
       <div v-for="lado in ['a', 'b'] as const" :key="lado">
         <div class="herr-etiqueta">{{ lado === 'a' ? t.carpetaA : t.carpetaB }}</div>
         <div class="herr-fila">
           <NButton
-            secondary
+            ghost
             :loading="ocupado('elegir')"
             :disabled="comparando"
             @click="elegir(lado)"
@@ -242,7 +243,7 @@ onBeforeUnmount(() => {
       <NButton type="primary" :disabled="!puedeComparar" :loading="comparando" @click="comparar">{{
         comparando ? t.comparando : t.comparar
       }}</NButton>
-      <NButton v-if="comparando || cargandoArchivo" secondary @click="cancelar">{{
+      <NButton v-if="comparando || cargandoArchivo" ghost @click="cancelar">{{
         t.cancelar
       }}</NButton>
     </div>
@@ -318,7 +319,8 @@ onBeforeUnmount(() => {
           <strong class="ruta-entrada">{{ entradaElegida?.ruta }}</strong>
           <NButton
             v-if="hayLadoA"
-            quaternary
+            type="primary"
+            ghost
             size="small"
             :loading="ocupado('abrir')"
             @click="abrirLado('a')"
@@ -326,7 +328,8 @@ onBeforeUnmount(() => {
           >
           <NButton
             v-if="hayLadoB"
-            quaternary
+            type="primary"
+            ghost
             size="small"
             :loading="ocupado('abrir')"
             @click="abrirLado('b')"

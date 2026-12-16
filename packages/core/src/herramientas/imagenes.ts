@@ -21,7 +21,7 @@ export const LIMITES_IMAGEN = {
   pixelesMax: 64_000_000,
 } as const;
 
-export type TipoImagen = 'png' | 'jpeg' | 'webp' | 'gif' | 'bmp' | 'ico';
+export type TipoImagen = 'png' | 'jpeg' | 'webp' | 'gif' | 'bmp' | 'ico' | 'avif' | 'svg';
 
 export interface DimensionesImagen {
   tipo: TipoImagen;
@@ -40,7 +40,13 @@ const EXTENSIONES_SALIDA: Record<string, TipoImagen> = {
   '.jpeg': 'jpeg',
   '.webp': 'webp',
   '.ico': 'ico',
+  '.gif': 'gif',
+  '.bmp': 'bmp',
+  '.avif': 'avif',
 };
+
+/** Un SVG solo se lee para rasterizarlo en la ventana (como imagen, sin scripts): con su tope. */
+export const MAX_BYTES_SVG = 5 * 1024 * 1024;
 
 const ascii = (b: Uint8Array, desde: number, texto: string): boolean =>
   b.length >= desde + texto.length &&
@@ -91,9 +97,81 @@ function dimensionesGif(b: Uint8Array, v: DataView): DimensionesImagen {
   return { tipo: 'gif', ancho, alto };
 }
 
+/**
+ * AVIF (contenedor ISOBMFF): `ftyp` con la marca avif/avis y el tamaño en las cajas `ispe`
+ * (anchura y altura de 32 bits tras versión y banderas). Se toma la mayor, con tope de búsqueda.
+ */
+function dimensionesAvif(b: Uint8Array, v: DataView): DimensionesImagen | null {
+  const tamFtyp = v.getUint32(0);
+  const fin = Math.min(b.length, Math.max(16, Math.min(tamFtyp, 4096)));
+  let marca = false;
+  for (let i = 8; i + 4 <= fin; i += 4) {
+    if (i === 12) continue; // versión menor
+    if (ascii(b, i, 'avif') || ascii(b, i, 'avis')) marca = true;
+  }
+  if (!marca) return null;
+  let ancho = 0;
+  let alto = 0;
+  const limite = Math.min(b.length - 16, 256 * 1024);
+  for (let i = 0; i <= limite; i++) {
+    if (b[i] === 0x69 && ascii(b, i, 'ispe')) {
+      ancho = Math.max(ancho, v.getUint32(i + 8));
+      alto = Math.max(alto, v.getUint32(i + 12));
+    }
+  }
+  return ancho && alto ? { tipo: 'avif', ancho, alto } : null;
+}
+
+/** Medida SVG en píxeles (`120`, `120px`, `12.5`); null si es relativa (`%`, `em`) o rara. */
+function medidaSvg(v: string | undefined): number | null {
+  const m = /^\s*(\d{1,7}(?:\.\d{1,6})?)\s*(px)?\s*$/.exec(v ?? '');
+  return m ? Number(m[1]) : null;
+}
+
+/**
+ * SVG: texto que empieza (tras BOM, declaración XML y comentarios) por `<svg`. Sin `<!ENTITY`
+ * (expansión de entidades). Dimensiones de `width`/`height` o del `viewBox` (por defecto
+ * 300×150, como el navegador), escaladas para no pasar del lado máximo: es vectorial y se
+ * rasteriza al tamaño que se elija.
+ */
+export function dimensionesSvg(b: Uint8Array): DimensionesImagen | null {
+  if (b.length < 5 || b.length > MAX_BYTES_SVG) return null;
+  const t = new TextDecoder('utf-8', { fatal: false }).decode(b.subarray(0, 64 * 1024)); // quita el BOM
+  const sinPreambulo = t
+    .replace(/^\s*<\?xml[^>]{0,200}\?>/, '')
+    .replace(/^(\s*<!--[\s\S]{0,4000}?-->)*/, '')
+    .replace(/^\s*<!DOCTYPE svg[^>[]{0,300}>/i, '')
+    .replace(/^(\s*<!--[\s\S]{0,4000}?-->)*/, '')
+    .trimStart();
+  if (!/^<svg[\s>]/.test(sinPreambulo) || /<!ENTITY/i.test(t)) return null;
+  const etiqueta = /^<svg\b([^>]{0,4000})>/.exec(sinPreambulo)?.[1] ?? '';
+  const atributo = (n: string): string | undefined =>
+    new RegExp(`\\s${n}\\s*=\\s*["']([^"']{0,100})["']`).exec(etiqueta)?.[1];
+  let ancho = medidaSvg(atributo('width'));
+  let alto = medidaSvg(atributo('height'));
+  const caja = (atributo('viewBox') ?? '')
+    .trim()
+    .split(/[\s,]+/)
+    .map(Number);
+  if ((ancho === null || alto === null) && caja.length === 4 && caja[2]! > 0 && caja[3]! > 0) {
+    if (ancho === null && alto === null) [ancho, alto] = [caja[2]!, caja[3]!];
+    else if (ancho === null) ancho = (alto! * caja[2]!) / caja[3]!;
+    else alto = (ancho * caja[3]!) / caja[2]!;
+  }
+  ancho = ancho && ancho > 0 ? ancho : 300;
+  alto = alto && alto > 0 ? alto : 150;
+  const f = Math.min(1, LIMITES_IMAGEN.ladoMax / Math.max(ancho, alto));
+  return {
+    tipo: 'svg',
+    ancho: Math.max(1, Math.round(ancho * f)),
+    alto: Math.max(1, Math.round(alto * f)),
+  };
+}
+
 /** Dimensiones declaradas en la cabecera, o null si no es un formato admitido o está truncada. */
 export function dimensionesImagen(b: Uint8Array): DimensionesImagen | null {
   const v = vista(b);
+  if (b.length >= 32 && ascii(b, 4, 'ftyp')) return dimensionesAvif(b, v);
   // PNG: firma de 8 bytes y el primer bloque es IHDR (ancho y alto de 32 bits).
   if (b.length >= 24 && b[0] === 0x89 && ascii(b, 1, 'PNG') && ascii(b, 12, 'IHDR')) {
     return { tipo: 'png', ancho: v.getUint32(16), alto: v.getUint32(20) };
@@ -176,7 +254,7 @@ const enMb = (n: number): string => `${Math.round(n / (1024 * 1024))} MB`;
  */
 export async function leerImagen(
   ruta: string,
-  opciones: { maxBytes?: number } = {},
+  opciones: { maxBytes?: number; svg?: boolean } = {},
 ): Promise<ImagenLeida> {
   const maxBytes = opciones.maxBytes ?? LIMITES_IMAGEN.bytesEntrada;
   const noImagen = (): ErrorWolf =>
@@ -202,7 +280,7 @@ export async function leerImagen(
   } finally {
     await f.close();
   }
-  const dim = dimensionesImagen(bytes);
+  const dim = dimensionesImagen(bytes) ?? (opciones.svg ? dimensionesSvg(bytes) : null);
   if (!dim || dim.ancho < 1 || dim.alto < 1) throw noImagen();
   if (dim.ancho > LIMITES_IMAGEN.ladoMax || dim.alto > LIMITES_IMAGEN.ladoMax) {
     throw new ErrorWolf(

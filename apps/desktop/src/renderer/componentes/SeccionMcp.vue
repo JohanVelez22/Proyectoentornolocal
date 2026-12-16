@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { Copy, ExtensionPuzzle, Key } from '@vicons/ionicons5';
+import { Copy, ExtensionPuzzleOutline, Key, LinkOutline } from '@vicons/ionicons5';
+import TituloSeccion from './TituloSeccion.vue';
 import {
   NButton,
   NCard,
@@ -14,14 +15,18 @@ import {
   useMessage,
 } from 'naive-ui';
 import { computed, onMounted, ref } from 'vue';
+import { useRouter } from 'vue-router';
 import type { EstadoMcp } from '../../shared/api';
 import { api } from '../api';
 import { mensajeDeError, useAccion } from '../composables/useAccion';
 import { textos } from '../i18n';
+import { destinoIa } from '../rutas';
 import EstadoPunto from './EstadoPunto.vue';
 
 /** Ajustes del servidor MCP. El token nunca llega a la interfaz: solo se copia o se regenera. */
 const t = textos.mcp;
+const p = textos.p11c.mcp;
+const router = useRouter();
 const { ejecutar, ocupado } = useAccion();
 const dialog = useDialog();
 const message = useMessage();
@@ -53,6 +58,7 @@ async function cargar(): Promise<void> {
     const [e, c] = await Promise.all([api().mcp.estado(), api().config.leer()]);
     errorCarga.value = null;
     aplicar(e, c.mcp.puerto);
+    sinPreguntar.value = c.mcp.sinPreguntar === true;
   } catch (e) {
     errorCarga.value = t.errorCargar(mensajeDeError(e));
   } finally {
@@ -83,6 +89,13 @@ async function cambiarActivo(valor: boolean): Promise<void> {
   );
 }
 
+/** «Permitir sin preguntar»: apagado por omisión; el interruptor refleja lo que quedó guardado. */
+const sinPreguntar = ref(false);
+async function cambiarSinPreguntar(valor: boolean): Promise<void> {
+  const r = await ejecutar('mcp-sin-preguntar', () => api().mcp.permitirSinPreguntar(valor));
+  if (r !== undefined && r !== null) sinPreguntar.value = r === true;
+}
+
 async function guardarPuerto(): Promise<void> {
   const p = puerto.value;
   if (p === null || !puertoValido.value) return;
@@ -110,166 +123,151 @@ function regenerar(): void {
         await api().mcp.regenerarToken();
         return true;
       });
-      if (ok) message.success(t.regenerado);
+      if (ok) message.success(p.regenerado);
     },
   });
+}
+
+/** El token cambió (arranque o regeneración): «Conectar asistentes» vuelve a dejar cada uno listo. */
+function reconectar(): void {
+  void router.push(destinoIa('conectar'));
 }
 </script>
 
 <template>
-  <NCard size="small" class="tarjeta">
-    <template #header>
-      <span class="titulo-tarjeta">
-        <NIcon :size="16"><ExtensionPuzzle /></NIcon>
-        {{ t.titulo }}
-      </span>
-    </template>
-    <p class="ayuda texto">{{ t.descripcion }}</p>
-    <NForm label-placement="top" :show-feedback="false">
-      <NFormItem :label="t.estado">
-        <div class="fila">
-          <span v-if="errorCarga && !estado" class="ayuda error con-boton">
-            {{ errorCarga }}
-            <NButton size="tiny" secondary :loading="cargando" @click="cargar">
-              {{ textos.acciones.reintentar }}
-            </NButton>
+  <section id="ajustes-mcp" class="seccion-ajustes" data-foco="mcp">
+    <NCard size="small" class="tarjeta">
+      <template #header
+        ><TituloSeccion :icono="ExtensionPuzzleOutline" :texto="t.titulo"
+      /></template>
+      <p class="ayuda-tarjeta">{{ t.descripcion }}</p>
+      <NForm label-placement="top" :show-feedback="false">
+        <NFormItem :label="t.estado">
+          <div class="fila-estado">
+            <span v-if="errorCarga && !estado" class="ayuda error con-boton">
+              {{ errorCarga }}
+              <NButton size="small" ghost :loading="cargando" @click="cargar">
+                {{ textos.acciones.reintentar }}
+              </NButton>
+            </span>
+            <NSkeleton v-else-if="!estado" text :width="140" />
+            <EstadoPunto
+              v-else
+              :estado="estado.activo ? 'encendido' : 'apagado'"
+              :etiqueta="estado.activo ? t.activo : t.inactivo"
+            />
+            <NSwitch
+              :value="estado?.activo ?? false"
+              :disabled="!estado"
+              :loading="ocupado('mcp-activo')"
+              :aria-label="estado?.activo ? t.detener : t.activar"
+              @update:value="cambiarActivo"
+            />
+          </div>
+        </NFormItem>
+        <div class="dos">
+          <NFormItem :label="t.puerto">
+            <div class="campo">
+              <div class="fila-campo">
+                <NInputNumber
+                  v-model:value="puerto"
+                  size="small"
+                  :min="1024"
+                  :max="65535"
+                  :disabled="!estado"
+                  :status="puertoValido ? undefined : 'error'"
+                  class="numero"
+                />
+                <NButton
+                  size="small"
+                  type="primary"
+                  class="boton-guardar"
+                  :disabled="!puertoCambiado || !puertoValido"
+                  :loading="ocupado('mcp-puerto')"
+                  @click="guardarPuerto"
+                >
+                  {{ textos.acciones.guardar }}
+                </NButton>
+              </div>
+              <small class="ayuda" :class="{ error: !puertoValido }">
+                {{ puertoValido ? t.puertoAyuda : t.puertoRango }}
+              </small>
+            </div>
+          </NFormItem>
+          <NFormItem :label="t.direccion">
+            <NInput size="small" :value="direccion" readonly class="ruta" />
+          </NFormItem>
+        </div>
+        <!-- Fila de opción común de Ajustes: nombre y ayuda a la izquierda, interruptor a la derecha
+             (antes el interruptor quedaba suelto en el centro de la tarjeta). -->
+        <div class="fila-opcion sin-preguntar">
+          <span>
+            <span class="nombre">{{ p.sinPreguntar }}</span>
+            <small class="ayuda">{{ p.sinPreguntarAyuda }}</small>
           </span>
-          <NSkeleton v-else-if="!estado" text :width="140" />
-          <EstadoPunto
-            v-else
-            :estado="estado.activo ? 'encendido' : 'apagado'"
-            :etiqueta="estado.activo ? t.activo : t.inactivo"
-          />
           <NSwitch
-            :value="estado?.activo ?? false"
+            :value="sinPreguntar"
             :disabled="!estado"
-            :loading="ocupado('mcp-activo')"
-            :aria-label="estado?.activo ? t.detener : t.activar"
-            @update:value="cambiarActivo"
+            :loading="ocupado('mcp-sin-preguntar')"
+            :aria-label="p.sinPreguntar"
+            data-prueba="mcp-sin-preguntar"
+            @update:value="cambiarSinPreguntar"
           />
         </div>
-      </NFormItem>
-      <div class="dos">
-        <NFormItem :label="t.puerto">
+        <NFormItem class="separado" :show-label="false">
           <div class="campo">
-            <div class="fila">
-              <NInputNumber
-                v-model:value="puerto"
-                :min="1024"
-                :max="65535"
-                :disabled="!estado"
-                :status="puertoValido ? undefined : 'error'"
-                class="numero"
-              />
+            <div class="botones">
               <NButton
                 size="small"
                 type="primary"
-                :disabled="!puertoCambiado || !puertoValido"
-                :loading="ocupado('mcp-puerto')"
-                @click="guardarPuerto"
+                ghost
+                :loading="ocupado('mcp-copiar')"
+                @click="copiarConfiguracion"
               >
-                {{ textos.acciones.guardar }}
+                <template #icon
+                  ><NIcon><Copy /></NIcon
+                ></template>
+                {{ t.copiarConfig }}
+              </NButton>
+              <NButton size="small" ghost :loading="ocupado('mcp-token')" @click="regenerar">
+                <template #icon
+                  ><NIcon><Key /></NIcon
+                ></template>
+                {{ t.regenerar }}
+              </NButton>
+              <NButton size="small" ghost @click="reconectar">
+                <template #icon
+                  ><NIcon><LinkOutline /></NIcon
+                ></template>
+                {{ p.reconectar }}
               </NButton>
             </div>
-            <small class="ayuda" :class="{ error: !puertoValido }">
-              {{ puertoValido ? t.puertoAyuda : t.puertoRango }}
-            </small>
+            <small class="ayuda">{{ p.copiarAyudaPuente }}</small>
+            <small class="ayuda">{{ p.tokenCambiaPuente }}</small>
           </div>
         </NFormItem>
-        <NFormItem :label="t.direccion">
-          <NInput :value="direccion" readonly class="ruta" />
-        </NFormItem>
-      </div>
-      <NFormItem class="separado" :show-label="false">
-        <div class="campo">
-          <div class="botones">
-            <NButton
-              size="small"
-              type="primary"
-              secondary
-              :loading="ocupado('mcp-copiar')"
-              @click="copiarConfiguracion"
-            >
-              <template #icon
-                ><NIcon><Copy /></NIcon
-              ></template>
-              {{ t.copiarConfig }}
-            </NButton>
-            <NButton size="small" secondary :loading="ocupado('mcp-token')" @click="regenerar">
-              <template #icon
-                ><NIcon><Key /></NIcon
-              ></template>
-              {{ t.regenerar }}
-            </NButton>
-          </div>
-          <small class="ayuda">{{ t.copiarConfigAyuda }}</small>
-        </div>
-      </NFormItem>
-    </NForm>
-  </NCard>
+      </NForm>
+    </NCard>
+  </section>
 </template>
 
 <style scoped>
-.tarjeta {
-  border-radius: 12px;
-  margin-bottom: 14px;
-  max-width: 760px;
-}
-.titulo-tarjeta {
+/* Tarjeta, ayuda y filas: sistema común de Ajustes (Ajustes.vue). */
+.con-boton {
   display: inline-flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  gap: var(--wc-esp-2);
 }
-.texto {
-  display: block;
-  margin: 0 0 12px;
-}
-.campo {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
+.fila-estado {
   width: 100%;
 }
-.fila {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  min-height: 34px;
-  width: 100%;
-}
-.numero {
-  width: 160px;
-  margin-right: auto;
-}
-.dos {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 18px;
+/* Separada de la rejilla de puerto y dirección que tiene encima. */
+.sin-preguntar {
+  margin-top: var(--wc-esp-4);
 }
 .ruta :deep(input) {
   font-family: var(--fuente-mono);
-  font-size: 12.5px;
-}
-.ayuda {
-  font-size: 12px;
-  opacity: 0.72;
-}
-.ayuda.error {
-  color: var(--texto-error);
-  opacity: 1;
-}
-.con-boton {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-}
-.botones {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-.separado {
-  margin-top: 16px;
+  font-size: var(--wc-texto-sm);
 }
 </style>

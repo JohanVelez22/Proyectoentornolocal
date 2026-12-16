@@ -1,16 +1,27 @@
 <script setup lang="ts">
 import { ChevronDown, ChevronForward, Copy, FolderOpenOutline, PieChart } from '@vicons/ionicons5';
 import { NAlert, NButton, NIcon, NTab, NTabs } from 'naive-ui';
+import AvisoPlegable from '../AvisoPlegable.vue';
 import { computed, onBeforeUnmount, onMounted, reactive, ref } from 'vue';
 import { useRouter } from 'vue-router';
-import type { AnalisisDisco, NodoUsoUi, ProgresoUsoDisco, UnidadDisco } from '../../../shared/api';
+import type {
+  AnalisisDisco,
+  FormatoUnidad,
+  NodoUsoUi,
+  ProgresoUsoDisco,
+  UnidadDisco,
+} from '../../../shared/api';
 import { api } from '../../api';
 import { useAccion } from '../../composables/useAccion';
 import { solicitudes } from '../../composables/solicitudes';
 import { textos } from '../../i18n';
 import { formatearNumero } from '../../i18n';
 import { formatoBytes, formatoPorcentaje } from '../../utilidades/metricas';
+import { formatoDeUnidad, NOMBRE_ESTILO } from '../../utilidades/formatoDisco';
+import { categoriaDeArchivo } from '../../utilidades/tipoArchivo';
 import EstadoVacio from '../EstadoVacio.vue';
+import IconoArchivo from '../IconoArchivo.vue';
+import MapaDisco from './MapaDisco.vue';
 import TextoLargo from '../TextoLargo.vue';
 
 /**
@@ -23,11 +34,30 @@ const { ejecutar } = useAccion();
 const router = useRouter();
 
 const unidades = ref<UnidadDisco[] | null>(null);
+/** Pausa antes del segundo intento de leer las unidades (ms). */
+const ESPERA_REINTENTO_UNIDADES_MS = 1500;
+const tf = textos.herramientas.entorno.discos.formato;
+/** Formato de cada unidad (NTFS, GPT…); vacío si no se pudo leer, y entonces no se muestra. */
+const formatos = ref<FormatoUnidad[]>([]);
+
+/** `NTFS · GPT` y su explicación para el botón de la unidad; null si no se sabe nada. */
+function formatoBoton(u: UnidadDisco): { texto: string; titulo: string } | null {
+  const f = formatoDeUnidad(formatos.value, u.ruta);
+  if (!f || (f.sistemaArchivos === null && f.estiloParticion === null)) return null;
+  const estilo = f.estiloParticion ? NOMBRE_ESTILO[f.estiloParticion] : null;
+  const partes = [f.sistemaArchivos, estilo].filter((x): x is string => x !== null);
+  const titulo = [
+    f.sistemaArchivos ? `${tf.sistemaArchivos}: ${f.sistemaArchivos}` : null,
+    f.estiloParticion ? `${tf.particion}: ${estilo}. ${tf.ayuda[f.estiloParticion]}` : null,
+  ].filter((x): x is string => x !== null);
+  return { texto: partes.join(' · '), titulo: titulo.join('\n') };
+}
+
 const analizando = ref(false);
 const cancelada = ref(false);
 const progreso = ref<ProgresoUsoDisco | null>(null);
 const analisis = ref<AnalisisDisco | null>(null);
-const vista = ref<'arbol' | 'carpetas' | 'archivos' | 'extensiones'>('arbol');
+const vista = ref<'barras' | 'mapa' | 'arbol' | 'carpetas' | 'archivos' | 'extensiones'>('barras');
 const expandidos = reactive(new Set<number>());
 let baja: (() => void) | null = null;
 
@@ -35,13 +65,46 @@ onMounted(() => {
   baja = api().on('disco:progreso', (p) => {
     if (analizando.value) progreso.value = p;
   });
-  void api()
-    .discoUso.unidades()
-    .then((l) => (unidades.value = l))
-    .catch(() => (unidades.value = []));
+  void leerUnidades();
+  void Promise.resolve()
+    .then(() => api().herramientas.formatoUnidades())
+    .then((l) => (formatos.value = l))
+    .catch(() => undefined);
+  // «Abrir en Uso del disco» desde Info de archivo (D55): la carpeta ya está registrada.
+  const pedida = solicitudes.carpetaDisco;
+  if (pedida) {
+    solicitudes.carpetaDisco = null;
+    void correr(() => api().discoUso.analizar(pedida));
+  }
 });
 
+/**
+ * Lee las unidades. Si la lista llega vacía (p. ej. el equipo iba cargado porque al abrir la
+ * herramienta desde IA ya se estaba analizando una carpeta), lo intenta otra vez al momento; si
+ * sigue vacía, se ofrece «Reintentar» (ronda usuario: salía «No se pudo leer…» sin salida).
+ */
+const leyendoUnidades = ref(false);
+let desmontado = false;
+async function leerUnidades(): Promise<void> {
+  leyendoUnidades.value = true;
+  try {
+    for (let intento = 0; intento < 2 && !desmontado; intento++) {
+      const l = await api()
+        .discoUso.unidades()
+        .catch((): UnidadDisco[] => []);
+      if (l.length > 0 || intento === 1) {
+        unidades.value = l;
+        return;
+      }
+      await new Promise((r) => setTimeout(r, ESPERA_REINTENTO_UNIDADES_MS));
+    }
+  } finally {
+    leyendoUnidades.value = false;
+  }
+}
+
 onBeforeUnmount(() => {
+  desmontado = true;
   baja?.();
   if (analizando.value)
     void api()
@@ -59,7 +122,7 @@ async function correr(hacer: () => Promise<AnalisisDisco>): Promise<void> {
     analisis.value = r;
     expandidos.clear();
     expandidos.add(r.arbol.id);
-    vista.value = 'arbol';
+    vista.value = 'barras';
   } catch (e) {
     if ((e as { codigo?: unknown } | null)?.codigo === 'disco.cancelado') cancelada.value = true;
     else
@@ -154,31 +217,62 @@ function irAVersiones(): void {
 
 <template>
   <div class="herr uso-disco">
-    <NAlert type="info" :show-icon="false">{{ t.explicacion }}</NAlert>
+    <AvisoPlegable :titulo="t.explicacionResumen">{{ t.explicacion }}</AvisoPlegable>
 
     <div class="herr-etiqueta">{{ t.unidades }}</div>
-    <div class="herr-fila">
+    <!-- Todos los botones con el mismo alto y estilo; la letra de la unidad AL LADO de su espacio. -->
+    <div class="unidades">
       <NButton
         v-for="u in unidades ?? []"
         :key="u.ruta"
-        secondary
+        ghost
         class="unidad"
         :disabled="analizando"
+        :data-unidad="u.ruta"
         @click="analizarUnidad(u)"
       >
         <span class="unidad-texto">
-          <strong>{{ t.unidad(u.ruta, u.etiqueta) }}</strong>
-          <small v-if="u.libre !== null && u.total !== null">{{
+          <strong class="unidad-letra">{{ t.unidad(u.ruta, u.etiqueta) }}</strong>
+          <span v-if="u.libre !== null && u.total !== null" class="unidad-espacio">{{
             t.espacioUnidad(formatoBytes(u.libre), formatoBytes(u.total))
-          }}</small>
+          }}</span>
+          <span
+            v-if="formatoBoton(u)"
+            class="unidad-espacio"
+            :title="formatoBoton(u)!.titulo"
+            data-testid="unidad-formato"
+            >{{ formatoBoton(u)!.texto }}</span
+          >
         </span>
       </NButton>
-      <NButton secondary :disabled="analizando" data-testid="disco-elegir" @click="elegirCarpeta">{{
-        t.elegirCarpeta
-      }}</NButton>
+      <NButton
+        ghost
+        class="unidad"
+        :disabled="analizando"
+        data-testid="disco-elegir"
+        @click="elegirCarpeta"
+      >
+        <span class="unidad-texto">
+          <NIcon aria-hidden="true"><FolderOpenOutline /></NIcon>
+          <strong class="unidad-letra">{{ t.elegirCarpeta }}</strong>
+        </span>
+      </NButton>
     </div>
-    <p v-if="unidades !== null && unidades.length === 0" class="herr-tenue">
+    <p
+      v-if="unidades !== null && unidades.length === 0"
+      class="herr-tenue sin-unidades"
+      data-testid="disco-sin-unidades"
+    >
       {{ t.sinUnidades }}
+      <NButton
+        size="tiny"
+        ghost
+        :loading="leyendoUnidades"
+        data-testid="disco-reintentar-unidades"
+        @click="leerUnidades"
+      >
+        {{ textos.acciones.reintentar }}
+      </NButton>
     </p>
 
     <div v-if="analizando" class="herr-fila progreso" role="status" aria-live="polite">
@@ -190,7 +284,7 @@ function irAVersiones(): void {
           formatoBytes(progreso.bytes),
         )
       }}</span>
-      <NButton size="small" secondary @click="cancelar">{{ t.cancelar }}</NButton>
+      <NButton size="small" ghost @click="cancelar">{{ t.cancelar }}</NButton>
     </div>
     <p v-if="analizando && progreso" class="herr-tenue leyendo">
       {{ t.leyendo }}: <TextoLargo :texto="progreso.actual" mono :copiable="false" />
@@ -214,7 +308,23 @@ function irAVersiones(): void {
         :texto="t.sinContenido.texto"
       />
       <template v-else>
-        <p class="herr-ok resumen" data-testid="disco-resumen">
+        <!-- Qué se analizó: la ruta y el espacio de la unidad en la MISMA fila (no uno encima del otro). -->
+        <div class="raiz-fila" data-testid="disco-raiz">
+          <strong class="raiz"><TextoLargo :texto="analisis.raiz" mono :copiable="false" /></strong>
+          <span
+            v-if="
+              analisis.unidad && analisis.unidad.libre !== null && analisis.unidad.total !== null
+            "
+            class="raiz-espacio"
+            >{{
+              t.espacioUnidad(
+                formatoBytes(analisis.unidad.libre),
+                formatoBytes(analisis.unidad.total),
+              )
+            }}</span
+          >
+        </div>
+        <p class="resumen" data-testid="disco-resumen">
           {{
             t.resumen(
               formatoBytes(analisis.total),
@@ -226,26 +336,7 @@ function irAVersiones(): void {
             t.duracion(formatearNumero(analisis.duracionMs / 1000, { maximumFractionDigits: 1 }))
           }}</span>
         </p>
-        <TextoLargo :texto="analisis.raiz" mono :copiable="false" />
-        <p
-          v-if="analisis.unidad && analisis.unidad.libre !== null && analisis.unidad.total !== null"
-          class="herr-tenue"
-        >
-          {{
-            t.espacioUnidad(
-              formatoBytes(analisis.unidad.libre),
-              formatoBytes(analisis.unidad.total),
-            )
-          }}
-        </p>
-        <NAlert
-          v-for="(a, i) in avisos"
-          :key="i"
-          type="warning"
-          :bordered="false"
-          :show-icon="false"
-          >{{ a }}</NAlert
-        >
+        <NAlert v-for="(a, i) in avisos" :key="i" type="warning">{{ a }}</NAlert>
         <details v-if="analisis.enlaces.length" class="enlaces">
           <summary>{{ t.avisos.verEnlaces }}</summary>
           <ul>
@@ -256,13 +347,22 @@ function irAVersiones(): void {
         </details>
 
         <NTabs v-model:value="vista" type="line" size="small" :aria-label="t.unidades">
+          <NTab name="barras">{{ t.vistas.barras }}</NTab>
+          <NTab name="mapa">{{ t.vistas.mapa }}</NTab>
           <NTab name="arbol">{{ t.vistas.arbol }}</NTab>
           <NTab name="carpetas">{{ t.vistas.carpetas }}</NTab>
           <NTab name="archivos">{{ t.vistas.archivos }}</NTab>
           <NTab name="extensiones">{{ t.vistas.extensiones }}</NTab>
         </NTabs>
 
-        <template v-if="vista === 'arbol'">
+        <MapaDisco
+          v-if="vista === 'mapa' || vista === 'barras'"
+          :analisis="analisis"
+          :modo="vista"
+          @abrir="abrir"
+        />
+
+        <template v-else-if="vista === 'arbol'">
           <p class="herr-tenue">{{ t.arbolAyuda }}</p>
           <ul class="tabla" role="tree">
             <li
@@ -348,10 +448,27 @@ function irAVersiones(): void {
 
         <template v-else-if="vista === 'carpetas'">
           <p class="herr-tenue">{{ t.carpetasAyuda }}</p>
-          <ul class="tabla">
-            <li v-for="c in analisis.carpetasTop" :key="c.id" class="fila plana">
+          <ul class="tabla" data-testid="uso-carpetas">
+            <li class="fila plana-carpetas cabecera-ext" aria-hidden="true">
+              <span>{{ t.col.ruta }}</span>
+              <span class="num">{{ t.col.archivos }}</span>
+              <span>{{ t.col.uso }}</span>
+              <span class="num">{{ t.col.porcentaje }}</span>
+              <span class="num">{{ t.col.tamano }}</span>
+              <span />
+            </li>
+            <li
+              v-for="c in analisis.carpetasTop"
+              :key="c.id"
+              class="fila plana-carpetas"
+              data-testid="uso-carpeta"
+            >
               <span class="nombre"><TextoLargo :texto="c.ruta" mono :copiable="false" /></span>
               <span class="num">{{ formatearNumero(c.archivos) }}</span>
+              <span class="barra" role="img" :aria-label="formatoPorcentaje(pct(c.tamano))">
+                <span class="relleno" :style="{ width: `${Math.min(100, pct(c.tamano))}%` }" />
+              </span>
+              <span class="num" data-testid="uso-pct">{{ formatoPorcentaje(pct(c.tamano)) }}</span>
               <span class="num peso">{{ formatoBytes(c.tamano) }}</span>
               <span class="acciones">
                 <NButton
@@ -385,9 +502,25 @@ function irAVersiones(): void {
 
         <template v-else-if="vista === 'archivos'">
           <p class="herr-tenue">{{ t.archivosAyuda }}</p>
-          <ul class="tabla">
-            <li v-for="a in analisis.archivosTop" :key="a.id" class="fila plana">
+          <ul class="tabla" data-testid="uso-archivos">
+            <li class="fila plana-archivos cabecera-ext" aria-hidden="true">
+              <span>{{ t.col.ruta }}</span>
+              <span>{{ t.col.uso }}</span>
+              <span class="num">{{ t.col.porcentaje }}</span>
+              <span class="num">{{ t.col.tamano }}</span>
+              <span />
+            </li>
+            <li
+              v-for="a in analisis.archivosTop"
+              :key="a.id"
+              class="fila plana-archivos"
+              data-testid="uso-archivo"
+            >
               <span class="nombre"><TextoLargo :texto="a.ruta" mono :copiable="false" /></span>
+              <span class="barra" role="img" :aria-label="formatoPorcentaje(pct(a.tamano))">
+                <span class="relleno" :style="{ width: `${Math.min(100, pct(a.tamano))}%` }" />
+              </span>
+              <span class="num" data-testid="uso-pct">{{ formatoPorcentaje(pct(a.tamano)) }}</span>
               <span class="num peso">{{ formatoBytes(a.tamano) }}</span>
               <span class="acciones">
                 <NButton
@@ -422,8 +555,23 @@ function irAVersiones(): void {
         <template v-else>
           <p class="herr-tenue">{{ t.extensionesAyuda }}</p>
           <ul class="tabla">
+            <li class="fila ext cabecera-ext" aria-hidden="true">
+              <span>{{ t.col.tipo }}</span>
+              <span>{{ t.col.uso }}</span>
+              <span class="num">{{ t.col.porcentaje }}</span>
+              <span class="num">{{ t.col.archivos }}</span>
+              <span class="num">{{ t.col.tamano }}</span>
+            </li>
             <li v-for="x in extensiones" :key="x.ext" class="fila ext">
-              <span class="nombre">{{ x.nombre }}</span>
+              <span class="nombre">
+                <IconoArchivo
+                  v-if="x.ext !== '*'"
+                  :categoria="categoriaDeArchivo(x.ext)"
+                  :extension="x.ext"
+                  :tamano="28"
+                />
+                {{ x.nombre }}
+              </span>
               <span class="barra" role="img" :aria-label="formatoPorcentaje(pct(x.bytes))">
                 <span class="relleno" :style="{ width: `${Math.min(100, pct(x.bytes))}%` }" />
               </span>
@@ -439,12 +587,8 @@ function irAVersiones(): void {
           <strong>{{ t.limpieza.titulo }}</strong>
           <p class="herr-tenue">{{ t.limpieza.texto }}</p>
           <div class="herr-fila">
-            <NButton size="small" secondary @click="irALimpieza">{{
-              t.limpieza.temporales
-            }}</NButton>
-            <NButton size="small" secondary @click="irAVersiones">{{
-              t.limpieza.versiones
-            }}</NButton>
+            <NButton size="small" ghost @click="irALimpieza">{{ t.limpieza.temporales }}</NButton>
+            <NButton size="small" ghost @click="irAVersiones">{{ t.limpieza.versiones }}</NButton>
           </div>
         </section>
       </template>
@@ -453,18 +597,36 @@ function irAVersiones(): void {
 </template>
 
 <style scoped>
+.sin-unidades {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--wc-esp-2);
+}
+.unidades {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: var(--wc-esp-2);
+}
 .unidad {
-  height: auto;
-  padding: 6px 12px;
+  height: 40px;
+  padding: 0 16px;
 }
 .unidad-texto {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  line-height: 1.3;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  line-height: 1.2;
 }
-.unidad-texto small {
-  opacity: 0.75;
+.unidad-letra {
+  font-weight: 600;
+}
+.unidad-espacio {
+  padding-left: 12px;
+  border-left: 1px solid rgba(128, 128, 128, 0.35);
+  font-size: 13px;
+  opacity: 0.85;
 }
 .progreso {
   gap: 12px;
@@ -474,8 +636,25 @@ function irAVersiones(): void {
   gap: 6px;
   min-width: 0;
 }
+.raiz-fila {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--wc-esp-1) var(--wc-esp-3);
+  min-width: 0;
+}
+.raiz {
+  min-width: 0;
+  font-size: var(--wc-texto-md);
+}
+.raiz-espacio {
+  padding-left: var(--wc-esp-3);
+  border-left: 1px solid rgba(128, 128, 128, 0.35);
+  font-size: var(--wc-texto-sm);
+}
 .resumen {
-  font-size: 14px;
+  margin: 0;
+  font-size: var(--wc-texto-sm);
 }
 .enlaces ul {
   margin: 6px 0 0;
@@ -501,11 +680,21 @@ function irAVersiones(): void {
 .fila:last-child {
   border-bottom: 0;
 }
-.fila.plana {
-  grid-template-columns: minmax(0, 1fr) 50px 76px 60px;
+/* Carpetas más grandes: ruta, archivos, barra, % del total, tamaño y acciones. */
+.fila.plana-carpetas {
+  grid-template-columns: minmax(0, 1fr) 56px 110px 56px 76px 60px;
+}
+/* Archivos más grandes: ruta, barra, % del total, tamaño y acciones. */
+.fila.plana-archivos {
+  grid-template-columns: minmax(0, 1fr) 110px 56px 76px 60px;
 }
 .fila.ext {
   grid-template-columns: minmax(0, 1fr) 110px 56px 60px 76px;
+}
+.cabecera-ext {
+  font-size: 12px;
+  font-weight: 600;
+  opacity: 0.75;
 }
 .nombre {
   display: flex;

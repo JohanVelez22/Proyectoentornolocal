@@ -4,6 +4,34 @@
  * Doctor et WolfCore Dev ne se traduisent pas. Vouvoiement à l’impératif, jamais de « tu ».
  */
 import type { Textos } from './es';
+import { githubFr } from './github/fr';
+import { terminalRemotaFr } from './terminalRemota/fr';
+import { agendaFr } from './agenda/fr';
+import { editoresFr } from './editores/fr';
+import { piezasTerminalFr } from './piezasTerminal/fr';
+import { instalacionesFr } from './instalaciones/fr';
+import { exportarProyectoFr } from './exportarProyecto/fr';
+import { topologiaFr } from './topologia/fr';
+import { q10Fr } from './q10/fr';
+import { q8Fr } from './q8/fr';
+import { q11Fr } from './q11/fr';
+import { qa022Fr } from './qa022/fr';
+import { r11Fr } from './r11/fr';
+import { p10Fr } from './p10/fr';
+import { p4vozFr } from './p4voz/fr';
+import { p4Fr } from './p4/fr';
+import { p5Fr } from './p5/fr';
+import { p11aFr } from './p11a/fr';
+import { p11dFr } from './p11d/fr';
+import { p11cFr } from './p11c/fr';
+import { p2Fr } from './p2/fr';
+import { p3Fr } from './p3/fr';
+import { p6Fr } from './p6/fr';
+import { p7Fr } from './p7/fr';
+import { p11bFr } from './p11b/fr';
+import { p11eFr } from './p11e/fr';
+import { q5bFr } from './q5b/fr';
+import { telegramPantallaFr } from './telegramPantalla/fr';
 
 const plural = (n: number, uno: string, varios: string): string =>
   `${n} ${Math.abs(n) < 2 ? uno : varios}`;
@@ -11,10 +39,13 @@ const plural = (n: number, uno: string, varios: string): string =>
 export const fr: Textos = {
   app: {
     nombre: 'WolfCore Dev',
-    lema: 'PHP et Nginx sans complication',
+    /** Desplegable con búsqueda: nada coincide con lo escrito. */
+    desplegableSinResultados: (q: string) => `Aucun résultat pour « ${q} ».`,
+    lema: 'Votre environnement local, prêt à travailler',
     version: 'Version',
   },
   nav: {
+    ayuda: 'Aide',
     inicio: 'Accueil',
     proyectos: 'Projets',
     agentes: 'Agents',
@@ -30,6 +61,7 @@ export const fr: Textos = {
     depuracion: 'Débogage',
     registros: 'Journaux',
     ajustes: 'Réglages',
+    telegram: 'Contrôle à distance',
     contraer: 'Réduire le menu',
     expandir: 'Développer le menu',
   },
@@ -39,6 +71,18 @@ export const fr: Textos = {
     cargando: 'Connexion au noyau…',
     conErrores: 'avec des erreurs',
     sinConexion: 'Pas de connexion au noyau',
+    /** Texte court de la pastille (toujours visible, 14 caractères au plus). */
+    cortoApagado: 'Tout éteint',
+    cortoEncendidos: (n: number) => plural(n, 'actif', 'actifs'),
+    cortoErrores: (n: number) => `${n} en erreur`,
+    cortoCargando: 'Connexion…',
+    cortoSinConexion: 'Hors connexion',
+    irAServicios: 'Ouvrir Services',
+    /** Texto largo de la pastilla (D54c): con un solo error nombra el servicio. */
+    errorServicio: (nombre: string) => `${nombre} : erreur`,
+    variosErrores: (n: number) => `${n} services en erreur`,
+    irAlServicio: 'Aller au service',
+    problemasInicio: (n: number) => `${n} ${n === 1 ? 'problème' : 'problèmes'} dans Accueil`,
   },
   estado: {
     encendido: 'Allumé',
@@ -50,6 +94,11 @@ export const fr: Textos = {
     aviso: 'Attention',
   },
   acciones: {
+    aumentar: 'Augmenter',
+    disminuir: 'Diminuer',
+    irA: (destino: string) => `Aller à ${destino}`,
+    elegirOpcion: 'Choisissez une option',
+    ejemploPrefijo: 'Ex. :',
     encender: 'Allumer',
     apagar: 'Éteindre',
     iniciarTodo: 'Tout démarrer',
@@ -77,6 +126,8 @@ export const fr: Textos = {
     titulo: 'L’action n’a pas pu aboutir',
     arranque: 'Impossible de lire l’état de l’environnement',
     desconocido: 'Une erreur inattendue s’est produite.',
+    uacHuerfano:
+      'Si une fenêtre d’autorisation de Windows apparaît, vous pouvez l’annuler : elle ne fait plus rien.',
     /** Détails que le noyau envoie sous forme de code dans une erreur. */
     detalles: {
       'sintaxis.comillas_sin_cerrar': 'guillemets non fermés',
@@ -88,6 +139,375 @@ export const fr: Textos = {
       'sintaxis.falta_llave': 'il manque une « } »',
     },
     codigos: {
+      ...terminalRemotaFr.codigos,
+      ...agendaFr.codigos,
+      ...p7Fr.codigos,
+      ...editoresFr.codigos,
+      ...githubFr.codigos,
+      ...p11dFr.codigos,
+      ...piezasTerminalFr.codigos,
+      ...instalacionesFr.codigos,
+      ...exportarProyectoFr.codigos,
+      ...p11cFr.codigos,
+      'sitios.servidor_web_invalido': 'Choisissez Nginx ou Apache.',
+      'sitios.servidor_web_tipo':
+        'Ce type de projet ne peut pas être servi par Apache : seulement PHP et statique.',
+      'sitios.servidor_web_sin_confirmar': 'Confirmez le changement de serveur web du site.',
+      'pruebas.sin_confirmar': 'Appuyez sur « Lancer les tests » pour confirmer la commande.',
+      'pruebas.sin_ejecutor': 'Impossible de trouver comment lancer les tests de ce projet.',
+      'pruebas.comando_cambio':
+        'La commande des tests a changé depuis son affichage : vérifiez-la de nouveau.',
+      'pruebas.en_curso': 'Les tests de ce projet sont déjà en cours.',
+      'pruebas.sin_gestor':
+        'Le Node de ce projet n’inclut pas corepack pour lancer {gestor} : utilisez npm ou installez une autre version de Node.',
+      'contenedores.compose_proyecto_ajeno':
+        "Il existe déjà des conteneurs portant le nom de ce projet Compose, lancés depuis un autre dossier. Rien n'est modifié, pour ne pas mélanger les projets.",
+      'contenedores.compose_proveedor':
+        'Ce fichier Compose déclare un fournisseur (provider) : Compose exécuterait sur votre ordinateur un programme du dossier du projet. Il ne sera ni démarré ni arrêté.',
+      'contenedores.no_detenido':
+        "Seul un conteneur arrêté peut être supprimé. Arrêtez-le d'abord.",
+      'contenedores.imagen_en_uso':
+        'Un conteneur utilise cette image : elle ne peut pas être supprimée.',
+      'contenedores.sin_archivo_compose':
+        "Ce projet n'a ni compose.yaml ni docker-compose.yml dans son dossier.",
+      'contenedores.sin_compose':
+        "{motor} n'a pas Compose disponible. Installez le module Compose du moteur (Docker Desktop l'inclut déjà).",
+      'ia.uso_destino_existe':
+        "Un fichier portant ce nom existe déjà (.csv a été ajouté). Choisissez un autre nom pour ne pas l'écraser.",
+      'ia.uso_no_guardado':
+        "Impossible d'enregistrer l'historique d'utilisation de l'IA. Vérifiez l'espace disque et les droits du dossier de données.",
+      'ia.uso_sin_confirmar':
+        "Confirmez avant de supprimer l'historique d'utilisation de l'IA : c'est irréversible.",
+      'herramientas.juego_invalido': 'Donnée non valide dans l’extrait : {campo}.',
+      'herramientas.juego_sin_runtime':
+        '{lenguaje} n’est pas installé. Installez-le depuis Versions.',
+      'herramientas.juego_ocupado': 'Un extrait est déjà en cours d’exécution.',
+      'herramientas.juego_no_lanza':
+        'Impossible de démarrer l’interpréteur. Vérifiez que la version est toujours installée.',
+      'herramientas.voz_ruta_voz':
+        "Le dossier où la voix est installée contient des caractères que le programme de voix ne gère pas (par exemple, des lettres d'un autre alphabet). Déplacez le dossier de données de l'application vers un chemin sans ces caractères.",
+      'herramientas.transcripcion_ruta_modelo':
+        "Le dossier où le modèle est installé contient des caractères que le programme de transcription ne gère pas (par exemple, des lettres d'un autre alphabet). Déplacez le dossier de données de l'application vers un chemin sans ces caractères.",
+      'herramientas.motor_sin_confirmar': 'Il faut confirmer le téléchargement avant d’installer.',
+      'herramientas.motor_desconocido':
+        'Ce paquet n’existe pas dans le catalogue ou n’est pas installé.',
+      'herramientas.motor_ocupado':
+        'Une installation est déjà en cours. Attendez qu’elle se termine.',
+      'herramientas.salida_invalida': 'Cela ne peut pas être enregistré avec ce type de fichier.',
+      'herramientas.ocr_fallo': 'Impossible de lire le texte de l’image.',
+      'herramientas.ocr_ocupada': 'Une lecture est déjà en cours. Attendez qu’elle se termine.',
+      'herramientas.ocr_sin_motor': 'La lecture d’images n’est pas disponible dans cette fenêtre.',
+      'herramientas.ocr_imagen_grande':
+        'L’image est trop grande pour être lue ({ancho}×{alto} px ; maximum {maximo}).',
+      'herramientas.ocr_idioma': 'Choisissez entre une et trois langues parmi celles installées.',
+      'herramientas.ocr_idioma_no_instalado':
+        'La langue « {idioma} » n’est pas installée. Installez-la avant de lire.',
+      'herramientas.ocr_plazo': 'La lecture a duré plus de {segundos} s et a été annulée.',
+      'herramientas.ocr_cancelada': 'Lecture annulée.',
+      'herramientas.ocr_opciones': 'Les options de lecture ne sont pas valides.',
+      'herramientas.voz_fallo': 'Impossible de convertir le texte en voix.',
+      'herramientas.voz_ocupada': 'Une conversion est déjà en cours. Attendez qu’elle se termine.',
+      'herramientas.voz_sin_motor': 'Le programme de voix n’est pas installé.',
+      'herramientas.voz_no_instalada': 'Cette voix n’est pas installée.',
+      'herramientas.voz_texto_vacio': 'Saisissez le texte que vous voulez écouter.',
+      'herramientas.voz_texto_largo':
+        'Le texte est trop long pour être converti d’un coup (maximum {maximo} caractères).',
+      'herramientas.voz_plazo': 'La conversion a duré plus de {segundos} s et a été annulée.',
+      'herramientas.voz_cancelada': 'Conversion annulée.',
+      'herramientas.transcripcion_fallo': 'Impossible de transcrire l’audio.',
+      'herramientas.transcripcion_ocupada':
+        'Une transcription est déjà en cours. Attendez qu’elle se termine.',
+      'herramientas.transcripcion_sin_motor': 'Le programme de transcription n’est pas installé.',
+      'herramientas.transcripcion_sin_modelo': 'Le modèle choisi n’est pas installé.',
+      'herramientas.transcripcion_formato':
+        'Ce format audio ne peut pas être transcrit. Formats pris en charge : {formatos}.',
+      'herramientas.transcripcion_archivo': 'Impossible de lire cet audio.',
+      'herramientas.transcripcion_grande':
+        'L’audio est trop long ou trop lourd (maximum {maximo}).',
+      'herramientas.transcripcion_vacia': 'L’audio est vide ou ne contient pas de voix.',
+      'herramientas.transcripcion_plazo':
+        'La transcription a duré plus de {segundos} s et a été annulée.',
+      'herramientas.transcripcion_cancelada': 'Transcription annulée.',
+      'grabacion.config_invalida': 'Les réglages de l’enregistrement ne sont pas valides.',
+      'grabacion.sin_confirmar': 'Il faut d’abord confirmer ce qui sera enregistré.',
+      'grabacion.ocupada': 'Un enregistrement est déjà en cours.',
+      'grabacion.fuente_invalida':
+        'Cet écran ou cette fenêtre n’est plus disponible. Actualisez la liste.',
+      'grabacion.area_invalida': 'La zone choisie n’est pas valide. Choisissez-la de nouveau.',
+      'grabacion.no_disponible': 'Impossible d’enregistrer l’écran sur cet ordinateur.',
+      'grabacion.permiso_denegado':
+        'Le système n’autorise pas l’enregistrement de l’écran. Accordez l’autorisation dans les réglages du système.',
+      'grabacion.sin_grabacion': 'Il n’y a aucun enregistrement à sauvegarder.',
+      'grabacion.trozo_invalido':
+        'L’enregistreur a envoyé des données non valides et s’est arrêté.',
+      'grabacion.escritura_fallo':
+        'Impossible d’écrire l’enregistrement sur le disque. Vérifiez l’espace libre.',
+      'grabacion.destino_invalido': 'Impossible d’enregistrer à cet emplacement.',
+      'grabacion.destino_existe': 'Un fichier portant ce nom existe déjà ; il n’est pas écrasé.',
+      'herramientas.wsl_faltan_requisitos':
+        'Il manque des programmes dans la distribution ({faltan}). Installez-les avec les commandes du guide (elles demandent votre mot de passe Linux), puis réessayez.',
+      'herramientas.wsl_instalacion_fallo':
+        'L’installateur officiel ne s’est pas terminé correctement (code {codigo}). Aucun de vos fichiers n’a été modifié ; vérifiez la connexion internet et réessayez.',
+      'herramientas.config_sin_confirmar':
+        'Confirmez la modification avant de continuer : rien n’a été écrit.',
+      'herramientas.tema_invalido':
+        'Le thème Oh My Posh n’est pas valide ou a changé depuis son téléchargement. Téléchargez de nouveau les thèmes.',
+      'herramientas.path_respaldo_distinto':
+        'La copie de sauvegarde a changé depuis son affichage : elle n’a pas été appliquée. Rouvrez-la et vérifiez-la.',
+      'herramientas.path_respaldo_ajeno':
+        'Cette copie ne date pas de cette session : elle ne s’applique pas en un clic. Ouvrez-la comme proposition et enregistrez-la normalement.',
+      'herramientas.path_invalido':
+        'L’entrée {entrada} du PATH n’est pas valide ({razon}). Rien n’a été enregistré.',
+      'herramientas.path_largo':
+        'Le PATH obtenu fait {longitud} caractères et le maximum autorisé est {maximo}. Supprimez des entrées et réessayez.',
+      'herramientas.path_cambiado':
+        'Le PATH a changé pendant votre édition (un autre programme l’a modifié). Rechargez-le et refaites la modification.',
+      'herramientas.path_sin_confirmar': 'La confirmation pour modifier le PATH est manquante.',
+      'herramientas.path_sin_respaldo':
+        'Il n’y a pas de sauvegarde à restaurer, ou la sauvegarde préalable n’a pas pu être enregistrée. Rien n’a été modifié.',
+      'herramientas.path_cancelado':
+        'L’autorisation administrateur a été annulée : le PATH du système n’a pas changé.',
+      'herramientas.path_no_guardado': 'Impossible d’enregistrer le PATH ({motivo}).',
+      'herramientas.descomprimir_invalido':
+        'Le fichier est endommagé ou n’est pas une archive valide.',
+      'herramientas.descomprimir_necesita_7zip':
+        'Ce format (.gz, .bz2 ou .xz isolés, .cab, .iso…) ne peut pas être ouvert ici. ZIP, 7z, RAR, tar.gz, tar.bz2 et tar.xz le peuvent.',
+      'herramientas.descomprimir_formato':
+        'Ce Windows ne peut pas ouvrir en toute sécurité les fichiers {formato} : son programme « tar » ne les prend pas en charge ou leur contenu n’a pas pu être lu. Essayez un autre format ou mettez Windows à jour.',
+      'herramientas.descomprimir_sin_confirmar': 'La confirmation d’extraction est manquante.',
+      'herramientas.descomprimir_peligroso':
+        'L’archive contient des chemins dangereux ou est falsifiée : rien n’a été extrait ({nombre}).',
+      'herramientas.descomprimir_cifrado':
+        'L’archive est protégée par mot de passe et cet outil ne peut pas l’ouvrir.',
+      'herramientas.descomprimir_metodo':
+        'L’archive utilise une méthode de compression que cet outil ne prend pas en charge.',
+      'herramientas.descomprimir_demasiado':
+        'L’archive dépasse une limite de sécurité ({limite}, maximum {maximo}). Vous pouvez l’augmenter dans Avancé si vous faites confiance au fichier.',
+      'herramientas.descomprimir_pisa':
+        'Des fichiers existent déjà et seraient écrasés ({cantidad}) : {lista}. La confirmation d’écrasement est manquante.',
+      'herramientas.descomprimir_conflicto':
+        'Il y a un fichier là où irait un dossier (ou l’inverse) : {nombre}.',
+      'herramientas.descomprimir_destino':
+        'Le dossier de destination n’est pas valide (c’est un fichier).',
+      'herramientas.descomprimir_ocupado': 'Une extraction est déjà en cours.',
+      ...p11aFr.errores,
+      ...p11eFr.errores,
+      'chat.argumento_invalido': 'Argument non valide : {campo}.',
+      'chat.no_existe': 'Cette conversation n’existe plus.',
+      'chat.no_guardado':
+        'Impossible d’enregistrer l’historique du Chat. Vérifiez l’espace disque et les droits du dossier de données.',
+      'chat.mensaje_vacio': 'Écrivez un message ou joignez une image.',
+      'chat.mensaje_largo': 'Le message est trop long ({maximo} caractères au maximum).',
+      'chat.datos_sensibles':
+        'Le message semble contenir des clés ou des secrets ({cantidad}). Décidez de les retirer avant l’envoi.',
+      'chat.nube_sin_aceptar':
+        'Avant d’envoyer, acceptez l’avertissement sur le cloud pour : {proveedores}.',
+      'chat.sin_modelo':
+        'Aucun modèle local n’est disponible. Installez-en un dans IA › Local ou choisissez un fournisseur cloud.',
+      'chat.sin_vision':
+        'Ce modèle n’accepte pas les images. Choisissez-en un avec vision ou retirez les images.',
+      'chat.imagen_invalida':
+        'L’image n’est pas valide : utilisez PNG, JPEG ou WebP, 5 Mo au maximum.',
+      'chat.imagen_grande': 'L’image a trop de pixels : {megapixeles} mégapixels au maximum.',
+      'chat.demasiadas_imagenes': 'Jusqu’à {maximo} images sont acceptées par message.',
+      'chat.fuera_de_normas':
+        'Cette question sort des règles du Chat. Pour de l’aide sur WolfCore Dev, demandez à Zen-Pas.',
+      'chat.ocupado': 'Cette conversation attend déjà une réponse.',
+      'chat.demasiadas': 'Trop de réponses sont en cours. Patientez ou arrêtez-en une.',
+      'chat.sin_respuesta':
+        'Le modèle n’a renvoyé aucune réponse. Réessayez ou choisissez un autre modèle.',
+      'chat.combo_sin_opciones':
+        'Aucun fournisseur du combo n’est utilisable pour l’instant (clé ou modèle manquant).',
+      'voz.sin_via': 'La dictée vocale est désactivée. Activez-la dans IA › Voix.',
+      'voz.audio_invalido': 'L’audio enregistré n’est pas valide. Réessayez.',
+      'voz.audio_largo': 'L’audio dure plus de {segundos} secondes.',
+      'voz.sin_texto': 'Rien n’a pu être compris dans l’audio.',
+      'voz.formato_local':
+        'La transcription locale ne prend pas en charge ce format audio : choisissez un fournisseur dans IA › Voix.',
+      'voz.nube_sin_aceptar': 'Acceptez dans IA › Voix que l’audio quitte votre ordinateur.',
+      'voz.nube_sin_confirmar':
+        'Cochez que vous comprenez que l’audio quitte votre ordinateur avant d’enregistrer.',
+      'voz.sin_modelo': 'Indiquez le modèle de transcription dans IA › Voix.',
+      'voz.proveedor_sin_audio': 'Ce fournisseur ne propose pas la transcription audio.',
+      'voz.argumento_invalido': 'Valeur non valide dans les réglages de voix : {campo}.',
+      'voz.ocupado': 'Une dictée est déjà en cours de transcription : attendez qu’elle se termine.',
+      'voz.proveedor_sin_voz': 'Ce fournisseur n’offre pas de voix (synthèse vocale).',
+      'voz.texto_invalido': 'Le texte à lire à voix haute n’est pas valide.',
+      'voz.lectura_sin_proveedor': 'Aucune voix de fournisseur n’est choisie dans IA › Voix.',
+      'voz.lectura_nube_sin_aceptar':
+        'Acceptez dans IA › Voix que le texte quitte votre ordinateur.',
+      'voz.lectura_nube_sin_confirmar':
+        'Acceptez d’abord l’avertissement : le texte lu quitte votre ordinateur.',
+      'telegram.archivo_grande': 'Le fichier Telegram est trop volumineux.',
+      'telegram.pin_formato': 'Le PIN doit comporter de 6 à 12 chiffres.',
+      'telegram.pin_incorrecto':
+        'Le PIN n’est pas correct. Il vous reste {restantes} essais avant le blocage.',
+      'telegram.pin_bloqueado':
+        'Les actions à distance sont bloquées à cause de PIN incorrects. Réessayez dans {minutos} minutes ou réinitialisez le PIN.',
+      'telegram.pin_existe':
+        'Un PIN existe déjà. Pour le changer, utilisez « Changer le PIN » avec l’actuel.',
+      'telegram.sin_pin': 'Créez d’abord un PIN dans Sécurité (PIN).',
+      'telegram.codigo_incorrecto': 'Le code n’est pas correct. Il vous reste {restantes} essais.',
+      'telegram.codigo_caducado':
+        'Le code a expiré, a déjà servi ou n’a plus d’essais. Demandez-en un nouveau.',
+      'telegram.codigo_limite':
+        '3 codes ont déjà été demandés dans la dernière heure. Attendez {minutos} minutes.',
+      'telegram.codigo_requerido': 'Saisissez le code envoyé à votre e-mail de récupération.',
+      'telegram.sin_correo': 'Aucun e-mail de récupération n’est associé.',
+      'telegram.correo_envio':
+        'Impossible d’envoyer l’e-mail. Vérifiez le fournisseur dans Courrier.',
+      'telegram.seguridad_no_guardada':
+        'La tentative n’a pas pu être enregistrée sur le disque : par sécurité, le PIN n’a pas été vérifié. Vérifiez l’espace et les autorisations du dossier de données.',
+      'telegram.autorizacion_requerida':
+        'Pour changer ou supprimer l’e-mail de récupération, saisissez votre PIN actuel ou le code envoyé à cet e-mail.',
+      'chat.sin_confirmar': 'Confirmez l’action dans la boîte de dialogue avant de continuer.',
+      'chat.documento_tipo':
+        'Ce type de fichier ne peut pas être joint : utilisez PDF, DOCX, XLSX, texte ou code.',
+      'chat.documento_grande': 'Le document est trop volumineux (jusqu’à {maximo}).',
+      'chat.documento_invalido':
+        'Le document est endommagé ou n’est pas du type indiqué par son nom.',
+      'chat.documento_peligroso':
+        'Le document semble falsifié (une bombe ZIP ou un contenu non autorisé) et n’a pas été ouvert.',
+      'chat.documento_cifrado':
+        'Le PDF est protégé par un mot de passe : retirez la protection et joignez-le de nouveau.',
+      'chat.documento_complejo':
+        'Le document est trop volumineux ou trop complexe pour être lu : essayez avec une partie.',
+      'chat.documento_vacio':
+        'Le document ne contient aucun texte lisible. S’il s’agit d’une numérisation, utilisez « Image en texte » dans Outils.',
+      'chat.documento_ocupado':
+        'Un autre document est en cours de lecture ou une conversion est en cours : patientez un instant.',
+      'chat.documento_caducado':
+        'Le document n’est plus prêt : retirez-le et joignez-le de nouveau.',
+      'chat.demasiados_documentos': 'Il y a trop de documents : jusqu’à {maximo} par message.',
+      'chat.documentos_sin_confirmar':
+        'Confirmez d’abord que le contenu des documents sera envoyé à {proveedores}.',
+      'telegram.token_invalido':
+        'Ce texte ne ressemble pas à un jeton Telegram. Il doit ressembler à 123456789:AAH… (fourni par @BotFather).',
+      'telegram.token_rechazado':
+        'Telegram n’accepte pas ce jeton. Vérifiez qu’il est copié en entier ou demandez-en un nouveau à @BotFather.',
+      'telegram.sin_chat': 'Associez d’abord un chat : envoyez /start au bot et approuvez-le ici.',
+      'telegram.sin_token': 'Enregistrez d’abord le jeton du bot.',
+      'telegram.sin_red':
+        'Impossible de se connecter à Telegram. Vérifiez votre connexion internet.',
+      'telegram.plazo': 'Telegram n’a pas répondu à temps. Réessayez.',
+      'telegram.respuesta_rara': 'Telegram a répondu quelque chose d’inattendu (code {estado}).',
+      'telegram.limite': 'Telegram demande d’attendre {segundos} secondes avant de continuer.',
+      'telegram.conflicto':
+        'Un autre programme lit les messages de ce bot (ou un webhook est actif). Utilisez un bot réservé à WolfCore Dev.',
+      'telegram.sin_confirmar': 'Confirmez l’action dans la boîte de dialogue avant de continuer.',
+      'telegram.chat_no_pendiente':
+        'Ce chat n’est plus dans la liste d’attente. Demandez d’envoyer /start au bot à nouveau.',
+      'telegram.ya_vinculado': 'Un chat est déjà lié. Déliez-le avant d’en approuver un autre.',
+      'telegram.argumento_invalido': 'Argument non valide : {campo}.',
+      'wsl.sin_confirmar': 'Confirmez l’action dans la boîte de dialogue avant de continuer.',
+      'wsl.virtualizacion_apagada':
+        'La virtualisation est désactivée dans le micrologiciel (BIOS/UEFI) de cet ordinateur. Activez-la à cet endroit, puis réessayez.',
+      'wsl.ocupado': 'Une installation de WSL est déjà en cours.',
+      'wsl.reinicio_fallo':
+        'Impossible de programmer ou d’annuler le redémarrage. S’il n’y en avait aucun de programmé, il n’y a rien à annuler.',
+      'edicion.sin_confirmar': 'Confirmez l’action dans la boîte de dialogue avant de continuer.',
+      'edicion.sin_entender': 'Cochez la case qui confirme que Windows restera non activé.',
+      'edicion.no_es_home':
+        'Ce Windows n’apparaît plus comme une édition Famille, donc rien n’a été modifié.',
+      'edicion.no_leida': 'Impossible de lire l’édition de Windows, donc rien n’a été modifié.',
+      'edicion.ocupado': 'Une action d’édition est déjà en cours.',
+      'red.red_cambio':
+        'Le réseau a changé pendant la recherche, elle a donc été arrêtée. Relancez-la.',
+      'proyectos.paso_generar_no_omitible':
+        'Les étapes qui créent le projet avec la commande officielle ne peuvent pas être ignorées.',
+      'proyectos.sin_venv':
+        'L’environnement virtuel .venv est absent : exécutez d’abord « Créer l’environnement virtuel ».',
+      'ia.reglas_bloque_alterado':
+        'Le bloc WolfCore Dev (entre ses marques) ne peut être ni modifié, ni supprimé, ni ajouté d’ici : modifiez seulement ce qui est en dehors.',
+      'ia.reglas_secreto':
+        'Le nouveau texte semble contenir une clé ou un secret : il n’est pas enregistré. Ces fichiers sont souvent publiés dans le dépôt.',
+      'ia.plantillas_grande':
+        "Le fichier dépasse {maximo} Ko : il ne ressemble pas à un fichier de modèles, rien n'a été importé.",
+      'ia.plantillas_clave':
+        "Le fichier contient un champ de clé (« {campo} ») : par sécurité, rien n'a été importé. Les modèles ne contiennent jamais de clés.",
+      'ia.plantillas_url':
+        "L'adresse de « {nombre} » n'est pas une adresse http(s) sûre ou n'est pas l'officielle de son type : rien n'a été importé.",
+      'ia.plantillas_nombre_repetido':
+        'Le nom « {nombre} » apparaît deux fois : modifiez-le pour importer.',
+      'ia.plantillas_nombre_existe':
+        'Un fournisseur nommé « {nombre} » existe déjà : donnez-lui un autre nom pour l’importer.',
+      'ia.plantillas_invalidas':
+        'Le fichier de modèles n’est pas valide ou contient ce qu’il ne devrait pas (une clé, une adresse peu sûre ou des champs en trop) : rien n’a été importé.',
+      'ia.plantillas_sin_confirmar':
+        'Confirmez que vous voulez importer les modèles de fournisseur.',
+      'conversor.rango_invalido':
+        'Les pages indiquées ne sont pas valides : utilisez des numéros du document, comme 1-3, 5.',
+      'conversor.pocos_pdf': 'Il faut entre 2 et 50 PDF à fusionner.',
+      'herramientas.fuente_no_es_tuya':
+        "Cette police n'est pas installée pour votre utilisateur : seules les polices utilisateur peuvent être retirées.",
+      'plantillas.sin_archivos':
+        "Le dossier n'a aucun fichier à enregistrer : tout a été écarté (par exemple .env, vendor ou node_modules).",
+      'herramientas.politica_directiva':
+        "Une stratégie de votre organisation impose la stratégie d'exécution de PowerShell : elle ne peut pas être modifiée ici.",
+      'herramientas.fuente_fallo':
+        "La police n'a pas pu être installée. Vérifiez votre connexion Internet et réessayez.",
+      'doctor.puerto_mismo':
+        '{servicio} est déjà ouvert en dehors de WolfCore Dev ({programa}). Vous pouvez l’utiliser tel quel ou le fermer pour que WolfCore Dev le gère.',
+      'herramientas.mejora_sin_gpu':
+        'Aucun GPU compatible Vulkan n’a été trouvé : la méthode classique est utilisée, ce qui n’est pas de l’IA.',
+      'herramientas.redimension_medida':
+        'La taille demandée pour le redimensionnement n’est pas valide.',
+      'herramientas.redimension_salida':
+        'Le résultat ({ancho}×{alto} px) dépasserait la limite de sécurité ({maximo}).',
+      'herramientas.svg_invalido':
+        'Le SVG contient des éléments qui ne peuvent pas être enregistrés.',
+      'herramientas.mejora_entrada_grande':
+        'L’image ({ancho}×{alto} px) est trop grande pour être améliorée avec ce facteur : le résultat dépasserait {maximo}.',
+      'herramientas.mejora_no_instalada': 'Le programme d’amélioration par IA n’est pas installé.',
+      'herramientas.ohmyposh_no_instalado': 'Oh My Posh n’est pas installé : installez-le d’abord.',
+      'herramientas.ohmyposh_alterado':
+        'Le programme Oh My Posh a changé depuis son installation : votre profil n’est pas modifié. Réinstallez-le.',
+      'herramientas.mejora_fallo': 'Le programme d’amélioration n’a pas pu traiter l’image.',
+      'herramientas.mejora_plazo': 'L’amélioration a duré plus de {segundos} s et a été annulée.',
+      'herramientas.mejora_cancelada': 'Amélioration annulée.',
+      'herramientas.mejora_ocupada':
+        'Une amélioration est déjà en cours : attendez qu’elle se termine.',
+      'bd.diagrama_invalido':
+        'Le diagramme n’a pas pu être enregistré : son contenu n’est pas valide.',
+      'ia.combo_cambio':
+        "Le .env a changé depuis l'aperçu : regardez-le de nouveau avant d'appliquer le combo.",
+      'ia.combo_quita_clave':
+        "Le bloc d'IA du .env contient une clé enregistrée : appliquer le combo la retirerait. Confirmez à part que vous voulez la retirer.",
+      'ia.reglas_sin_confirmar':
+        'Confirmez que vous voulez écrire les règles dans le fichier du projet.',
+      'ia.reglas_cambio':
+        "Le fichier a changé depuis l'aperçu : regardez-le de nouveau avant d'écrire.",
+      'ia.reglas_marcas_rotas':
+        "Les repères WolfCore Dev du fichier sont incomplets ou répétés : corrigez-les à la main ; rien n'a été modifié.",
+      'ia.reglas_demasiado_grande':
+        "Le fichier est trop volumineux (plus de 1 Mio) : il n'a pas été modifié.",
+      'ia.combo_invalido':
+        "Le combo n'est pas valide : vérifiez le nom, le fournisseur, le modèle, l'agent et les secours.",
+      'ia.combo_no_existe': "Le combo n'existe plus.",
+      'lobo.pregunta_invalida': 'Saisissez une question de 800 caractères au plus.',
+      'lobo.datos_sensibles':
+        'La question semble contenir une clé ou un secret : rien n’a été envoyé.',
+      'lobo.nube_sin_confirmar':
+        'Pour utiliser un fournisseur dans le cloud, acceptez d’abord l’avertissement : votre question quitte cet ordinateur.',
+      'lobo.sin_modelo_local':
+        'Aucun modèle Ollama local n’est disponible : démarrez Ollama et installez un modèle, ou choisissez un fournisseur dans le cloud.',
+      'lobo.sin_respuesta': 'L’assistant n’a renvoyé aucune réponse. Réessayez.',
+      'lobo.demasiadas':
+        'Zen-Pas a déjà des questions en cours : attendez qu’elles se terminent ou annulez-les.',
+      'lobo.argumento_invalido': 'Donnée non valide ({campo}).',
+      'ia.combo_sin_confirmar':
+        'Confirmez que vous voulez appliquer le combo au fichier .env du projet.',
+      'ia.combo_datos_sensibles':
+        "Le texte semble contenir une clé ou un secret : rien n'a été envoyé au fournisseur.",
+      'asistentes.no_existe': 'Cet assistant n’est pas pris en charge.',
+      'asistentes.no_instalado': '{asistente} n’est pas installé.',
+      'asistentes.no_compatible': '{asistente} ne peut pas encore être connecté.',
+      'asistentes.enlace_rechazado':
+        '{archivo} est un lien (symbolique ou jonction) : il n’a pas été modifié.',
+      'asistentes.vista_desfasada': 'Le fichier a changé après l’aperçu. Veuillez revoir l’aperçu.',
+      'asistentes.sin_carpeta': 'Le dossier de configuration de {asistente} n’existe pas.',
+      'asistentes.entrada_no_editable':
+        'L’entrée wolfcore de {archivo} a un format qui ne peut pas être modifié sans risque ; veuillez la modifier à la main.',
       'git.cambios_locales':
         'Le dossier contient des modifications non enregistrées : enregistrez-les (commit) ou abandonnez-les avant de récupérer des changements. Rien n’a été modifié.',
       'git.divergencia':
@@ -107,6 +527,18 @@ export const fr: Textos = {
       'servicios.desconocido': 'Service inconnu : {id}.',
       'servicios.no_instalado': '{nombre} n’est pas installé. Installez-le depuis Services.',
       'servicios.puerto_invalido': 'Le port doit être un nombre entre 1024 et 65535.',
+      'servicios.puerto_web_rango':
+        'Le port doit être 80, 443 ou un nombre compris entre 1024 et 65535.',
+      'servicios.puerto_privilegiado':
+        'Le port {puerto} exige des droits d’administrateur sur ce système et WolfCore Dev ne les demande pas. Utilisez le {alternativo}.',
+      'servicios.puerto_web_repetido':
+        'Le port HTTP et le port HTTPS ne peuvent pas être identiques.',
+      'servicios.puerto_reservado_web':
+        'Le port {puerto} est réservé par le système : choisissez-en un autre.',
+      'arranque.servicio_invalido':
+        'Le service « {id} » ne prend pas en charge le démarrage automatique.',
+      'arranque.proceso_no_existe': 'Le processus « {id} » n’existe plus.',
+      'arranque.grupo_no_existe': 'Le groupe de démarrage « {id} » n’existe plus.',
       'servicios.puerto_asignado': 'Le port {puerto} est déjà attribué à {otro}.',
       'servicios.puerto_ocupado':
         'Le port {puerto} est utilisé par {nombre} (PID {pid}). Fermez-le ou choisissez un autre port.',
@@ -135,6 +567,8 @@ export const fr: Textos = {
         '{nombre} n’a pas de données dans son dossier, mais des données ont été mises de côté lors d’une mise à jour : aucun dossier vide n’est créé. Consultez Services → Versions.',
       'servicios.puerto_reservado':
         'Le port {puerto} est réservé par le système ({desde}–{hasta}) : choisissez-en un autre.',
+      'servicios.clave_insuficiente':
+        'La clé maîtresse de {nombre} est trop courte : le service ne démarre pas sans clé sûre.',
       'servicios.borrado_con_bloqueo':
         '{nombre} a une instance bloquée après une mise à jour : réglez-le avant de supprimer ses données.',
       'servicios.config_no_revertida':
@@ -178,6 +612,13 @@ export const fr: Textos = {
       'bd.encender_servicio': 'Allumez {nombre} pour gérer ses bases.',
       'bd.sin_credenciales': 'Aucun identifiant enregistré pour {nombre}.',
       'bd.confirmacion_borrado': 'Pour supprimer la base {nombre}, tapez son nom exact.',
+      'bd.vector_sin_bases': 'Choisissez au moins une base.',
+      'bd.vector_demasiadas': 'Trop de bases dans une seule opération.',
+      'bd.vector_ocupado':
+        'Une autre opération pgvector est déjà en cours. Attendez qu’elle se termine.',
+      'bd.vector_confirmacion': 'Confirmez l’opération pour continuer.',
+      'bd.vector_no_instalado':
+        'pgvector n’est pas installé : utilisez « Installer pgvector » dans Bases de données.',
       'bd.usuario_privilegiado':
         'L’utilisateur {usuario} est un administrateur ou un rôle système : choisissez un utilisateur propre au projet.',
       'bd.usuario_en_uso':
@@ -219,6 +660,8 @@ export const fr: Textos = {
         'Le chiffrement du système n’est pas disponible : impossible d’enregistrer des identifiants.',
       'tuneles.token_invalido':
         'Le jeton n’est pas valide : uniquement des lettres, des chiffres et _ . - (de 8 à 200 caractères). Enregistrez-le à nouveau dans les options du tunnel.',
+      'tuneles.binario_alterado':
+        'Le fichier de {nombre} installé n’est plus celui qui a été vérifié à l’installation ; il ne sera donc pas utilisé. Réinstallez-le depuis Services.',
       'tuneles.ngrok_no_instalado':
         'ngrok n’est pas installé sur cet ordinateur. Installez-le depuis ngrok.com puis réessayez.',
       'tuneles.ngrok_sin_token':
@@ -260,7 +703,7 @@ export const fr: Textos = {
         'Aucune réponse à la demande d’autorisation administrateur en {segundos} s ; le fichier hosts est resté tel quel.',
       'https.sin_dominio': 'Un certificat a besoin d’au moins un domaine.',
       'https.sin_autoridad':
-        'L’autorité de certification de WolfCore Dev n’existe pas. Installez la CA depuis la section HTTPS avant d’émettre des certificats.',
+        'L’autorité de certification de WolfCore Dev n’existe pas. Installez la CA dans Réglages › HTTPS avant d’émettre des certificats.',
       'clientehttp.peticion_invalida': 'Donnée non valide dans la requête : {campo}.',
       'clientehttp.variable_sin_definir':
         'La variable «{nombre}» n’est pas définie dans l’environnement actif.',
@@ -303,6 +746,21 @@ export const fr: Textos = {
       'herramientas.proceso_propio':
         'Impossible de terminer WolfCore Dev ni le processus qui l’a lancé.',
       'herramientas.proceso_inexistente': 'Le processus {pid} n’existe plus.',
+      'procesos.acceso_denegado':
+        'Impossible de terminer {nombre} (PID {pid}) : accès refusé. Il a été ouvert avec des droits d’administrateur ou avec un autre compte.',
+      'procesos.no_elevable':
+        '{nombre} (PID {pid}) n’est pas un serveur de WolfCore Dev : il n’est pas proposé de le terminer avec des droits d’administrateur.',
+      'procesos.sin_confirmar': 'La confirmation pour terminer le processus manque.',
+      'procesos.elevado_cancelado':
+        'L’autorisation d’administrateur a été annulée ; rien n’a été terminé.',
+      'procesos.elevado_tiempo':
+        'Personne n’a accepté l’autorisation d’administrateur à temps ; rien n’a été terminé.',
+      'procesos.elevado_cambio':
+        'Le processus {pid} a changé depuis l’affichage de la liste ; rien n’a été terminé. Actualisez la liste.',
+      'procesos.elevado_fallo':
+        'Impossible de terminer {nombre} (PID {pid}), même avec des droits d’administrateur. Redémarrez l’ordinateur pour le libérer.',
+      'procesos.elevado_no_disponible':
+        'Terminer avec des droits d’administrateur n’est pas disponible ici.',
       'herramientas.sin_editor':
         'Aucun éditeur de code n’a été trouvé. Installez-en un (VS Code, Cursor, PhpStorm, Sublime Text…).',
       'herramientas.editor_no_instalado':
@@ -333,11 +791,48 @@ export const fr: Textos = {
       'diff.caducado': 'Cette comparaison n’est plus disponible : relancez-la.',
       'diff.archivo_invalido': 'Ce fichier ne peut plus être comparé : il a changé ou a disparu.',
       'diff.fallo': 'La comparaison a échoué.',
+      'red.sin_confirmar': 'Confirmez l’action dans la boîte de dialogue avant de continuer.',
+      'red.rango_no_permitido':
+        'Seuls les réseaux privés (10.x, 172.16 à 172.31 et 192.168.x), jusqu’à 254 appareils, sont explorés.',
+      'red.sin_adaptador': 'Aucun réseau actif à explorer.',
+      'red.red_publica': 'Sur les réseaux publics, les autres appareils ne sont pas explorés.',
+      'red.perfil_desconocido':
+        'Impossible de vérifier si le réseau est privé ou public ; les autres appareils ne sont donc pas explorés.',
+      'red.ocupado':
+        'Une autre opération de Mon réseau est déjà en cours : attendez qu’elle se termine.',
+      'red.equipo_no_valido': 'Seules les adresses IPv4 privées du réseau local sont acceptées.',
+      'red.equipo_desconocido': 'Cet appareil n’est pas dans la liste : lisez à nouveau le réseau.',
+      'red.recurso_no_valido': 'Cette ressource n’est pas dans la liste de l’appareil.',
+      'red.carpeta_no_valida': 'Ce dossier partagé ne peut pas être supprimé d’ici.',
+      'red.lectura_fallo': 'Impossible de lire le réseau de cet ordinateur.',
+      'red.quitar_fallo': 'Impossible d’arrêter le partage du dossier.',
+      'red.velocidad_fallo': 'Impossible de mesurer le débit : vérifiez la connexion.',
+      'red.ip_publica_fallo': 'Impossible de consulter l’IP publique : vérifiez la connexion.',
       'compartir.confirmacion_requerida':
         'Le partage sur internet doit être confirmé dans la fenêtre de WolfCore Dev.',
+      'compartir.topes_invalidos':
+        'Les limites ne sont pas valides : la limite par fichier va de 1 à 4096 Mo, la totale de 1 à 16384 Mo, et la limite par fichier ne peut pas dépasser la totale.',
+      'compartir.ftp_sin_red':
+        'Cet ordinateur n’est pas connecté à un réseau local : personne avec qui partager par FTP.',
+      'compartir.ftp_sin_puerto':
+        'Aucun port libre pour le FTP de Partager (2122–2141) : fermez le programme qui les utilise.',
+      'contenedores.sin_maquina': 'Podman n’a pas de machine : créez-la d’abord dans Conteneurs.',
+      'contenedores.maquina_existe': 'Podman a déjà une machine : aucune autre n’est créée.',
+      'contenedores.maquina_ocupada': 'Une opération sur la machine Podman est déjà en cours.',
+      'contenedores.maquina_fallo':
+        'Podman n’a pas pu terminer l’opération sur la machine (code {codigo}). Consultez les messages de Podman affichés.',
+      'contenedores.maquina_plazo':
+        'L’opération sur la machine Podman a pris trop de temps et a été interrompue.',
+      'contenedores.maquina_cancelada': 'Opération sur la machine Podman annulée.',
+      'compartir.ftp_subir_archivo':
+        'Pour autoriser les envois, partagez un dossier (pas un fichier).',
+      'compartir.destino_sitio':
+        'Le dossier d’un site ou d’un projet (ni rien à l’intérieur) ne peut pas servir à recevoir des fichiers : choisissez-en un autre.',
+      'ia.ollama_ajeno':
+        'Démarrez l’Ollama de WolfCore Dev pour télécharger ou supprimer des modèles : cet Ollama est géré par un autre programme.',
       'compartir.ocupado': 'Quelque chose est déjà partagé : arrêtez d’abord le partage.',
       'compartir.ruta_invalida': 'Choisissez un dossier ou un fichier existant.',
-      'compartir.duracion_invalida': 'Choisissez 15 minutes, 1 heure ou 4 heures.',
+      'compartir.duracion_invalida': 'Choisissez 15 minutes, 1 heure, 24 heures ou 7 jours.',
       'compartir.proveedor_invalido':
         'Ce tunnel n’est pas pris en charge : utilisez Cloudflare ou ngrok.',
       'compartir.raiz_unidad':
@@ -359,8 +854,30 @@ export const fr: Textos = {
       'compartir.tunel_sin_url': 'Le tunnel n’a pas donné son adresse en {segundos} s. Réessayez.',
       'compartir.tunel_cerrado': 'Le tunnel s’est fermé avant d’avoir fini de s’ouvrir.',
       'compartir.fallo': 'Impossible de partager.',
+      'inspector.puerto_invalido':
+        'Choisissez un port entre {min} et 65535, ou laissez vide pour en utiliser un libre.',
+      'inspector.puerto_ocupado':
+        'Le port {puerto} est déjà utilisé. Choisissez-en un autre ou laissez vide pour en utiliser un libre.',
+      'inspector.inactivo': 'L’inspecteur n’écoute pas. Cliquez d’abord sur « Démarrer ».',
+      'inspector.peticion_no_existe':
+        'Cette requête n’est plus là : elle a été effacée ou retirée par la limite de mémoire.',
+      'inspector.respuesta_invalida':
+        'La réponse n’est pas valide ({campo}). Vérifiez le code (200-599), les en-têtes et le corps (64 Ko max).',
+      'inspector.metodo_no_reenviable': 'La méthode {metodo} ne peut pas être rejouée.',
+      'inspector.cuerpo_no_reenviable':
+        'Le corps est tronqué ou binaire : il ne peut pas être rejoué tel quel.',
+      'inspector.confirmacion_requerida':
+        'Exposer l’inspecteur sur Internet doit être confirmé dans la fenêtre. Rien n’a été ouvert.',
+      'inspector.secreto_invalido': 'Collez le secret du webhook (de 1 à 1024 caractères).',
+      'inspector.fallo': 'L’action de l’inspecteur n’a pas pu aboutir.',
       'disco.raiz_invalida': 'Choisissez un dossier ou un lecteur existant et lisible.',
       'disco.cancelado': 'Analyse annulée.',
+      'info.ruta_invalida': 'Le chemin n’est pas valide : il doit être absolu et local.',
+      'info.no_existe': 'Le fichier ou le dossier n’existe pas.',
+      'info.sin_ruta':
+        'Cet élément n’est pas un fichier du disque (par exemple, une pièce jointe ou un élément dans un zip) : enregistrez-le d’abord dans un dossier.',
+      'info.enlace': 'C’est un lien : choisissez le fichier ou le dossier cible.',
+      'info.hash_grande': 'Le fichier dépasse {maximo} Mo : les empreintes ne sont pas calculées.',
       'disco.plazo': 'L’analyse a duré plus de {minutos} min et a été annulée.',
       'disco.memoria': 'L’analyse demande trop de mémoire (plus de {maximo}).',
       'disco.ocupado': 'Une analyse est déjà en cours : annulez-la ou patientez.',
@@ -370,10 +887,44 @@ export const fr: Textos = {
       'terminal.no_abrio': 'Impossible d’ouvrir le terminal.',
       'terminal.no_instalada':
         '{nombre} n’est pas installé. Choisissez un autre terminal dans Réglages.',
+      'wsl.no_disponible': 'WSL n’est pas disponible sur cet ordinateur.',
+      'wsl.distro_invalida': 'Cette distribution n’existe pas ou ne peut pas être ouverte.',
       'terminal.invalida': 'Ce terminal n’est pas valide.',
       'terminal.powershell_restringido':
         'PowerShell est en mode de langage restreint sur cet ordinateur (stratégie de l’organisation ou AppLocker) : WolfCore Dev ne peut pas ouvrir le terminal. Ouvrez-le vous-même dans le dossier du projet.',
       'proyectos.no_existe': 'Le projet n’existe pas.',
+      'sitios.subdominios_cambiaron':
+        'Les sous-domaines ou le fichier hosts ont changé depuis l’aperçu : vérifiez-les et enregistrez à nouveau.',
+      'sitios.bajo_demanda_invalido':
+        'Démarrage à la demande non valide : les minutes doivent être entre 5 et 1440.',
+      'sitios.subdominio_invalido':
+        'Sous-domaine non valide : utilisez des lettres, des chiffres et des tirets, sans points ni espaces.',
+      'sitios.dominio_invalido':
+        'Le domaine {dominio} n’est pas valide : utilisez des lettres, chiffres, tirets et points, avec une extension comme .test.',
+      'sitios.dominio_publico_sin_confirmar':
+        '{dominio} existe sur Internet : confirmez que ce site masquera le vrai sur cet ordinateur pour l’utiliser.',
+      'sitios.subdominio_ocupado': '{dominio} est déjà un domaine du site {sitio}.',
+      'sitios.subdominios_sin_confirmar':
+        'Confirmez la modification du fichier hosts avant d’enregistrer les sous-domaines.',
+      'sandbox.no_disponible': 'Windows Sandbox n’est pas disponible sur cet ordinateur.',
+      'sandbox.cambio':
+        'La configuration ou le projet a changé depuis l’affichage. Cliquez à nouveau sur « Ouvrir dans Windows Sandbox ».',
+      'sandbox.externas_sin_confirmar':
+        'Le projet pointe vers des dossiers extérieurs : confirmez à part qu’ils seront aussi visibles.',
+      'sandbox.arbol_grande':
+        'Le dossier du projet est trop grand pour vérifier ses liens (plus de {entradas} entrées ou {segundos} s). Rien n’a été ouvert.',
+      'sandbox.carpeta_protegida':
+        'Ce dossier est votre profil utilisateur, l’un de ses dossiers principaux ou un dossier système : il n’est pas ouvert dans Windows Sandbox.',
+      'sandbox.carpeta_no_existe': 'Ce dossier n’existe plus. Choisissez-le à nouveau.',
+      'sandbox.sin_confirmar':
+        'Confirmez l’action dans la fenêtre de WolfCore Dev avant de continuer.',
+      'sandbox.ocupado': 'Windows Sandbox est déjà en cours d’activation. Attendez la fin.',
+      'sandbox.no_activable':
+        'Windows Sandbox ne peut pas être activé d’ici pour le moment. Vérifiez à nouveau son état.',
+      'sandbox.reinicio_fallo':
+        'Impossible de programmer ou d’annuler le redémarrage. Faites-le depuis le menu Démarrer de Windows.',
+      'sandbox.confirmacion_requerida':
+        'L’ouverture dans Windows Sandbox doit être confirmée dans la fenêtre de WolfCore Dev. Rien n’a été ouvert.',
       'proyectos.no_confiado': 'Cochez "Je fais confiance à ce dépôt" pour exécuter la recette.',
       'proyectos.receta_en_curso': 'Une recette est déjà en cours pour ce projet.',
       'proyectos.paso_no_omitible': 'L’étape "Créer le site" ne peut pas être ignorée.',
@@ -481,6 +1032,7 @@ export const fr: Textos = {
         'Le .env a changé depuis l’aperçu : vérifiez-le de nouveau avant d’enregistrer.',
       'env.meilisearch_no_disponible':
         'Meilisearch n’est pas installé : installez-le dans Services.',
+      'env.redis_no_disponible': 'Redis n’est pas installé : installez-le dans Services.',
       'env.sin_confirmar': 'Confirmez que vous voulez enregistrer les modifications du .env.',
       'env.versionado':
         'Git suit déjà le .env de ce projet : le prochain commit enverrait ses valeurs. Confirmez séparément pour continuer.',
@@ -534,6 +1086,16 @@ export const fr: Textos = {
       'bd.lentas_entrada_no_existe': "Cette requête n'est plus dans le journal. Relisez-le.",
       'bd.lentas_fallo':
         'Impossible de lire ou de modifier le journal des requêtes lentes. Vérifiez que le serveur est démarré.',
+      'bd.registro_confirmar':
+        'Le journal des requêtes concerne tout le serveur : il faut le confirmer. Rien n’a été modifié.',
+      'bd.registro_motor_no_soportado':
+        'Le journal des requêtes est pour MySQL, MariaDB et PostgreSQL.',
+      'bd.registro_no_gestionada':
+        'Il ne peut servir que sur un serveur géré par WolfCore Dev : sur un serveur externe, il modifierait la configuration d’un autre programme.',
+      'bd.registro_minutos_invalidos':
+        'L’arrêt automatique doit être compris entre {min} et {max} minutes.',
+      'bd.registro_fallo':
+        'Impossible de lire ou de modifier le journal des requêtes. Vérifiez que le serveur est démarré.',
       'bd.esquema_base_no_existe': "La base n'existe pas sur ce serveur.",
       'bd.esquema_motor_no_soportado':
         'Le visualiseur de schéma est destiné à MySQL, MariaDB et PostgreSQL.',
@@ -541,6 +1103,56 @@ export const fr: Textos = {
         'Impossible de lire le schéma de la base. Vérifiez que le serveur est démarré.',
       'perfiles.destino_invalido': 'Choisissez où enregistrer le profil (un fichier .wolfperfil).',
       'perfiles.frase_debil': 'La phrase de la CA doit comporter au moins {minimo} caractères.',
+      'respaldo_nube.carpeta_invalida':
+        "Ce dossier ne peut pas être utilisé : choisissez un dossier ordinaire existant (ni un lien, ni la racine d'un lecteur, ni le dossier de données de WolfCore Dev).",
+      'respaldo_nube.no_escribe':
+        "Impossible d'écrire dans le dossier choisi. Vérifiez qu'il existe et que vous avez le droit d'y écrire.",
+      'respaldo_nube.verificacion':
+        "La sauvegarde n'a pas réussi la vérification : elle n'a donc pas été enregistrée. Aucune copie précédente n'a été supprimée.",
+      'respaldo_nube.archivo_invalido': "Ce fichier n'est pas une sauvegarde de WolfCore Dev.",
+      'copias.sin_destino': 'Choisissez où stocker les sauvegardes.',
+      'copias.en_curso': 'Une sauvegarde est déjà en cours. Attendez qu’elle se termine.',
+      'copias.fallo': 'La sauvegarde n’a pas pu être faite.',
+      'copias.nada_que_copiar': 'Avec ce que vous avez choisi, il n’y a rien à sauvegarder.',
+      'copias.nada_que_restaurar': 'Choisissez quoi restaurer.',
+      'copias.proyecto_sin_carpeta': 'Le dossier du projet n’existe pas.',
+      'copias.demasiado_grande': 'La sauvegarde serait trop volumineuse (jusqu’à {maximo} Go).',
+      'copias.no_escribe':
+        'Impossible d’écrire dans le dossier des sauvegardes. Vérifiez qu’il existe et que vous pouvez y écrire.',
+      'copias.verificacion':
+        'La sauvegarde n’a pas passé la vérification et n’a pas été enregistrée.',
+      'copias.no_encontrada': 'Cette sauvegarde n’est plus dans la destination.',
+      'copias.copia_danada':
+        'La sauvegarde est endommagée ou a été modifiée : rien n’a été restauré.',
+      'copias.contrasena_requerida': 'Saisissez le mot de passe des sauvegardes.',
+      'copias.contrasena_incorrecta': 'Le mot de passe est incorrect : rien n’a été restauré.',
+      'copias.contrasena_debil': 'Le mot de passe doit comporter au moins {minimo} caractères.',
+      'copias.clave_ilegible':
+        'Une clé enregistrée des sauvegardes n’a pas pu être lue : saisissez-la à nouveau.',
+      'copias.sin_cifrado_sistema':
+        'Cet ordinateur ne peut pas stocker de clés chiffrées (le chiffrement du système n’est pas disponible).',
+      'copias.confirmacion': 'Confirmez la restauration pour continuer.',
+      'copias.no_preparada': 'Ouvrez à nouveau la sauvegarde pour la restaurer.',
+      'copias.sin_carpeta': 'Choisissez le dossier de restauration.',
+      'copias.destino_existe':
+        'Un dossier ou un fichier portant ce nom existe déjà dans la destination : rien n’a été écrit.',
+      'copias.instancia_apagada':
+        'Démarrez l’instance WolfCore Dev {instancia} pour utiliser sa base.',
+      'copias.instancia_incompatible':
+        'La base utilise un autre moteur que l’instance {instancia}.',
+      'copias.s3_invalido': 'Le champ « {campo} » du stockage S3 n’est pas valide.',
+      'copias.s3_sin_https':
+        'L’endpoint S3 doit utiliser HTTPS (seuls 127.0.0.1 ou [::1] peuvent s’en passer).',
+      'copias.s3_sin_claves': 'Il manque la clé d’accès ou la clé secrète S3.',
+      'copias.s3_credenciales': 'Le stockage a refusé les clés d’accès.',
+      'copias.s3_no_existe': 'Le bucket n’existe pas dans ce stockage.',
+      'copias.s3_red':
+        'Impossible de se connecter au stockage S3. Vérifiez l’endpoint et le réseau.',
+      'copias.s3_respuesta': 'Le stockage S3 a répondu par une erreur ({estado}).',
+      'copias.sin_cifrar':
+        'Cette sauvegarde n’est pas chiffrée alors que les sauvegardes le sont : son origine ne peut pas être vérifiée.',
+      'copias.nombre_no_coincide':
+        'La sauvegarde ne correspond pas à son nom (date, ordinateur ou type différents) : rien n’a été restauré.',
       'perfiles.frase_incorrecta': "La phrase n'est pas correcte : rien n'a été importé.",
       'perfiles.certificados_sin_ca':
         "Les certificats des sites ne voyagent qu'avec la CA chiffrée : incluez la CA avec une phrase.",
@@ -618,11 +1230,9 @@ export const fr: Textos = {
       'editor.escritura_fallo':
         'Le fichier n’a pas pu être enregistré ({codigo}). L’original n’a pas été touché.',
       'memoria.sin_confirmar': 'Confirmez l’action dans la boîte de dialogue avant de continuer.',
-      'memoria.modo_invalido': 'Ce mode d’optimisation n’existe pas.',
-      'memoria.plan_caducado':
-        'La liste a expiré ou n’est plus la liste actuelle. Affichez-la de nouveau avant d’appliquer.',
+      'memoria.modo_invalido': 'Ce niveau de libération n’existe pas.',
       'memoria.no_disponible':
-        'L’optimiseur de mémoire n’est pas disponible ici ou n’a pas pu lire le système.',
+        'La libération de mémoire n’est pas disponible ici ou n’a pas pu lire le système.',
       'conversor.archivo_invalido':
         'Le fichier est endommagé ou n’est pas du type indiqué par son extension.',
       'conversor.archivo_grande': 'Le fichier est trop volumineux (jusqu’à {maximo}).',
@@ -724,6 +1334,8 @@ export const fr: Textos = {
         "Le projet contient son propre .venv et WolfCore Dev n'exécute pas le Python d'un dépôt tiers : supprimez-le et recréez l'environnement.",
       'proyectos.paso_base_no_omitible':
         'L’étape "Créer la base de données" d’un nouveau projet ne peut pas être ignorée.',
+      'proyectos.sin_composer':
+        'Composer n’est pas installé : installez-le avec « Installer ce qui manque » ou depuis Services.',
       'proyectos.sin_php': 'Aucun PHP n’est installé : installez-le depuis Services.',
       'proyectos.php_no_instalado':
         'PHP {version} n’est pas installé : installez-le depuis Services.',
@@ -763,6 +1375,40 @@ export const fr: Textos = {
         'Le PATH de l’utilisateur contient {cantidad} entrées répétées de WolfCore Dev.',
       'doctor.path_ajeno_delante':
         'Un autre dossier contenant {programa} ({origen}) précède WolfCore Dev dans le PATH : les terminaux utiliseront celui-là.',
+      'discos.sin_lectura': 'Impossible de lire la santé des disques. Veuillez réessayer.',
+      'discos.sin_eventos': 'Impossible de lire les événements du disque.',
+      'discos.admin_cancelado': 'L’autorisation d’administrateur a été annulée : rien n’a été lu.',
+      'discos.admin_tiempo':
+        'Aucune réponse à l’autorisation de l’administrateur à temps : rien n’a été lu.',
+      'discos.admin_fallo':
+        'Impossible de lire la santé des disques avec les droits d’administrateur.',
+      'doctor.disco_atencion': 'Le disque {modelo} demande de l’attention.',
+      'doctor.disco_critico':
+        'Le disque {modelo} est dans un état critique : faites une sauvegarde dès que possible.',
+      'doctor.entorno_virtualizado':
+        "WolfCore Dev s'exécute dans une copie isolée (paquet MSIX), par exemple lancé depuis le terminal d'une autre application : ses données sont enregistrées dans une copie isolée et non dans le dossier réel. Fermez-le et ouvrez-le depuis le menu Démarrer.",
+      'actualizador.sin_actualizacion':
+        "Aucune mise à jour n'est prête pour cette action. Recherchez de nouveau les mises à jour.",
+      'actualizador.version_invalida': "La version indiquée n'est pas valide.",
+      'actualizador.integridad':
+        "Le téléchargement ne correspond pas à l'empreinte publiée (sha512) : il a été écarté et rien n'a été installé.",
+      'actualizador.sin_red':
+        'Impossible de se connecter à GitHub pour rechercher ou télécharger la mise à jour. Vérifiez votre connexion.',
+      'actualizador.respaldo':
+        "La sauvegarde préalable n'a pas pu être faite, donc rien n'a été installé. Libérez de l'espace et réessayez.",
+      'actualizador.fallo': "La mise à jour n'a pas pu être terminée. Réessayez plus tard.",
+      'cli.mcp_apagado':
+        'Le serveur MCP de WolfCore Dev est arrêté. Démarrez-le dans Réglages › Serveur MCP et réessayez.',
+      'asistentes.cli_inactiva':
+        'Pour connecter {asistente}, la commande wolf est nécessaire : ajoutez-la au PATH depuis les Réglages et réessayez.',
+      'actualizador.sin_clave':
+        "Les mises à jour sont désactivées : cette version n'a pas de clé de publication configurée.",
+      'actualizador.firma_invalida':
+        "La signature de la nouvelle version n'a pas pu être vérifiée (absente, non concordante ou d'une autre clé) : rien n'a été téléchargé ni installé.",
+      'actualizador.url_no_permitida':
+        "La nouvelle version pointe vers un téléchargement hors de GitHub : elle a été rejetée et rien n'a été installé.",
+      'doctor.copia_aislada_antigua':
+        "Il existe une copie isolée des données de WolfCore Dev (d'une exécution dans un paquet MSIX) : ce n'est pas le dossier réel et elle peut contenir d'anciennes données. Examinez-la et supprimez-la à la main si vous n'en avez pas besoin.",
       'doctor.vcredist_ausente':
         'Microsoft Visual C++ 2015-2022 (x64) manque : PHP et d’autres services ne démarrent pas sans lui.',
       'doctor.enlazador_msvc_ausente':
@@ -770,23 +1416,23 @@ export const fr: Textos = {
       'doctor.antivirus_sin_exclusion':
         'L’antivirus analyse le dossier de données de WolfCore Dev : PHP et les services peuvent démarrer lentement.',
       'doctor.firewall_reglas':
-        'Windows laisse entrer depuis le réseau {cantidad} règle(s) de programmes de WolfCore Dev (nginx, PHP ou bases de données) sur les profils {perfiles} : ces programmes sont ouverts au réseau.',
+        'Windows laisse entrer depuis le réseau {cantidad|règle|règles} de programmes de WolfCore Dev (nginx, PHP ou bases de données) sur les profils {perfiles} : ces programmes sont ouverts au réseau.',
       'doctor.firewall_no_comprobado':
         'Impossible de vérifier le pare-feu de Windows (les droits d’administrateur peuvent être nécessaires).',
       'doctor.firewall_reglas_ajenas':
-        'Il y a {cantidad} règle(s) entrante(s) d’autres programmes (FlyEnv, Laragon, XAMPP ou autres) pour nginx, PHP ou des bases de données sur les profils {perfiles}. Elles ne sont pas de WolfCore Dev : elles sont seulement affichées et jamais supprimées d’ici.',
+        'Il y a {cantidad|règle entrante|règles entrantes} d’autres programmes (FlyEnv, Laragon, XAMPP ou autres) pour nginx, PHP ou des bases de données sur les profils {perfiles}. Elles ne sont pas de WolfCore Dev : elles sont seulement affichées et jamais supprimées d’ici.',
       'doctor.firewall_reglas_acotadas':
-        'Il y a {cantidad} règle(s) de programmes de WolfCore Dev limitées au réseau local (profil privé uniquement, sous-réseau local et ports précis), comme celles que l’application recommande elle-même pour partager un site. Elles sont seulement affichées : elles ne sont pas supprimées d’ici.',
+        'Il y a {cantidad|règle|règles} de programmes de WolfCore Dev avec une portée limitée au réseau local (profil privé uniquement, sous-réseau local et ports précis), comme celles que l’application recommande elle-même pour partager un site. Elles sont seulement affichées : elles ne sont pas supprimées d’ici.',
       'doctor.firewall_almacen_inseguro':
         'La copie protégée des règles n’est pas fiable (autorisations ou contenu différents de ce qui était affiché) : aucune règle n’a été créée ni modifiée.',
       'doctor.firewall_quitadas':
-        'WolfCore Dev a supprimé auparavant {cantidad} règle(s) du pare-feu et en a gardé une copie : vous pouvez les recréer si besoin.',
+        'WolfCore Dev a supprimé auparavant {cantidad|règle|règles} du pare-feu et en a gardé une copie : vous pouvez recréer ce dont vous avez besoin.',
       'doctor.firewall_parcial':
         'Certaines règles ont été supprimées, d’autres non : elles ont changé depuis l’affichage de la liste, n’étaient pas de WolfCore Dev ou Windows n’a pas permis de les supprimer. Vérifiez la liste.',
       'doctor.firewall_sin_cambios':
         'Aucune règle n’a été modifiée : elles ne correspondent plus à ce qui était affiché ou n’ont pas pu être modifiées.',
       'doctor.firewall_registro_fallido':
-        'La copie des règles n’a pas pu être enregistrée dans etc/cortafuegos-quitadas.json : rien n’a été modifié.',
+        'La copie des règles n’a pas pu être enregistrée dans le registre protégé HKLM\\SOFTWARE\\WolfCoreDev\\Cortafuegos : rien n’a été modifié.',
       'doctor.servicio_en_error': '{servicio} est en erreur.',
       'doctor.revision_fallida': 'La vérification {revision} n’a pas pu être menée à terme.',
       'doctor.confirmacion_requerida': 'Confirmez la réparation avant de l’appliquer.',
@@ -796,6 +1442,8 @@ export const fr: Textos = {
       'doctor.reparacion_fallida': 'La réparation n’a pas pu être appliquée.',
       'doctor.reparacion_cancelada':
         'L’autorisation administrateur a été annulée : rien n’a été modifié.',
+      'doctor.reparacion_tiempo':
+        'Aucune réponse à l’autorisation de l’administrateur à temps : rien n’a été modifié.',
       'doctor.reparacion_denegada':
         'Windows ou un antivirus a refusé l’accès : rien n’a été modifié.',
       'doctor.ya_resuelto': 'Le problème n’existait plus : il n’y a rien eu à modifier.',
@@ -844,6 +1492,16 @@ export const fr: Textos = {
       'ia.env_versionado_desconocido':
         'Impossible de vérifier si Git suit déjà le .env de ce projet : confirmez à part que vous voulez écrire la clé.',
       'ia.proveedor_no_existe': 'Le fournisseur d’IA n’existe plus.',
+      'ia.omniroute_sin_confirmar': 'Confirmez l’action sur OmniRoute avant de continuer.',
+      'ia.omniroute_no_instalado':
+        'OmniRoute n’est pas installé : installez-le avec le bouton « Installer OmniRoute ».',
+      'ia.omniroute_sin_node':
+        'Aucun Node trouvé pour exécuter OmniRoute. Installez Node depuis Services ou sur votre système.',
+      'ia.omniroute_ya_escucha':
+        'Quelque chose écoute déjà sur 127.0.0.1:{puerto} : aucun autre OmniRoute n’est démarré. Si c’est le vôtre, vous pouvez déjà l’utiliser.',
+      'ia.omniroute_no_gestionado':
+        'Cet OmniRoute n’a pas été démarré par WolfCore Dev : arrêtez-le là où vous l’avez lancé.',
+      'ia.omniroute_fallo': 'Impossible de démarrer OmniRoute : {detalle}',
       'ia.url_cambia_con_clave':
         'Le fournisseur a une clé enregistrée : confirmez que vous voulez l’envoyer à la nouvelle URL.',
       'ia.mensaje_sin_confirmar':
@@ -933,6 +1591,31 @@ export const fr: Textos = {
       'php.sitio_no_arranco':
         'Le PHP propre de {sitio} n’a pas répondu avec le changement ; l’état précédent a été rétabli.',
       'php.sin_puertos_sitio': 'Il ne reste aucun port libre pour les PHP propres des sites.',
+      'php.parche_destino_invalido':
+        'Le dossier de la mise à jour de PHP n’est pas valide ; rien n’a été installé.',
+      'php.parche_sin_novedad': 'PHP {rama} est déjà au dernier correctif disponible.',
+      'php.parche_no_arranca':
+        'Le nouveau correctif de PHP {rama} ne démarre pas avec votre php.ini ; il a été écarté et tout reste comme avant.',
+      'php.parche_sin_espacio':
+        'Il n’y a pas assez d’espace libre pour préparer la mise à jour de PHP : il faut ≈{necesarios} Mo et il en reste {libres} Mo.',
+      'php.parche_sin_confirmar':
+        'Le changement de PHP n’a pas été confirmé ; rien n’a été modifié.',
+      'php.parche_no_preparado':
+        'Aucun correctif n’est encore préparé pour PHP {rama}. Préparez-le d’abord.',
+      'php.parche_sin_anterior':
+        'PHP {rama} n’a pas de version précédente enregistrée à laquelle revenir.',
+      'php.parche_en_uso':
+        'Des processus PHP {rama} sont encore en cours (par exemple, ceux d’un projet). Fermez-les et réessayez ; rien n’a été modifié.',
+      'php.parche_revertido':
+        'Le changement de PHP {rama} n’a pas pu aboutir ; tout a été annulé et la version précédente fonctionne toujours.',
+      'php.parche_no_revertido':
+        'Le changement de PHP {rama} n’a pas pu aboutir ni être entièrement annulé. Consultez Services et les journaux de PHP.',
+      'php.parche_rama_en_cambio':
+        'PHP {rama} est en cours de changement de version. Attendez la fin et réessayez.',
+      'php.parche_procesos_ilegibles':
+        'Impossible de vérifier si des processus PHP sont en cours ; rien n’a été modifié.',
+      'php.parche_espacio_ilegible':
+        'Impossible de vérifier l’espace libre sur le disque ; la mise à jour n’a pas été préparée.',
       'xdebug.launch_invalido':
         'Le .vscode/launch.json du projet ne peut pas être interprété ; rien n’a été modifié.',
       'xdebug.launch_no_seguro':
@@ -1156,6 +1839,7 @@ export const fr: Textos = {
     titulo: 'Avis de WolfCore Dev',
   },
   tareas: {
+    repoEjecutaResumen: 'Ce qui se trouve dans le dépôt s’exécute tel quel',
     titulo: 'Tâches planifiées',
     resumen: (n: number) => (n === 0 ? 'Aucune tâche' : n === 1 ? '1 tâche' : `${n} tâches`),
     mostrar: 'Voir les tâches',
@@ -1376,20 +2060,32 @@ export const fr: Textos = {
   inicio: {
     titulo: 'Accueil',
     bienvenida: 'Votre environnement de développement, en un coup d’œil.',
+    paneles: {
+      prototipo: 'Prototype',
+      nota: 'Accueil en panneaux, pour comparer. L’accueil habituel ne change pas.',
+      verTodo: 'Tout voir',
+      proyectosRecientes: 'Projets récents',
+      sinProyectos: 'Aucun projet pour l’instant.',
+      sinServicios: 'Aucun service installé pour l’instant.',
+      copias: 'Sauvegardes',
+      avisosRecientes: 'Notifications récentes',
+      sinAvisos: 'Aucune notification.',
+    },
     tiles: {
+      hostsSinRegistrar: (n: number) =>
+        n === 1 ? 'domaine non enregistré' : 'domaines non enregistrés',
       servicios: 'Services actifs',
       serviciosDe: (total: number) => `sur ${total}`,
       sitios: 'Projets',
       tuneles: 'Tunnels actifs',
       hosts: 'Hosts en attente',
       hostsOk: 'Tout est en ordre',
-      hostsFaltan: 'Nécessite votre attention',
     },
     hosts: {
       titulo: 'Des domaines ne sont pas enregistrés dans le fichier hosts',
       texto:
         'Ces domaines ne pointent pas encore vers votre ordinateur. Pour corriger cela, Windows demandera l’autorisation administrateur.',
-      corregir: 'Appliquer les hosts en attente',
+      corregir: 'Corriger',
       reintentarPermiso: 'Réessayer avec l’autorisation',
       corregido: 'Fichier hosts mis à jour',
       fallo: 'Impossible de mettre à jour le fichier hosts',
@@ -1422,6 +2118,7 @@ export const fr: Textos = {
     },
   },
   servicios: {
+    estadoConProceso: (estado: string, pid: number) => `${estado} (processus ${pid})`,
     titulo: 'Services',
     descripcion:
       'Allumez et éteignez le serveur web, PHP, les bases de données et les outils. L’état se met à jour tout seul.',
@@ -1431,7 +2128,7 @@ export const fr: Textos = {
       bd: 'Bases de données',
       correo: 'Courrier',
       ia: 'IA',
-      herramientas: 'Outils',
+      complementos: 'Compléments',
     },
     gruposAyuda: {
       web: 'Serveur qui sert les domaines .test.',
@@ -1439,9 +2136,23 @@ export const fr: Textos = {
       bd: 'Elles n’écoutent que sur 127.0.0.1.',
       correo: 'Capture les courriers envoyés par vos projets, sans qu’ils sortent sur Internet.',
       ia: 'Modèles de langage sur votre ordinateur.',
-      herramientas: 'Utilitaires du quotidien.',
+      complementos:
+        'Programmes qui accompagnent vos services : FTP et outils d’administration de bases de données.',
     },
     puerto: 'Port',
+    /** « Tout démarrer » sans rien à démarrer. */
+    sinParaEncenderTodo:
+      'Rien n’est en attente : Nginx, PHP et les bases de vos projets sont déjà allumés ou non installés. Les autres services s’allument avec leur propre bouton « Allumer ».',
+    /** Bandeau quand il n’y a que des moteurs externes (D54a). */
+    franjaExternos: {
+      texto:
+        'Vous n’avez pas encore installé le serveur web ni PHP. Les moteurs externes ont été détectés automatiquement.',
+      accion: 'Installer Nginx et PHP',
+    },
+    externos: {
+      titulo: 'Détectés sur votre ordinateur',
+      ayuda: 'Un autre programme les gère ; WolfCore Dev ne fait que les afficher.',
+    },
     cambiarPuerto: 'Changer le port',
     cambiarPuertoDe: (nombre: string) => `Changer le port de ${nombre}`,
     versionesDe: (nombre: string) => `Versions de ${nombre}`,
@@ -1453,6 +2164,30 @@ export const fr: Textos = {
     autoIniciarActivado: (nombre: string) => `${nombre} s’allumera au démarrage de WolfCore Dev`,
     autoIniciarDesactivado: (nombre: string) =>
       `${nombre} ne s’allumera plus au démarrage de WolfCore Dev`,
+    puertosWeb: {
+      http: 'Port HTTP',
+      https: 'Port HTTPS',
+      resumen: 'HTTP {http} · HTTPS {https}',
+      cambiar: 'Changer les ports',
+      titulo: 'Ports de {nombre}',
+      ayuda:
+        'Toujours sur 127.0.0.1 : seul cet ordinateur les voit. Le 80, le 443 et de 1024 à 65535 sont acceptés.',
+      ayudaCambio:
+        'L’enregistrement met à jour les sites (adresses et HTTPS). Si {nombre} est démarré, il redémarre.',
+      ocupado:
+        'Le port {puerto} est utilisé par {proceso} (PID {pid}). WolfCore Dev ne le ferme pas : choisissez-en un autre.',
+      asignado: 'Le port {puerto} est déjà utilisé par {otro} dans WolfCore Dev.',
+      privilegios:
+        'Les ports inférieurs à 1024 exigent des droits d’administrateur sur ce système et WolfCore Dev ne les demande pas.',
+      rango: 'Utilisez 80, 443 ou un nombre entre 1024 et 65535.',
+      reservado: 'Le système a réservé le port {puerto}.',
+      repetido: 'Le port HTTP et le port HTTPS ne peuvent pas être identiques.',
+      usar: 'Utiliser le {puerto}',
+      guardar: 'Enregistrer et appliquer',
+      hechoNginx: 'Nginx utilise maintenant HTTP {http} et HTTPS {https}.',
+      hechoApache: 'Apache utilise maintenant le port {puerto}.',
+      direcciones: 'Les sites s’ouvrent désormais avec le port, par exemple {ejemplo}.',
+    },
     dialogoPuerto: {
       titulo: (nombre: string) => `Port de ${nombre}`,
       etiqueta: 'Nouveau port',
@@ -1492,7 +2227,7 @@ export const fr: Textos = {
       interruptor: 'Serveur FTP',
       redLocal: 'Autoriser les connexions du réseau local',
       redLocalAyuda:
-        'Désactivé, seul cet ordinateur peut se connecter (127.0.0.1). Chaque site active son propre accès dans Sites.',
+        'Désactivé, seul cet ordinateur peut se connecter (127.0.0.1). Chaque projet active son propre accès dans Projets.',
       avisoTitulo: 'Ouvrir le FTP au réseau local',
       avisoTexto:
         'Le FTP envoie utilisateurs, mots de passe et fichiers sans chiffrement. N’importe quel ordinateur de votre réseau pourra tenter de se connecter. Ne l’utilisez que sur un réseau de confiance.',
@@ -1510,7 +2245,6 @@ export const fr: Textos = {
       detalle: 'Gestionnaire de dépendances PHP',
       instalado: 'Installé',
       noInstalado: 'Non installé',
-      sinVersion: 'non installé',
       uso: 'Utilisation',
       usoTexto: 'composer',
       ayuda: 'Utilisez « Terminal » dans un projet, ou ajoutez WolfCore Dev au PATH dans Réglages.',
@@ -1548,6 +2282,9 @@ export const fr: Textos = {
     pid: 'PID',
     sinVersion: 'sans version',
     datosConexion: 'Données de connexion',
+    avisoPanel:
+      'Le panneau enregistre dans ce navigateur la clé que vous y collez. Utilisez une fenêtre privée ou effacez les données du site à la fin, et ne l’utilisez pas dans un navigateur partagé.',
+    abrirPanel: 'Ouvrir le panneau web',
     sinPuertos: '—',
     terminado: 'Terminé sans erreur',
     externo: 'Géré hors de WolfCore Dev',
@@ -1567,7 +2304,7 @@ export const fr: Textos = {
       mongodb: 'MongoDB',
     } as Record<string, string>,
     nueva: 'Nouvelle base',
-    restaurar: 'Restaurer une sauvegarde',
+    restaurar: 'Restaurer dans une nouvelle base…',
     importar: 'Importer depuis un autre serveur',
     soloSql: 'Disponible pour MySQL, MariaDB et PostgreSQL',
     enCursoAyuda: 'Attendez la fin de l’opération en cours',
@@ -1591,7 +2328,7 @@ export const fr: Textos = {
     columnas: { nombre: 'Base', tamano: 'Taille', acciones: 'Actions' },
     acciones: {
       respaldar: 'Sauvegarder',
-      restaurarAqui: 'Restaurer ici',
+      restaurarAqui: 'Restaurer sur cette base…',
       adminer: 'Ouvrir dans Adminer',
       conexion: 'Données de connexion',
       vector: 'Activer vector',
@@ -1779,6 +2516,67 @@ export const fr: Textos = {
       cargando: 'Lecture des données de connexion…',
     },
     pgvector: {
+      ayuda:
+        'pgvector permet de stocker et de rechercher des « vecteurs » (listes de nombres qui représentent le sens d’un texte ou d’une image), ce qui sert aux recherches par IA. Dans PostgreSQL, il s’active base par base, car chaque base a ses propres extensions.',
+      variasBoton: 'Activer sur plusieurs bases',
+      variasTitulo: 'Activer pgvector sur plusieurs bases',
+      variasTexto:
+        'Choisissez les bases de cette instance où créer l’extension. Celles qui l’ont déjà ne changent pas.',
+      truncado:
+        'Seules les 200 premières bases sont affichées : il y en a plus que n’en accepte une opération.',
+      variasVacio: 'Cette instance n’a pas encore de bases.',
+      seleccionarTodas: 'Tout sélectionner',
+      quitarSeleccion: 'Effacer la sélection',
+      yaLaTiene: 'Déjà activée',
+      datosReales: 'Données réelles',
+      variasConfirmarTitulo: 'Confirmer l’activation',
+      variasConfirmarTexto: (n: number) =>
+        `L’extension pgvector sera créée dans les bases choisies (${n}). Aucune donnée n’est supprimée ni modifiée.`,
+      variasActivar: (n: number) => `Activer sur les bases choisies (${n})`,
+      informeTitulo: 'Résultat par base',
+      estados: {
+        activada: 'Activée',
+        yaEstaba: 'Était déjà activée',
+        error: 'Erreur',
+        quitada: 'Retirée',
+        requiereAviso: 'Non modifiée : données réelles',
+      },
+      motivos: {
+        dependencias: 'Des objets utilisent l’extension',
+        sistema: 'C’est une base du système',
+        nombreNoValido:
+          'Son nom n’est pas valide pour WolfCore Dev (minuscules, chiffres et tiret bas uniquement)',
+        sinPgvector: 'pgvector n’est pas installé',
+        noExiste: 'La base n’existe plus',
+        permiso: 'Autorisation refusée',
+        conexion: 'La connexion à PostgreSQL a été perdue',
+        enUso: 'La base est en cours d’utilisation',
+        otro: 'PostgreSQL a refusé l’opération',
+      },
+      realesTexto: (n: number) =>
+        `Parmi les bases choisies, ${n} contiennent des données réelles et n’ont pas été modifiées. Si vous souhaitez y activer aussi pgvector, confirmez-le expressément. L’extension ne supprime aucune donnée, mais une sauvegarde récente est conseillée.`,
+      realesBoton: 'Activer aussi sur les bases à données réelles',
+      cerrar: 'Fermer',
+      plantilla: {
+        titulo: 'Nouvelles bases',
+        explicacion:
+          'Crée l’extension dans template1, le modèle de PostgreSQL : les bases créées ensuite l’auront ; les bases existantes ne changent pas.',
+        estadoSi: 'Activée : les nouvelles bases auront pgvector',
+        noSePudo: 'Vérification impossible',
+        estadoNo: 'Non activée : les nouvelles bases n’ont pas pgvector',
+        activar: 'Activer aussi sur les nouvelles bases',
+        quitar: 'Retirer des nouvelles bases',
+        confirmarActivarTitulo: 'Activer pgvector sur les nouvelles bases',
+        confirmarActivarTexto:
+          'L’extension sera créée dans template1. Les bases que vous créerez à partir de maintenant l’auront ; les bases existantes ne changent pas. Vous pourrez la retirer à tout moment.',
+        confirmarQuitarTitulo: 'Retirer pgvector des nouvelles bases',
+        confirmarQuitarTexto:
+          'L’extension sera retirée de template1. Les nouvelles bases ne l’auront plus ; celles qui l’utilisent déjà ne changent pas.',
+        activadaOk: 'pgvector activé sur les nouvelles bases',
+        quitadaOk: 'pgvector retiré des nouvelles bases',
+        yaEstaba: 'Aucun changement : c’était déjà le cas',
+      },
+      errorBases: 'Impossible de lire l’état des bases',
       titulo: 'pgvector',
       enCurso: 'Une installation de pgvector est déjà en cours.',
       descripcion:
@@ -1810,13 +2608,21 @@ export const fr: Textos = {
     },
   },
   instalar: {
+    catalogoFijo:
+      'Hors ligne : liste fournie avec WolfCore Dev ; des versions récentes peuvent manquer.',
+    catalogoCache: (h: number) =>
+      h < 1
+        ? 'Hors ligne : liste enregistrée il y a moins d’1 h ; des versions récentes peuvent manquer.'
+        : `Hors ligne : liste enregistrée il y a ${h} h ; des versions récentes peuvent manquer.`,
     titulo: 'Installer',
     descripcion:
       'Téléchargez les versions officielles. Chaque fichier est vérifié avec son empreinte SHA-256 avant d’être utilisé.',
     servicios: {
+      apache: { nombre: 'Apache', detalle: 'Serveur web avec .htaccess (apachelounge.com)' },
       nginx: { nombre: 'Nginx', detalle: 'Serveur web (nginx.org)' },
       php: { nombre: 'PHP', detalle: 'NTS x64 (windows.php.net)' },
       cloudflared: { nombre: 'cloudflared', detalle: 'Tunnels publics (Cloudflare)' },
+      ngrok: { nombre: 'ngrok', detalle: 'Tunnels publics avec votre compte (ngrok)' },
       mysql: { nombre: 'MySQL', detalle: 'Base de données, 8.4 LTS (dev.mysql.com)' },
       mariadb: { nombre: 'MariaDB', detalle: 'Base de données, 11.4 LTS (mariadb.org)' },
       postgresql: { nombre: 'PostgreSQL', detalle: 'Base de données (enterprisedb.com)' },
@@ -1851,6 +2657,21 @@ export const fr: Textos = {
     sinVersiones: 'Aucune version trouvée',
     rama: (rama: string) => rama,
     yaInstalada: 'déjà installée',
+    ngrokCuenta: {
+      titulo: 'Connecter votre compte ngrok',
+      intro: 'ngrok a besoin de l’authtoken de votre compte pour ouvrir des tunnels.',
+      paso1: 'Connectez-vous au tableau de bord ngrok et copiez votre authtoken.',
+      abrirPanel: 'Ouvrir le tableau de bord ngrok',
+      paso2: 'Collez-le dans ce champ.',
+      etiqueta: 'Authtoken ngrok',
+      marcador: 'Collez ici l’authtoken',
+      paso3: 'Enregistrez-le : il est chiffré sur cet ordinateur.',
+      guardar: 'Enregistrer l’authtoken',
+      borrar: 'Supprimer l’authtoken',
+      guardado: (f: string) => `Authtoken enregistré (se termine par ${f}).`,
+      sinGuardar: 'Aucun authtoken n’est encore enregistré.',
+      nota: 'WolfCore Dev ne le remet à ngrok que par la variable d’environnement NGROK_AUTHTOKEN du processus du tunnel, avec une configuration propre située dans votre dossier de données. Il n’écrit jamais dans le ngrok.yml de votre utilisateur et n’utilise pas la ligne de commande.',
+    },
     fases: {
       descargando: 'Téléchargement',
       verificando: 'Vérification SHA-256',
@@ -1889,6 +2710,10 @@ export const fr: Textos = {
       rails: 'Rails (port local)',
       springboot: 'Spring Boot (port local)',
       aspnet: 'ASP.NET Core (port local)',
+      go: 'Go (port local)',
+      rust: 'Rust (port local)',
+      bun: 'Bun (port local)',
+      deno: 'Deno (port local)',
     } as Record<string, string>,
     tiposCortos: {
       laravel: 'Laravel',
@@ -1903,6 +2728,10 @@ export const fr: Textos = {
       rails: 'Rails',
       springboot: 'Spring Boot',
       aspnet: 'ASP.NET',
+      go: 'Go',
+      rust: 'Rust',
+      bun: 'Bun',
+      deno: 'Deno',
     } as Record<string, string>,
     php: (v: string) => `PHP ${v}`,
     puerto: (p: number) => `→ :${p}`,
@@ -1997,6 +2826,13 @@ export const fr: Textos = {
     },
   },
   tunel: {
+    tokenCambiar: 'Modifier',
+    tokenGuardadoOk: 'Jeton enregistré sur cet ordinateur (chiffré).',
+    guardarSinToken: 'Le jeton est manquant : collez-le pour pouvoir enregistrer.',
+    guardarSinCuenta: 'Connectez votre compte Cloudflare pour pouvoir enregistrer.',
+    sinAtar: 'Non lié',
+    sinAtarAyuda:
+      "Ce tunnel n'a pas pu être lié à la fermeture de WolfCore Dev : si l'application plante, il peut rester ouvert. Il sera fermé automatiquement à la prochaine ouverture.",
     interruptor: (dominio: string) => `Tunnel public pour ${dominio}`,
     etiqueta: 'Tunnel',
     apagadoAyuda: 'Partagez ce site avec un lien public temporaire.',
@@ -2084,8 +2920,8 @@ export const fr: Textos = {
     borrarToken: 'Supprimer le jeton',
     usarProveedor: 'Utiliser ce fournisseur',
     guardadoProveedor: "Fournisseur enregistré. L'ouverture du tunnel demandera une confirmation.",
-    ngrokAyudaInstalacion:
-      "ngrok doit déjà être installé sur cet ordinateur (WolfCore Dev ne le télécharge pas car ngrok ne publie aucun téléchargement vérifiable). Sa configuration globale n'est pas touchée.",
+    ngrokAyuda:
+      'Installez ngrok depuis Services (téléchargement officiel, empreinte SHA-256 vérifiée) ou utilisez celui qui se trouve déjà sur cet ordinateur. L’authtoken s’y enregistre aussi, sous « Connecter votre compte ngrok ». Sa configuration globale n’est pas modifiée.',
     exposeAyudaInstalacion:
       'Expose doit déjà être installé ou avoir son expose.phar dans le dossier bin/expose des données de WolfCore Dev (sous Windows il ne fonctionne qu’avec le phar ; il n’y a pas de téléchargement avec empreinte). Son inspecteur de requêtes est visible sur tout le réseau local, il n’est donc pas utilisé avec des sites contenant de vraies données. Sa configuration globale n’est pas touchée.',
     tailscaleAlcance: "Jusqu'où il va",
@@ -2111,6 +2947,13 @@ export const fr: Textos = {
     tituloError: 'Impossible d’ouvrir le tunnel',
   },
   tuneles: {
+    compartido: {
+      titulo: 'Dossier ou fichier partagé en ce moment',
+      dejar: 'Arrêter le partage',
+    },
+    manuales: 'Tunnels manuels : dossier et FTP…',
+    manualesAyuda:
+      'Guide pas à pas avec cloudflared et ngrok, avec les avertissements sur FTP et TCP.',
     titulo: 'Tunnels',
     descripcion:
       'Liens publics temporaires de Cloudflare pour montrer un site hors de votre réseau.',
@@ -2119,7 +2962,7 @@ export const fr: Textos = {
     columnas: { sitio: 'Site', estado: 'État', url: 'Lien', acciones: 'Actions' },
     vacioTitulo: 'Aucun tunnel ouvert',
     vacio: 'Activez l’interrupteur de tunnel d’un site pour obtenir un lien public.',
-    irASitios: 'Aller à Sites',
+    irAProyectos: 'Aller aux Projets',
     sinNombre: 'Site supprimé',
     compartir: {
       enlace: 'Partager un dossier ou un fichier…',
@@ -2127,6 +2970,90 @@ export const fr: Textos = {
     },
   },
   ajustes: {
+    telegram: {
+      activoAyudaConectado:
+        "Activé : WolfCore Dev est connecté à Telegram. Il ne contacte que Telegram et n'ouvre aucun port.",
+      activoAyudaSinConexion: 'Activé, mais pas encore connecté à Telegram.',
+      vinculoTitulo: 'Chat lié',
+      vinculoAyuda:
+        'Un seul chat privé peut utiliser le bot. Depuis votre compte Telegram, envoyez /start au bot : il apparaîtra ici pour que vous l’approuviez. Tant que vous n’en approuvez aucun, le bot ne fait rien.',
+      esperando: 'En attente que quelqu’un envoie /start au bot…',
+      pendientesTitulo: 'Chats ayant envoyé /start',
+      sinUsuario: 'sans @utilisateur',
+      aprobar: 'Approuver',
+      descartar: 'Ignorer',
+      aprobarTitulo: 'Lier ce chat ?',
+      aprobarTexto:
+        '{nombre} ({usuario}, id {id}) pourra voir l’état de vos services, les démarrer et les arrêter (avec confirmation) et poser des questions à Zen-Pas. N’approuvez que si c’est vous.',
+      aprobarConfirmar: 'Oui, c’est mon chat',
+      vinculado: 'Lié à {nombre} ({usuario}, id {id}).',
+      desvincular: 'Délier',
+      desvincularTitulo: 'Délier ce chat ?',
+      desvincularTexto:
+        'Le bot cessera de lui répondre et de lui envoyer des alertes. Vous pourrez lier un autre chat ensuite.',
+      desvincularConfirmar: 'Délier',
+      avisosTitulo: 'Alertes envoyées à Telegram',
+      avisosAyuda:
+        'Les mêmes que la cloche, seulement ceux que vous cochez. Au plus un par minute du même type et 20 par heure ; le texte ne contient jamais de chemins ni de clés.',
+      iaTitulo: 'Questions à Zen-Pas',
+      iaAyuda:
+        'Le texte libre écrit dans le chat est traité par Zen-Pas, avec les mêmes règles et la même protection des secrets.',
+      iaModelo: 'Modèle pour répondre',
+      iaLocal: 'Modèle local (Ollama)',
+      iaNube:
+        'Ce modèle fonctionne dans le cloud : le texte de vos questions quittera votre ordinateur. Le bot vous prévient la première fois et attend votre « Oui ».',
+      iaNubeAceptada: 'Vous avez déjà accepté cet avertissement pour ce modèle.',
+      ignorados: 'Messages ignorés d’autres chats : {n}',
+      registroTitulo: 'Journal local',
+      registroAyuda:
+        'Ce qui a été reçu et envoyé par le chat lié, sans le jeton ni les clés. Conservé uniquement sur cet ordinateur.',
+      registroVacio: 'Aucune activité pour l’instant.',
+      registroBorrar: 'Effacer le journal',
+      sentidoRecibido: 'Reçu',
+      sentidoEnviado: 'Envoyé',
+      sentidoSistema: 'Système',
+      indicadorSin: 'Telegram : non configuré. Cliquez pour le configurer.',
+      indicadorConectado: 'Telegram : connecté. Cliquez pour ouvrir les réglages.',
+      indicadorDesconectado: 'Telegram : déconnecté. Cliquez pour ouvrir les réglages.',
+      indicadorError: 'Telegram : en erreur. Cliquez pour voir ce qui se passe.',
+      errorGuardar: 'Impossible d’enregistrer la modification de Telegram',
+      titulo: 'Telegram',
+      descripcion:
+        'Recevez les alertes de WolfCore Dev sur votre téléphone et pilotez vos services depuis un chat privé. Aucun port n’est ouvert : l’app se connecte seulement à Telegram.',
+      estadoConectado: 'Connecté',
+      estadoDesconectado: 'Déconnecté',
+      estadoError: 'Erreur',
+      estadoSinConfigurar: 'Non configuré',
+      pasosTitulo: 'Comment créer votre bot (une seule fois)',
+      paso1:
+        '1. Dans Telegram, cherchez @BotFather (il a le badge bleu de vérification) et envoyez-lui /newbot.',
+      paso2:
+        '2. Choisissez un nom pour le bot, puis un nom d’utilisateur se terminant par « bot », par exemple mon_wolfcore_bot.',
+      paso3:
+        '3. @BotFather répondra avec un jeton, une ligne comme 123456789:AAH… Copiez-la. Quiconque a ce jeton contrôle le bot : ne le partagez pas.',
+      paso4:
+        '4. Collez-la ci-dessous et cliquez sur « Enregistrer et tester ». Elle est stockée chiffrée sur cet ordinateur et n’est plus jamais affichée.',
+      tokenEtiqueta: 'Jeton du bot',
+      tokenPlaceholder: '123456789:AAH…',
+      tokenFormato:
+        'Cela ne ressemble pas à un jeton Telegram : des chiffres, deux-points et lettres, sans espaces.',
+      guardarProbar: 'Enregistrer et tester',
+      cambiar: 'Changer',
+      probar: 'Tester',
+      quitar: 'Retirer le jeton',
+      cancelar: 'Annuler',
+      tokenGuardado: 'Jeton enregistré (chiffré)',
+      botEs: 'Votre bot est @{usuario}.',
+      abrirBot: 'Ouvrez t.me/{usuario} dans Telegram et envoyez /start.',
+      probarOk: 'Telegram a répondu : le bot @{usuario} fonctionne.',
+      quitarTitulo: 'Retirer le jeton Telegram ?',
+      quitarTexto:
+        'Le jeton chiffré est supprimé, le chat est délié et le bot cesse de fonctionner. Pour le réutiliser, il faudra recoller le jeton.',
+      quitarConfirmar: 'Retirer le jeton',
+      activo: 'Telegram activé',
+      activoAyuda: 'Désactivé, WolfCore Dev ne se connecte pas à Telegram.',
+    },
+    indiceAria: 'Sections des Réglages',
     titulo: 'Réglages',
     descripcion: 'Préférences de l’environnement.',
     general: 'Général',
@@ -2146,6 +3073,37 @@ export const fr: Textos = {
         : 'Réglages enregistrés et appliqués.',
     errorAplicar: 'Réglages enregistrés, mais ils n’ont pas pu être entièrement appliqués',
     errorSeccion: (detalle: string) => `Impossible de lire cette donnée : ${detalle}`,
+    arranque: {
+      titulo: 'Démarrage',
+      descripcion:
+        'Choisissez ce qui démarre quand vous ouvrez WolfCore Dev ou allumez l’ordinateur. Tout s’exécute dans votre session : sans services Windows et sans droits d’administrateur.',
+      alEncender: 'Lancer WolfCore Dev au démarrage de l’ordinateur',
+      alEncenderAyuda:
+        'Il s’ouvre quand vous ouvrez votre session et vous pouvez le retirer quand vous voulez. Il n’installe aucun service et ne demande aucun droit d’administrateur.',
+      simulado:
+        'Ceci est une version de développement : le changement n’est pas enregistré dans le système.',
+      enBandeja: 'Ouvrir réduite dans la barre d’état',
+      enBandejaAyuda:
+        'À l’ouverture avec l’ordinateur, la fenêtre ne s’affiche pas : elle reste près de l’horloge jusqu’à ce que vous l’ouvriez.',
+      queSeEnciende: 'Ce qui démarre à l’ouverture de WolfCore Dev',
+      orden:
+        'Dans cet ordre : bases de données, PHP, Apache, Nginx, processus de projet et, à la fin, le groupe de démarrage.',
+      datos: 'Bases de données et services',
+      php: 'PHP',
+      web: 'Serveur web',
+      procesos: 'Processus de projet',
+      procesosAyuda:
+        'Ils démarrent après les services et seulement si la base de données utilisée répond.',
+      grupo: 'Groupe de démarrage',
+      grupoAyuda:
+        'Un groupe de l’écran Accueil (par exemple « Travail PHP ») qui démarre en dernier.',
+      grupoNinguno: 'Aucun',
+      sinServicios: 'Aucun service installé pour l’instant. Installez-les depuis Services.',
+      sinProcesos: 'Aucun projet n’a encore de processus.',
+      sinGrupos: 'Aucun groupe de démarrage pour l’instant. Créez-en un dans Accueil.',
+      errorGuardar: 'Impossible d’enregistrer le changement',
+      procesoDe: '{proceso} · {proyecto}',
+    },
     acerca: 'À propos',
     avisos: {
       titulo: 'Avis',
@@ -2169,6 +3127,9 @@ export const fr: Textos = {
         'receta-terminada': 'Une recette de projet est terminée',
         doctor: 'Diagnostic (Doctor)',
         'contenedor-detenido': 'Un conteneur s’est arrêté',
+        'salud-disco': 'Alertes de santé du disque',
+        'copia-seguridad': 'Alertes de sauvegarde',
+        github: githubFr.tipoAviso,
         'version-nueva': 'Une nouvelle version d’un service installé est disponible',
       } as Record<string, string>,
       errorGuardar: 'Impossible d’enregistrer les avis',
@@ -2201,6 +3162,7 @@ export const fr: Textos = {
         'Firefox utilise son propre magasin de certificats. Pour qu’il fasse confiance à l’autorité, ouvrez about:config et activez',
     },
     herramientas: {
+      pathAbrirVariables: "Ouvrir les variables d'environnement",
       titulo: 'Terminal et outils',
       phpPorDefecto: 'PHP par défaut',
       phpPorDefectoAyuda:
@@ -2287,7 +3249,185 @@ export const fr: Textos = {
         .replace('{usado}', usado),
     error: 'Impossible d’ouvrir l’éditeur',
   },
+  subdominiosSitio: {
+    etiqueta: 'Sous-domaines',
+    desactivados: 'Aucun sous-domaine',
+    enHosts: (n: number) => (n === 1 ? '1 dans hosts' : `${n} dans hosts`),
+    mostrar: 'Configurer',
+    ocultar: 'Masquer',
+    interruptor: (dominio: string) => `Accepter les sous-domaines *.${dominio}`,
+    ayuda: (dominio: string) =>
+      `Nginx répondra à tout sous-domaine de ${dominio} et, en HTTPS, le certificat de l’autorité locale inclura *.${dominio}.`,
+    lista: 'Sous-domaines dans le fichier hosts',
+    hostsAyuda:
+      'Le fichier hosts de Windows n’accepte pas les jokers : indiquez les sous-domaines que vous utiliserez et ils seront écrits dans hosts (Windows demandera l’autorisation d’administrateur).',
+    sinComodin: 'Activez les sous-domaines pour indiquer des noms précis.',
+    nuevo: 'Nouveau sous-domaine',
+    placeholder: 'api',
+    agregar: 'Ajouter',
+    vacia: 'Aucun sous-domaine dans hosts pour l’instant.',
+    etiquetaInvalida: (etiqueta: string) =>
+      `« ${etiqueta} » n’est pas valide : utilisez des lettres, des chiffres et des tirets, sans points ni espaces.`,
+    repetido: (dominio: string) => `${dominio} est déjà dans la liste.`,
+    maximo: (n: number) => `${n} sous-domaines au maximum.`,
+    guardar: 'Enregistrer les sous-domaines',
+    guardados: 'Sous-domaines enregistrés.',
+    confirmarTitulo: 'Modifier le fichier hosts',
+    confirmarTexto:
+      'Pour que ces noms fonctionnent sur cet ordinateur, le bloc de WolfCore Dev du fichier hosts de Windows sera modifié. Windows demandera l’autorisation d’administrateur.',
+    seAgregan: 'Seront ajoutées',
+    seQuitan: 'Seront retirées',
+    nginx: 'Nginx',
+    certificado: (nombres: string) => `Certificat HTTPS : ${nombres}`,
+    confirmar: 'Modifier hosts et enregistrer',
+  },
+  servidorWebSitio: {
+    puertoOcupado: (nombre: string, pid: number, puerto: number) =>
+      `Le port ${puerto} est utilisé par ${nombre} (PID ${pid}) : Apache ne pourra pas démarrer tant qu’il n’est pas libéré.`,
+    etiqueta: 'Serveur web',
+    nginx: 'Nginx',
+    apache: 'Apache',
+    resumenNginx: 'Nginx',
+    resumenApache: 'Apache (avec .htaccess, derrière Nginx)',
+    mostrar: 'Configurer',
+    ocultar: 'Masquer',
+    elegir: 'Serveur web du site',
+    explicacionNginx: 'Nginx sert le site directement : c’est le plus rapide et le recommandé.',
+    explicacionApache:
+      'Apache lit les fichiers .htaccess du projet. Nginx reste devant : le domaine, HTTPS, les sous-domaines et les ports ne changent pas. Apache n’écoute que sur cet ordinateur (127.0.0.1).',
+    noInstalado:
+      'Apache n’est pas installé. Installez-le dans Services › Installer (Apache Lounge, vérifié avec son empreinte SHA-256 officielle ; il nécessite le Visual C++ Redistributable de Microsoft).',
+    irAServicios: 'Aller aux Services',
+    estadoApache: (version: string, puerto: number) => `Apache ${version} · 127.0.0.1:${puerto}`,
+    encendido: 'démarré',
+    apagado: 'arrêté',
+    verVista: 'Voir la configuration d’Apache',
+    ocultarVista: 'Masquer la configuration',
+    vistaAyuda: (ruta: string) =>
+      `Elle est écrite dans ${ruta} seulement si « httpd -t » l’accepte ; la précédente est gardée en copie.`,
+    copiar: 'Copier',
+    copiado: 'Configuration copiée',
+    aplicar: 'Appliquer',
+    confirmarTitulo: 'Changer de serveur web',
+    confirmarApache: (dominio: string) =>
+      `${dominio} sera servi par Apache et ses .htaccess commenceront à s’appliquer. Si Nginx est démarré, Apache le sera aussi.`,
+    confirmarNginx: (dominio: string) =>
+      `${dominio} sera de nouveau servi par Nginx seul et ses .htaccess ne s’appliqueront plus.`,
+    confirmar: 'Changer',
+    cambiado: 'Serveur web modifié.',
+    falloApache: 'Apache a refusé la configuration',
+    errorCargar: 'Impossible de lire le serveur web du site',
+  },
+  pruebasSitio: {
+    scripts: 'Ce qui s’exécute (package.json)',
+    codigoRepo: 'Du code du dépôt s’exécute : les tests et tout ce qu’ils chargent.',
+    corepack: 'La première fois, corepack peut télécharger le gestionnaire du projet.',
+    noConfiado: 'Cochez « J’ai confiance dans ce dépôt » sur la carte pour lancer ses tests.',
+    etiqueta: 'Tests',
+    sinEjecutar: 'Jamais exécutés',
+    sinPruebas: 'Aucun trouvé',
+    enCurso: 'Exécution…',
+    mostrar: 'Afficher',
+    ocultar: 'Masquer',
+    ejecutor: 'Lanceur',
+    ejecutores: {
+      pest: 'Pest',
+      artisan: 'Laravel (artisan test)',
+      phpunit: 'PHPUnit',
+      npm: 'npm',
+      pnpm: 'pnpm',
+      yarn: 'Yarn',
+      pytest: 'pytest',
+    },
+    comando: 'Commande',
+    ayuda:
+      'Ils s’exécutent dans le dossier du projet avec son PHP, Node ou Python. Rien ne s’exécute tant que vous n’appuyez pas sur le bouton.',
+    vacio:
+      'Aucun test trouvé. WolfCore Dev cherche Pest et PHPUnit (vendor/bin), php artisan test, le script « test » de package.json et pytest.',
+    ejecutar: 'Lancer les tests',
+    cancelar: 'Annuler',
+    salida: 'Sortie des tests',
+    sinSalida: 'Pas encore de sortie.',
+    enmascarado: 'Les mots de passe et les jetons sont masqués dans la sortie.',
+    pasadas: (n: number) => `${n} réussis`,
+    fallidas: (n: number) => `${n} en échec`,
+    duracion: (d: string) => `Durée : ${d}`,
+    ultimo: (fecha: string) => `Dernier : ${fecha}`,
+    estado: { ok: 'Réussis', fallo: 'Échecs', cancelada: 'Annulé', error: 'Exécution impossible' },
+    errorCargar: 'Impossible de lire l’état des tests',
+  },
+  sandbox: {
+    etiqueta: 'Windows Sandbox',
+    resumen: 'Testez le projet dans une machine jetable',
+    noDisponible: 'Non disponible sur cet ordinateur',
+    mostrar: 'Options',
+    ocultar: 'Masquer',
+    explicacion:
+      'Ouvre une machine Windows jetable avec le dossier du projet en lecture seule et aucun autre de vos dossiers. En la fermant, tout ce qui s’y est passé est effacé.',
+    avisoEnlaces:
+      'Si le projet contient des jonctions ou des liens vers des dossiers extérieurs, ils seraient aussi visibles à l’intérieur : WolfCore Dev les recherche et vous les montre avant d’ouvrir.',
+    configuracionExacta: 'Configuration exacte qui sera ouverte (.wsb) :',
+    externasTitulo: 'Dossiers extérieurs au projet.',
+    externasTexto:
+      'Ces liens du projet mènent à des dossiers extérieurs, qui seront aussi visibles dans le Sandbox (en lecture seule) :',
+    externasConfirmar: 'Je comprends que ces dossiers extérieurs seront aussi visibles',
+    destinoRoto: '(cible indisponible)',
+    arbolGrande: (entradas: number, segundos: number) =>
+      `Le dossier du projet n’a pas pu être entièrement vérifié (plus de ${entradas} entrées ou ${segundos} s) : on ne sait pas s’il pointe vers des dossiers extérieurs. Par sécurité, il n’est pas ouvert dans Windows Sandbox.`,
+    dondeEsta: 'À l’intérieur, le projet se trouve sur le Bureau, dossier « Proyecto ».',
+    red: 'Autoriser l’accès au réseau',
+    avisoRed:
+      'Avec le réseau, ce que vous exécutez à l’intérieur peut se connecter à internet et à votre réseau local. Activez-le seulement si vous en avez besoin.',
+    verConfiguracion: 'Voir la configuration (.wsb)',
+    ocultarConfiguracion: 'Masquer la configuration',
+    abrir: 'Ouvrir dans Windows Sandbox',
+    confirmarTitulo: 'Ouvrir dans Windows Sandbox ?',
+    confirmarTexto: (proyecto: string) =>
+      `Windows Sandbox s’ouvrira avec le dossier de « ${proyecto} » en lecture seule.`,
+    confirmarSinRed: 'Sans accès au réseau.',
+    confirmarConRed:
+      'AVEC accès au réseau : ce que vous exécutez à l’intérieur pourra se connecter à internet et à votre réseau local.',
+    abriendo: 'Ouverture de Windows Sandbox…',
+    motivos: {
+      'edicion-home':
+        'Windows Sandbox n’existe que dans Windows Pro, Enterprise et Education. Votre ordinateur a Windows Famille, où il n’est pas disponible.',
+      'no-activada':
+        'Windows Sandbox n’est pas activé sur cet ordinateur. Il faut Windows Pro, Enterprise ou Education, la virtualisation activée et la fonctionnalité « Bac à sable Windows » activée dans les fonctionnalités de Windows.',
+      'no-windows': 'Windows Sandbox n’existe que sous Windows.',
+    },
+  },
+  bajoDemanda: {
+    etiqueta: 'Démarrage',
+    aMano: 'Manuel',
+    alAbrirResumen: 'À l’ouverture du projet',
+    conApagado: (minutos: number) => `À l’ouverture · s’arrête après ${minutos} min d’inactivité`,
+    mostrar: 'Configurer',
+    ocultar: 'Masquer',
+    alAbrir: 'Démarrer à l’ouverture du projet',
+    queConPhp: (rama: string) =>
+      `En l’ouvrant depuis WolfCore Dev (Ouvrir, éditeur ou terminal), sa base de données locale, PHP ${rama} et Nginx démarrent s’ils sont arrêtés.`,
+    queSinPhp:
+      'En l’ouvrant depuis WolfCore Dev (Ouvrir, éditeur ou terminal), sa base de données locale et Nginx démarrent s’ils sont arrêtés.',
+    apagarTras: 'Arrêter après',
+    minutos: 'Minutes d’inactivité',
+    minutosSinUso: 'minutes d’inactivité',
+    ayudaApagar:
+      'Seul ce qui a démarré ainsi s’arrête, quand aucun site qui l’utilise ne reçoit de requêtes pendant ce temps. Ce que vous démarrez ou arrêtez à la main et les services externes ne sont jamais touchés.',
+    guardar: 'Enregistrer le démarrage',
+    guardado: 'Démarrage du projet enregistré.',
+    encendidos: (nombres: string) => `Démarré pour le projet : ${nombres}`,
+    fallo: (nombre: string) => `Impossible de démarrer ${nombre}`,
+    notaBases:
+      'Une base de données ne s’arrête en outre que si elle n’a aucune connexion ouverte (un processus ou un client SQL la garde allumée).',
+    sinRegistro:
+      'Ce site utilise son propre vhost ou n’a pas de journal d’accès : impossible de savoir s’il reçoit des requêtes, donc Nginx et PHP démarrent à l’ouverture mais ne s’arrêtent jamais seuls.',
+  },
   phpSitio: {
+    ramaXdebugTitulo: 'Xdebug de la version',
+    ramaXdebugActivo: (rama: string) => `Xdebug est actif sur PHP ${rama} pour tous ses sites.`,
+    ramaXdebugApagado: (rama: string) => `Xdebug est désactivé sur PHP ${rama}.`,
+    ramaXdebugGestionar: 'Ouvrir le Xdebug de la version',
+    ramaXdebugCopiar: 'Copier launch.json',
     etiqueta: 'PHP',
     compartido: (rama: string) => `PHP ${rama} partagé`,
     propio: (rama: string) => `PHP ${rama} propre à ce site`,
@@ -2512,7 +3652,6 @@ export const fr: Textos = {
   },
   dialogoQr: {
     descargar: 'Télécharger le PNG',
-    descargado: 'QR enregistré',
     largo: 'Le texte est trop long pour un QR.',
     generando: 'Génération du code QR…',
   },
@@ -2554,8 +3693,9 @@ export const fr: Textos = {
       'Le serveur FTP est éteint : personne ne pourra se connecter tant que vous ne l’aurez pas allumé.',
     encender: 'Allumer le FTP',
     urlEtiqueta: 'Adresse',
-    urlAyuda: 'L’adresse n’inclut pas le mot de passe : il est demandé à la connexion.',
-    abrirUrl: 'Ouvrir dans un client FTP',
+    urlAyuda:
+      "L'adresse n'inclut pas le mot de passe : il est demandé à la connexion. Si vous préférez FileZilla ou WinSCP, utilisez le serveur, le port, l'utilisateur et le mot de passe ci-dessus (protocole FTP).",
+    abrirUrl: "Ouvrir dans l'Explorateur de fichiers",
     copiarUrl: 'Copier l’adresse FTP',
     verQr: 'Afficher le code QR de l’adresse',
     qrTitulo: 'Adresse FTP de ce site',
@@ -2736,16 +3876,126 @@ export const fr: Textos = {
       "Les boîtes web ne répondent que sur 127.0.0.1, mais tant qu'un capteur est actif une page web malveillante pourrait tenter de lire votre boîte (DNS rebinding). smtp4dev et Papercut rejettent les en-têtes Host étrangers ; Mailpit sert sa boîte sous un chemin secret propre à cet ordinateur (WolfCore Dev ouvre cette adresse pour vous) ; Inbucket n'a aucune protection : arrêtez-le quand vous ne l'utilisez pas.",
   },
   ia: {
+    plantillas: {
+      abrirArchivo: 'Ouvrir un fichier .json…',
+      oPegar: "Ou collez le texte d'un fichier exporté :",
+      guardadoArchivo: (n: number) => `Modèles enregistrés dans le fichier (${n}), sans clés.`,
+      vistaPrevia: (n: number) =>
+        n === 1
+          ? '1 fournisseur sera ajouté, sans clé :'
+          : `${n} fournisseurs seront ajoutés, sans clé :`,
+      yaExiste: 'Un fournisseur porte déjà ce nom : donnez-lui-en un autre pour l’importer.',
+      nuevoNombre: (nombre: string) => `Nouveau nom pour « ${nombre} »`,
+      exportar: 'Exporter les modèles',
+      importar: 'Importer des modèles',
+      exportado: (n: number) => `Modèles copiés (${n}), sans clés.`,
+      titulo: 'Importer des modèles de fournisseur',
+      pegar: 'Collez ici le texte exporté',
+      revisar: 'Vérifier',
+      sinClaves:
+        'Les modèles ne contiennent pas de clés : chaque fournisseur demandera la sienne. Si le fichier contient quelque chose de louche (une clé, une adresse peu sûre), il est rejeté en entier.',
+      importarN: (n: number) => `Importer ${n}`,
+      importado: (n: number) => `${n} importés (sans clé : ajoutez celle de chacun).`,
+    },
+    guia: {
+      titulo: 'Guide rapide : l’IA dans le cloud',
+      queEs:
+        'Un fournisseur cloud est une entreprise qui exécute des modèles d’IA sur ses serveurs. Vous les utilisez par internet avec votre propre compte, au lieu d’installer le modèle sur cet ordinateur.',
+      apiKey:
+        'La clé d’API est un long mot de passe que vous donne le fournisseur. WolfCore Dev la conserve chiffrée sur cet ordinateur, ne l’écrit jamais dans des fichiers de configuration et ne la réaffiche plus.',
+      plantilla: 'Utiliser ce modèle',
+      openrouter:
+        'Un seul compte et une seule clé pour de nombreux modèles de différentes entreprises ; certains sont gratuits. Pratique pour en essayer plusieurs.',
+      nvidia:
+        'Catalogue de build.nvidia.com avec une interface compatible OpenAI (https://integrate.api.nvidia.com/v1). La clé se demande sur ce site.',
+      omniroute:
+        'Passerelle qui s’exécute sur votre propre ordinateur (paquet npm « omniroute », licence MIT) et répartit vos requêtes entre plusieurs fournisseurs depuis une seule adresse locale : http://127.0.0.1:20128/v1.',
+      comprobando: 'Vérification d’OmniRoute…',
+      instalado: 'Installé (version {version}).',
+      instaladoSinVersion: 'Installé.',
+      noInstalado: 'Introuvable. WolfCore Dev peut l’installer pour vous avec cette commande :',
+      comprobar: 'Revérifier',
+      anadir: 'Ajouter OmniRoute comme fournisseur',
+      anadido: 'OmniRoute figure déjà dans votre liste de fournisseurs.',
+      anadidoOk:
+        'OmniRoute ajouté. Il manque sa clé d’accès : créez-la dans le tableau de bord d’OmniRoute et collez-la en modifiant le fournisseur.',
+      cuandoTitulo: 'Lequel me convient ?',
+      cuandoOpcion: 'Option',
+      cuandoSi: 'Il vous convient si…',
+      cuandoLocalNombre: 'Modèles locaux',
+      cuandoFilas: {
+        gemini:
+          'vous voulez commencer gratuitement, sans carte, avec les modèles de Google (AI Studio).',
+        groq: 'vous voulez une offre gratuite sans carte pour des modèles ouverts comme Llama 3.3 70B.',
+        openrouter:
+          "vous voulez essayer de nombreux modèles d'entreprises différentes avec un seul compte et une seule clé ; ceux marqués «:free» ne coûtent rien.",
+        mistral:
+          "vous voulez les modèles de Mistral et un usage léger vous suffit (l'offre gratuite a des limites basses).",
+        cerebras: 'vous voulez un niveau gratuit pour un grand modèle ouvert comme gpt-oss-120b.',
+        huggingface:
+          "vous utilisez déjà Hugging Face et voulez ses modèles, en payant à l'usage ou avec les crédits mensuels d'un compte PRO.",
+        cloudflare:
+          'vous voulez un quota quotidien gratuit (10 000 neurones par jour) sans payer au départ.',
+        nvidia:
+          'vous avez déjà un compte NVIDIA ou voulez ses modèles ; vous commencez avec des crédits d’essai.',
+        omniroute:
+          'vous utilisez plusieurs fournisseurs ou quotas gratuits et voulez une seule adresse locale pour tous.',
+        local:
+          "vous ne voulez rien envoyer hors de votre ordinateur ou préférez ne pas dépendre d'internet ni de quotas : utilisez Ollama ou LM Studio, dans l'autre onglet.",
+      },
+      omni: {
+        paso1: '1. Installer',
+        paso2: '2. Démarrer',
+        paso3: '3. Créer une clé dans son tableau de bord',
+        paso4: '4. L’ajouter comme fournisseur',
+        iniciar: 'Démarrer OmniRoute',
+        iniciarAyuda:
+          'WolfCore Dev le démarre en arrière-plan uniquement sur 127.0.0.1 (invisible depuis les autres ordinateurs) et l’arrête à la fermeture de l’application.',
+        arrancando:
+          'Démarrage d’OmniRoute… La première fois, cela peut prendre jusqu’à une minute.',
+        detener: 'Arrêter',
+        gestionado: 'En cours : démarré par WolfCore Dev sur {host}:{puerto}.',
+        ajeno:
+          'Quelque chose répond sur {host}:{puerto} et WolfCore Dev ne l’a pas démarré (impossible de l’arrêter d’ici). Si c’est votre OmniRoute, passez à l’étape 3.',
+        terminal: 'Ouvrir un terminal avec la commande',
+        comandoAyuda:
+          'Ou démarrez-le vous-même dans un terminal (le bouton le lie déjà à 127.0.0.1) :',
+        errorProceso:
+          'OmniRoute s’est arrêté au démarrage. Consultez les dernières lignes de son journal.',
+        registro: 'Journal d’OmniRoute (dernières lignes)',
+        sinAtar:
+          'Impossible de le lier à la fermeture de WolfCore Dev : arrêtez-le avant de quitter.',
+        panel: 'Ouvrir le tableau de bord d’OmniRoute',
+        panelAyuda:
+          'Dans le tableau de bord, allez dans « Endpoints », créez une clé d’API et copiez-la. La première fois, il vous demandera de créer un mot de passe d’accès.',
+        clave: 'Clé d’API d’OmniRoute',
+        claveAyuda:
+          'Obligatoire : collez la clé créée dans le panneau d’OmniRoute. Elle est enregistrée chiffrée sur cet ordinateur, comme les autres clés, et n’est plus jamais affichée.',
+        anadirProbar: 'Ajouter et tester la connexion',
+        guardarProbar: 'Enregistrer la clé et tester',
+        sigueSinResponder: 'Vérifié : ne répond toujours pas sur {host}:{puerto}.',
+        responde: 'Vérifié : quelque chose répond sur {host}:{puerto}.',
+        claveAuto:
+          'Laissez-la vide pour utiliser la clé générée par WolfCore Dev, ou collez-en une autre créée dans le panneau. Elle est enregistrée chiffrée et n’est plus jamais affichée.',
+        claveWolf:
+          'WolfCore Dev l’a démarré avec une clé obligatoire : il a généré sa propre clé, l’enregistre chiffrée sur cet ordinateur et la configure seul dans le fournisseur. Inutile d’en créer une autre dans le panneau.',
+        ajenoSinControl:
+          'Il fonctionne hors du contrôle de WolfCore ; s’il n’exige pas de clé, n’importe quel programme de votre ordinateur peut l’utiliser.',
+      },
+      documentacion: 'Documentation',
+    },
     descripcion:
-      'Fournisseurs d’IA dans le cloud et modèles locaux avec Ollama. Les clés sont enregistrées chiffrées sur cet ordinateur et ne sont jamais affichées.',
+      'Fournisseurs d’IA dans le cloud. Les clés sont enregistrées chiffrées sur cet ordinateur et ne sont jamais affichées.',
     nube: {
       titulo: 'IA dans le cloud',
-      agregar: 'Ajouter un fournisseur',
+      agregar: 'Ajouter un fournisseur personnel',
+      agregarAyuda:
+        "Enregistre un service d'IA dans le cloud avec votre propre clé. Les guides ci-dessus ouvrent ce même formulaire déjà rempli ; utilisez ce bouton pour un service qui n'y figure pas.",
       vacio:
         'Vous n’avez encore ajouté aucun fournisseur. Ajoutez OpenAI, Anthropic, Gemini, Hermes (Nous) ou un fournisseur compatible OpenAI.',
       errorLista: 'Impossible de lire la liste des fournisseurs',
     },
-    local: { titulo: 'IA locale (Ollama)' },
+    local: { titulo: 'IA locale' },
     pestanas: {
       etiqueta: 'Sections IA',
       agentes: 'Agents',
@@ -2795,6 +4045,14 @@ export const fr: Textos = {
       enviar: 'Envoyer le message',
     },
     dialogo: {
+      nombreObligatorio: 'Saisissez un nom pour le fournisseur.',
+      urlInvalida:
+        'L’adresse doit commencer par https://. Seul http://127.0.0.1 (votre propre ordinateur) peut être non chiffré, sans utilisateur, espaces ni paramètres.',
+      claveLarga:
+        'La clé est trop longue (512 caractères au maximum) : vérifiez que vous n’avez collé que la clé.',
+      claveMalFormada:
+        'La clé ne peut contenir ni espaces, ni sauts de ligne, ni lettres accentuées.',
+      avanzado: 'Avancé',
       nuevo: 'Ajouter un fournisseur d’IA',
       editar: (nombre: string) => `Modifier ${nombre}`,
       tipo: 'Type',
@@ -2803,12 +4061,12 @@ export const fr: Textos = {
       presetOtro: 'Autre',
       documentacion: 'Voir la documentation',
       nombre: 'Nom',
-      urlBase: 'URL de base',
+      urlBase: 'Adresse du service (laissez vide pour utiliser l’officielle)',
       urlAyuda:
-        'Vide = l’officielle. Uniquement https://, ou http:// vers 127.0.0.1 ou [::1] (LM Studio).',
+        'Uniquement https://, ou http:// vers votre propre ordinateur (127.0.0.1). Vide, l’adresse officielle du fournisseur est utilisée.',
       urlObligatoria: 'Saisissez l’URL de base du fournisseur compatible.',
-      modelo: 'Modèle par défaut (facultatif)',
-      modeloAyuda: 'Utilisé dans le bloc .env (AI_MODEL) et dans le message de test.',
+      modelo: 'Modèle (facultatif)',
+      modeloAyuda: 'Vide, le modèle par défaut du fournisseur est utilisé.',
       clave: 'Clé d’API',
       claveNueva: 'Collez la clé',
       claveGuardada: (final: string) =>
@@ -2889,6 +4147,131 @@ export const fr: Textos = {
       copiarComando: 'Copier la commande',
     },
   },
+  iaProyecto: {
+    hostPrivado:
+      "L'URL de base pointe vers un ordinateur de votre réseau local ou une adresse de lien local : votre clé serait envoyée à cet ordinateur. Confirmez qu'il est à vous et de confiance.",
+    pestanas: {
+      uso: 'Utilisation',
+      combos: 'Combos',
+      reglas: 'Règles',
+    },
+    reglas: {
+      editarAyuda:
+        'Ici vous pouvez modifier le reste du fichier. Le bloc de WolfCore Dev (entre ses marques) ne peut pas être modifié : il reste tel quel. Les changements sont affichés et une copie datée est conservée avant d’écrire.',
+      estadoExiste: (kb: string) => `Existe · ${kb}`,
+      estadoNuevo: 'N’existe pas : il sera créé à l’enregistrement',
+      guardarCambios: 'Enregistrer les modifications',
+      editorEtiqueta: 'Contenu du fichier',
+      titulo: "Règles d'IA pour un projet",
+      proyecto: 'Projet',
+      archivo: 'Fichier',
+      vistaPrevia: "Voir l'aperçu",
+      cambios: 'Modifications',
+      acciones: {
+        borrar: 'Le fichier sera supprimé : il ne contenait que les règles de WolfCore Dev.',
+        crear: 'Le fichier sera créé avec le bloc.',
+        agregar: 'Le bloc sera ajouté à la fin.',
+        reemplazar: 'Le bloc existant sera actualisé.',
+        quitar: 'Le bloc sera retiré.',
+        sin_cambios: "Il n'y a rien à modifier.",
+      },
+      copia: "Avant d'écrire, une copie datée du fichier actuel est enregistrée.",
+      escribir: 'Écrire dans le projet',
+      quitar: 'Retirer du projet',
+      confirmarEscribir: (archivo: string) => `Écrire les règles dans ${archivo} ?`,
+      confirmarQuitar: (archivo: string) => `Retirer le bloc de WolfCore Dev de ${archivo} ?`,
+      hecho: (archivo: string) => `${archivo} mis à jour.`,
+      hechoCopia: 'Une copie du fichier précédent a été enregistrée.',
+      sinProyectos: "Il n'y a pas encore de projets.",
+    },
+    combos: {
+      salud: {
+        sinDatos: 'Non mesuré',
+        sano: 'Répond bien',
+        lento: 'Lent',
+        falla: 'En échec',
+        medir: 'Mesurer',
+        ayuda:
+          'Mesuré avec la liste des modèles (rien de vous n’est envoyé) et avec les tests des combos ; valable pour cette session seulement.',
+      },
+      titulo: "Combos d'IA",
+      intro:
+        "Un combo regroupe un fournisseur, un modèle et un agent, avec des fournisseurs de secours au cas où le principal échoue. Il s'applique d'un coup au .env d'un projet. Les clés ne sont ni enregistrées dans le combo ni écrites dans le .env : elles restent dans le coffre chiffré.",
+      nuevo: 'Nouveau combo',
+      vacio: "Il n'y a pas encore de combos.",
+      sinProveedores: "Ajoutez d'abord un fournisseur dans l'onglet Cloud.",
+      sinModelo: 'modèle du fournisseur',
+      sinAgente: 'sans agent',
+      proveedorBorrado: 'Fournisseur supprimé',
+      respaldosEtiqueta: 'Secours',
+      editar: 'Modifier',
+      borrar: 'Supprimer',
+      aplicar: 'Appliquer à un projet',
+      probar: 'Tester la chaîne',
+      form: {
+        estrategias: {
+          prioridad: 'Priorité',
+          rapida: 'Plus rapide',
+          rotacion: 'Rotation',
+        },
+        estrategia: 'Stratégie',
+        estrategiaAyuda:
+          'Priorité : dans l’ordre donné. Plus rapide : commence par celui qui a répondu le plus vite (mesuré avec « Mesurer » et les tests). Rotation : commence par un autre à chaque fois.',
+        plazo: 'Attendre chaque fournisseur (secondes)',
+        plazoAyuda:
+          'Si un fournisseur se bloque et ne répond pas dans ce délai, on passe au suivant (de 3 à 60).',
+        tituloNuevo: 'Nouveau combo',
+        tituloEditar: 'Modifier le combo',
+        nombre: 'Nom',
+        proveedor: 'Fournisseur',
+        modelo: 'Modèle',
+        modeloAyuda: 'Vide : le modèle du fournisseur est utilisé.',
+        agente: 'Agent',
+        respaldos: 'Fournisseurs de secours',
+        respaldosAyuda:
+          "Ils sont essayés dans l'ordre si le précédent échoue (quota, solde, délai ou erreur). Un seul essai par fournisseur.",
+      },
+      borrarTitulo: (nombre: string) => `Supprimer le combo « ${nombre} » ?`,
+      borrarTexto: 'Seul le combo est supprimé ; les fournisseurs et leurs clés ne changent pas.',
+      aplicarDialogo: {
+        quitaClave:
+          "Le bloc d'IA actuel du .env contient une clé écrite avec « Utiliser dans un projet ». Appliquer le combo la retire du .env (elle reste dans la copie datée).",
+        quitarClave: 'Retirer la clé du .env',
+        titulo: (nombre: string) => `Appliquer « ${nombre} »`,
+        proyecto: 'Projet',
+        bloque: 'Bloc qui sera écrit dans le .env',
+        existeEnv: 'Le .env existe déjà : une copie datée sera enregistrée.',
+        sinEnv: 'Le .env sera créé.',
+        conflictos: (claves: string) => `Le .env définit déjà ${claves} avec une autre valeur.`,
+        reemplazar: 'Remplacer ces variables',
+        avisoClave: (proveedor: string) =>
+          `Ce bloc n'écrit pas la clé de ${proveedor}. Si votre projet en a besoin, utilisez « Utiliser dans un projet » dans l'onglet Cloud, qui demande votre confirmation.`,
+        escribir: 'Écrire dans le .env',
+        hecho: '.env mis à jour.',
+        hechoCopia: 'Une copie du .env précédent a été enregistrée.',
+      },
+      prueba: {
+        titulo: 'Message de test',
+        texto:
+          "Un message de test très court sera envoyé par la chaîne de fournisseurs et consomme des jetons de votre compte. Rien de votre projet n'est envoyé.",
+        enviar: 'Envoyer',
+        respondio: (nombre: string) => `${nombre} a répondu.`,
+        respondioRespaldo: (nombre: string) => `Un fournisseur de secours a répondu : ${nombre}.`,
+        fallo: "Aucun fournisseur n'a répondu.",
+        intentos: {
+          ok: 'a répondu',
+          limite: 'quota épuisé',
+          sin_saldo: 'solde épuisé',
+          plazo: "n'a pas répondu à temps",
+          sin_red: 'pas de connexion',
+          error: 'erreur du serveur',
+          sin_clave: 'aucune clé enregistrée',
+          sin_modelo: 'aucun modèle',
+          tope: 'limite de temps atteinte',
+        },
+      },
+    },
+  },
   iaLocal: {
     descripcion:
       'Modèles de langage qui tournent sur votre ordinateur avec Ollama. Utilisez-les depuis vos projets sans envoyer de données sur Internet.',
@@ -2896,6 +4279,8 @@ export const fr: Textos = {
     sinInstalar:
       'Installez-le depuis Services pour télécharger et utiliser des modèles sur votre ordinateur.',
     irAServicios: 'Aller à Services',
+    externo:
+      'Cet Ollama est géré par un autre programme (il fonctionne en dehors de WolfCore Dev) : ses modèles sont affichés, testés et utilisés ici, mais ni téléchargés ni supprimés. Pour que WolfCore Dev le gère, installez Ollama depuis Services.',
     apagadoTitulo: 'Ollama est éteint',
     apagado: 'Allumez-le pour voir, télécharger et tester des modèles.',
     iniciando: 'Ollama est en cours de démarrage…',
@@ -2915,18 +4300,69 @@ export const fr: Textos = {
     borrarTexto: (tamano: string) =>
       `${tamano} d’espace disque seront libérés. Pour le réutiliser, vous devrez le télécharger de nouveau.`,
     borrado: (modelo: string) => `Modèle ${modelo} supprimé`,
+    compat: {
+      capacidades: {
+        vision: 'Vision',
+        herramientas: 'Outils',
+        razonamiento: 'Raisonnement',
+        codigo: 'Code',
+        embeddings: 'Embeddings',
+        contextoLargo: 'Contexte long',
+        aviso:
+          'Les capacités viennent d’une table de modèles connus ; un modèle absent de la table n’en affiche aucune.',
+      },
+      etiquetas: {
+        recomendado: 'Recommandé',
+        liviano: 'Léger',
+        equilibrado: 'Équilibré',
+        pesado: 'Lourd',
+        dificil: 'Difficile sur cet ordinateur',
+      },
+      sugerenciaVram:
+        'Pour votre ordinateur : modèles jusqu’à ≈{b}B, qui tiennent dans la mémoire de la carte graphique.',
+      sugerenciaRam: 'Pour votre ordinateur : modèles jusqu’à ≈{b}B, qui s’exécutent dans la RAM.',
+      sugerenciaPequena: 'Pour votre ordinateur : seulement de très petits modèles (moins de 1B).',
+      sugerenciaDesconocida:
+        'Le matériel de votre ordinateur n’a pas pu être lu : aucune recommandation.',
+      aviso: 'Ce n’est qu’une indication : vous pouvez télécharger n’importe quel modèle.',
+      comprobando: 'Vérification de votre ordinateur…',
+      niveles: {
+        recomendado: 'Recommandé',
+        lento: 'Peut être lent',
+        'no-cabe': 'Ne tient pas',
+        desconocido: 'Sans données',
+      } as Record<string, string>,
+      motivos: {
+        'cabe-vram':
+          'Tient largement dans la mémoire de la carte graphique (nécessite ≈{necesario} sur {disponible}).',
+        'justo-vram':
+          'Tient dans la carte graphique, mais de justesse (nécessite ≈{necesario} sur {disponible}).',
+        'solo-ram':
+          'Ne tient pas dans la carte graphique et s’exécutera dans la RAM (nécessite ≈{necesario} sur {disponible} utilisables) : plus lent.',
+        'cabe-ram':
+          'Tient largement dans la RAM (nécessite ≈{necesario} sur {disponible} utilisables).',
+        'ram-justo':
+          'Tient dans la RAM, mais de justesse (nécessite ≈{necesario} sur {disponible} utilisables) : peut être lent.',
+        'cpu-limite':
+          'Tient dans la RAM avec de la marge (nécessite ≈{necesario} sur {disponible} utilisables), mais sans carte graphique utile le processeur le calcule lentement : peut être lent.',
+        'sin-memoria':
+          'Nécessite ≈{necesario} de mémoire et votre ordinateur dispose de ≈{disponible}.',
+        'sin-disco':
+          'Il n’y a pas assez d’espace disque libre pour le télécharger ({disponible} restants).',
+        'tamano-desconocido':
+          'La taille du modèle n’a pas pu être consultée (pas de connexion au registre d’Ollama).',
+        'equipo-desconocido': 'La mémoire de votre ordinateur n’a pas pu être lue.',
+      } as Record<string, string>,
+    },
     descargar: {
+      coincidencias: 'Modèles correspondants',
+      sinCoincidencias:
+        'Aucun modèle connu ne correspond : vous pouvez saisir le nom exact de ollama.com/library.',
       titulo: 'Télécharger un modèle',
       campo: 'Nom du modèle',
       placeholder: 'llama3.2, qwen2.5-coder:7b…',
       ayuda:
         'Saisissez le nom utilisé par Ollama (ollama.com/library) ou choisissez une suggestion.',
-      sugerenciaAyuda: {
-        'llama3.2': 'Chat généraliste, léger',
-        'qwen2.5-coder': 'Programmation',
-        mistral: 'Chat généraliste',
-        'nomic-embed-text': 'Embeddings pour les recherches (bots)',
-      } as Record<string, string>,
       boton: 'Télécharger',
       invalido: 'Utilisez des lettres, des chiffres et . _ : / - (par exemple llama3.2)',
       yaInstalado: 'Ce modèle est déjà installé',
@@ -2944,6 +4380,15 @@ export const fr: Textos = {
       confirmar: 'Télécharger',
     },
     progreso: {
+      quedan: (t: string) => `reste ${t}`,
+      resumenTiempos: (
+        total: string,
+        manifiesto: string,
+        descarga: string,
+        verificacion: string,
+        guardado: string,
+      ) =>
+        `Durée ${total} : manifeste ${manifiesto}, téléchargement ${descarga}, vérification ${verificacion}, enregistrement ${guardado}.`,
       fases: {
         preparando: 'Préparation…',
         descargando: 'Téléchargement',
@@ -2983,17 +4428,15 @@ export const fr: Textos = {
       copiarEnv: 'Copier le bloc',
       copiarDato: (dato: string) => `Copier ${dato}`,
     },
-    etapaB:
-      'Hermes Agent, Claude Code et Codex pourront se connecter à ces modèles en un clic à l’étape B.',
   },
   proyectos: {
     titulo: 'Projets',
     descripcion:
       'Chaque projet est un dossier avec son site .test, sa recette d’installation et ses processus.',
-    agregar: 'Ajouter un projet',
+    agregar: 'Utiliser un dossier ou dépôt existant',
     vacioTitulo: 'Aucun projet pour l’instant',
     vacio:
-      'Clonez un dépôt GitHub ou choisissez un dossier : WolfCore Dev détecte le type de projet et le prépare pas à pas.',
+      'Créez un projet de zéro (Laravel, WordPress, site statique…) ou utilisez un dossier ou un dépôt que vous avez déjà. WolfCore Dev détecte le type et le prépare pas à pas.',
     pasos: {
       porTipo: {
         'composer-install': 'Installer les dépendances PHP (composer install)',
@@ -3034,7 +4477,7 @@ export const fr: Textos = {
       incompleta: 'Préparation incomplète',
     } as Record<string, string>,
     agregarDialogo: {
-      titulo: 'Ajouter un projet',
+      titulo: 'Utiliser un dossier ou dépôt existant',
       pestanas: { github: 'GitHub', url: 'URL Git', carpeta: 'Dossier' },
       destino: 'Dossier de destination',
       destinoAyuda: (base: string) =>
@@ -3050,9 +4493,10 @@ export const fr: Textos = {
       sinCancelar:
         'Le clonage ne peut pas être interrompu d’ici : attendez qu’il se termine (cela peut prendre plusieurs minutes).',
       sinGit:
-        'Git n’est pas installé. Installez-le (git-scm.com) et rouvrez cette boîte de dialogue.',
+        'Git n’est pas installé. Installez-le avec le bouton (winget, pour votre utilisateur seulement) : il est détecté sans fermer cette boîte de dialogue.',
     },
     github: {
+      comprobando: 'Vérification de la connexion à GitHub…',
       estadoGh: (usuario?: string) =>
         usuario ? `Connecté avec GitHub CLI en tant que ${usuario}` : 'Connecté avec GitHub CLI',
       estadoToken: 'Connecté avec un jeton personnel',
@@ -3099,12 +4543,12 @@ export const fr: Textos = {
       elegir: 'Choisir un dossier',
       manual: 'Ajouter sans recette (configuration manuelle)',
       yaEsProyecto: (nombre: string) => `Ce dossier est déjà le projet ${nombre}.`,
-      vigilarTitulo: 'Dossier surveillé',
+      vigilarTitulo: 'Votre dossier de projets',
       vigilarTexto:
-        'WolfCore Dev vous prévient quand un nouveau dossier ressemblant à un projet apparaît. C’est aussi là que les dépôts sont clonés.',
+        'Choisissez le dossier où vous rangez vos projets, par exemple C:\\Projets. WolfCore Dev vous prévient quand un nouveau apparaît et y clone aussi les dépôts.',
       vigilando: (carpeta: string) => `Surveillance de ${carpeta}`,
       sinVigilar: 'Aucun dossier n’est surveillé.',
-      vigilar: 'Choisir le dossier à surveiller',
+      vigilar: 'Choisir le dossier',
       cambiarVigilada: 'Changer',
       dejarDeVigilar: 'Arrêter la surveillance',
     },
@@ -3211,6 +4655,12 @@ export const fr: Textos = {
       runtimes: 'Avis de versions',
       verRegistros: 'Voir les journaux',
       verEnBases: 'Voir dans Bases de données',
+      conectarRedis: 'Connecter à Redis',
+      redisYaConectado: (url: string) => `Le .env utilise déjà ${url}.`,
+      redisDistintaTitulo: 'REDIS_URL a déjà une autre valeur',
+      redisDistintaTexto: (url: string) =>
+        `Elle sera remplacée sur sa propre ligne par ${url}. Vous verrez d’abord l’aperçu, et une copie du .env sera enregistrée.`,
+      redisDistintaConfirmar: 'Voir la modification',
       abrirAgente: 'Ouvrir un agent d’IA',
       vscode: 'Éditeur',
       vscodeAyuda: 'Ouvrir le dossier du projet dans l’éditeur par défaut',
@@ -3358,6 +4808,7 @@ export const fr: Textos = {
     modelos: 'Modèles d’IA',
     iaApagada: 'Ollama éteint',
     iaSinInstalar: 'Ollama non installé',
+    iaExterno: 'Ollama externe',
     sinLeer: 'Lecture impossible',
     sinDato: '—',
   },
@@ -3374,6 +4825,22 @@ export const fr: Textos = {
     trabajador: (n: string) => `#${n}`,
   },
   panel: {
+    actividadDisco: {
+      titulo: 'Disque',
+      unidad: 'Lecteur',
+      activo: 'Actif',
+      ayudaActivo: 'Temps actif : part du temps pendant laquelle le lecteur lisait ou écrivait.',
+      lectura: 'Lecture',
+      escritura: 'Écriture',
+      tipo: 'Type',
+      tipoAyuda:
+        'Type de lecteur et mode de connexion. Windows n’indique pas le format (M.2 ou 2,5") ; un SSD NVMe est presque toujours au format M.2.',
+      noDisponible: "L'activité du disque n'est pas disponible sur ce système.",
+      graficaActivo: (unidad: string, valor: string) =>
+        `Graphique du temps actif du disque ${unidad} sur les 5 dernières minutes ; actuellement ${valor}`,
+      graficaTransferencia: (unidad: string, lectura: string, escritura: string) =>
+        `Graphique de lecture et d'écriture du disque ${unidad} sur les 5 dernières minutes ; lecture ${lectura}, écriture ${escritura}`,
+    },
     titulo: 'Performances',
     ventana: '5 dernières minutes',
     pausado: 'En pause tant que la fenêtre est masquée',
@@ -3386,22 +4853,75 @@ export const fr: Textos = {
     red: 'Réseau',
     deTotal: (usado: string, total: string) => `${usado} sur ${total}`,
     libre: (libre: string) => `${libre} libres`,
+    ipLocal: 'IP locale',
+    ipLocalAyuda: (nombre: string) =>
+      `Adresse de cet ordinateur sur votre réseau local, via la connexion « ${nombre} ».`,
     bajada: 'Réception',
     subida: 'Envoi',
+    noDisponible: 'non disponible',
+    velocidad: 'Vitesse',
+    velocidadAyuda: 'Vitesse actuelle du processeur, comme dans le Gestionnaire des tâches.',
+    nucleosHilos: 'Cœurs · threads',
+    encendido: 'Allumé depuis',
+    encendidoAyuda: 'Temps écoulé depuis l’allumage ou le redémarrage de l’ordinateur.',
+    enUso: 'Utilisée',
+    disponible: 'Disponible',
+    disponibleAyuda: 'Mémoire que les programmes peuvent utiliser maintenant.',
+    total: 'Total',
     graficaCpu: (valor: string) =>
       `Graphique du CPU des 5 dernières minutes ; actuellement ${valor}`,
     graficaRam: (valor: string) =>
       `Graphique de la mémoire des 5 dernières minutes ; actuellement ${valor}`,
     graficaRed: (bajada: string, subida: string) =>
       `Graphique du réseau des 5 dernières minutes ; réception ${bajada}, envoi ${subida}`,
+    insignias: { memoriaAlta: 'Mémoire élevée' },
+    discos: {
+      salud: 'Santé du disque',
+      titulo: 'Espace disque',
+      leyendo: 'Lecture des disques…',
+      sistema: 'Système',
+      datos: 'Données de WolfCore',
+      ambos: 'Système et données de WolfCore',
+      libre: (unidad: string, libre: string, pct: number) => `${unidad} ${libre} libres (${pct} %)`,
+      poco: 'Peu d’espace libre',
+      casiLleno: 'Presque plus d’espace',
+      liberar: 'Libérer de l’espace',
+      versiones: 'Nettoyer les versions inutilisées',
+      temporales: 'Nettoyer les fichiers temporaires et caches de WolfCore',
+      ocupaMas: 'Voir ce qui occupe le plus de place',
+    },
     alertas: {
+      externo: (servicio: string, programa: string) =>
+        `${servicio} est déjà ouvert en dehors de WolfCore Dev (${programa}). Vous pouvez l’utiliser tel quel ou le fermer pour que WolfCore Dev le gère.`,
       titulo: 'Alertes',
       conflicto: (servicio: string, puerto: number, programa: string, pid: number) =>
         `Le port ${puerto} de ${servicio} est utilisé par un autre programme : ${programa} (PID ${pid}).`,
       ramAlta: (porcentaje: number) =>
         `La mémoire de l’ordinateur est à ${porcentaje} %. Éteignez ce que vous n’utilisez pas pour que tout réponde mieux.`,
-      huerfano: (pid: number, puertos: number[]) =>
-        `Un php-cgi qui n’appartient pas à WolfCore Dev (PID ${pid}) écoute sur ${puertos.join(', ')} : il date d’une session précédente.`,
+      huerfanoSinOrigen: (pid: number, puertos: number[]) =>
+        `Un php-cgi (PID ${pid}) qui n’est pas de cette session écoute sur ${puertos.join(', ')} ; impossible de savoir à quel programme il appartient.`,
+      huerfanoAnterior: (nombre: string, pid: number, puertos: number[]) =>
+        `${nombre} (PID ${pid}) provient d’une session précédente de WolfCore Dev et écoute toujours sur ${puertos.join(', ')}.`,
+      huerfanoAdmin: (nombre: string, pid: number, puertos: number[]) =>
+        `Processus d’une session précédente de WolfCore Dev, ouvert avec des droits d’administrateur : ${nombre} (PID ${pid}) écoute sur ${puertos.join(', ')}.`,
+      huerfanoOtraCuenta: (nombre: string, pid: number, puertos: number[]) =>
+        `Processus d’une session précédente de WolfCore Dev, ouvert avec un autre compte Windows : ${nombre} (PID ${pid}) écoute sur ${puertos.join(', ')}.`,
+      huerfanoAjeno: (nombre: string, pid: number, puertos: number[]) =>
+        `${nombre} (PID ${pid}) appartient à un autre programme et écoute sur ${puertos.join(', ')}.`,
+      ocupado: (servicio: string, puerto: number) => `Le port ${puerto} de ${servicio} est occupé.`,
+      denegadoTitulo: 'Accès refusé',
+      denegadoTexto: (nombre: string, pid: number) =>
+        `WolfCore Dev ne peut pas terminer ${nombre} (PID ${pid}) avec ses droits habituels : il a été ouvert avec des droits d’administrateur ou avec un autre compte Windows.`,
+      denegadoAdmin:
+        'C’est un serveur de WolfCore Dev : vous pouvez donc le terminer avec des droits d’administrateur. Windows vous demandera de confirmer et seul ce processus sera fermé, après avoir vérifié à nouveau qu’il s’agit bien du même.',
+      denegadoAlternativas:
+        'Vous pouvez aussi redémarrer l’ordinateur, ou ouvrir le Gestionnaire des tâches en tant qu’administrateur, aller dans Détails et terminer ce PID.',
+      finalizarAdmin: 'Terminer avec des droits d’administrateur',
+      finalizadoAdmin: (nombre: string) => `${nombre} terminé avec des droits d’administrateur`,
+      grupo: (n: number) => `Problèmes détectés (${n})`,
+      verTodos: (n: number) => `Voir les ${n}`,
+      verMenos: 'Voir moins',
+      masAcciones: 'Plus d’actions',
       finalizar: 'Terminer le processus',
       finalizarTitulo: 'Terminer ce processus ?',
       finalizarTexto: (nombre: string, pid: number) =>
@@ -3420,6 +4940,7 @@ export const fr: Textos = {
       puerto: 'Port',
       encendido: 'Allumé',
       acciones: 'Actions',
+      resto: 'Autres services',
       detener: 'Arrêter',
       registros: 'Voir les journaux',
       servicio: 'Service',
@@ -3436,7 +4957,10 @@ export const fr: Textos = {
     sinFuentes:
       'Aucun journal pour l’instant. Ils apparaissent lorsqu’un service, un site ou un processus écrit le premier.',
     buscar: 'Filtrer par texte',
-    niveles: { error: 'ERROR', warning: 'WARNING', info: 'INFO' } as Record<string, string>,
+    niveles: { error: 'Erreurs', warning: 'Avertissements', info: 'Informations' } as Record<
+      string,
+      string
+    >,
     pausar: 'Pause',
     reanudar: 'Reprendre',
     pausadoNuevas: (n: number) =>
@@ -3566,6 +5090,112 @@ export const fr: Textos = {
     },
   },
   captura: {
+    copiarTexto: 'Copier le texte de la capture (image en texte, sur cet ordinateur)',
+    textoCopiado: (n: number) => `Texte copié (${n} caractères)`,
+    textoSinMotor: 'La lecture d’images n’est pas disponible.',
+    textoSinIdioma:
+      'Installez une langue dans Outils › Image en texte pour pouvoir lire le texte de la capture.',
+    textoVacio: 'Aucun texte n’a été trouvé dans la capture.',
+    errorTexto: 'Impossible de lire le texte de la capture.',
+    grabacion: {
+      errores: {
+        permiso:
+          'Le système n’a pas autorisé l’enregistrement. Accordez l’autorisation d’enregistrement d’écran (ou de microphone) et réessayez.',
+        sin_fuente:
+          'L’écran ou la fenêtre choisi n’existe plus. Actualisez la liste et choisissez-en un autre.',
+        codec: 'Cet ordinateur ne peut pas encoder de vidéo WebM.',
+        escritura: 'Impossible d’écrire l’enregistrement sur le disque. Vérifiez l’espace libre.',
+        otro: 'L’enregistrement s’est arrêté à cause d’une erreur. Ce qui avait été enregistré a été conservé si possible.',
+      },
+      calidades: {
+        baja: 'Basse',
+        media: 'Moyenne',
+        alta: 'Haute',
+      },
+      ayuda:
+        'Enregistrez tout l’écran, une fenêtre ou une zone dans une vidéo WebM ou MP4. Tout se passe sur cet ordinateur : rien n’est envoyé à un service. Rien n’est enregistré sans votre confirmation.',
+      noDisponible: 'Cet ordinateur ne permet pas d’enregistrer l’écran pour le moment.',
+      queGrabar: 'Que enregistrer',
+      pantalla: 'Écran entier',
+      ventana: 'Une fenêtre',
+      area: 'Une zone',
+      actualizarLista: 'Actualiser la liste',
+      sinPantallas: 'Aucun écran trouvé.',
+      sinVentanas: 'Aucune fenêtre ouverte à enregistrer.',
+      elegirArea: 'Choisir la zone…',
+      otraArea: 'Choisir une autre zone…',
+      areaAyuda: 'Faites glisser sur l’écran pour marquer le rectangle à enregistrer.',
+      areaElegida: (ancho: number, alto: number) => `Zone choisie : ${ancho}×${alto} px`,
+      opciones: 'Options',
+      audioSistema: 'Audio du système',
+      audioSoloWindows: 'L’audio du système ne peut être enregistré que sous Windows.',
+      microfono: 'Microphone',
+      microfonoDispositivo: 'Périphérique microphone',
+      microfonoPredeterminado: 'Par défaut du système',
+      buscarMicrofonos: 'Chercher les microphones',
+      microfonoAyuda:
+        'La recherche utilise le microphone un instant pour lire leurs noms ; rien n’est enregistré.',
+      fps: 'Images par seconde',
+      calidad: 'Qualité',
+      cuentaAtras: 'Compte à rebours de 3 secondes',
+      excluirWolf: 'Masquer WolfCore de l’enregistrement',
+      excluirAyuda:
+        'Les fenêtres de WolfCore (et l’indicateur flottant) n’apparaîtront pas dans la vidéo. Vous les voyez toujours.',
+      atajoDetener: 'Raccourci pour arrêter',
+      pulseAtajo: 'Appuyez sur les touches…',
+      cambiar: 'Modifier',
+      atajoAyuda:
+        'Le raccourci n’est enregistré que pendant l’enregistrement ; il est libéré à la fin.',
+      topeDuracion: 'Durée maximale',
+      minutos: 'min',
+      topeTamano: 'Taille maximale',
+      privacidad:
+        'Tout ce qui apparaît sur l’écran choisi sera enregistré, y compris mots de passe, messages et notifications. Fermez ce que vous ne voulez pas montrer avant de commencer.',
+      iniciar: 'Démarrer l’enregistrement…',
+      formatoNota:
+        'Il est enregistré en WebM (VP9 ou VP8 avec audio Opus). Convertir en MP4 nécessite ffmpeg, qui n’est pas encore dans le catalogue de WolfCore Dev ; rien n’est donc converti ni téléchargé.',
+      alternativaTitulo: 'Alternative : l’enregistreur de votre système',
+      confirmarTitulo: 'Commencer l’enregistrement ?',
+      confirmarTexto:
+        'Vérifiez ce qui sera enregistré. Cela ne démarre que si vous appuyez sur « Commencer l’enregistrement ».',
+      si: 'Oui',
+      no: 'Non',
+      confirmarDetener: 'Comment arrêter',
+      confirmarDetenerValor: (atajo: string) => `Bouton Arrêter de l’indicateur ou ${atajo}`,
+      confirmarLimite: 'S’arrête toute seule à',
+      confirmarLimiteValor: (minutos: number, mb: number) => `${minutos} min ou ${mb} Mo`,
+      empezar: 'Commencer l’enregistrement',
+      cancelar: 'Annuler',
+      enCursoTitulo: 'Enregistrement en cours',
+      grabando: 'Enregistrement',
+      enPausa: 'En pause',
+      guardando: 'Sauvegarde…',
+      preparando: 'Préparation…',
+      pausar: 'Pause',
+      reanudar: 'Reprendre',
+      detener: 'Arrêter',
+      cercaDuracion: 'Elle approche de la durée maximale : elle s’arrêtera toute seule.',
+      cercaTamano: 'Elle approche de la taille maximale : elle s’arrêtera toute seule.',
+      atajoEnCurso: (atajo: string) => `Raccourci pour arrêter : ${atajo}`,
+      atajoOcupado: 'Un autre programme utilise le raccourci ; utilisez le bouton Arrêter.',
+      terminadaTitulo: 'Enregistrement terminé',
+      recuperadaTitulo: 'Enregistrement récupéré de la session précédente',
+      guardadaEn: 'Sauvegardé dans',
+      sinGuardar: 'Elle n’est pas encore sauvegardée : elle est dans un dossier temporaire.',
+      verVista: 'Voir l’aperçu',
+      guardar: 'Enregistrer sous…',
+      descartar: 'Supprimer',
+      nueva: 'Nouvel enregistrement',
+    },
+    guiaArea: 'Faites glisser pour choisir la zone à enregistrer. Échap annule.',
+    guiaTexto: 'Faites glisser pour choisir la zone dont vous voulez lire le texte. Échap annule.',
+    errorArea: 'Cette zone est trop petite. Choisissez-en une autre.',
+    realce: {
+      titulo: 'Mise en valeur du texte',
+      ninguno: 'Aucun',
+      contorno: 'Contour',
+      sombra: 'Ombre',
+    },
     barra: 'Outils de dessin',
     herramientas: {
       recuadro: 'Rectangle',
@@ -3604,6 +5234,11 @@ export const fr: Textos = {
     errorVentana: 'Impossible de capturer cette fenêtre.',
     dimensiones: (ancho: number, alto: number) => `${ancho}×${alto} px`,
     panel: {
+      cuentaPantalla: (segundos: number): string =>
+        `TOUT l’écran sera capturé dans ${segundos} s, avec tout ce qui est visible à ce moment-là (y compris d’autres programmes).`,
+      pestanas: 'Capture ou enregistrement',
+      pestanaCaptura: 'Capture',
+      pestanaGrabacion: 'Enregistrement',
       ayuda:
         'Tout se passe sur cet ordinateur : la capture n’est envoyée à aucun service et n’est pas écrite sur le disque tant que vous ne l’enregistrez pas. Les fenêtres de WolfCore Dev se cachent un instant pour ne pas apparaître sur l’image.',
       region: 'Région',
@@ -3645,6 +5280,594 @@ export const fr: Textos = {
   },
 
   herramientas: {
+    analizadorUrl: {
+      copiarConClave: 'Copier (avec le mot de passe)',
+      copiarSinClave: 'Copier sans le mot de passe',
+      avisoSinTls:
+        'Il utilise un schéma non chiffré (http, ws ou ftp) : ce qui circule sur le réseau peut être lu et modifié.',
+      avisoCredenciales:
+        'L’URL contient un identifiant ou un mot de passe. Ne la partagez pas et ne la laissez pas visible : quiconque la voit peut les utiliser.',
+      avisoHomografo:
+        'Le nom mélange des alphabets ou utilise des lettres qui imitent les lettres latines ({etiquetas}) : ce pourrait être un homographe imitant un autre site.',
+      avisoRastreo: 'Cela ressemble à un lien de suivi : {claves}.',
+      avisoEsquema: 'Sans schéma : https:// a été supposé.',
+      quitarRastreo: 'Retirer le suivi',
+      resultado: 'URL obtenue',
+      componente: 'Encoder ou décoder un composant',
+      componenteAyuda:
+        'Utile pour la valeur d’un paramètre ou un segment de chemin (encodage pourcent : espace = %20).',
+      codificar: 'Encoder',
+      decodificar: 'Décoder',
+      decodificarMal: 'Séquence % non valide : décodage impossible.',
+      ayuda:
+        'Collez une URL pour la voir par parties, modifier ses paramètres et repérer le pistage ou les liens suspects. Tout se passe sur cet ordinateur : aucune requête réseau n’est envoyée.',
+      entrada: 'URL à analyser',
+      limpiar: 'Effacer',
+      invalida: 'Cela ne ressemble pas à une URL valide.',
+      larga: 'L’URL est trop longue ({maximo} caractères au maximum).',
+      esquema: 'Schéma',
+      usuario: 'Utilisateur',
+      clave: 'Mot de passe',
+      host: 'Hôte',
+      hostUnicode: 'En Unicode',
+      puerto: 'Port',
+      puertoDefecto: '{puerto} (celui du schéma)',
+      ninguno: '(aucun)',
+      ruta: 'Chemin',
+      segmentos: 'Segments (décodés)',
+      fragmento: 'Fragment',
+      parametros: 'Paramètres de requête',
+      colClave: 'Clé',
+      colValor: 'Valeur',
+      anadir: 'Ajouter un paramètre',
+      quitar: 'Retirer le paramètre {clave}',
+    },
+    areaJuego: {
+      abrirArchivo: 'Ouvrir un fichier…',
+      guardarArchivo: 'Enregistrer sous…',
+      guardado: 'Enregistré dans {archivo}.',
+      salida: 'Sortie standard',
+      salidaError: 'Sortie d’erreur',
+      sinSalida: '(vide)',
+      truncada: 'Tronquée à {tope} : il y a plus de sortie que ce qui est affiché.',
+      codigoSalida: 'Code de sortie',
+      tiempo: 'Durée',
+      finPlazo: 'Interrompu après le délai de {segundos} s.',
+      finDetenido: 'Arrêté avant la fin.',
+      senal: 'Terminé par le signal {senal}.',
+      vacio: 'Écrivez du code à exécuter.',
+      editorAria: 'Code de l’extrait',
+      ayuda:
+        'Écrivez un extrait, choisissez le langage et cliquez sur Exécuter. Pratique pour s’exercer et tester ses connaissances sans créer de projet.',
+      aviso:
+        'Le code s’exécute sur VOTRE ordinateur, avec vos droits : il peut lire, modifier ou supprimer vos fichiers et utiliser le réseau. Ce n’est pas un environnement isolé (pas un sandbox). N’exécutez que du code que vous comprenez.',
+      nota: 'Chaque exécution utilise son propre dossier temporaire, supprimé à la fin, un environnement minimal (sans variables ni clés de WolfCore Dev) et un seul extrait tourne à la fois.',
+      lenguaje: 'Langage',
+      version: 'Version',
+      predeterminada: '{version} (par défaut)',
+      sinRuntime: 'Aucune version de {lenguaje} n’est installée.',
+      irVersiones: 'Aller à Versions',
+      ejecutar: 'Exécuter',
+      ejecutando: 'Exécution…',
+      detener: 'Arrêter',
+      atajo: 'Ctrl+Entrée pour exécuter',
+      plazo: 'Délai (secondes)',
+      entrada: 'Entrée standard (facultative)',
+      entradaAyuda: 'Texte que le programme reçoit sur l’entrée standard.',
+      ejemplo: 'Exemple',
+      ejemploHola: 'Bonjour le monde',
+      ejemploBucle: 'Boucle',
+      ejemploFuncion: 'Fonction',
+      modos: 'Mode du bac à sable',
+      modoEditor: 'Éditeur',
+      modoRetos: 'Défis',
+      retos: {
+        titulo: 'Défis d’apprentissage',
+        intro:
+          'Des questions courtes pour s’entraîner : choisissez la réponse et lisez l’explication. Rien n’est exécuté et Internet n’est pas utilisé.',
+        lenguaje: 'Langage',
+        nivel: 'Niveau',
+        niveles: {
+          todos: 'Tous',
+          facil: 'Facile',
+          medio: 'Moyen',
+          dificil: 'Difficile',
+        },
+        tipos: {
+          imprime: 'Qu’affiche ce code ?',
+          completa: 'Complétez le trou (___)',
+          error: 'Quelle ligne contient l’erreur ?',
+          orden: 'Choisissez la bonne commande',
+        },
+        puntos: 'Points',
+        racha: 'Série',
+        aciertos: 'Bonnes réponses',
+        record: 'Record',
+        recordValor: (puntos, racha) => `${puntos} pts · série ${racha}`,
+        progreso: (n, total) => `Défi ${n} sur ${total}`,
+        tabla: (nombre) => `Table ${nombre}`,
+        debeImprimir: 'Doit afficher :',
+        linea: (numero) => `Ligne ${numero}`,
+        sinFilas: '(aucune ligne)',
+        correcto: (puntos) => `Correct ! +${puntos} points`,
+        incorrecto: (respuesta) => `Ce n’est pas ça. La bonne réponse est : ${respuesta}`,
+        siguiente: 'Défi suivant',
+        terminado: (n, total, puntos) =>
+          `Série terminée : ${n} bonnes réponses sur ${total} et ${puntos} points.`,
+        otraVez: 'Rejouer',
+        nota: 'Le record est enregistré uniquement sur cet ordinateur. Les explications sont en espagnol et en anglais.',
+      },
+    },
+    vozATexto: {
+      ayuda:
+        'Transcrivez un fichier audio ou votre propre voix avec whisper.cpp. Tout se passe sur cet ordinateur : l’audio et le texte n’en sortent jamais.',
+      avisoTiempo:
+        'Sans carte graphique compatible, la transcription utilise le processeur et peut durer plusieurs fois la durée de l’audio, surtout avec le petit modèle. Le modèle minimal est bien plus rapide, mais se trompe davantage.',
+      fuente: 'Audio à transcrire',
+      zona: 'Déposez ou choisissez un fichier audio',
+      formatos:
+        'Formats pris en charge : {formatos}. M4A, AAC et vidéo devraient être convertis avant : cette version n’inclut pas de convertisseur audio.',
+      elegir: 'Choisir un audio…',
+      cambiar: 'Changer…',
+      indicador: '● ENREGISTREMENT : le microphone est allumé',
+      grabacionLista: 'Enregistrement prêt ({t}). Appuyez sur « Transcrire ».',
+      sinMicrofono:
+        'Impossible d’utiliser le microphone. Vérifiez que Windows autorise l’accès dans Paramètres › Confidentialité › Microphone et qu’un microphone est branché.',
+      muyCorta:
+        'L’enregistrement est trop court : maintenez le bouton enfoncé pendant que vous parlez.',
+      modelo: 'Modèle',
+      idioma: 'Langue de l’audio',
+      automatico: 'Détecter automatiquement',
+      sinMotor: 'Pour transcrire, installez d’abord le programme et au moins un modèle.',
+      transcribir: 'Transcrire',
+      transcribiendo: 'Transcription…',
+      resultado: 'Texte transcrit (vous pouvez le corriger)',
+      vacio: 'Aucune voix n’a été détectée dans l’audio.',
+      info: 'A pris {segundos} s',
+      detectado: 'Langue détectée : {idioma}',
+      copiar: 'Copier',
+      copiado: 'Texte copié.',
+      guardarTxt: 'Enregistrer en .txt…',
+      guardarSrt: 'Enregistrer les sous-titres .srt…',
+      guardado: 'Enregistré dans {ruta}.',
+      motorTitulo: 'Programme whisper.cpp',
+      motorBloqueado:
+        'Ce programme n’a pas d’empreinte officielle vérifiable, il n’est donc pas installé.',
+      modelosTitulo: 'Modèles : installez-en au moins un',
+      modelosAyuda:
+        'Le modèle minimal est le plus rapide et celui qui se trompe le plus ; le petit est plus précis, mais plus lourd et plus lent. Chaque modèle n’est téléchargé que sur votre demande.',
+      primeroPrograma: 'Installez d’abord le programme whisper.cpp pour utiliser les modèles.',
+      descripciones: {
+        tiny: 'Minimal : le plus rapide, pour de courtes notes et des ordinateurs modestes.',
+        base: 'Base : équilibre entre vitesse et précision au quotidien.',
+        small: 'Petit : plus précis, pour de longues dictées et plusieurs langues.',
+        'medium-q5_0': 'Moyen : très précis avec moins de mémoire (compressé).',
+        'large-v3-turbo-q5_0':
+          'Turbo compressé : presque la précision d’un grand modèle ; pour les ordinateurs avec 16 Go de RAM ou plus.',
+        'large-v3-turbo': 'Turbo complet : la précision maximale ; lourd et gourmand en mémoire.',
+      },
+      niveles: {
+        rapido: 'Rapide',
+        equilibrado: 'Équilibré',
+        preciso: 'Précis',
+        muyPreciso: 'Très précis',
+      },
+      recomendado: 'Recommandé pour cet ordinateur',
+      ram: 'RAM ≈ {ram}',
+      modelos: {
+        'medium-q5_0': 'Medium (q5_0)',
+        'large-v3-turbo-q5_0': 'Large-v3 Turbo (q5_0)',
+        'large-v3-turbo': 'Large-v3 Turbo',
+        tiny: 'Minimal (tiny)',
+        base: 'Base',
+        small: 'Petit (small)',
+      },
+      empezarGrabar: 'Cliquer pour enregistrer',
+      detenerGrabar: 'Arrêter',
+      tope: '{m} min au maximum ; Échap arrête aussi',
+      privacidad:
+        'Le micro n’est utilisé qu’entre le clic sur « Cliquer pour enregistrer » et le clic sur « Arrêter » (ou Échap). L’enregistrement reste dans la mémoire de la fenêtre : il n’est ni enregistré ni envoyé hors de l’ordinateur.',
+    },
+    textoAVoz: {
+      ayuda:
+        'Convertissez du texte en voix avec des voix neuronales (Kokoro et Piper, exécutées par sherpa-onnx). Tout se passe sur cet ordinateur : le texte ne sort pas d’ici.',
+      voz: 'Voix',
+      sinVoz: 'Installez une voix, plus bas, pour commencer.',
+      texto: 'Texte',
+      placeholder: 'Saisissez ou collez le texte à écouter…',
+      contador: '{n} sur {max} caractères',
+      velocidad: 'Vitesse : {v}×',
+      escuchar: 'Écouter',
+      generando: 'Génération…',
+      detener: 'Arrêter',
+      guardarWav: 'Enregistrer en .wav…',
+      guardado: 'Enregistré dans {ruta}.',
+      duracion: 'Audio de {segundos} s',
+      noSuena: 'Impossible de lire l’audio dans cette fenêtre.',
+      motorTitulo: 'Programme de voix (sherpa-onnx)',
+      vocesTitulo: 'Voix : installez-en au moins une',
+      vocesAyuda:
+        'Kokoro sonne plus naturel ; les voix Piper sont plus légères. Chaque voix n’est téléchargée que si vous le demandez.',
+      calidad: 'Qualité {q}',
+      probar: 'Essayer la voix',
+      primeroPrograma:
+        'Installez d’abord le programme de voix (sherpa-onnx) pour pouvoir utiliser les voix.',
+      calidades: {
+        x_low: 'très basse',
+        low: 'basse',
+        medium: 'moyenne',
+        high: 'haute',
+      },
+    },
+    imagenATexto: {
+      capturar: 'Capturer une zone de l’écran',
+      capturaPermiso: 'L’autorisation de capturer l’écran est manquante.',
+      capturaOcupada: 'Une capture est déjà ouverte.',
+      capturaNoDisponible: 'Impossible d’ouvrir la capture d’écran.',
+      modo: 'Contenu de l’image',
+      modos: {
+        texto: 'Texte',
+        codigo: 'Code ou numéro de série',
+        tabla: 'Tableau ou colonnes',
+        linea: 'Une ligne',
+      },
+      modosAyuda: {
+        texto: 'Paragraphes, documents et captures d’écran.',
+        codigo:
+          'Clés de produit, numéros de série et codes : sans dictionnaire et uniquement avec les caractères autorisés.',
+        tabla: 'Garde les colonnes alignées avec des espaces.',
+        linea: 'Une seule ligne de texte, comme un titre ou un champ.',
+      },
+      listaBlanca: 'Caractères autorisés',
+      listaBlancaAyuda:
+        'Plages comme A-Z ou 0-9 et caractères isolés ; un tiret à la fin est un tiret.',
+      patron: 'Contenu attendu',
+      patrones: {
+        alfanumerico: 'Lettres et chiffres',
+        digitos: 'Chiffres uniquement',
+        letras: 'Lettres uniquement',
+      },
+      corregir: 'Corriger les confusions courantes (0/O, 1/I/l, 5/S, 8/B)',
+      corregido: 'confusions courantes corrigées',
+      preprocesar: 'Améliorer l’image avant la lecture',
+      preprocesarAyuda:
+        'Agrandit le petit texte, redresse l’image, supprime le bruit et convertit le texte clair sur fond sombre.',
+      verProcesada: 'Voir l’image traitée',
+      ocultarProcesada: 'Masquer l’image traitée',
+      preparando: 'Préparation de l’image…',
+      procesado: {
+        escala: 'agrandie ×{n}',
+        sinEscala: 'taille d’origine',
+        invertida: 'couleurs inversées',
+        girada: 'redressée de {grados}°',
+        sinRuido: 'sans bruit',
+        noDisponible:
+          'Cette image ne peut pas être améliorée (elle est trop grande) : elle sera lue telle quelle.',
+      },
+      codigos: 'Lire aussi les codes QR et les codes-barres',
+      copiarAuto: 'Copier le texte dans le presse-papiers à la fin',
+      copiadoAuto: 'Texte lu et copié dans le presse-papiers.',
+      dudosas: 'Surligner les mots incertains ({n})',
+      resaltar: 'Texte avec les mots incertains surlignés',
+      confianzaPalabra: 'Confiance : {confianza} %',
+      codigosTitulo: 'Codes lus',
+      enlacesTitulo: 'Liens et contacts trouvés',
+      tipos: {
+        url: 'Lien',
+        correo: 'E-mail',
+        telefono: 'Téléphone',
+      },
+      abrir: 'Ouvrir',
+      historial: 'Dernières lectures',
+      historialAyuda:
+        'Uniquement dans la mémoire de cette session : rien n’est enregistré sur le disque et tout est effacé à la fermeture de l’app.',
+      borrarHistorial: 'Effacer l’historique',
+      restaurar: 'Voir et copier',
+      atajo: 'Raccourci global « capturer et lire »',
+      atajoAyuda:
+        'Avec {atajo}, vous choisissez une zone de l’écran depuis n’importe quel programme et son texte est lu ici. Il n’est enregistré que si vous l’activez.',
+      atajoOcupado: 'Un autre programme utilise déjà {atajo} : il n’a pas été activé.',
+      atajoActivado: 'Raccourci activé.',
+      atajoDesactivado: 'Raccourci désactivé.',
+      ayuda:
+        'Lisez le texte d’une image ou d’une capture avec Tesseract. Tout se passe sur cet ordinateur : l’image n’en sort jamais.',
+      zona: 'Déposez, choisissez ou collez une image (Ctrl+V)',
+      elegir: 'Choisir une image…',
+      cambiar: 'Changer…',
+      pegar: 'Coller depuis le presse-papiers',
+      sinImagenPortapapeles: 'Il n’y a pas d’image dans le presse-papiers.',
+      nombrePegada: 'Image collée',
+      nombreCaptura: 'Capture d’écran',
+      idiomas: 'Langues du texte (jusqu’à trois)',
+      sinIdiomas:
+        'Installez au moins une langue (plus haut, dans « Données de langue ») pour pouvoir lire.',
+      leer: 'Lire le texte',
+      leyendo: 'Lecture…',
+      cancelar: 'Annuler',
+      consejo:
+        'Un texte net, droit et bien contrasté se lit mieux ; les photos penchées ou floues échouent plus souvent.',
+      resultado: 'Texte lu (vous pouvez le corriger)',
+      vacio: 'Aucun texte n’a été trouvé dans l’image.',
+      info: 'Confiance moyenne : {confianza} % · {segundos} s',
+      copiar: 'Copier',
+      copiado: 'Texte copié.',
+      guardar: 'Enregistrer en .txt…',
+      guardado: 'Enregistré dans {ruta}.',
+      datosTitulo: 'Données de langue (installez-en au moins une)',
+      datosAyuda:
+        'Chaque langue est un petit téléchargement facultatif, vérifié avec l’empreinte publiée par sa source officielle. Rien n’est téléchargé sans votre demande.',
+    },
+    motoresLocales: {
+      instalar: 'Installer',
+      quitar: 'Retirer',
+      instalado: 'Installé',
+      instaladoVersion: 'Installé (version {version})',
+      bloqueado: 'Bloqué : pas d’empreinte officielle',
+      preparando: 'Préparation…',
+      descargando: 'Téléchargement et vérification… {pct} %',
+      cancelar: 'Annuler le téléchargement',
+      confirmarTitulo: 'Télécharger {nombre}',
+      confirmarTexto:
+        '{tam} seront téléchargés depuis la source officielle et vérifiés avec leur empreinte avant l’installation. C’est facultatif : rien d’autre n’est téléchargé et rien de ce que vous ferez ensuite ne quitte votre ordinateur.',
+      confirmarSi: 'Télécharger',
+      quitarTitulo: 'Retirer {nombre}',
+      quitarTexto:
+        'Il sera supprimé de cet ordinateur. Vous pourrez le réinstaller quand vous voulez.',
+      quitarSi: 'Retirer',
+      listo: '{nombre} installé.',
+      quitado: '{nombre} retiré.',
+    },
+    promptWsl: {
+      titulo: 'Dans WSL (Linux dans Windows)',
+      intro:
+        'Installez Oh My Zsh ou Oh My Bash dans une distribution WSL et choisissez son thème. Seul un bloc balisé est écrit dans votre .zshrc ou .bashrc, avec aperçu, copie datée et « Annuler ».',
+      sinWsl:
+        'WSL n’est pas encore prêt sur cet ordinateur : préparez-le d’abord avec l’outil « WSL ».',
+      sinDistros: 'WSL n’a encore aucune distribution installée.',
+      distro: 'Distribution',
+      programa: 'Programme',
+      usuario: 'Utilisateur Linux',
+      porDefecto: 'par défaut',
+      necesarios: 'Programmes nécessaires',
+      hay: 'Présent',
+      falta: 'Manquant',
+      faltan: (l: string) =>
+        `Manquent dans la distribution : ${l}. Installez-les dans un terminal WSL (ils demandent votre mot de passe Linux) puis revenez ici :`,
+      instalado: (n: string) => `${n} est installé pour cet utilisateur.`,
+      noInstalado: (n: string) => `${n} n’est pas installé pour cet utilisateur.`,
+      comandoOficial: 'Commande officielle qui sera exécutée dans la distribution :',
+      aplicar: 'Appliquer dans WSL',
+      confirmarTitulo: (n: string, d: string) => `Installer ${n} dans ${d}`,
+      confirmarTexto:
+        'L’installateur officiel affiché ci-dessus sera exécuté dans la distribution, sans droits d’administrateur. Il télécharge le programme depuis GitHub et, si vous avez déjà un fichier de configuration du shell, l’installateur en garde une copie avant d’en créer un nouveau. Cela peut prendre quelques minutes.',
+      confirmarSi: 'Oui, installer',
+      instalando: 'Installation… (cela peut prendre quelques minutes)',
+      instaladoOk: 'Installé. Vous pouvez maintenant choisir un thème.',
+      yaEstaba: 'Il était déjà installé.',
+      temas: 'Thème',
+      sinTemas: 'Les thèmes apparaissent une fois le programme installé.',
+      temaAyuda:
+        'Certains thèmes (agnoster, par exemple) nécessitent une Nerd Font dans le terminal.',
+      elegirTema: 'Choisissez un thème',
+      temaEnUso: (n: string) => `Thème utilisé : ${n}`,
+      quitar: 'Retirer le thème',
+      abrirTerminal: 'Ouvrir un nouveau terminal dans cette distribution',
+      sinUsuarios: 'Aucun utilisateur trouvé dans /home de cette distribution.',
+    },
+    fuenteTerm: {
+      titulo: 'Utiliser la police dans vos terminaux',
+      ayuda:
+        'Les terminaux ne changent pas de police tout seuls. Ici, on la définit dans Windows Terminal et VS Code en modifiant une seule clé de leur configuration ; rien d’autre n’est touché.',
+      fuente: 'Police à utiliser',
+      sinFuentes: 'Installez d’abord une Nerd Font dans la liste ci-dessus.',
+      sinArchivo:
+        'Sa configuration est introuvable (le programme n’est pas installé ou n’a jamais été ouvert).',
+      noEditable:
+        'Ce fichier ne peut pas être modifié en toute sécurité (une virgule ou une accolade cassée ?). Rien n’est écrit : vérifiez-le à la main.',
+      actual: (f: string) => `Police actuelle : ${f}`,
+      sinFuente: 'Aucune police définie',
+      usar: (n: string) => `Utiliser dans ${n}`,
+      propias: (n: number) =>
+        `Profils avec leur propre police : ${n}. Ceux-là ne prendront pas le changement.`,
+      yaUsa: 'Elle utilise déjà cette police.',
+      notaVsCode:
+        'Dans VS Code, la nouvelle police passe en premier et les anciennes restent en secours.',
+    },
+    temasOmp: {
+      titulo: 'Thème',
+      ayuda:
+        'Choisissez un thème officiel d’Oh My Posh. L’aperçu est approximatif : les vraies icônes sont dessinées par votre police Nerd Font.',
+      buscar: 'Rechercher un thème',
+      porOmision: 'Thème par défaut',
+      enUso: (n: string) => `Thème utilisé dans ce profil : ${n}`,
+      elegido: (n: string) => `Thème choisi : ${n}`,
+      sinResultados: 'Aucun thème ne correspond.',
+      faltan:
+        'Les thèmes officiels ne sont pas encore téléchargés (environ 150 Ko de la même version officielle, empreinte vérifiée).',
+      descargar: 'Télécharger les thèmes',
+      descargando: 'Téléchargement…',
+      alterados:
+        'Les thèmes téléchargés ont changé depuis leur téléchargement, ils ne sont donc pas utilisés. Téléchargez-les de nouveau.',
+      descargados: 'Thèmes téléchargés.',
+      siguiente:
+        'Après avoir choisi un thème, cliquez sur « Aperçu du profil » pour voir exactement ce qui sera écrit.',
+      lista: 'Thèmes disponibles',
+      aproximada: 'Vue approximative',
+      sinPrograma: 'Installez d’abord Oh My Posh pour choisir un thème.',
+    },
+    archivoAjeno: {
+      vistaPrevia: 'Aperçu de la modification',
+      leyenda:
+        'Les lignes marquées − sont supprimées et celles marquées + sont ajoutées ; tout le reste reste identique.',
+      sinCambios: 'C’est déjà ainsi : rien à modifier.',
+      escribir: 'Écrire la modification',
+      deshacer: 'Annuler',
+      deshacerAviso: (c: string) =>
+        `Cela ramène TOUT le fichier à sa dernière copie (${c}) : ce qui a changé ensuite est aussi annulé, comme le montre l’aperçu.`,
+      volverCopia: 'Revenir à la copie',
+      hecho: 'Terminé.',
+      hechoCopia: (c: string) => `Terminé. Copie de sauvegarde : ${c}`,
+      hechoDeshacer: 'Terminé : le fichier est revenu à sa dernière copie.',
+      nuevaTerminal:
+        'Ouvrez un nouveau terminal pour voir la modification : ceux qui sont déjà ouverts ne la prennent pas en compte.',
+      abrirNueva: 'Ouvrir un nouveau terminal',
+      archivo: 'Fichier',
+      diffEtiqueta: 'Différences du fichier',
+    },
+    descomprimir: {
+      estados: {
+        enlace: 'non créé (lien)',
+        especial: 'non créé (spécial)',
+        cifrada: 'protégé par mot de passe',
+        metodo: 'méthode non prise en charge',
+        ruta: 'chemin dangereux',
+        duplicada: 'nom répété',
+      },
+      bloqueos: {
+        ruta: 'L’archive contient des chemins dangereux (absolus, avec « .. », réseau, noms réservés de Windows ou flux « : »). Elle est falsifiée : rien ne sera extrait.',
+        duplicada:
+          'Des noms sont répétés (sans distinguer la casse) : un moyen d’écraser des fichiers à l’extraction. Rien ne sera extrait.',
+        cifrada:
+          'Il contient des fichiers protégés par mot de passe, que cet outil ne peut pas ouvrir.',
+        metodo: 'Il utilise une méthode de compression que cet outil ne prend pas en charge.',
+        entradas: 'Il compte plus d’entrées que la limite configurée (Avancé).',
+        bytes: 'Décompressé, il pèserait plus que la limite configurée (Avancé).',
+        proporcion:
+          'Le ratio décompressé/compressé est suspect : cela ressemble à une bombe de compression.',
+      },
+      ayuda:
+        'Choisissez une archive (ZIP, 7z, RAR, tar.gz, tar.bz2 ou tar.xz) ou déposez-la ici. Avant l’extraction, vous voyez tout son contenu avec les tailles. Rien n’est écrit en dehors du dossier de destination et rien n’est écrasé sans votre confirmation.',
+      zona: 'Déposez l’archive ici',
+      elegir: 'Choisir un fichier…',
+      cambiar: 'Changer…',
+      destino: 'Destination',
+      destinoNueva: 'Nouveau dossier à côté du fichier : {nombre}',
+      elegirCarpeta: 'Choisir un autre dossier…',
+      usarNueva: 'Utiliser un nouveau dossier',
+      contenido: 'Contenu',
+      resumen: '{archivos} fichiers et {carpetas} dossiers',
+      omitidos: 'Liens symboliques ou fichiers spéciaux qui ne seront pas créés : {n}.',
+      colNombre: 'Nom',
+      colTam: 'Taille',
+      mas: 'Et {n} autres non affichés.',
+      pisaTitulo: '{n} fichiers seraient écrasés',
+      pisaTexto:
+        'Ces fichiers existent déjà dans le dossier de destination et l’archive en contient d’autres du même nom.',
+      pisaConfirmar: 'Oui, écraser ces {n} fichiers',
+      avanzado: 'Avancé : limites de sécurité',
+      limitesAyuda:
+        'Ils protègent des « bombes » de compression : un petit fichier qui occupe des gigaoctets une fois ouvert. N’augmentez les valeurs que si vous faites confiance au fichier.',
+      limiteMb: 'Taille totale maximale (Mo)',
+      limiteEntradas: 'Nombre maximal d’entrées',
+      limiteProporcion: 'Ratio maximal (décompressé / compressé)',
+      extraer: 'Extraire',
+      extrayendo: 'Extraction…',
+      cancelar: 'Annuler',
+      progreso: '{hechos} fichiers sur {total} · {bytes}',
+      listo: 'Extrait dans {ruta} : {archivos} fichiers ({bytes}).',
+      cancelado:
+        'Annulé. Ce qui était déjà extrait reste dans {ruta} ({archivos} fichiers, {bytes}).',
+      formatos:
+        'ZIP, 7z, RAR, tar.gz (tgz), tar.bz2 et tar.xz peuvent être ouverts. L’application lit elle-même les ZIP ; les autres sont lus par le programme « tar » fourni avec Windows (les anciennes versions de Windows 10 peuvent ne pas lire 7z ni RAR : le cas échéant, vous en êtes informé).',
+      contrasena:
+        'Les fichiers protégés par mot de passe ne peuvent pas être ouverts ici. Retirez le mot de passe avec le programme qui les a créés.',
+    },
+    registroPasos: {
+      titulo: 'Ce qui a été exécuté',
+      ok: 'Réussi',
+      fallo: 'Échec',
+      noEjecutado: 'Non exécuté',
+      desconocido: 'Inconnu',
+    },
+    promptTerminal: {
+      intro:
+        'Un « prompt » est la ligne où vous saisissez vos commandes. Avec Oh My Posh, Oh My Zsh ou Oh My Bash, il s’affiche avec des couleurs, des icônes et des informations Git. Choisissez votre système et suivez les étapes : les commandes sont les commandes officielles et vous les collez dans votre terminal. Sous Windows, vous pouvez aussi le faire depuis WolfCore Dev, avec aperçu et confirmation.',
+      sistema: 'Votre système',
+      detectar: 'Détecter mon système',
+      detectarAyuda:
+        'Choisit automatiquement le système d’exploitation de cet ordinateur, celui que vous utilisez en ce moment.',
+      detectado: (n: string) => `Système détecté: ${n}`,
+      esteEquipo: 'Cet ordinateur',
+      notaWsl:
+        'Si vous utilisez WSL, choisissez « Linux » et suivez les étapes dans votre distribution (par exemple Ubuntu).',
+      shell: 'Votre shell',
+      shellAyuda:
+        'Vous ne savez pas laquelle vous utilisez ? Exécutez « echo $SHELL » dans votre terminal : la réponse se termine par zsh ou bash.',
+      hacerloAqui: 'Le faire depuis WolfCore Dev',
+      hacerloMano: 'Pas à pas avec les commandes',
+      requisitosTitulo: '1. Vérifiez les prérequis',
+      reqWin: 'Il faut winget, fourni avec Windows 10 et 11 à jour. Pour le vérifier, exécutez :',
+      reqMac:
+        'Il faut Zsh et Git. Sous macOS, ils sont déjà inclus (Git s’installe avec les outils en ligne de commande de Xcode). Vérifiez avec :',
+      reqZshLinux:
+        'Il faut Zsh, Git, curl et unzip. Installez-les avec la ligne de votre distribution (apt : Debian et Ubuntu ; dnf : Fedora) :',
+      reqBash:
+        'Il faut Bash 4 ou plus, Git, curl et unzip. Vérifiez la version et, s’il manque quelque chose, installez-le avec la ligne de votre distribution (apt : Debian et Ubuntu ; dnf : Fedora) :',
+      instalarTitulo: '2. Installez-le',
+      instWin: 'Installez Oh My Posh avec winget, l’installateur officiel de Windows :',
+      instZsh:
+        'Exécutez l’installateur officiel d’Oh My Zsh. Il télécharge et exécute un script du projet et conserve une copie de votre .zshrc actuel. Si vous préférez le relire avant, consultez-le sur la page officielle.',
+      instBash:
+        'Exécutez l’installateur officiel d’Oh My Bash. Il télécharge et exécute un script du projet et conserve une copie de votre .bashrc actuel. Si vous préférez le relire avant, consultez-le sur la page officielle.',
+      fuenteTitulo: '3. Installez une police Nerd Font',
+      fuenteTexto:
+        'Les icônes du prompt demandent une police Nerd Font, par exemple Meslo. Sans elle, vous verrez des carrés à la place des icônes. Après l’installation, choisissez-la dans les paramètres de votre terminal.',
+      fuenteWin: 'Sous Windows, avec Oh My Posh déjà installé (sans administrateur) :',
+      fuenteMac: 'Sous macOS, avec Homebrew :',
+      fuenteLinux:
+        'Sous Linux, téléchargez Meslo depuis le projet Nerd Fonts, installez-la pour votre seul utilisateur et actualisez le cache des polices :',
+      activarTitulo: '4. Activez-le et choisissez un thème',
+      actWin:
+        'Ouvrez votre profil PowerShell, ajoutez cette ligne à la fin, enregistrez et ouvrez un nouveau terminal :',
+      actZsh:
+        'Ouvrez « ~/.zshrc », remplacez la ligne ZSH_THEME par le thème de votre choix (les thèmes sont sur la page officielle) et ouvrez un nouveau terminal :',
+      actBash:
+        'Ouvrez « ~/.bashrc », remplacez la ligne OSH_THEME par le thème de votre choix (les thèmes sont sur la page officielle) et ouvrez un nouveau terminal :',
+      volverTitulo: '5. Comment revenir en arrière',
+      volWin:
+        'Retirez la ligne oh-my-posh de votre profil (ou utilisez « Retirer le bloc » dans le panneau ci-dessus) et, si vous le souhaitez, désinstallez-le :',
+      volZsh:
+        'Cette commande retire Oh My Zsh et restaure votre ancien .zshrc. Ouvrez ensuite un nouveau terminal :',
+      volBash:
+        'Cette commande retire Oh My Bash et restaure votre ancien .bashrc. Ouvrez ensuite un nouveau terminal :',
+      volShell:
+        'Si l’installateur a changé votre shell pour Zsh et que vous voulez revenir à Bash :',
+      oficial: 'Sites officiels',
+      aviso:
+        'Les commandes du guide s’exécutent dans votre terminal, pas dans WolfCore Dev : lisez-les avant de les coller, car certaines téléchargent et exécutent un script du projet officiel. Les boutons de WolfCore Dev (Windows uniquement) écrivent toujours avec aperçu et votre confirmation.',
+      pasoFuente: '1. Police (Nerd Font)',
+      pasoTema: '2. Thème Oh My Posh',
+      pasoApariencia: '3. Apparence de Windows Terminal',
+    },
+    fuentesNerd: {
+      titulo: 'Choisir une Nerd Font',
+      ayuda:
+        "Elle est téléchargée depuis la version officielle de Nerd Fonts, son empreinte SHA-256 est vérifiée et elle s'installe uniquement pour votre utilisateur (sans administrateur). Choisissez-la ensuite dans les réglages de votre terminal ou de votre éditeur.",
+      vistaPrevia: 'Aperçu',
+      sinVistaPrevia:
+        "L'aperçu réel apparaît une fois la police installée ; en attendant, la police à chasse fixe du système est utilisée.",
+      instalada: 'Installée',
+      delSistema: 'Installée sur le système',
+      noInstalada: 'Non installée',
+      instalar: 'Installer',
+      instalando: 'Téléchargement et installation…',
+      quitar: 'Retirer',
+      quitarTitulo: (nombre: string) => `Retirer ${nombre} ?`,
+      quitarTexto:
+        "Seule la copie de votre utilisateur est retirée (sa valeur de registre et votre dossier de polices). Rien du système n'est touché. Si un terminal l'utilise, le changement se verra après son redémarrage.",
+      instaladaOk: (nombre: string) =>
+        `${nombre} installée. Choisissez-la dans les réglages de votre terminal.`,
+      quitadaOk: (nombre: string) => `${nombre} retirée.`,
+      soloUsuario: "Les polices installées sur le système ne peuvent pas être retirées d'ici.",
+      buscar: 'Rechercher une police…',
+      filtro: 'Polices à afficher',
+      todas: (n) => `Toutes (${n})`,
+      soloInstaladas: 'Installées',
+      sinResultados: 'Aucune police ne correspond à la recherche.',
+      peso: 'Chaque police indique la taille de son téléchargement.',
+      quitarVariantes:
+        'Pour cette police, ses variantes Mono et Propo installées pour votre utilisateur sont aussi supprimées.',
+    },
     descripcion:
       'Utilitaires du quotidien. Ils fonctionnent hors connexion et sans services externes.',
     buscar: 'Rechercher un outil…',
@@ -3655,7 +5878,336 @@ export const fr: Textos = {
     copiado: 'Copié dans le presse-papiers',
     limpiar: 'Effacer',
     pendienteApi: 'En attente : le noyau n’expose pas encore cette information à l’interface.',
+    chmod: {
+      permisos: 'Permissions',
+      propietario: 'Propriétaire',
+      grupo: 'Groupe',
+      otros: 'Autres',
+      leer: 'Lire (r)',
+      escribir: 'Écrire (w)',
+      ejecutar: 'Exécuter (x)',
+      especiales: 'Bits spéciaux',
+      setuid: 'setuid : s’exécute avec les droits du propriétaire',
+      setgid:
+        'setgid : s’exécute avec les droits du groupe ; sur un dossier, ce qui y est créé hérite du groupe',
+      sticky: 'sticky : seul le propriétaire peut supprimer dans le dossier',
+      habituales: 'Valeurs courantes',
+      octal: 'Octal',
+      simbolico: 'Symbolique',
+      octalInvalido: 'Saisissez 3 ou 4 chiffres de 0 à 7 (par exemple 755).',
+      simbolicoInvalido: 'Saisissez 9 caractères comme rwxr-xr-x.',
+      ejemplo: 'Exemple',
+      archivo: 'Nom du fichier',
+      archivoPorDefecto: 'fichier',
+      nota: 'Sous Windows, cela ne s’applique pas ; c’est utile pour les serveurs Linux et macOS.',
+      avisoOtros:
+        'Tout utilisateur du serveur pourrait le modifier : évitez de donner l’écriture à « autres ».',
+    },
+    wsl: {
+      comprobando: 'Vérification…',
+      noSePudoComprobar: 'Vérification impossible',
+      rebHora: 'Heure prévue du redémarrage :',
+      dlgComando: 'Commande qui sera exécutée :',
+      comprobar: 'Revérifier',
+      rebTitulo: 'Un redémarrage est nécessaire',
+      rebTexto:
+        'Windows doit redémarrer pour terminer l’activation de WSL. Enregistrez d’abord votre travail. WolfCore Dev ne redémarre rien de lui-même.',
+      rebMasTarde: 'Redémarrer plus tard',
+      rebAhora: 'Redémarrer maintenant…',
+      rebRecordatorio: 'D’accord : redémarrez dès que possible. WSL ne fonctionnera pas d’ici là.',
+      rebDlgTitulo: 'Redémarrer l’ordinateur',
+      rebDlgTexto:
+        'L’ordinateur redémarrera dans 60 secondes et Windows fermera les applications sans enregistrer les modifications. Enregistrez et fermez votre travail maintenant. D’ici là, vous pouvez annuler depuis ici.',
+      rebDlgBoton: 'Redémarrer dans 60 secondes',
+      rebProgramado: 'Redémarrage programmé dans 60 secondes.',
+      rebCancelar: 'Annuler le redémarrage',
+      rebCancelado: 'Redémarrage annulé.',
+      listoTitulo: 'WSL prêt',
+      listoTexto:
+        'WSL est installé et fonctionne. Vous pouvez ouvrir un terminal dans une distribution.',
+      listoSinDistro:
+        'WSL fonctionne, mais n’a aucune distribution. Choisissez-en une à l’étape 2 et cliquez sur « Installer WSL… ».',
+      listoPrimera:
+        'Si vous venez d’installer une distribution et qu’elle n’apparaît pas dans la liste, ouvrez-la une fois depuis le menu Démarrer (par exemple « Ubuntu ») pour terminer sa configuration avec un nom d’utilisateur et un mot de passe.',
+      paso2Intro:
+        'Choisissez ce qu’il faut installer. Ce n’est qu’après votre confirmation que WolfCore Dev exécute « wsl.exe --install » avec les droits d’administrateur. Vous pouvez aussi activer les fonctionnalités vous-même depuis Windows.',
+      queInstalar: 'Que installer',
+      soloMotor: 'WSL seul, sans distribution (je choisirai plus tard)',
+      abrirCaracteristicas: 'Ouvrir Fonctionnalités de Windows',
+      caracteristicasAyuda:
+        'Vous pouvez y cocher « Plateforme de machine virtuelle » et « Sous-système Windows pour Linux » ; Windows demande ensuite de redémarrer.',
+      instalar: 'Installer WSL…',
+      dlgTitulo: 'Installer WSL',
+      dlgInstalara: 'Sera installé :',
+      dlgEfecto:
+        'Les fonctionnalités de Windows nécessaires à WSL seront activées et ce que vous avez choisi sera téléchargé. Cela peut prendre plusieurs minutes et nécessite une connexion internet.',
+      dlgUac:
+        'Windows demandera les droits d’administrateur (UAC). Seul wsl.exe, du dossier System32 de Windows, est exécuté avec eux, avec l’argument « --install ».',
+      dlgReinicio:
+        'Un redémarrage sera probablement nécessaire ensuite. WolfCore Dev ne redémarre jamais l’ordinateur de lui-même : vous décidez quand.',
+      dlgEntiendo:
+        'Je comprends que les droits d’administrateur sont demandés et qu’un redémarrage peut être nécessaire',
+      dlgBoton: 'Installer avec les droits d’administrateur',
+      resInstalado: 'Installation terminée. Si Windows l’exige, redémarrez pour terminer WSL.',
+      resCancelado: 'La demande de droits d’administrateur a été annulée : rien n’a été installé.',
+      resTiempo:
+        'Le délai d’attente est dépassé. On ignore jusqu’où cela est allé ; cliquez sur « Revérifier ».',
+      resFallo:
+        'L’installation ne s’est pas terminée correctement. Consultez le journal ci-dessous.',
+      etapaNoInstalado: 'WSL n’est pas encore installé',
+      etapaVirtualizacionApagada: 'La virtualisation doit encore être activée',
+      etapaReinicioPendiente: 'L’ordinateur doit encore redémarrer',
+      etapaSinDistribucion: 'WSL est installé, mais sans aucune distribution',
+      etapaListo: 'WSL prêt',
+      paso1: '1. Vérifier les prérequis',
+      paso2: '2. Installer WSL',
+      paso3: '3. Redémarrer l’ordinateur',
+      paso4: '4. Utiliser WSL',
+      reqArchivo: 'Programme wsl.exe',
+      reqMotor: 'Moteur WSL',
+      reqMaquinaVirtual: 'Plateforme de machine virtuelle',
+      reqSubsistema: 'Sous-système Windows pour Linux',
+      reqVirtualizacion: 'Virtualisation dans le micrologiciel (BIOS/UEFI)',
+      reqReinicio: 'Redémarrage en attente dans Windows',
+      valEncontrado: 'Trouvé',
+      valNoEncontrado: 'Introuvable',
+      valResponde: 'Répond',
+      valNoResponde: 'Ne répond pas',
+      valActivada: 'Activée',
+      valDesactivada: 'Désactivée',
+      valSi: 'Oui',
+      valNo: 'Non',
+      valDesconocido: 'Inconnu',
+      reqNota:
+        'Ce qui apparaît comme « Inconnu » n’a pas pu être lu sans droits d’administrateur ; cela ne signifie pas qu’il y a un problème.',
+      virtApagada:
+        'La virtualisation est désactivée dans le micrologiciel (BIOS/UEFI) et WSL ne peut pas fonctionner ainsi. Cela ne se change pas depuis Windows : redémarrez, ouvrez la configuration du micrologiciel (souvent avec Suppr, F2 ou F10 au démarrage) et activez « Intel Virtualization Technology » ou « SVM Mode » (AMD).',
+      intro:
+        'WSL permet d’utiliser Linux dans Windows. Ce guide vous accompagne pas à pas et ne modifie rien sur votre ordinateur sans votre confirmation.',
+      noDisponible: 'WSL n’est pas disponible sur cet ordinateur.',
+      sinDistribuciones: 'WSL n’a aucune distribution installée.',
+      distribucion: 'Distribution',
+      estado: 'État',
+      version: 'Version',
+      porDefecto: 'Par défaut',
+      interna: 'Interne à Docker Desktop : non ouverte',
+      abrirTerminal: 'Ouvrir un terminal',
+      puertos:
+        'WSL publie lui-même les ports d’une distribution sur 127.0.0.1 ; WolfCore Dev n’ouvre ni ne redirige aucun port.',
+      abierta: 'Terminal ouvert.',
+      windowsTitulo: 'Options de Windows',
+      windowsTexto:
+        'Toujours à portée de main, quel que soit l’état de WSL : ouvrir la fenêtre Fonctionnalités de Windows ou installer WSL avec PowerShell en administrateur (Windows demandera l’autorisation ; vous confirmez d’abord ici).',
+      instalarPs: 'Installer WSL avec PowerShell (administrateur)…',
+      comandoPs: 'Commande équivalente, à exécuter vous-même dans PowerShell en administrateur :',
+      caracteristicasNo:
+        'Impossible d’ouvrir Fonctionnalités de Windows. Ouvrez-les vous-même : cliquez sur Démarrer, tapez « fonctionnalités de Windows » et choisissez « Activer ou désactiver des fonctionnalités Windows ».',
+    },
+    edicionWindows: {
+      puntoDlgTitulo: 'Créer un point de restauration',
+      puntoDlgTexto:
+        'Windows demandera les droits d’administrateur (UAC) pour créer un point de restauration avec Checkpoint-Computer. Rien d’autre ne change ; si la Protection du système est désactivée, il n’est pas créé.',
+      puntoDlgBoton: 'Créer avec les droits d’administrateur',
+      dlgTitulo: 'Passer de Windows Famille à Pro',
+      dlgPasos:
+        'Avec une seule demande de droits d’administrateur (UAC), ceci sera exécuté, dans cet ordre :',
+      dlgClave:
+        'La clé est la clé générique publique de Microsoft pour la mise à niveau d’édition ; ce n’est pas une licence et elle n’active pas Windows.',
+      dlgReinicio:
+        'Le changement se termine par un redémarrage effectué par Windows lui-même (changepk.exe), et non par WolfCore Dev, et il peut avoir lieu dès la fin. Enregistrez votre travail AVANT de confirmer.',
+      dlgEntiendo:
+        'Je comprends que Windows restera non activé tant que je n’aurai pas acheté de licence',
+      dlgBoton: 'Passer à Pro avec les droits d’administrateur',
+      resHecho:
+        'Les étapes ont été exécutées. Windows redémarrera l’ordinateur ou vous demandera de redémarrer pour terminer : enregistrez votre travail.',
+      resCancelado: 'La demande de droits d’administrateur a été annulée : rien n’a été modifié.',
+      resTiempo:
+        'Le délai d’attente est dépassé. On ignore jusqu’où le changement est allé ; vérifiez l’édition.',
+      resFallo: 'Le changement ne s’est pas terminé correctement. Consultez le journal ci-dessous.',
+      aviso:
+        'Cela passe l’édition à Pro avec la clé générique publique de Microsoft pour la mise à niveau d’édition (ce n’est pas une licence). Windows restera en Pro NON ACTIVÉ jusqu’à ce que vous achetiez et saisissiez une licence Windows Pro d’origine.',
+      antesTitulo: 'Avant de commencer',
+      antesTexto:
+        'Enregistrez et fermez votre travail : Windows redémarre pendant le changement. Nous vous recommandons de créer d’abord un point de restauration.',
+      puntoBoton: 'Créer un point de restauration',
+      puntoAyuda:
+        'Cela demande les droits d’administrateur. Ne fonctionne que si la Protection du système est activée sur le lecteur de Windows.',
+      puntoCreado: 'Point de restauration créé.',
+      puntoApagada:
+        'Création impossible : la Protection du système semble désactivée. Vous pouvez l’activer dans « Protection du système », ou continuer sans point de restauration à vos risques.',
+      puntoCancelado:
+        'La demande de droits d’administrateur a été annulée : aucun point de restauration n’a été créé.',
+      puntoTiempo:
+        'Le délai d’attente est dépassé : on ignore s’il a été créé. Vérifiez dans « Protection du système ».',
+      puntoFallo: 'Impossible de créer le point de restauration.',
+      cambiar: 'Passer à Windows Pro…',
+      releer: 'Revérifier l’édition',
+      intro:
+        'Affiche l’édition de Windows de cet ordinateur et, s’il s’agit de Famille, vous guide pour passer à Pro. La lecture de l’édition ne demande pas de droits d’administrateur.',
+      edicion: 'Édition',
+      home: 'Windows Famille',
+      pro: 'Pro ou supérieure',
+      otra: 'Autre édition',
+      noLeida: 'Impossible de lire l’édition de Windows.',
+      guiaHome:
+        'Cet ordinateur a Windows Famille. Vous pouvez passer à Pro d’ici, mais lisez d’abord ce que cela implique.',
+      pasos:
+        'Une fois terminé et l’ordinateur redémarré, Windows sera en Pro, non activé. Pour l’activer, achetez et saisissez une licence Windows Pro d’origine dans Paramètres › Activation.',
+      abrir: 'Acheter ou saisir une licence (Activation)',
+      noAbrio: 'Ouverture impossible. Ouvrez Paramètres › Système › Activation.',
+      yaPro: 'Cet ordinateur dispose déjà d’une édition Pro ou supérieure.',
+      sinClaves:
+        'WolfCore Dev n’inclut ni activateurs ni outils tiers et ne demande ni ne conserve jamais de clés de produit. Il utilise seulement la clé générique publique de Microsoft pour changer d’édition, qui n’est pas une licence.',
+      version: 'Version',
+      compilacion: (c: string) => `build ${c}`,
+      soloIdiomaTitulo: 'Windows Home Single Language : le passage à Pro échoue souvent',
+      soloIdiomaTexto:
+        "Cette édition (Home Single Language) est livrée d'origine sur de nombreux ordinateurs portables. Avec la clé générique de Windows Pro, Windows refuse généralement le changement avec une erreur, car cette édition ne prend pas en charge la mise à niveau par clé générique. Options, aucune n'étant obligatoire :",
+      soloIdiomaOpciones: [
+        "Essayer quand même : rien n'est endommagé en cas d'échec, et sur certaines versions cela fonctionne.",
+        'Acheter une licence Windows Pro et la saisir dans Paramètres › Activation : Windows effectue la mise à niveau avec cette licence.',
+        "Rester sous Home si vous n'avez pas besoin des fonctions de Pro : WSL 2 et Docker Desktop fonctionnent sous Home.",
+      ],
+      proteccionTitulo: 'Protection du système',
+      proteccionQue:
+        "La Protection du système est la fonction de Windows qui conserve des copies de l'état du système (points de restauration). Si le changement d'édition se passe mal, cette copie permet de revenir en arrière.",
+      proteccionPorque:
+        "Il est important de l'activer avant de changer d'édition : sans elle, le point de restauration ne peut pas être créé et, en cas de problème, aucune copie ne sera disponible pour revenir en arrière.",
+      proteccionEstado: 'État',
+      proteccionActiva: 'Activée',
+      proteccionApagada: 'Désactivée',
+      proteccionDesconocida: 'Vérification impossible',
+      proteccionReleer: 'Vérifier à nouveau',
+      proteccionDirectiva:
+        "Une stratégie de cet ordinateur (de votre organisation ou de l'administrateur) la désactive : il est impossible de l'activer depuis la fenêtre de Windows.",
+      proteccionPasosTitulo: "Comment l'activer",
+      proteccionPasos: [
+        'Appuyez sur Win + R, saisissez SystemPropertiesProtection et appuyez sur Entrée (ou utilisez le bouton ci-dessous).',
+        'Sous « Paramètres de protection », choisissez le lecteur C: (Système).',
+        'Cliquez sur « Configurer… ».',
+        'Cochez « Activer la protection du système ».',
+        'Sous « Utilisation maximale », laissez entre 5 % et 10 % du disque.',
+        'Cliquez sur « OK » et fermez la fenêtre. Cliquez ensuite sur « Vérifier à nouveau ».',
+      ],
+      proteccionAbrir: 'Ouvrir la Protection du système',
+      proteccionNoAbrio:
+        "Impossible de l'ouvrir. Appuyez sur Win + R, saisissez SystemPropertiesProtection et appuyez sur Entrée.",
+      puntoTitulo: 'Point de restauration',
+      puntoNecesitaProteccion:
+        "Activez d'abord la Protection du système (ci-dessus) : si elle est désactivée, le point ne peut pas être créé et aucune autorisation n'est demandée.",
+      puntoReciente:
+        "Un point récent existe déjà ; Windows n'en crée qu'un toutes les 24 h. Ce point vous permet de revenir en arrière, vous pouvez continuer.",
+    },
+    ohMyPosh: {
+      politicaRebaja:
+        "Attention : votre stratégie actuelle est plus stricte que celle d'origine (AllSigned ou définie explicitement). La passer à RemoteSigned RÉDUIT la sécurité de votre utilisateur : les scripts locaux n'auront plus besoin de signature.",
+      politica: "Stratégie d'exécution de PowerShell",
+      politicaBloquea: (politica: string) =>
+        `PowerShell n'autorise pas l'exécution de votre profil (stratégie actuelle : ${politica}), donc Oh My Posh n'apparaît pas.`,
+      politicaDirectiva:
+        'Une stratégie de votre organisation impose ce réglage : WolfCore Dev ne peut pas le modifier.',
+      politicaCorregir: 'Autoriser mon profil (RemoteSigned, mon utilisateur seulement)',
+      politicaExplica:
+        "La stratégie passera à RemoteSigned pour votre utilisateur seulement (sans administrateur) : vos propres scripts, comme le profil, pourront s'exécuter et les scripts téléchargés depuis Internet resteront soumis à signature. Rien n'est modifié sur l'ordinateur ni pour les autres utilisateurs.",
+      politicaSi: 'Oui, la modifier pour mon utilisateur',
+      politicaHecha:
+        'Terminé : PowerShell peut maintenant exécuter votre profil. Ouvrez un nouveau terminal pour le vérifier.',
+      politicaSigue:
+        "La stratégie bloque toujours le profil : une autre règle de l'ordinateur la fixe peut-être. Essayez dans un nouveau terminal.",
+      fuenteInstalar: 'Installer la police Meslo',
+      fuenteInstalando: 'Installation de la police…',
+      fuenteInstalada:
+        'Police installée. Choisissez « MesloLGM Nerd Font » dans les paramètres de votre terminal et ouvrez un nouveau terminal.',
+      fuenteAviso:
+        "Le bouton télécharge la police Meslo (Nerd Font) depuis GitHub, du projet officiel Nerd Fonts, avec Oh My Posh lui-même, et l'installe pour votre utilisateur seulement, sans administrateur. Internet est nécessaire.",
+      fuenteSitio: 'Ouvrir nerdfonts.com',
+      abrirTerminal: 'Ouvrir un terminal',
+      intro:
+        'Oh My Posh affiche une invite colorée avec des infos Git dans PowerShell. WolfCore Dev le télécharge depuis sa version officielle (empreinte vérifiée) et n’écrit qu’un bloc balisé dans votre profil, avec aperçu et copie.',
+      programa: 'Programme',
+      instalado: (version: string) => `Installé (version ${version})`,
+      noInstalado: 'Non installé',
+      alterado:
+        'Le fichier a changé depuis son installation : il ne sera pas utilisé. Réinstallez-le.',
+      instalar: 'Installer Oh My Posh',
+      instalando: 'Installation…',
+      perfil: 'Profil PowerShell',
+      perfilNoInstalado: 'non installé',
+      vistaPrevia: 'Aperçu du profil',
+      sinCambios: 'Aucun changement : le profil est déjà ainsi.',
+      poner: 'Écrire dans le profil',
+      quitar: 'Retirer le bloc',
+      aplicado: 'Profil mis à jour. Ouvrez un nouveau terminal pour le voir.',
+      copia: (ruta: string) => `Copie du profil précédent : ${ruta}`,
+      fuente: 'Police Nerd Font',
+      fuenteDetectada: 'Une Nerd Font est installée sur cet ordinateur.',
+      fuenteNo:
+        'Aucune Nerd Font détectée : sans elle, les icônes d’Oh My Posh s’affichent en carrés.',
+      fuenteGuia:
+        'Si vous préférez le faire à la main, exécutez cette commande dans PowerShell (sans administrateur) ou téléchargez une police sur nerdfonts.com. Choisissez-la ensuite dans les paramètres de votre terminal.',
+      nota: 'WolfCore Dev n’exécute jamais votre profil : il écrit seulement le bloc entre les balises WolfCore Dev et le reste ne change pas.',
+      hayBloque: 'Ce profil contient déjà le bloc de WolfCore Dev.',
+    },
     lista: {
+      terminalRemota: terminalRemotaFr.lista,
+      agenda: agendaFr.lista.agenda,
+      reloj: agendaFr.lista.reloj,
+      editorPdf: editoresFr.lista,
+      utilidadesTerminal: piezasTerminalFr.lista,
+      saludDiscos: {
+        nombre: 'Santé des disques',
+        descripcion: 'État de chaque disque, ses événements et comment le verdict est établi.',
+      },
+      analizadorUrl: {
+        nombre: 'Analyseur d’URL',
+        descripcion:
+          'Décomposez une URL, modifiez ses paramètres et repérez le pistage et les liens suspects, sans quitter cet ordinateur.',
+      },
+      areaJuego: {
+        nombre: 'Bac à sable de code',
+        descripcion: p11eFr.juego.descripcion,
+      },
+      vozATexto: {
+        nombre: 'Voix en texte',
+        descripcion:
+          'Transcrire un fichier audio ou votre voix avec whisper.cpp, sans rien envoyer hors de cet ordinateur.',
+      },
+      textoAVoz: {
+        nombre: 'Texte en voix',
+        descripcion:
+          'Écouter un texte avec des voix neuronales naturelles qui fonctionnent sur cet ordinateur, avec sherpa-onnx.',
+      },
+      imagenATexto: {
+        nombre: 'Image en texte (OCR)',
+        descripcion:
+          'Lire le texte d’une image ou d’une capture avec Tesseract, sans rien envoyer hors de cet ordinateur.',
+      },
+      descomprimir: {
+        nombre: 'Décompresser',
+        descripcion:
+          'Ouvrir une archive (ZIP, 7z, RAR, tar.gz…), voir son contenu et l’extraire avec une protection contre les archives malveillantes.',
+      },
+      wsl: {
+        nombre: 'WSL',
+        descripcion: 'Distributions Linux et un terminal à l’intérieur.',
+      },
+      windowsSandbox: {
+        nombre: 'Windows Sandbox',
+        descripcion: 'Essayer quelque chose dans un Windows jetable, effacé à la fermeture.',
+      },
+      edicionWindows: {
+        nombre: 'Famille vers Pro',
+        descripcion: 'Édition de Windows et guide officiel pour passer à Pro.',
+      },
+      ohMyPosh: {
+        nombre: 'Personnaliser le terminal',
+        descripcion:
+          'Police Nerd Font, thème Oh My Posh et apparence de Windows Terminal ; guide pour Linux et macOS.',
+      },
+      chmod: {
+        nombre: 'Permissions chmod',
+        descripcion: 'Cases, octal et symbolique, pour les serveurs Linux et macOS.',
+      },
       qr: {
         nombre: 'Générateur de QR',
         descripcion: 'À partir d’un texte ou du lien d’un tunnel ; PNG.',
@@ -3696,6 +6248,11 @@ export const fr: Textos = {
         nombre: 'Informations sur un fichier',
         descripcion: 'Taille, type et hashes d’un fichier.',
       },
+      inspectorHttp: {
+        nombre: 'Inspecteur de webhooks',
+        descripcion:
+          'Recevoir et examiner des requêtes HTTP et des webhooks sur une adresse locale.',
+      },
       clienteHttp: {
         nombre: 'Client HTTP',
         descripcion: 'Tester des API : requêtes, environnements, collections et historique.',
@@ -3706,7 +6263,8 @@ export const fr: Textos = {
       },
       contrasenas: {
         nombre: 'Mots de passe',
-        descripcion: 'Mesurer un mot de passe et repérer les comptes faibles de vos bases.',
+        descripcion:
+          'Générer des mots de passe robustes et mesurer la force d’un mot de passe, sans quitter l’ordinateur.',
       },
       qrWifi: {
         nombre: 'QR Wi-Fi',
@@ -3714,7 +6272,8 @@ export const fr: Textos = {
       },
       imagenes: {
         nombre: 'Images',
-        descripcion: 'Convertir en ICO ou PNG et compresser en JPEG ou WebP.',
+        descripcion:
+          'Convertir entre formats (PNG, JPEG, WebP, GIF, BMP, ICO…), compresser, redimensionner, vectoriser en SVG et améliorer avec l’IA.',
       },
       comprimir: {
         nombre: 'ZIP et PDF',
@@ -3726,7 +6285,8 @@ export const fr: Textos = {
       },
       captura: {
         nombre: 'Capture d’écran',
-        descripcion: 'Région, fenêtre ou plein écran, avec éditeur rapide.',
+        descripcion:
+          'Capturez une zone, une fenêtre ou l’écran avec un éditeur rapide, ou enregistrez-le en vidéo.',
       },
       guiaTuneles: {
         nombre: 'Guide des tunnels',
@@ -3756,6 +6316,11 @@ export const fr: Textos = {
         descripcion:
           'Publiez un dossier ou un fichier sur internet avec un lien temporaire, en lecture seule.',
       },
+      miRed: {
+        nombre: 'Mon réseau',
+        descripcion:
+          'Dossiers partagés par cet ordinateur, appareils du réseau local et test de débit. Sans contrôle à distance.',
+      },
       usoDisco: {
         nombre: 'Utilisation du disque',
         descripcion:
@@ -3766,9 +6331,15 @@ export const fr: Textos = {
         descripcion:
           'Compare deux dossiers : seulement dans l’un, seulement dans l’autre et différents, avec les différences de chaque fichier.',
       },
-      grabarPantalla: {
-        nombre: 'Enregistrer l’écran',
-        descripcion: 'Ouvre l’enregistreur déjà fourni avec votre système.',
+      nit: {
+        nombre: 'Chiffre de contrôle du NIT',
+        descripcion:
+          'Calculer le chiffre de contrôle d’un NIT colombien (DIAN) et copier le NIT complet.',
+      },
+      listaComas: {
+        nombre: 'Liste ↔ virgules',
+        descripcion:
+          'Transformer une liste (une valeur par ligne, comme une colonne Excel) en valeurs séparées par des virgules pour SQL, et inversement.',
       },
     },
     secciones: {
@@ -3779,6 +6350,11 @@ export const fr: Textos = {
       sistema: 'Système',
     },
     tarjetas: {
+      clienteHttp: {
+        nombre: 'Client HTTP',
+        descripcion:
+          'Tester des API et recevoir des webhooks : requêtes, collections, historique et inspecteur.',
+      },
       comparar: {
         nombre: 'Comparer',
         descripcion: 'Textes et dossiers : les différences côte à côte.',
@@ -3798,6 +6374,8 @@ export const fr: Textos = {
       diffCarpetas: 'Dossiers',
       qr: 'QR',
       qrWifi: 'Wi-Fi',
+      clienteHttp: 'Client',
+      inspectorHttp: 'Inspecteur de webhooks',
       guiaHttp: 'HTTP',
       guiaTuneles: 'Tunnels',
       guiaGit: 'Git',
@@ -3843,7 +6421,20 @@ export const fr: Textos = {
         `JSON non valide : vérifiez la ligne ${linea}, colonne ${columna}.`,
       banderas:
         'Drapeaux non valides : utilisez uniquement d, g, i, m, s, u, v ou y, sans répétition.',
-      regex: (detalle: string) => `Expression non valide (${detalle}).`,
+      regex: (detalle: string | null) =>
+        detalle ? `Expression non valide : ${detalle}` : 'Expression non valide.',
+      regexDetalle: {
+        corchete: 'il manque un crochet fermant « ] ».',
+        parentesis: 'il manque une parenthèse fermante « ) ».',
+        parentesisSobra: 'une parenthèse fermante « ) » n’a pas de parenthèse ouvrante.',
+        nadaQueRepetir: 'un quantificateur (« * », « + », « ? » ou « {} ») n’a rien à répéter.',
+        barraAlFinal: 'le motif ne peut pas se terminer par une barre oblique inverse.',
+        rangoInvertido:
+          'un intervalle d’une classe de caractères est inversé (par exemple « z-a »).',
+        cuantificador: 'le quantificateur « {} » est incomplet ou ses nombres sont inversés.',
+        grupo: 'le nom ou la forme d’un groupe n’est pas valide.',
+        escape: 'une séquence d’échappement avec barre oblique inverse n’est pas valide.',
+      },
       trabajador: 'Impossible d’exécuter l’opération en arrière-plan.',
       diffLento: 'Les textes sont trop différents pour être comparés à temps.',
       base64: 'Base64 non valide.',
@@ -3866,7 +6457,6 @@ export const fr: Textos = {
       descargar: 'Télécharger le PNG',
       vacio: 'Saisissez quelque chose pour générer le code.',
       largo: 'Le texte est trop long pour un QR.',
-      descargado: 'Téléchargement lancé.',
     },
     json: {
       entrada: 'JSON',
@@ -3879,6 +6469,7 @@ export const fr: Textos = {
       mas: (n: number) => `… ${n} de plus`,
     },
     regex: {
+      recortado: 'Seuls les 200 000 premiers caractères du texte sont testés.',
       patron: 'Motif',
       banderas: 'Drapeaux',
       texto: 'Texte de test',
@@ -3907,12 +6498,14 @@ export const fr: Textos = {
       ] as [string, string][],
     },
     diff: {
+      vacio: 'Saisissez ou chargez du texte à comparer.',
       original: 'Original',
       modificado: 'Modifié',
       cargarArchivo: 'Charger un fichier',
       comparar: 'Comparer',
       resumen: (mas: number, menos: number) => `+${mas} · −${menos} lignes`,
       iguales: 'Les textes sont identiques.',
+      soloFinal: 'Ils ne diffèrent que par le saut de ligne final.',
       archivoGrande: 'Le fichier dépasse 5 Mo ; choisissez-en un plus petit.',
       textoGrande: 'Chaque texte peut faire au maximum 5 Mo.',
       truncado: (mostradas: number, total: number) =>
@@ -3929,8 +6522,13 @@ export const fr: Textos = {
       enZona: 'Dans le fuseau choisi',
       desplazamiento: 'Décalage',
       relativo: 'Relatif',
-      detectado: (unidad: 's' | 'ms'): string =>
-        unidad === 's' ? 'Lu en secondes' : 'Lu en millisecondes',
+      detectado: (unidad: 's' | 'ms' | 'us' | 'ns'): string =>
+        ({
+          s: 'Lu en secondes',
+          ms: 'Lu en millisecondes',
+          us: 'Lu en microsecondes',
+          ns: 'Lu en nanosecondes',
+        })[unidad],
       timestampInvalido: 'Saisissez uniquement des chiffres (un signe est permis).',
       fechaInvalida: 'Utilisez le format AAAA-MM-JJ HH:mm[:ss] avec une vraie date.',
       zonaInvalida: 'Fuseau horaire inconnu.',
@@ -3957,6 +6555,9 @@ export const fr: Textos = {
       vacio: 'Aucun port utilisé, ou ils n’ont pas pu être lus.',
     },
     bom: {
+      ocupado:
+        'Le fichier est en lecture seule ou ouvert dans un autre programme. Il n’a pas été modifié.',
+      explicacionResumen: 'Montre quels fichiers ont un BOM et garde une copie avant de nettoyer',
       explicacion:
         'On commence par afficher quels fichiers ont un BOM ; au nettoyage, une copie .bak-bom de chacun est enregistrée. node_modules, vendor, .git et les binaires sont ignorés.',
       elegirArchivos: 'Choisir des fichiers',
@@ -3972,6 +6573,18 @@ export const fr: Textos = {
       copia: 'Copie',
     },
     certificados: {
+      nombreInvalido: (nombre: string): string =>
+        `« ${nombre} » n’est ni un nom ni une IP valide : utilisez des lettres sans accents, des chiffres et des tirets (sans espaces ni symboles).`,
+      comodinInvalido: (nombre: string): string =>
+        `« ${nombre} » n’est pas un joker valide : utilisez *. au début et un domaine de deux parties ou plus (par exemple *.monsite.test).`,
+      ipInvalida: (nombre: string): string =>
+        `« ${nombre} » n’est pas une IP valide : chaque nombre va de 0 à 255.`,
+      demasiadoLargo: (nombre: string): string =>
+        `« ${nombre} » est trop long : 253 caractères au maximum au total et 63 par partie entre les points.`,
+      sinCa:
+        'L’autorité de certification (CA) de WolfCore Dev est absente : installez-la pour pouvoir émettre des certificats.',
+      instalarCa: 'Installer la CA',
+      explicacionResumen: 'Signe un certificat avec l’autorité locale de WolfCore Dev',
       explicacion:
         'Signe un certificat avec la CA locale de WolfCore Dev. Le .crt est enregistré où vous voulez et la clé (.key) à côté ; la clé ne passe jamais par l’interface.',
       dominios: 'Noms ou IP (séparés par un espace, une virgule ou un saut de ligne)',
@@ -4012,6 +6625,8 @@ export const fr: Textos = {
       numeros: '0-9',
       simbolos: 'Symboles',
       jwt: 'Décoder un JWT',
+      jwtVence: (fecha: string) => 'Expire le : ' + fecha,
+      jwtEmitido: (fecha: string) => 'Émis le : ' + fecha,
       jwtToken: 'Jeton',
       cabecera: 'En-tête',
       carga: 'Contenu (payload)',
@@ -4022,6 +6637,7 @@ export const fr: Textos = {
       salida: 'Résultat',
     },
     markdown: {
+      copiarHtml: 'Copier le HTML',
       entrada: 'Markdown',
       vista: 'Aperçu',
       ejemplo:
@@ -4031,6 +6647,294 @@ export const fr: Textos = {
       imagenOmitida: (alt: string) => `[image${alt ? ` : ${alt}` : ''}]`,
     },
     entorno: {
+      editorPath: {
+        riesgoCarpeta:
+          'Un programme sans droits d’administrateur peut modifier ce dossier ; l’ajouter au PATH du système est risqué.',
+        abrirRespaldo: 'Ouvrir la copie comme proposition',
+        respaldoAjeno:
+          'Cette copie date d’une session précédente : elle ne s’applique pas en un clic. Ouvrez-la comme proposition et enregistrez-la normalement (aperçu, « Oui » et autorisation d’administrateur).',
+        rutaRealDe: 'Chemin réel : {ruta}',
+        deshacerVista: 'Voici ce qui sera enregistré si vous confirmez :',
+        razones: {
+          vacia: 'vide',
+          punto_y_coma: 'contient « ; »',
+          comillas: 'contient des guillemets',
+          control: 'contient des caractères de contrôle',
+          caracteres: 'contient des caractères non valides (< > | ? *)',
+          porcentaje: 'un « % » sans pareil',
+          larga: 'est trop longue',
+        },
+        ayuda:
+          'Chaque ligne est un dossier du PATH. « Valeur » est ce qui est enregistré (avec %VARIABLES%) et « Chemin réel » le résultat une fois développé. Les modifications ne sont enregistrées qu’en cliquant sur « Enregistrer ».',
+        ambitoUsuario: 'Utilisateur',
+        ambitoSistema: 'Système',
+        sistemaAviso:
+          'Le PATH du système concerne tous les utilisateurs de cet ordinateur. Ici il est en lecture seule : pour le modifier, cliquez sur « Modifier » puis, à l’enregistrement, confirmez par « Oui » et acceptez l’autorisation d’administrateur de Windows.',
+        editarSistema: 'Modifier',
+        colValor: 'Valeur',
+        colReal: 'Chemin réel',
+        colEstado: 'État',
+        noExiste: 'N’existe pas',
+        repetida: 'En double',
+        sinVariable: 'Variable non définie',
+        red: 'Chemin réseau (non vérifié)',
+        subir: 'Monter',
+        bajar: 'Descendre',
+        editar: 'Modifier',
+        borrar: 'Supprimer',
+        aceptar: 'OK',
+        anadirCarpeta: 'Ajouter un dossier…',
+        anadirEscrita: 'Ou saisissez un chemin ou %VARIABLE%\\dossier',
+        anadir: 'Ajouter',
+        quitarInexistentes: 'Retirer les inexistants ({n})',
+        quitarRepetidas: 'Retirer les doublons ({n})',
+        recargar: 'Recharger',
+        abrirVariables: 'Ouvrir les variables d’environnement',
+        resultado: 'Résultat',
+        longitud: '{n} caractères sur {max}',
+        longitudAviso: 'Plus de {n} caractères : certains anciens programmes le tronquent.',
+        excede:
+          'Dépasse le maximum de {n} caractères : impossible d’enregistrer. Supprimez des entrées.',
+        cambios: 'Modifications',
+        agregada: 'Ajoutée',
+        quitada: 'Retirée',
+        movida: 'Déplacée',
+        sinCambios: 'Aucune modification non enregistrée.',
+        invalida: 'Entrée non valide : {razon}',
+        guardar: 'Enregistrer',
+        cancelar: 'Annuler',
+        deshacer: 'Annuler le dernier enregistrement',
+        respaldoFecha: 'Dernière sauvegarde : {fecha}',
+        guardado: 'Enregistré. Une sauvegarde datée de la valeur précédente a été créée.',
+        terminales:
+          'Les terminaux déjà ouverts ne voient pas le changement : ouvrez un nouveau terminal.',
+        sistemaTitulo: 'Modifier le PATH du SYSTÈME ?',
+        sistemaTexto:
+          'Cela concerne tous les utilisateurs de cet ordinateur. Windows demandera l’autorisation d’administrateur. Une copie datée de la valeur actuelle est d’abord enregistrée et vous pourrez annuler d’ici.',
+        sistemaSi: 'Oui, modifier le PATH du système',
+        deshacerTitulo: 'Annuler le dernier enregistrement ?',
+        deshacerTexto:
+          'La valeur de la sauvegarde du {fecha} sera restaurée. La valeur actuelle est aussi sauvegardée : vous pourrez annuler à nouveau.',
+        deshacerSi: 'Oui, annuler',
+        vacio: 'Le PATH est vide.',
+      },
+      discos: {
+        repuestoValor: '{n} % (alarme du fabricant : {u} %)',
+        ficha: {
+          estimadoWolf: 'Estimation de WolfCore',
+          estados: {
+            ok: 'Correct',
+            atencion: 'Attention',
+            critico: 'Critique',
+            sinDato: 'Sans donnée',
+          },
+          recomendacion: {
+            excelente: 'Rien à faire. Continuez vos sauvegardes habituelles.',
+            buena: 'Continuez à sauvegarder l’essentiel et consultez cet écran de temps en temps.',
+            regular: 'Faites bientôt une sauvegarde et vérifiez ce disque plus souvent.',
+            mala: 'Sauvegardez dès maintenant tout ce qui est important et prévoyez son remplacement.',
+            noDisponible:
+              'Sans données, rien de précis ne peut être recommandé ; faites vos sauvegardes comme d’habitude.',
+          },
+          explicacion: {
+            excelente:
+              'Le disque est en très bon état : Windows ne voit aucun problème et il n’y a aucun signe d’usure.',
+            buena:
+              'Le disque fonctionne bien. Il y a une usure normale due à l’usage, mais rien d’inquiétant.',
+            regular:
+              'Le disque présente des avertissements (usure, température ou erreurs). Il fonctionne encore, mais il faut le surveiller.',
+            mala: 'Le disque montre des signes sérieux de défaillance. Il peut cesser de fonctionner à tout moment.',
+            noDisponible:
+              'Windows n’a pas fourni assez de données pour évaluer ce disque. Vous pouvez essayer la lecture avec les droits d’administrateur.',
+          },
+          niveles: {
+            excelente: 'Excellente',
+            buena: 'Bonne',
+            regular: 'Moyenne',
+            mala: 'Mauvaise',
+            noDisponible: 'Indisponible',
+          },
+          salud: 'Santé',
+          rendimiento: 'Performances',
+          estimado: 'Estimé',
+          tiempoEncendido: 'Durée de fonctionnement (jours)',
+          escrito: 'Total des données écrites',
+          escritoMotivo:
+            'Windows ne fournit pas cette donnée sans un programme de lecture S.M.A.R.T. complet. Cet outil n’installe rien et ne demande pas d’autres autorisations pour l’obtenir.',
+          vidaRestante: 'Durée de vie restante estimée (années)',
+          vidaAgotada: 'Épuisée',
+          vidaSinBase:
+            'Impossible à estimer pour l’instant : l’usure mesurée est de 0 % ou des données manquent.',
+          vidaHdd: 'Sans objet : un disque dur ne signale pas d’usure.',
+          vidaUsada: 'Durée de vie utilisée',
+          estimacion:
+            'La santé et les performances sont des estimations indicatives calculées à partir de ce que fournit Windows (état, température, erreurs et usure). Ce ne sont ni une valeur du fabricant ni un test de vitesse.',
+          rendimientoSin:
+            'Sans lecture de la température ni des erreurs, il n’y a pas de base pour l’estimer.',
+          atributos: 'Attributs fournis par Windows (type S.M.A.R.T.)',
+          colAtributo: 'Attribut',
+          colValor: 'Valeur',
+          colEstado: 'État',
+        },
+        titulo: 'Santé des disques',
+        intro:
+          'L’état de chaque disque selon Windows, sans rien installer. Lecture seule : rien n’est modifié sur les disques.',
+        actualizar: 'Actualiser',
+        leerAdmin: 'Lire avec les droits d’administrateur',
+        leerAdminAyuda:
+          'Windows demandera votre autorisation (UAC) uniquement lorsque vous cliquerez sur ce bouton. Il ne fait que lire des données et ne se déclenche jamais de lui-même.',
+        sinDiscos: 'Windows n’a signalé aucun disque physique.',
+        numeroDisco: 'Disque {n}',
+        unidades: 'Lecteurs : {u}',
+        sinUnidades: 'Sans lettre de lecteur',
+        formato: {
+          particion: 'Table de partitions',
+          sistemaArchivos: 'Système de fichiers',
+          ayuda: {
+            gpt: 'GPT est le format moderne : il gère les disques de plus de 2 To et de nombreuses partitions, et c’est celui des ordinateurs à démarrage UEFI.',
+            mbr: 'MBR est l’ancien format : il n’exploite que 2 To et 4 partitions principales ; il sert aux ordinateurs à démarrage BIOS classique.',
+            raw: 'RAW : le disque n’est pas initialisé (il n’a pas encore de table de partitions).',
+          },
+        },
+        datosWolf: 'Données de WolfCore Dev',
+        proyectos: 'Projets',
+        tipoDesconocido: 'Type non indiqué',
+        veredictos: {
+          bien: 'Bon',
+          atencion: 'Attention',
+          critico: 'Critique',
+          no_disponible: 'Indisponible',
+        },
+        motivos: {
+          repuesto_bajo:
+            "La réserve disponible du NVMe est tombée à {repuesto} % (l'alarme du fabricant est à {umbralRepuesto} %).",
+          errores_medio:
+            "Le disque NVMe enregistre {medio} erreurs de support et d'intégrité des données.",
+          aviso_nvme:
+            'Le disque NVMe a déclenché sa propre alerte critique (réserve faible, température, fiabilité dégradée ou lecture seule).',
+          estado_warning: 'Windows signale l’état « Warning » (avertissement).',
+          estado_unhealthy: 'Windows signale l’état « Unhealthy » (défaillant).',
+          estado_operacional: 'L’état opérationnel indique une défaillance ({estado}).',
+          errores_sin_corregir:
+            'Il y a des erreurs non corrigées (lecture : {lectura}, écriture : {escritura}).',
+          prediccion_fallo: 'Le disque prédit une panne (SMART).',
+          desgaste: 'Usure de {desgaste} % (seuil : {umbral} %).',
+          temperatura: 'Température de {temperatura} °C (limite : {limite} °C).',
+          errores_corregidos_suben:
+            'Les erreurs de lecture corrigées ont augmenté depuis la lecture précédente ({cantidad} au total).',
+        },
+        contadores: {
+          repuesto: 'Réserve disponible (NVMe)',
+          usoVida: 'Durée de vie utilisée (NVMe)',
+          erroresMedio: "Erreurs de support et d'intégrité (NVMe)",
+          datosLeidos: 'Total des données lues (NVMe)',
+          apagados: 'Arrêts non sécurisés (NVMe)',
+          temperatura: 'Température',
+          desgaste: 'Usure',
+          lecturaCorregidos: 'Erreurs de lecture corrigées',
+          lecturaNoCorregidos: 'Erreurs de lecture non corrigées',
+          escrituraCorregidos: 'Erreurs d’écriture corrigées',
+          escrituraNoCorregidos: 'Erreurs d’écriture non corrigées',
+          horas: 'Heures de fonctionnement',
+          prediccion: 'Prédiction de panne',
+        },
+        noDisponible: 'Indisponible',
+        noDisponibleMotivo: 'Indisponible ({motivo})',
+        motivoSin: {
+          admin: 'nécessite les droits d’administrateur',
+          bus: 'ce type de connexion (USB ou RAID) n’expose pas de compteurs',
+          no_soportado: 'le disque ou son contrôleur ne les prend pas en charge',
+          no_leidos: 'Windows n’a renvoyé aucune valeur',
+        },
+        prediccionSin: {
+          sin_acceso: 'nécessite les droits d’administrateur',
+          no_disponible: 'cet ordinateur ne la propose pas',
+        },
+        prediccionSinFallo: 'Aucune panne prévue',
+        prediccionFallo: 'Panne prévue',
+        bienSoloEstado: 'Bon (uniquement l’état indiqué par Windows)',
+        noAplicaHdd: 'Sans objet (HDD)',
+        ultimoDatoAdmin: 'Dernières données avec les droits d’administrateur : {fecha}',
+        ultimoDatoContadores: 'Dernières données des compteurs : {fecha}',
+        horasValor: '{n} h',
+        criterios: {
+          titulo: 'Comment le verdict est-il établi ?',
+          critico:
+            'Critique : Windows signale l’état Warning ou Unhealthy ou une défaillance opérationnelle, il y a des erreurs non corrigées ou le disque prédit une panne.',
+          atencion:
+            'Attention : usure de {desgaste} % ou plus, température supérieure au maximum du fabricant (à défaut, {ssd} °C ou plus sur SSD et NVMe, {hdd} °C ou plus sur disque dur) ou erreurs de lecture corrigées en hausse par rapport à la lecture précédente.',
+          bien: 'Bon : état Healthy et rien de ce qui précède.',
+          noDisponible: 'Indisponible : Windows n’a pas fourni assez de données sur ce disque.',
+        },
+        sinAdmin: {
+          titulo: 'Certaines données ne sont visibles que par un administrateur',
+          texto:
+            'Windows ne fournit la température, les heures de fonctionnement et les erreurs de lecture qu’à un programme disposant des droits d’administrateur. C’est pourquoi « Performances » et d’autres données apparaissent comme « Non disponible ». Ce n’est pas une panne du disque.',
+          conocido:
+            'Sans ces droits, vous voyez tout de même : modèle, type, connexion, taille, partitions et état de santé (ci-dessus).',
+        },
+        leidoAdmin: 'Données lues avec les droits d’administrateur.',
+        requiereAdminAviso:
+          'Certaines données nécessitent les droits d’administrateur. Vous pouvez les lire avec le bouton ci-dessus : Windows ne demandera votre autorisation qu’à ce moment-là.',
+        nota: 'Cette lecture est indicative et ne garantit rien : un bon signe n’empêche pas une panne. Conservez des sauvegardes de l’essentiel.',
+        privacidad: 'Les numéros de série et les identifiants uniques ne sont ni lus ni affichés.',
+      },
+      eventosDisco: {
+        titulo: 'Événements du disque',
+        intro:
+          'Entrées du journal System de Windows concernant les disques au cours des {dias} derniers jours. Lecture seule.',
+        actualizar: 'Actualiser les événements',
+        copiar: 'Copier les événements',
+        copiado: 'Événements copiés',
+        vacio: 'Aucun événement de disque au cours des {dias} derniers jours.',
+        sinDisco: 'Disque non indiqué',
+        disco: 'Disque {n}',
+        unidad: 'Lecteur {u}',
+        gravedad: {
+          info: 'Information',
+          aviso: 'Avertissement',
+          critico: 'Critique',
+        },
+        explicaciones: {
+          disco_7: 'Le disque comporte un bloc défectueux.',
+          disco_11: 'Le contrôleur a détecté une erreur sur le disque.',
+          disco_51: 'Une erreur est survenue sur le disque pendant une opération de pagination.',
+          disco_52: 'Le disque prédit qu’il va tomber en panne.',
+          disco_55: 'Une corruption a été détectée dans le système de fichiers d’un lecteur.',
+          disco_129: 'Windows a dû réinitialiser le contrôleur du disque, qui ne répondait plus.',
+          disco_98: 'Windows a vérifié le volume : il est en bon état.',
+          disco_140:
+            'Le système n’a pas pu écrire les données dans le journal des transactions du volume ; une corruption est possible.',
+          disco_153: 'Une opération sur le disque a échoué et a été retentée.',
+          disco_157: 'Le disque a été déconnecté de manière inattendue.',
+        },
+        tope: '{n} événements au maximum sont affichés.',
+        cabeceraCopia: 'Événements du disque ({dias} derniers jours)',
+      },
+      equipo: {
+        titulo: 'Mon ordinateur',
+        copiarResumen: 'Copier le résumé',
+        resumenCopiado: 'Résumé copié',
+        privacidad: 'Le résumé ne contient ni numéro de série ni identifiant unique.',
+        desconocido: 'inconnu',
+        sinGpu: 'Aucune détectée',
+        so: 'Système d’exploitation',
+        cpu: 'Processeur',
+        ram: 'Mémoire RAM',
+        gpu: 'Carte graphique',
+        placa: 'Carte mère',
+        disco: 'Disque {u}',
+        compilacion: 'build {n}',
+        nucleosHilos: '{n} cœurs, {h} threads',
+        ramDetalle: '{total} au total, {libre} libres',
+        vram: '{v} de VRAM',
+        discoDetalle: '{libre} libres sur {total}',
+        ssd: 'SSD',
+        nvme: 'SSD NVMe',
+        hdd: 'HDD',
+        resumenTitulo: 'Résumé de l’ordinateur · WolfCore Dev {v}',
+        resumenTituloSinVersion: 'Résumé de l’ordinateur · WolfCore Dev',
+      },
       aplicacion: 'Version de WolfCore Dev',
       navegador: 'Moteur de l’interface',
       plataforma: 'Plateforme',
@@ -4089,6 +6993,21 @@ export const fr: Textos = {
         `dans ${archivos} ${archivos === 1 ? 'fichier' : 'fichiers'} (${examinados} examinés)`,
     },
     compartir: {
+      instaladores:
+        "Les programmes et installateurs (.exe, .msi) sont aussi partagés au-delà de 8 Mo, s'ils en sont vraiment par leur contenu.",
+      navegadorBloquea:
+        "Chrome, Edge et SmartScreen peuvent avertir ou bloquer le téléchargement de programmes (.exe, .msi) depuis des adresses peu connues : c'est une protection du navigateur de la personne qui télécharge, pas une panne. Elle peut choisir « Conserver », ou vous pouvez envoyer le programme dans un .zip.",
+      clave: {
+        pedir: "Demander un nom d'utilisateur et un mot de passe en plus du lien",
+        usuario: "Nom d'utilisateur",
+        clave: 'Mot de passe',
+        generar: 'En générer un autre',
+        copiar: 'Copier le mot de passe',
+        ayuda:
+          'Toute personne qui ouvre le lien verra une boîte du navigateur demandant ces informations. Elles voyagent chiffrées par le tunnel (HTTPS) et WolfCore Dev ne les écrit jamais dans le journal. Transmettez-les par un autre canal, pas avec le lien.',
+      },
+      explicacionResumen:
+        'Publie un dossier ou un fichier sur Internet, en lecture seule et avec un lien temporaire',
       explicacion:
         'Publie sur internet, avec un lien temporaire, un dossier ou un fichier de cet ordinateur. C’est en lecture seule : celui qui a le lien peut consulter et télécharger, mais pas envoyer ni modifier quoi que ce soit. Le lien contient un code secret, expire à l’heure que vous choisissez et se ferme quand vous quittez WolfCore Dev. Les fichiers .env, les clés, le dossier .git et les sites avec des données réelles ne sont jamais partagés.',
       eleccion: 'Que partager',
@@ -4096,7 +7015,65 @@ export const fr: Textos = {
       elegirArchivo: 'Choisir un fichier…',
       elegido: 'Choisi',
       duracion: 'Arrêter le partage dans',
-      duraciones: { m15: '15 minutes', h1: '1 heure', h4: '4 heures' },
+      duraciones: {
+        m15: '15 minutes',
+        h1: '1 heure',
+        h4: '4 heures',
+        h24: '24 heures',
+        d7: '7 jours',
+      },
+      recibir: {
+        subcarpeta:
+          'Ce sera enregistré dans un nouveau sous-dossier vide (« Recibidos » avec la date et l’heure) dans celui-ci, jamais à côté de ce qu’il contient déjà.',
+        neutralizado: 'Renommé en .txt',
+        neutralizadoAyuda:
+          'Windows l’ouvrirait ou l’interpréterait rien qu’en affichant le dossier (raccourcis, desktop.ini…) : .txt a été ajouté pour qu’il ne fasse rien.',
+        sinEspacio:
+          'Un dépôt a été refusé car le disque n’a pas assez d’espace libre (1 Go ou 5 % restent toujours libres).',
+        avisoTunel:
+          'Le tunnel peut limiter chaque envoi : avec Cloudflare rapide, les fichiers de plus de 100 Mo environ peuvent échouer même si la limite est plus élevée.',
+        resumen:
+          'Publie un dossier ou un fichier avec un lien temporaire, ou reçoit des fichiers d’autres personnes',
+        explicacion:
+          'Avec « Recevoir des fichiers », le lien ouvre une page de dépôt : toute personne qui l’a peut vous envoyer des fichiers dans le dossier choisi, dans les limites fixées. Les noms sont assainis, rien n’est écrasé, chaque fichier est marqué comme provenant d’internet (Windows le traite avec la prudence d’un téléchargement) et les types exécutables sont signalés. La réception expire aussi et se ferme quand vous quittez WolfCore Dev.',
+        duracion: 'Arrêter la réception dans',
+        dejar: 'Arrêter la réception',
+        cierreAyuda:
+          'Elle se ferme d’elle-même à l’expiration ou quand la limite totale est atteinte. S’il reste de la place mais que le fichier suivant ne tient pas, elle reste ouverte jusqu’à l’expiration ou jusqu’à ce que vous la fermiez.',
+        sinMarca: 'Sans marque internet',
+        activar: 'Recevoir des fichiers au lieu de partager',
+        aviso:
+          'Toute personne disposant du lien pourra déposer des fichiers dans le dossier choisi, dans les limites que vous fixez. Ce qui arrive peut contenir des virus : n’ouvrez rien d’inattendu, surtout ce qui est marqué comme exécutable.',
+        destino: 'Dossier de destination',
+        elegirDestino: 'Choisir le dossier de destination…',
+        topeArchivo: 'Limite par fichier (Mo)',
+        topeTotal: 'Limite totale (Mo)',
+        topesAyuda:
+          'À la limite totale, ou à l’heure d’expiration, la réception se ferme d’elle-même. Les noms sont assainis et rien n’est écrasé : si le nom existe, (1), (2)… est ajouté.',
+        topeInvalido: 'La limite par fichier ne peut pas dépasser la limite totale.',
+        iniciar: 'Recevoir…',
+        vacioTitulo: 'Aucune réception en cours',
+        vacioTexto:
+          'Choisissez le dossier où sera enregistré ce qu’on vous envoie. Rien ne s’ouvre avant votre confirmation.',
+        confirmarTitulo: 'Recevoir des fichiers depuis internet',
+        confirmarPregunta: 'Ouvrir une page de dépôt sur internet ?',
+        confirmarAviso: (dur: string, total: string) =>
+          `Pendant ${dur} à partir du moment où le lien est prêt, toute personne disposant du lien pourra déposer jusqu’à ${total} dans ce dossier.`,
+        confirmarBoton: 'Ouvrir la page de dépôt',
+        activa: 'Réception de fichiers',
+        contador: (archivos: number, recibido: string, total: string) =>
+          `Fichiers : ${archivos} · ${recibido} sur ${total}`,
+        porArchivo: (max: string) => `jusqu’à ${max} par fichier`,
+        abrirCarpeta: 'Ouvrir le dossier',
+        recibidos: 'Fichiers reçus',
+        vacioRecibidos: 'Rien n’est encore arrivé.',
+        ejecutable: 'Exécutable',
+        ejecutableAyuda:
+          'Les fichiers marqués comme exécutables peuvent exécuter du code à l’ouverture : ouvrez-les seulement si vous les attendiez et faites confiance à l’expéditeur.',
+        col: { hora: 'Heure', nombre: 'Nom', tamano: 'Taille' },
+        finTope: 'La limite a été atteinte : la page de dépôt et le tunnel ont été fermés.',
+        venceFecha: (cuando: string, restan: string) => `Expire le ${cuando} (${restan})`,
+      },
       tunel: 'Tunnel',
       tuneles: {
         'cloudflare-rapido': 'Cloudflare (rapide, sans compte)',
@@ -4105,6 +7082,67 @@ export const fr: Textos = {
       ngrokSinToken:
         'ngrok a besoin de votre jeton : enregistrez-le dans les options du tunnel d’un site.',
       compartir: 'Partager…',
+      modo: {
+        enlace: 'Lien (tunnel)',
+        ftp: 'Réseau local par FTP',
+        activo: 'Actif',
+        irFtp: 'Partager sur le réseau local par FTP',
+      },
+      ftp: {
+        avisoTitulo: 'Le FTP n’est pas chiffré',
+        aviso:
+          'Le nom d’utilisateur, le mot de passe et les fichiers circulent en clair sur le réseau : n’importe qui dessus pourrait les voir. Utilisez-le uniquement sur des réseaux de confiance (domicile ou bureau). Pour Internet ou les réseaux publics, utilisez le lien avec tunnel.',
+        explicacion:
+          'Ouvre un serveur FTP uniquement pendant le partage, avec un nouvel utilisateur et un nouveau mot de passe. Les ordinateurs de votre réseau local se connectent avec un client FTP (FileZilla, WinSCP ou l’Explorateur de fichiers).',
+        soloLectura:
+          'Par défaut, il est en lecture seule : on peut voir et télécharger, mais rien modifier ni supprimer.',
+        permitirSubir: 'Autoriser l’envoi de fichiers',
+        permitirSubirAyuda:
+          'Les envois vont dans un nouveau sous-dossier « Recibidos … » du dossier partagé : noms sûrs, rien n’est écrasé, marqués comme venant d’un autre ordinateur et dans ces limites. Rien n’est supprimé ni renommé.',
+        subirSoloCarpeta: 'Pour autoriser les envois, partagez un dossier.',
+        iniciar: 'Partager par FTP…',
+        abriendo: 'Ouverture du FTP…',
+        activa: 'Partagé sur le réseau local par FTP',
+        direccion: 'Adresse',
+        copiarDireccion: 'Copier l’adresse FTP',
+        usuario: 'Utilisateur',
+        clave: 'Mot de passe',
+        mostrarClave: 'Afficher',
+        ocultarClave: 'Masquer',
+        qr: 'Code QR de l’adresse FTP',
+        qrAviso: 'Il ne contient que l’adresse : le mot de passe se saisit à la connexion.',
+        ayudaCliente:
+          'Sur l’autre ordinateur, ouvrez l’adresse dans l’Explorateur de fichiers ou un client FTP (mode passif) et saisissez l’utilisateur et le mot de passe. Si Windows pose une question sur le pare-feu, n’autorisez que les réseaux privés.',
+        subidaEn: (carpeta: string) => `Les envois sont possibles dans le dossier « ${carpeta} ».`,
+        confirmarTitulo: 'Partager sur le réseau local par FTP ?',
+        confirmarPregunta:
+          'Les ordinateurs de votre réseau local pourront voir et télécharger ceci :',
+        confirmarAviso: (duracion: string) =>
+          `Toute personne ayant l’utilisateur et le mot de passe pourra se connecter pendant ${duracion}. Le FTP n’est pas chiffré : utilisez-le uniquement sur un réseau de confiance. Vous pouvez arrêter le partage avant.`,
+        confirmarAvisoSubir: (duracion: string, total: string) =>
+          `Toute personne ayant l’utilisateur et le mot de passe pourra se connecter pendant ${duracion} et envoyer jusqu’à ${total}. Le FTP n’est pas chiffré : utilisez-le uniquement sur un réseau de confiance. Vous pouvez arrêter le partage avant.`,
+        confirmarBoton: 'Partager par FTP',
+        fin: {
+          vencio: 'Le FTP s’est fermé : le délai a expiré.',
+          tope: 'Le FTP s’est fermé : la limite de réception a été atteinte.',
+        },
+        finRed:
+          'Le FTP a été fermé : l’ordinateur a changé de réseau (autre IP locale) et l’adresse n’était plus valable. Partagez à nouveau pour obtenir la nouvelle.',
+        entradaBloqueada: 'Adresse bloquée 15 min après trop de tentatives',
+        intrusoPasv: 'Un autre ordinateur a tenté d’utiliser le canal de données (coupé)',
+        posibleIncompleto:
+          'Le FTP n’indique pas la taille totale : si l’autre ordinateur s’est coupé en cours de route, le fichier peut être incomplet. Comparez sa taille avec celle de l’original.',
+        registroAyuda:
+          'Connexions, téléchargements et envois des ordinateurs de votre réseau (jamais le mot de passe).',
+        registroVacio: 'Personne ne s’est encore connecté.',
+        entrada: 'Connexion',
+        entradaFallida: 'Connexion refusée',
+        vacio: {
+          titulo: 'Rien de partagé par FTP',
+          texto:
+            'Choisissez un dossier ou un fichier à partager avec les ordinateurs de votre réseau local.',
+        },
+      },
       sinFtp:
         'Le FTP ne se partage pas par tunnel : il circule sans chiffrement et le tunnel ne laisse passer que le HTTP.',
       vacio: {
@@ -4147,7 +7185,206 @@ export const fr: Textos = {
         sinPermiso: '(sans le bon code)',
       },
     },
+    miRed: {
+      conexion: {
+        titulo: 'Votre connexion',
+        ayuda:
+          'Comment cet ordinateur accède au réseau. Lu sur cet ordinateur sans rien envoyer sur le réseau.',
+        leyendo: 'Lecture de la connexion…',
+        sinConexion: 'Aucune connexion : aucun adaptateur n’accède au réseau.',
+        tipos: {
+          wifi: 'Wi-Fi',
+          ethernet: 'Ethernet',
+          vpn: 'VPN ou tunnel',
+          otro: 'Autre connexion',
+        },
+        enUso: 'En cours d’utilisation',
+        copiarIp: 'Copier l’IP',
+        velocidad: 'Vitesse de liaison',
+        redWifi: 'Réseau Wi-Fi',
+        red: 'Réseau',
+        mascara: 'Masque',
+        ipv6Local: 'IPv6 lien-local',
+        puerta: 'Passerelle',
+        dns: 'Serveurs DNS',
+        asignacion: 'Attribution',
+        dhcp: 'Automatique (DHCP)',
+        fija: 'Fixe (manuelle)',
+        vence: (fecha: string) => `bail jusqu’au ${fecha}`,
+        perfil: 'Profil réseau',
+        masDetalles: 'Plus de détails',
+        adaptador: 'Adaptateur',
+        mac: 'Adresse MAC',
+        servidorDhcp: 'Serveur DHCP',
+        obtenida: 'Bail obtenu',
+        otras: (cantidad: number) => `Autres connexions actives (${cantidad})`,
+        sinSalida: 'Pas d’accès au réseau par cet adaptateur',
+        ipPublica: 'IP publique',
+        verIpPublica: 'Voir l’IP publique',
+        ayudaIpPublica:
+          'En cliquant, un service externe (api.ipify.org) est interrogé pour savoir avec quelle IP vous êtes vu sur Internet. Rien n’est enregistré.',
+      },
+      explicacionResumen:
+        'Voyez votre réseau sans contrôler aucun ordinateur : lecture et consultation seulement',
+      explicacion:
+        'Consultez votre réseau sans contrôler aucun appareil : les dossiers que cet ordinateur partage, les appareils du réseau local et un test de débit. Seules la lecture et la consultation sont possibles : il n’y a ni contrôle à distance, ni bureau à distance, ni exécution sur d’autres appareils.',
+      carpetas: {
+        titulo: 'Dossiers partagés par cet ordinateur',
+        ayuda:
+          'Ce que les autres appareils du réseau peuvent ouvrir sur cet ordinateur. Les partages administratifs de Windows (C$, ADMIN$, IPC$) sont masqués et ne peuvent pas être supprimés d’ici.',
+        mostrarAdministrativas: 'Afficher les partages administratifs',
+        administrativa: 'Administratif',
+        col: {
+          nombre: 'Nom',
+          ruta: 'Dossier',
+          descripcion: 'Description',
+          usuarios: 'Connexions',
+          acciones: 'Actions',
+        },
+        dejar: 'Arrêter le partage',
+        vacioTitulo: 'Aucun dossier partagé',
+        vacioTexto: 'Aucun dossier de cet ordinateur n’est partagé sur le réseau.',
+        confirmar: {
+          titulo: 'Arrêter le partage d’un dossier',
+          pregunta: (nombre: string) => `Arrêter le partage de « ${nombre} » ?`,
+          efecto:
+            'Les autres appareils ne verront plus ce dossier. Ses fichiers ne sont ni supprimés ni déplacés.',
+          uac: 'Cette action nécessite des droits d’administrateur : Windows affichera une invite de contrôle de compte d’utilisateur (UAC) que vous devrez accepter. Si vous l’annulez ou n’y répondez pas à temps, rien n’est modifié.',
+          entiendo:
+            'Je comprends que des droits d’administrateur seront demandés et que le dossier ne sera plus partagé.',
+          boton: 'Continuer',
+        },
+        resultado: {
+          quitada: (nombre: string) => `« ${nombre} » n’est plus partagé.`,
+          cancelado: 'L’invite de Windows a été annulée : rien n’a été modifié.',
+          tiempo: 'Le délai pour accepter l’invite de Windows est écoulé : rien n’a été modifié.',
+        },
+      },
+      equipos: {
+        copiarIp: 'Copier l’IP',
+        origen: {
+          dns: 'Nom par DNS inverse',
+          netbios: 'Nom par NetBIOS',
+          mdns: 'Nom par mDNS',
+          este_equipo: 'Nom de cet ordinateur',
+        },
+        estado: {
+          enLinea: 'En ligne',
+          soloArp: 'Vu dans la table ARP',
+          esteEquipo: 'Cet ordinateur',
+          puerta: 'Passerelle',
+          ayudaSoloArp:
+            'Cet ordinateur a communiqué avec lui récemment, mais il n’a pas répondu au ping : il est peut-être éteint ou ne répond pas.',
+        },
+        titulo: 'Appareils du réseau local',
+        ayuda:
+          'La lecture utilise la table ARP de cet ordinateur (les appareils avec lesquels il a déjà communiqué) : elle est immédiate et n’envoie rien sur le réseau.',
+        leer: 'Lire le réseau',
+        redActiva: 'Réseau actif',
+        perfil: {
+          privado: 'réseau privé',
+          publico: 'réseau public',
+          dominio: 'réseau de domaine',
+          desconocido: 'profil inconnu',
+        },
+        publica:
+          'Sur les réseaux publics, les autres appareils ne sont pas explorés. Pour passer le réseau en Privé dans Windows : Paramètres › Réseau et Internet › Propriétés › Profil réseau.',
+        tunel:
+          'Le réseau actif est un VPN ou un tunnel ; les autres appareils ne sont donc pas explorés.',
+        ipEsteEquipo: 'IP de cet appareil',
+        perfilDesconocido:
+          'Impossible de vérifier si le réseau est privé ou public ; les autres appareils ne sont donc pas explorés.',
+        sinRed: 'Aucun réseau privé actif à explorer.',
+        escanear: 'Rechercher des appareils',
+        progreso: (hechos: number, total: number) => `${hechos} adresses sur ${total} vérifiées…`,
+        escaneoListo: (cantidad: number, red: string) =>
+          `Recherche terminée sur ${red} : ${cantidad} appareils dans la liste.`,
+        escaneoCancelado: (hechos: number, total: number) =>
+          `Recherche annulée après la vérification de ${hechos} adresses sur ${total}.`,
+        vacioTitulo: 'Aucun appareil à afficher',
+        vacioTexto:
+          'Cliquez sur « Lire le réseau » pour voir les appareils que cet ordinateur connaît déjà, sans rien envoyer sur le réseau. Si vous l’avez déjà fait, essayez « Rechercher des appareils ».',
+        col: {
+          estado: 'État',
+          ip: 'Adresse IP',
+          nombre: 'Nom',
+          mac: 'MAC',
+          fabricante: 'Fabricant',
+        },
+        ping: 'Envoyer un ping',
+        verCarpetas: 'Voir les dossiers',
+        confirmar: {
+          nombres:
+            'Pour trouver les noms, une requête de nom (DNS, NetBIOS et mDNS) est envoyée uniquement aux ordinateurs trouvés. Elle va par 16 et au maximum 40 adresses par seconde.',
+          titulo: 'Rechercher des appareils sur votre réseau',
+          texto: (red: string, cantidad: number) =>
+            `Un ping sera envoyé à chacune des ${cantidad} adresses de ${red}, l’une après l’autre et à débit limité, pour trouver des appareils.`,
+          adaptador: (nombre: string) => `Carte réseau : ${nombre}.`,
+          limites:
+            'Seul votre réseau privé actif est exploré (254 adresses au maximum). Aucun port n’est testé et aucun appareil n’est consulté. Vous pouvez annuler à tout moment.',
+          boton: 'Rechercher des appareils',
+        },
+      },
+      ping: {
+        resultado: (recibidos: number, enviados: number, media: number) =>
+          `${recibidos} réponses sur ${enviados} · moyenne ${media} ms`,
+        sinRespuesta: (enviados: number) => `0 sur ${enviados} · aucune réponse`,
+      },
+      recursos: {
+        titulo: (ip: string) => `Dossiers partagés de ${ip}`,
+        vacio: 'Cet appareil ne partage aucun dossier visible.',
+        ayuda:
+          'Ils s’ouvrent dans l’Explorateur de fichiers. Si l’appareil demande un nom d’utilisateur et un mot de passe, c’est Windows qui les demande, pas cette application.',
+        abrir: 'Ouvrir',
+        fallo: {
+          denegado: 'L’appareil ne permet pas de voir ses dossiers sans identifiants.',
+          inaccesible: 'Impossible de se connecter à l’appareil.',
+          error: 'Impossible de consulter les dossiers de cet appareil.',
+        },
+      },
+      velocidad: {
+        titulo: 'Test de débit',
+        ayuda: (mb: number) =>
+          `Mesure la latence, le débit descendant et le débit montant de votre connexion internet. Utilise environ ${mb} Mo de données.`,
+        nota: 'Ce test mesure la vitesse réelle de votre connexion à cet instant, face à Cloudflare. Elle peut être inférieure à celle de votre abonnement (50, 100 ou 200 Mb) : le Wi-Fi, l’heure de la journée et les autres appareils connectés influent. Pour comparer, branchez l’ordinateur par câble.',
+        medir: 'Mesurer le débit',
+        fases: {
+          latencia: 'Mesure de la latence…',
+          bajada: 'Mesure du débit descendant…',
+          subida: 'Mesure du débit montant…',
+        },
+        latencia: 'Latence',
+        bajada: 'Débit descendant',
+        subida: 'Débit montant',
+        cancelada: 'Mesure annulée : les valeurs mesurées jusque-là sont affichées.',
+        incompleta: 'Une des mesures a atteint son délai : cette valeur est approximative.',
+        confirmar: {
+          titulo: 'Mesurer le débit',
+          texto: (bajada: number, subida: number, total: number) =>
+            `Environ ${bajada} Mo seront téléchargés et environ ${subida} Mo envoyés à Cloudflare (speed.cloudflare.com) : environ ${total} Mo de données au total. Si votre connexion a un forfait de données limité, tenez compte de cette consommation.`,
+          privacidad:
+            'Aucune de vos données n’est envoyée : ce qui est envoyé, ce sont des zéros. Vous pouvez annuler à tout moment.',
+          boton: 'Mesurer',
+        },
+      },
+    },
     usoDisco: {
+      mapa: {
+        ayuda:
+          'Chaque bloc est un dossier ou un fichier et sa surface est proportionnelle à l’espace qu’il occupe. Cliquez sur un dossier pour y entrer, puis utilisez « Remonter d’un niveau » ou le chemin ci-dessus pour revenir. Les couleurs indiquent le type de fichier.',
+        subir: 'Remonter d’un niveau',
+        entrar: 'Entrer dans ce dossier',
+        camino: 'Chemin actuel',
+        sinBloques:
+          'Il n’y a rien à dessiner ici : le dossier est vide ou tout ce qu’il contient est très petit.',
+        tipos: 'Couleurs par type de fichier',
+        seleccion: (nombre: string, tamano: string, delActual: string, deTotal: string) =>
+          `${nombre} : ${tamano} (${delActual} du dossier actuel, ${deTotal} du total)`,
+        bloque: (nombre: string, tamano: string, porcentaje: string) =>
+          `${nombre}, ${tamano}, ${porcentaje}`,
+      },
+      explicacionResumen:
+        'Ce qui occupe de l’espace : lit seulement les noms et les tailles, ne modifie rien',
       explicacion:
         'Montre ce qui occupe de la place sur un lecteur ou dans un dossier. Il ne lit que les noms et les tailles (jamais le contenu), ne suit ni les liens ni les jonctions et travaille dans un processus séparé. Il ne supprime, ne déplace et ne modifie rien.',
       unidades: 'Lecteurs',
@@ -4165,10 +7402,12 @@ export const fr: Textos = {
         `${total} dans ${archivos} fichiers et ${carpetas} dossiers`,
       duracion: (segundos: string) => `Durée : ${segundos} s.`,
       vistas: {
+        mapa: 'Carte',
         arbol: 'Arborescence',
         carpetas: 'Dossiers',
         archivos: 'Fichiers',
         extensiones: 'Extensions',
+        barras: 'Barres',
       },
       arbolAyuda:
         'Trié par taille. Seuls les dossiers et fichiers qui pèsent au moins 0,5 % du total sont affichés ; le reste est résumé dans « Autres ».',
@@ -4178,6 +7417,8 @@ export const fr: Textos = {
       extensionesAyuda:
         'Les 20 extensions qui occupent le plus ; le reste va dans « Autres extensions ».',
       col: {
+        tipo: 'Type',
+        uso: 'Espace utilisé',
         nombre: 'Nom',
         tamano: 'Taille',
         porcentaje: 'Du total',
@@ -4223,8 +7464,14 @@ export const fr: Textos = {
         titulo: 'Rien à compter',
         texto: 'Ce dossier ne contient aucun fichier lisible.',
       },
+      barras: {
+        ayuda:
+          'Chaque ligne est un dossier ou un fichier du dossier affiché, du plus grand au plus petit, avec son pourcentage et sa taille. Cliquez sur un dossier (marqué ›) pour y entrer et utilisez « Remonter d’un niveau » ou le chemin ci-dessus pour revenir. L’anneau ne fait que résumer la répartition.',
+        resto: (n: string, total: string) => `Et ${n} éléments plus petits (${total} au total)`,
+      },
     },
     diffCarpetas: {
+      explicacionResumen: 'Compare deux dossiers sans rien y modifier',
       explicacion:
         'Compare deux dossiers sans rien modifier dedans : ce qui n’est que dans l’un, ce qui n’est que dans l’autre et ce qui diffère. Il ne suit pas les liens et travaille dans un processus séparé.',
       carpetaA: 'Dossier A',
@@ -4285,6 +7532,24 @@ export const fr: Textos = {
       detalleAria: 'Différences du fichier',
     },
     infoArchivo: {
+      tipos: {
+        excel: 'Feuille de calcul',
+        word: 'Document texte',
+        powerpoint: 'Présentation',
+        pdf: 'Document PDF',
+        imagen: 'Image',
+        audio: 'Audio',
+        video: 'Vidéo',
+        comprimido: 'Fichier compressé',
+        codigo: 'Code',
+        texto: 'Texte',
+        ejecutable: 'Programme ou script',
+        basedatos: 'Base de données',
+        carpeta: 'Dossier',
+        otro: 'Fichier',
+      },
+      cambiar: 'Changer de fichier',
+      sueltaOtro: 'Ou déposez ici un autre fichier ou dossier.',
       elegir: 'Choisir un fichier',
       ayuda: 'Il est lu sur l’ordinateur pour calculer les hashes (200 Mo maximum).',
       nombre: 'Nom',
@@ -4294,8 +7559,36 @@ export const fr: Textos = {
       sinTipo: 'Inconnu',
       grande: 'Le fichier dépasse 200 Mo : les données sont affichées sans les hashes.',
       calculando: 'Calcul des hashes…',
+      zona: 'Déposez ici un fichier ou un dossier pour voir ses informations. Il est seulement lu : rien n’est modifié.',
+      soltarEnVentana: 'Déposez pour voir ses informations',
+      ruta: 'Chemin',
+      mime: 'Type MIME',
+      creado: 'Créé',
+      accedido: 'Dernier accès',
+      atributos: 'Attributs',
+      soloLectura: 'Lecture seule',
+      oculto: 'Masqué',
+      ninguno: 'Aucun',
+      dimensiones: 'Dimensions',
+      sensible: 'Fichier sensible : ses données sont affichées, jamais son contenu.',
+      esArchivo: 'Fichier',
+      esCarpeta: 'Dossier',
+      tamanoTotal: 'Taille totale',
+      archivos: 'Fichiers',
+      carpetas: 'Sous-dossiers',
+      analizando: 'Analyse du dossier…',
+      cancelar: 'Annuler',
+      cancelado: 'Analyse annulée.',
+      abrirDisco: 'Ouvrir dans Utilisation du disque',
+      incompleto:
+        'Certains éléments n’ont pas été comptés : liens, accès refusés ou dossiers trop volumineux.',
+      raizUnidadTitulo: 'Analyser tout le lecteur ?',
+      raizUnidadTexto:
+        'Vous allez analyser {ruta}, un lecteur entier. Cela peut être très long et parcourt tout son contenu. Continuer ?',
+      raizUnidadAnalizar: 'Analyser',
     },
     clienteHttp: {
+      mas: 'Plus',
       pestanas: {
         etiqueta: 'Sections du client HTTP',
         peticion: 'Requête',
@@ -4507,17 +7800,118 @@ export const fr: Textos = {
       vacio: 'Remplissez les champs pour voir le code.',
       alt: 'Code QR pour se connecter au réseau Wi-Fi',
       descargar: 'Télécharger le PNG',
-      descargado: 'QR enregistré',
       largo: 'Les données sont trop longues pour un code QR.',
     },
     imagenes: {
+      accionRedimensionar: 'Redimensionner',
+      accionVectorizar: 'Vectoriser en SVG',
+      accionMejorar: 'Améliorer avec l’IA',
+      redimModo: 'Comment changer la taille',
+      porPixeles: 'En pixels',
+      porPorcentaje: 'En pourcentage',
+      porDpi: 'En DPI',
+      anchoPx: 'Largeur (px)',
+      altoPx: 'Hauteur (px)',
+      mantener: 'Conserver les proportions',
+      porcentajeEtiqueta: 'Pourcentage',
+      dpiOrigen: 'DPI d’origine',
+      dpiDestino: 'DPI cible',
+      sufijoEtiqueta: 'Suffixe de la copie',
+      copiaAviso: (s) =>
+        `Une copie est enregistrée à côté de l’original avec le suffixe « ${s} ». L’original n’est jamais modifié ni écrasé ; si le nom existe déjà, (1) est ajouté.`,
+      tamanoResultado: (a, b) => `Résultat : ${a}×${b} px`,
+      redimensionar: 'Redimensionner',
+      redimensionando: 'Redimensionnement…',
+      elegirLote: 'Choisir plusieurs images…',
+      loteElegidas: (n) => (n === 1 ? '1 image choisie' : `${n} images choisies`),
+      loteProgreso: (h, total) => `Image ${h} sur ${total}`,
+      loteResumen: (ok, mal) => {
+        const c = ok === 1 ? 'Terminé : 1 copie créée' : `Terminé : ${ok} copies créées`;
+        return mal === 0 ? `${c}.` : `${c} et ${mal} en erreur.`;
+      },
+      detener: 'Arrêter',
+      copiaCreada: (archivo) => `Copie créée : ${archivo}`,
+      midiendo: 'Mesure de la vitesse de cet ordinateur…',
+      tiempoEstimado: (d) => `Durée estimée : ${d}`,
+      colores: 'Couleurs',
+      detalle: 'Détail',
+      detalleBajo: 'Faible',
+      detalleMedio: 'Moyen',
+      detalleAlto: 'Élevé',
+      vectorizar: 'Vectoriser',
+      vectorizando: 'Tracé en cours…',
+      vectorAviso:
+        'L’image est réduite à 1200 px sur son plus grand côté avant le tracé. Cela convient aux logos, dessins et captures à peu de couleurs ; une photographie donne un résultat peu fidèle et le fichier peut être lourd.',
+      trazados: (n) => (n === 1 ? '1 tracé' : `${n} tracés`),
+      guardarSvg: 'Enregistrer le SVG',
+      errorVectorizar: 'Impossible de vectoriser cette image (elle a peut-être trop de détails).',
+      sufijoVectorizada: '-vector',
+      mejoraFactor: 'Facteur',
+      mejoraTipo: 'Type d’image',
+      tipoFoto: 'Photo',
+      tipoDibujo: 'Dessin',
+      mejoraConIa: (gpu) =>
+        `L’IA s’exécutera sur votre carte graphique (${gpu}). Rien ne quitte cet ordinateur.`,
+      avisoNoInstalada:
+        'Le programme d’amélioration par IA n’est pas installé. En attendant, la méthode classique (Lanczos) est utilisée : elle agrandit l’image, mais ce n’est PAS de l’IA et elle n’invente aucun détail.',
+      avisoSinGpu:
+        'Aucune carte graphique compatible Vulkan n’a été trouvée. La méthode classique (Lanczos) est utilisée : elle agrandit l’image, mais ce n’est PAS de l’IA et elle n’invente aucun détail.',
+      avisoAlterada:
+        'Le programme d’amélioration a changé après son installation et n’est pas utilisé. La méthode classique (Lanczos) est utilisée : elle agrandit l’image, mais ce n’est PAS de l’IA.',
+      mejoraDescarga:
+        'Téléchargement facultatif du programme officiel (version GitHub du projet), vérifié par son empreinte SHA-256. Il pèse quelques Mo et vos images ne quittent pas l’ordinateur.',
+      instalarMejora: 'Installer le programme d’amélioration',
+      instalandoMejora: 'Installation…',
+      mejoraHonesta:
+        'L’IA ajoute des détails plausibles ; elle ne récupère pas ce que l’image ne contenait pas. Sur un petit texte ou des visages, elle peut inventer des traits : vérifiez le résultat.',
+      mejorar: 'Améliorer',
+      mejorando: 'Amélioration…',
+      cancelarMejora: 'Annuler',
+      mejoraCancelada: 'Amélioration annulée.',
+      resultadoIa: (s) => `Améliorée avec l’IA en ${s} s.`,
+      resultadoClasico: 'Agrandie avec la méthode classique (Lanczos). Ce n’est pas de l’IA.',
+      sufijoMejorada: '-amelioree',
       elegir: 'Choisir une image',
       ayuda:
         'Traitée sur cet ordinateur (jusqu’à 30 Mo et 12000 px par côté). L’original n’est pas modifié : le résultat est un nouveau fichier.',
       original: 'Original',
       accion: 'Que faire',
       aIco: 'Convertir en ICO',
-      aPng: 'Convertir en PNG',
+      convertir: {
+        accion: 'Convertir le format',
+        ayuda:
+          'Changez le format d’une ou plusieurs images (PNG, JPEG, GIF, WebP, BMP, AVIF, ICO ou SVG). Une copie avec la nouvelle extension est créée ; l’original n’est pas modifié et rien ne quitte cet ordinateur.',
+        formato: 'Format de sortie',
+        sinPerdida: 'Sans perte (plus lourd, identique à l’original)',
+        bmp32: 'BMP 32 bits (conserve la transparence)',
+        fondo: 'Fond pour les zones transparentes',
+        ladoSvg: 'Taille du SVG à la rastérisation (plus grand côté, px)',
+        destino: 'Enregistrer',
+        junto: 'À côté de l’original',
+        otraCarpeta: 'Dans un autre dossier…',
+        nombre: (nombre: string) =>
+          `Nom de la copie : ${nombre} (s’il existe déjà, « (1) » est ajouté).`,
+        boton: 'Convertir',
+        convirtiendo: 'Conversion…',
+        archivo: 'Fichier créé',
+        notas: 'Remarques',
+        avisos: {
+          vectorial: 'Le SVG devient une image en pixels de la taille choisie.',
+          animacion: 'Seule la première image d’un GIF animé est convertie.',
+          transparencia:
+            'Ce format n’a pas de transparence : les zones transparentes sont remplies avec la couleur de fond.',
+          calidad:
+            'Compression avec perte : moins de qualité, fichier plus petit et moins de détails.',
+          paleta: 'Le GIF accepte au plus 256 couleurs et une transparence tout ou rien.',
+        },
+        avisosCortos: {
+          vectorial: 'rastérisé',
+          animacion: 'première image seulement',
+          transparencia: 'transparence sur le fond',
+          calidad: 'avec perte',
+          paleta: '256 couleurs',
+        },
+      },
       comprimir: 'Compresser',
       tamanos: 'Tailles de l’ICO',
       formato: 'Format',
@@ -4532,7 +7926,6 @@ export const fr: Textos = {
         'Le résultat n’est pas plus léger que l’original : essayez une autre qualité ou un autre format.',
       errorAbrir: 'Impossible d’ouvrir l’image sur cet ordinateur.',
       errorProcesar: 'Impossible de traiter l’image.',
-      sufijoConvertida: '-convertie',
       sufijoComprimida: '-compressee',
       nombreCaptura: 'capture-d-ecran',
       dimensiones: (ancho: number, alto: number) => `${ancho}×${alto} px`,
@@ -4576,6 +7969,53 @@ export const fr: Textos = {
       guardado: (archivo: string) => `Enregistré dans ${archivo}`,
     },
     conversor: {
+      motorAyudaResumen: "Ce que WolfCore Dev convertit seul et ce qu'ajoute LibreOffice",
+      necesitaMotor: 'Nécessite LibreOffice',
+      aproximada: 'La mise en page peut changer',
+      variasPaginas: 'Un PDF de plusieurs pages est enregistré en .zip avec une image par page.',
+      avisoMotor:
+        'Cette conversion nécessite LibreOffice. Téléchargez-le plus bas (moteur facultatif) ou choisissez une autre conversion.',
+      cancelar: 'Annuler la conversion',
+      pdfTitulo: 'Outils PDF',
+      pdfAyuda:
+        'Tout se passe sur cet ordinateur et un nouveau fichier est toujours créé : les originaux ne sont jamais modifiés.',
+      unir: 'Fusionner des PDF',
+      unirAyuda: "Réunit plusieurs PDF en un seul, dans l'ordre de la liste.",
+      dividir: 'Diviser un PDF',
+      dividirAyuda:
+        'Sépare un PDF par pages ou plages ; plusieurs parties sont placées dans un .zip.',
+      comprimir: 'Compresser un PDF',
+      comprimirAyuda: "Le réenregistre plus léger ; s'il ne pèse pas moins, rien n'est créé.",
+      rotar: 'Pivoter un PDF',
+      rotarAyuda: 'Fait pivoter toutes les pages ou seulement celles indiquées.',
+      agregarPdf: 'Ajouter des PDF',
+      subir: 'Monter',
+      bajar: 'Descendre',
+      paginas: 'Pages (facultatif)',
+      paginasAyuda:
+        'Par exemple 1-3, 5. Vide : toutes les pages (en Diviser, une partie par page).',
+      grados: 'Rotation',
+      unirBoton: 'Fusionner et enregistrer…',
+      dividirBoton: 'Diviser et enregistrer…',
+      rotarBoton: 'Pivoter et enregistrer…',
+      motorTitulo: 'Moteur LibreOffice (facultatif)',
+      motorSistema: 'Utilisation du LibreOffice installé sur cet ordinateur.',
+      motorPropio: (v: string) => `Utilisation du LibreOffice téléchargé par WolfCore Dev (${v}).`,
+      motorNinguno:
+        "Il n'y a pas de moteur LibreOffice : seules les conversions que WolfCore Dev fait seul sont disponibles.",
+      motorAyuda:
+        'Sans le moteur, WolfCore Dev convertit seul : Word vers HTML, Markdown et texte ; Excel et CSV entre eux ; Markdown et HTML vers PDF ; PDF vers texte, JPG et PNG ; et les images entre elles. LibreOffice ajoute Word vers PDF et ODT, Excel vers PDF, ODS et HTML, PowerPoint vers PDF, ODS vers Excel, PDF et CSV, et PDF vers Word (la mise en page peut changer).',
+      motorOficial:
+        'Le MSI officiel de The Document Foundation est téléchargé, son empreinte SHA-256 est vérifiée et il est extrait sans être installé (sans administrateur).',
+      motorDescargar: (mb: number) => `Télécharger LibreOffice (${mb} Mo)`,
+      motorDescargando: 'Téléchargement et préparation… cela peut prendre plusieurs minutes.',
+      motorQuitar: 'Retirer le moteur téléchargé',
+      motorListo: 'LibreOffice est prêt à convertir.',
+      motorQuitado: 'Moteur retiré.',
+      cuadriculaGrados90: '90° vers la droite',
+      cuadriculaGrados180: '180°',
+      cuadriculaGrados270: '90° vers la gauche',
+      avisoLibreOfficeResumen: 'Cette conversion utilise LibreOffice, déjà installé',
       ayuda:
         'La conversion se fait sur cet ordinateur : le document n’est envoyé nulle part. L’original n’est pas modifié ; le résultat est un nouveau fichier et un fichier existant n’est jamais écrasé.',
       elegir: 'Choisir un document',
@@ -4594,7 +8034,6 @@ export const fr: Textos = {
     },
     contrasenas: {
       pestanaFortaleza: 'Robustesse',
-      pestanaAuditar: 'Auditer une base',
       fortaleza: {
         etiqueta: 'Mot de passe à mesurer',
         marcador: 'Saisissez un mot de passe',
@@ -4633,106 +8072,128 @@ export const fr: Textos = {
             "On peut être en sécurité sans symboles ni chiffres : c'est la longueur qui compte.",
         },
       },
-      auditar: {
-        limite:
-          "Cela ne détecte que les mots de passe très courants : chaque hash est comparé à une courte liste d'environ 200. Ce n'est ni une attaque ni un test par force brute. Un compte non signalé n'a pas forcément un bon mot de passe.",
-        privacidad:
-          "Le mot de passe qui correspond n'est jamais affiché, et la lecture se fait avec un utilisateur temporaire en lecture seule (sur PostgreSQL, avec la session en lecture seule). À utiliser uniquement sur vos propres bases.",
-        motor: 'Moteur',
-        base: 'Base de données',
-        tabla: 'Table',
-        columnaUsuario: "Colonne de l'utilisateur",
-        columnaHash: 'Colonne du hash',
-        tablaMarcador: 'users',
-        usuarioMarcador: 'email',
-        hashMarcador: 'password',
-        apagado: 'Démarrez le serveur depuis Bases de données pour examiner ses bases.',
-        sinBases: "Il n'y a aucune base sur ce serveur.",
-        sinMotores: "Il n'y a pas de serveur MySQL, MariaDB ou PostgreSQL propre.",
-        revisar: 'Examiner',
-        revisando: 'Examen en cours…',
-        resumen: (r: number, d: number) =>
-          `${r} ${r === 1 ? 'compte examiné' : 'comptes examinés'} · ${d} ${d === 1 ? 'faible' : 'faibles'}`,
-        sinDebiles: 'Aucun compte examiné ne correspond à un mot de passe très courant.',
-        noRevisables: (n: number) =>
-          `${n} ${n === 1 ? "compte n'a pas pu être examiné" : "comptes n'ont pas pu être examinés"} :`,
-        truncado:
-          "L'examen s'est arrêté à la limite de 10 000 lignes ou de 60 secondes : des comptes n'ont pas été examinés.",
-        usuario: 'Utilisateur',
-        motivo: 'Motif',
-        accion: 'Action',
-        motivos: {
-          comun: 'Mot de passe très courant',
-          formato_debil: 'Format faible (md5 ou sha1 sans sel)',
-        },
-        restablecer: 'Réinitialiser',
-        mas: (n: number) => `et ${n} de plus (les 200 premiers sont affichés)`,
-        esquema: 'Schéma (PostgreSQL)',
-        esquemaMarcador: 'public',
-        cancelar: 'Annuler',
-        cancelando: 'Annulation…',
-        cancelada: 'Audit annulé.',
-        progreso: (a: number, b: number) => `${a} sur ${b} examinés`,
-        tiposNoRevisables: {
-          vacio: 'hash vide',
-          md5crypt: 'md5crypt ($1$)',
-          sha256crypt: 'sha256crypt ($5$)',
-          sha512crypt: 'sha512crypt ($6$)',
-          scrypt: 'scrypt',
-          argon2: 'Argon2 (indisponible sur cet ordinateur ou paramètres au-delà de la limite)',
-          bcrypt_otro: 'bcrypt avec un coût hors limites ou variante $2x$',
-          pbkdf2_otro: 'PBKDF2 avec des paramètres au-delà de la limite',
-          ldap: 'format LDAP ({SHA}…)',
-          otro: 'format inconnu',
-        },
-        rlsActiva:
-          "La table a la sécurité au niveau des lignes (RLS) : l'audit ne voit que les lignes que la politique autorise au rôle limité, il peut donc manquer des comptes.",
-        falsoPositivo:
-          "Une valeur de 32 ou 40 caractères hexadécimaux est prise pour du md5 ou du sha1, mais ce peut être autre chose (un jeton, par exemple). Si la colonne ne stocke pas de mots de passe, le résultat n'a aucune valeur.",
+      pestanaGenerar: 'Générer',
+    },
+    nit: {
+      explicacionResumen: 'Comment le chiffre de contrôle est calculé',
+      explicacion:
+        'La DIAN multiplie chaque chiffre du NIT, de droite à gauche, par 3, 7, 13, 17, 19, 23, 29, 37, 41, 43, 47, 53, 59, 67 et 71, additionne les produits et divise par 11. Si le reste vaut 0 ou 1, c’est le chiffre ; sinon, le chiffre est 11 moins le reste. Le calcul se fait ici même : le RUT n’est pas consulté.',
+      etiqueta: 'NIT (sans le chiffre de contrôle)',
+      marcador: 'Ex. : 800.197.268',
+      formatos:
+        'Vous pouvez le saisir avec des points, des virgules ou des espaces. Si vous ajoutez un tiret et un chiffre (800197268-4), ce chiffre est vérifié.',
+      dv: 'Chiffre de contrôle',
+      completo: 'NIT complet',
+      copiar: 'Copier le NIT',
+      copiarSinPuntos: (nit) => `Copier ${nit}`,
+      dvCorrecto: (dv) => `Le chiffre saisi (${dv}) est correct.`,
+      dvIncorrecto: (escrito, correcto) =>
+        `Le chiffre saisi (${escrito}) ne correspond pas : le bon est ${correcto}.`,
+      errores: {
+        caracteres:
+          'Saisissez uniquement des chiffres (points, virgules, espaces et un tiret avant le chiffre de contrôle sont admis).',
+        largo: 'Un NIT compte au plus 15 chiffres.',
+        dv: 'Un seul chiffre après le tiret.',
       },
-      restablecer: {
-        titulo: (u: string) => `Réinitialiser le mot de passe de ${u}`,
-        ayuda:
-          'Un mot de passe ne se récupère pas : on en définit un nouveau. Avant, un instantané de la base est pris et une copie de la ligne est enregistrée.',
-        cargando: "Préparation de l'aperçu…",
-        sentencia: "Sera exécuté (les valeurs sont envoyées à part et ne s'affichent pas)",
-        formatoActual: (f: string) => `Format actuel : ${f}`,
-        cambiaFormato:
-          "Le compte passera à bcrypt : l'application doit pouvoir le vérifier (par exemple avec password_verify) ; sinon personne ne pourra se connecter avec ce compte.",
-        nueva: 'Nouveau mot de passe',
-        generar: 'En générer un',
-        mostrar: 'Afficher',
-        ocultar: 'Masquer',
-        anotar: "Notez-le maintenant : il n'est plus affiché ni enregistré.",
-        escribaUsuario: (u: string) => `Pour confirmer, saisissez l'utilisateur : ${u}`,
-        confirmar: 'Réinitialiser le mot de passe',
-        cancelar: 'Annuler',
-        cerrar: 'Fermer',
-        hecho: 'Mot de passe réinitialisé.',
-        copiaFila: 'Copie de la ligne (identification et ancien hash, conservée 30 jours) :',
-        instantanea: 'Instantané de la base pris avant :',
-        instantaneaAyuda: 'Vous pouvez y revenir depuis Bases de données › Instantanés.',
-        aBcrypt:
-          "Passer à bcrypt : seulement si l'application utilise password_verify ou équivalent",
-        avisoLegado:
-          "Ce hash est du md5 ou du sha1 sans sel et garde ce format. Si l'application stocke le sel à part (dans une autre colonne ou une constante), le hash ne peut pas être reproduit et le nouveau mot de passe ne permettrait pas de se connecter.",
-        datosReales: {
-          titulo: 'Base avec données réelles',
-          texto:
-            'Cette base appartient à un site marqué avec des données réelles de clients : réinitialiser un mot de passe modifie un vrai compte.',
-          casilla:
-            'Je comprends que ce sont des données réelles et je veux réinitialiser ce mot de passe',
-        },
-        rlsActiva:
-          'La table a la sécurité au niveau des lignes (RLS) : si la politique masque ce compte au rôle limité, il ne pourra pas être réinitialisé.',
-        copiaSinRestringir:
-          "Impossible de limiter cette copie à l'utilisateur de cet ordinateur : vérifiez les droits du dossier.",
+      calculoTitulo: 'Voir le calcul',
+      calculo: (productos, suma, residuo, dv) =>
+        `${productos} = ${suma}. ${suma} divisé par 11 laisse un reste de ${residuo}, donc le chiffre est ${dv}.`,
+      cedulaTitulo: 'La cédula n’a pas de chiffre de contrôle.',
+      cedula:
+        'Le chiffre de contrôle n’existe que pour le NIT. Même lorsqu’une personne physique utilise son numéro de cédula comme NIT, le chiffre appartient au NIT (il figure sur le RUT), pas à la cédula.',
+      privacidad: 'Rien de ce que vous saisissez ne quitte l’ordinateur ni n’est enregistré.',
+    },
+    listaComas: {
+      explicacionResumen: 'À quoi ça sert',
+      explicacion:
+        'Collez une colonne Excel (une valeur par ligne) et vous obtenez les valeurs séparées par des virgules, prêtes pour une requête SQL (WHERE id IN (…)) ou une cellule. Si vous collez un texte séparé par des virgules, des points-virgules ou des tabulations, il devient une liste, une valeur par ligne. Le sens est détecté automatiquement et tout est converti ici même, hors ligne.',
+      ejemplo:
+        'Exemple : une colonne avec 101, 102 et 103 devient « 101,102,103 » ; avec « Entourer de IN ( … ) », elle devient « IN (101,102,103) », prête à coller dans un WHERE.',
+      probarEjemplo: 'Essayer un exemple',
+      entrada: 'Texte d’entrée',
+      marcador: 'Collez ici une colonne Excel ou un texte séparé par des virgules',
+      salida: 'Résultat',
+      formas: {
+        lineas: 'une par ligne',
+        tabulador: 'séparé par des tabulations',
+        puntoComa: 'séparé par des points-virgules',
+        punto: 'séparé par des points',
+        coma: 'séparé par des virgules',
+        uno: 'un seul élément',
+        vacio: 'vide',
       },
+      direcciones: {
+        aComas: 'liste → séparé par des virgules',
+        aLista: 'séparé → liste (une par ligne)',
+      },
+      estado: (forma: string, direccion: string) => `Entrée : ${forma}. Conversion : ${direccion}.`,
+      forzada: '(choisi à la main)',
+      invertir: 'Inverser le sens',
+      automatica: 'Sens automatique',
+      intercambiar: 'Échanger',
+      opciones: {
+        separador: 'Séparateur',
+        comillas: 'Guillemets',
+        escapar: "Échapper les apostrophes internes (O'Brien → 'O''Brien')",
+        quitarDuplicados: 'Supprimer les doublons',
+        quitarVacios: 'Supprimer les vides',
+        recortar: 'Supprimer les espaces',
+        ordenar: 'Trier',
+        envolverIn: 'Entourer de IN ( … ) pour SQL',
+      },
+      separadores: {
+        coma: 'Virgule (,)',
+        comaEspacio: 'Virgule et espace (, )',
+        puntoComa: 'Point-virgule (;)',
+        punto: 'Point (.)',
+        tabulador: 'Tabulation',
+        saltoLinea: 'Saut de ligne',
+      },
+      comillasOpciones: {
+        auto: 'Automatiques',
+        ninguna: 'Aucun',
+        simples: "Simples ('SQL')",
+        dobles: 'Doubles (")',
+      },
+      numeros:
+        'Tous les éléments sont des nombres : avec « Automatiques » et en mode SQL, ils restent sans guillemets. Choisissez « Simples » si la colonne est du texte.',
+      elementos: (n: number) => (n === 1 ? '1 élément' : `${n} éléments`),
+      duplicados: (n: number) => `Doublons supprimés : ${n}`,
+      vacios: (n: number) => `Vides supprimés : ${n}`,
+      copiar: 'Copier le résultat',
+      sinResultado: 'Saisissez ou collez un texte ci-dessus.',
+      privacidad: 'Tout est converti sur l’ordinateur : rien n’en sort ni n’est enregistré.',
+    },
+    aparienciaTerm: {
+      titulo: 'Effet acrylique et opacité',
+      ayuda:
+        'Se règle dans les valeurs par défaut de tous les profils de Windows Terminal (useAcrylic et opacity). Vous voyez la modification avant l’écriture, une copie datée est conservée et seules ces deux clés sont touchées.',
+      sinTerminal:
+        'Configuration de Windows Terminal introuvable : installez-le depuis le Microsoft Store et ouvrez-le une fois.',
+      acrilico: 'Effet acrylique (fond translucide et flou)',
+      opacidad: (n) => `Opacité : ${n} %`,
+      muestraNota:
+        'Aperçu approximatif : le vrai terminal dépend de Windows et de votre fond d’écran.',
+      actual: (acrilico, opacidad) => `Actuellement : acrylique ${acrilico}, opacité ${opacidad} %`,
+      si: 'oui',
+      no: 'non',
+      sinArchivo: 'Non installé ou jamais ouvert.',
+      noEditable:
+        'Son settings.json ne peut pas être modifié en toute sécurité : il n’est pas changé.',
+      aplicar: (nombre) => `Appliquer à ${nombre}`,
     },
   },
   doctor: {
+    revisandoLento: (s: number) =>
+      `Vérification en cours depuis ${s} s. Le pare-feu et l’antivirus peuvent prendre jusqu’à 15 secondes.`,
+    perfilesFirewall: {
+      Private: 'privé',
+      Public: 'public',
+      Domain: 'de domaine',
+      Any: 'tous',
+    },
     descripcion:
-      'Vérifie les ports, les certificats, le fichier hosts, le PATH, Visual C++, l’antivirus et les services, et propose comment les réparer.',
+      'Recherche les problèmes courants (ports occupés, certificats, fichier hosts, antivirus…) et propose comment les corriger.',
     revisarAhora: 'Vérifier maintenant',
     revisando: 'Vérification…',
     sinRevision: 'Aucune vérification pour l’instant. Cliquez sur « Vérifier maintenant ».',
@@ -4740,6 +8201,8 @@ export const fr: Textos = {
     gravedades: { error: 'Erreurs', aviso: 'Avertissements', info: 'Informations' },
     evidencia: 'Ce qui a été constaté',
     evidencias: {
+      proceso_aislado: 'Paquet : {paquete}',
+      copia_aislada: 'Copie isolée : {ruta}',
       texto: '{texto}',
       puerto_dueno: 'Port {puerto} : {proceso} (PID {pid})',
       puerto_dueno_exe: 'Port {puerto} : {proceso} (PID {pid}) — {ejecutable}',
@@ -4766,6 +8229,14 @@ export const fr: Textos = {
       antivirus_sin_exclusion:
         'L’antivirus est actif et le dossier de données de WolfCore Dev n’est pas exclu.',
       enlazador_ausente: 'Les outils C++ de Visual Studio Build Tools sont introuvables.',
+      disco_modelo: '{modelo} (disque {numero})',
+      disco_estado: 'Windows signale l’état {estado}.',
+      disco_operacional: 'État opérationnel : {estado}.',
+      disco_errores: 'Erreurs non corrigées : {lectura} en lecture et {escritura} en écriture.',
+      disco_prediccion: 'Le disque prédit une panne (SMART).',
+      disco_desgaste: 'Usure de {desgaste} % (seuil : {umbral} %).',
+      disco_temperatura: 'Température de {temperatura} °C (limite : {limite} °C).',
+      disco_corregidos: 'Les erreurs de lecture corrigées ont augmenté ({cantidad} au total).',
       vcredist_ausente: 'Microsoft Visual C++ 2015-2022 (x64) n’est pas installé.',
       firewall_no_comprobado:
         'Les règles du pare-feu n’ont pas pu être lues (les droits d’administrateur peuvent être requis).',
@@ -4778,9 +8249,141 @@ export const fr: Textos = {
     comandoManual: 'Commande pour une console administrateur (elle ne s’exécute pas toute seule) :',
     copiar: 'Copier la commande',
     copiado: 'Commande copiée.',
-    reparar: 'Réparer',
+    reparar: 'Corriger',
     ver: 'Voir',
     verPuertos: 'Voir les ports',
+    detalle: {
+      encontrado: 'Ce qui a été constaté',
+      significa: 'Ce que cela signifie',
+      arreglo: 'Comment le corriger',
+      sinDetalle: 'Le diagnostic n’a conservé aucun détail en plus de l’avis ci-dessus.',
+      accesos: 'Raccourcis',
+    },
+    guia: {
+      puertoOcupado: {
+        significa:
+          'Un autre programme écoute déjà sur le port utilisé par ce service de WolfCore Dev ; le service ne peut donc pas utiliser ce port.',
+        arreglo:
+          'Fermez ce programme si vous n’en avez pas besoin ou, si vous en avez besoin, déplacez le port de WolfCore Dev vers un port libre grâce à la correction de cet avis (l’autre programme n’est pas modifié).',
+      },
+      puertoMismo: {
+        significa:
+          'Le service est déjà ouvert en dehors de WolfCore Dev (vous ou un autre outil l’avez démarré) : il fonctionne, mais WolfCore Dev ne le gère pas. Ce n’est pas une panne.',
+        arreglo: 'Vous pouvez l’utiliser tel quel ou le fermer pour que WolfCore Dev le gère.',
+      },
+      puertoReservado: {
+        significa:
+          'Windows a réservé une plage de ports (Hyper-V, WSL ou Docker) et le port de ce service s’y trouve : aucun programme ne peut l’utiliser tant que la réservation dure.',
+        arreglo:
+          'Déplacez le port de WolfCore Dev hors de la plage grâce à la correction de cet avis ; libérer la plage relève de votre décision, avec la commande affichée.',
+      },
+      ca: {
+        significa:
+          'L’autorité de certification de WolfCore Dev signe les certificats HTTPS de vos sites locaux : si elle expire, les navigateurs cessent de leur faire confiance.',
+        arreglo:
+          'Utilisez la correction pour créer une nouvelle autorité, l’approuver dans Windows et émettre de nouveau les certificats (une copie est d’abord enregistrée).',
+      },
+      certificado: {
+        significa:
+          'Le certificat HTTPS d’un site local expire bientôt ou a déjà expiré : le navigateur affichera un avertissement de sécurité à son ouverture.',
+        arreglo:
+          'Utilisez la correction pour émettre de nouveau les certificats des sites et recharger Nginx.',
+      },
+      hosts: {
+        significa:
+          'WolfCore Dev enregistre les domaines de vos sites dans le fichier hosts de Windows afin que le navigateur les trouve : si le bloc est absent, endommagé ou impossible à écrire, ces domaines ne s’ouvrent plus.',
+        arreglo:
+          'Utilisez la correction, si elle est proposée : elle réécrit uniquement le bloc de WolfCore Dev, avec une copie préalable, et ne touche pas aux lignes tierces.',
+      },
+      firefox: {
+        significa:
+          'Firefox utilise son propre magasin de certificats et ne fait pas confiance à l’autorité de WolfCore Dev ; il affichera donc un avertissement sur les sites HTTPS.',
+        arreglo:
+          'Activez la confiance dans les profils Firefox grâce à la correction de cet avis ; fermez Firefox au préalable, car les profils ouverts sont ignorés.',
+      },
+      pathDuplicados: {
+        significa:
+          'Le PATH de l’utilisateur répète des entrées de WolfCore Dev : rien n’est cassé, mais il est encombré.',
+        arreglo:
+          'Utilisez la correction : elle supprime uniquement les entrées répétées de WolfCore Dev, avec une copie de la valeur précédente ; celles des autres programmes ne sont pas modifiées.',
+      },
+      pathAjeno: {
+        significa:
+          'Un autre dossier contenant le même programme se trouve avant celui de WolfCore Dev dans le PATH ; les terminaux utilisent donc cette version et non celle de WolfCore Dev.',
+        arreglo:
+          'WolfCore Dev ne modifie pas cela de lui-même : si vous préférez la sienne, déplacez ou supprimez cette entrée dans les variables d’environnement de Windows.',
+      },
+      disco: {
+        significa:
+          'Windows ou le disque lui-même signalent des signes de défaillance ou d’usure (état, erreurs non corrigées, prédiction de panne, usure ou température). WolfCore Dev se contente d’informer : il ne touche jamais au disque.',
+        arreglo:
+          'Faites au plus vite une sauvegarde de l’essentiel, surtout si l’état est critique, et examinez chaque signal dans l’outil d’état des disques. WolfCore Dev ne répare pas les disques.',
+      },
+      entornoVirtualizado: {
+        significa:
+          'WolfCore Dev s’exécute dans une copie isolée (package MSIX), par exemple lancé depuis le terminal d’une autre application : ses données sont enregistrées dans cette copie et non dans le dossier réel.',
+        arreglo: 'Fermez-le et ouvrez-le depuis le menu Démarrer de Windows.',
+      },
+      copiaAislada: {
+        significa:
+          'Une copie isolée des données de WolfCore Dev est restée, d’une exécution passée dans un package MSIX : ce n’est pas le dossier réel et elle peut contenir d’anciennes données.',
+        arreglo:
+          'Examinez le dossier indiqué ci-dessus et supprimez-le manuellement si vous n’en avez pas besoin ; WolfCore Dev ne le supprime pas de lui-même.',
+      },
+      vcredist: {
+        significa:
+          'Microsoft Visual C++ 2015-2022 (x64) est absent ; PHP et d’autres services en ont besoin pour démarrer.',
+        arreglo:
+          'Utilisez la correction pour l’installer avec winget (l’installateur de Microsoft demande sa propre autorisation) ou installez-le manuellement depuis la page de Microsoft.',
+      },
+      enlazador: {
+        significa:
+          'Rust est installé, mais les outils C++ de Visual Studio Build Tools (éditeur de liens MSVC) sont absents : cargo ne pourra pas lier les programmes qu’il compile.',
+        arreglo:
+          'Installez les Build Tools avec les outils C++ à l’aide de la commande affichée ; ils pèsent plusieurs GB et demandent l’autorisation administrateur, c’est donc à vous d’en décider.',
+      },
+      antivirus: {
+        significa:
+          'L’antivirus analyse chaque fichier que PHP et les services lisent dans le dossier de données de WolfCore Dev, ce qui peut ralentir leur démarrage.',
+        arreglo:
+          'Ajoutez le dossier de données aux exclusions de l’antivirus avec la commande affichée ; WolfCore Dev ne le fait pas de lui-même.',
+      },
+      fwReglas: {
+        significa:
+          'Windows a créé des règles qui autorisent l’entrée depuis le réseau pour des programmes de WolfCore Dev (nginx, PHP ou bases de données) lorsque son avis de pare-feu a été accepté : ces programmes sont ouverts aux autres ordinateurs.',
+        arreglo:
+          'Utilisez la correction pour supprimer les règles que vous cochez, une à une ; une copie protégée est enregistrée pour pouvoir les recréer, et celles des autres programmes ne sont jamais modifiées. Elle demande l’autorisation administrateur.',
+      },
+      fwNoComprobado: {
+        significa:
+          'Les règles du pare-feu Windows n’ont pas pu être lues ; on ne sait donc pas si un programme de WolfCore Dev est ouvert au réseau.',
+        arreglo:
+          'Vérifiez de nouveau ; si rien ne change, l’autorisation administrateur peut être nécessaire pour les lire. En attendant, vous pouvez les consulter dans le Pare-feu Windows avec fonctions avancées de sécurité.',
+      },
+      fwAjenas: {
+        significa:
+          'Il existe des règles entrantes d’autres programmes (FlyEnv, Laragon, XAMPP ou d’autres) pour nginx, PHP ou des bases de données : elles n’appartiennent pas à WolfCore Dev.',
+        arreglo:
+          'Elles sont seulement affichées : WolfCore Dev ne les supprime jamais. Si vous n’en avez pas besoin, supprimez-les vous-même depuis le Pare-feu Windows avec fonctions avancées de sécurité.',
+      },
+      fwAcotadas: {
+        significa:
+          'Ces règles de WolfCore Dev sont limitées au réseau local (profil privé, sous-réseau local et ports précis), comme celles que l’application recommande pour partager un site.',
+        arreglo:
+          'Aucune action n’est nécessaire : elles sont seulement affichées. Pour cesser de partager, utilisez l’outil de partage.',
+      },
+      fwQuitadas: {
+        significa:
+          'WolfCore Dev a supprimé auparavant des règles du pare-feu et a enregistré une copie protégée : si un programme a cessé de recevoir des connexions du réseau, cela peut en être la cause.',
+        arreglo:
+          'Utilisez la correction pour recréer uniquement les règles que vous cochez, avec les mêmes données affichées ; si tout fonctionne, aucune action n’est nécessaire.',
+      },
+      servicio: {
+        significa: 'Le service s’est arrêté sur une erreur et ne dessert plus vos projets.',
+        arreglo:
+          'Utilisez la correction pour le redémarrer ; si cela échoue de nouveau, la fin de son journal (ci-dessus et sur l’écran des journaux) en indique la raison, par exemple un port occupé.',
+      },
+    },
     alternativa: 'Déplacer le port de WolfCore Dev',
     soloInforma: 'WolfCore Dev ne modifie pas cela de lui-même : suivez les indications.',
     dialogo: {
@@ -4801,6 +8404,7 @@ export const fr: Textos = {
       fallida: 'La réparation a échoué.',
     },
     revisiones: {
+      virtualizacion: 'Environnement isolé',
       puertos: 'Ports',
       'rangos-reservados': 'Plages réservées',
       ca: 'Autorité de certification',
@@ -4809,6 +8413,7 @@ export const fr: Textos = {
       hosts: 'Fichier hosts',
       path: 'PATH de l’utilisateur',
       vcredist: 'Visual C++',
+      discos: 'Santé des disques',
       'enlazador-msvc': 'Éditeur de liens C++',
       antivirus: 'Antivirus',
       firewall: 'Pare-feu',
@@ -4838,7 +8443,7 @@ export const fr: Textos = {
       antivirus:
         'Ajouter le dossier de données aux exclusions de l’antivirus est votre décision, avec la commande affichée.',
       firewall:
-        'Supprimer ces règles entrantes du pare-feu, une par une et par leur nom exact. Une copie est d’abord enregistrée dans etc/cortafuegos-quitadas.json pour pouvoir les recréer. Les règles des autres programmes ne sont jamais touchées.',
+        'Supprimer ces règles entrantes du pare-feu, une par une et par leur nom exact. Une copie est d’abord enregistrée dans le registre protégé HKLM\\SOFTWARE\\WolfCoreDev\\Cortafuegos pour pouvoir les recréer. Les règles des autres programmes ne sont jamais touchées.',
       firewall_restaurar:
         'Recréer les règles que vous cochez, avec les mêmes programme, profil, protocole, ports et adresses que ceux affichés, à partir de la copie protégée (et non du fichier de etc/). Ces programmes pourront de nouveau recevoir des connexions du réseau.',
       reintentar_servicio: 'Redémarrer le service.',
@@ -4850,7 +8455,7 @@ export const fr: Textos = {
       texto:
         'Windows fait déjà confiance à l’autorité de WolfCore Dev ; Node, Python et Firefox utilisent leur propre magasin.',
       sinCa:
-        'Il n’y a pas encore d’autorité de certification. Créez-en une depuis HTTPS pour utiliser cette section.',
+        'Il n’y a pas encore de certificat racine WolfCore Dev pour HTTPS. Créez-le dans Réglages › HTTPS pour utiliser cette section.',
       node: {
         titulo: 'Node',
         proyectos:
@@ -4899,9 +8504,48 @@ export const fr: Textos = {
     descripcion:
       'php.ini et extensions de chaque version de PHP installée. Avant d’enregistrer, le diff est affiché, le résultat est testé avec php -v et une copie datée est conservée ; si PHP ne redémarre pas, l’état précédent est restauré.',
     rama: 'Version de PHP',
-    sinPhp: 'PHP n’est pas installé. Installez-le depuis Services.',
-    irServicios: 'Aller à Services',
-    pestanas: { ini: 'php.ini', extensiones: 'Extensions' },
+    sinPhp: 'Il n’y a pas encore de PHP. Installez-le dans l’onglet Versions.',
+    pestanas: { ini: 'php.ini', extensiones: 'Extensions', xdebug: 'Xdebug' },
+    xdebugRama: {
+      ayuda:
+        'Active Xdebug dans le php.ini de cette version : tous les sites sur ce PHP sans PHP propre l’utilisent. Le changer teste le php.ini, garde une copie datée et redémarre ses php-cgi.',
+      cargando: 'Lecture de Xdebug…',
+      titulo: (rama: string) => `Xdebug sur PHP ${rama}`,
+      interruptor: (rama: string) => `Activer Xdebug sur PHP ${rama}`,
+      activo: 'Actif : les sites de cette version peuvent être débogués.',
+      apagado: 'Désactivé.',
+      aMano: 'Écrit à la main dans le php.ini',
+      rendimientoTitulo: 'PHP est plus lent avec Xdebug',
+      expuestosTitulo: 'Sites de cette version visibles par d’autres',
+      expuestos: (lista: string) =>
+        `${lista} a un tunnel ouvert ou est partagé sur le réseau local : avec Xdebug actif, n’importe quel visiteur peut ouvrir une session de débogage dans votre éditeur. Désactivez Xdebug ou arrêtez le partage pendant le débogage.`,
+      expuestosYes: 'Avec « À chaque requête », il suffit de visiter n’importe quelle page.',
+      rendimiento: (rama: string) =>
+        `Avec Xdebug actif, chaque requête PHP ${rama} prend plus de temps (surtout avec « develop », « profile » ou « trace »). Désactivez-le quand vous avez fini de déboguer.`,
+      sinHuellaTitulo: 'Aucune DLL officielle vérifiable',
+      sinHuella: (rama: string) =>
+        `xdebug.org ne publie pas de DLL avec empreinte SHA-256 pour cette compilation de PHP ${rama} ; WolfCore Dev ne la télécharge donc pas. Si vous copiez vous-même php_xdebug.dll dans le dossier ext de cette version, l’interrupteur fonctionnera.`,
+      descarga: (version: string) =>
+        `L’activer télécharge Xdebug ${version} depuis xdebug.org et vérifie son empreinte SHA-256 publiée.`,
+      descargaDesconocida:
+        'L’activer vérifie comment PHP a été compilé pour choisir la DLL officielle.',
+      apagadaRama: (rama: string) =>
+        `PHP ${rama} est arrêté : le changement s’appliquera à son démarrage.`,
+      ajustesTitulo: 'Réglages',
+      modo: 'Modes (xdebug.mode)',
+      inicio: 'Démarrage du débogage',
+      puerto: 'Port de l’éditeur (xdebug.client_port)',
+      ajustesAyuda:
+        'Xdebug ne se connecte qu’à 127.0.0.1. Avec XDEBUG_TRIGGER, lancez le débogage avec l’extension du navigateur ou avec ?XDEBUG_TRIGGER=1.',
+      aplicarAjustes: 'Appliquer les réglages',
+      ajustesAplicados: 'Réglages de Xdebug appliqués.',
+      activado: (rama: string) => `Xdebug activé sur PHP ${rama}.`,
+      desactivado: (rama: string) => `Xdebug désactivé sur PHP ${rama}.`,
+      copiarLaunch: 'Copier le launch.json de VS Code',
+      launchCopiado: 'launch.json copié dans le presse-papiers.',
+      launchAyuda:
+        'Collez-le dans .vscode/launch.json du projet (nécessite l’extension PHP Debug).',
+    },
     rapidosTitulo: 'Valeurs rapides',
     rapidosAyuda:
       'Elles sont appliquées au texte ci-dessous ; rien n’est enregistré avant de confirmer le diff.',
@@ -4950,12 +8594,79 @@ export const fr: Textos = {
       vacio: 'Aucune extension ne correspond.',
     },
   },
+  asistentes: {
+    soloConfiguracion: 'Configuration trouvée ; programme non détecté',
+    conectadoPuente:
+      'Connecté par le pont wolf mcp : il fonctionne tant que WolfCore Dev est ouvert',
+    motivoSinCli:
+      'Il faut la commande wolf : ajoutez-la au PATH depuis les Réglages (section de la commande wolf) puis détectez à nouveau.',
+    notaPuente:
+      'Il se connecte par le pont « wolf mcp » : le fichier ne contient que la commande qui le lance, jamais le jeton, et il fonctionne même si vous ouvrez le programme de votre côté. WolfCore Dev doit être ouvert, avec le serveur MCP activé.',
+    pestana: 'Connecter des assistants',
+    explicacion:
+      'Connecter permet à votre assistant IA (Claude, Codex…) de voir et de gérer vos services WolfCore Dev ; tout ce qui est sensible demande toujours votre confirmation.',
+    alcance:
+      'WolfCore Dev ajoute ou retire uniquement sa propre entrée « wolfcore » dans la configuration de chaque programme, enregistre d’abord une copie datée et n’écrit jamais votre jeton dans ces fichiers.',
+    notaVariable:
+      'Pour que cela fonctionne, ouvrez l’assistant depuis WolfCore Dev (IA › Agents › « Ouvrir dans un projet »).',
+    recargar: 'Détecter à nouveau',
+    conectado: 'Connecté : ouvrez-le depuis WolfCore Dev (IA › Agents)',
+    conectadoAppGrafica:
+      'Ouvrez-le depuis WolfCore Dev (IA › Agents) pour qu’il puisse se connecter',
+    noSePudoLeer: 'Lecture impossible',
+    instalado: 'Installé, non connecté',
+    noInstalado: 'Non installé',
+    noCompatible: 'Pas encore compatible',
+    motivoLocales:
+      'Cela obligerait à enregistrer le jeton en clair ; cela viendra avec un pont sécurisé.',
+    motivoAppGrafica:
+      'C’est une application graphique et IA › Agents ne sait pas encore l’ouvrir avec le jeton : « Connecter » reste désactivé tant que ce n’est pas possible.',
+    motivoIlegible: {
+      invalido:
+        'Sa configuration n’est pas valide ; WolfCore Dev n’y touche pas. Corrigez-la ou restaurez-la depuis une copie.',
+      demasiado_grande:
+        'Le fichier dépasse 5 Mo et ne ressemble pas à une configuration ; WolfCore Dev n’y touche pas.',
+      sin_acceso:
+        'Le fichier n’a pas pu être ouvert (autorisations, ou ce n’est pas un fichier ordinaire).',
+    },
+    conectar: 'Connecter',
+    quitar: 'Déconnecter',
+    copiar: 'Copier la configuration',
+    carpeta: 'Ouvrir le dossier de configuration',
+    archivo: 'Fichier de configuration',
+    cambios: 'Voici ce qui va changer dans le fichier :',
+    omitidas: (n: number) => `… ${n} lignes inchangées …`,
+    titulo: (n: string) => `Connecter ${n}`,
+    tituloQuitar: (n: string) => `Retirer la connexion de ${n}`,
+    aceptarConectar: 'Connecter',
+    aceptarQuitar: 'Retirer la connexion',
+    preparando: 'Préparation de l’aperçu…',
+    archivoNuevo: 'Le fichier n’existe pas encore : il sera créé.',
+    sinCambios: 'Rien à modifier : c’est déjà ainsi.',
+    copiaPrevia:
+      'Avant l’écriture, une copie datée est enregistrée à côté du fichier (les 5 dernières sont conservées).',
+    comentarios:
+      'Attention : les commentaires de l’entrée « wolfcore » seront perdus. Le reste du fichier ne change pas.',
+    finalesMezclados:
+      'Attention : le fichier mélange plusieurs fins de ligne (CRLF et LF) et, étant réécrit en entier, elles seront uniformisées.',
+    hConectado: (n: string) => `${n} connecté.`,
+    hQuitado: (n: string) => `Connexion retirée de ${n}.`,
+    hSinCambios: 'Rien n’a changé.',
+    hCopia: (n: string) => `Copie enregistrée : ${n}`,
+    hTokenEscrito:
+      'Le fichier contenait le jeton en clair : la copie le masque et le fichier ne le contient plus.',
+    hTokenSigue: (donde: string) =>
+      `Le jeton reste écrit en clair ailleurs dans le fichier (« ${donde} ») et n’a pas été modifié : supprimez-le à la main. La copie précédente le conserve masqué (***).`,
+    hCopiada: 'Configuration copiée (sans le jeton).',
+  },
   agentes: {
+    conectado: 'Connecté',
+    desconectar: 'Déconnecter',
     descripcion:
       'Claude Code, Codex CLI, Hermes Agent, Opencode, Gemini CLI, Qwen Code, GitHub Copilot CLI et Antigravity CLI : détectez-les ou installez-les et ouvrez-les dans un projet. Ceux qui le permettent se connectent au MCP de WolfCore Dev. Aucun ne s’ouvre tout seul.',
     recargar: 'Détecter à nouveau',
     notaMcp:
-      'Le MCP enregistré n’authentifie que lorsque l’agent est ouvert depuis WolfCore Dev ("Ouvrir dans un projet") : le jeton se trouve dans la variable WOLFCORE_MCP_TOKEN de ce terminal et n’est jamais écrit dans la configuration de l’agent. Ouvert de l’extérieur, l’agent voit l’entrée « wolfcore » mais ne peut pas se connecter.',
+      'Le MCP enregistré n’authentifie que lorsque l’agent est ouvert depuis WolfCore Dev (« Ouvrir dans un projet ») : le jeton se trouve dans la variable WOLFCORE_MCP_TOKEN de ce terminal et n’est jamais écrit dans la configuration de l’agent. Ouvert de l’extérieur, l’agent voit l’entrée « wolfcore » mais ne peut pas se connecter.',
     sitioElegido: (nombre: string) => `Choisissez un agent pour l’ouvrir dans ${nombre}.`,
     instalado: 'Installé',
     noInstalado: 'Non installé',
@@ -4971,8 +8682,7 @@ export const fr: Textos = {
     },
     mcpRegistrado: 'MCP enregistré',
     mcpSinRegistrar: 'MCP non enregistré',
-    tokenEscrito:
-      'Le fichier de l’agent contenait le jeton du MCP en clair : il ne l’a plus et la copie préalable le conserve masqué (***). Pensez à régénérer le jeton du serveur MCP.',
+    conectadoSinPrograma: 'MCP enregistré, mais le programme n’est pas installé sur cet ordinateur',
     mcpNoSoportado:
       'Sa documentation ne permet pas de lire le jeton depuis une variable d’environnement : WolfCore Dev n’y enregistre pas le MCP (le jeton n’est jamais écrit dans des fichiers).',
     instalar: 'Installer',
@@ -4980,9 +8690,8 @@ export const fr: Textos = {
     guia: 'Guide d’installation',
     soloGuia:
       'WolfCore Dev ne l’installe pas (son installateur n’a pas d’empreinte fixe) : suivez le guide officiel.',
-    registrar: 'Enregistrer le MCP',
-    quitar: 'Retirer le MCP',
     abrir: 'Ouvrir dans un projet',
+    conectarEn: 'Connecter au MCP',
     confirmarInstalar: {
       titulo: (nombre: string) => `Installer ${nombre} ?`,
       texto: (paquete: string) =>
@@ -4992,22 +8701,6 @@ export const fr: Textos = {
       aceptar: 'Installer',
       hecho: (nombre: string) => `${nombre} a été installé.`,
     },
-    confirmarRegistrar: {
-      titulo: (nombre: string) => `Enregistrer le MCP dans ${nombre} ?`,
-      texto:
-        'Seule l’entrée « wolfcore » de ce fichier est ajoutée (ou mise à jour) ; le reste est inchangé :',
-      aceptar: 'Enregistrer',
-      hecho: (nombre: string) => `MCP enregistré dans ${nombre}.`,
-    },
-    confirmarQuitar: {
-      titulo: (nombre: string) => `Retirer le MCP de ${nombre} ?`,
-      texto: 'Seule l’entrée « wolfcore » de ce fichier est retirée ; le reste est inchangé :',
-      aceptar: 'Retirer',
-      hecho: (nombre: string) => `MCP retiré de ${nombre}.`,
-    },
-    copiaPrevia:
-      'Avant d’y toucher, une copie datée est conservée à côté du fichier (<fichier>.wolfcore-AAAAMMJJ-HHmmss.bak) ; les 5 plus récentes sont gardées. Si l’agent est ouvert, fermez-le d’abord.',
-    copiaHecha: (ruta: string) => `Copie préalable : ${ruta}`,
     dialogoAbrir: {
       titulo: (nombre: string) => `Ouvrir ${nombre}`,
       proyecto: 'Projet',
@@ -5027,8 +8720,10 @@ export const fr: Textos = {
         'WolfCore Dev n’ouvre jamais un agent de lui-même : c’est toujours vous qui le demandez. Cet avis n’est affiché qu’une seule fois.',
       aceptar: 'Compris, ouvrir',
     },
+    notaMcpTitulo: 'Comment les agents s’authentifient auprès du MCP',
   },
   depuracion: {
+    elegirPhp: (dominio: string) => `Choisir le PHP de ${dominio} →`,
     descripcion:
       'Voyez ici les dump(), dd() et wd() de vos sites PHP et les wolfdump de vos processus Python, avec fichier et ligne. La page continue de répondre de la même façon.',
     receptor: 'Capture de dumps',
@@ -5084,8 +8779,111 @@ export const fr: Textos = {
     sinTraza: 'Pas de trace.',
   },
   contenedores: {
+    errorDetectar: 'Impossible de vérifier la présence de Docker ou Podman',
+    compose: {
+      avisoMontajeFuera:
+        'Le fichier monte un dossier de votre ordinateur situé en dehors du dossier du projet : le conteneur pourra lire et modifier ces fichiers.',
+      avisoCapAdd:
+        'Le fichier ajoute des capacités système (cap_add) : le conteneur aura des droits supplémentaires sur votre ordinateur.',
+      avisoDispositivos:
+        'Le fichier donne accès à des périphériques de votre ordinateur (devices).',
+      avisoSecurityOpt:
+        'Le fichier désactive des protections du conteneur (security_opt : unconfined, AppArmor ou seccomp).',
+      avisoIpcHost:
+        'Le fichier partage la mémoire inter-processus de votre ordinateur (ipc: host).',
+      avisoUsernsHost:
+        "Le fichier utilise les utilisateurs de votre ordinateur (userns_mode: host) : le conteneur n'en est pas isolé.",
+      avisoBuildSsh:
+        'La construction utilise votre agent SSH (build.ssh) : elle pourrait utiliser vos clés.',
+      avisoBuildFuera:
+        'La construction utilise des fichiers extérieurs au dossier du projet (build.context ou contextes supplémentaires).',
+      avisoArchivoFuera:
+        'Le fichier lit des env_file, des secrets ou des configs situés en dehors du dossier du projet.',
+      bloqueadoProveedor:
+        "Ce fichier déclare un fournisseur (provider) : Compose exécuterait sur votre ordinateur un programme du dossier du projet. Par sécurité, il ne peut être ni démarré ni arrêté d'ici.",
+      explicacion:
+        "Docker Compose démarre plusieurs conteneurs à la fois à partir du fichier compose.yaml ou docker-compose.yml du dossier d'un projet. « Arrêter » stoppe et retire ces conteneurs, mais ne supprime jamais les volumes (leurs données).",
+      vacioTitulo: "Aucun projet n'utilise Compose",
+      vacioTexto:
+        'Les projets de WolfCore Dev qui ont un fichier compose.yaml ou docker-compose.yml dans leur dossier apparaissent ici.',
+      servicios: 'Services',
+      estadoCorriendo: 'En marche',
+      estadoDetenido: 'Arrêté',
+      estadoSinCrear: 'Non créé',
+      resumen: (en: number, total: number) => `${en} sur ${total} en marche`,
+      levantar: 'Démarrer',
+      bajar: 'Arrêter',
+      registros: 'Journaux',
+      archivo: (a: string) => `Fichier : ${a}`,
+      sinCompose: (m: string) =>
+        `${m} n'a pas Compose disponible. Installez le module Compose du moteur (Docker Desktop l'inclut déjà).`,
+      errorArchivo: "Compose n'a pas pu lire le fichier :",
+      confirmarLevantarTitulo: 'Démarrer le projet ?',
+      confirmarLevantar: (n: string, a: string) =>
+        `« docker compose up -d » sera exécuté avec le fichier ${a} du projet « ${n} ». Il fera ce que ce fichier indique : il peut télécharger des images depuis Internet et créer des conteneurs. Relisez le fichier si ce n'est pas vous qui l'avez écrit.`,
+      confirmarBajarTitulo: 'Arrêter le projet ?',
+      confirmarBajar: (n: string) =>
+        `Les conteneurs du projet « ${n} » seront arrêtés et retirés (« docker compose down »). Les volumes et les images ne sont pas supprimés : les données sont conservées.`,
+      avisoSocket:
+        'Le fichier monte le socket de Docker ou de Podman : ce conteneur pourra contrôler tous les autres.',
+      avisoPrivilegiado:
+        'Le fichier demande un conteneur privilégié (privileged) : il aura presque les mêmes droits que votre ordinateur.',
+      avisoRedHost:
+        "Le fichier utilise le réseau de votre ordinateur (network_mode: host) : le conteneur n'est pas isolé du réseau.",
+      avisoPidHost:
+        'Le fichier partage les processus de votre ordinateur (pid: host) : le conteneur peut voir les autres processus.',
+      hechoLevantar: (n: string) => `Projet « ${n} » démarré.`,
+      hechoBajar: (n: string) => `Projet « ${n} » arrêté.`,
+    },
+    volumenes: {
+      aviso:
+        'Les volumes conservent les données des conteneurs (par exemple une base de données). Ils ne sont que listés ici : WolfCore Dev ne les supprime jamais, pour que vous ne perdiez pas de données par accident.',
+      vacio: 'Aucun volume.',
+      columnaNombre: 'Nom',
+      columnaDriver: 'Pilote',
+    },
+    imagenes: {
+      vacioTitulo: 'Aucune image',
+      vacioTexto:
+        'Les images sont les modèles dont naissent les conteneurs. Elles apparaissent ici quand Docker ou Podman en télécharge ou en construit une.',
+      columnaNombre: 'Nom',
+      columnaEtiqueta: 'Étiquette',
+      columnaTamano: 'Taille',
+      columnaEstado: 'Utilisation',
+      enUso: 'Utilisée',
+      sinUso: 'Inutilisée',
+      sinNombre: '(sans nom)',
+      quitar: 'Retirer',
+      quitarEnUso: "Un conteneur l'utilise : impossible de la retirer",
+      confirmarTitulo: "Retirer l'image ?",
+      confirmar: (n: string) =>
+        `L'image « ${n} » sera retirée de cet ordinateur. Si vous en avez de nouveau besoin, il faudra la télécharger à nouveau. Les conteneurs et les volumes ne sont pas touchés.`,
+      hecho: (n: string) => `Image « ${n} » retirée.`,
+    },
+    queSon:
+      "Un conteneur est une application empaquetée qui s'exécute de façon isolée sur votre ordinateur (une base de données, un serveur de test…). Il faut Docker ou Podman pour en utiliser.",
+    pestanaContenedores: 'Conteneurs',
+    pestanaImagenes: 'Images',
+    pestanaVolumenes: 'Volumes',
+    pestanaCompose: 'Compose',
+    abrir: 'Ouvrir',
+    abrirEn: (u: string) => `Ouvrir ${u} dans le navigateur`,
+    columnaUso: 'CPU et mémoire',
+    usoCelda: (cpu: string, mem: string) => `CPU ${cpu} · ${mem}`,
+    borrar: 'Supprimer',
+    borrarSoloDetenido: 'Seul un conteneur arrêté peut être supprimé',
+    confirmarBorrarTitulo: 'Supprimer le conteneur ?',
+    confirmarBorrar: (n: string) =>
+      `Le conteneur « ${n} » sera supprimé. Les volumes (les données enregistrées) ne sont pas touchés. Action irréversible.`,
+    hechoBorrado: (n: string) => `« ${n} » supprimé.`,
+    registroPausar: 'Pause',
+    registroSeguir: 'Suivre',
+    registroCopiar: 'Copier',
+    registroCopiado: 'Journal copié.',
+    registroPausado: (n: number) => `En pause : ${n} nouvelles lignes en attente.`,
+    registroTope: (n: number) => `Au plus les ${n} dernières lignes sont affichées.`,
     descripcion:
-      'Voyez et contrôlez les conteneurs Docker ou Podman de cet ordinateur. WolfCore Dev ne crée, ne supprime ni ne télécharge de conteneurs, d’images ou de volumes.',
+      "Voyez et contrôlez les conteneurs Docker ou Podman de cet ordinateur, leurs images et les projets avec Compose. WolfCore Dev ne crée pas de conteneurs isolés ni ne supprime de volumes, et n'installe jamais Docker ou Podman de lui-même.",
     motor: 'Moteur',
     refrescar: 'Actualiser',
     detectando: 'Recherche de Docker et Podman…',
@@ -5140,6 +8938,7 @@ export const fr: Textos = {
     cerrar: 'Fermer',
   },
   versiones: {
+    soloUltima: "Composer s'installe toujours dans sa dernière version.",
     pestana: 'Versions',
     avisoMaven:
       'WolfCore Dev lance Maven directement avec le JDK et, par sécurité, ne lit ni .mvn/jvm.config ni la variable MAVEN_OPTS. Si votre projet en a besoin, exécutez Maven depuis un terminal.',
@@ -5169,6 +8968,7 @@ export const fr: Textos = {
       ollama: 'Ollama',
       meilisearch: 'Meilisearch',
       cloudflared: 'cloudflared',
+      ngrok: 'ngrok',
       java: 'Java',
       dotnet: '.NET',
       go: 'Go',
@@ -5252,6 +9052,49 @@ export const fr: Textos = {
       casilla: 'Je comprends le risque et je veux l’installer sans vérification',
       instalarVerificada: (v: string) => `Installer ${v} (vérifiée)`,
       instalarIgual: 'Installer sans vérification',
+    },
+    parchePhp: {
+      noBorrada: (version: string) =>
+        `La copie ${version} n’a pas pu être supprimée (peut-être un fichier en cours d’utilisation) : elle occupe toujours de l’espace dans le dossier des correctifs.`,
+      titulo: (rama: string, nueva: string) => `Mettre à jour PHP ${rama} vers ${nueva}`,
+      tituloVolver: (rama: string) => `PHP ${rama} : revenir à la version précédente`,
+      cargando: 'Vérification du correctif…',
+      fallaPlan: 'Impossible de vérifier le correctif de PHP',
+      versiones: (actual: string, nueva: string) =>
+        `Version actuelle ${actual} ; disponible ${nueva}.`,
+      preparaTexto:
+        'Il est téléchargé avec son empreinte vérifiée et placé à côté. Rien ne change encore.',
+      preparar: 'Préparer',
+      prepararFallo: 'Impossible de préparer le correctif',
+      preparado: (actual: string) =>
+        `Correctif préparé à côté. Vos sites continuent d’utiliser PHP ${actual} tant que vous ne confirmez pas le changement.`,
+      copiaHecha:
+        'Une copie de votre php.ini et de vos extensions a été faite avant de préparer la mise à jour.',
+      extensionesCopiadas: (lista: string) =>
+        `Extensions tierces déplacées vers le correctif : ${lista}.`,
+      avisosTitulo: 'Extensions qui pourraient ne pas se charger',
+      avisoApi: (archivo: string, api: string, apiPhp: string) =>
+        `${archivo} a été compilée pour ${api} et ce PHP est ${apiPhp} : elle pourrait ne pas se charger. Rien n’est activé ni désactivé de lui-même.`,
+      sitiosAfectados: (rama: string, n: number) =>
+        `Ces sites utilisent PHP ${rama} et seront redémarrés : ${n}`,
+      sitiosMas: (n: number) => `et ${n} de plus`,
+      sinSitios: (rama: string) => `Aucun site n’utilise PHP ${rama}.`,
+      enUso: 'PHP en cours d’utilisation : il sera arrêté puis redémarré.',
+      noEnUso: 'PHP est arrêté : il n’y a rien à redémarrer.',
+      comprobacion:
+        'Avant de changer, on vérifie qu’aucun php.exe ni php-cgi.exe de cette version ne tourne encore, même celui d’un projet ; s’il en reste un, rien n’est modifié.',
+      unaAnterior: (version: string) =>
+        `Une seule version précédente est conservée : le changement supprime la copie ${version}.`,
+      cambiar: (nueva: string) => `Passer à ${nueva}`,
+      confirmarCambio: 'Confirmer le changement',
+      deshacer:
+        'Si quelque chose échoue en cours de route, tout est annulé et la version actuelle continue de fonctionner.',
+      cambiado: (rama: string, nueva: string) => `PHP ${rama} est maintenant en ${nueva}.`,
+      volver: (anterior: string) => `Revenir à la version précédente (${anterior})`,
+      confirmarVolver: 'Confirmer le retour',
+      cambioFallo: 'Impossible de changer PHP',
+      seccionTitulo: 'Revenir à la version précédente de PHP',
+      seccionFila: (rama: string, actual: string) => `PHP ${rama} (actuelle ${actual})`,
     },
     dialogoActualizar: {
       titulo: (n: string) => `Mettre à jour ${n}`,
@@ -5411,6 +9254,8 @@ export const fr: Textos = {
     utilidades: 'Utilitaires',
   },
   avisos: {
+    verSaludDiscos: 'Voir la santé des disques',
+    hacerRespaldo: 'Sauvegarder maintenant',
     campana: 'Avis',
     campanaConNuevos: (n: number) => `Avis : ${n} non lus`,
     titulo: 'Centre d’avis',
@@ -5418,6 +9263,8 @@ export const fr: Textos = {
       'Aucun avis. Ici apparaîtront les pannes de services, les ports occupés et les certificats bientôt expirés.',
     marcarTodos: 'Tout marquer comme lu',
     limpiar: 'Effacer l’historique',
+    limpiarConfirmar:
+      'Effacer les notifications de la liste ? Impossible d’annuler ; les nouvelles notifications continueront d’arriver.',
     ver: 'Voir',
     actualizar: 'Actualiser',
     verVersiones: 'Voir les versions',
@@ -5426,82 +9273,232 @@ export const fr: Textos = {
     sinLeer: 'Non lu',
   },
   memoria: {
-    boton: 'Mémoire',
-    tituloBoton: 'Optimiser la mémoire',
-    titulo: 'Optimiseur de mémoire',
-    intro:
-      'Choisissez un mode et vérifiez la liste. Rien n’est fermé ni arrêté tant que vous ne confirmez pas, et rien ne se lance tout seul.',
-    modo: 'Mode',
-    modos: { liviano: 'Léger', moderado: 'Modéré', profundo: 'Approfondi' },
-    descripciones: {
+    subtitulos: {
+      liviano: 'Seulement WolfCore Dev et ses services',
+      moderado: 'Aussi les programmes ouverts non critiques',
+      profundo: 'Et en plus le cache de fichiers de Windows',
+    },
+    etiqueta: 'Libérer la mémoire',
+    tituloEtiqueta: 'Libérer la mémoire RAM',
+    liberando: 'Libération…',
+    niveles: {
+      liviano: 'Léger',
+      moderado: 'Modéré',
+      profundo: 'Profond',
+    },
+    queHace: {
       liviano:
-        'Vide seulement le cache de la session de l’application : il libère du disque, pas de la RAM. N’arrête ni ne ferme rien.',
+        'Réduit la mémoire de travail de WolfCore Dev et de ses services ; Windows la recharge quand c’est nécessaire.',
       moderado:
-        'Propose aussi de ne garder qu’un seul processus PHP et d’arrêter les services de WolfCore Dev sans activité ni connexions. Les services sont décochés.',
+        'Ce qui précède, plus celle des programmes ouverts non critiques ; Windows la recharge quand c’est nécessaire. Aucun n’est fermé.',
       profundo:
-        'Liste aussi vos programmes gourmands en mémoire pour leur demander de fermer leur fenêtre. Ils sont décochés.',
+        'Ce qui précède, plus le vidage du cache de fichiers et de la liste d’attente de Windows.',
     },
-    ver: 'Afficher la liste',
-    revisando: 'Vérification…',
-    vacio: 'Il n’y a rien à libérer dans ce mode.',
-    tipos: {
-      'cache-app': 'Vider le cache',
-      'reducir-pool': 'Ne garder qu’un processus',
-      'detener-inactivo': 'Arrêter (inactif)',
-      'cerrar-programa': 'Demander de fermer sa fenêtre',
-    },
-    caches: {
-      sesion: 'Cache HTTP de la session de l’application',
-    },
-    estimado: (cantidad: string) => `Environ ${cantidad} de RAM seraient libérés`,
-    estimadoDisco: (cantidad: string) =>
-      `Et environ ${cantidad} de disque (le cache n’est pas de la RAM)`,
-    marcadas: (n: number, total: number) => `${n} sur ${total} cochées`,
-    sinDatos:
-      'Il n’y a pas encore assez de données d’activité pour proposer d’arrêter des services ou de réduire PHP. Laissez Accueil ouvert quelques minutes et regardez à nouveau.',
-    listadoFallido:
-      'La liste des programmes ouverts n’a pas pu être lue : cette liste peut être incomplète. Réessayez.',
-    avisoDetener:
-      'Les services inactifs sont décochés : en arrêter un coupe ce qui l’utilise. Seuls ceux sans connexion en ce moment sont listés.',
-    avisoCerrar:
-      'On demande seulement aux programmes de fermer leur fenêtre, comme en cliquant sur la croix : ils peuvent demander s’il faut enregistrer. Un programme n’est jamais forcé ni terminé.',
-    protegidos:
-      'Les programmes système, les services Windows, les programmes élevés, ceux d’autres utilisateurs, FlyEnv, PhpWebStudy et WolfCore Dev (ni ce qu’ils lancent) n’apparaissent jamais.',
-    aplicar: 'Appliquer la sélection',
-    confirmarTitulo: 'Appliquer ces actions ?',
-    confirmarTexto: (n: number) =>
-      n === 1
-        ? '1 action de la liste sera exécutée.'
-        : `${n} actions de la liste seront exécutées.`,
-    confirmarCerrar: (nombres: string) =>
-      `On demandera à ces programmes de fermer leur fenêtre : ${nombres}.`,
-    confirmarDetener: (nombres: string) => `Ces services seront arrêtés : ${nombres}.`,
-    confirmar: 'Oui, appliquer',
+    requiereAdmin: 'Demande l’autorisation de l’administrateur',
+    calculando: 'Calcul en cours…',
+    noDisponible: 'Non disponible',
+    sugerencia:
+      'Survolez un niveau ou placez-y le focus pour voir ce qu’il fait et combien il libérerait.',
+    liberaria: (cantidad: string) => `Libérerait ≈ ${cantidad}`,
+    liberariaHasta: (cantidad: string) => `Libérerait jusqu’à ≈ ${cantidad}`,
+    procesosCifra: (cantidad: string) => `≈ ${cantidad} issus des processus`,
+    procesosCifraHasta: (cantidad: string) => `Jusqu’à ≈ ${cantidad} issus des processus`,
+    listaEsperaCifra: (cantidad: string) =>
+      `La liste d’attente (${cantidad}) devient de la mémoire libre`,
+    avisoPantallaTitulo: 'Plein écran détecté',
+    avisoPantalla:
+      'Un jeu ou une application est en plein écran : libérer la mémoire peut provoquer des saccades.',
+    notaEstimacion:
+      'Il s’agit d’une estimation avec la mémoire du moment : le résultat réel peut différer. Aucun programme n’est fermé et rien n’est perdu.',
+    notaProfundo:
+      'Les programmes peuvent mettre un instant de plus à répondre la prochaine fois, le temps de recharger ce dont ils ont besoin.',
+    profundoTitulo: 'Libérer la mémoire en mode Profond',
+    profundoTexto:
+      'La mémoire des processus, la liste d’attente et le cache de fichiers de Windows seront vidés. Aucun programme n’est fermé et rien n’est perdu.',
+    confirmarUac:
+      'Windows affichera une fenêtre d’autorisation de l’administrateur (UAC) que vous devrez accepter pour continuer. Si vous l’annulez, seuls les processus seront vidés.',
+    continuar: 'Continuer',
     cancelar: 'Annuler',
-    resultadoTitulo: 'Résultat',
-    liberado: (cantidad: string) => `Estimation : environ ${cantidad} de RAM libérés`,
-    liberadoDisco: (cantidad: string) => `Et environ ${cantidad} de disque`,
-    notaPedido:
-      'En attente de l’utilisateur : on a demandé de fermer la fenêtre et le programme est toujours ouvert (il demande peut-être d’enregistrer). Ce n’est pas compté comme libéré.',
-    estados: {
-      hecho: 'Fait',
-      pedido: 'En attente de l’utilisateur',
-      saltado: 'Ignoré',
-      error: 'Échec',
+    aumentoTitulo: 'Augmentation mesurée maintenant',
+    nivelAplicado: (nivel: string) => `Niveau appliqué : ${nivel}.`,
+    antes: 'Mémoire disponible avant',
+    despues: 'Mémoire disponible après',
+    aumentoDisponible: 'Augmentation de la mémoire disponible',
+    aumentoLibre: 'Augmentation de la mémoire libre',
+    procesos: (vaciados: number, omitidos: number) =>
+      `Processus vidés : ${vaciados}. Ignorés : ${omitidos}.`,
+    purga: {
+      hecha: 'La liste d’attente et le cache de fichiers ont été vidés.',
+      cancelada:
+        'L’autorisation de l’administrateur a été annulée : seuls les processus ont été vidés.',
+      tiempo:
+        'Aucune réponse à l’autorisation de l’administrateur à temps : seuls les processus ont été vidés.',
+      sinCache:
+        'La liste d’attente a été vidée, mais Windows n’a pas pu vider le cache de fichiers.',
+      error: 'La liste d’attente n’a pas pu être vidée : seuls les processus ont été vidés.',
     },
-    motivos: {
-      no_en_plan: 'Ce n’était pas dans la liste',
-      protegido: 'C’est un programme protégé',
-      cambio: 'Cela a changé depuis l’affichage de la liste',
-      sin_ventana: 'Il n’a plus de fenêtre à fermer',
-      ya_apagado: 'Il n’y avait plus rien à réduire',
-      ocupado: 'Il était occupé (il a des connexions)',
-      no_se_pudo:
-        'La demande de fermeture n’a pas pu être envoyée (le programme a des droits élevés)',
-    },
-    otraVez: 'Recommencer',
+    notaResultado:
+      '« Disponible » correspond à la mémoire libre plus la liste d’attente de Windows. C’est ce qui a été mesuré à l’instant : Windows réutilise aussitôt cette mémoire, elle peut donc rebaisser dès qu’un autre programme la demande.',
+    cerrar: 'Fermer',
   },
   guias: {
+    tunelesManuales: {
+      carpetaAviso:
+        'Quiconque a le lien verra tout le contenu du dossier. Ne partagez rien contenant mots de passe, clés ou fichiers .env. Pour quelque chose de sûr et limité dans le temps, utilisez Outils › Partager.',
+      ftpTitulo: 'Exposer un serveur FTP (TCP)',
+      ftpTcp:
+        'FTP n’est pas du web : il utilise TCP. Le tunnel gratuit de cloudflared (trycloudflare.com) ne relaie que HTTP, il NE convient donc PAS à FTP. Avec ngrok il faut un compte avec TCP activé (une carte de vérification peut être demandée). Avec cloudflared il faudrait un tunnel sur votre propre domaine et, à l’autre bout, cloudflared access tcp.',
+      ftpClaro:
+        'FTP n’est pas chiffré : l’identifiant et le mot de passe circulent en clair sur Internet. Utilisez un compte de test que vous supprimerez ensuite, jamais celui de votre vrai serveur.',
+      ftpPasivo:
+        'De plus, FTP ouvre des ports de données séparés (mode passif) : un seul port par le tunnel ne suffit presque jamais. Si possible, utilisez SFTP ou partagez le dossier sur le web.',
+      ftpEjemplo: 'Exemple avec ngrok (port 2121 de votre FTP de test) :',
+      titulo: 'Tunnels à la main : commandes par outil',
+      intro:
+        'Pour ce que WolfCore Dev n’ouvre pas pour vous, choisissez l’outil et copiez la commande du cas voulu. Chaque commande publie quelque chose de votre ordinateur sur Internet : utilisez-la seulement le temps nécessaire et fermez-la ensuite. WolfCore Dev n’en exécute aucune.',
+      datos: 'Valeurs des commandes',
+      puerto: 'Port local',
+      sitio: 'Site (.test)',
+      carpeta: 'Dossier',
+      herramienta: 'Outil de tunnel',
+      herramientas: {
+        cloudflared:
+          'cloudflared (Cloudflare) : gratuit et sans compte pour un tunnel rapide ; l’adresse change à chaque fois.',
+        ngrok:
+          'ngrok 3 : nécessite un compte gratuit et son jeton ; inclut un inspecteur de requêtes et un serveur de fichiers.',
+        expose:
+          'Expose (Beyond Code) : conçu pour les sites .test PHP et Laravel ; nécessite un compte.',
+        tailscale:
+          'Tailscale : « serve » partage seulement avec les appareils de votre réseau privé ; « funnel » publie sur Internet.',
+      },
+      casos: {
+        puerto: {
+          titulo: 'Partager un port local',
+          texto:
+            'Une application qui écoute déjà sur 127.0.0.1 (Vite, Laravel avec artisan serve, Node…).',
+        },
+        sitio: {
+          titulo: 'Partager un site .test',
+          texto:
+            'Un site Apache ou Nginx avec son domaine .test : le serveur doit recevoir l’en-tête Host avec ce nom.',
+        },
+        carpeta: {
+          titulo: 'Partager un dossier ou un fichier',
+          texto:
+            'Pour laisser télécharger des fichiers. Pour un partage en lecture seule qui expire, utilisez Outils › Partager.',
+        },
+        clave: {
+          titulo: 'Avec mot de passe',
+          texto: 'La personne qui ouvre le lien doit d’abord s’identifier.',
+        },
+        prueba: {
+          titulo: 'Ouvrir un port de test rapide',
+          texto: 'Un serveur minimal pour vérifier que le tunnel fonctionne, et son tunnel.',
+        },
+        estado: {
+          titulo: 'Voir l’état ou l’inspecteur',
+          texto: 'Quels tunnels sont ouverts et quelles requêtes arrivent.',
+        },
+        cerrar: {
+          titulo: 'Fermer',
+          texto: 'Une fois terminé, fermez le tunnel pour qu’il ne soit plus accessible.',
+        },
+      },
+      notas: {
+        cfUrl: 'Affiche une adresse *.trycloudflare.com qui change à chaque démarrage.',
+        cfHost:
+          '--http-host-header réécrit l’en-tête Host pour qu’Apache ou Nginx servent ce site.',
+        servidorLocal:
+          '1. Servez le dossier sur un port local (127.0.0.1 seulement ; nécessite Node.js). 2. Ouvrez le tunnel vers ce port :',
+        cfCorreo:
+          'cloudflared n’a pas de mot de passe basique : avec --allowed-mail, il demande au visiteur un code reçu à cette adresse.',
+        claveServidor:
+          'Ou mettez le mot de passe sur le serveur local lui-même : le navigateur le demandera.',
+        servidorPrueba: 'Serveur minimal avec Python (sert le dossier courant sur ce port) :',
+        cfHola: 'Ou le serveur de test intégré à cloudflared :',
+        cfMetricas: 'Métriques sur http://127.0.0.1:20241/metrics tant que le tunnel est ouvert.',
+        cfNombre: 'Pour les tunnels nommés (ceux de votre compte Cloudflare) :',
+        ctrlC: 'Appuyez dans la console où il tourne :',
+        ngrokToken:
+          'Une seule fois : enregistrez votre jeton ngrok (visible sur dashboard.ngrok.com).',
+        ngrokArchivoPolitica: 'Enregistrez ceci dans un fichier .yml (politique de trafic ngrok) :',
+        ngrokPolitica:
+          'Puis ouvrez le tunnel avec cette politique (ngrok 3 marque --host-header et --basic-auth comme obsolètes) :',
+        ngrokArchivos:
+          'ngrok inclut un serveur de fichiers : chemin absolu avec deux barres après « file: ».',
+        ngrokInspector:
+          'Ouvre l’inspecteur web de ngrok : chaque requête avec sa réponse, et « Replay » pour la rejouer.',
+        exposeInstalar: 'Une seule fois : connectez-vous avec votre compte Expose.',
+        exposeSitio: 'Expose partage le site .test par son nom.',
+        exposeClave: 'Mot de passe basique d’Expose (utilisateur:mot de passe) :',
+        exposePanel:
+          'Ouvre le tableau de bord d’Expose avec les requêtes (il utilise le port 4040, comme ngrok).',
+        tsFunnel:
+          'Public sur https://<machine>.<réseau>.ts.net (Funnel n’utilise que les ports 443, 8443 et 10000).',
+        tsServe: 'Seulement pour les appareils de votre réseau Tailscale :',
+        tsHost:
+          'Tailscale ne réécrit pas l’en-tête Host : ajoutez le nom *.ts.net comme alias du site dans Apache ou Nginx, ou utilisez un port dédié à ce site.',
+        tsArchivos:
+          'Dans une console administrateur et avec un chemin absolu ; un dossier affiche sa liste.',
+        tsSinClave:
+          'Funnel est public et sans mot de passe : partagez seulement dans votre réseau avec serve…',
+        tsEstado: 'Ce qui est publié :',
+        tsCerrar:
+          'Avec --bg, il reste actif après un redémarrage : coupez-le avec reset (ou en répétant la commande avec off).',
+      },
+      probar: (url) => `Tester ${url} dans le client HTTP`,
+      nota: 'Commandes vérifiées dans la documentation officielle de cloudflared, ngrok, Expose et Tailscale en décembre 2026. Si quelque chose ne marche pas, consultez leur documentation : elles peuvent changer.',
+      avisoPuerto:
+        'Le port doit être un entier de 1 à 65535 : les commandes utilisent 8080 tant qu’il n’est pas corrigé.',
+      avisoSitio:
+        'Le site ne peut contenir que des lettres, des chiffres, des points et des tirets (par exemple miapp.test) : les commandes utilisent miapp.test tant qu’il n’est pas corrigé.',
+      avisoCarpeta:
+        'Le dossier doit être un chemin comme C:\\ruta\\carpeta, sans guillemets ni les caractères $ ` % ! & | ; < > ^ : les commandes utilisent le chemin d’exemple tant qu’il n’est pas corrigé.',
+    },
+    plantillasTuneles: {
+      plantillas: {
+        tcpAviso:
+          'Attention : tant que le tunnel est ouvert, ce port est accessible depuis Internet. Fermez-le dès que vous avez terminé.',
+        httpTitulo: 'Page web (HTTP)',
+        http: 'C’est ce que WolfCore Dev fait pour vous : ouvrez votre site et utilisez « Partager ». N’importe quel fournisseur convient ; Cloudflare rapide est le plus simple.',
+        tcpTitulo: 'Un port quelconque (TCP)',
+        tcp: 'Pour un service à vous qui n’est pas du web. Seuls les fournisseurs avec tunnels TCP le proposent (ngrok avec compte vérifié, selon l’offre ; Tailscale sur votre réseau privé). Remplacez 8080 par votre port.',
+        ftpTitulo: 'FTP de test',
+        ftp: 'FTP utilise un second canal pour les données : via un tunnel TCP, il ne fonctionne qu’en mode passif avec un port de données fixe, et le mot de passe circule en clair. Pour des tests, utilisez un site vide ; si possible, préférez SFTP (SSH).',
+        bdTitulo: 'Base de données',
+        bd: 'Utile pour montrer des données à une personne de confiance un moment. Une base ouverte sur internet reçoit aussitôt des tentatives de connexion : utilisez un mot de passe robuste, un utilisateur en lecture seule et fermez le tunnel ensuite. Mieux encore, un réseau privé.',
+        sshTitulo: 'SSH',
+        ssh: 'Permet d’entrer sur cet ordinateur depuis l’extérieur. Utilisez-le uniquement avec des clés ou des mots de passe robustes et fermez le tunnel ensuite. Chez Cloudflare, la personne qui se connecte a besoin de cloudflared ; chez ngrok, le TCP exige un compte vérifié.',
+      },
+      proveedores: {
+        cloudflareRapido:
+          'Cloudflare rapide : HTTP/HTTPS uniquement et sans compte. L’adresse change à chaque usage et aucune disponibilité n’est garantie. Il ne convient pas pour TCP, FTP, bases de données ni SSH.',
+        cloudflareNombre:
+          'Cloudflare nommé : nécessite un compte et un domaine chez Cloudflare. Il publie du HTTP ; pour SSH ou TCP, la personne qui se connecte doit utiliser cloudflared (ou WARP) avec Cloudflare Access : ce n’est pas un port public que n’importe quel client ouvre.',
+        ngrok:
+          'ngrok : le HTTP fonctionne avec le compte gratuit. Les tunnels TCP (SSH, base de données, FTP) exigent un compte vérifié et leurs limites dépendent de l’offre. L’adresse et le port peuvent changer.',
+        expose:
+          'Expose : le HTTP fonctionne avec votre compte. Les tunnels TCP dépendent de l’offre : consultez sa documentation avant de compter dessus.',
+        tailscale:
+          'Tailscale : Serve ne partage qu’avec les appareils de votre réseau privé (valable pour SSH, bases de données et FTP si l’autre appareil a aussi Tailscale). Funnel publie sur internet et vise surtout le HTTPS.',
+      },
+      valores: {
+        si: 'Oui',
+        no: 'Non',
+        cond: 'Sous conditions',
+      },
+      titulo: 'Partager autre chose qu’une page web',
+      ahora:
+        'Aujourd’hui, WolfCore Dev ouvre des tunnels HTTP pour vos sites. Pour TCP, FTP, bases de données et SSH, ce guide vous donne la commande à exécuter dans votre terminal : WolfCore Dev ne l’exécute pas et n’ouvre aucun port à votre place.',
+      matrizTitulo: 'Que permet chaque fournisseur ?',
+      colProveedor: 'Fournisseur',
+      colBd: 'Base de données',
+      leyenda:
+        'Sous conditions : cela dépend de votre offre ou compte, ou de ce que la personne qui se connecte utilise aussi un programme ou soit sur votre réseau privé. Lisez la note de chaque fournisseur.',
+      comandoNota: 'Exécutez-la vous-même dans votre terminal ; WolfCore Dev ne la lance pas.',
+      seguridad:
+        'Ne partagez pas une base de données, SSH ou FTP sur internet sans mots de passe robustes et ne le laissez pas ouvert : fermez-le à la fin. Si possible, utilisez un réseau privé comme Tailscale.',
+    },
     tuneles: { titulo: 'Guide des tunnels', copiar: 'Copier la commande' },
     http: {
       buscar: 'Rechercher par numéro, nom ou texte',
@@ -5536,6 +9533,43 @@ export const fr: Textos = {
       },
     },
     git: {
+      sim: {
+        retos: {
+          init: 'Créez un dépôt vide.',
+          primerCommit:
+            'Faites votre premier commit : créez un fichier, préparez-le avec git add et enregistrez-le avec git commit -m.',
+          rama: 'Créez une nouvelle branche et basculez dessus.',
+          commitEnRama:
+            'Faites un commit sur la nouvelle branche (créez un autre fichier, préparez-le et validez-le).',
+          fusionar: 'Revenez sur main et fusionnez la nouvelle branche avec git merge.',
+          deshacer:
+            'Annulez le dernier commit de main en conservant ses modifications (git reset --soft HEAD~1).',
+        },
+        intro:
+          'Pratiquez git sans risque : ce simulateur vit uniquement en mémoire et ne touche aucun dépôt ni fichier de votre ordinateur. Saisissez une commande et regardez le diagramme évoluer.',
+        prompt: 'Saisissez une commande, par exemple : git init',
+        ejecutar: 'Exécuter',
+        reiniciar: 'Repartir de zéro',
+        terminal: 'Terminal d’entraînement',
+        salidaVacia: 'Ce que git afficherait apparaîtra ici. Essayez git init.',
+        ayudaTitulo: 'Commandes comprises',
+        ayudaTexto:
+          'git init, add, commit, branch, switch, checkout, merge, log, status et reset ; ainsi que touch, echo texte > fichier, cat, ls et rm pour avoir des fichiers à manipuler. Saisissez help pour voir la liste.',
+        diagrama: 'Diagramme des commits et des branches',
+        diagramaVacio:
+          'Il n’y a pas encore de commit. Créez un fichier, préparez-le avec git add et faites votre premier commit.',
+        diagramaAyuda:
+          'Chaque cercle est un commit ; les étiquettes montrent les branches et où se trouve HEAD (le point où vous travaillez).',
+        retosTitulo: 'Défis guidés',
+        retoNumero: 'Défi {n} sur {total}',
+        retoHecho: 'Défi relevé !',
+        todosHechos:
+          'Vous avez relevé tous les défis ! Continuez à expérimenter ou repartez de zéro.',
+        verPista: 'Voir l’indice',
+        ocultarPista: 'Masquer l’indice',
+        saltar: 'Passer ce défi',
+      },
+      verSimulador: 'Simulateur',
       buscar: 'Chercher un sujet ou une commande',
       verGuia: 'Guide',
       verLaboratorio: 'Laboratoire',
@@ -5563,7 +9597,7 @@ export const fr: Textos = {
         sinGit: {
           titulo: 'Git n’est pas installé',
           texto:
-            'Le laboratoire utilise le git de votre système et ne peut pas s’ouvrir sans lui. Installez Git puis rouvrez cet onglet ; WolfCore Dev n’installe rien à votre place.',
+            'Le laboratoire utilise le git de votre système. Installez-le avec le bouton (winget, pour votre utilisateur seulement) : il sera détecté sans redémarrer WolfCore Dev.',
         },
         cargando: 'Préparation du laboratoire…',
         reiniciar: 'Réinitialiser le laboratoire',
@@ -5576,6 +9610,37 @@ export const fr: Textos = {
         rama: 'Branche',
         etiqueta: 'Tag',
         archivo: 'Fichier',
+        descripciones: {
+          init: 'crée le dépôt',
+          status: 'montre ce qui a changé',
+          add: 'prépare ce fichier pour le commit',
+          addTodo: 'prépare toutes les modifications',
+          commit: 'enregistre ce qui est préparé avec son message',
+          log: 'montre l’historique sous forme d’arbre',
+          diff: 'montre les modifications pas encore préparées',
+          diffStaged: 'montre les modifications déjà préparées',
+          branch: 'liste les branches',
+          branchN: 'crée une branche sans y basculer',
+          switch: 'bascule sur cette branche',
+          switchC: 'crée la branche et y bascule',
+          merge: 'fusionne cette branche dans la branche actuelle',
+          mergeAbort: 'annule la fusion en cours',
+          stash: 'met les modifications de côté sans les valider',
+          stashList: 'liste ce qui a été mis de côté',
+          stashPop: 'récupère le dernier élément mis de côté',
+          restore: 'annule les modifications de ce fichier',
+          restoreStaged: 'retire le fichier de ce qui est préparé',
+          resetSoft: 'annule le dernier commit et garde les modifications',
+          revert: 'crée un commit qui annule le dernier',
+          remoteAdd: 'connecte le dépôt distant local « origin »',
+          remoteV: 'montre les dépôts distants configurés',
+          fetch: 'télécharge les nouveautés sans les fusionner',
+          pull: 'télécharge et fusionne les nouveautés',
+          push: 'envoie la branche au dépôt distant',
+          pushTags: 'envoie les étiquettes au dépôt distant',
+          tag: 'liste les étiquettes',
+          tagN: 'marque le commit actuel avec cette étiquette',
+        },
         grupos: {
           basico: 'Les bases',
           ramas: 'Branches',
@@ -5642,8 +9707,42 @@ export const fr: Textos = {
               texto: 'colores.txt est ajouté (add) et le commit qui termine le merge est fait.',
             },
           ],
+          progreso: (n, total) => `${n} étapes sur ${total} faites`,
+          queHace: 'Ce que ça fait',
+          porQueTitulo: 'Pourquoi',
+          porQue: [
+            'Pour s’entraîner, il faut un dépôt avec au moins un commit : c’est le point de départ commun des deux branches.',
+            'Une branche est une ligne de travail à part : ce qui change ici ne touche pas main avant la fusion.',
+            'Pendant ce temps, main avance aussi et change la MÊME ligne : c’est ainsi que se prépare le conflit.',
+            'git merge essaie de réunir les deux historiques. Comme les deux ont changé la même ligne, il ne peut pas décider seul et s’arrête.',
+            'Résoudre un conflit, c’est modifier le fichier et laisser le texte final : retirer les marques <<<<<<<, ======= et >>>>>>>.',
+            'git add marque le conflit comme résolu et le commit termine la fusion : l’historique montre les deux branches réunies.',
+          ],
+          ordenes: 'Commandes de cette étape',
+          escribe: (archivo, texto) => `Écrit dans ${archivo} : « ${texto} »`,
+          reinicia: 'Réinitialise le laboratoire (supprime seulement le dossier d’entraînement)',
+          eligeAntes: 'Choisissez d’abord une version de la ligne.',
+          resultado: 'Ce que git a répondu',
+          sinResultado:
+            'Cliquez sur « Exécuter cette étape » et vous verrez ici, à côté de l’étape, la réponse de git.',
+          fallo:
+            'Une commande a échoué de façon inattendue : lisez la sortie et essayez « Recommencer ».',
+          anterior: 'Précédent',
+          siguiente: 'Suivant',
         },
+        modos: 'Mode du laboratoire',
+        modoGuiado: 'Exercice guidé',
+        modoLibre: 'Pratique libre',
       },
+    },
+    exportar: {
+      boton: 'Exporter',
+      pdf: 'PDF',
+      word: 'Word (.docx)',
+      preparando: 'Préparation du document…',
+      hecho: 'Guide exporté',
+      tituloHttp: 'Guide des codes et méthodes HTTP',
+      tituloGit: 'Guide de Git et GitHub',
     },
   },
   editorCodigo: {
@@ -5740,11 +9839,19 @@ export const fr: Textos = {
     },
   },
   limpiezaDisco: {
+    analizandoLargo:
+      'Analyse du disque : cela peut prendre une demi-minute. Vous pouvez annuler à tout moment.',
+    nadaQueLiberar: 'Ce qui est coché ne libère aucun espace (0 o) : il n’y a rien à nettoyer.',
     intro:
       'On analyse d’abord et on voit ce que chaque élément occupe. Rien n’est supprimé tant que vous n’avez pas confirmé, et rien ne tourne seul ni en arrière-plan.',
     analizar: 'Analyser',
     analizando: 'Analyse…',
     cancelarAnalisis: 'Annuler',
+    analisisCancelado: 'Analyse annulée : seules les catégories terminées sont affichées.',
+    ilegibles: (n: number) =>
+      n === 1
+        ? "1 élément n'a pas pu être lu (sans autorisation ou en cours d'utilisation) : il a été ignoré."
+        : `${n} éléments n'ont pas pu être lus (sans autorisation ou en cours d'utilisation) : ils ont été ignorés.`,
     vacio: 'Il n’y a rien à nettoyer.',
     categorias: {
       temp: {
@@ -5799,9 +9906,12 @@ export const fr: Textos = {
     archivos: (n: number) => (n === 1 ? '1 fichier' : `${n} fichiers`),
     carpetas: 'Par dossier',
     truncado:
-      'L’analyse s’est arrêtée à la limite de fichiers : il y en a plus que ce qui est affiché.',
+      "L'analyse s'est arrêtée à une limite (fichiers, dossiers parcourus ou durée) pour ne pas trop durer : il y a plus que ce qui est affiché.",
     marcadas: (n: number, t: number) => `${n} catégories cochées sur ${t}`,
     total: (b: string) => `Environ ${b} seraient libérés`,
+    limpiando: 'Nettoyage en cours…',
+    progresoArchivos: (a: number, b: number) => `${a} fichiers traités sur ${b}`,
+    progresoBytes: (a: string, b: string) => `${a} libérés sur environ ${b}`,
     limpiar: 'Nettoyer la sélection',
     confirmarTitulo: 'Nettoyer ces catégories ?',
     confirmarTexto: (n: number) => `${n} catégories seront nettoyées.`,
@@ -5820,7 +9930,7 @@ export const fr: Textos = {
     saltados: (n: number) => `${n} fichiers ont été ignorés`,
     cancelado: 'Nettoyage annulé : ce qui a déjà été supprimé reste supprimé.',
     topeEjecucion:
-      'La limite de fichiers par exécution est atteinte : analysez et nettoyez de nouveau pour continuer.',
+      'Une limite de cette exécution a été atteinte (fichiers ou durée) : analysez et nettoyez à nouveau pour continuer.',
     registroFallido:
       'Le journal du nettoyage ne pouvait plus être écrit, le nettoyage s’est donc arrêté : ce qui a été supprimé est consigné jusqu’à ce point.',
     motivos: {
@@ -5837,21 +9947,169 @@ export const fr: Textos = {
     otraVez: 'Recommencer',
     protegidas:
       'Jamais touchés : données, sauvegardes, projets, bases ni fichiers .env. Les liens ne sont pas suivis et rien en dehors des chemins de cette liste n’est touché.',
+    analizandoProgreso: (hechas: number, total: number) =>
+      `Catégories analysées : ${hechas} sur ${total}. Chacune apparaît ci-dessous dès qu'elle est terminée.`,
   },
   barra: {
+    contraerBuscador: 'Réduire la recherche à la loupe',
+    expandirBuscador: 'Afficher la recherche complète',
+    plegarMenu: 'Replier le menu',
+    desplegarMenu: 'Déplier le menu',
+    memoriaAyuda: 'Choisissez l’ampleur : léger, modéré ou profond',
+    discoEtiqueta: 'Libérer de l’espace disque',
+    discoAyuda:
+      'Cherche les fichiers temporaires et caches supprimables et vous montre la liste avant de supprimer quoi que ce soit',
+    atras: 'Précédent (Alt+←)',
+    adelante: 'Suivant (Alt+→)',
+    volverA: (pantalla: string) => `Retour à ${pantalla}`,
     paleta: 'Rechercher ou exécuter une commande',
     atajoPaleta: 'Ctrl+K',
     tema: 'Changer de thème',
     idioma: 'Changer de langue',
   },
+  temasUi: {
+    modo: 'Choix du thème',
+    modoFijo: 'Choisir un thème',
+    modoSistema: 'Suivre le système',
+    modoSistemaAyuda:
+      'Le thème suit le mode clair ou sombre de votre système. Cliquez sur un thème clair pour le mode clair et sur un thème sombre pour le mode sombre.',
+    paraClaro: 'Mode clair',
+    paraOscuro: 'Mode sombre',
+    buscar: 'Rechercher un thème',
+    sinResultados: 'Aucun thème ne correspond à la recherche.',
+    grupos: { claro: 'Clairs', oscuro: 'Sombres', degradado: 'Avec dégradé' },
+    grupoDegradadoAyuda:
+      'Un dégradé doux en arrière-plan et des cartes opaques par-dessus, pour un texte net.',
+    nombres: {
+      claro: 'WolfCore clair',
+      oscuro: 'WolfCore sombre',
+      aurora: 'Aurore',
+      atardecer: 'Crépuscule',
+      oceano: 'Océan',
+      bosque: 'Forêt',
+      lavanda: 'Lavande',
+      medianoche: 'Minuit',
+    },
+    elegir: (nombre: string) => `Utiliser le thème ${nombre}`,
+    activo: 'Utilisé',
+    origen: (nombre: string, licencia: string) => `Palette ${nombre} · ${licencia}`,
+    propio: 'Thème WolfCore',
+    acentoDelTema: 'Du thème',
+    cristalSoloWolfcore: 'Disponible uniquement avec les thèmes WolfCore clair et sombre.',
+    masTemas: 'Plus de thèmes…',
+    personalizar: 'Personnaliser la liste',
+    personalizarAyuda:
+      'Cochez les thèmes que vous voulez voir. Les thèmes masqués disparaissent de la galerie et des menus ; vous pouvez les réafficher à tout moment.',
+    listo: 'Terminé',
+    conteo: (visibles: number, total: number) => `${visibles} sur ${total} visibles`,
+    mostrarTodos: 'Tout afficher',
+    enLista: (nombre: string) => `Afficher le thème ${nombre} dans la liste`,
+    oculto: 'Masqué',
+    fijo: 'Fixe',
+    fijoBase: 'Les thèmes de base de WolfCore sont toujours affichés.',
+    fijoActivo: 'Ce thème est en cours d’utilisation : il ne peut pas être masqué.',
+    fijoSistema: 'Il est utilisé avec « Suivre le système » : il ne peut pas être masqué.',
+  },
+  grabacionExtra: {
+    resolucion: 'Résolution de sortie',
+    resoluciones: {
+      original: 'Originale',
+      '2160': '4K (2160p)',
+      '1440': '1440p',
+      '1080': '1080p',
+      '720': '720p',
+      '480': '480p',
+    },
+    esquinas: {
+      'inf-der': 'En bas à droite',
+      'inf-izq': 'En bas à gauche',
+      'sup-der': 'En haut à droite',
+      'sup-izq': 'En haut à gauche',
+    },
+    tamanos: { pequena: 'Petite', mediana: 'Moyenne', grande: 'Grande' },
+    agrandar: 'Agrandir si la source est plus petite',
+    agrandarAyuda:
+      'Sinon, une source plus petite que la résolution choisie est enregistrée à sa taille (agrandir n’ajoute pas de détail).',
+    estimacionSinOrigen: 'Choisissez quoi enregistrer pour voir la taille estimée par minute.',
+    formato: 'Format',
+    mp4NoDisponible: 'Le MP4 n’est pas disponible sur cet ordinateur : enregistrement en WebM.',
+    formatoAyuda:
+      'Le WebM (VP9 avec Opus) fonctionne toujours. Le MP4 (H.264 avec AAC) est encodé par l’application elle-même, sans programme externe, et se lit dans presque tous les lecteurs.',
+    camara: 'Webcam en incrustation',
+    camaraAyuda:
+      'Utilise la caméra par défaut ; le système peut demander l’autorisation. Elle n’est allumée que pendant l’enregistrement.',
+    camaraEsquina: 'Coin de la caméra',
+    camaraTamano: 'Taille de la caméra',
+    soloWindows: 'Windows uniquement',
+    windowsMac: 'Windows et macOS',
+    clicsNota:
+      'Mettre en évidence les clics et afficher les touches n’est pas disponible : hors de l’application, le système ne permet pas de les lire de façon fiable sans programme séparé.',
+    formatoNota:
+      'Enregistré en WebM ou, si votre ordinateur le permet, en MP4. Dans l’aperçu, vous pouvez couper le début et la fin et exporter un court GIF. Tout se passe sur cet ordinateur : rien n’est envoyé.',
+    alternativaNota: 'Si vous préférez, votre système a aussi son propre enregistreur :',
+    editar: 'Couper et exporter',
+    inicio: 'Début (s)',
+    fin: 'Fin (s)',
+    marcarInicio: 'Début ici',
+    marcarFin: 'Fin ici',
+    rangoInvalido: 'Choisissez un début avant la fin, avec au moins une demi-seconde d’écart.',
+    recortar: 'Couper',
+    recortarAyuda:
+      'Le passage choisi est réenregistré (cela prend sa durée) et remplace l’enregistrement non sauvegardé.',
+    recortada: 'Terminé : l’enregistrement a été coupé.',
+    cancelar: 'Annuler',
+    gif: 'GIF',
+    gifFps: 'Images par seconde',
+    gifAncho: 'Largeur',
+    gifExportar: 'Exporter en GIF…',
+    gifGuardado: 'GIF enregistré dans',
+    errorEdicion: 'Impossible de terminer. Essayez un passage plus court.',
+    vistaFormatoNota:
+      'Le WebM s’ouvre dans les navigateurs et VLC ; le MP4 dans presque tous les lecteurs.',
+    estimacion: (ancho: number, alto: number, fps: number, tamano: string) =>
+      `Sortie en ${ancho}×${alto} à ${fps} i/s : environ ${tamano} par minute.`,
+    recortando: (pct: number) => `Découpe… ${pct} %`,
+    gifAyuda: (max: number) => `Du passage choisi, au plus ${max} s et sans son.`,
+    gifProgreso: (n: number, total: number) => `Image ${n} sur ${total}…`,
+    gifRecortado: (max: number) =>
+      `Le passage dépasse ${max} s : le GIF n’utilise que les ${max} premières secondes.`,
+  },
   preferencias: {
+    efectoCristal: 'Effet de verre',
+    efectoCristalAyuda:
+      'Un fond en dégradé doux et des surfaces légèrement translucides, sans flou pour que le texte reste net. L’effet se désactive tout seul si votre ordinateur demande moins de transparence.',
     titulo: 'Apparence et langue',
     descripcion:
       'Les changements s’appliquent immédiatement et sont enregistrés sur cet ordinateur.',
     tema: 'Thème',
     temas: { sistema: 'Système', claro: 'Clair', oscuro: 'Sombre' },
     idioma: 'Langue',
-    idiomas: { es: 'Español', en: 'English', pt: 'Português', fr: 'Français' },
+    idiomas: {
+      es: 'Español',
+      en: 'English',
+      pt: 'Português',
+      fr: 'Français',
+      de: 'Deutsch',
+      it: 'Italiano',
+      ru: 'Русский',
+      zh: '简体中文',
+      ja: '日本語',
+      ko: '한국어',
+      hi: 'हिन्दी',
+      tr: 'Türkçe',
+      id: 'Bahasa Indonesia',
+      pl: 'Polski',
+      nl: 'Nederlands',
+      uk: 'Українська',
+      vi: 'Tiếng Việt',
+      th: 'ไทย',
+      sv: 'Svenska',
+      cs: 'Čeština',
+      ro: 'Română',
+      el: 'Ελληνικά',
+    },
+    /** Aviso junto a los idiomas que no son es, en, pt ni fr (la traducción es automática y revisada). */
+    traduccionParcial: 'Traduction partielle',
     acento: 'Couleur d’accent',
     acentos: {
       indigo: 'Indigo',
@@ -5870,6 +10128,9 @@ export const fr: Textos = {
     avanzadas: 'Afficher les sections avancées',
     avanzadasAyuda:
       'Ajoute à la barre latérale les écrans rarement utilisés, comme Conteneurs. Vous y accédez aussi avec Ctrl+K.',
+    animacionInicio: 'Animation de démarrage',
+    animacionInicioAyuda:
+      'Dessine le logo d’un trait lumineux à l’ouverture de l’application. Cliquez dessus pour l’ignorer. Si Windows demande de réduire les animations, seul un court fondu s’affiche.',
   },
   paleta: {
     titulo: 'Palette de commandes',
@@ -5905,12 +10166,109 @@ export const fr: Textos = {
     asistente: 'Voir la visite de bienvenue',
   },
   nuevoProyecto: {
+    requisitos: {
+      titulo: 'Ce dont ce projet a besoin',
+      comprobando: 'Vérification de ce qui est nécessaire…',
+      instalado: (v: string): string => (v ? `Installé (${v})` : 'Installé'),
+      seInstalara: (v: string, tam: string | null): string =>
+        `Manquant : la version ${v} sera installée${tam ? ` (${tam})` : ''}`,
+      sinVersion:
+        'Manquant, et le catalogue des versions n’a pas pu être consulté (pas de connexion Internet ?).',
+      manual: 'Manquant : installez-le depuis Services › Versions.',
+      instalarFalta: 'Installer ce qui manque',
+      explicacion:
+        'Il est téléchargé depuis la source officielle et son empreinte est vérifiée avant l’installation.',
+      reintentar: 'Réessayer',
+      volverAComprobar: 'Vérifier à nouveau',
+      todoListo: 'Tout est prêt : vous pouvez créer le projet.',
+      faltanAntes: 'Installez ce qui manque avant de créer le projet.',
+      seInstalaraEnResumen: (n: string): string =>
+        `${n} n’est pas installé : dans le récapitulatif, vous pourrez l’installer en une seule étape, avant de créer le projet.`,
+      errorComprobar: 'Impossible de vérifier ce qui est nécessaire.',
+    },
+    final: {
+      listoEn: (url: string): string => `Projet prêt sur ${url}`,
+      abrirCarpeta: 'Ouvrir le dossier',
+    },
+    terminal: {
+      abrir: 'Ouvrir un terminal dans le dossier à la fin',
+      cual: 'Terminal',
+    },
+    faltaRuntime: (n: string) =>
+      `${n} est absent : installez-le depuis Services avant de créer le projet.`,
+    categorias: {
+      frontend: 'Frontend',
+      backend: 'Backend',
+      estatico: 'Statique',
+    },
     titulo: 'Nouveau projet',
-    boton: 'Nouveau projet',
+    boton: 'Créer un nouveau projet',
     descripcion:
       'Créez un projet de zéro : le dossier, le site en HTTPS, la base de données et sa connexion.',
     pasos: { tipo: 'Type', datos: 'Détails', resumen: 'Récapitulatif', crear: 'Création' },
     tipos: {
+      php: { nombre: 'Page PHP', descripcion: 'Un index.php prêt, sans téléchargement.' },
+      node: { nombre: 'Node.js minimal', descripcion: 'Un server.js sans paquet à télécharger.' },
+      rails: {
+        nombre: 'Ruby on Rails',
+        descripcion: 'Ruby · rails new',
+      },
+      dotnet: {
+        nombre: '.NET',
+        descripcion: '.NET · dotnet new web',
+      },
+      go: {
+        nombre: 'Go',
+        descripcion: 'Go · net/http',
+      },
+      rust: {
+        nombre: 'Rust',
+        descripcion: 'Rust · Axum 0.8',
+      },
+      flask: {
+        nombre: 'Flask',
+        descripcion: 'Python · pip install flask',
+      },
+      django: {
+        nombre: 'Django',
+        descripcion: 'Python · django-admin startproject',
+      },
+      nest: {
+        nombre: 'NestJS',
+        descripcion: 'Node · nest new',
+      },
+      express: {
+        nombre: 'Express',
+        descripcion: 'Node · Express 5',
+      },
+      nuxt: {
+        nombre: 'Nuxt',
+        descripcion: 'Node · nuxi init',
+      },
+      next: {
+        nombre: 'Next.js',
+        descripcion: 'Node · Next.js 16',
+      },
+      astro: {
+        nombre: 'Astro',
+        descripcion: 'Node · create-astro',
+      },
+      angular: {
+        nombre: 'Angular',
+        descripcion: 'Node · ng new',
+      },
+      svelte: {
+        nombre: 'Svelte',
+        descripcion: 'Node · sv create',
+      },
+      vue: {
+        nombre: 'Vue',
+        descripcion: 'Node · create-vue',
+      },
+      react: {
+        nombre: 'React',
+        descripcion: 'Node · create-vite',
+      },
       laravel: {
         nombre: 'Laravel',
         descripcion: 'Via Composer ; clé de l’application, base et migrations.',
@@ -5938,6 +10296,9 @@ export const fr: Textos = {
       },
     },
     campos: {
+      nombreNormalizado: (nombre: string): string =>
+        `Il sera créé sous « ${nombre} » (sans accents, en minuscules et avec des tirets).`,
+      irAVersiones: 'Aller à Versions',
       nombre: 'Nom du projet',
       nombrePlaceholder: 'mi-tienda',
       nombreAyuda: (dominio: string) => `Ce sera ${dominio} : minuscules, chiffres et tirets.`,
@@ -6002,6 +10363,7 @@ export const fr: Textos = {
       huellaDebil: 'Confirmez que vous comprenez que l’empreinte de WordPress est faible.',
     },
     acciones: {
+      requisitos: 'Installer ce qui manque',
       cambiarCarpeta: 'Choisir un autre dossier',
       cambiarBase: 'Changer le nom de la base',
       cambiarNombre: 'Changer le nom',
@@ -6035,14 +10397,22 @@ export const fr: Textos = {
     },
   },
   importar: {
-    boton: 'Importer…',
-    titulo: 'Importer depuis Laragon, XAMPP ou Herd',
+    boton: 'Importer depuis un autre outil',
+    titulo: 'Importer depuis d’autres programmes',
     intro:
       "Les sites sont liés là où ils se trouvent : aucun dossier n'est déplacé, copié ni modifié. Si vous le souhaitez, leurs bases de données sont aussi copiées. WolfCore Dev se contente de lire les installations des autres programmes.",
     buscando: 'Recherche des installations…',
-    nada: "Laragon, XAMPP et Herd n'ont pas été trouvés dans les dossiers habituels.",
+    nada: 'Laragon, XAMPP, Herd, FlyEnv, WampServer, ServBay et EnvKit n’ont pas été trouvés dans les dossiers habituels.',
     errorVista: 'Impossible de chercher ce qui peut être importé',
-    programas: { laragon: 'Laragon', xampp: 'XAMPP', herd: 'Herd' },
+    programas: {
+      laragon: 'Laragon',
+      xampp: 'XAMPP',
+      herd: 'Herd',
+      flyenv: 'FlyEnv',
+      wampserver: 'WampServer',
+      servbay: 'ServBay',
+      envkit: 'EnvKit',
+    },
     sitios: {
       titulo: 'Sites',
       todos: 'Tout sélectionner',
@@ -6136,6 +10506,19 @@ export const fr: Textos = {
     },
   },
   plantillas: {
+    renombrar: {
+      titulo: 'Renommer le modèle',
+      hecha: (nombre: string) => `Modèle renommé en « ${nombre} ».`,
+      error: 'Impossible de renommer le modèle',
+    },
+    carpeta: {
+      titulo: 'Modèle depuis un dossier',
+      intro:
+        "Choisissez le dossier d'un projet : une copie de ses fichiers est enregistrée comme modèle pour démarrer de nouveaux projets. Ne sont jamais inclus .env, vendor, node_modules, .git, les clés ni les fichiers qui semblent contenir un secret.",
+      elegir: 'Choisir le dossier',
+      cambiar: 'Changer de dossier',
+      sinElegir: "Vous n'avez pas encore choisi de dossier.",
+    },
     guardarComo: 'Enregistrer comme modèle…',
     dialogo: {
       titulo: (nombre: string) => `Enregistrer « ${nombre} » comme modèle`,
@@ -6170,11 +10553,13 @@ export const fr: Textos = {
       cancelar: 'Annuler',
     },
     lista: {
+      desdeCarpeta: 'Créer depuis un dossier',
+      editarEtiqueta: (nombre: string) => `Renommer le modèle ${nombre}`,
       titulo: 'Mes modèles',
       ayuda:
         "Démarrez un nouveau projet avec la recette, les réglages et le schéma (sans données) d'un projet existant.",
       vacia:
-        "Il n'y a pas encore de modèle. Enregistrez un projet comme modèle depuis le menu de sa carte.",
+        "Aucun modèle pour l'instant. Créez-en un depuis un dossier ou enregistrez un projet depuis le menu de sa carte.",
       conArchivosEtiqueta: 'avec fichiers',
       soloEsquema: 'recette et schéma',
       conBase: (motor: string) => `base ${motor} sans données`,
@@ -6306,6 +10691,8 @@ export const fr: Textos = {
       texto:
         'Installez MySQL, MariaDB, PostgreSQL ou MongoDB depuis Services pour créer et gérer les bases de vos projets.',
       accion: 'Aller à Services',
+      externos: (n: string) =>
+        `Votre ordinateur a déjà ${n} d’un autre programme, mais WolfCore Dev ne gère pas les moteurs externes. Installez-en un depuis Services pour créer, sauvegarder et restaurer des bases ici.`,
     },
     serviciosVacio: {
       titulo: 'Aucun service installé pour le moment',
@@ -6393,7 +10780,7 @@ export const fr: Textos = {
       titulo: 'Aucun fournisseur d’IA pour le moment',
       texto:
         'Un fournisseur (OpenAI, Anthropic, OpenRouter et d’autres) permet d’utiliser des modèles dans le cloud depuis vos agents. La clé est chiffrée sur cet ordinateur.',
-      accion: 'Ajouter un fournisseur',
+      accion: 'Ajouter un fournisseur personnel',
     },
     iaSinModelos: {
       titulo: 'Aucun modèle local pour le moment',
@@ -6413,7 +10800,246 @@ export const fr: Textos = {
       accion: '',
     },
   },
+  primerosPasos: {
+    titulo: 'Assistant de premiers pas',
+    pasoDe: (n: number, total: number) => `Étape ${n} sur ${total}`,
+    etiquetas: {
+      bienvenida: 'Bienvenue',
+      empezar: 'Départ',
+      servidor: 'Serveur web',
+      stack: 'Technologie',
+      https: 'HTTPS',
+      sitio: 'Premier site',
+    },
+    hecho: 'Terminé',
+    atras: 'Retour',
+    omitir: 'Passer cette étape',
+    luego: 'Plus tard',
+    continuar: 'Continuer',
+    cerrar: 'Fermer l’assistant',
+    recomendado: 'Recommandé',
+    tardaMas: 'Plus long',
+    yaHecho: 'Déjà fait',
+    salir: {
+      titulo: 'Quitter l’assistant ?',
+      texto:
+        'Ce qui est déjà installé reste en place. Vous pouvez le rouvrir depuis Réglages › Général.',
+      seguir: 'Rester ici',
+      salir: 'Quitter',
+    },
+    bienvenida: {
+      titulo: 'Bienvenue dans WolfCore Dev',
+      texto:
+        'En quelques minutes, vous aurez un serveur web, votre langage et, si vous le souhaitez, une base de données, avec votre premier site sur https://my-site.test. Vous pouvez passer n’importe quelle étape.',
+      idioma: 'Langue',
+      tema: 'Thème',
+      nota: 'Rien n’est installé ni modifié tant que vous n’appuyez pas sur le bouton de chaque étape.',
+      empezar: 'Commencer',
+    },
+    empezar: {
+      titulo: 'Comment voulez-vous commencer ?',
+      cero: 'Partir de zéro',
+      ceroTexto: 'Nous n’installons que ce que vous choisissez.',
+      importar: 'Reprendre mes projets',
+      importarTexto:
+        'Depuis Laragon, XAMPP, Herd, FlyEnv, WampServer, ServBay ou EnvKit. Vous verrez la liste avant d’importer.',
+      encontrado: (programa: string, n: number) =>
+        `Trouvé : ${programa} · ${n} ${n === 1 ? 'projet' : 'projets'}`,
+      ninguno:
+        'Nous n’avons trouvé ni Laragon, XAMPP, Herd, FlyEnv, WampServer, ServBay ni EnvKit sur cet ordinateur.',
+      abrirImportador: 'Ouvrir l’importateur',
+      perfil: 'Restaurer un profil',
+      perfilTexto: 'Un fichier .wolfperfil exporté depuis un autre ordinateur.',
+      abrirPerfil: 'Choisir le profil',
+      otraPila: (programa: string) =>
+        `${programa} peut utiliser les ports 80 et 3306. WolfCore Dev ne l’arrêtera pas : fermez-le vous-même ou utilisez un autre port à l’étape suivante.`,
+    },
+    servidor: {
+      titulo: 'Serveur web',
+      texto: 'Il sert vos sites .test. Il n’écoute que sur cet ordinateur (127.0.0.1).',
+      nginx: 'Rapide et léger. Convient à la plupart des projets.',
+      apache: 'Pour les sites avec .htaccess. Fonctionne derrière Nginx.',
+      puertoOcupado: (puerto: number, programa: string) =>
+        `Le port ${puerto} est utilisé par ${programa}. WolfCore Dev ne l’arrêtera pas.`,
+      usarOtroPuerto: 'Utiliser un autre port',
+      sinArreglo:
+        'Il n’existe pas de correction automatique : fermez ce programme ou vérifiez dans Doctor.',
+      puertoCambiado: 'C’est fait : WolfCore Dev utilisera un autre port.',
+      carpeta: 'Dossier des projets',
+      cambiar: 'Modifier…',
+      vigilar: 'Ajouter automatiquement les nouveaux projets de ce dossier',
+      instalar: (nombre: string) => `Installer ${nombre}`,
+    },
+    stack: {
+      titulo: 'Choisissez votre technologie',
+      texto: 'Un profil coche les choix habituels. Vous pouvez modifier chaque case.',
+      perfiles: {
+        php: 'PHP / Laravel',
+        wordpress: 'WordPress',
+        node: 'Node / JS',
+        python: 'Python',
+        go: 'Go',
+        rust: 'Rust',
+        personalizado: 'Personnalisé',
+      },
+      lenguajes: 'Langages et outils',
+      base: 'Base de données',
+      ninguna: 'Aucune',
+      componentes: {
+        php: 'Laravel, WordPress et PHP',
+        composer: 'Paquets PHP',
+        node: 'JavaScript et TypeScript',
+        python: 'Scripts, Django et FastAPI',
+        go: 'Serveurs et outils en Go',
+        rust: 'Serveurs rapides et sûrs en Rust',
+        mailpit: 'E-mails de test',
+        redis: 'Cache et files d’attente',
+      },
+      bases: {
+        mysql: 'La plus compatible (8.4 LTS)',
+        mariadb: 'Compatible avec MySQL',
+        postgresql: 'Pour les données complexes',
+      },
+      sinVersion: 'Aucune version avec somme de contrôle officielle : non proposé.',
+      total: (tamano: string) =>
+        `Environ ${tamano} seront téléchargés depuis les sources officielles. Chaque fichier est vérifié avec sa somme de contrôle SHA-256.`,
+      totalSinTamano:
+        'Téléchargé depuis les sources officielles. Chaque fichier est vérifié avec sa somme de contrôle SHA-256.',
+      nada: 'Tout ce qui est coché est déjà installé.',
+      instalar: (n: number) => `Installer (${n})`,
+    },
+    plan: {
+      listo: 'Prêt',
+      seInstalara: 'Sera installé',
+      cargando: 'Lecture du catalogue…',
+    },
+    progreso: {
+      fases: {
+        esperando: 'En attente',
+        descargando: 'Téléchargement',
+        verificando: 'Vérification de la somme de contrôle',
+        extrayendo: 'Extraction',
+        compilando: 'Compilation',
+        listo: 'Prêt',
+        error: 'Erreur',
+        cancelado: 'Annulé',
+      },
+      cancelar: 'Annuler',
+      reintentar: 'Réessayer',
+      reintentarFallidos: 'Réessayer ce qui a échoué',
+      anuncio: (nombre: string, fase: string) => `${nombre} : ${fase}`,
+    },
+    https: {
+      titulo: 'Domaines .test et HTTPS',
+      texto:
+        'WolfCore Dev crée une autorité de certification pour cet ordinateur uniquement, limitée aux noms .test.',
+      instalada: 'De confiance sur cet ordinateur',
+      noInstalada: 'Pas encore de confiance',
+      instalar: 'Installer l’autorité locale',
+      confirmarTitulo: 'Installer l’autorité locale',
+      confirmarTexto:
+        'Windows affichera un avertissement de sécurité : confirmez que vous faites confiance à « WolfCore Dev ». Elle ne fonctionne que pour les noms .test.',
+      firefox: 'Aussi dans Firefox (fermez-le d’abord)',
+      node: 'Aussi dans Node.js (tous les terminaux)',
+      hosts:
+        'Chaque site ajoute la ligne « 127.0.0.1 nom.test » au fichier hosts. Windows demande l’autorisation de l’administrateur lorsqu’il change.',
+      omitido:
+        'Sans cela, les sites s’ouvrent avec un avertissement du navigateur. Vous pourrez le faire plus tard dans Réglages › HTTPS.',
+    },
+    sitio: {
+      titulo: 'Votre premier site',
+      texto: 'Nous le créons maintenant et l’ouvrons dans votre navigateur.',
+      opciones: {
+        php: {
+          titulo: 'Page d’accueil PHP',
+          texto: 'Un index.php qui affiche la version de PHP.',
+          coste: 'Sans téléchargement · quelques secondes',
+        },
+        laravel: {
+          titulo: 'Laravel',
+          texto: 'Une nouvelle application Laravel.',
+          coste: 'Télécharge des paquets · quelques minutes',
+        },
+        node: {
+          titulo: 'Node.js',
+          texto: 'Un minuscule serveur dans server.js.',
+          coste: 'Sans téléchargement · quelques secondes',
+        },
+        react: {
+          titulo: 'Vite + React',
+          texto: 'Un projet React avec Vite.',
+          coste: 'Télécharge des paquets · quelques minutes',
+        },
+      },
+      existente: 'J’ai déjà un projet',
+      existenteTexto:
+        'Choisissez son dossier dans Projets : il est servi là où il se trouve, rien n’est copié.',
+      elegirCarpeta: 'Choisir mon dossier',
+      nombre: 'Nom',
+      url: (url: string) => `Il s’ouvrira sur ${url}`,
+      nombreInvalido: 'Utilisez des minuscules, des chiffres et des tirets (40 au maximum).',
+      nombreUsado: 'Un site porte déjà ce nom.',
+      antes: 'Avant de créer',
+      sinCarpeta: 'Choisissez d’abord le dossier des projets à l’étape Serveur web.',
+      crear: (dominio: string) => `Créer ${dominio}`,
+      creando: 'Création du site…',
+      fallo: 'Le site n’a pas pu être créé.',
+      deshacer: 'Annuler ce qui a été créé',
+      deshacerTitulo: 'Annuler ce qui a été créé',
+      deshacerTexto:
+        'Le site et sa ligne dans le fichier hosts seront supprimés. Si le dossier ne contient que ce que l’assistant a créé, il ira dans la corbeille.',
+      deshecho: 'Le site a été supprimé.',
+      deshechoCarpeta: 'Le site a été supprimé et son dossier se trouve dans la corbeille.',
+    },
+    final: {
+      titulo: 'Tout est prêt',
+      comprobando: 'Vérification du site…',
+      ok: (url: string) => `${url} répond.`,
+      abrir: 'Ouvrir dans le navigateur',
+      irProyectos: 'Aller aux Projets',
+      bloqueado: 'Quelque chose empêche le site de s’ouvrir :',
+      bloqueos: {
+        servicio: (nombre: string) => `${nombre} est arrêté.`,
+        puerto: (puerto: number, programa: string) =>
+          `Le port ${puerto} est utilisé par ${programa}.`,
+        ca: 'Le navigateur ne fait pas encore confiance à l’autorité locale.',
+        noResponde: (puerto: number) => `Rien ne répond sur le port ${puerto}.`,
+      },
+      encender: 'Démarrer',
+      encenderTitulo: (nombre: string) => `Démarrer ${nombre}`,
+      encenderTexto: 'Il ne fonctionne que sur cet ordinateur (127.0.0.1).',
+      comprobar: 'Vérifier à nouveau',
+      sinSitio: 'Vous n’avez pas créé de site : vous pouvez le faire à tout moment depuis Projets.',
+      cambios: 'Voici ce qui a changé sur votre ordinateur',
+      sinCambios: 'Rien n’a changé sur votre ordinateur.',
+      cambio: {
+        instalado: (nombre: string, version: string) =>
+          `${nombre} ${version}, dans le dossier de données de WolfCore Dev`,
+        phpDefecto: (rama: string) => `PHP ${rama} est le PHP du terminal`,
+        carpeta: (ruta: string) => `Dossier des projets : ${ruta}`,
+        ca: 'Autorité locale dans les certificats de votre utilisateur',
+        firefox: 'Firefox fait confiance à l’autorité locale',
+        node: 'La variable NODE_EXTRA_CA_CERTS de votre utilisateur',
+        sitio: (dominio: string) => `Site ${dominio} et sa ligne dans le fichier hosts`,
+        puerto: 'Un port de WolfCore Dev a changé pour éviter un autre programme',
+      },
+      recorrido: 'Voulons-nous vous montrer où se trouve chaque chose ?',
+      verRecorrido: 'Voir la visite (1 min)',
+      terminar: 'Terminer',
+    },
+    reabrir: {
+      ajustes: 'Assistant de premiers pas',
+      ajustesAyuda:
+        'Configure un serveur web, des langages, HTTPS et un premier site. Indique ce qui est déjà fait.',
+      abrir: 'Ouvrir',
+      paleta: 'Ouvrir l’assistant de premiers pas',
+      vacio: 'Première fois ? Configurez votre environnement en quelques minutes.',
+      vacioBoton: 'Configurer mon environnement',
+    },
+  },
   asistenteInicio: {
+    animacionNota:
+      'Si vous ne souhaitez pas l’animation du logo à l’ouverture, désactivez-la dans Réglages › Apparence.',
     titulo: 'Visite de bienvenue',
     paso: (n: number, total: number) => `Étape ${n} sur ${total}`,
     anterior: 'Précédent',
@@ -6460,6 +11086,274 @@ export const fr: Textos = {
           'Commencez par démarrer un service ou créer votre premier projet. Vous pouvez revoir cette visite depuis Réglages › Apparence.',
       },
     },
+  },
+  /** Respaldo cifrado en una carpeta sincronizada (F9). */
+  lobo: {
+    abrirEnChat: 'Ouvrir dans le Chat',
+    abrirEnChatAyuda:
+      'Zen-Pas ne répond que sur WolfCore Dev. Vous pouvez poser cette question dans le Chat, qui ne voit ni le programme ni vos projets.',
+    fijas: {
+      saludo:
+        "Bonjour ! Je suis Zen-Pas, l'assistant de WolfCore Dev. Je peux vous expliquer comment utiliser l'application, ce que signifie une erreur ou un avertissement, et vous suggérer des améliorations. Comment puis-je vous aider ?",
+      gracias: "Avec plaisir ! Si vous avez besoin d'autre chose sur WolfCore Dev, je suis là.",
+      despedida: "À bientôt ! Quand vous aurez besoin de moi, ouvrez-moi avec l'icône du loup.",
+      ayuda:
+        "Je suis Zen-Pas, l'assistant de WolfCore Dev. Vous pouvez me parler de tout : l'application, la programmation ou n'importe quelle question. Je n'ai pas d'outils : je ne modifie ni n'exécute rien moi-même, je vous explique seulement comment faire.",
+      sinModelo:
+        "Pour répondre, j'ai besoin d'un modèle d'IA et aucun n'est disponible pour le moment. Option 1 (locale et privée) : démarrez Ollama dans Services et installez un modèle dans IA › Modèles locaux (par exemple llama3.2). Option 2 : choisissez un fournisseur cloud dans le sélecteur ci-dessous.",
+    },
+    titulo: 'Zen-Pas, l’assistant de WolfCore Dev',
+    abrir: 'Ouvrir Zen-Pas, l’assistant',
+    cerrar: 'Fermer Zen-Pas',
+    ayudaMover:
+      'Faites-le glisser ou utilisez les flèches pour le déplacer ; Échap ferme le panneau',
+    soloLectura:
+      'Lecture seule : Zen-Pas consulte le manuel et l’état de l’application, mais ne modifie ni n’exécute rien.',
+    conversacion: 'Conversation avec Zen-Pas',
+    vacio:
+      'Demandez-moi ce que vous voulez : comment utiliser WolfCore Dev, ce que signifie une erreur, une question de programmation ou autre chose.',
+    rechazo: 'Je ne peux vous aider que pour WolfCore Dev. Essayez une question sur l’application.',
+    irA: (pantalla: string) => `Aller à ${pantalla}`,
+    fuentes: 'Sources du manuel',
+    viaLocal: (modelo: string) => `${modelo} a répondu sur cet ordinateur`,
+    viaNube: (nombre: string) => `${nombre} a répondu (la question a quitté l’ordinateur)`,
+    nuevaConversacion: 'Nouvelle conversation',
+    pensando: 'Réflexion…',
+    dondeSeProcesa: 'Où le traitement a lieu',
+    local: 'Sur cet ordinateur (Ollama)',
+    saleDelEquipo: 'quitte l’ordinateur',
+    sinModeloLocal:
+      'Ollama n’a aucun modèle installé : installez-en un dans IA › Modèles locaux ou choisissez un fournisseur dans le cloud.',
+    avisoNube: (nombre: string) =>
+      `Votre question, quelques extraits du manuel et un résumé de l’état sans noms quitteront cet ordinateur vers ${nombre}. Zen-Pas n’envoie jamais de clés ni de fichiers .env.`,
+    aceptoNube: 'Je comprends que ma question quitte cet ordinateur',
+    pregunta: 'Votre question',
+    ejemplo: 'Par exemple : comment créer une base de données ?',
+    cancelar: 'Annuler',
+    preguntar: 'Demander',
+    enmascarado: 'Une partie de la réponse a été masquée car elle ressemblait à un secret.',
+  },
+  copias: {
+    titulo: 'Sauvegardes',
+    integra:
+      'Sauvegarde intacte : chaque fichier correspond à son empreinte SHA-256. Non chiffrée, son origine ne peut pas être vérifiée.',
+    sinCifrarTitulo: 'Sauvegarde non chiffrée',
+    sinCifrarTexto:
+      'Non chiffrée : son origine ne peut pas être vérifiée. Toute personne pouvant écrire dans la destination a pu la déposer. Ne l’ouvrez que si vous savez qu’elle est à vous.',
+    sinCifrarAbrir: 'Ouvrir quand même',
+    soloNube: (n: number) =>
+      n === 1
+        ? '1 fichier uniquement dans le cloud n’a pas été sauvegardé (il est dans OneDrive sans être téléchargé).'
+        : `${n} fichiers uniquement dans le cloud n’ont pas été sauvegardés (ils sont dans OneDrive sans être téléchargés).`,
+    configuracion: 'Configuration',
+    descripcion:
+      'Sauvegardes de vos projets, des bases de WolfCore Dev et de votre configuration dans un dossier synchronisé (OneDrive, Google Drive, Dropbox) ou dans un stockage compatible S3. Elles ne contiennent jamais .env, de clés ni node_modules.',
+    sinConfigurar:
+      'Aucune sauvegarde n’est encore configurée. Choisissez où les stocker, quoi inclure et quand les faire.',
+    configurar: 'Configurer les sauvegardes',
+    estados: {
+      ok: 'À jour',
+      error: 'La dernière a échoué',
+      sin: 'Non configurées',
+      curso: 'Sauvegarde…',
+      nunca: 'Aucune sauvegarde',
+    },
+    estado: 'État',
+    ultima: 'Dernière sauvegarde',
+    proxima: 'Prochaine sauvegarde',
+    nunca: 'Aucune pour l’instant',
+    soloManual: 'Seulement quand vous la demandez',
+    correcta: 'Réussie',
+    fallida: (motivo: string) => `Échec : ${motivo}`,
+    hacerAhora: 'Sauvegarder maintenant',
+    copiando: 'Sauvegarde en cours…',
+    hecha: (n: number) =>
+      n === 1
+        ? 'Sauvegarde enregistrée. 1 sauvegarde est conservée.'
+        : `Sauvegarde enregistrée. ${n} sauvegardes sont conservées.`,
+    omitidos: (n: number) =>
+      n === 1
+        ? '1 élément n’a pas été inclus (par exemple, une base dont le service est arrêté).'
+        : `${n} éléments n’ont pas été inclus (par exemple, une base dont le service est arrêté).`,
+    destino: 'Destination',
+    incluir: 'Contenu',
+    cuando: 'Quand',
+    cifrado: 'Chiffrement',
+    cambiar: 'Modifier',
+    probar: 'Tester la connexion',
+    probarOk: 'Connexion correcte : la destination est accessible en écriture.',
+    servicios: {
+      onedrive: 'OneDrive',
+      'google-drive': 'Google Drive',
+      dropbox: 'Dropbox',
+      otra: 'Autre dossier',
+      s3: 'Compatible S3',
+    },
+    opciones: {
+      proyectos: 'Projets',
+      git: 'Dossier .git de chaque projet',
+      bases: 'Bases de données de WolfCore Dev',
+      config: 'Configuration de WolfCore Dev',
+    },
+    ayudas: {
+      proyectos: 'Sans node_modules ni vendor. Jamais .env ni fichiers de clés.',
+      git: 'L’historique Git de chaque projet (prend plus de place).',
+      bases:
+        'Exports des instances WolfCore Dev démarrées. Un MySQL ou PostgreSQL d’un autre programme n’est jamais touché.',
+      config: 'Sites, versions et réglages, sans clés ni secrets.',
+    },
+    nadaIncluido: 'Rien de choisi',
+    frecuencias: { manual: 'Manuelle', diaria: 'Chaque jour', semanal: 'Chaque semaine' },
+    frecuencia: 'Fréquence',
+    hora: 'Heure',
+    dia: 'Jour',
+    dias: ['Dimanche', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi'],
+    conservar: 'Sauvegardes conservées',
+    conservarAyuda:
+      'Les plus anciennes de cet ordinateur sont supprimées automatiquement (de 1 à 100).',
+    resumenCuando: (frecuencia: string, hora: string, conservar: number) =>
+      `${frecuencia} à ${hora} · ${conservar} conservées`,
+    resumenManual: (conservar: number) => `Manuelle · ${conservar} conservées`,
+    programaAyuda:
+      'La sauvegarde se fait quand WolfCore Dev est ouvert ; s’il était fermé à cette heure, elle se fait à son ouverture.',
+    cifrar: 'Chiffrer avec un mot de passe',
+    cifrarAyuda:
+      'AES-256-GCM avec une clé dérivée de votre mot de passe. Sans le mot de passe, rien ne peut être restauré : gardez-le en lieu sûr.',
+    sinCifrar: 'Non chiffrées',
+    cifradaRecordada: 'Chiffrées · mot de passe mémorisé sur cet ordinateur',
+    cifradaSinRecordar: 'Chiffrées · le mot de passe est demandé à chaque sauvegarde',
+    contrasena: 'Mot de passe',
+    contrasenaRepetir: 'Répétez le mot de passe',
+    recordar: 'Mémoriser sur cet ordinateur (chiffré par le système)',
+    recordarAyuda:
+      'Les sauvegardes programmées ne peuvent se faire qu’avec le mot de passe mémorisé.',
+    contrasenaGuardada: 'Mot de passe mémorisé ✓',
+    olvidar: 'Oublier',
+    problemaCorta: (n: number) => `Le mot de passe doit comporter au moins ${n} caractères.`,
+    problemaDistinta: 'Les deux mots de passe ne correspondent pas.',
+    pedirTitulo: 'Mot de passe des sauvegardes',
+    pedirTexto:
+      'Saisissez le mot de passe qui chiffre les sauvegardes. Il n’est utilisé que cette fois.',
+    continuar: 'Continuer',
+    lista: 'Sauvegardes enregistrées',
+    listaVacia: 'Il n’y a encore aucune sauvegarde dans cette destination.',
+    actualizar: 'Actualiser',
+    alcances: { completa: 'Complète', proyecto: 'Projet', base: 'Base de données' },
+    cifradaEtiqueta: 'Chiffrée',
+    deOtroEquipo: 'D’un autre ordinateur',
+    restaurar: 'Restaurer…',
+    asistente: {
+      titulo: 'Configurer les sauvegardes',
+      pasos: ['Destination', 'Contenu', 'Quand et chiffrement'],
+      atras: 'Retour',
+      siguiente: 'Suivant',
+      guardar: 'Enregistrer',
+      destinoAyuda:
+        'WolfCore Dev écrit un fichier par sauvegarde dans la destination ; dans un dossier synchronisé, l’application cloud l’envoie.',
+      detectadas: 'Dossiers synchronisés de cet ordinateur',
+      ningunaDetectada:
+        'OneDrive, Google Drive ou Dropbox introuvables sur cet ordinateur. Choisissez un autre dossier ou un stockage S3.',
+      otraCarpeta: 'Autre dossier…',
+      carpetaElegida: 'Dossier choisi',
+      s3: 'Stockage compatible S3',
+      s3Ayuda: 'AWS S3, Cloudflare R2, Backblaze B2, Wasabi, MinIO… HTTPS uniquement.',
+      endpoint: 'Endpoint',
+      region: 'Région',
+      bucket: 'Bucket',
+      prefijo: 'Préfixe (facultatif)',
+      estiloRuta: 'Adresses de style chemin',
+      estiloRutaAyuda:
+        'Laissez-le activé pour MinIO et la plupart des services compatibles ; désactivez-le si votre fournisseur exige bucket.domaine.',
+      clave: 'Clé d’accès',
+      secreta: 'Clé secrète',
+      guardada: 'Enregistrée ✓',
+      clavesAyuda: 'Elles sont stockées chiffrées par le système et ne sont plus jamais affichées.',
+      oauth:
+        'La connexion directe à un compte Google Drive, OneDrive ou Dropbox (sans dossier synchronisé) arrivera plus tard.',
+      elegirDestino: 'Choisissez une destination pour continuer.',
+      faltanClaves: 'Saisissez la clé d’accès et la clé secrète.',
+      incluirAyuda:
+        'Jamais inclus : .env, clés privées, identifiants d’outils, node_modules et vendor.',
+      guardado: 'Sauvegardes configurées.',
+    },
+    restaurarTitulo: (fecha: string) => `Restaurer la sauvegarde du ${fecha}`,
+    abrir: 'Ouvrir la sauvegarde',
+    abriendo: 'Téléchargement et vérification de la sauvegarde…',
+    contrasenaCopia: 'Cette sauvegarde est chiffrée : saisissez son mot de passe.',
+    verificada: 'Sauvegarde vérifiée : chaque fichier correspond à son empreinte SHA-256.',
+    proyectos: 'Projets',
+    archivos: (n: number, tamano: string) =>
+      n === 1 ? `1 fichier · ${tamano}` : `${n} fichiers · ${tamano}`,
+    bases: 'Bases de données',
+    baseReemplaza: 'Existe déjà : elle est remplacée (un instantané est enregistré avant).',
+    baseNueva: 'Elle est créée dans son instance WolfCore Dev.',
+    baseApagada: 'Démarrez son instance WolfCore Dev pour la restaurer.',
+    config: 'Configuration de WolfCore Dev',
+    configAyuda:
+      'Enregistrée comme profil .wolfperfil : importez-la depuis Profils pour voir ce qui change avant de l’appliquer.',
+    carpeta: 'Dossier de restauration',
+    elegirCarpeta: 'Choisir un dossier…',
+    sinCarpeta: 'Aucun dossier choisi',
+    carpetaAyuda: 'Chaque projet va dans un nouveau sous-dossier : rien n’est jamais écrasé.',
+    nadaElegido: 'Choisissez quoi restaurer.',
+    confirmarTitulo: 'Restaurer maintenant ?',
+    confirmarProyectos: (n: number) =>
+      n === 1
+        ? '1 projet ira dans un nouveau dossier.'
+        : `${n} projets iront dans de nouveaux dossiers.`,
+    confirmarBases: (n: number) =>
+      n === 1
+        ? '1 base est restaurée dans son instance WolfCore Dev ; si elle existe déjà, un instantané est enregistré avant.'
+        : `${n} bases sont restaurées dans leurs instances WolfCore Dev ; celles qui existent ont d’abord un instantané.`,
+    confirmarConfig: 'La configuration est enregistrée comme profil à importer ensuite.',
+    confirmar: 'Restaurer',
+    restaurado: 'Restauration terminée.',
+    restauradoProyecto: (nombre: string, carpeta: string) => `${nombre} → ${carpeta}`,
+    restauradoBase: (base: string) => `Base ${base} restaurée.`,
+    restauradoConfig: (archivo: string) => `Profil de configuration : ${archivo}`,
+    inicio: {
+      ok: (hace: string) => `Sauvegardes : dernière ${hace}`,
+      error: (hace: string) => `Sauvegardes : la dernière a échoué (${hace})`,
+      nunca: 'Sauvegardes : aucune pour l’instant',
+      curso: 'Sauvegardes : sauvegarde en cours…',
+      sin: 'Sauvegardes non configurées',
+    },
+    menuProyecto: 'Sauvegarder dans le cloud',
+    menuSinConfigurar: 'Configurez d’abord les sauvegardes dans Réglages.',
+    menuHecha: (nombre: string) => `Sauvegarde de ${nombre} enregistrée dans le cloud.`,
+    respaldarNube: 'Enregistrer aussi dans le cloud',
+    respaldarNubeAyuda: (destino: string) =>
+      `En plus, une sauvegarde de cette base dans : ${destino}`,
+    respaldarNubeHecha: 'Sauvegarde cloud enregistrée.',
+    respaldarNubeFallo: 'La sauvegarde locale est faite, mais la sauvegarde cloud a échoué.',
+  },
+  respaldoNube: {
+    titulo: 'Sauvegarde chiffrée dans le cloud',
+    descripcion:
+      'WolfCore Dev enregistre un fichier chiffré dans un dossier que Google Drive, OneDrive ou Dropbox synchronise. Il ne se connecte à aucun cloud et ne conserve pas votre phrase : sans elle, personne ne peut ouvrir la sauvegarde.',
+    aviso: 'Conservez la phrase en lieu sûr. Si vous la perdez, la sauvegarde est irrécupérable.',
+    carpeta: 'Dossier synchronisé',
+    sinCarpeta: "Vous n'avez pas encore choisi de dossier.",
+    elegir: 'Choisir un dossier…',
+    sugeridas: 'Dossiers détectés',
+    copias: 'Copies à conserver',
+    incluirBases: 'Inclure les bases de données',
+    incluirCa: "Inclure l'AC et les certificats",
+    frase: 'Phrase de chiffrement',
+    fraseRepetida: 'Répétez la phrase',
+    problemas: {
+      frase_corta: (min: number) => `La phrase doit comporter au moins ${min} caractères.`,
+      distinta: 'Les deux phrases ne correspondent pas.',
+    },
+    respaldar: 'Sauvegarder maintenant',
+    hecho: (copias: number) =>
+      `Sauvegarde enregistrée et vérifiée. Copies dans le dossier : ${copias}.`,
+    listaTitulo: 'Sauvegardes dans le dossier',
+    vacia: 'Ce dossier ne contient aucune sauvegarde.',
+    verificar: 'Vérifier',
+    restaurar: 'Restaurer…',
+    verificado: "La sauvegarde s'ouvre avec cette phrase et elle est intacte.",
+    pideFrase: 'Saisissez la phrase pour vérifier ou restaurer.',
   },
   /** Resultado de importar o exportar un perfil (D26). */
   perfiles: {
@@ -6743,6 +11637,10 @@ export const fr: Textos = {
       "Cette CA peut signer n'importe quel site web ; importez-la uniquement si c'est la vôtre, comparez l'empreinte.",
     motivos: {
       procesos_quitados: "Ses processus (commandes d'un autre ordinateur) n'ont pas été importés.",
+      subdominios_quitados:
+        'Ses sous-domaines ne voyagent pas dans un profil : réactivez-les sur sa carte (la modification du fichier hosts vous sera demandée).',
+      bajo_demanda_quitado:
+        'Son démarrage à la demande ne voyage pas dans un profil : configurez-le à nouveau sur sa carte.',
       tareas_quitadas:
         "Ses tâches planifiées (commandes d'un autre ordinateur) n'ont pas été importées. Recréez-les ou adoptez-les depuis wolfcore.yml.",
       tunel_con_nombre: 'Son tunnel nommé ne voyage pas : il revient au tunnel rapide.',
@@ -6781,6 +11679,7 @@ export const fr: Textos = {
     avisos: {
       ca_reemplazada:
         "L'ancienne CA de cet ordinateur est toujours dans le magasin de confiance du système et n'est plus utilisée. Vous pouvez la retirer d'ici.",
+      instancia_no_incluida: p11cFr.ui.respaldo.instanciaNoIncluida,
       base_no_incluida: "La base {base} ({instancia}) n'a pas été incluse.",
       sin_ca: "Il n'y a pas de CA sur cet ordinateur : le profil part sans elle.",
       ca_no_importada:
@@ -6797,6 +11696,180 @@ export const fr: Textos = {
     },
   },
 
+  inspectorHttp: {
+    intro:
+      'Recevez des webhooks et des requêtes de test sur une adresse de cet ordinateur et voyez-les aussitôt. Tout reste en mémoire : rien n’est écrit sur le disque, sauf si vous l’exportez.',
+    control: 'Commandes de l’inspecteur',
+    escuchando: 'À l’écoute sur cet ordinateur uniquement (127.0.0.1)',
+    detenido: 'Arrêté',
+    puerto: 'Port',
+    puertoAuto: 'Automatique',
+    iniciar: 'Démarrer',
+    detener: 'Arrêter',
+    urlCubo: 'Envoyez à',
+    copiarUrl: 'Copier l’adresse',
+    tunelActivo: 'Exposé sur Internet :',
+    tunel: 'Exposer avec un tunnel',
+    respuestaBoton: (codigo: number) => `Réponse : ${codigo}`,
+    exportar: 'Exporter',
+    exportarJson: 'JSON',
+    exportarHar: 'HAR (outils du navigateur)',
+    exportado: 'Fichier enregistré. Les en-têtes sensibles sont masqués.',
+    limpiar: 'Effacer',
+    recuento: (n: number, tam: string) => `${n} ${n === 1 ? 'requête' : 'requêtes'} · ${tam}`,
+    tope: 'Au plus 200 requêtes ou 20 Mo sont conservées (les plus anciennes partent d’abord) et 1 Mo de corps par requête. Il s’arrête à la fermeture de l’outil ou de l’application.',
+    vacioTitulo: 'Rien n’est encore arrivé',
+    vacioTextoActivo: 'Envoyez une requête à l’adresse ci-dessus : elle apparaîtra ici aussitôt.',
+    vacioTextoApagado:
+      'Cliquez sur « Démarrer » pour recevoir des requêtes sur une adresse locale.',
+    ejemplo: 'Essayez depuis un terminal',
+    lista: 'Requêtes reçues',
+    detalle: 'Détail de la requête',
+    seleccione: 'Choisissez une requête pour voir son détail.',
+    desde: (ip: string, hora: string) => `depuis ${ip} · ${hora}`,
+    copiarCurl: 'Copier en cURL',
+    curlCopiado: 'cURL copié ; les valeurs sensibles apparaissent comme <secreto>.',
+    curlConSecretos: 'cURL copié avec les valeurs sensibles que vous avez affichées.',
+    pestanas: {
+      cuerpo: 'Corps',
+      cabeceras: 'En-têtes',
+      consulta: 'Requête',
+      firma: 'Signature',
+      reenviar: 'Rejouer',
+    },
+    sinCuerpo: 'La requête n’a pas de corps.',
+    sinConsulta: 'La requête n’a pas de paramètres de requête.',
+    verComo: 'Afficher en',
+    vistas: { json: 'JSON', form: 'Formulaire', texto: 'Texte', hex: 'Hex' },
+    tamanoCuerpo: (tam: string, tipo: string) => `${tam} · ${tipo}`,
+    truncado: (tam: string) => `Corps tronqué : le premier Mo sur ${tam} a été conservé.`,
+    hexRecortado: (tam: string) => `Affichage des premiers ${tam}.`,
+    oculta: 'Masquée car sensible',
+    mostrar: 'Afficher',
+    ocultar: 'Masquer',
+    firma: {
+      esquema: 'Fournisseur de la signature',
+      github: 'GitHub',
+      stripe: 'Stripe',
+      generica: 'HMAC-SHA256',
+      cabecera: 'En-tête avec la signature',
+      secreto: 'Secret du webhook',
+      verificar: 'Vérifier',
+      ayuda:
+        'GitHub signe dans X-Hub-Signature-256 et Stripe dans Stripe-Signature. Le secret ne sert qu’à cette vérification : il n’est ni enregistré ni journalisé.',
+      ok: 'Signature valide : le corps n’a pas été modifié et a été envoyé par quelqu’un qui connaît le secret.',
+      noCoincide: 'La signature ne correspond pas à ce secret.',
+      sinCabecera: (c: string) => `La requête n’a pas l’en-tête ${c}.`,
+      truncado: 'Vérification impossible : le corps est tronqué.',
+      formato: 'L’en-tête de la signature n’a pas le format attendu.',
+      antigua: (s: number) =>
+        `L’horodatage signé date de ${s} s : Stripe refuse ceux de plus de 300 s.`,
+    },
+    reenviarAyuda:
+      'Elle est envoyée avec la même méthode, les mêmes en-têtes et le même corps à l’URL que vous saisissez (http et https uniquement ; 10 s au maximum).',
+    incluirSensibles: (n: number) => `Inclure les en-têtes sensibles (${n})`,
+    incluirSensiblesAviso:
+      'Authorization, Cookie et les signatures seront envoyés tels quels à l’URL de destination : ne le faites que si elle vous appartient.',
+    cabeceraNoValida: (n: string) =>
+      `En-tête non valide : ${n}. La valeur n’accepte que des caractères latins (ni « € », ni « ✓ », ni emoji).`,
+    noReenviable: 'Cette requête ne peut pas être rejouée : son corps est tronqué ou binaire.',
+    urlDestino: 'URL de destination',
+    urlDestinoEj: 'Ex. : http://localhost:8000/webhook',
+    reenviar: 'Rejouer',
+    respuestaTitulo: 'Réponse pour l’émetteur',
+    respuestaAyuda: 'Ce que reçoit l’émetteur de la requête : code, en-têtes et corps (64 Ko max).',
+    codigo: 'Code d’état',
+    cabeceras: 'En-têtes',
+    cuerpo: 'Corps',
+    guardarRespuesta: 'Enregistrer la réponse',
+    respuestaGuardada: 'Réponse enregistrée.',
+    tuneles: {
+      titulo: 'Inspecteur de webhooks',
+      inactivo:
+        'L’inspecteur n’écoute pas. Démarrez-le dans Outils › Client HTTP › Inspecteur, puis cliquez à nouveau sur « Exposer avec un tunnel ».',
+      texto: (p: number) =>
+        `À l’écoute sur le port ${p} de cet ordinateur. Un tunnel lui donne une adresse publique pour recevoir de vrais webhooks de GitHub, Stripe ou d’autres services.`,
+      puerto: 'Port local',
+      publica: 'Adresse publique',
+      proveedor: 'Fournisseur',
+      abrir: 'Ouvrir le tunnel',
+      abriendo: 'Ouverture…',
+      cerrar: 'Fermer le tunnel',
+      volver: 'Revenir à l’inspecteur',
+      detener: 'Arrêter l’inspecteur',
+      nota: 'Le tunnel se ferme quand vous arrêtez l’inspecteur ou fermez l’application.',
+      confirmarTitulo: 'Exposer l’inspecteur sur Internet ?',
+      confirmarTexto: (p: number) =>
+        `Toute personne disposant de l’adresse pourra envoyer des requêtes au port ${p} de cet ordinateur et recevra la réponse configurée. Rien d’autre de l’ordinateur n’est exposé.`,
+    },
+  },
+  registroSql: {
+    boton: 'Journal des requêtes',
+    titulo: (nombre: string) => `Journal des requêtes · ${nombre}`,
+    descripcion:
+      'Note toutes les requêtes reçues par le serveur pour voir en direct ce que fait votre application. C’est un changement pour tout le serveur, disponible uniquement sur ceux que gère WolfCore Dev.',
+    cargando: 'Lecture de l’état du journal…',
+    estadoTitulo: 'État du journal',
+    estadoActivo: 'Toutes les requêtes sont journalisées',
+    estadoApagado: 'Journal désactivé',
+    apagaEn: (min: number) => `Se désactive tout seul dans ${min} min.`,
+    fines: {
+      usuario: 'Vous l’avez désactivé.',
+      plazo: 'Il s’est désactivé à la fin du délai.',
+      tope: 'Il s’est désactivé en atteignant la taille maximale.',
+      arranque:
+        'Il s’est désactivé tout seul : il était resté actif depuis une session précédente.',
+      cierre: 'Il a été désactivé à la fermeture de l’application.',
+    },
+    noGestionada:
+      'Ce serveur n’est pas géré par WolfCore Dev : activer son journal modifierait la configuration d’un autre programme, il n’est donc pas proposé ici.',
+    avisoSensible:
+      'Le journal enregistre chaque requête avec ses valeurs (e-mails, mots de passe chiffrés, données personnelles) et grossit vite : ne l’utilisez que le temps nécessaire. Il se désactive tout seul, a une taille maximale et reste dans le dossier des journaux de WolfCore Dev.',
+    avisoSinValores:
+      'Ce serveur a des bases avec des données réelles : les requêtes s’affichent sans leurs valeurs. Le journal se désactive tout seul et a une taille maximale.',
+    minutos: 'Désactiver après (min)',
+    activar: 'Activer le journal',
+    desactivar: 'Désactiver le journal',
+    borrar: 'Supprimer le journal',
+    tamano: (actual: string, tope: string) => `Fichier : ${actual} sur ${tope} au maximum`,
+    confirmarTitulo: 'Modifier le journal de tout le serveur ?',
+    confirmarBorrarTitulo: 'Supprimer le fichier du journal ?',
+    confirmarActivar: (nombre: string, min: number) =>
+      `${nombre} notera toutes les requêtes de toutes ses bases pendant ${min} min, puis se désactivera tout seul.`,
+    confirmarDesactivar: (nombre: string) => `${nombre} cessera de noter les requêtes.`,
+    confirmarBorrar: 'Le fichier des requêtes journalisées sera supprimé. C’est irréversible.',
+    confirmarBorrarPg:
+      'Avec PostgreSQL, les requêtes vont dans le journal du service lui-même : il sera vidé entièrement, y compris ses messages de démarrage. C’est irréversible.',
+    confirmarBoton: 'Oui, modifier',
+    activado: 'Journal activé.',
+    desactivado: 'Journal désactivé.',
+    borrado: 'Fichier du journal supprimé.',
+    filtroTexto: 'Filtrer par texte',
+    filtroBase: 'Base',
+    filtroTipo: 'Type d’instruction',
+    umbral: 'Lente à partir de (ms)',
+    pausar: 'Pause',
+    seguir: 'Reprendre',
+    limpiarVista: 'Vider l’affichage',
+    sinDuracion:
+      'MySQL et MariaDB ne notent pas la durée dans ce journal : pour les requêtes lentes, utilisez Requêtes lentes.',
+    sinCoincidencias: 'Aucune requête ne correspond au filtre',
+    vacioTitulo: 'Pas encore de requêtes',
+    vacioActivo: 'Utilisez votre application : les requêtes apparaîtront ici en quelques secondes.',
+    vacioApagado: 'Activez le journal pour voir les requêtes en direct.',
+    columnas: { hora: 'Heure', base: 'Base', tipo: 'Type', duracion: 'Durée', sql: 'SQL' },
+    tipos: {
+      select: 'Lecture',
+      insert: 'Insertion',
+      update: 'Mise à jour',
+      delete: 'Suppression',
+      ddl: 'Structure',
+      transaccion: 'Transaction',
+      otra: 'Autre',
+    },
+    lenta: 'Lente',
+    sqlOculto: 'SQL masqué (impossible de l’afficher sans valeurs)',
+  },
   consultasLentas: {
     boton: 'Requêtes lentes',
     titulo: (motor: string) => `Requêtes lentes de ${motor}`,
@@ -6883,5 +11956,897 @@ export const fr: Textos = {
     vacioTitulo: "Cette base n'a aucune table",
     vacioTexto:
       'Lorsque vous créerez des tables (par exemple avec les migrations de votre projet), elles apparaîtront ici.',
+    volverAlDiagrama: 'Retour au diagramme',
   },
+  diagramaBd: {
+    boton: 'Voir le diagramme',
+    titulo: (base: string) => `Diagramme de ${base}`,
+    descripcion:
+      'Lecture seule : tables, clés et relations dessinées, avec zoom et glisser. Aucune donnée de vos tables n’est lue.',
+    ayuda:
+      'Faites glisser l’arrière-plan pour vous déplacer et utilisez la molette pour zoomer ou dézoomer. Cliquez sur une table pour mettre ses relations en évidence.',
+    calculando: 'Calcul du diagramme…',
+    error: 'Le diagramme de la base n’a pas pu être dessiné.',
+    recortado: (mostradas: number, total: number) =>
+      `${mostradas} tables sur ${total} affichées : les plus proches de celle choisie. Choisissez une autre table pour la voir avec ses relations.`,
+    fueraDeVista: (n: number) => `Relations avec des tables hors de la vue : ${n}`,
+    enfocar: 'Table au centre',
+    buscar: 'Rechercher une table…',
+    acercar: 'Zoom avant',
+    alejar: 'Zoom arrière',
+    ajustar: 'Ajuster à la fenêtre',
+    lienzo: 'Diagramme des tables de la base et de leurs relations',
+    tabla: (nombre: string, columnas: number) => `Table ${nombre} (${columnas} colonnes)`,
+    otrasColumnas: (n: number) => `Autres colonnes : ${n}`,
+    fk: 'FK',
+    leyenda:
+      "PK : clé primaire. FK : clé étrangère. Chaque ligne relie un champ au champ visé ; 1:N signifie qu'une ligne de la table cible peut avoir plusieurs lignes liées, et 1:1 une seule.",
+    esquema: 'Schéma',
+    todosEsquemas: 'Tous les schémas',
+    exportarSvg: 'Exporter en SVG',
+    exportarPng: 'Exporter en PNG',
+    exportado: 'Diagramme enregistré.',
+    errorExportar: 'Le diagramme n’a pas pu être exporté.',
+    topeAlcanzado: (n: number) =>
+      `La limite de ${n} tables lues a été atteinte : la base en contient davantage et elles n’apparaissent pas dans le diagramme.`,
+  },
+  tarjetaProyecto: {
+    detalles: 'Détails',
+    compartir: 'Partager',
+  },
+  clienteHttpUi: {
+    regionIdioma: 'Langue par pays (Accept-Language)',
+    regionPlaceholder: 'Choisir un pays…',
+    respuesta: 'Réponse',
+  },
+  guiaVideo: {
+    noDisponible: 'Cette vidéo n’est pas disponible dans cette version.',
+  },
+  avisoPlegable: {
+    verDetalles: 'Afficher les détails',
+    ocultarDetalles: 'Masquer les détails',
+    tunelesRapidos: 'Fonctionnement des tunnels rapides',
+    seguridadBuzones: 'Remarques sur les capteurs et la sécurité',
+    sinProveedores: 'Aucun fournisseur SMTP distant pour le moment',
+  },
+  actualizaciones: {
+    titulo: 'Mises à jour',
+    dialogoTitulo: 'Une nouvelle version de WolfCore Dev est disponible',
+    versiones: (actual: string, nueva: string) =>
+      `Version installée : ${actual}. Nouvelle version : ${nueva}.`,
+    notas: 'Nouveautés',
+    smartscreen:
+      "Windows peut afficher un avertissement SmartScreen car WolfCore Dev n'est pas encore signé avec un certificat de signature de code. Le téléchargement est vérifié avec une empreinte (sha512) avant l'installation.",
+    respaldoSinBases:
+      "Avant l'installation, une sauvegarde de vos réglages est enregistrée. Elle n'inclut ni les bases de données ni les mots de passe : faites votre propre sauvegarde des bases si nécessaire. Rien n'est installé sans votre confirmation.",
+    masTarde: 'Plus tard',
+    omitir: 'Ignorer cette version',
+    actualizarAhora: 'Mettre à jour maintenant',
+    instalar: 'Installer et redémarrer',
+    descargando: (porcentaje: number) => `Téléchargement… ${porcentaje} %`,
+    lista:
+      "La mise à jour est téléchargée et vérifiée. À l'installation, WolfCore Dev se ferme, s'installe sans assistant (Windows peut demander l'autorisation d'administrateur) puis se rouvre tout seul.",
+    ajustes: {
+      sinClave:
+        "Les mises à jour sont désactivées : cette version n'a pas de clé de publication configurée et ne peut donc pas vérifier l'authenticité d'une nouvelle version. Vous pouvez consulter les versions publiées sur GitHub et les installer à la main.",
+      abrirPagina: 'Ouvrir la page des versions',
+      reportar: 'Signaler un problème ou demander une fonctionnalité',
+      descripcion:
+        "WolfCore Dev ne cherche de nouvelles versions que parmi celles publiées officiellement sur GitHub et n'en installe jamais sans votre confirmation.",
+      buscarAlAbrir: 'Rechercher les mises à jour au démarrage',
+      buscarAhora: 'Rechercher maintenant',
+      alDia: 'WolfCore Dev est à jour.',
+      ultima: (fecha: string) => `Dernière vérification : ${fecha}`,
+      nunca: "Aucune vérification n'a encore été faite.",
+      omitida: (version: string) => `Version ignorée : ${version}`,
+      volverAvisar: 'Prévenir à nouveau',
+    },
+  },
+  ayuda: {
+    descripcion:
+      'Le manuel de WolfCore Dev, avec recherche. Appuyez sur F1 sur n’importe quel écran pour ouvrir son chapitre.',
+    buscar: 'Cherchez dans le manuel… (p. ex. « changer le port », « créer une base »)',
+    capitulos: 'Chapitres',
+    resultados: (n: number) => (n === 1 ? '1 résultat' : `${n} résultats`),
+    sinResultados: (q: string) =>
+      `Aucun résultat pour « ${q} » dans le manuel. Essayez d’autres mots ou demandez à Zen-Pas.`,
+    preguntarLobo: 'Demander à Zen-Pas',
+    soloEspanol: 'Pour l’instant, le manuel n’est disponible qu’en espagnol.',
+    exportar: {
+      boton: 'Exporter',
+      capituloPdf: 'Ce chapitre en PDF',
+      capituloWord: 'Ce chapitre en Word (.docx)',
+      completoPdf: 'Manuel complet en PDF',
+      completoWord: 'Manuel complet en Word (.docx)',
+      preparando: 'Préparation du document…',
+      hecho: 'Document enregistré',
+    },
+    masEnManual: 'Plus dans le manuel →',
+    capituloNoExiste: 'Ce chapitre n’existe pas. Choisissez-en un dans la liste.',
+    grupoManual: 'Manuel',
+  },
+  selectorModelo: {
+    vision: 'vision',
+    grupoCombos: 'Combos (plusieurs fournisseurs avec secours)',
+    comboEtiqueta: 'Combo',
+    etiqueta: 'Modèle',
+    automatico: 'Automatique (premier modèle local disponible)',
+    grupoLocal: 'Sur cet ordinateur',
+    grupoNube: "Cloud (la question quitte l'ordinateur)",
+    nubeEtiqueta: 'Cloud',
+    local: 'local',
+    nube: 'cloud',
+    usando: 'Utilisation : {modelo} ({donde})',
+    ollamaApagado: "Ollama n'est pas démarré.",
+    encender: 'Le démarrer ? (IA › Local)',
+    sinModelos: "Aucun modèle local n'est installé.",
+    instalar: 'En installer un ? (IA › Local)',
+    buscar: 'Chercher à nouveau',
+  },
+  acercaDe: {
+    queEs:
+      'WolfCore Dev gère votre environnement de développement local sous Windows : services, sites .test en HTTPS, bases de données, tunnels, outils et IA, le tout dans une seule application.',
+    licenciaPrograma: 'WolfCore Dev est distribué sous licence MIT.',
+    notasTitulo: (v: string) => `Nouveautés de la version ${v}`,
+    sinNotas: "Cette version n'a pas de notes.",
+    anteriores: 'Versions précédentes',
+    creditosTitulo: 'Crédits et licences tierces',
+    creditosTexto:
+      "WolfCore Dev s'appuie sur des logiciels libres. Cette liste est générée à partir des dépendances de production livrées avec l'application, avec la licence de chacune.",
+    verLicencias: (n: number) => `Voir les ${n} dépendances`,
+    ocultarLicencias: 'Masquer la liste',
+    buscarLicencia: 'Chercher une dépendance…',
+    sinCoincidencias: 'Aucune correspondance.',
+    abrirManual: 'Ouvrir le manuel',
+    abrirRepositorio: 'Dépôt et versions',
+  },
+  capacidadesModelo: {
+    aria: 'Capacités du modèle',
+    detalle: 'Famille, taille, quantification et contexte selon Ollama',
+    segunOllama: 'Selon Ollama.',
+    estimada: "Estimé d'après le nom du modèle : Ollama ne le confirme pas.",
+    contexto: (n: string) => `${n} de contexte`,
+    ayuda: (nombre: string, descripcion: string, origen: string) =>
+      `${nombre} : ${descripcion}. ${origen}`,
+    nombres: {
+      vision: 'Vision',
+      audio: 'Audio',
+      herramientas: 'Outils',
+      codigo: 'Code',
+      razonamiento: 'Raisonnement',
+      embeddings: 'Embeddings',
+      contextoLargo: 'Contexte long',
+    },
+    descripciones: {
+      vision: 'comprend les images',
+      audio: "comprend l'audio",
+      herramientas: 'peut appeler des outils (fonctions) de votre application',
+      codigo: 'conçu pour programmer et compléter du code',
+      razonamiento: 'raisonne étape par étape avant de répondre',
+      embeddings: 'convertit le texte en vecteurs pour la recherche ; pas fait pour discuter',
+      contextoLargo: 'accepte de longs textes en une fois',
+    },
+  },
+  graficoUso: {
+    titulo: (tokens: boolean) =>
+      tokens ? 'Tokens par jour et par fournisseur' : 'Coût estimé par jour et par fournisseur',
+    metrica: 'Afficher',
+    tokens: 'Tokens',
+    coste: 'Coût',
+    unidadTokens: 'tokens',
+    dias90: '90 jours',
+    totalPeriodo: (tokens: string, coste: string) =>
+      `Sur la période : ${tokens} · ${coste} estimés`,
+    otros: 'Autres',
+    sinUso: 'Aucune requête ce jour-là',
+    solicitudes: (n: number) => (n === 1 ? '1 requête' : `${n} requêtes`),
+    vacioTitulo: 'Aucune utilisation sur cette période',
+    cargando: "Chargement de l'historique d'utilisation…",
+  },
+  panelDisco: {
+    limpiezaCompleta: "Plus d'options de nettoyage",
+    buscando: 'Recherche de ce qui peut être nettoyé…',
+    nada: 'Rien de sûr à nettoyer pour l’instant.',
+    recientes:
+      'Les fichiers temporaires de moins de 24 heures et ce qui est en cours d’utilisation ne sont pas touchés.',
+    limpiarX: (x: string) => `Nettoyer ${x}`,
+    todoEnUso:
+      'Rien n’a été libéré : les fichiers sont utilisés. Fermez ces programmes et réessayez.',
+    soloPapelera: 'Tout est allé à la corbeille : l’espace revient quand vous la videz.',
+    ahoraLibres: (x: string) => `Il y a maintenant ${x} de libre.`,
+    usados: (u: string, t: string) => `${u} utilisés sur ${t}`,
+  },
+  chat: {
+    pestana: 'Chat',
+    lista: 'Conversations',
+    nueva: 'Nouvelle conversation',
+    listaVacia: 'Il n’y a pas encore de conversation. Écrivez votre premier message.',
+    sinTitulo: 'Conversation sans titre',
+    renombrar: 'Renommer',
+    renombrarTitulo: 'Nom de la conversation',
+    borrar: 'Supprimer',
+    borrarTitulo: 'Supprimer cette conversation ?',
+    borrarTexto: '« {titulo} » sera supprimée de cet ordinateur. Cette action est irréversible.',
+    borrarTodo: 'Tout supprimer',
+    borrarTodoTitulo: 'Supprimer tout l’historique du Chat ?',
+    borrarTodoTexto:
+      'Toutes les conversations seront supprimées de cet ordinateur. Cette action est irréversible.',
+    cancelar: 'Annuler',
+    cerrar: 'Fermer',
+    exportar: 'Exporter en .md',
+    exportado: 'Conversation exportée.',
+    exportadoEl: 'Exportée depuis WolfCore Dev le',
+    con: 'avec',
+    usted: 'Vous',
+    modelo: 'Modèle',
+    sinAcceso:
+      'Ce chat ne voit ni votre programme, ni vos projets, ni vos fichiers : seulement ce que vous saisissez, collez ou joignez ici.',
+    vacioTitulo: 'Parlez de ce que vous voulez',
+    vacioTexto:
+      'Choisissez un modèle ci-dessus et écrivez votre message. Vous pouvez coller du texte ou joindre un document (PDF, Word, Excel, texte ou code) et, avec un modèle de vision, une image.',
+    sug1: 'Explique-moi un concept avec un exemple simple',
+    sug2: 'Aide-moi à rédiger un e-mail formel',
+    sug3: 'Relis et améliore ce texte :',
+    sug4: 'Donne-moi des idées pour un petit projet',
+    escribir: 'Écrivez votre message…',
+    enviar: 'Envoyer',
+    detener: 'Arrêter',
+    reintentar: 'Réessayer',
+    copiar: 'Copier',
+    copiado: 'Copié',
+    copiarCodigo: 'Copier le code',
+    codigo: 'code',
+    atajo: 'Entrée envoie · Maj+Entrée saute une ligne',
+    pensando: 'Réflexion…',
+    razonamiento: 'Raisonnement du modèle',
+    incompleta: 'La réponse s’est arrêtée avant la fin.',
+    cortada: 'La réponse a été coupée par la limite de longueur du fournisseur.',
+    respondioRespaldo: 'Le secours du combo a répondu.',
+    enEsteEquipo: 'Sur cet ordinateur',
+    saleDelEquipo: 'Cloud : le texte quitte l’ordinateur',
+    adjuntar: 'Joindre une image',
+    sinVision:
+      'Ce modèle n’accepte pas les images. Choisissez-en un avec vision (étiquette « vision ») pour en joindre.',
+    imagenTipo: 'Seules les images PNG, JPEG, WebP ou GIF sont acceptées.',
+    imagenTamano: 'L’image dépasse {mb} Mo.',
+    imagenMaximo: 'Jusqu’à {n} images sont acceptées par message.',
+    imagenesMax: 'Jusqu’à {n} images de {mb} (PNG, JPEG, WebP ou GIF).',
+    imagenesEnviadas: 'Images envoyées : {n} (non conservées dans l’historique).',
+    quitarImagen: 'Retirer l’image',
+    secretosTitulo: 'Votre message semble contenir des clés ou des secrets',
+    secretosTexto:
+      'Ce qui quitte votre ordinateur ne peut pas être repris. Vous pouvez le retirer du message avant l’envoi ou l’envoyer tel quel en connaissance de cause.',
+    secretosNota:
+      'Il peut s’agir d’un faux positif (par exemple, un long identifiant). L’historique ne conserve jamais de clés : elles sont masquées à l’enregistrement.',
+    secretoClave: 'Clé ou jeton',
+    secretoRotulado: 'Mot de passe ou valeur secrète',
+    secretoPrivada: 'Clé privée',
+    secretoOpaca: 'Longue chaîne suspecte',
+    secretoLargo: '{n} caractères',
+    quitarYEnviar: 'Retirer et envoyer',
+    enviarAsi: 'Envoyer tel quel',
+    nubeTitulo: 'Ce message quittera votre ordinateur',
+    nubeTexto:
+      'Ce que vous écrivez dans ce chat (et les images) sera envoyé par internet à {proveedores}. Le fournisseur peut le conserver et l’utilisation peut être payante selon votre offre. Si vous ne le souhaitez pas, choisissez un modèle local.',
+    nubeNota:
+      'La question n’est posée qu’une fois par fournisseur. Vous pouvez révoquer l’avertissement à tout moment.',
+    nubeAceptar: 'Compris, continuer',
+    nubeRevocar: 'Révoquer l’avertissement cloud',
+  },
+  grabadora: {
+    vista: {
+      titulo: 'Enregistrement terminé',
+      recuperada: 'Cet enregistrement provient d’une session précédente fermée avant la fin.',
+      topeDuracion: 'Arrêté à la durée maximale.',
+      topeTamano: 'Arrêté à la taille maximale.',
+      cortadaPorError: 'Interrompu par une erreur ; ce qui avait été enregistré a été conservé.',
+      reproductor: 'Lecteur de l’enregistrement',
+      sinVideo: 'Impossible de charger la vidéo.',
+      duracion: 'Durée',
+      tamano: 'Taille',
+      formato: 'Format',
+      guardadaEn: 'Sauvegardé dans',
+      rutaCopiada: 'Chemin copié.',
+      errorAccion:
+        'Impossible de terminer. Si vous sauvegardiez, choisissez un autre nom ou dossier et vérifiez l’espace libre.',
+      confirmarDescartar:
+        'Supprimer l’enregistrement ? Il est effacé et ne peut pas être récupéré.',
+      descartarSi: 'Oui, supprimer',
+      no: 'Non',
+      guardar: 'Enregistrer sous…',
+      copiarRuta: 'Copier le chemin',
+      abrirCarpeta: 'Ouvrir le dossier',
+      descartar: 'Supprimer',
+      cerrar: 'Fermer',
+      formatoNota:
+        'WebM s’ouvre dans les navigateurs et dans VLC. Convertir en MP4 nécessite ffmpeg, qui n’est pas encore dans le catalogue de WolfCore Dev.',
+    },
+    titulo: 'Enregistrement de l’écran',
+    empiezaEn: 'Début dans',
+    enPausa: 'En pause',
+    grabando: 'Enregistrement',
+    guardando: 'Sauvegarde…',
+    preparando: 'Préparation…',
+    pausar: 'Pause',
+    reanudar: 'Reprendre',
+    detener: 'Arrêter',
+    cancelar: 'Annuler',
+    atajo: 'Raccourci pour arrêter',
+    atajoOcupado: 'Un autre programme utilise le raccourci : utilisez Arrêter',
+    cercaDuracion: 'Proche de la durée maximale',
+    cercaTamano: 'Proche de la taille maximale',
+    audioSistema: 'Audio du système',
+    microfono: 'Microphone',
+    pantalla: 'Écran',
+    ventana: 'Fenêtre',
+    area: 'Zone',
+  },
+  iaUso: {
+    titulo: "Historique d'utilisation de l'IA",
+    descripcion:
+      'Chaque requête que WolfCore Dev envoie à un modèle : Zen-Pas, Chat, Telegram, tests et messages de commit.',
+    privacidad:
+      "Conservé uniquement sur cet ordinateur ; il n'inclut jamais le texte de vos questions ni des réponses, ni de clés. Rien ne sort d'ici.",
+    periodo: 'Période',
+    dias7: '7 jours',
+    dias30: '30 jours',
+    origen: 'Origine',
+    origenTodos: 'Toutes les origines',
+    origenZenpas: 'Zen-Pas',
+    origenChat: 'Chat',
+    origenTelegram: 'Telegram',
+    origenCombo: 'Test de combo',
+    origenPrueba: 'Test de fournisseur',
+    origenCommit: 'Message de commit',
+    actualizar: 'Actualiser',
+    exportar: 'Exporter en CSV',
+    borrar: "Effacer l'historique",
+    solicitudes: 'Requêtes',
+    conError: 'Avec erreur : {n}',
+    tokens: 'Tokens',
+    tokensEntrada: 'Entrée',
+    tokensSalida: 'Sortie',
+    tokensEstimados: 'Estimés (≈ 4 caractères par token) pour {n} requêtes',
+    coste: 'Coût',
+    costeEstimado: 'estimé',
+    sinPrecioN: 'Sans prix dans la table : {n} (non comptées)',
+    duracion: 'Durée moyenne',
+    vacio: "Il n'y a pas encore de requêtes sur cette période.",
+    graficaTitulo: 'Tokens par jour',
+    graficaAria: "Graphique des tokens d'entrée et de sortie par jour",
+    graficaDia: '{dia} : {solicitudes} requêtes, {entrada} en entrée et {salida} en sortie',
+    tablaTitulo: 'Par fournisseur et modèle',
+    colProveedor: 'Fournisseur',
+    colModelo: 'Modèle',
+    colSolicitudes: 'Requêtes',
+    colErrores: 'Erreurs',
+    colEntrada: 'Entrée',
+    colSalida: 'Sortie',
+    colCoste: 'Coût estimé',
+    local: 'local',
+    sinPrecio: 'sans prix',
+    notaPrecios:
+      "Le coût est une estimation à partir d'une table de prix intégrée à l'application (date : {fecha}), en dollars par million de tokens. Les prix peuvent varier et votre compte peut avoir d'autres tarifs : ce n'est pas une facture. Les modèles locaux coûtent 0.",
+    retencion: 'Conservé {dias} jours ; le plus ancien est supprimé automatiquement.',
+    borrarTitulo: "Effacer l'historique d'utilisation de l'IA ?",
+    borrarTexto: 'Toutes les requêtes enregistrées sont supprimées. Cette action est irréversible.',
+    borrarConfirmar: "Effacer l'historique",
+    borrado: 'Historique effacé',
+    exportado: 'Fichier CSV enregistré',
+    errorLeer: "Impossible de lire l'historique d'utilisation de l'IA",
+  },
+  multimedia: {
+    pestana: 'Voix',
+    adjuntar: 'Joindre une image',
+    sinVision:
+      'Ce modèle n’accepte pas les images : choisissez-en un avec vision (étiquette « vision »).',
+    imagenesSinVision:
+      'Le modèle choisi n’accepte pas les images : choisissez-en un avec vision ou retirez-les pour poser la question.',
+    imagenTipo: 'Ce fichier n’est pas une image PNG, JPEG, WebP ou GIF.',
+    imagenTamano: 'L’image dépasse {mb} Mo.',
+    imagenMaximo: 'Jusqu’à {n} images par message.',
+    imagenPixeles: 'L’image a trop de pixels (plus de {mp} mégapixels).',
+    quitarImagen: 'Retirer l’image',
+    imagenAdjunta: 'Image jointe',
+    preguntaImagen: 'Que montre cette image et que signifie-t-elle dans WolfCore Dev ?',
+    dictar: 'Dicter au micro',
+    dictadoParar: 'Arrêter et transcrire',
+    dictadoCancelar: 'Annuler la dictée',
+    grabando: 'Enregistrement',
+    transcribiendo: 'Transcription…',
+    muyCorto: 'L’enregistrement est trop court.',
+    sinMicrofono:
+      'Impossible d’utiliser le micro. Vérifiez qu’il est branché et que Windows autorise les applications de bureau à l’utiliser.',
+    configurarVoz: 'Configurer dans IA › Voix',
+    motivos: {
+      desactivado: 'La dictée vocale est désactivée dans IA › Voix.',
+      sinMotor:
+        'Le programme de transcription locale manque : installez-le dans Outils › Voix en texte ou choisissez un fournisseur dans IA › Voix.',
+      sinModeloLocal:
+        'Un modèle de transcription manque : installez-le dans Outils › Voix en texte.',
+      sinProveedor: 'Choisissez dans IA › Voix le fournisseur qui transcrit.',
+      proveedorSinAudio: 'Le fournisseur choisi ne propose pas la transcription audio.',
+      sinModelo: 'Indiquez dans IA › Voix le modèle de transcription du fournisseur.',
+      sinClave: 'Le fournisseur choisi n’a pas de clé enregistrée : ajoutez-la dans IA › Cloud.',
+      nubeSinAceptar:
+        'Acceptez dans IA › Voix que l’audio quitte votre ordinateur vers ce fournisseur.',
+      desconocido: 'Impossible de vérifier la dictée vocale.',
+    },
+    leer: 'Lire à voix haute',
+    pausar: 'Pause',
+    seguir: 'Reprendre',
+    parar: 'Arrêter',
+    bloqueCodigo: 'Bloc de code',
+    /** Lo que se dice con la voz de un proveedor en lugar de una ruta o una clave. */
+    marcadoresLectura: { ruta: 'un chemin', clave: 'une clé' },
+    ajustes: {
+      titulo: 'Voix',
+      intro:
+        'Dictez vos questions à Zen-Pas et au Chat, et écoutez les réponses. L’audio n’est jamais enregistré.',
+      dictadoTitulo: 'Dictée vocale',
+      dictadoIntro:
+        'Comment ce que vous dites au micro devient du texte (y compris les notes vocales du bot Telegram).',
+      viaLocal: 'Sur cet ordinateur',
+      viaProveedor: 'Avec un fournisseur',
+      viaNinguna: 'Désactivée',
+      localExplica: 'whisper.cpp transcrit sur votre ordinateur : l’audio ne le quitte pas.',
+      faltaMotor:
+        'Le programme de transcription (whisper.cpp) manque. Il s’installe, avec son empreinte officielle, dans Outils › Voix en texte.',
+      faltaModelo:
+        'Un modèle de transcription manque. Installez-en un dans Outils › Voix en texte.',
+      abrirVozATexto: 'Ouvrir Voix en texte',
+      modeloLocal: 'Modèle',
+      automatico: 'Automatique (le meilleur installé)',
+      proveedorExplica:
+        'Un fournisseur d’IA › Cloud qui transcrit l’audio (OpenAI, Groq ou un autre compatible). Si son adresse n’est pas sur cet ordinateur, l’audio le quitte.',
+      sinProveedores:
+        'Aucun fournisseur ne transcrit l’audio. Ajoutez-en un de type OpenAI ou compatible (par exemple Groq) dans IA › Cloud.',
+      proveedor: 'Fournisseur',
+      modelo: 'Modèle de transcription',
+      modeloEjemplo: 'ex. : whisper-1',
+      nube: 'cloud',
+      enEsteEquipo: 'sur cet ordinateur',
+      avisoNube:
+        'Avec {proveedor}, l’audio que vous dictez et les notes vocales du bot Telegram quittent votre ordinateur vers ce service.',
+      aceptoNube: 'Je comprends que l’audio quitte mon ordinateur',
+      coste:
+        'Si le fournisseur facture la transcription, chaque dictée apparaît dans IA › Utilisation comme « sans prix » : le tableau de l’app n’a pas de prix par minute d’audio.',
+      idioma: 'Langue de la dictée',
+      idiomaApp: 'Langue de l’app ({idioma})',
+      idiomaAuto: 'La détecter',
+      listo: 'Prêt à dicter avec {quien}.',
+      guardar: 'Enregistrer',
+      guardado: 'Réglages de voix enregistrés',
+      sinGuardar: 'Des modifications ne sont pas enregistrées.',
+      lecturaTitulo: 'Lecture à voix haute',
+      lecturaIntroNatural:
+        'Les réponses sont lues avec des voix naturelles ou du système, hors ligne. Les blocs de code ne sont pas lus.',
+      lecturaIntro:
+        'Les réponses sont lues avec les voix de Windows, hors ligne. Les blocs de code ne sont pas lus.',
+      lecturaAuto: 'Lire les réponses automatiquement (Zen-Pas et Chat)',
+      voz: 'Voix',
+      vocesNaturales: 'Voix naturelles',
+      vocesSistema: 'Voix du système',
+      descargarNaturales: 'Télécharger des voix naturelles',
+      naturalesAyuda:
+        'Les voix naturelles sont générées sur cet ordinateur et sonnent bien mieux que celles du système. Sans voix installée, la voix du système est utilisée.',
+      vozAutomatica: 'Automatique (langue de l’app)',
+      probar: 'Essayer la voix',
+      muestra: 'Bonjour, je suis Zen-Pas. Voici comment sonneront les réponses.',
+      sinVoces:
+        'Windows n’a pas de voix pour cette langue : la voix par défaut sera utilisée. Vous pouvez en ajouter dans Paramètres › Heure et langue › Voix.',
+      sinSintesis: 'Cet ordinateur ne propose pas de synthèse vocale.',
+      comoTranscribe: 'Mode de transcription',
+      agregarProveedor: 'Ajouter un fournisseur',
+      guardarSinProveedor: 'Ajoutez un fournisseur pour pouvoir enregistrer.',
+      guardarSinModelo: 'Saisissez le nom du modèle pour pouvoir enregistrer.',
+      guardarSinAviso:
+        'Cochez que vous comprenez que l’audio quitte votre ordinateur pour pouvoir enregistrer.',
+      agregarAyudaDictado:
+        'OpenAI et Groq transcrivent avec Whisper : dans « Ajouter un fournisseur », choisissez OpenAI, ou « Compatible » avec le modèle Groq.',
+      sinAudioEtiqueta: 'ne transcrit pas l’audio',
+      sinAudioNota: 'Ne transcrivent pas l’audio : {nombres}.',
+      nubeLecturaTitulo: 'Voix d’un fournisseur (facultatif)',
+      nubeLecturaIntro:
+        'Par défaut, les réponses sont lues sur cet ordinateur. Si vous préférez une voix d’OpenAI ou d’un autre fournisseur compatible, choisissez-la ici. Le bot Telegram continue de répondre avec les voix de cet ordinateur.',
+      modeloVoz: 'Modèle de voix',
+      modeloVozEjemplo: 'ex. : gpt-4o-mini-tts',
+      vozNube: 'Voix du fournisseur',
+      vozNubeEjemplo: 'ex. : alloy',
+      sinVozEtiqueta: 'sans voix',
+      sinVozNota: 'N’offrent pas de voix : {nombres}.',
+      sinProveedoresLectura:
+        'Aucun fournisseur n’offre de voix. Ajoutez-en un de type OpenAI (ou un compatible qui propose /audio/speech).',
+      agregarAyudaLectura:
+        'OpenAI propose des voix (gpt-4o-mini-tts, tts-1) : dans « Ajouter un fournisseur », choisissez OpenAI.',
+      avisoNubeLectura:
+        'Avec {proveedor}, le texte des réponses lues à voix haute quitte votre ordinateur vers ce service : celles de Zen-Pas et du Chat, même quand un modèle local les écrit, y compris ce qu’elles reprennent des documents joints. Les chemins et tout ce qui ressemble à une clé ne sont pas envoyés.',
+      aceptoNubeLectura: 'Je comprends que le texte quitte mon ordinateur',
+      costeLectura:
+        'Si le fournisseur facture les voix, chaque lecture est notée dans IA › Utilisation.',
+      guardarVozNube: 'Enregistrer la voix du fournisseur',
+      quitarVozNube: 'Retirer la voix du fournisseur',
+      vozNubeGuardada: 'Voix du fournisseur enregistrée',
+      vozNubeQuitada:
+        'La voix du fournisseur a été retirée : les réponses sont lues sur cet ordinateur.',
+      vocesNube: 'Voix d’un fournisseur',
+      listoLectura: 'Prête à lire avec {quien}.',
+      motivosLectura: {
+        sinConfigurar: 'Pas de voix de fournisseur : les réponses sont lues sur cet ordinateur.',
+        sinProveedor: 'Le fournisseur choisi n’existe plus.',
+        proveedorSinVoz: 'Le fournisseur choisi n’offre pas de voix.',
+        sinModelo: 'Indiquez le modèle de voix du fournisseur.',
+        sinVoz: 'Indiquez la voix du fournisseur.',
+        sinClave: 'Le fournisseur choisi n’a pas de clé enregistrée : ajoutez-la dans IA › Cloud.',
+        nubeSinAceptar: 'Acceptez que le texte quitte votre ordinateur vers ce fournisseur.',
+      },
+    },
+  },
+  panelDiagrama: {
+    ayuda:
+      'Faites glisser le fond pour vous déplacer et utilisez la molette pour zoomer. Cliquez sur une table (ou cherchez-la) pour la centrer, mettre en évidence ses relations et voir ses détails à droite.',
+    cerrar: 'Fermer le panneau',
+    clavePrimaria: 'Clé primaire',
+    claveForanea: (destino: string) => `Clé étrangère vers ${destino}`,
+    admiteNulo: 'accepte NULL',
+    noNulo: 'NOT NULL',
+    porDefecto: (valor: string) => `par défaut ${valor}`,
+    referenciaA: 'Fait référence à…',
+    laReferencian: 'Référencée par…',
+    ninguna: 'Aucune.',
+    verEnEsquema: 'Voir dans le schéma',
+  },
+  maquinaPodman: {
+    sinMaquinaTitulo: 'Podman n’a pas de machine',
+    sinMaquina:
+      'Sous Windows, Podman exécute les conteneurs dans une machine virtuelle légère (WSL 2). Cet ordinateur n’en a pas encore ; c’est pourquoi Podman ne répond pas.',
+    avisoCrear:
+      'L’image officielle de la machine Podman est téléchargée (environ 1 Go) puis créée avec WSL 2. Si WSL n’est pas installé, Podman tentera de l’installer et Windows peut demander des droits d’administrateur ou un redémarrage.',
+    crear: 'Créer et démarrer la machine Podman',
+    confirmarCrearTitulo: 'Créer la machine Podman ?',
+    confirmarCrear:
+      '« podman machine init --now » sera exécuté avec la configuration par défaut de Podman. Cela peut prendre plusieurs minutes et peut être annulé.',
+    apagadaTitulo: (nombre: string) => `La machine Podman « ${nombre} » est arrêtée`,
+    apagada: 'Tant qu’elle est arrêtée, Podman ne peut ni lister ni exécuter de conteneurs.',
+    encender: 'Démarrer la machine',
+    encendida: 'Machine démarrée',
+    apagar: 'Arrêter la machine',
+    confirmarApagarTitulo: 'Arrêter la machine Podman ?',
+    confirmarApagar: (nombre: string) =>
+      `La machine « ${nombre} » sera arrêtée, ainsi que tous les conteneurs qui y tournent.`,
+    encendidaSinRespuesta:
+      'La machine est démarrée, mais Podman ne répond pas encore. Attendez quelques secondes puis cliquez sur « Actualiser ».',
+    desconocidoTitulo: 'Impossible de lire l’état de la machine Podman',
+    desconocido:
+      'Podman n’a pas répondu à « podman machine list ». Vérifiez son installation et réessayez.',
+    reintentar: 'Réessayer',
+    cancelar: 'Annuler',
+    paciencia:
+      'La première fois, environ 1 Go est téléchargé : cela peut prendre plusieurs minutes.',
+    operacion: {
+      crear: 'Création de la machine Podman…',
+      encender: 'Démarrage de la machine Podman…',
+      apagar: 'Arrêt de la machine Podman…',
+    },
+    hecho: {
+      crear: 'Machine Podman créée et démarrée.',
+      encender: 'Machine Podman démarrée.',
+      apagar: 'Machine Podman arrêtée.',
+    },
+    cpus: (n: number) => `${n} CPU`,
+    memoria: (gb: number) => `${gb} Go de mémoire`,
+    disco: (gb: number) => `${gb} Go de disque`,
+  },
+  versionesAntiguas: {
+    compilacion: {
+      ts: 'TS',
+      nts: 'NTS',
+      ayuda: {
+        ts: 'Thread Safe : pour charger PHP comme module d’Apache. WolfCore Dev utilise PHP en FastCGI (php-cgi) : en cas de doute, installez la NTS. Les deux vont dans le même dossier : en installer une remplace l’autre.',
+        nts: 'Non Thread Safe : celle qu’utilise WolfCore Dev (FastCGI avec php-cgi). Les deux vont dans le même dossier : en installer une remplace l’autre.',
+      },
+    },
+    notas: {
+      php74:
+        'PHP 7.4 ne reçoit plus de correctifs de sécurité depuis le 28-11-2022. Il nécessite Visual C++ 2015–2022 64 bits (VC15) installé sous Windows. Utilisez-le seulement pour maintenir un ancien projet sur cet ordinateur.',
+    },
+    mostrar: 'Afficher les anciennes versions',
+    aviso:
+      'Les versions sans support sont aussi affichées : elles ne reçoivent plus de correctifs de sécurité. Utilisez-les uniquement pour tester ou maintenir un projet qui en a besoin, jamais sur quelque chose d’exposé.',
+  },
+  insigniaCalidad: {
+    baja: 'Qualité basse',
+    media: 'Qualité moyenne',
+    alta: 'Qualité haute',
+  },
+  vocesTts: {
+    licencias: {
+      'public-domain': 'Domaine public',
+      'no-card': 'sans fiche publiée',
+      'see-card': 'voir la fiche de la voix',
+      'all-rights-reserved': 'Tous droits réservés',
+    },
+    retirada: 'retirée du catalogue',
+    noComercial: 'usage non commercial uniquement',
+    niveles: {
+      natural: 'Naturelle',
+      alta: 'Élevée',
+      media: 'Moyenne',
+      basica: 'Basique',
+    },
+    generos: {
+      f: 'Voix féminine',
+      m: 'Voix masculine',
+    },
+    licencia: 'Licence : {licencia}',
+    kokoroTitulo: 'Voix Kokoro',
+    masNatural: 'Les plus naturelles',
+    kokoroNombre: 'Pack de voix Kokoro',
+    kokoroDetalle: '{n} voix en {idiomas}. Un seul téléchargement pour toutes.',
+    vocesIncluidas: 'Voix incluses',
+    piperTitulo: 'Voix Piper',
+    piperAyuda:
+      'Un téléchargement par voix. L’étiquette de couleur indique la qualité : vert haute, orange moyenne et rouge basse.',
+    filtroIdioma: 'Langue des voix',
+    todos: 'Toutes les langues',
+  },
+  exploradorIa: {
+    nube: {
+      gratis: 'Gratuit',
+      creditos: 'Avec crédits',
+      urlBase: 'Adresse',
+      modelo: 'Modèle',
+      crearClave: 'Créer la clé',
+      cuenta: 'Remplacez ID_DE_CUENTA dans l’adresse par l’identifiant de votre compte Cloudflare.',
+      verificado: (fecha: string) =>
+        `Adresse vérifiée dans sa documentation officielle le ${fecha}.`,
+      limites: {
+        gemini:
+          'Offre gratuite dans AI Studio, sans carte, avec des limites par minute et par jour qui varient selon le modèle.',
+        groq: 'Offre gratuite, sans carte, avec des limites par minute et par jour pour chaque modèle.',
+        openrouter:
+          'Modèles en « :free » : 20 requêtes par minute et 50 par jour (1000 par jour si vous achetez au moins 10 crédits).',
+        mistral:
+          'Offre gratuite aux limites d’usage faibles ; consultez les limites en vigueur dans votre console.',
+        cerebras:
+          'Offre gratuite avec des limites de requêtes et de jetons ; consultez celles en vigueur dans votre tableau de bord.',
+        huggingface:
+          'Paiement à l’usage ; les comptes PRO et d’équipe incluent des crédits mensuels.',
+        cloudflare:
+          '10 000 neurones gratuits par jour (réinitialisés à 00:00 UTC) ; certains modèles exigent un moyen de paiement.',
+        nvidia:
+          'Crédits d’essai pour les développeurs et limite de requêtes par minute ; consultez la limite en vigueur sur build.nvidia.com.',
+      },
+    },
+    explorador: {
+      equipo: 'Votre ordinateur',
+      libre: 'Libre pour les modèles',
+      discoModelos: 'Disque des modèles',
+      discoLibre: '{libre} libres',
+      queSignifica: 'Ce que signifie chaque étiquette',
+      significados: {
+        conversar:
+          'Modèles avec lesquels on peut dialoguer : poser des questions, rédiger, résumer ou traduire.',
+        codigo: 'Entraînés pour programmer : ils écrivent, expliquent et corrigent du code.',
+        vision:
+          'En plus du texte, ils comprennent les images : photos, captures d’écran ou documents numérisés.',
+        herramientas:
+          'Ils peuvent appeler des fonctions ou des programmes (chercher, lire des fichiers…) ; les agents en ont besoin.',
+        razonamiento:
+          'Ils réfléchissent pas à pas avant de répondre : plus lents, mais plus justes sur les problèmes difficiles.',
+        embeddings:
+          'Ils ne dialoguent pas : ils transforment le texte en nombres pour chercher par sens (recherche sémantique, RAG).',
+      },
+      recomendados: 'Recommandé pour votre ordinateur',
+      recomendadosAyuda:
+        'Ils tiennent largement dans la mémoire de votre ordinateur : ils seront fluides. Un de chaque type.',
+      campoOllama: 'Nom du modèle',
+      placeholderOllama: 'Saisissez un nom, par exemple llama3.2:3b',
+      campoLmStudio: 'Rechercher sur Hugging Face',
+      placeholderLmStudio: 'Par exemple qwen3 ou gemma',
+      autores: 'Auteurs (séparés par des virgules)',
+      ordenar: 'Trier par',
+      orden: {
+        popularidad: 'Popularité',
+        tamano: 'Taille',
+      },
+      filtrar: 'Filtrer les modèles',
+      filtros: {
+        conversar: 'Pour discuter',
+        codigo: 'Code',
+        vision: 'Vision',
+        herramientas: 'Outils',
+        razonamiento: 'Raisonnement',
+        embeddings: 'Embeddings',
+        cabe: 'Tient sur mon ordinateur',
+      },
+      veredicto: {
+        fluido: 'Fluide',
+        lento: 'Fonctionne, mais lent',
+        no: 'Déconseillé',
+        desconocido: 'Sans données',
+      },
+      descripcionOriginal: "Description d'origine (anglais)",
+      tamanos: (n: number) => (n === 1 ? '1 taille' : `${n} tailles`),
+      sinTamano: 'Taille inconnue',
+      aprox: '≈',
+      cuantizacion: 'Quantification',
+      descargar: 'Télécharger',
+      confirmarGrande: (tam: string) => `Il pèse ${tam} : le télécharger ?`,
+      confirmarDisco: (tam: string, libre: string) =>
+        `Il pèse ${tam} et il ne resterait que ${libre} de libre : le télécharger ?`,
+      mostrando: (n: number, total: number) => `${n} affichés sur ${total}`,
+      sinResultadosTitulo: 'Aucun résultat',
+      sinResultados: 'Aucun modèle ne correspond aux filtres.',
+      mostrarMas: 'Afficher plus',
+      cargando: 'Préparation du catalogue…',
+      errorBusqueda: 'Impossible de chercher sur Hugging Face. Vérifiez la connexion et réessayez.',
+      reintentar: 'Réessayer',
+      catalogoIncluido: (fecha: string, dias: number) =>
+        `Catalogue inclus dans l’application, consulté le ${fecha} (il y a ${dias} j).`,
+      catalogoActualizado: (fecha: string, dias: number) =>
+        `Catalogue mis à jour le ${fecha} (il y a ${dias} j).`,
+      actualizarCatalogo: 'Mettre à jour le catalogue',
+      catalogoListo: 'Catalogue mis à jour.',
+      catalogoFallo: 'Impossible de mettre à jour le catalogue.',
+      archivoDescartado: 'Le catalogue enregistré n’était pas valide et a été écarté.',
+    },
+  },
+  sugerenciasIa: {
+    titulo: 'Suggestions',
+    capacidades: 'Capacités',
+    categorias: {
+      general: 'Pour discuter',
+      codigo: 'Pour programmer',
+      vision: 'Comprend les images',
+      razonamiento: 'Raisonne pas à pas',
+      embeddings: 'Embeddings : recherche et RAG (ne discute pas)',
+    },
+    datos: (tam: string, ram: string) => `Téléchargement ≈ ${tam} · RAM recommandée ≈ ${ram}`,
+    instalado: 'Installé',
+    descargando: 'Téléchargement…',
+    elegir: 'Choisir',
+    elegirDe: (n: string) => `Choisir ${n} pour le télécharger`,
+    fueraDeLista:
+      'Ce modèle ne fait pas partie des suggestions : ses capacités seront connues une fois téléchargé.',
+  },
+  lmStudio: {
+    titulo: 'LM Studio',
+    encendido: 'Détecté',
+    apagado: 'Non détecté',
+    local: 'Sur cet ordinateur',
+    comprobar: 'Vérifier à nouveau',
+    descripcionEncendido:
+      'Le serveur local de LM Studio répond sur 127.0.0.1:1234. Ses modèles sont déjà utilisables dans le Chat et dans Zen-Pas ; pour les utiliser dans les combos, ajoutez-le comme fournisseur local.',
+    descripcionApagado: 'Le serveur local de LM Studio ne répond pas sur 127.0.0.1:1234.',
+    sinModelos:
+      'LM Studio n’a aucun modèle disponible : téléchargez-les ou chargez-les dans LM Studio.',
+    modelos: (n: number) => (n === 1 ? '1 modèle LM Studio' : `${n} modèles LM Studio`),
+    embedding: 'Embeddings',
+    usarEnCombos: 'Utiliser dans les combos',
+    anadido:
+      'LM Studio a été ajouté comme fournisseur local : vous pouvez maintenant le choisir dans Combos.',
+    yaEstaba: 'LM Studio fait déjà partie de vos fournisseurs.',
+    irACombos: 'Aller à Combos',
+    soloLectura:
+      'Les modèles se téléchargent d’ici avec la CLI de LM Studio (lms) ; pour les charger ou les supprimer, utilisez LM Studio.',
+  },
+  reglasIa: {
+    explicacion:
+      'WolfCore ajoute à votre projet un bloc d’instructions pour les assistants d’IA comme Claude ou Cursor ; votre propre texte n’est pas modifié.',
+    estado: 'État',
+    estados: {
+      sin: 'Aucune règle',
+      alDia: 'Règles à jour',
+      nueva: 'Une nouvelle version existe',
+      rotas: 'Marqueurs cassés',
+    },
+    anadir: 'Ajouter les règles de WolfCore',
+    actualizar: 'Mettre à jour les règles',
+    quitar: 'Retirer les règles de WolfCore',
+    abrirEditor: 'Ouvrir le fichier dans l’éditeur',
+    cerrarEditor: 'Fermer l’éditeur',
+    ayudaAlDia: 'Les règles de ce fichier sont déjà celles de cette version de WolfCore Dev.',
+    ayudaRotas:
+      'Les marqueurs du bloc WolfCore Dev sont incomplets ou répétés : corrigez-les dans l’éditeur avant d’ajouter ou de retirer des règles.',
+  },
+  terminalRemota: terminalRemotaFr.ui,
+  agenda: agendaFr.ui.agenda,
+  reloj: agendaFr.ui.reloj,
+  editorPdf: editoresFr.pdf,
+  editorCodigoExt: editoresFr.codigo,
+  instalaciones: instalacionesFr.ui,
+  exportarProyecto: exportarProyectoFr.ui,
+  piezasTerminal: {
+    ui: piezasTerminalFr.ui,
+    piezas: piezasTerminalFr.piezas,
+    integraciones: piezasTerminalFr.integraciones,
+  },
+  adjuntos: {
+    adjuntar: 'Joindre des images ou des documents',
+    adjuntarDocumentos: 'Joindre des documents (ce modèle n’accepte pas les images)',
+    leyendo: 'Lecture du document…',
+    quitar: 'Retirer',
+    paginasUsadas: 'Les {n} premières pages sur {total} ont été utilisées',
+    caracteresUsados: 'Les {n} premiers caractères ont été utilisés',
+    maximo: 'Vous pouvez joindre jusqu’à {n} documents par message.',
+    tipoNoAdmitido:
+      '« {nombre} » ne peut pas être joint : utilisez PDF, DOCX, XLSX, texte ou code.',
+    grande: '« {nombre} » est trop volumineux : jusqu’à {tamano}.',
+    ayuda: 'Documents : PDF, DOCX, XLSX, texte ou code (jusqu’à {n}), lus sur cet ordinateur.',
+    soltar: 'Déposez ici vos images ou documents',
+    enviados: 'Documents joints',
+    nubeTitulo: 'Envoyer des documents vers le cloud',
+    nubeUno: 'Le contenu de « {nombre} » sera envoyé à {proveedor}.',
+    nubeVarios: 'Le contenu de ces documents sera envoyé à {proveedor} :',
+    nubeNota:
+      'Le texte a été extrait sur cet ordinateur. Le fournisseur le recevra et le traitera selon ses propres conditions.',
+    recordar: 'Mémoriser mon choix dans cette conversation',
+    enviar: 'Envoyer',
+    cancelar: 'Annuler',
+    preguntaDocumento: 'Résumez ce document.',
+  },
+  p6: {
+    grabacion: {
+      nombrePantalla: (nombre: string, ancho: number, alto: number, principal: boolean) =>
+        `${nombre} · ${ancho}×${alto}${principal ? ' · principal' : ''}`,
+      pantallaAyuda:
+        'L’écran entier est enregistré, avec tout ce qui s’y affiche. Avec plusieurs écrans, choisissez celui que vous voulez grâce à sa miniature.',
+      ventanaAyuda:
+        'Seule la fenêtre choisie est enregistrée, sans le reste du bureau. Pour enregistrer un écran entier, choisissez l’option plein écran.',
+      sinMiniatura: 'Pas d’aperçu',
+    },
+    captura: {
+      seleccionar: 'Sélectionner',
+      seleccionarAyuda:
+        'Sélectionner : choisissez une annotation pour la déplacer, la redimensionner ou la supprimer',
+      pincel: 'Pinceau',
+      pincelAyuda: 'Pinceau : dessinez à main levée',
+      resaltarZona: 'Surligner une zone',
+      eliminar: 'Supprimer l’annotation choisie (Suppr)',
+      ayudaSeleccion:
+        'Faites glisser pour déplacer · poignées pour redimensionner · Suppr pour supprimer',
+    },
+    wsl: {
+      reqHyperV: 'Hyper-V (inutile pour WSL 2)',
+      reqHipervisor: 'Plateforme de l’hyperviseur Windows (inutile pour WSL 2)',
+      guiaTitulo: 'Première installation de WSL, pas à pas',
+      guiaPaso1:
+        'Cochez « Sous-système Windows pour Linux » et « Plateforme de machine virtuelle » : WSL 2 a besoin des deux.',
+      guiaPaso2:
+        'Hyper-V et « Plateforme de l’hyperviseur Windows » ne sont pas nécessaires pour WSL 2 : ils ne servent que pour Docker avec Hyper-V ou pour les machines virtuelles, et Windows Famille n’inclut pas Hyper-V.',
+      guiaPaso3: 'Cliquez sur OK et redémarrez l’ordinateur quand Windows vous le demande.',
+      guiaUac:
+        'À l’ouverture de cette fenêtre, Windows demandera l’autorisation d’administrateur : c’est normal et c’est Windows qui la gère, pas WolfCore Dev.',
+      guiaAlternativa:
+        'Alternative en une seule étape, dans PowerShell en tant qu’administrateur (Windows demandera l’autorisation) :',
+    },
+    apariencia: {
+      forzarTitulo: 'Afficher les animations même si Windows les a désactivées',
+      forzarAyuda:
+        'Par défaut, Windows est respecté : avec les « Effets d’animation » désactivés (Accessibilité › Effets visuels), l’animation de démarrage n’est qu’un bref fondu. C’est courant sur les ordinateurs neufs et via le bureau à distance ou AnyDesk. Activez cette option pour voir l’animation de démarrage complète.',
+    },
+  },
+  topologia: topologiaFr,
+  q5b: q5bFr,
+  q10: q10Fr,
+  q8: q8Fr,
+  q11: q11Fr,
+  qa022: qa022Fr,
+  r11: r11Fr,
+  p10: p10Fr,
+  p4voz: p4vozFr,
+  p4: p4Fr,
+  p5: p5Fr,
+  p11a: p11aFr,
+  p11d: p11dFr,
+  p11c: p11cFr.ui,
+  p2: p2Fr,
+  p3: p3Fr,
+  prepararIa: p6Fr,
+  p7: p7Fr.ui,
+  p11b: p11bFr,
+  p11e: p11eFr,
+  telegramPantalla: telegramPantallaFr,
+  github: githubFr.ui,
 };

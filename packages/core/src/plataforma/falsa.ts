@@ -1,3 +1,10 @@
+import type {
+  EventoDisco,
+  FormatoUnidad,
+  LecturaDiscos,
+  ResultadoLecturaAdmin,
+} from '../discos/tipos';
+import { equipoDesconocido, type InfoEquipo } from '../equipo/tipos';
 import { ErrorWolf } from '../errores';
 import {
   DETALLE_ALMACEN_INSEGURO,
@@ -10,19 +17,37 @@ import {
 } from './firewallCambiosWin';
 import { PROGRAMAS_VIGILADOS, type PerfilRed, type ReglasEntrada } from './firewallWin';
 import { resolverReal } from './rutaReal';
+import { argumentosPing } from './redWin';
+import type { InterfazConexion } from './conexionRed';
+import type {
+  AdaptadorRed,
+  CarpetaCompartida,
+  OpcionesPing,
+  ResultadoPing,
+  ResultadoRecursos,
+  VecinoRed,
+} from './redWin';
+import { validarIpPrivada, validarNombreRecurso } from '../miRed/validacion';
 import { desinstalarEnCarpeta } from './rustupRegistro';
 import { chmod, mkdir, rename, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import type { LanzadorOculto } from './lanzarOculto';
 import { descendientesDeHijos } from './procesosWin';
+import { ENTORNO_REAL, type EntornoVirtualizado } from './virtualizacionWin';
 import type {
+  AccesoPathSistema,
   AccesoPathUsuario,
+  CarpetaNubeDetectada,
   ComandoManual,
   EditorDisponible,
   EstadoAntivirus,
   EstadoCaptura,
   ConexionActiva,
-  EstadoCierre,
+  EstadoPantalla,
+  MemoriaSistema,
+  ObjetivoVaciado,
+  ResultadoPurga,
+  ResultadoVaciadoProceso,
   IdentidadUsuario,
   ProcesoUsuario,
   NavegadorLimpieza,
@@ -37,12 +62,32 @@ import type {
   ResultadoEscritura,
   ServicioSistema,
   TerminalDisponible,
+  AtributosArchivo,
   UnidadDisco,
 } from './tipos';
+import type { EdicionWindows } from './edicionWin';
+import type { ProteccionSistema } from './proteccionSistemaWin';
+import type {
+  InfoProceso,
+  ObjetivoFinalizarElevado,
+  ResultadoFinalizarElevado,
+} from './inspeccionProcesosWin';
+import {
+  pasosActivarSandbox,
+  type CarpetasVetadasSandbox,
+  type DisponibilidadSandbox,
+} from './sandboxWin';
+import type { ResultadoWsl } from './wslWin';
+import { CATALOGO_DISTROS_WSL, pasosInstalarWsl } from './wslGuiadoWin';
+import type { DiagnosticoWsl, DistroWslInstalable } from './wslGuiadoWin';
+import { registroDePasos, type ResultadoPasosElevados } from './pasosElevadosWin';
+import { pasosHomeAPro } from './edicionProWin';
 
 export interface OpcionesPlataformaFalsa {
   carpetaDatos?: string;
   carpetaInicio?: string;
+  /** Carpeta de configuración de las aplicaciones (`%APPDATA%`). */
+  carpetaConfigApps?: string;
   /** Archivo hosts (por defecto, uno que nadie usa: escribir en él falla). */
   rutaHosts?: string;
   idCatalogo?: IdCatalogo;
@@ -97,6 +142,8 @@ export class PlataformaFalsa implements PlataformaCompleta {
   rangos: RangoPuertos[] = [];
   servicios = new Map<string, ServicioSistema['estado']>();
   vcRedist = true;
+  /** Lo que devuelve `entornoVirtualizado`. */
+  virtualizado: EntornoVirtualizado = ENTORNO_REAL;
   /** Lo que devuelve `enlazadorMsvc`. */
   enlazador = true;
   /** `UninstallString` de la entrada de rustup en el registro falso (null: no hay). */
@@ -109,7 +156,7 @@ export class PlataformaFalsa implements PlataformaCompleta {
   soloLecturaQuitado = 0;
   /** Lo que devuelve `antivirus` (null: sin antivirus o ilegible). */
   antivirusEstado: EstadoAntivirus | null = null;
-  /** Instalaciones de Laragon, XAMPP y Herd que dice haber (`instalacionesAjenas`). */
+  /** Instalaciones de Laragon, XAMPP, Herd, FlyEnv, WampServer, ServBay y EnvKit que dice haber (`instalacionesAjenas`). */
   instalaciones: InstalacionAjena[] = [];
   /** Perfil de red por IP (`perfilRedDe`); sin entrada, null. */
   perfiles = new Map<string, PerfilRed>();
@@ -162,6 +209,12 @@ export class PlataformaFalsa implements PlataformaCompleta {
     return { ok: true };
   }
 
+  /** Primer puerto sin privilegios (1 como Windows; las pruebas lo suben a 1024 para Linux/macOS). */
+  minimoSinPrivilegios = 1;
+  puertoMinimoSinPrivilegios(): number {
+    return this.minimoSinPrivilegios;
+  }
+
   async quienUsaPuerto(puerto: number): Promise<{ pid: number; nombre: string } | null> {
     return this.puertos.get(puerto) ?? null;
   }
@@ -197,7 +250,42 @@ export class PlataformaFalsa implements PlataformaCompleta {
     return this.procesos.has(pid) ? (this.rutasProceso.get(pid) ?? null) : null;
   }
 
-  /** Si es true, `matarArbol` falla la prueba: el optimizador de RAM nunca debe matar. */
+  /**
+   * Ruta, hora y permisos de cada PID (`inspeccionarProcesos`). Solo salen los que siguen en
+   * `procesos`, como en Windows. Simula procesos: nunca mira los reales del equipo.
+   */
+  readonly infoProcesos = new Map<number, InfoProceso>();
+  /** Lo que se pidió finalizar con permiso de administrador (nunca se eleva nada de verdad). */
+  readonly finalizadosElevados: ObjetivoFinalizarElevado[] = [];
+  /**
+   * Respuesta simulada del UAC. Con 'finalizado' se comprueba, como el script elevado, que la ruta
+   * y la hora exacta sigan siendo las del proceso; si no, devuelve 'cambio' sin tocar nada.
+   */
+  respuestaElevada: ResultadoFinalizarElevado = 'finalizado';
+
+  async inspeccionarProcesos(pids: number[]): Promise<Map<number, InfoProceso>> {
+    const res = new Map<number, InfoProceso>();
+    for (const pid of pids) {
+      const i = this.infoProcesos.get(pid);
+      if (i && this.procesos.has(pid)) res.set(pid, { ...i });
+    }
+    return res;
+  }
+
+  async finalizarProcesoElevado(o: ObjetivoFinalizarElevado): Promise<ResultadoFinalizarElevado> {
+    this.finalizadosElevados.push({ ...o });
+    if (this.respuestaElevada !== 'finalizado') return this.respuestaElevada;
+    const i = this.infoProcesos.get(o.pid);
+    if (!i || !this.procesos.has(o.pid)) return 'inexistente';
+    if (i.ruta?.toLowerCase() !== o.ruta.toLowerCase() || i.creadoExacto !== o.creadoExacto) {
+      return 'cambio';
+    }
+    this.procesos.delete(o.pid);
+    this.infoProcesos.delete(o.pid);
+    return 'finalizado';
+  }
+
+  /** Si es true, `matarArbol` falla la prueba: liberar memoria nunca debe matar. */
   prohibirMatar = false;
 
   async matarArbol(pid: number): Promise<void> {
@@ -206,16 +294,48 @@ export class PlataformaFalsa implements PlataformaCompleta {
     this.procesos.delete(pid);
   }
 
+  /** PID atados al ciclo de vida de la app (F8). */
+  readonly atados: number[] = [];
+  /** Para probar el fallo: `atarAlCicloDeVida` devuelve false. */
+  atarFalla = false;
+
+  /** Lo que el supervisor pidió comprobar en cada PID. */
+  readonly atadosEsperado: Array<{ ruta: string; desdeMs: number } | undefined> = [];
+
+  async atarAlCicloDeVida(
+    pid: number,
+    esperado?: { ruta: string; desdeMs: number },
+  ): Promise<boolean> {
+    if (this.atarFalla) return false;
+    this.atadosEsperado.push(esperado);
+    this.atados.push(pid);
+    return true;
+  }
+
   async abrirUrl(url: string): Promise<void> {
     this.urlsAbiertas.push(url);
   }
 
-  ejecutable(nombre: 'nginx' | 'php-cgi' | 'php' | 'cloudflared'): string {
+  ejecutable(nombre: 'nginx' | 'httpd' | 'php-cgi' | 'php' | 'cloudflared'): string {
     return this.nombreEjecutable(nombre);
   }
 
   async carpetaDocumentos(): Promise<string> {
     return this.documentos;
+  }
+
+  /** Lo que devuelve `carpetasNube` (la prueba pone aquí las suyas; nunca las reales). */
+  carpetasNubeFalsas: CarpetaNubeDetectada[] = [];
+
+  async carpetasNube(): Promise<CarpetaNubeDetectada[]> {
+    return this.carpetasNubeFalsas.map((c) => ({ ...c }));
+  }
+
+  /** Rutas que la prueba marca como «solo en la nube». */
+  soloNubeFalsos = new Set<string>();
+
+  async detectorSoloNube(): Promise<(ruta: string) => boolean> {
+    return (ruta) => this.soloNubeFalsos.has(ruta);
   }
 
   carpetaDatos(): string {
@@ -230,6 +350,10 @@ export class PlataformaFalsa implements PlataformaCompleta {
 
   carpetasPerfil(): string[] {
     return [...this.carpetasDePerfil];
+  }
+
+  carpetaConfigApps(): string {
+    return this.o.carpetaConfigApps ?? '/appdata-falso';
   }
 
   carpetasDelSistema(): string[] {
@@ -261,8 +385,35 @@ export class PlataformaFalsa implements PlataformaCompleta {
     return this.ejecutables.get(nombre) ?? null;
   }
 
+  /** PATH del sistema simulado (G2h): sin registro ni UAC. */
+  pathSistemaValor = '';
+  pathSistemaTipo = 'ExpandString';
+  readonly pathSistemaEscrituras: { valor: string; esperado: string }[] = [];
+  /** Si se pone, `escribir` devuelve esto sin cambiar nada (cancelado, denegado…). */
+  pathSistemaResultado: ResultadoEscritura | null = null;
+  /** Si es `false`, el valor no «cabe» en el comando elevado (prueba del límite de línea). */
+  pathSistemaCabe = true;
+
+  pathSistema(): AccesoPathSistema {
+    return {
+      valorCrudo: async () => ({ valor: this.pathSistemaValor, tipo: this.pathSistemaTipo }),
+      cabe: () => this.pathSistemaCabe,
+      escribir: async (valor, esperado, confirmado) => {
+        if (confirmado !== true) return { ok: false, motivo: 'denegado' };
+        if (this.pathSistemaResultado) return this.pathSistemaResultado;
+        if (esperado !== this.pathSistemaValor) {
+          return { ok: false, motivo: 'error', detalle: 'cambio-concurrente' };
+        }
+        this.pathSistemaEscrituras.push({ valor, esperado });
+        this.pathSistemaValor = valor;
+        return { ok: true };
+      },
+    };
+  }
+
   pathUsuario(o: { respaldo?: string } = {}): AccesoPathUsuario {
     return {
+      valorCrudo: async () => ({ valor: this.path.join(';'), tipo: 'ExpandString' }),
       leer: async () => [...this.path],
       escribir: async (entradas) => {
         if (o.respaldo) {
@@ -339,6 +490,10 @@ export class PlataformaFalsa implements PlataformaCompleta {
     return this.vcRedist;
   }
 
+  async entornoVirtualizado(): Promise<EntornoVirtualizado> {
+    return this.virtualizado;
+  }
+
   async perfilesFirefox(): Promise<PerfilFirefoxSistema[]> {
     return this.firefox.map((ruta) => ({ ruta, fuera: this.firefoxFuera.has(ruta) }));
   }
@@ -363,6 +518,16 @@ export class PlataformaFalsa implements PlataformaCompleta {
     this.soloLecturaQuitado++;
     await chmod(this.rutaHosts(), 0o666);
     return { ok: true };
+  }
+
+  /** MSI que se habrían instalado elevados (ruta y huella); nada se instala de verdad. */
+  readonly msiElevados: { ruta: string; sha256: string }[] = [];
+  /** Lo que devuelve `instalarMsiElevado` (pruebas). */
+  resultadoMsi: ResultadoEscritura = { ok: true };
+
+  async instalarMsiElevado(ruta: string, sha256: string): Promise<ResultadoEscritura> {
+    this.msiElevados.push({ ruta, sha256 });
+    return this.resultadoMsi;
   }
 
   async instalarVcRedist(): Promise<ResultadoEscritura> {
@@ -418,13 +583,6 @@ export class PlataformaFalsa implements PlataformaCompleta {
     String.raw`C:\Windows`,
     String.raw`C:\Program Files\Windows Defender`,
   ];
-  /** PIDs a los que se pidió cerrar la ventana (nunca se mata nada). */
-  readonly cierresPedidos: number[] = [];
-
-  /** Qué contesta `cerrarVentanaPrincipal` cuando el proceso es el esperado (para simular UIPI). */
-  resultadoCierre: EstadoCierre = 'cerrado-pedido';
-  /** Los PIDs que, tras pedirles el cierre, desaparecen (el usuario no cancela). */
-  cierranAlPedir = new Set<number>();
   /** Si es true, `procesosDelUsuario` falla (listado fallido). */
   fallaListado = false;
   /** Veces que se leyó la lista de procesos. */
@@ -432,38 +590,10 @@ export class PlataformaFalsa implements PlataformaCompleta {
   /** Conexiones TCP en curso que ve `conexionesActivas`; `fallaConexiones` simula no poder leerlas. */
   conexiones: ConexionActiva[] = [];
   fallaConexiones = false;
-  /** Veces que se pidió cerrar (con lo que se comprobó), aunque se saltara. */
-  readonly cierresIntentados: { pid: number; inicio: string; ruta: string }[] = [];
-
   async procesosDelUsuario(): Promise<ProcesoUsuario[]> {
     this.listados++;
     if (this.fallaListado) throw new ErrorWolf('memoria.no_disponible', 'listado fallido');
     return this.procesosUsuario.map((p) => ({ ...p }));
-  }
-
-  /** Imita al script real: comprueba pid, dueño, sesión, inicio, ruta y servicio antes de cerrar. */
-  async cerrarVentanaPrincipal(pid: number, inicio: string, ruta: string): Promise<EstadoCierre> {
-    this.cierresIntentados.push({ pid, inicio, ruta });
-    const p = this.procesosUsuario.find((x) => x.pid === pid);
-    if (
-      !p ||
-      p.usuario !== this.identidad.usuario ||
-      p.sesion !== this.identidad.sesion ||
-      p.servicio === true ||
-      p.inicio !== inicio ||
-      (p.ruta ?? '').toLowerCase() !== ruta.toLowerCase()
-    ) {
-      return 'cambio';
-    }
-    if (!p.ventana) return 'sin-ventana';
-    if (p.elevado === true) return 'no-se-pudo';
-    if (this.resultadoCierre === 'cerrado-pedido') {
-      this.cierresPedidos.push(pid);
-      if (this.cierranAlPedir.has(pid)) {
-        this.procesosUsuario = this.procesosUsuario.filter((x) => x.pid !== pid);
-      }
-    }
-    return this.resultadoCierre;
   }
 
   /** Consultas puntuales por PID (M2); `fallaConsultaPid` simula no poder consultar. */
@@ -490,6 +620,67 @@ export class PlataformaFalsa implements PlataformaCompleta {
     return { ...this.identidad };
   }
 
+  // ---- Liberar memoria (D54b): nada toca el equipo real ----
+
+  /** Lo que ve `memoriaDelSistema`; null = no se puede medir. */
+  memoria: MemoriaSistema | null = {
+    total: 16 * 1024 ** 3,
+    disponible: 8 * 1024 ** 3,
+    libre: 2 * 1024 ** 3,
+    listaEspera: 6 * 1024 ** 3,
+  };
+  /** Qué parte del conjunto de trabajo queda tras vaciarlo (por defecto, el 10 %). */
+  restoTrasVaciar = 0.1;
+  /** Cada llamada a `vaciarWorkingSets`, con lo que recibió. */
+  readonly vaciados: ObjetivoVaciado[][] = [];
+  fallaVaciado = false;
+  /** Lo que contesta `purgarListaEspera` y las veces que se pidió. */
+  resultadoPurga: ResultadoPurga = { ok: true };
+  /** Lo que contesta `estadoPantalla`; null = no se pudo leer. */
+  pantalla: EstadoPantalla | null = 'libre';
+  async estadoPantalla(): Promise<EstadoPantalla | null> {
+    return this.pantalla;
+  }
+  purgas = 0;
+  async memoriaDelSistema(): Promise<MemoriaSistema | null> {
+    return this.memoria ? { ...this.memoria } : null;
+  }
+
+  /** Imita al script real: pid, dueño, sesión, inicio y servicio se comprueban antes de vaciar. */
+  async vaciarWorkingSets(objetivos: ObjetivoVaciado[]): Promise<ResultadoVaciadoProceso[]> {
+    this.vaciados.push(objetivos.map((o) => ({ ...o })));
+    if (this.fallaVaciado) throw new ErrorWolf('memoria.no_disponible', 'vaciado fallido');
+    return objetivos.map((o) => {
+      const p = this.procesosUsuario.find((x) => x.pid === o.pid);
+      if (
+        !p ||
+        p.usuario !== this.identidad.usuario ||
+        p.sesion !== this.identidad.sesion ||
+        p.servicio === true ||
+        p.inicio !== o.inicio
+      ) {
+        return { pid: o.pid, estado: 'cambio', antes: 0, despues: 0 };
+      }
+      if (p.elevado === true) {
+        return { pid: o.pid, estado: 'no-se-pudo', antes: p.memoria, despues: p.memoria };
+      }
+      const antes = p.memoria;
+      const despues = Math.floor(antes * this.restoTrasVaciar);
+      p.memoria = despues;
+      if (this.memoria) this.memoria.disponible += antes - despues;
+      return { pid: o.pid, estado: 'vaciado', antes, despues };
+    });
+  }
+
+  async purgarListaEspera(): Promise<ResultadoPurga> {
+    this.purgas++;
+    if (this.resultadoPurga.ok && this.memoria) {
+      this.memoria.libre = (this.memoria.libre ?? 0) + (this.memoria.listaEspera ?? 0);
+      this.memoria.listaEspera = 0;
+    }
+    return this.resultadoPurga;
+  }
+
   rutasProtegidas(): string[] {
     return [...this.carpetasProtegidas];
   }
@@ -511,6 +702,147 @@ export class PlataformaFalsa implements PlataformaCompleta {
     return this.limpieza.map((c) => ({ ...c, rutas: [...c.rutas] }));
   }
 
+  /** Lo que devuelve wslDistribuciones (por defecto, WSL no disponible). */
+  wslFalso: ResultadoWsl = { estado: 'no-disponible', ruta: null, distribuciones: [] };
+
+  async wslDistribuciones(): Promise<ResultadoWsl> {
+    return structuredClone(this.wslFalso);
+  }
+
+  /** Lo que devuelve wslDiagnostico (por defecto, sin WSL, con lo demás desconocido). */
+  diagnosticoWslFalso: Omit<DiagnosticoWsl, 'lista'> = {
+    motor: 'no',
+    maquinaVirtual: 'desconocido',
+    subsistema: 'desconocido',
+    virtualizacion: 'desconocido',
+    reinicioPendiente: 'desconocido',
+  };
+  /** Lo que devuelve wslDistribucionesEnLinea. */
+  distrosEnLineaFalsas: DistroWslInstalable[] = [...CATALOGO_DISTROS_WSL];
+  /** Cada petición de instalar WSL (la distribución o null). Nunca ejecuta nada. */
+  readonly instalarWslPedidos: (string | null)[] = [];
+  /** Resultado forzado de instalar WSL / cambiar a Pro (por defecto, bien; `uacCancelado` cancela). */
+  resultadoInstalarWsl: ResultadoPasosElevados['resultado'] | null = null;
+  cambiarAProLlamadas = 0;
+  resultadoCambiarAPro: ResultadoPasosElevados['resultado'] | null = null;
+  puntoRestauracionLlamadas = 0;
+  resultadoPuntoRestauracion: ResultadoEscritura | null = null;
+  reinicioPedidos = 0;
+  cancelarReinicioPedidos = 0;
+
+  async wslDiagnostico(): Promise<DiagnosticoWsl> {
+    return { lista: structuredClone(this.wslFalso), ...this.diagnosticoWslFalso };
+  }
+
+  /** Veces que se pidió abrir «Características de Windows» (nunca abre nada). */
+  caracteristicasAbiertas = 0;
+
+  async abrirCaracteristicasWindows(): Promise<boolean> {
+    this.caracteristicasAbiertas++;
+    return true;
+  }
+
+  async wslDistribucionesEnLinea(): Promise<DistroWslInstalable[]> {
+    return [...this.distrosEnLineaFalsas];
+  }
+
+  private pasosFalsos(
+    pasos: ReturnType<typeof pasosHomeAPro>,
+    forzado: ResultadoEscritura | null,
+  ): ResultadoPasosElevados {
+    const resultado: ResultadoEscritura = this.uacCancelado
+      ? { ok: false, motivo: 'cancelado' }
+      : (forzado ?? { ok: true });
+    return {
+      resultado,
+      pasos: registroDePasos(pasos, resultado.ok ? { tipo: 'ok' } : { tipo: 'nada' }),
+    };
+  }
+
+  async instalarWsl(distro: string | null): Promise<ResultadoPasosElevados> {
+    const pasos = pasosInstalarWsl(distro);
+    this.instalarWslPedidos.push(distro);
+    return this.pasosFalsos(pasos, this.resultadoInstalarWsl);
+  }
+
+  async cambiarEdicionAPro(): Promise<ResultadoPasosElevados> {
+    this.cambiarAProLlamadas++;
+    return this.pasosFalsos(pasosHomeAPro(), this.resultadoCambiarAPro);
+  }
+
+  proteccionFalsa: ProteccionSistema = { estado: 'activa', porDirectiva: false };
+  proteccionAbierta = 0;
+  resultadoAbrirProteccion = true;
+
+  async proteccionSistema(): Promise<ProteccionSistema> {
+    return { ...this.proteccionFalsa };
+  }
+
+  async abrirProteccionSistema(): Promise<boolean> {
+    this.proteccionAbierta++;
+    return this.resultadoAbrirProteccion;
+  }
+
+  async crearPuntoRestauracion(): Promise<ResultadoEscritura> {
+    this.puntoRestauracionLlamadas++;
+    if (this.uacCancelado) return { ok: false, motivo: 'cancelado' };
+    return this.resultadoPuntoRestauracion ?? { ok: true };
+  }
+
+  async programarReinicio(): Promise<ResultadoEscritura> {
+    this.reinicioPedidos++;
+    return { ok: true };
+  }
+
+  async cancelarReinicio(): Promise<ResultadoEscritura> {
+    this.cancelarReinicioPedidos++;
+    return { ok: true };
+  }
+
+  /** Lo que devuelve edicionWindows (por defecto, Pro). */
+  edicionFalsa: EdicionWindows | null = { id: 'Professional', clase: 'pro' };
+
+  async edicionWindows(): Promise<EdicionWindows | null> {
+    return this.edicionFalsa ? { ...this.edicionFalsa } : null;
+  }
+
+  /** Windows Sandbox (G5c): por defecto, no disponible por edición Home (como el equipo real). */
+  sandboxFalso: DisponibilidadSandbox = { disponible: false, motivo: 'edicion-home' };
+  /** Los `.wsb` que se pidieron abrir (nunca se abre nada de verdad). */
+  sandboxAbiertos: string[] = [];
+
+  /** Carpetas vetadas del Sandbox (por defecto, ninguna). */
+  vetadasSandbox: CarpetasVetadasSandbox = { usuario: [], sistema: [] };
+  carpetasVetadasSandbox(): CarpetasVetadasSandbox {
+    return { usuario: [...this.vetadasSandbox.usuario], sistema: [...this.vetadasSandbox.sistema] };
+  }
+
+  async windowsSandbox(): Promise<DisponibilidadSandbox> {
+    return { ...this.sandboxFalso };
+  }
+
+  /** Veces que se pidió activar Windows Sandbox (nunca ejecuta DISM ni pide UAC). */
+  activarSandboxLlamadas = 0;
+  /** Resultado forzado de activar el Sandbox (por defecto, bien; `uacCancelado` cancela). */
+  resultadoActivarSandbox: ResultadoPasosElevados['resultado'] | null = null;
+
+  async activarWindowsSandbox(): Promise<ResultadoPasosElevados> {
+    this.activarSandboxLlamadas++;
+    const r = this.pasosFalsos(pasosActivarSandbox(), this.resultadoActivarSandbox);
+    // Como en Windows: activada, pero el ejecutable llega al reiniciar.
+    if (r.resultado.ok) {
+      this.sandboxFalso = { disponible: false, motivo: 'reinicio-pendiente', activable: false };
+    }
+    return r;
+  }
+
+  async abrirWindowsSandbox(archivoWsb: string): Promise<void> {
+    if (!this.sandboxFalso.disponible) {
+      throw new ErrorWolf('sandbox.no_disponible', 'Windows Sandbox no está disponible.');
+    }
+    this.sandboxAbiertos.push(archivoWsb);
+  }
+
   async navegadoresAbiertos(): Promise<NavegadorLimpieza[]> {
     if (this.navegadoresAbiertosFalsos === null) throw new Error('no se pudo leer');
     return [...this.navegadoresAbiertosFalsos];
@@ -525,6 +857,53 @@ export class PlataformaFalsa implements PlataformaCompleta {
 
   async unidadesLocales(): Promise<UnidadDisco[]> {
     return this.unidades.map((u) => ({ ...u }));
+  }
+
+  /** Atributos que devuelve `atributosArchivo`, por ruta (sin entrada: no se pudieron leer). */
+  atributos = new Map<string, AtributosArchivo>();
+
+  async atributosArchivo(ruta: string): Promise<AtributosArchivo | null> {
+    const a = this.atributos.get(ruta);
+    return a ? { ...a } : null;
+  }
+
+  /** Lo que devuelve `infoEquipo` (la prueba pone aquí el equipo). */
+  equipo: InfoEquipo = equipoDesconocido();
+
+  async infoEquipo(): Promise<InfoEquipo> {
+    return structuredClone(this.equipo);
+  }
+
+  /** Lo que devuelve `saludDiscos` (D57); `null`: la lectura falló. */
+  discos: LecturaDiscos | null = null;
+  /** Lo que devuelve `saludDiscosAdmin`; por omisión, lo mismo que `discos`. No abre ningún UAC. */
+  discosAdmin: ResultadoLecturaAdmin | null = null;
+  /** Veces que se pidió la lectura elevada (las pruebas comprueban que nunca fue automática). */
+  lecturasAdminDiscos = 0;
+  /** Lo que devuelve `eventosDisco`. */
+  eventosDeDisco: EventoDisco[] | null = [];
+
+  async saludDiscos(): Promise<LecturaDiscos | null> {
+    return this.discos ? structuredClone(this.discos) : null;
+  }
+
+  async saludDiscosAdmin(): Promise<ResultadoLecturaAdmin> {
+    this.lecturasAdminDiscos++;
+    if (this.discosAdmin) return structuredClone(this.discosAdmin);
+    return this.discos
+      ? { ok: true, lectura: structuredClone(this.discos) }
+      : { ok: false, motivo: 'error' };
+  }
+
+  /** Lo que devuelve `formatoUnidades`. */
+  formatos: FormatoUnidad[] = [];
+
+  async formatoUnidades(): Promise<FormatoUnidad[]> {
+    return this.formatos.map((f) => ({ ...f }));
+  }
+
+  async eventosDisco(): Promise<EventoDisco[] | null> {
+    return this.eventosDeDisco ? structuredClone(this.eventosDeDisco) : null;
   }
 
   async aPapelera(ruta: string): Promise<boolean> {
@@ -542,6 +921,117 @@ export class PlataformaFalsa implements PlataformaCompleta {
 
   registrarPapelera(): void {
     // La falsa no usa la de la app: `aPapelera` ya registra lo enviado.
+  }
+
+  // ---- Mi red (D53): todo simulado, no toca ninguna red ni ningún recurso del equipo ----
+
+  /** Lo que devuelve `carpetasCompartidas` (null: no se pudo leer). */
+  carpetasCompartidasFalsas: CarpetaCompartida[] | null = [];
+  /** Nombres que se «dejaron de compartir» con la elevación simulada. */
+  readonly carpetasQuitadas: string[] = [];
+  /** Nombre y ruta de cada petición de dejar de compartir (la elevada comprueba las dos). */
+  readonly quitarPedidos: { nombre: string; ruta: string }[] = [];
+  /** Veces que se pidió la elevación para dejar de compartir (también la cancelada). */
+  dejarDeCompartirLlamadas = 0;
+  /** Resultado forzado de `dejarDeCompartir` (por defecto se quita; `uacCancelado` lo cancela). */
+  resultadoDejarDeCompartir: ResultadoEscritura | null = null;
+  /** Lo que devuelve `adaptadoresRed` (null: no se pudo leer). */
+  adaptadoresFalsos: AdaptadorRed[] | null = [];
+  /** Lo que devuelve `vecinosRed` (null: no se pudo leer). */
+  vecinosFalsos: VecinoRed[] | null = [];
+  /** Lo que devuelve `conexionRed` (null: no se pudo leer). */
+  conexionFalsa: InterfazConexion[] | null = [];
+  /** Lecturas de adaptadores y de ARP (para comprobar que la lectura pasiva no escanea). */
+  lecturasRed = 0;
+  /** Cada ping pedido, con sus opciones. */
+  readonly pingsPedidos: { ip: string; intentos: number }[] = [];
+  /** Respuesta de cada IP al ping (ms); sin entrada: no responde. */
+  readonly respuestasPing = new Map<string, number>();
+  /** Espera simulada de cada ping (ms), cancelable: sirve para probar la cancelación. */
+  retardoPingMs = 0;
+  /** Pings en curso a la vez y el máximo visto. */
+  pingsActivos = 0;
+  maxPingsActivos = 0;
+  /** Resultado de `recursosDeEquipo` por IP; sin entrada: no accesible. */
+  readonly recursosFalsos = new Map<string, ResultadoRecursos>();
+  /** IP a las que se les pidió ver sus carpetas compartidas. */
+  readonly recursosPedidos: string[] = [];
+
+  async carpetasCompartidas(): Promise<CarpetaCompartida[] | null> {
+    return this.carpetasCompartidasFalsas?.map((c) => ({ ...c })) ?? null;
+  }
+
+  async dejarDeCompartir(nombre: string, ruta: string): Promise<ResultadoEscritura> {
+    validarNombreRecurso(nombre);
+    this.dejarDeCompartirLlamadas++;
+    this.quitarPedidos.push({ nombre, ruta });
+    if (this.uacCancelado) return { ok: false, motivo: 'cancelado' };
+    if (this.resultadoDejarDeCompartir) return this.resultadoDejarDeCompartir;
+    // Como el script elevado: si la carpeta ya no está en esa ruta, no se toca.
+    const actual = this.carpetasCompartidasFalsas?.find((c) => c.nombre === nombre);
+    if (actual && actual.ruta !== ruta) {
+      return { ok: false, motivo: 'error', detalle: 'la carpeta compartida cambió' };
+    }
+    this.carpetasQuitadas.push(nombre);
+    if (this.carpetasCompartidasFalsas) {
+      this.carpetasCompartidasFalsas = this.carpetasCompartidasFalsas.filter(
+        (c) => c.nombre !== nombre,
+      );
+    }
+    return { ok: true };
+  }
+
+  async adaptadoresRed(): Promise<AdaptadorRed[] | null> {
+    this.lecturasRed++;
+    return this.adaptadoresFalsos?.map((a) => ({ ...a })) ?? null;
+  }
+
+  async vecinosRed(): Promise<VecinoRed[] | null> {
+    this.lecturasRed++;
+    return this.vecinosFalsos?.map((v) => ({ ...v })) ?? null;
+  }
+
+  async conexionRed(): Promise<InterfazConexion[] | null> {
+    this.lecturasRed++;
+    return this.conexionFalsa === null ? null : structuredClone(this.conexionFalsa);
+  }
+
+  async pingEquipo(ip: string, o: OpcionesPing): Promise<ResultadoPing> {
+    argumentosPing(ip, o);
+    this.pingsPedidos.push({ ip, intentos: o.intentos });
+    this.pingsActivos++;
+    this.maxPingsActivos = Math.max(this.maxPingsActivos, this.pingsActivos);
+    try {
+      if (this.retardoPingMs > 0) {
+        await new Promise<void>((resolver) => {
+          const t = setTimeout(fin, this.retardoPingMs);
+          function fin(): void {
+            clearTimeout(t);
+            o.senal?.removeEventListener('abort', fin);
+            resolver();
+          }
+          o.senal?.addEventListener('abort', fin, { once: true });
+        });
+      }
+    } finally {
+      this.pingsActivos--;
+    }
+    if (o.senal?.aborted)
+      return { enviados: o.intentos, recibidos: 0, tiemposMs: [], cancelado: true };
+    const ms = this.respuestasPing.get(ip);
+    const tiempos = ms === undefined ? [] : Array<number>(o.intentos).fill(ms);
+    return {
+      enviados: o.intentos,
+      recibidos: tiempos.length,
+      tiemposMs: tiempos,
+      cancelado: false,
+    };
+  }
+
+  async recursosDeEquipo(ip: string): Promise<ResultadoRecursos> {
+    validarIpPrivada(ip);
+    this.recursosPedidos.push(ip);
+    return this.recursosFalsos.get(ip) ?? { ok: false, motivo: 'inaccesible' };
   }
 
   async reglasEntradaPermitidas(): Promise<ReglasEntrada> {

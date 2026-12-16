@@ -1,10 +1,31 @@
 import { z } from 'zod';
-import { IDIOMAS_UI } from './constantesUi';
+import { ConfigTerminalRemotaSchema } from './terminalRemota/tipos';
+import {
+  IDIOMAS_UI,
+  IDS_TEMAS,
+  MAX_TEMAS_FAVORITOS,
+  MIN_MINUTOS_REMOTOS,
+  TEMAS_BASE,
+  TEMAS_CLAROS,
+  TEMAS_OSCUROS,
+} from './constantesUi';
+import {
+  FORMA_ID_HERRAMIENTA,
+  MAX_HERRAMIENTAS_OCULTAS,
+  MODULOS_OPCIONALES,
+  PERFILES_BASE,
+  PERFILES_USO,
+  PERFIL_POR_OMISION,
+  herramientasOcultasValidas,
+  modulosOcultosValidos,
+} from './perfilUso/perfilUso';
 import { TIPOS_AVISO, type TipoAviso } from './avisos/tipos';
 import { ID_PROVEEDOR_SMTP, ListaProveedoresSmtpSchema } from './correo/proveedores';
 import { TunelSitioSchema } from './tuneles/proveedor';
 import { ConfigIaSchema } from './ia/proveedores';
+import { ConfigDictadoSchema, ConfigLecturaNubeSchema, ConfigVocesNubeSchema } from './voz/config';
 import { IDS_EDITOR, IDS_TERMINAL } from './plataforma/tipos';
+import { SUFIJO_POR_DEFECTO, sufijoPideConfirmacion } from './sitios/sufijos';
 
 export const TIPOS_SITIO = [
   'laravel',
@@ -19,6 +40,10 @@ export const TIPOS_SITIO = [
   'rails',
   'springboot',
   'aspnet',
+  'go',
+  'rust',
+  'bun',
+  'deno',
 ] as const;
 export type TipoSitio = (typeof TIPOS_SITIO)[number];
 
@@ -30,6 +55,26 @@ export const TIPOS_CON_PHP: readonly TipoSitio[] = [
   'wordpress',
   'personalizado',
 ];
+/** Servidores web que se pueden elegir por sitio (G5b). */
+export const SERVIDORES_WEB = ['nginx', 'apache'] as const;
+export type ServidorWeb = (typeof SERVIDORES_WEB)[number];
+/** Tipos que se pueden servir con Apache (los que leen `.htaccess`: PHP y estáticos). */
+export const TIPOS_CON_APACHE: readonly TipoSitio[] = [
+  'laravel',
+  'codeigniter3',
+  'codeigniter4',
+  'wordpress',
+  'personalizado',
+  'estatico',
+];
+/** Puerto interno por omisión del Apache (solo 127.0.0.1). */
+export const PUERTO_APACHE = 8581;
+
+/** ¿El sitio se sirve con Apache detrás de Nginx? */
+export function usaApache(s: Pick<Sitio, 'tipo' | 'servidorWeb'>): boolean {
+  return s.servidorWeb === 'apache' && TIPOS_CON_APACHE.includes(s.tipo);
+}
+
 /** Tipos que Nginx sirve como proxy inverso hacia un puerto local. */
 export const TIPOS_PROXY: readonly TipoSitio[] = [
   'proxy',
@@ -38,6 +83,10 @@ export const TIPOS_PROXY: readonly TipoSitio[] = [
   'rails',
   'springboot',
   'aspnet',
+  'go',
+  'rust',
+  'bun',
+  'deno',
 ];
 
 /**
@@ -180,6 +229,41 @@ export const LanSitioSchema = z.object({
 });
 export type LanSitio = z.infer<typeof LanSitioSchema>;
 
+/**
+ * Subdominios del sitio (G3c): con `comodin`, Nginx y el certificado aceptan `*.dominio`; `lista`
+ * son las etiquetas concretas (`api` → `api.dominio`) que se escriben en hosts, que no admite
+ * comodines. Una entrada mal formada deja el sitio sin subdominios (nunca lo manda a corrupto).
+ */
+export const SubdominiosSitioSchema = z.object({
+  comodin: z.boolean().default(false),
+  lista: z
+    .array(z.string().regex(/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/))
+    .max(50)
+    .default([]),
+});
+export type SubdominiosSitio = z.infer<typeof SubdominiosSitioSchema>;
+
+/** Minutos sin uso que se pueden elegir para apagar lo encendido bajo demanda. */
+export const MINUTOS_BAJO_DEMANDA = { min: 5, max: 1440 } as const;
+
+/**
+ * Arranque bajo demanda del proyecto (G3c): `alAbrir` enciende lo que necesita y está parado
+ * (sus bases locales, el PHP de su rama y Nginx) al abrirlo desde WolfCore Dev; con
+ * `apagarTrasMin`, solo lo que se encendió así se apaga tras esos minutos sin peticiones en su
+ * registro de acceso. null = no se apaga solo.
+ */
+export const BajoDemandaSitioSchema = z.object({
+  alAbrir: z.boolean().default(false),
+  apagarTrasMin: z
+    .number()
+    .int()
+    .min(MINUTOS_BAJO_DEMANDA.min)
+    .max(MINUTOS_BAJO_DEMANDA.max)
+    .nullable()
+    .default(null),
+});
+export type BajoDemandaSitio = z.infer<typeof BajoDemandaSitioSchema>;
+
 export const SitioSchema = z.object({
   id: z.string(),
   nombre: z.string(),
@@ -195,6 +279,11 @@ export const SitioSchema = z.object({
   nota: z.string().default(''),
   https: z.boolean().default(false),
   redirigirHttps: z.boolean().default(false),
+  /**
+   * El usuario confirmó usar una extensión pública (`.com`, `.dev`…): en este equipo el sitio
+   * tapa al real mientras exista. Sin esto, esas extensiones se rechazan.
+   */
+  dominioPublico: z.boolean().optional(),
   /** Acceso FTP del sitio. La clave NO va aquí: está en etc/credenciales.json (`ftp:<id>`). */
   ftp: z
     .object({
@@ -283,6 +372,16 @@ export const SitioSchema = z.object({
   tunel: TunelSitioSchema.optional(),
   /** Compartido en la red local (solo lo cambia `Nucleo.lan`, nunca el formulario del sitio). */
   lan: LanSitioSchema.optional(),
+  /** Subdominios `*.dominio` (solo los cambia `Nucleo.subdominiosSitio`, con confirmación). */
+  subdominios: SubdominiosSitioSchema.optional().catch(undefined),
+  /** Arranque bajo demanda (solo lo cambia `Nucleo.bajoDemandaSitio`). */
+  bajoDemanda: BajoDemandaSitioSchema.optional().catch(undefined),
+  /**
+   * Servidor web del sitio (G5b): `apache` = Nginx hace de proxy hacia el Apache interno
+   * (127.0.0.1) que lee los `.htaccess` del proyecto. Ausente o un valor desconocido = Nginx. Solo
+   * lo cambia `Nucleo.servidorWebSitio` y solo vale en los tipos de `TIPOS_CON_APACHE`.
+   */
+  servidorWeb: z.enum(SERVIDORES_WEB).optional().catch(undefined),
   /**
    * Importado de un perfil (D26) con algo por resolver: `carpeta` = su carpeta no existe en este
    * equipo (el usuario la busca con "buscar carpeta"). Ausente o null = nada pendiente.
@@ -381,6 +480,19 @@ const servicioDatos = (puerto: number) =>
     })
     .prefault({});
 
+/** Servidores de IA locales con puerto propio (LM Studio y OmniRoute) y sus puertos por defecto. */
+export const IDS_LOCAL_IA = ['lmstudio', 'omniroute'] as const;
+export type IdLocalIa = (typeof IDS_LOCAL_IA)[number];
+export const PUERTOS_LOCALES_IA: Record<IdLocalIa, number> = { lmstudio: 1234, omniroute: 20128 };
+
+const servicioLocalIa = (puerto: number) =>
+  z
+    .object({
+      puerto: z.number().int().min(1024).max(65535).default(puerto).catch(puerto),
+      autoIniciar: z.boolean().default(false).catch(false),
+    })
+    .prefault({});
+
 export const CredencialesSchema = z.object({
   usuario: z.string().min(1),
   clave: z.string().min(1),
@@ -440,10 +552,33 @@ export const ArchivoCredencialesSchema = z
   .prefault({} as never);
 export type ArchivoCredenciales = Partial<Record<ClaveCredencial, Credenciales>>;
 
-/** Temas de la interfaz: 'sistema' sigue al de Windows. */
-export const TEMAS_UI = ['sistema', 'claro', 'oscuro'] as const;
+/**
+ * Tema de la interfaz: 'sistema' sigue al modo del sistema operativo (con el tema claro y el oscuro
+ * que el usuario eligió para cada modo) y el resto es un tema con nombre (ver `IDS_TEMAS`).
+ */
+export const TEMAS_UI = ['sistema', ...IDS_TEMAS] as const;
 export type TemaUi = (typeof TEMAS_UI)[number];
-export { IDIOMAS_UI, ATAJO_CAPTURA_POR_DEFECTO, type IdiomaUi } from './constantesUi';
+export {
+  IDIOMAS_UI,
+  ATAJO_CAPTURA_POR_DEFECTO,
+  ATAJO_TEXTO_POR_DEFECTO,
+  IDS_TEMAS,
+  TEMAS_BASE,
+  TEMAS_CLAROS,
+  TEMAS_DEGRADADO,
+  TEMAS_OSCUROS,
+  temaEfectivo,
+  temaEsOscuro,
+  temasOcultosValidos,
+  temasProtegidos,
+  alternarTemaFavorito,
+  MAX_TEMAS_FAVORITOS,
+  MIN_MINUTOS_REMOTOS,
+  type IdiomaUi,
+  type IdTema,
+  type IdTemaClaro,
+  type IdTemaOscuro,
+} from './constantesUi';
 /** Acento de la interfaz: un color #rrggbb. */
 export const ACENTO_UI = /^#[0-9a-f]{6}$/i;
 
@@ -454,16 +589,96 @@ export const ACENTO_UI = /^#[0-9a-f]{6}$/i;
 export const PreferenciasUiSchema = z
   .object({
     tema: z.enum(TEMAS_UI).default('sistema').catch('sistema'),
+    /**
+     * Con «Seguir al sistema»: el tema que se pinta cuando el sistema está en claro y en oscuro. Una
+     * configuración anterior no los trae y recibe los de siempre (esa es la migración).
+     */
+    temaSistemaClaro: z.enum(TEMAS_CLAROS).default('claro').catch('claro'),
+    temaSistemaOscuro: z.enum(TEMAS_OSCUROS).default('oscuro').catch('oscuro'),
+    /**
+     * Temas que el usuario escondió de la galería y de los menús (Personalizar lista). Los dos base
+     * (claro y oscuro) no se pueden ocultar. Una configuración anterior no lo trae: `[]` (todos).
+     */
+    temasOcultos: z
+      .array(z.enum(IDS_TEMAS))
+      .default([])
+      .catch([])
+      .transform((l) =>
+        [...new Set(l)].filter((id) => !(TEMAS_BASE as readonly string[]).includes(id)),
+      ),
+    /**
+     * P4b: temas favoritos del selector rápido (la estrella): hasta `MAX_TEMAS_FAVORITOS`, en el
+     * orden en que se marcaron. Se cambia a uno con un clic, sin pasar por Apariencia.
+     */
+    temasFavoritos: z
+      .array(z.enum(IDS_TEMAS))
+      .default([])
+      .catch([])
+      .transform((l) => [...new Set(l)].slice(0, MAX_TEMAS_FAVORITOS)),
     /** null = aún no se eligió: la ventana lo detecta con el idioma del sistema la primera vez. */
     idioma: z.enum(IDIOMAS_UI).nullable().default(null).catch(null),
-    /** null = el acento por defecto (índigo). */
+    /**
+     * null = el acento propio del tema (en los temas WolfCore, el índigo de siempre); un color
+     * #rrggbb se usa en todos los temas, ajustado lo justo para que siga llegando a AA.
+     */
     acento: z.string().regex(ACENTO_UI).nullable().default(null).catch(null),
     /** El asistente de primer uso ya se completó u omitió. */
     asistenteVisto: z.boolean().default(false).catch(false),
+    /**
+     * El asistente de primeros pasos (el que prepara el entorno) ya se completó u omitió. Una
+     * configuración anterior con sitios lo recibe en true (`heredarAsistenteConfig`): quien ya
+     * usaba la app no lo ve solo al actualizar.
+     */
+    asistenteConfigVisto: z.boolean().default(false).catch(false),
+    /**
+     * «Preparar la IA local» (P6) ya se ofreció al abrir: se hizo, se dijo «Ahora no» o ya había
+     * modelos. No se vuelve a abrir solo; sigue en IA › Local.
+     */
+    asistenteIaVisto: z.boolean().default(false).catch(false),
     /** Ya se mostró el aviso de costo al abrir un agente por primera vez. */
     avisoCostoAgentes: z.boolean().default(false).catch(false),
     /** Muestra en la barra lateral las secciones avanzadas (hoy, Contenedores). */
     seccionesAvanzadas: z.boolean().default(false).catch(false),
+    /**
+     * Animación del logo al abrir la aplicación (D56). Activada por defecto: una configuración
+     * anterior sin el campo la recibe activada (el valor por defecto es la migración).
+     */
+    animacionInicio: z.boolean().default(true).catch(true),
+    /**
+     * Mostrar la animación de inicio completa aunque Windows tenga apagados los «Efectos de
+     * animación» (Accesibilidad). Apagado por omisión: se respeta lo que pide el sistema.
+     */
+    animacionesForzadas: z.boolean().default(false).catch(false),
+    /**
+     * Efecto de cristal (G1b): fondo con degradado suave y superficies translúcidas. Activado por
+     * defecto; la interfaz lo desactiva sola si el equipo pide menos transparencia.
+     */
+    efectoCristal: z.boolean().default(true).catch(true),
+    /**
+     * Listas de versiones (G5a): muestra también las versiones sin soporte (y las de prueba).
+     * Apagado por omisión: lo antiguo no recibe parches de seguridad.
+     */
+    versionesAntiguas: z.boolean().default(false).catch(false),
+    /**
+     * Perfil de uso (P5): qué módulos del menú y qué tarjetas de Herramientas se ven. Una
+     * instalación nueva empieza en Intermedio; una configuración anterior sin el campo recibe
+     * Experto (`heredarPerfilUso`): a quien ya usaba la app no le desaparece nada.
+     */
+    perfilUso: z.enum(PERFILES_USO).default(PERFIL_POR_OMISION).catch(PERFIL_POR_OMISION),
+    /** Perfil fijo del que partió Personalizado («Restablecer» vuelve a él). */
+    perfilUsoBase: z.enum(PERFILES_BASE).default('intermedio').catch('intermedio'),
+    /** Personalizado: módulos opcionales que no se ven en el menú (los esenciales no entran). */
+    modulosOcultos: z
+      .array(z.string())
+      .default([])
+      .catch([])
+      .transform((l) => modulosOcultosValidos(l)),
+    /** Personalizado: tarjetas de Herramientas que no se ven (ids con forma de tarjeta). */
+    herramientasOcultas: z
+      .array(z.string())
+      .default([])
+      .catch([])
+      .transform((l) => herramientasOcultasValidas(l)),
   })
   .prefault({});
 export type PreferenciasUi = z.infer<typeof PreferenciasUiSchema>;
@@ -471,11 +686,28 @@ export type PreferenciasUi = z.infer<typeof PreferenciasUiSchema>;
 /** Cambios que pide la interfaz: estrictos (un valor no válido es un error, no un reinicio). */
 export const CambiosPreferenciasUiSchema = z.strictObject({
   tema: z.enum(TEMAS_UI).optional(),
+  temaSistemaClaro: z.enum(TEMAS_CLAROS).optional(),
+  temaSistemaOscuro: z.enum(TEMAS_OSCUROS).optional(),
+  temasOcultos: z.array(z.enum(IDS_TEMAS)).optional(),
+  temasFavoritos: z.array(z.enum(IDS_TEMAS)).max(MAX_TEMAS_FAVORITOS).optional(),
   idioma: z.enum(IDIOMAS_UI).optional(),
   acento: z.string().regex(ACENTO_UI).nullable().optional(),
   asistenteVisto: z.boolean().optional(),
+  asistenteConfigVisto: z.boolean().optional(),
+  asistenteIaVisto: z.boolean().optional(),
   avisoCostoAgentes: z.boolean().optional(),
   seccionesAvanzadas: z.boolean().optional(),
+  animacionInicio: z.boolean().optional(),
+  animacionesForzadas: z.boolean().optional(),
+  efectoCristal: z.boolean().optional(),
+  versionesAntiguas: z.boolean().optional(),
+  perfilUso: z.enum(PERFILES_USO).optional(),
+  perfilUsoBase: z.enum(PERFILES_BASE).optional(),
+  modulosOcultos: z.array(z.enum(MODULOS_OPCIONALES)).max(MODULOS_OPCIONALES.length).optional(),
+  herramientasOcultas: z
+    .array(z.string().regex(FORMA_ID_HERRAMIENTA))
+    .max(MAX_HERRAMIENTAS_OCULTAS)
+    .optional(),
 });
 export type CambiosPreferenciasUi = z.infer<typeof CambiosPreferenciasUiSchema>;
 
@@ -541,6 +773,8 @@ export function esAtajoCaptura(v: unknown): v is string {
 export const CapturaConfigSchema = z
   .object({
     atajo: z.string().refine(esAtajoCaptura).nullable().default(null).catch(null),
+    /** «Capturar y leer» (imagen a texto): null hasta que el usuario lo activa. */
+    atajoTexto: z.string().refine(esAtajoCaptura).nullable().default(null).catch(null),
     formato: z.enum(FORMATOS_CAPTURA).default('png').catch('png'),
   })
   .prefault({});
@@ -549,9 +783,109 @@ export type CapturaConfig = z.infer<typeof CapturaConfigSchema>;
 /** Cambios que pide la interfaz: estrictos. */
 export const CambiosCapturaSchema = z.strictObject({
   atajo: z.string().refine(esAtajoCaptura).nullable().optional(),
+  atajoTexto: z.string().refine(esAtajoCaptura).nullable().optional(),
   formato: z.enum(FORMATOS_CAPTURA).optional(),
 });
 export type CambiosCaptura = z.infer<typeof CambiosCapturaSchema>;
+
+import {
+  CALIDADES_GRABACION,
+  ESQUINAS_CAMARA,
+  FORMATOS_GRABACION,
+  FPS_GRABACION,
+  LIMITES_GRABACION,
+  RESOLUCIONES_GRABACION,
+  TAMANOS_CAMARA,
+} from './constantesUi';
+export {
+  CALIDADES_GRABACION,
+  ESQUINAS_CAMARA,
+  FORMATOS_GRABACION,
+  FPS_GRABACION,
+  LIMITES_GRABACION,
+  RESOLUCIONES_GRABACION,
+  TAMANOS_CAMARA,
+};
+export type {
+  CalidadGrabacion,
+  EsquinaCamara,
+  FormatoGrabacion,
+  FpsGrabacion,
+  ResolucionGrabacion,
+  TamanoCamara,
+} from './constantesUi';
+/** Atajo global para detener: solo está registrado mientras se graba. */
+export const ATAJO_DETENER_GRABACION_POR_DEFECTO = 'Ctrl+Shift+F9';
+
+const fpsGrabacion = z.union([z.literal(15), z.literal(24), z.literal(30), z.literal(60)]);
+const minutosGrabacion = z
+  .number()
+  .int()
+  .min(LIMITES_GRABACION.minutos[0])
+  .max(LIMITES_GRABACION.minutos[1]);
+const megabytesGrabacion = z
+  .number()
+  .int()
+  .min(LIMITES_GRABACION.megabytes[0])
+  .max(LIMITES_GRABACION.megabytes[1]);
+
+/**
+ * Grabación de pantalla (`config.json` → `grabacion`). Lo que elige el usuario una vez; qué se
+ * graba (pantalla, ventana o área) se elige cada vez y nunca se guarda. Un valor raro cae al de
+ * fábrica campo a campo.
+ */
+export const GrabacionConfigSchema = z
+  .object({
+    fps: fpsGrabacion.default(30).catch(30),
+    calidad: z.enum(CALIDADES_GRABACION).default('media').catch('media'),
+    cuentaAtras: z.boolean().default(true).catch(true),
+    audioSistema: z.boolean().default(false).catch(false),
+    microfono: z.boolean().default(false).catch(false),
+    /** Dispositivo de micrófono elegido (id de `enumerateDevices`); null = el predeterminado. */
+    microfonoId: z.string().min(1).max(300).nullable().default(null).catch(null),
+    atajoDetener: z
+      .string()
+      .refine(esAtajoCaptura)
+      .default(ATAJO_DETENER_GRABACION_POR_DEFECTO)
+      .catch(ATAJO_DETENER_GRABACION_POR_DEFECTO),
+    maxMinutos: minutosGrabacion.default(60).catch(60),
+    maxMb: megabytesGrabacion.default(2048).catch(2048),
+    /** La ventana indicadora y la principal no salen en la grabación (protección de contenido). */
+    excluirWolf: z.boolean().default(true).catch(true),
+    /** Resolución de salida (ronda usuario); una configuración anterior la recibe «original». */
+    resolucion: z.enum(RESOLUCIONES_GRABACION).default('original').catch('original'),
+    /** Escalar también hacia arriba si el origen es más pequeño que la resolución elegida. */
+    agrandar: z.boolean().default(false).catch(false),
+    /** WebM siempre funciona; MP4 solo si el motor lo codifica (la interfaz lo comprueba). */
+    formato: z.enum(FORMATOS_GRABACION).default('webm').catch('webm'),
+    /** Cámara web superpuesta (la predeterminada del sistema), con su permiso. */
+    camara: z.boolean().default(false).catch(false),
+    camaraEsquina: z.enum(ESQUINAS_CAMARA).default('inf-der').catch('inf-der'),
+    camaraTamano: z.enum(TAMANOS_CAMARA).default('pequena').catch('pequena'),
+  })
+  .prefault({});
+export type GrabacionConfig = z.infer<typeof GrabacionConfigSchema>;
+
+/** Cambios que pide la interfaz: estrictos. */
+export const CambiosGrabacionSchema = z.strictObject({
+  fps: fpsGrabacion.optional(),
+  calidad: z.enum(CALIDADES_GRABACION).optional(),
+  cuentaAtras: z.boolean().optional(),
+  audioSistema: z.boolean().optional(),
+  microfono: z.boolean().optional(),
+  microfonoId: z.string().min(1).max(300).nullable().optional(),
+  atajoDetener: z.string().refine(esAtajoCaptura).optional(),
+  maxMinutos: minutosGrabacion.optional(),
+  maxMb: megabytesGrabacion.optional(),
+  excluirWolf: z.boolean().optional(),
+  resolucion: z.enum(RESOLUCIONES_GRABACION).optional(),
+  agrandar: z.boolean().optional(),
+  formato: z.enum(FORMATOS_GRABACION).optional(),
+  camara: z.boolean().optional(),
+  camaraEsquina: z.enum(ESQUINAS_CAMARA).optional(),
+  camaraTamano: z.enum(TAMANOS_CAMARA).optional(),
+});
+export type CambiosGrabacion = z.infer<typeof CambiosGrabacionSchema>;
 
 /**
  * Rango pasivo de FTP por defecto: fuera de los puertos efímeros de Windows (49152-65535), donde
@@ -656,6 +990,21 @@ export const ConfigSchema = z.object({
     })
     .prefault({}),
   https: z.object({ puerto: z.number().int().min(1).max(65535).default(443) }).prefault({}),
+  /**
+   * Extensión de dominio que se propone a los sitios nuevos (`test`, `localhost`, `local`…). Las
+   * públicas no valen como predeterminadas: se eligen sitio por sitio y con confirmación.
+   */
+  dominios: z
+    .object({
+      sufijo: z
+        .string()
+        .regex(/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)*$/)
+        .default(SUFIJO_POR_DEFECTO)
+        // Una extensión pública (`.com`, `.dev`…) nunca es la de por defecto.
+        .transform((v) => (sufijoPideConfirmacion(v) ? SUFIJO_POR_DEFECTO : v))
+        .catch(SUFIJO_POR_DEFECTO),
+    })
+    .prefault({}),
   ftp: z
     .object({
       puerto: z.number().int().min(1).max(65535).default(2121),
@@ -681,6 +1030,11 @@ export const ConfigSchema = z.object({
     .object({
       activo: z.boolean().default(false),
       puerto: z.number().int().min(1024).max(65535).default(7790),
+      /**
+       * «Permitir sin preguntar»: los asistentes apagan servicios, cierran túneles y traen cambios
+       * sin la confirmación en la ventana. Apagado por omisión.
+       */
+      sinPreguntar: z.boolean().default(false),
     })
     .prefault({}),
   /**
@@ -688,6 +1042,80 @@ export const ConfigSchema = z.object({
    * al PATH y se apaga en Ajustes; apagado no escucha ni existe `run/cli.json`.
    */
   cli: z.object({ activo: z.boolean().default(false) }).prefault({}),
+  /**
+   * Actualizador (F3): busca versiones nuevas en los GitHub Releases del proyecto. Nunca instala
+   * sin confirmación. `omitida` es la única versión que no vuelve a avisar sola.
+   */
+  actualizaciones: z
+    .object({
+      buscarAlAbrir: z.boolean().default(true),
+      omitida: z.string().max(40).nullable().default(null).catch(null),
+      ultimaComprobacion: z.string().max(40).nullable().default(null).catch(null),
+      // P4b: la última versión de la que ya se avisó (un aviso por versión, no en cada arranque).
+      avisada: z.string().max(40).nullable().default(null).catch(null),
+    })
+    .prefault({}),
+  /**
+   * Respaldo cifrado en una carpeta sincronizada (F9). Solo la carpeta y cuántas copias se
+   * conservan: la frase de cifrado NUNCA se guarda.
+   */
+  respaldoNube: z
+    .object({
+      carpeta: z.string().max(1024).nullable().default(null).catch(null),
+      conservar: z.number().int().min(1).max(50).default(7).catch(7),
+      /** Id anónimo de este equipo (8 hexadecimales al azar) para etiquetar sus copias. */
+      equipo: z
+        .string()
+        .regex(/^[0-9a-f]{8}$/)
+        .nullable()
+        .default(null)
+        .catch(null),
+    })
+    .prefault({}),
+  /**
+   * Copias de seguridad (G3d): destino, qué incluir, cuándo y cuántas se conservan. Nunca las
+   * claves de S3 ni la contraseña (viven cifradas en el almacén de secretos del sistema).
+   */
+  copias: z
+    .object({
+      destino: z
+        .discriminatedUnion('tipo', [
+          z.object({
+            tipo: z.literal('carpeta'),
+            servicio: z.enum(['onedrive', 'google-drive', 'dropbox', 'otra']).catch('otra'),
+            ruta: z.string().min(1).max(1024),
+          }),
+          z.object({
+            tipo: z.literal('s3'),
+            endpoint: z.string().min(1).max(300),
+            region: z.string().regex(/^[a-z0-9-]{1,40}$/),
+            bucket: z.string().regex(/^[a-z0-9][a-z0-9.-]{1,61}[a-z0-9]$/),
+            prefijo: z.string().max(201).default(''),
+            estiloRuta: z.boolean().default(true),
+          }),
+        ])
+        .nullable()
+        .default(null)
+        .catch(null),
+      incluir: z
+        .object({
+          proyectos: z.boolean().default(true).catch(true),
+          git: z.boolean().default(false).catch(false),
+          bases: z.boolean().default(true).catch(true),
+          config: z.boolean().default(true).catch(true),
+        })
+        .prefault({}),
+      frecuencia: z.enum(['manual', 'diaria', 'semanal']).default('manual').catch('manual'),
+      hora: z
+        .string()
+        .regex(/^([01]\d|2[0-3]):([0-5]\d)$/)
+        .default('13:00')
+        .catch('13:00'),
+      dia: z.number().int().min(0).max(6).default(1).catch(1),
+      conservar: z.number().int().min(1).max(100).default(7).catch(7),
+      cifrar: z.boolean().default(false).catch(false),
+    })
+    .prefault({}),
   /** Editor de código: null = el primero detectado. */
   editor: z
     .object({
@@ -709,15 +1137,38 @@ export const ConfigSchema = z.object({
           version: z.string().nullable().default(null),
           // Un valor fuera de rango vuelve al de por defecto (nunca manda el config a corrupto).
           puerto: z.number().int().min(1).max(65535).default(80).catch(80),
+          /** Encender Nginx al iniciar WolfCore Dev (P4). */
+          autoIniciar: z.boolean().default(false).catch(false),
         })
         .prefault({}),
       php: z
         .object({
           versiones: z.array(z.string()).default([]),
           trabajadores: z.number().int().min(1).max(16).default(2).catch(2),
+          /** Ramas de PHP (`8.4`) que se encienden al iniciar WolfCore Dev (P4). */
+          autoIniciar: z.array(z.string().max(20)).max(50).default([]).catch([]),
         })
         .prefault({}),
       cloudflared: z.object({ version: z.string().nullable().default(null) }).prefault({}),
+      /**
+       * Apache interno (G5b): solo escucha en 127.0.0.1 y en este puerto; Nginx le pasa las
+       * peticiones de los sitios con `servidorWeb: 'apache'`.
+       */
+      apache: z
+        .object({
+          version: z.string().nullable().default(null),
+          // 80 y 443 se admiten (P4); un valor suelto por debajo de 1024 vuelve al de por defecto.
+          puerto: z
+            .number()
+            .int()
+            .max(65535)
+            .refine((p) => p === 80 || p === 443 || p >= 1024)
+            .default(PUERTO_APACHE)
+            .catch(PUERTO_APACHE),
+          /** Encender Apache al iniciar WolfCore Dev (P4). */
+          autoIniciar: z.boolean().default(false).catch(false),
+        })
+        .prefault({}),
       datos: z
         .object({
           mysql: servicioDatos(PUERTOS_POR_DEFECTO.mysql),
@@ -733,6 +1184,28 @@ export const ConfigSchema = z.object({
           meilisearch: servicioDatos(PUERTOS_POR_DEFECTO.meilisearch),
         })
         .prefault({}),
+      /**
+       * Servidores de IA locales que no instala el catálogo (LM Studio y OmniRoute): la misma forma
+       * que un servicio de datos (`puerto` y `autoIniciar`), siempre ligados a 127.0.0.1. Un valor
+       * fuera de 1024–65535 vuelve al de por defecto (nunca manda el config a corrupto).
+       */
+      localesIa: z
+        .object({
+          lmstudio: servicioLocalIa(PUERTOS_LOCALES_IA.lmstudio),
+          omniroute: servicioLocalIa(PUERTOS_LOCALES_IA.omniroute),
+        })
+        .prefault({}),
+    })
+    .prefault({}),
+  /**
+   * Arranque con el equipo (P4): «Abrir minimizada en la bandeja» y el grupo de arranque
+   * (workspace) que se enciende al abrir la app. El arranque con el sistema en sí lo guarda el
+   * propio sistema (elemento de inicio de la sesión del usuario), no este archivo.
+   */
+  arranque: z
+    .object({
+      abrirEnBandeja: z.boolean().default(false).catch(false),
+      grupo: z.string().regex(ID_WORKSPACE).nullable().default(null).catch(null),
     })
     .prefault({}),
   /**
@@ -775,6 +1248,46 @@ export const ConfigSchema = z.object({
         .prefault({}),
     })
     .prefault({}),
+  /**
+   * P4b: historial de conversaciones, cambios remotos de los repositorios y avisos por correo.
+   * Sin secretos: la clave del SMTP vive cifrada en el almacén (`smtp:<proveedor>`).
+   */
+  p4: z
+    .object({
+      /** ¿Se guardan en disco las conversaciones del Chat y de Zen-Pas? */
+      historial: z.boolean().default(true).catch(true),
+      remotos: z
+        .object({
+          activo: z.boolean().default(true).catch(true),
+          /** Cada cuántos minutos se hace `git fetch` (30 como mínimo). */
+          minutos: z
+            .number()
+            .int()
+            .min(MIN_MINUTOS_REMOTOS)
+            .max(24 * 60)
+            .default(MIN_MINUTOS_REMOTOS)
+            .catch(MIN_MINUTOS_REMOTOS),
+        })
+        .prefault({}),
+      correo: z
+        .object({
+          activo: z.boolean().default(false).catch(false),
+          /** Uno de los proveedores SMTP del usuario (Correo › Proveedores). */
+          proveedorId: z.string().max(64).nullable().default(null).catch(null),
+          para: z.string().max(254).default('').catch(''),
+          alarmas: z.boolean().default(true).catch(true),
+          version: z.boolean().default(true).catch(true),
+          repos: z.boolean().default(true).catch(true),
+        })
+        .prefault({}),
+    })
+    .prefault({}),
+  /** GitHub (P5): avisos de actividad (PR, comentarios, issues, revisiones); apagados por omisión. */
+  github: z
+    .object({
+      avisos: z.boolean().default(false).catch(false),
+    })
+    .prefault({}),
   /** Catálogo en vivo: servicios de los que no se avisa de versiones nuevas. */
   catalogo: z
     .object({
@@ -806,6 +1319,7 @@ export const ConfigSchema = z.object({
             'gradle',
             'composer',
             'cloudflared',
+            'ngrok',
           ]),
           z.string().regex(/^[0-9a-z][0-9a-z.+-]{0,39}$/),
         )
@@ -818,14 +1332,38 @@ export const ConfigSchema = z.object({
    * aquí: viven cifradas en etc/secretos/ y solo las lee el proceso principal.
    */
   ia: ConfigIaSchema,
+  /** Dictado por voz (G4): la vía (whisper.cpp local o un proveedor), su modelo y el idioma. */
+  voz: ConfigDictadoSchema.catch(() => ConfigDictadoSchema.parse({})),
+  /** Lectura en voz alta con un proveedor (opcional; por omisión, ninguno: se lee en el equipo). */
+  lecturaNube: ConfigLecturaNubeSchema.catch(() => ConfigLecturaNubeSchema.parse({})),
+  /** Proveedores de voz en la nube (P4a): región de Azure y avisos aceptados; nunca claves. */
+  vocesNube: ConfigVocesNubeSchema.catch(() => ConfigVocesNubeSchema.parse({})),
   /** Workspaces de arranque (D28): conjuntos con nombre de instancias, servicios y procesos. */
   workspaces: ListaWorkspacesSchema,
   /** Preferencias de la interfaz (tema, idioma, acento, asistente de primer uso). */
   ui: PreferenciasUiSchema.catch(() => PreferenciasUiSchema.parse({})),
   /** Captura de pantalla (D35): atajo global opcional y formato al guardar. */
   captura: CapturaConfigSchema.catch(() => CapturaConfigSchema.parse({})),
+  /** Grabación de pantalla (G2g): opciones, atajo para detener y topes. */
+  grabacion: GrabacionConfigSchema.catch(() => GrabacionConfigSchema.parse({})),
+  /** Terminal remota (SSH y Telnet): hosts guardados SIN secretos y servidor de asciinema. */
+  terminalRemota: ConfigTerminalRemotaSchema.catch(() => ConfigTerminalRemotaSchema.parse({})),
 });
 export type Config = z.infer<typeof ConfigSchema>;
+
+/** P4b: lo que se puede cambiar de `Config.p4` (cada parte, solo lo que se manda). */
+export interface CambiosP4 {
+  historial?: boolean;
+  remotos?: { activo?: boolean; minutos?: number };
+  correo?: {
+    activo?: boolean;
+    proveedorId?: string | null;
+    para?: string;
+    alarmas?: boolean;
+    version?: boolean;
+    repos?: boolean;
+  };
+}
 
 /** Puerto al que Nginx envía un sitio FastAPI o Node: `puertoProxy` o el de `procesoDelProxy`. */
 export function puertoDelProxy(s: Pick<Sitio, 'puertoProxy' | 'procesos'>): number | null {
@@ -889,11 +1427,26 @@ export interface EstadoServicio {
   instancias?: EstadoInstancia[];
 }
 
+/**
+ * Algo que «Iniciar todo» encendería ahora (D54d): PHP de una rama en uso, Nginx, una base de
+ * datos o un proceso de proyecto con `autoIniciar`, parado o en error. Claves cerradas.
+ */
+export interface PendienteArranque {
+  /** Id del servicio, la instancia o el proceso (el mismo que en `EstadoServicio` si lo hay). */
+  id: string;
+  nombre: string;
+  tipo: 'php' | 'nginx' | 'apache' | 'datos' | 'proceso';
+  /** Puerto de la instancia (servicios de datos; el arranque bajo demanda mira sus conexiones). */
+  puerto?: number;
+}
+
 export interface EstadoTunel {
   sitioId: string;
   estado: 'apagado' | 'iniciando' | 'activo' | 'error';
   url: string | null;
   mensaje?: string;
+  /** Se pidió que el túnel muriera con la app y no se pudo atar: si la app se cae, puede quedar vivo. */
+  sinAtar?: boolean;
 }
 
 export interface ProgresoInstalacion {
@@ -902,6 +1455,20 @@ export interface ProgresoInstalacion {
   fase: 'descargando' | 'verificando' | 'extrayendo' | 'compilando' | 'listo' | 'error';
   porcentaje: number;
   mensaje?: string;
+}
+
+/**
+ * Avance de una instalación con un programa externo (winget, gestores de piezas…): fase, porcentaje
+ * (null si el programa no lo informa) y bytes. `clave` dice de qué instalación es (`winget:git`,
+ * `piezas`); la ventana solo pinta las suyas.
+ */
+export interface ProgresoHerramienta {
+  clave: string;
+  fase: 'preparando' | 'descargando' | 'verificando' | 'instalando';
+  porcentaje: number | null;
+  /** Bytes bajados y totales cuando el programa los informa («12.3 MB / 120 MB»). */
+  hecho: number | null;
+  total: number | null;
 }
 
 export interface EstadoHosts {

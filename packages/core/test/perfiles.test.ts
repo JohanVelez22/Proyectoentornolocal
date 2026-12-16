@@ -687,6 +687,32 @@ describe('exportarPerfil: nunca lleva secretos ni estado de este equipo', () => 
       false,
     );
   });
+
+  it('una instancia apagada o que no entrega sus bases se avisa: no se calla (N10)', async () => {
+    const d = deps(origen, {
+      inventarioBases: async () => ({
+        bases: [],
+        sinVolcar: [
+          { instancia: 'mysql@8.4', motivo: 'apagada' },
+          { instancia: 'postgresql@17', motivo: 'sin_lista' },
+        ],
+      }),
+    });
+    const r = await exportarPerfil(d, {
+      destino: path.join(dir, 'c.wolfperfil'),
+      bases: true,
+      certificados: false,
+      ca: false,
+      frase: FRASE,
+    });
+    expect(r.avisos).toEqual([
+      { codigo: 'instancia_no_incluida', datos: { instancia: 'mysql@8.4', motivo: 'apagada' } },
+      {
+        codigo: 'instancia_no_incluida',
+        datos: { instancia: 'postgresql@17', motivo: 'sin_lista' },
+      },
+    ]);
+  });
 });
 
 /* ───────────── Cifrado de la CA ───────────── */
@@ -1210,6 +1236,104 @@ describe('importarPerfil: todo lo que llega es importado', () => {
     expect(r.motivos).toContain('tareas_quitadas');
   });
 
+  it('G3c: subdominios y arranque bajo demanda no viajan en un perfil (con su motivo)', () => {
+    const r = sitioImportado({
+      id: 'x',
+      nombre: 'X',
+      dominio: 'x.test',
+      carpeta: '/proyectos/x',
+      tipo: 'estatico',
+      subdominios: { comodin: true, lista: ['api'] },
+      bajoDemanda: { alAbrir: true, apagarTrasMin: 30 },
+    });
+    expect(r.sitio!.subdominios).toBeUndefined();
+    expect(r.sitio!.bajoDemanda).toBeUndefined();
+    expect(r.motivos).toEqual(
+      expect.arrayContaining(['subdominios_quitados', 'bajo_demanda_quitado']),
+    );
+    const limpio = sitioImportado({
+      id: 'y',
+      nombre: 'Y',
+      dominio: 'y.test',
+      carpeta: '/y',
+      tipo: 'estatico',
+    });
+    expect(limpio.motivos).not.toContain('subdominios_quitados');
+  });
+
+  it('G3c: un sitio del perfil cuyo alias es un subdominio concreto de otro sitio se omite', async () => {
+    const cfg = JSON.parse(await readFile(origen.config(), 'utf8')) as {
+      sitios: { id: string; alias: string[] }[];
+    };
+    cfg.sitios.find((s) => s.id === 'blog')!.alias = ['api.otro.test'];
+    await escribir(origen.config(), JSON.stringify(cfg));
+    const archivo = await exportar();
+    await escribir(
+      destino.config(),
+      JSON.stringify(
+        ConfigSchema.parse({
+          sitios: [
+            SitioSchema.parse({
+              nombre: 'Otro',
+              tipo: 'estatico',
+              id: 'otro',
+              dominio: 'otro.test',
+              carpeta: path.join(dir, 'otro'),
+              subdominios: { comodin: true, lista: ['api'] },
+            }),
+          ],
+        }),
+      ),
+    );
+    const r = await importar(archivo, deps(destino));
+    expect(r.sitios.find((s) => s.id === 'blog')).toMatchObject({
+      estado: 'omitido',
+      motivos: ['dominio_en_uso'],
+    });
+  });
+
+  it('un sitio del perfil no se queda con el dominio de otro sitio de este equipo ni de otro del perfil', async () => {
+    const cfg = JSON.parse(await readFile(origen.config(), 'utf8')) as {
+      sitios: { id: string; dominio: string; carpeta: string; alias: string[] }[];
+    };
+    const tienda = cfg.sitios.find((s) => s.id === 'tienda')!;
+    const blog = cfg.sitios.find((s) => s.id === 'blog')!;
+    // «tienda» se omitirá por su carpeta; «blog» pide el dominio que aquí ya tiene «tienda».
+    tienda.carpeta = 'C:\\Windows\\System32\\x';
+    blog.dominio = 'local.test';
+    blog.alias = [];
+    cfg.sitios.push({ ...blog, id: 'blog2', carpeta: `${blog.carpeta}-2` } as never);
+    await escribir(origen.config(), JSON.stringify(cfg));
+    const archivo = await exportar();
+    await escribir(
+      destino.config(),
+      JSON.stringify(
+        ConfigSchema.parse({
+          sitios: [
+            SitioSchema.parse({
+              nombre: 'Mi tienda',
+              tipo: 'estatico',
+              id: 'tienda',
+              dominio: 'local.test',
+              carpeta: path.join(dir, 'mi-tienda'),
+            }),
+          ],
+        }),
+      ),
+    );
+    const r = await importar(archivo, deps(destino));
+    const estado = (id: string) => r.sitios.find((s) => s.id === id);
+    expect(estado('tienda')).toMatchObject({ estado: 'omitido' });
+    expect(estado('blog')).toMatchObject({ estado: 'omitido', motivos: ['dominio_en_uso'] });
+    expect(estado('blog2')).toMatchObject({ estado: 'omitido', motivos: ['dominio_en_uso'] });
+    const final = JSON.parse(await readFile(destino.config(), 'utf8')) as {
+      sitios: { id: string; dominio: string }[];
+    };
+    expect(final.sitios.filter((s) => s.dominio === 'local.test').map((s) => s.id)).toEqual([
+      'tienda',
+    ]);
+  });
+
   it('un manifiesto que trae tareas se rechaza (las tareas no viajan)', async () => {
     const { ManifiestoPerfilSchema } = await import('../src/perfiles/manifiesto');
     const r = ManifiestoPerfilSchema.shape.tareas.safeParse([{ id: 'x' }]);
@@ -1671,6 +1795,14 @@ describe('importarPerfil en otro equipo: se reasigna, se marca y se sigue', () =
             tipo: 'estatico',
           },
           { id: 'malo2', nombre: 'M', dominio: 'malo2.test', carpeta: '/etc', tipo: 'estatico' },
+          {
+            // Una carpeta que no se puede escribir tal cual en la configuración del servidor web.
+            id: 'malo3',
+            nombre: 'M',
+            dominio: 'malo3.test',
+            carpeta: path.join(path.dirname(destino.base), 'proyectos', 'app$host'),
+            tipo: 'estatico',
+          },
         ],
       },
     );
@@ -1678,6 +1810,7 @@ describe('importarPerfil en otro equipo: se reasigna, se marca y se sigue', () =
     expect(r.sitios.map((s) => [s.id, s.estado, s.motivos[0]])).toEqual([
       ['malo', 'omitido', 'ruta_protegida'],
       ['malo2', 'omitido', 'ruta_protegida'],
+      ['malo3', 'omitido', 'ruta_protegida'],
     ]);
   });
 
@@ -2223,7 +2356,7 @@ describe('configuración importada: fusión real con la del equipo', () => {
     await importar(archivo, d);
     const cfg = await d.leerConfig();
     expect(cfg.https.puerto).toBe(8443);
-    expect(cfg.mcp).toEqual({ activo: false, puerto: 7800 });
+    expect(cfg.mcp).toEqual({ activo: false, puerto: 7800, sinPreguntar: false });
     expect(cfg.ftp.puerto).toBe(2200);
     expect(cfg.depuracion.puerto).toBe(9913);
     expect(cfg.correo.puertoSmtp).toBe(2525);

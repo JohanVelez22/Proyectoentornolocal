@@ -1,18 +1,21 @@
 <script setup lang="ts">
 import {
   Add,
-  Archive,
   ArrowUndo,
   Camera,
   CloudDownload,
-  Grid,
+  EllipsisHorizontal,
+  Enter,
+  GitNetworkOutline,
   KeyOutline,
   Layers,
+  List,
   OpenOutline,
   Power,
   Refresh,
+  Reader,
+  Speedometer,
   Sparkles,
-  Timer,
   TrashOutline,
   Warning,
 } from '@vicons/ionicons5';
@@ -27,32 +30,59 @@ import {
   NSpin,
   NTab,
   NTabs,
+  NTag,
   NTooltip,
+  useDialog,
+  useMessage,
+  useNotification,
 } from 'naive-ui';
-import { computed, onMounted, ref, watch } from 'vue';
+import { computed, h, onMounted, ref, watch, type Component } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import type { DisponibilidadAdminer, MotorBd, MotorSql, ObjetivoSqlIpc } from '../../shared/api';
+import type {
+  DisponibilidadAdminer,
+  MotorBd,
+  MotorSql,
+  ObjetivoSqlIpc,
+  RefTabla,
+} from '../../shared/api';
 import { api } from '../api';
+import ErrorConAyuda from '../componentes/comun/ErrorConAyuda.vue';
 import DialogoConexion from '../componentes/DialogoConexion.vue';
+import SeccionPlegable from '../componentes/SeccionPlegable.vue';
 import DialogoConsultasLentas from '../componentes/DialogoConsultasLentas.vue';
+import DialogoRegistroSql from '../componentes/DialogoRegistroSql.vue';
+import DialogoDiagrama from '../componentes/DialogoDiagrama.vue';
 import DialogoEsquema from '../componentes/DialogoEsquema.vue';
 import DialogoImportar from '../componentes/DialogoImportar.vue';
 import DialogoNuevaBase from '../componentes/DialogoNuevaBase.vue';
 import EstadoVacio from '../componentes/EstadoVacio.vue';
+import MenuDesplegable from '../componentes/MenuDesplegable.vue';
 import DialogoRespaldar from '../componentes/DialogoRespaldar.vue';
 import DialogoRestaurar from '../componentes/DialogoRestaurar.vue';
 import PanelInstantaneas from '../componentes/PanelInstantaneas.vue';
 import EstadoPunto from '../componentes/EstadoPunto.vue';
+import LogoTecnologia from '../componentes/LogoTecnologia.vue';
 import PanelProgreso from '../componentes/PanelProgreso.vue';
 import ResultadoOperacion from '../componentes/ResultadoOperacion.vue';
 import SeccionPgvector from '../componentes/SeccionPgvector.vue';
 import SelectorInstancia from '../componentes/SelectorInstancia.vue';
 import { useAccion } from '../composables/useAccion';
 import { useFoco } from '../composables/useFoco';
-import { textos } from '../i18n';
+import { localeIntl, textos } from '../i18n';
+import { claveMotivo } from '../utilidades/vectorBases';
+import { estadoGestor, type AccionGestor } from '../utilidades/estadosTarjeta';
 import { LIMITE_LINEAS, useBd } from '../stores/bd';
 import { useServicios } from '../stores/servicios';
-import { destinoServicio, focoBase, motorDeFocoBase } from '../utilidades/foco';
+import { useRelacionBases } from '../stores/relacionBases';
+import { useSitios } from '../stores/sitios';
+import {
+  destinoServicio,
+  destinoSitio,
+  FOCO_INSTALAR_BD,
+  focoBase,
+  motorDeFocoBase,
+  rutaConFoco,
+} from '../utilidades/foco';
 import {
   confirmacionValida,
   esMotorSql,
@@ -60,6 +90,7 @@ import {
   MOTORES,
   USUARIO_ADMIN,
 } from '../utilidades/bd';
+import EnlaceManual from '../componentes/EnlaceManual.vue';
 
 const t = textos.bd;
 const router = useRouter();
@@ -67,6 +98,9 @@ const route = useRoute();
 const servicios = useServicios();
 const bd = useBd();
 const { ejecutar, ocupado } = useAccion();
+const dialog = useDialog();
+const message = useMessage();
+const notification = useNotification();
 
 // ---- Motores y pestañas ----
 const instaladosListos = ref(false);
@@ -140,6 +174,24 @@ function cargarBases(): void {
   if (activo.value && encendido.value) void bd.cargarBases(activo.value);
 }
 
+// ---- Proyecto que usa cada base (P10): leído del .env o wp-config.php de cada proyecto ----
+const relacion = useRelacionBases();
+const sitios = useSitios();
+const tb = computed(() => textos.p10.base);
+/** Proyectos (id y nombre) que usan la base `nombre` de la instancia que se está viendo. */
+function proyectosDeBase(nombre: string): { id: string; nombre: string }[] {
+  const m = activo.value;
+  if (!m) return [];
+  const instancia = instanciaActiva.value?.id ?? m;
+  return relacion
+    .proyectosDe(instancia, m, nombre)
+    .map((id) => ({ id, nombre: sitios.porId(id)?.nombre ?? id }));
+}
+// Se relee al cambiar de pestaña o al recargar la lista (una base nueva puede ser de un proyecto).
+watch(bases, () => {
+  if (bases.value) void relacion.cargar();
+});
+
 // Se vuelve a leer la lista al cambiar de pestaña o cuando el motor termina de encender.
 watch([activo, encendido, () => (activo.value ? bd.instancias[activo.value] : null)], cargarBases, {
   immediate: true,
@@ -149,6 +201,8 @@ onMounted(() => {
   void Promise.all(MOTORES.map((m) => servicios.cargarInstalados(m).catch(() => undefined))).then(
     () => (instaladosListos.value = true),
   );
+  void servicios.cargarInstalados('php').catch(() => undefined);
+  void servicios.cargarInstalados('adminer').catch(() => undefined);
   void api()
     .adminer.disponibilidad()
     .then((d) => (adminer.value = d))
@@ -170,7 +224,9 @@ const dlgRespaldar = ref(false);
 const dlgConexion = ref(false);
 const dlgInstantaneas = ref(false);
 const dlgLentas = ref(false);
+const dlgRegistro = ref(false);
 const dlgEsquema = ref(false);
+const dlgDiagrama = ref(false);
 const baseFija = ref<string | null>(null);
 const baseElegida = ref('');
 
@@ -210,13 +266,88 @@ function abrirInstantaneas(base: string): void {
   baseElegida.value = base;
   dlgInstantaneas.value = true;
 }
-function abrirEsquema(base: string): void {
+/** Tabla con la que se abre el visor de esquema («Ver en Esquema» del diagrama). */
+const tablaEsquema = ref<RefTabla | null>(null);
+function abrirEsquema(base: string, tabla: RefTabla | null = null): void {
   baseElegida.value = base;
+  tablaEsquema.value = tabla;
   dlgEsquema.value = true;
 }
+/** El esquema se abrió desde el diagrama: ofrece volver a él y el diagrama se reanuda tal cual. */
+const esquemaDesdeDiagrama = ref(false);
+const reanudarDiagrama = ref(false);
+function verEnEsquema(r: RefTabla): void {
+  dlgDiagrama.value = false;
+  esquemaDesdeDiagrama.value = true;
+  abrirEsquema(baseElegida.value, r);
+}
+function volverAlDiagrama(): void {
+  reanudarDiagrama.value = true;
+  esquemaDesdeDiagrama.value = false;
+  dlgEsquema.value = false;
+  dlgDiagrama.value = true;
+}
+function abrirDiagrama(base: string): void {
+  baseElegida.value = base;
+  reanudarDiagrama.value = false;
+  dlgDiagrama.value = true;
+}
+// Cerrar el esquema de cualquier otra forma deja de ofrecer el regreso.
+watch(dlgEsquema, (abierto) => {
+  if (!abierto) esquemaDesdeDiagrama.value = false;
+});
 function abrirConexion(base: string): void {
   baseElegida.value = base;
   dlgConexion.value = true;
+}
+
+/** Menú «…» de cada base: lo que no cabe a la vista, con su icono y su nombre. */
+function opcionesFila(): Record<string, unknown>[] {
+  const icono = (c: Component) => () => h(NIcon, null, { default: () => h(c) });
+  const ocupada = ocupadaBd.value;
+  return [
+    ...(motorSql.value
+      ? [
+          {
+            key: 'restaurar',
+            label: t.acciones.restaurarAqui,
+            icon: icono(ArrowUndo),
+            disabled: ocupada,
+          },
+          {
+            key: 'instantaneas',
+            label: textos.instantaneas.abrir,
+            icon: icono(Camera),
+            disabled: ocupada,
+          },
+          { key: 'esquema', label: textos.esquemaBd.boton, icon: icono(List) },
+          { key: 'diagrama', label: textos.diagramaBd.boton, icon: icono(GitNetworkOutline) },
+        ]
+      : []),
+    { key: 'conexion', label: t.acciones.conexion, icon: icono(KeyOutline) },
+    ...(activo.value === 'postgresql'
+      ? [
+          {
+            key: 'vector',
+            label: vectorListo.value ? t.acciones.vector : t.vectorSinInstalar,
+            icon: icono(Sparkles),
+            disabled: !vectorListo.value || ocupada,
+          },
+        ]
+      : []),
+    { key: 'separador', type: 'divider' },
+    { key: 'borrar', label: t.acciones.borrar, icon: icono(TrashOutline), disabled: ocupada },
+  ];
+}
+
+function accionFila(clave: string, base: string): void {
+  if (clave === 'restaurar') abrirRestaurar(base);
+  else if (clave === 'instantaneas') abrirInstantaneas(base);
+  else if (clave === 'esquema') abrirEsquema(base);
+  else if (clave === 'diagrama') abrirDiagrama(base);
+  else if (clave === 'conexion') abrirConexion(base);
+  else if (clave === 'vector') void activarVector(base);
+  else if (clave === 'borrar') pedirBorrar(base);
 }
 
 /** La operación se ve en su diálogo; si se cerró o se cambió de pantalla, aquí. */
@@ -231,6 +362,57 @@ const textoCorriendo = computed(() => {
 // ---- Acciones de fila ----
 const adminerListo = computed(() => adminer.value?.disponible === true);
 
+/**
+ * Con qué se abren las bases y qué falta (utilidades/estadosTarjeta, P2): en vez de un «Abrir» gris
+ * en cada fila, una sola franja dice qué pasa y ofrece lo que lo desbloquea (Instalar PHP, Instalar
+ * Adminer, Encender PHP o el motor). Con todo listo, cada fila lleva su «Abrir».
+ */
+const vistaGestor = computed(() =>
+  estadoGestor({
+    motorCompatible: !!motorSql.value,
+    phpInstalado: (servicios.instalados['php']?.length ?? 1) > 0,
+    gestorInstalado: (servicios.instalados['adminer']?.length ?? 1) > 0,
+    phpEncendido: adminerListo.value,
+    motorEncendido: encendido.value,
+  }),
+);
+const tg = textos.p2.gestor;
+const textoGestor = computed(() => {
+  const e = vistaGestor.value.estado;
+  if (e === 'sinGestor') return tg.sinGestor;
+  if (e === 'faltaPhp' || e === 'noInstalado' || e === 'phpApagado') return tg.motivos[e];
+  return tg.compatibles;
+});
+const etiquetaGestor = (a: AccionGestor): string =>
+  a === 'instalarPhp'
+    ? tg.instalarPhp
+    : a === 'instalarGestor'
+      ? tg.instalarAdminer
+      : a === 'encenderPhp'
+        ? tg.encenderPhp
+        : a === 'encenderMotor'
+          ? tg.encenderMotor(servicio.value?.nombre ?? '')
+          : textos.acciones.abrir;
+async function desbloquearGestor(a: AccionGestor): Promise<void> {
+  if (a === 'instalarPhp') {
+    await router.push({ name: 'servicios.versiones', params: { servicio: 'php' } });
+  } else if (a === 'instalarGestor') {
+    await router.push({ name: 'servicios', query: { foco: 'herramienta:adminer' } });
+  } else if (a === 'encenderMotor') {
+    encender();
+  } else if (a === 'encenderPhp') {
+    // El PHP más nuevo instalado: el mismo que usaría Adminer.
+    const php = servicios.lista
+      .filter((x) => x.id.startsWith('php-') && x.estado !== 'encendido')
+      .sort((x, y) => y.id.localeCompare(x.id, undefined, { numeric: true }))[0];
+    if (!php) return;
+    await ejecutar('encender-php', () => api().servicios.iniciar(php.id));
+    adminer.value = await api()
+      .adminer.disponibilidad()
+      .catch(() => adminer.value);
+  }
+}
+
 function abrirAdminer(base: string): void {
   const m = motorSql.value;
   if (!m) return;
@@ -244,10 +426,40 @@ function abrirAdminer(base: string): void {
 }
 
 const vectorListo = computed(() => bd.pgvector?.instalado === true);
-function activarVector(base: string): void {
-  void ejecutar(`vector:${base}`, () => api().pgvector.activar(base), {
-    exito: t.vectorActivado(base),
+/** «Activar vector» de una fila: mismo camino que varias bases; una de datos reales pide su aviso. */
+async function activarVector(base: string): Promise<void> {
+  const r = await ejecutar(`vector:${base}`, () => api().pgvector.activar(base), {
+    tituloError: textos.bd.pgvector.variasTitulo,
   });
+  if (!r) return;
+  if (r.estado === 'activada') message.success(t.vectorActivado(base));
+  else if (r.estado === 'ya-estaba') message.info(textos.bd.pgvector.estados.yaEstaba);
+  else if (r.estado === 'error') {
+    notification.error({
+      title: textos.bd.pgvector.variasTitulo,
+      content: textos.bd.pgvector.motivos[claveMotivo(r.motivo)],
+      duration: 8000,
+    });
+  } else if (r.estado === 'requiere-aviso') {
+    dialog.warning({
+      title: textos.bd.pgvector.datosReales,
+      content: `${textos.bd.pgvector.realesTexto(1)} (${base})`,
+      positiveText: textos.bd.pgvector.realesBoton,
+      negativeText: textos.acciones.cancelar,
+      onPositiveClick: () => {
+        void ejecutar(
+          `vector:${base}`,
+          () =>
+            api().pgvector.activarEnBases(bd.objetivo('postgresql'), {
+              bases: [base],
+              confirmado: true,
+              datosRealesConfirmadas: [base],
+            }),
+          { exito: t.vectorActivado(base) },
+        );
+      },
+    });
+  }
 }
 
 // ---- Borrar ----
@@ -277,15 +489,31 @@ async function borrar(): Promise<void> {
 }
 
 function irAServicios(): void {
-  // Con un motor elegido, cae sobre su tarjeta (el servicio apagado que hay que encender).
-  void router.push(activo.value ? destinoServicio(activo.value) : { name: 'servicios' });
+  // Con un motor elegido, cae sobre su tarjeta (el servicio apagado que hay que encender); sin
+  // ninguno, sobre «Instalar › Bases de datos» (QA final, I7), no en lo alto de Servicios.
+  void router.push(
+    activo.value ? destinoServicio(activo.value) : rutaConFoco('servicios', FOCO_INSTALAR_BD),
+  );
 }
+/**
+ * Motores de otro programa detectados (MySQL en 3306, PostgreSQL en 5432): sin motor propio se
+ * explica que existen pero WolfCore Dev no los administra (QA final, I7).
+ */
+const NOMBRE_EXTERNO: Record<string, string> = { mysql: 'MySQL', postgresql: 'PostgreSQL' };
+const externosBd = computed(() => servicios.externos.map((s) => NOMBRE_EXTERNO[s.id] ?? s.nombre));
+const textoSinMotor = computed(() =>
+  externosBd.value.length
+    ? textos.estadosVacios.basesSinMotor.externos(
+        new Intl.ListFormat(localeIntl.value, { type: 'conjunction' }).format(externosBd.value),
+      )
+    : textos.estadosVacios.basesSinMotor.texto,
+);
 </script>
 
 <template>
   <div class="bd">
-    <div class="barra">
-      <p class="descripcion">{{ t.descripcion }}</p>
+    <div class="wc-cabecera-vista">
+      <p class="wc-descripcion-vista">{{ t.descripcion }} <EnlaceManual /></p>
     </div>
 
     <!-- Sin ningún motor propio instalado -->
@@ -294,7 +522,7 @@ function irAServicios(): void {
       marco
       :icono="Layers"
       :titulo="textos.estadosVacios.basesSinMotor.titulo"
-      :texto="textos.estadosVacios.basesSinMotor.texto"
+      :texto="textoSinMotor"
     >
       <NButton size="small" type="primary" @click="irAServicios">
         {{ textos.estadosVacios.basesSinMotor.accion }}
@@ -317,6 +545,7 @@ function irAServicios(): void {
         >
           <NTab v-for="m in motores" :key="m" :name="m">
             <span class="pestana">
+              <LogoTecnologia :id="m" />
               {{ nombre(m) }}
               <EstadoPunto v-if="estadoDe(m)" :estado="estadoDe(m)!.estado" solo-punto />
             </span>
@@ -346,7 +575,7 @@ function irAServicios(): void {
               <span>
                 <NButton
                   size="small"
-                  secondary
+                  ghost
                   :disabled="!motorSql || !encendido || ocupadaBd"
                   @click="abrirRestaurar(null)"
                 >
@@ -370,12 +599,12 @@ function irAServicios(): void {
               <span>
                 <NButton
                   size="small"
-                  secondary
+                  ghost
                   :disabled="!motorSql || !encendido || ocupadaBd"
                   @click="dlgImportar = true"
                 >
                   <template #icon
-                    ><NIcon><CloudDownload /></NIcon
+                    ><NIcon><Enter /></NIcon
                   ></template>
                   {{ t.importar }}
                 </NButton>
@@ -394,14 +623,33 @@ function irAServicios(): void {
               <span>
                 <NButton
                   size="small"
-                  secondary
+                  ghost
                   :disabled="!motorSql || !encendido"
                   @click="dlgLentas = true"
                 >
                   <template #icon
-                    ><NIcon><Timer /></NIcon
+                    ><NIcon><Speedometer /></NIcon
                   ></template>
                   {{ textos.consultasLentas.boton }}
+                </NButton>
+              </span>
+            </template>
+            {{ !motorSql ? t.soloSql : t.encenderPrimero(nombre(activo)) }}
+          </NTooltip>
+          <NTooltip :disabled="!!motorSql && encendido">
+            <template #trigger>
+              <span>
+                <NButton
+                  size="small"
+                  ghost
+                  :disabled="!motorSql || !encendido"
+                  data-testid="bd-registro-sql"
+                  @click="dlgRegistro = true"
+                >
+                  <template #icon
+                    ><NIcon><Reader /></NIcon
+                  ></template>
+                  {{ textos.registroSql.boton }}
                 </NButton>
               </span>
             </template>
@@ -464,16 +712,23 @@ function irAServicios(): void {
             ></template>
             {{ t.apagado.encender(nombre(activo)) }}
           </NButton>
-          <NButton size="small" quaternary @click="irAServicios">
+          <NButton size="small" ghost @click="irAServicios">
             {{ t.apagado.verServicios }}
           </NButton>
         </div>
       </div>
 
       <!-- Lista de bases -->
-      <section v-else class="tabla-bloque" :aria-busy="cargandoBases">
+      <section
+        v-else
+        class="tabla-bloque wc-tarjeta-tema wc-tarjeta-tema--fija"
+        :aria-busy="cargandoBases"
+      >
         <header class="tabla-cabeza">
-          <span class="total">{{ bases ? t.total(bases.length) : t.cargando }}</span>
+          <!-- Con error no se dice «Cargando…»: el aviso de abajo explica qué pasa. -->
+          <span class="total">{{
+            bases ? t.total(bases.length) : errorBases ? '' : t.cargando
+          }}</span>
           <NTooltip>
             <template #trigger>
               <NButton
@@ -493,13 +748,30 @@ function irAServicios(): void {
           </NTooltip>
         </header>
 
-        <div v-if="errorBases" class="error-lista" role="alert">
-          <NIcon :size="16"><Warning /></NIcon>
-          <div>
-            <strong>{{ t.errorLista }}</strong>
-            <span>{{ errorBases }}</span>
-          </div>
+        <!-- Con qué gestor se abren las bases y, si falta algo, la acción que lo desbloquea. -->
+        <div class="franja-gestor" data-testid="franja-gestor" :data-estado="vistaGestor.estado">
+          <p>{{ textoGestor }}</p>
+          <NButton
+            v-if="vistaGestor.principal && vistaGestor.principal !== 'abrir'"
+            size="small"
+            type="primary"
+            :loading="ocupado('encender-php') || ocupado('encender')"
+            data-testid="desbloquear-gestor"
+            @click="desbloquearGestor(vistaGestor.principal)"
+          >
+            {{ etiquetaGestor(vistaGestor.principal) }}
+          </NButton>
         </div>
+
+        <!-- Errores con ayuda (15 dic): reintentar primero y, si no basta, Zen-Pas con la pregunta. -->
+        <ErrorConAyuda
+          v-if="errorBases"
+          :titulo="t.errorLista"
+          :mensaje="errorBases"
+          :herramienta="textos.nav.basesDeDatos"
+          reintentar
+          @reintentar="cargarBases"
+        />
         <NSkeleton v-else-if="!bases" text :repeat="3" />
         <EstadoVacio
           v-else-if="!bases.length"
@@ -519,6 +791,7 @@ function irAServicios(): void {
           <thead>
             <tr>
               <th scope="col">{{ t.columnas.nombre }}</th>
+              <th scope="col" :title="tb.ayudaColumna">{{ tb.columnaProyecto }}</th>
               <th scope="col" class="num">{{ t.columnas.tamano }}</th>
               <th scope="col" class="acc">
                 <span class="oculto">{{ t.columnas.acciones }}</span>
@@ -532,152 +805,79 @@ function irAServicios(): void {
               :data-foco="activo ? focoBase(activo, b.nombre) : undefined"
             >
               <td class="nombre">{{ b.nombre }}</td>
+              <td data-testid="base-proyecto">
+                <div v-if="proyectosDeBase(b.nombre).length" class="proyectos">
+                  <NButton
+                    v-for="p in proyectosDeBase(b.nombre)"
+                    :key="p.id"
+                    text
+                    type="primary"
+                    size="small"
+                    :aria-label="tb.irAlProyecto(p.nombre)"
+                    :title="tb.irAlProyecto(p.nombre)"
+                    @click="router.push(destinoSitio(p.id))"
+                  >
+                    {{ p.nombre }}
+                  </NButton>
+                </div>
+                <NTag v-else size="small" :bordered="false">{{ tb.sinProyecto }}</NTag>
+              </td>
               <td class="num">{{ formatearTamano(b.tamanoBytes) }}</td>
               <td class="acc">
                 <div class="acciones">
-                  <template v-if="motorSql">
-                    <NTooltip>
-                      <template #trigger>
+                  <!-- Dos acciones con texto a la vista y el resto en «…», con su icono y su nombre. -->
+                  <NButton
+                    v-if="vistaGestor.estado === 'listo'"
+                    type="primary"
+                    size="small"
+                    ghost
+                    :aria-label="t.acciones.de(t.acciones.adminer, b.nombre)"
+                    :loading="ocupado('adminer')"
+                    @click="abrirAdminer(b.nombre)"
+                  >
+                    <template #icon
+                      ><NIcon><OpenOutline /></NIcon
+                    ></template>
+                    {{ textos.acciones.abrir }}
+                  </NButton>
+                  <NTooltip v-if="motorSql" :disabled="!ocupadaBd">
+                    <template #trigger>
+                      <span>
                         <NButton
+                          type="success"
                           size="small"
-                          quaternary
-                          circle
+                          ghost
                           :aria-label="t.acciones.de(t.acciones.respaldar, b.nombre)"
                           :disabled="ocupadaBd"
                           @click="abrirRespaldar(b.nombre)"
                         >
                           <template #icon
-                            ><NIcon><Archive /></NIcon
+                            ><NIcon><CloudDownload /></NIcon
                           ></template>
-                        </NButton>
-                      </template>
-                      {{ ocupadaBd ? t.enCursoAyuda : t.acciones.respaldar }}
-                    </NTooltip>
-                    <NTooltip>
-                      <template #trigger>
-                        <NButton
-                          size="small"
-                          quaternary
-                          circle
-                          :aria-label="t.acciones.de(t.acciones.restaurarAqui, b.nombre)"
-                          :disabled="ocupadaBd"
-                          @click="abrirRestaurar(b.nombre)"
-                        >
-                          <template #icon
-                            ><NIcon><ArrowUndo /></NIcon
-                          ></template>
-                        </NButton>
-                      </template>
-                      {{ ocupadaBd ? t.enCursoAyuda : t.acciones.restaurarAqui }}
-                    </NTooltip>
-                    <NTooltip>
-                      <template #trigger>
-                        <NButton
-                          size="small"
-                          quaternary
-                          circle
-                          :aria-label="t.acciones.de(textos.instantaneas.abrir, b.nombre)"
-                          :disabled="ocupadaBd"
-                          @click="abrirInstantaneas(b.nombre)"
-                        >
-                          <template #icon
-                            ><NIcon><Camera /></NIcon
-                          ></template>
-                        </NButton>
-                      </template>
-                      {{ ocupadaBd ? t.enCursoAyuda : textos.instantaneas.abrir }}
-                    </NTooltip>
-                    <NTooltip>
-                      <template #trigger>
-                        <NButton
-                          size="small"
-                          quaternary
-                          circle
-                          :aria-label="t.acciones.de(textos.esquemaBd.boton, b.nombre)"
-                          @click="abrirEsquema(b.nombre)"
-                        >
-                          <template #icon
-                            ><NIcon><Grid /></NIcon
-                          ></template>
-                        </NButton>
-                      </template>
-                      {{ textos.esquemaBd.boton }}
-                    </NTooltip>
-                    <NTooltip>
-                      <template #trigger>
-                        <span>
-                          <NButton
-                            size="small"
-                            quaternary
-                            circle
-                            :aria-label="t.acciones.de(t.acciones.adminer, b.nombre)"
-                            :disabled="!adminerListo"
-                            :loading="ocupado('adminer')"
-                            @click="abrirAdminer(b.nombre)"
-                          >
-                            <template #icon
-                              ><NIcon><OpenOutline /></NIcon
-                            ></template>
-                          </NButton>
-                        </span>
-                      </template>
-                      {{ adminerListo ? t.acciones.adminer : t.adminerNoDisponible }}
-                    </NTooltip>
-                  </template>
-                  <NTooltip>
-                    <template #trigger>
-                      <NButton
-                        size="small"
-                        quaternary
-                        circle
-                        :aria-label="t.acciones.de(t.acciones.conexion, b.nombre)"
-                        @click="abrirConexion(b.nombre)"
-                      >
-                        <template #icon
-                          ><NIcon><KeyOutline /></NIcon
-                        ></template>
-                      </NButton>
-                    </template>
-                    {{ t.acciones.conexion }}
-                  </NTooltip>
-                  <NTooltip v-if="activo === 'postgresql'">
-                    <template #trigger>
-                      <span>
-                        <NButton
-                          size="small"
-                          quaternary
-                          circle
-                          :aria-label="t.acciones.de(t.acciones.vector, b.nombre)"
-                          :disabled="!vectorListo || ocupadaBd"
-                          :loading="ocupado(`vector:${b.nombre}`)"
-                          @click="activarVector(b.nombre)"
-                        >
-                          <template #icon
-                            ><NIcon><Sparkles /></NIcon
-                          ></template>
+                          {{ t.acciones.respaldar }}
                         </NButton>
                       </span>
                     </template>
-                    {{ vectorListo ? t.acciones.vector : t.vectorSinInstalar }}
+                    {{ t.enCursoAyuda }}
                   </NTooltip>
-                  <NTooltip>
-                    <template #trigger>
-                      <NButton
-                        size="small"
-                        quaternary
-                        circle
-                        class="peligro"
-                        :aria-label="t.acciones.de(t.acciones.borrar, b.nombre)"
-                        :disabled="ocupadaBd"
-                        @click="pedirBorrar(b.nombre)"
-                      >
-                        <template #icon
-                          ><NIcon><TrashOutline /></NIcon
-                        ></template>
-                      </NButton>
-                    </template>
-                    {{ ocupadaBd ? t.enCursoAyuda : t.acciones.borrar }}
-                  </NTooltip>
+                  <MenuDesplegable
+                    alinear-fin
+                    trigger="click"
+                    :options="opcionesFila()"
+                    @select="(k: string | number) => accionFila(String(k), b.nombre)"
+                  >
+                    <NButton
+                      size="small"
+                      quaternary
+                      circle
+                      :aria-label="t.acciones.de(textos.acciones.masAcciones, b.nombre)"
+                      :title="textos.acciones.masAcciones"
+                    >
+                      <template #icon
+                        ><NIcon><EllipsisHorizontal /></NIcon
+                      ></template>
+                    </NButton>
+                  </MenuDesplegable>
                 </div>
               </td>
             </tr>
@@ -685,17 +885,20 @@ function irAServicios(): void {
         </table>
       </section>
 
-      <section v-if="basesConInstantaneas.length" class="tabla-bloque huerfanas">
-        <header class="tabla-cabeza">
-          <span class="total">{{ textos.instantaneas.basesBorradas }}</span>
-        </header>
-        <p class="sin-bases">{{ textos.instantaneas.basesBorradasAyuda }}</p>
-        <div class="acciones">
+      <!-- Q10: algo que casi nunca hace falta va plegado, con su resumen de una línea. -->
+      <SeccionPlegable
+        v-if="basesConInstantaneas.length"
+        :titulo="textos.instantaneas.basesBorradas"
+        :resumen="textos.instantaneas.basesBorradasAyuda"
+        testid="bd-huerfanas-plegable"
+        class="bloque-plegable"
+      >
+        <div class="acciones huerfanas">
           <NButton
             v-for="n in basesConInstantaneas"
             :key="n"
             size="small"
-            secondary
+            ghost
             :disabled="ocupadaBd"
             @click="abrirInstantaneas(n)"
           >
@@ -705,7 +908,7 @@ function irAServicios(): void {
             {{ n }}
           </NButton>
         </div>
-      </section>
+      </SeccionPlegable>
 
       <SeccionPgvector v-if="activo === 'postgresql'" />
     </template>
@@ -743,12 +946,31 @@ function irAServicios(): void {
       :objetivo="bd.objetivo(motorSql) as ObjetivoSqlIpc"
       :nombre="nombre(motorSql)"
     />
+    <DialogoRegistroSql
+      v-if="motorSql"
+      v-model:show="dlgRegistro"
+      :motor="motorSql"
+      :objetivo="bd.objetivo(motorSql) as ObjetivoSqlIpc"
+      :nombre="nombre(motorSql)"
+    />
     <DialogoEsquema
       v-if="motorSql"
       v-model:show="dlgEsquema"
       :motor="motorSql"
       :objetivo="bd.objetivo(motorSql) as ObjetivoSqlIpc"
       :base="baseElegida"
+      :tabla-inicial="tablaEsquema"
+      :desde-diagrama="esquemaDesdeDiagrama"
+      @volver-al-diagrama="volverAlDiagrama"
+    />
+    <DialogoDiagrama
+      v-if="motorSql"
+      v-model:show="dlgDiagrama"
+      :motor="motorSql"
+      :objetivo="bd.objetivo(motorSql) as ObjetivoSqlIpc"
+      :base="baseElegida"
+      :reanudar="reanudarDiagrama"
+      @ver-en-esquema="verEnEsquema"
     />
 
     <NModal
@@ -800,16 +1022,9 @@ function irAServicios(): void {
 </template>
 
 <style scoped>
-.barra {
-  margin-bottom: 16px;
-}
-.descripcion {
-  margin: 0;
-  opacity: 0.75;
-}
 .vacio {
   padding: 40px 0 32px;
-  border: 1px dashed rgba(128, 128, 128, 0.3);
+  border: 1px dashed color-mix(in srgb, var(--wc-borde-control) 70%, transparent);
   border-radius: 12px;
 }
 .esqueleto {
@@ -833,6 +1048,8 @@ function irAServicios(): void {
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  /* Aire a los lados: el logo de una pestaña no se pega al punto de estado de la anterior. */
+  padding: 0 var(--wc-esp-1);
 }
 .principales {
   display: flex;
@@ -872,7 +1089,7 @@ function irAServicios(): void {
   gap: 14px;
   padding: 20px;
   border-radius: 12px;
-  border: 1px dashed rgba(128, 128, 128, 0.35);
+  border: 1px dashed color-mix(in srgb, var(--wc-borde-control) 70%, transparent);
 }
 .apagado-icono {
   display: grid;
@@ -906,11 +1123,17 @@ function irAServicios(): void {
   display: flex;
   gap: 6px;
 }
+/* Las instantáneas huérfanas van tras la tabla de bases o el aviso de motor apagado: nunca pegadas. */
+.bloque-plegable {
+  margin-top: var(--wc-esp-4);
+}
+.huerfanas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--wc-esp-2);
+}
 .tabla-bloque {
-  padding: 6px 16px 12px;
-  border-radius: 12px;
-  border: 1px solid rgba(128, 128, 128, 0.2);
-  background: rgba(128, 128, 128, 0.03);
+  padding: var(--wc-esp-2) var(--wc-esp-4) var(--wc-esp-3);
 }
 .tabla-cabeza {
   display: flex;
@@ -933,7 +1156,7 @@ function irAServicios(): void {
 .tabla th {
   padding: 8px 6px;
   text-align: left;
-  font-size: 11px;
+  font-size: var(--wc-texto-xs);
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.05em;
@@ -954,6 +1177,11 @@ function irAServicios(): void {
   font-family: var(--fuente-mono);
   font-size: 13px;
   word-break: break-all;
+}
+.proyectos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--wc-esp-1) var(--wc-esp-2);
 }
 .num {
   text-align: right !important;
@@ -986,23 +1214,20 @@ function irAServicios(): void {
   font-size: 13px;
   opacity: 0.75;
 }
-.error-lista {
+/* Franja del gestor: texto a la izquierda y la acción que desbloquea a la derecha (P2). */
+.franja-gestor {
   display: flex;
-  gap: 8px;
-  padding: 10px;
-  border-radius: 8px;
-  background: rgba(220, 38, 38, 0.08);
-  font-size: 12.5px;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--wc-ritmo-par) var(--wc-ritmo-grupo);
+  margin-bottom: var(--wc-ritmo-grupo);
+  color: var(--wc-texto-secundario);
+  font-size: var(--wc-texto-sm);
 }
-.error-lista .n-icon {
-  color: var(--texto-error);
-  flex: none;
-  margin-top: 1px;
-}
-.error-lista div {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
+.franja-gestor p {
+  flex: 1 1 280px;
+  margin: 0;
 }
 .advertencia {
   display: flex;

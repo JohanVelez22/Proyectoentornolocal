@@ -14,19 +14,55 @@ export interface ErrorIpc {
  * rellenan los `{parámetros}`; si el código es desconocido (o falta), se muestra el mensaje en
  * español del núcleo, que siempre acompaña al error.
  */
+/**
+ * Códigos de un permiso de administrador (UAC) que nadie contestó a tiempo: la ventana de Windows
+ * puede seguir abierta (no se puede cerrar desde aquí) y, si se acepta más tarde, ya no hace nada.
+ */
+const CODIGOS_UAC_VENCIDO = new Set([
+  'hosts.tiempo_agotado',
+  'discos.admin_tiempo',
+  'doctor.reparacion_tiempo',
+  'procesos.elevado_tiempo',
+]);
+
 export function traducirError(e: ErrorIpc, t: Textos = textos): string {
+  const texto = traducirErrorBase(e, t);
+  return e.codigo !== undefined && CODIGOS_UAC_VENCIDO.has(e.codigo)
+    ? `${texto} ${t.errores.uacHuerfano}`
+    : texto;
+}
+
+/**
+ * Un mismo código puede necesitar otro texto según sus datos: el repositorio con submódulos de un
+ * proyecto no confiado no trae una clave de configuración que nombrar, sino submódulos.
+ */
+function codigoDeTexto(e: ErrorIpc): string | undefined {
+  if (e.codigo === 'git.config_no_confiable' && e.datos?.['clave'] === 'submodule') {
+    return 'git.submodulos_no_confiable';
+  }
+  return e.codigo;
+}
+
+function traducirErrorBase(e: ErrorIpc, t: Textos): string {
   const codigos = t.errores.codigos as Record<string, string | undefined>;
+  const codigo = codigoDeTexto(e);
   const plantilla =
-    e.codigo !== undefined && Object.hasOwn(codigos, e.codigo) ? codigos[e.codigo] : undefined;
+    codigo !== undefined && Object.hasOwn(codigos, codigo) ? codigos[codigo] : undefined;
   if (plantilla) {
     const detalles = t.errores.detalles as Record<string, string | undefined>;
-    return plantilla.replace(/\{(\w+)\}/g, (marca, k: string) => {
-      const v = e.datos?.[k];
-      if (v === undefined) return marca;
-      // Algunos detalles llegan como código (p. ej. `sintaxis.sobra_llave`): se traducen.
-      const texto = String(v);
-      return Object.hasOwn(detalles, texto) ? (detalles[texto] ?? texto) : texto;
-    });
+    // `{cantidad|regla|reglas}`: el número con su sustantivo en singular o plural (nunca «regla(s)»).
+    return plantilla.replace(
+      /\{(\w+)(?:\|([^{}|]+)\|([^{}|]+))?\}/g,
+      (marca, k: string, uno?: string, varios?: string) => {
+        const v = e.datos?.[k];
+        if (v === undefined) return marca;
+        if (uno !== undefined && varios !== undefined)
+          return `${v} ${Number(v) === 1 ? uno : varios}`;
+        // Algunos detalles llegan como código (p. ej. `sintaxis.sobra_llave`): se traducen.
+        const texto = String(v);
+        return Object.hasOwn(detalles, texto) ? (detalles[texto] ?? texto) : texto;
+      },
+    );
   }
   return e.message || e.mensaje || t.errores.desconocido;
 }

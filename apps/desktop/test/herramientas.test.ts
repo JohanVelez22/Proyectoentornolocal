@@ -6,6 +6,7 @@ import { en } from '../src/renderer/i18n/en';
 import { es } from '../src/renderer/i18n/es';
 import { fr } from '../src/renderer/i18n/fr';
 import { pt } from '../src/renderer/i18n/pt';
+import { detalleRegex, textoErrorRegex } from '../src/renderer/utilidades/herramientasTrabajo';
 import { errorWifi, textoQrWifi } from '../src/renderer/utilidades/qrWifi';
 import { pngsAIco, TAMANOS_ICO } from '../src/renderer/utilidades/ico';
 import {
@@ -97,9 +98,59 @@ describe('expresiones regulares', () => {
     expect(r.coincidencias[1]?.nombrados).toEqual({ user: 'LUIS' });
   });
 
-  it('un patrón inválido da un error en español', () => {
-    expect(buscarCoincidencias('(', '', 'x').error).toMatch(/^Expresión no válida/);
-    expect(buscarCoincidencias('a', 'q', 'x').error).toMatch(/Banderas no válidas/);
+  it('un patrón inválido devuelve el tipo de fallo; el texto lo arma la interfaz (D54a)', () => {
+    expect(buscarCoincidencias('(', '', 'x').error).toBe('regex');
+    expect(buscarCoincidencias('a', 'q', 'x').error).toBe('banderas');
+    expect(textoErrorRegex(buscarCoincidencias('(', '', 'x'), es.herramientas.errores)).toMatch(
+      /^Expresión no válida/,
+    );
+    expect(textoErrorRegex(buscarCoincidencias('a', 'q', 'x'), es.herramientas.errores)).toMatch(
+      /Banderas no válidas/,
+    );
+  });
+
+  it('el error del motor se traduce y el mensaje original queda aparte (D54a, I7)', () => {
+    const r = buscarCoincidencias('(abc[', 'g', 'x');
+    const texto = (p: string, d: typeof es = es) =>
+      textoErrorRegex(buscarCoincidencias(p, '', 'x'), d.herramientas.errores) ?? '';
+    expect(textoErrorRegex(r, es.herramientas.errores)).toBe(
+      'Expresión no válida: falta cerrar un corchete «[».',
+    );
+    expect(r.errorMotor).toMatch(/Unterminated character class/);
+    expect(texto('(')).toBe('Expresión no válida: falta cerrar un paréntesis «(».');
+    expect(texto('*a')).toMatch(/nada que repetir/);
+    expect(texto('a)')).toMatch(/«\)»/);
+    // El mensaje nunca lleva inglés del motor.
+    for (const p of ['(', '[', '*', 'a)', '\\', '[z-a]', '(?<>a)', 'a{2,1}']) {
+      expect(texto(p)).not.toMatch(/Invalid|Unterminated|Unmatched/);
+    }
+  });
+
+  it('el error de regex sale en el idioma de la interfaz, no en el del Worker (D54a)', () => {
+    // El Worker devuelve solo el tipo y el mensaje del motor: el texto se arma con el idioma pedido.
+    const r = buscarCoincidencias('(abc[', 'g', 'x');
+    expect(textoErrorRegex(r, en.herramientas.errores)).toBe(
+      en.herramientas.errores.regex(en.herramientas.errores.regexDetalle.corchete),
+    );
+    expect(textoErrorRegex(r, en.herramientas.errores)).not.toMatch(/Expresión|falta/);
+    expect(textoErrorRegex(r, pt.herramientas.errores)).not.toMatch(/Expresión|falta cerrar/);
+    expect(textoErrorRegex(r, fr.herramientas.errores)).not.toMatch(/Expresión|falta cerrar/);
+    expect(textoErrorRegex(buscarCoincidencias('a', 'q', 'x'), en.herramientas.errores)).toBe(
+      en.herramientas.errores.banderas,
+    );
+    expect(textoErrorRegex({}, en.herramientas.errores)).toBeNull();
+  });
+
+  it('un mensaje del motor que no se reconoce da «Expresión no válida.» sin inglés (D54a)', () => {
+    for (const [id, d] of Object.entries({ es, en, pt, fr })) {
+      const e = d.herramientas.errores;
+      expect(e.regex(null), id).not.toMatch(id === 'en' ? /Unterminated/ : /Invalid|Unterminated/);
+      expect(detalleRegex('Invalid regular expression: /a/: algo raro', e.regexDetalle)).toBeNull();
+      for (const clave of Object.keys(e.regexDetalle)) {
+        expect(e.regexDetalle[clave as keyof typeof e.regexDetalle], `${id}/${clave}`).toBeTruthy();
+      }
+    }
+    expect(es.herramientas.errores.regex(null)).toBe('Expresión no válida.');
   });
 
   it('las coincidencias vacías no cuelgan y el total se acota', () => {
@@ -184,6 +235,31 @@ describe('diff', () => {
     const r = compararTextos('x\ny', 'x\ny');
     expect(r.agregadas + r.quitadas).toBe(0);
     expect(r.filas).toHaveLength(2);
+  });
+
+  it('F29: el salto de línea final de uno solo de los textos no cuenta como cambio', () => {
+    const r = compararTextos('linea1\nlinea2\nlinea3\n', 'linea1\nlinea2 cambiada\nlinea3\nnueva');
+    expect(r.agregadas).toBe(2);
+    expect(r.quitadas).toBe(1);
+    expect(r.filas.map((f) => f.tipo)).toEqual(['igual', 'cambiado', 'igual', 'agregado']);
+    const sinFinal = compararTextos(
+      'linea1\nlinea2\nlinea3',
+      'linea1\nlinea2 cambiada\nlinea3\nnueva',
+    );
+    expect(sinFinal.agregadas).toBe(2);
+    expect(sinFinal.quitadas).toBe(1);
+    expect(compararTextos('a\nb', 'a\nb\n').agregadas).toBe(0);
+  });
+
+  it('si solo difiere el salto de línea final, lo dice en vez de «sin diferencias»', () => {
+    expect(compararTextos('a\nb', 'a\nb\n').soloFinal).toBe(true);
+    expect(compararTextos('a\nb\r\n', 'a\nb').soloFinal).toBe(true);
+    // Iguales de verdad (también con CRLF frente a LF) o con cambios: no es «solo el final».
+    expect(compararTextos('a\nb', 'a\nb').soloFinal).toBe(false);
+    expect(compararTextos('a\r\nb\r\n', 'a\nb\n').soloFinal).toBe(false);
+    expect(compararTextos('a\nb', 'a\nc\n').soloFinal).toBe(false);
+    expect(es.herramientas.diff.soloFinal).toBe('Difieren solo en el salto de línea final.');
+    expect(en.herramientas.diff.soloFinal).toBe('They differ only in the final line break.');
   });
 
   it('una línea quitada queda sola a la izquierda', () => {
@@ -578,7 +654,6 @@ describe('revisión de D33 (renderer)', () => {
         expect(f(-20)).not.toMatch(/-/);
         expect(f(0)).not.toMatch(/0/);
       }
-      expect(t.herramientas.imagenes.sufijoConvertida).toMatch(/^-/);
       expect(t.herramientas.imagenes.sufijoComprimida).toMatch(/^-/);
       expect(t.herramientas.comprimir.sufijoOptimizado).toMatch(/^-/);
       expect(t.herramientas.comprimir.pdfAyuda).toMatch(/PDF\/A/);

@@ -23,6 +23,7 @@ export const OPENCODE: DefAgente = {
   guia: 'https://opencode.ai/docs/',
   formato: 'json',
   seccion: 'mcp',
+  seccionAlterna: 'mcp.servers',
   soportaMcp: true,
   archivoConfig: (inicio) => path.join(inicio, '.config', 'opencode', 'opencode.json'),
   archivosConfigExtra: (inicio) => [path.join(inicio, '.config', 'opencode', 'opencode.jsonc')],
@@ -34,6 +35,8 @@ export const OPENCODE: DefAgente = {
     oauth: false,
     headers: { Authorization: `Bearer {env:${VARIABLE_TOKEN_MCP}}` },
   }),
+  // Puente por stdio: el agente lanza `wolf mcp`; sin token ni variable.
+  entradaMcpPuente: (command) => ({ type: 'local', command: [command, 'mcp'], enabled: true }),
   variablesClave: (p, clave) => {
     // Sus proveedores propios leen las variables estándar de cada fabricante.
     if (p.tipo === 'anthropic') {

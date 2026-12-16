@@ -430,7 +430,9 @@ describe('GestorSmtp', () => {
   beforeAll(async () => {
     carpeta = await mkdtemp(path.join(tmpdir(), 'wolf-smtp-'));
   });
-  afterAll(async () => rm(carpeta, { recursive: true, force: true }));
+  afterAll(async () =>
+    rm(carpeta, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }),
+  );
 
   function crear(opciones: { ahora?: () => number; enviar?: GestorSmtpEnviar } = {}) {
     const config = ConfigSchema.parse({}) as Config;
@@ -686,8 +688,8 @@ describe('.env del proyecto con el bloque SMTP', () => {
       puertos: async () => ({ correo: 1025, redis: 6379 }),
     });
     const limpiar = async () => {
-      await rm(carpeta, { recursive: true, force: true });
-      await rm(respaldos, { recursive: true, force: true });
+      await rm(carpeta, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
+      await rm(respaldos, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
     };
     return { g, carpeta, limpiar, leer: () => readFile(path.join(carpeta, '.env'), 'utf8') };
   }

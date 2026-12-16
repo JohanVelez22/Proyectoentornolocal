@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto';
+import { existsSync } from 'node:fs';
 import { mkdir, readdir, readFile, rm, stat, symlink, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -306,6 +307,41 @@ describe('composer-install', () => {
     await escribir(a.carpeta, 'composer.json', '{}');
     await expect(correr(a, 'composer-install')).rejects.toThrow(/Composer/);
   });
+
+  it('sin Composer los tres pasos dan proyectos.sin_composer (para ofrecer instalarlo)', async () => {
+    const a = await armar();
+    a.deps.composerPhar = async () => null;
+    a.registro = registrarPasosReales(new RegistroPasos(), a.deps);
+    await expect(
+      correr(a, 'crear-desde-composer', { paquete: 'laravel/laravel' }),
+    ).rejects.toMatchObject({ codigo: 'proyectos.sin_composer' });
+    await escribir(a.carpeta, 'composer.json', '{}');
+    await expect(correr(a, 'composer-install')).rejects.toMatchObject({
+      codigo: 'proyectos.sin_composer',
+    });
+    await expect(
+      correr(a, 'composer-requerir', { paquetes: ['symfony/webapp-pack'] }),
+    ).rejects.toMatchObject({ codigo: 'proyectos.sin_composer' });
+    expect(a.llamadas).toHaveLength(0);
+  });
+
+  it('un Composer que falla por una extensión de PHP dice la causa y cómo resolverla', async () => {
+    const a = await armar({
+      codigo: 1,
+      salida: ['The openssl extension is required for SSL/TLS protection but is not available.'],
+    });
+    await expect(correr(a, 'crear-desde-composer', { paquete: 'laravel/laravel' })).rejects.toThrow(
+      /terminó con el código 1\. Causa: .*openssl.*PHP › Extensiones/,
+    );
+  });
+
+  it('un PHP que no arranca por falta de Visual C++ (0xC0000135) lo explica', async () => {
+    for (const codigo of [-1073741515, 3221225781]) {
+      const a = await armar({ codigo });
+      await escribir(a.carpeta, 'composer.json', '{}');
+      await expect(correr(a, 'composer-install')).rejects.toThrow(/Visual C\+\+.*Doctor/);
+    }
+  });
 });
 
 /* ───────────── cancelación ───────────── */
@@ -382,6 +418,29 @@ describe('env-crear', () => {
     await escribir(a.carpeta, '.env.example', EJEMPLO_LARAVEL);
     const lineas = await correr(a, 'env-crear');
     expect(await leer(a.carpeta, '.env')).toBe('APP_KEY=base64:x\n');
+    expect(lineas).toContain('Ya existe .env; no se modificó');
+  });
+
+  it('un .env existente con APP_URL de otro servidor local: solo cambia esa línea (con copia)', async () => {
+    const a = await armar();
+    await escribir(
+      a.carpeta,
+      '.env',
+      'APP_KEY=base64:x\nAPP_URL=http://localhost:8000\nDB_DATABASE=erp\n',
+    );
+    const lineas = await correr(a, 'env-crear');
+    const env = await leer(a.carpeta, '.env');
+    expect(env).toMatch(/^APP_URL=https?:\/\/[^\n]+\.test$/m);
+    expect(env).toContain('APP_KEY=base64:x\nAPP_URL=');
+    expect(env).toContain('DB_DATABASE=erp');
+    expect(lineas.join('\n')).toMatch(/se conservó y solo se cambió APP_URL/);
+  });
+
+  it('un .env existente con la URL de producción no se toca', async () => {
+    const a = await armar();
+    await escribir(a.carpeta, '.env', 'APP_URL=https://tienda.com.co\n');
+    const lineas = await correr(a, 'env-crear');
+    expect(await leer(a.carpeta, '.env')).toBe('APP_URL=https://tienda.com.co\n');
     expect(lineas).toContain('Ya existe .env; no se modificó');
   });
 
@@ -1033,9 +1092,9 @@ describe('sitio-crear', () => {
 describe('comando', () => {
   it('lanza el comando como arreglo, sin shell, en la carpeta del proyecto', async () => {
     const a = await armar();
-    await correr(a, 'comando', { comando: ['git', 'status', '--short'] });
+    await correr(a, 'comando', { comando: ['./bin/herramienta', 'status', '--short'] });
     const l = a.llamadas[0]!;
-    expect([l.cmd, ...l.args]).toEqual(['git', 'status', '--short']);
+    expect([l.cmd, ...l.args]).toEqual(['./bin/herramienta', 'status', '--short']);
     expect(l.opts.cwd).toBe(a.carpeta);
     expect(l.opts).not.toHaveProperty('shell');
   });
@@ -2263,6 +2322,11 @@ describe('plantilla importada: sin scripts de terceros', () => {
     await escribir(a.carpeta, 'package.json', '{}');
     await correr(a, 'npm-ci', { sinScripts: true });
     expect(a.llamadas[0]!.args).toContain('--ignore-scripts');
+    // Código de un tercero: tampoco dependencias por git ni el «git» que diga su `.npmrc`.
+    expect(a.llamadas[0]!.args).toContain('--allow-git=none');
+    const git = a.llamadas[0]!.args.find((x) => x.startsWith('--git='))!;
+    expect(git).toBe(`--git=${join(a.nodeDir, 'git-no-disponible')}`);
+    expect(existsSync(git.slice('--git='.length))).toBe(false);
   });
 
   it('pip solo con ruedas y un requirements.txt simple; pyproject.toml y opciones se rechazan', async () => {

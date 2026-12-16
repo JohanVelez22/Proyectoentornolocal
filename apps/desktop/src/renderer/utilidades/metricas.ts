@@ -72,6 +72,47 @@ export function agregarMuestra(
   return nueva.length > max ? nueva.slice(nueva.length - max) : nueva;
 }
 
+/** Unidades con contadores de actividad en la última muestra (D2b); vacío si no hay. */
+export function unidadesConActividad(m: MuestraSistema | null): string[] {
+  return (m?.discos ?? []).map((d) => d.unidad);
+}
+
+/**
+ * Unidad que muestra la tarjeta «Disco» (D2b): la elegida si sigue existiendo; si no, la de la
+ * carpeta de datos de WolfCore, luego C: y por último la primera. null si no hay ninguna.
+ */
+export function unidadDiscoElegida(
+  disponibles: readonly string[],
+  preferida: string | null,
+  carpetaDatos: string | null,
+): string | null {
+  const norma = (u: string | null | undefined): string => (u ?? '').slice(0, 2).toUpperCase();
+  const hay = (u: string): boolean => disponibles.includes(u);
+  if (preferida && hay(norma(preferida))) return norma(preferida);
+  const deDatos = norma(carpetaDatos);
+  if (/^[A-Z]:$/.test(deDatos) && hay(deDatos)) return deDatos;
+  if (hay('C:')) return 'C:';
+  return disponibles[0] ?? null;
+}
+
+/**
+ * Serie de una unidad a lo largo de las muestras: actividad (%), lectura y escritura (B/s). Una
+ * muestra sin esa unidad (o sin contadores) aporta 0, así las tres series miden lo mismo.
+ */
+export function serieDisco(
+  serie: readonly MuestraSistema[],
+  unidad: string | null,
+): { actividad: number[]; lectura: number[]; escritura: number[] } {
+  const res = { actividad: [] as number[], lectura: [] as number[], escritura: [] as number[] };
+  for (const m of serie) {
+    const d = unidad ? m.discos?.find((x) => x.unidad === unidad) : undefined;
+    res.actividad.push(d?.actividad ?? 0);
+    res.lectura.push(d?.lecturaBps ?? 0);
+    res.escritura.push(d?.escrituraBps ?? 0);
+  }
+  return res;
+}
+
 /**
  * Trazo SVG de una serie en un lienzo `ancho`×`alto`. La serie se alinea a la derecha sobre
  * `ranuras` posiciones (las que faltan quedan vacías a la izquierda). Devuelve la línea y el área.
@@ -119,7 +160,12 @@ export function formatoBps(n: number): string {
 
 export function formatoPorcentaje(n: number): string {
   if (!Number.isFinite(n)) return '—';
-  return `${formatearNumero(n, { maximumFractionDigits: n < 10 ? 1 : 0 })} ${textos.unidades.porcentaje}`;
+  // Intl con `style: 'percent'` pone el signo y el espacio como los usa cada idioma
+  // («41%» en inglés, «41 %» en español y alemán, «%41» en turco).
+  return formatearNumero(n / 100, {
+    style: 'percent',
+    maximumFractionDigits: n < 10 ? 1 : 0,
+  });
 }
 
 /** Tiempo encendido: "45 s", "12 min", "3 h 5 min", "2 d 4 h". */
@@ -141,7 +187,7 @@ export function servicioDeProceso(idSupervisor: string): string {
   return php ? php[1]! : idSupervisor;
 }
 
-export type TipoAlerta = 'conflicto' | 'ramAlta' | 'huerfano';
+export type TipoAlerta = 'conflicto' | 'externo' | 'ramAlta' | 'huerfano';
 
 export interface AlertaPanel {
   clave: string;
@@ -153,12 +199,31 @@ export interface AlertaPanel {
 
 const ta = textos.panel.alertas;
 const esPhpCgi = (nombre: string): boolean => /^php-cgi(\.exe)?$/i.test(nombre);
+/** Programas sueltos: si el dueño del puerto es ese mismo programa, está abierto fuera de la app. */
+const PROGRAMAS_SUELTOS: readonly string[] = ['ollama', 'mailpit', 'meilisearch'];
+const esElMismoPrograma = (proceso: string, servicio: string): boolean =>
+  PROGRAMAS_SUELTOS.includes(servicio) && proceso.replace(/\.exe$/i, '').toLowerCase() === servicio;
+
+/**
+ * De quién es un proceso que escucha en `puertos`, según el `origen` que da el núcleo (P6b): de
+ * una sesión anterior de WolfCore Dev (y si quedó abierto con permisos de administrador o desde
+ * otra cuenta), de otro programa o, si no se pudo saber, sin afirmar nada.
+ */
+export function textoOrigen(p: PuertoEnUso, puertos: number[]): string {
+  const o = p.origen;
+  if (!o || o.deWolfcore === null) return ta.huerfanoSinOrigen(p.pid, puertos);
+  if (!o.deWolfcore) return ta.huerfanoAjeno(p.nombre, p.pid, puertos);
+  if (o.privilegio === 'elevado') return ta.huerfanoAdmin(p.nombre, p.pid, puertos);
+  if (o.privilegio !== 'usuario') return ta.huerfanoOtraCuenta(p.nombre, p.pid, puertos);
+  return ta.huerfanoAnterior(p.nombre, p.pid, puertos);
+}
 
 /**
  * Alertas del panel:
- * - un puerto de un servicio que no está encendido lo usa un programa ajeno;
+ * - un puerto de un servicio que no está encendido lo usa un programa ajeno (o un servidor que
+ *   dejó una sesión anterior de WolfCore Dev, y entonces se dice así);
  * - la RAM del equipo pasa del umbral;
- * - php-cgi que no es de WolfCore Dev escucha en un puerto (huérfano de una sesión anterior).
+ * - un php-cgi que no es de esta sesión escucha en un puerto (`textoOrigen` dice de quién es).
  */
 export function calcularAlertas(d: {
   muestra: MuestraSistema | null;
@@ -176,10 +241,15 @@ export function calcularAlertas(d: {
       const ajeno = ajenoEn.get(puerto);
       if (!ajeno || esPhpCgi(ajeno.nombre)) continue;
       vistos.add(ajeno.pid);
+      const mismo = esElMismoPrograma(ajeno.nombre, s.id);
       alertas.push({
         clave: `conflicto-${s.id}-${puerto}`,
-        tipo: 'conflicto',
-        texto: ta.conflicto(s.nombre, puerto, ajeno.nombre, ajeno.pid),
+        tipo: mismo ? 'externo' : 'conflicto',
+        texto: mismo
+          ? ta.externo(s.nombre, ajeno.nombre)
+          : ajeno.origen?.deWolfcore
+            ? `${ta.ocupado(s.nombre, puerto)} ${textoOrigen(ajeno, [puerto])}`
+            : ta.conflicto(s.nombre, puerto, ajeno.nombre, ajeno.pid),
         proceso: { pid: ajeno.pid, nombre: ajeno.nombre, creado: ajeno.creado },
       });
     }
@@ -204,12 +274,39 @@ export function calcularAlertas(d: {
     alertas.push({
       clave: `huerfano-${pid}`,
       tipo: 'huerfano',
-      texto: ta.huerfano(
-        pid,
+      texto: textoOrigen(
+        p,
         ps.map((x) => x.puerto),
       ),
       proceso: { pid, nombre: p.nombre, creado: p.creado },
     });
   }
   return alertas;
+}
+
+/** Siglas del bus de un disco tal como se escriben en cualquier idioma (sin traducir). */
+const SIGLAS_BUS: Record<string, string | null> = {
+  nvme: 'NVMe',
+  sata: 'SATA',
+  ata: 'ATA',
+  sas: 'SAS',
+  scsi: 'SCSI',
+  usb: 'USB',
+  raid: 'RAID',
+  otro: null,
+};
+
+/**
+ * Tipo de una unidad para la tarjeta «Disco»: «SSD NVMe», «SSD SATA», «HDD», «SSD USB»… Windows
+ * no dice la forma (M.2 o 2,5"), solo el medio y el bus. Un NVMe siempre es de estado sólido.
+ * `null` si no se sabe ni el medio ni el bus.
+ */
+export function textoTipoUnidad(
+  medio: string | null | undefined,
+  bus: string | null | undefined,
+): string | null {
+  const siglaBus = bus ? (SIGLAS_BUS[bus] ?? null) : null;
+  const m = medio === 'ssd' || bus === 'nvme' ? 'SSD' : medio === 'hdd' ? 'HDD' : null;
+  const partes = [m, siglaBus].filter((x): x is string => !!x);
+  return partes.length > 0 ? partes.join(' ') : null;
 }

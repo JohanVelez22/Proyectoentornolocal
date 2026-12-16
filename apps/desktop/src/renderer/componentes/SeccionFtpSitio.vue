@@ -8,6 +8,7 @@ import {
   Open,
   Power,
   QrCode,
+  ShareSocialOutline,
   Warning,
 } from '@vicons/ionicons5';
 import { NButton, NIcon, NSkeleton, NSwitch, NTooltip, useDialog } from 'naive-ui';
@@ -20,6 +21,7 @@ import { useAccion } from '../composables/useAccion';
 import { textos } from '../i18n';
 import { useServicios } from '../stores/servicios';
 import { useSitios } from '../stores/sitios';
+import { abrirFtpLocal } from '../utilidades/ftp';
 import DialogoQr from './DialogoQr.vue';
 
 const props = defineProps<{ sitio: Sitio }>();
@@ -172,10 +174,26 @@ function irACompartir(): void {
   void router.push({ name: 'herramientas' });
 }
 
+/**
+ * «Abrir» es para este equipo: 127.0.0.1 (también con "red local"; la IP de la red es para copiar
+ * y el QR) y, si el servidor está apagado, se enciende antes (si no, el Explorador no conecta).
+ */
 function abrirCliente(): void {
-  const u = urlFtp.value;
-  if (!u) return;
-  void ejecutar('abrirUrl', () => api().sistema.abrirUrl(u), { tituloError: t.abrirUrl });
+  const usuario = props.sitio.ftp?.usuario;
+  if (!urlFtp.value || !usuario || ocupado('abrirUrl')) return;
+  void ejecutar(
+    'abrirUrl',
+    () =>
+      abrirFtpLocal(
+        { usuario, puerto: puerto.value },
+        {
+          encendido: () => servidorEncendido.value,
+          encender: () => api().servicios.iniciar('ftp'),
+          abrirUrl: (u) => api().sistema.abrirUrl(u),
+        },
+      ),
+    { tituloError: t.abrirUrl },
+  );
 }
 
 function copiar(texto: string): void {
@@ -235,7 +253,16 @@ const filas = computed(() => {
 
     <div class="compartir-nota">
       <small class="tenue">{{ t.compartirNota }}</small>
-      <NButton size="tiny" text type="primary" data-testid="ftp-ir-compartir" @click="irACompartir">
+      <NButton
+        size="small"
+        ghost
+        type="primary"
+        data-testid="ftp-ir-compartir"
+        @click="irACompartir"
+      >
+        <template #icon
+          ><NIcon><ShareSocialOutline /></NIcon
+        ></template>
         {{ t.compartirIr }}
       </NButton>
     </div>
@@ -247,7 +274,7 @@ const filas = computed(() => {
         <NButton
           size="tiny"
           type="primary"
-          secondary
+          ghost
           :loading="ocupado('encender') || servidor?.estado === 'iniciando'"
           :disabled="servidor?.estado === 'iniciando'"
           @click="encenderServidor"
@@ -358,7 +385,7 @@ const filas = computed(() => {
       <div class="acciones">
         <NButton
           size="small"
-          secondary
+          ghost
           :loading="ocupado('regenerar')"
           :disabled="!credenciales"
           @click="confirmarRegenerar"
@@ -469,7 +496,7 @@ const filas = computed(() => {
   margin: 0;
 }
 .dato dt {
-  font-size: 11px;
+  font-size: var(--wc-texto-xs);
   text-transform: uppercase;
   letter-spacing: 0.04em;
   opacity: 0.72;
@@ -496,7 +523,7 @@ const filas = computed(() => {
   gap: 4px 6px;
 }
 .url-etiqueta {
-  font-size: 11px;
+  font-size: var(--wc-texto-xs);
   text-transform: uppercase;
   letter-spacing: 0.04em;
   opacity: 0.72;

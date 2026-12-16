@@ -31,6 +31,9 @@ const FILTROS: Record<string, string> = {
   pdf: 'pdf',
   txt: 'txt:Text',
   html: 'html',
+  ods: 'ods',
+  xlsx: 'xlsx',
+  csv: 'csv',
 };
 
 export const lanzarLibreOffice: Lanzar = (ejecutable, args, o) =>
@@ -111,6 +114,8 @@ export async function convertirConLibreOffice(o: OpcionesLibreOffice): Promise<U
       '--nolockcheck',
       '--nodefault',
       '--nologo',
+      // Un PDF se abre como texto editable (Writer) para poder exportarlo a Word.
+      ...(o.de === 'pdf' ? ['--infilter=writer_pdf_import'] : []),
       '--convert-to',
       filtro,
       '--outdir',

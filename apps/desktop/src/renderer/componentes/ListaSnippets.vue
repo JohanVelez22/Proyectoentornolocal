@@ -23,7 +23,7 @@ function titulo(s: SnippetNginx): string {
       v-for="s in snippets"
       :key="s.id"
       size="tiny"
-      secondary
+      ghost
       :disabled="deshabilitado"
       :aria-label="t.insertar(titulo(s))"
       :title="s.texto"
@@ -45,7 +45,7 @@ function titulo(s: SnippetNginx): string {
   gap: 6px;
 }
 .titulo {
-  font-size: 11px;
+  font-size: var(--wc-texto-xs);
   text-transform: uppercase;
   letter-spacing: 0.04em;
   opacity: 0.72;

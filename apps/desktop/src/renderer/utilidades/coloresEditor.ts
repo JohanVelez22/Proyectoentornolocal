@@ -37,3 +37,14 @@ export const COLORES_EDITOR = {
 } as const;
 
 export type TemaEditor = keyof typeof COLORES_EDITOR;
+
+/** Colores del editor de un tema (los de WolfCore o los que resuelve `temas.ts`). */
+export type ColoresEditor = { readonly [K in keyof (typeof COLORES_EDITOR)['claro']]: string };
+
+/**
+ * Variables CSS con que se pinta el editor (las fija App.vue con el tema activo): así cambiar de
+ * tema no obliga a reconstruir el editor. El segundo valor es el de respaldo (WolfCore).
+ */
+export function variableEditor(clave: keyof ColoresEditor, oscuro: boolean): string {
+  return `var(--wc-ed-${clave}, ${COLORES_EDITOR[oscuro ? 'oscuro' : 'claro'][clave]})`;
+}

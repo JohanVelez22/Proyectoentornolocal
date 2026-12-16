@@ -1,12 +1,14 @@
 import { revisarAntivirus } from './revisiones/antivirus';
 import { revisarFirewall } from './revisiones/firewall';
 import { revisarCa, revisarCertificados, revisarConfianza } from './revisiones/ca';
+import { revisarDiscos } from './revisiones/discos';
 import { revisarEnlazadorMsvc } from './revisiones/enlazador';
 import { revisarHosts } from './revisiones/hosts';
 import { revisarPath } from './revisiones/path';
 import { revisarPuertos, revisarRangosReservados } from './revisiones/puertos';
 import { revisarServicios } from './revisiones/servicios';
 import { revisarVcRedist } from './revisiones/vcredist';
+import { revisarVirtualizacion } from './revisiones/virtualizacion';
 import {
   IDS_REVISION,
   lineaTexto,
@@ -33,6 +35,8 @@ const REVISIONES: Record<IdRevision, Revision> = {
   antivirus: revisarAntivirus,
   firewall: revisarFirewall,
   servicios: revisarServicios,
+  discos: revisarDiscos,
+  virtualizacion: revisarVirtualizacion,
 };
 
 /** Copia pública del hallazgo: sin la función de reparación (viaja por IPC tal cual). */

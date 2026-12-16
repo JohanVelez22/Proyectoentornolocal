@@ -11,7 +11,7 @@ export interface DepsEditoresWindows {
   listar?: (carpeta: string) => string[];
 }
 
-const NOMBRES: Record<IdEditor, string> = {
+export const NOMBRES_EDITOR: Record<IdEditor, string> = {
   vscode: 'Visual Studio Code',
   cursor: 'Cursor',
   windsurf: 'Windsurf',
@@ -19,6 +19,10 @@ const NOMBRES: Record<IdEditor, string> = {
   sublime: 'Sublime Text',
   zed: 'Zed',
   notepadpp: 'Notepad++',
+  antigravity: 'Antigravity',
+  vscodium: 'VSCodium',
+  kiro: 'Kiro',
+  trae: 'Trae',
 };
 
 function variable(env: NodeJS.ProcessEnv, nombre: string): string | undefined {
@@ -76,15 +80,25 @@ export function editoresWindows(
     ]),
     zed: deUsuario('Programs', 'Zed', 'zed.exe'),
     notepadpp: pfs.map((pf) => W.join(pf, 'Notepad++', 'notepad++.exe')),
+    antigravity: [
+      ...deUsuario('Programs', 'Antigravity IDE', 'Antigravity IDE.exe'),
+      ...deUsuario('Programs', 'Antigravity', 'Antigravity.exe'),
+    ],
+    vscodium: [
+      ...deUsuario('Programs', 'VSCodium', 'VSCodium.exe'),
+      ...pfs.map((pf) => W.join(pf, 'VSCodium', 'VSCodium.exe')),
+    ],
+    kiro: deUsuario('Programs', 'Kiro', 'Kiro.exe'),
+    trae: deUsuario('Programs', 'Trae', 'Trae.exe'),
   };
 
   const res: EditorDisponible[] = [];
   const code = buscarVsCode({ entorno, existe });
-  if (code) res.push({ id: 'vscode', nombre: NOMBRES.vscode, ruta: code });
+  if (code) res.push({ id: 'vscode', nombre: NOMBRES_EDITOR.vscode, ruta: code });
   for (const [id, rutas] of Object.entries(candidatos) as [IdEditor, string[]][]) {
     const ruta = rutas.find((r) => existe(r));
-    if (ruta) res.push({ id, nombre: NOMBRES[id], ruta });
+    if (ruta) res.push({ id, nombre: NOMBRES_EDITOR[id], ruta });
   }
-  const orden = Object.keys(NOMBRES);
+  const orden = Object.keys(NOMBRES_EDITOR);
   return res.sort((a, b) => orden.indexOf(a.id) - orden.indexOf(b.id));
 }

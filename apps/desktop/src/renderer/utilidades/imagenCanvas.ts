@@ -13,6 +13,8 @@ export const MIME_IMAGEN: Record<string, string> = {
   gif: 'image/gif',
   bmp: 'image/bmp',
   ico: 'image/x-icon',
+  avif: 'image/avif',
+  svg: 'image/svg+xml',
 };
 
 /** Tamaño final al limitar el lado mayor; nunca agranda y mantiene la proporción. */
@@ -62,7 +64,7 @@ export async function abrirBitmapVerificado(
   tipo: string,
   declarado: { ancho: number; alto: number },
 ): Promise<ImageBitmap> {
-  const b = await abrirBitmap(bytes, tipo);
+  const b = tipo === 'svg' ? await rasterizarSvg(bytes, declarado) : await abrirBitmap(bytes, tipo);
   if (!bitmapAceptable(b, declarado)) {
     b.close();
     throw new Error('decoded size not acceptable');
@@ -71,6 +73,7 @@ export async function abrirBitmapVerificado(
 }
 
 export async function abrirBitmap(bytes: Uint8Array, tipo: string): Promise<ImageBitmap> {
+  if (tipo === 'svg') return rasterizarSvg(bytes, null);
   const mime = MIME_IMAGEN[tipo] ?? 'application/octet-stream';
   return createImageBitmap(new Blob([bytes as BlobPart], { type: mime }));
 }
@@ -133,4 +136,84 @@ export async function comprimirBitmap(
   ctx.drawImage(b, 0, 0, ancho, alto);
   const calidad = Math.min(1, Math.max(0.01, o.calidad / 100));
   return aBytes(lienzo, MIME_IMAGEN[o.formato]!, calidad);
+}
+
+/** Base64 de unos bytes, por trozos (un SVG puede pesar varios MB). */
+function aBase64(bytes: Uint8Array): string {
+  let t = '';
+  for (let i = 0; i < bytes.length; i += 0x8000) {
+    t += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  }
+  return btoa(t);
+}
+
+/**
+ * Rasteriza un SVG (ya comprobado por el núcleo) al tamaño pedido, o al suyo propio. Se carga como
+ * imagen (`data:`, que la CSP admite): en ese modo el navegador no ejecuta scripts ni pide nada
+ * externo. Al dibujarlo al tamaño final sale nítido, no un mapa de bits ampliado.
+ */
+export async function rasterizarSvg(
+  bytes: Uint8Array,
+  tamano: { ancho: number; alto: number } | null,
+): Promise<ImageBitmap> {
+  const img = new Image();
+  img.decoding = 'async';
+  img.src = `data:image/svg+xml;base64,${aBase64(bytes)}`;
+  await img.decode();
+  const ancho = Math.max(1, Math.round(tamano?.ancho ?? (img.naturalWidth || 300)));
+  const alto = Math.max(1, Math.round(tamano?.alto ?? (img.naturalHeight || 150)));
+  if (ancho > LIMITE_LADO || alto > LIMITE_LADO || ancho * alto > LIMITE_PIXELES) {
+    throw new Error('svg size not acceptable');
+  }
+  const lienzo = new OffscreenCanvas(ancho, alto);
+  const ctx = lienzo.getContext('2d');
+  if (!ctx) throw new Error('canvas unavailable');
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(img, 0, 0, ancho, alto);
+  return lienzo.transferToImageBitmap();
+}
+
+/** ¿Sabe este motor codificar el tipo en un canvas? (Si no, `convertToBlob` devuelve PNG.) */
+export async function codificaElCanvas(mime: string): Promise<boolean> {
+  try {
+    const l = new OffscreenCanvas(2, 2);
+    l.getContext('2d')?.fillRect(0, 0, 1, 1);
+    const b = await l.convertToBlob({ type: mime, quality: 0.8 });
+    return b.type === mime;
+  } catch {
+    return false;
+  }
+}
+
+/** Píxeles RGBA (sin premultiplicar) de un bitmap a su tamaño. */
+export function pixelesDe(b: ImageBitmap): {
+  rgba: Uint8ClampedArray;
+  ancho: number;
+  alto: number;
+} {
+  const lienzo = new OffscreenCanvas(b.width, b.height);
+  const ctx = lienzo.getContext('2d', { willReadFrequently: true });
+  if (!ctx) throw new Error('canvas unavailable');
+  ctx.drawImage(b, 0, 0);
+  return { rgba: ctx.getImageData(0, 0, b.width, b.height).data, ancho: b.width, alto: b.height };
+}
+
+/** Lienzo con la imagen sobre un color de fondo (para formatos sin transparencia). */
+export function sobreFondo(b: ImageBitmap, fondo: string): OffscreenCanvas {
+  const lienzo = new OffscreenCanvas(b.width, b.height);
+  const ctx = lienzo.getContext('2d');
+  if (!ctx) throw new Error('canvas unavailable');
+  ctx.fillStyle = /^#[0-9a-f]{6}$/i.test(fondo) ? fondo : '#ffffff';
+  ctx.fillRect(0, 0, b.width, b.height);
+  ctx.drawImage(b, 0, 0);
+  return lienzo;
+}
+
+/** Codifica un lienzo con el canvas (PNG, JPEG, WebP o AVIF); calidad entre 0 y 1. */
+export function lienzoACodificado(
+  lienzo: OffscreenCanvas,
+  mime: string,
+  calidad?: number,
+): Promise<Uint8Array> {
+  return aBytes(lienzo, mime, calidad);
 }

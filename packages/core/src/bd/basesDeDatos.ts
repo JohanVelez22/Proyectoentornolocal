@@ -28,6 +28,7 @@ import {
   type ResultadoCrearBasePg,
 } from './clientePostgres';
 import { bloqueEnv, type DatosConexion, type MotorBd } from './env';
+import type { InventarioTraslado, NombresTraslado, ResultadoCompletar } from './traslado';
 import {
   leerEsquemaMysql,
   leerEsquemaPostgres,
@@ -35,6 +36,16 @@ import {
   type EsquemaBase,
 } from './esquema';
 import { nombreEjecutable } from '../plataforma/sistema';
+import {
+  activarVectorEnBases,
+  activarVectorEnPlantilla,
+  estadoPlantilla,
+  estadoVectorBases,
+  quitarVectorDePlantilla,
+  type EstadoVectorBases,
+  type PuertoVector,
+  type ResultadoBaseVector,
+} from './pgvectorBases';
 
 export {
   bloqueEnv,
@@ -131,6 +142,9 @@ function buscarMongosh(rutas: Rutas): string | null {
 }
 
 /** Listar, crear y borrar bases de los cuatro motores y armar sus datos de conexión. */
+/** Valores válidos de `log_output` (FILE, TABLE, NONE, separados por comas). */
+const SALIDA_LOG_VALIDA = /^(?:FILE|TABLE|NONE)(?:,(?:FILE|TABLE|NONE))*$/i;
+
 export class BasesDeDatos {
   constructor(private readonly d: DepsBasesDeDatos) {}
 
@@ -339,10 +353,23 @@ export class BasesDeDatos {
   async usuarioTemporal(
     objetivo: ObjetivoBd,
     base: string,
-    privilegios: 'todos' | 'datos' | 'lectura' | 'escritura' = 'todos',
+    /**
+     * `dueno`: para restaurar un respaldo ajeno. En PostgreSQL es el mismo rol temporal dueño de
+     * la base; en MySQL y MariaDB, la cuenta por base que queda como DEFINER de lo que el respaldo
+     * crea (se conserva bloqueada al retirar, no se borra).
+     */
+    privilegios: 'todos' | 'datos' | 'lectura' | 'escritura' | 'dueno' = 'todos',
   ): Promise<{ usuario: string; clave: string; retirar: () => Promise<void> }> {
     const motor = motorDe(objetivo);
     if (motor === 'mongodb') throw new Error('MongoDB no usa usuarios temporales de SQL.');
+    if (motor !== 'postgresql' && privilegios === 'dueno') {
+      const r = await this.conMysql(objetivo, (c) => c.abrirDuenoObjetos(base));
+      return {
+        usuario: r.usuario,
+        clave: r.clave,
+        retirar: () => this.conMysql(objetivo, (c) => c.cerrarDuenoObjetos(base, r.rutinas)),
+      };
+    }
     if (motor === 'postgresql') {
       if (privilegios === 'lectura' || privilegios === 'escritura') {
         throw new Error('PostgreSQL no usa roles temporales de lectura: ver abrirConsulta.');
@@ -353,7 +380,9 @@ export class BasesDeDatos {
         retirar: () => this.conPostgres((c) => c.retirarRolTemporal(r.usuario, base), objetivo),
       };
     }
-    const r = await this.conMysql(objetivo, (c) => c.crearUsuarioTemporal(base, privilegios));
+    const r = await this.conMysql(objetivo, (c) =>
+      c.crearUsuarioTemporal(base, privilegios as Exclude<typeof privilegios, 'dueno'>),
+    );
     return {
       ...r,
       retirar: () => this.conMysql(objetivo, (c) => c.borrarUsuarioTemporal(r.usuario)),
@@ -494,6 +523,39 @@ export class BasesDeDatos {
   async entregarBase(objetivo: ObjetivoBd, base: string, usuario: string): Promise<void> {
     if (motorDe(objetivo) !== 'postgresql') return;
     await this.conPostgres((c) => c.entregarBase(base, usuario), objetivo);
+  }
+
+  /**
+   * Antes de trasladar `base` a otra instancia (cambio de versión): sus objetos y sus usuarios,
+   * con la huella de la clave, nunca la clave. Solo para pasárselo a `completarTraslado`.
+   */
+  async inventarioTraslado(objetivo: ObjetivoBd, base: string): Promise<InventarioTraslado | null> {
+    const motor = motorDe(objetivo);
+    if (motor === 'mongodb') return null;
+    if (motor === 'postgresql') {
+      return this.conPostgres((c) => c.inventarioTraslado(base), objetivo);
+    }
+    return this.conMysql(objetivo, (c) => c.inventarioTraslado(base, motor));
+  }
+
+  /**
+   * Tras restaurar `base` en `objetivo`: compara con el inventario del origen, vuelve a crear lo
+   * que el volcado no trajo y copia los usuarios de la base. Devuelve avisos para la persona.
+   */
+  async completarTraslado(
+    objetivo: ObjetivoBd,
+    base: string,
+    inventario: InventarioTraslado,
+    nombres: NombresTraslado,
+  ): Promise<ResultadoCompletar> {
+    const motor = motorDe(objetivo);
+    if (inventario.motor === 'postgresql') {
+      if (motor !== 'postgresql') throw new Error('El inventario es de otro motor.');
+      return this.conPostgres((c) => c.completarTraslado(base, inventario, nombres), objetivo);
+    }
+    if (motor !== 'mysql' && motor !== 'mariadb')
+      throw new Error('El inventario es de otro motor.');
+    return this.conMysql(objetivo, (c) => c.completarTraslado(base, inventario, nombres));
   }
 
   /** Deja la base vacía: vuelta atrás de una restauración de esquema fallida. */
@@ -658,6 +720,90 @@ export class BasesDeDatos {
     });
   }
 
+  /**
+   * Registro de TODAS las consultas (G3b): en MySQL/MariaDB, `general_log` a archivo; en
+   * PostgreSQL, `log_statement = 'all'` con su duración. Cambio GLOBAL: quien llama ya exigió la
+   * confirmación y comprobó que la instancia es de WolfCore.
+   */
+  async registroEstado(objetivo: ObjetivoBd): Promise<{ activo: boolean }> {
+    const motor = motorDe(objetivo);
+    if (motor === 'mongodb') {
+      throw new ErrorWolf(
+        'bd.registro_motor_no_soportado',
+        'El registro de consultas es para MySQL, MariaDB y PostgreSQL.',
+      );
+    }
+    if (motor === 'postgresql') {
+      const f = await this.conPostgres(
+        (c) =>
+          c.consultar("SELECT setting FROM pg_catalog.pg_settings WHERE name = 'log_statement'"),
+        objetivo,
+      );
+      return { activo: String(f[0]?.['setting'] ?? 'none') === 'all' };
+    }
+    const f = await this.conMysql(objetivo, (c) =>
+      c.consultar('SELECT @@GLOBAL.general_log AS activo'),
+    );
+    return { activo: Number(f[0]?.['activo']) === 1 };
+  }
+
+  /** `archivo` (solo MySQL/MariaDB) sale de la carpeta de registros, nunca de texto del usuario. */
+  async registroAplicar(
+    objetivo: ObjetivoBd,
+    a: { activo: boolean; archivo: string; logOutput?: string | null },
+  ): Promise<{ logOutput: string | null }> {
+    const motor = motorDe(objetivo);
+    if (motor === 'mongodb') {
+      throw new ErrorWolf(
+        'bd.registro_motor_no_soportado',
+        'El registro de consultas es para MySQL, MariaDB y PostgreSQL.',
+      );
+    }
+    if (motor === 'postgresql') {
+      await this.conPostgres(async (c) => {
+        // ALTER SYSTEM no admite parámetros: todo son constantes.
+        if (a.activo) {
+          await c.consultar("ALTER SYSTEM SET log_statement = 'all'");
+          await c.consultar('ALTER SYSTEM SET log_duration = on');
+          await c.consultar("ALTER SYSTEM SET log_line_prefix = '%m [%p] db=%d '");
+          await c.consultar("ALTER SYSTEM SET lc_messages = 'C'");
+        } else {
+          await c.consultar('ALTER SYSTEM RESET log_statement');
+          await c.consultar('ALTER SYSTEM RESET log_duration');
+          // El prefijo y el idioma los usa también Consultas lentas: solo se quitan si está apagada.
+          const f = await c.consultar(
+            "SELECT setting FROM pg_catalog.pg_settings WHERE name = 'log_min_duration_statement'",
+          );
+          if (Number(f[0]?.['setting'] ?? -1) < 0) {
+            await c.consultar('ALTER SYSTEM RESET log_line_prefix');
+            await c.consultar('ALTER SYSTEM RESET lc_messages');
+          }
+        }
+        await c.consultar('SELECT pg_catalog.pg_reload_conf()');
+      }, objetivo);
+      return { logOutput: null };
+    }
+    return this.conMysql(objetivo, async (c) => {
+      if (a.activo) {
+        const f = await c.consultar('SELECT @@GLOBAL.log_output AS salida');
+        const antes = String(f[0]?.['salida'] ?? 'FILE');
+        await c.consultar('SET GLOBAL general_log = 0');
+        await c.consultar('SET GLOBAL general_log_file = ?', [a.archivo.replaceAll('\\', '/')]);
+        // Solo FILE mientras se registra (con TABLE, todo el SQL iría también a mysql.general_log);
+        // el valor de antes se devuelve para restaurarlo al apagar.
+        await c.consultar("SET GLOBAL log_output = 'FILE'");
+        await c.consultar('SET GLOBAL general_log = 1');
+        return { logOutput: SALIDA_LOG_VALIDA.test(antes) ? antes : 'FILE' };
+      }
+      await c.consultar('SET GLOBAL general_log = 0');
+      if (a.logOutput !== undefined && a.logOutput !== null) {
+        const v = SALIDA_LOG_VALIDA.test(a.logOutput) ? a.logOutput : 'FILE';
+        await c.consultar('SET GLOBAL log_output = ?', [v]);
+      }
+      return { logOutput: null };
+    });
+  }
+
   /** Borra los usuarios y roles temporales vencidos de un servidor encendido. */
   async limpiarTemporales(objetivo: ObjetivoBd): Promise<number> {
     const motor = motorDe(objetivo);
@@ -674,6 +820,75 @@ export class BasesDeDatos {
   /** Activa pgvector en una base de PostgreSQL (la extensión es por base). */
   async activarVector(base: string, objetivo?: ObjetivoBd): Promise<void> {
     await this.conPostgres((c) => c.activarVector(base), objetivo);
+  }
+
+  /** Puerto de pgvector sobre una conexión de administrador (las sentencias viven en el cliente). */
+  private async conPuertoVector<T>(
+    objetivo: ObjetivoBd,
+    esDatosReales: (base: string) => Promise<boolean>,
+    fn: (p: PuertoVector) => Promise<T>,
+  ): Promise<T> {
+    if (motorDe(objetivo) !== 'postgresql') {
+      throw new Error('pgvector solo existe en PostgreSQL.');
+    }
+    return this.conPostgres(
+      (c) =>
+        fn({
+          listarBases: async () => (await c.listarBases()).map((b) => b.nombre),
+          servidorTieneVector: () => c.tieneVector(),
+          vectorActivo: (b) => c.vectorActivo(b),
+          // El puerto es el único sitio que escribe en template1 (el cliente lo rechaza en lo demás).
+          activar: (b) => (b === 'template1' ? c.activarVectorPlantilla() : c.activarVector(b)),
+          quitar: (b) => (b === 'template1' ? c.quitarVectorPlantilla() : c.quitarVector(b)),
+          esDatosReales,
+        }),
+      objetivo,
+    );
+  }
+
+  /** Qué bases tienen pgvector, cuáles son de datos reales y si `template1` lo lleva. */
+  async estadoVector(
+    objetivo: ObjetivoBd,
+    esDatosReales: (base: string) => Promise<boolean>,
+  ): Promise<EstadoVectorBases> {
+    return this.conPuertoVector(objetivo, esDatosReales, (p) => estadoVectorBases(p));
+  }
+
+  /** Solo template1: ¿lleva pgvector? null si no se pudo leer. */
+  async plantillaVector(objetivo: ObjetivoBd): Promise<boolean | null> {
+    return this.conPuertoVector(
+      objetivo,
+      async () => true,
+      (p) => estadoPlantilla(p),
+    );
+  }
+
+  /** pgvector en varias bases de la instancia, con un informe por base. */
+  async activarVectorEnBases(
+    objetivo: ObjetivoBd,
+    o: {
+      bases: readonly string[];
+      confirmado: boolean;
+      datosRealesConfirmadas?: readonly string[];
+    },
+    esDatosReales: (base: string) => Promise<boolean>,
+  ): Promise<ResultadoBaseVector[]> {
+    return this.conPuertoVector(objetivo, esDatosReales, (p) => activarVectorEnBases(p, o));
+  }
+
+  /** Crea (o quita) pgvector en `template1`: solo afecta a las bases que se creen después. */
+  async vectorEnPlantilla(
+    objetivo: ObjetivoBd,
+    o: { activar: boolean; confirmado: boolean },
+  ): Promise<ResultadoBaseVector> {
+    return this.conPuertoVector(
+      objetivo,
+      async () => true,
+      (p) =>
+        o.activar
+          ? activarVectorEnPlantilla(p, { confirmado: o.confirmado })
+          : quitarVectorDePlantilla(p, { confirmado: o.confirmado }),
+    );
   }
 
   async borrar(objetivo: ObjetivoBd, nombre: string, confirmacion: string): Promise<void> {

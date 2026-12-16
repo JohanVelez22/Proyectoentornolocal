@@ -1,0 +1,46 @@
+{
+  "nota": "Consulta de solo lectura a la API de GitHub (releases/tags/tts-models, activos paginados) y al código de sherpa-onnx v1.13.8 (offline-tts-kokoro-model-config.cc registra --kokoro-model, --kokoro-voices, --kokoro-tokens, --kokoro-data-dir, --kokoro-lang y --kokoro-length-scale; con --kokoro-lang y sin --kokoro-lexicon fonetiza con espeak-ng). Ids de los hablantes de la tabla de k2-fsa.github.io/sherpa/onnx/tts/pretrained_models/kokoro.html (kokoro-multi-lang-v1_0).",
+  "repo": "k2-fsa/sherpa-onnx",
+  "tag": "tts-models",
+  "paquetes": [
+    {
+      "id": "kokoro-multi-lang-v1_0",
+      "name": "kokoro-multi-lang-v1_0.tar.bz2",
+      "size": 349886476,
+      "digest": "sha256:60703707bc05ccd48d60e1eb723f38b07d6e474795a0b6a588d7220400e0f7a4",
+      "url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/kokoro-multi-lang-v1_0.tar.bz2"
+    }
+  ],
+  "hablantes": {
+    "af_bella": 2,
+    "af_heart": 3,
+    "am_fenrir": 14,
+    "am_michael": 16,
+    "bf_emma": 21,
+    "bm_george": 26,
+    "ef_dora": 28,
+    "em_alex": 29,
+    "ff_siwis": 30,
+    "if_sara": 35,
+    "im_nicola": 36,
+    "pf_dora": 42,
+    "pm_alex": 43,
+    "em_santa": 53,
+    "hf_alpha": 31,
+    "hf_beta": 32,
+    "hm_omega": 33,
+    "hm_psi": 34,
+    "zf_xiaoxiao": 47,
+    "zf_xiaoyi": 48,
+    "zm_yunjian": 49,
+    "zm_yunxi": 50
+  },
+  "notaP4a": "10-dic-2026: sid de la tabla id2speaker de scripts/kokoro/v1.0/generate_voices_bin.py (tag v1.13.8). Hindi: --kokoro-lang=hi (espeak-ng). Chino: kokoro-multi-lang-lexicon.cc separa los ideogramas U+4E00–U+9FFF y los busca en el léxico, así que va con --kokoro-lexicon=lexicon-us-en.txt,lexicon-zh.txt y --tts-rule-fsts=phone-zh.fst,date-zh.fst,number-zh.fst (la orden de ejemplo de la documentación de kokoro-multi-lang-v1_0), sin --kokoro-lang. Japonés: los hablantes existen pero NO se ofrecen (la v1.13.8 no trae fonetizador de japonés: los kanji van al léxico chino).",
+  "noOfrecidos": {
+    "jf_alpha": 37,
+    "jf_gongitsune": 38,
+    "jf_nezumi": 39,
+    "jf_tebukuro": 40,
+    "jm_kumo": 41
+  }
+}

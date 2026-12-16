@@ -30,7 +30,7 @@ export interface PresetCompatible {
 }
 
 /**
- * Proveedores compatibles con OpenAI. Kilo, OmniRouter y FreeLLMAPI se verificaron en su
+ * Proveedores compatibles con OpenAI. Kilo, OmniRoute y FreeLLMAPI se verificaron en su
  * documentación oficial (D2); los dos últimos corren en el equipo del usuario, así que se usa
  * 127.0.0.1 (equivale al `localhost` de su documentación) y el puerto por defecto.
  */
@@ -42,19 +42,73 @@ export const PRESETS_COMPATIBLES: readonly PresetCompatible[] = [
     gratis: true,
   },
   {
+    nombre: 'NVIDIA',
+    urlBase: 'https://integrate.api.nvidia.com/v1',
+    documentacion: 'https://build.nvidia.com/',
+  },
+  {
     nombre: 'Groq',
     urlBase: 'https://api.groq.com/openai/v1',
     documentacion: 'https://console.groq.com/docs/openai',
+    gratis: true,
   },
   {
     nombre: 'Mistral',
     urlBase: 'https://api.mistral.ai/v1',
     documentacion: 'https://docs.mistral.ai/api/',
+    gratis: true,
+  },
+  {
+    nombre: 'Google Gemini',
+    urlBase: 'https://generativelanguage.googleapis.com/v1beta/openai/',
+    documentacion: 'https://ai.google.dev/gemini-api/docs/openai',
+    gratis: true,
+  },
+  {
+    nombre: 'Cerebras',
+    urlBase: 'https://api.cerebras.ai/v1',
+    documentacion: 'https://inference-docs.cerebras.ai/resources/openai',
+    gratis: true,
+  },
+  {
+    nombre: 'Hugging Face',
+    urlBase: 'https://router.huggingface.co/v1',
+    documentacion: 'https://huggingface.co/docs/inference-providers/index',
+  },
+  {
+    // La dirección lleva el identificador de la cuenta: hay que sustituir ID_DE_CUENTA.
+    nombre: 'Cloudflare Workers AI',
+    urlBase: 'https://api.cloudflare.com/client/v4/accounts/ID_DE_CUENTA/ai/v1',
+    documentacion:
+      'https://developers.cloudflare.com/workers-ai/configuration/open-ai-compatibility/',
+    gratis: true,
+  },
+  {
+    // P11: capa gratuita con su propia clave; dirección de su documentación oficial.
+    nombre: 'SambaNova',
+    urlBase: 'https://api.sambanova.ai/v1',
+    documentacion: 'https://docs.sambanova.ai/',
+    gratis: true,
+  },
+  {
+    // P11: la clave de prueba de Cohere es gratuita (con límites); API de compatibilidad con OpenAI.
+    nombre: 'Cohere',
+    urlBase: 'https://api.cohere.ai/compatibility/v1',
+    documentacion: 'https://docs.cohere.com/docs/compatibility-api',
+    gratis: true,
   },
   {
     nombre: 'DeepSeek',
     urlBase: 'https://api.deepseek.com/v1',
     documentacion: 'https://api-docs.deepseek.com/',
+  },
+  {
+    // Ollama habla el protocolo de OpenAI en su propio puerto (la IA local de WolfCore Dev lo usa
+    // por su API nativa; esta plantilla es para quien lo quiere como un proveedor más).
+    nombre: 'Ollama',
+    urlBase: 'http://127.0.0.1:11434/v1',
+    documentacion: 'https://docs.ollama.com/api/openai-compatibility',
+    gratis: true,
   },
   {
     nombre: 'LM Studio',
@@ -68,9 +122,9 @@ export const PRESETS_COMPATIBLES: readonly PresetCompatible[] = [
     gratis: true,
   },
   {
-    nombre: 'OmniRouter',
+    nombre: 'OmniRoute',
     urlBase: 'http://127.0.0.1:20128/v1',
-    documentacion: 'https://github.com/diegosouzapw/OmniRoute',
+    documentacion: 'https://github.com/cheaper-inference/OmniRoute',
     gratis: true,
   },
   {
@@ -80,6 +134,129 @@ export const PRESETS_COMPATIBLES: readonly PresetCompatible[] = [
     gratis: true,
   },
 ];
+
+/**
+ * OmniRoute (pasarela local compatible con OpenAI, paquete npm `omniroute`, MIT). La URL y el puerto
+ * son los que documenta su README; el núcleo tiene la misma copia (una prueba las compara).
+ */
+export const URL_BASE_OMNIROUTE = 'http://127.0.0.1:20128/v1';
+export const DOC_OMNIROUTE = 'https://github.com/cheaper-inference/OmniRoute';
+export const COMANDO_INSTALAR_OMNIROUTE = 'npm install -g omniroute';
+
+/**
+ * Guía rápida de un proveedor en la nube con capa gratuita o créditos: dónde se crea la clave, qué
+ * modelo probar primero y cuándo se comprobó su dirección en la documentación oficial. El nombre es
+ * el de su plantilla en `PRESETS_COMPATIBLES` (la dirección sale de allí, no se repite). Los límites
+ * cambian a menudo: su texto (en `textos.exploradorIa.nube.limites`) es una orientación y la
+ * documentación oficial manda.
+ */
+export interface GuiaNubeProveedor {
+  /** Clave del texto de límites y de `data-testid`. */
+  id: string;
+  /** Nombre de la plantilla (`PRESETS_COMPATIBLES`). */
+  preset: string;
+  /** Página oficial donde se crea la clave. */
+  claveUrl: string;
+  /** Modelo gratuito (o de prueba) recomendado para empezar. */
+  modelo: string;
+  /** Día (AAAA-MM-DD) en que se confirmó la dirección en la documentación oficial. */
+  verificado: string;
+  /** Sin pagar nada: «gratis»; con créditos o cuota limitada: «creditos». */
+  tipo: 'gratis' | 'creditos';
+  /**
+   * P11: su capa gratuita puede usar lo que se envía para mejorar sus modelos (Google lo dice en
+   * las condiciones de la capa gratuita de Gemini; en OpenRouter depende del proveedor que sirve
+   * cada modelo «:free»). Se avisa en su tarjeta.
+   */
+  entrena?: boolean;
+}
+
+export const GUIAS_NUBE: readonly GuiaNubeProveedor[] = [
+  {
+    id: 'gemini',
+    preset: 'Google Gemini',
+    claveUrl: 'https://aistudio.google.com/apikey',
+    modelo: 'gemini-flash-latest',
+    verificado: '2026-12-03',
+    tipo: 'gratis',
+    entrena: true,
+  },
+  {
+    id: 'groq',
+    preset: 'Groq',
+    claveUrl: 'https://console.groq.com/keys',
+    modelo: 'llama-3.3-70b-versatile',
+    verificado: '2026-12-03',
+    tipo: 'gratis',
+  },
+  {
+    id: 'openrouter',
+    preset: 'OpenRouter',
+    claveUrl: 'https://openrouter.ai/settings/keys',
+    modelo: 'meta-llama/llama-3.3-70b-instruct:free',
+    verificado: '2026-12-03',
+    tipo: 'gratis',
+    entrena: true,
+  },
+  {
+    id: 'mistral',
+    preset: 'Mistral',
+    claveUrl: 'https://console.mistral.ai/api-keys',
+    modelo: 'mistral-small-latest',
+    verificado: '2026-12-03',
+    tipo: 'gratis',
+  },
+  {
+    id: 'cerebras',
+    preset: 'Cerebras',
+    claveUrl: 'https://cloud.cerebras.ai/',
+    modelo: 'gpt-oss-120b',
+    verificado: '2026-12-03',
+    tipo: 'gratis',
+  },
+  {
+    id: 'huggingface',
+    preset: 'Hugging Face',
+    claveUrl: 'https://huggingface.co/settings/tokens/new?tokenType=fineGrained',
+    modelo: 'deepseek-ai/DeepSeek-V4.1-Flash',
+    verificado: '2026-12-03',
+    tipo: 'creditos',
+  },
+  {
+    id: 'cloudflare',
+    preset: 'Cloudflare Workers AI',
+    claveUrl: 'https://dash.cloudflare.com/profile/api-tokens',
+    modelo: '@cf/meta/llama-3.3-70b-instruct-fp8-fast',
+    verificado: '2026-12-03',
+    tipo: 'gratis',
+  },
+  {
+    id: 'nvidia',
+    preset: 'NVIDIA',
+    claveUrl: 'https://build.nvidia.com/settings/api-keys',
+    modelo: 'meta/llama-3.3-70b-instruct',
+    verificado: '2026-12-03',
+    tipo: 'creditos',
+  },
+];
+
+/**
+ * «Free LLM API» (P11): FreeLLMAPI, un enrutador de código abierto (MIT) que la persona instala en
+ * su equipo y que reúne en una dirección las capas gratuitas de varios proveedores con las claves
+ * PROPIAS de cada quien (no reparte claves ajenas). Dirección, puerto y modelo `auto` son los de su
+ * README, comprobados el día indicado; se usa 127.0.0.1 (equivale a su `localhost`).
+ */
+export const FREE_LLM_API = {
+  preset: 'FreeLLMAPI',
+  modelo: 'auto',
+  repositorio: 'https://github.com/tashfeenahmed/freellmapi',
+  verificado: '2026-12-14',
+} as const;
+
+/** Dirección base de una guía (la de su plantilla). */
+export function urlBaseDeGuia(g: GuiaNubeProveedor): string {
+  return PRESETS_COMPATIBLES.find((p) => p.nombre === g.preset)?.urlBase ?? '';
+}
 
 /** Enlace a la documentación oficial del preset elegido (null si no hay preset). */
 export function documentacionDePreset(nombre: string | null): string | null {
@@ -104,6 +281,29 @@ export const TIPOS_CON_CLAVE: ReadonlySet<TipoProveedorIa> = new Set([
   'openai',
   'anthropic',
 ]);
+
+/**
+ * La misma regla que `validarUrlBase` del núcleo (se vuelve a comprobar allí): `https://`, o `http://`
+ * solo hacia 127.0.0.1 o [::1]; sin usuario, espacios, consulta ni fragmento.
+ */
+export function urlBaseValida(url: string): boolean {
+  let u: URL;
+  try {
+    u = new URL(url);
+  } catch {
+    return false;
+  }
+  const local = u.hostname === '127.0.0.1' || u.hostname === '[::1]';
+  return !(
+    (u.protocol !== 'https:' && !(u.protocol === 'http:' && local)) ||
+    u.username !== '' ||
+    u.password !== '' ||
+    u.search !== '' ||
+    u.hash !== '' ||
+    url.includes('@') ||
+    /[\s\\]/.test(url)
+  );
+}
 
 /** URL que usará el proveedor (la escrita o la del tipo), sin barra final. */
 export function urlEfectiva(p: Pick<ProveedorIaPublico, 'tipo' | 'urlBase'>): string | null {
@@ -130,4 +330,59 @@ export function idDeNombre(nombre: string, tipo: string, existentes: readonly st
   let id = base;
   for (let i = 2; existentes.includes(id); i++) id = `${base}-${i}`;
   return id;
+}
+
+/** Agentes que puede llevar un combo (ids del núcleo, `IDS_AGENTE`) y su nombre propio. */
+export const AGENTES_COMBO: readonly { id: string; nombre: string }[] = [
+  { id: 'claude-code', nombre: 'Claude Code' },
+  { id: 'codex', nombre: 'Codex CLI' },
+  { id: 'hermes', nombre: 'Hermes Agent' },
+  { id: 'opencode', nombre: 'Opencode' },
+  { id: 'gemini-cli', nombre: 'Gemini CLI' },
+  { id: 'qwen-code', nombre: 'Qwen Code' },
+  { id: 'copilot-cli', nombre: 'GitHub Copilot CLI' },
+  { id: 'antigravity', nombre: 'Antigravity CLI' },
+];
+
+/** Nombre del agente de un combo (o su id si no se conoce). */
+export const nombreAgenteCombo = (id: string): string =>
+  AGENTES_COMBO.find((a) => a.id === id)?.nombre ?? id;
+
+/** ¿IPv4 privada (10/8, 172.16/12, 192.168/16), de enlace local (169.254/16) o CGNAT (100.64/10)? */
+function ipv4Privada(a: number, b: number): boolean {
+  return (
+    a === 10 ||
+    (a === 172 && b >= 16 && b <= 31) ||
+    (a === 192 && b === 168) ||
+    (a === 169 && b === 254) ||
+    // CGNAT (100.64.0.0/10): redes compartidas de operador y de VPN (p. ej. Tailscale).
+    (a === 100 && b >= 64 && b <= 127)
+  );
+}
+
+/**
+ * ¿La URL base apunta a un equipo de la red local o a una dirección de enlace local? Cubre
+ * 10/8, 172.16/12, 192.168/16, 169.254/16, 100.64/10 (CGNAT), fc00::/7 y fe80::/10 (también IPv4 dentro de IPv6).
+ * El bucle local (127.0.0.1, ::1, localhost) no cuenta: es el caso normal de los servidores
+ * locales. Un nombre de host no se resuelve: solo se mira la dirección escrita.
+ */
+export function hostPrivadoDe(url: string): boolean {
+  let host: string;
+  try {
+    host = new URL(url).hostname.toLowerCase();
+  } catch {
+    return false;
+  }
+  const v4 = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.exec(host);
+  if (v4) return ipv4Privada(Number(v4[1]), Number(v4[2]));
+  if (!host.startsWith('[') || !host.endsWith(']')) return false;
+  const v6 = host.slice(1, -1);
+  // IPv4 dentro de IPv6 (`::ffff:a00:1` es 10.0.0.1).
+  const mapeada = /^::ffff:([0-9a-f]{1,4}):([0-9a-f]{1,4})$/.exec(v6);
+  if (mapeada) {
+    const alta = parseInt(mapeada[1]!, 16);
+    return ipv4Privada(alta >> 8, alta & 0xff);
+  }
+  const primero = parseInt(v6.split(':')[0] || '0', 16);
+  return (primero & 0xfe00) === 0xfc00 || (primero & 0xffc0) === 0xfe80;
 }

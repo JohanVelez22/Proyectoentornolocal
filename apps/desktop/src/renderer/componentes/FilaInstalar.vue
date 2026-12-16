@@ -1,19 +1,25 @@
 <script setup lang="ts">
-import { CloudDownload } from '@vicons/ionicons5';
+import { CloudDownloadOutline } from '@vicons/ionicons5';
 import { fuenteFirmaDe } from '@pel/core';
 import { NButton, NIcon, NProgress, NTag, type SelectOption } from 'naive-ui';
 import Desplegable from './Desplegable.vue';
+import LogoTecnologia from './LogoTecnologia.vue';
+import PasoNgrokCuenta from './PasoNgrokCuenta.vue';
 import { computed, onMounted, ref } from 'vue';
-import type { ProgresoInstalacion, VersionDisponible } from '../../shared/api';
+import type { ListadoVersiones, ProgresoInstalacion, VersionDisponible } from '../../shared/api';
 import { api } from '../api';
 import { useAccion } from '../composables/useAccion';
 import { textos as tx } from '../i18n';
 import { useServicios, type InstalableCatalogo } from '../stores/servicios';
 import { useRouter } from 'vue-router';
-import { esServicioConVersiones, useVersiones } from '../stores/versiones';
-import { destinoVersion } from '../utilidades/foco';
+import { esServicioConVersiones, origenCatalogo, useVersiones } from '../stores/versiones';
+import { destinoVersion, focoInstalar } from '../utilidades/foco';
 
-const props = defineProps<{ servicio: InstalableCatalogo }>();
+const props = defineProps<{
+  servicio: InstalableCatalogo;
+  /** En «Agregar un servicio»: para qué sirve, en lugar de las versiones ya instaladas. */
+  paraQue?: string;
+}>();
 
 const t = tx.instalar;
 const textos = computed(() => t.servicios[props.servicio]);
@@ -23,6 +29,14 @@ const { ejecutar, ocupado } = useAccion();
 const router = useRouter();
 const pestanaVersiones = useVersiones();
 const versiones = ref<VersionDisponible[] | null>(null);
+/** De dónde salió la lista: sin conexión se avisa en el propio desplegable (M9). */
+const origenLista = ref<Pick<ListadoVersiones, 'origen' | 'fecha'> | null>(null);
+const avisoCatalogo = computed(() => {
+  if (!origenLista.value) return '';
+  const o = origenCatalogo(origenLista.value);
+  if (o.tipo === 'vivo') return '';
+  return o.tipo === 'cache' ? t.catalogoCache(o.horas) : t.catalogoFijo;
+});
 
 /** Huella fuerte (SHA-256/512, o se pide a la fuente al instalar) o firma PGP de la fuente. */
 const conHuella = (v: VersionDisponible): boolean =>
@@ -69,7 +83,10 @@ const estadoBarra = computed(() =>
 async function cargarVersiones(mostrar: boolean): Promise<void> {
   if (!mostrar || versiones.value || ocupado('versiones')) return;
   const r = await ejecutar('versiones', () => api().instalador.listarVersiones(props.servicio));
-  if (r) versiones.value = r.versiones;
+  if (r) {
+    versiones.value = r.versiones;
+    origenLista.value = { origen: r.origen, fecha: r.fecha };
+  }
 }
 
 async function instalar(): Promise<void> {
@@ -112,11 +129,14 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="fila">
+  <div class="fila" :data-foco="focoInstalar(servicio)">
     <div class="info">
-      <strong>{{ textos.nombre }}</strong>
-      <span class="detalle">{{ textos.detalle }}</span>
-      <div class="instalados">
+      <strong class="nombre" :title="paraQue ? textos.detalle : undefined"
+        ><LogoTecnologia :id="servicio" />{{ textos.nombre }}</strong
+      >
+      <span v-if="!paraQue" class="detalle">{{ textos.detalle }}</span>
+      <span v-if="paraQue" class="para-que" data-testid="fila-para-que">{{ paraQue }}</span>
+      <div v-else class="instalados">
         <template v-if="instalados.length">
           <NTag
             v-for="v in instalados"
@@ -146,23 +166,30 @@ onMounted(() => {
         :fallback-option="false"
         @update:show="cargarVersiones"
       >
+        <template v-if="avisoCatalogo" #header>
+          <span class="aviso-catalogo" data-testid="instalar-sin-conexion">{{
+            avisoCatalogo
+          }}</span>
+        </template>
         <template #empty>
           {{ ocupado('versiones') ? t.buscando : t.sinVersiones }}
         </template>
       </Desplegable>
       <NButton
+        type="success"
         size="small"
-        type="primary"
+        ghost
         :disabled="!elegida"
         :loading="instalando"
         @click="instalar"
       >
         <template #icon
-          ><NIcon><CloudDownload /></NIcon
+          ><NIcon><CloudDownloadOutline /></NIcon
         ></template>
         {{ tx.acciones.instalar }}
       </NButton>
     </div>
+    <PasoNgrokCuenta v-if="servicio === 'ngrok'" />
     <div v-if="progreso" class="progreso">
       <div class="progreso-texto">
         <span>{{ t.fases[progreso.fase] }} · {{ progreso.version }}</span>
@@ -203,9 +230,19 @@ onMounted(() => {
   gap: 2px;
   min-width: 0;
 }
+/* Logo de la tecnología alineado con el nombre (el nombre siempre va en texto). */
+.nombre {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--wc-esp-2);
+}
 .detalle {
   font-size: 12px;
   opacity: 0.72;
+}
+.para-que {
+  margin-top: 2px;
+  font-size: var(--wc-texto-sm);
 }
 .instalados {
   display: flex;
@@ -219,6 +256,14 @@ onMounted(() => {
 .ninguno {
   font-size: 12px;
   opacity: 0.72;
+}
+/* Cabecera del menú sin conexión: dice que la lista es la guardada (M9). */
+.aviso-catalogo {
+  display: block;
+  max-width: 320px;
+  font-size: var(--wc-texto-xs);
+  line-height: var(--wc-interlineado-compacto);
+  color: var(--texto-aviso);
 }
 .acciones {
   display: flex;

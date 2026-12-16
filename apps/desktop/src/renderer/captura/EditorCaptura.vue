@@ -5,25 +5,41 @@ import {
   ArrowUndo,
   Brush,
   Close,
+  ColorFillOutline,
   CopyOutline,
   Crop,
+  DocumentTextOutline,
   EyeOffOutline,
   Grid,
   ImageOutline,
+  Navigate,
+  Pencil,
   Remove,
   SaveOutline,
   SquareOutline,
   Text,
+  TrashOutline,
 } from '@vicons/ionicons5';
 import type { Component } from 'vue';
 import type { FormatoCaptura } from '@pel/core';
 import { textos } from '../i18n';
-import { COLORES_DIBUJO, GROSORES_DIBUJO, type HerramientaCaptura } from './herramientasDibujo';
+import {
+  COLORES_DIBUJO,
+  GROSORES_DIBUJO,
+  REALCES_TEXTO,
+  type HerramientaCaptura,
+  type RealceTexto,
+} from './herramientasDibujo';
 
 defineProps<{
+  /** Hay una anotación elegida: se puede borrar desde la barra. */
+  puedeEliminar: boolean;
+  /** La anotación elegida es un texto: se muestra su realce aunque la herramienta no sea Texto. */
+  textoElegido: boolean;
   herramienta: HerramientaCaptura;
   color: string;
   grosor: number;
+  realce: RealceTexto;
   formato: FormatoCaptura;
   puedeDeshacer: boolean;
   puedeRehacer: boolean;
@@ -35,17 +51,21 @@ defineEmits<{
   'update:herramienta': [HerramientaCaptura];
   'update:color': [string];
   'update:grosor': [number];
+  'update:realce': [RealceTexto];
   'update:formato': [FormatoCaptura];
   deshacer: [];
   rehacer: [];
   copiar: [];
   guardar: [];
   alConversor: [];
+  copiarTexto: [];
   reseleccionar: [];
+  eliminar: [];
   cerrar: [];
 }>();
 
 const t = textos.captura;
+const tp = textos.p6.captura;
 
 const HERRAMIENTAS: {
   id: HerramientaCaptura;
@@ -53,10 +73,18 @@ const HERRAMIENTAS: {
   nombre: () => string;
   ayuda?: () => string;
 }[] = [
+  {
+    id: 'seleccionar',
+    icono: Navigate,
+    nombre: () => tp.seleccionar,
+    ayuda: () => tp.seleccionarAyuda,
+  },
+  { id: 'pincel', icono: Pencil, nombre: () => tp.pincel, ayuda: () => tp.pincelAyuda },
+  { id: 'marcador', icono: Brush, nombre: () => t.herramientas.resaltador },
   { id: 'recuadro', icono: SquareOutline, nombre: () => t.herramientas.recuadro },
   { id: 'flecha', icono: ArrowForward, nombre: () => t.herramientas.flecha },
   { id: 'linea', icono: Remove, nombre: () => t.herramientas.linea },
-  { id: 'resaltar', icono: Brush, nombre: () => t.herramientas.resaltador },
+  { id: 'resaltar', icono: ColorFillOutline, nombre: () => tp.resaltarZona },
   { id: 'texto', icono: Text, nombre: () => t.herramientas.texto },
   {
     id: 'pixelar',
@@ -121,6 +149,27 @@ const HERRAMIENTAS: {
       </button>
     </div>
 
+    <div
+      v-if="herramienta === 'texto' || textoElegido"
+      class="grupo"
+      role="group"
+      :aria-label="t.realce.titulo"
+    >
+      <button
+        v-for="r in REALCES_TEXTO"
+        :key="r"
+        type="button"
+        class="boton"
+        :class="{ activo: realce === r }"
+        :title="t.realce[r]"
+        :aria-label="t.realce[r]"
+        :aria-pressed="realce === r"
+        @click="$emit('update:realce', r)"
+      >
+        {{ t.realce[r] }}
+      </button>
+    </div>
+
     <div class="grupo">
       <button
         type="button"
@@ -141,6 +190,17 @@ const HERRAMIENTAS: {
         @click="$emit('rehacer')"
       >
         <ArrowRedo />
+      </button>
+      <button
+        type="button"
+        class="boton"
+        :disabled="!puedeEliminar"
+        :title="tp.eliminar"
+        :aria-label="tp.eliminar"
+        data-testid="captura-eliminar"
+        @click="$emit('eliminar')"
+      >
+        <TrashOutline />
       </button>
       <button
         v-if="puedeReseleccionar"
@@ -198,6 +258,17 @@ const HERRAMIENTAS: {
         @click="$emit('alConversor')"
       >
         <ImageOutline />
+      </button>
+      <button
+        type="button"
+        class="boton"
+        :disabled="ocupado"
+        :title="t.copiarTexto"
+        :aria-label="t.copiarTexto"
+        data-testid="captura-copiar-texto"
+        @click="$emit('copiarTexto')"
+      >
+        <DocumentTextOutline />
       </button>
       <button
         type="button"

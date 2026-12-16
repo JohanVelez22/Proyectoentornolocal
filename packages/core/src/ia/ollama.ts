@@ -1,7 +1,9 @@
 import { readdir, stat, statfs } from 'node:fs/promises';
 import path from 'node:path';
-import type { ProgresoIa } from '../eventos';
-import { forma, numero, objeto, pedirJsonIa } from './http';
+import type { AvanceGeneralIa, ProgresoIa, TiemposDescargaIa } from '../eventos';
+import { interpretarFichaOllama, type FichaModeloOllama } from './fichaModelo';
+import { pedirFlujoIa } from './flujo';
+import { errorEnFlujo, forma, numero, objeto, pedirJsonIa } from './http';
 import {
   ordenarModelos,
   validarModeloIa,
@@ -23,6 +25,67 @@ const MS_SIN_DATOS = 60_000;
 const REGISTRO_POR_DEFECTO = 'https://registry.ollama.ai';
 const MS_REGISTRO = 8_000;
 const MS_ENTRE_EVENTOS = 100; // como mucho 10 eventos por segundo y modelo
+/** Ventana de las muestras con que se calcula la velocidad de descarga. */
+const MS_VENTANA_VELOCIDAD = 5_000;
+/** Tope de capas que se siguen por descarga. */
+const MAX_CAPAS = 64;
+
+type FaseDescarga = 'manifiesto' | 'descarga' | 'verificacion' | 'escritura' | 'fin';
+
+/** Fase de un `status` de `/api/pull` (los textos son los de Ollama, en inglés). */
+export function faseDeEstado(estado: string): FaseDescarga {
+  const e = estado.toLowerCase();
+  if (e === 'success') return 'fin';
+  if (e.startsWith('pulling manifest')) return 'manifiesto';
+  if (e.startsWith('verifying')) return 'verificacion';
+  if (e.startsWith('writing') || e.startsWith('removing')) return 'escritura';
+  return 'descarga';
+}
+
+/**
+ * Suma las capas de un modelo y calcula velocidad y tiempo restante. Ollama informa una capa a la
+ * vez (`digest`, `total`, `completed`); la interfaz quiere el total del modelo, no el de la capa.
+ */
+export class AvanceCapas {
+  private readonly capas = new Map<string, { total: number; completado: number }>();
+  private muestras: { t: number; c: number }[] = [];
+
+  /** Capas que se siguen (tope: un modelo real tiene unas pocas; lo demás se ignora). */
+  get capasGuardadas(): number {
+    return this.capas.size;
+  }
+  get muestrasGuardadas(): number {
+    return this.muestras.length;
+  }
+
+  /** Solo guarda el dato de la capa (barato); la suma y la velocidad salen de `general`. */
+  anotar(clave: string, completado: number, total: number): void {
+    const previa = this.capas.get(clave);
+    if (!previa && this.capas.size >= MAX_CAPAS) return;
+    const c = Math.min(Math.max(completado, previa?.completado ?? 0), total);
+    this.capas.set(clave, { total: Math.max(total, previa?.total ?? 0), completado: c });
+  }
+
+  /** Suma, velocidad y tiempo restante en el instante `t`; se llama solo al emitir un evento. */
+  general(t: number): AvanceGeneralIa {
+    let total = 0;
+    let completado = 0;
+    for (const c of this.capas.values()) {
+      total += c.total;
+      completado += c.completado;
+    }
+    this.muestras.push({ t, c: completado });
+    this.muestras = this.muestras.filter((m) => t - m.t <= MS_VENTANA_VELOCIDAD);
+    const primera = this.muestras[0]!;
+    const dt = (t - primera.t) / 1000;
+    const bytesPorSegundo = dt > 0 && completado >= primera.c ? (completado - primera.c) / dt : 0;
+    const segundosRestantes =
+      bytesPorSegundo > 0 && total >= completado
+        ? Math.ceil((total - completado) / bytesPorSegundo)
+        : null;
+    return { completado, total, bytesPorSegundo: Math.round(bytesPorSegundo), segundosRestantes };
+  }
+}
 
 export interface ModeloOllama {
   nombre: string;
@@ -145,6 +208,24 @@ export class ClienteOllama {
     }));
   }
 
+  /**
+   * Ficha de un modelo instalado (`POST /api/show`, D2b): capacidades, familia, tamaño,
+   * cuantización y contexto. Solo lee; quien la use debe cachearla (`CacheFichasOllama`).
+   */
+  async ficha(nombre: string): Promise<FichaModeloOllama> {
+    this.validar(nombre);
+    const r = await this.llamar(
+      '/api/show',
+      {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ model: nombre }),
+      },
+      MS_LISTA,
+    );
+    return interpretarFichaOllama(await this.leerJson<unknown>(r));
+  }
+
   async borrar(nombre: string): Promise<void> {
     this.validar(nombre);
     const r = await this.llamar(
@@ -219,6 +300,16 @@ export class ClienteOllama {
     }
   }
 
+  /** Carpeta donde Ollama guarda los modelos. */
+  carpetaModelos(): string {
+    return this.op.modelosDir();
+  }
+
+  /** Espacio libre de la unidad donde Ollama guarda los modelos (null si no se pudo medir). */
+  libreModelos(): Promise<number | null> {
+    return this.libre();
+  }
+
   private async libre(): Promise<number | null> {
     // La carpeta de modelos puede no existir aún: se mide la primera que exista hacia arriba.
     let dir = this.op.modelosDir();
@@ -274,6 +365,7 @@ export class ClienteOllama {
         : new ErrorOllama('Descarga cancelada', 'cancelado');
 
     let lector: ReadableStreamDefaultReader<Uint8Array> | undefined;
+    const tInicio = this.ahora();
     try {
       armar();
       let r: RespuestaHttp;
@@ -296,8 +388,15 @@ export class ClienteOllama {
         );
       }
 
+      const tRespuesta = this.ahora();
       lector = r.body.getReader();
       let exito = false;
+      const avance = new AvanceCapas();
+      let hayCapas = false;
+      let primerDato: number | null = null;
+      const acumulado = { manifiesto: 0, descarga: 0, verificacion: 0, escritura: 0 };
+      let faseActual: Exclude<FaseDescarga, 'fin'> = 'manifiesto';
+      let marcaFase = tRespuesta;
       const dec = new TextDecoder('utf-8');
       let resto = '';
       let ultimoEmitido = -Infinity;
@@ -305,7 +404,13 @@ export class ClienteOllama {
 
       const linea = (texto: string): void => {
         if (!texto.trim()) return;
-        let d: { status?: string; completed?: number; total?: number; error?: string };
+        let d: {
+          status?: string;
+          completed?: number;
+          total?: number;
+          error?: string;
+          digest?: string;
+        };
         try {
           d = JSON.parse(texto);
         } catch {
@@ -315,17 +420,28 @@ export class ClienteOllama {
           throw new ErrorOllama(`Ollama no pudo descargar ${nombre}: ${d.error}`);
         }
         if (d.status === 'success') exito = true;
-        const p: ProgresoIa = {
-          modelo: nombre,
-          estado: d.status ?? '',
-          completado: typeof d.completed === 'number' ? d.completed : 0,
-          total: typeof d.total === 'number' ? d.total : 0,
-        };
         const t = this.ahora();
+        primerDato ??= t;
+        const fase = faseDeEstado(d.status ?? '');
+        if (fase !== 'fin') {
+          if (fase !== faseActual) {
+            acumulado[faseActual] += t - marcaFase;
+            faseActual = fase;
+            marcaFase = t;
+          }
+        }
+        const completado = typeof d.completed === 'number' ? d.completed : 0;
+        const total = typeof d.total === 'number' ? d.total : 0;
+        if (total > 0) {
+          avance.anotar(d.digest ?? d.status ?? '', completado, total);
+          hayCapas = true;
+        }
+        const p: ProgresoIa = { modelo: nombre, estado: d.status ?? '', completado, total };
         if (t - ultimoEmitido >= MS_ENTRE_EVENTOS) {
           ultimoEmitido = t;
           pendiente = undefined;
-          this.op.emitir?.(p);
+          // La suma y la velocidad se calculan solo al emitir (como mucho cada 100 ms).
+          this.op.emitir?.(hayCapas ? { ...p, general: avance.general(t) } : p);
         } else {
           pendiente = p;
         }
@@ -351,8 +467,26 @@ export class ClienteOllama {
       if (!exito) {
         throw new ErrorOllama(`Se interrumpió la descarga de ${nombre}; inténtelo de nuevo.`);
       }
-      // Siempre se emite el estado final.
-      if (pendiente) this.op.emitir?.(pendiente);
+      // Siempre se emite el estado final, con los tiempos de cada fase.
+      const fin = this.ahora();
+      acumulado[faseActual] += fin - marcaFase;
+      const tiemposMs: TiemposDescargaIa = {
+        respuesta: tRespuesta - tInicio,
+        primerDato: (primerDato ?? fin) - tInicio,
+        ...acumulado,
+        total: fin - tInicio,
+      };
+      const ultimo: ProgresoIa = pendiente ?? {
+        modelo: nombre,
+        estado: 'success',
+        completado: 0,
+        total: 0,
+      };
+      this.op.emitir?.({
+        ...ultimo,
+        ...(hayCapas ? { general: avance.general(fin) } : {}),
+        tiemposMs,
+      });
     } finally {
       clearTimeout(temporizador);
       if (lector) {
@@ -437,9 +571,15 @@ export function clienteIaOllama(ctx: ContextoCliente): ClienteIa {
           cabeceras: cabeceras(k),
           cuerpo: {
             model: modelo,
-            messages: [{ role: 'user', content: texto }],
+            messages: [
+              ...(o?.sistema ? [{ role: 'system', content: o.sistema }] : []),
+              { role: 'user', content: texto },
+            ],
             stream: false,
-            options: { num_predict: ctx.maxTokens(o) },
+            options: {
+              num_predict: ctx.maxTokens(o),
+              ...(o?.contextoTokens ? { num_ctx: o.contextoTokens } : {}),
+            },
           },
           clave: k,
           ...(o?.senal ? { senal: o.senal } : {}),
@@ -454,6 +594,64 @@ export function clienteIaOllama(ctx: ContextoCliente): ClienteIa {
       return {
         texto: contenido,
         ...(entrada !== undefined && salida !== undefined ? { tokens: { entrada, salida } } : {}),
+      };
+    },
+
+    async chat(clave, modelo, mensajes, o) {
+      validarModeloIa(modelo);
+      const k = ctx.exigirClave(clave);
+      let texto = '';
+      let cortada = false;
+      let entrada: number | undefined;
+      let salida: number | undefined;
+      await pedirFlujoIa({
+        tipo: ctx.tipo,
+        url: `${ctx.base}/api/chat`,
+        formato: 'ndjson',
+        cabeceras: cabeceras(k),
+        cuerpo: {
+          model: modelo,
+          messages: [
+            ...(o?.sistema ? [{ role: 'system', content: o.sistema }] : []),
+            ...mensajes.map((m) => ({
+              role: m.rol === 'usuario' ? 'user' : 'assistant',
+              content: m.texto,
+              ...(m.imagenes?.length ? { images: m.imagenes.map((i) => i.base64) } : {}),
+            })),
+          ],
+          stream: true,
+          options: {
+            num_predict: ctx.maxTokens(o),
+            ...(o?.contextoTokens ? { num_ctx: o.contextoTokens } : {}),
+          },
+          ...(o?.keepAlive && /^\d{1,4}[smh]$/.test(o.keepAlive)
+            ? { keep_alive: o.keepAlive }
+            : {}),
+        },
+        clave: k,
+        ...(o?.senal ? { senal: o.senal } : {}),
+        plazoMs: ctx.plazoMs,
+        ...(o?.plazoInicialMs ? { plazoInicialMs: o.plazoInicialMs } : {}),
+        fetchImpl: ctx.fetchImpl,
+        alDato: (dato) => {
+          const d = objeto(dato);
+          if (d?.error !== undefined && d.error !== null) throw errorEnFlujo(d.error, ctx.tipo, k);
+          const parte = objeto(d?.message)?.content;
+          if (typeof parte === 'string' && parte !== '') {
+            texto += parte;
+            o?.alTexto?.(parte);
+          }
+          if (d?.done === true) {
+            if (d.done_reason === 'length') cortada = true;
+            entrada = numero(d.prompt_eval_count) ?? entrada;
+            salida = numero(d.eval_count) ?? salida;
+          }
+        },
+      });
+      return {
+        texto,
+        ...(entrada !== undefined && salida !== undefined ? { tokens: { entrada, salida } } : {}),
+        ...(cortada ? { cortada } : {}),
       };
     },
   };

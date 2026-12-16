@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { KeyOutline, TrashOutline } from '@vicons/ionicons5';
 import {
+  NAlert,
   NButton,
   NForm,
   NFormItem,
@@ -21,20 +22,27 @@ import { useIa } from '../stores/ia';
 import {
   claveEnmascarada,
   documentacionDePreset,
+  hostPrivadoDe,
   idDeNombre,
   PRESETS_COMPATIBLES,
   TIPOS_CON_CLAVE,
   TIPOS_NUBE,
   URL_POR_DEFECTO,
+  urlBaseValida,
   urlEfectiva,
   type TipoNube,
 } from '../utilidades/ia';
+import { conEj } from '../utilidades/ejemplo';
 
 /**
  * Alta y edición de un proveedor en la nube. La clave se escribe en un campo de contraseña y
  * va directo al proceso principal al guardar; el campo se vacía siempre y nunca se rellena.
  */
-const props = defineProps<{ proveedor: ProveedorIaPublico | null }>();
+const props = defineProps<{
+  proveedor: ProveedorIaPublico | null;
+  /** Plantilla (nombre de un preset compatible) con la que se abre un proveedor nuevo. */
+  presetInicial?: string | null;
+}>();
 const mostrar = defineModel<boolean>('show', { required: true });
 const emit = defineEmits<{ borrarClave: [proveedor: ProveedorIaPublico] }>();
 
@@ -52,6 +60,8 @@ const modelo = ref('');
 /** Solo vive mientras el diálogo está abierto; se vacía al guardar o cerrar. */
 const clave = ref('');
 const intentado = ref(false);
+/** «Avanzado» (dirección del servicio y modelo) se abre solo si ya hay algo escrito al editar. */
+const avanzadoAbierto = ref(false);
 
 const editando = computed(() => props.proveedor !== null);
 const opcionesTipo = computed<SelectOption[]>(() =>
@@ -62,13 +72,28 @@ const opcionesPreset = computed<SelectOption[]>(() => [
   { value: '', label: t.presetOtro },
 ]);
 const enmascarada = computed(() => (props.proveedor ? claveEnmascarada(props.proveedor) : null));
-const errorUrl = computed(() =>
-  tipo.value === 'compatible' && !urlBase.value.trim() ? t.urlObligatoria : null,
+/** La URL (la escrita o la del tipo) apunta a un equipo de la red local o a enlace local. */
+const hostPrivado = computed(() =>
+  hostPrivadoDe(urlBase.value.trim() || (URL_POR_DEFECTO[tipo.value] ?? '')),
 );
-const errorNombre = computed(() => (nombre.value.trim() ? null : t.nombre));
+const errorUrl = computed(() => {
+  const u = urlBase.value.trim();
+  if (!u) return tipo.value === 'compatible' ? t.urlObligatoria : null;
+  // La misma regla que el proceso principal: así el error sale junto al campo y no como un aviso genérico.
+  return urlBaseValida(u) ? null : t.urlInvalida;
+});
+const errorNombre = computed(() => (nombre.value.trim() ? null : t.nombreObligatorio));
+/** Tope de la clave: las reales miden decenas de caracteres; más de esto es haber pegado de más. */
+const MAX_CLAVE = 512;
+const errorClave = computed(() => {
+  const c = clave.value;
+  if (c.length > MAX_CLAVE) return t.claveLarga;
+  // Si lleva un blanco o letras fuera de ASCII, el proceso principal la rechazaría al guardar.
+  return c !== '' && !/^[!-~]+$/.test(c.trim()) ? t.claveMalFormada : null;
+});
 const placeholderUrl = computed(() => URL_POR_DEFECTO[tipo.value] ?? 'https://');
 const documentacion = computed(() => documentacionDePreset(preset.value));
-const valido = computed(() => !errorUrl.value && !errorNombre.value);
+const valido = computed(() => !errorUrl.value && !errorNombre.value && !errorClave.value);
 
 watch(mostrar, (v) => {
   clave.value = '';
@@ -79,7 +104,14 @@ watch(mostrar, (v) => {
   nombre.value = p?.nombre ?? textos.ia.tipos['openai'] ?? 'OpenAI';
   urlBase.value = p?.urlBase ?? '';
   modelo.value = p?.modelo ?? '';
+  avanzadoAbierto.value = !!p && (!!p.urlBase || !!p.modelo);
   preset.value = null;
+  // Una plantilla de la guía: proveedor compatible ya relleno (solo falta la clave).
+  const inicial = props.presetInicial;
+  if (!p && inicial && PRESETS_COMPATIBLES.some((x) => x.nombre === inicial)) {
+    tipo.value = 'compatible';
+    preset.value = inicial;
+  }
 });
 
 // Un tipo nuevo cambia el nombre sugerido solo si seguía el del tipo anterior.
@@ -147,6 +179,8 @@ async function guardarConfig(c: ConfigProveedorIa): Promise<boolean> {
 
 async function guardar(): Promise<void> {
   intentado.value = true;
+  // La dirección de un proveedor no compatible vive en «Avanzado»: se abre para que se vea el error.
+  if (errorUrl.value) avanzadoAbierto.value = true;
   if (!valido.value || ocupado('guardar')) return;
   const c = datos();
   // La clave sale del campo ya mismo: aunque algo falle, no queda en la pantalla.
@@ -204,11 +238,18 @@ function borrarClave(): void {
       </NFormItem>
       <NFormItem
         :label="t.nombre"
+        :feedback="intentado && errorNombre ? errorNombre : undefined"
         :validation-status="intentado && errorNombre ? 'error' : undefined"
       >
-        <NInput v-model:value="nombre" :maxlength="60" />
+        <NInput
+          v-model:value="nombre"
+          :maxlength="60"
+          :placeholder="conEj('OpenRouter')"
+          :input-props="{ 'aria-invalid': intentado && errorNombre !== null }"
+        />
       </NFormItem>
       <NFormItem
+        v-if="tipo === 'compatible'"
         :label="t.urlBase"
         :feedback="intentado && errorUrl ? errorUrl : t.urlAyuda"
         :validation-status="intentado && errorUrl ? 'error' : undefined"
@@ -221,28 +262,23 @@ function borrarClave(): void {
           class="mono"
         />
       </NFormItem>
-      <NFormItem :label="t.modelo" :feedback="t.modeloAyuda">
-        <NInput
-          v-model:value="modelo"
-          :maxlength="200"
-          :input-props="{ spellcheck: false, autocomplete: 'off' }"
-          class="mono"
-        />
-      </NFormItem>
       <NFormItem
         :label="t.clave"
         :feedback="
-          enmascarada
-            ? t.claveGuardada(enmascarada)
-            : TIPOS_CON_CLAVE.has(tipo)
-              ? t.claveAyuda
-              : t.claveOpcional
+          errorClave
+            ? errorClave
+            : enmascarada
+              ? t.claveGuardada(enmascarada)
+              : TIPOS_CON_CLAVE.has(tipo)
+                ? t.claveAyuda
+                : t.claveOpcional
         "
+        :validation-status="errorClave ? 'error' : undefined"
       >
         <NInput
           v-model:value="clave"
           type="password"
-          :maxlength="4096"
+          :maxlength="MAX_CLAVE + 1"
           :placeholder="t.claveNueva"
           :input-props="{ spellcheck: false, autocomplete: 'off' }"
           class="mono"
@@ -253,11 +289,46 @@ function borrarClave(): void {
         </NInput>
       </NFormItem>
       <p v-if="enmascarada" class="ayuda">{{ t.claveAyuda }}</p>
+      <!-- Lo que casi nunca hace falta tocar (G2i): dirección del servicio y modelo. -->
+      <details
+        class="avanzado"
+        data-avanzado
+        :open="avanzadoAbierto"
+        @toggle="avanzadoAbierto = ($event.target as HTMLDetailsElement).open"
+      >
+        <summary>{{ t.avanzado }}</summary>
+        <NFormItem
+          v-if="tipo !== 'compatible'"
+          :label="t.urlBase"
+          :feedback="intentado && errorUrl ? errorUrl : t.urlAyuda"
+          :validation-status="intentado && errorUrl ? 'error' : undefined"
+        >
+          <NInput
+            v-model:value="urlBase"
+            :maxlength="500"
+            :placeholder="placeholderUrl"
+            :input-props="{ spellcheck: false, autocomplete: 'off' }"
+            class="mono"
+          />
+        </NFormItem>
+        <NAlert v-if="hostPrivado" type="warning" class="aviso-host">
+          {{ textos.iaProyecto.hostPrivado }}
+        </NAlert>
+        <NFormItem :label="t.modelo" :feedback="t.modeloAyuda">
+          <NInput
+            v-model:value="modelo"
+            :maxlength="200"
+            :placeholder="conEj('gpt-4o-mini')"
+            :input-props="{ spellcheck: false, autocomplete: 'off' }"
+            class="mono"
+          />
+        </NFormItem>
+      </details>
       <button type="submit" hidden />
     </NForm>
     <template #footer>
       <div class="pie">
-        <NButton v-if="enmascarada" quaternary type="error" size="small" @click="borrarClave">
+        <NButton v-if="enmascarada" ghost type="error" size="small" @click="borrarClave">
           <template #icon
             ><NIcon><TrashOutline /></NIcon
           ></template>
@@ -276,6 +347,19 @@ function borrarClave(): void {
 </template>
 
 <style scoped>
+.avanzado {
+  margin-top: var(--wc-esp-3);
+  margin-bottom: var(--wc-esp-3);
+}
+.avanzado summary {
+  cursor: pointer;
+  margin-bottom: var(--wc-esp-2);
+  font-size: var(--wc-texto-sm);
+  font-weight: 600;
+}
+.aviso-host {
+  margin-bottom: var(--wc-esp-3);
+}
 .mono :deep(input) {
   font-family: var(--fuente-mono);
 }

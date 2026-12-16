@@ -163,17 +163,24 @@ const estiloTarjeta = computed(() => {
         <div aria-live="polite" aria-atomic="true">
           <h2 id="recorrido-titulo">{{ texto.titulo }}</h2>
           <p id="recorrido-texto" class="texto">{{ texto.texto }}</p>
+          <!-- La animación de inicio se menciona en el último paso, sin añadir pasos (D56). -->
+          <p v-if="esUltimo" class="texto" data-nota-animacion>{{ t.animacionNota }}</p>
         </div>
         <ol class="puntos" aria-hidden="true">
           <li v-for="(p, i) in PASOS_RECORRIDO" :key="p.id" :class="{ activo: i === actual }" />
         </ol>
         <div class="botones">
-          <NButton quaternary size="small" @click="cerrar">{{ t.saltar }}</NButton>
+          <!-- En el último paso «Saltar» sobra: «Empezar» ya cierra. -->
+          <!-- Orden habitual (QA 0.2.2, R-07): «Saltar» y «Anterior» a la izquierda; «Ir a X»
+               (secundario, misma variante que la fila) y «Siguiente» (primario) a la derecha. -->
+          <NButton v-if="!esUltimo" ghost size="small" @click="cerrar">{{ t.saltar }}</NButton>
+          <NButton v-if="actual > 0" size="small" data-anterior @click="actual--">{{
+            t.anterior
+          }}</NButton>
           <span class="espacio" />
-          <NButton v-if="destino && !esUltimo" size="small" secondary @click="ir">
+          <NButton v-if="destino && !esUltimo" size="small" ghost data-ir @click="ir">
             {{ t.ir(destino.nombre) }}
           </NButton>
-          <NButton v-if="actual > 0" size="small" @click="actual--">{{ t.anterior }}</NButton>
           <NButton v-if="!esUltimo" type="primary" size="small" data-principal @click="actual++">
             {{ t.siguiente }}
           </NButton>
@@ -181,7 +188,8 @@ const estiloTarjeta = computed(() => {
             {{ t.terminar }}
           </NButton>
         </div>
-        <p class="pista">{{ t.reabrir }}</p>
+        <!-- El último paso ya dice cómo volver a verlo: no se repite. -->
+        <p v-if="!esUltimo" class="pista">{{ t.reabrir }}</p>
       </div>
     </div>
   </Teleport>
@@ -240,7 +248,7 @@ const estiloTarjeta = computed(() => {
   justify-content: space-between;
 }
 .numero {
-  font-size: 11.5px;
+  font-size: var(--wc-texto-xs);
   text-transform: uppercase;
   letter-spacing: 0.06em;
   color: var(--rec-suave);
@@ -308,7 +316,7 @@ h2 {
 }
 .pista {
   margin: 10px 0 0;
-  font-size: 11.5px;
+  font-size: var(--wc-texto-xs);
   color: var(--rec-suave);
 }
 @media (prefers-reduced-motion: reduce) {

@@ -925,11 +925,11 @@ describe('servidor de órdenes de la CLI (D31): con el núcleo', () => {
     // Una carpeta que no existe.
     const no = await llamar(c, 'vincular', { carpeta: path.join(dir, 'no-existe') });
     expect(no.json.error.codigo).toBe('cli.carpeta_invalida');
-    // Un dominio que no es .test lo rechaza el mismo gestor de sitios de la interfaz.
+    // Un dominio público (.com) lo rechaza el mismo gestor de sitios de la interfaz: necesita confirmación explícita.
     const otro = path.join(dir, 'otro');
     await mkdir(otro);
     const malo = await llamar(c, 'vincular', { carpeta: otro, dominio: 'otro.com' });
-    expect(malo.json.error.codigo).toBe('cli.argumentos_invalidos');
+    expect(malo.json.error.codigo).toBe('sitios.dominio_publico_sin_confirmar');
   });
 
   it('`vigilar` y `asegurar` usan las mismas operaciones que la interfaz', async () => {

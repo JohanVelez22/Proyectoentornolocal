@@ -42,7 +42,7 @@ const ctx = (id: (typeof IDS_CAPTADOR)[number], puerto = 1025): CtxServicio => {
 beforeEach(() => {
   base = mkdtempSync(path.join(os.tmpdir(), 'pel-capt2-'));
 });
-afterEach(() => rmSync(base, { recursive: true, force: true }));
+afterEach(() => rmSync(base, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }));
 
 describe('puerto SMTP común y configuración antigua', () => {
   it('por defecto 1025 y un config.json anterior a D21 se lee con Mailpit y su puerto', async () => {

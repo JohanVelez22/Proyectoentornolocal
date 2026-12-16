@@ -40,6 +40,9 @@ const necesitaClave = computed(
   () => TIPOS_CON_CLAVE.has(props.proveedor.tipo) && !props.proveedor.clave.configurada,
 );
 const url = computed(() => urlEfectiva(props.proveedor));
+const esLocal = computed(() =>
+  /^http:\/\/(?:127\.0\.0\.1|\[::1\])(?::\d+)?(?:\/|$)/.test(url.value ?? ''),
+);
 
 const modelo = ref<string | null>(props.proveedor.modelo);
 const verSoloGratis = ref(false);
@@ -70,7 +73,7 @@ function pedirMensaje(): void {
 </script>
 
 <template>
-  <article class="tarjeta" :aria-busy="probando || enviando">
+  <article class="tarjeta wc-tarjeta-tema wc-tarjeta-tema--fija" :aria-busy="probando || enviando">
     <header class="cabeza">
       <span class="icono"
         ><NIcon :size="18"><CloudDone /></NIcon
@@ -79,6 +82,10 @@ function pedirMensaje(): void {
         <strong>{{ proveedor.nombre }}</strong>
         <span class="tenue">{{ textos.ia.tipos[proveedor.tipo] ?? proveedor.tipo }}</span>
       </div>
+      <!-- Un proveedor en 127.0.0.1 (LM Studio, Ollama…) es local: no es nube ni cuesta nada. -->
+      <NTag v-if="esLocal" size="small" :bordered="false" type="info" data-local>
+        {{ textos.lmStudio.local }}
+      </NTag>
       <NTag v-if="clave" size="small" :bordered="false" type="success" class="mono">
         {{ clave }}
       </NTag>
@@ -143,7 +150,7 @@ function pedirMensaje(): void {
         <template #trigger>
           <NButton
             size="small"
-            secondary
+            ghost
             :disabled="!modelo || necesitaClave"
             :loading="enviando"
             @click="pedirMensaje"
@@ -175,8 +182,7 @@ function pedirMensaje(): void {
         <template #trigger>
           <NButton
             size="small"
-            type="primary"
-            secondary
+            ghost
             :loading="probando"
             :disabled="necesitaClave"
             @click="emit('probar')"
@@ -189,20 +195,20 @@ function pedirMensaje(): void {
         </template>
         {{ t.probarConexionAyuda }}
       </NTooltip>
-      <NButton size="small" secondary :disabled="necesitaClave" @click="emit('usar')">
+      <NButton size="small" ghost :disabled="necesitaClave" @click="emit('usar')">
         <template #icon
           ><NIcon><DocumentText /></NIcon
         ></template>
         {{ t.usar }}
       </NButton>
       <span class="separador" />
-      <NButton size="small" quaternary @click="emit('editar')">
+      <NButton size="small" ghost @click="emit('editar')">
         <template #icon
           ><NIcon><CreateOutline /></NIcon
         ></template>
         {{ t.editar }}
       </NButton>
-      <NButton size="small" quaternary type="error" @click="emit('borrar')">
+      <NButton size="small" ghost type="error" @click="emit('borrar')">
         <template #icon
           ><NIcon><TrashOutline /></NIcon
         ></template>
@@ -216,24 +222,20 @@ function pedirMensaje(): void {
 .tarjeta {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  padding: 14px 16px;
-  border-radius: 12px;
-  border: 1px solid rgba(128, 128, 128, 0.2);
-  background: rgba(128, 128, 128, 0.03);
+  gap: var(--wc-esp-2);
   min-width: 0;
 }
 .cabeza {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: var(--wc-esp-2);
 }
 .icono {
   display: grid;
   place-items: center;
   width: 32px;
   height: 32px;
-  border-radius: 9px;
+  border-radius: var(--wc-radio-md);
   background: rgba(128, 128, 128, 0.1);
   flex: none;
 }
@@ -244,13 +246,13 @@ function pedirMensaje(): void {
   min-width: 0;
 }
 .titulo strong {
-  font-size: 14px;
+  font-size: var(--wc-texto-md);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 .tenue {
-  font-size: 12px;
+  font-size: var(--wc-texto-xs);
   opacity: 0.72;
 }
 .mono {
@@ -259,18 +261,18 @@ function pedirMensaje(): void {
 .datos {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 8px 14px;
+  gap: var(--wc-esp-2) var(--wc-esp-3);
   margin: 0;
 }
 .datos dt {
-  font-size: 11px;
+  font-size: var(--wc-texto-xs);
   text-transform: uppercase;
   letter-spacing: 0.04em;
   opacity: 0.72;
 }
 .datos dd {
   margin: 2px 0 0;
-  font-size: 12.5px;
+  font-size: var(--wc-texto-sm);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -279,8 +281,8 @@ function pedirMensaje(): void {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 4px 10px;
-  font-size: 12.5px;
+  gap: var(--wc-esp-1) var(--wc-esp-2);
+  font-size: var(--wc-texto-sm);
 }
 .ok {
   color: var(--texto-ok);
@@ -292,22 +294,22 @@ function pedirMensaje(): void {
 .gratis {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--wc-esp-2);
 }
 .modelos {
   flex-basis: 100%;
   max-height: 160px;
   overflow: auto;
   margin: 0;
-  padding: 6px 10px;
+  padding: var(--wc-esp-2) var(--wc-esp-2);
   list-style: none;
-  border-radius: 8px;
+  border-radius: var(--wc-radio-md);
   background: rgba(128, 128, 128, 0.08);
-  font-size: 12px;
+  font-size: var(--wc-texto-xs);
 }
 .mensaje {
   display: flex;
-  gap: 8px;
+  gap: var(--wc-esp-2);
 }
 .mensaje-modelo {
   flex: 1;
@@ -316,8 +318,8 @@ function pedirMensaje(): void {
 .respuesta {
   flex-basis: 100%;
   margin: 0;
-  padding: 8px 10px;
-  border-radius: 8px;
+  padding: var(--wc-esp-2) var(--wc-esp-2);
+  border-radius: var(--wc-radio-md);
   background: rgba(128, 128, 128, 0.08);
   font-family: inherit;
   white-space: pre-wrap;
@@ -327,7 +329,7 @@ function pedirMensaje(): void {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px;
+  gap: var(--wc-esp-2);
   margin-top: 2px;
 }
 .separador {

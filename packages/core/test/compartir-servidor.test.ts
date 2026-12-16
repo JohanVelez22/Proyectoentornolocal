@@ -15,7 +15,12 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { crearDetectorSensible } from '../src/herramientas/archivoSensible';
 import { detectorCompartir, firmaCoincide } from '../src/compartir/contenido';
 import { execFileSync } from 'node:child_process';
-import { ServidorCompartir, type AccesoCompartido } from '../src/compartir/servidor';
+import {
+  ESPERA_CLAVE_MS,
+  MAX_FALLOS_CLAVE,
+  ServidorCompartir,
+  type AccesoCompartido,
+} from '../src/compartir/servidor';
 
 const TOKEN = 'Tok3n_de-prueba_0123456789abc';
 let base: string;
@@ -71,6 +76,8 @@ async function iniciar(
     maxConexiones: number;
     proveedor: 'cloudflare-rapido' | 'ngrok' | null;
     plazoMs: number;
+    autenticacion: { usuario: string; clave: string };
+    ahora: () => number;
   }> = {},
 ): Promise<ServidorCompartir> {
   const s = await ServidorCompartir.iniciar({
@@ -82,6 +89,8 @@ async function iniciar(
     ...(o.maxConexiones ? { maxConexiones: o.maxConexiones } : {}),
     ...(o.proveedor !== undefined ? { proveedor: o.proveedor } : {}),
     ...(o.plazoMs ? { plazoMs: o.plazoMs } : {}),
+    ...(o.autenticacion ? { autenticacion: o.autenticacion } : {}),
+    ...(o.ahora ? { ahora: o.ahora } : {}),
   });
   servidores.push(s);
   return s;
@@ -110,7 +119,7 @@ beforeEach(() => {
 
 afterEach(async () => {
   await Promise.all(servidores.map((s) => s.cerrar()));
-  rmSync(base, { recursive: true, force: true });
+  rmSync(base, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
 });
 
 describe('token', () => {
@@ -333,7 +342,7 @@ describe('cabeceras', () => {
 });
 
 describe('vencimiento', () => {
-  it('pasado el vencimiento todo da 404 y se puede fijar después de iniciar', async () => {
+  it('pasado el vencimiento da 410 vacío (con el token) y se puede fijar después de iniciar', async () => {
     let ahora = 1000;
     const s = await ServidorCompartir.iniciar({
       raiz,
@@ -348,8 +357,15 @@ describe('vencimiento', () => {
     s.fijarExpira(2000);
     expect((await pedir(s.puerto, `/${TOKEN}/a.txt`)).codigo).toBe(200);
     ahora = 2000;
-    expect((await pedir(s.puerto, `/${TOKEN}/a.txt`)).codigo).toBe(404);
-    expect((await pedir(s.puerto, `/${TOKEN}/`)).codigo).toBe(404);
+    for (const r of [`/${TOKEN}/a.txt`, `/${TOKEN}/`, `/${TOKEN}/no-existe`, `/${TOKEN}/.env`]) {
+      const x = await pedir(s.puerto, r);
+      expect(x.codigo, r).toBe(410);
+      expect(x.cuerpo.length, r).toBe(0);
+      expect(x.cabeceras['content-type'], r).toBeUndefined();
+    }
+    // Sin el token sigue siendo un 404: el vencimiento no revela que hubo algo.
+    expect((await pedir(s.puerto, `/otro-token/a.txt`)).codigo).toBe(404);
+    expect((await pedir(s.puerto, `/${TOKEN}/a.txt`, { metodo: 'POST' })).codigo).toBe(410);
   });
 });
 
@@ -532,6 +548,128 @@ describe('datos de otros programas dentro de lo compartido (valores falsos)', ()
     expect((await pedir(s.puerto, `/${TOKEN}/${n}/dentro.txt`)).codigo).toBe(404);
     expect((await pedir(s.puerto, `/${TOKEN}/${n}/`)).codigo).toBe(404);
     expect((await pedir(s.puerto, `/${TOKEN}/`)).cuerpo.toString()).not.toContain(`>${n}/`);
+  });
+});
+
+describe('G1 (d): ejecutables e instaladores se descargan', () => {
+  const GRANDE = 8 * 1024 * 1024 + 1024;
+  it('un .exe de más de 8 MB con firma de ejecutable se sirve como descarga con su tipo y nosniff', async () => {
+    writeFileSync(path.join(raiz, 'instalador.exe'), medio('exe', GRANDE));
+    writeFileSync(path.join(raiz, 'paquete.msi'), medio('msi', GRANDE));
+    const s = await iniciar();
+    const x = await pedir(s.puerto, `/${TOKEN}/instalador.exe`);
+    expect(x.codigo).toBe(200);
+    expect(x.cuerpo.length).toBe(GRANDE);
+    expect(x.cabeceras['content-type']).toBe('application/vnd.microsoft.portable-executable');
+    expect(x.cabeceras['content-disposition']).toMatch(/^attachment; filename="instalador.exe"/);
+    expect(x.cabeceras['x-content-type-options']).toBe('nosniff');
+    const m = await pedir(s.puerto, `/${TOKEN}/paquete.msi`, { metodo: 'HEAD' });
+    expect(m.codigo).toBe(200);
+    expect(m.cabeceras['content-type']).toBe('application/x-msi');
+    const l = (await pedir(s.puerto, `/${TOKEN}/`)).cuerpo.toString();
+    expect(l).toContain('href="instalador.exe"');
+  });
+
+  it('un .exe grande sin firma de ejecutable sigue sin servirse', async () => {
+    writeFileSync(path.join(raiz, 'falso.exe'), Buffer.alloc(GRANDE, 65));
+    const s = await iniciar();
+    expect((await pedir(s.puerto, `/${TOKEN}/falso.exe`)).codigo).toBe(404);
+  });
+
+  it('un .exe pequeño se descarga con el nombre y el tipo correctos', async () => {
+    writeFileSync(path.join(raiz, 'peque ño.exe'), medio('exe', 4096));
+    const s = await iniciar();
+    const x = await pedir(s.puerto, `/${TOKEN}/${encodeURIComponent('peque ño.exe')}`);
+    expect(x.codigo).toBe(200);
+    expect(x.cabeceras['content-disposition']).toContain("filename*=UTF-8''peque%20%C3%B1o.exe");
+  });
+});
+
+describe('G1 (d): usuario y contraseña opcionales (Basic)', () => {
+  const AUTH = { usuario: 'ana', clave: 'Cl4ve-larga-123' };
+  const basic = (u: string, c: string): Record<string, string> => ({
+    Authorization: `Basic ${Buffer.from(`${u}:${c}`).toString('base64')}`,
+  });
+
+  it('sin credenciales: 401 con el desafío; con las correctas: 200', async () => {
+    const s = await iniciar({ autenticacion: AUTH });
+    const sin = await pedir(s.puerto, `/${TOKEN}/a.txt`);
+    expect(sin.codigo).toBe(401);
+    expect(sin.cabeceras['www-authenticate']).toMatch(/^Basic realm="[^"]+"/);
+    expect(sin.cuerpo.length).toBe(0);
+    const bien = await pedir(s.puerto, `/${TOKEN}/a.txt`, {
+      cabeceras: basic(AUTH.usuario, AUTH.clave),
+    });
+    expect(bien.codigo).toBe(200);
+    expect(bien.cuerpo.toString()).toBe('hola');
+  });
+
+  it('usuario o clave equivocados, cabecera mal formada u otro esquema: 401', async () => {
+    const s = await iniciar({ autenticacion: AUTH });
+    for (const cabeceras of [
+      basic('ana', 'otra'),
+      basic('luis', AUTH.clave),
+      basic('', ''),
+      { Authorization: 'Basic %%%' },
+      { Authorization: 'Bearer abc' },
+      { Authorization: 'Basic' },
+    ]) {
+      expect((await pedir(s.puerto, `/${TOKEN}/a.txt`, { cabeceras })).codigo).toBe(401);
+    }
+  });
+
+  it('tras varias claves equivocadas seguidas la dirección espera, aunque luego acierte', async () => {
+    let reloj = 1_000_000;
+    const s = await iniciar({ autenticacion: AUTH, ahora: () => reloj });
+    const ruta = `/${TOKEN}/a.txt`;
+    // Pedir sin credenciales (lo primero que hace un navegador) no cuenta como intento.
+    for (let i = 0; i < MAX_FALLOS_CLAVE + 5; i++) {
+      expect((await pedir(s.puerto, ruta)).codigo).toBe(401);
+    }
+    for (let i = 0; i < MAX_FALLOS_CLAVE; i++) {
+      const r = await pedir(s.puerto, ruta, { cabeceras: basic('ana', `mala-${i}`) });
+      expect(r.codigo).toBe(401);
+    }
+    const buena = { cabeceras: basic(AUTH.usuario, AUTH.clave) };
+    const enEspera = await pedir(s.puerto, ruta, buena);
+    expect(enEspera.codigo).toBe(429);
+    expect(Number(enEspera.cabeceras['retry-after'])).toBeGreaterThan(0);
+    expect(enEspera.cuerpo.length).toBe(0);
+    // Pasada la espera, vuelve a tener sus intentos.
+    reloj += ESPERA_CLAVE_MS + 1;
+    expect((await pedir(s.puerto, ruta, buena)).codigo).toBe(200);
+  });
+
+  it('acertar la clave pone a cero los intentos de esa dirección', async () => {
+    const s = await iniciar({ autenticacion: AUTH });
+    const ruta = `/${TOKEN}/a.txt`;
+    for (let vuelta = 0; vuelta < 3; vuelta++) {
+      for (let i = 0; i < MAX_FALLOS_CLAVE - 1; i++) {
+        await pedir(s.puerto, ruta, { cabeceras: basic('ana', 'mala') });
+      }
+      const r = await pedir(s.puerto, ruta, { cabeceras: basic(AUTH.usuario, AUTH.clave) });
+      expect(r.codigo).toBe(200);
+    }
+  });
+
+  it('un token equivocado sigue dando 404 (no revela que hay contraseña)', async () => {
+    const s = await iniciar({ autenticacion: AUTH });
+    expect((await pedir(s.puerto, '/otro/a.txt')).codigo).toBe(404);
+  });
+
+  it('la clave nunca llega al registro de accesos', async () => {
+    const s = await iniciar({ autenticacion: AUTH });
+    await pedir(s.puerto, `/${TOKEN}/a.txt`, { cabeceras: basic(AUTH.usuario, AUTH.clave) });
+    await pedir(s.puerto, `/${TOKEN}/a.txt`, { cabeceras: basic('ana', 'mala-clave-xyz') });
+    const volcado = JSON.stringify(accesos);
+    expect(volcado).not.toContain(AUTH.clave);
+    expect(volcado).not.toContain('mala-clave-xyz');
+    expect(accesos.map((a) => a.codigo)).toEqual([200, 401]);
+  });
+
+  it('sin autenticación configurada todo sigue abierto con el token', async () => {
+    const s = await iniciar();
+    expect((await pedir(s.puerto, `/${TOKEN}/a.txt`)).codigo).toBe(200);
   });
 });
 
@@ -743,7 +881,7 @@ describe('firmaCoincide', () => {
   it('tar, iso y desconocidos no tienen firma de lista blanca', () => {
     expect(firmaCoincide('x.tar', medio('tar', 70000))).toBe(false);
     expect(firmaCoincide('x.iso', medio('iso', 70000))).toBe(false);
-    expect(firmaCoincide('x.exe', Buffer.from('MZ'))).toBe(false);
+    expect(firmaCoincide('x.dll', Buffer.from('MZ'))).toBe(false);
   });
 });
 
@@ -803,6 +941,12 @@ function medio(ext: string, n: number): Buffer {
       break;
     case '7z':
       poner(0, [0x37, 0x7a, 0xbc, 0xaf, 0x27, 0x1c]);
+      break;
+    case 'exe':
+      poner(0, 'MZ');
+      break;
+    case 'msi':
+      poner(0, [0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1]);
       break;
     case 'pdf':
       poner(0, '%PDF-1.7');

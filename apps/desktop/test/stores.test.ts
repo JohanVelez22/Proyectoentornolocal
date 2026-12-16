@@ -12,6 +12,7 @@ import { useHosts } from '../src/renderer/stores/hosts';
 import { categoriaDe, puertoAlternativo, useServicios } from '../src/renderer/stores/servicios';
 import { useSitios } from '../src/renderer/stores/sitios';
 import { useTuneles } from '../src/renderer/stores/tuneles';
+import { calcularAlertas } from '../src/renderer/utilidades/metricas';
 
 type Oyente = (dato: unknown) => void;
 
@@ -47,6 +48,7 @@ function apiFalsa(general: Partial<EstadoGeneral> = {}) {
       iniciar: vi.fn(),
       detener: vi.fn(),
       iniciarTodo: vi.fn(),
+      porArrancar: vi.fn(async () => []),
       detenerTodo: vi.fn(),
       autoIniciar: vi.fn(async () => undefined),
     },
@@ -69,14 +71,20 @@ function apiFalsa(general: Partial<EstadoGeneral> = {}) {
               'meilisearch',
             ].map((id) => [id, { version: null, puerto: 1, autoIniciar: id === 'mysql' }]),
           ),
+          nginx: { puerto: 80, autoIniciar: true },
+          apache: { puerto: 8581, autoIniciar: false },
+          php: { autoIniciar: ['8.4'] },
         },
+        https: { puerto: 443 },
       })),
     },
     ftp: { redLocal: vi.fn(async () => undefined) },
     instalador: {
       listarVersiones: vi.fn(async () => []),
       instalar: vi.fn(),
-      instalados: vi.fn(async (s: string) => (s === 'php' ? ['8.3', '8.4'] : [])),
+      instalados: vi.fn(async (s: string) =>
+        s === 'php' ? ['8.3', '8.4'] : s === 'nginx' ? ['1.28.0'] : [],
+      ),
     },
     on: vi.fn((nombre: string, fn: Oyente) => {
       const set = oyentes.get(nombre) ?? new Set<Oyente>();
@@ -311,6 +319,11 @@ describe('stores de la interfaz', () => {
     await servicios.cargarPreferencias();
     expect(servicios.autoIniciar?.mysql).toBe(true);
     expect(servicios.autoIniciar?.postgresql).toBe(false);
+    // Nginx, Apache y cada rama de PHP también (P4).
+    expect(servicios.autoIniciar?.['nginx']).toBe(true);
+    expect(servicios.autoIniciar?.['apache']).toBe(false);
+    expect(servicios.autoIniciar?.['php-8.4']).toBe(true);
+    expect(servicios.puertoHttps).toBe(443);
     expect(servicios.redLocalFtp).toBe(false);
 
     await servicios.cambiarAutoIniciar('postgresql', true);
@@ -367,5 +380,98 @@ describe('stores de la interfaz', () => {
     // Con Nginx instalado deja de estar vacío.
     servicios.instalados['nginx'] = ['1.28.0'];
     expect(servicios.nadaInstalado).toBe(false);
+  });
+  it('una sola fuente de "instalado": Servicios, Inicio y la pastilla cuentan lo mismo (D54a)', async () => {
+    const servicios = useServicios();
+    servicios.instalados['nginx'] = [];
+    servicios.instalados['php'] = [];
+    servicios.hidratar([
+      nginx,
+      { ...nginx, id: 'ftp', nombre: 'FTP', categoria: 'herramienta', puertos: [2121] },
+      {
+        ...nginx,
+        id: 'mysql',
+        nombre: 'MySQL (externo)',
+        categoria: 'bd',
+        estado: 'externo',
+        puertos: [3306],
+      },
+      // Un proceso de proyecto llega por el mismo evento, pero no es un servicio de la lista.
+      { ...nginx, id: 'proy-a-web', nombre: 'web', categoria: 'proyecto', estado: 'encendido' },
+    ]);
+    // Nginx sin instalar y apagado no cuenta; el proceso de proyecto tampoco.
+    expect(servicios.visibles.map((s) => s.id)).toEqual(['ftp', 'mysql']);
+    expect(servicios.resumen.total).toBe(servicios.visibles.length);
+    expect(servicios.resumen.encendidos).toBe(0);
+    expect(servicios.encendidos).toBe(servicios.resumen.encendidos);
+    expect(servicios.resumen.externos).toBe(1);
+    // «Propios» es lo que WolfCore puede encender: sin externos ni el FTP integrado apagado.
+    expect(servicios.resumen.total).toBe(2);
+    expect(servicios.resumen.propios).toBe(0);
+    // Los externos van en su franja y no en los grupos de tarjetas.
+    expect(servicios.externos.map((s) => s.id)).toEqual(['mysql']);
+    expect(servicios.grupos.flatMap((g) => g.servicios.map((s) => s.id))).toEqual(['ftp']);
+    // Nada que arrancar según el núcleo: "Iniciar todo" queda desactivado.
+    expect(servicios.porArrancar).toEqual([]);
+    expect(servicios.resumen.porArrancar).toBe(0);
+
+    // Un servicio con error y otro encendido se cuentan igual en todas partes.
+    servicios.aplicar({ ...nginx, estado: 'encendido' });
+    servicios.aplicar({ ...nginx, id: 'redis', nombre: 'Redis', categoria: 'bd', estado: 'error' });
+    expect(servicios.resumen).toMatchObject({ total: 4, propios: 2, encendidos: 1, conError: 1 });
+    // Con el FTP encendido sí cuenta, para que «encendidos de N» nunca pase de N.
+    servicios.aplicar({
+      ...nginx,
+      id: 'ftp',
+      nombre: 'FTP',
+      categoria: 'herramienta',
+      estado: 'encendido',
+    });
+    expect(servicios.resumen).toMatchObject({ propios: 3, encendidos: 2 });
+    // El contador sale de lo que el núcleo dice que arrancaría (D54d), no de un filtro local.
+    servicios.porArrancar = [{ id: 'redis', nombre: 'Redis', tipo: 'datos' }];
+    expect(servicios.resumen.porArrancar).toBe(1);
+  });
+
+  it('la pastilla y las alertas ven los procesos de proyecto, pero no el Nginx sin instalar (D54a)', () => {
+    const servicios = useServicios();
+    servicios.instalados['nginx'] = [];
+    servicios.hidratar([
+      nginx,
+      {
+        ...nginx,
+        id: 'proy-a-web',
+        nombre: 'web',
+        categoria: 'proyecto',
+        estado: 'error',
+        puertos: [5173],
+      },
+    ]);
+    // Servicios no lista el proceso de proyecto, pero la pastilla sí lo cuenta como error.
+    expect(servicios.visibles).toEqual([]);
+    expect(servicios.vigilados.map((s) => s.id)).toEqual(['proy-a-web']);
+    expect(servicios.resumen.conError).toBe(0);
+    expect(servicios.resumen.conErrorVigilados).toBe(1);
+
+    const ajeno = (puerto: number) => ({
+      puerto,
+      nombre: 'node.exe',
+      pid: 77,
+      propio: false,
+      protocolo: 'TCP' as const,
+      direcciones: ['0.0.0.0'],
+      creado: '1',
+    });
+    // Su conflicto de puerto sale en «Problemas detectados»; el del Nginx sin instalar (80), no.
+    const alertas = calcularAlertas({
+      muestra: null,
+      puertos: [ajeno(5173), ajeno(80)],
+      servicios: servicios.vigilados,
+    });
+    expect(alertas.map((a) => a.clave)).toEqual(['conflicto-proy-a-web-5173']);
+
+    // Con Nginx instalado y apagado sí se vigila.
+    servicios.instalados['nginx'] = ['1.28.0'];
+    expect(servicios.vigilados.map((s) => s.id)).toContain('nginx');
   });
 });

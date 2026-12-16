@@ -10,7 +10,7 @@ afterEach(async () => {
   await nucleo?.cerrar({ detenerServicios: true }).catch(() => undefined);
   nucleo = null;
   // Fuera de %LOCALAPPDATA%\Temp: compartir rechaza cualquier ruta que pase por AppData.
-  if (carpeta) rmSync(carpeta, { recursive: true, force: true });
+  if (carpeta) rmSync(carpeta, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
   carpeta = null;
 });
 

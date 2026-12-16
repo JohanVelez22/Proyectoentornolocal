@@ -5,19 +5,22 @@ import type {
   IdInstancia,
   IdServicioDatos,
   PlanActualizar,
+  PlanParchePhp,
   RefRespaldoDatos,
   RespaldoDatos,
   ServicioVersiones,
   TablaVersiones,
 } from '../../shared/api';
 import { api } from '../api';
+import { useServicios } from './servicios';
 import { mensajeDeError } from '../utilidades/errores';
 import { textos } from '../i18n';
+import { versionDePhp } from '../utilidades/parchePhp';
 
 /** Una fila de la tabla (la forma la da el núcleo). */
 export type FilaVersion = TablaVersiones['ramas'][number]['versiones'][number];
 
-/** Los 17 servicios con pestaña "Versiones", en el orden en que se muestran. */
+/** Los servicios con pestaña "Versiones", en el orden en que se muestran. */
 export const SERVICIOS_CON_VERSIONES: readonly ServicioVersiones[] = [
   'php',
   'nginx',
@@ -48,6 +51,7 @@ export const SERVICIOS_CON_VERSIONES: readonly ServicioVersiones[] = [
   'ollama',
   'meilisearch',
   'cloudflared',
+  'ngrok',
 ];
 
 /** Servicios de datos con instancias (varias versiones encendidas, cada una en su puerto). */
@@ -67,6 +71,15 @@ export function esServicioConVersiones(s: unknown): s is ServicioVersiones {
 /** Todas las filas de la tabla (en orden: ramas de la más nueva a la más vieja). */
 export function filasDe(t: TablaVersiones | null): FilaVersion[] {
   return t ? t.ramas.flatMap((r) => r.versiones) : [];
+}
+
+/**
+ * ¿Se puede elegir instalar esta versión? Composer solo se instala en su última versión
+ * (`composer.instalar`); la interfaz no ofrece otras, para no prometer lo que no hace.
+ */
+export function puedeElegirVersion(t: TablaVersiones, f: FilaVersion): boolean {
+  if (t.servicio !== 'composer') return true;
+  return filasDe(t)[0]?.version === f.version;
 }
 
 /** Rama de una versión dentro de la tabla. */
@@ -200,6 +213,8 @@ export type DialogoVersiones =
       /** Instancias de las que se puede copiar (las otras ramas). */
       origenes: IdInstancia[];
     }
+  /** PHP: preparar un parche al lado, cambiar con confirmación y volver (nunca reemplaza solo). */
+  | { tipo: 'parchePhp'; servicio: 'php'; rama: string }
   | { tipo: 'sinHuella'; servicio: ServicioVersiones; version: string; alternativa: string | null }
   | { tipo: 'desinstalar'; servicio: ServicioVersiones; fila: FilaVersion }
   | {
@@ -221,6 +236,8 @@ export const useVersiones = defineStore('versiones', () => {
   /** Versión resaltada (la que trajo un aviso). */
   const resaltada = ref<string | null>(null);
   const respaldos = ref<RespaldoDatos[]>([]);
+  /** PHP: plan de cada versión instalada con algo que ofrecer (un parche, o volver a la anterior). */
+  const planesPhp = ref<Record<string, PlanParchePhp>>({});
 
   const filas = computed(() => filasDe(tabla.value));
   const conInstancias = computed(() => CON_INSTANCIAS.has(servicio.value));
@@ -231,7 +248,8 @@ export const useVersiones = defineStore('versiones', () => {
     try {
       const t = await api().catalogo.versiones(s, {
         ...(rama.value ? { rama: rama.value } : {}),
-        ...(todas.value ? { todas: true } : {}),
+        // «Mostrar versiones antiguas»: las ramas sin soporte, nunca las previews (G5a).
+        ...(todas.value ? { sinSoporte: true } : {}),
         ...(o.refrescar ? { refrescar: true } : {}),
       });
       if (s !== servicio.value) return; // se cambió de servicio mientras llegaba
@@ -242,6 +260,8 @@ export const useVersiones = defineStore('versiones', () => {
           .servicios.respaldosDatos(s as IdServicioDatos)
           .catch(() => []);
       } else respaldos.value = [];
+      if (s === 'php') void cargarPlanesPhp();
+      else planesPhp.value = {};
     } catch (e) {
       error.value = mensajeDeError(e);
       throw e;
@@ -279,6 +299,15 @@ export const useVersiones = defineStore('versiones', () => {
 
   /** Solo `DialogoSinHuella` pasa `confirmarSinHuella = true` (con la casilla marcada). */
   async function instalar(version: string, confirmarSinHuella: boolean): Promise<void> {
+    // Composer lleva su propia instalación (phar y shims con el PHP elegido): no pasa por el
+    // instalador genérico, que lo rechaza (`servicioInstalable`).
+    if (servicio.value === 'composer') {
+      await api().composer.instalar();
+      await cargar();
+      return;
+    }
+    // Un error de un intento anterior no se queda en la barra: el nuevo empieza de cero.
+    useServicios().olvidarProgreso({ servicio: servicio.value, version });
     await api().instalador.instalar({
       servicio: servicio.value,
       version,
@@ -363,6 +392,12 @@ export const useVersiones = defineStore('versiones', () => {
    */
   async function abrirActualizar(nueva: string, instancia: IdInstancia | null): Promise<void> {
     const s = servicio.value;
+    // PHP no se reemplaza en el sitio: se prepara al lado y se cambia con confirmación.
+    if (s === 'php') {
+      const rama = versionDePhp(nueva);
+      if (rama) dialogo.value = { tipo: 'parchePhp', servicio: 'php', rama };
+      return;
+    }
     const destino = fila(nueva);
     const actual =
       (instancia
@@ -382,6 +417,33 @@ export const useVersiones = defineStore('versiones', () => {
       sinHuella: !!destino && !verificada(destino.huella),
       plan,
     };
+  }
+
+  /** «Volver a la versión anterior» de PHP: abre el mismo diálogo, en el paso de volver. */
+  function abrirVolverPhp(rama: string): void {
+    dialogo.value = { tipo: 'parchePhp', servicio: 'php', rama };
+  }
+
+  /**
+   * PHP: lee el plan de cada versión instalada (solo lee). Las que no tienen nada que ofrecer
+   * (ya al día y sin versión anterior) no aparecen; un fallo de una no afecta a las demás.
+   */
+  async function cargarPlanesPhp(): Promise<void> {
+    if (servicio.value !== 'php') return;
+    const ramas = new Set<string>();
+    for (const f of filas.value) {
+      const r = f.instalada ? versionDePhp(f.version) : null;
+      if (r) ramas.add(r);
+    }
+    const planes: Record<string, PlanParchePhp> = {};
+    for (const r of ramas) {
+      try {
+        planes[r] = await api().php.parchePlan(r);
+      } catch {
+        // sin novedades o sin catálogo: esa versión no ofrece nada
+      }
+    }
+    if (servicio.value === 'php') planesPhp.value = planes;
   }
 
   /** Rama nueva de un servicio de datos = instancia nueva (con copia opcional). */
@@ -442,7 +504,9 @@ export const useVersiones = defineStore('versiones', () => {
       ...(copiarDesde ? { copiarDesde } : {}),
       ...(confirmarSinHuella ? { confirmarSinHuella: true as const } : {}),
     });
-    dialogo.value = null;
+    // El diálogo NO se cierra aquí: se queda abierto para mostrar qué bases se copiaron, cuáles no
+    // y los avisos (al cerrarlo aquí se desmontaba antes de pintarlos y nunca se veían). Lo cierra
+    // la persona con «Cerrar».
     await cargar();
     return r;
   }
@@ -493,6 +557,7 @@ export const useVersiones = defineStore('versiones', () => {
     dialogo,
     resaltada,
     respaldos,
+    planesPhp,
     filas,
     conInstancias,
     cargar,
@@ -506,6 +571,8 @@ export const useVersiones = defineStore('versiones', () => {
     predeterminar,
     cambiarPuerto,
     abrirActualizar,
+    abrirVolverPhp,
+    cargarPlanesPhp,
     abrirNuevaRama,
     abrirDesdeAviso,
     confirmarActualizar,

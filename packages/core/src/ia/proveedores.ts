@@ -1,11 +1,14 @@
 import { z } from 'zod';
+import { IDS_AGENTE, type IdAgente } from '../agentes/idsAgente';
 import { esErrorWolf, type CodigoError, type DatosErrorWolf } from '../errores';
+import type { TipoImagenChat } from '../chat/limites';
 import { clienteAnthropic } from './clienteAnthropic';
 import { clienteGemini } from './clienteGemini';
 import { clienteOpenAi } from './clienteOpenAi';
 import { errorIa } from './errores';
 import { PLAZO_IA_MS, type FetchIa } from './http';
 import { clienteIaOllama } from './ollama';
+import { envolverUsoIa, type OpcionesUsoIa } from './usoIa';
 
 export const TIPOS_PROVEEDOR_IA = [
   'ollama',
@@ -41,6 +44,9 @@ export const URL_BASE_POR_DEFECTO: Record<TipoProveedorIa, string | null> = {
   compatible: null,
 };
 
+/** URL de la API compatible con OpenAI del servidor local de LM Studio (su puerto por omisión). */
+export const URL_LMSTUDIO = 'http://127.0.0.1:1234/v1';
+
 /** Proveedor compatible con OpenAI que se ofrece ya relleno (la URL se puede cambiar). */
 export interface PresetCompatible {
   nombre: string;
@@ -52,7 +58,7 @@ export interface PresetCompatible {
 }
 
 /**
- * Proveedores compatibles con OpenAI. Kilo, OmniRouter y FreeLLMAPI se verificaron en su
+ * Proveedores compatibles con OpenAI. Kilo, OmniRoute y FreeLLMAPI se verificaron en su
  * documentación oficial (D2); los dos últimos corren en el equipo del usuario, así que se usa
  * 127.0.0.1 (equivale al `localhost` de su documentación) y el puerto por defecto.
  */
@@ -64,14 +70,60 @@ export const PRESETS_COMPATIBLES: readonly PresetCompatible[] = [
     gratis: true,
   },
   {
+    nombre: 'NVIDIA',
+    urlBase: 'https://integrate.api.nvidia.com/v1',
+    documentacion: 'https://build.nvidia.com/',
+  },
+  {
     nombre: 'Groq',
     urlBase: 'https://api.groq.com/openai/v1',
     documentacion: 'https://console.groq.com/docs/openai',
+    gratis: true,
   },
   {
     nombre: 'Mistral',
     urlBase: 'https://api.mistral.ai/v1',
     documentacion: 'https://docs.mistral.ai/api/',
+    gratis: true,
+  },
+  {
+    nombre: 'Google Gemini',
+    urlBase: 'https://generativelanguage.googleapis.com/v1beta/openai/',
+    documentacion: 'https://ai.google.dev/gemini-api/docs/openai',
+    gratis: true,
+  },
+  {
+    nombre: 'Cerebras',
+    urlBase: 'https://api.cerebras.ai/v1',
+    documentacion: 'https://inference-docs.cerebras.ai/resources/openai',
+    gratis: true,
+  },
+  {
+    nombre: 'Hugging Face',
+    urlBase: 'https://router.huggingface.co/v1',
+    documentacion: 'https://huggingface.co/docs/inference-providers/index',
+  },
+  {
+    // La dirección lleva el identificador de la cuenta: hay que sustituir ID_DE_CUENTA.
+    nombre: 'Cloudflare Workers AI',
+    urlBase: 'https://api.cloudflare.com/client/v4/accounts/ID_DE_CUENTA/ai/v1',
+    documentacion:
+      'https://developers.cloudflare.com/workers-ai/configuration/open-ai-compatibility/',
+    gratis: true,
+  },
+  {
+    // P11: capa gratuita con su propia clave; dirección de su documentación oficial.
+    nombre: 'SambaNova',
+    urlBase: 'https://api.sambanova.ai/v1',
+    documentacion: 'https://docs.sambanova.ai/',
+    gratis: true,
+  },
+  {
+    // P11: la clave de prueba de Cohere es gratuita (con límites); API de compatibilidad con OpenAI.
+    nombre: 'Cohere',
+    urlBase: 'https://api.cohere.ai/compatibility/v1',
+    documentacion: 'https://docs.cohere.com/docs/compatibility-api',
+    gratis: true,
   },
   {
     nombre: 'DeepSeek',
@@ -79,8 +131,16 @@ export const PRESETS_COMPATIBLES: readonly PresetCompatible[] = [
     documentacion: 'https://api-docs.deepseek.com/',
   },
   {
+    // Ollama habla el protocolo de OpenAI en su propio puerto (la IA local de WolfCore Dev lo usa
+    // por su API nativa; esta plantilla es para quien lo quiere como un proveedor más).
+    nombre: 'Ollama',
+    urlBase: 'http://127.0.0.1:11434/v1',
+    documentacion: 'https://docs.ollama.com/api/openai-compatibility',
+    gratis: true,
+  },
+  {
     nombre: 'LM Studio',
-    urlBase: 'http://127.0.0.1:1234/v1',
+    urlBase: URL_LMSTUDIO,
     documentacion: 'https://lmstudio.ai/docs/app/api/endpoints/openai',
   },
   {
@@ -90,9 +150,9 @@ export const PRESETS_COMPATIBLES: readonly PresetCompatible[] = [
     gratis: true,
   },
   {
-    nombre: 'OmniRouter',
+    nombre: 'OmniRoute',
     urlBase: 'http://127.0.0.1:20128/v1',
-    documentacion: 'https://github.com/diegosouzapw/OmniRoute',
+    documentacion: 'https://github.com/cheaper-inference/OmniRoute',
     gratis: true,
   },
   {
@@ -188,31 +248,84 @@ export const ConfigProveedorIaSchema = z
     }
   });
 
+export const ESTRATEGIAS_COMBO = ['prioridad', 'rapida', 'rotacion'] as const;
+
+/** Proveedores de respaldo que admite un combo. */
+export const MAX_RESPALDOS_COMBO = 3;
+/** Tope de combos guardados. */
+export const MAX_COMBOS_IA = 50;
+/** Ids de agente (`claude-code`...): el núcleo vuelve a comprobar que existan. */
+export const ID_AGENTE_COMBO = /^[a-z][a-z0-9-]{1,31}$/;
+
 /**
- * `ia` de config.json. Un proveedor inválido (tipo desconocido, id o URL base no válidos) se
- * descarta sin perder los demás ni el resto de la configuración; los campos de más (como una
- * clave pegada por error) se quitan y el proveedor se conserva sin ellos.
+ * Un combo agrupa proveedor, modelo y agente. Solo ids y nombres: nunca una clave (los campos de
+ * más se quitan al leer).
+ */
+export const ComboIaSchema = z
+  .object({
+    id: z.string().regex(/^[a-z0-9][a-z0-9-]{0,39}$/),
+    nombre: z.string().trim().min(1).max(60),
+    proveedorId: z.string().regex(ID_PROVEEDOR_IA),
+    modelo: z.string().max(200).nullable().default(null),
+    agente: z
+      .enum(IDS_AGENTE as readonly [IdAgente, ...IdAgente[]])
+      .nullable()
+      .default(null),
+    /** Proveedores de respaldo, en orden: se prueban si el anterior falla (hasta 3). */
+    respaldos: z.array(z.string().regex(ID_PROVEEDOR_IA)).max(MAX_RESPALDOS_COMBO).default([]),
+    /**
+     * Cómo se ordena la cadena (G2j): `prioridad` (el orden dado), `rapida` (la de menor latencia
+     * medida) o `rotacion` (empieza por uno distinto cada vez).
+     */
+    estrategia: z.enum(ESTRATEGIAS_COMBO).default('prioridad'),
+    /** Segundos que se espera a cada proveedor antes de pasar al siguiente (respaldo por cuelgue). */
+    plazoSeg: z.number().int().min(3).max(60).default(20),
+    /** Tope en segundos de toda la cadena. */
+    topeSeg: z.number().int().min(10).max(180).default(45),
+  })
+  .refine((c) => {
+    try {
+      if (c.modelo !== null) validarModeloIa(c.modelo);
+      return (
+        new Set(c.respaldos).size === c.respaldos.length && !c.respaldos.includes(c.proveedorId)
+      );
+    } catch {
+      return false;
+    }
+  });
+export type ComboIa = z.output<typeof ComboIaSchema>;
+
+/** Lista de config.json: lo inválido o repetido se descarta sin perder lo demás. */
+function listaValida<T>(esquema: z.ZodType<T>, clave: (x: T) => string, max?: number) {
+  return z
+    .array(z.unknown())
+    .catch([])
+    .default([])
+    .transform((lista) => {
+      const vistos = new Set<string>();
+      const salida: T[] = [];
+      for (const x of lista) {
+        const r = esquema.safeParse(x);
+        if (!r.success || vistos.has(clave(r.data))) continue;
+        if (max !== undefined && salida.length >= max) break;
+        vistos.add(clave(r.data));
+        salida.push(r.data);
+      }
+      return salida;
+    });
+}
+
+/**
+ * `ia` de config.json. Un proveedor o un combo inválido (tipo desconocido, id o URL base no
+ * válidos) se descarta sin perder los demás ni el resto de la configuración; los campos de más
+ * (como una clave pegada por error) se quitan y el elemento se conserva sin ellos.
  */
 export const ConfigIaSchema = z
   .object({
-    proveedores: z
-      .array(z.unknown())
-      .catch([])
-      .default([])
-      .transform((lista) => {
-        const vistos = new Set<string>();
-        const salida: ConfigProveedorIa[] = [];
-        for (const x of lista) {
-          const r = ConfigProveedorIaSchema.safeParse(x);
-          if (r.success && !vistos.has(r.data.id)) {
-            vistos.add(r.data.id);
-            salida.push(r.data);
-          }
-        }
-        return salida;
-      }),
+    proveedores: listaValida(ConfigProveedorIaSchema, (p) => p.id),
+    combos: listaValida(ComboIaSchema, (c) => c.id, MAX_COMBOS_IA),
   })
-  .catch({ proveedores: [] })
+  .catch({ proveedores: [], combos: [] })
   .prefault({});
 
 export interface ModeloIa {
@@ -225,23 +338,73 @@ export interface ModeloIa {
 export interface RespuestaMensajeIa {
   texto: string;
   tokens?: { entrada: number; salida: number };
+  /** El proveedor cortó la respuesta por el tope de longitud (solo `chat`). */
+  cortada?: boolean;
+}
+
+/** Una imagen adjunta: los bytes ya en base64 (sin el prefijo `data:`). */
+export interface ImagenChatIa {
+  tipo: TipoImagenChat;
+  base64: string;
+}
+
+/** Un turno de una conversación. Los de `usuario` y `asistente` deben alternarse. */
+export interface MensajeChatIa {
+  rol: 'usuario' | 'asistente';
+  texto: string;
+  imagenes?: ImagenChatIa[];
+}
+
+export interface OpcionesChatIa {
+  maxTokens?: number;
+  senal?: AbortSignal;
+  sistema?: string;
+  /** Cada trozo de texto según llega (el flujo); sin él, solo se devuelve el total. */
+  alTexto?: (trozo: string) => void;
+  /** Espera hasta el primer dato; después manda el plazo del cliente (entre un trozo y el siguiente). */
+  plazoInicialMs?: number;
+  /**
+   * P3b: ventana de contexto (tokens) que se pide a un Ollama cuando el mensaje lleva documentos
+   * (`num_ctx`); los demás proveedores la ignoran (su ventana la fija el servicio o el modelo).
+   */
+  contextoTokens?: number;
+  /**
+   * Cuánto mantiene un Ollama el modelo cargado tras responder (`keep_alive`, p. ej. «15m»); los
+   * demás proveedores lo ignoran.
+   */
+  keepAlive?: string;
 }
 
 export interface ClienteIa {
   /** Lista los modelos (no gasta tokens). */
   modelos(clave: string | null, o?: { senal?: AbortSignal }): Promise<ModeloIa[]>;
-  /** Un mensaje corto; `maxTokens` acota la respuesta (16 por defecto). */
+  /**
+   * Un mensaje corto; `maxTokens` acota la respuesta (16 por defecto). `sistema` son las
+   * instrucciones del asistente, en el campo propio de cada proveedor y aparte del texto del usuario.
+   */
   mensaje(
     clave: string | null,
     modelo: string,
     texto: string,
-    o?: { maxTokens?: number; senal?: AbortSignal },
+    o?: { maxTokens?: number; senal?: AbortSignal; sistema?: string; contextoTokens?: number },
+  ): Promise<RespuestaMensajeIa>;
+  /**
+   * Una conversación completa (G3c): los turnos anteriores, imágenes si el modelo las admite y la
+   * respuesta en flujo si el proveedor lo permite (`alTexto` recibe cada trozo).
+   */
+  chat(
+    clave: string | null,
+    modelo: string,
+    mensajes: readonly MensajeChatIa[],
+    o?: OpcionesChatIa,
   ): Promise<RespuestaMensajeIa>;
 }
 
 export interface OpcionesClienteIa {
   /** Plazo de cada petición (20 s por defecto). */
   plazoMs?: number;
+  /** Si se da, cada mensaje y cada chat se anota en el historial de uso (G2i): solo cifras. */
+  uso?: OpcionesUsoIa;
 }
 
 /** Tope de la respuesta de un mensaje de prueba. */
@@ -285,15 +448,33 @@ export function crearClienteIa(
       return Number.isInteger(n) && n >= 1 ? Math.min(n, 4096) : MAX_TOKENS_PRUEBA;
     },
   };
-  switch (c.tipo) {
-    case 'anthropic':
-      return clienteAnthropic(ctx);
-    case 'gemini':
-      return clienteGemini(ctx);
-    case 'ollama':
-      return clienteIaOllama(ctx);
-    default:
-      return clienteOpenAi(ctx);
+  const cliente = ((): ClienteIa => {
+    switch (c.tipo) {
+      case 'anthropic':
+        return clienteAnthropic(ctx);
+      case 'gemini':
+        return clienteGemini(ctx);
+      case 'ollama':
+        return clienteIaOllama(ctx);
+      default:
+        return clienteOpenAi(ctx);
+    }
+  })();
+  return o.uso
+    ? envolverUsoIa(cliente, { proveedor: c.nombre, local: esProveedorLocal(c) }, o.uso)
+    : cliente;
+}
+
+/** Un Ollama en este equipo (127.0.0.1 o [::1]) no saca nada de él. */
+export function esProveedorLocal(p: Pick<ConfigProveedorIa, 'tipo' | 'urlBase'>): boolean {
+  if (p.tipo !== 'ollama') return false;
+  if (p.urlBase === null) return true;
+  try {
+    const h = new URL(p.urlBase).hostname.toLowerCase();
+    // Como `validarUrlBase`: `localhost` puede apuntar a otro sitio, así que no cuenta.
+    return h === '127.0.0.1' || h === '[::1]';
+  } catch {
+    return false;
   }
 }
 

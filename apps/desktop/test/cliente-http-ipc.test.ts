@@ -54,7 +54,7 @@ beforeEach(async () => {
 afterEach(async () => {
   servidor.closeAllConnections();
   await new Promise<void>((ok) => servidor.close(() => ok()));
-  rmSync(dir, { recursive: true, force: true });
+  rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
 });
 
 const llamar = async (

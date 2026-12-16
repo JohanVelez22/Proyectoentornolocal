@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { conEj } from '../utilidades/ejemplo';
 import { NAlert, NButton, NCheckbox, NForm, NFormItem, NInput, NModal } from 'naive-ui';
 import { computed, ref, watch } from 'vue';
 import type { ElementoWorkspace, Workspace } from '../../shared/api';
@@ -66,13 +67,13 @@ async function cargarOpciones(): Promise<void> {
     const instancias = await api().instancias.lista();
     opciones.value = opcionesElementos(
       instancias,
-      servicios.lista.map((s) => s.id),
+      servicios.visibles.map((s) => s.id),
       sitios.lista,
     );
   } catch {
     opciones.value = opcionesElementos(
       [],
-      servicios.lista.map((s) => s.id),
+      servicios.visibles.map((s) => s.id),
       sitios.lista,
     );
   } finally {
@@ -136,13 +137,13 @@ async function guardar(): Promise<void> {
       >
         <NInput
           v-model:value="nombre"
-          :placeholder="t.nombrePlaceholder"
+          :placeholder="conEj(t.nombrePlaceholder)"
           maxlength="60"
           :disabled="ocupado('guardar')"
         />
       </NFormItem>
 
-      <NAlert type="info" :show-icon="false" class="aviso">{{ t.aviso }}</NAlert>
+      <NAlert type="info" class="aviso">{{ t.aviso }}</NAlert>
 
       <section class="grupo">
         <h4 class="subtitulo">{{ t.secciones.instancias }}</h4>
@@ -186,7 +187,7 @@ async function guardar(): Promise<void> {
       </p>
 
       <div class="botones">
-        <NButton quaternary :disabled="ocupado('guardar')" @click="mostrar = false">
+        <NButton ghost :disabled="ocupado('guardar')" @click="mostrar = false">
           {{ textos.acciones.cancelar }}
         </NButton>
         <NButton

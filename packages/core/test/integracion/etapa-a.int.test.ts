@@ -400,7 +400,7 @@ describe.skipIf(!esWindows)('Etapa A: integración real en Windows', () => {
     if (esWindows && process.env.PEL_INT_CONSERVAR !== '1') limpiarBase(base, log);
     // Ollama crea ~/.ollama (su clave de identidad) al arrancar: se quita si no existía.
     if (!ollamaHomeExistia && existsSync(ollamaHome)) {
-      rmSync(ollamaHome, { recursive: true, force: true });
+      rmSync(ollamaHome, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
       log('quitado', ollamaHome, '(lo creó Ollama durante la prueba)');
     }
   }, 5 * MIN);

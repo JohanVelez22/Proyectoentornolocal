@@ -50,8 +50,10 @@ describe('cuenta wolf_dueno_*', () => {
     expect(sql.map((x) => x.sql)).toEqual([
       'DROP DATABASE `tienda`',
       "DROP USER IF EXISTS ?@'localhost'",
+      "DROP USER IF EXISTS ?@'127.0.0.1'",
     ]);
     expect(sql[1]!.params).toEqual([nombreDuenoMysql('tienda')]);
+    expect(sql[2]!.params).toEqual([nombreDuenoMysql('tienda')]);
   });
 });
 

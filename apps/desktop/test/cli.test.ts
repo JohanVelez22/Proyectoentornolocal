@@ -972,7 +972,7 @@ describe('leer run/cli.json con comprobaciones', () => {
     ruta = path.join(dir, 'run', 'cli.json');
   });
   afterEach(async () => {
-    await rm(dir, { recursive: true, force: true });
+    await rm(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
   });
 
   it('un archivo bueno se lee', async () => {
@@ -1102,6 +1102,13 @@ describe('ACL por SID con PowerShell -EncodedCommand (I1)', () => {
     expect(sc).toContain('Translate([System.Security.Principal.SecurityIdentifier])');
     expect(sc).not.toMatch(/USERNAME|USERDOMAIN|whoami/i);
     expect(sc).toContain("Get-Acl -LiteralPath 'C:\\datos\\run\\cli.json'");
+  });
+
+  it('una ruta con comillas tipográficas o apóstrofos queda dentro del literal (sin inyección)', () => {
+    const sc = scriptAclUsuario("C:\\O’x’; Write-Output INYECTADO; ‘y\\a‚b‛c'd\\cli.json");
+    expect(sc).toContain(
+      "Get-Acl -LiteralPath 'C:\\O’’x’’; Write-Output INYECTADO; ‘‘y\\a‚‚b‛‛c''d\\cli.json'",
+    );
   });
 
   it('un usuario con caracteres no ASCII: la ruta viaja intacta en Base64 y la salida es ASCII', async () => {

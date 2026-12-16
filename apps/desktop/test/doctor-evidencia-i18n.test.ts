@@ -19,7 +19,8 @@ describe('evidencia del Doctor en es, en, pt y fr', () => {
   }
 
   it('cada idioma usa los mismos {parámetros} que el español', () => {
-    const marcas = (s: string) => [...s.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort();
+    const marcas = (s: string) =>
+      [...s.matchAll(/\{(\w+)(?:\|[^{}]*)?\}/g)].map((m) => m[1]).sort();
     const ref = es.doctor.evidencias as Record<string, string>;
     for (const t of [en, pt, fr]) {
       const tabla = t.doctor.evidencias as Record<string, string>;

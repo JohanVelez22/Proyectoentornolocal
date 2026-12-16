@@ -1,13 +1,15 @@
 import type * as childProcess from 'node:child_process';
-import { randomBytes } from 'node:crypto';
-import { existsSync } from 'node:fs';
-import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { createHash, randomBytes } from 'node:crypto';
+import { existsSync, realpathSync } from 'node:fs';
+import { mkdir, readdir, readFile, realpath, rm, stat, writeFile } from 'node:fs/promises';
+import { NOMBRE_EXE } from './plataforma/lanzadorWin';
 import path from 'node:path';
 import {
   Almacen,
   AlmacenCredenciales,
   migrarCredenciales,
   retirarCredencialesMinio,
+  type RecuperacionConfig,
 } from './almacen';
 import {
   BasesDeDatos,
@@ -20,6 +22,7 @@ import {
   type ResultadoCrear,
 } from './bd/basesDeDatos';
 import { vistaConexion } from './bd/env';
+import type { InventarioTraslado } from './bd/traslado';
 import { migrarInstancias } from './migraciones/instancias';
 import { puertosConfigurados } from './servicios/instancias';
 import type { RespaldoDatos, TipoRespaldoDatos } from './servicios/actualizar';
@@ -31,8 +34,58 @@ import {
   type TablaVersiones,
 } from './catalogo/tablaVersiones';
 import { huellaDe } from './catalogo/huellas';
+import { resumirHerramientas, type HerramientaInstalada } from './catalogo/herramientasInstaladas';
 import { aislarPlataforma } from './plataforma/aislada';
 import { exportarPerfil } from './perfiles/exportar';
+import { exportarProyecto, vistaExportarProyecto } from './proyectos/portable/exportar';
+import {
+  importarProyecto,
+  requisitosImportarProyecto,
+  vistaImportarProyecto,
+} from './proyectos/portable/importar';
+import { abrirPaqueteProyecto } from './proyectos/portable/paquete';
+import type {
+  DepsExportarProyecto,
+  DepsImportarProyecto,
+  OpcionesExportarProyecto,
+  OpcionesImportarProyecto,
+  PedidoVistaExportar,
+  ResultadoExportarProyecto,
+  ResultadoImportarProyecto,
+  VistaExportarProyecto,
+  VistaImportarProyecto,
+} from './proyectos/portable/tipos';
+import { pasoComposerInstall } from './proyectos/pasos/composer';
+import { pasoNpmCi } from './proyectos/pasos/node';
+import { tieneHuellaOficial } from './primerosPasos/perfiles';
+import { subdominiosCompletos } from './sitios/subdominios';
+import {
+  comprobarCarpetaNube,
+  COPIAS_NUBE,
+  crearRespaldoNube,
+  descartarRestauracion,
+  descartarRestauraciones,
+  listarRespaldosNube,
+  prepararRestauracion,
+  verificarRespaldoNube,
+  type DepsRespaldoNube,
+  type ItemRespaldoNube,
+  type ResultadoRespaldoNube,
+} from './respaldoNube/respaldoNube';
+import { sugerirCarpetasNube, type SugerenciaNube } from './respaldoNube/carpetas';
+import { ServicioCopias, type OpcionesCopia } from './copias/servicio';
+import type {
+  ConfigCopias,
+  EstadoCopias,
+  ItemCopia,
+  OpcionesRestaurarCopia,
+  ResultadoCopia,
+  ResultadoRestaurarCopia,
+  SecretosCopias,
+  VistaPreviaRestaurar,
+} from './copias/tipos';
+import { EXTENSION_PERFIL } from './perfiles/manifiesto';
+import type { ConfigActualizaciones } from './actualizador/tipos';
 import {
   listarInstantaneasEntorno,
   tomarInstantaneaEntorno,
@@ -59,6 +112,7 @@ import {
 import { calcularUsos } from './catalogo/usoVersiones';
 import type {
   DepsPerfiles,
+  InventarioBases,
   OpcionesExportarPerfil,
   OpcionesImportarPerfil,
   ResultadoExportarPerfil,
@@ -68,13 +122,18 @@ import type {
 import { detectarFormato, type FormatoRespaldo } from './bd/formato';
 import { InstaladorPgvector, type ResultadoBuildTools } from './bd/pgvector';
 import {
+  CandadoPgvector,
+  type EstadoVectorBases,
+  type ResultadoBaseVector,
+} from './bd/pgvectorBases';
+import {
   Respaldos,
   type OpcionesRestaurar,
   type OrigenImportar,
   type ResultadoRestaurar,
 } from './bd/respaldos';
 import { Instalador } from './catalogo/instalador';
-import type { ServicioInstalable, VersionDisponible } from './catalogo/catalogo';
+import { ejecutableDe, type ServicioInstalable, type VersionDisponible } from './catalogo/catalogo';
 import { Novedades, SERVICIOS_NOVEDADES } from './catalogo/novedades';
 import {
   CatalogoVivo,
@@ -94,12 +153,22 @@ import { ServidorFtp } from './ftp/servidorFtp';
 import { GestorHosts } from './hosts/hosts';
 import { GestorHttps, type EstadoHttps, type ResultadoCA } from './https/certificados';
 import { ConfianzaCa, type EstadoConfianza, type ResultadoFirefox } from './https/confianza';
-import { sitioPublicable } from './sitios/confianza';
+import { carpetaDeConfianza, sitioPublicable } from './sitios/confianza';
 import { AccesoBd, type HerramientaBd } from './herramientas/accesoBd';
 import { Adminer } from './herramientas/adminer';
 import { PhpMyAdmin } from './herramientas/phpmyadmin';
 import { Composer } from './herramientas/composer';
 import { PathUsuario, respaldoPathUsuario } from './herramientas/pathUsuario';
+import {
+  EditorPath,
+  type AmbitoPath,
+  type EstadoPath,
+  type OpcionesDeshacerPath,
+  type OpcionesGuardarPath,
+  type RespaldoPath,
+  type ResultadoGuardarPath,
+  type VistaPreviaPath,
+} from './herramientas/editorPath';
 import {
   abrirArchivoDelSitio,
   abrirEnEditor,
@@ -107,9 +176,42 @@ import {
 } from './herramientas/editor';
 import type { LanzadorSeparado } from './plataforma/terminalWin';
 import { Terminal } from './herramientas/terminal';
-import { ClienteOllama, SUGERIDOS, type InfoDescargaOllama, type ModeloOllama } from './ia/ollama';
+import { DetectorEquipo } from './equipo/detector';
+import type { CompatibilidadEtiquetada } from './equipo/etiquetasModelo';
+import { CacheFichasOllama, etiquetarConFicha, type FichaModeloOllama } from './ia/fichaModelo';
+import { SaludDiscos } from './discos/servicio';
+import {
+  clasificarModelo,
+  sugerirParaEquipo,
+  tamanoConocido,
+  type SugerenciaEquipo,
+} from './equipo/modelosIa';
+import type { InfoEquipo } from './equipo/tipos';
+import { ClienteOllama, type InfoDescargaOllama, type ModeloOllama } from './ia/ollama';
+import {
+  sugerenciaDe,
+  sugerenciasPublicas,
+  type SugerenciaModeloPublica,
+} from './ia/sugerenciasOllama';
+import { MANIFIESTO_IA, recomendarIa, type RecomendacionIa } from './ia/recomendacionesIa';
 import { bloqueEnvIa, limpiarRespaldosEnv } from './ia/envIa';
 import { GestorIa } from './ia/gestorIa';
+import { AlmacenUsoIa, type FiltroUsoIa, type ResumenUsoIa } from './ia/usoIa';
+import {
+  GestorOmniRoute,
+  ID_PROCESO_OMNIROUTE,
+  PAQUETE_OMNIROUTE,
+  type EstadoOmniRoute,
+} from './ia/omniroute';
+import { AlmacenChat } from './chat/almacen';
+import { ServicioChat } from './chat/servicio';
+import { DocumentosChat } from './chat/documentos';
+import { ServicioDictado } from './voz/servicio';
+import { ServicioLecturaNube } from './voz/lecturaNube';
+import { ServicioVocesNube } from './voz/vocesNube';
+import { VocesWindows } from './plataforma/vocesWin';
+import { AsistenteLobo } from './lobo/asistente';
+import type { SeccionManual } from './lobo/manual';
 import { GestorSmtp } from './correo/gestorSmtp';
 import { completarPlataforma, crearPlataforma } from './plataforma/index';
 import type {
@@ -126,11 +228,13 @@ import {
   leerEnvAcotado,
   type BaseProyecto,
 } from './bd/baseProyecto';
+import { relacionarBases, type RelacionBaseProyecto } from './bd/relacionProyectos';
 
 export { LIMITE_ENV_BYTES } from './bd/baseProyecto';
-import { nombreEjecutable } from './plataforma/sistema';
+import { nombreEjecutable, rutaDentroDe } from './plataforma/sistema';
 import type { Ejecutor, Plataforma } from './plataforma/tipos';
 import { ejecutorPorDefecto, PlataformaWindows } from './plataforma/win';
+import { paginaAnsiDelSistema } from './plataforma/paginaAnsiWin';
 import { Supervisor } from './procesos/supervisor';
 import { claveMayorMenor, Rutas } from './rutas';
 import { Mailpit } from './servicios/mailpit';
@@ -153,7 +257,9 @@ import { usosDeCarpeta, type UsoSitio } from './servicios/usoBases';
 import { compararVersiones } from './servicios/nginx';
 import { parsearInstancia } from './servicios/instancias';
 import { Agentes } from './agentes/agentes';
+import { Asistentes } from './asistentes/asistentes';
 import { ErrorWolf } from './errores';
+import { caracterNoAptoParaConfig } from './rutaConfig';
 import { Contenedores } from './contenedores/contenedores';
 import { ServidorMcp, type EstadoMcp, type OperacionesMcp } from './mcp/servidor';
 import { asegurarArchivosDepuracion, rutasDepuracion } from './depuracion/prepend';
@@ -162,6 +268,7 @@ import type { OperacionesCli, SolicitudCli } from './cli/ordenes';
 import { ConfirmadorCli } from './cli/confirmador';
 import { ServidorCli } from './cli/servidor';
 import {
+  NOMBRE_CMD,
   clienteCliInstalado,
   instalarClienteCli,
   quitarClienteCli,
@@ -211,7 +318,29 @@ import {
   vistaLaunchJson,
   type XdebugSitio,
 } from './php/xdebug';
+import {
+  ActualizadorPhp,
+  crearArrancarRama,
+  crearProbarPhp,
+  procesosPhpDeCarpeta,
+} from './php/actualizarParche';
 import { ExtensionesPhp } from './php/extensiones';
+import { XdebugRama } from './php/xdebugRama';
+import {
+  ArranqueBajoDemanda,
+  validarBajoDemanda,
+  type ResultadoAlAbrir,
+} from './servicios/bajoDemanda';
+import {
+  dominiosHostsDe,
+  nombresServidor,
+  previaSubdominios,
+  validarSubdominios,
+  type PreviaSubdominios,
+} from './sitios/subdominios';
+import { dentroDeRestriccionesCa, normalizarDominiosExtraCa } from './https/ca';
+import { normalizarSufijo, sufijoPideConfirmacion, sufijoValido } from './sitios/sufijos';
+import { GuardiaCambioPhp } from './php/guardiaCambio';
 import { IniPhp } from './php/ini';
 import { puertoResponde } from './procesos/sonda';
 import { UrlBase } from './sitios/urlbase';
@@ -225,21 +354,32 @@ import type {
   IdInstancia,
   IdServicioDatos,
   Sitio,
+  SubdominiosSitio,
   TipoSitio,
 } from './tipos';
 import {
   CambiosCapturaSchema,
+  CambiosGrabacionSchema,
   CambiosPreferenciasUiSchema,
+  type CambiosP4,
+  temasOcultosValidos,
+  MAX_TEMAS_FAVORITOS,
   motivoAtajoCaptura,
   IDS_SERVICIO_DATOS,
   TIPOS_CON_PHP,
+  SERVIDORES_WEB,
+  TIPOS_CON_APACHE,
+  usaApache,
   type CambiosCaptura,
+  type CambiosGrabacion,
+  type GrabacionConfig,
   type CapturaConfig,
   type CambiosPreferenciasUi,
   type PreferenciasUi,
 } from './tipos';
 import { VhostsAuxiliares } from './nginx/auxiliares';
-import { GestorLan, PRIMER_PUERTO_LAN, ULTIMO_PUERTO_LAN } from './red/lan';
+import { PruebasSitios, secretosEnvProyecto } from './proyectos/pruebas';
+import { GestorLan, ipLocal, PRIMER_PUERTO_LAN, ULTIMO_PUERTO_LAN } from './red/lan';
 import { ServidorCa } from './red/servidorCa';
 import { Tuneles } from './tuneles/tuneles';
 import type { SecretosTunel } from './tuneles/proveedor';
@@ -258,21 +398,13 @@ import {
   type RuntimesProyecto,
   type TipoRuntime,
 } from './runtimes/runtimes';
+import { idSupervisor, ProcesosProyecto, type EstadoProcesoProyecto } from './proyectos/procesos';
 import {
-  idSupervisor,
-  ProcesosProyecto,
-  separarIdSupervisor,
-  type EstadoProcesoProyecto,
-} from './proyectos/procesos';
-import {
-  OptimizadorMemoria,
-  type CacheApp,
-  type ModoMemoria,
-  type PlanMemoria,
-  type PoolReducible,
-  type ResultadoMemoria,
-  type ServicioPropio,
-} from './sistema/memoria';
+  LiberadorMemoria,
+  type EstimacionMemoria,
+  type NivelMemoria,
+  type ResultadoLiberacion,
+} from './sistema/liberarMemoria';
 import {
   LimpiezaDisco,
   type ResultadoLimpiezaDisco,
@@ -282,15 +414,25 @@ import {
   EditorCodigo,
   type OpcionesAbrirArchivo,
   type OpcionesGuardarArchivo,
+  type OpcionesGuardarComo,
   type ResultadoAbrirArchivo,
   type ResultadoGuardarArchivo,
+  type ResultadoGuardarComo,
 } from './herramientas/editorCodigo';
+import {
+  EditorPdf,
+  type FirmaGuardada,
+  type OpcionesGuardarPdf,
+  type PdfAbierto,
+  type ResultadoGuardarPdf,
+} from './herramientas/editorPdf';
 import {
   escribirConfigProyecto,
   leerConfigProyecto,
   ConfigProyectoSchema,
   type ConfigProyecto,
   type PasoReceta,
+  type ServicioProyecto,
 } from './proyectos/config';
 import {
   detectarProyecto as detectarProyectoB,
@@ -298,6 +440,7 @@ import {
   type Deteccion,
 } from './proyectos/detectar';
 import { Importador } from './importar/importar';
+import { serviciosDeSitios } from './topologia/serviciosSitios';
 import type { OpcionesImportar, ResultadoImportar, VistaPreviaImportar } from './importar/importar';
 import {
   crearProyecto,
@@ -306,16 +449,34 @@ import {
 } from './proyectos/crear';
 import { GestorEnv } from './proyectos/env/gestor';
 import { ID_PROCESO_REVERB, ReverbSitio, type EstadoReverb } from './proyectos/reverb';
-import { esUsuarioDeProyecto, usuarioDeProyecto } from './bd/usuarioProyecto';
+import { esUsuarioDeProyecto, generarClaveBd, usuarioDeProyecto } from './bd/usuarioProyecto';
+import { compararVersionesDesc } from './catalogo/comun';
+import { enmascararSecretos } from './patronesSecretos';
 import { errorUsuarioEnUso } from './bd/clienteMysql';
 import type { SecretosReceta } from './proyectos/pasos';
-import { VERSION_WORDPRESS, type PedidoProyecto } from './proyectos/generadores';
+import {
+  generador,
+  generadorDePlantilla,
+  TIPOS_GENERADOR,
+  VERSION_WORDPRESS,
+  type Generador,
+  type PedidoProyecto,
+  type TipoGenerador,
+} from './proyectos/generadores';
+import {
+  HERRAMIENTAS_PROYECTO,
+  herramientasDeReceta,
+  requisitosProyecto,
+  type HerramientaProyecto,
+  type RequisitoProyecto,
+} from './proyectos/requisitos';
 import { RegistroPasos } from './proyectos/pasos';
 import { registrarPasosReales, type DepsPasos } from './proyectos/pasos/index';
 import { leerHuellaWordpress } from './proyectos/pasos/descargarPlantilla';
 import { generadorPorTipo, Plantillas } from './proyectos/plantillas';
 import { AuditoriaClaves } from './bd/auditoriaClaves';
 import { ConsultasLentas } from './bd/consultasLentas/consultasLentas';
+import { RegistroSql } from './bd/registroSql/registroSql';
 import type { EsquemaBase } from './bd/esquema';
 import { baseDeDatosReales, baseDeSitio } from './bd/auditoriaClaves/datosReales';
 import { Instantaneas } from './bd/instantaneas';
@@ -338,40 +499,298 @@ import {
 import { Doctor } from './doctor/doctor';
 import type { CodigoError } from './errores';
 import { esIdServicioDatos } from './servicios/definicion';
+import { NOMBRE_SERVICIO } from './servicios/definicion';
+import { Arranque } from './arranque/arranque';
+import {
+  comprobarPuertoWeb,
+  lanzarSiInvalido,
+  type CampoPuertoWeb,
+  type ComprobacionPuertoWeb,
+} from './servicios/puertosWeb';
 import { VigilanteProyectos, type SugerenciaProyecto } from './proyectos/vigilar';
 import { Git, type DisponibilidadGit, type EstadoGit, type ResultadoTraer } from './git/git';
 import { GitHub, type OpcionesRepos, type RepoGithub } from './git/github';
+import type {
+  CambiosRepositorio,
+  DiffArchivo,
+  GrafoRepositorio,
+  PreviaTraer,
+  ZonaCambio,
+} from './git/lectura';
+import {
+  PublicadorGithub,
+  type AnalisisPublicacion,
+  type OpcionesPublicar,
+  type ResultadoPublicar,
+} from './git/publicarGithub';
+import { SesionDispositivoGh, type EstadoDispositivo } from './git/sesionGithub';
+import { SondeoAvisosGithub, urlGithubSegura, type EstadoSondeoGithub } from './git/avisosGithub';
 import { Metricas, type MuestraSistema } from './monitor/metricas';
 import { Registros, type FuenteRegistro } from './monitor/registros';
 import {
   HerramientasPuertos,
   type OpcionesFinalizar,
+  type OpcionesFinalizarElevado,
   type PuertoEnUso,
 } from './herramientas/puertos';
+import type { ObjetivoFinalizarElevado } from './plataforma/inspeccionProcesosWin';
 import { limpiarBom, type ResultadoBom } from './herramientas/bom';
 import { guardarImagen, leerImagen, type ImagenLeida } from './herramientas/imagenes';
+import {
+  calcularTamano,
+  guardarImagenConvertida,
+  guardarImagenJunto,
+  type ModoRedimension,
+  type Tamano,
+} from './herramientas/redimensionar';
+import { guardarSvg } from './herramientas/svgGuardar';
+import {
+  AreaJuego,
+  type EstadoJuego,
+  type LenguajeJuego,
+  type ResultadoJuego,
+} from './herramientas/areaJuego';
+import { AlmacenProgresoJuego, type TableroJuego } from './herramientas/progresoJuego';
+import { RetosGuiados, type IntentoReto } from './herramientas/retosGuiados';
+import { catalogoRetos, type TextoReto } from './herramientas/retosJuego';
+import { buscarBashJuego } from './plataforma/bashJuego';
+import {
+  abrirFragmento,
+  guardarFragmento,
+  type FragmentoAbierto,
+} from './herramientas/fragmentoJuego';
+import {
+  carpetaTemporalMejora,
+  MejoraIa,
+  type Estimacion,
+  type EstadoMejora,
+  type FactorMejora,
+  type ModoMejora,
+} from './herramientas/mejoraIa';
+import { rutaSistema32 } from './plataforma/raizSistema';
+import {
+  depsLenguajesSistemaReales,
+  DetectorLenguajesSistema,
+  type LenguajeSistema,
+} from './plataforma/lenguajesSistema';
+import {
+  OhMyPosh,
+  type AccionOhMyPosh,
+  type EstadoOhMyPosh,
+  type IdPerfilPowerShell,
+  type VistaOhMyPosh,
+} from './herramientas/ohMyPosh';
+import {
+  AparienciaTerminal,
+  type EstadoDestinoApariencia,
+  type VistaApariencia,
+  type VistaDeshacerApariencia,
+} from './herramientas/aparienciaTerminal';
+import {
+  FuenteTerminales,
+  type EstadoDestinoFuente,
+  type VistaDeshacerFuente,
+  type VistaFuente,
+} from './herramientas/fuenteTerminales';
+import {
+  PromptWsl,
+  type ComandoInstalarWsl,
+  type DetallePromptWsl,
+  type EstadoPromptWsl,
+  type ResultadoInstalarWsl,
+  type VistaDeshacerWsl,
+  type VistaTemaWsl,
+} from './herramientas/promptWsl';
+import { ejecutarEnWslReal, raizDistroWsl } from './plataforma/promptWslWin';
+import { destinosFuente } from './plataforma/configTerminalesWin';
+import { TemasOhMyPosh, type ListaTemas, type VistaTema } from './herramientas/temasOhMyPosh';
+import { FuentesNerd, type EstadoFuentesNerd } from './herramientas/fuentesNerd';
+import {
+  argumentosPowerShell,
+  carpetaFuentesUsuario,
+  fuentesDelUsuario,
+  scriptInstalarFuentes,
+  scriptQuitarFuentes,
+} from './plataforma/fuentesWin';
+import {
+  carpetaDocumentos,
+  ejecutarSalida,
+  fuentesInstaladas,
+  hayNerdFont,
+  leerPolitica,
+  ponerPoliticaCurrentUser,
+  powershellSistema,
+  type EstadoPolitica,
+} from './plataforma/ohMyPoshWin';
+import {
+  TerminalPiezas,
+  type ComandoMostrado,
+  type EstadoPiezas,
+  type ResultadoIntegracion,
+  type VistaIntegracion,
+} from './herramientas/terminalPiezas';
+import {
+  buscarEjecutablePiezas,
+  carpetasModulosPs,
+  comandoInstalarModulo,
+  ejecutarConEntorno,
+  ejecutarCorto,
+  ejecutarConProgreso,
+  gestoresLocales,
+  rutaPerfilPs,
+  sistemaPiezas,
+  versionEjecutable,
+} from './plataforma/piezasTerminalPlat';
+import { argsModulo } from './herramientas/piezasTerminal';
+import {
+  APPS_AGENTES_GUI,
+  AppsWinget,
+  type AccionWinget,
+  type ComandoAppWinget,
+  type EstadoAppWinget,
+  type ResultadoInstalacionApp,
+} from './plataforma/appsWingetWin';
+import {
+  PowerShell7,
+  type EstadoPowerShell7,
+  type ResultadoPowerShell7,
+} from './plataforma/powershell7Win';
+import { arquitecturaWindows } from './plataforma/msiElevadoWin';
+import { abrirPrograma, rutasLmStudio } from './plataforma/lmStudioWin';
+import { rutaWinget } from './plataforma/winget';
+import { LmStudioLocal, type EstadoLmStudioLocal } from './ia/lmStudioLocal';
+import { CatalogoOllama } from './ia/catalogoOllama';
+import { claveDescargaLms, DescargaLmStudio, lanzarLms } from './ia/lmStudioDescarga';
+import type { EntradaExplorador } from './ia/explorador';
+import {
+  ExploradorModelos,
+  libreDeCarpeta,
+  type ExploradorLmStudioDatos,
+  type ExploradorOllamaDatos,
+} from './ia/exploradorModelos';
+import {
+  arrancarLocalesIa,
+  esIdLocalIa,
+  puertoLocalIa,
+  urlBaseLocalIa,
+  validarPuertoLocalIa,
+} from './ia/puertosLocalesIa';
+import { IDS_LOCAL_IA, type IdLocalIa } from './tipos';
+import { detectarLocales } from './lobo/localesIa';
+import type { EdicionWindows } from './plataforma/edicionWin';
+import type { ProteccionSistema } from './plataforma/proteccionSistemaWin';
+import {
+  CARPETA_ELEGIDA_EN_SANDBOX,
+  carpetaVetada,
+  generarWsb,
+  type DisponibilidadSandbox,
+} from './plataforma/sandboxWin';
+import {
+  SandboxGuiado,
+  type EstadoSandboxGuiado,
+  type ResultadoActivacionSandbox,
+} from './sandbox/guiado';
+import {
+  enlacesFueraDe,
+  MAX_ENTRADAS_ENLACES,
+  MAX_MS_ENLACES,
+  type EnlaceExterno,
+} from './proyectos/enlacesExternos';
+import type { ResultadoWsl } from './plataforma/wslWin';
+import { Wsl } from './wsl/wsl';
+import { WslGuiado, type EstadoWslGuiado, type ResultadoInstalacionWsl } from './wsl/guiado';
+import {
+  EdicionPro,
+  type EstadoPuntoRestauracion,
+  type ResultadoCambioPro,
+} from './edicionWindows/edicionPro';
+import type { DistroWslInstalable } from './plataforma/wslGuiadoWin';
+import { cpus, homedir } from 'node:os';
+import {
+  calcularHashesRuta,
+  leerInfoRuta,
+  type HashesArchivo,
+  type InfoRuta,
+} from './herramientas/infoArchivo';
 import { optimizarPdf, type ResultadoPdf } from './herramientas/pdf';
 import type { EjecutorTrabajo } from './conversor/protocolo';
 import { comprimirZip, type ResultadoZip } from './herramientas/zip';
 import {
+  comprimir,
+  formatosCompresion,
+  type FormatoCompresion,
+  type OpcionesComprimir,
+  type ResultadoComprimir,
+} from './herramientas/comprimir';
+import type { EjecutorOcr, OpcionesLecturaOcr, ResultadoOcr } from './herramientas/ocr';
+import {
+  MotoresLocales,
+  type EstadoOcr,
+  type EstadoTranscripcion,
+  type EstadoVoz,
+} from './herramientas/motoresLocales';
+import type { ResultadoTranscripcion } from './herramientas/transcripcion';
+import type { ResultadoVoz } from './herramientas/vozSherpa';
+import { guardarSalidaLocal } from './herramientas/guardarSalidaLocal';
+import {
+  type LimitesDescomprimir,
+  type PoliticaConflictos,
+  type ResultadoPrueba,
+  type ListaArchivo,
+  type ResultadoDescompresion,
+} from './herramientas/descomprimir';
+import {
+  extraerArchivoComprimido,
+  listarArchivoComprimido,
+  probarArchivoComprimido,
+} from './herramientas/descomprimirArchivos';
+import {
+  CONVERSIONES,
   conversionesDisponibles,
+  type EstadoConversor,
   convertir,
-  type Conversion,
   type Formato,
   type ImprimirPdf,
 } from './conversor/conversor';
+import {
+  operarPdf,
+  type OperacionPdf,
+  type ResultadoOperacionPdf,
+} from './conversor/pdfOperaciones';
+import { BYTES_LIBREOFFICE_X64 } from './catalogo/fuentes/libreoffice';
 import { Busquedas, type OpcionesBusqueda } from './herramientas/buscar';
 import { ejecutarDiffEnProceso, type EjecutorDiff } from './herramientas/diffCarpetas';
 import { DiffCarpetas } from './herramientas/diffCarpetasServicio';
 import { ejecutarUsoDiscoEnProceso, type EjecutorUsoDisco } from './herramientas/usoDisco';
 import { UsoDisco } from './herramientas/usoDiscoServicio';
+import { MiRed, type DepsMiRed } from './miRed/servicio';
+import { TerminalRemota } from './terminalRemota/servicio';
+import { Agenda, type SecretoGoogle } from './agenda/servicio';
+import { instanteDeLocal, partesEnZona, zonaLocal, zonaValida } from './agenda/fechas';
+import type { AgendaTelegram } from './telegram/agendaOrdenes';
+import { VigilanteRemotos, type RepoRemoto } from './git/remotos';
+import { NovedadesGithub, type EstadoNovedadesGithub } from './git/novedadesGithub';
+import { Reloj } from './reloj/servicio';
+import { rutaAgenteSsh } from './plataforma/terminalRemota';
 import { Compartir } from './compartir/compartir';
+import { CompartirFtp } from './compartir/ftpLocal';
+import { marcarZonaInternet } from './plataforma/marcaOrigen';
+import { InspectorHttp } from './inspector/inspector';
 import { emitirCertificadoLibre } from './herramientas/certificadosLibres';
 import { entornoSistema, PLAZO_VERSION_MS, type EntornoSistema } from './herramientas/entorno';
 import { muestraSistemaWindows } from './plataforma/win';
 import { lanzadorPorDefecto } from './plataforma/lanzar';
 import type { Lanzador, MuestraPlataforma } from './plataforma/tipos';
 import { PUERTO_ADMINER, PUERTO_PHPMYADMIN } from './nginx/principal';
+import {
+  comprobarSitio,
+  estadoPrimerosPasos,
+  planPrimerosPasos,
+  type ComprobacionSitio,
+  type ElementoPlan,
+  type EstadoPrimerosPasos,
+} from './primerosPasos/estado';
+import { SERVICIOS_PRIMEROS_PASOS, type ServicioPrimerosPasos } from './primerosPasos/perfiles';
 
 export interface OpcionesNucleo {
   base?: string;
@@ -418,6 +837,24 @@ export interface OpcionesNucleo {
    * el mismo proceso (solo para pruebas).
    */
   ejecutorUsoDisco?: EjecutorUsoDisco;
+  /**
+   * Proceso aparte de Tesseract (imagen a texto, G2d; `utilityProcess` en la aplicación). Sin él
+   * no se lee ninguna imagen.
+   */
+  ejecutorOcr?: EjecutorOcr;
+  /** Solo pruebas: medidor de velocidad y resolución de nombres falsos de «Mi red» (D53). */
+  miRed?: Pick<
+    DepsMiRed,
+    | 'medidor'
+    | 'nombreInverso'
+    | 'nombreNetbios'
+    | 'nombreMdns'
+    | 'nombreEquipo'
+    | 'reloj'
+    | 'ipPublica'
+  >;
+  /** Solo pruebas: IP «de la red local» y puertos del FTP de Compartir (ronda usuario). */
+  compartirFtp?: { ipLocal?: () => string | null; puertos?: readonly number[] };
   /** Para pruebas: lanzador de los comandos con streaming (pasos de receta, git). */
   lanzar?: Lanzador;
   /** PID del proceso principal y de su padre (por defecto, los de este proceso). */
@@ -493,6 +930,24 @@ export interface EstadoGeneral {
 }
 
 /** PHP de un sitio en su tarjeta (ajustes propios, Xdebug y su pool). */
+/** Servidor web de un sitio en su tarjeta (G5b). */
+export interface EstadoServidorWebSitio {
+  servidor: 'nginx' | 'apache';
+  /** El tipo del sitio admite Apache (PHP y estáticos). */
+  compatible: boolean;
+  instalado: boolean;
+  version: string | null;
+  encendido: boolean;
+  /** Puerto interno (127.0.0.1) del Apache. */
+  puerto: number;
+  /** Ruta de httpd.conf (para mostrarla; la interfaz no la abre sola). */
+  conf: string;
+  /** `VirtualHost` que se generaría para el sitio (vista previa), o '' si no aplica. */
+  vista: string;
+  /** Otro programa (no nuestro Apache) escucha en el puerto interno: Apache no podrá arrancar. */
+  ocupadoPor: { pid: number; nombre: string } | null;
+}
+
 export interface EstadoPhpSitio {
   phpIni: Record<string, string>;
   xdebug: XdebugSitio | null;
@@ -514,6 +969,15 @@ export interface ResultadoAjustes {
   errores: string[];
 }
 
+/** Resultado de cambiar los puertos de Nginx o de Apache (P4). */
+export interface ResultadoPuertosWeb {
+  /** Servicios reiniciados para tomar el puerto nuevo. */
+  reiniciados: string[];
+  errores: string[];
+  /** Lo que aplicó (vhosts, Nginx, hosts); null si no había nada que cambiar. */
+  aplicar: ResultadoAplicar | null;
+}
+
 interface ModulosNucleo {
   /** Plataforma completa (lo que una parcial de prueba no tenga lo pone la de Windows). */
   plataforma: PlataformaCompleta;
@@ -522,6 +986,21 @@ interface ModulosNucleo {
   ejecutorConversor?: EjecutorTrabajo;
   ejecutorDiff?: EjecutorDiff;
   ejecutorUsoDisco?: EjecutorUsoDisco;
+  ejecutorOcr?: EjecutorOcr;
+  miRed?: Pick<
+    DepsMiRed,
+    | 'medidor'
+    | 'nombreInverso'
+    | 'nombreNetbios'
+    | 'nombreMdns'
+    | 'nombreEquipo'
+    | 'reloj'
+    | 'ipPublica'
+  >;
+  /** Solo pruebas: IP «de la red local» y puertos del FTP de Compartir (ronda usuario). */
+  compartirFtp?: { ipLocal?: () => string | null; puertos?: readonly number[] };
+  /** Sonda de puertos TCP (en pruebas, una falsa): la usa la comprobación del primer sitio. */
+  sonda?: (puerto: number) => Promise<boolean>;
   /** Editor del vhost de cada sitio (reglas propias o vhost completo, con nginx -t y vuelta atrás). */
   editorVhost: EditorVhost;
   /** php.ini de cada rama (editor con prueba, copia y vuelta atrás). */
@@ -532,10 +1011,17 @@ interface ModulosNucleo {
   ajustesPhpSitio: AjustesPhpSitio;
   /** Extensiones de PHP de cada rama (ext/ y catálogo de terceros). */
   extensionesPhp: ExtensionesPhp;
+  /** Interruptor de Xdebug por versión de PHP (G3c). */
+  xdebugRama: XdebugRama;
+  /** Actualización de un parche de PHP al lado, con cambio confirmado y vuelta atrás (F1). */
+  actualizadorPhp: ActualizadorPhp;
   /** Agentes de programación (Claude Code, Codex CLI, Hermes, Opencode, Gemini CLI, Qwen Code, Copilot CLI, Antigravity). */
   agentes: Agentes;
+  asistentes: Asistentes;
   /** Proveedores de IA en la nube (config, pruebas y bloque .env por proyecto). */
   ia: GestorIa;
+  /** Historial local de uso de IA (solo cifras: ni textos ni claves). */
+  usoIa: AlmacenUsoIa;
   smtp: GestorSmtp;
   avisos: CentroAvisos;
   bd: BasesDeDatos;
@@ -560,13 +1046,18 @@ interface ModulosNucleo {
   recetas: EjecutorRecetas;
   git: Git;
   github: GitHub;
+  publicadorGithub: PublicadorGithub;
+  sesionGh: SesionDispositivoGh;
+  avisosGithub: SondeoAvisosGithub;
+  /** El ejecutor de órdenes con el que se armó todo (para los servicios que nacen después). */
+  exec: Ejecutor;
   vigilante: VigilanteProyectos;
   metricas: Metricas;
   registros: Registros;
   puertos: HerramientasPuertos;
   doctor: Doctor;
   confianza: ConfianzaCa;
-  /** Contenedores Docker/Podman: listar, iniciar, detener, reiniciar y registros. */
+  /** Contenedores Docker/Podman: contenedores, imágenes, volúmenes, compose por proyecto y registros. */
   contenedores: Contenedores;
   /** Catálogo en vivo (fuentes oficiales, caché de 6 h y lista fija de respaldo). */
   catalogoVivo: CatalogoVivo;
@@ -579,6 +1070,7 @@ interface ModulosNucleo {
   /** Auditoría de contraseñas de las bases propias (D20). */
   auditoriaClaves: AuditoriaClaves;
   consultasLentas: ConsultasLentas;
+  registroSql: RegistroSql;
   /** Una operación a la vez por base: instantáneas, restaurar, importar y borrar. */
   cerrojoBases: CerrojoBases;
 }
@@ -673,9 +1165,7 @@ const carpetaRespaldosDoctor = (rutas: Rutas): string => path.join(rutas.base, '
 const resultadoAplicarDoctor = (r: ResultadoAplicar): { ok: boolean; codigo?: CodigoError } =>
   r.nginx.ok && r.hosts.ok ? { ok: true } : { ok: false, codigo: 'doctor.reparacion_fallida' };
 
-const dominiosDe = (sitios: Sitio[]): string[] => [
-  ...new Set(sitios.flatMap((s) => [s.dominio, ...s.alias])),
-];
+const dominiosDe = (sitios: Sitio[]): string[] => [...dominiosHostsDe(sitios)];
 
 /** ¿El `.env` nombra ese puerto? (`*_PORT=3306` o `localhost:3306` en una URL). */
 export function envUsaPuerto(env: string, puerto: number): boolean {
@@ -697,6 +1187,22 @@ async function usosDeSitios(sitios: Pick<GestorSitios, 'listar'>): Promise<UsoSi
 /** El lanzador `wolf.exe` no pasó su prueba (ASR, AppLocker o antivirus): se usa `wolf.cmd`. */
 const AVISO_LANZADOR_BLOQUEADO =
   'El lanzador wolf.exe fue bloqueado (ASR, AppLocker o el antivirus): wolf usa wolf.cmd, que no admite & ni | sin comillas en los argumentos.';
+
+/** Lo más que el puente de `wolf mcp` lee de una respuesta del servidor MCP. */
+export const TOPE_RESPUESTA_MCP = 16 * 1024 * 1024;
+
+/** Vista previa de «Abrir en Windows Sandbox» (G5c). */
+export interface VistaSandbox {
+  wsb: string;
+  huella: string;
+  externas: EnlaceExterno[];
+  completo: boolean;
+  limiteEntradas: number;
+  limiteSegundos: number;
+}
+
+/** Aviso de arranque: la carpeta de datos tiene un carácter que los servidores web no admiten. */
+export const AVISO_DATOS_NO_APTA = 'avisos.datos_no_apta';
 
 export class Nucleo {
   private temporizador: ReturnType<typeof setInterval> | null = null;
@@ -748,15 +1254,33 @@ export class Nucleo {
   readonly programador: Programador;
   /** Altas, cambios y confirmaciones de las tareas programadas de los sitios. */
   readonly tareas: GestorTareas;
+  /** Pruebas por sitio (G5b): detección del ejecutor, corrida a pedido y último resultado. */
+  readonly pruebas: PruebasSitios;
   /** Limpieza de versiones sin uso: solo `bin/<servicio>/<versión>`, nunca `data/` (D30). */
   readonly limpiezaVersiones: Limpieza;
   private readonly almacenCredenciales: AlmacenCredenciales;
   private readonly plataforma: PlataformaCompleta;
+  private readonly sondaPuerto: (puerto: number) => Promise<boolean>;
   private readonly lanzarEditor: LanzadorSeparado | undefined;
   private readonly imprimirPdf: ImprimirPdf | undefined;
   private readonly ejecutorConversor: EjecutorTrabajo | undefined;
   private readonly ejecutorDiff: EjecutorDiff | undefined;
   private readonly ejecutorUsoDisco: EjecutorUsoDisco | undefined;
+  private readonly ejecutorOcr: EjecutorOcr | undefined;
+  private readonly depsCompartirFtp:
+    { ipLocal?: () => string | null; puertos?: readonly number[] } | undefined;
+  private readonly depsMiRed:
+    | Pick<
+        DepsMiRed,
+        | 'medidor'
+        | 'nombreInverso'
+        | 'nombreNetbios'
+        | 'nombreMdns'
+        | 'nombreEquipo'
+        | 'reloj'
+        | 'ipPublica'
+      >
+    | undefined;
   /** Puerto de Ollama según la configuración (ClienteOllama lo lee de forma síncrona). */
   private readonly puertoOllama: { valor: number };
   /** Servidor MCP local; se maneja con iniciarMcp/detenerMcp (que guardan `mcp.activo`). */
@@ -777,6 +1301,13 @@ export class Nucleo {
   readonly recetas: EjecutorRecetas;
   readonly git: Git;
   readonly github: GitHub;
+  /** «Publicar en GitHub» (P5). */
+  readonly publicadorGithub: PublicadorGithub;
+  /** Inicio de sesión en GitHub por dispositivo, sin terminal (P5). */
+  readonly sesionGh: SesionDispositivoGh;
+  /** Avisos de actividad de GitHub (P5): apagados por omisión. */
+  readonly avisosGithub: SondeoAvisosGithub;
+  private readonly exec: Ejecutor;
   readonly vigilante: VigilanteProyectos;
   readonly metricas: Metricas;
   readonly registros: Registros;
@@ -787,7 +1318,7 @@ export class Nucleo {
   readonly doctor: Doctor;
   /** Confianza de la CA en Node, Python y Firefox. */
   readonly confianza: ConfianzaCa;
-  /** Contenedores Docker/Podman (mínimo: nunca crea ni borra contenedores, imágenes ni volúmenes). */
+  /** Contenedores Docker/Podman (G3a): sin run, exec, --privileged, --force ni prune; no borra volúmenes. */
   readonly contenedores: Contenedores;
   /** Catálogo en vivo de versiones (lo que el renderer lista e instala). */
   readonly catalogoVivo: CatalogoVivo;
@@ -797,16 +1328,23 @@ export class Nucleo {
   private esperaNovedades: ReturnType<typeof setTimeout> | null = null;
   /** Proveedores de IA en la nube; la clave la pasa el proceso principal en cada llamada. */
   readonly ia: GestorIa;
+  /** Historial local de uso de IA (G2i): cada solicitud a un modelo, solo con cifras. */
+  private readonly usoIa: AlmacenUsoIa;
   /** Proveedores SMTP remotos: config, prueba de envío y bloque `.env` (D22). */
   readonly smtp: GestorSmtp;
   /** Agentes: detección, instalación, MCP y apertura en un proyecto (nunca se lanzan solos). */
   readonly agentes: Agentes;
+  readonly asistentes: Asistentes;
   /** Editor del vhost de Nginx por sitio: reglas propias, modo avanzado, historial. */
   readonly editorVhost: EditorVhost;
   /** php.ini de cada rama: leer, diff, guardar con prueba y vuelta atrás, copias. */
   readonly iniPhp: IniPhp;
   /** Extensiones de PHP: activar, desactivar e instalar del catálogo. */
   readonly extensionesPhp: ExtensionesPhp;
+  /** Interruptor de Xdebug por versión de PHP: bloque propio en su php.ini y reinicio (G3c). */
+  readonly xdebugRama: XdebugRama;
+  /** Parche nuevo de PHP: preparar al lado, cambiar con confirmación y volver a la anterior. */
+  readonly actualizadorPhp: ActualizadorPhp;
   /** Pools de php-cgi propios de los sitios (ini por sitio y Xdebug). */
   readonly poolsSitio: PoolsSitio;
   private readonly ajustesPhpSitio: AjustesPhpSitio;
@@ -823,6 +1361,8 @@ export class Nucleo {
   /** Auditoría de contraseñas: revisar hashes y restablecer una contraseña con copia (D20). */
   readonly auditoriaClaves: AuditoriaClaves;
   readonly consultasLentas: ConsultasLentas;
+  /** Registro de todas las consultas de una instancia propia (G3b): se apaga solo. */
+  readonly registroSql: RegistroSql;
   private readonly cerrojoBases: CerrojoBases;
   /** Gestor de `.env` de los proyectos: secretos enmascarados, diff, copia y escritura atómica. */
   readonly env: GestorEnv;
@@ -832,11 +1372,11 @@ export class Nucleo {
    * guarda, la registra ni la emite.
    */
   private proveedorClaveBd: (sitioId: string) => Promise<string | null> = async () => null;
-  /** Cachés propias que el optimizador de RAM sabe vaciar (las que registra la app). */
-  private readonly cachesApp = new Map<string, CacheApp>();
-  private readonly optimizadorMemoria: OptimizadorMemoria;
+  /** Liberar memoria en tres niveles (D54b): solo vacía conjuntos de trabajo, nada se cierra. */
+  private readonly liberadorMemoria: LiberadorMemoria;
   private readonly limpiezaDisco: LimpiezaDisco;
   private readonly editorCodigo: EditorCodigo;
+  private readonly editorPdf: EditorPdf;
 
   private constructor(
     readonly rutas: Rutas,
@@ -862,6 +1402,10 @@ export class Nucleo {
     this.ejecutorConversor = m.ejecutorConversor;
     this.ejecutorDiff = m.ejecutorDiff;
     this.ejecutorUsoDisco = m.ejecutorUsoDisco;
+    this.ejecutorOcr = m.ejecutorOcr;
+    this.depsMiRed = m.miRed;
+    this.depsCompartirFtp = m.compartirFtp;
+    this.sondaPuerto = m.sonda ?? ((p: number) => puertoResponde(p));
     this.bd = m.bd;
     this.respaldos = m.respaldos;
     this.pgvector = m.pgvector;
@@ -884,35 +1428,36 @@ export class Nucleo {
     this.recetas = m.recetas;
     this.git = m.git;
     this.github = m.github;
+    this.publicadorGithub = m.publicadorGithub;
+    this.sesionGh = m.sesionGh;
+    this.avisosGithub = m.avisosGithub;
+    this.exec = m.exec;
     this.vigilante = m.vigilante;
     this.metricas = m.metricas;
-    this.optimizadorMemoria = new OptimizadorMemoria({
+    this.liberadorMemoria = new LiberadorMemoria({
       plataforma: this.plataforma,
       rutasPropias: () => [this.rutas.base, path.dirname(process.execPath)],
       pidApp: process.pid,
       pidsSupervisados: () => this.pidsSupervisados(),
-      caches: () => [...this.cachesApp.values()],
-      pools: () => this.poolsReducibles(),
-      reducirPool: (version) =>
-        this.instalador.cerrojos.con('php', () => this.servicios.php.reducirAUno(version)),
-      servicios: () => this.serviciosPropiosEncendidos(),
-      detenerServicio: (id) => {
-        const p = separarIdSupervisor(id);
-        return p
-          ? this.procesos.detener(p.sitioId, p.procesoId)
-          : this.servicios.detener(id as IdServicio);
-      },
     });
     this.limpiezaDisco = new LimpiezaDisco({
       plataforma: this.plataforma,
       carpetaDatos: () => this.rutas.base,
       rutasVetadas: () => this.rutasVetadasLimpieza(),
       carpetaRegistro: () => this.rutas.logs('limpieza'),
+      progreso: (p) => this.eventos.emit('limpieza:progreso', p),
+      avanceAnalisis: (a) => this.eventos.emit('limpieza:analisis', a),
     });
     this.editorCodigo = new EditorCodigo({
       carpetaCopias: () => this.rutas.editorCopias(),
       carpetasPropias: () => this.carpetasPropias(),
       sitios: () => this.sitios.listar(),
+      archivoRecientes: () => this.rutas.editorRecientes(),
+    });
+    this.editorPdf = new EditorPdf({
+      carpetaCopias: () => this.rutas.pdfCopias(),
+      archivoFirmas: () => this.rutas.firmasPdf(),
+      carpetasPropias: () => this.carpetasPropias(),
     });
     this.registros = m.registros;
     this.errores = new VisorErrores({
@@ -940,11 +1485,15 @@ export class Nucleo {
       },
     });
     this.ia = m.ia;
+    this.usoIa = m.usoIa;
     this.smtp = m.smtp;
     this.agentes = m.agentes;
+    this.asistentes = m.asistentes;
     this.iniPhp = m.iniPhp;
     this.editorVhost = m.editorVhost;
     this.extensionesPhp = m.extensionesPhp;
+    this.xdebugRama = m.xdebugRama;
+    this.actualizadorPhp = m.actualizadorPhp;
     this.poolsSitio = m.poolsSitio;
     this.ajustesPhpSitio = m.ajustesPhpSitio;
     this.depsPasos = m.depsPasos;
@@ -952,6 +1501,7 @@ export class Nucleo {
     this.instantaneas = m.instantaneas;
     this.auditoriaClaves = m.auditoriaClaves;
     this.consultasLentas = m.consultasLentas;
+    this.registroSql = m.registroSql;
     this.cerrojoBases = m.cerrojoBases;
     this.env = new GestorEnv({
       sitio: async (id) => (await this.sitios.listar()).find((x) => x.id === id),
@@ -968,6 +1518,12 @@ export class Nucleo {
         // La clave se genera la primera vez; el renderer nunca la recibe (el diff va enmascarado).
         const c = await this.servicios.datos.credenciales('meilisearch');
         return { puerto: m.puerto, clave: c.clave };
+      },
+      // «Conectar a Redis»: solo el puerto (el Redis de WolfCore Dev no tiene clave).
+      redis: async () => {
+        const r = (await this.config.leer()).servicios.datos.redis;
+        if (r.version === null && !Object.keys(r.instancias ?? {}).length) return null;
+        return { puerto: r.puerto };
       },
     });
     this.workspaces = new Workspaces({
@@ -993,6 +1549,19 @@ export class Nucleo {
       emitir: (e) => this.eventos.emit('tarea:terminada', e),
       aislado: () => this.aislado,
     });
+    this.pruebas = new PruebasSitios({
+      rutas: this.rutas,
+      leerSitios: () => this.sitios.listar(),
+      lanzar: (sitio, comando, o) => this.procesos.ejecutarPruebas(sitio, comando, o),
+      emitir: (e) => this.eventos.emit('pruebas:evento', e),
+      // Los secretos de sus .env y la clave FTP del sitio nunca salen en la salida (B5).
+      secretos: async (sitio) => [
+        ...(await secretosEnvProyecto(sitio.carpeta)),
+        ...[
+          (await this.almacenCredenciales.leer(`ftp:${sitio.id}`).catch(() => null))?.clave,
+        ].filter((v): v is string => typeof v === 'string'),
+      ],
+    });
     this.tareas = new GestorTareas({
       leerSitios: () => this.sitios.listar(),
       modificarConfig: (fn) => this.sitios.modificarConfig(fn),
@@ -1014,6 +1583,21 @@ export class Nucleo {
     this.mcp = new ServidorMcp({
       operaciones: this.operacionesMcp(),
       token: () => this.tokenMcp(),
+      renovarToken: async () => {
+        await this.guardarTokenMcpNuevo();
+        return this.tokenMcp();
+      },
+      comandoWolf: () => this.comandoWolf(),
+      permitirSinPreguntar: async () => (await this.config.leer()).mcp.sinPreguntar === true,
+      // Un agente con el token de un arranque anterior: aviso visible con el camino para reconectar.
+      alRechazarToken: () =>
+        this.avisos.publicar({
+          nivel: 'aviso',
+          tipo: 'doctor',
+          codigo: 'avisos.mcp_token_anterior',
+          datos: { fuente: 'mcp' },
+          accion: { ruta: 'ajustes', foco: 'mcp' },
+        }),
       puerto: async () => (await this.config.leer()).mcp.puerto,
       emitirConfirmacion: (s) => this.eventos.emit('mcp:confirmar', s),
       emitirCierre: (c) => this.eventos.emit('mcp:confirmacion-cerrada', c),
@@ -1040,6 +1624,7 @@ export class Nucleo {
         app: this.opcionesCli.version,
         idioma: (await this.config.leer()).ui.idioma,
       }),
+      puenteMcp: (cuerpo) => this.reenviarMcp(cuerpo),
     });
   }
 
@@ -1069,7 +1654,11 @@ export class Nucleo {
       completarPlataforma(plataforma, new PlataformaWindows(o.ejecutor ?? ejecutorPorDefecto)),
     );
     const eventos = new Eventos<EventosNucleo>();
-    const almacen = new Almacen(rutas);
+    // Una recuperación de config.json se avisa siempre: las de antes de existir el centro de
+    // avisos esperan en esta lista.
+    const recuperaciones: RecuperacionConfig[] = [];
+    let avisarRecuperacion = (r: RecuperacionConfig): void => void recuperaciones.push(r);
+    const almacen = new Almacen(rutas, { alRecuperar: (r) => avisarRecuperacion(r) });
     const leerConfig = () => almacen.leer();
     // Bus interno del supervisor: sus eventos crudos (php-8.4-0, tunel-x) nunca llegan a la UI.
     const internos = new Eventos<EventosNucleo>();
@@ -1078,6 +1667,8 @@ export class Nucleo {
       ...(o.sonda ? { sonda: o.sonda } : {}),
     });
     const cerrojosServicio = new CerrojosServicio();
+    // Marca «versión de PHP en cambio»: la respetan Servicios, el ini y las extensiones.
+    const guardiaPhp = new GuardiaCambioPhp();
     const instalador = new Instalador(rutas, eventos, o.fetch ?? fetch, {
       cerrojos: cerrojosServicio,
       exec: o.ejecutor ?? ejecutorPorDefecto,
@@ -1098,6 +1689,15 @@ export class Nucleo {
       emitir: (a) => eventos.emit('aviso:nuevo', a),
     });
     avisos.fijarConfig((await leerConfig()).avisos);
+    avisarRecuperacion = (r) =>
+      void avisos.publicar({
+        nivel: r.tipo === 'sitios_apartados' ? 'aviso' : 'error',
+        tipo: 'doctor',
+        codigo: `avisos.config_${r.tipo}`,
+        datos: { fuente: 'config', ...(r.tipo === 'sitios_apartados' ? { n: r.n } : {}) },
+        accion: { ruta: 'proyectos' },
+      });
+    for (const r of recuperaciones.splice(0)) avisarRecuperacion(r);
 
     // sitios y servicios se referencian entre sí: se resuelven de forma perezosa.
     // eslint-disable-next-line prefer-const
@@ -1174,6 +1774,10 @@ export class Nucleo {
     // eslint-disable-next-line prefer-const
     let lanRef!: GestorLan;
     const servicios: Servicios = new Servicios({
+      // Inicio o parada explícitos (interfaz, workspace, MCP, CLI): lo encendido bajo demanda
+      // pasa a ser del usuario y no se apaga solo (G3c).
+      alUsoExplicito: (id) => nucleoRef?.bajoDemandaServ?.liberar(id),
+      guardiaPhp,
       cerrojos: cerrojosServicio,
       instalarVersion: async (servicio, version, opciones) => {
         const v = await catalogoRef.buscar(servicio, version);
@@ -1190,9 +1794,15 @@ export class Nucleo {
         listarBases: async (id): Promise<string[]> =>
           (await bd.listar(id as ObjetivoBd)).map((b: BaseListada) => b.nombre),
         respaldar: async (id, base, carpeta) =>
-          (await respaldosRef.respaldar(id as ObjetivoBd, base, carpeta)).archivo,
+          (await respaldosRef.respaldarEntera(id as ObjetivoBd, base, carpeta)).archivo,
         restaurar: async (id, archivo, base) =>
-          (await respaldosRef.restaurar(id as ObjetivoBd, archivo, base)).advertencias,
+          (await respaldosRef.restaurarVolcadoPropio(id as ObjetivoBd, archivo, base)).advertencias,
+        inventario: (id, base) => bd.inventarioTraslado(id as ObjetivoBd, base),
+        completar: (id, base, inventario, origen) =>
+          bd.completarTraslado(id as ObjetivoBd, base, inventario as InventarioTraslado, {
+            origen,
+            destino: id,
+          }),
       },
       avisar: (a) => avisos.publicar(a),
       ftp,
@@ -1203,6 +1813,7 @@ export class Nucleo {
       leerConfig,
       modificarConfig: (fn) => sitios.modificarConfig(fn),
       credenciales,
+      leerSitios: () => sitios.listar(),
       ramasEnUso: async () => ramasEnUso(await sitios.listar()),
       obtenerUpstreams: async () => {
         const lista = await sitios.listar();
@@ -1233,6 +1844,7 @@ export class Nucleo {
         estadosServicio: () => procesos.estadosServicio(),
         detenerTodos: () => procesos.detenerTodos(),
         autoIniciar: (seguir, bloqueo) => procesos.autoIniciar(seguir, bloqueo),
+        pendientesAutoIniciar: () => procesos.pendientesAutoIniciar(),
       },
       usosDeSitios: () => usosDeSitios(sitios),
     });
@@ -1240,6 +1852,7 @@ export class Nucleo {
       almacen,
       rutas,
       nginx: servicios.nginx,
+      apache: servicios.apache,
       estadoNginx: () => supervisor.estado('nginx'),
       hosts,
       instalador,
@@ -1267,6 +1880,7 @@ export class Nucleo {
     });
     await migrarCredenciales(rutas, almacen, credenciales);
     await credenciales.preparar();
+    await almacen.preparar();
     await retirarCredencialesMinio(credenciales).catch(() => undefined);
     // Servicios de datos a instancias (`mysql` → `mysql@8.4`) antes de readoptar los procesos.
     let avisoInstancias: string | null = null;
@@ -1392,8 +2006,21 @@ export class Nucleo {
           .filter((p): p is number => p !== null),
       ...(o.pidApp !== undefined ? { pidApp: o.pidApp } : {}),
       ...(o.pidPadre !== undefined ? { pidPadre: o.pidPadre } : {}),
+      // P6b: de dónde es un servidor que ocupa un puerto (ruta en `bin/`, permisos, sesión
+      // anterior) y «Finalizar con permisos de administrador» tras un acceso denegado.
+      ...(plat.inspeccionarProcesos
+        ? { inspeccionar: (pids: number[]) => plat.inspeccionarProcesos!(pids) }
+        : {}),
+      ...(plat.finalizarProcesoElevado
+        ? {
+            finalizarElevado: (x: ObjetivoFinalizarElevado) => plat.finalizarProcesoElevado!(x),
+          }
+        : {}),
+      carpetaBin: path.join(rutas.base, 'bin'),
+      anteriores: () => supervisor.procesosAnteriores(),
     });
     procesos = new ProcesosProyecto({
+      guardiaPhp,
       escuchaLocal: () => asegurarEscuchaLocal(rutas),
       escuchas: (pids) => puertosHerramienta.escuchasTcpDeArboles(pids),
       confianza,
@@ -1426,6 +2053,14 @@ export class Nucleo {
       respaldos: respaldosRef,
       estadoBase: (objetivo, base) => bd.estadoBase(objetivo, base),
       restringir: (ruta) => plat.restringirAlUsuario(ruta),
+    });
+    const registroSql = new RegistroSql({
+      rutas,
+      bd,
+      ubicacion: (o) => servicios.datos.ubicacionInstancia(o),
+      esDatosReales: (instancia, base) =>
+        baseDeDatosReales({ sitios: () => sitios.listar(), baseDe: baseDeSitio }, instancia, base),
+      restringir: (ruta, opc) => plat.restringirAlUsuario(ruta, opc),
     });
     const consultasLentas = new ConsultasLentas({
       rutas,
@@ -1460,6 +2095,7 @@ export class Nucleo {
     const sondaPhp = o.sonda ?? ((p: number) => puertoResponde(p));
     const phpCli = (r: string): string => path.join(rutas.bin('php', r), nombreEjecutable('php'));
     const iniPhp = new IniPhp({
+      guardia: guardiaPhp,
       rutas,
       exec,
       phpCli,
@@ -1486,12 +2122,48 @@ export class Nucleo {
       },
     });
     const extensionesPhp = new ExtensionesPhp({
+      guardia: guardiaPhp,
       rutas,
       ini: iniPhp,
       exec,
       phpCli,
       catalogo: catalogo.extensionesPhp,
       ...(o.fetch ? { fetch: (u, i) => o.fetch!(u, i) } : {}),
+    });
+    // Actualizar un parche de PHP: se prepara al lado y solo se cambia con confirmación (F1).
+    const actualizadorPhp = new ActualizadorPhp({
+      guardia: guardiaPhp,
+      rutas,
+      instalador,
+      catalogo: { listar: (s, f) => catalogoRef.listar(s, f) },
+      sitios: () => sitios.listar(),
+      // Solo procesos propios, por id del supervisor: el servicio y los PHP propios de los sitios.
+      ramaEnUso: async (r) => {
+        const propios = new Set(
+          (await sitios.listar()).filter((x) => x.php === r).map((x) => x.id),
+        );
+        return supervisor.ids().some((id) => {
+          if (!vivo(id)) return false;
+          if (id.startsWith(`php-${r}-`)) return true;
+          const pool = /^php-sitio-(.+)-\d+$/.exec(id);
+          return pool !== null && propios.has(pool[1]!);
+        });
+      },
+      detenerRama: (r) => servicios.detener(`php-${r}`),
+      // Además de la versión, exige que arranquen los PHP propios de los sitios afectados.
+      arrancarRama: crearArrancarRama({
+        iniciar: (r) => servicios.iniciar(`php-${r}`),
+        erroresPools: (r) => pools.sincronizar({ rama: r }),
+      }),
+      // Cualquier php.exe o php-cgi.exe que siga corriendo desde la carpeta de la rama (también los
+      // de los proyectos): se lee, nunca se detiene.
+      procesosVivos: async (r) =>
+        procesosPhpDeCarpeta(await plat.procesosDelUsuario(), rutas.bin('php', r)),
+      instantanea: async () => {
+        await nucleoRef?.instantaneaEntorno('actualizar');
+      },
+      probarPhp: crearProbarPhp(exec, nombreEjecutable('php')),
+      cerrojos: cerrojosServicio,
     });
     /** Puertos del rango de los pools de sitio que Windows reserva (Hyper-V…), leídos una vez. */
     let reservadosSistema: Promise<number[]> | null = null;
@@ -1513,6 +2185,7 @@ export class Nucleo {
     const leerIniRama = async (r: string): Promise<Buffer> =>
       readFile(await servicios.php.asegurarPhpIni(r));
     pools = new PoolsSitio({
+      guardia: guardiaPhp,
       rutas,
       plataforma: plat,
       supervisor,
@@ -1572,8 +2245,18 @@ export class Nucleo {
       sanoSitio: (id) => pools.sanoSitio(id),
       aplicar: () => sitios.aplicar(),
     });
-    const git = o.git ?? new Git({ exec, lanzar });
+    const git =
+      o.git ??
+      new Git({
+        exec,
+        lanzar,
+        // Git solo obedece la configuración y los hooks del repositorio de un proyecto confiado.
+        confianza: async (carpeta) => carpetaDeConfianza((await leerConfig()).sitios, carpeta),
+      });
+    const github = o.github ?? new GitHub({ exec });
+    const usoIa = new AlmacenUsoIa({ archivo: rutas.usoIa() });
     const gestorIa = new GestorIa({
+      uso: usoIa,
       leerConfig,
       modificarConfig: (fn) => sitios.modificarConfig(fn),
       versionado: (carpeta) => git.versionado(carpeta),
@@ -1613,6 +2296,23 @@ export class Nucleo {
         return s;
       },
       receta: async (s) => recetaEfectiva(s.carpeta, await detectarProyectoB(s.carpeta)),
+      // «Mi plantilla» desde una carpeta: nunca la de datos de WolfCore Dev.
+      // `c` ya viene con realpath; las carpetas de WolfCore también (un enlace no las esconde).
+      carpetaVetada: (c) =>
+        [rutas.base, plataforma.carpetaDatos?.()]
+          .filter((b): b is string => typeof b === 'string')
+          .map((b) => {
+            try {
+              return realpathSync(b);
+            } catch {
+              return b;
+            }
+          })
+          .some((b) => rutaDentroDe(b, c) || rutaDentroDe(c, b)),
+      detectarCarpeta: async (c) => {
+        const det = await detectarProyectoB(c);
+        return { tipo: det.tipo, php: det.php, receta: await recetaEfectiva(c, det) };
+      },
       respaldar: (objetivo, base, carpeta, opciones) =>
         respaldosRef.respaldar(objetivo, base, carpeta, opciones),
       resolverObjetivo: async (motor, puerto) => {
@@ -1661,6 +2361,7 @@ export class Nucleo {
       instantaneas,
       auditoriaClaves,
       consultasLentas,
+      registroSql,
       cerrojoBases,
       editorVhost,
       ...(o.lanzarEditor ? { lanzarEditor: o.lanzarEditor } : {}),
@@ -1668,11 +2369,37 @@ export class Nucleo {
       ...(o.ejecutorConversor ? { ejecutorConversor: o.ejecutorConversor } : {}),
       ...(o.ejecutorDiff ? { ejecutorDiff: o.ejecutorDiff } : {}),
       ...(o.ejecutorUsoDisco ? { ejecutorUsoDisco: o.ejecutorUsoDisco } : {}),
+      ...(o.ejecutorOcr ? { ejecutorOcr: o.ejecutorOcr } : {}),
+      ...(o.miRed ? { miRed: o.miRed } : {}),
+      ...(o.compartirFtp ? { compartirFtp: o.compartirFtp } : {}),
+      ...(o.sonda ? { sonda: o.sonda } : {}),
       iniPhp,
       poolsSitio: pools,
       ajustesPhpSitio,
       extensionesPhp,
+      xdebugRama: new XdebugRama({
+        guardia: guardiaPhp,
+        // Sitios de la rama a la vista de otros (túnel abierto o red local): con Xdebug cualquier
+        // visitante puede disparar una sesión de depuración (B3).
+        expuestos: async (r) => {
+          const abiertos = new Set(
+            tuneles
+              .estados()
+              .filter((e) => e.estado === 'activo' || e.estado === 'iniciando')
+              .map((e) => e.sitioId),
+          );
+          return (await sitios.listar())
+            .filter((s) => s.php === r && (s.lan?.activo === true || abiertos.has(s.id)))
+            .map((s) => s.dominio);
+        },
+        ini: iniPhp,
+        extensiones: extensionesPhp,
+        catalogo: catalogo.extensionesPhp,
+        encendida: (r) => vivo(servicios.php.idTrabajador(r, 0)),
+      }),
+      actualizadorPhp,
       agentes: new Agentes({
+        uso: usoIa,
         plataforma: plat,
         exec,
         nodePropio: async () => {
@@ -1681,7 +2408,7 @@ export class Nucleo {
           return v ? runtimes.rutaBin('node', v) : null;
         },
         carpetaAgentes: () => rutas.herramientas('agentes'),
-        mcp: { url: () => nucleoRef.mcp.url(), token: () => nucleoRef.tokenMcp() },
+        mcp: { url: () => nucleoRef.mcp.url(), token: () => nucleoRef.tokenMcpParaAgente() },
         sitio: async (id) => {
           const s = (await sitios.listar()).find((x) => x.id === id);
           if (!s) throw new ErrorWolf('proyectos.no_existe', `No existe el proyecto ${id}`);
@@ -1692,7 +2419,14 @@ export class Nucleo {
         commitPreparado: (carpeta, mensaje) => git.commitPreparado(carpeta, mensaje),
         ...(o.fetch ? { fetch: (u, i) => o.fetch!(u, i) } : {}),
       }),
+      asistentes: new Asistentes({
+        plataforma: plat,
+        agentes: { estado: () => nucleoRef.agentes.estado() },
+        mcp: { url: () => nucleoRef.mcp.url(), token: () => nucleoRef.tokenMcp() },
+        cli: { comandoWolf: () => nucleoRef.comandoWolf() },
+      }),
       ia: gestorIa,
+      usoIa,
       smtp: gestorSmtp,
       avisos,
       bd,
@@ -1759,12 +2493,49 @@ export class Nucleo {
       // Se crea abajo: necesita los pasos reales, que usan módulos de esta misma lista.
       recetas: null as unknown as EjecutorRecetas,
       git,
-      github: o.github ?? new GitHub({ exec }),
+      github,
+      publicadorGithub: new PublicadorGithub({ exec, git }),
+      sesionGh: new SesionDispositivoGh({
+        lanzar,
+        rutaGh: () => git.buscar('gh'),
+        estadoSesion: () => github.estadoSesion(),
+        alCambiar: (e) => eventos.emit('github:sesion', e),
+      }),
+      exec,
+      avisosGithub: new SondeoAvisosGithub({
+        exec,
+        rutaGh: () => git.buscar('gh'),
+        yaPublicado: (hilo, actualizado) =>
+          avisos
+            .lista()
+            .some(
+              (a) =>
+                a.tipo === 'github' &&
+                a.datos['hilo'] === hilo &&
+                a.datos['actualizado'] === actualizado,
+            ),
+        publicar: (n) =>
+          avisos.publicar({
+            nivel: 'info',
+            tipo: 'github',
+            codigo: `avisos.github_${n.tipo}`,
+            datos: {
+              fuente: `gh:${n.hilo}:${n.actualizado}`,
+              hilo: n.hilo,
+              actualizado: n.actualizado,
+              repo: n.repo,
+              titulo: n.titulo,
+              url: n.url,
+              motivo: n.motivo,
+            },
+          }),
+        alEstado: (e) => eventos.emit('github:avisos', e),
+      }),
       vigilante: new VigilanteProyectos({ leerConfig, eventos }),
       metricas: new Metricas({
         eventos,
         supervisor,
-        consultar: o.consultarMetricas ?? ((p) => muestraSistemaWindows(exec, p)),
+        consultar: o.consultarMetricas ?? ((p, op) => muestraSistemaWindows(exec, p, op)),
         // Con una consulta de prueba no se lee el árbol de procesos real.
         ...(o.consultarMetricas ? {} : { descendientes: (p: number[]) => plat.descendientes(p) }),
         rutaDatos: rutas.base,
@@ -1781,6 +2552,7 @@ export class Nucleo {
         plataforma: plat,
         carpetaDatos: rutas.base,
         carpetaRespaldos: carpetaRespaldosDoctor(rutas),
+        discos: { leer: () => nucleoRef.saludDiscos.leer() },
         servicios: () => servicios.estados(),
         rustInstalado: async () => (await runtimes.instalados('rust')).length > 0,
         puertoHttps: async () => (await leerConfig()).https.puerto,
@@ -1832,6 +2604,9 @@ export class Nucleo {
         lanzar,
         plataforma: plat,
         emitir: (d) => eventos.emit('contenedor:lineas', d),
+        emitirMaquina: (p) => eventos.emit('podman:maquina', p),
+        proyectos: async () =>
+          (await sitios.listar()).map((x) => ({ id: x.id, nombre: x.nombre, carpeta: x.carpeta })),
         alDetenido: (d) =>
           avisos.publicar({
             nivel: 'aviso',
@@ -1906,9 +2681,15 @@ export class Nucleo {
     // Solo consulta motores que ya mostraron contenedores en marcha (nada si nunca se abrió la pantalla).
     nucleo.contenedores.iniciarVigilancia();
     o.alIniciar?.(eventos);
+    // Antes que nada: un cambio de PHP a medias se termina o se deshace (sin PHP encendido).
+    await nucleo.recuperarCambiosPhp();
     try {
       await supervisor.readoptar();
       void nucleo.limpiarUsuariosTemporales();
+      // Un registro de consultas que dejó encendido una caída se apaga (G3b): por sus marcas al
+      // abrir y cada vez que un servidor gestionado se enciende.
+      void nucleo.registroSql.revisarAlIniciar().catch(() => undefined);
+      eventos.on('servicio:estado', (e) => nucleo.revisarRegistroSqlDe(e));
       void nucleo.instantaneas.purgarPapelera().catch(() => 0);
       void nucleo.instantaneas.limpiarHuerfanos().catch(() => 0);
       await tuneles.restaurar();
@@ -1963,6 +2744,25 @@ export class Nucleo {
     // Apagada (o sin servidor): ningún `cli.json` de una sesión anterior se queda con un token vivo.
     if (!nucleo.cli.estado().activo)
       await rm(rutas.cliJson(), { force: true }).catch(() => undefined);
+    // La carpeta de datos se escribe en la configuración de Nginx y Apache (registros, temporales,
+    // certificados): con un carácter que ahí no es texto, esos servidores no arrancan.
+    const noApto = caracterNoAptoParaConfig(rutas.base);
+    if (noApto !== null) {
+      // Va al centro de avisos con su código: la interfaz lo muestra en el idioma de la persona.
+      // Mientras siga sin leer no se repite en cada arranque.
+      const pendiente = nucleo.avisos
+        .lista()
+        .some((a) => a.codigo === AVISO_DATOS_NO_APTA && !a.leido);
+      if (!pendiente) {
+        nucleo.avisos.publicar({
+          nivel: 'aviso',
+          tipo: 'doctor',
+          codigo: AVISO_DATOS_NO_APTA,
+          datos: { caracter: noApto, fuente: 'datos-no-apta' },
+          accion: { ruta: 'ajustes' },
+        });
+      }
+    }
     if ((await leerConfig()).mcp.activo) {
       // Un puerto ocupado no impide el arranque: queda como aviso.
       await nucleo.mcp.iniciar().catch((e: unknown) => {
@@ -1977,7 +2777,11 @@ export class Nucleo {
     void nucleo.limpiezaVersiones.purgarPapelera().catch(() => 0);
     void nucleo.limpiezaVersiones.limpiarResiduos().catch(() => 0);
     nucleo.iniciarRevisionVencimientos();
+    // Avisos de GitHub (P5): solo si el usuario los encendió.
+    if ((await leerConfig()).github.avisos) nucleo.avisosGithub.iniciar();
     nucleo.iniciarRevisionNovedades(o.retrasoNovedadesMs ?? RETRASO_NOVEDADES_MS);
+    // Salud de los discos (D57): primera revisión diferida y cada 30 minutos, sin UAC.
+    nucleo.saludDiscos.iniciar();
     // Sin bloquear el arranque: un fallo queda en el estado del servicio y en un aviso.
     nucleo.arranqueAutomatico = nucleo
       .iniciarAutomaticos()
@@ -1992,6 +2796,38 @@ export class Nucleo {
         return errores;
       });
     return nucleo;
+  }
+
+  /**
+   * Un cambio de PHP que se interrumpió (cierre, corte de luz) se termina o se deshace ANTES de
+   * encender nada, y se le dice al usuario qué se hizo.
+   */
+  private async recuperarCambiosPhp(): Promise<void> {
+    try {
+      for (const r of await this.actualizadorPhp.recuperarInterrumpidos()) {
+        if (r.accion === 'limpiado') continue;
+        if (r.accion === 'fallido' || r.accion === 'ilegible') {
+          console.error(`No se pudo recuperar el cambio de PHP ${r.rama} (${r.de} → ${r.a}).`);
+          this.avisos.publicar({
+            nivel: 'error',
+            tipo: 'servicio-caido',
+            codigo: 'avisos.php_cambio_no_recuperado',
+            datos: { fuente: `php-${r.rama}`, rama: r.rama },
+            accion: { ruta: 'servicios' },
+          });
+          continue;
+        }
+        this.avisos.publicar({
+          nivel: 'aviso',
+          tipo: 'servicio-caido',
+          codigo: 'avisos.php_cambio_recuperado',
+          datos: { fuente: `php-${r.rama}`, rama: r.rama, accion: r.accion },
+          accion: { ruta: 'servicios' },
+        });
+      }
+    } catch (e) {
+      console.error('No se pudo revisar si había un cambio de PHP a medias:', mensajeDe(e));
+    }
   }
 
   /**
@@ -2014,6 +2850,11 @@ export class Nucleo {
         errores.push(`${def.nombre}${varias ? ` ${inst.clave}` : ''}: ${mensajeDe(e)}`);
       }
     }
+    // LM Studio y OmniRoute con «Encender al iniciar» (los dos solo en 127.0.0.1).
+    if (!this.cerrado) errores.push(...(await this.iniciarLocalesIaAutomaticos()));
+    // PHP, Apache y Nginx con «Encender al iniciar» (P4), en ese orden: Nginx es el último porque
+    // les pasa las peticiones. Un servicio que ya no está instalado se salta sin ruido.
+    if (!this.cerrado) errores.push(...(await this.iniciarWebAutomaticos()));
     // Después de los servicios (los procesos suelen usar la base de datos), y solo si su base
     // responde: sin ella se caerían al instante (y se relanzarían una y otra vez).
     if (!this.cerrado) {
@@ -2024,6 +2865,47 @@ export class Nucleo {
           (id) => this.servicios.baseSinResponder(usos, id),
         )),
       );
+    }
+    // Al final, el grupo de arranque elegido en Ajustes › Arranque (P4). Sus fallos ya los avisa el
+    // propio grupo; aquí solo se cuenta que no se pudo abrir.
+    if (!this.cerrado) {
+      const grupo = (await this.config.leer()).arranque.grupo;
+      if (grupo !== null) {
+        try {
+          await this.workspaces.iniciar(grupo);
+        } catch (e) {
+          errores.push(`Grupo de arranque: ${mensajeDe(e)}`);
+        }
+      }
+    }
+    return errores;
+  }
+
+  /** Enciende PHP (sus ramas), Apache y Nginx marcados con `autoIniciar`. */
+  private async iniciarWebAutomaticos(): Promise<string[]> {
+    const errores: string[] = [];
+    const cfg = await this.config.leer();
+    const intentar = async (nombre: string, id: string): Promise<void> => {
+      if (this.cerrado) return;
+      try {
+        await this.servicios.iniciar(id as Parameters<Nucleo['servicios']['iniciar']>[0]);
+      } catch (e) {
+        errores.push(`${nombre}: ${mensajeDe(e)}`);
+      }
+    };
+    const instaladas = await this.instalador.instalados('php');
+    for (const rama of cfg.servicios.php.autoIniciar) {
+      if (instaladas.includes(rama)) await intentar(`PHP ${rama}`, `php-${rama}`);
+    }
+    if (cfg.servicios.apache.autoIniciar && (await this.servicios.apache.instalado())) {
+      await intentar('Apache', 'apache');
+    }
+    if (cfg.servicios.nginx.autoIniciar) {
+      const instalado = await this.servicios.nginx.versionActiva().then(
+        () => true,
+        () => false,
+      );
+      if (instalado) await intentar('Nginx', 'nginx');
     }
     return errores;
   }
@@ -2043,6 +2925,8 @@ export class Nucleo {
     // Recién arrancada la app (p. ej. con --iniciar-todo), primero termina el arranque automático:
     // así no se arrancan los mismos servicios y procesos dos veces a la vez.
     await this.esperarArranque();
+    // Lo que se encendió bajo demanda pasa a ser del usuario: ya no se apaga solo (G3c).
+    this.bajoDemandaServ?.liberar();
     try {
       await this.servicios.iniciarTodo();
     } catch (e) {
@@ -2083,6 +2967,41 @@ export class Nucleo {
       this.https.ocupantePuerto(puerto).catch(() => null),
     ]);
     return { ...ca, puerto, ocupadoPor };
+  }
+
+  /**
+   * Sitios con HTTPS cuyo dominio la CA aún no cubre (otra extensión: `tienda.local`, `app.dev`)
+   * y los dominios extra que ya lleva la CA.
+   */
+  async dominiosFueraDeCa(): Promise<{
+    sitios: { id: string; dominio: string }[];
+    extra: string[];
+  }> {
+    const extra = await this.https.dominiosExtraCa();
+    const sitios: { id: string; dominio: string }[] = [];
+    for (const s of await this.sitios.listar()) {
+      if (s.https && !nombresServidor(s).every((n) => dentroDeRestriccionesCa(n, extra))) {
+        sitios.push({ id: s.id, dominio: s.dominio });
+      }
+    }
+    return { sitios, extra };
+  }
+
+  /**
+   * Amplía la CA a los dominios de los sitios con HTTPS que no son `.test` ni `.localhost`: se crea
+   * una CA nueva con exactamente esos dominios (completos, nunca la extensión entera), Windows pide
+   * confirmar su instalación, se vuelven a emitir los certificados y se quita la anterior
+   * (`regenerarCA`, con copia y vuelta atrás). Los dominios que ya no usa ningún sitio salen.
+   */
+  async ampliarCaParaSitios(): Promise<ResultadoCA> {
+    const necesarios = normalizarDominiosExtraCa(
+      (await this.sitios.listar()).filter((s) => s.https).flatMap((s) => [s.dominio, ...s.alias]),
+    );
+    return this.https.regenerarCA(
+      carpetaRespaldosDoctor(this.rutas),
+      async () => (await this.sitios.aplicar()).nginx.ok,
+      necesarios,
+    );
   }
 
   /** Crea la autoridad de WolfCore Dev si falta y la instala en el almacén del usuario. */
@@ -2155,12 +3074,172 @@ export class Nucleo {
     }
   }
 
-  /** Marca si el servicio se enciende al iniciar WolfCore Dev (no lo enciende ni lo apaga ahora). */
-  async autoIniciarServicio(id: IdServicioDatos, valor: boolean): Promise<void> {
-    if (!(IDS_SERVICIO_DATOS as readonly string[]).includes(id)) {
-      throw new Error('El servicio no admite el arranque automático.');
+  /**
+   * Marca si el servicio se enciende al iniciar WolfCore Dev (no lo enciende ni lo apaga ahora):
+   * un servicio de datos, Nginx, Apache o una rama de PHP (`php-8.4`).
+   */
+  async autoIniciarServicio(id: string, valor: boolean): Promise<void> {
+    await this.arranque.autoIniciarServicio(id, valor);
+  }
+
+  private arranqueServ?: Arranque;
+
+  /** Qué se enciende al abrir la app y los cambios de cada opción (P4). */
+  get arranque(): Arranque {
+    this.arranqueServ ??= new Arranque({
+      leerConfig: () => this.config.leer(),
+      modificarConfig: (fn) => this.sitios.modificarConfig(fn),
+      instanciasDatos: () => this.servicios.datos.listaInstancias(),
+      nombreDatos: (id) => NOMBRE_SERVICIO[id as IdServicioDatos] ?? id,
+      ramasPhp: () => this.instalador.instalados('php'),
+      nginxVersion: () => this.servicios.nginx.versionActiva().catch(() => null),
+      apacheVersion: () => this.servicios.apache.versionActiva().catch(() => null),
+      autoIniciarDatos: (id, valor) =>
+        this.servicios.datos.autoIniciar(id as IdServicioDatos | IdInstancia, valor),
+      sitios: () => this.sitios.listar(),
+      guardarProcesos: async (sitio, procesos) => {
+        const { id, ...resto } = sitio;
+        await this.guardarSitio({ ...resto, procesos }, id);
+      },
+      grupos: async () =>
+        (await this.workspaces.lista()).map((w) => ({ id: w.id, nombre: w.nombre })),
+    });
+    return this.arranqueServ;
+  }
+
+  /**
+   * Comprueba un puerto de Nginx (HTTP o HTTPS) o de Apache sin guardar nada: rango, permisos del
+   * sistema, otro servicio de WolfCore Dev y proceso real que lo use (con su PID y nombre).
+   */
+  async comprobarPuertoWeb(campo: CampoPuertoWeb, puerto: number): Promise<ComprobacionPuertoWeb> {
+    const cfg = await this.config.leer();
+    return comprobarPuertoWeb(
+      this.depsPuertosWeb(campo),
+      cfg,
+      campo,
+      puerto,
+      this.otroCampoWeb(cfg, campo),
+    );
+  }
+
+  private depsPuertosWeb(campo: CampoPuertoWeb): Parameters<typeof comprobarPuertoWeb>[0] {
+    const id = campo === 'apache' ? 'apache' : 'nginx';
+    return {
+      plataforma: this.plataforma,
+      pidsPropios: () => {
+        const pid = this.supervisor.pid(id);
+        return pid === null ? [] : [pid];
+      },
+    };
+  }
+
+  /** Puerto del otro campo de Nginx (HTTP↔HTTPS no pueden coincidir). */
+  private otroCampoWeb(cfg: Config, campo: CampoPuertoWeb): number | undefined {
+    if (campo === 'nginx-http') return cfg.https.puerto;
+    if (campo === 'nginx-https') return cfg.servicios.nginx.puerto;
+    return undefined;
+  }
+
+  /**
+   * Cambia los puertos de Nginx (HTTP y/o HTTPS) o el de Apache. Siempre ligados a 127.0.0.1.
+   * Se comprueba todo ANTES de tocar nada; después se reutiliza el flujo de siempre: los vhosts y
+   * las direcciones de los sitios se regeneran (`sitios.aplicar`), el servicio se reinicia si
+   * estaba encendido y, si no arranca en el puerto nuevo, vuelve al anterior. No se toca ningún
+   * otro programa: un puerto ocupado por un proceso ajeno se rechaza nombrando al proceso.
+   */
+  async cambiarPuertosWeb(
+    servicio: 'nginx' | 'apache',
+    cambios: { http?: number; https?: number },
+  ): Promise<ResultadoPuertosWeb> {
+    const previo = await this.config.leer();
+    if (servicio === 'apache') {
+      const puerto = cambios.http;
+      if (puerto === undefined || puerto === previo.servicios.apache.puerto) {
+        return { reiniciados: [], errores: [], aplicar: null };
+      }
+      lanzarSiInvalido(
+        await comprobarPuertoWeb(this.depsPuertosWeb('apache'), previo, 'apache', puerto),
+      );
+      return this.moverPuertoApache(previo.servicios.apache.puerto, puerto);
     }
-    await this.servicios.datos.autoIniciar(id, valor);
+    const http = cambios.http ?? previo.servicios.nginx.puerto;
+    const https = cambios.https ?? previo.https.puerto;
+    const cambiaHttp = http !== previo.servicios.nginx.puerto;
+    const cambiaHttps = https !== previo.https.puerto;
+    if (!cambiaHttp && !cambiaHttps) return { reiniciados: [], errores: [], aplicar: null };
+    if (cambiaHttp) {
+      lanzarSiInvalido(
+        await comprobarPuertoWeb(
+          this.depsPuertosWeb('nginx-http'),
+          previo,
+          'nginx-http',
+          http,
+          https,
+        ),
+      );
+    }
+    if (cambiaHttps) {
+      lanzarSiInvalido(
+        await comprobarPuertoWeb(
+          this.depsPuertosWeb('nginx-https'),
+          previo,
+          'nginx-https',
+          https,
+          http,
+        ),
+      );
+    }
+    if (cambiaHttp) {
+      // El HTTPS se guarda antes; `guardarAjustes` aplica los vhosts una sola vez con los dos.
+      if (cambiaHttps) {
+        await this.sitios.modificarConfig((c) => {
+          c.https.puerto = https;
+        });
+      }
+      const r = await this.guardarAjustes({
+        puerto: http,
+        trabajadores: previo.servicios.php.trabajadores,
+      });
+      return { reiniciados: r.reiniciados, errores: r.errores, aplicar: r.aplicar };
+    }
+    // Solo el HTTPS: se aplica y Nginx lo recarga (si estaba encendido).
+    await this.sitios.modificarConfig((c) => {
+      c.https.puerto = https;
+    });
+    const aplicar = await this.sitios.aplicar();
+    return { reiniciados: [], errores: [], aplicar };
+  }
+
+  /** Mueve Apache de puerto: lo apaga, aplica los vhosts (Nginx le pasa las peticiones) y lo vuelve a encender. */
+  private async moverPuertoApache(anterior: number, nuevo: number): Promise<ResultadoPuertosWeb> {
+    const vivo = (): boolean => {
+      const e = this.supervisor.estado('apache');
+      return e === 'encendido' || e === 'iniciando';
+    };
+    const estaba = vivo();
+    if (estaba) await this.servicios.detener('apache');
+    const fijar = (p: number): Promise<unknown> =>
+      this.sitios.modificarConfig((c) => {
+        c.servicios.apache.puerto = p;
+      });
+    await fijar(nuevo);
+    const aplicar = await this.sitios.aplicar();
+    const reiniciados: string[] = [];
+    const errores: string[] = [];
+    if (estaba) {
+      try {
+        await this.servicios.iniciar('apache');
+        reiniciados.push('Apache');
+      } catch (e) {
+        // No arrancó en el puerto nuevo: vuelve al anterior y se enciende como estaba.
+        errores.push(`Apache: ${mensajeDe(e)}`);
+        await fijar(anterior);
+        await this.sitios.aplicar().catch(() => undefined);
+        await this.servicios.iniciar('apache').catch(() => undefined);
+        throw e;
+      }
+    }
+    return { reiniciados, errores, aplicar };
   }
 
   /** Borra los datos de un servicio; `confirmacion` debe ser su id. */
@@ -2400,10 +3479,37 @@ export class Nucleo {
     });
   }
 
-  /** Predeterminada de Node, Python, Composer o cloudflared (o la más nueva instalada). */
+  /**
+   * Lenguajes y herramientas que no se encienden (Node.js, Python, Go, Composer…), con sus
+   * versiones instaladas y la que usan los proyectos nuevos. No consulta el catálogo en línea.
+   */
+  herramientasInstaladas(): Promise<HerramientaInstalada[]> {
+    return resumirHerramientas({
+      instaladas: async (servicio) => {
+        const carpetas = await this.instalador.instalados(servicio);
+        return Promise.all(carpetas.map((c) => this.instalador.versionInstalada(servicio, c)));
+      },
+      preferida: (servicio, instaladas) => this.versionPreferida(servicio, instaladas),
+    });
+  }
+
+  private detectorLenguajes?: DetectorLenguajesSistema;
+
+  /**
+   * Lenguajes y herramientas instalados en el equipo fuera de WolfCore Dev (Node.js, Python,
+   * Java…), con su ruta y su versión. Solo lectura y con caché; `refrescar` repite la búsqueda.
+   */
+  lenguajesDelSistema(refrescar = false): Promise<LenguajeSistema[]> {
+    this.detectorLenguajes ??= new DetectorLenguajesSistema(
+      depsLenguajesSistemaReales([this.rutas.base]),
+    );
+    return this.detectorLenguajes.detectar(refrescar);
+  }
+
+  /** Predeterminada de Node, Python, Composer, cloudflared o ngrok (o la más nueva instalada). */
   private async versionPreferida(servicio: string, instaladas: string[]): Promise<string | null> {
     const elegida = (await this.config.leer()).catalogo.predeterminadas[
-      servicio as TipoRuntime | 'composer' | 'cloudflared'
+      servicio as TipoRuntime | 'composer' | 'cloudflared' | 'ngrok'
     ];
     if (elegida && instaladas.includes(elegida)) return elegida;
     return [...instaladas].sort(compararVersiones).at(-1) ?? null;
@@ -2453,7 +3559,12 @@ export class Nucleo {
       }
       return;
     }
-    if (esTipoRuntime(servicio) || servicio === 'composer' || servicio === 'cloudflared') {
+    if (
+      esTipoRuntime(servicio) ||
+      servicio === 'composer' ||
+      servicio === 'cloudflared' ||
+      servicio === 'ngrok'
+    ) {
       await this.sitios.modificarConfig((c) => {
         c.catalogo.predeterminadas[servicio] = version;
       });
@@ -2684,12 +3795,59 @@ export class Nucleo {
     return this.pgvector.instalarBuildTools();
   }
 
+  /** Compilar, activar en bases y tocar template1 no se pisan: una sola operación de pgvector a la vez. */
+  private readonly candadoPgvector = new CandadoPgvector();
+
   compilarPgvector(): Promise<{ version: string }> {
-    return this.pgvector.compilarEInstalar();
+    return this.candadoPgvector.con(() => this.pgvector.compilarEInstalar());
   }
 
-  activarVector(base: string): Promise<void> {
-    return this.bd.activarVector(base);
+  /**
+   * «Activar vector» de una base: pasa por el mismo camino que varias bases, así hereda el rechazo
+   * de las bases del sistema, «solo bases del catálogo» y el aviso de datos reales.
+   */
+  async activarVector(base: string): Promise<ResultadoBaseVector> {
+    const [r] = await this.activarVectorEnBases('postgresql', { bases: [base], confirmado: true });
+    return r!;
+  }
+
+  /** ¿La base es la de un sitio con `datosReales`? (ante la duda, sí). Lee los sitios una sola vez. */
+  private esBaseDeDatosReales(objetivo: ObjetivoBd): (base: string) => Promise<boolean> {
+    let sitios: ReturnType<GestorSitios['listar']> | null = null;
+    const una = (): ReturnType<GestorSitios['listar']> => (sitios ??= this.sitios.listar());
+    return (base) => baseDeDatosReales({ sitios: una, baseDe: baseDeSitio }, objetivo, base);
+  }
+
+  /** pgvector por base de una instancia de PostgreSQL: dónde está, cuáles son de datos reales y template1. */
+  estadoVectorBases(objetivo: ObjetivoBd = 'postgresql'): Promise<EstadoVectorBases> {
+    return this.bd.estadoVector(objetivo, this.esBaseDeDatosReales(objetivo));
+  }
+
+  /** «Activar en varias bases»: `confirmado` debe ser exactamente true; informe por base. */
+  activarVectorEnBases(
+    objetivo: ObjetivoBd,
+    o: {
+      bases: readonly string[];
+      confirmado: boolean;
+      datosRealesConfirmadas?: readonly string[];
+    },
+  ): Promise<ResultadoBaseVector[]> {
+    return this.candadoPgvector.con(() =>
+      this.bd.activarVectorEnBases(objetivo, o, this.esBaseDeDatosReales(objetivo)),
+    );
+  }
+
+  /** «Activar también en las bases nuevas» (o quitarlo): crea o borra la extensión en template1. */
+  vectorEnPlantilla(
+    objetivo: ObjetivoBd,
+    o: { activar: boolean; confirmado: boolean },
+  ): Promise<ResultadoBaseVector> {
+    return this.candadoPgvector.con(() => this.bd.vectorEnPlantilla(objetivo, o));
+  }
+
+  /** Ruta ligera: solo lee template1 (null si no se puede). */
+  plantillaVector(objetivo: ObjetivoBd = 'postgresql'): Promise<boolean | null> {
+    return this.bd.plantillaVector(objetivo);
   }
 
   // ---- IA local (Ollama) ----
@@ -2703,8 +3861,23 @@ export class Nucleo {
     return this.ollama.modelos();
   }
 
+  /**
+   * Descargar o borrar modelos solo en el Ollama de WolfCore Dev, encendido por él (cierre, F49):
+   * un Ollama que responde en el puerto sin ser el servicio propio lo gestiona otro programa, y
+   * WolfCore Dev no administra servicios ajenos. Verlos, probarlos y usarlos en el Chat, sí.
+   */
+  private exigirOllamaPropio(): void {
+    if (this.supervisor.estado('ollama') !== 'encendido') {
+      throw new ErrorWolf(
+        'ia.ollama_ajeno',
+        'Encienda el Ollama de WolfCore Dev para descargar o borrar modelos: un Ollama que no es el suyo lo gestiona otro programa.',
+      );
+    }
+  }
+
   /** Descarga un modelo; el avance llega por el evento `ia:progreso`. */
   async descargarModelo(nombre: string): Promise<void> {
+    this.exigirOllamaPropio();
     await this.refrescarPuertoOllama();
     return this.ollama.descargar(nombre);
   }
@@ -2714,11 +3887,1103 @@ export class Nucleo {
     return this.ollama.infoDescarga(nombre);
   }
 
+  private detectorEquipoServ?: DetectorEquipo;
+  /** Fichas de `/api/show` por modelo y versión (D2b): no se piden en cada pintado. */
+  private readonly fichasOllama = new CacheFichasOllama();
+  private saludDiscosServ?: SaludDiscos;
+
+  /**
+   * Salud de los discos (D57): lectura de solo consulta, veredicto, eventos del disco y alertas
+   * por transición. La lectura con administrador solo ocurre por la acción de la persona.
+   */
+  get saludDiscos(): SaludDiscos {
+    this.saludDiscosServ ??= new SaludDiscos({
+      plataforma: this.plataforma,
+      archivoEstado: path.join(this.rutas.base, 'run', 'salud-discos.json'),
+      carpetaDatos: () => this.rutas.base,
+      carpetasProyectos: async () => (await this.sitios.listar()).map((s) => s.carpeta),
+      publicar: (a) => this.avisos.publicar(a),
+      avisosActivados: async () => (await this.config.leer()).avisos.tipos['salud-disco'],
+    });
+    return this.saludDiscosServ;
+  }
+
+  private mejoraIaServ?: MejoraIa;
+
+  /** Mejora de imágenes con Real-ESRGAN (IMG): programa del catálogo, en un proceso aparte. */
+  private mejoraIa(): MejoraIa {
+    this.mejoraIaServ ??= new MejoraIa({
+      rutaBinario: async () => {
+        const [clave] = await this.instalador.instalados('realesrgan');
+        const exe = ejecutableDe('realesrgan');
+        return clave && exe ? path.join(this.rutas.bin('realesrgan', clave), exe) : null;
+      },
+      integridad: async () => {
+        const [clave] = await this.instalador.instalados('realesrgan');
+        return clave ? this.instalador.integridadEjecutable('realesrgan', clave) : 'ausente';
+      },
+      equipo: () => this.infoEquipo(),
+      // El cargador de Vulkan lo instala el controlador de la GPU en System32.
+      hayVulkan: async () => existsSync(rutaSistema32(process.env, 'vulkan-1.dll')),
+      carpetaTemporal: async () => {
+        await mkdir(this.rutas.tmp(), { recursive: true });
+        return carpetaTemporalMejora(this.rutas.tmp());
+      },
+    });
+    return this.mejoraIaServ;
+  }
+
+  private ohMyPoshServ?: OhMyPosh;
+
+  /** Oh My Posh guiado (F6): programa del catálogo y bloque del `$PROFILE`, con vista previa. */
+  private ohMyPosh(): OhMyPosh {
+    this.ohMyPoshServ ??= new OhMyPosh({
+      documentos: () => carpetaDocumentos(process.env),
+      inicio: process.env.USERPROFILE || homedir(),
+      instalado: async () => {
+        const [clave] = await this.instalador.instalados('ohmyposh');
+        const exe = ejecutableDe('ohmyposh');
+        return clave && exe
+          ? { ruta: path.join(this.rutas.bin('ohmyposh', clave), exe), version: clave }
+          : null;
+      },
+      integridad: async (sinCache) => {
+        const [clave] = await this.instalador.instalados('ohmyposh');
+        return clave
+          ? this.instalador.integridadEjecutable('ohmyposh', clave, { sinCache: sinCache === true })
+          : 'ausente';
+      },
+      hayPwsh7: async () =>
+        (await this.plataforma.terminalesInstaladas()).some((x) => x.id === 'pwsh'),
+      fuentes: () => fuentesInstaladas(process.env),
+      hayNerdFont,
+      politica: () => leerPolitica(process.env),
+      ponerPolitica: () => ponerPoliticaCurrentUser(process.env),
+      instalarFuente: () => this.fuentesNerd().instalar('Meslo'),
+      abrirTerminal: async () =>
+        this.plataforma.abrirTerminal(this.plataforma.carpetaInicio(), {
+          terminal: (await this.config.leer()).herramientas.terminal,
+        }),
+      rutaTema: (id, sinCache) => this.temasOhMyPosh().ruta(id, sinCache === true),
+    });
+    return this.ohMyPoshServ;
+  }
+
+  private terminalPiezasServ?: TerminalPiezas;
+
+  /**
+   * Personalizar terminal y Utilidades de terminal: piezas del catálogo cerrado, gestores
+   * oficiales por ruta absoluta, terminal visible para lo que pide sudo y bloques marcados.
+   */
+  private terminalPiezas(): TerminalPiezas {
+    const sistema = sistemaPiezas();
+    this.terminalPiezasServ ??= new TerminalPiezas({
+      sistema,
+      inicio: this.plataforma.carpetaInicio(),
+      documentos: () => carpetaDocumentos(process.env),
+      rutaPerfilPs,
+      carpetasModulos: (docs) => carpetasModulosPs(docs, process.env),
+      gestores: () => gestoresLocales(sistema, process.env),
+      pwsh7: async () =>
+        (await this.plataforma.terminalesInstaladas()).find((x) => x.id === 'pwsh')?.ruta ?? null,
+      comandoModulo: (modulo, pwsh7) =>
+        comandoInstalarModulo(modulo, argsModulo(modulo), process.env, pwsh7),
+      buscar: (base) => buscarEjecutablePiezas(base, sistema, process.env),
+      version: (ruta) => versionEjecutable(ruta, sistema, process.env),
+      // Gestores de piezas (winget, scoop…): el avance de la instalación llega a la ventana.
+      ejecutar: (archivo, args, plazoMs) =>
+        ejecutarConProgreso(archivo, args, plazoMs, (a) =>
+          this.eventos.emit('herramienta:progreso', { clave: 'piezas', ...a }),
+        ),
+      abrirTerminal: async (cwd, comando) =>
+        this.plataforma.abrirTerminal(cwd, {
+          comando,
+          terminal: (await this.config.leer()).herramientas.terminal,
+        }),
+      wsl: {
+        listar: () => this.plataforma.wslDistribuciones(),
+        raiz: raizDistroWsl,
+        ejecutar: ejecutarEnWslReal,
+      },
+    });
+    return this.terminalPiezasServ;
+  }
+
+  terminalPiezasEstado(destino: unknown): Promise<EstadoPiezas> {
+    return this.terminalPiezas().estado(destino);
+  }
+
+  terminalPiezasComando(
+    pieza: unknown,
+    gestor: unknown,
+    destino: unknown,
+  ): Promise<ComandoMostrado> {
+    return this.terminalPiezas().comando(pieza, gestor, destino);
+  }
+
+  terminalPiezasInstalar(
+    pieza: unknown,
+    gestor: unknown,
+    destino: unknown,
+    confirmado: unknown,
+  ): Promise<{ salida: string }> {
+    return this.terminalPiezas().instalar(pieza, gestor, destino, confirmado);
+  }
+
+  terminalPiezasAbrirInstalacion(
+    pieza: unknown,
+    gestor: unknown,
+    destino: unknown,
+    confirmado: unknown,
+  ): Promise<void> {
+    return this.terminalPiezas().abrirInstalacion(pieza, gestor, destino, confirmado);
+  }
+
+  terminalPiezasProbar(pieza: unknown, destino: unknown): Promise<void> {
+    return this.terminalPiezas().probar(pieza, destino);
+  }
+
+  terminalPiezasVista(
+    integracion: unknown,
+    archivo: unknown,
+    destino: unknown,
+    accion: unknown,
+  ): Promise<VistaIntegracion> {
+    return this.terminalPiezas().vista(integracion, archivo, destino, accion);
+  }
+
+  terminalPiezasAplicar(
+    integracion: unknown,
+    archivo: unknown,
+    destino: unknown,
+    accion: unknown,
+    huellaBase: unknown,
+    huella: unknown,
+    confirmado: unknown,
+  ): Promise<ResultadoIntegracion> {
+    return this.terminalPiezas().aplicar(
+      integracion,
+      archivo,
+      destino,
+      accion,
+      huellaBase,
+      huella,
+      confirmado,
+    );
+  }
+
+  private appsWingetServ?: AppsWinget;
+
+  /** Programas del catálogo cerrado que se instalan con winget (un botón; ver `appsWinget.ts`). */
+  private appsWinget(): AppsWinget {
+    this.appsWingetServ ??= new AppsWinget({
+      winget: () => rutaWinget(process.env),
+      // Con avance (`alAvance`), winget se lee mientras corre; las consultas siguen siendo cortas.
+      ejecutar: (archivo, args, plazoMs, alAvance) =>
+        alAvance
+          ? ejecutarConProgreso(archivo, args, plazoMs, alAvance)
+          : ejecutarCorto(archivo, args, plazoMs),
+      alAvance: (clave, a) => this.eventos.emit('herramienta:progreso', { clave, ...a }),
+    });
+    return this.appsWingetServ;
+  }
+
+  /** Comando exacto (y acuerdos) que se ejecutará para instalar una app del catálogo. */
+  appWingetComando(app: unknown, accion: AccionWinget = 'install'): ComandoAppWinget {
+    return this.appsWinget().comando(app, accion);
+  }
+
+  /** Estado de una app del catálogo según `winget list`. */
+  appWingetEstado(app: unknown): Promise<EstadoAppWinget> {
+    return this.appsWinget().estado(app);
+  }
+
+  /** Instala (o actualiza) una app del catálogo con winget. Exige `confirmado === true`. */
+  appWingetInstalar(
+    app: unknown,
+    confirmado: unknown,
+    accion: AccionWinget = 'install',
+  ): Promise<ResultadoInstalacionApp> {
+    return this.appsWinget().instalar(app, confirmado, accion);
+  }
+
+  /** Agentes con interfaz (OpenCode Desktop, Claude Desktop, Google Antigravity). */
+  agentesAppsGui(): Promise<EstadoAppWinget[]> {
+    return Promise.all(APPS_AGENTES_GUI.map((a) => this.appsWinget().estado(a)));
+  }
+
+  private powerShell7Serv?: PowerShell7;
+
+  private powerShell7(): PowerShell7 {
+    this.powerShell7Serv ??= new PowerShell7({
+      apps: this.appsWinget(),
+      winget: () => rutaWinget(process.env),
+      pwsh7: async () =>
+        (await this.plataforma.terminalesInstaladas()).find((x) => x.id === 'pwsh')?.ruta ?? null,
+      version: async (ruta) => {
+        const r = await ejecutarCorto(ruta, ['-NoProfile', '-NoLogo', '--version'], 10_000);
+        return r.codigo === 0 ? r.salida : null;
+      },
+      fetch: (u, i) => fetch(u, i),
+      arquitectura: arquitecturaWindows,
+      carpetaDescargas: async () => {
+        await mkdir(this.rutas.tmp(), { recursive: true });
+        return this.rutas.tmp();
+      },
+      instalarMsi: (ruta, sha256) => this.plataforma.instalarMsiElevado(ruta, sha256),
+    });
+    return this.powerShell7Serv;
+  }
+
+  /** PowerShell 7: versión instalada, la última publicada y cómo se instalaría. */
+  pwsh7Estado(): Promise<EstadoPowerShell7> {
+    return this.powerShell7().estado();
+  }
+
+  /** Instala o actualiza PowerShell 7 (winget; sin winget, el MSI oficial verificado). */
+  pwsh7Instalar(confirmado: unknown): Promise<ResultadoPowerShell7> {
+    return this.powerShell7().instalar(confirmado);
+  }
+
+  private temasOhMyPoshServ?: TemasOhMyPosh;
+
+  /** Temas oficiales de Oh My Posh (G2t): carpeta del catálogo, siempre con su manifiesto verificado. */
+  private temasOhMyPosh(): TemasOhMyPosh {
+    this.temasOhMyPoshServ ??= new TemasOhMyPosh({
+      instalado: async () => {
+        const [clave] = await this.instalador.instalados('ohmyposhtemas');
+        return clave ? { ruta: this.rutas.bin('ohmyposhtemas', clave), version: clave } : null;
+      },
+      integridad: async (sinCache) => {
+        const [clave] = await this.instalador.instalados('ohmyposhtemas');
+        return clave
+          ? this.instalador.integridadEjecutable('ohmyposhtemas', clave, {
+              sinCache: sinCache === true,
+            })
+          : 'ausente';
+      },
+    });
+    return this.temasOhMyPoshServ;
+  }
+
+  private wslServ?: Wsl;
+
+  /** WSL mínimo (F12): lista de distribuciones y terminal dentro de una. */
+  private wsl(): Wsl {
+    this.wslServ ??= new Wsl({
+      listar: () => this.plataforma.wslDistribuciones(),
+      abrirTerminal: (cwd, o) => this.plataforma.abrirTerminal(cwd, o),
+      inicio: this.plataforma.carpetaInicio(),
+      terminalPorDefecto: async () => (await this.config.leer()).herramientas.terminal,
+    });
+    return this.wslServ;
+  }
+
+  wslEstado(): Promise<ResultadoWsl> {
+    return this.wsl().estado();
+  }
+
+  wslAbrir(distro: unknown, terminal?: IdTerminal | null): Promise<void> {
+    return this.wsl().abrir(distro, terminal);
+  }
+
+  private promptWslServ?: PromptWsl;
+
+  /** Oh My Zsh / Oh My Bash dentro de WSL (G2t): archivos por la carpeta de WSL en Windows, wsl.exe con comando constante. */
+  private promptWsl(): PromptWsl {
+    this.promptWslServ ??= new PromptWsl({
+      listar: () => this.plataforma.wslDistribuciones(),
+      raiz: raizDistroWsl,
+      ejecutar: ejecutarEnWslReal,
+    });
+    return this.promptWslServ;
+  }
+
+  promptWslEstado(): Promise<EstadoPromptWsl> {
+    return this.promptWsl().estado();
+  }
+
+  promptWslDetalle(distro: unknown): Promise<DetallePromptWsl> {
+    return this.promptWsl().detalle(distro);
+  }
+
+  promptWslComando(programa: unknown, distro: unknown): Promise<ComandoInstalarWsl> {
+    return this.promptWsl().comando(programa, distro);
+  }
+
+  promptWslInstalar(
+    programa: unknown,
+    distro: unknown,
+    confirmado: unknown,
+  ): Promise<ResultadoInstalarWsl> {
+    return this.promptWsl().instalar(programa, distro, confirmado);
+  }
+
+  promptWslTemas(distro: unknown, usuario: unknown, programa: unknown): Promise<string[]> {
+    return this.promptWsl().temas(distro, usuario, programa);
+  }
+
+  promptWslVistaTema(
+    distro: unknown,
+    usuario: unknown,
+    programa: unknown,
+    tema: unknown,
+  ): Promise<VistaTemaWsl> {
+    return this.promptWsl().vistaTema(distro, usuario, programa, tema);
+  }
+
+  promptWslAplicarTema(
+    distro: unknown,
+    usuario: unknown,
+    programa: unknown,
+    tema: unknown,
+    huellaBase: string,
+    huella: string,
+    confirmado: unknown,
+  ): Promise<{ respaldo: string | null; cambiado: boolean }> {
+    return this.promptWsl().aplicarTema(
+      distro,
+      usuario,
+      programa,
+      tema,
+      huellaBase,
+      huella,
+      confirmado,
+    );
+  }
+
+  promptWslDeshacerVista(
+    distro: unknown,
+    usuario: unknown,
+    programa: unknown,
+  ): Promise<VistaDeshacerWsl> {
+    return this.promptWsl().deshacerVista(distro, usuario, programa);
+  }
+
+  promptWslDeshacer(
+    distro: unknown,
+    usuario: unknown,
+    programa: unknown,
+    huellaBase: string,
+    huella: string,
+    confirmado: unknown,
+  ): Promise<{ respaldo: string | null; cambiado: boolean }> {
+    return this.promptWsl().deshacer(distro, usuario, programa, huellaBase, huella, confirmado);
+  }
+
+  private wslGuiadoServ?: WslGuiado;
+
+  private wslGuiado(): WslGuiado {
+    this.wslGuiadoServ ??= new WslGuiado({ plataforma: this.plataforma });
+    return this.wslGuiadoServ;
+  }
+
+  /** WSL guiado (G3s): estado y requisitos, sin administrador. */
+  wslGuiadoEstado(): Promise<EstadoWslGuiado> {
+    return this.wslGuiado().estado();
+  }
+
+  /** Abre «Características de Windows» (optionalfeatures.exe); no activa nada por sí mismo. */
+  abrirCaracteristicasWindows(): Promise<boolean> {
+    return this.plataforma.abrirCaracteristicasWindows();
+  }
+
+  wslDistrosOfrecidas(): Promise<DistroWslInstalable[]> {
+    return this.wslGuiado().distrosOfrecidas();
+  }
+
+  /** Instala WSL con un UAC; exige `confirmado === true` y una distribución de la lista cerrada. */
+  wslInstalar(distro: unknown, confirmado: unknown): Promise<ResultadoInstalacionWsl> {
+    return this.wslGuiado().instalar(distro, confirmado);
+  }
+
+  /** Programa el reinicio en 60 s (otra confirmación, cancelable). Nunca automático. */
+  wslReiniciar(confirmado: unknown): Promise<{ programado: true }> {
+    return this.wslGuiado().reiniciar(confirmado);
+  }
+
+  wslCancelarReinicio(): Promise<{ cancelado: true }> {
+    return this.wslGuiado().cancelarReinicio();
+  }
+
+  private edicionProServ?: EdicionPro;
+
+  private edicionPro(): EdicionPro {
+    this.edicionProServ ??= new EdicionPro({ plataforma: this.plataforma });
+    return this.edicionProServ;
+  }
+
+  /** Protección del sistema (solo lectura, sin administrador). */
+  edicionProteccion(): Promise<ProteccionSistema> {
+    return this.edicionPro().proteccion();
+  }
+
+  /** Abre «Protección del sistema» de Windows (SystemPropertiesProtection.exe, sin elevar). */
+  edicionAbrirProteccion(): Promise<{ abierta: boolean }> {
+    return this.edicionPro().abrirProteccion();
+  }
+
+  /** Punto de restauración antes de cambiar la edición (elevado, `confirmado === true`). */
+  edicionPuntoRestauracion(confirmado: unknown): Promise<{ estado: EstadoPuntoRestauracion }> {
+    return this.edicionPro().crearPuntoRestauracion(confirmado);
+  }
+
+  /** Home a Pro con la clave genérica pública (sin activar): dos confirmaciones estrictas y un UAC. */
+  edicionCambiarAPro(confirmado: unknown, entiende: unknown): Promise<ResultadoCambioPro> {
+    return this.edicionPro().cambiarAPro(confirmado, entiende);
+  }
+
+  /** Edición de Windows (F12, solo lectura); null si no se pudo leer. */
+  edicionWindows(): Promise<EdicionWindows | null> {
+    return this.plataforma.edicionWindows();
+  }
+
+  /** ¿Se puede abrir un proyecto en Windows Sandbox? (G5c; solo consulta, nunca la activa). */
+  sandboxDisponibilidad(): Promise<DisponibilidadSandbox> {
+    return this.plataforma.windowsSandbox();
+  }
+
+  private sandboxGuiadoServ?: SandboxGuiado;
+
+  private sandboxGuiado(): SandboxGuiado {
+    this.sandboxGuiadoServ ??= new SandboxGuiado({ plataforma: this.plataforma });
+    return this.sandboxGuiadoServ;
+  }
+
+  /** Windows Sandbox paso a paso (P1): estado, sin administrador. */
+  sandboxGuiadoEstado(): Promise<EstadoSandboxGuiado> {
+    return this.sandboxGuiado().estado();
+  }
+
+  /** Activa la característica con un UAC; exige `confirmado === true`. Nunca reinicia. */
+  sandboxActivar(confirmado: unknown): Promise<ResultadoActivacionSandbox> {
+    return this.sandboxGuiado().activar(confirmado);
+  }
+
+  /** Programa el reinicio en 60 s (otra confirmación, cancelable). */
+  sandboxReiniciar(confirmado: unknown): Promise<{ programado: true }> {
+    return this.sandboxGuiado().reiniciar(confirmado);
+  }
+
+  sandboxCancelarReinicio(): Promise<{ cancelado: true }> {
+    return this.sandboxGuiado().cancelarReinicio();
+  }
+
+  /**
+   * Vista previa desde Herramientas (P1): un Sandbox vacío (`carpeta === null`) o con una carpeta
+   * elegida, en solo lectura salvo `escritura === true`. Las mismas reglas que con un proyecto:
+   * nunca el perfil, sus carpetas, las del sistema ni la de datos de WolfCore Dev, y los enlaces
+   * que lleven fuera se muestran antes.
+   */
+  async sandboxVistaPreviaCarpeta(
+    carpeta: string | null,
+    red: boolean,
+    escritura: boolean,
+  ): Promise<VistaSandbox> {
+    const real = carpeta === null ? null : await this.carpetaSandboxValida(carpeta);
+    const wsb = generarWsb(real, red === true, {
+      destino: CARPETA_ELEGIDA_EN_SANDBOX,
+      escritura: escritura === true,
+    });
+    return this.vistaSandbox(wsb, real);
+  }
+
+  /** Abre el Sandbox de Herramientas: misma huella y confirmaciones que `abrirEnSandbox`. */
+  async abrirSandboxCarpeta(
+    carpeta: string | null,
+    red: boolean,
+    escritura: boolean,
+    huella: string,
+    confirmado: boolean,
+    confirmadoExternas = false,
+  ): Promise<void> {
+    if (confirmado !== true) {
+      throw new ErrorWolf(
+        'sandbox.confirmacion_requerida',
+        'Abrir en Windows Sandbox exige confirmarlo en la ventana.',
+      );
+    }
+    const disp = await this.plataforma.windowsSandbox();
+    if (!disp.disponible) {
+      throw new ErrorWolf('sandbox.no_disponible', 'Windows Sandbox no está disponible.');
+    }
+    const vista = await this.sandboxVistaPreviaCarpeta(carpeta, red, escritura);
+    this.comprobarVistaSandbox(vista, huella, confirmadoExternas);
+    const archivo = this.rutas.sandboxWsbHerramienta();
+    await mkdir(path.dirname(archivo), { recursive: true });
+    await writeFile(archivo, vista.wsb, 'utf8');
+    await this.plataforma.abrirWindowsSandbox(archivo);
+  }
+
+  private async vistaSandbox(wsb: string, carpeta: string | null): Promise<VistaSandbox> {
+    const enlaces =
+      carpeta === null ? { externos: [], completo: true } : await enlacesFueraDe(carpeta);
+    const externas = enlaces.externos;
+    const huella = createHash('sha256')
+      .update(JSON.stringify({ wsb, externas, completo: enlaces.completo }))
+      .digest('hex');
+    return {
+      wsb,
+      huella,
+      externas,
+      completo: enlaces.completo,
+      limiteEntradas: MAX_ENTRADAS_ENLACES,
+      limiteSegundos: MAX_MS_ENLACES / 1000,
+    };
+  }
+
+  private comprobarVistaSandbox(vista: VistaSandbox, huella: string, externas: boolean): void {
+    if (!vista.completo) {
+      throw new ErrorWolf(
+        'sandbox.arbol_grande',
+        'La carpeta del proyecto es demasiado grande para revisar sus enlaces.',
+        { entradas: vista.limiteEntradas, segundos: vista.limiteSegundos },
+      );
+    }
+    if (huella !== vista.huella) {
+      throw new ErrorWolf('sandbox.cambio', 'La configuración cambió desde que se mostró.');
+    }
+    if (vista.externas.length > 0 && externas !== true) {
+      throw new ErrorWolf(
+        'sandbox.externas_sin_confirmar',
+        'Hay carpetas de fuera del proyecto que serían visibles: hay que confirmarlo aparte.',
+      );
+    }
+  }
+
+  /**
+   * Lo que se abriría en Windows Sandbox (G5c), para mostrarlo antes: el `.wsb` exacto (la carpeta
+   * real en SOLO LECTURA, ninguna otra y la red según `red`), los enlaces del proyecto que llevan
+   * FUERA de él (también serían visibles dentro) y la huella de todo ello, que `abrirEnSandbox`
+   * vuelve a calcular y compara. `completo: false` si el árbol era demasiado grande para revisarlo.
+   */
+  async sandboxVistaPrevia(sitioId: string, red: boolean): Promise<VistaSandbox> {
+    const carpeta = await this.carpetaParaSandbox(sitioId);
+    return this.vistaSandbox(generarWsb(carpeta, red === true), carpeta);
+  }
+
+  /**
+   * Escribe el `.wsb` en run/sandbox/<id>.wsb y lo abre con `WindowsSandbox.exe` (ruta absoluta).
+   * Exige `confirmado === true`, la misma huella que se mostró (B3), una confirmación aparte si
+   * hay enlaces que llevan fuera del proyecto (M2) y que el árbol se haya revisado entero.
+   */
+  async abrirEnSandbox(
+    sitioId: string,
+    red: boolean,
+    huella: string,
+    confirmado: boolean,
+    confirmadoExternas = false,
+  ): Promise<void> {
+    if (confirmado !== true) {
+      throw new ErrorWolf(
+        'sandbox.confirmacion_requerida',
+        'Abrir en Windows Sandbox exige confirmarlo en la ventana.',
+      );
+    }
+    const disp = await this.plataforma.windowsSandbox();
+    if (!disp.disponible) {
+      throw new ErrorWolf('sandbox.no_disponible', 'Windows Sandbox no está disponible.');
+    }
+    const vista = await this.sandboxVistaPrevia(sitioId, red);
+    this.comprobarVistaSandbox(vista, huella, confirmadoExternas);
+    const archivo = this.rutas.sandboxWsb(sitioId);
+    await mkdir(path.dirname(archivo), { recursive: true });
+    await writeFile(archivo, vista.wsb, 'utf8');
+    await this.plataforma.abrirWindowsSandbox(archivo);
+  }
+
+  /** Carpeta real del proyecto (sin uniones) para mapearla; nunca la raíz de una unidad. */
+  private async carpetaParaSandbox(sitioId: string): Promise<string> {
+    const sitio = await this.sitioPorId(sitioId);
+    return this.carpetaSandboxValida(sitio.carpeta, 'proyectos.no_existe');
+  }
+
+  /** Carpeta real (sin uniones) que se puede mapear; nunca la raíz ni una vetada (B2). */
+  private async carpetaSandboxValida(
+    carpeta: string,
+    codigoNoExiste: CodigoError = 'sandbox.carpeta_no_existe',
+  ): Promise<string> {
+    let real: string;
+    try {
+      if (!path.isAbsolute(carpeta)) throw new Error('no es absoluta');
+      real = await realpath(carpeta);
+      if (!(await stat(real)).isDirectory()) throw new Error('no es carpeta');
+    } catch {
+      throw new ErrorWolf(codigoNoExiste, 'La carpeta no existe.');
+    }
+    if (path.parse(real).root === real || path.dirname(real) === real) {
+      throw new ErrorWolf('sandbox.carpeta_protegida', 'No se mapea la raíz de una unidad.');
+    }
+    // B2: nunca el perfil del usuario, sus carpetas, las del sistema ni algo que contenga la
+    // carpeta de datos de WolfCore Dev (con sus credenciales).
+    const datos = [this.rutas.base];
+    try {
+      datos.push(realpathSync.native(this.rutas.base));
+    } catch {
+      // Sin carpeta de datos real, basta la ruta tal cual.
+    }
+    if (carpetaVetada(real, this.plataforma.carpetasVetadasSandbox(), datos)) {
+      throw new ErrorWolf(
+        'sandbox.carpeta_protegida',
+        'Esa carpeta es del usuario o del sistema: no se abre en Windows Sandbox.',
+      );
+    }
+    return real;
+  }
+
+  ohMyPoshEstado(): Promise<EstadoOhMyPosh> {
+    return this.ohMyPosh().estado();
+  }
+
+  /**
+   * Instala Oh My Posh desde el catálogo (release oficial, URL y SHA-256 fijados). NUNCA pasa
+   * `confirmarSinHuella`: si faltara la huella, falla con `catalogo.sin_huella` sin descargar.
+   */
+  async ohMyPoshInstalar(): Promise<void> {
+    const v = (await this.catalogoVivo.listar('ohmyposh')).versiones[0];
+    if (!v) {
+      throw new ErrorWolf(
+        'catalogo.version_no_encontrada',
+        'No se encontró Oh My Posh en el catálogo.',
+        { servicio: 'ohmyposh', version: '' },
+      );
+    }
+    await this.instalador.instalar(v);
+    // Los temas oficiales (150 KB, misma versión y huella fijada) van en el mismo clic. Si fallan,
+    // el programa ya quedó instalado y el selector ofrece «Descargar temas».
+    await this.ohMyPoshInstalarTemas().catch(() => undefined);
+  }
+
+  /** Descarga los temas oficiales (themes.zip del mismo release, con la huella fijada del catálogo). */
+  async ohMyPoshInstalarTemas(): Promise<void> {
+    const v = (await this.catalogoVivo.listar('ohmyposhtemas')).versiones[0];
+    if (!v) {
+      throw new ErrorWolf(
+        'catalogo.version_no_encontrada',
+        'No se encontraron los temas de Oh My Posh en el catálogo.',
+        { servicio: 'ohmyposhtemas', version: '' },
+      );
+    }
+    if ((await this.instalador.instalados('ohmyposhtemas')).includes(v.version)) return;
+    await this.instalador.instalar(v);
+  }
+
+  ohMyPoshTemas(): Promise<ListaTemas> {
+    return this.temasOhMyPosh().listar();
+  }
+
+  /** Vista previa simulada de un tema de la lista (no ejecuta nada). */
+  ohMyPoshTemaVista(id: unknown): Promise<VistaTema> {
+    return this.temasOhMyPosh().vista(id);
+  }
+
+  /** Política de ejecución: solo RemoteSigned en CurrentUser, con confirmación, sin administrador. */
+  ohMyPoshCorregirPolitica(confirmado: boolean): Promise<EstadoPolitica | null> {
+    return this.ohMyPosh().corregirPolitica(confirmado);
+  }
+
+  /** Meslo desde el catálogo de Nerd Fonts (huella fijada, por usuario, sin administrador). */
+  ohMyPoshInstalarFuente(confirmado: boolean): Promise<void> {
+    return this.ohMyPosh().instalarFuente(confirmado);
+  }
+
+  ohMyPoshAbrirTerminal(): Promise<void> {
+    return this.ohMyPosh().abrirTerminal();
+  }
+
+  ohMyPoshVista(
+    perfil: IdPerfilPowerShell,
+    accion: AccionOhMyPosh,
+    tema?: string | null,
+  ): Promise<VistaOhMyPosh> {
+    return this.ohMyPosh().vista(perfil, accion, tema);
+  }
+
+  ohMyPoshAplicar(
+    perfil: IdPerfilPowerShell,
+    accion: AccionOhMyPosh,
+    huella: string,
+    confirmado: boolean,
+    tema?: string | null,
+  ): Promise<{ respaldo: string | null; cambiado: boolean }> {
+    return this.ohMyPosh().aplicar(perfil, accion, huella, confirmado, tema);
+  }
+
+  private fuenteTerminalesServ?: FuenteTerminales;
+
+  /** Fuente de las terminales (G2t): `settings.json` de Windows Terminal y de VS Code, con vista previa y Deshacer. */
+  private fuenteTerminales(): FuenteTerminales {
+    this.fuenteTerminalesServ ??= new FuenteTerminales({
+      destinos: () => destinosFuente(process.env),
+      inicio: process.env.USERPROFILE || homedir(),
+    });
+    return this.fuenteTerminalesServ;
+  }
+
+  fuenteTerminalesEstado(): Promise<EstadoDestinoFuente[]> {
+    return this.fuenteTerminales().estado();
+  }
+
+  fuenteTerminalesVista(id: unknown, familia: unknown): Promise<VistaFuente> {
+    return this.fuenteTerminales().vista(id, familia);
+  }
+
+  fuenteTerminalesAplicar(
+    id: unknown,
+    familia: unknown,
+    huellaBase: string,
+    huella: string,
+    confirmado: unknown,
+  ): Promise<{ respaldo: string | null; cambiado: boolean }> {
+    return this.fuenteTerminales().aplicar(id, familia, huellaBase, huella, confirmado);
+  }
+
+  fuenteTerminalesDeshacerVista(id: unknown): Promise<VistaDeshacerFuente> {
+    return this.fuenteTerminales().deshacerVista(id);
+  }
+
+  fuenteTerminalesDeshacer(
+    id: unknown,
+    huellaBase: string,
+    huella: string,
+    confirmado: unknown,
+  ): Promise<{ respaldo: string | null; cambiado: boolean }> {
+    return this.fuenteTerminales().deshacer(id, huellaBase, huella, confirmado);
+  }
+
+  private aparienciaTerminalServ?: AparienciaTerminal;
+
+  /** Apariencia de Windows Terminal (ronda de usuario): acrílico y opacidad con vista previa y Deshacer. */
+  private aparienciaTerminal(): AparienciaTerminal {
+    this.aparienciaTerminalServ ??= new AparienciaTerminal({
+      destinos: () => destinosFuente(process.env),
+      inicio: process.env.USERPROFILE || homedir(),
+    });
+    return this.aparienciaTerminalServ;
+  }
+
+  aparienciaTerminalEstado(): Promise<EstadoDestinoApariencia[]> {
+    return this.aparienciaTerminal().estado();
+  }
+
+  aparienciaTerminalVista(id: unknown, opciones: unknown): Promise<VistaApariencia> {
+    return this.aparienciaTerminal().vista(id, opciones);
+  }
+
+  aparienciaTerminalAplicar(
+    id: unknown,
+    opciones: unknown,
+    huellaBase: string,
+    huella: string,
+    confirmado: unknown,
+  ): Promise<{ respaldo: string | null; cambiado: boolean }> {
+    return this.aparienciaTerminal().aplicar(id, opciones, huellaBase, huella, confirmado);
+  }
+
+  aparienciaTerminalDeshacerVista(id: unknown): Promise<VistaDeshacerApariencia> {
+    return this.aparienciaTerminal().deshacerVista(id);
+  }
+
+  aparienciaTerminalDeshacer(
+    id: unknown,
+    huellaBase: string,
+    huella: string,
+    confirmado: unknown,
+  ): Promise<{ respaldo: string | null; cambiado: boolean }> {
+    return this.aparienciaTerminal().deshacer(id, huellaBase, huella, confirmado);
+  }
+
+  private fuentesNerdServ?: FuentesNerd;
+
+  /** Selector de Nerd Fonts (G1d): release oficial con huella, instaladas por usuario. */
+  private fuentesNerd(): FuentesNerd {
+    this.fuentesNerdServ ??= new FuentesNerd({
+      version: async (clave) =>
+        (await this.catalogoVivo.listar('nerdfonts')).versiones.find((x) => x.version === clave) ??
+        null,
+      // NUNCA `confirmarSinHuella`: sin huella oficial el instalador falla antes de descargar.
+      instalarPaquete: async (v) => {
+        await this.instalador.instalar(v);
+        return this.rutas.bin('nerdfonts', v.version);
+      },
+      borrarPaquete: (clave) => this.instalador.desinstalar('nerdfonts', clave),
+      carpetaUsuario: () => carpetaFuentesUsuario(process.env),
+      delUsuario: () => fuentesDelUsuario(process.env, ejecutarSalida),
+      todas: () => fuentesInstaladas(process.env),
+      copiarYRegistrar: async (carpeta, origenes) => {
+        await ejecutarSalida(
+          powershellSistema(process.env),
+          argumentosPowerShell(scriptInstalarFuentes(carpeta, origenes)),
+          5 * 60_000,
+        ).catch((e: unknown) => {
+          throw e instanceof ErrorWolf
+            ? e
+            : new ErrorWolf('herramientas.fuente_fallo', 'No se pudo instalar la fuente.');
+        });
+      },
+      quitar: async (carpeta, fuentes) => {
+        await ejecutarSalida(
+          powershellSistema(process.env),
+          argumentosPowerShell(scriptQuitarFuentes(carpeta, fuentes)),
+          60_000,
+        ).catch((e: unknown) => {
+          throw e instanceof ErrorWolf
+            ? e
+            : new ErrorWolf('herramientas.fuente_fallo', 'No se pudo quitar la fuente.');
+        });
+      },
+    });
+    return this.fuentesNerdServ;
+  }
+
+  fuentesNerdEstado(): Promise<EstadoFuentesNerd> {
+    return this.fuentesNerd().estado();
+  }
+
+  fuentesNerdInstalar(id: unknown): Promise<void> {
+    return this.fuentesNerd().instalar(id);
+  }
+
+  fuentesNerdQuitar(id: unknown, confirmado: unknown): Promise<void> {
+    return this.fuentesNerd().quitar(id, confirmado);
+  }
+
+  mejoraEstado(): Promise<EstadoMejora> {
+    return this.mejoraIa().estado();
+  }
+
+  /**
+   * Instala el programa de mejora desde el catálogo. NUNCA pasa `confirmarSinHuella`: mientras la
+   * entrada no tenga una huella oficial fijada, falla con `catalogo.sin_huella` sin descargar.
+   */
+  async mejoraInstalar(): Promise<void> {
+    const v = (await this.catalogoVivo.listar('realesrgan')).versiones[0];
+    if (!v) {
+      throw new ErrorWolf(
+        'catalogo.version_no_encontrada',
+        'No se encontró realesrgan en el catálogo.',
+        { servicio: 'realesrgan', version: '' },
+      );
+    }
+    await this.instalador.instalar(v);
+  }
+
+  /** Mejora una imagen con IA; se puede cancelar con `mejoraCancelar`. */
+  async mejoraEjecutar(o: {
+    bytes: Uint8Array;
+    factor: FactorMejora;
+    modo: ModoMejora;
+  }): Promise<{ motor: 'ia'; bytes: Uint8Array; segundos: number }> {
+    // El turno y su control los toma `MejoraIa`: una llamada rechazada por ocupada no toca la
+    // cancelación de la que está en curso.
+    return this.mejoraIa().mejorar(o);
+  }
+
+  /** Cancela la mejora en curso o la medición de `estimar` (mata solo ese proceso). */
+  mejoraCancelar(): void {
+    this.mejoraIaServ?.cancelar();
+  }
+
+  mejoraEstimar(e: { ancho: number; alto: number; factor: FactorMejora }): Promise<Estimacion> {
+    return this.mejoraIa().estimar(e);
+  }
+
+  private motoresLocalesServ?: MotoresLocales;
+
+  /**
+   * Imagen a texto, texto a voz y voz a texto (G2d): motores LOCALES opcionales del catálogo, con
+   * huella oficial; cada uno lanza su programa por la ruta absoluta del catálogo, en un proceso
+   * aparte y cancelable. Nada se descarga si el usuario no lo pide.
+   */
+  private motoresLocales(): MotoresLocales {
+    this.motoresLocalesServ ??= new MotoresLocales({
+      instalador: this.instalador,
+      catalogo: this.catalogoVivo,
+      rutas: this.rutas,
+      fetch: (u, i) => fetch(u, i),
+      ejecutorOcr: this.ejecutorOcr,
+      hilos: () => Math.max(1, cpus().length - 1),
+      paginaAnsi: () => paginaAnsiDelSistema(ejecutorPorDefecto),
+      ramTotalBytes: async () => (await this.infoEquipo()).ram.totalBytes,
+    });
+    return this.motoresLocalesServ;
+  }
+
+  ocrEstado(): Promise<EstadoOcr> {
+    return this.motoresLocales().ocrEstado();
+  }
+  /** Instala los datos de un idioma. `confirmado` debe ser exactamente `true`. */
+  ocrInstalarIdioma(idioma: unknown, confirmado: unknown): Promise<void> {
+    return this.motoresLocales().ocrInstalarIdioma(idioma, confirmado);
+  }
+  ocrQuitarIdioma(idioma: unknown, confirmado: unknown): Promise<void> {
+    return this.motoresLocales().ocrQuitarIdioma(idioma, confirmado);
+  }
+  /** Lee el texto de una imagen (en un proceso aparte, cancelable con `ocrCancelar`). */
+  ocrReconocer(
+    bytes: Uint8Array,
+    idiomas: string[],
+    opciones: OpcionesLecturaOcr = {},
+  ): Promise<ResultadoOcr> {
+    return this.motoresLocales().ocrReconocer(bytes, idiomas, opciones);
+  }
+  ocrCancelar(): void {
+    this.motoresLocalesServ?.ocrCancelar();
+  }
+
+  vozEstado(): Promise<EstadoVoz> {
+    return this.motoresLocales().vozEstado();
+  }
+  /** Instala el programa de voz (sherpa-onnx); pide confirmación y verifica la huella oficial. */
+  vozInstalarMotor(confirmado: unknown): Promise<void> {
+    return this.motoresLocales().vozInstalarMotor(confirmado);
+  }
+  vozQuitarMotor(confirmado: unknown): Promise<void> {
+    return this.motoresLocales().vozQuitarMotor(confirmado);
+  }
+  vozInstalarVoz(id: unknown, confirmado: unknown): Promise<void> {
+    return this.motoresLocales().vozInstalarVoz(id, confirmado);
+  }
+  vozQuitarVoz(id: unknown, confirmado: unknown): Promise<void> {
+    return this.motoresLocales().vozQuitarVoz(id, confirmado);
+  }
+  vozSintetizar(o: {
+    texto: string;
+    voz: string;
+    velocidad: number;
+    muestra?: boolean;
+  }): Promise<ResultadoVoz> {
+    return this.motoresLocales().vozSintetizar(o);
+  }
+  /** Texto a WAV con una voz instalada (para Telegram y otros que necesiten el audio, no la ventana). */
+  vozSintetizarWav(
+    texto: string,
+    voz: string,
+    velocidad = 1,
+    senal?: AbortSignal,
+  ): Promise<Buffer> {
+    return this.motoresLocales().vozSintetizarWav(texto, voz, velocidad, senal);
+  }
+  vozCancelar(): void {
+    this.motoresLocalesServ?.vozCancelar();
+  }
+
+  transcripcionEstado(): Promise<EstadoTranscripcion> {
+    return this.motoresLocales().transcripcionEstado();
+  }
+  transcripcionInstalarMotor(confirmado: unknown): Promise<void> {
+    return this.motoresLocales().transcripcionInstalarMotor(confirmado);
+  }
+  transcripcionQuitarMotor(confirmado: unknown): Promise<void> {
+    return this.motoresLocales().transcripcionQuitarMotor(confirmado);
+  }
+  transcripcionInstalarModelo(id: unknown, confirmado: unknown): Promise<void> {
+    return this.motoresLocales().transcripcionInstalarModelo(id, confirmado);
+  }
+  transcripcionQuitarModelo(id: unknown, confirmado: unknown): Promise<void> {
+    return this.motoresLocales().transcripcionQuitarModelo(id, confirmado);
+  }
+  /** Transcribe un archivo de audio (ruta absoluta elegida por el usuario); avance por `voz:progreso`. */
+  transcribirArchivo(
+    ruta: string,
+    o: { modelo: string; idioma: string },
+  ): Promise<ResultadoTranscripcion> {
+    return this.motoresLocales().transcribirArchivo(ruta, {
+      ...o,
+      alProgreso: (porcentaje) => this.eventos.emit('voz:progreso', { porcentaje }),
+    });
+  }
+  /** Transcribe una grabación del micrófono (WAV mono de 16 kHz). */
+  transcribirGrabacion(
+    wav: Uint8Array,
+    o: { modelo: string; idioma: string },
+  ): Promise<ResultadoTranscripcion> {
+    return this.motoresLocales().transcribirGrabacion(wav, {
+      ...o,
+      alProgreso: (porcentaje) => this.eventos.emit('voz:progreso', { porcentaje }),
+    });
+  }
+  transcripcionCancelar(): void {
+    this.motoresLocalesServ?.transcripcionCancelar();
+  }
+  /** Guarda texto, subtítulos o audio de estas herramientas en un archivo NUEVO (nunca pisa). */
+  guardarSalidaVoz(
+    destino: string,
+    datos: unknown,
+    tipo: unknown,
+  ): Promise<{ archivo: string; bytes: number }> {
+    return guardarSalidaLocal(destino, datos, tipo);
+  }
+  /** Cancela la descarga de un motor, un modelo, una voz o un idioma en curso. */
+  motoresCancelarInstalacion(): void {
+    this.motoresLocalesServ?.cancelarInstalacion();
+  }
+
+  /** Datos del equipo (D55): una sola lectura, con caché y plazo; lo que falle queda «desconocido». */
+  infoEquipo(forzar = false): Promise<InfoEquipo> {
+    this.detectorEquipoServ ??= new DetectorEquipo({ leer: () => this.plataforma.infoEquipo() });
+    return this.detectorEquipoServ.obtener(forzar);
+  }
+
+  /**
+   * «¿Qué modelo cabe en su equipo?» (D55): clasifica cada modelo con su tamaño (el instalado, o el
+   * del registro de Ollama) y el equipo, y sugiere un tamaño. Solo avisa: nada bloquea una descarga.
+   */
+  async compatibilidadModelos(
+    nombres: string[],
+  ): Promise<{ sugerencia: SugerenciaEquipo; modelos: CompatibilidadEtiquetada[] }> {
+    const equipo = await this.infoEquipo();
+    let instalados: ModeloOllama[] = [];
+    try {
+      await this.refrescarPuertoOllama();
+      instalados = await this.ollama.modelos();
+    } catch {
+      /* Ollama apagado: se miden solo los del registro */
+    }
+    const sinLatest = (n: string): string => n.toLowerCase().replace(/:latest$/, '');
+    const modelos = await Promise.all(
+      nombres.map(async (nombre) => {
+        const ya = instalados.find((m) => sinLatest(m.nombre) === sinLatest(nombre));
+        if (ya) {
+          // D2b: capacidades, familia, tamaño, cuantización y contexto que declara el modelo.
+          const ficha: FichaModeloOllama | null = await this.fichasOllama.obtener(
+            ya.nombre,
+            ya.modificado,
+            () => this.ollama.ficha(ya.nombre),
+          );
+          return etiquetarConFicha(
+            clasificarModelo({ nombre, tamanoBytes: ya.tamanoBytes, instalado: true }, equipo),
+            ficha,
+          );
+        }
+        const info = await this.ollama
+          .infoDescarga(nombre)
+          .catch((): InfoDescargaOllama => ({ tamanoBytes: null, libreBytes: null }));
+        // Sin instalar no hay ficha: las capacidades salen del nombre, marcadas como estimadas.
+        return etiquetarConFicha(
+          clasificarModelo(
+            {
+              nombre,
+              // Sin respuesta del registro, el peso conocido de los modelos que se sugieren.
+              tamanoBytes:
+                info.tamanoBytes ?? tamanoConocido(nombre) ?? sugerenciaDe(nombre)?.bytes ?? null,
+              libreDiscoBytes: info.libreBytes,
+            },
+            equipo,
+          ),
+          null,
+        );
+      }),
+    );
+    return { sugerencia: sugerirParaEquipo(equipo), modelos };
+  }
+
   cancelarDescargaModelo(nombre: string): boolean {
     return this.ollama.cancelarDescarga(nombre);
   }
 
   async borrarModelo(nombre: string): Promise<void> {
+    this.exigirOllamaPropio();
     await this.refrescarPuertoOllama();
     return this.ollama.borrar(nombre);
   }
@@ -2726,6 +4991,201 @@ export class Nucleo {
   async probarModelo(nombre: string, texto: string): Promise<string> {
     await this.refrescarPuertoOllama();
     return this.ollama.probar(nombre, texto);
+  }
+
+  /**
+   * Lobo (F10): asistente de solo lectura. El manual lo trae el proceso principal (va embebido en
+   * el binario); el estado que ve es un resumen de servicios y proyectos, sin rutas ni claves.
+   */
+  /**
+   * G4: visión de los modelos de Ollama según su ficha (`/api/show` → `capabilities`), con la caché
+   * de fichas por modelo y versión. Lo que no tiene ficha no aparece (se estima por el nombre).
+   */
+  async visionModelosOllama(nombres: readonly string[]): Promise<Record<string, boolean>> {
+    const salida: Record<string, boolean> = {};
+    let instalados: ModeloOllama[];
+    try {
+      await this.refrescarPuertoOllama();
+      instalados = await this.ollama.modelos();
+    } catch {
+      return salida;
+    }
+    for (const nombre of nombres.slice(0, 200)) {
+      const ya = instalados.find((m) => m.nombre === nombre);
+      if (!ya) continue;
+      const ficha = await this.fichasOllama.obtener(ya.nombre, ya.modificado, () =>
+        this.ollama.ficha(ya.nombre),
+      );
+      if (ficha?.capacidades) salida[nombre] = ficha.capacidades.includes('vision');
+    }
+    return salida;
+  }
+
+  crearLobo(manual: readonly SeccionManual[], version: string): AsistenteLobo {
+    return new AsistenteLobo({
+      uso: this.usoIa,
+      visionLocales: (nombres) => this.visionModelosOllama(nombres),
+      proveedores: () => this.ia.proveedores(),
+      manual: () => manual,
+      estado: async () => {
+        const g = await this.estadoGeneral();
+        return {
+          version,
+          servicios: g.servicios.map((s) => ({
+            nombre: s.nombre,
+            estado: s.estado,
+            version: s.version,
+          })),
+          proyectos: g.sitios.map((s) => ({ nombre: s.nombre, tipo: s.tipo })),
+          problemas: g.servicios
+            .filter((s) => s.estado === 'error')
+            .map((s) => ({ nombre: s.nombre, mensaje: s.mensaje ?? '' })),
+        };
+      },
+      modelosLocales: async () => (await this.modelosIa()).map((m) => m.nombre),
+      // Misma detección que IA › Local (/api/tags) más LM Studio, solo por 127.0.0.1 y con un reintento
+      // breve por si Ollama todavía está arrancando.
+      detectarLocales: async () => {
+        await this.refrescarPuertoOllama();
+        return detectarLocales({
+          fetch: (u, i) => fetch(u, i),
+          puertoOllama: this.puertoOllama.valor,
+        });
+      },
+      puertoOllama: async () => {
+        await this.refrescarPuertoOllama();
+        return this.puertoOllama.valor;
+      },
+    });
+  }
+
+  /**
+   * Chat libre (G3c): conversa con cualquier modelo configurado. No recibe manual, estado ni nombres de
+   * proyectos; el historial vive en `etc/chat.json`. La clave del proveedor la pone el proceso principal.
+   */
+  private vozServ: ServicioDictado | null = null;
+
+  /**
+   * Dictado por voz (G4): whisper.cpp del catálogo (local) o un proveedor con `/audio/transcriptions`.
+   * La clave del proveedor la pone el proceso principal; el audio no se guarda en ningún sitio.
+   */
+  get dictado(): ServicioDictado {
+    return (this.vozServ ??= new ServicioDictado({
+      leerConfig: () => this.config.leer(),
+      modificarConfig: (fn) => this.sitios.modificarConfig(fn),
+      proveedores: () => this.ia.proveedores(),
+      estadoLocal: () => this.transcripcionEstado(),
+      transcribirLocal: (wav, o) =>
+        this.motoresLocales().transcribirGrabacion(wav, {
+          modelo: o.modelo,
+          idioma: o.idioma,
+          ...(o.senal ? { senal: o.senal } : {}),
+        }),
+      uso: this.usoIa,
+    }));
+  }
+
+  private vocesNubeServ: ServicioVocesNube | null = null;
+  /**
+   * Proveedores de voz en la nube (P4a): Azure AI Speech y ElevenLabs por su API oficial. La clave la
+   * pone el proceso principal en cada llamada; el texto y el audio no se guardan en ningún sitio.
+   */
+  get vocesNube(): ServicioVocesNube {
+    return (this.vocesNubeServ ??= new ServicioVocesNube({
+      leerConfig: () => this.config.leer(),
+      modificarConfig: (fn) => this.sitios.modificarConfig(fn),
+      uso: this.usoIa,
+    }));
+  }
+
+  private vocesWindowsServ: VocesWindows | null = null;
+  /** Voces de Windows sin descarga (P4a): SAPI y OneCore, el respaldo sin internet. */
+  get vocesWindows(): VocesWindows {
+    return (this.vocesWindowsServ ??= new VocesWindows({
+      ejecutar: ejecutorPorDefecto,
+      carpetaTemporal: async () => {
+        await mkdir(this.rutas.tmp(), { recursive: true });
+        return this.rutas.tmp();
+      },
+    }));
+  }
+
+  private lecturaNubeServ: ServicioLecturaNube | null = null;
+  /**
+   * Lectura en voz alta con un proveedor (opcional): `/audio/speech`. La clave la pone el proceso
+   * principal; el texto y el audio no se guardan en ningún sitio.
+   */
+  get lecturaNube(): ServicioLecturaNube {
+    return (this.lecturaNubeServ ??= new ServicioLecturaNube({
+      leerConfig: () => this.config.leer(),
+      modificarConfig: (fn) => this.sitios.modificarConfig(fn),
+      proveedores: () => this.ia.proveedores(),
+      uso: this.usoIa,
+    }));
+  }
+
+  /** P4b: ¿se guarda el historial de conversaciones? (Ajustes; por omisión, sí). */
+  private async guardaHistorial(): Promise<boolean> {
+    return (await this.config.leer()).p4.historial !== false;
+  }
+
+  private historialZenpasServ: AlmacenChat | null = null;
+  /**
+   * P4b: historial de Zen-Pas. Mismo almacén que el del Chat (texto sin secretos, de las imágenes
+   * solo cuántas, topes y escritura atómica) en su propio archivo.
+   */
+  get historialZenpas(): AlmacenChat {
+    return (this.historialZenpasServ ??= new AlmacenChat({
+      archivo: this.rutas.zenpas(),
+      persistir: () => this.guardaHistorial(),
+    }));
+  }
+
+  /** P4b: cambia los ajustes de historial, remotos de Git y avisos por correo. */
+  async configurarP4(cambios: CambiosP4): Promise<Config['p4']> {
+    await this.sitios.modificarConfig((c) => {
+      if (cambios.historial !== undefined) c.p4.historial = cambios.historial;
+      if (cambios.remotos) c.p4.remotos = { ...c.p4.remotos, ...cambios.remotos };
+      if (cambios.correo) c.p4.correo = { ...c.p4.correo, ...cambios.correo };
+    });
+    return (await this.config.leer()).p4;
+  }
+
+  crearChat(): ServicioChat {
+    return new ServicioChat({
+      almacen: new AlmacenChat({
+        archivo: this.rutas.chat(),
+        persistir: () => this.guardaHistorial(),
+      }),
+      // P3b: el texto de los documentos adjuntos se extrae en el proceso de trabajo del conversor.
+      documentos: new DocumentosChat(
+        this.ejecutorConversor ? { ejecutor: this.ejecutorConversor } : {},
+      ),
+      ia: this.ia,
+      visionLocales: (nombres) => this.visionModelosOllama(nombres),
+      detectarLocales: async () => {
+        await this.refrescarPuertoOllama();
+        return detectarLocales({
+          fetch: (u, i) => fetch(u, i),
+          puertoOllama: this.puertoOllama.valor,
+        });
+      },
+    });
+  }
+
+  /** Resumen del historial de uso de IA para la vista (G2i): totales, tendencia y tabla por modelo. */
+  resumenUsoIa(f: FiltroUsoIa): Promise<ResumenUsoIa> {
+    return this.usoIa.resumen(f);
+  }
+
+  /** El historial (o un origen) como CSV. */
+  csvUsoIa(origen?: FiltroUsoIa['origen']): Promise<string> {
+    return this.usoIa.csv({ ...(origen ? { origen } : {}) });
+  }
+
+  /** Borra todo el historial de uso de IA (la interfaz pide confirmar antes). Devuelve cuántas había. */
+  borrarUsoIa(): Promise<number> {
+    return this.usoIa.borrar();
   }
 
   espacioIa(): Promise<number> {
@@ -2741,8 +5201,317 @@ export class Nucleo {
     );
   }
 
-  modelosSugeridos(): string[] {
-    return [...SUGERIDOS];
+  private omniRouteServ?: GestorOmniRoute;
+  /** Clave que exige el OmniRoute gestionado: la da el proceso principal (cifrada allí). */
+  private proveedorClaveOmniRoute: (() => Promise<string>) | null = null;
+
+  /**
+   * Fija de dónde sale la clave de OmniRoute (la genera una vez y la guarda cifrada el proceso
+   * principal). El núcleo nunca la guarda, la registra ni la emite. Solo lo llama ese proceso.
+   */
+  fijarProveedorClaveOmniRoute(fn: () => Promise<string>): void {
+    this.proveedorClaveOmniRoute = fn;
+  }
+
+  /**
+   * OmniRoute (G1b): detección de solo lectura y, a pedido del usuario, arranque como proceso
+   * propio del supervisor (ligado a 127.0.0.1, muere con la app). Se ejecuta con el `node` del
+   * PATH (el que instaló el paquete y compiló sus módulos nativos) o, si no hay, con el propio.
+   */
+  private omniRoute(): GestorOmniRoute {
+    this.omniRouteServ ??= new GestorOmniRoute({
+      // Primero el que instaló WolfCore Dev; después el npm global del usuario.
+      carpetasNpmGlobal: () => [
+        this.rutas.herramientas('agentes'),
+        ...this.plataforma.carpetasNpmGlobal(),
+      ],
+      supervisor: this.supervisor,
+      log: this.rutas.logs('omniroute.log'),
+      node: async () => {
+        const delPath = await this.plataforma.buscarEjecutable('node');
+        if (delPath) return delPath;
+        const v = (await this.runtimes.instalados('node'))[0];
+        if (!v) return null;
+        const dir = this.runtimes.rutaBin('node', v);
+        const nombre = this.plataforma.nombreEjecutable('node');
+        for (const r of [path.join(dir, nombre), path.join(dir, 'bin', nombre)]) {
+          if (
+            await stat(r)
+              .then((x) => x.isFile())
+              .catch(() => false)
+          )
+            return r;
+        }
+        return null;
+      },
+      abrirTerminal: async (comando, env) =>
+        this.plataforma.abrirTerminal(this.plataforma.carpetaInicio(), {
+          comando,
+          env,
+          terminal: (await this.config.leer()).herramientas.terminal,
+        }),
+      puerto: async () => puertoLocalIa(await this.config.leer(), 'omniroute'),
+      prefijoPropio: () => this.rutas.herramientas('agentes'),
+      nodePropio: () => this.agentes.nodeInstalacion(),
+      instalarNpm: () =>
+        this.agentes.instalarPaquete({
+          nombre: 'OmniRoute',
+          paquete: PAQUETE_OMNIROUTE,
+          // Su postinstall prepara los módulos nativos; sin él no arranca.
+          scriptsInstalacion: true,
+          nodeMinimo: 22,
+        }),
+      clave: async () => {
+        if (!this.proveedorClaveOmniRoute) {
+          throw new ErrorWolf(
+            'secretos.sin_cifrado',
+            'No hay dónde guardar la clave de OmniRoute: no se arranca sin clave.',
+          );
+        }
+        return this.proveedorClaveOmniRoute();
+      },
+    });
+    return this.omniRouteServ;
+  }
+
+  /** Instala OmniRoute con un botón (npm global en la carpeta de WolfCore Dev; exige `confirmado`). */
+  instalarOmniRoute(o: { confirmado?: boolean }): Promise<EstadoOmniRoute> {
+    return this.omniRoute().instalar(o);
+  }
+
+  /** ¿Está OmniRoute instalado, escucha en 127.0.0.1:20128 y lo arrancó WolfCore Dev? */
+  detectarOmniRoute(): Promise<EstadoOmniRoute> {
+    return this.omniRoute().estado();
+  }
+
+  /** Arranca OmniRoute como proceso propio (exige `confirmado`). */
+  iniciarOmniRoute(o: { confirmado?: boolean }): Promise<EstadoOmniRoute> {
+    return this.omniRoute().iniciar(o);
+  }
+
+  /** Detiene solo el OmniRoute que arrancó WolfCore Dev (exige `confirmado`). */
+  detenerOmniRoute(o: { confirmado?: boolean }): Promise<EstadoOmniRoute> {
+    return this.omniRoute().detener(o);
+  }
+
+  /** Abre una terminal visible que ejecuta OmniRoute ligado a 127.0.0.1 (exige `confirmado`). */
+  abrirTerminalOmniRoute(o: { confirmado?: boolean }): Promise<void> {
+    return this.omniRoute().abrirTerminal(o);
+  }
+
+  /**
+   * LM Studio (G3c, ronda IA): ¿su servidor local responde en 127.0.0.1:1234? Solo lee la lista de
+   * modelos; nunca los descarga ni los borra. Sus modelos se usan en el Chat, en Zen-Pas y, con
+   * `ia.proveedorLmStudio`, en los combos.
+   */
+  estadoLmStudio(): Promise<EstadoLmStudioLocal> {
+    return this.lmStudioLocal().estado();
+  }
+
+  /** Puerto y «Encender al iniciar» de LM Studio y OmniRoute (siempre en 127.0.0.1). */
+  async localesIa(): Promise<Record<IdLocalIa, { puerto: number; autoIniciar: boolean }>> {
+    const c = await this.config.leer();
+    const r = {} as Record<IdLocalIa, { puerto: number; autoIniciar: boolean }>;
+    for (const id of IDS_LOCAL_IA) {
+      r[id] = {
+        puerto: puertoLocalIa(c, id),
+        autoIniciar: c.servicios.localesIa?.[id]?.autoIniciar === true,
+      };
+    }
+    return r;
+  }
+
+  /**
+   * Cambia el puerto de LM Studio u OmniRoute: 1024–65535, sin asignar a otro servicio de WolfCore
+   * Dev y libre (si no, dice qué proceso lo usa y propone otro). La interfaz sigue siendo
+   * 127.0.0.1. Los proveedores que apuntaban al puerto anterior en 127.0.0.1 pasan al nuevo. Se
+   * aplica al siguiente arranque del servidor.
+   */
+  async cambiarPuertoLocalIa(idBruto: unknown, puertoBruto: unknown): Promise<void> {
+    if (!esIdLocalIa(idBruto)) {
+      throw new ErrorWolf('ia.argumento_invalido', 'Argumento no válido: id', { campo: 'id' });
+    }
+    const id = idBruto;
+    const cfg = await this.config.leer();
+    const anterior = puertoLocalIa(cfg, id);
+    if (puertoBruto === anterior) return;
+    const puerto = await validarPuertoLocalIa(id, puertoBruto, cfg, {
+      quienUsaPuerto: (p) => this.plataforma.quienUsaPuerto(p),
+      pidPropio: () => (id === 'omniroute' ? this.supervisor.pid(ID_PROCESO_OMNIROUTE) : null),
+    });
+    const viejaUrl = urlBaseLocalIa(anterior);
+    await this.sitios.modificarConfig((c) => {
+      c.servicios.localesIa[id].puerto = puerto;
+      // El proveedor sigue al puerto: misma interfaz (127.0.0.1), solo cambia el número.
+      for (const p of c.ia.proveedores) {
+        if (p.tipo === 'compatible' && (p.urlBase ?? '').replace(/\/+$/, '') === viejaUrl) {
+          p.urlBase = urlBaseLocalIa(puerto);
+        }
+      }
+    });
+  }
+
+  /** «Encender al iniciar WolfCore Dev» de LM Studio u OmniRoute. */
+  async autoIniciarLocalIa(idBruto: unknown, valor: unknown): Promise<void> {
+    if (!esIdLocalIa(idBruto) || typeof valor !== 'boolean') {
+      throw new ErrorWolf('ia.argumento_invalido', 'Argumento no válido: id', { campo: 'id' });
+    }
+    const id = idBruto;
+    await this.sitios.modificarConfig((c) => {
+      c.servicios.localesIa[id].autoIniciar = valor;
+    });
+  }
+
+  /**
+   * Arranque automático de LM Studio y OmniRoute (si lo pidió la persona), con la MISMA
+   * configuración segura que el botón: 127.0.0.1 y, en OmniRoute, la clave obligatoria (si el
+   * proceso principal aún no dio la clave se espera un poco; sin clave no se arranca).
+   */
+  private async iniciarLocalesIaAutomaticos(): Promise<string[]> {
+    return arrancarLocalesIa(await this.config.leer(), {
+      lmStudio: this.lmStudioLocal(),
+      omniRoute: this.omniRoute(),
+      hayClaveOmniRoute: () => this.proveedorClaveOmniRoute !== null,
+      seguir: () => !this.cerrado,
+      mensajeDe,
+    });
+  }
+
+  /** Arranca el servidor de LM Studio SOLO en 127.0.0.1 (`lms`; exige `confirmado`). */
+  /** Abre la aplicación de LM Studio (botón «Abrir LM Studio»). */
+  abrirLmStudio(): Promise<void> {
+    return this.lmStudioLocal().abrir();
+  }
+
+  iniciarServidorLmStudio(confirmado: unknown): Promise<EstadoLmStudioLocal> {
+    return this.lmStudioLocal().iniciarServidor(confirmado);
+  }
+
+  private lmStudioServ?: LmStudioLocal;
+
+  private lmStudioLocal(): LmStudioLocal {
+    this.lmStudioServ ??= new LmStudioLocal({
+      rutas: () => rutasLmStudio(process.env, this.plataforma.carpetaInicio()),
+      existe: (r) =>
+        stat(r)
+          .then((x) => x.isFile())
+          .catch(() => false),
+      // Sin shell y sin LMS_SERVER_HOST de la sesión (la interfaz la fija `--bind`).
+      ejecutar: (archivo, args, plazoMs, quitar) => {
+        const env: NodeJS.ProcessEnv = { ...process.env };
+        for (const k of Object.keys(quitar)) delete env[k];
+        return ejecutarConEntorno(archivo, args, plazoMs, env);
+      },
+      fetch: (u, i) => fetch(u, i),
+      abrirPrograma,
+      puerto: async () => puertoLocalIa(await this.config.leer(), 'lmstudio'),
+    });
+    return this.lmStudioServ;
+  }
+
+  /** Modelos sugeridos con capacidades, tamaño aproximado y memoria recomendada (sin red). */
+  modelosSugeridos(): SugerenciaModeloPublica[] {
+    return sugerenciasPublicas();
+  }
+
+  /**
+   * Primer arranque de la IA local (P6): el equipo y qué modelos del manifiesto caben en él. Solo
+   * lee (equipo, disco libre y lo ya descargado, si Ollama responde): no descarga nada.
+   */
+  async recomendacionIa(): Promise<RecomendacionIa> {
+    const [equipo, libreBytes, instalados] = await Promise.all([
+      this.infoEquipo(),
+      this.ollama.libreModelos(),
+      this.modelosIa()
+        .then((l) => l.map((m) => m.nombre))
+        .catch(() => []),
+    ]);
+    return recomendarIa(MANIFIESTO_IA, equipo, {
+      libreBytes,
+      carpetaModelos: this.ollama.carpetaModelos(),
+      instalados,
+    });
+  }
+
+  // ---- Explorador de modelos (IA › Local: Ollama y LM Studio) ----
+
+  private exploradorServ?: ExploradorModelos;
+  private descargaLmServ?: DescargaLmStudio;
+
+  private explorador(): ExploradorModelos {
+    this.exploradorServ ??= new ExploradorModelos({
+      equipo: () => this.infoEquipo(),
+      libreOllama: () => this.ollama.libreModelos(),
+      libreLmStudio: () =>
+        libreDeCarpeta(path.join(this.plataforma.carpetaInicio(), '.lmstudio', 'models')),
+      carpetaOllama: () => this.ollama.carpetaModelos(),
+      carpetaLmStudio: () => path.join(this.plataforma.carpetaInicio(), '.lmstudio', 'models'),
+      catalogo: new CatalogoOllama({
+        fetch: (u, i) => fetch(u, i),
+        leerArchivo: () =>
+          readFile(path.join(this.rutas.base, 'ia', 'catalogo-ollama.json'), 'utf8').catch(
+            () => null,
+          ),
+        escribirArchivo: async (texto) => {
+          await mkdir(path.join(this.rutas.base, 'ia'), { recursive: true });
+          await writeFile(path.join(this.rutas.base, 'ia', 'catalogo-ollama.json'), texto, 'utf8');
+        },
+      }),
+      fetch: (u, i) => fetch(u, i),
+    });
+    return this.exploradorServ;
+  }
+
+  /** Catálogo completo de Ollama con el veredicto de cada modelo para este equipo. */
+  explorarOllama(): Promise<ExploradorOllamaDatos> {
+    return this.explorador().ollama();
+  }
+
+  /** Vuelve a leer ollama.com/library; si falla lanza y sigue el catálogo que había. */
+  actualizarCatalogoOllama(): Promise<ExploradorOllamaDatos> {
+    return this.explorador().actualizarOllama();
+  }
+
+  /** Tarjeta «Fuera del catálogo»: el tamaño real lo da el registro (`infoDescarga`). */
+  async tarjetaNombreLibre(nombre: string): Promise<EntradaExplorador> {
+    const info = await this.ollama
+      .infoDescarga(nombre)
+      .catch((): InfoDescargaOllama => ({ tamanoBytes: null, libreBytes: null }));
+    return this.explorador().nombreLibreOllama(nombre, info.tamanoBytes);
+  }
+
+  /** Busca modelos GGUF en Hugging Face (autores por omisión: `lmstudio-community`). */
+  explorarLmStudio(
+    consulta: string,
+    autores?: readonly string[],
+  ): Promise<ExploradorLmStudioDatos> {
+    return this.explorador().lmStudio(consulta, autores);
+  }
+
+  private descargaLmStudio(): DescargaLmStudio {
+    this.descargaLmServ ??= new DescargaLmStudio({
+      lms: async () => {
+        const r = rutasLmStudio(process.env, this.plataforma.carpetaInicio()).lms;
+        return r &&
+          (await stat(r)
+            .then((x) => x.isFile())
+            .catch(() => false))
+          ? r
+          : null;
+      },
+      lanzar: lanzarLms,
+      emitir: (p) => this.eventos.emit('ia:progreso', p),
+    });
+    return this.descargaLmServ;
+  }
+
+  /** Descarga un GGUF con `lms get` (sin shell); el avance llega por `ia:progreso`. */
+  descargarModeloLmStudio(repo: string, cuantizacion: string, bytes: number): Promise<void> {
+    return this.descargaLmStudio().descargar(repo, cuantizacion, bytes);
+  }
+
+  cancelarDescargaLmStudio(repo: string, cuantizacion: string): boolean {
+    return this.descargaLmStudio().cancelar(claveDescargaLms(repo, cuantizacion));
   }
 
   // ---- Correo ----
@@ -2987,6 +5756,46 @@ export class Nucleo {
     return activar ? this.pathUsuario.agregar() : this.pathUsuario.quitar();
   }
 
+  private editorPathServ?: EditorPath;
+
+  /**
+   * Editor del PATH (G2h): el del usuario por omisión, el del sistema solo con confirmación y UAC.
+   * El registro y las carpetas son los de la plataforma (en pruebas, los falsos).
+   */
+  private get editorPath(): EditorPath {
+    return (this.editorPathServ ??= new EditorPath({
+      rutas: this.rutas,
+      usuario: this.plataforma.pathUsuario({ respaldo: respaldoPathUsuario(this.rutas) }),
+      sistema: this.plataforma.pathSistema(),
+      entorno: process.env,
+      existe: async (ruta) => (await stat(ruta).catch(() => null))?.isDirectory() === true,
+    }));
+  }
+
+  pathEditorLeer(ambito: AmbitoPath): Promise<EstadoPath> {
+    return this.editorPath.leer(ambito);
+  }
+
+  pathEditorVistaPrevia(ambito: AmbitoPath, nuevas: string[]): Promise<VistaPreviaPath> {
+    return this.editorPath.vistaPrevia(ambito, nuevas);
+  }
+
+  pathEditorGuardar(
+    ambito: AmbitoPath,
+    nuevas: string[],
+    o: OpcionesGuardarPath,
+  ): Promise<ResultadoGuardarPath> {
+    return this.editorPath.guardar(ambito, nuevas, o);
+  }
+
+  pathEditorUltimoRespaldo(ambito: AmbitoPath): Promise<RespaldoPath | null> {
+    return this.editorPath.ultimoRespaldo(ambito);
+  }
+
+  pathEditorDeshacer(ambito: AmbitoPath, o: OpcionesDeshacerPath): Promise<ResultadoGuardarPath> {
+    return this.editorPath.deshacer(ambito, o);
+  }
+
   /** Instala Adminer (se sirve en 127.0.0.1:8090 al aplicar la configuración de nginx). */
   async instalarAdminer(): Promise<void> {
     await this.adminer.instalar();
@@ -3115,6 +5924,21 @@ export class Nucleo {
     return { base, url: base ? await this.adminer.urlProyecto(base) : null };
   }
 
+  /**
+   * Base de cada proyecto (P10): la que declara su .env o wp-config.php (sin la clave), el
+   * servidor de WolfCore Dev que la sirve y si existe en él. Solo lee; no enciende nada.
+   */
+  async relacionBasesProyectos(): Promise<RelacionBaseProyecto[]> {
+    const sitios = await this.sitios.listar();
+    return relacionarBases(
+      sitios.filter((s) => s.tipo !== 'proxy'),
+      {
+        instancias: () => this.instanciasSqlPropias(),
+        listar: (id) => this.bd.listar(id as IdInstancia),
+      },
+    );
+  }
+
   /** Activa el acceso FTP del sitio (usuario = id del sitio, clave aleatoria) y la devuelve. */
   activarFtp(sitioId: string): Promise<Credenciales> {
     return this.ftp.activarSitio(sitioId);
@@ -3175,6 +5999,61 @@ export class Nucleo {
 
   /** Token del MCP en etc/credenciales.json (`mcp`); se genera la primera vez (32 bytes). */
   /** Token del MCP (solo para el entorno de un agente que abre el usuario; nunca se emite). */
+  /**
+   * Ruta absoluta del cliente `wolf` instalado (`wolf.exe` si existe, si no `wolf.cmd`), o null si
+   * no está. Es el `command` que Claude Desktop y Cursor ejecutan con el argumento `mcp`.
+   */
+  async comandoWolf(): Promise<string | null> {
+    for (const nombre of [NOMBRE_EXE, NOMBRE_CMD]) {
+      const ruta = path.join(this.rutas.cliCliente(), nombre);
+      const info = await stat(ruta).catch(() => null);
+      if (info?.isFile()) return ruta;
+    }
+    return null;
+  }
+
+  /**
+   * Puente de `wolf mcp`: entrega un mensaje JSON-RPC al servidor MCP local (127.0.0.1) con el
+   * token puesto aquí. El cliente de la CLI nunca ve el token ni lo escribe en ningún archivo. Con
+   * el MCP apagado devuelve null.
+   */
+  async reenviarMcp(cuerpo: string): Promise<{ estado: number; cuerpo: string } | null> {
+    const estado = this.mcp.estado();
+    if (!estado.activo || estado.url === null) return null;
+    const r = await fetch(estado.url, {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/json',
+        accept: 'application/json, text/event-stream',
+        authorization: `Bearer ${await this.tokenMcp()}`,
+      },
+      body: cuerpo,
+      signal: AbortSignal.timeout(110_000),
+    });
+    // Con tope: un MCP que responde sin fin no agota la memoria de la app.
+    const largo = Number(r.headers.get('content-length') ?? '0');
+    if (largo > TOPE_RESPUESTA_MCP) {
+      await r.body?.cancel().catch(() => undefined);
+      throw new Error('La respuesta del MCP es demasiado grande (tope de 16 MiB).');
+    }
+    const partes: Uint8Array[] = [];
+    let total = 0;
+    const lector = r.body?.getReader();
+    if (lector) {
+      for (;;) {
+        const { done, value } = await lector.read();
+        if (done) break;
+        total += value.length;
+        if (total > TOPE_RESPUESTA_MCP) {
+          await lector.cancel().catch(() => undefined);
+          throw new Error('La respuesta del MCP es demasiado grande (tope de 16 MiB).');
+        }
+        partes.push(value);
+      }
+    }
+    return { estado: r.status, cuerpo: Buffer.concat(partes).toString('utf8') };
+  }
+
   async tokenMcp(): Promise<string> {
     const c = await this.almacenCredenciales.obtenerOCrear('mcp', () => ({
       usuario: 'mcp',
@@ -3188,11 +6067,23 @@ export class Nucleo {
    * instante. No se devuelve: la ventana lo copia con configuracionMcp.
    */
   async regenerarTokenMcp(): Promise<void> {
+    await this.guardarTokenMcpNuevo();
+    await this.mcp.recargarToken();
+  }
+
+  private async guardarTokenMcpNuevo(): Promise<void> {
     await this.almacenCredenciales.guardar('mcp', {
       usuario: 'mcp',
       clave: randomBytes(32).toString('base64url'),
     });
-    await this.mcp.recargarToken();
+  }
+
+  /**
+   * Token para el entorno de un agente que abre la persona. Con el servidor MCP apagado no se
+   * entrega ninguno: el puerto no es de WolfCore Dev y cualquier programa podría estar escuchando.
+   */
+  async tokenMcpParaAgente(): Promise<string> {
+    return this.mcp.estado().activo ? this.tokenMcp() : '';
   }
 
   /** Solo los ids de servicio conocidos (uno desconocido no debe llegar a PHP como versión). */
@@ -3594,10 +6485,119 @@ export class Nucleo {
     return this.git.estado((await this.sitioPorId(sitioId)).carpeta);
   }
 
-  /** git fetch + avance rápido; con cambios locales o divergencia no toca nada. */
-  async traerCambios(sitioId: string, token?: string | null): Promise<ResultadoTraer> {
+  /**
+   * git fetch + avance rápido; con cambios locales o divergencia no toca nada. Con `destino` (el
+   * hash que mostró la vista previa) avanza exactamente hasta él, sin volver a traer.
+   */
+  async traerCambios(
+    sitioId: string,
+    token?: string | null,
+    destino?: string,
+  ): Promise<ResultadoTraer> {
     const carpeta = (await this.sitioPorId(sitioId)).carpeta;
-    return this.git.traerCambios(carpeta, token ? { token } : {});
+    return this.git.traerCambios(carpeta, {
+      ...(token ? { token } : {}),
+      ...(destino ? { destino } : {}),
+    });
+  }
+
+  /** Vista previa de «Actualizar desde el repositorio»: fetch y commits entrantes (sin avanzar). */
+  async previaTraer(sitioId: string, token?: string | null): Promise<PreviaTraer> {
+    const carpeta = (await this.sitioPorId(sitioId)).carpeta;
+    return this.git.previaTraer(carpeta, token ? { token } : {});
+  }
+
+  /** Diagrama de ramas del proyecto (solo lectura). */
+  async grafoGit(sitioId: string): Promise<GrafoRepositorio> {
+    return this.git.grafo((await this.sitioPorId(sitioId)).carpeta);
+  }
+
+  /** Cambios del árbol de trabajo del proyecto (solo lectura). */
+  async cambiosGit(sitioId: string): Promise<CambiosRepositorio> {
+    return this.git.cambios((await this.sitioPorId(sitioId)).carpeta);
+  }
+
+  /** Diff de un archivo con cambios (solo lectura; sin el contenido de archivos sensibles). */
+  async diffGit(sitioId: string, ruta: string, zona: ZonaCambio): Promise<DiffArchivo> {
+    return this.git.diffArchivo((await this.sitioPorId(sitioId)).carpeta, ruta, zona);
+  }
+
+  // ---- GitHub: sesión por dispositivo, publicar y avisos (P5) ----
+
+  /** Estado del inicio de sesión por dispositivo (el código de un solo uso, nunca el token). */
+  estadoSesionGh(): EstadoDispositivo {
+    return this.sesionGh.estado();
+  }
+
+  /** Lanza `gh auth login --web` sin consola; el código llega por `github:sesion`. */
+  iniciarSesionDispositivo(): Promise<void> {
+    return this.sesionGh.iniciar();
+  }
+
+  cancelarSesionDispositivo(): void {
+    this.sesionGh.cancelar();
+  }
+
+  /** `gh auth logout`: también apaga la consulta de avisos (ya no habría sesión). */
+  async cerrarSesionGh(): Promise<void> {
+    this.sesionGh.cancelar();
+    await this.github.cerrarSesion();
+  }
+
+  /** Lo que se subiría al publicar el proyecto en GitHub y qué lo impide (no cambia nada). */
+  async analizarPublicacion(
+    sitioId: string,
+    gitignore?: string | null,
+  ): Promise<AnalisisPublicacion> {
+    const carpeta = (await this.sitioPorId(sitioId)).carpeta;
+    return this.publicadorGithub.analizar(carpeta, gitignore ? { gitignore } : {});
+  }
+
+  private publicando = false;
+
+  /** Publica el proyecto en un repositorio nuevo de GitHub (una publicación a la vez). */
+  async publicarEnGithub(
+    sitioId: string,
+    o: Omit<OpcionesPublicar, 'alPaso'>,
+  ): Promise<ResultadoPublicar> {
+    if (this.publicando) {
+      throw new ErrorWolf('github.publicar_en_curso', 'Ya hay una publicación en curso.');
+    }
+    this.publicando = true;
+    try {
+      const carpeta = (await this.sitioPorId(sitioId)).carpeta;
+      return await this.publicadorGithub.publicar(carpeta, {
+        ...o,
+        alPaso: (paso) => this.eventos.emit('github:publicar', { sitioId, paso }),
+      });
+    } finally {
+      this.publicando = false;
+    }
+  }
+
+  /** Estado de la consulta de avisos de GitHub. */
+  estadoAvisosGithub(): EstadoSondeoGithub {
+    return this.avisosGithub.estado();
+  }
+
+  /** Enciende o apaga los avisos de GitHub (apagados por omisión) y lo guarda. */
+  async configurarAvisosGithub(activo: boolean): Promise<EstadoSondeoGithub> {
+    await this.sitios.modificarConfig((c) => {
+      c.github.avisos = activo;
+    });
+    if (activo) this.avisosGithub.iniciar();
+    else this.avisosGithub.detener();
+    return this.avisosGithub.estado();
+  }
+
+  /** Marca un aviso de GitHub como leído en GitHub (solo cuando el usuario lo pide). */
+  async marcarAvisoGithubLeido(hilo: string): Promise<void> {
+    await this.avisosGithub.marcarLeido(hilo);
+  }
+
+  /** Valida un enlace de un aviso de GitHub: solo `https://github.com/...`. */
+  urlAvisoGithub(url: string): string {
+    return urlGithubSegura(url);
   }
 
   reposGithub(o: OpcionesRepos = {}): Promise<RepoGithub[]> {
@@ -3625,10 +6625,6 @@ export class Nucleo {
 
   instalarGh(): Promise<void> {
     return this.unaVezGh('instalar', () => this.github.instalarGh());
-  }
-
-  iniciarSesionGh(): Promise<void> {
-    return this.unaVezGh('sesion', () => this.github.iniciarSesionGh());
   }
 
   // ---- Runtimes y procesos de proyecto ----
@@ -3696,6 +6692,27 @@ export class Nucleo {
     });
   }
 
+  // ---- Extensión de dominio por defecto ----
+
+  async sufijoPorDefecto(): Promise<string> {
+    return (await this.config.leer()).dominios.sufijo;
+  }
+
+  /** Extensión que se propone a los sitios nuevos: válida y nunca pública (`.com`, `.dev`…). */
+  async cambiarSufijoPorDefecto(sufijo: string): Promise<void> {
+    const s = normalizarSufijo(sufijo);
+    if (!sufijoValido(s) || sufijoPideConfirmacion(s)) {
+      throw new ErrorWolf(
+        'sitios.dominio_invalido',
+        `La extensión .${s} no puede ser la predeterminada: elija una local como .test, .localhost o .local.`,
+        { dominio: `.${s}` },
+      );
+    }
+    await this.sitios.modificarConfig((c) => {
+      c.dominios.sufijo = s;
+    });
+  }
+
   // ---- Carpeta vigilada ----
 
   sugerenciasProyectos(): Promise<SugerenciaProyecto[]> {
@@ -3708,6 +6725,151 @@ export class Nucleo {
       c.proyectos.carpetaVigilada = carpeta;
     });
     await this.vigilante.vigilar(carpeta);
+  }
+
+  // ---- Asistente de primeros pasos ----
+
+  /**
+   * Lo que el asistente necesita saber al abrirse, en una sola lectura: versiones instaladas,
+   * autoridad local, dueños de los puertos web, importables, carpeta de proyectos y sitios. Solo
+   * lee: no escribe, no arranca ni detiene nada (ni siquiera publica avisos como el Doctor).
+   */
+  estadoPrimerosPasos(): Promise<EstadoPrimerosPasos> {
+    return estadoPrimerosPasos({
+      instalados: (s) => this.instalador.instalados(s),
+      ca: () => this.https.estado(),
+      puertosWeb: async () => {
+        const c = await this.config.leer();
+        return { http: c.servicios.nginx.puerto, https: c.https.puerto };
+      },
+      duenos: (puertos) => this.plataforma.duenosDePuertos(puertos),
+      pidsPropios: () => this.pidsPropiosPrimerosPasos(),
+      importables: () => this.vistaPreviaImportar(),
+      carpetaVigilada: async () => (await this.config.leer()).proyectos.carpetaVigilada,
+      sitios: async () => (await this.config.leer()).sitios.length,
+    });
+  }
+
+  /**
+   * ¿Hay algo de WolfCore Dev en uso (sitios o versiones instaladas)? La lectura rápida con la
+   * que la ventana decide si abre sola el asistente (sin puertos, CA ni importables).
+   */
+  async primerosPasosEnUso(): Promise<boolean> {
+    if ((await this.config.leer()).sitios.length > 0) return true;
+    const listas = await Promise.all(
+      SERVICIOS_PRIMEROS_PASOS.map((s) => this.instalador.instalados(s).catch(() => [])),
+    );
+    return listas.some((l) => l.length > 0);
+  }
+
+  /** PIDs de WolfCore Dev y de sus servicios (con sus hijos): un puerto suyo no está «ocupado». */
+  private async pidsPropiosPrimerosPasos(): Promise<Set<number>> {
+    const raiz = (await this.servicios.estados())
+      .map((e) => e.pid)
+      .filter((p): p is number => typeof p === 'number');
+    const res = new Set<number>([process.pid, ...raiz]);
+    try {
+      for (const hijos of (await this.plataforma.descendientes(raiz)).values()) {
+        for (const h of hijos) res.add(h);
+      }
+    } catch {
+      // Sin árbol de procesos solo cuentan los PID directos.
+    }
+    return res;
+  }
+
+  /**
+   * Comprobación final del asistente: qué impide abrir el sitio (servicio apagado, puerto de otro
+   * programa, autoridad sin instalar o nada que responda) y la dirección que se abriría. Solo lee.
+   */
+  async comprobarPrimerSitio(sitioId: string): Promise<ComprobacionSitio> {
+    const config = await this.config.leer();
+    const sitio = config.sitios.find((s) => s.id === sitioId);
+    if (!sitio) {
+      throw new ErrorWolf('proyectos.argumento_invalido', 'El sitio no existe.', {
+        campo: 'sitio',
+      });
+    }
+    return comprobarSitio({
+      sitio: { dominio: sitio.dominio, https: sitio.https, php: sitio.php },
+      encendidos: async () =>
+        new Set(
+          (await this.servicios.estados()).filter((e) => e.estado === 'encendido').map((e) => e.id),
+        ),
+      caInstalada: async () => (await this.https.estado()).caInstalada,
+      puertosWeb: async () => ({ http: config.servicios.nginx.puerto, https: config.https.puerto }),
+      ocupantes: async (puertos) => {
+        const [duenos, propios] = await Promise.all([
+          this.plataforma.duenosDePuertos(puertos),
+          this.pidsPropiosPrimerosPasos(),
+        ]);
+        const res = new Map<number, string>();
+        for (const [p, d] of duenos) if (!propios.has(d.pid)) res.set(p, d.nombre);
+        return res;
+      },
+      responde: (p) => this.sondaPuerto(p),
+    });
+  }
+
+  /**
+   * «Listo / Se instalará» de los servicios pedidos: lo instalado o la versión del catálogo que
+   * se instalaría (solo con huella oficial) y su tamaño. No descarga nada.
+   */
+  planPrimerosPasos(servicios: readonly ServicioPrimerosPasos[]): Promise<ElementoPlan[]> {
+    return planPrimerosPasos(servicios, {
+      listar: (s) => this.listarVersiones(s),
+      instalados: (s) => this.instalador.instalados(s),
+    });
+  }
+
+  /**
+   * «Deshacer lo creado» del primer sitio del asistente cuando su creación falló: quita el sitio
+   * (Nginx, hosts y certificado al aplicar) y, si `carpeta` es true (la creó esa operación), la
+   * manda a la Papelera de reciclaje: se puede recuperar. Nunca borra de forma definitiva ni toca
+   * una carpeta con más archivos de los que deja la plantilla. Exige `confirmado === true`.
+   */
+  async deshacerPrimerSitio(
+    sitioId: string,
+    carpeta: boolean,
+    confirmado: unknown,
+  ): Promise<{ carpetaEnPapelera: boolean }> {
+    if (confirmado !== true) {
+      throw new ErrorWolf('proyectos.argumento_invalido', 'Falta la confirmación.', {
+        campo: 'confirmado',
+      });
+    }
+    const sitio = (await this.config.leer()).sitios.find((s) => s.id === sitioId);
+    if (!sitio) {
+      throw new ErrorWolf('proyectos.argumento_invalido', 'El sitio no existe.', {
+        campo: 'sitio',
+      });
+    }
+    await this.borrarSitio(sitioId);
+    if (!carpeta) return { carpetaEnPapelera: false };
+    // Solo lo que deja una plantilla del asistente (y lo que generan npm o Composer al fallar).
+    const permitidos = new Set([
+      'index.php',
+      'index.html',
+      'estilos.css',
+      'server.js',
+      'package.json',
+      'package-lock.json',
+      'node_modules',
+      'composer.json',
+      'composer.lock',
+      'vendor',
+    ]);
+    let entradas: string[];
+    try {
+      entradas = await readdir(sitio.carpeta);
+    } catch {
+      return { carpetaEnPapelera: false };
+    }
+    if (entradas.some((e) => !permitidos.has(e.toLowerCase()))) {
+      return { carpetaEnPapelera: false };
+    }
+    const enviada = await this.plataforma.aPapelera(sitio.carpeta).catch(() => false);
+    return { carpetaEnPapelera: enviada };
   }
 
   // ---- Preferencias de la interfaz ----
@@ -3727,6 +6889,14 @@ export class Nucleo {
       for (const [k, v] of Object.entries(p.data)) {
         if (v !== undefined) (nuevas as Record<string, unknown>)[k] = v;
       }
+      // Lo elegido y lo de «Seguir al sistema» nunca se esconde (ni lo piden de más ni se cambia
+      // el tema a uno oculto): se descuenta de la lista aquí, no solo en la interfaz.
+      nuevas.temasOcultos = temasOcultosValidos(nuevas.temasOcultos ?? [], nuevas);
+      // P4b: sin repetidos y con su tope, lo pida quien lo pida.
+      nuevas.temasFavoritos = [...new Set(nuevas.temasFavoritos ?? [])].slice(
+        0,
+        MAX_TEMAS_FAVORITOS,
+      );
       c.ui = nuevas;
       res = nuevas;
     });
@@ -3742,7 +6912,11 @@ export class Nucleo {
 
   /** Guarda solo los campos dados (validados) y devuelve la configuración resultante. */
   async guardarCapturaConfig(cambios: CambiosCaptura): Promise<CapturaConfig> {
-    if (motivoAtajoCaptura((cambios as { atajo?: unknown }).atajo) === 'no_permitido') {
+    const pedidos = cambios as { atajo?: unknown; atajoTexto?: unknown };
+    if (
+      motivoAtajoCaptura(pedidos.atajo) === 'no_permitido' ||
+      motivoAtajoCaptura(pedidos.atajoTexto) === 'no_permitido'
+    ) {
       throw new ErrorWolf(
         'captura.atajo_no_permitido',
         'Ese atajo no se permite: use Ctrl o Super con otro modificador y evite los atajos comunes.',
@@ -3756,6 +6930,7 @@ export class Nucleo {
     await this.sitios.modificarConfig((c) => {
       const nueva: CapturaConfig = { ...c.captura };
       if (p.data.atajo !== undefined) nueva.atajo = p.data.atajo;
+      if (p.data.atajoTexto !== undefined) nueva.atajoTexto = p.data.atajoTexto;
       if (p.data.formato !== undefined) nueva.formato = p.data.formato;
       c.captura = nueva;
       res = nueva;
@@ -3763,26 +6938,62 @@ export class Nucleo {
     return res ?? (await this.config.leer()).captura;
   }
 
+  // ---- Grabación de pantalla (G2g) ----
+
+  /** Opciones, atajo para detener y topes de la grabación (`config.json` → `grabacion`). */
+  async grabacionConfig(): Promise<GrabacionConfig> {
+    return (await this.config.leer()).grabacion;
+  }
+
+  /** Guarda solo los campos dados (validados) y devuelve la configuración resultante. */
+  async guardarGrabacionConfig(cambios: CambiosGrabacion): Promise<GrabacionConfig> {
+    const atajo = (cambios as { atajoDetener?: unknown }).atajoDetener;
+    if (atajo !== undefined) {
+      const motivo = motivoAtajoCaptura(atajo);
+      if (motivo === 'no_permitido') {
+        throw new ErrorWolf(
+          'captura.atajo_no_permitido',
+          'Ese atajo no se permite: use Ctrl o Super con otro modificador y evite los atajos comunes.',
+        );
+      }
+      if (motivo !== null) {
+        throw new ErrorWolf('captura.atajo_invalido', 'El atajo no es válido.');
+      }
+    }
+    const p = CambiosGrabacionSchema.safeParse(cambios);
+    if (!p.success) {
+      throw new ErrorWolf(
+        'grabacion.config_invalida',
+        'La configuración de la grabación no es válida.',
+      );
+    }
+    let res: GrabacionConfig | null = null;
+    await this.sitios.modificarConfig((c) => {
+      const nueva: GrabacionConfig = { ...c.grabacion };
+      for (const [k, v] of Object.entries(p.data)) {
+        if (v !== undefined) (nueva as Record<string, unknown>)[k] = v;
+      }
+      c.grabacion = nueva;
+      res = nueva;
+    });
+    return res ?? (await this.config.leer()).grabacion;
+  }
+
   /** ¿Se puede capturar la pantalla aquí y está el permiso del sistema? */
   capturaDisponible(): Promise<EstadoCaptura> {
     return this.plataforma.capturaDisponible();
   }
 
-  // ---- Optimizador de RAM (D36) ----
+  // ---- Liberar memoria (D54b) ----
 
-  /** La app (proceso principal) registra aquí una caché que sabe vaciar, p. ej. la de Electron. */
-  registrarCacheApp(c: CacheApp): void {
-    this.cachesApp.set(c.id, c);
+  /** Cuánto liberaría cada nivel con lo de ahora (solo lee). Lo que no se calcula es `null`. */
+  estimarMemoria(): Promise<EstimacionMemoria> {
+    return this.liberadorMemoria.estimar();
   }
 
-  /** Lista lo que se podría liberar (solo lee). Nada se hace hasta `aplicarMemoria`. */
-  planMemoria(modo: ModoMemoria): Promise<PlanMemoria> {
-    return this.optimizadorMemoria.planMemoria(modo);
-  }
-
-  /** Aplica las acciones elegidas del plan `planId` (vigente 5 min); exige `confirmado === true`. */
-  aplicarMemoria(planId: string, ids: string[], confirmado: true): Promise<ResultadoMemoria> {
-    return this.optimizadorMemoria.aplicarMemoria(planId, ids, confirmado);
+  /** Libera la memoria del nivel; Profundo exige `confirmado === true` (pide el UAC). */
+  liberarMemoria(nivel: NivelMemoria, confirmado: unknown): Promise<ResultadoLiberacion> {
+    return this.liberadorMemoria.liberar(nivel, confirmado);
   }
 
   // ---- Limpieza de disco (D37) ----
@@ -3836,6 +7047,61 @@ export class Nucleo {
     return this.editorCodigo.guardar(ruta, opciones);
   }
 
+  /** «Guardar como…» del editor de código: archivo nuevo (o reemplazo confirmado) con copia previa. */
+  guardarArchivoComoEditor(
+    destino: string,
+    opciones: OpcionesGuardarComo,
+  ): Promise<ResultadoGuardarComo> {
+    return this.editorCodigo.guardarComo(destino, opciones);
+  }
+
+  /** Archivos recientes del editor de código. */
+  recientesEditor(): Promise<string[]> {
+    return this.editorCodigo.recientes();
+  }
+
+  /** ¿Es una ruta de la lista de recientes? (solo esas se reabren sin diálogo) */
+  esRecienteEditor(ruta: string): Promise<boolean> {
+    return this.editorCodigo.esReciente(ruta);
+  }
+
+  olvidarRecienteEditor(ruta: string | null): Promise<void> {
+    return this.editorCodigo.olvidarReciente(ruta);
+  }
+
+  // ---- Editor de PDF (P7): solo entrada y salida de bytes; el PDF se edita en la ventana ----
+
+  /** Lee un PDF elegido en un diálogo (tope de tamaño, cabecera `%PDF-`, avisos de riesgo). */
+  abrirPdfEditor(ruta: string): Promise<PdfAbierto> {
+    return this.editorPdf.abrir(ruta);
+  }
+
+  /** Lee otro PDF para insertar sus páginas en el abierto. */
+  leerPdfParaInsertar(ruta: string): Promise<PdfAbierto> {
+    return this.editorPdf.leerParaInsertar(ruta);
+  }
+
+  /** Guarda el PDF resultante: archivo nuevo por omisión; reemplazar el original exige confirmación. */
+  guardarPdfEditor(
+    destino: string,
+    datos: Uint8Array,
+    opciones: OpcionesGuardarPdf = {},
+  ): Promise<ResultadoGuardarPdf> {
+    return this.editorPdf.guardar(destino, datos, opciones);
+  }
+
+  listarFirmasPdf(): Promise<FirmaGuardada[]> {
+    return this.editorPdf.listarFirmas();
+  }
+
+  guardarFirmaPdf(nombre: string, pngBase64: string): Promise<FirmaGuardada> {
+    return this.editorPdf.guardarFirma(nombre, pngBase64);
+  }
+
+  borrarFirmaPdf(id: string): Promise<void> {
+    return this.editorPdf.borrarFirma(id);
+  }
+
   /** Lo que la limpieza nunca toca: datos, respaldos, proyectos y el resto de lo propio. */
   private async rutasVetadasLimpieza(): Promise<string[]> {
     const carpetas = [
@@ -3864,71 +7130,6 @@ export class Nucleo {
     for (const id of this.supervisor.ids()) {
       const pid = this.supervisor.pid(id);
       if (pid !== null) res.push(pid);
-    }
-    return res;
-  }
-
-  private async poolsReducibles(): Promise<PoolReducible[]> {
-    const ultima = this.metricas.ultimos(1).at(-1);
-    const res: PoolReducible[] = [];
-    for (const version of await this.instalador.instalados('php')) {
-      const encendidos = this.servicios.php.trabajadoresEncendidos(version);
-      if (encendidos.length < 2) continue;
-      const ids = encendidos.map((i) => this.servicios.php.idTrabajador(version, i));
-      const inact = ids.map((id) => this.metricas.inactividadMs(id));
-      const obs = ids.map((id) => this.metricas.observadoMs(id));
-      const sobran = new Set(ids.slice(1));
-      res.push({
-        version,
-        trabajadores: encendidos.length,
-        memoria: (ultima?.procesos ?? [])
-          .filter((p) => sobran.has(p.id))
-          .reduce((t, p) => t + p.ramBytes, 0),
-        // Inactivo solo si todos lo están; sin observar alguno, no se sabe.
-        inactivoMs: inact.some((x) => x === null) ? null : Math.min(...(inact as number[])),
-        observadoMs: obs.some((x) => x === null) ? null : Math.min(...(obs as number[])),
-      });
-    }
-    return res;
-  }
-
-  /**
-   * Servicios de datos, instancias y procesos de proyecto encendidos (no nginx, FTP ni PHP). La
-   * actividad se lee de lo observado de CADA proceso (`inactividadMs`), nunca del búfer de
-   * muestras: la memoria sí sale de la última muestra, pero solo para mostrarla.
-   */
-  private async serviciosPropiosEncendidos(): Promise<ServicioPropio[]> {
-    const ultima = this.metricas.ultimos(1).at(-1);
-    const ramPorId = new Map((ultima?.procesos ?? []).map((p) => [p.id, p.ramBytes]));
-    const res: ServicioPropio[] = [];
-    // Id con el que el supervisor (y, por tanto, Metricas) conoce a cada PID encendido.
-    const idPorPid = new Map<number, string>();
-    for (const sid of this.supervisor.ids()) {
-      const pid = this.supervisor.pid(sid);
-      if (pid !== null) idPorPid.set(pid, sid);
-    }
-    const agregar = (id: string, nombre: string, pid: number | null, puertos: number[]): void => {
-      const sid = (pid === null ? undefined : idPorPid.get(pid)) ?? id;
-      res.push({
-        id,
-        nombre,
-        memoria: ramPorId.get(sid) ?? 0,
-        inactivoMs: this.metricas.inactividadMs(sid),
-        observadoMs: this.metricas.observadoMs(sid),
-        puertos,
-        pid,
-      });
-    };
-    for (const s of await this.servicios.estados()) {
-      if (s.id === 'nginx' || s.id === 'ftp' || s.id.startsWith('php-')) continue;
-      if (s.instancias && s.instancias.length > 0) {
-        for (const i of s.instancias) {
-          if (i.estado === 'encendido')
-            agregar(i.id, `${s.nombre} ${i.version}`, i.pid, [i.puerto]);
-        }
-      } else if (s.estado === 'encendido') {
-        agregar(s.id, s.nombre, s.pid, s.puertos);
-      }
     }
     return res;
   }
@@ -3985,6 +7186,18 @@ export class Nucleo {
     return this.puertos.finalizarProceso(pid, confirmacion, o);
   }
 
+  /**
+   * Finaliza con permiso de administrador (UAC) un servidor de WolfCore Dev que la app no puede
+   * cerrar (acceso denegado). Exige `confirmado === true`; ver `HerramientasPuertos`.
+   */
+  finalizarProcesoElevado(
+    pid: number,
+    confirmacion: string,
+    o: OpcionesFinalizarElevado,
+  ): Promise<{ pid: number; nombre: string }> {
+    return this.puertos.finalizarProcesoElevado(pid, confirmacion, o);
+  }
+
   /** Quita el BOM de UTF-8 (con copia .bak-bom); `rutas` vienen de un diálogo. */
   limpiarBom(rutas: string[], simular: boolean): Promise<ResultadoBom[]> {
     return limpiarBom(rutas, { simular });
@@ -3992,7 +7205,21 @@ export class Nucleo {
 
   /** Imagen elegida en un diálogo, con dimensiones y peso ya acotados (no se decodifica aquí). */
   leerImagen(ruta: string): Promise<ImagenLeida> {
-    return leerImagen(ruta);
+    // También SVG (lo rasteriza la ventana como imagen, sin scripts), con su propio tope.
+    return leerImagen(ruta, { svg: true });
+  }
+
+  /**
+   * Metadatos de un archivo o carpeta elegido o soltado por el usuario (D55). Solo lectura; la ruta
+   * la comprobó el IPC contra `RutasElegidas` y aquí se valida otra vez su forma.
+   */
+  infoRuta(ruta: string): Promise<InfoRuta> {
+    return leerInfoRuta(ruta, { plataforma: this.plataforma });
+  }
+
+  /** MD5, SHA-1 y SHA-256 de un archivo (hasta 200 MB), por flujo. */
+  hashesRuta(ruta: string): Promise<HashesArchivo> {
+    return calcularHashesRuta(ruta);
   }
 
   /** Guarda una imagen convertida o comprimida en un archivo nuevo (nunca pisa uno existente). */
@@ -4000,9 +7227,291 @@ export class Nucleo {
     return guardarImagen(destino, datos);
   }
 
+  /** Tamaño que sale de redimensionar (píxeles, porcentaje o DPI), con los topes de salida. */
+  tamanoRedimensionado(origen: Tamano, modo: ModoRedimension): Tamano {
+    return calcularTamano(origen, modo);
+  }
+
+  /** Copia procesada junto al original con un sufijo; nunca pisa un archivo existente. */
+  guardarImagenJunto(
+    origen: string,
+    sufijo: string,
+    datos: Uint8Array,
+  ): Promise<{ archivo: string; bytes: number }> {
+    return guardarImagenJunto(origen, sufijo, datos);
+  }
+
+  /**
+   * «Convertir formato»: copia con el nombre del original y la extensión de su nuevo formato (del
+   * contenido), en `carpeta` o junto al original; nunca pisa un archivo existente.
+   */
+  guardarImagenConvertida(
+    origen: string,
+    carpeta: string | null,
+    datos: Uint8Array,
+  ): Promise<{ archivo: string; bytes: number }> {
+    return guardarImagenConvertida(origen, carpeta, datos);
+  }
+
+  /** SVG vectorizado en un archivo nuevo, tras la lista permitida por atributo. */
+  guardarSvg(destino: string, texto: string): Promise<{ archivo: string; bytes: number }> {
+    return guardarSvg(destino, texto);
+  }
+
   /** `.zip` nuevo con los archivos y carpetas elegidos; no sigue enlaces ni pisa el destino. */
   comprimirZip(origenes: string[], destino: string): Promise<ResultadoZip> {
     return comprimirZip({ origenes, destino });
+  }
+
+  /** Contenido de un archivo comprimido, SIN extraer nada (G2h). */
+  descomprimirListar(
+    archivo: string,
+    destino: string | null,
+    limites?: Partial<LimitesDescomprimir>,
+  ): Promise<ListaArchivo> {
+    return listarArchivoComprimido(archivo, { destino, ...(limites ? { limites } : {}) });
+  }
+
+  private descompresionEnCurso: AbortController | null = null;
+
+  /**
+   * Extrae un archivo comprimido (G2h) con progreso por `descomprimir:progreso`; solo una a la vez.
+   * `confirmado` y `sobrescribir` deben ser exactamente `true` (el núcleo lo vuelve a exigir).
+   */
+  async descomprimirExtraer(o: {
+    archivo: string;
+    destino: string | null;
+    confirmado: boolean;
+    sobrescribir?: boolean;
+    conflictos?: PoliticaConflictos;
+    contrasena?: string;
+    seleccion?: string[];
+    limites?: Partial<LimitesDescomprimir>;
+  }): Promise<ResultadoDescompresion> {
+    if (this.descompresionEnCurso) {
+      throw new ErrorWolf('herramientas.descomprimir_ocupado', 'Ya hay una extracción en curso.');
+    }
+    const ctl = new AbortController();
+    this.descompresionEnCurso = ctl;
+    // Un aviso cada 120 ms como mucho (miles de archivos pequeños inundarían la ventana); el
+    // primero y el último (`actual` vacío) siempre salen.
+    let ultimoAviso = 0;
+    try {
+      return await extraerArchivoComprimido({
+        ...o,
+        senal: ctl.signal,
+        alProgreso: (p) => {
+          const ahora = Date.now();
+          if (p.actual !== '' && ahora - ultimoAviso < 120) return;
+          ultimoAviso = ahora;
+          this.eventos.emit('descomprimir:progreso', p);
+        },
+      });
+    } finally {
+      this.descompresionEnCurso = null;
+    }
+  }
+
+  /**
+   * Prueba la integridad de un archivo comprimido sin escribir nada (P11a); comparte el turno y el
+   * evento de progreso con la extracción. La contraseña solo se usa en memoria.
+   */
+  async descomprimirProbar(o: {
+    archivo: string;
+    contrasena?: string;
+    limites?: Partial<LimitesDescomprimir>;
+  }): Promise<ResultadoPrueba> {
+    if (this.descompresionEnCurso) {
+      throw new ErrorWolf('herramientas.descomprimir_ocupado', 'Ya hay una extracción en curso.');
+    }
+    const ctl = new AbortController();
+    this.descompresionEnCurso = ctl;
+    let ultimoAviso = 0;
+    try {
+      return await probarArchivoComprimido({
+        ...o,
+        senal: ctl.signal,
+        alProgreso: (p) => {
+          const ahora = Date.now();
+          if (p.actual !== '' && ahora - ultimoAviso < 120) return;
+          ultimoAviso = ahora;
+          this.eventos.emit('descomprimir:progreso', p);
+        },
+      });
+    } finally {
+      this.descompresionEnCurso = null;
+    }
+  }
+
+  /** Formatos que este equipo puede CREAR (P11a): los de `tar.exe` dependen de lo que traiga. */
+  comprimirFormatos(): Promise<Record<FormatoCompresion, boolean>> {
+    return formatosCompresion();
+  }
+
+  private compresionEnCurso: AbortController | null = null;
+
+  /**
+   * Comprime a un archivo nuevo (P11a) con progreso por `comprimir:progreso`; una a la vez.
+   * `confirmado` debe ser exactamente `true`. La contraseña no se guarda ni se registra.
+   */
+  async comprimir(
+    o: Omit<OpcionesComprimir, 'senal' | 'alProgreso' | 'antesDeAbrir' | 'limites'>,
+  ): Promise<ResultadoComprimir> {
+    if (this.compresionEnCurso) {
+      throw new ErrorWolf('herramientas.comprimir_ocupado', 'Ya hay una compresión en curso.');
+    }
+    const ctl = new AbortController();
+    this.compresionEnCurso = ctl;
+    let ultimoAviso = 0;
+    try {
+      return await comprimir({
+        ...o,
+        senal: ctl.signal,
+        alProgreso: (p) => {
+          const ahora = Date.now();
+          if (p.actual !== '' && ahora - ultimoAviso < 120) return;
+          ultimoAviso = ahora;
+          this.eventos.emit('comprimir:progreso', p);
+        },
+      });
+    } finally {
+      this.compresionEnCurso = null;
+    }
+  }
+
+  /** Cancela la compresión en curso; `false` si no había ninguna. */
+  comprimirCancelar(): boolean {
+    if (!this.compresionEnCurso) return false;
+    this.compresionEnCurso.abort();
+    return true;
+  }
+
+  /** Cancela la extracción en curso; `false` si no había ninguna. */
+  descomprimirCancelar(): boolean {
+    if (!this.descompresionEnCurso) return false;
+    this.descompresionEnCurso.abort();
+    return true;
+  }
+
+  private areaJuegoServ?: AreaJuego;
+
+  /**
+   * Área de juego de código (G2e, P7): intérpretes del catálogo por ruta absoluta, uno a la vez.
+   * SQL usa el SQLite que trae Python (en memoria); Bash, el del sistema (en Windows, el de Git).
+   */
+  private areaJuego(): AreaJuego {
+    const BASH = 'sistema';
+    const runtimeDe = (l: LenguajeJuego): TipoRuntime => {
+      if (l === 'javascript') return 'node';
+      if (l === 'sql') return 'python';
+      return l as TipoRuntime;
+    };
+    this.areaJuegoServ ??= new AreaJuego({
+      versiones: async (l: LenguajeJuego) => {
+        if (l === 'php') {
+          const ramas = [...(await this.instalador.instalados('php'))]
+            .sort(compararVersiones)
+            .reverse();
+          return { versiones: ramas, predeterminada: await this.composer.phpPorDefecto() };
+        }
+        if (l === 'bash') {
+          return buscarBashJuego() === null
+            ? { versiones: [], predeterminada: null }
+            : { versiones: [BASH], predeterminada: BASH };
+        }
+        const tipo = runtimeDe(l);
+        const versiones = await this.runtimes.instalados(tipo);
+        return { versiones, predeterminada: await this.versionPreferida(tipo, versiones) };
+      },
+      exe: (l: LenguajeJuego, version: string) => {
+        if (l === 'php') return path.join(this.rutas.bin('php', version), nombreEjecutable('php'));
+        if (l === 'bash') {
+          const bash = buscarBashJuego();
+          if (bash === null) {
+            throw new ErrorWolf('herramientas.juego_sin_runtime', 'Bash no está instalado.', {
+              lenguaje: l,
+            });
+          }
+          return bash.exe;
+        }
+        const tipo = runtimeDe(l);
+        return path.join(this.rutas.bin(tipo, version), ejecutableDe(tipo)!);
+      },
+      rutas: (l: LenguajeJuego) => (l === 'bash' ? (buscarBashJuego()?.rutas ?? []) : []),
+      carpetaCache: this.rutas.juegoCache(),
+    });
+    return this.areaJuegoServ;
+  }
+
+  private retosGuiadosServ?: RetosGuiados;
+
+  /** Retos guiados (P7): catálogo de la aplicación y progreso en `etc/juego-progreso.json`. */
+  private retosGuiados(): RetosGuiados {
+    this.retosGuiadosServ ??= new RetosGuiados({
+      area: this.areaJuego(),
+      almacen: new AlmacenProgresoJuego({ ruta: this.rutas.juegoProgreso() }),
+      catalogo: catalogoRetos,
+    });
+    return this.retosGuiadosServ;
+  }
+
+  /** Mapa de retos por lenguaje con el progreso (sin soluciones ni pruebas ocultas). */
+  juegoTablero(): Promise<TableroJuego> {
+    return this.retosGuiados().tablero();
+  }
+
+  /** Comprueba el código de un reto con todas sus pruebas y anota el intento. */
+  juegoRetoProbar(pedido: unknown): Promise<IntentoReto> {
+    return this.retosGuiados().probar(pedido);
+  }
+
+  /** Entrega la siguiente pista del reto (queda anotada). */
+  juegoRetoPista(id: unknown): Promise<{ pista: TextoReto | null; tablero: TableroJuego }> {
+    return this.retosGuiados().pista(id);
+  }
+
+  /** Entrega la solución, solo después de intentarlo. */
+  juegoRetoSolucion(id: unknown): Promise<{ solucion: string; tablero: TableroJuego }> {
+    return this.retosGuiados().solucion(id);
+  }
+
+  /** Sonido al superar un reto (apagado por omisión). */
+  juegoSonido(activo: unknown): Promise<TableroJuego> {
+    return this.retosGuiados().sonido(activo);
+  }
+
+  /** Borra el progreso de los retos; exige `confirmado`. */
+  juegoProgresoReiniciar(o: { confirmado: unknown }): Promise<TableroJuego> {
+    return this.retosGuiados().reiniciar(o);
+  }
+
+  /** Lenguajes del área de juego con las versiones instaladas y la predeterminada de cada uno. */
+  juegoEstado(): Promise<EstadoJuego> {
+    return this.areaJuego().estado();
+  }
+
+  /** Ejecuta un fragmento (el núcleo valida todo); rechaza si ya hay uno en marcha. */
+  juegoEjecutar(pedido: unknown): Promise<ResultadoJuego> {
+    return this.areaJuego().ejecutar(pedido);
+  }
+
+  /** Detiene el fragmento en marcha (solo su proceso y su rama); false si no había ninguno. */
+  juegoDetener(): boolean {
+    return this.areaJuegoServ?.detener() ?? false;
+  }
+
+  /** Guarda un fragmento en un archivo NUEVO (la ruta sale de «Guardar como»). */
+  juegoGuardar(
+    destino: string,
+    codigo: unknown,
+    lenguaje: unknown,
+  ): Promise<{ archivo: string; bytes: number }> {
+    return guardarFragmento(destino, codigo, lenguaje);
+  }
+
+  /** Lee un fragmento de un archivo elegido en el diálogo «Abrir» (texto acotado). */
+  juegoAbrir(ruta: string): Promise<FragmentoAbierto> {
+    return abrirFragmento(ruta);
   }
 
   /** PDF re-guardado en un hilo aparte; solo deja archivo si pesa menos que el original. */
@@ -4012,32 +7521,123 @@ export class Nucleo {
     });
   }
 
-  /** Conversiones de documentos que se pueden ofrecer ahora (LibreOffice solo si está instalado). */
-  async conversionesDocumento(): Promise<{ conversiones: Conversion[]; libreOffice: boolean }> {
-    const lo = await this.plataforma.libreOffice();
-    return {
+  /**
+   * Motor de LibreOffice: el que descargó WolfCore Dev (si pasa la comprobación de su
+   * `soffice.exe`) o, si no, el que el usuario ya tenía instalado.
+   */
+  private async motorLibreOffice(): Promise<{ ruta: string; origen: 'propio' | 'sistema' } | null> {
+    const [clave] = await this.instalador.instalados('libreoffice');
+    const exe = ejecutableDe('libreoffice');
+    if (
+      clave &&
+      exe &&
+      (await this.instalador.integridadEjecutable('libreoffice', clave)) === 'ok'
+    ) {
+      return { ruta: path.join(this.rutas.bin('libreoffice', clave), exe), origen: 'propio' };
+    }
+    const sistema = await this.plataforma.libreOffice();
+    return sistema ? { ruta: sistema, origen: 'sistema' } : null;
+  }
+
+  /**
+   * Todas las conversiones de documentos, con cuáles se pueden hacer ya. Las que usan LibreOffice
+   * salen siempre (para decir qué falta) y solo están disponibles con el motor.
+   */
+  async conversionesDocumento(): Promise<EstadoConversor> {
+    const motor = await this.motorLibreOffice();
+    const [versionPropia] = await this.instalador.instalados('libreoffice');
+    const posibles = new Set(
       // Sin proceso de trabajo no se convierte nada: lo pesado nunca corre en el principal.
-      conversiones: this.ejecutorConversor
-        ? conversionesDisponibles({ libreOffice: lo, imprimirPdf: this.imprimirPdf !== undefined })
+      this.ejecutorConversor
+        ? conversionesDisponibles({
+            libreOffice: motor?.ruta ?? null,
+            imprimirPdf: this.imprimirPdf !== undefined,
+          })
         : [],
-      libreOffice: lo !== null,
+    );
+    const oficial = (await this.catalogoVivo.listar('libreoffice').catch(() => null))?.versiones[0];
+    return {
+      conversiones: CONVERSIONES.map((c) => ({ ...c, disponible: posibles.has(c) })),
+      motor: {
+        instalado: motor?.origen ?? null,
+        instalable: oficial?.sha256 != null,
+        bytes: BYTES_LIBREOFFICE_X64,
+        version: motor?.origen === 'propio' ? (versionPropia ?? null) : null,
+      },
     };
   }
 
   /**
+   * Descarga el LibreOffice oficial (MSI de The Document Foundation, huella SHA-256 fijada) y lo
+   * extrae sin instalarlo. NUNCA `confirmarSinHuella`: sin huella oficial falla con
+   * `catalogo.sin_huella` antes de descargar nada.
+   */
+  async libreOfficeInstalar(): Promise<void> {
+    const v = (await this.catalogoVivo.listar('libreoffice')).versiones[0];
+    if (!v) {
+      throw new ErrorWolf(
+        'catalogo.version_no_encontrada',
+        'No se encontró LibreOffice en el catálogo.',
+        { servicio: 'libreoffice', version: '' },
+      );
+    }
+    // Cancelable con `cancelarConversion` (la misma señal que la conversión: una cosa a la vez).
+    await this.conCancelacion((senal) => this.instalador.instalar(v, { senal }));
+  }
+
+  /** Quita el LibreOffice que descargó WolfCore Dev (nunca el que el usuario instaló por su cuenta). */
+  async libreOfficeQuitar(): Promise<void> {
+    for (const clave of await this.instalador.instalados('libreoffice')) {
+      await this.instalador.desinstalar('libreoffice', clave);
+    }
+  }
+
+  private conversionEnCurso: AbortController | null = null;
+
+  /** Cancela la conversión de documentos o la operación de PDF en curso (si la hay). */
+  cancelarConversion(): boolean {
+    if (!this.conversionEnCurso) return false;
+    this.conversionEnCurso.abort();
+    return true;
+  }
+
+  private async conCancelacion<T>(fn: (senal: AbortSignal) => Promise<T>): Promise<T> {
+    if (this.conversionEnCurso) {
+      throw new ErrorWolf('conversor.ocupado', 'Ya hay una conversión en curso.');
+    }
+    const ctl = new AbortController();
+    this.conversionEnCurso = ctl;
+    try {
+      return await fn(ctl.signal);
+    } finally {
+      this.conversionEnCurso = null;
+    }
+  }
+
+  /**
    * Convierte un documento en este equipo (D34). `origen` sale de un diálogo "Abrir" y `destino`
-   * de uno "Guardar"; nunca se pisa un archivo existente.
+   * de uno "Guardar"; nunca se pisa un archivo existente. Cancelable con `cancelarConversion`.
    */
   async convertirDocumento(
     origen: string,
     a: Formato,
     destino: string,
   ): Promise<{ destino: string; bytes: number }> {
-    return convertir({ origen, a, destino }, undefined, {
-      libreOffice: await this.plataforma.libreOffice(),
-      ...(this.ejecutorConversor ? { ejecutor: this.ejecutorConversor } : {}),
-      ...(this.imprimirPdf ? { imprimirPdf: this.imprimirPdf } : {}),
-    });
+    const motor = await this.motorLibreOffice();
+    return this.conCancelacion((senal) =>
+      convertir({ origen, a, destino }, senal, {
+        libreOffice: motor?.ruta ?? null,
+        ...(this.ejecutorConversor ? { ejecutor: this.ejecutorConversor } : {}),
+        ...(this.imprimirPdf ? { imprimirPdf: this.imprimirPdf } : {}),
+      }),
+    );
+  }
+
+  /** Unir, dividir o girar PDF (cuadrícula del conversor): siempre a un archivo nuevo. */
+  operarPdf(o: OperacionPdf): Promise<ResultadoOperacionPdf> {
+    return this.conCancelacion((senal) =>
+      operarPdf(o, senal, this.ejecutorConversor ? { ejecutor: this.ejecutorConversor } : {}),
+    );
   }
 
   private busquedasEnCurso?: Busquedas;
@@ -4069,6 +7669,27 @@ export class Nucleo {
    */
   rutaDeResultadoBusqueda(idBusqueda: string, idResultado: number): Promise<string> {
     return this.busquedas.rutaDeResultado(idBusqueda, idResultado);
+  }
+
+  /**
+   * Un resultado de la búsqueda, archivo o CARPETA (P11a): para mostrarlo en el explorador, copiar
+   * su ruta o pasarlo a Comprimir. Igual que arriba, la ventana solo aporta los dos números.
+   */
+  elementoDeResultadoBusqueda(
+    idBusqueda: string,
+    idResultado: number,
+  ): Promise<{ ruta: string; esCarpeta: boolean }> {
+    return this.busquedas.elementoDeResultado(idBusqueda, idResultado);
+  }
+
+  /**
+   * Abre una terminal visible en la carpeta encontrada o, si el resultado es un archivo, en la
+   * carpeta que lo contiene. Usa la terminal predeterminada de Ajustes; no ejecuta ningún comando.
+   */
+  async abrirTerminalEnResultadoBusqueda(idBusqueda: string, idResultado: number): Promise<void> {
+    const e = await this.busquedas.elementoDeResultado(idBusqueda, idResultado);
+    const terminal = (await this.config.leer()).herramientas.terminal;
+    await this.plataforma.abrirTerminal(e.esCarpeta ? e.ruta : path.dirname(e.ruta), { terminal });
   }
 
   /** Carpetas de datos de WolfCore: ni se buscan ni se comparan ni se abren en el editor. */
@@ -4105,6 +7726,242 @@ export class Nucleo {
     }));
   }
 
+  private agendaServ?: Agenda;
+  private relojServ?: Reloj;
+  private secretoGoogleAgenda: (() => SecretoGoogle | null) | null = null;
+
+  /** La app da acceso al almacén cifrado para la dirección secreta de Google Calendar (P10). */
+  fijarSecretoGoogleAgenda(fn: () => SecretoGoogle | null): void {
+    this.secretoGoogleAgenda = fn;
+  }
+
+  /**
+   * Agenda (P10): calendario, recordatorios y notas locales, `.ics` y la vista de solo lectura de
+   * Google Calendar. Sus recordatorios suenan desde aquí (proceso principal), con la ventana
+   * oculta o cerrada a la bandeja. `agenda.proximos()` y el evento `agenda:aviso` son la puerta
+   * para otros canales (Telegram).
+   */
+  get agenda(): Agenda {
+    return (this.agendaServ ??= new Agenda({
+      ruta: this.rutas.agenda(),
+      alAviso: (a) => this.eventos.emit('agenda:aviso', a),
+      alCambio: () => this.eventos.emit('agenda:cambio', { en: Date.now() }),
+      secreto: () => this.secretoGoogleAgenda?.() ?? null,
+    }));
+  }
+
+  /** Reloj (P10): alarmas persistentes, temporizadores y zonas horarias; suenan desde aquí. */
+  get reloj(): Reloj {
+    return (this.relojServ ??= new Reloj({
+      ruta: this.rutas.reloj(),
+      alAviso: (a) => this.eventos.emit('reloj:aviso', a),
+      alCambio: () => this.eventos.emit('reloj:cambio', { en: Date.now() }),
+    }));
+  }
+
+  /**
+   * P4b: lo que el bot de Telegram puede hacer con la Agenda (recordatorios, por órdenes explícitas).
+   * Las horas se leen y se escriben en la zona del equipo, con el formato fijo `AAAA-MM-DD HH:MM`.
+   */
+  agendaParaTelegram(): AgendaTelegram {
+    const zona = (): string => {
+      const z = zonaLocal();
+      return zonaValida(z) ? z : 'UTC';
+    };
+    const dos = (n: number): string => String(n).padStart(2, '0');
+    const entrada = (e: { titulo: string; motivo: string; cuando: number }) => ({
+      titulo: e.titulo,
+      motivo: e.motivo,
+      cuando: e.cuando,
+      repetir: 'ninguna' as const,
+      proyectoId: null,
+    });
+    return {
+      recordatorios: async () => {
+        const ahora = Date.now();
+        return (await this.agenda.estado()).recordatorios
+          .map((r) => ({
+            id: r.id,
+            titulo: r.titulo,
+            motivo: r.motivo,
+            cuando:
+              r.aplazadoHasta !== null && (r.proximo === null || r.aplazadoHasta < r.proximo)
+                ? r.aplazadoHasta
+                : r.proximo,
+          }))
+          .filter((r): r is typeof r & { cuando: number } => r.cuando !== null && r.cuando > ahora)
+          .sort((a, b) => a.cuando - b.cuando);
+      },
+      crear: async (e) => {
+        await this.agenda.crearRecordatorio(entrada(e));
+      },
+      // Editar por Telegram cambia fecha, título y motivo; lo demás (repetición, avisos previos,
+      // tono y proyecto) se conserva.
+      editar: async (id, e) => {
+        const previo = (await this.agenda.estado()).recordatorios.find((r) => r.id === id);
+        await this.agenda.editarRecordatorio(id, {
+          ...entrada(e),
+          ...(previo
+            ? {
+                repetir: previo.repetir,
+                proyectoId: previo.proyectoId,
+                avisosPrevios: previo.avisosPrevios,
+                sonido: previo.sonido,
+              }
+            : {}),
+        });
+      },
+      borrar: (id) => this.agenda.borrarRecordatorio(id),
+      instante: (a, m, d, h, mi) => instanteDeLocal(a, m, d, h, mi, zona()),
+      fecha: (ms) => {
+        const x = partesEnZona(ms, zona());
+        return `${x.a}-${dos(x.m)}-${dos(x.d)} ${dos(x.h)}:${dos(x.mi)}`;
+      },
+      ahora: () => Date.now(),
+    };
+  }
+
+  private remotosServ?: VigilanteRemotos;
+  /**
+   * P4b: cambios remotos en los repositorios de los proyectos (`git fetch` periódico, que se puede
+   * apagar). Publica un aviso por novedad, con «Ver en Git» hacia el proyecto.
+   */
+  get remotos(): VigilanteRemotos {
+    return (this.remotosServ ??= new VigilanteRemotos({
+      archivo: this.rutas.remotosGit(),
+      repos: async () =>
+        (await this.sitios.listar()).map((s) => ({ id: s.id, nombre: s.nombre, ruta: s.carpeta })),
+      esRepositorio: (ruta) => existsSync(path.join(ruta, '.git')),
+      deConfianza: (ruta) => this.git.esDeConfianza(ruta),
+      // Sin token: git usa lo que el equipo ya tiene y nunca pregunta (`entornoGit`).
+      leer: (ruta) => this.git.previaTraer(ruta),
+      config: async () => (await this.config.leer()).p4.remotos,
+      publicar: (a) =>
+        void this.avisos.publicar({
+          nivel: 'info',
+          tipo: 'github',
+          codigo: 'git.cambios_remotos',
+          datos: { fuente: `remoto:${a.sitioId}`, nombre: a.nombre, n: a.commits, rama: a.rama },
+          accion: { ruta: 'proyectos', foco: `sitio:${a.sitioId}` },
+        }),
+      trasRepo: async (r) => {
+        const remoto = (await this.git.estado(r.ruta)).remoto;
+        await this.novedadesGithub.consultar({ id: r.id, nombre: r.nombre }, remoto);
+      },
+      alCambio: () => this.eventos.emit('remotos:cambio', { en: Date.now() }),
+    }));
+  }
+
+  private novedadesGithubServ?: NovedadesGithub;
+  /**
+   * P11: issues, pull requests y comentarios nuevos del repositorio de GitHub de cada proyecto
+   * (solo lectura, con la sesión de gh). Un aviso por tanda, salvo que ya estén encendidos los
+   * avisos de actividad de GitHub (P5), que avisarían de lo mismo.
+   */
+  get novedadesGithub(): NovedadesGithub {
+    return (this.novedadesGithubServ ??= new NovedadesGithub({
+      archivo: this.rutas.novedadesGithub(),
+      exec: this.exec,
+      rutaGh: () => this.git.buscar('gh'),
+      sesion: () => this.github.estadoSesion(),
+      publicar: (a) => {
+        if (this.avisosGithub.estado().activo) return;
+        void this.avisos.publicar({
+          nivel: 'info',
+          tipo: 'github',
+          codigo: 'git.novedades_github',
+          datos: { fuente: `novedades:${a.sitioId}`, nombre: a.nombre, n: a.n, repo: a.repo },
+          accion: { ruta: 'proyectos', foco: `sitio:${a.sitioId}` },
+        });
+      },
+    }));
+  }
+
+  /**
+   * Novedades del remoto de un proyecto para su panel: commits entrantes (lo último que vio el
+   * vigilante) y, si el remoto es de GitHub y hay sesión, issues, pull requests y comentarios.
+   * Con `actualizar` se mira ahora (un `git fetch` y, como mucho una vez por minuto, GitHub).
+   */
+  async novedadesRemoto(
+    sitioId: string,
+    actualizar = false,
+  ): Promise<{ repo: RepoRemoto | null; github: EstadoNovedadesGithub }> {
+    const sitio = await this.sitioPorId(sitioId);
+    const remoto = (await this.git.estado(sitio.carpeta)).remoto;
+    if (!actualizar) {
+      return {
+        repo: await this.remotos.repo(sitioId),
+        github: await this.novedadesGithub.estado(sitioId, remoto),
+      };
+    }
+    // El vigilante ya consulta GitHub al mirar el repositorio (`trasRepo`); aquí se repite con
+    // `forzar` (espera de un minuto) y sin aviso: la persona lo está viendo.
+    const repo = await this.remotos.revisarUno(sitioId);
+    const github = await this.novedadesGithub.consultar(
+      { id: sitio.id, nombre: sitio.nombre },
+      remoto,
+      { forzar: true, avisar: false },
+    );
+    return { repo, github };
+  }
+
+  /** Marca novedades de GitHub como leídas (todas con `null`). Solo se guarda en este equipo. */
+  async marcarNovedadesLeidas(sitioId: string, ids: readonly string[] | null): Promise<void> {
+    await this.sitioPorId(sitioId);
+    await this.novedadesGithub.marcarLeidas(sitioId, ids);
+    this.eventos.emit('remotos:cambio', { en: Date.now() });
+  }
+
+  /** Dirección de una novedad de GitHub guardada (solo `https://github.com/...`). */
+  urlNovedadGithub(sitioId: string, id: string): Promise<string> {
+    return this.novedadesGithub.url(sitioId, id);
+  }
+
+  /** Arranca los programadores de la Agenda y del Reloj (una vez, al abrir la app). */
+  async iniciarAgenda(): Promise<void> {
+    await Promise.all([this.agenda.iniciar(), this.reloj.iniciar()]);
+  }
+
+  private terminalRemotaServ?: TerminalRemota;
+
+  /**
+   * Terminal remota (ronda usuario): sesiones SSH y Telnet con id opaco, huellas verificadas
+   * (known_hosts propio), grabación asciicast y subida opcional a asciinema. Solo la ventana la
+   * usa; el MCP y la CLI no la exponen.
+   */
+  get terminalRemota(): TerminalRemota {
+    return (this.terminalRemotaServ ??= new TerminalRemota({
+      rutaHuellas: this.rutas.huellasSsh(),
+      leerConfig: () => this.config.leer(),
+      modificarConfig: (fn) => this.sitios.modificarConfig(fn),
+      alDatos: (d) => this.eventos.emit('terminal:datos', d),
+      alEstado: (e) => this.eventos.emit('terminal:estado', e),
+      agenteSsh: (tipo) => rutaAgenteSsh(tipo),
+      sesionesPutty: () => this.plataforma.sesionesPutty?.() ?? Promise.resolve(''),
+    }));
+  }
+
+  /** La ventana se recargó o su proceso cayó: corta las sesiones de la terminal remota. */
+  cerrarSesionesTerminal(): void {
+    this.terminalRemotaServ?.cerrarSesiones();
+  }
+
+  private miRedServ?: MiRed;
+
+  /**
+   * Mi red (D53): carpetas compartidas de este equipo, equipos de la red local (solo privada y de
+   * la red activa), ping, carpetas de otros equipos y prueba de velocidad. Sin control remoto. La
+   * ventana la usa; el MCP y la CLI no la exponen.
+   */
+  get miRed(): MiRed {
+    return (this.miRedServ ??= new MiRed({
+      plataforma: this.plataforma,
+      alEscaneo: (p) => this.eventos.emit('red:escaneo', p),
+      alVelocidad: (p) => this.eventos.emit('red:velocidad', p),
+      ...this.depsMiRed,
+    }));
+  }
+
   private compartirServ?: Compartir;
 
   /**
@@ -4123,7 +7980,107 @@ export class Nucleo {
       sitios: () => this.sitios.listar(),
       alEstado: (e) => this.eventos.emit('compartir:estado', e),
       alAcceso: (a) => this.eventos.emit('compartir:acceso', a),
+      marcarRecibido: (ruta) => marcarZonaInternet(ruta),
     }));
+  }
+
+  private compartirFtpServ?: CompartirFtp;
+
+  /**
+   * Compartir en la red local por FTP (ronda usuario): un FTP propio de esta sesión, aparte del de
+   * los sitios, con los mismos vetos que el enlace, usuario y contraseña aleatorios y vencimiento.
+   * Escucha en 127.0.0.1 y en la IP de la red local solo mientras está activo. Sin cortafuegos.
+   */
+  get compartirFtp(): CompartirFtp {
+    return (this.compartirFtpServ ??= new CompartirFtp({
+      validar: (ruta) => this.compartir.validar(ruta),
+      noEsDeSitio: (real) => this.compartir.noEsDeSitio(real),
+      ipLocal: () => this.depsCompartirFtp?.ipLocal?.() ?? ipLocal(),
+      puertosReservados: async () => {
+        const cfg = await this.config.leer();
+        return { puerto: cfg.ftp.puerto, pasivos: cfg.ftp.pasivos };
+      },
+      alEstado: (e) => this.eventos.emit('compartirFtp:estado', e),
+      alAcceso: (a) => this.eventos.emit('compartirFtp:acceso', a),
+      marcarRecibido: (ruta) => marcarZonaInternet(ruta),
+      ...(this.depsCompartirFtp?.puertos ? { puertos: this.depsCompartirFtp.puertos } : {}),
+    }));
+  }
+
+  private inspectorServ?: InspectorHttp;
+
+  /**
+   * Inspector de peticiones HTTP / webhooks (G3b): servidor propio solo en 127.0.0.1, con lo
+   * capturado en memoria. Nunca arranca solo y se apaga al cerrar la herramienta o la app. Su
+   * túnel (el mismo de Compartir) solo lo abre el usuario, con confirmación.
+   */
+  get inspector(): InspectorHttp {
+    return (this.inspectorServ ??= new InspectorHttp({
+      tunel: (puerto, proveedor, alCaer) => this.tuneles.abrirPuerto(puerto, proveedor, alCaer),
+      alEstado: (e) => this.eventos.emit('inspector:estado', e),
+      alPeticion: (r) => this.eventos.emit('inspector:peticion', r),
+    }));
+  }
+
+  private bajoDemandaServ?: ArranqueBajoDemanda;
+
+  /**
+   * Arranque bajo demanda por proyecto (G3c): enciende al abrir lo que el proyecto necesita y
+   * está parado, y apaga SOLO eso tras sus minutos sin peticiones en el registro de acceso. Lo
+   * que el usuario detiene a mano deja de vigilarse.
+   */
+  get bajoDemanda(): ArranqueBajoDemanda {
+    if (this.bajoDemandaServ) return this.bajoDemandaServ;
+    const b = new ArranqueBajoDemanda({
+      leerSitios: () => this.sitios.listar(),
+      parados: async (s) =>
+        this.servicios.paradosParaProyecto(
+          { php: s.php, usaPhp: TIPOS_CON_PHP.includes(s.tipo), usaApache: usaApache(s) },
+          await usosDeCarpeta(s.carpeta).catch(() => []),
+        ),
+      iniciar: (id) => this.servicios.iniciar(id as IdServicio, { bajoDemanda: true }),
+      detener: (id) => this.servicios.detener(id as IdServicio, { bajoDemanda: true }),
+      encendido: (id) => this.servicios.encendido(id as IdServicio),
+      pid: (id) => this.servicios.pidDe(id as IdServicio),
+      puertosConConexiones: async () =>
+        new Set((await this.plataforma.conexionesActivas()).map((c) => c.puertoLocal)),
+      ramaPorDefecto: () => this.composer.phpPorDefecto(),
+      huellaAcceso: async (id) => {
+        const st = await stat(this.rutas.logs('sitios', `${id}.access.log`)).catch(() => null);
+        return st ? `${st.size}:${st.mtimeMs}` : null;
+      },
+    });
+    // Detenido a mano (o caído): deja de estar reclamado y nunca se vuelve a apagar solo.
+    this.eventos.on('servicio:estado', (e) => {
+      if (e.estado === 'apagado' || e.estado === 'error') b.liberar(e.id);
+      // Las instancias (`mysql@8.4`) llegan dentro del estado de su servicio.
+      for (const i of e.instancias ?? []) {
+        if (i.estado === 'apagado' || i.estado === 'error') b.liberar(i.id);
+      }
+    });
+    return (this.bajoDemandaServ = b);
+  }
+
+  /**
+   * El usuario abrió el proyecto (Abrir, editor o terminal de su tarjeta): con «Encender al
+   * abrir», enciende lo que necesita y está parado. Nunca lanza; devuelve qué encendió.
+   */
+  alAbrirProyecto(sitioId: string): Promise<ResultadoAlAbrir> {
+    return this.bajoDemanda.alAbrir(sitioId);
+  }
+
+  /** Guarda el arranque bajo demanda del sitio (`{ alAbrir, apagarTrasMin }`). */
+  async bajoDemandaSitio(sitioId: string, datos: unknown): Promise<Sitio> {
+    const b = validarBajoDemanda(datos);
+    await this.sitios.modificarConfig((c) => {
+      const s = c.sitios.find((x) => x.id === sitioId);
+      if (!s) throw new ErrorWolf('proyectos.no_existe', `No existe el proyecto ${sitioId}`);
+      if (b.alAbrir || b.apagarTrasMin !== null) s.bajoDemanda = b;
+      else delete s.bajoDemanda;
+    });
+    const s = await this.sitioPorId(sitioId);
+    this.eventos.emit('sitio:cambio', await this.sitios.listar());
+    return s;
   }
 
   /** Certificado firmado por la CA local; devuelve los PEM (no escribe nada). */
@@ -4181,6 +8138,18 @@ export class Nucleo {
     });
   }
 
+  /**
+   * Ajuste «Permitir sin preguntar» del MCP: con él, los asistentes apagan servicios, cierran
+   * túneles y traen cambios sin la confirmación en la ventana. Solo vale `true` o `false` exactos.
+   */
+  async permitirMcpSinPreguntar(valor: boolean): Promise<boolean> {
+    if (typeof valor !== 'boolean') throw new Error('Argumento no válido: valor');
+    await this.sitios.modificarConfig((c) => {
+      c.mcp.sinPreguntar = valor;
+    });
+    return valor;
+  }
+
   /** Cambia el puerto del MCP (1024–65535); si estaba en marcha, lo reinicia en el nuevo. */
   async cambiarPuertoMcp(puerto: number): Promise<EstadoMcp> {
     if (!Number.isInteger(puerto) || puerto < 1024 || puerto > 65535) {
@@ -4198,7 +8167,10 @@ export class Nucleo {
     return this.mcp.estado();
   }
 
-  /** JSON para "Copiar configuración para Claude Code" (lleva el token: solo al portapapeles). */
+  /**
+   * JSON para «Copiar configuración para Claude Code»: el registro por `wolf mcp` (sin token) y,
+   * como alternativa, el de HTTP con la variable del token. Nunca lleva el token.
+   */
   configuracionMcp(): Promise<string> {
     return this.mcp.configuracionClaude();
   }
@@ -4384,6 +8356,51 @@ export class Nucleo {
   }
 
   /**
+   * Qué necesita un proyecto nuevo de este tipo (o de esta plantilla) y qué falta: servidor web,
+   * PHP, Composer, Node, Python… con la versión con huella oficial que se instalaría. Solo lee:
+   * el asistente lo muestra antes de crear y ofrece «Instalar lo que falta».
+   */
+  async requisitosProyecto(p: {
+    tipo: string;
+    plantilla?: string;
+    starterKit?: 'ninguno' | 'react' | 'vue' | 'livewire';
+  }): Promise<RequisitoProyecto[]> {
+    let gen: Generador;
+    let runtimes: Record<string, string> = {};
+    if (p.plantilla !== undefined) {
+      const pl = await this.plantillas.cargar(p.plantilla);
+      gen = generadorDePlantilla(pl);
+      runtimes = { ...(pl.runtimes ?? {}) };
+    } else {
+      if (!(TIPOS_GENERADOR as readonly string[]).includes(p.tipo)) {
+        throw new ErrorWolf('proyectos.argumento_invalido', 'El tipo de proyecto no existe.', {
+          campo: 'tipo',
+        });
+      }
+      gen = generador(p.tipo as TipoGenerador);
+    }
+    const pasos = gen.pasos({
+      tipo: (p.plantilla === undefined ? p.tipo : 'estatico') as TipoGenerador,
+      nombre: 'demo',
+      carpeta: path.join(this.rutas.base, 'demo'),
+      base: null,
+      opciones: p.starterKit && p.starterKit !== 'ninguno' ? { starterKit: p.starterKit } : {},
+    });
+    const usadas = new Set<HerramientaProyecto>(
+      herramientasDeReceta(pasos, { ...runtimes, ...(gen.runtimes ?? {}) }),
+    );
+    if (TIPOS_CON_PHP.includes(gen.tipoSitio)) usadas.add('php');
+    if (gen.tipoSitio === 'fastapi') usadas.add('python');
+    return requisitosProyecto(
+      HERRAMIENTAS_PROYECTO.filter((h) => usadas.has(h)),
+      {
+        plan: (s) => this.planPrimerosPasos(s),
+        instalados: (s) => this.instalador.instalados(s),
+      },
+    );
+  }
+
+  /**
    * Proyecto nuevo desde un generador (Laravel, CodeIgniter, Symfony, FastAPI, WordPress o
    * estático): valida el pedido, crea la carpeta, el sitio y corre su receta (el avance llega por
    * `receta:progreso`). Nunca pisa una carpeta con archivos; si un paso falla no borra nada y el
@@ -4401,6 +8418,10 @@ export class Nucleo {
         basesDe: async (objetivo) => (await this.bd.listar(objetivo)).map((b) => b.nombre),
         phpInstaladas: () => this.instalador.instalados('php'),
         pythonInstaladas: () => this.instalador.instalados('python'),
+        herramientaInstalada: async (h) =>
+          h === 'composer'
+            ? (await this.composer.rutaPhar()) !== null
+            : (await this.instalador.instalados(h)).length > 0,
         iniciarProcesos: async (id) => {
           const sitio = (await this.sitios.listar()).find((s) => s.id === id);
           for (const proc of sitio?.procesos ?? []) {
@@ -4551,6 +8572,27 @@ export class Nucleo {
       }
       return false;
     };
+    // Qué bases se pueden volcar ahora y de qué instancias no: una apagada o que no entrega su
+    // lista tiene bases que no entran en la copia, y quien la pide tiene que saberlo.
+    const inventarioBases = async (): Promise<InventarioBases> => {
+      const res: InventarioBases = { bases: [], sinVolcar: [] };
+      for (const m of motores) {
+        for (const i of await this.servicios.datos.listaInstancias(m)) {
+          if (i.estado !== 'encendido') {
+            res.sinVolcar.push({ instancia: i.id, motivo: 'apagada' });
+            continue;
+          }
+          try {
+            for (const b of await this.bd.listar(i.id)) {
+              res.bases.push({ instancia: i.id, base: b.nombre });
+            }
+          } catch {
+            res.sinVolcar.push({ instancia: i.id, motivo: 'sin_lista' });
+          }
+        }
+      }
+      return res;
+    };
     return {
       rutas: this.rutas,
       leerConfig: () => this.config.leer(),
@@ -4583,18 +8625,8 @@ export class Nucleo {
       // actualización que el usuario lance mientras tanto sí (la opción es de esta llamada).
       instalarVersion: (v) => this.instalador.instalar(v, { sinInstantaneaEntorno: true }),
       puertoLibre: (p) => puertoLibreAhora(p),
-      basesParaExportar: async () => {
-        const res: { instancia: string; base: string }[] = [];
-        for (const m of motores) {
-          for (const i of await this.servicios.datos.listaInstancias(m)) {
-            if (i.estado !== 'encendido') continue;
-            for (const b of await this.bd.listar(i.id).catch(() => [])) {
-              res.push({ instancia: i.id, base: b.nombre });
-            }
-          }
-        }
-        return res;
-      },
+      basesParaExportar: async () => (await inventarioBases()).bases,
+      inventarioBases,
       volcarBase: (instancia, base, carpeta) =>
         this.respaldos.volcarParaPerfil(instancia as IdInstancia, base, carpeta),
       prepararInstancia: crearPreparadorInstancias({
@@ -4678,6 +8710,541 @@ export class Nucleo {
    */
   exportarPerfil(o: OpcionesExportarPerfil): Promise<ResultadoExportarPerfil> {
     return exportarPerfil(this.depsPerfiles(), o);
+  }
+
+  /* ───────────── Exportar e importar UN proyecto (.wolfcore) ───────────── */
+
+  /** Una exportación o importación de proyecto a la vez. */
+  private portableEnCurso = false;
+
+  private async conPortable<T>(fn: () => Promise<T>): Promise<T> {
+    if (this.portableEnCurso) {
+      throw new ErrorWolf(
+        'portable.en_curso',
+        'Ya hay una exportación o importación de proyecto en curso.',
+      );
+    }
+    this.portableEnCurso = true;
+    try {
+      return await fn();
+    } finally {
+      this.portableEnCurso = false;
+    }
+  }
+
+  private depsExportarProyecto(): DepsExportarProyecto {
+    return {
+      tmp: () => this.rutas.tmp(),
+      sitio: async (id) => (await this.sitios.listar()).find((s) => s.id === id),
+      detectar: (carpeta) => detectarProyectoB(carpeta, { pgvector: false }),
+      php: async (rama) => ({
+        version: await this.instalador.versionInstalada('php', rama).catch(() => null),
+        extensiones: (await this.extensionesPhp.listar(rama).catch(() => []))
+          .filter((e) => e.activa)
+          .map((e) => e.nombre),
+      }),
+      base: async (sitio) => {
+        const [r] = await relacionarBases([{ id: sitio.id, carpeta: sitio.carpeta }], {
+          instancias: () => this.instanciasSqlPropias(),
+          listar: (id) => this.bd.listar(id as IdInstancia),
+        });
+        if (!r?.base || r.estado === 'externa') return null;
+        const version = r.instancia
+          ? ((
+              await this.servicios.datos
+                .listaInstancias(r.instancia.servicio as IdServicioDatos)
+                .catch(() => [])
+            ).find((i) => i.id === r.instancia!.id)?.version ?? null)
+          : null;
+        return {
+          // El motor del servidor que la sirve (MariaDB aunque el .env diga `mysql`).
+          motor: (r.instancia?.servicio ?? r.base.motor) as 'mysql' | 'mariadb' | 'postgresql',
+          version: version && /^[0-9a-z][0-9a-z.+_-]{0,39}$/i.test(version) ? version : null,
+          nombre: r.base.nombre,
+          instancia: r.estado === 'existe' ? r.instancia!.id : null,
+          tamanoBytes: r.tamanoBytes,
+        };
+      },
+      git: async (carpeta) => {
+        const e = await this.git.estado(carpeta).catch(() => null);
+        return e ? { remoto: e.remoto, rama: e.rama } : null;
+      },
+      volcarBase: (instancia, base, carpeta) =>
+        this.respaldos.volcarParaPerfil(instancia as IdInstancia, base, carpeta),
+      versionApp: () => this.versionAppCopias,
+      sistema: this.plataforma.idCatalogo(),
+      progreso: (p) => this.eventos.emit('portable:progreso', { operacion: 'exportar', ...p }),
+    };
+  }
+
+  /** Qué entraría en el `.wolfcore` de un proyecto con esas casillas y cuánto pesaría. Solo lee. */
+  vistaExportarProyecto(p: PedidoVistaExportar): Promise<VistaExportarProyecto> {
+    return vistaExportarProyecto(this.depsExportarProyecto(), p);
+  }
+
+  /**
+   * Exporta UN proyecto a un `.wolfcore` (el destino sale de un diálogo del proceso principal).
+   * Nunca lleva claves de la app, tokens ni el almacén cifrado; el `.env` solo viaja cifrado.
+   */
+  exportarProyecto(o: OpcionesExportarProyecto): Promise<ResultadoExportarProyecto> {
+    return this.conPortable(() => exportarProyecto(this.depsExportarProyecto(), o));
+  }
+
+  private async dominiosEnUso(): Promise<string[]> {
+    const res: string[] = [];
+    for (const s of await this.sitios.listar()) {
+      res.push(s.dominio, ...s.alias, ...subdominiosCompletos(s));
+    }
+    return res;
+  }
+
+  /** Lee y valida un `.wolfcore` y propone dominio y carpeta para este equipo. No escribe nada. */
+  vistaImportarProyecto(archivo: string): Promise<VistaImportarProyecto> {
+    return vistaImportarProyecto({ dominiosEnUso: () => this.dominiosEnUso() }, archivo);
+  }
+
+  /**
+   * Lo que el proyecto de un `.wolfcore` necesita en este equipo (Nginx, su rama de PHP,
+   * Composer, Node, el motor de su base) y qué falta, para «Instalar lo que falta». Solo lee.
+   */
+  async requisitosImportarProyecto(archivo: string): Promise<RequisitoProyecto[]> {
+    const { manifiesto } = await abrirPaqueteProyecto(archivo);
+    return requisitosImportarProyecto(
+      {
+        plan: (s) => this.planPrimerosPasos(s as ServicioPrimerosPasos[]),
+        instalados: (s) => this.instalador.instalados(s),
+        phpDeRama: async (rama) => {
+          const v = (await this.listarVersiones('php', { rama }))
+            .filter((x) => (x.rama ?? '') === rama && tieneHuellaOficial(x))
+            .sort((a, b) => compararVersionesDesc(a.version, b.version))[0];
+          return v
+            ? { version: v.version, bytes: typeof v.bytes === 'number' ? v.bytes : null }
+            : null;
+        },
+      },
+      manifiesto,
+    );
+  }
+
+  /**
+   * Importa un `.wolfcore`: archivos (del paquete, de su remoto o de una carpeta), `.env`, sitio,
+   * base y ajuste del `.env` a este equipo. Exige `confirmado: true`. Nada del paquete se ejecuta:
+   * el sitio queda sin confiar y las dependencias se instalan sin scripts. `guardarClave` (del
+   * proceso principal) guarda en `AlmacenSecretos` la clave del usuario propio de la base.
+   */
+  importarProyecto(
+    archivo: string,
+    o: OpcionesImportarProyecto,
+    guardarClave?: (sitioId: string, clave: string) => Promise<void>,
+  ): Promise<ResultadoImportarProyecto> {
+    const perfiles = this.depsPerfiles();
+    const d: DepsImportarProyecto = {
+      tmp: () => this.rutas.tmp(),
+      dominiosEnUso: () => this.dominiosEnUso(),
+      carpetasEnUso: async () => (await this.sitios.listar()).map((s) => s.carpeta),
+      phpInstalados: () => this.instalador.instalados('php'),
+      apacheInstalado: async () => (await this.instalador.instalados('apache')).length > 0,
+      extensionesPhp: async (rama) =>
+        (await this.extensionesPhp.listar(rama)).filter((e) => e.activa).map((e) => e.nombre),
+      instancias: () => this.instanciasSqlPropias(),
+      prepararInstancia: perfiles.prepararInstancia,
+      basesDe: perfiles.basesDe,
+      restaurarBase: perfiles.restaurarBase,
+      clonar: (url, destino) => this.clonarRepo(url, destino),
+      crearSitio: (datos) => this.guardarSitio(datos),
+      usuarioBd: async (sitioId) => {
+        if (!guardarClave) {
+          throw new ErrorWolf('secretos.sin_cifrado', 'No hay dónde guardar la clave de la base.');
+        }
+        const r = await this.usarUsuarioPropio(
+          sitioId,
+          { claveBd: generarClaveBd(), guardarClave: (clave) => guardarClave(sitioId, clave) },
+          true,
+        );
+        return { copia: r.copia };
+      },
+      ajustarEnv: async (sitioId, cambios) => {
+        const r = await this.env.guardar(sitioId, { cambios }, true);
+        return { copia: r.copia };
+      },
+      instalarDependencias: async (sitio, cual) => {
+        if (!this.depsPasos) throw new Error('Los pasos de receta no están disponibles.');
+        const paso = cual === 'composer' ? pasoComposerInstall : pasoNpmCi;
+        // Código que llegó de otro equipo: ni scripts ni plugins (`sinScripts`).
+        await paso(this.depsPasos)({
+          sitio,
+          paso: {
+            id: cual,
+            tipo: cual === 'composer' ? 'composer-install' : 'npm-ci',
+            titulo: cual,
+            args: { sinScripts: true },
+          },
+          carpeta: sitio.carpeta,
+          linea: (linea) =>
+            this.eventos.emit('portable:progreso', {
+              operacion: 'importar',
+              fase: 'dependencias',
+              linea: enmascararSecretos(linea).slice(0, 300),
+            }),
+          senal: new AbortController().signal,
+        });
+      },
+      progreso: (p) => this.eventos.emit('portable:progreso', { operacion: 'importar', ...p }),
+    };
+    return this.conPortable(() => importarProyecto(d, archivo, o));
+  }
+
+  /* ───────────── Respaldo cifrado en una carpeta sincronizada (F9) ───────────── */
+
+  private depsRespaldoNube(): DepsRespaldoNube {
+    return {
+      rutas: this.rutas,
+      exportar: (o) => this.exportarPerfil(o),
+      avisar: (a) => void this.avisos.publicar(a),
+    };
+  }
+
+  /** La carpeta elegida y cuántas copias se conservan (nunca la frase). */
+  async configRespaldoNube(): Promise<{ carpeta: string | null; conservar: number }> {
+    const { carpeta, conservar } = (await this.config.leer()).respaldoNube;
+    return { carpeta, conservar };
+  }
+
+  /**
+   * Carpetas de Drive, OneDrive y Dropbox: las que anota cada cliente (registro, info.json) y las
+   * típicas de la carpeta personal. Solo sugerencias para el diálogo; nada se lee de dentro.
+   */
+  async sugerenciasRespaldoNube(): Promise<SugerenciaNube[]> {
+    const detectadas = await (this.plataforma.carpetasNube?.() ?? Promise.resolve([])).catch(
+      () => [],
+    );
+    const tipicas = await sugerirCarpetasNube({ env: process.env, home: homedir() });
+    const vistas = new Set<string>();
+    const res: SugerenciaNube[] = [];
+    for (const c of [...detectadas, ...tipicas]) {
+      const clave = path.normalize(c.ruta).toLowerCase();
+      if (vistas.has(clave)) continue;
+      vistas.add(clave);
+      res.push({ servicio: c.servicio, ruta: c.ruta });
+    }
+    return res;
+  }
+
+  /** Id anónimo de este equipo (8 hexadecimales al azar), compartido por el respaldo y las copias. */
+  private async idEquipoNube(): Promise<string> {
+    const actual = (await this.config.leer()).respaldoNube.equipo;
+    if (actual) return actual;
+    const nuevo = randomBytes(4).toString('hex');
+    await this.sitios.modificarConfig((c) => {
+      c.respaldoNube.equipo ??= nuevo;
+    });
+    return (await this.config.leer()).respaldoNube.equipo ?? nuevo;
+  }
+
+  /** Guarda la carpeta (comprobada) y/o el número de copias. */
+  async guardarRespaldoNube(cambios: {
+    carpeta?: string | null;
+    conservar?: number;
+  }): Promise<{ carpeta: string | null; conservar: number }> {
+    const carpeta =
+      typeof cambios.carpeta === 'string'
+        ? await comprobarCarpetaNube(cambios.carpeta, this.rutas.base)
+        : cambios.carpeta;
+    const conservar =
+      cambios.conservar === undefined
+        ? undefined
+        : Math.min(COPIAS_NUBE.maximo, Math.max(COPIAS_NUBE.minimo, Math.trunc(cambios.conservar)));
+    await this.sitios.modificarConfig((c) => {
+      if (carpeta !== undefined) c.respaldoNube.carpeta = carpeta;
+      if (conservar !== undefined) c.respaldoNube.conservar = conservar;
+    });
+    return this.configRespaldoNube();
+  }
+
+  private async carpetaNube(): Promise<string> {
+    const { carpeta } = await this.configRespaldoNube();
+    if (!carpeta)
+      throw new ErrorWolf('respaldo_nube.carpeta_invalida', 'Elija una carpeta.', {
+        motivo: 'no_absoluta',
+      });
+    return comprobarCarpetaNube(carpeta, this.rutas.base);
+  }
+
+  /** Los respaldos de la carpeta elegida (solo nombres exactos de WolfCore Dev). */
+  async listarRespaldosNube(): Promise<ItemRespaldoNube[]> {
+    const { carpeta } = await this.configRespaldoNube();
+    return carpeta ? listarRespaldosNube(carpeta) : [];
+  }
+
+  /** Respaldo ahora, en la carpeta guardada y con las copias guardadas. */
+  async respaldarEnNube(o: {
+    frase: string;
+    bases: boolean;
+    ca: boolean;
+  }): Promise<ResultadoRespaldoNube> {
+    const { conservar } = await this.configRespaldoNube();
+    // Id anónimo de este equipo (nunca su nombre): etiqueta las copias para rotar solo las propias.
+    const equipo = await this.idEquipoNube();
+    return crearRespaldoNube(this.depsRespaldoNube(), {
+      equipo,
+      carpeta: await this.carpetaNube(),
+      frase: o.frase,
+      conservar,
+      bases: o.bases,
+      ca: o.ca,
+      certificados: o.ca,
+    });
+  }
+
+  /** Por nombre (nunca una ruta): el archivo siempre es de la carpeta guardada. */
+  async verificarRespaldoNube(nombre: string, frase: string): Promise<{ bytes: number }> {
+    return verificarRespaldoNube(
+      this.depsRespaldoNube(),
+      path.join(await this.carpetaNube(), path.basename(nombre)),
+      frase,
+    );
+  }
+
+  /** Descifra a un `.wolfperfil` temporal para el asistente de importar; devuelve su ruta. */
+  async prepararRestauracionNube(nombre: string, frase: string): Promise<{ archivo: string }> {
+    return prepararRestauracion(
+      this.depsRespaldoNube(),
+      path.join(await this.carpetaNube(), path.basename(nombre)),
+      frase,
+    );
+  }
+
+  /** Al cerrar: nada descifrado se queda en el disco. */
+  descartarRestauracionesNube(): Promise<void> {
+    return descartarRestauraciones(this.depsRespaldoNube());
+  }
+
+  descartarRestauracionNube(archivo: unknown): Promise<void> {
+    return descartarRestauracion(this.depsRespaldoNube(), archivo);
+  }
+
+  /* ───────────── Copias de seguridad (G3d) ───────────── */
+
+  private copiasServ?: ServicioCopias;
+  private secretosCopias: (() => SecretosCopias | null) | null = null;
+  private versionAppCopias = '';
+
+  /** El proceso principal da acceso a las claves de S3 y a la contraseña recordada (cifradas). */
+  fijarSecretosCopias(fn: () => SecretosCopias | null): void {
+    this.secretosCopias = fn;
+  }
+
+  /** Instancias SQL de WolfCore Dev (nunca un servidor ajeno). */
+  private async instanciasSqlPropias(): Promise<
+    { id: string; servicio: string; puerto: number; encendida: boolean; predeterminada: boolean }[]
+  > {
+    const res: {
+      id: string;
+      servicio: string;
+      puerto: number;
+      encendida: boolean;
+      predeterminada: boolean;
+    }[] = [];
+    for (const m of ['mysql', 'mariadb', 'postgresql'] as const) {
+      for (const i of await this.servicios.datos.listaInstancias(m).catch(() => [])) {
+        res.push({
+          id: i.id,
+          servicio: i.servicio,
+          puerto: i.puerto,
+          encendida: i.estado === 'encendido',
+          predeterminada: i.predeterminada,
+        });
+      }
+    }
+    return res;
+  }
+
+  /** Base del proyecto en una instancia de WolfCore Dev encendida, o null. */
+  private async baseCopiaDeProyecto(
+    sitioId: string,
+  ): Promise<{ instancia: string; base: string } | null> {
+    const sitio = await this.sitioPorId(sitioId);
+    const b = await leerBaseDelProyecto(sitio.carpeta).catch(() => null);
+    if (!b || (b.host && !/^(127\.0\.0\.1|localhost|\[?::1\]?)$/i.test(b.host))) return null;
+    // Solo una instancia de WolfCore Dev encendida del mismo motor (la del puerto del .env si lo
+    // declara; si no, la predeterminada) y solo si la base existe en ella.
+    const candidatas = (await this.instanciasSqlPropias()).filter(
+      (i) => i.servicio === b.motor && i.encendida,
+    );
+    const inst = b.puerto
+      ? candidatas.find((i) => i.puerto === b.puerto)
+      : candidatas.find((i) => i.predeterminada);
+    if (!inst) return null;
+    const bases = (await this.bd.listar(inst.id as IdInstancia).catch(() => [])).map(
+      (x) => x.nombre,
+    );
+    return bases.includes(b.base) ? { instancia: inst.id, base: b.base } : null;
+  }
+
+  get copias(): ServicioCopias {
+    this.copiasServ ??= new ServicioCopias({
+      rutas: this.rutas,
+      archivoEstado: path.join(this.rutas.base, 'run', 'copias.json'),
+      leerConfig: async () => structuredClone((await this.config.leer()).copias) as ConfigCopias,
+      guardarConfig: (c) =>
+        this.sitios.modificarConfig((x) => {
+          x.copias = structuredClone(c);
+        }),
+      equipo: () => this.idEquipoNube(),
+      versionApp: () => this.versionAppCopias,
+      sitios: async () =>
+        (await this.sitios.listar()).map((s) => ({
+          id: s.id,
+          nombre: s.nombre,
+          carpeta: s.carpeta,
+        })),
+      basesParaExportar: () => this.depsPerfiles().basesParaExportar(),
+      inventarioBases: async () => {
+        const d = this.depsPerfiles();
+        return d.inventarioBases
+          ? d.inventarioBases()
+          : { bases: await d.basesParaExportar(), sinVolcar: [] };
+      },
+      baseDeProyecto: (sitioId) => this.baseCopiaDeProyecto(sitioId),
+      volcarBase: (instancia, base, carpeta) =>
+        this.depsPerfiles().volcarBase(instancia, base, carpeta),
+      exportarConfig: async (destino) => {
+        await this.exportarPerfil({
+          destino,
+          bases: false,
+          certificados: false,
+          ca: false,
+          frase: null,
+        });
+      },
+      instancias: async () =>
+        (await this.instanciasSqlPropias()).map((i) => ({
+          id: i.id,
+          servicio: i.servicio,
+          encendida: i.encendida,
+        })),
+      basesDe: (instancia) => this.depsPerfiles().basesDe(instancia),
+      instantaneaPrevia: async (instancia, base) => {
+        await this.instantaneas.tomar(
+          instancia as IdInstancia,
+          base,
+          'Antes de restaurar una copia de seguridad',
+        );
+      },
+      restaurarBase: (instancia, archivos, base, o) =>
+        this.cerrojoBases.con(instancia as IdInstancia, base, () =>
+          this.depsPerfiles().restaurarBase(instancia, archivos, base, o),
+        ),
+      secretos: () => this.secretosCopias?.() ?? null,
+      soloNube: async () => (await this.plataforma.detectorSoloNube?.()) ?? null,
+      avisar: (a) => void this.avisos.publicar(a),
+      emitir: (e) => this.eventos.emit('copias:estado', e),
+    });
+    return this.copiasServ;
+  }
+
+  /** Arranca el programador de copias (lo llama el proceso principal con la versión de la app). */
+  iniciarCopias(versionApp: string): void {
+    this.versionAppCopias = /^[0-9A-Za-z.+-]{1,40}$/.test(versionApp) ? versionApp : '';
+    void this.copias.limpiarTemporales().catch(() => undefined);
+    this.copias.iniciar();
+  }
+
+  estadoCopias(): Promise<EstadoCopias> {
+    return this.copias.estado();
+  }
+
+  guardarConfigCopias(cambios: Partial<ConfigCopias>): Promise<EstadoCopias> {
+    return this.copias.guardarConfig(cambios);
+  }
+
+  hacerCopia(o: OpcionesCopia): Promise<ResultadoCopia> {
+    return this.copias.hacerCopia(o);
+  }
+
+  /**
+   * «Guardar también en la nube» del diálogo Respaldar: una copia de esa base sola, volcada de su
+   * instancia de WolfCore Dev (si el objetivo es el motor, la instancia predeterminada).
+   */
+  async copiaDeBase(
+    objetivo: ObjetivoBd,
+    base: string,
+    contrasena?: string,
+  ): Promise<ResultadoCopia> {
+    const instancias = await this.instanciasSqlPropias();
+    const inst =
+      instancias.find((i) => i.id === objetivo) ??
+      instancias.find((i) => i.servicio === objetivo && i.predeterminada);
+    if (!inst?.encendida) {
+      throw new ErrorWolf('copias.instancia_apagada', 'Encienda la instancia de la base.', {
+        instancia: String(objetivo),
+      });
+    }
+    return this.copias.hacerCopia({
+      origen: 'respaldar',
+      base: { instancia: inst.id, base },
+      ...(contrasena !== undefined ? { contrasena } : {}),
+    });
+  }
+
+  listarCopias(): Promise<ItemCopia[]> {
+    return this.copias.listar();
+  }
+
+  prepararRestaurarCopia(
+    nombre: string,
+    contrasena?: string,
+    o: { aceptarSinCifrar?: boolean } = {},
+  ): Promise<VistaPreviaRestaurar> {
+    return this.copias.prepararRestauracion(nombre, contrasena, o);
+  }
+
+  restaurarCopia(o: OpcionesRestaurarCopia): Promise<ResultadoRestaurarCopia> {
+    return this.copias.restaurar(o);
+  }
+
+  descartarRestaurarCopia(): Promise<void> {
+    return this.copias.descartar();
+  }
+
+  /** Ajustes del actualizador de la app (F3). */
+  async configActualizaciones(): Promise<ConfigActualizaciones> {
+    return { ...(await this.config.leer()).actualizaciones };
+  }
+
+  async guardarActualizaciones(cambios: Partial<ConfigActualizaciones>): Promise<void> {
+    await this.sitios.modificarConfig((c) => {
+      Object.assign(c.actualizaciones, cambios);
+    });
+  }
+
+  /**
+   * Respaldo antes de instalar una actualización de la app: un `.wolfperfil` (sin bases, sin CA, sin
+   * secretos) en `respaldos/actualizacion/`. Se conservan los 5 más nuevos. Si falla, el que llama
+   * no debe instalar.
+   */
+  async respaldoPreActualizacion(version: string): Promise<string> {
+    const carpeta = this.rutas.respaldosActualizacion();
+    await mkdir(carpeta, { recursive: true });
+    const n = (v: number): string => String(v).padStart(2, '0');
+    const f = new Date();
+    const sello = `${f.getFullYear()}${n(f.getMonth() + 1)}${n(f.getDate())}-${n(f.getHours())}${n(f.getMinutes())}${n(f.getSeconds())}`;
+    const v = /^[0-9.]{1,20}$/.test(version) ? version : 'x';
+    const destino = path.join(carpeta, `pre-${v}-${sello}${EXTENSION_PERFIL}`);
+    await this.exportarPerfil({
+      destino,
+      bases: false,
+      certificados: false,
+      ca: false,
+      frase: null,
+    });
+    const viejos = (await readdir(carpeta))
+      .filter((x) => /^pre-[0-9.]+-\d{8}-\d{6}\.wolfperfil$/.test(x))
+      .sort()
+      .reverse()
+      .slice(5);
+    for (const x of viejos) await rm(path.join(carpeta, x), { force: true }).catch(() => undefined);
+    return destino;
   }
 
   /** Lo que importaría un perfil en esta carpeta de datos (no escribe nada). */
@@ -4797,7 +9364,7 @@ export class Nucleo {
 
   private importadorAjeno: Importador | undefined;
 
-  /** Importador de Laragon, XAMPP y Herd (uno por proceso: no admite dos importaciones a la vez). */
+  /** Importador de Laragon, XAMPP, Herd, FlyEnv, WampServer, ServBay y EnvKit (uno por proceso: no admite dos importaciones a la vez). */
   private importador(): Importador {
     this.importadorAjeno ??= new Importador({
       instalaciones: () => this.plataforma.instalacionesAjenas(),
@@ -4810,6 +9377,8 @@ export class Nucleo {
         delete resto.ftp;
         delete resto.phpIni;
         delete resto.xdebug;
+        delete resto.subdominios;
+        delete resto.bajoDemanda;
         delete resto.capturaDumps;
         delete resto.vhostManual;
         delete resto.vhostDesactivado;
@@ -4826,12 +9395,13 @@ export class Nucleo {
       basesDe: async (objetivo) => (await this.bd.listar(objetivo)).map((b) => b.nombre),
       importarBase: (objetivo, origen, destino, opciones) =>
         this.respaldos.importarAjeno(objetivo, origen, destino, opciones),
+      sufijo: () => this.sufijoPorDefecto(),
     });
     return this.importadorAjeno;
   }
 
   /**
-   * Lo que se puede importar de Laragon, XAMPP y Herd (sus rutas conocidas), con lo que pasaría
+   * Lo que se puede importar de Laragon, XAMPP, Herd, FlyEnv, WampServer, ServBay y EnvKit (sus rutas conocidas), con lo que pasaría
    * con cada sitio. Solo lee: no mueve, no escribe ni enciende nada del otro programa.
    */
   vistaPreviaImportar(instancia?: ObjetivoBd): Promise<VistaPreviaImportar> {
@@ -4846,6 +9416,14 @@ export class Nucleo {
     return this.importador().importar(seleccion, o);
   }
 
+  /**
+   * Servicios que usa cada proyecto (base de datos, Redis, correo) según su `.env`, para la vista
+   * «Diagrama» de Proyectos. Solo lectura: nunca escribe ni devuelve valores del `.env`.
+   */
+  async serviciosDeSitios(): Promise<Record<string, ServicioProyecto[]>> {
+    return serviciosDeSitios(await this.sitios.listar());
+  }
+
   /** Cancela la importación en curso (mata solo su volcado, por PID); true si había una. */
   cancelarImportacion(): boolean {
     return this.importador().cancelar();
@@ -4855,6 +9433,17 @@ export class Nucleo {
    * Borra los usuarios y roles `wolf_tmp_*` vencidos que dejó una restauración de esquema
    * interrumpida, en los servidores de bases que ya están encendidos. Sin esperar y sin fallar.
    */
+  /** G3b: revisa el registro de consultas de las instancias de bases encendidas de `e`. */
+  revisarRegistroSqlDe(e: EstadoServicio): void {
+    if (e.id !== 'mysql' && e.id !== 'mariadb' && e.id !== 'postgresql') return;
+    const objetivos: string[] = e.instancias?.length
+      ? e.instancias.filter((i) => i.estado === 'encendido').map((i) => i.id)
+      : e.estado === 'encendido'
+        ? [e.id]
+        : [];
+    for (const o of objetivos) void this.registroSql.alEncenderServidor(o as ObjetivoBd);
+  }
+
   async limpiarUsuariosTemporales(): Promise<void> {
     await this.respaldos.limpiarTemporalesAjenos().catch(() => undefined);
     try {
@@ -4894,6 +9483,10 @@ export class Nucleo {
     delete resto.ftp;
     delete resto.phpIni;
     delete resto.xdebug;
+    // Los subdominios solo cambian con `subdominiosSitio` (confirmación si tocan el archivo hosts).
+    delete resto.subdominios;
+    // El arranque bajo demanda solo cambia con `bajoDemandaSitio`.
+    delete resto.bajoDemanda;
     // La captura de dumps solo cambia con capturaDumpsSitio (confirmación de la ventana).
     delete resto.capturaDumps;
     // A dónde envía correo el proyecto solo cambia con `usarCorreoEnSitio`: sin `correo` en los
@@ -4979,6 +9572,146 @@ export class Nucleo {
    */
   xdebugSitio(sitioId: string, x: unknown): Promise<ResultadoPhpSitio> {
     return this.ajustesPhpSitio.xdebug(sitioId, x);
+  }
+
+  /** Subdominios validados del sitio y lo que cambiaría (hosts, server_name, certificado). */
+  private async subdominiosPedidos(
+    sitioId: string,
+    datos: unknown,
+  ): Promise<{ s: Sitio; nuevos: SubdominiosSitio; previa: PreviaSubdominios }> {
+    const sitios = await this.sitios.listar();
+    const s = sitios.find((x) => x.id === sitioId);
+    if (!s) throw new ErrorWolf('proyectos.no_existe', `No existe el proyecto ${sitioId}`);
+    const nuevos = validarSubdominios(datos, s, sitios);
+    return { s, nuevos, previa: previaSubdominios(s, nuevos, sitios) };
+  }
+
+  /** Vista previa de los subdominios (G3c): líneas de hosts, server_name y SAN. No escribe nada. */
+  async previaSubdominiosSitio(sitioId: string, datos: unknown): Promise<PreviaSubdominios> {
+    return (await this.subdominiosPedidos(sitioId, datos)).previa;
+  }
+
+  /**
+   * Guarda los subdominios del sitio (G3c) y aplica: Nginx con `*.dominio`, el certificado de la
+   * CA local con el comodín en su SAN y las líneas concretas en hosts por la escritura elevada de
+   * siempre. Si el archivo hosts cambia, exige `confirmado === true` (sin ella no guarda nada).
+   */
+  async subdominiosSitio(
+    sitioId: string,
+    datos: unknown,
+    confirmado: unknown,
+    huella: unknown,
+  ): Promise<{ sitio: Sitio; aplicar: ResultadoAplicar }> {
+    // Validar, comparar con lo mostrado y guardar en la misma cola de la configuración: entre la
+    // vista previa confirmada y la escritura nada puede cambiar las líneas de hosts (B1).
+    await this.sitios.modificarConfig((c) => {
+      const s = c.sitios.find((x) => x.id === sitioId);
+      if (!s) throw new ErrorWolf('proyectos.no_existe', `No existe el proyecto ${sitioId}`);
+      const nuevos = validarSubdominios(datos, s, c.sitios);
+      const previa = previaSubdominios(s, nuevos, c.sitios);
+      if (previa.tocaHosts && confirmado !== true) {
+        throw new ErrorWolf(
+          'sitios.subdominios_sin_confirmar',
+          'Confirme el cambio del archivo hosts antes de guardar los subdominios.',
+        );
+      }
+      if (huella !== previa.huella) {
+        throw new ErrorWolf(
+          'sitios.subdominios_cambiaron',
+          'Los subdominios o el archivo hosts cambiaron desde la vista previa: revíselos otra vez.',
+        );
+      }
+      s.subdominios = nuevos;
+    });
+    const sitio = await this.sitioPorId(sitioId);
+    this.eventos.emit('sitio:cambio', await this.sitios.listar());
+    if (sitio.https) {
+      try {
+        await this.https.asegurarCertificado(sitio);
+      } catch (e) {
+        // aplicar lo reintenta y, si vuelve a fallar, lo informa en su resultado.
+        console.error('No se pudo emitir el certificado del sitio:', mensajeDe(e));
+      }
+    }
+    return { sitio, aplicar: await this.sitios.aplicar() };
+  }
+
+  /**
+   * Servidor web del sitio para su tarjeta (G5b): el elegido, si se puede usar Apache, el estado
+   * del Apache interno y la vista previa del `VirtualHost` que se generaría (no escribe nada).
+   */
+  async servidorWebDeSitio(sitioId: string): Promise<EstadoServidorWebSitio> {
+    const s = await this.sitioPorId(sitioId);
+    const cfg = await this.config.leer();
+    const apache = this.servicios.apache;
+    const version = await apache.versionActiva(cfg).catch(() => null);
+    const compatible = TIPOS_CON_APACHE.includes(s.tipo);
+    const vista = compatible ? await apache.vistaSitio(s).catch(() => '') : '';
+    return {
+      servidor: usaApache(s) ? 'apache' : 'nginx',
+      compatible,
+      instalado: version !== null,
+      version,
+      encendido: apache.encendido(),
+      puerto: cfg.servicios.apache.puerto,
+      conf: this.rutas.apacheConf(),
+      vista,
+      ocupadoPor: await apache.ocupantePuerto().catch(() => null),
+    };
+  }
+
+  /**
+   * Cambia el servidor web del sitio (G5b) y aplica los sitios. Exige `confirmado === true` (la
+   * interfaz mostró la vista previa). Apache solo en los tipos que lo admiten y ya instalado; si
+   * Nginx está encendido, se enciende también Apache para que el sitio responda en el acto.
+   */
+  async servidorWebSitio(
+    sitioId: string,
+    servidor: unknown,
+    confirmado: unknown,
+  ): Promise<{ sitio: Sitio; aplicar: ResultadoAplicar }> {
+    if (confirmado !== true) {
+      throw new ErrorWolf(
+        'sitios.servidor_web_sin_confirmar',
+        'Confirme el cambio de servidor web del sitio.',
+      );
+    }
+    if (typeof servidor !== 'string' || !(SERVIDORES_WEB as readonly string[]).includes(servidor)) {
+      throw new ErrorWolf('sitios.servidor_web_invalido', 'Servidor web no válido.');
+    }
+    if (servidor === 'apache') await this.servicios.apache.versionActiva();
+    // El cambio va en la misma cola que el aplicar (B7): nada se cuela entre guardar y aplicar.
+    const cambio = (c: Config): void => {
+      const s = c.sitios.find((x) => x.id === sitioId);
+      if (!s) throw new ErrorWolf('proyectos.no_existe', `No existe el proyecto ${sitioId}`);
+      if (servidor === 'apache') {
+        if (!TIPOS_CON_APACHE.includes(s.tipo)) {
+          throw new ErrorWolf(
+            'sitios.servidor_web_tipo',
+            'Este tipo de proyecto no se puede servir con Apache.',
+          );
+        }
+        s.servidorWeb = 'apache';
+      } else {
+        delete s.servidorWeb;
+      }
+    };
+    const aplicar = await this.sitios.aplicar({ cambio });
+    const sitio = await this.sitioPorId(sitioId);
+    if (
+      servidor === 'apache' &&
+      aplicar.nginx.ok &&
+      !this.servicios.apache.encendido() &&
+      (await this.servicios.encendido('nginx'))
+    ) {
+      try {
+        await this.servicios.iniciar('apache');
+        aplicar.apache = { ok: true, salida: 'Apache encendido.' };
+      } catch (e) {
+        aplicar.apache = { ok: false, salida: mensajeDe(e) };
+      }
+    }
+    return { sitio, aplicar };
   }
 
   /** Estado de PHP del sitio para su tarjeta: ajustes, Xdebug, pool y configuración de IDE. */
@@ -5111,8 +9844,10 @@ export class Nucleo {
   async detenerTodo(): Promise<void> {
     // Si no, el arranque automático aún en curso podría encender algo después de apagarlo todo.
     await this.esperarArranque();
+    this.bajoDemandaServ?.liberar();
     const errores = await this.tuneles.cerrarTodos();
     await this.compartirServ?.detener().catch((e: unknown) => errores.push(e));
+    await this.compartirFtpServ?.detener().catch((e: unknown) => errores.push(e));
     await this.servicios.detenerTodo();
     if (errores.length) throw errores[0];
   }
@@ -5257,10 +9992,39 @@ export class Nucleo {
     this.cerrado = true;
     // Buscar y el diff de carpetas leen disco y, en el diff, hay un proceso de trabajo: se cortan.
     this.busquedasEnCurso?.cancelarTodas();
+    this.compresionEnCurso?.abort();
+    this.descompresionEnCurso?.abort();
     this.diffCarpetasServ?.cancelar();
     this.usoDiscoServ?.cancelar();
+    // Un fragmento del área de juego en marcha no sobrevive a la app.
+    this.areaJuegoServ?.detener();
+    // El escaneo, los pings y la prueba de velocidad no sobreviven a la app.
+    this.miRedServ?.cancelarTodo();
+    // Las sesiones SSH y Telnet no sobreviven a la app.
+    this.terminalRemotaServ?.cerrarTodo();
+    // Los programadores de la Agenda y del Reloj se paran (lo pendiente sigue en disco).
+    this.agendaServ?.detener();
+    this.relojServ?.detener();
+    // Ni más consultas a los remotos de Git (P4b).
+    this.remotosServ?.detener();
+    // Ni un inicio de sesión de GitHub a medias ni la consulta de avisos de GitHub (P5).
+    this.sesionGh.cancelar();
+    this.avisosGithub.detener();
+    // Un respaldo de la nube descifrado a medio restaurar no se queda en el disco.
+    await this.descartarRestauracionesNube().catch(() => undefined);
+    // El programador de copias se para y una copia descifrada a medio restaurar se borra (G3d).
+    this.copiasServ?.detener();
+    await this.copiasServ?.limpiarTemporales().catch(() => undefined);
     // Lo compartido por túnel nunca sobrevive a la app: cierra el servidor y el túnel.
     await this.compartirServ?.cerrar().catch(() => undefined);
+    // Ni el FTP de Compartir en la red local (ronda usuario).
+    await this.compartirFtpServ?.cerrar().catch(() => undefined);
+    // El inspector de peticiones (y su túnel) tampoco sobrevive a la app (G3b).
+    await this.inspectorServ?.cerrar().catch(() => undefined);
+    // El registro de todas las consultas lleva SQL con valores: no se queda encendido (G3b).
+    await this.registroSql.apagarTodo().catch(() => undefined);
+    // La vigilancia del arranque bajo demanda no sobrevive a la app (G3c).
+    this.bajoDemandaServ?.cerrar();
     // Un UAC abierto no debe sobrevivir a la app: se corta la PowerShell que lo espera.
     this.hosts.cancelarElevacion();
     if (this.temporizador) clearInterval(this.temporizador);
@@ -5273,6 +10037,18 @@ export class Nucleo {
     this.temporizadorNovedades = null;
     this.bajaFuentesAvisos?.();
     this.bajaFuentesAvisos = null;
+    await this.saludDiscosServ?.cerrar().catch(() => undefined);
+    // El historial de uso de IA se anota sin esperar: se espera (con tope) a que llegue a disco.
+    {
+      let temporizador: NodeJS.Timeout | undefined;
+      await Promise.race([
+        this.usoIa.vaciar().catch(() => undefined),
+        new Promise<void>((r) => {
+          temporizador = setTimeout(r, 1000);
+        }),
+      ]);
+      clearTimeout(temporizador);
+    }
     await this.avisos.guardado();
     // Primero lo que solo observa (vigilancia, métricas y registros), luego el MCP y al final
     // túneles, procesos y servicios.
@@ -5284,7 +10060,10 @@ export class Nucleo {
     for (const s of await this.sitios.listar().catch(() => [] as Sitio[])) {
       this.recetas.cancelar(s.id);
     }
-    // Las tareas en curso se cancelan (solo el árbol de cada una) antes de apagar nada más.
+    // Las pruebas y las tareas en curso se cancelan (solo el árbol de cada una) antes de apagar nada más.
+    if (!(await this.pruebas.cancelarTodas().catch(() => false))) {
+      console.error('Unas pruebas no terminaron a tiempo al cerrar.');
+    }
     await this.programador.detener().catch((e: unknown) => {
       console.error('No se pudo detener el planificador de tareas:', mensajeDe(e));
     });
@@ -5382,6 +10161,7 @@ function puertosServicios(cfg: Config, sitioId: string | null = null): number[] 
   const r = new Set<number>([
     cfg.servicios.nginx.puerto,
     cfg.https.puerto,
+    cfg.servicios.apache.puerto,
     cfg.ftp.puerto,
     cfg.mcp.puerto,
     cfg.depuracion.puerto,

@@ -13,7 +13,7 @@ import { RutasElegidas, validarAbrirEditor, validarGuardarEditor } from '../src/
 const dir = mkdtempSync(join(tmpdir(), 'pel-editor-val-'));
 const archivo = join(dir, 'a.txt');
 writeFileSync(archivo, 'x');
-afterAll(() => rmSync(dir, { recursive: true, force: true }));
+afterAll(() => rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }));
 
 const huella = { tamano: 1, mtimeMs: 1700000000000.5, hash: 'a'.repeat(64) };
 const guardado = {

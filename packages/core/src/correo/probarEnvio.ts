@@ -88,12 +88,44 @@ export function clasificarFalloSmtp(e: unknown): CodigoFalloEnvio {
  * - Plazos de conexión, saludo, inactividad y uno total.
  * - El resultado solo lleva códigos fijos: nunca el texto del error ni la clave.
  */
-export async function probarEnvio(
+export function probarEnvio(
   p: ProveedorSmtp,
   clave: string,
   para: string,
   o: OpcionesProbarEnvio = {},
 ): Promise<ResultadoEnvio> {
+  return enviarCorreo(
+    p,
+    clave,
+    para,
+    {
+      asunto: 'Prueba de WolfCore Dev',
+      texto: 'Este mensaje confirma que WolfCore Dev puede enviar correo con este proveedor.',
+    },
+    o,
+  );
+}
+
+/** Asunto y cuerpo (texto plano) de un correo. */
+export interface MensajeCorreo {
+  asunto: string;
+  texto: string;
+}
+
+/**
+ * Envía UN correo de texto plano con las mismas garantías que la prueba (TLS verificado y
+ * obligatorio, sin degradar, red local solo confirmada, plazos y resultado con códigos fijos).
+ * P9b: lo usa el código de recuperación del PIN de Telegram.
+ */
+export async function enviarCorreo(
+  p: ProveedorSmtp,
+  clave: string,
+  para: string,
+  mensaje: MensajeCorreo,
+  o: OpcionesProbarEnvio = {},
+): Promise<ResultadoEnvio> {
+  // Una sola línea en el asunto: nada de cabeceras añadidas.
+  const asunto = mensaje.asunto.replace(/[\r\n]+/g, ' ').slice(0, 200);
   if (!hostSmtpValido(p.host)) {
     throw new ErrorWolf(
       'correo.host_invalido',
@@ -168,8 +200,8 @@ export async function probarEnvio(
       const info = await transporte.sendMail({
         from: p.remitente ?? para,
         to: para,
-        subject: 'Prueba de WolfCore Dev',
-        text: 'Este mensaje confirma que WolfCore Dev puede enviar correo con este proveedor.',
+        subject: asunto,
+        text: mensaje.texto,
       });
       return { ok: true, idMensaje: String(info.messageId) };
     } catch (e) {

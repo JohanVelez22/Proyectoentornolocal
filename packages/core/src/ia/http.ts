@@ -10,6 +10,21 @@ export const PLAZO_IA_MS = 20_000;
 /** Tope del cuerpo de una respuesta (las listas de modelos de OpenRouter pasan de 1 MB). */
 export const MAX_CUERPO_IA = 8 * 1024 * 1024;
 
+/** El error de una respuesta con estado de fallo: nunca lleva la clave ni el cuerpo sin filtrar. */
+export function errorHttpIa(
+  estado: number,
+  cuerpo: string,
+  tipo: TipoProveedorIa,
+  clave: string | null,
+): ErrorWolf {
+  const codigo = clasificarErrorIa(estado, cuerpo, tipo);
+  const detalle = sinSecretosIa(cuerpo, clave);
+  if (codigo === 'ia.respuesta_rara') {
+    return errorIa(codigo, { estado, ...(detalle ? { detalle } : {}) }, `(HTTP ${estado})`);
+  }
+  return errorIa(codigo);
+}
+
 /** Lo común de una petición: plazo, cancelación, sin redirecciones y cuerpo acotado. */
 export interface PeticionIa {
   tipo: TipoProveedorIa;
@@ -24,7 +39,7 @@ export interface PeticionIa {
   fetchImpl: FetchIa;
 }
 
-async function leerAcotado(r: Response, max: number): Promise<string | null> {
+export async function leerAcotado(r: Response, max: number): Promise<string | null> {
   if (!r.body) return '';
   const lector = r.body.getReader();
   const trozos: Uint8Array[] = [];
@@ -93,18 +108,7 @@ export async function pedirJsonIa(p: PeticionIa): Promise<unknown> {
     if (texto === null) {
       throw errorIa('ia.respuesta_rara', { estado: r.status }, 'La respuesta es demasiado grande.');
     }
-    if (!r.ok) {
-      const codigo = clasificarErrorIa(r.status, texto, p.tipo);
-      const detalle = sinSecretosIa(texto, p.clave);
-      if (codigo === 'ia.respuesta_rara') {
-        throw errorIa(
-          codigo,
-          { estado: r.status, ...(detalle ? { detalle } : {}) },
-          `(HTTP ${r.status})`,
-        );
-      }
-      throw errorIa(codigo);
-    }
+    if (!r.ok) throw errorHttpIa(r.status, texto, p.tipo, p.clave);
     try {
       return JSON.parse(texto) as unknown;
     } catch {
@@ -130,4 +134,31 @@ export const numero = (v: unknown): number | undefined =>
 /** Lanza `ia.respuesta_rara` si la respuesta no tiene la forma esperada. */
 export function forma(): ErrorWolf {
   return errorIa('ia.respuesta_rara', undefined, 'La respuesta no tiene la forma esperada.');
+}
+
+/**
+ * Un error que llega DENTRO de un flujo (`data: {"error": …}`): se clasifica como una respuesta de
+ * fallo (el código numérico del propio error, si lo trae) y nunca devuelve el texto sin filtrar.
+ */
+export function errorEnFlujo(
+  error: unknown,
+  tipo: TipoProveedorIa,
+  clave: string | null,
+): ErrorWolf {
+  const o = objeto(error);
+  const n = numero(o?.code) ?? numero(o?.status);
+  let texto = '';
+  try {
+    texto = (typeof error === 'string' ? error : JSON.stringify(error)).slice(0, 2000);
+  } catch {
+    texto = '';
+  }
+  // Sin código numérico, un fallo del flujo es de la petición (400); «saturado» o «límite» es 429.
+  const estado =
+    n !== undefined && n >= 400 && n < 600
+      ? n
+      : /overloaded|rate.?limit|too many requests/i.test(texto)
+        ? 429
+        : 400;
+  return errorHttpIa(estado, texto, tipo, clave);
 }

@@ -2,7 +2,14 @@ import { existsSync } from 'node:fs';
 import { mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { randomBytes } from 'node:crypto';
-import { finalDeClave, ID_PROVEEDOR_IA, ID_PROVEEDOR_SMTP, validarToken } from '@pel/core';
+import {
+  esTokenTelegram,
+  finalDeClave,
+  ID_PROVEEDOR_IA,
+  ID_PROVEEDOR_SMTP,
+  validarToken,
+  validarUrlGoogleIcal,
+} from '@pel/core';
 
 /** Lo que se usa de `safeStorage` de Electron (en las pruebas, uno falso). */
 export interface CifradoSeguro {
@@ -21,15 +28,31 @@ export interface CifradoSeguro {
  * `bd:<id del sitio>` (clave del usuario propio de la base de un proyecto) o
  * `smtp:<id del proveedor>` (clave de un proveedor SMTP remoto) o `tunel:<proveedor>[:<túnel>]`
  * (credencial de un túnel, p. ej. `tunel:cloudflare-nombre:<nombre del túnel>`) o `http:<16 hex>`
- * (valor secreto del cliente HTTP de Herramientas: autenticación, cabeceras o variables).
+ * (valor secreto del cliente HTTP de Herramientas: autenticación, cabeceras o variables) o
+ * `telegram` (token del bot de Telegram, que viaja en la ruta de cada URL de su API) o
+ * `copias:<s3-clave|s3-secreta|contrasena>` (claves de S3 y contraseña recordada de las copias
+ * de seguridad, G3d) o `ssh:<16 hex>` (contraseña de un host de la terminal remota, solo si la
+ * persona pidió recordarla) o `asciinema:<16 hex>` (install-id con el que se sube a un servidor de
+ * asciinema; uno por servidor, el hex sale del origen) u `omniroute` (clave que WolfCore Dev genera
+ * para el OmniRoute que arranca: la exige con `REQUIRE_API_KEY=true`) o `agenda:google` (dirección
+ * secreta en formato iCal de Google Calendar, P10: quien la tiene lee el calendario) o
+ * `voz:<azure|elevenlabs>` (clave de un proveedor de voz en la nube, P4a).
  */
 export type IdSecreto =
   | 'github'
+  | 'telegram'
+  | 'whatsapp'
+  | 'omniroute'
+  | 'agenda:google'
+  | `asciinema:${string}`
+  | `ssh:${string}`
   | `ia:${string}`
+  | `voz:${'azure' | 'elevenlabs'}`
   | `bd:${string}`
   | `smtp:${string}`
   | `tunel:${string}`
-  | `http:${string}`;
+  | `http:${string}`
+  | `copias:${'s3-clave' | 's3-secreta' | 'contrasena'}`;
 
 /** Lo único que ve el renderer de un secreto: si hay uno y sus 4 últimos caracteres. */
 export interface EstadoSecreto {
@@ -68,12 +91,35 @@ const valorHttpValido = (v: string): boolean =>
   !/[\r\n\0]/.test(v) &&
   Buffer.byteLength(v, 'utf8') <= MAX_BYTES_HTTP;
 
+/** Ids de host de la terminal remota: 16 hex. */
+const ID_HOST_SSH = /^[a-f0-9]{16}$/;
+/** install-id de asciinema: un UUID (lo genera el proceso principal). */
+const VALOR_ASCIINEMA = /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/;
+
+/** Secretos de las copias de seguridad (G3d). */
+const IDS_COPIAS = new Set(['s3-clave', 's3-secreta', 'contrasena']);
+/** La contraseña de las copias: UTF-8 de 10 a 1024 caracteres, sin saltos de línea ni NUL. */
+const contrasenaValida = (v: string): boolean =>
+  [...v].length >= 10 && v.length <= 1024 && !SURROGADO_SUELTO.test(v) && !/[\r\n\0]/.test(v);
+
 /** `github` → `github.bin`; `ia:openai` → `ia-openai.bin`. Lanza si el id no es válido. */
 function archivoDe(id: IdSecreto): string {
   if (id === 'github') return 'github.bin';
+  if (id === 'omniroute') return 'omniroute.bin';
+  if (id === 'telegram') return 'telegram.bin';
+  if (id === 'whatsapp') return 'whatsapp.bin';
+  if (id === 'agenda:google') return 'agenda-google.bin';
+  if (typeof id === 'string' && id.startsWith('asciinema:') && ID_HOST_SSH.test(id.slice(10))) {
+    return `asciinema-${id.slice(10)}.bin`;
+  }
+  if (typeof id === 'string' && id.startsWith('ssh:') && ID_HOST_SSH.test(id.slice(4))) {
+    return `ssh-${id.slice(4)}.bin`;
+  }
   if (typeof id === 'string' && id.startsWith('ia:') && ID_PROVEEDOR_IA.test(id.slice(3))) {
     return `ia-${id.slice(3)}.bin`;
   }
+  if (id === 'voz:azure') return 'voz-azure.bin';
+  if (id === 'voz:elevenlabs') return 'voz-elevenlabs.bin';
   if (typeof id === 'string' && id.startsWith('bd:') && ID_SITIO_BD.test(id.slice(3))) {
     return `bd-${id.slice(3)}.bin`;
   }
@@ -82,6 +128,9 @@ function archivoDe(id: IdSecreto): string {
   }
   if (typeof id === 'string' && id.startsWith('http:') && ID_HTTP.test(id.slice(5))) {
     return `http-${id.slice(5)}.bin`;
+  }
+  if (typeof id === 'string' && id.startsWith('copias:') && IDS_COPIAS.has(id.slice(7))) {
+    return `copias-${id.slice(7)}.bin`;
   }
   if (typeof id === 'string' && id.startsWith('tunel:')) {
     const m = ID_TUNEL.exec(id.slice(6));
@@ -177,11 +226,23 @@ export class AlmacenSecretos {
     const destino = this.ruta(id);
     // Los valores del cliente HTTP se guardan tal cual (sin recortar): una cookie o una contraseña
     // pueden empezar o terminar con espacios.
-    const esHttp = id.startsWith('http:');
-    const v = typeof valor === 'string' ? (esHttp ? valor : valor.trim()) : '';
+    // La contraseña de SSH tampoco: los espacios del principio o del final son parte de ella.
+    const esHttp = id.startsWith('http:') || id.startsWith('ssh:');
+    // La contraseña de las copias tampoco se recorta: un espacio al final es parte de ella.
+    const esContrasena = id === 'copias:contrasena';
+    const v = typeof valor === 'string' ? (esHttp || esContrasena ? valor : valor.trim()) : '';
     if (id === 'github') validarToken(v);
-    else if (esHttp) {
+    else if (id.startsWith('asciinema:')) {
+      if (!VALOR_ASCIINEMA.test(v)) throw new Error(MENSAJE_VALOR);
+    } else if (id === 'telegram') {
+      if (!esTokenTelegram(v)) throw new Error(MENSAJE_VALOR);
+    } else if (id === 'agenda:google') {
+      // Solo una dirección iCal de Google Calendar (https, sin credenciales ni parámetros).
+      if (validarUrlGoogleIcal(v) !== v) throw new Error(MENSAJE_VALOR);
+    } else if (esHttp) {
       if (!valorHttpValido(v)) throw new Error(MENSAJE_VALOR);
+    } else if (esContrasena) {
+      if (!contrasenaValida(v)) throw new Error(MENSAJE_VALOR);
     } else if (!(id.startsWith('smtp:') ? VALOR_SMTP : VALOR_VALIDO).test(v)) {
       throw new Error(MENSAJE_VALOR);
     }

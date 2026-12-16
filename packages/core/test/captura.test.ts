@@ -4,6 +4,7 @@ import {
   ATAJO_CAPTURA_POR_DEFECTO,
   CambiosCapturaSchema,
   CapturaConfigSchema,
+  GrabacionConfigSchema,
   ConfigSchema,
   esAtajoCaptura,
   motivoAtajoCaptura,
@@ -11,16 +12,25 @@ import {
 
 describe('configuración de la captura (D35)', () => {
   it('por defecto no hay atajo global y el formato es PNG', () => {
-    expect(ConfigSchema.parse({}).captura).toEqual({ atajo: null, formato: 'png' });
+    expect(ConfigSchema.parse({}).captura).toEqual({
+      atajo: null,
+      atajoTexto: null,
+      formato: 'png',
+    });
   });
 
   it('un valor raro cae al por defecto sin dañar el resto del config', () => {
     const c = ConfigSchema.parse({ captura: { atajo: 'cualquier cosa', formato: 'bmp' } });
-    expect(c.captura).toEqual({ atajo: null, formato: 'png' });
+    expect(c.captura).toEqual({ atajo: null, atajoTexto: null, formato: 'png' });
     expect(CapturaConfigSchema.parse({ atajo: 'Ctrl+Alt+Shift+S', formato: 'jpg' })).toEqual({
       atajo: 'Ctrl+Alt+Shift+S',
+      atajoTexto: null,
       formato: 'jpg',
     });
+    // El atajo de «capturar y leer» raro también cae a null sin tocar el otro.
+    expect(
+      CapturaConfigSchema.parse({ atajo: 'Ctrl+Alt+Shift+S', atajoTexto: 'Ctrl+C' }).atajoTexto,
+    ).toBeNull();
   });
 
   it('el atajo necesita modificador y tecla, sin repetir ni aceptar otra cosa', () => {
@@ -105,5 +115,52 @@ describe('Plataforma.capturaDisponible', () => {
     expect(await f.capturaDisponible()).toEqual({ disponible: true, permiso: 'no_aplica' });
     f.estadoCaptura = { disponible: true, permiso: 'denegado' };
     expect(await f.capturaDisponible()).toEqual({ disponible: true, permiso: 'denegado' });
+  });
+});
+
+describe('configuración de la grabación (G2g)', () => {
+  it('por defecto: 30 fps, calidad media, cuenta atrás, sin audio ni micrófono y con topes', () => {
+    expect(ConfigSchema.parse({}).grabacion).toEqual({
+      fps: 30,
+      calidad: 'media',
+      cuentaAtras: true,
+      audioSistema: false,
+      microfono: false,
+      microfonoId: null,
+      atajoDetener: 'Ctrl+Shift+F9',
+      maxMinutos: 60,
+      maxMb: 2048,
+      excluirWolf: true,
+      resolucion: 'original',
+      agrandar: false,
+      formato: 'webm',
+      camara: false,
+      camaraEsquina: 'inf-der',
+      camaraTamano: 'pequena',
+    });
+  });
+
+  it('un valor raro cae al de fábrica campo a campo sin dañar el resto', () => {
+    const c = GrabacionConfigSchema.parse({
+      fps: 25,
+      calidad: 'ultra',
+      cuentaAtras: 'si',
+      atajoDetener: 'S',
+      maxMinutos: 100000,
+      maxMb: 3,
+      microfonoId: 5,
+      audioSistema: true,
+    });
+    expect(c).toMatchObject({
+      fps: 30,
+      calidad: 'media',
+      cuentaAtras: true,
+      atajoDetener: 'Ctrl+Shift+F9',
+      maxMinutos: 60,
+      maxMb: 2048,
+      microfonoId: null,
+      audioSistema: true,
+    });
+    expect(ConfigSchema.parse({ grabacion: 'x' }).grabacion.fps).toBe(30);
   });
 });

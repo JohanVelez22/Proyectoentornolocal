@@ -1,0 +1,115 @@
+{
+  "version": 1,
+  "fecha": "2026-12-14",
+  "fuente": "https://ollama.com/library",
+  "margenDisco": { "factor": 1.1, "fijoBytes": 5000000000 },
+  "niveles": [
+    {
+      "id": "ligero",
+      "modelos": [
+        {
+          "nombre": "qwen3.5:2b",
+          "uso": "chat",
+          "bytes": 2700000000,
+          "ramMinGb": 8,
+          "vramMinGb": 4,
+          "idiomas": "multilingue",
+          "herramientas": true
+        },
+        {
+          "nombre": "nomic-embed-text",
+          "uso": "incrustaciones",
+          "bytes": 274000000,
+          "ramMinGb": 4,
+          "vramMinGb": null,
+          "idiomas": "ingles",
+          "herramientas": false
+        }
+      ]
+    },
+    {
+      "id": "equilibrado",
+      "modelos": [
+        {
+          "nombre": "qwen3.5:9b",
+          "uso": "chat",
+          "bytes": 6600000000,
+          "ramMinGb": 16,
+          "vramMinGb": 8,
+          "idiomas": "multilingue",
+          "herramientas": true
+        },
+        {
+          "nombre": "gemma4:e4b",
+          "uso": "chat",
+          "bytes": 6600000000,
+          "ramMinGb": 16,
+          "vramMinGb": 8,
+          "idiomas": "multilingue",
+          "herramientas": true,
+          "alternativa": true
+        },
+        {
+          "nombre": "qwen2.5-coder:7b",
+          "uso": "codigo",
+          "bytes": 4700000000,
+          "ramMinGb": 16,
+          "vramMinGb": 6,
+          "idiomas": "multilingue",
+          "herramientas": true
+        },
+        {
+          "nombre": "bge-m3",
+          "uso": "incrustaciones",
+          "bytes": 1200000000,
+          "ramMinGb": 8,
+          "vramMinGb": null,
+          "idiomas": "multilingue",
+          "herramientas": false
+        }
+      ]
+    },
+    {
+      "id": "potente",
+      "modelos": [
+        {
+          "nombre": "gpt-oss:20b",
+          "uso": "chat",
+          "bytes": 14000000000,
+          "ramMinGb": 32,
+          "vramMinGb": 16,
+          "idiomas": "multilingue",
+          "herramientas": true
+        },
+        {
+          "nombre": "gemma4:26b",
+          "uso": "chat",
+          "bytes": 16000000000,
+          "ramMinGb": 32,
+          "vramMinGb": 20,
+          "idiomas": "multilingue",
+          "herramientas": true,
+          "alternativa": true
+        },
+        {
+          "nombre": "qwen3-coder:30b",
+          "uso": "codigo",
+          "bytes": 19000000000,
+          "ramMinGb": 32,
+          "vramMinGb": 24,
+          "idiomas": "multilingue",
+          "herramientas": true
+        },
+        {
+          "nombre": "bge-m3",
+          "uso": "incrustaciones",
+          "bytes": 1200000000,
+          "ramMinGb": 8,
+          "vramMinGb": null,
+          "idiomas": "multilingue",
+          "herramientas": false
+        }
+      ]
+    }
+  ]
+}

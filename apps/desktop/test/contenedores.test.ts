@@ -223,6 +223,9 @@ const C1: Contenedor = {
   detalle: 'Up',
   puertos: [],
   proyectoCompose: null,
+  servicioCompose: null,
+  carpetaCompose: null,
+  enlaces: [],
   codigoSalida: null,
 };
 

@@ -1,12 +1,15 @@
 <script setup lang="ts">
-import { Play, Server, Stop } from '@vicons/ionicons5';
-import { NButton, NCard, NIcon, NSkeleton, NSpace, NTab, NTabs } from 'naive-ui';
-import { computed, onMounted, ref } from 'vue';
+import { CheckmarkCircleOutline, Play, Server, Stop } from '@vicons/ionicons5';
+import { NButton, NIcon, NSkeleton, NSpace, NTooltip } from 'naive-ui';
+import { computed, onMounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import type { ServicioVersiones } from '../../shared/api';
 import { api } from '../api';
 import DialogoLimpiarVersiones from '../componentes/DialogoLimpiarVersiones.vue';
-import FilaInstalar from '../componentes/FilaInstalar.vue';
+import SubPestanas from '../componentes/SubPestanas.vue';
+import CabeceraGrupo from '../componentes/CabeceraGrupo.vue';
+import SeccionLenguajes from '../componentes/SeccionLenguajes.vue';
+import SeccionSinInstalar from '../componentes/SeccionSinInstalar.vue';
 import TarjetaHerramienta from '../componentes/TarjetaHerramienta.vue';
 import TarjetaServicio from '../componentes/TarjetaServicio.vue';
 import VersionesServicio from '../componentes/VersionesServicio.vue';
@@ -15,11 +18,15 @@ import { useAccion } from '../composables/useAccion';
 import { useFoco } from '../composables/useFoco';
 import EstadoVacio from '../componentes/EstadoVacio.vue';
 import { textos } from '../i18n';
-import { useServicios, type GrupoServicios, type InstalableCatalogo } from '../stores/servicios';
+import { useServicios, type CategoriaUi, type GrupoServicios } from '../stores/servicios';
 import { useTuneles } from '../stores/tuneles';
 import { esServicioConVersiones, useVersiones } from '../stores/versiones';
+import { resumenServicios } from '../utilidades/gruposServicios';
+import { avisoIniciarTodo } from '../utilidades/iniciarTodo';
+import EnlaceManual from '../componentes/EnlaceManual.vue';
 
 const t = textos.servicios;
+const tp = textos.p11b;
 const servicios = useServicios();
 const tuneles = useTuneles();
 const { ejecutar, ocupado } = useAccion();
@@ -54,30 +61,18 @@ function elegirServicioVersiones(s: ServicioVersiones): void {
   void router.push({ name: 'servicios.versiones', params: { servicio: s } });
 }
 
-/** Filas de "Instalar", agrupadas para que la lista larga se lea de un vistazo. */
-const gruposInstalar: { titulo: string; servicios: InstalableCatalogo[] }[] = [
-  { titulo: textos.instalar.grupos.web, servicios: ['nginx', 'php'] },
-  {
-    titulo: textos.instalar.grupos.bd,
-    servicios: ['mysql', 'mariadb', 'postgresql', 'redis', 'mongodb', 'mongosh'],
-  },
-  {
-    titulo: textos.instalar.grupos.otros,
-    servicios: [
-      'mailpit',
-      'smtp4dev',
-      'inbucket',
-      'papercut',
-      'ollama',
-      'meilisearch',
-      'cloudflared',
-    ],
-  },
-];
+/** La categoría interna `herramientas` se muestra como «Complementos» (no es la pantalla Herramientas). */
+function claveGrupo(c: CategoriaUi): Exclude<CategoriaUi, 'herramientas'> | 'complementos' {
+  return c === 'herramientas' ? 'complementos' : c;
+}
+
 const seccionInstalar = ref<HTMLElement | null>(null);
 const limpiando = ref(false);
 
-/** Grupos con algo que mostrar; Herramientas siempre está (Composer y Adminer). */
+/**
+ * Categorías del grupo «Servicios». Complementos siempre está (Adminer y phpMyAdmin); Composer
+ * no es un servicio: va con los lenguajes y herramientas, o en «Sin instalar» si falta.
+ */
 const grupos = computed<GrupoServicios[]>(() => {
   const res = [...servicios.grupos];
   if (!res.some((g) => g.categoria === 'herramientas')) {
@@ -85,11 +80,29 @@ const grupos = computed<GrupoServicios[]>(() => {
   }
   return res;
 });
-const administrables = computed(() => servicios.visibles.filter((s) => s.estado !== 'externo'));
+/** Contadores del grupo «Servicios»: cuántos hay, en marcha y con error. */
+const resumenGrupo = computed(() => resumenServicios(servicios.visibles));
+/** Hasta que se sabe qué hay instalado se pintan esqueletos, nunca tarjetas que luego desaparecen. */
+const listo = computed(() => servicios.cargado && servicios.instaladosListos);
+/** Sin ningún servicio (ni propio ni externo): el único caso con estado vacío. */
+const sinNingunServicio = computed(
+  () => listo.value && servicios.nadaInstalado && servicios.externos.length === 0,
+);
+/** Solo hay motores externos: franja en vez de estado vacío. */
+const soloExternos = computed(
+  () => listo.value && servicios.nadaInstalado && servicios.externos.length > 0,
+);
+/** «¿Otra versión o cambiar la versión?»: la pestaña Versiones, con el último servicio elegido. */
+function irAVersiones(): void {
+  cambiarPestana('versiones');
+}
+function irAInstalarWeb(): void {
+  void router.push({ name: 'servicios.versiones', params: { servicio: 'nginx' } });
+}
 // "Detener todo" también cierra los túneles: se habilita si hay alguno abierto.
 const algunoEncendido = computed(
   () =>
-    administrables.value.some((s) => s.estado === 'encendido' || s.estado === 'iniciando') ||
+    servicios.visibles.some((s) => s.estado === 'encendido' || s.estado === 'iniciando') ||
     Object.values(tuneles.porSitio).some((t) => t.estado === 'activo' || t.estado === 'iniciando'),
 );
 
@@ -110,118 +123,186 @@ function irAInstalar(): void {
 onMounted(() => {
   void ejecutar('preferencias', () => servicios.cargarPreferencias());
 });
+// Al volver de Versiones (donde se instala y desinstala) se vuelve a leer qué lenguajes hay.
+watch(pestana, (p) => {
+  if (p === 'servicios') {
+    void servicios.cargarHerramientas?.();
+    void servicios.cargarLenguajesSistema?.();
+  }
+});
 </script>
 
 <template>
-  <NTabs
-    :value="pestana"
-    type="line"
-    size="small"
-    class="pestanas"
-    :aria-label="t.titulo"
-    @update:value="cambiarPestana"
-  >
-    <NTab name="servicios">{{ textos.versiones.pestanaServicios }}</NTab>
-    <NTab name="versiones">{{ textos.versiones.pestana }}</NTab>
-    <NTab name="php">{{ textos.nav.php }}</NTab>
-  </NTabs>
+  <SubPestanas
+    :model-value="pestana"
+    :opciones="[
+      { value: 'servicios', label: textos.versiones.pestanaServicios },
+      { value: 'versiones', label: textos.versiones.pestana },
+      { value: 'php', label: textos.nav.php },
+    ]"
+    :etiqueta="t.titulo"
+    @update:model-value="cambiarPestana"
+  />
   <Php v-if="pestana === 'php'" />
   <template v-else-if="pestana === 'versiones'">
     <VersionesServicio :servicio="servicioVersiones" @elegir="elegirServicioVersiones" />
     <div class="limpieza">
-      <NButton size="small" secondary @click="limpiando = true">
+      <NButton size="small" ghost @click="limpiando = true">
         {{ textos.versiones.limpieza.boton }}
       </NButton>
     </div>
     <DialogoLimpiarVersiones v-model:show="limpiando" @limpiado="recargarVersiones" />
   </template>
   <div v-else class="servicios">
-    <div class="barra">
-      <p class="descripcion">{{ t.descripcion }}</p>
-      <NSpace size="small" :wrap="false">
-        <NButton
-          size="small"
-          :disabled="!administrables.length || ocupado('detenerTodo')"
-          :loading="ocupado('iniciarTodo')"
-          type="primary"
-          @click="iniciarTodo"
-        >
-          <template #icon
-            ><NIcon><Play /></NIcon
-          ></template>
-          {{ textos.acciones.iniciarTodo }}
-        </NButton>
-        <NButton
-          size="small"
-          secondary
-          :disabled="!algunoEncendido || ocupado('iniciarTodo')"
-          :loading="ocupado('detenerTodo')"
-          @click="detenerTodo"
-        >
-          <template #icon
-            ><NIcon><Stop /></NIcon
-          ></template>
-          {{ textos.acciones.detenerTodo }}
-        </NButton>
-      </NSpace>
+    <div class="wc-cabecera-vista">
+      <p class="wc-descripcion-vista">{{ t.descripcion }} <EnlaceManual /></p>
+      <!-- R-01: sin ningún servicio solo queda el estado vacío de abajo (sin «Iniciar/Detener todo»
+           apagados ni «No hay nada pendiente», que lo contradecían). -->
+      <div
+        v-if="!sinNingunServicio"
+        class="acciones wc-acciones-vista"
+        data-testid="acciones-servicios"
+      >
+        <!--
+          Segunda pasada del 15 dic: cada botón solo aparece si puede hacer algo (antes quedaban
+          los dos apagados sobre tres líneas de explicación). Sin nada que encender, una línea lo
+          dice y el detalle queda al pasar por encima o al enfocarla.
+        -->
+        <NSpace v-if="servicios.resumen.porArrancar || algunoEncendido" size="small" justify="end">
+          <NButton
+            v-if="servicios.resumen.porArrancar"
+            size="small"
+            :disabled="ocupado('detenerTodo')"
+            :loading="ocupado('iniciarTodo')"
+            type="primary"
+            @click="iniciarTodo"
+          >
+            <template #icon
+              ><NIcon><Play /></NIcon
+            ></template>
+            {{ textos.acciones.iniciarTodo }}
+          </NButton>
+          <NButton
+            v-if="algunoEncendido"
+            size="small"
+            type="error"
+            ghost
+            :disabled="ocupado('iniciarTodo')"
+            :loading="ocupado('detenerTodo')"
+            data-testid="detener-todo"
+            @click="detenerTodo"
+          >
+            <template #icon
+              ><NIcon><Stop /></NIcon
+            ></template>
+            {{ textos.acciones.detenerTodo }}
+          </NButton>
+        </NSpace>
+        <NTooltip v-if="avisoIniciarTodo(servicios.resumen.porArrancar)" :width="320">
+          <template #trigger>
+            <span class="aviso-nada" role="status" tabindex="0">
+              <NIcon :size="14" aria-hidden="true"><CheckmarkCircleOutline /></NIcon>
+              {{ textos.p11e.servicios.nadaPendiente }}
+              <span class="wc-solo-lector">{{ t.sinParaEncenderTodo }}</span>
+            </span>
+          </template>
+          {{ t.sinParaEncenderTodo }}
+        </NTooltip>
+      </div>
     </div>
 
-    <EstadoVacio
-      v-if="servicios.cargado && servicios.nadaInstalado"
-      marco
-      :icono="Server"
-      :titulo="textos.estadosVacios.serviciosVacio.titulo"
-      :texto="textos.estadosVacios.serviciosVacio.texto"
-    >
-      <NButton size="small" type="primary" @click="irAInstalar">
-        {{ textos.estadosVacios.serviciosVacio.accion }}
-      </NButton>
-    </EstadoVacio>
+    <!-- 1. Servicios: lo que queda en marcha (web, PHP, bases de datos, correo, IA). -->
+    <section class="grupo-pantalla" aria-labelledby="grupo-servicios" data-testid="grupo-servicios">
+      <CabeceraGrupo
+        id="grupo-servicios"
+        :titulo="tp.servicios.titulo"
+        :ayuda="resumenGrupo.conError ? tp.servicios.conErrorAyuda : tp.servicios.ayuda"
+        :contador="
+          listo && servicios.resumen.propios > 0
+            ? tp.servicios.enMarcha(servicios.resumen.encendidos, servicios.resumen.propios)
+            : undefined
+        "
+        :alerta="
+          listo && resumenGrupo.conError ? tp.servicios.conError(resumenGrupo.conError) : undefined
+        "
+      />
 
-    <!-- Mientras llega la primera foto se reserva el espacio de las tarjetas (sin saltos). -->
-    <section v-if="!servicios.cargado" class="grupo" aria-busy="true">
-      <NSkeleton text :width="120" class="esqueleto-titulo" />
-      <div class="rejilla">
-        <NSkeleton v-for="n in 3" :key="n" :height="148" :sharp="false" class="esqueleto" />
-      </div>
-    </section>
-
-    <template v-else>
-      <section
-        v-for="g in grupos"
-        :key="g.categoria"
-        class="grupo"
-        :aria-labelledby="`grupo-${g.categoria}`"
+      <EstadoVacio
+        v-if="sinNingunServicio"
+        marco
+        :icono="Server"
+        :titulo="textos.estadosVacios.serviciosVacio.titulo"
+        :texto="textos.estadosVacios.serviciosVacio.texto"
       >
-        <header class="cabeza-grupo">
-          <h2 :id="`grupo-${g.categoria}`">{{ t.grupos[g.categoria] }}</h2>
-          <small>{{ t.gruposAyuda[g.categoria] }}</small>
-        </header>
-        <div class="rejilla" aria-live="polite">
-          <TarjetaServicio v-for="s in g.servicios" :key="s.id" :servicio="s" />
-          <template v-if="g.categoria === 'herramientas'">
-            <TarjetaHerramienta herramienta="composer" />
-            <TarjetaHerramienta herramienta="adminer" />
-            <TarjetaHerramienta herramienta="phpmyadmin" />
-          </template>
-        </div>
-      </section>
-    </template>
+        <NButton size="small" type="primary" @click="irAInstalar">
+          {{ textos.estadosVacios.serviciosVacio.accion }}
+        </NButton>
+      </EstadoVacio>
 
-    <section ref="seccionInstalar" class="instalar">
-      <NCard size="small" class="tarjeta-instalar">
-        <template #header>
-          <div class="cabeza-instalar">
-            <span>{{ textos.instalar.titulo }}</span>
-            <small>{{ textos.instalar.descripcion }}</small>
-          </div>
-        </template>
-        <div v-for="g in gruposInstalar" :key="g.titulo" class="bloque-instalar">
-          <h3 class="subtitulo">{{ g.titulo }}</h3>
-          <FilaInstalar v-for="s in g.servicios" :key="s" :servicio="s" />
+      <!-- Solo hay motores externos: una franja guía hacia lo que falta (no un estado vacío). -->
+      <div v-if="soloExternos" class="franja" role="note">
+        <NIcon :size="18" aria-hidden="true"><Server /></NIcon>
+        <span class="franja-texto">{{ t.franjaExternos.texto }}</span>
+        <NButton size="small" type="primary" @click="irAInstalarWeb">
+          {{ t.franjaExternos.accion }}
+        </NButton>
+      </div>
+
+      <!-- Mientras llega la primera foto se reserva el espacio de las tarjetas (sin saltos). -->
+      <div v-if="!listo" class="categoria" aria-busy="true">
+        <NSkeleton text :width="120" class="esqueleto-titulo" />
+        <div class="wc-rejilla-tarjetas wc-rejilla-tarjetas--estrecha">
+          <NSkeleton v-for="n in 3" :key="n" :height="168" :sharp="false" class="esqueleto" />
         </div>
-      </NCard>
+      </div>
+
+      <template v-else>
+        <div
+          v-for="g in grupos"
+          :key="g.categoria"
+          class="categoria"
+          role="group"
+          :aria-labelledby="`grupo-${g.categoria}`"
+        >
+          <header class="cabeza-grupo">
+            <h3 :id="`grupo-${g.categoria}`">{{ t.grupos[claveGrupo(g.categoria)] }}</h3>
+            <small>{{ t.gruposAyuda[claveGrupo(g.categoria)] }}</small>
+          </header>
+          <div class="wc-rejilla-tarjetas wc-rejilla-tarjetas--estrecha" aria-live="polite">
+            <TarjetaServicio v-for="s in g.servicios" :key="s.id" :servicio="s" />
+            <template v-if="g.categoria === 'herramientas'">
+              <TarjetaHerramienta herramienta="adminer" />
+              <TarjetaHerramienta herramienta="phpmyadmin" />
+            </template>
+          </div>
+        </div>
+        <!-- Motores que corren fuera de WolfCore Dev, en su propia franja. -->
+        <div
+          v-if="servicios.externos.length"
+          class="categoria externos"
+          role="group"
+          aria-labelledby="grupo-externos"
+        >
+          <header class="cabeza-grupo">
+            <h3 id="grupo-externos">{{ t.externos.titulo }}</h3>
+            <small>{{ t.externos.ayuda }}</small>
+          </header>
+          <div class="wc-rejilla-tarjetas wc-rejilla-tarjetas--estrecha" aria-live="polite">
+            <TarjetaServicio v-for="s in servicios.externos" :key="s.id" :servicio="s" />
+          </div>
+        </div>
+      </template>
     </section>
+
+    <!-- 2. Lenguajes y herramientas instalados: sin iniciar ni detener, con acceso a Versiones. -->
+    <SeccionLenguajes class="grupo-pantalla">
+      <template #composer><TarjetaHerramienta herramienta="composer" /></template>
+    </SeccionLenguajes>
+
+    <!-- 3. Sin instalar: tarjetas compactas; «Instalar» lleva a la pantalla exacta. -->
+    <div ref="seccionInstalar" class="grupo-pantalla instalar">
+      <SeccionSinInstalar @versiones="irAVersiones" />
+    </div>
   </div>
 </template>
 
@@ -229,87 +310,89 @@ onMounted(() => {
 .limpieza {
   display: flex;
   justify-content: flex-end;
-  margin-top: 12px;
+  margin-top: var(--wc-esp-3);
 }
-.pestanas {
-  margin-bottom: 14px;
-}
-.barra {
+.acciones {
   display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--wc-esp-2);
+}
+.envoltura-motivo {
+  display: inline-flex;
+}
+.aviso-nada {
+  display: inline-flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  margin-bottom: 18px;
+  gap: var(--wc-esp-1);
+  border-radius: var(--wc-radio-sm);
+  font-size: var(--wc-texto-sm);
+  color: var(--wc-texto-secundario);
+  white-space: nowrap;
 }
-.descripcion {
-  margin: 0;
-  opacity: 0.75;
+.aviso-nada:focus-visible {
+  outline: 2px solid var(--acento);
+  outline-offset: 2px;
 }
-.grupo {
-  margin-bottom: 22px;
+/* Con poco ancho las acciones bajan bajo la descripción: todo a la izquierda, como el resto de la cabecera. */
+@media (max-width: 1100px) {
+  .acciones {
+    align-items: flex-start;
+  }
+}
+.grupo-pantalla {
+  margin-bottom: var(--wc-esp-8);
+}
+.categoria {
+  margin-bottom: var(--wc-esp-4);
+}
+.categoria:last-child {
+  margin-bottom: 0;
 }
 .cabeza-grupo {
   display: flex;
   align-items: baseline;
   flex-wrap: wrap;
-  gap: 4px 10px;
-  margin-bottom: 10px;
+  gap: var(--wc-esp-1) var(--wc-esp-2);
+  margin-bottom: var(--wc-esp-2);
 }
-.cabeza-grupo h2 {
+.cabeza-grupo h3 {
   margin: 0;
-  font-size: 12px;
+  font-size: var(--wc-texto-xs);
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.06em;
   opacity: 0.75;
 }
 .cabeza-grupo small {
-  font-size: 12px;
+  font-size: var(--wc-texto-xs);
   opacity: 0.72;
 }
-.rejilla {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-  gap: 14px;
-}
+/* Rejilla de tarjetas: `.wc-rejilla-tarjetas` (estilos.css), la misma que Correo, Herramientas y Agentes. */
 .esqueleto {
-  border-radius: 12px;
+  border-radius: var(--wc-radio-lg);
 }
+.franja {
+  display: flex;
+  align-items: center;
+  gap: var(--wc-esp-3);
+  min-height: 56px;
+  margin-bottom: var(--wc-esp-4);
+  padding: 0 var(--wc-esp-4);
+  border: 1px solid rgba(var(--acento-rgb), 0.35);
+  border-radius: var(--wc-radio-md);
+  background: rgba(var(--acento-rgb), 0.06);
+}
+.franja-texto {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--wc-texto-sm);
+}
+
 .esqueleto-titulo {
-  margin-bottom: 10px;
-}
-.vacio {
-  margin-bottom: 14px;
-  padding: 32px 0 24px;
-  border: 1px dashed rgba(128, 128, 128, 0.3);
-  border-radius: 12px;
+  margin-bottom: var(--wc-esp-2);
 }
 .instalar {
-  margin-top: 24px;
-  scroll-margin-top: 12px;
-}
-.tarjeta-instalar {
-  border-radius: 12px;
-}
-.cabeza-instalar {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-.cabeza-instalar small {
-  font-size: 12px;
-  font-weight: 400;
-  opacity: 0.72;
-}
-.bloque-instalar + .bloque-instalar {
-  margin-top: 14px;
-}
-.subtitulo {
-  margin: 0 0 2px;
-  font-size: 11px;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  opacity: 0.72;
+  scroll-margin-top: var(--wc-esp-3);
 }
 </style>

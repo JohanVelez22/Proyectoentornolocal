@@ -26,13 +26,16 @@ import type {
  *   `limpieza.ruta_vetada`. Antes de empezar a borrar, eso aborta la ejecución entera; si aparece
  *   a mitad, se marca esa categoría y se sigue con las demás. Un `.env` o un FlyEnv suelto dentro
  *   de una raíz válida no se toca y se cuenta como saltado.
- * - Con el navegador abierto su caché queda bloqueada; se comprueba otra vez antes de cada raíz.
- *   Si no se puede saber, se trata como abierto.
+ * - Con el navegador abierto su caché queda bloqueada; se comprueba otra vez antes de cada raíz
+ *   (con la consulta vigente, ver abajo). Si no se puede saber, se trata como abierto.
  * - Nada ocurre solo: `analizar` solo lee y `limpiar` exige `confirmado === true` y un análisis
  *   previo reciente de cada categoría. Solo se borra lo que ya cumplía la regla de edad en el
  *   momento del análisis.
- * - Archivos en uso (EBUSY, EPERM, EACCES): se saltan y se cuentan. Hay un tope de archivos por
- *   ejecución y se puede cancelar.
+ * - Archivos en uso (EBUSY, EPERM, EACCES): se saltan y se cuentan; en el análisis, lo que no se
+ *   puede leer se cuenta en `ilegibles`. Hay un tope de archivos por ejecución, topes de entradas
+ *   recorridas y de tiempo por categoría (`LIMITES_RECORRIDO`), y se puede cancelar.
+ * - La consulta de navegadores abiertos (lenta en Windows) se comparte entre categorías y vale
+ *   `VIGENCIA_NAVEGADORES_MS`; pasado ese tiempo se repite.
  * - Cada ejecución deja un registro de texto en la carpeta de registros de WolfCore Dev, escrito
  *   por lotes: cada lote se anota ANTES de borrarlo (y las carpetas vacías que se quitan, después);
  *   si no se puede escribir, se deja de borrar.
@@ -74,6 +77,36 @@ export const LOTE_REGISTRO = 200;
 export const MAX_SIN_ANOTAR = 1000;
 /** Carpetas vacías quitadas que se listan por raíz; después, solo la cuenta. */
 export const MAX_CARPETAS_REGISTRO = 1000;
+
+/**
+ * Topes del recorrido, para que ni el análisis ni la limpieza se queden «pensando» sin fin en un
+ * TEMP enorme (cachés de npm, Playwright, node_modules descomprimidos…), donde casi nada cumple la
+ * regla de edad pero todo se recorre. Al llegar a un tope la categoría se da por cortada
+ * (`truncado`) con lo contado hasta ahí; la limpieza deja el resto para la siguiente vez.
+ */
+export interface LimitesRecorrido {
+  /** Entradas (archivos y carpetas) que se miran como mucho en una categoría. */
+  entradasPorCategoria: number;
+  /** Tiempo máximo del análisis de una categoría. */
+  msAnalisisPorCategoria: number;
+  /** Tiempo máximo de la limpieza de una categoría. */
+  msLimpiezaPorCategoria: number;
+}
+export const LIMITES_RECORRIDO: LimitesRecorrido = {
+  entradasPorCategoria: 400_000,
+  msAnalisisPorCategoria: 45_000,
+  msLimpiezaPorCategoria: 180_000,
+};
+
+/**
+ * Cuánto vale la última consulta de navegadores abiertos. En Windows listar los procesos tarda
+ * varios segundos; sin esto se consultaba una vez por categoría y otra por cada carpeta de caché
+ * (Chrome con tres perfiles = nueve consultas), y la limpieza parecía colgada entre medias.
+ */
+export const VIGENCIA_NAVEGADORES_MS = 5_000;
+
+/** Cada cuánto se avisa del avance de una categoría que todavía se está analizando. */
+export const INTERVALO_AVANCE_ANALISIS_MS = 250;
 
 /** Únicas carpetas de un perfil de navegador que se limpian. */
 const CARPETAS_CACHE = new Set(['cache', 'code cache', 'gpucache', 'cache2']);
@@ -168,8 +201,13 @@ export interface ResumenCategoria {
   borrado: 'papelera' | 'definitivo';
   /** Tamaño por carpeta (una por cada ruta aceptada de la categoría). */
   carpetas: CarpetaAnalizada[];
-  /** true si el análisis se cortó en el tope de archivos. */
+  /** true si el análisis se cortó en un tope (archivos, entradas recorridas o tiempo). */
   truncado: boolean;
+  /**
+   * Carpetas o archivos que no se pudieron leer (sin permiso, en uso: EPERM, EACCES, EBUSY…). No
+   * frenan el análisis: se saltan y se cuentan.
+   */
+  ilegibles: number;
 }
 
 export interface ResultadoCategoriaLimpieza {
@@ -179,6 +217,8 @@ export interface ResultadoCategoriaLimpieza {
   saltados: number;
   motivos: Partial<Record<MotivoSaltoLimpieza, number>>;
   bloqueada: BloqueoLimpieza | null;
+  /** true si la categoría se cortó en un tope de entradas o de tiempo (queda resto). */
+  cortada: boolean;
 }
 
 export interface ResultadoLimpiezaDisco {
@@ -190,7 +230,7 @@ export interface ResultadoLimpiezaDisco {
   saltados: number;
   categorias: ResultadoCategoriaLimpieza[];
   cancelado: boolean;
-  /** true si se llegó al tope de archivos de la ejecución. */
+  /** true si se llegó al tope de archivos de la ejecución o alguna categoría se cortó en un tope. */
   truncado: boolean;
   /** Ruta del registro de lo borrado. */
   registro: string;
@@ -205,6 +245,22 @@ export interface RegistroLimpieza {
   ruta: string;
   escribir(texto: string): Promise<void>;
   cerrar(): Promise<void>;
+}
+
+/**
+ * Avance de la limpieza en curso (evento `limpieza:progreso`): lo ya procesado, acumulado. El
+ * total lo conoce quien pidió la limpieza (el análisis que acaba de ver), así que aquí solo se
+ * cuenta lo hecho: archivos borrados, saltados y bytes liberados.
+ */
+export interface ProgresoLimpiezaDisco {
+  /** Archivos ya borrados o enviados a la papelera. */
+  archivos: number;
+  /** Archivos que se miraron y se dejaron (en uso, protegidos, cambiados…). */
+  saltados: number;
+  /** Bytes liberados hasta ahora. */
+  bytes: number;
+  /** Categoría en la que se está trabajando. */
+  categoria: CategoriaLimpieza;
 }
 
 export interface DepsLimpiezaDisco {
@@ -228,9 +284,56 @@ export interface DepsLimpiezaDisco {
   borrar?: (ruta: string) => Promise<void>;
   /** Cómo se abre el registro (por defecto, un archivo nuevo; las pruebas simulan fallos). */
   abrirRegistro?: (destino: string) => Promise<RegistroLimpieza>;
+  /** Avance de la limpieza (en la aplicación, el evento `limpieza:progreso`); no afecta a lo que se borra. */
+  progreso?: (p: ProgresoLimpiezaDisco) => void;
   /** Se llama justo antes de comprobar y borrar cada archivo (solo lo usan las pruebas). */
   antesDeBorrar?: (ruta: string) => Promise<void> | void;
+  /** Cada categoría del análisis al terminar (en la aplicación, el evento `limpieza:analisis`). */
+  avanceAnalisis?: (a: AvanceAnalisisLimpieza) => void;
+  /** Paralelismo del análisis (por defecto `CONCURRENCIA_ANALISIS`; las pruebas lo miden). */
+  concurrencia?: Partial<ConcurrenciaAnalisis>;
+  /** Topes del recorrido (por defecto `LIMITES_RECORRIDO`; las pruebas los bajan). */
+  limites?: Partial<LimitesRecorrido>;
+  /**
+   * Reloj de los topes de tiempo, de la vigencia de la consulta de navegadores y del avance (por
+   * defecto `Date.now`). Distinto de `ahora`, que es la referencia de edad de los archivos.
+   */
+  reloj?: () => number;
 }
+
+/** Cuánto trabajo en paralelo hace el análisis (solo lee: no afecta a lo que se borra). */
+export interface ConcurrenciaAnalisis {
+  /** Categorías analizadas a la vez. */
+  categorias: number;
+  /** Carpetas leídas a la vez dentro de una categoría. */
+  carpetas: number;
+  /** Entradas de una carpeta clasificadas a la vez (lstat de archivos). */
+  entradas: number;
+}
+export const CONCURRENCIA_ANALISIS: ConcurrenciaAnalisis = {
+  categorias: 4,
+  carpetas: 8,
+  entradas: 32,
+};
+
+/**
+ * Una categoría del análisis ya terminada (evento `limpieza:analisis`): llega apenas acaba, sin
+ * esperar a las demás, para que la pantalla las vaya mostrando con su tamaño.
+ */
+export interface AvanceAnalisisLimpieza {
+  resumen: ResumenCategoria;
+  /** Categorías terminadas hasta ahora (incluida esta si ya terminó) y las que se analizan en total. */
+  hechas: number;
+  total: number;
+  /**
+   * true: la categoría sigue analizándose y `resumen` es lo contado hasta ahora (llega cada
+   * `INTERVALO_AVANCE_ANALISIS_MS` como mucho). Al terminar llega otra vez sin esta marca.
+   */
+  enCurso?: boolean;
+}
+
+/** Tiempo mínimo entre dos avisos de avance (el último de cada categoría siempre se manda). */
+export const INTERVALO_PROGRESO_LIMPIEZA_MS = 120;
 
 /** Siempre vetado, sin depender de quien configure el núcleo (y `Proyectos` en cualquier unidad). */
 const VETADAS_FIJAS = ['C:/Proyectos'];
@@ -268,6 +371,23 @@ interface Candidato {
 type Saltar = (m: MotivoSaltoLimpieza, n?: number) => void;
 
 class Cancelada extends Error {}
+/** Se llegó a un tope de entradas o de tiempo de la categoría (no es un fallo). */
+class Corte extends Error {}
+
+/** Lo que le queda a una categoría: entradas por mirar y hora límite (del `reloj`). */
+interface Presupuesto {
+  entradas: number;
+  hasta: number;
+  reloj: () => number;
+}
+
+/** Descuenta `n` entradas y comprueba el tiempo; lanza `Corte` al pasarse de cualquiera. */
+function gastar(p: Presupuesto, n: number): void {
+  p.entradas -= n;
+  if (p.entradas < 0 || p.reloj() > p.hasta) throw new Corte();
+}
+
+const codigoDe = (e: unknown): string => (e as { code?: string } | null)?.code ?? '';
 
 const ultimoComponente = (r: string): string =>
   r
@@ -290,11 +410,28 @@ export class LimpiezaDisco {
   private control: AbortController | null = null;
   /** Hora del último análisis de cada categoría (la referencia de edad al limpiar). */
   private readonly analizadas = new Map<CategoriaLimpieza, number>();
+  /** Rutas de todas las categorías, leídas una vez por ejecución (no una por categoría). */
+  private rutasEjecucion: Promise<RutasCategoriaLimpieza[]> | null = null;
+  /** Última consulta de navegadores abiertos (compartida por las categorías que corren a la vez). */
+  private navegadores: { hora: number; lista: Promise<NavegadorLimpieza[] | null> } | null = null;
 
   constructor(private readonly d: DepsLimpiezaDisco) {}
 
   private ahora(): number {
     return (this.d.ahora ?? Date.now)();
+  }
+
+  private reloj(): number {
+    return (this.d.reloj ?? Date.now)();
+  }
+
+  private limites(): LimitesRecorrido {
+    return { ...LIMITES_RECORRIDO, ...this.d.limites };
+  }
+
+  private presupuesto(ms: number): Presupuesto {
+    const reloj = (): number => this.reloj();
+    return { entradas: this.limites().entradasPorCategoria, hasta: reloj() + ms, reloj };
   }
 
   /** Corta el análisis o la limpieza en curso (si la hay). */
@@ -334,7 +471,8 @@ export class LimpiezaDisco {
   }
 
   private async rutasDe(categoria: CategoriaLimpieza): Promise<RutasCategoriaLimpieza | null> {
-    const todas = await this.d.plataforma.rutasLimpieza(this.d.carpetaDatos());
+    this.rutasEjecucion ??= this.d.plataforma.rutasLimpieza(this.d.carpetaDatos());
+    const todas = await this.rutasEjecucion;
     return todas.find((c) => c.categoria === categoria) ?? null;
   }
 
@@ -462,11 +600,19 @@ export class LimpiezaDisco {
 
   /** true si está abierto o si no se puede saber (nunca se limpia a ciegas). */
   private async navegadorAbierto(n: NavegadorLimpieza): Promise<boolean> {
-    try {
-      return (await this.d.plataforma.navegadoresAbiertos()).includes(n);
-    } catch {
-      return true;
+    const hora = this.reloj();
+    if (this.navegadores === null || hora - this.navegadores.hora > VIGENCIA_NAVEGADORES_MS) {
+      this.navegadores = {
+        hora,
+        // null = no se pudo saber (se trata como abierto).
+        lista: this.d.plataforma.navegadoresAbiertos().then(
+          (l) => l,
+          () => null,
+        ),
+      };
     }
+    const lista = await this.navegadores.lista;
+    return lista === null || lista.includes(n);
   }
 
   /** ¿El archivo cumple la regla? La edad se mide respecto a `referencia` (hora del análisis). */
@@ -479,11 +625,83 @@ export class LimpiezaDisco {
   }
 
   /**
+   * Decide qué es una entrada de una carpeta ya comprobada: una subcarpeta real por la que bajar,
+   * un archivo candidato o nada (saltada o ajena a la regla). Nunca sigue enlaces. Con `withFileTypes`
+   * se evita el `lstat` de las subcarpetas y de los enlaces (el sistema ya dijo qué son: una unión
+   * o un enlace simbólico sale como enlace y se salta sin tocarlo); solo los archivos (y lo que el
+   * sistema no sabe clasificar) pasan por `lstat`, que da el tamaño y la fecha. Una subcarpeta
+   * vetada lanza `disco.ruta_vetada`.
+   */
+  private async clasificar(
+    dir: string,
+    e: Dirent,
+    regla: Regla,
+    vetos: readonly string[],
+    referencia: number,
+    excluir: ReadonlySet<string>,
+    saltar: Saltar,
+  ): Promise<{ subcarpeta: string } | { archivo: Candidato } | null> {
+    const completa = path.join(dir, e.name);
+    if (esEnv(e.name) || esAjeno(completa)) {
+      saltar('protegido');
+      return null;
+    }
+    if (e.isSymbolicLink()) {
+      saltar('enlace');
+      return null;
+    }
+    if (e.isDirectory()) return this.subcarpeta(completa, regla, vetos);
+    // Archivo o tipo desconocido: se confirma con lstat (también da tamaño y fecha). Uno que ya no
+    // existe no cuenta; uno sin permiso o en uso se salta y se cuenta.
+    const st = await lstat(completa).catch((err: unknown) => {
+      if (codigoDe(err) !== 'ENOENT') saltar('ilegible');
+      return null;
+    });
+    if (st === null) return null;
+    if (st.isSymbolicLink()) {
+      saltar('enlace');
+      return null;
+    }
+    if (st.isDirectory()) {
+      // El sistema no supo decir que era una carpeta: se comprueba que su ruta real es la esperada.
+      if (!regla.recursiva) return null;
+      const real = await realpath(completa).catch(() => null);
+      if (real === null || normalizar(real) !== normalizar(completa)) {
+        saltar('enlace');
+        return null;
+      }
+      return this.subcarpeta(real, regla, vetos);
+    }
+    if (st.isFile()) {
+      if (excluir.has(normalizar(completa))) return null;
+      if (!this.aceptaArchivo(regla, e.name, st, referencia)) return null;
+      return { archivo: { ruta: completa, bytes: st.size } };
+    }
+    saltar('enlace');
+    return null;
+  }
+
+  private subcarpeta(
+    ruta: string,
+    regla: Regla,
+    vetos: readonly string[],
+  ): { subcarpeta: string } | null {
+    if (!regla.recursiva) return null;
+    if (this.vetada(ruta, vetos)) {
+      throw new ErrorWolf('disco.ruta_vetada', 'La categoría toca una ruta protegida.', {
+        categoria: 'desconocida',
+      });
+    }
+    return { subcarpeta: ruta };
+  }
+
+  /**
    * Recorre una raíz real sin seguir enlaces, carpeta a carpeta: por cada una llama a
    * `porCarpeta` con sus archivos que pasan la regla ANTES de bajar a las subcarpetas, así que
    * la limpieza borra a medida que recorre (no hay una lista vieja de todo el árbol). Si
    * `porCarpeta` devuelve false, se para. Una subcarpeta vetada lanza `disco.ruta_vetada`.
    * `excluir`: rutas (normalizadas) que nunca se listan (el registro de esta ejecución).
+   * Es secuencial y en orden: la limpieza depende de ese orden.
    */
   private async recorrer(
     raiz: string,
@@ -493,6 +711,7 @@ export class LimpiezaDisco {
     excluir: ReadonlySet<string>,
     senal: AbortSignal,
     saltar: Saltar,
+    presupuesto: Presupuesto,
     porCarpeta: (dir: string, archivos: Candidato[]) => Promise<boolean>,
   ): Promise<void> {
     const pila = [raiz];
@@ -502,48 +721,113 @@ export class LimpiezaDisco {
       let entradas: Dirent[];
       try {
         entradas = await readdir(dir, { withFileTypes: true });
-      } catch {
-        saltar('ilegible');
+      } catch (err) {
+        if (codigoDe(err) !== 'ENOENT') saltar('ilegible');
         continue;
       }
+      gastar(presupuesto, entradas.length + 1);
       const archivos: Candidato[] = [];
       const subcarpetas: string[] = [];
       for (const e of entradas) {
-        const completa = path.join(dir, e.name);
-        if (esEnv(e.name) || esAjeno(completa)) {
-          saltar('protegido');
-          continue;
-        }
-        const st = await lstat(completa).catch(() => null);
-        if (st === null) continue;
-        if (st.isSymbolicLink()) {
-          saltar('enlace');
-          continue;
-        }
-        if (st.isDirectory()) {
-          if (!regla.recursiva) continue;
-          const real = await realpath(completa).catch(() => null);
-          if (real === null || normalizar(real) !== normalizar(completa)) {
-            saltar('enlace');
-            continue;
-          }
-          if (this.vetada(real, vetos)) {
-            throw new ErrorWolf('disco.ruta_vetada', 'La categoría toca una ruta protegida.', {
-              categoria: 'desconocida',
-            });
-          }
-          subcarpetas.push(completa);
-        } else if (st.isFile()) {
-          if (excluir.has(normalizar(completa))) continue;
-          if (!this.aceptaArchivo(regla, e.name, st, referencia)) continue;
-          archivos.push({ ruta: completa, bytes: st.size });
-        } else {
-          saltar('enlace');
-        }
+        const c = await this.clasificar(dir, e, regla, vetos, referencia, excluir, saltar);
+        if (c === null) continue;
+        if ('subcarpeta' in c) subcarpetas.push(c.subcarpeta);
+        else archivos.push(c.archivo);
       }
       if (!(await porCarpeta(dir, archivos))) return;
       for (let i = subcarpetas.length - 1; i >= 0; i--) pila.push(subcarpetas[i]!);
     }
+  }
+
+  /**
+   * Igual que `recorrer` pero para MEDIR (el análisis, que no borra): lee varias carpetas a la vez
+   * (`concurrencia.carpetas`) y, dentro de cada una, clasifica sus entradas por lotes
+   * (`concurrencia.entradas`). El orden no importa: solo cuentan los totales, y `porCarpeta` se
+   * ejecuta de una en una (JavaScript no la interrumpe), así que el tope de archivos se respeta
+   * exacto. Las mismas comprobaciones de seguridad que `recorrer` (mismo `clasificar`).
+   */
+  private async recorrerParaMedir(
+    raiz: string,
+    regla: Regla,
+    vetos: string[],
+    referencia: number,
+    senal: AbortSignal,
+    saltar: Saltar,
+    concurrencia: ConcurrenciaAnalisis,
+    presupuesto: Presupuesto,
+    porCarpeta: (dir: string, archivos: Candidato[]) => Promise<boolean>,
+  ): Promise<void> {
+    const pendientes = [raiz];
+    const vacio: ReadonlySet<string> = new Set();
+    let activas = 0;
+    let parar = false;
+    let fallo: unknown = null;
+
+    const procesar = async (dir: string): Promise<void> => {
+      if (senal.aborted) throw new Cancelada();
+      let entradas: Dirent[];
+      try {
+        entradas = await readdir(dir, { withFileTypes: true });
+      } catch (err) {
+        if (codigoDe(err) !== 'ENOENT') saltar('ilegible');
+        return;
+      }
+      if (senal.aborted) throw new Cancelada();
+      gastar(presupuesto, entradas.length + 1);
+      const archivos: Candidato[] = [];
+      const subcarpetas: string[] = [];
+      for (let i = 0; i < entradas.length; i += concurrencia.entradas) {
+        if (senal.aborted) throw new Cancelada();
+        // Una sola carpeta con cientos de miles de entradas también respeta el tope de tiempo.
+        gastar(presupuesto, 0);
+        const lote = entradas.slice(i, i + concurrencia.entradas);
+        const clasificadas = await Promise.all(
+          lote.map((e) => this.clasificar(dir, e, regla, vetos, referencia, vacio, saltar)),
+        );
+        for (const c of clasificadas) {
+          if (c === null) continue;
+          if ('subcarpeta' in c) subcarpetas.push(c.subcarpeta);
+          else archivos.push(c.archivo);
+        }
+      }
+      if (!(await porCarpeta(dir, archivos))) {
+        parar = true;
+        return;
+      }
+      // Sin `push(...subcarpetas)`: con decenas de miles de subcarpetas (un %TEMP% real) el
+      // spread agota la pila («Maximum call stack size exceeded») y el análisis entero fallaba.
+      for (const s of subcarpetas) pendientes.push(s);
+    };
+
+    await new Promise<void>((resolver, rechazar) => {
+      const lanzar = (): void => {
+        while (
+          activas < concurrencia.carpetas &&
+          pendientes.length > 0 &&
+          !parar &&
+          fallo === null
+        ) {
+          const dir = pendientes.pop()!;
+          activas++;
+          procesar(dir).then(
+            () => {
+              activas--;
+              lanzar();
+            },
+            (e: unknown) => {
+              fallo ??= e;
+              activas--;
+              lanzar();
+            },
+          );
+        }
+        if (activas === 0) {
+          if (fallo !== null) rechazar(fallo);
+          else resolver();
+        }
+      };
+      lanzar();
+    });
   }
 
   private entrar(): AbortSignal {
@@ -552,15 +836,34 @@ export class LimpiezaDisco {
     }
     this.ocupada = true;
     this.control = new AbortController();
+    // Cada ejecución lee de nuevo las rutas y los navegadores abiertos.
+    this.rutasEjecucion = null;
+    this.navegadores = null;
     return this.control.signal;
   }
 
   private salir(): void {
     this.ocupada = false;
     this.control = null;
+    this.rutasEjecucion = null;
+    this.navegadores = null;
   }
 
-  /** Lista qué se limpiaría y cuánto pesa. Solo lee: no borra ni cambia nada. */
+  /** Paralelismo efectivo del análisis (mínimo 1 en cada eje). */
+  private concurrencia(): ConcurrenciaAnalisis {
+    const c = { ...CONCURRENCIA_ANALISIS, ...this.d.concurrencia };
+    return {
+      categorias: Math.max(1, Math.floor(c.categorias)),
+      carpetas: Math.max(1, Math.floor(c.carpetas)),
+      entradas: Math.max(1, Math.floor(c.entradas)),
+    };
+  }
+
+  /**
+   * Lista qué se limpiaría y cuánto pesa. Solo lee: no borra ni cambia nada. Las categorías se
+   * analizan a la vez (con un tope) y cada una se avisa al terminar (`avanceAnalisis`); el
+   * resultado conserva el orden pedido.
+   */
   async analizar(categorias: readonly string[] = []): Promise<ResumenCategoria[]> {
     const pedidas = this.validarCategorias(
       categorias.length === 0 ? CATEGORIAS_LIMPIEZA : categorias,
@@ -568,85 +871,150 @@ export class LimpiezaDisco {
     const senal = this.entrar();
     try {
       const vetos = await this.vetos();
-      const res: ResumenCategoria[] = [];
-      for (const categoria of pedidas) {
-        if (senal.aborted) break;
-        const regla = REGLAS[categoria];
-        const hora = this.ahora();
-        const base: ResumenCategoria = {
-          categoria,
-          archivos: 0,
-          bytes: 0,
-          bloqueada: null,
-          marcada: regla.marcada,
-          borrado: regla.borrado,
-          carpetas: [],
-          truncado: false,
-        };
-        const ruta = await this.rutasDe(categoria);
-        if (ruta === null) {
-          res.push(base);
-          continue;
-        }
-        base.bloqueada = await this.bloqueo(ruta);
-        let raices: string[];
+      const conc = this.concurrencia();
+      const res: (ResumenCategoria | undefined)[] = new Array<ResumenCategoria | undefined>(
+        pedidas.length,
+      );
+      let siguiente = 0;
+      let hechas = 0;
+      let fallo: unknown = null;
+      // Avance de una categoría que sigue en curso: a prueba de fallos y sin frenar el análisis.
+      const parcial = (resumen: ResumenCategoria): void => {
+        if (senal.aborted) return;
         try {
-          raices = (await this.raicesSeguras(categoria, ruta, vetos)).raices;
-        } catch (e) {
-          if (!(e instanceof ErrorWolf)) throw e;
-          base.bloqueada = 'ruta-vetada';
-          res.push(base);
-          continue;
+          this.d.avanceAnalisis?.({ resumen, hechas, total: pedidas.length, enCurso: true });
+        } catch {
+          // Solo informativo.
         }
-        try {
-          for (const raiz of raices) {
-            const carpeta: CarpetaAnalizada = { ruta: raiz, archivos: 0, bytes: 0 };
-            await this.recorrer(
-              raiz,
-              regla,
-              vetos,
-              hora,
-              new Set(),
-              senal,
-              () => undefined,
-              async (_dir, archivos) => {
-                const cabe = MAX_ARCHIVOS_ANALISIS - base.archivos;
-                const tomados = archivos.length > cabe ? archivos.slice(0, cabe) : archivos;
-                for (const a of tomados) {
-                  carpeta.archivos++;
-                  carpeta.bytes += a.bytes;
-                  base.archivos++;
-                  base.bytes += a.bytes;
-                }
-                if (archivos.length > cabe) {
-                  base.truncado = true;
-                  return false;
-                }
-                return true;
-              },
-            );
-            base.carpetas.push(carpeta);
-            if (base.truncado) break;
+      };
+      const trabajador = async (): Promise<void> => {
+        while (fallo === null && !senal.aborted) {
+          const i = siguiente++;
+          if (i >= pedidas.length) return;
+          let resumen: ResumenCategoria | null;
+          try {
+            resumen = await this.analizarCategoria(pedidas[i]!, vetos, senal, conc, parcial);
+          } catch (e) {
+            fallo ??= e;
+            return;
           }
-        } catch (e) {
-          if (e instanceof Cancelada) break;
-          if (e instanceof ErrorWolf) {
-            base.bloqueada = 'ruta-vetada';
-            base.archivos = 0;
-            base.bytes = 0;
-            base.carpetas = [];
-            res.push(base);
-            continue;
+          if (resumen === null) return; // cancelado a mitad de esta categoría
+          res[i] = resumen;
+          hechas++;
+          try {
+            this.d.avanceAnalisis?.({ resumen, hechas, total: pedidas.length });
+          } catch {
+            // Un fallo al avisar a la pantalla no afecta al análisis.
           }
-          throw e;
         }
-        this.analizadas.set(categoria, hora);
-        res.push(base);
-      }
-      return res;
+      };
+      await Promise.all(
+        Array.from({ length: Math.min(conc.categorias, pedidas.length) }, () => trabajador()),
+      );
+      if (fallo !== null) throw fallo;
+      return res.filter((r): r is ResumenCategoria => r !== undefined);
     } finally {
       this.salir();
     }
+  }
+
+  /** null si se canceló a mitad de la categoría (no se anota como analizada). */
+  private async analizarCategoria(
+    categoria: CategoriaLimpieza,
+    vetos: string[],
+    senal: AbortSignal,
+    conc: ConcurrenciaAnalisis,
+    parcial: (r: ResumenCategoria) => void = () => undefined,
+  ): Promise<ResumenCategoria | null> {
+    const regla = REGLAS[categoria];
+    const hora = this.ahora();
+    const base: ResumenCategoria = {
+      categoria,
+      archivos: 0,
+      bytes: 0,
+      bloqueada: null,
+      marcada: regla.marcada,
+      borrado: regla.borrado,
+      carpetas: [],
+      truncado: false,
+      ilegibles: 0,
+    };
+    const ruta = await this.rutasDe(categoria);
+    if (senal.aborted) return null;
+    if (ruta === null) return base;
+    base.bloqueada = await this.bloqueo(ruta);
+    if (senal.aborted) return null;
+    let raices: string[];
+    try {
+      const seguras = await this.raicesSeguras(categoria, ruta, vetos);
+      raices = seguras.raices;
+      base.ilegibles += seguras.saltados.ilegible ?? 0;
+    } catch (e) {
+      if (!(e instanceof ErrorWolf)) throw e;
+      base.bloqueada = 'ruta-vetada';
+      return base;
+    }
+    // Lo que no se puede leer (sin permiso, en uso) se salta y se cuenta; no frena el análisis.
+    const saltar: Saltar = (m, n = 1) => {
+      if (m === 'ilegible') base.ilegibles += n;
+    };
+    const presupuesto = this.presupuesto(this.limites().msAnalisisPorCategoria);
+    let ultimoAviso = this.reloj();
+    try {
+      for (const raiz of raices) {
+        const carpeta: CarpetaAnalizada = { ruta: raiz, archivos: 0, bytes: 0 };
+        base.carpetas.push(carpeta);
+        await this.recorrerParaMedir(
+          raiz,
+          regla,
+          vetos,
+          hora,
+          senal,
+          saltar,
+          conc,
+          presupuesto,
+          async (_dir, archivos) => {
+            const cabe = MAX_ARCHIVOS_ANALISIS - base.archivos;
+            const tomados = archivos.length > cabe ? archivos.slice(0, cabe) : archivos;
+            for (const a of tomados) {
+              carpeta.archivos++;
+              carpeta.bytes += a.bytes;
+              base.archivos++;
+              base.bytes += a.bytes;
+            }
+            const ahora = this.reloj();
+            if (ahora - ultimoAviso >= INTERVALO_AVANCE_ANALISIS_MS) {
+              ultimoAviso = ahora;
+              parcial({ ...base, carpetas: base.carpetas.map((c) => ({ ...c })) });
+            }
+            if (archivos.length > cabe) {
+              base.truncado = true;
+              return false;
+            }
+            return true;
+          },
+        );
+        if (base.truncado) break;
+      }
+    } catch (e) {
+      if (e instanceof Cancelada) return null;
+      if (e instanceof Corte) {
+        // Tope de entradas o de tiempo: vale lo contado hasta aquí, marcado como incompleto.
+        base.truncado = true;
+        this.analizadas.set(categoria, hora);
+        return base;
+      }
+      if (e instanceof ErrorWolf) {
+        base.bloqueada = 'ruta-vetada';
+        base.archivos = 0;
+        base.bytes = 0;
+        base.carpetas = [];
+        return base;
+      }
+      throw e;
+    }
+    this.analizadas.set(categoria, hora);
+    return base;
   }
 
   /**
@@ -783,6 +1151,26 @@ export class LimpiezaDisco {
         return true;
       };
       const tope = this.d.topeArchivos ?? MAX_ARCHIVOS_LIMPIEZA;
+      let cortes = false;
+      // Avance hacia la interfaz: espaciado en el tiempo y a prueba de fallos (nunca frena ni
+      // altera la limpieza).
+      let ultimoAviso = 0;
+      const avisar = (categoria: CategoriaLimpieza, forzar: boolean): void => {
+        if (this.d.progreso === undefined) return;
+        const ahora = this.ahora();
+        if (!forzar && ahora - ultimoAviso < INTERVALO_PROGRESO_LIMPIEZA_MS) return;
+        ultimoAviso = ahora;
+        try {
+          this.d.progreso({
+            archivos: resultado.archivos,
+            saltados: resultado.saltados,
+            bytes: resultado.liberados,
+            categoria,
+          });
+        } catch {
+          // El avance es solo informativo.
+        }
+      };
       try {
         for (const { categoria, ruta, raices, rechazadas } of plan) {
           if (senal.aborted) {
@@ -799,7 +1187,10 @@ export class LimpiezaDisco {
             saltados: 0,
             motivos: {},
             bloqueada: await this.bloqueo(ruta),
+            cortada: false,
           };
+          // Tope de entradas y de tiempo de ESTA categoría (las demás tienen el suyo).
+          const presupuesto = this.presupuesto(this.limites().msLimpiezaPorCategoria);
           resultado.categorias.push(cat);
           const saltar: Saltar = (m, n = 1) => {
             cat.motivos[m] = (cat.motivos[m] ?? 0) + n;
@@ -831,12 +1222,17 @@ export class LimpiezaDisco {
                     excluir,
                     senal,
                     saltar,
+                    presupuesto,
                     async (_dir, archivos) => {
+                      // Recorrer carpetas sin nada que borrar también es avance (espaciado).
+                      avisar(categoria, false);
                       for (let i = 0; i < archivos.length;) {
                         if (senal.aborted) {
                           resultado.cancelado = true;
                           return false;
                         }
+                        // El tope de tiempo se mira entre lotes: un lote anotado se termina.
+                        gastar(presupuesto, 0);
                         const cabe = tope - resultado.archivos;
                         if (cabe <= 0) {
                           resultado.truncado = true;
@@ -858,6 +1254,7 @@ export class LimpiezaDisco {
                           const r = await this.borrarUno(f.ruta, raiz, regla, vetos, referencia);
                           if (r.estado === 'saltado') {
                             saltar(r.motivo);
+                            avisar(categoria, false);
                             continue;
                           }
                           if (r.estado === 'ausente') continue;
@@ -866,6 +1263,7 @@ export class LimpiezaDisco {
                           resultado.archivos++;
                           resultado.liberados += r.bytes;
                           if (r.estado === 'papelera') resultado.enPapelera += r.bytes;
+                          avisar(categoria, false);
                           if (regla.carpetasVacias) {
                             for (
                               let p = path.dirname(f.ruta);
@@ -898,6 +1296,11 @@ export class LimpiezaDisco {
             } catch (err) {
               if (err instanceof Cancelada) {
                 resultado.cancelado = true;
+              } else if (err instanceof Corte) {
+                // Tope de entradas o de tiempo de esta categoría: el resto queda para otra vez y
+                // se sigue con las demás categorías.
+                cat.cortada = true;
+                cortes = true;
               } else if (err instanceof ErrorWolf) {
                 // Una ruta vetada a mitad: esta categoría se para y se sigue con las demás.
                 cat.bloqueada = 'ruta-vetada';
@@ -907,8 +1310,10 @@ export class LimpiezaDisco {
             }
           }
           await escribir([this.lineaCategoria(cat)]);
+          avisar(categoria, true);
           if (resultado.cancelado) break;
         }
+        if (cortes) resultado.truncado = true;
       } finally {
         const resumen = [
           '',
@@ -940,7 +1345,7 @@ export class LimpiezaDisco {
     const motivos = Object.entries(c.motivos)
       .map(([m, n]) => `${m}=${n}`)
       .join(' ');
-    return `  ${c.categoria}: ${c.archivos} archivos, ${c.bytes} bytes, ${c.saltados} saltados${motivos ? ` (${motivos})` : ''}${c.bloqueada ? `, bloqueada: ${c.bloqueada}` : ''}`;
+    return `  ${c.categoria}: ${c.archivos} archivos, ${c.bytes} bytes, ${c.saltados} saltados${motivos ? ` (${motivos})` : ''}${c.bloqueada ? `, bloqueada: ${c.bloqueada}` : ''}${c.cortada ? ', cortada por tope de entradas o de tiempo' : ''}`;
   }
 
   /**

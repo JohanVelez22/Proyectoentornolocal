@@ -1,13 +1,17 @@
 import { defineStore } from 'pinia';
 import { computed, ref } from 'vue';
 import type {
+  ComboIa,
   ConfigProveedorIa,
   EstadoClaveIa,
   ModeloIa,
   ModeloOllama,
   ProgresoIa,
   ProveedorIaPublico,
+  SaludProveedorIa,
+  TiemposDescargaIa,
 } from '../../shared/api';
+import type { SugerenciaModeloPublica } from '@pel/core';
 import { api } from '../api';
 import { mensajeDeError, traducirError } from '../utilidades/errores';
 
@@ -50,6 +54,12 @@ export interface DescargaIa {
   fase: FaseIa;
   completado: number;
   total: number;
+  /** De todo el modelo (todas las capas juntas): lo que se enseña al usuario. */
+  general?: { completado: number; total: number; bytesPorSegundo: number };
+  /** Segundos que faltan a la velocidad actual (null si no se puede estimar). */
+  segundosRestantes?: number | null;
+  /** Cuánto tardó cada fase; llega con el evento final. */
+  tiemposMs?: TiemposDescargaIa;
   error?: string;
 }
 
@@ -83,7 +93,9 @@ export const useIa = defineStore('ia', () => {
   const cargandoModelos = ref(false);
   const errorModelos = ref<string | null>(null);
   const espacio = ref<number | null>(null);
-  const sugeridos = ref<string[]>([]);
+  /** Modelos sugeridos con capacidades, tamaño aproximado y memoria recomendada. */
+  const sugerencias = ref<SugerenciaModeloPublica[]>([]);
+  const sugeridos = computed(() => sugerencias.value.map((s) => s.nombre));
   /** Descargas por nombre de modelo en minúsculas (las terminadas quedan hasta descartarlas). */
   const descargas = ref<Record<string, DescargaIa>>({});
   let baja: (() => void) | null = null;
@@ -127,12 +139,46 @@ export const useIa = defineStore('ia', () => {
   /** Avance de `ia:progreso`. Un evento tardío no revive una descarga ya terminada o cancelada. */
   function aplicarProgreso(p: ProgresoIa): void {
     const previa = descargas.value[clave(p.modelo)];
+    // Los tiempos por fase viajan en el último evento, que puede llegar justo después de `listo`.
+    if (previa?.estado === 'listo' && p.tiemposMs) {
+      poner(p.modelo, { tiemposMs: p.tiemposMs });
+      return;
+    }
     if (previa && !EN_CURSO.includes(previa.estado)) return;
     poner(p.modelo, {
       fase: faseDe(p.estado),
       // Ollama manda una capa a la vez; con total 0 se conserva lo último conocido.
       ...(p.total > 0 ? { completado: p.completado, total: p.total } : {}),
+      ...(p.general
+        ? {
+            general: {
+              completado: p.general.completado,
+              total: p.general.total,
+              bytesPorSegundo: p.general.bytesPorSegundo,
+            },
+            segundosRestantes: p.general.segundosRestantes,
+          }
+        : {}),
+      ...(p.tiemposMs ? { tiemposMs: p.tiemposMs } : {}),
     });
+  }
+
+  /**
+   * Hay un Ollama que responde en su puerto sin ser el servicio de WolfCore Dev (instalado aparte,
+   * F49 en el cierre). Lo decide `sondearOllama`; las vistas lo usan solo cuando el servicio propio
+   * no está encendido, para no decir «Ollama no está instalado» mientras el Chat ya lo usa.
+   */
+  const ollamaExterno = ref(false);
+  /** Pregunta a Ollama por sus modelos: si responde, cuenta como externo y deja la lista cargada. */
+  async function sondearOllama(): Promise<boolean> {
+    try {
+      modelos.value = await api().ia.modelos();
+      errorModelos.value = null;
+      ollamaExterno.value = true;
+    } catch {
+      ollamaExterno.value = false;
+    }
+    return ollamaExterno.value;
   }
 
   async function cargarModelos(): Promise<void> {
@@ -168,19 +214,31 @@ export const useIa = defineStore('ia', () => {
   }
 
   async function cargarSugeridos(): Promise<void> {
-    if (sugeridos.value.length) return;
+    if (sugerencias.value.length) return;
     try {
-      sugeridos.value = await api().ia.sugeridos();
+      sugerencias.value = await api().ia.sugeridos();
     } catch {
-      sugeridos.value = [];
+      sugerencias.value = [];
     }
   }
 
+  /** Cómo cancelar las descargas que no son de Ollama (LM Studio), por modelo. */
+  const motoresDescarga: Record<string, () => Promise<boolean>> = {};
+
   /**
-   * Descarga un modelo. Nunca lanza: el resultado queda en `descargas` (listo, cancelado o error).
+   * Descarga un modelo (por omisión con Ollama; con `motor`, con otro programa, p. ej. `lms get`
+   * de LM Studio, con la misma barra y la misma cancelación). Nunca lanza: el resultado queda en
+   * `descargas` (listo, cancelado o error).
    * Una segunda llamada con el mismo modelo en curso no hace nada.
    */
-  async function descargar(nombre: string): Promise<void> {
+  async function descargar(
+    nombre: string,
+    motor?: {
+      ejecutar: () => Promise<void>;
+      cancelar: () => Promise<boolean>;
+      alTerminar?: () => Promise<void>;
+    },
+  ): Promise<void> {
     const n = nombre.trim();
     if (!n || enCurso(n)) return;
     descargas.value = {
@@ -188,9 +246,15 @@ export const useIa = defineStore('ia', () => {
       [clave(n)]: { modelo: n, estado: 'descargando', fase: 'preparando', completado: 0, total: 0 },
     };
     try {
-      await api().ia.descargar(n);
+      if (motor) {
+        motoresDescarga[clave(n)] = motor.cancelar;
+        await motor.ejecutar();
+      } else {
+        await api().ia.descargar(n);
+      }
       poner(n, { estado: 'listo', fase: 'listo' });
-      await Promise.all([cargarModelos(), cargarEspacio()]);
+      if (motor) await motor.alTerminar?.();
+      else await Promise.all([cargarModelos(), cargarEspacio()]);
     } catch (e) {
       const cancelando = descargas.value[clave(n)]?.estado === 'cancelando';
       if (cancelando || esCancelacion(e)) {
@@ -216,7 +280,8 @@ export const useIa = defineStore('ia', () => {
     if (!d || d.estado !== 'descargando') return;
     poner(nombre, { estado: 'cancelando' });
     try {
-      const habia = await api().ia.cancelar(d.modelo);
+      const cancelarMotor = motoresDescarga[clave(nombre)];
+      const habia = cancelarMotor ? await cancelarMotor() : await api().ia.cancelar(d.modelo);
       // El núcleo ya no la tenía (terminó justo antes): se resuelve por su propia promesa.
       if (!habia && descargas.value[clave(nombre)]?.estado === 'cancelando') {
         poner(nombre, { estado: 'descargando' });
@@ -296,6 +361,14 @@ export const useIa = defineStore('ia', () => {
     return estado;
   }
 
+  /** Usa como clave del proveedor la que WolfCore Dev generó para su OmniRoute (no pasa por aquí). */
+  async function usarClaveOmniRoute(id: string): Promise<EstadoClaveIa> {
+    const estado = await api().ia.usarClaveOmniRoute(id);
+    ponerClave(id, estado);
+    olvidarResultados(id);
+    return estado;
+  }
+
   /** Devuelve cuántos sitios quedaron sin copias del .env con la clave. */
   async function borrarClave(id: string, limpiarRespaldos: boolean): Promise<number> {
     const r = await api().ia.borrarClave(
@@ -341,6 +414,63 @@ export const useIa = defineStore('ia', () => {
    * Mensaje de prueba (gasta tokens). Solo se llama tras el diálogo de costo: manda la
    * confirmación explícita que exige el proceso principal. Nunca lanza.
    */
+  // ---- Combos: solo ids, nombre y modelo; las claves nunca pasan por aquí ----
+  const combos = ref<ComboIa[] | null>(null);
+  const errorCombos = ref<string | null>(null);
+
+  async function cargarCombos(): Promise<void> {
+    try {
+      combos.value = await api().ia.combos();
+      errorCombos.value = null;
+    } catch (e) {
+      errorCombos.value = mensajeDeError(e);
+    }
+  }
+
+  // ---- Salud de los proveedores (G2j): lo medido en esta sesión, sin enviar datos reales ----
+  const salud = ref<Record<string, SaludProveedorIa>>({});
+
+  async function cargarSalud(): Promise<void> {
+    try {
+      const lista = await api().ia.salud();
+      salud.value = Object.fromEntries(lista.map((x) => [x.proveedorId, x]));
+    } catch {
+      // Es una orientación: sin lectura, los indicadores quedan como «Sin medir».
+    }
+  }
+
+  /** Mide un proveedor con la lista de modelos (no envía nada del usuario) y recarga la salud. */
+  async function medir(id: string): Promise<void> {
+    await probarConexion(id);
+    await cargarSalud();
+  }
+
+  async function guardarCombo(
+    c: Omit<ComboIa, 'id' | 'estrategia' | 'plazoSeg' | 'topeSeg'> & {
+      id?: string;
+      estrategia?: ComboIa['estrategia'];
+      plazoSeg?: number;
+      topeSeg?: number;
+    },
+  ): Promise<void> {
+    combos.value = await api().ia.guardarCombo({
+      ...(c.id ? { id: c.id } : {}),
+      nombre: c.nombre,
+      proveedorId: c.proveedorId,
+      modelo: c.modelo,
+      agente: c.agente,
+      respaldos: c.respaldos,
+      ...(c.estrategia !== undefined ? { estrategia: c.estrategia } : {}),
+      ...(c.plazoSeg !== undefined ? { plazoSeg: c.plazoSeg } : {}),
+      ...(c.topeSeg !== undefined ? { topeSeg: c.topeSeg } : {}),
+    });
+  }
+
+  async function borrarCombo(id: string): Promise<void> {
+    await api().ia.borrarCombo(id);
+    combos.value = (combos.value ?? []).filter((x) => x.id !== id);
+  }
+
   async function probarMensaje(id: string, modelo: string): Promise<void> {
     const n = turno(`m:${id}`);
     mensajes.value = { ...mensajes.value, [id]: { estado: 'enviando' } };
@@ -385,11 +515,14 @@ export const useIa = defineStore('ia', () => {
 
   return {
     modelos,
+    ollamaExterno,
+    sondearOllama,
     cargandoModelos,
     errorModelos,
     espacio,
     infoDescarga,
     sugeridos,
+    sugerencias,
     descargas,
     activas,
     enCurso,
@@ -412,9 +545,18 @@ export const useIa = defineStore('ia', () => {
     guardarProveedor,
     borrarProveedor,
     guardarClave,
+    usarClaveOmniRoute,
     borrarClave,
     probarConexion,
     probarMensaje,
+    combos,
+    errorCombos,
+    cargarCombos,
+    salud,
+    cargarSalud,
+    medir,
+    guardarCombo,
+    borrarCombo,
     modelosDe,
     modelosGratisDe,
   };

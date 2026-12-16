@@ -1,12 +1,14 @@
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { GitHub, interpretarGhApiRepos } from '../src/git/github';
-import { decodificarComando } from '../src/plataforma/terminalWin';
 import type { Ejecutor } from '../src/plataforma/tipos';
 
 const TOKEN = 'ghp_TokenDePruebaMuySecreto1234567890';
 
 const GH = path.win32.join('C:\\Program Files\\GitHub CLI', 'gh.exe');
+/** Un PATH de Windows sin gh: en cualquier sistema se busca como en Windows. */
+const PATH_WINDOWS = 'C:\\Windows';
+const WINGET = 'C:\\L\\Microsoft\\WindowsApps\\winget.exe';
 
 /** Salida de `gh api --paginate --slurp /user/repos…`: un arreglo por página. */
 const salidaGh = JSON.stringify([
@@ -75,7 +77,7 @@ function crear(o: {
 }): GitHub {
   const llamadas = o.llamadas ?? [];
   return new GitHub({
-    entorno: { Path: '' },
+    entorno: { Path: PATH_WINDOWS },
     existe: (r) => o.gh !== false && r === GH,
     exec:
       o.exec ??
@@ -193,23 +195,23 @@ describe('GitHub.instalarGh e iniciarSesionGh', () => {
   it('instalarGh usa winget con el id exacto', async () => {
     const llamadas: Llamada[] = [];
     const gh = new GitHub({
-      entorno: { Path: '' },
-      existe: () => false,
+      entorno: { Path: '', LOCALAPPDATA: 'C:\\L' },
+      existe: (r) => r === WINGET,
       exec: async (cmd, args) => {
         llamadas.push({ cmd, args });
         return { codigo: 0, stdout: '', stderr: '' };
       },
     });
     await gh.instalarGh();
-    expect(llamadas[0]!.cmd).toBe('winget');
+    expect(llamadas[0]!.cmd).toBe(WINGET);
     expect(llamadas[0]!.args.slice(0, 4)).toEqual(['install', '--id', 'GitHub.cli', '-e']);
   });
 
   it('instalarGh sin winget da un mensaje claro', async () => {
     const sinWinget = (codigo: boolean): GitHub =>
       new GitHub({
-        entorno: { Path: '' },
-        existe: () => false,
+        entorno: { Path: '', LOCALAPPDATA: 'C:\\L' },
+        existe: (r) => r === WINGET,
         exec: async () => {
           if (codigo) return { codigo: 1, stdout: '', stderr: 'spawn winget ENOENT' };
           throw Object.assign(new Error('spawn winget ENOENT'), { code: 'ENOENT' });
@@ -219,27 +221,46 @@ describe('GitHub.instalarGh e iniciarSesionGh', () => {
     await expect(sinWinget(false).instalarGh()).rejects.toThrow(/No se encontró winget/);
   });
 
-  it('iniciarSesionGh abre gh auth login --web en una terminal visible', async () => {
-    const lanzadas: { cmd: string; args: string[] }[] = [];
+  it('instalarGh sin el alias de winget no lanza nada y avisa', async () => {
+    const llamadas: Llamada[] = [];
     const gh = new GitHub({
-      entorno: { Path: '', USERPROFILE: 'C:\\Users\\Jóhan O’Neil' },
-      existe: (r) => r === GH,
-      lanzarSeparado: async (cmd, args) => {
-        lanzadas.push({ cmd, args });
+      entorno: { Path: 'C:\\plantado', LOCALAPPDATA: 'C:\\L' },
+      existe: () => false,
+      exec: async (cmd, args) => {
+        llamadas.push({ cmd, args });
+        return { codigo: 0, stdout: '', stderr: '' };
       },
     });
-    await gh.iniciarSesionGh();
-    expect(lanzadas).toHaveLength(1);
-    // Ruta completa del PowerShell del sistema (sin SystemRoot, C:\Windows): nunca por el PATH.
-    expect(lanzadas[0]!.cmd).toBe('C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe');
-    const comando = decodificarComando(lanzadas[0]!.args[2]!);
-    expect(lanzadas[0]!.args.slice(0, 2)).toEqual(['-NoExit', '-EncodedCommand']);
-    expect(comando).toContain("'C:\\Program Files\\GitHub CLI\\gh.exe'");
-    expect(comando).toContain('auth login --web');
+    await expect(gh.instalarGh()).rejects.toThrow(/No se encontró winget/);
+    expect(llamadas).toEqual([]);
   });
 
-  it('iniciarSesionGh sin gh instalado avisa', async () => {
-    const gh = new GitHub({ entorno: { Path: '' }, existe: () => false });
-    await expect(gh.iniciarSesionGh()).rejects.toThrow(/GitHub CLI/);
+  it('cerrarSesion corre gh auth logout de github.com con la cuenta activa, sin preguntas', async () => {
+    const llamadas: Llamada[] = [];
+    const gh = new GitHub({
+      entorno: { Path: PATH_WINDOWS },
+      existe: (r) => r === GH,
+      exec: async (cmd, args, opts) => {
+        llamadas.push({ cmd, args, env: opts?.env });
+        if (args[1] === 'status') {
+          return {
+            codigo: 0,
+            stdout: '',
+            stderr: '  ✓ Logged in to github.com account johan (keyring)',
+          };
+        }
+        return { codigo: 0, stdout: '', stderr: '' };
+      },
+    });
+    await gh.cerrarSesion();
+    const salida = llamadas.find((l) => l.args[1] === 'logout')!;
+    expect(salida.cmd).toBe(GH);
+    expect(salida.args).toEqual(['auth', 'logout', '--hostname', 'github.com', '--user', 'johan']);
+    expect(salida.env?.GH_PROMPT_DISABLED).toBe('1');
+  });
+
+  it('cerrarSesion sin gh instalado avisa', async () => {
+    const gh = new GitHub({ entorno: { Path: PATH_WINDOWS }, existe: () => false });
+    await expect(gh.cerrarSesion()).rejects.toThrow(/GitHub CLI/);
   });
 });

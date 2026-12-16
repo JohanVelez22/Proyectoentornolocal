@@ -49,13 +49,19 @@ export interface ResultadoZip {
   omitidos: number;
 }
 
-interface Entrada {
+export interface Entrada {
   abs: string;
+  /** Nombre dentro del archivo comprimido, con `/`. */
   nombre: string;
   tam: number;
   dev: bigint;
   ino: bigint;
+  /** Fecha de modificación (ms desde 1970). */
+  mtimeMs: number;
 }
+
+/** Decide si un elemento queda fuera: recibe su nombre y su ruta dentro del archivo (con `/`). */
+export type FiltroExclusion = (nombre: string, relativa: string) => boolean;
 
 const enMb = (n: number): string => `${Math.round(n / (1024 * 1024))} MB`;
 
@@ -75,19 +81,25 @@ function nombreUnico(nombre: string, usados: Set<string>): string {
 const nombreValido = (n: string): boolean =>
   n !== '' && n !== '.' && n !== '..' && !n.includes('\\');
 
-async function reunir(
+export async function reunir(
   origenes: string[],
   destino: string,
   lim: LimitesZip,
-): Promise<{ entradas: Entrada[]; omitidos: number }> {
+  excluir: FiltroExclusion = () => false,
+): Promise<{ entradas: Entrada[]; omitidos: number; excluidos: number }> {
   const entradas: Entrada[] = [];
   const usados = new Set<string>();
   let omitidos = 0;
+  let excluidos = 0;
   let bytes = 0;
   let carpetas = 0;
   const destinoAbs = path.resolve(destino);
 
-  const agregar = (abs: string, nombre: string, st: { size: bigint; dev: bigint; ino: bigint }) => {
+  const agregar = (
+    abs: string,
+    nombre: string,
+    st: { size: bigint; dev: bigint; ino: bigint; mtimeMs: bigint },
+  ) => {
     if (path.resolve(abs) === destinoAbs) {
       omitidos++;
       return;
@@ -108,7 +120,7 @@ async function reunir(
         maximo: enMb(lim.bytes),
       });
     }
-    entradas.push({ abs, nombre, tam, dev: st.dev, ino: st.ino });
+    entradas.push({ abs, nombre, tam, dev: st.dev, ino: st.ino, mtimeMs: Number(st.mtimeMs) });
   };
 
   const recorrer = async (carpeta: string, prefijo: string, nivel: number): Promise<void> => {
@@ -140,6 +152,9 @@ async function reunir(
       const abs = path.join(carpeta, h.name);
       if (h.isSymbolicLink()) {
         omitidos++;
+      } else if (excluir(h.name, `${prefijo}/${h.name}`)) {
+        // Un patrón que casa con una carpeta la deja fuera entera, con todo lo que tiene.
+        excluidos++;
       } else if (h.isDirectory()) {
         await recorrer(abs, `${prefijo}/${h.name}`, nivel + 1);
       } else if (h.isFile()) {
@@ -177,6 +192,10 @@ async function reunir(
       omitidos++;
       continue;
     }
+    if (excluir(base, base)) {
+      excluidos++;
+      continue;
+    }
     if (st.isFile()) {
       agregar(origen, nombreUnico(base, usados), st);
     } else if (st.isDirectory()) {
@@ -185,14 +204,14 @@ async function reunir(
       omitidos++;
     }
   }
-  return { entradas, omitidos };
+  return { entradas, omitidos, excluidos };
 }
 
 /**
  * Flujo perezoso del archivo: se abre al llegar su turno (no se mantienen miles de descriptores) y
  * se comprueba que es el mismo que vio el recorrido.
  */
-function lectura(e: Entrada, antes?: (ruta: string) => Promise<void>): Readable {
+export function lectura(e: Entrada, antes?: (ruta: string) => Promise<void>): Readable {
   async function* leer(): AsyncGenerator<Buffer> {
     await antes?.(e.abs);
     const f = await open(e.abs, 'r');

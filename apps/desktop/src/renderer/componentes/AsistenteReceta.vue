@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { conEj } from '../utilidades/ejemplo';
 import { ArrowDown, ArrowUp, DocumentText, Open, TrashOutline } from '@vicons/ionicons5';
 import {
   NAlert,
@@ -17,6 +18,9 @@ import {
   type SelectOption,
 } from 'naive-ui';
 import Desplegable from './Desplegable.vue';
+import EstadoHecho from './comun/EstadoHecho.vue';
+import SelectorSufijo from './SelectorSufijo.vue';
+import { conSufijo, problemaDominio, sufijoDe, sufijoPideConfirmacion } from '@pel/core';
 import { computed, ref, watch } from 'vue';
 import type { RecetaPropuesta, ResultadoAplicar, ResultadoReceta } from '../../shared/api';
 import { api, plano } from '../api';
@@ -50,6 +54,7 @@ import {
 } from '../utilidades/proyectos';
 import {
   TIPOS,
+  textoProblemaDominio,
   armarDominio,
   baseDominio,
   elegirPhp,
@@ -185,6 +190,16 @@ async function cargarPropuesta(): Promise<void> {
       avisoPhp.value =
         e.noInstalada && e.php ? textos.formSitio.phpNoInstalada(e.noInstalada, e.php) : null;
     }
+    if (s) {
+      sufijo.value = sufijoDe(s.dominio);
+    } else {
+      // Agregar: la extensión por defecto de Ajustes sobre el nombre detectado.
+      sufijo.value = await api()
+        .sitios.sufijo()
+        .catch(() => 'test');
+      d.dominio = conSufijo(d.dominio, sufijo.value);
+    }
+    confirmadoPublico.value = s?.dominioPublico === true;
     det.value = d;
     pasos.value = pasosAsistente(p.receta);
   } catch (e) {
@@ -238,11 +253,24 @@ const usaPython = computed(
     !!propuesta.value?.deteccion.tienePyproject,
 );
 
+/** Extensión del dominio (sin punto): la de Ajustes al agregar; la del sitio al revisarlo. */
+const sufijo = ref('test');
+/** El usuario confirmó una extensión pública (`.com`, `.dev`): tapa el sitio real. */
+const confirmadoPublico = ref(false);
 const dominioBase = computed({
-  get: () => baseDominio(det.value?.dominio ?? ''),
+  get: () => baseDominio(det.value?.dominio ?? '', sufijo.value),
   set: (v: string) => {
-    if (det.value) det.value.dominio = armarDominio(v.replace(/\s+/g, '-'));
+    if (det.value) det.value.dominio = armarDominio(v.replace(/\s+/g, '-'), sufijo.value);
   },
+});
+watch(sufijo, (nuevo, viejo) => {
+  if (det.value?.dominio) det.value.dominio = conSufijo(det.value.dominio, nuevo, viejo);
+});
+/** Problema del dominio (mismas reglas que el núcleo), para avisar antes de montar. */
+const problemaDelDominio = computed(() => {
+  const d = det.value?.dominio ?? '';
+  const p = d ? problemaDominio(d, { publicoConfirmado: confirmadoPublico.value }) : null;
+  return p ? textoProblemaDominio(p, d) : null;
 });
 
 /** Los pasos con la detección aplicada (para las etiquetas y lo que se envía). */
@@ -276,6 +304,7 @@ const puedeMontar = computed(
     confio.value &&
     !!det.value &&
     !!det.value.dominio &&
+    !problemaDelDominio.value &&
     !sinPuertoProxy.value &&
     !faltaPhp.value &&
     !montando.value,
@@ -320,7 +349,12 @@ async function montar(): Promise<void> {
     if (o.modo === 'nuevo') {
       // El núcleo crea el sitio con los datos de sitio-crear (FastAPI/Node con proceso y puerto).
       const r = await api().proyectos.crearSitio(
-        plano(datosSitioInicial(o.carpeta, d, o.remoto)),
+        plano({
+          ...datosSitioInicial(o.carpeta, d, o.remoto),
+          ...(confirmadoPublico.value && sufijoPideConfirmacion(sufijo.value)
+            ? { dominioPublico: true }
+            : {}),
+        }),
         plano(receta),
       );
       id = r.sitio.id;
@@ -525,11 +559,22 @@ function alCambiarVisible(v: boolean): void {
                 size="small"
                 class="mono"
                 :disabled="soloLectura"
-                :placeholder="textos.formSitio.dominioPlaceholder"
+                :placeholder="conEj(textos.formSitio.dominioPlaceholder)"
               >
-                <template #suffix><span class="sufijo">.test</span></template>
+                <template #suffix
+                  ><span class="sufijo">.{{ sufijo }}</span></template
+                >
               </NInput>
             </label>
+            <div v-if="!soloLectura" class="campo ancho">
+              <span>{{ textos.p10.dominio.etiqueta }}</span>
+              <SelectorSufijo
+                v-model="sufijo"
+                v-model:confirmado="confirmadoPublico"
+                :dominio="det.dominio"
+              />
+              <small v-if="problemaDelDominio" class="aviso">{{ problemaDelDominio }}</small>
+            </div>
           </div>
           <p v-if="avisoPhp" class="aviso">{{ avisoPhp }}</p>
           <p v-if="usaNode && !nodes.length" class="aviso">{{ t.nodeInstalar }}</p>
@@ -620,7 +665,7 @@ function alCambiarVisible(v: boolean): void {
           <div class="respaldo">
             <NButton
               size="small"
-              secondary
+              ghost
               :disabled="!hayMotor"
               :loading="ocupado('respaldo')"
               @click="elegirRespaldo"
@@ -683,7 +728,13 @@ function alCambiarVisible(v: boolean): void {
           @omitir="omitir"
         />
       </ol>
-      <p v-if="estado.estado === 'lista'" class="final ok">{{ t.listo }}</p>
+      <EstadoHecho
+        v-if="estado.estado === 'lista'"
+        hecho
+        :texto="t.listo"
+        variante="linea"
+        class="final ok"
+      />
       <p v-else-if="estado.estado === 'error' && fallido" class="final mal">
         {{ t.fallo(etiquetaPaso(fallido)) }}
       </p>
@@ -712,7 +763,7 @@ function alCambiarVisible(v: boolean): void {
               estado?.estado !== 'error' &&
               estado?.estado !== 'inactiva'
             "
-            secondary
+            ghost
             @click="reintentar(primeroSinHacer)"
           >
             {{ t.reintentar }}
@@ -829,7 +880,7 @@ function alCambiarVisible(v: boolean): void {
   text-decoration: line-through;
 }
 .n {
-  font-size: 11px;
+  font-size: var(--wc-texto-xs);
   opacity: 0.72;
   width: 14px;
   text-align: right;
@@ -884,7 +935,7 @@ function alCambiarVisible(v: boolean): void {
   font-size: 13px;
 }
 .final.ok {
-  color: var(--texto-ok);
+  align-self: flex-start;
 }
 .final.mal {
   color: var(--texto-error);

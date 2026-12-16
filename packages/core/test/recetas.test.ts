@@ -924,3 +924,30 @@ describe('secretos de la receta (clave del usuario propio de la base)', () => {
     expect(m.contextos[0]!.secretos).toBeUndefined();
   });
 });
+
+describe('pasos de generar con el comando oficial (G2)', () => {
+  const receta: PasoReceta[] = [
+    { id: 'g0', tipo: 'generar-con-comando', titulo: '', args: { plantilla: 'rails', indice: 0 } },
+    { id: 'g1', tipo: 'generar-con-comando', titulo: '', args: { plantilla: 'rails', indice: 1 } },
+    { id: 'dos', tipo: 'comando', titulo: '' },
+  ];
+
+  it('no se omiten: el primero que se ejecutara ya no comprobaría la carpeta vacía', async () => {
+    const m = await montar({ receta });
+    m.registro.registrar('generar-con-comando', () => Promise.reject(new Error('falla')));
+    await m.ejecutor.ejecutar(m.s.id, {});
+    await expect(m.ejecutor.omitir(m.s.id, 'g0')).rejects.toMatchObject({
+      codigo: 'proyectos.paso_generar_no_omitible',
+    });
+    expect(m.ejecutor.estado(m.s.id).pasos[0]!.estado).toBe('error');
+  });
+
+  it('seguir «desde» un paso posterior no se salta un generar pendiente', async () => {
+    const m = await montar({ receta });
+    m.registro.registrar('generar-con-comando', () => Promise.reject(new Error('falla')));
+    await m.ejecutor.ejecutar(m.s.id, {});
+    await expect(m.ejecutor.ejecutar(m.s.id, { desde: 'dos' })).rejects.toMatchObject({
+      codigo: 'proyectos.paso_generar_no_omitible',
+    });
+  });
+});

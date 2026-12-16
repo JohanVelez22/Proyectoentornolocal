@@ -6,8 +6,10 @@ import { textos } from '../../i18n';
 import {
   probarRegexConLimite,
   segmentosResaltado,
+  textoErrorRegex,
   type ResultadoRegex,
 } from '../../utilidades/herramientas';
+import { conEj } from '../../utilidades/ejemplo';
 
 const t = textos.herramientas.regex;
 const MS_LIMITE = 1500;
@@ -18,6 +20,8 @@ const banderas = ref('g');
 const texto = ref('ana@ejemplo.com, luis@correo.com');
 const resultado = ref<ResultadoRegex | null>(null);
 const error = ref<string | null>(null);
+/** Mensaje original del motor, para el `title` del aviso (no se muestra como texto). */
+const errorMotor = ref<string | null>(null);
 const ocupado = ref(false);
 
 let turno = 0;
@@ -28,6 +32,7 @@ async function probar(): Promise<void> {
   if (!patron.value) {
     resultado.value = null;
     error.value = null;
+    errorMotor.value = null;
     return;
   }
   ocupado.value = true;
@@ -39,10 +44,12 @@ async function probar(): Promise<void> {
   if (mio !== turno) return;
   ocupado.value = false;
   if (r.estado === 'ok') {
-    error.value = r.resultado.error ?? null;
+    error.value = textoErrorRegex(r.resultado, textos.herramientas.errores);
+    errorMotor.value = r.resultado.errorMotor ?? null;
     resultado.value = r.resultado.error ? null : r.resultado;
   } else {
     resultado.value = null;
+    errorMotor.value = null;
     error.value = r.estado === 'tiempo' ? t.tiempo : r.mensaje;
   }
 }
@@ -67,7 +74,12 @@ const segmentos = computed(() =>
     <div class="herr-fila">
       <div class="campo-patron">
         <div class="herr-etiqueta">{{ t.patron }}</div>
-        <NInput v-model:value="patron" class="herr-mono">
+        <NInput
+          v-model:value="patron"
+          class="herr-mono"
+          :placeholder="conEj('\\d+')"
+          :status="errorMotor ? 'error' : undefined"
+        >
           <template #prefix>/</template>
           <template #suffix>/</template>
         </NInput>
@@ -85,9 +97,11 @@ const segmentos = computed(() =>
         class="herr-mono"
         :autosize="{ minRows: 5, maxRows: 12 }"
       />
+      <!-- Lo que pase del tope no se prueba: se dice, para que no parezca que «no coincide». -->
+      <p v-if="texto.length > MAX_TEXTO" class="herr-aviso" role="status">{{ t.recortado }}</p>
     </div>
 
-    <p v-if="error" class="herr-error" role="alert">{{ error }}</p>
+    <p v-if="error" class="herr-error" role="alert" :title="errorMotor ?? undefined">{{ error }}</p>
     <template v-else-if="resultado">
       <p class="herr-tenue" aria-live="polite">
         {{
@@ -146,11 +160,23 @@ const segmentos = computed(() =>
   border-radius: 3px;
   color: inherit;
 }
+/*
+ * Tinte suave y subrayado sólido: el texto conserva 4.5:1 en los 31 temas (con 0.35 en Dracula
+ * quedaba en 3.5:1) y cada coincidencia se sigue distinguiendo por su raya.
+ */
 .resaltado mark.a {
-  background: rgba(234, 179, 8, 0.35);
+  background: rgba(234, 179, 8, 0.2);
+  box-shadow: inset 0 -2px 0 rgb(202, 138, 4);
 }
 .resaltado mark.b {
-  background: rgba(59, 130, 246, 0.3);
+  background: rgba(59, 130, 246, 0.14);
+  box-shadow: inset 0 -2px 0 rgb(59, 130, 246);
+}
+:global(:root[data-tema='oscuro'] .resaltado mark.a) {
+  background: rgba(234, 179, 8, 0.14);
+}
+:global(:root[data-tema='oscuro'] .resaltado mark.b) {
+  background: rgba(59, 130, 246, 0.16);
 }
 .lista {
   margin: 0;

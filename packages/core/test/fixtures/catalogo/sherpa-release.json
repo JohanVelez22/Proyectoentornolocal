@@ -1,0 +1,12 @@
+{
+  "nota": "Consulta de solo lectura a la API de GitHub (releases/tags/v1.13.8). v2.0.x quito espeak-ng del programa: las voces vits-piper de la release tts-models necesitan v1.13.8, la ultima con espeak-ng.",
+  "repo": "k2-fsa/sherpa-onnx",
+  "tag": "v1.13.8",
+  "prerelease": false,
+  "activo": {
+    "name": "sherpa-onnx-v1.13.8-win-x64-shared-MT-Release.tar.bz2",
+    "size": 24805859,
+    "digest": "sha256:6dffdc715a4465b989446a6105265d2cb345e7101591a17d35534b6758f6e8df",
+    "url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/v1.13.8/sherpa-onnx-v1.13.8-win-x64-shared-MT-Release.tar.bz2"
+  }
+}

@@ -28,6 +28,7 @@ import {
   CATEGORIAS_LIMPIEZA,
   LimpiezaDisco,
   type DepsLimpiezaDisco,
+  type ProgresoLimpiezaDisco,
 } from '../src/sistema/limpiezaDisco';
 import { carpetaTemporal } from './temporales';
 
@@ -39,6 +40,12 @@ const DIA = 24 * HORA;
  * fechas reales quedan viejas y manda la fecha de modificación que pone `archivo`.
  */
 const T0 = Date.now() + 365 * DIA;
+/**
+ * Las pruebas que crean y borran más de 5000 archivos tardan 4-5 s en una máquina libre y mucho más
+ * con la máquina cargada (antivirus, otras pruebas): su plazo es de 2 min, no el de 30 s. Solo evita
+ * el falso fallo por lentitud; un cuelgue real sigue fallando.
+ */
+const PLAZO_MASA = 120_000;
 
 /** Crea un archivo con `bytes` bytes y una antigüedad (horas) dada respecto a `T0`. */
 function archivo(ruta: string, bytes: number, horas = 100): string {
@@ -519,23 +526,27 @@ describe('limpieza de disco: limpiar', () => {
     );
   });
 
-  it('el registro se limita a 5000 rutas y después solo cuenta el total', async () => {
-    const { l, rutas, datos } = await escenario();
-    for (let i = 0; i < 5010; i++) {
-      const r = path.join(rutas.temp, 'masa', `a${i}.tmp`);
-      mkdirSync(path.dirname(r), { recursive: true });
-      writeFileSync(r, 'x');
-      const t = new Date(T0 - 100 * HORA);
-      utimesSync(r, t, t);
-    }
-    await l.analizar(['temp']);
-    const r = await l.limpiar(['temp'], true);
-    expect(r.archivos).toBe(5012);
-    const txt = readFileSync(r.registro, 'utf8');
-    expect(txt).toContain('y 12 mas (solo el total)');
-    expect(txt.split('\n').filter((x) => x.includes('.tmp')).length).toBe(5000);
-    void datos;
-  });
+  it(
+    'el registro se limita a 5000 rutas y después solo cuenta el total',
+    async () => {
+      const { l, rutas, datos } = await escenario();
+      for (let i = 0; i < 5010; i++) {
+        const r = path.join(rutas.temp, 'masa', `a${i}.tmp`);
+        mkdirSync(path.dirname(r), { recursive: true });
+        writeFileSync(r, 'x');
+        const t = new Date(T0 - 100 * HORA);
+        utimesSync(r, t, t);
+      }
+      await l.analizar(['temp']);
+      const r = await l.limpiar(['temp'], true);
+      expect(r.archivos).toBe(5012);
+      const txt = readFileSync(r.registro, 'utf8');
+      expect(txt).toContain('y 12 mas (solo el total)');
+      expect(txt.split('\n').filter((x) => x.includes('.tmp')).length).toBe(5000);
+      void datos;
+    },
+    PLAZO_MASA,
+  );
 
   it('no deja correr dos a la vez', async () => {
     const { l, falsa } = await escenario();
@@ -990,29 +1001,33 @@ describe('limpieza de disco: registro, edades y vetos (revisión de D37)', () =>
     expect(existe(path.join(e.rutas.temp, 'masa'))).toBe(true);
   });
 
-  it('pasadas las 5000 rutas, un fallo del registro también se detecta y se para', async () => {
-    let n = 0;
-    const escrito: string[] = [];
-    const e = await escenario({
-      abrirRegistro: async (destino) => ({
-        ruta: destino,
-        escribir: async (t) => {
-          // Falla la primera línea de cuenta (la de los lotes sin detalle).
-          if (t.includes('rutas sin detalle') && n++ === 0) throw new Error('disco lleno');
-          escrito.push(t);
-        },
-        cerrar: async () => undefined,
-      }),
-    });
-    const archivos = masa(e.rutas.temp, 5600);
-    await e.l.analizar(['temp']);
-    const r = await e.l.limpiar(['temp'], true);
-    expect(r.registroFallido).toBe(true);
-    expect(r.archivos).toBe(rutasEscritas(escrito).length);
-    expect(r.archivos).toBeLessThanOrEqual(5000);
-    expect(r.archivos).toBeGreaterThan(4700);
-    expect(archivos.filter(existe).length).toBeGreaterThanOrEqual(600);
-  });
+  it(
+    'pasadas las 5000 rutas, un fallo del registro también se detecta y se para',
+    async () => {
+      let n = 0;
+      const escrito: string[] = [];
+      const e = await escenario({
+        abrirRegistro: async (destino) => ({
+          ruta: destino,
+          escribir: async (t) => {
+            // Falla la primera línea de cuenta (la de los lotes sin detalle).
+            if (t.includes('rutas sin detalle') && n++ === 0) throw new Error('disco lleno');
+            escrito.push(t);
+          },
+          cerrar: async () => undefined,
+        }),
+      });
+      const archivos = masa(e.rutas.temp, 5600);
+      await e.l.analizar(['temp']);
+      const r = await e.l.limpiar(['temp'], true);
+      expect(r.registroFallido).toBe(true);
+      expect(r.archivos).toBe(rutasEscritas(escrito).length);
+      expect(r.archivos).toBeLessThanOrEqual(5000);
+      expect(r.archivos).toBeGreaterThan(4700);
+      expect(archivos.filter(existe).length).toBeGreaterThanOrEqual(600);
+    },
+    PLAZO_MASA,
+  );
 
   it('las carpetas vacías que se quitan quedan en el registro', async () => {
     const e = await escenario();
@@ -1193,5 +1208,66 @@ describe('limpieza de disco: anclas y papelera (re-revisión de D37)', () => {
     const r = await e.l.limpiar(['wolfcore-descargas'], true);
     expect(r.categorias[0]!.motivos['sin-papelera']).toBe(1);
     expect(existe(e.f.zip)).toBe(true);
+  });
+});
+
+describe('limpieza de disco: avance de la limpieza', () => {
+  it('avisa del avance acumulado y termina con el total de lo borrado', async () => {
+    const avisos: ProgresoLimpiezaDisco[] = [];
+    // `ahora` fijo: solo pasa el aviso forzado del final de cada categoría (sin espaciado).
+    const { l, f } = await escenario({ progreso: (p) => avisos.push({ ...p }) });
+    await l.analizar(['temp']);
+    const r = await l.limpiar(['temp'], true);
+    expect(avisos.length).toBeGreaterThan(0);
+    const ultimo = avisos.at(-1)!;
+    expect(ultimo).toEqual({
+      archivos: r.archivos,
+      saltados: r.saltados,
+      bytes: r.liberados,
+      categoria: 'temp',
+    });
+    expect(r.liberados).toBe(300);
+    expect(existe(f.tempViejo)).toBe(false);
+    for (let i = 1; i < avisos.length; i++) {
+      expect(avisos[i]!.archivos).toBeGreaterThanOrEqual(avisos[i - 1]!.archivos);
+      expect(avisos[i]!.bytes).toBeGreaterThanOrEqual(avisos[i - 1]!.bytes);
+    }
+  });
+
+  it('con tiempo avanzando manda un aviso por archivo, sin cambiar lo que se borra', async () => {
+    let t = T0;
+    const avisos: ProgresoLimpiezaDisco[] = [];
+    const { l, f } = await escenario({
+      // Cada lectura de la hora avanza más que el intervalo mínimo entre avisos.
+      ahora: () => (t += 500),
+      progreso: (p) => avisos.push({ ...p }),
+    });
+    await l.analizar(['temp']);
+    const r = await l.limpiar(['temp'], true);
+    expect(r.archivos).toBe(2);
+    expect(avisos.map((a) => a.archivos)).toContain(1);
+    expect(avisos.at(-1)!.archivos).toBe(2);
+    expect(existe(f.tempNuevo)).toBe(true);
+  });
+
+  it('un aviso que falla no frena ni altera la limpieza', async () => {
+    const { l, f } = await escenario({
+      progreso: () => {
+        throw new Error('la interfaz se cerró');
+      },
+    });
+    await l.analizar(['temp']);
+    const r = await l.limpiar(['temp'], true);
+    expect(r.archivos).toBe(2);
+    expect(existe(f.tempViejo)).toBe(false);
+  });
+
+  it('las comprobaciones de seguridad siguen igual: sin confirmar no hay avisos ni borrado', async () => {
+    const avisos: ProgresoLimpiezaDisco[] = [];
+    const { l, f } = await escenario({ progreso: (p) => avisos.push(p) });
+    await l.analizar(['temp']);
+    expect(await codigo(l.limpiar(['temp'], false as unknown as true))).toBe('disco.sin_confirmar');
+    expect(avisos).toHaveLength(0);
+    expect(existe(f.tempViejo)).toBe(true);
   });
 });

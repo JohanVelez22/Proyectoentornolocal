@@ -1,0 +1,101 @@
+import type { TextosP4 } from './es';
+
+/** P4b (hi). Misma forma que `es.ts`. */
+export const p4Hi: TextosP4 = {
+  alarma: {
+    titulo: 'रिमाइंडर',
+    mas: (n: number) => `+${n} और`,
+    silenciar: 'आवाज़ बंद करें',
+    cerrar: 'बंद करें',
+    cerrarAyuda: 'विंडो बंद करें (रिमाइंडर एजेंडा में लंबित रहेगा)',
+    nuevaHora: 'नया समय',
+    aplazar: 'आगे बढ़ाएँ',
+    volver: 'वापस',
+    hecho: 'हो गया',
+    posponer: (m: number) => `${m} मिनट टालें`,
+    otraHora: 'दूसरा समय',
+    fallo: 'यह नहीं हो सका। एजेंडा से कोशिश करें।',
+    horaInvalida: 'आगे की तारीख और समय चुनें।',
+  },
+  historial: {
+    titulo: 'बातचीत का इतिहास',
+    buscar: 'इतिहास में खोजें',
+    sinResultados: 'कोई बातचीत मेल नहीं खाती।',
+    borrarTitulo: 'बातचीत हटाएँ',
+    borrarTexto: (titulo: string) => `“${titulo}” हटाएँ? इसे वापस नहीं लाया जा सकता।`,
+    borrar: 'हटाएँ',
+    cancelar: 'रद्द करें',
+  },
+  temas: {
+    marcar: 'पसंदीदा में जोड़ें',
+    quitar: 'पसंदीदा से हटाएँ',
+    lleno: 'आपके पास पहले से 6 पसंदीदा हैं: दूसरा जोड़ने के लिए एक हटाएँ',
+  },
+  recordatorio: {
+    previoTitulo: 'रिमाइंडर आने वाला है',
+    falta: (min: number): string =>
+      min >= 1440 ? '1 दिन बाकी' : min >= 60 ? '1 घंटा बाकी' : '10 मिनट बाकी',
+    motivo: 'कारण',
+    motivoMarcador: 'यह किसलिए है (वैकल्पिक)',
+    avisosPrevios: 'पहले सूचित करें',
+    antes: (min: number): string =>
+      min >= 1440 ? '1 दिन पहले' : min >= 60 ? '1 घंटा पहले' : '10 मिनट पहले',
+    tono: 'ध्वनि',
+    probarTono: 'सुनें',
+  },
+  avisos: {
+    verEnGit: 'Git में देखें',
+    verActualizacion: 'अपडेट देखें',
+  },
+  telegram: {
+    accionAgenda: 'एजेंडा के रिमाइंडर बनाना, बदलना और हटाना',
+  },
+  ajustes: {
+    titulo: 'इतिहास, रिपॉज़िटरी और ईमेल',
+    descripcion:
+      'आपकी बातचीत में से क्या सहेजा जाता है, क्या आपकी रिपॉज़िटरी के रिमोट बदलावों पर नज़र रखी जाती है और क्या ज़रूरी सूचनाएँ ईमेल से भी आती हैं।',
+    historialTitulo: 'बातचीत का इतिहास',
+    historial: 'चैट और Zen-Pas का इतिहास सहेजें',
+    historialAyuda:
+      'यह इसी कंप्यूटर पर सहेजा जाता है, बिना कुंजियों और अटैचमेंट के। बंद होने पर नई बातचीत ऐप बंद करते ही भुला दी जाती है; पहले से सहेजी गई बातचीत तब तक रहती है जब तक आप उसे न हटाएँ।',
+    remotosTitulo: 'रिपॉज़िटरी में रिमोट बदलाव',
+    remotos: 'रिमोट पर नए कमिट की सूचना दें',
+    remotosAyuda:
+      'रिमोट वाली रिपॉज़िटरी परियोजनाओं को (git fetch) उन क्रेडेंशियल से जाँचता है जो Git के पास इस कंप्यूटर पर पहले से हैं। आपकी फ़ाइलें नहीं बदलता।',
+    cada: 'जाँच का अंतराल',
+    comprobar: 'अभी जाँचें',
+    nunca: 'अभी तक जाँच नहीं हुई।',
+    ultima: (fecha: string) => `पिछली जाँच: ${fecha}।`,
+    conCambios: (n: number) => `नए कमिट वाली परियोजनाएँ: ${n}।`,
+    sinCambios: 'कोई नया कमिट नहीं।',
+    correoTitulo: 'ईमेल से सूचनाएँ',
+    correoAyuda:
+      'वैकल्पिक। WolfCore Dev का नया संस्करण, रिमोट बदलाव और रिमाइंडर, मेल स्क्रीन के SMTP प्रदाता से ईमेल करता है। पासवर्ड उसी प्रदाता में एन्क्रिप्टेड रहता है।',
+    correo: 'सूचनाएँ ईमेल से भेजें',
+    pausado: 'लगातार कई विफलताओं के बाद रुका हुआ है। प्रदाता जाँचें और एक परीक्षण भेजें।',
+    sinProveedores: 'अभी कोई SMTP प्रदाता नहीं है। मेल स्क्रीन में एक जोड़ें।',
+    abrirCorreo: 'मेल खोलें',
+    proveedor: 'SMTP प्रदाता',
+    faltaProveedor: 'प्रदाता चुनें',
+    sinClave: 'चुने गए प्रदाता का कोई पासवर्ड सहेजा नहीं है। उसे मेल स्क्रीन में सहेजें।',
+    faltaPara: 'वह ईमेल लिखें और सहेजें जिस पर सूचनाएँ आएँगी।',
+    para: 'इसे भेजें',
+    paraMarcador: 'aap@example.com',
+    paraInvalido: 'मान्य ईमेल पता लिखें।',
+    sinCambiosPara: 'सहेजने के लिए कोई बदलाव नहीं है।',
+    guardar: 'सहेजें',
+    guardado: 'पता सहेजा गया।',
+    categorias: {
+      alarmas: 'रिमाइंडर और अलार्म',
+      version: 'WolfCore Dev का नया संस्करण',
+      repos: 'रिपॉज़िटरी में रिमोट बदलाव',
+    },
+    probar: 'परीक्षण भेजें',
+    probarTitulo: 'परीक्षण ईमेल भेजें',
+    probarTexto: (para: string) => `चुने गए प्रदाता से ${para} पर एक परीक्षण ईमेल भेजा जाएगा।`,
+    probarEnviar: 'भेजें',
+    probarOk: (para: string) => `${para} पर परीक्षण ईमेल भेजा गया।`,
+    probarFallo: 'परीक्षण नहीं भेजा जा सका',
+    errorGuardar: 'सहेजा नहीं जा सका',
+  },
+};

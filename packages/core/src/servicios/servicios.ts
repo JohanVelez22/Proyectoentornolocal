@@ -8,7 +8,13 @@ import { puertoResponde } from '../procesos/sonda';
 import { ErrorDetenidoAlIniciar, type EstadoProceso } from '../procesos/supervisor';
 import { AlmacenCredenciales } from '../almacen';
 import type { Rutas } from '../rutas';
-import type { Config, EstadoServicio, IdInstancia, IdServicioDatos } from '../tipos';
+import type {
+  Config,
+  EstadoServicio,
+  IdInstancia,
+  IdServicioDatos,
+  PendienteArranque,
+} from '../tipos';
 import { esIdInstancia } from './instancias';
 import { ejecutorPorDefecto } from '../plataforma/win';
 import { DEFINICIONES } from './datos';
@@ -26,10 +32,20 @@ import {
   type UpstreamPhp,
 } from './nginx';
 import { ServicioPhp } from './php';
+import { ID_APACHE, ServicioApache } from './apache';
+import type { Sitio } from '../tipos';
 import type { ProcesosProyecto } from '../proyectos/procesos';
 import type { UsoBase, UsoSitio } from './usoBases';
+import type { GuardiaRamaPhp } from '../php/guardiaCambio';
+
+/** Cuánto espera «apagar todo» a que termine el cambio de una versión de PHP. */
+const PLAZO_ESPERA_CAMBIO_MS = 60_000;
 
 export interface DepsServicios {
+  /** Plazo de espera de un cambio de PHP en curso al apagar todo (pruebas). */
+  plazoEsperaCambioMs?: number;
+  /** Marca «versión de PHP en cambio»: encender o apagar esa versión falla rápido. */
+  guardiaPhp?: GuardiaRamaPhp;
   rutas: Rutas;
   /** Cerrojo por servicio compartido con el instalador y la limpieza de versiones. */
   cerrojos?: CerrojosServicio;
@@ -73,15 +89,22 @@ export interface DepsServicios {
   podarRed?: () => Promise<boolean>;
   /** Pone al día los vhosts de los sitios con la plantilla actual al encender Nginx (D40). */
   alinearVhosts?: () => Promise<{ deshacer(): Promise<boolean> } | void>;
+  /** Sitios guardados (Apache, G5b: qué sitios se sirven con él). Sin esto, ninguno. */
+  leerSitios?: () => Promise<Sitio[]>;
   /** Servidor FTP del proceso: aparece como servicio "ftp" (herramienta). */
   ftp?: Pick<ServidorFtp, 'estado' | 'iniciar' | 'detener'>;
   /** Procesos de los proyectos: aparecen en los estados y se detienen primero en detenerTodo. */
   procesosProyecto?: Pick<ProcesosProyecto, 'estadosServicio' | 'detenerTodos'> &
-    Partial<Pick<ProcesosProyecto, 'autoIniciar'>>;
+    Partial<Pick<ProcesosProyecto, 'autoIniciar' | 'pendientesAutoIniciar'>>;
   /** Bases que usa cada sitio según su `.env` ("Iniciar todo" las enciende antes que sus procesos). */
   usosDeSitios?: () => Promise<UsoSitio[]>;
   /** Publica un aviso (centro de avisos); aquí, el puerto ocupado al iniciar un servicio. */
   avisar?: (a: EntradaAviso) => unknown;
+  /**
+   * Un inicio o una parada explícitos (no del arranque bajo demanda): el servicio pasa a ser del
+   * usuario y nunca se apaga solo (G3c).
+   */
+  alUsoExplicito?: (id: IdServicio) => void;
   /** Pools propios de los sitios (ini por sitio, Xdebug): viven con el pool de su rama. */
   poolsSitio?: {
     iniciarRama(rama: string): Promise<void>;
@@ -89,7 +112,13 @@ export interface DepsServicios {
   };
 }
 
-export type IdServicio = 'nginx' | 'ftp' | `php-${string}` | IdServicioDatos | IdInstancia;
+export type IdServicio =
+  'nginx' | 'apache' | 'ftp' | `php-${string}` | IdServicioDatos | IdInstancia;
+
+/** Quién enciende o apaga: el arranque bajo demanda no cuenta como uso explícito (G3c). */
+export interface OpcionesUsoServicio {
+  bajoDemanda?: boolean;
+}
 
 /** Se muestran solo mientras el servicio propio del mismo id no esté instalado. */
 const EXTERNOS = [
@@ -108,6 +137,7 @@ const NOMBRES_BD: Record<UsoBase['servicio'], string> = {
   postgresql: 'PostgreSQL',
   mongodb: 'MongoDB',
   redis: 'Redis',
+  meilisearch: 'Meilisearch',
 };
 
 const mensajeDe = (e: unknown): string => (e instanceof Error ? e.message : String(e));
@@ -143,6 +173,7 @@ function agregar(estados: EstadoProceso[]): EstadoServicio['estado'] {
 export class Servicios {
   readonly nginx: ServicioNginx;
   readonly php: ServicioPhp;
+  readonly apache: ServicioApache;
   readonly datos: ServiciosDatos;
   private readonly sonda: (puerto: number) => Promise<boolean>;
   private readonly ramasEnUso: () => Promise<string[]>;
@@ -177,6 +208,16 @@ export class Servicios {
       d.alinearVhosts,
     );
     this.php = new ServicioPhp(d.rutas, d.plataforma, d.supervisor, d.instalador, d.leerConfig);
+    this.apache = new ServicioApache({
+      rutas: d.rutas,
+      plataforma: d.plataforma,
+      supervisor: d.supervisor,
+      instalador: d.instalador,
+      leerConfig: d.leerConfig,
+      leerSitios: d.leerSitios ?? (async () => []),
+      upstreams,
+      ...(d.exec ? { exec: d.exec } : {}),
+    });
     const definiciones = d.definiciones;
     this.datos = new ServiciosDatos({
       rutas: d.rutas,
@@ -191,6 +232,7 @@ export class Servicios {
       ...(d.existePid ? { existePid: d.existePid } : {}),
       ...(d.instalarVersion ? { instalarVersion: d.instalarVersion } : {}),
       ...(d.respaldo ? { respaldo: d.respaldo } : {}),
+      ...(d.leerSitios ? { leerSitios: d.leerSitios } : {}),
       ...(d.fsCopia ? { fsCopia: d.fsCopia } : {}),
       ...(d.reloj ? { reloj: d.reloj } : {}),
       ...(d.plazoSaludMs !== undefined ? { plazoSaludMs: d.plazoSaludMs } : {}),
@@ -220,6 +262,20 @@ export class Servicios {
       puertos: [cfg.servicios.nginx.puerto],
       pid: sup.pid('nginx'),
     });
+
+    // Apache (G5b): solo aparece instalado; detrás de Nginx, en su puerto interno.
+    const versionApache = await this.apache.versionActiva(cfg).catch(() => null);
+    if (versionApache !== null) {
+      res.push({
+        id: ID_APACHE,
+        nombre: 'Apache',
+        categoria: 'web',
+        version: versionApache,
+        estado: sup.estado(ID_APACHE),
+        puertos: [cfg.servicios.apache.puerto],
+        pid: sup.pid(ID_APACHE),
+      });
+    }
 
     for (const version of await this.d.instalador.instalados('php')) {
       const puertos = puertosPhp(version, cfg.servicios.php.trabajadores);
@@ -265,7 +321,9 @@ export class Servicios {
   }
 
   /** Si el usuario lo detuvo mientras arrancaba, es una parada normal: no es un error. */
-  async iniciar(id: IdServicio): Promise<void> {
+  async iniciar(id: IdServicio, o: OpcionesUsoServicio = {}): Promise<void> {
+    // Un inicio explícito (interfaz, workspace, MCP, CLI) hace el servicio del usuario (G3c).
+    if (!o.bajoDemanda) this.d.alUsoExplicito?.(id);
     try {
       await this.iniciarSinTolerancia(id);
     } catch (e) {
@@ -284,6 +342,7 @@ export class Servicios {
 
   private iniciarSinTolerancia(id: IdServicio): Promise<void> {
     if (id === 'nginx') return this.nginx.iniciar();
+    if (id === ID_APACHE) return this.apache.iniciar();
     if (id === 'ftp') return this.ftpObligatorio().iniciar();
     if (esIdServicioDatos(id) || esIdInstancia(id)) return this.datos.iniciar(id);
     return this.iniciarRama(id.slice('php-'.length));
@@ -291,6 +350,7 @@ export class Servicios {
 
   /** Pool compartido de la rama y, detrás, los pools propios de sus sitios. */
   private async iniciarRama(rama: string): Promise<void> {
+    this.d.guardiaPhp?.exigir(rama);
     await this.php.iniciar(rama);
     try {
       await this.d.poolsSitio?.iniciarRama(rama);
@@ -303,13 +363,34 @@ export class Servicios {
     }
   }
 
+  /** Espera a que acabe un cambio de PHP en curso; false si no termina en el plazo. */
+  private async esperarFinDeCambio(): Promise<boolean> {
+    const cerrojos = this.d.cerrojos;
+    if (!cerrojos) return false;
+    let temporizador: ReturnType<typeof setTimeout> | undefined;
+    const plazo = new Promise<boolean>((r) => {
+      temporizador = setTimeout(
+        () => r(false),
+        this.d.plazoEsperaCambioMs ?? PLAZO_ESPERA_CAMBIO_MS,
+      );
+    });
+    try {
+      return await Promise.race([cerrojos.con('php', async () => true), plazo]);
+    } finally {
+      clearTimeout(temporizador);
+    }
+  }
+
   private async detenerRama(rama: string): Promise<void> {
+    this.d.guardiaPhp?.exigir(rama);
     await this.d.poolsSitio?.detenerRama(rama);
     await this.php.detener(rama);
   }
 
-  async detener(id: IdServicio): Promise<void> {
+  async detener(id: IdServicio, o: OpcionesUsoServicio = {}): Promise<void> {
+    if (!o.bajoDemanda) this.d.alUsoExplicito?.(id);
     if (id === 'nginx') return this.nginx.detener();
+    if (id === ID_APACHE) return this.apache.detener();
     if (id === 'ftp') return this.ftpObligatorio().detener();
     if (esIdServicioDatos(id) || esIdInstancia(id)) return this.datos.detener(id);
     return this.detenerRama(id.slice('php-'.length));
@@ -339,9 +420,7 @@ export class Servicios {
     const anotar = (nombre: string, e: unknown): void => {
       if (!(e instanceof ErrorDetenidoAlIniciar)) fallos.push({ nombre, error: e });
     };
-    const instaladas = await this.d.instalador.instalados('php');
-    for (const v of await this.ramasEnUso()) {
-      if (!instaladas.includes(v)) continue;
+    for (const v of await this.ramasPhpEnUso()) {
       try {
         await this.iniciarRama(v);
       } catch (e) {
@@ -352,6 +431,13 @@ export class Servicios {
       await this.nginx.iniciar();
     } catch (e) {
       anotar('Nginx', e);
+    }
+    if (await this.apacheParaIniciarTodo()) {
+      try {
+        await this.apache.iniciar();
+      } catch (e) {
+        anotar('Apache', e);
+      }
     }
 
     const sitios = await this.usosDeSitios();
@@ -368,6 +454,109 @@ export class Servicios {
       for (const m of mensajes) fallos.push({ nombre: m.split(':')[0] ?? m, error: new Error(m) });
     }
     if (fallos.length > 0) throw errorIniciarTodo(fallos);
+  }
+
+  /**
+   * Lo que «Iniciar todo» encendería ahora, con el MISMO criterio que `iniciarTodo` (PHP de las
+   * ramas en uso, Nginx instalado, bases con `autoIniciar`, predeterminadas o usadas por proyectos,
+   * y procesos de proyecto con `autoIniciar`), solo lo que está parado o en error. No arranca nada.
+   */
+  async porArrancar(): Promise<PendienteArranque[]> {
+    const res: PendienteArranque[] = [];
+    const sup = this.d.supervisor;
+    const cfg = await this.d.leerConfig();
+    for (const v of await this.ramasPhpEnUso()) {
+      const ids = puertosPhp(v, cfg.servicios.php.trabajadores).map((_, i) =>
+        this.php.idTrabajador(v, i),
+      );
+      const e = agregar(ids.map((id) => sup.estado(id)));
+      if (e === 'apagado' || e === 'error')
+        res.push({ id: `php-${v}`, nombre: `PHP ${v}`, tipo: 'php' });
+    }
+    // Sin Nginx instalado «Iniciar todo» falla y no hay nada que encender: no es un pendiente.
+    const nginxInstalado = await this.nginx.versionActiva(cfg).then(
+      () => true,
+      () => false,
+    );
+    const en = sup.estado('nginx');
+    if (nginxInstalado && (en === 'apagado' || en === 'error'))
+      res.push({ id: 'nginx', nombre: 'Nginx', tipo: 'nginx' });
+    if (await this.apacheParaIniciarTodo())
+      res.push({ id: ID_APACHE, nombre: 'Apache', tipo: 'apache' });
+    const sitios = await this.usosDeSitios();
+    for (const o of await this.datos.pendientesIniciarTodo(sitios.flatMap((s) => s.usos)))
+      res.push({ id: o.ref, nombre: o.nombre, tipo: 'datos' });
+    for (const p of (await this.d.procesosProyecto?.pendientesAutoIniciar?.()) ?? [])
+      res.push({ id: p.id, nombre: p.nombre, tipo: 'proceso' });
+    return res;
+  }
+
+  /** Apache instalado, parado (o en error) y con algún sitio que lo usa. */
+  private async apacheParaIniciarTodo(): Promise<boolean> {
+    if (this.apache.encendido()) return false;
+    return (await this.apache.instalado()) && (await this.apache.enUso());
+  }
+
+  /**
+   * Lo que un proyecto necesita y está parado (G3c, arranque bajo demanda), en orden de
+   * dependencias: sus bases locales (por su `.env`), el PHP de su rama y Nginx. Solo servicios
+   * propios e instalados; nunca uno externo.
+   */
+  async paradosParaProyecto(
+    sitio: { php: string | null; usaPhp: boolean; usaApache?: boolean },
+    usos: readonly UsoBase[],
+  ): Promise<PendienteArranque[]> {
+    const res: PendienteArranque[] = [];
+    for (const o of await this.datos.paradasDeUsos(usos)) {
+      res.push({ id: o.ref, nombre: o.nombre, tipo: 'datos', puerto: o.puerto });
+    }
+    const sup = this.d.supervisor;
+    const cfg = await this.d.leerConfig();
+    const r = sitio.php;
+    if (sitio.usaPhp && r && (await this.d.instalador.instalados('php')).includes(r)) {
+      const ids = puertosPhp(r, cfg.servicios.php.trabajadores).map((_, i) =>
+        this.php.idTrabajador(r, i),
+      );
+      const e = agregar(ids.map((id) => sup.estado(id)));
+      if (e === 'apagado' || e === 'error')
+        res.push({ id: `php-${r}`, nombre: `PHP ${r}`, tipo: 'php' });
+    }
+    const nginxInstalado = await this.nginx.versionActiva(cfg).then(
+      () => true,
+      () => false,
+    );
+    const en = sup.estado('nginx');
+    if (nginxInstalado && (en === 'apagado' || en === 'error')) {
+      res.push({ id: 'nginx', nombre: 'Nginx', tipo: 'nginx' });
+    }
+    // Apache (G5b) detrás de Nginx, para los sitios que se sirven con él.
+    if (sitio.usaApache && !this.apache.encendido() && (await this.apache.instalado())) {
+      res.push({ id: ID_APACHE, nombre: 'Apache', tipo: 'apache' });
+    }
+    return res;
+  }
+
+  /** PID del proceso del servicio (PHP: su primer trabajador); null si no corre. */
+  async pidDe(id: IdServicio): Promise<number | null> {
+    const sup = this.d.supervisor;
+    if (id === 'nginx') return sup.pid('nginx');
+    if (id === ID_APACHE) return sup.pid(ID_APACHE);
+    if (id === 'ftp') return null;
+    if (esIdServicioDatos(id) || esIdInstancia(id)) return this.datos.pidDe(id);
+    return sup.pid(this.php.idTrabajador(id.slice('php-'.length), 0));
+  }
+
+  /** ¿Sigue encendido (o arrancando) el servicio? (el arranque bajo demanda lo vigila) */
+  async encendido(id: IdServicio): Promise<boolean> {
+    const vivo = (e: EstadoProceso): boolean => e === 'encendido' || e === 'iniciando';
+    const sup = this.d.supervisor;
+    if (id === 'nginx') return vivo(sup.estado('nginx'));
+    if (id === ID_APACHE) return vivo(sup.estado(ID_APACHE));
+    if (id === 'ftp') return false;
+    if (esIdServicioDatos(id) || esIdInstancia(id)) return this.datos.encendido(id);
+    const r = id.slice('php-'.length);
+    const n = (await this.d.leerConfig()).servicios.php.trabajadores;
+    return puertosPhp(r, n).some((_, i) => vivo(sup.estado(this.php.idTrabajador(r, i))));
   }
 
   /** Ramas de PHP que usa algún sitio y ya están instaladas (las que enciende un workspace). */
@@ -420,7 +609,13 @@ export class Servicios {
     }
     try {
       await this.nginx.detener();
-      for (const v of await this.d.instalador.instalados('php')) await this.detenerRama(v);
+      await this.apache.detener();
+      for (const v of await this.d.instalador.instalados('php')) {
+        // Una versión en cambio: se espera (con plazo) a que el cambio suelte el cerrojo de PHP y
+        // entonces se apaga, para no dejar php-cgi huérfanos al cerrar. Si no termina, no se atasca.
+        if (this.d.guardiaPhp?.estaEnCambio(v) && !(await this.esperarFinDeCambio())) continue;
+        await this.detenerRama(v);
+      }
     } catch (e) {
       errores.push(e);
     }

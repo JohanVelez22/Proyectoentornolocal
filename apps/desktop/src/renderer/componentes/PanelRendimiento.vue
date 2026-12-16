@@ -1,36 +1,24 @@
 <script setup lang="ts">
-import { NAlert, NButton, NCard, NProgress, useDialog } from 'naive-ui';
+import { NCard, NTag } from 'naive-ui';
 import { computed, onBeforeUnmount, onMounted } from 'vue';
-import { api } from '../api';
-import { useRouter } from 'vue-router';
-import { useAccion } from '../composables/useAccion';
-import { solicitudes } from '../composables/solicitudes';
-import { textos } from '../i18n';
+import { formatearNumero, textos } from '../i18n';
 import { useMetricas } from '../stores/metricas';
-import { useServicios } from '../stores/servicios';
+import { useProblemas } from '../stores/problemas';
 import {
-  calcularAlertas,
   formatoBps,
   formatoBytes,
+  formatoDuracion,
   formatoPorcentaje,
-  type AlertaPanel,
 } from '../utilidades/metricas';
 import GraficaLinea from './GraficaLinea.vue';
-import TablaProcesos from './TablaProcesos.vue';
+import LeyendaMetrica from './LeyendaMetrica.vue';
+import TarjetaActividadDisco from './TarjetaActividadDisco.vue';
+import TarjetaServiciosProcesos from './TarjetaServiciosProcesos.vue';
 
 /** Panel de rendimiento de Inicio: CPU, RAM, disco y red, alertas y procesos. */
 const t = textos.panel;
 const metricas = useMetricas();
-const servicios = useServicios();
-const dialog = useDialog();
-const { ejecutar } = useAccion();
-const router = useRouter();
-
-/** Abre Herramientas → Puertos en uso (para ver quién ocupa un puerto). */
-function verPuertos(): void {
-  solicitudes.herramienta = 'puertos';
-  void router.push({ name: 'herramientas' });
-}
+const problemas = useProblemas();
 
 const COLORES = { cpu: '#6470e0', ram: '#0ea5e9', bajada: '#16a34a', subida: '#d97706' };
 
@@ -45,42 +33,69 @@ const serieRam = computed(() =>
 const serieBajada = computed(() => metricas.serie.map((x) => x.red.rxBps));
 const serieSubida = computed(() => metricas.serie.map((x) => x.red.txBps));
 
+/** Lo que el sistema no da se dice («no disponible»), sin dejar la línea vacía. */
+const nd = t.noDisponible;
+const p = computed(() => m.value?.procesador ?? null);
+const filasCpu = computed(() => {
+  const x = p.value;
+  const ghz =
+    x?.mhz != null
+      ? `${formatearNumero(x.mhz / 1000, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} GHz`
+      : nd;
+  const hilos = x?.hilos != null ? formatearNumero(x.hilos) : null;
+  const nucleos = x?.nucleos != null ? formatearNumero(x.nucleos) : null;
+  return [
+    { etiqueta: t.velocidad, valor: m.value ? ghz : '—', titulo: t.velocidadAyuda },
+    {
+      etiqueta: t.nucleosHilos,
+      valor: !m.value ? '—' : hilos === null ? nd : `${nucleos ?? '—'} · ${hilos}`,
+    },
+    {
+      etiqueta: t.encendido,
+      valor: !m.value ? '—' : x?.encendidoS != null ? formatoDuracion(x.encendidoS) : nd,
+      titulo: t.encendidoAyuda,
+    },
+  ];
+});
+const filasRam = computed(() => {
+  const x = m.value;
+  return [
+    { etiqueta: t.enUso, valor: x ? formatoBytes(x.ramUsada) : '—', color: COLORES.ram },
+    {
+      etiqueta: t.disponible,
+      valor: x ? formatoBytes(Math.max(0, x.ramTotal - x.ramUsada)) : '—',
+      titulo: t.disponibleAyuda,
+    },
+    { etiqueta: t.total, valor: x ? formatoBytes(x.ramTotal) : '—' },
+  ];
+});
+const filasRed = computed(() => [
+  {
+    etiqueta: t.bajada,
+    valor: m.value ? formatoBps(m.value.red.rxBps) : '—',
+    color: COLORES.bajada,
+  },
+  {
+    etiqueta: t.subida,
+    valor: m.value ? formatoBps(m.value.red.txBps) : '—',
+    color: COLORES.subida,
+  },
+  {
+    etiqueta: t.ipLocal,
+    valor: metricas.ipLocal ?? (metricas.ipLeida ? nd : '—'),
+    ...(metricas.nombreConexion ? { titulo: t.ipLocalAyuda(metricas.nombreConexion) } : {}),
+  },
+]);
+
 const ramPct = computed(() =>
   m.value && m.value.ramTotal > 0 ? (m.value.ramUsada / m.value.ramTotal) * 100 : 0,
 );
-const disco = computed(() => {
-  if (!m.value) return null;
-  const { usado, libre } = m.value.discoDatos;
-  const total = usado + libre;
-  return { usado, libre, total, pct: total > 0 ? (usado / total) * 100 : 0 };
-});
 
-const alertas = computed(() =>
-  calcularAlertas({
-    muestra: m.value,
-    puertos: metricas.puertos,
-    servicios: servicios.lista,
-  }),
-);
-
-function finalizar(a: AlertaPanel): void {
-  const p = a.proceso;
-  if (!p) return;
-  dialog.warning({
-    title: t.alertas.finalizarTitulo,
-    content: t.alertas.finalizarTexto(p.nombre, p.pid),
-    positiveText: t.alertas.finalizar,
-    negativeText: textos.acciones.cancelar,
-    onPositiveClick: async () => {
-      const r = await ejecutar(
-        `finalizar-${p.pid}`,
-        () => api().herramientas.finalizarProceso(p.pid, p.nombre, { creado: p.creado }),
-        { exito: t.alertas.finalizado(p.nombre) },
-      );
-      if (r) await metricas.cargarPuertos();
-    },
-  });
-}
+/**
+ * La memoria del equipo no es un banner: es una insignia en su tarjeta. Los demás problemas
+ * viven en «Problemas detectados» (BloqueProblemas), con la lista compartida (D54c).
+ */
+const memoriaAlta = computed(() => problemas.alertas.find((a) => a.tipo === 'ramAlta') ?? null);
 </script>
 
 <template>
@@ -89,34 +104,6 @@ function finalizar(a: AlertaPanel): void {
       <h2>{{ t.titulo }}</h2>
       <span class="nota">{{ metricas.muestreando ? t.ventana : t.pausado }}</span>
     </header>
-
-    <div v-if="alertas.length || metricas.errorPuertos || metricas.errorMuestreo" class="alertas">
-      <NAlert v-if="metricas.errorMuestreo" type="error" :show-icon="true" class="alerta">
-        {{ t.errorMuestreo(metricas.errorMuestreo) }}
-      </NAlert>
-      <NAlert
-        v-for="a in alertas"
-        :key="a.clave"
-        :type="a.tipo === 'ramAlta' ? 'warning' : 'error'"
-        :show-icon="true"
-        class="alerta"
-      >
-        <div class="alerta-fila">
-          <span>{{ a.texto }}</span>
-          <span class="alerta-botones">
-            <NButton v-if="a.tipo !== 'ramAlta'" size="tiny" quaternary @click="verPuertos">
-              {{ t.alertas.verPuertos }}
-            </NButton>
-            <NButton v-if="a.proceso" size="tiny" secondary type="error" @click="finalizar(a)">
-              {{ t.alertas.finalizar }}
-            </NButton>
-          </span>
-        </div>
-      </NAlert>
-      <NAlert v-if="metricas.errorPuertos" type="info" :show-icon="true" class="alerta">
-        {{ t.alertas.errorPuertos }}
-      </NAlert>
-    </div>
 
     <div class="metricas">
       <NCard size="small" class="metrica">
@@ -129,11 +116,23 @@ function finalizar(a: AlertaPanel): void {
           :max="100"
           :etiqueta="t.graficaCpu(m ? formatoPorcentaje(m.cpu) : '—')"
         />
+        <LeyendaMetrica :filas="filasCpu" data-testid="leyenda-cpu" />
       </NCard>
 
       <NCard size="small" class="metrica">
         <div class="metrica-cabeza">
-          <span class="etiqueta">{{ t.ram }}</span>
+          <span class="titulo-metrica">
+            <span class="etiqueta">{{ t.ram }}</span>
+            <NTag
+              v-if="memoriaAlta"
+              size="small"
+              type="warning"
+              class="insignia"
+              :title="memoriaAlta.texto"
+            >
+              {{ t.insignias.memoriaAlta }}
+            </NTag>
+          </span>
           <strong class="valor">{{ m ? formatoPorcentaje(ramPct) : '—' }}</strong>
         </div>
         <GraficaLinea
@@ -141,34 +140,14 @@ function finalizar(a: AlertaPanel): void {
           :max="100"
           :etiqueta="t.graficaRam(m ? formatoPorcentaje(ramPct) : '—')"
         />
-        <small v-if="m" class="detalle">
-          {{ t.deTotal(formatoBytes(m.ramUsada), formatoBytes(m.ramTotal)) }}
-        </small>
-      </NCard>
-
-      <NCard size="small" class="metrica">
-        <div class="metrica-cabeza">
-          <span class="etiqueta">{{ t.disco }}</span>
-          <strong class="valor">{{ disco ? formatoPorcentaje(disco.pct) : '—' }}</strong>
-        </div>
-        <div class="barra">
-          <NProgress
-            type="line"
-            :percentage="disco ? Math.round(disco.pct) : 0"
-            :show-indicator="false"
-            :height="8"
-            :status="disco && disco.pct >= 90 ? 'error' : 'default'"
-          />
-        </div>
-        <small v-if="disco" class="detalle">
-          {{ t.deTotal(formatoBytes(disco.usado), formatoBytes(disco.total)) }} ·
-          {{ t.libre(formatoBytes(disco.libre)) }}
-        </small>
+        <LeyendaMetrica :filas="filasRam" data-testid="leyenda-ram" />
       </NCard>
 
       <NCard size="small" class="metrica">
         <div class="metrica-cabeza">
           <span class="etiqueta">{{ t.red }}</span>
+          <!-- Sin cifra grande: reserva su alto para que «Red» quede a la altura de las demás. -->
+          <strong class="valor" aria-hidden="true">&nbsp;</strong>
         </div>
         <GraficaLinea
           :series="[
@@ -179,121 +158,96 @@ function finalizar(a: AlertaPanel): void {
             t.graficaRed(m ? formatoBps(m.red.rxBps) : '—', m ? formatoBps(m.red.txBps) : '—')
           "
         />
-        <small class="detalle leyenda">
-          <span
-            ><i :style="{ background: COLORES.bajada }" />{{ t.bajada }}
-            {{ m ? formatoBps(m.red.rxBps) : '—' }}</span
-          >
-          <span
-            ><i :style="{ background: COLORES.subida }" />{{ t.subida }}
-            {{ m ? formatoBps(m.red.txBps) : '—' }}</span
-          >
-        </small>
+        <LeyendaMetrica :filas="filasRed" data-testid="leyenda-red" />
       </NCard>
+
+      <TarjetaActividadDisco />
     </div>
     <p v-if="!m" class="nota esperando">{{ t.esperando }}</p>
 
-    <NCard :title="t.procesos.titulo" size="small" class="tarjeta-procesos">
-      <TablaProcesos :procesos="m?.procesos ?? []" :puertos="metricas.puertos" />
-    </NCard>
+    <TarjetaServiciosProcesos :procesos="m?.procesos ?? []" :puertos="metricas.puertos" />
   </section>
 </template>
 
 <style scoped>
 .panel {
-  margin-bottom: 18px;
+  margin-bottom: var(--wc-esp-4);
+  container-type: inline-size;
 }
 .panel-cabecera {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 10px;
+  gap: var(--wc-esp-3);
+  margin-bottom: var(--wc-esp-2);
 }
 .panel-cabecera h2 {
   margin: 0;
-  font-size: 15px;
+  font-size: var(--wc-texto-lg);
   font-weight: 600;
 }
 .nota {
-  font-size: 12px;
+  font-size: var(--wc-texto-xs);
   opacity: 0.72;
 }
 .esperando {
-  margin: 8px 0 0;
+  margin: var(--wc-esp-2) 0 0;
 }
-.alertas {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  margin-bottom: 14px;
-}
-.alerta-fila {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-.alerta-botones {
+.titulo-metrica {
   display: inline-flex;
-  gap: 6px;
-  flex: none;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--wc-esp-2);
+  min-width: 0;
 }
+/*
+ * Las tarjetas llenan la fila a cualquier ancho, sin hueco a la derecha (F07). Con cuatro (D2b:
+ * CPU, memoria, red y disco) las filas son siempre completas: 4, 2×2 o una debajo de otra, nunca
+ * tres arriba y una sola abajo (lo que daba `auto-fit` a 1024 px).
+ */
 .metricas {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 14px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--wc-esp-3);
+}
+@container (min-width: 400px) {
+  .metricas {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@container (min-width: 720px) {
+  .metricas {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
 }
 .metrica {
-  border-radius: 12px;
+  border-radius: var(--wc-radio-lg);
+}
+/* La leyenda va al pie de cada tarjeta: las cuatro alinean sus líneas aunque la cabecera o las
+   gráficas midan distinto (la de la red no lleva cifra grande; la del disco lleva dos gráficas). */
+.metricas :deep(.metrica > .n-card__content),
+.metricas :deep(.metrica > .n-card-content) {
+  display: flex;
+  flex-direction: column;
+}
+.metricas :deep(.leyenda-metrica) {
+  margin-top: auto;
+  padding-top: var(--wc-esp-2);
 }
 .metrica-cabeza {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  margin-bottom: 8px;
+  margin-bottom: var(--wc-esp-2);
 }
 .etiqueta {
-  font-size: 12.5px;
+  font-size: var(--wc-texto-sm);
   opacity: 0.76;
 }
 .valor {
-  font-size: 20px;
+  font-size: var(--wc-texto-xl);
   font-weight: 650;
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.01em;
-}
-.barra {
-  display: flex;
-  align-items: center;
-  height: 56px;
-}
-.detalle {
-  display: block;
-  margin-top: 6px;
-  font-size: 11.5px;
-  opacity: 0.75;
-  font-variant-numeric: tabular-nums;
-}
-.leyenda {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 12px;
-}
-.leyenda i {
-  display: inline-block;
-  width: 8px;
-  height: 8px;
-  border-radius: 2px;
-  margin-right: 5px;
-}
-.tarjeta-procesos {
-  margin-top: 14px;
-  border-radius: 12px;
-}
-@media (max-width: 1080px) {
-  .metricas {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
 }
 </style>

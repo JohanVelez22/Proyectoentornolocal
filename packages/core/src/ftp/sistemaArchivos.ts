@@ -30,14 +30,14 @@ interface ClaseBase {
   connection: unknown;
 }
 
-const BaseFileSystem = biblioteca.FileSystem as unknown as new (
+export const BaseFileSystem = biblioteca.FileSystem as unknown as new (
   connection: unknown,
   opciones: { root: string; cwd?: string },
 ) => ClaseBase;
 
 export const ACCESO_DENEGADO = 'Acceso denegado';
 
-const errorFs = (mensaje: string, codigo = 550): Error =>
+export const errorFs = (mensaje: string, codigo = 550): Error =>
   new biblioteca.ftpErrors.FileSystemError(mensaje, codigo);
 
 const NOMBRES_RESERVADOS = /^(con|prn|aux|nul|com[0-9¹²³]|lpt[0-9¹²³])\s*(\..*)?$/i;
@@ -97,7 +97,7 @@ const dentro = (raiz: string, destino: string): boolean => {
 const codigoDe = (e: unknown): string | undefined => (e as NodeJS.ErrnoException)?.code;
 
 /** Traduce un error del sistema a un mensaje sin rutas locales. */
-function traducir(e: unknown): Error {
+export function traducir(e: unknown): Error {
   if (e instanceof biblioteca.ftpErrors.FileSystemError) return e as Error;
   switch (codigoDe(e)) {
     case 'ENOENT':
@@ -237,7 +237,13 @@ export class SistemaArchivosEncerrado extends BaseFileSystem {
       this.exigirEscritura();
       const { disco, virtual } = await this.ubicar(nombre);
       if (virtual.segmentos.length === 0) throw errorFs(ACCESO_DENEGADO);
-      const stream = createWriteStream(disco, { flags: append ? 'a+' : 'w+', start });
+      // Reanudar (REST + STOR) escribe desde `start` SIN vaciar el archivo: con `w+` lo ya subido
+      // quedaba como ceros y el cliente daba la subida por buena.
+      const reanuda = !append && start !== undefined && start > 0;
+      const stream = createWriteStream(disco, {
+        flags: append ? 'a+' : reanuda ? 'r+' : 'w+',
+        start,
+      });
       stream.once('error', (e) => {
         e.message = traducir(e).message; // sin rutas locales en la respuesta 550/551
       });

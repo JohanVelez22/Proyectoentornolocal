@@ -6,6 +6,7 @@ import type {
   VersionDisponible,
 } from './catalogo';
 import { compararVersionesDesc } from './comun';
+import { esCompilacionTsPhp } from './fuentes/php';
 import { fuenteFirmaDe, huellaFuerte } from './huellas';
 import type { ListadoVersiones } from './vivo';
 
@@ -28,6 +29,7 @@ export const SERVICIOS_VERSIONES = [
   'ollama',
   'meilisearch',
   'cloudflared',
+  'ngrok',
   'java',
   'dotnet',
   'go',
@@ -52,7 +54,7 @@ export function esServicioVersiones(s: unknown): s is ServicioVersiones {
  * - `instancias`: servicios de datos con varias versiones encendidas a la vez (cada una su puerto);
  * - `pool`: PHP, un pool por rama;
  * - `unica`: Nginx, Mailpit y Ollama, una sola encendida (encender otra cambia la activa);
- * - `ninguno`: Node, Python, Java, .NET, Go, Rust, Bun, Deno, Zig, Kotlin, Dart, Ruby, Maven, Gradle, Composer y cloudflared (solo instalar, desinstalar y predeterminada).
+ * - `ninguno`: Node, Python, Java, .NET, Go, Rust, Bun, Deno, Zig, Kotlin, Dart, Ruby, Maven, Gradle, Composer, cloudflared y ngrok (solo instalar, desinstalar y predeterminada).
  */
 export type TipoInterruptor = 'instancias' | 'pool' | 'unica' | 'ninguno';
 
@@ -74,6 +76,7 @@ export const INTERRUPTOR: Record<ServicioVersiones, TipoInterruptor> = {
   ollama: 'unica',
   meilisearch: 'instancias',
   cloudflared: 'ninguno',
+  ngrok: 'ninguno',
   java: 'ninguno',
   dotnet: 'ninguno',
   go: 'ninguno',
@@ -199,9 +202,13 @@ export function armarTabla(e: EntradaTabla): TablaVersiones {
   }
   for (const r of ramas.values()) {
     r.versiones.sort((a, b) => compararVersionesDesc(a.version, b.version));
-    // La más nueva publicada de la rama (sin contar lo instalado que ya no se publica).
-    const publicada = r.versiones.find((f) => porVersion.has(f.version))?.version ?? null;
+    // La más nueva publicada de la rama (sin contar lo instalado que ya no se publica). En PHP,
+    // una compilación TS solo se compara con otras TS (y NTS con NTS): no son parches entre sí.
+    const ts = (v: string): boolean => e.servicio === 'php' && esCompilacionTsPhp(v);
     for (const f of r.versiones) {
+      const publicada =
+        r.versiones.find((x) => porVersion.has(x.version) && ts(x.version) === ts(f.version))
+          ?.version ?? null;
       if (f.instalada && publicada && compararVersionesDesc(publicada, f.version) < 0) {
         f.actualizacion = publicada;
       }

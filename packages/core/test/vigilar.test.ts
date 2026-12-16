@@ -180,7 +180,7 @@ describe('vigilar', () => {
     const oyente = vi.fn();
     eventos.on('proyectos:sugerencias', oyente);
     await vigilante.vigilar(dir);
-    await rm(dir, { recursive: true, force: true });
+    await rm(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
     await vi.waitFor(() => expect(oyente).toHaveBeenCalledWith([]), { timeout: 10_000 });
     expect(await vigilante.sugerencias()).toEqual([]);
   }, 20_000);

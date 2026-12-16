@@ -620,7 +620,7 @@ describe('D46: scripts del cortafuegos real (solo se comprueba su texto: nunca s
     expect(s).not.toMatch(/-DisplayName|-Program\b/);
     expect(s).toContain("$r.Direction -eq 'Inbound'");
     expect(s).toContain("$r.Action -eq 'Allow'");
-    expect(s).toContain('[WolfRuta]::Real');
+    expect(s).toContain('Get-RutaReal');
     expect(s).toContain("GetExtension($rl) -ne '.exe'");
     expect(s).toContain("n = '{AAAA-1}'");
     expect(s).toContain('exit 41');
@@ -766,7 +766,7 @@ describe('D46: scripts del cortafuegos real (solo se comprueba su texto: nunca s
       const externo = args.join(' ');
       comandos.push(externo);
       const interno = Buffer.from(
-        /-EncodedCommand ([A-Za-z0-9+/=]+)/.exec(externo)![1]!,
+        /(?:-EncodedCommand |FromBase64String\(')([A-Za-z0-9+/=]+)/.exec(externo)![1]!,
         'base64',
       ).toString('utf16le');
       const huella = /-ne '([0-9a-f]{64})'/.exec(interno)![1]!;
@@ -838,7 +838,8 @@ describe('D46: scripts del cortafuegos real (solo se comprueba su texto: nunca s
     expect(s).toContain('exit 13');
     expect(s).toContain(`-ne '${'b'.repeat(64)}'`);
     expect(s.indexOf('exit 13')).toBeLessThan(s.indexOf('[scriptblock]::Create'));
-    expect(scriptElevar(codificarComando(s)).length).toBeLessThan(4000);
+    // Corto y de tamaño fijo: muy por debajo de los 8191 caracteres que admite cualquier línea de órdenes.
+    expect(scriptElevar(codificarComando(s)).length).toBeLessThan(6000);
   });
 });
 

@@ -416,3 +416,54 @@ describe('aviso de credenciales sin proteger (D38c)', () => {
     expect(genericos.size).toBe(4);
   });
 });
+
+describe('avisos de los refuerzos de seguridad (16 idiomas)', () => {
+  const IDIOMAS = [
+    ...['es', 'en', 'pt', 'fr', 'de', 'it', 'ru', 'zh'],
+    ...['ja', 'ko', 'hi', 'tr', 'id', 'pl', 'nl', 'uk'],
+  ] as const;
+  const CODIGOS = [
+    'avisos.mcp_token_anterior',
+    'avisos.config_restaurada',
+    'avisos.config_sitios_apartados',
+    'avisos.config_reiniciada',
+    'avisos.correo_pausado',
+  ];
+
+  it('cada aviso tiene título y cuerpo propios en cada idioma, sin marcas sin rellenar', () => {
+    for (const codigo of CODIGOS) {
+      const vistos = new Set<string>();
+      for (const idioma of IDIOMAS) {
+        const t = textoAviso(idioma, { tipo: 'doctor', codigo, datos: { fuente: 'x', n: 3 } });
+        const generico = textoAviso(idioma, {
+          tipo: 'doctor',
+          codigo: 'avisos.no_existe',
+          datos: {},
+        });
+        expect(t.titulo, `${codigo} ${idioma}`).not.toBe(generico.titulo);
+        expect(t.cuerpo.length, `${codigo} ${idioma}`).toBeGreaterThan(20);
+        expect(`${t.titulo}${t.cuerpo}`, `${codigo} ${idioma}`).not.toMatch(/[{}]/);
+        vistos.add(t.cuerpo);
+      }
+      // Ninguno cae al texto de otro idioma (pt y es pueden parecerse, pero no ser iguales).
+      expect(vistos.size, codigo).toBe(IDIOMAS.length);
+    }
+  });
+
+  it('el del token del MCP ofrece «Reconectar» y el de proyectos apartados dice cuántos', () => {
+    for (const idioma of IDIOMAS) {
+      const mcp = textoAviso(idioma, {
+        tipo: 'doctor',
+        codigo: 'avisos.mcp_token_anterior',
+        datos: { fuente: 'mcp' },
+      });
+      expect(mcp.accion, idioma).toBeTruthy();
+      const apartados = textoAviso(idioma, {
+        tipo: 'doctor',
+        codigo: 'avisos.config_sitios_apartados',
+        datos: { n: 2 },
+      });
+      expect(apartados.cuerpo, idioma).toContain('2');
+    }
+  });
+});

@@ -1,6 +1,6 @@
 {
   "name": "proyectoentornolocal",
-  "version": "0.1.0",
+  "version": "0.3.0",
   "private": true,
   "description": "WolfCore Dev: gestor propio de entorno de desarrollo local",
   "license": "MIT",
@@ -25,6 +25,7 @@
     "@eslint/js": "^9",
     "eslint": "^9",
     "eslint-plugin-vue": "^10.12.1",
+    "pngjs": "5.0.0",
     "prettier": "^3",
     "typescript": "^5",
     "typescript-eslint": "^8",

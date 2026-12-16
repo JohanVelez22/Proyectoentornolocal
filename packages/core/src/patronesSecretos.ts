@@ -8,6 +8,12 @@ export const PATRONES_SECRETOS: readonly (readonly [RegExp, string])[] = [
   [/(:\/\/)[^\s/@:]+:[^\s/@]*@/g, '$1***@'],
   // password=…, PASSWORD=…, DB_PASSWORD=…, --password=…
   [/(password\s*=\s*)("[^"]*"|'[^']*'|\S+)/gi, '$1***'],
+  // Clave → valor entre comillas, con `=>` o `:` (lo que imprime `dump()` de un array de PHP, un
+  // JSON o un array de configuración): "password" => "…", 'DB_PASSWORD' => '…', "api_key": "…"
+  [
+    /((["'])[\w.-]*(?:password|passwd|pwd|secret|token|api[_-]?key|private[_-]?key|access[_-]?key|credential)[\w.-]*\2\s*(?:=>|:)\s*)(?:"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*')/gi,
+    '$1***',
+  ],
   // Valores de banderas de línea de órdenes: --token X, --authtoken=X, --api-key X, --secret X (también con prefijo: --ngrok-authtoken)
   [
     /((?<![\w-])--(?:[a-z0-9]+[-_])*(?:auth[-_]?token|token|api[-_]?key|secret|password|passwd|authkey)(?:=|[ \t]+(?!-)))("[^"]*"|'[^']*'|\S+)/gi,
@@ -26,20 +32,56 @@ export const PATRONES_SECRETOS: readonly (readonly [RegExp, string])[] = [
   [/\bxai-[A-Za-z0-9_-]{8,}/g, 'xai-***'],
   [/\bpplx-[A-Za-z0-9_-]{8,}/g, 'pplx-***'],
   [/\bhf_[A-Za-z0-9_-]{8,}/g, 'hf_***'],
+  // Claves de Stripe (secretas y restringidas) y el secreto de sus webhooks
+  [/\b([sr]k_(?:live|test)_)[A-Za-z0-9]{8,}/g, '$1***'],
+  [/\bwhsec_[A-Za-z0-9]{8,}/g, 'whsec_***'],
+  // Tokens de Slack (xoxb-, xoxp-, xoxa-, xoxr-, xoxs-)
+  [/\b(xox[abprs])-[A-Za-z0-9-]{8,}/g, '$1-***'],
+  // JWT sueltos (cabecera.cuerpo.firma, las dos primeras partes son JSON en base64url)
+  [/\beyJ[A-Za-z0-9_-]{6,}\.eyJ[A-Za-z0-9_-]{6,}\.[A-Za-z0-9_-]{6,}/g, 'eyJ***'],
+  // Token de un bot de Telegram (123456789:AA…), también dentro de una URL `…/bot<token>/método`
+  [/(bot)?\d{5,15}:[A-Za-z0-9_-]{30,60}(?![A-Za-z0-9_-])/g, '$1***'],
   // Cabeceras de autenticación
   [/\b(Bearer|Basic)\s+[A-Za-z0-9._~+/=-]+/gi, '$1 ***'],
   [/(x-(?:api|goog-api)-key["']?\s*[:=]\s*["']?)[^\s"',}]+/gi, '$1***'],
   // Claves en la consulta de una URL
   [/([?&](?:key|api_key|apikey|token)=)[^&\s"']+/gi, '$1***'],
   // Líneas de .env o variables: NOMBRE_API_KEY=…, NOMBRE_TOKEN=…, NOMBRE_SECRET=…
-  [/(^|\s)([A-Z0-9_]*(?:API_KEY|TOKEN|SECRET)\s*=\s*)\S+/gm, '$1$2***'],
+  [
+    // Insensible a mayúsculas solo en el nombre (el valor es `\S+`). `PWD` suelto no: es el
+    // directorio actual; sí `*_PWD`.
+    /(^|\s)((?:[A-Z0-9_]*(?:API_KEY|TOKEN|SECRET|PASSWORD|PASSWD|_PASS|_PWD)|PASS)\s*=\s*)\S+/gim,
+    '$1$2***',
+  ],
+  // Claves de acceso de AWS
+  [/\bAKIA[0-9A-Z]{16}\b/g, 'AKIA***'],
+  // Claves privadas PEM (con o sin cuerpo; sin cierre, hasta el final del texto)
+  [
+    /-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*?(?:-----END [A-Z ]*PRIVATE KEY-----|$)/g,
+    '[clave privada omitida]',
+  ],
 ];
 
-/** Aplica todos los patrones de `PATRONES_SECRETOS`. */
-export function enmascararSecretos(texto: string): string {
+/**
+ * Aplica todos los patrones de `PATRONES_SECRETOS`. Con `marcador`, cada secreto (incluido su
+ * prefijo, como `sk-`) pasa a ser ese texto en lugar de `***` (para leerlo en voz alta).
+ */
+export function enmascararSecretos(texto: string, marcador?: string): string {
   let t = texto;
-  for (const [patron, reemplazo] of PATRONES_SECRETOS) t = t.replace(patron, reemplazo);
+  for (const [patron, reemplazo] of PATRONES_SECRETOS) {
+    t = t.replace(
+      patron,
+      marcador === undefined ? reemplazo : reemplazoHablado(reemplazo, marcador),
+    );
+  }
   return t;
+}
+
+/** `$1***` → `$1<marcador>`; `sk-***` → `<marcador>`; el resto entero → `<marcador>`. */
+function reemplazoHablado(reemplazo: string, marcador: string): string {
+  const literal = marcador.replaceAll('$', '$$$$');
+  const grupos = (reemplazo.match(/\$\d/g) ?? []).join('');
+  return grupos === '' ? literal : `${grupos} ${literal}`;
 }
 
 /**

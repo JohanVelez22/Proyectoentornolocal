@@ -1,24 +1,52 @@
 <script setup lang="ts">
-import { Search } from '@vicons/ionicons5';
-import { NIcon, NInput, NModal, NTag } from 'naive-ui';
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { atajoEnCampo } from '../utilidades/historial';
+import {
+  Albums,
+  ArrowForward,
+  ChevronBack,
+  ChevronForward,
+  Construct,
+  EyeOutline,
+  HelpCircleOutline,
+  LogoGithub,
+  Search,
+  Settings,
+  Toggle,
+} from '@vicons/ionicons5';
+import { NIcon, NInput, NModal } from 'naive-ui';
+import {
+  computed,
+  nextTick,
+  onBeforeUnmount,
+  onMounted,
+  ref,
+  shallowRef,
+  watch,
+  type Component,
+} from 'vue';
 import { useRouter, type RouteLocationRaw } from 'vue-router';
 import { api } from '../api';
 import { useAccion } from '../composables/useAccion';
 import { useOperacionWorkspace } from '../composables/useOperacionWorkspace';
 import { solicitudes } from '../composables/solicitudes';
-import { IDIOMAS, textos } from '../i18n';
+import { IDIOMAS, idioma, textos } from '../i18n';
 import { ACCESOS_NAV, SECCIONES_NAV } from '../navegacion';
+import { destinoIa, MOTORES_LOCALES } from '../rutas';
 import { usePreferencias, type TemaUi } from '../stores/preferencias';
+import { nombreTema } from '../utilidades/nombreTema';
 import { useServicios } from '../stores/servicios';
 import { useSitios } from '../stores/sitios';
 import { useWorkspaces } from '../stores/workspaces';
 import { accionPrincipal } from '../utilidades/workspaces';
+import { ICONOS_NAV } from '../utilidades/iconosNav';
+import { CLAVES_TECNICAS, resolverHerramienta } from '../utilidades/herramientasSecciones';
 import {
+  agruparComandos,
   comandoNuevoProyecto,
   filtrarComandos,
   moverSeleccion,
   type Comando,
+  type GrupoComando,
 } from '../utilidades/paleta';
 import { destinoServicio, destinoSitio, destinoVersion } from '../utilidades/foco';
 import { ordenarSitios, urlLocal } from '../utilidades/sitios';
@@ -56,28 +84,83 @@ function irA(destino: RouteLocationRaw): void {
   void router.push(destino);
 }
 
+/**
+ * Perfil de uso (P5): la paleta llega también a lo que el perfil oculta. Cada módulo o herramienta
+ * oculto se marca «Oculto en su perfil» y lleva al lado la orden que lo vuelve a mostrar.
+ */
+const t5 = textos.p5;
+function mostrarEnPerfil(tipo: 'modulo' | 'herramienta', id: string): void {
+  void ejecutar(`perfil-${tipo}-${id}`, () => preferencias.cambiarVisibilidad(tipo, id, true));
+}
+
 const comandos = computed<Comando[]>(() => {
   const r: Comando[] = [];
   for (const k of SECCIONES_NAV) {
+    const oculto = !preferencias.moduloVisible(k);
     r.push({
       id: `ir-${k}`,
       grupo: 'navegacion',
-      titulo: t.irA(textos.nav[k]),
-      claves: k,
+      icono: ICONOS_NAV[k],
+      titulo: textos.nav[k],
+      detalle: oculto ? t5.ocultoEnPerfil : undefined,
+      // «Control remoto» (P11) se sigue encontrando por el nombre de sus dos canales.
+      claves: k === 'telegram' ? 'telegram whatsapp remoto remote bot' : k,
       ejecutar: () => ir(k),
     });
+    if (oculto) {
+      r.push({
+        id: `mostrar-modulo-${k}`,
+        grupo: 'navegacion',
+        icono: EyeOutline,
+        titulo: t5.mostrarEnMenu(textos.nav[k]),
+        detalle: t5.ocultoEnPerfil,
+        claves: `${k} show mostrar perfil profile`,
+        ejecutar: () => mostrarEnPerfil('modulo', k),
+      });
+    }
   }
   // PHP y Agentes ya no tienen entrada en la barra lateral: la paleta sigue llevando a ellos.
   for (const a of ACCESOS_NAV) {
     r.push({
       id: `ir-${a.id}`,
       grupo: 'navegacion',
-      titulo: t.irA(textos.nav[a.id]),
+      icono: ICONOS_NAV[a.id],
+      titulo: textos.nav[a.id],
       claves: a.id,
       ejecutar: () => irA(a.destino),
     });
   }
-  for (const s of servicios.lista) {
+  // IA › Local tiene dos subpestañas (Ollama y LM Studio): la paleta lleva a cada una.
+  for (const m of MOTORES_LOCALES) {
+    r.push({
+      id: `ir-ia-local-${m}`,
+      grupo: 'navegacion',
+      icono: ICONOS_NAV.ia,
+      titulo: m === 'ollama' ? textos.q5b.iaLocal.irAOllama : textos.q5b.iaLocal.irALmStudio,
+      claves: `ia local ${m} modelos`,
+      ejecutar: () => irA(destinoIa('local', m)),
+    });
+  }
+  // Atrás y adelante por el historial de pantallas (también Alt+←/→).
+  r.push(
+    {
+      id: 'historial-atras',
+      grupo: 'navegacion',
+      icono: ChevronBack,
+      titulo: textos.barra.atras,
+      claves: 'back atras anterior',
+      ejecutar: () => router.back(),
+    },
+    {
+      id: 'historial-adelante',
+      grupo: 'navegacion',
+      icono: ChevronForward,
+      titulo: textos.barra.adelante,
+      claves: 'forward adelante siguiente',
+      ejecutar: () => router.forward(),
+    },
+  );
+  for (const s of servicios.visibles) {
     if (s.estado === 'externo') continue;
     r.push({
       id: `ir-servicio-${s.id}`,
@@ -170,18 +253,51 @@ const comandos = computed<Comando[]>(() => {
       });
     }
   }
+  // H-16: las palabras de tarea («unir», «firmar», «grabar») y las técnicas («md5») también la encuentran.
+  const claves = textos.qa022.palabrasClave as Record<string, string | undefined>;
+  const tarjetasOcultas = new Set<string>();
   for (const [k, h] of Object.entries(textos.herramientas.lista)) {
+    const tarjeta = resolverHerramienta(k)?.tarjeta ?? k;
+    const oculta = !preferencias.herramientaVisible(tarjeta);
+    if (oculta) tarjetasOcultas.add(tarjeta);
     r.push({
       id: `herramienta-${k}`,
       grupo: 'herramientas',
       titulo: t.abrirHerramienta(h.nombre),
-      detalle: h.descripcion,
+      detalle: oculta ? `${t5.ocultoEnPerfil} · ${h.descripcion}` : h.descripcion,
+      claves: `${claves[k] ?? ''} ${CLAVES_TECNICAS[k] ?? ''}`,
       ejecutar: () => {
         solicitudes.herramienta = k;
         ir('herramientas');
       },
     });
   }
+  // Una orden «Mostrar … en Herramientas» por tarjeta oculta (no por cada pestaña suya).
+  const nombresTarjeta = textos.herramientas.tarjetas as Record<
+    string,
+    { nombre: string } | undefined
+  >;
+  const nombresLista = textos.herramientas.lista as Record<string, { nombre: string } | undefined>;
+  for (const tarjeta of tarjetasOcultas) {
+    const nombre = nombresTarjeta[tarjeta]?.nombre ?? nombresLista[tarjeta]?.nombre ?? tarjeta;
+    r.push({
+      id: `mostrar-herramienta-${tarjeta}`,
+      grupo: 'herramientas',
+      icono: EyeOutline,
+      titulo: t5.mostrarEnHerramientas(nombre),
+      detalle: t5.ocultoEnPerfil,
+      claves: `${claves[tarjeta] ?? ''} ${CLAVES_TECNICAS[tarjeta] ?? ''} show mostrar perfil profile`,
+      ejecutar: () => mostrarEnPerfil('herramienta', tarjeta),
+    });
+  }
+  r.push({
+    id: 'perfil-uso',
+    grupo: 'general',
+    titulo: t5.titulo,
+    detalle: t5.perfiles[preferencias.perfilUso].nombre,
+    claves: 'perfil profile novato intermedio experto personalizado beginner expert custom modulos',
+    ejecutar: () => irA({ name: 'ajustes', query: { foco: 'perfilUso' } }),
+  });
   const agregar = (): void => {
     solicitudes.agregarProyecto = true;
     ir('proyectos');
@@ -194,11 +310,12 @@ const comandos = computed<Comando[]>(() => {
       ir('proyectos');
     }),
   );
-  for (const k of ['sistema', 'claro', 'oscuro'] as TemaUi[]) {
+  // Seguir al sistema y cada tema con nombre (Dracula, Nord, Aurora…).
+  for (const k of ['sistema', ...preferencias.temasVisibles] as TemaUi[]) {
     r.push({
       id: `tema-${k}`,
       grupo: 'general',
-      titulo: t.tema(textos.preferencias.temas[k]),
+      titulo: t.tema(k === 'sistema' ? textos.temasUi.modoSistema : nombreTema(k)),
       claves: 'theme tema',
       ejecutar: () => void preferencias.cambiarTema(k).catch(() => undefined),
     });
@@ -220,17 +337,87 @@ const comandos = computed<Comando[]>(() => {
       solicitudes.asistente = true;
     },
   });
+  r.push({
+    id: 'primeros-pasos',
+    grupo: 'general',
+    titulo: textos.primerosPasos.reabrir.paleta,
+    claves: 'primeros pasos asistente setup wizard onboarding first steps',
+    ejecutar: () => {
+      solicitudes.primerosPasos = true;
+    },
+  });
   return r;
 });
 
-const resultados = computed(() => filtrarComandos(comandos.value, consulta.value));
+/** Icono de las filas que no son una pantalla: el de su grupo. */
+const ICONO_GRUPO: Record<GrupoComando, Component> = {
+  navegacion: ArrowForward,
+  servicios: Toggle,
+  proyectos: Albums,
+  herramientas: Construct,
+  github: LogoGithub,
+  general: Settings,
+  manual: HelpCircleOutline,
+};
 
-watch(consulta, () => {
+/**
+ * Secciones del manual que responden a lo escrito (G1). El manual (unos 160 KB) se carga la
+ * primera vez que se busca algo, no al arrancar la aplicación.
+ */
+const delManual = shallowRef<Comando[]>([]);
+async function buscarEnElManual(q: string): Promise<void> {
+  if (q.trim().length < 3) {
+    delManual.value = [];
+    return;
+  }
+  const { buscarEnManual } = await import('../utilidades/manual');
+  if (consulta.value !== q) return; // se siguió escribiendo: otra búsqueda toma el relevo
+  delManual.value = buscarEnManual(q, 4).map((r) => ({
+    id: `manual-${r.id}`,
+    grupo: 'manual' as const,
+    titulo: `${r.capitulo} › ${r.titulo}`,
+    detalle: r.contexto,
+    ejecutar: () =>
+      void router.push({
+        name: 'ayuda',
+        params: { capitulo: r.capituloId },
+        ...(r.ancla ? { hash: `#${r.ancla}` } : {}),
+      }),
+  }));
+}
+
+/** Sin consulta, los comandos van agrupados bajo un encabezado; con ella, por relevancia y al final el manual. */
+const resultados = computed(() => {
+  const encontrados = filtrarComandos(comandos.value, consulta.value);
+  return consulta.value.trim()
+    ? [...encontrados, ...delManual.value]
+    : agruparComandos(encontrados);
+});
+
+function conEncabezado(i: number): boolean {
+  const c = resultados.value[i]!;
+  if (consulta.value.trim()) {
+    // Buscando solo se rotulan las secciones del manual, que no son comandos.
+    return c.grupo === 'manual' && (i === 0 || resultados.value[i - 1]!.grupo !== 'manual');
+  }
+  return i === 0 || resultados.value[i - 1]!.grupo !== c.grupo;
+}
+/** El manual solo está en español: en otro idioma su grupo lo dice (QA final, M10). */
+const encabezadoDe = (g: GrupoComando): string =>
+  g === 'manual'
+    ? idioma.value === 'es'
+      ? textos.ayuda.grupoManual
+      : `${textos.ayuda.grupoManual} (${IDIOMAS.find((i) => i.id === 'es')?.nombreNativo ?? 'es'})`
+    : t.grupos[g];
+
+watch(consulta, (q) => {
   seleccion.value = 0;
+  void buscarEnElManual(q);
 });
 watch(visible, (v) => {
   if (v) {
     consulta.value = '';
+    delManual.value = [];
     seleccion.value = 0;
     // Los workspaces y su estado al abrir la paleta (sin esperar a visitar Inicio).
     void workspaces.cargar().catch(() => undefined);
@@ -265,9 +452,15 @@ function teclaEnBuscador(e: KeyboardEvent): void {
   }
 }
 
-/** Ctrl+K (o Cmd+K) en cualquier parte de la ventana abre o cierra la paleta. */
+/**
+ * Ctrl+K (o Cmd+K) abre o cierra la paleta. Con el foco en un campo de texto o en el editor de
+ * código no la abre (QA 0.2.2, H-22): ahí la tecla es del campo (CodeMirror la usa). Con la paleta
+ * abierta, la misma tecla en su propio buscador la cierra.
+ */
 function atajo(e: KeyboardEvent): void {
   if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === 'k') {
+    const destino = e.target as Element | null;
+    if (!visible.value && destino && atajoEnCampo(destino as HTMLElement)) return;
     e.preventDefault();
     visible.value = !visible.value;
   }
@@ -304,23 +497,28 @@ onBeforeUnmount(() => window.removeEventListener('keydown', atajo));
         ></template>
       </NInput>
       <ul v-if="resultados.length" id="paleta-lista" ref="lista" class="lista" role="listbox">
-        <li
-          v-for="(c, i) in resultados"
-          :key="c.id"
-          role="option"
-          class="item"
-          :class="{ activo: i === seleccion }"
-          :aria-selected="i === seleccion"
-          :data-indice="i"
-          @mousemove="seleccion = i"
-          @click="correr(c)"
-        >
-          <span class="texto">
-            <span class="titulo" :title="c.titulo">{{ c.titulo }}</span>
-            <span v-if="c.detalle" class="detalle">{{ c.detalle }}</span>
-          </span>
-          <NTag size="small" :bordered="false" class="grupo">{{ t.grupos[c.grupo] }}</NTag>
-        </li>
+        <template v-for="(c, i) in resultados" :key="c.id">
+          <li v-if="conEncabezado(i)" class="encabezado-grupo" role="presentation">
+            {{ encabezadoDe(c.grupo) }}
+          </li>
+          <li
+            role="option"
+            class="item"
+            :class="{ activo: i === seleccion }"
+            :aria-selected="i === seleccion"
+            :data-indice="i"
+            @mousemove="seleccion = i"
+            @click="correr(c)"
+          >
+            <NIcon :size="16" class="icono-fila" aria-hidden="true"
+              ><component :is="c.icono ?? ICONO_GRUPO[c.grupo]"
+            /></NIcon>
+            <span class="texto">
+              <span class="titulo" :title="c.titulo">{{ c.titulo }}</span>
+              <span v-if="c.detalle" class="detalle">{{ c.detalle }}</span>
+            </span>
+          </li>
+        </template>
       </ul>
       <p v-else class="vacio">{{ t.sinResultados }}</p>
       <p class="ayuda">{{ t.ayuda }}</p>
@@ -334,15 +532,14 @@ onBeforeUnmount(() => window.removeEventListener('keydown', atajo));
   /* Arriba, como en los editores: no salta al cambiar la cantidad de resultados. */
   align-self: flex-start;
   margin: 12vh auto 0;
-  padding: 10px;
-  border-radius: 14px;
-  background: var(--paleta-fondo, #fff);
+  padding: var(--wc-esp-3);
+  /* Capa de cristal (material.ts): superficie elevada del tema, filo de luz y sombra amplia. */
+  border: 1px solid var(--wc-popup-borde);
+  border-radius: var(--wc-radio-lg);
+  background: var(--wc-superficie-elevada);
   box-shadow:
-    0 24px 60px rgba(0, 0, 0, 0.28),
-    0 0 0 1px rgba(128, 128, 128, 0.18);
-}
-:global([data-tema='oscuro']) .paleta {
-  --paleta-fondo: #1c1d24;
+    inset 0 1px 0 var(--wc-cristal-filo),
+    var(--wc-cristal-sombra-modal);
 }
 .lista {
   list-style: none;
@@ -354,9 +551,8 @@ onBeforeUnmount(() => window.removeEventListener('keydown', atajo));
 .item {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 8px 10px;
+  gap: var(--wc-esp-3);
+  padding: var(--wc-esp-2) var(--wc-esp-3);
   border-radius: 8px;
   cursor: pointer;
   transition: background var(--transicion) ease;
@@ -367,6 +563,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', atajo));
 .texto {
   display: flex;
   flex-direction: column;
+  flex: 1;
   min-width: 0;
 }
 .titulo {
@@ -382,7 +579,19 @@ onBeforeUnmount(() => window.removeEventListener('keydown', atajo));
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.grupo {
+.encabezado-grupo {
+  margin: var(--wc-esp-2) 0 var(--wc-esp-1);
+  padding: 0 var(--wc-esp-3);
+  font-size: var(--wc-texto-xs);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  opacity: 0.72;
+}
+.encabezado-grupo:first-child {
+  margin-top: 0;
+}
+.icono-fila {
   flex: none;
   opacity: 0.8;
 }
@@ -393,7 +602,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', atajo));
 }
 .ayuda {
   margin: 8px 4px 0;
-  font-size: 11.5px;
+  font-size: var(--wc-texto-xs);
   opacity: 0.72;
 }
 @media (prefers-reduced-motion: reduce) {

@@ -186,9 +186,7 @@ const saltadas = computed(() =>
     <div v-if="lista === null && errorLista === null" class="cargando">
       <NSpin size="small" /> {{ t.cargando }}
     </div>
-    <NAlert v-else-if="errorLista" type="error" :bordered="false">
-      {{ t.fallaLista }}: {{ errorLista }}
-    </NAlert>
+    <NAlert v-else-if="errorLista" type="error"> {{ t.fallaLista }}: {{ errorLista }} </NAlert>
     <p v-else-if="lista !== null && lista.length === 0" class="texto nota">{{ t.vacia }}</p>
     <template v-else-if="lista !== null">
       <p v-if="libres.length === 0" class="texto nota">{{ t.sinLibres }}</p>
@@ -232,7 +230,7 @@ const saltadas = computed(() =>
           </div>
         </NRadioGroup>
         <template v-if="destino === 'definitivo'">
-          <NAlert type="warning" :bordered="false" class="aviso">
+          <NAlert type="warning" class="aviso">
             <template #icon
               ><NIcon><Warning /></NIcon
             ></template>
@@ -251,7 +249,7 @@ const saltadas = computed(() =>
           <span class="nombre">{{ nombre(v) }}</span>
           <NButton
             size="tiny"
-            secondary
+            ghost
             :loading="ocupado('recuperarVersion')"
             :disabled="ocupado('limpiarVersiones') || ocupado('recuperarVersion')"
             @click="recuperar(v)"

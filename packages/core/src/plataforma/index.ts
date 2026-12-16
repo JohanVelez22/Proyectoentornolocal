@@ -7,6 +7,7 @@ import { PlataformaWindows } from './win';
 export type {
   AccesoPathUsuario,
   CapacidadesPlataforma,
+  CarpetaNubeDetectada,
   ComandoManual,
   Ejecutor,
   EditorDisponible,
@@ -17,8 +18,12 @@ export type {
   CategoriaLimpieza,
   NavegadorLimpieza,
   RutasCategoriaLimpieza,
-  EstadoCierre,
   ConexionActiva,
+  MemoriaSistema,
+  EstadoPantalla,
+  ResultadoPurga,
+  ObjetivoVaciado,
+  ResultadoVaciadoProceso,
   EstadoServicioSistema,
   IdCatalogo,
   Lanzador,
@@ -35,6 +40,7 @@ export type {
   RangoPuertos,
   ResultadoEscritura,
   MuestraPlataforma,
+  ContadorDisco,
   ServicioSistema,
   TerminalDisponible,
   UsoProceso,
@@ -62,7 +68,19 @@ export {
   interpretarServiciosSistema,
 } from './diagnosticoWin';
 export { interpretarDescendientes } from './procesosWin';
+export { raizSistema } from './raizSistema';
 export { nombreEjecutable, sistemaActual } from './sistema';
+export type {
+  AdaptadorRed,
+  CarpetaCompartida,
+  MotivoSinRecursos,
+  OpcionesPing,
+  RecursoRed,
+  ResultadoPing,
+  ResultadoRecursos,
+  VecinoRed,
+} from './redWin';
+export type { DireccionConPrefijo, InterfazConexion, TipoConexion } from './conexionRed';
 
 export function crearPlataforma(): Plataforma {
   if (sistemaActual() === 'win32') return new PlataformaWindows();
@@ -72,6 +90,7 @@ export function crearPlataforma(): Plataforma {
 const CAPACIDADES: readonly (keyof CapacidadesPlataforma)[] = [
   'carpetaDatos',
   'carpetaInicio',
+  'carpetaConfigApps',
   'carpetasDelSistema',
   'carpetasPerfil',
   'idCatalogo',
@@ -80,6 +99,7 @@ const CAPACIDADES: readonly (keyof CapacidadesPlataforma)[] = [
   'carpetasNpmGlobal',
   'carpetasContenedores',
   'pathUsuario',
+  'pathSistema',
   'leerVariableUsuario',
   'variableUsuario',
   'abrirTerminal',
@@ -90,6 +110,7 @@ const CAPACIDADES: readonly (keyof CapacidadesPlataforma)[] = [
   'rangosReservados',
   'serviciosSistema',
   'vcRedistInstalado',
+  'entornoVirtualizado',
   'enlazadorMsvc',
   'limpiarEntradaRustup',
   'perfilesFirefox',
@@ -98,6 +119,7 @@ const CAPACIDADES: readonly (keyof CapacidadesPlataforma)[] = [
   'detenerServicioSistema',
   'quitarSoloLecturaHosts',
   'instalarVcRedist',
+  'instalarMsiElevado',
   'antivirus',
   'comandoManual',
   'restringirAlUsuario',
@@ -113,18 +135,50 @@ const CAPACIDADES: readonly (keyof CapacidadesPlataforma)[] = [
   'libreOffice',
   'capturaDisponible',
   'procesosDelUsuario',
-  'cerrarVentanaPrincipal',
   'inicioDeProceso',
   'inicioAnteriorA',
   'identidadActual',
   'rutasProtegidas',
   'conexionesActivas',
+  'memoriaDelSistema',
+  'vaciarWorkingSets',
+  'purgarListaEspera',
+  'estadoPantalla',
   'rutasLimpieza',
   'navegadoresAbiertos',
+  'edicionWindows',
+  'windowsSandbox',
+  'activarWindowsSandbox',
+  'abrirWindowsSandbox',
+  'carpetasVetadasSandbox',
+  'wslDistribuciones',
+  'wslDiagnostico',
+  'abrirCaracteristicasWindows',
+  'wslDistribucionesEnLinea',
+  'instalarWsl',
+  'cambiarEdicionAPro',
+  'crearPuntoRestauracion',
+  'proteccionSistema',
+  'abrirProteccionSistema',
+  'programarReinicio',
+  'cancelarReinicio',
   'esAdministrador',
   'unidadesLocales',
+  'infoEquipo',
+  'saludDiscos',
+  'saludDiscosAdmin',
+  'eventosDisco',
+  'formatoUnidades',
+  'atributosArchivo',
   'aPapelera',
   'registrarPapelera',
+  'carpetasCompartidas',
+  'dejarDeCompartir',
+  'adaptadoresRed',
+  'vecinosRed',
+  'conexionRed',
+  'pingEquipo',
+  'recursosDeEquipo',
 ];
 
 /**
@@ -142,7 +196,7 @@ export function completarPlataforma(
   if (faltan.length === 0) return p as PlataformaCompleta;
   const res = Object.create(p) as Record<string, unknown>;
   for (const k of faltan) {
-    // Fuera de Windows, las del optimizador de RAM no se piden a PowerShell: respaldo neutro.
+    // Fuera de Windows, las de liberar memoria no se piden a PowerShell: respaldo neutro.
     const neutro = sistema !== 'win32' && k in RESPALDO_MEMORIA_NEUTRO;
     const origen = (neutro ? RESPALDO_MEMORIA_NEUTRO : respaldo) as unknown as Record<
       string,

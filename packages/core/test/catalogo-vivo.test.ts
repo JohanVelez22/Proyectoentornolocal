@@ -212,6 +212,11 @@ describe('CatalogoVivo', () => {
     expect(todas.versiones.map((v) => v.version)).toContain('27.0.0-alpha.0.1.1');
     expect(todas.versiones.map((v) => v.version)).toContain('25.9.0');
     expect(todas.versiones.map((v) => v.version)).toContain('20.20.2');
+    // «Versiones antiguas» (G5a): las ramas sin soporte sí, las previews no.
+    const antiguas = (await c.listar('node', { sinSoporte: true })).versiones.map((v) => v.version);
+    expect(antiguas).toContain('20.20.2');
+    expect(antiguas).not.toContain('27.0.0-alpha.0.1.1');
+    expect(antiguas.every((v) => !/alpha|beta|rc/i.test(v))).toBe(true);
     expect((await c.listar('node', { rama: '24' })).versiones.map((v) => v.version)).toEqual([
       '24.22.3',
       '24.22.2',

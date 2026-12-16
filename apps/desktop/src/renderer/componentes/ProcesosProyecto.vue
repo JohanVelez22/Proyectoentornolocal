@@ -268,7 +268,7 @@ function quitar(p: ProcesoProyectoPublico): void {
   <div class="procesos">
     <div class="cabecera">
       <span class="titulo">{{ t.titulo }}</span>
-      <NButton size="tiny" quaternary @click="nuevo">
+      <NButton size="tiny" ghost @click="nuevo">
         <template #icon
           ><NIcon><Add /></NIcon
         ></template>
@@ -367,7 +367,7 @@ function quitar(p: ProcesoProyectoPublico): void {
             :alto="200"
             :etiqueta="p.nombre || p.id"
           />
-          <NButton size="tiny" quaternary @click="abrirCarpetaLog(p.id)">
+          <NButton type="primary" size="tiny" quaternary @click="abrirCarpetaLog(p.id)">
             <template #icon
               ><NIcon><FolderOpen /></NIcon
             ></template>
@@ -495,7 +495,7 @@ function quitar(p: ProcesoProyectoPublico): void {
   font-family: var(--fuente-mono);
 }
 .comando {
-  font-size: 11.5px;
+  font-size: var(--wc-texto-xs);
   opacity: 0.72;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -504,7 +504,7 @@ function quitar(p: ProcesoProyectoPublico): void {
   max-width: 260px;
 }
 .estado {
-  font-size: 11.5px;
+  font-size: var(--wc-texto-xs);
   opacity: 0.76;
 }
 .estado.e-encendido {

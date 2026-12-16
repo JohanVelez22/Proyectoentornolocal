@@ -21,6 +21,7 @@ import {
   type Sitio,
   type Workspace,
 } from '../tipos';
+import { problemaDominio } from '../sitios/sufijos';
 
 /**
  * Perfil del entorno (D26): un ZIP `.wolfperfil` con `manifiesto.json` y, si el usuario los
@@ -44,6 +45,8 @@ export const EXCLUSIONES_PERFIL: readonly string[] = [
   'etc/credenciales.json',
   // Registro de plantillas propias (D14): un perfil nunca puede declarar una plantilla "propia".
   'etc/plantillas-propias.json',
+  // Historial del Chat (G3c): conversaciones privadas de este equipo.
+  'etc/chat.json',
   // Copias de los .env con valores en claro (D16).
   'etc/respaldos/',
   // Secreto de proceso y puerto del canje de tokens de Adminer y phpMyAdmin (D18).
@@ -258,6 +261,7 @@ export interface SitioImportado {
 }
 
 const ID_SITIO = /^[A-Za-z0-9][A-Za-z0-9_-]{0,80}$/;
+const RAMA_PHP = /^\d{1,2}\.\d{1,2}$/;
 
 /**
  * Sitio que llega de un perfil: siempre **importado**, nunca propio. Se valida con el esquema y se
@@ -272,16 +276,31 @@ export function sitioImportado(bruto: unknown): SitioImportado {
   if (!r.success) return { sitio: null, motivos: ['sitio_invalido'] };
   const s: Sitio = { ...r.data };
   if (!ID_SITIO.test(s.id)) return { sitio: null, motivos: ['sitio_invalido'] };
+  // La rama de PHP va tal cual a la configuración del servidor web: solo `8.4`, `7.4`…
+  if (s.php !== null && !RAMA_PHP.test(s.php)) return { sitio: null, motivos: ['sitio_invalido'] };
   s.dominio = s.dominio.trim().toLowerCase();
   s.alias = s.alias.map((a) => a.trim().toLowerCase());
+  // Cualquier extensión local (`.test`, `.localhost`, `.local`…). Una pública (`.com`, `.dev`)
+  // taparía un sitio real en este equipo: no se acepta desde un archivo (se confirma a mano).
+  delete s.dominioPublico;
   for (const d of [s.dominio, ...s.alias]) {
-    if (!d.endsWith('.test') || d === '.test' || !DOMINIO_VALIDO.test(d)) {
+    if (!DOMINIO_VALIDO.test(d) || problemaDominio(d) !== null) {
       return { sitio: null, motivos: ['dominio_invalido'] };
     }
   }
   delete s.lan;
   delete s.ftp;
   delete s.capturaDumps;
+  // Los subdominios escriben en hosts (solo con la confirmación de este usuario, con sus líneas a
+  // la vista) y el arranque bajo demanda enciende y apaga servicios: no viajan en un perfil (G3c).
+  if (s.subdominios?.comodin || (s.subdominios?.lista.length ?? 0) > 0) {
+    motivos.push('subdominios_quitados');
+  }
+  delete s.subdominios;
+  if (s.bajoDemanda?.alAbrir || (s.bajoDemanda?.apagarTrasMin ?? null) !== null) {
+    motivos.push('bajo_demanda_quitado');
+  }
+  delete s.bajoDemanda;
   if (s.tunel?.proveedor === 'cloudflare-nombre') {
     delete s.tunel;
     motivos.push('tunel_con_nombre');
@@ -517,7 +536,15 @@ export function configImportada(bruta: Record<string, unknown>): Config {
   const c = r.success ? r.data : ConfigSchema.parse({});
   c.ftp.redLocal = false;
   c.mcp.activo = false;
+  // Qué pueden hacer los asistentes sin preguntar lo decide quien usa este equipo.
+  c.mcp.sinPreguntar = false;
   c.depuracion.activa = false;
+  // A dónde y cuándo se copian los proyectos y las bases lo decide quien usa este equipo: un
+  // perfil no trae destino de copias, ni programación, ni carpeta de respaldo, ni la CLI activa.
+  c.copias.destino = null;
+  c.copias.frecuencia = 'manual';
+  c.respaldoNube.carpeta = null;
+  c.cli.activo = false;
   for (const id of IDS_SERVICIO_DATOS) {
     const d = c.servicios.datos[id];
     delete d.instancias;

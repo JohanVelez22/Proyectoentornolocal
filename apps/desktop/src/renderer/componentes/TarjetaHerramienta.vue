@@ -1,5 +1,7 @@
 <script setup lang="ts">
-import { CloudDownload, Grid, Open, Refresh, Terminal } from '@vicons/ionicons5';
+import MenuDesplegable from './MenuDesplegable.vue';
+import LogoTecnologia from './LogoTecnologia.vue';
+import { CloudDownloadOutline, Open, Refresh } from '@vicons/ionicons5';
 import { NButton, NIcon, NProgress, NSkeleton, NTooltip, useMessage } from 'naive-ui';
 import { computed, onMounted, ref, watch } from 'vue';
 import {
@@ -9,10 +11,21 @@ import {
   type DisponibilidadPhpMyAdmin,
 } from '../../shared/api';
 import { api } from '../api';
+import { useAbrirBd } from '../composables/useAbrirBd';
 import { useAccion } from '../composables/useAccion';
+import { useRouter } from 'vue-router';
 import { textos as tx } from '../i18n';
 import { useServicios } from '../stores/servicios';
+import { useSitios } from '../stores/sitios';
 import { textoPma } from '../utilidades/phpmyadmin';
+import {
+  esMotorPma,
+  hayMotorMysqlEncendido,
+  motivoPmaApagado,
+  type ProyectoConMysql,
+} from '../utilidades/phpMyAdminMenu';
+import { estadoGestor } from '../utilidades/estadosTarjeta';
+import { esNumeroVersion, textoVersionHerramienta } from '../utilidades/version';
 import EstadoPunto from './EstadoPunto.vue';
 
 /** Composer, Adminer y phpMyAdmin: no son procesos, pero se instalan y se usan desde aquí. */
@@ -20,8 +33,11 @@ const props = defineProps<{ herramienta: 'composer' | 'adminer' | 'phpmyadmin' }
 
 const t = tx.servicios;
 const servicios = useServicios();
+const router = useRouter();
 const { ejecutar, ocupado } = useAccion();
 const message = useMessage();
+const sitios = useSitios();
+const abrirBd = useAbrirBd();
 
 const cargada = ref(false);
 const versionComposer = ref<string | null>(null);
@@ -59,7 +75,7 @@ const ayuda = computed(() => {
     return instalada.value ? t.composer.ayuda : sinPhp.value ? t.composer.sinPhp : null;
   }
   const d = disponibilidad.value;
-  if (esPma.value && d) return textoPma(d as DisponibilidadPhpMyAdmin);
+  if (esPma.value && d) return textoPma(d as DisponibilidadPhpMyAdmin) ?? motivoPma.value;
   return instalada.value && d && !d.disponible ? d.motivo : null;
 });
 
@@ -125,12 +141,88 @@ function abrirAdminer(): void {
   void ejecutar('abrir', () => api().sistema.abrirUrl(urlAdminer));
 }
 
+/* ───── phpMyAdmin: se abre eligiendo uno de los proyectos con base MySQL o MariaDB ───── */
+const proyectosMysql = ref<ProyectoConMysql[] | null>(null);
+const menuPma = ref(false);
+const motorEncendido = computed(() => hayMotorMysqlEncendido(servicios.lista));
+/** Por qué el botón está apagado (null = se puede abrir); se muestra a la vista y en el tooltip. */
+const motivoPma = computed(() =>
+  esPma.value
+    ? motivoPmaApagado({
+        disponibilidad: disponibilidad.value as DisponibilidadPhpMyAdmin | null,
+        motorEncendido: motorEncendido.value,
+        proyectos: proyectosMysql.value,
+      })
+    : null,
+);
+/**
+ * phpMyAdmin instalado y con PHP, pero sin MySQL ni MariaDB encendidos: en vez de un «Abrir» gris,
+ * «Encender MySQL» (utilidades/estadosTarjeta, P2). Se enciende el primer motor compatible.
+ */
+const motorParaPma = computed(() => {
+  if (!esPma.value || !instalada.value) return null;
+  const d = disponibilidad.value as DisponibilidadPhpMyAdmin | null;
+  const v = estadoGestor({
+    motorCompatible: true,
+    phpInstalado: true,
+    gestorInstalado: true,
+    phpEncendido: d?.disponible === true,
+    motorEncendido: motorEncendido.value,
+  });
+  if (v.principal !== 'encenderMotor') return null;
+  return (
+    servicios.lista.find((x) => x.id.startsWith('mysql') || x.id.startsWith('mariadb')) ?? null
+  );
+});
+function encenderMotorPma(): void {
+  const m = motorParaPma.value;
+  if (m) void ejecutar('encender-motor', () => api().servicios.iniciar(m.id));
+}
+const opcionesPma = computed(() =>
+  (proyectosMysql.value ?? []).map((p) => ({
+    key: p.id,
+    label: `${p.nombre} · ${p.base}`,
+  })),
+);
+
+async function cargarProyectosMysql(): Promise<void> {
+  const lista = sitios.lista;
+  const r = await Promise.all(
+    lista.map(async (s) => {
+      try {
+        const x = await api().adminer.proyecto(s.id);
+        return x.base && esMotorPma(x.base.motor)
+          ? { id: s.id, nombre: s.nombre || s.dominio, base: x.base.base }
+          : null;
+      } catch {
+        return null;
+      }
+    }),
+  );
+  proyectosMysql.value = r.filter((x): x is ProyectoConMysql => x !== null);
+}
+
+function elegirProyectoPma(id: string | number): void {
+  menuPma.value = false;
+  void ejecutar('abrir', async () => {
+    await abrirBd.abrir(String(id), 'phpmyadmin');
+  });
+}
+
 onMounted(() => {
   void cargar();
+  if (esPma.value) void cargarProyectosMysql();
   if (esComposer.value && servicios.instalados['php'] === undefined) {
     void ejecutar('php', () => servicios.cargarInstalados('php'));
   }
 });
+// Los proyectos con MySQL/MariaDB se vuelven a leer si cambia la lista de proyectos.
+watch(
+  () => sitios.lista.map((s) => s.id).join(','),
+  () => {
+    if (esPma.value) void cargarProyectosMysql();
+  },
+);
 // Adminer depende de que haya un PHP encendido: se vuelve a consultar cuando cambia.
 watch(
   () => servicios.encendidos,
@@ -141,17 +233,25 @@ watch(
 </script>
 
 <template>
-  <article class="tarjeta" :class="{ 'estado-encendido': estado.punto === 'encendido' }">
+  <article
+    :data-foco="`herramienta:${herramienta}`"
+    class="tarjeta wc-tarjeta-tema wc-tarjeta-tema--fija"
+    :class="{ 'estado-encendido': estado.punto === 'encendido' }"
+  >
+    <!-- R-02: el mismo esqueleto que TarjetaServicio: nombre a todo el ancho (nunca cortado por
+         el estado) y, debajo, la versión y el estado; luego una sola fila de datos y la acción al pie. -->
     <header class="cabeza">
-      <span class="icono"
-        ><NIcon :size="18"><component :is="esComposer ? Terminal : Grid" /></NIcon
-      ></span>
+      <span class="wc-icono-tarjeta"><LogoTecnologia :id="herramienta" :tamano="20" /></span>
       <div class="titulo">
-        <h3>{{ textos.nombre }}</h3>
-        <span class="version">{{ version ?? t.composer.sinVersion }}</span>
+        <h3 :title="textos.nombre">{{ textos.nombre }}</h3>
+        <div class="fila-estado">
+          <span class="version" :class="{ numero: esNumeroVersion(version) }">{{
+            textoVersionHerramienta(version)
+          }}</span>
+          <NSkeleton v-if="!cargada" text :width="70" />
+          <EstadoPunto v-else class="estado" :estado="estado.punto" :etiqueta="estado.etiqueta" />
+        </div>
       </div>
-      <NSkeleton v-if="!cargada" text :width="70" />
-      <EstadoPunto v-else :estado="estado.punto" :etiqueta="estado.etiqueta" />
     </header>
 
     <dl class="datos">
@@ -159,11 +259,8 @@ watch(
         <dt>{{ esComposer ? t.composer.uso : t.adminer.direccion }}</dt>
         <dd>{{ esComposer ? t.composer.usoTexto : `127.0.0.1:${puertoWeb}` }}</dd>
       </div>
-      <div>
-        <dt>&nbsp;</dt>
-        <dd class="detalle">{{ textos.detalle }}</dd>
-      </div>
     </dl>
+    <p class="mensaje detalle">{{ textos.detalle }}</p>
 
     <p v-if="ayuda" class="mensaje">{{ ayuda }}</p>
 
@@ -180,30 +277,33 @@ watch(
 
     <footer class="pie">
       <template v-if="cargada">
-        <NTooltip v-if="!instalada" :disabled="!sinPhp">
-          <template #trigger>
-            <!-- El span recibe el puntero aunque el botón esté deshabilitado. -->
-            <span tabindex="-1">
-              <NButton
-                size="small"
-                type="primary"
-                :disabled="sinPhp"
-                :loading="ocupado('instalar')"
-                @click="instalar"
-              >
-                <template #icon
-                  ><NIcon><CloudDownload /></NIcon
-                ></template>
-                {{ tx.acciones.instalar }}
-              </NButton>
-            </span>
-          </template>
-          {{ t.composer.sinPhp }}
-        </NTooltip>
+        <!-- Sin PHP no se puede instalar: el botón lleva a donde se instala (nunca un callejón). -->
+        <NButton
+          v-if="!instalada && sinPhp"
+          size="small"
+          type="primary"
+          @click="router.push({ name: 'servicios.versiones', params: { servicio: 'php' } })"
+        >
+          {{ tx.acciones.irA(tx.versiones.pestana) }}
+        </NButton>
+        <!-- Con PHP, «Instalar»; sin PHP no hay segunda acción apagada: solo la que lleva a Versiones. -->
+        <NButton
+          v-else-if="!instalada"
+          type="success"
+          size="small"
+          ghost
+          :loading="ocupado('instalar')"
+          @click="instalar"
+        >
+          <template #icon
+            ><NIcon><CloudDownloadOutline /></NIcon
+          ></template>
+          {{ tx.acciones.instalar }}
+        </NButton>
         <NButton
           v-else-if="esComposer"
           size="small"
-          secondary
+          ghost
           :loading="ocupado('actualizar')"
           @click="actualizar"
         >
@@ -212,12 +312,54 @@ watch(
           ></template>
           {{ tx.acciones.actualizar }}
         </NButton>
-        <!-- phpMyAdmin no tiene pantalla de inicio: se entra desde la tarjeta de cada proyecto. -->
-        <span v-else-if="esPma" class="aparte">{{ t.phpmyadmin.abrirDesdeProyecto }}</span>
+        <NButton
+          v-else-if="motorParaPma"
+          size="small"
+          type="primary"
+          :loading="ocupado('encender-motor')"
+          data-testid="pma-encender-motor"
+          @click="encenderMotorPma"
+        >
+          {{ tx.p2.gestor.encenderMotor(motorParaPma.nombre) }}
+        </NButton>
+        <!-- phpMyAdmin no tiene pantalla de inicio: se elige el proyecto y entra ya autenticado. -->
+        <MenuDesplegable
+          v-else-if="esPma"
+          trigger="click"
+          alinear-fin
+          :show="menuPma && !motivoPma"
+          :options="opcionesPma"
+          @update:show="(v: boolean) => (menuPma = v && !motivoPma)"
+          @select="elegirProyectoPma"
+        >
+          <span class="envoltorio-abrir">
+            <NTooltip :disabled="!motivoPma" placement="top">
+              <template #trigger>
+                <span class="envoltorio-abrir">
+                  <NButton
+                    type="primary"
+                    size="small"
+                    ghost
+                    :disabled="!!motivoPma"
+                    :loading="ocupado('abrir')"
+                    data-testid="pma-abrir"
+                  >
+                    <template #icon
+                      ><NIcon><Open /></NIcon
+                    ></template>
+                    {{ tx.q5b.pma.abrir }}
+                  </NButton>
+                </span>
+              </template>
+              {{ motivoPma }}
+            </NTooltip>
+          </span>
+        </MenuDesplegable>
         <NButton
           v-else
+          type="primary"
           size="small"
-          secondary
+          ghost
           :disabled="!disponibilidad?.disponible"
           :loading="ocupado('abrir')"
           @click="abrirAdminer"
@@ -236,12 +378,7 @@ watch(
 .tarjeta {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  padding: 16px;
-  border-radius: 12px;
-  border: 1px solid rgba(128, 128, 128, 0.2);
-  background: rgba(128, 128, 128, 0.045);
-  transition: border-color 0.2s ease;
+  gap: var(--wc-esp-3);
 }
 .tarjeta.estado-encendido {
   border-color: rgba(22, 163, 74, 0.4);
@@ -249,40 +386,57 @@ watch(
 .cabeza {
   display: flex;
   align-items: center;
-  gap: 12px;
-}
-.icono {
-  display: grid;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  border-radius: 9px;
-  background: rgba(var(--acento-rgb), 0.12);
-  color: var(--texto-enlace);
-  flex: none;
+  gap: var(--wc-esp-3);
 }
 .titulo {
-  flex: 1;
+  flex: 1 1 0;
   min-width: 0;
 }
+/* Como en TarjetaServicio: el nombre ocupa todo el ancho (nunca choca con el estado, que va en la
+   fila de debajo) y, si aun así no cabe, se recorta a dos líneas con el nombre completo en `title`. */
 .titulo h3 {
+  display: -webkit-box;
   margin: 0;
-  font-size: 14.5px;
+  overflow: hidden;
+  overflow-wrap: break-word;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-size: var(--wc-texto-md);
   font-weight: 600;
 }
+.fila-estado {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: var(--wc-esp-2);
+  min-width: 0;
+}
+/* Como en TarjetaServicio: el estado va primero, bajo el nombre y a la izquierda. */
+.estado,
+.fila-estado > .n-skeleton {
+  flex: none;
+  order: -1;
+}
 .version {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--wc-texto-xs);
+  opacity: 0.7;
+}
+.version.numero {
   font-family: var(--fuente-mono);
-  font-size: 12px;
-  opacity: 0.72;
 }
 .datos {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--wc-esp-2);
   margin: 0;
 }
 .datos dt {
-  font-size: 11px;
+  font-size: var(--wc-texto-xs);
   text-transform: uppercase;
   letter-spacing: 0.04em;
   opacity: 0.72;
@@ -290,28 +444,21 @@ watch(
 .datos dd {
   margin: 2px 0 0;
   font-family: var(--fuente-mono);
-  font-size: 13px;
-}
-.datos dd.detalle {
-  font-family: var(--fuente);
-  font-size: 12px;
-  opacity: 0.76;
+  font-size: var(--wc-texto-sm);
 }
 .mensaje {
   margin: 0;
-  font-size: 12px;
+  font-size: var(--wc-texto-xs);
   opacity: 0.76;
 }
 .progreso {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  font-size: 12px;
+  gap: var(--wc-esp-2);
+  font-size: var(--wc-texto-xs);
 }
-.aparte {
-  font-size: 12px;
-  opacity: 0.76;
-  text-align: right;
+.envoltorio-abrir {
+  display: inline-flex;
 }
 .pie {
   margin-top: auto;

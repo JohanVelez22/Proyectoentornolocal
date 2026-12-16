@@ -90,7 +90,7 @@ beforeEach(() => {
 });
 afterEach(async () => {
   await Promise.all(cerrar.splice(0).map((c) => c()));
-  rmSync(carpeta, { recursive: true, force: true });
+  rmSync(carpeta, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
 });
 
 const refDe = (p: PeticionHttp, i = 0): string | undefined => p.cabeceras[i]?.ref;
