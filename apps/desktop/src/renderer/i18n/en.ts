@@ -3793,16 +3793,18 @@ export const en: Textos = {
       cuandoLocalNombre: 'Local models',
       cuandoFilas: {
         gemini: 'you want to start free, with no card, using Google models (AI Studio).',
-        groq: 'you want a free, no-card plan for open models such as Llama 3.3 70B.',
+        groq: 'you want a free plan for open models such as gpt-oss-120b.',
         openrouter:
           'you want to try many models from different companies with one account and one key; the ones marked “:free” cost nothing.',
-        mistral: 'you want Mistral models and light use is enough (the free plan has low limits).',
-        cerebras: 'you want a free tier for a large open model such as gpt-oss-120b.',
+        mistral:
+          'you want Mistral models and are willing to pay: its API no longer has free usage.',
+        cerebras:
+          'you want to try a large open model such as gpt-oss-120b with USD 5 in credits; it asks for a payment method.',
         huggingface:
           'you already use Hugging Face and want its models, paying per use or with the monthly credits of a PRO account.',
         cloudflare: 'you want a free daily quota (10,000 neurons a day) with no upfront payment.',
         nvidia:
-          'you already have an NVIDIA account or want its models; you start with trial credits.',
+          'you already have an NVIDIA account or want its models; access for testing is free.',
         omniroute:
           'you use several providers or free quotas and want a single local address for all.',
         local:
@@ -12258,17 +12260,19 @@ export const en: Textos = {
       limites: {
         gemini:
           'Free tier in AI Studio, no card needed, with per-minute and per-day limits that vary by model.',
-        groq: 'Free plan, no card needed, with per-minute and per-day limits for each model.',
+        groq: 'Free plan with per-minute and per-day limits for each model; check the current ones in your console.',
         openrouter:
-          'Models ending in “:free”: 20 requests per minute and 50 per day (1000 per day if you buy at least 10 credits).',
-        mistral: 'Free plan with low usage limits; check the current ones in your console.',
+          'Free models (“openrouter/free” picks one for you): 20 requests per minute and 50 per day (1000 per day if you buy at least 10 credits).',
+        mistral:
+          'Its API no longer has free usage: the key only works with prepaid credits or a Pro or Team plan.',
         cerebras:
-          'Free tier with request and token limits; check the current ones in your dashboard.',
-        huggingface: 'Pay as you go; PRO and team accounts include monthly credits.',
+          'USD 5 in trial credits that expire after 30 days; you must add a verified payment method first.',
+        huggingface:
+          'Pay as you go: free accounts buy credits; PRO and team accounts include USD 2 a month.',
         cloudflare:
           '10,000 free neurons per day (reset at 00:00 UTC); some models require a payment method.',
         nvidia:
-          'Trial credits for developers and a per-minute request limit; check the current one at build.nvidia.com.',
+          'Free access for testing and prototyping with the NVIDIA Developer Program; check the current limits at build.nvidia.com.',
       },
     },
     explorador: {

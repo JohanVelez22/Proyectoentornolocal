@@ -895,13 +895,13 @@ export const zhExtra: TextosParciales = {
       cuandoLocalNombre: '本地模型',
       cuandoFilas: {
         gemini: '想免费起步、无需信用卡，使用 Google 的模型（AI Studio）。',
-        groq: '想用无需信用卡的免费套餐运行 Llama 3.3 70B 这类开源模型。',
+        groq: '想用免费套餐运行 gpt-oss-120b 这类开源模型。',
         openrouter: '想用一个账号和一个密钥试用不同公司的众多模型；带“:free”的模型不收费。',
-        mistral: '想用 Mistral 的模型，且轻度使用就够了（免费套餐额度较低）。',
-        cerebras: '想用免费额度运行 gpt-oss-120b 这样的大型开源模型。',
+        mistral: '想用 Mistral 的模型并愿意付费：其 API 已不再提供免费使用。',
+        cerebras: '想用 5 美元额度试用 gpt-oss-120b 这类大型开源模型；需要添加付款方式。',
         huggingface: '已经在用 Hugging Face，想按用量付费或用 PRO 账号的每月额度使用其模型。',
         cloudflare: '想要每天的免费额度（每天 10,000 个神经元），无需预先付款。',
-        nvidia: '已有 NVIDIA 账号或想用它的模型；从试用额度开始。',
+        nvidia: '已有 NVIDIA 账号或想用它的模型；用于测试的访问是免费的。',
         omniroute: '同时使用多个提供商或免费额度，并希望所有服务共用一个本地地址。',
         local:
           '不希望任何内容离开您的电脑，或不想依赖互联网和额度：请在另一个标签页使用 Ollama 或 LM Studio。',
@@ -6191,14 +6191,14 @@ export const zhExtra: TextosParciales = {
       verificado: (fecha: string) => `已于 ${fecha} 在其官方文档中核对该地址。`,
       limites: {
         gemini: 'AI Studio 免费层,无需银行卡,每分钟和每天的限额因模型而异。',
-        groq: '免费方案,无需银行卡,每个模型都有每分钟和每天的限额。',
+        groq: '免费方案,每个模型都有每分钟和每天的限额;当前限额请在控制台查看。',
         openrouter:
-          '带“:free”的模型:每分钟 20 次、每天 50 次请求(至少购买 10 个额度后为每天 1000 次)。',
-        mistral: '使用限额较低的免费方案;当前限额请在控制台查看。',
-        cerebras: '有请求数和令牌数限制的免费层;当前限额请在控制面板查看。',
-        huggingface: '按用量付费;PRO 和团队账户含每月额度。',
+          '免费模型(“openrouter/free”会为您自动选择一个):每分钟 20 次、每天 50 次请求(至少购买 10 个额度后为每天 1000 次)。',
+        mistral: '其 API 已不再提供免费使用:密钥只有在使用预付额度或 Pro、Team 方案时才有效。',
+        cerebras: '5 美元试用额度,30 天后过期;需先添加已验证的付款方式。',
+        huggingface: '按用量付费:免费账户需购买额度;PRO 和团队账户每月含 2 美元。',
         cloudflare: '每天 10,000 个免费神经元(UTC 00:00 重置);部分模型需要付款方式。',
-        nvidia: '面向开发者的试用额度和每分钟请求限制;当前限制请在 build.nvidia.com 查看。',
+        nvidia: '通过 NVIDIA 开发者计划可免费用于测试和原型;当前限制请在 build.nvidia.com 查看。',
       },
     },
     explorador: {

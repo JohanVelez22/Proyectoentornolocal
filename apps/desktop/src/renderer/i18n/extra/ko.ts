@@ -1026,15 +1026,16 @@ export const koExtra: TextosParciales = {
       cuandoLocalNombre: '로컬 모델',
       cuandoFilas: {
         gemini: '카드 없이 무료로 Google 모델(AI Studio)로 시작하고 싶을 때.',
-        groq: 'Llama 3.3 70B 같은 오픈 모델을 카드 없이 무료 요금제로 쓰고 싶을 때.',
+        groq: 'gpt-oss-120b 같은 오픈 모델을 무료 요금제로 쓰고 싶을 때.',
         openrouter:
           '계정 하나와 키 하나로 여러 회사의 많은 모델을 써 보고 싶을 때(«:free»가 붙은 모델은 무료입니다).',
-        mistral: 'Mistral 모델을 가볍게 쓰는 것으로 충분할 때(무료 요금제는 한도가 낮습니다).',
-        cerebras: 'gpt-oss-120b 같은 큰 오픈 모델을 무료 구간에서 쓰고 싶을 때.',
+        mistral: 'Mistral 모델을 쓰고 싶고 비용을 내도 괜찮을 때(API 무료 사용은 없어졌습니다).',
+        cerebras:
+          'gpt-oss-120b 같은 큰 오픈 모델을 5 USD 크레딧으로 써 보고 싶을 때(결제 수단이 필요합니다).',
         huggingface:
           '이미 Hugging Face를 쓰고 있고, 사용한 만큼 결제하거나 PRO 계정의 월 크레딧으로 모델을 쓰고 싶을 때.',
         cloudflare: '선결제 없이 하루 무료 할당량(하루 뉴런 10,000개)을 쓰고 싶을 때.',
-        nvidia: '이미 NVIDIA 계정이 있거나 그 모델을 쓰고 싶을 때(체험 크레딧으로 시작합니다).',
+        nvidia: '이미 NVIDIA 계정이 있거나 그 모델을 쓰고 싶을 때(테스트용 이용은 무료입니다).',
         omniroute: '여러 공급자나 무료 할당량을 쓰면서 모두를 하나의 로컬 주소로 묶고 싶을 때.',
         local:
           '아무것도 컴퓨터 밖으로 나가지 않기를 원하거나 인터넷과 할당량에 의존하고 싶지 않을 때: 다른 탭에서 Ollama나 LM Studio를 사용하세요.',
@@ -6597,15 +6598,19 @@ export const koExtra: TextosParciales = {
       verificado: (fecha: string) => `공식 문서에서 주소를 확인한 날짜: ${fecha}.`,
       limites: {
         gemini: 'AI Studio 무료 등급, 카드 불필요, 분당·일일 한도는 모델마다 다릅니다.',
-        groq: '무료 요금제, 카드 불필요, 모델마다 분당·일일 한도가 있습니다.',
-        openrouter: '“:free” 모델: 분당 20회, 하루 50회(크레딧 10 이상 구매 시 하루 1000회).',
-        mistral: '사용 한도가 낮은 무료 요금제이며, 현재 한도는 콘솔에서 확인하세요.',
-        cerebras: '요청·토큰 한도가 있는 무료 등급이며, 현재 한도는 대시보드에서 확인하세요.',
-        huggingface: '사용량 기반 결제이며, PRO 및 팀 계정에는 월별 크레딧이 포함됩니다.',
+        groq: '무료 요금제이며 모델마다 분당·일일 한도가 있습니다. 현재 한도는 콘솔에서 확인하세요.',
+        openrouter:
+          '무료 모델(“openrouter/free”가 하나를 골라 줍니다): 분당 20회, 하루 50회(크레딧 10 이상 구매 시 하루 1000회).',
+        mistral:
+          'API 무료 사용이 없어졌습니다. 키는 선불 크레딧이나 Pro 또는 Team 요금제에서만 동작합니다.',
+        cerebras:
+          '30일 뒤 만료되는 5 USD 체험 크레딧이며, 먼저 인증된 결제 수단을 추가해야 합니다.',
+        huggingface:
+          '사용량 기반 결제이며, 무료 계정은 크레딧을 구매하고 PRO 및 팀 계정에는 매달 2 USD가 포함됩니다.',
         cloudflare:
           '하루 10,000 뉴런 무료(00:00 UTC에 초기화), 일부 모델은 결제 수단이 필요합니다.',
         nvidia:
-          '개발자용 체험 크레딧과 분당 요청 한도가 있으며, 현재 한도는 build.nvidia.com에서 확인하세요.',
+          'NVIDIA Developer Program으로 테스트와 프로토타입용 무료 이용이 가능하며, 현재 한도는 build.nvidia.com에서 확인하세요.',
       },
     },
     explorador: {

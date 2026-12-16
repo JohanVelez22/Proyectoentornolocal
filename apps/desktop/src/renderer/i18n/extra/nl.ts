@@ -1102,17 +1102,18 @@ export const nlExtra: TextosParciales = {
       cuandoLocalNombre: 'Lokale modellen',
       cuandoFilas: {
         gemini: 'je gratis wilt beginnen, zonder kaart, met de modellen van Google (AI Studio).',
-        groq: 'je een gratis abonnement zonder kaart wilt voor open modellen zoals Llama 3.3 70B.',
+        groq: 'je een gratis abonnement wilt voor open modellen zoals gpt-oss-120b.',
         openrouter:
           'je veel modellen van verschillende bedrijven wilt proberen met één account en één sleutel; die met «:free» kosten niets.',
         mistral:
-          'je de modellen van Mistral wilt en licht gebruik genoeg is (het gratis abonnement heeft lage limieten).',
-        cerebras: 'je een gratis laag wilt voor een groot open model zoals gpt-oss-120b.',
+          'je de modellen van Mistral wilt en bereid bent te betalen: de API is niet meer gratis te gebruiken.',
+        cerebras:
+          'je een groot open model zoals gpt-oss-120b wilt proberen met 5 USD tegoed; er wordt een betaalmethode gevraagd.',
         huggingface:
           'je Hugging Face al gebruikt en de modellen wilt, betalend per gebruik of met de maandelijkse tegoeden van een PRO-account.',
         cloudflare:
           'je een gratis dagquotum wilt (10.000 neuronen per dag) zonder vooraf te betalen.',
-        nvidia: 'je al een NVIDIA-account hebt of de modellen wilt; je begint met proeftegoed.',
+        nvidia: 'je al een NVIDIA-account hebt of de modellen wilt; toegang voor tests is gratis.',
         omniroute:
           'je meerdere providers of gratis quota gebruikt en één lokaal adres voor allemaal wilt.',
         local:
@@ -6900,17 +6901,19 @@ export const nlExtra: TextosParciales = {
       limites: {
         gemini:
           'Gratis laag in AI Studio, zonder kaart, met limieten per minuut en per dag die per model verschillen.',
-        groq: 'Gratis abonnement, zonder kaart, met limieten per minuut en per dag voor elk model.',
+        groq: 'Gratis abonnement met limieten per minuut en per dag voor elk model; de actuele staan in uw console.',
         openrouter:
-          'Modellen met “:free”: 20 verzoeken per minuut en 50 per dag (1000 per dag als u minstens 10 tegoed koopt).',
-        mistral: 'Gratis abonnement met lage gebruikslimieten; de actuele staan in uw console.',
+          'Gratis modellen (“openrouter/free” kiest er een voor u): 20 verzoeken per minuut en 50 per dag (1000 per dag als u minstens 10 tegoed koopt).',
+        mistral:
+          'De API is niet meer gratis te gebruiken: de sleutel werkt alleen met prepaid tegoed of een Pro- of Team-abonnement.',
         cerebras:
-          'Gratis laag met limieten voor verzoeken en tokens; de actuele staan in uw dashboard.',
-        huggingface: 'Betalen naar gebruik; PRO- en teamaccounts bevatten maandelijks tegoed.',
+          '5 USD proeftegoed dat na 30 dagen vervalt; eerst moet u een geverifieerde betaalmethode toevoegen.',
+        huggingface:
+          'Betalen naar gebruik: gratis accounts kopen tegoed; PRO- en teamaccounts bevatten 2 USD per maand.',
         cloudflare:
           '10.000 gratis neurons per dag (reset om 00:00 UTC); sommige modellen vragen een betaalmethode.',
         nvidia:
-          'Proeftegoed voor ontwikkelaars en een limiet aan verzoeken per minuut; de actuele staat op build.nvidia.com.',
+          'Gratis toegang voor tests en prototypes met het NVIDIA Developer Program; de actuele limieten staan op build.nvidia.com.',
       },
     },
     explorador: {

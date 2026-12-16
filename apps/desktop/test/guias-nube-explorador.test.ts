@@ -68,6 +68,55 @@ describe('guías de la nube', () => {
     for (const g of GUIAS_NUBE) expect(urlBaseValida(urlBaseDeGuia(g)), g.preset).toBe(true);
   });
 
+  it('revisión del 16-dic-2026: modelos vigentes, tipo real de cada capa y página oficial de la clave', () => {
+    const g = (id: string) => GUIAS_NUBE.find((x) => x.id === id)!;
+    // Groq retiró llama-3.3-70b-versatile (16-ago-2026) y OpenRouter ya no sirve su variante «:free».
+    expect(g('groq').modelo).toBe('openai/gpt-oss-120b');
+    expect(g('openrouter').modelo).toBe('openrouter/free');
+    expect(g('gemini').modelo).toBe('gemini-flash-latest');
+    expect(g('mistral').modelo).toBe('mistral-small-latest');
+    // Mistral ya no da uso gratuito de la API y Cerebras da crédito de prueba con método de pago.
+    expect(g('mistral').tipo).toBe('creditos');
+    expect(g('cerebras').tipo).toBe('creditos');
+    expect(g('huggingface').tipo).toBe('creditos');
+    expect(g('nvidia').tipo).toBe('gratis');
+    expect(g('huggingface').claveUrl).toBe(
+      'https://huggingface.co/settings/tokens/new?ownUserPermissions=inference.serverless.write&tokenType=fineGrained',
+    );
+    expect(g('nvidia').claveUrl).toBe('https://build.nvidia.com/meta/llama-3_3-70b-instruct');
+    for (const x of GUIAS_NUBE) expect(x.verificado, x.id).toBe('2026-12-16');
+    expect(FREE_LLM_API.verificado).toBe('2026-12-16');
+    for (const lista of [PRESETS_COMPATIBLES, PRESETS_NUCLEO]) {
+      for (const n of ['Mistral', 'Cerebras']) {
+        expect(lista.find((p) => p.nombre === n)!.gratis, n).toBeUndefined();
+      }
+    }
+  });
+
+  it('los textos de las guías no prometen lo que ya no existe, en los 16 idiomas', () => {
+    for (const [id, d] of Object.entries(diccionarios)) {
+      const x = d as unknown as {
+        exploradorIa: { nube: { limites: Record<string, string> } };
+        ia: { guia: { cuandoFilas: Record<string, string> } };
+      };
+      const lim = x.exploradorIa.nube.limites;
+      const cua = x.ia.guia.cuandoFilas;
+      expect(cua['groq'], id).toContain('gpt-oss-120b');
+      expect(cua['groq'], id).not.toContain('Llama 3.3');
+      expect(lim['openrouter'], id).toContain('openrouter/free');
+      expect(lim['mistral'], id).toContain('Pro');
+      expect(lim['mistral'], id).toContain('Team');
+      expect(lim['cerebras'], id).toContain('30');
+      expect(lim['huggingface'], id).toMatch(/USD 2|2 (USD|美元)/);
+      expect(lim['nvidia'], id).toContain('build.nvidia.com');
+    }
+    const es = diccionarios['es'] as unknown as {
+      exploradorIa: { nube: { limites: Record<string, string> } };
+    };
+    expect(es.exploradorIa.nube.limites['groq']).not.toContain('sin tarjeta');
+    expect(es.exploradorIa.nube.limites['mistral']).toContain('ya no tiene uso gratuito');
+  });
+
   it('GitHub Models no está: su API se retiró', () => {
     expect(PRESETS_COMPATIBLES.some((p) => /github/i.test(p.nombre))).toBe(false);
   });

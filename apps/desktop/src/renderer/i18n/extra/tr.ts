@@ -1039,18 +1039,19 @@ export const trExtra: TextosParciales = {
       cuandoLocalNombre: 'Yerel modeller',
       cuandoFilas: {
         gemini: 'kartsız ve ücretsiz olarak Google modelleriyle (AI Studio) başlamak istiyorsanız.',
-        groq: 'Llama 3.3 70B gibi açık modeller için kartsız, ücretsiz bir plan istiyorsanız.',
+        groq: 'gpt-oss-120b gibi açık modeller için ücretsiz bir plan istiyorsanız.',
         openrouter:
           'tek hesap ve tek anahtarla farklı şirketlerin birçok modelini denemek istiyorsanız; «:free» işaretli olanlar ücretsizdir.',
         mistral:
-          'Mistral modellerini istiyor ve hafif kullanım yetiyorsa (ücretsiz planın limitleri düşüktür).',
-        cerebras: 'gpt-oss-120b gibi büyük bir açık model için ücretsiz katman istiyorsanız.',
+          'Mistral modellerini istiyor ve ödemeyi kabul ediyorsanız (API’sinin artık ücretsiz kullanımı yok).',
+        cerebras:
+          'gpt-oss-120b gibi büyük bir açık modeli 5 USD krediyle denemek istiyorsanız (ödeme yöntemi istenir).',
         huggingface:
           'zaten Hugging Face kullanıyor ve modellerini kullandıkça ödeyerek veya PRO hesabın aylık kredileriyle istiyorsanız.',
         cloudflare:
           'peşin ödeme yapmadan günlük ücretsiz bir kota (günde 10.000 nöron) istiyorsanız.',
         nvidia:
-          'zaten bir NVIDIA hesabınız varsa veya modellerini istiyorsanız; deneme kredisiyle başlarsınız.',
+          'zaten bir NVIDIA hesabınız varsa veya modellerini istiyorsanız; test amaçlı erişim ücretsizdir.',
         omniroute:
           'birden fazla sağlayıcı veya ücretsiz kota kullanıyor ve hepsi için tek bir yerel adres istiyorsanız.',
         local:
@@ -6699,16 +6700,19 @@ export const trExtra: TextosParciales = {
       limites: {
         gemini:
           'AI Studio’da kartsız ücretsiz katman; dakika ve gün sınırları modele göre değişir.',
-        groq: 'Kartsız ücretsiz plan; her model için dakika ve gün sınırları vardır.',
+        groq: 'Ücretsiz plan; her model için dakika ve gün sınırları vardır, güncel sınırlar konsolunuzdadır.',
         openrouter:
-          '“:free” modelleri: dakikada 20, günde 50 istek (en az 10 kredi alırsanız günde 1000).',
-        mistral: 'Düşük kullanım sınırlı ücretsiz plan; güncel sınırlar konsolunuzdadır.',
-        cerebras: 'İstek ve token sınırlı ücretsiz katman; güncel sınırlar panelinizdedir.',
-        huggingface: 'Kullandıkça öde; PRO ve ekip hesaplarında aylık kredi bulunur.',
+          'Ücretsiz modeller (“openrouter/free” sizin için birini seçer): dakikada 20, günde 50 istek (en az 10 kredi alırsanız günde 1000).',
+        mistral:
+          'API’sinin artık ücretsiz kullanımı yok: anahtar yalnızca ön ödemeli krediyle veya Pro ya da Team planıyla çalışır.',
+        cerebras:
+          '30 gün sonra sona eren 5 USD deneme kredisi; önce doğrulanmış bir ödeme yöntemi eklemeniz gerekir.',
+        huggingface:
+          'Kullandıkça öde: ücretsiz hesaplar kredi satın alır; PRO ve ekip hesaplarında ayda 2 USD bulunur.',
         cloudflare:
           'Günde 10.000 ücretsiz nöron (00:00 UTC’de sıfırlanır); bazı modeller ödeme yöntemi ister.',
         nvidia:
-          'Geliştiriciler için deneme kredisi ve dakikalık istek sınırı; güncel sınır build.nvidia.com’dadır.',
+          'NVIDIA Developer Program ile test ve prototipler için ücretsiz erişim; güncel sınırlar build.nvidia.com’dadır.',
       },
     },
     explorador: {
