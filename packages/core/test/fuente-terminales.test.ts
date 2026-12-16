@@ -336,6 +336,24 @@ describe('Deshacer', () => {
     expect(await readFile(r.respaldo!, 'utf8')).toBe(v.despues);
   });
 
+  it('si otra herramienta dejó después una copia que ya trae la fuente, deshacer vuelve a la anterior', async () => {
+    await escribir('wt', WT);
+    const f = new FuenteTerminales(deps);
+    const v = await f.vista('wt', FAMILIA);
+    await f.aplicar('wt', FAMILIA, v.huellaBase, v.huella, true);
+    // «Apariencia de la terminal» (u otra herramienta) cambia el mismo archivo y deja SU copia,
+    // que ya contiene la fuente nueva: es la más reciente, pero no es «lo de antes» de la fuente.
+    const conFuente = await readFile(ruta('wt'), 'utf8');
+    await writeFile(`${ruta('wt')}.wolfcore-20261130-130000.bak`, conFuente);
+    await writeFile(ruta('wt'), conFuente.replace('"PowerShell"', '"PowerShell 7"'));
+    const d = await f.deshacerVista('wt');
+    // Antes: «Deshacer» comparaba con esa copia, no cambiaba nada y la fuente se quedaba puesta.
+    expect(d.cambia).toBe(true);
+    expect(d.despues).not.toContain('"face"');
+    await f.deshacer('wt', d.huellaBase, d.huella, true);
+    expect(await readFile(ruta('wt'), 'utf8')).toBe(WT.replace('"PowerShell"', '"PowerShell 7"'));
+  });
+
   it('sin copias: no hay nada que deshacer', async () => {
     await escribir('wt', WT);
     await expect(new FuenteTerminales(deps).deshacerVista('wt')).rejects.toMatchObject({

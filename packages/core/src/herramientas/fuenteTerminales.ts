@@ -298,9 +298,41 @@ export class FuenteTerminales {
     );
   }
 
+  /**
+   * Copia a la que vuelve «Deshacer»: la más reciente cuya fuente es DISTINTA de la de ahora. Otra
+   * herramienta (Apariencia de la terminal) deja copias del mismo archivo que ya traen la fuente
+   * nueva: con la última a secas, Deshacer no cambiaba nada. Sin ninguna distinta, la última.
+   */
+  private async copiaAnterior(x: {
+    id: IdDestinoFuente;
+    ruta: string;
+  }): Promise<{ nombre: string; texto: string }> {
+    const ultima = await ultimaCopiaAjena(x.ruta, this.opciones());
+    const camino: readonly string[] = x.id === 'vscode' ? [CLAVE_VSCODE] : CAMINO_WT;
+    const valor = (texto: string | null): string | null | undefined => {
+      if (texto === null || texto.trim() === '') return null;
+      try {
+        return this.valorEn(texto, camino);
+      } catch {
+        return undefined;
+      }
+    };
+    const leer = (ruta: string): Promise<string | null> =>
+      leerPerfil(ruta, { raizSinEnlaces: this.d.inicio }).catch(() => null);
+    const ahora = valor(await leer(x.ruta));
+    if (ahora === undefined) return ultima;
+    for (const c of await listarCopiasConfig(x.ruta)) {
+      const texto = await leer(c.ruta);
+      if (texto === null) continue;
+      const antes = valor(texto);
+      if (antes !== undefined && antes !== ahora) return { nombre: c.nombre, texto };
+    }
+    return ultima;
+  }
+
   async deshacerVista(id: unknown): Promise<VistaDeshacerFuente> {
     const x = await this.destino(id);
-    const { nombre, texto } = await ultimaCopiaAjena(x.ruta, this.opciones());
+    const { nombre, texto } = await this.copiaAnterior(x);
     const v = await vistaAjena(x.ruta, this.calcularDeshacer(x.id, texto), this.opciones());
     return { ...v, id: x.id, copia: nombre };
   }
@@ -315,11 +347,7 @@ export class FuenteTerminales {
     const x = await this.destino(id);
     return aplicarAjeno(
       x.ruta,
-      async (actual) =>
-        this.calcularDeshacer(
-          x.id,
-          (await ultimaCopiaAjena(x.ruta, this.opciones())).texto,
-        )(actual),
+      async (actual) => this.calcularDeshacer(x.id, (await this.copiaAnterior(x)).texto)(actual),
       { ...this.opciones(), huellaBase, huella },
       this.d.ganchos,
     );
