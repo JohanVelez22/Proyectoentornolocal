@@ -51,6 +51,7 @@ export const editoresZh: TextosEditores = {
     copiaPrevia: (ruta: string) => `备份副本：${ruta}`,
     sufijoEditado: '-已编辑',
     sufijoExtraido: '-页面',
+    avisoCampos: '表单中的部分字段无法填写，已保持原样。请检查保存的 PDF。',
     avisoCaracteres: '部分字符无法用 PDF 的标准字体写入，已替换为「?」。',
     miniaturas: '页面',
     visor: '文档视图',

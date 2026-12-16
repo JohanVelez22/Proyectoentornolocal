@@ -56,6 +56,8 @@ export const editoresEn: TextosEditores = {
     copiaPrevia: (ruta: string) => `Backup copy: ${ruta}`,
     sufijoEditado: '-edited',
     sufijoExtraido: '-pages',
+    avisoCampos:
+      'Some form fields could not be filled in and were left as they were. Check the saved PDF.',
     avisoCaracteres:
       "Some characters cannot be written with the PDF's standard font and were replaced with “?”.",
     miniaturas: 'Pages',

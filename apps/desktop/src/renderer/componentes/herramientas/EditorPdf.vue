@@ -157,6 +157,8 @@ const imagenPendiente = ref<ImagenLista | null>(null);
 const mostrarFirma = ref(false);
 const aviso = ref<string | null>(null);
 const avisoCaracteres = ref(false);
+/** Algún campo del formulario no se pudo rellenar al guardar. */
+const avisoCampos = ref(false);
 const panelReemplazar = ref(false);
 const insercion = ref<{ fuente: number; nombre: string; paginas: number } | null>(null);
 const rangoInsercion = ref('');
@@ -356,6 +358,7 @@ async function cerrarTodo(): Promise<void> {
   avisosPdf.value = null;
   aviso.value = null;
   avisoCaracteres.value = false;
+  avisoCampos.value = false;
   panelReemplazar.value = false;
   insercion.value = null;
 }
@@ -625,15 +628,18 @@ async function guardarComo(incluir?: string[], sufijo: string = t.sufijoEditado)
     api().editorPdf.elegirGuardar(`${baseNombre.value}${sufijo}.pdf`),
   );
   if (!destino) return;
-  const salida = await ejecutar('armar', () => armar(incluir));
+  // Lo que se arma es el documento de ESTE momento: lo que se edite mientras se guarda sigue
+  // contando como cambio sin guardar.
+  const armado = estado.value;
+  if (!armado) return;
+  const salida = await ejecutar('armar', () => armar(armado, incluir));
   if (!salida) return;
   const r = await ejecutar('guardar', () => api().editorPdf.guardar(destino, salida.bytes));
   if (!r) return;
   aviso.value = r.copia ? `${t.guardado(r.ruta)} ${t.copiaPrevia(r.copia)}` : t.guardado(r.ruta);
-  if (!incluir) baseGuardada.value = estado.value;
+  if (!incluir) baseGuardada.value = armado;
 }
-async function armar(incluir?: string[]): Promise<SalidaExportar> {
-  const e = estado.value as EstadoDoc;
+async function armar(e: EstadoDoc, incluir?: string[]): Promise<SalidaExportar> {
   const salida = await exportarEnHilo(
     {
       fuentes: fuentes.value.map((f) => f.bytes),
@@ -645,6 +651,7 @@ async function armar(incluir?: string[]): Promise<SalidaExportar> {
     LIMITES_EDITOR_PDF.plazoExportarMs,
   );
   avisoCaracteres.value = salida.avisos.includes('caracteres');
+  avisoCampos.value = salida.avisos.includes('campos');
   return salida;
 }
 
@@ -654,14 +661,15 @@ function extraer(): Promise<void> {
 
 async function reemplazarOriginal(): Promise<void> {
   const ruta = fuentes.value[0]?.ruta;
-  if (!ruta) return;
-  const salida = await ejecutar('armar', () => armar());
+  const armado = estado.value;
+  if (!ruta || !armado) return;
+  const salida = await ejecutar('armar', () => armar(armado));
   if (!salida) return;
   const r = await ejecutar('guardar', () => api().editorPdf.reemplazar(ruta, salida.bytes, true));
   panelReemplazar.value = false;
   if (!r) return;
   aviso.value = r.copia ? `${t.guardado(r.ruta)} ${t.copiaPrevia(r.copia)}` : t.guardado(r.ruta);
-  baseGuardada.value = estado.value;
+  baseGuardada.value = armado;
 }
 
 /* ───── Teclado ───── */
@@ -1061,6 +1069,7 @@ const textoAvisosPdf = computed(() => {
 
       <p v-if="aviso" class="herr-ok" role="status" aria-live="polite">{{ aviso }}</p>
       <p v-if="avisoCaracteres" class="herr-tenue" role="status">{{ t.avisoCaracteres }}</p>
+      <p v-if="avisoCampos" class="herr-tenue" role="status">{{ t.avisoCampos }}</p>
 
       <!-- Inserción de páginas de otro PDF -->
       <section v-if="insercion" class="panel" role="group" :aria-label="t.paginas.insertar">

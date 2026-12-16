@@ -59,6 +59,8 @@ export const editoresNl: TextosEditores = {
     copiaPrevia: (ruta: string) => `Reservekopie: ${ruta}`,
     sufijoEditado: '-bewerkt',
     sufijoExtraido: '-paginas',
+    avisoCampos:
+      'Sommige formuliervelden konden niet worden ingevuld en zijn gebleven zoals ze waren. Controleer de opgeslagen pdf.',
     avisoCaracteres:
       'Sommige tekens kunnen niet met het standaardlettertype van de PDF worden geschreven en zijn vervangen door «?».',
     miniaturas: 'Pagina’s',

@@ -65,6 +65,8 @@ export const editoresUk: TextosEditores = {
     copiaPrevia: (ruta: string) => `Резервна копія: ${ruta}`,
     sufijoEditado: '-edited',
     sufijoExtraido: '-pages',
+    avisoCampos:
+      'Деякі поля форми не вдалося заповнити, вони залишилися без змін. Перевірте збережений PDF.',
     avisoCaracteres:
       'Деякі символи неможливо записати стандартним шрифтом PDF, і їх замінено на «?».',
     miniaturas: 'Сторінки',

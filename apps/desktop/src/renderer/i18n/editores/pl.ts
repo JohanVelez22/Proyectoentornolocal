@@ -66,6 +66,8 @@ export const editoresPl: TextosEditores = {
     copiaPrevia: (ruta: string) => `Kopia zapasowa: ${ruta}`,
     sufijoEditado: '-edited',
     sufijoExtraido: '-pages',
+    avisoCampos:
+      'Niektórych pól formularza nie udało się wypełnić i pozostały bez zmian. Proszę sprawdzić zapisany plik PDF.',
     avisoCaracteres:
       'Niektórych znaków nie można zapisać standardową czcionką PDF i zostały zastąpione znakiem «?».',
     miniaturas: 'Strony',

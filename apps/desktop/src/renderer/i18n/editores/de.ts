@@ -59,6 +59,8 @@ export const editoresDe: TextosEditores = {
     copiaPrevia: (ruta: string) => `Sicherungskopie: ${ruta}`,
     sufijoEditado: '-bearbeitet',
     sufijoExtraido: '-seiten',
+    avisoCampos:
+      'Einige Formularfelder konnten nicht ausgefüllt werden und blieben unverändert. Prüfen Sie das gespeicherte PDF.',
     avisoCaracteres:
       'Einige Zeichen können mit der Standardschrift des PDFs nicht geschrieben werden und wurden durch „?“ ersetzt.',
     miniaturas: 'Seiten',

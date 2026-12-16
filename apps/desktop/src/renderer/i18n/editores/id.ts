@@ -58,6 +58,8 @@ export const editoresId: TextosEditores = {
     copiaPrevia: (ruta: string) => `Salinan cadangan: ${ruta}`,
     sufijoEditado: '-diedit',
     sufijoExtraido: '-halaman',
+    avisoCampos:
+      'Beberapa kolom formulir tidak dapat diisi dan dibiarkan seperti semula. Periksa PDF yang disimpan.',
     avisoCaracteres:
       'Beberapa karakter tidak dapat ditulis dengan font standar PDF dan diganti dengan «?».',
     miniaturas: 'Halaman',
