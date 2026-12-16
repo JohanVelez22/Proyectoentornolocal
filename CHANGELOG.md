@@ -54,6 +54,10 @@ Para preparar una versión nueva: suba el número en los tres `package.json` (ra
 - JSON conserva los números tal como se escribieron al dar formato.
 - Guardar un código QR solo anuncia «guardado» cuando el archivo existe.
 - El Cliente HTTP ya no muestra la respuesta de una petición que cerró.
+- El Editor de código y el Editor de PDF ya no dan por guardado lo que escribe mientras guardan, y borrar una página de un PDF no vacía el formulario rellenado.
+- Reanudar una subida por FTP conserva lo que ya se había enviado.
+- La Terminal remota no pierde la grabación si se cae la conexión.
+- Imagen a texto y Voz a texto nunca muestran el resultado de un archivo anterior, y cancelar ya no aparece como un error.
 - Los recordatorios mensuales antiguos no se saltan meses, y Hora mundial acierta el día de cada ciudad.
 - Las copias de seguridad incompletas dicen qué faltó y cómo resolverlo, y no reemplazan a las completas.
 - Si los avisos por correo se pausan por fallos seguidos, se lo dice y deja reintentar.
