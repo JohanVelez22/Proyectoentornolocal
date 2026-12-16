@@ -53,6 +53,7 @@ Para preparar una versión nueva: suba el número en los tres `package.json` (ra
 ### Correcciones
 
 - MariaDB y la extensión pgvector vuelven a poder instalarse: sus sitios oficiales cambiaron el servidor de descarga y la aplicación lo rechazaba.
+- Al pasar de MySQL 8.0 a 8.4, los usuarios con el método de clave antiguo ya no se quedan fuera: el de cada proyecto se vuelve a crear con su misma clave, y si no es posible se dice cuál falta y cómo crearlo.
 - Una base de datos que tarda en arrancar (disco lento, o recuperándose de un apagón) ya no se cierra a los 15 segundos: tiene 2 minutos, y si falla de verdad se avisa al momento.
 - Si abría WolfCore Dev desde PowerShell 7, la orden `wolf` y la conexión con asistentes no se activaban, y otras comprobaciones del equipo podían fallar. Corregido.
 - Si un asistente cancela lo que pidió o se cierra, su ventana de confirmación se cierra también y la acción ya no se puede ejecutar. Sus respuestas ocultan las claves que hubiera en notas o mensajes de error.

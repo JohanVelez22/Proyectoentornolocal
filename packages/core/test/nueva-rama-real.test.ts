@@ -337,6 +337,24 @@ function caso(motor: Motor): void {
         }
       });
 
+      // La huella antigua: MySQL 8.0 la admite y la 8.4 la trae apagada. El proyecto y una cuenta
+      // hecha a mano, cuya clave nadie más conoce.
+      const huellaAntigua = motor === 'mysql' && version.startsWith('8.0.') && posterior !== null;
+      if (huellaAntigua) {
+        await con(motor, origen.puerto, 'root', admin.clave ?? '', undefined, async (q) => {
+          const [c] = await q(
+            `SELECT Host AS h FROM mysql.user WHERE User = '${usuario}' ORDER BY Host LIMIT 1`,
+          );
+          await q(
+            `ALTER USER '${usuario}'@'${String(c?.h)}' IDENTIFIED WITH mysql_native_password BY '${clave}'`,
+          );
+          await q(
+            "CREATE USER 'viejo'@'localhost' IDENTIFIED WITH mysql_native_password BY 'Clave-de-Viejo-7'",
+          );
+          await q("GRANT SELECT ON manual.* TO 'viejo'@'localhost'");
+        });
+      }
+
       // La «versión nueva» aparece ahora, con el origen ya en marcha con la suya.
       if (posterior) {
         enlazar(path.join(RAIZ_BIN, motor, posterior), path.join(base, 'bin', motor, posterior));
@@ -404,6 +422,11 @@ function caso(motor: Motor): void {
           q('SELECT COUNT(*) AS n FROM notas'),
         );
         expect(Number(filas[0]?.n)).toBe(1);
+        if (huellaAntigua) {
+          // La del proyecto ya entró arriba con su clave; la otra se nombra y se dice cómo crearla.
+          expect(avisos).not.toContain(`${usuario}@`);
+          expect(avisos).toMatch(/viejo@localhost de la base manual no se pudo copiar/);
+        }
         // El disparador que el volcado escribe mal está en el destino, y no queda un error crudo.
         expect(avisos).not.toMatch(/ERROR 1064/);
         if (motor === 'mysql') {

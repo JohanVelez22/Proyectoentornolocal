@@ -547,6 +547,7 @@ export class BasesDeDatos {
     base: string,
     inventario: InventarioTraslado,
     nombres: NombresTraslado,
+    clavesProyecto?: () => Promise<readonly string[]>,
   ): Promise<ResultadoCompletar> {
     const motor = motorDe(objetivo);
     if (inventario.motor === 'postgresql') {
@@ -555,7 +556,9 @@ export class BasesDeDatos {
     }
     if (motor !== 'mysql' && motor !== 'mariadb')
       throw new Error('El inventario es de otro motor.');
-    return this.conMysql(objetivo, (c) => c.completarTraslado(base, inventario, nombres));
+    return this.conMysql(objetivo, (c) =>
+      c.completarTraslado(base, inventario, nombres, clavesProyecto),
+    );
   }
 
   /** Deja la base vacía: vuelta atrás de una restauración de esquema fallida. */

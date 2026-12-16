@@ -712,9 +712,16 @@ export class ClienteMysql {
     base: string,
     inv: InventarioMysql,
     nombres: NombresTraslado,
+    clavesProyecto?: () => Promise<readonly string[]>,
   ): Promise<ResultadoCompletar> {
     validarNombreBd(base);
-    return completarMysql((sql, params) => this.filas(sql, params), base, inv, nombres);
+    return completarMysql(
+      (sql, params) => this.filas(sql, params),
+      base,
+      inv,
+      nombres,
+      clavesProyecto,
+    );
   }
 
   /** Versión del servidor (p. ej. "8.4.3" o "11.4.4-MariaDB"); es una consulta de solo lectura. */

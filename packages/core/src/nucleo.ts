@@ -22,6 +22,7 @@ import {
   type ResultadoCrear,
 } from './bd/basesDeDatos';
 import { vistaConexion } from './bd/env';
+import { clavesDeProyectos } from './bd/clavesProyecto';
 import type { InventarioTraslado } from './bd/traslado';
 import { migrarInstancias } from './migraciones/instancias';
 import { puertosConfigurados } from './servicios/instancias';
@@ -1800,10 +1801,13 @@ export class Nucleo {
           (await respaldosRef.restaurarVolcadoPropio(id as ObjetivoBd, archivo, base)).advertencias,
         inventario: (id, base) => bd.inventarioTraslado(id as ObjetivoBd, base),
         completar: (id, base, inventario, origen) =>
-          bd.completarTraslado(id as ObjetivoBd, base, inventario as InventarioTraslado, {
-            origen,
-            destino: id,
-          }),
+          bd.completarTraslado(
+            id as ObjetivoBd,
+            base,
+            inventario as InventarioTraslado,
+            { origen, destino: id },
+            async () => clavesDeProyectos(await sitios.listar(), base),
+          ),
       },
       avisar: (a) => avisos.publicar(a),
       ftp,

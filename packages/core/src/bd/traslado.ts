@@ -5,6 +5,7 @@ import {
   type TipoObjetoMysql,
   type TipoObjetoPg,
 } from './avisosTraslado';
+import { coincideNativa, huellaNativa } from './clavesProyecto';
 import { rolDuenoDe } from './temporales';
 
 export type { TipoObjetoMysql, TipoObjetoPg } from './avisosTraslado';
@@ -14,9 +15,10 @@ export type { TipoObjetoMysql, TipoObjetoPg } from './avisosTraslado';
  * cambio de versión): los usuarios de la base y, cuando el volcado sale mal escrito, algún objeto.
  *
  * Antes de volcar se toma un inventario del origen; después de restaurar se compara con el
- * destino, se vuelve a crear lo que falte y se copian los usuarios con su clave de siempre. La
- * clave nunca se conoce: viaja su huella, de una conexión de administrador a la otra, y no sale
- * en avisos, registros ni argumentos de ningún programa.
+ * destino, se vuelve a crear lo que falte y se copian los usuarios con su clave de siempre. Viaja
+ * su huella, de una conexión de administrador a la otra, y no sale en avisos, registros ni
+ * argumentos de ningún programa. Solo si el destino ya no admite la huella antigua de MySQL se usa
+ * la clave que el propio proyecto declara, comprobada contra esa huella (`clavesProyecto.ts`).
  *
  * Los avisos salen como dato (`AvisoTraslado`): la interfaz los escribe en su idioma y `texto`
  * conserva la frase en español.
@@ -209,12 +211,34 @@ export async function inventarioMysql(
   return { motor, objetos, usuarios };
 }
 
+/**
+ * Crea la cuenta con su huella. MySQL 8.4 trae apagado `mysql_native_password` (y la 9 ya no lo
+ * tiene): si por eso la rechaza y un proyecto de esta base conoce la clave, se crea con esa misma
+ * clave y el método actual. Sin una clave que coincida con la huella, falla y se avisa.
+ */
+async function crearUsuarioMysql(
+  q: Consulta,
+  u: UsuarioMysql,
+  clavesProyecto: () => Promise<readonly string[]>,
+): Promise<void> {
+  try {
+    await q(u.crear!);
+  } catch (e) {
+    const huella = huellaNativa(u.crear);
+    if (huella === null) throw e;
+    const clave = (await clavesProyecto()).find((c) => coincideNativa(c, huella));
+    if (clave === undefined) throw e;
+    await q('CREATE USER ?@? IDENTIFIED BY ?', [u.usuario, u.host, clave]);
+  }
+}
+
 /** Compara el destino con el inventario, vuelve a crear lo que falte y copia los usuarios. */
 export async function completarMysql(
   q: Consulta,
   base: string,
   inv: InventarioMysql,
   n: NombresTraslado,
+  clavesProyecto: () => Promise<readonly string[]> = async () => [],
 ): Promise<ResultadoCompletar> {
   const avisos: AvisoTraslado[] = [];
   const hay = new Set((await objetosMysql(q, base)).map(([t, x]) => claveObjeto(t, x)));
@@ -280,7 +304,7 @@ export async function completarMysql(
       ]);
       if (existe.length === 0) {
         if (u.crear === null) throw new Error('sin definición');
-        await q(u.crear);
+        await crearUsuarioMysql(q, u, clavesProyecto);
       }
       for (const g of u.permisos) await q(g);
     } catch {

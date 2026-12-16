@@ -1,4 +1,5 @@
-import { describe, expect, it } from 'vitest';
+import { createHash } from 'node:crypto';
+import { describe, expect, it, vi } from 'vitest';
 import {
   completarMysql,
   completarPg,
@@ -187,6 +188,70 @@ describe('traslado de una base de MySQL o MariaDB', () => {
     });
     // Ni en el texto ni en ningún dato del aviso.
     expect(JSON.stringify(r.avisos)).not.toContain(HUELLA_MYSQL);
+  });
+
+  describe('una cuenta con la huella antigua en un MySQL que ya no la admite', () => {
+    const CLAVE = 'Clave-del-env-42';
+    // SHA1(SHA1(clave)), como la guarda mysql_native_password.
+    const huella = `*${createHash('sha1').update(createHash('sha1').update(CLAVE).digest()).digest('hex').toUpperCase()}`;
+    const enHex = `0x${Buffer.from(huella).toString('hex').toUpperCase()}`;
+    const conHuella = (h: string): InventarioMysql => ({
+      ...inventario(),
+      objetos: [],
+      usuarios: [
+        {
+          ...inventario().usuarios[0]!,
+          crear: `CREATE USER \`wolf_u_tienda\`@\`localhost\` IDENTIFIED WITH 'mysql_native_password' AS ${h} REQUIRE NONE`,
+        },
+      ],
+    });
+    const sinPlugin = () => {
+      const params: unknown[][] = [];
+      const f = falsa([
+        [
+          /^CREATE USER/,
+          (sql, p) => {
+            if (sql.includes('mysql_native_password')) {
+              throw new Error("Plugin 'mysql_native_password' is not loaded");
+            }
+            params.push(p);
+            return [];
+          },
+        ],
+      ]);
+      return { ...f, params };
+    };
+
+    it.each([
+      ['en hexadecimal', enHex],
+      ['en texto', `'${huella}'`],
+    ])('%s: se crea con la clave del proyecto si coincide', async (_n, h) => {
+      const { q, enviadas, params } = sinPlugin();
+      const r = await completarMysql(q, 'tienda', conHuella(h), NOMBRES, async () => [
+        'otra',
+        CLAVE,
+      ]);
+      expect(params).toEqual([['wolf_u_tienda', 'localhost', CLAVE]]);
+      expect(enviadas.some((x) => x.startsWith('GRANT'))).toBe(true);
+      expect(enviadas.join('\n')).not.toContain(CLAVE);
+      expect(r.avisos).toEqual([]);
+    });
+
+    it('con una clave que no es la suya no se crea nada: se avisa, sin la clave', async () => {
+      const { q, params } = sinPlugin();
+      const r = await completarMysql(q, 'tienda', conHuella(enHex), NOMBRES, async () => ['otra']);
+      expect(params).toEqual([]);
+      expect(r.avisos[0]).toMatchObject({ codigo: 'traslado.usuario_no_copiado' });
+      expect(JSON.stringify(r.avisos)).not.toContain('"otra"');
+    });
+
+    it('si el servidor la admite, viaja la huella y no se lee ninguna clave', async () => {
+      const { q, enviadas } = falsa([]);
+      const leer = vi.fn(async () => [CLAVE]);
+      await completarMysql(q, 'tienda', conHuella(enHex), NOMBRES, leer);
+      expect(leer).not.toHaveBeenCalled();
+      expect(enviadas.some((x) => x.includes(enHex))).toBe(true);
+    });
   });
 
   it('dice qué cuenta falta cuando algo corre a nombre de una que no existe en el destino', async () => {

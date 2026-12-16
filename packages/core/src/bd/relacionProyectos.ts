@@ -61,7 +61,7 @@ export interface DepsRelacionBases {
 export const HOST_LOCAL_BD = /^(127\.0\.0\.1|localhost|\[?::1\]?|0\.0\.0\.0)$/i;
 
 /** Valor de `define('CLAVE', 'valor')` en un wp-config.php (comillas simples o dobles). */
-function definido(texto: string, clave: string): string | null {
+export function valorWpConfig(texto: string, clave: string): string | null {
   const re = new RegExp(
     String.raw`define\s*\(\s*(['"])${clave}\1\s*,\s*(['"])((?:\\.|(?!\2).)*)\2\s*\)`,
   );
@@ -73,12 +73,12 @@ const NOMBRE_VALIDO = /^[^\s/\\?#&'"`]{1,128}$/;
 
 /**
  * Base de un wp-config.php: DB_NAME y DB_HOST (`localhost`, `127.0.0.1:3307`). WordPress solo usa
- * MySQL/MariaDB. DB_PASSWORD no se lee.
+ * MySQL/MariaDB. DB_PASSWORD no se lee aquí.
  */
 export function baseDeWpConfig(texto: string): BaseDeclarada | null {
-  const nombre = definido(texto, 'DB_NAME');
+  const nombre = valorWpConfig(texto, 'DB_NAME');
   if (!nombre || !NOMBRE_VALIDO.test(nombre)) return null;
-  const hostCompleto = (definido(texto, 'DB_HOST') ?? 'localhost').trim();
+  const hostCompleto = (valorWpConfig(texto, 'DB_HOST') ?? 'localhost').trim();
   // `host:puerto` o `host:/ruta/al/socket` (el socket no da puerto).
   const m = /^(\[[^\]]+\]|[^:]+)(?::(\d{1,5}))?(?::.*)?$/.exec(hostCompleto);
   const host = m?.[1] ?? hostCompleto;
