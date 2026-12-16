@@ -268,6 +268,8 @@ const idServicio = z
 
 /** Texto de un error que sale por MCP como mucho (el resto se corta con «…»). */
 const MAX_ERROR_MCP = 2000;
+// eslint-disable-next-line no-control-regex -- se quitan justamente los caracteres de control.
+const CONTROLES_G = /[\u0000-\u001f\u007f]+/g;
 
 /**
  * Texto de un fallo para el asistente o el registro: secretos enmascarados (un error suelto de un
@@ -275,10 +277,7 @@ const MAX_ERROR_MCP = 2000;
  */
 const mensajeDe = (e: unknown): string => {
   const crudo = e instanceof Error ? e.message : String(e);
-  // eslint-disable-next-line no-control-regex -- se quitan justamente los caracteres de control.
-  const t = enmascararSecretos(crudo)
-    .replace(/[\u0000-\u001f\u007f]+/g, ' ')
-    .trim();
+  const t = enmascararSecretos(crudo).replace(CONTROLES_G, ' ').trim();
   return t.length > MAX_ERROR_MCP ? `${t.slice(0, MAX_ERROR_MCP - 1)}…` : t;
 };
 
