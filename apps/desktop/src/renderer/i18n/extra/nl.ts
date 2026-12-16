@@ -26,6 +26,7 @@ import { p6Nl } from '../p6/nl';
 import { p7Nl } from '../p7/nl';
 import { p11bNl } from '../p11b/nl';
 import { p11eNl } from '../p11e/nl';
+import { reporteNl } from '../reporte/nl';
 import { q5bNl } from '../q5b/nl';
 import { telegramPantallaNl } from '../telegramPantalla/nl';
 
@@ -7122,6 +7123,7 @@ export const nlExtra: TextosParciales = {
   p7: p7Nl.ui,
   p11b: p11bNl,
   p11e: p11eNl,
+  reporte: reporteNl,
   telegramPantalla: telegramPantallaNl,
   github: githubNl.ui,
   primerosPasos: {

@@ -1,11 +1,18 @@
 <script setup lang="ts">
-import { ArrowBack, DocumentTextOutline, Search } from '@vicons/ionicons5';
+import {
+  ArrowBack,
+  BugOutline,
+  DocumentTextOutline,
+  SchoolOutline,
+  Search,
+} from '@vicons/ionicons5';
 import { NButton, NIcon, NInput, useNotification, type DropdownOption } from 'naive-ui';
 import { computed, nextTick, onMounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { api } from '../api';
 import MenuDesplegable from '../componentes/MenuDesplegable.vue';
 import { useAccion } from '../composables/useAccion';
+import { solicitudes } from '../composables/solicitudes';
 import { origenNavegacion, volverAlOrigen } from '../composables/origenNavegacion';
 import { idioma, textos } from '../i18n';
 import { useLobo } from '../stores/lobo';
@@ -44,6 +51,10 @@ const idCapitulo = computed(() =>
     : ID_INDICE,
 );
 const existe = computed(() => capituloPorId(idCapitulo.value) !== undefined);
+
+/** La guía para principiantes, siempre a un clic (no al final de la lista de capítulos). */
+const ID_GUIA = '17-guia-para-principiantes';
+const hayGuia = capituloPorId(ID_GUIA) !== undefined;
 const html = computed(() => htmlDeCapitulo(idCapitulo.value));
 
 const buscando = computed(() => consulta.value.trim().length >= 2);
@@ -157,6 +168,30 @@ onMounted(() => {
             ><NIcon><ArrowBack /></NIcon
           ></template>
           {{ volver }}
+        </NButton>
+        <NButton
+          v-if="hayGuia && idCapitulo !== ID_GUIA"
+          size="small"
+          type="primary"
+          ghost
+          data-testid="ayuda-guia"
+          @click="router.push({ name: 'ayuda', params: { capitulo: ID_GUIA } })"
+        >
+          <template #icon
+            ><NIcon><SchoolOutline /></NIcon
+          ></template>
+          {{ textos.reporte.guia.boton }}
+        </NButton>
+        <NButton
+          size="small"
+          ghost
+          data-testid="ayuda-reportar"
+          @click="solicitudes.reporte = { paso: '' }"
+        >
+          <template #icon
+            ><NIcon><BugOutline /></NIcon
+          ></template>
+          {{ textos.reporte.boton }}
         </NButton>
         <MenuDesplegable
           trigger="click"
@@ -272,6 +307,8 @@ onMounted(() => {
 }
 .acciones-cabecera {
   display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
   align-items: center;
   gap: var(--wc-esp-2);
   flex: none;

@@ -286,6 +286,7 @@ export * from './sitios/sufijos';
 export * from './perfilUso/perfilUso';
 export * from './servicios/bajoDemanda';
 export * from './patronesSecretos';
+export * from './reporte/resumen';
 export {
   clasificarErrorIa,
   enmascararClave,

@@ -231,16 +231,26 @@ const firefoxActivos = computed(() => conf.value?.firefox.some((p) => p.activo) 
   <div class="doctor">
     <div class="wc-cabecera-vista">
       <p class="wc-descripcion-vista">{{ t.descripcion }} <EnlaceManual /></p>
-      <NButton
-        type="primary"
-        :loading="doctor.revisando"
-        @click="ejecutar('revisar', () => doctor.revisar())"
-      >
-        <template #icon
-          ><NIcon><Pulse /></NIcon
-        ></template>
-        {{ doctor.revisando ? t.revisando : t.revisarAhora }}
-      </NButton>
+      <div class="wc-acciones-vista">
+        <!-- Si el Doctor no lo resuelve: el reporte guiado (no envía nada, solo copia y abre). -->
+        <NButton
+          quaternary
+          data-testid="doctor-reportar"
+          @click="solicitudes.reporte = { paso: '' }"
+        >
+          {{ textos.reporte.boton }}
+        </NButton>
+        <NButton
+          type="primary"
+          :loading="doctor.revisando"
+          @click="ejecutar('revisar', () => doctor.revisar())"
+        >
+          <template #icon
+            ><NIcon><Pulse /></NIcon
+          ></template>
+          {{ doctor.revisando ? t.revisando : t.revisarAhora }}
+        </NButton>
+      </div>
     </div>
 
     <p v-if="doctor.revisando && segundosRevisando >= 3" class="revisando-lento" role="status">

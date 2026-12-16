@@ -2,9 +2,11 @@
 import { ChatbubbleEllipsesOutline, RefreshOutline } from '@vicons/ionicons5';
 import { NAlert, NButton, NIcon } from 'naive-ui';
 import { computed } from 'vue';
+import { solicitudes } from '../../composables/solicitudes';
 import { textos } from '../../i18n';
 import { useLobo } from '../../stores/lobo';
 import { prepararPregunta } from '../../utilidades/ayudaError';
+import { pasoDesdeError } from '../../utilidades/reporte';
 
 /**
  * Un error con salida (P11a, ampliado el 15 dic): el mensaje claro del núcleo, qué se puede hacer
@@ -14,6 +16,8 @@ import { prepararPregunta } from '../../utilidades/ayudaError';
  *  3. «Pedir ayuda a Zen-Pas», que abre el asistente con la pregunta ya ESCRITA, sin enviarla:
  *     la persona la lee, la cambia si quiere y decide. Antes se le quitan las claves y el nombre
  *     de usuario de las rutas (`prepararPregunta`), y la nota de abajo lo dice.
+ * Debajo, como enlace y no como un botón más: «Reportar este problema», que abre el reporte guiado
+ * con el error ya escrito (y limpio) en «¿Qué pasó?». Tampoco envía nada.
  */
 const props = withDefaults(
   defineProps<{
@@ -44,6 +48,10 @@ const pregunta = computed(() =>
 
 function pedir(): void {
   lobo.borrador = pregunta.value.texto;
+}
+
+function reportar(): void {
+  solicitudes.reporte = { paso: pasoDesdeError(props.herramienta, props.mensaje) };
 }
 </script>
 
@@ -80,6 +88,9 @@ function pedir(): void {
         {{ t.nota }}
         <template v-if="pregunta.ocultado"> {{ t.ocultado }}</template>
       </small>
+      <NButton text size="tiny" type="primary" data-testid="error-reportar" @click="reportar">
+        {{ textos.reporte.esteError }}
+      </NButton>
     </div>
   </NAlert>
 </template>

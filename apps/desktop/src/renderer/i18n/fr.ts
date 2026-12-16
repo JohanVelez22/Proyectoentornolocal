@@ -31,6 +31,7 @@ import { p6Fr } from './p6/fr';
 import { p7Fr } from './p7/fr';
 import { p11bFr } from './p11b/fr';
 import { p11eFr } from './p11e/fr';
+import { reporteFr } from './reporte/fr';
 import { q5bFr } from './q5b/fr';
 import { telegramPantallaFr } from './telegramPantalla/fr';
 
@@ -12864,6 +12865,7 @@ export const fr: Textos = {
   p7: p7Fr.ui,
   p11b: p11bFr,
   p11e: p11eFr,
+  reporte: reporteFr,
   telegramPantalla: telegramPantallaFr,
   github: githubFr.ui,
 };

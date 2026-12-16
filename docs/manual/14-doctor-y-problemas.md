@@ -2,7 +2,7 @@
 
 ## Para qué sirve
 
-WolfCore Dev incluye tres pantallas en el grupo **Utilidades** para diagnosticar y resolver fallos sin adivinar: **Doctor** revisa el entorno y propone reparaciones guiadas, **Depuración** captura volcados `dump()`/`dd()` y agrupa errores de los registros, y **Registros** sigue en vivo los archivos de log de servicios, sitios, procesos y túneles.
+WolfCore Dev incluye tres pantallas en el grupo **Utilidades** para diagnosticar y resolver fallos sin adivinar: **Doctor** revisa el entorno y propone reparaciones guiadas, **Depuración** captura volcados `dump()`/`dd()` y agrupa errores de los registros, y **Registros** sigue en vivo los archivos de log de servicios, sitios, procesos y túneles. **Depuración** y **Registros** se ven en el menú desde el perfil de uso **Intermedio**; en **Novato** se abren con `Ctrl+K`. Si el fallo es de la propia aplicación, este capítulo explica también cómo **reportar un problema**.
 
 ## Paso a paso
 
@@ -18,8 +18,6 @@ WolfCore Dev incluye tres pantallas en el grupo **Utilidades** para diagnosticar
 3. Los hallazgos se agrupan en **Errores**, **Avisos** e **Información**, cada uno con **Lo que se vio** (evidencia).
 4. En cada hallazgo reparable, pulse **Reparar** (o **Mover el puerto de WolfCore Dev** si prefiere no tocar un programa externo): se abre **Confirmar la reparación** mostrando exactamente qué se hará y si Windows pedirá administrador. Nada cambia hasta que pulse **Aplicar**.
 5. En hallazgos que WolfCore Dev nunca cambia solo (exclusiones de antivirus, rangos reservados o Build Tools), pulse **Copiar comando** para ejecutarlo usted mismo en una consola de administrador si lo decide.
-
-[CAPTURA: Pantalla Doctor mostrando hallazgos agrupados por Errores y Avisos con botones Reparar, Ver y la sección Confianza de la CA abajo]
 
 ### 2. Revisar el cortafuegos y quitar reglas peligrosas
 
@@ -61,13 +59,26 @@ En la parte inferior de **Doctor**, la sección **Confianza de la CA** muestra c
 4. Filtre los volcados por sitio, origen o texto (se guardan solo los últimos 500 en memoria y se pierden al cerrar; **Copiar** enmascara claves conocidas).
 5. Abra la pestaña **Errores** para ver agrupados los errores de PHP, Nginx, `laravel.log`, CodeIgniter 3 y Python con su contador, primera/última vez, traza y botón **Abrir en el editor** (abre el archivo directamente en la línea del error).
 
-[CAPTURA: Pantalla Depuración mostrando un volcado PHP con archivo, línea y URL, y la pestaña Errores al lado]
-
 ### 5. Seguir logs en tiempo real (`Registros`)
 
 1. Abra **Registros** en la barra lateral (o **Ver registros** desde el menú de una tarjeta de proyecto).
 2. Elija la fuente en el desplegable superior (Nginx, PHP, bases de datos, `laravel.log`, procesos de proyecto o túneles).
 3. Use el filtro de texto y nivel, pause la lectura si necesita copiar líneas o pulse **Abrir carpeta** para ver el archivo original en el Explorador.
+
+### 6. Reportar un problema
+
+Si el fallo parece de WolfCore Dev y no de su proyecto, puede avisar a quienes lo hacen. El botón **Reportar un problema** está en **Ayuda** y en **Doctor**; los avisos de error traen **Reportar este problema**, y en **Ajustes → Actualizaciones** está **Reportar un problema o pedir una función**. Todos abren el mismo formulario:
+
+1. Responda a las tres preguntas: **¿Qué estaba haciendo?**, **¿Qué esperaba que pasara?** y **¿Qué pasó en realidad?** Si llegó desde un aviso de error, la tercera ya trae el mensaje del error.
+2. Decida si deja marcada **Incluir el resumen técnico (recomendado)**. El resumen lleva la versión de WolfCore Dev, la de Windows, sus servicios con su versión y su estado, y los últimos errores (solo dónde ocurrieron y su código).
+3. Lea el texto completo en la vista previa: eso, y nada más, es lo que se va a copiar.
+4. Pulse **Copiar y abrir GitHub**: el texto queda en el portapapeles y se abre en su navegador la página de reportes del proyecto. Péguelo allí (`Ctrl+V`) y publíquelo con su cuenta de GitHub. **Solo copiar** lo copia sin abrir nada, por si prefiere enviarlo por otro medio.
+
+Tenga en cuenta:
+
+- **Los reportes son públicos:** cualquier persona puede leerlos. No escriba contraseñas, claves ni datos de sus clientes.
+- **Nada se envía solo:** WolfCore Dev no manda el reporte ni lo adjunta a ninguna dirección. Usted lo pega y decide si lo publica.
+- **Lo privado se quita antes de mostrarlo:** las claves y tokens se ocultan, y su nombre de usuario, el nombre del equipo, las rutas personales, los nombres y dominios de sus proyectos, las direcciones IP y los correos se cambian por marcas como `[usuario]`, `[ruta]`, `[proyecto]`, `[dominio]`, `[ip]` o `[correo]`. Lo mismo se aplica a lo que usted escriba en las tres preguntas. Aun así, revise la vista previa: ningún filtro automático es perfecto.
 
 ## Ejemplo
 
@@ -78,6 +89,7 @@ Su sitio `https://mi-tienda.test` devuelve error `500` y una petición con `fetc
 
 ## Si algo falla
 
+- **Cree que el fallo es de WolfCore Dev:** use **Reportar un problema** (paso 6). Los reportes son públicos y nada se envía solo.
 - **Un sitio PHP da error de función redeclarada al activar Depuración:** el proyecto define su propia función `dump()` o `dd()` sin comprobar `function_exists`; desactive la captura en ese sitio.
 - **Firefox sigue mostrando advertencia de certificado después de activar la confianza:** asegúrese de que Firefox estaba completamente cerrado al pulsar **Activar en Firefox** (los perfiles marcados como **Abierto** se saltan). Ciérrelo y vuelva a pulsar **Activar en Firefox**.
 - **Depuración y Xdebug `trace`:** no use la captura de dumps a la vez que `xdebug.mode=trace` si le preocupa que los argumentos internos queden en el archivo de traza de Xdebug.

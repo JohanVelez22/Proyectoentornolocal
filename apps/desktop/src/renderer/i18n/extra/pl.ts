@@ -26,6 +26,7 @@ import { p6Pl } from '../p6/pl';
 import { p7Pl } from '../p7/pl';
 import { p11bPl } from '../p11b/pl';
 import { p11ePl } from '../p11e/pl';
+import { reportePl } from '../reporte/pl';
 import { q5bPl } from '../q5b/pl';
 import { telegramPantallaPl } from '../telegramPantalla/pl';
 
@@ -7064,6 +7065,7 @@ export const plExtra: TextosParciales = {
   p7: p7Pl.ui,
   p11b: p11bPl,
   p11e: p11ePl,
+  reporte: reportePl,
   telegramPantalla: telegramPantallaPl,
   github: githubPl.ui,
   primerosPasos: {

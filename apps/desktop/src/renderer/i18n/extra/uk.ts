@@ -26,6 +26,7 @@ import { p6Uk } from '../p6/uk';
 import { p7Uk } from '../p7/uk';
 import { p11bUk } from '../p11b/uk';
 import { p11eUk } from '../p11e/uk';
+import { reporteUk } from '../reporte/uk';
 import { q5bUk } from '../q5b/uk';
 import { telegramPantallaUk } from '../telegramPantalla/uk';
 
@@ -7019,6 +7020,7 @@ export const ukExtra: TextosParciales = {
   p7: p7Uk.ui,
   p11b: p11bUk,
   p11e: p11eUk,
+  reporte: reporteUk,
   telegramPantalla: telegramPantallaUk,
   github: githubUk.ui,
   primerosPasos: {

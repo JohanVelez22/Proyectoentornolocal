@@ -132,3 +132,15 @@ export * from './sitios/sufijos';
 export * from './perfilUso/perfilUso';
 // Errores con ayuda (ronda del 15 dic): la pregunta que se deja escrita para Zen-Pas sale sin claves.
 export { enmascararSecretos } from './patronesSecretos';
+// «Reportar un problema»: el texto del reporte se arma en la interfaz, ya sin datos privados.
+export {
+  anonimizar,
+  textoReporte,
+  textoResumen,
+  type ErrorResumen,
+  type PartesReporte,
+  type ResumenTecnico,
+  type RotulosReporte,
+  type RotulosResumen,
+  type ServicioDelResumen,
+} from './reporte/resumen';

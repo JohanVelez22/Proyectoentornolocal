@@ -85,6 +85,12 @@ import type { ResultadoAtajo } from '../shared/captura';
 import type { ServicioActualizador } from './actualizador';
 import { URL_ISSUES_NUEVO, URL_RELEASES } from './repoPublico';
 import {
+  ErroresRecientes,
+  entornoDelEquipo,
+  resumenParaReporte,
+  type EntornoReporte,
+} from './reporteProblema';
+import {
   conExtensionDiagrama,
   escribirDiagrama,
   nombreSugeridoDiagrama,
@@ -831,6 +837,8 @@ export interface OpcionesIpc {
   alCambiarEditorSinGuardar?: (sinGuardar: boolean) => void;
   /** Versión de la app, para el resumen de estado de Lobo. */
   versionApp?: string;
+  /** «Reportar un problema»: sistema, usuario y equipo (en pruebas, inventados). */
+  entornoReporte?: () => EntornoReporte;
   /** Inicio con el equipo (P4); sin él, la opción figura como no soportada. */
   arranqueSistema?: ArranqueSistema;
   /** Exportar la Ayuda a PDF o Word (P4); sin él, la exportación no está disponible. */
@@ -890,6 +898,8 @@ type Contexto = ApiSistema & {
   peticionesChat: Map<string, AbortController>;
   /** Dictado y lecturas en la nube en curso, por ventana. */
   voz: VozEnCurso;
+  /** «Reportar un problema»: últimos errores de la sesión y lo que se sabe del equipo. */
+  reporte: { errores: ErroresRecientes; entorno: () => EntornoReporte };
 };
 
 /** Opciones de ejecución de receta: ids acotados y receta validada (archivos de diálogos). */
@@ -2753,6 +2763,16 @@ const TABLA: Record<RutaIpc, Manejador> = {
   'actualizador.abrirPagina': (_n, s) => s.abrirUrl(URL_RELEASES),
   // Dirección fija: el renderer no manda nada (ni parámetros ni plantilla).
   'actualizador.reportarProblema': (_n, s) => s.abrirUrl(URL_ISSUES_NUEVO),
+  // Resumen técnico del reporte: sin parámetros del renderer y ya sin datos privados. No envía nada.
+  'reporte.resumen': async (n, s) =>
+    resumenParaReporte({
+      versionApp: await s.version(),
+      entorno: s.reporte.entorno(),
+      servicios: await n.servicios.estados(),
+      sitios: await n.sitios.listar(),
+      carpetas: [n.rutas.base, s.carpetaProyectosPorDefecto],
+      errores: s.reporte.errores.todos(),
+    }),
   'actualizador.comprobar': (_n, s) => s.actualizador().comprobar({ manual: true }),
   'actualizador.descargar': (_n, s) => s.actualizador().descargar(),
   'actualizador.instalar': (_n, s, confirmado) =>
@@ -5072,6 +5092,7 @@ export function registrarIpc(
   let chat: ServicioChat | null = null;
   const peticionesChat = new Map<string, AbortController>();
   const voz = new VozEnCurso();
+  const erroresRecientes = new ErroresRecientes();
   const contexto: Omit<Contexto, 'emisor'> = {
     ...sistema,
     elegidas,
@@ -5139,6 +5160,7 @@ export function registrarIpc(
     },
     peticionesChat,
     voz,
+    reporte: { errores: erroresRecientes, entorno: opciones.entornoReporte ?? entornoDelEquipo },
   };
   for (const [ruta, fn] of Object.entries(TABLA) as [RutaIpc, Manejador][]) {
     ipcMain.handle(`${PREFIJO_CANAL}${ruta}`, async (e, ...args) => {
@@ -5152,6 +5174,8 @@ export function registrarIpc(
         );
         return { ok: true, valor } satisfies ResultadoIpc;
       } catch (e) {
+        // Solo el canal y el código (para «Reportar un problema»); el mensaje no se guarda.
+        erroresRecientes.anotar(ruta, e);
         return aError(e);
       }
     });

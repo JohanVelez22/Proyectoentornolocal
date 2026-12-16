@@ -26,6 +26,7 @@ import { p6Zh } from '../p6/zh';
 import { p7Zh } from '../p7/zh';
 import { p11bZh } from '../p11b/zh';
 import { p11eZh } from '../p11e/zh';
+import { reporteZh } from '../reporte/zh';
 import { q5bZh } from '../q5b/zh';
 import { telegramPantallaZh } from '../telegramPantalla/zh';
 
@@ -6392,6 +6393,7 @@ export const zhExtra: TextosParciales = {
   p7: p7Zh.ui,
   p11b: p11bZh,
   p11e: p11eZh,
+  reporte: reporteZh,
   telegramPantalla: telegramPantallaZh,
   github: githubZh.ui,
   primerosPasos: {

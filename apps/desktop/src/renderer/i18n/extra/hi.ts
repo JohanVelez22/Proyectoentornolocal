@@ -26,6 +26,7 @@ import { p6Hi } from '../p6/hi';
 import { p7Hi } from '../p7/hi';
 import { p11bHi } from '../p11b/hi';
 import { p11eHi } from '../p11e/hi';
+import { reporteHi } from '../reporte/hi';
 import { q5bHi } from '../q5b/hi';
 import { telegramPantallaHi } from '../telegramPantalla/hi';
 
@@ -6675,6 +6676,7 @@ export const hiExtra: TextosParciales = {
   p7: p7Hi.ui,
   p11b: p11bHi,
   p11e: p11eHi,
+  reporte: reporteHi,
   telegramPantalla: telegramPantallaHi,
   github: githubHi.ui,
   primerosPasos: {

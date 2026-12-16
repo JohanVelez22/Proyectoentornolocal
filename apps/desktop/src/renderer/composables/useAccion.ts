@@ -4,6 +4,8 @@ import { routeLocationKey } from 'vue-router';
 import { textos } from '../i18n';
 import { useLobo } from '../stores/lobo';
 import { prepararPregunta } from '../utilidades/ayudaError';
+import { pasoDesdeError } from '../utilidades/reporte';
+import { solicitudes } from './solicitudes';
 import { mensajeDeError } from '../utilidades/errores';
 
 export { mensajeDeError };
@@ -32,7 +34,8 @@ interface OpcionesAccion {
  * Errores con ayuda (ronda del 15 dic): la notificación trae «Pedir ayuda a Zen-Pas», que abre el
  * asistente con la pregunta ya escrita y sin enviarla (sin claves ni nombre de usuario, ver
  * `prepararPregunta`). Como casi todas las acciones de las pantallas pasan por aquí, cualquier
- * error de una acción tiene esa salida sin tocar cada pantalla.
+ * error de una acción tiene esa salida sin tocar cada pantalla. Al lado, «Reportar este problema»
+ * abre el reporte guiado con el error (limpio) ya escrito; tampoco envía nada.
  */
 export function useAccion() {
   const notification = useNotification();
@@ -74,23 +77,40 @@ export function useAccion() {
         duration: 10000,
         keepAliveOnHover: true,
         action: () =>
-          h(
-            NButton,
-            {
-              size: 'small',
-              ghost: true,
-              'data-testid': 'pedir-ayuda-zenpas',
-              onClick: () => {
-                // La tienda se pide al pulsar: quien use esta función sin Pinia no la necesita.
-                useLobo().borrador = prepararPregunta(textos.p11a.ayuda.pregunta, {
-                  herramienta: donde(),
-                  error: mensaje,
-                }).texto;
-                aviso.destroy();
+          h('div', { class: 'wc-acciones-aviso' }, [
+            h(
+              NButton,
+              {
+                size: 'small',
+                ghost: true,
+                'data-testid': 'pedir-ayuda-zenpas',
+                onClick: () => {
+                  // La tienda se pide al pulsar: quien use esta función sin Pinia no la necesita.
+                  useLobo().borrador = prepararPregunta(textos.p11a.ayuda.pregunta, {
+                    herramienta: donde(),
+                    error: mensaje,
+                  }).texto;
+                  aviso.destroy();
+                },
               },
-            },
-            { default: () => textos.p11a.ayuda.pedir },
-          ),
+              { default: () => textos.p11a.ayuda.pedir },
+            ),
+            // Como enlace, no como otro botón: abre el reporte guiado con el error ya escrito.
+            h(
+              NButton,
+              {
+                size: 'small',
+                text: true,
+                type: 'primary',
+                'data-testid': 'reportar-error',
+                onClick: () => {
+                  solicitudes.reporte = { paso: pasoDesdeError(donde(), mensaje) };
+                  aviso.destroy();
+                },
+              },
+              { default: () => textos.reporte.esteError },
+            ),
+          ]),
       });
       return undefined;
     } finally {

@@ -54,4 +54,9 @@ export const solicitudes = reactive({
   agregarCarpeta: false,
   /** Mostrar la paleta de comandos. */
   paleta: false,
+  /**
+   * Abrir «Reportar un problema» (no nulo = abierto). `paso` deja escrita la tercera pregunta
+   * («¿Qué pasó?») cuando se llega desde un aviso de error.
+   */
+  reporte: null as { paso: string } | null,
 });

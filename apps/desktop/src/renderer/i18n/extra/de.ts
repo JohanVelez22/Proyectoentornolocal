@@ -26,6 +26,7 @@ import { p6De } from '../p6/de';
 import { p7De } from '../p7/de';
 import { p11bDe } from '../p11b/de';
 import { p11eDe } from '../p11e/de';
+import { reporteDe } from '../reporte/de';
 import { q5bDe } from '../q5b/de';
 import { telegramPantallaDe } from '../telegramPantalla/de';
 
@@ -7207,6 +7208,7 @@ export const deExtra: TextosParciales = {
   p7: p7De.ui,
   p11b: p11bDe,
   p11e: p11eDe,
+  reporte: reporteDe,
   telegramPantalla: telegramPantallaDe,
   github: githubDe.ui,
   primerosPasos: {

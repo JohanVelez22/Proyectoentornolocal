@@ -68,6 +68,7 @@ import IndicadorTelegram from './IndicadorTelegram.vue';
 import ConfirmacionMcp from './ConfirmacionMcp.vue';
 import AvisosAgenda from './AvisosAgenda.vue';
 import DialogoActualizacion from './DialogoActualizacion.vue';
+import DialogoReportar from './comun/DialogoReportar.vue';
 import PanelAvisos from './PanelAvisos.vue';
 import Lobo from './Lobo.vue';
 import PaletaComandos from './PaletaComandos.vue';
@@ -692,6 +693,7 @@ onBeforeUnmount(() => {
     <ConfirmacionMcp />
     <AvisosAgenda />
     <DialogoActualizacion />
+    <DialogoReportar />
     <PaletaComandos />
     <AsistenteInicio />
     <AsistentePrimerosPasos />
