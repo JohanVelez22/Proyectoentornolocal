@@ -290,6 +290,51 @@ describe('GestorLan: certificado, red y perfil', () => {
     expect(recargas).toBe(antes);
   });
 
+  it('conectar una VPN (otra dirección, antes en la lista) no deja de compartir lo que ya estaba', async () => {
+    await lan.activar('demo', OK);
+    ifaces = { NordLynx: [info('10.5.0.2')], 'Wi-Fi': [info('192.168.1.50')] };
+    expect(await lan.podarRed()).toEqual([]);
+    const e = await lan.estado();
+    expect(e.sitios.map((s) => s.ip)).toEqual(['192.168.1.50']);
+    // Y la de la VPN no se ofrece ni se acepta, aunque la ventana la mande.
+    expect(e.ips).toEqual(['192.168.1.50']);
+    await expect(lan.activar('otro', { ...OK, ip: '10.5.0.2' })).rejects.toMatchObject({
+      codigo: 'lan.ip_no_valida',
+    });
+  });
+
+  it('con la lectura de la plataforma: la red real primero, y solo se acepta una de esa lista', async () => {
+    ifaces = { 'Ethernet 2': [info('10.20.0.5')], 'Wi-Fi': [info('192.168.1.50')] };
+    const redes = [
+      {
+        ip: '192.168.1.50',
+        adaptador: 'Wi-Fi',
+        tipo: 'wifi' as const,
+        red: 'MiCasa',
+        conPuerta: true,
+      },
+    ];
+    const conLector = new GestorLan({
+      sitios: { listar: async () => sitios, editar: async () => sitios[0]! },
+      vhosts: new VhostsAuxiliares({ rutas, recargar: async () => undefined }),
+      quitarCertificado: async () => undefined,
+      certificado: async () => ({ crt: '', key: '' }),
+      puertoNginx: async () => 80,
+      interfaces: () => ifaces,
+      redes: async () => redes,
+      reservados: async () => [],
+      probar: async () => true,
+    });
+    const e = await conLector.estado();
+    expect(e.ips).toEqual(['192.168.1.50']);
+    expect(e.redes).toEqual(redes);
+    // «Ethernet 2» es una VPN que solo la plataforma reconoce: por el nombre habría pasado.
+    await expect(conLector.activar('demo', { ...OK, ip: '10.20.0.5' })).rejects.toMatchObject({
+      codigo: 'lan.ip_no_valida',
+    });
+    expect((await conLector.activar('demo', OK)).ip).toBe('192.168.1.50');
+  });
+
   it('el estado trae el perfil de cada red (para avisar de una red pública)', async () => {
     perfiles = { '192.168.1.50': 'publico' };
     expect((await lan.estado()).perfiles).toEqual({ '192.168.1.50': 'publico' });

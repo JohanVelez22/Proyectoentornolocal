@@ -151,6 +151,49 @@ async function bajar(c: Client, remoto: string): Promise<string> {
 const iniciar = (extra: Partial<Parameters<CompartirFtp['iniciar']>[0]> = {}) =>
   ftp.iniciar({ ruta: compartido, duracionMin: 60, confirmado: true, ...extra });
 
+describe('FTP de Compartir: la red en la que se comparte', () => {
+  it('solo se abre en la dirección elegida, y nunca en una que no esté entre las redes', async () => {
+    const redes = [{ ip: '127.0.0.1' }, { ip: '127.0.0.2' }];
+    const presentes = new Set(['127.0.0.1', '127.0.0.2']);
+    ftp = new CompartirFtp(
+      depsDe({
+        // Lo que daría el sistema por su cuenta (la primera, p. ej. una VPN): no decide nada.
+        ipLocal: () => '10.8.0.2',
+        redes: async () => redes,
+        ipPresente: (ip) => presentes.has(ip),
+      }),
+    );
+    expect(await codigoDe(iniciar({ ip: '10.8.0.2' }))).toBe('lan.ip_no_valida');
+    expect(await codigoDe(iniciar({ ip: '0.0.0.0' }))).toBe('lan.ip_no_valida');
+    expect(ftp.estado().fase).toBe('inactiva');
+    // Sin elegir, la primera de la lista (la red real), no la del sistema.
+    const e = await iniciar();
+    expect(e.ip).toBe('127.0.0.1');
+    expect(e.url).toContain('@127.0.0.1:');
+    // Que aparezca otra red (o cambie el orden) no corta lo compartido…
+    redes.unshift({ ip: '127.0.0.9' });
+    plazos
+      .filter((p) => !p.cancelado)
+      .pop()!
+      .fn();
+    await new Promise((r) => setTimeout(r, 50));
+    expect(ftp.estado().fase).toBe('activa');
+    // …pero perder la dirección en la que se comparte sí.
+    presentes.delete('127.0.0.1');
+    plazos
+      .filter((p) => !p.cancelado)
+      .pop()!
+      .fn();
+    await new Promise((r) => setTimeout(r, 100));
+    expect(ftp.estado()).toMatchObject({ fase: 'inactiva', fin: 'red' });
+  });
+
+  it('sin ninguna red no se comparte', async () => {
+    ftp = new CompartirFtp(depsDe({ redes: async () => [] }));
+    expect(await codigoDe(iniciar())).toBe('compartir.ftp_sin_red');
+  });
+});
+
 describe('FTP de Compartir: confirmación y validación', () => {
   it('sin confirmado === true no abre nada', async () => {
     for (const confirmado of [undefined, false, 'true', 1] as unknown[]) {

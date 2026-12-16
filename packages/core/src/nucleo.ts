@@ -380,7 +380,15 @@ import {
 } from './tipos';
 import { VhostsAuxiliares } from './nginx/auxiliares';
 import { PruebasSitios, secretosEnvProyecto } from './proyectos/pruebas';
-import { GestorLan, ipLocal, PRIMER_PUERTO_LAN, ULTIMO_PUERTO_LAN } from './red/lan';
+import {
+  GestorLan,
+  ipLocal,
+  ipPresente,
+  LectorRedes,
+  PRIMER_PUERTO_LAN,
+  ULTIMO_PUERTO_LAN,
+  type RedLocal,
+} from './red/lan';
 import { ServidorCa } from './red/servidorCa';
 import { Tuneles } from './tuneles/tuneles';
 import type { SecretosTunel } from './tuneles/proveedor';
@@ -1037,6 +1045,7 @@ interface ModulosNucleo {
   accesoBd: AccesoBd;
   ftp: ServidorFtp;
   lan: GestorLan;
+  redes: LectorRedes;
   caMovil: ServidorCa;
   ollama: ClienteOllama;
   mailpit: Mailpit;
@@ -1244,6 +1253,8 @@ export class Nucleo {
   readonly ftp: ServidorFtp;
   /** Compartir sitios en la red local y entregar la CA al móvil (D25). */
   readonly lan: GestorLan;
+  /** Las redes locales de este equipo, con la real primero (nunca una VPN). */
+  private readonly redes: LectorRedes;
   readonly caMovil: ServidorCa;
   readonly ollama: ClienteOllama;
   readonly mailpit: Mailpit;
@@ -1419,6 +1430,7 @@ export class Nucleo {
     this.accesoBd = m.accesoBd;
     this.ftp = m.ftp;
     this.lan = m.lan;
+    this.redes = m.redes;
     this.caMovil = m.caMovil;
     this.ollama = m.ollama;
     this.mailpit = m.mailpit;
@@ -1763,10 +1775,14 @@ export class Nucleo {
       servidores: () => servidoresDe(['mysql', 'mariadb']),
       restringir,
     });
+    // Las redes locales (para compartir y para el QR del teléfono): la real primero y sin VPN. La
+    // plataforma dice el tipo de cada adaptador y cuál tiene puerta de enlace.
+    const redes = new LectorRedes({ conexion: () => plat.conexionRed() });
     const ftp = new ServidorFtp({
       leerConfig,
       modificarConfig: (fn) => sitios.modificarConfig(fn),
       credenciales,
+      ipLocal: async () => (await redes.listar())[0]?.ip ?? null,
     });
     // eslint-disable-next-line prefer-const
     let respaldosRef!: Respaldos;
@@ -1918,6 +1934,7 @@ export class Nucleo {
       puertoNginx: async () => (await leerConfig()).servicios.nginx.puerto,
       quitarCertificado: quitarCertLan,
       perfilRedDe: (ip) => plat.perfilRedDe(ip),
+      redes: () => redes.listar(),
       avisarRedCambio: (dominios) =>
         avisos.publicar({
           nivel: 'aviso',
@@ -1941,6 +1958,7 @@ export class Nucleo {
       rutaCa: () => rutas.caCrt(),
       asegurarCa: () => https.crearCaSiFalta(),
       elegirPuerto: (ip) => lan.puertoParaCa(ip),
+      ips: async () => (await redes.listar()).map((r) => r.ip),
     });
     const tuneles = new Tuneles({
       supervisor,
@@ -2473,6 +2491,7 @@ export class Nucleo {
       accesoBd,
       ftp,
       lan,
+      redes,
       caMovil,
       ollama: new ClienteOllama({
         base: () => `http://127.0.0.1:${puertoOllama.valor}`,
@@ -8034,11 +8053,31 @@ export class Nucleo {
    * los sitios, con los mismos vetos que el enlace, usuario y contraseña aleatorios y vencimiento.
    * Escucha en 127.0.0.1 y en la IP de la red local solo mientras está activo. Sin cortafuegos.
    */
+  /**
+   * Las direcciones de este equipo en las que puede entrar un teléfono de la misma red, con la
+   * real primero (Wi-Fi o Ethernet con puerta de enlace) y sin las de VPN ni máquinas virtuales.
+   */
+  redesLocales(): Promise<RedLocal[]> {
+    return this.depsCompartirFtp?.ipLocal
+      ? Promise.resolve(
+          [this.depsCompartirFtp.ipLocal()].flatMap((ip) =>
+            ip === null
+              ? []
+              : [{ ip, adaptador: '', tipo: 'otro' as const, red: null, conPuerta: null }],
+          ),
+        )
+      : this.redes.listar();
+  }
+
   get compartirFtp(): CompartirFtp {
     return (this.compartirFtpServ ??= new CompartirFtp({
       validar: (ruta) => this.compartir.validar(ruta),
       noEsDeSitio: (real) => this.compartir.noEsDeSitio(real),
       ipLocal: () => this.depsCompartirFtp?.ipLocal?.() ?? ipLocal(),
+      // La dirección la elige la persona entre las redes reales (las pruebas fijan la suya).
+      ...(this.depsCompartirFtp?.ipLocal
+        ? {}
+        : { redes: () => this.redes.listar(), ipPresente: (ip: string) => ipPresente(ip) }),
       puertosReservados: async () => {
         const cfg = await this.config.leer();
         return { puerto: cfg.ftp.puerto, pasivos: cfg.ftp.pasivos };

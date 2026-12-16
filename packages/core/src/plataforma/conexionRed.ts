@@ -1,7 +1,9 @@
 import { isIPv4, isIPv6 } from 'node:net';
 import type { NetworkInterfaceInfo } from 'node:os';
 import { interpretarPerfilRed, type PerfilRed } from './firewallWin';
-import { normalizarMac } from './redWin';
+import { NOMBRE_VPN, normalizarMac } from './redWin';
+
+export { NOMBRE_VPN };
 
 /**
  * «Su conexión» (Mi red): cómo sale este equipo a la red, para verlo sin abrir la configuración de
@@ -53,6 +55,11 @@ export interface InterfazConexion {
   nombreRed: string | null;
   /** Métrica de la ruta por defecto IPv4 (ruta + interfaz); null si no sale por aquí. */
   metrica: number | null;
+  /**
+   * ¿Es una tarjeta de verdad (`HardwareInterface`)? Una VPN o una máquina virtual no lo es.
+   * `null` o ausente: el sistema no lo dice.
+   */
+  fisico?: boolean | null;
 }
 
 const MODULOS =
@@ -87,7 +94,7 @@ export const SCRIPT_CONEXION = [
   '  [pscustomobject]@{',
   '    i = $i; n = [string]$ad.Name; x = [string]$ad.InterfaceDescription; t = [int]$ad.InterfaceType',
   '    pm = [int]$ad.NdisPhysicalMedium; vr = [double]$ad.ReceiveLinkSpeed; vt = [double]$ad.TransmitLinkSpeed',
-  '    m = [string]$ad.MacAddress; mt = $mt; g4 = $g4; g6 = $g6',
+  '    m = [string]$ad.MacAddress; mt = $mt; g4 = $g4; g6 = $g6; hw = [string]$ad.HardwareInterface',
   "    d = $(if ($if4) { [string]$if4.Dhcp } else { '' })",
   '    a = @($ips | Where-Object { [int]$_.InterfaceIndex -eq $i } | ForEach-Object { [pscustomobject]@{ a = [string]$_.IPAddress; p = [int]$_.PrefixLength; e = [string]$_.AddressState } })',
   '    s = @($dns | Where-Object { [int]$_.InterfaceIndex -eq $i } | ForEach-Object { @($_.ServerAddresses) } | ForEach-Object { [string]$_ })',
@@ -147,22 +154,27 @@ function fecha(v: unknown): string | null {
   return d.getUTCFullYear() >= 2000 && d.getUTCFullYear() <= 2100 ? d.toISOString() : null;
 }
 
-/** Tipos de interfaz de IANA: Ethernet (6), Wi-Fi 802.11 (71), PPP (23) y túnel (131). */
+/**
+ * Tipos de interfaz de IANA: Ethernet (6), Wi-Fi 802.11 (71), PPP (23), túnel (131) y «propietario
+ * virtual» (53), que es el de Wintun y WireGuard (OpenVPN, NordLynx, Proton, Mullvad…) y el de
+ * AnyConnect.
+ */
 const IF_ETHERNET = 6;
 const IF_WIFI = 71;
-const IF_TUNEL = new Set([23, 131]);
+const IF_TUNEL = new Set([23, 53, 131]);
 /** NdisPhysicalMedium: 9 es Native 802.11 (Wi-Fi) y 14 es 802.3 (Ethernet). */
 const MEDIO_WIFI = 9;
 const MEDIO_ETHERNET = 14;
-const NOMBRE_TUNEL =
-  /vpn|t[uú]nel|tunnel|\btun\d*\b|\bwg\d+\b|\btap\b|wintun|wireguard|openvpn|nordlynx|tailscale|zerotier|\bppp\b|\bwan miniport\b/i;
-
+/** `fisico === true` (una tarjeta de verdad) nunca es VPN, se llame como se llame. */
 export function tipoDeConexion(
   ifType: number | null,
   medio: number | null,
   nombre: string,
+  fisico: boolean | null = null,
 ): TipoConexion {
-  if ((ifType !== null && IF_TUNEL.has(ifType)) || NOMBRE_TUNEL.test(nombre)) return 'vpn';
+  if (fisico !== true && ((ifType !== null && IF_TUNEL.has(ifType)) || NOMBRE_VPN.test(nombre))) {
+    return 'vpn';
+  }
   if (ifType === IF_WIFI || medio === MEDIO_WIFI) return 'wifi';
   if (ifType === IF_ETHERNET || medio === MEDIO_ETHERNET) return 'ethernet';
   return 'otro';
@@ -217,11 +229,13 @@ export function interpretarConexion(salida: string): InterfazConexion[] | null {
     }
     const dhcp = textoLimpio(x['d']).toLowerCase();
     const metrica = entero(x['mt']);
+    const hw = textoLimpio(x['hw']).toLowerCase();
+    const fisico = hw === 'true' ? true : hw === 'false' ? false : null;
     res.push({
       indice,
       nombre,
       descripcion,
-      tipo: tipoDeConexion(entero(x['t']), entero(x['pm']), `${nombre} ${descripcion}`),
+      tipo: tipoDeConexion(entero(x['t']), entero(x['pm']), `${nombre} ${descripcion}`, fisico),
       velocidadRecepcionBps: velocidad(x['vr']),
       velocidadEnvioBps: velocidad(x['vt']),
       mac: normalizarMac(textoLimpio(x['m'])),
@@ -238,6 +252,7 @@ export function interpretarConexion(salida: string): InterfazConexion[] | null {
       perfil: interpretarPerfilRed(textoLimpio(x['c'])),
       nombreRed: textoLimpio(x['rn']) || null,
       metrica: metrica !== null && metrica >= 0 ? metrica : null,
+      fisico,
     });
   }
   return res;

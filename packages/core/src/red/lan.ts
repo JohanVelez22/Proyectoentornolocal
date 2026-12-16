@@ -2,6 +2,7 @@ import net from 'node:net';
 import os from 'node:os';
 import { ErrorWolf } from '../errores';
 import { generarVhostProxy, type VhostsAuxiliares } from '../nginx/auxiliares';
+import { NOMBRE_VPN, type InterfazConexion } from '../plataforma/conexionRed';
 import type { PerfilRed } from '../plataforma/firewallWin';
 import type { Sitio } from '../tipos';
 
@@ -21,11 +22,12 @@ export const PRIMER_PUERTO_LAN = 8100;
 export const ULTIMO_PUERTO_LAN = 8199;
 
 /**
- * Adaptadores que no son la red del usuario: máquinas virtuales, WSL, Docker, VPN y Tailscale
- * (compartir ahí lo expondría a una red que el usuario no eligió).
+ * Adaptadores de máquinas virtuales, WSL y contenedores: no son la red del usuario. Un conmutador
+ * EXTERNO de Hyper-V sí lo es (la tarjeta real queda puenteada y la IP vive en «vEthernet (…)»):
+ * por eso, si la plataforma dice que tiene puerta de enlace, no se oculta (ver `redesLocales`).
  */
-const ADAPTADOR_VIRTUAL =
-  /vethernet|vmware|virtualbox|vbox|docker|wsl|hyper-v|tailscale|zerotier|loopback|bluetooth|npcap|\bvpn\b|^(tun|tap|utun|br-|veth|virbr)/i;
+const ADAPTADOR_MAQUINA =
+  /vethernet|vmware|vmnet|virtualbox|vbox|docker|wsl|hyper-v|parallels|loopback|bluetooth|npcap|^(br-|veth|virbr|lxc|lxd)/i;
 
 function esPrivada(ip: string): boolean {
   const p = ip.split('.').map(Number);
@@ -34,28 +36,171 @@ function esPrivada(ip: string): boolean {
   return a === 10 || (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168);
 }
 
+const esV4 = (i: os.NetworkInterfaceInfo): boolean =>
+  i.family === 'IPv4' || (i.family as unknown) === 4;
+
+/** Una dirección de este equipo en la que el teléfono (u otro equipo de la red) puede entrar. */
+export interface RedLocal {
+  ip: string;
+  /** Alias del adaptador («Wi-Fi», «Ethernet 2»). */
+  adaptador: string;
+  tipo: 'wifi' | 'ethernet' | 'otro';
+  /** Nombre de la red (en una Wi-Fi, el suyo), si el sistema lo da. */
+  red: string | null;
+  /** ¿Sale a la red por aquí (tiene puerta de enlace)? `null`: el sistema no lo dice. */
+  conPuerta: boolean | null;
+}
+
 /**
- * Las IPv4 privadas de la red del usuario, en el orden del sistema: nunca loopback, nunca
- * 169.254/16 (sin DHCP), nunca el rango de Tailscale (100.64/10) ni adaptadores virtuales.
- * El sistema no dice cuál tiene puerta de enlace: la elección final la confirma el usuario.
+ * Las redes locales de este equipo, con la REAL primero: Wi-Fi o Ethernet con puerta de enlace (la
+ * de menor métrica antes), luego las demás. Nunca loopback, 169.254/16 (sin DHCP), direcciones
+ * públicas, el rango de Tailscale (100.64/10), VPN ni adaptadores de máquinas virtuales.
+ *
+ * `conexion` es lo que lee la plataforma (`conexionRed`): tipo real del adaptador, descripción y
+ * puerta de enlace. Con ella se reconoce una VPN por su descripción aunque el alias sea «Ethernet
+ * 2», no se toma por VPN una tarjeta física, y no se oculta un conmutador externo de Hyper-V. Sin
+ * ella (`null`) solo queda el nombre del adaptador, en el orden del sistema.
  */
-export function ipsLocales(interfaces: Interfaces = os.networkInterfaces()): string[] {
-  const res: string[] = [];
+export function redesLocales(
+  interfaces: Interfaces = os.networkInterfaces(),
+  conexion: readonly InterfazConexion[] | null = null,
+): RedLocal[] {
+  // Si ningún adaptador trae puerta de enlace, es que la plataforma no la sabe leer (no que falte).
+  const sabePuertas = conexion?.some((c) => c.puertaIpv4 !== null) === true;
+  const res: Array<RedLocal & { orden: number; metrica: number }> = [];
   for (const [nombre, lista] of Object.entries(interfaces)) {
-    if (ADAPTADOR_VIRTUAL.test(nombre)) continue;
-    for (const i of lista ?? []) {
-      const v4 = i.family === 'IPv4' || (i.family as unknown) === 4;
-      if (!v4 || i.internal || !esPrivada(i.address)) continue;
-      if (i.address.startsWith('169.254.') || res.includes(i.address)) continue;
-      res.push(i.address);
+    const ips = (lista ?? [])
+      .filter((i) => esV4(i) && !i.internal && esPrivada(i.address))
+      .map((i) => i.address)
+      .filter((ip) => !ip.startsWith('169.254.'));
+    if (ips.length === 0) continue;
+    const c =
+      conexion?.find((x) => x.nombre === nombre) ??
+      conexion?.find((x) => x.ipv4.some((d) => ips.includes(d.ip))) ??
+      null;
+    const texto = `${nombre} ${c?.descripcion ?? ''}`;
+    const fisico = c?.fisico === true;
+    if (!fisico && (c?.tipo === 'vpn' || NOMBRE_VPN.test(texto))) continue;
+    const conPuerta = c && sabePuertas ? c.puertaIpv4 !== null : null;
+    if (!fisico && ADAPTADOR_MAQUINA.test(texto) && conPuerta !== true) continue;
+    const tipo: RedLocal['tipo'] =
+      c?.tipo === 'wifi' || c?.tipo === 'ethernet'
+        ? c.tipo
+        : /wi-?fi|wlan|wireless|inal[aá]mbric/i.test(nombre)
+          ? 'wifi'
+          : /ethernet|^(eth|en[opsx]?)\d/i.test(nombre)
+            ? 'ethernet'
+            : 'otro';
+    const orden = conPuerta === true ? (tipo === 'otro' ? 1 : 0) : conPuerta === null ? 2 : 3;
+    for (const ip of ips) {
+      if (res.some((r) => r.ip === ip)) continue;
+      res.push({
+        ip,
+        adaptador: nombre,
+        tipo,
+        red: c?.nombreRed ?? null,
+        conPuerta,
+        orden,
+        metrica: c?.metrica ?? Number.MAX_SAFE_INTEGER,
+      });
     }
   }
-  return res;
+  return res
+    .map((r, i) => ({ r, i }))
+    .sort((a, b) => a.r.orden - b.r.orden || a.r.metrica - b.r.metrica || a.i - b.i)
+    .map(({ r }) => ({
+      ip: r.ip,
+      adaptador: r.adaptador,
+      tipo: r.tipo,
+      red: r.red,
+      conPuerta: r.conPuerta,
+    }));
+}
+
+/**
+ * Las IPv4 privadas de la red del usuario solo con lo que da Node (el nombre del adaptador), en el
+ * orden del sistema. Quien muestra una dirección o deja elegirla usa `LectorRedes`, que además
+ * pregunta a la plataforma.
+ */
+export function ipsLocales(interfaces: Interfaces = os.networkInterfaces()): string[] {
+  return redesLocales(interfaces, null).map((r) => r.ip);
 }
 
 /** La IP que se anuncia por defecto (la primera de `ipsLocales`), o null si no hay red. */
 export function ipLocal(interfaces?: Interfaces): string | null {
   return ipsLocales(interfaces)[0] ?? null;
+}
+
+/** ¿Sigue teniendo este equipo esa dirección? (en cualquier adaptador; no decide si se muestra). */
+export function ipPresente(ip: string, interfaces: Interfaces = os.networkInterfaces()): boolean {
+  return Object.values(interfaces).some((l) => (l ?? []).some((i) => i.address === ip));
+}
+
+export interface DepsLectorRedes {
+  interfaces?: () => Interfaces;
+  /** `Plataforma.conexionRed`: adaptadores con su tipo, descripción y puerta de enlace. */
+  conexion: () => Promise<readonly InterfazConexion[] | null>;
+  /** Cuánto se espera a la plataforma antes de responder solo con los nombres. */
+  plazoMs?: number;
+}
+
+/**
+ * Lee las redes locales preguntando a la plataforma, sin repetir la lectura (en Windows es un
+ * PowerShell oculto, sin consola) mientras los adaptadores y sus direcciones no cambien. Si la
+ * plataforma tarda o falla, responde con lo que da Node y se queda con su respuesta para después.
+ */
+export class LectorRedes {
+  private firma: string | null = null;
+  private conexion: readonly InterfazConexion[] | null = null;
+  private leyendo: Promise<void> | null = null;
+
+  constructor(private readonly d: DepsLectorRedes) {}
+
+  private interfaces(): Interfaces {
+    return this.d.interfaces?.() ?? os.networkInterfaces();
+  }
+
+  private static firmaDe(f: Interfaces): string {
+    return Object.entries(f)
+      .map(([n, l]) => `${n}=${(l ?? []).map((i) => i.address).join(',')}`)
+      .sort()
+      .join('|');
+  }
+
+  /** Las redes, con la real primero. */
+  async listar(): Promise<RedLocal[]> {
+    const f = this.interfaces();
+    const firma = LectorRedes.firmaDe(f);
+    if (firma !== this.firma) {
+      this.leyendo ??= this.d
+        .conexion()
+        .then(
+          (c) => {
+            this.conexion = c;
+            // Si la plataforma no pudo leer, se vuelve a intentar la próxima vez.
+            this.firma = c === null ? null : firma;
+          },
+          () => undefined,
+        )
+        .finally(() => {
+          this.leyendo = null;
+        });
+      let reloj: ReturnType<typeof setTimeout> | undefined;
+      await Promise.race([
+        this.leyendo,
+        new Promise<void>((r) => {
+          reloj = setTimeout(r, this.d.plazoMs ?? 6000);
+        }),
+      ]);
+      clearTimeout(reloj);
+    }
+    return redesLocales(this.interfaces(), this.conexion);
+  }
+
+  /** Lo mismo sin esperar a nadie: con lo último que dijo la plataforma (o solo los nombres). */
+  ahora(): RedLocal[] {
+    return redesLocales(this.interfaces(), this.conexion);
+  }
 }
 
 /** ¿Se puede escuchar en `ip:puerto` ahora? (en la IP real: un puerto de 127.0.0.1 no basta). */
@@ -127,6 +272,11 @@ export interface DepsGestorLan {
   /** Puerto de Nginx al que se reenvía (donde viven los sitios por `server_name`). */
   puertoNginx: () => Promise<number>;
   interfaces?: () => Interfaces;
+  /**
+   * Las redes locales con la real primero (`LectorRedes.listar`). Sin esto, solo lo que da Node:
+   * los adaptadores por su nombre, en el orden del sistema.
+   */
+  redes?: () => Promise<RedLocal[]>;
   /** Puertos que no se pueden usar: servicios, instancias, rangos reservados del sistema… */
   reservados: () => Promise<number[]>;
   probar?: (ip: string, puerto: number) => Promise<boolean>;
@@ -157,8 +307,12 @@ export class GestorLan {
     return p;
   }
 
-  private ips(): string[] {
-    return ipsLocales(this.d.interfaces?.());
+  private async redes(): Promise<RedLocal[]> {
+    return (await this.d.redes?.()) ?? redesLocales(this.d.interfaces?.(), null);
+  }
+
+  private async ips(): Promise<string[]> {
+    return (await this.redes()).map((r) => r.ip);
   }
 
   /**
@@ -168,8 +322,10 @@ export class GestorLan {
    * dominios que se dejaron de compartir.
    */
   async podarRed(): Promise<string[]> {
-    const ips = this.ips();
-    const caidos = [...this.activos].filter(([, ip]) => !ips.includes(ip)).map(([id]) => id);
+    // Solo cuenta si este equipo sigue teniendo esa dirección (no si la lista cambió de orden o
+    // se conectó una VPN): se mira en los adaptadores, sin esperar a la plataforma.
+    const f = this.d.interfaces?.();
+    const caidos = [...this.activos].filter(([, ip]) => !ipPresente(ip, f)).map(([id]) => id);
     if (caidos.length === 0) return [];
     const lista = await this.d.sitios.listar().catch(() => [] as Sitio[]);
     const dominios: string[] = [];
@@ -201,6 +357,8 @@ export class GestorLan {
 
   async estado(): Promise<{
     ips: string[];
+    /** Lo mismo que `ips`, con el adaptador de cada una: la primera es la que se propone. */
+    redes: RedLocal[];
     sitios: SitioCompartido[];
     /** Perfil de cada red (`null`: no se pudo leer). Una red pública merece un aviso. */
     perfiles: Record<string, PerfilRed | null>;
@@ -222,10 +380,11 @@ export class GestorLan {
         https: s.lan.https,
       });
     }
-    const ips = this.ips();
+    const redes = await this.redes();
+    const ips = redes.map((r) => r.ip);
     const perfiles: Record<string, PerfilRed | null> = {};
     for (const ip of ips) perfiles[ip] = (await this.d.perfilRedDe?.(ip).catch(() => null)) ?? null;
-    return { ips, sitios, perfiles, redCambio };
+    return { ips, redes, sitios, perfiles, redCambio };
   }
 
   activar(
@@ -267,7 +426,7 @@ export class GestorLan {
         { dominio: sitio.dominio },
       );
     }
-    const ips = this.ips();
+    const ips = await this.ips();
     if (ips.length === 0) {
       throw new ErrorWolf('lan.sin_red', 'No hay una red local conectada.');
     }

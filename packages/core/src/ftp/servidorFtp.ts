@@ -13,8 +13,11 @@ export interface DepsFtp {
   modificarConfig: (fn: (c: Config) => void) => Promise<void>;
   /** Las claves viven aquí (`ftp:<sitio>`), nunca en config.json. */
   credenciales: Pick<AlmacenCredenciales, 'leer' | 'guardar' | 'borrar'>;
-  /** IP de la red local (se inyecta en las pruebas). */
-  ipLocal?: () => string | null;
+  /**
+   * IP de la red local: la de la red real (Wi-Fi o Ethernet con puerta de enlace), nunca la de una
+   * VPN. El núcleo pasa la primera de `LectorRedes`; las pruebas, una fija.
+   */
+  ipLocal?: () => string | null | Promise<string | null>;
 }
 
 /**
@@ -367,7 +370,7 @@ export class ServidorFtp {
     const cfg = await this.d.leerConfig();
     const { puerto, redLocal, pasivos } = cfg.ftp;
     // Siempre 127.0.0.1; con "red local", además la IP local elegida (nunca 0.0.0.0).
-    const ipRed = redLocal ? (this.d.ipLocal ?? (() => ipLocal()))() : null;
+    const ipRed = redLocal ? await (this.d.ipLocal ?? (() => ipLocal()))() : null;
     const hosts = [...new Set(['127.0.0.1', ...(ipRed ? [ipRed] : [])])];
     this.estadoActual = 'iniciando';
     this.mensaje = undefined;
@@ -503,9 +506,14 @@ export class ServidorFtp {
     const cfg = await this.d.leerConfig();
     const sitio = cfg.sitios.find((s) => s.id === id);
     if (!sitio?.ftp?.activo) throw new Error('El FTP de este sitio no está activo.');
-    const host = cfg.ftp.redLocal
-      ? ((this.d.ipLocal ?? (() => ipLocal()))() ?? '127.0.0.1')
-      : '127.0.0.1';
+    // Encendido, la dirección es aquella en la que de verdad escucha (no otra calculada después,
+    // que puede haber cambiado si se conectó otra red).
+    const enRed = this.estadoActual === 'encendido' && this.direccionActual !== '127.0.0.1';
+    const host = !cfg.ftp.redLocal
+      ? '127.0.0.1'
+      : enRed
+        ? this.direccionActual
+        : ((await (this.d.ipLocal ?? (() => ipLocal()))()) ?? '127.0.0.1');
     return urlFtp({ usuario: sitio.ftp.usuario, host, puerto: cfg.ftp.puerto });
   }
 
