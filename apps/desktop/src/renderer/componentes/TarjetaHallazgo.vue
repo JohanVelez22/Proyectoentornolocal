@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ChatbubbleEllipsesOutline, Copy, ShieldCheckmark } from '@vicons/ionicons5';
-import { NAlert, NButton, NIcon, NSpace, NTag } from 'naive-ui';
+import { NAlert, NButton, NIcon, NTag } from 'naive-ui';
 import { computed } from 'vue';
 import type { Hallazgo } from '../../shared/api';
 import { textos } from '../i18n';
@@ -57,6 +57,8 @@ const queHara = computed(() => textoReparacion(rep.value?.codigo));
 const accesos = computed(() => accesosDe(props.hallazgo));
 /** Qué significa y cómo arreglarlo (null si el código no tiene guía). */
 const guia = computed(() => guiaDe(props.hallazgo.codigo));
+/** Con «Reparar» a la vista, esa es la acción principal de la tarjeta. */
+const conReparar = computed(() => !!rep.value && !rep.value.soloInforma);
 const aplicando = computed(() => props.reparacion?.estado === 'aplicando');
 const resultado = computed(() => {
   const r = props.reparacion;
@@ -101,43 +103,33 @@ function pedirAyuda(): void {
       </NTag>
       <strong>{{ titulo }}</strong>
     </header>
+    <!--
+      Mismo orden en todos los hallazgos: qué pasa (arriba), qué significa, qué hacer y, solo
+      después, los botones: la acción principal, los accesos y, al final, la ayuda de Zen-Pas.
+    -->
+    <div v-if="guia || rep" class="reparacion">
+      <template v-if="guia">
+        <h4>{{ t.detalle.significa }}</h4>
+        <p data-testid="hallazgo-significa">{{ guia.significa }}</p>
+        <h4>{{ t.detalle.arreglo }}</h4>
+        <p data-testid="hallazgo-arreglo">{{ guia.arreglo }}</p>
+      </template>
+      <template v-if="rep">
+        <!-- Si solo informa y la guía ya dice qué hacer, no se repite con otras palabras. -->
+        <p v-if="queHara && !(guia && rep.soloInforma)">{{ queHara }}</p>
+        <template v-if="rep.comandoManual">
+          <p class="etiqueta">{{ t.comandoManual }}</p>
+          <pre class="comando">{{ rep.comandoManual }}</pre>
+        </template>
+      </template>
+    </div>
     <div
-      v-if="accesos.length || pedirVisible"
-      class="accesos"
+      v-if="rep || accesos.length || pedirVisible"
+      class="acciones"
       role="group"
       :aria-label="t.detalle.accesos"
     >
-      <NButton
-        v-for="a in accesos"
-        :key="a.id"
-        size="small"
-        ghost
-        :data-acceso="a.id"
-        @click="emit('ir', a)"
-      >
-        {{ textos.acciones.irA(a.ruta) }}
-      </NButton>
-      <!-- Junto a los accesos y con su misma variante: una fila, un solo estilo de botón. -->
-      <NButton
-        v-if="pedirVisible"
-        size="small"
-        ghost
-        data-testid="hallazgo-pedir-ayuda"
-        @click="pedirAyuda"
-      >
-        <template #icon
-          ><NIcon><ChatbubbleEllipsesOutline /></NIcon
-        ></template>
-        {{ textos.p11a.ayuda.pedir }}
-      </NButton>
-    </div>
-    <div v-if="rep" class="reparacion">
-      <p>{{ queHara }}</p>
-      <template v-if="rep.comandoManual">
-        <p class="etiqueta">{{ t.comandoManual }}</p>
-        <pre class="comando">{{ rep.comandoManual }}</pre>
-      </template>
-      <NSpace size="small" align="center">
+      <template v-if="rep">
         <NButton
           v-if="!rep.soloInforma"
           type="primary"
@@ -169,10 +161,35 @@ function pedirAyuda(): void {
           ></template>
           {{ t.copiar }}
         </NButton>
-        <span v-if="rep.soloInforma" class="nota">{{ t.soloInforma }}</span>
-        <span v-else-if="rep.requiereAdmin" class="nota">{{ t.requiereAdmin }}</span>
-      </NSpace>
+      </template>
+      <!-- Sin «Reparar», el primer acceso es la acción principal (con color, sin relleno). -->
+      <NButton
+        v-for="(a, i) in accesos"
+        :key="a.id"
+        size="small"
+        ghost
+        :type="i === 0 && !conReparar ? 'primary' : 'default'"
+        :data-acceso="a.id"
+        @click="emit('ir', a)"
+      >
+        {{ textos.acciones.irA(a.ruta) }}
+      </NButton>
+      <!-- Siempre la última: primero lo que resuelve, después pedir ayuda. -->
+      <NButton
+        v-if="pedirVisible"
+        size="small"
+        ghost
+        data-testid="hallazgo-pedir-ayuda"
+        @click="pedirAyuda"
+      >
+        <template #icon
+          ><NIcon><ChatbubbleEllipsesOutline /></NIcon
+        ></template>
+        {{ textos.p11a.ayuda.pedir }}
+      </NButton>
     </div>
+    <p v-if="rep?.soloInforma" class="nota">{{ t.soloInforma }}</p>
+    <p v-else-if="rep?.requiereAdmin" class="nota">{{ t.requiereAdmin }}</p>
     <!-- Detalles técnicos al final: primero qué pasa y cómo se corrige (F53). -->
     <div class="detalles">
       <div class="fila-enlaces">
@@ -193,12 +210,6 @@ function pedirAyuda(): void {
           <code v-if="evidencia">{{ evidencia }}</code>
           <span v-else>{{ t.detalle.sinDetalle }}</span>
         </p>
-        <template v-if="guia">
-          <h4>{{ t.detalle.significa }}</h4>
-          <p>{{ guia.significa }}</p>
-          <h4>{{ t.detalle.arreglo }}</h4>
-          <p>{{ guia.arreglo }}</p>
-        </template>
       </div>
     </div>
     <!-- Una reparación que falla no deja a la persona sola: reintentar o preguntar a Zen-Pas. -->
@@ -235,20 +246,27 @@ function pedirAyuda(): void {
   gap: var(--wc-esp-2);
   flex-wrap: wrap;
 }
-.accesos {
+.acciones {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: var(--wc-esp-2);
-  margin-top: var(--wc-esp-2);
+  margin-top: var(--wc-esp-3);
 }
-.guia h4 {
+.guia h4,
+.reparacion h4 {
   margin: var(--wc-esp-3) 0 var(--wc-esp-1);
   font-size: var(--wc-texto-sm);
 }
-.guia p {
+.guia p,
+.reparacion p {
   margin: 0;
   font-size: var(--wc-texto-sm);
   line-height: 1.5;
+}
+.reparacion p + p,
+.reparacion .comando {
+  margin-top: var(--wc-esp-2);
 }
 .guia .evidencia {
   font-size: var(--wc-texto-xs);
@@ -275,12 +293,8 @@ function pedirAyuda(): void {
   opacity: 0.9;
   font-size: var(--wc-texto-xs);
 }
-.reparacion p {
-  margin: var(--wc-esp-2) 0 var(--wc-esp-2);
-  line-height: 1.5;
-}
 .comando {
-  margin: 0 0 var(--wc-esp-2);
+  margin: 0;
   padding: var(--wc-esp-2) var(--wc-esp-2);
   border-radius: var(--wc-radio-md);
   background: rgba(128, 128, 128, 0.12);
@@ -289,6 +303,7 @@ function pedirAyuda(): void {
   overflow-wrap: anywhere;
 }
 .nota {
+  margin: var(--wc-esp-2) 0 0;
   font-size: var(--wc-texto-xs);
   opacity: 0.75;
 }
