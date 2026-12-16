@@ -437,6 +437,69 @@ function caso(motor: Motor): void {
 
       // El origen queda intacto y el proyecto sigue entrando en él.
       expect(await usoProyecto(motor, origen.puerto, usuario, clave)).toEqual([]);
+
+      // Los avisos viajan también como dato, con el mismo texto que `advertencias`.
+      expect(r.avisos.map((a) => a.texto)).toEqual(r.advertencias);
+      expect(r.avisos.map((a) => a.codigo)).toContain('traslado.proyecto_en_origen');
+      if (motor === 'postgresql') {
+        expect(r.avisos).toContainEqual(
+          expect.objectContaining({
+            codigo: 'traslado.pg_roles_sin_copiar',
+            base: 'manual',
+            roles: ['ana'],
+          }),
+        );
+      }
+      expect(r.proyectos).toEqual([
+        {
+          sitioId: 'tienda',
+          nombre: 'Tienda',
+          base: 'tienda',
+          origen: origen.id,
+          puertoOrigen: origen.puerto,
+          destino: r.id,
+          puertoDestino: nueva.puerto,
+          archivo: '.env',
+        },
+      ]);
+
+      // Apuntar el proyecto a la instancia nueva: sin marcarlo como de confianza no se toca.
+      const rutaEnv = path.join(carpeta, '.env');
+      const envAntes = readFileSync(rutaEnv, 'utf8');
+      const idOrigen = origen.id as IdInstancia;
+      expect((await n.planEnvTraslado('tienda', idOrigen, r.id)).motivo).toBe('no_confiado');
+      await n.sitios.modificarConfig((c) => {
+        c.sitios.find((x) => x.id === 'tienda')!.confiado = true;
+      });
+      const plan = await n.planEnvTraslado('tienda', idOrigen, r.id);
+      expect(plan.motivo).toBeNull();
+      expect(plan.cambios).toEqual([
+        {
+          linea: 3,
+          variable: 'DB_PORT',
+          antes: String(origen.puerto),
+          despues: String(nueva.puerto),
+        },
+      ]);
+      expect(JSON.stringify(plan)).not.toContain(clave);
+      expect(readFileSync(rutaEnv, 'utf8')).toBe(envAntes);
+      await expect(
+        n.aplicarEnvTraslado('tienda', idOrigen, r.id, {
+          confirmado: false as never,
+          huella: plan.huella!,
+        }),
+      ).rejects.toMatchObject({ codigo: 'bd.env_sin_confirmar' });
+      expect(readFileSync(rutaEnv, 'utf8')).toBe(envAntes);
+      const hecho = await n.aplicarEnvTraslado('tienda', idOrigen, r.id, {
+        confirmado: true,
+        huella: plan.huella!,
+      });
+      expect(hecho.respaldo).toBe(true);
+      // El puerto nuevo y todo lo demás idéntico.
+      expect(readFileSync(rutaEnv, 'utf8')).toBe(
+        envAntes.replace(`DB_PORT=${origen.puerto}\n`, `DB_PORT=${nueva.puerto}\n`),
+      );
+      expect(readFileSync(rutaEnv, 'utf8')).not.toBe(envAntes);
     },
     LARGO,
   );
