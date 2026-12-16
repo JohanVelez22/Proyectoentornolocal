@@ -54,6 +54,12 @@ const { ejecutar, ocupado } = useAccion();
 const estado = ref<EstadoGit | null>(null);
 /** La carpeta no es un repositorio: se sugiere publicarla en GitHub. */
 const sinRepositorio = ref(false);
+/**
+ * git se niega a leer el repositorio porque el proyecto no es de confianza (trae configuración
+ * propia o submódulos): el mensaje del núcleo. Antes la fila desaparecía sin decir por qué.
+ */
+const bloqueo = ref<string | null>(null);
+const CODIGOS_BLOQUEO = ['git.config_no_confiable', 'git.submodulos_no_confiable'];
 const verRepositorio = ref(false);
 /** Pestaña con la que se abre el panel del repositorio. */
 const pestanaRepo = ref<PestanaRepositorio>('grafo');
@@ -96,16 +102,21 @@ async function cargar(): Promise<void> {
   try {
     estado.value = await api().git.estado(props.sitio.id);
     sinRepositorio.value = false;
+    bloqueo.value = null;
     void cargarNovedades();
   } catch (e) {
     // La carpeta no es un repositorio de Git (o git no está): solo se sugiere publicarla.
     estado.value = null;
-    sinRepositorio.value = (e as { codigo?: unknown } | null)?.codigo === 'git.no_repositorio';
+    const codigo = (e as { codigo?: unknown } | null)?.codigo;
+    sinRepositorio.value = codigo === 'git.no_repositorio';
+    bloqueo.value =
+      typeof codigo === 'string' && CODIGOS_BLOQUEO.includes(codigo) ? mensajeDeError(e) : null;
   }
 }
 onMounted(() => void cargar());
+// También al cambiar la confianza (se puede marcar desde otro panel): git ya lee el repositorio.
 watch(
-  () => props.sitio.carpeta,
+  () => [props.sitio.carpeta, props.sitio.confiado],
   () => void cargar(),
 );
 
@@ -407,6 +418,15 @@ function abrirRemoto(): void {
     </NModal>
     <PublicarGithub v-model:show="publicar" :sitio="sitio" @publicado="cargar" />
   </div>
+  <!-- git no lee el repositorio hasta que se confíe en el proyecto: se dice y se ofrece hacerlo aquí. -->
+  <div v-else-if="bloqueo && !sitio.confiado" class="git" data-testid="git-bloqueado">
+    <ConfiarProyecto
+      class="fila-confianza"
+      :sitio-id="sitio.id"
+      :texto="bloqueo"
+      @confiado="cargar"
+    />
+  </div>
   <div v-else-if="sinRepositorio" class="git sugerencia" data-testid="sugerir-publicar">
     <NIcon :size="16" aria-hidden="true"><LogoGithub /></NIcon>
     <span class="dato">{{ tp.sugerencia }}</span>
@@ -426,8 +446,10 @@ function abrirRemoto(): void {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 6px 8px;
-  font-size: 12.5px;
+  gap: var(--wc-esp-2);
+  /* El mismo alto de fila que el resto de la ficha (Preparación, Pruebas, PHP…). */
+  min-height: var(--wc-esp-8);
+  font-size: var(--wc-texto-sm);
 }
 .rama {
   font-family: var(--fuente-mono);

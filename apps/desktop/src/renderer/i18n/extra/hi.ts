@@ -6737,7 +6737,7 @@ export const hiExtra: TextosParciales = {
       instalar: (nombre: string) => `${nombre} इंस्टॉल करें`,
     },
     stack: {
-      titulo: 'अपना स्टैक चुनें',
+      titulo: 'अपनी तकनीक चुनें',
       texto: 'प्रोफ़ाइल आम विकल्पों पर निशान लगा देती है। आप कोई भी बॉक्स बदल सकते हैं।',
       perfiles: {
         php: 'PHP / Laravel',

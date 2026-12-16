@@ -1233,8 +1233,9 @@ const tituloPaso = computed(() => {
             <NCheckbox v-model:checked="confiarNode">{{ t.https.node }}</NCheckbox>
           </div>
           <p v-if="errorCa" class="error" role="alert">{{ errorCa }}</p>
-          <p class="nota">{{ t.https.hosts }}</p>
+          <!-- «Sin ella…» habla de la autoridad: va con ella, antes de la nota del archivo hosts. -->
           <p v-if="!caInstalada" class="nota">{{ t.https.omitido }}</p>
+          <p class="nota">{{ t.https.hosts }}</p>
         </section>
 
         <!-- 5 · Primer sitio -->

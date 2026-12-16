@@ -504,7 +504,9 @@ export const useVersiones = defineStore('versiones', () => {
       ...(copiarDesde ? { copiarDesde } : {}),
       ...(confirmarSinHuella ? { confirmarSinHuella: true as const } : {}),
     });
-    dialogo.value = null;
+    // El diálogo NO se cierra aquí: se queda abierto para mostrar qué bases se copiaron, cuáles no
+    // y los avisos (al cerrarlo aquí se desmontaba antes de pintarlos y nunca se veían). Lo cierra
+    // la persona con «Cerrar».
     await cargar();
     return r;
   }

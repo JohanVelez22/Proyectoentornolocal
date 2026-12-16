@@ -1,15 +1,18 @@
 <script setup lang="ts">
-import { Copy, ShieldCheckmark } from '@vicons/ionicons5';
+import { ChatbubbleEllipsesOutline, Copy, ShieldCheckmark } from '@vicons/ionicons5';
 import { NAlert, NButton, NIcon, NSpace, NTag } from 'naive-ui';
 import { computed } from 'vue';
 import type { Hallazgo } from '../../shared/api';
 import { textos } from '../i18n';
 import { useDoctor, type EstadoReparacion } from '../stores/doctor';
+import { useLobo } from '../stores/lobo';
 import { accesosDe, type AccesoDoctor } from '../utilidades/accesosDoctor';
+import { prepararPregunta } from '../utilidades/ayudaError';
 import { guiaDe, textoEvidencia, textoReparacion } from '../utilidades/doctor';
 import { traducirError } from '../utilidades/errores';
 import { textoPerfilesFirewall } from '../utilidades/perfilesFirewall';
 import { nombreVisibleDeId } from '../utilidades/nombreServicio';
+import ErrorConAyuda from './comun/ErrorConAyuda.vue';
 
 /**
  * Un hallazgo del Doctor: qué pasa, lo que se vio (evidencia: solo en esta pantalla) y su
@@ -68,6 +71,22 @@ const resultado = computed(() => {
         : t.estados.fallida,
   };
 });
+
+/**
+ * «Pedir ayuda a Zen-Pas» en cada problema (errores y avisos): deja ESCRITA la pregunta con lo que
+ * encontró el Doctor, sin enviarla y sin claves ni nombre de usuario (`prepararPregunta`).
+ */
+const lobo = useLobo();
+const conAyuda = computed(() => props.hallazgo.gravedad !== 'info');
+/** Si la reparación ya falló, el aviso de error trae su propio botón de ayuda: no se repite. */
+const pedirVisible = computed(() => conAyuda.value && resultado.value?.tipo !== 'error');
+function pedirAyuda(): void {
+  const error = [titulo.value, evidencia.value].filter(Boolean).join(' — ');
+  lobo.borrador = prepararPregunta(textos.p11a.ayuda.pregunta, {
+    herramienta: textos.nav.doctor,
+    error,
+  }).texto;
+}
 </script>
 
 <template>
@@ -82,7 +101,12 @@ const resultado = computed(() => {
       </NTag>
       <strong>{{ titulo }}</strong>
     </header>
-    <div v-if="accesos.length" class="accesos" role="group" :aria-label="t.detalle.accesos">
+    <div
+      v-if="accesos.length || pedirVisible"
+      class="accesos"
+      role="group"
+      :aria-label="t.detalle.accesos"
+    >
       <NButton
         v-for="a in accesos"
         :key="a.id"
@@ -92,6 +116,19 @@ const resultado = computed(() => {
         @click="emit('ir', a)"
       >
         {{ textos.acciones.irA(a.ruta) }}
+      </NButton>
+      <!-- Junto a los accesos y con su misma variante: una fila, un solo estilo de botón. -->
+      <NButton
+        v-if="pedirVisible"
+        size="small"
+        ghost
+        data-testid="hallazgo-pedir-ayuda"
+        @click="pedirAyuda"
+      >
+        <template #icon
+          ><NIcon><ChatbubbleEllipsesOutline /></NIcon
+        ></template>
+        {{ textos.p11a.ayuda.pedir }}
       </NButton>
     </div>
     <div v-if="rep" class="reparacion">
@@ -164,7 +201,16 @@ const resultado = computed(() => {
         </template>
       </div>
     </div>
-    <NAlert v-if="resultado" :type="resultado.tipo" class="resultado">
+    <!-- Una reparación que falla no deja a la persona sola: reintentar o preguntar a Zen-Pas. -->
+    <ErrorConAyuda
+      v-if="resultado?.tipo === 'error'"
+      class="resultado"
+      :mensaje="resultado.texto"
+      :herramienta="textos.nav.doctor"
+      :reintentar="!!rep && !rep.soloInforma"
+      @reintentar="emit('pedir', false)"
+    />
+    <NAlert v-else-if="resultado" :type="resultado.tipo" class="resultado">
       {{ resultado.texto }}
     </NAlert>
   </article>

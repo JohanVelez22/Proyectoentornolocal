@@ -240,7 +240,9 @@ defineExpose({ opciones, elegir: alElegir });
   gap: var(--wc-esp-2);
   min-width: 0;
 }
-:global(.opcion-texto) {
+/* Solo dentro de la opción del menú: suelto, recortaba a una línea los textos `.opcion-texto` de
+   otras pantallas (las opciones de «Primeros pasos» perdían el final con «…»). */
+:global(.opcion-modelo .opcion-texto) {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;

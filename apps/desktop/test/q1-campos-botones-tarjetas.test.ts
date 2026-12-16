@@ -45,9 +45,10 @@ describe('Q1: lista de modelos instalados', () => {
 describe('Q1: ayuda del FTP plegable', () => {
   it('empieza plegada, con el enlace plano «Mostrar más» que expone aria-expanded', () => {
     const s = leer('componentes/TarjetaServicio.vue');
-    expect(s).toContain('<TextoAmpliable');
+    // Desde el 15 dic se pliega el bloque entero (red local y compartir), no solo su ayuda.
+    expect(s).toContain('<DetallesAmpliables');
     expect(s).toContain('data-testid="ftp-compartir"');
-    const t = leer('componentes/TextoAmpliable.vue');
+    const t = leer('componentes/DetallesAmpliables.vue');
     expect(t).toContain('const visible = ref(props.abierto)');
     expect(t).toContain('abierto: false');
     expect(t).toContain(':aria-expanded="visible"');

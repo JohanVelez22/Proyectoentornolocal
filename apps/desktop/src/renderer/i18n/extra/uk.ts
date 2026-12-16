@@ -7088,7 +7088,7 @@ export const ukExtra: TextosParciales = {
       instalar: (nombre: string) => `Встановити ${nombre}`,
     },
     stack: {
-      titulo: 'Оберіть набір',
+      titulo: 'Оберіть технологію',
       texto: 'Профіль позначає звичайний вибір. Будь-який прапорець можна змінити.',
       perfiles: {
         php: 'PHP / Laravel',

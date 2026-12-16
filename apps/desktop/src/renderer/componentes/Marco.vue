@@ -1163,6 +1163,23 @@ onBeforeUnmount(() => {
 .contenido :deep(.n-layout-scroll-container) {
   scroll-padding-top: var(--wc-cabecera-hueco);
 }
+/*
+ * La cabecera flota con un margen arriba: lo que se desplaza se desvanece antes de asomar por esa
+ * rendija (antes se veía un trozo cortado de tarjetas y textos por encima de la cabecera). Debajo
+ * de la cabecera el contenido sigue ahí para su desenfoque.
+ */
+.contenido > :deep(.n-scrollbar > .n-scrollbar-container) {
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent calc(var(--wc-marco-margen) + var(--wc-esp-1)),
+    #000 calc(var(--wc-marco-margen) + var(--wc-esp-4))
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    transparent calc(var(--wc-marco-margen) + var(--wc-esp-1)),
+    #000 calc(var(--wc-marco-margen) + var(--wc-esp-4))
+  );
+}
 :deep(.contenido-interno) {
   /*
    * Abajo se reserva el hueco de Lobo (56 px más su margen, fijo en la esquina): así, con el final

@@ -7189,7 +7189,7 @@ export const nlExtra: TextosParciales = {
       instalar: (nombre: string) => `${nombre} installeren`,
     },
     stack: {
-      titulo: 'Kies uw stack',
+      titulo: 'Kies uw technologie',
       texto: 'Een profiel vinkt de gebruikelijke keuzes aan. U kunt elk vakje wijzigen.',
       perfiles: {
         php: 'PHP / Laravel',

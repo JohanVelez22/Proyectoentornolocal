@@ -6981,7 +6981,7 @@ export const trExtra: TextosParciales = {
       instalar: (nombre: string) => `${nombre} kur`,
     },
     stack: {
-      titulo: 'Yığınınızı seçin',
+      titulo: 'Teknolojinizi seçin',
       texto: 'Bir profil olağan seçimleri işaretler. Her kutuyu değiştirebilirsiniz.',
       perfiles: {
         php: 'PHP / Laravel',

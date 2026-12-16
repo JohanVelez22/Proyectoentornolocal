@@ -1,18 +1,24 @@
 <script setup lang="ts">
-import { ArrowForward, Warning } from '@vicons/ionicons5';
+import { ArrowForward, Copy, Warning } from '@vicons/ionicons5';
 import { NAlert, NButton, NCheckbox, NIcon, NModal, NRadio, NRadioGroup, NSpace } from 'naive-ui';
 import { computed, ref, watch } from 'vue';
 import type { IdInstancia } from '../../shared/api';
+import { api } from '../api';
 import { useAccion } from '../composables/useAccion';
 import { textos } from '../i18n';
 import { formatearTamano } from '../utilidades/bd';
 import { useVersiones, type DialogoVersiones } from '../stores/versiones';
+import EstadoHecho from './comun/EstadoHecho.vue';
 
 /**
  * Confirmación de una actualización (el único camino que actualiza): versión actual y nueva, qué
  * se respalda y dónde (copia en frío y volcados), el espacio libre, y que los datos anteriores no
  * se borran. Para una rama nueva de un servicio de datos ofrece crear la instancia nueva con
  * "Copiar datos desde…". Sin huella fuerte exige marcar la casilla de riesgo.
+ *
+ * Tras crear la instancia se queda abierto con el resultado por partes: lo creado, lo copiado, lo que
+ * no se copió y los avisos de las herramientas, que pueden ser varios y largos: van en una lista con
+ * desplazamiento propio, se pueden seleccionar y hay un botón que los copia todos.
  */
 const props = defineProps<{
   dialogo: Extract<DialogoVersiones, { tipo: 'actualizar' | 'nuevaRama' }>;
@@ -26,7 +32,23 @@ const { ejecutar, ocupado } = useAccion();
 
 const entiendo = ref(false);
 const copiarDesde = ref<IdInstancia | 'ninguna'>('ninguna');
-const resultado = ref<string | null>(null);
+const resultado = ref<{
+  id: string;
+  restauradas: string[];
+  fallidas: { base: string; motivo: string }[];
+  advertencias: string[];
+} | null>(null);
+const tr = textos.bd.resultado;
+
+/** Todo el resultado en texto, para pegarlo en una nota o en la pregunta al asistente. */
+function copiarAvisos(): void {
+  const r = resultado.value;
+  if (!r) return;
+  const lineas = [...r.fallidas.map((f) => t.noCopiada(f.base, f.motivo)), ...r.advertencias];
+  void ejecutar('copiar', () => api().sistema.copiar(lineas.join('\n')), {
+    exito: textos.acciones.copiado,
+  });
+}
 
 watch(
   () => [mostrar.value, props.dialogo] as const,
@@ -75,12 +97,12 @@ async function confirmar(): Promise<void> {
   );
   if (!r) return;
   // Se queda abierto para mostrar qué bases se copiaron y cuáles no.
-  resultado.value = [
-    t.ramaCreada(r.id),
-    ...(r.restauradas.length ? [t.copiadas(r.restauradas.join(', '))] : []),
-    ...r.fallidas.map((f) => t.noCopiada(f.base, f.motivo)),
-    ...r.advertencias,
-  ].join('\n');
+  resultado.value = {
+    id: r.id,
+    restauradas: [...r.restauradas],
+    fallidas: r.fallidas.map((f) => ({ base: f.base, motivo: f.motivo })),
+    advertencias: [...r.advertencias],
+  };
 }
 </script>
 
@@ -96,7 +118,46 @@ async function confirmar(): Promise<void> {
     :mask-closable="!ocupado('actualizar')"
     @update:show="(v: boolean) => (mostrar = v)"
   >
-    <pre v-if="resultado" class="resultado">{{ resultado }}</pre>
+    <div v-if="resultado" class="resultado" data-testid="rama-resultado">
+      <EstadoHecho hecho variante="linea" :texto="t.ramaCreada(resultado.id)" />
+      <p v-if="resultado.restauradas.length" class="copiadas">
+        {{ t.copiadas(resultado.restauradas.join(', ')) }}
+      </p>
+      <ul v-if="resultado.fallidas.length" class="fallidas" data-testid="rama-fallidas">
+        <li v-for="f in resultado.fallidas" :key="f.base">
+          <NIcon :size="16" aria-hidden="true"><Warning /></NIcon>
+          <span>{{ t.noCopiada(f.base, f.motivo) }}</span>
+        </li>
+      </ul>
+      <section v-if="resultado.advertencias.length" class="avisos" data-testid="rama-avisos">
+        <div class="avisos-cabeza">
+          <strong class="avisos-titulo">
+            <NIcon :size="16" aria-hidden="true"><Warning /></NIcon>
+            {{ tr.advertencias(resultado.advertencias.length) }}
+          </strong>
+          <NButton
+            size="tiny"
+            ghost
+            :loading="ocupado('copiar')"
+            data-testid="rama-copiar-avisos"
+            @click="copiarAvisos"
+          >
+            <template #icon
+              ><NIcon><Copy /></NIcon
+            ></template>
+            {{ textos.acciones.copiar }}
+          </NButton>
+        </div>
+        <p class="texto nota avisos-ayuda">{{ tr.advertenciasAyuda }}</p>
+        <ol
+          class="avisos-lista"
+          tabindex="0"
+          :aria-label="tr.advertencias(resultado.advertencias.length)"
+        >
+          <li v-for="(a, i) in resultado.advertencias" :key="i">{{ a }}</li>
+        </ol>
+      </section>
+    </div>
     <template v-else>
       <div class="versiones">
         <code>{{ dialogo.tipo === 'actualizar' ? (dialogo.actual ?? '—') : t.ninguna }}</code>
@@ -240,10 +301,79 @@ async function confirmar(): Promise<void> {
   margin-top: 10px;
 }
 .resultado {
-  white-space: pre-wrap;
-  font-family: var(--fuente-mono);
-  font-size: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--wc-esp-3);
+  min-width: 0;
+}
+.copiadas {
   margin: 0;
+  overflow-wrap: anywhere;
+}
+.fallidas {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wc-esp-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--texto-error);
+}
+.fallidas li {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--wc-esp-2);
+  overflow-wrap: anywhere;
+}
+.fallidas .n-icon {
+  flex: none;
+  margin-top: 2px;
+}
+.avisos {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wc-esp-2);
+  min-width: 0;
+  padding-top: var(--wc-esp-3);
+  border-top: 1px solid var(--wc-borde-suave);
+}
+.avisos-cabeza {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--wc-esp-3);
+}
+.avisos-titulo {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--wc-esp-2);
+  color: var(--texto-aviso);
+}
+.avisos-ayuda {
+  margin: 0;
+}
+/* Varios avisos largos: la lista se desplaza dentro del diálogo y cada aviso salta de línea. */
+.avisos-lista {
+  max-height: min(240px, 38vh);
+  margin: 0;
+  padding: var(--wc-esp-2) var(--wc-esp-3) var(--wc-esp-2) var(--wc-esp-8);
+  overflow: auto;
+  border: 1px solid var(--wc-borde-suave);
+  border-radius: var(--wc-radio-md);
+  font-family: var(--fuente-mono);
+  font-size: var(--wc-texto-xs);
+  line-height: var(--wc-interlineado);
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+.avisos-lista:focus-visible {
+  outline: 2px solid var(--acento);
+  outline-offset: 2px;
+}
+.avisos-lista li + li {
+  margin-top: var(--wc-esp-2);
+  padding-top: var(--wc-esp-2);
+  border-top: 1px dashed var(--wc-borde-suave);
 }
 .pie {
   display: flex;

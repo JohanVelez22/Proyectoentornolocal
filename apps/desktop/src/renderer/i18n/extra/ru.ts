@@ -7085,7 +7085,7 @@ export const ruExtra: TextosParciales = {
       instalar: (nombre: string) => `Установить ${nombre}`,
     },
     stack: {
-      titulo: 'Выберите набор',
+      titulo: 'Выберите технологию',
       texto: 'Профиль отмечает обычный выбор. Любой флажок можно изменить.',
       perfiles: {
         php: 'PHP / Laravel',

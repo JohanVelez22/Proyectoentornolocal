@@ -26,6 +26,7 @@ import {
   useMessage,
   type SelectOption,
 } from 'naive-ui';
+import ErrorConAyuda from '../componentes/comun/ErrorConAyuda.vue';
 import Desplegable from '../componentes/Desplegable.vue';
 import { computed, h, onMounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
@@ -547,9 +548,15 @@ const filasConexion = computed(() => [
           </NButton>
         </header>
         <p class="ayuda-agregar" data-testid="nube-agregar-ayuda">{{ tn.nube.agregarAyuda }}</p>
-        <NAlert v-if="ia.errorProveedores" type="error" :title="tn.nube.errorLista">
-          {{ ia.errorProveedores }}
-        </NAlert>
+        <!-- Errores con ayuda (15 dic): reintentar y, si no basta, la pregunta escrita para Zen-Pas. -->
+        <ErrorConAyuda
+          v-if="ia.errorProveedores"
+          :titulo="tn.nube.errorLista"
+          :mensaje="ia.errorProveedores"
+          :herramienta="textos.nav.ia"
+          reintentar
+          @reintentar="ia.cargarProveedores()"
+        />
         <NSkeleton v-else-if="ia.proveedores === null" height="120px" class="esqueleto" />
         <EstadoVacio
           v-else-if="!ia.proveedores.length"
@@ -779,9 +786,14 @@ const filasConexion = computed(() => [
             </NTooltip>
           </header>
 
-          <NAlert v-if="ia.errorModelos" type="error" :title="t.errorModelos">
-            {{ ia.errorModelos }}
-          </NAlert>
+          <ErrorConAyuda
+            v-if="ia.errorModelos"
+            :titulo="t.errorModelos"
+            :mensaje="ia.errorModelos"
+            :herramienta="textos.nav.ia"
+            reintentar
+            @reintentar="ia.cargarModelos()"
+          />
           <NSkeleton v-else-if="!ia.modelos" text :repeat="3" />
           <EstadoVacio
             v-else-if="!ia.modelos.length"
