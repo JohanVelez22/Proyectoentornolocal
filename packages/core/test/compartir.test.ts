@@ -858,6 +858,15 @@ describe('recibir: subcarpeta nueva y destinos prohibidos (G5a, M1/B2)', () => {
     );
   });
 
+  it('al dejar de recibir sin que llegara nada, la subcarpeta vacía se quita', async () => {
+    reloj = new Date(2026, 11, 1, 16, 5).getTime();
+    const e = await iniciar(compartido, { recibir: TOPES });
+    expect(readdirSync(compartido)).toContain(path.basename(e.ruta!));
+    await c.detener();
+    // Antes cada sesión sin subidas dejaba una carpeta «Recibidos…» vacía.
+    expect(readdirSync(compartido)).not.toContain(path.basename(e.ruta!));
+  });
+
   it('si no se llega a abrir, la subcarpeta vacía se quita', async () => {
     fallaTunel = new Error('sin túnel');
     expect(await codigoDe(iniciar(compartido, { recibir: TOPES }))).not.toBeNull();
