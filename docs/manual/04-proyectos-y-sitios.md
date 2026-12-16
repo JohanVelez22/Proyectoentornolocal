@@ -9,18 +9,17 @@ La pantalla **Proyectos** centraliza todos sus sitios locales `.test`: crear pro
 ### 1. Crear un proyecto desde cero (`Nuevo proyecto`)
 
 1. Abra **Proyectos** en la barra lateral y pulse **Crear proyecto nuevo** (también disponible desde **Inicio** o con `Ctrl+K`).
-2. **Paso 1 · Tipo:** elija un generador (**Laravel**, **CodeIgniter 4**, **CodeIgniter 3**, **Symfony**, **FastAPI**, **WordPress** o **Sitio estático**) o una de **Mis plantillas** si ya guardó alguna.
-3. **Paso 2 · Datos:**
+2. El asistente tiene tres pasos, que se ven arriba: **Tipo**, **Datos** y **Resumen**.
+3. En **Tipo**, elija qué quiere crear. Están agrupados en **Frontend** (React, Vue, Svelte, Angular, Astro, Next.js, Nuxt), **Backend** (**Laravel**, **CodeIgniter 4**, **CodeIgniter 3**, **Symfony**, **FastAPI**, **WordPress**, Express, NestJS, Django, Flask, Go, Rust, .NET, Ruby on Rails, **Página PHP** y **Node.js mínimo**), **Estático** (**Sitio estático**) y **Mis plantillas**, si ya guardó alguna. Pulse **Siguiente**.
+4. En **Datos:**
    - Escriba el **Nombre del proyecto** (minúsculas, números y guiones, por ejemplo `mi-tienda`; el dominio será `mi-tienda.test`).
-   - Elija la **Carpeta padre** (el proyecto se crea en una subcarpeta nueva que debe estar vacía o no existir).
-   - Seleccione la **Versión de PHP** o **Versión de Python** instalada.
+   - Elija la **Carpeta padre** con **Elegir carpeta…** (el proyecto se crea en una subcarpeta nueva que debe estar vacía o no existir).
+   - Seleccione la **Versión de PHP** o **Versión de Python** instalada. Si no tiene ninguna, el asistente lo dice y le deja seguir: podrá instalarla en el paso siguiente.
    - Si aplica, marque **Crear una base de datos para el proyecto**, elija el **Servidor de la base** (debe estar encendido) y el **Nombre de la base**.
    - Opciones según el tipo: **Starter kit** en Laravel (`Ninguno`, `React`, `Vue`, `Livewire`), **Incluir los paquetes web (webapp)** en Symfony, o **Activar pgvector** en FastAPI con PostgreSQL.
    - Para **WordPress**, revise el aviso sobre su huella SHA-1 y marque la casilla de confirmación antes de continuar.
-4. **Paso 3 · Resumen:** verifique tipo, carpeta, dominio, dirección con HTTPS, versión y base de datos.
-5. **Paso 4 · Creando:** pulse **Crear proyecto**. Si algún paso falla, no se borra nada: podrá pulsar **Reintentar el paso**. Al terminar, use **Abrir en el editor**, **Ver el sitio** o **Ver en Proyectos**.
-
-[CAPTURA: Asistente Nuevo proyecto en el paso Tipo mostrando Laravel, CodeIgniter 4, Symfony, FastAPI, WordPress y Sitio estático]
+5. En **Resumen**, verifique tipo, carpeta, dominio, dirección con HTTPS, versión y base de datos. Debajo, **Lo que necesita este proyecto** lista cada pieza (servidor web, lenguaje, Composer, base de datos…) y dice cuáles faltan. Pulse **Instalar lo que falta**: se descargan de su fuente oficial y se verifica su huella antes de instalar, sin salir del asistente. Cuando vea **Todo listo: ya puede crear el proyecto.**, continúe.
+6. Pulse **Crear proyecto**. El asistente muestra el avance paso a paso. Si algún paso falla, no se borra nada: podrá pulsar **Reintentar el paso**. Al terminar, use **Abrir en el editor**, **Ver el sitio** o **Ver en Proyectos**.
 
 ### 2. Agregar un proyecto existente o clonar desde GitHub
 
@@ -121,8 +120,6 @@ Cada tarjeta en **Proyectos** ofrece acciones rápidas y paneles desplegables:
 - **FTP por sitio:** activa el acceso FTP encerrado en la carpeta del sitio (puerto `2121`, solo modo pasivo), con opción de **Solo lectura**, **Regenerar clave**, copiar la dirección `ftp://<usuario>@<host>:<puerto>/` (sin contraseña) y código QR.
 - **Menú (`…`):** **Editar**, **Duplicar**, **Ver registros**, **Variables .env…**, **Guardar como plantilla…**, **Abrir un agente de IA** y **Borrar** (quitar un sitio de WolfCore Dev nunca borra su carpeta del disco).
 
-[CAPTURA: Tarjeta de un proyecto en Proyectos mostrando enlaces HTTPS, botones de Editor/Terminal/Base, interruptores de Túnel/Red local y menú de acciones]
-
 ### 7. Diagrama de cada proyecto y resumen de la cabecera
 
 Ya no hay un selector **Tarjetas / Diagrama**: el diagrama vive en la tarjeta de cada proyecto, en la sección **Diagrama** (un clic en **Ver diagrama** la abre). Los enlaces viejos a la vista Diagrama llevan a Proyectos.
@@ -144,7 +141,7 @@ Ya no hay un selector **Tarjetas / Diagrama**: el diagrama vive en la tarjeta de
 
 Quiere migrar un proyecto existente en `C:\Proyectos\mi-portal` desde Laragon y probarlo con Xdebug en VS Code:
 
-1. Pulse **Proyectos → Importar…**, marque `mi-portal.test` y complete la importación.
+1. En **Proyectos**, pulse **Importar de otro programa**, marque `mi-portal.test` y complete la importación.
 2. En la tarjeta de `mi-portal.test`, abra la sección de **PHP**, active **Xdebug** en modo `debug` y pulse la opción para escribir `.vscode/launch.json`.
 3. Pulse **Editor** para abrir el proyecto en VS Code y empiece a depurar en `https://mi-portal.test`.
 

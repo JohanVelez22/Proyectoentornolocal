@@ -2,7 +2,7 @@
 
 ## Para qué sirve
 
-La pantalla **Ajustes** reúne todas las preferencias del entorno (tema, idioma, avisos, puertos web, HTTPS, editor y terminal predeterminados, CLI `wolf`, captura de pantalla, servidor MCP) y la sección **Respaldo y perfiles** para llevar su entorno a otro equipo o restaurar instantáneas de configuración. Además, la barra superior incluye el botón **Liberar memoria**, con tres niveles.
+La pantalla **Ajustes** reúne todas las preferencias del entorno (tema, idioma, perfil de uso, avisos, puertos web, HTTPS, editor y terminal predeterminados, CLI `wolf`, captura de pantalla, servidor MCP) y la sección **Respaldo y perfiles** para llevar su entorno a otro equipo o restaurar instantáneas de configuración. Además, la barra superior incluye el botón **Liberar memoria**, con tres niveles.
 
 ## Paso a paso
 
@@ -17,8 +17,12 @@ La pantalla **Ajustes** reúne todas las preferencias del entorno (tema, idioma,
    - **Idioma:** la interfaz está disponible en **16 idiomas**, y cada uno se muestra con su nombre nativo para que pueda reconocerlo aunque la interfaz esté en otro: Español, English, Português, Français, Deutsch, Italiano, Русский, 简体中文, 日本語, 한국어, हिन्दी, Türkçe, Bahasa Indonesia, Polski, Nederlands y Українська. Puede cambiarlo aquí o con la paleta de comandos (`Ctrl+K`, escriba `idioma`). Además hay seis idiomas con traducción parcial (tiếng Việt, ไทย, Svenska, Čeština, Română y Ελληνικά); solo ellos llevan junto a su nombre el aviso **Traducción parcial** (en el idioma que esté usando y, al pasar el cursor, en el propio idioma). Si a un idioma le falta algún texto, ese texto se muestra en inglés; la guía de HTTP y la de Git avisan **Sin traducción a este idioma: se muestra en inglés** cuando una entrada no está traducida.
    - La primera vez que abre WolfCore Dev, el idioma se toma del idioma de su sistema si es uno de los 16; si no, se usa español. Al cambiar de idioma, el menú de la bandeja y los diálogos de la aplicación también cambian.
    - Pulse **Ver el recorrido** para repetir el **Recorrido de bienvenida**.
-   - Active **Mostrar secciones avanzadas** si desea ver en la barra lateral pantallas menos habituales como **Contenedores**.
-3. En **Avisos**:
+3. En **Perfil de uso**, elija cuánto quiere tener a la vista. El perfil solo muestra u oculta módulos del menú y herramientas: nada se desinstala y la búsqueda (`Ctrl+K`) lo encuentra todo.
+   - **Novato:** solo lo necesario para crear y abrir sus sitios.
+   - **Intermedio:** suma **Túneles**, **Control remoto**, **Depuración**, **Registros** y más herramientas. Es el de una instalación nueva.
+   - **Experto:** todos los módulos (también **Contenedores**) y todas las herramientas.
+   - **Personalizado:** pulse **Elegir qué se ve** y marque usted cada módulo y herramienta.
+4. En **Avisos**:
    - Active o desactive las **Notificaciones de Windows** (solo aparecen cuando WolfCore Dev no está en primer plano, como máximo una por tipo cada 5 minutos).
    - Active o desactive cada tipo de aviso (servicio caído, puerto ocupado, certificados, túnel caído, procesos, recetas, Doctor, contenedores, versiones nuevas) o silencie avisos de nuevas versiones por servicio.
 
@@ -35,8 +39,6 @@ En las tarjetas centrales de **Ajustes**:
   - **Terminal predeterminada** (PowerShell u otra terminal instalada) y **Editor predeterminado** (VS Code, Cursor, Windsurf, PhpStorm, Sublime Text, Zed o Notepad++).
   - **PATH del usuario:** pulse **Agregar al PATH del usuario** para exponer `php` y `composer` de WolfCore Dev en cualquier terminal nueva (sin requerir administrador).
 - **Terminal: comando wolf**, **Captura de pantalla** y **Servidor MCP:** controlan la CLI `wolf`, el atajo global de captura y el servidor MCP. La ayuda de `wolf` solo existe en español, inglés, portugués y francés (ver [12 · CLI `wolf`](12-cli-wolf.md)).
-
-[CAPTURA: Pantalla Ajustes mostrando Apariencia e idioma, HTTPS, Terminal y herramientas y Respaldo y perfiles]
 
 ### 2b. Arrancar con el equipo (Ajustes → Arranque)
 
@@ -72,9 +74,10 @@ La tarjeta **Respaldo y perfiles** permite mover su entorno a otro equipo sin ex
 - **Actualizar ahora** descarga el instalador y comprueba su huella (sha512); todavía no instala. Después aparece **Instalar y reiniciar**: antes de instalar se guarda un respaldo de su configuración (sin contraseñas ni bases de datos) en `respaldos\actualizacion`, y si el respaldo falla no se instala nada.
 - **Autenticidad:** cada versión nueva debe llevar una firma (Ed25519) de quien publica; sin ella o si no coincide, no se descarga ni se instala. Mientras la versión instalada no trae la clave de publicación configurada, el actualizador está desactivado: Ajustes solo ofrece **Abrir la página de versiones** para descargar a mano.
 - Justo antes de instalar, un diálogo nativo de WolfCore Dev vuelve a pedir confirmación. El respaldo previo no incluye las bases de datos ni las contraseñas.
-- WolfCore Dev todavía no está firmado con un certificado de código, así que Windows puede mostrar una advertencia de SmartScreen al ejecutar el instalador.
+- WolfCore Dev todavía no está firmado con un certificado de código, así que Windows puede mostrar la advertencia de SmartScreen al ejecutar un instalador descargado a mano. Antes de pulsar **Más información** y **Ejecutar de todas formas**, compruebe su huella SHA-256 como explica [01 · Primeros pasos](01-primeros-pasos.md).
+- **Reportar un problema o pedir una función** abre el formulario guiado para reportar (ver [14 · Doctor, Depuración y problemas](14-doctor-y-problemas.md)). Los reportes son públicos y nada se envía solo.
 
-### 4. Liberar memoria
+### 5. Liberar memoria
 
 1. En la barra superior derecha, pulse el botón **Liberar memoria** (el icono de una memoria RAM). Se abre un menú con tres niveles, cada uno con una línea que dice qué alcanza.
 2. Pase el ratón por un nivel (o enfóquelo con el teclado) para ver qué hace y cuánto liberaría. La cifra se calcula cada vez que abre el menú, con la memoria de ese momento:
@@ -144,6 +147,7 @@ Va a cambiar de computadora y quiere llevar su entorno de desarrollo:
 
 ## Si algo falla
 
+- **No encuentra una pantalla o una herramienta:** su perfil de uso puede tenerla oculta. Pulse `Ctrl+K` y escriba su nombre, o cambie el perfil en **Ajustes → Perfil de uso**.
 - **Olvidó la frase de un archivo `.wolfperfil`:** no es posible recuperar las bases ni la CA cifradas sin esa frase; aun así puede marcar **Importar sin las bases** para importar sitios, versiones, plantillas y ajustes.
 - **Al cambiar el puerto de Nginx los túneles abiertos dejaron de responder:** los túneles ya abiertos siguen apuntando al puerto anterior; renuévelos desde **Túneles**.
 - **Liberar memoria muestra «Liberaría hasta ≈ N» o «No disponible»:** Windows no dejó leer la memoria privada de algún proceso sin permiso de administrador (da un tope) o no se pudo medir ese dato; nada se inventa. Si el listado de procesos falla, la estimación sale como **No disponible** y puede volver a abrir el menú.

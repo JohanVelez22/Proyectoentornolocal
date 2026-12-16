@@ -11,23 +11,23 @@ La pantalla **Inicio** ofrece una vista rápida del estado de todo el entorno (s
 Al entrar en **Inicio** verá, de arriba hacia abajo:
 
 1. El botón **Crear proyecto nuevo** para crear un proyecto desde cero sin cambiar de pantalla.
-2. **Seis mosaicos de estado** (los que tienen destino se pueden pulsar para ir directo a su pantalla):
-   - **Servicios encendidos:** cuántos están encendidos sobre el total de servicios propios (los motores que administra otro programa no cuentan; ver el apartado 3). Es la misma cuenta que muestra la **pastilla de estado** de la barra superior.
+2. Mientras no tenga proyectos, el bloque **¿Primera vez? Prepare su entorno en unos minutos.**: muestra cuántos de sus cuatro pasos están listos (**Servidor web**, **Tecnología**, **HTTPS** y **Primer sitio**), el botón **Preparar mi entorno**, que abre el asistente de primeros pasos donde lo dejó, y el enlace **Abrir la guía para principiantes**. Desaparece al crear su primer proyecto.
+3. **Seis mosaicos de estado** (los que tienen destino se pueden pulsar para ir directo a su pantalla):
+   - **Servicios encendidos:** cuántos están encendidos sobre el total de servicios propios, o **Ningún servicio instalado** con el acceso **Instalar uno** si aún no instaló ninguno (los motores que administra otro programa no cuentan; ver el apartado 3). Es la misma cuenta que muestra la **pastilla de estado** de la barra superior.
    - **Proyectos:** cantidad de proyectos registrados.
    - **Túneles activos:** cantidad de túneles abiertos en ese momento.
    - **Hosts pendientes:** muestra **Todo en orden** o **Requiere atención** si faltan dominios por aplicar en el archivo `hosts`.
    - **Correos sin leer:** cantidad de correos sin leer en Mailpit; si no está instalado o está apagado, el mosaico lo dice (**Mailpit sin instalar**, **Mailpit apagado**).
    - **Modelos de IA:** cantidad de modelos locales disponibles en Ollama; con la misma lógica (**Ollama sin instalar**, **Ollama apagado**).
-3. **Avisos de hosts:** si algún dominio `.test` falta en el archivo `hosts` (**Hay dominios sin registrar en el archivo hosts**, con el botón **Aplicar hosts pendientes**) o aparece duplicado fuera del bloque de WolfCore Dev, se muestra una alerta aparte.
-4. **Rendimiento** (**Últimos 5 minutos**; se actualiza solo mientras la ventana está visible). Contiene:
-   - **Problemas detectados (N):** una sola tarjeta que agrupa todos los avisos del panel en lugar de una pila de banners (por ejemplo, el puerto de un servicio ocupado por otro programa, un `php-cgi` huérfano de una sesión anterior o un fallo al leer las métricas). Plegada muestra los dos primeros; pulse **Ver los N** para desplegarla y **Ver menos** para plegarla. Cada fila puede ofrecer **Ver puertos** y, en el menú **Más acciones**, **Finalizar proceso** (pide confirmación en **¿Finalizar este proceso?**).
-   - Cuatro tarjetas: **CPU**, **Memoria**, **Espacio en disco** y **Red** (con **Bajada** y **Subida**). Si la memoria del equipo está muy alta, la tarjeta de memoria muestra la insignia **Memoria alta** (en vez de un banner).
-   - La tarjeta **Espacio en disco** muestra el espacio libre de la unidad del **Sistema** y de la unidad de **Datos de WolfCore** (una sola fila, **Sistema y datos de WolfCore**, si son la misma) con una barra de color. Pasa a ámbar con la etiqueta **Poco espacio libre** (menos del 15 % libre y menos de 30 GB) y a rojo con **Casi sin espacio** (menos del 5 % libre o menos de 5 GB). El botón **Liberar espacio** abre un menú con **Limpiar versiones sin uso**, **Limpiar temporales y cachés de WolfCore** y **Ver qué ocupa más**; las dos últimas abren en **Herramientas** la **Limpieza de disco** y el **Uso del disco** (ver [10 · Herramientas](10-herramientas.md)).
+4. La línea de **copias de seguridad** (por ejemplo **Copias de seguridad sin configurar**), que lleva a **Ajustes → Copias de seguridad**.
+5. **Avisos de hosts:** si algún dominio `.test` falta en el archivo `hosts` (**Hay dominios sin registrar en el archivo hosts**, con el botón **Corregir**) o aparece duplicado fuera del bloque de WolfCore Dev, se muestra una alerta aparte.
+6. **Avisos del equipo (N):** una sola tarjeta que agrupa todos los avisos del panel en lugar de una pila de banners (por ejemplo, un `php-cgi` de otro programa o un fallo al leer las métricas). Si alguno impide trabajar, como el puerto de un servicio ocupado por otro programa, la tarjeta pasa a rojo y se titula **Problemas detectados (N)**. Plegada muestra los primeros; pulse **Ver los N** para desplegarla y **Ver menos** para plegarla. Cada fila puede ofrecer **Ver puertos** y, en el menú **Más acciones**, **Finalizar proceso** (pide confirmación en **¿Finalizar este proceso?**).
+7. **Rendimiento** (**Últimos 5 minutos**; se actualiza solo mientras la ventana está visible). Contiene:
+   - Cuatro tarjetas: **CPU**, **Memoria**, **Red** (con **Bajada** y **Subida**) y **Disco** (con **Lectura** y **Escritura**). Si la memoria del equipo está muy alta, la tarjeta de memoria muestra la insignia **Memoria alta** (en vez de un banner).
+   - El espacio libre se consulta en el botón **Liberar espacio en disco** de la barra superior: muestra la unidad del **Sistema** y la de **Datos de WolfCore** (una sola fila, **Sistema y datos de WolfCore**, si son la misma) con una barra de color. Pasa a ámbar con la etiqueta **Poco espacio libre** (menos del 15 % libre y menos de 30 GB) y a rojo con **Casi sin espacio** (menos del 5 % libre o menos de 5 GB). Desde ahí puede usar **Limpiar versiones sin uso**, **Limpiar temporales y cachés de WolfCore** y **Ver qué ocupa más**; las dos últimas abren en **Herramientas** la **Limpieza de disco** y el **Uso del disco** (ver [10 · Herramientas](10-herramientas.md)).
    - La tarjeta **Servicios y procesos**: arriba, lo que está en marcha con su **CPU**, **RAM**, **PID** y **Puerto** (con los botones **Detener** y **Ver registros** en cada fila); debajo, en **Resto de servicios**, los servicios apagados, externos o sin proceso propio con su estado. Su enlace **Ver servicios** lleva a la pantalla **Servicios**. Reúne en una sola tarjeta los servicios y los procesos de proyecto.
-5. **Grupos de arranque:** conjuntos personalizados de servicios, instancias y procesos que puede encender o apagar con un clic.
-6. La tarjeta **Túneles activos**: lista rápida de los enlaces abiertos con botones **Abrir** y **Copiar**.
-
-[CAPTURA: Pantalla Inicio con los 6 mosaicos, la tarjeta de problemas agrupados, las tarjetas de Rendimiento (con Espacio en disco y Liberar espacio), Servicios y procesos, un workspace creado y la tarjeta Túneles activos]
+8. **Grupos de arranque:** conjuntos personalizados de servicios, instancias y procesos que puede encender o apagar con un clic.
+9. La tarjeta **Túneles activos**: lista rápida de los enlaces abiertos con botones **Abrir** y **Copiar**.
 
 ### 2. crear y usar un grupo de arranque
 
@@ -42,17 +42,20 @@ Los grupos de arranque le evitan encender 3 o 4 servicios uno por uno cada maña
 ### 3. Encender y apagar servicios
 
 1. Abra **Servicios** en la barra lateral (pestaña **Servicios**).
-2. En la parte superior dispone de dos botones globales:
+2. En la parte superior hay dos botones globales, que solo aparecen cuando pueden hacer algo (si no hay nada que encender verá **Nada pendiente de encender**):
    - **Iniciar todo:** enciende en orden las versiones de PHP en uso, Nginx, las instancias de base de datos predeterminadas o usadas por proyectos (esperando a que respondan) y los procesos con inicio automático. **Nunca abre túneles públicos.**
    - **Detener todo:** apaga todos los servicios administrados y cierra los túneles activos.
-3. Debajo encontrará las tarjetas agrupadas por categoría (**Web**, **PHP**, **Bases de datos**, **Correo**, **IA** y **Herramientas**, con utilidades como **Composer**, **Adminer** y **phpMyAdmin**).
-4. Use el interruptor o botón de **Encender** / **Apagar** de cada tarjeta para controlar un servicio de forma individual.
-5. Si WolfCore Dev detecta motores que corren fuera de él (por ejemplo, un MySQL o un Nginx de otro programa), no los mezcla con los suyos: los muestra en su propia franja, **Detectados en su equipo**, con la nota *Los gestiona otro programa; WolfCore Dev solo los muestra*. Sus tarjetas llevan el estado **Externo** (*Administrado fuera de WolfCore Dev*) y no cuentan en **Servicios encendidos** ni los afecta **Iniciar todo**. Si todavía no instaló ni el servidor web ni PHP y solo hay motores externos, arriba aparece una franja con el aviso **Aún no instaló el servidor web ni PHP. Los motores externos se detectaron solos.** y el botón **Instalar Nginx y PHP**.
-6. Al final de la pantalla, **Agregar un servicio** ofrece solo lo que aún no tiene instalado (servidores web, bases de datos, correo de prueba, IA local y túneles), cada uno con una línea de para qué sirve. Lo ya instalado no se repite: para otra versión use el enlace **Ir a Versiones**. En la tarjeta de **phpMyAdmin**, **Abrir phpMyAdmin** pide elegir un proyecto con base MySQL o MariaDB y entra ya autenticado.
+3. Debajo, la pantalla se divide en secciones:
+   - **Servicios:** lo que queda en marcha (servidor web, PHP, bases de datos, correo, IA…), con la cuenta **En marcha: n de total**. Cada tarjeta tiene su botón **Encender** o **Apagar**.
+   - **Complementos:** el servidor **FTP** y los administradores de bases de datos **Adminer** y **phpMyAdmin**. En la tarjeta de **phpMyAdmin**, **Abrir phpMyAdmin** pide elegir un proyecto con base MySQL o MariaDB y entra ya autenticado.
+   - **Detectados en su equipo:** motores que corren fuera de WolfCore Dev (por ejemplo, un MySQL o un Nginx de otro programa). No se mezclan con los suyos: llevan la nota *Los gestiona otro programa; WolfCore Dev solo los muestra* y el estado **Externo** (*Administrado fuera de WolfCore Dev*), no cuentan en **Servicios encendidos** ni los afecta **Iniciar todo**.
+   - **Lenguajes y herramientas:** Node.js, Python, Composer, Go y similares. No se encienden ni se apagan: quedan listos al instalarlos.
+   - **Sin instalar:** lo que puede añadir cuando lo necesite, agrupado (**Web y PHP**, **Bases de datos**, **Correo, IA y túneles** y **Lenguajes y herramientas**), cada cosa con una línea de para qué sirve. **Instalar** le lleva a elegir la versión. Lo ya instalado no se repite: para otra versión use **Ir a Versiones**.
+4. Si todavía no instaló ni el servidor web ni PHP, arriba aparece el aviso **Aún no instaló el servidor web ni PHP.** con el botón **Instalar Nginx y PHP**.
 
 #### Meilisearch (búsqueda para Laravel Scout y similares)
 
-1. Instálelo desde la tarjeta de instalación rápida o desde **Versiones**: el binario oficial de GitHub (`meilisearch/meilisearch`) solo se instala si coincide con la huella SHA-256 que GitHub publica para ese archivo y que el catálogo de WolfCore Dev lleva fijada.
+1. Instálelo desde **Sin instalar** o desde **Versiones**: el binario oficial de GitHub (`meilisearch/meilisearch`) solo se instala si coincide con la huella SHA-256 que GitHub publica para ese archivo y que el catálogo de WolfCore Dev lleva fijada.
 2. Escucha solo en `127.0.0.1`, en su propio puerto (7700 o el siguiente libre), con los datos en la carpeta de datos de WolfCore Dev, sin estadísticas de uso (`--no-analytics`) y en modo de desarrollo.
 3. La **master key** se genera en su equipo la primera vez (48 caracteres aleatorios) y se guarda junto a las demás credenciales de los servicios, en un archivo que solo puede leer su usuario. Nunca va en `config.json`, en la línea de órdenes ni en los registros: el proceso la recibe por la variable `MEILI_MASTER_KEY`. Sin una clave suficiente, WolfCore Dev no lo arranca.
 4. En el menú **⋯** de la tarjeta:
@@ -62,8 +65,6 @@ Los grupos de arranque le evitan encender 3 o 4 servicios uno por uno cada maña
 6. **Iniciar todo** y **Detener todo** incluyen a Meilisearch si tiene activado el inicio automático.
 
 > Un servicio solo se marca como **Encendido** cuando su proceso está vivo **y** su puerto responde. Si un servicio se cae de forma inesperada, el supervisor lo reinicia con espera creciente y envía un aviso a la campana.
-
-[CAPTURA: Pantalla Servicios en la pestaña Servicios con botones Iniciar todo y Detener todo, tarjetas de Nginx, PHP y MySQL y sección de instalación]
 
 ### 4. Configurar `php.ini` y extensiones (pestaña PHP)
 
@@ -85,8 +86,6 @@ Dentro de **Servicios**, abra la pestaña **PHP** (también accesible desde `Ctr
    - **De dónde sale la DLL:** solo de xdebug.org, con la URL fija del catálogo y la huella SHA-256 que xdebug.org publica junto a cada DLL de Windows en su página de descargas. Si su compilación de PHP (TS/NTS, Visual Studio, x64) no tiene una DLL con huella publicada, no se descarga nada y se explica por qué; si copia usted `php_xdebug.dll` en la carpeta `ext` de esa versión, el interruptor funciona igual.
    - Desde la tarjeta de un proyecto PHP, **Ajustes PHP** muestra si Xdebug está activo en su versión y lleva a esta pestaña.
 
-[CAPTURA: Pestaña Servicios → PHP mostrando Valores rápidos, el editor de php.ini y la lista de Copias con fecha]
-
 ### 5. Contenedores con Podman: la máquina de Podman
 
 En Windows, Podman ejecuta los contenedores dentro de una máquina virtual ligera (WSL 2). Sin ella, Podman está instalado pero no responde. La pantalla **Contenedores** (en **Entorno**, visible con **Mostrar secciones avanzadas** o con `Ctrl+K`) lo detecta (`podman machine list` y `podman machine inspect`) y lo explica:
@@ -96,8 +95,6 @@ En Windows, Podman ejecuta los contenedores dentro de una máquina virtual liger
 - **Máquina encendida:** una barra muestra su nombre y recursos (WSL, CPU, memoria y disco) y **Apagar máquina**, que pide confirmación porque detiene todos los contenedores que corren en ella.
 
 WolfCore Dev usa el `podman.exe` de su carpeta de instalación (por ejemplo `%LOCALAPPDATA%\Programs\Podman`), sin consola de por medio y con argumentos fijos; nunca borra una máquina ni cambia su configuración. Si Podman ya responde sin máquina (Linux), no se muestra nada de esto.
-
-[CAPTURA: Contenedores con Podman sin máquina y el botón Crear y encender la máquina de Podman]
 
 ## Ejemplo
 
@@ -110,6 +107,7 @@ Quiere subir archivos de hasta 64 MB en su proyecto PHP 8.4 y arrancar cada día
 
 ## Si algo falla
 
+- **El navegador no encuentra un dominio `.test`:** si **Inicio** muestra **Hay dominios sin registrar en el archivo hosts**, pulse **Corregir** (Windows pedirá permiso de administrador).
 - **Puertos de Nginx y Apache:** en su tarjeta, **Cambiar puertos** permite elegir el puerto HTTP y el HTTPS de Nginx (y el de Apache). Se admiten el 80, el 443 y del 1024 al 65535, siempre en `127.0.0.1`. Mientras escribe, WolfCore Dev comprueba el puerto en el sistema: si lo usa otro programa le dice cuál (nombre y PID) y no lo cierra; si está libre, no avisa de nada. En Linux y macOS los puertos por debajo de 1024 piden permisos de administrador y WolfCore Dev no los pide: propone el 8080 o el 8443. Al guardar se actualizan los sitios (direcciones y HTTPS) y el servicio se reinicia si estaba encendido. PHP no tiene puerto que elegir (el suyo es interno), pero sí **Encender al iniciar** por versión.
 - **Un servicio dice que el puerto está ocupado:** la tarjeta y el aviso muestran qué programa usa ese puerto y su PID (por ejemplo, otra herramienta de entorno local o IIS). Cierre ese programa o pulse **Cambiar puerto** (o la sugerencia **Usar puerto 3308**, por ejemplo) para mover el servicio de WolfCore Dev.
 - **`php.ini` se rechaza al guardar:** significa que algún valor tiene sintaxis inválida (por ejemplo, `memory_limit = abc`) o una extensión no cargó en la prueba `php -v`. Corrija el valor señalado y vuelva a pulsar **Revisar y guardar**; el archivo anterior no se dañó.
