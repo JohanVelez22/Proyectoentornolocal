@@ -18,6 +18,8 @@ export const editoresJa: TextosEditores = {
       '生成された結果が有効な PDF ではありません。何も保存されませんでした。',
     'pdfeditor.sin_confirmar':
       '元の PDF を置き換えるには確認が必要です。新しいファイルとして保存するには「名前を付けて保存」を選択してください。',
+    'pdfeditor.archivo_cambiado':
+      'PDF は開いた後にエディターの外で変更されました。コピーを保存するか、再読み込みするか、置き換えを確認してください。',
     'pdfeditor.lectura_fallo': 'PDF を読み込めませんでした（{codigo}）。',
     'pdfeditor.copia_fallo':
       'バックアップコピーを作成できませんでした（{codigo}）。何も保存されませんでした。',

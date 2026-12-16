@@ -1,6 +1,5 @@
 import type * as PdfLibTipos from 'pdf-lib';
-import { sumarGiro } from './geometria';
-import { extremosLinea } from './geometria';
+import { colocarImagen, extremosLinea, sumarGiro } from './geometria';
 import type { Anotacion, AnotacionImagen, EstadoDoc, Giro, PaginaDoc } from './tipos';
 
 /**
@@ -322,7 +321,21 @@ async function dibujar(
     case 'imagen':
     case 'firma': {
       const img = await imagenDe(doc, r, a);
-      page.drawImage(img, { x, y, width: a.ancho, height: a.alto });
+      // Con la proporción real de la imagen (sus píxeles), entera y centrada en su caja: aunque la
+      // caja no la tuviera, en el PDF no se deforma. Y girada si se colocó en una página girada.
+      const c = colocarImagen(
+        { x, y, ancho: a.ancho, alto: a.alto },
+        img.width,
+        img.height,
+        a.rotacion ?? 0,
+      );
+      page.drawImage(img, {
+        x: c.x,
+        y: c.y,
+        width: c.ancho,
+        height: c.alto,
+        ...(c.grados === 0 ? {} : { rotate: lib.degrees(c.grados) }),
+      });
       return;
     }
   }

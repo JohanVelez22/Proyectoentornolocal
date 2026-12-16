@@ -23,11 +23,18 @@ import {
 } from 'naive-ui';
 import QRCode from 'qrcode';
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
-import type { AccesoCompartido, DuracionCompartir, EstadoCompartirFtp } from '../../../shared/api';
+import type {
+  AccesoCompartido,
+  DuracionCompartir,
+  EstadoCompartirFtp,
+  RedLocal,
+} from '../../../shared/api';
 import { api } from '../../api';
 import { useAccion } from '../../composables/useAccion';
 import { formatearFecha, formatearNumero, textos } from '../../i18n';
 import { tamanoLegible } from '../../utilidades/herramientas';
+import { etiquetaRed, ipElegida } from '../../utilidades/redLocal';
+import RedParaTelefono from '../comun/RedParaTelefono.vue';
 import EstadoVacio from '../EstadoVacio.vue';
 import TextoLargo from '../TextoLargo.vue';
 
@@ -55,6 +62,9 @@ const subir = ref(false);
 const topeArchivo = ref<number | null>(MB_POR_OMISION);
 const topeTotal = ref<number | null>(MB_POR_OMISION);
 const confirmando = ref(false);
+/** Redes de este equipo (la real primero, sin VPN) y la elegida para compartir. */
+const redes = ref<RedLocal[]>([]);
+const ipRed = ref('');
 const vista = ref<{ real: string; difiere: boolean } | null>(null);
 const verClave = ref(false);
 const qr = ref<string | null>(null);
@@ -104,6 +114,11 @@ const venceTexto = computed(() => {
   return largo.value ? tr.venceFecha(hasta, restan) : t.vence(hasta, restan);
 });
 const recientes = computed(() => [...accesos.value].reverse());
+/** La red en la que se va a compartir, dicha entera en la confirmación. */
+const redElegida = computed(() => {
+  const r = redes.value.find((x) => x.ip === ipRed.value);
+  return r ? etiquetaRed(r, textos.r11.redes) : '';
+});
 const hora = (ms: number): string => formatearFecha(ms, { timeStyle: 'medium' });
 
 onMounted(() => {
@@ -125,6 +140,7 @@ onMounted(() => {
     .compartirFtp.accesos()
     .then((l) => (accesos.value = l))
     .catch(() => undefined);
+  void leerRedes();
 });
 
 onBeforeUnmount(() => {
@@ -159,11 +175,22 @@ async function elegir(tipo: 'carpeta' | 'archivo'): Promise<void> {
   elegido.value = v ? { ruta, tipo: v.tipo } : null;
 }
 
+async function leerRedes(): Promise<void> {
+  try {
+    redes.value = await api().lan.redes();
+  } catch {
+    redes.value = [];
+  }
+  ipRed.value = ipElegida(redes.value, ipRed.value);
+}
+
 async function abrirConfirmacion(): Promise<void> {
   const e = elegido.value;
   if (!e) return;
   const v = await ejecutar('vista', () => api().compartir.vista(e.ruta));
   if (!v) return;
+  // La red puede haber cambiado desde que se abrió la herramienta (otra Wi-Fi, una VPN…).
+  await leerRedes();
   vista.value = { real: v.real, difiere: v.difiere };
   ahora.value = Date.now();
   confirmando.value = true;
@@ -181,7 +208,8 @@ async function compartir(): Promise<void> {
       ? { maxArchivoMb: topeArchivo.value, maxTotalMb: topeTotal.value }
       : null;
   const r = await ejecutar('compartir', () =>
-    api().compartirFtp.iniciar(e.ruta, duracion.value, true, topes),
+    // Solo en la red que se ve en la confirmación; sin ninguna, el núcleo dice que no hay red.
+    api().compartirFtp.iniciar(e.ruta, duracion.value, true, topes, ipRed.value || null),
   );
   if (r) estado.value = r;
 }
@@ -269,6 +297,8 @@ async function abrirRecibidos(): Promise<void> {
           </div>
           <p v-if="!topesValidos" class="herr-tenue mal-texto">{{ tr.topeInvalido }}</p>
         </template>
+
+        <RedParaTelefono v-model:ip="ipRed" :redes="redes" />
 
         <div class="herr-fila">
           <NButton
@@ -514,6 +544,10 @@ async function abrirRecibidos(): Promise<void> {
       <template v-if="vista?.difiere">
         <div class="herr-etiqueta">{{ t.confirmar.rutaReal }}</div>
         <code class="ruta-exacta">{{ vista.real }}</code>
+      </template>
+      <template v-if="redElegida">
+        <div class="herr-etiqueta">{{ textos.lan.ipEtiqueta }}</div>
+        <code class="ruta-exacta" data-testid="compartir-ftp-red">{{ redElegida }}</code>
       </template>
       <NAlert type="warning" class="aviso">{{
         conSubida

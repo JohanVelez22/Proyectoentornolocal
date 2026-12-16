@@ -16,6 +16,8 @@ export interface DepsServidorCa {
   /** Crea la CA si falta (sin instalarla en ningún almacén). */
   asegurarCa: () => Promise<void>;
   interfaces?: () => NodeJS.Dict<os.NetworkInterfaceInfo[]>;
+  /** Las IP de la red local con la real primero (`LectorRedes`); sin esto, las de `ipsLocales`. */
+  ips?: () => Promise<string[]>;
   /** Solo para pruebas: qué IP se acepta (por defecto, las de `ipsLocales`). */
   permitirIp?: (ip: string) => boolean;
   duracionMs?: number;
@@ -94,7 +96,7 @@ export class ServidorCa {
       }
       await this.cerrarYa();
     }
-    const ips = ipsLocales(this.d.interfaces?.());
+    const ips = (await this.d.ips?.()) ?? ipsLocales(this.d.interfaces?.());
     if (ips.length === 0 && !o.ip) {
       throw new ErrorWolf('lan.sin_red', 'No hay una red local conectada.');
     }

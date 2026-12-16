@@ -1,10 +1,21 @@
 import { createHash, randomBytes } from 'node:crypto';
-import { copyFile, lstat, mkdir, open, readdir, readFile, realpath, rm } from 'node:fs/promises';
+import {
+  copyFile,
+  lstat,
+  mkdir,
+  open,
+  readdir,
+  readFile,
+  realpath,
+  rm,
+  writeFile,
+} from 'node:fs/promises';
 import path from 'node:path';
 import { LIMITES_EDITOR_PDF } from '../constantesUi';
 import { ErrorWolf } from '../errores';
 import { rutaDentroDe } from '../plataforma/sistema';
 import { escribirAtomico } from '../sitios/urlbase';
+import { claveDeHuella, esHuellaArchivo, huellaDeDatos, type HuellaArchivo } from './editorCodigo';
 
 /**
  * Editor de PDF (P7): lo que hace el PROCESO PRINCIPAL. Es solo la entrada y la salida de bytes:
@@ -19,11 +30,18 @@ import { escribirAtomico } from '../sitios/urlbase';
  * - Guardar siempre va a un archivo NUEVO por omisión («Guardar como»). Si el destino ya existe se
  *   hace antes una copia previa en la carpeta de datos (con rotación) y se escribe con temporal más
  *   `rename`. Si el destino es el ORIGINAL, además hace falta `confirmadoSobrescribir === true`.
+ * - Reemplazar el original compara antes lo que hay en disco con lo que se abrió (la misma huella
+ *   que usa el Editor de código: tamaño y SHA-256). Si otro programa lo cambió, lo movió o lo borró
+ *   desde entonces, responde `pdfeditor.archivo_cambiado` y no toca nada: la ventana ofrece guardar
+ *   una copia, volver a cargar o reemplazar a sabiendas (`sobrescribirCambiado === true`). La copia
+ *   previa es justo el contenido que se comparó.
  * - Las firmas guardadas son imágenes PNG en un archivo local; no hay certificados ni claves.
  */
 
 export const MAX_COPIAS_PDF_POR_ARCHIVO = 5;
 export const MAX_ARCHIVOS_PDF_CON_COPIAS = 100;
+/** Huellas entregadas que se recuerdan por ruta (la de abrir y las de los últimos guardados). */
+const MAX_HUELLAS_PDF_POR_RUTA = 16;
 
 /** Lo que lleva el PDF de potencialmente peligroso: la ventana nunca lo ejecuta ni lo abre. */
 export type AvisoPdf = 'javascript' | 'accion-automatica' | 'adjuntos' | 'lanzar-programa';
@@ -34,6 +52,8 @@ export interface PdfAbierto {
   nombre: string;
   bytes: Uint8Array;
   avisos: AvisoPdf[];
+  /** Lo que tenía el archivo al leerlo: con esto se sabe si otro programa lo cambió después. */
+  huella: HuellaArchivo;
 }
 
 export interface FirmaGuardada {
@@ -51,11 +71,23 @@ export interface ResultadoGuardarPdf {
   copia: string | null;
   /** ¿Se reemplazó el archivo original? */
   sobrescribioOriginal: boolean;
+  /**
+   * La huella de lo que quedó escrito, si el destino es el PDF que se abrió (para el siguiente
+   * «Reemplazar»); `null` en un archivo nuevo o si no se pudo leer.
+   */
+  huella: HuellaArchivo | null;
 }
 
 export interface OpcionesGuardarPdf {
   /** Confirmación explícita de reemplazar el original. */
   confirmadoSobrescribir?: boolean;
+  /**
+   * La huella que devolvió `abrir` (o el último guardado) del documento que la ventana tiene. Sin
+   * ella se compara con la última que este proceso entregó para esa ruta.
+   */
+  huella?: HuellaArchivo;
+  /** Confirmación aparte: reemplazar aunque el archivo haya cambiado por fuera. */
+  sobrescribirCambiado?: boolean;
 }
 
 export interface DepsEditorPdf {
@@ -123,8 +155,11 @@ export function avisosDePdf(datos: Uint8Array): AvisoPdf[] {
 const PNG = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
 
 export class EditorPdf {
-  /** Rutas reales que `abrir` entregó: solo esas cuentan como «el original» al guardar. */
-  private readonly entregadas = new Set<string>();
+  /**
+   * Rutas reales que `abrir` entregó, con las huellas entregadas (la de abrir y las de cada
+   * guardado): solo esas rutas cuentan como «el original» al guardar.
+   */
+  private readonly entregadas = new Map<string, string[]>();
 
   constructor(private readonly deps: DepsEditorPdf) {}
 
@@ -132,21 +167,50 @@ export class EditorPdf {
     return real.toLowerCase();
   }
 
+  private entregar(real: string, h: HuellaArchivo): void {
+    const k = this.clave(real);
+    const lista = (this.entregadas.get(k) ?? []).filter((x) => x !== claveDeHuella(h));
+    lista.push(claveDeHuella(h));
+    this.entregadas.set(k, lista.slice(-MAX_HUELLAS_PDF_POR_RUTA));
+  }
+
+  private huellaDe(l: { datos: Uint8Array; mtimeMs: number }): HuellaArchivo {
+    return huellaDeDatos(
+      Buffer.from(l.datos.buffer, l.datos.byteOffset, l.datos.length),
+      l.mtimeMs,
+    );
+  }
+
   /** Abre un PDF elegido en un diálogo: devuelve sus bytes y los avisos de riesgo. */
   async abrir(ruta: string): Promise<PdfAbierto> {
     const real = await this.resolver(ruta, true);
-    const datos = await this.leer(real);
+    const leido = await this.leer(real);
+    const { datos } = leido;
     if (!tieneCabeceraPdf(datos)) throw noEsPdf();
-    this.entregadas.add(this.clave(real));
-    return { ruta: real, nombre: path.basename(real), bytes: datos, avisos: avisosDePdf(datos) };
+    const huella = this.huellaDe(leido);
+    this.entregar(real, huella);
+    return {
+      ruta: real,
+      nombre: path.basename(real),
+      bytes: datos,
+      avisos: avisosDePdf(datos),
+      huella,
+    };
   }
 
   /** Lee otro PDF para insertar sus páginas: mismas comprobaciones, no cuenta como «original». */
   async leerParaInsertar(ruta: string): Promise<PdfAbierto> {
     const real = await this.resolver(ruta, true);
-    const datos = await this.leer(real);
+    const leido = await this.leer(real);
+    const { datos } = leido;
     if (!tieneCabeceraPdf(datos)) throw noEsPdf();
-    return { ruta: real, nombre: path.basename(real), bytes: datos, avisos: avisosDePdf(datos) };
+    return {
+      ruta: real,
+      nombre: path.basename(real),
+      bytes: datos,
+      avisos: avisosDePdf(datos),
+      huella: this.huellaDe(leido),
+    };
   }
 
   /** Escribe el PDF resultante. Por omisión es un archivo nuevo; reemplazar exige confirmación. */
@@ -174,29 +238,82 @@ export class EditorPdf {
         throw errorFs('pdfeditor.escritura_fallo', e);
     }
     // ¿Es un PDF que `abrir` entregó (el original)? Lo decide este proceso, no la ventana.
-    const esOriginal = existe && this.entregadas.has(claveReal);
+    const entregadas = this.entregadas.get(claveReal);
+    const esOriginal = existe && entregadas !== undefined;
     if (esOriginal && o.confirmadoSobrescribir !== true) {
       throw new ErrorWolf(
         'pdfeditor.sin_confirmar',
         'Reemplazar el PDF original exige confirmarlo: elija «Guardar como» para un archivo nuevo.',
       );
     }
+    // Reemplazar el PDF que se abrió (esté o no todavía en su sitio): ¿sigue siendo el que se abrió?
+    const reemplaza = entregadas !== undefined && o.confirmadoSobrescribir === true;
+    const aSabiendas = o.sobrescribirCambiado === true;
+    let actual: { datos: Uint8Array; mtimeMs: number; tamano: number } | null = null;
+    if (reemplaza) {
+      // La huella que manda la ventana solo vale si este proceso la entregó para esta ruta; si no
+      // (un documento más viejo que el que quedó en la ventana), cuenta como cambiado.
+      const dada = o.huella === undefined ? null : esHuellaArchivo(o.huella) ? o.huella : false;
+      const conocida =
+        dada === null
+          ? (entregadas[entregadas.length - 1] ?? '')
+          : dada !== false && entregadas.includes(claveDeHuella(dada))
+            ? claveDeHuella(dada)
+            : '';
+      if (existe) {
+        const leido = await this.leer(real, 'pdfeditor.escritura_fallo');
+        actual = { ...leido, tamano: leido.datos.length };
+      }
+      const [tamano, , hash] = conocida.split(':');
+      const igual =
+        actual !== null &&
+        conocida !== '' &&
+        String(actual.tamano) === tamano &&
+        this.huellaDe(actual).hash === hash;
+      if (!igual && !aSabiendas) throw this.cambiado();
+    }
+    const salida = Buffer.from(datos.buffer, datos.byteOffset, datos.length);
     let copia: string | null = null;
     try {
       if (existe) {
-        copia = await this.copiar(real).catch((e: unknown) => {
+        // Del original, la copia es exactamente lo que se acaba de comparar.
+        copia = await this.copiar(real, actual?.datos).catch((e: unknown) => {
           throw errorFs('pdfeditor.copia_fallo', e);
         });
       }
+      // Justo antes de escribir, una última mirada: solo queda abierto el instante del `rename`.
+      if (reemplaza && !aSabiendas) {
+        const info = await lstat(real).catch(() => null);
+        if (!info || info.size !== actual?.tamano || info.mtimeMs !== actual.mtimeMs) {
+          throw this.cambiado();
+        }
+      }
       try {
-        await escribirAtomico(real, Buffer.from(datos.buffer, datos.byteOffset, datos.length));
+        await escribirAtomico(real, salida);
       } catch (e) {
         throw errorFs('pdfeditor.escritura_fallo', e);
       }
     } finally {
+      // También si el guardado se aborta: la copia ya existe y cuenta para el tope.
       if (copia !== null) await this.rotar(path.dirname(copia)).catch(() => undefined);
     }
-    return { ruta: real, bytes: datos.length, copia, sobrescribioOriginal: esOriginal };
+    // Lo escrito pasa a ser «lo que se abrió»: el siguiente «Reemplazar» compara con esto.
+    let huella: HuellaArchivo | null = null;
+    if (entregadas !== undefined) {
+      const info = await lstat(real).catch(() => null);
+      if (info) {
+        huella = huellaDeDatos(salida, info.mtimeMs);
+        this.entregar(real, huella);
+      }
+    }
+    return { ruta: real, bytes: datos.length, copia, sobrescribioOriginal: esOriginal, huella };
+  }
+
+  private cambiado(): ErrorWolf {
+    return new ErrorWolf(
+      'pdfeditor.archivo_cambiado',
+      'El PDF cambió fuera del editor desde que se abrió. Guarde una copia, vuelva a cargarlo o confirme reemplazarlo.',
+    );
   }
 
   // ---- Firmas guardadas ----
@@ -329,7 +446,10 @@ export class EditorPdf {
     return real;
   }
 
-  private async leer(real: string): Promise<Uint8Array> {
+  private async leer(
+    real: string,
+    codigo: 'pdfeditor.lectura_fallo' | 'pdfeditor.escritura_fallo' = 'pdfeditor.lectura_fallo',
+  ): Promise<{ datos: Uint8Array; mtimeMs: number }> {
     let fh;
     try {
       const info = await lstat(real);
@@ -350,16 +470,16 @@ export class EditorPdf {
         n += bytesRead;
       }
       if (n > LIMITES_EDITOR_PDF.bytes) throw demasiadoGrande();
-      return new Uint8Array(buf.buffer, buf.byteOffset, n);
+      return { datos: new Uint8Array(buf.buffer, buf.byteOffset, n), mtimeMs: st.mtimeMs };
     } catch (e) {
-      throw errorFs('pdfeditor.lectura_fallo', e);
+      throw errorFs(codigo, e);
     } finally {
       await fh?.close().catch(() => undefined);
     }
   }
 
   /** Copia el archivo que se va a reemplazar a la carpeta de datos (nunca junto al del usuario). */
-  private async copiar(real: string): Promise<string> {
+  private async copiar(real: string, datos?: Uint8Array): Promise<string> {
     const ahora = new Date((this.deps.ahora ?? Date.now)());
     const marca = ahora
       .toISOString()
@@ -374,7 +494,8 @@ export class EditorPdf {
       .replace(/[^\w.-]+/g, '_')
       .slice(0, 80);
     const destino = path.join(carpeta, `${marca}-${randomBytes(3).toString('hex')}-${nombre}`);
-    await copyFile(real, destino, 1 /* COPYFILE_EXCL */);
+    if (datos) await writeFile(destino, datos, { flag: 'wx' });
+    else await copyFile(real, destino, 1 /* COPYFILE_EXCL */);
     return destino;
   }
 

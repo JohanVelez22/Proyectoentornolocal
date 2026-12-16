@@ -6,6 +6,23 @@ export const r11It: TextosR11 = {
     pistaEditar: 'Doppio clic, Invio o un clic se è già selezionato per modificare il testo',
     editarTexto: 'Modifica testo',
     editarTextoAyuda: 'Scrivere nel testo o nella nota selezionati (anche con doppio clic o Invio)',
+    cambiadoTitulo: "Il PDF è cambiato fuori dall'editor",
+    cambiadoTexto: (nombre: string) =>
+      `Un altro programma ha modificato, spostato o eliminato ${nombre} da quando lo ha aperto qui. Non è stato ancora salvato nulla: se lo sostituisce ora, quella modifica andrà persa.`,
+    cambiadoOpciones:
+      'La scelta più sicura è salvare il lavoro come copia. «Ricarica» riprende ciò che si trova ora sul disco e scarta ciò che ha modificato qui. «Sostituisci comunque» salva prima una copia di ciò che si trova ora sul disco.',
+    cambiadoCopia: 'Salva come copia…',
+    cambiadoRecargar: 'Ricarica',
+    cambiadoReemplazar: 'Sostituisci comunque',
+  },
+  redes: {
+    tipos: { wifi: 'Wi-Fi', ethernet: 'Cavo', otro: 'Altra rete' },
+    recomendada: 'consigliata',
+    sinSalida: 'senza accesso a Internet',
+    elegir:
+      'Questo computer è collegato a più reti. Scelga quella in cui si trova anche il telefono.',
+    consejo:
+      'Il telefono deve essere sulla stessa rete Wi-Fi di questo computer (non con i dati mobili né sulla rete ospiti). Gli indirizzi di una VPN non vengono proposti: il telefono non può raggiungerli.',
   },
   disco: {
     progreso: (hechas: number, total: number) => `${hechas} categorie su ${total} controllate`,

@@ -199,6 +199,28 @@ function errorFs(
 
 const hashDe = (datos: Buffer): string => createHash('sha256').update(datos).digest('hex');
 
+/** La huella de un contenido leído con esa fecha (también la usa el Editor de PDF). */
+export function huellaDeDatos(datos: Buffer, mtimeMs: number): HuellaArchivo {
+  return { tamano: datos.length, mtimeMs, hash: hashDe(datos) };
+}
+
+/** ¿Tiene `v` la forma de una huella? (lo que llega de la ventana no se da por bueno) */
+export function esHuellaArchivo(v: unknown): v is HuellaArchivo {
+  const h = v as Partial<HuellaArchivo> | null | undefined;
+  return (
+    h !== null &&
+    typeof h === 'object' &&
+    Number.isSafeInteger(h.tamano) &&
+    typeof h.mtimeMs === 'number' &&
+    Number.isFinite(h.mtimeMs) &&
+    typeof h.hash === 'string' &&
+    /^[0-9a-f]{64}$/.test(h.hash)
+  );
+}
+
+/** Una huella como texto, para recordar las que se entregaron. */
+export const claveDeHuella = (h: HuellaArchivo): string => `${h.tamano}:${h.mtimeMs}:${h.hash}`;
+
 async function mejorRealpath(ruta: string): Promise<string> {
   try {
     return await realpath(ruta);
@@ -232,7 +254,7 @@ export function saltosDe(texto: string): SaltosLinea {
   return crlf > 0 ? 'crlf' : 'lf';
 }
 
-const claveHuella = (h: HuellaArchivo): string => `${h.tamano}:${h.mtimeMs}:${h.hash}`;
+const claveHuella = claveDeHuella;
 /** Rutas con huellas entregadas que se recuerdan, y huellas por ruta. */
 const MAX_RUTAS_ENTREGADAS = 500;
 const MAX_HUELLAS_POR_RUTA = 16;
@@ -377,16 +399,8 @@ export class EditorCodigo {
     if (o.confirmado !== true) {
       throw new ErrorWolf('editor.sin_confirmar', 'Confirme el guardado antes de continuar.');
     }
-    const h = o.huella as Partial<HuellaArchivo> | null | undefined;
-    if (
-      h === null ||
-      typeof h !== 'object' ||
-      !Number.isSafeInteger(h.tamano) ||
-      typeof h.mtimeMs !== 'number' ||
-      !Number.isFinite(h.mtimeMs) ||
-      typeof h.hash !== 'string' ||
-      !/^[0-9a-f]{64}$/.test(h.hash)
-    ) {
+    const h: unknown = o.huella;
+    if (!esHuellaArchivo(h)) {
       throw new ErrorWolf('editor.huella_invalida', 'Falta la huella del archivo abierto.');
     }
     if (
@@ -402,7 +416,7 @@ export class EditorCodigo {
 
     const { real, sitio, enlaces } = await this.resolver(ruta);
     // Solo se guarda sobre lo que `abrir` entregó, también al sobrescribir.
-    if (!this.fueEntregada(real, h as HuellaArchivo)) {
+    if (!this.fueEntregada(real, h)) {
       throw new ErrorWolf(
         'editor.no_abierto',
         'Ese archivo no se abrió en el editor (o se abrió con otra versión): ábralo de nuevo.',

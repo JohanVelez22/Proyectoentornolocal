@@ -26,6 +26,7 @@ const WIFI_CRUDO = {
   vr: 866_700_000,
   vt: 866_700_000,
   m: 'A4-B1-C1-11-22-33',
+  hw: 'True',
   mt: 50,
   g4: '192.168.1.1',
   g6: 'fe80::1%12',
@@ -129,6 +130,8 @@ describe('Su conexión: interpretar la salida', () => {
       perfil: 'privado',
       nombreRed: 'MiCasa_5G',
       metrica: 50,
+      // `HardwareInterface`: una tarjeta de verdad.
+      fisico: true,
     });
   });
 

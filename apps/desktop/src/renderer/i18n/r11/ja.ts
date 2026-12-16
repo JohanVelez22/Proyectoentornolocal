@@ -6,6 +6,23 @@ export const r11Ja: TextosR11 = {
     pistaEditar: 'ダブルクリック、Enter、または選択済みの場合はクリックで、テキストを編集します',
     editarTexto: 'テキストを編集',
     editarTextoAyuda: '選択したテキストやメモに入力します（ダブルクリックや Enter でも可能です）',
+    cambiadoTitulo: 'PDF がエディターの外で変更されました',
+    cambiadoTexto: (nombre: string) =>
+      `ここで開いた後に、別のプログラムが ${nombre} を変更、移動、または削除しました。まだ何も保存されていません。今置き換えると、その変更は失われます。`,
+    cambiadoOpciones:
+      '最も安全なのは、作業内容をコピーとして保存することです。「再読み込み」は現在ディスクにある内容を読み込み、ここで編集した内容を破棄します。「それでも置き換える」は、現在ディスクにある内容のコピーを先に保存します。',
+    cambiadoCopia: 'コピーとして保存…',
+    cambiadoRecargar: '再読み込み',
+    cambiadoReemplazar: 'それでも置き換える',
+  },
+  redes: {
+    tipos: { wifi: 'Wi-Fi', ethernet: '有線', otro: 'その他のネットワーク' },
+    recomendada: '推奨',
+    sinSalida: 'インターネット接続なし',
+    elegir:
+      'このコンピューターは複数のネットワークに接続されています。スマートフォンも接続しているネットワークを選んでください。',
+    consejo:
+      'スマートフォンは、このコンピューターと同じ Wi-Fi ネットワークに接続してください（モバイルデータ通信やゲスト用ネットワークでは使えません）。VPN のアドレスは表示されません。スマートフォンからは届かないためです。',
   },
   disco: {
     progreso: (hechas: number, total: number) =>

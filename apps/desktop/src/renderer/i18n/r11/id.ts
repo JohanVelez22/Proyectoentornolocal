@@ -7,6 +7,22 @@ export const r11Id: TextosR11 = {
     editarTexto: 'Edit teks',
     editarTextoAyuda:
       'Menulis pada teks atau catatan yang dipilih (juga dengan klik dua kali atau Enter)',
+    cambiadoTitulo: 'PDF berubah di luar editor',
+    cambiadoTexto: (nombre: string) =>
+      `Program lain telah mengubah, memindahkan, atau menghapus ${nombre} sejak Anda membukanya di sini. Belum ada yang disimpan: jika Anda menggantinya sekarang, perubahan itu akan hilang.`,
+    cambiadoOpciones:
+      'Cara paling aman adalah menyimpan pekerjaan Anda sebagai salinan. «Muat ulang» mengambil isi yang sekarang ada di disk dan membuang yang Anda sunting di sini. «Tetap ganti» lebih dulu menyimpan salinan dari isi yang sekarang ada di disk.',
+    cambiadoCopia: 'Simpan sebagai salinan…',
+    cambiadoRecargar: 'Muat ulang',
+    cambiadoReemplazar: 'Tetap ganti',
+  },
+  redes: {
+    tipos: { wifi: 'Wi-Fi', ethernet: 'Kabel', otro: 'Jaringan lain' },
+    recomendada: 'disarankan',
+    sinSalida: 'tanpa akses internet',
+    elegir: 'Komputer ini terhubung ke beberapa jaringan. Pilih jaringan yang juga dipakai ponsel.',
+    consejo:
+      'Ponsel harus berada di jaringan Wi-Fi yang sama dengan komputer ini (bukan data seluler atau jaringan tamu). Alamat VPN tidak ditawarkan: ponsel tidak dapat menjangkaunya.',
   },
   disco: {
     progreso: (hechas: number, total: number) => `${hechas} dari ${total} kategori sudah diperiksa`,

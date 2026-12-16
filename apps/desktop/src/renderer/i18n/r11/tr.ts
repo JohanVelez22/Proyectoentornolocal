@@ -7,6 +7,22 @@ export const r11Tr: TextosR11 = {
       'Metni düzenlemek için çift tıklayın, Enter’a basın veya seçili öğeye bir kez tıklayın',
     editarTexto: 'Metni düzenle',
     editarTextoAyuda: 'Seçili metne veya nota yazın (çift tıklama ya da Enter ile de olur)',
+    cambiadoTitulo: 'PDF düzenleyicinin dışında değişti',
+    cambiadoTexto: (nombre: string) =>
+      `Burada açtığınızdan beri başka bir program ${nombre} dosyasını değiştirdi, taşıdı veya sildi. Henüz hiçbir şey kaydedilmedi: şimdi değiştirirseniz o değişiklik kaybolur.`,
+    cambiadoOpciones:
+      'En güvenlisi, çalışmanızı kopya olarak kaydetmektir. «Yeniden yükle», şu anda diskte olanı getirir ve burada düzenlediklerinizi atar. «Yine de değiştir», önce şu anda diskte olanın bir kopyasını kaydeder.',
+    cambiadoCopia: 'Kopya olarak kaydet…',
+    cambiadoRecargar: 'Yeniden yükle',
+    cambiadoReemplazar: 'Yine de değiştir',
+  },
+  redes: {
+    tipos: { wifi: 'Wi-Fi', ethernet: 'Kablo', otro: 'Başka ağ' },
+    recomendada: 'önerilen',
+    sinSalida: 'internet erişimi yok',
+    elegir: 'Bu bilgisayar birden fazla ağa bağlı. Telefonun da bağlı olduğu ağı seçin.',
+    consejo:
+      'Telefon bu bilgisayarla aynı Wi-Fi ağında olmalıdır (mobil veride veya misafir ağında değil). VPN adresleri sunulmaz: telefon onlara ulaşamaz.',
   },
   disco: {
     progreso: (hechas: number, total: number) => `${total} kategoriden ${hechas} tanesi denetlendi`,

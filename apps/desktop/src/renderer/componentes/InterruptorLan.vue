@@ -7,7 +7,7 @@ import { api } from '../api';
 import { useAccion } from '../composables/useAccion';
 import { textos } from '../i18n';
 import { useServicios } from '../stores/servicios';
-import Desplegable from './Desplegable.vue';
+import RedParaTelefono from './comun/RedParaTelefono.vue';
 import DialogoCaMovil from './DialogoCaMovil.vue';
 import DialogoQr from './DialogoQr.vue';
 
@@ -17,7 +17,7 @@ const t = textos.lan;
 const servicios = useServicios();
 const { ejecutar, ocupado } = useAccion();
 
-const estado = ref<EstadoLan>({ ips: [], sitios: [], perfiles: {}, redCambio: [] });
+const estado = ref<EstadoLan>({ ips: [], redes: [], sitios: [], perfiles: {}, redCambio: [] });
 const compartido = computed<SitioCompartidoLan | null>(
   () => estado.value.sitios.find((s) => s.sitioId === props.sitio.id) ?? null,
 );
@@ -36,7 +36,7 @@ async function refrescar(): Promise<void> {
   try {
     estado.value = await api().lan.estado();
   } catch {
-    estado.value = { ips: [], sitios: [], perfiles: {}, redCambio: [] };
+    estado.value = { ips: [], redes: [], sitios: [], perfiles: {}, redCambio: [] };
   }
 }
 watch(() => props.sitio.lan?.activo, refrescar, { immediate: true });
@@ -50,7 +50,6 @@ const httpsObligatorio = computed(() => props.sitio.redirigirHttps === true);
 const puedeConfirmar = computed(() => ip.value !== '' && !props.sitio.datosReales);
 // Una red pública: el cortafuegos de Windows la bloquea y la regla solo abre las privadas.
 const redPublica = computed(() => estado.value.perfiles[ip.value] === 'publico');
-const opcionesIp = computed(() => estado.value.ips.map((x) => ({ label: x, value: x })));
 
 async function pedirConfirmacion(): Promise<void> {
   await refrescar();
@@ -60,6 +59,7 @@ async function pedirConfirmacion(): Promise<void> {
     });
     return;
   }
+  // La primera es la red real (Wi-Fi o Ethernet con puerta de enlace); con varias, se elige.
   ip.value = estado.value.ips[0]!;
   https.value = httpsObligatorio.value;
   confirmando.value = true;
@@ -243,10 +243,7 @@ async function alternarFirewall(): Promise<void> {
       :segmented="{ content: true }"
     >
       <div class="confirmar">
-        <label v-if="opcionesIp.length > 1" class="campo">
-          <span class="tenue">{{ t.ipEtiqueta }}</span>
-          <Desplegable v-model:value="ip" :options="opcionesIp" size="small" />
-        </label>
+        <RedParaTelefono v-model:ip="ip" :redes="estado.redes" />
         <p>{{ t.confirmarTexto(sitio.dominio, ip) }}</p>
         <NAlert v-if="redPublica" type="warning">{{ t.redPublica }}</NAlert>
         <div class="campo">

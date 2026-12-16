@@ -1,3 +1,4 @@
+import { ErrorWolf } from '@pel/core';
 import { describe, expect, it, vi } from 'vitest';
 import { registrarIpc, type IpcMainLike, type NucleoIpc, type VentanaLike } from '../src/main/ipc';
 
@@ -11,7 +12,11 @@ function preparar() {
     eventos: { on: () => () => undefined },
     abrirPdfEditor: vi.fn(async () => ({ ruta: 'C:\\a.pdf' })),
     leerPdfParaInsertar: vi.fn(async () => ({})),
-    guardarPdfEditor: vi.fn(async () => ({ ruta: 'C:\\n.pdf', bytes: 9, copia: null })),
+    guardarPdfEditor: vi.fn(async (): Promise<unknown> => ({
+      ruta: 'C:\\n.pdf',
+      bytes: 9,
+      copia: null,
+    })),
     guardarFirmaPdf: vi.fn(async () => ({ id: 'f' })),
     guardarArchivoComoEditor: vi.fn(async () => ({ ruta: 'C:\\x.txt', nombre: 'x.txt' })),
   } as unknown as NucleoIpc;
@@ -36,6 +41,7 @@ function preparar() {
 }
 
 const PDF = new Uint8Array([0x25, 0x50, 0x44, 0x46, 0x2d, 0x31]);
+const HUELLA = { tamano: 6, mtimeMs: 1_765_000_000_000.5, hash: 'a'.repeat(64) };
 
 describe('Editor de PDF: canales', () => {
   it('abrir solo acepta una ruta elegida en el diálogo', async () => {
@@ -63,16 +69,69 @@ describe('Editor de PDF: canales', () => {
 
   it('reemplazar usa la ruta abierta y solo confirma con true exacto', async () => {
     const t = preparar();
-    expect((await t.llamar('editorPdf.reemplazar', 'C:\\docs\\a.pdf', PDF, true)).ok).toBe(false);
+    const o = { huella: HUELLA };
+    expect((await t.llamar('editorPdf.reemplazar', 'C:\\docs\\a.pdf', PDF, true, o)).ok).toBe(
+      false,
+    );
     await t.llamar('editorPdf.elegir');
-    await t.llamar('editorPdf.reemplazar', 'C:\\docs\\a.pdf', PDF, 'si');
+    await t.llamar('editorPdf.reemplazar', 'C:\\docs\\a.pdf', PDF, 'si', o);
     expect(t.nucleo.guardarPdfEditor).toHaveBeenCalledWith('C:\\docs\\a.pdf', PDF, {
       confirmadoSobrescribir: false,
+      huella: HUELLA,
     });
-    await t.llamar('editorPdf.reemplazar', 'C:\\docs\\a.pdf', PDF, true);
+    await t.llamar('editorPdf.reemplazar', 'C:\\docs\\a.pdf', PDF, true, o);
     expect(t.nucleo.guardarPdfEditor).toHaveBeenLastCalledWith('C:\\docs\\a.pdf', PDF, {
       confirmadoSobrescribir: true,
+      huella: HUELLA,
     });
+  });
+
+  it('reemplazar exige la huella del documento abierto, y «aunque haya cambiado» solo con true exacto', async () => {
+    const t = preparar();
+    await t.llamar('editorPdf.elegir');
+    const con = (o?: unknown) => t.llamar('editorPdf.reemplazar', 'C:\\docs\\a.pdf', PDF, true, o);
+    for (const mala of [
+      undefined,
+      null,
+      {},
+      { huella: null },
+      { huella: { ...HUELLA, hash: 'x' } },
+      { huella: { ...HUELLA, tamano: -1 } },
+      { huella: { ...HUELLA, mtimeMs: '1' } },
+      { huella: { ...HUELLA, extra: 1 } },
+      { huella: HUELLA, otra: true },
+    ]) {
+      expect((await con(mala)).ok, JSON.stringify(mala)).toBe(false);
+    }
+    expect(t.nucleo.guardarPdfEditor).not.toHaveBeenCalled();
+    await con({ huella: HUELLA, sobrescribirCambiado: 'si' });
+    expect(t.nucleo.guardarPdfEditor).toHaveBeenLastCalledWith('C:\\docs\\a.pdf', PDF, {
+      confirmadoSobrescribir: true,
+      huella: HUELLA,
+      sobrescribirCambiado: false,
+    });
+    await con({ huella: HUELLA, sobrescribirCambiado: true });
+    expect(t.nucleo.guardarPdfEditor).toHaveBeenLastCalledWith('C:\\docs\\a.pdf', PDF, {
+      confirmadoSobrescribir: true,
+      huella: HUELLA,
+      sobrescribirCambiado: true,
+    });
+  });
+
+  it('si el archivo cambió por fuera, reemplazar responde «cambiado» (no un error) y lo demás sí falla', async () => {
+    const t = preparar();
+    await t.llamar('editorPdf.elegir');
+    const con = () =>
+      t.llamar('editorPdf.reemplazar', 'C:\\docs\\a.pdf', PDF, true, { huella: HUELLA });
+    expect(await con()).toMatchObject({ ok: true, valor: { estado: 'guardado', bytes: 9 } });
+    vi.mocked(t.nucleo.guardarPdfEditor).mockRejectedValueOnce(
+      new ErrorWolf('pdfeditor.archivo_cambiado', 'x'),
+    );
+    expect(await con()).toEqual({ ok: true, valor: { estado: 'cambiado' } });
+    vi.mocked(t.nucleo.guardarPdfEditor).mockRejectedValueOnce(
+      new ErrorWolf('pdfeditor.escritura_fallo', 'x', { codigo: 'EPERM' }),
+    );
+    expect((await con()).ok).toBe(false);
   });
 
   it('las firmas se acotan en nombre y tamaño', async () => {

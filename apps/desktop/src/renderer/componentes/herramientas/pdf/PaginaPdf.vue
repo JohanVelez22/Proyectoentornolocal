@@ -13,6 +13,7 @@ import {
 import {
   aBase,
   CURSOR_MANIJA,
+  cajaDeImagen,
   cajaDeTrazo,
   cajaEntre,
   extremosLinea,
@@ -33,6 +34,7 @@ import {
 } from '../../../utilidades/pdfEditor/render';
 import type {
   Anotacion,
+  AnotacionImagen,
   CampoForm,
   Herramienta,
   PaginaDoc,
@@ -186,6 +188,24 @@ function puntoBase(ev: { clientX: number; clientY: number }): Punto {
 }
 
 const delPagina = computed(() => props.anotaciones.filter((a) => a.pagina === props.pagina.id));
+
+/**
+ * Una imagen o firma colocada en una página girada lleva su propio giro (queda derecha tal como se
+ * ve): se pinta centrada en su caja con los lados que le tocan y girada.
+ */
+function estiloImagen(a: AnotacionImagen): Record<string, string> | undefined {
+  const r = a.rotacion ?? 0;
+  if (r === 0) return undefined;
+  const tumbada = r === 90 || r === 270;
+  return {
+    position: 'absolute',
+    left: '50%',
+    top: '50%',
+    width: `${tumbada ? a.alto : a.ancho}px`,
+    height: `${tumbada ? a.ancho : a.alto}px`,
+    transform: `translate(-50%, -50%) rotate(${r}deg)`,
+  };
+}
 const seleccionada = computed(
   () => delPagina.value.find((a) => a.id === props.seleccionId) ?? null,
 );
@@ -263,8 +283,11 @@ function alPulsarPlano(ev: PointerEvent): void {
   if (h === 'imagen' || h === 'firma') {
     const img = props.imagenPendiente;
     if (!img) return;
+    // El tamaño es el que se VE (con la proporción de la imagen); en una página girada la caja del
+    // plano base lleva los lados cambiados y la imagen su giro, para que quede derecha.
     const { ancho, alto } = tamanoInicial(img.ancho, img.alto, h === 'firma' ? 160 : 280);
-    const a = crearImagen(h, props.pagina.id, p.x - ancho / 2, p.y - alto / 2, img, ancho, alto);
+    const c = cajaDeImagen(props.pagina.giro, p, ancho, alto);
+    const a = crearImagen(h, props.pagina.id, c.x, c.y, img, c.ancho, c.alto, c.rotacion);
     emit('crear', a);
     emit('seleccionar', a.id);
     return;
@@ -701,6 +724,7 @@ const cursor = computed(() => {
           alt=""
           draggable="false"
           class="imagen"
+          :style="estiloImagen(a)"
         />
         <div
           v-else-if="a.tipo === 'resaltado'"
@@ -973,6 +997,8 @@ const cursor = computed(() => {
   display: block;
   width: 100%;
   height: 100%;
+  /* Entera y con su proporción, aunque la caja no la tuviera: igual que en el PDF guardado. */
+  object-fit: contain;
   pointer-events: none;
 }
 .resaltado {

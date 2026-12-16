@@ -124,6 +124,11 @@ export interface OpcionesCompartirFtp {
   confirmado?: boolean;
   /** Permitir subir (solo carpetas): topes en MB como «Recibir archivos». */
   subir?: { maxArchivoMb: number; maxTotalMb: number } | null;
+  /**
+   * La dirección de la red local que la persona eligió (una de `redes`). Sin ella se usa la
+   * primera, que es la de la red real; nunca una que no esté en esa lista.
+   */
+  ip?: string;
 }
 
 export interface DepsCompartirFtp {
@@ -137,6 +142,13 @@ export interface DepsCompartirFtp {
   noEsDeSitio: (real: string) => Promise<void>;
   /** IP de la red local (null sin red). En las pruebas, 127.0.0.1. */
   ipLocal: () => string | null;
+  /**
+   * Las redes locales, con la real primero (`LectorRedes.listar`): entre ellas se elige. Sin esto,
+   * solo la de `ipLocal`.
+   */
+  redes?: () => Promise<readonly { ip: string }[]>;
+  /** ¿Sigue este equipo teniendo esa dirección? Sin esto: si `ipLocal` sigue siendo esa. */
+  ipPresente?: (ip: string) => boolean;
   /** Puertos que no se usan nunca: el del FTP de los sitios y su rango pasivo. */
   puertosReservados: () => Promise<{ puerto: number; pasivos: readonly [number, number] }>;
   alEstado: (e: EstadoCompartirFtp) => void;
@@ -264,13 +276,27 @@ export class CompartirFtp {
         );
       }
       if (topes) await this.d.noEsDeSitio(real);
-      const ip = this.d.ipLocal();
-      if (!ip) {
+      const local = this.d.ipLocal();
+      const ips = this.d.redes
+        ? (await this.d.redes()).map((r) => r.ip)
+        : local === null
+          ? []
+          : [local];
+      if (ips.length === 0) {
         throw new ErrorWolf(
           'compartir.ftp_sin_red',
           'Este equipo no está conectado a una red local: no hay con quién compartir por FTP.',
         );
       }
+      // Solo una dirección de la red local, y la que se eligió: nunca otra por su cuenta.
+      if (o.ip !== undefined && (typeof o.ip !== 'string' || !ips.includes(o.ip))) {
+        throw new ErrorWolf(
+          'lan.ip_no_valida',
+          'La IP de la red local cambió desde que se confirmó: confirme de nuevo.',
+          { ip: typeof o.ip === 'string' ? o.ip.slice(0, 45) : '' },
+        );
+      }
+      const ip = o.ip ?? ips[0]!;
       const reservados = await this.d.puertosReservados();
       const pasivos =
         PASIVOS_FTP_COMPARTIR.find(
@@ -414,7 +440,8 @@ export class CompartirFtp {
       }
       // B4: si el equipo cambió de red (otra IP local), lo compartido ya no está donde se dijo.
       const ip = this.sesion?.gen === gen ? this.sesion.ip : null;
-      if (ip !== null && this.d.ipLocal() !== ip) {
+      const sigue = this.d.ipPresente ?? ((x: string) => this.d.ipLocal() === x);
+      if (ip !== null && !sigue(ip)) {
         void this.parar('red');
         return;
       }

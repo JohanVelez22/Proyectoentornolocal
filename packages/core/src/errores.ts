@@ -436,6 +436,7 @@ export const PARAMETROS_ERROR = {
   'pdfeditor.no_es_pdf': [],
   'pdfeditor.salida_invalida': [],
   'pdfeditor.sin_confirmar': [],
+  'pdfeditor.archivo_cambiado': [],
   'pdfeditor.lectura_fallo': ['codigo'],
   'pdfeditor.copia_fallo': ['codigo'],
   'pdfeditor.escritura_fallo': ['codigo'],

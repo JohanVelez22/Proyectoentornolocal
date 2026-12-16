@@ -9,6 +9,22 @@ export const r11Es = {
     pistaEditar: 'Doble clic, Enter o un clic si ya está elegido para editar el texto',
     editarTexto: 'Editar texto',
     editarTextoAyuda: 'Escribir en el texto o la nota elegidos (también con doble clic o Enter)',
+    cambiadoTitulo: 'El PDF cambió fuera del editor',
+    cambiadoTexto: (nombre: string) =>
+      `Otro programa cambió, movió o borró ${nombre} desde que lo abrió aquí. Todavía no se ha guardado nada: si lo reemplaza ahora, se pierde ese cambio.`,
+    cambiadoOpciones:
+      'Lo más seguro es guardar su trabajo como una copia. «Volver a cargar» trae lo que hay ahora en el disco y descarta lo que editó aquí. «Reemplazar de todos modos» guarda antes una copia de lo que hay ahora en el disco.',
+    cambiadoCopia: 'Guardar como copia…',
+    cambiadoRecargar: 'Volver a cargar',
+    cambiadoReemplazar: 'Reemplazar de todos modos',
+  },
+  redes: {
+    tipos: { wifi: 'Wi-Fi', ethernet: 'Cable', otro: 'Otra red' },
+    recomendada: 'recomendada',
+    sinSalida: 'sin salida a internet',
+    elegir: 'Este equipo está en varias redes. Elija aquella en la que también está el teléfono.',
+    consejo:
+      'El teléfono debe estar en la misma red Wi-Fi que este equipo (no con datos móviles ni en la red de invitados). Las direcciones de una VPN no se ofrecen: el teléfono no las alcanza.',
   },
   disco: {
     progreso: (hechas: number, total: number) => `${hechas} de ${total} categorías revisadas`,

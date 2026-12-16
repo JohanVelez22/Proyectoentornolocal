@@ -86,6 +86,31 @@ describe('IPC del FTP de Compartir (ronda usuario)', () => {
     expect(t.compartirFtp.iniciar).toHaveBeenCalledTimes(1);
   });
 
+  it('la red elegida viaja como IPv4 válida; lo que no lo es no llega al núcleo', async () => {
+    const t = preparar({ elegirCarpeta: 'C:\\Publica' });
+    await t.llamar('compartir.elegir', 'carpeta');
+    const con = (ip: unknown) =>
+      t.llamar('compartirFtp.iniciar', 'C:\\Publica', 60, true, null, ip);
+    for (const mala of ['0.0.0.0; calc', 'no-es-ip', '300.1.1.1', 7, { ip: '10.0.0.4' }]) {
+      expect((await con(mala)).ok, String(mala)).toBe(false);
+    }
+    expect(t.compartirFtp.iniciar).not.toHaveBeenCalled();
+    expect((await con('192.168.1.50')).ok).toBe(true);
+    expect(t.compartirFtp.iniciar).toHaveBeenLastCalledWith({
+      ruta: 'C:\\Publica',
+      duracionMin: 60,
+      confirmado: true,
+      ip: '192.168.1.50',
+    });
+    // Sin elegir (null): el núcleo usa la primera, la red real.
+    expect((await con(null)).ok).toBe(true);
+    expect(t.compartirFtp.iniciar).toHaveBeenLastCalledWith({
+      ruta: 'C:\\Publica',
+      duracionMin: 60,
+      confirmado: true,
+    });
+  });
+
   it('estado, accesos y detener pasan al núcleo', async () => {
     const t = preparar();
     await t.llamar('compartirFtp.estado');
@@ -133,7 +158,11 @@ describe('ventana del FTP de Compartir', () => {
     expect(f).toMatch(/botonCancelar/);
     expect(f).toMatch(/:auto-focus="false"/);
     expect(f).toMatch(/const verClave = ref\(false\)/);
-    expect(f).toMatch(/api\(\)\.compartirFtp\.iniciar\(e\.ruta, duracion\.value, true, topes\)/);
+    // Con la red que se ve en la confirmación (nunca otra elegida por su cuenta).
+    expect(f).toMatch(
+      /api\(\)\.compartirFtp\.iniciar\(e\.ruta, duracion\.value, true, topes, ipRed\.value \|\| null\)/,
+    );
+    expect(f).toMatch(/data-testid="compartir-ftp-red"/);
     // El QR lleva solo la dirección, nunca la contraseña.
     expect(f).toMatch(/QRCode\.toDataURL\(url/);
   });

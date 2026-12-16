@@ -17,6 +17,8 @@ export const editoresDe: TextosEditores = {
     'pdfeditor.salida_invalida': 'Das Ergebnis ist kein gültiges PDF: Es wurde nichts gespeichert.',
     'pdfeditor.sin_confirmar':
       'Das Ersetzen des Original-PDFs muss bestätigt werden: Wählen Sie „Speichern unter“, um eine neue Datei zu erstellen.',
+    'pdfeditor.archivo_cambiado':
+      'Die PDF wurde seit dem Öffnen außerhalb des Editors geändert. Speichern Sie eine Kopie, laden Sie sie neu oder bestätigen Sie das Ersetzen.',
     'pdfeditor.lectura_fallo': 'Das PDF konnte nicht gelesen werden ({codigo}).',
     'pdfeditor.copia_fallo':
       'Die vorherige Sicherungskopie konnte nicht erstellt werden ({codigo}); es wurde nichts gespeichert.',

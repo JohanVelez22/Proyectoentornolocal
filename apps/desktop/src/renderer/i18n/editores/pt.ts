@@ -17,6 +17,8 @@ export const editoresPt: TextosEditores = {
     'pdfeditor.salida_invalida': 'O resultado não é um PDF válido: nada foi salvo.',
     'pdfeditor.sin_confirmar':
       'Substituir o PDF original exige confirmação: escolha «Salvar como» para criar um novo arquivo.',
+    'pdfeditor.archivo_cambiado':
+      'O PDF foi alterado fora do editor desde que foi aberto. Salve uma cópia, recarregue-o ou confirme a substituição.',
     'pdfeditor.lectura_fallo': 'Não foi possível ler o PDF ({codigo}).',
     'pdfeditor.copia_fallo': 'Não foi possível fazer a cópia prévia ({codigo}); nada foi salvo.',
     'pdfeditor.escritura_fallo':

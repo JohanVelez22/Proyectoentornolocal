@@ -556,6 +556,7 @@ import type {
   ArchivoEditor,
   RiesgoEditor,
   HuellaArchivo,
+  RedLocal,
   LecturaRed,
   ConexionRed,
   DireccionConPrefijo,
@@ -992,6 +993,7 @@ export type {
   ArchivoEditor,
   RiesgoEditor,
   HuellaArchivo,
+  RedLocal,
   OpcionesAbrirArchivo,
   OpcionesGuardarArchivo,
   ResultadoAbrirArchivo,
@@ -1087,9 +1089,16 @@ export interface SitioCompartidoLan {
   https: boolean;
 }
 
+/** Resultado de reemplazar el PDF original: guardado, o el archivo cambió fuera del editor. */
+export type ResultadoReemplazarPdf =
+  ({ estado: 'guardado' } & ResultadoGuardarPdf) | { estado: 'cambiado' };
+
 /** IP de la red local disponibles y sitios compartidos ahora. */
 export interface EstadoLan {
+  /** La primera es la de la red real (Wi-Fi o Ethernet con puerta de enlace); nunca una VPN. */
   ips: string[];
+  /** Lo mismo, con el adaptador de cada una (para dejar elegir con un texto claro). */
+  redes: RedLocal[];
   sitios: SitioCompartidoLan[];
   /** Perfil de cada red según Windows (`null`: no se pudo leer). Una red pública merece un aviso. */
   perfiles: Record<string, 'privado' | 'publico' | 'dominio' | null>;
@@ -1958,6 +1967,11 @@ export interface ApiEntorno {
   /** Compartir sitios en la red local y entregar la CA al móvil (D25). */
   lan: {
     estado(): Promise<EstadoLan>;
+    /**
+     * Las direcciones de este equipo en las que puede entrar un teléfono de la misma red: la real
+     * primero (Wi-Fi o Ethernet con puerta de enlace), sin las de VPN ni máquinas virtuales.
+     */
+    redes(): Promise<RedLocal[]>;
     /** Expone el sitio a la red local: exige la confirmación del diálogo. */
     activar(
       sitioId: string,
@@ -3578,9 +3592,17 @@ export interface ApiEntorno {
     ): Promise<ResultadoGuardarPdf>;
     /**
      * Reemplaza el PDF que se abrió (la ruta de `abrir`): exige `confirmado === true`, deja antes
-     * una copia del original en la carpeta de datos y escribe de forma atómica.
+     * una copia del original en la carpeta de datos y escribe de forma atómica. `huella` es la que
+     * devolvió `abrir` (o el último reemplazo): si otro programa cambió, movió o borró el archivo
+     * desde entonces, no se toca nada y responde `cambiado`; reemplazar de todos modos exige
+     * `sobrescribirCambiado: true`.
      */
-    reemplazar(ruta: string, datos: Uint8Array, confirmado: true): Promise<ResultadoGuardarPdf>;
+    reemplazar(
+      ruta: string,
+      datos: Uint8Array,
+      confirmado: true,
+      opciones: { huella: HuellaArchivo; sobrescribirCambiado?: true },
+    ): Promise<ResultadoReemplazarPdf>;
     /** Firmas guardadas para reutilizar (imágenes PNG, solo en este equipo). */
     firmas(): Promise<FirmaGuardada[]>;
     guardarFirma(nombre: string, pngBase64: string): Promise<FirmaGuardada>;
@@ -3899,6 +3921,8 @@ export interface ApiEntorno {
       duracionMin: DuracionCompartir,
       confirmado: true,
       subir?: { maxArchivoMb: number; maxTotalMb: number } | null,
+      /** La red elegida (una de `lan.redes`); sin ella, la primera: la red real. */
+      ip?: string | null,
     ): Promise<EstadoCompartirFtp>;
     /** «Dejar de compartir»: cierra el FTP y corta las sesiones abiertas. */
     detener(): Promise<EstadoCompartirFtp>;
@@ -4501,6 +4525,7 @@ export const RUTAS_IPC = [
   'ftp.url',
   'ftp.redLocal',
   'lan.estado',
+  'lan.redes',
   'lan.activar',
   'lan.desactivar',
   'lan.comandoFirewall',

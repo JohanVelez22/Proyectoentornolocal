@@ -17,6 +17,8 @@ export const editoresTr: TextosEditores = {
     'pdfeditor.salida_invalida': 'Sonuç geçerli bir PDF değil: hiçbir şey kaydedilmedi.',
     'pdfeditor.sin_confirmar':
       'Özgün PDF’nin değiştirilmesi onay gerektirir: yeni bir dosya için «Farklı kaydet» seçeneğini kullanın.',
+    'pdfeditor.archivo_cambiado':
+      'PDF açıldıktan sonra düzenleyicinin dışında değişti. Bir kopya kaydedin, yeniden yükleyin veya değiştirmeyi onaylayın.',
     'pdfeditor.lectura_fallo': 'PDF okunamadı ({codigo}).',
     'pdfeditor.copia_fallo': 'Yedek kopya oluşturulamadı ({codigo}); hiçbir şey kaydedilmedi.',
     'pdfeditor.escritura_fallo': 'PDF kaydedilemedi ({codigo}). Özgün dosyaya dokunulmadı.',

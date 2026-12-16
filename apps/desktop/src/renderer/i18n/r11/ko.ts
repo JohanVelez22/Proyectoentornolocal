@@ -7,6 +7,22 @@ export const r11Ko: TextosR11 = {
       '두 번 클릭하거나 Enter를 누르거나, 이미 선택된 경우 한 번 클릭하여 텍스트를 편집합니다',
     editarTexto: '텍스트 편집',
     editarTextoAyuda: '선택한 텍스트나 메모에 입력합니다(두 번 클릭이나 Enter로도 가능합니다)',
+    cambiadoTitulo: 'PDF가 편집기 밖에서 변경되었습니다',
+    cambiadoTexto: (nombre: string) =>
+      `여기에서 연 뒤에 다른 프로그램이 ${nombre} 파일을 변경하거나 옮기거나 삭제했습니다. 아직 아무것도 저장되지 않았습니다. 지금 바꾸면 그 변경 내용이 사라집니다.`,
+    cambiadoOpciones:
+      '가장 안전한 방법은 작업 내용을 사본으로 저장하는 것입니다. “다시 불러오기”는 지금 디스크에 있는 내용을 가져오고 여기에서 편집한 내용을 버립니다. “그래도 바꾸기”는 지금 디스크에 있는 내용의 사본을 먼저 저장합니다.',
+    cambiadoCopia: '사본으로 저장…',
+    cambiadoRecargar: '다시 불러오기',
+    cambiadoReemplazar: '그래도 바꾸기',
+  },
+  redes: {
+    tipos: { wifi: 'Wi-Fi', ethernet: '유선', otro: '다른 네트워크' },
+    recomendada: '권장',
+    sinSalida: '인터넷 연결 없음',
+    elegir: '이 컴퓨터는 여러 네트워크에 연결되어 있습니다. 휴대폰도 연결된 네트워크를 선택하세요.',
+    consejo:
+      '휴대폰은 이 컴퓨터와 같은 Wi-Fi 네트워크에 연결되어 있어야 합니다(모바일 데이터나 게스트 네트워크는 안 됩니다). VPN 주소는 표시하지 않습니다. 휴대폰에서 접속할 수 없기 때문입니다.',
   },
   disco: {
     progreso: (hechas: number, total: number) => `${total}개 범주 중 ${hechas}개 확인함`,

@@ -7,6 +7,22 @@ export const r11En: TextosR11 = {
       'Double-click, press Enter, or click once more if it is already selected to edit the text',
     editarTexto: 'Edit text',
     editarTextoAyuda: 'Type in the selected text or note (also with double-click or Enter)',
+    cambiadoTitulo: 'The PDF changed outside the editor',
+    cambiadoTexto: (nombre: string) =>
+      `Another program changed, moved, or deleted ${nombre} since you opened it here. Nothing has been saved yet: if you replace it now, that change is lost.`,
+    cambiadoOpciones:
+      'The safest choice is to save your work as a copy. “Reload” brings in what is on disk now and discards what you edited here. “Replace anyway” first saves a copy of what is on disk now.',
+    cambiadoCopia: 'Save as a copy…',
+    cambiadoRecargar: 'Reload',
+    cambiadoReemplazar: 'Replace anyway',
+  },
+  redes: {
+    tipos: { wifi: 'Wi-Fi', ethernet: 'Wired', otro: 'Other network' },
+    recomendada: 'recommended',
+    sinSalida: 'no internet access',
+    elegir: 'This computer is on several networks. Choose the one your phone is also on.',
+    consejo:
+      'Your phone must be on the same Wi-Fi network as this computer (not on mobile data or the guest network). VPN addresses are not offered: your phone cannot reach them.',
   },
   disco: {
     progreso: (hechas: number, total: number) => `${hechas} of ${total} categories checked`,

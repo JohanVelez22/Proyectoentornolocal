@@ -7,6 +7,8 @@ import {
   readFileSync,
   readdirSync,
   realpathSync,
+  rmSync,
+  utimesSync,
   writeFileSync,
 } from 'node:fs';
 import path from 'node:path';
@@ -141,6 +143,106 @@ describe('EditorPdf: guardar', () => {
     expect(r.copia!.startsWith(path.join(datos, 'pdf-copias'))).toBe(true);
     expect(readFileSync(r.copia!, 'latin1')).toBe(PDF_MINIMO);
     expect(readFileSync(original, 'latin1')).toContain('% editado');
+  });
+
+  it('si otro programa cambió el PDF desde que se abrió, reemplazar avisa y no toca nada', async () => {
+    const { editor, pdf, datos, codigo } = await escenario();
+    const original = pdf('o.pdf');
+    const abierto = await editor.abrir(original);
+    expect(abierto.huella).toMatchObject({ tamano: PDF_MINIMO.length });
+    expect(abierto.huella.hash).toMatch(/^[0-9a-f]{64}$/);
+    // Otro programa (el lector de PDF, la nube…) lo guarda con otro contenido.
+    const deOtro = PDF_MINIMO + '% lo guardo otro programa\n';
+    writeFileSync(original, deOtro);
+    const mio = Buffer.from(PDF_MINIMO + '% editado aqui\n');
+    for (const o of [
+      { confirmadoSobrescribir: true },
+      { confirmadoSobrescribir: true, huella: abierto.huella },
+      { confirmadoSobrescribir: true, huella: abierto.huella, sobrescribirCambiado: false },
+    ]) {
+      expect(await codigo(editor.guardar(original, mio, o))).toBe('pdfeditor.archivo_cambiado');
+    }
+    expect(readFileSync(original, 'latin1')).toBe(deOtro);
+    expect(existsSync(path.join(datos, 'pdf-copias'))).toBe(false);
+    expect(readdirSync(path.dirname(original)).filter((n) => n.includes('.pel-tmp-'))).toEqual([]);
+
+    // A sabiendas se reemplaza, y la copia previa es lo que el OTRO programa había guardado.
+    const r = await editor.guardar(original, mio, {
+      confirmadoSobrescribir: true,
+      huella: abierto.huella,
+      sobrescribirCambiado: true,
+    });
+    expect(r.sobrescribioOriginal).toBe(true);
+    expect(readFileSync(r.copia!, 'latin1')).toBe(deOtro);
+    expect(readFileSync(original, 'latin1')).toContain('% editado aqui');
+    // Lo escrito es ahora lo conocido: el siguiente reemplazo ya no avisa.
+    expect(r.huella).toMatchObject({ tamano: mio.length });
+    const otra = await editor.guardar(original, Buffer.from(PDF_MINIMO + '% dos\n'), {
+      confirmadoSobrescribir: true,
+      huella: r.huella!,
+    });
+    expect(otra.sobrescribioOriginal).toBe(true);
+  });
+
+  it('un cambio del mismo tamaño también se detecta; uno solo de fecha no es un cambio', async () => {
+    const { editor, pdf, codigo } = await escenario();
+    const original = pdf('o.pdf', PDF_MINIMO + '% aaaa\n');
+    const abierto = await editor.abrir(original);
+    const despues = new Date(Date.now() + 60_000);
+    utimesSync(original, despues, despues);
+    const r = await editor.guardar(original, Buffer.from(PDF_MINIMO + '% uno\n'), {
+      confirmadoSobrescribir: true,
+      huella: abierto.huella,
+    });
+    expect(r.sobrescribioOriginal).toBe(true);
+    writeFileSync(original, PDF_MINIMO + '% dos\n');
+    expect(
+      await codigo(
+        editor.guardar(original, Buffer.from(PDF_MINIMO + '% tres\n'), {
+          confirmadoSobrescribir: true,
+          huella: r.huella!,
+        }),
+      ),
+    ).toBe('pdfeditor.archivo_cambiado');
+  });
+
+  it('si el original se borró o se movió, reemplazar también avisa (y a sabiendas lo vuelve a crear)', async () => {
+    const { editor, pdf, codigo } = await escenario();
+    const original = pdf('o.pdf');
+    const abierto = await editor.abrir(original);
+    rmSync(original);
+    const mio = Buffer.from(PDF_MINIMO + '% editado\n');
+    const o = { confirmadoSobrescribir: true, huella: abierto.huella };
+    expect(await codigo(editor.guardar(original, mio, o))).toBe('pdfeditor.archivo_cambiado');
+    expect(existsSync(original)).toBe(false);
+    const r = await editor.guardar(original, mio, { ...o, sobrescribirCambiado: true });
+    expect(r.copia).toBeNull();
+    expect(readFileSync(original, 'latin1')).toContain('% editado');
+  });
+
+  it('una huella que este proceso no entregó para esa ruta cuenta como cambiado', async () => {
+    const { editor, pdf, codigo } = await escenario();
+    const original = pdf('o.pdf');
+    const otro = pdf('otro.pdf', PDF_MINIMO + '% otro\n');
+    await editor.abrir(original);
+    const ajena = (await editor.abrir(otro)).huella;
+    const mio = Buffer.from(PDF_MINIMO + '% editado\n');
+    for (const huella of [ajena, { tamano: 1, mtimeMs: 1, hash: 'x' }, null, 'no'] as unknown[]) {
+      expect(
+        await codigo(
+          editor.guardar(original, mio, { confirmadoSobrescribir: true, huella: huella as never }),
+        ),
+      ).toBe('pdfeditor.archivo_cambiado');
+    }
+    expect(readFileSync(original, 'latin1')).toBe(PDF_MINIMO);
+    // La ventana quedó con un documento más viejo que lo último abierto (otra lectura de la misma
+    // ruta): su huella sigue valiendo solo si el disco sigue igual que ESE documento.
+    const vieja = (await editor.abrir(original)).huella;
+    writeFileSync(original, PDF_MINIMO + '% por fuera\n');
+    await editor.abrir(original);
+    expect(
+      await codigo(editor.guardar(original, mio, { confirmadoSobrescribir: true, huella: vieja })),
+    ).toBe('pdfeditor.archivo_cambiado');
   });
 
   it('sobrescribir otro archivo que ya existía también guarda copia, sin la confirmación del original', async () => {

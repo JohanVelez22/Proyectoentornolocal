@@ -17,6 +17,8 @@ export const editoresEn: TextosEditores = {
     'pdfeditor.salida_invalida': 'The result is not a valid PDF: nothing was saved.',
     'pdfeditor.sin_confirmar':
       'Replacing the original PDF requires confirmation: choose “Save as” for a new file.',
+    'pdfeditor.archivo_cambiado':
+      'The PDF changed outside the editor since it was opened. Save a copy, reload it, or confirm replacing it.',
     'pdfeditor.lectura_fallo': 'The PDF could not be read ({codigo}).',
     'pdfeditor.copia_fallo': 'The backup copy could not be made ({codigo}); nothing was saved.',
     'pdfeditor.escritura_fallo':

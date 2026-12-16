@@ -199,11 +199,19 @@ export const SCRIPT_ADAPTADORES = [
   SALIDA_BASE64,
 ].join('\n');
 
-/** Tipos de interfaz de IANA que son túneles: PPP (23) y túnel (131). */
-const TIPOS_TUNEL = new Set([23, 131]);
-/** Nombres o descripciones de VPN y túneles (los clientes de VPN suelen declararse como Ethernet). */
-const NOMBRE_TUNEL =
-  /vpn|t[uú]nel|tunnel|\btun\d*\b|\btap\b|wintun|wireguard|openvpn|nordlynx|tailscale|zerotier|\bppp\b|\bwan miniport\b/i;
+/**
+ * Tipos de interfaz de IANA que son túneles: PPP (23), túnel (131) y «propietario virtual» (53),
+ * el de Wintun y WireGuard (OpenVPN, NordLynx, Proton, Mullvad…) y el de AnyConnect.
+ */
+const TIPOS_TUNEL = new Set([23, 53, 131]);
+/**
+ * Nombres y descripciones de adaptadores de VPN y de redes superpuestas. Muchas no llevan «vpn»:
+ * WireGuard, OpenVPN (TAP/Wintun), NordLynx, Cisco AnyConnect, FortiClient, GlobalProtect (PANGP),
+ * Proton, Mullvad… Los clientes de VPN suelen declararse como Ethernet. También lo usan «Su conexión»
+ * (`conexionRed.ts`) y la red local (`red/lan.ts`), para no ofrecer esas direcciones al teléfono.
+ */
+export const NOMBRE_VPN =
+  /vpn|wireguard|\bwg\d*\b|openvpn|\bovpn|tap-windows|\btap\d*\b|wintun|\b(tun|utun|ppp|ipsec)\d*\b|\bgpd\d+\b|nordlynx|anyconnect|cisco secure client|fortinet|forticlient|fortissl|globalprotect|pangp|proton|mullvad|lightway|surfshark|cyberghost|windscribe|tunnelbear|private internet access|\bwarp\b|zscaler|pulse secure|juniper|sonicwall|netextender|check ?point|softether|hamachi|tailscale|zerotier|netbird|twingate|wan miniport|l2tp|pptp|sstp|ikev2|t[uú]nel|tunnel/i;
 
 export function interpretarAdaptadores(salida: string): AdaptadorRed[] | null {
   const lista = decodificarLista(salida);
@@ -225,7 +233,7 @@ export function interpretarAdaptadores(salida: string): AdaptadorRed[] | null {
       predeterminado: x['d'] === true,
       perfil: interpretarPerfilRed(texto(x['c'])),
       ...(TIPOS_TUNEL.has(entero(x['t']) ?? 0) ||
-      NOMBRE_TUNEL.test(`${texto(x['n'])} ${texto(x['x'])}`)
+      NOMBRE_VPN.test(`${texto(x['n'])} ${texto(x['x'])}`)
         ? { tunel: true }
         : {}),
       ...(esPrivadaRfc1918(puerta) ? { puerta } : {}),

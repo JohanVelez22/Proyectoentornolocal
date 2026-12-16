@@ -26,6 +26,8 @@ export const editoresRu: TextosEditores = {
     'pdfeditor.salida_invalida': 'Результат не является корректным PDF: ничего не сохранено.',
     'pdfeditor.sin_confirmar':
       'Для замены исходного PDF требуется подтверждение: выберите «Сохранить как», чтобы создать новый файл.',
+    'pdfeditor.archivo_cambiado':
+      'PDF изменился вне редактора с момента открытия. Сохраните копию, загрузите его заново или подтвердите замену.',
     'pdfeditor.lectura_fallo': 'Не удалось прочитать PDF ({codigo}).',
     'pdfeditor.copia_fallo': 'Не удалось создать резервную копию ({codigo}); ничего не сохранено.',
     'pdfeditor.escritura_fallo': 'Не удалось сохранить PDF ({codigo}). Исходный файл не изменён.',

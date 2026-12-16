@@ -2048,6 +2048,8 @@ const TABLA: Record<RutaIpc, Manejador> = {
   'ftp.redLocal': (n, _s, valor) => n.ftpRedLocal(booleano(valor, 'redLocal')),
   // Red local (D25): compartir expone el sitio a toda la red; el núcleo exige la confirmación.
   'lan.estado': (n) => n.lan.estado(),
+  // Las redes de este equipo en las que puede entrar el teléfono: la real primero y sin VPN.
+  'lan.redes': (n) => n.redesLocales(),
   'lan.activar': (n, _s, id, confirmacion) =>
     n.lan.activar(idNoVacio(id), confirmacionLan(confirmacion)),
   'lan.desactivar': (n, _s, id) => n.lan.desactivar(idNoVacio(id)),
@@ -4325,10 +4327,18 @@ const TABLA: Record<RutaIpc, Manejador> = {
     const v = validarGuardarPdf(destino, datos, opciones, s.elegidas);
     return n.guardarPdfEditor(v.destino, v.datos, v.opciones);
   },
-  // Reemplazar el original: sin diálogo, sobre la ruta que se abrió, con confirmación exacta y copia previa.
-  'editorPdf.reemplazar': (n, s, ruta, datos, confirmado) => {
-    const v = validarReemplazarPdf(ruta, datos, confirmado, s.elegidas);
-    return n.guardarPdfEditor(v.ruta, v.datos, v.opciones);
+  // Reemplazar el original: sin diálogo, sobre la ruta que se abrió, con confirmación exacta y copia
+  // previa. Si otro programa cambió el archivo desde que se abrió, sale como resultado tipado (el
+  // código de un error no cruza el puente del preload) y la ventana ofrece qué hacer.
+  'editorPdf.reemplazar': async (n, s, ruta, datos, confirmado, opciones) => {
+    const v = validarReemplazarPdf(ruta, datos, confirmado, opciones, s.elegidas);
+    try {
+      return { estado: 'guardado', ...(await n.guardarPdfEditor(v.ruta, v.datos, v.opciones)) };
+    } catch (e) {
+      if (e instanceof ErrorWolf && e.codigo === 'pdfeditor.archivo_cambiado')
+        return { estado: 'cambiado' };
+      throw e;
+    }
   },
   'editorPdf.firmas': (n) => n.listarFirmasPdf(),
   'editorPdf.guardarFirma': (n, _s, nombre, png) => {
@@ -4441,13 +4451,15 @@ const TABLA: Record<RutaIpc, Manejador> = {
   // ---- Compartir en la red local por FTP (ronda usuario): la ruta sale del mismo diálogo ----
   'compartirFtp.estado': (n) => n.compartirFtp.estado(),
   'compartirFtp.accesos': (n) => n.compartirFtp.accesos(),
-  'compartirFtp.iniciar': (n, s, ruta, duracion, confirmacion, subir) => {
+  // `ip`: la red en la que la persona eligió compartir (el núcleo exige que sea una de las suyas).
+  'compartirFtp.iniciar': (n, s, ruta, duracion, confirmacion, subir, ip) => {
     const topes = recibirCompartir(subir);
     return n.compartirFtp.iniciar({
       ruta: s.elegidas.exigir(ruta, 'carpeta', 'compartir'),
       duracionMin: enteroPositivo(duracion, 'duración'),
       confirmado: confirmado(confirmacion),
       ...(topes ? { subir: topes } : {}),
+      ...(ip === undefined || ip === null ? {} : { ip: ipv4(ip) }),
     });
   },
   'compartirFtp.detener': (n) => n.compartirFtp.detener(),

@@ -26,6 +26,8 @@ export const editoresPl: TextosEditores = {
     'pdfeditor.salida_invalida': 'Wynik nie jest prawidłowym plikiem PDF: nic nie zapisano.',
     'pdfeditor.sin_confirmar':
       'Zastąpienie oryginalnego pliku PDF wymaga potwierdzenia: wybierz «Zapisz jako», aby utworzyć nowy plik.',
+    'pdfeditor.archivo_cambiado':
+      'Plik PDF zmienił się poza edytorem od chwili otwarcia. Zapisz kopię, wczytaj go ponownie lub potwierdź zastąpienie.',
     'pdfeditor.lectura_fallo': 'Nie udało się odczytać pliku PDF ({codigo}).',
     'pdfeditor.copia_fallo': 'Nie udało się utworzyć kopii zapasowej ({codigo}); nic nie zapisano.',
     'pdfeditor.escritura_fallo':

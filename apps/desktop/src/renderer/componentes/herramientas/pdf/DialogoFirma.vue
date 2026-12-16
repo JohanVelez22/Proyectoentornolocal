@@ -9,6 +9,7 @@ import type { Punto } from '../../../utilidades/pdfEditor/geometria';
 import {
   aBase64,
   deBase64,
+  dimensionesPng,
   firmaEscrita,
   FUENTES_FIRMA,
   lienzoAImagen,
@@ -179,11 +180,18 @@ async function usar(): Promise<void> {
 
 function usarGuardada(f: FirmaGuardada): void {
   const datos = deBase64(f.png);
+  // El tamaño real de la firma guardada (su proporción): antes iba siempre como 300×100 y una
+  // firma más alta o más alargada se deformaba al colocarla.
+  const medida = dimensionesPng(datos);
+  if (!medida) {
+    error.value = t.imagenInvalida;
+    return;
+  }
   emit('usar', {
     datos,
     formato: 'png',
-    ancho: 300,
-    alto: 100,
+    ancho: medida.ancho,
+    alto: medida.alto,
     url: urlDeDatos(datos, 'image/png'),
   });
   emit('update:mostrar', false);

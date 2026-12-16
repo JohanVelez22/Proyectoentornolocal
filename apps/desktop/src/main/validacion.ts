@@ -3092,18 +3092,45 @@ export function validarGuardarPdf(
 
 /**
  * Reemplazar el PDF original (P7): la ruta es la del PDF que se abrió (propósito `pdf`, nunca una
- * inventada por la ventana) y la confirmación debe ser exactamente `true`.
+ * inventada por la ventana) y la confirmación debe ser exactamente `true`. Va con la huella del
+ * documento que la ventana tiene abierto (el núcleo comprueba que la entregó él y que el archivo
+ * sigue igual); reemplazar aunque haya cambiado por fuera es otra confirmación, también `true`
+ * exacto.
  */
 export function validarReemplazarPdf(
   ruta: unknown,
   datos: unknown,
   confirmado: unknown,
+  opciones: unknown,
   elegidas: RutasElegidas,
 ): { ruta: string; datos: Uint8Array; opciones: OpcionesGuardarPdf } {
+  const r = elegidas.exigir(ruta, 'archivo', 'pdf');
+  const o = objetoPlano<Record<string, unknown>>(opciones, 'pdf');
+  soloClaves(o, ['huella', 'sobrescribirCambiado'], 'pdf');
+  const h = objetoPlano<Record<string, unknown>>(o['huella'], 'huella');
+  soloClaves(h, ['tamano', 'mtimeMs', 'hash'], 'huella');
+  const { tamano, mtimeMs, hash } = h;
+  if (
+    typeof tamano !== 'number' ||
+    !Number.isSafeInteger(tamano) ||
+    tamano < 0 ||
+    typeof mtimeMs !== 'number' ||
+    !Number.isFinite(mtimeMs) ||
+    typeof hash !== 'string' ||
+    !/^[0-9a-f]{64}$/.test(hash)
+  ) {
+    throw new Error('Argumento no válido: huella');
+  }
   return {
-    ruta: elegidas.exigir(ruta, 'archivo', 'pdf'),
+    ruta: r,
     datos: bytesPdf(datos),
-    opciones: { confirmadoSobrescribir: confirmado === true },
+    opciones: {
+      confirmadoSobrescribir: confirmado === true,
+      huella: { tamano, mtimeMs, hash },
+      ...(o['sobrescribirCambiado'] === undefined
+        ? {}
+        : { sobrescribirCambiado: o['sobrescribirCambiado'] === true }),
+    },
   };
 }
 

@@ -16,6 +16,8 @@ export const editoresHi: TextosEditores = {
     'pdfeditor.no_es_pdf': 'यह फ़ाइल PDF नहीं है।',
     'pdfeditor.salida_invalida': 'परिणाम मान्य PDF नहीं है: कुछ भी सहेजा नहीं गया।',
     'pdfeditor.sin_confirmar': 'मूल PDF को बदलने के लिए पुष्टि आवश्यक है: नई फ़ाइल के लिए «इस रूप में सहेजें» चुनें।',
+    'pdfeditor.archivo_cambiado':
+      'खोलने के बाद से PDF संपादक के बाहर बदल गई है। एक प्रति सहेजें, उसे फिर से लोड करें या बदलने की पुष्टि करें।',
     'pdfeditor.lectura_fallo': 'PDF पढ़ी नहीं जा सकी ({codigo})।',
     'pdfeditor.copia_fallo': 'बैकअप प्रति नहीं बनाई जा सकी ({codigo}); कुछ भी सहेजा नहीं गया।',
     'pdfeditor.escritura_fallo': 'PDF सहेजी नहीं जा सकी ({codigo})। मूल फ़ाइल में कोई बदलाव नहीं हुआ।',
