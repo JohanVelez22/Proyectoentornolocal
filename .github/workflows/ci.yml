@@ -77,7 +77,8 @@ jobs:
         run: |
           $herr = Join-Path $env:RUNNER_TEMP 'asistentes-cli'
           npm install --prefix "$herr" --no-audit --no-fund @anthropic-ai/claude-code@2.1.348 @openai/codex@0.178.0
-          node apps/desktop/scripts/probar-asistentes.mjs --claude "$herr\node_modules\.bin\claude.cmd" --codex "$herr\node_modules\.bin\codex.cmd"
+          $bin = Join-Path $herr 'node_modules\.bin'
+          ./scripts/ci-sin-admin.ps1 -Nombre asistentes -Orden "node apps/desktop/scripts/probar-asistentes.mjs --claude `"$bin\claude.cmd`" --codex `"$bin\codex.cmd`""
       # El ejecutor es un Windows recién creado: instalar, abrir, desinstalar y actualizar desde la
       # última versión pública.
       - name: Prueba del instalador (solo Windows)
@@ -113,4 +114,4 @@ jobs:
       - name: Respaldos y cambio de versión (PostgreSQL)
         if: always()
         shell: pwsh
-        run: ./packages/core/scripts/probar-pg-sin-admin.ps1
+        run: ./scripts/ci-sin-admin.ps1 -Nombre pg -Carpeta packages/core -Orden 'npx vitest run bd-servidores-reales nueva-rama-real -t PostgreSQL'
