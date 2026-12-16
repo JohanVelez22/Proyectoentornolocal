@@ -100,6 +100,8 @@ export function terminalDe(clave: number): Xterm | undefined {
 function aplicarEstado(e: EstadoTerminal): void {
   const s = sesionPorId(e.id);
   if (!s) return;
+  // Al caerse la conexión el núcleo ya informa «sin grabar»: se mira si se estaba grabando ANTES.
+  const grababa = s.grabando;
   s.fase = e.fase;
   s.grabando = e.grabando;
   if (e.grabacionLlena) {
@@ -115,7 +117,7 @@ function aplicarEstado(e: EstadoTerminal): void {
     s.error = e.error ?? null;
     s.huella = e.huella ?? null;
     s.huellaAnterior = e.huellaAnterior ?? null;
-    if (s.grabando) s.grabacionPendiente = true;
+    if (grababa || s.grabando) s.grabacionPendiente = true;
     s.grabando = false;
   }
 }
@@ -310,6 +312,9 @@ export async function reconectar(
   const s = sesionPorClave(clave);
   const x = terminales.get(clave);
   if (!s || !x) return;
+  // Cerrar la sesión anterior borra en el núcleo lo grabado sin guardar: primero se guarda o se
+  // descarta (el aviso «Hay una grabación sin guardar» está junto al botón).
+  if (s.grabacionPendiente) return;
   const anterior = s.id;
   if (anterior)
     await api()

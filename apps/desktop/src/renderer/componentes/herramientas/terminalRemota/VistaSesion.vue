@@ -249,6 +249,8 @@ function cerrar(): void {
         size="small"
         ghost
         data-testid="tr-reconectar"
+        :disabled="sesion.grabacionPendiente"
+        :title="sesion.grabacionPendiente ? t.grabacionPendiente : undefined"
         @click="volverAConectar()"
       >
         {{ t.reconectar }}
