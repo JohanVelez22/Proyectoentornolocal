@@ -117,7 +117,17 @@ export async function leerBaseDelProyecto(carpeta: string): Promise<BaseConServi
     if (texto !== null) for (const [k, v] of leerVariablesEnv(texto)) variables.set(k, v);
   }
   const base = baseDeVariables(variables);
-  if (!base) return null;
+  return base ? { ...base, ...servidorDeVariables(variables) } : null;
+}
+
+/**
+ * Servidor que declaran las variables de un `.env`: `database.default.*` (CodeIgniter 4), `DB_HOST`
+ * y `DB_PORT`, o el de `DATABASE_URL` si no hay host aparte. null = no lo declara.
+ */
+export function servidorDeVariables(variables: Map<string, string>): {
+  host: string | null;
+  puerto: number | null;
+} {
   let host = (variables.get('database.default.hostname') ?? variables.get('DB_HOST') ?? '').trim();
   let puerto = Number.parseInt(
     (variables.get('database.default.port') ?? variables.get('DB_PORT') ?? '').trim(),
@@ -133,5 +143,5 @@ export async function leerBaseDelProyecto(carpeta: string): Promise<BaseConServi
       // URL ilegible: sin servidor declarado.
     }
   }
-  return { ...base, host: host || null, puerto: Number.isInteger(puerto) ? puerto : null };
+  return { host: host || null, puerto: Number.isInteger(puerto) ? puerto : null };
 }

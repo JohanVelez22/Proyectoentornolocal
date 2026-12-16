@@ -199,6 +199,10 @@ const api: ApiEntorno = {
     planActualizar: (id) => invocar('servicios.planActualizar', id),
     actualizar: (id, v, o) => invocar('servicios.actualizar', id, v, o),
     nuevaRama: (s, v, o) => invocar('servicios.nuevaRama', s, v, o),
+    planEnvTraslado: (sitio, origen, destino) =>
+      invocar('servicios.planEnvTraslado', sitio, origen, destino),
+    aplicarEnvTraslado: (sitio, origen, destino, o) =>
+      invocar('servicios.aplicarEnvTraslado', sitio, origen, destino, o),
     predeterminada: (s, v) => invocar('servicios.predeterminada', s, v),
     respaldosDatos: (s) => invocar('servicios.respaldosDatos', s),
     borrarRespaldoDatos: (r, c) => invocar('servicios.borrarRespaldoDatos', r, c),

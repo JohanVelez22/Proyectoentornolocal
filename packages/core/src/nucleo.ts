@@ -231,7 +231,8 @@ import {
 import { relacionarBases, type RelacionBaseProyecto } from './bd/relacionProyectos';
 
 export { LIMITE_ENV_BYTES } from './bd/baseProyecto';
-import { nombreEjecutable, rutaDentroDe } from './plataforma/sistema';
+import { nombreEjecutable, rutaDentroDe, sistemaActual } from './plataforma/sistema';
+import { EnvTraslado, type PlanEnvTraslado, type ResultadoEnvTraslado } from './bd/envTraslado';
 import type { Ejecutor, Plataforma } from './plataforma/tipos';
 import { ejecutorPorDefecto, PlataformaWindows } from './plataforma/win';
 import { paginaAnsiDelSistema } from './plataforma/paginaAnsiWin';
@@ -3775,6 +3776,41 @@ export class Nucleo {
     o: { copiarDesde?: IdInstancia; confirmarSinHuella?: true } = {},
   ): Promise<ResultadoNuevaRama> {
     return this.servicios.datos.nuevaRama(servicio, version, o);
+  }
+
+  private envTrasladoRef?: EnvTraslado;
+  private get envTraslado(): EnvTraslado {
+    this.envTrasladoRef ??= new EnvTraslado({
+      sitios: () => this.sitios.listar(),
+      instancias: () => this.listaInstancias(),
+      bases: async (id) => (await this.bd.listar(id as ObjetivoBd)).map((b) => b.nombre),
+      carpetaRespaldos: () => this.rutas.respaldosEnv(),
+      // MySQL y MariaDB toman `localhost` como «por el socket» fuera de Windows.
+      hostTcp: sistemaActual() !== 'win32',
+    });
+    return this.envTrasladoRef;
+  }
+
+  /**
+   * Tras un cambio de versión: qué cambiaría en el `.env` del proyecto para que use la instancia
+   * nueva (archivo, líneas, valor anterior y nuevo con la clave tapada). No escribe nada.
+   */
+  planEnvTraslado(
+    sitioId: string,
+    origen: IdInstancia,
+    destino: IdInstancia,
+  ): Promise<PlanEnvTraslado> {
+    return this.envTraslado.plan(sitioId, origen, destino);
+  }
+
+  /** Escribe ese cambio: exige `confirmado` y la huella de la vista previa. Deja copia previa. */
+  aplicarEnvTraslado(
+    sitioId: string,
+    origen: IdInstancia,
+    destino: IdInstancia,
+    o: { confirmado: true; huella: string },
+  ): Promise<ResultadoEnvTraslado> {
+    return this.envTraslado.aplicar(sitioId, origen, destino, o);
   }
 
   /** Borra una copia que dejaron las actualizaciones (nunca la carpeta de datos actual). */

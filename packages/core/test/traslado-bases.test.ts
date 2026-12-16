@@ -116,10 +116,46 @@ describe('traslado de una base de MySQL o MariaDB', () => {
     ]);
     expect(r.recreados).toBe(1);
     expect(r.avisos).toHaveLength(2);
-    expect(r.avisos[0]).toMatch(/el disparador antes.*No hay que hacer nada/);
-    expect(r.avisos[1]).toMatch(
+    expect(r.avisos[0]!.texto).toMatch(/el disparador antes.*No hay que hacer nada/);
+    expect(r.avisos[1]!.texto).toMatch(
       /el evento limpiar.*sigue en mysql@8\.0.*SHOW CREATE EVENT `limpiar`/,
     );
+    // El aviso viaja como dato: código y lo necesario para escribirlo en otro idioma.
+    expect(r.avisos[0]).toMatchObject({
+      codigo: 'traslado.recreados',
+      base: 'tienda',
+      objetos: [{ tipo: 'disparador', nombre: 'antes' }],
+      total: 1,
+      origen: NOMBRES.origen,
+      destino: NOMBRES.destino,
+    });
+    expect(r.avisos[1]).toMatchObject({
+      codigo: 'traslado.objeto_no_trasladado',
+      base: 'tienda',
+      objeto: { tipo: 'evento', nombre: 'limpiar' },
+      sql: 'SHOW CREATE EVENT `limpiar`',
+    });
+  });
+
+  it('una lista larga viaja acotada, con el total aparte', async () => {
+    const muchos = Array.from({ length: 11 }, (_, i) => ({
+      tipo: 'vista' as const,
+      nombre: `v${i}`,
+      crear: `CREATE VIEW \`v${i}\` AS select 1`,
+      modo: null,
+    }));
+    const { q } = falsa([]);
+    const r = await completarMysql(
+      q,
+      'tienda',
+      { motor: 'mysql', objetos: muchos, usuarios: [] },
+      NOMBRES,
+    );
+    const a = r.avisos[0]!;
+    if (a.codigo !== 'traslado.recreados') throw new Error(a.codigo);
+    expect(a.objetos).toHaveLength(8);
+    expect(a.total).toBe(11);
+    expect(a.texto).toContain('y 3 más');
   });
 
   it('un usuario que ya existe conserva su clave; uno que no se puede crear se nombra, sin su huella', async () => {
@@ -138,10 +174,19 @@ describe('traslado de una base de MySQL o MariaDB', () => {
     ]);
     const r = await completarMysql(falla.q, 'tienda', { ...inventario(), objetos: [] }, NOMBRES);
     expect(r.avisos).toHaveLength(1);
-    expect(r.avisos[0]).toMatch(
+    expect(r.avisos[0]!.texto).toMatch(
       /wolf_u_tienda@localhost.*no se pudo copiar a mysql@8\.4.*CREATE USER/,
     );
-    expect(r.avisos[0]).not.toContain(HUELLA_MYSQL);
+    expect(r.avisos[0]).toMatchObject({
+      codigo: 'traslado.usuario_no_copiado',
+      usuario: 'wolf_u_tienda@localhost',
+      destino: 'mysql@8.4',
+      sql: expect.stringMatching(
+        /^CREATE USER 'wolf_u_tienda'@'localhost' IDENTIFIED BY '…'; GRANT /,
+      ),
+    });
+    // Ni en el texto ni en ningún dato del aviso.
+    expect(JSON.stringify(r.avisos)).not.toContain(HUELLA_MYSQL);
   });
 
   it('dice qué cuenta falta cuando algo corre a nombre de una que no existe en el destino', async () => {
@@ -156,7 +201,14 @@ describe('traslado de una base de MySQL o MariaDB', () => {
       NOMBRES,
     );
     expect(r.avisos).toEqual([
-      expect.stringMatching(/a nombre de ana@%, que no existe en mysql@8\.4/),
+      {
+        codigo: 'traslado.definidores_sin_cuenta',
+        base: 'tienda',
+        cuentas: ['ana@%'],
+        total: 1,
+        destino: 'mysql@8.4',
+        texto: expect.stringMatching(/a nombre de ana@%, que no existe en mysql@8\.4/),
+      },
     ]);
   });
 });
@@ -166,8 +218,9 @@ describe('traslado de una base de PostgreSQL', () => {
   const inventario = (extra: Partial<InventarioPg> = {}): InventarioPg => ({
     motor: 'postgresql',
     objetos: [
-      { tipo: 'la tabla', nombre: 'public.clientes' },
-      { tipo: 'el índice', nombre: 'public.clientes_min' },
+      { tipo: 'tabla', nombre: 'public.clientes', tabla: null },
+      { tipo: 'indice', nombre: 'public.clientes_min', tabla: null },
+      { tipo: 'disparador', nombre: 'auditar', tabla: 'clientes' },
     ],
     dueno: { nombre: 'wolf_u_tienda', huella: HUELLA_PG, corriente: true },
     aislada: true,
@@ -193,8 +246,9 @@ describe('traslado de una base de PostgreSQL', () => {
     };
   };
   const todos = [
-    { tipo: 'la tabla', nombre: 'public.clientes' },
-    { tipo: 'el índice', nombre: 'public.clientes_min' },
+    { tipo: 'tabla', nombre: 'public.clientes', tabla: null },
+    { tipo: 'indice', nombre: 'public.clientes_min', tabla: null },
+    { tipo: 'disparador', nombre: 'auditar', tabla: 'clientes' },
   ];
 
   it('crea al dueño con la huella de su clave, le entrega la base y dice qué otro usuario falta', async () => {
@@ -208,11 +262,19 @@ describe('traslado de una base de PostgreSQL', () => {
     expect(a.admin.enviadas).toContain(`CREATE ROLE x PASSWORD '${HUELLA_PG}'`);
     expect(a.entregas).toEqual([['wolf_u_tienda', true]]);
     expect(r.avisos).toEqual([
-      expect.stringMatching(
-        /usaba también el usuario ana, que no existe en postgresql@17.*CREATE ROLE "ana" LOGIN/,
-      ),
+      {
+        codigo: 'traslado.pg_roles_sin_copiar',
+        base: 'tienda',
+        roles: ['ana'],
+        total: 1,
+        destino: 'postgresql@17',
+        sql: `CREATE ROLE "ana" LOGIN PASSWORD '…';`,
+        texto: expect.stringMatching(
+          /usaba también el usuario ana, que no existe en postgresql@17.*CREATE ROLE "ana" LOGIN/,
+        ),
+      },
     ]);
-    expect(r.avisos.join()).not.toContain('SCRAM');
+    expect(JSON.stringify(r.avisos)).not.toContain('SCRAM');
   });
 
   it('un dueño que ya existe conserva su clave; si es un rol con privilegios no recibe la base', async () => {
@@ -231,13 +293,13 @@ describe('traslado de una base de PostgreSQL', () => {
     );
     const rb = await completarPg(b.c, 'tienda', inventario({ otros: [] }), N);
     expect(b.entregas).toEqual([]);
-    expect(rb.avisos).toEqual([
+    expect(rb.avisos.map((x) => x.texto)).toEqual([
       expect.stringMatching(/wolf_u_tienda, dueño de la base tienda, no se pudo copiar/),
     ]);
   });
 
   it('el administrador como dueño no se toca, y lo que no llegó se nombra', async () => {
-    const a = acciones([], [todos[0]!]);
+    const a = acciones([], [todos[0]!, todos[2]!]);
     const r = await completarPg(
       a.c,
       'tienda',
@@ -246,10 +308,27 @@ describe('traslado de una base de PostgreSQL', () => {
     );
     expect(a.entregas).toEqual([]);
     expect(r.avisos).toEqual([
-      expect.stringMatching(
-        /no se trasladó el índice public\.clientes_min\. Sigue en postgresql@16/,
-      ),
+      {
+        codigo: 'traslado.pg_objetos_no_trasladados',
+        base: 'tienda',
+        objetos: [{ tipo: 'indice', nombre: 'public.clientes_min' }],
+        total: 1,
+        origen: 'postgresql@16',
+        destino: 'postgresql@17',
+        texto: expect.stringMatching(
+          /no se trasladó el índice public\.clientes_min\. Sigue en postgresql@16/,
+        ),
+      },
     ]);
+  });
+
+  it('un disparador que falta se nombra con su tabla, como dato y en la frase', async () => {
+    const a = acciones([], [todos[0]!, todos[1]!]);
+    const r = await completarPg(a.c, 'tienda', inventario({ dueno: null, otros: [] }), N);
+    expect(r.avisos[0]).toMatchObject({
+      objetos: [{ tipo: 'disparador', nombre: 'auditar', tabla: 'clientes' }],
+      texto: expect.stringContaining('el disparador auditar en clientes'),
+    });
   });
 
   it('si no se puede crear al dueño, el aviso dice cómo y no repite la huella', async () => {
@@ -267,9 +346,15 @@ describe('traslado de una base de PostgreSQL', () => {
     );
     const r = await completarPg(a.c, 'tienda', inventario({ otros: [] }), N);
     expect(r.avisos).toHaveLength(1);
-    expect(r.avisos[0]).toMatch(
+    expect(r.avisos[0]!.texto).toMatch(
       /CREATE ROLE "wolf_u_tienda" LOGIN PASSWORD '…'.*REASSIGN OWNED BY/,
     );
-    expect(r.avisos[0]).not.toContain('SCRAM');
+    expect(r.avisos[0]).toMatchObject({
+      codigo: 'traslado.pg_dueno_no_copiado',
+      usuario: 'wolf_u_tienda',
+      sql: `CREATE ROLE "wolf_u_tienda" LOGIN PASSWORD '…'; ALTER DATABASE "tienda" OWNER TO …;`,
+      sqlEnBase: expect.stringMatching(/^REASSIGN OWNED BY "[^"]+" TO …;$/),
+    });
+    expect(JSON.stringify(r.avisos)).not.toContain('SCRAM');
   });
 });

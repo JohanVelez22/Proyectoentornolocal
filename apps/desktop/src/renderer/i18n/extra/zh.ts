@@ -12,6 +12,7 @@ import { q8Zh } from '../q8/zh';
 import { q11Zh } from '../q11/zh';
 import { qa022Zh } from '../qa022/zh';
 import { r11Zh } from '../r11/zh';
+import { trasladoZh } from '../traslado/zh';
 import { p10Zh } from '../p10/zh';
 import { p4vozZh } from '../p4voz/zh';
 import { p4Zh } from '../p4/zh';
@@ -6376,6 +6377,7 @@ export const zhExtra: TextosParciales = {
   q11: q11Zh,
   qa022: qa022Zh,
   r11: r11Zh,
+  traslado: trasladoZh,
   p10: p10Zh,
   p4voz: p4vozZh,
   p4: p4Zh,

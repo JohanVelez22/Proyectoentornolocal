@@ -17,6 +17,7 @@ import { q8Fr } from './q8/fr';
 import { q11Fr } from './q11/fr';
 import { qa022Fr } from './qa022/fr';
 import { r11Fr } from './r11/fr';
+import { trasladoFr } from './traslado/fr';
 import { p10Fr } from './p10/fr';
 import { p4vozFr } from './p4voz/fr';
 import { p4Fr } from './p4/fr';
@@ -621,6 +622,19 @@ export const fr: Textos = {
         'pgvector n’est pas installé : utilisez « Installer pgvector » dans Bases de données.',
       'bd.usuario_privilegiado':
         'L’utilisateur {usuario} est un administrateur ou un rôle système : choisissez un utilisateur propre au projet.',
+      'bd.env_sin_confirmar': 'Confirmez la modification du .env avant qu’elle soit écrite.',
+      'bd.env_cambio':
+        'Le .env a changé depuis l’affichage de l’aperçu. Vérifiez de nouveau les modifications et confirmez encore une fois.',
+      'bd.env_enlace':
+        'Le .env de ce projet est un lien ou se trouve hors de son dossier. Il n’a pas été modifié : changez le port à la main.',
+      'bd.env_no_aplicable':
+        'Le .env de ce projet ne peut pas être modifié automatiquement. Changez le port à la main.',
+      'bd.env_no_confiado':
+        'Cochez "Je fais confiance à ce dépôt" dans le projet pour que WolfCore Dev puisse modifier son .env, ou changez le port à la main.',
+      'bd.env_instancias':
+        'Les instances indiquées ne sont pas deux instances différentes du même moteur.',
+      'bd.env_base_no_copiada':
+        'La base {base} n’est pas sur {destino}. Le .env n’a pas été modifié.',
       'bd.usuario_en_uso':
         'Un autre projet utilise déjà l’utilisateur {usuario} : son mot de passe n’est pas modifié pour ne pas le priver de connexion. Rien n’a été créé.',
       'bd.rol_sin_login':
@@ -12834,6 +12848,7 @@ export const fr: Textos = {
   q11: q11Fr,
   qa022: qa022Fr,
   r11: r11Fr,
+  traslado: trasladoFr,
   p10: p10Fr,
   p4voz: p4vozFr,
   p4: p4Fr,

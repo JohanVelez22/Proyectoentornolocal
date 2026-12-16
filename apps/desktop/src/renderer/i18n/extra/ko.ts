@@ -12,6 +12,7 @@ import { q8Ko } from '../q8/ko';
 import { q11Ko } from '../q11/ko';
 import { qa022Ko } from '../qa022/ko';
 import { r11Ko } from '../r11/ko';
+import { trasladoKo } from '../traslado/ko';
 import { p10Ko } from '../p10/ko';
 import { p4vozKo } from '../p4voz/ko';
 import { p4Ko } from '../p4/ko';
@@ -6790,6 +6791,7 @@ export const koExtra: TextosParciales = {
   q11: q11Ko,
   qa022: qa022Ko,
   r11: r11Ko,
+  traslado: trasladoKo,
   p10: p10Ko,
   p4voz: p4vozKo,
   p4: p4Ko,

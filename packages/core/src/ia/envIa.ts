@@ -241,8 +241,11 @@ function sello(f: Date): string {
   );
 }
 
-/** Lee un archivo de texto del proyecto; null si no existe. Se niega a seguir enlaces. */
-export async function leerArchivoProyecto(ruta: string): Promise<string | null> {
+/**
+ * Bytes de un archivo del proyecto, sin interpretar; null si no existe. Se niega a seguir enlaces
+ * (un `.env` que es un enlace simbólico llevaría la escritura fuera del proyecto).
+ */
+export async function leerBytesProyecto(ruta: string): Promise<Buffer | null> {
   let info;
   try {
     info = await lstat(ruta);
@@ -253,7 +256,13 @@ export async function leerArchivoProyecto(ruta: string): Promise<string | null> 
   if (!info.isFile()) {
     throw new Error(`${path.basename(ruta)} no es un archivo normal; no se modificó.`);
   }
-  return readFile(ruta, 'utf8');
+  return readFile(ruta);
+}
+
+/** Lee un archivo de texto del proyecto; null si no existe. Se niega a seguir enlaces. */
+export async function leerArchivoProyecto(ruta: string): Promise<string | null> {
+  const bytes = await leerBytesProyecto(ruta);
+  return bytes === null ? null : bytes.toString('utf8');
 }
 
 /** Ids de sitio que pueden ir en el nombre de una copia (como `rutas.receta`). */
@@ -337,6 +346,31 @@ export async function comprobarEnvIa(
   return { conflictos: r.conflictos };
 }
 
+/**
+ * Reemplaza el `.env` de un proyecto por `datos`: copia previa con fecha del archivo anterior (si
+ * `habia`), escritura atómica y, de las copias de ese sitio, solo las `MAX_RESPALDOS_ENV` más
+ * nuevas. Devuelve la ruta de la copia (null si no había archivo). Es el único camino por el que
+ * WolfCore Dev escribe un `.env` ajeno (bloque de IA y cambio de instancia de la base).
+ */
+export async function reemplazarEnvConCopia(
+  destino: string,
+  datos: Buffer,
+  o: { carpetaRespaldos: string; sitioId: string; habia: boolean },
+): Promise<string | null> {
+  validarSitio(o.sitioId);
+  const respaldo = o.habia
+    ? await respaldar(destino, o.carpetaRespaldos, `env-${o.sitioId}`)
+    : null;
+  await escribirAtomico(destino, datos);
+  if (respaldo) {
+    const copias = await copiasEnv(o.carpetaRespaldos, o.sitioId);
+    for (const n of copias.slice(0, Math.max(0, copias.length - MAX_RESPALDOS_ENV))) {
+      await rm(path.join(o.carpetaRespaldos, n), { force: true });
+    }
+  }
+  return respaldo;
+}
+
 export interface OpcionesEscribirEnvIa {
   /** Lo exige siempre: la interfaz avisó que la clave queda en texto plano. */
   confirmado: true;
@@ -394,17 +428,11 @@ export async function escribirEnvIa(
   const r = aplicarBloqueEnvIa(actual ?? '', bloque, {
     reemplazarAjenas: o.reemplazarAjenas === true,
   });
-  let respaldo: string | null = null;
-  if (actual !== null) {
-    respaldo = await respaldar(destino, o.carpetaRespaldos, `env-${o.sitioId}`);
-  }
-  await escribirAtomico(destino, Buffer.from(r.texto, 'utf8'));
-  if (respaldo) {
-    const copias = await copiasEnv(o.carpetaRespaldos, o.sitioId);
-    for (const n of copias.slice(0, Math.max(0, copias.length - MAX_RESPALDOS_ENV))) {
-      await rm(path.join(o.carpetaRespaldos, n), { force: true });
-    }
-  }
+  const respaldo = await reemplazarEnvConCopia(destino, Buffer.from(r.texto, 'utf8'), {
+    carpetaRespaldos: o.carpetaRespaldos,
+    sitioId: o.sitioId,
+    habia: actual !== null,
+  });
   return { respaldo, conflictos: r.conflictos };
 }
 

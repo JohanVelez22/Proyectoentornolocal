@@ -12,6 +12,7 @@ import { q8Ru } from '../q8/ru';
 import { q11Ru } from '../q11/ru';
 import { qa022Ru } from '../qa022/ru';
 import { r11Ru } from '../r11/ru';
+import { trasladoRu } from '../traslado/ru';
 import { p10Ru } from '../p10/ru';
 import { p4vozRu } from '../p4voz/ru';
 import { p4Ru } from '../p4/ru';
@@ -7001,6 +7002,7 @@ export const ruExtra: TextosParciales = {
   q11: q11Ru,
   qa022: qa022Ru,
   r11: r11Ru,
+  traslado: trasladoRu,
   p10: p10Ru,
   p4voz: p4vozRu,
   p4: p4Ru,

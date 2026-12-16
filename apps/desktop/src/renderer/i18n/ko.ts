@@ -200,6 +200,19 @@ export const ko: TextosParciales = {
         '데이터베이스 {nombre}을(를) 삭제하려면 정확한 이름을 입력하십시오.',
       'bd.usuario_privilegiado':
         '사용자 {usuario}은(는) 관리자 또는 시스템 역할입니다. 프로젝트 전용 사용자를 선택하십시오.',
+      'bd.env_sin_confirmar': '.env 변경 내용을 쓰기 전에 확인하십시오.',
+      'bd.env_cambio':
+        '미리 보기를 표시한 뒤 .env가 변경되었습니다. 변경 내용을 다시 검토하고 한 번 더 확인하십시오.',
+      'bd.env_enlace':
+        '이 프로젝트의 .env는 링크이거나 프로젝트 폴더 밖에 있습니다. 수정하지 않았습니다. 포트를 직접 변경하십시오.',
+      'bd.env_no_aplicable':
+        '이 프로젝트의 .env는 자동으로 변경할 수 없습니다. 포트를 직접 변경하십시오.',
+      'bd.env_no_confiado':
+        'WolfCore Dev가 .env를 변경할 수 있도록 프로젝트에서 "이 저장소를 신뢰합니다"를 선택하거나 포트를 직접 변경하십시오.',
+      'bd.env_instancias':
+        '지정한 인스턴스가 같은 데이터베이스 엔진의 서로 다른 두 인스턴스가 아닙니다.',
+      'bd.env_base_no_copiada':
+        '데이터베이스 {base}이(가) {destino}에 없습니다. .env는 변경하지 않았습니다.',
       'bd.usuario_en_uso':
         '다른 프로젝트에서 이미 사용자 {usuario}을(를) 사용 중입니다. 연결이 끊어지지 않도록 비밀번호를 변경하지 않았으며 아무것도 생성되지 않았습니다.',
       'bd.rol_sin_login':

@@ -454,6 +454,13 @@ import type {
   PlanActualizar,
   RespaldoDatos,
   ResultadoNuevaRama,
+  AvisoTraslado,
+  CambioEnv,
+  MotivoEnvManual,
+  ObjetoAviso,
+  PlanEnvTraslado,
+  ProyectoEnOrigen,
+  ResultadoEnvTraslado,
   HerramientaInstalada,
   LenguajeSistema,
   ServicioVersiones,
@@ -1029,6 +1036,13 @@ export type {
   PlanActualizar,
   RespaldoDatos,
   ResultadoNuevaRama,
+  AvisoTraslado,
+  CambioEnv,
+  MotivoEnvManual,
+  ObjetoAviso,
+  PlanEnvTraslado,
+  ProyectoEnOrigen,
+  ResultadoEnvTraslado,
   HerramientaInstalada,
   LenguajeSistema,
   ServicioVersiones,
@@ -1612,6 +1626,22 @@ export interface ApiEntorno {
       version: string,
       opciones?: { copiarDesde?: IdInstancia; confirmarSinHuella?: true },
     ): Promise<ResultadoNuevaRama>;
+    /**
+     * Tras un cambio de versión: qué cambiaría en el `.env` del proyecto para que use la instancia
+     * nueva (archivo y líneas, con la clave tapada). No escribe nada.
+     */
+    planEnvTraslado(
+      sitioId: string,
+      origen: IdInstancia,
+      destino: IdInstancia,
+    ): Promise<PlanEnvTraslado>;
+    /** Escribe ese cambio: exige `confirmado: true` y la huella de la vista previa. */
+    aplicarEnvTraslado(
+      sitioId: string,
+      origen: IdInstancia,
+      destino: IdInstancia,
+      opciones: { confirmado: true; huella: string },
+    ): Promise<ResultadoEnvTraslado>;
     /** Versión para proyectos nuevos (PHP, Nginx, Node, Python, Composer, cloudflared…). */
     predeterminada(servicio: ServicioVersiones, version: string): Promise<void>;
     /** Respaldos, volcados y carpetas apartadas de las actualizaciones (con su tamaño). */
@@ -4630,6 +4660,8 @@ export const RUTAS_IPC = [
   'servicios.planActualizar',
   'servicios.actualizar',
   'servicios.nuevaRama',
+  'servicios.planEnvTraslado',
+  'servicios.aplicarEnvTraslado',
   'servicios.predeterminada',
   'servicios.respaldosDatos',
   'servicios.borrarRespaldoDatos',

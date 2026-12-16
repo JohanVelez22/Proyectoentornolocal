@@ -186,6 +186,14 @@ export const zh: TextosParciales = {
       'bd.sin_credenciales': '未保存 {nombre} 的凭据。',
       'bd.confirmacion_borrado': '要删除数据库 {nombre}，请输入其准确名称。',
       'bd.usuario_privilegiado': '用户 {usuario} 是管理员或系统角色：请为项目选择专用用户。',
+      'bd.env_sin_confirmar': '请先确认对 .env 的更改再写入。',
+      'bd.env_cambio': '显示预览之后 .env 已发生变化。请重新查看更改并再次确认。',
+      'bd.env_enlace': '此项目的 .env 是一个链接或位于项目文件夹之外。未作修改：请手动更改端口。',
+      'bd.env_no_aplicable': '此项目的 .env 无法自动更改。请手动更改端口。',
+      'bd.env_no_confiado':
+        '请在项目中勾选“我信任此仓库”，以便 WolfCore Dev 更改其 .env，或手动更改端口。',
+      'bd.env_instancias': '所给的实例不是同一数据库引擎的两个不同实例。',
+      'bd.env_base_no_copiada': '数据库 {base} 不在 {destino} 上。.env 未被更改。',
       'bd.usuario_en_uso':
         '其他项目已在使用用户 {usuario}：不会修改其密码以免导致断连。未创建任何内容。',
       'bd.rol_sin_login':

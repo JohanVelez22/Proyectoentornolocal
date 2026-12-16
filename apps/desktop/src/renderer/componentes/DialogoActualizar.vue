@@ -2,13 +2,15 @@
 import { ArrowForward, Copy, Warning } from '@vicons/ionicons5';
 import { NAlert, NButton, NCheckbox, NIcon, NModal, NRadio, NRadioGroup, NSpace } from 'naive-ui';
 import { computed, ref, watch } from 'vue';
-import type { IdInstancia } from '../../shared/api';
+import type { AvisoTraslado, IdInstancia, ProyectoEnOrigen } from '../../shared/api';
 import { api } from '../api';
 import { useAccion } from '../composables/useAccion';
 import { textos } from '../i18n';
+import { rellenar, textoAvisoTraslado } from '../utilidades/avisosTraslado';
 import { formatearTamano } from '../utilidades/bd';
 import { useVersiones, type DialogoVersiones } from '../stores/versiones';
 import EstadoHecho from './comun/EstadoHecho.vue';
+import EnvTrasladoProyecto from './EnvTrasladoProyecto.vue';
 
 /**
  * Confirmación de una actualización (el único camino que actualiza): versión actual y nueva, qué
@@ -18,7 +20,10 @@ import EstadoHecho from './comun/EstadoHecho.vue';
  *
  * Tras crear la instancia se queda abierto con el resultado por partes: lo creado, lo copiado, lo que
  * no se copió y los avisos de las herramientas, que pueden ser varios y largos: van en una lista con
- * desplazamiento propio, se pueden seleccionar y hay un botón que los copia todos.
+ * desplazamiento propio, se pueden seleccionar y hay un botón que los copia todos. Los avisos
+ * propios llegan como dato y se escriben aquí en el idioma de la interfaz (`textoAvisoTraslado`);
+ * lo que dijo una herramienta va tal cual. Los proyectos que siguen en la instancia anterior
+ * tienen cada uno su fila para apuntarlos a la nueva (`EnvTrasladoProyecto`).
  */
 const props = defineProps<{
   dialogo: Extract<DialogoVersiones, { tipo: 'actualizar' | 'nuevaRama' }>;
@@ -36,15 +41,34 @@ const resultado = ref<{
   id: string;
   restauradas: string[];
   fallidas: { base: string; motivo: string }[];
+  /** Los avisos ya escritos en el idioma de la interfaz. */
   advertencias: string[];
+  /** Todos, también los de los proyectos que abajo tienen su propia fila: es lo que se copia. */
+  paraCopiar: string[];
+  proyectos: ProyectoEnOrigen[];
 } | null>(null);
 const tr = textos.bd.resultado;
+const tt = textos.traslado.env;
+
+/**
+ * Los avisos en el idioma activo. De un núcleo que todavía no los manda como dato quedan los
+ * textos que traiga.
+ */
+function avisosTraducidos(
+  r: { advertencias: string[]; avisos?: AvisoTraslado[] },
+  sinProyectos: boolean,
+): string[] {
+  if (!r.avisos) return [...r.advertencias];
+  return r.avisos
+    .filter((a) => !sinProyectos || a.codigo !== 'traslado.proyecto_en_origen')
+    .map((a) => textoAvisoTraslado(a));
+}
 
 /** Todo el resultado en texto, para pegarlo en una nota o en la pregunta al asistente. */
 function copiarAvisos(): void {
   const r = resultado.value;
   if (!r) return;
-  const lineas = [...r.fallidas.map((f) => t.noCopiada(f.base, f.motivo)), ...r.advertencias];
+  const lineas = [...r.fallidas.map((f) => t.noCopiada(f.base, f.motivo)), ...r.paraCopiar];
   void ejecutar('copiar', () => api().sistema.copiar(lineas.join('\n')), {
     exito: textos.acciones.copiado,
   });
@@ -101,7 +125,10 @@ async function confirmar(): Promise<void> {
     id: r.id,
     restauradas: [...r.restauradas],
     fallidas: r.fallidas.map((f) => ({ base: f.base, motivo: f.motivo })),
-    advertencias: [...r.advertencias],
+    // Cada proyecto tiene abajo su fila con la acción: su aviso no se repite en la lista.
+    advertencias: avisosTraducidos(r, (r.proyectos ?? []).length > 0),
+    paraCopiar: avisosTraducidos(r, false),
+    proyectos: [...(r.proyectos ?? [])],
   };
 }
 </script>
@@ -156,6 +183,20 @@ async function confirmar(): Promise<void> {
         >
           <li v-for="(a, i) in resultado.advertencias" :key="i">{{ a }}</li>
         </ol>
+      </section>
+      <section v-if="resultado.proyectos.length" class="avisos" data-testid="rama-proyectos">
+        <strong class="proyectos-titulo">{{ tt.titulo }}</strong>
+        <p class="texto nota avisos-ayuda">
+          {{
+            rellenar(tt.ayuda, {
+              origen: resultado.proyectos[0]!.origen,
+              destino: resultado.proyectos[0]!.destino,
+            })
+          }}
+        </p>
+        <ul class="proyectos-lista">
+          <EnvTrasladoProyecto v-for="p in resultado.proyectos" :key="p.sitioId" :proyecto="p" />
+        </ul>
       </section>
     </div>
     <template v-else>
@@ -351,6 +392,16 @@ async function confirmar(): Promise<void> {
 }
 .avisos-ayuda {
   margin: 0;
+}
+.proyectos-titulo {
+  font-size: var(--wc-texto-md);
+}
+.proyectos-lista {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wc-esp-2);
+  margin: 0;
+  padding: 0;
 }
 /* Varios avisos largos: la lista se desplaza dentro del diálogo y cada aviso salta de línea. */
 .avisos-lista {

@@ -1,6 +1,7 @@
 import { createReadStream, existsSync } from 'node:fs';
 import { cp, lstat, readdir, rename, statfs } from 'node:fs/promises';
 import path from 'node:path';
+import type { AvisoTraslado } from '../bd/avisosTraslado';
 import { ErrorWolf } from '../errores';
 import type { IdInstancia } from '../tipos';
 
@@ -29,7 +30,7 @@ export interface OperacionesRespaldo {
     base: string,
     inventario: unknown,
     origen: IdInstancia,
-  ): Promise<{ avisos: string[]; recreados: number }>;
+  ): Promise<{ avisos: AvisoTraslado[]; recreados: number }>;
 }
 
 /** Motores con volcado lógico (`Respaldos`); el resto solo tiene la copia en frío. */

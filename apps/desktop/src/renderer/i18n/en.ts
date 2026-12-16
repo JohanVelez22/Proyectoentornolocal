@@ -12,6 +12,7 @@ import { q8En } from './q8/en';
 import { q11En } from './q11/en';
 import { qa022En } from './qa022/en';
 import { r11En } from './r11/en';
+import { trasladoEn } from './traslado/en';
 import { p10En } from './p10/en';
 import { p4vozEn } from './p4voz/en';
 import { p4En } from './p4/en';
@@ -583,6 +584,19 @@ export const en: Textos = {
       'bd.vector_no_instalado': 'pgvector is not installed: use "Install pgvector" in Databases.',
       'bd.usuario_privilegiado':
         'User {usuario} is an administrator or a system role: choose a dedicated user for the project.',
+      'bd.env_sin_confirmar': 'Confirm the .env change before it is written.',
+      'bd.env_cambio':
+        'The .env changed since the preview was shown. Review the changes again and confirm once more.',
+      'bd.env_enlace':
+        "This project's .env is a link or is outside its folder. It was not modified: change the port by hand.",
+      'bd.env_no_aplicable':
+        "This project's .env cannot be changed automatically. Change the port by hand.",
+      'bd.env_no_confiado':
+        'Check "I trust this repository" in the project so WolfCore Dev can change its .env, or change the port by hand.',
+      'bd.env_instancias':
+        'The instances given are not two different instances of the same engine.',
+      'bd.env_base_no_copiada':
+        'The database {base} is not on {destino}. The .env was not changed.',
       'bd.usuario_en_uso':
         'Another project already uses user {usuario}: its password is not changed so that project keeps its connection. Nothing was created.',
       'bd.rol_sin_login':
@@ -12466,6 +12480,7 @@ export const en: Textos = {
   q11: q11En,
   qa022: qa022En,
   r11: r11En,
+  traslado: trasladoEn,
   p10: p10En,
   p4voz: p4vozEn,
   p4: p4En,

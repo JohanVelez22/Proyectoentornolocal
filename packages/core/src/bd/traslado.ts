@@ -1,4 +1,13 @@
+import {
+  acotarLista,
+  type AvisoTraslado,
+  type ObjetoAviso,
+  type TipoObjetoMysql,
+  type TipoObjetoPg,
+} from './avisosTraslado';
 import { rolDuenoDe } from './temporales';
+
+export type { TipoObjetoMysql, TipoObjetoPg } from './avisosTraslado';
 
 /**
  * Lo que un volcado no lleva consigo al trasladar una base a otra instancia del mismo motor (un
@@ -8,11 +17,12 @@ import { rolDuenoDe } from './temporales';
  * destino, se vuelve a crear lo que falte y se copian los usuarios con su clave de siempre. La
  * clave nunca se conoce: viaja su huella, de una conexión de administrador a la otra, y no sale
  * en avisos, registros ni argumentos de ningún programa.
+ *
+ * Los avisos salen como dato (`AvisoTraslado`): la interfaz los escribe en su idioma y `texto`
+ * conserva la frase en español.
  */
 
 export type Consulta = (sql: string, params?: unknown[]) => Promise<Record<string, unknown>[]>;
-
-export type TipoObjetoMysql = 'vista' | 'disparador' | 'funcion' | 'procedimiento' | 'evento';
 
 export interface ObjetoMysql {
   tipo: TipoObjetoMysql;
@@ -38,8 +48,10 @@ export interface InventarioMysql {
 }
 
 export interface ObjetoPg {
-  tipo: string;
+  tipo: TipoObjetoPg;
   nombre: string;
+  /** Tabla del disparador o de la restricción (null en lo demás). */
+  tabla: string | null;
 }
 
 export interface InventarioPg {
@@ -66,17 +78,19 @@ export interface NombresTraslado {
 }
 
 export interface ResultadoCompletar {
-  avisos: string[];
+  avisos: AvisoTraslado[];
   /** Objetos que el volcado no trajo y se volvieron a crear desde el origen. */
   recreados: number;
 }
 
 const texto = (v: unknown): string => (Buffer.isBuffer(v) ? v.toString('utf8') : String(v ?? ''));
 const comilla = (n: string): string => '`' + n.replace(/`/g, '``') + '`';
-const lista = (nombres: string[], tope = 8): string =>
-  nombres.length <= tope
-    ? nombres.join(', ')
-    : `${nombres.slice(0, tope).join(', ')} y ${nombres.length - tope} más`;
+const lista = (nombres: string[]): string => {
+  const { lista: primeros, total } = acotarLista(nombres);
+  return total === primeros.length
+    ? primeros.join(', ')
+    : `${primeros.join(', ')} y ${total - primeros.length} más`;
+};
 
 // ───────────────────────────── MySQL y MariaDB ─────────────────────────────
 
@@ -131,7 +145,8 @@ async function objetosMysql(q: Consulta, base: string): Promise<[TipoObjetoMysql
   return res;
 }
 
-const claveObjeto = (tipo: string, nombre: string): string => `${tipo}\n${nombre.toLowerCase()}`;
+const claveObjeto = (tipo: string, nombre: string, tabla: string | null = null): string =>
+  `${tipo}\n${nombre.toLowerCase()}\n${tabla ?? ''}`;
 
 /** Inventario de `base` en el servidor de origen (conexión de administrador). */
 export async function inventarioMysql(
@@ -201,7 +216,7 @@ export async function completarMysql(
   inv: InventarioMysql,
   n: NombresTraslado,
 ): Promise<ResultadoCompletar> {
-  const avisos: string[] = [];
+  const avisos: AvisoTraslado[] = [];
   const hay = new Set((await objetosMysql(q, base)).map(([t, x]) => claveObjeto(t, x)));
   let faltan = inv.objetos.filter((o) => !hay.has(claveObjeto(o.tipo, o.nombre)));
   const recreados: ObjetoMysql[] = [];
@@ -229,14 +244,30 @@ export async function completarMysql(
     }
   }
   if (recreados.length > 0) {
-    avisos.push(
-      `El volcado de ${base} no trajo bien ${lista(recreados.map((o) => `${NOMBRE_TIPO[o.tipo]} ${o.nombre}`))}: se ${recreados.length === 1 ? 'creó' : 'crearon'} de nuevo en ${n.destino} a partir de ${n.origen}. No hay que hacer nada.`,
+    const { lista: objetos, total } = acotarLista(
+      recreados.map((o): ObjetoAviso => ({ tipo: o.tipo, nombre: o.nombre })),
     );
+    avisos.push({
+      codigo: 'traslado.recreados',
+      base,
+      objetos,
+      total,
+      origen: n.origen,
+      destino: n.destino,
+      texto: `El volcado de ${base} no trajo bien ${lista(recreados.map((o) => `${NOMBRE_TIPO[o.tipo]} ${o.nombre}`))}: se ${recreados.length === 1 ? 'creó' : 'crearon'} de nuevo en ${n.destino} a partir de ${n.origen}. No hay que hacer nada.`,
+    });
   }
   for (const o of faltan) {
-    avisos.push(
-      `No se pudo trasladar ${NOMBRE_TIPO[o.tipo]} ${o.nombre} de la base ${base}: sigue en ${n.origen}, que no se tocó. Para recuperarlo, ejecute allí SHOW CREATE ${PALABRA[o.tipo]} ${comilla(o.nombre)} y ejecute el resultado en la base ${base} de ${n.destino}.`,
-    );
+    const sql = `SHOW CREATE ${PALABRA[o.tipo]} ${comilla(o.nombre)}`;
+    avisos.push({
+      codigo: 'traslado.objeto_no_trasladado',
+      base,
+      objeto: { tipo: o.tipo, nombre: o.nombre },
+      origen: n.origen,
+      destino: n.destino,
+      sql,
+      texto: `No se pudo trasladar ${NOMBRE_TIPO[o.tipo]} ${o.nombre} de la base ${base}: sigue en ${n.origen}, que no se tocó. Para recuperarlo, ejecute allí ${sql} y ejecute el resultado en la base ${base} de ${n.destino}.`,
+    });
   }
 
   for (const u of inv.usuarios) {
@@ -257,9 +288,16 @@ export async function completarMysql(
       bien = false;
     }
     if (!bien) {
-      avisos.push(
-        `El usuario ${cuenta} de la base ${base} no se pudo copiar a ${n.destino}. Créelo allí con la misma clave y dele sus permisos: CREATE USER '${u.usuario}'@'${u.host}' IDENTIFIED BY '…'; GRANT ALL PRIVILEGES ON ${comilla(base)}.* TO '${u.usuario}'@'${u.host}';`,
-      );
+      // La clave va como «…»: aquí solo hay nombres, nunca la huella.
+      const sql = `CREATE USER '${u.usuario}'@'${u.host}' IDENTIFIED BY '…'; GRANT ALL PRIVILEGES ON ${comilla(base)}.* TO '${u.usuario}'@'${u.host}';`;
+      avisos.push({
+        codigo: 'traslado.usuario_no_copiado',
+        base,
+        usuario: cuenta,
+        destino: n.destino,
+        sql,
+        texto: `El usuario ${cuenta} de la base ${base} no se pudo copiar a ${n.destino}. Créelo allí con la misma clave y dele sus permisos: ${sql}`,
+      });
     }
   }
 
@@ -283,9 +321,15 @@ export async function completarMysql(
     if (hay.length === 0) sinCuenta.push(d);
   }
   if (sinCuenta.length > 0) {
-    avisos.push(
-      `En la base ${base} hay vistas, rutinas, disparadores o eventos a nombre de ${lista(sinCuenta)}, que no ${sinCuenta.length === 1 ? 'existe' : 'existen'} en ${n.destino}: fallarán al usarse. Cree allí ${sinCuenta.length === 1 ? 'esa cuenta' : 'esas cuentas'} o vuelva a crear esos objetos con otro DEFINER.`,
-    );
+    const { lista: cuentas, total } = acotarLista(sinCuenta);
+    avisos.push({
+      codigo: 'traslado.definidores_sin_cuenta',
+      base,
+      cuentas,
+      total,
+      destino: n.destino,
+      texto: `En la base ${base} hay vistas, rutinas, disparadores o eventos a nombre de ${lista(sinCuenta)}, que no ${sinCuenta.length === 1 ? 'existe' : 'existen'} en ${n.destino}: fallarán al usarse. Cree allí ${sinCuenta.length === 1 ? 'esa cuenta' : 'esas cuentas'} o vuelva a crear esos objetos con otro DEFINER.`,
+    });
   }
   return { avisos, recreados: recreados.length };
 }
@@ -297,34 +341,62 @@ const ESQUEMAS_PROPIOS =
 const sinExtension = (oid: string, clase: string): string =>
   `NOT EXISTS (SELECT 1 FROM pg_depend x WHERE x.classid = '${clase}'::regclass AND x.objid = ${oid} AND x.deptype = 'e')`;
 
-/** Objetos de la base (sin los de las extensiones). `q` va conectada a la base, sin `search_path`. */
+/**
+ * Objetos de la base (sin los de las extensiones). `q` va conectada a la base, sin `search_path`.
+ * `tipo` es un código (`TipoObjetoPg`), no una palabra: la frase la escribe quien muestra el aviso.
+ */
 const OBJETOS_PG = `
-SELECT CASE c.relkind WHEN 'r' THEN 'la tabla' WHEN 'p' THEN 'la tabla' WHEN 'v' THEN 'la vista'
-         WHEN 'm' THEN 'la vista materializada' WHEN 'S' THEN 'la secuencia' ELSE 'el índice' END AS tipo,
-       format('%I.%I', n.nspname, c.relname) AS nombre
+SELECT CASE c.relkind WHEN 'r' THEN 'tabla' WHEN 'p' THEN 'tabla' WHEN 'v' THEN 'vista'
+         WHEN 'm' THEN 'vista_materializada' WHEN 'S' THEN 'secuencia' ELSE 'indice' END AS tipo,
+       format('%I.%I', n.nspname, c.relname) AS nombre, NULL::text AS tabla
   FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
  WHERE c.relkind IN ('r', 'p', 'v', 'm', 'S', 'i') AND ${ESQUEMAS_PROPIOS} AND ${sinExtension('c.oid', 'pg_class')}
 UNION ALL
-SELECT 'la función', format('%I.%I(%s)', n.nspname, p.proname, pg_get_function_identity_arguments(p.oid))
+SELECT 'funcion', format('%I.%I(%s)', n.nspname, p.proname, pg_get_function_identity_arguments(p.oid)), NULL
   FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
  WHERE ${ESQUEMAS_PROPIOS} AND ${sinExtension('p.oid', 'pg_proc')}
 UNION ALL
-SELECT 'el disparador', format('%I en %s', t.tgname, t.tgrelid::regclass)
+SELECT 'disparador', format('%I', t.tgname), t.tgrelid::regclass::text
   FROM pg_trigger t JOIN pg_class c ON c.oid = t.tgrelid JOIN pg_namespace n ON n.oid = c.relnamespace
  WHERE NOT t.tgisinternal AND ${ESQUEMAS_PROPIOS}
 UNION ALL
-SELECT 'el tipo', format('%I.%I', n.nspname, t.typname)
+SELECT 'tipo', format('%I.%I', n.nspname, t.typname), NULL
   FROM pg_type t JOIN pg_namespace n ON n.oid = t.typnamespace
  WHERE t.typtype IN ('e', 'd') AND ${ESQUEMAS_PROPIOS} AND ${sinExtension('t.oid', 'pg_type')}
 UNION ALL
-SELECT 'la restricción', format('%I en %s', k.conname, k.conrelid::regclass)
+SELECT 'restriccion', format('%I', k.conname), k.conrelid::regclass::text
   FROM pg_constraint k JOIN pg_namespace n ON n.oid = k.connamespace
  WHERE k.conrelid <> 0 AND ${ESQUEMAS_PROPIOS}
 UNION ALL
-SELECT 'el esquema', format('%I', n.nspname) FROM pg_namespace n WHERE ${ESQUEMAS_PROPIOS} AND n.nspname <> 'public'
+SELECT 'esquema', format('%I', n.nspname), NULL FROM pg_namespace n WHERE ${ESQUEMAS_PROPIOS} AND n.nspname <> 'public'
 UNION ALL
-SELECT 'la extensión', format('%I', e.extname) FROM pg_extension e WHERE e.extname <> 'plpgsql'
+SELECT 'extension', format('%I', e.extname), NULL FROM pg_extension e WHERE e.extname <> 'plpgsql'
 `;
+
+const NOMBRE_TIPO_PG: Record<TipoObjetoPg, string> = {
+  tabla: 'la tabla',
+  vista: 'la vista',
+  vista_materializada: 'la vista materializada',
+  secuencia: 'la secuencia',
+  indice: 'el índice',
+  funcion: 'la función',
+  disparador: 'el disparador',
+  tipo: 'el tipo',
+  restriccion: 'la restricción',
+  esquema: 'el esquema',
+  extension: 'la extensión',
+};
+
+const objetoPg = (f: Record<string, unknown>): ObjetoPg => {
+  const tipo = texto(f.tipo);
+  return {
+    tipo: Object.hasOwn(NOMBRE_TIPO_PG, tipo) ? (tipo as TipoObjetoPg) : 'tabla',
+    nombre: texto(f.nombre),
+    tabla: f.tabla === null || f.tabla === undefined ? null : texto(f.tabla),
+  };
+};
+const nombrePg = (o: ObjetoPg): string =>
+  `${NOMBRE_TIPO_PG[o.tipo]} ${o.nombre}${o.tabla === null ? '' : ` en ${o.tabla}`}`;
 
 const OTROS_ROLES_PG = `
 SELECT DISTINCT r.rolname AS rol FROM pg_roles r
@@ -357,7 +429,7 @@ export async function inventarioPg(c: ConexionesPg, base: string): Promise<Inven
     [base],
   );
   const { objetos, otros } = await c.enBase(async (q) => ({
-    objetos: (await q(OBJETOS_PG)).map((f) => ({ tipo: texto(f.tipo), nombre: texto(f.nombre) })),
+    objetos: (await q(OBJETOS_PG)).map(objetoPg),
     otros: (await q(OTROS_ROLES_PG)).map((f) => texto(f.rol)),
   }));
   const nombre = d ? texto(d.nombre) : '';
@@ -395,17 +467,29 @@ export async function completarPg(
   inv: InventarioPg,
   n: NombresTraslado,
 ): Promise<ResultadoCompletar> {
-  const avisos: string[] = [];
+  const avisos: AvisoTraslado[] = [];
+  const clavePg = (o: ObjetoPg): string => claveObjeto(o.tipo, o.nombre, o.tabla);
   const hay = new Set(
-    await c.enBase(async (q) =>
-      (await q(OBJETOS_PG)).map((f) => claveObjeto(texto(f.tipo), texto(f.nombre))),
-    ),
+    await c.enBase(async (q) => (await q(OBJETOS_PG)).map((f) => clavePg(objetoPg(f)))),
   );
-  const faltan = inv.objetos.filter((o) => !hay.has(claveObjeto(o.tipo, o.nombre)));
+  const faltan = inv.objetos.filter((o) => !hay.has(clavePg(o)));
   if (faltan.length > 0) {
-    avisos.push(
-      `En la base ${base} no se ${faltan.length === 1 ? 'trasladó' : 'trasladaron'} ${lista(faltan.map((o) => `${o.tipo} ${o.nombre}`))}. ${faltan.length === 1 ? 'Sigue' : 'Siguen'} en ${n.origen}, que no se tocó: para recuperarlo, respalde allí la base y restáurela en ${n.destino}, o cree a mano lo que falta.`,
+    const { lista: objetos, total } = acotarLista(
+      faltan.map((o): ObjetoAviso => ({
+        tipo: o.tipo,
+        nombre: o.nombre,
+        ...(o.tabla === null ? {} : { tabla: o.tabla }),
+      })),
     );
+    avisos.push({
+      codigo: 'traslado.pg_objetos_no_trasladados',
+      base,
+      objetos,
+      total,
+      origen: n.origen,
+      destino: n.destino,
+      texto: `En la base ${base} no se ${faltan.length === 1 ? 'trasladó' : 'trasladaron'} ${lista(faltan.map(nombrePg))}. ${faltan.length === 1 ? 'Sigue' : 'Siguen'} en ${n.origen}, que no se tocó: para recuperarlo, respalde allí la base y restáurela en ${n.destino}, o cree a mano lo que falta.`,
+    });
   }
 
   const existe = async (rol: string): Promise<Record<string, unknown> | undefined> =>
@@ -443,9 +527,17 @@ export async function completarPg(
     }
     if (!bien) {
       const dueno = rolDuenoDe(base);
-      avisos.push(
-        `El usuario ${d.nombre}, dueño de la base ${base}, no se pudo copiar a ${n.destino}: el proyecto que lo use no podrá entrar. Créelo allí con la misma clave y devuélvale la base: ${comoCrear(d.nombre)} ALTER DATABASE "${base}" OWNER TO …; y, dentro de la base, REASSIGN OWNED BY "${dueno}" TO …;`,
-      );
+      const sql = `${comoCrear(d.nombre)} ALTER DATABASE "${base}" OWNER TO …;`;
+      const sqlEnBase = `REASSIGN OWNED BY "${dueno}" TO …;`;
+      avisos.push({
+        codigo: 'traslado.pg_dueno_no_copiado',
+        base,
+        usuario: d.nombre,
+        destino: n.destino,
+        sql,
+        sqlEnBase,
+        texto: `El usuario ${d.nombre}, dueño de la base ${base}, no se pudo copiar a ${n.destino}: el proyecto que lo use no podrá entrar. Créelo allí con la misma clave y devuélvale la base: ${sql} y, dentro de la base, ${sqlEnBase}`,
+      });
     }
   }
 
@@ -454,9 +546,17 @@ export async function completarPg(
     if (!(await existe(rol).catch(() => undefined))) sinCopiar.push(rol);
   }
   if (sinCopiar.length > 0) {
-    avisos.push(
-      `La base ${base} la ${sinCopiar.length === 1 ? 'usaba también el usuario' : 'usaban también los usuarios'} ${lista(sinCopiar)}, que no ${sinCopiar.length === 1 ? 'existe' : 'existen'} en ${n.destino}: solo se copia el dueño de cada base. Para que ${sinCopiar.length === 1 ? 'vuelva' : 'vuelvan'} a entrar, ${sinCopiar.length === 1 ? 'créelo' : 'créelos'} allí con su clave (${comoCrear(sinCopiar[0]!)}) y ${sinCopiar.length === 1 ? 'dele' : 'deles'} de nuevo sus permisos con GRANT.`,
-    );
+    const { lista: roles, total } = acotarLista(sinCopiar);
+    const sql = comoCrear(sinCopiar[0]!);
+    avisos.push({
+      codigo: 'traslado.pg_roles_sin_copiar',
+      base,
+      roles,
+      total,
+      destino: n.destino,
+      sql,
+      texto: `La base ${base} la ${sinCopiar.length === 1 ? 'usaba también el usuario' : 'usaban también los usuarios'} ${lista(sinCopiar)}, que no ${sinCopiar.length === 1 ? 'existe' : 'existen'} en ${n.destino}: solo se copia el dueño de cada base. Para que ${sinCopiar.length === 1 ? 'vuelva' : 'vuelvan'} a entrar, ${sinCopiar.length === 1 ? 'créelo' : 'créelos'} allí con su clave (${sql}) y ${sinCopiar.length === 1 ? 'dele' : 'deles'} de nuevo sus permisos con GRANT.`,
+    });
   }
   return { avisos, recreados: 0 };
 }

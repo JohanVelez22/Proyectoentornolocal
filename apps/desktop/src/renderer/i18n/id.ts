@@ -198,6 +198,19 @@ export const id: TextosParciales = {
       'bd.confirmacion_borrado': 'Untuk menghapus basis data {nombre}, ketik nama persisnya.',
       'bd.usuario_privilegiado':
         'Pengguna {usuario} adalah administrator atau peran sistem: pilih pengguna khusus untuk proyek.',
+      'bd.env_sin_confirmar': 'Konfirmasikan perubahan .env sebelum ditulis.',
+      'bd.env_cambio':
+        'Berkas .env berubah sejak pratinjau ditampilkan. Tinjau lagi perubahannya dan konfirmasikan sekali lagi.',
+      'bd.env_enlace':
+        'Berkas .env proyek ini berupa tautan atau berada di luar foldernya. Berkas tidak diubah: ubah port secara manual.',
+      'bd.env_no_aplicable':
+        'Berkas .env proyek ini tidak dapat diubah secara otomatis. Ubah port secara manual.',
+      'bd.env_no_confiado':
+        'Centang "Saya memercayai repositori ini" pada proyek agar WolfCore Dev dapat mengubah .env-nya, atau ubah port secara manual.',
+      'bd.env_instancias':
+        'Instans yang diberikan bukan dua instans berbeda dari mesin basis data yang sama.',
+      'bd.env_base_no_copiada':
+        'Basis data {base} tidak ada di {destino}. Berkas .env tidak diubah.',
       'bd.usuario_en_uso':
         'Proyek lain sudah menggunakan pengguna {usuario}: kata sandinya tidak diubah agar koneksinya tidak putus. Tidak ada yang dibuat.',
       'bd.rol_sin_login':

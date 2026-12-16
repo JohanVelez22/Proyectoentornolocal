@@ -12,6 +12,7 @@ import { q8Nl } from '../q8/nl';
 import { q11Nl } from '../q11/nl';
 import { qa022Nl } from '../qa022/nl';
 import { r11Nl } from '../r11/nl';
+import { trasladoNl } from '../traslado/nl';
 import { p10Nl } from '../p10/nl';
 import { p4vozNl } from '../p4voz/nl';
 import { p4Nl } from '../p4/nl';
@@ -7103,6 +7104,7 @@ export const nlExtra: TextosParciales = {
   q11: q11Nl,
   qa022: qa022Nl,
   r11: r11Nl,
+  traslado: trasladoNl,
   p10: p10Nl,
   p4voz: p4vozNl,
   p4: p4Nl,

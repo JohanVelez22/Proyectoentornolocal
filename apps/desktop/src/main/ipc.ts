@@ -300,6 +300,7 @@ import {
   objetivoPostgres,
   opcionesActualizar,
   opcionesNuevaRama,
+  opcionesEnvTraslado,
   opcionesDesbloquear,
   refRespaldoDatos,
   confirmadoBorrar,
@@ -3018,6 +3019,21 @@ const TABLA: Record<RutaIpc, Manejador> = {
     const s = idServicioDatos(servicio);
     return n.nuevaRamaServicio(s, versionCatalogo(version), opcionesNuevaRama(s, opciones));
   },
+  // Tras un cambio de versión: apuntar el .env de un proyecto a la instancia nueva. La interfaz
+  // solo manda ids; la carpeta, los puertos y si la base se copió los resuelve el núcleo.
+  'servicios.planEnvTraslado': (n, _s, sitioId, origen, destino) =>
+    n.planEnvTraslado(
+      idSitioIa(sitioId),
+      idInstanciaIpc(origen, 'origen'),
+      idInstanciaIpc(destino, 'destino'),
+    ),
+  'servicios.aplicarEnvTraslado': (n, _s, sitioId, origen, destino, opciones) =>
+    n.aplicarEnvTraslado(
+      idSitioIa(sitioId),
+      idInstanciaIpc(origen, 'origen'),
+      idInstanciaIpc(destino, 'destino'),
+      opcionesEnvTraslado(opciones),
+    ),
   'servicios.predeterminada': (n, _s, servicio, version) =>
     n.predeterminarVersion(servicioVersiones(servicio), versionCatalogo(version)),
   'servicios.respaldosDatos': (n, _s, servicio) =>
