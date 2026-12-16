@@ -21,18 +21,41 @@ const catalogo = JSON.parse(
   readFileSync(path.join(aqui, '..', 'src', 'catalogo', 'catalogo.json'), 'utf8'),
 );
 
-/** Huella de downloads.mariadb.org/rest-api, contrastada con sha256sums.txt (15 dic 2026). */
-const MARIADB_POSTERIOR = {
-  version: '11.8.10',
-  url: 'https://archive.mariadb.org/mariadb-11.8.10/winx64-packages/mariadb-11.8.10-winx64.zip',
-  sha256: '05d04b46763ea3dc9111bfc82dc061e0a158c682a73d31ba34b13f2653c88d17',
-  subcarpeta: 'mariadb-11.8.10-winx64',
-  ejecutable: 'bin/mariadbd.exe',
-};
+/**
+ * La otra versión de cada motor, para que el traslado vaya de una a otra de verdad. Huellas:
+ * MariaDB, de downloads.mariadb.org/rest-api contrastada con sha256sums.txt; MySQL, calculada sobre
+ * el zip cuyo MD5 coincide con el que publica cdn.mysql.com; PostgreSQL, calculada sobre la descarga
+ * de EDB, que no publica huellas (15 y 16 dic 2026).
+ */
+const OTRAS_VERSIONES = [
+  {
+    motor: 'mariadb',
+    version: '11.8.10',
+    url: 'https://archive.mariadb.org/mariadb-11.8.10/winx64-packages/mariadb-11.8.10-winx64.zip',
+    sha256: '05d04b46763ea3dc9111bfc82dc061e0a158c682a73d31ba34b13f2653c88d17',
+    subcarpeta: 'mariadb-11.8.10-winx64',
+    ejecutable: 'bin/mariadbd.exe',
+  },
+  {
+    motor: 'mysql',
+    version: '8.0.46',
+    url: 'https://cdn.mysql.com/Downloads/MySQL-8.0/mysql-8.0.46-winx64.zip',
+    sha256: '28e9eda019d88eff4478d811ea2110b83f02a3966be157fe91cc55def3ab0d4d',
+    subcarpeta: 'mysql-8.0.46-winx64',
+    ejecutable: 'bin/mysqld.exe',
+  },
+  {
+    motor: 'postgresql',
+    version: '18.7',
+    url: 'https://get.enterprisedb.com/postgresql/postgresql-18.7-2-windows-x64-binaries.zip',
+    sha256: '74f3740a2e7844118857f297c2067d226f8f2b0652de96022ce54bb27cd60a79',
+    ejecutable: 'pgsql/bin/postgres.exe',
+  },
+];
 
 const pedidos = [
   ...['mysql', 'mariadb', 'postgresql'].map((motor) => ({ motor, ...catalogo[motor][0] })),
-  { motor: 'mariadb', ...MARIADB_POSTERIOR },
+  ...OTRAS_VERSIONES,
 ];
 const tar = path.join(process.env.SystemRoot ?? 'C:\\Windows', 'System32', 'tar.exe');
 

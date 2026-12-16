@@ -87,7 +87,7 @@ jobs:
 
   # Respaldos y cambio de versión contra servidores de verdad (MySQL, MariaDB y PostgreSQL), en el
   # ejecutor y no en el equipo de nadie. Los binarios salen de los sitios oficiales y se comprueban
-  # con su SHA-256. MariaDB lleva dos versiones: el traslado va de una a la otra.
+  # con su SHA-256. Cada motor lleva dos versiones: el traslado va de una a la otra.
   bases:
     name: bases de datos reales (windows-latest)
     runs-on: windows-latest
