@@ -74,6 +74,8 @@ export const NIVEL_HERRAMIENTA: Readonly<Record<string, Exclude<PerfilBase, 'nov
   chmod: 'intermedio',
   cron: 'intermedio',
   clavesSsh: 'intermedio',
+  sql: 'intermedio',
+  htaccess: 'intermedio',
   websocket: 'experto',
   terminalRemota: 'experto',
   entorno: 'experto',

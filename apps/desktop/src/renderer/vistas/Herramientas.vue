@@ -30,6 +30,8 @@ import {
   QrCode,
   Reader,
   Scan,
+  Server,
+  SwapHorizontal,
   Search,
   ShieldCheckmark,
   SwapVertical,
@@ -122,6 +124,9 @@ const componentes: Record<Clave, Component> = {
   basesNumericas: defineAsyncComponent(
     () => import('../componentes/herramientas/BasesNumericas.vue'),
   ),
+  sql: defineAsyncComponent(() => import('../componentes/herramientas/SqlFormato.vue')),
+  datosPrueba: defineAsyncComponent(() => import('../componentes/herramientas/DatosPrueba.vue')),
+  htaccess: defineAsyncComponent(() => import('../componentes/herramientas/HtaccessNginx.vue')),
   nit: defineAsyncComponent(() => import('../componentes/herramientas/Nit.vue')),
   listaComas: defineAsyncComponent(() => import('../componentes/herramientas/ListaComas.vue')),
   conversor: defineAsyncComponent(() => import('../componentes/herramientas/Conversor.vue')),
@@ -213,6 +218,8 @@ const iconos: Record<string, Component> = {
   cron: Timer,
   colores: ColorPalette,
   texto: Reader,
+  sql: Server,
+  htaccess: SwapHorizontal,
 };
 
 /** Nombre y descripción de una tarjeta: las unificadas tienen los suyos; el resto, los de su herramienta. */

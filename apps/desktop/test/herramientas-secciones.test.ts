@@ -31,6 +31,7 @@ describe('Herramientas por secciones (D38a)', () => {
         'comparar',
         'regex',
         'json',
+        'sql',
         'markdown',
         'cron',
         'colores',
@@ -43,6 +44,7 @@ describe('Herramientas por secciones (D38a)', () => {
         'puertos',
         'websocket',
         'certificados',
+        'htaccess',
         'compartir',
         'miRed',
         'terminalRemota',
@@ -110,6 +112,11 @@ describe('Herramientas por secciones (D38a)', () => {
     expect(resolverHerramienta('miRed')).toEqual({ tarjeta: 'miRed', herramienta: 'miRed' });
     expect(resolverHerramienta('dns')).toEqual({ tarjeta: 'miRed', herramienta: 'dns' });
     expect(anchoCajon('dns')).toBe(anchoCajon('miRed'));
+    expect(PESTANAS_TARJETA.sql).toEqual(['sql', 'datosPrueba']);
+    expect(resolverHerramienta('datosPrueba')).toEqual({
+      tarjeta: 'sql',
+      herramienta: 'datosPrueba',
+    });
     expect(PESTANAS_TARJETA.texto).toEqual([
       'texto',
       'lineasTexto',

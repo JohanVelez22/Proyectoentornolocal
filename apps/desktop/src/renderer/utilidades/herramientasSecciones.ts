@@ -25,6 +25,7 @@ export const PESTANAS_TARJETA = {
   // P8: todo lo de texto en una tarjeta; `listaComas` y `nit` conservan su id y abren su pestaña.
   // P8: la consulta DNS vive junto a Mi red.
   miRed: ['miRed', 'dns'],
+  sql: ['sql', 'datosPrueba'],
   texto: ['texto', 'lineasTexto', 'entidadesHtml', 'basesNumericas', 'listaComas', 'nit'],
 } as const;
 export type TarjetaConPestanas = keyof typeof PESTANAS_TARJETA;
@@ -43,6 +44,7 @@ export const TARJETAS_POR_SECCION: Record<SeccionHerramientas, readonly string[]
     'comparar',
     'regex',
     'json',
+    'sql',
     'markdown',
     'cron',
     'colores',
@@ -55,6 +57,7 @@ export const TARJETAS_POR_SECCION: Record<SeccionHerramientas, readonly string[]
     'puertos',
     'websocket',
     'certificados',
+    'htaccess',
     'compartir',
     'miRed',
     'terminalRemota',
@@ -161,6 +164,9 @@ export const CLAVES_TECNICAS: Readonly<Record<string, string>> = {
   entidadesHtml: 'html entities escape unescape amp nbsp lt gt',
   basesNumericas: 'hex bin oct dec binary 0x 0b bits',
   dns: 'dns a aaaa cname mx txt ns spf dmarc nslookup dig',
+  sql: 'sql select insert format beautify mysql postgresql query',
+  datosPrueba: 'faker mock seed json csv insert dummy data',
+  htaccess: 'htaccess apache nginx rewrite mod_rewrite rewriterule redirect',
   clavesSsh: 'ssh ed25519 ssh-keygen github id_ed25519 pub git',
 };
 
@@ -220,6 +226,9 @@ export const HERRAMIENTAS_ANCHAS: readonly string[] = [
   'puertos',
   'regex',
   'json',
+  'sql',
+  'datosPrueba',
+  'htaccess',
   'markdown',
   'buscar',
   'limpiezaDisco',

@@ -15,7 +15,7 @@ La pantalla **Herramientas** reúne utilidades diarias pensadas para desarrollad
 
 ### Catálogo completo por sección
 
-Hay **47 tarjetas** repartidas en las 5 secciones (las tarjetas **Comparar**, **Texto**, **Mi red**, **QR** y **Guías** reúnen varias herramientas en pestañas). Cada sección se lista en el orden en que aparece en pantalla.
+Hay **49 tarjetas** repartidas en las 5 secciones (las tarjetas **Comparar**, **SQL**, **Texto**, **Mi red**, **QR** y **Guías** reúnen varias herramientas en pestañas). Cada sección se lista en el orden en que aparece en pantalla.
 
 #### Código
 
@@ -32,6 +32,9 @@ Hay **47 tarjetas** repartidas en las 5 secciones (las tarjetas **Comparar**, **
   - **Carpetas:** compara dos carpetas (**Carpeta A** y **Carpeta B**) sin cambiar nada, listando **Solo en A**, **Solo en B** y **Distintos**, con el diff de cada archivo. Los archivos sensibles (`.env`, claves o datos reales) se marcan como distintos pero no muestran su contenido.
 - **Expresiones regulares:** probador con coincidencias resaltadas, grupos de captura, banderas y **Referencia rápida**.
 - **JSON:** formatea, valida (indicando línea y columna de error), minifica y muestra el árbol interactivo.
+- **SQL** (2 pestañas; detalle en «SQL (Código)», más abajo):
+  - **Dar formato:** ordena una consulta, cada parte en su línea.
+  - **Datos de prueba:** crea filas inventadas en INSERT, JSON o CSV.
 - **Vista previa de Markdown:** escribe Markdown y ve la vista renderizada al lado (el HTML crudo se muestra como texto y las imágenes no se cargan).
 - **Cron:** explica una expresión cron en palabras sencillas, la arma con opciones guiadas y muestra sus próximas 5 ejecuciones y la línea para Laravel. Detalle en «Cron (Código)», más abajo.
 - **Colores:** pasa un color entre HEX, RGB, HSL y OKLCH, mide el contraste WCAG entre texto y fondo con una muestra real, propone el color accesible más cercano y arma una paleta. Detalle en «Colores (Código)», más abajo.
@@ -57,6 +60,7 @@ Hay **47 tarjetas** repartidas en las 5 secciones (las tarjetas **Comparar**, **
 - **Puertos y procesos:** lista qué proceso escucha en cada puerto con su PID y direcciones, permite filtrar y finalizar procesos (con confirmación: debe escribir el nombre del proceso; bloquea procesos del sistema y a WolfCore Dev).
 - **Cliente WebSocket:** conecta a un servidor `ws://` o `wss://`, envía mensajes y muestra el historial (los últimos 500).
 - **Certificados:** emite certificados locales firmados con la CA de WolfCore Dev para cualquier dominio o IP que necesite en pruebas. El `.crt` se guarda donde elija y la clave `.key` junto a él.
+- **.htaccess → Nginx:** convierte las reglas de un `.htaccess` de Apache y señala las que no puede convertir con seguridad. Detalle en «.htaccess → Nginx (Red)», más abajo.
 - **Compartir carpeta o archivo:** publica una carpeta o un solo archivo con un enlace temporal en internet, de solo lectura (quien tenga el enlace puede ver y descargar, no subir ni cambiar nada), o bien abre una página para **recibir** archivos (ver más abajo). Para compartir:
   1. Elija la carpeta o el archivo con el diálogo de Windows (**Elegir carpeta…** o **Elegir archivo…**). Con un archivo, el enlace lleva directamente a ese archivo y no se ve nada más de su carpeta.
   2. Elija en cuánto tiempo se deja de compartir (**Dejar de compartir en**: **15 minutos**, **1 hora**, **24 horas** —la opción por omisión— o **7 días**) y el **Túnel** (**Cloudflare (rápido, sin cuenta)** o **ngrok (con su token)**). La caducidad la impone el propio servidor: pasada la hora, el enlace responde «410 Gone» sin mostrar nada, aunque el equipo haya estado suspendido; poco después se cierran también el servidor y el túnel.
@@ -313,6 +317,21 @@ Reúne en una sola tarjeta las utilidades de texto. **Lista ↔ comas** y **NIT*
 - **HTML:** **Codificar** cambia `&`, `<`, `>` y las comillas por sus entidades para poder mostrar código en una página; con la casilla también pasa tildes y símbolos a su número (`ñ` → `&#241;`), para archivos que no son UTF-8. **Decodificar** hace lo contrario con las entidades numéricas (`&#233;`, `&#xE9;`) y con las de nombre más habituales (`&amp;`, `&nbsp;`, `&copy;`, `&eacute;`, `&ntilde;`…). Si encuentra una entidad de nombre que no conoce, la deja igual y le dice cuál es: no reconoce las más de dos mil que existen.
 - **Bases:** escriba un entero y diga en qué base está escrito. Un prefijo (`0x`, `0b`, `0o`) manda sobre la base elegida, y se admiten espacios y guiones bajos como separadores (`1111 0000`, `1_000_000`). Verá el número en las cuatro bases (el binario, en grupos de cuatro) con un botón para copiar cada una y cuántos bits ocupa. No pierde precisión con números enormes. Solo enteros: no convierte decimales con coma ni muestra el complemento a dos de los negativos.
 - **Límite:** un texto de más de 1 MB no se procesa aquí y se avisa; para archivos grandes use el **Editor de código**.
+
+### SQL (Código)
+
+Aquí no se ejecuta nada ni se toca ninguna base de datos: todo es texto en su equipo.
+
+- **Dar formato:** pegue una o varias sentencias. Solo cambian los espacios, los saltos de línea y, si deja marcada **Palabras reservadas en mayúsculas**, esas palabras; los textos entre comillas y los comentarios quedan igual. **Sangría** puede ser de 2 o 4 espacios. No comprueba que la consulta sea correcta.
+- **Datos de prueba:** elija las **Columnas** (nombre y tipo; hasta 20), cuántas **Filas** (de 1 a 1000) y el **Formato**: **SQL (INSERT)**, **JSON** o **CSV**. Todo es inventado: los correos usan `example.com` y los teléfonos, números reservados para ejemplos. **Otros datos** genera un juego distinto.
+
+### .htaccess → Nginx (Red)
+
+Pase a Nginx las reglas de un proyecto que venía de Apache. Pegue el contenido del `.htaccess` y copie el resultado dentro del bloque `server { }` de su sitio. Esta pantalla no lee ni cambia ningún archivo.
+
+- **Qué convierte:** el paso a `index.php` de Laravel, WordPress y similares, la redirección a HTTPS y a una dirección con o sin `www.`, quitar la barra final, `RewriteRule` sin condiciones, `Redirect` y `RedirectMatch`, `ErrorDocument`, `DirectoryIndex`, `Options` con `Indexes`, los bloqueos con `<Files>` y `<FilesMatch>`, `Header set`, la caché con `ExpiresByType`, la compresión y la contraseña básica.
+- **Qué no convierte:** lo demás aparece en **Líneas sin convertir**, con su número y el motivo, y también como comentario en el resultado. No se inventa un equivalente.
+- **Antes de usarlo:** lea **Tenga en cuenta**, si aparece, y compruebe la configuración con `nginx -t`.
 
 ### Claves SSH (Seguridad)
 
