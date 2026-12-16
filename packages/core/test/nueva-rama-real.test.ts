@@ -354,7 +354,11 @@ function caso(motor: Motor): void {
       });
       const avisos = r.advertencias.join('\n');
       expect(r.fallidas).toEqual([]);
-      expect(r.restauradas.sort()).toEqual(['manual', 'tienda']);
+      // MariaDB crea sola una base `test` al inicializarse: también se copia.
+      expect(r.restauradas.filter((b) => motor !== 'mariadb' || b !== 'test').sort()).toEqual([
+        'manual',
+        'tienda',
+      ]);
       const nueva = (await n.servicios.datos.listaInstancias(motor)).find((i) => i.id === r.id)!;
       expect(nueva.estado).toBe('encendido');
       expect(nueva.puerto).not.toBe(origen.puerto);

@@ -99,6 +99,10 @@ jobs:
         working-directory: packages/core
       - name: Preparar los servidores
         run: node packages/core/scripts/preparar-bd-prueba.mjs
-      - name: Respaldos y cambio de versión
-        run: npx vitest run bd-servidores-reales nueva-rama-real
+      - name: Respaldos y cambio de versión (MySQL y MariaDB)
+        run: npx vitest run bd-servidores-reales nueva-rama-real -t "MySQL|MariaDB"
         working-directory: packages/core
+      - name: Respaldos y cambio de versión (PostgreSQL)
+        if: always()
+        shell: pwsh
+        run: ./packages/core/scripts/probar-pg-sin-admin.ps1
