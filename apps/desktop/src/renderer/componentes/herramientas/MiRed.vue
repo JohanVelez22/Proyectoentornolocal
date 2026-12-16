@@ -115,7 +115,17 @@ async function cargarCarpetas(): Promise<void> {
   if (r) carpetas.value = r;
 }
 
+/**
+ * Al volver a leer o escanear, el núcleo olvida los equipos y sus recursos: el panel de carpetas y
+ * los ping de la lista anterior ya no valen (sus botones darían «no está en la lista»).
+ */
+function olvidarListaAnterior(): void {
+  equipoAbierto.value = null;
+  pings.value = {};
+}
+
 async function leerRed(): Promise<void> {
+  olvidarListaAnterior();
   const r = await ejecutar('leer', () => api().miRed.lectura());
   if (r) lectura.value = r;
 }
@@ -159,6 +169,7 @@ async function pedirEscaneo(): Promise<void> {
 
 async function escanear(): Promise<void> {
   confirmandoEscaneo.value = false;
+  olvidarListaAnterior();
   escaneando.value = true;
   progreso.value = null;
   avisoEscaneo.value = null;
