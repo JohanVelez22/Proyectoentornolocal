@@ -240,6 +240,28 @@ describe('InspectorHttp.vue', () => {
     expect($('[data-testid="inspector-firma"]')).toBeNull();
   });
 
+  it('el veredicto de la firma de una petición no aparece bajo otra elegida mientras tanto', async () => {
+    inspector.estado!.mockResolvedValue(ESTADO_ACTIVO);
+    inspector.lista!.mockResolvedValue([resumen('p2'), resumen('p1')]);
+    let terminar: (v: unknown) => void = () => undefined;
+    inspector.verificarFirma!.mockImplementation(() => new Promise((r) => (terminar = r)));
+    await montar(InspectorHttp);
+    const campo = $<HTMLInputElement>('input[type="password"]')!;
+    campo.value = 'mi-secreto';
+    campo.dispatchEvent(new Event('input'));
+    await espera();
+    botonCon(t.firma.verificar)!.click();
+    await espera();
+    (
+      [...document.querySelectorAll('[data-testid="inspector-lista"] button')][1] as HTMLElement
+    ).click();
+    await espera();
+    terminar({ valida: true, motivo: 'ok', cabecera: 'X' });
+    await espera();
+    // Antes salía «Firma válida» sobre la petición p1, que nadie verificó.
+    expect($('[data-testid="inspector-firma"]')).toBeNull();
+  });
+
   it('cerrar la herramienta apaga el servidor; ir a Túneles no', async () => {
     inspector.estado!.mockResolvedValue(ESTADO_ACTIVO);
     const app = await montar(InspectorHttp);
