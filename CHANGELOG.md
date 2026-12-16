@@ -52,6 +52,7 @@ Para preparar una versión nueva: suba el número en los tres `package.json` (ra
 ### Correcciones
 
 - MariaDB y la extensión pgvector vuelven a poder instalarse: sus sitios oficiales cambiaron el servidor de descarga y la aplicación lo rechazaba.
+- Si un asistente cancela lo que pidió o se cierra, su ventana de confirmación se cierra también y la acción ya no se puede ejecutar. Sus respuestas ocultan las claves que hubiera en notas o mensajes de error.
 - JSON conserva los números tal como se escribieron al dar formato.
 - Guardar un código QR solo anuncia «guardado» cuando el archivo existe.
 - El Cliente HTTP ya no muestra la respuesta de una petición que cerró.
