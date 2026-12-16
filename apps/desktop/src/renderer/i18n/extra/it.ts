@@ -12,6 +12,7 @@ import { q8It } from '../q8/it';
 import { q11It } from '../q11/it';
 import { qa022It } from '../qa022/it';
 import { r11It } from '../r11/it';
+import { textosP8 } from '../p8';
 import { trasladoIt } from '../traslado/it';
 import { p10It } from '../p10/it';
 import { p4vozIt } from '../p4voz/it';
@@ -37,6 +38,8 @@ import { p12It } from '../p12/it';
  * Las claves pendientes las lista `node scripts/i18n-faltantes.mjs`.
  */
 const plural = (n: number, uno: string, molti: string): string => `${n} ${n === 1 ? uno : molti}`;
+
+const p8It = textosP8('it');
 
 export const itExtra: TextosParciales = {
   clienteHttpUi: {
@@ -2958,6 +2961,7 @@ export const itExtra: TextosParciales = {
         'Qualsiasi utente del server potrebbe modificarlo: eviti di dare scrittura a «altri».',
     },
     lista: {
+      ...p8It.lista,
       terminalRemota: terminalRemotaIt.lista,
       agenda: agendaIt.lista.agenda,
       reloj: agendaIt.lista.reloj,
@@ -3095,6 +3099,7 @@ export const itExtra: TextosParciales = {
       sistema: 'Sistema',
     },
     tarjetas: {
+      ...p8It.tarjetas,
       clienteHttp: {
         nombre: 'Client HTTP',
         descripcion: 'Testare API e ricevere webhook: richieste, raccolte, cronologia e ispettore.',
@@ -3113,6 +3118,7 @@ export const itExtra: TextosParciales = {
       },
     },
     pestanas: {
+      ...p8It.pestanas,
       diff: 'Testi',
       diffCarpetas: 'Cartelle',
       qr: 'QR',
@@ -7050,8 +7056,9 @@ export const itExtra: TextosParciales = {
   q10: q10It,
   q8: q8It,
   q11: q11It,
-  qa022: qa022It,
+  qa022: { ...qa022It, palabrasClave: { ...qa022It.palabrasClave, ...p8It.palabrasClave } },
   r11: r11It,
+  p8: p8It,
   traslado: trasladoIt,
   p10: p10It,
   p4voz: p4vozIt,

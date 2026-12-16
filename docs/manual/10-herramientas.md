@@ -15,7 +15,7 @@ La pantalla **Herramientas** reúne utilidades diarias pensadas para desarrollad
 
 ### Catálogo completo por sección
 
-Hay **39 tarjetas** repartidas en las 5 secciones (las tarjetas **Comparar**, **QR** y **Guías** reúnen varias herramientas en pestañas). Cada sección se lista en el orden en que aparece en pantalla.
+Hay **49 tarjetas** repartidas en las 5 secciones (las tarjetas **Comparar**, **SQL**, **Texto**, **Mi red**, **QR** y **Guías** reúnen varias herramientas en pestañas). Cada sección se lista en el orden en que aparece en pantalla.
 
 #### Código
 
@@ -32,10 +32,20 @@ Hay **39 tarjetas** repartidas en las 5 secciones (las tarjetas **Comparar**, **
   - **Carpetas:** compara dos carpetas (**Carpeta A** y **Carpeta B**) sin cambiar nada, listando **Solo en A**, **Solo en B** y **Distintos**, con el diff de cada archivo. Los archivos sensibles (`.env`, claves o datos reales) se marcan como distintos pero no muestran su contenido.
 - **Expresiones regulares:** probador con coincidencias resaltadas, grupos de captura, banderas y **Referencia rápida**.
 - **JSON:** formatea, valida (indicando línea y columna de error), minifica y muestra el árbol interactivo.
+- **SQL** (2 pestañas; detalle en «SQL (Código)», más abajo):
+  - **Dar formato:** ordena una consulta, cada parte en su línea.
+  - **Datos de prueba:** crea filas inventadas en INSERT, JSON o CSV.
 - **Vista previa de Markdown:** escribe Markdown y ve la vista renderizada al lado (el HTML crudo se muestra como texto y las imágenes no se cargan).
+- **Cron:** explica una expresión cron en palabras sencillas, la arma con opciones guiadas y muestra sus próximas 5 ejecuciones y la línea para Laravel. Detalle en «Cron (Código)», más abajo.
+- **Colores:** pasa un color entre HEX, RGB, HSL y OKLCH, mide el contraste WCAG entre texto y fondo con una muestra real, propone el color accesible más cercano y arma una paleta. Detalle en «Colores (Código)», más abajo.
 - **Área de juego:** tiene dos modos. **Editor** ejecuta un fragmento de PHP, JavaScript (Node) o Python en este equipo con el intérprete que tenga instalado (no es un entorno aislado: el aviso lo recuerda). **Retos** son preguntas cortas de **PHP**, **JavaScript**, **Python**, **SQL** y **Git** (16 por lenguaje, en niveles **Fácil**, **Medio** y **Difícil**): **¿Qué imprime?**, **Complete el hueco**, **¿En qué línea está el error?** y **Elija la orden correcta**, con opción múltiple. Tras cada respuesta se marca en verde la correcta (y en rojo la elegida si falló) y aparece la explicación; cada acierto suma 10, 20 o 30 puntos según el nivel y alarga la **Racha**, que vuelve a cero al fallar. El **Récord** (mejores puntos y racha) se guarda solo en este equipo. Los retos no ejecutan nada ni usan internet; las explicaciones están en español y en inglés (en los demás idiomas, en inglés).
-- **Dígito de verificación del NIT:** escriba un NIT de Colombia (con o sin puntos, comas o espacios) y verá su dígito de verificación (DV) según la fórmula de la DIAN (pesos 3, 7, 13, 17, 19, 23, 29, 37, 41, 43, 47, 53, 59, 67 y 71 de derecha a izquierda, módulo 11) y el NIT completo formateado (`800.197.268-4`), con botones para copiarlo con o sin puntos. Si escribe el NIT con guion y dígito, comprueba si ese dígito es el correcto; **Ver el cálculo** muestra la suma y el residuo. La **cédula no tiene dígito de verificación**: el DV solo existe para el NIT, aunque una persona natural use su cédula como NIT. Todo se calcula en el equipo, sin consultar el RUT.
-- **Lista ↔ comas:** pegue una columna de Excel (una por línea) y obtendrá los valores separados por comas, listos para una consulta SQL o una celda; si pega un texto separado por comas, punto y coma o tabuladores (una fila de Excel), lo vuelve una lista, uno por línea. La dirección se detecta sola (**Invertir dirección** la fuerza y **Dirección automática** la devuelve) e **Intercambiar** pasa el resultado arriba para convertirlo de vuelta. Se quitan los retornos de carro (`\r`) que añade Excel; con varias filas y columnas, cada celda es un elemento. Opciones: separador de salida (coma, coma y espacio, punto y coma, tabulador o salto de línea), comillas (**Automáticas**, ninguna, simples o dobles), **Escapar comillas internas** (`O'Brien` → `'O''Brien'`), **Quitar duplicados**, **Quitar vacíos**, **Recortar espacios**, **Ordenar** y **Envolver en IN ( … ) para SQL**. Con **Automáticas**, en modo SQL se ponen comillas simples salvo que todos los elementos sean números (un código con ceros a la izquierda, como `007`, no cuenta como número). Muestra cuántos elementos hay (y cuántos duplicados o vacíos se quitaron) y **Copiar resultado**. También convierte de vuelta su propio resultado (`IN ('a', 'b')` → lista). Todo ocurre en el equipo, sin conexión.
+- **Texto** (6 pestañas; detalle de las cuatro primeras en «Texto (Código)», más abajo):
+  - **Formato:** pasa un texto a mayúsculas, minúsculas, camelCase, snake_case, slug y otros estilos, y cuenta caracteres, palabras, líneas y bytes.
+  - **Líneas:** ordena una lista y quita las líneas repetidas o vacías.
+  - **HTML:** convierte caracteres especiales en entidades HTML (`<` → `&lt;`) y al revés.
+  - **Bases:** un número entero en decimal, hexadecimal, binario y octal.
+  - **Lista ↔ comas:** pegue una columna de Excel (una por línea) y obtendrá los valores separados por comas, listos para una consulta SQL o una celda; si pega un texto separado por comas, punto y coma o tabuladores (una fila de Excel), lo vuelve una lista, uno por línea. La dirección se detecta sola (**Invertir dirección** la fuerza y **Dirección automática** la devuelve) e **Intercambiar** pasa el resultado arriba para convertirlo de vuelta. Se quitan los retornos de carro (`\r`) que añade Excel; con varias filas y columnas, cada celda es un elemento. Opciones: separador de salida (coma, coma y espacio, punto y coma, tabulador o salto de línea), comillas (**Automáticas**, ninguna, simples o dobles), **Escapar comillas internas** (`O'Brien` → `'O''Brien'`), **Quitar duplicados**, **Quitar vacíos**, **Recortar espacios**, **Ordenar** y **Envolver en IN ( … ) para SQL**. Con **Automáticas**, en modo SQL se ponen comillas simples salvo que todos los elementos sean números (un código con ceros a la izquierda, como `007`, no cuenta como número). Muestra cuántos elementos hay (y cuántos duplicados o vacíos se quitaron) y **Copiar resultado**. También convierte de vuelta su propio resultado (`IN ('a', 'b')` → lista). Todo ocurre en el equipo, sin conexión.
+  - **NIT:** escriba un NIT de Colombia (con o sin puntos, comas o espacios) y verá su dígito de verificación (DV) según la fórmula de la DIAN (pesos 3, 7, 13, 17, 19, 23, 29, 37, 41, 43, 47, 53, 59, 67 y 71 de derecha a izquierda, módulo 11) y el NIT completo formateado (`800.197.268-4`), con botones para copiarlo con o sin puntos. Si escribe el NIT con guion y dígito, comprueba si ese dígito es el correcto; **Ver el cálculo** muestra la suma y el residuo. La **cédula no tiene dígito de verificación**: el DV solo existe para el NIT, aunque una persona natural use su cédula como NIT. Todo se calcula en el equipo, sin consultar el RUT.
 
 #### Red
 
@@ -46,9 +56,11 @@ Hay **39 tarjetas** repartidas en las 5 secciones (las tarjetas **Comparar**, **
   - **Entornos:** variables como `{{base}}` o `{{token}}`; las marcadas como **Secreta** se guardan cifradas. Elija el **Entorno** activo arriba.
 
   Los secretos (tokens, contraseñas, claves de API) se guardan cifrados en el equipo: la colección, el historial y los entornos solo guardan una referencia. Los sitios `.test` de WolfCore Dev se validan con su propia CA.
+
 - **Puertos y procesos:** lista qué proceso escucha en cada puerto con su PID y direcciones, permite filtrar y finalizar procesos (con confirmación: debe escribir el nombre del proceso; bloquea procesos del sistema y a WolfCore Dev).
 - **Cliente WebSocket:** conecta a un servidor `ws://` o `wss://`, envía mensajes y muestra el historial (los últimos 500).
 - **Certificados:** emite certificados locales firmados con la CA de WolfCore Dev para cualquier dominio o IP que necesite en pruebas. El `.crt` se guarda donde elija y la clave `.key` junto a él.
+- **.htaccess → Nginx:** convierte las reglas de un `.htaccess` de Apache y señala las que no puede convertir con seguridad. Detalle en «.htaccess → Nginx (Red)», más abajo.
 - **Compartir carpeta o archivo:** publica una carpeta o un solo archivo con un enlace temporal en internet, de solo lectura (quien tenga el enlace puede ver y descargar, no subir ni cambiar nada), o bien abre una página para **recibir** archivos (ver más abajo). Para compartir:
   1. Elija la carpeta o el archivo con el diálogo de Windows (**Elegir carpeta…** o **Elegir archivo…**). Con un archivo, el enlace lleva directamente a ese archivo y no se ve nada más de su carpeta.
   2. Elija en cuánto tiempo se deja de compartir (**Dejar de compartir en**: **15 minutos**, **1 hora**, **24 horas** —la opción por omisión— o **7 días**) y el **Túnel** (**Cloudflare (rápido, sin cuenta)** o **ngrok (con su token)**). La caducidad la impone el propio servidor: pasada la hora, el enlace responde «410 Gone» sin mostrar nada, aunque el equipo haya estado suspendido; poco después se cierran también el servidor y el túnel.
@@ -66,6 +78,10 @@ Hay **39 tarjetas** repartidas en las 5 secciones (las tarjetas **Comparar**, **
   - Como destino valen las mismas carpetas que para compartir: no la carpeta de usuario entera, AppData, la carpeta de datos de WolfCore Dev, carpetas del sistema ni carpetas con claves (`.git`, `.ssh`…).
 
   Se rechazan `.env*`, claves, `.git`, `.ssh`, datos de programas, archivos con secretos, la carpeta de datos de WolfCore Dev, la raíz de una unidad y la carpeta de usuario entera. Los archivos de texto o de tipo desconocido de más de 8 MB no se comparten, porque no se pueden revisar por completo. Un archivo comprimido (`.zip`, `.7z`, `.gz`) se comparte tal cual, sin revisar su interior: si dentro hay un `.env` o claves, se publican. Solo hay una compartición por enlace a la vez y el FTP nunca se comparte por túnel; para la red local, el modo **Red local por FTP** abre un FTP propio, sin cifrar, con usuario y contraseña de la sesión y el mismo vencimiento. Ver también [07 · Túneles y compartir](07-tuneles-y-compartir.md).
+
+- **Mi red** (2 pestañas; detalle en «Mi red y equipos de la red (Red)», más abajo):
+  - **Mi red:** cómo sale su equipo a la red, las carpetas que comparte, los equipos de su red local y una prueba de velocidad.
+  - **DNS:** los registros de un dominio (A, AAAA, CNAME, MX, TXT y NS) y una revisión sencilla de su SPF y su DMARC.
 - **Terminal remota (SSH y Telnet):** se conecta a un servidor por SSH (o por Telnet) como con PuTTY, en pestañas, con la huella del servidor verificada, grabación `.cast` y un reproductor. Ver [Terminal remota (Red)](#terminal-remota-ssh-y-telnet-red).
 - **Guías** (3 pestañas):
   - **HTTP:** referencia buscable (**Buscar por número, nombre o texto**) con dos vistas, **Métodos** y **Códigos de estado** (con filtro por **Familia**: 1xx a 5xx). Cada entrada explica sus **Causas comunes** y **Cómo solucionarlo**, y trae un **Ejemplo** que puede copiar (**Copiar el ejemplo**) o abrir en el **Cliente HTTP** con el botón **Probar**; no se envía nada hasta que usted pulse **Enviar**. Los ejemplos apuntan a un servidor de ejemplo que WolfCore Dev levanta solo en `127.0.0.1` (accesible únicamente desde su equipo) mientras usa la guía o el cliente, y que se apaga al salir o tras 10 minutos sin uso.
@@ -80,6 +96,7 @@ Hay **39 tarjetas** repartidas en las 5 secciones (las tarjetas **Comparar**, **
   - **Generar:** crea una contraseña segura (longitud de 4 a 256 y mayúsculas, minúsculas, números y símbolos a elegir), con **Copiar** y la medida de su fortaleza debajo.
   - **Fortaleza:** mide una contraseña escrita, localmente, sin enviarla ni guardarla.
 - **Cripto:** calcula hashes, codifica/decodifica Base64 y URL, genera UUID y contraseñas seguras e inspecciona tokens JWT localmente (sin verificar su firma).
+- **Claves SSH:** muestra sus claves públicas, crea una clave ed25519 nueva sin sobrescribir ninguna y explica cómo llevarla a GitHub (detalle en «Claves SSH (Seguridad)», más abajo).
 - **Entorno del sistema:** muestra el PATH, versiones detectadas y variables de entorno (enmascarando las que parecen secretas).
 
 #### Archivos y medios
@@ -99,8 +116,8 @@ Hay **39 tarjetas** repartidas en las 5 secciones (las tarjetas **Comparar**, **
   - **Resolución de salida:** **Original**, **4K (2160p)**, **1440p**, **1080p**, **720p** o **480p**. Se escala manteniendo la proporción y nunca por encima del origen, salvo que active **Agrandar si el origen es más pequeño**.
   - **Cuadros por segundo** (15, 24, 30 o 60) y **Calidad**: la tasa de bits sale de la calidad y del tamaño de salida, y la pestaña muestra el **tamaño estimado por minuto** antes de empezar.
   - **Formato:** **WebM** (VP9/Opus) siempre; **MP4** (H.264/AAC) cuando el motor de la aplicación lo codifica (en Windows sí, sin ffmpeg ni descargas). Si no está disponible, la opción aparece desactivada.
-  - **Audio del sistema** (*solo Windows*), **Micrófono** y **Cámara web superpuesta** (la cámara predeterminada, en la esquina y el tamaño que elija; el sistema puede pedir permiso y solo se enciende mientras graba).
-  - **Cuenta atrás**, **Ocultar WolfCore de la grabación** (*Windows y macOS*), atajo para detener y topes de duración y tamaño.
+  - **Audio del sistema** (_solo Windows_), **Micrófono** y **Cámara web superpuesta** (la cámara predeterminada, en la esquina y el tamaño que elija; el sistema puede pedir permiso y solo se enciende mientras graba).
+  - **Cuenta atrás**, **Ocultar WolfCore de la grabación** (_Windows y macOS_), atajo para detener y topes de duración y tamaño.
   - Antes de empezar se pide **confirmación** con el resumen de lo que se graba. Mientras graba puede **Pausar**/**Reanudar** (el tiempo no cuenta las pausas) y **Detener**. Nada se sube a ningún servicio.
   - Al terminar, la **vista previa** permite **Guardar como…**, y en **Recortar y exportar**: marcar **Inicio** y **Fin** con el reproductor y **Recortar** (el tramo se vuelve a grabar, tarda lo que dura y reemplaza la grabación sin guardar) o **Exportar GIF…** (5, 10 o 15 cuadros por segundo, 320 a 800 px de ancho, hasta 30 s, sin sonido; se codifica sin bloquear la ventana).
   - Resaltar clics y mostrar teclas no está disponible: fuera de la aplicación el sistema no deja leerlos de forma fiable. Como nota al final, la pestaña recuerda la grabadora que trae su sistema (Recortes en Windows, `Cmd + Shift + 5` en macOS, la del escritorio en Linux).
@@ -108,7 +125,7 @@ Hay **39 tarjetas** repartidas en las 5 secciones (las tarjetas **Comparar**, **
 #### Sistema
 
 - **Limpieza de disco:** pulse **Analizar** para ver cuánto ocupan categorías seguras (**Archivos temporales** con más de 24 h, cachés de **Chrome**, **Edge**, **Brave** y **Firefox** **solo con el navegador cerrado**, **Descargas en caché de WolfCore Dev**, **Registros de WolfCore Dev** de más de 30 días y, opcionalmente, **Prefetch de Windows** como administrador), marque las que quiera y pulse **Limpiar lo marcado**; solo se borra lo que usted confirme. Los temporales y cachés se borran definitivamente (se regeneran solos); los registros y descargas de WolfCore Dev van a la papelera del sistema. Nunca toca proyectos, bases de datos, respaldos ni `.env`.
-- **Tiempo:** convierte entre *timestamps* (segundos o milisegundos) y fechas con zonas horarias e ISO 8601.
+- **Tiempo:** convierte entre _timestamps_ (segundos o milisegundos) y fechas con zonas horarias e ISO 8601.
 
 [CAPTURA: Panel lateral abierto con la herramienta Cliente HTTP probando un endpoint local en https://mi-tienda.test/api/demo]
 
@@ -177,20 +194,41 @@ Instala el prompt de Oh My Posh y lo conecta a su perfil de PowerShell.
 - **La tabla** trae dirección IP, nombre, MAC, fabricante y estado, y marca **Este equipo** y la **Puerta de enlace**. El estado es **En línea** (respondió al ping) o **Visto en la tabla ARP** (habló con él hace poco pero no contestó: puede estar apagado). El botón de copiar deja la IP en el portapapeles.
 - **El nombre** sale del DNS inverso y, si no hay, de NetBIOS (UDP 137) y de mDNS (UDP 5353): una consulta de nombre a cada equipo encontrado, sin instalar nada. El fabricante sale de una tabla pequeña incluida en la aplicación (no se descarga nada); las direcciones aleatorias de los teléfonos salen sin fabricante.
 
+#### DNS de un dominio (pestaña DNS)
+
+La segunda pestaña de **Mi red** responde a «¿a dónde apunta este dominio?» y «¿está bien puesto el correo?» sin abrir una consola.
+
+1. Escriba el dominio en **Dominio** (por ejemplo `example.com`) y pulse **Consultar** o `Intro`. Si pega una dirección web o un correo, se queda solo con el dominio. **Cargar un ejemplo** consulta `example.com`.
+2. Arriba verá el dominio consultado y **a qué servidores se preguntó**: son los servidores DNS que ya usa su equipo (los de su router o su proveedor), los mismos a los que pregunta al abrir cualquier página. No se usa ningún servicio aparte y no se guarda nada.
+3. **Registros** lista los seis tipos, cada uno con su explicación: **A** (dirección IPv4) y **AAAA** (IPv6) con su TTL en segundos, **CNAME** (alias), **MX** (servidores de correo, ordenados por prioridad: el menor recibe primero), **TXT** (verificaciones y SPF) y **NS** (servidores de nombres). Un tipo sin datos dice **Sin registros**; si el servidor no contestó a ese tipo, **El servidor no respondió**. Cada valor tiene su botón de copiar y **Copiar todo** se lleva la lista entera.
+4. **Correo: SPF y DMARC** dice con palabras (**Bien**, **Revisar**, **Problema** o **Sin datos**) cómo está la protección contra la suplantación:
+   - **SPF** (un TXT que empieza por `v=spf1`): si falta, si hay más de uno (no es válido) y cómo termina: `-all` rechaza el correo que no venga de la lista (lo recomendado), `~all` lo marca como sospechoso, `?all` no decide y `+all` deja enviar a cualquiera.
+   - **DMARC** (el TXT de `_dmarc.` delante del dominio): si falta y qué política pide: `none` solo vigila, `quarantine` manda a no deseado y `reject` rechaza. También dice si pide informes (`rua`).
+
+Qué debe saber:
+
+- Es una revisión **sencilla**: lee los registros y explica lo que dicen. No sigue los `include` ni los `redirect` del SPF, no cuenta sus consultas, no comprueba DKIM (hace falta conocer el selector) y no prueba el envío real de correo.
+- Solo acepta **nombres de dominio**: una dirección IP, un texto con espacios o símbolos, o un nombre sin punto (`localhost`) se rechazan antes de preguntar nada. Los dominios con tildes o eñes se convierten solos a su forma internacional (`xn--…`).
+- Cada consulta tiene un plazo de 3 segundos y el conjunto, de 8: si su red no deja salir las consultas DNS verá **Ningún servidor DNS respondió a tiempo**.
+- Si el dominio no existe, lo dice y no lista nada. Un dominio recién creado o cambiado puede tardar en verse: su servidor DNS guarda las respuestas el tiempo que marca el TTL.
+- No hay consulta de **WHOIS** (quién registró el dominio): quedó fuera de esta versión.
+
 ### Terminal remota: SSH y Telnet (Red)
 
 **Herramientas → Red → Terminal remota (SSH y Telnet)** abre una terminal contra un servidor, al estilo de PuTTY. La conexión la hace WolfCore Dev (no hace falta tener PuTTY ni OpenSSH instalados) y nunca abre una consola de su propio equipo.
 
 **Conectar**
+
 1. En **Nueva conexión** elija **SSH** o **Telnet**, escriba el **Servidor** (un nombre como `servidor.ejemplo.com` o una IP, IPv4 o IPv6) y el **Puerto** (22 para SSH y 23 para Telnet por omisión, de 1 a 65535).
 2. Con SSH escriba el **Usuario** y elija la **Autenticación**:
    - **Contraseña:** se usa para esa conexión y se olvida. Si guardó el servidor, puede marcar **Recordar la contraseña en este equipo (cifrada)**: se guarda cifrada con el almacén del sistema, nunca en la configuración ni en los registros, y **Olvidar la contraseña** la borra.
    - **Clave privada:** pulse **Elegir…** y escoja el archivo (ed25519, ECDSA o RSA, en formato OpenSSH, PEM o PuTTY `.ppk`). Si la clave tiene **frase de paso**, se le pide al conectar en un cuadro aparte y **no se guarda**.
    - **Agente SSH:** usa las claves cargadas en el servicio **OpenSSH Authentication Agent** de Windows o en **Pageant** (PuTTY).
-   **Mantener viva la conexión (keep-alive)** envía una señal cada 15 segundos para que un cortafuegos no la corte.
+     **Mantener viva la conexión (keep-alive)** envía una señal cada 15 segundos para que un cortafuegos no la corte.
 3. Pulse **Conectar**. Cada conexión abre una **pestaña**; puede tener varias a la vez (hasta 12) y cerrarlas con la **×** o con **Cerrar sesión**.
 
 **La huella del servidor (obligatoria)**
+
 - La **primera vez** que se conecta a un servidor SSH aparece **Primera conexión con este servidor** con su **Huella SHA256** y el tipo de clave. Compárela con la que le dé quien administra el servidor (por ejemplo, con `ssh-keygen -lf` en el servidor) y pulse **Confiar y conectar** o **No confiar**. Hasta que no responda, no se envía ninguna credencial. La huella confirmada se guarda en un archivo propio de WolfCore Dev (no toca su `~/.ssh/known_hosts`).
 - Si **la huella cambia**, la conexión **se bloquea antes de autenticarse** y aparece **La huella del servidor CAMBIÓ: conexión bloqueada** con la huella guardada y la nueva. Puede ser una reinstalación del servidor, pero también un ataque (alguien haciéndose pasar por él). Solo si quien lo administra le confirma el cambio, pulse **Borrar la huella antigua**, confírmelo y **Reconecte**: se le pedirá confirmar la nueva.
 
@@ -205,6 +243,7 @@ Instala el prompt de Oh My Posh y lo conecta a su perfil de PowerShell.
 **Reproductor:** en la pestaña **Reproductor**, **Abrir .cast…** abre una grabación (asciicast v1, v2 o v3, también las hechas con asciinema) con **Reproducir/Pausa**, la barra de **Progreso** para saltar a cualquier punto, **Velocidad** de 0,5× a 4× y **Saltar silencios largos** (las pausas de más de 2 segundos se acortan a 2). Tras guardar una grabación, **Reproducir** la abre aquí directamente.
 
 **Subir a asciinema.org (opcional):** solo al pulsar **Subir a asciinema…** y tras un diálogo que muestra el **Título**, la **Visibilidad** (**No listada** por omisión: solo la ve quien tenga el enlace; también **Privada** o **Pública**) y el **Servidor** (asciinema.org o uno propio con `https`). El diálogo avisa de que la grabación **se publica fuera de este equipo**, y antes revisa el archivo con los mismos patrones de secretos que usa WolfCore Dev en los registros: si encuentra posibles secretos (o teclas grabadas), lo dice. Tras subirla, verá el enlace con **Copiar enlace** y **Abrir**. Nada se sube nunca solo.
+
 - WolfCore Dev se identifica ante asciinema con un **identificador de instalación** que crea la primera vez y guarda cifrado; nunca aparece en registros ni en pantalla. Sin vincularlo, la grabación se sube de forma anónima y el servidor puede borrarla pasado un tiempo. Para guardarla en su cuenta pulse **Vincular con mi cuenta**: se abre en su navegador la página de asciinema donde inicia sesión y asocia este equipo.
 
 Pendiente para más adelante: transferencia de archivos (SFTP) y reenvío de puertos.
@@ -244,6 +283,67 @@ Windows Sandbox ya se abre desde WolfCore Dev, pero no está en Herramientas: es
 
 - **Requisitos:** Windows 10/11 **Pro, Enterprise o Education** (no Home), virtualización activada en el BIOS o UEFI y la característica «Windows Sandbox» **activada con permisos de administrador y un reinicio**. WolfCore Dev no la activa por usted; en Windows Home la tarjeta explica que no está disponible.
 - **Qué hace:** genera un archivo `.wsb` con la carpeta del proyecto en **solo lectura**, sin red (salvo que usted la permita), sin GPU virtual, sin portapapeles compartido ni impresoras, y lo abre tras mostrarle el archivo exacto. Al cerrar la ventana de Sandbox todo lo que hubo dentro se descarta.
+
+### Cron (Código)
+
+Sirve para entender o escribir el horario de una tarea que se repite (el `crontab` de un servidor o el programador de Laravel) sin salir de la app. Todo se calcula en su equipo.
+
+- **Expresión cron:** escriba o pegue cinco campos separados por espacios: minuto, hora, día del mes, mes y día de la semana. Admite `*`, listas (`1,15`), rangos (`1-5`), pasos (`*/5`), nombres en inglés (`JAN`, `MON`) y los atajos `@hourly`, `@daily`, `@weekly`, `@monthly` y `@yearly`.
+- **Qué significa:** una frase («Todos los días a las 13:00.») y una tabla con lo que dice cada campo. Si pone a la vez día del mes y día de la semana, avisa de que cron ejecuta la tarea cuando se cumple cualquiera de los dos.
+- **Próximas 5 ejecuciones:** en la hora de su equipo (se indica la zona). Tiene en cuenta el cambio de horario: el día en que cambia la hora queda marcado, la hora que ese día no existe no aparece y la que se repite sale dos veces. Si la fecha no existe (un 31 de febrero), lo dice en vez de dejar la lista vacía.
+- **Ejemplos comunes:** ocho expresiones corrientes con su significado; un clic carga la que elija.
+- **Armar con opciones:** elija cómo se repite (cada cierto número de minutos u horas, todos los días, algunos días de la semana o un día de cada mes) y complete la hora: la expresión se escribe sola.
+- **Para el programador de Laravel:** la línea lista para `routes/console.php`. Siempre sale la forma `->cron('…')` y, cuando existe, el método directo (`->dailyAt('13:00')`, `->everyFiveMinutes()`…). Cambie `inspire` por su comando.
+- **Lo que no admite:** segundos (un sexto campo) ni la sintaxis de Quartz (`?`, `L`, `W`, `#`); `@reboot` no tiene horario que calcular. En esos casos el mensaje dice qué campo falla y por qué.
+
+### Colores (Código)
+
+Para el trabajo diario con colores de una web: convertirlos, comprobar que el texto se lee y sacar tonos que combinen. Todo se calcula en su equipo. Al abrirla trae un ejemplo (azul sobre blanco) para que vea enseguida cómo funciona.
+
+- **Color del texto** y **Color del fondo:** escriba cada uno en cualquiera de los cuatro formatos (`#2563EB`, `rgb(37, 99, 235)`, `hsl(221, 83%, 53%)` u `oklch(55% 0.21 263)`) o use el cuadro de color de la izquierda. Debajo salen los cuatro formatos, cada uno con su botón de copiar. **Intercambiar texto y fondo** les da la vuelta.
+- **Tomar de la pantalla:** el cuentagotas toma el color de cualquier punto de la pantalla (`Esc` cancela). El botón solo aparece si el sistema lo permite.
+- **Contraste:** la razón entre los dos colores (de 1:1 a 21:1) y si cumple los cuatro niveles de WCAG: AA y AAA, para texto normal y para texto grande. Cada nivel dice **Cumple** o **No cumple** con palabras, no solo con color, y el número no se redondea a favor (4,49 no cumple 4,5).
+- **Así se ve:** un título, un párrafo y un botón pintados con sus dos colores, para juzgarlo con sus propios ojos.
+- **Sugerencia:** si no cumple AA (o cumple AA y no AAA), propone el color más parecido que sí cumple: mismo tono, solo cambia la luminosidad lo mínimo. **Usar este color** lo aplica. Con algunos fondos (un gris medio) ningún color llega a AAA, y entonces lo dice.
+- **Paleta del color del texto:** una escala de nueve tonos de claro a oscuro y las combinaciones complementaria, análogas y tríada. Un clic en una muestra copia su código.
+- **Qué debe saber:** la transparencia (`rgba`, `#RRGGBBAA`) no se tiene en cuenta y se avisa; un OKLCH que la pantalla no puede mostrar se cambia por el más parecido y también se avisa. No reconoce nombres de color como `red`.
+
+### Texto (Código)
+
+Reúne en una sola tarjeta las utilidades de texto. **Lista ↔ comas** y **NIT** son las de siempre (ahora como pestañas: buscarlas por su nombre en el buscador o en la paleta `Ctrl+K` abre directamente su pestaña). Las cuatro pestañas nuevas trabajan en vivo, en su equipo, y traen **Cargar un ejemplo** cuando están vacías.
+
+- **Formato:** escriba o pegue un texto y elija en **Convertir a** el estilo: `MAYÚSCULAS`, `minúsculas`, `Cada Palabra`, `Tipo oración`, `camelCase`, `PascalCase`, `snake_case`, `kebab-case`, `CONSTANT_CASE` o **slug para URL** (sin tildes ni símbolos: «¡Canción de Ñandú!» → `cancion-de-nandu`). Los estilos de nombre se aplican línea a línea, así que puede pegar una lista de nombres de columnas y convertirlos todos a la vez. Arriba verá cuántos **caracteres** (un emoji cuenta como uno), caracteres **sin espacios**, **palabras**, **líneas** y **bytes en UTF-8** tiene el texto.
+- **Líneas:** elija el **Orden** (A → Z, Z → A, del final al principio o sin ordenar) y marque **Quitar repetidas**, **Quitar vacías**, **Recortar espacios** o **Sin distinguir mayúsculas**. El orden es el de su idioma (la «ñ» después de la «n») y los números van en orden natural: «item 2» antes que «item 10». Junto al resultado dice cuántas líneas quedan y cuántas quitó.
+- **HTML:** **Codificar** cambia `&`, `<`, `>` y las comillas por sus entidades para poder mostrar código en una página; con la casilla también pasa tildes y símbolos a su número (`ñ` → `&#241;`), para archivos que no son UTF-8. **Decodificar** hace lo contrario con las entidades numéricas (`&#233;`, `&#xE9;`) y con las de nombre más habituales (`&amp;`, `&nbsp;`, `&copy;`, `&eacute;`, `&ntilde;`…). Si encuentra una entidad de nombre que no conoce, la deja igual y le dice cuál es: no reconoce las más de dos mil que existen.
+- **Bases:** escriba un entero y diga en qué base está escrito. Un prefijo (`0x`, `0b`, `0o`) manda sobre la base elegida, y se admiten espacios y guiones bajos como separadores (`1111 0000`, `1_000_000`). Verá el número en las cuatro bases (el binario, en grupos de cuatro) con un botón para copiar cada una y cuántos bits ocupa. No pierde precisión con números enormes. Solo enteros: no convierte decimales con coma ni muestra el complemento a dos de los negativos.
+- **Límite:** un texto de más de 1 MB no se procesa aquí y se avisa; para archivos grandes use el **Editor de código**.
+
+### SQL (Código)
+
+Aquí no se ejecuta nada ni se toca ninguna base de datos: todo es texto en su equipo.
+
+- **Dar formato:** pegue una o varias sentencias. Solo cambian los espacios, los saltos de línea y, si deja marcada **Palabras reservadas en mayúsculas**, esas palabras; los textos entre comillas y los comentarios quedan igual. **Sangría** puede ser de 2 o 4 espacios. No comprueba que la consulta sea correcta.
+- **Datos de prueba:** elija las **Columnas** (nombre y tipo; hasta 20), cuántas **Filas** (de 1 a 1000) y el **Formato**: **SQL (INSERT)**, **JSON** o **CSV**. Todo es inventado: los correos usan `example.com` y los teléfonos, números reservados para ejemplos. **Otros datos** genera un juego distinto.
+
+### .htaccess → Nginx (Red)
+
+Pase a Nginx las reglas de un proyecto que venía de Apache. Pegue el contenido del `.htaccess` y copie el resultado dentro del bloque `server { }` de su sitio. Esta pantalla no lee ni cambia ningún archivo.
+
+- **Qué convierte:** el paso a `index.php` de Laravel, WordPress y similares, la redirección a HTTPS y a una dirección con o sin `www.`, quitar la barra final, `RewriteRule` sin condiciones, `Redirect` y `RedirectMatch`, `ErrorDocument`, `DirectoryIndex`, `Options` con `Indexes`, los bloqueos con `<Files>` y `<FilesMatch>`, `Header set`, la caché con `ExpiresByType`, la compresión y la contraseña básica.
+- **Qué no convierte:** lo demás aparece en **Líneas sin convertir**, con su número y el motivo, y también como comentario en el resultado. No se inventa un equivalente.
+- **Antes de usarlo:** lea **Tenga en cuenta**, si aparece, y compruebe la configuración con `nginx -t`.
+
+### Claves SSH (Seguridad)
+
+Una clave SSH le deja entrar a GitHub o a un servidor sin escribir la contraseña. Tiene dos partes: la **pública**, que se comparte, y la **privada**, que nunca debe salir de su equipo. Esta herramienta solo lee y muestra claves públicas: la privada no se abre, no se muestra y no se envía a ningún sitio.
+
+- **Sus claves públicas:** lista los archivos `.pub` de su carpeta `.ssh` (la ruta aparece arriba), con el tipo, la etiqueta, la huella `SHA256` y **Copiar clave pública**. Si junto a una pública no está su privada, lo dice. **Actualizar** vuelve a leer la carpeta.
+- **Crear una clave nueva:** crea una clave **ed25519**. Elija el **Nombre del archivo** (propone `id_ed25519` o el primero libre) y, si quiere, una **Etiqueta** (por ejemplo, su correo) y una **Frase de contraseña** (8 caracteres o más, escrita dos veces).
+  - **Nunca sobrescribe:** si ya existe una clave con ese nombre, no toca nada y le pide otro nombre.
+  - **La frase:** protege la clave privada si alguien la copia. Se la pedirán cada vez que use la clave; no se guarda en ningún sitio y no se puede recuperar.
+  - **Quién la crea:** sin frase, el `ssh-keygen` de Windows (el de `System32\OpenSSH`, nunca otro). Con frase la crea WolfCore Dev por dentro, porque `ssh-keygen` solo acepta la frase escrita en la línea de órdenes, donde otros programas del equipo podrían verla. Si su Windows no trae `ssh-keygen`, la crea siempre WolfCore Dev.
+- **Cómo usarla en GitHub:** los cuatro pasos, con la dirección de la página de GitHub y la orden `ssh -T git@github.com` listas para copiar. Si su clave no se llama `id_ed25519`, indíquela con `ssh -i` o en su archivo `config`.
+- **Qué no hace:** no borra ni cambia claves, no edita `config` ni `known_hosts`, no añade la clave a `ssh-agent` ni la sube a GitHub por usted.
 
 ## Ejemplo
 

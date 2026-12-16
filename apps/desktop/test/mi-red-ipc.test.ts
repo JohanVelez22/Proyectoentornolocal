@@ -52,9 +52,20 @@ function preparar() {
     cancelada: false,
     incompleta: false,
   }));
+  // Resolvedor DNS falso (P8): anota lo que se le pregunta y responde «sin registros».
+  const dnsPedidas: string[] = [];
+  const dns = () => ({
+    servidores: () => ['192.0.2.53'],
+    cancelar: () => undefined,
+    consultar: (nombre: string, tipo: string) => {
+      dnsPedidas.push(`${tipo} ${nombre}`);
+      return Promise.reject(Object.assign(new Error('ENODATA'), { code: 'ENODATA' }));
+    },
+  });
   // Sin red real: ni DNS, ni NetBIOS, ni mDNS, ni esperas de reloj.
   const miRed = new MiRed({
     plataforma: falsa,
+    dns,
     medidor,
     nombreInverso: async () => null,
     nombreNetbios: async () => null,
@@ -80,7 +91,7 @@ function preparar() {
   registrarIpc(nucleo, ipcMain, ventana, sistema);
   const llamar = (c: string, ...a: unknown[]) =>
     canales.get(`entorno:${c}`)!({}, ...a) as Promise<Respuesta>;
-  return { llamar, falsa, medidor, abrirRecursoRed };
+  return { llamar, falsa, medidor, abrirRecursoRed, dnsPedidas };
 }
 
 describe('IPC de Mi red (D53)', () => {
@@ -188,5 +199,32 @@ describe('IPC de Mi red (D53)', () => {
     const t = preparar();
     expect(await t.llamar('miRed.cancelarEscaneo')).toMatchObject({ ok: true, valor: false });
     expect(await t.llamar('miRed.cancelarVelocidad')).toMatchObject({ ok: true, valor: false });
+  });
+
+  it('DNS (P8): solo un nombre de dominio llega al resolvedor; lo demás no pregunta nada', async () => {
+    const t = preparar();
+    for (const malo of [
+      'example.com & calc',
+      'example.com; whoami',
+      'https://example.com',
+      '$(id).example.com',
+      '192.168.1.1',
+      'localhost',
+    ]) {
+      expect(await t.llamar('miRed.dns', malo), malo).toEqual({
+        ok: true,
+        valor: { ok: false, motivo: 'dominio' },
+      });
+    }
+    for (const malo of ['', 7, null, undefined, {}, 'x'.repeat(300), 'example.com\u0000']) {
+      expect((await t.llamar('miRed.dns', malo)).ok, String(malo)).toBe(false);
+    }
+    expect(t.dnsPedidas).toEqual([]);
+    expect(await t.llamar('miRed.dns', ' Example.COM ')).toMatchObject({
+      ok: true,
+      valor: { ok: true, dominio: 'example.com', servidores: ['192.0.2.53'], existe: true },
+    });
+    expect(t.dnsPedidas).toHaveLength(7);
+    expect(t.dnsPedidas.every((p) => p.endsWith('example.com'))).toBe(true);
   });
 });

@@ -12,6 +12,7 @@ import { q8De } from '../q8/de';
 import { q11De } from '../q11/de';
 import { qa022De } from '../qa022/de';
 import { r11De } from '../r11/de';
+import { textosP8 } from '../p8';
 import { trasladoDe } from '../traslado/de';
 import { p10De } from '../p10/de';
 import { p4vozDe } from '../p4voz/de';
@@ -38,6 +39,8 @@ import { p12De } from '../p12/de';
  */
 const plural = (n: number, eins: string, mehrere: string): string =>
   `${n} ${n === 1 ? eins : mehrere}`;
+
+const p8De = textosP8('de');
 
 export const deExtra: TextosParciales = {
   clienteHttpUi: {
@@ -3039,6 +3042,7 @@ export const deExtra: TextosParciales = {
         'Jeder Benutzer des Servers könnte die Datei ändern: Vermeiden Sie Schreibrechte für „Andere“.',
     },
     lista: {
+      ...p8De.lista,
       terminalRemota: terminalRemotaDe.lista,
       agenda: agendaDe.lista.agenda,
       reloj: agendaDe.lista.reloj,
@@ -3177,6 +3181,7 @@ export const deExtra: TextosParciales = {
       sistema: 'System',
     },
     tarjetas: {
+      ...p8De.tarjetas,
       clienteHttp: {
         nombre: 'HTTP-Client',
         descripcion:
@@ -3196,6 +3201,7 @@ export const deExtra: TextosParciales = {
       },
     },
     pestanas: {
+      ...p8De.pestanas,
       diff: 'Texte',
       diffCarpetas: 'Ordner',
       qr: 'QR',
@@ -7188,8 +7194,9 @@ export const deExtra: TextosParciales = {
   q10: q10De,
   q8: q8De,
   q11: q11De,
-  qa022: qa022De,
+  qa022: { ...qa022De, palabrasClave: { ...qa022De.palabrasClave, ...p8De.palabrasClave } },
   r11: r11De,
+  p8: p8De,
   traslado: trasladoDe,
   p10: p10De,
   p4voz: p4vozDe,

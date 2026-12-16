@@ -12,6 +12,7 @@ import { q8Ja } from '../q8/ja';
 import { q11Ja } from '../q11/ja';
 import { qa022Ja } from '../qa022/ja';
 import { r11Ja } from '../r11/ja';
+import { textosP8 } from '../p8';
 import { trasladoJa } from '../traslado/ja';
 import { p10Ja } from '../p10/ja';
 import { p4vozJa } from '../p4voz/ja';
@@ -36,6 +37,8 @@ import { p12Ja } from '../p12/ja';
  * sobre el diccionario principal al cargar (ver `i18n/index.ts`); lo que falte sale en inglés.
  * Las claves pendientes las lista `node scripts/i18n-faltantes.mjs`.
  */
+const p8Ja = textosP8('ja');
+
 export const jaExtra: TextosParciales = {
   clienteHttpUi: {
     regionIdioma: '国別の言語（Accept-Language）',
@@ -2928,6 +2931,7 @@ export const jaExtra: TextosParciales = {
         'サーバーのどのユーザーでも変更できてしまいます。「その他」に書き込み権限を与えないでください。',
     },
     lista: {
+      ...p8Ja.lista,
       terminalRemota: terminalRemotaJa.lista,
       agenda: agendaJa.lista.agenda,
       reloj: agendaJa.lista.reloj,
@@ -3064,6 +3068,7 @@ export const jaExtra: TextosParciales = {
       sistema: 'システム',
     },
     tarjetas: {
+      ...p8Ja.tarjetas,
       clienteHttp: {
         nombre: 'HTTP クライアント',
         descripcion:
@@ -3081,6 +3086,7 @@ export const jaExtra: TextosParciales = {
       },
     },
     pestanas: {
+      ...p8Ja.pestanas,
       diff: 'テキスト',
       diffCarpetas: 'フォルダー',
       qr: 'QR',
@@ -6965,8 +6971,9 @@ export const jaExtra: TextosParciales = {
   q10: q10Ja,
   q8: q8Ja,
   q11: q11Ja,
-  qa022: qa022Ja,
+  qa022: { ...qa022Ja, palabrasClave: { ...qa022Ja.palabrasClave, ...p8Ja.palabrasClave } },
   r11: r11Ja,
+  p8: p8Ja,
   traslado: trasladoJa,
   p10: p10Ja,
   p4voz: p4vozJa,

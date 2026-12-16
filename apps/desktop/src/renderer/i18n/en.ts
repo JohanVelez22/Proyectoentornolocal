@@ -12,6 +12,7 @@ import { q8En } from './q8/en';
 import { q11En } from './q11/en';
 import { qa022En } from './qa022/en';
 import { r11En } from './r11/en';
+import { textosP8 } from './p8';
 import { trasladoEn } from './traslado/en';
 import { p10En } from './p10/en';
 import { p4vozEn } from './p4voz/en';
@@ -33,6 +34,8 @@ import { githubEn } from './github/en';
 import { p12En } from './p12/en';
 
 const plural = (n: number, one: string, many: string): string => `${n} ${n === 1 ? one : many}`;
+
+const p8En = textosP8('en');
 
 export const en: Textos = {
   app: {
@@ -5954,6 +5957,7 @@ export const en: Textos = {
       hayBloque: 'This profile already has the WolfCore Dev block.',
     },
     lista: {
+      ...p8En.lista,
       terminalRemota: terminalRemotaEn.lista,
       agenda: agendaEn.lista.agenda,
       reloj: agendaEn.lista.reloj,
@@ -6141,6 +6145,7 @@ export const en: Textos = {
       sistema: 'System',
     },
     tarjetas: {
+      ...p8En.tarjetas,
       clienteHttp: {
         nombre: 'HTTP client',
         descripcion:
@@ -6160,6 +6165,7 @@ export const en: Textos = {
       },
     },
     pestanas: {
+      ...p8En.pestanas,
       diff: 'Texts',
       diffCarpetas: 'Folders',
       qr: 'QR',
@@ -12477,8 +12483,9 @@ export const en: Textos = {
   q10: q10En,
   q8: q8En,
   q11: q11En,
-  qa022: qa022En,
+  qa022: { ...qa022En, palabrasClave: { ...qa022En.palabrasClave, ...p8En.palabrasClave } },
   r11: r11En,
+  p8: p8En,
   traslado: trasladoEn,
   p10: p10En,
   p4voz: p4vozEn,

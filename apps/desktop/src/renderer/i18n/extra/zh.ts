@@ -12,6 +12,7 @@ import { q8Zh } from '../q8/zh';
 import { q11Zh } from '../q11/zh';
 import { qa022Zh } from '../qa022/zh';
 import { r11Zh } from '../r11/zh';
+import { textosP8 } from '../p8';
 import { trasladoZh } from '../traslado/zh';
 import { p10Zh } from '../p10/zh';
 import { p4vozZh } from '../p4voz/zh';
@@ -36,6 +37,8 @@ import { p12Zh } from '../p12/zh';
  * sobre el diccionario principal al cargar (ver `i18n/index.ts`); lo que falte sale en inglés.
  * Las claves pendientes las lista `node scripts/i18n-faltantes.mjs`.
  */
+const p8Zh = textosP8('zh');
+
 export const zhExtra: TextosParciales = {
   clienteHttpUi: {
     regionIdioma: '按国家/地区设置语言（Accept-Language）',
@@ -2630,6 +2633,7 @@ export const zhExtra: TextosParciales = {
       avisoOtros: '服务器上的任何用户都可能修改它：请避免给“其他人”写入权限。',
     },
     lista: {
+      ...p8Zh.lista,
       terminalRemota: terminalRemotaZh.lista,
       agenda: agendaZh.lista.agenda,
       reloj: agendaZh.lista.reloj,
@@ -2746,6 +2750,7 @@ export const zhExtra: TextosParciales = {
       sistema: '系统',
     },
     tarjetas: {
+      ...p8Zh.tarjetas,
       clienteHttp: {
         nombre: 'HTTP 客户端',
         descripcion: '测试 API 并接收 Webhook：请求、集合、历史记录和检查器。',
@@ -2755,6 +2760,7 @@ export const zhExtra: TextosParciales = {
       guias: { nombre: '指南', descripcion: 'HTTP、隧道和 Git，附示例和可复制的命令。' },
     },
     pestanas: {
+      ...p8Zh.pestanas,
       diff: '文本',
       diffCarpetas: '文件夹',
       qr: '二维码',
@@ -6376,8 +6382,9 @@ export const zhExtra: TextosParciales = {
   q10: q10Zh,
   q8: q8Zh,
   q11: q11Zh,
-  qa022: qa022Zh,
+  qa022: { ...qa022Zh, palabrasClave: { ...qa022Zh.palabrasClave, ...p8Zh.palabrasClave } },
   r11: r11Zh,
+  p8: p8Zh,
   traslado: trasladoZh,
   p10: p10Zh,
   p4voz: p4vozZh,

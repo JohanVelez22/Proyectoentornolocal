@@ -774,6 +774,7 @@ import { DiffCarpetas } from './herramientas/diffCarpetasServicio';
 import { ejecutarUsoDiscoEnProceso, type EjecutorUsoDisco } from './herramientas/usoDisco';
 import { UsoDisco } from './herramientas/usoDiscoServicio';
 import { MiRed, type DepsMiRed } from './miRed/servicio';
+import { ClavesSsh } from './clavesSsh/clavesSsh';
 import { TerminalRemota } from './terminalRemota/servicio';
 import { Agenda, type SecretoGoogle } from './agenda/servicio';
 import { instanteDeLocal, partesEnZona, zonaLocal, zonaValida } from './agenda/fechas';
@@ -862,6 +863,7 @@ export interface OpcionesNucleo {
     | 'nombreEquipo'
     | 'reloj'
     | 'ipPublica'
+    | 'dns'
   >;
   /** Solo pruebas: IP «de la red local» y puertos del FTP de Compartir (ronda usuario). */
   compartirFtp?: { ipLocal?: () => string | null; puertos?: readonly number[] };
@@ -1006,6 +1008,7 @@ interface ModulosNucleo {
     | 'nombreEquipo'
     | 'reloj'
     | 'ipPublica'
+    | 'dns'
   >;
   /** Solo pruebas: IP «de la red local» y puertos del FTP de Compartir (ronda usuario). */
   compartirFtp?: { ipLocal?: () => string | null; puertos?: readonly number[] };
@@ -1292,6 +1295,7 @@ export class Nucleo {
         | 'nombreEquipo'
         | 'reloj'
         | 'ipPublica'
+        | 'dns'
       >
     | undefined;
   /** Puerto de Ollama según la configuración (ClienteOllama lo lee de forma síncrona). */
@@ -8025,6 +8029,19 @@ export class Nucleo {
       alEscaneo: (p) => this.eventos.emit('red:escaneo', p),
       alVelocidad: (p) => this.eventos.emit('red:velocidad', p),
       ...this.depsMiRed,
+    }));
+  }
+
+  private clavesSshServ?: ClavesSsh;
+
+  /**
+   * Claves SSH (P8): ver las públicas de la carpeta `.ssh` del usuario y crear una ed25519 sin
+   * sobrescribir nunca. La privada no se lee ni sale del equipo.
+   */
+  get clavesSsh(): ClavesSsh {
+    return (this.clavesSshServ ??= new ClavesSsh({
+      carpetaInicio: () => this.plataforma.carpetaInicio(),
+      generador: () => this.plataforma.generadorClavesSsh(),
     }));
   }
 

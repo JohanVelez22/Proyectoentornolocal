@@ -31,23 +31,26 @@ describe('Herramientas por secciones (D38a)', () => {
         'comparar',
         'regex',
         'json',
+        'sql',
         'markdown',
+        'cron',
+        'colores',
         'areaJuego',
+        'texto',
         'analizadorUrl',
-        'nit',
-        'listaComas',
       ],
       red: [
         'clienteHttp',
         'puertos',
         'websocket',
         'certificados',
+        'htaccess',
         'compartir',
         'miRed',
         'terminalRemota',
         'guias',
       ],
-      seguridad: ['contrasenas', 'cripto', 'entorno'],
+      seguridad: ['contrasenas', 'cripto', 'clavesSsh', 'entorno'],
       archivos: [
         'editorPdf',
         'imagenes',
@@ -104,6 +107,31 @@ describe('Herramientas por secciones (D38a)', () => {
     expect(PESTANAS_TARJETA.comparar).toEqual(['diff', 'diffCarpetas']);
     expect(PESTANAS_TARJETA.qr).toEqual(['qr', 'qrWifi']);
     expect(PESTANAS_TARJETA.guias).toEqual(['guiaHttp', 'guiaTuneles', 'guiaGit']);
+    // P8: la consulta DNS es una pestaña de Mi red; la tarjeta sigue abriendo Mi red.
+    expect(PESTANAS_TARJETA.miRed).toEqual(['miRed', 'dns']);
+    expect(resolverHerramienta('miRed')).toEqual({ tarjeta: 'miRed', herramienta: 'miRed' });
+    expect(resolverHerramienta('dns')).toEqual({ tarjeta: 'miRed', herramienta: 'dns' });
+    expect(anchoCajon('dns')).toBe(anchoCajon('miRed'));
+    expect(PESTANAS_TARJETA.sql).toEqual(['sql', 'datosPrueba']);
+    expect(resolverHerramienta('datosPrueba')).toEqual({
+      tarjeta: 'sql',
+      herramienta: 'datosPrueba',
+    });
+    expect(PESTANAS_TARJETA.texto).toEqual([
+      'texto',
+      'lineasTexto',
+      'entidadesHtml',
+      'basesNumericas',
+      'listaComas',
+      'nit',
+    ]);
+    // P8: los ids de siempre siguen abriendo su herramienta, ahora como pestaña de Texto.
+    expect(resolverHerramienta('nit')).toEqual({ tarjeta: 'texto', herramienta: 'nit' });
+    expect(resolverHerramienta('listaComas')).toEqual({
+      tarjeta: 'texto',
+      herramienta: 'listaComas',
+    });
+    expect(resolverHerramienta('texto')).toEqual({ tarjeta: 'texto', herramienta: 'texto' });
     expect(pestanasDe('puertos')).toEqual([]);
   });
 

@@ -562,6 +562,16 @@ import type {
   DireccionConPrefijo,
   InterfazConexion,
   ResultadoIpPublica,
+  ResultadoDns,
+  ClavePublicaSsh,
+  EstadoClavesSsh,
+  ResultadoCrearClaveSsh,
+  MotivoClaveSsh,
+  EstadoSpf,
+  EstadoDmarc,
+  TipoDns,
+  RespuestaTipoDns,
+  RegistroDns,
   CarpetaCompartida,
   ResultadoDejarDeCompartir,
   ResultadoEscaneoRed,
@@ -644,6 +654,16 @@ export type {
   DireccionConPrefijo,
   InterfazConexion,
   ResultadoIpPublica,
+  ResultadoDns,
+  ClavePublicaSsh,
+  EstadoClavesSsh,
+  ResultadoCrearClaveSsh,
+  MotivoClaveSsh,
+  EstadoSpf,
+  EstadoDmarc,
+  TipoDns,
+  RespuestaTipoDns,
+  RegistroDns,
   CarpetaCompartida,
   ResultadoDejarDeCompartir,
   ResultadoEscaneoRed,
@@ -1531,6 +1551,22 @@ export interface ApiEntorno {
    * carpetas, con la red apagada salvo que se pida. Desde Herramientas, vacío o con una carpeta
    * elegida en el diálogo. Activar la característica pide un UAC y solo tras confirmarlo.
    */
+  /**
+   * Claves SSH (P8). Solo viajan claves PÚBLICAS: la privada nunca se lee ni llega a la interfaz.
+   */
+  clavesSsh: {
+    /** Las claves públicas de la carpeta `.ssh` del usuario. Solo consulta. */
+    estado(): Promise<EstadoClavesSsh>;
+    /**
+     * Crea una clave ed25519. Nunca sobrescribe (`motivo: 'existe'`). La frase, si la hay, no
+     * pasa por ninguna línea de órdenes ni se guarda.
+     */
+    crear(peticion: {
+      nombre: string;
+      comentario: string;
+      frase: string;
+    }): Promise<ResultadoCrearClaveSsh>;
+  };
   sandbox: {
     disponibilidad(): Promise<DisponibilidadSandbox>;
     /** Estado para el asistente (sin administrador), con el reinicio programado si lo hay. */
@@ -3846,6 +3882,11 @@ export interface ApiEntorno {
      */
     ipPublica(confirmado: true): Promise<ResultadoIpPublica>;
     /**
+     * Registros DNS de un dominio (A, AAAA, CNAME, MX, TXT, NS) y revisión de SPF y DMARC. El
+     * dominio se valida en el proceso principal; se pregunta a los servidores DNS del equipo.
+     */
+    dns(dominio: string): Promise<ResultadoDns>;
+    /**
      * Escaneo por ping de la red del adaptador activo (solo privada, máximo un /24, nunca en una
      * red pública de Windows). `confirmado` solo vale `true` tras el diálogo; avance por `red:escaneo`.
      */
@@ -5067,6 +5108,7 @@ export const RUTAS_IPC = [
   'miRed.lectura',
   'miRed.conexion',
   'miRed.ipPublica',
+  'miRed.dns',
   'miRed.escanear',
   'miRed.cancelarEscaneo',
   'miRed.ping',
@@ -5074,6 +5116,8 @@ export const RUTAS_IPC = [
   'miRed.abrirRecurso',
   'miRed.medirVelocidad',
   'miRed.cancelarVelocidad',
+  'clavesSsh.estado',
+  'clavesSsh.crear',
   'compartir.elegir',
   'compartir.vista',
   'compartir.estado',

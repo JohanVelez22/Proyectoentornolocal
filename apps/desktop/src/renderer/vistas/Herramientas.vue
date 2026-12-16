@@ -13,12 +13,14 @@ import {
   Cube,
   DocumentAttach,
   CodeSlash,
+  ColorPalette,
   Desktop,
   Globe,
   DocumentText,
   GitCompare,
   Image,
   InformationCircle,
+  FingerPrint,
   Key,
   Link,
   List,
@@ -26,7 +28,10 @@ import {
   Mic,
   OptionsOutline,
   QrCode,
+  Reader,
   Scan,
+  Server,
+  SwapHorizontal,
   Search,
   ShieldCheckmark,
   SwapVertical,
@@ -37,6 +42,7 @@ import {
   ShareSocial,
   Terminal,
   Text,
+  Timer,
   TrashBin,
   VolumeHigh,
   Wifi,
@@ -110,6 +116,17 @@ const componentes: Record<Clave, Component> = {
     () => import('../componentes/herramientas/AnalizadorUrl.vue'),
   ),
   descomprimir: defineAsyncComponent(() => import('../componentes/herramientas/Descomprimir.vue')),
+  texto: defineAsyncComponent(() => import('../componentes/herramientas/TextoFormato.vue')),
+  lineasTexto: defineAsyncComponent(() => import('../componentes/herramientas/TextoLineas.vue')),
+  entidadesHtml: defineAsyncComponent(
+    () => import('../componentes/herramientas/EntidadesHtml.vue'),
+  ),
+  basesNumericas: defineAsyncComponent(
+    () => import('../componentes/herramientas/BasesNumericas.vue'),
+  ),
+  sql: defineAsyncComponent(() => import('../componentes/herramientas/SqlFormato.vue')),
+  datosPrueba: defineAsyncComponent(() => import('../componentes/herramientas/DatosPrueba.vue')),
+  htaccess: defineAsyncComponent(() => import('../componentes/herramientas/HtaccessNginx.vue')),
   nit: defineAsyncComponent(() => import('../componentes/herramientas/Nit.vue')),
   listaComas: defineAsyncComponent(() => import('../componentes/herramientas/ListaComas.vue')),
   conversor: defineAsyncComponent(() => import('../componentes/herramientas/Conversor.vue')),
@@ -120,6 +137,8 @@ const componentes: Record<Clave, Component> = {
   usoDisco: defineAsyncComponent(() => import('../componentes/herramientas/UsoDisco.vue')),
   compartir: defineAsyncComponent(() => import('../componentes/herramientas/Compartir.vue')),
   miRed: defineAsyncComponent(() => import('../componentes/herramientas/MiRed.vue')),
+  dns: defineAsyncComponent(() => import('../componentes/herramientas/Dns.vue')),
+  clavesSsh: defineAsyncComponent(() => import('../componentes/herramientas/ClavesSsh.vue')),
   terminalRemota: defineAsyncComponent(
     () => import('../componentes/herramientas/TerminalRemota.vue'),
   ),
@@ -144,6 +163,8 @@ const componentes: Record<Clave, Component> = {
   edicionWindows: defineAsyncComponent(
     () => import('../componentes/herramientas/EdicionWindows.vue'),
   ),
+  cron: defineAsyncComponent(() => import('../componentes/herramientas/Cron.vue')),
+  colores: defineAsyncComponent(() => import('../componentes/herramientas/Colores.vue')),
 };
 
 /** Icono de cada tarjeta (las unificadas, `comparar` y `guias`, tienen el suyo). */
@@ -166,6 +187,7 @@ const iconos: Record<string, Component> = {
   bom: Brush,
   certificados: ShieldCheckmark,
   cripto: Key,
+  clavesSsh: FingerPrint,
   markdown: DocumentText,
   entorno: Desktop,
   infoArchivo: InformationCircle,
@@ -193,6 +215,11 @@ const iconos: Record<string, Component> = {
   guias: Book,
   editor: Create,
   editorPdf: Pencil,
+  cron: Timer,
+  colores: ColorPalette,
+  texto: Reader,
+  sql: Server,
+  htaccess: SwapHorizontal,
 };
 
 /** Nombre y descripción de una tarjeta: las unificadas tienen los suyos; el resto, los de su herramienta. */

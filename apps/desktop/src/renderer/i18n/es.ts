@@ -10,6 +10,7 @@ import { q8Es } from './q8/es';
 import { q11Es } from './q11/es';
 import { qa022Es } from './qa022/es';
 import { r11Es } from './r11/es';
+import { textosP8 } from './p8';
 import { trasladoEs } from './traslado/es';
 import { p10Es } from './p10/es';
 import { p4vozEs } from './p4voz/es';
@@ -32,6 +33,8 @@ import { p12Es } from './p12/es';
 /** Todos los textos visibles de la interfaz. Nada en español va escrito directo en los componentes. */
 
 const plural = (n: number, uno: string, varios: string): string => `${n} ${n === 1 ? uno : varios}`;
+
+const p8Es = textosP8('es');
 
 export const es = {
   app: {
@@ -6000,6 +6003,7 @@ export const es = {
       hayBloque: 'Este perfil ya tiene el bloque de WolfCore Dev.',
     },
     lista: {
+      ...p8Es.lista,
       terminalRemota: terminalRemotaEs.lista,
       agenda: agendaEs.lista.agenda,
       reloj: agendaEs.lista.reloj,
@@ -6188,6 +6192,7 @@ export const es = {
       sistema: 'Sistema',
     },
     tarjetas: {
+      ...p8Es.tarjetas,
       clienteHttp: {
         nombre: 'Cliente HTTP',
         descripcion:
@@ -6207,6 +6212,7 @@ export const es = {
       },
     },
     pestanas: {
+      ...p8Es.pestanas,
       diff: 'Textos',
       diffCarpetas: 'Carpetas',
       qr: 'QR',
@@ -12537,8 +12543,9 @@ export const es = {
   q10: q10Es,
   q8: q8Es,
   q11: q11Es,
-  qa022: qa022Es,
+  qa022: { ...qa022Es, palabrasClave: { ...qa022Es.palabrasClave, ...p8Es.palabrasClave } },
   r11: r11Es,
+  p8: p8Es,
   traslado: trasladoEs,
   p10: p10Es,
   p4voz: p4vozEs,

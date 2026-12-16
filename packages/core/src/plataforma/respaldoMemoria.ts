@@ -31,6 +31,7 @@ export const RESPALDO_MEMORIA_NEUTRO: Pick<
   | 'activarWindowsSandbox'
   | 'abrirWindowsSandbox'
   | 'carpetasVetadasSandbox'
+  | 'generadorClavesSsh'
   | 'wslDistribuciones'
   | 'wslDiagnostico'
   | 'abrirCaracteristicasWindows'
@@ -96,6 +97,7 @@ export const RESPALDO_MEMORIA_NEUTRO: Pick<
     pasos: [],
   }),
   carpetasVetadasSandbox: () => ({ usuario: [], sistema: [] }),
+  generadorClavesSsh: () => null,
   abrirWindowsSandbox: async () => {
     throw new ErrorWolf('sandbox.no_disponible', 'Windows Sandbox no está disponible aquí.');
   },

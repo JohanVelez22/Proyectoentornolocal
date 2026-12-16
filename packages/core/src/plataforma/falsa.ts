@@ -813,6 +813,12 @@ export class PlataformaFalsa implements PlataformaCompleta {
 
   /** Carpetas vetadas del Sandbox (por defecto, ninguna). */
   vetadasSandbox: CarpetasVetadasSandbox = { usuario: [], sistema: [] };
+  /** Generador de claves SSH del sistema (por defecto, no hay: la clave la crea la biblioteca). */
+  generadorSshFalso: string | null = null;
+  generadorClavesSsh(): string | null {
+    return this.generadorSshFalso;
+  }
+
   carpetasVetadasSandbox(): CarpetasVetadasSandbox {
     return { usuario: [...this.vetadasSandbox.usuario], sistema: [...this.vetadasSandbox.sistema] };
   }

@@ -151,6 +151,7 @@ const CAPACIDADES: readonly (keyof CapacidadesPlataforma)[] = [
   'activarWindowsSandbox',
   'abrirWindowsSandbox',
   'carpetasVetadasSandbox',
+  'generadorClavesSsh',
   'wslDistribuciones',
   'wslDiagnostico',
   'abrirCaracteristicasWindows',

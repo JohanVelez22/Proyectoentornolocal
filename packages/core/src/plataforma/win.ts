@@ -1672,6 +1672,12 @@ export class PlataformaWindows implements PlataformaCompleta {
     return carpetasVetadasWindows(this.entorno, this.rutasProtegidas());
   }
 
+  /** `System32\OpenSSH\ssh-keygen.exe` por ruta absoluta, o null si Windows no lo trae. */
+  generadorClavesSsh(): string | null {
+    const ruta = rutaSistema32(this.entorno, 'OpenSSH', 'ssh-keygen.exe');
+    return this.existeRuta(ruta) ? ruta : null;
+  }
+
   /** `WindowsSandbox.exe <archivo.wsb>` por ruta absoluta, ventana propia, sin elevar. */
   async abrirWindowsSandbox(archivoWsb: string): Promise<void> {
     const ruta = rutaWindowsSandbox(this.entorno);

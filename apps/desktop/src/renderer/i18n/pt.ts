@@ -17,6 +17,7 @@ import { q8Pt } from './q8/pt';
 import { q11Pt } from './q11/pt';
 import { qa022Pt } from './qa022/pt';
 import { r11Pt } from './r11/pt';
+import { textosP8 } from './p8';
 import { trasladoPt } from './traslado/pt';
 import { p10Pt } from './p10/pt';
 import { p4vozPt } from './p4voz/pt';
@@ -37,6 +38,8 @@ import { telegramPantallaPt } from './telegramPantalla/pt';
 import { p12Pt } from './p12/pt';
 
 const plural = (n: number, uno: string, varios: string): string => `${n} ${n === 1 ? uno : varios}`;
+
+const p8Pt = textosP8('pt');
 
 export const pt: Textos = {
   app: {
@@ -6003,6 +6006,7 @@ export const pt: Textos = {
       hayBloque: 'Este perfil já tem o bloco do WolfCore Dev.',
     },
     lista: {
+      ...p8Pt.lista,
       terminalRemota: terminalRemotaPt.lista,
       agenda: agendaPt.lista.agenda,
       reloj: agendaPt.lista.reloj,
@@ -6194,6 +6198,7 @@ export const pt: Textos = {
       sistema: 'Sistema',
     },
     tarjetas: {
+      ...p8Pt.tarjetas,
       clienteHttp: {
         nombre: 'Cliente HTTP',
         descripcion: 'Testar APIs e receber webhooks: requisições, coleções, histórico e inspetor.',
@@ -6212,6 +6217,7 @@ export const pt: Textos = {
       },
     },
     pestanas: {
+      ...p8Pt.pestanas,
       diff: 'Textos',
       diffCarpetas: 'Pastas',
       qr: 'QR',
@@ -12537,8 +12543,9 @@ export const pt: Textos = {
   q10: q10Pt,
   q8: q8Pt,
   q11: q11Pt,
-  qa022: qa022Pt,
+  qa022: { ...qa022Pt, palabrasClave: { ...qa022Pt.palabrasClave, ...p8Pt.palabrasClave } },
   r11: r11Pt,
+  p8: p8Pt,
   traslado: trasladoPt,
   p10: p10Pt,
   p4voz: p4vozPt,

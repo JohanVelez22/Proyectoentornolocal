@@ -46,6 +46,17 @@ vi.mock('../src/renderer/componentes/herramientas/Comprimir.vue', doble('Comprim
 vi.mock('../src/renderer/componentes/herramientas/Contrasenas.vue', doble('Contrasenas'));
 vi.mock('../src/renderer/componentes/herramientas/Conversor.vue', doble('Conversor'));
 vi.mock('../src/renderer/componentes/herramientas/Cripto.vue', doble('Cripto'));
+vi.mock('../src/renderer/componentes/herramientas/Colores.vue', doble('Colores'));
+vi.mock('../src/renderer/componentes/herramientas/Dns.vue', doble('Dns'));
+vi.mock('../src/renderer/componentes/herramientas/ClavesSsh.vue', doble('ClavesSsh'));
+vi.mock('../src/renderer/componentes/herramientas/SqlFormato.vue', doble('SqlFormato'));
+vi.mock('../src/renderer/componentes/herramientas/DatosPrueba.vue', doble('DatosPrueba'));
+vi.mock('../src/renderer/componentes/herramientas/HtaccessNginx.vue', doble('HtaccessNginx'));
+vi.mock('../src/renderer/componentes/herramientas/TextoFormato.vue', doble('TextoFormato'));
+vi.mock('../src/renderer/componentes/herramientas/TextoLineas.vue', doble('TextoLineas'));
+vi.mock('../src/renderer/componentes/herramientas/EntidadesHtml.vue', doble('EntidadesHtml'));
+vi.mock('../src/renderer/componentes/herramientas/BasesNumericas.vue', doble('BasesNumericas'));
+vi.mock('../src/renderer/componentes/herramientas/Cron.vue', doble('Cron'));
 vi.mock('../src/renderer/componentes/herramientas/Descomprimir.vue', doble('Descomprimir'));
 vi.mock('../src/renderer/componentes/herramientas/Diff.vue', doble('Diff'));
 vi.mock('../src/renderer/componentes/herramientas/DiffCarpetas.vue', doble('DiffCarpetas'));

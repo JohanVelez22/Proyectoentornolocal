@@ -4425,6 +4425,19 @@ const TABLA: Record<RutaIpc, Manejador> = {
   'miRed.lectura': (n) => n.miRed.lectura(),
   'miRed.conexion': (n) => n.miRed.conexion(),
   'miRed.ipPublica': (n, _s, confirmacion) => n.miRed.ipPublica(confirmado(confirmacion)),
+  // El núcleo valida el dominio de forma estricta antes de preguntar nada (P8).
+  'miRed.dns': (n, _s, dominio) => n.miRed.dns(textoAcotado(dominio, 1, 260, 'dominio')),
+  // Claves SSH (P8): solo salen claves públicas. Aquí se acotan los tres textos y el núcleo los
+  // valida de forma estricta; la frase no se registra ni pasa por ninguna línea de órdenes.
+  'clavesSsh.estado': (n) => n.clavesSsh.estado(),
+  'clavesSsh.crear': (n, _s, peticion) => {
+    const o = objetoPlano<Record<string, unknown>>(peticion, 'peticion');
+    return n.clavesSsh.crear({
+      nombre: textoAcotado(o['nombre'], 0, 100, 'nombre'),
+      comentario: textoAcotado(o['comentario'], 0, 200, 'comentario'),
+      frase: textoAcotado(o['frase'], 0, 300, 'frase'),
+    });
+  },
   'miRed.escanear': (n, _s, confirmacion) => n.miRed.escanear(confirmado(confirmacion)),
   'miRed.cancelarEscaneo': (n) => n.miRed.cancelarEscaneo(),
   'miRed.ping': (n, _s, ip) => n.miRed.ping(textoAcotado(ip, 7, 15, 'ip')),
