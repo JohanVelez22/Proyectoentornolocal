@@ -123,9 +123,11 @@ describe('sin cajas plegables anidadas en tarjetas', () => {
     expect(usan).toEqual([...DE_PAGINA].sort());
   });
 
-  it('el FTP de la tarjeta de servicio usa el texto ampliable plano', () => {
+  it('el FTP de la tarjeta de servicio se pliega de forma plana', () => {
     const f = readFileSync(join(RAIZ, 'componentes', 'TarjetaServicio.vue'), 'utf8');
-    expect(f).toContain('<TextoAmpliable');
+    // Desde el 15 dic son varios controles (red local, ayuda y compartir): la fila plana de
+    // `DetallesAmpliables`, no un texto recortado. Lo que sigue prohibido es la caja anidada.
+    expect(f).toMatch(/<(DetallesAmpliables|TextoAmpliable)\b/);
     expect(f).not.toContain('SeccionPlegable');
   });
 });
