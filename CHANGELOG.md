@@ -51,6 +51,7 @@ Para preparar una versión nueva: suba el número en los tres `package.json` (ra
 
 ### Correcciones
 
+- MariaDB y la extensión pgvector vuelven a poder instalarse: sus sitios oficiales cambiaron el servidor de descarga y la aplicación lo rechazaba.
 - JSON conserva los números tal como se escribieron al dar formato.
 - Guardar un código QR solo anuncia «guardado» cuando el archivo existe.
 - El Cliente HTTP ya no muestra la respuesta de una petición que cerró.

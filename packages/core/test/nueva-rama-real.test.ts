@@ -28,13 +28,14 @@ import type { IdInstancia, Sitio } from '../src/tipos';
  *
  * Como `bd-servidores-reales.test.ts`, necesita WOLFCORE_PRUEBA_BIN (una carpeta con la forma de
  * `bin/`, mejor una copia) y se salta sola, diciéndolo, si falta o si no hay binarios del motor.
- * La «versión nueva» son los mismos binarios con otro número: basta para recorrer el traslado.
+ * Con una sola versión del motor en la carpeta, la «versión nueva» son los mismos binarios con otro
+ * número; con dos o más, el traslado va de verdad de la más antigua a la más reciente.
  */
 
 const RAIZ_BIN = process.env.WOLFCORE_PRUEBA_BIN ?? '';
 const LARGO = 900_000;
 
-type Motor = 'postgresql' | 'mysql';
+type Motor = 'postgresql' | 'mysql' | 'mariadb';
 const FORMA: Record<Motor, { exe: string[]; enlaces: string[]; nueva: string }> = {
   postgresql: {
     exe: ['pgsql', 'bin', nombreEjecutable('postgres')],
@@ -46,16 +47,20 @@ const FORMA: Record<Motor, { exe: string[]; enlaces: string[]; nueva: string }> 
     enlaces: ['bin', 'lib', 'share'],
     nueva: '99.1.0',
   },
+  mariadb: {
+    exe: ['bin', nombreEjecutable('mariadbd')],
+    enlaces: ['bin', 'lib', 'share'],
+    nueva: '99.1.0',
+  },
 };
 
-function versionDe(motor: Motor): string | null {
+/** Versiones del motor en la carpeta, de la más reciente a la más antigua. */
+function versionesDe(motor: Motor): string[] {
   const carpeta = path.join(RAIZ_BIN, motor);
-  if (!RAIZ_BIN || !existsSync(carpeta)) return null;
-  return (
-    readdirSync(carpeta)
-      .filter((v) => existsSync(path.join(carpeta, v, ...FORMA[motor].exe)))
-      .sort(compararVersionesDesc)[0] ?? null
-  );
+  if (!RAIZ_BIN || !existsSync(carpeta)) return [];
+  return readdirSync(carpeta)
+    .filter((v) => existsSync(path.join(carpeta, v, ...FORMA[motor].exe)))
+    .sort(compararVersionesDesc);
 }
 
 function puertoLibre(): Promise<number> {
@@ -126,7 +131,7 @@ async function con<T>(
   }
 }
 
-const SEMILLA: Record<Motor, string[]> = {
+const SEMILLA: Record<'postgresql' | 'mysql', string[]> = {
   postgresql: [
     'CREATE TABLE clientes (id serial PRIMARY KEY, nombre text NOT NULL)',
     'CREATE TABLE pedidos (id serial PRIMARY KEY, cliente_id int NOT NULL REFERENCES clientes (id), total numeric(10,2) NOT NULL, tocado timestamptz)',
@@ -216,8 +221,11 @@ afterEach(async () => {
 }, LARGO);
 
 function caso(motor: Motor): void {
-  const nombre = motor === 'postgresql' ? 'PostgreSQL' : 'MySQL';
-  const version = versionDe(motor);
+  const nombre = { postgresql: 'PostgreSQL', mysql: 'MySQL', mariadb: 'MariaDB' }[motor];
+  const versiones = versionesDe(motor);
+  const version = versiones.at(-1);
+  const posterior = versiones.length > 1 ? versiones[0]! : null;
+  const versionNueva = posterior ?? FORMA[motor].nueva;
   if (!version) {
     const motivo = RAIZ_BIN
       ? `no hay binarios de ${motor} en ${RAIZ_BIN}`
@@ -227,7 +235,7 @@ function caso(motor: Motor): void {
     return;
   }
   it(
-    `${nombre} ${version}: tras el cambio de versión el proyecto entra en la instancia nueva con su usuario y su clave`,
+    `${nombre} ${version} → ${versionNueva}: tras el cambio de versión el proyecto entra en la instancia nueva con su usuario y su clave`,
     async () => {
       const base = mkdtempSync(path.join(tmpdir(), `wolf-rama-real-${motor}-`));
       const enlaces: string[] = [];
@@ -277,7 +285,7 @@ function caso(motor: Motor): void {
       const [quien, conQue] =
         motor === 'postgresql' ? [usuario, clave] : ['root', admin.clave ?? ''];
       await con(motor, origen.puerto, quien, conQue, 'tienda', async (q) => {
-        for (const s of SEMILLA[motor]) await q(s);
+        for (const s of SEMILLA[motor === 'postgresql' ? 'postgresql' : 'mysql']) await q(s);
       });
       writeFileSync(
         path.join(carpeta, '.env'),
@@ -330,14 +338,18 @@ function caso(motor: Motor): void {
       });
 
       // La «versión nueva» aparece ahora, con el origen ya en marcha con la suya.
-      mkdirSync(path.join(base, 'bin', motor, FORMA[motor].nueva), { recursive: true });
-      for (const e of FORMA[motor].enlaces) {
-        enlazar(
-          path.join(RAIZ_BIN, motor, version, e),
-          path.join(base, 'bin', motor, FORMA[motor].nueva, e),
-        );
+      if (posterior) {
+        enlazar(path.join(RAIZ_BIN, motor, posterior), path.join(base, 'bin', motor, posterior));
+      } else {
+        mkdirSync(path.join(base, 'bin', motor, versionNueva), { recursive: true });
+        for (const e of FORMA[motor].enlaces) {
+          enlazar(
+            path.join(RAIZ_BIN, motor, version, e),
+            path.join(base, 'bin', motor, versionNueva, e),
+          );
+        }
       }
-      const r = await n.nuevaRamaServicio(motor, FORMA[motor].nueva, {
+      const r = await n.nuevaRamaServicio(motor, versionNueva, {
         copiarDesde: origen.id as IdInstancia,
       });
       const avisos = r.advertencias.join('\n');
@@ -346,6 +358,17 @@ function caso(motor: Motor): void {
       const nueva = (await n.servicios.datos.listaInstancias(motor)).find((i) => i.id === r.id)!;
       expect(nueva.estado).toBe('encendido');
       expect(nueva.puerto).not.toBe(origen.puerto);
+      if (posterior && motor !== 'postgresql') {
+        const [v] = await con(
+          motor,
+          nueva.puerto,
+          admin.usuario,
+          (await n.bd.conexion(r.id)).clave ?? '',
+          undefined,
+          (q) => q('SELECT VERSION() AS v'),
+        );
+        expect(String(v?.v)).toContain(posterior);
+      }
 
       // El proyecto, con su usuario y su clave de siempre, en la instancia nueva.
       expect(await usoProyecto(motor, nueva.puerto, usuario, clave)).toEqual([]);
@@ -379,7 +402,9 @@ function caso(motor: Motor): void {
         expect(Number(filas[0]?.n)).toBe(1);
         // El disparador que el volcado escribe mal está en el destino, y no queda un error crudo.
         expect(avisos).not.toMatch(/ERROR 1064/);
-        expect(avisos).toMatch(/tienda: .*el disparador pedidos_tocar.*No hay que hacer nada/);
+        if (motor === 'mysql') {
+          expect(avisos).toMatch(/tienda: .*el disparador pedidos_tocar.*No hay que hacer nada/);
+        }
         const objetos = await con(motor, nueva.puerto, usuario, clave, 'tienda', async (q) => ({
           disparadores: (await q('SHOW TRIGGERS')).length,
           eventos: (await q('SHOW EVENTS')).length,
@@ -416,4 +441,5 @@ function caso(motor: Motor): void {
 describe('cambio de versión de un motor, de punta a punta y con servidores de verdad', () => {
   caso('postgresql');
   caso('mysql');
+  caso('mariadb');
 });
