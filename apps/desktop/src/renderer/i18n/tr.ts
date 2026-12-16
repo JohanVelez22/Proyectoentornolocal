@@ -200,6 +200,19 @@ export const tr: TextosParciales = {
       'bd.confirmacion_borrado': '{nombre} veritabanını silmek için tam adını yazın.',
       'bd.usuario_privilegiado':
         '{usuario} kullanıcısı bir yönetici veya sistem rolüdür: proje için ayrı bir kullanıcı seçin.',
+      'bd.env_sin_confirmar': '.env değişikliğini yazılmadan önce onaylayın.',
+      'bd.env_cambio':
+        'Önizleme gösterildikten sonra .env dosyası değişti. Değişiklikleri yeniden gözden geçirip bir kez daha onaylayın.',
+      'bd.env_enlace':
+        'Bu projenin .env dosyası bir bağlantı veya proje klasörünün dışında. Değiştirilmedi: bağlantı noktasını elle değiştirin.',
+      'bd.env_no_aplicable':
+        'Bu projenin .env dosyası otomatik olarak değiştirilemiyor. Bağlantı noktasını elle değiştirin.',
+      'bd.env_no_confiado':
+        'WolfCore Dev’in .env dosyasını değiştirebilmesi için projede "Bu depoya güveniyorum" seçeneğini işaretleyin veya bağlantı noktasını elle değiştirin.',
+      'bd.env_instancias':
+        'Belirtilen örnekler aynı veritabanı sisteminin iki farklı örneği değil.',
+      'bd.env_base_no_copiada':
+        '{base} veritabanı {destino} üzerinde yok. .env dosyası değiştirilmedi.',
       'bd.usuario_en_uso':
         'Başka bir proje zaten {usuario} kullanıcısını kullanıyor: bağlantısını kesmemek için parolası değiştirilmedi. Hiçbir şey oluşturulmadı.',
       'bd.rol_sin_login':

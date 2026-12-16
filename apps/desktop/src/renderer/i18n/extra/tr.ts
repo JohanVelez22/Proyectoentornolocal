@@ -12,6 +12,7 @@ import { q8Tr } from '../q8/tr';
 import { q11Tr } from '../q11/tr';
 import { qa022Tr } from '../qa022/tr';
 import { r11Tr } from '../r11/tr';
+import { trasladoTr } from '../traslado/tr';
 import { p10Tr } from '../p10/tr';
 import { p4vozTr } from '../p4voz/tr';
 import { p4Tr } from '../p4/tr';
@@ -6897,6 +6898,7 @@ export const trExtra: TextosParciales = {
   q11: q11Tr,
   qa022: qa022Tr,
   r11: r11Tr,
+  traslado: trasladoTr,
   p10: p10Tr,
   p4voz: p4vozTr,
   p4: p4Tr,

@@ -209,6 +209,19 @@ export const de: TextosParciales = {
         'Geben Sie zum Löschen der Datenbank {nombre} deren exakten Namen ein.',
       'bd.usuario_privilegiado':
         'Der Benutzer {usuario} ist ein Administrator oder eine Systemrolle: Wählen Sie einen eigenen Benutzer für das Projekt.',
+      'bd.env_sin_confirmar': 'Bestätigen Sie die Änderung der .env, bevor sie geschrieben wird.',
+      'bd.env_cambio':
+        'Die .env hat sich seit der Vorschau geändert. Prüfen Sie die Änderungen erneut und bestätigen Sie noch einmal.',
+      'bd.env_enlace':
+        'Die .env dieses Projekts ist eine Verknüpfung oder liegt außerhalb seines Ordners. Sie wurde nicht verändert: Ändern Sie den Port von Hand.',
+      'bd.env_no_aplicable':
+        'Die .env dieses Projekts kann nicht automatisch geändert werden. Ändern Sie den Port von Hand.',
+      'bd.env_no_confiado':
+        'Aktivieren Sie im Projekt "Ich vertraue diesem Repository", damit WolfCore Dev seine .env ändern kann, oder ändern Sie den Port von Hand.',
+      'bd.env_instancias':
+        'Die angegebenen Instanzen sind keine zwei verschiedenen Instanzen derselben Engine.',
+      'bd.env_base_no_copiada':
+        'Die Datenbank {base} liegt nicht auf {destino}. Die .env wurde nicht geändert.',
       'bd.usuario_en_uso':
         'Ein anderes Projekt verwendet bereits den Benutzer {usuario}: Das Passwort wird nicht geändert, um dessen Verbindung nicht zu unterbrechen. Es wurde nichts erstellt.',
       'bd.rol_sin_login':

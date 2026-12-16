@@ -12,6 +12,7 @@ import { q8Id } from '../q8/id';
 import { q11Id } from '../q11/id';
 import { qa022Id } from '../qa022/id';
 import { r11Id } from '../r11/id';
+import { trasladoId } from '../traslado/id';
 import { p10Id } from '../p10/id';
 import { p4vozId } from '../p4voz/id';
 import { p4Id } from '../p4/id';
@@ -6930,6 +6931,7 @@ export const idExtra: TextosParciales = {
   q11: q11Id,
   qa022: qa022Id,
   r11: r11Id,
+  traslado: trasladoId,
   p10: p10Id,
   p4voz: p4vozId,
   p4: p4Id,

@@ -9,7 +9,9 @@ import type { FormasPlural } from '../../utilidades/plurales';
  *
  * Las marcas `{así}` se rellenan en `utilidades/avisosTraslado.ts`. Las sentencias SQL llegan en
  * `{sql}` y `{sqlEnBase}` y nunca se traducen. Las frases que dependen de una cantidad llevan las
- * cuatro formas de `Intl.PluralRules`; las que el idioma no usa repiten `other`.
+ * cuatro formas de `Intl.PluralRules` cuando muestran el número (`yMas`, `hecho`); las que solo
+ * distinguen «uno» de «varios» sin mostrarlo llevan `uno` y `varios`, porque la categoría de
+ * `Intl.PluralRules` no sirve para eso (en ruso, 21 cae en `one`).
  */
 export const trasladoEs = {
   /** Nombre de cada tipo de objeto, como va delante de su nombre en una lista. */
@@ -42,39 +44,31 @@ export const trasladoEs = {
   conBase: '{base}: {texto}',
   avisos: {
     'traslado.recreados': {
-      one: 'El volcado no trajo bien {lista}: se creó de nuevo en {destino} a partir de {origen}. No hay que hacer nada.',
-      few: 'El volcado no trajo bien {lista}: se crearon de nuevo en {destino} a partir de {origen}. No hay que hacer nada.',
-      many: 'El volcado no trajo bien {lista}: se crearon de nuevo en {destino} a partir de {origen}. No hay que hacer nada.',
-      other:
+      uno: 'El volcado no trajo bien {lista}: se creó de nuevo en {destino} a partir de {origen}. No hay que hacer nada.',
+      varios:
         'El volcado no trajo bien {lista}: se crearon de nuevo en {destino} a partir de {origen}. No hay que hacer nada.',
-    } satisfies FormasPlural,
+    },
     'traslado.objeto_no_trasladado':
       'No se pudo trasladar {objeto}: sigue en {origen}, que no se tocó. Para recuperarlo, ejecute allí {sql} y ejecute el resultado en esta base de {destino}.',
     'traslado.usuario_no_copiado':
       'El usuario {usuario} no se pudo copiar a {destino}. Créelo allí con la misma clave y dele sus permisos: {sql}',
     'traslado.definidores_sin_cuenta': {
-      one: 'Hay vistas, rutinas, disparadores o eventos a nombre de {lista}, que no existe en {destino}: fallarán al usarse. Cree allí esa cuenta o vuelva a crear esos objetos con otro DEFINER.',
-      few: 'Hay vistas, rutinas, disparadores o eventos a nombre de {lista}, que no existen en {destino}: fallarán al usarse. Cree allí esas cuentas o vuelva a crear esos objetos con otro DEFINER.',
-      many: 'Hay vistas, rutinas, disparadores o eventos a nombre de {lista}, que no existen en {destino}: fallarán al usarse. Cree allí esas cuentas o vuelva a crear esos objetos con otro DEFINER.',
-      other:
+      uno: 'Hay vistas, rutinas, disparadores o eventos a nombre de {lista}, que no existe en {destino}: fallarán al usarse. Cree allí esa cuenta o vuelva a crear esos objetos con otro DEFINER.',
+      varios:
         'Hay vistas, rutinas, disparadores o eventos a nombre de {lista}, que no existen en {destino}: fallarán al usarse. Cree allí esas cuentas o vuelva a crear esos objetos con otro DEFINER.',
-    } satisfies FormasPlural,
+    },
     'traslado.pg_objetos_no_trasladados': {
-      one: 'No se trasladó {lista}. Sigue en {origen}, que no se tocó: para recuperarlo, respalde allí la base y restáurela en {destino}, o cree a mano lo que falta.',
-      few: 'No se trasladaron {lista}. Siguen en {origen}, que no se tocó: para recuperarlos, respalde allí la base y restáurela en {destino}, o cree a mano lo que falta.',
-      many: 'No se trasladaron {lista}. Siguen en {origen}, que no se tocó: para recuperarlos, respalde allí la base y restáurela en {destino}, o cree a mano lo que falta.',
-      other:
+      uno: 'No se trasladó {lista}. Sigue en {origen}, que no se tocó: para recuperarlo, respalde allí la base y restáurela en {destino}, o cree a mano lo que falta.',
+      varios:
         'No se trasladaron {lista}. Siguen en {origen}, que no se tocó: para recuperarlos, respalde allí la base y restáurela en {destino}, o cree a mano lo que falta.',
-    } satisfies FormasPlural,
+    },
     'traslado.pg_dueno_no_copiado':
       'El usuario {usuario}, dueño de la base, no se pudo copiar a {destino}: el proyecto que lo use no podrá entrar. Créelo allí con la misma clave y devuélvale la base: {sql} Después, dentro de la base: {sqlEnBase}',
     'traslado.pg_roles_sin_copiar': {
-      one: 'La base la usaba también el usuario {lista}, que no existe en {destino}: solo se copia el dueño de cada base. Para que vuelva a entrar, créelo allí con su clave ({sql}) y dele de nuevo sus permisos con GRANT.',
-      few: 'La base la usaban también los usuarios {lista}, que no existen en {destino}: solo se copia el dueño de cada base. Para que vuelvan a entrar, créelos allí con su clave ({sql}) y deles de nuevo sus permisos con GRANT.',
-      many: 'La base la usaban también los usuarios {lista}, que no existen en {destino}: solo se copia el dueño de cada base. Para que vuelvan a entrar, créelos allí con su clave ({sql}) y deles de nuevo sus permisos con GRANT.',
-      other:
+      uno: 'La base la usaba también el usuario {lista}, que no existe en {destino}: solo se copia el dueño de cada base. Para que vuelva a entrar, créelo allí con su clave ({sql}) y dele de nuevo sus permisos con GRANT.',
+      varios:
         'La base la usaban también los usuarios {lista}, que no existen en {destino}: solo se copia el dueño de cada base. Para que vuelvan a entrar, créelos allí con su clave ({sql}) y deles de nuevo sus permisos con GRANT.',
-    } satisfies FormasPlural,
+    },
     'traslado.sin_comprobar':
       'No se pudo comprobar que la base llegó completa ni copiar sus usuarios a {destino}. Compare sus tablas, vistas y rutinas con las de {origen}, que no se tocó, y cree en {destino} el usuario que use el proyecto.',
     'traslado.con_definer':

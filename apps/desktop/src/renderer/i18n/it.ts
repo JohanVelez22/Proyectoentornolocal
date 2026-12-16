@@ -203,6 +203,18 @@ export const it: TextosParciales = {
       'bd.confirmacion_borrado': 'Per eliminare il database {nombre} digiti il suo nome esatto.',
       'bd.usuario_privilegiado':
         "L'utente {usuario} è un amministratore o un ruolo di sistema: scelga un utente dedicato per il progetto.",
+      'bd.env_sin_confirmar': 'Confermi la modifica del .env prima che venga scritta.',
+      'bd.env_cambio':
+        'Il .env è cambiato da quando è stata mostrata l’anteprima. Riveda le modifiche e confermi di nuovo.',
+      'bd.env_enlace':
+        'Il .env di questo progetto è un collegamento oppure si trova fuori dalla sua cartella. Non è stato modificato: cambi la porta a mano.',
+      'bd.env_no_aplicable':
+        'Il .env di questo progetto non può essere modificato automaticamente. Cambi la porta a mano.',
+      'bd.env_no_confiado':
+        'Selezioni "Mi fido di questo repository" nel progetto perché WolfCore Dev possa modificarne il .env, oppure cambi la porta a mano.',
+      'bd.env_instancias': 'Le istanze indicate non sono due istanze diverse dello stesso motore.',
+      'bd.env_base_no_copiada':
+        'Il database {base} non si trova su {destino}. Il .env non è stato modificato.',
       'bd.usuario_en_uso':
         "Un altro progetto utilizza già l'utente {usuario}: la sua password non viene modificata per non lasciarlo senza connessione. Non è stato creato nulla.",
       'bd.rol_sin_login':

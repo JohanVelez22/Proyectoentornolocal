@@ -17,6 +17,7 @@ import { q8Pt } from './q8/pt';
 import { q11Pt } from './q11/pt';
 import { qa022Pt } from './qa022/pt';
 import { r11Pt } from './r11/pt';
+import { trasladoPt } from './traslado/pt';
 import { p10Pt } from './p10/pt';
 import { p4vozPt } from './p4voz/pt';
 import { p4Pt } from './p4/pt';
@@ -587,6 +588,19 @@ export const pt: Textos = {
         'O pgvector não está instalado: use "Instalar pgvector" em Bancos de dados.',
       'bd.usuario_privilegiado':
         'O usuário {usuario} é um administrador ou uma função do sistema: escolha um usuário próprio para o projeto.',
+      'bd.env_sin_confirmar': 'Confirme a alteração do .env antes de gravá-la.',
+      'bd.env_cambio':
+        'O .env mudou desde que a prévia foi mostrada. Revise as alterações de novo e confirme outra vez.',
+      'bd.env_enlace':
+        'O .env deste projeto é um link ou está fora da pasta dele. Não foi modificado: mude a porta manualmente.',
+      'bd.env_no_aplicable':
+        'O .env deste projeto não pode ser alterado automaticamente. Mude a porta manualmente.',
+      'bd.env_no_confiado':
+        'Marque "Confio neste repositório" no projeto para que o WolfCore Dev possa alterar o .env, ou mude a porta manualmente.',
+      'bd.env_instancias':
+        'As instâncias indicadas não são duas instâncias diferentes do mesmo motor.',
+      'bd.env_base_no_copiada':
+        'O banco de dados {base} não está em {destino}. O .env não foi alterado.',
       'bd.usuario_en_uso':
         'Outro projeto já usa o usuário {usuario}: a senha dele não é alterada para não deixá-lo sem conexão. Nada foi criado.',
       'bd.rol_sin_login':
@@ -12530,6 +12544,7 @@ export const pt: Textos = {
   q11: q11Pt,
   qa022: qa022Pt,
   r11: r11Pt,
+  traslado: trasladoPt,
   p10: p10Pt,
   p4voz: p4vozPt,
   p4: p4Pt,

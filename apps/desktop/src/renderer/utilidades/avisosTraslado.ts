@@ -11,7 +11,7 @@ import type {
   PlanEnvTraslado,
 } from '../../shared/api';
 import { localeIntl, textos, type Textos } from '../i18n';
-import { formaPlural, type FormasPlural } from './plurales';
+import { formaPlural } from './plurales';
 
 type TextosTraslado = Textos['traslado'];
 
@@ -41,8 +41,13 @@ function lista(nombres: string[], total: number, t: TextosTraslado, locale: stri
   });
 }
 
-const esFormas = (v: unknown): v is FormasPlural =>
-  v !== null && typeof v === 'object' && typeof (v as FormasPlural).other === 'string';
+/** Frase que solo distingue «uno» de «varios» (no muestra el número). */
+interface UnoOVarios {
+  uno: string;
+  varios: string;
+}
+const esUnoOVarios = (v: unknown): v is UnoOVarios =>
+  v !== null && typeof v === 'object' && typeof (v as UnoOVarios).varios === 'string';
 
 /**
  * Texto de un aviso en el idioma activo. Un código que esta versión de la interfaz no conoce se
@@ -56,7 +61,7 @@ export function textoAvisoTraslado(
   if (a.codigo === 'traslado.herramienta') {
     return rellenar(t.conBase, { base: a.base, texto: a.detalle });
   }
-  const avisos = t.avisos as Record<string, string | FormasPlural | undefined>;
+  const avisos = t.avisos as Record<string, string | UnoOVarios | undefined>;
   const entrada = Object.hasOwn(avisos, a.codigo) ? avisos[a.codigo] : undefined;
   if (entrada === undefined) return a.texto;
 
@@ -121,7 +126,11 @@ export function textoAvisoTraslado(
         archivo: a.archivo,
       });
   }
-  const plantilla = esFormas(entrada) ? formaPlural(entrada, cantidad, locale) : entrada;
+  const plantilla = esUnoOVarios(entrada)
+    ? cantidad === 1
+      ? entrada.uno
+      : entrada.varios
+    : entrada;
   return rellenar(t.conBase, { base: a.base, texto: rellenar(plantilla, datos) });
 }
 

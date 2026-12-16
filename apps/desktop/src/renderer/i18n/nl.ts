@@ -202,6 +202,19 @@ export const nl: TextosParciales = {
       'bd.confirmacion_borrado': 'Typ de exacte naam om de database {nombre} te verwijderen.',
       'bd.usuario_privilegiado':
         'Gebruiker {usuario} is een beheerder of een systeemrol: kies een eigen gebruiker voor het project.',
+      'bd.env_sin_confirmar': 'Bevestig de wijziging van de .env voordat deze wordt geschreven.',
+      'bd.env_cambio':
+        'De .env is gewijzigd sinds het voorbeeld werd getoond. Bekijk de wijzigingen opnieuw en bevestig nogmaals.',
+      'bd.env_enlace':
+        'De .env van dit project is een koppeling of staat buiten de projectmap. Het bestand is niet gewijzigd: wijzig de poort handmatig.',
+      'bd.env_no_aplicable':
+        'De .env van dit project kan niet automatisch worden gewijzigd. Wijzig de poort handmatig.',
+      'bd.env_no_confiado':
+        'Vink in het project "Ik vertrouw deze repository" aan zodat WolfCore Dev de .env kan wijzigen, of wijzig de poort handmatig.',
+      'bd.env_instancias':
+        'De opgegeven instanties zijn geen twee verschillende instanties van dezelfde engine.',
+      'bd.env_base_no_copiada':
+        'De database {base} staat niet op {destino}. De .env is niet gewijzigd.',
       'bd.usuario_en_uso':
         'Een ander project gebruikt gebruiker {usuario} al: het wachtwoord wordt niet gewijzigd om de verbinding niet te verbreken. Er is niets aangemaakt.',
       'bd.rol_sin_login':

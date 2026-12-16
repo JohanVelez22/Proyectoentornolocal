@@ -10,6 +10,7 @@ import { q8Es } from './q8/es';
 import { q11Es } from './q11/es';
 import { qa022Es } from './qa022/es';
 import { r11Es } from './r11/es';
+import { trasladoEs } from './traslado/es';
 import { p10Es } from './p10/es';
 import { p4vozEs } from './p4voz/es';
 import { p4Es } from './p4/es';
@@ -587,6 +588,18 @@ export const es = {
         'pgvector no está instalado: use «Instalar pgvector» en Bases de datos.',
       'bd.usuario_privilegiado':
         'El usuario {usuario} es un administrador o un rol del sistema: elija un usuario propio para el proyecto.',
+      'bd.env_sin_confirmar': 'Confirme el cambio del .env antes de escribirlo.',
+      'bd.env_cambio':
+        'El .env cambió desde que se mostró la vista previa. Revise de nuevo los cambios y confirme otra vez.',
+      'bd.env_enlace':
+        'El .env de este proyecto es un enlace o está fuera de su carpeta. No se modificó: cambie el puerto a mano.',
+      'bd.env_no_aplicable':
+        'El .env de este proyecto no se puede cambiar automáticamente. Cambie el puerto a mano.',
+      'bd.env_no_confiado':
+        'Marque «Confío en este repositorio» en el proyecto para que WolfCore Dev pueda cambiar su .env, o cambie el puerto a mano.',
+      'bd.env_instancias':
+        'Las instancias indicadas no son dos instancias distintas del mismo motor.',
+      'bd.env_base_no_copiada': 'La base {base} no está en {destino}. El .env no se cambió.',
       'bd.usuario_en_uso':
         'Otro proyecto ya usa el usuario {usuario}: no se cambia su clave para no dejarlo sin conexión. No se creó nada.',
       'bd.rol_sin_login':
@@ -12531,6 +12544,7 @@ export const es = {
   q11: q11Es,
   qa022: qa022Es,
   r11: r11Es,
+  traslado: trasladoEs,
   p10: p10Es,
   p4voz: p4vozEs,
   p4: p4Es,

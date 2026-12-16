@@ -209,6 +209,18 @@ export const pl: TextosParciales = {
         'Aby usunąć bazę danych {nombre}, należy wpisać jej dokładną nazwę.',
       'bd.usuario_privilegiado':
         'Użytkownik {usuario} jest administratorem lub rolą systemową: należy wybrać dedykowanego użytkownika dla projektu.',
+      'bd.env_sin_confirmar': 'Należy potwierdzić zmianę pliku .env przed jej zapisaniem.',
+      'bd.env_cambio':
+        'Plik .env zmienił się od chwili pokazania podglądu. Należy ponownie przejrzeć zmiany i potwierdzić jeszcze raz.',
+      'bd.env_enlace':
+        'Plik .env tego projektu jest dowiązaniem albo znajduje się poza jego folderem. Nie został zmieniony: port należy zmienić ręcznie.',
+      'bd.env_no_aplicable':
+        'Pliku .env tego projektu nie można zmienić automatycznie. Port należy zmienić ręcznie.',
+      'bd.env_no_confiado':
+        'Należy zaznaczyć w projekcie opcję „Ufam temu repozytorium”, aby WolfCore Dev mógł zmienić jego plik .env, albo zmienić port ręcznie.',
+      'bd.env_instancias':
+        'Wskazane instancje nie są dwiema różnymi instancjami tego samego silnika.',
+      'bd.env_base_no_copiada': 'Bazy {base} nie ma w {destino}. Plik .env nie został zmieniony.',
       'bd.usuario_en_uso':
         'Inny projekt używa już użytkownika {usuario}: hasło nie zostanie zmienione, aby nie utracił on połączenia. Nic nie zostało utworzone.',
       'bd.rol_sin_login':
