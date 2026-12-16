@@ -105,14 +105,25 @@ const arrastrando = ref(false);
 const recientes = ref<string[]>([]);
 
 /** Riesgos de un archivo que aún no se abrió: se pide escribir su nombre. */
-const pendiente = ref<{ ruta: string; nombre: string; riesgos: RiesgoEditor[] } | null>(null);
+/** Lo que falta confirmar para abrir; recuerda la pestaña que se recarga y la codificación pedida. */
+const pendiente = ref<{
+  ruta: string;
+  nombre: string;
+  riesgos: RiesgoEditor[];
+  reemplazaId: string | null;
+  codificacion?: Codificacion;
+} | null>(null);
 const escrito = ref('');
 /** El usuario aceptó normalizar los saltos de línea mezclados de este archivo. */
 const aceptaNormalizar = ref(false);
 /** Se rechazó un .env: si es de un proyecto, se ofrece su gestor de variables. */
 const errorEnv = ref<{ sitio: string; texto: string } | null>(null);
 /** El archivo no es UTF-8: se ofrece abrirlo como ANSI (Windows-1252). */
-const ofertaAnsi = ref<{ ruta: string } | null>(null);
+const ofertaAnsi = ref<{
+  ruta: string;
+  confirmadoRiesgo: boolean;
+  reemplazaId: string | null;
+} | null>(null);
 type PanelGuardar =
   'normal' | 'refuerzo' | 'cambio-externo' | 'sobrescribir' | 'como' | 'como-refuerzo' | null;
 const panel = ref<PanelGuardar>(null);
@@ -244,6 +255,15 @@ function guardarEstadoActual(): void {
   if (v && activaId.value) estados.set(activaId.value, v.state);
 }
 
+/**
+ * ¿El texto de la pestaña ya no es el que se mandó a guardar? Lo tecleado mientras se escribía el
+ * archivo sigue siendo un cambio sin guardar.
+ */
+function cambioDesde(id: string, enviado: EditorState['doc']): boolean {
+  const actual = id === activaId.value ? vista.value?.state.doc : estados.get(id)?.doc;
+  return actual !== undefined && !actual.eq(enviado);
+}
+
 /** Muestra una pestaña en el editor (guardando antes el estado de la que estaba). */
 async function activar(id: string): Promise<void> {
   if (id === activaId.value) {
@@ -274,9 +294,10 @@ async function activar(id: string): Promise<void> {
 
 /** Agrega una pestaña con su contenido y la activa. */
 async function agregar(p: Omit<Pestana, 'id'>, contenido: string): Promise<void> {
-  guardarEstadoActual();
   const id = `pestana-${(contadorId += 1)}`;
   const lenguaje = await cargarLenguaje(p.lenguaje);
+  // Después de esperar: lo tecleado en la pestaña activa mientras cargaba el lenguaje no se pierde.
+  guardarEstadoActual();
   const fila: Pestana = { id, ...p };
   pestanas.value = [...pestanas.value, fila];
   estados.set(id, crearEstado(contenido, lenguaje, p.nombre));
@@ -357,6 +378,8 @@ async function mostrar(a: ArchivoEditor, ruta: string, reemplazaId: string | nul
     Object.assign(p, datos);
     const lenguaje = await cargarLenguaje(p.lenguaje);
     const e = crearEstado(a.contenido, lenguaje, a.nombre);
+    // Si mientras tanto se pasó a otra pestaña, lo escrito en ella se guarda antes de cambiar.
+    if (activaId.value !== p.id) guardarEstadoActual();
     estados.set(p.id, e);
     activaId.value = null;
     await activar(p.id);
@@ -403,7 +426,13 @@ async function abrirRuta(
       return await abrirRuta(ruta, true, undefined, reemplazaId, codificacion);
     }
     if (r.estado === 'confirmar') {
-      pendiente.value = { ruta, nombre: r.nombre, riesgos: r.riesgos };
+      pendiente.value = {
+        ruta,
+        nombre: r.nombre,
+        riesgos: r.riesgos,
+        reemplazaId,
+        ...(codificacion ? { codificacion } : {}),
+      };
       escrito.value = '';
       return;
     }
@@ -414,13 +443,21 @@ async function abrirRuta(
     if (err?.codigo === 'editor.archivo_env') {
       errorEnv.value = { sitio: String(err.datos?.sitio ?? ''), texto: mensajeDeError(e) };
     } else if (err?.codigo === 'editor.codificacion') {
-      ofertaAnsi.value = { ruta };
+      // Cada panel conserva lo que ya confirmó el otro: si no, se pedían el uno al otro sin fin.
+      ofertaAnsi.value = { ruta, confirmadoRiesgo, reemplazaId };
     } else {
       notificarError(e);
     }
   } finally {
     ocupado.value = null;
   }
+}
+
+/** Abre lo que esperaba el refuerzo, en la misma pestaña y con la misma codificación pedidas. */
+function abrirPendiente(): Promise<void> {
+  const p = pendiente.value;
+  if (!p) return Promise.resolve();
+  return abrirRuta(p.ruta, true, undefined, p.reemplazaId, p.codificacion);
 }
 
 function abrirGestorEnv(): void {
@@ -503,9 +540,10 @@ async function guardar(sobrescribir = false): Promise<void> {
   ocupado.value = 'guardar';
   // Cambiar los saltos de línea desde la barra de estado ES la aceptación de cambiarlos.
   const cambioSaltos = p.eol !== a.eol && p.eol !== 'mixto';
+  const enviado = v.state.doc;
   try {
     const r = await api().editorCodigo.guardar(p.ruta, {
-      contenido: v.state.doc.toString(),
+      contenido: enviado.toString(),
       // Copia plana: un proxy reactivo de Vue no se puede clonar por el IPC.
       huella: { tamano: a.huella.tamano, mtimeMs: a.huella.mtimeMs, hash: a.huella.hash },
       eol: p.eol,
@@ -539,7 +577,7 @@ async function guardar(sobrescribir = false): Promise<void> {
       const eol: Saltos = p.eol === 'mixto' ? 'lf' : p.eol;
       p.archivo = { ...a, huella: r.huella, eol, codificacion: p.codificacion, bom: p.bom };
       p.eol = eol;
-      p.modificado = false;
+      p.modificado = cambioDesde(p.id, enviado);
       panel.value = null;
       aviso.value = { tipo: 'ok', texto: `${t.guardado} ${t.copiaPrevia(r.copia)}` };
     }
@@ -601,8 +639,9 @@ async function guardarComoDestino(destino: string, refuerzo: boolean): Promise<v
   // Un archivo sin saltos propios (sin título) toma los de su tipo; si ya los tenía, se respetan.
   const eol: 'lf' | 'crlf' =
     p.archivo === null && EXTENSIONES_CRLF.has(ext) ? 'crlf' : p.eol === 'mixto' ? 'lf' : p.eol;
+  const enviado = v.state.doc;
   const r = await api().editorCodigo.guardarComo(destino, {
-    contenido: v.state.doc.toString(),
+    contenido: enviado.toString(),
     eol,
     bom: p.codificacion === 'utf8' && p.bom,
     codificacion: p.codificacion,
@@ -625,7 +664,7 @@ async function guardarComoDestino(destino: string, refuerzo: boolean): Promise<v
   p.nombre = nombre;
   p.ruta = destino;
   p.eol = eol;
-  p.modificado = false;
+  p.modificado = cambioDesde(p.id, enviado);
   p.lenguaje = idLenguajeDe(nombre);
   p.archivo = {
     ruta: r.ruta,
@@ -1018,7 +1057,15 @@ watch(host, (h) => {
           size="small"
           type="primary"
           :loading="ocupado === 'abrir'"
-          @click="abrirRuta(ofertaAnsi.ruta, false, undefined, null, 'windows-1252')"
+          @click="
+            abrirRuta(
+              ofertaAnsi.ruta,
+              ofertaAnsi.confirmadoRiesgo,
+              undefined,
+              ofertaAnsi.reemplazaId,
+              'windows-1252',
+            )
+          "
         >
           {{ x.ansi.boton }}
         </NButton>
@@ -1036,7 +1083,7 @@ watch(host, (h) => {
         size="small"
         :placeholder="t.refuerzo.etiqueta"
         :input-props="{ 'aria-label': t.refuerzo.etiqueta, spellcheck: false, autocomplete: 'off' }"
-        @keydown.enter.prevent="nombreCoincide && abrirRuta(pendiente.ruta, true)"
+        @keydown.enter.prevent="nombreCoincide && abrirPendiente()"
       />
       <div class="herr-fila">
         <NButton
@@ -1044,7 +1091,7 @@ watch(host, (h) => {
           size="small"
           :disabled="!nombreCoincide"
           :loading="ocupado === 'abrir'"
-          @click="abrirRuta(pendiente.ruta, true)"
+          @click="abrirPendiente"
         >
           {{ t.refuerzo.abrirBoton }}
         </NButton>

@@ -1,0 +1,173 @@
+// @vitest-environment happy-dom
+import { NDialogProvider, NMessageProvider, NNotificationProvider } from 'naive-ui';
+import { EditorView } from '@codemirror/view';
+import { createPinia } from 'pinia';
+import { createApp, h, nextTick, type App } from 'vue';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import EditorCodigo from '../src/renderer/componentes/herramientas/EditorCodigo.vue';
+import { es } from '../src/renderer/i18n/es';
+
+/**
+ * Flujos del editor de código en los que se perdía trabajo o no había salida:
+ * un archivo ANSI que además pide refuerzo (los dos paneles se pisaban sin fin), «Recargar» de un
+ * archivo ANSI (no recargaba) y lo tecleado mientras se guarda (quedaba como guardado).
+ */
+type Opciones = { confirmadoRiesgo?: boolean; codificacion?: string };
+const HUELLA = { tamano: 3, mtimeMs: 1, hash: 'a'.repeat(64) };
+const archivo = (contenido: string, codificacion = 'utf8', riesgos: string[] = []) => ({
+  estado: 'abierto' as const,
+  archivo: {
+    ruta: 'C:\\sitio\\viejo.php',
+    nombre: 'viejo.php',
+    contenido,
+    huella: HUELLA,
+    eol: 'lf',
+    bom: false,
+    codificacion,
+    riesgos,
+  },
+});
+
+const montados: { app: App; el: HTMLElement }[] = [];
+afterEach(() => {
+  for (const { app, el } of montados.splice(0)) {
+    app.unmount();
+    el.remove();
+  }
+  document.body.replaceChildren();
+});
+
+const esperar = async (veces = 12): Promise<void> => {
+  for (let i = 0; i < veces; i++) {
+    await nextTick();
+    await new Promise((r) => setTimeout(r, 0));
+  }
+};
+
+async function montar(editorCodigo: Record<string, unknown>) {
+  (window as unknown as { entorno: unknown }).entorno = {
+    on: () => () => undefined,
+    editorCodigo: {
+      recientes: async () => [],
+      avisarCambios: async () => undefined,
+      elegir: async () => 'C:\\sitio\\viejo.php',
+      ...editorCodigo,
+    },
+  };
+  const el = document.createElement('div');
+  document.body.appendChild(el);
+  const app = createApp({
+    render: () =>
+      h(NNotificationProvider, null, () =>
+        h(NDialogProvider, null, () => h(NMessageProvider, null, () => h(EditorCodigo))),
+      ),
+  });
+  app.use(createPinia());
+  app.mount(el);
+  montados.push({ app, el });
+  await esperar(3);
+  return el;
+}
+
+const boton = (el: HTMLElement, texto: string): HTMLButtonElement => {
+  const b = [...el.querySelectorAll<HTMLButtonElement>('button')].find(
+    (x) => x.textContent?.trim() === texto,
+  );
+  if (!b) throw new Error(`No hay botón «${texto}»`);
+  return b;
+};
+const hayBoton = (el: HTMLElement, texto: string): boolean =>
+  [...el.querySelectorAll('button')].some((x) => x.textContent?.trim() === texto);
+const textoEditor = (el: HTMLElement): string => el.querySelector('.cm-content')?.textContent ?? '';
+
+async function escribirNombre(el: HTMLElement, nombre: string): Promise<void> {
+  const campo = el.querySelector<HTMLInputElement>('[role="alertdialog"] input')!;
+  campo.value = nombre;
+  campo.dispatchEvent(new Event('input', { bubbles: true }));
+  await esperar(2);
+}
+
+const t = es.editorCodigo;
+const x = es.editorCodigoExt;
+
+describe('Editor de código: flujos sin salida', { timeout: 30_000 }, () => {
+  it('un archivo ANSI que pide refuerzo se abre tras confirmar las dos cosas', async () => {
+    const abrir = vi.fn(async (_ruta: string, o: Opciones = {}) => {
+      if (!o.confirmadoRiesgo)
+        return { estado: 'confirmar', nombre: 'viejo.php', riesgos: ['datos-reales'] };
+      if (o.codificacion !== 'windows-1252') throw { codigo: 'editor.codificacion' };
+      return archivo('contenido ansi', 'windows-1252', ['datos-reales']);
+    });
+    const el = await montar({ abrir });
+    boton(el, t.abrir).click();
+    await esperar();
+    await escribirNombre(el, 'viejo.php');
+    boton(el, t.refuerzo.abrirBoton).click();
+    await esperar();
+    boton(el, x.ansi.boton).click();
+    await esperar();
+    // Antes volvía a pedir el nombre (y después otra vez ANSI, sin fin).
+    expect(hayBoton(el, t.refuerzo.abrirBoton)).toBe(false);
+    expect(abrir).toHaveBeenLastCalledWith('C:\\sitio\\viejo.php', {
+      confirmadoRiesgo: true,
+      codificacion: 'windows-1252',
+    });
+    expect(textoEditor(el)).toContain('contenido ansi');
+  });
+
+  it('«Recargar» de un archivo ANSI trae el contenido nuevo a la misma pestaña', async () => {
+    let enDisco = 'primera version';
+    const abrir = vi.fn(async (_ruta: string, o: Opciones = {}) => {
+      if (o.codificacion !== 'windows-1252') throw { codigo: 'editor.codificacion' };
+      return archivo(enDisco, 'windows-1252');
+    });
+    const el = await montar({ abrir });
+    boton(el, t.abrir).click();
+    await esperar();
+    boton(el, x.ansi.boton).click();
+    await esperar();
+    expect(textoEditor(el)).toContain('primera version');
+
+    enDisco = 'segunda version';
+    boton(el, t.recargar).click();
+    await esperar();
+    boton(el, x.ansi.boton).click();
+    await esperar();
+    expect(textoEditor(el)).toContain('segunda version');
+    expect(el.querySelectorAll('[role="tab"]')).toHaveLength(1);
+  });
+
+  it('lo tecleado mientras se guarda sigue contando como cambio sin guardar', async () => {
+    let terminar: (v: unknown) => void = () => undefined;
+    const guardar = vi.fn(() => new Promise((r) => (terminar = r)));
+    const el = await montar({ abrir: async () => archivo('uno'), guardar });
+    boton(el, t.abrir).click();
+    await esperar();
+    const vista = EditorView.findFromDOM(el.querySelector<HTMLElement>('.cm-editor')!)!;
+    const teclear = (texto: string): void =>
+      vista.dispatch({ changes: { from: vista.state.doc.length, insert: texto } });
+    teclear(' dos');
+    await esperar(2);
+    expect(el.querySelector('.punto')).not.toBeNull();
+
+    boton(el, t.guardar).click();
+    await esperar(2);
+    boton(el, t.confirmarGuardar.boton).click();
+    await esperar(2);
+    expect(guardar.mock.calls[0]?.[1]).toMatchObject({ contenido: 'uno dos' });
+    teclear(' tres');
+    terminar({ estado: 'guardado', huella: HUELLA, copia: 'C:\\copias\\viejo.php' });
+    await esperar();
+    // Antes el punto de «modificado» desaparecía y cerrar la pestaña no preguntaba.
+    expect(el.querySelector('.punto')).not.toBeNull();
+
+    // Sin teclear durante el guardado, sí queda como guardado.
+    boton(el, t.guardar).click();
+    await esperar(2);
+    boton(el, t.confirmarGuardar.boton).click();
+    await esperar(2);
+    terminar({ estado: 'guardado', huella: HUELLA, copia: 'C:\\copias\\viejo.php' });
+    await esperar();
+    expect(el.querySelector('.punto')).toBeNull();
+  });
+});
